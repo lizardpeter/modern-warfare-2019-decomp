@@ -23,8 +23,8 @@ bdStructBufferDeserializer::bdStructBufferDeserializer(bdStructBufferDeserialize
 
 bdStructBufferDeserializer * __thiscall
 bdStructBufferDeserializer::bdStructBufferDeserializer
-          (bdStructBufferDeserializer *this,bdReference<bdByteBuffer> param_1,uint param_2,
-          uint param_3)
+          (bdStructBufferDeserializer *this,bdReference<bdByteBuffer> buffer,uint available,
+          uint nestedDepth)
 
 {
   int *piVar1;
@@ -35,28 +35,28 @@ bdStructBufferDeserializer::bdStructBufferDeserializer
   local_28[1] = 0xfffffffffffffffe;
   this->m_nextTag = 0;
   this->m_nextType = 0;
-  this->m_nestedDepth = param_3;
+  this->m_nestedDepth = nestedDepth;
   this->m_nestedObjectCount = 0;
   bdStructSerializationInputStream::bdStructSerializationInputStream(&this->m_stream);
-  local_28[0] = (param_1.m_ptr)->_padding_;
+  local_28[0] = (buffer.m_ptr)->_padding_;
   if (local_28[0] != 0) {
     LOCK();
     *(int *)(local_28[0] + 8) = *(int *)(local_28[0] + 8) + 1;
     UNLOCK();
   }
-  prepare(this,(bdByteBuffer *)local_28,param_2,param_3);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  prepare(this,(bdByteBuffer *)local_28,available,nestedDepth);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -69,11 +69,11 @@ void __thiscall
 bdStructBufferDeserializer::~bdStructBufferDeserializer(bdStructBufferDeserializer *this)
 
 {
-  uint uVar1;
+  uint byteCount;
   
-  uVar1 = *(uint *)&(this->m_stream).field_0x8;
-  if (uVar1 != 0) {
-    bdStructSerializationInputStream::read(&this->m_stream,(void *)0x0,uVar1);
+  byteCount = *(uint *)&(this->m_stream).field_0x8;
+  if (byteCount != 0) {
+    bdStructSerializationInputStream::read(&this->m_stream,(void *)0x0,byteCount);
   }
   bdStructSerializationInputStream::~bdStructSerializationInputStream(&this->m_stream);
   return;
@@ -93,8 +93,8 @@ uint __thiscall bdStructBufferDeserializer::getRemainingReadSize(bdStructBufferD
 
 bool __thiscall
 bdStructBufferDeserializer::prepare
-          (bdStructBufferDeserializer *this,bdReference<bdByteBuffer> param_1,uint param_2,
-          uint param_3)
+          (bdStructBufferDeserializer *this,bdReference<bdByteBuffer> buffer,uint available,
+          uint nestedDepth)
 
 {
   int *piVar1;
@@ -106,29 +106,29 @@ bdStructBufferDeserializer::prepare
   
   this->m_nextTag = 0;
   this->m_nextType = 0;
-  this->m_nestedDepth = param_3;
+  this->m_nestedDepth = nestedDepth;
   this->m_lastReadResult = BD_READ_SUCCESS;
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (buffer.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bVar4 = bdStructSerializationInputStream::prepare
-                    (&this->m_stream,(bdByteBuffer *)&local_res8,param_2);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+                    (&this->m_stream,(bdByteBuffer *)&local_res8,available);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -155,7 +155,7 @@ bool __thiscall bdStructBufferDeserializer::readNextTag(bdStructBufferDeserializ
 // 1436AC170  readUntilTag  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:71)
 
 bdReadResult __thiscall
-bdStructBufferDeserializer::readUntilTag(bdStructBufferDeserializer *this,uint param_1,uint param_2)
+bdStructBufferDeserializer::readUntilTag(bdStructBufferDeserializer *this,uint tag,uint tagType)
 
 {
   bool bVar1;
@@ -166,10 +166,10 @@ bdStructBufferDeserializer::readUntilTag(bdStructBufferDeserializer *this,uint p
   uVar2 = this->m_nextTag;
   bVar3 = BD_READ_SUCCESS_TAG_NOT_FOUND;
   do {
-    if (param_1 <= uVar2) {
+    if (tag <= uVar2) {
 LAB_1436ac1fc:
-      if (uVar2 == param_1) {
-        if (this->m_nextType == param_2) {
+      if (uVar2 == tag) {
+        if (this->m_nextType == tagType) {
           this->m_nextTag = 0;
           bVar3 = BD_READ_SUCCESS;
         }
@@ -208,7 +208,7 @@ LAB_1436ac1bf:
 // 1436AAAF0  peekCurrentTag  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:115)
 
 bool __thiscall
-bdStructBufferDeserializer::peekCurrentTag(bdStructBufferDeserializer *this,uint *param_1)
+bdStructBufferDeserializer::peekCurrentTag(bdStructBufferDeserializer *this,uint *tag)
 
 {
   bool bVar1;
@@ -224,7 +224,7 @@ bdStructBufferDeserializer::peekCurrentTag(bdStructBufferDeserializer *this,uint
     this->m_nextType = local_res8[0];
     uVar2 = this->m_nextTag;
   }
-  *param_1 = uVar2;
+  *tag = uVar2;
   return true;
 }
 
@@ -260,18 +260,18 @@ bdStructBufferDeserializer::getLastReadResult(bdStructBufferDeserializer *this)
 // 1436AAE40  readBool  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:149)
 
 bool __thiscall
-bdStructBufferDeserializer::readBool(bdStructBufferDeserializer *this,uint param_1,bool *param_2)
+bdStructBufferDeserializer::readBool(bdStructBufferDeserializer *this,uint tag,bool *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   ulong64 local_res8;
   
-  bVar2 = readUntilTag(this,param_1,0);
+  bVar2 = readUntilTag(this,tag,0);
   if (bVar2 == BD_READ_SUCCESS) {
     bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,&local_res8);
     if (bVar1) {
-      *param_2 = local_res8 != 0;
+      *value = local_res8 != 0;
     }
     else {
       bVar2 = BD_READ_FAILED_STREAM_ERROR;
@@ -285,14 +285,14 @@ bdStructBufferDeserializer::readBool(bdStructBufferDeserializer *this,uint param
 // 1436AAEC0  readByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:160)
 
 bool __thiscall
-bdStructBufferDeserializer::readByte8(bdStructBufferDeserializer *this,uint param_1,schar *param_2)
+bdStructBufferDeserializer::readByte8(bdStructBufferDeserializer *this,uint tag,schar *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   longlong local_res8;
   
-  bVar2 = readUntilTag(this,param_1,0);
+  bVar2 = readUntilTag(this,tag,0);
   if (bVar2 == BD_READ_SUCCESS) {
     bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,&local_res8);
     if (!bVar1) {
@@ -301,7 +301,7 @@ bdStructBufferDeserializer::readByte8(bdStructBufferDeserializer *this,uint para
   }
   if (bVar2 == BD_READ_SUCCESS) {
     if (local_res8 + 0x80U < 0x100) {
-      *param_2 = (schar)local_res8;
+      *value = (schar)local_res8;
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","lobby/common/structbufferdeserializer",
@@ -318,14 +318,14 @@ bdStructBufferDeserializer::readByte8(bdStructBufferDeserializer *this,uint para
 // 1436ABB00  readUByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:179)
 
 bool __thiscall
-bdStructBufferDeserializer::readUByte8(bdStructBufferDeserializer *this,uint param_1,uchar *param_2)
+bdStructBufferDeserializer::readUByte8(bdStructBufferDeserializer *this,uint tag,uchar *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   ulonglong local_res8;
   
-  bVar2 = readUntilTag(this,param_1,0);
+  bVar2 = readUntilTag(this,tag,0);
   if (bVar2 == BD_READ_SUCCESS) {
     bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,&local_res8);
     if (!bVar1) {
@@ -334,7 +334,7 @@ bdStructBufferDeserializer::readUByte8(bdStructBufferDeserializer *this,uint par
   }
   if (bVar2 == BD_READ_SUCCESS) {
     if (local_res8 < 0x100) {
-      *param_2 = (uchar)local_res8;
+      *value = (uchar)local_res8;
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","lobby/common/structbufferdeserializer",
@@ -352,14 +352,14 @@ bdStructBufferDeserializer::readUByte8(bdStructBufferDeserializer *this,uint par
 // 1436AB090  readInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:198)
 
 bool __thiscall
-bdStructBufferDeserializer::readInt16(bdStructBufferDeserializer *this,uint param_1,short *param_2)
+bdStructBufferDeserializer::readInt16(bdStructBufferDeserializer *this,uint tag,short *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   longlong local_res8;
   
-  bVar2 = readUntilTag(this,param_1,0);
+  bVar2 = readUntilTag(this,tag,0);
   if (bVar2 == BD_READ_SUCCESS) {
     bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,&local_res8);
     if (!bVar1) {
@@ -368,7 +368,7 @@ bdStructBufferDeserializer::readInt16(bdStructBufferDeserializer *this,uint para
   }
   if (bVar2 == BD_READ_SUCCESS) {
     if (local_res8 + 0x8000U < 0x10000) {
-      *param_2 = (short)local_res8;
+      *value = (short)local_res8;
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","lobby/common/structbufferdeserializer",
@@ -385,15 +385,14 @@ bdStructBufferDeserializer::readInt16(bdStructBufferDeserializer *this,uint para
 // 1436ABBE0  readUInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:217)
 
 bool __thiscall
-bdStructBufferDeserializer::readUInt16
-          (bdStructBufferDeserializer *this,uint param_1,ushort *param_2)
+bdStructBufferDeserializer::readUInt16(bdStructBufferDeserializer *this,uint tag,ushort *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   ulonglong local_res8;
   
-  bVar2 = readUntilTag(this,param_1,0);
+  bVar2 = readUntilTag(this,tag,0);
   if (bVar2 == BD_READ_SUCCESS) {
     bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,&local_res8);
     if (!bVar1) {
@@ -402,7 +401,7 @@ bdStructBufferDeserializer::readUInt16
   }
   if (bVar2 == BD_READ_SUCCESS) {
     if (local_res8 < 0x10000) {
-      *param_2 = (ushort)local_res8;
+      *value = (ushort)local_res8;
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","lobby/common/structbufferdeserializer",
@@ -420,14 +419,14 @@ bdStructBufferDeserializer::readUInt16
 // 1436AB180  readInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:236)
 
 bool __thiscall
-bdStructBufferDeserializer::readInt32(bdStructBufferDeserializer *this,uint param_1,int *param_2)
+bdStructBufferDeserializer::readInt32(bdStructBufferDeserializer *this,uint tag,int *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   longlong local_res8;
   
-  bVar2 = readUntilTag(this,param_1,0);
+  bVar2 = readUntilTag(this,tag,0);
   if (bVar2 == BD_READ_SUCCESS) {
     bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,&local_res8);
     if (!bVar1) {
@@ -436,7 +435,7 @@ bdStructBufferDeserializer::readInt32(bdStructBufferDeserializer *this,uint para
   }
   if (bVar2 == BD_READ_SUCCESS) {
     if (local_res8 + 0x80000000U < 0x100000000) {
-      *param_2 = (int)local_res8;
+      *value = (int)local_res8;
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","lobby/common/structbufferdeserializer",
@@ -453,14 +452,14 @@ bdStructBufferDeserializer::readInt32(bdStructBufferDeserializer *this,uint para
 // 1436ABEB0  readUInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:255)
 
 bool __thiscall
-bdStructBufferDeserializer::readUInt32(bdStructBufferDeserializer *this,uint param_1,uint *param_2)
+bdStructBufferDeserializer::readUInt32(bdStructBufferDeserializer *this,uint tag,uint *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   ulonglong local_res8;
   
-  bVar2 = readUntilTag(this,param_1,0);
+  bVar2 = readUntilTag(this,tag,0);
   if (bVar2 == BD_READ_SUCCESS) {
     bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,&local_res8);
     if (!bVar1) {
@@ -469,7 +468,7 @@ bdStructBufferDeserializer::readUInt32(bdStructBufferDeserializer *this,uint par
   }
   if (bVar2 == BD_READ_SUCCESS) {
     if (local_res8 < 0x100000000) {
-      *param_2 = (uint)local_res8;
+      *value = (uint)local_res8;
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","lobby/common/structbufferdeserializer",
@@ -487,15 +486,15 @@ bdStructBufferDeserializer::readUInt32(bdStructBufferDeserializer *this,uint par
 // 1436AB270  readInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:274)
 
 bool __thiscall
-bdStructBufferDeserializer::readInt64(bdStructBufferDeserializer *this,uint param_1,long64 *param_2)
+bdStructBufferDeserializer::readInt64(bdStructBufferDeserializer *this,uint tag,long64 *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   
-  bVar2 = readUntilTag(this,param_1,0);
+  bVar2 = readUntilTag(this,tag,0);
   if (bVar2 == BD_READ_SUCCESS) {
-    bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,param_2);
+    bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,value);
     if (!bVar1) {
       bVar2 = BD_READ_FAILED_STREAM_ERROR;
     }
@@ -508,16 +507,15 @@ bdStructBufferDeserializer::readInt64(bdStructBufferDeserializer *this,uint para
 // 1436ABF90  readUInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:280)
 
 bool __thiscall
-bdStructBufferDeserializer::readUInt64
-          (bdStructBufferDeserializer *this,uint param_1,ulong64 *param_2)
+bdStructBufferDeserializer::readUInt64(bdStructBufferDeserializer *this,uint tag,ulong64 *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   
-  bVar2 = readUntilTag(this,param_1,0);
+  bVar2 = readUntilTag(this,tag,0);
   if (bVar2 == BD_READ_SUCCESS) {
-    bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,param_2);
+    bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,value);
     if (!bVar1) {
       bVar2 = BD_READ_FAILED_STREAM_ERROR;
     }
@@ -530,16 +528,15 @@ bdStructBufferDeserializer::readUInt64
 // 1436AAFB0  readFloat32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:286)
 
 bool __thiscall
-bdStructBufferDeserializer::readFloat32
-          (bdStructBufferDeserializer *this,uint param_1,float *param_2)
+bdStructBufferDeserializer::readFloat32(bdStructBufferDeserializer *this,uint tag,float *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   
-  bVar2 = readUntilTag(this,param_1,5);
+  bVar2 = readUntilTag(this,tag,5);
   if (this->m_lastReadResult == BD_READ_SUCCESS) {
-    bVar1 = bdProtobufHelper::decode32bits(&this->m_stream,param_2);
+    bVar1 = bdProtobufHelper::decode32bits(&this->m_stream,value);
     if (!bVar1) {
       bVar2 = BD_READ_FAILED_STREAM_ERROR;
     }
@@ -552,16 +549,15 @@ bdStructBufferDeserializer::readFloat32
 // 1436AB020  readFloat64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:299)
 
 bool __thiscall
-bdStructBufferDeserializer::readFloat64
-          (bdStructBufferDeserializer *this,uint param_1,double *param_2)
+bdStructBufferDeserializer::readFloat64(bdStructBufferDeserializer *this,uint tag,double *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   
-  bVar2 = readUntilTag(this,param_1,1);
+  bVar2 = readUntilTag(this,tag,1);
   if (bVar2 == BD_READ_SUCCESS) {
-    bVar1 = bdProtobufHelper::decode64bits(&this->m_stream,param_2);
+    bVar1 = bdProtobufHelper::decode64bits(&this->m_stream,value);
     if (!bVar1) {
       bVar2 = BD_READ_FAILED_STREAM_ERROR;
     }
@@ -575,29 +571,29 @@ bdStructBufferDeserializer::readFloat64
 
 bool __thiscall
 bdStructBufferDeserializer::readString
-          (bdStructBufferDeserializer *this,uint param_1,char *param_2,uint param_3)
+          (bdStructBufferDeserializer *this,uint tag,char *value,uint size)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   uint local_res8 [2];
   
-  bVar2 = readUntilTag(this,param_1,2);
+  bVar2 = readUntilTag(this,tag,2);
   local_res8[0] = 0;
   if ((bVar2 == BD_READ_SUCCESS) &&
-     (local_res8[0] = param_3,
-     bVar1 = bdProtobufHelper::decodeString(&this->m_stream,param_2,local_res8), !bVar1)) {
+     (local_res8[0] = size, bVar1 = bdProtobufHelper::decodeString(&this->m_stream,value,local_res8)
+     , !bVar1)) {
     bVar2 = BD_READ_FAILED_STREAM_ERROR;
     local_res8[0] = 0;
   }
   this->m_lastReadResult = bVar2;
   if (bVar2 < BD_READ_FAILED_STREAM_ERROR) {
-    if ((bVar2 == BD_READ_SUCCESS) && (param_3 != 0)) {
-      if (local_res8[0] < param_3) {
-        param_2[local_res8[0]] = '\0';
+    if ((bVar2 == BD_READ_SUCCESS) && (size != 0)) {
+      if (local_res8[0] < size) {
+        value[local_res8[0]] = '\0';
       }
       else {
-        param_2[param_3 - 1] = '\0';
+        value[size - 1] = '\0';
       }
     }
     bVar1 = true;
@@ -613,19 +609,19 @@ bdStructBufferDeserializer::readString
 
 bool __thiscall
 bdStructBufferDeserializer::readBlob
-          (bdStructBufferDeserializer *this,uint param_1,void *param_2,uint param_3,uint *param_4)
+          (bdStructBufferDeserializer *this,uint tag,void *value,uint maxSize,uint *readSize)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   uint local_res8 [2];
   
-  bVar2 = readUntilTag(this,param_1,2);
+  bVar2 = readUntilTag(this,tag,2);
   if (bVar2 == BD_READ_SUCCESS) {
-    local_res8[0] = param_3;
-    bVar1 = bdProtobufHelper::decodeString(&this->m_stream,param_2,local_res8);
+    local_res8[0] = maxSize;
+    bVar1 = bdProtobufHelper::decodeString(&this->m_stream,value,local_res8);
     if (bVar1) {
-      *param_4 = local_res8[0];
+      *readSize = local_res8[0];
     }
     else {
       bVar2 = BD_READ_FAILED_STREAM_ERROR;
@@ -640,19 +636,19 @@ bdStructBufferDeserializer::readBlob
 
 bool __thiscall
 bdStructBufferDeserializer::readBlobPointer
-          (bdStructBufferDeserializer *this,uint param_1,uchar **param_2,uint param_3,uint *param_4)
+          (bdStructBufferDeserializer *this,uint tag,uchar **blob,uint maxSize,uint *readSize)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   uint local_res8 [2];
   
-  bVar2 = readUntilTag(this,param_1,2);
+  bVar2 = readUntilTag(this,tag,2);
   if (bVar2 == BD_READ_SUCCESS) {
-    local_res8[0] = param_3;
-    bVar1 = bdProtobufHelper::decodeStringPointer(&this->m_stream,param_2,local_res8);
+    local_res8[0] = maxSize;
+    bVar1 = bdProtobufHelper::decodeStringPointer(&this->m_stream,blob,local_res8);
     if (bVar1) {
-      *param_4 = local_res8[0];
+      *readSize = local_res8[0];
     }
     else {
       bVar2 = BD_READ_FAILED_STREAM_ERROR;
@@ -670,7 +666,7 @@ bdStructBufferDeserializer::readBlobPointer
 
 bool __thiscall
 bdStructBufferDeserializer::readObject
-          (bdStructBufferDeserializer *this,uint param_1,bdStructBufferSerializable *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdStructBufferSerializable *object)
 
 {
   int *piVar1;
@@ -695,7 +691,7 @@ bdStructBufferDeserializer::readObject
   
   local_120[1] = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_158;
-  bVar5 = readUntilTag(this,param_1,2);
+  bVar5 = readUntilTag(this,tag,2);
   if (bVar5 == BD_READ_SUCCESS) {
     local_120[0] = 0;
     bVar3 = bdProtobufHelper::decodeVarInt(&this->m_stream,local_120);
@@ -757,7 +753,7 @@ bdStructBufferDeserializer::readObject
             local_130 = (undefined8 *)0x0;
           }
         }
-        cVar4 = (**(code **)(*(longlong *)param_2 + 8))(param_2);
+        cVar4 = (**(code **)(*(longlong *)object + 8))(object);
         if (cVar4 == '\0') {
           bVar5 = local_ec;
           if (local_ec < BD_READ_FAILED_STREAM_ERROR) {
@@ -789,7 +785,7 @@ bdStructBufferDeserializer::readObject
 // 1436AB7B0  readObjectBegin  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:413)
 
 bool __thiscall
-bdStructBufferDeserializer::readObjectBegin(bdStructBufferDeserializer *this,uint param_1)
+bdStructBufferDeserializer::readObjectBegin(bdStructBufferDeserializer *this,uint tag)
 
 {
   uint uVar1;
@@ -797,7 +793,7 @@ bdStructBufferDeserializer::readObjectBegin(bdStructBufferDeserializer *this,uin
   bdReadResult bVar3;
   ulong64 local_res8;
   
-  bVar3 = readUntilTag(this,param_1,2);
+  bVar3 = readUntilTag(this,tag,2);
   if (bVar3 == BD_READ_SUCCESS) {
     local_res8 = 0;
     bVar2 = bdProtobufHelper::decodeVarInt(&this->m_stream,&local_res8);
@@ -838,11 +834,11 @@ bool __thiscall bdStructBufferDeserializer::readObjectEnd(bdStructBufferDeserial
   uint uVar2;
   bdReadResult bVar3;
   uint uVar4;
-  char *pcVar5;
+  char *format;
   
   bVar3 = this->m_lastReadResult;
   if (this->m_nestedObjectCount == 0) {
-    pcVar5 = "readObjectEnd without a matching readObjectBegin";
+    format = "readObjectEnd without a matching readObjectBegin";
     uVar4 = 0x1ca;
   }
   else {
@@ -855,13 +851,13 @@ bool __thiscall bdStructBufferDeserializer::readObjectEnd(bdStructBufferDeserial
       bdStructSerializationInputStream::read(&this->m_stream,(void *)0x0,(uVar4 - uVar2) + iVar1);
       goto LAB_1436ab967;
     }
-    pcVar5 = "read wrong amount of bytes.";
+    format = "read wrong amount of bytes.";
     uVar4 = 0x1d6;
   }
   bVar3 = BD_READ_OBJECT_BEGIN_END_FAILURE;
   bdHandleAssert(false,"false",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.cpp"
-                 ,"bdStructBufferDeserializer::readObjectEnd",uVar4,pcVar5);
+                 ,"bdStructBufferDeserializer::readObjectEnd",uVar4,format);
 LAB_1436ab967:
   this->m_lastReadResult = bVar3;
   return bVar3 < BD_READ_FAILED_STREAM_ERROR;
@@ -872,33 +868,33 @@ LAB_1436ab967:
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray
-          (bdStructBufferDeserializer *this,uint param_1,bdStructBufferSerializable *param_2,
-          uint param_3,uint *param_4)
+          (bdStructBufferDeserializer *this,uint tag,bdStructBufferSerializable *objects,
+          uint objectsLength,uint *readCount)
 
 {
   bool bVar1;
   bool bVar2;
   
-  bdHandleAssert(param_2 != (bdStructBufferSerializable *)0x0,"objects != BD_NULL",
+  bdHandleAssert(objects != (bdStructBufferSerializable *)0x0,"objects != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.cpp"
                  ,"bdStructBufferDeserializer::readObjectArray",0x1df,"objects array cannot be NULL"
                 );
-  bdHandleAssert(param_3 != 0,"objectsLength > 0",
+  bdHandleAssert(objectsLength != 0,"objectsLength > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.cpp"
                  ,"bdStructBufferDeserializer::readObjectArray",0x1e0,
                  "there must be at least one object to deserialize into");
-  if ((param_2 == (bdStructBufferSerializable *)0x0) || (param_3 == 0)) {
+  if ((objects == (bdStructBufferSerializable *)0x0) || (objectsLength == 0)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
   bVar1 = false;
-  *param_4 = 0;
+  *readCount = 0;
   if (bVar2) {
-    while (*param_4 < param_3) {
+    while (*readCount < objectsLength) {
       if (bVar1) goto LAB_1436ab723;
-      bVar2 = readObject(this,param_1,param_2 + *param_4);
+      bVar2 = readObject(this,tag,objects + *readCount);
       if (!bVar2) {
         bVar2 = false;
         goto LAB_1436ab6df;
@@ -909,7 +905,7 @@ bdStructBufferDeserializer::readObjectArray
         bVar2 = true;
       }
       else {
-        *param_4 = *param_4 + 1;
+        *readCount = *readCount + 1;
       }
     }
     if (bVar1) goto LAB_1436ab723;
@@ -936,7 +932,7 @@ LAB_1436ab723:
 
 bool __thiscall
 bdStructBufferDeserializer::readUInt64Array
-          (bdStructBufferDeserializer *this,uint param_1,bdFastArray<unsigned___int64> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdFastArray<unsigned___int64> *values)
 
 {
   uint uVar1;
@@ -947,10 +943,10 @@ bdStructBufferDeserializer::readUInt64Array
   bool bVar5;
   ulong64 local_res18;
   
-  bdMemory::deallocate(param_2->m_data);
-  param_2->m_data = (ulong64 *)0x0;
-  param_2->m_capacity = 0;
-  param_2->m_size = 0;
+  bdMemory::deallocate(values->m_data);
+  values->m_data = (ulong64 *)0x0;
+  values->m_capacity = 0;
+  values->m_size = 0;
   bVar2 = false;
   while( true ) {
     bVar5 = bVar2;
@@ -958,7 +954,7 @@ bdStructBufferDeserializer::readUInt64Array
       return true;
     }
     local_res18 = 0;
-    bVar3 = readUntilTag(this,param_1,0);
+    bVar3 = readUntilTag(this,tag,0);
     if ((bVar3 == BD_READ_SUCCESS) &&
        (bVar2 = bdProtobufHelper::decodeVarInt(&this->m_stream,&local_res18), !bVar2)) {
       bVar3 = BD_READ_FAILED_STREAM_ERROR;
@@ -967,8 +963,8 @@ bdStructBufferDeserializer::readUInt64Array
     if (BD_READ_SUCCESS_TAG_NOT_FOUND < bVar3) break;
     bVar2 = true;
     if (bVar3 != BD_READ_SUCCESS_TAG_NOT_FOUND) {
-      uVar1 = param_2->m_capacity;
-      if (param_2->m_size == uVar1) {
+      uVar1 = values->m_capacity;
+      if (values->m_size == uVar1) {
         uVar4 = uVar1;
         if (uVar1 == 0) {
           uVar4 = 1;
@@ -977,19 +973,19 @@ bdStructBufferDeserializer::readUInt64Array
         _Dst = (ulong64 *)0x0;
         if (uVar4 != 0) {
           _Dst = bdMemory::allocate((ulonglong)uVar4 << 3);
-          if (param_2->m_size != 0) {
-            memcpy(_Dst,param_2->m_data,(ulonglong)param_2->m_size << 3);
+          if (values->m_size != 0) {
+            memcpy(_Dst,values->m_data,(ulonglong)values->m_size << 3);
           }
         }
-        bdMemory::deallocate(param_2->m_data);
-        param_2->m_capacity = uVar4;
-        param_2->m_data = _Dst;
+        bdMemory::deallocate(values->m_data);
+        values->m_capacity = uVar4;
+        values->m_data = _Dst;
       }
       else {
-        _Dst = param_2->m_data;
+        _Dst = values->m_data;
       }
-      _Dst[param_2->m_size] = local_res18;
-      param_2->m_size = param_2->m_size + 1;
+      _Dst[values->m_size] = local_res18;
+      values->m_size = values->m_size + 1;
       bVar2 = bVar5;
     }
   }
@@ -1001,7 +997,7 @@ bdStructBufferDeserializer::readUInt64Array
 
 bool __thiscall
 bdStructBufferDeserializer::readUInt16Array
-          (bdStructBufferDeserializer *this,uint param_1,bdFastArray<unsigned_short> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdFastArray<unsigned_short> *values)
 
 {
   uint uVar1;
@@ -1013,17 +1009,17 @@ bdStructBufferDeserializer::readUInt16Array
   ushort *_Dst;
   ulonglong local_res18;
   
-  bdMemory::deallocate(param_2->m_data);
-  param_2->m_data = (ushort *)0x0;
+  bdMemory::deallocate(values->m_data);
+  values->m_data = (ushort *)0x0;
   bVar2 = false;
-  param_2->m_capacity = 0;
-  param_2->m_size = 0;
+  values->m_capacity = 0;
+  values->m_size = 0;
   while( true ) {
     if (bVar2) {
       return true;
     }
     uVar4 = 0;
-    bVar5 = readUntilTag(this,param_1,0);
+    bVar5 = readUntilTag(this,tag,0);
     if ((bVar5 == BD_READ_SUCCESS) &&
        (bVar3 = bdProtobufHelper::decodeVarInt(&this->m_stream,&local_res18), !bVar3)) {
       bVar5 = BD_READ_FAILED_STREAM_ERROR;
@@ -1046,8 +1042,8 @@ bdStructBufferDeserializer::readUInt16Array
       bVar2 = true;
     }
     else {
-      uVar1 = param_2->m_capacity;
-      if (param_2->m_size == uVar1) {
+      uVar1 = values->m_capacity;
+      if (values->m_size == uVar1) {
         uVar6 = uVar1;
         if (uVar1 == 0) {
           uVar6 = 1;
@@ -1056,19 +1052,19 @@ bdStructBufferDeserializer::readUInt16Array
         _Dst = (ushort *)0x0;
         if (uVar1 != 0) {
           _Dst = bdMemory::allocate((ulonglong)uVar1 * 2);
-          if (param_2->m_size != 0) {
-            memcpy(_Dst,param_2->m_data,(ulonglong)param_2->m_size * 2);
+          if (values->m_size != 0) {
+            memcpy(_Dst,values->m_data,(ulonglong)values->m_size * 2);
           }
         }
-        bdMemory::deallocate(param_2->m_data);
-        param_2->m_capacity = uVar1;
-        param_2->m_data = _Dst;
-        _Dst[param_2->m_size] = uVar4;
-        param_2->m_size = param_2->m_size + 1;
+        bdMemory::deallocate(values->m_data);
+        values->m_capacity = uVar1;
+        values->m_data = _Dst;
+        _Dst[values->m_size] = uVar4;
+        values->m_size = values->m_size + 1;
       }
       else {
-        param_2->m_data[param_2->m_size] = uVar4;
-        param_2->m_size = param_2->m_size + 1;
+        values->m_data[values->m_size] = uVar4;
+        values->m_size = values->m_size + 1;
       }
     }
   }
@@ -1080,16 +1076,16 @@ bdStructBufferDeserializer::readUInt16Array
 
 bool __thiscall
 bdStructBufferDeserializer::readOptionalUInt64
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructOptionalObject<unsigned___int64> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructOptionalObject<unsigned___int64> *object)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   ulong64 local_res18 [2];
   
-  param_2->m_hasValue = false;
-  bVar2 = readUntilTag(this,param_1,0);
+  object->m_hasValue = false;
+  bVar2 = readUntilTag(this,tag,0);
   if (bVar2 == BD_READ_SUCCESS) {
     bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,local_res18);
     if (!bVar1) {
@@ -1100,8 +1096,8 @@ bdStructBufferDeserializer::readOptionalUInt64
   if (bVar2 < BD_READ_FAILED_STREAM_ERROR) {
     bVar1 = true;
     if (bVar2 != BD_READ_SUCCESS_TAG_NOT_FOUND) {
-      param_2->m_value = local_res18[0];
-      param_2->m_hasValue = true;
+      object->m_value = local_res18[0];
+      object->m_hasValue = true;
       return true;
     }
   }
@@ -1115,15 +1111,15 @@ bdStructBufferDeserializer::readOptionalUInt64
 // 1436AAC20  read  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:587)
 
 bdReadResult __thiscall
-bdStructBufferDeserializer::read(bdStructBufferDeserializer *this,uint param_1,long64 *param_2)
+bdStructBufferDeserializer::read(bdStructBufferDeserializer *this,uint tag,long64 *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   
-  bVar2 = readUntilTag(this,param_1,0);
+  bVar2 = readUntilTag(this,tag,0);
   if (bVar2 == BD_READ_SUCCESS) {
-    bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,param_2);
+    bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,value);
     if (!bVar1) {
       bVar2 = BD_READ_FAILED_STREAM_ERROR;
     }
@@ -1135,15 +1131,15 @@ bdStructBufferDeserializer::read(bdStructBufferDeserializer *this,uint param_1,l
 // 1436AAC90  read  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferdeserializer.cpp:601)
 
 bdReadResult __thiscall
-bdStructBufferDeserializer::read(bdStructBufferDeserializer *this,uint param_1,ulong64 *param_2)
+bdStructBufferDeserializer::read(bdStructBufferDeserializer *this,uint tag,ulong64 *value)
 
 {
   bool bVar1;
   bdReadResult bVar2;
   
-  bVar2 = readUntilTag(this,param_1,0);
+  bVar2 = readUntilTag(this,tag,0);
   if (bVar2 == BD_READ_SUCCESS) {
-    bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,param_2);
+    bVar1 = bdProtobufHelper::decodeVarInt(&this->m_stream,value);
     if (!bVar1) {
       bVar2 = BD_READ_FAILED_STREAM_ERROR;
     }

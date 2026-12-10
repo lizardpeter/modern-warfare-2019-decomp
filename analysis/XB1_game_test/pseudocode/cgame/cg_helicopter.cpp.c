@@ -4,7 +4,8 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_VehicleHelicopter_DebugDraw(LocalClientNum_t param_1,ScreenPlacement *param_2)
+void __cdecl
+CG_VehicleHelicopter_DebugDraw(LocalClientNum_t localClientNum,ScreenPlacement *scrPlace)
 
 {
   return;

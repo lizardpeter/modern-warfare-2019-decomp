@@ -2,12 +2,12 @@
 
 // 140F62C00  Com_LevelList_AddToGameModeList  (qcommon/com_level_list.cpp:25)
 
-void __cdecl Com_LevelList_AddToGameModeList(GameModeType param_1,char *param_2)
+void __cdecl Com_LevelList_AddToGameModeList(GameModeType gameMode,char *levelName)
 
 {
   int iVar1;
   
-  if (CP < param_1) {
+  if (CP < gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_level_list.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,
@@ -16,7 +16,7 @@ void __cdecl Com_LevelList_AddToGameModeList(GameModeType param_1,char *param_2)
                        "gameModeInt doesn\'t index static_cast<int>( GameModeType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if (0xff < (uint)s_comLevelList_levelNameCount[param_1]) {
+  if (0xff < (uint)s_comLevelList_levelNameCount[gameMode]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_level_list.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,
@@ -25,9 +25,9 @@ void __cdecl Com_LevelList_AddToGameModeList(GameModeType param_1,char *param_2)
                        "s_comLevelList_levelNameCount[gameModeInt] doesn\'t index ARRAY_COUNT( s_comLevelList_levelNamePtrs[gameModeInt] )\n\t%i not in [0, %i)"
                       );
   }
-  iVar1 = s_comLevelList_levelNameCount[param_1];
-  s_comLevelList_levelNameCount[param_1] = iVar1 + 1;
-  s_comLevelList_levelNamePtrs[param_1][iVar1] = param_2;
+  iVar1 = s_comLevelList_levelNameCount[gameMode];
+  s_comLevelList_levelNameCount[gameMode] = iVar1 + 1;
+  s_comLevelList_levelNamePtrs[gameMode][iVar1] = levelName;
   return;
 }
 
@@ -39,50 +39,50 @@ void __cdecl Com_LevelList_AddToGameModeList(GameModeType param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_LevelList_ConsiderFileEntryCallback(char *param_1)
+bool __cdecl Com_LevelList_ConsiderFileEntryCallback(char *entryName)
 
 {
   longlong lVar1;
   bool bVar2;
-  GameModeType GVar3;
-  int iVar4;
-  longlong lVar5;
-  char *pcVar7;
+  GameModeType gameMode;
+  int iVar3;
+  longlong lVar4;
+  char *dest;
   undefined1 auStack_138 [32];
   char local_118 [256];
   ulonglong local_18;
-  longlong lVar6;
+  longlong lVar5;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  bVar2 = DB_Zones_IsLevelZoneName(param_1);
+  bVar2 = DB_Zones_IsLevelZoneName(entryName);
   if (bVar2) {
-    Com_CopyAndStripExtension(local_118,0x100,param_1);
-    lVar6 = -1;
+    Com_CopyAndStripExtension(local_118,0x100,entryName);
+    lVar5 = -1;
     do {
-      lVar5 = lVar6 + 1;
-      lVar1 = lVar6 + 1;
-      lVar6 = lVar5;
+      lVar4 = lVar5 + 1;
+      lVar1 = lVar5 + 1;
+      lVar5 = lVar4;
     } while (local_118[lVar1] != '\0');
-    iVar4 = (int)lVar5 + 1;
-    if (0x1fff < (uint)(s_comLevelList_levelNameBufPos + iVar4)) {
+    iVar3 = (int)lVar4 + 1;
+    if (0x1fff < (uint)(s_comLevelList_levelNameBufPos + iVar3)) {
       Com_PrintWarning(0x10,
                        "Com_LevelList_ConsiderFileEntryCallback failed, reached the buffer limit of %zu bytes\n"
                       );
       return false;
     }
-    pcVar7 = s_comLevelList_levelNameBuf + s_comLevelList_levelNameBufPos;
-    Core_strcpy(pcVar7,(longlong)iVar4,local_118);
-    s_comLevelList_levelNameBufPos = s_comLevelList_levelNameBufPos + iVar4;
-    Com_LevelList_AddToGameModeList(NONE,pcVar7);
+    dest = s_comLevelList_levelNameBuf + s_comLevelList_levelNameBufPos;
+    Core_strcpy(dest,(longlong)iVar3,local_118);
+    s_comLevelList_levelNameBufPos = s_comLevelList_levelNameBufPos + iVar3;
+    Com_LevelList_AddToGameModeList(NONE,dest);
     bVar2 = Com_IsCpMap(local_118);
     if (bVar2) {
-      GVar3 = CP;
+      gameMode = CP;
     }
     else {
       bVar2 = Com_IsMpMap(local_118);
-      GVar3 = bVar2 + SP;
+      gameMode = bVar2 + SP;
     }
-    Com_LevelList_AddToGameModeList(GVar3,pcVar7);
+    Com_LevelList_AddToGameModeList(gameMode,dest);
     if (s_comLevelList_levelNameCount[0] == 0x100) {
       Com_PrintWarning(0x10,
                        "Com_LevelList_ConsiderFileEntryCallback failed, reached the limit of %zu maps\n"
@@ -96,7 +96,7 @@ bool __cdecl Com_LevelList_ConsiderFileEntryCallback(char *param_1)
 
 // 140F62EA0  Com_LevelList_EnumerateTaskThread  (qcommon/com_level_list.cpp:89)
 
-void __cdecl Com_LevelList_EnumerateTaskThread(uint param_1)
+void __cdecl Com_LevelList_EnumerateTaskThread(uint threadContext)
 
 {
   return;
@@ -122,12 +122,12 @@ void __cdecl Com_LevelList_StartEnumeration(void)
 
 // 140F62EB0  Com_LevelList_GetListForCurrentGameMode  (qcommon/com_level_list.cpp:111)
 
-char ** __cdecl Com_LevelList_GetListForCurrentGameMode(int *param_1)
+char ** __cdecl Com_LevelList_GetListForCurrentGameMode(int *outZoneCount)
 
 {
   GameModeType GVar1;
   
-  if (param_1 == (int *)0x0) {
+  if (outZoneCount == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_level_list.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(outZoneCount)","%s");
@@ -142,7 +142,7 @@ char ** __cdecl Com_LevelList_GetListForCurrentGameMode(int *param_1)
                        "gameMode doesn\'t index static_cast<int>( GameModeType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  *param_1 = s_comLevelList_levelNameCount[GVar1];
+  *outZoneCount = s_comLevelList_levelNameCount[GVar1];
   return s_comLevelList_levelNamePtrs[GVar1];
 }
 

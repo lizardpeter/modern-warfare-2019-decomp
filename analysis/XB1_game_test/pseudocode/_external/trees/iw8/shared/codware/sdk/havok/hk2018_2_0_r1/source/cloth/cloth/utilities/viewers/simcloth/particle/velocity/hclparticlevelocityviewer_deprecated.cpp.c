@@ -21,7 +21,7 @@ void __cdecl hclParticleVelocityViewer_Deprecated::registerViewer(void)
 
 hkProcess * __cdecl
 hclParticleVelocityViewer_Deprecated::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -36,7 +36,7 @@ hclParticleVelocityViewer_Deprecated::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68);
   phVar3 = (hclParticleVelocityViewer_Deprecated *)0x0;
   if (phVar2 != (hclParticleVelocityViewer_Deprecated *)0x0) {
-    phVar3 = hclParticleVelocityViewer_Deprecated(phVar2,param_1);
+    phVar3 = hclParticleVelocityViewer_Deprecated(phVar2,contexts);
   }
   phVar2 = (hclParticleVelocityViewer_Deprecated *)&phVar3->field_0x18;
   if (phVar3 == (hclParticleVelocityViewer_Deprecated *)0x0) {
@@ -51,10 +51,10 @@ hclParticleVelocityViewer_Deprecated::create
 hclParticleVelocityViewer_Deprecated * __thiscall
 hclParticleVelocityViewer_Deprecated::hclParticleVelocityViewer_Deprecated
           (hclParticleVelocityViewer_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
-  hclViewer::hclViewer((hclViewer *)this,param_1);
+  hclViewer::hclViewer((hclViewer *)this,contexts);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
   return this;
@@ -91,18 +91,18 @@ hclParticleVelocityViewer_Deprecated::getProcessTag(hclParticleVelocityViewer_De
 
 void __thiscall
 hclParticleVelocityViewer_Deprecated::worldAddedCallback
-          (hclParticleVelocityViewer_Deprecated *this,hclWorld *param_1)
+          (hclParticleVelocityViewer_Deprecated *this,hclWorld *world)
 
 {
   code *local_18;
   ulonglong uStack_10;
   
-  if (param_1 != (hclWorld *)0x0) {
+  if (world != (hclWorld *)0x0) {
     uStack_10 = uStack_10 & 0xffffffff00000000;
     local_18 = onPostStep;
     hkSignal2<hclWorld_*,float>::
     subscribe<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocityViewer_Deprecated::*)(hclWorld_*,float)>
-              ((hkSignal2<hclWorld_*,float> *)&(param_1->m_signals).m_postStep,this,
+              ((hkSignal2<hclWorld_*,float> *)&(world->m_signals).m_postStep,this,
                (pmf_c66cbb09 *)&local_18,(char *)0x0);
   }
   return;
@@ -113,11 +113,11 @@ hclParticleVelocityViewer_Deprecated::worldAddedCallback
 
 void __thiscall
 hclParticleVelocityViewer_Deprecated::worldRemovedCallback
-          (hclParticleVelocityViewer_Deprecated *this,hclWorld *param_1)
+          (hclParticleVelocityViewer_Deprecated *this,hclWorld *world)
 
 {
-  if (param_1 != (hclWorld *)0x0) {
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_postStep,this);
+  if (world != (hclWorld *)0x0) {
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_postStep,this);
     return;
   }
   return;
@@ -132,20 +132,20 @@ hclParticleVelocityViewer_Deprecated::worldRemovedCallback
 
 void __thiscall
 hclParticleVelocityViewer_Deprecated::onPostStep
-          (hclParticleVelocityViewer_Deprecated *this,hclWorld *param_1,float param_2)
+          (hclParticleVelocityViewer_Deprecated *this,hclWorld *world,float timeStep)
 
 {
-  hclSimClothInstance *phVar1;
-  byte bVar2;
-  ushort uVar3;
-  ulong64 uVar4;
-  hkPackInt<14> hVar5;
+  hclSimClothInstance *simCloth;
+  byte bVar1;
+  ushort uVar2;
+  ulong64 uVar3;
+  hkPackInt<14> hVar4;
+  longlong lVar5;
   longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
-  longlong *plVar9;
-  int *piVar10;
-  undefined4 uVar11;
+  longlong *plVar8;
+  int *piVar9;
+  undefined4 uVar10;
   undefined1 auStack_f8 [32];
   undefined1 *local_d8;
   undefined4 local_d0;
@@ -165,66 +165,66 @@ hclParticleVelocityViewer_Deprecated::onPostStep
   
   local_58 = __security_cookie ^ (ulonglong)auStack_f8;
   if (*(longlong *)&this->field_0x58 != 0) {
-    local_98 = *(longlong **)&param_1->m_clothInstances;
-    plVar9 = local_98 + *(int *)&(param_1->m_clothInstances).field_0x8;
-    if (local_98 != plVar9) {
-      uVar11 = 0;
-      hVar5 = local_a0;
-      local_78 = plVar9;
+    local_98 = *(longlong **)&world->m_clothInstances;
+    plVar8 = local_98 + *(int *)&(world->m_clothInstances).field_0x8;
+    if (local_98 != plVar8) {
+      uVar10 = 0;
+      hVar4 = local_a0;
+      local_78 = plVar8;
       do {
         local_80 = *local_98;
         if ((*(int *)(local_80 + 0x48) != 0) && (*(char *)(local_80 + 0x138) != '\0')) {
-          lVar8 = *(longlong *)
+          lVar7 = *(longlong *)
                    (*(longlong *)(*(longlong *)(local_80 + 0x18) + 0x60) +
                    (longlong)*(int *)(local_80 + 0x134) * 8);
-          piVar10 = *(int **)(lVar8 + 0x50);
-          local_88 = piVar10 + *(int *)(lVar8 + 0x58);
-          if (piVar10 != local_88) {
+          piVar9 = *(int **)(lVar7 + 0x50);
+          local_88 = piVar9 + *(int *)(lVar7 + 0x58);
+          if (piVar9 != local_88) {
             local_a6[0] = 0;
             do {
-              phVar1 = *(hclSimClothInstance **)
-                        (*(longlong *)(local_80 + 0x40) + (longlong)*piVar10 * 8);
-              uVar3 = hclViewer::getSimClothId((hclViewer *)this,phVar1);
+              simCloth = *(hclSimClothInstance **)
+                          (*(longlong *)(local_80 + 0x40) + (longlong)*piVar9 * 8);
+              uVar2 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
               local_a8[0] = (uchar)s_tag;
-              lVar7 = (longlong)*(int *)&(phVar1->m_particlePositions).field_0x8;
-              hVar5 = (hkPackInt<14>)
-                      ((ulonglong)hVar5 ^ (ulonglong)(((uint)uVar3 ^ hVar5.m_value) & 0x3fff));
-              local_a0 = hVar5;
-              bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
+              lVar6 = (longlong)*(int *)&(simCloth->m_particlePositions).field_0x8;
+              hVar4 = (hkPackInt<14>)
+                      ((ulonglong)hVar4 ^ (ulonglong)(((uint)uVar2 ^ hVar4.m_value) & 0x3fff));
+              local_a0 = hVar4;
+              bVar1 = hkServerObjectSerializer::getOrCreateTypeStreamId
                                 (*(hkServerObjectSerializer **)
                                   (*(longlong *)&this->field_0x38 + 0x38),
                                  (Type *)&hclVdbParticleDecorator::typeData);
-              uVar4 = hkPack::
+              uVar3 = hkPack::
                       Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                                 (local_a8,&local_a0,local_a6);
-              lVar6 = 0;
-              lVar8 = lVar6;
-              if (0 < lVar7) {
+              lVar5 = 0;
+              lVar7 = lVar5;
+              if (0 < lVar6) {
                 do {
                   local_68 = vsubps_avx(*(undefined1 (*) [16])
-                                         (*(longlong *)&phVar1->m_particlePositions + lVar8),
+                                         (*(longlong *)&simCloth->m_particlePositions + lVar7),
                                         *(undefined1 (*) [16])
-                                         (lVar8 + *(longlong *)&phVar1->m_particlePositionsPrevious)
-                                       );
+                                         (lVar7 + *(longlong *)
+                                                   &simCloth->m_particlePositionsPrevious));
                   local_b8 = s_tag;
                   local_c8 = 1;
                   local_d0 = 0xffff0000;
                   local_d8 = local_68;
-                  local_c0 = uVar11;
+                  local_c0 = uVar10;
                   (**(code **)(**(longlong **)&this->field_0x30 + 0xb8))
                             (*(longlong **)&this->field_0x30,local_90,
-                             ((ulonglong)bVar2 << 0x26) + uVar4 + lVar6);
-                  lVar6 = lVar6 + 1;
-                  lVar8 = lVar8 + 0x10;
-                } while (lVar6 < lVar7);
+                             ((ulonglong)bVar1 << 0x26) + uVar3 + lVar5);
+                  lVar5 = lVar5 + 1;
+                  lVar7 = lVar7 + 0x10;
+                } while (lVar5 < lVar6);
               }
-              piVar10 = piVar10 + 1;
-              plVar9 = local_78;
-            } while (piVar10 != local_88);
+              piVar9 = piVar9 + 1;
+              plVar8 = local_78;
+            } while (piVar9 != local_88);
           }
         }
         local_98 = local_98 + 1;
-      } while (local_98 != plVar9);
+      } while (local_98 != plVar8);
     }
   }
   return;
@@ -237,7 +237,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocityViewer_Deprecated::*)(hclWorld_*,float)>
 ::call(MemberSlot<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocityViewer_Deprecated::*)(hclWorld_*,float)>
-       *this,hclWorld *param_1,float param_2)
+       *this,hclWorld *p0,float p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d93b6b. Too many branches */
@@ -253,20 +253,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocityViewer_Deprecated::*)(hclWorld_*,float)>
 ::matchMethod(MemberSlot<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocityViewer_Deprecated::*)(hclWorld_*,float)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -279,7 +279,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocityViewer_Deprecated::*)(hclWorld_*,float)>
 ::subscribe(MemberSlot<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocityViewer_Deprecated::*)(hclWorld_*,float)>
-            *this,hkSignal2<hclWorld_*,float> *param_1)
+            *this,hkSignal2<hclWorld_*,float> *signal)
 
 {
   pmf_c66cbb09 local_18;
@@ -287,7 +287,7 @@ MemberSlot<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocit
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocityViewer_Deprecated::*)(hclWorld_*,float)>
-            (param_1,(hclParticleVelocityViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclParticleVelocityViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -298,11 +298,11 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocityViewer_Deprecated::*)(hclWorld_*,float)>
 ::getMethod(MemberSlot<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocityViewer_Deprecated::*)(hclWorld_*,float)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -314,8 +314,8 @@ MemberSlot<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocit
 Slot * __thiscall
 hkSignal2<hclWorld_*,float>::
 subscribe<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocityViewer_Deprecated::*)(hclWorld_*,float)>
-          (hkSignal2<hclWorld_*,float> *this,hclParticleVelocityViewer_Deprecated *param_1,
-          pmf_c66cbb09 *param_2,char *param_3)
+          (hkSignal2<hclWorld_*,float> *this,hclParticleVelocityViewer_Deprecated *object,
+          pmf_c66cbb09 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -329,11 +329,11 @@ subscribe<hclParticleVelocityViewer_Deprecated,void_(__cdecl_hclParticleVelocity
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclParticleVelocityViewer_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclParticleVelocityViewer_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =

@@ -40,7 +40,7 @@ void __thiscall bdDMLInfo::~bdDMLInfo(bdDMLInfo *this)
 
 // 14359FB20  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bddml/bddmlinfo.cpp:33)
 
-bool __thiscall bdDMLInfo::deserialize(bdDMLInfo *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdDMLInfo::deserialize(bdDMLInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -51,29 +51,28 @@ bool __thiscall bdDMLInfo::deserialize(bdDMLInfo *this,bdReference<bdByteBuffer>
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_countryCode,3)
-  ;
+  bVar4 = bdByteBuffer::readString((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_countryCode,3);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_country,0x41);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_country,0x41)
+    ;
     if (bVar4) {
       bVar4 = bdByteBuffer::readString
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_region,0x41);
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_region,0x41);
       if (bVar4) {
         bVar4 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_city,0x81);
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_city,0x81);
         if (bVar4) {
           bVar4 = bdByteBuffer::readFloat32
-                            ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_latitude);
+                            ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_latitude);
           if (bVar4) {
             bVar4 = bdByteBuffer::readFloat32
-                              ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_longitude);
+                              ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_longitude);
             if (bVar4) {
               bVar4 = bdByteBuffer::readUInt32
-                                ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_asn);
+                                ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_asn);
               if (bVar4) {
                 bVar4 = bdByteBuffer::readString
-                                  ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_timezone,9);
+                                  ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_timezone,9);
                 goto LAB_14359fc09;
               }
             }
@@ -86,18 +85,18 @@ bool __thiscall bdDMLInfo::deserialize(bdDMLInfo *this,bdReference<bdByteBuffer>
   bVar4 = false;
 LAB_14359fc09:
   bdTelemetry::setRegion(this);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -116,17 +115,17 @@ uint __thiscall bdDMLInfo::sizeOf(bdDMLInfo *this)
 // 14359FCB0  get2DCartesianLocation  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bddml/bddmlinfo.cpp:68)
 
 void __thiscall
-bdDMLInfo::get2DCartesianLocation(bdDMLInfo *this,float *param_1,float *param_2,float param_3)
+bdDMLInfo::get2DCartesianLocation(bdDMLInfo *this,float *x,float *y,float standardLatitudeDegrees)
 
 {
   float fVar1;
   float fVar2;
   
   fVar2 = this->m_latitude * 0.017453292;
-  fVar1 = cosf(param_3 * 0.017453292);
-  *param_1 = fVar1 * this->m_longitude * 0.017453292;
+  fVar1 = cosf(standardLatitudeDegrees * 0.017453292);
+  *x = fVar1 * this->m_longitude * 0.017453292;
   fVar2 = sinf(fVar2);
-  *param_2 = fVar2 / fVar1;
+  *y = fVar2 / fVar1;
   return;
 }
 

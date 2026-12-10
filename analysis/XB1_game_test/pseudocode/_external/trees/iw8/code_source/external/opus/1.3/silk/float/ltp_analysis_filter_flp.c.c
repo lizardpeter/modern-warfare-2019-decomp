@@ -4,8 +4,8 @@
 
 void __cdecl
 silk_LTP_analysis_filter_FLP
-          (float *param_1,float *param_2,float *param_3,int *param_4,float *param_5,int param_6,
-          int param_7,int param_8)
+          (float *LTP_res,float *x,float *B,int *pitchL,float *invGains,int subfr_length,
+          int nb_subfr,int pre_length)
 
 {
   float fVar1;
@@ -23,13 +23,13 @@ silk_LTP_analysis_filter_FLP
   float *pfVar13;
   longlong lVar14;
   
-  lVar10 = (longlong)param_7;
+  lVar10 = (longlong)nb_subfr;
   if (0 < lVar10) {
-    pfVar9 = param_3 + 2;
-    uVar12 = param_8 + param_6;
-    lVar14 = (longlong)param_4 - (longlong)param_5;
+    pfVar9 = B + 2;
+    uVar12 = pre_length + subfr_length;
+    lVar14 = (longlong)pitchL - (longlong)invGains;
     do {
-      fVar1 = *param_5;
+      fVar1 = *invGains;
       fVar2 = pfVar9[-2];
       fVar3 = pfVar9[-1];
       fVar4 = *pfVar9;
@@ -37,10 +37,10 @@ silk_LTP_analysis_filter_FLP
       fVar6 = pfVar9[2];
       if (0 < (int)uVar12) {
         uVar11 = (ulonglong)uVar12;
-        pfVar8 = param_1;
-        pfVar13 = param_2 + -(longlong)*(int *)((longlong)param_5 + lVar14);
+        pfVar8 = LTP_res;
+        pfVar13 = x + -(longlong)*(int *)((longlong)invGains + lVar14);
         do {
-          fVar7 = *(float *)(((longlong)param_2 - (longlong)param_1) + (longlong)pfVar8);
+          fVar7 = *(float *)(((longlong)x - (longlong)LTP_res) + (longlong)pfVar8);
           *pfVar8 = fVar7;
           fVar7 = fVar7 - fVar2 * pfVar13[2];
           *pfVar8 = fVar7;
@@ -56,10 +56,10 @@ silk_LTP_analysis_filter_FLP
           pfVar13 = pfVar13 + 1;
         } while (uVar11 != 0);
       }
-      param_2 = param_2 + param_6;
-      param_5 = param_5 + 1;
+      x = x + subfr_length;
+      invGains = invGains + 1;
       pfVar9 = pfVar9 + 5;
-      param_1 = param_1 + (int)uVar12;
+      LTP_res = LTP_res + (int)uVar12;
       lVar10 = lVar10 + -1;
     } while (lVar10 != 0);
   }

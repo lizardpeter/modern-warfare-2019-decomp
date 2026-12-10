@@ -47,26 +47,26 @@ void __cdecl XAnimAnalogClock_Register(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimAnalogClock_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimAnalogClock_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined4 *)((longlong)param_1 + 0x18) = 0xfe00fe;
-  *(undefined4 *)((longlong)param_1 + 0x1c) = 0xfe00fe;
-  *(undefined4 *)((longlong)param_1 + 0x20) = 0xfe00fe;
-  *(undefined4 *)((longlong)param_1 + 0x24) = 0xfe00fe;
-  *(undefined4 *)((longlong)param_1 + 0x28) = 0xfe00fe;
-  *(undefined4 *)((longlong)param_1 + 0x2c) = 0xfe00fe;
-  *(undefined4 *)((longlong)param_1 + 0x30) = 0x10000fe;
+  *(undefined8 *)nodeData = 0;
+  *(undefined8 *)((longlong)nodeData + 8) = 0;
+  *(undefined8 *)((longlong)nodeData + 0x10) = 0;
+  *(undefined4 *)((longlong)nodeData + 0x18) = 0xfe00fe;
+  *(undefined4 *)((longlong)nodeData + 0x1c) = 0xfe00fe;
+  *(undefined4 *)((longlong)nodeData + 0x20) = 0xfe00fe;
+  *(undefined4 *)((longlong)nodeData + 0x24) = 0xfe00fe;
+  *(undefined4 *)((longlong)nodeData + 0x28) = 0xfe00fe;
+  *(undefined4 *)((longlong)nodeData + 0x2c) = 0xfe00fe;
+  *(undefined4 *)((longlong)nodeData + 0x30) = 0x10000fe;
   return;
 }
 
 
 // 1419088C0  XAnimAnalogClock_Destroy  (xanim/nodes/xanimnode_analog_clock.cpp:77)
 
-void __cdecl XAnimAnalogClock_Destroy(void *param_1)
+void __cdecl XAnimAnalogClock_Destroy(void *nodeData)
 
 {
   return;
@@ -93,36 +93,36 @@ void __cdecl XAnimAnalogClock_Destroy(void *param_1)
 
 void __cdecl
 XAnimAnalogClock_Update
-          (void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,bool param_6,
-          XModelNameMap *param_7)
+          (void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+          bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0x52,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0x53,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0x54,ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  if (*(char *)((longlong)param_1 + 0x33) == '\0') {
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)((longlong)param_1 + 8) = 0;
-    *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-    *(undefined4 *)((longlong)param_1 + 0x18) = 0xfe00fe;
-    *(undefined4 *)((longlong)param_1 + 0x1c) = 0xfe00fe;
-    *(undefined4 *)((longlong)param_1 + 0x20) = 0xfe00fe;
-    *(undefined4 *)((longlong)param_1 + 0x24) = 0xfe00fe;
-    *(undefined4 *)((longlong)param_1 + 0x28) = 0xfe00fe;
-    *(undefined4 *)((longlong)param_1 + 0x2c) = 0xfe00fe;
-    *(undefined4 *)((longlong)param_1 + 0x30) = 0x10000fe;
+  if (*(char *)((longlong)nodeData + 0x33) == '\0') {
+    *(undefined8 *)nodeData = 0;
+    *(undefined8 *)((longlong)nodeData + 8) = 0;
+    *(undefined8 *)((longlong)nodeData + 0x10) = 0;
+    *(undefined4 *)((longlong)nodeData + 0x18) = 0xfe00fe;
+    *(undefined4 *)((longlong)nodeData + 0x1c) = 0xfe00fe;
+    *(undefined4 *)((longlong)nodeData + 0x20) = 0xfe00fe;
+    *(undefined4 *)((longlong)nodeData + 0x24) = 0xfe00fe;
+    *(undefined4 *)((longlong)nodeData + 0x28) = 0xfe00fe;
+    *(undefined4 *)((longlong)nodeData + 0x2c) = 0xfe00fe;
+    *(undefined4 *)((longlong)nodeData + 0x30) = 0x10000fe;
   }
   return;
 }
@@ -152,8 +152,8 @@ XAnimAnalogClock_Update
 
 void __cdecl
 XAnimAnalogClock_Calc
-          (void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInfo *param_4,float param_5,
-          bool param_6,XAnimCalcBuffer *param_7)
+          (void *nodeData,XAnimCalcAnimInfo *animCalcInfo,DObj *obj,XAnimInfo *animInfo,
+          float weightScale,bool bNormQuat,XAnimCalcBuffer *destBuffer)
 
 {
   ushort uVar1;
@@ -163,16 +163,16 @@ XAnimAnalogClock_Calc
   scr_string_t **ppsVar5;
   ulonglong uVar6;
   ushort *puVar7;
-  ClockBones CVar8;
-  ulonglong uVar9;
-  undefined2 *puVar10;
-  longlong lVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
+  ClockBones clockBone;
+  ulonglong uVar8;
+  undefined2 *puVar9;
+  longlong lVar10;
+  float fVar11;
+  undefined1 auVar12 [64];
   undefined1 auStackY_d8 [32];
   float4 *in_stack_ffffffffffffff48;
-  undefined4 uVar14;
-  __m128 *p_Var15;
+  undefined4 uVar13;
+  __m128 *outLocalQuat;
   int local_98 [4];
   __m128 local_88;
   __m128 local_78;
@@ -180,42 +180,42 @@ XAnimAnalogClock_Calc
   
   pdVar2 = DCONST_DVARBOOL_xanim_disableAnalogClockNodes;
   local_68 = __security_cookie ^ (ulonglong)auStackY_d8;
-  local_78.m128_u64[0] = (ulong64)param_7;
-  local_88.m128_u64[0] = (ulong64)param_2;
+  local_78.m128_u64[0] = (ulong64)destBuffer;
+  local_88.m128_u64[0] = (ulong64)animCalcInfo;
   if (DCONST_DVARBOOL_xanim_disableAnalogClockNodes == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_disableAnalogClockNodes);
-  if (((pdVar2->current).enabled == false) && (*(char *)((longlong)param_1 + 0x33) != '\0')) {
-    uVar9 = 0;
-    if (param_3 == *(DObj **)((longlong)param_1 + 0x10)) {
-      cVar3 = *(char *)((longlong)param_1 + 0x32);
+  if (((pdVar2->current).enabled == false) && (*(char *)((longlong)nodeData + 0x33) != '\0')) {
+    uVar8 = 0;
+    if (obj == *(DObj **)((longlong)nodeData + 0x10)) {
+      cVar3 = *(char *)((longlong)nodeData + 0x32);
     }
     else {
-      *(DObj **)((longlong)param_1 + 0x10) = param_3;
+      *(DObj **)((longlong)nodeData + 0x10) = obj;
       ppsVar5 = s_boneName;
-      puVar10 = (undefined2 *)((longlong)param_1 + 0x18);
-      lVar11 = 0xd;
-      uVar6 = uVar9;
+      puVar9 = (undefined2 *)((longlong)nodeData + 0x18);
+      lVar10 = 0xd;
+      uVar6 = uVar8;
       do {
-        *puVar10 = 0xfe;
+        *puVar9 = 0xfe;
         DObjGetBoneAndModelIndexClient
-                  (param_3,**ppsVar5,(ushort *)((longlong)param_1 + uVar6 + 0x18),local_98);
+                  (obj,**ppsVar5,(ushort *)((longlong)nodeData + uVar6 + 0x18),local_98);
         uVar6 = uVar6 + 2;
-        puVar10 = puVar10 + 1;
+        puVar9 = puVar9 + 1;
         ppsVar5 = ppsVar5 + 1;
-        lVar11 = lVar11 + -1;
-      } while (lVar11 != 0);
-      cVar3 = 1 < (ushort)(*(short *)((longlong)param_1 + 0x20) - 0xfeU);
-      *(char *)((longlong)param_1 + 0x32) = cVar3;
-      param_2 = (XAnimCalcAnimInfo *)local_88.m128_u64[0];
-      param_7 = (XAnimCalcBuffer *)local_78.m128_u64[0];
+        lVar10 = lVar10 + -1;
+      } while (lVar10 != 0);
+      cVar3 = 1 < (ushort)(*(short *)((longlong)nodeData + 0x20) - 0xfeU);
+      *(char *)((longlong)nodeData + 0x32) = cVar3;
+      animCalcInfo = (XAnimCalcAnimInfo *)local_88.m128_u64[0];
+      destBuffer = (XAnimCalcBuffer *)local_78.m128_u64[0];
     }
-    auVar13 = ZEXT464(0x3f800000);
+    auVar12 = ZEXT464(0x3f800000);
     if (cVar3 != '\0') {
-      fVar12 = sinf(*(float *)((longlong)param_1 + 0xc) * 6.2831855);
+      fVar11 = sinf(*(float *)((longlong)nodeData + 0xc) * 6.2831855);
       pdVar2 = DCONST_DVARFLT_xanim_analogClock_springScaleFactor;
       if (DCONST_DVARFLT_xanim_analogClock_springScaleFactor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -224,16 +224,16 @@ XAnimAnalogClock_Calc
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_analogClock_springScaleFactor);
-      auVar13 = ZEXT464((uint)(auVar13._0_4_ - fVar12 * (pdVar2->current).value));
+      auVar12 = ZEXT464((uint)(auVar12._0_4_ - fVar11 * (pdVar2->current).value));
     }
-    puVar7 = (ushort *)((longlong)param_1 + 0x18);
+    puVar7 = (ushort *)((longlong)nodeData + 0x18);
     do {
-      uVar14 = (undefined4)((ulonglong)in_stack_ffffffffffffff48 >> 0x20);
+      uVar13 = (undefined4)((ulonglong)in_stack_ffffffffffffff48 >> 0x20);
       uVar1 = *puVar7;
-      CVar8 = (ClockBones)uVar9;
+      clockBone = (ClockBones)uVar8;
       if (1 < uVar1 - 0xfe) {
         if ((short)uVar1 < 0) {
-          bVar4 = (bool)((byte)(*(uint *)&(param_2->ignorePartBits).field_0x1c >> 1) & 1);
+          bVar4 = (bool)((byte)(*(uint *)&(animCalcInfo->ignorePartBits).field_0x1c >> 1) & 1);
         }
         else {
           if (0xff < uVar1) {
@@ -242,24 +242,24 @@ XAnimAnalogClock_Calc
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          bVar4 = ((uint)param_2->tmpBlendShapeWeights[(ulonglong)(uVar1 >> 5) - 0x13] &
+          bVar4 = ((uint)animCalcInfo->tmpBlendShapeWeights[(ulonglong)(uVar1 >> 5) - 0x13] &
                   0x80000000U >> ((byte)uVar1 & 0x1f)) != 0;
         }
         if (bVar4 == false) {
-          XAnimSetPartBit(&param_2->animPartBits,(uint)uVar1);
-          p_Var15 = &local_88;
-          in_stack_ffffffffffffff48 = (float4 *)CONCAT44(uVar14,CVar8);
+          XAnimSetPartBit(&animCalcInfo->animPartBits,(uint)uVar1);
+          outLocalQuat = &local_88;
+          in_stack_ffffffffffffff48 = (float4 *)CONCAT44(uVar13,clockBone);
           XAnimAnalogClock::GetBoneTransform
-                    (param_1,param_2,param_7,auVar13._0_4_,CVar8,(float4 *)p_Var15,
-                     (float4 *)&local_78);
+                    (nodeData,animCalcInfo,destBuffer,auVar12._0_4_,clockBone,(float4 *)outLocalQuat
+                     ,(float4 *)&local_78);
           XAnimSetParentRelativeBoneTransform
-                    (param_2,param_3,param_7,(uint)uVar1,in_stack_ffffffffffffff48,(float4 *)p_Var15
-                     ,param_5);
+                    (animCalcInfo,obj,destBuffer,(uint)uVar1,in_stack_ffffffffffffff48,
+                     (float4 *)outLocalQuat,weightScale);
         }
       }
-      uVar9 = (ulonglong)(CVar8 + CLOCKHAND_MINUTE);
+      uVar8 = (ulonglong)(clockBone + CLOCKHAND_MINUTE);
       puVar7 = puVar7 + 1;
-    } while ((int)(CVar8 + CLOCKHAND_MINUTE) < 0xd);
+    } while ((int)(clockBone + CLOCKHAND_MINUTE) < 0xd);
   }
   return;
 }
@@ -297,26 +297,26 @@ XAnimNodeTypeID __cdecl XAnimRegisterNodeType<XAnimAnalogClock>(void)
 
 // 141908DF0  XAnimAnalogClock_Read  (xanim/nodes/xanimnode_analog_clock.cpp:161)
 
-void __cdecl XAnimAnalogClock_Read(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimAnalogClock_Read(void *nodeData,MemoryFile *memFile)
 
 {
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined4 *)((longlong)param_1 + 0x18) = 0xfe00fe;
-  *(undefined4 *)((longlong)param_1 + 0x1c) = 0xfe00fe;
-  *(undefined4 *)((longlong)param_1 + 0x20) = 0xfe00fe;
-  *(undefined4 *)((longlong)param_1 + 0x24) = 0xfe00fe;
-  *(undefined4 *)((longlong)param_1 + 0x28) = 0xfe00fe;
-  *(undefined4 *)((longlong)param_1 + 0x2c) = 0xfe00fe;
-  *(undefined4 *)((longlong)param_1 + 0x30) = 0x10000fe;
+  *(undefined8 *)nodeData = 0;
+  *(undefined8 *)((longlong)nodeData + 8) = 0;
+  *(undefined8 *)((longlong)nodeData + 0x10) = 0;
+  *(undefined4 *)((longlong)nodeData + 0x18) = 0xfe00fe;
+  *(undefined4 *)((longlong)nodeData + 0x1c) = 0xfe00fe;
+  *(undefined4 *)((longlong)nodeData + 0x20) = 0xfe00fe;
+  *(undefined4 *)((longlong)nodeData + 0x24) = 0xfe00fe;
+  *(undefined4 *)((longlong)nodeData + 0x28) = 0xfe00fe;
+  *(undefined4 *)((longlong)nodeData + 0x2c) = 0xfe00fe;
+  *(undefined4 *)((longlong)nodeData + 0x30) = 0x10000fe;
   return;
 }
 
 
 // 141908E40  XAnimAnalogClock_Write  (xanim/nodes/xanimnode_analog_clock.cpp:168)
 
-void __cdecl XAnimAnalogClock_Write(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimAnalogClock_Write(void *nodeData,MemoryFile *memFile)
 
 {
   return;
@@ -328,7 +328,7 @@ void __cdecl XAnimAnalogClock_Write(void *param_1,MemoryFile *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimAnalogClock_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimAnalogClock_PostParse(XAnim_s *anims,uint animIndex)
 
 {
   return true;
@@ -344,43 +344,43 @@ bool __cdecl XAnimAnalogClock_PostParse(XAnim_s *param_1,uint param_2)
 
 void __cdecl
 XAnimAnalogClock_PrintDebug
-          (void *param_1,XAnimInfo *param_2,char *param_3,int param_4,int param_5,int *param_6)
+          (void *nodeData,XAnimInfo *animInfo,char *buffer,int size,int depth,int *inoutPos)
 
 {
   dvar_t *pdVar1;
   ulonglong uVar2;
-  ulong64 uVar3;
+  ulong64 destSize;
   
-  uVar3 = (ulong64)param_4;
-  if (param_1 == (void *)0x0) {
+  destSize = (ulong64)size;
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0xb4,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0xb5,ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_4 < 1) {
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0xb6,ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  if (param_6 == (int *)0x0) {
+  if (inoutPos == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0xb7,ASSERT_TYPE_ASSERT,"(inoutPos)","%s");
   }
-  if (param_2 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0xb8,ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  if (0 < param_5) {
-    uVar2 = (ulonglong)(uint)param_5;
+  if (0 < depth) {
+    uVar2 = (ulonglong)(uint)depth;
     do {
-      Com_sprintfPos_truncate(param_3,uVar3,param_6,"  ");
+      Com_sprintfPos_truncate(buffer,destSize,inoutPos,"  ");
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -392,10 +392,11 @@ XAnimAnalogClock_PrintDebug
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_disableAnalogClockNodes);
   if ((pdVar1->current).enabled == false) {
-    Com_sprintfPos_truncate(param_3,uVar3,param_6,"   ^5hour: %.2f, minute: %.2f, second: %.2f\n");
+    Com_sprintfPos_truncate
+              (buffer,destSize,inoutPos,"   ^5hour: %.2f, minute: %.2f, second: %.2f\n");
   }
   else {
-    Com_sprintfPos_truncate(param_3,uVar3,param_6,"   ^5OFF\n");
+    Com_sprintfPos_truncate(buffer,destSize,inoutPos,"   ^5OFF\n");
   }
   return;
 }
@@ -463,8 +464,8 @@ void __thiscall XAnimAnalogClock::Reset(XAnimAnalogClock *this)
 
 void __thiscall
 XAnimAnalogClock::GetSpringBoneTransform
-          (XAnimAnalogClock *this,XAnimCalcAnimInfo *param_1,XAnimCalcBuffer *param_2,float param_3,
-          ClockBones param_4,float4 *param_5,float4 *param_6)
+          (XAnimAnalogClock *this,XAnimCalcAnimInfo *animCalcInfo,XAnimCalcBuffer *buffer,
+          float springScale,ClockBones clockBone,float4 *outLocalQuat,float4 *outLocalTrans)
 
 {
   ushort uVar1;
@@ -477,15 +478,15 @@ XAnimAnalogClock::GetSpringBoneTransform
   undefined1 in_register_000012c4 [12];
   undefined1 auVar8 [64];
   
-  auVar8 = ZEXT1664(CONCAT124(in_register_000012c4,param_3));
-  if (CLOCKHAND_SPRING_7 < param_4) {
+  auVar8 = ZEXT1664(CONCAT124(in_register_000012c4,springScale));
+  if (CLOCKHAND_SPRING_7 < clockBone) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0xfb,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clockBone ) < (unsigned)( COUNT_CLOCKHAND )",
                        "clockBone doesn\'t index COUNT_CLOCKHAND\n\t%i not in [0, %i)");
   }
-  if (param_1 == (XAnimCalcAnimInfo *)0x0) {
+  if (animCalcInfo == (XAnimCalcAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0xfc,ASSERT_TYPE_ASSERT,"(animCalcInfo)","%s");
@@ -495,17 +496,17 @@ XAnimAnalogClock::GetSpringBoneTransform
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0xfd,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (XAnimCalcBuffer *)0x0) {
+  if (buffer == (XAnimCalcBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0xfe,ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_5 == (float4 *)0x0) {
+  if (outLocalQuat == (float4 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0xff,ASSERT_TYPE_ASSERT,"(outLocalQuat)","%s");
   }
-  if (param_6 == (float4 *)0x0) {
+  if (outLocalTrans == (float4 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0x100,ASSERT_TYPE_ASSERT,"(outLocalTrans)","%s");
@@ -514,14 +515,14 @@ XAnimAnalogClock::GetSpringBoneTransform
     auVar2 = vinsertps_avx(SUB6416(ZEXT464((uint)0),0),ZEXT416((uint)0),0x10);
     auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)0),0x20);
     _Var3 = (__m128)vinsertps_avx(auVar2,ZEXT416((uint)0x3f800000),0x30);
-    param_5->v = _Var3;
+    outLocalQuat->v = _Var3;
     fVar4 = 0.0;
     fVar5 = 0.0;
     fVar6 = 0.0;
     fVar7 = 0.0;
   }
   else {
-    uVar1 = this->boneIndex[(int)param_4];
+    uVar1 = this->boneIndex[(int)clockBone];
     if (uVar1 == 0xfe) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
@@ -532,17 +533,18 @@ XAnimAnalogClock::GetSpringBoneTransform
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                          ,0x10b,ASSERT_TYPE_ASSERT,"(springBoneIndex != 255)","%s");
     }
-    XAnimGetParentRelativeBoneTransform(param_1,this->obj,param_2,(uint)uVar1,param_5,param_6);
+    XAnimGetParentRelativeBoneTransform
+              (animCalcInfo,this->obj,buffer,(uint)uVar1,outLocalQuat,outLocalTrans);
     auVar2 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,0);
-    fVar4 = auVar2._0_4_ * (param_6->v).m128_f32[0];
-    fVar5 = auVar2._4_4_ * (param_6->v).m128_f32[1];
-    fVar6 = auVar2._8_4_ * (param_6->v).m128_f32[2];
-    fVar7 = auVar2._12_4_ * (param_6->v).m128_f32[3];
+    fVar4 = auVar2._0_4_ * (outLocalTrans->v).m128_f32[0];
+    fVar5 = auVar2._4_4_ * (outLocalTrans->v).m128_f32[1];
+    fVar6 = auVar2._8_4_ * (outLocalTrans->v).m128_f32[2];
+    fVar7 = auVar2._12_4_ * (outLocalTrans->v).m128_f32[3];
   }
-  (param_6->v).m128_f32[0] = fVar4;
-  (param_6->v).m128_f32[1] = fVar5;
-  (param_6->v).m128_f32[2] = fVar6;
-  (param_6->v).m128_f32[3] = fVar7;
+  (outLocalTrans->v).m128_f32[0] = fVar4;
+  (outLocalTrans->v).m128_f32[1] = fVar5;
+  (outLocalTrans->v).m128_f32[2] = fVar6;
+  (outLocalTrans->v).m128_f32[3] = fVar7;
   return;
 }
 
@@ -567,8 +569,8 @@ XAnimAnalogClock::GetSpringBoneTransform
 
 void __thiscall
 XAnimAnalogClock::GetBoneTransform
-          (XAnimAnalogClock *this,XAnimCalcAnimInfo *param_1,XAnimCalcBuffer *param_2,float param_3,
-          ClockBones param_4,float4 *param_5,float4 *param_6)
+          (XAnimAnalogClock *this,XAnimCalcAnimInfo *animCalcInfo,XAnimCalcBuffer *buffer,
+          float springScale,ClockBones clockBone,float4 *outLocalQuat,float4 *outLocalTrans)
 
 {
   float fVar1;
@@ -583,32 +585,32 @@ XAnimAnalogClock::GetBoneTransform
   undefined1 auVar8 [64];
   undefined1 auVar9 [16];
   
-  if (CLOCKHAND_SPRING_7 < param_4) {
+  if (CLOCKHAND_SPRING_7 < clockBone) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0x117,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clockBone ) < (unsigned)( COUNT_CLOCKHAND )",
                        "clockBone doesn\'t index COUNT_CLOCKHAND\n\t%i not in [0, %i)");
   }
-  if (param_5 == (float4 *)0x0) {
+  if (outLocalQuat == (float4 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0x118,ASSERT_TYPE_ASSERT,"(outLocalQuat)","%s");
   }
-  if (param_6 == (float4 *)0x0) {
+  if (outLocalTrans == (float4 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                        ,0x119,ASSERT_TYPE_ASSERT,"(outLocalTrans)","%s");
   }
-  if (param_4 < COUNT_CLOCKHAND) {
+  if (clockBone < COUNT_CLOCKHAND) {
     pIVar5 = &switchD_14300e9b1::caseD_2;
     __return_storage_ptr__ =
-         switchD_14300e9b1::caseD_2.e_magic + *(uint *)((longlong)(int)param_4 * 4 + 0x141909440);
+         switchD_14300e9b1::caseD_2.e_magic + *(uint *)((longlong)(int)clockBone * 4 + 0x141909440);
     fVar6 = g_degreeToRadian.v._0_4_;
     fVar1 = g_degreeToRadian.v._4_4_;
     fVar2 = g_degreeToRadian.v._8_4_;
     fVar3 = g_degreeToRadian.v._12_4_;
-    switch(param_4) {
+    switch(clockBone) {
     case CLOCKHAND_HOUR:
       auVar9 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)this->clockHourAngle),0x10);
       auVar8 = ZEXT1664(CONCAT412(auVar9._12_4_ * fVar3,
@@ -635,7 +637,7 @@ XAnimAnalogClock::GetBoneTransform
       break;
     case CLOCKHAND_BALANCEWHEEL:
       fVar6 = this->clockOscillationFraction;
-      if (param_5 == (float4 *)0x0) {
+      if (outLocalQuat == (float4 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_analog_clock.cpp"
                            ,0xef,ASSERT_TYPE_ASSERT,"(outLocalQuat)","%s");
@@ -670,7 +672,8 @@ XAnimAnalogClock::GetBoneTransform
     case CLOCKHAND_SPRING_ROOT:
       goto switchD_141909259_caseD_4;
     default:
-      GetSpringBoneTransform(this,param_1,param_2,param_3,param_4,param_5,param_6);
+      GetSpringBoneTransform
+                (this,animCalcInfo,buffer,springScale,clockBone,outLocalQuat,outLocalTrans);
       return;
     }
   }
@@ -680,10 +683,10 @@ switchD_141909259_caseD_4:
     auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)0),0x20);
     _Var7 = (__m128)vinsertps_avx(auVar9,ZEXT416((uint)0x3f800000),0x30);
   }
-  param_5->v = _Var7;
+  outLocalQuat->v = _Var7;
   _Var7._0_12_ = ZEXT812(0);
   _Var7.m128_f32[3] = 0.0;
-  param_6->v = _Var7;
+  outLocalTrans->v = _Var7;
   return;
 }
 

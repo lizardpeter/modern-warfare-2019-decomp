@@ -3,7 +3,7 @@
 // 142637770  LUI_CollectGarbageTask  (lui/lui_workercmd_gc.cpp:23)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-void __cdecl LUI_CollectGarbageTask(void *param_1)
+void __cdecl LUI_CollectGarbageTask(void *data)
 
 {
   bool bVar1;
@@ -14,7 +14,7 @@ void __cdecl LUI_CollectGarbageTask(void *param_1)
   LUI_EnterCriticalSection("LUI_CollectGarbageTask");
   bVar1 = LUI_CoD_GCCanRun();
   if ((!bVar1) || (LUI_luaVM == (lua_State *)0x0)) goto LAB_142637854;
-  iVar2 = *(int *)param_1;
+  iVar2 = *(int *)data;
   if (iVar2 == 0) {
     iVar2 = 5;
 LAB_142637844:

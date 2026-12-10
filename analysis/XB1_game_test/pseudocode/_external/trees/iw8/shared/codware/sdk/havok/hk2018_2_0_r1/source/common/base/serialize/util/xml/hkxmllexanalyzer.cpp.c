@@ -3,13 +3,13 @@
 // 142C18C80  hkXmlLexAnalyzer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkxmllexanalyzer.cpp:33)
 
 hkXmlLexAnalyzer * __thiscall
-hkXmlLexAnalyzer::hkXmlLexAnalyzer(hkXmlLexAnalyzer *this,ReadBuffer *param_1)
+hkXmlLexAnalyzer::hkXmlLexAnalyzer(hkXmlLexAnalyzer *this,ReadBuffer *reader)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  hkParserBuffer::hkParserBuffer(&this->m_buffer,param_1);
+  hkParserBuffer::hkParserBuffer(&this->m_buffer,reader);
   this->m_state = 0;
   return this;
 }
@@ -356,7 +356,7 @@ LAB_142c19513:
 
 // 142C18D90  _handleError  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkxmllexanalyzer.cpp:257)
 
-Token __thiscall hkXmlLexAnalyzer::_handleError(hkXmlLexAnalyzer *this,char *param_1)
+Token __thiscall hkXmlLexAnalyzer::_handleError(hkXmlLexAnalyzer *this,char *desc)
 
 {
   return TOKEN_ERROR;

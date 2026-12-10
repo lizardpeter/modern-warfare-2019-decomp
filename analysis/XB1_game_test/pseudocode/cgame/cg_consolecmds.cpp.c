@@ -32,45 +32,45 @@ void __cdecl CG_ConsoleCmds_Viewpos_f(void)
 {
   RefdefView *pRVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  cg_t *pcVar6;
-  longlong lVar7;
-  RefdefViewOrg *pRVar8;
-  uint *puVar9;
+  cg_t *pcVar5;
+  longlong lVar6;
+  RefdefViewOrg *pRVar7;
+  uint *puVar8;
   uint local_20;
   uint local_1c;
   uint local_18;
   
-  LVar3 = Cmd_LocalClientNum();
-  pcVar6 = CG_GetLocalClientGlobals(LVar3);
-  if (pcVar6->nextSnap != (snapshot_t *)0x0) {
-    pRVar1 = &(pcVar6->refdef).view;
+  localClientNum = Cmd_LocalClientNum();
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar5->nextSnap != (snapshot_t *)0x0) {
+    pRVar1 = &(pcVar5->refdef).view;
     if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                          ASSERT_TYPE_ASSERT,"(refdefView)","%s");
     }
-    uVar5 = (pcVar6->refdef).view.refdefViewOrg_aab;
-    pRVar8 = &(pcVar6->refdef).view.org;
-    if (pRVar8 == (RefdefViewOrg *)0x0) {
+    uVar4 = (pcVar5->refdef).view.refdefViewOrg_aab;
+    pRVar7 = &(pcVar5->refdef).view.org;
+    if (pRVar7 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                          ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
     }
-    uVar4 = (uint)pRVar8 ^ uVar5;
-    local_20 = (uVar4 + 2) * uVar4 ^ (uint)(pRVar8->org).v[0];
+    uVar3 = (uint)pRVar7 ^ uVar4;
+    local_20 = (uVar3 + 2) * uVar3 ^ (uint)(pRVar7->org).v[0];
     iVar2 = (int)pRVar1;
-    uVar4 = iVar2 + 0xcU ^ uVar5;
-    local_1c = (uVar4 + 2) * uVar4 ^ (uint)(pcVar6->refdef).view.org.org.v[1];
-    uVar5 = iVar2 + 0x10U ^ uVar5;
-    local_18 = (uint)(pcVar6->refdef).view.org.org.v[2] ^ (uVar5 + 2) * uVar5;
+    uVar3 = iVar2 + 0xcU ^ uVar4;
+    local_1c = (uVar3 + 2) * uVar3 ^ (uint)(pcVar5->refdef).view.org.org.v[1];
+    uVar4 = iVar2 + 0x10U ^ uVar4;
+    local_18 = (uint)(pcVar5->refdef).view.org.org.v[2] ^ (uVar4 + 2) * uVar4;
     Com_Printf(0,"(%.0f %.0f %.0f) : %.0f %.0f\n");
-    puVar9 = &local_20;
-    for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-      *(undefined1 *)puVar9 = 0;
-      puVar9 = (uint *)((longlong)puVar9 + 1);
+    puVar8 = &local_20;
+    for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+      *(undefined1 *)puVar8 = 0;
+      puVar8 = (uint *)((longlong)puVar8 + 1);
     }
   }
   return;
@@ -122,52 +122,52 @@ void __cdecl CG_ConsoleCmds_ShellShock_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  char *pcVar4;
-  cg_t *pcVar5;
-  shellshock_parms_t *psVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
-  undefined1 auVar10 [64];
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  char *name;
+  cg_t *pcVar3;
+  shellshock_parms_t *parms;
+  float fVar4;
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
   
-  LVar2 = Cmd_LocalClientNum();
-  if (LOCAL_CLIENT_1 < LVar2) {
+  localClientNum = Cmd_LocalClientNum();
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (((clientUIActives[(int)LVar2].frontEndSceneState == INACTIVE) &&
-      (clientUIActives[(int)LVar2].cgameInitialized != false)) &&
-     (bVar1 = CG_IsFullyInitialized(LVar2), bVar1)) {
-    iVar3 = Cmd_Argc();
-    if (iVar3 != 2) {
-      if (iVar3 != 3) {
+  if (((clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) &&
+      (clientUIActives[(int)localClientNum].cgameInitialized != false)) &&
+     (bVar1 = CG_IsFullyInitialized(localClientNum), bVar1)) {
+    iVar2 = Cmd_Argc();
+    if (iVar2 != 2) {
+      if (iVar2 != 3) {
         Com_Printf(0,"USAGE: cg_shellshock <duration> <filename?>\n");
         return;
       }
-      pcVar4 = Cmd_Argv(2);
-      iVar3 = BG_LoadShellShockDvars(pcVar4);
-      if (iVar3 == 0) {
+      name = Cmd_Argv(2);
+      iVar2 = BG_LoadShellShockDvars(name);
+      if (iVar2 == 0) {
         return;
       }
     }
-    fVar7 = Cmd_ArgFloat(1);
-    auVar9._4_8_ = SUB128(ZEXT812(0),4);
-    auVar9._0_4_ = fVar7 * 1000.0 + 0.5;
-    auVar9._12_4_ = 0;
-    auVar8._0_12_ = ZEXT412(0);
-    auVar8._12_4_ = 0;
-    auVar8 = vroundss_avx(auVar8,auVar9,1);
-    auVar10 = ZEXT1664(auVar8);
-    pcVar5 = CG_GetLocalClientGlobals(LVar2);
-    psVar6 = BG_GetShellshockParms(0);
-    BG_SetShellShockParmsFromDvars(psVar6);
-    (pcVar5->testShock).time = pcVar5->time;
-    (pcVar5->testShock).duration = (int)auVar10._0_4_;
+    fVar4 = Cmd_ArgFloat(1);
+    auVar6._4_8_ = SUB128(ZEXT812(0),4);
+    auVar6._0_4_ = fVar4 * 1000.0 + 0.5;
+    auVar6._12_4_ = 0;
+    auVar5._0_12_ = ZEXT412(0);
+    auVar5._12_4_ = 0;
+    auVar5 = vroundss_avx(auVar5,auVar6,1);
+    auVar7 = ZEXT1664(auVar5);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    parms = BG_GetShellshockParms(0);
+    BG_SetShellShockParmsFromDvars(parms);
+    (pcVar3->testShock).time = pcVar3->time;
+    (pcVar3->testShock).duration = (int)auVar7._0_4_;
   }
   return;
 }
@@ -181,22 +181,22 @@ void __cdecl CG_ConsoleCmds_ShellShock_Load_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  char *pcVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  char *name;
   
-  LVar2 = Cmd_LocalClientNum();
-  bVar1 = CG_IsFullyInitialized(LVar2);
+  localClientNum = Cmd_LocalClientNum();
+  bVar1 = CG_IsFullyInitialized(localClientNum);
   if (!bVar1) {
     return;
   }
-  iVar3 = Cmd_Argc();
-  if (iVar3 != 2) {
+  iVar2 = Cmd_Argc();
+  if (iVar2 != 2) {
     Com_Printf(0,"USAGE: cg_shellshock_load <name>\n");
     return;
   }
-  pcVar4 = Cmd_Argv(1);
-  BG_LoadShellShockDvars(pcVar4);
+  name = Cmd_Argv(1);
+  BG_LoadShellShockDvars(name);
   return;
 }
 
@@ -209,22 +209,22 @@ void __cdecl CG_ConsoleCmds_ShellShock_Save_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  char *pcVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  char *name;
   
-  LVar2 = Cmd_LocalClientNum();
-  bVar1 = CG_IsFullyInitialized(LVar2);
+  localClientNum = Cmd_LocalClientNum();
+  bVar1 = CG_IsFullyInitialized(localClientNum);
   if (!bVar1) {
     return;
   }
-  iVar3 = Cmd_Argc();
-  if (iVar3 != 2) {
+  iVar2 = Cmd_Argc();
+  if (iVar2 != 2) {
     Com_Printf(0,"USAGE: cg_shellshock_save <name>\n");
     return;
   }
-  pcVar4 = Cmd_Argv(1);
-  BG_SaveShellShockDvars(pcVar4);
+  name = Cmd_Argv(1);
+  BG_SaveShellShockDvars(name);
   return;
 }
 
@@ -237,22 +237,22 @@ void __cdecl CG_ConsoleCmds_PlayRumble_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  char *pcVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  char *rumbleName;
   
-  LVar2 = Cmd_LocalClientNum();
-  bVar1 = CG_IsFullyInitialized(LVar2);
+  localClientNum = Cmd_LocalClientNum();
+  bVar1 = CG_IsFullyInitialized(localClientNum);
   if (!bVar1) {
     return;
   }
-  iVar3 = Cmd_Argc();
-  if (iVar3 != 2) {
+  iVar2 = Cmd_Argc();
+  if (iVar2 != 2) {
     Com_Printf(0,"USAGE: playrumble <rumblename>\n");
     return;
   }
-  pcVar4 = Cmd_Argv(1);
-  CG_Rumble_PlayOnClientSafeByName(LVar2,pcVar4);
+  rumbleName = Cmd_Argv(1);
+  CG_Rumble_PlayOnClientSafeByName(localClientNum,rumbleName);
   return;
 }
 
@@ -264,10 +264,10 @@ void __cdecl CG_ConsoleCmds_PlayRumble_f(void)
 void __cdecl CG_ConsoleCmds_ShowHud_f(void)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = Cmd_LocalClientNum();
-  CG_Draw_SetHudEnabled(LVar1,1);
+  localClientNum = Cmd_LocalClientNum();
+  CG_Draw_SetHudEnabled(localClientNum,1);
   return;
 }
 
@@ -279,10 +279,10 @@ void __cdecl CG_ConsoleCmds_ShowHud_f(void)
 void __cdecl CG_ConsoleCmds_HideHud_f(void)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = Cmd_LocalClientNum();
-  CG_Draw_SetHudEnabled(LVar1,0);
+  localClientNum = Cmd_LocalClientNum();
+  CG_Draw_SetHudEnabled(localClientNum,0);
   return;
 }
 

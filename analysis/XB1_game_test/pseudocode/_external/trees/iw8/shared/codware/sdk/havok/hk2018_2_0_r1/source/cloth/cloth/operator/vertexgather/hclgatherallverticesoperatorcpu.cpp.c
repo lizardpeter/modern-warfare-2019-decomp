@@ -31,12 +31,12 @@ hclGatherAllVerticesOperator::hclGatherAllVerticesOperator(hclGatherAllVerticesO
 
 void __thiscall
 hclGatherAllVerticesOperator::execute
-          (hclGatherAllVerticesOperator *this,hclOperatorExecutionData *param_1)
+          (hclGatherAllVerticesOperator *this,hclOperatorExecutionData *data)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->m_clothInstance->m_buffers;
+  lVar1 = *(longlong *)&data->m_clothInstance->m_buffers;
   executeCpu(this,*(hclBuffer **)
                    (lVar1 + (longlong)
                             *(int *)(*(longlong *)
@@ -55,7 +55,7 @@ hclGatherAllVerticesOperator::execute
 
 void __thiscall
 hclGatherAllVerticesOperator::executeCpu
-          (hclGatherAllVerticesOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclGatherAllVerticesOperator *this,hclBuffer *meshIn,hclBuffer *meshOut)
 
 {
   hkMonitorStream *this_00;
@@ -65,23 +65,22 @@ hclGatherAllVerticesOperator::executeCpu
     hkMonitorStream::timerBegin(this_00,"TtGather All Vertices");
   }
   if ((((this->m_gatherNormals).m_bool == '\0') ||
-      ((param_1->m_normals).m_bufferStart == (void *)0x0)) ||
-     ((param_2->m_normals).m_bufferStart == (void *)0x0)) {
-    if ((((param_1->m_positions).m_flags & 1) == 0) || (((param_2->m_positions).m_flags & 1) == 0))
-    {
-      _execute_float_P(this,param_1,param_2);
+      ((meshIn->m_normals).m_bufferStart == (void *)0x0)) ||
+     ((meshOut->m_normals).m_bufferStart == (void *)0x0)) {
+    if ((((meshIn->m_positions).m_flags & 1) == 0) || (((meshOut->m_positions).m_flags & 1) == 0)) {
+      _execute_float_P(this,meshIn,meshOut);
     }
     else {
-      _execute_simd_P(this,param_1,param_2);
+      _execute_simd_P(this,meshIn,meshOut);
     }
   }
-  else if (((((param_1->m_positions).m_flags & 1) == 0) || (((param_1->m_normals).m_flags & 1) == 0)
-           ) || ((((param_2->m_positions).m_flags & 1) == 0 ||
-                 (((param_2->m_normals).m_flags & 1) == 0)))) {
-    _execute_float_PN(this,param_1,param_2);
+  else if (((((meshIn->m_positions).m_flags & 1) == 0) || (((meshIn->m_normals).m_flags & 1) == 0))
+          || ((((meshOut->m_positions).m_flags & 1) == 0 ||
+              (((meshOut->m_normals).m_flags & 1) == 0)))) {
+    _execute_float_PN(this,meshIn,meshOut);
   }
   else {
-    _execute_simd_PN(this,param_1,param_2);
+    _execute_simd_PN(this,meshIn,meshOut);
   }
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
@@ -94,7 +93,7 @@ hclGatherAllVerticesOperator::executeCpu
 
 void __thiscall
 hclGatherAllVerticesOperator::_execute_float_PN
-          (hclGatherAllVerticesOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclGatherAllVerticesOperator *this,hclBuffer *meshIn,hclBuffer *meshOut)
 
 {
   __m128 _Var1;
@@ -148,30 +147,30 @@ hclGatherAllVerticesOperator::_execute_float_PN
   float fVar49;
   float fVar50;
   
-  _Var1 = (param_1->m_worldFromMesh).m_col0.m_quad;
-  pvVar9 = (param_1->m_positions).m_bufferStart;
-  pvVar10 = (param_1->m_normals).m_bufferStart;
-  bVar2 = (param_1->m_positions).m_stride;
-  bVar3 = (param_1->m_normals).m_stride;
+  _Var1 = (meshIn->m_worldFromMesh).m_col0.m_quad;
+  pvVar9 = (meshIn->m_positions).m_bufferStart;
+  pvVar10 = (meshIn->m_normals).m_bufferStart;
+  bVar2 = (meshIn->m_positions).m_stride;
+  bVar3 = (meshIn->m_normals).m_stride;
   uVar7 = *(uint *)&(this->m_vertexInputFromVertexOutput).field_0x8;
-  pfVar34 = (param_2->m_positions).m_bufferStart;
-  pfVar35 = (param_2->m_normals).m_bufferStart;
-  fVar16 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
-  fVar17 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
-  fVar18 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
-  fVar19 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
+  pfVar34 = (meshOut->m_positions).m_bufferStart;
+  pfVar35 = (meshOut->m_normals).m_bufferStart;
+  fVar16 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
+  fVar17 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
+  fVar18 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
+  fVar19 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_1->m_worldFromMesh).m_col1.m_quad;
-  fVar20 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
-  fVar21 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
-  fVar22 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
-  fVar23 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
-  fVar24 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
-  fVar25 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
-  fVar26 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
-  fVar27 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
+  _Var1 = (meshIn->m_worldFromMesh).m_col1.m_quad;
+  fVar20 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
+  fVar21 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
+  fVar22 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
+  fVar23 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
+  fVar24 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
+  fVar25 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
+  fVar26 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
+  fVar27 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
   fVar39 = auVar11._0_4_ * fVar16 + auVar12._0_4_ * fVar20 + auVar13._0_4_ * fVar24;
   fVar40 = auVar11._4_4_ * fVar17 + auVar12._4_4_ * fVar21 + auVar13._4_4_ * fVar25;
   fVar41 = auVar11._8_4_ * fVar18 + auVar12._8_4_ * fVar22 + auVar13._8_4_ * fVar26;
@@ -179,7 +178,7 @@ hclGatherAllVerticesOperator::_execute_float_PN
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_1->m_worldFromMesh).m_col2.m_quad;
+  _Var1 = (meshIn->m_worldFromMesh).m_col2.m_quad;
   fVar43 = auVar11._0_4_ * fVar16 + auVar12._0_4_ * fVar20 + auVar13._0_4_ * fVar24;
   fVar44 = auVar11._4_4_ * fVar17 + auVar12._4_4_ * fVar21 + auVar13._4_4_ * fVar25;
   fVar45 = auVar11._8_4_ * fVar18 + auVar12._8_4_ * fVar22 + auVar13._8_4_ * fVar26;
@@ -187,22 +186,22 @@ hclGatherAllVerticesOperator::_execute_float_PN
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_1->m_worldFromMesh).m_col3.m_quad;
+  _Var1 = (meshIn->m_worldFromMesh).m_col3.m_quad;
   fVar47 = auVar11._0_4_ * fVar16 + auVar12._0_4_ * fVar20 + auVar13._0_4_ * fVar24;
   fVar48 = auVar11._4_4_ * fVar17 + auVar12._4_4_ * fVar21 + auVar13._4_4_ * fVar25;
   fVar49 = auVar11._8_4_ * fVar18 + auVar12._8_4_ * fVar22 + auVar13._8_4_ * fVar26;
   fVar50 = auVar11._12_4_ * fVar19 + auVar12._12_4_ * fVar23 + auVar13._12_4_ * fVar27;
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  fVar28 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
-  fVar29 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
-  fVar30 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
-  fVar31 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
+  fVar28 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
+  fVar29 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
+  fVar30 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
+  fVar31 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   uVar33 = 0;
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   if (uVar7 != 0) {
-    bVar4 = (param_2->m_positions).m_stride;
-    bVar5 = (param_2->m_normals).m_stride;
+    bVar4 = (meshOut->m_positions).m_stride;
+    bVar5 = (meshOut->m_normals).m_stride;
     do {
       sVar6 = *(short *)(*(longlong *)&this->m_vertexInputFromVertexOutput +
                         (longlong)(int)uVar33 * 2);
@@ -269,7 +268,7 @@ hclGatherAllVerticesOperator::_execute_float_PN
 
 void __thiscall
 hclGatherAllVerticesOperator::_execute_float_P
-          (hclGatherAllVerticesOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclGatherAllVerticesOperator *this,hclBuffer *meshIn,hclBuffer *meshOut)
 
 {
   __m128 _Var1;
@@ -315,45 +314,45 @@ hclGatherAllVerticesOperator::_execute_float_P
   undefined1 auVar41 [16];
   undefined1 auVar42 [16];
   
-  _Var1 = (param_1->m_worldFromMesh).m_col0.m_quad;
-  pvVar7 = (param_1->m_positions).m_bufferStart;
-  bVar2 = (param_1->m_positions).m_stride;
+  _Var1 = (meshIn->m_worldFromMesh).m_col0.m_quad;
+  pvVar7 = (meshIn->m_positions).m_bufferStart;
+  bVar2 = (meshIn->m_positions).m_stride;
   uVar5 = *(uint *)&(this->m_vertexInputFromVertexOutput).field_0x8;
-  pfVar40 = (param_2->m_positions).m_bufferStart;
-  fVar22 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
-  fVar23 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
-  fVar24 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
-  fVar25 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
+  pfVar40 = (meshOut->m_positions).m_bufferStart;
+  fVar22 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
+  fVar23 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
+  fVar24 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
+  fVar25 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  fVar26 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
-  fVar27 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
-  fVar28 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
-  fVar29 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
+  fVar26 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
+  fVar27 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
+  fVar28 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
+  fVar29 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar10 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_1->m_worldFromMesh).m_col1.m_quad;
-  fVar30 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
-  fVar31 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
-  fVar32 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
-  fVar33 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
+  _Var1 = (meshIn->m_worldFromMesh).m_col1.m_quad;
+  fVar30 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
+  fVar31 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
+  fVar32 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
+  fVar33 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_1->m_worldFromMesh).m_col2.m_quad;
+  _Var1 = (meshIn->m_worldFromMesh).m_col2.m_quad;
   auVar14 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar15 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar16 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_1->m_worldFromMesh).m_col3.m_quad;
+  _Var1 = (meshIn->m_worldFromMesh).m_col3.m_quad;
   auVar17 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  fVar34 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
-  fVar35 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
-  fVar36 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
-  fVar37 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
+  fVar34 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
+  fVar35 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
+  fVar36 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
+  fVar37 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
   auVar18 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar19 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   uVar39 = 0;
   if (uVar5 != 0) {
-    bVar3 = (param_2->m_positions).m_stride;
+    bVar3 = (meshOut->m_positions).m_stride;
     do {
       sVar4 = *(short *)(*(longlong *)&this->m_vertexInputFromVertexOutput +
                         (longlong)(int)uVar39 * 2);
@@ -417,7 +416,7 @@ hclGatherAllVerticesOperator::_execute_float_P
 
 void __thiscall
 hclGatherAllVerticesOperator::_execute_simd_PN
-          (hclGatherAllVerticesOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclGatherAllVerticesOperator *this,hclBuffer *meshIn,hclBuffer *meshOut)
 
 {
   __m128 _Var1;
@@ -467,31 +466,31 @@ hclGatherAllVerticesOperator::_execute_simd_PN
   float fVar45;
   float fVar46;
   
-  _Var1 = (param_1->m_worldFromMesh).m_col0.m_quad;
+  _Var1 = (meshIn->m_worldFromMesh).m_col0.m_quad;
   uVar8 = *(uint *)&(this->m_vertexInputFromVertexOutput).field_0x8;
   uVar32 = 0;
-  pvVar9 = (param_1->m_positions).m_bufferStart;
-  pvVar10 = (param_1->m_normals).m_bufferStart;
-  bVar3 = (param_1->m_positions).m_stride;
-  bVar4 = (param_1->m_normals).m_stride;
-  pfVar33 = (param_2->m_positions).m_bufferStart;
-  pfVar34 = (param_2->m_normals).m_bufferStart;
-  fVar16 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
-  fVar17 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
-  fVar18 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
-  fVar19 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
-  fVar20 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
-  fVar21 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
-  fVar22 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
-  fVar23 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
-  fVar24 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
-  fVar25 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
-  fVar26 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
-  fVar27 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
+  pvVar9 = (meshIn->m_positions).m_bufferStart;
+  pvVar10 = (meshIn->m_normals).m_bufferStart;
+  bVar3 = (meshIn->m_positions).m_stride;
+  bVar4 = (meshIn->m_normals).m_stride;
+  pfVar33 = (meshOut->m_positions).m_bufferStart;
+  pfVar34 = (meshOut->m_normals).m_bufferStart;
+  fVar16 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
+  fVar17 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
+  fVar18 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
+  fVar19 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
+  fVar20 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
+  fVar21 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
+  fVar22 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
+  fVar23 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
+  fVar24 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
+  fVar25 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
+  fVar26 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
+  fVar27 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_1->m_worldFromMesh).m_col1.m_quad;
+  _Var1 = (meshIn->m_worldFromMesh).m_col1.m_quad;
   fVar35 = auVar11._0_4_ * fVar16 + auVar12._0_4_ * fVar20 + auVar13._0_4_ * fVar24;
   fVar36 = auVar11._4_4_ * fVar17 + auVar12._4_4_ * fVar21 + auVar13._4_4_ * fVar25;
   fVar37 = auVar11._8_4_ * fVar18 + auVar12._8_4_ * fVar22 + auVar13._8_4_ * fVar26;
@@ -499,7 +498,7 @@ hclGatherAllVerticesOperator::_execute_simd_PN
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_1->m_worldFromMesh).m_col2.m_quad;
+  _Var1 = (meshIn->m_worldFromMesh).m_col2.m_quad;
   fVar39 = auVar11._0_4_ * fVar16 + auVar12._0_4_ * fVar20 + auVar13._0_4_ * fVar24;
   fVar40 = auVar11._4_4_ * fVar17 + auVar12._4_4_ * fVar21 + auVar13._4_4_ * fVar25;
   fVar41 = auVar11._8_4_ * fVar18 + auVar12._8_4_ * fVar22 + auVar13._8_4_ * fVar26;
@@ -507,21 +506,21 @@ hclGatherAllVerticesOperator::_execute_simd_PN
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_1->m_worldFromMesh).m_col3.m_quad;
+  _Var1 = (meshIn->m_worldFromMesh).m_col3.m_quad;
   fVar43 = auVar11._0_4_ * fVar16 + auVar12._0_4_ * fVar20 + auVar13._0_4_ * fVar24;
   fVar44 = auVar11._4_4_ * fVar17 + auVar12._4_4_ * fVar21 + auVar13._4_4_ * fVar25;
   fVar45 = auVar11._8_4_ * fVar18 + auVar12._8_4_ * fVar22 + auVar13._8_4_ * fVar26;
   fVar46 = auVar11._12_4_ * fVar19 + auVar12._12_4_ * fVar23 + auVar13._12_4_ * fVar27;
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  fVar28 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
-  fVar29 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
-  fVar30 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
-  fVar31 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
+  fVar28 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
+  fVar29 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
+  fVar30 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
+  fVar31 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   if (uVar8 != 0) {
-    bVar5 = (param_2->m_positions).m_stride;
-    bVar6 = (param_2->m_normals).m_stride;
+    bVar5 = (meshOut->m_positions).m_stride;
+    bVar6 = (meshOut->m_normals).m_stride;
     do {
       sVar7 = *(short *)(*(longlong *)&this->m_vertexInputFromVertexOutput +
                         (longlong)(int)uVar32 * 2);
@@ -566,7 +565,7 @@ hclGatherAllVerticesOperator::_execute_simd_PN
 
 void __thiscall
 hclGatherAllVerticesOperator::_execute_simd_P
-          (hclGatherAllVerticesOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclGatherAllVerticesOperator *this,hclBuffer *meshIn,hclBuffer *meshOut)
 
 {
   __m128 _Var1;
@@ -609,45 +608,45 @@ hclGatherAllVerticesOperator::_execute_simd_P
   uint uVar38;
   float *pfVar39;
   
-  _Var1 = (param_1->m_worldFromMesh).m_col0.m_quad;
+  _Var1 = (meshIn->m_worldFromMesh).m_col0.m_quad;
   uVar6 = *(uint *)&(this->m_vertexInputFromVertexOutput).field_0x8;
-  pvVar7 = (param_1->m_positions).m_bufferStart;
-  bVar3 = (param_1->m_positions).m_stride;
-  pfVar39 = (param_2->m_positions).m_bufferStart;
-  fVar22 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
-  fVar23 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
-  fVar24 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
-  fVar25 = (param_2->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
-  fVar26 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
-  fVar27 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
-  fVar28 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
-  fVar29 = (param_2->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
+  pvVar7 = (meshIn->m_positions).m_bufferStart;
+  bVar3 = (meshIn->m_positions).m_stride;
+  pfVar39 = (meshOut->m_positions).m_bufferStart;
+  fVar22 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
+  fVar23 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
+  fVar24 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
+  fVar25 = (meshOut->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
+  fVar26 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
+  fVar27 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
+  fVar28 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
+  fVar29 = (meshOut->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
-  fVar30 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
-  fVar31 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
-  fVar32 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
-  fVar33 = (param_2->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
+  fVar30 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
+  fVar31 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
+  fVar32 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
+  fVar33 = (meshOut->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
   auVar10 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_1->m_worldFromMesh).m_col1.m_quad;
+  _Var1 = (meshIn->m_worldFromMesh).m_col1.m_quad;
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   uVar38 = 0;
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_1->m_worldFromMesh).m_col2.m_quad;
+  _Var1 = (meshIn->m_worldFromMesh).m_col2.m_quad;
   auVar14 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar15 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar16 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_1->m_worldFromMesh).m_col3.m_quad;
+  _Var1 = (meshIn->m_worldFromMesh).m_col3.m_quad;
   auVar17 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  fVar34 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
-  fVar35 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
-  fVar36 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
-  fVar37 = (param_2->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
+  fVar34 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
+  fVar35 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
+  fVar36 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
+  fVar37 = (meshOut->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
   auVar18 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar19 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   if (uVar6 != 0) {
-    bVar4 = (param_2->m_positions).m_stride;
+    bVar4 = (meshOut->m_positions).m_stride;
     do {
       sVar5 = *(short *)(*(longlong *)&this->m_vertexInputFromVertexOutput +
                         (longlong)(int)uVar38 * 2);
@@ -701,33 +700,33 @@ hclGatherAllVerticesOperator::_execute_simd_P
 
 void __thiscall
 hclGatherAllVerticesOperator::getBufferUsage
-          (hclGatherAllVerticesOperator *this,hclBufferUsageTracker *param_1)
+          (hclGatherAllVerticesOperator *this,hclBufferUsageTracker *tracker)
 
 {
   short sVar1;
-  uint uVar2;
-  longlong lVar3;
+  uint vertex;
+  longlong lVar2;
   
-  uVar2 = 0;
+  vertex = 0;
   if (0 < *(int *)&(this->m_vertexInputFromVertexOutput).field_0x8) {
-    lVar3 = 0;
+    lVar2 = 0;
     do {
-      sVar1 = *(short *)(*(longlong *)&this->m_vertexInputFromVertexOutput + lVar3);
+      sVar1 = *(short *)(*(longlong *)&this->m_vertexInputFromVertexOutput + lVar2);
       if (-1 < sVar1) {
         hclBufferUsageTracker::flagVertexRead
-                  (param_1,this->m_inputBufferIdx,(int)sVar1,COMPONENT_POSITION);
+                  (tracker,this->m_inputBufferIdx,(int)sVar1,COMPONENT_POSITION);
         hclBufferUsageTracker::flagVertexWritten
-                  (param_1,this->m_outputBufferIdx,uVar2,COMPONENT_POSITION);
+                  (tracker,this->m_outputBufferIdx,vertex,COMPONENT_POSITION);
         if ((this->m_gatherNormals).m_bool != '\0') {
           hclBufferUsageTracker::flagVertexRead
-                    (param_1,this->m_inputBufferIdx,(int)sVar1,COMPONENT_NORMAL);
+                    (tracker,this->m_inputBufferIdx,(int)sVar1,COMPONENT_NORMAL);
           hclBufferUsageTracker::flagVertexWritten
-                    (param_1,this->m_outputBufferIdx,uVar2,COMPONENT_NORMAL);
+                    (tracker,this->m_outputBufferIdx,vertex,COMPONENT_NORMAL);
         }
       }
-      uVar2 = uVar2 + 1;
-      lVar3 = lVar3 + 2;
-    } while ((int)uVar2 < *(int *)&(this->m_vertexInputFromVertexOutput).field_0x8);
+      vertex = vertex + 1;
+      lVar2 = lVar2 + 2;
+    } while ((int)vertex < *(int *)&(this->m_vertexInputFromVertexOutput).field_0x8);
   }
   return;
 }
@@ -737,7 +736,7 @@ hclGatherAllVerticesOperator::getBufferUsage
 
 void __thiscall
 hclGatherAllVerticesOperator::getTransformSetUsage
-          (hclGatherAllVerticesOperator *this,hclTransformSetUsageTracker *param_1)
+          (hclGatherAllVerticesOperator *this,hclTransformSetUsageTracker *tracker)
 
 {
   return;

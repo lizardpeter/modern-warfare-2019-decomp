@@ -10,29 +10,29 @@
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AddScriptAndLabel(int *param_1,EntryLoadScriptArray *param_2,scrContext_t *param_3,char *param_4,
-                 char *param_5,int param_6)
+AddScriptAndLabel(int *func,EntryLoadScriptArray *loadArray,scrContext_t *scrContext,
+                 char *scriptfile,char *label,int enforceExists)
 
 {
   EntryLoadScript *pEVar1;
   int iVar2;
   
-  iVar2 = param_2->count;
-  param_2->entries[iVar2].pScrContext = param_3;
-  pEVar1 = param_2->entries + iVar2;
-  if (param_1 != (int *)0x0) {
-    pEVar1->func = param_1;
+  iVar2 = loadArray->count;
+  loadArray->entries[iVar2].pScrContext = scrContext;
+  pEVar1 = loadArray->entries + iVar2;
+  if (func != (int *)0x0) {
+    pEVar1->func = func;
   }
-  Core_strcpy(pEVar1->scriptfile,0x80,param_4);
-  pEVar1->label = param_5;
-  pEVar1->enforceExists = param_6;
-  if (199 < (uint)param_2->count) {
+  Core_strcpy(pEVar1->scriptfile,0x80,scriptfile);
+  pEVar1->label = label;
+  pEVar1->enforceExists = enforceExists;
+  if (199 < (uint)loadArray->count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_entry.cpp",0xe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( loadArray->count ) < (unsigned)( 200 )",
                        "loadArray->count doesn\'t index MAX_LOAD_SCRIPTS\n\t%i not in [0, %i)");
   }
-  param_2->count = param_2->count + 1;
+  loadArray->count = loadArray->count + 1;
   return;
 }
 

@@ -127,7 +127,7 @@ long64 __thiscall Online_VideoStreaming::GetCurrentRenderTime(Online_VideoStream
 
 void __thiscall
 Online_VideoStreaming::ConfigureSourceReaderOutput
-          (Online_VideoStreaming *this,IMFSourceReader *param_1,ulong param_2)
+          (Online_VideoStreaming *this,IMFSourceReader *pReader,ulong dwStreamIndex)
 
 {
   int iVar1;
@@ -143,7 +143,7 @@ Online_VideoStreaming::ConfigureSourceReaderOutput
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
   local_48 = (longlong *)0x0;
   local_40 = (IMFMediaType *)0x0;
-  iVar1 = (**(code **)((longlong)*param_1 + 0x28))(param_1,param_2,0,&local_48);
+  iVar1 = (**(code **)((longlong)*pReader + 0x28))(pReader,dwStreamIndex,0,&local_48);
   if (iVar1 < 0) {
     Com_PrintError(0x19,
                    "[OnlineVidStreaming] ConfigureSourceReaderOutput: GetNativeMediaType failed with HRESULT %x.\n"
@@ -179,7 +179,7 @@ LAB_14268e0a7:
       local_28 = _Var3;
       HVar2 = (*local_40->lpVtbl->SetGUID)(local_40,(GUID *)&MF_MT_SUBTYPE,(GUID *)&local_28);
       if (HVar2 < 0) goto LAB_14268e0a7;
-      iVar1 = (**(code **)((longlong)*param_1 + 0x38))(param_1,param_2,0,local_40);
+      iVar1 = (**(code **)((longlong)*pReader + 0x38))(pReader,dwStreamIndex,0,local_40);
       if (iVar1 < 0) {
         Com_PrintError(0x19,
                        "[OnlineVidStreaming] ConfigureSourceReaderOutput: SetCurrentMediaType failed with HRESULT %x.\n"
@@ -206,7 +206,7 @@ LAB_14268e0a7:
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecodeData>_>::
 remove(list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecodeData>_> *this,
-      list_node<Online_VideoStreaming::VideoDecodeData> *param_1)
+      list_node<Online_VideoStreaming::VideoDecodeData> *p_node)
 
 {
   list_node_base *plVar1;
@@ -222,33 +222,33 @@ remove(list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecod
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<Online_VideoStreaming::VideoDecodeData> *)this) {
+  if (p_node == (list_node<Online_VideoStreaming::VideoDecodeData> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -258,39 +258,39 @@ remove(list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecod
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecodeData>_>::
 insert_before(list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecodeData>_>
-              *this,list_node<Online_VideoStreaming::VideoDecodeData> *param_1,
-             list_node<Online_VideoStreaming::VideoDecodeData> *param_2)
+              *this,list_node<Online_VideoStreaming::VideoDecodeData> *p_posNode,
+             list_node<Online_VideoStreaming::VideoDecodeData> *p_newNode)
 
 {
-  if (param_2 == (list_node<Online_VideoStreaming::VideoDecodeData> *)0x0) {
+  if (p_newNode == (list_node<Online_VideoStreaming::VideoDecodeData> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<Online_VideoStreaming::VideoDecodeData> *)0x0) {
+  if (p_posNode == (list_node<Online_VideoStreaming::VideoDecodeData> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<Online_VideoStreaming::VideoDecodeData> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<Online_VideoStreaming::VideoDecodeData> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -339,18 +339,18 @@ void __cdecl _dynamic_initializer_for__sMftAlloc__(void)
 
 void * __thiscall
 Online_VideoStreaming::XB3XMemAlloc_TryMFTVideoAlloc
-          (Online_VideoStreaming *this,ulong64 param_1,ulong64 param_2)
+          (Online_VideoStreaming *this,ulong64 size,ulong64 allocAttributes)
 
 {
   void *pvVar1;
-  ulonglong uVar2;
+  ulonglong alignment;
   
-  if ((((this->m_allocatorReady != false) && ((param_2 & 0x1e0000000) == 0)) &&
-      (((uint)param_2 & 0xff0000) == 0x820000)) &&
-     (((0xfff < param_1 &&
-       (uVar2 = (ulonglong)((uint)(param_2 >> 0x18) & 0x1f), (uVar2 & uVar2 - 1) == 0)) &&
-      (uVar2 != 0)))) {
-    pvVar1 = AllocateInternally(this,param_1,uVar2,MAT_Video);
+  if ((((this->m_allocatorReady != false) && ((allocAttributes & 0x1e0000000) == 0)) &&
+      (((uint)allocAttributes & 0xff0000) == 0x820000)) &&
+     (((0xfff < size &&
+       (alignment = (ulonglong)((uint)(allocAttributes >> 0x18) & 0x1f),
+       (alignment & alignment - 1) == 0)) && (alignment != 0)))) {
+    pvVar1 = AllocateInternally(this,size,alignment,MAT_Video);
     return pvVar1;
   }
   return (void *)0x0;
@@ -367,7 +367,7 @@ Online_VideoStreaming::XB3XMemAlloc_TryMFTVideoAlloc
 
 void * __thiscall
 Online_VideoStreaming::AllocateInternally
-          (Online_VideoStreaming *this,ulong64 param_1,ulong64 param_2,MftAllocType param_3)
+          (Online_VideoStreaming *this,ulong64 size,ulong64 alignment,MftAllocType type)
 
 {
   int *piVar1;
@@ -377,14 +377,14 @@ Online_VideoStreaming::AllocateInternally
   longlong lVar5;
   ScopedCriticalSection local_20;
   
-  lVar5 = (longlong)(int)param_3;
+  lVar5 = (longlong)(int)type;
   ScopedCriticalSection::ScopedCriticalSection
             (&local_20,CRITSECT_ONLINE_STREAMING_ALLOCATOR,SCOPED_CRITSECT_NORMAL);
   if (this->m_allocatorReady == false) {
     pvVar4 = (void *)0x0;
   }
   else {
-    pvVar4 = ntl::nxheap::allocate((nxheap *)&this->s_decodeAllocator,param_1,param_2,true);
+    pvVar4 = ntl::nxheap::allocate((nxheap *)&this->s_decodeAllocator,size,alignment,true);
     if (pvVar4 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
@@ -396,14 +396,14 @@ Online_VideoStreaming::AllocateInternally
     if (uVar3 < 0x400) {
       sMftAlloc.typeAllocs[lVar5].count = uVar3 + 1;
       sMftAlloc.typeAllocs[lVar5].allocs[uVar3].ptr = pvVar4;
-      *(ulong64 *)(lVar5 * 0x4018 + 0x154c82558 + uVar3 * 0x10) = param_1;
+      *(ulong64 *)(lVar5 * 0x4018 + 0x154c82558 + uVar3 * 0x10) = size;
     }
     else {
       piVar1 = &sMftAlloc.typeAllocs[lVar5].untrackedCount;
       *piVar1 = *piVar1 + 1;
     }
     piVar1 = &sMftAlloc.typeAllocs[lVar5].allocated;
-    *piVar1 = *piVar1 + (int)param_1;
+    *piVar1 = *piVar1 + (int)size;
     iVar2 = sMftAlloc.typeAllocs[lVar5].allocated;
     if (sMftAlloc.typeAllocs[lVar5].peakAllocated < iVar2) {
       sMftAlloc.typeAllocs[lVar5].peakAllocated = iVar2;
@@ -412,7 +412,7 @@ Online_VideoStreaming::AllocateInternally
         Com_Printf(0x19,"[OnlineVidStreaming] New {%s} mspace peak {%llu - %f MB}\n");
       }
     }
-    sMftAlloc.totalAllocated = sMftAlloc.totalAllocated + (int)param_1;
+    sMftAlloc.totalAllocated = sMftAlloc.totalAllocated + (int)size;
     sMftAlloc.totalCount = sMftAlloc.totalCount + 1;
     if (((sMftAlloc.totalPeakAllocated < sMftAlloc.totalAllocated) &&
         (sMftAlloc.totalPeakAllocated = sMftAlloc.totalAllocated,
@@ -433,7 +433,7 @@ Online_VideoStreaming::AllocateInternally
 
 bool __thiscall
 Online_VideoStreaming::XB3XMemAlloc_TryMFTVideoFree
-          (Online_VideoStreaming *this,void *param_1,ulong64 param_2)
+          (Online_VideoStreaming *this,void *ptr,ulong64 attributes)
 
 {
   bool bVar1;
@@ -441,7 +441,7 @@ Online_VideoStreaming::XB3XMemAlloc_TryMFTVideoFree
   if (this->m_allocatorReady == false) {
     return false;
   }
-  bVar1 = FreeInternally(this,param_1,MAT_Video);
+  bVar1 = FreeInternally(this,ptr,MAT_Video);
   return bVar1;
 }
 
@@ -455,8 +455,7 @@ Online_VideoStreaming::XB3XMemAlloc_TryMFTVideoFree
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __thiscall
-Online_VideoStreaming::FreeInternally
-          (Online_VideoStreaming *this,void *param_1,MftAllocType param_2)
+Online_VideoStreaming::FreeInternally(Online_VideoStreaming *this,void *ptr,MftAllocType type)
 
 {
   int *piVar1;
@@ -470,21 +469,21 @@ Online_VideoStreaming::FreeInternally
   ulonglong uVar9;
   ScopedCriticalSection local_20;
   
-  lVar8 = (longlong)(int)param_2;
+  lVar8 = (longlong)(int)type;
   ScopedCriticalSection::ScopedCriticalSection
             (&local_20,CRITSECT_ONLINE_STREAMING_ALLOCATOR,SCOPED_CRITSECT_NORMAL);
-  if (((this->m_allocatorReady == false) || (param_1 < (void *)this->m_workMemory)) ||
-     ((void *)((longlong)this->m_workMemory + 0x8000000U) < param_1)) {
+  if (((this->m_allocatorReady == false) || (ptr < (void *)this->m_workMemory)) ||
+     ((void *)((longlong)this->m_workMemory + 0x8000000U) < ptr)) {
     bVar7 = false;
   }
   else {
-    ntl::nxheap::free((nxheap *)&this->s_decodeAllocator,param_1);
+    ntl::nxheap::free((nxheap *)&this->s_decodeAllocator,ptr);
     iVar6 = (int)sMftAlloc.typeAllocs[lVar8].count + -1;
     lVar4 = (longlong)iVar6;
     if (-1 < iVar6) {
       pMVar3 = sMftAlloc.typeAllocs[lVar8].allocs + lVar4;
       do {
-        if (pMVar3->ptr == param_1) {
+        if (pMVar3->ptr == ptr) {
           uVar9 = (ulonglong)iVar6;
           iVar6 = *(int *)(lVar8 * 0x4018 + 0x154c82558 + uVar9 * 0x10);
           piVar1 = &sMftAlloc.typeAllocs[lVar8].allocated;
@@ -529,10 +528,10 @@ LAB_14268e4db:
 
 // 14268D120  IID_PPV_ARGS_Helper<IUnknown>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/um/combaseapi.h:365)
 
-void ** __cdecl IID_PPV_ARGS_Helper<IUnknown>(IUnknown **param_1)
+void ** __cdecl IID_PPV_ARGS_Helper<IUnknown>(IUnknown **pp)
 
 {
-  return param_1;
+  return pp;
 }
 
 
@@ -540,25 +539,25 @@ void ** __cdecl IID_PPV_ARGS_Helper<IUnknown>(IUnknown **param_1)
 
 undefined4 __thiscall
 Online_VideoStreaming::SourceReaderCallback::QueryInterface
-          (SourceReaderCallback *this,_GUID *param_1,void **param_2)
+          (SourceReaderCallback *this,_GUID *iid,void **outInterface)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar1._0_4_ = param_1->Data1;
-  lVar1._4_2_ = param_1->Data2;
-  lVar1._6_2_ = param_1->Data3;
-  if (((lVar1 != 0x4d82fa1ddeec8d99) || (*&param_1->Data4 != (uchar  [8])0x67489469892cc284)) &&
-     ((lVar2._0_4_ = param_1->Data1, lVar2._4_2_ = param_1->Data2, lVar2._6_2_ = param_1->Data3,
-      lVar2 != 0 || (*&param_1->Data4 != (uchar  [8])0x46000000000000c0)))) {
-    *param_2 = (void *)0x0;
+  lVar1._0_4_ = iid->Data1;
+  lVar1._4_2_ = iid->Data2;
+  lVar1._6_2_ = iid->Data3;
+  if (((lVar1 != 0x4d82fa1ddeec8d99) || (*&iid->Data4 != (uchar  [8])0x67489469892cc284)) &&
+     ((lVar2._0_4_ = iid->Data1, lVar2._4_2_ = iid->Data2, lVar2._6_2_ = iid->Data3, lVar2 != 0 ||
+      (*&iid->Data4 != (uchar  [8])0x46000000000000c0)))) {
+    *outInterface = (void *)0x0;
     return 0x80004002;
   }
-  if (param_2 == (void **)0x0) {
+  if (outInterface == (void **)0x0) {
     return 0x80004003;
   }
-  *param_2 = this;
+  *outInterface = this;
   (**(code **)(this->_padding_ + 8))();
   return 0;
 }
@@ -586,7 +585,7 @@ ulong __thiscall Online_VideoStreaming::SourceReaderCallback::AddRef(SourceReade
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl audioAuxCallback(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1)
+bool __cdecl audioAuxCallback(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *dest)
 
 {
   long *plVar1;
@@ -616,22 +615,22 @@ bool __cdecl audioAuxCallback(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *p
   float *pfStack_48;
   float *pfStack_40;
   
-  local_b8[0] = (param_1->data)._Elems[0];
-  local_b8[1] = (param_1->data)._Elems[1];
-  local_b8[2] = (param_1->data)._Elems[2];
-  local_b8[3] = (param_1->data)._Elems[3];
-  local_98 = (param_1->data)._Elems[4];
-  pfStack_90 = (param_1->data)._Elems[5];
-  pfStack_88 = (param_1->data)._Elems[6];
-  pfStack_80 = (param_1->data)._Elems[7];
-  local_78 = (param_1->data)._Elems[8];
-  pfStack_70 = (param_1->data)._Elems[9];
-  pfStack_68 = (param_1->data)._Elems[10];
-  pfStack_60 = (param_1->data)._Elems[0xb];
-  local_58 = (param_1->data)._Elems[0xc];
-  pfStack_50 = (param_1->data)._Elems[0xd];
-  pfStack_48 = (param_1->data)._Elems[0xe];
-  pfStack_40 = (param_1->data)._Elems[0xf];
+  local_b8[0] = (dest->data)._Elems[0];
+  local_b8[1] = (dest->data)._Elems[1];
+  local_b8[2] = (dest->data)._Elems[2];
+  local_b8[3] = (dest->data)._Elems[3];
+  local_98 = (dest->data)._Elems[4];
+  pfStack_90 = (dest->data)._Elems[5];
+  pfStack_88 = (dest->data)._Elems[6];
+  pfStack_80 = (dest->data)._Elems[7];
+  local_78 = (dest->data)._Elems[8];
+  pfStack_70 = (dest->data)._Elems[9];
+  pfStack_68 = (dest->data)._Elems[10];
+  pfStack_60 = (dest->data)._Elems[0xb];
+  local_58 = (dest->data)._Elems[0xc];
+  pfStack_50 = (dest->data)._Elems[0xd];
+  pfStack_48 = (dest->data)._Elems[0xe];
+  pfStack_40 = (dest->data)._Elems[0xf];
   ppfVar8 = local_b8;
   bVar10 = false;
   lVar12 = 0x10;
@@ -723,24 +722,24 @@ ulong __thiscall Online_VideoStreaming::SourceReaderCallback::Release(SourceRead
 
 undefined4 __thiscall
 Online_VideoStreaming::SourceReaderCallback::OnReadSample
-          (SourceReaderCallback *this,int param_1,ulong param_2,ulong param_3,long64 param_4,
-          IMFSample *param_5)
+          (SourceReaderCallback *this,int hrStatus,ulong dwStreamIndex,ulong dwStreamFlags,
+          long64 llTimestamp,IMFSample *pSample)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_critSec);
-  if (param_1 < 0) {
+  if (hrStatus < 0) {
     Com_PrintError(0x19,"SourceReaderCallback::OnSample failes with error 0x%08x\n");
   }
   else {
-    this->m_sample = param_5;
-    if (param_5 != (IMFSample *)0x0) {
-      (**(code **)((longlong)*param_5 + 8))();
+    this->m_sample = pSample;
+    if (pSample != (IMFSample *)0x0) {
+      (**(code **)((longlong)*pSample + 8))();
     }
-    this->m_sampleTimestamp = param_4;
-    this->m_streamFlags = param_3;
-    this->m_streamIndex = param_2;
+    this->m_sampleTimestamp = llTimestamp;
+    this->m_streamFlags = dwStreamFlags;
+    this->m_streamIndex = dwStreamIndex;
   }
-  this->m_result = param_1;
+  this->m_result = hrStatus;
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_critSec);
   SetEvent(this->m_eventHandle);
   return 0;
@@ -751,7 +750,7 @@ Online_VideoStreaming::SourceReaderCallback::OnReadSample
 
 undefined4 __thiscall
 Online_VideoStreaming::SourceReaderCallback::OnEvent
-          (SourceReaderCallback *this,ulong param_1,IMFMediaEvent *param_2)
+          (SourceReaderCallback *this,ulong __formal,IMFMediaEvent *__formal_2)
 
 {
   return 0;
@@ -761,7 +760,7 @@ Online_VideoStreaming::SourceReaderCallback::OnEvent
 // 14268FC20  OnFlush  (online/videostreaming/online_videostreaming.h:416)
 
 undefined4 __thiscall
-Online_VideoStreaming::SourceReaderCallback::OnFlush(SourceReaderCallback *this,ulong param_1)
+Online_VideoStreaming::SourceReaderCallback::OnFlush(SourceReaderCallback *this,ulong __formal)
 
 {
   return 0;
@@ -773,7 +772,7 @@ Online_VideoStreaming::SourceReaderCallback::OnFlush(SourceReaderCallback *this,
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl InitializeThread(uint param_1)
+void __cdecl InitializeThread(uint lpParam)
 
 {
   int iVar1;
@@ -859,24 +858,24 @@ Online_VideoStreaming::SourceReaderCallback::~SourceReaderCallback(SourceReaderC
 
 undefined4 __thiscall
 Online_VideoStreaming::SourceReaderCallback::OnSample
-          (SourceReaderCallback *this,int param_1,ulong param_2,ulong param_3,long64 param_4,
-          IMFSample *param_5)
+          (SourceReaderCallback *this,int result,ulong streamIndex,ulong streamFlags,
+          long64 timestamp,IMFSample *sample)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_critSec);
-  if (param_1 < 0) {
+  if (result < 0) {
     Com_PrintError(0x19,"SourceReaderCallback::OnSample failes with error 0x%08x\n");
   }
   else {
-    this->m_sample = param_5;
-    if (param_5 != (IMFSample *)0x0) {
-      (**(code **)((longlong)*param_5 + 8))();
+    this->m_sample = sample;
+    if (sample != (IMFSample *)0x0) {
+      (**(code **)((longlong)*sample + 8))();
     }
-    this->m_sampleTimestamp = param_4;
-    this->m_streamFlags = param_3;
-    this->m_streamIndex = param_2;
+    this->m_sampleTimestamp = timestamp;
+    this->m_streamFlags = streamFlags;
+    this->m_streamIndex = streamIndex;
   }
-  this->m_result = param_1;
+  this->m_result = result;
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_critSec);
   SetEvent(this->m_eventHandle);
   return 0;
@@ -1088,11 +1087,11 @@ LAB_14268f524:
 
 // 14268D090  AlignUp<int>  (universal/com_math.h:676)
 
-int __cdecl AlignUp<int>(int param_1,ulong64 param_2)
+int __cdecl AlignUp<int>(int value,ulong64 align)
 
 {
-  if ((param_2 != 0) && ((param_2 & param_2 - 1) == 0)) {
-    return param_1 + -1 + (int)param_2 & ~(uint)(param_2 - 1);
+  if ((align != 0) && ((align & align - 1) == 0)) {
+    return value + -1 + (int)align & ~(uint)(align - 1);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x2a7,
@@ -1114,20 +1113,20 @@ bool __thiscall Online_VideoStreaming::InitMemory(Online_VideoStreaming *this)
 {
   undefined1 *puVar1;
   undefined1 *puVar2;
-  uchar *puVar3;
+  uchar *start;
+  char *pcVar3;
   char *pcVar4;
-  char *pcVar5;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
+  undefined8 *puVar7;
+  list_node<Online_VideoStreaming::VideoDecodeData> *p_newNode;
   undefined8 *puVar8;
-  list_node<Online_VideoStreaming::VideoDecodeData> *plVar9;
-  undefined8 *puVar10;
-  bool bVar11;
-  HunkUser *pHVar12;
-  SourceReaderCallback *pSVar13;
-  HANDLE pvVar14;
-  GfxImage *_Dst;
-  longlong lVar15;
+  bool bVar9;
+  HunkUser *pHVar10;
+  SourceReaderCallback *pSVar11;
+  HANDLE pvVar12;
+  GfxImage *image;
+  longlong lVar13;
   undefined1 auStackY_a8 [32];
   uint local_58;
   uint local_54 [3];
@@ -1139,18 +1138,18 @@ bool __thiscall Online_VideoStreaming::InitMemory(Online_VideoStreaming *this)
   local_54[2] = 0xffffffff;
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
   if (this->m_canAllocateResources == false) {
-    bVar11 = false;
+    bVar9 = false;
   }
   else {
     if (this->m_workMemoryCommitted == false) {
       Mem_Paged_ReleasePhysicalPages(0x800);
-      pHVar12 = Mem_HunkUser_Create(0x1400000,"streamingvidtexture",TRACK_MISC,MEM_ALLOC_FLAG_NONE);
-      this->m_textureDataHunk = pHVar12;
-      puVar3 = (uchar *)this->m_workMemory;
+      pHVar10 = Mem_HunkUser_Create(0x1400000,"streamingvidtexture",TRACK_MISC,MEM_ALLOC_FLAG_NONE);
+      this->m_textureDataHunk = pHVar10;
+      start = (uchar *)this->m_workMemory;
       DB_GrowStreamerMemLoanAndWait((StreamerMemLoan *)local_48,MEM_POOL_MAIN,0x8000000);
       Mem_Paged_CommitMemoryPartial
-                (puVar3,puVar3 + 0x8000000,puVar3,(StreamerMemLoan *)local_48,
-                 &this->m_workMemoryRange,"Video Streaming - Work");
+                (start,start + 0x8000000,start,(StreamerMemLoan *)local_48,&this->m_workMemoryRange,
+                 "Video Streaming - Work");
       this->m_workMemoryCommitted = true;
       StreamerMemLoan::~StreamerMemLoan((StreamerMemLoan *)local_48);
     }
@@ -1171,10 +1170,10 @@ bool __thiscall Online_VideoStreaming::InitMemory(Online_VideoStreaming *this)
     local_48 = (undefined1  [8])this->m_workMemory;
     ntl::nxheap::shutdown((nxheap *)&this->s_decodeAllocator);
     ntl::nxheap_region::shutdown((nxheap_region *)&(this->s_decodeAllocator)._padding_);
-    pcVar4 = (char *)(this->s_decodeAllocator)._padding_;
-    if (pcVar4 != (char *)0x0) {
-      pcVar5 = (this->s_decodeAllocator).m_allocator.m_data.m_buffer;
-      if ((pcVar4 != pcVar5) && (pcVar5 != (char *)0x0)) {
+    pcVar3 = (char *)(this->s_decodeAllocator)._padding_;
+    if (pcVar3 != (char *)0x0) {
+      pcVar4 = (this->s_decodeAllocator).m_allocator.m_data.m_buffer;
+      if ((pcVar3 != pcVar4) && (pcVar4 != (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
                            ,0x40,ASSERT_TYPE_ASSERT,
@@ -1188,10 +1187,10 @@ bool __thiscall Online_VideoStreaming::InitMemory(Online_VideoStreaming *this)
     (this->s_decodeAllocator).m_allocator.m_data.m_size = (ulong64)SStack_40.pages;
     ntl::nxheap::shutdown((nxheap *)&this->s_decodeAllocator);
     ntl::nxheap_region::shutdown((nxheap_region *)&(this->s_decodeAllocator)._padding_);
-    pcVar4 = (char *)(this->s_decodeAllocator)._padding_;
-    if (pcVar4 != (char *)0x0) {
-      pcVar5 = (this->s_decodeAllocator).m_allocator.m_data.m_buffer;
-      if ((pcVar4 != pcVar5) && (pcVar5 != (char *)0x0)) {
+    pcVar3 = (char *)(this->s_decodeAllocator)._padding_;
+    if (pcVar3 != (char *)0x0) {
+      pcVar4 = (this->s_decodeAllocator).m_allocator.m_data.m_buffer;
+      if ((pcVar3 != pcVar4) && (pcVar4 != (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
                            ,0x40,ASSERT_TYPE_ASSERT,
@@ -1225,52 +1224,52 @@ bool __thiscall Online_VideoStreaming::InitMemory(Online_VideoStreaming *this)
     }
     ntl::nxheap::init((nxheap *)&this->s_decodeAllocator,
                       (nxheap_region *)&(this->s_decodeAllocator)._padding_,DIR_BOTTOM_UP);
-    pSVar13 = Mem_HunkUser_AllocInternal
+    pSVar11 = Mem_HunkUser_AllocInternal
                         (this->m_textureDataHunk,0x60,4,"Online_VideoStreaming::InitMemory");
-    pSVar13->_padding_ = (longlong)&SourceReaderCallback::_vftable_;
-    pSVar13->m_refCount = 1;
-    pSVar13->m_result = 0;
-    pSVar13->m_sample = (IMFSample *)0x0;
-    pvVar14 = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
-    pSVar13->m_eventHandle = pvVar14;
-    InitializeCriticalSection((LPCRITICAL_SECTION)&pSVar13->m_critSec);
-    this->m_callback = pSVar13;
+    pSVar11->_padding_ = (longlong)&SourceReaderCallback::_vftable_;
+    pSVar11->m_refCount = 1;
+    pSVar11->m_result = 0;
+    pSVar11->m_sample = (IMFSample *)0x0;
+    pvVar12 = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
+    pSVar11->m_eventHandle = pvVar12;
+    InitializeCriticalSection((LPCRITICAL_SECTION)&pSVar11->m_critSec);
+    this->m_callback = pSVar11;
     local_58 = 0x208ff0;
     local_54[0] = 0x1047f8;
-    _Dst = &this->m_frameBuffers[0].imagechroma;
-    lVar15 = 2;
+    image = &this->m_frameBuffers[0].imagechroma;
+    lVar13 = 2;
     do {
-      memset(_Dst + -1,0,0xe8);
-      memset(_Dst,0,0xe8);
-      SetupVideoTexture(this,_Dst + -1,(void **)&_Dst[1].depth,GFX_PF_R8,0x794,0x44c,&local_58,
-                        (uint *)_Dst[1].streams,"LUMA1");
-      lVar6._0_2_ = _Dst[1].depth;
-      lVar6._2_2_ = _Dst[1].numElements;
-      lVar6._4_2_ = _Dst[1].atlasInfo;
-      lVar6._6_1_ = _Dst[1].semantic;
-      lVar6._7_1_ = _Dst[1].category;
-      if (lVar6 == 0) {
+      memset(image + -1,0,0xe8);
+      memset(image,0,0xe8);
+      SetupVideoTexture(this,image + -1,(void **)&image[1].depth,GFX_PF_R8,0x794,0x44c,&local_58,
+                        (uint *)image[1].streams,"LUMA1");
+      lVar5._0_2_ = image[1].depth;
+      lVar5._2_2_ = image[1].numElements;
+      lVar5._4_2_ = image[1].atlasInfo;
+      lVar5._6_1_ = image[1].semantic;
+      lVar5._7_1_ = image[1].category;
+      if (lVar5 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
                            ,0x2c8,ASSERT_TYPE_ASSERT,"(frame->lumaTextureData)","%s");
       }
-      SetupVideoTexture(this,_Dst,(void **)&_Dst[1].levelCount,GFX_PF_R8G8,0x3ca,0x226,local_54,
-                        (uint *)((longlong)&_Dst[1].streams[0].xpakEntry.key + 4),"CHROMA1");
-      lVar7._0_1_ = _Dst[1].levelCount;
-      lVar7._1_1_ = _Dst[1].streamedPartCount;
-      lVar7._2_1_ = _Dst[1].decalAtlasIndex;
-      lVar7._3_1_ = _Dst[1].freqDomainMetricBias;
-      lVar7._4_4_ = *(undefined4 *)&_Dst[1].field_0x34;
-      if (lVar7 == 0) {
+      SetupVideoTexture(this,image,(void **)&image[1].levelCount,GFX_PF_R8G8,0x3ca,0x226,local_54,
+                        (uint *)((longlong)&image[1].streams[0].xpakEntry.key + 4),"CHROMA1");
+      lVar6._0_1_ = image[1].levelCount;
+      lVar6._1_1_ = image[1].streamedPartCount;
+      lVar6._2_1_ = image[1].decalAtlasIndex;
+      lVar6._3_1_ = image[1].freqDomainMetricBias;
+      lVar6._4_4_ = *(undefined4 *)&image[1].field_0x34;
+      if (lVar6 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
                            ,0x2ca,ASSERT_TYPE_ASSERT,"(frame->chromaTextureData)","%s");
       }
-      *(uint *)&_Dst[1].streams[0].xpakEntry.offset = local_58;
-      *(uint *)((longlong)&_Dst[1].streams[0].xpakEntry.offset + 4) = local_54[0];
-      _Dst = (GfxImage *)&_Dst[2].streams[0].xpakEntry.size;
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
+      *(uint *)&image[1].streams[0].xpakEntry.offset = local_58;
+      *(uint *)((longlong)&image[1].streams[0].xpakEntry.offset + 4) = local_54[0];
+      image = (GfxImage *)&image[2].streams[0].xpakEntry.size;
+      lVar13 = lVar13 + -1;
+    } while (lVar13 != 0);
     Mem_HunkUser_DumpStats();
     sMftAlloc.totalCount = 0;
     sMftAlloc.totalAllocated = 0;
@@ -1284,17 +1283,17 @@ bool __thiscall Online_VideoStreaming::InitMemory(Online_VideoStreaming *this)
     sMftAlloc.typeAllocs[1].untrackedCount = 0;
     sMftAlloc.typeAllocs[1].count = 0;
     puVar1 = &(this->m_availableBuffers).field_0xf8;
-    puVar10 = *(undefined8 **)&(this->m_availableBuffers).field_0x100;
-    while (puVar10 != (undefined8 *)puVar1) {
-      puVar8 = (undefined8 *)puVar10[1];
-      *puVar10 = *(undefined8 *)&(this->m_availableBuffers).field_0xf0;
-      *(undefined8 **)&(this->m_availableBuffers).field_0xf0 = puVar10;
-      puVar10 = puVar8;
+    puVar8 = *(undefined8 **)&(this->m_availableBuffers).field_0x100;
+    while (puVar8 != (undefined8 *)puVar1) {
+      puVar7 = (undefined8 *)puVar8[1];
+      *puVar8 = *(undefined8 *)&(this->m_availableBuffers).field_0xf0;
+      *(undefined8 **)&(this->m_availableBuffers).field_0xf0 = puVar8;
+      puVar8 = puVar7;
     }
     *(undefined1 **)puVar1 = puVar1;
     *(undefined1 **)&(this->m_availableBuffers).field_0x100 = puVar1;
     puVar2 = &(this->m_availableBuffers).field_0xf0;
-    lVar15 = 6;
+    lVar13 = 6;
     do {
       if (*(longlong *)puVar2 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1308,29 +1307,30 @@ bool __thiscall Online_VideoStreaming::InitMemory(Online_VideoStreaming *this)
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      plVar9 = *(list_node<Online_VideoStreaming::VideoDecodeData> **)puVar2;
-      *(longlong *)puVar2 = plVar9->_padding_;
-      plVar9->_padding_ = 0;
-      plVar9->_padding_ = 0;
+      p_newNode = *(list_node<Online_VideoStreaming::VideoDecodeData> **)puVar2;
+      *(longlong *)puVar2 = p_newNode->_padding_;
+      p_newNode->_padding_ = 0;
+      p_newNode->_padding_ = 0;
       ntl::internal::
       list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecodeData>_>::
       insert_before((list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecodeData>_>
-                     *)puVar1,(list_node<Online_VideoStreaming::VideoDecodeData> *)puVar1,plVar9);
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
+                     *)puVar1,(list_node<Online_VideoStreaming::VideoDecodeData> *)puVar1,p_newNode)
+      ;
+      lVar13 = lVar13 + -1;
+    } while (lVar13 != 0);
     puVar1 = &(this->m_decodedBuffers).field_0xf8;
-    puVar10 = *(undefined8 **)&(this->m_decodedBuffers).field_0x100;
-    while (puVar10 != (undefined8 *)puVar1) {
-      puVar8 = (undefined8 *)puVar10[1];
-      *puVar10 = *(undefined8 *)&(this->m_decodedBuffers).field_0xf0;
-      *(undefined8 **)&(this->m_decodedBuffers).field_0xf0 = puVar10;
-      puVar10 = puVar8;
+    puVar8 = *(undefined8 **)&(this->m_decodedBuffers).field_0x100;
+    while (puVar8 != (undefined8 *)puVar1) {
+      puVar7 = (undefined8 *)puVar8[1];
+      *puVar8 = *(undefined8 *)&(this->m_decodedBuffers).field_0xf0;
+      *(undefined8 **)&(this->m_decodedBuffers).field_0xf0 = puVar8;
+      puVar8 = puVar7;
     }
     *(undefined1 **)puVar1 = puVar1;
     *(undefined1 **)&(this->m_decodedBuffers).field_0x100 = puVar1;
-    bVar11 = true;
+    bVar9 = true;
   }
-  return bVar11;
+  return bVar9;
 }
 
 
@@ -1340,7 +1340,7 @@ bool __thiscall Online_VideoStreaming::InitMemory(Online_VideoStreaming *this)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-int __thiscall Online_VideoStreaming::Initialize(Online_VideoStreaming *this,char *param_1)
+int __thiscall Online_VideoStreaming::Initialize(Online_VideoStreaming *this,char *filePath)
 
 {
   bool bVar1;
@@ -1350,7 +1350,7 @@ int __thiscall Online_VideoStreaming::Initialize(Online_VideoStreaming *this,cha
      (iVar2 = Sys_ThreadExists(THREAD_CONTEXT_TRACE_COUNT), iVar2 != 0)) {
     return 0;
   }
-  Core_strcpy(this->m_currentVideo,0x400,param_1);
+  Core_strcpy(this->m_currentVideo,0x400,filePath);
   bVar1 = InitMemory(this);
   if ((bVar1) && (bVar1 = Sys_SpawnVideoStreamingThread(InitializeThread), bVar1)) {
     return 0;
@@ -1378,19 +1378,19 @@ int __thiscall Online_VideoStreaming::Cleanup(Online_VideoStreaming *this)
   SourceReaderCallback *pSVar4;
   ID3D12Resource *pIVar5;
   longlong *plVar6;
-  list_node<Online_VideoStreaming::VideoDecodeData> *plVar7;
-  undefined8 *puVar8;
-  char *pcVar9;
-  uchar *puVar10;
-  undefined8 *puVar11;
+  list_node<Online_VideoStreaming::VideoDecodeData> *p_node;
+  undefined8 *puVar7;
+  char *pcVar8;
+  uchar *puVar9;
+  undefined8 *puVar10;
   Mem_PageRange this_01;
-  bool bVar12;
+  bool bVar11;
+  int iVar12;
   int iVar13;
-  int iVar14;
-  HRESULT HVar15;
-  void **ppvVar16;
-  int *piVar17;
-  longlong lVar18;
+  HRESULT HVar14;
+  void **ppvVar15;
+  int *piVar16;
+  longlong lVar17;
   undefined1 auStackY_c8 [32];
   Mem_PageRange local_78;
   undefined8 local_70;
@@ -1417,44 +1417,44 @@ int __thiscall Online_VideoStreaming::Cleanup(Online_VideoStreaming *this)
     Sys_Sleep(100);
     cVar3 = this->m_resourcesAllocated;
   }
-  iVar13 = Sys_ThreadExists(THREAD_CONTEXT_TRACE_COUNT);
-  if (iVar13 != 0) {
+  iVar12 = Sys_ThreadExists(THREAD_CONTEXT_TRACE_COUNT);
+  if (iVar12 != 0) {
     Sys_ShutdownThread(THREAD_CONTEXT_TRACE_COUNT);
   }
-  ppvVar16 = &this->m_frameBuffers[0].lumaTextureData;
-  lVar18 = 2;
-  iVar13 = 0;
+  ppvVar15 = &this->m_frameBuffers[0].lumaTextureData;
+  lVar17 = 2;
+  iVar12 = 0;
   do {
-    if (*ppvVar16 != (void *)0x0) {
-      Image_Release((GfxImage *)(ppvVar16 + -0x3f));
-      *ppvVar16 = (void *)0x0;
+    if (*ppvVar15 != (void *)0x0) {
+      Image_Release((GfxImage *)(ppvVar15 + -0x3f));
+      *ppvVar15 = (void *)0x0;
     }
-    if (ppvVar16[1] != (void *)0x0) {
-      Image_Release((GfxImage *)(ppvVar16 + -0x22));
-      ppvVar16[1] = (void *)0x0;
+    if (ppvVar15[1] != (void *)0x0) {
+      Image_Release((GfxImage *)(ppvVar15 + -0x22));
+      ppvVar15[1] = (void *)0x0;
     }
-    if (ppvVar16[-5] != (IMFMediaBuffer *)0x0) {
-      (**(code **)((longlong)*ppvVar16[-5] + 0x10))();
-      ppvVar16[-5] = (IMFMediaBuffer *)0x0;
+    if (ppvVar15[-5] != (IMFMediaBuffer *)0x0) {
+      (**(code **)((longlong)*ppvVar15[-5] + 0x10))();
+      ppvVar15[-5] = (IMFMediaBuffer *)0x0;
     }
-    if (ppvVar16[-4] != (IMFSample *)0x0) {
-      (**(code **)((longlong)*ppvVar16[-4] + 0x10))();
-      ppvVar16[-4] = (IMFSample *)0x0;
+    if (ppvVar15[-4] != (IMFSample *)0x0) {
+      (**(code **)((longlong)*ppvVar15[-4] + 0x10))();
+      ppvVar15[-4] = (IMFSample *)0x0;
     }
-    if (ppvVar16[-2] != (IMFDXGIBuffer *)0x0) {
-      (**(code **)((longlong)*ppvVar16[-2] + 0x10))();
-      ppvVar16[-2] = (IMFDXGIBuffer *)0x0;
+    if (ppvVar15[-2] != (IMFDXGIBuffer *)0x0) {
+      (**(code **)((longlong)*ppvVar15[-2] + 0x10))();
+      ppvVar15[-2] = (IMFDXGIBuffer *)0x0;
     }
-    if (ppvVar16[-3] != (ID3D11Texture2D *)0x0) {
-      (**(code **)(*(longlong *)ppvVar16[-3] + 0x10))();
-      ppvVar16[-3] = (ID3D11Texture2D *)0x0;
+    if (ppvVar15[-3] != (ID3D11Texture2D *)0x0) {
+      (**(code **)(*(longlong *)ppvVar15[-3] + 0x10))();
+      ppvVar15[-3] = (ID3D11Texture2D *)0x0;
     }
-    pIVar5 = ppvVar16[-1];
+    pIVar5 = ppvVar15[-1];
     if (pIVar5 != (ID3D12Resource *)0x0) {
-      ppvVar16[-1] = (ID3D12Resource *)0x0;
-      iVar14 = (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
-      bVar12 = R_IsAnalysisToolPresent();
-      if (((!bVar12) && (bVar12 = R_IsIncompatibleOverlayPresent(), !bVar12)) && (iVar14 != 0)) {
+      ppvVar15[-1] = (ID3D12Resource *)0x0;
+      iVar13 = (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
+      bVar11 = R_IsAnalysisToolPresent();
+      if (((!bVar11) && (bVar11 = R_IsIncompatibleOverlayPresent(), !bVar11)) && (iVar13 != 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_types_d3d.h",0x621,
                            ASSERT_TYPE_ASSERT,"(!useCount)",
@@ -1462,21 +1462,21 @@ int __thiscall Online_VideoStreaming::Cleanup(Online_VideoStreaming *this)
       }
     }
     this_01 = local_78;
-    ppvVar16 = ppvVar16 + 0x43;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  piVar17 = (int *)((longlong)local_78 + 0xdc8);
-  lVar18 = 6;
+    ppvVar15 = ppvVar15 + 0x43;
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  piVar16 = (int *)((longlong)local_78 + 0xdc8);
+  lVar17 = 6;
   do {
-    if (*piVar17 != 0) {
-      FreeInternally((Online_VideoStreaming *)this_01,((AudioFrameData *)(piVar17 + -2))->buffer,
+    if (*piVar16 != 0) {
+      FreeInternally((Online_VideoStreaming *)this_01,((AudioFrameData *)(piVar16 + -2))->buffer,
                      MAT_Audio);
-      ((AudioFrameData *)(piVar17 + -2))->buffer = (float *)0x0;
-      *piVar17 = 0;
+      ((AudioFrameData *)(piVar16 + -2))->buffer = (float *)0x0;
+      *piVar16 = 0;
     }
-    piVar17 = piVar17 + 6;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
+    piVar16 = piVar16 + 6;
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
   plVar1 = (longlong *)((longlong)this_01 + 0x1080);
   do {
     plVar6 = *(longlong **)((longlong)this_01 + 0x1088);
@@ -1504,7 +1504,7 @@ int __thiscall Online_VideoStreaming::Cleanup(Online_VideoStreaming *this)
         (**(code **)((longlong)**(IMFSourceReader **)((longlong)this_01 + 0xd00) + 0x10))();
         *(IMFSourceReader **)((longlong)this_01 + 0xd00) = (IMFSourceReader *)0x0;
       }
-      if ((*(bool *)((longlong)this_01 + 0xcf8) != false) && (HVar15 = MFShutdown(), HVar15 < 0)) {
+      if ((*(bool *)((longlong)this_01 + 0xcf8) != false) && (HVar14 = MFShutdown(), HVar14 < 0)) {
         Com_PrintError(0x19,"[OnlineVidStreaming] Cleanup: MFShutdown failed with HRESULT %x.\n");
       }
       *(bool *)((longlong)this_01 + 0xcf8) = false;
@@ -1512,8 +1512,8 @@ int __thiscall Online_VideoStreaming::Cleanup(Online_VideoStreaming *this)
       Com_Printf(0x19," -- Peak allocations: -- \n");
       do {
         Com_Printf(0x19,"\t%s: %u bytes {%.2fMB}\n");
-        iVar13 = iVar13 + 1;
-      } while (iVar13 < 2);
+        iVar12 = iVar12 + 1;
+      } while (iVar12 < 2);
       Com_Printf(0x19,"Total peak %u / %u {%.2f MB / %.2f MB } \n");
       Com_Printf(0x19," -- END -- \n");
       pSVar4 = *(SourceReaderCallback **)((longlong)this_01 + 0xcf0);
@@ -1530,30 +1530,30 @@ int __thiscall Online_VideoStreaming::Cleanup(Online_VideoStreaming *this)
         *(bool *)((longlong)this_01 + 0xd09) = false;
         Mem_HunkUser_Reset(*(HunkUser **)((longlong)this_01 + 0xd28));
         puVar2 = (undefined8 *)((longlong)this_01 + 0xf78);
-        puVar11 = *(undefined8 **)((longlong)this_01 + 0xf80);
-        while (puVar11 != puVar2) {
-          puVar8 = (undefined8 *)puVar11[1];
-          *puVar11 = *(undefined8 *)((longlong)this_01 + 0xf70);
-          *(undefined8 **)((longlong)this_01 + 0xf70) = puVar11;
-          puVar11 = puVar8;
+        puVar10 = *(undefined8 **)((longlong)this_01 + 0xf80);
+        while (puVar10 != puVar2) {
+          puVar7 = (undefined8 *)puVar10[1];
+          *puVar10 = *(undefined8 *)((longlong)this_01 + 0xf70);
+          *(undefined8 **)((longlong)this_01 + 0xf70) = puVar10;
+          puVar10 = puVar7;
         }
         *puVar2 = puVar2;
         *(undefined8 **)((longlong)this_01 + 0xf80) = puVar2;
         puVar2 = (undefined8 *)((longlong)this_01 + 0x1080);
-        puVar11 = *(undefined8 **)((longlong)this_01 + 0x1088);
-        while (puVar11 != puVar2) {
-          puVar8 = (undefined8 *)puVar11[1];
-          *puVar11 = *(undefined8 *)((longlong)this_01 + 0x1078);
-          *(undefined8 **)((longlong)this_01 + 0x1078) = puVar11;
-          puVar11 = puVar8;
+        puVar10 = *(undefined8 **)((longlong)this_01 + 0x1088);
+        while (puVar10 != puVar2) {
+          puVar7 = (undefined8 *)puVar10[1];
+          *puVar10 = *(undefined8 *)((longlong)this_01 + 0x1078);
+          *(undefined8 **)((longlong)this_01 + 0x1078) = puVar10;
+          puVar10 = puVar7;
         }
         *puVar2 = puVar2;
         *(undefined8 **)((longlong)this_01 + 0x1088) = puVar2;
         ntl::nxheap::shutdown((nxheap *)((longlong)this_01 + 0xd30));
         ntl::nxheap_region::shutdown((nxheap_region *)((longlong)this_01 + 0xd90));
         if (*(char **)((longlong)this_01 + 0xd80) != (char *)0x0) {
-          pcVar9 = (((solitary_buffer_allocator *)((longlong)this_01 + 0xdb0))->m_data).m_buffer;
-          if ((*(char **)((longlong)this_01 + 0xd80) != pcVar9) && (pcVar9 != (char *)0x0)) {
+          pcVar8 = (((solitary_buffer_allocator *)((longlong)this_01 + 0xdb0))->m_data).m_buffer;
+          if ((*(char **)((longlong)this_01 + 0xd80) != pcVar8) && (pcVar8 != (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
                                ,0x40,ASSERT_TYPE_ASSERT,
@@ -1568,10 +1568,9 @@ int __thiscall Online_VideoStreaming::Cleanup(Online_VideoStreaming *this)
            *(bool *)((longlong)this_01 + 0xd20) != false)) {
           if (*(bool *)((longlong)this_01 + 0xd09) == false) {
             Mem_HunkUser_Destroy(*(HunkUser **)((longlong)this_01 + 0xd28));
-            puVar10 = *(uchar **)((longlong)this_01 + 0xd10);
+            puVar9 = *(uchar **)((longlong)this_01 + 0xd10);
             local_78 = *(Mem_PageRange *)((longlong)this_01 + 0xd18);
-            Mem_Paged_DecommitMemoryPartial(&local_58,puVar10,puVar10 + 0x8000000,puVar10,&local_78)
-            ;
+            Mem_Paged_DecommitMemoryPartial(&local_58,puVar9,puVar9 + 0x8000000,puVar9,&local_78);
             StreamerMemLoan::~StreamerMemLoan(&local_58);
             ((Mem_PageRange *)((longlong)this_01 + 0xd18))->firstPageID = 0xffffffff;
             ((Mem_PageRange *)((longlong)this_01 + 0xd18))->lastPageID = 0xffffffff;
@@ -1644,22 +1643,22 @@ int __thiscall Online_VideoStreaming::Cleanup(Online_VideoStreaming *this)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x5f,
                          ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
     }
-    plVar7 = *(list_node<Online_VideoStreaming::VideoDecodeData> **)((longlong)this_01 + 0x1088);
-    if (plVar7 == (list_node<Online_VideoStreaming::VideoDecodeData> *)0x0) {
+    p_node = *(list_node<Online_VideoStreaming::VideoDecodeData> **)((longlong)this_01 + 0x1088);
+    if (p_node == (list_node<Online_VideoStreaming::VideoDecodeData> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x13f,
                          ASSERT_TYPE_ASSERT,"( p_node )","%s");
     }
     ntl::internal::list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecodeData>_>
     ::remove((list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecodeData>_> *)
-             this_00,plVar7);
-    if (plVar7 == (list_node<Online_VideoStreaming::VideoDecodeData> *)0x0) {
+             this_00,p_node);
+    if (p_node == (list_node<Online_VideoStreaming::VideoDecodeData> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    plVar7->_padding_ = *(longlong *)((longlong)this_01 + 0x1078);
-    *(list_node<Online_VideoStreaming::VideoDecodeData> **)((longlong)this_01 + 0x1078) = plVar7;
+    p_node->_padding_ = *(longlong *)((longlong)this_01 + 0x1078);
+    *(list_node<Online_VideoStreaming::VideoDecodeData> **)((longlong)this_01 + 0x1078) = p_node;
   } while( true );
 }
 
@@ -1700,8 +1699,8 @@ int __thiscall Online_VideoStreaming::Finalize(Online_VideoStreaming *this)
 void __thiscall Online_VideoStreaming::InitializeResources(Online_VideoStreaming *this)
 
 {
-  uchar *puVar1;
-  HunkUser *pHVar2;
+  uchar *start;
+  HunkUser *pHVar1;
   undefined1 auStackY_68 [32];
   StreamerMemLoan local_30;
   ulonglong local_18;
@@ -1714,12 +1713,12 @@ void __thiscall Online_VideoStreaming::InitializeResources(Online_VideoStreaming
   }
   if (this->m_workMemoryCommitted == false) {
     Mem_Paged_ReleasePhysicalPages(0x800);
-    pHVar2 = Mem_HunkUser_Create(0x1400000,"streamingvidtexture",TRACK_MISC,MEM_ALLOC_FLAG_NONE);
-    this->m_textureDataHunk = pHVar2;
-    puVar1 = (uchar *)this->m_workMemory;
+    pHVar1 = Mem_HunkUser_Create(0x1400000,"streamingvidtexture",TRACK_MISC,MEM_ALLOC_FLAG_NONE);
+    this->m_textureDataHunk = pHVar1;
+    start = (uchar *)this->m_workMemory;
     DB_GrowStreamerMemLoanAndWait(&local_30,MEM_POOL_MAIN,0x8000000);
     Mem_Paged_CommitMemoryPartial
-              (puVar1,puVar1 + 0x8000000,puVar1,&local_30,&this->m_workMemoryRange,
+              (start,start + 0x8000000,start,&local_30,&this->m_workMemoryRange,
                "Video Streaming - Work");
     this->m_workMemoryCommitted = true;
     StreamerMemLoan::~StreamerMemLoan(&local_30);
@@ -1781,21 +1780,21 @@ void __thiscall Online_VideoStreaming::ProcessVideo(Online_VideoStreaming *this)
 
 {
   undefined1 *puVar1;
-  ulong uVar2;
-  undefined1 *puVar3;
-  SourceReaderCallback *pSVar4;
-  ulonglong uVar5;
-  IMFSample *pIVar6;
-  list_node<Online_VideoStreaming::VideoDecodeData> *plVar7;
-  undefined1 *puVar8;
-  bool bVar9;
-  int iVar10;
-  uint uVar11;
-  longlong lVar12;
-  ulonglong uVar13;
+  ulong dwStreamIndex;
+  undefined1 *puVar2;
+  SourceReaderCallback *pSVar3;
+  ulonglong uVar4;
+  IMFSample *pIVar5;
+  list_node<Online_VideoStreaming::VideoDecodeData> *plVar6;
+  undefined1 *puVar7;
+  bool bVar8;
+  int iVar9;
+  uint uVar10;
+  longlong lVar11;
+  ulonglong uVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
   undefined1 auStackY_c8 [32];
   undefined8 uStack_78;
   ulonglong local_68 [2];
@@ -1805,40 +1804,40 @@ void __thiscall Online_VideoStreaming::ProcessVideo(Online_VideoStreaming *this)
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_c8;
   puVar1 = &(this->m_availableBuffers).field_0xf8;
-  puVar3 = *(undefined1 **)&(this->m_availableBuffers).field_0x100;
-  bVar9 = true;
-  if (puVar3 == puVar1) {
-    if (puVar3 != *(undefined1 **)puVar1) {
+  puVar2 = *(undefined1 **)&(this->m_availableBuffers).field_0x100;
+  bVar8 = true;
+  if (puVar2 == puVar1) {
+    if (puVar2 != *(undefined1 **)puVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x5f,
                          ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
     }
   }
   else if (this->m_videoDone == 0) {
-    fVar15 = 1.8446744e+19;
-    fVar16 = 300000.0;
+    fVar14 = 1.8446744e+19;
+    fVar15 = 300000.0;
     do {
-      if (!bVar9) {
+      if (!bVar8) {
         return;
       }
-      bVar9 = false;
+      bVar8 = false;
       (**(code **)((longlong)*this->m_pReader + 0x48))(this->m_pReader,0xfffffffc,0,0);
-      pSVar4 = this->m_callback;
-      WaitForSingleObject(pSVar4->m_eventHandle,0xffffffff);
-      uVar11 = pSVar4->m_streamFlags;
-      uVar5 = pSVar4->m_sampleTimestamp;
-      pIVar6 = pSVar4->m_sample;
-      uVar2 = pSVar4->m_streamIndex;
-      pSVar4->m_sample = (IMFSample *)0x0;
-      pSVar4->m_sampleTimestamp = 0;
-      pSVar4->m_streamFlags = 0;
-      iVar10 = pSVar4->m_result;
-      if (iVar10 < 0) {
-        if (iVar10 != -0x7fffbffc) {
+      pSVar3 = this->m_callback;
+      WaitForSingleObject(pSVar3->m_eventHandle,0xffffffff);
+      uVar10 = pSVar3->m_streamFlags;
+      uVar4 = pSVar3->m_sampleTimestamp;
+      pIVar5 = pSVar3->m_sample;
+      dwStreamIndex = pSVar3->m_streamIndex;
+      pSVar3->m_sample = (IMFSample *)0x0;
+      pSVar3->m_sampleTimestamp = 0;
+      pSVar3->m_streamFlags = 0;
+      iVar9 = pSVar3->m_result;
+      if (iVar9 < 0) {
+        if (iVar9 != -0x7fffbffc) {
           Com_PrintError(0x19,
                          "[OnlineVidStreaming] ProcessVideo: ReadSample returned error: 0x%08x {%s}\n"
                         );
-          if (iVar10 == -0x7ff8fff2) {
+          if (iVar9 == -0x7ff8fff2) {
             Mem_Error_CannotAlloc_Dev
                       (LIVESTREAM,"Online_VideoStreaming::ProcessVideo",
                        "c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
@@ -1850,39 +1849,39 @@ void __thiscall Online_VideoStreaming::ProcessVideo(Online_VideoStreaming *this)
           this->m_videoDone = 1;
           this->m_audioDone = 1;
           StopVideo(this,false,false);
-          bVar9 = false;
+          bVar8 = false;
         }
       }
       else {
-        if ((uVar11 & 2) != 0) {
+        if ((uVar10 & 2) != 0) {
           this->m_videoDone = 1;
         }
-        if ((uVar11 & 0x10) != 0) {
-          ConfigureSourceReaderOutput(this,this->m_pReader,uVar2);
+        if ((uVar10 & 0x10) != 0) {
+          ConfigureSourceReaderOutput(this,this->m_pReader,dwStreamIndex);
         }
-        if (pIVar6 != (IMFSample *)0x0) {
-          if ((((this->m_videoWidth == 0) || (this->m_videoHeight == 0)) || ((uVar11 & 0x30) != 0))
-             && (iVar10 = (**(code **)((longlong)*this->m_pReader + 0x30))
-                                    (this->m_pReader,0xfffffffc), -1 < iVar10)) {
-            iVar10 = (**(code **)(_DAT_00000000 + 0x40))(0,&MF_MT_FRAME_SIZE,local_68);
-            if (iVar10 < 0) {
-              R_ErrorDescription(iVar10);
+        if (pIVar5 != (IMFSample *)0x0) {
+          if ((((this->m_videoWidth == 0) || (this->m_videoHeight == 0)) || ((uVar10 & 0x30) != 0))
+             && (iVar9 = (**(code **)((longlong)*this->m_pReader + 0x30))
+                                   (this->m_pReader,0xfffffffc), -1 < iVar9)) {
+            iVar9 = (**(code **)(_DAT_00000000 + 0x40))(0,&MF_MT_FRAME_SIZE,local_68);
+            if (iVar9 < 0) {
+              R_ErrorDescription(iVar9);
               Sys_Error((ObfuscateErrorText)0x1444b85d0);
-              uVar13 = (ulonglong)this->m_videoHeight;
-              uVar11 = this->m_videoWidth;
+              uVar12 = (ulonglong)this->m_videoHeight;
+              uVar10 = this->m_videoWidth;
             }
             else {
               this->m_videoHeight = (uint)local_68[0];
-              uVar11 = (uint)(local_68[0] >> 0x20);
-              this->m_videoWidth = uVar11;
-              uVar13 = local_68[0];
+              uVar10 = (uint)(local_68[0] >> 0x20);
+              this->m_videoWidth = uVar10;
+              uVar12 = local_68[0];
             }
-            this->m_videoDataHeight = (uint)uVar13;
-            this->m_videoDataWidth = uVar11;
+            this->m_videoDataHeight = (uint)uVar12;
+            this->m_videoDataWidth = uVar10;
             local_68[1] = 0;
             local_58 = 0;
-            iVar10 = (**(code **)(_DAT_00000000 + 0x78))(0,&MF_MT_MINIMUM_DISPLAY_APERTURE);
-            if (-1 < iVar10) {
+            iVar9 = (**(code **)(_DAT_00000000 + 0x78))(0,&MF_MT_MINIMUM_DISPLAY_APERTURE);
+            if (-1 < iVar9) {
               this->m_videoWidth = (uint)local_58;
               this->m_videoHeight = uStack_54;
               if (0x780 < (int)(uint)local_58) {
@@ -1897,23 +1896,23 @@ void __thiscall Online_VideoStreaming::ProcessVideo(Online_VideoStreaming *this)
               }
             }
           }
-          if (uVar5 < this->m_llTimeAudio) {
-            lVar12 = this->m_llTimeAudio - uVar5;
-            fVar14 = (float)lVar12;
-            if (lVar12 < 0) {
-              fVar14 = fVar14 + fVar15;
+          if (uVar4 < this->m_llTimeAudio) {
+            lVar11 = this->m_llTimeAudio - uVar4;
+            fVar13 = (float)lVar11;
+            if (lVar11 < 0) {
+              fVar13 = fVar13 + fVar14;
             }
-            if (fVar16 < fVar14) {
-              (**(code **)((longlong)*pIVar6 + 0x10))(pIVar6);
-              bVar9 = true;
+            if (fVar15 < fVar13) {
+              (**(code **)((longlong)*pIVar5 + 0x10))(pIVar5);
+              bVar8 = true;
               goto LAB_142690dd2;
             }
           }
-          this->m_currentTime = uVar5;
+          this->m_currentTime = uVar4;
           Sys_EnterCriticalSection(CRITSECT_ONLINE_STREAMING_UPDATE);
-          puVar3 = *(undefined1 **)&(this->m_availableBuffers).field_0x100;
-          if (puVar3 == puVar1) {
-            if (puVar3 != *(undefined1 **)puVar1) {
+          puVar2 = *(undefined1 **)&(this->m_availableBuffers).field_0x100;
+          if (puVar2 == puVar1) {
+            if (puVar2 != *(undefined1 **)puVar1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h"
                                  ,0x5f,ASSERT_TYPE_ASSERT,
@@ -1923,44 +1922,44 @@ void __thiscall Online_VideoStreaming::ProcessVideo(Online_VideoStreaming *this)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",
                                0x89,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
           }
-          lVar12 = *(longlong *)&(this->m_availableBuffers).field_0x100;
-          if (lVar12 == 0) {
+          lVar11 = *(longlong *)&(this->m_availableBuffers).field_0x100;
+          if (lVar11 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x164
                                ,ASSERT_TYPE_ASSERT,"( p_node )","%s");
           }
-          puVar3 = &(this->m_decodedBuffers).field_0xf0;
-          uStack_78 = CONCAT44((int)((ulonglong)*(undefined8 *)(lVar12 + 0x18) >> 0x20),
+          puVar2 = &(this->m_decodedBuffers).field_0xf0;
+          uStack_78 = CONCAT44((int)((ulonglong)*(undefined8 *)(lVar11 + 0x18) >> 0x20),
                                this->m_videoWidth);
-          if (*(longlong *)puVar3 == 0) {
+          if (*(longlong *)puVar2 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                                "This container was memset to zero");
           }
-          if (*(undefined1 **)puVar3 == puVar3) {
+          if (*(undefined1 **)puVar2 == puVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                                "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
           }
-          plVar7 = *(list_node<Online_VideoStreaming::VideoDecodeData> **)puVar3;
-          puVar8 = &(this->m_decodedBuffers).field_0xf8;
-          *(longlong *)puVar3 = plVar7->_padding_;
-          (plVar7->m_data).sample = pIVar6;
-          *(undefined8 *)&(plVar7->m_data).width = uStack_78;
-          (plVar7->m_data).timestamp = uVar5;
-          plVar7->_padding_ = 0;
-          plVar7->_padding_ = 0;
+          plVar6 = *(list_node<Online_VideoStreaming::VideoDecodeData> **)puVar2;
+          puVar7 = &(this->m_decodedBuffers).field_0xf8;
+          *(longlong *)puVar2 = plVar6->_padding_;
+          (plVar6->m_data).sample = pIVar5;
+          *(undefined8 *)&(plVar6->m_data).width = uStack_78;
+          (plVar6->m_data).timestamp = uVar4;
+          plVar6->_padding_ = 0;
+          plVar6->_padding_ = 0;
           ntl::internal::
           list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecodeData>_>::
           insert_before((list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecodeData>_>
-                         *)puVar8,(list_node<Online_VideoStreaming::VideoDecodeData> *)puVar8,plVar7
+                         *)puVar7,(list_node<Online_VideoStreaming::VideoDecodeData> *)puVar7,plVar6
                        );
-          puVar3 = &(this->m_availableBuffers).field_0xf8;
-          puVar8 = *(undefined1 **)&(this->m_availableBuffers).field_0x100;
-          if (puVar8 == puVar3) {
-            if (puVar8 != *(undefined1 **)puVar3) {
+          puVar2 = &(this->m_availableBuffers).field_0xf8;
+          puVar7 = *(undefined1 **)&(this->m_availableBuffers).field_0x100;
+          if (puVar7 == puVar2) {
+            if (puVar7 != *(undefined1 **)puVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h"
                                  ,0x5f,ASSERT_TYPE_ASSERT,
@@ -1970,9 +1969,9 @@ void __thiscall Online_VideoStreaming::ProcessVideo(Online_VideoStreaming *this)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",
                                0x89,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
           }
-          plVar7 = *(list_node<Online_VideoStreaming::VideoDecodeData> **)
+          plVar6 = *(list_node<Online_VideoStreaming::VideoDecodeData> **)
                     &(this->m_availableBuffers).field_0x100;
-          if (plVar7 == (list_node<Online_VideoStreaming::VideoDecodeData> *)0x0) {
+          if (plVar6 == (list_node<Online_VideoStreaming::VideoDecodeData> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x13f
                                ,ASSERT_TYPE_ASSERT,"( p_node )","%s");
@@ -1980,15 +1979,15 @@ void __thiscall Online_VideoStreaming::ProcessVideo(Online_VideoStreaming *this)
           ntl::internal::
           list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecodeData>_>::remove
                     ((list_head_base<ntl::internal::list_node<Online_VideoStreaming::VideoDecodeData>_>
-                      *)puVar3,plVar7);
-          if (plVar7 == (list_node<Online_VideoStreaming::VideoDecodeData> *)0x0) {
+                      *)puVar2,plVar6);
+          if (plVar6 == (list_node<Online_VideoStreaming::VideoDecodeData> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
           }
-          plVar7->_padding_ = *(longlong *)&(this->m_availableBuffers).field_0xf0;
+          plVar6->_padding_ = *(longlong *)&(this->m_availableBuffers).field_0xf0;
           *(list_node<Online_VideoStreaming::VideoDecodeData> **)
-           &(this->m_availableBuffers).field_0xf0 = plVar7;
+           &(this->m_availableBuffers).field_0xf0 = plVar6;
           Sys_LeaveCriticalSection(CRITSECT_ONLINE_STREAMING_UPDATE);
           this->m_numberOfFramesDecoded = this->m_numberOfFramesDecoded + 1;
         }
@@ -2009,87 +2008,87 @@ void __thiscall Online_VideoStreaming::ProcessAudio(Online_VideoStreaming *this)
 
 {
   uint uVar1;
-  ulong uVar2;
-  SourceReaderCallback *pSVar3;
-  ulonglong uVar4;
-  IMFSample *pIVar5;
-  int iVar6;
-  HRESULT HVar7;
-  int iVar8;
-  longlong lVar9;
-  char *pcVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
+  ulong dwStreamIndex;
+  SourceReaderCallback *pSVar2;
+  ulonglong timestamp;
+  IMFSample *pSample;
+  int iVar3;
+  HRESULT HVar4;
+  int iVar5;
+  longlong lVar6;
+  char *fmt;
+  float fVar7;
+  float fVar8;
+  float fVar9;
   UINT32 local_res8 [2];
   longlong *local_res10;
   
-  iVar8 = 1;
+  iVar5 = 1;
   if (this->m_pOutputAudioSample != (IMFSample *)0x0) {
-    iVar6 = RenderAudioFrame(this,this->m_pOutputAudioSample,0);
-    if (iVar6 == 0) {
+    iVar3 = RenderAudioFrame(this,this->m_pOutputAudioSample,0);
+    if (iVar3 == 0) {
       return;
     }
     this->m_pOutputAudioSample = (IMFSample *)0x0;
   }
   if (this->m_audioDone == 0) {
-    fVar12 = 1.8446744e+19;
-    fVar13 = 300000.0;
+    fVar8 = 1.8446744e+19;
+    fVar9 = 300000.0;
     do {
-      if (iVar8 == 0) {
+      if (iVar5 == 0) {
         return;
       }
       (**(code **)((longlong)*this->m_pReader + 0x48))(this->m_pReader,0xfffffffd,0,0,0,0,0);
-      pSVar3 = this->m_callback;
-      WaitForSingleObject(pSVar3->m_eventHandle,0xffffffff);
-      uVar1 = pSVar3->m_streamFlags;
-      uVar4 = pSVar3->m_sampleTimestamp;
-      pIVar5 = pSVar3->m_sample;
-      uVar2 = pSVar3->m_streamIndex;
-      pSVar3->m_sample = (IMFSample *)0x0;
-      pSVar3->m_sampleTimestamp = 0;
-      pSVar3->m_streamFlags = 0;
-      if ((int)pSVar3->m_result < 0) {
-        iVar8 = 0;
-        if (pSVar3->m_result == -0x3ff2c17c) {
+      pSVar2 = this->m_callback;
+      WaitForSingleObject(pSVar2->m_eventHandle,0xffffffff);
+      uVar1 = pSVar2->m_streamFlags;
+      timestamp = pSVar2->m_sampleTimestamp;
+      pSample = pSVar2->m_sample;
+      dwStreamIndex = pSVar2->m_streamIndex;
+      pSVar2->m_sample = (IMFSample *)0x0;
+      pSVar2->m_sampleTimestamp = 0;
+      pSVar2->m_streamFlags = 0;
+      if ((int)pSVar2->m_result < 0) {
+        iVar5 = 0;
+        if (pSVar2->m_result == -0x3ff2c17c) {
           this->m_audioDone = 1;
         }
       }
-      else if ((longlong)uVar4 < 0) {
+      else if ((longlong)timestamp < 0) {
 LAB_142690479:
-        if (pIVar5 != (IMFSample *)0x0) {
-          (**(code **)((longlong)*pIVar5 + 0x10))(pIVar5);
+        if (pSample != (IMFSample *)0x0) {
+          (**(code **)((longlong)*pSample + 0x10))(pSample);
         }
       }
       else {
-        this->m_llTimeAudio = uVar4;
+        this->m_llTimeAudio = timestamp;
         if ((uVar1 & 2) != 0) {
           this->m_audioDone = 1;
         }
-        if (uVar4 < this->m_llTimeVideo) {
-          lVar9 = this->m_llTimeVideo - uVar4;
-          fVar11 = (float)lVar9;
-          if (lVar9 < 0) {
-            fVar11 = fVar11 + fVar12;
+        if (timestamp < this->m_llTimeVideo) {
+          lVar6 = this->m_llTimeVideo - timestamp;
+          fVar7 = (float)lVar6;
+          if (lVar6 < 0) {
+            fVar7 = fVar7 + fVar8;
           }
-          if (fVar13 < fVar11) goto LAB_142690479;
+          if (fVar9 < fVar7) goto LAB_142690479;
         }
         if ((uVar1 & 0x10) != 0) {
-          ConfigureSourceReaderOutput(this,this->m_pReader,uVar2);
+          ConfigureSourceReaderOutput(this,this->m_pReader,dwStreamIndex);
           local_res10 = (longlong *)0x0;
-          iVar6 = (**(code **)((longlong)*this->m_pReader + 0x30))
+          iVar3 = (**(code **)((longlong)*this->m_pReader + 0x30))
                             (this->m_pReader,0xfffffffd,&local_res10);
-          if (iVar6 < 0) {
-            pcVar10 = 
-            "[OnlineVidStreaming] ProcessAudio: GetCurrentMediaType failed with HRESULT %x.\n";
+          if (iVar3 < 0) {
+            fmt = "[OnlineVidStreaming] ProcessAudio: GetCurrentMediaType failed with HRESULT %x.\n"
+            ;
 LAB_14269061a:
-            Com_PrintError(0x19,pcVar10);
+            Com_PrintError(0x19,fmt);
             return;
           }
-          iVar6 = (**(code **)*local_res10)(local_res10,&_GUID_26a0adc3_ce26_4672_9304_69552edd3faf)
+          iVar3 = (**(code **)*local_res10)(local_res10,&_GUID_26a0adc3_ce26_4672_9304_69552edd3faf)
           ;
-          if (iVar6 < 0) {
-            pcVar10 = "[OnlineVidStreaming] ProcessAudio: QueryInterface failed with HRESULT %x.\n";
+          if (iVar3 < 0) {
+            fmt = "[OnlineVidStreaming] ProcessAudio: QueryInterface failed with HRESULT %x.\n";
             goto LAB_14269061a;
           }
           if (this->m_pAudioReaderOutputWFX == (tWAVEFORMATEX *)0x0) {
@@ -2098,11 +2097,11 @@ LAB_14269061a:
                                ,0x4b7,ASSERT_TYPE_ASSERT,"(m_pAudioReaderOutputWFX)","%s");
           }
           CoTaskMemFree(this->m_pAudioReaderOutputWFX);
-          HVar7 = MFCreateWaveFormatExFromMFMediaType
+          HVar4 = MFCreateWaveFormatExFromMFMediaType
                             ((IMFMediaType *)this->m_pAudioMediaType,
                              (WAVEFORMATEX **)&this->m_pAudioReaderOutputWFX,local_res8,0);
-          if (HVar7 < 0) {
-            pcVar10 = 
+          if (HVar4 < 0) {
+            fmt = 
             "[OnlineVidStreaming] ProcessAudio: MFCreateWaveFormatExFromMFMediaType failed with HRESULT %x.\n"
             ;
             goto LAB_14269061a;
@@ -2112,10 +2111,10 @@ LAB_14269061a:
             local_res10 = (longlong *)0x0;
           }
         }
-        if (pIVar5 != (IMFSample *)0x0) {
-          iVar8 = RenderAudioFrame(this,pIVar5,uVar4);
-          if (iVar8 == 0) {
-            this->m_pOutputAudioSample = pIVar5;
+        if (pSample != (IMFSample *)0x0) {
+          iVar5 = RenderAudioFrame(this,pSample,timestamp);
+          if (iVar5 == 0) {
+            this->m_pOutputAudioSample = pSample;
           }
           else {
             this->m_numberOfFramesDecoded = this->m_numberOfFramesDecoded + 1;
@@ -2405,23 +2404,23 @@ LAB_142690210:
 
 RenderFrameData * __thiscall
 Online_VideoStreaming::UpdateVideoStreamingTexture_GPU
-          (Online_VideoStreaming *this,GfxCmdBufState *param_1)
+          (Online_VideoStreaming *this,GfxCmdBufState *cmdBufState)
 
 {
   uint uVar1;
-  GfxTextureId GVar2;
-  IMFDXGIBuffer *pIVar3;
-  ID3D11Texture2D *pIVar4;
-  IMFMediaBuffer *pIVar5;
-  ID3D12Resource *pIVar6;
-  ushort uVar7;
-  uint uVar8;
-  int iVar9;
-  int iVar10;
-  IMFSample *pIVar11;
-  GfxTexture *pGVar12;
-  uint uVar13;
-  uint uVar14;
+  GfxTextureId id;
+  IMFDXGIBuffer *pIVar2;
+  ID3D11Texture2D *pIVar3;
+  IMFMediaBuffer *pIVar4;
+  ID3D12Resource *var;
+  ushort uVar5;
+  uint uVar6;
+  int iVar7;
+  int hr;
+  IMFSample *pIVar8;
+  GfxTexture *pGVar9;
+  uint uVar10;
+  uint uVar11;
   undefined1 auStackY_1f8 [32];
   IMFMediaBuffer *local_1a8;
   uint local_1a0 [2];
@@ -2473,51 +2472,51 @@ Online_VideoStreaming::UpdateVideoStreamingTexture_GPU
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_1f8;
   local_188[0] = 0;
-  uVar8 = this->m_renderFrameIndex + 1U & 0x80000001;
-  if ((int)uVar8 < 0) {
-    uVar8 = (uVar8 - 1 | 0xfffffffe) + 1;
+  uVar6 = this->m_renderFrameIndex + 1U & 0x80000001;
+  if ((int)uVar6 < 0) {
+    uVar6 = (uVar6 - 1 | 0xfffffffe) + 1;
   }
-  pIVar3 = this->m_frameBuffers[(int)uVar8].dxBuffer;
-  if (pIVar3 != (IMFDXGIBuffer *)0x0) {
-    (**(code **)((longlong)*pIVar3 + 0x10))();
-    this->m_frameBuffers[(int)uVar8].dxBuffer = (IMFDXGIBuffer *)0x0;
+  pIVar2 = this->m_frameBuffers[(int)uVar6].dxBuffer;
+  if (pIVar2 != (IMFDXGIBuffer *)0x0) {
+    (**(code **)((longlong)*pIVar2 + 0x10))();
+    this->m_frameBuffers[(int)uVar6].dxBuffer = (IMFDXGIBuffer *)0x0;
   }
-  pIVar4 = this->m_frameBuffers[(int)uVar8].resourceTexture;
-  if (pIVar4 != (ID3D11Texture2D *)0x0) {
-    (**(code **)(*(longlong *)pIVar4 + 0x10))();
-    this->m_frameBuffers[(int)uVar8].resourceTexture = (ID3D11Texture2D *)0x0;
+  pIVar3 = this->m_frameBuffers[(int)uVar6].resourceTexture;
+  if (pIVar3 != (ID3D11Texture2D *)0x0) {
+    (**(code **)(*(longlong *)pIVar3 + 0x10))();
+    this->m_frameBuffers[(int)uVar6].resourceTexture = (ID3D11Texture2D *)0x0;
   }
-  pIVar5 = this->m_frameBuffers[(int)uVar8].mediaBuffer;
-  if (pIVar5 != (IMFMediaBuffer *)0x0) {
-    (**(code **)((longlong)*pIVar5 + 0x10))();
-    this->m_frameBuffers[(int)uVar8].mediaBuffer = (IMFMediaBuffer *)0x0;
+  pIVar4 = this->m_frameBuffers[(int)uVar6].mediaBuffer;
+  if (pIVar4 != (IMFMediaBuffer *)0x0) {
+    (**(code **)((longlong)*pIVar4 + 0x10))();
+    this->m_frameBuffers[(int)uVar6].mediaBuffer = (IMFMediaBuffer *)0x0;
   }
-  pIVar11 = this->m_frameBuffers[(int)uVar8].sample;
-  if (pIVar11 != (IMFSample *)0x0) {
-    (**(code **)((longlong)*pIVar11 + 0x10))();
-    this->m_frameBuffers[(int)uVar8].sample = (IMFSample *)0x0;
+  pIVar8 = this->m_frameBuffers[(int)uVar6].sample;
+  if (pIVar8 != (IMFSample *)0x0) {
+    (**(code **)((longlong)*pIVar8 + 0x10))();
+    this->m_frameBuffers[(int)uVar6].sample = (IMFSample *)0x0;
   }
-  pIVar11 = PopFrameSample(this);
-  if (pIVar11 != (IMFSample *)0x0) {
-    (**(code **)((longlong)*pIVar11 + 0x138))(pIVar11,local_188);
+  pIVar8 = PopFrameSample(this);
+  if (pIVar8 != (IMFSample *)0x0) {
+    (**(code **)((longlong)*pIVar8 + 0x138))(pIVar8,local_188);
     if (local_188[0] != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
                          ,0x564,ASSERT_TYPE_ASSERT,"(bufferCount == 1)","%s");
     }
-    iVar9 = (**(code **)((longlong)*pIVar11 + 0x140))(pIVar11,0,&local_1a8);
-    if (-1 < iVar9) {
-      iVar9 = (**(code **)*local_1a8)
+    iVar7 = (**(code **)((longlong)*pIVar8 + 0x140))(pIVar8,0,&local_1a8);
+    if (-1 < iVar7) {
+      iVar7 = (**(code **)*local_1a8)
                         (local_1a8,&_GUID_e7174cfa_1c9e_48b1_8866_626226bfc258,&local_198);
-      if (iVar9 < 0) {
+      if (iVar7 < 0) {
         Com_PrintError(8,
                        "[OnlineVidStreaming] UpdateVideoStreamingTexture_Copy_GPU: QueryInterface failed with HRESULT %x.\n"
                       );
       }
       else {
-        iVar9 = (**(code **)((longlong)*local_198 + 0x18))
+        iVar7 = (**(code **)((longlong)*local_198 + 0x18))
                           (local_198,&_GUID_6f15aaf2_d208_4e89_9ab4_489535d34f9c);
-        if (iVar9 < 0) {
+        if (iVar7 < 0) {
           Com_PrintError(8,
                          "[OnlineVidStreaming] UpdateVideoStreamingTexture_Copy_GPU: GetResource failed with HRESULT %x.\n"
                         );
@@ -2527,8 +2526,8 @@ Online_VideoStreaming::UpdateVideoStreamingTexture_GPU
           }
         }
         else {
-          iVar9 = (**(code **)((longlong)*local_198 + 0x20))(local_198,local_1a0);
-          if (-1 < iVar9) {
+          iVar7 = (**(code **)((longlong)*local_198 + 0x20))(local_198,local_1a0);
+          if (-1 < iVar7) {
             (**(code **)(*(longlong *)local_190 + 0x68))(local_190,&local_c8);
             if (local_b8 != 0x67) {
                     /* WARNING: Subroutine does not return */
@@ -2539,57 +2538,57 @@ Online_VideoStreaming::UpdateVideoStreamingTexture_GPU
             (*((g_dx.d3d11LimitedDeviceContext)->m_Function).Map)
                       (g_dx.d3d11LimitedDeviceContext,local_190,0,D3D11_MAP_READ,0x200000,&local_138
                       );
-            iVar9 = this->m_renderFrameIndex;
+            iVar7 = this->m_renderFrameIndex;
             this->m_videoStarted = true;
-            uVar8 = iVar9 + 1U & 0x80000001;
-            if ((int)uVar8 < 0) {
-              uVar8 = (uVar8 - 1 | 0xfffffffe) + 1;
+            uVar6 = iVar7 + 1U & 0x80000001;
+            if ((int)uVar6 < 0) {
+              uVar6 = (uVar6 - 1 | 0xfffffffe) + 1;
             }
             uVar1 = this->m_videoWidth;
-            uVar14 = uVar1 * this->m_videoDataHeight;
-            uVar13 = (uVar1 >> 1) * (this->m_videoDataHeight >> 1);
-            this->m_renderFrameIndex = uVar8;
-            local_180 = uVar13;
-            local_178[0] = uVar14;
-            if ((this->m_frameBuffers[iVar9].imageluma.width != uVar1) ||
-               ((uint)this->m_frameBuffers[iVar9].imageluma.height != this->m_videoHeight)) {
+            uVar11 = uVar1 * this->m_videoDataHeight;
+            uVar10 = (uVar1 >> 1) * (this->m_videoDataHeight >> 1);
+            this->m_renderFrameIndex = uVar6;
+            local_180 = uVar10;
+            local_178[0] = uVar11;
+            if ((this->m_frameBuffers[iVar7].imageluma.width != uVar1) ||
+               ((uint)this->m_frameBuffers[iVar7].imageluma.height != this->m_videoHeight)) {
               if ((this->m_vidStreamLogEnabled != (dvar_t *)0x0) &&
                  (1 < (this->m_vidStreamLogEnabled->current).integer)) {
                 Com_Printf(0x19,"[OnlineVidStreaming] Image resize detected!\n");
               }
-              Image_Release(&this->m_frameBuffers[iVar9].imageluma);
-              if ((uint)this->m_frameBuffers[iVar9].lumaDataSize < uVar14) {
+              Image_Release(&this->m_frameBuffers[iVar7].imageluma);
+              if ((uint)this->m_frameBuffers[iVar7].lumaDataSize < uVar11) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
                                    ,0x59d,ASSERT_TYPE_ASSERT,
                                    "(static_cast< UINT32 >( dstFrame->lumaDataSize ) >= lumaSize)",
                                    "%s");
               }
-              SetupVideoTexture(this,&this->m_frameBuffers[iVar9].imageluma,
-                                &this->m_frameBuffers[iVar9].lumaTextureData,GFX_PF_R8,
+              SetupVideoTexture(this,&this->m_frameBuffers[iVar7].imageluma,
+                                &this->m_frameBuffers[iVar7].lumaTextureData,GFX_PF_R8,
                                 this->m_videoWidth,this->m_videoHeight,local_178,
-                                &this->m_frameBuffers[iVar9].pitchLuma,"LUMA1");
+                                &this->m_frameBuffers[iVar7].pitchLuma,"LUMA1");
             }
-            if (((uint)this->m_frameBuffers[iVar9].imagechroma.width != this->m_videoWidth >> 1) ||
-               ((uint)this->m_frameBuffers[iVar9].imagechroma.height != this->m_videoHeight >> 1)) {
+            if (((uint)this->m_frameBuffers[iVar7].imagechroma.width != this->m_videoWidth >> 1) ||
+               ((uint)this->m_frameBuffers[iVar7].imagechroma.height != this->m_videoHeight >> 1)) {
               if ((this->m_vidStreamLogEnabled != (dvar_t *)0x0) &&
                  (1 < (this->m_vidStreamLogEnabled->current).integer)) {
                 Com_Printf(0x19,"[OnlineVidStreaming] Image resize detected!\n");
               }
-              Image_Release(&this->m_frameBuffers[iVar9].imagechroma);
-              if ((uint)this->m_frameBuffers[iVar9].chromaDataSize < uVar13) {
+              Image_Release(&this->m_frameBuffers[iVar7].imagechroma);
+              if ((uint)this->m_frameBuffers[iVar7].chromaDataSize < uVar10) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
                                    ,0x5a5,ASSERT_TYPE_ASSERT,
                                    "(static_cast< UINT32 >( dstFrame->chromaDataSize ) >= chromaSize)"
                                    ,"%s");
               }
-              SetupVideoTexture(this,&this->m_frameBuffers[iVar9].imagechroma,
-                                &this->m_frameBuffers[iVar9].chromaTextureData,GFX_PF_R8G8,
+              SetupVideoTexture(this,&this->m_frameBuffers[iVar7].imagechroma,
+                                &this->m_frameBuffers[iVar7].chromaTextureData,GFX_PF_R8G8,
                                 this->m_videoWidth >> 1,this->m_videoHeight >> 1,&local_180,
-                                &this->m_frameBuffers[iVar9].pitchChroma,"CHROMA");
+                                &this->m_frameBuffers[iVar7].pitchChroma,"CHROMA");
             }
-            uVar7 = truncate_cast<unsigned_short,unsigned_int>(local_c0);
+            uVar5 = truncate_cast<unsigned_short,unsigned_int>(local_c0);
             uStack_154 = truncate_cast<unsigned_short,unsigned_int>(local_bc);
             uStack_160 = (ulonglong)local_c8;
             local_150 = local_b8;
@@ -2600,45 +2599,47 @@ Online_VideoStreaming::UpdateVideoStreamingTexture_GPU
             local_170 = 3;
             uStack_168 = 0;
             local_78 = CONCAT44(uStack_16c,3);
-            uStack_60 = CONCAT26(uVar7,CONCAT24(uStack_154,local_c4));
+            uStack_60 = CONCAT26(uVar5,CONCAT24(uStack_154,local_c4));
             uStack_70 = 0;
             local_48 = (ulonglong)uStack_13c << 0x20;
             uStack_148 = local_b0;
             uStack_50 = (ulonglong)local_b0;
-            pIVar6 = this->m_frameBuffers[iVar9].sampleNV12Image;
-            uStack_152 = uVar7;
+            var = this->m_frameBuffers[iVar7].sampleNV12Image;
+            uStack_152 = uVar5;
             uStack_68 = uStack_160;
-            if (pIVar6 != (ID3D12Resource *)0x0) {
-              this->m_frameBuffers[iVar9].sampleNV12Image = (ID3D12Resource *)0x0;
+            if (var != (ID3D12Resource *)0x0) {
+              this->m_frameBuffers[iVar7].sampleNV12Image = (ID3D12Resource *)0x0;
               R_ReleaseAndSetNULL<ID3D12Resource>
-                        (pIVar6,"dstFrame->sampleNV12Image",
+                        (var,"dstFrame->sampleNV12Image",
                          "c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
                          ,0x5b3);
             }
-            iVar10 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                               (g_dx.d3d12device,local_138.pData,&local_78,0x800);
-            if (iVar10 < 0) {
-              R_ErrorDescription(iVar10);
+            hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
+                           (g_dx.d3d12device,local_138.pData,&local_78,0x800);
+            if (hr < 0) {
+              R_ErrorDescription(hr);
               Sys_Error((ObfuscateErrorText)0x14436df60);
             }
             PIXSetDebugName((ID3D12DeviceChild *)CONCAT44(uStack_17c,local_180),"MF_NV12_Sample");
-            GVar2 = this->m_frameBuffers[iVar9].imageluma.textureId;
-            this->m_frameBuffers[iVar9].sampleNV12Image =
+            id = this->m_frameBuffers[iVar7].imageluma.textureId;
+            this->m_frameBuffers[iVar7].sampleNV12Image =
                  (ID3D12Resource *)CONCAT44(uStack_17c,local_180);
-            pGVar12 = R_Texture_GetResident(GVar2);
+            pGVar9 = R_Texture_GetResident(id);
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
-                       D3D12_RESOURCE_STATE_COPY_DEST,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-            pGVar12 = R_Texture_GetResident(this->m_frameBuffers[iVar9].imagechroma.textureId);
+                      ((CmdBufState *)cmdBufState,pGVar9,0,
+                       D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
+                       D3D12_RESOURCE_BARRIER_FLAG_NONE);
+            pGVar9 = R_Texture_GetResident(this->m_frameBuffers[iVar7].imagechroma.textureId);
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
-                       D3D12_RESOURCE_STATE_COPY_DEST,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-            R_FlushResourceTransitions((CmdBufState *)param_1);
-            pGVar12 = R_Texture_GetResident(this->m_frameBuffers[iVar9].imageluma.textureId);
-            local_f8 = pGVar12->field0_0x0;
+                      ((CmdBufState *)cmdBufState,pGVar9,0,
+                       D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
+                       D3D12_RESOURCE_BARRIER_FLAG_NONE);
+            R_FlushResourceTransitions((CmdBufState *)cmdBufState);
+            pGVar9 = R_Texture_GetResident(this->m_frameBuffers[iVar7].imageluma.textureId);
+            local_f8 = pGVar9->field0_0x0;
             local_f0 = 0;
             local_e8 = 0;
-            local_128 = this->m_frameBuffers[iVar9].sampleNV12Image;
+            local_128 = this->m_frameBuffers[iVar7].sampleNV12Image;
             local_118 = local_c0 * local_1a0[0];
             local_120 = 0;
             local_90 = 0;
@@ -2646,31 +2647,31 @@ Online_VideoStreaming::UpdateVideoStreamingTexture_GPU
             local_80 = this->m_videoHeight;
             local_84 = this->m_videoWidth;
             local_7c = 1;
-            (**(code **)(**(longlong **)&param_1->field_0x550 + 0x298))
-                      (*(longlong **)&param_1->field_0x550,&local_f8,0,0);
+            (**(code **)(**(longlong **)&cmdBufState->field_0x550 + 0x298))
+                      (*(longlong **)&cmdBufState->field_0x550,&local_f8,0,0);
             local_118 = (local_bc + local_1a0[0]) * local_c0;
-            pGVar12 = R_Texture_GetResident(this->m_frameBuffers[iVar9].imagechroma.textureId);
-            local_f8 = pGVar12->field0_0x0;
+            pGVar9 = R_Texture_GetResident(this->m_frameBuffers[iVar7].imagechroma.textureId);
+            local_f8 = pGVar9->field0_0x0;
             local_80 = this->m_videoHeight >> 1;
             local_84 = this->m_videoWidth >> 1;
-            (**(code **)(**(longlong **)&param_1->field_0x550 + 0x298))
-                      (*(longlong **)&param_1->field_0x550,&local_f8,0,0);
-            pGVar12 = R_Texture_GetResident(this->m_frameBuffers[iVar9].imageluma.textureId);
+            (**(code **)(**(longlong **)&cmdBufState->field_0x550 + 0x298))
+                      (*(longlong **)&cmdBufState->field_0x550,&local_f8,0,0);
+            pGVar9 = R_Texture_GetResident(this->m_frameBuffers[iVar7].imageluma.textureId);
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0,D3D12_RESOURCE_STATE_COPY_DEST,
+                      ((CmdBufState *)cmdBufState,pGVar9,0,D3D12_RESOURCE_STATE_COPY_DEST,
                        D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-            pGVar12 = R_Texture_GetResident(this->m_frameBuffers[iVar9].imagechroma.textureId);
+            pGVar9 = R_Texture_GetResident(this->m_frameBuffers[iVar7].imagechroma.textureId);
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0,D3D12_RESOURCE_STATE_COPY_DEST,
+                      ((CmdBufState *)cmdBufState,pGVar9,0,D3D12_RESOURCE_STATE_COPY_DEST,
                        D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-            R_FlushResourceTransitions((CmdBufState *)param_1);
+            R_FlushResourceTransitions((CmdBufState *)cmdBufState);
             (*((g_dx.d3d11LimitedDeviceContext)->m_Function).Unmap)
                       (g_dx.d3d11LimitedDeviceContext,local_190,local_1a0[0]);
-            this->m_frameBuffers[iVar9].dxBuffer = local_198;
-            this->m_frameBuffers[iVar9].mediaBuffer = local_1a8;
-            this->m_frameBuffers[iVar9].sample = pIVar11;
-            this->m_frameBuffers[iVar9].resourceTexture = (ID3D11Texture2D *)local_190;
-            return this->m_frameBuffers + iVar9;
+            this->m_frameBuffers[iVar7].dxBuffer = local_198;
+            this->m_frameBuffers[iVar7].mediaBuffer = local_1a8;
+            this->m_frameBuffers[iVar7].sample = pIVar8;
+            this->m_frameBuffers[iVar7].resourceTexture = (ID3D11Texture2D *)local_190;
+            return this->m_frameBuffers + iVar7;
           }
           Com_PrintError(8,
                          "[OnlineVidStreaming] UpdateVideoStreamingTexture_Copy_GPU: GetSubresourceIndex failed with HRESULT %x.\n"
@@ -2689,13 +2690,13 @@ Online_VideoStreaming::UpdateVideoStreamingTexture_GPU
         (**(code **)((longlong)*local_1a8 + 0x10))();
         local_1a8 = (IMFMediaBuffer *)0x0;
       }
-      (**(code **)((longlong)*pIVar11 + 0x10))(pIVar11);
+      (**(code **)((longlong)*pIVar8 + 0x10))(pIVar8);
       return (RenderFrameData *)0x0;
     }
     Com_PrintError(8,
                    "[OnlineVidStreaming] UpdateVideoStreamingTexture_Copy_GPU: GetBufferByIndex failed with HRESULT %x.\n"
                   );
-    (**(code **)((longlong)*pIVar11 + 0x10))(pIVar11);
+    (**(code **)((longlong)*pIVar8 + 0x10))(pIVar8);
   }
   return (RenderFrameData *)0x0;
 }
@@ -2723,7 +2724,7 @@ Online_VideoStreaming::UpdateVideoStreamingTexture_GPU
 
 void __thiscall
 Online_VideoStreaming::UpdateVideoStreamingTextures
-          (Online_VideoStreaming *this,GfxCmdBufState *param_1)
+          (Online_VideoStreaming *this,GfxCmdBufState *cmdBufState)
 
 {
   RenderTextures *pRVar1;
@@ -2772,7 +2773,7 @@ LAB_142692b60:
       }
       goto LAB_142692bae;
     }
-    pRVar6 = UpdateVideoStreamingTexture_GPU(this,param_1);
+    pRVar6 = UpdateVideoStreamingTexture_GPU(this,cmdBufState);
     if (pRVar6 == (RenderFrameData *)0x0) goto LAB_142692bcd;
     if (this->m_videoDisplayState == false) {
       pRVar1->lumaImage = (GfxImage *)0x0;
@@ -2804,8 +2805,8 @@ LAB_142692bcd:
 
 void __thiscall
 Online_VideoStreaming::SetupVideoTexture
-          (Online_VideoStreaming *this,GfxImage *param_1,void **param_2,GfxPixelFormat param_3,
-          uint param_4,uint param_5,uint *param_6,uint *param_7,char *param_8)
+          (Online_VideoStreaming *this,GfxImage *image,void **imageTextureData,GfxPixelFormat format
+          ,uint width,uint height,uint *rawMediaSize,uint *out_pitch,char *name)
 
 {
   uint uVar1;
@@ -2820,26 +2821,26 @@ Online_VideoStreaming::SetupVideoTexture
   
   uStack_40 = 0x142691c42;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1868;
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
                        ,0x691,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_2 == (void **)0x0) {
+  if (imageTextureData == (void **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
                        ,0x692,ASSERT_TYPE_ASSERT,"(imageTextureData)","%s");
   }
   local_17c8._60_4_ = uStack_17cc;
   local_17c8.textureLayoutOverride = ~D3D12_TEXTURE_LAYOUT_UNKNOWN;
-  local_17c8.height = param_5;
-  local_17c8.width = param_4;
+  local_17c8.height = height;
+  local_17c8.width = width;
   local_17c8.depth = 1;
   local_17c8.numElements = 1;
   local_17c8.maxLevelCount = 0;
   local_17c8.flags = IMG_CREATE_FLAG_UNTILED|IMG_DISK_FLAG_NOMIPMAPS|IMG_DISK_FLAG_NOPICMIP;
   local_17c8._28_4_ = uStack_17ec;
-  local_17c8.format = param_3;
+  local_17c8.format = format;
   local_17c8.customAllocFunc = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
   local_17c8.customAllocUserData = (void *)0x0;
   local_17c8.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
@@ -2851,31 +2852,31 @@ Online_VideoStreaming::SetupVideoTexture
                        "( layout.BaseAlignmentBytes ) == ( R_IMAGE_ALIGNMENT )",
                        "%s == %s\n\t%llu, %llu");
   }
-  *param_7 = local_1788.Plane[0].MipLayout[0].PitchBytes;
-  if (*param_2 == (void *)0x0) {
-    if (local_1788.SizeBytes < *param_6) {
+  *out_pitch = local_1788.Plane[0].MipLayout[0].PitchBytes;
+  if (*imageTextureData == (void *)0x0) {
+    if (local_1788.SizeBytes < *rawMediaSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
                          ,0x6a0,ASSERT_TYPE_ASSERT,"(size >= rawMediaSize)","%s");
     }
-    if (local_1788.SizeBytes < *param_7 * param_5) {
+    if (local_1788.SizeBytes < *out_pitch * height) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
                          ,0x6a1,ASSERT_TYPE_ASSERT,"(size >= out_pitch * height)","%s");
     }
     uVar1 = truncate_cast<unsigned_int,unsigned___int64>(local_1788.SizeBytes);
-    *param_6 = uVar1;
+    *rawMediaSize = uVar1;
     _Dst = Mem_HunkUser_AllocInternal
                      (this->m_textureDataHunk,local_1788.SizeBytes,0x100,
                       "Online_VideoStreaming::SetupVideoTexture");
-    *param_2 = _Dst;
+    *imageTextureData = _Dst;
     memset(_Dst,0,local_1788.SizeBytes);
   }
-  Image_AllocInPlace(param_1,"$online_video_texture",IMG_CATEGORY_TEMP,TS_COLOR_MAP);
+  Image_AllocInPlace(image,"$online_video_texture",IMG_CATEGORY_TEMP,TS_COLOR_MAP);
   local_17c8.customAllocFunc = <lambda_bd9a318162064e89d47e8e5af4f673f1>::<lambda_invoker_cdecl>;
-  local_17c8.customAllocUserData = *param_2;
+  local_17c8.customAllocUserData = *imageTextureData;
   local_17c8.customLayout = &local_1788;
-  Image_Setup(param_1,&local_17c8);
+  Image_Setup(image,&local_17c8);
   if ((this->m_vidStreamLogEnabled != (dvar_t *)0x0) &&
      (1 < (this->m_vidStreamLogEnabled->current).integer)) {
     Com_Printf(0x19,"[OnlineVidStreaming] SetupVideoTexture %s {%u x %u} - %u bytes {bpp = %f}\n");
@@ -2888,10 +2889,10 @@ Online_VideoStreaming::SetupVideoTexture
 
 void * __cdecl
 <lambda_bd9a318162064e89d47e8e5af4f673f1>::<lambda_invoker_cdecl>
-          (ulong64 param_1,ulong64 param_2,void *param_3)
+          (ulong64 size,ulong64 align,void *userData)
 
 {
-  return param_3;
+  return userData;
 }
 
 
@@ -2902,7 +2903,7 @@ void * __cdecl
 
 int __thiscall
 Online_VideoStreaming::RenderAudioFrame
-          (Online_VideoStreaming *this,IMFSample *param_1,long64 param_2)
+          (Online_VideoStreaming *this,IMFSample *pSample,long64 timestamp)
 
 {
   float *pfVar1;
@@ -2911,21 +2912,21 @@ Online_VideoStreaming::RenderAudioFrame
   ulonglong uVar4;
   int iVar5;
   int iVar6;
-  uint uVar7;
-  int iVar8;
-  LONGLONG LVar9;
-  ulong64 uVar10;
-  float *pfVar11;
+  uint srcCount;
+  int iVar7;
+  LONGLONG LVar8;
+  ulong64 uVar9;
+  float *pfVar10;
+  longlong lVar11;
   longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
-  float *pfVar15;
-  longlong lVar16;
-  int iVar17;
-  uint uVar18;
-  float *pfVar19;
-  longlong lVar20;
-  float fVar21;
+  float *pfVar14;
+  longlong lVar15;
+  int iVar16;
+  uint destCount;
+  float *pfVar17;
+  longlong lVar18;
+  float pitchRatio;
   uint local_res8;
   longlong *local_88;
   float *local_80;
@@ -2937,17 +2938,17 @@ Online_VideoStreaming::RenderAudioFrame
   
   local_88 = (longlong *)0x0;
   if (this->m_requestStopSeq == VS_STOP_NONE) {
-    uVar10 = this->m_qwAudioFrameRendered;
-    if (uVar10 == 0) {
-      this->m_llStartTimeStamp = param_2;
+    uVar9 = this->m_qwAudioFrameRendered;
+    if (uVar9 == 0) {
+      this->m_llStartTimeStamp = timestamp;
     }
     if (this->m_llCorrelatedStartTime == -1) {
       QueryPerformanceCounter(&local_70);
-      LVar9 = MFllMulDiv(local_70.QuadPart,10000000,(this->m_liFrequency).QuadPart,0);
-      this->m_llCorrelatedStartTime = LVar9;
-      uVar10 = this->m_qwAudioFrameRendered;
+      LVar8 = MFllMulDiv(local_70.QuadPart,10000000,(this->m_liFrequency).QuadPart,0);
+      this->m_llCorrelatedStartTime = LVar8;
+      uVar9 = this->m_qwAudioFrameRendered;
     }
-    this->m_qwAudioFrameRendered = uVar10 + 1;
+    this->m_qwAudioFrameRendered = uVar9 + 1;
     if ((this->m_audioData).frameCount < 6) {
       ptVar3 = this->m_pAudioReaderOutputWFX;
       if ((ptVar3->wFormatTag == 3) && (ptVar3->wBitsPerSample == 0x20)) {
@@ -2957,7 +2958,7 @@ Online_VideoStreaming::RenderAudioFrame
           ;
           return 0;
         }
-        iVar6 = (**(code **)((longlong)*param_1 + 0x148))(param_1,&local_88);
+        iVar6 = (**(code **)((longlong)*pSample + 0x148))(pSample,&local_88);
         if (iVar6 < 0) {
           Com_PrintError(0x19,
                          "[OnlineVidStreaming] RenderAudioFrame: ConvertToContiguousBuffer failed with HRESULT %x.\n"
@@ -2987,23 +2988,23 @@ Online_VideoStreaming::RenderAudioFrame
           ptVar3 = this->m_pAudioReaderOutputWFX;
           uVar4 = (ulonglong)local_res8 /
                   (ulonglong)((uint)(ptVar3->wBitsPerSample >> 3) * (uint)ptVar3->nChannels);
-          fVar21 = (float)ptVar3->nSamplesPerSec * 2.0833333e-05;
-          uVar7 = (uint)uVar4;
-          lVar14 = (longlong)(int)uVar7;
-          uVar18 = (uint)((float)uVar4 / fVar21 + 0.5);
-          iVar8 = AlignUp<int>(uVar18,4);
+          pitchRatio = (float)ptVar3->nSamplesPerSec * 2.0833333e-05;
+          srcCount = (uint)uVar4;
+          lVar13 = (longlong)(int)srcCount;
+          destCount = (uint)((float)uVar4 / pitchRatio + 0.5);
+          iVar7 = AlignUp<int>(destCount,4);
           iVar6 = (this->m_audioData).audioWriteFrame;
-          iVar17 = (this->m_audioData).decodedAudioData[iVar6].bufferSize;
-          iVar8 = iVar8 * (uint)this->m_pAudioReaderOutputWFX->nChannels * 4;
-          if (iVar17 < iVar8) {
-            pfVar11 = (this->m_audioData).decodedAudioData[iVar6].buffer;
-            if (pfVar11 != (float *)0x0) {
-              FreeInternally(this,pfVar11,MAT_Audio);
+          iVar16 = (this->m_audioData).decodedAudioData[iVar6].bufferSize;
+          iVar7 = iVar7 * (uint)this->m_pAudioReaderOutputWFX->nChannels * 4;
+          if (iVar16 < iVar7) {
+            pfVar10 = (this->m_audioData).decodedAudioData[iVar6].buffer;
+            if (pfVar10 != (float *)0x0) {
+              FreeInternally(this,pfVar10,MAT_Audio);
             }
-            pfVar11 = AllocateInternally(this,(longlong)iVar8,0x10,MAT_Audio);
-            (this->m_audioData).decodedAudioData[iVar6].buffer = pfVar11;
-            (this->m_audioData).decodedAudioData[iVar6].bufferSize = iVar8;
-            iVar17 = iVar8;
+            pfVar10 = AllocateInternally(this,(longlong)iVar7,0x10,MAT_Audio);
+            (this->m_audioData).decodedAudioData[iVar6].buffer = pfVar10;
+            (this->m_audioData).decodedAudioData[iVar6].bufferSize = iVar7;
+            iVar16 = iVar7;
           }
           uVar2 = this->m_pAudioReaderOutputWFX->nChannels;
           if (this->m_pAudioReaderOutputWFX->nSamplesPerSec == 48000) {
@@ -3014,7 +3015,7 @@ Online_VideoStreaming::RenderAudioFrame
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              if (iVar17 < (int)local_res8) {
+              if (iVar16 < (int)local_res8) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\xb3\\online_videostreaming_xb3.cpp"
                                    ,0x706,ASSERT_TYPE_ASSERT,
@@ -3025,71 +3026,71 @@ Online_VideoStreaming::RenderAudioFrame
                      (ulonglong)local_res8);
             }
             else {
-              iVar8 = AlignUp<int>(uVar18,4);
-              iVar17 = 0;
-              lVar16 = 0;
-              pfVar11 = (this->m_audioData).decodedAudioData[iVar6].buffer + iVar8;
-              if (3 < lVar14) {
-                local_68 = -(longlong)pfVar11 + 4;
-                iVar8 = 6;
-                lVar20 = (lVar14 - 4U >> 2) + 1;
-                lVar16 = lVar20 * 4;
-                pfVar15 = pfVar11 + 2;
-                pfVar19 = local_80 + 3;
+              iVar7 = AlignUp<int>(destCount,4);
+              iVar16 = 0;
+              lVar15 = 0;
+              pfVar10 = (this->m_audioData).decodedAudioData[iVar6].buffer + iVar7;
+              if (3 < lVar13) {
+                local_68 = -(longlong)pfVar10 + 4;
+                iVar7 = 6;
+                lVar18 = (lVar13 - 4U >> 2) + 1;
+                lVar15 = lVar18 * 4;
+                pfVar14 = pfVar10 + 2;
+                pfVar17 = local_80 + 3;
                 do {
-                  iVar5 = iVar17 * 2;
-                  iVar17 = iVar17 + 4;
-                  pfVar1 = pfVar15 + 4;
-                  *(float *)((longlong)pfVar15 +
+                  iVar5 = iVar16 * 2;
+                  iVar16 = iVar16 + 4;
+                  pfVar1 = pfVar14 + 4;
+                  *(float *)((longlong)pfVar14 +
                             (longlong)(this->m_audioData).decodedAudioData[iVar6].buffer +
-                            -(longlong)pfVar11 + -8) = local_80[iVar5];
-                  pfVar15[-2] = pfVar19[-2];
-                  lVar13 = (longlong)iVar8;
-                  *(float *)((longlong)pfVar15 +
+                            -(longlong)pfVar10 + -8) = local_80[iVar5];
+                  pfVar14[-2] = pfVar17[-2];
+                  lVar12 = (longlong)iVar7;
+                  *(float *)((longlong)pfVar14 +
                             (longlong)(this->m_audioData).decodedAudioData[iVar6].buffer +
-                            -(longlong)pfVar11 + -4) = local_80[(longlong)iVar8 + -4];
-                  pfVar15[-1] = *pfVar19;
-                  lVar12 = (longlong)iVar8;
-                  iVar8 = iVar8 + 8;
+                            -(longlong)pfVar10 + -4) = local_80[(longlong)iVar7 + -4];
+                  pfVar14[-1] = *pfVar17;
+                  lVar11 = (longlong)iVar7;
+                  iVar7 = iVar7 + 8;
                   *(float *)((longlong)(this->m_audioData).decodedAudioData[iVar6].buffer +
-                             (-0x10 - (longlong)pfVar11) + (longlong)pfVar1) = local_80[lVar12 + -2]
+                             (-0x10 - (longlong)pfVar10) + (longlong)pfVar1) = local_80[lVar11 + -2]
                   ;
-                  *pfVar15 = pfVar19[2];
+                  *pfVar14 = pfVar17[2];
                   *(float *)((longlong)(this->m_audioData).decodedAudioData[iVar6].buffer +
-                             -(longlong)pfVar11 + -0xc + (longlong)pfVar1) = local_80[lVar13];
-                  pfVar15[1] = pfVar19[4];
-                  lVar20 = lVar20 + -1;
-                  pfVar15 = pfVar1;
-                  pfVar19 = pfVar19 + 8;
-                  local_58 = lVar16;
-                } while (lVar20 != 0);
+                             -(longlong)pfVar10 + -0xc + (longlong)pfVar1) = local_80[lVar12];
+                  pfVar14[1] = pfVar17[4];
+                  lVar18 = lVar18 + -1;
+                  pfVar14 = pfVar1;
+                  pfVar17 = pfVar17 + 8;
+                  local_58 = lVar15;
+                } while (lVar18 != 0);
               }
-              local_50 = lVar14;
-              if (lVar16 < lVar14) {
-                pfVar15 = local_80 + lVar16 * 2 + 1;
+              local_50 = lVar13;
+              if (lVar15 < lVar13) {
+                pfVar14 = local_80 + lVar15 * 2 + 1;
                 do {
-                  iVar8 = iVar17 * 2;
-                  iVar17 = iVar17 + 1;
-                  (this->m_audioData).decodedAudioData[iVar6].buffer[lVar16] = local_80[iVar8];
-                  pfVar11[lVar16] = *pfVar15;
-                  lVar16 = lVar16 + 1;
-                  pfVar15 = pfVar15 + 2;
-                } while (lVar16 < lVar14);
+                  iVar7 = iVar16 * 2;
+                  iVar16 = iVar16 + 1;
+                  (this->m_audioData).decodedAudioData[iVar6].buffer[lVar15] = local_80[iVar7];
+                  pfVar10[lVar15] = *pfVar14;
+                  lVar15 = lVar15 + 1;
+                  pfVar14 = pfVar14 + 2;
+                } while (lVar15 < lVar13);
               }
             }
           }
           else if (uVar2 == 1) {
             Resampler_Resample_DrainSrc
-                      (local_78,fVar21,local_80,uVar7,
-                       (this->m_audioData).decodedAudioData[iVar6].buffer,uVar18);
+                      (local_78,pitchRatio,local_80,srcCount,
+                       (this->m_audioData).decodedAudioData[iVar6].buffer,destCount);
           }
           else {
-            iVar17 = AlignUp<int>(uVar18,4);
-            pfVar11 = (this->m_audioData).decodedAudioData[iVar6].buffer;
+            iVar16 = AlignUp<int>(destCount,4);
+            pfVar10 = (this->m_audioData).decodedAudioData[iVar6].buffer;
             Resampler_Resample_DrainSrc_Stereo
-                      (local_78,fVar21,local_80,uVar7,pfVar11,pfVar11 + iVar17,uVar18);
+                      (local_78,pitchRatio,local_80,srcCount,pfVar10,pfVar10 + iVar16,destCount);
           }
-          (this->m_audioData).decodedAudioData[iVar6].sampleCount = uVar18;
+          (this->m_audioData).decodedAudioData[iVar6].sampleCount = destCount;
           (this->m_audioData).decodedAudioData[iVar6].numChannels =
                (uint)this->m_pAudioReaderOutputWFX->nChannels;
           (this->m_audioData).decodedAudioData[iVar6].consumed = 0;
@@ -3106,7 +3107,7 @@ Online_VideoStreaming::RenderAudioFrame
             (**(code **)(*local_88 + 0x10))();
             local_88 = (longlong *)0x0;
           }
-          (**(code **)((longlong)*param_1 + 0x10))(param_1);
+          (**(code **)((longlong)*pSample + 0x10))(pSample);
           return 1;
         }
                     /* WARNING: Subroutine does not return */
@@ -3128,16 +3129,16 @@ Online_VideoStreaming::RenderAudioFrame
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __thiscall Online_VideoStreaming::SetPauseStatus(Online_VideoStreaming *this,bool param_1)
+bool __thiscall Online_VideoStreaming::SetPauseStatus(Online_VideoStreaming *this,bool pauseAll)
 
 {
   if ((this->m_vidStreamLogEnabled != (dvar_t *)0x0) &&
      (1 < (this->m_vidStreamLogEnabled->current).integer)) {
     Com_Printf(0x19,"[OnlineVidStreaming] SetPauseStatus: %u \n");
-    this->m_pausePlayer = param_1;
+    this->m_pausePlayer = pauseAll;
     return true;
   }
-  this->m_pausePlayer = param_1;
+  this->m_pausePlayer = pauseAll;
   return true;
 }
 
@@ -3147,16 +3148,16 @@ bool __thiscall Online_VideoStreaming::SetPauseStatus(Online_VideoStreaming *thi
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __thiscall Online_VideoStreaming::SetMuteStatus(Online_VideoStreaming *this,bool param_1)
+bool __thiscall Online_VideoStreaming::SetMuteStatus(Online_VideoStreaming *this,bool soundMute)
 
 {
   if ((this->m_vidStreamLogEnabled != (dvar_t *)0x0) &&
      (1 < (this->m_vidStreamLogEnabled->current).integer)) {
     Com_Printf(0x19,"[OnlineVidStreaming] SetMuteStatus: %u \n");
-    this->m_audioMuteState = param_1;
+    this->m_audioMuteState = soundMute;
     return true;
   }
-  this->m_audioMuteState = param_1;
+  this->m_audioMuteState = soundMute;
   return true;
 }
 
@@ -3166,16 +3167,16 @@ bool __thiscall Online_VideoStreaming::SetMuteStatus(Online_VideoStreaming *this
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __thiscall Online_VideoStreaming::SetDisplayStatus(Online_VideoStreaming *this,bool param_1)
+bool __thiscall Online_VideoStreaming::SetDisplayStatus(Online_VideoStreaming *this,bool showVideo)
 
 {
   if ((this->m_vidStreamLogEnabled != (dvar_t *)0x0) &&
      (1 < (this->m_vidStreamLogEnabled->current).integer)) {
     Com_Printf(0x19,"[OnlineVidStreaming] SetDisplayStatus: %u \n");
-    this->m_videoDisplayState = param_1;
+    this->m_videoDisplayState = showVideo;
     return true;
   }
-  this->m_videoDisplayState = param_1;
+  this->m_videoDisplayState = showVideo;
   return true;
 }
 

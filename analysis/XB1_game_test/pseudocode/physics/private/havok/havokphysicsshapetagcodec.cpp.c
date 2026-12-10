@@ -23,11 +23,12 @@ HavokPhysicsShapeTagCodec::HavokPhysicsShapeTagCodec(HavokPhysicsShapeTagCodec *
 void __thiscall
 HavokPhysicsShapeTagCodec::SetData
           (HavokPhysicsShapeTagCodec *this,
-          hkArray<HavokPhysicsShapeList::ShapeTagData,hkContainerHeapAllocator> *param_1)
+          hkArray<HavokPhysicsShapeList::ShapeTagData,hkContainerHeapAllocator> *shapeTagData)
 
 {
-  this->m_pregeneratedShapeTagData = param_1;
-  if (param_1 == (hkArray<HavokPhysicsShapeList::ShapeTagData,hkContainerHeapAllocator> *)0x0) {
+  this->m_pregeneratedShapeTagData = shapeTagData;
+  if (shapeTagData == (hkArray<HavokPhysicsShapeList::ShapeTagData,hkContainerHeapAllocator> *)0x0)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsshapetagcodec.cpp"
                        ,0x2c,ASSERT_TYPE_ASSERT,"(m_pregeneratedShapeTagData)","%s");
@@ -53,10 +54,10 @@ void __thiscall HavokPhysicsShapeTagCodec::Clear(HavokPhysicsShapeTagCodec *this
 
 void __thiscall
 HavokPhysicsShapeTagCodec::decode
-          (HavokPhysicsShapeTagCodec *this,ushort param_1,Enum param_2,hknpBody *param_3,
-          hknpShape *param_4,hknpShape *param_5,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_6,hknpShape *param_7,
-          hknpQueryFilterData *param_8)
+          (HavokPhysicsShapeTagCodec *this,ushort shapeTag,Enum queryType,hknpBody *body,
+          hknpShape *rootShape,hknpShape *parentShape,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> shapeKey,hknpShape *shape,
+          hknpQueryFilterData *decodedDataOut)
 
 {
   uint *puVar1;
@@ -71,56 +72,57 @@ HavokPhysicsShapeTagCodec::decode
   hknpShape *phVar10;
   uint local_res10 [2];
   
-  if ((param_1 == 0xffff) ||
+  if ((shapeTag == 0xffff) ||
      (this->m_pregeneratedShapeTagData ==
       (hkArray<HavokPhysicsShapeList::ShapeTagData,hkContainerHeapAllocator> *)0x0)) {
-    param_8->m_userData = 0;
+    decodedDataOut->m_userData = 0;
     return;
   }
-  if (param_5 == (hknpShape *)0x0) {
+  if (parentShape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsshapetagcodec.cpp"
                        ,0x4e,ASSERT_TYPE_ASSERT,"(parentShape)","%s");
   }
-  if (param_8 == (hknpQueryFilterData *)0x0) {
+  if (decodedDataOut == (hknpQueryFilterData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsshapetagcodec.cpp"
                        ,0x4f,ASSERT_TYPE_ASSERT,"(decodedDataOut)","%s");
   }
-  if (param_7 == (hknpShape *)0x0) {
+  if (shape == (hknpShape *)0x0) {
     phVar10 = (hknpShape *)0x0;
   }
   else {
-    phVar10 = param_7;
-    if (((param_7->m_flags).m_storage & 4) == 0) {
+    phVar10 = shape;
+    if (((shape->m_flags).m_storage & 4) == 0) {
       phVar10 = (hknpShape *)0x0;
     }
   }
-  if (((param_5->m_flags).m_storage & 4) == 0) {
-    param_5 = (hknpShape *)0x0;
+  if (((parentShape->m_flags).m_storage & 4) == 0) {
+    parentShape = (hknpShape *)0x0;
   }
-  if (param_5 == (hknpShape *)0x0) {
+  if (parentShape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsshapetagcodec.cpp"
                        ,0x54,ASSERT_TYPE_ASSERT,"(compositeParentShape)","%s");
   }
-  bVar5 = HavokPhysicsShapeList_IsShapeTagOffsetCodecInfo((uint)param_5[1]._padding_,local_res10);
+  bVar5 = HavokPhysicsShapeList_IsShapeTagOffsetCodecInfo
+                    ((uint)parentShape[1]._padding_,local_res10);
   if ((phVar10 != (hknpShape *)0x0) && (uVar4 = (uint)phVar10[1]._padding_, uVar4 != 0xffffffff)) {
     bVar6 = HavokPhysicsShapeList_IsShapeTagOffsetCodecInfo(uVar4,(uint *)0x0);
     uVar7 = 0xffffffff;
     if (!bVar6) {
-      param_8->m_collisionFilterInfo = 0xffffffff;
-      param_8->m_materialId = (hknpMaterialId)0x0;
+      decodedDataOut->m_collisionFilterInfo = 0xffffffff;
+      decodedDataOut->m_materialId = (hknpMaterialId)0x0;
       goto LAB_141b9d2a7;
     }
   }
-  if ((int)param_5[1]._padding_ == -1) {
+  if ((int)parentShape[1]._padding_ == -1) {
     if (bVar5) goto LAB_141b9d399;
   }
   else {
     if (!bVar5) {
       HavokPhysics_LockAssetRead();
-      iVar3 = (int)param_5[1]._padding_;
+      iVar3 = (int)parentShape[1]._padding_;
       if (*(int *)&g_havokPhysicsXModelLODShapeTagDatas->field_0x8 <= iVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsshapetagcodec.cpp"
@@ -130,23 +132,23 @@ HavokPhysicsShapeTagCodec::decode
       }
       plVar9 = (longlong *)
                ((longlong)iVar3 * 0x10 + *(longlong *)g_havokPhysicsXModelLODShapeTagDatas);
-      if ((int)plVar9[1] <= (int)(uint)param_1) {
+      if ((int)plVar9[1] <= (int)(uint)shapeTag) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsshapetagcodec.cpp"
                            ,0x8e,ASSERT_TYPE_ASSERT,"(shapeTag < tagDataArray.getSize())","%s");
       }
-      puVar1 = (uint *)(*plVar9 + (ulonglong)param_1 * 8);
+      puVar1 = (uint *)(*plVar9 + (ulonglong)shapeTag * 8);
       HavokPhysics_UnlockAssetRead();
-      param_8->m_collisionFilterInfo = puVar1[1];
-      param_8->m_materialId = (hknpMaterialId)0x0;
+      decodedDataOut->m_collisionFilterInfo = puVar1[1];
+      decodedDataOut->m_materialId = (hknpMaterialId)0x0;
       uVar7 = (ulonglong)*puVar1;
       goto LAB_141b9d2a7;
     }
 LAB_141b9d399:
-    param_1 = truncate_cast<unsigned_short,unsigned_int>(param_1 + local_res10[0]);
+    shapeTag = truncate_cast<unsigned_short,unsigned_int>(shapeTag + local_res10[0]);
   }
   if (*(int *)&this->m_pregeneratedShapeTagData->field_0x8 +
-      *(int *)&(this->m_additionalShapeTagData).field_0x8 <= (int)(uint)param_1) {
+      *(int *)&(this->m_additionalShapeTagData).field_0x8 <= (int)(uint)shapeTag) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsshapetagcodec.cpp"
                        ,0x6b,ASSERT_TYPE_ASSERT,
@@ -162,28 +164,28 @@ LAB_141b9d399:
                        ,"%s");
   }
   uVar4 = *(uint *)&this->m_pregeneratedShapeTagData->field_0x8;
-  if (param_1 < uVar4) {
-    uVar7 = (ulonglong)param_1;
+  if (shapeTag < uVar4) {
+    uVar7 = (ulonglong)shapeTag;
     lVar8 = *(longlong *)this->m_pregeneratedShapeTagData;
   }
   else {
-    uVar7 = (ulonglong)(int)(param_1 - uVar4);
+    uVar7 = (ulonglong)(int)(shapeTag - uVar4);
     lVar8 = *(longlong *)&this->m_additionalShapeTagData;
   }
   lVar2 = lVar8 + uVar7 * 0x18;
-  param_8->m_collisionFilterInfo = *(uint *)(lVar8 + uVar7 * 0x18);
-  param_8->m_materialId = *(hknpMaterialId *)(lVar2 + 8);
+  decodedDataOut->m_collisionFilterInfo = *(uint *)(lVar8 + uVar7 * 0x18);
+  decodedDataOut->m_materialId = *(hknpMaterialId *)(lVar2 + 8);
   uVar7 = *(ulonglong *)(lVar2 + 0x10);
-  param_8->m_userData = uVar7;
-  if (param_7 == (hknpShape *)0x0) {
+  decodedDataOut->m_userData = uVar7;
+  if (shape == (hknpShape *)0x0) {
     return;
   }
   if ((int)uVar7 != 0) {
     return;
   }
-  uVar7 = (uint)param_7->m_userData | uVar7;
+  uVar7 = (uint)shape->m_userData | uVar7;
 LAB_141b9d2a7:
-  param_8->m_userData = uVar7;
+  decodedDataOut->m_userData = uVar7;
   return;
 }
 
@@ -191,74 +193,74 @@ LAB_141b9d2a7:
 // 141B9D580  findShapeTag  (physics/private/havok/havokphysicsshapetagcodec.cpp:160)
 
 ushort __thiscall
-HavokPhysicsShapeTagCodec::findShapeTag(HavokPhysicsShapeTagCodec *this,ShapeTagData *param_1)
+HavokPhysicsShapeTagCodec::findShapeTag(HavokPhysicsShapeTagCodec *this,ShapeTagData *shapeTagData)
 
 {
   undefined8 *puVar1;
   int iVar2;
   undefined8 uVar3;
   bool bVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  ushort uVar7;
-  uint uVar8;
-  ushort uVar9;
+  hkMemoryAllocator *mem;
+  uint uVar5;
+  ushort uVar6;
+  uint uVar7;
+  ushort uVar8;
   
-  uVar9 = 0;
-  uVar8 = *(uint *)&this->m_pregeneratedShapeTagData->field_0x8;
-  uVar7 = uVar9;
-  if (uVar8 != 0) {
+  uVar8 = 0;
+  uVar7 = *(uint *)&this->m_pregeneratedShapeTagData->field_0x8;
+  uVar6 = uVar8;
+  if (uVar7 != 0) {
     do {
       bVar4 = HavokPhysicsShapeList::ShapeTagData::Matches
-                        (param_1,(ShapeTagData *)
-                                 (*(longlong *)this->m_pregeneratedShapeTagData +
-                                 (ulonglong)uVar7 * 0x18));
+                        (shapeTagData,
+                         (ShapeTagData *)
+                         (*(longlong *)this->m_pregeneratedShapeTagData + (ulonglong)uVar6 * 0x18));
       if (bVar4) {
-        return uVar7;
+        return uVar6;
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < uVar8);
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < uVar7);
   }
   iVar2 = *(int *)&(this->m_additionalShapeTagData).field_0x8;
   if (0 < iVar2) {
     do {
       bVar4 = HavokPhysicsShapeList::ShapeTagData::Matches
-                        (param_1,(ShapeTagData *)
-                                 (*(longlong *)&this->m_additionalShapeTagData +
-                                 (ulonglong)uVar9 * 0x18));
+                        (shapeTagData,
+                         (ShapeTagData *)
+                         (*(longlong *)&this->m_additionalShapeTagData + (ulonglong)uVar8 * 0x18));
       if (bVar4) {
-        uVar8 = uVar9 + uVar8;
+        uVar7 = uVar8 + uVar7;
         goto LAB_141b9d6b3;
       }
-      uVar9 = uVar9 + 1;
-    } while ((int)(uint)uVar9 < iVar2);
+      uVar8 = uVar8 + 1;
+    } while ((int)(uint)uVar8 < iVar2);
   }
-  phVar5 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_additionalShapeTagData).field_0x8;
-  if (uVar6 == (*(uint *)&(this->m_additionalShapeTagData).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar5,&this->m_additionalShapeTagData,0x18);
-    uVar6 = *(uint *)&(this->m_additionalShapeTagData).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar5 = *(uint *)&(this->m_additionalShapeTagData).field_0x8;
+  if (uVar5 == (*(uint *)&(this->m_additionalShapeTagData).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_additionalShapeTagData,0x18);
+    uVar5 = *(uint *)&(this->m_additionalShapeTagData).field_0x8;
   }
   puVar1 = (undefined8 *)
-           (*(longlong *)&this->m_additionalShapeTagData + (longlong)(int)uVar6 * 0x18);
+           (*(longlong *)&this->m_additionalShapeTagData + (longlong)(int)uVar5 * 0x18);
   if (puVar1 != (undefined8 *)0x0) {
-    uVar3 = *(undefined8 *)&param_1->m_materialId;
-    *puVar1 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&shapeTagData->m_materialId;
+    *puVar1 = *(undefined8 *)shapeTagData;
     puVar1[1] = uVar3;
-    puVar1[2] = param_1->m_userData;
-    uVar6 = *(uint *)&(this->m_additionalShapeTagData).field_0x8;
+    puVar1[2] = shapeTagData->m_userData;
+    uVar5 = *(uint *)&(this->m_additionalShapeTagData).field_0x8;
   }
-  uVar8 = iVar2 + uVar8;
-  *(uint *)&(this->m_additionalShapeTagData).field_0x8 = uVar6 + 1;
-  if (0xffff < uVar8) {
+  uVar7 = iVar2 + uVar7;
+  *(uint *)&(this->m_additionalShapeTagData).field_0x8 = uVar5 + 1;
+  if (0xffff < uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsshapetagcodec.cpp"
                        ,0xbd,ASSERT_TYPE_ASSERT,
                        "(numPregeneratedShapeTags + numAdditionalTags <= 0xffff)","%s");
   }
 LAB_141b9d6b3:
-  uVar7 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
-  return uVar7;
+  uVar6 = truncate_cast<unsigned_short,unsigned_int>(uVar7);
+  return uVar6;
 }
 
 

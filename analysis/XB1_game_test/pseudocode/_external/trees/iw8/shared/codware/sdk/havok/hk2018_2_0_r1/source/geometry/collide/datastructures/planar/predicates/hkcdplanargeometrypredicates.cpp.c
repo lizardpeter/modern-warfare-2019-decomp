@@ -7,8 +7,8 @@
 
 void __cdecl
 hkcdPlanarGeometryPredicates::computeIntersectionDeterminants
-          (Plane (*param_1) [3],hkInt256 *param_2,hkInt256 *param_3,hkInt256 *param_4,
-          hkInt256 *param_5)
+          (Plane (*planes) [3],hkInt256 *outDetX,hkInt256 *outDetY,hkInt256 *outDetZ,
+          hkInt256 *outDetW)
 
 {
   __m128i _Var1;
@@ -71,10 +71,10 @@ hkcdPlanarGeometryPredicates::computeIntersectionDeterminants
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStack_288;
-  _Var1 = (*param_1)[1].m_iEqn.m_quad.zw;
-  _Var2 = (*param_1)[0].m_iEqn.m_quad.xy;
-  auVar3 = *(undefined1 (*) [16])(*param_1)[0].m_iEqn.m_quad.zw.m128i_i8;
-  local_250 = param_5;
+  _Var1 = (*planes)[1].m_iEqn.m_quad.zw;
+  _Var2 = (*planes)[0].m_iEqn.m_quad.xy;
+  auVar3 = *(undefined1 (*) [16])(*planes)[0].m_iEqn.m_quad.zw.m128i_i8;
+  local_250 = outDetW;
   auVar26 = vpshufd_avx((undefined1  [16])_Var2,0xf5);
   auVar28 = vpsrlq_avx((undefined1  [16])_Var2,0xe);
   auVar26 = vpsrad_avx(auVar26,0x1f);
@@ -86,7 +86,7 @@ hkcdPlanarGeometryPredicates::computeIntersectionDeterminants
   auVar31 = vpsllq_avx(auVar28,0x32);
   auVar28 = vpsrlq_avx(auVar3,0xe);
   local_248 = vpor_avx(auVar31,auVar28);
-  _Var2 = (*param_1)[1].m_iEqn.m_quad.xy;
+  _Var2 = (*planes)[1].m_iEqn.m_quad.xy;
   auVar28 = vpshufd_avx((undefined1  [16])_Var2,0xf5);
   auVar29 = vpsrlq_avx((undefined1  [16])_Var2,0xe);
   auVar28 = vpsrad_avx(auVar28,0x1f);
@@ -94,11 +94,11 @@ hkcdPlanarGeometryPredicates::computeIntersectionDeterminants
   auVar28 = vpsllq_avx(auVar28,0x32);
   auVar28 = vpor_avx(auVar28,auVar29);
   auVar29 = vpsrlq_avx((undefined1  [16])_Var1,0xe);
-  _Var1 = (*param_1)[2].m_iEqn.m_quad.zw;
+  _Var1 = (*planes)[2].m_iEqn.m_quad.zw;
   auVar31 = vpsrad_avx(auVar31,0x1f);
   auVar31 = vpsllq_avx(auVar31,0x32);
   auVar31 = vpor_avx(auVar31,auVar29);
-  _Var2 = (*param_1)[2].m_iEqn.m_quad.xy;
+  _Var2 = (*planes)[2].m_iEqn.m_quad.xy;
   auVar29 = vpshufd_avx((undefined1  [16])_Var2,0xf5);
   auVar5 = vshufpd_avx(auVar26,local_248,1);
   auVar6 = vunpcklpd_avx(local_248,auVar26);
@@ -160,7 +160,7 @@ hkcdPlanarGeometryPredicates::computeIntersectionDeterminants
   local_1c8[0].m_limbs[1] =
        (SUB168(SEXT816(lVar18) * SEXT816(lVar33),8) - SUB168(SEXT816(lVar34) * SEXT816(lVar13),8)) -
        (ulonglong)((ulonglong)(lVar18 * lVar33) < (ulonglong)(lVar34 * lVar13));
-  uVar8 = (*param_1)[1].m_iEqn.m_quad.zw.m128i_u64[1];
+  uVar8 = (*planes)[1].m_iEqn.m_quad.zw.m128i_u64[1];
   local_1a8.m_limbs[0] = lVar23 * lVar19 - lVar21 * lVar16;
   local_1a8.m_limbs[1] =
        (SUB168(SEXT816(lVar23) * SEXT816(lVar19),8) - SUB168(SEXT816(lVar21) * SEXT816(lVar16),8)) -
@@ -176,23 +176,23 @@ hkcdPlanarGeometryPredicates::computeIntersectionDeterminants
   uVar4 = auVar3._8_8_ >> 0xb;
   local_218.m_limbs[0] = auVar3._8_8_ & 0x7ff | uVar4 << 0xb;
   local_218.m_limbs[1] = (longlong)(auVar3._0_8_ << 0x35 | uVar4) >> 0x35;
-  uVar9 = (*param_1)[2].m_iEqn.m_quad.zw.m128i_u64[1];
+  uVar9 = (*planes)[2].m_iEqn.m_quad.zw.m128i_u64[1];
   uVar4 = uVar8 >> 0xb;
   local_208.m_limbs[0] = uVar8 & 0x7ff | uVar4 << 0xb;
   local_208.m_limbs[1] =
-       (longlong)((*param_1)[1].m_iEqn.m_quad.zw.m128i_u64[0] << 0x35 | uVar4) >> 0x35;
+       (longlong)((*planes)[1].m_iEqn.m_quad.zw.m128i_u64[0] << 0x35 | uVar4) >> 0x35;
   uVar4 = uVar9 >> 0xb;
   local_1f8.m_limbs[0] = uVar9 & 0x7ff | uVar4 << 0xb;
   local_1f8.m_limbs[1] =
-       (longlong)((*param_1)[2].m_iEqn.m_quad.zw.m128i_u64[0] << 0x35 | uVar4) >> 0x35;
-  local_268 = param_2;
-  local_260 = param_3;
-  local_258 = param_4;
-  if (param_2 != (hkInt256 *)0x0) {
+       (longlong)((*planes)[2].m_iEqn.m_quad.zw.m128i_u64[0] << 0x35 | uVar4) >> 0x35;
+  local_268 = outDetX;
+  local_260 = outDetY;
+  local_258 = outDetZ;
+  if (outDetX != (hkInt256 *)0x0) {
     hkInt256::setMul(&local_238,&local_218,&local_1e8);
     hkInt256::addMul(&local_238,&local_208,&local_1a8);
     hkInt256::addMul(&local_238,&local_1f8,&local_168);
-    hkInt256::setNeg(param_2,&local_238);
+    hkInt256::setNeg(outDetX,&local_238);
   }
   phVar10 = local_260;
   if (local_260 != (hkInt256 *)0x0) {
@@ -231,7 +231,7 @@ hkcdPlanarGeometryPredicates::computeIntersectionDeterminants
 
 uint __cdecl
 hkcdPlanarGeometryPredicates::coplanar
-          (Plane *param_1,Plane *param_2,Plane *param_3,Plane *param_4,int param_5)
+          (Plane *planeA,Plane *planeB,Plane *planeC,Plane *testPlanes,int numTestPlanes)
 
 {
   __m128i _Var1;
@@ -328,8 +328,8 @@ hkcdPlanarGeometryPredicates::coplanar
   ulonglong local_f0;
   
   local_f0 = __security_cookie ^ (ulonglong)auStack_2e8;
-  hVar2 = (param_2->m_dEqn).m_quad;
-  hVar3 = (param_1->m_dEqn).m_quad;
+  hVar2 = (planeB->m_dEqn).m_quad;
+  hVar3 = (planeA->m_dEqn).m_quad;
   auVar67._8_8_ = 0x3e7ad7f2a0000000;
   auVar67._0_8_ = 0x3e7ad7f2a0000000;
   _Var65 = hVar2.zw.m128d_f64;
@@ -368,15 +368,15 @@ hkcdPlanarGeometryPredicates::coplanar
   auVar53._0_8_ = hVar2.zw.m128d_f64[0] * auVar51._0_8_;
   auVar53._8_8_ = hVar2.zw.m128d_f64[1] * auVar51._8_8_;
   auVar53 = vsubpd_avx(auVar62,auVar53);
-  if (0 < (longlong)param_5) {
-    hVar2 = (param_3->m_dEqn).m_quad;
+  if (0 < (longlong)numTestPlanes) {
+    hVar2 = (planeC->m_dEqn).m_quad;
     _Var63 = hVar2.zw.m128d_f64;
     auVar59 = vshufpd_avx((undefined1  [16])hVar2.xy.m128d_f64.m128d_f64,
                           (undefined1  [16])_Var63.m128d_f64,1);
     auVar51 = vblendpd_avx((undefined1  [16])hVar2.xy.m128d_f64.m128d_f64,
                            (undefined1  [16])_Var63.m128d_f64,2);
     auVar60 = vunpckhpd_avx((undefined1  [16])_Var63.m128d_f64,(undefined1  [16])_Var63.m128d_f64);
-    phVar40 = &(param_4->m_dEqn).m_quad;
+    phVar40 = &(testPlanes->m_dEqn).m_quad;
     do {
       hVar4.m_quad = *phVar40;
       _Var63 = hVar4.m_quad.zw.m128d_f64;
@@ -423,10 +423,10 @@ hkcdPlanarGeometryPredicates::coplanar
       }
       lVar38 = lVar38 + 1;
       phVar40 = phVar40 + 2;
-    } while (lVar38 < param_5);
+    } while (lVar38 < numTestPlanes);
   }
-  auVar52 = *(undefined1 (*) [16])(param_1->m_iEqn).m_quad.zw.m128i_i8;
-  _Var1 = (param_1->m_iEqn).m_quad.xy;
+  auVar52 = *(undefined1 (*) [16])(planeA->m_iEqn).m_quad.zw.m128i_i8;
+  _Var1 = (planeA->m_iEqn).m_quad.xy;
   auVar51 = vpshufd_avx((undefined1  [16])_Var1,0xf5);
   auVar51 = vpsrad_avx(auVar51,0x1f);
   auVar59 = vpsllq_avx(auVar51,0x32);
@@ -437,9 +437,9 @@ hkcdPlanarGeometryPredicates::coplanar
   auVar60 = vpsllq_avx(auVar51,0x32);
   auVar51 = vpsrlq_avx(auVar52,0xe);
   auVar60 = vpor_avx(auVar60,auVar51);
-  _Var1 = (param_2->m_iEqn).m_quad.xy;
+  _Var1 = (planeB->m_iEqn).m_quad.xy;
   auVar50 = vpshufd_avx((undefined1  [16])_Var1,0xf5);
-  auVar51 = *(undefined1 (*) [16])(param_2->m_iEqn).m_quad.zw.m128i_i8;
+  auVar51 = *(undefined1 (*) [16])(planeB->m_iEqn).m_quad.zw.m128i_i8;
   uVar32 = auVar52._8_8_ >> 0xb;
   uVar30 = auVar52._8_8_ & 0x7ff | uVar32 << 0xb;
   lVar38 = (longlong)(auVar52._0_8_ << 0x35 | uVar32) >> 0x35;
@@ -533,8 +533,8 @@ hkcdPlanarGeometryPredicates::coplanar
        (((uVar41 * lVar39 - ((longlong)uVar41 >> 0x3f & uVar31)) + SUB168(auVar6 * auVar18,8)) -
        ((uVar42 * lVar38 - ((longlong)uVar42 >> 0x3f & uVar30)) + SUB168(auVar9 * auVar21,8))) -
        (ulonglong)(uVar34 < uVar37);
-  local_258 = param_3;
-  if (0 < param_5) {
+  local_258 = planeC;
+  if (0 < numTestPlanes) {
     do {
       auVar54 = *(undefined1 (*) [16])(local_258->m_iEqn).m_quad.zw.m128i_i8;
       _Var1 = (local_258->m_iEqn).m_quad.xy;
@@ -548,9 +548,9 @@ hkcdPlanarGeometryPredicates::coplanar
       auVar53 = vpsllq_avx(auVar52,0x32);
       auVar52 = vpsrlq_avx(auVar54,0xe);
       auVar53 = vpor_avx(auVar53,auVar52);
-      _Var1 = (param_4->m_iEqn).m_quad.xy;
+      _Var1 = (testPlanes->m_iEqn).m_quad.xy;
       auVar51 = vpshufd_avx((undefined1  [16])_Var1,0xf5);
-      auVar52 = *(undefined1 (*) [16])(param_4->m_iEqn).m_quad.zw.m128i_i8;
+      auVar52 = *(undefined1 (*) [16])(testPlanes->m_iEqn).m_quad.zw.m128i_i8;
       uVar32 = auVar54._8_8_ >> 0xb;
       local_2b0 = auVar54._8_8_ & 0x7ff | uVar32 << 0xb;
       lVar38 = (longlong)(auVar54._0_8_ << 0x35 | uVar32) >> 0x35;
@@ -648,7 +648,7 @@ hkcdPlanarGeometryPredicates::coplanar
             SUB168(auVar12 * auVar24,8)) -
            ((local_2c0 - ((longlong)uVar41 >> 0x3f & local_2b0)) + SUB168(auVar15 * auVar27,8))) -
            (ulonglong)(uVar31 < uVar34);
-      local_2a0 = param_4;
+      local_2a0 = testPlanes;
       hkInt256::setMul(&local_130,&local_1b0,&local_1f0);
       hkInt256::addMul(&local_130,&local_1a0,&local_1e0);
       hkInt256::addMul(&local_130,local_190,local_1d0);
@@ -661,8 +661,8 @@ hkcdPlanarGeometryPredicates::coplanar
         return 0;
       }
       local_260 = local_260 + 1;
-      param_4 = local_2a0 + 1;
-    } while (local_260 < param_5);
+      testPlanes = local_2a0 + 1;
+    } while (local_260 < numTestPlanes);
   }
   return 1;
 }
@@ -675,8 +675,8 @@ hkcdPlanarGeometryPredicates::coplanar
 
 uint __cdecl
 hkcdPlanarGeometryPredicates::coplanar
-          (hkVector4d *param_1,Plane *param_2,Plane *param_3,Plane *param_4,Plane *param_5,
-          int param_6)
+          (hkVector4d *p,Plane *planeA,Plane *planeB,Plane *planeC,Plane *testPlanes,
+          int numTestPlanes)
 
 {
   __m128i _Var1;
@@ -751,13 +751,13 @@ hkcdPlanarGeometryPredicates::coplanar
   local_88 = __security_cookie ^ (ulonglong)auStack_238;
   lVar32 = 0;
   local_1f8 = 0;
-  if (0 < param_6) {
+  if (0 < numTestPlanes) {
     auVar39._8_8_ = g_vectordConstants[6].xy.m128d_f64[1];
-    auVar39._0_8_ = (param_1->m_quad).zw.m128d_f64[0];
-    phVar31 = &param_5->m_dEqn;
+    auVar39._0_8_ = (p->m_quad).zw.m128d_f64[0];
+    phVar31 = &testPlanes->m_dEqn;
     do {
       auVar38 = vdppd_avx(auVar39,*(undefined1 (*) [16])(phVar31->m_quad).zw.m128d_f64,0x33);
-      auVar41 = vdppd_avx(*(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64,
+      auVar41 = vdppd_avx(*(undefined1 (*) [16])(p->m_quad).xy.m128d_f64,
                           *(undefined1 (*) [16])(phVar31->m_quad).xy.m128d_f64,0x33);
       auVar42._0_8_ = auVar38._0_8_ + auVar41._0_8_;
       auVar42._8_8_ = auVar38._8_8_ + auVar41._8_8_;
@@ -768,10 +768,10 @@ hkcdPlanarGeometryPredicates::coplanar
       }
       lVar32 = lVar32 + 1;
       phVar31 = phVar31 + 2;
-    } while (lVar32 < param_6);
+    } while (lVar32 < numTestPlanes);
   }
-  auVar39 = *(undefined1 (*) [16])(param_2->m_iEqn).m_quad.zw.m128i_i8;
-  _Var1 = (param_2->m_iEqn).m_quad.xy;
+  auVar39 = *(undefined1 (*) [16])(planeA->m_iEqn).m_quad.zw.m128i_i8;
+  _Var1 = (planeA->m_iEqn).m_quad.xy;
   auVar38 = vpshufd_avx((undefined1  [16])_Var1,0xf5);
   auVar38 = vpsrad_avx(auVar38,0x1f);
   auVar41 = vpsllq_avx(auVar38,0x32);
@@ -782,9 +782,9 @@ hkcdPlanarGeometryPredicates::coplanar
   auVar42 = vpsllq_avx(auVar38,0x32);
   auVar38 = vpsrlq_avx(auVar39,0xe);
   auVar42 = vpor_avx(auVar42,auVar38);
-  _Var1 = (param_3->m_iEqn).m_quad.xy;
+  _Var1 = (planeB->m_iEqn).m_quad.xy;
   auVar40 = vpshufd_avx((undefined1  [16])_Var1,0xf5);
-  auVar38 = *(undefined1 (*) [16])(param_3->m_iEqn).m_quad.zw.m128i_i8;
+  auVar38 = *(undefined1 (*) [16])(planeB->m_iEqn).m_quad.zw.m128i_i8;
   uVar24 = auVar39._8_8_ >> 0xb;
   uVar23 = auVar39._8_8_ & 0x7ff | uVar24 << 0xb;
   lVar30 = (longlong)(auVar39._0_8_ << 0x35 | uVar24) >> 0x35;
@@ -875,8 +875,8 @@ hkcdPlanarGeometryPredicates::coplanar
        (((lVar32 * uVar34 - ((longlong)uVar34 >> 0x3f & uVar37)) + SUB168(auVar40 * auVar8,8)) -
        ((lVar30 * uVar36 - ((longlong)uVar36 >> 0x3f & uVar23)) + SUB168(auVar18 * auVar11,8))) -
        (ulonglong)(uVar26 < uVar29);
-  local_1f0 = param_4;
-  if (0 < param_6) {
+  local_1f0 = planeC;
+  if (0 < numTestPlanes) {
     do {
       auVar39 = *(undefined1 (*) [16])(local_1f0->m_iEqn).m_quad.zw.m128i_i8;
       _Var1 = (local_1f0->m_iEqn).m_quad.xy;
@@ -890,9 +890,9 @@ hkcdPlanarGeometryPredicates::coplanar
       auVar42 = vpsllq_avx(auVar38,0x32);
       auVar38 = vpsrlq_avx(auVar39,0xe);
       auVar42 = vpor_avx(auVar42,auVar38);
-      _Var1 = (param_5->m_iEqn).m_quad.xy;
+      _Var1 = (testPlanes->m_iEqn).m_quad.xy;
       auVar40 = vpshufd_avx((undefined1  [16])_Var1,0xf5);
-      auVar38 = *(undefined1 (*) [16])(param_5->m_iEqn).m_quad.zw.m128i_i8;
+      auVar38 = *(undefined1 (*) [16])(testPlanes->m_iEqn).m_quad.zw.m128i_i8;
       uVar24 = auVar39._8_8_ >> 0xb;
       local_210 = auVar39._8_8_ & 0x7ff | uVar24 << 0xb;
       lVar32 = (longlong)(auVar39._0_8_ << 0x35 | uVar24) >> 0x35;
@@ -999,8 +999,8 @@ hkcdPlanarGeometryPredicates::coplanar
         return 0;
       }
       local_1f8 = local_1f8 + 1;
-      param_5 = param_5 + 1;
-    } while (local_1f8 < param_6);
+      testPlanes = testPlanes + 1;
+    } while (local_1f8 < numTestPlanes);
   }
   return 1;
 }
@@ -1016,7 +1016,7 @@ hkcdPlanarGeometryPredicates::coplanar
 
 void __cdecl
 hkcdPlanarGeometryPredicates::approximateEdgeDirection
-          (Plane *param_1,Plane *param_2,hkIntVector *param_3)
+          (Plane *planeA,Plane *planeB,hkIntVector *edgeDirectionOut)
 
 {
   __m128i _Var1;
@@ -1066,8 +1066,8 @@ hkcdPlanarGeometryPredicates::approximateEdgeDirection
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_1b8;
-  _Var1 = (param_1->m_iEqn).m_quad.zw;
-  _Var2 = (param_1->m_iEqn).m_quad.xy;
+  _Var1 = (planeA->m_iEqn).m_quad.zw;
+  _Var2 = (planeA->m_iEqn).m_quad.xy;
   auVar21 = vpshufd_avx((undefined1  [16])_Var2,0xf5);
   auVar21 = vpsrad_avx(auVar21,0x1f);
   auVar23 = vpsllq_avx(auVar21,0x32);
@@ -1077,11 +1077,11 @@ hkcdPlanarGeometryPredicates::approximateEdgeDirection
   auVar23 = vpsrad_avx(auVar23,0x1f);
   auVar24 = vpsllq_avx(auVar23,0x32);
   auVar23 = vpsrlq_avx((undefined1  [16])_Var1,0xe);
-  _Var1 = (param_2->m_iEqn).m_quad.xy;
+  _Var1 = (planeB->m_iEqn).m_quad.xy;
   auVar23 = vpor_avx(auVar24,auVar23);
   auVar24 = vpshufd_avx((undefined1  [16])_Var1,0xf5);
   auVar22 = vpsrlq_avx((undefined1  [16])_Var1,0xe);
-  _Var1 = (param_2->m_iEqn).m_quad.zw;
+  _Var1 = (planeB->m_iEqn).m_quad.zw;
   auVar24 = vpsrad_avx(auVar24,0x1f);
   auVar24 = vpsllq_avx(auVar24,0x32);
   auVar24 = vpor_avx(auVar24,auVar22);
@@ -1162,7 +1162,7 @@ hkcdPlanarGeometryPredicates::approximateEdgeDirection
   local_190.m_limbs[1] = (&local_168)[uVar18].m_limbs[1];
   local_128.m_limbs[0] = (&local_168)[uVar10].m_limbs[0];
   local_128.m_limbs[1] = (&local_168)[uVar10].m_limbs[1];
-  local_198 = &param_3->m_quad;
+  local_198 = &edgeDirectionOut->m_quad;
   hkInt128::setGreatestCommonDivisor(&local_c8,&local_180,&local_128);
   hkInt128::setGreatestCommonDivisor(&local_118,&local_190,&local_128);
   local_168.m_limbs[0] = local_180.m_limbs[0];
@@ -1244,7 +1244,7 @@ hkcdPlanarGeometryPredicates::approximateEdgeDirection
 
 void __cdecl
 hkcdPlanarGeometryPredicates::approximateEdgeDirectionFast
-          (Plane *param_1,Plane *param_2,hkIntVector *param_3)
+          (Plane *planeA,Plane *planeB,hkIntVector *edgeDirectionOut)
 
 {
   char cVar1;
@@ -1265,14 +1265,14 @@ hkcdPlanarGeometryPredicates::approximateEdgeDirectionFast
   double dVar16;
   double dVar17;
   
-  auVar7 = *(undefined1 (*) [16])(param_1->m_dEqn).m_quad.zw.m128d_f64;
-  auVar4 = *(undefined1 (*) [16])(param_2->m_dEqn).m_quad.xy.m128d_f64;
-  auVar9 = *(undefined1 (*) [16])(param_1->m_dEqn).m_quad.xy.m128d_f64;
+  auVar7 = *(undefined1 (*) [16])(planeA->m_dEqn).m_quad.zw.m128d_f64;
+  auVar4 = *(undefined1 (*) [16])(planeB->m_dEqn).m_quad.xy.m128d_f64;
+  auVar9 = *(undefined1 (*) [16])(planeA->m_dEqn).m_quad.xy.m128d_f64;
   auVar12 = vshufpd_avx(auVar9,auVar7,1);
   auVar8._0_8_ = auVar12._0_8_ * auVar4._0_8_;
   auVar8._8_8_ = auVar12._8_8_ * auVar4._8_8_;
   auVar11 = vblendpd_avx(auVar9,auVar7,2);
-  auVar12 = *(undefined1 (*) [16])(param_2->m_dEqn).m_quad.zw.m128d_f64;
+  auVar12 = *(undefined1 (*) [16])(planeB->m_dEqn).m_quad.zw.m128d_f64;
   auVar14 = vshufpd_avx(auVar4,auVar12,1);
   auVar10._0_8_ = auVar14._0_8_ * auVar9._0_8_;
   auVar10._8_8_ = auVar14._8_8_ * auVar9._8_8_;
@@ -1337,10 +1337,10 @@ hkcdPlanarGeometryPredicates::approximateEdgeDirectionFast
   auVar4 = vpsrld_avx(auVar7,1);
   auVar4 = vpand_avx(auVar4,___xmm_00000001000000010000000100000001);
   auVar7 = vpsrld_avx(auVar7,2);
-  (param_3->m_quad).m128i_i32[0] = auVar4._0_4_ + auVar7._0_4_;
-  (param_3->m_quad).m128i_i32[1] = auVar4._4_4_ + auVar7._4_4_;
-  (param_3->m_quad).m128i_i32[2] = auVar4._8_4_ + auVar7._8_4_;
-  (param_3->m_quad).m128i_i32[3] = auVar4._12_4_ + auVar7._12_4_;
+  (edgeDirectionOut->m_quad).m128i_i32[0] = auVar4._0_4_ + auVar7._0_4_;
+  (edgeDirectionOut->m_quad).m128i_i32[1] = auVar4._4_4_ + auVar7._4_4_;
+  (edgeDirectionOut->m_quad).m128i_i32[2] = auVar4._8_4_ + auVar7._8_4_;
+  (edgeDirectionOut->m_quad).m128i_i32[3] = auVar4._12_4_ + auVar7._12_4_;
   return;
 }
 
@@ -1353,7 +1353,8 @@ hkcdPlanarGeometryPredicates::approximateEdgeDirectionFast
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-uint __cdecl hkcdPlanarGeometryPredicates::edgeOnPlane(Plane *param_1,Plane *param_2,Plane *param_3)
+uint __cdecl
+hkcdPlanarGeometryPredicates::edgeOnPlane(Plane *edgePlaneA,Plane *edgePlaneB,Plane *planeC)
 
 {
   bool bVar1;
@@ -1395,7 +1396,8 @@ uint __cdecl hkcdPlanarGeometryPredicates::edgeOnPlane(Plane *param_1,Plane *par
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  computeIntersectionDeterminants(&param_1->m_dEqn,&param_2->m_dEqn,&param_3->m_dEqn,&local_100);
+  computeIntersectionDeterminants
+            (&edgePlaneA->m_dEqn,&edgePlaneB->m_dEqn,&planeC->m_dEqn,&local_100);
   auVar5 = vpsllq_avx((undefined1  [16])local_100.m_val.m_quad.xy.m128d_f64,1);
   auVar6 = vpsrlq_avx(auVar5,1);
   auVar5 = vpsllq_avx((undefined1  [16])local_100.m_val.m_quad.zw.m128d_f64,1);
@@ -1405,30 +1407,30 @@ uint __cdecl hkcdPlanarGeometryPredicates::edgeOnPlane(Plane *param_1,Plane *par
   iVar4 = vmovmskpd_avx(auVar6);
   iVar2 = vmovmskpd_avx(auVar5);
   if (iVar4 == 0 && iVar2 == 0) {
-    local_1c0.m128i_i64[0] = (param_1->m_iEqn).m_quad.xy.m128i_i64[0];
-    local_1c0.m128i_i64[1] = (param_1->m_iEqn).m_quad.xy.m128i_i64[1];
-    lStack_1b0 = (param_1->m_iEqn).m_quad.zw.m128i_i64[0];
-    lStack_1a8 = (param_1->m_iEqn).m_quad.zw.m128i_i64[1];
-    local_1a0 = (param_1->m_dEqn).m_quad.xy.m128d_f64[0];
-    dStack_198 = (param_1->m_dEqn).m_quad.xy.m128d_f64[1];
-    dStack_190 = (param_1->m_dEqn).m_quad.zw.m128d_f64[0];
-    dStack_188 = (param_1->m_dEqn).m_quad.zw.m128d_f64[1];
-    local_180 = (param_2->m_iEqn).m_quad.xy.m128i_i64[0];
-    lStack_178 = (param_2->m_iEqn).m_quad.xy.m128i_i64[1];
-    lStack_170 = (param_2->m_iEqn).m_quad.zw.m128i_i64[0];
-    lStack_168 = (param_2->m_iEqn).m_quad.zw.m128i_i64[1];
-    local_160 = (param_2->m_dEqn).m_quad.xy.m128d_f64[0];
-    dStack_158 = (param_2->m_dEqn).m_quad.xy.m128d_f64[1];
-    dStack_150 = (param_2->m_dEqn).m_quad.zw.m128d_f64[0];
-    dStack_148 = (param_2->m_dEqn).m_quad.zw.m128d_f64[1];
-    local_140 = (param_3->m_iEqn).m_quad.xy.m128i_i64[0];
-    lStack_138 = (param_3->m_iEqn).m_quad.xy.m128i_i64[1];
-    lStack_130 = (param_3->m_iEqn).m_quad.zw.m128i_i64[0];
-    lStack_128 = (param_3->m_iEqn).m_quad.zw.m128i_i64[1];
-    local_120 = (param_3->m_dEqn).m_quad.xy.m128d_f64[0];
-    dStack_118 = (param_3->m_dEqn).m_quad.xy.m128d_f64[1];
-    dStack_110 = (param_3->m_dEqn).m_quad.zw.m128d_f64[0];
-    dStack_108 = (param_3->m_dEqn).m_quad.zw.m128d_f64[1];
+    local_1c0.m128i_i64[0] = (edgePlaneA->m_iEqn).m_quad.xy.m128i_i64[0];
+    local_1c0.m128i_i64[1] = (edgePlaneA->m_iEqn).m_quad.xy.m128i_i64[1];
+    lStack_1b0 = (edgePlaneA->m_iEqn).m_quad.zw.m128i_i64[0];
+    lStack_1a8 = (edgePlaneA->m_iEqn).m_quad.zw.m128i_i64[1];
+    local_1a0 = (edgePlaneA->m_dEqn).m_quad.xy.m128d_f64[0];
+    dStack_198 = (edgePlaneA->m_dEqn).m_quad.xy.m128d_f64[1];
+    dStack_190 = (edgePlaneA->m_dEqn).m_quad.zw.m128d_f64[0];
+    dStack_188 = (edgePlaneA->m_dEqn).m_quad.zw.m128d_f64[1];
+    local_180 = (edgePlaneB->m_iEqn).m_quad.xy.m128i_i64[0];
+    lStack_178 = (edgePlaneB->m_iEqn).m_quad.xy.m128i_i64[1];
+    lStack_170 = (edgePlaneB->m_iEqn).m_quad.zw.m128i_i64[0];
+    lStack_168 = (edgePlaneB->m_iEqn).m_quad.zw.m128i_i64[1];
+    local_160 = (edgePlaneB->m_dEqn).m_quad.xy.m128d_f64[0];
+    dStack_158 = (edgePlaneB->m_dEqn).m_quad.xy.m128d_f64[1];
+    dStack_150 = (edgePlaneB->m_dEqn).m_quad.zw.m128d_f64[0];
+    dStack_148 = (edgePlaneB->m_dEqn).m_quad.zw.m128d_f64[1];
+    local_140 = (planeC->m_iEqn).m_quad.xy.m128i_i64[0];
+    lStack_138 = (planeC->m_iEqn).m_quad.xy.m128i_i64[1];
+    lStack_130 = (planeC->m_iEqn).m_quad.zw.m128i_i64[0];
+    lStack_128 = (planeC->m_iEqn).m_quad.zw.m128i_i64[1];
+    local_120 = (planeC->m_dEqn).m_quad.xy.m128d_f64[0];
+    dStack_118 = (planeC->m_dEqn).m_quad.xy.m128d_f64[1];
+    dStack_110 = (planeC->m_dEqn).m_quad.zw.m128d_f64[0];
+    dStack_108 = (planeC->m_dEqn).m_quad.zw.m128d_f64[1];
     computeIntersectionDeterminants
               ((Plane (*) [3])&local_1c0,&local_c0,&local_a0,&local_80,&local_60);
     hkInt256::setOr((hkInt256 *)&local_100,&local_c0,&local_a0);
@@ -1451,8 +1453,8 @@ uint __cdecl hkcdPlanarGeometryPredicates::edgeOnPlane(Plane *param_1,Plane *par
 
 Winding __cdecl
 hkcdPlanarGeometryPredicates::computeExactTriangleWinding
-          (Plane (*param_1) [3],Plane (*param_2) [3],Plane (*param_3) [3],Plane *param_4,int param_5
-          ,int param_6,int param_7)
+          (Plane (*planesA) [3],Plane (*planesB) [3],Plane (*planesC) [3],Plane *supportPlane,
+          int axisX,int axisY,int axisZ)
 
 {
   hkInt256 **pphVar1;
@@ -1489,26 +1491,26 @@ hkcdPlanarGeometryPredicates::computeExactTriangleWinding
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_298;
-  pphVar1 = local_48 + param_5;
-  pphVar2 = local_48 + param_6;
+  pphVar1 = local_48 + axisX;
+  pphVar2 = local_48 + axisY;
   local_48[0] = (hkInt256 *)0x0;
   local_48[2] = (hkInt256 *)0x0;
   local_48[1] = (hkInt256 *)0x0;
   *pphVar1 = &local_1c8;
   *pphVar2 = &local_1a8;
-  computeIntersectionDeterminants(param_1,local_48[0],local_48[1],local_48[2],&local_248);
+  computeIntersectionDeterminants(planesA,local_48[0],local_48[1],local_48[2],&local_248);
   *pphVar1 = &local_228;
   *pphVar2 = &local_208;
-  computeIntersectionDeterminants(param_2,local_48[0],local_48[1],local_48[2],&local_268);
+  computeIntersectionDeterminants(planesB,local_48[0],local_48[1],local_48[2],&local_268);
   *pphVar1 = &local_188;
   *pphVar2 = &local_168;
-  computeIntersectionDeterminants(param_3,local_48[0],local_48[1],local_48[2],&local_1e8);
+  computeIntersectionDeterminants(planesC,local_48[0],local_48[1],local_48[2],&local_1e8);
   iVar5 = hkInt256::compareFractions(&local_1c8,&local_248,&local_228,&local_268);
   iVar6 = hkInt256::compareFractions(&local_1a8,&local_248,&local_208,&local_268);
   iVar7 = hkInt256::compareFractions(&local_228,&local_268,&local_188,&local_1e8);
   iVar8 = hkInt256::compareFractions(&local_208,&local_268,&local_168,&local_1e8);
-  _Var3 = (param_4->m_iEqn).m_quad.xy;
-  _Var4 = (param_4->m_iEqn).m_quad.zw;
+  _Var3 = (supportPlane->m_iEqn).m_quad.xy;
+  _Var4 = (supportPlane->m_iEqn).m_quad.zw;
   uVar12 = (iVar7 * iVar6 & 1U) * -8 + 8 | (iVar8 * iVar5 & 1U) * -2 + 2 | (iVar7 * iVar6 & 2U) * 2
            | iVar8 * iVar5 >> 1 & 1U;
   auVar13 = vpshufd_avx((undefined1  [16])_Var3,0xf5);
@@ -1522,13 +1524,13 @@ hkcdPlanarGeometryPredicates::computeExactTriangleWinding
   auVar15 = vpsllq_avx(auVar14,0x32);
   auVar14 = vpsrlq_avx((undefined1  [16])_Var4,0xe);
   auVar14 = vpor_avx(auVar15,auVar14);
-  if (param_7 == 0) {
+  if (axisZ == 0) {
     iVar5 = auVar13._4_4_;
   }
-  else if (param_7 == 1) {
+  else if (axisZ == 1) {
     iVar5 = auVar13._12_4_;
   }
-  else if (param_7 == 2) {
+  else if (axisZ == 2) {
     iVar5 = auVar14._4_4_;
   }
   else {
@@ -1580,8 +1582,8 @@ hkcdPlanarGeometryPredicates::computeExactTriangleWinding
 
 uint __cdecl
 hkcdPlanarGeometryPredicatesImpl::approxCompareFractions
-          (hkSimdDouble64 *param_1,hkSimdDouble64 *param_2,hkSimdDouble64 *param_3,
-          hkSimdDouble64 *param_4,hkSimdDouble64 *param_5,hkSimdDouble64 *param_6,int *param_7)
+          (hkSimdDouble64 *origA,hkSimdDouble64 *origB,hkSimdDouble64 *origC,hkSimdDouble64 *origD,
+          hkSimdDouble64 *errAC,hkSimdDouble64 *errBD,int *cmpOut)
 
 {
   int iVar1;
@@ -1629,26 +1631,26 @@ hkcdPlanarGeometryPredicatesImpl::approxCompareFractions
   auVar4 = vblendpd_avx(auVar6,auVar4,1);
   auVar3 = vpsrlq_avx(auVar7,0x3f);
   auVar3 = vpsllq_avx(auVar3,0x3f);
-  dVar18 = (double)(auVar3._0_8_ ^ (ulonglong)(param_5->m_real).m128d_f64[0]);
-  dVar21 = (double)(auVar3._8_8_ ^ (ulonglong)(param_5->m_real).m128d_f64[1]);
-  auVar22._0_8_ = dVar18 + (param_1->m_real).m128d_f64[0];
-  auVar22._8_8_ = dVar21 + (param_1->m_real).m128d_f64[1];
+  dVar18 = (double)(auVar3._0_8_ ^ (ulonglong)(errAC->m_real).m128d_f64[0]);
+  dVar21 = (double)(auVar3._8_8_ ^ (ulonglong)(errAC->m_real).m128d_f64[1]);
+  auVar22._0_8_ = dVar18 + (origA->m_real).m128d_f64[0];
+  auVar22._8_8_ = dVar21 + (origA->m_real).m128d_f64[1];
   auVar3 = vpsrlq_avx(auVar4,0x3f);
   auVar3 = vpsllq_avx(auVar3,0x3f);
-  dVar24 = (double)(auVar3._0_8_ ^ (ulonglong)(param_5->m_real).m128d_f64[0]);
-  dVar27 = (double)(auVar3._8_8_ ^ (ulonglong)(param_5->m_real).m128d_f64[1]);
+  dVar24 = (double)(auVar3._0_8_ ^ (ulonglong)(errAC->m_real).m128d_f64[0]);
+  dVar27 = (double)(auVar3._8_8_ ^ (ulonglong)(errAC->m_real).m128d_f64[1]);
   auVar4 = vpsrlq_avx(auVar4,0x3f);
   auVar4 = vpsllq_avx(auVar4,0x3f);
   auVar7 = vpsrlq_avx(auVar7,0x3f);
-  dVar32 = (double)(auVar4._0_8_ ^ (ulonglong)(param_6->m_real).m128d_f64[0]);
-  dVar33 = (double)(auVar4._8_8_ ^ (ulonglong)(param_6->m_real).m128d_f64[1]);
-  auVar28._0_8_ = dVar32 + (param_2->m_real).m128d_f64[0];
-  auVar28._8_8_ = dVar33 + (param_2->m_real).m128d_f64[1];
+  dVar32 = (double)(auVar4._0_8_ ^ (ulonglong)(errBD->m_real).m128d_f64[0]);
+  dVar33 = (double)(auVar4._8_8_ ^ (ulonglong)(errBD->m_real).m128d_f64[1]);
+  auVar28._0_8_ = dVar32 + (origB->m_real).m128d_f64[0];
+  auVar28._8_8_ = dVar33 + (origB->m_real).m128d_f64[1];
   auVar7 = vpsllq_avx(auVar7,0x3f);
-  dVar34 = (double)(auVar7._0_8_ ^ (ulonglong)(param_6->m_real).m128d_f64[0]);
-  dVar35 = (double)(auVar7._8_8_ ^ (ulonglong)(param_6->m_real).m128d_f64[1]);
-  auVar30._0_8_ = dVar34 + (param_2->m_real).m128d_f64[0];
-  auVar30._8_8_ = dVar35 + (param_2->m_real).m128d_f64[1];
+  dVar34 = (double)(auVar7._0_8_ ^ (ulonglong)(errBD->m_real).m128d_f64[0]);
+  dVar35 = (double)(auVar7._8_8_ ^ (ulonglong)(errBD->m_real).m128d_f64[1]);
+  auVar30._0_8_ = dVar34 + (origB->m_real).m128d_f64[0];
+  auVar30._8_8_ = dVar35 + (origB->m_real).m128d_f64[1];
   auVar7 = vcvtpd2ps_avx(auVar30);
   auVar4 = vcvtpd2ps_avx(auVar28);
   auVar4 = vshufps_avx(auVar4,auVar7,0x44);
@@ -1669,22 +1671,22 @@ hkcdPlanarGeometryPredicatesImpl::approxCompareFractions
   auVar5 = vpsrlq_avx(auVar7,0x3f);
   auVar16._0_8_ = auVar22._0_8_ * auVar4._0_8_;
   auVar16._8_8_ = auVar22._8_8_ * auVar4._8_8_;
-  auVar25._0_8_ = dVar24 + (param_1->m_real).m128d_f64[0];
-  auVar25._8_8_ = dVar27 + (param_1->m_real).m128d_f64[1];
+  auVar25._0_8_ = dVar24 + (origA->m_real).m128d_f64[0];
+  auVar25._8_8_ = dVar27 + (origA->m_real).m128d_f64[1];
   auVar7 = vcmppd_avx(auVar25,auVar6,1);
   auVar7 = vpsrlq_avx(auVar7,0x3f);
   auVar11 = vpsllq_avx(auVar7,0x3f);
   auVar4 = vcmppd_avx(auVar30,auVar6,0);
-  auVar31._0_8_ = dVar34 + (param_4->m_real).m128d_f64[0];
-  auVar31._8_8_ = dVar35 + (param_4->m_real).m128d_f64[1];
+  auVar31._0_8_ = dVar34 + (origD->m_real).m128d_f64[0];
+  auVar31._8_8_ = dVar35 + (origD->m_real).m128d_f64[1];
   auVar19._0_8_ = auVar25._0_8_ * auVar3._0_8_;
   auVar19._8_8_ = auVar25._8_8_ * auVar3._8_8_;
   auVar7 = vpsllq_avx(auVar5,0x3f);
   auVar12._0_8_ = (ulonglong)g_vectordConstants[0x24].xy.m128d_f64[0] ^ auVar7._0_8_;
   auVar12._8_8_ = (ulonglong)g_vectordConstants[0x24].xy.m128d_f64[1] ^ auVar7._8_8_;
   auVar7 = vcmppd_avx(auVar28,auVar6,0);
-  auVar29._0_8_ = dVar32 + (param_4->m_real).m128d_f64[0];
-  auVar29._8_8_ = dVar33 + (param_4->m_real).m128d_f64[1];
+  auVar29._0_8_ = dVar32 + (origD->m_real).m128d_f64[0];
+  auVar29._8_8_ = dVar33 + (origD->m_real).m128d_f64[1];
   auVar7 = vblendvpd_avx(auVar16,auVar12,auVar7);
   dStack_d0 = g_vectordConstants[0x24].zw.m128d_f64[0];
   dStack_c8 = g_vectordConstants[0x24].zw.m128d_f64[1];
@@ -1704,8 +1706,8 @@ hkcdPlanarGeometryPredicatesImpl::approxCompareFractions
   auVar4 = vshufpd_avx(auVar7,auVar7,1);
   auVar7 = vmaxpd_avx(auVar4,auVar7);
   dVar34 = auVar7._0_8_;
-  dVar32 = (param_3->m_real).m128d_f64[0];
-  dVar33 = (param_3->m_real).m128d_f64[1];
+  dVar32 = (origC->m_real).m128d_f64[0];
+  dVar33 = (origC->m_real).m128d_f64[1];
   auVar23._0_8_ = dVar32 + dVar18;
   auVar23._8_8_ = dVar33 + dVar21;
   auVar26._0_8_ = dVar32 + dVar24;
@@ -1771,13 +1773,13 @@ hkcdPlanarGeometryPredicatesImpl::approxCompareFractions
       uVar2 = 0;
     }
     else {
-      *param_7 = -1;
+      *cmpOut = -1;
       uVar2 = 1;
     }
   }
   else {
     uVar2 = 1;
-    *param_7 = 1;
+    *cmpOut = 1;
   }
   return uVar2;
 }
@@ -1791,8 +1793,8 @@ hkcdPlanarGeometryPredicatesImpl::approxCompareFractions
 
 Winding __cdecl
 hkcdPlanarGeometryPredicates::estimateTriangleWinding
-          (Plane (*param_1) [3],Plane (*param_2) [3],Plane (*param_3) [3],Plane *param_4,int param_5
-          ,int param_6,int param_7)
+          (Plane (*planesA) [3],Plane (*planesB) [3],Plane (*planesC) [3],Plane *supportPlane,
+          int axisX,int axisY,int axisZ)
 
 {
   __m128i _Var1;
@@ -1858,14 +1860,14 @@ hkcdPlanarGeometryPredicates::estimateTriangleWinding
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_438;
-  lVar12 = (longlong)param_5;
-  lVar13 = (longlong)param_6;
+  lVar12 = (longlong)axisX;
+  lVar13 = (longlong)axisY;
   computeIntersectionDeterminants
-            (&(*param_1)[0].m_dEqn,&(*param_1)[1].m_dEqn,&(*param_1)[2].m_dEqn,&local_1a0);
+            (&(*planesA)[0].m_dEqn,&(*planesA)[1].m_dEqn,&(*planesA)[2].m_dEqn,&local_1a0);
   computeIntersectionDeterminants
-            (&(*param_2)[0].m_dEqn,&(*param_2)[1].m_dEqn,&(*param_2)[2].m_dEqn,&local_160);
+            (&(*planesB)[0].m_dEqn,&(*planesB)[1].m_dEqn,&(*planesB)[2].m_dEqn,&local_160);
   computeIntersectionDeterminants
-            (&(*param_3)[0].m_dEqn,&(*param_3)[1].m_dEqn,&(*param_3)[2].m_dEqn,&local_120);
+            (&(*planesC)[0].m_dEqn,&(*planesC)[1].m_dEqn,&(*planesC)[2].m_dEqn,&local_120);
   _Var7.m128d_f64 = local_120.m_val.m_quad.xy.m128d_f64;
   _Var6.m128d_f64 = local_160.m_val.m_quad.zw.m128d_f64;
   _Var5.m128d_f64 = local_160.m_val.m_quad.xy.m128d_f64;
@@ -1969,8 +1971,8 @@ hkcdPlanarGeometryPredicates::estimateTriangleWinding
                            (hkSimdDouble64 *)&local_3c0,(hkSimdDouble64 *)&local_380,
                            (hkSimdDouble64 *)&local_300,(hkSimdDouble64 *)&local_320,&local_3d0),
        uVar8 != 0)) {
-      _Var1 = (param_4->m_iEqn).m_quad.xy;
-      _Var2 = (param_4->m_iEqn).m_quad.zw;
+      _Var1 = (supportPlane->m_iEqn).m_quad.xy;
+      _Var2 = (supportPlane->m_iEqn).m_quad.zw;
       auVar15 = vpshufd_avx((undefined1  [16])_Var1,0xf5);
       auVar15 = vpsrad_avx(auVar15,0x1f);
       auVar23 = vpsllq_avx(auVar15,0x32);
@@ -1986,13 +1988,13 @@ hkcdPlanarGeometryPredicates::estimateTriangleWinding
       auVar18 = vpsllq_avx(auVar16,0x32);
       auVar16 = vpsrlq_avx((undefined1  [16])_Var2,0xe);
       auVar16 = vpor_avx(auVar18,auVar16);
-      if (param_7 == 0) {
+      if (axisZ == 0) {
         iVar11 = auVar15._4_4_;
       }
-      else if (param_7 == 1) {
+      else if (axisZ == 1) {
         iVar11 = auVar15._12_4_;
       }
-      else if (param_7 == 2) {
+      else if (axisZ == 2) {
         iVar11 = auVar16._4_4_;
       }
       else {
@@ -2058,17 +2060,17 @@ hkcdPlanarGeometryPredicates::estimateTriangleWinding
       local_3c0.m_limbs[lVar12] = (ulong64)&local_280;
       local_3c0.m_limbs[lVar13] = (ulong64)&local_2e0;
       computeIntersectionDeterminants
-                (param_1,(hkInt256 *)local_3c0.m_limbs[0],(hkInt256 *)local_3c0.m_limbs[1],
+                (planesA,(hkInt256 *)local_3c0.m_limbs[0],(hkInt256 *)local_3c0.m_limbs[1],
                  (hkInt256 *)local_3c0.m_limbs[2],&local_2c0);
       local_3c0.m_limbs[lVar12] = (ulong64)&local_360;
       local_3c0.m_limbs[lVar13] = (ulong64)&local_380;
       computeIntersectionDeterminants
-                (param_2,(hkInt256 *)local_3c0.m_limbs[0],(hkInt256 *)local_3c0.m_limbs[1],
+                (planesB,(hkInt256 *)local_3c0.m_limbs[0],(hkInt256 *)local_3c0.m_limbs[1],
                  (hkInt256 *)local_3c0.m_limbs[2],&local_340);
       local_3c0.m_limbs[lVar12] = (ulong64)&local_300;
       local_3c0.m_limbs[lVar13] = (ulong64)&local_320;
       computeIntersectionDeterminants
-                (param_3,(hkInt256 *)local_3c0.m_limbs[0],(hkInt256 *)local_3c0.m_limbs[1],
+                (planesC,(hkInt256 *)local_3c0.m_limbs[0],(hkInt256 *)local_3c0.m_limbs[1],
                  (hkInt256 *)local_3c0.m_limbs[2],&local_2a0);
       hkInt512::setMul(&local_1e0,&local_340,&local_280);
       hkInt512::subMul(&local_1e0,&local_2c0,&local_360);

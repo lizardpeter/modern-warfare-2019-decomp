@@ -3,10 +3,10 @@
 // 14357FC10  setSink  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/bdtelemetry.cpp:15)
 // global m_sink 1564c4c68 HighGlobal bdTelemetrySink * (8)
 
-void __cdecl bdTelemetry::setSink(bdTelemetrySink *param_1)
+void __cdecl bdTelemetry::setSink(bdTelemetrySink *sink)
 
 {
-  m_sink = param_1;
+  m_sink = sink;
   return;
 }
 
@@ -30,7 +30,7 @@ void __cdecl bdTelemetry::record(void)
 // 14357FBD0  recordSampled  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/bdtelemetry.cpp:28)
 // global m_sink 1564c4c68 HighGlobal bdTelemetrySink * (8)
 
-void __cdecl bdTelemetry::recordSampled(float param_1)
+void __cdecl bdTelemetry::recordSampled(float sampleRate)
 
 {
   undefined1 auVar1 [16];
@@ -38,7 +38,7 @@ void __cdecl bdTelemetry::recordSampled(float param_1)
   
   if (m_sink != (bdTelemetrySink *)0x0) {
     auVar1._4_12_ = in_register_00001204;
-    auVar1._0_4_ = param_1;
+    auVar1._0_4_ = sampleRate;
                     /* WARNING: Could not recover jumptable at 0x00014357fbe3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)((longlong)*m_sink + 0x10))(m_sink,auVar1._0_8_);
@@ -51,13 +51,13 @@ void __cdecl bdTelemetry::recordSampled(float param_1)
 // 14357FB90  discard  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/bdtelemetry.cpp:36)
 // global m_sink 1564c4c68 HighGlobal bdTelemetrySink * (8)
 
-void __cdecl bdTelemetry::discard(bdTelemetryContextID param_1)
+void __cdecl bdTelemetry::discard(bdTelemetryContextID contextID)
 
 {
   if (m_sink != (bdTelemetrySink *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014357fba1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*m_sink + 0x18))(m_sink,param_1);
+    (**(code **)((longlong)*m_sink + 0x18))(m_sink,contextID);
     return;
   }
   return;
@@ -67,13 +67,13 @@ void __cdecl bdTelemetry::discard(bdTelemetryContextID param_1)
 // 14357FAE0  addNet  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/bdtelemetry.cpp:44)
 // global m_sink 1564c4c68 HighGlobal bdTelemetrySink * (8)
 
-void __cdecl bdTelemetry::addNet(bdNetTelemetry *param_1)
+void __cdecl bdTelemetry::addNet(bdNetTelemetry *tel)
 
 {
   if (m_sink != (bdTelemetrySink *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014357faf2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*m_sink + 0x20))(m_sink,param_1);
+    (**(code **)((longlong)*m_sink + 0x20))(m_sink,tel);
     return;
   }
   return;
@@ -83,13 +83,13 @@ void __cdecl bdTelemetry::addNet(bdNetTelemetry *param_1)
 // 14357FAA0  addNatTrav  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/bdtelemetry.cpp:52)
 // global m_sink 1564c4c68 HighGlobal bdTelemetrySink * (8)
 
-void __cdecl bdTelemetry::addNatTrav(bdNATTravTelemetry *param_1)
+void __cdecl bdTelemetry::addNatTrav(bdNATTravTelemetry *tel)
 
 {
   if (m_sink != (bdTelemetrySink *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014357fab2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*m_sink + 0x28))(m_sink,param_1);
+    (**(code **)((longlong)*m_sink + 0x28))(m_sink,tel);
     return;
   }
   return;
@@ -99,13 +99,13 @@ void __cdecl bdTelemetry::addNatTrav(bdNATTravTelemetry *param_1)
 // 14357FAC0  addNatTypeDiscovery  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/bdtelemetry.cpp:60)
 // global m_sink 1564c4c68 HighGlobal bdTelemetrySink * (8)
 
-void __cdecl bdTelemetry::addNatTypeDiscovery(bdNATTypeDiscoveryTelemetry *param_1)
+void __cdecl bdTelemetry::addNatTypeDiscovery(bdNATTypeDiscoveryTelemetry *tel)
 
 {
   if (m_sink != (bdTelemetrySink *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014357fad2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*m_sink + 0x30))(m_sink,param_1);
+    (**(code **)((longlong)*m_sink + 0x30))(m_sink,tel);
     return;
   }
   return;
@@ -115,13 +115,13 @@ void __cdecl bdTelemetry::addNatTypeDiscovery(bdNATTypeDiscoveryTelemetry *param
 // 14357FA80  addIPDisco  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/bdtelemetry.cpp:68)
 // global m_sink 1564c4c68 HighGlobal bdTelemetrySink * (8)
 
-void __cdecl bdTelemetry::addIPDisco(bdIPDiscoveryTelemetry *param_1)
+void __cdecl bdTelemetry::addIPDisco(bdIPDiscoveryTelemetry *tel)
 
 {
   if (m_sink != (bdTelemetrySink *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014357fa92. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*m_sink + 0x38))(m_sink,param_1);
+    (**(code **)((longlong)*m_sink + 0x38))(m_sink,tel);
     return;
   }
   return;
@@ -131,13 +131,13 @@ void __cdecl bdTelemetry::addIPDisco(bdIPDiscoveryTelemetry *param_1)
 // 14357FB70  addUPnP  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/bdtelemetry.cpp:76)
 // global m_sink 1564c4c68 HighGlobal bdTelemetrySink * (8)
 
-void __cdecl bdTelemetry::addUPnP(bdUPnPTelemetry *param_1)
+void __cdecl bdTelemetry::addUPnP(bdUPnPTelemetry *tel)
 
 {
   if (m_sink != (bdTelemetrySink *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014357fb82. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*m_sink + 0x40))(m_sink,param_1);
+    (**(code **)((longlong)*m_sink + 0x40))(m_sink,tel);
     return;
   }
   return;
@@ -147,13 +147,13 @@ void __cdecl bdTelemetry::addUPnP(bdUPnPTelemetry *param_1)
 // 14357FB00  addQoS  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/bdtelemetry.cpp:84)
 // global m_sink 1564c4c68 HighGlobal bdTelemetrySink * (8)
 
-void __cdecl bdTelemetry::addQoS(bdQoSTelemetry *param_1)
+void __cdecl bdTelemetry::addQoS(bdQoSTelemetry *tel)
 
 {
   if (m_sink != (bdTelemetrySink *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014357fb12. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*m_sink + 0x48))(m_sink,param_1);
+    (**(code **)((longlong)*m_sink + 0x48))(m_sink,tel);
     return;
   }
   return;
@@ -163,13 +163,13 @@ void __cdecl bdTelemetry::addQoS(bdQoSTelemetry *param_1)
 // 14357FA60  addDTLSAssociation  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/bdtelemetry.cpp:92)
 // global m_sink 1564c4c68 HighGlobal bdTelemetrySink * (8)
 
-void __cdecl bdTelemetry::addDTLSAssociation(bdDTLSAssociationTelemetry *param_1)
+void __cdecl bdTelemetry::addDTLSAssociation(bdDTLSAssociationTelemetry *tel)
 
 {
   if (m_sink != (bdTelemetrySink *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014357fa72. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*m_sink + 0x50))(m_sink,param_1);
+    (**(code **)((longlong)*m_sink + 0x50))(m_sink,tel);
     return;
   }
   return;
@@ -179,13 +179,13 @@ void __cdecl bdTelemetry::addDTLSAssociation(bdDTLSAssociationTelemetry *param_1
 // 14357FB20  addRelayAssociation  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/bdtelemetry.cpp:100)
 // global m_sink 1564c4c68 HighGlobal bdTelemetrySink * (8)
 
-void __cdecl bdTelemetry::addRelayAssociation(bdRelayAssociationTelemetry *param_1)
+void __cdecl bdTelemetry::addRelayAssociation(bdRelayAssociationTelemetry *tel)
 
 {
   if (m_sink != (bdTelemetrySink *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014357fb32. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*m_sink + 0x58))(m_sink,param_1);
+    (**(code **)((longlong)*m_sink + 0x58))(m_sink,tel);
     return;
   }
   return;
@@ -197,13 +197,13 @@ void __cdecl bdTelemetry::addRelayAssociation(bdRelayAssociationTelemetry *param
 
 void __cdecl
 bdTelemetry::addRelayFallback
-          (bdReference<bdCommonAddr> *param_1,bdReference<bdCommonAddr> *param_2,bool param_3)
+          (bdReference<bdCommonAddr> *local,bdReference<bdCommonAddr> *remote,bool initialResult)
 
 {
   if (m_sink != (bdTelemetrySink *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014357fb5c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*m_sink + 0x60))(m_sink,param_1,param_2,param_3);
+    (**(code **)((longlong)*m_sink + 0x60))(m_sink,local,remote,initialResult);
     return;
   }
   return;
@@ -213,13 +213,13 @@ bdTelemetry::addRelayFallback
 // 14357FBF0  setRegion  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/bdtelemetry.cpp:116)
 // global m_sink 1564c4c68 HighGlobal bdTelemetrySink * (8)
 
-void __cdecl bdTelemetry::setRegion(bdDMLInfo *param_1)
+void __cdecl bdTelemetry::setRegion(bdDMLInfo *info)
 
 {
   if (m_sink != (bdTelemetrySink *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014357fc02. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*m_sink + 0x78))(m_sink,param_1);
+    (**(code **)((longlong)*m_sink + 0x78))(m_sink,info);
     return;
   }
   return;

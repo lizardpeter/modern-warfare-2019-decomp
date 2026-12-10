@@ -3,10 +3,11 @@
 // 142FCAC50  hknpMountedBallGun  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/examples/firstperson/guns/hknpmountedballgun.cpp:20)
 
 hknpMountedBallGun * __thiscall
-hknpMountedBallGun::hknpMountedBallGun(hknpMountedBallGun *this,int param_1,uint param_2)
+hknpMountedBallGun::hknpMountedBallGun
+          (hknpMountedBallGun *this,int numBullets,uint raiseContactEvents)
 
 {
-  hknpBallGun::hknpBallGun((hknpBallGun *)this,param_1,param_2);
+  hknpBallGun::hknpBallGun((hknpBallGun *)this,numBullets,raiseContactEvents);
   *(undefined1 *)&this->_padding_ = 4;
   this->_padding_ = (longlong)vftable;
   hkStringPtr::operator=((hkStringPtr *)&this->_padding_,"MountedBallGun");
@@ -34,7 +35,7 @@ void __thiscall hknpMountedBallGun::afterReflectNew(hknpMountedBallGun *this)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpMountedBallGun::fireGun(hknpMountedBallGun *this,hknpWorld *param_1,hkTransformf *param_2)
+hknpMountedBallGun::fireGun(hknpMountedBallGun *this,hknpWorld *world,hkTransformf *viewTransform)
 
 {
   longlong *plVar1;
@@ -48,15 +49,15 @@ hknpMountedBallGun::fireGun(hknpMountedBallGun *this,hknpWorld *param_1,hkTransf
   undefined6 extraout_var_00;
   hknpSphereShape *phVar7;
   hknpSphereShape *phVar8;
-  hkVector4f *phVar9;
-  uint uVar10;
-  hknpSphereShape *phVar11;
-  longlong lVar12;
+  hkVector4f *gravity;
+  uint uVar9;
+  hknpSphereShape *phVar10;
+  longlong lVar11;
+  float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
   undefined1 auStackY_218 [32];
   undefined1 local_1e8 [4];
   hknpCollisionFlags local_1e4 [3];
@@ -73,27 +74,27 @@ hknpMountedBallGun::fireGun(hknpMountedBallGun *this,hknpWorld *param_1,hkTransf
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_218;
-  phVar11 = (hknpSphereShape *)0x0;
-  fVar14 = *(float *)&param_2->m_rotation;
-  fVar15 = *(float *)&(param_2->m_rotation).field_0x4;
-  fVar16 = *(float *)&(param_2->m_rotation).field_0x8;
-  fVar17 = *(float *)&(param_2->m_rotation).field_0xc;
-  local_1b8.m128_f32[0] = fVar14 + (param_2->m_translation).m_quad.m128_f32[0];
-  local_1b8.m128_f32[1] = fVar15 + (param_2->m_translation).m_quad.m128_f32[1];
-  local_1b8.m128_f32[2] = fVar16 + (param_2->m_translation).m_quad.m128_f32[2];
-  local_1b8.m128_f32[3] = fVar17 + (param_2->m_translation).m_quad.m128_f32[3];
+  phVar10 = (hknpSphereShape *)0x0;
+  fVar13 = *(float *)&viewTransform->m_rotation;
+  fVar14 = *(float *)&(viewTransform->m_rotation).field_0x4;
+  fVar15 = *(float *)&(viewTransform->m_rotation).field_0x8;
+  fVar16 = *(float *)&(viewTransform->m_rotation).field_0xc;
+  local_1b8.m128_f32[0] = fVar13 + (viewTransform->m_translation).m_quad.m128_f32[0];
+  local_1b8.m128_f32[1] = fVar14 + (viewTransform->m_translation).m_quad.m128_f32[1];
+  local_1b8.m128_f32[2] = fVar15 + (viewTransform->m_translation).m_quad.m128_f32[2];
+  local_1b8.m128_f32[3] = fVar16 + (viewTransform->m_translation).m_quad.m128_f32[3];
   local_1e4[0] = (hknpCollisionFlags)0x43480000;
   auVar2 = vshufps_avx(SUB6416(ZEXT464(0x43480000),0),SUB6416(ZEXT464(0x43480000),0),0);
-  local_1c8.m128_f32[0] = auVar2._0_4_ * fVar14 + local_1b8.m128_f32[0];
-  local_1c8.m128_f32[1] = auVar2._4_4_ * fVar15 + local_1b8.m128_f32[1];
-  local_1c8.m128_f32[2] = auVar2._8_4_ * fVar16 + local_1b8.m128_f32[2];
-  local_1c8.m128_f32[3] = auVar2._12_4_ * fVar17 + local_1b8.m128_f32[3];
+  local_1c8.m128_f32[0] = auVar2._0_4_ * fVar13 + local_1b8.m128_f32[0];
+  local_1c8.m128_f32[1] = auVar2._4_4_ * fVar14 + local_1b8.m128_f32[1];
+  local_1c8.m128_f32[2] = auVar2._8_4_ * fVar15 + local_1b8.m128_f32[2];
+  local_1c8.m128_f32[3] = auVar2._12_4_ * fVar16 + local_1b8.m128_f32[3];
   if ((short)this->_padding_ == -1) {
     hknpMaterial::hknpMaterial((hknpMaterial *)local_f8);
     local_c2.m_value = 0;
     local_c6.m_value = 0x3f80;
     hVar3 = hknpMaterialLibrary::addEntry
-                      ((param_1->m_materialLibrary).m_ptr,(hknpMaterial *)local_1e8);
+                      ((world->m_materialLibrary).m_ptr,(hknpMaterial *)local_1e8);
     *(undefined2 *)&this->_padding_ = *(undefined2 *)CONCAT62(extraout_var,hVar3);
     hkStringPtr::~hkStringPtr(local_d8);
     hkReferencedObject::~hkReferencedObject((hkReferencedObject *)local_f8);
@@ -104,19 +105,18 @@ hknpMountedBallGun::fireGun(hknpMountedBallGun *this,hknpWorld *param_1,hkTransf
     local_f8._24_4_ = 0.0;
     local_dc = 0.4;
     hVar4 = hknpMotionPropertiesLibrary::addEntry
-                      ((param_1->m_motionPropertiesLibrary).m_ptr,(hknpMotionProperties *)local_1e8)
-    ;
+                      ((world->m_motionPropertiesLibrary).m_ptr,(hknpMotionProperties *)local_1e8);
     *(undefined2 *)((longlong)&this->_padding_ + 2) = *(undefined2 *)CONCAT62(extraout_var_00,hVar4)
     ;
   }
   if (this->_padding_ == 0) {
-    fVar13 = *(float *)&this->_padding_;
+    fVar12 = *(float *)&this->_padding_;
     local_1d8._0_12_ = ZEXT812(0);
     local_1d8.m128_f32[3] = 0.0;
     phVar7 = hknpConvexShape::allocateConvexShape(1,0x40,(int *)local_1e8);
-    phVar8 = phVar11;
+    phVar8 = phVar10;
     if (phVar7 != (hknpSphereShape *)0x0) {
-      phVar8 = hknpSphereShape::hknpSphereShape(phVar7,(hkVector4f *)&local_1d8,fVar13);
+      phVar8 = hknpSphereShape::hknpSphereShape(phVar7,(hkVector4f *)&local_1d8,fVar12);
     }
     *(undefined2 *)&phVar8->field_0x10 = local_1e8._0_2_;
     phVar7 = (hknpSphereShape *)this->_padding_;
@@ -153,34 +153,33 @@ hknpMountedBallGun::fireGun(hknpMountedBallGun *this,hknpWorld *param_1,hkTransf
   local_1a8.m_mass = 1.0;
   local_1a8.m_motionType.m_storage = '\x02';
   hVar5 = hknpFirstPersonGun::sweepSphere
-                    (param_1,(hkVector4f *)&local_1b8,0.05,(hkVector4f *)&local_1c8,&local_88,0);
+                    (world,(hkVector4f *)&local_1b8,0.05,(hkVector4f *)&local_1c8,&local_88,0);
   if (hVar5.m_code < 0) {
-    fVar13 = *(float *)((longlong)&this->_padding_ + 4);
-    local_1a8.m_linearVelocity.m_quad.m128_f32[0] = fVar13 * fVar14;
-    local_1a8.m_linearVelocity.m_quad.m128_f32[1] = fVar13 * fVar15;
-    local_1a8.m_linearVelocity.m_quad.m128_f32[2] = fVar13 * fVar16;
-    local_1a8.m_linearVelocity.m_quad.m128_f32[3] = fVar13 * fVar17;
+    fVar12 = *(float *)((longlong)&this->_padding_ + 4);
+    local_1a8.m_linearVelocity.m_quad.m128_f32[0] = fVar12 * fVar13;
+    local_1a8.m_linearVelocity.m_quad.m128_f32[1] = fVar12 * fVar14;
+    local_1a8.m_linearVelocity.m_quad.m128_f32[2] = fVar12 * fVar15;
+    local_1a8.m_linearVelocity.m_quad.m128_f32[3] = fVar12 * fVar16;
   }
   else {
-    phVar9 = (hkVector4f *)(*(code *)**(undefined8 **)&param_1->field_0x20)(&param_1->field_0x20);
+    gravity = (hkVector4f *)(*(code *)**(undefined8 **)&world->field_0x20)(&world->field_0x20);
     hknpFirstPersonGun::calcVelocityToTarget
-              (&local_1a8.m_position,(hkVector4f *)&local_88,phVar9,
+              (&local_1a8.m_position,(hkVector4f *)&local_88,gravity,
                *(float *)((longlong)&this->_padding_ + 4),&local_1a8.m_linearVelocity);
   }
-  phVar8 = phVar11;
-  phVar7 = phVar11;
+  phVar8 = phVar10;
+  phVar7 = phVar10;
   if (0 < (int)this->_padding_) {
     do {
       plVar1 = *(longlong **)((longlong)&phVar7->field_0x0 + this->_padding_);
       (**(code **)(*plVar1 + 0x28))(plVar1,&this->m_position,&local_1d8);
-      uVar10 = (int)phVar8 + 1;
-      phVar8 = (hknpSphereShape *)(ulonglong)uVar10;
+      uVar9 = (int)phVar8 + 1;
+      phVar8 = (hknpSphereShape *)(ulonglong)uVar9;
       phVar7 = (hknpSphereShape *)&phVar7->field_0x8;
-    } while ((int)uVar10 < (int)this->_padding_);
+    } while ((int)uVar9 < (int)this->_padding_);
   }
-  (**(code **)(*(longlong *)&param_1->field_0x18 + 0x50))(&param_1->field_0x18,local_1e4,&local_1a8)
-  ;
-  (**(code **)(*(longlong *)&param_1->field_0x18 + 0x60))(&param_1->field_0x18,local_1e4[0],1);
+  (**(code **)(*(longlong *)&world->field_0x18 + 0x50))(&world->field_0x18,local_1e4,&local_1a8);
+  (**(code **)(*(longlong *)&world->field_0x18 + 0x60))(&world->field_0x18,local_1e4[0],1);
   this_00 = (hkQueue<hknpBodyId> *)this->_padding_;
   iVar6 = this_00->m_capacity;
   if (iVar6 <= this_00->m_elementsInUse) {
@@ -200,15 +199,15 @@ hknpMountedBallGun::fireGun(hknpMountedBallGun *this,hknpWorld *param_1,hkTransf
   this_00->m_data[iVar6].m_serialAndIndex = (uint)local_1e4[0];
   this_00->m_tail = this_00->m_tail + 1;
   this_00->m_elementsInUse = this_00->m_elementsInUse + 1;
-  phVar8 = phVar11;
+  phVar8 = phVar10;
   if (0 < (int)this->_padding_) {
     do {
       plVar1 = *(longlong **)((longlong)&phVar8->field_0x0 + this->_padding_);
-      (**(code **)(*plVar1 + 0x18))(plVar1,local_1e4[0],param_1);
-      uVar10 = (int)phVar11 + 1;
-      phVar11 = (hknpSphereShape *)(ulonglong)uVar10;
+      (**(code **)(*plVar1 + 0x18))(plVar1,local_1e4[0],world);
+      uVar9 = (int)phVar10 + 1;
+      phVar10 = (hknpSphereShape *)(ulonglong)uVar9;
       phVar8 = (hknpSphereShape *)&phVar8->field_0x8;
-    } while ((int)uVar10 < (int)this->_padding_);
+    } while ((int)uVar9 < (int)this->_padding_);
   }
   plVar1 = (longlong *)this->_padding_;
   if ((int)this->_padding_ < *(int *)((longlong)plVar1 + 0x14)) {
@@ -221,15 +220,15 @@ hknpMountedBallGun::fireGun(hknpMountedBallGun *this,hknpWorld *param_1,hkTransf
     *(int *)((longlong)plVar1 + 0x14) = *(int *)((longlong)plVar1 + 0x14) + -1;
     *(int *)((longlong)plVar1 + 0xc) = iVar6;
     iVar6 = (int)this->_padding_ + -1;
-    lVar12 = (longlong)iVar6;
+    lVar11 = (longlong)iVar6;
     if (-1 < iVar6) {
       do {
-        plVar1 = *(longlong **)(this->_padding_ + lVar12 * 8);
-        (**(code **)(*plVar1 + 0x20))(plVar1,local_1e8,param_1);
-        lVar12 = lVar12 + -1;
-      } while (-1 < lVar12);
+        plVar1 = *(longlong **)(this->_padding_ + lVar11 * 8);
+        (**(code **)(*plVar1 + 0x20))(plVar1,local_1e8,world);
+        lVar11 = lVar11 + -1;
+      } while (-1 < lVar11);
     }
-    (**(code **)(*(longlong *)&param_1->field_0x18 + 0x58))(&param_1->field_0x18,local_1e8,1);
+    (**(code **)(*(longlong *)&world->field_0x18 + 0x58))(&world->field_0x18,local_1e8,1);
   }
   if ((hkReferencedObject *)local_1a8.m_localFrame.m_ptr != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)local_1a8.m_localFrame.m_ptr);

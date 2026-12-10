@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl indyfs_file_exists(char *param_1)
+bool __cdecl indyfs_file_exists(char *filepath)
 
 {
   DWORD DVar1;
@@ -16,7 +16,7 @@ bool __cdecl indyfs_file_exists(char *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_248;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_228,"File","Exists");
-  DVar1 = GetFileAttributesA(param_1);
+  DVar1 = GetFileAttributesA(filepath);
   if ((DVar1 == 0xffffffff) || ((DVar1 & 0x10) != 0)) {
     bVar2 = false;
   }
@@ -33,7 +33,7 @@ bool __cdecl indyfs_file_exists(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-long64 __cdecl indyfs_file_size(char *param_1)
+long64 __cdecl indyfs_file_size(char *filepath)
 
 {
   BOOL BVar1;
@@ -45,7 +45,7 @@ long64 __cdecl indyfs_file_size(char *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_278;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_228,"File","Size");
-  hFile = CreateFileA(param_1,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
+  hFile = CreateFileA(filepath,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
   if (hFile != (HANDLE)0xffffffffffffffff) {
     BVar1 = GetFileSizeEx(hFile,local_238);
     CloseHandle(hFile);
@@ -60,18 +60,18 @@ LAB_143887e0a:
 
 // 143887420  indyfs_file_accesstime  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_file.cpp:522)
 
-ulong64 __cdecl indyfs_file_accesstime(char *param_1)
+ulong64 __cdecl indyfs_file_accesstime(char *filepath)
 
 {
   BOOL BVar1;
   HANDLE hFile;
-  char *pcVar2;
+  char *format;
   _FILETIME local_res10 [2];
   
-  hFile = CreateFileA(param_1,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
+  hFile = CreateFileA(filepath,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
   if (hFile == (HANDLE)0xffffffffffffffff) {
     GetLastError();
-    pcVar2 = "Failed to get access time of %s - Failed to open file: %llu";
+    format = "Failed to get access time of %s - Failed to open file: %llu";
   }
   else {
     local_res10[0].dwLowDateTime = 0;
@@ -82,27 +82,27 @@ ulong64 __cdecl indyfs_file_accesstime(char *param_1)
       return (ulonglong)local_res10[0] / 10000000 - 0x2b6109100;
     }
     GetLastError();
-    pcVar2 = "Failed to get access time of %s - Failed to read access time: %llu";
+    format = "Failed to get access time of %s - Failed to read access time: %llu";
   }
-  indyfs_log_message(Error,pcVar2);
+  indyfs_log_message(Error,format);
   return 0xffffffffffffffff;
 }
 
 
 // 143887C40  indyfs_file_modifytime  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_file.cpp:553)
 
-ulong64 __cdecl indyfs_file_modifytime(char *param_1)
+ulong64 __cdecl indyfs_file_modifytime(char *filepath)
 
 {
   BOOL BVar1;
   HANDLE hFile;
-  char *pcVar2;
+  char *format;
   _FILETIME local_res10 [2];
   
-  hFile = CreateFileA(param_1,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
+  hFile = CreateFileA(filepath,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
   if (hFile == (HANDLE)0xffffffffffffffff) {
     GetLastError();
-    pcVar2 = "Failed to get modify time of %s - Failed to open file: %llu";
+    format = "Failed to get modify time of %s - Failed to open file: %llu";
   }
   else {
     local_res10[0].dwLowDateTime = 0;
@@ -113,16 +113,16 @@ ulong64 __cdecl indyfs_file_modifytime(char *param_1)
       return (ulonglong)local_res10[0] / 10000000 - 0x2b6109100;
     }
     GetLastError();
-    pcVar2 = "Failed to get modify time of %s - Failed to read modify time: %llu";
+    format = "Failed to get modify time of %s - Failed to read modify time: %llu";
   }
-  indyfs_log_message(Error,pcVar2);
+  indyfs_log_message(Error,format);
   return 0xffffffffffffffff;
 }
 
 
 // 143887E70  indyfs_file_stat  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_file.cpp:584)
 
-int __cdecl indyfs_file_stat(char *param_1,IndyFsFileStat *param_2)
+int __cdecl indyfs_file_stat(char *filepath,IndyFsFileStat *stat)
 
 {
   BOOL BVar1;
@@ -131,7 +131,7 @@ int __cdecl indyfs_file_stat(char *param_1,IndyFsFileStat *param_2)
   _FILETIME local_res20;
   LARGE_INTEGER local_10;
   
-  hFile = CreateFileA(param_1,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
+  hFile = CreateFileA(filepath,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
   if (hFile == (HANDLE)0xffffffffffffffff) {
     GetLastError();
     indyfs_log_message(Error,"Failed to stat %s - Failed to open file: %llu");
@@ -144,7 +144,7 @@ int __cdecl indyfs_file_stat(char *param_1,IndyFsFileStat *param_2)
     indyfs_log_message(Error,"Failed to stat %s - Failed to read file size: %llu");
     return -1;
   }
-  param_2->fileSize = (ulong64)local_10;
+  stat->fileSize = (ulong64)local_10;
   local_res18.dwLowDateTime = 0;
   local_res18.dwHighDateTime = 0;
   local_res20.dwLowDateTime = 0;
@@ -156,8 +156,8 @@ int __cdecl indyfs_file_stat(char *param_1,IndyFsFileStat *param_2)
     indyfs_log_message(Error,"Failed to stat %s - Failed to read access or modify time: %llu");
     return -1;
   }
-  param_2->accessTime = (ulonglong)local_res18 / 10000000 - 0x2b6109100;
-  param_2->modifyTime = (ulonglong)local_res20 / 10000000 - 0x2b6109100;
+  stat->accessTime = (ulonglong)local_res18 / 10000000 - 0x2b6109100;
+  stat->modifyTime = (ulonglong)local_res20 / 10000000 - 0x2b6109100;
   CloseHandle(hFile);
   return 0;
 }
@@ -168,13 +168,13 @@ int __cdecl indyfs_file_stat(char *param_1,IndyFsFileStat *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl indyfs_file_touch(char *param_1)
+int __cdecl indyfs_file_touch(char *filepath)
 
 {
   BOOL BVar1;
   HANDLE hFile;
-  char *pcVar2;
-  int iVar3;
+  char *format;
+  int iVar2;
   undefined1 auStackY_288 [32];
   _FILETIME local_248;
   undefined8 local_240;
@@ -185,11 +185,11 @@ int __cdecl indyfs_file_touch(char *param_1)
   local_240 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_288;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_228,"File","Touch");
-  iVar3 = 0;
-  hFile = CreateFileA(param_1,0x100,7,(LPSECURITY_ATTRIBUTES)0x0,4,0x80,(HANDLE)0x0);
+  iVar2 = 0;
+  hFile = CreateFileA(filepath,0x100,7,(LPSECURITY_ATTRIBUTES)0x0,4,0x80,(HANDLE)0x0);
   if (hFile == (HANDLE)0xffffffffffffffff) {
     GetLastError();
-    pcVar2 = "Touch: Failed to open \"%s\": %d";
+    format = "Touch: Failed to open \"%s\": %d";
   }
   else {
     GetSystemTime(&local_238);
@@ -198,13 +198,13 @@ int __cdecl indyfs_file_touch(char *param_1)
     CloseHandle(hFile);
     if (BVar1 != 0) goto LAB_143888173;
     GetLastError();
-    pcVar2 = "Touch: Failed to set the time \"%s\": %d";
+    format = "Touch: Failed to set the time \"%s\": %d";
   }
-  indyfs_log_message(Error,pcVar2);
-  iVar3 = -1;
+  indyfs_log_message(Error,format);
+  iVar2 = -1;
 LAB_143888173:
   IndyFsScopedEvent::~IndyFsScopedEvent(&local_228);
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -214,15 +214,15 @@ LAB_143888173:
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl indyfs_file_copy(char *param_1,char *param_2)
+int __cdecl indyfs_file_copy(char *from,char *to)
 
 {
   BOOL BVar1;
   int iVar2;
   HANDLE hFile;
   HANDLE hObject;
-  char *pcVar3;
-  int iVar4;
+  char *format;
+  int iVar3;
   undefined1 auStackY_12c8 [32];
   DWORD local_1288;
   DWORD local_1284;
@@ -237,8 +237,8 @@ int __cdecl indyfs_file_copy(char *param_1,char *param_2)
   local_1280 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_12c8;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_1238,"File","Copy");
-  iVar4 = 0;
-  hFile = CreateFileA(param_1,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x8000080,(HANDLE)0x0);
+  iVar3 = 0;
+  hFile = CreateFileA(from,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x8000080,(HANDLE)0x0);
   if (hFile == (HANDLE)0xffffffffffffffff) {
     GetLastError();
   }
@@ -247,7 +247,7 @@ int __cdecl indyfs_file_copy(char *param_1,char *param_2)
     if (BVar1 == 0) {
       indyfs_log_message(Error,"Failed to fetch file attributes for %s");
     }
-    hObject = CreateFileA(param_2,0x40000000,7,(LPSECURITY_ATTRIBUTES)0x0,2,
+    hObject = CreateFileA(to,0x40000000,7,(LPSECURITY_ATTRIBUTES)0x0,2,
                           local_1278.dwFileAttributes | 0x8000000,(HANDLE)0x0);
     if (hObject != (HANDLE)0xffffffffffffffff) {
       iVar2 = ReadFile(hFile,local_1028,0x1000,&local_1288,(LPOVERLAPPED)0x0);
@@ -260,15 +260,15 @@ int __cdecl indyfs_file_copy(char *param_1,char *param_2)
         BVar1 = WriteFile(hObject,local_1028,local_1288,&local_1284,(LPOVERLAPPED)0x0);
         if ((BVar1 == 0) || (local_1284 != local_1288)) {
           GetLastError();
-          pcVar3 = "Failed to write to \"%s\" - Error: %d";
+          format = "Failed to write to \"%s\" - Error: %d";
           goto LAB_143887705;
         }
         iVar2 = ReadFile(hFile,local_1028,0x1000,&local_1288,(LPOVERLAPPED)0x0);
       }
       GetLastError();
-      pcVar3 = "Failed to read from \"%s\" - Error: %d";
+      format = "Failed to read from \"%s\" - Error: %d";
 LAB_143887705:
-      indyfs_log_message(Error,pcVar3);
+      indyfs_log_message(Error,format);
       CloseHandle(hObject);
       CloseHandle(hFile);
       goto LAB_143887724;
@@ -277,10 +277,10 @@ LAB_143887705:
   }
   indyfs_log_message(Error,"Failed to open \"%s\" - Error: %d");
 LAB_143887724:
-  iVar4 = -1;
+  iVar3 = -1;
 LAB_143887729:
   IndyFsScopedEvent::~IndyFsScopedEvent(&local_1238);
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -289,7 +289,7 @@ LAB_143887729:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl indyfs_file_load(char *param_1,void *param_2,ulong64 param_3)
+int __cdecl indyfs_file_load(char *filepath,void *dest,ulong64 requested)
 
 {
   BOOL BVar1;
@@ -297,9 +297,9 @@ int __cdecl indyfs_file_load(char *param_1,void *param_2,ulong64 param_3)
   ulonglong uVar2;
   int iVar3;
   DWORD nNumberOfBytesToRead;
+  double start;
   double dVar4;
   double dVar5;
-  double dVar6;
   undefined1 auStackY_d08 [32];
   uint local_cc8 [2];
   undefined8 local_cc0;
@@ -319,7 +319,7 @@ int __cdecl indyfs_file_load(char *param_1,void *param_2,ulong64 param_3)
   IndyFsScopedEvent::IndyFsScopedEvent(&local_cb8,"FileLoad","FileOpen");
   uVar2 = 0;
   iVar3 = 0;
-  hFile = CreateFileA(param_1,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
+  hFile = CreateFileA(filepath,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
   IndyFsScopedEvent::~IndyFsScopedEvent(&local_cb8);
   IndyFsScopedDuration::~IndyFsScopedDuration(&local_aa8);
   if (hFile == (HANDLE)0xffffffffffffffff) {
@@ -327,33 +327,33 @@ int __cdecl indyfs_file_load(char *param_1,void *param_2,ulong64 param_3)
     indyfs_log_message(Error,"Failed to open \"%s\" - Error: %d");
   }
   else {
-    dVar4 = indyfs_time_now_us();
-    if (param_3 != 0) {
+    start = indyfs_time_now_us();
+    if (requested != 0) {
       do {
         nNumberOfBytesToRead = 0x7fffffff;
-        if (param_3 - uVar2 < 0x7fffffff) {
-          nNumberOfBytesToRead = (DWORD)(param_3 - uVar2);
+        if (requested - uVar2 < 0x7fffffff) {
+          nNumberOfBytesToRead = (DWORD)(requested - uVar2);
         }
-        BVar1 = ReadFile(hFile,(LPVOID)((longlong)param_2 + uVar2),nNumberOfBytesToRead,local_cc8,
+        BVar1 = ReadFile(hFile,(LPVOID)((longlong)dest + uVar2),nNumberOfBytesToRead,local_cc8,
                          (LPOVERLAPPED)0x0);
       } while (((BVar1 != 0) && (local_cc8[0] != 0)) &&
-              (uVar2 = uVar2 + local_cc8[0], uVar2 < param_3));
+              (uVar2 = uVar2 + local_cc8[0], uVar2 < requested));
     }
-    dVar5 = indyfs_time_now_us();
-    dVar5 = dVar5 - dVar4;
-    indyfs_statistics_internal_add_duration("FileLoad","Read",dVar5);
-    dVar6 = (double)(longlong)param_3;
-    if ((longlong)param_3 < 0) {
-      dVar6 = dVar6 + 1.8446744073709552e+19;
+    dVar4 = indyfs_time_now_us();
+    dVar4 = dVar4 - start;
+    indyfs_statistics_internal_add_duration("FileLoad","Read",dVar4);
+    dVar5 = (double)(longlong)requested;
+    if ((longlong)requested < 0) {
+      dVar5 = dVar5 + 1.8446744073709552e+19;
     }
-    indyfs_statistics_internal_add_duration("FileLoad","ReadThroughput",dVar6 / dVar5);
-    indyfs_profiler_internal_duration_event("FileLoad","FileRead",dVar4,dVar5);
+    indyfs_statistics_internal_add_duration("FileLoad","ReadThroughput",dVar5 / dVar4);
+    indyfs_profiler_internal_duration_event("FileLoad","FileRead",start,dVar4);
     IndyFsScopedDuration::IndyFsScopedDuration(&local_688,"FileLoad","FileClose");
     IndyFsScopedEvent::IndyFsScopedEvent(&local_898,"FileLoad","FileClose");
     CloseHandle(hFile);
     IndyFsScopedEvent::~IndyFsScopedEvent(&local_898);
     IndyFsScopedDuration::~IndyFsScopedDuration(&local_688);
-    if (uVar2 == param_3) goto LAB_143887b44;
+    if (uVar2 == requested) goto LAB_143887b44;
     indyfs_log_message(Error,"Loaded %zu from \"%s\" but requested %zu.");
   }
   iVar3 = -1;
@@ -366,13 +366,13 @@ LAB_143887b44:
 
 // 143887820  indyfs_file_delete  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_file.cpp:790)
 
-int __cdecl indyfs_file_delete(char *param_1)
+int __cdecl indyfs_file_delete(char *filepath)
 
 {
   BOOL BVar1;
   DWORD DVar2;
   
-  BVar1 = DeleteFileA(param_1);
+  BVar1 = DeleteFileA(filepath);
   if (BVar1 != 0) {
     return 0;
   }
@@ -385,7 +385,7 @@ int __cdecl indyfs_file_delete(char *param_1)
 
 // 143888200  indyfs_fopen  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_file.cpp:799)
 
-int __cdecl indyfs_fopen(void **param_1,char *param_2,IndyFsNativeFileAccessFlag param_3)
+int __cdecl indyfs_fopen(void **handle,char *filepath,IndyFsNativeFileAccessFlag flags)
 
 {
   DWORD dwDesiredAccess;
@@ -393,38 +393,38 @@ int __cdecl indyfs_fopen(void **param_1,char *param_2,IndyFsNativeFileAccessFlag
   HANDLE pvVar1;
   uint uVar2;
   
-  uVar2 = ((param_3 ^ Read) + Read) * -0x80000000;
+  uVar2 = ((flags ^ Read) + Read) * -0x80000000;
   dwDesiredAccess = uVar2 | 0x40000000;
-  if ((param_3 & Write) == None) {
+  if ((flags & Write) == None) {
     dwDesiredAccess = uVar2;
   }
-  if (((byte)param_3 & 0xc) == 0xc) {
+  if (((byte)flags & 0xc) == 0xc) {
     dwCreationDisposition = 2;
   }
-  else if ((param_3 & Create) == None) {
+  else if ((flags & Create) == None) {
     dwCreationDisposition = 3;
-    if ((param_3 & Truncate) != None) {
+    if ((flags & Truncate) != None) {
       dwCreationDisposition = 5;
     }
   }
   else {
     dwCreationDisposition = 1;
   }
-  pvVar1 = CreateFileA(param_2,dwDesiredAccess,7,(LPSECURITY_ATTRIBUTES)0x0,dwCreationDisposition,
+  pvVar1 = CreateFileA(filepath,dwDesiredAccess,7,(LPSECURITY_ATTRIBUTES)0x0,dwCreationDisposition,
                        0x80,(HANDLE)0x0);
   if (pvVar1 == (HANDLE)0xffffffffffffffff) {
     GetLastError();
     indyfs_log_message(Error,"Failed to open \"%s\" - Error: %d");
     return -1;
   }
-  *param_1 = pvVar1;
+  *handle = pvVar1;
   return 0;
 }
 
 
 // 143888300  indyfs_fread  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_file.cpp:836)
 
-long64 __cdecl indyfs_fread(void *param_1,void *param_2,long64 param_3)
+long64 __cdecl indyfs_fread(void *handle,void *dest,long64 requested)
 
 {
   BOOL BVar1;
@@ -433,20 +433,20 @@ long64 __cdecl indyfs_fread(void *param_1,void *param_2,long64 param_3)
   uint local_res8 [2];
   
   uVar2 = 0;
-  if (param_3 != 0) {
+  if (requested != 0) {
     while( true ) {
       nNumberOfBytesToRead = 0x7fffffff;
-      if (param_3 - uVar2 < 0x7fffffff) {
-        nNumberOfBytesToRead = (DWORD)(param_3 - uVar2);
+      if (requested - uVar2 < 0x7fffffff) {
+        nNumberOfBytesToRead = (DWORD)(requested - uVar2);
       }
-      BVar1 = ReadFile(param_1,(LPVOID)(uVar2 + (longlong)param_2),nNumberOfBytesToRead,local_res8,
+      BVar1 = ReadFile(handle,(LPVOID)(uVar2 + (longlong)dest),nNumberOfBytesToRead,local_res8,
                        (LPOVERLAPPED)0x0);
       if (BVar1 == 0) break;
       if (local_res8[0] == 0) {
         return uVar2;
       }
       uVar2 = uVar2 + local_res8[0];
-      if ((ulonglong)param_3 <= uVar2) {
+      if ((ulonglong)requested <= uVar2) {
         return uVar2;
       }
     }
@@ -460,7 +460,7 @@ long64 __cdecl indyfs_fread(void *param_1,void *param_2,long64 param_3)
 
 // 143888420  indyfs_fwrite  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_file.cpp:865)
 
-long64 __cdecl indyfs_fwrite(void *param_1,void *param_2,long64 param_3)
+long64 __cdecl indyfs_fwrite(void *handle,void *src,long64 srcSize)
 
 {
   BOOL BVar1;
@@ -471,19 +471,19 @@ long64 __cdecl indyfs_fwrite(void *param_1,void *param_2,long64 param_3)
   
   lVar3 = 0;
   while( true ) {
-    if (param_3 == 0) {
+    if (srcSize == 0) {
       return lVar3;
     }
     nNumberOfBytesToWrite = 0x7fffffff;
-    if ((ulonglong)param_3 < 0x7fffffff) {
-      nNumberOfBytesToWrite = (uint)param_3;
+    if ((ulonglong)srcSize < 0x7fffffff) {
+      nNumberOfBytesToWrite = (uint)srcSize;
     }
-    BVar1 = WriteFile(param_1,param_2,nNumberOfBytesToWrite,local_res8,(LPOVERLAPPED)0x0);
+    BVar1 = WriteFile(handle,src,nNumberOfBytesToWrite,local_res8,(LPOVERLAPPED)0x0);
     if (BVar1 == 0) break;
     uVar2 = (ulonglong)nNumberOfBytesToWrite;
     lVar3 = lVar3 + uVar2;
-    param_2 = (void *)((longlong)param_2 + uVar2);
-    param_3 = param_3 - uVar2;
+    src = (void *)((longlong)src + uVar2);
+    srcSize = srcSize - uVar2;
   }
   GetLastError();
   indyfs_log_message(Error,"fwrite failed to write - Error: %d");
@@ -493,30 +493,30 @@ long64 __cdecl indyfs_fwrite(void *param_1,void *param_2,long64 param_3)
 
 // 1438883D0  indyfs_fseek  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_file.cpp:892)
 
-long64 __cdecl indyfs_fseek(void *param_1,long64 param_2,IndyFsFileWhence param_3)
+long64 __cdecl indyfs_fseek(void *handle,long64 offset,IndyFsFileWhence whence)
 
 {
   DWORD DVar1;
   LONG local_res18 [4];
   
   DVar1 = 0;
-  if (param_3 != Set) {
-    DVar1 = (param_3 == End) + 1;
+  if (whence != Set) {
+    DVar1 = (whence == End) + 1;
   }
-  local_res18[0] = (LONG)((ulonglong)param_2 >> 0x20);
-  DVar1 = SetFilePointer(param_1,(LONG)param_2,local_res18,DVar1);
+  local_res18[0] = (LONG)((ulonglong)offset >> 0x20);
+  DVar1 = SetFilePointer(handle,(LONG)offset,local_res18,DVar1);
   return (ulonglong)DVar1;
 }
 
 
 // 1438873C0  indyfs_fclose  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_file.cpp:917)
 
-int __cdecl indyfs_fclose(void *param_1)
+int __cdecl indyfs_fclose(void *handle)
 
 {
   BOOL BVar1;
   
-  BVar1 = CloseHandle(param_1);
+  BVar1 = CloseHandle(handle);
   if (BVar1 == 0) {
     GetLastError();
     indyfs_log_message(Error,"Failed to close handle %p - Err: %d");
@@ -528,7 +528,7 @@ int __cdecl indyfs_fclose(void *param_1)
 
 // 1438888D0  indyfs_sfopen  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_file.cpp:931)
 
-int __cdecl indyfs_sfopen(INDYFS_SFILE *param_1,char *param_2)
+int __cdecl indyfs_sfopen(INDYFS_SFILE *file,char *filepath)
 
 {
   int iVar1;
@@ -536,11 +536,10 @@ int __cdecl indyfs_sfopen(INDYFS_SFILE *param_1,char *param_2)
   
   indyfs_process_pid();
   indyfs_process_tid();
-  snprintf(param_1->impl + 8,0xfa,"%s.%08llx%08llx.tmp");
-  indyfs_strlcpy(param_1->impl + 0x102,param_2,0xfa);
-  pvVar2 = CreateFileA(param_1->impl + 8,0xc0010000,7,(LPSECURITY_ATTRIBUTES)0x0,2,0x80,(HANDLE)0x0)
-  ;
-  *(HANDLE *)param_1->impl = pvVar2;
+  snprintf(file->impl + 8,0xfa,"%s.%08llx%08llx.tmp");
+  indyfs_strlcpy(file->impl + 0x102,filepath,0xfa);
+  pvVar2 = CreateFileA(file->impl + 8,0xc0010000,7,(LPSECURITY_ATTRIBUTES)0x0,2,0x80,(HANDLE)0x0);
+  *(HANDLE *)file->impl = pvVar2;
   if (pvVar2 == (HANDLE)0xffffffffffffffff) {
     GetLastError();
     indyfs_log_message(Error,"Failed to open \"%s\" - Error: %d");
@@ -558,7 +557,7 @@ int __cdecl indyfs_sfopen(INDYFS_SFILE *param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl indyfs_sfclose(INDYFS_SFILE *param_1)
+int __cdecl indyfs_sfclose(INDYFS_SFILE *file)
 
 {
   bool bVar1;
@@ -579,19 +578,19 @@ int __cdecl indyfs_sfclose(INDYFS_SFILE *param_1)
   local_28 = __security_cookie ^ (ulonglong)auStackY_6a8;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_458,"SFile","Close");
   IndyFsScopedEvent::IndyFsScopedEvent(&local_668,"SFile","FlushFileBuffers");
-  BVar2 = FlushFileBuffers(*(HANDLE *)param_1->impl);
+  BVar2 = FlushFileBuffers(*(HANDLE *)file->impl);
   iVar6 = -1;
   if (BVar2 == 0) {
     GetLastError();
     indyfs_log_message(Error,"sfclose failed. Failed to flush I/O buffers - %d");
-    CloseHandle(*(HANDLE *)param_1->impl);
-    DeleteFileA(param_1->impl + 8);
+    CloseHandle(*(HANDLE *)file->impl);
+    DeleteFileA(file->impl + 8);
     IndyFsScopedEvent::~IndyFsScopedEvent(&local_668);
     goto LAB_14388875b;
   }
   IndyFsScopedEvent::~IndyFsScopedEvent(&local_668);
   memset(local_248,0,0x216);
-  mbstowcs_s(&local_670,local_234,0x100,param_1->impl + 0x102,0xffffffffffffffff);
+  mbstowcs_s(&local_670,local_234,0x100,file->impl + 0x102,0xffffffffffffffff);
   lVar5 = -1;
   do {
     lVar5 = lVar5 + 1;
@@ -599,11 +598,11 @@ int __cdecl indyfs_sfclose(INDYFS_SFILE *param_1)
   local_238 = (undefined4)lVar5;
   local_248[0] = 1;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_668,"SFile","SetFileInformationByHandle");
-  BVar2 = SetFileInformationByHandle(*(HANDLE *)param_1->impl,FileRenameInfo,local_248,0x216);
+  BVar2 = SetFileInformationByHandle(*(HANDLE *)file->impl,FileRenameInfo,local_248,0x216);
   IndyFsScopedEvent::~IndyFsScopedEvent(&local_668);
-  if (*(longlong *)param_1->impl != -1) {
+  if (*(longlong *)file->impl != -1) {
     IndyFsScopedEvent::IndyFsScopedEvent(&local_668,"SFile","CloseHandle");
-    BVar3 = CloseHandle(*(HANDLE *)param_1->impl);
+    BVar3 = CloseHandle(*(HANDLE *)file->impl);
     IndyFsScopedEvent::~IndyFsScopedEvent(&local_668);
     if (BVar3 == 0) {
       GetLastError();
@@ -613,14 +612,14 @@ int __cdecl indyfs_sfclose(INDYFS_SFILE *param_1)
   }
   if (BVar2 == 0) {
     DVar4 = GetLastError();
-    BVar2 = DeleteFileA(param_1->impl + 8);
+    BVar2 = DeleteFileA(file->impl + 8);
     if (BVar2 == 0) {
       GetLastError();
       indyfs_log_message(Error,"Failed to delete tmp file %s - Err: %d");
     }
     if (DVar4 == 5) {
       IndyFsScopedEvent::IndyFsScopedEvent(&local_668,"File","Exists");
-      DVar4 = GetFileAttributesA(param_1->impl + 0x102);
+      DVar4 = GetFileAttributesA(file->impl + 0x102);
       if ((DVar4 == 0xffffffff) || ((DVar4 & 0x10) != 0)) {
         bVar1 = false;
       }
@@ -648,7 +647,7 @@ LAB_14388875b:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl indyfs_sfclose_and_delete(INDYFS_SFILE *param_1)
+int __cdecl indyfs_sfclose_and_delete(INDYFS_SFILE *file)
 
 {
   undefined1 auStack_248 [32];
@@ -657,8 +656,8 @@ int __cdecl indyfs_sfclose_and_delete(INDYFS_SFILE *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_248;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_228,"SFile","CloseAndDelete");
-  CloseHandle(*(HANDLE *)param_1->impl);
-  DeleteFileA(param_1->impl + 8);
+  CloseHandle(*(HANDLE *)file->impl);
+  DeleteFileA(file->impl + 8);
   IndyFsScopedEvent::~IndyFsScopedEvent(&local_228);
   return 0;
 }
@@ -666,7 +665,7 @@ int __cdecl indyfs_sfclose_and_delete(INDYFS_SFILE *param_1)
 
 // 1438889E0  indyfs_sfwrite  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_file.cpp:1038)
 
-ulong64 __cdecl indyfs_sfwrite(INDYFS_SFILE *param_1,void *param_2,ulong64 param_3)
+ulong64 __cdecl indyfs_sfwrite(INDYFS_SFILE *file,void *src,ulong64 size)
 
 {
   BOOL BVar1;
@@ -677,20 +676,19 @@ ulong64 __cdecl indyfs_sfwrite(INDYFS_SFILE *param_1,void *param_2,ulong64 param
   
   uVar3 = 0;
   while( true ) {
-    if (param_3 == 0) {
+    if (size == 0) {
       return uVar3;
     }
     nNumberOfBytesToWrite = 0x7fffffff;
-    if (param_3 < 0x7fffffff) {
-      nNumberOfBytesToWrite = (uint)param_3;
+    if (size < 0x7fffffff) {
+      nNumberOfBytesToWrite = (uint)size;
     }
-    BVar1 = WriteFile(*(HANDLE *)param_1->impl,param_2,nNumberOfBytesToWrite,local_res8,
-                      (LPOVERLAPPED)0x0);
+    BVar1 = WriteFile(*(HANDLE *)file->impl,src,nNumberOfBytesToWrite,local_res8,(LPOVERLAPPED)0x0);
     if (BVar1 == 0) break;
     uVar2 = (ulonglong)nNumberOfBytesToWrite;
     uVar3 = uVar3 + uVar2;
-    param_2 = (void *)((longlong)param_2 + uVar2);
-    param_3 = param_3 - uVar2;
+    src = (void *)((longlong)src + uVar2);
+    size = size - uVar2;
   }
   GetLastError();
   indyfs_log_message(Error,"sfwrite failed to write - Error: %d");

@@ -42,32 +42,32 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_HeadIcons_Save(MemoryFile *param_1)
+void __cdecl G_HeadIcons_Save(MemoryFile *memFile)
 
 {
   bool bVar1;
-  ulong64 uVar2;
-  ulong64 uVar3;
+  ulong64 byteCount;
+  ulong64 byteCount_00;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x23,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  MemFile_WriteData(param_1,0x1c,&s_headIcons_updateRequired);
+  MemFile_WriteData(memFile,0x1c,&s_headIcons_updateRequired);
   bVar1 = Com_GameMode_SupportsFeature(IW8_POST_SHIP_LARGER_HEAD_ICON_COUNT);
   if (bVar1) {
-    uVar2 = 0x13000;
-    uVar3 = 0x4000;
+    byteCount = 0x13000;
+    byteCount_00 = 0x4000;
   }
   else {
-    uVar2 = 0x4c00;
-    uVar3 = 0x1000;
+    byteCount = 0x4c00;
+    byteCount_00 = 0x1000;
   }
-  MemFile_WriteData(param_1,uVar2,level.headIcons);
+  MemFile_WriteData(memFile,byteCount,level.headIcons);
   bVar1 = Com_GameMode_SupportsFeature(IW8_POST_SHIP_LARGER_HEAD_ICON_COUNT);
   if (bVar1) {
-    MemFile_WriteData(param_1,uVar3,level.headIconExtendedData);
+    MemFile_WriteData(memFile,byteCount_00,level.headIconExtendedData);
   }
   return;
 }
@@ -101,32 +101,32 @@ void __cdecl G_HeadIcons_Save(MemoryFile *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_HeadIcons_Load(MemoryFile *param_1)
+void __cdecl G_HeadIcons_Load(MemoryFile *memFile)
 
 {
   bool bVar1;
-  ulong64 uVar2;
-  ulong64 uVar3;
+  ulong64 byteCount;
+  ulong64 byteCount_00;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  MemFile_ReadData(param_1,0x1c,&s_headIcons_updateRequired);
+  MemFile_ReadData(memFile,0x1c,&s_headIcons_updateRequired);
   bVar1 = Com_GameMode_SupportsFeature(IW8_POST_SHIP_LARGER_HEAD_ICON_COUNT);
   if (bVar1) {
-    uVar2 = 0x13000;
-    uVar3 = 0x4000;
+    byteCount = 0x13000;
+    byteCount_00 = 0x4000;
   }
   else {
-    uVar2 = 0x4c00;
-    uVar3 = 0x1000;
+    byteCount = 0x4c00;
+    byteCount_00 = 0x1000;
   }
-  MemFile_ReadData(param_1,uVar2,level.headIcons);
+  MemFile_ReadData(memFile,byteCount,level.headIcons);
   bVar1 = Com_GameMode_SupportsFeature(IW8_POST_SHIP_LARGER_HEAD_ICON_COUNT);
   if (bVar1) {
-    MemFile_ReadData(param_1,uVar3,level.headIconExtendedData);
+    MemFile_ReadData(memFile,byteCount_00,level.headIconExtendedData);
   }
   return;
 }
@@ -134,18 +134,18 @@ void __cdecl G_HeadIcons_Load(MemoryFile *param_1)
 
 // 140A41EB0  G_HeadIcons_SetPlayerDirty  (game/g_head_icons.cpp:72)
 
-void __cdecl G_HeadIcons_SetPlayerDirty(int param_1)
+void __cdecl G_HeadIcons_SetPlayerDirty(int playerNum)
 
 {
-  if (0xdf < (uint)param_1) {
+  if (0xdf < (uint)playerNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(&s_headIcons_updateRequired.field_0x0 + (ulonglong)((uint)param_1 >> 5) * 4) =
-       *(uint *)(&s_headIcons_updateRequired.field_0x0 + (ulonglong)((uint)param_1 >> 5) * 4) |
-       0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(&s_headIcons_updateRequired.field_0x0 + (ulonglong)((uint)playerNum >> 5) * 4) =
+       *(uint *)(&s_headIcons_updateRequired.field_0x0 + (ulonglong)((uint)playerNum >> 5) * 4) |
+       0x80000000U >> ((byte)playerNum & 0x1f);
   return;
 }
 
@@ -158,7 +158,7 @@ void __cdecl G_HeadIcons_SetPlayerDirty(int param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-uint __cdecl G_HeadIcons_GetRelativeIcon(HeadIcon *param_1,playerState_s *param_2)
+uint __cdecl G_HeadIcons_GetRelativeIcon(HeadIcon *headIcon,playerState_s *ps)
 
 {
   bool bVar1;
@@ -167,18 +167,18 @@ uint __cdecl G_HeadIcons_GetRelativeIcon(HeadIcon *param_1,playerState_s *param_
   int local_res8 [2];
   int local_res10 [2];
   
-  if (param_1 == (HeadIcon *)0x0) {
+  if (headIcon == (HeadIcon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",100,
                        ASSERT_TYPE_ASSERT,"(headIcon)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x65,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   pGVar3 = GHandler::getHandler();
-  iVar2 = GHandler::GetPlayerTeam(pGVar3,param_2->clientNum,(team_t *)local_res10);
+  iVar2 = GHandler::GetPlayerTeam(pGVar3,ps->clientNum,(team_t *)local_res10);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x68,
@@ -186,14 +186,14 @@ uint __cdecl G_HeadIcons_GetRelativeIcon(HeadIcon *param_1,playerState_s *param_
                        "(GHandler::getHandler()->GetPlayerTeam( ps->clientNum, &playerTeam ))","%s")
     ;
   }
-  if (param_1->entityNumber == 0x7ff) {
+  if (headIcon->entityNumber == 0x7ff) {
 LAB_140a41b70:
-    if (param_1->ownerClient == -1) {
-      local_res8[0] = *(int *)&param_1->ownerTeam;
+    if (headIcon->ownerClient == -1) {
+      local_res8[0] = *(int *)&headIcon->ownerTeam;
     }
     else {
       pGVar3 = GHandler::getHandler();
-      iVar2 = GHandler::GetPlayerTeam(pGVar3,param_1->ownerClient,(team_t *)local_res8);
+      iVar2 = GHandler::GetPlayerTeam(pGVar3,headIcon->ownerClient,(team_t *)local_res8);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x6f,
@@ -205,16 +205,16 @@ LAB_140a41b70:
   }
   else {
     pGVar3 = GHandler::getHandler();
-    iVar2 = GHandler::GetPlayerTeam(pGVar3,param_1->entityNumber,(team_t *)local_res8);
+    iVar2 = GHandler::GetPlayerTeam(pGVar3,headIcon->entityNumber,(team_t *)local_res8);
     if (iVar2 == 0) goto LAB_140a41b70;
   }
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if ((!bVar1) || (1 < local_res8[0] - 4U)) {
     if (local_res8[0] == 0) {
       local_res8[0] = local_res10[0];
-      if (param_1->ownerClient == param_2->clientNum) {
+      if (headIcon->ownerClient == ps->clientNum) {
 LAB_140a41c23:
-        return param_1->friendlyIcon;
+        return headIcon->friendlyIcon;
       }
     }
     else {
@@ -227,11 +227,11 @@ LAB_140a41c23:
     }
     if (1 < local_res8[0] - 0xc9U) {
 LAB_140a41c05:
-      return param_1->enemyIcon;
+      return headIcon->enemyIcon;
     }
   }
 LAB_140a41c44:
-  return param_1->neutralIcon;
+  return headIcon->neutralIcon;
 }
 
 
@@ -265,38 +265,38 @@ LAB_140a41c44:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_HeadIcons_Update(gentity_s *param_1)
+void __cdecl G_HeadIcons_Update(gentity_s *player)
 
 {
-  HeadIcon *pHVar1;
-  HeadIconExtendedData *pHVar2;
+  HeadIcon *headIcon;
+  HeadIconExtendedData *pHVar1;
+  float fVar2;
   float fVar3;
-  float fVar4;
-  undefined8 uVar5;
-  HeadIconExtendedView HVar6;
-  short sVar7;
-  int iVar8;
+  undefined8 uVar4;
+  HeadIconExtendedView HVar5;
+  short sVar6;
+  int iVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
+  longlong lVar10;
   longlong lVar11;
-  longlong lVar12;
+  undefined8 uVar12;
   undefined8 uVar13;
-  undefined8 uVar14;
-  undefined1 auVar15 [12];
-  undefined1 uVar16;
-  bool bVar17;
-  uint uVar18;
-  playerState_s *ppVar19;
-  longlong lVar20;
-  HeadIconView *pHVar21;
-  char *pcVar22;
-  uint uVar23;
-  float *pfVar24;
-  HeadIconFlags *pHVar25;
-  longlong lVar26;
-  HeadIconExtendedView *pHVar27;
-  undefined8 *puVar28;
-  uint uVar29;
+  undefined1 auVar14 [12];
+  undefined1 uVar15;
+  bool bVar16;
+  uint uVar17;
+  playerState_s *ps;
+  longlong lVar18;
+  HeadIconView *pHVar19;
+  char *pcVar20;
+  uint uVar21;
+  float *pfVar22;
+  HeadIconFlags *pHVar23;
+  longlong lVar24;
+  HeadIconExtendedView *pHVar25;
+  undefined8 *puVar26;
+  uint uVar27;
   undefined1 auStackY_5f8 [32];
   bool *local_5a0;
   HeadIconExtendedView *local_590;
@@ -307,34 +307,34 @@ void __cdecl G_HeadIcons_Update(gentity_s *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_5f8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0xc6,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  sVar7 = (param_1->s).number;
-  if (0xdf < (uint)(int)sVar7) {
+  sVar6 = (player->s).number;
+  if (0xdf < (uint)(int)sVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if ((*(uint *)(&s_headIcons_updateRequired.field_0x0 + (ulonglong)((uint)(int)sVar7 >> 5) * 4) &
-      0x80000000U >> ((byte)sVar7 & 0x1f)) == 0) {
+  if ((*(uint *)(&s_headIcons_updateRequired.field_0x0 + (ulonglong)((uint)(int)sVar6 >> 5) * 4) &
+      0x80000000U >> ((byte)sVar6 & 0x1f)) == 0) {
     return;
   }
   Sys_ProfBeginNamedEvent(0xfffffff,"G_HeadIcons_Update");
-  ppVar19 = G_GetEntityPlayerState(param_1);
-  sVar7 = (param_1->s).number;
-  if (0xdf < (uint)(int)sVar7) {
+  ps = G_GetEntityPlayerState(player);
+  sVar6 = (player->s).number;
+  if (0xdf < (uint)(int)sVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(&s_headIcons_updateRequired.field_0x0 + (ulonglong)((uint)(int)sVar7 >> 5) * 4) =
-       *(uint *)(&s_headIcons_updateRequired.field_0x0 + (ulonglong)((uint)(int)sVar7 >> 5) * 4) &
-       ~(0x80000000U >> ((byte)sVar7 & 0x1f));
+  *(uint *)(&s_headIcons_updateRequired.field_0x0 + (ulonglong)((uint)(int)sVar6 >> 5) * 4) =
+       *(uint *)(&s_headIcons_updateRequired.field_0x0 + (ulonglong)((uint)(int)sVar6 >> 5) * 4) &
+       ~(0x80000000U >> ((byte)sVar6 & 0x1f));
   memset(local_358,0,0x300);
   memset(local_558,0,0x200);
   local_58[0] = '\0';
@@ -345,7 +345,7 @@ void __cdecl G_HeadIcons_Update(gentity_s *param_1)
   local_58[5] = '\0';
   local_58[6] = '\0';
   local_58[7] = '\0';
-  uVar29 = 0;
+  uVar27 = 0;
   local_58[8] = '\0';
   local_58[9] = '\0';
   local_58[10] = '\0';
@@ -370,52 +370,52 @@ void __cdecl G_HeadIcons_Update(gentity_s *param_1)
   local_58[0x1d] = '\0';
   local_58[0x1e] = '\0';
   local_58[0x1f] = '\0';
-  bVar17 = Com_GameMode_SupportsFeature(IW8_POST_SHIP_LARGER_HEAD_ICON_COUNT);
+  bVar16 = Com_GameMode_SupportsFeature(IW8_POST_SHIP_LARGER_HEAD_ICON_COUNT);
   local_590 = local_558;
   local_5a0 = &level.headIconExtendedData[0].renderInMap;
-  puVar28 = local_358;
-  lVar20 = 0x100;
-  if (bVar17) {
-    lVar20 = 0x400;
+  puVar26 = local_358;
+  lVar18 = 0x100;
+  if (bVar16) {
+    lVar18 = 0x400;
   }
-  pfVar24 = &level.headIcons[0].naturalDistance;
+  pfVar22 = &level.headIcons[0].naturalDistance;
   do {
-    pHVar1 = (HeadIcon *)(pfVar24 + -7);
-    if (pHVar1 == (HeadIcon *)0x0) {
+    headIcon = (HeadIcon *)(pfVar22 + -7);
+    if (headIcon == (HeadIcon *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x5d,
                          ASSERT_TYPE_ASSERT,"(headIcon)","%s");
     }
-    if ((((uint)pfVar24[-1] & ALLOCATED) != NONE) &&
-       (bVar17 = G_PlayerMask_IsPlayerInMask((PlayerMask *)(pfVar24 + 3),ppVar19,(team_t *)0x0),
-       bVar17)) {
-      iVar8 = pHVar1->entityNumber;
-      uVar18 = G_HeadIcons_GetRelativeIcon(pHVar1,ppVar19);
-      fVar3 = *pfVar24;
-      pHVar2 = (HeadIconExtendedData *)(local_5a0 + -0xd);
-      fVar4 = pfVar24[1];
-      uVar23 = 0;
-      fVar9 = pfVar24[2];
-      fVar10 = pfVar24[-1];
-      bVar17 = *local_5a0;
-      auVar15 = *(undefined1 (*) [12])&pHVar2->worldOrigin;
-      uVar16 = pHVar2->hasWorldOrigin;
-      HVar6.hasWorldOrigin = (bool)uVar16;
-      HVar6.worldOrigin = (vec3_t)auVar15;
-      pHVar21 = ppVar19->headIcons;
+    if ((((uint)pfVar22[-1] & ALLOCATED) != NONE) &&
+       (bVar16 = G_PlayerMask_IsPlayerInMask((PlayerMask *)(pfVar22 + 3),ps,(team_t *)0x0), bVar16))
+    {
+      iVar7 = headIcon->entityNumber;
+      uVar17 = G_HeadIcons_GetRelativeIcon(headIcon,ps);
+      fVar2 = *pfVar22;
+      pHVar1 = (HeadIconExtendedData *)(local_5a0 + -0xd);
+      fVar3 = pfVar22[1];
+      uVar21 = 0;
+      fVar8 = pfVar22[2];
+      fVar9 = pfVar22[-1];
+      bVar16 = *local_5a0;
+      auVar14 = *(undefined1 (*) [12])&pHVar1->worldOrigin;
+      uVar15 = pHVar1->hasWorldOrigin;
+      HVar5.hasWorldOrigin = (bool)uVar15;
+      HVar5.worldOrigin = (vec3_t)auVar14;
+      pHVar19 = ps->headIcons;
       do {
-        if ((((pHVar21->entityNumber == iVar8) && (pHVar21->icon == uVar18)) &&
-            (lVar26._0_4_ = pHVar21->entityNumber, lVar26._4_4_ = pHVar21->icon,
-            lVar26 == CONCAT44(uVar18,iVar8))) &&
-           (((lVar11._0_4_ = pHVar21->flags, lVar11._4_4_ = pHVar21->naturalDistance,
-             lVar11 == CONCAT44((int)fVar3,fVar10) &&
-             (lVar12._0_4_ = pHVar21->maxDistance, lVar12._4_4_ = pHVar21->zOffset,
-             lVar12 == CONCAT44(fVar9,(int)fVar4))) &&
-            ((*(longlong *)&ppVar19->headIconsExtendedData[(int)uVar23].worldOrigin ==
-              *(longlong *)&pHVar2->worldOrigin &&
-             (*(longlong *)((longlong)&ppVar19->headIconsExtendedData[(int)uVar23].worldOrigin + 8)
-              == CONCAT26(uStack_57a,CONCAT15(bVar17,*(undefined5 *)(local_5a0 + -5))))))))) {
-          if (0x1f < uVar23) {
+        if ((((pHVar19->entityNumber == iVar7) && (pHVar19->icon == uVar17)) &&
+            (lVar24._0_4_ = pHVar19->entityNumber, lVar24._4_4_ = pHVar19->icon,
+            lVar24 == CONCAT44(uVar17,iVar7))) &&
+           (((lVar10._0_4_ = pHVar19->flags, lVar10._4_4_ = pHVar19->naturalDistance,
+             lVar10 == CONCAT44((int)fVar2,fVar9) &&
+             (lVar11._0_4_ = pHVar19->maxDistance, lVar11._4_4_ = pHVar19->zOffset,
+             lVar11 == CONCAT44(fVar8,(int)fVar3))) &&
+            ((*(longlong *)&ps->headIconsExtendedData[(int)uVar21].worldOrigin ==
+              *(longlong *)&pHVar1->worldOrigin &&
+             (*(longlong *)((longlong)&ps->headIconsExtendedData[(int)uVar21].worldOrigin + 8) ==
+              CONCAT26(uStack_57a,CONCAT15(bVar16,*(undefined5 *)(local_5a0 + -5))))))))) {
+          if (0x1f < uVar21) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0xfb,
                                ASSERT_TYPE_ASSERT,
@@ -424,21 +424,21 @@ void __cdecl G_HeadIcons_Update(gentity_s *param_1)
                                "existingIconIndex doesn\'t index ARRAY_COUNT( psIconInUse )\n\t%i not in [0, %i)"
                               );
           }
-          local_58[(int)uVar23] = '\x01';
+          local_58[(int)uVar21] = '\x01';
           goto LAB_140a42345;
         }
-        uVar23 = uVar23 + 1;
-        pHVar21 = pHVar21 + 1;
-      } while (uVar23 < 0x20);
-      if (uVar29 < 0x20) {
-        uVar29 = uVar29 + 1;
-        *puVar28 = CONCAT44(uVar18,iVar8);
-        puVar28[1] = CONCAT44((int)fVar3,fVar10);
-        HVar6.renderInMap = bVar17;
-        HVar6._14_2_ = uStack_57a;
-        puVar28[2] = CONCAT44(fVar9,(int)fVar4);
-        puVar28 = puVar28 + 3;
-        *local_590 = HVar6;
+        uVar21 = uVar21 + 1;
+        pHVar19 = pHVar19 + 1;
+      } while (uVar21 < 0x20);
+      if (uVar27 < 0x20) {
+        uVar27 = uVar27 + 1;
+        *puVar26 = CONCAT44(uVar17,iVar7);
+        puVar26[1] = CONCAT44((int)fVar2,fVar9);
+        HVar5.renderInMap = bVar16;
+        HVar5._14_2_ = uStack_57a;
+        puVar26[2] = CONCAT44(fVar8,(int)fVar3);
+        puVar26 = puVar26 + 3;
+        *local_590 = HVar5;
         local_590 = local_590 + 1;
       }
       else {
@@ -447,58 +447,58 @@ void __cdecl G_HeadIcons_Update(gentity_s *param_1)
     }
 LAB_140a42345:
     local_5a0 = local_5a0 + 0x10;
-    pfVar24 = pfVar24 + 0x13;
-    lVar20 = lVar20 + -1;
-  } while (lVar20 != 0);
-  uVar18 = 0;
-  if (0 < (longlong)(int)uVar29) {
-    lVar26 = 0;
-    puVar28 = local_358;
-    lVar20 = 0;
-    pHVar27 = local_558;
+    pfVar22 = pfVar22 + 0x13;
+    lVar18 = lVar18 + -1;
+  } while (lVar18 != 0);
+  uVar17 = 0;
+  if (0 < (longlong)(int)uVar27) {
+    lVar24 = 0;
+    puVar26 = local_358;
+    lVar18 = 0;
+    pHVar25 = local_558;
 joined_r0x000140a4239e:
     do {
-      if (uVar18 < 0x20) {
-        if (local_58[lVar20] != '\0') {
-          uVar18 = uVar18 + 1;
-          lVar20 = lVar20 + 1;
+      if (uVar17 < 0x20) {
+        if (local_58[lVar18] != '\0') {
+          uVar17 = uVar17 + 1;
+          lVar18 = lVar18 + 1;
           goto joined_r0x000140a4239e;
         }
-        uVar13 = *puVar28;
-        uVar14 = puVar28[1];
-        uVar5 = puVar28[2];
-        local_58[lVar20] = '\x01';
-        pHVar21 = ppVar19->headIcons + lVar20;
-        pHVar21->entityNumber = (int)uVar13;
-        pHVar21->icon = (int)((ulonglong)uVar13 >> 0x20);
-        pHVar21->flags = (int)uVar14;
-        pHVar21->naturalDistance = (int)((ulonglong)uVar14 >> 0x20);
-        HVar6 = *pHVar27;
-        ppVar19->headIcons[lVar20].maxDistance = (int)uVar5;
-        ppVar19->headIcons[lVar20].zOffset = (int)((ulonglong)uVar5 >> 0x20);
-        ppVar19->headIconsExtendedData[lVar20] = HVar6;
+        uVar12 = *puVar26;
+        uVar13 = puVar26[1];
+        uVar4 = puVar26[2];
+        local_58[lVar18] = '\x01';
+        pHVar19 = ps->headIcons + lVar18;
+        pHVar19->entityNumber = (int)uVar12;
+        pHVar19->icon = (int)((ulonglong)uVar12 >> 0x20);
+        pHVar19->flags = (int)uVar13;
+        pHVar19->naturalDistance = (int)((ulonglong)uVar13 >> 0x20);
+        HVar5 = *pHVar25;
+        ps->headIcons[lVar18].maxDistance = (int)uVar4;
+        ps->headIcons[lVar18].zOffset = (int)((ulonglong)uVar4 >> 0x20);
+        ps->headIconsExtendedData[lVar18] = HVar5;
       }
-      if (uVar18 == 0x20) {
+      if (uVar17 == 0x20) {
         Com_PrintWarning(0xf,"G_HeadIcons_Update: Can\'t add new icon, list is full for player %i\n"
                         );
         goto LAB_140a4243e;
       }
-      lVar26 = lVar26 + 1;
-      puVar28 = puVar28 + 3;
-      pHVar27 = pHVar27 + 1;
-    } while (lVar26 < (int)uVar29);
-    if (0x1f < uVar18) goto LAB_140a4243e;
+      lVar24 = lVar24 + 1;
+      puVar26 = puVar26 + 3;
+      pHVar25 = pHVar25 + 1;
+    } while (lVar24 < (int)uVar27);
+    if (0x1f < uVar17) goto LAB_140a4243e;
   }
-  pcVar22 = local_58 + (int)uVar18;
-  pHVar25 = &ppVar19->headIcons[(int)uVar18].flags;
+  pcVar20 = local_58 + (int)uVar17;
+  pHVar23 = &ps->headIcons[(int)uVar17].flags;
   do {
-    if (*pcVar22 == '\0') {
-      *pHVar25 = NONE;
+    if (*pcVar20 == '\0') {
+      *pHVar23 = NONE;
     }
-    uVar18 = uVar18 + 1;
-    pcVar22 = pcVar22 + 1;
-    pHVar25 = pHVar25 + 6;
-  } while (uVar18 < 0x20);
+    uVar17 = uVar17 + 1;
+    pcVar20 = pcVar20 + 1;
+    pHVar23 = pHVar23 + 6;
+  } while (uVar17 < 0x20);
 LAB_140a4243e:
   Sys_ProfEndNamedEvent();
   return;
@@ -510,7 +510,7 @@ LAB_140a4243e:
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Com_Teams_TeamFromString(scr_string_t param_1,team_t *param_2)
+bool __cdecl Com_Teams_TeamFromString(scr_string_t team,team_t *outTeam)
 
 {
   bool bVar1;
@@ -523,15 +523,15 @@ bool __cdecl Com_Teams_TeamFromString(scr_string_t param_1,team_t *param_2)
     ppsVar2 = S_TEAMS_SP_SCR_STRINGS;
     do {
       ppsVar2 = ppsVar2 + 1;
-      if (param_1 == **ppsVar2) {
-        *(undefined4 *)param_2 = uVar3;
+      if (team == **ppsVar2) {
+        *(undefined4 *)outTeam = uVar3;
         return true;
       }
       uVar3 = uVar3 + TEAM_AXIS;
     } while ((uint)uVar3 < TEAM_DEAD);
   }
   else {
-    if (param_1 == scr_const.freelook) {
+    if (team == scr_const.freelook) {
       bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
       if (bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -540,32 +540,32 @@ bool __cdecl Com_Teams_TeamFromString(scr_string_t param_1,team_t *param_2)
                            "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ))"
                            ,"%s\n\tFreeLook is MP only");
       }
-      param_2[0] = TEAM_MP_NUM_TEAMS;
-      param_2[1] = TEAM_BAD;
-      param_2[2] = TEAM_BAD;
-      param_2[3] = TEAM_BAD;
+      outTeam[0] = TEAM_MP_NUM_TEAMS;
+      outTeam[1] = TEAM_BAD;
+      outTeam[2] = TEAM_BAD;
+      outTeam[3] = TEAM_BAD;
       return true;
     }
     uVar3 = TEAM_BAD;
     ppsVar2 = S_TEAMS_MP_SCR_STRINGS;
     do {
-      if (param_1 == **ppsVar2) {
-        *(undefined4 *)param_2 = uVar3;
+      if (team == **ppsVar2) {
+        *(undefined4 *)outTeam = uVar3;
         return true;
       }
       uVar3 = uVar3 + TEAM_AXIS;
       ppsVar2 = ppsVar2 + 1;
     } while ((uint)uVar3 < TEAM_MP_NUM_TEAMS);
-    if ((param_1 == scr_const.none) || (param_1 == scr_const.neutral)) goto LAB_140a41799;
+    if ((team == scr_const.none) || (team == scr_const.neutral)) goto LAB_140a41799;
   }
-  if (param_1 != scr_const.only_sky) {
+  if (team != scr_const.only_sky) {
     return false;
   }
 LAB_140a41799:
-  param_2[0] = TEAM_BAD;
-  param_2[1] = TEAM_BAD;
-  param_2[2] = TEAM_BAD;
-  param_2[3] = TEAM_BAD;
+  outTeam[0] = TEAM_BAD;
+  outTeam[1] = TEAM_BAD;
+  outTeam[2] = TEAM_BAD;
+  outTeam[3] = TEAM_BAD;
   return true;
 }
 
@@ -602,19 +602,19 @@ LAB_140a41799:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-HeadIcon * __cdecl G_HeadIcon_Get(int param_1)
+HeadIcon * __cdecl G_HeadIcon_Get(int iconIndex)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
-  uint uVar3;
+  scrContext_t *scrContext;
+  uint uVar2;
   
   bVar1 = Com_GameMode_SupportsFeature(IW8_POST_SHIP_LARGER_HEAD_ICON_COUNT);
-  uVar3 = 0x100;
+  uVar2 = 0x100;
   if (bVar1) {
-    uVar3 = 0x400;
+    uVar2 = 0x400;
   }
-  if (uVar3 <= (uint)param_1) {
+  if (uVar2 <= (uint)iconIndex) {
     Com_GameMode_SupportsFeature(IW8_POST_SHIP_LARGER_HEAD_ICON_COUNT);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x14a,
@@ -622,16 +622,16 @@ HeadIcon * __cdecl G_HeadIcon_Get(int param_1)
                        "(unsigned)( iconIndex ) < (unsigned)( G_HeadIcon_GetMaxCount() )",
                        "iconIndex doesn\'t index G_HeadIcon_GetMaxCount()\n\t%i not in [0, %i)");
   }
-  if (level.headIcons + param_1 == (HeadIcon *)0x0) {
+  if (level.headIcons + iconIndex == (HeadIcon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",
-                       param_1 * 0x4c + 0x4a647c8d,ASSERT_TYPE_ASSERT,"(headIcon)","%s");
+                       iconIndex * 0x4c + 0x4a647c8d,ASSERT_TYPE_ASSERT,"(headIcon)","%s");
   }
-  if ((level.headIcons[param_1].flags & ALLOCATED) == NONE) {
-    psVar2 = ScriptContext_Server();
-    Scr_Error(COM_ERR_5275,psVar2,"Attempted to access an invalid head icon slot.\n");
+  if ((level.headIcons[iconIndex].flags & ALLOCATED) == NONE) {
+    scrContext = ScriptContext_Server();
+    Scr_Error(COM_ERR_5275,scrContext,"Attempted to access an invalid head icon slot.\n");
   }
-  return level.headIcons + param_1;
+  return level.headIcons + iconIndex;
 }
 
 
@@ -667,21 +667,21 @@ HeadIcon * __cdecl G_HeadIcon_Get(int param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-HeadIconExtendedData * __cdecl G_HeadIcon_GetExtendedData(int param_1)
+HeadIconExtendedData * __cdecl G_HeadIcon_GetExtendedData(int iconIndex)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
-  uint uVar3;
-  longlong lVar4;
+  scrContext_t *scrContext;
+  uint uVar2;
+  longlong lVar3;
   
-  lVar4 = (longlong)param_1;
+  lVar3 = (longlong)iconIndex;
   bVar1 = Com_GameMode_SupportsFeature(IW8_POST_SHIP_LARGER_HEAD_ICON_COUNT);
-  uVar3 = 0x100;
+  uVar2 = 0x100;
   if (bVar1) {
-    uVar3 = 0x400;
+    uVar2 = 0x400;
   }
-  if (uVar3 <= (uint)param_1) {
+  if (uVar2 <= (uint)iconIndex) {
     Com_GameMode_SupportsFeature(IW8_POST_SHIP_LARGER_HEAD_ICON_COUNT);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x158,
@@ -689,16 +689,16 @@ HeadIconExtendedData * __cdecl G_HeadIcon_GetExtendedData(int param_1)
                        "(unsigned)( iconIndex ) < (unsigned)( G_HeadIcon_GetMaxCount() )",
                        "iconIndex doesn\'t index G_HeadIcon_GetMaxCount()\n\t%i not in [0, %i)");
   }
-  if (lVar4 * 0x4c == -0x14a647c30) {
+  if (lVar3 * 0x4c == -0x14a647c30) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(headIcon)","%s");
   }
-  if ((level.headIcons[lVar4].flags & ALLOCATED) == NONE) {
-    psVar2 = ScriptContext_Server();
-    Scr_Error(COM_ERR_6442,psVar2,"Attempted to access an invalid head icon slot.\n");
+  if ((level.headIcons[lVar3].flags & ALLOCATED) == NONE) {
+    scrContext = ScriptContext_Server();
+    Scr_Error(COM_ERR_6442,scrContext,"Attempted to access an invalid head icon slot.\n");
   }
-  return level.headIconExtendedData + lVar4;
+  return level.headIconExtendedData + lVar3;
 }
 
 
@@ -737,7 +737,8 @@ HeadIconExtendedData * __cdecl G_HeadIcon_GetExtendedData(int param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-ScrCmd_CreateHeadIcon_Common(scrContext_t *param_1,int param_2,bool param_3,vec3_t *param_4)
+ScrCmd_CreateHeadIcon_Common
+          (scrContext_t *scrContext,int entityNum,bool hasWorldOrigin,vec3_t *worldOrigin)
 
 {
   bool bVar1;
@@ -746,8 +747,8 @@ ScrCmd_CreateHeadIcon_Common(scrContext_t *param_1,int param_2,bool param_3,vec3
   longlong lVar4;
   longlong lVar5;
   ulonglong uVar6;
-  int iVar7;
-  ulonglong uVar8;
+  int iconIndex;
+  ulonglong uVar7;
   
   bVar1 = Com_GameMode_SupportsFeature(IW8_POST_SHIP_LARGER_HEAD_ICON_COUNT);
   lVar4 = 0x14a647c30;
@@ -756,40 +757,40 @@ ScrCmd_CreateHeadIcon_Common(scrContext_t *param_1,int param_2,bool param_3,vec3
     lVar5 = 0x400;
   }
   uVar6 = 0;
-  uVar8 = uVar6;
+  uVar7 = uVar6;
   while( true ) {
-    iVar7 = (int)uVar8;
+    iconIndex = (int)uVar7;
     if (lVar4 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x5d,
                          ASSERT_TYPE_ASSERT,"(headIcon)","%s");
     }
     if ((*(byte *)(lVar4 + 0x18) & 1) == 0) break;
-    uVar8 = (ulonglong)(iVar7 + 1);
+    uVar7 = (ulonglong)(iconIndex + 1);
     uVar6 = uVar6 + 1;
     lVar4 = lVar4 + 0x4c;
     if (lVar5 <= (longlong)uVar6) {
-      iVar7 = -1;
+      iconIndex = -1;
 LAB_140a42974:
-      Scr_AddInt(param_1,iVar7);
+      Scr_AddInt(scrContext,iconIndex);
       return;
     }
   }
   *(uint *)(lVar4 + 0x18) = *(uint *)(lVar4 + 0x18) | 1;
-  if (iVar7 != -1) {
-    pHVar2 = G_HeadIcon_Get(iVar7);
-    pHVar2->entityNumber = param_2;
+  if (iconIndex != -1) {
+    pHVar2 = G_HeadIcon_Get(iconIndex);
+    pHVar2->entityNumber = entityNum;
     pHVar2->ownerClient = -1;
     bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     pHVar2->naturalDistance = 250.0;
     pHVar2->maxDistance = 1000.0;
     *(uint *)&pHVar2->ownerTeam = -(uint)bVar1 & 4;
-    pHVar3 = G_HeadIcon_GetExtendedData(iVar7);
-    pHVar3->hasWorldOrigin = param_3;
+    pHVar3 = G_HeadIcon_GetExtendedData(iconIndex);
+    pHVar3->hasWorldOrigin = hasWorldOrigin;
     pHVar3->renderInMap = false;
-    (pHVar3->worldOrigin).v[0] = param_4->v[0];
-    (pHVar3->worldOrigin).v[1] = param_4->v[1];
-    (pHVar3->worldOrigin).v[2] = param_4->v[2];
+    (pHVar3->worldOrigin).v[0] = worldOrigin->v[0];
+    (pHVar3->worldOrigin).v[1] = worldOrigin->v[1];
+    (pHVar3->worldOrigin).v[2] = worldOrigin->v[2];
     s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
     s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
     s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -820,13 +821,13 @@ LAB_140a42974:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_CreateHeadIcon(scrContext_t *param_1)
+void __cdecl ScrCmd_CreateHeadIcon(scrContext_t *scrContext)
 
 {
   gentity_s *pgVar1;
   
   pgVar1 = GScr_GetEntity(0);
-  ScrCmd_CreateHeadIcon_Common(param_1,(int)(pgVar1->s).number,false,&vec3_origin);
+  ScrCmd_CreateHeadIcon_Common(scrContext,(int)(pgVar1->s).number,false,&vec3_origin);
   return;
 }
 
@@ -842,7 +843,7 @@ void __cdecl ScrCmd_CreateHeadIcon(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrCmd_CreateHeadIconAtOrigin(scrContext_t *param_1)
+void __cdecl ScrCmd_CreateHeadIconAtOrigin(scrContext_t *scrContext)
 
 {
   undefined1 auStack_48 [32];
@@ -850,8 +851,8 @@ void __cdecl ScrCmd_CreateHeadIconAtOrigin(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  Scr_GetVector(param_1,0,&local_28);
-  ScrCmd_CreateHeadIcon_Common(param_1,0x7ff,true,&local_28);
+  Scr_GetVector(scrContext,0,&local_28);
+  ScrCmd_CreateHeadIcon_Common(scrContext,0x7ff,true,&local_28);
   return;
 }
 
@@ -868,36 +869,36 @@ void __cdecl ScrCmd_CreateHeadIconAtOrigin(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_DeleteHeadIcon(scrContext_t *param_1)
+void __cdecl ScrCmd_DeleteHeadIcon(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  HeadIconExtendedData *pHVar2;
-  HeadIcon *pHVar3;
+  int iconIndex;
+  HeadIconExtendedData *pHVar1;
+  HeadIcon *pHVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  pHVar2 = G_HeadIcon_GetExtendedData(iVar1);
-  *(undefined8 *)&pHVar2->worldOrigin = 0;
-  *(undefined8 *)((longlong)&pHVar2->worldOrigin + 8) = 0;
-  pHVar3 = G_HeadIcon_Get(iVar1);
-  pHVar3->entityNumber = 0;
-  pHVar3->ownerTeam = TEAM_BAD;
-  *(undefined3 *)&pHVar3->field_0x5 = 0;
-  pHVar3->ownerClient = 0;
-  pHVar3->friendlyIcon = 0;
-  pHVar3->enemyIcon = 0;
-  pHVar3->neutralIcon = 0;
-  pHVar3->flags = NONE;
-  pHVar3->naturalDistance = 0.0;
-  pHVar3->maxDistance = 0.0;
-  pHVar3->zOffset = 0;
-  *(undefined8 *)&(pHVar3->visData).mask = 0;
-  *(undefined8 *)&(pHVar3->visData).mask.field_0x8 = 0;
-  *(undefined8 *)&(pHVar3->visData).mask.field_0x10 = 0;
-  *(undefined8 *)&(pHVar3->visData).mask.field_0x18 = 0;
-  (pHVar3->visData).invert = false;
-  (pHVar3->visData).mode = BINARY;
-  *(undefined2 *)&(pHVar3->visData).field_0x22 = 0;
+  iconIndex = Scr_GetInt(scrContext,0);
+  pHVar1 = G_HeadIcon_GetExtendedData(iconIndex);
+  *(undefined8 *)&pHVar1->worldOrigin = 0;
+  *(undefined8 *)((longlong)&pHVar1->worldOrigin + 8) = 0;
+  pHVar2 = G_HeadIcon_Get(iconIndex);
+  pHVar2->entityNumber = 0;
+  pHVar2->ownerTeam = TEAM_BAD;
+  *(undefined3 *)&pHVar2->field_0x5 = 0;
+  pHVar2->ownerClient = 0;
+  pHVar2->friendlyIcon = 0;
+  pHVar2->enemyIcon = 0;
+  pHVar2->neutralIcon = 0;
+  pHVar2->flags = NONE;
+  pHVar2->naturalDistance = 0.0;
+  pHVar2->maxDistance = 0.0;
+  pHVar2->zOffset = 0;
+  *(undefined8 *)&(pHVar2->visData).mask = 0;
+  *(undefined8 *)&(pHVar2->visData).mask.field_0x8 = 0;
+  *(undefined8 *)&(pHVar2->visData).mask.field_0x10 = 0;
+  *(undefined8 *)&(pHVar2->visData).mask.field_0x18 = 0;
+  (pHVar2->visData).invert = false;
+  (pHVar2->visData).mode = BINARY;
+  *(undefined2 *)&(pHVar2->visData).field_0x22 = 0;
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -919,28 +920,28 @@ void __cdecl ScrCmd_DeleteHeadIcon(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetHeadIconImage(scrContext_t *param_1)
+void __cdecl ScrCmd_SetHeadIconImage(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  char *pcVar3;
-  HeadIcon *pHVar4;
+  int iconIndex;
+  char *pcVar2;
+  HeadIcon *pHVar3;
   uint local_res10 [2];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  pcVar3 = Scr_GetString(param_1,1);
-  pHVar4 = G_HeadIcon_Get(iVar2);
-  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_HEADICON,pcVar3,local_res10);
+  iconIndex = Scr_GetInt(scrContext,0);
+  pcVar2 = Scr_GetString(scrContext,1);
+  pHVar3 = G_HeadIcon_Get(iconIndex);
+  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_HEADICON,pcVar2,local_res10);
   if (!bVar1) {
-    pcVar3 = va(
+    pcVar2 = va(
                "\'%s\' is not a valid head icon image. Please make sure it is included as precache_headicon in zone_source."
                );
-    Scr_Error(COM_ERR_5276,param_1,pcVar3);
+    Scr_Error(COM_ERR_5276,scrContext,pcVar2);
   }
-  pHVar4->friendlyIcon = local_res10[0];
-  pHVar4->enemyIcon = local_res10[0];
-  pHVar4->neutralIcon = local_res10[0];
+  pHVar3->friendlyIcon = local_res10[0];
+  pHVar3->enemyIcon = local_res10[0];
+  pHVar3->neutralIcon = local_res10[0];
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -962,26 +963,26 @@ void __cdecl ScrCmd_SetHeadIconImage(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetHeadIconFriendlyImage(scrContext_t *param_1)
+void __cdecl ScrCmd_SetHeadIconFriendlyImage(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  char *pcVar3;
-  HeadIcon *pHVar4;
+  int iconIndex;
+  char *pcVar2;
+  HeadIcon *pHVar3;
   uint local_res10 [2];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  pcVar3 = Scr_GetString(param_1,1);
-  pHVar4 = G_HeadIcon_Get(iVar2);
-  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_HEADICON,pcVar3,local_res10);
+  iconIndex = Scr_GetInt(scrContext,0);
+  pcVar2 = Scr_GetString(scrContext,1);
+  pHVar3 = G_HeadIcon_Get(iconIndex);
+  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_HEADICON,pcVar2,local_res10);
   if (!bVar1) {
-    pcVar3 = va(
+    pcVar2 = va(
                "\'%s\' is not a valid head icon image. Please make sure it is included as precache_headicon in zone_source."
                );
-    Scr_Error(COM_ERR_5277,param_1,pcVar3);
+    Scr_Error(COM_ERR_5277,scrContext,pcVar2);
   }
-  pHVar4->friendlyIcon = local_res10[0];
+  pHVar3->friendlyIcon = local_res10[0];
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -1003,26 +1004,26 @@ void __cdecl ScrCmd_SetHeadIconFriendlyImage(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetHeadIconEnemyImage(scrContext_t *param_1)
+void __cdecl ScrCmd_SetHeadIconEnemyImage(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  char *pcVar3;
-  HeadIcon *pHVar4;
+  int iconIndex;
+  char *pcVar2;
+  HeadIcon *pHVar3;
   uint local_res10 [2];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  pcVar3 = Scr_GetString(param_1,1);
-  pHVar4 = G_HeadIcon_Get(iVar2);
-  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_HEADICON,pcVar3,local_res10);
+  iconIndex = Scr_GetInt(scrContext,0);
+  pcVar2 = Scr_GetString(scrContext,1);
+  pHVar3 = G_HeadIcon_Get(iconIndex);
+  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_HEADICON,pcVar2,local_res10);
   if (!bVar1) {
-    pcVar3 = va(
+    pcVar2 = va(
                "\'%s\' is not a valid head icon image. Please make sure it is included as precache_headicon in zone_source."
                );
-    Scr_Error(COM_ERR_5278,param_1,pcVar3);
+    Scr_Error(COM_ERR_5278,scrContext,pcVar2);
   }
-  pHVar4->enemyIcon = local_res10[0];
+  pHVar3->enemyIcon = local_res10[0];
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -1044,26 +1045,26 @@ void __cdecl ScrCmd_SetHeadIconEnemyImage(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetHeadIconNeutralImage(scrContext_t *param_1)
+void __cdecl ScrCmd_SetHeadIconNeutralImage(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  char *pcVar3;
-  HeadIcon *pHVar4;
+  int iconIndex;
+  char *pcVar2;
+  HeadIcon *pHVar3;
   uint local_res10 [2];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  pcVar3 = Scr_GetString(param_1,1);
-  pHVar4 = G_HeadIcon_Get(iVar2);
-  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_HEADICON,pcVar3,local_res10);
+  iconIndex = Scr_GetInt(scrContext,0);
+  pcVar2 = Scr_GetString(scrContext,1);
+  pHVar3 = G_HeadIcon_Get(iconIndex);
+  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_HEADICON,pcVar2,local_res10);
   if (!bVar1) {
-    pcVar3 = va(
+    pcVar2 = va(
                "\'%s\' is not a valid head icon image. Please make sure it is included as precache_headicon in zone_source."
                );
-    Scr_Error(COM_ERR_5279,param_1,pcVar3);
+    Scr_Error(COM_ERR_5279,scrContext,pcVar2);
   }
-  pHVar4->neutralIcon = local_res10[0];
+  pHVar3->neutralIcon = local_res10[0];
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -1095,7 +1096,7 @@ void __cdecl ScrCmd_SetHeadIconNeutralImage(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetHeadIconOwner(scrContext_t *param_1)
+void __cdecl ScrCmd_SetHeadIconOwner(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
@@ -1103,16 +1104,16 @@ void __cdecl ScrCmd_SetHeadIconOwner(scrContext_t *param_1)
   HeadIcon *pHVar3;
   gentity_s *pgVar4;
   
-  iVar2 = Scr_GetInt(param_1,0);
+  iVar2 = Scr_GetInt(scrContext,0);
   pHVar3 = G_HeadIcon_Get(iVar2);
-  VVar1 = Scr_GetType(param_1,1);
+  VVar1 = Scr_GetType(scrContext,1);
   if (VVar1 == VAR_UNDEFINED) {
     iVar2 = -1;
   }
   else {
     pgVar4 = GScr_GetEntity(1);
     if ((pgVar4->client == (gclient_s *)0x0) && (pgVar4->agent == (gagent_s *)0x0)) {
-      Scr_Error(COM_ERR_5280,param_1,"Entity must be a player or a bot.");
+      Scr_Error(COM_ERR_5280,scrContext,"Entity must be a player or a bot.");
     }
     iVar2 = (pgVar4->s).clientNum;
   }
@@ -1137,30 +1138,30 @@ void __cdecl ScrCmd_SetHeadIconOwner(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetHeadIconTeam(scrContext_t *param_1)
+void __cdecl ScrCmd_SetHeadIconTeam(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   bool bVar2;
-  int iVar3;
-  scr_string_t sVar4;
-  HeadIcon *pHVar5;
-  char *pcVar6;
+  int iconIndex;
+  scr_string_t team;
+  HeadIcon *pHVar3;
+  char *error;
   
-  iVar3 = Scr_GetInt(param_1,0);
-  pHVar5 = G_HeadIcon_Get(iVar3);
-  VVar1 = Scr_GetType(param_1,1);
+  iconIndex = Scr_GetInt(scrContext,0);
+  pHVar3 = G_HeadIcon_Get(iconIndex);
+  VVar1 = Scr_GetType(scrContext,1);
   if (VVar1 == VAR_UNDEFINED) {
     bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-    *(uint *)&pHVar5->ownerTeam = -(uint)bVar2 & 4;
+    *(uint *)&pHVar3->ownerTeam = -(uint)bVar2 & 4;
   }
   else {
-    sVar4 = Scr_GetConstString(param_1,1);
-    bVar2 = Com_Teams_TeamFromString(sVar4,&pHVar5->ownerTeam);
+    team = Scr_GetConstString(scrContext,1);
+    bVar2 = Com_Teams_TeamFromString(team,&pHVar3->ownerTeam);
     if (!bVar2) {
-      SL_ConvertToString(sVar4);
-      pcVar6 = va("unknown team \'%s\'");
-      Scr_Error(COM_ERR_5281,param_1,pcVar6);
+      SL_ConvertToString(team);
+      error = va("unknown team \'%s\'");
+      Scr_Error(COM_ERR_5281,scrContext,error);
       return;
     }
   }
@@ -1184,24 +1185,24 @@ void __cdecl ScrCmd_SetHeadIconTeam(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetHeadIconNaturalDistance(scrContext_t *param_1)
+void __cdecl ScrCmd_SetHeadIconNaturalDistance(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  HeadIcon *pHVar2;
-  float fVar3;
+  int iconIndex;
+  HeadIcon *pHVar1;
+  float fVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  fVar3 = Scr_GetFloat(param_1,1);
+  iconIndex = Scr_GetInt(scrContext,0);
+  fVar2 = Scr_GetFloat(scrContext,1);
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._24_4_ = 0xffffffff;
-  pHVar2 = G_HeadIcon_Get(iVar1);
-  pHVar2->naturalDistance = fVar3;
-  if (32000.0 < fVar3) {
-    pHVar2->naturalDistance = 32000.0;
-    Scr_Error(COM_ERR_5282,param_1,
+  pHVar1 = G_HeadIcon_Get(iconIndex);
+  pHVar1->naturalDistance = fVar2;
+  if (32000.0 < fVar2) {
+    pHVar1->naturalDistance = 32000.0;
+    Scr_Error(COM_ERR_5282,scrContext,
               "SetHeadIconNaturalDistance( index, distance ) should be called with a distance < 32000\n"
              );
   }
@@ -1221,24 +1222,24 @@ void __cdecl ScrCmd_SetHeadIconNaturalDistance(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetHeadIconMaxDistance(scrContext_t *param_1)
+void __cdecl ScrCmd_SetHeadIconMaxDistance(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  HeadIcon *pHVar2;
-  float fVar3;
+  int iconIndex;
+  HeadIcon *pHVar1;
+  float fVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  fVar3 = Scr_GetFloat(param_1,1);
+  iconIndex = Scr_GetInt(scrContext,0);
+  fVar2 = Scr_GetFloat(scrContext,1);
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._24_4_ = 0xffffffff;
-  pHVar2 = G_HeadIcon_Get(iVar1);
-  pHVar2->maxDistance = fVar3;
-  if (32000.0 < fVar3) {
-    pHVar2->maxDistance = 32000.0;
-    Scr_Error(COM_ERR_5283,param_1,
+  pHVar1 = G_HeadIcon_Get(iconIndex);
+  pHVar1->maxDistance = fVar2;
+  if (32000.0 < fVar2) {
+    pHVar1->maxDistance = 32000.0;
+    Scr_Error(COM_ERR_5283,scrContext,
               "SetHeadIconMaxDistance( index, distance ) should be called with a distance < 32000\n"
              );
   }
@@ -1258,31 +1259,31 @@ void __cdecl ScrCmd_SetHeadIconMaxDistance(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetHeadIconDrawThroughGeo(scrContext_t *param_1)
+void __cdecl ScrCmd_SetHeadIconDrawThroughGeo(scrContext_t *scrContext)
 
 {
+  int iconIndex;
   int iVar1;
-  int iVar2;
-  HeadIcon *pHVar3;
+  HeadIcon *pHVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  iVar2 = Scr_GetInt(param_1,1);
-  pHVar3 = G_HeadIcon_Get(iVar1);
-  if (iVar2 == 0) {
-    if (pHVar3 == (HeadIcon *)0x0) {
+  iconIndex = Scr_GetInt(scrContext,0);
+  iVar1 = Scr_GetInt(scrContext,1);
+  pHVar2 = G_HeadIcon_Get(iconIndex);
+  if (iVar1 == 0) {
+    if (pHVar2 == (HeadIcon *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x4f,
                          ASSERT_TYPE_ASSERT,"(headIcon)","%s");
     }
-    pHVar3->flags = pHVar3->flags | HIDE_THROUGH_OBSTACLES;
+    pHVar2->flags = pHVar2->flags | HIDE_THROUGH_OBSTACLES;
   }
   else {
-    if (pHVar3 == (HeadIcon *)0x0) {
+    if (pHVar2 == (HeadIcon *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x56,
                          ASSERT_TYPE_ASSERT,"(headIcon)","%s");
     }
-    pHVar3->flags = pHVar3->flags & ~HIDE_THROUGH_OBSTACLES;
+    pHVar2->flags = pHVar2->flags & ~HIDE_THROUGH_OBSTACLES;
   }
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
@@ -1304,31 +1305,31 @@ void __cdecl ScrCmd_SetHeadIconDrawThroughGeo(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetHeadIconSnapToEdges(scrContext_t *param_1)
+void __cdecl ScrCmd_SetHeadIconSnapToEdges(scrContext_t *scrContext)
 
 {
+  int iconIndex;
   int iVar1;
-  int iVar2;
-  HeadIcon *pHVar3;
+  HeadIcon *pHVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  iVar2 = Scr_GetInt(param_1,1);
-  pHVar3 = G_HeadIcon_Get(iVar1);
-  if (iVar2 == 0) {
-    if (pHVar3 == (HeadIcon *)0x0) {
+  iconIndex = Scr_GetInt(scrContext,0);
+  iVar1 = Scr_GetInt(scrContext,1);
+  pHVar2 = G_HeadIcon_Get(iconIndex);
+  if (iVar1 == 0) {
+    if (pHVar2 == (HeadIcon *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x56,
                          ASSERT_TYPE_ASSERT,"(headIcon)","%s");
     }
-    pHVar3->flags = pHVar3->flags & ~SNAP_TO_EDGES;
+    pHVar2->flags = pHVar2->flags & ~SNAP_TO_EDGES;
   }
   else {
-    if (pHVar3 == (HeadIcon *)0x0) {
+    if (pHVar2 == (HeadIcon *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_head_icons.cpp",0x4f,
                          ASSERT_TYPE_ASSERT,"(headIcon)","%s");
     }
-    pHVar3->flags = pHVar3->flags | SNAP_TO_EDGES;
+    pHVar2->flags = pHVar2->flags | SNAP_TO_EDGES;
   }
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
@@ -1349,17 +1350,17 @@ void __cdecl ScrCmd_SetHeadIconSnapToEdges(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetHeadIconDrawInMap(scrContext_t *param_1)
+void __cdecl ScrCmd_SetHeadIconDrawInMap(scrContext_t *scrContext)
 
 {
+  int iconIndex;
   int iVar1;
-  int iVar2;
-  HeadIconExtendedData *pHVar3;
+  HeadIconExtendedData *pHVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  iVar2 = Scr_GetInt(param_1,1);
-  pHVar3 = G_HeadIcon_GetExtendedData(iVar1);
-  pHVar3->renderInMap = iVar2 != 0;
+  iconIndex = Scr_GetInt(scrContext,0);
+  iVar1 = Scr_GetInt(scrContext,1);
+  pHVar2 = G_HeadIcon_GetExtendedData(iconIndex);
+  pHVar2->renderInMap = iVar1 != 0;
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -1380,17 +1381,17 @@ void __cdecl ScrCmd_SetHeadIconDrawInMap(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetHeadIconZOffset(scrContext_t *param_1)
+void __cdecl ScrCmd_SetHeadIconZOffset(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  HeadIcon *pHVar2;
-  float fVar3;
+  int iconIndex;
+  HeadIcon *pHVar1;
+  float fVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  fVar3 = Scr_GetFloat(param_1,1);
-  pHVar2 = G_HeadIcon_Get(iVar1);
-  pHVar2->zOffset = (int)fVar3;
+  iconIndex = Scr_GetInt(scrContext,0);
+  fVar2 = Scr_GetFloat(scrContext,1);
+  pHVar1 = G_HeadIcon_Get(iconIndex);
+  pHVar1->zOffset = (int)fVar2;
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -1422,20 +1423,20 @@ void __cdecl ScrCmd_SetHeadIconZOffset(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_AddClientToHeadIconMask(scrContext_t *param_1)
+void __cdecl ScrCmd_AddClientToHeadIconMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  HeadIcon *pHVar2;
-  gentity_s *pgVar3;
+  int iconIndex;
+  HeadIcon *pHVar1;
+  gentity_s *pgVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  pHVar2 = G_HeadIcon_Get(iVar1);
-  pgVar3 = GScr_GetEntity(1);
-  if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0)) {
-    Scr_Error(COM_ERR_5284,param_1,"Entity must be a player or a bot.");
+  iconIndex = Scr_GetInt(scrContext,0);
+  pHVar1 = G_HeadIcon_Get(iconIndex);
+  pgVar2 = GScr_GetEntity(1);
+  if ((pgVar2->client == (gclient_s *)0x0) && (pgVar2->agent == (gagent_s *)0x0)) {
+    Scr_Error(COM_ERR_5284,scrContext,"Entity must be a player or a bot.");
   }
-  G_PlayerMask_AddClient(&pHVar2->visData,(pgVar3->s).clientNum);
+  G_PlayerMask_AddClient(&pHVar1->visData,(pgVar2->s).clientNum);
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -1456,27 +1457,27 @@ void __cdecl ScrCmd_AddClientToHeadIconMask(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_AddTeamToHeadIconMask(scrContext_t *param_1)
+void __cdecl ScrCmd_AddTeamToHeadIconMask(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  HeadIcon *pHVar4;
-  char *pcVar5;
+  int iconIndex;
+  scr_string_t team;
+  HeadIcon *pHVar2;
+  char *error;
   team_t local_res10 [8];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  pHVar4 = G_HeadIcon_Get(iVar2);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = Com_Teams_TeamFromString(sVar3,local_res10);
+  iconIndex = Scr_GetInt(scrContext,0);
+  pHVar2 = G_HeadIcon_Get(iconIndex);
+  team = Scr_GetConstString(scrContext,1);
+  bVar1 = Com_Teams_TeamFromString(team,local_res10);
   if (!bVar1) {
-    SL_ConvertToString(sVar3);
-    pcVar5 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_5285,param_1,pcVar5);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_5285,scrContext,error);
     return;
   }
-  G_PlayerMask_AddTeam(&pHVar4->visData,local_res10[0]);
+  G_PlayerMask_AddTeam(&pHVar2->visData,local_res10[0]);
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -1508,20 +1509,20 @@ void __cdecl ScrCmd_AddTeamToHeadIconMask(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_RemoveClientFromHeadIconMask(scrContext_t *param_1)
+void __cdecl ScrCmd_RemoveClientFromHeadIconMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  HeadIcon *pHVar2;
-  gentity_s *pgVar3;
+  int iconIndex;
+  HeadIcon *pHVar1;
+  gentity_s *pgVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  pHVar2 = G_HeadIcon_Get(iVar1);
-  pgVar3 = GScr_GetEntity(1);
-  if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0)) {
-    Scr_Error(COM_ERR_5286,param_1,"Entity must be a player or a bot.");
+  iconIndex = Scr_GetInt(scrContext,0);
+  pHVar1 = G_HeadIcon_Get(iconIndex);
+  pgVar2 = GScr_GetEntity(1);
+  if ((pgVar2->client == (gclient_s *)0x0) && (pgVar2->agent == (gagent_s *)0x0)) {
+    Scr_Error(COM_ERR_5286,scrContext,"Entity must be a player or a bot.");
   }
-  G_PlayerMask_RemoveClient(&pHVar2->visData,(pgVar3->s).clientNum);
+  G_PlayerMask_RemoveClient(&pHVar1->visData,(pgVar2->s).clientNum);
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -1542,27 +1543,27 @@ void __cdecl ScrCmd_RemoveClientFromHeadIconMask(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_RemoveTeamFromHeadIconMask(scrContext_t *param_1)
+void __cdecl ScrCmd_RemoveTeamFromHeadIconMask(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  HeadIcon *pHVar4;
-  char *pcVar5;
+  int iconIndex;
+  scr_string_t team;
+  HeadIcon *pHVar2;
+  char *error;
   team_t local_res10 [8];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  pHVar4 = G_HeadIcon_Get(iVar2);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = Com_Teams_TeamFromString(sVar3,local_res10);
+  iconIndex = Scr_GetInt(scrContext,0);
+  pHVar2 = G_HeadIcon_Get(iconIndex);
+  team = Scr_GetConstString(scrContext,1);
+  bVar1 = Com_Teams_TeamFromString(team,local_res10);
   if (!bVar1) {
-    SL_ConvertToString(sVar3);
-    pcVar5 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_5287,param_1,pcVar5);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_5287,scrContext,error);
     return;
   }
-  G_PlayerMask_RemoveTeam(&pHVar4->visData,local_res10[0]);
+  G_PlayerMask_RemoveTeam(&pHVar2->visData,local_res10[0]);
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -1583,15 +1584,15 @@ void __cdecl ScrCmd_RemoveTeamFromHeadIconMask(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_ShowHeadIconToPlayersInMask(scrContext_t *param_1)
+void __cdecl ScrCmd_ShowHeadIconToPlayersInMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  HeadIcon *pHVar2;
+  int iconIndex;
+  HeadIcon *pHVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  pHVar2 = G_HeadIcon_Get(iVar1);
-  G_PlayerMask_SetInverted(&pHVar2->visData,false);
+  iconIndex = Scr_GetInt(scrContext,0);
+  pHVar1 = G_HeadIcon_Get(iconIndex);
+  G_PlayerMask_SetInverted(&pHVar1->visData,false);
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;
@@ -1612,15 +1613,15 @@ void __cdecl ScrCmd_ShowHeadIconToPlayersInMask(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_HideHeadIconFromPlayersInMask(scrContext_t *param_1)
+void __cdecl ScrCmd_HideHeadIconFromPlayersInMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  HeadIcon *pHVar2;
+  int iconIndex;
+  HeadIcon *pHVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  pHVar2 = G_HeadIcon_Get(iVar1);
-  G_PlayerMask_SetInverted(&pHVar2->visData,true);
+  iconIndex = Scr_GetInt(scrContext,0);
+  pHVar1 = G_HeadIcon_Get(iconIndex);
+  G_PlayerMask_SetInverted(&pHVar1->visData,true);
   s_headIcons_updateRequired._0_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._8_8_ = 0xffffffffffffffff;
   s_headIcons_updateRequired._16_8_ = 0xffffffffffffffff;

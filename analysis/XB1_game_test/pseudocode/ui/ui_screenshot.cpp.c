@@ -4,16 +4,15 @@
 
 uint __cdecl
 UI_GetOffsetForTextureCoords
-          (uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,uint param_6,
-          uint param_7)
+          (uint xPos,uint yPos,uint width,uint height,uint bytesPerPixel,uint pitch,uint linear)
 
 {
-  if (param_6 == 0) {
+  if (pitch == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_screenshot.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(pitch)","%s");
   }
-  return param_2 * param_6 + param_1 * param_5;
+  return yPos * pitch + xPos * bytesPerPixel;
 }
 
 
@@ -21,42 +20,41 @@ UI_GetOffsetForTextureCoords
 
 uint __cdecl
 UI_GetOffsetForTextureCoords
-          (uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,uint param_6,
-          uint param_7,void *param_8)
+          (uint xPos,uint yPos,uint width,uint height,uint bytesPerPixel,uint pitch,uint linear,
+          void *tp)
 
 {
-  if (param_6 == 0) {
+  if (pitch == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_screenshot.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(pitch)","%s");
   }
-  return param_2 * param_6 + param_1 * param_5;
+  return yPos * pitch + xPos * bytesPerPixel;
 }
 
 
 // 142789D10  UI_CopyRGBToOutputBuffer  (ui/ui_screenshot.cpp:155)
 
-void __cdecl UI_CopyRGBToOutputBuffer(uchar *param_1,uchar param_2,uchar param_3,uchar param_4)
+void __cdecl UI_CopyRGBToOutputBuffer(uchar *output,uchar r,uchar g,uchar b)
 
 {
-  param_1[3] = 0xff;
-  param_1[2] = param_4;
-  param_1[1] = param_3;
-  *param_1 = param_2;
+  output[3] = 0xff;
+  output[2] = b;
+  output[1] = g;
+  *output = r;
   return;
 }
 
 
 // 142789CF0  UI_CopyRGBAToOutputBuffer  (ui/ui_screenshot.cpp:171)
 
-void __cdecl
-UI_CopyRGBAToOutputBuffer(uchar *param_1,uchar param_2,uchar param_3,uchar param_4,uchar param_5)
+void __cdecl UI_CopyRGBAToOutputBuffer(uchar *output,uchar r,uchar g,uchar b,uchar a)
 
 {
-  param_1[3] = param_5;
-  param_1[2] = param_4;
-  param_1[1] = param_3;
-  *param_1 = param_2;
+  output[3] = a;
+  output[2] = b;
+  output[1] = g;
+  *output = r;
   return;
 }
 
@@ -74,7 +72,8 @@ UI_CopyRGBAToOutputBuffer(uchar *param_1,uchar param_2,uchar param_3,uchar param
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 bool __cdecl
-UI_JPEGDecompress(char *param_1,uchar *param_2,uint param_3,uchar *param_4,uint param_5)
+UI_JPEGDecompress(char *imageName,uchar *buffer,uint jpegSize,uchar *decompressBuffer,
+                 uint decompressSize)
 
 {
   int iVar1;
@@ -109,9 +108,9 @@ UI_JPEGDecompress(char *param_1,uchar *param_2,uint param_3,uchar *param_4,uint 
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  pGVar2 = Image_Register(param_1,IMAGE_TRACK_UI);
+  pGVar2 = Image_Register(imageName,IMAGE_TRACK_UI);
   if (((((pGVar2->flags >> 6 & 1) == 0) &&
-       (iVar1 = stbi_load_jpeg_info_from_memory(param_2,param_3,&local_f4,&local_f8,local_e8),
+       (iVar1 = stbi_load_jpeg_info_from_memory(buffer,jpegSize,&local_f4,&local_f8,local_e8),
        iVar1 != 0)) && (local_f4 <= (int)(uint)pGVar2->width)) &&
      (local_f8 <= (int)(uint)pGVar2->height)) {
     pGVar3 = R_Texture_GetResident(pGVar2->textureId);
@@ -146,7 +145,7 @@ UI_JPEGDecompress(char *param_1,uchar *param_2,uint param_3,uchar *param_4,uint 
                          "( memSize ) = %u");
     }
     memset(local_f0,0,(ulonglong)uVar5);
-    stbi_set_memglob(param_4,param_5);
+    stbi_set_memglob(decompressBuffer,decompressSize);
     fVar7 = 1.0 / (float)pGVar2->height;
     fVar6 = (float)pGVar2->width;
     if (fVar7 * fVar6 == (float)local_f4 / (float)local_f8) {
@@ -156,7 +155,7 @@ UI_JPEGDecompress(char *param_1,uchar *param_2,uint param_3,uchar *param_4,uint 
       iVar1 = ((int)(fVar7 * (float)local_f8 * fVar6) - local_f4) / 2;
     }
     puVar4 = stbi_load_jpeg_from_memory_swizzle
-                       (param_2,param_3,local_f0,(uint)pGVar2->width,(uint)pGVar2->height,iVar1,0,4,
+                       (buffer,jpegSize,local_f0,(uint)pGVar2->width,(uint)pGVar2->height,iVar1,0,4,
                         (uint)local_e0,1,(void *)0x0,UI_GetOffsetForTextureCoords,
                         UI_CopyRGBToOutputBuffer);
     stbi_clear_memglob();

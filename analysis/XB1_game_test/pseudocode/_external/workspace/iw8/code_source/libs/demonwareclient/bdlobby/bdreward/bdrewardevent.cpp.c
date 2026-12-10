@@ -2,8 +2,7 @@
 
 // 1436B6090  bdRewardEvent  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardevent.cpp:16)
 
-bdRewardEvent * __thiscall
-bdRewardEvent::bdRewardEvent(bdRewardEvent *this,bdRewardEventTypes param_1)
+bdRewardEvent * __thiscall bdRewardEvent::bdRewardEvent(bdRewardEvent *this,bdRewardEventTypes type)
 
 {
   bdTaskResult::bdTaskResult((bdTaskResult *)this);
@@ -12,7 +11,7 @@ bdRewardEvent::bdRewardEvent(bdRewardEvent *this,bdRewardEventTypes param_1)
   *(undefined ***)&this->field_0x10 = &_vftable__for__bdSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_type = param_1;
+  this->m_type = type;
   return this;
 }
 
@@ -35,19 +34,19 @@ void __thiscall bdRewardEvent::~bdRewardEvent(bdRewardEvent *this)
 
 // 1436B6320  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardevent.cpp:24)
 
-bool __thiscall bdRewardEvent::serialize(bdRewardEvent *this,bdByteBuffer *param_1)
+bool __thiscall bdRewardEvent::serialize(bdRewardEvent *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeInt32(param_1,*(int *)&this->field_0x10);
+  bVar1 = bdByteBuffer::writeInt32(buffer,*(int *)&this->field_0x10);
   return bVar1;
 }
 
 
 // 1436B6260  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardevent.cpp:29)
 
-bool __thiscall bdRewardEvent::deserialize(bdRewardEvent *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdRewardEvent::deserialize(bdRewardEvent *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -61,21 +60,21 @@ bool __thiscall bdRewardEvent::deserialize(bdRewardEvent *this,bdReference<bdByt
   
   uVar5 = 0xfffffffffffffffe;
   local_res8[0] = BD_REWARD_EVENT_DEFAULT;
-  local_res10 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,(int *)local_res8);
+  local_res10 = buffer.m_ptr;
+  bVar4 = bdByteBuffer::readInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,(int *)local_res8);
   this->m_type = local_res8[0];
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,local_res8[0],in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -96,10 +95,10 @@ bdRewardEventTypes __thiscall bdRewardEvent::getType(bdRewardEvent *this)
 void * __thiscall bdRewardEvent::_scalar_deleting_destructor_(bdRewardEvent *this,uint param_1)
 
 {
-  undefined1 *puVar1;
+  undefined1 *__formal;
   
-  puVar1 = &this[-1].field_0x10;
-  *(undefined ***)puVar1 = &_vftable__for__bdTaskResult__;
+  __formal = &this[-1].field_0x10;
+  *(undefined ***)__formal = &_vftable__for__bdTaskResult__;
   *(undefined ***)&this[-1].m_type = &_vftable__for__bdSerializable__;
   *(undefined ***)
    ((longlong)*(int *)(*(longlong *)&this[-1].field_0x18 + 4) + -0x20 + (longlong)this) =
@@ -108,12 +107,12 @@ void * __thiscall bdRewardEvent::_scalar_deleting_destructor_(bdRewardEvent *thi
   bdTaskResult::~bdTaskResult((bdTaskResult *)&this[-1].m_type);
   if ((param_1 & 1) != 0) {
     if ((param_1 & 4) == 0) {
-      bdMemory::deallocate(puVar1);
-      return puVar1;
+      bdMemory::deallocate(__formal);
+      return __formal;
     }
-    __empty_global_delete(puVar1,0x38);
+    __empty_global_delete(__formal,0x38);
   }
-  return puVar1;
+  return __formal;
 }
 
 

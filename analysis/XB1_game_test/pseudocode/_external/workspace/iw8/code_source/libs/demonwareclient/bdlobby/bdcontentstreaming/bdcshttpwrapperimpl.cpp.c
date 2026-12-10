@@ -59,7 +59,7 @@ void __thiscall bdCSHTTPWrapper::~bdCSHTTPWrapper(bdCSHTTPWrapper *this)
 
 bdStatus __thiscall
 bdCSHTTPWrapperImpl::startCopy
-          (bdCSHTTPWrapperImpl *this,char *param_1,char *param_2,ulong64 param_3)
+          (bdCSHTTPWrapperImpl *this,char *copyURL,char *destination,ulong64 transactionID)
 
 {
   char cVar1;
@@ -72,18 +72,18 @@ bdCSHTTPWrapperImpl::startCopy
   bdLogMessage(BD_LOG_INFO,"info/","bdLobby/bdHTTPWrapper/bdCSHTTPWrapperImpl",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcshttpwrapperimpl.cpp"
                ,"bdCSHTTPWrapperImpl::startCopy",0x3e,"Starting HTTP COPY of [%s] to [%s]");
-  cVar1 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,6,param_1);
+  cVar1 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,6,copyURL);
   this->m_operation = BD_COPY;
   this->m_abortOperation = false;
   if ((cVar1 == '\0') ||
-     (cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))(this->m_http,"Destination",param_2),
+     (cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))(this->m_http,"Destination",destination),
      cVar1 == '\0')) {
     cVar1 = '\0';
   }
   else {
     cVar1 = '\x01';
   }
-  if (param_3 != 0) {
+  if (transactionID != 0) {
     bdSnprintf(local_58,0x15,"%I64u");
     if (cVar1 == '\0') goto LAB_1436db247;
     cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))(this->m_http,"X-TransactionID",local_58);
@@ -107,8 +107,8 @@ LAB_1436db247:
 
 bdStatus __thiscall
 bdCSHTTPWrapperImpl::startDelete
-          (bdCSHTTPWrapperImpl *this,char *param_1,ulong64 param_2,bdHTTPHeader *param_3,
-          uint param_4,void *param_5,uint param_6)
+          (bdCSHTTPWrapperImpl *this,char *deleteURL,ulong64 transactionID,
+          bdHTTPHeader *extraHeaders,uint numExtraHeaders,void *replyBuffer,uint replyBufferLength)
 
 {
   char cVar1;
@@ -122,10 +122,10 @@ bdCSHTTPWrapperImpl::startDelete
   bdLogMessage(BD_LOG_INFO,"info/","bdLobby/bdHTTPWrapper/bdCSHTTPWrapperImpl",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcshttpwrapperimpl.cpp"
                ,"bdCSHTTPWrapperImpl::startDelete",100,"Starting HTTP DELETE of [%s]");
-  cVar1 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,5,param_1);
+  cVar1 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,5,deleteURL);
   this->m_operation = BD_DELETE;
   this->m_abortOperation = false;
-  if (param_2 != 0) {
+  if (transactionID != 0) {
     bdSnprintf(local_58,0x15,"%I64u");
     if ((cVar1 == '\0') ||
        (cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))
@@ -136,24 +136,25 @@ bdCSHTTPWrapperImpl::startDelete
       cVar1 = '\x01';
     }
   }
-  if (param_4 != 0) {
-    uVar3 = (ulonglong)param_4;
+  if (numExtraHeaders != 0) {
+    uVar3 = (ulonglong)numExtraHeaders;
     do {
       if ((cVar1 == '\0') ||
          (cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))
-                            (this->m_http,param_3->key,param_3->value), cVar1 == '\0')) {
+                            (this->m_http,extraHeaders->key,extraHeaders->value), cVar1 == '\0')) {
         cVar1 = '\0';
       }
       else {
         cVar1 = '\x01';
       }
-      param_3 = param_3 + 1;
+      extraHeaders = extraHeaders + 1;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
   if (((cVar1 != '\0') &&
-      (cVar1 = (**(code **)(this->m_http->_padding_ + 0x38))(this->m_http,param_5,param_6),
-      cVar1 != '\0')) && (iVar2 = (**(code **)(this->m_http->_padding_ + 0x50))(), iVar2 == 3)) {
+      (cVar1 = (**(code **)(this->m_http->_padding_ + 0x38))
+                         (this->m_http,replyBuffer,replyBufferLength), cVar1 != '\0')) &&
+     (iVar2 = (**(code **)(this->m_http->_padding_ + 0x50))(), iVar2 == 3)) {
     this->m_status = BD_PENDING;
     return BD_PENDING;
   }
@@ -171,9 +172,9 @@ bdCSHTTPWrapperImpl::startDelete
 
 bdStatus __thiscall
 bdCSHTTPWrapperImpl::startPost
-          (bdCSHTTPWrapperImpl *this,char *param_1,void *param_2,int param_3,void *param_4,
-          uint param_5,bdDownloadInterceptor *param_6,char *param_7,ulong64 param_8,
-          bdHTTPHeader *param_9,uint param_10)
+          (bdCSHTTPWrapperImpl *this,char *postURL,void *content,int contentLength,void *replyBuffer
+          ,uint replyBufferLength,bdDownloadInterceptor *downloadHandler,char *contentType,
+          ulong64 transactionID,bdHTTPHeader *extraHeaders,uint numExtraHeaders)
 
 {
   bool bVar1;
@@ -186,18 +187,18 @@ bdCSHTTPWrapperImpl::startPost
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  cVar2 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,3,param_1);
+  cVar2 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,3,postURL);
   this->m_operation = BD_POST;
   this->m_abortOperation = false;
   if ((cVar2 == '\0') ||
-     (cVar2 = (**(code **)(this->m_http->_padding_ + 0x18))(this->m_http,"Content-Type",param_7),
-     cVar2 == '\0')) {
+     (cVar2 = (**(code **)(this->m_http->_padding_ + 0x18))(this->m_http,"Content-Type",contentType)
+     , cVar2 == '\0')) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  if (param_8 != 0) {
+  if (transactionID != 0) {
     bdSnprintf(local_70,0x15,"%I64u");
     if ((bVar1) &&
        (cVar2 = (**(code **)(this->m_http->_padding_ + 0x18))
@@ -208,28 +209,28 @@ bdCSHTTPWrapperImpl::startPost
       bVar1 = false;
     }
   }
-  if (param_10 != 0) {
-    uVar5 = (ulonglong)param_10;
+  if (numExtraHeaders != 0) {
+    uVar5 = (ulonglong)numExtraHeaders;
     do {
       if ((bVar1) &&
          (cVar2 = (**(code **)(this->m_http->_padding_ + 0x18))
-                            (this->m_http,param_9->key,param_9->value), cVar2 != '\0')) {
+                            (this->m_http,extraHeaders->key,extraHeaders->value), cVar2 != '\0')) {
         bVar1 = true;
       }
       else {
         bVar1 = false;
       }
-      param_9 = param_9 + 1;
+      extraHeaders = extraHeaders + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
   if ((((bVar1) &&
-       (cVar2 = (**(code **)(this->m_http->_padding_ + 0x28))(this->m_http,param_2,param_3),
+       (cVar2 = (**(code **)(this->m_http->_padding_ + 0x28))(this->m_http,content,contentLength),
        cVar2 != '\0')) &&
-      (cVar2 = (**(code **)(this->m_http->_padding_ + 0x38))(this->m_http,param_4,param_5),
-      cVar2 != '\0')) &&
-     ((cVar2 = (**(code **)(this->m_http->_padding_ + 0x40))(this->m_http,param_6), cVar2 != '\0' &&
-      (iVar3 = (**(code **)(this->m_http->_padding_ + 0x50))(), iVar3 == 3)))) {
+      (cVar2 = (**(code **)(this->m_http->_padding_ + 0x38))
+                         (this->m_http,replyBuffer,replyBufferLength), cVar2 != '\0')) &&
+     ((cVar2 = (**(code **)(this->m_http->_padding_ + 0x40))(this->m_http,downloadHandler),
+      cVar2 != '\0' && (iVar3 = (**(code **)(this->m_http->_padding_ + 0x50))(), iVar3 == 3)))) {
     this->m_status = BD_PENDING;
     bVar4 = BD_PENDING;
   }
@@ -297,7 +298,7 @@ void __thiscall bdCSHTTPWrapperImpl::finalize(bdCSHTTPWrapperImpl *this)
 
 // 1436DAFC0  enableVerboseOutput  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdcshttpwrapperimpl.cpp:217)
 
-void __thiscall bdCSHTTPWrapperImpl::enableVerboseOutput(bdCSHTTPWrapperImpl *this,bool param_1)
+void __thiscall bdCSHTTPWrapperImpl::enableVerboseOutput(bdCSHTTPWrapperImpl *this,bool enable)
 
 {
   return;
@@ -306,7 +307,7 @@ void __thiscall bdCSHTTPWrapperImpl::enableVerboseOutput(bdCSHTTPWrapperImpl *th
 
 // 1436DAFB0  enableProgressMeter  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdcshttpwrapperimpl.cpp:222)
 
-void __thiscall bdCSHTTPWrapperImpl::enableProgressMeter(bdCSHTTPWrapperImpl *this,bool param_1)
+void __thiscall bdCSHTTPWrapperImpl::enableProgressMeter(bdCSHTTPWrapperImpl *this,bool enable)
 
 {
   return;
@@ -417,7 +418,7 @@ int __thiscall bdCSHTTPWrapperImpl::getInternalError(bdCSHTTPWrapperImpl *this)
 
 // 1436DB130  run  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdcshttpwrapperimpl.cpp:282)
 
-uint __thiscall bdCSHTTPWrapperImpl::run(bdCSHTTPWrapperImpl *this,void *param_1)
+uint __thiscall bdCSHTTPWrapperImpl::run(bdCSHTTPWrapperImpl *this,void *args)
 
 {
   return 0;
@@ -431,9 +432,9 @@ uint __thiscall bdCSHTTPWrapperImpl::run(bdCSHTTPWrapperImpl *this,void *param_1
 
 bdStatus __thiscall
 bdCSHTTPWrapperImpl::_startDownload
-          (bdCSHTTPWrapperImpl *this,char *param_1,void *param_2,uint param_3,
-          bdDownloadInterceptor *param_4,ulong64 param_5,uint param_6,uint param_7,
-          bdHTTPHeader *param_8,uint param_9)
+          (bdCSHTTPWrapperImpl *this,char *downloadURL,void *downloadBuffer,uint bufferSize,
+          bdDownloadInterceptor *downloadHandler,ulong64 transactionID,uint startRange,uint endRange
+          ,bdHTTPHeader *__formal,uint __formal_2)
 
 {
   char cVar1;
@@ -446,33 +447,33 @@ bdCSHTTPWrapperImpl::_startDownload
   bdLogMessage(BD_LOG_INFO,"info/","bdLobby/bdHTTPWrapper/bdCSHTTPWrapperImpl",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcshttpwrapperimpl.cpp"
                ,"bdCSHTTPWrapperImpl::_startDownload",300,"Starting HTTP GET of [%s]");
-  cVar1 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,1,param_1);
+  cVar1 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,1,downloadURL);
   this->m_operation = BD_DOWNLOAD;
   this->m_abortOperation = false;
-  if (param_5 != 0) {
+  if (transactionID != 0) {
     bdSnprintf(local_68,0x15,"%I64u");
     if (cVar1 == '\0') goto LAB_1436dabd7;
     cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))(this->m_http,"X-TransactionID",local_68);
   }
   if (cVar1 == '\0') goto LAB_1436dabd7;
-  if (param_6 == 0) {
-    if (param_7 != 0) {
+  if (startRange == 0) {
+    if (endRange != 0) {
 LAB_1436dab52:
       bdSnprintf(local_68,0x28,"bytes=%u-%u");
       goto LAB_1436dab84;
     }
   }
   else {
-    if (param_7 != 0) goto LAB_1436dab52;
+    if (endRange != 0) goto LAB_1436dab52;
     bdSnprintf(local_68,0x28,"bytes=%u-");
 LAB_1436dab84:
     cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))(this->m_http,"range",local_68);
     if (cVar1 == '\0') goto LAB_1436dabd7;
   }
-  cVar1 = (**(code **)(this->m_http->_padding_ + 0x38))(this->m_http,param_2,param_3);
+  cVar1 = (**(code **)(this->m_http->_padding_ + 0x38))(this->m_http,downloadBuffer,bufferSize);
   if (((cVar1 != '\0') &&
-      (cVar1 = (**(code **)(this->m_http->_padding_ + 0x40))(this->m_http,param_4), cVar1 != '\0'))
-     && (iVar2 = (**(code **)(this->m_http->_padding_ + 0x50))(), iVar2 == 3)) {
+      (cVar1 = (**(code **)(this->m_http->_padding_ + 0x40))(this->m_http,downloadHandler),
+      cVar1 != '\0')) && (iVar2 = (**(code **)(this->m_http->_padding_ + 0x50))(), iVar2 == 3)) {
     this->m_status = BD_PENDING;
     return BD_PENDING;
   }
@@ -491,9 +492,9 @@ LAB_1436dabd7:
 
 bdStatus __thiscall
 bdCSHTTPWrapperImpl::_startUpload
-          (bdCSHTTPWrapperImpl *this,char *param_1,void *param_2,bdUploadInterceptor *param_3,
-          uint param_4,ulong64 param_5,char *param_6,void *param_7,uint param_8,
-          bdHTTPHeader *param_9,uint param_10)
+          (bdCSHTTPWrapperImpl *this,char *uploadURL,void *fileData,
+          bdUploadInterceptor *uploadHandler,uint uploadSize,ulong64 transactionID,char *checksum,
+          void *replyBuffer,uint replyBufferSize,bdHTTPHeader *extraHeaders,uint numExtraHeaders)
 
 {
   char cVar1;
@@ -508,10 +509,10 @@ bdCSHTTPWrapperImpl::_startUpload
   bdLogMessage(BD_LOG_INFO,"info/","bdLobby/bdHTTPWrapper/bdCSHTTPWrapperImpl",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcshttpwrapperimpl.cpp"
                ,"bdCSHTTPWrapperImpl::_startUpload",0x166,"Starting HTTP PUT of [%s]");
-  cVar1 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,4,param_1);
+  cVar1 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,4,uploadURL);
   this->m_operation = BD_UPLOAD;
   this->m_abortOperation = false;
-  if (param_5 != 0) {
+  if (transactionID != 0) {
     bdSnprintf(local_70,0x15,"%I64u");
     if ((cVar1 == '\0') ||
        (cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))
@@ -522,28 +523,28 @@ bdCSHTTPWrapperImpl::_startUpload
       cVar1 = '\x01';
     }
   }
-  if (param_10 != 0) {
-    uVar4 = (ulonglong)param_10;
+  if (numExtraHeaders != 0) {
+    uVar4 = (ulonglong)numExtraHeaders;
     do {
       if ((cVar1 == '\0') ||
          (cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))
-                            (this->m_http,param_9->key,param_9->value), cVar1 == '\0')) {
+                            (this->m_http,extraHeaders->key,extraHeaders->value), cVar1 == '\0')) {
         cVar1 = '\0';
       }
       else {
         cVar1 = '\x01';
       }
-      param_9 = param_9 + 1;
+      extraHeaders = extraHeaders + 1;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
   }
-  if ((cVar1 != '\0') && (param_6 != (char *)0x0)) {
-    cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))(this->m_http,"X-Checksum",param_6);
+  if ((cVar1 != '\0') && (checksum != (char *)0x0)) {
+    cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))(this->m_http,"X-Checksum",checksum);
     cVar1 = cVar1 != '\0';
   }
-  if (param_2 != (void *)0x0) {
+  if (fileData != (void *)0x0) {
     if ((cVar1 == '\0') ||
-       (cVar1 = (**(code **)(this->m_http->_padding_ + 0x28))(this->m_http,param_2,param_4),
+       (cVar1 = (**(code **)(this->m_http->_padding_ + 0x28))(this->m_http,fileData,uploadSize),
        cVar1 == '\0')) {
       cVar1 = '\0';
     }
@@ -552,11 +553,12 @@ bdCSHTTPWrapperImpl::_startUpload
     }
   }
   if (((cVar1 == '\0') ||
-      (((param_3 != (bdUploadInterceptor *)0x0 &&
-        (cVar1 = (**(code **)(this->m_http->_padding_ + 0x30))(this->m_http,param_3,param_4),
-        cVar1 == '\0')) ||
-       (cVar1 = (**(code **)(this->m_http->_padding_ + 0x38))(this->m_http,param_7,param_8),
-       cVar1 == '\0')))) || (iVar2 = (**(code **)(this->m_http->_padding_ + 0x50))(), iVar2 != 3)) {
+      (((uploadHandler != (bdUploadInterceptor *)0x0 &&
+        (cVar1 = (**(code **)(this->m_http->_padding_ + 0x30))
+                           (this->m_http,uploadHandler,uploadSize), cVar1 == '\0')) ||
+       (cVar1 = (**(code **)(this->m_http->_padding_ + 0x38))
+                          (this->m_http,replyBuffer,replyBufferSize), cVar1 == '\0')))) ||
+     (iVar2 = (**(code **)(this->m_http->_padding_ + 0x50))(), iVar2 != 3)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdLobby/bdHTTPWrapper/bdCSHTTPWrapperImpl",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcshttpwrapperimpl.cpp"
                  ,"bdCSHTTPWrapperImpl::_startUpload",0x195,"Failed to start PUT from %s");

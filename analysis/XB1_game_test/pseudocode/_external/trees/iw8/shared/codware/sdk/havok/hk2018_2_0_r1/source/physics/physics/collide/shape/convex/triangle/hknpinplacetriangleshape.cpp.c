@@ -4,7 +4,7 @@
 // global singleton 1564c1f98 HighGlobal RefPtrNoDtor<hknpGlobals> (8)
 
 hknpInplaceTriangleShape * __thiscall
-hknpInplaceTriangleShape::hknpInplaceTriangleShape(hknpInplaceTriangleShape *this,float param_1)
+hknpInplaceTriangleShape::hknpInplaceTriangleShape(hknpInplaceTriangleShape *this,float radius)
 
 {
   undefined8 uVar1;
@@ -59,7 +59,7 @@ hknpInplaceTriangleShape::hknpInplaceTriangleShape(hknpInplaceTriangleShape *thi
   uVar1 = *(undefined8 *)((longlong)RVar2 + 0x998);
   *(undefined8 *)(this->m_buffer + 0xf0) = *(undefined8 *)((longlong)RVar2 + 0x990);
   *(undefined8 *)(this->m_buffer + 0xf8) = uVar1;
-  *(float *)(this->m_buffer + 0x20) = param_1;
+  *(float *)(this->m_buffer + 0x20) = radius;
   return this;
 }
 
@@ -67,7 +67,7 @@ hknpInplaceTriangleShape::hknpInplaceTriangleShape(hknpInplaceTriangleShape *thi
 // 142EBED70  hknpInplaceTriangleShape  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/convex/triangle/hknpinplacetriangleshape.cpp:22)
 
 hknpInplaceTriangleShape * __thiscall
-hknpInplaceTriangleShape::hknpInplaceTriangleShape(hknpInplaceTriangleShape *this,bool param_1)
+hknpInplaceTriangleShape::hknpInplaceTriangleShape(hknpInplaceTriangleShape *this,bool dummy)
 
 {
   ushort uVar1;

@@ -22,12 +22,12 @@
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-AIWrapper * __thiscall AIWrapper::AIWrapper(AIWrapper *this,gentity_s *param_1)
+AIWrapper * __thiscall AIWrapper::AIWrapper(AIWrapper *this,gentity_s *ent)
 
 {
   AINewAgentInterface *this_00;
   int iVar1;
-  ai_agent_t *paVar2;
+  ai_agent_t *pAI;
   
   AIActorInterface::AIActorInterface(&this->m_actorInterface);
   this_00 = &this->m_newAgentInterface;
@@ -35,33 +35,33 @@ AIWrapper * __thiscall AIWrapper::AIWrapper(AIWrapper *this,gentity_s *param_1)
   *(undefined8 *)&(this->m_newAgentInterface).field_0x18 = 0;
   *(undefined ***)&this_00->field_0x0 = &AINewAgentInterface::_vftable_;
   this->m_pAI = (AIScriptedInterface *)0x0;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x4f,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if ((param_1->agent == (gagent_s *)0x0) ||
-     (iVar1 = SV_Agent_IsScripted((int)(param_1->s).number), iVar1 == 0)) {
-    if (param_1->actor != (actor_s *)0x0) {
-      if (param_1->actor->_padding_ == 0) {
+  if ((ent->agent == (gagent_s *)0x0) ||
+     (iVar1 = SV_Agent_IsScripted((int)(ent->s).number), iVar1 == 0)) {
+    if (ent->actor != (actor_s *)0x0) {
+      if (ent->actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x69,
                            ASSERT_TYPE_ASSERT,"( ent->actor->sentientInfo )","%s");
       }
-      AIActorInterface::SetActor(&this->m_actorInterface,param_1->actor);
+      AIActorInterface::SetActor(&this->m_actorInterface,ent->actor);
       this->m_pAI = (AIScriptedInterface *)this;
     }
     return this;
   }
-  paVar2 = Agent_GetScriptedAgentInfo(param_1);
-  if (paVar2 == (ai_agent_t *)0x0) {
+  pAI = Agent_GetScriptedAgentInfo(ent);
+  if (pAI == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x61,
                        ASSERT_TYPE_ASSERT,"( pInfo )","%s");
   }
-  if (paVar2->_padding_ != 0) {
-    *(ai_agent_t **)&(this->m_newAgentInterface).field_0x18 = paVar2;
-    AIScriptedInterface::SetAI((AIScriptedInterface *)this_00,(ai_scripted_t *)paVar2);
+  if (pAI->_padding_ != 0) {
+    *(ai_agent_t **)&(this->m_newAgentInterface).field_0x18 = pAI;
+    AIScriptedInterface::SetAI((AIScriptedInterface *)this_00,(ai_scripted_t *)pAI);
     this->m_pAI = (AIScriptedInterface *)this_00;
     return this;
   }
@@ -142,7 +142,7 @@ gentity_s * __thiscall AIAgentIterator::GetFirst(AIAgentIterator *this)
   
   uVar2 = 0;
   this->m_currentIndex = 0;
-  if (0 < level.maxagents) {
+  if (0 < ::level.maxagents) {
     do {
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
@@ -193,7 +193,7 @@ gentity_s * __thiscall AIAgentIterator::GetFirst(AIAgentIterator *this)
       }
       uVar2 = this->m_currentIndex + 1;
       this->m_currentIndex = uVar2;
-    } while ((int)uVar2 < level.maxagents);
+    } while ((int)uVar2 < ::level.maxagents);
   }
   this->m_currentIndex = -1;
   return (gentity_s *)0x0;
@@ -268,7 +268,7 @@ gentity_s * __thiscall AIAgentInterface::GetCloseEnt(AIAgentInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall AIAgentInterface::SetCloseEnt(AIAgentInterface *this,gentity_s *param_1)
+void __thiscall AIAgentInterface::SetCloseEnt(AIAgentInterface *this,gentity_s *pCloseEnt)
 
 {
   return;
@@ -342,7 +342,7 @@ gentity_s * __thiscall AIAgentIterator::GetNext(AIAgentIterator *this)
   }
   uVar2 = this->m_currentIndex + 1;
   this->m_currentIndex = uVar2;
-  if ((int)uVar2 < level.maxagents) {
+  if ((int)uVar2 < ::level.maxagents) {
     do {
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
@@ -393,7 +393,7 @@ gentity_s * __thiscall AIAgentIterator::GetNext(AIAgentIterator *this)
       }
       uVar2 = this->m_currentIndex + 1;
       this->m_currentIndex = uVar2;
-    } while ((int)uVar2 < level.maxagents);
+    } while ((int)uVar2 < ::level.maxagents);
   }
   this->m_currentIndex = -1;
   return (gentity_s *)0x0;
@@ -450,7 +450,7 @@ actor_s * __thiscall AIAgentInterface::GetPileUpActor(AIAgentInterface *this)
 
 // 1409C8C10  SetDebugInfo  (game/ai/ai_agent_interface.h:72)
 
-void __thiscall AIAgentInterface::SetDebugInfo(AIAgentInterface *this,char *param_1)
+void __thiscall AIAgentInterface::SetDebugInfo(AIAgentInterface *this,char *pszDebugInfo)
 
 {
   return;
@@ -468,7 +468,7 @@ char * __thiscall AIAgentInterface::GetDebugInfo(AIAgentInterface *this)
 
 // 1409C8680  OrientCorpseToTheGround  (game/ai/ai_agent_interface.h:74)
 
-void __thiscall AIAgentInterface::OrientCorpseToTheGround(AIAgentInterface *this,int param_1)
+void __thiscall AIAgentInterface::OrientCorpseToTheGround(AIAgentInterface *this,int bLerp)
 
 {
   return;
@@ -477,7 +477,7 @@ void __thiscall AIAgentInterface::OrientCorpseToTheGround(AIAgentInterface *this
 
 // 1409C5DE0  UNUSED_VAR<bool>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<bool>(bool *param_1)
+void __cdecl UNUSED_VAR<bool>(bool *__formal)
 
 {
   return;
@@ -537,7 +537,7 @@ void __thiscall AIAgentInterface::StopUseTurret(AIAgentInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __thiscall AIAgentInterface::UseTurret(AIAgentInterface *this,gentity_s *param_1)
+int __thiscall AIAgentInterface::UseTurret(AIAgentInterface *this,gentity_s *pTurret)
 
 {
   return 0;
@@ -582,7 +582,7 @@ int __thiscall AIAgentInterface::BecomeCorpse(AIAgentInterface *this)
 
 // 1409C9530  UpdateProneInformation  (game/ai/ai_agent_interface.h:85)
 
-void __thiscall AIAgentInterface::UpdateProneInformation(AIAgentInterface *this,int param_1)
+void __thiscall AIAgentInterface::UpdateProneInformation(AIAgentInterface *this,int bDoProneCheck)
 
 {
   return;
@@ -609,7 +609,8 @@ void __thiscall AIAgentInterface::TouchTriggers(AIAgentInterface *this)
 
 // 1409C9500  UpdateMoveAnimTranslation  (game/ai/ai_agent_interface.h:88)
 
-void __thiscall AIAgentInterface::UpdateMoveAnimTranslation(AIAgentInterface *this,vec3_t *param_1)
+void __thiscall
+AIAgentInterface::UpdateMoveAnimTranslation(AIAgentInterface *this,vec3_t *translation)
 
 {
   return;
@@ -618,7 +619,7 @@ void __thiscall AIAgentInterface::UpdateMoveAnimTranslation(AIAgentInterface *th
 
 // 1409C94F0  UpdateMoveAnimPlayback  (game/ai/ai_agent_interface.h:89)
 
-void __thiscall AIAgentInterface::UpdateMoveAnimPlayback(AIAgentInterface *this,vec3_t *param_1)
+void __thiscall AIAgentInterface::UpdateMoveAnimPlayback(AIAgentInterface *this,vec3_t *translation)
 
 {
   return;
@@ -627,7 +628,7 @@ void __thiscall AIAgentInterface::UpdateMoveAnimPlayback(AIAgentInterface *this,
 
 // 1409C9160  TouchEnts  (game/ai/ai_agent_interface.h:90)
 
-void __thiscall AIAgentInterface::TouchEnts(AIAgentInterface *this,int param_1,short *param_2)
+void __thiscall AIAgentInterface::TouchEnts(AIAgentInterface *this,int numtouch,short *touchents)
 
 {
   return;
@@ -695,7 +696,7 @@ int __thiscall AIAgentInterface::ShouldApplyPlatformMovement(AIAgentInterface *t
 
 // 1409C8E00  SetLateralMoveStuck  (game/ai/ai_agent_interface.h:100)
 
-void __thiscall AIAgentInterface::SetLateralMoveStuck(AIAgentInterface *this,bool param_1)
+void __thiscall AIAgentInterface::SetLateralMoveStuck(AIAgentInterface *this,bool isStuck)
 
 {
   return;
@@ -704,7 +705,7 @@ void __thiscall AIAgentInterface::SetLateralMoveStuck(AIAgentInterface *this,boo
 
 // 1409C86F0  SetAlmostGroundPlane  (game/ai/ai_agent_interface.h:101)
 
-void __thiscall AIAgentInterface::SetAlmostGroundPlane(AIAgentInterface *this,bool param_1)
+void __thiscall AIAgentInterface::SetAlmostGroundPlane(AIAgentInterface *this,bool newValue)
 
 {
   return;
@@ -740,22 +741,22 @@ void __thiscall AIAgentInterface::SetAlmostGroundPlane(AIAgentInterface *this,bo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall AIAgentInterface::SetNextThinkTime(AIAgentInterface *this,gentity_s *param_1)
+void __thiscall AIAgentInterface::SetNextThinkTime(AIAgentInterface *this,gentity_s *pEnt)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",0x68
                        ,ASSERT_TYPE_ASSERT,"(pEnt)","%s");
   }
-  if (0 < param_1->health) {
-    if (level.frameDuration == 0) {
+  if (0 < pEnt->health) {
+    if (::level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    param_1->nextthink = level.frameDuration + level.time;
+    pEnt->nextthink = ::level.frameDuration + ::level.time;
   }
   return;
 }
@@ -763,10 +764,10 @@ void __thiscall AIAgentInterface::SetNextThinkTime(AIAgentInterface *this,gentit
 
 // 1409C86D0  SetAgent  (game/ai/ai_agent_interface.cpp:113)
 
-void __thiscall AIAgentInterface::SetAgent(AIAgentInterface *this,ai_agent_t *param_1)
+void __thiscall AIAgentInterface::SetAgent(AIAgentInterface *this,ai_agent_t *pAI)
 
 {
-  this->m_pAI = param_1;
+  this->m_pAI = pAI;
   return;
 }
 
@@ -801,16 +802,16 @@ void __thiscall AIAgentInterface::CleanupScriptThreads(AIAgentInterface *this)
 {
   short sVar1;
   int iVar2;
-  uint uVar3;
-  gentity_s *pgVar4;
-  scrContext_t *psVar5;
+  uint handle;
+  gentity_s *entity;
+  scrContext_t *scrContext;
   
-  pgVar4 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
-  if (pgVar4 != (gentity_s *)0x0) {
-    sVar1 = G_GetEntityIndex(pgVar4);
+  entity = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
+  if (entity != (gentity_s *)0x0) {
+    sVar1 = G_GetEntityIndex(entity);
     iVar2 = G_IsEntityInUse((int)sVar1);
     if (iVar2 != 0) {
-      psVar5 = ScriptContext_Server();
+      scrContext = ScriptContext_Server();
       if (GameScriptData::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_data_mp.h",0x52,
@@ -823,8 +824,8 @@ void __thiscall AIAgentInterface::CleanupScriptThreads(AIAgentInterface *this)
                            "%s\n\tAttempting to access game data outside of an active game context")
         ;
       }
-      uVar3 = GScr_ExecEntThread(pgVar4,GameScriptData::ms_gScriptData[1].ai_asm_getfunction,0);
-      Scr_FreeThread(psVar5,uVar3);
+      handle = GScr_ExecEntThread(entity,GameScriptData::ms_gScriptData[1].ai_asm_getfunction,0);
+      Scr_FreeThread(scrContext,handle);
     }
   }
   return;
@@ -856,76 +857,76 @@ void __thiscall AIAgentInterface::CleanupScriptThreads(AIAgentInterface *this)
 void __thiscall AIAgentInterface::CleanUp(AIAgentInterface *this)
 
 {
-  sentient_s *psVar1;
-  AINavigator *pAVar2;
-  bool bVar3;
-  short sVar4;
-  int iVar5;
-  gentity_s *pgVar6;
-  ai_agent_t *paVar7;
-  longlong lVar8;
-  longlong lVar9;
+  sentient_s *claimer;
+  AINavigator *pNav;
+  bool bVar1;
+  short sVar2;
+  int iVar3;
+  gentity_s *entity;
+  ai_agent_t *paVar4;
+  longlong lVar5;
+  longlong lVar6;
   
   EntHandle::setEnt((EntHandle *)&this->m_pAI->_padding_,(gentity_s *)0x0);
-  lVar9 = 0;
-  lVar8 = 3;
+  lVar6 = 0;
+  lVar5 = 3;
   do {
-    EntHandle::setEnt((EntHandle *)((longlong)&this->m_pAI->_padding_ + lVar9),(gentity_s *)0x0);
-    lVar9 = lVar9 + 0x38;
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
+    EntHandle::setEnt((EntHandle *)((longlong)&this->m_pAI->_padding_ + lVar6),(gentity_s *)0x0);
+    lVar6 = lVar6 + 0x38;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
   AIScriptedInterface::StopLookAtPos((AIScriptedInterface *)this);
   (**(code **)(this->_padding_ + 0x628))(this);
-  pgVar6 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
-  if (pgVar6 != (gentity_s *)0x0) {
-    sVar4 = G_GetEntityIndex(pgVar6);
-    iVar5 = G_IsEntityInUse((int)sVar4);
-    if (iVar5 != 0) {
-      psVar1 = pgVar6->sentient;
-      if ((psVar1 != (sentient_s *)0x0) && (psVar1->pClaimedNode != (pathnode_t *)0x0)) {
-        Path_RelinquishNodeNow(psVar1);
+  entity = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
+  if (entity != (gentity_s *)0x0) {
+    sVar2 = G_GetEntityIndex(entity);
+    iVar3 = G_IsEntityInUse((int)sVar2);
+    if (iVar3 != 0) {
+      claimer = entity->sentient;
+      if ((claimer != (sentient_s *)0x0) && (claimer->pClaimedNode != (pathnode_t *)0x0)) {
+        Path_RelinquishNodeNow(claimer);
       }
-      G_MotionWarp_Cancel((int)(pgVar6->s).number);
+      G_MotionWarp_Cancel((int)(entity->s).number);
     }
   }
-  bVar3 = AICommonInterface::HasPath((AICommonInterface *)this);
-  if (bVar3) {
+  bVar1 = AICommonInterface::HasPath((AICommonInterface *)this);
+  if (bVar1) {
     (**(code **)(this->_padding_ + 0xb0))(this);
   }
-  paVar7 = this->m_pAI;
-  if ((char)paVar7->_padding_ == '\x01') {
-    AIScheduler::RemoveCoverFindTask((AITask *)&paVar7->_padding_);
-    paVar7 = this->m_pAI;
+  paVar4 = this->m_pAI;
+  if ((char)paVar4->_padding_ == '\x01') {
+    AIScheduler::RemoveCoverFindTask((AITask *)&paVar4->_padding_);
+    paVar4 = this->m_pAI;
   }
-  if ((paVar7->_padding_ != 0) || (paVar7->_padding_ != 0)) {
+  if ((paVar4->_padding_ != 0) || (paVar4->_padding_ != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",0xa2
                        ,ASSERT_TYPE_ASSERT,
                        "( !m_pAI->coverFindTask.pPrev && !m_pAI->coverFindTask.pNext )","%s");
   }
-  paVar7 = this->m_pAI;
-  if ((char)paVar7->_padding_ == '\x01') {
-    AIScheduler::RemovePathFindTask((AITask *)&paVar7->_padding_);
-    paVar7 = this->m_pAI;
+  paVar4 = this->m_pAI;
+  if ((char)paVar4->_padding_ == '\x01') {
+    AIScheduler::RemovePathFindTask((AITask *)&paVar4->_padding_);
+    paVar4 = this->m_pAI;
   }
-  if ((paVar7->_padding_ != 0) || (paVar7->_padding_ != 0)) {
+  if ((paVar4->_padding_ != 0) || (paVar4->_padding_ != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",0xa6
                        ,ASSERT_TYPE_ASSERT,
                        "( !m_pAI->pathFindTask.pPrev && !m_pAI->pathFindTask.pNext )","%s");
   }
-  paVar7 = this->m_pAI;
-  if ((char)paVar7->_padding_ == '\x01') {
-    AIScheduler::RemoveThreatTask((AITask *)&paVar7->_padding_);
-    paVar7 = this->m_pAI;
+  paVar4 = this->m_pAI;
+  if ((char)paVar4->_padding_ == '\x01') {
+    AIScheduler::RemoveThreatTask((AITask *)&paVar4->_padding_);
+    paVar4 = this->m_pAI;
   }
-  if ((paVar7->_padding_ == 0) && (paVar7->_padding_ == 0)) {
-    pAVar2 = (AINavigator *)this->m_pAI->_padding_;
-    if (pAVar2 != (AINavigator *)0x0) {
-      Nav_FreeNavigator(pAVar2);
+  if ((paVar4->_padding_ == 0) && (paVar4->_padding_ == 0)) {
+    pNav = (AINavigator *)this->m_pAI->_padding_;
+    if (pNav != (AINavigator *)0x0) {
+      Nav_FreeNavigator(pNav);
       this->m_pAI->_padding_ = 0;
     }
-    pgVar6->nextthink = 0;
+    entity->nextthink = 0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -944,7 +945,8 @@ void __thiscall AIAgentInterface::CleanUp(AIAgentInterface *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall AIAgentInterface::OnScrCmd_GetTurret(AIAgentInterface *this,scrContext_t *param_1)
+void __thiscall
+AIAgentInterface::OnScrCmd_GetTurret(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   return;
@@ -961,7 +963,7 @@ void __thiscall AIAgentInterface::OnScrCmd_GetTurret(AIAgentInterface *this,scrC
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIAgentInterface::OnScrCmd_CodeMoveAnimRate(AIAgentInterface *this,scrContext_t *param_1)
+AIAgentInterface::OnScrCmd_CodeMoveAnimRate(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   return;
@@ -978,7 +980,7 @@ AIAgentInterface::OnScrCmd_CodeMoveAnimRate(AIAgentInterface *this,scrContext_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIAgentInterface::OnScrCmd_SetMoveAnimKnob(AIAgentInterface *this,scrContext_t *param_1)
+AIAgentInterface::OnScrCmd_SetMoveAnimKnob(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   return;
@@ -994,7 +996,8 @@ AIAgentInterface::OnScrCmd_SetMoveAnimKnob(AIAgentInterface *this,scrContext_t *
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall AIAgentInterface::OnScrCmd_AIClearAnim(AIAgentInterface *this,scrContext_t *param_1)
+void __thiscall
+AIAgentInterface::OnScrCmd_AIClearAnim(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   return;
@@ -1011,7 +1014,7 @@ void __thiscall AIAgentInterface::OnScrCmd_AIClearAnim(AIAgentInterface *this,sc
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIAgentInterface::OnScrCmd_AISetAnimLimited(AIAgentInterface *this,scrContext_t *param_1)
+AIAgentInterface::OnScrCmd_AISetAnimLimited(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   return;
@@ -1028,7 +1031,7 @@ AIAgentInterface::OnScrCmd_AISetAnimLimited(AIAgentInterface *this,scrContext_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIAgentInterface::OnScrCmd_AISetAnimKnob(AIAgentInterface *this,scrContext_t *param_1)
+AIAgentInterface::OnScrCmd_AISetAnimKnob(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   return;
@@ -1045,7 +1048,7 @@ AIAgentInterface::OnScrCmd_AISetAnimKnob(AIAgentInterface *this,scrContext_t *pa
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIAgentInterface::OnScrCmd_AISetAnimKnobRestart(AIAgentInterface *this,scrContext_t *param_1)
+AIAgentInterface::OnScrCmd_AISetAnimKnobRestart(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   return;
@@ -1062,7 +1065,7 @@ AIAgentInterface::OnScrCmd_AISetAnimKnobRestart(AIAgentInterface *this,scrContex
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIAgentInterface::OnScrCmd_AISetAnimKnobLimited(AIAgentInterface *this,scrContext_t *param_1)
+AIAgentInterface::OnScrCmd_AISetAnimKnobLimited(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   return;
@@ -1079,7 +1082,7 @@ AIAgentInterface::OnScrCmd_AISetAnimKnobLimited(AIAgentInterface *this,scrContex
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIAgentInterface::OnScrCmd_AISetAnimRate(AIAgentInterface *this,scrContext_t *param_1)
+AIAgentInterface::OnScrCmd_AISetAnimRate(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   return;
@@ -1096,7 +1099,7 @@ AIAgentInterface::OnScrCmd_AISetAnimRate(AIAgentInterface *this,scrContext_t *pa
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIAgentInterface::OnScrCmd_AISetAnimBlendCurve(AIAgentInterface *this,scrContext_t *param_1)
+AIAgentInterface::OnScrCmd_AISetAnimBlendCurve(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   return;
@@ -1113,7 +1116,7 @@ AIAgentInterface::OnScrCmd_AISetAnimBlendCurve(AIAgentInterface *this,scrContext
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIAgentInterface::OnScrCmd_AISetAnimTime(AIAgentInterface *this,scrContext_t *param_1)
+AIAgentInterface::OnScrCmd_AISetAnimTime(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   return;
@@ -1130,7 +1133,7 @@ AIAgentInterface::OnScrCmd_AISetAnimTime(AIAgentInterface *this,scrContext_t *pa
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIAgentInterface::OnScrCmd_SetPupilDiameter(AIAgentInterface *this,scrContext_t *param_1)
+AIAgentInterface::OnScrCmd_SetPupilDiameter(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   return;
@@ -1162,35 +1165,35 @@ AIAgentInterface::OnScrCmd_SetPupilDiameter(AIAgentInterface *this,scrContext_t 
 void __thiscall AIAgentInterface::SetDefaults(AIAgentInterface *this)
 
 {
-  sentient_s *psVar1;
-  longlong lVar2;
+  sentient_s *self;
+  longlong lVar1;
   
   AIScriptedInterface::SetDefaults((AIScriptedInterface *)this);
-  lVar2 = (**(code **)(this->_padding_ + 0x70))(this);
-  if (lVar2 == 0) {
+  lVar1 = (**(code **)(this->_padding_ + 0x70))(this);
+  if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",0xbb
                        ,ASSERT_TYPE_ASSERT,"(pEnt)","%s");
   }
-  this->m_pAI->_padding_ = *(longlong *)(lVar2 + 0x158);
-  psVar1 = (sentient_s *)this->m_pAI->_padding_;
-  if (psVar1 != (sentient_s *)0x0) {
-    psVar1->ai = (ai_common_t *)this->m_pAI;
-    Sentient_SetTeam(psVar1,(team_t)*(undefined4 *)(*(longlong *)(lVar2 + 0x168) + 0x53ac));
-    Sentient_SetEnemy(psVar1,(gentity_s *)0x0,1,1);
-    Sentient_InvalidateNearestNode(psVar1);
-    Sentient_InvalidateNearestTacPoint(psVar1);
-    EntHandle::setEnt(&psVar1->scriptTargetEnt,(gentity_s *)0x0);
-    psVar1->scriptTargetHasTagEye = false;
-    psVar1->entityTargetThreat = 0.0;
-    psVar1->iThreatBias = 0;
-    psVar1->iThreatBiasGroupIndex = 0;
-    psVar1->pPrevClaimedNode = (pathnode_t *)0x0;
-    psVar1->maxVisibleDist = 8192.0;
-    psVar1->attackerAccuracy = 1.0;
-    (psVar1->oldOrigin).v[0] = *(float *)(lVar2 + 0x130);
-    (psVar1->oldOrigin).v[1] = *(float *)(lVar2 + 0x134);
-    (psVar1->oldOrigin).v[2] = *(float *)(lVar2 + 0x138);
+  this->m_pAI->_padding_ = *(longlong *)(lVar1 + 0x158);
+  self = (sentient_s *)this->m_pAI->_padding_;
+  if (self != (sentient_s *)0x0) {
+    self->ai = (ai_common_t *)this->m_pAI;
+    Sentient_SetTeam(self,(team_t)*(undefined4 *)(*(longlong *)(lVar1 + 0x168) + 0x53ac));
+    Sentient_SetEnemy(self,(gentity_s *)0x0,1,1);
+    Sentient_InvalidateNearestNode(self);
+    Sentient_InvalidateNearestTacPoint(self);
+    EntHandle::setEnt(&self->scriptTargetEnt,(gentity_s *)0x0);
+    self->scriptTargetHasTagEye = false;
+    self->entityTargetThreat = 0.0;
+    self->iThreatBias = 0;
+    self->iThreatBiasGroupIndex = 0;
+    self->pPrevClaimedNode = (pathnode_t *)0x0;
+    self->maxVisibleDist = 8192.0;
+    self->attackerAccuracy = 1.0;
+    (self->oldOrigin).v[0] = *(float *)(lVar1 + 0x130);
+    (self->oldOrigin).v[1] = *(float *)(lVar1 + 0x134);
+    (self->oldOrigin).v[2] = *(float *)(lVar1 + 0x138);
   }
   return;
 }
@@ -1214,7 +1217,7 @@ void __thiscall AIAgentInterface::SetDefaults(AIAgentInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-short __cdecl G_GetEntityIndex(gentity_s *param_1)
+short __cdecl G_GetEntityIndex(gentity_s *entity)
 
 {
   longlong lVar1;
@@ -1224,7 +1227,7 @@ short __cdecl G_GetEntityIndex(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar1 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+  lVar1 = ((longlong)entity - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
@@ -1257,10 +1260,10 @@ short __cdecl G_GetEntityIndex(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_IsEntityInUse(int param_1)
+int __cdecl G_IsEntityInUse(int entityIndex)
 
 {
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -1271,14 +1274,14 @@ int __cdecl G_IsEntityInUse(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_1].r.isInUse != g_entityIsInUse[param_1]) {
+  if (g_entities[entityIndex].r.isInUse != g_entityIsInUse[entityIndex]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  return (int)g_entityIsInUse[param_1];
+  return (int)g_entityIsInUse[entityIndex];
 }
 
 
@@ -1455,24 +1458,24 @@ gentity_s * __thiscall EntHandle::ent(EntHandle *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-ai_agent_t * __cdecl AIAgentInterface::GetScriptedAgentInfo(gentity_s *param_1)
+ai_agent_t * __cdecl AIAgentInterface::GetScriptedAgentInfo(gentity_s *entity)
 
 {
   int iVar1;
   ai_agent_t *paVar2;
   
-  if (param_1->agent == (gagent_s *)0x0) {
+  if (entity->agent == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_mp.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"( entity->agent )","%s");
   }
-  iVar1 = SV_Agent_IsScripted((int)(param_1->s).number);
+  iVar1 = SV_Agent_IsScripted((int)(entity->s).number);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_mp.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"( SV_Agent_IsScripted( entity->s.number ) )","%s");
   }
-  iVar1 = ComCharacterLimits::GetAgentIndexFromEntityIndex((int)(param_1->s).number);
+  iVar1 = ComCharacterLimits::GetAgentIndexFromEntityIndex((int)(entity->s).number);
   paVar2 = Agent_GetScriptedAgentInfoByIndex(iVar1);
   return paVar2;
 }
@@ -1529,21 +1532,21 @@ void __thiscall AIScriptedInterface::UpdateClientOnlyAnimGameParams(AIScriptedIn
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIAgentInterface::EntInfo(gentity_s *param_1,vec3_t *param_2)
+void __cdecl AIAgentInterface::EntInfo(gentity_s *pSelf,vec3_t *source)
 
 {
   int iVar1;
   AIWrapper local_58;
   
-  iVar1 = SV_Agent_IsScripted((int)(param_1->s).number);
+  iVar1 = SV_Agent_IsScripted((int)(pSelf->s).number);
   if (iVar1 != 0) {
-    AIWrapper::AIWrapper(&local_58,param_1);
+    AIWrapper::AIWrapper(&local_58,pSelf);
     if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",
                          0xeb,ASSERT_TYPE_ASSERT,"(pAI)","%s");
     }
-    AIScriptedInterface::EntInfo(local_58.m_pAI,param_2);
+    AIScriptedInterface::EntInfo(local_58.m_pAI,source);
   }
   return;
 }
@@ -1571,20 +1574,21 @@ void __cdecl AIAgentInterface::EntInfo(gentity_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIAgentInterface::SetEquippedWeapon(AIAgentInterface *this,Weapon *param_1)
+void __thiscall AIAgentInterface::SetEquippedWeapon(AIAgentInterface *this,Weapon *r_Weapon)
 
 {
-  GWeaponMap *pGVar1;
-  GHandler *pGVar2;
+  GWeaponMap *weaponMap;
+  GHandler *handler;
   
-  AIScriptedInterface::SetEquippedWeapon((AIScriptedInterface *)this,param_1);
-  pGVar1 = GWeaponMap::GetInstance();
+  AIScriptedInterface::SetEquippedWeapon((AIScriptedInterface *)this,r_Weapon);
+  weaponMap = GWeaponMap::GetInstance();
   BG_SetEquippedWeaponForPlayer
-            ((BgWeaponMap *)pGVar1,*(playerState_s **)(this->m_pAI->_padding_ + 0x168),0,param_1);
-  pGVar2 = GHandler::getHandler();
+            ((BgWeaponMap *)weaponMap,*(playerState_s **)(this->m_pAI->_padding_ + 0x168),0,r_Weapon
+            );
+  handler = GHandler::getHandler();
   BG_SetCurrentWeaponForPlayer
-            ((BgWeaponMap *)pGVar1,*(playerState_s **)(this->m_pAI->_padding_ + 0x168),param_1,
-             (BgHandler *)pGVar2);
+            ((BgWeaponMap *)weaponMap,*(playerState_s **)(this->m_pAI->_padding_ + 0x168),r_Weapon,
+             (BgHandler *)handler);
   return;
 }
 
@@ -1625,7 +1629,7 @@ bool __thiscall AIScriptedInterface::ShouldDoPlayerADSCheck(AIScriptedInterface 
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall AIAgentInterface::SetRiotshieldWeapon(AIAgentInterface *this,Weapon *param_1)
+void __thiscall AIAgentInterface::SetRiotshieldWeapon(AIAgentInterface *this,Weapon *r_Weapon)
 
 {
   longlong lVar1;
@@ -1637,7 +1641,7 @@ void __thiscall AIAgentInterface::SetRiotshieldWeapon(AIAgentInterface *this,Wea
   lVar1 = this->m_pAI->_padding_;
   if (*(int *)(lVar1 + 0x80) != 0) {
     _Buf1 = BgWeaponMap::GetWeapon((BgWeaponMap *)this_00,(BgWeaponHandle)*(uint *)(lVar1 + 0x80));
-    iVar2 = memcmp(_Buf1,param_1,0x3c);
+    iVar2 = memcmp(_Buf1,r_Weapon,0x3c);
     if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",
@@ -1658,10 +1662,10 @@ void __thiscall AIAgentInterface::SetRiotshieldWeapon(AIAgentInterface *this,Wea
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
   if ((*(ushort *)(lVar1 + 8) < 0x12) && ((0x20027U >> (*(ushort *)(lVar1 + 8) & 0x1f) & 1) != 0)) {
-    (**(code **)(this_00->_padding_ + 0x10))(this_00,lVar1 + 0x80,param_1);
+    (**(code **)(this_00->_padding_ + 0x10))(this_00,lVar1 + 0x80,r_Weapon);
     BG_SetEquippedWeaponForPlayer
-              ((BgWeaponMap *)this_00,*(playerState_s **)(this->m_pAI->_padding_ + 0x168),2,param_1)
-    ;
+              ((BgWeaponMap *)this_00,*(playerState_s **)(this->m_pAI->_padding_ + 0x168),2,r_Weapon
+              );
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1680,15 +1684,15 @@ bool __thiscall AIAgentInterface::HasRiotshield(AIAgentInterface *this)
   longlong lVar1;
   weapType_t wVar2;
   GWeaponMap *this_00;
-  Weapon *pWVar3;
+  Weapon *r_weapon;
   
   this_00 = GWeaponMap::GetInstance();
   lVar1 = this->m_pAI->_padding_;
   if (*(int *)(lVar1 + 0x80) == 0) {
     return false;
   }
-  pWVar3 = BgWeaponMap::GetWeapon((BgWeaponMap *)this_00,(BgWeaponHandle)*(uint *)(lVar1 + 0x80));
-  wVar2 = BG_GetWeaponType(pWVar3,false);
+  r_weapon = BgWeaponMap::GetWeapon((BgWeaponMap *)this_00,(BgWeaponHandle)*(uint *)(lVar1 + 0x80));
+  wVar2 = BG_GetWeaponType(r_weapon,false);
   return wVar2 == WEAPTYPE_RIOTSHIELD;
 }
 
@@ -1715,16 +1719,16 @@ void __thiscall AIAgentInterface::Grenade_Attach(AIAgentInterface *this)
 
 {
   int iVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
   iVar1 = EntHandle::isDefined((EntHandle *)&this->m_pAI->_padding_);
   if (iVar1 != 0) {
-    pgVar2 = EntHandle::ent((EntHandle *)&this->m_pAI->_padding_);
+    ent = EntHandle::ent((EntHandle *)&this->m_pAI->_padding_);
     G_EntLinkToWithOffset
-              (pgVar2,(gentity_s *)this->m_pAI->_padding_,scr_const.tag_accessory_right,&vec3_origin
-               ,&vec3_origin,0,(char *)0x0);
-    G_Utils_AddEvent(pgVar2,0x6f,0);
-    EntHandle::setEnt(&pgVar2->parent,(gentity_s *)this->m_pAI->_padding_);
+              (ent,(gentity_s *)this->m_pAI->_padding_,scr_const.tag_accessory_right,&vec3_origin,
+               &vec3_origin,0,(char *)0x0);
+    G_Utils_AddEvent(ent,0x6f,0);
+    EntHandle::setEnt(&ent->parent,(gentity_s *)this->m_pAI->_padding_);
   }
   return;
 }
@@ -1756,7 +1760,7 @@ void __thiscall AIAgentInterface::Grenade_Detach(AIAgentInterface *this)
 {
   bool bVar1;
   int iVar2;
-  gentity_s *pgVar3;
+  gentity_s *ent;
   undefined1 auStackY_58 [32];
   vec3_t local_28;
   ulonglong local_18;
@@ -1765,27 +1769,27 @@ void __thiscall AIAgentInterface::Grenade_Detach(AIAgentInterface *this)
   iVar2 = EntHandle::isDefined((EntHandle *)&this->m_pAI->_padding_);
   if (iVar2 != 0) {
     Sys_ProfBeginNamedEvent(0xffff0000,"AIAgentInterface::Grenade_Detach");
-    pgVar3 = EntHandle::ent((EntHandle *)&this->m_pAI->_padding_);
-    G_EntUnlink(pgVar3);
-    G_Utils_AddEvent(pgVar3,0x70,0);
+    ent = EntHandle::ent((EntHandle *)&this->m_pAI->_padding_);
+    G_EntUnlink(ent);
+    G_Utils_AddEvent(ent,0x70,0);
     G_Utils_DObjGetWorldTagPos_CheckTagExists
               ((gentity_s *)this->m_pAI->_padding_,scr_const.tag_accessory_right,true,&local_28);
-    bVar1 = G_SetOrigin(pgVar3,&local_28,true,false);
+    bVar1 = G_SetOrigin(ent,&local_28,true,false);
     if (bVar1) {
       Physics_SetBroadphaseNeedsRefresh(PHYSICS_WORLD_ID_FIRST,true);
       Physics_SetBroadphaseNeedsRefresh(PHYSICS_WORLD_ID_SERVER_DETAIL,true);
     }
-    *(undefined8 *)&(pgVar3->s).lerp.pos.trDelta = 0;
-    (pgVar3->s).lerp.pos.trDelta.v[2] = 0.0;
-    EntHandle::setEnt(&pgVar3->grenadeActivator,(gentity_s *)0x0);
-    bVar1 = G_Missile_IsGrenade(pgVar3);
+    *(undefined8 *)&(ent->s).lerp.pos.trDelta = 0;
+    (ent->s).lerp.pos.trDelta.v[2] = 0.0;
+    EntHandle::setEnt(&ent->grenadeActivator,(gentity_s *)0x0);
+    bVar1 = G_Missile_IsGrenade(ent);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",
                          0x137,ASSERT_TYPE_ASSERT,"(G_Missile_IsGrenade( pGrenade ))","%s");
     }
-    *(undefined8 *)((longlong)&pgVar3->c + 0x3c) = 0;
-    (pgVar3->c).mover.angle.pos1.v[2] = 0.0;
+    *(undefined8 *)((longlong)&ent->c + 0x3c) = 0;
+    (ent->c).mover.angle.pos1.v[2] = 0.0;
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -1804,7 +1808,7 @@ bool __thiscall AINewAgentInterface::IsLegacyAgent(AINewAgentInterface *this)
 // 1409C8690  PrintEntityInfo  (game/ai/ai_agent_interface.h:309)
 
 void __thiscall
-AINewAgentInterface::PrintEntityInfo(AINewAgentInterface *this,vec3_t *param_1,int param_2)
+AINewAgentInterface::PrintEntityInfo(AINewAgentInterface *this,vec3_t *origin,int infoMode)
 
 {
   return;
@@ -1833,22 +1837,22 @@ AINewAgentInterface::PrintEntityInfo(AINewAgentInterface *this,vec3_t *param_1,i
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 float __thiscall
-AIAgentInterface::GetScarinessForDistance(AIAgentInterface *this,sentient_s *param_1,float param_2)
+AIAgentInterface::GetScarinessForDistance(AIAgentInterface *this,sentient_s *enemy,float fDist)
 
 {
-  scrContext_t *psVar1;
-  Weapon *pWVar2;
-  float fVar3;
+  scrContext_t *scrContext;
+  Weapon *r_weapon;
+  float fVar1;
   
-  psVar1 = ScriptContext_Server();
-  pWVar2 = GScr_Weapon_GetWeapon(psVar1,(scr_weapon_t)this->m_pAI->_padding_);
-  if (pWVar2->weaponIdx == 0) {
-    fVar3 = AICommonInterface::GetDefaultScarinessForDistance(param_1,param_2);
-    return fVar3;
+  scrContext = ScriptContext_Server();
+  r_weapon = GScr_Weapon_GetWeapon(scrContext,(scr_weapon_t)this->m_pAI->_padding_);
+  if (r_weapon->weaponIdx == 0) {
+    fVar1 = AICommonInterface::GetDefaultScarinessForDistance(enemy,fDist);
+    return fVar1;
   }
-  fVar3 = AICommonInterface::GetAccuracyFraction
-                    ((ai_common_t *)this->m_pAI,param_2,pWVar2,WEAP_ACCURACY_AI_VS_AI);
-  return fVar3;
+  fVar1 = AICommonInterface::GetAccuracyFraction
+                    ((ai_common_t *)this->m_pAI,fDist,r_weapon,WEAP_ACCURACY_AI_VS_AI);
+  return fVar1;
 }
 
 
@@ -1942,26 +1946,26 @@ int __thiscall AIAgentInterface::GetThreatSharedEnemyCap(AIAgentInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall AIAgentInterface::IsValidTarget(AIAgentInterface *this,gentity_s *param_1)
+bool __thiscall AIAgentInterface::IsValidTarget(AIAgentInterface *this,gentity_s *enemy)
 
 {
   entityType_s eVar1;
   int iVar2;
   uint uVar3;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (enemy == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",
                        0x160,ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  eVar1 = (param_1->s).eType;
+  eVar1 = (enemy->s).eType;
   if (eVar1 == ET_VEHICLE) {
     return false;
   }
-  if ((eVar1 != ET_TURRET) || (iVar2 = EntHandle::isDefined(&(param_1->r).ownerNum), iVar2 != 0)) {
+  if ((eVar1 != ET_TURRET) || (iVar2 = EntHandle::isDefined(&(enemy->r).ownerNum), iVar2 != 0)) {
     return true;
   }
-  uVar3 = (param_1->turretHandle).m_objIndex;
+  uVar3 = (enemy->turretHandle).m_objIndex;
   if (uVar3 != 0) {
     uVar3 = uVar3 - 1;
     if (GTurret::ms_allocatedType == NONE) {
@@ -2028,7 +2032,7 @@ int __thiscall AIAgentInterface::GetTraceMask(AIAgentInterface *this)
 // 1409C7080  GetFireWeaponEvent  (game/ai/ai_agent_interface.cpp:388)
 
 int __thiscall
-AIAgentInterface::GetFireWeaponEvent(AIAgentInterface *this,bool param_1,bool param_2)
+AIAgentInterface::GetFireWeaponEvent(AIAgentInterface *this,bool bFireSoundOnce,bool bCleanMiss)
 
 {
   return 0x28;
@@ -2059,7 +2063,7 @@ AIAgentInterface::GetFireWeaponEvent(AIAgentInterface *this,bool param_1,bool pa
 
 void __thiscall
 AIAgentInterface::UpdateMoveDirBasedOnHistory
-          (AIAgentInterface *this,vec3_t *param_1,vec3_t *param_2)
+          (AIAgentInterface *this,vec3_t *lookAhead,vec3_t *inOutMoveDir)
 
 {
   float fVar1;
@@ -2069,28 +2073,28 @@ AIAgentInterface::UpdateMoveDirBasedOnHistory
   undefined1 auVar5 [16];
   
   if (*(char *)(this->_padding_ + 0x9af) != '\0') {
-    param_2->v[0] = param_1->v[0];
-    param_2->v[1] = param_1->v[1];
-    param_2->v[2] = 0.0;
+    inOutMoveDir->v[0] = lookAhead->v[0];
+    inOutMoveDir->v[1] = lookAhead->v[1];
+    inOutMoveDir->v[2] = 0.0;
     return;
   }
-  AIScriptedInterface::GetMoveHistoryAverage((AIScriptedInterface *)this,param_2);
-  fVar1 = param_1->v[0] + param_2->v[0];
-  param_2->v[0] = fVar1;
-  fVar2 = param_1->v[1] + param_2->v[1];
-  param_2->v[1] = fVar2;
-  param_2->v[2] = param_1->v[2] + param_2->v[2];
+  AIScriptedInterface::GetMoveHistoryAverage((AIScriptedInterface *)this,inOutMoveDir);
+  fVar1 = lookAhead->v[0] + inOutMoveDir->v[0];
+  inOutMoveDir->v[0] = fVar1;
+  fVar2 = lookAhead->v[1] + inOutMoveDir->v[1];
+  inOutMoveDir->v[1] = fVar2;
+  inOutMoveDir->v[2] = lookAhead->v[2] + inOutMoveDir->v[2];
   auVar5 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar1 * fVar1));
   auVar3 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
   auVar3 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar3);
   fVar4 = 1.0 / auVar3._0_4_;
   fVar1 = fVar1 * fVar4;
   fVar2 = fVar2 * fVar4;
-  param_2->v[1] = fVar2;
-  param_2->v[0] = fVar1;
-  if (fVar2 * param_1->v[1] + fVar1 * param_1->v[0] < 0.707) {
-    param_2->v[0] = param_1->v[0];
-    param_2->v[1] = param_1->v[1];
+  inOutMoveDir->v[1] = fVar2;
+  inOutMoveDir->v[0] = fVar1;
+  if (fVar2 * lookAhead->v[1] + fVar1 * lookAhead->v[0] < 0.707) {
+    inOutMoveDir->v[0] = lookAhead->v[0];
+    inOutMoveDir->v[1] = lookAhead->v[1];
   }
   return;
 }
@@ -2098,11 +2102,11 @@ AIAgentInterface::UpdateMoveDirBasedOnHistory
 
 // 1409C73A0  GetMovingPlatformUpVector  (game/ai/ai_agent_interface.cpp:410)
 
-void __thiscall AIAgentInterface::GetMovingPlatformUpVector(AIAgentInterface *this,vec3_t *param_1)
+void __thiscall AIAgentInterface::GetMovingPlatformUpVector(AIAgentInterface *this,vec3_t *upVector)
 
 {
-  param_1->v[2] = 1.0;
-  *(undefined8 *)param_1 = 0;
+  upVector->v[2] = 1.0;
+  *(undefined8 *)upVector = 0;
   return;
 }
 
@@ -2141,10 +2145,10 @@ XAnimTree * __thiscall AIAgentInterface::GetAnimTree(AIAgentInterface *this)
 
 // 1409C8B20  SetClothType  (game/ai/ai_agent_interface.cpp:429)
 
-void __thiscall AIAgentInterface::SetClothType(AIAgentInterface *this,uchar param_1)
+void __thiscall AIAgentInterface::SetClothType(AIAgentInterface *this,uchar clothType)
 
 {
-  if (0xf < param_1) {
+  if (0xf < clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",
                        0x1ae,ASSERT_TYPE_ASSERT,"(unsigned)( clothType ) < (unsigned)( ( 1 << 4 ) )"
@@ -2155,7 +2159,7 @@ void __thiscall AIAgentInterface::SetClothType(AIAgentInterface *this,uchar para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",
                        0x1af,ASSERT_TYPE_ASSERT,"(m_pAI->ent->agent)","%s");
   }
-  *(uchar *)(*(longlong *)(this->m_pAI->_padding_ + 0x168) + 0x2f4f) = param_1;
+  *(uchar *)(*(longlong *)(this->m_pAI->_padding_ + 0x168) + 0x2f4f) = clothType;
   return;
 }
 
@@ -2191,7 +2195,7 @@ uchar __thiscall AIAgentInterface::GetClothType(AIAgentInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall AIAgentInterface::SetAnimset(AIAgentInterface *this,char *param_1)
+bool __thiscall AIAgentInterface::SetAnimset(AIAgentInterface *this,char *animsetName)
 
 {
   uint *puVar1;
@@ -2199,12 +2203,12 @@ bool __thiscall AIAgentInterface::SetAnimset(AIAgentInterface *this,char *param_
   GStatic *pGVar3;
   bool bVar4;
   longlong lVar5;
+  XAnim_s *anims;
   XAnim_s *pXVar6;
-  XAnim_s *pXVar7;
-  XAnimTree *pXVar8;
+  XAnimTree *pXVar7;
   uint local_res8 [2];
   
-  if (param_1 == (char *)0x0) {
+  if (animsetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",
                        0x1bf,ASSERT_TYPE_ASSERT,"(animsetName)","%s");
@@ -2221,7 +2225,7 @@ bool __thiscall AIAgentInterface::SetAnimset(AIAgentInterface *this,char *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",
                        0x1c0,ASSERT_TYPE_ASSERT,"(BG_IsCharacterEntity( &m_pAI->ent->s ))","%s");
   }
-  bVar4 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_ANIMSET,param_1,local_res8);
+  bVar4 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_ANIMSET,animsetName,local_res8);
   pGVar3 = GStatic::ms_gameStatics;
   if (!bVar4) {
     return false;
@@ -2239,20 +2243,20 @@ bool __thiscall AIAgentInterface::SetAnimset(AIAgentInterface *this,char *param_
     *puVar1 = *puVar1 ^ (local_res8[0] << 0x12 ^ *(uint *)(lVar5 + 0xd0)) & 0xfc0000;
     lVar5 = (**(code **)((longlong)*pGVar3 + 0xe0))(pGVar3);
     if (lVar5 != 0) {
-      pXVar6 = BG_AnimationState_GetAnims((entityState_t *)this->m_pAI->_padding_);
-      pXVar8 = *(XAnimTree **)(lVar5 + 0x7f8);
-      if (pXVar6 == (XAnim_s *)0x0) {
-        if (pXVar8 != (XAnimTree *)0x0) {
-          Com_XAnimFreeSmallTree(pXVar8);
+      anims = BG_AnimationState_GetAnims((entityState_t *)this->m_pAI->_padding_);
+      pXVar7 = *(XAnimTree **)(lVar5 + 0x7f8);
+      if (anims == (XAnim_s *)0x0) {
+        if (pXVar7 != (XAnimTree *)0x0) {
+          Com_XAnimFreeSmallTree(pXVar7);
           *(undefined8 *)(lVar5 + 0x7f8) = 0;
         }
       }
-      else if ((pXVar8 == (XAnimTree *)0x0) || (pXVar7 = XAnimGetAnims(pXVar8), pXVar7 != pXVar6)) {
+      else if ((pXVar7 == (XAnimTree *)0x0) || (pXVar6 = XAnimGetAnims(pXVar7), pXVar6 != anims)) {
         if (*(XAnimTree **)(lVar5 + 0x7f8) != (XAnimTree *)0x0) {
           Com_XAnimFreeSmallTree(*(XAnimTree **)(lVar5 + 0x7f8));
         }
-        pXVar8 = Com_XAnimCreateSmallTree(pXVar6,SERVER);
-        *(XAnimTree **)(lVar5 + 0x7f8) = pXVar8;
+        pXVar7 = Com_XAnimCreateSmallTree(anims,SERVER);
+        *(XAnimTree **)(lVar5 + 0x7f8) = pXVar7;
       }
       return true;
     }
@@ -2304,16 +2308,17 @@ bool __thiscall AIAgentInterface::SetAnimset(AIAgentInterface *this,char *param_
 
 void __thiscall
 AIAgentInterface::SetAnim
-          (AIAgentInterface *this,Animset *param_1,int param_2,int param_3,float param_4)
+          (AIAgentInterface *this,Animset *pAnimset,int stateIndex,int entryIndex,float rate)
 
 {
-  entityState_t *peVar1;
+  entityState_t *es;
   
-  peVar1 = (entityState_t *)this->m_pAI->_padding_;
-  BG_AnimationState_SetState(param_2,param_3,peVar1);
-  (peVar1->animInfo).animTime = level.time;
-  (peVar1->un).animRate = param_4;
-  AIScriptedInterface::UpdateLookAtForNewAnim((AIScriptedInterface *)this,param_1,param_2,param_3);
+  es = (entityState_t *)this->m_pAI->_padding_;
+  BG_AnimationState_SetState(stateIndex,entryIndex,es);
+  (es->animInfo).animTime = ::level.time;
+  (es->un).animRate = rate;
+  AIScriptedInterface::UpdateLookAtForNewAnim
+            ((AIScriptedInterface *)this,pAnimset,stateIndex,entryIndex);
   return;
 }
 
@@ -2401,10 +2406,10 @@ bool __thiscall AIAgentInterface::InScriptedState(AIAgentInterface *this)
 void __thiscall AIAgentInterface::UpdateExecutionAnimParams(AIAgentInterface *this)
 
 {
-  DObj *pDVar1;
+  DObj *obj;
   
-  pDVar1 = Com_GetServerDObjForEnt((gentity_s *)this->m_pAI->_padding_);
-  G_AIAnim_UpdateExecutionParameter(pDVar1,(int)*(short *)this->m_pAI->_padding_);
+  obj = Com_GetServerDObjForEnt((gentity_s *)this->m_pAI->_padding_);
+  G_AIAnim_UpdateExecutionParameter(obj,(int)*(short *)this->m_pAI->_padding_);
   return;
 }
 
@@ -2496,31 +2501,31 @@ bool __thiscall AIAgentInterface::CanBeExecuted(AIAgentInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __thiscall AIAgentInterface::CanExecuteTarget(AIAgentInterface *this,gentity_s *param_1)
+bool __thiscall AIAgentInterface::CanExecuteTarget(AIAgentInterface *this,gentity_s *pTarget)
 
 {
-  playerState_s *ppVar1;
-  char cVar2;
-  bool bVar3;
-  GHandler *pGVar4;
+  playerState_s *attackerPs;
+  char cVar1;
+  bool bVar2;
+  GHandler *handler;
   undefined1 auStackY_58 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  cVar2 = (**(code **)(this->_padding_ + 1000))();
-  if ((cVar2 != '\0') && (param_1->client != (gclient_s *)0x0)) {
+  cVar1 = (**(code **)(this->_padding_ + 1000))();
+  if ((cVar1 != '\0') && (pTarget->client != (gclient_s *)0x0)) {
     AIScriptedInterface::GetApproxEyePos((AIScriptedInterface *)this,&local_28,false);
-    ppVar1 = *(playerState_s **)(this->m_pAI->_padding_ + 0x168);
-    if (ppVar1 == (playerState_s *)0x0) {
+    attackerPs = *(playerState_s **)(this->m_pAI->_padding_ + 0x168);
+    if (attackerPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",
                          0x241,ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
-    pGVar4 = GHandler::getHandler();
-    bVar3 = G_Execution_IsCandidateValid(ppVar1,&local_28,param_1,pGVar4);
-    if ((bVar3) &&
-       (bVar3 = G_Execution_IsBlocked((gentity_s *)this->m_pAI->_padding_,param_1), !bVar3)) {
+    handler = GHandler::getHandler();
+    bVar2 = G_Execution_IsCandidateValid(attackerPs,&local_28,pTarget,handler);
+    if ((bVar2) &&
+       (bVar2 = G_Execution_IsBlocked((gentity_s *)this->m_pAI->_padding_,pTarget), !bVar2)) {
       return true;
     }
   }
@@ -2562,15 +2567,15 @@ bool __thiscall AIAgentInterface::IsInExecution(AIAgentInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall AIAgentInterface::BeginExecution(AIAgentInterface *this,gentity_s *param_1)
+void __thiscall AIAgentInterface::BeginExecution(AIAgentInterface *this,gentity_s *pTarget)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (pTarget == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_agent_interface.cpp",
                        0x259,ASSERT_TYPE_ASSERT,"( pTarget )","%s");
   }
-  G_Execution_Begin((gentity_s *)this->m_pAI->_padding_,param_1);
+  G_Execution_Begin((gentity_s *)this->m_pAI->_padding_,pTarget);
   return;
 }
 
@@ -2644,14 +2649,14 @@ void __thiscall AIAgentInterface::UpdateLookAt(AIAgentInterface *this)
   fVar3 = I_fclamp(*(float *)((longlong)&this->m_pAI->_padding_ + 4),-70.0,70.0);
   uVar1 = BG_AnimationMP_PackPitch(fVar3);
   *(ushort *)(lVar2 + 0x5e) = uVar1;
-  if (level.frameDuration == 0) {
+  if (::level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
   this_00 = (void *)(*(longlong *)(lVar2 + 0x168) + 0x178);
-  if (level.time - *(int *)((longlong)&this->m_pAI->_padding_ + 4) <= level.frameDuration) {
+  if (::level.time - *(int *)((longlong)&this->m_pAI->_padding_ + 4) <= ::level.frameDuration) {
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
     ::SetFlagInternal(this_00,ACTIVE,10);
     return;
@@ -2730,17 +2735,17 @@ void __thiscall AIAgentInterface::UpdateRetreat(AIAgentInterface *this)
   dvar_t *pdVar6;
   int iVar7;
   longlong *plVar8;
-  gentity_s *pgVar9;
-  actor_s *paVar10;
-  ai_agent_t *paVar11;
-  longlong lVar12;
-  int iVar13;
-  int iVar14;
-  longlong lVar15;
-  uint uVar16;
-  uint uVar17;
-  float fVar18;
-  float fVar19;
+  gentity_s *entity;
+  actor_s *pAI;
+  ai_agent_t *paVar9;
+  longlong lVar10;
+  int iVar11;
+  int iVar12;
+  longlong lVar13;
+  uint uVar14;
+  uint uVar15;
+  float fVar16;
+  float fVar17;
   AIActorInterface local_a8;
   AIActorInterface local_88;
   AIActorInterface *local_68;
@@ -2754,7 +2759,7 @@ void __thiscall AIAgentInterface::UpdateRetreat(AIAgentInterface *this)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_ai_enableRetreat);
     if ((pdVar6->current).enabled != false) {
-      iVar13 = 0;
+      iVar11 = 0;
       plVar8 = &this->m_pAI->_padding_;
       *(byte *)plVar8 = (byte)*plVar8 & 0xfe;
       pdVar6 = DVARFLT_ai_retreatProximity;
@@ -2765,15 +2770,15 @@ void __thiscall AIAgentInterface::UpdateRetreat(AIAgentInterface *this)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_ai_retreatProximity);
-      uVar16 = 0;
-      fVar19 = (pdVar6->current).value * (pdVar6->current).value;
-      if (0 < level.maxclients) {
-        uVar17 = 0x7fffffff;
-        lVar15 = 0;
-        fVar18 = 256.0;
-        lVar12 = 0;
+      uVar14 = 0;
+      fVar17 = (pdVar6->current).value * (pdVar6->current).value;
+      if (0 < ::level.maxclients) {
+        uVar15 = 0x7fffffff;
+        lVar13 = 0;
+        fVar16 = 256.0;
+        lVar10 = 0;
         do {
-          if (0x7ff < uVar16) {
+          if (0x7ff < uVar14) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                                ASSERT_TYPE_ASSERT,
@@ -2785,94 +2790,94 @@ void __thiscall AIAgentInterface::UpdateRetreat(AIAgentInterface *this)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                                ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
           }
-          if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar12] !=
-              g_entityIsInUse[lVar15]) {
+          if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar10] !=
+              g_entityIsInUse[lVar13]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                                ASSERT_TYPE_ASSERT,
                                "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                ,"%s");
           }
-          if (g_entityIsInUse[lVar15] != '\0') {
-            iVar14 = *(int *)(this->m_pAI->_padding_ + 0x10);
-            if ((((iVar14 == 0) ||
-                 (iVar14 != *(int *)(*(longlong *)((longlong)(&g_entities->flags + -9) + lVar12) +
+          if (g_entityIsInUse[lVar13] != '\0') {
+            iVar12 = *(int *)(this->m_pAI->_padding_ + 0x10);
+            if ((((iVar12 == 0) ||
+                 (iVar12 != *(int *)(*(longlong *)((longlong)(&g_entities->flags + -9) + lVar10) +
                                     0x10))) &&
                 (lVar1 = this->m_pAI->_padding_,
                 ABS(*(float *)(lVar1 + 0x138) -
-                    *(float *)((longlong)(&g_entities->flags + -0xd) + lVar12)) <= 256.0)) &&
-               (fVar3 = *(float *)((longlong)(&g_entities->flags + -0xe) + lVar12) -
+                    *(float *)((longlong)(&g_entities->flags + -0xd) + lVar10)) <= 256.0)) &&
+               (fVar3 = *(float *)((longlong)(&g_entities->flags + -0xe) + lVar10) -
                         *(float *)(lVar1 + 0x130),
-               fVar4 = *(float *)((longlong)(g_entities->flags).m_flags + lVar12 + -0x6c) -
+               fVar4 = *(float *)((longlong)(g_entities->flags).m_flags + lVar10 + -0x6c) -
                        *(float *)(lVar1 + 0x134),
-               fVar5 = *(float *)((longlong)(&g_entities->flags + -0xd) + lVar12) -
+               fVar5 = *(float *)((longlong)(&g_entities->flags + -0xd) + lVar10) -
                        *(float *)(lVar1 + 0x138),
-               fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar19)) {
-              iVar13 = iVar13 + 1;
+               fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar17)) {
+              iVar11 = iVar11 + 1;
             }
           }
-          uVar16 = uVar16 + 1;
-          lVar15 = lVar15 + 1;
-          lVar12 = lVar12 + 0x5b0;
-        } while ((int)uVar16 < level.maxclients);
-        if (iVar13 != 0) {
-          iVar14 = 0;
+          uVar14 = uVar14 + 1;
+          lVar13 = lVar13 + 1;
+          lVar10 = lVar10 + 0x5b0;
+        } while ((int)uVar14 < ::level.maxclients);
+        if (iVar11 != 0) {
+          iVar12 = 0;
           plVar8 = (longlong *)(**(code **)(this->_padding_ + 0x2f0))(this);
-          pgVar9 = (gentity_s *)(**(code **)*plVar8)(plVar8);
+          entity = (gentity_s *)(**(code **)*plVar8)(plVar8);
           pdVar6 = DVARINT_ai_retreatMaxOvernumberAmount;
-          while (DVARINT_ai_retreatMaxOvernumberAmount = pdVar6, pgVar9 != (gentity_s *)0x0) {
+          while (DVARINT_ai_retreatMaxOvernumberAmount = pdVar6, entity != (gentity_s *)0x0) {
             AIActorInterface::AIActorInterface(&local_a8);
             AIScriptedInterface::AIScriptedInterface((AIScriptedInterface *)&local_88);
             local_88._padding_ = (longlong)&AINewAgentInterface::_vftable_;
             local_88.m_pAI = (actor_s *)0x0;
             local_68 = (AIActorInterface *)0x0;
-            if (pgVar9 == (gentity_s *)0x0) {
+            if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x4f
                                  ,ASSERT_TYPE_ASSERT,"( ent )","%s");
             }
-            if ((pgVar9->agent == (gagent_s *)0x0) ||
-               (iVar7 = SV_Agent_IsScripted((int)(pgVar9->s).number), iVar7 == 0)) {
-              if (pgVar9->actor != (actor_s *)0x0) {
-                if (pgVar9->actor->_padding_ == 0) {
+            if ((entity->agent == (gagent_s *)0x0) ||
+               (iVar7 = SV_Agent_IsScripted((int)(entity->s).number), iVar7 == 0)) {
+              if (entity->actor != (actor_s *)0x0) {
+                if (entity->actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",
                                      0x69,ASSERT_TYPE_ASSERT,"( ent->actor->sentientInfo )","%s");
                 }
-                AIActorInterface::SetActor(&local_a8,pgVar9->actor);
+                AIActorInterface::SetActor(&local_a8,entity->actor);
                 local_68 = &local_a8;
               }
             }
             else {
-              paVar10 = (actor_s *)Agent_GetScriptedAgentInfo(pgVar9);
-              if (paVar10 == (actor_s *)0x0) {
+              pAI = (actor_s *)Agent_GetScriptedAgentInfo(entity);
+              if (pAI == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",
                                    0x61,ASSERT_TYPE_ASSERT,"( pInfo )","%s");
               }
-              if (paVar10->_padding_ == 0) {
+              if (pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",
                                    0x62,ASSERT_TYPE_ASSERT,"( pInfo->sentientInfo )","%s");
               }
-              local_88.m_pAI = paVar10;
-              AIScriptedInterface::SetAI((AIScriptedInterface *)&local_88,(ai_scripted_t *)paVar10);
+              local_88.m_pAI = pAI;
+              AIScriptedInterface::SetAI((AIScriptedInterface *)&local_88,(ai_scripted_t *)pAI);
               local_68 = &local_88;
             }
             paVar2 = this->m_pAI;
-            paVar11 = (ai_agent_t *)(**(code **)local_68->_padding_)();
-            if (((paVar11 != paVar2) &&
-                (*(int *)(paVar2->_padding_ + 0x10) == *(int *)&pgVar9->sentient->eTeam)) &&
-               ((lVar12 = paVar2->_padding_,
-                (float)((uint)(*(float *)(lVar12 + 0x138) - (pgVar9->r).currentOrigin.v[2]) & uVar17
-                       ) <= fVar18 &&
-                (fVar3 = (pgVar9->r).currentOrigin.v[0] - *(float *)(lVar12 + 0x130),
-                fVar4 = (pgVar9->r).currentOrigin.v[1] - *(float *)(lVar12 + 0x134),
-                fVar5 = (pgVar9->r).currentOrigin.v[2] - *(float *)(lVar12 + 0x138),
-                fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar19)))) {
-              iVar14 = iVar14 + 1;
+            paVar9 = (ai_agent_t *)(**(code **)local_68->_padding_)();
+            if (((paVar9 != paVar2) &&
+                (*(int *)(paVar2->_padding_ + 0x10) == *(int *)&entity->sentient->eTeam)) &&
+               ((lVar10 = paVar2->_padding_,
+                (float)((uint)(*(float *)(lVar10 + 0x138) - (entity->r).currentOrigin.v[2]) & uVar15
+                       ) <= fVar16 &&
+                (fVar3 = (entity->r).currentOrigin.v[0] - *(float *)(lVar10 + 0x130),
+                fVar4 = (entity->r).currentOrigin.v[1] - *(float *)(lVar10 + 0x134),
+                fVar5 = (entity->r).currentOrigin.v[2] - *(float *)(lVar10 + 0x138),
+                fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar17)))) {
+              iVar12 = iVar12 + 1;
             }
-            pgVar9 = (gentity_s *)(**(code **)(*plVar8 + 8))(plVar8);
+            entity = (gentity_s *)(**(code **)(*plVar8 + 8))(plVar8);
             pdVar6 = DVARINT_ai_retreatMaxOvernumberAmount;
           }
           if (pdVar6 == (dvar_t *)0x0) {
@@ -2882,7 +2887,7 @@ void __thiscall AIAgentInterface::UpdateRetreat(AIAgentInterface *this)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(pdVar6);
-          if ((pdVar6->current).integer + iVar14 < iVar13) {
+          if ((pdVar6->current).integer + iVar12 < iVar11) {
             plVar8 = &this->m_pAI->_padding_;
             *(byte *)plVar8 = (byte)*plVar8 | 1;
           }
@@ -2925,99 +2930,100 @@ AIIterator * __cdecl AIAgentInterface::GetAIAgentIterator(void)
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-void __thiscall AIAgentInterface::OnScrCmd_AISetAnim(AIAgentInterface *this,scrContext_t *param_1)
+void __thiscall
+AIAgentInterface::OnScrCmd_AISetAnim(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   VariableType VVar2;
   scr_string_t sVar3;
-  scr_string_t sVar4;
-  uint uVar5;
-  int iVar6;
-  int iVar7;
-  entityState_t *peVar8;
-  char *pcVar9;
-  Animset *pAVar10;
-  ComErrorCode CVar11;
-  float fVar12;
+  scr_string_t name;
+  uint uVar4;
+  int value;
+  int iVar5;
+  entityState_t *es;
+  char *pcVar6;
+  Animset *animset;
+  ComErrorCode uniqueErrorCode;
+  float fVar7;
   int local_res8 [2];
   AnimsetState *local_res18;
   
-  peVar8 = (entityState_t *)(**(code **)(this->_padding_ + 0x70))();
-  bVar1 = BG_IsCharacterEntity(peVar8);
+  es = (entityState_t *)(**(code **)(this->_padding_ + 0x70))();
+  bVar1 = BG_IsCharacterEntity(es);
   if (!bVar1) {
-    pcVar9 = va("entity %i is not a player or agent");
-    Scr_ObjectError(COM_ERR_3525,param_1,pcVar9);
+    pcVar6 = ::va("entity %i is not a player or agent");
+    Scr_ObjectError(COM_ERR_3525,scrContext,pcVar6);
   }
-  sVar3 = Scr_GetConstString(param_1,0);
-  fVar12 = 1.0;
-  iVar6 = 0;
-  sVar4 = BG_AnimationState_GetAnimsetName(peVar8);
-  if (sVar4 == 0) {
-    pcVar9 = va("entity %i references an animset that has not been loaded");
-    Scr_ObjectError(COM_ERR_3526,param_1,pcVar9);
+  sVar3 = Scr_GetConstString(scrContext,0);
+  fVar7 = 1.0;
+  value = 0;
+  name = BG_AnimationState_GetAnimsetName(es);
+  if (name == 0) {
+    pcVar6 = ::va("entity %i references an animset that has not been loaded");
+    Scr_ObjectError(COM_ERR_3526,scrContext,pcVar6);
   }
-  pAVar10 = Animset_Find(sVar4);
-  bVar1 = BG_Animset_GetStateInfoByName(pAVar10,sVar3,&local_res18,local_res8);
+  animset = Animset_Find(name);
+  bVar1 = BG_Animset_GetStateInfoByName(animset,sVar3,&local_res18,local_res8);
   if (!bVar1) {
-    SL_ConvertToString(sVar4);
-    Scr_GetString(param_1,0);
-    pcVar9 = va("animation state %s does not exist in the animset for %s");
-    Scr_ParamError(COM_ERR_3527,param_1,0,pcVar9);
+    SL_ConvertToString(name);
+    Scr_GetString(scrContext,0);
+    pcVar6 = ::va("animation state %s does not exist in the animset for %s");
+    Scr_ParamError(COM_ERR_3527,scrContext,0,pcVar6);
   }
-  uVar5 = Scr_GetNumParam(param_1);
-  if (uVar5 < 2) {
-    iVar6 = G_Animset_GetIndexOfRandomAnimFromRandomAlias(pAVar10,local_res8[0]);
+  uVar4 = Scr_GetNumParam(scrContext);
+  if (uVar4 < 2) {
+    value = G_Animset_GetIndexOfRandomAnimFromRandomAlias(animset,local_res8[0]);
     goto LAB_1409c81f3;
   }
-  VVar2 = Scr_GetType(param_1,1);
+  VVar2 = Scr_GetType(scrContext,1);
   if (VVar2 == VAR_INTEGER) {
-    iVar6 = Scr_GetInt(param_1,1);
-    if (-1 < iVar6) {
-      iVar7 = BG_Animset_GetNumEntriesForStateIndex(pAVar10,local_res8[0]);
-      if (iVar6 < iVar7) goto LAB_1409c81c5;
+    value = Scr_GetInt(scrContext,1);
+    if (-1 < value) {
+      iVar5 = BG_Animset_GetNumEntriesForStateIndex(animset,local_res8[0]);
+      if (value < iVar5) goto LAB_1409c81c5;
     }
-    SL_ConvertToString(sVar4);
-    Scr_GetString(param_1,0);
-    pcVar9 = va("animation entry %d is not a part of anim state %s in animset %s");
-    CVar11 = COM_ERR_3528;
+    SL_ConvertToString(name);
+    Scr_GetString(scrContext,0);
+    pcVar6 = ::va("animation entry %d is not a part of anim state %s in animset %s");
+    uniqueErrorCode = COM_ERR_3528;
 LAB_1409c81b7:
-    Scr_ParamError(CVar11,param_1,1,pcVar9);
+    Scr_ParamError(uniqueErrorCode,scrContext,1,pcVar6);
   }
   else if (VVar2 == VAR_STRING) {
-    sVar3 = Scr_GetConstString(param_1,1);
-    iVar6 = G_Animset_GetIndexOfRandomAnimFromAlias(pAVar10,local_res18,sVar3);
-    if (iVar6 < 0) {
-      SL_ConvertToString(sVar4);
-      Scr_GetString(param_1,0);
-      Scr_GetString(param_1,1);
-      pcVar9 = va("animation entry %s is not a part of anim state %s in animset %s");
-      CVar11 = COM_ERR_3529;
+    sVar3 = Scr_GetConstString(scrContext,1);
+    value = G_Animset_GetIndexOfRandomAnimFromAlias(animset,local_res18,sVar3);
+    if (value < 0) {
+      SL_ConvertToString(name);
+      Scr_GetString(scrContext,0);
+      Scr_GetString(scrContext,1);
+      pcVar6 = ::va("animation entry %s is not a part of anim state %s in animset %s");
+      uniqueErrorCode = COM_ERR_3529;
       goto LAB_1409c81b7;
     }
   }
   else {
     if (VVar2 != VAR_UNDEFINED) {
-      pcVar9 = "entry must be either int, string, or undefined (to select at random)";
-      CVar11 = COM_ERR_3530;
+      pcVar6 = "entry must be either int, string, or undefined (to select at random)";
+      uniqueErrorCode = COM_ERR_3530;
       goto LAB_1409c81b7;
     }
-    iVar6 = G_Animset_GetIndexOfRandomAnimFromRandomAlias(pAVar10,local_res8[0]);
+    value = G_Animset_GetIndexOfRandomAnimFromRandomAlias(animset,local_res8[0]);
   }
 LAB_1409c81c5:
-  uVar5 = Scr_GetNumParam(param_1);
-  if (2 < uVar5) {
-    fVar12 = Scr_GetFloat(param_1,2);
+  uVar4 = Scr_GetNumParam(scrContext);
+  if (2 < uVar4) {
+    fVar7 = Scr_GetFloat(scrContext,2);
   }
 LAB_1409c81f3:
-  if (iVar6 < 0) {
-    Scr_GetString(param_1,0);
-    SL_ConvertToString(sVar4);
-    pcVar9 = va("invalid entry index %d for animset %s state %s");
-    Scr_Error(COM_ERR_6170,param_1,pcVar9);
+  if (value < 0) {
+    Scr_GetString(scrContext,0);
+    SL_ConvertToString(name);
+    pcVar6 = ::va("invalid entry index %d for animset %s state %s");
+    Scr_Error(COM_ERR_6170,scrContext,pcVar6);
   }
-  (**(code **)(this->_padding_ + 0x448))(this,pAVar10,local_res8[0],iVar6,fVar12);
-  Scr_AddInt(param_1,iVar6);
+  (**(code **)(this->_padding_ + 0x448))(this,animset,local_res8[0],value,fVar7);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -3025,10 +3031,11 @@ LAB_1409c81f3:
 // 1409C86A0  ScrShouldTeleport_Reset  (game/ai/ai_agent_interface.cpp:812)
 
 bool __thiscall
-AIAgentInterface::ScrShouldTeleport_Reset(AIAgentInterface *this,vec3_t *param_1,float param_2)
+AIAgentInterface::ScrShouldTeleport_Reset
+          (AIAgentInterface *this,vec3_t *teleportPos,float distFromPosSq)
 
 {
-  return 100.0 < param_2;
+  return 100.0 < distFromPosSq;
 }
 
 
@@ -3053,14 +3060,15 @@ AIAgentInterface::ScrShouldTeleport_Reset(AIAgentInterface *this,vec3_t *param_1
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AIAgentInterface::OnScrCmd_UseTurret(AIAgentInterface *this,scrContext_t *param_1)
+void __thiscall
+AIAgentInterface::OnScrCmd_UseTurret(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   gentity_s *pgVar1;
   
   pgVar1 = GScr_GetEntity(0);
   if ((pgVar1 == (gentity_s *)0x0) || ((pgVar1->turretHandle).m_objIndex == 0)) {
-    Scr_ParamError(COM_ERR_1556,param_1,0,"can only use a turret");
+    Scr_ParamError(COM_ERR_1556,scrContext,0,"can only use a turret");
   }
   this->m_pAI->_padding_ = (longlong)pgVar1;
   return;
@@ -3077,7 +3085,7 @@ void __thiscall AIAgentInterface::OnScrCmd_UseTurret(AIAgentInterface *this,scrC
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIAgentInterface::OnScrCmd_StopUseTurret(AIAgentInterface *this,scrContext_t *param_1)
+AIAgentInterface::OnScrCmd_StopUseTurret(AIAgentInterface *this,scrContext_t *scrContext)
 
 {
   this->m_pAI->_padding_ = 0;
@@ -3088,7 +3096,8 @@ AIAgentInterface::OnScrCmd_StopUseTurret(AIAgentInterface *this,scrContext_t *pa
 // 1409C77A0  GetStairsStateWithinDist  (game/ai/ai_agent_interface.cpp:834)
 
 AI_STAIRS_STATE __thiscall
-AIAgentInterface::GetStairsStateWithinDist(AIAgentInterface *this,float param_1,bool param_2)
+AIAgentInterface::GetStairsStateWithinDist
+          (AIAgentInterface *this,float dist,bool bCurrentlyOnStairs)
 
 {
   AI_STAIRS_STATE AVar1;
@@ -3102,7 +3111,7 @@ AIAgentInterface::GetStairsStateWithinDist(AIAgentInterface *this,float param_1,
 
 // 1409C77C0  GetStairsWithinDist  (game/ai/ai_agent_interface.cpp:840)
 
-bool __thiscall AIAgentInterface::GetStairsWithinDist(AIAgentInterface *this,float param_1)
+bool __thiscall AIAgentInterface::GetStairsWithinDist(AIAgentInterface *this,float dist)
 
 {
   undefined1 uVar1;
@@ -3147,7 +3156,7 @@ bool __thiscall AIAgentInterface::ShouldLookForNewCover(AIAgentInterface *this)
 
 {
   if ((*(char *)((longlong)&this->m_pAI->_padding_ + 1) != '\0') &&
-     (*(int *)((longlong)&this->m_pAI->_padding_ + 4) <= level.time)) {
+     (*(int *)((longlong)&this->m_pAI->_padding_ + 4) <= ::level.time)) {
     return true;
   }
   return false;
@@ -3163,20 +3172,20 @@ bool __thiscall AIAgentInterface::ShouldLookForNewCover(AIAgentInterface *this)
 
 void __cdecl
 BG_SetEquippedWeaponForPlayer
-          (BgWeaponMap *param_1,playerState_s *param_2,int param_3,Weapon *param_4)
+          (BgWeaponMap *weaponMap,playerState_s *ps,int equippedIndex,Weapon *r_weapon)
 
 {
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x353,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x354,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (0xe < (uint)param_3) {
+  if (0xe < (uint)equippedIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x355,
                        ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
@@ -3184,7 +3193,8 @@ BG_SetEquippedWeaponForPlayer
   }
                     /* WARNING: Could not recover jumptable at 0x0001409c6171. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x10))(param_1,param_2->weaponsEquipped + param_3,param_4);
+  (**(code **)(weaponMap->_padding_ + 0x10))(weaponMap,ps->weaponsEquipped + equippedIndex,r_weapon)
+  ;
   return;
 }
 
@@ -3211,11 +3221,11 @@ BG_SetEquippedWeaponForPlayer
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AINewAgentInterface::SetAgent(AINewAgentInterface *this,ai_agent_t *param_1)
+void __thiscall AINewAgentInterface::SetAgent(AINewAgentInterface *this,ai_agent_t *pAI)
 
 {
-  *(ai_agent_t **)&this->field_0x18 = param_1;
-  AIScriptedInterface::SetAI((AIScriptedInterface *)this,(ai_scripted_t *)param_1);
+  *(ai_agent_t **)&this->field_0x18 = pAI;
+  AIScriptedInterface::SetAI((AIScriptedInterface *)this,(ai_scripted_t *)pAI);
   return;
 }
 
@@ -3242,13 +3252,13 @@ void __thiscall AINewAgentInterface::SetAgent(AINewAgentInterface *this,ai_agent
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AINewAgentInterface::SetBodyAngles(AINewAgentInterface *this,vec3_t *param_1)
+void __thiscall AINewAgentInterface::SetBodyAngles(AINewAgentInterface *this,vec3_t *angles)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  AIScriptedInterface::SetBodyAngles((AIScriptedInterface *)this,param_1);
+  AIScriptedInterface::SetBodyAngles((AIScriptedInterface *)this,angles);
   lVar1 = **(longlong **)&this->field_0x18;
   lVar2 = *(longlong *)(lVar1 + 0x168);
   *(undefined4 *)(lVar2 + 0x1d8) = *(undefined4 *)(lVar1 + 0x13c);
@@ -3330,7 +3340,7 @@ void __thiscall AINewAgentInterface::DoMove(AINewAgentInterface *this)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AINewAgentInterface::OnScrCmd_FinishTraverse(AINewAgentInterface *this,scrContext_t *param_1)
+AINewAgentInterface::OnScrCmd_FinishTraverse(AINewAgentInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -3346,7 +3356,7 @@ AINewAgentInterface::OnScrCmd_FinishTraverse(AINewAgentInterface *this,scrContex
     }
     G_MotionWarp_Cancel((int)*psVar2);
   }
-  AIScriptedInterface::OnScrCmd_FinishTraverse((AIScriptedInterface *)this,param_1);
+  AIScriptedInterface::OnScrCmd_FinishTraverse((AIScriptedInterface *)this,scrContext);
   return;
 }
 
@@ -3373,7 +3383,7 @@ AINewAgentInterface::OnScrCmd_FinishTraverse(AINewAgentInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIAgentInterface::UpdateAnimGameParams(AIAgentInterface *this,bool param_1)
+void __thiscall AIAgentInterface::UpdateAnimGameParams(AIAgentInterface *this,bool bASMTransitioned)
 
 {
   ai_agent_t *paVar1;
@@ -3381,7 +3391,7 @@ void __thiscall AIAgentInterface::UpdateAnimGameParams(AIAgentInterface *this,bo
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   
-  AIScriptedInterface::UpdateAnimGameParams((AIScriptedInterface *)this,param_1);
+  AIScriptedInterface::UpdateAnimGameParams((AIScriptedInterface *)this,bASMTransitioned);
   paVar1 = this->m_pAI;
   if (paVar1->_padding_ == 0) {
     *(undefined2 *)&paVar1->_padding_ = 0x7ff;
@@ -3437,10 +3447,10 @@ void __thiscall AIAgentInterface::UpdateAnimGameParams(AIAgentInterface *this,bo
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_StartScriptedAnim(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_StartScriptedAnim(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3473,10 +3483,10 @@ AIScriptedInterface::OnScrCmd_StartScriptedAnim(AIScriptedInterface *this,scrCon
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_ShouldPlayMeleeDeathAnim
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3508,10 +3518,10 @@ AIScriptedInterface::OnScrCmd_ShouldPlayMeleeDeathAnim
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_EnterProne(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_EnterProne(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3543,10 +3553,10 @@ AIScriptedInterface::OnScrCmd_EnterProne(AIScriptedInterface *this,scrContext_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ExitProne(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ExitProne(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3578,10 +3588,10 @@ AIScriptedInterface::OnScrCmd_ExitProne(AIScriptedInterface *this,scrContext_t *
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetProneAnimNodes(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetProneAnimNodes(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3613,10 +3623,10 @@ AIScriptedInterface::OnScrCmd_SetProneAnimNodes(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_UpdateProne(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_UpdateProne(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3648,10 +3658,10 @@ AIScriptedInterface::OnScrCmd_UpdateProne(AIScriptedInterface *this,scrContext_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_Teleport(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_Teleport(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3683,10 +3693,10 @@ AIScriptedInterface::OnScrCmd_Teleport(AIScriptedInterface *this,scrContext_t *p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CanUseTurret(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CanUseTurret(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3718,10 +3728,10 @@ AIScriptedInterface::OnScrCmd_CanUseTurret(AIScriptedInterface *this,scrContext_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetTurretAnim(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetTurretAnim(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3753,10 +3763,10 @@ AIScriptedInterface::OnScrCmd_SetTurretAnim(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_AnimCustom(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_AnimCustom(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3788,10 +3798,10 @@ AIScriptedInterface::OnScrCmd_AnimCustom(AIScriptedInterface *this,scrContext_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CheckProne(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CheckProne(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3823,10 +3833,10 @@ AIScriptedInterface::OnScrCmd_CheckProne(AIScriptedInterface *this,scrContext_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetTalkToSpecies(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetTalkToSpecies(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3858,10 +3868,10 @@ AIScriptedInterface::OnScrCmd_SetTalkToSpecies(AIScriptedInterface *this,scrCont
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_LaserAltOn(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_LaserAltOn(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3893,10 +3903,10 @@ AIScriptedInterface::OnScrCmd_LaserAltOn(AIScriptedInterface *this,scrContext_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_LaserAltOff(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_LaserAltOff(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3928,10 +3938,10 @@ AIScriptedInterface::OnScrCmd_LaserAltOff(AIScriptedInterface *this,scrContext_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_InvisibleNotSolid(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_InvisibleNotSolid(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3963,10 +3973,10 @@ AIScriptedInterface::OnScrCmd_InvisibleNotSolid(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_VisibleSolid(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_VisibleSolid(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -3998,10 +4008,10 @@ AIScriptedInterface::OnScrCmd_VisibleSolid(AIScriptedInterface *this,scrContext_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_VisibleNotSolid(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_VisibleNotSolid(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -4033,10 +4043,11 @@ AIScriptedInterface::OnScrCmd_VisibleNotSolid(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_InitRiotshieldHealth(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_InitRiotshieldHealth
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -4068,10 +4079,10 @@ AIScriptedInterface::OnScrCmd_InitRiotshieldHealth(AIScriptedInterface *this,scr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_AimAssistOn(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_AimAssistOn(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -4103,10 +4114,10 @@ AIScriptedInterface::OnScrCmd_AimAssistOn(AIScriptedInterface *this,scrContext_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_AimAssistOff(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_AimAssistOff(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -4138,10 +4149,10 @@ AIScriptedInterface::OnScrCmd_AimAssistOff(AIScriptedInterface *this,scrContext_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetLaserFlag(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetLaserFlag(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_Error(COM_ERR_1773,param_1,"Script command is not supported yet.");
+  Scr_Error(COM_ERR_1773,scrContext,"Script command is not supported yet.");
   return;
 }
 
@@ -4174,8 +4185,8 @@ AIScriptedInterface::OnScrCmd_SetLaserFlag(AIScriptedInterface *this,scrContext_
 
 bool __thiscall
 AIScriptedInterface::ScrShouldTeleport_Strict
-          (AIScriptedInterface *this,scrContext_t *param_1,vec3_t *param_2,float param_3,
-          float param_4)
+          (AIScriptedInterface *this,scrContext_t *scrContext,vec3_t *teleportPos,
+          float distFromPosSq,float checkDistSq)
 
 {
   return true;
@@ -4210,7 +4221,8 @@ AIScriptedInterface::ScrShouldTeleport_Strict
 
 bool __thiscall
 AIScriptedInterface::ScrShouldTeleport_Safe
-          (AIScriptedInterface *this,scrContext_t *param_1,vec3_t *param_2,float param_3)
+          (AIScriptedInterface *this,scrContext_t *scrContext,vec3_t *teleportPos,
+          float distFromPosSq)
 
 {
   return true;

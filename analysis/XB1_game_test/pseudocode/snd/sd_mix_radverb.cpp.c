@@ -10,10 +10,10 @@
 /* WARNING: Removing unreachable block (ram,0x0001426f557c) */
 
 void __cdecl
-SD_MixDelay(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
-           SequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_2,
-           snd_quad_five_tap_delay_params *param_3,uint *param_4,
-           snd_quad_five_tap_delay_state *param_5)
+SD_MixDelay(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *delaySubmixBus,
+           SequentialBufferRefType<SD_DSP::AtmosFrame,256> *reverbSubmixBus,
+           snd_quad_five_tap_delay_params *delayParam,uint *delayParamHash,
+           snd_quad_five_tap_delay_state *delayState)
 
 {
   ConstSampleBufferRefType<256> CVar1;
@@ -21,7 +21,7 @@ SD_MixDelay(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
   QuadFrame *this;
   float **ppfVar3;
   longlong lVar4;
-  float fVar5;
+  float incomingGain2;
   undefined1 auStackY_10e8 [32];
   ConstSampleBufferRefType<256> local_10a0;
   ConstSampleBufferRefType<256> local_1098;
@@ -32,12 +32,12 @@ SD_MixDelay(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
   
   local_50 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_10e8;
-  local_1098.data = (float *)param_5;
-  local_10a0.data = (float *)param_2;
-  uVar2 = SND_Hash(param_3,100);
-  if (*param_4 != uVar2) {
-    SND_FiveTapDelaySetParams(param_5,param_3);
-    *param_4 = uVar2;
+  local_1098.data = (float *)delayState;
+  local_10a0.data = (float *)reverbSubmixBus;
+  uVar2 = SND_Hash(delayParam,100);
+  if (*delayParamHash != uVar2) {
+    SND_FiveTapDelaySetParams(delayState,delayParam);
+    *delayParamHash = uVar2;
   }
   this = local_1060;
   lVar4 = 0x100;
@@ -64,68 +64,72 @@ SD_MixDelay(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0x103,
                        ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
   }
-  fVar5 = 0.5011872;
+  incomingGain2 = 0.5011872;
   SD_DSP::RawGainCopy<256>
-            (local_1090[3],(param_1->data)._Elems[0],1.0,(param_1->data)._Elems[2],0.5011872);
+            (local_1090[3],(delaySubmixBus->data)._Elems[0],1.0,(delaySubmixBus->data)._Elems[2],
+             0.5011872);
   if (local_1090[1] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0x103,
                        ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
   }
   SD_DSP::RawGainCopy<256>
-            (local_1090[1],(param_1->data)._Elems[1],1.0,(param_1->data)._Elems[2],fVar5);
+            (local_1090[1],(delaySubmixBus->data)._Elems[1],1.0,(delaySubmixBus->data)._Elems[2],
+             incomingGain2);
   if (local_1090[0] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0xf3,
                        ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
   }
-  SD_DSP::RawSumCopy<256>(local_1090[0],(param_1->data)._Elems[4],(param_1->data)._Elems[6]);
+  SD_DSP::RawSumCopy<256>
+            (local_1090[0],(delaySubmixBus->data)._Elems[4],(delaySubmixBus->data)._Elems[6]);
   if (local_1090[2] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0xf3,
                        ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
   }
-  SD_DSP::RawSumCopy<256>(local_1090[2],(param_1->data)._Elems[5],(param_1->data)._Elems[7]);
+  SD_DSP::RawSumCopy<256>
+            (local_1090[2],(delaySubmixBus->data)._Elems[5],(delaySubmixBus->data)._Elems[7]);
   if (local_1090[3] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0x10b,
                        ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
   }
-  SD_DSP::RawSum<256>(local_1090[3],(param_1->data)._Elems[8]);
+  SD_DSP::RawSum<256>(local_1090[3],(delaySubmixBus->data)._Elems[8]);
   if (local_1090[3] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0x10b,
                        ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
   }
-  SD_DSP::RawSum<256>(local_1090[3],(param_1->data)._Elems[0xc]);
+  SD_DSP::RawSum<256>(local_1090[3],(delaySubmixBus->data)._Elems[0xc]);
   if (local_1090[1] != (float *)0x0) {
-    SD_DSP::RawSum<256>(local_1090[1],(param_1->data)._Elems[9]);
+    SD_DSP::RawSum<256>(local_1090[1],(delaySubmixBus->data)._Elems[9]);
     if (local_1090[1] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",
                          0x10b,ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
     }
-    SD_DSP::RawSum<256>(local_1090[1],(param_1->data)._Elems[0xd]);
+    SD_DSP::RawSum<256>(local_1090[1],(delaySubmixBus->data)._Elems[0xd]);
     if (local_1090[0] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",
                          0x10b,ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
     }
-    SD_DSP::RawSum<256>(local_1090[0],(param_1->data)._Elems[10]);
+    SD_DSP::RawSum<256>(local_1090[0],(delaySubmixBus->data)._Elems[10]);
     if (local_1090[0] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",
                          0x10b,ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
     }
-    SD_DSP::RawSum<256>(local_1090[0],(param_1->data)._Elems[0xe]);
+    SD_DSP::RawSum<256>(local_1090[0],(delaySubmixBus->data)._Elems[0xe]);
     if (local_1090[2] != (float *)0x0) {
-      SD_DSP::RawSum<256>(local_1090[2],(param_1->data)._Elems[0xb]);
+      SD_DSP::RawSum<256>(local_1090[2],(delaySubmixBus->data)._Elems[0xb]);
       if (local_1090[2] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",
                            0x10b,ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
       }
-      SD_DSP::RawSum<256>(local_1090[2],(param_1->data)._Elems[0xf]);
+      SD_DSP::RawSum<256>(local_1090[2],(delaySubmixBus->data)._Elems[0xf]);
       SND_FiveTapDelayFrame
                 ((snd_quad_five_tap_delay_state *)CVar1.data,local_1090[3],local_1090[1],
                  local_1090[0],local_1090[2],0x100);
@@ -156,7 +160,7 @@ SD_MixDelay(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
 
 // 1426F49A0  RawSumCopy<256>  (snd/sd_dsp_bufferops.h:47)
 
-void __cdecl SD_DSP::RawSumCopy<256>(float *param_1,float *param_2,float *param_3)
+void __cdecl SD_DSP::RawSumCopy<256>(float *_outgoing,float *_incoming1,float *_incoming2)
 
 {
   uint uVar1;
@@ -192,9 +196,9 @@ void __cdecl SD_DSP::RawSumCopy<256>(float *param_1,float *param_2,float *param_
   uint uVar31;
   uint uVar32;
   
-  p_Var28 = RegisterTraits<__m256>::Upcast(param_1);
-  p_Var29 = RegisterTraits<__m256>::Upcast(param_2);
-  p_Var30 = RegisterTraits<__m256>::Upcast(param_3);
+  p_Var28 = RegisterTraits<__m256>::Upcast(_outgoing);
+  p_Var29 = RegisterTraits<__m256>::Upcast(_incoming1);
+  p_Var30 = RegisterTraits<__m256>::Upcast(_incoming2);
   uVar31 = 2;
   do {
     uVar32 = uVar31 - 2;
@@ -623,39 +627,39 @@ void __cdecl SD_DSP::RawSumCopy<256>(float *param_1,float *param_2,float *param_
 
 // 1426F6D00  Upcast  (snd/sd_dsp_core.h:53)
 
-__m256 * __cdecl SD_DSP::RegisterTraits<__m256>::Upcast(float *param_1)
+__m256 * __cdecl SD_DSP::RegisterTraits<__m256>::Upcast(float *in)
 
 {
-  if (param_1 == (float *)0x0) {
+  if (in == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x36,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)param_1 & 0x1f) != 0) {
+  if (((ulonglong)in & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x37,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  return (__m256 *)param_1;
+  return (__m256 *)in;
 }
 
 
 // 1426F6DC0  Upcast  (snd/sd_dsp_core.h:60)
 
-__m256 * __cdecl SD_DSP::RegisterTraits<__m256>::Upcast(float *param_1)
+__m256 * __cdecl SD_DSP::RegisterTraits<__m256>::Upcast(float *in)
 
 {
-  if (param_1 == (float *)0x0) {
+  if (in == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x3d,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)param_1 & 0x1f) != 0) {
+  if (((ulonglong)in & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x3e,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  return (__m256 *)param_1;
+  return (__m256 *)in;
 }
 
 
@@ -669,22 +673,22 @@ __m256 * __cdecl SD_DSP::RegisterTraits<__m256>::Upcast(float *param_1)
 /* WARNING: Removing unreachable block (ram,0x0001426f5d31) */
 
 void __cdecl
-SD_MixReverb(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,snd_rv_params *param_2,
-            snd_rv_state_simd *param_3,float *param_4)
+SD_MixReverb(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *reverbSubmixBus,
+            snd_rv_params *radverbParam,snd_rv_state_simd *radverbState,float *reverbPan)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
-  snd_rv_state_simd *psVar4;
-  snd_rv_params *psVar5;
-  undefined8 *puVar6;
-  uint uVar7;
+  snd_rv_state_simd *state;
+  snd_rv_params *params;
+  undefined8 *puVar4;
+  uint uVar5;
   QuadFrame *this;
-  float *pfVar8;
-  longlong lVar9;
-  float **ppfVar10;
-  float fVar11;
+  float *pfVar6;
+  longlong lVar7;
+  float **ppfVar8;
+  float incomingGain2;
   undefined1 auStackY_1288 [32];
   ConstSampleBufferRefType<256> local_1240;
   snd_rv_state_simd *local_1238;
@@ -763,45 +767,45 @@ SD_MixReverb(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,snd_rv_par
   local_60 = 0xfffffffffffffffe;
   local_80 = __security_cookie ^ (ulonglong)auStackY_1288;
   this = local_1180;
-  lVar9 = 0x100;
-  local_1240.data = param_4;
-  local_1238 = param_3;
-  local_1230 = param_2;
+  lVar7 = 0x100;
+  local_1240.data = reverbPan;
+  local_1238 = radverbState;
+  local_1230 = radverbParam;
   do {
     SD_DSP::QuadFrame::QuadFrame(this);
-    psVar5 = local_1230;
-    psVar4 = local_1238;
+    params = local_1230;
+    state = local_1238;
     this = this + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  uVar7 = 0;
-  ppfVar10 = local_1228;
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
+  uVar5 = 0;
+  ppfVar8 = local_1228;
   do {
-    if (local_1180[0].val.m128_f32 + (uVar7 << 8) == (float *)0x0) {
+    if (local_1180[0].val.m128_f32 + (uVar5 << 8) == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1c4,
                          ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
     }
-    *ppfVar10 = local_1180[0].val.m128_f32 + (uVar7 << 8);
-    uVar7 = uVar7 + 1;
-    ppfVar10 = ppfVar10 + 1;
-  } while (uVar7 < 4);
-  local_1200 = (param_1->data)._Elems[0];
-  pfStack_11f8 = (param_1->data)._Elems[1];
-  pfStack_11f0 = (param_1->data)._Elems[2];
-  pfStack_11e8 = (param_1->data)._Elems[3];
-  local_11e0 = (param_1->data)._Elems[4];
-  pfStack_11d8 = (param_1->data)._Elems[5];
-  pfStack_11d0 = (param_1->data)._Elems[6];
-  pfStack_11c8 = (param_1->data)._Elems[7];
-  local_11c0 = (param_1->data)._Elems[8];
-  pfStack_11b8 = (param_1->data)._Elems[9];
-  pfStack_11b0 = (param_1->data)._Elems[10];
-  pfStack_11a8 = (param_1->data)._Elems[0xb];
-  local_11a0 = (param_1->data)._Elems[0xc];
-  pfStack_1198 = (param_1->data)._Elems[0xd];
-  pfStack_1190 = (param_1->data)._Elems[0xe];
-  pfStack_1188 = (param_1->data)._Elems[0xf];
+    *ppfVar8 = local_1180[0].val.m128_f32 + (uVar5 << 8);
+    uVar5 = uVar5 + 1;
+    ppfVar8 = ppfVar8 + 1;
+  } while (uVar5 < 4);
+  local_1200 = (reverbSubmixBus->data)._Elems[0];
+  pfStack_11f8 = (reverbSubmixBus->data)._Elems[1];
+  pfStack_11f0 = (reverbSubmixBus->data)._Elems[2];
+  pfStack_11e8 = (reverbSubmixBus->data)._Elems[3];
+  local_11e0 = (reverbSubmixBus->data)._Elems[4];
+  pfStack_11d8 = (reverbSubmixBus->data)._Elems[5];
+  pfStack_11d0 = (reverbSubmixBus->data)._Elems[6];
+  pfStack_11c8 = (reverbSubmixBus->data)._Elems[7];
+  local_11c0 = (reverbSubmixBus->data)._Elems[8];
+  pfStack_11b8 = (reverbSubmixBus->data)._Elems[9];
+  pfStack_11b0 = (reverbSubmixBus->data)._Elems[10];
+  pfStack_11a8 = (reverbSubmixBus->data)._Elems[0xb];
+  local_11a0 = (reverbSubmixBus->data)._Elems[0xc];
+  pfStack_1198 = (reverbSubmixBus->data)._Elems[0xd];
+  pfStack_1190 = (reverbSubmixBus->data)._Elems[0xe];
+  pfStack_1188 = (reverbSubmixBus->data)._Elems[0xf];
   local_180 = local_1200;
   uStack_178 = pfStack_11f8;
   uStack_170 = pfStack_11f0;
@@ -823,14 +827,14 @@ SD_MixReverb(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,snd_rv_par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0x103,
                        ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
   }
-  fVar11 = 0.5011872;
+  incomingGain2 = 0.5011872;
   SD_DSP::RawGainCopy<256>(local_1228[3],local_1200,1.0,pfStack_11f0,0.5011872);
   if (local_1228[1] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0x103,
                        ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
   }
-  SD_DSP::RawGainCopy<256>(local_1228[1],uStack_178,1.0,uStack_170,fVar11);
+  SD_DSP::RawGainCopy<256>(local_1228[1],uStack_178,1.0,uStack_170,incomingGain2);
   if (local_1228[0] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0xf3,
@@ -883,115 +887,112 @@ SD_MixReverb(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,snd_rv_par
                            0x10b,ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
       }
       SD_DSP::RawSum<256>(local_1228[2],uStack_108);
-      SND_RvFrame(psVar5,psVar4,0x100,local_1228[3],local_1228[1],local_1228[0],local_1228[2],
+      SND_RvFrame(params,state,0x100,local_1228[3],local_1228[1],local_1228[0],local_1228[2],
                   local_1240.data);
-      fStack_84 = psVar4->fadeVol;
-      local_180 = (float *)CONCAT44(fStack_84 * psVar4->newPan[1],fStack_84 * psVar4->newPan[0]);
-      uStack_178 = (float *)CONCAT44(fStack_84 * psVar4->newPan[3],fStack_84 * psVar4->newPan[2]);
-      uStack_170 = (float *)CONCAT44(fStack_84 * psVar4->newPan[5],fStack_84 * psVar4->newPan[4]);
-      uStack_168 = (float *)CONCAT44(fStack_84 * psVar4->newPan[7],fStack_84 * psVar4->newPan[6]);
-      local_160 = (float *)CONCAT44(fStack_84 * psVar4->newPan[9],fStack_84 * psVar4->newPan[8]);
-      uStack_158 = (float *)CONCAT44(fStack_84 * psVar4->newPan[0xb],fStack_84 * psVar4->newPan[10])
+      fStack_84 = state->fadeVol;
+      local_180 = (float *)CONCAT44(fStack_84 * state->newPan[1],fStack_84 * state->newPan[0]);
+      uStack_178 = (float *)CONCAT44(fStack_84 * state->newPan[3],fStack_84 * state->newPan[2]);
+      uStack_170 = (float *)CONCAT44(fStack_84 * state->newPan[5],fStack_84 * state->newPan[4]);
+      uStack_168 = (float *)CONCAT44(fStack_84 * state->newPan[7],fStack_84 * state->newPan[6]);
+      local_160 = (float *)CONCAT44(fStack_84 * state->newPan[9],fStack_84 * state->newPan[8]);
+      uStack_158 = (float *)CONCAT44(fStack_84 * state->newPan[0xb],fStack_84 * state->newPan[10]);
+      uStack_150 = (float *)CONCAT44(fStack_84 * state->newPan[0xd],fStack_84 * state->newPan[0xc]);
+      uStack_148 = (float *)CONCAT44(fStack_84 * state->newPan[0xf],fStack_84 * state->newPan[0xe]);
+      local_140 = (float *)CONCAT44(fStack_84 * state->newPan[0x11],fStack_84 * state->newPan[0x10])
       ;
-      uStack_150 = (float *)CONCAT44(fStack_84 * psVar4->newPan[0xd],fStack_84 * psVar4->newPan[0xc]
+      uStack_138 = (float *)CONCAT44(fStack_84 * state->newPan[0x13],fStack_84 * state->newPan[0x12]
                                     );
-      uStack_148 = (float *)CONCAT44(fStack_84 * psVar4->newPan[0xf],fStack_84 * psVar4->newPan[0xe]
+      uStack_130 = (float *)CONCAT44(fStack_84 * state->newPan[0x15],fStack_84 * state->newPan[0x14]
                                     );
-      local_140 = (float *)CONCAT44(fStack_84 * psVar4->newPan[0x11],
-                                    fStack_84 * psVar4->newPan[0x10]);
-      uStack_138 = (float *)CONCAT44(fStack_84 * psVar4->newPan[0x13],
-                                     fStack_84 * psVar4->newPan[0x12]);
-      uStack_130 = (float *)CONCAT44(fStack_84 * psVar4->newPan[0x15],
-                                     fStack_84 * psVar4->newPan[0x14]);
-      uStack_128 = (float *)CONCAT44(fStack_84 * psVar4->newPan[0x17],
-                                     fStack_84 * psVar4->newPan[0x16]);
-      local_120 = (float *)CONCAT44(fStack_84 * psVar4->newPan[0x19],
-                                    fStack_84 * psVar4->newPan[0x18]);
-      uStack_118 = (float *)CONCAT44(fStack_84 * psVar4->newPan[0x1b],
-                                     fStack_84 * psVar4->newPan[0x1a]);
-      uStack_110 = (float *)CONCAT44(fStack_84 * psVar4->newPan[0x1d],
-                                     fStack_84 * psVar4->newPan[0x1c]);
-      uStack_108 = (float *)CONCAT44(fStack_84 * psVar4->newPan[0x1f],
-                                     fStack_84 * psVar4->newPan[0x1e]);
-      local_100 = fStack_84 * psVar4->newPan[0x20];
-      fStack_fc = fStack_84 * psVar4->newPan[0x21];
-      fStack_f8 = fStack_84 * psVar4->newPan[0x22];
-      fStack_f4 = fStack_84 * psVar4->newPan[0x23];
-      fStack_f0 = fStack_84 * psVar4->newPan[0x24];
-      fStack_ec = fStack_84 * psVar4->newPan[0x25];
-      fStack_e8 = fStack_84 * psVar4->newPan[0x26];
-      fStack_e4 = fStack_84 * psVar4->newPan[0x27];
-      local_e0 = fStack_84 * psVar4->newPan[0x28];
-      fStack_dc = fStack_84 * psVar4->newPan[0x29];
-      fStack_d8 = fStack_84 * psVar4->newPan[0x2a];
-      fStack_d4 = fStack_84 * psVar4->newPan[0x2b];
-      fStack_d0 = fStack_84 * psVar4->newPan[0x2c];
-      fStack_cc = fStack_84 * psVar4->newPan[0x2d];
-      fStack_c8 = fStack_84 * psVar4->newPan[0x2e];
-      fStack_c4 = fStack_84 * psVar4->newPan[0x2f];
-      local_c0 = fStack_84 * psVar4->newPan[0x30];
-      fStack_bc = fStack_84 * psVar4->newPan[0x31];
-      fStack_b8 = fStack_84 * psVar4->newPan[0x32];
-      fStack_b4 = fStack_84 * psVar4->newPan[0x33];
-      fStack_b0 = fStack_84 * psVar4->newPan[0x34];
-      fStack_ac = fStack_84 * psVar4->newPan[0x35];
-      fStack_a8 = fStack_84 * psVar4->newPan[0x36];
-      fStack_a4 = fStack_84 * psVar4->newPan[0x37];
-      local_a0 = fStack_84 * psVar4->newPan[0x38];
-      fStack_9c = fStack_84 * psVar4->newPan[0x39];
-      fStack_98 = fStack_84 * psVar4->newPan[0x3a];
-      fStack_94 = fStack_84 * psVar4->newPan[0x3b];
-      fStack_90 = fStack_84 * psVar4->newPan[0x3c];
-      fStack_8c = fStack_84 * psVar4->newPan[0x3d];
-      fStack_88 = fStack_84 * psVar4->newPan[0x3e];
-      fStack_84 = fStack_84 * psVar4->newPan[0x3f];
+      uStack_128 = (float *)CONCAT44(fStack_84 * state->newPan[0x17],fStack_84 * state->newPan[0x16]
+                                    );
+      local_120 = (float *)CONCAT44(fStack_84 * state->newPan[0x19],fStack_84 * state->newPan[0x18])
+      ;
+      uStack_118 = (float *)CONCAT44(fStack_84 * state->newPan[0x1b],fStack_84 * state->newPan[0x1a]
+                                    );
+      uStack_110 = (float *)CONCAT44(fStack_84 * state->newPan[0x1d],fStack_84 * state->newPan[0x1c]
+                                    );
+      uStack_108 = (float *)CONCAT44(fStack_84 * state->newPan[0x1f],fStack_84 * state->newPan[0x1e]
+                                    );
+      local_100 = fStack_84 * state->newPan[0x20];
+      fStack_fc = fStack_84 * state->newPan[0x21];
+      fStack_f8 = fStack_84 * state->newPan[0x22];
+      fStack_f4 = fStack_84 * state->newPan[0x23];
+      fStack_f0 = fStack_84 * state->newPan[0x24];
+      fStack_ec = fStack_84 * state->newPan[0x25];
+      fStack_e8 = fStack_84 * state->newPan[0x26];
+      fStack_e4 = fStack_84 * state->newPan[0x27];
+      local_e0 = fStack_84 * state->newPan[0x28];
+      fStack_dc = fStack_84 * state->newPan[0x29];
+      fStack_d8 = fStack_84 * state->newPan[0x2a];
+      fStack_d4 = fStack_84 * state->newPan[0x2b];
+      fStack_d0 = fStack_84 * state->newPan[0x2c];
+      fStack_cc = fStack_84 * state->newPan[0x2d];
+      fStack_c8 = fStack_84 * state->newPan[0x2e];
+      fStack_c4 = fStack_84 * state->newPan[0x2f];
+      local_c0 = fStack_84 * state->newPan[0x30];
+      fStack_bc = fStack_84 * state->newPan[0x31];
+      fStack_b8 = fStack_84 * state->newPan[0x32];
+      fStack_b4 = fStack_84 * state->newPan[0x33];
+      fStack_b0 = fStack_84 * state->newPan[0x34];
+      fStack_ac = fStack_84 * state->newPan[0x35];
+      fStack_a8 = fStack_84 * state->newPan[0x36];
+      fStack_a4 = fStack_84 * state->newPan[0x37];
+      local_a0 = fStack_84 * state->newPan[0x38];
+      fStack_9c = fStack_84 * state->newPan[0x39];
+      fStack_98 = fStack_84 * state->newPan[0x3a];
+      fStack_94 = fStack_84 * state->newPan[0x3b];
+      fStack_90 = fStack_84 * state->newPan[0x3c];
+      fStack_8c = fStack_84 * state->newPan[0x3d];
+      fStack_88 = fStack_84 * state->newPan[0x3e];
+      fStack_84 = fStack_84 * state->newPan[0x3f];
       local_1240.data = local_1228[3];
       SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixCopy
-                (param_1,&local_1240,psVar4->prevPan,(float *)&local_180);
+                (reverbSubmixBus,&local_1240,state->prevPan,(float *)&local_180);
       local_1240.data = local_1228[1];
       SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixSum
-                (param_1,&local_1240,psVar4->prevPan + 0x10,(float *)&local_140);
+                (reverbSubmixBus,&local_1240,state->prevPan + 0x10,(float *)&local_140);
       local_1240.data = local_1228[0];
       SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixSum
-                (param_1,&local_1240,psVar4->prevPan + 0x20,&local_100);
+                (reverbSubmixBus,&local_1240,state->prevPan + 0x20,&local_100);
       local_1240.data = local_1228[2];
       SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixSum
-                (param_1,&local_1240,psVar4->prevPan + 0x30,&local_c0);
-      puVar6 = &local_180;
-      lVar9 = 2;
-      pfVar8 = psVar4->prevPan;
+                (reverbSubmixBus,&local_1240,state->prevPan + 0x30,&local_c0);
+      puVar4 = &local_180;
+      lVar7 = 2;
+      pfVar6 = state->prevPan;
       do {
-        uVar1 = puVar6[1];
-        uVar2 = puVar6[2];
-        uVar3 = puVar6[3];
-        *(undefined8 *)pfVar8 = *puVar6;
-        *(undefined8 *)(pfVar8 + 2) = uVar1;
-        *(undefined8 *)(pfVar8 + 4) = uVar2;
-        *(undefined8 *)(pfVar8 + 6) = uVar3;
-        uVar1 = puVar6[5];
-        uVar2 = puVar6[6];
-        uVar3 = puVar6[7];
-        *(undefined8 *)(pfVar8 + 8) = puVar6[4];
-        *(undefined8 *)(pfVar8 + 10) = uVar1;
-        *(undefined8 *)(pfVar8 + 0xc) = uVar2;
-        *(undefined8 *)(pfVar8 + 0xe) = uVar3;
-        uVar1 = puVar6[9];
-        uVar2 = puVar6[10];
-        uVar3 = puVar6[0xb];
-        *(undefined8 *)(pfVar8 + 0x10) = puVar6[8];
-        *(undefined8 *)(pfVar8 + 0x12) = uVar1;
-        *(undefined8 *)(pfVar8 + 0x14) = uVar2;
-        *(undefined8 *)(pfVar8 + 0x16) = uVar3;
-        uVar1 = puVar6[0xd];
-        *(undefined8 *)(pfVar8 + 0x18) = puVar6[0xc];
-        *(undefined8 *)(pfVar8 + 0x1a) = uVar1;
-        uVar1 = puVar6[0xf];
-        *(undefined8 *)(pfVar8 + 0x1c) = puVar6[0xe];
-        *(undefined8 *)(pfVar8 + 0x1e) = uVar1;
-        puVar6 = puVar6 + 0x10;
-        lVar9 = lVar9 + -1;
-        pfVar8 = pfVar8 + 0x20;
-      } while (lVar9 != 0);
+        uVar1 = puVar4[1];
+        uVar2 = puVar4[2];
+        uVar3 = puVar4[3];
+        *(undefined8 *)pfVar6 = *puVar4;
+        *(undefined8 *)(pfVar6 + 2) = uVar1;
+        *(undefined8 *)(pfVar6 + 4) = uVar2;
+        *(undefined8 *)(pfVar6 + 6) = uVar3;
+        uVar1 = puVar4[5];
+        uVar2 = puVar4[6];
+        uVar3 = puVar4[7];
+        *(undefined8 *)(pfVar6 + 8) = puVar4[4];
+        *(undefined8 *)(pfVar6 + 10) = uVar1;
+        *(undefined8 *)(pfVar6 + 0xc) = uVar2;
+        *(undefined8 *)(pfVar6 + 0xe) = uVar3;
+        uVar1 = puVar4[9];
+        uVar2 = puVar4[10];
+        uVar3 = puVar4[0xb];
+        *(undefined8 *)(pfVar6 + 0x10) = puVar4[8];
+        *(undefined8 *)(pfVar6 + 0x12) = uVar1;
+        *(undefined8 *)(pfVar6 + 0x14) = uVar2;
+        *(undefined8 *)(pfVar6 + 0x16) = uVar3;
+        uVar1 = puVar4[0xd];
+        *(undefined8 *)(pfVar6 + 0x18) = puVar4[0xc];
+        *(undefined8 *)(pfVar6 + 0x1a) = uVar1;
+        uVar1 = puVar4[0xf];
+        *(undefined8 *)(pfVar6 + 0x1c) = puVar4[0xe];
+        *(undefined8 *)(pfVar6 + 0x1e) = uVar1;
+        puVar4 = puVar4 + 0x10;
+        lVar7 = lVar7 + -1;
+        pfVar6 = pfVar6 + 0x20;
+      } while (lVar7 != 0);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1007,7 +1008,9 @@ SD_MixReverb(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,snd_rv_par
 // 1426F44A0  RawGainCopy<256>  (snd/sd_dsp_bufferops.h:79)
 
 void __cdecl
-SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *param_4,float param_5)
+SD_DSP::RawGainCopy<256>
+          (float *_outgoing,float *_incoming1,float incomingGain1,float *_incoming2,
+          float incomingGain2)
 
 {
   uint uVar1;
@@ -1050,11 +1053,11 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
   undefined1 auVar37 [64];
   
   auVar37._4_60_ = in_register_00001284;
-  auVar37._0_4_ = param_3;
+  auVar37._0_4_ = incomingGain1;
   auVar37 = ZEXT1664(auVar37._0_16_);
-  p_Var28 = RegisterTraits<__m256>::Upcast(param_1);
-  p_Var29 = RegisterTraits<__m256>::Upcast(param_2);
-  p_Var30 = RegisterTraits<__m256>::Upcast(param_4);
+  p_Var28 = RegisterTraits<__m256>::Upcast(_outgoing);
+  p_Var29 = RegisterTraits<__m256>::Upcast(_incoming1);
+  p_Var30 = RegisterTraits<__m256>::Upcast(_incoming2);
   auVar5 = vshufps_avx(auVar37._0_16_,auVar37._0_16_,0);
   uVar32 = 2;
   do {
@@ -1090,14 +1093,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar26 = p_Var4->m256_f32[6];
     fVar27 = p_Var4->m256_f32[7];
     p_Var4 = p_Var28 + uVar31;
-    p_Var4->m256_f32[0] = param_5 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar13 + fVar34 * fVar6;
-    p_Var4->m256_f32[2] = param_5 * fVar14 + fVar35 * fVar7;
-    p_Var4->m256_f32[3] = param_5 * fVar15 + fVar36 * fVar8;
-    p_Var4->m256_f32[4] = param_5 * fVar16 + fVar33 * fVar9;
-    p_Var4->m256_f32[5] = param_5 * fVar17 + fVar34 * fVar10;
-    p_Var4->m256_f32[6] = param_5 * fVar18 + fVar35 * fVar11;
-    p_Var4->m256_f32[7] = param_5 * fVar19 + fVar36 * fVar12;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar13 + fVar34 * fVar6;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar14 + fVar35 * fVar7;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar15 + fVar36 * fVar8;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar16 + fVar33 * fVar9;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar17 + fVar34 * fVar10;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar18 + fVar35 * fVar11;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar19 + fVar36 * fVar12;
     p_Var2 = p_Var30 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
     fVar7 = p_Var2->m256_f32[2];
@@ -1107,14 +1110,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar11 = p_Var2->m256_f32[6];
     fVar12 = p_Var2->m256_f32[7];
     p_Var3 = p_Var28 + uVar1;
-    p_Var3->m256_f32[0] = param_5 * p_Var2->m256_f32[0] + fVar33 * fVar20;
-    p_Var3->m256_f32[1] = param_5 * fVar6 + fVar34 * fVar21;
-    p_Var3->m256_f32[2] = param_5 * fVar7 + fVar35 * fVar22;
-    p_Var3->m256_f32[3] = param_5 * fVar8 + fVar36 * fVar23;
-    p_Var3->m256_f32[4] = param_5 * fVar9 + fVar33 * fVar24;
-    p_Var3->m256_f32[5] = param_5 * fVar10 + fVar34 * fVar25;
-    p_Var3->m256_f32[6] = param_5 * fVar11 + fVar35 * fVar26;
-    p_Var3->m256_f32[7] = param_5 * fVar12 + fVar36 * fVar27;
+    p_Var3->m256_f32[0] = incomingGain2 * p_Var2->m256_f32[0] + fVar33 * fVar20;
+    p_Var3->m256_f32[1] = incomingGain2 * fVar6 + fVar34 * fVar21;
+    p_Var3->m256_f32[2] = incomingGain2 * fVar7 + fVar35 * fVar22;
+    p_Var3->m256_f32[3] = incomingGain2 * fVar8 + fVar36 * fVar23;
+    p_Var3->m256_f32[4] = incomingGain2 * fVar9 + fVar33 * fVar24;
+    p_Var3->m256_f32[5] = incomingGain2 * fVar10 + fVar34 * fVar25;
+    p_Var3->m256_f32[6] = incomingGain2 * fVar11 + fVar35 * fVar26;
+    p_Var3->m256_f32[7] = incomingGain2 * fVar12 + fVar36 * fVar27;
     p_Var2 = p_Var29 + uVar32;
     fVar6 = p_Var2->m256_f32[1];
     fVar7 = p_Var2->m256_f32[2];
@@ -1132,14 +1135,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar32;
-    p_Var4->m256_f32[0] = param_5 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar13 + fVar34 * fVar6;
-    p_Var4->m256_f32[2] = param_5 * fVar14 + fVar35 * fVar7;
-    p_Var4->m256_f32[3] = param_5 * fVar15 + fVar36 * fVar8;
-    p_Var4->m256_f32[4] = param_5 * fVar16 + fVar33 * fVar9;
-    p_Var4->m256_f32[5] = param_5 * fVar17 + fVar34 * fVar10;
-    p_Var4->m256_f32[6] = param_5 * fVar18 + fVar35 * fVar11;
-    p_Var4->m256_f32[7] = param_5 * fVar19 + fVar36 * fVar12;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar13 + fVar34 * fVar6;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar14 + fVar35 * fVar7;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar15 + fVar36 * fVar8;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar16 + fVar33 * fVar9;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar17 + fVar34 * fVar10;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar18 + fVar35 * fVar11;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar19 + fVar36 * fVar12;
     uVar1 = uVar32 + 1;
     p_Var2 = p_Var29 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
@@ -1158,14 +1161,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar13 + fVar34 * fVar6;
-    p_Var4->m256_f32[2] = param_5 * fVar14 + fVar35 * fVar7;
-    p_Var4->m256_f32[3] = param_5 * fVar15 + fVar36 * fVar8;
-    p_Var4->m256_f32[4] = param_5 * fVar16 + fVar33 * fVar9;
-    p_Var4->m256_f32[5] = param_5 * fVar17 + fVar34 * fVar10;
-    p_Var4->m256_f32[6] = param_5 * fVar18 + fVar35 * fVar11;
-    p_Var4->m256_f32[7] = param_5 * fVar19 + fVar36 * fVar12;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar13 + fVar34 * fVar6;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar14 + fVar35 * fVar7;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar15 + fVar36 * fVar8;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar16 + fVar33 * fVar9;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar17 + fVar34 * fVar10;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar18 + fVar35 * fVar11;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar19 + fVar36 * fVar12;
     uVar1 = uVar32 + 2;
     p_Var2 = p_Var29 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
@@ -1184,14 +1187,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar13 + fVar34 * fVar6;
-    p_Var4->m256_f32[2] = param_5 * fVar14 + fVar35 * fVar7;
-    p_Var4->m256_f32[3] = param_5 * fVar15 + fVar36 * fVar8;
-    p_Var4->m256_f32[4] = param_5 * fVar16 + fVar33 * fVar9;
-    p_Var4->m256_f32[5] = param_5 * fVar17 + fVar34 * fVar10;
-    p_Var4->m256_f32[6] = param_5 * fVar18 + fVar35 * fVar11;
-    p_Var4->m256_f32[7] = param_5 * fVar19 + fVar36 * fVar12;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar13 + fVar34 * fVar6;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar14 + fVar35 * fVar7;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar15 + fVar36 * fVar8;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar16 + fVar33 * fVar9;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar17 + fVar34 * fVar10;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar18 + fVar35 * fVar11;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar19 + fVar36 * fVar12;
     uVar1 = uVar32 + 3;
     p_Var2 = p_Var29 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
@@ -1210,14 +1213,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar13 + fVar34 * fVar6;
-    p_Var4->m256_f32[2] = param_5 * fVar14 + fVar35 * fVar7;
-    p_Var4->m256_f32[3] = param_5 * fVar15 + fVar36 * fVar8;
-    p_Var4->m256_f32[4] = param_5 * fVar16 + fVar33 * fVar9;
-    p_Var4->m256_f32[5] = param_5 * fVar17 + fVar34 * fVar10;
-    p_Var4->m256_f32[6] = param_5 * fVar18 + fVar35 * fVar11;
-    p_Var4->m256_f32[7] = param_5 * fVar19 + fVar36 * fVar12;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar13 + fVar34 * fVar6;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar14 + fVar35 * fVar7;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar15 + fVar36 * fVar8;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar16 + fVar33 * fVar9;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar17 + fVar34 * fVar10;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar18 + fVar35 * fVar11;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar19 + fVar36 * fVar12;
     uVar1 = uVar32 + 4;
     p_Var2 = p_Var29 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
@@ -1236,14 +1239,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar13 + fVar34 * fVar6;
-    p_Var4->m256_f32[2] = param_5 * fVar14 + fVar35 * fVar7;
-    p_Var4->m256_f32[3] = param_5 * fVar15 + fVar36 * fVar8;
-    p_Var4->m256_f32[4] = param_5 * fVar16 + fVar33 * fVar9;
-    p_Var4->m256_f32[5] = param_5 * fVar17 + fVar34 * fVar10;
-    p_Var4->m256_f32[6] = param_5 * fVar18 + fVar35 * fVar11;
-    p_Var4->m256_f32[7] = param_5 * fVar19 + fVar36 * fVar12;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar13 + fVar34 * fVar6;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar14 + fVar35 * fVar7;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar15 + fVar36 * fVar8;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar16 + fVar33 * fVar9;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar17 + fVar34 * fVar10;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar18 + fVar35 * fVar11;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar19 + fVar36 * fVar12;
     uVar1 = uVar32 + 5;
     p_Var2 = p_Var29 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
@@ -1262,14 +1265,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar13 + fVar34 * fVar6;
-    p_Var4->m256_f32[2] = param_5 * fVar14 + fVar35 * fVar7;
-    p_Var4->m256_f32[3] = param_5 * fVar15 + fVar36 * fVar8;
-    p_Var4->m256_f32[4] = param_5 * fVar16 + fVar33 * fVar9;
-    p_Var4->m256_f32[5] = param_5 * fVar17 + fVar34 * fVar10;
-    p_Var4->m256_f32[6] = param_5 * fVar18 + fVar35 * fVar11;
-    p_Var4->m256_f32[7] = param_5 * fVar19 + fVar36 * fVar12;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar13 + fVar34 * fVar6;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar14 + fVar35 * fVar7;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar15 + fVar36 * fVar8;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar16 + fVar33 * fVar9;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar17 + fVar34 * fVar10;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar18 + fVar35 * fVar11;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar19 + fVar36 * fVar12;
     uVar1 = uVar32 + 6;
     p_Var2 = p_Var29 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
@@ -1288,14 +1291,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar13 + fVar34 * fVar6;
-    p_Var4->m256_f32[2] = param_5 * fVar14 + fVar35 * fVar7;
-    p_Var4->m256_f32[3] = param_5 * fVar15 + fVar36 * fVar8;
-    p_Var4->m256_f32[4] = param_5 * fVar16 + fVar33 * fVar9;
-    p_Var4->m256_f32[5] = param_5 * fVar17 + fVar34 * fVar10;
-    p_Var4->m256_f32[6] = param_5 * fVar18 + fVar35 * fVar11;
-    p_Var4->m256_f32[7] = param_5 * fVar19 + fVar36 * fVar12;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar13 + fVar34 * fVar6;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar14 + fVar35 * fVar7;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar15 + fVar36 * fVar8;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar16 + fVar33 * fVar9;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar17 + fVar34 * fVar10;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar18 + fVar35 * fVar11;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar19 + fVar36 * fVar12;
     uVar1 = uVar32 + 7;
     p_Var2 = p_Var29 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
@@ -1314,14 +1317,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar13 + fVar34 * fVar6;
-    p_Var4->m256_f32[2] = param_5 * fVar14 + fVar35 * fVar7;
-    p_Var4->m256_f32[3] = param_5 * fVar15 + fVar36 * fVar8;
-    p_Var4->m256_f32[4] = param_5 * fVar16 + fVar33 * fVar9;
-    p_Var4->m256_f32[5] = param_5 * fVar17 + fVar34 * fVar10;
-    p_Var4->m256_f32[6] = param_5 * fVar18 + fVar35 * fVar11;
-    p_Var4->m256_f32[7] = param_5 * fVar19 + fVar36 * fVar12;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar13 + fVar34 * fVar6;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar14 + fVar35 * fVar7;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar15 + fVar36 * fVar8;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar16 + fVar33 * fVar9;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar17 + fVar34 * fVar10;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar18 + fVar35 * fVar11;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar19 + fVar36 * fVar12;
     uVar1 = uVar32 + 8;
     p_Var2 = p_Var29 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
@@ -1340,14 +1343,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar13 + fVar34 * fVar6;
-    p_Var4->m256_f32[2] = param_5 * fVar14 + fVar35 * fVar7;
-    p_Var4->m256_f32[3] = param_5 * fVar15 + fVar36 * fVar8;
-    p_Var4->m256_f32[4] = param_5 * fVar16 + fVar33 * fVar9;
-    p_Var4->m256_f32[5] = param_5 * fVar17 + fVar34 * fVar10;
-    p_Var4->m256_f32[6] = param_5 * fVar18 + fVar35 * fVar11;
-    p_Var4->m256_f32[7] = param_5 * fVar19 + fVar36 * fVar12;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar13 + fVar34 * fVar6;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar14 + fVar35 * fVar7;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar15 + fVar36 * fVar8;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar16 + fVar33 * fVar9;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar17 + fVar34 * fVar10;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar18 + fVar35 * fVar11;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar19 + fVar36 * fVar12;
     uVar1 = uVar32 + 9;
     p_Var2 = p_Var29 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
@@ -1366,14 +1369,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar13 + fVar34 * fVar6;
-    p_Var4->m256_f32[2] = param_5 * fVar14 + fVar35 * fVar7;
-    p_Var4->m256_f32[3] = param_5 * fVar15 + fVar36 * fVar8;
-    p_Var4->m256_f32[4] = param_5 * fVar16 + fVar33 * fVar9;
-    p_Var4->m256_f32[5] = param_5 * fVar17 + fVar34 * fVar10;
-    p_Var4->m256_f32[6] = param_5 * fVar18 + fVar35 * fVar11;
-    p_Var4->m256_f32[7] = param_5 * fVar19 + fVar36 * fVar12;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar13 + fVar34 * fVar6;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar14 + fVar35 * fVar7;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar15 + fVar36 * fVar8;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar16 + fVar33 * fVar9;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar17 + fVar34 * fVar10;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar18 + fVar35 * fVar11;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar19 + fVar36 * fVar12;
     uVar1 = uVar32 + 10;
     p_Var2 = p_Var30 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
@@ -1392,14 +1395,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var2->m256_f32[0] + fVar33 * p_Var3->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar6 + fVar34 * fVar13;
-    p_Var4->m256_f32[2] = param_5 * fVar7 + fVar35 * fVar14;
-    p_Var4->m256_f32[3] = param_5 * fVar8 + fVar36 * fVar15;
-    p_Var4->m256_f32[4] = param_5 * fVar9 + fVar33 * fVar16;
-    p_Var4->m256_f32[5] = param_5 * fVar10 + fVar34 * fVar17;
-    p_Var4->m256_f32[6] = param_5 * fVar11 + fVar35 * fVar18;
-    p_Var4->m256_f32[7] = param_5 * fVar12 + fVar36 * fVar19;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var2->m256_f32[0] + fVar33 * p_Var3->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar6 + fVar34 * fVar13;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar7 + fVar35 * fVar14;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar8 + fVar36 * fVar15;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar9 + fVar33 * fVar16;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar10 + fVar34 * fVar17;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar11 + fVar35 * fVar18;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar12 + fVar36 * fVar19;
     uVar1 = uVar32 + 0xb;
     p_Var2 = p_Var30 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
@@ -1418,14 +1421,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var2->m256_f32[0] + fVar33 * p_Var3->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar6 + fVar34 * fVar13;
-    p_Var4->m256_f32[2] = param_5 * fVar7 + fVar35 * fVar14;
-    p_Var4->m256_f32[3] = param_5 * fVar8 + fVar36 * fVar15;
-    p_Var4->m256_f32[4] = param_5 * fVar9 + fVar33 * fVar16;
-    p_Var4->m256_f32[5] = param_5 * fVar10 + fVar34 * fVar17;
-    p_Var4->m256_f32[6] = param_5 * fVar11 + fVar35 * fVar18;
-    p_Var4->m256_f32[7] = param_5 * fVar12 + fVar36 * fVar19;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var2->m256_f32[0] + fVar33 * p_Var3->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar6 + fVar34 * fVar13;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar7 + fVar35 * fVar14;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar8 + fVar36 * fVar15;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar9 + fVar33 * fVar16;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar10 + fVar34 * fVar17;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar11 + fVar35 * fVar18;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar12 + fVar36 * fVar19;
     uVar1 = uVar32 + 0xc;
     p_Var2 = p_Var29 + uVar1;
     fVar6 = p_Var2->m256_f32[1];
@@ -1444,14 +1447,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar13 + fVar34 * fVar6;
-    p_Var4->m256_f32[2] = param_5 * fVar14 + fVar35 * fVar7;
-    p_Var4->m256_f32[3] = param_5 * fVar15 + fVar36 * fVar8;
-    p_Var4->m256_f32[4] = param_5 * fVar16 + fVar33 * fVar9;
-    p_Var4->m256_f32[5] = param_5 * fVar17 + fVar34 * fVar10;
-    p_Var4->m256_f32[6] = param_5 * fVar18 + fVar35 * fVar11;
-    p_Var4->m256_f32[7] = param_5 * fVar19 + fVar36 * fVar12;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var3->m256_f32[0] + fVar33 * p_Var2->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar13 + fVar34 * fVar6;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar14 + fVar35 * fVar7;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar15 + fVar36 * fVar8;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar16 + fVar33 * fVar9;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar17 + fVar34 * fVar10;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar18 + fVar35 * fVar11;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar19 + fVar36 * fVar12;
     uVar1 = uVar32 + 0xd;
     uVar31 = uVar32 + 0xe;
     p_Var2 = p_Var30 + uVar1;
@@ -1471,14 +1474,14 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
     fVar18 = p_Var3->m256_f32[6];
     fVar19 = p_Var3->m256_f32[7];
     p_Var4 = p_Var28 + uVar1;
-    p_Var4->m256_f32[0] = param_5 * p_Var2->m256_f32[0] + fVar33 * p_Var3->m256_f32[0];
-    p_Var4->m256_f32[1] = param_5 * fVar6 + fVar34 * fVar13;
-    p_Var4->m256_f32[2] = param_5 * fVar7 + fVar35 * fVar14;
-    p_Var4->m256_f32[3] = param_5 * fVar8 + fVar36 * fVar15;
-    p_Var4->m256_f32[4] = param_5 * fVar9 + fVar33 * fVar16;
-    p_Var4->m256_f32[5] = param_5 * fVar10 + fVar34 * fVar17;
-    p_Var4->m256_f32[6] = param_5 * fVar11 + fVar35 * fVar18;
-    p_Var4->m256_f32[7] = param_5 * fVar12 + fVar36 * fVar19;
+    p_Var4->m256_f32[0] = incomingGain2 * p_Var2->m256_f32[0] + fVar33 * p_Var3->m256_f32[0];
+    p_Var4->m256_f32[1] = incomingGain2 * fVar6 + fVar34 * fVar13;
+    p_Var4->m256_f32[2] = incomingGain2 * fVar7 + fVar35 * fVar14;
+    p_Var4->m256_f32[3] = incomingGain2 * fVar8 + fVar36 * fVar15;
+    p_Var4->m256_f32[4] = incomingGain2 * fVar9 + fVar33 * fVar16;
+    p_Var4->m256_f32[5] = incomingGain2 * fVar10 + fVar34 * fVar17;
+    p_Var4->m256_f32[6] = incomingGain2 * fVar11 + fVar35 * fVar18;
+    p_Var4->m256_f32[7] = incomingGain2 * fVar12 + fVar36 * fVar19;
     uVar32 = uVar32 + 0x10;
   } while (uVar31 < 0x20);
   return;
@@ -1487,7 +1490,7 @@ SD_DSP::RawGainCopy<256>(float *param_1,float *param_2,float param_3,float *para
 
 // 1426F4770  RawSum<256>  (snd/sd_dsp_bufferops.h:97)
 
-void __cdecl SD_DSP::RawSum<256>(float *param_1,float *param_2)
+void __cdecl SD_DSP::RawSum<256>(float *_outgoing,float *_incoming)
 
 {
   uint uVar1;
@@ -1522,8 +1525,8 @@ void __cdecl SD_DSP::RawSum<256>(float *param_1,float *param_2)
   uint uVar30;
   uint uVar31;
   
-  p_Var28 = RegisterTraits<__m256>::Upcast(param_1);
-  p_Var29 = RegisterTraits<__m256>::Upcast(param_2);
+  p_Var28 = RegisterTraits<__m256>::Upcast(_outgoing);
+  p_Var29 = RegisterTraits<__m256>::Upcast(_incoming);
   uVar30 = 2;
   do {
     uVar31 = uVar30 - 2;
@@ -2146,19 +2149,19 @@ QuadFrame * __thiscall SD_DSP::QuadFrame::QuadFrame(QuadFrame *this)
 
 void __thiscall
 SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::SumToChannel
-          (SequentialBufferRefType<SD_DSP::AtmosFrame,256> *this,uint param_1,
-          ConstSampleBufferRefType<256> *param_2)
+          (SequentialBufferRefType<SD_DSP::AtmosFrame,256> *this,uint destChannel,
+          ConstSampleBufferRefType<256> *src)
 
 {
-  float *pfVar1;
+  float *_outgoing;
   
-  pfVar1 = (this->data)._Elems[param_1];
-  if (pfVar1 == (float *)0x0) {
+  _outgoing = (this->data)._Elems[destChannel];
+  if (_outgoing == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0x10b,
                        ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
   }
-  RawSum<256>(pfVar1,param_2->data);
+  RawSum<256>(_outgoing,src->data);
   return;
 }
 
@@ -2171,7 +2174,7 @@ SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::SumToChannel
 void __thiscall
 SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixSum
           (SequentialBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          ConstSampleBufferRefType<256> *param_1,float *param_2,float *param_3)
+          ConstSampleBufferRefType<256> *incoming,float *startGains,float *endGains)
 
 {
   float *pfVar1;
@@ -2224,22 +2227,22 @@ SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixSum
   undefined1 auVar48 [64];
   undefined1 auVar49 [64];
   
-  if (param_2 == (float *)0x0) {
+  if (startGains == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(startGains != nullptr)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (endGains == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0x11c,
                        ASSERT_TYPE_ASSERT,"(endGains != nullptr)","%s");
   }
-  lVar38 = (longlong)param_3 - (longlong)param_2;
+  lVar38 = (longlong)endGains - (longlong)startGains;
   lVar39 = 0x10;
   do {
-    auVar48 = ZEXT464(*(uint *)(lVar38 + (longlong)param_2));
-    auVar49 = ZEXT464((uint)*param_2);
-    pfVar3 = param_1->data;
+    auVar48 = ZEXT464(*(uint *)(lVar38 + (longlong)startGains));
+    auVar49 = ZEXT464((uint)*startGains);
+    pfVar3 = incoming->data;
     p_Var34 = RegisterTraits<__m256>::Upcast(*(float **)this);
     p_Var35 = RegisterTraits<__m256>::Upcast(pfVar3);
     auVar4 = vshufps_avx(auVar49._0_16_,auVar49._0_16_,0);
@@ -2578,7 +2581,7 @@ SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixSum
       lVar36 = lVar36 + 0x100;
       lVar37 = lVar37 + -1;
     } while (lVar37 != 0);
-    param_2 = param_2 + 1;
+    startGains = startGains + 1;
     this = (SequentialBufferRefType<SD_DSP::AtmosFrame,256> *)((longlong)this + 8);
     lVar39 = lVar39 + -1;
   } while (lVar39 != 0);
@@ -2594,7 +2597,7 @@ SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixSum
 void __thiscall
 SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixCopy
           (SequentialBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          ConstSampleBufferRefType<256> *param_1,float *param_2,float *param_3)
+          ConstSampleBufferRefType<256> *incoming,float *startGains,float *endGains)
 
 {
   float *pfVar1;
@@ -2639,22 +2642,22 @@ SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixCopy
   undefined1 auVar40 [64];
   undefined1 auVar41 [64];
   
-  if (param_2 == (float *)0x0) {
+  if (startGains == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0x127,
                        ASSERT_TYPE_ASSERT,"(startGains != nullptr)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (endGains == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0x128,
                        ASSERT_TYPE_ASSERT,"(endGains != nullptr)","%s");
   }
-  lVar30 = (longlong)param_3 - (longlong)param_2;
+  lVar30 = (longlong)endGains - (longlong)startGains;
   lVar31 = 0x10;
   do {
-    auVar40 = ZEXT464(*(uint *)(lVar30 + (longlong)param_2));
-    auVar41 = ZEXT464((uint)*param_2);
-    pfVar2 = param_1->data;
+    auVar40 = ZEXT464(*(uint *)(lVar30 + (longlong)startGains));
+    auVar41 = ZEXT464((uint)*startGains);
+    pfVar2 = incoming->data;
     p_Var26 = RegisterTraits<__m256>::Upcast(*(float **)this);
     p_Var27 = RegisterTraits<__m256>::Upcast(pfVar2);
     auVar3 = vshufps_avx(auVar41._0_16_,auVar41._0_16_,0);
@@ -2929,7 +2932,7 @@ SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixCopy
       lVar28 = lVar28 + 0x100;
       lVar29 = lVar29 + -1;
     } while (lVar29 != 0);
-    param_2 = param_2 + 1;
+    startGains = startGains + 1;
     this = (SequentialBufferRefType<SD_DSP::AtmosFrame,256> *)((longlong)this + 8);
     lVar31 = lVar31 + -1;
   } while (lVar31 != 0);

@@ -63,29 +63,29 @@ bdRemoveUsersFromUserListRequest::bdRemoveUsersFromUserListRequest
 
 bdRemoveUsersFromUserListRequest * __thiscall
 bdRemoveUsersFromUserListRequest::bdRemoveUsersFromUserListRequest
-          (bdRemoveUsersFromUserListRequest *this,char *param_1,char *param_2,uint param_3,
-          bdUserListEntity *param_4)
+          (bdRemoveUsersFromUserListRequest *this,char *context,char *listName,uint numUsers,
+          bdUserListEntity *users)
 
 {
   uint uVar1;
-  bdUserDetails *pbVar2;
-  ulonglong uVar3;
-  bdUserListEntity *pbVar4;
+  bdUserDetails *other;
+  ulonglong uVar2;
+  bdUserListEntity *pbVar3;
   
-  uVar3 = (ulonglong)param_3;
+  uVar2 = (ulonglong)numUsers;
   this->_padding_ = (longlong)&_vftable_;
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
-  bdStructFixedSizeString<100>::copy(&this->m_listName,param_2);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
+  bdStructFixedSizeString<100>::copy(&this->m_listName,listName);
   _eh_vector_constructor_iterator_
             (&this->m_users,0xf8,200,bdUserListEntity::bdUserListEntity,
              bdUserListEntity::~bdUserListEntity);
   (this->m_users).m_size = 0;
-  bdHandleAssert(param_3 < 0xc9,"numUsers <= BD_USERLISTS_MAX_USERS_IN_TASK",
+  bdHandleAssert(numUsers < 0xc9,"numUsers <= BD_USERLISTS_MAX_USERS_IN_TASK",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformuserlists\\userlists\\bdremoveusersfromuserlistrequest.cpp"
                  ,"bdRemoveUsersFromUserListRequest::bdRemoveUsersFromUserListRequest",0x1b,
                  "Number of users in the request exceeded the max limit.");
-  if (param_3 != 0) {
-    pbVar2 = &param_4->m_userDetails;
+  if (numUsers != 0) {
+    other = &users->m_userDetails;
     do {
       bdHandleAssert((this->m_users).m_size < 200,"canPushBack()",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
@@ -93,18 +93,18 @@ bdRemoveUsersFromUserListRequest::bdRemoveUsersFromUserListRequest
                      "No more capacity for pushBack");
       uVar1 = (this->m_users).m_size;
       if (uVar1 < 200) {
-        pbVar4 = (this->m_users).m_elements + uVar1;
+        pbVar3 = (this->m_users).m_elements + uVar1;
         (this->m_users).m_size = uVar1 + 1;
-        pbVar4->m_score = *(ulong64 *)(pbVar2[-1].m_username + 0x3e);
+        pbVar3->m_score = *(ulong64 *)(other[-1].m_username + 0x3e);
         bdCrossPlatformUserMetadata::operator=
-                  ((bdCrossPlatformUserMetadata *)&pbVar4->m_userData,
-                   (bdCrossPlatformUserMetadata *)&pbVar2[-1].m_hasUsername);
-        bdUserDetails::operator=(&pbVar4->m_userDetails,pbVar2);
-        bdUserPresenceInfo::operator=(&pbVar4->m_presence,(bdUserPresenceInfo *)(pbVar2 + 1));
+                  ((bdCrossPlatformUserMetadata *)&pbVar3->m_userData,
+                   (bdCrossPlatformUserMetadata *)&other[-1].m_hasUsername);
+        bdUserDetails::operator=(&pbVar3->m_userDetails,other);
+        bdUserPresenceInfo::operator=(&pbVar3->m_presence,(bdUserPresenceInfo *)(other + 1));
       }
-      pbVar2 = (bdUserDetails *)(pbVar2[1].m_username + 0x36);
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      other = (bdUserDetails *)(other[1].m_username + 0x36);
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return this;
 }
@@ -113,10 +113,10 @@ bdRemoveUsersFromUserListRequest::bdRemoveUsersFromUserListRequest
 // 143677640  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bdremoveusersfromuserlistrequest.cpp:35)
 
 void __thiscall
-bdRemoveUsersFromUserListRequest::setContext(bdRemoveUsersFromUserListRequest *this,char *param_1)
+bdRemoveUsersFromUserListRequest::setContext(bdRemoveUsersFromUserListRequest *this,char *context)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   return;
 }
 
@@ -124,10 +124,10 @@ bdRemoveUsersFromUserListRequest::setContext(bdRemoveUsersFromUserListRequest *t
 // 143677650  setListName  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bdremoveusersfromuserlistrequest.cpp:40)
 
 void __thiscall
-bdRemoveUsersFromUserListRequest::setListName(bdRemoveUsersFromUserListRequest *this,char *param_1)
+bdRemoveUsersFromUserListRequest::setListName(bdRemoveUsersFromUserListRequest *this,char *listName)
 
 {
-  bdStructFixedSizeString<100>::copy(&this->m_listName,param_1);
+  bdStructFixedSizeString<100>::copy(&this->m_listName,listName);
   return;
 }
 
@@ -136,22 +136,22 @@ bdRemoveUsersFromUserListRequest::setListName(bdRemoveUsersFromUserListRequest *
 
 void __thiscall
 bdRemoveUsersFromUserListRequest::setUsers
-          (bdRemoveUsersFromUserListRequest *this,uint param_1,bdUserListEntity *param_2)
+          (bdRemoveUsersFromUserListRequest *this,uint numUsers,bdUserListEntity *users)
 
 {
   uint uVar1;
-  bdUserDetails *pbVar2;
-  ulonglong uVar3;
-  bdUserListEntity *pbVar4;
+  bdUserDetails *other;
+  ulonglong uVar2;
+  bdUserListEntity *pbVar3;
   
-  bdHandleAssert(param_1 < 0xc9,"numUsers <= BD_USERLISTS_MAX_USERS_IN_TASK",
+  bdHandleAssert(numUsers < 0xc9,"numUsers <= BD_USERLISTS_MAX_USERS_IN_TASK",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformuserlists\\userlists\\bdremoveusersfromuserlistrequest.cpp"
                  ,"bdRemoveUsersFromUserListRequest::setUsers",0x2e,
                  "Number of users in the request exceeded the max limit.");
   (this->m_users).m_size = 0;
-  if (param_1 != 0) {
-    pbVar2 = &param_2->m_userDetails;
-    uVar3 = (ulonglong)param_1;
+  if (numUsers != 0) {
+    other = &users->m_userDetails;
+    uVar2 = (ulonglong)numUsers;
     do {
       bdHandleAssert((this->m_users).m_size < 200,"canPushBack()",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
@@ -160,17 +160,17 @@ bdRemoveUsersFromUserListRequest::setUsers
       uVar1 = (this->m_users).m_size;
       if (uVar1 < 200) {
         (this->m_users).m_size = uVar1 + 1;
-        pbVar4 = (this->m_users).m_elements + uVar1;
-        pbVar4->m_score = *(ulong64 *)(pbVar2[-1].m_username + 0x3e);
+        pbVar3 = (this->m_users).m_elements + uVar1;
+        pbVar3->m_score = *(ulong64 *)(other[-1].m_username + 0x3e);
         bdCrossPlatformUserMetadata::operator=
-                  ((bdCrossPlatformUserMetadata *)&pbVar4->m_userData,
-                   (bdCrossPlatformUserMetadata *)&pbVar2[-1].m_hasUsername);
-        bdUserDetails::operator=(&pbVar4->m_userDetails,pbVar2);
-        bdUserPresenceInfo::operator=(&pbVar4->m_presence,(bdUserPresenceInfo *)(pbVar2 + 1));
+                  ((bdCrossPlatformUserMetadata *)&pbVar3->m_userData,
+                   (bdCrossPlatformUserMetadata *)&other[-1].m_hasUsername);
+        bdUserDetails::operator=(&pbVar3->m_userDetails,other);
+        bdUserPresenceInfo::operator=(&pbVar3->m_presence,(bdUserPresenceInfo *)(other + 1));
       }
-      pbVar2 = (bdUserDetails *)(pbVar2[1].m_username + 0x36);
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      other = (bdUserDetails *)(other[1].m_username + 0x36);
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -185,7 +185,7 @@ bdRemoveUsersFromUserListRequest::setUsers
 
 bool __thiscall
 bdRemoveUsersFromUserListRequest::restSerializeRequest
-          (bdRemoveUsersFromUserListRequest *this,bdRESTRequestBuilder *param_1)
+          (bdRemoveUsersFromUserListRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bdUserListEntity *this_00;
@@ -195,11 +195,11 @@ bdRemoveUsersFromUserListRequest::restSerializeRequest
   bdLobbyService *this_01;
   bdAuthInfo *pbVar4;
   bdRESTURI *pbVar5;
-  ulong64 uVar6;
-  bdUserListEntityData *pbVar7;
-  uint uVar8;
+  ulong64 value;
+  bdUserListEntityData *pbVar6;
+  uint uVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
   undefined1 auStackY_f8 [32];
   bdJSONSerializer *local_b8;
   bdDummyArg local_b0;
@@ -212,16 +212,16 @@ bdRemoveUsersFromUserListRequest::restSerializeRequest
   
   local_a8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar9 = 0;
+  uVar8 = 0;
   local_ac = 0;
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"userlists");
-  if (((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_POST), bVar1)) &&
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"userlists");
+  if (((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_POST), bVar1)) &&
      (bVar1 = bdRESTRequestBuilder::setResourceName
-                        (param_1,"UserLists","remove_users_from_user_list"), bVar1)) {
-    pbVar3 = bdRESTRequestBuilder::headers(param_1);
+                        (builder,"UserLists","remove_users_from_user_list"), bVar1)) {
+    pbVar3 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldContentType(pbVar3,BD_MIME_JSON);
     if (bVar1) {
-      pbVar3 = bdRESTRequestBuilder::headers(param_1);
+      pbVar3 = bdRESTRequestBuilder::headers(builder);
       bVar1 = bdRESTHeaders::setFieldAccept(pbVar3,BD_MIME_JSON);
       if (bVar1) {
         bVar1 = true;
@@ -231,10 +231,10 @@ bdRemoveUsersFromUserListRequest::restSerializeRequest
   }
   bVar1 = false;
 LAB_143677111:
-  this_01 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_01 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar4 = bdLobbyService::getAuthInfo(this_01);
   if (bVar1) {
-    pbVar5 = bdRESTRequestBuilder::uri(param_1);
+    pbVar5 = bdRESTRequestBuilder::uri(builder);
     local_b8 = (bdJSONSerializer *)0x1446d8f30;
     pbVar5->m_path[0] = '\0';
     pbVar5->m_pathLength = 0;
@@ -260,17 +260,17 @@ LAB_143677111:
     }
     bVar1 = bdRESTURI::isOK(pbVar5);
     if (bVar1) {
-      pbVar5 = bdRESTRequestBuilder::uri(param_1);
+      pbVar5 = bdRESTRequestBuilder::uri(builder);
       bVar1 = bdRESTURI::addQueryParam(pbVar5,"context",(this->m_context).m_buffer);
       if (bVar1) {
-        pbVar5 = bdRESTRequestBuilder::uri(param_1);
+        pbVar5 = bdRESTRequestBuilder::uri(builder);
         bVar1 = bdRESTURI::addQueryParam(pbVar5,"client",pbVar4->m_clientID);
         if (bVar1) {
-          pbVar5 = bdRESTRequestBuilder::uri(param_1);
+          pbVar5 = bdRESTRequestBuilder::uri(builder);
           bVar1 = bdRESTURI::addQueryParam(pbVar5,"titleID",pbVar4->m_titleID);
           if (bVar1) {
             local_b8 = (bdJSONSerializer *)0x0;
-            bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(param_1,&local_b8);
+            bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(builder,&local_b8);
             if (((bVar1) && (bVar1 = bdJSONSerializer::writeBeginObject(local_b8), bVar1)) &&
                (bVar1 = bdJSONSerializer::writeBeginArray(local_b8,"userList"), bVar1)) {
               bVar1 = true;
@@ -278,18 +278,18 @@ LAB_143677111:
             else {
               bVar1 = false;
             }
-            uVar10 = uVar9;
+            uVar9 = uVar8;
             if ((this->m_users).m_size != 0) {
               do {
                 if (!bVar1) {
                   return false;
                 }
-                uVar8 = (uint)uVar9;
-                bdHandleAssert(uVar8 < (this->m_users).m_size,"i < m_size",
+                uVar7 = (uint)uVar8;
+                bdHandleAssert(uVar7 < (this->m_users).m_size,"i < m_size",
                                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                                ,"bdStructFixedSizeArray<class bdUserListEntity,200>::operator []",
                                0x54,"i is out of range");
-                this_00 = (this->m_users).m_elements + uVar9;
+                this_00 = (this->m_users).m_elements + uVar8;
                 bdUserListEntity::getUser(this_00,(bdUserAccountID *)local_88);
                 bVar1 = bdJSONSerializer::writeBeginObject(local_b8);
                 if (((bVar1) &&
@@ -297,12 +297,12 @@ LAB_143677111:
                     bVar1)) &&
                    (bVar1 = bdJSONSerializer::writeString(local_b8,"accountType",local_88 + 0x20),
                    bVar1)) {
-                  bdHandleAssert(uVar8 < (this->m_users).m_size,"i < m_size",
+                  bdHandleAssert(uVar7 < (this->m_users).m_size,"i < m_size",
                                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                                  ,"bdStructFixedSizeArray<class bdUserListEntity,200>::operator []",
                                  0x54,"i is out of range");
-                  uVar6 = bdUserListEntity::getScore(this_00);
-                  bVar1 = bdJSONSerializer::writeUInt64(local_b8,"score",uVar6,false);
+                  value = bdUserListEntity::getScore(this_00);
+                  bVar1 = bdJSONSerializer::writeUInt64(local_b8,"score",value,false);
                   if (!bVar1) goto LAB_143677406;
                   bVar1 = true;
                 }
@@ -311,14 +311,14 @@ LAB_143677406:
                   bVar1 = false;
                 }
                 if (bVar1) {
-                  bdHandleAssert(uVar8 < (this->m_users).m_size,"i < m_size",
+                  bdHandleAssert(uVar7 < (this->m_users).m_size,"i < m_size",
                                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                                  ,"bdStructFixedSizeArray<class bdUserListEntity,200>::operator []",
                                  0x54,"i is out of range");
-                  pbVar7 = bdUserListEntity::getUserData(this_00,&local_a0);
-                  uVar10 = 1;
+                  pbVar6 = bdUserListEntity::getUserData(this_00,&local_a0);
+                  uVar9 = 1;
                   local_ac = 1;
-                  cVar2 = (**(code **)(*(longlong *)pbVar7 + 8))(pbVar7,"metadata",local_b8);
+                  cVar2 = (**(code **)(*(longlong *)pbVar6 + 8))(pbVar6,"metadata",local_b8);
                   if (cVar2 == '\0') goto LAB_143677473;
                   bVar1 = true;
                 }
@@ -326,8 +326,8 @@ LAB_143677406:
 LAB_143677473:
                   bVar1 = false;
                 }
-                if (uVar10 != 0) {
-                  uVar10 = 0;
+                if (uVar9 != 0) {
+                  uVar9 = 0;
                   bdUserListEntityData::~bdUserListEntityData(&local_a0);
                 }
                 if ((bVar1) && (bVar1 = bdJSONSerializer::writeEndObject(local_b8), bVar1)) {
@@ -338,8 +338,8 @@ LAB_143677473:
                 }
                 bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_88 + 0x38));
                 bdReferencable::~bdReferencable((bdReferencable *)(local_88 + 0x38));
-                uVar9 = (ulonglong)(uVar8 + 1);
-              } while (uVar8 + 1 < (this->m_users).m_size);
+                uVar8 = (ulonglong)(uVar7 + 1);
+              } while (uVar7 + 1 < (this->m_users).m_size);
             }
             if (((bVar1) && (bVar1 = bdJSONSerializer::writeEndArray(local_b8), bVar1)) &&
                (bVar1 = bdJSONSerializer::writeEndObject(local_b8), bVar1)) {

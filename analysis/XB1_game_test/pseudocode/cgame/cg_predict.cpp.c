@@ -10,48 +10,48 @@
 
 void __cdecl
 CG_Predict_FixUpTimestamps
-          (LocalClientNum_t param_1,float param_2,playerState_s *param_3,playerState_s *param_4,
-          playerState_s *param_5)
+          (LocalClientNum_t localClientNum,float frameInterpolation,playerState_s *prevPs,
+          playerState_s *nextPs,playerState_s *outPs)
 
 {
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *pGVar1;
   int iVar2;
   bool bVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predict.cpp",10,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3 == (playerState_s *)0x0) {
+  if (prevPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predict.cpp",0xb,
                        ASSERT_TYPE_ASSERT,"(prevPs)","%s");
   }
-  if (param_4 == (playerState_s *)0x0) {
+  if (nextPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predict.cpp",0xc,
                        ASSERT_TYPE_ASSERT,"(nextPs)","%s");
   }
-  if (param_5 == (playerState_s *)0x0) {
+  if (outPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predict.cpp",0xd,
                        ASSERT_TYPE_ASSERT,"(outPs)","%s");
   }
-  iVar2 = param_5->serverTimeInterpolated;
-  if ((iVar2 < (param_5->weapCommon).weaponOffsetSustainedFireStartTime) ||
-     (iVar2 < (param_5->weapCommon).weaponOffsetSustainedFireStopTime)) {
-    (param_5->weapCommon).weaponOffsetSustainedFireStartTime =
-         (param_3->weapCommon).weaponOffsetSustainedFireStartTime;
-    (param_5->weapCommon).weaponOffsetSustainedFireStopTime =
-         (param_3->weapCommon).weaponOffsetSustainedFireStopTime;
-    (param_5->weapCommon).weaponOffsetPatternFullAutoScale =
-         (param_3->weapCommon).weaponOffsetPatternFullAutoScale;
+  iVar2 = outPs->serverTimeInterpolated;
+  if ((iVar2 < (outPs->weapCommon).weaponOffsetSustainedFireStartTime) ||
+     (iVar2 < (outPs->weapCommon).weaponOffsetSustainedFireStopTime)) {
+    (outPs->weapCommon).weaponOffsetSustainedFireStartTime =
+         (prevPs->weapCommon).weaponOffsetSustainedFireStartTime;
+    (outPs->weapCommon).weaponOffsetSustainedFireStopTime =
+         (prevPs->weapCommon).weaponOffsetSustainedFireStopTime;
+    (outPs->weapCommon).weaponOffsetPatternFullAutoScale =
+         (prevPs->weapCommon).weaponOffsetPatternFullAutoScale;
     bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-            ::TestFlagInternal(&(param_3->weapCommon).weapFlags,ACTIVE,0x31);
-    pGVar1 = &(param_5->weapCommon).weapFlags;
+            ::TestFlagInternal(&(prevPs->weapCommon).weapFlags,ACTIVE,0x31);
+    pGVar1 = &(outPs->weapCommon).weapFlags;
     if (bVar3) {
       GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
       SetFlagInternal(pGVar1,ACTIVE,0x31);
@@ -61,26 +61,26 @@ CG_Predict_FixUpTimestamps
       ClearFlagInternal(pGVar1,ACTIVE,0x31);
     }
   }
-  if (iVar2 < param_5->weapState[0].weaponFireTime) {
-    param_5->weapState[0].weaponFireTime = param_3->weapState[0].weaponFireTime;
-    param_5->weapState[0].weaponPrevFireTime = param_3->weapState[0].weaponPrevFireTime;
+  if (iVar2 < outPs->weapState[0].weaponFireTime) {
+    outPs->weapState[0].weaponFireTime = prevPs->weapState[0].weaponFireTime;
+    outPs->weapState[0].weaponPrevFireTime = prevPs->weapState[0].weaponPrevFireTime;
   }
-  if (iVar2 < param_5->weapState[1].weaponFireTime) {
-    param_5->weapState[1].weaponFireTime = param_3->weapState[1].weaponFireTime;
-    param_5->weapState[1].weaponPrevFireTime = param_3->weapState[1].weaponPrevFireTime;
+  if (iVar2 < outPs->weapState[1].weaponFireTime) {
+    outPs->weapState[1].weaponFireTime = prevPs->weapState[1].weaponFireTime;
+    outPs->weapState[1].weaponPrevFireTime = prevPs->weapState[1].weaponPrevFireTime;
   }
-  if (iVar2 < (param_5->weapCommon).weaponStartFireTime_BlendedOut) {
-    (param_5->weapCommon).weaponStartFireTime_BlendedOut =
-         (param_3->weapCommon).weaponStartFireTime_BlendedOut;
+  if (iVar2 < (outPs->weapCommon).weaponStartFireTime_BlendedOut) {
+    (outPs->weapCommon).weaponStartFireTime_BlendedOut =
+         (prevPs->weapCommon).weaponStartFireTime_BlendedOut;
   }
-  if (iVar2 < (param_5->weapCommon).weaponOffsetHoldFireSlowBlendTime) {
-    (param_5->weapCommon).weaponOffsetHoldFireSlowBlendTime =
-         (param_3->weapCommon).weaponOffsetHoldFireSlowBlendTime;
-    (param_5->weapCommon).weaponOffsetHoldBlendFractionSlow =
-         (param_3->weapCommon).weaponOffsetHoldBlendFractionSlow;
+  if (iVar2 < (outPs->weapCommon).weaponOffsetHoldFireSlowBlendTime) {
+    (outPs->weapCommon).weaponOffsetHoldFireSlowBlendTime =
+         (prevPs->weapCommon).weaponOffsetHoldFireSlowBlendTime;
+    (outPs->weapCommon).weaponOffsetHoldBlendFractionSlow =
+         (prevPs->weapCommon).weaponOffsetHoldBlendFractionSlow;
     bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-            ::TestFlagInternal(&(param_3->weapCommon).weapFlags,ACTIVE,0x2d);
-    pGVar1 = &(param_5->weapCommon).weapFlags;
+            ::TestFlagInternal(&(prevPs->weapCommon).weapFlags,ACTIVE,0x2d);
+    pGVar1 = &(outPs->weapCommon).weapFlags;
     if (bVar3) {
       GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
       SetFlagInternal(pGVar1,ACTIVE,0x2d);
@@ -90,14 +90,14 @@ CG_Predict_FixUpTimestamps
       ClearFlagInternal(pGVar1,ACTIVE,0x2d);
     }
   }
-  if (iVar2 < (param_5->weapCommon).weaponOffsetHoldFireFastBlendTime) {
-    (param_5->weapCommon).weaponOffsetHoldFireFastBlendTime =
-         (param_3->weapCommon).weaponOffsetHoldFireFastBlendTime;
-    (param_5->weapCommon).weaponOffsetHoldBlendFractionFast =
-         (param_3->weapCommon).weaponOffsetHoldBlendFractionFast;
+  if (iVar2 < (outPs->weapCommon).weaponOffsetHoldFireFastBlendTime) {
+    (outPs->weapCommon).weaponOffsetHoldFireFastBlendTime =
+         (prevPs->weapCommon).weaponOffsetHoldFireFastBlendTime;
+    (outPs->weapCommon).weaponOffsetHoldBlendFractionFast =
+         (prevPs->weapCommon).weaponOffsetHoldBlendFractionFast;
     bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-            ::TestFlagInternal(&(param_3->weapCommon).weapFlags,ACTIVE,0x2e);
-    pGVar1 = &(param_5->weapCommon).weapFlags;
+            ::TestFlagInternal(&(prevPs->weapCommon).weapFlags,ACTIVE,0x2e);
+    pGVar1 = &(outPs->weapCommon).weapFlags;
     if (bVar3) {
       GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
       SetFlagInternal(pGVar1,ACTIVE,0x2e);
@@ -107,13 +107,13 @@ CG_Predict_FixUpTimestamps
       ClearFlagInternal(pGVar1,ACTIVE,0x2e);
     }
   }
-  if (iVar2 < (param_5->weapCommon).weaponOffsetAdsBlendTime) {
-    (param_5->weapCommon).weaponOffsetAdsBlendTime = (param_3->weapCommon).weaponOffsetAdsBlendTime;
-    (param_5->weapCommon).weaponOffsetAdsBlendFraction =
-         (param_3->weapCommon).weaponOffsetAdsBlendFraction;
+  if (iVar2 < (outPs->weapCommon).weaponOffsetAdsBlendTime) {
+    (outPs->weapCommon).weaponOffsetAdsBlendTime = (prevPs->weapCommon).weaponOffsetAdsBlendTime;
+    (outPs->weapCommon).weaponOffsetAdsBlendFraction =
+         (prevPs->weapCommon).weaponOffsetAdsBlendFraction;
     bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-            ::TestFlagInternal(&(param_3->weapCommon).weapFlags,ACTIVE,0x2f);
-    pGVar1 = &(param_5->weapCommon).weapFlags;
+            ::TestFlagInternal(&(prevPs->weapCommon).weapFlags,ACTIVE,0x2f);
+    pGVar1 = &(outPs->weapCommon).weapFlags;
     if (bVar3) {
       GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
       SetFlagInternal(pGVar1,ACTIVE,0x2f);
@@ -123,8 +123,8 @@ CG_Predict_FixUpTimestamps
       ClearFlagInternal(pGVar1,ACTIVE,0x2f);
     }
     bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-            ::TestFlagInternal(&(param_3->weapCommon).weapFlags,ACTIVE,0x30);
-    pGVar1 = &(param_5->weapCommon).weapFlags;
+            ::TestFlagInternal(&(prevPs->weapCommon).weapFlags,ACTIVE,0x30);
+    pGVar1 = &(outPs->weapCommon).weapFlags;
     if (bVar3) {
       GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
       SetFlagInternal(pGVar1,ACTIVE,0x30);
@@ -134,43 +134,41 @@ CG_Predict_FixUpTimestamps
       ClearFlagInternal(pGVar1,ACTIVE,0x30);
     }
   }
-  if (iVar2 < (param_5->weapCommon).lastReloadStateChangeTime) {
-    (param_5->weapCommon).lastReloadStateChangeTime =
-         (param_3->weapCommon).lastReloadStateChangeTime;
-    (param_5->weapCommon).lastReloadStateChangeWasReloading =
-         (param_3->weapCommon).lastReloadStateChangeWasReloading;
-    (param_5->weapCommon).lastReloadFraction = (param_3->weapCommon).lastReloadFraction;
+  if (iVar2 < (outPs->weapCommon).lastReloadStateChangeTime) {
+    (outPs->weapCommon).lastReloadStateChangeTime = (prevPs->weapCommon).lastReloadStateChangeTime;
+    (outPs->weapCommon).lastReloadStateChangeWasReloading =
+         (prevPs->weapCommon).lastReloadStateChangeWasReloading;
+    (outPs->weapCommon).lastReloadFraction = (prevPs->weapCommon).lastReloadFraction;
   }
-  if ((iVar2 < (param_5->slideState).slideStartTime) || (iVar2 < (param_5->slideState).slideEndTime)
-     ) {
-    (param_5->slideState).slideType = (param_3->slideState).slideType;
-    (param_5->slideState).flags = (param_3->slideState).flags;
-    (param_5->slideState).slideStartTime = (param_3->slideState).slideStartTime;
-    (param_5->slideState).slideEndTime = (param_3->slideState).slideEndTime;
-    (param_5->slideState).subsequentCount = (param_3->slideState).subsequentCount;
+  if ((iVar2 < (outPs->slideState).slideStartTime) || (iVar2 < (outPs->slideState).slideEndTime)) {
+    (outPs->slideState).slideType = (prevPs->slideState).slideType;
+    (outPs->slideState).flags = (prevPs->slideState).flags;
+    (outPs->slideState).slideStartTime = (prevPs->slideState).slideStartTime;
+    (outPs->slideState).slideEndTime = (prevPs->slideState).slideEndTime;
+    (outPs->slideState).subsequentCount = (prevPs->slideState).subsequentCount;
   }
-  if (iVar2 < (param_5->weapCommon).adsZoomLevelChangeTime) {
-    (param_5->weapCommon).adsZoomLevelChangeTime = (param_3->weapCommon).adsZoomLevelChangeTime;
-    (param_5->weapCommon).adsZoomLevelFractionOnStateChange =
-         (param_3->weapCommon).adsZoomLevelFractionOnStateChange;
-    param_5->weapEquippedData[0].zoomLevelIndex = param_3->weapEquippedData[0].zoomLevelIndex;
-    param_5->weapEquippedData[1].zoomLevelIndex = param_3->weapEquippedData[1].zoomLevelIndex;
-    param_5->weapEquippedData[2].zoomLevelIndex = param_3->weapEquippedData[2].zoomLevelIndex;
-    param_5->weapEquippedData[3].zoomLevelIndex = param_3->weapEquippedData[3].zoomLevelIndex;
-    param_5->weapEquippedData[4].zoomLevelIndex = param_3->weapEquippedData[4].zoomLevelIndex;
-    param_5->weapEquippedData[5].zoomLevelIndex = param_3->weapEquippedData[5].zoomLevelIndex;
-    param_5->weapEquippedData[6].zoomLevelIndex = param_3->weapEquippedData[6].zoomLevelIndex;
-    param_5->weapEquippedData[7].zoomLevelIndex = param_3->weapEquippedData[7].zoomLevelIndex;
-    param_5->weapEquippedData[8].zoomLevelIndex = param_3->weapEquippedData[8].zoomLevelIndex;
-    param_5->weapEquippedData[9].zoomLevelIndex = param_3->weapEquippedData[9].zoomLevelIndex;
-    param_5->weapEquippedData[10].zoomLevelIndex = param_3->weapEquippedData[10].zoomLevelIndex;
-    param_5->weapEquippedData[0xb].zoomLevelIndex = param_3->weapEquippedData[0xb].zoomLevelIndex;
-    param_5->weapEquippedData[0xc].zoomLevelIndex = param_3->weapEquippedData[0xc].zoomLevelIndex;
-    param_5->weapEquippedData[0xd].zoomLevelIndex = param_3->weapEquippedData[0xd].zoomLevelIndex;
-    param_5->weapEquippedData[0xe].zoomLevelIndex = param_3->weapEquippedData[0xe].zoomLevelIndex;
+  if (iVar2 < (outPs->weapCommon).adsZoomLevelChangeTime) {
+    (outPs->weapCommon).adsZoomLevelChangeTime = (prevPs->weapCommon).adsZoomLevelChangeTime;
+    (outPs->weapCommon).adsZoomLevelFractionOnStateChange =
+         (prevPs->weapCommon).adsZoomLevelFractionOnStateChange;
+    outPs->weapEquippedData[0].zoomLevelIndex = prevPs->weapEquippedData[0].zoomLevelIndex;
+    outPs->weapEquippedData[1].zoomLevelIndex = prevPs->weapEquippedData[1].zoomLevelIndex;
+    outPs->weapEquippedData[2].zoomLevelIndex = prevPs->weapEquippedData[2].zoomLevelIndex;
+    outPs->weapEquippedData[3].zoomLevelIndex = prevPs->weapEquippedData[3].zoomLevelIndex;
+    outPs->weapEquippedData[4].zoomLevelIndex = prevPs->weapEquippedData[4].zoomLevelIndex;
+    outPs->weapEquippedData[5].zoomLevelIndex = prevPs->weapEquippedData[5].zoomLevelIndex;
+    outPs->weapEquippedData[6].zoomLevelIndex = prevPs->weapEquippedData[6].zoomLevelIndex;
+    outPs->weapEquippedData[7].zoomLevelIndex = prevPs->weapEquippedData[7].zoomLevelIndex;
+    outPs->weapEquippedData[8].zoomLevelIndex = prevPs->weapEquippedData[8].zoomLevelIndex;
+    outPs->weapEquippedData[9].zoomLevelIndex = prevPs->weapEquippedData[9].zoomLevelIndex;
+    outPs->weapEquippedData[10].zoomLevelIndex = prevPs->weapEquippedData[10].zoomLevelIndex;
+    outPs->weapEquippedData[0xb].zoomLevelIndex = prevPs->weapEquippedData[0xb].zoomLevelIndex;
+    outPs->weapEquippedData[0xc].zoomLevelIndex = prevPs->weapEquippedData[0xc].zoomLevelIndex;
+    outPs->weapEquippedData[0xd].zoomLevelIndex = prevPs->weapEquippedData[0xd].zoomLevelIndex;
+    outPs->weapEquippedData[0xe].zoomLevelIndex = prevPs->weapEquippedData[0xe].zoomLevelIndex;
   }
-  if (iVar2 < (param_5->skydivePlayerState).landingTime) {
-    (param_5->skydivePlayerState).landingTime = (param_3->skydivePlayerState).landingTime;
+  if (iVar2 < (outPs->skydivePlayerState).landingTime) {
+    (outPs->skydivePlayerState).landingTime = (prevPs->skydivePlayerState).landingTime;
   }
   return;
 }
@@ -199,26 +197,31 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 CG_Predict_InterpolateCommandInput
-          (playerState_s *param_1,playerState_s *param_2,float param_3,playerState_s *param_4)
+          (playerState_s *prevPs,playerState_s *nextPs,float frameInterpolation,playerState_s *outPs
+          )
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   float fVar3;
   
-  fVar3 = 1.0 - param_3;
-  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)(int)(param_1->lastInput).forwardmove));
-  auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)(param_2->lastInput).forwardmove));
-  (param_4->lastInput).forwardmove = (schar)(int)(auVar2._0_4_ * param_3 + auVar1._0_4_ * fVar3);
-  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)(int)(param_1->lastInput).rightmove));
-  auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)(param_2->lastInput).rightmove));
-  (param_4->lastInput).rightmove = (schar)(int)(auVar1._0_4_ * fVar3 + auVar2._0_4_ * param_3);
-  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)(int)(param_1->lastInput).pitchmove));
-  auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)(param_2->lastInput).pitchmove));
-  (param_4->lastInput).pitchmove = (schar)(int)(auVar1._0_4_ * fVar3 + auVar2._0_4_ * param_3);
-  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)(int)(param_1->lastInput).yawmove));
-  auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)(param_2->lastInput).yawmove));
-  (param_4->lastInput).yawmove = (schar)(int)(auVar1._0_4_ * fVar3 + auVar2._0_4_ * param_3);
+  fVar3 = 1.0 - frameInterpolation;
+  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)(int)(prevPs->lastInput).forwardmove));
+  auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)(nextPs->lastInput).forwardmove));
+  (outPs->lastInput).forwardmove =
+       (schar)(int)(auVar2._0_4_ * frameInterpolation + auVar1._0_4_ * fVar3);
+  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)(int)(prevPs->lastInput).rightmove));
+  auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)(nextPs->lastInput).rightmove));
+  (outPs->lastInput).rightmove =
+       (schar)(int)(auVar1._0_4_ * fVar3 + auVar2._0_4_ * frameInterpolation);
+  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)(int)(prevPs->lastInput).pitchmove));
+  auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)(nextPs->lastInput).pitchmove));
+  (outPs->lastInput).pitchmove =
+       (schar)(int)(auVar1._0_4_ * fVar3 + auVar2._0_4_ * frameInterpolation);
+  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)(int)(prevPs->lastInput).yawmove));
+  auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)(nextPs->lastInput).yawmove));
+  (outPs->lastInput).yawmove =
+       (schar)(int)(auVar1._0_4_ * fVar3 + auVar2._0_4_ * frameInterpolation);
   return;
 }
 
@@ -233,77 +236,77 @@ CG_Predict_InterpolateCommandInput
 
 void __cdecl
 CG_Predict_InterpolatePlayerState
-          (LocalClientNum_t param_1,bool param_2,float param_3,playerState_s *param_4,
-          playerState_s *param_5,playerState_s *param_6)
+          (LocalClientNum_t localClientNum,bool shouldRunPrediction,float frameInterpolation,
+          playerState_s *prevPs,playerState_s *nextPs,playerState_s *outPs)
 
 {
   int iVar1;
   int iVar2;
   float fVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predict.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_4 == (playerState_s *)0x0) {
+  if (prevPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predict.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(prevPs)","%s");
   }
-  if (param_5 == (playerState_s *)0x0) {
+  if (nextPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predict.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"(nextPs)","%s");
   }
-  if (param_6 == (playerState_s *)0x0) {
+  if (outPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predict.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"(outPs)","%s");
   }
-  iVar2 = param_5->commandTime;
-  if (param_2) {
-    param_6->commandTimeInterpolated = iVar2;
-    param_6->serverTimeInterpolated = param_5->serverTime;
-    param_6->inputTimeInterpolated = param_5->inputTime;
+  iVar2 = nextPs->commandTime;
+  if (shouldRunPrediction) {
+    outPs->commandTimeInterpolated = iVar2;
+    outPs->serverTimeInterpolated = nextPs->serverTime;
+    outPs->inputTimeInterpolated = nextPs->inputTime;
   }
   else {
-    iVar1 = param_4->commandTime;
+    iVar1 = prevPs->commandTime;
     if (iVar2 < iVar1) {
       iVar2 = iVar1;
     }
-    fVar3 = 1.0 - param_3;
-    iVar2 = I_clamp((int)((float)iVar1 * fVar3 + (float)iVar2 * param_3),iVar1,iVar2);
-    param_6->commandTimeInterpolated = iVar2;
-    iVar2 = param_4->serverTime;
-    iVar1 = param_5->serverTime;
-    if (param_5->serverTime < iVar2) {
+    fVar3 = 1.0 - frameInterpolation;
+    iVar2 = I_clamp((int)((float)iVar1 * fVar3 + (float)iVar2 * frameInterpolation),iVar1,iVar2);
+    outPs->commandTimeInterpolated = iVar2;
+    iVar2 = prevPs->serverTime;
+    iVar1 = nextPs->serverTime;
+    if (nextPs->serverTime < iVar2) {
       iVar1 = iVar2;
     }
-    iVar2 = I_clamp((int)((float)iVar2 * fVar3 + (float)iVar1 * param_3),iVar2,iVar1);
-    param_6->serverTimeInterpolated = iVar2;
-    iVar2 = param_4->inputTime;
-    iVar1 = param_5->inputTime;
-    if (param_5->inputTime < iVar2) {
+    iVar2 = I_clamp((int)((float)iVar2 * fVar3 + (float)iVar1 * frameInterpolation),iVar2,iVar1);
+    outPs->serverTimeInterpolated = iVar2;
+    iVar2 = prevPs->inputTime;
+    iVar1 = nextPs->inputTime;
+    if (nextPs->inputTime < iVar2) {
       iVar1 = iVar2;
     }
-    iVar2 = I_clamp((int)((float)iVar2 * fVar3 + (float)iVar1 * param_3),iVar2,iVar1);
-    param_6->inputTimeInterpolated = iVar2;
-    CG_Predict_FixUpTimestamps(param_1,param_3,param_4,param_5,param_6);
-    (param_6->lastInput).forwardmove =
-         (schar)(int)((float)(int)(param_5->lastInput).forwardmove * param_3 +
-                     (float)(int)(param_4->lastInput).forwardmove * fVar3);
-    (param_6->lastInput).rightmove =
-         (schar)(int)((float)(int)(param_4->lastInput).rightmove * fVar3 +
-                     (float)(int)(param_5->lastInput).rightmove * param_3);
-    (param_6->lastInput).pitchmove =
-         (schar)(int)((float)(int)(param_4->lastInput).pitchmove * fVar3 +
-                     (float)(int)(param_5->lastInput).pitchmove * param_3);
-    (param_6->lastInput).yawmove =
-         (schar)(int)((float)(int)(param_4->lastInput).yawmove * fVar3 +
-                     (float)(int)(param_5->lastInput).yawmove * param_3);
+    iVar2 = I_clamp((int)((float)iVar2 * fVar3 + (float)iVar1 * frameInterpolation),iVar2,iVar1);
+    outPs->inputTimeInterpolated = iVar2;
+    CG_Predict_FixUpTimestamps(localClientNum,frameInterpolation,prevPs,nextPs,outPs);
+    (outPs->lastInput).forwardmove =
+         (schar)(int)((float)(int)(nextPs->lastInput).forwardmove * frameInterpolation +
+                     (float)(int)(prevPs->lastInput).forwardmove * fVar3);
+    (outPs->lastInput).rightmove =
+         (schar)(int)((float)(int)(prevPs->lastInput).rightmove * fVar3 +
+                     (float)(int)(nextPs->lastInput).rightmove * frameInterpolation);
+    (outPs->lastInput).pitchmove =
+         (schar)(int)((float)(int)(prevPs->lastInput).pitchmove * fVar3 +
+                     (float)(int)(nextPs->lastInput).pitchmove * frameInterpolation);
+    (outPs->lastInput).yawmove =
+         (schar)(int)((float)(int)(prevPs->lastInput).yawmove * fVar3 +
+                     (float)(int)(nextPs->lastInput).yawmove * frameInterpolation);
   }
   return;
 }
@@ -317,7 +320,7 @@ CG_Predict_InterpolatePlayerState
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl CG_Predict_ShouldLerpViewFields(playerState_s *param_1,playerState_s *param_2)
+bool __cdecl CG_Predict_ShouldLerpViewFields(playerState_s *prevPs,playerState_s *nextPs)
 
 {
   longlong lVar1;
@@ -329,18 +332,18 @@ bool __cdecl CG_Predict_ShouldLerpViewFields(playerState_s *param_1,playerState_
   float fVar7;
   uint uVar8;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (prevPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predict.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"(prevPs)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (nextPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predict.cpp",0xbf,
                        ASSERT_TYPE_ASSERT,"(nextPs)","%s");
   }
   bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_2->otherFlags,ACTIVE,9);
+          TestFlagInternal(&nextPs->otherFlags,ACTIVE,9);
   pdVar2 = DCONST_DVARFLT_predictionViewValueSnapThreshold;
   if (DCONST_DVARFLT_predictionViewValueSnapThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -351,7 +354,7 @@ bool __cdecl CG_Predict_ShouldLerpViewFields(playerState_s *param_1,playerState_
   fVar7 = (pdVar2->current).value;
   uVar8 = 0x7fffffff;
   uVar4 = 0;
-  pvVar5 = &param_1->worldUpAngles;
+  pvVar5 = &prevPs->worldUpAngles;
   lVar1 = 0x2ac - (longlong)pvVar5->v;
   do {
     if (2 < uVar4) {
@@ -368,7 +371,7 @@ bool __cdecl CG_Predict_ShouldLerpViewFields(playerState_s *param_1,playerState_
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar6 = AngleDelta(pvVar5->v[0],*(float *)((longlong)pvVar5 + (longlong)param_2 + lVar1));
+    fVar6 = AngleDelta(pvVar5->v[0],*(float *)((longlong)pvVar5 + (longlong)nextPs + lVar1));
     if (fVar7 < (float)((uint)fVar6 & uVar8)) {
       return false;
     }
@@ -411,7 +414,7 @@ bool __cdecl CG_Predict_ShouldLerpViewFields(playerState_s *param_1,playerState_
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_Predict_ShouldRunExtrapolation(LocalClientNum_t param_1)
+bool __cdecl CG_Predict_ShouldRunExtrapolation(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -429,7 +432,7 @@ bool __cdecl CG_Predict_ShouldRunExtrapolation(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_prevent_zero_bounds_extrapolation_enabled);
   if ((pdVar1->current).enabled != false) {
-    if ((uint)cg_t::ms_allocatedCount <= param_1) {
+    if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                          ASSERT_TYPE_ASSERT,
@@ -437,7 +440,7 @@ bool __cdecl CG_Predict_ShouldRunExtrapolation(LocalClientNum_t param_1)
                          "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                         );
     }
-    if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+    if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                          ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -456,7 +459,8 @@ bool __cdecl CG_Predict_ShouldRunExtrapolation(LocalClientNum_t param_1)
     local_28[1] = 0.0;
     local_28[2] = 0.0;
     bVar2 = VecNCompareCustomEpsilon
-                      ((cg_t::ms_cgArray[(int)param_1]->playerBox).halfSize.v,local_28,0.001,3);
+                      ((cg_t::ms_cgArray[(int)localClientNum]->playerBox).halfSize.v,local_28,0.001,
+                       3);
     if (bVar2) {
       return false;
     }

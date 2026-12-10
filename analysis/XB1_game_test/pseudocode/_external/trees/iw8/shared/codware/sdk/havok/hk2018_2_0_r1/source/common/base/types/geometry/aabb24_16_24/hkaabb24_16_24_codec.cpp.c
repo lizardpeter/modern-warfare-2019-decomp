@@ -7,7 +7,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall hkAabb24_16_24_Codec::set(hkAabb24_16_24_Codec *this,hkAabb *param_1)
+void __thiscall hkAabb24_16_24_Codec::set(hkAabb24_16_24_Codec *this,hkAabb *aabb)
 
 {
   undefined1 auVar1 [16];
@@ -26,9 +26,9 @@ void __thiscall hkAabb24_16_24_Codec::set(hkAabb24_16_24_Codec *this,hkAabb *par
   float fVar15;
   uint uVar8;
   
-  hkIntSpaceUtil::set((hkIntSpaceUtil *)this,param_1);
-  auVar5 = vsubps_avx((undefined1  [16])(param_1->m_max).m_quad,
-                      (undefined1  [16])(param_1->m_min).m_quad);
+  hkIntSpaceUtil::set((hkIntSpaceUtil *)this,aabb);
+  auVar5 = vsubps_avx((undefined1  [16])(aabb->m_max).m_quad,(undefined1  [16])(aabb->m_min).m_quad)
+  ;
   auVar1 = vpand_avx(___xmm_007fffff007fffff007fffff007fffff,auVar5);
   auVar1 = vpcmpeqd_avx(auVar1,(undefined1  [16])0x0);
   auVar2 = vpcmpeqd_avx(auVar1,auVar1);
@@ -84,8 +84,8 @@ void __thiscall hkAabb24_16_24_Codec::set(hkAabb24_16_24_Codec *this,hkAabb *par
     (this->m_unpackMask).m_quad.m128i_i64[0] = 0xffff00ffffff;
     (this->m_unpackMask).m_quad.m128i_i64[1] = 0xffffff;
   }
-  auVar5 = vsubps_avx((undefined1  [16])(param_1->m_max).m_quad,
-                      (undefined1  [16])(param_1->m_min).m_quad);
+  auVar5 = vsubps_avx((undefined1  [16])(aabb->m_max).m_quad,(undefined1  [16])(aabb->m_min).m_quad)
+  ;
   auVar11 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar5);
   auVar13._0_12_ = ZEXT812(0);
   auVar13._12_4_ = 0;
@@ -102,10 +102,10 @@ void __thiscall hkAabb24_16_24_Codec::set(hkAabb24_16_24_Codec *this,hkAabb *par
   (this->m_bitScale24).m_quad = _Var12;
   auVar5 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar5 = vpshufd_avx(auVar5,0);
-  auVar11._0_4_ = auVar5._0_4_ ^ (param_1->m_min).m_quad.m128_u32[0];
-  auVar11._4_4_ = auVar5._4_4_ ^ (param_1->m_min).m_quad.m128_u32[1];
-  auVar11._8_4_ = auVar5._8_4_ ^ (param_1->m_min).m_quad.m128_u32[2];
-  auVar11._12_4_ = auVar5._12_4_ ^ (param_1->m_min).m_quad.m128_u32[3];
+  auVar11._0_4_ = auVar5._0_4_ ^ (aabb->m_min).m_quad.m128_u32[0];
+  auVar11._4_4_ = auVar5._4_4_ ^ (aabb->m_min).m_quad.m128_u32[1];
+  auVar11._8_4_ = auVar5._8_4_ ^ (aabb->m_min).m_quad.m128_u32[2];
+  auVar11._12_4_ = auVar5._12_4_ ^ (aabb->m_min).m_quad.m128_u32[3];
   _Var12.m128_f32 = (float  [4])vblendps_avx(_Var12.m128_f32,auVar13,8);
   (this->m_bitScale24).m_quad = _Var12;
   _Var12 = (__m128)vblendps_avx(auVar11,auVar13,8);

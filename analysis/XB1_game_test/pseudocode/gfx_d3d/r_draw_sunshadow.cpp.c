@@ -33,7 +33,8 @@
 
 void __cdecl
 R_DrawSunshadow_BlitCache
-          (GfxBackEndData *param_1,GfxCmdBufContext *param_2,int param_3,R_RT_DepthHandle *param_4)
+          (GfxBackEndData *data,GfxCmdBufContext *context,int partitionIndex,
+          R_RT_DepthHandle *sunshadowCacheRt)
 
 {
   uint uVar1;
@@ -48,9 +49,9 @@ R_DrawSunshadow_BlitCache
   uint uVar10;
   GfxCachedSunShadowEntryData *pGVar11;
   uint uVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
+  float s1;
+  float t0;
+  float s0;
   undefined1 auStackY_158 [32];
   float local_108;
   float local_104;
@@ -63,16 +64,16 @@ R_DrawSunshadow_BlitCache
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_158;
-  local_f8 = param_2;
-  local_d8 = param_4;
-  if (((uint)param_3 < (uint)(param_1->sunShadow).firstCachedSunShadowPartition) ||
-     ((uint)(param_1->sunShadow).lastCachedSunShadowPartition < (uint)param_3)) {
+  local_f8 = context;
+  local_d8 = sunshadowCacheRt;
+  if (((uint)partitionIndex < (uint)(data->sunShadow).firstCachedSunShadowPartition) ||
+     ((uint)(data->sunShadow).lastCachedSunShadowPartition < (uint)partitionIndex)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp",0x1f,
                        ASSERT_TYPE_ASSERT,
                        "(R_IsCachedSunShadowPartition( &data->sunShadow, partitionIndex ))","%s");
   }
-  pGVar8 = R_GetSunShadowPartitionCache(&param_1->sunShadow,param_3);
+  pGVar8 = R_GetSunShadowPartitionCache(&data->sunShadow,partitionIndex);
   local_100 = pGVar8->gfxCachedSunShadowOverlapCount;
   if (local_100 != 0) {
     uVar12 = 0;
@@ -84,18 +85,18 @@ R_DrawSunshadow_BlitCache
       do {
         pGVar11 = &pGVar5->staticEntryData;
         lVar2 = *(longlong *)((longlong)(pGVar11 + -1) + 0x150);
-        local_c8._0_8_ = *(undefined8 *)param_4;
-        local_c8._8_8_ = *(undefined8 *)&param_4->field_0x8;
-        local_c8._16_8_ = *(undefined8 *)&param_4->field_0x10;
-        local_c8._24_8_ = *(undefined8 *)&param_4->field_0x18;
+        local_c8._0_8_ = *(undefined8 *)sunshadowCacheRt;
+        local_c8._8_8_ = *(undefined8 *)&sunshadowCacheRt->field_0x8;
+        local_c8._16_8_ = *(undefined8 *)&sunshadowCacheRt->field_0x10;
+        local_c8._24_8_ = *(undefined8 *)&sunshadowCacheRt->field_0x18;
         R_SunShadowCache_GetDepthRt
                   ((R_RT_DepthHandle *)&local_a8,(uint)*(ushort *)(lVar2 + 0x1f6),&local_c8);
         if (rg.useCompressedSunShadowClipPlanes != false) {
           R_CompressedSunShadow_GetClipPlanesScaleBias
-                    (&param_1->sunShadow,pGVar11->nearClip,pGVar11->farClip,&local_104,&local_108);
+                    (&data->sunShadow,pGVar11->nearClip,pGVar11->farClip,&local_104,&local_108);
         }
         pRVar9 = R_RT_Handle::GetSurface(&local_a8);
-        pGVar3 = param_2->source;
+        pGVar3 = context->source;
         if (pGVar3 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -107,7 +108,7 @@ R_DrawSunshadow_BlitCache
                              ASSERT_TYPE_ASSERT,"(input)","%s");
         }
         (pGVar3->input).codeImages[0] = &(pRVar9->m_image).m_base;
-        uVar1 = param_1->viewInfoIndex;
+        uVar1 = data->viewInfoIndex;
         if (5 < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.h",0xaa,
@@ -115,7 +116,7 @@ R_DrawSunshadow_BlitCache
                              "viewInfoIndex doesn\'t index GFX_MAX_CLIENT_VIEWINFOS\n\t%i not in [0, %i)"
                             );
         }
-        bVar7 = R_IsCachedSunShadowPartition(&param_1->sunShadow,param_3);
+        bVar7 = R_IsCachedSunShadowPartition(&data->sunShadow,partitionIndex);
         pGVar3 = local_e8.source;
         if (!bVar7) {
                     /* WARNING: Subroutine does not return */
@@ -130,22 +131,22 @@ R_DrawSunshadow_BlitCache
                              "cellIndex doesn\'t index CACHED_SUN_SHADOW_CELL_MAX_OVERLAP\n\t%i not in [0, %i)"
                             );
         }
-        uVar10 = param_3 - (uint)(param_1->sunShadow).firstCachedSunShadowPartition;
+        uVar10 = partitionIndex - (uint)(data->sunShadow).firstCachedSunShadowPartition;
         ptVar6 = &((local_e8.source)->matrices).matrix[0].m;
         pRVar9 = R_RT_Handle::GetSurface(&local_a8);
-        fVar15 = (float)*(uint *)(lVar2 + 0x1f8) / (float)(pRVar9->m_image).m_base.width;
+        s0 = (float)*(uint *)(lVar2 + 0x1f8) / (float)(pRVar9->m_image).m_base.width;
         pRVar9 = R_RT_Handle::GetSurface(&local_a8);
-        fVar14 = (float)*(uint *)(lVar2 + 0x1fc) / (float)(pRVar9->m_image).m_base.height;
+        t0 = (float)*(uint *)(lVar2 + 0x1fc) / (float)(pRVar9->m_image).m_base.height;
         pRVar9 = R_RT_Handle::GetSurface(&local_a8);
-        fVar13 = (float)*(uint *)(lVar2 + 0x200) / (float)(pRVar9->m_image).m_base.width + fVar15;
+        s1 = (float)*(uint *)(lVar2 + 0x200) / (float)(pRVar9->m_image).m_base.width + s0;
         pRVar9 = R_RT_Handle::GetSurface(&local_a8);
         R_SetQuadMesh(gfxMeshGlob.sunShadowCacheQuadMesh[0][uVar1][uVar10] + (longlong)ptVar6,
                       *(float *)((longlong)(pGVar11 + -1) + 0x17c),
                       *(float *)((longlong)(pGVar11 + -1) + 0x180),
                       *(float *)((longlong)(pGVar11 + -1) + 0x184),
-                      *(float *)((longlong)(pGVar11 + -1) + 0x188),fVar15,fVar14,fVar13,
-                      (float)*(uint *)(lVar2 + 0x204) / (float)(pRVar9->m_image).m_base.height +
-                      fVar14,0xffffffff);
+                      *(float *)((longlong)(pGVar11 + -1) + 0x188),s0,t0,s1,
+                      (float)*(uint *)(lVar2 + 0x204) / (float)(pRVar9->m_image).m_base.height + t0,
+                      0xffffffff);
         pGVar4 = local_f8->source;
         (pGVar4->input).consts[0x96].v[0] = local_104;
         local_e8.source = local_f8->source;
@@ -159,8 +160,8 @@ R_DrawSunshadow_BlitCache
         local_e8.source = (GfxCmdBufSourceState *)((longlong)&(pGVar3->matrices).matrix[0].m + 1);
         uVar12 = uVar12 + 1;
         pGVar5 = (GfxCachedSunShadowOverlap *)(pGVar11 + 2);
-        param_2 = local_f8;
-        param_4 = local_d8;
+        context = local_f8;
+        sunshadowCacheRt = local_d8;
       } while (uVar12 < local_100);
     }
   }
@@ -194,22 +195,22 @@ R_DrawSunshadow_BlitCache
 
 void __cdecl
 R_DrawSunshadow_DrawCascade
-          (GfxViewInfo *param_1,GfxDrawListType param_2,R_RT_DepthHandle *param_3,
-          MaterialTechniqueType param_4,GfxDrawCallOutput *param_5)
+          (GfxViewInfo *viewInfo,GfxDrawListType drawListType,R_RT_DepthHandle *depthRt,
+          MaterialTechniqueType techniqueOverride,GfxDrawCallOutput *drawOutput)
 
 {
   GfxDrawList *pGVar1;
   uchar **ppuVar2;
   uint *puVar3;
   ushort uVar4;
-  GfxBackEndData *pGVar5;
-  GfxSModelSurfList *pGVar6;
-  GfxDrawSurfList *pGVar7;
-  GfxCodeSurfList *pGVar8;
-  bool bVar9;
-  char *pcVar10;
-  R_RT_Surface *pRVar11;
-  ulonglong uVar12;
+  GfxBackEndData *data;
+  GfxSModelSurfList *pGVar5;
+  GfxDrawSurfList *pGVar6;
+  GfxCodeSurfList *pGVar7;
+  bool bVar8;
+  char *str;
+  R_RT_Surface *pRVar9;
+  ulonglong uVar10;
   undefined1 auStackY_5458 [32];
   GfxCmdBufContext local_5428;
   undefined1 local_5418 [16];
@@ -229,85 +230,85 @@ R_DrawSunshadow_DrawCascade
   local_53f8 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_5458;
   Profile_Begin(0x5b);
-  pcVar10 = R_GetDrawListTypeName(param_2);
-  Sys_ProfBeginNamedEvent(0xffc0c0c0,pcVar10);
+  str = R_GetDrawListTypeName(drawListType);
+  Sys_ProfBeginNamedEvent(0xffc0c0c0,str);
   GfxCmdBufStateLocal::GfxCmdBufStateLocal((GfxCmdBufStateLocal *)&local_5078);
   GfxCmdBufSourceStateLocal::GfxCmdBufSourceStateLocal((GfxCmdBufSourceStateLocal *)&local_2e08);
-  uVar12 = 0;
+  uVar10 = 0;
   local_53c8.x = 0;
   local_53c8.y = 0;
-  pRVar11 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-  local_53c8.width = (uint)(pRVar11->m_image).m_base.width;
-  pRVar11 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-  local_53c8.height = (uint)(pRVar11->m_image).m_base.height;
-  pGVar1 = param_1->drawList + (int)param_2;
+  pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
+  local_53c8.width = (uint)(pRVar9->m_image).m_base.width;
+  pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
+  local_53c8.height = (uint)(pRVar9->m_image).m_base.height;
+  pGVar1 = viewInfo->drawList + (int)drawListType;
   local_53b8.bspSurfList.count = (pGVar1->bspSurfList).count;
   local_53b8.bspSurfList._4_4_ = *(undefined4 *)&(pGVar1->bspSurfList).field_0x4;
   local_53b8.bspSurfList.stream = (pGVar1->bspSurfList).stream;
   local_53b8.smodelSurfList[0].surfDataBytes = pGVar1->smodelSurfList[0].surfDataBytes;
   local_53b8.smodelSurfList[0]._4_4_ = *(undefined4 *)&pGVar1->smodelSurfList[0].field_0x4;
   local_53b8.smodelSurfList[0].surfData = pGVar1->smodelSurfList[0].surfData;
-  ppuVar2 = &param_1->drawList[(int)param_2].smodelSurfList[0].visData;
+  ppuVar2 = &viewInfo->drawList[(int)drawListType].smodelSurfList[0].visData;
   local_53b8.smodelSurfList[0].visData = *ppuVar2;
   local_53b8.smodelSurfList[1]._0_8_ = ppuVar2[1];
   local_53b8.smodelSurfList[1].surfData = ppuVar2[2];
   local_53b8.smodelSurfList[1].visData = ppuVar2[3];
-  pGVar6 = param_1->drawList[(int)param_2].smodelSurfList;
-  local_53b8.smodelSurfList[2].surfDataBytes = pGVar6[2].surfDataBytes;
-  local_53b8.smodelSurfList[2]._4_4_ = *(undefined4 *)&pGVar6[2].field_0x4;
-  local_53b8.smodelSurfList[2].surfData = pGVar6[2].surfData;
-  local_53b8.smodelSurfList[2].visData = pGVar6[2].visData;
-  local_53b8.drawSurfList.array = ((GfxDrawSurfList *)(pGVar6 + 3))->array;
-  pGVar7 = &param_1->drawList[(int)param_2].drawSurfList;
-  local_53b8.drawSurfList.count = pGVar7->count;
-  local_53b8.drawSurfList._12_4_ = *(undefined4 *)&pGVar7->field_0xc;
-  local_53b8.glassSurfList.surfs = ((GfxGlassSurfList *)(pGVar7 + 1))->surfs;
-  local_53b8.glassSurfList.count = pGVar7[1].count;
-  local_53b8.glassSurfList._12_4_ = *(undefined4 *)&pGVar7[1].field_0xc;
-  local_53b8.codeSurfList.surfs = ((GfxCodeSurfList *)(pGVar7 + 2))->surfs;
-  pGVar8 = &param_1->drawList[(int)param_2].codeSurfList;
-  local_53b8.codeSurfList.count = pGVar8->count;
-  local_53b8.codeSurfList.listType = pGVar8->listType;
-  local_53b8.superTerrainSurfList.surfs = ((GfxStDrawSurfList *)(pGVar8 + 1))->surfs;
-  local_53b8.superTerrainSurfList.count = param_1->drawList[(int)param_2].superTerrainSurfList.count
-  ;
+  pGVar5 = viewInfo->drawList[(int)drawListType].smodelSurfList;
+  local_53b8.smodelSurfList[2].surfDataBytes = pGVar5[2].surfDataBytes;
+  local_53b8.smodelSurfList[2]._4_4_ = *(undefined4 *)&pGVar5[2].field_0x4;
+  local_53b8.smodelSurfList[2].surfData = pGVar5[2].surfData;
+  local_53b8.smodelSurfList[2].visData = pGVar5[2].visData;
+  local_53b8.drawSurfList.array = ((GfxDrawSurfList *)(pGVar5 + 3))->array;
+  pGVar6 = &viewInfo->drawList[(int)drawListType].drawSurfList;
+  local_53b8.drawSurfList.count = pGVar6->count;
+  local_53b8.drawSurfList._12_4_ = *(undefined4 *)&pGVar6->field_0xc;
+  local_53b8.glassSurfList.surfs = ((GfxGlassSurfList *)(pGVar6 + 1))->surfs;
+  local_53b8.glassSurfList.count = pGVar6[1].count;
+  local_53b8.glassSurfList._12_4_ = *(undefined4 *)&pGVar6[1].field_0xc;
+  local_53b8.codeSurfList.surfs = ((GfxCodeSurfList *)(pGVar6 + 2))->surfs;
+  pGVar7 = &viewInfo->drawList[(int)drawListType].codeSurfList;
+  local_53b8.codeSurfList.count = pGVar7->count;
+  local_53b8.codeSurfList.listType = pGVar7->listType;
+  local_53b8.superTerrainSurfList.surfs = ((GfxStDrawSurfList *)(pGVar7 + 1))->surfs;
+  local_53b8.superTerrainSurfList.count =
+       viewInfo->drawList[(int)drawListType].superTerrainSurfList.count;
   local_53b8.superTerrainSurfList._12_4_ =
-       *(undefined4 *)&param_1->drawList[(int)param_2].superTerrainSurfList.field_0xc;
-  pGVar5 = (param_1->input).data;
-  if (param_2 != DRAWLIST_SUNSHADOW_VIEWMODEL) {
-    uVar12 = (ulonglong)(param_2 - DRAWLIST_CAMERA_COUNT);
+       *(undefined4 *)&viewInfo->drawList[(int)drawListType].superTerrainSurfList.field_0xc;
+  data = (viewInfo->input).data;
+  if (drawListType != DRAWLIST_SUNSHADOW_VIEWMODEL) {
+    uVar10 = (ulonglong)(drawListType - DRAWLIST_CAMERA_COUNT);
   }
-  puVar3 = &pGVar5->drawListIter[(int)param_2].iteratorCount;
+  puVar3 = &data->drawListIter[(int)drawListType].iteratorCount;
   *puVar3 = 1;
-  bVar9 = R_DrawListStart((GfxCmdBufStateLocal *)&local_5078,&local_2e08,param_1,
-                          &(pGVar5->sunShadow).partition[uVar12].viewParms,(GfxViewParms *)0x0,
-                          param_5);
-  if (!bVar9) goto LAB_14225daad;
+  bVar8 = R_DrawListStart((GfxCmdBufStateLocal *)&local_5078,&local_2e08,viewInfo,
+                          &(data->sunShadow).partition[uVar10].viewParms,(GfxViewParms *)0x0,
+                          drawOutput);
+  if (!bVar8) goto LAB_14225daad;
   *puVar3 = 0;
   local_5428.source = &local_2e08;
   local_5428.state = &local_5078;
   local_2e08.viewStatsTarget = GFX_VIEW_STATS_SHADOW_BEGIN;
-  R_GP_SetScenePassIndex(&local_2e08,(param_1->input).data,1);
-  R_SetPersistentTables(&local_5428,pGVar5,PERSISTENT_TABLE_SCENE);
-  local_53e8._0_8_ = *(undefined8 *)param_3;
-  local_53e8._8_8_ = *(undefined8 *)&param_3->field_0x8;
-  local_53e8._16_8_ = *(undefined8 *)&param_3->field_0x10;
-  local_53e8._24_8_ = *(undefined8 *)&param_3->field_0x18;
+  R_GP_SetScenePassIndex(&local_2e08,(viewInfo->input).data,1);
+  R_SetPersistentTables(&local_5428,data,PERSISTENT_TABLE_SCENE);
+  local_53e8._0_8_ = *(undefined8 *)depthRt;
+  local_53e8._8_8_ = *(undefined8 *)&depthRt->field_0x8;
+  local_53e8._16_8_ = *(undefined8 *)&depthRt->field_0x10;
+  local_53e8._24_8_ = *(undefined8 *)&depthRt->field_0x18;
   local_5418._0_8_ = local_5428.source;
   local_5418._8_8_ = local_5428.state;
   R_SetRenderTargetsInternal_DepthOnly
             ((GfxCmdBufContext *)local_5418,&local_53e8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp(129)");
-  local_5418._0_8_ = *(undefined8 *)param_3;
-  local_5418._8_8_ = *(undefined8 *)&param_3->field_0x8;
-  pcStack_5408 = *(char **)&param_3->field_0x10;
-  pcStack_5400 = *(char **)&param_3->field_0x18;
-  pRVar11 = R_RT_Handle::GetSurface((R_RT_Handle *)local_5418);
-  uVar4 = (pRVar11->m_image).m_base.height;
-  pRVar11 = R_RT_Handle::GetSurface((R_RT_Handle *)local_5418);
+  local_5418._0_8_ = *(undefined8 *)depthRt;
+  local_5418._8_8_ = *(undefined8 *)&depthRt->field_0x8;
+  pcStack_5408 = *(char **)&depthRt->field_0x10;
+  pcStack_5400 = *(char **)&depthRt->field_0x18;
+  pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)local_5418);
+  uVar4 = (pRVar9->m_image).m_base.height;
+  pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)local_5418);
   R_SetRenderTargetSize
-            (&local_2e08,(uint)(pRVar11->m_image).m_base.width,(uint)uVar4,GFX_USE_VIEWPORT_FOR_VIEW
-            );
+            (&local_2e08,(uint)(pRVar9->m_image).m_base.width,(uint)uVar4,GFX_USE_VIEWPORT_FOR_VIEW)
+  ;
   R_SetViewportStruct(&local_2e08,&local_53c8);
   R_SetViewportAndScissorSeparate(local_5428.state,&local_53c8,&local_53c8);
   R_Set3D(local_5428.source);
@@ -315,9 +316,9 @@ R_DrawSunshadow_DrawCascade
   if ((local_5428.state)->depthRangeType != GFX_DEPTH_RANGE_FULL) {
     R_ChangeDepthRange(local_5428.state,GFX_DEPTH_RANGE_FULL);
   }
-  bVar9 = Dvar_GetBool_Internal_DebugName
+  bVar8 = Dvar_GetBool_Internal_DebugName
                     (DCONST_DVARBOOL_r_resummarizeSunCascadeBegin,"r_resummarizeSunCascadeBegin");
-  if (bVar9) {
+  if (bVar8) {
     local_5418._0_8_ = local_5428.source;
     local_5418._8_8_ = local_5428.state;
     R_ResummarizeDepth((GfxCmdBufContext *)local_5418);
@@ -325,31 +326,31 @@ R_DrawSunshadow_DrawCascade
   R_DrawListIter_Init(&local_53b8,&local_5318);
   local_5418._0_8_ = local_5428.source;
   local_5418._8_8_ = local_5428.state;
-  R_DrawSurfs_Unsorted((GfxCmdBufContext *)local_5418,&local_5318,param_4,param_2);
+  R_DrawSurfs_Unsorted((GfxCmdBufContext *)local_5418,&local_5318,techniqueOverride,drawListType);
   *puVar3 = local_5318.iteratorCount;
-  bVar9 = Dvar_GetBool_Internal_DebugName
+  bVar8 = Dvar_GetBool_Internal_DebugName
                     (DCONST_DVARBOOL_r_resummarizeSunCascadeEnd,"r_resummarizeSunCascadeEnd");
-  if (bVar9) {
+  if (bVar8) {
     local_5418._0_8_ = local_5428.source;
     local_5418._8_8_ = local_5428.state;
     R_ResummarizeDepth((GfxCmdBufContext *)local_5418);
   }
-  bVar9 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_r_resolveSunCascade,"r_resolveSunCascade")
+  bVar8 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_r_resolveSunCascade,"r_resolveSunCascade")
   ;
-  if ((bVar9) && (param_2 != DRAWLIST_CAMERA_COUNT)) {
+  if ((bVar8) && (drawListType != DRAWLIST_CAMERA_COUNT)) {
 LAB_14225da7e:
     local_5418._0_8_ = local_5428.source;
     local_5418._8_8_ = local_5428.state;
     R_ResolveDepth((GfxCmdBufContext *)local_5418);
   }
   else {
-    bVar9 = Dvar_GetBool_Internal_DebugName
+    bVar8 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_r_resolveSunCascadeViewmodel,"r_resolveSunCascadeViewmodel");
-    if ((bVar9) && (param_2 == DRAWLIST_CAMERA_COUNT)) goto LAB_14225da7e;
+    if ((bVar8) && (drawListType == DRAWLIST_CAMERA_COUNT)) goto LAB_14225da7e;
   }
   local_5418._0_8_ = local_5428.source;
   local_5418._8_8_ = local_5428.state;
-  R_DrawListEnd((GfxCmdBufContext *)local_5418,param_5);
+  R_DrawListEnd((GfxCmdBufContext *)local_5418,drawOutput);
 LAB_14225daad:
   Sys_ProfEndNamedEvent();
   GfxCmdBufSourceStateLocal::~GfxCmdBufSourceStateLocal((GfxCmdBufSourceStateLocal *)&local_2e08);
@@ -445,9 +446,10 @@ bool __thiscall R_RT_Handle::GetAuxDirty(R_RT_Handle *this)
 
 void __cdecl
 R_DrawSunshadow_DrawCacheForCascade
-          (GfxViewInfo *param_1,GfxDrawList *param_2,int param_3,int param_4,
-          GfxDrawCallOutput *param_5,GfxDrawListType param_6,R_RT_DepthHandle *param_7,
-          R_RT_DepthHandle *param_8,D3D12_RESOURCE_STATES param_9)
+          (GfxViewInfo *viewInfo,GfxDrawList *drawList,int partitionIndex,int cellIndex,
+          GfxDrawCallOutput *drawOutput,GfxDrawListType drawListType,
+          R_RT_DepthHandle *sunshadowCacheRt,R_RT_DepthHandle *sunshadowCacheBackfaceRt,
+          D3D12_RESOURCE_STATES cacheRtBeforeState)
 
 {
   short *psVar1;
@@ -464,31 +466,31 @@ R_DrawSunshadow_DrawCacheForCascade
   float fVar12;
   bool bVar13;
   uint uVar14;
-  char *pcVar15;
-  GfxSunShadowPartitionCache *pGVar16;
-  R_RT_Surface *pRVar17;
-  int iVar18;
-  GfxViewport *pGVar19;
-  uint uVar20;
-  ulonglong uVar21;
-  int iVar22;
-  uint uVar23;
-  longlong lVar24;
-  GfxDrawListType GVar25;
-  GfxBackEndData *pGVar26;
+  char *str;
+  GfxSunShadowPartitionCache *pGVar15;
+  R_RT_Surface *pRVar16;
+  int iVar17;
+  GfxViewport *pGVar18;
+  uint uVar19;
+  ulonglong uVar20;
+  int iVar21;
+  uint uVar22;
+  longlong lVar23;
+  GfxDrawListType GVar24;
+  GfxBackEndData *data;
+  float fVar25;
+  float fVar26;
+  float s0;
   float fVar27;
   float fVar28;
-  float fVar29;
-  float fVar30;
-  float fVar31;
-  undefined1 auVar32 [16];
-  undefined1 auVar33 [64];
-  float fVar34;
-  undefined1 auVar35 [16];
-  undefined1 auVar36 [64];
-  float fVar37;
-  float fVar38;
-  float fVar39;
+  undefined1 auVar29 [16];
+  undefined1 auVar30 [64];
+  float x;
+  undefined1 auVar31 [16];
+  undefined1 auVar32 [64];
+  float w;
+  float y;
+  float fVar33;
   undefined1 auStackY_5a38 [32];
   GfxCmdBufContext local_59d8;
   undefined1 local_59c8 [12];
@@ -532,52 +534,53 @@ R_DrawSunshadow_DrawCacheForCascade
   local_48 = 0x14225b83f;
   local_5948 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_5a38;
-  local_5950 = param_5;
-  lVar24 = (longlong)(int)param_6;
-  local_59a0 = param_6;
-  local_5970 = param_7;
-  local_59a4 = param_3;
-  local_599c = (float)param_4;
+  local_5950 = drawOutput;
+  lVar23 = (longlong)(int)drawListType;
+  local_59a0 = drawListType;
+  local_5970 = sunshadowCacheRt;
+  local_59a4 = partitionIndex;
+  local_599c = (float)cellIndex;
   Profile_Begin(0x5c);
-  R_GetDrawListTypeName(param_6);
-  pcVar15 = va("Cached Sun Shadow Map Cell - %s");
-  Sys_ProfBeginNamedEvent(0xffc0c0c0,pcVar15);
-  pGVar26 = (param_1->input).data;
-  local_59c8._0_8_ = pGVar26;
-  pGVar16 = R_GetSunShadowPartitionCache(&pGVar26->sunShadow,param_3);
+  R_GetDrawListTypeName(drawListType);
+  str = va("Cached Sun Shadow Map Cell - %s");
+  Sys_ProfBeginNamedEvent(0xffc0c0c0,str);
+  data = (viewInfo->input).data;
+  local_59c8._0_8_ = data;
+  pGVar15 = R_GetSunShadowPartitionCache(&data->sunShadow,partitionIndex);
   GfxCmdBufSourceStateLocal::GfxCmdBufSourceStateLocal((GfxCmdBufSourceStateLocal *)local_3298);
   GfxCmdBufStateLocal::GfxCmdBufStateLocal((GfxCmdBufStateLocal *)&local_5508);
-  local_5978 = lVar24 * 0x298;
-  pGVar26->drawListIter[lVar24].iteratorCount = 1;
+  local_5978 = lVar23 * 0x298;
+  data->drawListIter[lVar23].iteratorCount = 1;
   bVar13 = R_DrawListStart((GfxCmdBufStateLocal *)&local_5508,(GfxCmdBufSourceState *)local_3298,
-                           param_1,&pGVar16->gfxCachedSunShadowOverlap[param_4].staticEntryData.
-                                    viewParms,(GfxViewParms *)0x0,local_5950);
+                           viewInfo,&pGVar15->gfxCachedSunShadowOverlap[cellIndex].staticEntryData.
+                                     viewParms,(GfxViewParms *)0x0,local_5950);
   if (bVar13) {
-    pGVar26->drawListIter[lVar24].iteratorCount = 0;
+    data->drawListIter[lVar23].iteratorCount = 0;
     local_59d8.source = (GfxCmdBufSourceState *)local_3298;
     local_59d8.state = &local_5508;
-    R_GP_SetScenePassIndex((GfxCmdBufSourceState *)local_3298,(param_1->input).data,1);
-    R_SetPersistentTables(&local_59d8,pGVar26,PERSISTENT_TABLE_SCENE);
+    R_GP_SetScenePassIndex((GfxCmdBufSourceState *)local_3298,(viewInfo->input).data,1);
+    R_SetPersistentTables(&local_59d8,data,PERSISTENT_TABLE_SCENE);
     ((ComputeData *)((longlong)local_59d8.source + 0x1078))->contextData[0].descState.
     dynamicDescriptorSets._Elems[10].field1_0x8.descs[0x58] = 8;
     uVar14 = local_59a4;
-    if ((local_59a4 < (pGVar26->sunShadow).firstCachedSunShadowPartition) ||
-       ((pGVar26->sunShadow).lastCachedSunShadowPartition < local_59a4)) {
+    if ((local_59a4 < (data->sunShadow).firstCachedSunShadowPartition) ||
+       ((data->sunShadow).lastCachedSunShadowPartition < local_59a4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp",0xf7,
                          ASSERT_TYPE_ASSERT,
                          "(R_IsCachedSunShadowPartition( &data->sunShadow, partitionIndex ))","%s");
     }
-    pGVar16 = R_GetSunShadowPartitionCache(&pGVar26->sunShadow,local_59a4);
-    local_59a8 = pGVar16->gfxCachedSunShadowOverlap[param_4].gen;
-    local_59a7 = pGVar16->gfxCachedSunShadowOverlap[param_4].skipUpdate;
-    pGVar5 = pGVar16->gfxCachedSunShadowOverlap[param_4].staticEntry;
+    pGVar15 = R_GetSunShadowPartitionCache(&data->sunShadow,local_59a4);
+    local_59a8 = pGVar15->gfxCachedSunShadowOverlap[cellIndex].gen;
+    local_59a7 = pGVar15->gfxCachedSunShadowOverlap[cellIndex].skipUpdate;
+    pGVar5 = pGVar15->gfxCachedSunShadowOverlap[cellIndex].staticEntry;
     local_5940.x = (pGVar5->viewport).x;
     local_5940.y = (pGVar5->viewport).y;
     local_5940.width = (pGVar5->viewport).width;
     local_5940.height = (pGVar5->viewport).height;
-    uVar20 = (uint)(pGVar16->gfxCachedSunShadowOverlap[param_4].staticEntry)->cachedSunShadowIndex;
-    pGVar5 = pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry;
+    uVar19 = (uint)(pGVar15->gfxCachedSunShadowOverlap[cellIndex].staticEntry)->cachedSunShadowIndex
+    ;
+    pGVar5 = pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry;
     if (pGVar5 == (GfxCachedSunShadow *)0x0) {
       local_59a4 = 0xffffffff;
     }
@@ -591,17 +594,17 @@ R_DrawSunshadow_DrawCacheForCascade
     }
     memset(local_5848.smodelSurfList,0,0x74);
     local_5848.codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
-    local_5848.bspSurfList.count = (param_2->bspSurfList).count;
-    local_5848.bspSurfList._4_4_ = *(undefined4 *)&(param_2->bspSurfList).field_0x4;
-    local_5848.bspSurfList.stream = (param_2->bspSurfList).stream;
+    local_5848.bspSurfList.count = (drawList->bspSurfList).count;
+    local_5848.bspSurfList._4_4_ = *(undefined4 *)&(drawList->bspSurfList).field_0x4;
+    local_5848.bspSurfList.stream = (drawList->bspSurfList).stream;
     local_5848.superTerrainSurfList.surfs._0_4_ =
-         *(undefined4 *)&(param_2->superTerrainSurfList).surfs;
+         *(undefined4 *)&(drawList->superTerrainSurfList).surfs;
     local_5848.superTerrainSurfList.surfs._4_4_ =
-         *(undefined4 *)((longlong)&(param_2->superTerrainSurfList).surfs + 4);
-    local_5848.superTerrainSurfList.count = (param_2->superTerrainSurfList).count;
+         *(undefined4 *)((longlong)&(drawList->superTerrainSurfList).surfs + 4);
+    local_5848.superTerrainSurfList.count = (drawList->superTerrainSurfList).count;
     local_5848.superTerrainSurfList._12_4_ =
-         *(undefined4 *)&(param_2->superTerrainSurfList).field_0xc;
-    if (pGVar16->gfxCachedSunShadowOverlap[param_4].newTerrainSurfs !=
+         *(undefined4 *)&(drawList->superTerrainSurfList).field_0xc;
+    if (pGVar15->gfxCachedSunShadowOverlap[cellIndex].newTerrainSurfs !=
         (local_5848.superTerrainSurfList.count != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp",0x109
@@ -611,24 +614,24 @@ R_DrawSunshadow_DrawCacheForCascade
     }
     memset(&local_58e8,0,0x98);
     local_58e8.codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
-    local_58e8.smodelSurfList[0].surfDataBytes = param_2->smodelSurfList[0].surfDataBytes;
-    local_58e8.smodelSurfList[0]._4_4_ = *(undefined4 *)&param_2->smodelSurfList[0].field_0x4;
-    local_58e8.smodelSurfList[0].surfData = param_2->smodelSurfList[0].surfData;
-    local_58e8.smodelSurfList[0].visData = param_2->smodelSurfList[0].visData;
-    local_58e8.smodelSurfList[1].surfDataBytes = param_2->smodelSurfList[1].surfDataBytes;
-    local_58e8.smodelSurfList[1]._4_4_ = *(undefined4 *)&param_2->smodelSurfList[1].field_0x4;
-    local_58e8.smodelSurfList[1].surfData = param_2->smodelSurfList[1].surfData;
-    local_58e8.smodelSurfList[1].visData = param_2->smodelSurfList[1].visData;
-    local_58e8.smodelSurfList[2].surfDataBytes = param_2->smodelSurfList[2].surfDataBytes;
-    local_58e8.smodelSurfList[2]._4_4_ = *(undefined4 *)&param_2->smodelSurfList[2].field_0x4;
-    local_58e8.smodelSurfList[2].surfData = param_2->smodelSurfList[2].surfData;
-    local_58e8.smodelSurfList[2].visData = param_2->smodelSurfList[2].visData;
-    pGVar5 = pGVar16->gfxCachedSunShadowOverlap[param_4].staticEntry;
-    local_5958 = pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry;
+    local_58e8.smodelSurfList[0].surfDataBytes = drawList->smodelSurfList[0].surfDataBytes;
+    local_58e8.smodelSurfList[0]._4_4_ = *(undefined4 *)&drawList->smodelSurfList[0].field_0x4;
+    local_58e8.smodelSurfList[0].surfData = drawList->smodelSurfList[0].surfData;
+    local_58e8.smodelSurfList[0].visData = drawList->smodelSurfList[0].visData;
+    local_58e8.smodelSurfList[1].surfDataBytes = drawList->smodelSurfList[1].surfDataBytes;
+    local_58e8.smodelSurfList[1]._4_4_ = *(undefined4 *)&drawList->smodelSurfList[1].field_0x4;
+    local_58e8.smodelSurfList[1].surfData = drawList->smodelSurfList[1].surfData;
+    local_58e8.smodelSurfList[1].visData = drawList->smodelSurfList[1].visData;
+    local_58e8.smodelSurfList[2].surfDataBytes = drawList->smodelSurfList[2].surfDataBytes;
+    local_58e8.smodelSurfList[2]._4_4_ = *(undefined4 *)&drawList->smodelSurfList[2].field_0x4;
+    local_58e8.smodelSurfList[2].surfData = drawList->smodelSurfList[2].surfData;
+    local_58e8.smodelSurfList[2].visData = drawList->smodelSurfList[2].visData;
+    pGVar5 = pGVar15->gfxCachedSunShadowOverlap[cellIndex].staticEntry;
+    local_5958 = pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry;
     local_5968 = pGVar5;
     if (local_59a8 == '\0') {
       if (local_59a7 == '\0') {
-        if ((local_5958 != (GfxCachedSunShadow *)0x0) && (uVar20 == local_59a4)) {
+        if ((local_5958 != (GfxCachedSunShadow *)0x0) && (uVar19 == local_59a4)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp",
                              0x19b,ASSERT_TYPE_ASSERT,
@@ -640,10 +643,10 @@ R_DrawSunshadow_DrawCacheForCascade
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp",
                              0x19c,ASSERT_TYPE_ASSERT,"(bspDrawList.bspSurfList.count == 0)","%s");
         }
-        uVar21 = pGVar16->gfxCachedSunShadowOverlap[param_4].updateExtentsMask;
-        if (uVar21 == 0) {
-          lVar24 = local_5978;
-          if (pGVar16->gfxCachedSunShadowOverlap[param_4].newTerrainSurfs != false) {
+        uVar20 = pGVar15->gfxCachedSunShadowOverlap[cellIndex].updateExtentsMask;
+        if (uVar20 == 0) {
+          lVar23 = local_5978;
+          if (pGVar15->gfxCachedSunShadowOverlap[cellIndex].newTerrainSurfs != false) {
             local_5998._0_2_ = *(ushort *)&local_5970->field_0x0;
             local_5998._2_6_ = *(undefined6 *)&local_5970->field_0x2;
             pGStack_5990._0_4_ = *(uint *)&local_5970->field_0x8;
@@ -651,25 +654,25 @@ R_DrawSunshadow_DrawCacheForCascade
             pcStack_5988 = *(char **)&local_5970->field_0x10;
             pcStack_5980 = *(char **)&local_5970->field_0x18;
             R_SunShadowCache_GetDepthRt
-                      ((R_RT_DepthHandle *)&local_5928,uVar20,(R_RT_DepthHandle *)&local_5998);
+                      ((R_RT_DepthHandle *)&local_5928,uVar19,(R_RT_DepthHandle *)&local_5998);
             pGVar9 = local_59d8.source;
             local_5908 = local_5928;
             pGStack_5900 = pGStack_5920;
             pcStack_58f8 = pcStack_5918;
             pcStack_58f0 = pcStack_5910;
-            pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5908);
-            uVar4 = (pRVar17->m_image).m_base.height;
-            pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5908);
+            pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5908);
+            uVar4 = (pRVar16->m_image).m_base.height;
+            pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5908);
             R_SetRenderTargetSize
-                      (pGVar9,(uint)(pRVar17->m_image).m_base.width,(uint)uVar4,
+                      (pGVar9,(uint)(pRVar16->m_image).m_base.width,(uint)uVar4,
                        GFX_USE_VIEWPORT_FOR_VIEW);
             local_5998 = local_5928;
             pGStack_5990 = pGStack_5920;
             pcStack_5988 = pcStack_5918;
             pcStack_5980 = pcStack_5910;
             R_HW_AddResourceTransition
-                      ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5998,param_9,
-                       D3D12_RESOURCE_STATE_DEPTH_WRITE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                      ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5998,cacheRtBeforeState
+                       ,D3D12_RESOURCE_STATE_DEPTH_WRITE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
             R_FlushResourceTransitions((CmdBufState *)local_59d8.state);
             local_5998 = local_5928;
             pGStack_5990 = pGStack_5920;
@@ -694,8 +697,8 @@ R_DrawSunshadow_DrawCacheForCascade
             R_DrawSurfs_Unsorted
                       ((GfxCmdBufContext *)local_59c8,&local_57a8,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,
                        local_59a0);
-            lVar24 = local_5978;
-            piVar2 = (int *)((longlong)pGVar26->drawListIter[0].iteratorPool + local_5978 + -4);
+            lVar23 = local_5978;
+            piVar2 = (int *)((longlong)data->drawListIter[0].iteratorPool + local_5978 + -4);
             *piVar2 = *piVar2 + local_57a8.iteratorCount;
             R_ProfEndNamedEvent((CmdBufState *)local_59d8.state);
             bVar13 = Dvar_GetBool_Internal_DebugName
@@ -719,9 +722,10 @@ R_DrawSunshadow_DrawCacheForCascade
             pcStack_5980 = pcStack_5910;
             R_HW_AddResourceTransition
                       ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5998,
-                       D3D12_RESOURCE_STATE_DEPTH_WRITE,param_9,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                       D3D12_RESOURCE_STATE_DEPTH_WRITE,cacheRtBeforeState,
+                       D3D12_RESOURCE_BARRIER_FLAG_NONE);
             R_FlushResourceTransitions((CmdBufState *)local_59d8.state);
-            pGVar5->terrainUpdateFrameIndex = pGVar26->frameCount;
+            pGVar5->terrainUpdateFrameIndex = data->frameCount;
             pGVar5->terrainUpdateCount = pGVar5->terrainUpdateCount + 1;
           }
         }
@@ -730,7 +734,7 @@ R_DrawSunshadow_DrawCacheForCascade
                     ((CmdBufState *)local_59d8.state,
                      "Sun Shadow copy cell BSPonly to Full for smodel lod change rects");
           pRVar10 = local_5970;
-          if (pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry == (GfxCachedSunShadow *)0x0) {
+          if (pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry == (GfxCachedSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp"
                                ,0x1a3,ASSERT_TYPE_ASSERT,"(sunShadowOverlap->bspEntry)","%s");
@@ -750,7 +754,7 @@ R_DrawSunshadow_DrawCacheForCascade
           pcStack_5988 = *(char **)&pRVar10->field_0x10;
           pcStack_5980 = *(char **)&pRVar10->field_0x18;
           R_SunShadowCache_GetDepthRt
-                    ((R_RT_DepthHandle *)&local_5908,uVar20,(R_RT_DepthHandle *)&local_5998);
+                    ((R_RT_DepthHandle *)&local_5908,uVar19,(R_RT_DepthHandle *)&local_5998);
           bVar13 = Dvar_GetBool_Internal_DebugName
                              (DCONST_DVARBOOL_sm_sunBspBlitCS,"sm_sunBspBlitCS");
           if (bVar13) {
@@ -758,14 +762,14 @@ R_DrawSunshadow_DrawCacheForCascade
             pGStack_5990 = pGStack_5900;
             pcStack_5988 = pcStack_58f8;
             pcStack_5980 = pcStack_58f0;
-            uVar23 = 0;
+            uVar22 = 0;
             R_HW_AddResourceTransition
-                      ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5998,param_9,
-                       D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR|
-                       D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                      ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5998,cacheRtBeforeState
+                       ,D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR|
+                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
             R_FlushResourceTransitions((CmdBufState *)local_59d8.state);
             uVar14 = R_SunShadow_GetMapSize();
-            uVar20 = uVar14 >> 1;
+            uVar19 = uVar14 >> 1;
             uVar14 = uVar14 >> 4;
             if ((uVar14 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -774,51 +778,51 @@ R_DrawSunshadow_DrawCacheForCascade
                                  "cached sun shadow subcellSize must be a multiple of 8 for htile copy"
                                 );
             }
-            if (local_5940.width != uVar20) {
+            if (local_5940.width != uVar19) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp"
                                  ,0x1b0,ASSERT_TYPE_ASSERT,
                                  "( staticViewport.width ) == ( cellSize )","%s == %s\n\t%i, %i");
             }
-            if (local_5940.height != uVar20) {
+            if (local_5940.height != uVar19) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp"
                                  ,0x1b1,ASSERT_TYPE_ASSERT,
                                  "( staticViewport.height ) == ( cellSize )","%s == %s\n\t%i, %i");
             }
-            if (((pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry)->viewport).width != uVar20)
-            {
+            if (((pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry)->viewport).width != uVar19
+               ) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp"
                                  ,0x1b2,ASSERT_TYPE_ASSERT,
                                  "( sunShadowOverlap->bspEntry->viewport.width ) == ( cellSize )",
                                  "%s == %s\n\t%i, %i");
             }
-            if (((pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry)->viewport).height != uVar20)
-            {
+            if (((pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry)->viewport).height !=
+                uVar19) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp"
                                  ,0x1b3,ASSERT_TYPE_ASSERT,
                                  "( sunShadowOverlap->bspEntry->viewport.height ) == ( cellSize )",
                                  "%s == %s\n\t%i, %i");
             }
-            pGVar5 = pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry;
+            pGVar5 = pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry;
             do {
               uVar7 = 0;
-              for (uVar8 = uVar21; (uVar8 & 1) == 0; uVar8 = uVar8 >> 1 | 0x8000000000000000) {
+              for (uVar8 = uVar20; (uVar8 & 1) == 0; uVar8 = uVar8 >> 1 | 0x8000000000000000) {
                 uVar7 = uVar7 + 1;
               }
-              uVar21 = uVar21 & ~(1L << (uVar7 & 0x3f));
-              iVar18 = ((uint)(uVar7 >> 3) & 0x1fffffff) * uVar14;
-              iVar22 = ((uint)uVar7 & 7) * uVar14;
-              local_59c8._4_4_ = (pGVar5->viewport).y + iVar18;
-              local_59c8._0_4_ = (pGVar5->viewport).x + iVar22;
+              uVar20 = uVar20 & ~(1L << (uVar7 & 0x3f));
+              iVar17 = ((uint)(uVar7 >> 3) & 0x1fffffff) * uVar14;
+              iVar21 = ((uint)uVar7 & 7) * uVar14;
+              local_59c8._4_4_ = (pGVar5->viewport).y + iVar17;
+              local_59c8._0_4_ = (pGVar5->viewport).x + iVar21;
               stack0xffffffffffffa640 =
-                   (GfxCmdBufState *)CONCAT44(local_5940.y + iVar18,local_5940.x + iVar22);
-              auStack_4e0[(ulonglong)uVar23 * 2 + -1] = local_59c8._0_8_;
-              auStack_4e0[(ulonglong)uVar23 * 2] = stack0xffffffffffffa640;
-              uVar23 = uVar23 + 1;
-            } while (uVar21 != 0);
+                   (GfxCmdBufState *)CONCAT44(local_5940.y + iVar17,local_5940.x + iVar21);
+              auStack_4e0[(ulonglong)uVar22 * 2 + -1] = local_59c8._0_8_;
+              auStack_4e0[(ulonglong)uVar22 * 2] = stack0xffffffffffffa640;
+              uVar22 = uVar22 + 1;
+            } while (uVar20 != 0);
             local_5998 = local_5908;
             pGStack_5990 = pGStack_5900;
             pcStack_5988 = pcStack_58f8;
@@ -830,7 +834,7 @@ R_DrawSunshadow_DrawCacheForCascade
             R_CopyCompressedDepthRectList
                       ((ComputeCmdBufState *)local_59d8.state,(R_RT_DepthHandle *)local_59c8,
                        (R_RT_Handle *)&local_5998,(base_vec4_t<unsigned_int> *)(local_3298 + 0x2db0)
-                       ,uVar23,uVar14,uVar14,0.0,1.0,false);
+                       ,uVar22,uVar14,uVar14,0.0,1.0,false);
             local_5998 = local_5908;
             pGStack_5990 = pGStack_5900;
             pcStack_5988 = pcStack_58f8;
@@ -858,11 +862,11 @@ R_DrawSunshadow_DrawCacheForCascade
             stack0xffffffffffffa640 = pGStack_5900;
             pcStack_59b8 = pcStack_58f8;
             pcStack_59b0 = pcStack_58f0;
-            pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)local_59c8);
-            uVar4 = (pRVar17->m_image).m_base.height;
-            pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)local_59c8);
+            pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)local_59c8);
+            uVar4 = (pRVar16->m_image).m_base.height;
+            pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)local_59c8);
             R_SetRenderTargetSize
-                      (pGVar9,(uint)(pRVar17->m_image).m_base.width,(uint)uVar4,
+                      (pGVar9,(uint)(pRVar16->m_image).m_base.width,(uint)uVar4,
                        GFX_USE_VIEWPORT_FOR_VIEW);
             R_SetViewportStruct(local_59d8.source,&local_5940);
             R_SetViewportAndScissorSeparate(local_59d8.state,&local_5940,&local_5940);
@@ -870,24 +874,24 @@ R_DrawSunshadow_DrawCacheForCascade
             R_UpdateViewport(local_59d8.source,&local_5940);
           }
           else {
-            pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
-            fVar30 = (float)(pRVar17->m_image).m_base.width;
-            pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
-            pGVar5 = pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry;
-            fVar39 = (float)(pGVar5->viewport).x * (1.0 / fVar30);
-            fVar28 = 1.0 / (float)(pRVar17->m_image).m_base.height;
-            fVar27 = (float)(pGVar5->viewport).y * fVar28;
-            fVar30 = (float)(pGVar5->viewport).width * (1.0 / fVar30);
-            fVar28 = (float)(pGVar5->viewport).height * fVar28;
-            uVar20 = pGVar26->viewInfoIndex;
-            if (5 < uVar20) {
+            pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
+            fVar27 = (float)(pRVar16->m_image).m_base.width;
+            pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
+            pGVar5 = pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry;
+            fVar33 = (float)(pGVar5->viewport).x * (1.0 / fVar27);
+            fVar26 = 1.0 / (float)(pRVar16->m_image).m_base.height;
+            fVar25 = (float)(pGVar5->viewport).y * fVar26;
+            fVar27 = (float)(pGVar5->viewport).width * (1.0 / fVar27);
+            fVar26 = (float)(pGVar5->viewport).height * fVar26;
+            uVar19 = data->viewInfoIndex;
+            if (5 < uVar19) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.h",0xa1,
                                  ASSERT_TYPE_ASSERT,"(unsigned)( viewInfoIndex ) < (unsigned)( 6 )",
                                  "viewInfoIndex doesn\'t index GFX_MAX_CLIENT_VIEWINFOS\n\t%i not in [0, %i)"
                                 );
             }
-            bVar13 = R_IsCachedSunShadowPartition(&pGVar26->sunShadow,uVar14);
+            bVar13 = R_IsCachedSunShadowPartition(&data->sunShadow,uVar14);
             if (!bVar13) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.h",0xa2,
@@ -903,65 +907,64 @@ R_DrawSunshadow_DrawCacheForCascade
                                  "cellIndex doesn\'t index CACHED_SUN_SHADOW_CELL_MAX_OVERLAP\n\t%i not in [0, %i)"
                                 );
             }
-            local_5960 = &gfxMeshGlob.sunShadowBatchedQuadMesh[0][uVar20]
-                          [uVar14 - (pGVar26->sunShadow).firstCachedSunShadowPartition]
+            local_5960 = &gfxMeshGlob.sunShadowBatchedQuadMesh[0][uVar19]
+                          [uVar14 - (data->sunShadow).firstCachedSunShadowPartition]
                           [(uint)local_599c].meshData;
             R_BeginUpdateBatchedQuadMesh(local_5960);
-            iVar18 = 0;
+            iVar17 = 0;
             uVar14 = 0;
-            for (uVar7 = uVar21; (uVar7 & 1) == 0; uVar7 = uVar7 >> 1 | 0x8000000000000000) {
+            for (uVar7 = uVar20; (uVar7 & 1) == 0; uVar7 = uVar7 >> 1 | 0x8000000000000000) {
               uVar14 = uVar14 + 1;
             }
-            uVar20 = uVar14 & 7;
-            fVar31 = (float)(uVar14 >> 3);
-            uVar23 = R_SunShadow_GetMapSize();
+            uVar19 = uVar14 & 7;
+            fVar28 = (float)(uVar14 >> 3);
+            uVar22 = R_SunShadow_GetMapSize();
             pGVar11 = local_5960;
-            fVar37 = (float)(uVar23 >> 1) * 0.125;
-            fVar34 = fVar37 * (float)uVar20;
-            fVar38 = fVar37 * fVar31;
-            fVar30 = fVar30 * 0.125;
-            fVar28 = fVar28 * 0.125;
-            fVar29 = fVar30 * (float)uVar20 + fVar39;
-            fVar27 = fVar31 * fVar28 + fVar27;
-            uVar21 = uVar21 >> ((byte)uVar14 & 0x3f);
-            if (uVar21 != 0) {
+            w = (float)(uVar22 >> 1) * 0.125;
+            x = w * (float)uVar19;
+            y = w * fVar28;
+            fVar27 = fVar27 * 0.125;
+            fVar26 = fVar26 * 0.125;
+            s0 = fVar27 * (float)uVar19 + fVar33;
+            fVar25 = fVar28 * fVar26 + fVar25;
+            uVar20 = uVar20 >> ((byte)uVar14 & 0x3f);
+            if (uVar20 != 0) {
               do {
-                auVar33 = ZEXT464((uint)fVar27);
-                auVar32 = ZEXT416((uint)fVar27);
-                fVar31 = fVar27 + fVar28;
-                auVar36 = ZEXT464((uint)fVar31);
-                auVar35 = ZEXT416((uint)fVar31);
-                if ((uVar21 & 1) == 0) {
-                  fVar29 = fVar29 + fVar30;
+                auVar30 = ZEXT464((uint)fVar25);
+                auVar29 = ZEXT416((uint)fVar25);
+                fVar28 = fVar25 + fVar26;
+                auVar32 = ZEXT464((uint)fVar28);
+                auVar31 = ZEXT416((uint)fVar28);
+                if ((uVar20 & 1) == 0) {
+                  s0 = s0 + fVar27;
                 }
                 else {
-                  fVar12 = fVar29 + fVar30;
+                  fVar12 = s0 + fVar27;
                   R_UpdateBatchedQuadMesh
-                            (pGVar11,iVar18,fVar34,fVar38,fVar37,fVar37,fVar29,fVar27,
-                             fVar29 + fVar30,fVar31,0xffffffff);
-                  fVar29 = fVar12;
-                  auVar35 = auVar36._0_16_;
-                  auVar32 = auVar33._0_16_;
-                  iVar18 = iVar18 + 1;
+                            (pGVar11,iVar17,x,y,w,w,s0,fVar25,s0 + fVar27,fVar28,0xffffffff);
+                  s0 = fVar12;
+                  auVar31 = auVar32._0_16_;
+                  auVar29 = auVar30._0_16_;
+                  iVar17 = iVar17 + 1;
                 }
-                uVar14 = uVar20 + 1;
+                uVar14 = uVar19 + 1;
                 if (uVar14 == 8) {
-                  fVar34 = 0.0;
-                  fVar38 = fVar38 + fVar37;
-                  uVar20 = 0;
-                  fVar29 = fVar39;
+                  x = 0.0;
+                  y = y + w;
+                  uVar19 = 0;
+                  s0 = fVar33;
                 }
                 else {
-                  fVar34 = fVar34 + fVar37;
-                  uVar20 = uVar14;
+                  x = x + w;
+                  uVar19 = uVar14;
                 }
                 auVar6 = vpcmpeqd_avx(ZEXT416(uVar14),ZEXT416(8));
-                auVar32 = vblendvps_avx(auVar32,auVar35,auVar6);
-                fVar27 = auVar32._0_4_;
-                bVar13 = 1 < uVar21;
-                uVar21 = uVar21 >> 1;
-                pGVar26 = (GfxBackEndData *)local_59c8._0_8_;
-                local_599c = fVar27;
+                auVar29 = vblendvps_avx(auVar29,auVar31,auVar6);
+                fVar25 = auVar29._0_4_;
+                bVar13 = 1 < uVar20;
+                uVar20 = uVar20 >> 1;
+                data = (GfxBackEndData *)local_59c8._0_8_;
+                local_599c = fVar25;
               } while (bVar13);
             }
             pGVar11 = local_5960;
@@ -971,8 +974,8 @@ R_DrawSunshadow_DrawCacheForCascade
             pcStack_5988 = pcStack_58f8;
             pcStack_5980 = pcStack_58f0;
             R_HW_AddResourceTransition
-                      ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5998,param_9,
-                       D3D12_RESOURCE_STATE_DEPTH_WRITE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                      ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5998,cacheRtBeforeState
+                       ,D3D12_RESOURCE_STATE_DEPTH_WRITE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
             R_FlushResourceTransitions((CmdBufState *)local_59d8.state);
             local_5998 = local_5908;
             pGStack_5990 = pGStack_5900;
@@ -991,15 +994,15 @@ R_DrawSunshadow_DrawCacheForCascade
             stack0xffffffffffffa640 = pGStack_5900;
             pcStack_59b8 = pcStack_58f8;
             pcStack_59b0 = pcStack_58f0;
-            pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)local_59c8);
-            uVar4 = (pRVar17->m_image).m_base.height;
-            pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)local_59c8);
+            pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)local_59c8);
+            uVar4 = (pRVar16->m_image).m_base.height;
+            pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)local_59c8);
             R_SetRenderTargetSize
-                      (pGVar9,(uint)(pRVar17->m_image).m_base.width,(uint)uVar4,
+                      (pGVar9,(uint)(pRVar16->m_image).m_base.width,(uint)uVar4,
                        GFX_USE_VIEWPORT_FOR_VIEW);
-            pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
+            pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
             R_SetCodeImageTextureInternal
-                      (local_59d8.source,0,&(pRVar17->m_image).m_base,
+                      (local_59d8.source,0,&(pRVar16->m_image).m_base,
                        "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp(509)");
             R_SetViewportStruct(local_59d8.source,&local_5940);
             R_Set2D(local_59d8.source);
@@ -1015,24 +1018,24 @@ R_DrawSunshadow_DrawCacheForCascade
             local_59c8._0_8_ = local_59d8.source;
             stack0xffffffffffffa640 = local_59d8.state;
             R_DrawBatchedQuadMesh
-                      ((GfxCmdBufContext *)local_59c8,rgp.floatZWriteDepthMaterial,pGVar11,iVar18);
+                      ((GfxCmdBufContext *)local_59c8,rgp.floatZWriteDepthMaterial,pGVar11,iVar17);
             R_Set3D(local_59d8.source);
           }
           R_ProfEndNamedEvent((CmdBufState *)local_59d8.state);
-          GVar25 = local_59a0;
-          if (pGVar16->gfxCachedSunShadowOverlap[param_4].newTerrainSurfs != false) {
+          GVar24 = local_59a0;
+          if (pGVar15->gfxCachedSunShadowOverlap[cellIndex].newTerrainSurfs != false) {
             R_ProfBeginNamedEvent((CmdBufState *)local_59d8.state,"Cached Sun Shadow cell terrain");
             R_DrawListIter_Init(&local_5848,&local_57a8);
-            GVar25 = local_59a0;
+            GVar24 = local_59a0;
             local_59c8._0_8_ = local_59d8.source;
             stack0xffffffffffffa640 = local_59d8.state;
             R_DrawSurfs_Unsorted
                       ((GfxCmdBufContext *)local_59c8,&local_57a8,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,
                        local_59a0);
-            piVar2 = (int *)((longlong)pGVar26->drawListIter[0].iteratorPool + local_5978 + -4);
+            piVar2 = (int *)((longlong)data->drawListIter[0].iteratorPool + local_5978 + -4);
             *piVar2 = *piVar2 + local_57a8.iteratorCount;
             R_ProfEndNamedEvent((CmdBufState *)local_59d8.state);
-            local_5968->terrainUpdateFrameIndex = pGVar26->frameCount;
+            local_5968->terrainUpdateFrameIndex = data->frameCount;
             local_5968->terrainUpdateCount = local_5968->terrainUpdateCount + 1;
           }
           pGVar5 = local_5968;
@@ -1044,8 +1047,8 @@ R_DrawSunshadow_DrawCacheForCascade
           stack0xffffffffffffa640 = local_59d8.state;
           R_DrawSurfs_Unsorted
                     ((GfxCmdBufContext *)local_59c8,&local_57a8,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,
-                     GVar25);
-          puVar3 = &pGVar26->drawListIter[(int)GVar25].iteratorCount;
+                     GVar24);
+          puVar3 = &data->drawListIter[(int)GVar24].iteratorCount;
           *puVar3 = *puVar3 + local_57a8.iteratorCount;
           R_ProfEndNamedEvent((CmdBufState *)local_59d8.state);
           bVar13 = Dvar_GetBool_Internal_DebugName
@@ -1069,16 +1072,17 @@ R_DrawSunshadow_DrawCacheForCascade
           pcStack_5980 = pcStack_58f0;
           R_HW_AddResourceTransition
                     ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5998,
-                     D3D12_RESOURCE_STATE_DEPTH_WRITE,param_9,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                     D3D12_RESOURCE_STATE_DEPTH_WRITE,cacheRtBeforeState,
+                     D3D12_RESOURCE_BARRIER_FLAG_NONE);
           R_FlushResourceTransitions((CmdBufState *)local_59d8.state);
-          pGVar5->smodelUpdateFrameIndex = pGVar26->frameCount;
+          pGVar5->smodelUpdateFrameIndex = data->frameCount;
           puVar3 = &pGVar5->smodelUpdateCount;
           *puVar3 = *puVar3 + 1;
-          lVar24 = local_5978;
+          lVar23 = local_5978;
         }
-        if ((pGVar16->gfxCachedSunShadowOverlap[param_4].newTerrainSurfs != false) &&
-           (pGVar16->gfxCachedSunShadowOverlap[param_4].terrainSkipBspTile == false)) {
-          if (pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry == (GfxCachedSunShadow *)0x0) {
+        if ((pGVar15->gfxCachedSunShadowOverlap[cellIndex].newTerrainSurfs != false) &&
+           (pGVar15->gfxCachedSunShadowOverlap[cellIndex].terrainSkipBspTile == false)) {
+          if (pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry == (GfxCachedSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp"
                                ,0x265,ASSERT_TYPE_ASSERT,"(sunShadowOverlap->bspEntry)","%s");
@@ -1096,18 +1100,18 @@ R_DrawSunshadow_DrawCacheForCascade
           pGStack_5900 = pGStack_5920;
           pcStack_58f8 = pcStack_5918;
           pcStack_58f0 = pcStack_5910;
-          pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5908);
-          uVar4 = (pRVar17->m_image).m_base.height;
-          pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5908);
+          pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5908);
+          uVar4 = (pRVar16->m_image).m_base.height;
+          pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5908);
           R_SetRenderTargetSize
-                    (pGVar9,(uint)(pRVar17->m_image).m_base.width,(uint)uVar4,
+                    (pGVar9,(uint)(pRVar16->m_image).m_base.width,(uint)uVar4,
                      GFX_USE_VIEWPORT_FOR_VIEW);
           local_5998 = local_5928;
           pGStack_5990 = pGStack_5920;
           pcStack_5988 = pcStack_5918;
           pcStack_5980 = pcStack_5910;
           R_HW_AddResourceTransition
-                    ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5998,param_9,
+                    ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5998,cacheRtBeforeState,
                      D3D12_RESOURCE_STATE_DEPTH_WRITE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
           R_FlushResourceTransitions((CmdBufState *)local_59d8.state);
           local_5998 = local_5928;
@@ -1122,13 +1126,13 @@ R_DrawSunshadow_DrawCacheForCascade
           if ((local_59d8.state)->depthRangeType != GFX_DEPTH_RANGE_FULL) {
             R_ChangeDepthRange(local_59d8.state,GFX_DEPTH_RANGE_FULL);
           }
-          pGVar19 = &(pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry)->viewport;
-          R_SetViewportAndScissorSeparate(local_59d8.state,pGVar19,pGVar19);
+          pGVar18 = &(pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry)->viewport;
+          R_SetViewportAndScissorSeparate(local_59d8.state,pGVar18,pGVar18);
           R_SetViewportStruct(local_59d8.source,
-                              &(pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry)->viewport);
+                              &(pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry)->viewport);
           R_Set3D(local_59d8.source);
           R_UpdateViewport(local_59d8.source,
-                           &(pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry)->viewport);
+                           &(pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry)->viewport);
           R_ProfBeginNamedEvent
                     ((CmdBufState *)local_59d8.state,"Cached Sun Shadow cell terrain in BSP tile");
           R_DrawListIter_Init(&local_5848,&local_57a8);
@@ -1137,7 +1141,7 @@ R_DrawSunshadow_DrawCacheForCascade
           R_DrawSurfs_Unsorted
                     ((GfxCmdBufContext *)local_59c8,&local_57a8,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,
                      local_59a0);
-          piVar2 = (int *)((longlong)pGVar26->drawListIter[0].iteratorPool + lVar24 + -4);
+          piVar2 = (int *)((longlong)data->drawListIter[0].iteratorPool + lVar23 + -4);
           *piVar2 = *piVar2 + local_57a8.iteratorCount;
           R_ProfEndNamedEvent((CmdBufState *)local_59d8.state);
           bVar13 = Dvar_GetBool_Internal_DebugName
@@ -1160,18 +1164,19 @@ R_DrawSunshadow_DrawCacheForCascade
           pcStack_5980 = pcStack_5910;
           R_HW_AddResourceTransition
                     ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5998,
-                     D3D12_RESOURCE_STATE_DEPTH_WRITE,param_9,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                     D3D12_RESOURCE_STATE_DEPTH_WRITE,cacheRtBeforeState,
+                     D3D12_RESOURCE_BARRIER_FLAG_NONE);
           R_FlushResourceTransitions((CmdBufState *)local_59d8.state);
-          local_5958->terrainUpdateFrameIndex = pGVar26->frameCount;
+          local_5958->terrainUpdateFrameIndex = data->frameCount;
           local_5958->terrainUpdateCount = local_5958->terrainUpdateCount + 1;
         }
       }
     }
     else {
-      lVar24 = local_5978;
-      GVar25 = local_59a0;
+      lVar23 = local_5978;
+      GVar24 = local_59a0;
       if (local_5958 != (GfxCachedSunShadow *)0x0) {
-        if (uVar20 == local_59a4) {
+        if (uVar19 == local_59a4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp",
                              0x124,ASSERT_TYPE_ASSERT,
@@ -1190,18 +1195,18 @@ R_DrawSunshadow_DrawCacheForCascade
         pGStack_5920 = pGStack_5900;
         pcStack_5918 = pcStack_58f8;
         pcStack_5910 = pcStack_58f0;
-        pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
-        uVar4 = (pRVar17->m_image).m_base.height;
-        pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
+        pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
+        uVar4 = (pRVar16->m_image).m_base.height;
+        pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
         R_SetRenderTargetSize
-                  (pGVar9,(uint)(pRVar17->m_image).m_base.width,(uint)uVar4,
+                  (pGVar9,(uint)(pRVar16->m_image).m_base.width,(uint)uVar4,
                    GFX_USE_VIEWPORT_FOR_VIEW);
         local_5928 = local_5908;
         pGStack_5920 = pGStack_5900;
         pcStack_5918 = pcStack_58f8;
         pcStack_5910 = pcStack_58f0;
         R_HW_AddResourceTransition
-                  ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5928,param_9,
+                  ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5928,cacheRtBeforeState,
                    D3D12_RESOURCE_STATE_DEPTH_WRITE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
         R_FlushResourceTransitions((CmdBufState *)local_59d8.state);
         local_5928 = local_5908;
@@ -1217,25 +1222,25 @@ R_DrawSunshadow_DrawCacheForCascade
           R_ChangeDepthRange(local_59d8.state,GFX_DEPTH_RANGE_FULL);
         }
         R_SetViewportStruct(local_59d8.source,
-                            &(pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry)->viewport);
-        pGVar19 = &(pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry)->viewport;
-        R_SetViewportAndScissorSeparate(local_59d8.state,pGVar19,pGVar19);
+                            &(pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry)->viewport);
+        pGVar18 = &(pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry)->viewport;
+        R_SetViewportAndScissorSeparate(local_59d8.state,pGVar18,pGVar18);
         local_59c8._0_8_ = local_59d8.source;
         stack0xffffffffffffa640 = local_59d8.state;
         R_ClearDepthViewport((GfxCmdBufContext *)local_59c8);
         R_Set3D(local_59d8.source);
         R_UpdateViewport(local_59d8.source,
-                         &(pGVar16->gfxCachedSunShadowOverlap[param_4].bspEntry)->viewport);
+                         &(pGVar15->gfxCachedSunShadowOverlap[cellIndex].bspEntry)->viewport);
         R_ProfBeginNamedEvent((CmdBufState *)local_59d8.state,"Cached Sun Shadow BSPonly cell");
         R_DrawListIter_Init(&local_5848,&local_57a8);
-        GVar25 = local_59a0;
+        GVar24 = local_59a0;
         local_59c8._0_8_ = local_59d8.source;
         stack0xffffffffffffa640 = local_59d8.state;
         R_DrawSurfs_Unsorted
                   ((GfxCmdBufContext *)local_59c8,&local_57a8,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,
                    local_59a0);
-        lVar24 = local_5978;
-        piVar2 = (int *)((longlong)pGVar26->drawListIter[0].iteratorPool + local_5978 + -4);
+        lVar23 = local_5978;
+        piVar2 = (int *)((longlong)data->drawListIter[0].iteratorPool + local_5978 + -4);
         *piVar2 = *piVar2 + local_57a8.iteratorCount;
         R_ProfEndNamedEvent((CmdBufState *)local_59d8.state);
         bVar13 = Dvar_GetBool_Internal_DebugName
@@ -1258,9 +1263,10 @@ R_DrawSunshadow_DrawCacheForCascade
         pcStack_5910 = pcStack_58f0;
         R_HW_AddResourceTransition
                   ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5928,
-                   D3D12_RESOURCE_STATE_DEPTH_WRITE,param_9,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                   D3D12_RESOURCE_STATE_DEPTH_WRITE,cacheRtBeforeState,
+                   D3D12_RESOURCE_BARRIER_FLAG_NONE);
         R_FlushResourceTransitions((CmdBufState *)local_59d8.state);
-        local_5958->updateFrameIndex = pGVar26->frameCount;
+        local_5958->updateFrameIndex = data->frameCount;
         local_5958->updateFrameCount = local_5958->updateFrameCount + 1;
       }
       local_5928._0_2_ = *(ushort *)&local_5970->field_0x0;
@@ -1270,24 +1276,24 @@ R_DrawSunshadow_DrawCacheForCascade
       pcStack_5918 = *(char **)&local_5970->field_0x10;
       pcStack_5910 = *(char **)&local_5970->field_0x18;
       R_SunShadowCache_GetDepthRt
-                ((R_RT_DepthHandle *)&local_5908,uVar20,(R_RT_DepthHandle *)&local_5928);
+                ((R_RT_DepthHandle *)&local_5908,uVar19,(R_RT_DepthHandle *)&local_5928);
       pGVar9 = local_59d8.source;
       local_5928 = local_5908;
       pGStack_5920 = pGStack_5900;
       pcStack_5918 = pcStack_58f8;
       pcStack_5910 = pcStack_58f0;
-      pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
-      uVar4 = (pRVar17->m_image).m_base.height;
-      pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
+      pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
+      uVar4 = (pRVar16->m_image).m_base.height;
+      pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5928);
       R_SetRenderTargetSize
-                (pGVar9,(uint)(pRVar17->m_image).m_base.width,(uint)uVar4,GFX_USE_VIEWPORT_FOR_VIEW)
+                (pGVar9,(uint)(pRVar16->m_image).m_base.width,(uint)uVar4,GFX_USE_VIEWPORT_FOR_VIEW)
       ;
       local_5928 = local_5908;
       pGStack_5920 = pGStack_5900;
       pcStack_5918 = pcStack_58f8;
       pcStack_5910 = pcStack_58f0;
       R_HW_AddResourceTransition
-                ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5928,param_9,
+                ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5928,cacheRtBeforeState,
                  D3D12_RESOURCE_STATE_DEPTH_WRITE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
       R_FlushResourceTransitions((CmdBufState *)local_59d8.state);
       local_5928 = local_5908;
@@ -1314,8 +1320,8 @@ R_DrawSunshadow_DrawCacheForCascade
       local_59c8._0_8_ = local_59d8.source;
       stack0xffffffffffffa640 = local_59d8.state;
       R_DrawSurfs_Unsorted
-                ((GfxCmdBufContext *)local_59c8,&local_57a8,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,GVar25);
-      piVar2 = (int *)((longlong)pGVar26->drawListIter[0].iteratorPool + lVar24 + -4);
+                ((GfxCmdBufContext *)local_59c8,&local_57a8,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,GVar24);
+      piVar2 = (int *)((longlong)data->drawListIter[0].iteratorPool + lVar23 + -4);
       *piVar2 = *piVar2 + local_57a8.iteratorCount;
       R_ProfEndNamedEvent((CmdBufState *)local_59d8.state);
       R_ProfBeginNamedEvent((CmdBufState *)local_59d8.state,"Cached Sun Shadow cell smodel");
@@ -1323,8 +1329,8 @@ R_DrawSunshadow_DrawCacheForCascade
       local_59c8._0_8_ = local_59d8.source;
       stack0xffffffffffffa640 = local_59d8.state;
       R_DrawSurfs_Unsorted
-                ((GfxCmdBufContext *)local_59c8,&local_57a8,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,GVar25);
-      piVar2 = (int *)((longlong)pGVar26->drawListIter[0].iteratorPool + lVar24 + -4);
+                ((GfxCmdBufContext *)local_59c8,&local_57a8,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,GVar24);
+      piVar2 = (int *)((longlong)data->drawListIter[0].iteratorPool + lVar23 + -4);
       *piVar2 = *piVar2 + local_57a8.iteratorCount;
       R_ProfEndNamedEvent((CmdBufState *)local_59d8.state);
       bVar13 = Dvar_GetBool_Internal_DebugName
@@ -1347,9 +1353,10 @@ R_DrawSunshadow_DrawCacheForCascade
       pcStack_5910 = pcStack_58f0;
       R_HW_AddResourceTransition
                 ((CmdBufState *)local_59d8.state,(R_RT_Handle *)&local_5928,
-                 D3D12_RESOURCE_STATE_DEPTH_WRITE,param_9,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                 D3D12_RESOURCE_STATE_DEPTH_WRITE,cacheRtBeforeState,
+                 D3D12_RESOURCE_BARRIER_FLAG_NONE);
       R_FlushResourceTransitions((CmdBufState *)local_59d8.state);
-      local_5968->updateFrameIndex = pGVar26->frameCount;
+      local_5968->updateFrameIndex = data->frameCount;
       local_5968->updateFrameCount = local_5968->updateFrameCount + 1;
     }
     local_59c8._0_8_ = local_59d8.source;
@@ -1391,19 +1398,20 @@ R_DrawSunshadow_DrawCacheForCascade
 
 void __cdecl
 R_DrawSunshadow_DrawCacheForAllCascades
-          (GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          R_RT_DepthHandle *param_4,R_RT_DepthHandle *param_5,D3D12_RESOURCE_STATES param_6)
+          (GfxCmdBufContext *gfxContext,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          R_RT_DepthHandle *sunshadowCacheRt,R_RT_DepthHandle *sunshadowCacheBackfaceRt,
+          D3D12_RESOURCE_STATES cacheRtBeforeState)
 
 {
-  GfxSunShadow *pGVar1;
-  uint uVar2;
-  GfxCmdBufState *pGVar3;
-  bool bVar4;
-  GfxSunShadowPartitionCache *pGVar5;
-  GfxDrawListType GVar6;
-  uint uVar7;
-  ulong64 *puVar8;
-  int iVar9;
+  GfxSunShadow *sunShadow;
+  uint uVar1;
+  GfxCmdBufState *pGVar2;
+  bool bVar3;
+  GfxSunShadowPartitionCache *pGVar4;
+  GfxDrawListType drawListType;
+  uint partitionIndex;
+  ulong64 *puVar5;
+  int iVar6;
   undefined1 auStackY_24a8 [32];
   undefined1 local_2458 [16];
   char *pcStack_2448;
@@ -1415,126 +1423,127 @@ R_DrawSunshadow_DrawCacheForAllCascades
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_24a8;
-  local_2418 = param_5;
-  local_2410 = param_4;
-  if (param_2 == (GfxBackEndData *)0x0) {
+  local_2418 = sunshadowCacheBackfaceRt;
+  local_2410 = sunshadowCacheRt;
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp",0x29b,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_3->useCachedSunShadow != 0) {
-    bVar4 = R_RT_Handle::GetAuxDirty((R_RT_Handle *)param_4);
-    uVar7 = 0;
-    if (bVar4) {
-      local_2458._0_8_ = *(undefined8 *)param_4;
-      local_2458._8_8_ = *(undefined8 *)&param_4->field_0x8;
-      pcStack_2448 = *(char **)&param_4->field_0x10;
-      pcStack_2440 = *(char **)&param_4->field_0x18;
-      pGVar3 = param_1->state;
+  if (viewInfo->useCachedSunShadow != 0) {
+    bVar3 = R_RT_Handle::GetAuxDirty((R_RT_Handle *)sunshadowCacheRt);
+    partitionIndex = 0;
+    if (bVar3) {
+      local_2458._0_8_ = *(undefined8 *)sunshadowCacheRt;
+      local_2458._8_8_ = *(undefined8 *)&sunshadowCacheRt->field_0x8;
+      pcStack_2448 = *(char **)&sunshadowCacheRt->field_0x10;
+      pcStack_2440 = *(char **)&sunshadowCacheRt->field_0x18;
+      pGVar2 = gfxContext->state;
       R_HW_AddResourceTransition
-                ((CmdBufState *)pGVar3,(R_RT_Handle *)local_2458,param_6,
+                ((CmdBufState *)pGVar2,(R_RT_Handle *)local_2458,cacheRtBeforeState,
                  D3D12_RESOURCE_STATE_DEPTH_WRITE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_HW_FlushResourceTransitions((CmdBufState *)pGVar3);
-      local_2438.m_surfaceID = *(ushort *)&param_4->field_0x0;
-      local_2438._2_6_ = *(undefined6 *)&param_4->field_0x2;
-      local_2438.m_tracking.m_allocCounter = *(uint *)&param_4->field_0x8;
-      local_2438.m_tracking._4_4_ = *(undefined4 *)&param_4->field_0xc;
-      local_2438.m_tracking.m_name = *(char **)&param_4->field_0x10;
-      local_2438.m_tracking.m_location = *(char **)&param_4->field_0x18;
-      local_2458._0_8_ = param_1->source;
-      local_2458._8_8_ = param_1->state;
+      R_HW_FlushResourceTransitions((CmdBufState *)pGVar2);
+      local_2438.m_surfaceID = *(ushort *)&sunshadowCacheRt->field_0x0;
+      local_2438._2_6_ = *(undefined6 *)&sunshadowCacheRt->field_0x2;
+      local_2438.m_tracking.m_allocCounter = *(uint *)&sunshadowCacheRt->field_0x8;
+      local_2438.m_tracking._4_4_ = *(undefined4 *)&sunshadowCacheRt->field_0xc;
+      local_2438.m_tracking.m_name = *(char **)&sunshadowCacheRt->field_0x10;
+      local_2438.m_tracking.m_location = *(char **)&sunshadowCacheRt->field_0x18;
+      local_2458._0_8_ = gfxContext->source;
+      local_2458._8_8_ = gfxContext->state;
       R_SetRenderTargetsInternal_DepthOnly
                 ((GfxCmdBufContext *)local_2458,(R_RT_DepthHandle *)&local_2438,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp(677)");
-      R_ClearScreen(pGVar3,'\x10','\0');
-      local_2438.m_surfaceID = *(ushort *)&param_4->field_0x0;
-      local_2438._2_6_ = *(undefined6 *)&param_4->field_0x2;
-      local_2438.m_tracking.m_allocCounter = *(uint *)&param_4->field_0x8;
-      local_2438.m_tracking._4_4_ = *(undefined4 *)&param_4->field_0xc;
-      local_2438.m_tracking.m_name = *(char **)&param_4->field_0x10;
-      local_2438.m_tracking.m_location = *(char **)&param_4->field_0x18;
+      R_ClearScreen(pGVar2,'\x10','\0');
+      local_2438.m_surfaceID = *(ushort *)&sunshadowCacheRt->field_0x0;
+      local_2438._2_6_ = *(undefined6 *)&sunshadowCacheRt->field_0x2;
+      local_2438.m_tracking.m_allocCounter = *(uint *)&sunshadowCacheRt->field_0x8;
+      local_2438.m_tracking._4_4_ = *(undefined4 *)&sunshadowCacheRt->field_0xc;
+      local_2438.m_tracking.m_name = *(char **)&sunshadowCacheRt->field_0x10;
+      local_2438.m_tracking.m_location = *(char **)&sunshadowCacheRt->field_0x18;
       R_HW_AddResourceTransition
-                ((CmdBufState *)pGVar3,&local_2438,D3D12_RESOURCE_STATE_DEPTH_WRITE,param_6,
-                 D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_HW_FlushResourceTransitions((CmdBufState *)pGVar3);
-      local_2458._0_8_ = param_1->source;
-      local_2458._8_8_ = param_1->state;
+                ((CmdBufState *)pGVar2,&local_2438,D3D12_RESOURCE_STATE_DEPTH_WRITE,
+                 cacheRtBeforeState,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+      R_HW_FlushResourceTransitions((CmdBufState *)pGVar2);
+      local_2458._0_8_ = gfxContext->source;
+      local_2458._8_8_ = gfxContext->state;
       R_SetRenderTargetsInternal_None
                 ((GfxCmdBufContext *)local_2458,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp(683)");
     }
-    bVar4 = R_RT_Handle::IsValid((R_RT_Handle *)param_5);
-    if ((bVar4) && (bVar4 = R_RT_Handle::GetAuxDirty((R_RT_Handle *)param_5), bVar4)) {
-      local_2438.m_surfaceID = *(ushort *)&param_5->field_0x0;
-      local_2438._2_6_ = *(undefined6 *)&param_5->field_0x2;
-      local_2438.m_tracking.m_allocCounter = *(uint *)&param_5->field_0x8;
-      local_2438.m_tracking._4_4_ = *(undefined4 *)&param_5->field_0xc;
-      local_2438.m_tracking.m_name = *(char **)&param_5->field_0x10;
-      local_2438.m_tracking.m_location = *(char **)&param_5->field_0x18;
-      pGVar3 = param_1->state;
+    bVar3 = R_RT_Handle::IsValid((R_RT_Handle *)sunshadowCacheBackfaceRt);
+    if ((bVar3) &&
+       (bVar3 = R_RT_Handle::GetAuxDirty((R_RT_Handle *)sunshadowCacheBackfaceRt), bVar3)) {
+      local_2438.m_surfaceID = *(ushort *)&sunshadowCacheBackfaceRt->field_0x0;
+      local_2438._2_6_ = *(undefined6 *)&sunshadowCacheBackfaceRt->field_0x2;
+      local_2438.m_tracking.m_allocCounter = *(uint *)&sunshadowCacheBackfaceRt->field_0x8;
+      local_2438.m_tracking._4_4_ = *(undefined4 *)&sunshadowCacheBackfaceRt->field_0xc;
+      local_2438.m_tracking.m_name = *(char **)&sunshadowCacheBackfaceRt->field_0x10;
+      local_2438.m_tracking.m_location = *(char **)&sunshadowCacheBackfaceRt->field_0x18;
+      pGVar2 = gfxContext->state;
       R_HW_AddResourceTransition
-                ((CmdBufState *)pGVar3,&local_2438,param_6,D3D12_RESOURCE_STATE_DEPTH_WRITE,
-                 D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_HW_FlushResourceTransitions((CmdBufState *)pGVar3);
-      local_2438.m_surfaceID = *(ushort *)&param_5->field_0x0;
-      local_2438._2_6_ = *(undefined6 *)&param_5->field_0x2;
-      local_2438.m_tracking.m_allocCounter = *(uint *)&param_5->field_0x8;
-      local_2438.m_tracking._4_4_ = *(undefined4 *)&param_5->field_0xc;
-      local_2438.m_tracking.m_name = *(char **)&param_5->field_0x10;
-      local_2438.m_tracking.m_location = *(char **)&param_5->field_0x18;
-      local_2458._0_8_ = param_1->source;
-      local_2458._8_8_ = param_1->state;
+                ((CmdBufState *)pGVar2,&local_2438,cacheRtBeforeState,
+                 D3D12_RESOURCE_STATE_DEPTH_WRITE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+      R_HW_FlushResourceTransitions((CmdBufState *)pGVar2);
+      local_2438.m_surfaceID = *(ushort *)&sunshadowCacheBackfaceRt->field_0x0;
+      local_2438._2_6_ = *(undefined6 *)&sunshadowCacheBackfaceRt->field_0x2;
+      local_2438.m_tracking.m_allocCounter = *(uint *)&sunshadowCacheBackfaceRt->field_0x8;
+      local_2438.m_tracking._4_4_ = *(undefined4 *)&sunshadowCacheBackfaceRt->field_0xc;
+      local_2438.m_tracking.m_name = *(char **)&sunshadowCacheBackfaceRt->field_0x10;
+      local_2438.m_tracking.m_location = *(char **)&sunshadowCacheBackfaceRt->field_0x18;
+      local_2458._0_8_ = gfxContext->source;
+      local_2458._8_8_ = gfxContext->state;
       R_SetRenderTargetsInternal_DepthOnly
                 ((GfxCmdBufContext *)local_2458,(R_RT_DepthHandle *)&local_2438,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp(690)");
-      R_ClearScreen(pGVar3,'\x10','\0');
-      local_2438.m_surfaceID = *(ushort *)&param_5->field_0x0;
-      local_2438._2_6_ = *(undefined6 *)&param_5->field_0x2;
-      local_2438.m_tracking.m_allocCounter = *(uint *)&param_5->field_0x8;
-      local_2438.m_tracking._4_4_ = *(undefined4 *)&param_5->field_0xc;
-      local_2438.m_tracking.m_name = *(char **)&param_5->field_0x10;
-      local_2438.m_tracking.m_location = *(char **)&param_5->field_0x18;
+      R_ClearScreen(pGVar2,'\x10','\0');
+      local_2438.m_surfaceID = *(ushort *)&sunshadowCacheBackfaceRt->field_0x0;
+      local_2438._2_6_ = *(undefined6 *)&sunshadowCacheBackfaceRt->field_0x2;
+      local_2438.m_tracking.m_allocCounter = *(uint *)&sunshadowCacheBackfaceRt->field_0x8;
+      local_2438.m_tracking._4_4_ = *(undefined4 *)&sunshadowCacheBackfaceRt->field_0xc;
+      local_2438.m_tracking.m_name = *(char **)&sunshadowCacheBackfaceRt->field_0x10;
+      local_2438.m_tracking.m_location = *(char **)&sunshadowCacheBackfaceRt->field_0x18;
       R_HW_AddResourceTransition
-                ((CmdBufState *)pGVar3,&local_2438,D3D12_RESOURCE_STATE_DEPTH_WRITE,param_6,
-                 D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_HW_FlushResourceTransitions((CmdBufState *)pGVar3);
-      local_2458._0_8_ = param_1->source;
-      local_2458._8_8_ = param_1->state;
+                ((CmdBufState *)pGVar2,&local_2438,D3D12_RESOURCE_STATE_DEPTH_WRITE,
+                 cacheRtBeforeState,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+      R_HW_FlushResourceTransitions((CmdBufState *)pGVar2);
+      local_2458._0_8_ = gfxContext->source;
+      local_2458._8_8_ = gfxContext->state;
       R_SetRenderTargetsInternal_None
                 ((GfxCmdBufContext *)local_2458,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp(696)");
     }
     do {
-      if (((param_3->useCachedSunShadow != 0) &&
-          ((param_2->sunShadow).firstCachedSunShadowPartition <= uVar7)) &&
-         (uVar7 <= (param_2->sunShadow).lastCachedSunShadowPartition)) {
-        pGVar1 = &param_2->sunShadow;
-        pGVar5 = R_GetSunShadowPartitionCache(pGVar1,uVar7);
-        if (pGVar1 == (GfxSunShadow *)0x0) {
+      if (((viewInfo->useCachedSunShadow != 0) &&
+          ((data->sunShadow).firstCachedSunShadowPartition <= partitionIndex)) &&
+         (partitionIndex <= (data->sunShadow).lastCachedSunShadowPartition)) {
+        sunShadow = &data->sunShadow;
+        pGVar4 = R_GetSunShadowPartitionCache(sunShadow,partitionIndex);
+        if (sunShadow == (GfxSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x178,
                              ASSERT_TYPE_ASSERT,"(sunShadow)","%s");
         }
-        bVar4 = R_IsCachedSunShadowPartition(pGVar1,uVar7);
-        if (!bVar4) {
+        bVar3 = R_IsCachedSunShadowPartition(sunShadow,partitionIndex);
+        if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x179,
                              ASSERT_TYPE_ASSERT,
                              "(R_IsCachedSunShadowPartition( sunShadow, partitionIndex ))","%s");
         }
-        uVar2 = pGVar5->gfxCachedSunShadowOverlapCount;
-        GVar6 = (uVar7 - (param_2->sunShadow).firstCachedSunShadowPartition) * 10 +
-                DRAWLIST_SUNSHADOW_0_CACHED_0;
-        if (uVar2 != 0) {
-          puVar8 = &pGVar5->gfxCachedSunShadowOverlap[0].updateExtentsMask;
-          iVar9 = -GVar6;
+        uVar1 = pGVar4->gfxCachedSunShadowOverlapCount;
+        drawListType = (partitionIndex - (data->sunShadow).firstCachedSunShadowPartition) * 10 +
+                       DRAWLIST_SUNSHADOW_0_CACHED_0;
+        if (uVar1 != 0) {
+          puVar5 = &pGVar4->gfxCachedSunShadowOverlap[0].updateExtentsMask;
+          iVar6 = -drawListType;
           do {
-            if ((((*(bool *)((longlong)puVar8 + -4) != false) || (*puVar8 != 0)) ||
-                (*(bool *)(puVar8 + 1) != false)) &&
-               (bVar4 = R_RunDrawListCommandBuffer(param_2,GVar6), bVar4)) {
-              R_GPU_BeginRunDrawListTimer(GVar6);
-              R_ProfBeginDrawListImmediate(GVar6);
-              R_InitDrawCallOutput(param_2,&local_2408);
+            if ((((*(bool *)((longlong)puVar5 + -4) != false) || (*puVar5 != 0)) ||
+                (*(bool *)(puVar5 + 1) != false)) &&
+               (bVar3 = R_RunDrawListCommandBuffer(data,drawListType), bVar3)) {
+              R_GPU_BeginRunDrawListTimer(drawListType);
+              R_ProfBeginDrawListImmediate(drawListType);
+              R_InitDrawCallOutput(data,&local_2408);
               local_2438.m_surfaceID = *(ushort *)&local_2418->field_0x0;
               local_2438._2_6_ = *(undefined6 *)&local_2418->field_0x2;
               local_2438.m_tracking.m_allocCounter = *(uint *)&local_2418->field_0x8;
@@ -1546,19 +1555,20 @@ R_DrawSunshadow_DrawCacheForAllCascades
               pcStack_2448 = *(char **)&local_2410->field_0x10;
               pcStack_2440 = *(char **)&local_2410->field_0x18;
               R_DrawSunshadow_DrawCacheForCascade
-                        (param_3,param_3->drawList + (int)GVar6,uVar7,iVar9 + GVar6,&local_2408,
-                         GVar6,(R_RT_DepthHandle *)local_2458,(R_RT_DepthHandle *)&local_2438,
-                         param_6);
+                        (viewInfo,viewInfo->drawList + (int)drawListType,partitionIndex,
+                         iVar6 + drawListType,&local_2408,drawListType,
+                         (R_RT_DepthHandle *)local_2458,(R_RT_DepthHandle *)&local_2438,
+                         cacheRtBeforeState);
               R_ProfEndDrawListImmediate();
               R_GPU_EndTimer();
             }
-            GVar6 = GVar6 + DRAWLIST_DEPTH_HACK_SSS;
-            puVar8 = puVar8 + 0x6c;
-          } while (iVar9 + GVar6 < uVar2);
+            drawListType = drawListType + DRAWLIST_DEPTH_HACK_SSS;
+            puVar5 = puVar5 + 0x6c;
+          } while (iVar6 + drawListType < uVar1);
         }
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 3);
+      partitionIndex = partitionIndex + 1;
+    } while (partitionIndex < 3);
   }
   return;
 }
@@ -1597,7 +1607,8 @@ R_DrawSunshadow_DrawCacheForAllCascades
 
 void __cdecl
 R_DrawSunshadow_DrawTranslucent
-          (GfxViewInfo *param_1,GfxDrawList *param_2,R_RT_Group *param_3,GfxDrawCallOutput *param_4)
+          (GfxViewInfo *viewInfo,GfxDrawList *drawList,R_RT_Group *rtGroup,
+          GfxDrawCallOutput *drawOutput)
 
 {
   bool bVar1;
@@ -1605,7 +1616,7 @@ R_DrawSunshadow_DrawTranslucent
   char *pcVar3;
   R_RT_Surface *pRVar4;
   R_RT_Handle *pRVar5;
-  int iVar6;
+  int line;
   undefined1 auStackY_50e8 [32];
   GfxCmdBufContext local_50b8;
   undefined1 local_50a8 [16];
@@ -1622,17 +1633,17 @@ R_DrawSunshadow_DrawTranslucent
   
   local_5068 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_50e8;
-  if (param_1 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp",0x2f0,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  if (param_2 == (GfxDrawList *)0x0) {
+  if (drawList == (GfxDrawList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp",0x2f1,
                        ASSERT_TYPE_ASSERT,"(drawList)","%s");
   }
-  if (param_4 == (GfxDrawCallOutput *)0x0) {
+  if (drawOutput == (GfxDrawCallOutput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp",0x2f2,
                        ASSERT_TYPE_ASSERT,"(drawOutput)","%s");
@@ -1642,19 +1653,19 @@ R_DrawSunshadow_DrawTranslucent
   Sys_ProfBeginNamedEvent(0xffc0c0c0,pcVar3);
   GfxCmdBufStateLocal::GfxCmdBufStateLocal((GfxCmdBufStateLocal *)&local_5058);
   GfxCmdBufSourceStateLocal::GfxCmdBufSourceStateLocal((GfxCmdBufSourceStateLocal *)&local_2de8);
-  bVar1 = R_DrawListStart((GfxCmdBufStateLocal *)&local_5058,&local_2de8,param_1,
-                          &(((param_1->input).data)->sunShadow).partition[3].viewParms,
-                          (GfxViewParms *)0x0,param_4);
+  bVar1 = R_DrawListStart((GfxCmdBufStateLocal *)&local_5058,&local_2de8,viewInfo,
+                          &(((viewInfo->input).data)->sunShadow).partition[3].viewParms,
+                          (GfxViewParms *)0x0,drawOutput);
   if (bVar1) {
     local_50b8.source = &local_2de8;
     local_50b8.state = &local_5058;
     local_2de8.viewStatsTarget = GFX_VIEW_STATS_SHADOW_SUN_TRANS;
-    R_GP_SetScenePassIndex(&local_2de8,(param_1->input).data,1);
-    R_SetPersistentTables(&local_50b8,(param_1->input).data,PERSISTENT_TABLE_SCENE);
-    bVar1 = R_RT_Handle::IsValid((R_RT_Handle *)&param_3->m_depthRt);
+    R_GP_SetScenePassIndex(&local_2de8,(viewInfo->input).data,1);
+    R_SetPersistentTables(&local_50b8,(viewInfo->input).data,PERSISTENT_TABLE_SCENE);
+    bVar1 = R_RT_Handle::IsValid((R_RT_Handle *)&rtGroup->m_depthRt);
     local_2de8.input.codeImages[0] = rgp.blackImage;
     if (bVar1) {
-      uVar2 = *(ushort *)&param_3->m_depthRt & 0x7fff;
+      uVar2 = *(ushort *)&rtGroup->m_depthRt & 0x7fff;
       if (uVar2 == 0) {
         uVar2 = 0;
       }
@@ -1662,9 +1673,9 @@ R_DrawSunshadow_DrawTranslucent
         uVar2 = uVar2 | 0x8000;
       }
       local_50a8._0_2_ = uVar2;
-      local_50a8._8_8_ = *(undefined8 *)&(param_3->m_depthRt).field_0x8;
-      pcStack_5098 = *(char **)&(param_3->m_depthRt).field_0x10;
-      pcStack_5090 = *(char **)&(param_3->m_depthRt).field_0x18;
+      local_50a8._8_8_ = *(undefined8 *)&(rtGroup->m_depthRt).field_0x8;
+      pcStack_5098 = *(char **)&(rtGroup->m_depthRt).field_0x10;
+      pcStack_5090 = *(char **)&(rtGroup->m_depthRt).field_0x18;
       local_5088 = (GfxCmdBufSourceState *)local_50a8._0_8_;
       pGStack_5080 = (GfxCmdBufState *)local_50a8._8_8_;
       pcStack_5078 = pcStack_5098;
@@ -1672,10 +1683,10 @@ R_DrawSunshadow_DrawTranslucent
       if (uVar2 == 0) {
         if (local_50a8._8_4_ != 0) {
           pcVar3 = "(!this->m_tracking.m_allocCounter)";
-          iVar6 = 100;
+          line = 100;
 LAB_14225de52:
                     /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",iVar6,
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",line,
                              ASSERT_TYPE_ASSERT,pcVar3,"%s");
         }
       }
@@ -1684,7 +1695,7 @@ LAB_14225de52:
         pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_5088);
         if ((pRVar4->m_rtFlagsInternal >> 4 & 1) == 0) {
           pcVar3 = "(!unionHandle.IsValid() || unionHandle.IsDepth())";
-          iVar6 = 0x115;
+          line = 0x115;
           goto LAB_14225de52;
         }
       }
@@ -1694,9 +1705,9 @@ LAB_14225de52:
     local_50a8._0_8_ = local_50b8.source;
     local_50a8._8_8_ = local_50b8.state;
     R_SetRenderTargetsInternal
-              ((GfxCmdBufContext *)local_50a8,param_3,
+              ((GfxCmdBufContext *)local_50a8,rtGroup,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_sunshadow.cpp(785)");
-    pRVar5 = R_RT_Group::GetAnyRt(param_3,(R_RT_Handle *)local_50a8);
+    pRVar5 = R_RT_Group::GetAnyRt(rtGroup,(R_RT_Handle *)local_50a8);
     local_5088 = *(GfxCmdBufSourceState **)pRVar5;
     pGStack_5080 = *(GfxCmdBufState **)&pRVar5->m_tracking;
     pcStack_5078 = (pRVar5->m_tracking).m_name;
@@ -1707,10 +1718,10 @@ LAB_14225de52:
     R_SetRenderTargetSize
               (&local_2de8,(uint)(pRVar4->m_image).m_base.width,(uint)uVar2,
                GFX_USE_VIEWPORT_FOR_VIEW);
-    pRVar5 = R_RT_Group::GetAnyRt(param_3,(R_RT_Handle *)&local_5088);
+    pRVar5 = R_RT_Group::GetAnyRt(rtGroup,(R_RT_Handle *)&local_5088);
     pRVar4 = R_RT_Handle::GetSurface(pRVar5);
     uVar2 = (pRVar4->m_image).m_base.height;
-    pRVar5 = R_RT_Group::GetAnyRt(param_3,(R_RT_Handle *)local_50a8);
+    pRVar5 = R_RT_Group::GetAnyRt(rtGroup,(R_RT_Handle *)local_50a8);
     pRVar4 = R_RT_Handle::GetSurface(pRVar5);
     R_SetViewportValues(&local_2de8,0,0,(uint)(pRVar4->m_image).m_base.width,(uint)uVar2);
     if ((local_50b8.state)->depthRangeType != GFX_DEPTH_RANGE_FULL) {
@@ -1719,11 +1730,11 @@ LAB_14225de52:
     local_50a8._0_8_ = local_50b8.source;
     local_50a8._8_8_ = local_50b8.state;
     R_DrawSurfs_Unsorted
-              ((GfxCmdBufContext *)local_50a8,((param_1->input).data)->drawListIter + 0x1b,
+              ((GfxCmdBufContext *)local_50a8,((viewInfo->input).data)->drawListIter + 0x1b,
                TECHNIQUE_BUILD_TRANS_SHADOWMAP,DRAWLIST_SUNSHADOW_END);
     local_50a8._0_8_ = local_50b8.source;
     local_50a8._8_8_ = local_50b8.state;
-    R_DrawListEnd((GfxCmdBufContext *)local_50a8,param_4);
+    R_DrawListEnd((GfxCmdBufContext *)local_50a8,drawOutput);
   }
   Sys_ProfEndNamedEvent();
   GfxCmdBufSourceStateLocal::~GfxCmdBufSourceStateLocal((GfxCmdBufSourceStateLocal *)&local_2de8);

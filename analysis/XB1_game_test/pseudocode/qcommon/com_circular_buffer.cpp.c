@@ -17,7 +17,7 @@ void __cdecl Com_CircularBuffer_UnitTests(void)
   longlong lVar6;
   longlong lVar7;
   char *pcVar8;
-  uint uVar9;
+  uint entryIndex;
   undefined1 auStackY_c8 [32];
   char *local_78 [2];
   CircularEntryBuffer<2,20,int,0> local_68;
@@ -27,11 +27,11 @@ void __cdecl Com_CircularBuffer_UnitTests(void)
   local_68.TYPE_NOT_SPECIFIED = 0xff;
   local_78[1] = "testastring";
   local_68.m_bufferNextIndex = 0;
-  uVar9 = 0;
+  entryIndex = 0;
   local_78[0] = "testalongerstring";
   lVar7 = 0;
   do {
-    if (0xff < uVar9) {
+    if (0xff < entryIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -42,8 +42,8 @@ void __cdecl Com_CircularBuffer_UnitTests(void)
       lVar4 = lVar4 + 1;
     } while (local_78[lVar7][lVar6] != '\0');
     CircularEntryBuffer<2,20,int,0>::SetDataAndType
-              (&local_68,uVar9,(uchar *)local_78[lVar7],(int)lVar4 + 1,(uchar)uVar9);
-    if (1 < uVar9) {
+              (&local_68,entryIndex,(uchar *)local_78[lVar7],(int)lVar4 + 1,(uchar)entryIndex);
+    if (1 < entryIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0xbf
                          ,ASSERT_TYPE_ASSERT,
@@ -91,7 +91,7 @@ void __cdecl Com_CircularBuffer_UnitTests(void)
       }
       lVar4 = lVar4 + -1;
     } while (*pcVar1 != '\0');
-    if (1 < uVar9) {
+    if (1 < entryIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",
                          0x116,ASSERT_TYPE_ASSERT,
@@ -99,14 +99,14 @@ void __cdecl Com_CircularBuffer_UnitTests(void)
                          ,"entryIndex doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)")
       ;
     }
-    if (local_68.m_entries[lVar7].type != uVar9) {
+    if (local_68.m_entries[lVar7].type != entryIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.cpp",
                          0x17,ASSERT_TYPE_ASSERT,"(bufferA.GetType( id ) == id)","%s");
     }
-    uVar9 = uVar9 + 1;
+    entryIndex = entryIndex + 1;
     lVar7 = lVar7 + 1;
-    if (1 < uVar9) {
+    if (1 < entryIndex) {
       pcVar8 = "testastring";
       if (local_68.m_entries[0].size == 0) {
                     /* WARNING: Subroutine does not return */
@@ -183,30 +183,30 @@ void __cdecl Com_CircularBuffer_UnitTests(void)
 
 void __thiscall
 CircularEntryBuffer<2,20,int,0>::SetDataAndType
-          (CircularEntryBuffer<2,20,int,0> *this,uint param_1,uchar *param_2,uint param_3,
-          uchar param_4)
+          (CircularEntryBuffer<2,20,int,0> *this,uint entryIndex,uchar *data,uint dataSize,
+          uchar type)
 
 {
   uint uVar1;
   uchar *_Dst;
   uint uVar2;
   
-  if (param_2 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_3 == 0) {
+  if (dataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(dataSize > 0)","%s");
   }
-  if (0x14 < param_3) {
+  if (0x14 < dataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x7c,
                        ASSERT_TYPE_ASSERT,"(dataSize <= sizeof( m_buffer ))","%s");
   }
-  if (1 < param_1) {
+  if (1 < entryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x7d,
                        ASSERT_TYPE_ASSERT,
@@ -215,7 +215,7 @@ CircularEntryBuffer<2,20,int,0>::SetDataAndType
   }
   uVar2 = this->m_bufferNextIndex % 0x14;
   uVar1 = 0x14 - uVar2;
-  if (uVar1 < param_3) {
+  if (uVar1 < dataSize) {
     uVar1 = uVar1 + this->m_bufferNextIndex;
     this->m_bufferNextIndex = uVar1;
     if ((ulonglong)uVar1 != ((ulonglong)uVar1 / 0x14) * 0x14) {
@@ -229,16 +229,16 @@ CircularEntryBuffer<2,20,int,0>::SetDataAndType
   else {
     _Dst = this->m_buffer + uVar2;
   }
-  memcpy(_Dst,param_2,(ulonglong)param_3);
-  if (0xffff < param_3) {
+  memcpy(_Dst,data,(ulonglong)dataSize);
+  if (0xffff < dataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  this->m_entries[param_1].size = (ushort)param_3;
-  this->m_entries[param_1].offset = this->m_bufferNextIndex;
-  this->m_entries[param_1].type = param_4;
-  this->m_bufferNextIndex = this->m_bufferNextIndex + param_3;
+  this->m_entries[entryIndex].size = (ushort)dataSize;
+  this->m_entries[entryIndex].offset = this->m_bufferNextIndex;
+  this->m_entries[entryIndex].type = type;
+  this->m_bufferNextIndex = this->m_bufferNextIndex + dataSize;
   return;
 }
 

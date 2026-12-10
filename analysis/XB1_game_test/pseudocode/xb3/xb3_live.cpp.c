@@ -26,11 +26,11 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::S
   code *pcVar1;
   IUnknown *pIVar2;
   longlong *plVar3;
-  HRESULT HVar4;
-  long lVar5;
-  int iVar6;
-  void **ppvVar7;
-  IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *pIVar8;
+  HRESULT __hrArg;
+  long __hrArg_00;
+  int iVar4;
+  void **ppvVar5;
+  IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *pIVar6;
   IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *local_res8;
   longlong *local_res10;
   ulong64 local_res18;
@@ -39,34 +39,34 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::S
   if ((this->_agileState == AgilePointer) ||
      (this->_object == (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0))
   {
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
   else {
-    HVar4 = CoGetContextToken(&local_res18);
-    if (HVar4 < 0) {
+    __hrArg = CoGetContextToken(&local_res18);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar4);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_res18 != this->_contextToken) {
       local_res8 = (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0;
-      lVar5 = Platform::Details::GetProxyImpl
-                        ((IUnknown *)this->_object,
-                         (_GUID *)&
-                                  __uuidof__AU__IVectorView_PE_AAVVerifyStringResult_System_Services_Xbox_Microsoft___Collections_Foundation_Windows__
-                         ,(IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
-      if (lVar5 < 0) {
+      __hrArg_00 = Platform::Details::GetProxyImpl
+                             ((IUnknown *)this->_object,
+                              (_GUID *)&
+                                       __uuidof__AU__IVectorView_PE_AAVVerifyStringResult_System_Services_Xbox_Microsoft___Collections_Foundation_Windows__
+                              ,(IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
+      if (__hrArg_00 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar5);
+        __abi_WinRTraiseException(__hrArg_00);
       }
       if (this->_agileState == Unknown) {
         local_res10 = (longlong *)0x0;
         pcVar1 = (code *)**(undefined8 **)local_res8;
         local_res20 = (ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>)&local_res10;
-        ppvVar7 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
+        ppvVar5 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
                   operator_void____(&local_res20);
-        iVar6 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar7);
+        iVar4 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar5);
         plVar3 = local_res10;
-        if (iVar6 == 0) {
+        if (iVar4 == 0) {
           this->_agileState = AgilePointer;
           this->_contextToken = 0;
           pIVar2 = (this->_contextCallback).ptr_;
@@ -74,10 +74,10 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::S
             (this->_contextCallback).ptr_ = (IUnknown *)0x0;
             (**(code **)((longlong)*pIVar2 + 0x10))();
           }
-          pIVar8 = this->_object;
-          if (pIVar8 != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0)
+          pIVar6 = this->_object;
+          if (pIVar6 != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0)
           {
-            (**(code **)(*(longlong *)pIVar8 + 8))(pIVar8);
+            (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
           }
           plVar3 = local_res10;
           if (local_res10 != (longlong *)0x0) {
@@ -86,10 +86,10 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::S
           }
           if (local_res8 ==
               (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0) {
-            return pIVar8;
+            return pIVar6;
           }
           (**(code **)(*(longlong *)local_res8 + 0x10))();
-          return pIVar8;
+          return pIVar6;
         }
         this->_agileState = NonAgilePointer;
         if (local_res10 != (longlong *)0x0) {
@@ -97,24 +97,24 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::S
           (**(code **)(*plVar3 + 0x10))();
         }
       }
-      pIVar8 = local_res8;
+      pIVar6 = local_res8;
       if (local_res8 != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0)
       {
         (**(code **)(*(longlong *)local_res8 + 8))();
       }
       if (local_res8 == (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0)
       {
-        return pIVar8;
+        return pIVar6;
       }
       (**(code **)(*(longlong *)local_res8 + 0x10))();
-      return pIVar8;
+      return pIVar6;
     }
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
-  if (pIVar8 != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar8 + 8))(pIVar8);
+  if (pIVar6 != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0) {
+    (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
   }
-  return pIVar8;
+  return pIVar6;
 }
 
 
@@ -125,7 +125,7 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::S
 Platform::
 Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^,1>
 ::operator=(Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__,1>
-            *this,IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *param_1)
+            *this,IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *object)
 
 {
   IUnknown IVar1;
@@ -146,10 +146,10 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::S
   local_40._contextToken = 0;
   local_40._agileState = Unknown;
   pIVar3 = local_40._object;
-  if (param_1 != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0) {
+  if (object != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0) {
     local_res10 = (longlong *)0x0;
-    iVar5 = (*(code *)**(undefined8 **)param_1)
-                      (param_1,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,
+    iVar5 = (*(code *)**(undefined8 **)object)
+                      (object,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,
                        0xfffffffffffffffe);
     if (iVar5 == 0) {
       local_40._agileState = AgilePointer;
@@ -184,12 +184,12 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::S
       (**(code **)(*plVar2 + 0x10))();
     }
     pIVar3 = local_40._object;
-    if ((param_1 != local_40._object) &&
-       ((**(code **)(*(longlong *)param_1 + 8))(param_1), pIVar3 = param_1,
+    if ((object != local_40._object) &&
+       ((**(code **)(*(longlong *)object + 8))(object), pIVar3 = object,
        local_40._object !=
        (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0)) {
       (**(code **)(*(longlong *)local_40._object + 0x10))();
-      pIVar3 = param_1;
+      pIVar3 = object;
     }
   }
   local_40._object = pIVar3;
@@ -240,7 +240,7 @@ Platform::
 Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^,1>
 ::Swap(Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__,1>
        *this,Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__,1>
-             *param_1)
+             *object)
 
 {
   ComPtr<IUnknown> *pCVar1;
@@ -261,7 +261,7 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::S
     (**(code **)(*(longlong *)pIVar4 + 8))();
     pIVar8 = this->_object;
   }
-  pIVar5 = param_1->_object;
+  pIVar5 = object->_object;
   if (pIVar5 != pIVar8) {
     if (pIVar5 != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0) {
       (**(code **)(*(longlong *)pIVar5 + 8))(pIVar5);
@@ -272,21 +272,21 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::S
     }
     this->_object = pIVar5;
   }
-  pIVar8 = param_1->_object;
+  pIVar8 = object->_object;
   if (pIVar4 != pIVar8) {
     if (pIVar4 != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0) {
       (**(code **)(*(longlong *)pIVar4 + 8))(pIVar4);
-      pIVar8 = param_1->_object;
+      pIVar8 = object->_object;
     }
     if (pIVar8 != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0) {
       (**(code **)(*(longlong *)pIVar8 + 0x10))();
     }
-    param_1->_object = pIVar4;
+    object->_object = pIVar4;
   }
   if (pIVar4 != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0) {
     (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
   }
-  pCVar1 = &param_1->_contextCallback;
+  pCVar1 = &object->_contextCallback;
   pCVar2 = &this->_contextCallback;
   pIVar10 = (IUnknown *)0x0;
   pIVar9 = pIVar10;
@@ -309,11 +309,11 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::S
     (**(code **)((longlong)*pIVar10 + 0x10))();
   }
   uVar7 = this->_contextToken;
-  this->_contextToken = param_1->_contextToken;
-  param_1->_contextToken = uVar7;
+  this->_contextToken = object->_contextToken;
+  object->_contextToken = uVar7;
   AVar3 = this->_agileState;
-  this->_agileState = param_1->_agileState;
-  param_1->_agileState = AVar3;
+  this->_agileState = object->_agileState;
+  object->_agileState = AVar3;
   return;
 }
 
@@ -329,16 +329,16 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::S
 {
   IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *This;
   IUnknown *pIVar1;
-  HRESULT HVar2;
+  HRESULT __hrArg;
   ulong64 local_res8;
   
   This = this->_object;
   if (This != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0) {
     this->_object = (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0;
-    HVar2 = CoGetContextToken(&local_res8);
-    if (HVar2 < 0) {
+    __hrArg = CoGetContextToken(&local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (((this->_contextToken == 0) ||
         (pIVar1 = (this->_contextCallback).ptr_, pIVar1 == (IUnknown *)0x0)) ||
@@ -377,12 +377,12 @@ void __cdecl _dynamic_initializer_for__overlappedTasks__(void)
 
 // 14285BAC0  Core_strcpy_truncate<6>  (<external>/workspace/iw8/shared/codware/core/core_string.h:332)
 
-bool __cdecl Core_strcpy_truncate<6>(char (*param_1) [6],char *param_2)
+bool __cdecl Core_strcpy_truncate<6>(char (*dest) [6],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate(*param_1,6,param_2);
+  bVar1 = Core_strcpy_truncate(*dest,6,src);
   return bVar1;
 }
 
@@ -393,7 +393,7 @@ bool __cdecl Core_strcpy_truncate<6>(char (*param_1) [6],char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement0Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement0Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -414,9 +414,9 @@ ulong __cdecl EventWriteAchievement0Unlocked(wchar_t *param_1,_GUID *param_2,int
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -424,19 +424,19 @@ ulong __cdecl EventWriteAchievement0Unlocked(wchar_t *param_1,_GUID *param_2,int
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(ACNA_24574A4BEvents,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -448,7 +448,7 @@ ulong __cdecl EventWriteAchievement0Unlocked(wchar_t *param_1,_GUID *param_2,int
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement10Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement10Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -469,9 +469,9 @@ ulong __cdecl EventWriteAchievement10Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -479,19 +479,19 @@ ulong __cdecl EventWriteAchievement10Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032298,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -589,7 +589,7 @@ GetInviteHandleId(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement11Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement11Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -610,9 +610,9 @@ ulong __cdecl EventWriteAchievement11Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -620,19 +620,19 @@ ulong __cdecl EventWriteAchievement11Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x1450322d0,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -640,16 +640,17 @@ ulong __cdecl EventWriteAchievement11Unlocked(wchar_t *param_1,_GUID *param_2,in
 
 // 14285F030  operator[]  (xb3/xb3_live.cpp:404)
 
-XenonUserData * __thiscall XenonUserDataWrapper::operator[](XenonUserDataWrapper *this,int param_1)
+XenonUserData * __thiscall
+XenonUserDataWrapper::operator[](XenonUserDataWrapper *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return this->m_guardedUserData + param_1;
+  return this->m_guardedUserData + controllerIndex;
 }
 
 
@@ -671,7 +672,7 @@ void __cdecl _dynamic_initializer_for__xenonUserData__(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement12Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement12Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -692,9 +693,9 @@ ulong __cdecl EventWriteAchievement12Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -702,19 +703,19 @@ ulong __cdecl EventWriteAchievement12Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032308,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -738,15 +739,15 @@ void __cdecl _dynamic_initializer_for__s_cachedInviteUserInfo__(void)
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014285c928. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -757,13 +758,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__>_>
-          (AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *param_1)
+          (AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *__objArg)
 
 {
-  if (param_1 != (AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *)0x0) {
+  if (__objArg != (AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014285c938. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -775,15 +776,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
           (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014285c948. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -795,15 +796,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
           (AsyncOperationCompletedHandler<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationCompletedHandler<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014285c958. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -814,13 +815,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__>_>
-          (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *param_1)
+          (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *__objArg)
 
 {
-  if (param_1 != (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *)0x0) {
+  if (__objArg != (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014285c968. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -831,13 +832,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::Xbox:
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__>_>
-          (EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> *param_1)
+          (EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> *__objArg)
 
 {
-  if (param_1 != (EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> *)0x0) {
+  if (__objArg != (EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014285c978. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -848,13 +849,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::Xbox:
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__>_>
-          (EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *param_1)
+          (EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *__objArg)
 
 {
-  if (param_1 != (EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *)0x0) {
+  if (__objArg != (EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014285c988. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -865,13 +866,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::Xbox:
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Networking::Connectivity::NetworkStatusChangedEventHandler>
-          (NetworkStatusChangedEventHandler *param_1)
+          (NetworkStatusChangedEventHandler *__objArg)
 
 {
-  if (param_1 != (NetworkStatusChangedEventHandler *)0x0) {
+  if (__objArg != (NetworkStatusChangedEventHandler *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014285c998. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -880,30 +881,31 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Networking::Connectivity::NetworkStatus
 
 // 14286F050  Live_SetPrivilegeCheckState  (xb3/xb3_live.cpp:439)
 
-void __cdecl Live_SetPrivilegeCheckState(int param_1,int param_2,PrivilegeCheckState param_3)
+void __cdecl
+Live_SetPrivilegeCheckState(int controllerIndex,int privilegeToSet,PrivilegeCheckState state)
 
 {
   uchar *puVar1;
   XenonUserData *pXVar2;
   
-  if (param_2 == 2) {
-    if (7 < (uint)param_1) {
+  if (privilegeToSet == 2) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    puVar1 = &xenonUserData.m_guardedUserData[param_1].privilegeCheckStates;
+    puVar1 = &xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates;
     *puVar1 = *puVar1 & 0xfe;
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
     *puVar1 = *puVar1 & 0xfd;
-    if (param_3 == CHECKING) {
-      if (7 < (uint)param_1) {
+    if (state == CHECKING) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
@@ -911,39 +913,39 @@ void __cdecl Live_SetPrivilegeCheckState(int param_1,int param_2,PrivilegeCheckS
       }
       *puVar1 = *puVar1 | 1;
     }
-    else if (param_3 == CHECKED) {
-      pXVar2 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+    else if (state == CHECKED) {
+      pXVar2 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
       pXVar2->privilegeCheckStates = pXVar2->privilegeCheckStates | 2;
     }
   }
   else {
-    if (param_2 != 8) {
+    if (privilegeToSet != 8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x1d6,
                          ASSERT_TYPE_ASSERT,"",
                          "Live_SetPrivelegeCheckState not setup for this privilege");
     }
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    puVar1 = &xenonUserData.m_guardedUserData[param_1].privilegeCheckStates;
+    puVar1 = &xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates;
     *puVar1 = *puVar1 & 0xfb;
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
     *puVar1 = *puVar1 & 0xf7;
-    if (param_3 == CHECKING) {
-      pXVar2 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+    if (state == CHECKING) {
+      pXVar2 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
       pXVar2->privilegeCheckStates = pXVar2->privilegeCheckStates | 4;
     }
-    else if (param_3 == CHECKED) {
-      pXVar2 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+    else if (state == CHECKED) {
+      pXVar2 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
       pXVar2->privilegeCheckStates = pXVar2->privilegeCheckStates | 8;
     }
   }
@@ -957,7 +959,7 @@ void __cdecl Live_SetPrivilegeCheckState(int param_1,int param_2,PrivilegeCheckS
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement13Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement13Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -978,9 +980,9 @@ ulong __cdecl EventWriteAchievement13Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -988,19 +990,19 @@ ulong __cdecl EventWriteAchievement13Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032340,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -1012,7 +1014,7 @@ ulong __cdecl EventWriteAchievement13Unlocked(wchar_t *param_1,_GUID *param_2,in
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement14Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement14Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -1033,9 +1035,9 @@ ulong __cdecl EventWriteAchievement14Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -1043,19 +1045,19 @@ ulong __cdecl EventWriteAchievement14Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032378,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -1063,26 +1065,26 @@ ulong __cdecl EventWriteAchievement14Unlocked(wchar_t *param_1,_GUID *param_2,in
 
 // 14286A490  Live_GetPrivilegeCheckState  (xb3/xb3_live.cpp:475)
 
-PrivilegeCheckState __cdecl Live_GetPrivilegeCheckState(int param_1,int param_2)
+PrivilegeCheckState __cdecl Live_GetPrivilegeCheckState(int controllerIndex,int privilegeToGet)
 
 {
   uchar *puVar1;
   byte bVar2;
   PrivilegeCheckState PVar3;
-  char *pcVar4;
-  int iVar5;
-  byte bVar6;
+  char *fmt;
+  int line;
+  byte bVar4;
   
-  if (param_2 == 2) {
-    if (7 < (uint)param_1) {
+  if (privilegeToGet == 2) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    puVar1 = &xenonUserData.m_guardedUserData[param_1].privilegeCheckStates;
-    bVar6 = *puVar1 & 1;
-    if (7 < (uint)param_1) {
+    puVar1 = &xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates;
+    bVar4 = *puVar1 & 1;
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
@@ -1091,20 +1093,20 @@ PrivilegeCheckState __cdecl Live_GetPrivilegeCheckState(int param_1,int param_2)
     bVar2 = *puVar1 & 2;
   }
   else {
-    if (param_2 != 8) {
-      pcVar4 = "Live_GetPrivilegeCheckState not setup for this privilege";
-      iVar5 = 0x1f0;
+    if (privilegeToGet != 8) {
+      fmt = "Live_GetPrivilegeCheckState not setup for this privilege";
+      line = 0x1f0;
       goto LAB_14286a616;
     }
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    puVar1 = &xenonUserData.m_guardedUserData[param_1].privilegeCheckStates;
-    bVar6 = *puVar1 & 4;
-    if (7 < (uint)param_1) {
+    puVar1 = &xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates;
+    bVar4 = *puVar1 & 4;
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
@@ -1112,7 +1114,7 @@ PrivilegeCheckState __cdecl Live_GetPrivilegeCheckState(int param_1,int param_2)
     }
     bVar2 = *puVar1 & 8;
   }
-  if (bVar6 == 0) {
+  if (bVar4 == 0) {
     if (bVar2 == 0) {
       PVar3 = NOT_CHECKED;
     }
@@ -1122,12 +1124,12 @@ PrivilegeCheckState __cdecl Live_GetPrivilegeCheckState(int param_1,int param_2)
   }
   else {
     if (bVar2 != 0) {
-      pcVar4 = "Both checking and checked cannot be true";
-      iVar5 = 0x201;
+      fmt = "Both checking and checked cannot be true";
+      line = 0x201;
 LAB_14286a616:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",iVar5,
-                         ASSERT_TYPE_ASSERT,"",pcVar4);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",line,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
     PVar3 = CHECKING;
   }
@@ -1141,7 +1143,7 @@ LAB_14286a616:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement15Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement15Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -1162,9 +1164,9 @@ ulong __cdecl EventWriteAchievement15Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -1172,19 +1174,19 @@ ulong __cdecl EventWriteAchievement15Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x1450323b0,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -1196,7 +1198,7 @@ ulong __cdecl EventWriteAchievement15Unlocked(wchar_t *param_1,_GUID *param_2,in
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement16Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement16Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -1217,9 +1219,9 @@ ulong __cdecl EventWriteAchievement16Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -1227,19 +1229,19 @@ ulong __cdecl EventWriteAchievement16Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x1450323e8,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -1250,7 +1252,7 @@ ulong __cdecl EventWriteAchievement16Unlocked(wchar_t *param_1,_GUID *param_2,in
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1275,14 +1277,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar6[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar6;
     if (puVar4 != (undefined8 *)0x0) {
       puVar7 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar6);
       ppuVar6[7] = puVar7;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar8 = get_ambient_scheduler();
     plVar9 = (longlong *)0x0;
     if (*(longlong *)&psVar8->field_0x8 != 0) {
@@ -1327,16 +1329,16 @@ Concurrency::details::_ScheduleFuncWithAutoInline
 
 // 1428745A0  ResetAllPrivilegeStates  (xb3/xb3_live.cpp:521)
 
-void __cdecl ResetAllPrivilegeStates(int param_1)
+void __cdecl ResetAllPrivilegeStates(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[param_1].privilegeCheckStates = '\0';
+  xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates = '\0';
   return;
 }
 
@@ -1347,7 +1349,7 @@ void __cdecl ResetAllPrivilegeStates(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement17Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement17Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -1368,9 +1370,9 @@ ulong __cdecl EventWriteAchievement17Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -1378,19 +1380,19 @@ ulong __cdecl EventWriteAchievement17Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032420,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -1401,334 +1403,334 @@ ulong __cdecl EventWriteAchievement17Unlocked(wchar_t *param_1,_GUID *param_2,in
 void __cdecl ResetXenonUserData(void)
 
 {
-  XUID XVar1;
-  char *pcVar2;
-  uint *puVar3;
-  uint uVar4;
+  XUID xuid;
+  char *pcVar1;
+  uint *puVar2;
+  uint uVar3;
   
-  uVar4 = 0;
-  puVar3 = &xenonUserData.m_guardedUserData[0].gamertagSuffix;
-  pcVar2 = xenonUserData.m_guardedUserData[0].platformGamertag;
+  uVar3 = 0;
+  puVar2 = &xenonUserData.m_guardedUserData[0].gamertagSuffix;
+  pcVar1 = xenonUserData.m_guardedUserData[0].platformGamertag;
   while( true ) {
-    if (7 < uVar4) {
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    ((XenonUserData *)(puVar3 + -10))->signinState = 0;
-    if (7 < uVar4) {
+    ((XenonUserData *)(puVar2 + -10))->signinState = 0;
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    pcVar2[-0x2c] = '\0';
-    pcVar2[-0x2b] = '\0';
-    pcVar2[-0x2a] = '\0';
-    pcVar2[-0x29] = '\0';
-    pcVar2[-0x28] = '\0';
-    pcVar2[-0x27] = '\0';
-    pcVar2[-0x26] = '\0';
-    pcVar2[-0x25] = '\0';
-    pcVar2[-0x24] = '\0';
-    pcVar2[-0x23] = '\0';
-    pcVar2[-0x22] = '\0';
-    pcVar2[-0x21] = '\0';
-    pcVar2[-0x20] = '\0';
-    pcVar2[-0x1f] = '\0';
-    pcVar2[-0x1e] = '\0';
-    pcVar2[-0x1d] = '\0';
-    pcVar2[-0x1c] = '\0';
-    pcVar2[-0x1b] = '\0';
-    pcVar2[-0x1a] = '\0';
-    pcVar2[-0x19] = '\0';
-    pcVar2[-0x18] = '\0';
-    pcVar2[-0x17] = '\0';
-    pcVar2[-0x16] = '\0';
-    pcVar2[-0x15] = '\0';
-    pcVar2[-0x14] = '\0';
-    pcVar2[-0x13] = '\0';
-    pcVar2[-0x12] = '\0';
-    pcVar2[-0x11] = '\0';
-    pcVar2[-0x10] = '\0';
-    pcVar2[-0xf] = '\0';
-    pcVar2[-0xe] = '\0';
-    pcVar2[-0xd] = '\0';
-    pcVar2[-0xc] = '\0';
-    pcVar2[-0xb] = '\0';
-    pcVar2[-10] = '\0';
-    pcVar2[-9] = '\0';
-    if (7 < uVar4) {
+    pcVar1[-0x2c] = '\0';
+    pcVar1[-0x2b] = '\0';
+    pcVar1[-0x2a] = '\0';
+    pcVar1[-0x29] = '\0';
+    pcVar1[-0x28] = '\0';
+    pcVar1[-0x27] = '\0';
+    pcVar1[-0x26] = '\0';
+    pcVar1[-0x25] = '\0';
+    pcVar1[-0x24] = '\0';
+    pcVar1[-0x23] = '\0';
+    pcVar1[-0x22] = '\0';
+    pcVar1[-0x21] = '\0';
+    pcVar1[-0x20] = '\0';
+    pcVar1[-0x1f] = '\0';
+    pcVar1[-0x1e] = '\0';
+    pcVar1[-0x1d] = '\0';
+    pcVar1[-0x1c] = '\0';
+    pcVar1[-0x1b] = '\0';
+    pcVar1[-0x1a] = '\0';
+    pcVar1[-0x19] = '\0';
+    pcVar1[-0x18] = '\0';
+    pcVar1[-0x17] = '\0';
+    pcVar1[-0x16] = '\0';
+    pcVar1[-0x15] = '\0';
+    pcVar1[-0x14] = '\0';
+    pcVar1[-0x13] = '\0';
+    pcVar1[-0x12] = '\0';
+    pcVar1[-0x11] = '\0';
+    pcVar1[-0x10] = '\0';
+    pcVar1[-0xf] = '\0';
+    pcVar1[-0xe] = '\0';
+    pcVar1[-0xd] = '\0';
+    pcVar1[-0xc] = '\0';
+    pcVar1[-0xb] = '\0';
+    pcVar1[-10] = '\0';
+    pcVar1[-9] = '\0';
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    pcVar2[0] = '\0';
-    pcVar2[1] = '\0';
-    pcVar2[2] = '\0';
-    pcVar2[3] = '\0';
-    pcVar2[4] = '\0';
-    pcVar2[5] = '\0';
-    pcVar2[6] = '\0';
-    pcVar2[7] = '\0';
-    pcVar2[8] = '\0';
-    pcVar2[9] = '\0';
-    pcVar2[10] = '\0';
-    pcVar2[0xb] = '\0';
-    pcVar2[0xc] = '\0';
-    pcVar2[0xd] = '\0';
-    pcVar2[0xe] = '\0';
-    pcVar2[0xf] = '\0';
-    pcVar2[0x10] = '\0';
-    pcVar2[0x11] = '\0';
-    pcVar2[0x12] = '\0';
-    pcVar2[0x13] = '\0';
-    pcVar2[0x14] = '\0';
-    pcVar2[0x15] = '\0';
-    pcVar2[0x16] = '\0';
-    pcVar2[0x17] = '\0';
-    pcVar2[0x18] = '\0';
-    pcVar2[0x19] = '\0';
-    pcVar2[0x1a] = '\0';
-    pcVar2[0x1b] = '\0';
-    pcVar2[0x1c] = '\0';
-    pcVar2[0x1d] = '\0';
-    pcVar2[0x1e] = '\0';
-    pcVar2[0x1f] = '\0';
-    pcVar2[0x20] = '\0';
-    pcVar2[0x21] = '\0';
-    pcVar2[0x22] = '\0';
-    pcVar2[0x23] = '\0';
-    if (7 < uVar4) {
+    pcVar1[0] = '\0';
+    pcVar1[1] = '\0';
+    pcVar1[2] = '\0';
+    pcVar1[3] = '\0';
+    pcVar1[4] = '\0';
+    pcVar1[5] = '\0';
+    pcVar1[6] = '\0';
+    pcVar1[7] = '\0';
+    pcVar1[8] = '\0';
+    pcVar1[9] = '\0';
+    pcVar1[10] = '\0';
+    pcVar1[0xb] = '\0';
+    pcVar1[0xc] = '\0';
+    pcVar1[0xd] = '\0';
+    pcVar1[0xe] = '\0';
+    pcVar1[0xf] = '\0';
+    pcVar1[0x10] = '\0';
+    pcVar1[0x11] = '\0';
+    pcVar1[0x12] = '\0';
+    pcVar1[0x13] = '\0';
+    pcVar1[0x14] = '\0';
+    pcVar1[0x15] = '\0';
+    pcVar1[0x16] = '\0';
+    pcVar1[0x17] = '\0';
+    pcVar1[0x18] = '\0';
+    pcVar1[0x19] = '\0';
+    pcVar1[0x1a] = '\0';
+    pcVar1[0x1b] = '\0';
+    pcVar1[0x1c] = '\0';
+    pcVar1[0x1d] = '\0';
+    pcVar1[0x1e] = '\0';
+    pcVar1[0x1f] = '\0';
+    pcVar1[0x20] = '\0';
+    pcVar1[0x21] = '\0';
+    pcVar1[0x22] = '\0';
+    pcVar1[0x23] = '\0';
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    pcVar2[0x24] = '\0';
-    pcVar2[0x25] = '\0';
-    pcVar2[0x26] = '\0';
-    pcVar2[0x27] = '\0';
-    pcVar2[0x28] = '\0';
-    pcVar2[0x29] = '\0';
-    pcVar2[0x2a] = '\0';
-    pcVar2[0x2b] = '\0';
-    pcVar2[0x2c] = '\0';
-    pcVar2[0x2d] = '\0';
-    pcVar2[0x2e] = '\0';
-    pcVar2[0x2f] = '\0';
-    pcVar2[0x30] = '\0';
-    pcVar2[0x31] = '\0';
-    pcVar2[0x32] = '\0';
-    pcVar2[0x33] = '\0';
-    pcVar2[0x34] = '\0';
-    pcVar2[0x35] = '\0';
-    pcVar2[0x36] = '\0';
-    pcVar2[0x37] = '\0';
-    pcVar2[0x38] = '\0';
-    pcVar2[0x39] = '\0';
-    pcVar2[0x3a] = '\0';
-    pcVar2[0x3b] = '\0';
-    pcVar2[0x3c] = '\0';
-    pcVar2[0x3d] = '\0';
-    pcVar2[0x3e] = '\0';
-    pcVar2[0x3f] = '\0';
-    pcVar2[0x40] = '\0';
-    pcVar2[0x41] = '\0';
-    pcVar2[0x42] = '\0';
-    pcVar2[0x43] = '\0';
-    pcVar2[0x44] = '\0';
-    pcVar2[0x45] = '\0';
-    pcVar2[0x46] = '\0';
-    pcVar2[0x47] = '\0';
-    pcVar2[0x48] = '\0';
-    pcVar2[0x49] = '\0';
-    pcVar2[0x4a] = '\0';
-    pcVar2[0x4b] = '\0';
-    pcVar2[0x4c] = '\0';
-    pcVar2[0x4d] = '\0';
-    pcVar2[0x4e] = '\0';
-    pcVar2[0x4f] = '\0';
-    pcVar2[0x50] = '\0';
-    pcVar2[0x51] = '\0';
-    pcVar2[0x52] = '\0';
-    pcVar2[0x53] = '\0';
-    pcVar2[0x54] = '\0';
-    pcVar2[0x55] = '\0';
-    pcVar2[0x56] = '\0';
-    pcVar2[0x57] = '\0';
-    pcVar2[0x58] = '\0';
-    pcVar2[0x59] = '\0';
-    pcVar2[0x5a] = '\0';
-    pcVar2[0x5b] = '\0';
-    pcVar2[0x5c] = '\0';
-    pcVar2[0x5d] = '\0';
-    pcVar2[0x5e] = '\0';
-    pcVar2[0x5f] = '\0';
-    pcVar2[0x60] = '\0';
-    pcVar2[0x61] = '\0';
-    pcVar2[0x62] = '\0';
-    pcVar2[99] = '\0';
-    if (7 < uVar4) {
+    pcVar1[0x24] = '\0';
+    pcVar1[0x25] = '\0';
+    pcVar1[0x26] = '\0';
+    pcVar1[0x27] = '\0';
+    pcVar1[0x28] = '\0';
+    pcVar1[0x29] = '\0';
+    pcVar1[0x2a] = '\0';
+    pcVar1[0x2b] = '\0';
+    pcVar1[0x2c] = '\0';
+    pcVar1[0x2d] = '\0';
+    pcVar1[0x2e] = '\0';
+    pcVar1[0x2f] = '\0';
+    pcVar1[0x30] = '\0';
+    pcVar1[0x31] = '\0';
+    pcVar1[0x32] = '\0';
+    pcVar1[0x33] = '\0';
+    pcVar1[0x34] = '\0';
+    pcVar1[0x35] = '\0';
+    pcVar1[0x36] = '\0';
+    pcVar1[0x37] = '\0';
+    pcVar1[0x38] = '\0';
+    pcVar1[0x39] = '\0';
+    pcVar1[0x3a] = '\0';
+    pcVar1[0x3b] = '\0';
+    pcVar1[0x3c] = '\0';
+    pcVar1[0x3d] = '\0';
+    pcVar1[0x3e] = '\0';
+    pcVar1[0x3f] = '\0';
+    pcVar1[0x40] = '\0';
+    pcVar1[0x41] = '\0';
+    pcVar1[0x42] = '\0';
+    pcVar1[0x43] = '\0';
+    pcVar1[0x44] = '\0';
+    pcVar1[0x45] = '\0';
+    pcVar1[0x46] = '\0';
+    pcVar1[0x47] = '\0';
+    pcVar1[0x48] = '\0';
+    pcVar1[0x49] = '\0';
+    pcVar1[0x4a] = '\0';
+    pcVar1[0x4b] = '\0';
+    pcVar1[0x4c] = '\0';
+    pcVar1[0x4d] = '\0';
+    pcVar1[0x4e] = '\0';
+    pcVar1[0x4f] = '\0';
+    pcVar1[0x50] = '\0';
+    pcVar1[0x51] = '\0';
+    pcVar1[0x52] = '\0';
+    pcVar1[0x53] = '\0';
+    pcVar1[0x54] = '\0';
+    pcVar1[0x55] = '\0';
+    pcVar1[0x56] = '\0';
+    pcVar1[0x57] = '\0';
+    pcVar1[0x58] = '\0';
+    pcVar1[0x59] = '\0';
+    pcVar1[0x5a] = '\0';
+    pcVar1[0x5b] = '\0';
+    pcVar1[0x5c] = '\0';
+    pcVar1[0x5d] = '\0';
+    pcVar1[0x5e] = '\0';
+    pcVar1[0x5f] = '\0';
+    pcVar1[0x60] = '\0';
+    pcVar1[0x61] = '\0';
+    pcVar1[0x62] = '\0';
+    pcVar1[99] = '\0';
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    *puVar3 = 0;
-    if (7 < uVar4) {
+    *puVar2 = 0;
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    puVar3[1] = 0;
-    XVar1 = XUID::NullXUID();
-    if (7 < uVar4) {
+    puVar2[1] = 0;
+    xuid = XUID::NullXUID();
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    XUID::operator=((XUID *)(pcVar2 + 0x68),(XUID *)XVar1.m_id);
-    if (7 < uVar4) {
+    XUID::operator=((XUID *)(pcVar1 + 0x68),(XUID *)xuid.m_id);
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    *(ulong64 *)(puVar3 + 0x24) = 0;
-    if (7 < uVar4) {
+    *(ulong64 *)(puVar2 + 0x24) = 0;
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    pcVar2[0x70] = '\0';
-    pcVar2[0x71] = '\0';
-    pcVar2[0x72] = '\0';
-    pcVar2[0x73] = '\0';
-    pcVar2[0x74] = '\0';
-    pcVar2[0x75] = '\0';
-    pcVar2[0x76] = '\0';
-    pcVar2[0x77] = '\0';
-    pcVar2[0x78] = '\0';
-    pcVar2[0x79] = '\0';
-    pcVar2[0x7a] = '\0';
-    pcVar2[0x7b] = '\0';
-    pcVar2[0x7c] = '\0';
-    pcVar2[0x7d] = '\0';
-    pcVar2[0x7e] = '\0';
-    pcVar2[0x7f] = '\0';
-    pcVar2[0x80] = '\0';
-    pcVar2[0x81] = '\0';
-    pcVar2[0x82] = '\0';
-    pcVar2[0x83] = '\0';
-    pcVar2[0x84] = '\0';
-    if (7 < uVar4) {
+    pcVar1[0x70] = '\0';
+    pcVar1[0x71] = '\0';
+    pcVar1[0x72] = '\0';
+    pcVar1[0x73] = '\0';
+    pcVar1[0x74] = '\0';
+    pcVar1[0x75] = '\0';
+    pcVar1[0x76] = '\0';
+    pcVar1[0x77] = '\0';
+    pcVar1[0x78] = '\0';
+    pcVar1[0x79] = '\0';
+    pcVar1[0x7a] = '\0';
+    pcVar1[0x7b] = '\0';
+    pcVar1[0x7c] = '\0';
+    pcVar1[0x7d] = '\0';
+    pcVar1[0x7e] = '\0';
+    pcVar1[0x7f] = '\0';
+    pcVar1[0x80] = '\0';
+    pcVar1[0x81] = '\0';
+    pcVar1[0x82] = '\0';
+    pcVar1[0x83] = '\0';
+    pcVar1[0x84] = '\0';
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    pcVar2[0x90] = '\0';
-    pcVar2[0x91] = '\0';
-    pcVar2[0x92] = '\0';
-    pcVar2[0x93] = '\0';
-    pcVar2[0x94] = '\0';
-    pcVar2[0x95] = '\0';
-    pcVar2[0x96] = '\0';
-    pcVar2[0x97] = '\0';
-    pcVar2[0x98] = '\0';
-    pcVar2[0x99] = '\0';
-    pcVar2[0x9a] = '\0';
-    pcVar2[0x9b] = '\0';
-    pcVar2[0x9c] = '\0';
-    pcVar2[0x9d] = '\0';
-    pcVar2[0x9e] = '\0';
-    pcVar2[0x9f] = '\0';
-    pcVar2[0xa0] = '\0';
-    pcVar2[0xa1] = '\0';
-    pcVar2[0xa2] = '\0';
-    pcVar2[0xa3] = '\0';
-    pcVar2[0xa4] = '\0';
-    if (7 < uVar4) {
+    pcVar1[0x90] = '\0';
+    pcVar1[0x91] = '\0';
+    pcVar1[0x92] = '\0';
+    pcVar1[0x93] = '\0';
+    pcVar1[0x94] = '\0';
+    pcVar1[0x95] = '\0';
+    pcVar1[0x96] = '\0';
+    pcVar1[0x97] = '\0';
+    pcVar1[0x98] = '\0';
+    pcVar1[0x99] = '\0';
+    pcVar1[0x9a] = '\0';
+    pcVar1[0x9b] = '\0';
+    pcVar1[0x9c] = '\0';
+    pcVar1[0x9d] = '\0';
+    pcVar1[0x9e] = '\0';
+    pcVar1[0x9f] = '\0';
+    pcVar1[0xa0] = '\0';
+    pcVar1[0xa1] = '\0';
+    pcVar1[0xa2] = '\0';
+    pcVar1[0xa3] = '\0';
+    pcVar1[0xa4] = '\0';
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    *(bool *)((longlong)puVar3 + 0xad) = false;
-    if (7 < uVar4) {
+    *(bool *)((longlong)puVar2 + 0xad) = false;
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    *(uchar *)(puVar3 + 0x2e) = '\0';
-    if (7 < uVar4) {
+    *(uchar *)(puVar2 + 0x2e) = '\0';
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    puVar3[0x2c] = TALK_TO_EVERYONE;
-    if (7 < uVar4) {
+    puVar2[0x2c] = TALK_TO_EVERYONE;
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    if (*(XboxLiveContext **)(puVar3 + 0x30) != (XboxLiveContext *)0x0) {
-      (**(code **)(*(longlong *)*(XboxLiveContext **)(puVar3 + 0x30) + 0x10))();
-      *(XboxLiveContext **)(puVar3 + 0x30) = (XboxLiveContext *)0x0;
+    if (*(XboxLiveContext **)(puVar2 + 0x30) != (XboxLiveContext *)0x0) {
+      (**(code **)(*(longlong *)*(XboxLiveContext **)(puVar2 + 0x30) + 0x10))();
+      *(XboxLiveContext **)(puVar2 + 0x30) = (XboxLiveContext *)0x0;
     }
-    if (7 < uVar4) {
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    if (*(User **)(puVar3 + 0x32) != (User *)0x0) {
-      (**(code **)(*(longlong *)*(User **)(puVar3 + 0x32) + 0x10))();
-      *(User **)(puVar3 + 0x32) = (User *)0x0;
+    if (*(User **)(puVar2 + 0x32) != (User *)0x0) {
+      (**(code **)(*(longlong *)*(User **)(puVar2 + 0x32) + 0x10))();
+      *(User **)(puVar2 + 0x32) = (User *)0x0;
     }
-    if (7 < uVar4) break;
-    *(bool *)(puVar3 + 0x35) = false;
-    if (7 < uVar4) {
+    if (7 < uVar3) break;
+    *(bool *)(puVar2 + 0x35) = false;
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    ((MicrosoftReputationValues *)(puVar3 + 0x34))->overallReputationIsBad = false;
-    if (7 < uVar4) {
+    ((MicrosoftReputationValues *)(puVar2 + 0x34))->overallReputationIsBad = false;
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    *(bool *)((longlong)puVar3 + 0xd1) = false;
-    if (7 < uVar4) {
+    *(bool *)((longlong)puVar2 + 0xd1) = false;
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    *(bool *)((longlong)puVar3 + 0xd2) = false;
-    if (7 < uVar4) {
+    *(bool *)((longlong)puVar2 + 0xd2) = false;
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    *(bool *)((longlong)puVar3 + 0xd3) = false;
-    uVar4 = uVar4 + 1;
-    puVar3 = puVar3 + 0x40;
-    pcVar2 = pcVar2 + 0x100;
-    if (7 < (int)uVar4) {
+    *(bool *)((longlong)puVar2 + 0xd3) = false;
+    uVar3 = uVar3 + 1;
+    puVar2 = puVar2 + 0x40;
+    pcVar1 = pcVar1 + 0x100;
+    if (7 < (int)uVar3) {
       return;
     }
   }
@@ -1745,7 +1747,7 @@ void __cdecl ResetXenonUserData(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement18Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement18Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -1766,9 +1768,9 @@ ulong __cdecl EventWriteAchievement18Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -1776,19 +1778,19 @@ ulong __cdecl EventWriteAchievement18Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032458,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -1810,7 +1812,7 @@ bool __cdecl Live_ShouldPerformXboxPermissionsCheck_InSaveGameThread(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement19Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement19Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -1831,9 +1833,9 @@ ulong __cdecl EventWriteAchievement19Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -1841,19 +1843,19 @@ ulong __cdecl EventWriteAchievement19Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032490,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -1871,149 +1873,149 @@ void __cdecl Live_PerformXboxPermissionsCheck_InSaveGameThread(void)
   PrivilegeCheckState PVar2;
   User *pUVar3;
   XenonUserData *pXVar4;
-  uint uVar5;
-  uchar *puVar6;
+  uint controllerIndex;
+  uchar *puVar5;
   
   s_performXboxPermissionsCheck = false;
-  puVar6 = &xenonUserData.m_guardedUserData[0].privilegeCheckStates;
-  uVar5 = 0;
+  puVar5 = &xenonUserData.m_guardedUserData[0].privilegeCheckStates;
+  controllerIndex = 0;
   do {
     bVar1 = Com_FrontEnd_IsInFrontEnd();
     if ((((bVar1) && (2 < (int)g_NetworkConnectivityLevel)) && (s_hasNetworkConnection != false)) &&
-       (pUVar3 = GetUserFromControllerIndex(uVar5), pUVar3 != (User *)0x0)) {
+       (pUVar3 = GetUserFromControllerIndex(controllerIndex), pUVar3 != (User *)0x0)) {
       (**(code **)(*(longlong *)pUVar3 + 0x10))(pUVar3);
-      bVar1 = Live_DoesUserHavePrivilegeInArray(uVar5,0xfc);
+      bVar1 = Live_DoesUserHavePrivilegeInArray(controllerIndex,0xfc);
       if (bVar1) {
-        if (7 < uVar5) {
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        puVar6[-1] = puVar6[-1] | 1;
+        puVar5[-1] = puVar5[-1] | 1;
       }
       else {
-        if (7 < uVar5) {
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        puVar6[-1] = puVar6[-1] & 0xfe;
+        puVar5[-1] = puVar5[-1] & 0xfe;
       }
-      bVar1 = Live_DoesUserHavePrivilegeInArray(uVar5,0xdc);
+      bVar1 = Live_DoesUserHavePrivilegeInArray(controllerIndex,0xdc);
       if (bVar1) {
-        if (7 < uVar5) {
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        puVar6[-1] = puVar6[-1] | 4;
+        puVar5[-1] = puVar5[-1] | 4;
       }
       else {
-        if (7 < uVar5) {
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        puVar6[-1] = puVar6[-1] & 0xfb;
+        puVar5[-1] = puVar5[-1] & 0xfb;
       }
-      bVar1 = Live_DoesUserHavePrivilegeInArray(uVar5,0xb9);
+      bVar1 = Live_DoesUserHavePrivilegeInArray(controllerIndex,0xb9);
       if (bVar1) {
-        if (7 < uVar5) {
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        puVar6[-1] = puVar6[-1] | 0x10;
+        puVar5[-1] = puVar5[-1] | 0x10;
       }
       else {
-        if (7 < uVar5) {
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        puVar6[-1] = puVar6[-1] & 0xef;
+        puVar5[-1] = puVar5[-1] & 0xef;
       }
-      PVar2 = Live_GetPrivilegeCheckState(uVar5,2);
+      PVar2 = Live_GetPrivilegeCheckState(controllerIndex,2);
       if (PVar2 != CHECKING) {
-        bVar1 = Live_DoesUserHavePrivilegeInArray(uVar5,0xfe);
+        bVar1 = Live_DoesUserHavePrivilegeInArray(controllerIndex,0xfe);
         if (bVar1) {
-          pXVar4 = XenonUserDataWrapper::operator[](&xenonUserData,uVar5);
+          pXVar4 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
           pXVar4->userPrivileges = pXVar4->userPrivileges | 2;
-          if (7 < uVar5) {
+          if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
                                "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
           }
-          *puVar6 = *puVar6 & 0xfe;
-          if (7 < uVar5) {
+          *puVar5 = *puVar5 & 0xfe;
+          if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
                                "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
           }
-          *puVar6 = *puVar6 & 0xfd;
-          pXVar4 = XenonUserDataWrapper::operator[](&xenonUserData,uVar5);
+          *puVar5 = *puVar5 & 0xfd;
+          pXVar4 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
           pXVar4->privilegeCheckStates = pXVar4->privilegeCheckStates | 2;
         }
         else {
-          Live_StartAsyncOnlinePrivilegeCheck(uVar5);
-          Live_SetPrivilegeCheckState(uVar5,2,CHECKING);
+          Live_StartAsyncOnlinePrivilegeCheck(controllerIndex);
+          Live_SetPrivilegeCheckState(controllerIndex,2,CHECKING);
         }
       }
-      PVar2 = Live_GetPrivilegeCheckState(uVar5,8);
+      PVar2 = Live_GetPrivilegeCheckState(controllerIndex,8);
       if (PVar2 != CHECKING) {
-        bVar1 = Live_DoesUserHavePrivilegeInArray(uVar5,0xf7);
+        bVar1 = Live_DoesUserHavePrivilegeInArray(controllerIndex,0xf7);
         if (bVar1) {
-          pXVar4 = XenonUserDataWrapper::operator[](&xenonUserData,uVar5);
+          pXVar4 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
           pXVar4->userPrivileges = pXVar4->userPrivileges | 8;
-          if (7 < uVar5) {
+          if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
                                "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
           }
-          *puVar6 = *puVar6 & 0xfb;
-          if (7 < uVar5) {
+          *puVar5 = *puVar5 & 0xfb;
+          if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
                                "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
           }
-          *puVar6 = *puVar6 & 0xf7;
-          pXVar4 = XenonUserDataWrapper::operator[](&xenonUserData,uVar5);
+          *puVar5 = *puVar5 & 0xf7;
+          pXVar4 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
           pXVar4->privilegeCheckStates = pXVar4->privilegeCheckStates | 8;
         }
         else {
-          Live_StartAsyncUGCPrivilegeCheck(uVar5);
-          if (7 < uVar5) {
+          Live_StartAsyncUGCPrivilegeCheck(controllerIndex);
+          if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
                                "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
           }
-          *puVar6 = *puVar6 & 0xfb;
-          if (7 < uVar5) {
+          *puVar5 = *puVar5 & 0xfb;
+          if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
                                "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
           }
-          *puVar6 = *puVar6 & 0xf7;
-          pXVar4 = XenonUserDataWrapper::operator[](&xenonUserData,uVar5);
+          *puVar5 = *puVar5 & 0xf7;
+          pXVar4 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
           pXVar4->privilegeCheckStates = pXVar4->privilegeCheckStates | 4;
         }
       }
     }
-    uVar5 = uVar5 + 1;
-    puVar6 = puVar6 + 0x100;
-    if (7 < (int)uVar5) {
+    controllerIndex = controllerIndex + 1;
+    puVar5 = puVar5 + 0x100;
+    if (7 < (int)controllerIndex) {
       return;
     }
   } while( true );
@@ -2022,22 +2024,22 @@ void __cdecl Live_PerformXboxPermissionsCheck_InSaveGameThread(void)
 
 // 142868100  Live_GamertagForUser  (xb3/xb3_live.cpp:580)
 
-String * __cdecl Live_GamertagForUser(User *param_1)
+String * __cdecl Live_GamertagForUser(User *user)
 
 {
   longlong *this;
-  int iVar1;
-  String *pSVar2;
+  int __hrArg;
+  String *pSVar1;
   undefined8 in_R8;
   undefined8 in_R9;
   longlong *local_res8;
   longlong *local_res10;
   
   local_res8 = (longlong *)0x0;
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x48))
-                    (param_1,&local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)user + 0x48))(user,&local_res8,in_R8,in_R9,0xfffffffffffffffe)
+  ;
   this = local_res8;
-  if (-1 < iVar1) {
+  if (-1 < __hrArg) {
     if (local_res8 != (longlong *)0x0) {
       (**(code **)(*local_res8 + 8))();
     }
@@ -2045,16 +2047,16 @@ String * __cdecl Live_GamertagForUser(User *param_1)
       (**(code **)(*local_res8 + 0x10))();
     }
     local_res10 = this;
-    pSVar2 = Windows::Xbox::System::IUserDisplayInfo::Gamertag::get(this);
+    pSVar1 = Windows::Xbox::System::IUserDisplayInfo::Gamertag::get(this);
     local_res10 = (longlong *)0x0;
     __Platform_WindowsDeleteString(0);
     if (this != (longlong *)0x0) {
       (**(code **)(*this + 0x10))(this);
     }
-    return pSVar2;
+    return pSVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -2064,7 +2066,7 @@ String * __cdecl Live_GamertagForUser(User *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement1Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement1Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -2085,9 +2087,9 @@ ulong __cdecl EventWriteAchievement1Unlocked(wchar_t *param_1,_GUID *param_2,int
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -2095,19 +2097,19 @@ ulong __cdecl EventWriteAchievement1Unlocked(wchar_t *param_1,_GUID *param_2,int
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x1450324c8,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -2118,30 +2120,30 @@ ulong __cdecl EventWriteAchievement1Unlocked(wchar_t *param_1,_GUID *param_2,int
 NetworkConnectivityLevel __cdecl Live_GetNetworkConnectivityLevel(void)
 
 {
-  int iVar1;
-  ConnectionProfile *pCVar2;
-  NetworkConnectivityLevel NVar3;
+  int __hrArg;
+  ConnectionProfile *pCVar1;
+  NetworkConnectivityLevel NVar2;
   undefined8 local_res8;
   ConnectionProfile *local_res10;
   
-  pCVar2 = Windows::Networking::Connectivity::NetworkInformation::GetInternetConnectionProfile();
-  NVar3 = None;
+  pCVar1 = Windows::Networking::Connectivity::NetworkInformation::GetInternetConnectionProfile();
+  NVar2 = None;
   local_res8 = 0;
-  local_res10 = pCVar2;
-  if (pCVar2 != (ConnectionProfile *)0x0) {
+  local_res10 = pCVar1;
+  if (pCVar1 != (ConnectionProfile *)0x0) {
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)pCVar2 + 0x38))(pCVar2,&local_res8);
-    if (iVar1 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pCVar1 + 0x38))(pCVar1,&local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
-    NVar3 = (NetworkConnectivityLevel)local_res8;
+    NVar2 = (NetworkConnectivityLevel)local_res8;
     Com_Printf(0x10,"Live_GetNetworkConnectivityLevel detected status = %d\n");
   }
-  if (pCVar2 != (ConnectionProfile *)0x0) {
-    (**(code **)(*(longlong *)pCVar2 + 0x10))(pCVar2);
+  if (pCVar1 != (ConnectionProfile *)0x0) {
+    (**(code **)(*(longlong *)pCVar1 + 0x10))(pCVar1);
   }
-  return NVar3;
+  return NVar2;
 }
 
 
@@ -2151,7 +2153,7 @@ NetworkConnectivityLevel __cdecl Live_GetNetworkConnectivityLevel(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement20Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement20Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -2172,9 +2174,9 @@ ulong __cdecl EventWriteAchievement20Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -2182,19 +2184,19 @@ ulong __cdecl EventWriteAchievement20Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032500,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -2202,7 +2204,7 @@ ulong __cdecl EventWriteAchievement20Unlocked(wchar_t *param_1,_GUID *param_2,in
 
 // 14287B390  __abi_winrt_ptr_dispose_dtor  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:612)
 
-void __cdecl __abi_winrt_ptr_dispose_dtor(Object *param_1)
+void __cdecl __abi_winrt_ptr_dispose_dtor(Object *__objArg)
 
 {
   longlong *plVar1;
@@ -2210,8 +2212,8 @@ void __cdecl __abi_winrt_ptr_dispose_dtor(Object *param_1)
   longlong *local_res8;
   
   local_res8 = (longlong *)0x0;
-  if (((param_1 == (Object *)0x0) ||
-      (iVar2 = (**(code **)*param_1)(param_1,&__uuidof__AUIDisposable_Platform__,&local_res8),
+  if (((__objArg == (Object *)0x0) ||
+      (iVar2 = (**(code **)*__objArg)(__objArg,&__uuidof__AUIDisposable_Platform__,&local_res8),
       iVar2 == 0)) && (plVar1 = local_res8, local_res8 != (longlong *)0x0)) {
     iVar2 = (**(code **)(*local_res8 + 0x30))(local_res8);
     if (iVar2 < 0) {
@@ -2220,8 +2222,8 @@ void __cdecl __abi_winrt_ptr_dispose_dtor(Object *param_1)
     }
     (**(code **)(*plVar1 + 0x10))(plVar1);
   }
-  if (param_1 != (Object *)0x0) {
-    (**(code **)((longlong)*param_1 + 0x10))(param_1);
+  if (__objArg != (Object *)0x0) {
+    (**(code **)((longlong)*__objArg + 0x10))(__objArg);
   }
   return;
 }
@@ -2264,7 +2266,7 @@ bool __cdecl Live_GetCurrentNetworkConnectionStatus(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement21Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement21Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -2285,9 +2287,9 @@ ulong __cdecl EventWriteAchievement21Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -2295,19 +2297,19 @@ ulong __cdecl EventWriteAchievement21Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032538,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -2401,7 +2403,7 @@ XB3NotificationHandler * __cdecl XB3NotificationHandler::GetInstance(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement22Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement22Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -2422,9 +2424,9 @@ ulong __cdecl EventWriteAchievement22Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -2432,19 +2434,19 @@ ulong __cdecl EventWriteAchievement22Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032570,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -2584,7 +2586,7 @@ XB3NotificationHandler::InitializeControllerNotificationHandlers(XB3Notification
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement23Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement23Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -2605,9 +2607,9 @@ ulong __cdecl EventWriteAchievement23Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -2615,19 +2617,19 @@ ulong __cdecl EventWriteAchievement23Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x1450325a8,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -2732,7 +2734,7 @@ XB3NotificationHandler::InitializeNetworkStatusEventHandlers(XB3NotificationHand
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement24Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement24Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -2753,9 +2755,9 @@ ulong __cdecl EventWriteAchievement24Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -2763,19 +2765,19 @@ ulong __cdecl EventWriteAchievement24Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x1450325e0,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -2783,7 +2785,8 @@ ulong __cdecl EventWriteAchievement24Unlocked(wchar_t *param_1,_GUID *param_2,in
 
 // 142868C90  Live_GetControllerIndexForUserFromXenonUserData  (xb3/xb3_live.cpp:700)
 
-bool __cdecl Live_GetControllerIndexForUserFromXenonUserData(String *param_1,int *param_2)
+bool __cdecl
+Live_GetControllerIndexForUserFromXenonUserData(String *xboxUserId,int *controllerIndex)
 
 {
   ulong64 *puVar1;
@@ -2791,8 +2794,8 @@ bool __cdecl Live_GetControllerIndexForUserFromXenonUserData(String *param_1,int
   ulonglong uVar3;
   ulong64 local_res10;
   
-  *param_2 = -1;
-  ConvertPlatformStringToPlatformId(param_1,&local_res10);
+  *controllerIndex = -1;
+  ConvertPlatformStringToPlatformId(xboxUserId,&local_res10);
   iVar2 = 0;
   puVar1 = &xenonUserData.m_guardedUserData[0].platformId;
   uVar3 = 0;
@@ -2811,7 +2814,7 @@ bool __cdecl Live_GetControllerIndexForUserFromXenonUserData(String *param_1,int
       return false;
     }
   }
-  *param_2 = iVar2;
+  *controllerIndex = iVar2;
   return true;
 }
 
@@ -2822,7 +2825,7 @@ bool __cdecl Live_GetControllerIndexForUserFromXenonUserData(String *param_1,int
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement25Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement25Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -2843,9 +2846,9 @@ ulong __cdecl EventWriteAchievement25Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -2853,19 +2856,19 @@ ulong __cdecl EventWriteAchievement25Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032618,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -2875,22 +2878,22 @@ ulong __cdecl EventWriteAchievement25Unlocked(wchar_t *param_1,_GUID *param_2,in
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_OnUserAddedEvent(User *param_1,int param_2)
+void __cdecl Live_OnUserAddedEvent(User *newUser,int controllerIndex)
 
 {
-  int iVar1;
-  LocalClientNum_t LVar2;
+  int userIndexTriggered;
+  LocalClientNum_t localClientNum;
   
   Com_Printf(0x10,"%s\n");
-  iVar1 = Users_GetIndex(param_1);
-  if (iVar1 == -1) {
+  userIndexTriggered = Users_GetIndex(newUser);
+  if (userIndexTriggered == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x2d9,
                        ASSERT_TYPE_ASSERT,"(userIndex != -1)",
                        "%s\n\tUser isn\'t cached in UserManager");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_2);
-  Live_CheckNotifications_SignInChanged(LVar2,iVar1,param_2,false);
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  Live_CheckNotifications_SignInChanged(localClientNum,userIndexTriggered,controllerIndex,false);
   return;
 }
 
@@ -2901,7 +2904,7 @@ void __cdecl Live_OnUserAddedEvent(User *param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement26Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement26Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -2922,9 +2925,9 @@ ulong __cdecl EventWriteAchievement26Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -2932,19 +2935,19 @@ ulong __cdecl EventWriteAchievement26Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032650,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -2954,37 +2957,37 @@ ulong __cdecl EventWriteAchievement26Unlocked(wchar_t *param_1,_GUID *param_2,in
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_OnUserRemovedEvent(User *param_1)
+void __cdecl Live_OnUserRemovedEvent(User *oldUser)
 
 {
   bool bVar1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  String *pSVar4;
+  int userIndexTriggered;
+  LocalClientNum_t localClientNum;
+  String *xboxUserId;
   int local_res10 [2];
   String *local_res18;
   
   Com_Printf(0x10,"%s\n");
   local_res10[0] = -1;
-  pSVar4 = Windows::Xbox::System::IUser::XboxUserId::get(param_1);
-  local_res18 = pSVar4;
-  bVar1 = Live_GetControllerIndexForUserFromXenonUserData(pSVar4,local_res10);
-  __Platform_WindowsDeleteString(pSVar4);
+  xboxUserId = Windows::Xbox::System::IUser::XboxUserId::get(oldUser);
+  local_res18 = xboxUserId;
+  bVar1 = Live_GetControllerIndexForUserFromXenonUserData(xboxUserId,local_res10);
+  __Platform_WindowsDeleteString(xboxUserId);
   if (!bVar1) {
     Com_Printf(0x10,
                "A user sign out event occurred but at the time of the event the user doesn\'t exist in the xenonUserData.\n"
               );
     return;
   }
-  iVar2 = Users_GetIndex(param_1);
-  if (iVar2 == -1) {
+  userIndexTriggered = Users_GetIndex(oldUser);
+  if (userIndexTriggered == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x2ee,
                        ASSERT_TYPE_ASSERT,"(userIndex != -1)",
                        "%s\n\tUser isn\'t cached in UserManager");
   }
-  LVar3 = CL_Mgr_GetClientFromController(local_res10[0]);
-  Live_CheckNotifications_SignInChanged(LVar3,iVar2,local_res10[0],false);
+  localClientNum = CL_Mgr_GetClientFromController(local_res10[0]);
+  Live_CheckNotifications_SignInChanged(localClientNum,userIndexTriggered,local_res10[0],false);
   return;
 }
 
@@ -2995,7 +2998,7 @@ void __cdecl Live_OnUserRemovedEvent(User *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement27Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement27Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -3016,9 +3019,9 @@ ulong __cdecl EventWriteAchievement27Unlocked(wchar_t *param_1,_GUID *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -3026,19 +3029,19 @@ ulong __cdecl EventWriteAchievement27Unlocked(wchar_t *param_1,_GUID *param_2,in
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032688,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -3048,7 +3051,7 @@ ulong __cdecl EventWriteAchievement27Unlocked(wchar_t *param_1,_GUID *param_2,in
 
 void __thiscall
 XB3NotificationHandler::OnControllerAddedEvent
-          (XB3NotificationHandler *this,Object *param_1,ControllerAddedEventArgs *param_2)
+          (XB3NotificationHandler *this,Object *sender,ControllerAddedEventArgs *args)
 
 {
   Com_Printf(0x10,"%s\n");
@@ -3062,7 +3065,7 @@ XB3NotificationHandler::OnControllerAddedEvent
 
 void __thiscall
 XB3NotificationHandler::OnCurrentUserChangedEvent
-          (XB3NotificationHandler *this,Object *param_1,Object *param_2)
+          (XB3NotificationHandler *this,Object *sender,Object *args)
 
 {
   Com_Printf(0x10,"%s\n");
@@ -3078,11 +3081,11 @@ XB3NotificationHandler::OnCurrentUserChangedEvent
 
 void __thiscall
 XB3NotificationHandler::OnControllerRemovedEvent
-          (XB3NotificationHandler *this,Object *param_1,ControllerRemovedEventArgs *param_2)
+          (XB3NotificationHandler *this,Object *sender,ControllerRemovedEventArgs *args)
 
 {
   longlong *plVar1;
-  User *this_00;
+  User *user;
   bool bVar2;
   int iVar3;
   String *pSVar4;
@@ -3099,7 +3102,7 @@ XB3NotificationHandler::OnControllerRemovedEvent
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
   Com_Printf(0x10,"%s\n");
   local_c8 = (longlong *)0x0;
-  iVar3 = (**(code **)(*(longlong *)param_2 + 0x30))(param_2,&local_c8);
+  iVar3 = (**(code **)(*(longlong *)args + 0x30))(args,&local_c8);
   plVar1 = local_c8;
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -3114,7 +3117,7 @@ XB3NotificationHandler::OnControllerRemovedEvent
   local_c0 = (String *)plVar1;
   local_b8 = (User *)0x0;
   iVar3 = (**(code **)(*plVar1 + 0x40))(plVar1,&local_b8);
-  this_00 = local_b8;
+  user = local_b8;
   if (-1 < iVar3) {
     if (local_b8 != (User *)0x0) {
       (**(code **)(*(longlong *)local_b8 + 8))();
@@ -3122,16 +3125,16 @@ XB3NotificationHandler::OnControllerRemovedEvent
     if (local_b8 != (User *)0x0) {
       (**(code **)(*(longlong *)local_b8 + 0x10))();
     }
-    local_a8 = this_00;
+    local_a8 = user;
     local_c0 = (String *)0x0;
     (**(code **)(*plVar1 + 0x10))(plVar1);
-    if (this_00 != (User *)0x0) {
-      pSVar4 = Windows::Xbox::System::IUser::XboxUserId::get(this_00);
+    if (user != (User *)0x0) {
+      pSVar4 = Windows::Xbox::System::IUser::XboxUserId::get(user);
       local_c0 = pSVar4;
       bVar2 = Live_GetControllerIndexForUserFromXenonUserData(pSVar4,(int *)&local_c8);
       __Platform_WindowsDeleteString(pSVar4);
       if (bVar2) {
-        pSVar4 = Live_GamertagForUser(this_00);
+        pSVar4 = Live_GamertagForUser(user);
         local_c0 = pSVar4;
         ConvertStringGamertagToDisplayableBuffer(pSVar4,local_98,0x80);
         __Platform_WindowsDeleteString(pSVar4);
@@ -3139,8 +3142,8 @@ XB3NotificationHandler::OnControllerRemovedEvent
       }
     }
     GPad_InvalidatePortMapping();
-    if (this_00 != (User *)0x0) {
-      (**(code **)(*(longlong *)this_00 + 0x10))(this_00);
+    if (user != (User *)0x0) {
+      (**(code **)(*(longlong *)user + 0x10))(user);
     }
     return;
   }
@@ -3156,14 +3159,14 @@ XB3NotificationHandler::OnControllerRemovedEvent
 
 void __thiscall
 XB3NotificationHandler::OnControllerPairingChangedEvent
-          (XB3NotificationHandler *this,Object *param_1,ControllerPairingChangedEventArgs *param_2)
+          (XB3NotificationHandler *this,Object *sender,ControllerPairingChangedEventArgs *args)
 
 {
   longlong *plVar1;
   bool bVar2;
-  int iVar3;
-  User *pUVar4;
-  String *pSVar5;
+  int __hrArg;
+  User *pUVar3;
+  String *pSVar4;
   UserDisplayInfo *this_00;
   undefined1 auStack_e8 [32];
   longlong *local_c8;
@@ -3178,9 +3181,9 @@ XB3NotificationHandler::OnControllerPairingChangedEvent
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
   Com_Printf(0x10,"%s\n");
   local_c8 = (longlong *)0x0;
-  iVar3 = (**(code **)(*(longlong *)param_2 + 0x40))(param_2,&local_c8);
+  __hrArg = (**(code **)(*(longlong *)args + 0x40))(args,&local_c8);
   plVar1 = local_c8;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg) {
     if (local_c8 != (longlong *)0x0) {
       (**(code **)(*local_c8 + 8))();
     }
@@ -3190,31 +3193,30 @@ XB3NotificationHandler::OnControllerPairingChangedEvent
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
       if (plVar1 != (longlong *)0x0) {
-        pUVar4 = Windows::Xbox::Input::IControllerPairingChangedEventArgs::PreviousUser::get
-                           (param_2);
-        local_c0 = pUVar4;
-        pSVar5 = Windows::Xbox::System::IUser::XboxUserId::get(pUVar4);
-        local_b8 = pSVar5;
-        bVar2 = Live_GetControllerIndexForUserFromXenonUserData(pSVar5,(int *)&local_c8);
-        __Platform_WindowsDeleteString(pSVar5);
-        if (pUVar4 != (User *)0x0) {
-          (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
+        pUVar3 = Windows::Xbox::Input::IControllerPairingChangedEventArgs::PreviousUser::get(args);
+        local_c0 = pUVar3;
+        pSVar4 = Windows::Xbox::System::IUser::XboxUserId::get(pUVar3);
+        local_b8 = pSVar4;
+        bVar2 = Live_GetControllerIndexForUserFromXenonUserData(pSVar4,(int *)&local_c8);
+        __Platform_WindowsDeleteString(pSVar4);
+        if (pUVar3 != (User *)0x0) {
+          (**(code **)(*(longlong *)pUVar3 + 0x10))(pUVar3);
         }
         if (bVar2) {
-          pUVar4 = Windows::Xbox::Input::IControllerPairingChangedEventArgs::PreviousUser::get
-                             (param_2);
-          local_b8 = (String *)pUVar4;
-          this_00 = Windows::Xbox::System::IUser::DisplayInfo::get(pUVar4);
+          pUVar3 = Windows::Xbox::Input::IControllerPairingChangedEventArgs::PreviousUser::get(args)
+          ;
+          local_b8 = (String *)pUVar3;
+          this_00 = Windows::Xbox::System::IUser::DisplayInfo::get(pUVar3);
           local_c0 = (User *)this_00;
-          pSVar5 = Windows::Xbox::System::IUserDisplayInfo::Gamertag::get(this_00);
-          local_a8 = pSVar5;
-          ConvertStringGamertagToDisplayableBuffer(pSVar5,local_98,0x80);
-          __Platform_WindowsDeleteString(pSVar5);
+          pSVar4 = Windows::Xbox::System::IUserDisplayInfo::Gamertag::get(this_00);
+          local_a8 = pSVar4;
+          ConvertStringGamertagToDisplayableBuffer(pSVar4,local_98,0x80);
+          __Platform_WindowsDeleteString(pSVar4);
           if (this_00 != (UserDisplayInfo *)0x0) {
             (**(code **)(*(longlong *)this_00 + 0x10))(this_00);
           }
-          if (pUVar4 != (User *)0x0) {
-            (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
+          if (pUVar3 != (User *)0x0) {
+            (**(code **)(*(longlong *)pUVar3 + 0x10))(pUVar3);
           }
           Com_Printf(0x10,"user %s has lost their controller at game controller index %d\n");
         }
@@ -3223,7 +3225,7 @@ XB3NotificationHandler::OnControllerPairingChangedEvent
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3233,7 +3235,7 @@ XB3NotificationHandler::OnControllerPairingChangedEvent
 // global s_hasNetworkConnection register:00000000 HighGlobal bool (1)
 
 void __thiscall
-XB3NotificationHandler::OnNetworkStatusChangedEvent(XB3NotificationHandler *this,Object *param_1)
+XB3NotificationHandler::OnNetworkStatusChangedEvent(XB3NotificationHandler *this,Object *sender)
 
 {
   NetworkConnectivityLevel NVar1;
@@ -3292,12 +3294,12 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_0321b93c4700c1716714f7d0ed903d32>,void,Windows::Foundation::IAsyncOperation<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
-        IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1,
-        AsyncStatus param_2)
+        IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *<__args_0>,
+        AsyncStatus <__args_1>)
 
 {
   <lambda_0321b93c4700c1716714f7d0ed903d32>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -3309,11 +3311,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_13c7162b4ee26cc81849ff5e185e7291>,void,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-        *param_1,AsyncStatus param_2)
+        *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_13c7162b4ee26cc81849ff5e185e7291>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -3323,12 +3325,12 @@ __abi_FunctorCapture<<lambda_13c7162b4ee26cc81849ff5e185e7291>,void,Windows::Fou
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_2bd599fc2c27e2731783455f8c0ca9aa>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::UI::AccountPickerResult_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *param_1,
-        AsyncStatus param_2)
+::Invoke(void *this,IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *<__args_0>,
+        AsyncStatus <__args_1>)
 
 {
   <lambda_2bd599fc2c27e2731783455f8c0ca9aa>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -3339,12 +3341,12 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_4ca7f739755220fb43dc0b7dbf9124c8>,void,Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
-        IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *param_1,
-        AsyncStatus param_2)
+        IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
+        *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_4ca7f739755220fb43dc0b7dbf9124c8>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -3354,11 +3356,11 @@ __abi_FunctorCapture<<lambda_4ca7f739755220fb43dc0b7dbf9124c8>,void,Windows::Fou
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_5d7a494902d053b77d4017b46e0c8d37>,void,Windows::Foundation::IAsyncAction_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncAction *param_1,AsyncStatus param_2)
+::Invoke(void *this,IAsyncAction *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_5d7a494902d053b77d4017b46e0c8d37>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -3369,19 +3371,19 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_e72bcdfea546d167e96ceae860109e85>,void,Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
-        IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *param_1,
-        AsyncStatus param_2)
+        IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
+        *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_e72bcdfea546d167e96ceae860109e85>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
 
 // 14285BAD0  Sys_SafeWait<Concurrency::task<void>_>  (qcommon/system_specific.h:918)
 
-void __cdecl Sys_SafeWait<Concurrency::task<void>_>(task<void> *param_1)
+void __cdecl Sys_SafeWait<Concurrency::task<void>_>(task<void> *task)
 
 {
   longlong *plVar1;
@@ -3389,8 +3391,8 @@ void __cdecl Sys_SafeWait<Concurrency::task<void>_>(task<void> *param_1)
   longlong lVar3;
   _Task_impl_base *this;
   longlong *plVar4;
-  long lVar5;
-  int iVar6;
+  long __hrArg;
+  int iVar5;
   longlong *local_res10;
   longlong *local_res18;
   longlong *local_res20;
@@ -3408,18 +3410,18 @@ void __cdecl Sys_SafeWait<Concurrency::task<void>_>(task<void> *param_1)
   local_38.__j = 0x93;
   local_38.__k = 0xb1;
   local_res18 = (longlong *)0x0;
-  lVar5 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.UI.Core.CoreWindow",&local_38,&local_res18);
-  if (lVar5 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.UI.Core.CoreWindow",&local_38,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar5);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = (longlong *)0x0;
-  iVar6 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
+  iVar5 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
   plVar4 = local_res10;
-  if (iVar6 < 0) {
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   if (local_res10 != (longlong *)0x0) {
     (**(code **)(*local_res10 + 8))();
@@ -3433,7 +3435,7 @@ void __cdecl Sys_SafeWait<Concurrency::task<void>_>(task<void> *param_1)
   }
   local_res20 = (longlong *)0x0;
   if (plVar4 == (longlong *)0x0) {
-    this = *(_Task_impl_base **)&(param_1->_M_unitTask)._M_Impl;
+    this = *(_Task_impl_base **)&(task->_M_unitTask)._M_Impl;
     if (this == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
@@ -3442,11 +3444,11 @@ void __cdecl Sys_SafeWait<Concurrency::task<void>_>(task<void> *param_1)
   }
   else {
     local_res20 = (longlong *)0x0;
-    iVar6 = (**(code **)(*plVar4 + 0x38))(plVar4,&local_res20);
+    iVar5 = (**(code **)(*plVar4 + 0x38))(plVar4,&local_res20);
     plVar1 = local_res20;
-    if (iVar6 < 0) {
+    if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar6);
+      __abi_WinRTraiseException(iVar5);
     }
     if (local_res20 != (longlong *)0x0) {
       (**(code **)(*local_res20 + 8))();
@@ -3460,16 +3462,16 @@ void __cdecl Sys_SafeWait<Concurrency::task<void>_>(task<void> *param_1)
                          ASSERT_TYPE_ASSERT,"(dispatcher != nullptr)","%s");
     }
     while( true ) {
-      lVar3 = *(longlong *)&(param_1->_M_unitTask)._M_Impl;
+      lVar3 = *(longlong *)&(task->_M_unitTask)._M_Impl;
       if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
       }
       if ((*(int *)(lVar3 + 8) == 3) || (*(int *)(lVar3 + 8) == 4)) break;
-      iVar6 = (**(code **)(*plVar1 + 0x38))(plVar1,3);
-      if (iVar6 < 0) {
+      iVar5 = (**(code **)(*plVar1 + 0x38))(plVar1,3);
+      if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar6);
+        __abi_WinRTraiseException(iVar5);
       }
     }
     if (plVar1 != (longlong *)0x0) {
@@ -3479,7 +3481,7 @@ void __cdecl Sys_SafeWait<Concurrency::task<void>_>(task<void> *param_1)
   if (plVar4 != (longlong *)0x0) {
     (**(code **)(*plVar4 + 0x10))(plVar4);
   }
-  plVar4 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
+  plVar4 = *(longlong **)&(task->_M_unitTask)._M_Impl.field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -3490,10 +3492,10 @@ void __cdecl Sys_SafeWait<Concurrency::task<void>_>(task<void> *param_1)
       (**(code **)*plVar4)(plVar4);
       LOCK();
       piVar2 = (int *)((longlong)plVar4 + 0xc);
-      iVar6 = *piVar2;
+      iVar5 = *piVar2;
       *piVar2 = *piVar2 + -1;
       UNLOCK();
-      if (iVar6 == 1) {
+      if (iVar5 == 1) {
         (**(code **)(*plVar4 + 8))(plVar4);
       }
     }
@@ -3504,79 +3506,79 @@ void __cdecl Sys_SafeWait<Concurrency::task<void>_>(task<void> *param_1)
 
 // 142864600  Live_BeingSignedOutByAnotherController  (xb3/xb3_live.cpp:964)
 
-int __cdecl Live_BeingSignedOutByAnotherController(int param_1)
+int __cdecl Live_BeingSignedOutByAnotherController(int signedOutControllerIndex)
 
 {
   ulong64 uVar1;
   bool bVar2;
-  long lVar3;
+  long __hrArg;
+  User *pUVar3;
+  String *stringXUID;
+  int portIndex;
   User *pUVar4;
-  String *pSVar5;
-  int iVar6;
-  User *pUVar7;
-  User *pUVar8;
+  User *pUVar5;
   User *this;
   char local_res8 [8];
   uint local_res10 [2];
   User *local_res18;
   ulong64 local_res20;
   
-  pUVar7 = (User *)0x0;
+  pUVar4 = (User *)0x0;
   local_res18 = (User *)0x0;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)signedOutControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  bVar2 = XUID::IsValid(&xenonUserData.m_guardedUserData[param_1].xuid);
-  this = pUVar7;
+  bVar2 = XUID::IsValid(&xenonUserData.m_guardedUserData[signedOutControllerIndex].xuid);
+  this = pUVar4;
   if (bVar2) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)signedOutControllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    uVar1 = xenonUserData.m_guardedUserData[param_1].platformId;
-    pUVar8 = pUVar7;
+    uVar1 = xenonUserData.m_guardedUserData[signedOutControllerIndex].platformId;
+    pUVar5 = pUVar4;
     do {
-      iVar6 = (int)pUVar7;
-      this = pUVar8;
-      if (((param_1 != iVar6) && (bVar2 = GPad_HasInput(iVar6), bVar2)) &&
-         (bVar2 = GPad_GetUserIndexForPort(iVar6,(int *)local_res10), bVar2)) {
-        pUVar4 = Users_GetUser(local_res10[0]);
-        pUVar7 = local_res18;
-        if (pUVar4 != pUVar8) {
-          if (pUVar4 != (User *)0x0) {
-            (**(code **)(*(longlong *)pUVar4 + 8))(pUVar4);
+      portIndex = (int)pUVar4;
+      this = pUVar5;
+      if (((signedOutControllerIndex != portIndex) && (bVar2 = GPad_HasInput(portIndex), bVar2)) &&
+         (bVar2 = GPad_GetUserIndexForPort(portIndex,(int *)local_res10), bVar2)) {
+        pUVar3 = Users_GetUser(local_res10[0]);
+        pUVar4 = local_res18;
+        if (pUVar3 != pUVar5) {
+          if (pUVar3 != (User *)0x0) {
+            (**(code **)(*(longlong *)pUVar3 + 8))(pUVar3);
           }
-          this = pUVar4;
-          pUVar7 = pUVar4;
-          if (pUVar8 != (User *)0x0) {
-            (**(code **)(*(longlong *)pUVar8 + 0x10))(pUVar8);
+          this = pUVar3;
+          pUVar4 = pUVar3;
+          if (pUVar5 != (User *)0x0) {
+            (**(code **)(*(longlong *)pUVar5 + 0x10))(pUVar5);
           }
         }
-        local_res18 = pUVar7;
-        if (pUVar4 != (User *)0x0) {
-          (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
+        local_res18 = pUVar4;
+        if (pUVar3 != (User *)0x0) {
+          (**(code **)(*(longlong *)pUVar3 + 0x10))(pUVar3);
         }
-        pSVar5 = Windows::Xbox::System::IUser::XboxUserId::get(this);
-        ConvertPlatformStringToPlatformId(pSVar5,&local_res20);
-        __Platform_WindowsDeleteString(pSVar5);
-        lVar3 = (**(code **)(*(longlong *)this + 0x58))(this,local_res8);
-        if (lVar3 < 0) {
+        stringXUID = Windows::Xbox::System::IUser::XboxUserId::get(this);
+        ConvertPlatformStringToPlatformId(stringXUID,&local_res20);
+        __Platform_WindowsDeleteString(stringXUID);
+        __hrArg = (**(code **)(*(longlong *)this + 0x58))(this,local_res8);
+        if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(lVar3);
+          __abi_WinRTraiseException(__hrArg);
         }
         if ((local_res8[0] != '\0') && (local_res20 == uVar1)) {
           (**(code **)(*(longlong *)this + 0x10))(this);
           return 1;
         }
       }
-      pUVar7 = (User *)(ulonglong)(iVar6 + 1U);
-      pUVar8 = this;
-    } while ((int)(iVar6 + 1U) < 8);
+      pUVar4 = (User *)(ulonglong)(portIndex + 1U);
+      pUVar5 = this;
+    } while ((int)(portIndex + 1U) < 8);
   }
   if (this != (User *)0x0) {
     (**(code **)(*(longlong *)this + 0x10))(this);
@@ -3589,18 +3591,18 @@ int __cdecl Live_BeingSignedOutByAnotherController(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ShouldDisconnectForSignInOrOut(int param_1)
+bool __cdecl ShouldDisconnectForSignInOrOut(int controllerIndex)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
   connstate_t cVar3;
   
-  bVar1 = CL_Mgr_IsControllerActive(param_1);
+  bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
   if (bVar1) {
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
+    LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
     if (LVar2 != LOCAL_CLIENT_INVALID) {
-      LVar2 = CL_Mgr_GetClientFromController(param_1);
+      LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
       cVar3 = CL_GetLocalClientGameConnectionState(LVar2);
       if (cVar3 != CA_DISCONNECTED) {
         return true;
@@ -3619,7 +3621,7 @@ bool __cdecl ShouldDisconnectForSignInOrOut(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_UserSignoutCleanup(int param_1,LocalClientNum_t param_2)
+void __cdecl Live_UserSignoutCleanup(int controllerIndex,LocalClientNum_t localClientNum)
 
 {
   char cVar1;
@@ -3629,15 +3631,15 @@ void __cdecl Live_UserSignoutCleanup(int param_1,LocalClientNum_t param_2)
   longlong lVar5;
   dvar_t *pdVar6;
   bool bVar7;
-  int iVar8;
+  int __hrArg;
   TaskManager *this;
-  User *pUVar9;
-  String *pSVar10;
-  XenonUserData *pXVar11;
-  XUID XVar12;
-  char *pcVar13;
-  longlong lVar14;
-  User *pUVar15;
+  User *pUVar8;
+  String *pSVar9;
+  XenonUserData *pXVar10;
+  XUID xuid;
+  char *pcVar11;
+  longlong lVar12;
+  User *pUVar13;
   undefined1 auStackY_108 [32];
   longlong local_c0;
   String *local_b8;
@@ -3648,108 +3650,108 @@ void __cdecl Live_UserSignoutCleanup(int param_1,LocalClientNum_t param_2)
   
   local_a8[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  lVar14 = (longlong)param_1;
+  lVar12 = (longlong)controllerIndex;
   Com_Printf(0x10,"%s ( %d %d )\n");
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x3ff,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  OnlineMgr::OnSignedOut(&g_onlineMgr,param_1,SignedOutFromProfile);
-  LuaShared_PlayerData_OnUserSignOut(param_1);
+  OnlineMgr::OnSignedOut(&g_onlineMgr,controllerIndex,SignedOutFromProfile);
+  LuaShared_PlayerData_OnUserSignOut(controllerIndex);
   this = TaskManager::GetInstance();
-  TaskManager::OnSignoutEvent(this,param_1);
-  pUVar15 = (User *)0x0;
+  TaskManager::OnSignoutEvent(this,controllerIndex);
+  pUVar13 = (User *)0x0;
   local_b0 = (User *)0x0;
-  bVar7 = GPad_GetUserIndexForPort(param_1,(int *)&local_c0);
+  bVar7 = GPad_GetUserIndexForPort(controllerIndex,(int *)&local_c0);
   if (bVar7) {
-    pUVar9 = Users_GetUser((uint)local_c0);
-    local_b8 = (String *)pUVar9;
-    if (pUVar9 != (User *)0x0) {
-      (**(code **)(*(longlong *)pUVar9 + 8))(pUVar9);
-      local_b0 = pUVar9;
-      (**(code **)(*(longlong *)pUVar9 + 0x10))(pUVar9);
-      pUVar15 = pUVar9;
+    pUVar8 = Users_GetUser((uint)local_c0);
+    local_b8 = (String *)pUVar8;
+    if (pUVar8 != (User *)0x0) {
+      (**(code **)(*(longlong *)pUVar8 + 8))(pUVar8);
+      local_b0 = pUVar8;
+      (**(code **)(*(longlong *)pUVar8 + 0x10))(pUVar8);
+      pUVar13 = pUVar8;
     }
-    pSVar10 = Live_GamertagForUser(pUVar15);
-    local_b8 = pSVar10;
-    ConvertStringGamertagToDisplayableBuffer(pSVar10,local_88,0x44);
-    __Platform_WindowsDeleteString(pSVar10);
-    pSVar10 = Windows::Xbox::System::IUser::XboxUserId::get(pUVar15);
-    local_b8 = pSVar10;
-    ConvertPlatformStringToPlatformId(pSVar10,local_a8);
-    __Platform_WindowsDeleteString(pSVar10);
-    if (7 < (uint)param_1) {
+    pSVar9 = Live_GamertagForUser(pUVar13);
+    local_b8 = pSVar9;
+    ConvertStringGamertagToDisplayableBuffer(pSVar9,local_88,0x44);
+    __Platform_WindowsDeleteString(pSVar9);
+    pSVar9 = Windows::Xbox::System::IUser::XboxUserId::get(pUVar13);
+    local_b8 = pSVar9;
+    ConvertPlatformStringToPlatformId(pSVar9,local_a8);
+    __Platform_WindowsDeleteString(pSVar9);
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    uVar3 = xenonUserData.m_guardedUserData[lVar14].platformId;
+    uVar3 = xenonUserData.m_guardedUserData[lVar12].platformId;
     if (((local_a8[0] != 0) && (uVar3 != 0)) && (local_a8[0] != uVar3)) {
-      pXVar11 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
-      pcVar13 = local_88;
-      lVar5 = 4 - (longlong)pcVar13;
+      pXVar10 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
+      pcVar11 = local_88;
+      lVar5 = 4 - (longlong)pcVar11;
       do {
-        cVar1 = *pcVar13;
-        cVar2 = pcVar13[(longlong)pXVar11 + lVar5];
+        cVar1 = *pcVar11;
+        cVar2 = pcVar11[(longlong)pXVar10 + lVar5];
         if (cVar1 != cVar2) break;
-        pcVar13 = pcVar13 + 1;
+        pcVar11 = pcVar11 + 1;
       } while (cVar2 != '\0');
       if (cVar1 != cVar2) {
-        if (pUVar15 != (User *)0x0) {
-          (**(code **)(*(longlong *)pUVar15 + 0x10))(pUVar15);
+        if (pUVar13 != (User *)0x0) {
+          (**(code **)(*(longlong *)pUVar13 + 0x10))(pUVar13);
         }
         bVar7 = true;
         goto LAB_14287297b;
       }
     }
   }
-  if (pUVar15 != (User *)0x0) {
-    (**(code **)(*(longlong *)pUVar15 + 0x10))(pUVar15);
+  if (pUVar13 != (User *)0x0) {
+    (**(code **)(*(longlong *)pUVar13 + 0x10))(pUVar13);
   }
   bVar7 = false;
 LAB_14287297b:
-  Live_BeingSignedOutByAnotherController(param_1);
-  if ((!bVar7) && (bVar7 = UI_ShouldShowControllerRemovedPopup(param_2), bVar7)) {
-    UI_SetShowControllerRemovedPopup(param_2,false);
+  Live_BeingSignedOutByAnotherController(controllerIndex);
+  if ((!bVar7) && (bVar7 = UI_ShouldShowControllerRemovedPopup(localClientNum), bVar7)) {
+    UI_SetShowControllerRemovedPopup(localClientNum,false);
   }
-  XB3GameEvent_MultiplayerRoundEnd(param_1);
-  XB3GameEvent_PlayerSessionEnd(param_1,true);
-  SD_OutputClosePadPort(param_1);
-  Voice_CleanupOnUserSignout(param_1);
-  if (7 < (uint)param_1) {
+  XB3GameEvent_MultiplayerRoundEnd(controllerIndex);
+  XB3GameEvent_PlayerSessionEnd(controllerIndex,true);
+  SD_OutputClosePadPort(controllerIndex);
+  Voice_CleanupOnUserSignout(controllerIndex);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  local_c0 = lVar14 * 0x100;
-  local_b0 = (User *)lVar14;
-  if (xenonUserData.m_guardedUserData[lVar14].xboxLiveContext != (XboxLiveContext *)0x0) {
+  local_c0 = lVar12 * 0x100;
+  local_b0 = (User *)lVar12;
+  if (xenonUserData.m_guardedUserData[lVar12].xboxLiveContext != (XboxLiveContext *)0x0) {
     Com_Printf(0x19,"======================= RealTimeActivityService->Deactivate()\n");
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    pSVar10 = (String *)
-              Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::
-              RealTimeActivityService::get(xenonUserData.m_guardedUserData[lVar14].xboxLiveContext);
-    local_b8 = pSVar10;
-    iVar8 = (**(code **)(pSVar10->_padding_ + 0x38))(pSVar10);
-    if (iVar8 < 0) {
+    pSVar9 = (String *)
+             Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::RealTimeActivityService
+             ::get(xenonUserData.m_guardedUserData[lVar12].xboxLiveContext);
+    local_b8 = pSVar9;
+    __hrArg = (**(code **)(pSVar9->_padding_ + 0x38))(pSVar9);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar8);
+      __abi_WinRTraiseException(__hrArg);
     }
-    if (pSVar10 != (String *)0x0) {
-      (**(code **)(pSVar10->_padding_ + 0x10))(pSVar10);
+    if (pSVar9 != (String *)0x0) {
+      (**(code **)(pSVar9->_padding_ + 0x10))(pSVar9);
     }
   }
-  GamerProfile_LogOutProfile(param_1);
-  BG_MatchRulesHistory_Unload(param_1);
+  GamerProfile_LogOutProfile(controllerIndex);
+  BG_MatchRulesHistory_Unload(controllerIndex);
   bVar7 = PlatformSessionsHSMEnabled();
   pdVar6 = DVARBOOL_online_platform_session_should_remove_user_on_signout;
   if (bVar7) {
@@ -3760,7 +3762,7 @@ LAB_14287297b:
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_platform_session_should_remove_user_on_signout);
     if ((pdVar6->current).enabled != false) {
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
@@ -3769,141 +3771,141 @@ LAB_14287297b:
       Plat_AddUserToGraveyard(xenonUserData.m_guardedUserData[(longlong)local_b0].cachedUser);
     }
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].signinState = 0;
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].signinState = 0;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].isGuest = false;
-  XVar12 = XUID::NullXUID();
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].isGuest = false;
+  xuid = XUID::NullXUID();
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  XUID::operator=(&xenonUserData.m_guardedUserData[lVar14].xuid,(XUID *)XVar12.m_id);
-  if (7 < (uint)param_1) {
+  XUID::operator=(&xenonUserData.m_guardedUserData[lVar12].xuid,(XUID *)xuid.m_id);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].platformId = 0;
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].platformId = 0;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].gamertagSuffix = 0;
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].gamertagSuffix = 0;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].hashOfGamertag = 0;
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].hashOfGamertag = 0;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].userPrivileges = '\0';
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].userPrivileges = '\0';
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  pUVar15 = xenonUserData.m_guardedUserData[lVar14].cachedUser;
-  if (pUVar15 != (User *)0x0) {
-    (**(code **)(*(longlong *)pUVar15 + 0x10))();
-    xenonUserData.m_guardedUserData[lVar14].cachedUser = (User *)0x0;
+  pUVar13 = xenonUserData.m_guardedUserData[lVar12].cachedUser;
+  if (pUVar13 != (User *)0x0) {
+    (**(code **)(*(longlong *)pUVar13 + 0x10))();
+    xenonUserData.m_guardedUserData[lVar12].cachedUser = (User *)0x0;
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].isReputationSet = false;
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].isReputationSet = false;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].reputationValues.overallReputationIsBad = false;
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].reputationValues.overallReputationIsBad = false;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].reputationValues.fairplayReputationIsBad = false;
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].reputationValues.fairplayReputationIsBad = false;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].reputationValues.commsReputationIsBad = false;
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].reputationValues.commsReputationIsBad = false;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].reputationValues.userContentReputationIsBad = false;
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].reputationValues.userContentReputationIsBad = false;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].gamertag[0] = '\0';
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].gamertag[0] = '\0';
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].xuidString[0] = '\0';
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[lVar12].xuidString[0] = '\0';
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[lVar14].platformIdString[0] = '\0';
-  LiveAntiCheat_UserSignedOut(param_1);
-  dwMail_UserSignedOut(param_1);
-  PlayercardCache_UserSignedOut(param_1);
-  LiveAntiCheat_FeatureBanClearInfo(param_1);
+  xenonUserData.m_guardedUserData[lVar12].platformIdString[0] = '\0';
+  LiveAntiCheat_UserSignedOut(controllerIndex);
+  dwMail_UserSignedOut(controllerIndex);
+  PlayercardCache_UserSignedOut(controllerIndex);
+  LiveAntiCheat_FeatureBanClearInfo(controllerIndex);
   LiveStorage_CheckOngoingSessionTasks();
-  LiveStorage_NewUser(param_1);
+  LiveStorage_NewUser(controllerIndex);
   dwLogonHSM_xb3::OnUserSignout((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)local_b0 * 0x130));
-  Live_DisconnectFromWebServices(param_1);
-  if (7 < (uint)param_1) {
+  Live_DisconnectFromWebServices(controllerIndex);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  pXVar4 = xenonUserData.m_guardedUserData[lVar14].xboxLiveContext;
+  pXVar4 = xenonUserData.m_guardedUserData[lVar12].xboxLiveContext;
   if (pXVar4 != (XboxLiveContext *)0x0) {
     (**(code **)(*(longlong *)pXVar4 + 0x10))();
-    xenonUserData.m_guardedUserData[lVar14].xboxLiveContext = (XboxLiveContext *)0x0;
+    xenonUserData.m_guardedUserData[lVar12].xboxLiveContext = (XboxLiveContext *)0x0;
   }
   return;
 }
@@ -3915,9 +3917,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>,Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
-           *param_1,
+           *__formal,
           _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -3930,9 +3932,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>,Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
-           *param_1,
-          _Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *param_2,
-          integral_constant<bool,0> param_3)
+           *__formal,
+          _Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -3945,9 +3947,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>,Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-           *param_1,
-          _Task_impl<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_2,
-          integral_constant<bool,0> param_3)
+           *__formal,
+          _Task_impl<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -3960,9 +3962,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>,Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
-           *param_1,
-          _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-          *param_2)
+           *_This,_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
+                  *_Ptr)
 
 {
   return;
@@ -3975,8 +3976,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>,Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
-           *param_1,
-          _Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *param_2)
+           *_This,_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
+                  *_Ptr)
 
 {
   return;
@@ -3989,8 +3990,7 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>,Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-           *param_1,
-          _Task_impl<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_2)
+           *_This,_Task_impl<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *_Ptr)
 
 {
   return;
@@ -4003,7 +4003,7 @@ _Enable_shared_from_this<Concurrency::details::_Task_impl<enum_Windows::Xbox::Ap
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement3Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement3Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -4024,9 +4024,9 @@ ulong __cdecl EventWriteAchievement3Unlocked(wchar_t *param_1,_GUID *param_2,int
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -4034,19 +4034,19 @@ ulong __cdecl EventWriteAchievement3Unlocked(wchar_t *param_1,_GUID *param_2,int
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032998,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -4092,39 +4092,39 @@ undefined * `Live_UserSignoutCleanup'::__l1::catch_8(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_UserSignoutHandleGuestsOfUser(int param_1)
+void __cdecl Live_UserSignoutHandleGuestsOfUser(int controllerIndexOfSigningOutUser)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint controllerIndex;
   LocalClientNum_t local_res10 [2];
   
-  uVar3 = 0;
+  controllerIndex = 0;
   do {
-    if (7 < uVar3) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd73,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    iVar2 = CL_GetLocalClientSignInState(uVar3);
+    iVar2 = CL_GetLocalClientSignInState(controllerIndex);
     if (0 < iVar2) {
-      bVar1 = Live_UserIsGuest(uVar3);
-      if ((bVar1) && (uVar3 != param_1)) {
-        iVar2 = Live_GetGuestUserSponsorControllerIndex(uVar3);
+      bVar1 = Live_UserIsGuest(controllerIndex);
+      if ((bVar1) && (controllerIndex != controllerIndexOfSigningOutUser)) {
+        iVar2 = Live_GetGuestUserSponsorControllerIndex(controllerIndex);
         if (iVar2 == -1) {
           Com_Printf(0x10,
                      "Guest on controller index %d has no valid sponsor (controllerIndexOfSponsor == %d), signing them out manually to prevent them from being able to play in online games without their sponsor.\n"
                     );
-          CL_Mgr_IsControllerMappedToClient(uVar3,local_res10);
+          CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10);
         }
         else {
-          if (iVar2 != param_1) goto LAB_1428732df;
+          if (iVar2 != controllerIndexOfSigningOutUser) goto LAB_1428732df;
           Com_Printf(0x10,
                      "Guest on controller index %d is losing their sponsor on controller index %d, signing them out manually to prevent them from being able to play in online games without their sponsor.\n"
                     );
-          bVar1 = CL_Mgr_IsControllerMappedToClient(uVar3,local_res10);
+          bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10);
           if (!bVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x4a2,
@@ -4133,12 +4133,12 @@ void __cdecl Live_UserSignoutHandleGuestsOfUser(int param_1)
                                ,"%s");
           }
         }
-        Live_UserSignoutCleanup(uVar3,local_res10[0]);
+        Live_UserSignoutCleanup(controllerIndex,local_res10[0]);
       }
     }
 LAB_1428732df:
-    uVar3 = uVar3 + 1;
-    if (7 < (int)uVar3) {
+    controllerIndex = controllerIndex + 1;
+    if (7 < (int)controllerIndex) {
       return;
     }
   } while( true );
@@ -4154,16 +4154,16 @@ LAB_1428732df:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_UserSignedOutofLive(int param_1,char **param_2)
+bool __cdecl Live_UserSignedOutofLive(int controllerIndex,char **disconnectMessage)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  Online_Error_CAT_PLATFORM_t OVar4;
+  Online_Error_CAT_PLATFORM_t errorCode;
   LocalClientNum_t local_res18 [2];
   
-  OnlineMgr::OnSignedOut(&g_onlineMgr,param_1,SignedOutFromOnline);
+  OnlineMgr::OnSignedOut(&g_onlineMgr,controllerIndex,SignedOutFromOnline);
   pdVar2 = DVARBOOL_onlinegame;
   if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4183,10 +4183,10 @@ bool __cdecl Live_UserSignedOutofLive(int param_1,char **param_2)
       return false;
     }
     Dvar_SetBool_Internal(DVARBOOL_ui_onlineRequired,false);
-    OVar4 = PLATFORM_XB3_LIVE_TO_LOCAL_ONLINE_REQUIRED_ERROR;
+    errorCode = PLATFORM_XB3_LIVE_TO_LOCAL_ONLINE_REQUIRED_ERROR;
   }
   else {
-    bVar3 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
+    bVar3 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18);
     if (!bVar3) {
       return false;
     }
@@ -4212,12 +4212,12 @@ bool __cdecl Live_UserSignedOutofLive(int param_1,char **param_2)
     Dvar_SetBool_Internal(DVARBOOL_splitscreen,false);
     Dvar_SetBool_Internal(DVARBOOL_onlinegame,false);
     bVar3 = Com_IsGameLocalServerRunning();
-    OVar4 = PLATFORM_XB3_SPLITSCREEN_PRIVATE_MATCH_ERROR;
+    errorCode = PLATFORM_XB3_SPLITSCREEN_PRIVATE_MATCH_ERROR;
     if (!bVar3) {
-      OVar4 = PLATFORM_XB3_SPLITSCREEN_NOT_LOCAL_ERROR;
+      errorCode = PLATFORM_XB3_SPLITSCREEN_NOT_LOCAL_ERROR;
     }
   }
-  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,OVar4,(char *)0x0);
+  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,errorCode,(char *)0x0);
   Live_ThrowError(ERR_DROP,"XBOXLIVE/SIGNEDOUTOFLIVE");
   return false;
 }
@@ -4230,18 +4230,18 @@ _Func_base<void,Concurrency::task<Windows::Foundation::Collections::IVectorView<
 std::
 _Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   bool **ppbVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   ppbVar1 = (this->_Callee).pIsVulgar;
-  *(IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> ***)((longlong)param_1 + 8)
+  *(IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> ***)((longlong)_Where + 8)
        = (this->_Callee).result;
-  *(bool ***)((longlong)param_1 + 0x10) = ppbVar1;
-  *(bool **)((longlong)param_1 + 0x18) = (this->_Callee).RetVal;
-  return param_1;
+  *(bool ***)((longlong)_Where + 0x10) = ppbVar1;
+  *(bool **)((longlong)_Where + 0x18) = (this->_Callee).RetVal;
+  return _Where;
 }
 
 
@@ -4249,20 +4249,20 @@ _Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> **)
-   ((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+   ((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -4272,12 +4272,12 @@ _Func_base<void,Concurrency::task<Windows::Xbox::ApplicationModel::Store::Privil
 __thiscall
 std::
 _Func_impl_no_alloc<<lambda_25090cb3a42d9611f2a4fa0483c818a4>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Copy(void *this,void *param_1)
+::_Copy(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined4 *)((longlong)param_1 + 8) = *(undefined4 *)((longlong)this + 8);
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined4 *)((longlong)_Where + 8) = *(undefined4 *)((longlong)this + 8);
+  return _Where;
 }
 
 
@@ -4285,13 +4285,13 @@ _Func_impl_no_alloc<<lambda_25090cb3a42d9611f2a4fa0483c818a4>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_26eeb5e0e566bc1c84147f1390cc1d64>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_26eeb5e0e566bc1c84147f1390cc1d64>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_26eeb5e0e566bc1c84147f1390cc1d64>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -4301,7 +4301,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Xbox::ApplicationModel::Stor
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_5ebdfe3665e0365f20a5c984d5a756ec>,unsigned_char,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Copy(void *this,void *param_1)
+::_Copy(void *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -4335,7 +4335,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVe
 std::
 _Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -4369,12 +4369,12 @@ _Func_base<void,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::Use
 std::
 _Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(int *)((longlong)param_1 + 8) = (this->_Callee).controllerIndex;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(int *)((longlong)_Where + 8) = (this->_Callee).controllerIndex;
+  return _Where;
 }
 
 
@@ -4382,13 +4382,13 @@ _Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_980eb9892bcaa6c03b7c3319b3ceb02c>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_980eb9892bcaa6c03b7c3319b3ceb02c>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_980eb9892bcaa6c03b7c3319b3ceb02c>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -4398,16 +4398,16 @@ _Func_base<void,Concurrency::task<Windows::Xbox::ApplicationModel::Store::Privil
 __thiscall
 std::
 _Func_impl_no_alloc<<lambda_a3169f8246cbe95589ba0144a166111e>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Copy(void *this,void *param_1)
+::_Copy(void *this,void *_Where)
 
 {
   undefined8 uVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   uVar1 = *(undefined8 *)((longlong)this + 0x10);
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)((longlong)this + 8);
-  *(undefined8 *)((longlong)param_1 + 0x10) = uVar1;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)((longlong)this + 8);
+  *(undefined8 *)((longlong)_Where + 0x10) = uVar1;
+  return _Where;
 }
 
 
@@ -4418,7 +4418,7 @@ _Func_base<unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatis
 std::
 _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -4451,12 +4451,12 @@ _Func_base<void,Concurrency::task<Windows::Xbox::ApplicationModel::Store::Privil
 __thiscall
 std::
 _Func_impl_no_alloc<<lambda_c271f60dee6ac74fc869547bb3998754>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Copy(void *this,void *param_1)
+::_Copy(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined4 *)((longlong)param_1 + 8) = *(undefined4 *)((longlong)this + 8);
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined4 *)((longlong)_Where + 8) = *(undefined4 *)((longlong)this + 8);
+  return _Where;
 }
 
 
@@ -4464,13 +4464,13 @@ _Func_impl_no_alloc<<lambda_c271f60dee6ac74fc869547bb3998754>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_e00c96242bf22bc2a168ca720dedd33a>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_e00c96242bf22bc2a168ca720dedd33a>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_e00c96242bf22bc2a168ca720dedd33a>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -4478,21 +4478,21 @@ std::_Func_impl_no_alloc<<lambda_e00c96242bf22bc2a168ca720dedd33a>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
   *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-    **)((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+    **)((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -4500,20 +4500,20 @@ std::_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f3c2c04abeec9afc630b0f0e46d2014d>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_f3c2c04abeec9afc630b0f0e46d2014d>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f3c2c04abeec9afc630b0f0e46d2014d>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0
      ) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> **)
-   ((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+   ((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -4524,18 +4524,18 @@ _Func_base<void,Concurrency::task<Windows::Foundation::Collections::IVectorView<
 std::
 _Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   bool **ppbVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   ppbVar1 = (this->_Callee).pIsVulgar;
-  *(IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> ***)((longlong)param_1 + 8)
+  *(IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> ***)((longlong)_Where + 8)
        = (this->_Callee).result;
-  *(bool ***)((longlong)param_1 + 0x10) = ppbVar1;
-  *(bool **)((longlong)param_1 + 0x18) = (this->_Callee).RetVal;
-  return param_1;
+  *(bool ***)((longlong)_Where + 0x10) = ppbVar1;
+  *(bool **)((longlong)_Where + 0x18) = (this->_Callee).RetVal;
+  return _Where;
 }
 
 
@@ -4543,20 +4543,20 @@ _Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> **)
-   ((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+   ((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -4566,12 +4566,12 @@ _Func_base<void,Concurrency::task<Windows::Xbox::ApplicationModel::Store::Privil
 __thiscall
 std::
 _Func_impl_no_alloc<<lambda_25090cb3a42d9611f2a4fa0483c818a4>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Move(void *this,void *param_1)
+::_Move(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined4 *)((longlong)param_1 + 8) = *(undefined4 *)((longlong)this + 8);
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined4 *)((longlong)_Where + 8) = *(undefined4 *)((longlong)this + 8);
+  return _Where;
 }
 
 
@@ -4579,13 +4579,13 @@ _Func_impl_no_alloc<<lambda_25090cb3a42d9611f2a4fa0483c818a4>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_26eeb5e0e566bc1c84147f1390cc1d64>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_26eeb5e0e566bc1c84147f1390cc1d64>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_26eeb5e0e566bc1c84147f1390cc1d64>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -4595,7 +4595,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Xbox::ApplicationModel::Stor
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_5ebdfe3665e0365f20a5c984d5a756ec>,unsigned_char,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Move(void *this,void *param_1)
+::_Move(void *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -4603,14 +4603,14 @@ _Func_impl_no_alloc<<lambda_5ebdfe3665e0365f20a5c984d5a756ec>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)((longlong)this + 0x40);
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -4621,7 +4621,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVe
 std::
 _Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -4629,14 +4629,14 @@ _Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -4647,12 +4647,12 @@ _Func_base<void,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::Use
 std::
 _Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(int *)((longlong)param_1 + 8) = (this->_Callee).controllerIndex;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(int *)((longlong)_Where + 8) = (this->_Callee).controllerIndex;
+  return _Where;
 }
 
 
@@ -4660,13 +4660,13 @@ _Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_980eb9892bcaa6c03b7c3319b3ceb02c>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_980eb9892bcaa6c03b7c3319b3ceb02c>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_980eb9892bcaa6c03b7c3319b3ceb02c>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -4676,16 +4676,16 @@ _Func_base<void,Concurrency::task<Windows::Xbox::ApplicationModel::Store::Privil
 __thiscall
 std::
 _Func_impl_no_alloc<<lambda_a3169f8246cbe95589ba0144a166111e>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Move(void *this,void *param_1)
+::_Move(void *this,void *_Where)
 
 {
   undefined8 uVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   uVar1 = *(undefined8 *)((longlong)this + 0x10);
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)((longlong)this + 8);
-  *(undefined8 *)((longlong)param_1 + 0x10) = uVar1;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)((longlong)this + 8);
+  *(undefined8 *)((longlong)_Where + 0x10) = uVar1;
+  return _Where;
 }
 
 
@@ -4696,7 +4696,7 @@ _Func_base<unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatis
 std::
 _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -4704,14 +4704,14 @@ _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -4721,12 +4721,12 @@ _Func_base<void,Concurrency::task<Windows::Xbox::ApplicationModel::Store::Privil
 __thiscall
 std::
 _Func_impl_no_alloc<<lambda_c271f60dee6ac74fc869547bb3998754>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Move(void *this,void *param_1)
+::_Move(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined4 *)((longlong)param_1 + 8) = *(undefined4 *)((longlong)this + 8);
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined4 *)((longlong)_Where + 8) = *(undefined4 *)((longlong)this + 8);
+  return _Where;
 }
 
 
@@ -4734,13 +4734,13 @@ _Func_impl_no_alloc<<lambda_c271f60dee6ac74fc869547bb3998754>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_e00c96242bf22bc2a168ca720dedd33a>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_e00c96242bf22bc2a168ca720dedd33a>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_e00c96242bf22bc2a168ca720dedd33a>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -4748,21 +4748,21 @@ std::_Func_impl_no_alloc<<lambda_e00c96242bf22bc2a168ca720dedd33a>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
   *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-    **)((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+    **)((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -4770,20 +4770,20 @@ std::_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f3c2c04abeec9afc630b0f0e46d2014d>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_f3c2c04abeec9afc630b0f0e46d2014d>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f3c2c04abeec9afc630b0f0e46d2014d>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0
      ) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> **)
-   ((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+   ((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -5125,10 +5125,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x20);
     return;
   }
@@ -5140,7 +5140,7 @@ _Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void> *this,bool _Dealloc)
 
 {
   IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *pIVar1;
@@ -5150,7 +5150,7 @@ std::_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void>::_Delet
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -5162,10 +5162,10 @@ std::_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void>::_Delet
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_25090cb3a42d9611f2a4fa0483c818a4>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Delete_this(void *this,bool param_1)
+::_Delete_this(void *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -5177,10 +5177,10 @@ _Func_impl_no_alloc<<lambda_25090cb3a42d9611f2a4fa0483c818a4>,void,Concurrency::
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_26eeb5e0e566bc1c84147f1390cc1d64>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_26eeb5e0e566bc1c84147f1390cc1d64>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_26eeb5e0e566bc1c84147f1390cc1d64>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -5193,7 +5193,7 @@ std::_Func_impl_no_alloc<<lambda_26eeb5e0e566bc1c84147f1390cc1d64>,void>::_Delet
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_5ebdfe3665e0365f20a5c984d5a756ec>,unsigned_char,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Delete_this(void *this,bool param_1)
+::_Delete_this(void *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -5205,7 +5205,7 @@ _Func_impl_no_alloc<<lambda_5ebdfe3665e0365f20a5c984d5a756ec>,unsigned_char,Conc
               (plVar1,CONCAT71(in_register_00000011,plVar1 != (longlong *)((longlong)this + 8)));
     *(undefined8 *)((longlong)this + 0x40) = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -5218,7 +5218,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -5232,7 +5232,7 @@ _Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -5245,10 +5245,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -5260,10 +5260,10 @@ _Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_980eb9892bcaa6c03b7c3319b3ceb02c>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_980eb9892bcaa6c03b7c3319b3ceb02c>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_980eb9892bcaa6c03b7c3319b3ceb02c>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -5276,10 +5276,10 @@ std::_Func_impl_no_alloc<<lambda_980eb9892bcaa6c03b7c3319b3ceb02c>,void>::_Delet
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_a3169f8246cbe95589ba0144a166111e>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Delete_this(void *this,bool param_1)
+::_Delete_this(void *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
     return;
   }
@@ -5293,7 +5293,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -5307,7 +5307,7 @@ _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -5319,10 +5319,10 @@ _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Conc
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_c271f60dee6ac74fc869547bb3998754>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Delete_this(void *this,bool param_1)
+::_Delete_this(void *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -5334,10 +5334,10 @@ _Func_impl_no_alloc<<lambda_c271f60dee6ac74fc869547bb3998754>,void,Concurrency::
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_e00c96242bf22bc2a168ca720dedd33a>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_e00c96242bf22bc2a168ca720dedd33a>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_e00c96242bf22bc2a168ca720dedd33a>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -5349,7 +5349,7 @@ std::_Func_impl_no_alloc<<lambda_e00c96242bf22bc2a168ca720dedd33a>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void> *this,bool _Dealloc)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
@@ -5360,7 +5360,7 @@ std::_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void>::_Delet
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -5371,7 +5371,7 @@ std::_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_f3c2c04abeec9afc630b0f0e46d2014d>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_f3c2c04abeec9afc630b0f0e46d2014d>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_f3c2c04abeec9afc630b0f0e46d2014d>,void> *this,bool _Dealloc)
 
 {
   IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *pIVar1;
@@ -5381,7 +5381,7 @@ std::_Func_impl_no_alloc<<lambda_f3c2c04abeec9afc630b0f0e46d2014d>,void>::_Delet
      ) {
     (**(code **)(*(longlong *)pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -5392,35 +5392,38 @@ std::_Func_impl_no_alloc<<lambda_f3c2c04abeec9afc630b0f0e46d2014d>,void>::_Delet
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_UserSignedOut(int param_1,char **param_2,bool param_3,bool param_4)
+bool __cdecl
+Live_UserSignedOut(int controllerIndex,char **disconnectMessage,bool fromOtherController,
+                  bool forceSignOut)
 
 {
   int iVar1;
   bool bVar2;
   bool bVar3;
   CLIENT_MANAGER_MODE CVar4;
-  LocalClientNum_t LVar5;
+  LocalClientNum_t localClientNum;
   LocalClientNum_t local_res18 [4];
   
   Com_Printf(0x10,"%s\n");
-  if ((param_3) && (CVar4 = CL_Mgr_GetMode(), CVar4 != CLIENT_MANAGER_MODE_MULTIPLE_CLIENTS)) {
-    Live_UserSignoutHandleGuestsOfUser(param_1);
-    Live_UserSignoutCleanup(param_1,LOCAL_CLIENT_0);
-    ResetAllPrivilegeStates(param_1);
+  if ((fromOtherController) &&
+     (CVar4 = CL_Mgr_GetMode(), CVar4 != CLIENT_MANAGER_MODE_MULTIPLE_CLIENTS)) {
+    Live_UserSignoutHandleGuestsOfUser(controllerIndex);
+    Live_UserSignoutCleanup(controllerIndex,LOCAL_CLIENT_0);
+    ResetAllPrivilegeStates(controllerIndex);
     return false;
   }
-  LVar5 = CL_Mgr_GetClientFromController(param_1);
-  if (7 < (uint)param_1) {
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  iVar1 = xenonUserData.m_guardedUserData[param_1].signinState;
-  Live_UserSignoutHandleGuestsOfUser(param_1);
-  Live_UserSignoutCleanup(param_1,LVar5);
-  ResetAllPrivilegeStates(param_1);
-  bVar2 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
+  iVar1 = xenonUserData.m_guardedUserData[controllerIndex].signinState;
+  Live_UserSignoutHandleGuestsOfUser(controllerIndex);
+  Live_UserSignoutCleanup(controllerIndex,localClientNum);
+  ResetAllPrivilegeStates(controllerIndex);
+  bVar2 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18);
   if (!bVar2) {
     Com_Printf(0x10,"Controller #%i signed out\n");
   }
@@ -5428,17 +5431,17 @@ bool __cdecl Live_UserSignedOut(int param_1,char **param_2,bool param_3,bool par
     Com_Printf(0x10,
                "Since the active profile signed out, we are going to send them back to the main menu\n"
               );
-    *param_2 = "XBOXLIVE/SIGNEDOUT";
+    *disconnectMessage = "XBOXLIVE/SIGNEDOUT";
     Com_Printf(0x19,
                "Live_UserSignedOut - Calling CL_Mgr_ResetClientsBackToSingleClient for controllerIndex %d\n"
               );
-    CL_Mgr_ResetClientsBackToSingleClient(param_1);
+    CL_Mgr_ResetClientsBackToSingleClient(controllerIndex);
   }
   bVar2 = bVar2;
   if (iVar1 != 2) {
     return bVar2;
   }
-  bVar3 = Live_UserSignedOutofLive(param_1,param_2);
+  bVar3 = Live_UserSignedOutofLive(controllerIndex,disconnectMessage);
   return bVar3 || bVar2;
 }
 
@@ -5603,7 +5606,7 @@ _Func_class<void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement4Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement4Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -5624,9 +5627,9 @@ ulong __cdecl EventWriteAchievement4Unlocked(wchar_t *param_1,_GUID *param_2,int
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -5634,19 +5637,19 @@ ulong __cdecl EventWriteAchievement4Unlocked(wchar_t *param_1,_GUID *param_2,int
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032c00,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -5658,7 +5661,7 @@ ulong __cdecl EventWriteAchievement4Unlocked(wchar_t *param_1,_GUID *param_2,int
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement5Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement5Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -5679,9 +5682,9 @@ ulong __cdecl EventWriteAchievement5Unlocked(wchar_t *param_1,_GUID *param_2,int
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -5689,19 +5692,19 @@ ulong __cdecl EventWriteAchievement5Unlocked(wchar_t *param_1,_GUID *param_2,int
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032c38,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -5709,26 +5712,26 @@ ulong __cdecl EventWriteAchievement5Unlocked(wchar_t *param_1,_GUID *param_2,int
 
 // 142864850  Live_CacheXBOnePermissions  (xb3/xb3_live.cpp:1315)
 
-void __cdecl Live_CacheXBOnePermissions(int param_1)
+void __cdecl Live_CacheXBOnePermissions(int controllerIndex)
 
 {
   bool bVar1;
   uchar *puVar2;
   PrivilegeCheckResult local_res8 [2];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
   local_res8[0] = NoIssue;
-  puVar2 = &xenonUserData.m_guardedUserData[param_1].userPrivileges;
+  puVar2 = &xenonUserData.m_guardedUserData[controllerIndex].userPrivileges;
   *puVar2 = '\0';
-  bVar1 = Live_GetPrivilege(param_1,XPRIVILEGE_COMMUNICATIONS,local_res8,false);
+  bVar1 = Live_GetPrivilege(controllerIndex,XPRIVILEGE_COMMUNICATIONS,local_res8,false);
   if (bVar1) {
     if (local_res8[0] == NoIssue) {
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
@@ -5740,7 +5743,7 @@ void __cdecl Live_CacheXBOnePermissions(int param_1)
   else {
     Com_PrintError(0x10,"Live_GetPrivilege for XPRIVILEGE_COMMUNICATIONS failed\n");
   }
-  Live_StallingXBoxPermissionsCheck(param_1);
+  Live_StallingXBoxPermissionsCheck(controllerIndex);
   return;
 }
 
@@ -5751,7 +5754,7 @@ void __cdecl Live_CacheXBOnePermissions(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement6Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement6Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -5772,9 +5775,9 @@ ulong __cdecl EventWriteAchievement6Unlocked(wchar_t *param_1,_GUID *param_2,int
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -5782,19 +5785,19 @@ ulong __cdecl EventWriteAchievement6Unlocked(wchar_t *param_1,_GUID *param_2,int
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032c70,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -5806,7 +5809,7 @@ ulong __cdecl EventWriteAchievement6Unlocked(wchar_t *param_1,_GUID *param_2,int
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement7Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement7Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -5827,9 +5830,9 @@ ulong __cdecl EventWriteAchievement7Unlocked(wchar_t *param_1,_GUID *param_2,int
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -5837,19 +5840,19 @@ ulong __cdecl EventWriteAchievement7Unlocked(wchar_t *param_1,_GUID *param_2,int
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032ca8,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -5861,67 +5864,67 @@ void __cdecl Live_CachedUserAndContextRefresh(void)
 
 {
   int iVar1;
+  User *currentUser;
   User *pUVar2;
-  User *pUVar3;
-  XboxLiveContext **ppXVar4;
-  uint uVar5;
-  CachedXboxLiveContext *pCVar6;
+  XboxLiveContext **ppXVar3;
+  uint controllerIndex;
+  CachedXboxLiveContext *pCVar4;
   char local_res8 [8];
   char local_res10 [8];
   User *local_res18;
   User *local_res20;
   
   Com_Printf(0x10,"%s\n");
-  uVar5 = 0;
-  ppXVar4 = &xenonUserData.m_guardedUserData[0].xboxLiveContext;
-  pCVar6 = s_cachedInviteUserInfo;
+  controllerIndex = 0;
+  ppXVar3 = &xenonUserData.m_guardedUserData[0].xboxLiveContext;
+  pCVar4 = s_cachedInviteUserInfo;
   do {
-    if (pCVar6->context != (XboxLiveContext *)0x0) {
-      (**(code **)(*(longlong *)pCVar6->context + 0x10))();
-      pCVar6->context = (XboxLiveContext *)0x0;
+    if (pCVar4->context != (XboxLiveContext *)0x0) {
+      (**(code **)(*(longlong *)pCVar4->context + 0x10))();
+      pCVar4->context = (XboxLiveContext *)0x0;
     }
-    if (7 < uVar5) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    if (*ppXVar4 != (XboxLiveContext *)0x0) {
-      (**(code **)(*(longlong *)*ppXVar4 + 0x10))();
-      *ppXVar4 = (XboxLiveContext *)0x0;
+    if (*ppXVar3 != (XboxLiveContext *)0x0) {
+      (**(code **)(*(longlong *)*ppXVar3 + 0x10))();
+      *ppXVar3 = (XboxLiveContext *)0x0;
     }
-    if (7 < uVar5) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    if (0 < ((XenonUserData *)(ppXVar4 + -0x1d))->signinState) {
-      if (7 < uVar5) {
+    if (0 < ((XenonUserData *)(ppXVar3 + -0x1d))->signinState) {
+      if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      pUVar2 = Users_GetUserByPlatformId((ulong64)ppXVar4[-6]);
-      local_res18 = pUVar2;
-      pUVar3 = pUVar2;
-      if (pUVar2 != (User *)0x0) {
-        (**(code **)(*(longlong *)pUVar2 + 8))(pUVar2);
-        local_res20 = pUVar2;
-        (**(code **)(*(longlong *)pUVar2 + 0x10))(pUVar2);
-        pUVar3 = local_res20;
+      currentUser = Users_GetUserByPlatformId((ulong64)ppXVar3[-6]);
+      local_res18 = currentUser;
+      pUVar2 = currentUser;
+      if (currentUser != (User *)0x0) {
+        (**(code **)(*(longlong *)currentUser + 8))(currentUser);
+        local_res20 = currentUser;
+        (**(code **)(*(longlong *)currentUser + 0x10))(currentUser);
+        pUVar2 = local_res20;
       }
-      local_res20 = pUVar3;
+      local_res20 = pUVar2;
       Com_Printf(0x10,"User found at controller index %d to update!\n");
-      if (pUVar2 == (User *)0x0) {
+      if (currentUser == (User *)0x0) {
 LAB_142864ba0:
         Com_Printf(0x10,"Cannot refresh cached user data for controller %d due to:");
-        if (pUVar2 == (User *)0x0) {
+        if (currentUser == (User *)0x0) {
           Com_Printf(0x10,"\tuser isn\'t in current user array!");
         }
         else {
-          iVar1 = (**(code **)(*(longlong *)pUVar2 + 0x58))(pUVar2,local_res10);
+          iVar1 = (**(code **)(*(longlong *)currentUser + 0x58))(currentUser,local_res10);
           if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar1);
@@ -5937,7 +5940,7 @@ LAB_142864ba0:
         }
       }
       else {
-        iVar1 = (**(code **)(*(longlong *)pUVar2 + 0x58))(pUVar2,local_res8);
+        iVar1 = (**(code **)(*(longlong *)currentUser + 0x58))(currentUser,local_res8);
         if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar1);
@@ -5949,33 +5952,33 @@ LAB_142864ba0:
                   );
         Windows::Xbox::System::User::OnlineState::get();
         Com_Printf(0x10,"Refreshing cached user and context!\n");
-        if (7 < uVar5) {
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        pUVar3 = (User *)ppXVar4[1];
-        if (pUVar2 != pUVar3) {
+        pUVar2 = (User *)ppXVar3[1];
+        if (currentUser != pUVar2) {
+          if (currentUser != (User *)0x0) {
+            (**(code **)(*(longlong *)currentUser + 8))(currentUser);
+            pUVar2 = (User *)ppXVar3[1];
+          }
           if (pUVar2 != (User *)0x0) {
-            (**(code **)(*(longlong *)pUVar2 + 8))(pUVar2);
-            pUVar3 = (User *)ppXVar4[1];
+            (**(code **)(*(longlong *)pUVar2 + 0x10))();
           }
-          if (pUVar3 != (User *)0x0) {
-            (**(code **)(*(longlong *)pUVar3 + 0x10))();
-          }
-          ppXVar4[1] = (XboxLiveContext *)pUVar2;
+          ppXVar3[1] = (XboxLiveContext *)currentUser;
         }
-        Live_UpdateXboxLiveContext(pUVar2,uVar5);
+        Live_UpdateXboxLiveContext(currentUser,controllerIndex);
       }
-      if (pUVar2 != (User *)0x0) {
-        (**(code **)(*(longlong *)pUVar2 + 0x10))(pUVar2);
+      if (currentUser != (User *)0x0) {
+        (**(code **)(*(longlong *)currentUser + 0x10))(currentUser);
       }
     }
-    uVar5 = uVar5 + 1;
-    pCVar6 = pCVar6 + 1;
-    ppXVar4 = ppXVar4 + 0x20;
-    if (7 < (int)uVar5) {
+    controllerIndex = controllerIndex + 1;
+    pCVar4 = pCVar4 + 1;
+    ppXVar3 = ppXVar3 + 0x20;
+    if (7 < (int)controllerIndex) {
       return;
     }
   } while( true );
@@ -5988,7 +5991,7 @@ LAB_142864ba0:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement8Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement8Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -6009,9 +6012,9 @@ ulong __cdecl EventWriteAchievement8Unlocked(wchar_t *param_1,_GUID *param_2,int
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -6019,19 +6022,19 @@ ulong __cdecl EventWriteAchievement8Unlocked(wchar_t *param_1,_GUID *param_2,int
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032ce0,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -6043,7 +6046,7 @@ ulong __cdecl EventWriteAchievement8Unlocked(wchar_t *param_1,_GUID *param_2,int
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl EventWriteAchievement9Unlocked(wchar_t *param_1,_GUID *param_2,int param_3)
+ulong __cdecl EventWriteAchievement9Unlocked(wchar_t *UserId,_GUID *PlayerSessionId,int Unlock)
 
 {
   longlong lVar1;
@@ -6064,9 +6067,9 @@ ulong __cdecl EventWriteAchievement9Unlocked(wchar_t *param_1,_GUID *param_2,int
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_res18[0] = param_3;
+  local_res18[0] = Unlock;
   EtxFillCommonFields_v7(local_98,local_58,0x40);
-  if (param_1 == (wchar_t *)0x0) {
+  if (UserId == (wchar_t *)0x0) {
     local_80 = 2;
   }
   else {
@@ -6074,19 +6077,19 @@ ulong __cdecl EventWriteAchievement9Unlocked(wchar_t *param_1,_GUID *param_2,int
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar1] != L'\0');
+    } while (UserId[lVar1] != L'\0');
     local_80 = (int)lVar3 * 2 + 2;
   }
   local_70 = 0x10;
   local_88 = L"";
-  if (param_1 != (wchar_t *)0x0) {
-    local_88 = param_1;
+  if (UserId != (wchar_t *)0x0) {
+    local_88 = UserId;
   }
   local_60 = 4;
   local_68 = local_res18;
   local_7c = 0;
   local_a8 = local_98;
-  local_78 = param_2;
+  local_78 = PlayerSessionId;
   uVar2 = EtxEventWrite(0x145032d18,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,4);
   return uVar2;
 }
@@ -6110,40 +6113,40 @@ void __cdecl Live_OnSuspendResume_RefreshCachedObjects(void)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl Live_SetIsBadPreviewByte(int param_1)
+void __cdecl Live_SetIsBadPreviewByte(int controllerIndex)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  XenonUserData *pXVar4;
+  uint hash;
+  XenonUserData *pXVar3;
   
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (bVar1) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd73,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    iVar2 = CL_GetLocalClientSignInState(param_1);
+    iVar2 = CL_GetLocalClientSignInState(controllerIndex);
     if (0 < iVar2) {
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      if (xenonUserData.m_guardedUserData[param_1].isReputationSet != false) {
-        bVar1 = LiveStorage_DoWeHaveStats(param_1);
+      if (xenonUserData.m_guardedUserData[controllerIndex].isReputationSet != false) {
+        bVar1 = LiveStorage_DoWeHaveStats(controllerIndex);
         if (!bVar1) {
           Com_PrintError(0xf,"We don\'t have stats yet..\n");
           return;
         }
-        pXVar4 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
-        bVar1 = (pXVar4->reputationValues).overallReputationIsBad;
-        uVar3 = SL_GetRawHash(scr_const.isbad_preview);
-        CL_PlayerData_SetIntByName(param_1,uVar3,(bVar1 != false) + 0x80,STATSGROUP_COMMON);
+        pXVar3 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
+        bVar1 = (pXVar3->reputationValues).overallReputationIsBad;
+        hash = SL_GetRawHash(scr_const.isbad_preview);
+        CL_PlayerData_SetIntByName(controllerIndex,hash,(bVar1 != false) + 0x80,STATSGROUP_COMMON);
       }
     }
   }
@@ -6272,72 +6275,72 @@ shared_ptr<Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel
 
 // 14286A7A0  Live_GetUserOverallReputationIsBad  (xb3/xb3_live.cpp:1423)
 
-bool __cdecl Live_GetUserOverallReputationIsBad(int param_1)
+bool __cdecl Live_GetUserOverallReputationIsBad(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x590,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return xenonUserData.m_guardedUserData[param_1].reputationValues.overallReputationIsBad;
+  return xenonUserData.m_guardedUserData[controllerIndex].reputationValues.overallReputationIsBad;
 }
 
 
 // 14286A6D0  Live_GetUserCommsReputationIsBad  (xb3/xb3_live.cpp:1430)
 
-bool __cdecl Live_GetUserCommsReputationIsBad(int param_1)
+bool __cdecl Live_GetUserCommsReputationIsBad(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x597,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return xenonUserData.m_guardedUserData[param_1].reputationValues.commsReputationIsBad;
+  return xenonUserData.m_guardedUserData[controllerIndex].reputationValues.commsReputationIsBad;
 }
 
 
 // 14286EEE0  Live_SetPlatformId  (xb3/xb3_live.cpp:1437)
 
-void __cdecl Live_SetPlatformId(int param_1,ulong64 param_2)
+void __cdecl Live_SetPlatformId(int controllerIndex,ulong64 platformId)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
   Com_Printf(0x19,"Changing PlatformId(%u) from (%zu) to (%zu).\n");
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[param_1].platformId = param_2;
-  if (7 < (uint)param_1) {
+  xenonUserData.m_guardedUserData[controllerIndex].platformId = platformId;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  Com_sprintf<21>(&xenonUserData.m_guardedUserData[param_1].platformIdString,"%zu");
+  Com_sprintf<21>(&xenonUserData.m_guardedUserData[controllerIndex].platformIdString,"%zu");
   return;
 }
 
@@ -6487,7 +6490,8 @@ _PPLTaskHandle<unsigned_char,Concurrency::task<enum_Windows::Xbox::ApplicationMo
 
 // 14286D200  Live_OnGetUserStatisticsComplete  (xb3/xb3_live.cpp:1450)
 
-void __cdecl Live_OnGetUserStatisticsComplete(int param_1,UserStatisticsResult *param_2)
+void __cdecl
+Live_OnGetUserStatisticsComplete(int controllerIndex,UserStatisticsResult *userStatistics)
 
 {
   longlong *plVar1;
@@ -6536,10 +6540,10 @@ void __cdecl Live_OnGetUserStatisticsComplete(int param_1,UserStatisticsResult *
   longlong *local_48;
   
   local_88 = 0xfffffffffffffffe;
-  lVar9 = (longlong)param_1;
+  lVar9 = (longlong)controllerIndex;
   uVar7 = 0;
   local_138 = (longlong *)0x0;
-  iVar4 = (**(code **)(*(longlong *)param_2 + 0x38))(param_2,&local_138);
+  iVar4 = (**(code **)(*(longlong *)userStatistics + 0x38))(userStatistics,&local_138);
   plVar1 = local_138;
   if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -6607,7 +6611,7 @@ void __cdecl Live_OnGetUserStatisticsComplete(int param_1,UserStatisticsResult *
     }
     (**(code **)(*plVar5 + 0x10))(plVar5);
     if (local_140 != 0) {
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
@@ -6720,7 +6724,7 @@ void __cdecl Live_OnGetUserStatisticsComplete(int param_1,UserStatisticsResult *
         }
         local_res10 = (longlong *)((ulonglong)local_res10 & 0xffffffff00000000);
         __Platform_WindowsCompareStringOrdinal(plVar6,local_f0);
-        if (7 < (uint)param_1) {
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
@@ -6776,7 +6780,7 @@ LAB_14286db33:
           }
           local_res10 = (longlong *)((ulonglong)local_res10 & 0xffffffff00000000);
           __Platform_WindowsCompareStringOrdinal(plVar6,local_d0);
-          if (7 < (uint)param_1) {
+          if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
@@ -6830,7 +6834,7 @@ LAB_14286db33:
           }
           local_res10 = (longlong *)((ulonglong)local_res10 & 0xffffffff00000000);
           __Platform_WindowsCompareStringOrdinal(plVar6,local_b0);
-          if (7 < (uint)param_1) {
+          if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
@@ -6884,7 +6888,7 @@ LAB_14286db33:
           }
           local_res10 = (longlong *)((ulonglong)local_res10 & 0xffffffff00000000);
           __Platform_WindowsCompareStringOrdinal(plVar6,local_90);
-          if (7 < (uint)param_1) {
+          if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
@@ -7105,7 +7109,7 @@ _PPLTaskHandle<unsigned_char,Concurrency::task<enum_Windows::Xbox::ApplicationMo
 // 14286A870  Live_GetUserStatistics  (xb3/xb3_live.cpp:1491)
 // global g_globalServiceConfigurationId 1564412b0 HighGlobal String * (8)
 
-void __cdecl Live_GetUserStatistics(int param_1)
+void __cdecl Live_GetUserStatistics(int controllerIndex)
 
 {
   String *pSVar1;
@@ -7124,7 +7128,7 @@ void __cdecl Live_GetUserStatistics(int param_1)
   Vector<Platform::String__,std::equal_to<Platform::String__>,1> *local_res20;
   
   this = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)
-         Live_GetCachedXboxUser(param_1);
+         Live_GetCachedXboxUser(controllerIndex);
   local_res10 = this;
   local_res20 = this;
   if (this == (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
@@ -7135,7 +7139,7 @@ void __cdecl Live_GetUserStatistics(int param_1)
   (**(code **)(this->_padding_ + 8))(this);
   (**(code **)(this->_padding_ + 0x10))(this);
   pVVar5 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)
-           Live_GetUsersXboxLiveContext(param_1);
+           Live_GetUsersXboxLiveContext(controllerIndex);
   local_res10 = pVVar5;
   if (pVVar5 == (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7230,7 +7234,8 @@ void __cdecl Live_GetUserStatistics(int param_1)
              AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>
              ::
              AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__><<lambda_e72bcdfea546d167e96ceae860109e85>_>
-                       (pAVar8,(<lambda_e72bcdfea546d167e96ceae860109e85>)param_1,Any,false);
+                       (pAVar8,(<lambda_e72bcdfea546d167e96ceae860109e85>)controllerIndex,Any,false)
+    ;
     iVar4 = (**(code **)(pVVar3->_padding_ + 0x30))(pVVar3,pAVar8);
     if (-1 < iVar4) {
       if (pAVar8 != (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
@@ -7264,28 +7269,29 @@ void __thiscall
 <lambda_e72bcdfea546d167e96ceae860109e85>::operator()
           (void *this,
           IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-          *param_1,AsyncStatus param_2)
+          *operation,AsyncStatus status)
 
 {
-  UserStatisticsResult *pUVar1;
+  UserStatisticsResult *userStatistics;
   
-  if (param_2 != Completed) {
-    if (param_2 == Error) {
+  if (status != Completed) {
+    if (status == Error) {
       Com_Printf(0x10,"======================= GetSingleUserStatisticsAsync Error.\n");
     }
     return;
   }
   Com_Printf(0x10,"======================= GetSingleUserStatisticsAsync Completed\n");
-  pUVar1 = Windows::Foundation::
-           IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::
-           GetResults(param_1);
-  if (pUVar1 != (UserStatisticsResult *)0x0) {
-    (**(code **)(*(longlong *)pUVar1 + 8))(pUVar1);
-    (**(code **)(*(longlong *)pUVar1 + 0x10))(pUVar1);
+  userStatistics =
+       Windows::Foundation::
+       IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::
+       GetResults(operation);
+  if (userStatistics != (UserStatisticsResult *)0x0) {
+    (**(code **)(*(longlong *)userStatistics + 8))(userStatistics);
+    (**(code **)(*(longlong *)userStatistics + 0x10))(userStatistics);
   }
-  Live_OnGetUserStatisticsComplete(*(int *)this,pUVar1);
-  if (pUVar1 != (UserStatisticsResult *)0x0) {
-    (**(code **)(*(longlong *)pUVar1 + 0x10))(pUVar1);
+  Live_OnGetUserStatisticsComplete(*(int *)this,userStatistics);
+  if (userStatistics != (UserStatisticsResult *)0x0) {
+    (**(code **)(*(longlong *)userStatistics + 0x10))(userStatistics);
   }
   return;
 }
@@ -7318,11 +7324,11 @@ undefined * `Live_GetUserStatistics'::__l1::catch_27(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Live_UserSignedIn(int param_1,int param_2,char **param_3)
+int __cdecl Live_UserSignedIn(int controllerIndex,int signinState,char **disconnectMessage)
 
 {
   XboxLiveContext **ppXVar1;
-  User *this;
+  User *currentUser;
   bool bVar2;
   int iVar3;
   User *pUVar4;
@@ -7347,22 +7353,22 @@ int __cdecl Live_UserSignedIn(int param_1,int param_2,char **param_3)
   
   local_1b8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_228;
-  lVar8 = (longlong)param_1;
+  lVar8 = (longlong)controllerIndex;
   local_1e0 = (User *)0x0;
-  local_1f0 = param_1;
-  local_1c0 = param_3;
-  bVar2 = GPad_GetUserIndexForPort(param_1,(int *)local_1d0);
+  local_1f0 = controllerIndex;
+  local_1c0 = disconnectMessage;
+  bVar2 = GPad_GetUserIndexForPort(controllerIndex,(int *)local_1d0);
   if (bVar2) {
     pUVar4 = Users_GetUser(local_1d0[0]);
-    this = (User *)0x0;
+    currentUser = (User *)0x0;
     local_1c8 = pUVar4;
     if (pUVar4 != (User *)0x0) {
       (**(code **)(*(longlong *)pUVar4 + 8))(pUVar4);
       local_1e0 = pUVar4;
       (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
-      this = pUVar4;
+      currentUser = pUVar4;
     }
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
@@ -7371,12 +7377,12 @@ int __cdecl Live_UserSignedIn(int param_1,int param_2,char **param_3)
     ppXVar1 = &xenonUserData.m_guardedUserData[lVar8].xboxLiveContext;
     local_1c8 = (User *)lVar8;
     if (*ppXVar1 == (XboxLiveContext *)0x0) {
-      Live_UpdateXboxLiveContext(this,param_1);
+      Live_UpdateXboxLiveContext(currentUser,controllerIndex);
     }
     Com_Printf(0x10,"Live_UserSignedIn setting up user contexts events for user on controller %d.\n"
               );
     Com_Printf(0x19,"======================= RealTimeActivityService->Activate()\n");
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
@@ -7394,7 +7400,7 @@ int __cdecl Live_UserSignedIn(int param_1,int param_2,char **param_3)
     if (pSVar5 != (String *)0x0) {
       (**(code **)(pSVar5->_padding_ + 0x10))(pSVar5);
     }
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
@@ -7414,7 +7420,7 @@ int __cdecl Live_UserSignedIn(int param_1,int param_2,char **param_3)
     if (local_1f8[0] == '\0') {
       Com_Printf(0x19,
                  "======================= MultiplayerService->EnableMultiplayerSubscriptions()\n");
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
@@ -7433,26 +7439,26 @@ int __cdecl Live_UserSignedIn(int param_1,int param_2,char **param_3)
         (**(code **)(pSVar5->_padding_ + 0x10))(pSVar5);
       }
     }
-    pSVar5 = Live_GamertagForUser(this);
+    pSVar5 = Live_GamertagForUser(currentUser);
     local_1e8 = pSVar5;
     ConvertStringGamertagToDisplayableBuffer(pSVar5,local_198,0x44);
     __Platform_WindowsDeleteString(pSVar5);
     memset(local_148,0,0x100);
-    pSVar5 = Windows::Xbox::System::IUser::XboxUserId::get(this);
+    pSVar5 = Windows::Xbox::System::IUser::XboxUserId::get(currentUser);
     local_1e8 = pSVar5;
     ConvertStringGamertagToDisplayableBuffer(pSVar5,local_148,0x100);
     __Platform_WindowsDeleteString(pSVar5);
     Com_Printf(0x19,"Live_UserSignedIn - XboxUserId [%s]\n");
-    pSVar5 = Windows::Xbox::System::IUser::XboxUserId::get(this);
+    pSVar5 = Windows::Xbox::System::IUser::XboxUserId::get(currentUser);
     local_1e8 = pSVar5;
     ConvertPlatformStringToPlatformId(pSVar5,(ulong64 *)&local_1d8);
     __Platform_WindowsDeleteString(pSVar5);
     if (CONCAT71(uStack_1d7,local_1d8) == 0) {
-      Live_UserSignedOut(param_1,local_1c0,false,false);
+      Live_UserSignedOut(controllerIndex,local_1c0,false,false);
       Com_PrintError(0xe,"Live_UserSignedIn - Null XUID. Aborting\n");
       Com_SetErrorMessage("XBOXLIVE/INVALID_XUID");
-      if (this != (User *)0x0) {
-        (**(code **)(*(longlong *)this + 0x10))(this);
+      if (currentUser != (User *)0x0) {
+        (**(code **)(*(longlong *)currentUser + 0x10))(currentUser);
       }
       iVar3 = 0;
     }
@@ -7461,7 +7467,7 @@ int __cdecl Live_UserSignedIn(int param_1,int param_2,char **param_3)
         iVar3 = Sys_Milliseconds();
         g_VOIPMostlyUniqueValue = (char)iVar3 + local_1d8;
       }
-      LiveStorage_NewUser(param_1);
+      LiveStorage_NewUser(controllerIndex);
       Dvar_SetBool_Internal(xblive_loggedin,true);
       pUVar4 = local_1c8;
       if (CONCAT71(uStack_1d7,local_1d8) == 0) {
@@ -7469,56 +7475,56 @@ int __cdecl Live_UserSignedIn(int param_1,int param_2,char **param_3)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x679,
                            ASSERT_TYPE_ASSERT,"(newPlatformId != 0)","%s");
       }
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
       iVar3 = xenonUserData.m_guardedUserData[(longlong)local_1c8].signinState;
-      Live_SetPlatformId(param_1,CONCAT71(uStack_1d7,local_1d8));
-      Live_SetLocalClientPlatformUserName(param_1,local_198);
-      if (7 < (uint)param_1) {
+      Live_SetPlatformId(controllerIndex,CONCAT71(uStack_1d7,local_1d8));
+      Live_SetLocalClientPlatformUserName(controllerIndex,local_198);
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
       pUVar7 = xenonUserData.m_guardedUserData[(longlong)pUVar4].cachedUser;
-      if (this != pUVar7) {
-        if (this != (User *)0x0) {
-          (**(code **)(*(longlong *)this + 8))(this);
+      if (currentUser != pUVar7) {
+        if (currentUser != (User *)0x0) {
+          (**(code **)(*(longlong *)currentUser + 8))(currentUser);
           pUVar7 = xenonUserData.m_guardedUserData[(longlong)pUVar4].cachedUser;
         }
         if (pUVar7 != (User *)0x0) {
           (**(code **)(*(longlong *)pUVar7 + 0x10))();
         }
-        xenonUserData.m_guardedUserData[(longlong)pUVar4].cachedUser = this;
+        xenonUserData.m_guardedUserData[(longlong)pUVar4].cachedUser = currentUser;
       }
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      xenonUserData.m_guardedUserData[(longlong)pUVar4].signinState = param_2;
+      xenonUserData.m_guardedUserData[(longlong)pUVar4].signinState = signinState;
       if (iVar3 < 2) {
         XVar6 = XUID::FromUInt64((ulong64)&local_1e8);
                     /* WARNING: Load size is inaccurate */
-        Live_SetUniversalId(param_1,(XUID)*XVar6.m_id);
+        Live_SetUniversalId(controllerIndex,(XUID)*XVar6.m_id);
       }
-      Live_OnlineServicesFence_ResetState(param_1);
-      Live_SyncOnlineDataFence_ResetStateForAllGameModes(param_1);
+      Live_OnlineServicesFence_ResetState(controllerIndex);
+      Live_SyncOnlineDataFence_ResetStateForAllGameModes(controllerIndex);
       if (iVar3 == 0) {
         Sys_Milliseconds();
-        GamerProfile_LogInProfile(param_1);
+        GamerProfile_LogInProfile(controllerIndex);
         Sys_Milliseconds();
         Com_Printf(0x10,"GamerProfile_LogInProfile took %ims\n");
       }
-      Session_LeaveOldMPSDSessions(param_1);
-      Live_CacheXBOnePermissions(param_1);
-      if (this != (User *)0x0) {
-        (**(code **)(*(longlong *)this + 0x10))(this);
+      Session_LeaveOldMPSDSessions(controllerIndex);
+      Live_CacheXBOnePermissions(controllerIndex);
+      if (currentUser != (User *)0x0) {
+        (**(code **)(*(longlong *)currentUser + 0x10))(currentUser);
       }
       iVar3 = 1;
     }
@@ -7532,7 +7538,7 @@ int __cdecl Live_UserSignedIn(int param_1,int param_2,char **param_3)
 
 // 14285CBE0  swprintf_s<32>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/corecrt_wstdio.h:1553)
 
-int __cdecl swprintf_s<32>(wchar_t (*param_1) [32],wchar_t *param_2)
+int __cdecl swprintf_s<32>(wchar_t (*_Buffer) [32],wchar_t *_Format)
 
 {
   int iVar1;
@@ -7540,7 +7546,7 @@ int __cdecl swprintf_s<32>(wchar_t (*param_1) [32],wchar_t *param_2)
   undefined1 local_res18 [16];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vswprintf_s(*puVar2,param_1,0x20,param_2,0,local_res18);
+  iVar1 = __stdio_common_vswprintf_s(*puVar2,_Buffer,0x20,_Format,0,local_res18);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -7626,21 +7632,21 @@ undefined * `Live_UserSignedIn'::__l1::catch_15(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl Live_UserSignedInLocally(int param_1,char **param_2)
+bool __cdecl Live_UserSignedInLocally(int controllerIndex,char **disconnectMessage)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
   User *pUVar4;
-  String *pSVar5;
-  XenonUserData *pXVar6;
-  User *this;
+  String *stringXUID;
+  XenonUserData *pXVar5;
+  User *__objArg;
   uint local_res8 [2];
   ulong64 local_res20;
   
   bVar1 = false;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
@@ -7648,60 +7654,60 @@ bool __cdecl Live_UserSignedInLocally(int param_1,char **param_2)
   }
   Com_Printf(0x10,"Controller #%i signed in locally from state %i\n");
   Sys_Milliseconds();
-  iVar3 = Live_UserSignedIn(param_1,1,param_2);
+  iVar3 = Live_UserSignedIn(controllerIndex,1,disconnectMessage);
   if (iVar3 == 0) {
     Com_PrintError(0x10,"Live_UserSignedIn failed\n");
   }
   else {
     Sys_Milliseconds();
     Com_Printf(0x10,"Live_UserSignedIn took %ims\n");
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    if (xenonUserData.m_guardedUserData[param_1].signinState == 2) {
-      bVar1 = Live_UserSignedOutofLive(param_1,param_2);
+    if (xenonUserData.m_guardedUserData[controllerIndex].signinState == 2) {
+      bVar1 = Live_UserSignedOutofLive(controllerIndex,disconnectMessage);
     }
-    bVar2 = GPad_HasInput(param_1);
-    if ((bVar2) && (bVar2 = GPad_GetUserIndexForPort(param_1,(int *)local_res8), bVar2)) {
+    bVar2 = GPad_HasInput(controllerIndex);
+    if ((bVar2) && (bVar2 = GPad_GetUserIndexForPort(controllerIndex,(int *)local_res8), bVar2)) {
       pUVar4 = Users_GetUser(local_res8[0]);
-      this = (User *)0x0;
-      if ((pUVar4 != (User *)0x0) && (this = pUVar4, pUVar4 != (User *)0x0)) {
+      __objArg = (User *)0x0;
+      if ((pUVar4 != (User *)0x0) && (__objArg = pUVar4, pUVar4 != (User *)0x0)) {
         (**(code **)(*(longlong *)pUVar4 + 8))(pUVar4);
       }
       if (pUVar4 != (User *)0x0) {
         (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
       }
-      pSVar5 = Windows::Xbox::System::IUser::XboxUserId::get(this);
-      ConvertPlatformStringToPlatformId(pSVar5,&local_res20);
-      __Platform_WindowsDeleteString(pSVar5);
+      stringXUID = Windows::Xbox::System::IUser::XboxUserId::get(__objArg);
+      ConvertPlatformStringToPlatformId(stringXUID,&local_res20);
+      __Platform_WindowsDeleteString(stringXUID);
       if (local_res20 != 0) {
-        pXVar6 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
-        __abi_winrt_ptr_assign(&pXVar6->cachedUser,(Object *)this);
-        ResetAllPrivilegeStates(param_1);
-        if ((bVar1 == false) && (bVar2 = ShouldDisconnectForSignInOrOut(param_1), bVar2)) {
+        pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
+        __abi_winrt_ptr_assign(&pXVar5->cachedUser,(Object *)__objArg);
+        ResetAllPrivilegeStates(controllerIndex);
+        if ((bVar1 == false) && (bVar2 = ShouldDisconnectForSignInOrOut(controllerIndex), bVar2)) {
           Com_Printf(0x10,
                      "Since controller %i signed in while in a game, we are going to send them back to the main menu\n"
                     );
           bVar1 = true;
-          *param_2 = "XBOXLIVE/SIGNINCHANGED";
+          *disconnectMessage = "XBOXLIVE/SIGNINCHANGED";
         }
         else {
-          Live_CacheXBOnePermissions(param_1);
+          Live_CacheXBOnePermissions(controllerIndex);
         }
-        Content_FindContentPacks(param_1);
-        OnlineMgr::OnSignedIn(&g_onlineMgr,param_1,SignedInLocally);
-        if (this == (User *)0x0) {
+        Content_FindContentPacks(controllerIndex);
+        OnlineMgr::OnSignedIn(&g_onlineMgr,controllerIndex,SignedInLocally);
+        if (__objArg == (User *)0x0) {
           return bVar1;
         }
-        (**(code **)(*(longlong *)this + 0x10))(this);
+        (**(code **)(*(longlong *)__objArg + 0x10))(__objArg);
         return bVar1;
       }
       Com_Printf(0x10,"Live_UserSignedInLocally has NULL xuid\n");
-      if (this != (User *)0x0) {
-        (**(code **)(*(longlong *)this + 0x10))(this);
+      if (__objArg != (User *)0x0) {
+        (**(code **)(*(longlong *)__objArg + 0x10))(__objArg);
       }
     }
     else {
@@ -7761,7 +7767,7 @@ _Ref_count_obj<Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationM
 
 // 142869BC0  Live_GetPermissions  (xb3/xb3_live.cpp:1816)
 
-void __cdecl Live_GetPermissions(int param_1)
+void __cdecl Live_GetPermissions(int controllerIndex)
 
 {
   int iVar1;
@@ -7773,7 +7779,7 @@ void __cdecl Live_GetPermissions(int param_1)
   undefined1 local_res18 [8];
   User *local_res20;
   
-  this = Live_GetCachedXboxUser(param_1);
+  this = Live_GetCachedXboxUser(controllerIndex);
   uVar3 = 0;
   local_res10 = (UserDisplayInfo *)0x0;
   local_res20 = this;
@@ -7888,10 +7894,10 @@ _Ref_count_obj<Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationM
 void __cdecl Live_UpdateVoiceFriendSettings(void)
 
 {
-  PartyData *pPVar1;
+  PartyData *party;
   
-  pPVar1 = Lobby_GetPartyData();
-  Voice_SetAllFriendFlags(pPVar1);
+  party = Lobby_GetPartyData();
+  Voice_SetAllFriendFlags(party);
   Voice_SetAllFriendFlags(&g_partyData);
   return;
 }
@@ -7902,7 +7908,7 @@ void __cdecl Live_UpdateVoiceFriendSettings(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl Live_UserSignedInToLive(int param_1,char **param_2)
+bool __cdecl Live_UserSignedInToLive(int controllerIndex,char **disconnectMessage)
 
 {
   int iVar1;
@@ -7927,34 +7933,34 @@ bool __cdecl Live_UserSignedInToLive(int param_1,char **param_2)
   
   Com_Printf(0x10,"Live_UserSignedInToLive( %d )\n");
   XVar12 = XUID::NullXUID();
-  XUID::operator=(&s_cachedInviteUserInfo[param_1].xuid,(XUID *)XVar12.m_id);
-  if (s_cachedInviteUserInfo[param_1].context != (XboxLiveContext *)0x0) {
-    (**(code **)(*(longlong *)s_cachedInviteUserInfo[param_1].context + 0x10))();
-    s_cachedInviteUserInfo[param_1].context = (XboxLiveContext *)0x0;
+  XUID::operator=(&s_cachedInviteUserInfo[controllerIndex].xuid,(XUID *)XVar12.m_id);
+  if (s_cachedInviteUserInfo[controllerIndex].context != (XboxLiveContext *)0x0) {
+    (**(code **)(*(longlong *)s_cachedInviteUserInfo[controllerIndex].context + 0x10))();
+    s_cachedInviteUserInfo[controllerIndex].context = (XboxLiveContext *)0x0;
   }
-  if ((uint)param_1 < 8) {
-    pXVar2 = xenonUserData.m_guardedUserData[param_1].xboxLiveContext;
+  if ((uint)controllerIndex < 8) {
+    pXVar2 = xenonUserData.m_guardedUserData[controllerIndex].xboxLiveContext;
     if (pXVar2 != (XboxLiveContext *)0x0) {
       (**(code **)(*(longlong *)pXVar2 + 0x10))();
-      xenonUserData.m_guardedUserData[param_1].xboxLiveContext = (XboxLiveContext *)0x0;
+      xenonUserData.m_guardedUserData[controllerIndex].xboxLiveContext = (XboxLiveContext *)0x0;
     }
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    xenonUserData.m_guardedUserData[param_1].privilegeCheckStates = '\0';
+    xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates = '\0';
     bVar6 = false;
-    DW_EnableLogon(param_1);
-    if (7 < (uint)param_1) {
+    DW_EnableLogon(controllerIndex);
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    iVar1 = xenonUserData.m_guardedUserData[param_1].signinState;
-    bVar3 = GPad_GetUserIndexForPort(param_1,(int *)local_res20);
+    iVar1 = xenonUserData.m_guardedUserData[controllerIndex].signinState;
+    bVar3 = GPad_GetUserIndexForPort(controllerIndex,(int *)local_res20);
     bVar4 = false;
     if (bVar3) {
       pSVar13 = (String *)Users_GetUser(local_res20[0]);
@@ -7972,15 +7978,15 @@ bool __cdecl Live_UserSignedInToLive(int param_1,char **param_2)
         __abi_WinRTraiseException(iVar7);
       }
       if (local_res8[0] != '\0') {
-        if (7 < (uint)param_1) {
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        xenonUserData.m_guardedUserData[param_1].isGuest = true;
+        xenonUserData.m_guardedUserData[controllerIndex].isGuest = true;
       }
-      iVar7 = Live_UserSignedIn(param_1,2,param_2);
+      iVar7 = Live_UserSignedIn(controllerIndex,2,disconnectMessage);
       if (iVar7 == 0) {
         if (this != (String *)0x0) {
           (**(code **)(this->_padding_ + 0x10))(this);
@@ -7988,93 +7994,96 @@ bool __cdecl Live_UserSignedInToLive(int param_1,char **param_2)
         bVar4 = false;
       }
       else {
-        bVar4 = Live_UserIsGuest(param_1);
+        bVar4 = Live_UserIsGuest(controllerIndex);
         if (bVar4) {
-          Live_GetPlatformUserId(param_1);
+          Live_GetPlatformUserId(controllerIndex);
           XVar12 = XUID::FromUInt64((ulong64)&local_48);
                     /* WARNING: Load size is inaccurate */
-          Live_SetUniversalId(param_1,(XUID)*XVar12.m_id);
+          Live_SetUniversalId(controllerIndex,(XUID)*XVar12.m_id);
         }
         pSVar13 = Windows::Xbox::System::IUser::XboxUserId::get(this);
         local_48 = pSVar13;
         ConvertPlatformStringToPlatformId(pSVar13,&local_40);
         __Platform_WindowsDeleteString(pSVar13);
-        if (7 < (uint)param_1) {
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        pSVar13 = (String *)xenonUserData.m_guardedUserData[param_1].cachedUser;
+        pSVar13 = (String *)xenonUserData.m_guardedUserData[controllerIndex].cachedUser;
         if (this != pSVar13) {
           if (this != (String *)0x0) {
             (**(code **)(this->_padding_ + 8))(this);
-            pSVar13 = (String *)xenonUserData.m_guardedUserData[param_1].cachedUser;
+            pSVar13 = (String *)xenonUserData.m_guardedUserData[controllerIndex].cachedUser;
           }
           if (pSVar13 != (String *)0x0) {
             (**(code **)(pSVar13->_padding_ + 0x10))();
           }
-          xenonUserData.m_guardedUserData[param_1].cachedUser = (User *)this;
+          xenonUserData.m_guardedUserData[controllerIndex].cachedUser = (User *)this;
         }
-        Live_GetUserStatistics(param_1);
-        bVar4 = CL_Mgr_IsControllerActive(param_1);
-        if (((bVar4) && (bVar4 = Live_UserIsGuest(param_1), !bVar4)) &&
-           (bVar4 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18), bVar4)) {
-          bVar4 = LiveStorage_ShouldReadOnlineStats(param_1);
-          if (((bVar4) && (SVar8 = LiveStorage_GetActiveStatsSource(param_1), SVar8 == STATS_ONLINE)
-              ) && ((cVar9 = CL_GetLocalClientGameConnectionState(local_res18[0]),
-                    cVar9 != CA_DISCONNECTED &&
-                    ((GVar5 = Com_GameMode_GetActiveGameMode(), GVar5 != SP &&
-                     (bVar4 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18), bVar4)))))) {
+        Live_GetUserStatistics(controllerIndex);
+        bVar4 = CL_Mgr_IsControllerActive(controllerIndex);
+        if (((bVar4) && (bVar4 = Live_UserIsGuest(controllerIndex), !bVar4)) &&
+           (bVar4 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18), bVar4)) {
+          bVar4 = LiveStorage_ShouldReadOnlineStats(controllerIndex);
+          if (((bVar4) &&
+              (SVar8 = LiveStorage_GetActiveStatsSource(controllerIndex), SVar8 == STATS_ONLINE)) &&
+             ((cVar9 = CL_GetLocalClientGameConnectionState(local_res18[0]),
+              cVar9 != CA_DISCONNECTED &&
+              ((GVar5 = Com_GameMode_GetActiveGameMode(), GVar5 != SP &&
+               (bVar4 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18), bVar4))))))
+          {
             Com_Printf(0x10,
                        "Since the active profile signed into live and is using online stats, we are going to send them back to the main menu\n"
                       );
-            *param_2 = "XBOXLIVE/SIGNINCHANGED";
+            *disconnectMessage = "XBOXLIVE/SIGNINCHANGED";
             bVar6 = true;
           }
-          bVar4 = LiveStorage_ShouldReadOfflineStats(param_1);
+          bVar4 = LiveStorage_ShouldReadOfflineStats(controllerIndex);
           if (bVar4) {
-            SVar8 = LiveStorage_GetActiveStatsSource(param_1);
+            SVar8 = LiveStorage_GetActiveStatsSource(controllerIndex);
             if (((SVar8 == STATS_OFFLINE) &&
                 (cVar9 = CL_GetLocalClientGameConnectionState(local_res18[0]),
                 cVar9 != CA_DISCONNECTED)) &&
-               (bVar4 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18), bVar4)) {
+               (bVar4 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18), bVar4)) {
               Com_Printf(0x10,
                          "Since the active profile signed into live and is using offline stats, we are going to send them back to the main menu\n"
                         );
-              *param_2 = "XBOXLIVE/SIGNINCHANGED";
+              *disconnectMessage = "XBOXLIVE/SIGNINCHANGED";
               bVar6 = true;
             }
             else {
-              LiveStorage_ReadStats(param_1);
+              LiveStorage_ReadStats(controllerIndex);
             }
           }
         }
-        LiveStorage_MarkPeriodicChallengesOutOfDate(param_1);
-        LiveStorage_MarkPeriodicExtinctionBonusOutOfDate(param_1);
-        Live_GetPermissions(param_1);
+        LiveStorage_MarkPeriodicChallengesOutOfDate(controllerIndex);
+        LiveStorage_MarkPeriodicExtinctionBonusOutOfDate(controllerIndex);
+        Live_GetPermissions(controllerIndex);
         LiveParty_Update();
-        LiveAntiCheat_UserSignedInToLive(param_1);
-        dwMail_UserSignedInToLive(param_1);
-        Live_GetAchievementStats(param_1);
-        XB3GameEvent_OnUserSignIn(param_1);
-        XB3GameEvent_PlayerSessionStart(param_1);
+        LiveAntiCheat_UserSignedInToLive(controllerIndex);
+        dwMail_UserSignedInToLive(controllerIndex);
+        Live_GetAchievementStats(controllerIndex);
+        XB3GameEvent_OnUserSignIn(controllerIndex);
+        XB3GameEvent_PlayerSessionStart(controllerIndex);
         bVar4 = bVar6;
         if (((bVar6 == false) && (iVar1 == 0)) &&
-           (bVar6 = ShouldDisconnectForSignInOrOut(param_1), bVar6)) {
+           (bVar6 = ShouldDisconnectForSignInOrOut(controllerIndex), bVar6)) {
           Com_Printf(0x10,
                      "Since controller %i signed in while in a game, we are going to send them back to the main menu\n"
                     );
           bVar4 = true;
-          *param_2 = "XBOXLIVE/SIGNINCHANGED";
+          *disconnectMessage = "XBOXLIVE/SIGNINCHANGED";
         }
-        Content_FindContentPacks(param_1);
+        Content_FindContentPacks(controllerIndex);
         CVar10 = CL_Mgr_GetMode();
         if ((CVar10 != CLIENT_MANAGER_MODE_NO_CLIENTS) &&
-           (LVar11 = CL_Mgr_GetClientFromController(param_1), LVar11 == LOCAL_CLIENT_INVALID)) {
-          Live_NotPlaying(param_1);
+           (LVar11 = CL_Mgr_GetClientFromController(controllerIndex), LVar11 == LOCAL_CLIENT_INVALID
+           )) {
+          Live_NotPlaying(controllerIndex);
         }
-        OnlineMgr::OnSignedIn(&g_onlineMgr,param_1,SignedInToFirstParty);
+        OnlineMgr::OnSignedIn(&g_onlineMgr,controllerIndex,SignedInToFirstParty);
         if (this != (String *)0x0) {
           (**(code **)(this->_padding_ + 0x10))(this);
         }
@@ -8094,8 +8103,8 @@ bool __cdecl Live_UserSignedInToLive(int param_1,char **param_2)
 void __thiscall
 <lambda_0321b93c4700c1716714f7d0ed903d32>::operator()
           (void *this,
-          IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1,
-          AsyncStatus param_2)
+          IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *_Operation,
+          AsyncStatus _Status)
 
 {
   longlong *plVar1;
@@ -8115,17 +8124,17 @@ void __thiscall
   exception_ptr local_30;
   
   local_58 = 0xfffffffffffffffe;
-  if (param_2 == Canceled) {
+  if (_Status == Canceled) {
     plVar3 = *(longlong **)this;
     (**(code **)(*plVar3 + 8))(plVar3,1,0,0,plVar3 + 2);
   }
-  else if (param_2 == Error) {
+  else if (_Status == Error) {
     p_Var4 = *(_Task_impl_base **)this;
     local_68 = (longlong *)0x0;
-    if ((param_1 !=
+    if ((_Operation !=
          (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0) &&
-       (iVar6 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_68),
+       (iVar6 = (*(code *)**(undefined8 **)_Operation)
+                          (_Operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_68),
        iVar6 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar6);
@@ -8161,7 +8170,7 @@ void __thiscall
   else {
     p_Var4 = *(_Task_impl_base **)this;
     local_res20 = (longlong *)((ulonglong)local_res20 & 0xffffffff00000000);
-    iVar6 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res20);
+    iVar6 = (**(code **)(*(longlong *)_Operation + 0x40))(_Operation,&local_res20);
     if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar6);
@@ -8218,7 +8227,7 @@ void __thiscall
 <lambda_13c7162b4ee26cc81849ff5e185e7291>::operator()
           (void *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-          *param_1,AsyncStatus param_2)
+          *_Operation,AsyncStatus _Status)
 
 {
   longlong *plVar1;
@@ -8241,18 +8250,18 @@ void __thiscall
   Exception *local_20;
   
   local_28 = 0xfffffffffffffffe;
-  if (param_2 == Canceled) {
+  if (_Status == Canceled) {
     plVar3 = *(longlong **)this;
     (**(code **)(*plVar3 + 8))(plVar3,1,0,0,plVar3 + 2);
   }
-  else if (param_2 == Error) {
+  else if (_Status == Error) {
     p_Var4 = *(_Task_impl_base **)this;
     local_78 = (Exception *)0x0;
-    if ((param_1 !=
+    if ((_Operation !=
          (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
           *)0x0) &&
-       (iVar7 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
+       (iVar7 = (*(code *)**(undefined8 **)_Operation)
+                          (_Operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
        iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar7);
@@ -8288,7 +8297,7 @@ void __thiscall
   else {
     p_Var4 = *(_Task_impl_base **)this;
     local_res20 = (Exception *)0x0;
-    iVar7 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res20);
+    iVar7 = (**(code **)(*(longlong *)_Operation + 0x40))(_Operation,&local_res20);
     pEVar6 = local_res20;
     if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -8372,7 +8381,7 @@ void __thiscall
 <lambda_4ca7f739755220fb43dc0b7dbf9124c8>::operator()
           (void *this,
           IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-          *param_1,AsyncStatus param_2)
+          *_Operation,AsyncStatus _Status)
 
 {
   longlong *plVar1;
@@ -8395,17 +8404,17 @@ void __thiscall
   exception_ptr local_30;
   
   local_60 = 0xfffffffffffffffe;
-  if (param_2 == Canceled) {
+  if (_Status == Canceled) {
     plVar3 = *(longlong **)this;
     (**(code **)(*plVar3 + 8))(plVar3,1,0,0,plVar3 + 2);
   }
-  else if (param_2 == Error) {
+  else if (_Status == Error) {
     p_Var4 = *(_Task_impl_base **)this;
     local_res20 = (UserStatisticsResult *)0x0;
-    if ((param_1 !=
+    if ((_Operation !=
          (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *)0x0)
-       && (iVar6 = (*(code *)**(undefined8 **)param_1)
-                             (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
+       && (iVar6 = (*(code *)**(undefined8 **)_Operation)
+                             (_Operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
           iVar6 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar6);
@@ -8442,7 +8451,7 @@ void __thiscall
     p_Var4 = *(_Task_impl_base **)this;
     pUVar8 = Windows::Foundation::
              IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::
-             GetResults(param_1);
+             GetResults(_Operation);
     local_58 = pUVar8;
     if (pUVar8 != (UserStatisticsResult *)0x0) {
       local_68 = pUVar8;
@@ -8576,8 +8585,9 @@ undefined *
 
 bool __cdecl
 Live_XB3ProfanityFilter_CheckStrings
-          (int param_1,Vector<Platform::String__,std::equal_to<Platform::String__>,1> *param_2,
-          bool *param_3)
+          (int controllerIndex,
+          Vector<Platform::String__,std::equal_to<Platform::String__>,1> *stringsToVerify,
+          bool *pIsVulgar)
 
 {
   int *piVar1;
@@ -8622,8 +8632,8 @@ Live_XB3ProfanityFilter_CheckStrings
   local_60 = 0xfffffffffffffffe;
   local_108 = (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0;
   local_res20[0] = false;
-  local_res18 = param_3;
-  pXVar8 = Live_GetUsersXboxLiveContext(param_1);
+  local_res18 = pIsVulgar;
+  pXVar8 = Live_GetUsersXboxLiveContext(controllerIndex);
   local_f8 = pXVar8;
   local_58 = pXVar8;
   if (pXVar8 != (XboxLiveContext *)0x0) {
@@ -8655,7 +8665,7 @@ Live_XB3ProfanityFilter_CheckStrings
   local_128 = Platform::Details::Heap::Allocate(0x58,0x70);
   pVVar9 = Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>
            ::VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
-                     (local_128,&param_2->m_ctr,&param_2->m_vec);
+                     (local_128,&stringsToVerify->m_ctr,&stringsToVerify->m_vec);
   if (pVVar9 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
     local_128 = pVVar9;
     (**(code **)(pVVar9->_padding_ + 8))(pVVar9);
@@ -8782,7 +8792,7 @@ void __thiscall
 <lambda_1213adf5df6b34aa048411708a000ca6>::operator()
           (<lambda_1213adf5df6b34aa048411708a000ca6> *this,
           task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-          *param_1)
+          *t)
 
 {
   longlong *plVar1;
@@ -8805,16 +8815,16 @@ void __thiscall
   task_canceled local_48;
   
   local_60 = 0xfffffffffffffffe;
-  if (*(_Task_impl_base **)&param_1->_M_Impl == (_Task_impl_base *)0x0) {
+  if (*(_Task_impl_base **)&t->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
-  tVar8 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&param_1->_M_Impl);
+  tVar8 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&t->_M_Impl);
   if (tVar8 != canceled) {
     pIVar10 = Platform::
               Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^,1>
               ::Get((Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__,1>
-                     *)(*(longlong *)&param_1->_M_Impl + 0x170));
+                     *)(*(longlong *)&t->_M_Impl + 0x170));
     if (pIVar10 != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0) {
       local_res18 = pIVar10;
       (**(code **)(*(longlong *)pIVar10 + 8))(pIVar10);
@@ -8900,7 +8910,7 @@ void __thiscall
         uVar11 = uVar11 + 1;
       }
     }
-    plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+    plVar4 = *(longlong **)&(t->_M_Impl).field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -8971,8 +8981,10 @@ undefined *
 
 bool __cdecl
 Live_XB3ProfanityFilter_FilterString
-          (int param_1,Vector<Platform::String__,std::equal_to<Platform::String__>,1> *param_2,
-          void *param_3,_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *param_4)
+          (int controllerIndex,
+          Vector<Platform::String__,std::equal_to<Platform::String__>,1> *stringsToVerify,
+          void *payload,_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *completionCallback
+          )
 
 {
   longlong *plVar1;
@@ -9012,7 +9024,7 @@ Live_XB3ProfanityFilter_FilterString
   local_d8.m_timeoutInSeconds = 0;
   local_40.m_localTaskId = 0;
   local_40.m_task = (GenericTask *)0x0;
-  pXVar8 = Live_GetUsersXboxLiveContext(param_1);
+  pXVar8 = Live_GetUsersXboxLiveContext(controllerIndex);
   local_80 = pXVar8;
   local_68 = pXVar8;
   if (pXVar8 != (XboxLiveContext *)0x0) {
@@ -9041,11 +9053,11 @@ Live_XB3ProfanityFilter_FilterString
   if (pVVar4 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
     (**(code **)(pVVar4->_padding_ + 0x10))(pVVar4);
   }
-  local_d8.m_controllerIndex = param_1;
+  local_d8.m_controllerIndex = controllerIndex;
   local_e8[0] = Platform::Details::Heap::Allocate(0x58,0x70);
   pVVar9 = Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>
            ::VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
-                     (local_e8[0],&param_2->m_ctr,&param_2->m_vec);
+                     (local_e8[0],&stringsToVerify->m_ctr,&stringsToVerify->m_vec);
   local_e8[0] = pVVar9;
   if (pVVar9 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
     (**(code **)(pVVar9->_padding_ + 8))(pVVar9);
@@ -9098,8 +9110,8 @@ Live_XB3ProfanityFilter_FilterString
   if (pVVar9 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
     (**(code **)(pVVar9->_padding_ + 0x10))(pVVar9);
   }
-  local_d8.m_appData = param_3;
-  local_d8.m_onCompletionCallback = param_4;
+  local_d8.m_appData = payload;
+  local_d8.m_onCompletionCallback = completionCallback;
   this = TaskManager::GetInstance();
   bVar6 = TaskManager::CreateTask(this,&local_d8,&local_40);
   if (bVar6) {
@@ -9365,8 +9377,8 @@ Concurrency::details::
 _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>
 ::_CancelAndRunContinuations
           (_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -9387,7 +9399,7 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_142875b11:
       iVar2 = _Mtx_unlock(local_78);
@@ -9397,9 +9409,10 @@ LAB_142875b11:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_142875ae4:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -9412,7 +9425,7 @@ LAB_142875ae4:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_142875b11;
     if ((int)this->_padding_ != 2) goto LAB_142875ae4;
-    if (!param_1) goto LAB_142875b11;
+    if (!_SynchronousCancel) goto LAB_142875b11;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -9456,8 +9469,8 @@ bool __thiscall
 Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>
 ::_CancelAndRunContinuations
           (_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *this,
-          bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -9478,7 +9491,7 @@ Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::User
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_142875d11:
       iVar2 = _Mtx_unlock(local_78);
@@ -9488,9 +9501,10 @@ LAB_142875d11:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_142875ce4:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -9503,7 +9517,7 @@ LAB_142875ce4:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_142875d11;
     if ((int)this->_padding_ != 2) goto LAB_142875ce4;
-    if (!param_1) goto LAB_142875d11;
+    if (!_SynchronousCancel) goto LAB_142875d11;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -9546,8 +9560,8 @@ LAB_142875d6c:
 bool __thiscall
 Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>
 ::_CancelAndRunContinuations
-          (void *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          (void *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   int iVar1;
@@ -9566,7 +9580,7 @@ Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::Pr
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
   }
-  if (param_2) {
+  if (_UserException) {
     if (*(int *)((longlong)this + 8) == 4) {
 LAB_142875f11:
       iVar1 = _Mtx_unlock(local_78);
@@ -9576,10 +9590,10 @@ LAB_142875f11:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)((longlong)this + 0x10),param_4
-              );
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)((longlong)this + 0x10),
+               _ExceptionHolder_arg);
 LAB_142875ee4:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar1 = 0;
       if (*(int *)((longlong)this + 8) == 1) {
         iVar1 = 2;
@@ -9593,7 +9607,7 @@ LAB_142875ee4:
     if ((*(int *)((longlong)this + 8) == 3) || (*(int *)((longlong)this + 8) == 4))
     goto LAB_142875f11;
     if (*(int *)((longlong)this + 8) != 2) goto LAB_142875ee4;
-    if (!param_1) goto LAB_142875f11;
+    if (!_SynchronousCancel) goto LAB_142875f11;
   }
   *(undefined4 *)((longlong)this + 8) = 4;
   iVar1 = 1;
@@ -9631,17 +9645,18 @@ LAB_142875f6c:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Live_OnClanTagEnteredByUser(int param_1,bool param_2,char *param_3)
+void __cdecl
+Live_OnClanTagEnteredByUser(int localControllerIndex,bool changeConfirmed,char *resultString)
 
 {
   longlong lVar1;
   bool bVar2;
   bool bVar3;
-  String *pSVar4;
-  String *pSVar5;
-  Vector<Platform::String__,std::equal_to<Platform::String__>,1> *this;
-  char *pcVar6;
-  longlong lVar7;
+  String *item;
+  String *item_00;
+  Vector<Platform::String__,std::equal_to<Platform::String__>,1> *stringsToVerify;
+  char *errorMessage;
+  longlong lVar4;
   undefined1 auStackY_1b8 [32];
   bool local_178 [8];
   Vector<Platform::String__,std::equal_to<Platform::String__>,1> *local_170;
@@ -9658,103 +9673,108 @@ void __cdecl Live_OnClanTagEnteredByUser(int param_1,bool param_2,char *param_3)
   WCHAR local_d8 [75];
   undefined2 local_42;
   ulonglong local_38;
-  longlong lVar8;
+  longlong lVar5;
   
   local_158 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if ((uint)param_1 < 8) {
-    pSVar5 = (String *)0x0;
+  if ((uint)localControllerIndex < 8) {
+    item_00 = (String *)0x0;
     local_168 = (String *)0x0;
     local_160 = (String *)0x0;
     bVar2 = Com_FrontEnd_IsInFrontEnd();
     if (bVar2) {
-      pSVar4 = pSVar5;
-      if (param_3 != (char *)0x0) {
-        Core_strcpy_truncate(local_148,6,param_3);
+      item = item_00;
+      if (resultString != (char *)0x0) {
+        Core_strcpy_truncate(local_148,6,resultString);
         local_143 = 0;
-        lVar8 = -1;
+        lVar5 = -1;
         do {
-          lVar7 = lVar8 + 1;
-          lVar1 = lVar8 + 1;
-          lVar8 = lVar7;
+          lVar4 = lVar5 + 1;
+          lVar1 = lVar5 + 1;
+          lVar5 = lVar4;
         } while (local_148[lVar1] != '\0');
         MultiByteToWideChar(0xfde9,0,local_148,-1,local_140,6);
         local_136 = 0;
         Com_Printf(0x10,"%s\n");
         local_170 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
-        pSVar4 = Platform::String::String((String *)0x0,local_140);
-        local_170 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)pSVar4;
+        item = Platform::String::String((String *)0x0,local_140);
+        local_170 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)item;
         __Platform_WindowsDeleteString(0);
         local_170 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
-        local_168 = pSVar4;
+        local_168 = item;
         __Platform_WindowsDeleteString(0);
-        __Platform_WindowsGetStringLen(pSVar4);
-        if ((lVar7 == 0) || (bVar2 = UI_VerifyString(local_148,local_140), bVar2)) {
-          bVar2 = Live_IsUserSignedInToLive(param_1);
+        __Platform_WindowsGetStringLen(item);
+        if ((lVar4 == 0) || (bVar2 = UI_VerifyString(local_148,local_140), bVar2)) {
+          bVar2 = Live_IsUserSignedInToLive(localControllerIndex);
           if (bVar2) {
-            Live_GetLocalClientName(param_1);
+            Live_GetLocalClientName(localControllerIndex);
             Com_sprintf(local_128,0x4c,"[%s]%s");
             local_dd = 0;
             MultiByteToWideChar(0xfde9,0,local_128,-1,local_d8,0x4c);
             local_42 = 0;
             local_170 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
-            pSVar5 = Platform::String::String((String *)0x0,local_d8);
-            local_170 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)pSVar5;
+            item_00 = Platform::String::String((String *)0x0,local_d8);
+            local_170 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)item_00;
             __Platform_WindowsDeleteString(0);
             local_170 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
-            local_160 = pSVar5;
+            local_160 = item_00;
             __Platform_WindowsDeleteString(0);
             local_170 = Platform::Details::Heap::Allocate(0x68,0x90);
-            this = Platform::Collections::
-                   Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
-                   Vector<Platform::String__,std::equal_to<Platform::String__>,1>(local_170);
+            stringsToVerify =
+                 Platform::Collections::
+                 Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
+                 Vector<Platform::String__,std::equal_to<Platform::String__>,1>(local_170);
             local_170 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
-            local_150 = this;
+            local_150 = stringsToVerify;
             Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
-            [Windows::Foundation::Collections::IVector<Platform::String_^>]::Append(this,pSVar4);
+            [Windows::Foundation::Collections::IVector<Platform::String_^>]::Append
+                      (stringsToVerify,item);
             Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
-            [Windows::Foundation::Collections::IVector<Platform::String_^>]::Append(this,pSVar5);
+            [Windows::Foundation::Collections::IVector<Platform::String_^>]::Append
+                      (stringsToVerify,item_00);
             local_178[0] = false;
-            bVar3 = Live_XB3ProfanityFilter_CheckStrings(param_1,this,local_178);
+            bVar3 = Live_XB3ProfanityFilter_CheckStrings
+                              (localControllerIndex,stringsToVerify,local_178);
             bVar2 = local_178[0];
             if ((bVar3) && (local_178[0] == false)) {
-              CL_PlayerData_SetCustomClanTag(param_1,local_148);
+              CL_PlayerData_SetCustomClanTag(localControllerIndex,local_148);
             }
             else {
-              CL_PlayerData_SetCustomClanTag(param_1,"");
+              CL_PlayerData_SetCustomClanTag(localControllerIndex,"");
               if (bVar2 == false) {
                 Com_PrintError(0xe,"Error occurred when checking for vulgarity in clan tag.\n");
-                pcVar6 = "XBOXLIVE/LIVEERROR";
+                errorMessage = "XBOXLIVE/LIVEERROR";
               }
               else {
                 Com_PrintError(0xe,"Offensive text (curse words, etc) detected in user input.\n");
-                pcVar6 = "MENU/OFFENSIVETEXT";
+                errorMessage = "MENU/OFFENSIVETEXT";
               }
-              Com_SetErrorMessage(pcVar6);
+              Com_SetErrorMessage(errorMessage);
             }
-            if (this != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-              (**(code **)(this->_padding_ + 0x10))(this);
+            if (stringsToVerify !=
+                (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+              (**(code **)(stringsToVerify->_padding_ + 0x10))(stringsToVerify);
             }
           }
           else {
-            CL_PlayerData_SetCustomClanTag(param_1,local_148);
-            pSVar5 = (String *)0x0;
+            CL_PlayerData_SetCustomClanTag(localControllerIndex,local_148);
+            item_00 = (String *)0x0;
           }
         }
         else {
           Com_PrintError(0xe,"Invalid characters detected in user input.\n");
           Com_SetErrorMessage("MENU/INVALIDCHARS");
-          pSVar5 = (String *)0x0;
+          item_00 = (String *)0x0;
         }
       }
-      __Platform_WindowsDeleteString(pSVar5);
+      __Platform_WindowsDeleteString(item_00);
     }
     else {
       Com_Printf(0xe,"Live_OnClanTagEnteredByUser: Cannot be updated while in-game\n");
       __Platform_WindowsDeleteString(0);
-      pSVar4 = (String *)0x0;
+      item = (String *)0x0;
     }
-    __Platform_WindowsDeleteString(pSVar4);
+    __Platform_WindowsDeleteString(item);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -9766,7 +9786,9 @@ void __cdecl Live_OnClanTagEnteredByUser(int param_1,bool param_2,char *param_3)
 
 // 14286FA80  Live_SignoutUserIfTheyAreSignedIntoAnotherController  (xb3/xb3_live.cpp:2210)
 
-bool __cdecl Live_SignoutUserIfTheyAreSignedIntoAnotherController(int param_1,int param_2)
+bool __cdecl
+Live_SignoutUserIfTheyAreSignedIntoAnotherController
+          (int userIndexTriggered,int controllerIndexTriggered)
 
 {
   bool bVar1;
@@ -9784,8 +9806,9 @@ bool __cdecl Live_SignoutUserIfTheyAreSignedIntoAnotherController(int param_1,in
   local_res18 = (String *)0x0;
   bVar7 = false;
   pSVar3 = pSVar5;
-  if ((-1 < param_1) && (uVar2 = Users_NumUsers(), pSVar3 = (String *)0x0, param_1 < (int)uVar2)) {
-    pSVar3 = (String *)Users_GetUser(param_1);
+  if ((-1 < userIndexTriggered) &&
+     (uVar2 = Users_NumUsers(), pSVar3 = (String *)0x0, userIndexTriggered < (int)uVar2)) {
+    pSVar3 = (String *)Users_GetUser(userIndexTriggered);
     local_40 = pSVar3;
     if (pSVar3 != (String *)0x0) {
       (**(code **)(pSVar3->_padding_ + 8))(pSVar3);
@@ -9808,7 +9831,7 @@ bool __cdecl Live_SignoutUserIfTheyAreSignedIntoAnotherController(int param_1,in
       }
       if ((((XenonUserData *)&pXVar6->m_guardedUserData[0].signinState)->signinState != 0) &&
          (uVar4 = Live_GetPlatformUserId(uVar2), local_res20 == uVar4)) {
-        if (uVar2 == param_2) {
+        if (uVar2 == controllerIndexTriggered) {
           if (7 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
@@ -9858,7 +9881,7 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
 ::_SetUnwrappedAsyncOp
           (_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
            *this,IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-                 *param_1)
+                 *_AsyncOp)
 
 {
   bool bVar1;
@@ -9877,15 +9900,15 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
   
   local_68 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
        *)0x0) {
-    local_78 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    local_78 = _AsyncOp;
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
   bVar1 = false;
   local_70 = &this->_padding_;
-  local_78 = param_1;
+  local_78 = _AsyncOp;
   iVar3 = _Mtx_lock();
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -9895,22 +9918,22 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
   }
   else if (((int)this->_padding_ != 4) && ((int)this->_padding_ != 3)) {
     *(undefined4 *)&this->_padding_ = 1;
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
          *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
     }
     local_58._0_8_ =
          &std::_Func_impl_no_alloc<<lambda_ea2ab1efb39d0708a4182a76b985b70f>,void>::_vftable_;
     local_20 = (longlong *)local_58;
-    local_58._8_8_ = param_1;
-    if (param_1 !=
+    local_58._8_8_ = _AsyncOp;
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
          *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
       local_20 = (longlong *)local_58;
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     std::function<void___cdecl(void)>::swap
               ((function<void___cdecl(void)> *)local_58,&this->_M_InternalCancellation);
@@ -9919,10 +9942,10 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
                 (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58
                                   ));
     }
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
          *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
   }
   iVar3 = _Mtx_unlock(local_70);
@@ -9931,11 +9954,11 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
   }
   if (bVar1) {
     local_88 = (longlong *)0x0;
-    if ((param_1 !=
+    if ((_AsyncOp !=
          (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
           *)0x0) &&
-       (iVar3 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
+       (iVar3 = (*(code *)**(undefined8 **)_AsyncOp)
+                          (_AsyncOp,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
        iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -9949,10 +9972,10 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
     }
     (**(code **)(*plVar2 + 0x10))(plVar2);
   }
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
        *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   return;
 }
@@ -9968,7 +9991,7 @@ Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::User
 ::_SetUnwrappedAsyncOp
           (_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *this,
           IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-          *param_1)
+          *_AsyncOp)
 
 {
   bool bVar1;
@@ -9986,14 +10009,14 @@ Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::User
   
   local_68 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *)0x0) {
-    local_78 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    local_78 = _AsyncOp;
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
   bVar1 = false;
   local_70 = &this->_padding_;
-  local_78 = param_1;
+  local_78 = _AsyncOp;
   iVar3 = _Mtx_lock();
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -10003,20 +10026,20 @@ Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::User
   }
   else if (((int)this->_padding_ != 4) && ((int)this->_padding_ != 3)) {
     *(undefined4 *)&this->_padding_ = 1;
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
     }
     local_58._0_8_ =
          &std::_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void>::_vftable_;
     local_20 = (longlong *)local_58;
-    local_58._8_8_ = param_1;
-    if (param_1 !=
+    local_58._8_8_ = _AsyncOp;
+    if (_AsyncOp !=
         (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
       local_20 = (longlong *)local_58;
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     std::function<void___cdecl(void)>::swap
               ((function<void___cdecl(void)> *)local_58,&this->_M_InternalCancellation);
@@ -10025,9 +10048,9 @@ Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::User
                 (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58
                                   ));
     }
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
   }
   iVar3 = _Mtx_unlock(local_70);
@@ -10036,10 +10059,10 @@ Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::User
   }
   if (bVar1) {
     local_88 = (longlong *)0x0;
-    if ((param_1 !=
+    if ((_AsyncOp !=
          (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *)0x0)
-       && (iVar3 = (*(code *)**(undefined8 **)param_1)
-                             (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
+       && (iVar3 = (*(code *)**(undefined8 **)_AsyncOp)
+                             (_AsyncOp,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
           iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -10053,9 +10076,9 @@ Concurrency::details::_Task_impl<Microsoft::Xbox::Services::UserStatistics::User
     }
     (**(code **)(*plVar2 + 0x10))(plVar2);
   }
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   return;
 }
@@ -10070,7 +10093,7 @@ void __thiscall
 Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>
 ::_SetUnwrappedAsyncOp
           (void *this,
-          IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1)
+          IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *_AsyncOp)
 
 {
   bool bVar1;
@@ -10088,14 +10111,14 @@ Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::Pr
   
   local_68 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0) {
-    local_78 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    local_78 = _AsyncOp;
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
   bVar1 = false;
   local_70 = (longlong)this + 0x20;
-  local_78 = param_1;
+  local_78 = _AsyncOp;
   iVar3 = _Mtx_lock();
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -10105,20 +10128,20 @@ Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::Pr
   }
   else if ((*(int *)((longlong)this + 8) != 4) && (*(int *)((longlong)this + 8) != 3)) {
     *(undefined4 *)((longlong)this + 8) = 1;
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
     }
     local_58._0_8_ =
          &std::_Func_impl_no_alloc<<lambda_f3c2c04abeec9afc630b0f0e46d2014d>,void>::_vftable_;
     local_20 = (longlong *)local_58;
-    local_58._8_8_ = param_1;
-    if (param_1 !=
+    local_58._8_8_ = _AsyncOp;
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
       local_20 = (longlong *)local_58;
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     std::function<void___cdecl(void)>::swap
               ((function<void___cdecl(void)> *)local_58,
@@ -10128,9 +10151,9 @@ Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::Pr
                 (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58
                                   ));
     }
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
   }
   iVar3 = _Mtx_unlock(local_70);
@@ -10139,10 +10162,10 @@ Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::Pr
   }
   if (bVar1) {
     local_88 = (longlong *)0x0;
-    if ((param_1 !=
+    if ((_AsyncOp !=
          (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0) &&
-       (iVar3 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
+       (iVar3 = (*(code *)**(undefined8 **)_AsyncOp)
+                          (_AsyncOp,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
        iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -10156,9 +10179,9 @@ Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::Pr
     }
     (**(code **)(*plVar2 + 0x10))(plVar2);
   }
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   return;
 }
@@ -10167,7 +10190,7 @@ Concurrency::details::_Task_impl<enum_Windows::Xbox::ApplicationModel::Store::Pr
 // 14286C2A0  Live_IsFakeUser  (xb3/xb3_live.cpp:2267)
 // global DVARBOOL_online_is_devmapping 150a509e0 HighGlobal dvar_t * (8)
 
-bool __cdecl Live_IsFakeUser(int param_1)
+bool __cdecl Live_IsFakeUser(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -10185,31 +10208,31 @@ bool __cdecl Live_IsFakeUser(int param_1)
 
 // 142867280  Live_FakeUserSignIn  (xb3/xb3_live.cpp:2273)
 
-void __cdecl Live_FakeUserSignIn(int param_1,char *param_2)
+void __cdecl Live_FakeUserSignIn(int controllerIndex,char *gamertag)
 
 {
   bool bVar1;
-  ulong64 uVar2;
+  ulong64 platformId;
   XUID local_res18 [2];
   
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x8e2,
                        ASSERT_TYPE_ASSERT,"(!Live_IsSignedIn( controllerIndex ))","%s");
   }
   XUID::RandomXUID();
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  uVar2 = XUID::ToUint64(local_res18);
-  Live_SetPlatformId(param_1,uVar2);
-  Live_SetUniversalId(param_1,local_res18[0]);
-  xenonUserData.m_guardedUserData[param_1].signinState = 1;
-  Live_SetLocalClientPlatformUserName(param_1,param_2);
+  platformId = XUID::ToUint64(local_res18);
+  Live_SetPlatformId(controllerIndex,platformId);
+  Live_SetUniversalId(controllerIndex,local_res18[0]);
+  xenonUserData.m_guardedUserData[controllerIndex].signinState = 1;
+  Live_SetLocalClientPlatformUserName(controllerIndex,gamertag);
   return;
 }
 
@@ -10218,10 +10241,10 @@ void __cdecl Live_FakeUserSignIn(int param_1,char *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_FakeUserSignout(LocalClientNum_t param_1,int param_2)
+void __cdecl Live_FakeUserSignout(LocalClientNum_t localClientNum,int controllerIndex)
 
 {
-  Live_CheckNotifications_SignInChanged(param_1,-1,param_2,true);
+  Live_CheckNotifications_SignInChanged(localClientNum,-1,controllerIndex,true);
   return;
 }
 
@@ -10238,7 +10261,9 @@ void __cdecl Live_FakeUserSignout(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 void __cdecl
-Live_CheckNotifications_SignInChanged(LocalClientNum_t param_1,int param_2,int param_3,bool param_4)
+Live_CheckNotifications_SignInChanged
+          (LocalClientNum_t localClientNum,int userIndexTriggered,int controllerIndexTriggered,
+          bool fakeSignoutForUser)
 
 {
   char cVar1;
@@ -10247,26 +10272,26 @@ Live_CheckNotifications_SignInChanged(LocalClientNum_t param_1,int param_2,int p
   dvar_t *pdVar4;
   dvar_t *pdVar5;
   uint uVar6;
-  LocalClientNum_t LVar7;
-  longlong lVar8;
+  LocalClientNum_t localClientNum_00;
+  longlong lVar7;
+  bool bVar8;
   bool bVar9;
-  bool bVar10;
-  int iVar11;
-  UserOnlineState UVar12;
+  int iVar10;
+  UserOnlineState UVar11;
+  int iVar12;
   int iVar13;
-  int iVar14;
-  connstate_t cVar15;
-  String *pSVar16;
+  connstate_t cVar14;
+  String *pSVar15;
+  User *pUVar16;
   User *pUVar17;
-  User *pUVar18;
-  String *pSVar19;
-  char *pcVar20;
-  PartyData *pPVar21;
-  ClActiveClient *pCVar22;
-  uint uVar23;
-  longlong lVar24;
-  String *pSVar25;
-  User *pUVar26;
+  String *pSVar18;
+  char *pcVar19;
+  PartyData *party;
+  ClActiveClient *pCVar20;
+  uint uVar21;
+  longlong lVar22;
+  String *pSVar23;
+  User *pUVar24;
   undefined1 auStackY_178 [32];
   byte local_138;
   char local_137;
@@ -10296,10 +10321,10 @@ Live_CheckNotifications_SignInChanged(LocalClientNum_t param_1,int param_2,int p
   
   local_e0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_130 = param_3;
-  local_10c = param_2;
-  local_108 = param_1;
-  if (7 < (uint)param_3) {
+  local_130 = controllerIndexTriggered;
+  local_10c = userIndexTriggered;
+  local_108 = localClientNum;
+  if (7 < (uint)controllerIndexTriggered) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x8f8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndexTriggered ) < (unsigned)( 8 )"
@@ -10308,111 +10333,112 @@ Live_CheckNotifications_SignInChanged(LocalClientNum_t param_1,int param_2,int p
                       );
   }
   XUID::XUID(&local_d8);
-  pSVar25 = (String *)0x0;
-  iVar14 = 0;
+  pSVar23 = (String *)0x0;
+  iVar13 = 0;
   local_100 = (User *)0x0;
   local_128 = (char *)0x0;
   local_138 = 0;
-  if ((param_2 != -1) &&
-     (bVar9 = Live_SignoutUserIfTheyAreSignedIntoAnotherController(param_2,param_3), bVar9)) {
+  if ((userIndexTriggered != -1) &&
+     (bVar8 = Live_SignoutUserIfTheyAreSignedIntoAnotherController
+                        (userIndexTriggered,controllerIndexTriggered), bVar8)) {
     local_138 = 1;
     local_128 = "XBOXLIVE/USER_CHANGED_CONTROLLER";
   }
   local_f8 = 0;
-  pSVar19 = pSVar25;
+  pSVar18 = pSVar23;
   do {
-    lVar8 = local_f8;
-    bVar9 = false;
+    lVar7 = local_f8;
+    bVar8 = false;
     local_134 = 0xffffffff;
-    uVar23 = (uint)pSVar19;
-    if (7 < uVar23) {
+    uVar21 = (uint)pSVar18;
+    if (7 < uVar21) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    iVar11 = iVar14;
+    iVar10 = iVar13;
     if (xenonUserData.m_guardedUserData[local_f8].platformId == 0) {
       local_f0 = (String *)0x0;
-      pSVar16 = (String *)Users_GetUserByPlatformId(0);
-      pSVar19 = pSVar25;
-      local_d0 = pSVar16;
-      if (pSVar16 != (String *)0x0) {
-        (**(code **)(pSVar16->_padding_ + 8))(pSVar16);
-        local_f0 = pSVar16;
-        (**(code **)(pSVar16->_padding_ + 0x10))(pSVar16);
-        pSVar19 = pSVar16;
+      pSVar15 = (String *)Users_GetUserByPlatformId(0);
+      pSVar18 = pSVar23;
+      local_d0 = pSVar15;
+      if (pSVar15 != (String *)0x0) {
+        (**(code **)(pSVar15->_padding_ + 8))(pSVar15);
+        local_f0 = pSVar15;
+        (**(code **)(pSVar15->_padding_ + 0x10))(pSVar15);
+        pSVar18 = pSVar15;
       }
-      iVar11 = 0;
-      if (pSVar19 != (String *)0x0) {
-        local_134 = Users_GetIndex((User *)pSVar19);
-        bVar9 = true;
-        iVar11 = (**(code **)(pSVar19->_padding_ + 0x58))(pSVar19);
-        if (iVar11 < 0) {
+      iVar10 = 0;
+      if (pSVar18 != (String *)0x0) {
+        local_134 = Users_GetIndex((User *)pSVar18);
+        bVar8 = true;
+        iVar10 = (**(code **)(pSVar18->_padding_ + 0x58))(pSVar18);
+        if (iVar10 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar11);
+          __abi_WinRTraiseException(iVar10);
         }
         if (local_137 == '\0') {
-          iVar11 = 0;
+          iVar10 = 0;
         }
         else {
           Windows::Xbox::System::User::OnlineState::get();
           Com_Printf(0x19,
                      "Live_GetSigninStateForUserFromSystem: thisUser->OnlineState %d (0 = Unknown,1 = Offline, 2 = Online)\n"
                     );
-          UVar12 = Windows::Xbox::System::User::OnlineState::get();
-          iVar11 = (UVar12 == Online) + 1;
+          UVar11 = Windows::Xbox::System::User::OnlineState::get();
+          iVar10 = (UVar11 == Online) + 1;
         }
       }
-      if (pSVar19 != (String *)0x0) {
-        (**(code **)(pSVar19->_padding_ + 0x10))(pSVar19);
+      if (pSVar18 != (String *)0x0) {
+        (**(code **)(pSVar18->_padding_ + 0x10))(pSVar18);
       }
     }
-    bVar3 = bVar9;
-    if (!bVar9) {
-      if (7 < uVar23) {
+    bVar3 = bVar8;
+    if (!bVar8) {
+      if (7 < uVar21) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x38b,
                            ASSERT_TYPE_ASSERT,"( ( controllerIndex >= 0 && controllerIndex < 8 ) )",
                            "( controllerIndex ) = %i");
       }
-      bVar10 = GPad_HasInput(uVar23);
-      iVar11 = iVar14;
-      if ((bVar10) && (bVar10 = GPad_GetUserIndexForPort(uVar23,(int *)&local_110), bVar10)) {
-        pUVar17 = Users_GetUser(local_110);
-        pUVar26 = pUVar17;
-        local_c8 = pUVar17;
-        if (pUVar17 != (User *)0x0) {
-          (**(code **)(*(longlong *)pUVar17 + 8))(pUVar17);
-          local_118 = pUVar17;
-          (**(code **)(*(longlong *)pUVar17 + 0x10))(pUVar17);
-          pUVar26 = local_118;
+      bVar9 = GPad_HasInput(uVar21);
+      iVar10 = iVar13;
+      if ((bVar9) && (bVar9 = GPad_GetUserIndexForPort(uVar21,(int *)&local_110), bVar9)) {
+        pUVar16 = Users_GetUser(local_110);
+        pUVar24 = pUVar16;
+        local_c8 = pUVar16;
+        if (pUVar16 != (User *)0x0) {
+          (**(code **)(*(longlong *)pUVar16 + 8))(pUVar16);
+          local_118 = pUVar16;
+          (**(code **)(*(longlong *)pUVar16 + 0x10))(pUVar16);
+          pUVar24 = local_118;
         }
-        local_118 = pUVar26;
-        iVar11 = (**(code **)(*(longlong *)pUVar17 + 0x58))(pUVar17);
-        if (iVar11 < 0) {
+        local_118 = pUVar24;
+        iVar10 = (**(code **)(*(longlong *)pUVar16 + 0x58))(pUVar16);
+        if (iVar10 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar11);
+          __abi_WinRTraiseException(iVar10);
         }
-        iVar11 = 0;
+        iVar10 = 0;
         if (local_136 != '\0') {
           Windows::Xbox::System::User::OnlineState::get();
           Com_Printf(0x19,
                      "Live_GetSigninStateForUserFromSystem: thisUser->OnlineState %d (0 = Unknown,1 = Offline, 2 = Online)\n"
                     );
-          UVar12 = Windows::Xbox::System::User::OnlineState::get();
-          iVar11 = (UVar12 == Online) + 1;
+          UVar11 = Windows::Xbox::System::User::OnlineState::get();
+          iVar10 = (UVar11 == Online) + 1;
         }
-        (**(code **)(*(longlong *)pUVar17 + 0x10))(pUVar17);
+        (**(code **)(*(longlong *)pUVar16 + 0x10))(pUVar16);
       }
-      bVar10 = GPad_HasInput(uVar23);
-      if ((bVar10) && (bVar10 = GPad_GetUserIndexForPort(uVar23,(int *)&local_134), bVar10)) {
+      bVar9 = GPad_HasInput(uVar21);
+      if ((bVar9) && (bVar9 = GPad_GetUserIndexForPort(uVar21,(int *)&local_134), bVar9)) {
         bVar3 = true;
       }
     }
     uVar6 = local_130;
-    if (((param_4) && (bVar9)) && (uVar23 == local_130)) {
-      iVar11 = 0;
+    if (((fakeSignoutForUser) && (bVar8)) && (uVar21 == local_130)) {
+      iVar10 = 0;
       Com_Printf(0x10,
                  "Live_CheckNotifications_SignInChanged faking signout state for user index %d at controller %d, controller %d was passed in for this user to use.\n"
                 );
@@ -10423,93 +10449,93 @@ Live_CheckNotifications_SignInChanged(LocalClientNum_t param_1,int param_2,int p
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x94d,
                            ASSERT_TYPE_ASSERT,"(userIndex != -1)","%s");
       }
-      pUVar18 = Users_GetUser(local_134);
-      pUVar26 = local_100;
-      pUVar17 = local_100;
-      local_c0 = pUVar18;
-      if (pUVar18 != local_100) {
-        if (pUVar18 != (User *)0x0) {
-          (**(code **)(*(longlong *)pUVar18 + 8))(pUVar18);
+      pUVar17 = Users_GetUser(local_134);
+      pUVar24 = local_100;
+      pUVar16 = local_100;
+      local_c0 = pUVar17;
+      if (pUVar17 != local_100) {
+        if (pUVar17 != (User *)0x0) {
+          (**(code **)(*(longlong *)pUVar17 + 8))(pUVar17);
         }
-        pUVar17 = pUVar18;
-        if (pUVar26 != (User *)0x0) {
-          (**(code **)(*(longlong *)pUVar26 + 0x10))(pUVar26);
+        pUVar16 = pUVar17;
+        if (pUVar24 != (User *)0x0) {
+          (**(code **)(*(longlong *)pUVar24 + 0x10))(pUVar24);
         }
       }
-      local_100 = pUVar17;
-      pUVar26 = local_100;
-      if (pUVar18 != (User *)0x0) {
-        (**(code **)(*(longlong *)pUVar18 + 0x10))(pUVar18);
+      local_100 = pUVar16;
+      pUVar24 = local_100;
+      if (pUVar17 != (User *)0x0) {
+        (**(code **)(*(longlong *)pUVar17 + 0x10))(pUVar17);
       }
-      pSVar19 = Live_GamertagForUser(pUVar26);
-      local_b8 = pSVar19;
-      ConvertStringGamertagToDisplayableBuffer(pSVar19,local_98,0x44);
-      __Platform_WindowsDeleteString(pSVar19);
+      pSVar18 = Live_GamertagForUser(pUVar24);
+      local_b8 = pSVar18;
+      ConvertStringGamertagToDisplayableBuffer(pSVar18,local_98,0x44);
+      __Platform_WindowsDeleteString(pSVar18);
       local_118 = (User *)0x0;
-      iVar13 = (**(code **)(*(longlong *)pUVar26 + 0x78))(pUVar26,&local_118);
-      if (iVar13 < 0) {
+      iVar12 = (**(code **)(*(longlong *)pUVar24 + 0x78))(pUVar24,&local_118);
+      if (iVar12 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar13);
+        __abi_WinRTraiseException(iVar12);
       }
-      pSVar19 = pSVar25;
+      pSVar18 = pSVar23;
       if ((local_118 != (User *)0x0) &&
-         (iVar13 = __Platform_WindowsDuplicateString(local_118,&local_e8), pSVar19 = local_e8,
-         iVar13 < 0)) {
+         (iVar12 = __Platform_WindowsDuplicateString(local_118,&local_e8), pSVar18 = local_e8,
+         iVar12 < 0)) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar13);
+        __abi_WinRTraiseException(iVar12);
       }
       __Platform_WindowsDeleteString(local_118);
-      local_b0 = pSVar19;
-      ConvertPlatformStringToPlatformId(pSVar19,&local_120);
-      __Platform_WindowsDeleteString(pSVar19);
+      local_b0 = pSVar18;
+      ConvertPlatformStringToPlatformId(pSVar18,&local_120);
+      __Platform_WindowsDeleteString(pSVar18);
       if (local_134 != local_10c) {
 LAB_142866178:
         if (local_120 != 0) {
-          if (7 < uVar23) {
+          if (7 < uVar21) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
                                "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
           }
-          if (xenonUserData.m_guardedUserData[lVar8].platformId != 0) {
-            if (7 < uVar23) {
+          if (xenonUserData.m_guardedUserData[lVar7].platformId != 0) {
+            if (7 < uVar21) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                  ASSERT_TYPE_ASSERT,
                                  "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
             }
-            if (local_120 != xenonUserData.m_guardedUserData[lVar8].platformId) {
-              if (7 < uVar23) {
+            if (local_120 != xenonUserData.m_guardedUserData[lVar7].platformId) {
+              if (7 < uVar21) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                    ASSERT_TYPE_ASSERT,
                                    "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
               }
-              pcVar20 = local_98;
-              lVar24 = ((longlong)(int)uVar23 * 0x100 + 0x1564412c4) - (longlong)pcVar20;
+              pcVar19 = local_98;
+              lVar22 = ((longlong)(int)uVar21 * 0x100 + 0x1564412c4) - (longlong)pcVar19;
               do {
-                cVar1 = *pcVar20;
-                cVar2 = pcVar20[lVar24];
+                cVar1 = *pcVar19;
+                cVar2 = pcVar19[lVar22];
                 if (cVar1 != cVar2) break;
-                pcVar20 = pcVar20 + 1;
+                pcVar19 = pcVar19 + 1;
               } while (cVar2 != '\0');
               if (cVar1 == cVar2) {
-                if (7 < uVar23) {
+                if (7 < uVar21) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195
                                      ,ASSERT_TYPE_ASSERT,
                                      "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
                 }
-                xenonUserData.m_guardedUserData[lVar8].platformId = local_120;
+                xenonUserData.m_guardedUserData[lVar7].platformId = local_120;
               }
               else {
-                if (7 < uVar23) {
+                if (7 < uVar21) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195
                                      ,ASSERT_TYPE_ASSERT,
                                      "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
                 }
-                if (7 < uVar23) {
+                if (7 < uVar21) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195
                                      ,ASSERT_TYPE_ASSERT,
@@ -10518,14 +10544,14 @@ LAB_142866178:
                 Com_Printf(0x10,
                            "platformId changed from %llx to %llx and gamertag went from \'%s\' to \'%s\', signing out old user (controller %i)\n"
                           );
-                bVar9 = Live_UserSignedOut(uVar23,&local_128,false,true);
-                local_138 = local_138 | bVar9;
+                bVar8 = Live_UserSignedOut(uVar21,&local_128,false,true);
+                local_138 = local_138 | bVar8;
                 if (local_138 != 0) {
-                  pUVar17 = Users_GetUserByPlatformId(local_120);
-                  local_a8 = pUVar17;
-                  Users_HandleControllerChangedUsersDuringSignout(pUVar17,uVar23);
-                  if (pUVar17 != (User *)0x0) {
-                    (**(code **)(*(longlong *)pUVar17 + 0x10))(pUVar17);
+                  pUVar16 = Users_GetUserByPlatformId(local_120);
+                  local_a8 = pUVar16;
+                  Users_HandleControllerChangedUsersDuringSignout(pUVar16,uVar21);
+                  if (pUVar16 != (User *)0x0) {
+                    (**(code **)(*(longlong *)pUVar16 + 0x10))(pUVar16);
                   }
                   goto LAB_1428664fd;
                 }
@@ -10535,7 +10561,7 @@ LAB_142866178:
         }
         goto LAB_1428663f2;
       }
-      if (uVar23 == uVar6) {
+      if (uVar21 == uVar6) {
         Com_Printf(0x10,
                    "Live_CheckNotifications_SignInChanged found user index %d (%s) at controller %d which is the controller that was passed in to use for this user.\n"
                   );
@@ -10548,39 +10574,39 @@ LAB_142866178:
     else {
       local_120 = 0;
       local_98[0] = '\0';
-      pUVar26 = local_100;
+      pUVar24 = local_100;
 LAB_1428663f2:
-      if (7 < uVar23) {
+      if (7 < uVar21) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      if (iVar11 != xenonUserData.m_guardedUserData[lVar8].signinState) {
-        if (iVar11 == 0) {
-          if (7 < uVar23) {
+      if (iVar10 != xenonUserData.m_guardedUserData[lVar7].signinState) {
+        if (iVar10 == 0) {
+          if (7 < uVar21) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
                                "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
           }
           Com_Printf(0x10,"Gamer %s signed out of their controller (%i)\n");
-          bVar9 = CL_AllLocalClientsInactive();
-          bVar9 = Live_UserSignedOut(uVar23,&local_128,false,bVar9);
-          local_138 = local_138 | bVar9;
+          bVar8 = CL_AllLocalClientsInactive();
+          bVar8 = Live_UserSignedOut(uVar21,&local_128,false,bVar8);
+          local_138 = local_138 | bVar8;
         }
         else {
-          if (iVar11 == 1) {
-            bVar9 = Live_UserSignedInLocally(uVar23,&local_128);
+          if (iVar10 == 1) {
+            bVar8 = Live_UserSignedInLocally(uVar21,&local_128);
 LAB_1428665ee:
-            local_138 = local_138 | bVar9;
+            local_138 = local_138 | bVar8;
           }
           else {
-            if (iVar11 == 2) {
-              bVar9 = Live_UserSignedInToLive(uVar23,&local_128);
+            if (iVar10 == 2) {
+              bVar8 = Live_UserSignedInToLive(uVar21,&local_128);
               goto LAB_1428665ee;
             }
-            if (iVar11 == 0) goto LAB_14286646e;
+            if (iVar10 == 0) goto LAB_14286646e;
           }
           pdVar4 = DVARBOOL_splitscreen;
           if (DVARBOOL_splitscreen == (dvar_t *)0x0) {
@@ -10599,21 +10625,21 @@ LAB_1428665ee:
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
-            LVar7 = local_108;
+            localClientNum_00 = local_108;
             if ((((pdVar5->current).enabled == false) && (local_138 == 0)) &&
-               (cVar15 = CL_GetLocalClientGameConnectionState(local_108), 2 < (int)cVar15)) {
+               (cVar14 = CL_GetLocalClientGameConnectionState(local_108), 2 < (int)cVar14)) {
               Com_Printf(0x10,
                          "We\'re playing splitscreen and someone just signed in - we\'ll send a userinfo string for them.\n"
                         );
-              pCVar22 = ClActiveClient::GetClient(LVar7);
-              (**(code **)(pCVar22->_padding_ + 0x68))(pCVar22);
+              pCVar20 = ClActiveClient::GetClient(localClientNum_00);
+              (**(code **)(pCVar20->_padding_ + 0x68))(pCVar20);
             }
           }
         }
 LAB_14286646e:
-        bVar9 = GamerProfile_IsProfileLoggedIn(uVar23);
-        if ((bVar9) && (bVar9 = GamerProfile_WasErrorOnRead(uVar23), bVar9)) {
-          if (7 < uVar23) {
+        bVar8 = GamerProfile_IsProfileLoggedIn(uVar21);
+        if ((bVar8) && (bVar8 = GamerProfile_WasErrorOnRead(uVar21), bVar8)) {
+          if (7 < uVar21) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
@@ -10622,39 +10648,39 @@ LAB_14286646e:
           Com_Printf(0x10,
                      "Gamer %s didn\'t sign out of their controller (%i), but we\'re pretending they did because we had an error reading their gamer profile\n"
                     );
-          Live_UserSignedOut(uVar23,&local_128,false,false);
+          Live_UserSignedOut(uVar21,&local_128,false,false);
         }
         if (local_138 != 0) {
-          Live_DisconnectFromWebServices(uVar23);
+          Live_DisconnectFromWebServices(uVar21);
         }
       }
     }
 LAB_1428664fd:
-    pSVar19 = (String *)(ulonglong)(uVar23 + 1);
+    pSVar18 = (String *)(ulonglong)(uVar21 + 1);
     local_f8 = local_f8 + 1;
-  } while ((int)(uVar23 + 1) < 8);
+  } while ((int)(uVar21 + 1) < 8);
   do {
-    uVar23 = (uint)pSVar25;
-    if (7 < uVar23) {
+    uVar21 = (uint)pSVar23;
+    if (7 < uVar21) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd73,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    iVar14 = CL_GetLocalClientSignInState(uVar23);
-    if (0 < iVar14) goto LAB_142866574;
-    pSVar25 = (String *)(ulonglong)(uVar23 + 1);
-  } while ((int)(uVar23 + 1) < 8);
+    iVar13 = CL_GetLocalClientSignInState(uVar21);
+    if (0 < iVar13) goto LAB_142866574;
+    pSVar23 = (String *)(ulonglong)(uVar21 + 1);
+  } while ((int)(uVar21 + 1) < 8);
   Dvar_SetBool_Internal(xblive_loggedin,false);
 LAB_142866574:
   if (local_138 != 0) {
     Live_DisconnectOnSignInStatusChanged(local_128);
   }
-  pPVar21 = Lobby_GetPartyData();
-  Voice_SetAllFriendFlags(pPVar21);
+  party = Lobby_GetPartyData();
+  Voice_SetAllFriendFlags(party);
   Voice_SetAllFriendFlags(&g_partyData);
-  if (pUVar26 != (User *)0x0) {
-    (**(code **)(*(longlong *)pUVar26 + 0x10))(pUVar26);
+  if (pUVar24 != (User *)0x0) {
+    (**(code **)(*(longlong *)pUVar24 + 0x10))(pUVar24);
   }
   return;
 }
@@ -10788,146 +10814,146 @@ function<unsigned_char___cdecl(Concurrency::task<Windows::Xbox::ApplicationModel
 
 // 142869500  Live_GetLocalClientName  (xb3/xb3_live.cpp:2494)
 
-char * __cdecl Live_GetLocalClientName(int param_1)
+char * __cdecl Live_GetLocalClientName(int controllerIndex)
 
 {
   bool bVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x9bf,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsUserSignedInToDemonware(param_1);
+  bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
   if (bVar1) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    return xenonUserData.m_guardedUserData[param_1].gamertag;
+    return xenonUserData.m_guardedUserData[controllerIndex].gamertag;
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return xenonUserData.m_guardedUserData[param_1].platformGamertag;
+  return xenonUserData.m_guardedUserData[controllerIndex].platformGamertag;
 }
 
 
 // 142869640  Live_GetLocalClientPlatformUsername  (xb3/xb3_live.cpp:2509)
 
-char * __cdecl Live_GetLocalClientPlatformUsername(int param_1)
+char * __cdecl Live_GetLocalClientPlatformUsername(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x9ce,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return xenonUserData.m_guardedUserData[param_1].platformGamertag;
+  return xenonUserData.m_guardedUserData[controllerIndex].platformGamertag;
 }
 
 
 // 1428692E0  Live_GetLocaClientGamertagSuffix  (xb3/xb3_live.cpp:2516)
 
-uint __cdecl Live_GetLocaClientGamertagSuffix(int param_1)
+uint __cdecl Live_GetLocaClientGamertagSuffix(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x9d5,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return xenonUserData.m_guardedUserData[param_1].gamertagSuffix;
+  return xenonUserData.m_guardedUserData[controllerIndex].gamertagSuffix;
 }
 
 
 // 142869430  Live_GetLocalClientHashOfGamertag  (xb3/xb3_live.cpp:2523)
 
-uint __cdecl Live_GetLocalClientHashOfGamertag(int param_1)
+uint __cdecl Live_GetLocalClientHashOfGamertag(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x9dc,
                        ASSERT_TYPE_ASSERT,"((controllerIndex >= 0) && (controllerIndex < 8))","%s");
   }
-  return xenonUserData.m_guardedUserData[param_1].hashOfGamertag;
+  return xenonUserData.m_guardedUserData[controllerIndex].hashOfGamertag;
 }
 
 
 // 1428693B0  Live_GetLocalClientFullName  (xb3/xb3_live.cpp:2530)
 
-char * __cdecl Live_GetLocalClientFullName(int param_1)
+char * __cdecl Live_GetLocalClientFullName(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return xenonUserData.m_guardedUserData[param_1].fullGamertag;
+  return xenonUserData.m_guardedUserData[controllerIndex].fullGamertag;
 }
 
 
 // 14286ED00  Live_SetLocalClientUserName  (xb3/xb3_live.cpp:2536)
 
-void __cdecl Live_SetLocalClientUserName(int param_1,char *param_2)
+void __cdecl Live_SetLocalClientUserName(int controllerIndex,char *userName)
 
 {
-  char *pcVar1;
-  char cVar2;
-  uint uVar3;
-  char *pcVar4;
-  uint uVar5;
+  char *outTruncatedPlayerName;
+  char cVar1;
+  uint uVar2;
+  char *pcVar3;
+  uint uVar4;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x9e9,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 != (char *)0x0) {
-    if ((uint)param_1 < 8) {
-      pcVar1 = xenonUserData.m_guardedUserData[param_1].gamertag;
+  if (userName != (char *)0x0) {
+    if ((uint)controllerIndex < 8) {
+      outTruncatedPlayerName = xenonUserData.m_guardedUserData[controllerIndex].gamertag;
       Com_Printf(0x19,"Changing username(%u) from (%s) to (%s).\n");
-      Core_strcpy(xenonUserData.m_guardedUserData[param_1].fullGamertag,0x40,param_2);
-      Com_TruncatePlayerName(param_2,pcVar1,0x24);
-      uVar3 = Com_ExtractPlayerNameSuffix(param_2);
-      uVar5 = 0;
-      xenonUserData.m_guardedUserData[param_1].gamertagSuffix = uVar3;
-      if (pcVar1 != (char *)0x0) {
-        cVar2 = *pcVar1;
-        pcVar4 = pcVar1;
-        uVar5 = 0;
-        while ((cVar2 != '\0' && ((longlong)pcVar4 - (longlong)pcVar1 < 0x24))) {
-          cVar2 = *pcVar4;
-          pcVar4 = pcVar4 + 1;
-          uVar5 = uVar5 * 0x1f + (int)cVar2;
-          cVar2 = *pcVar4;
+      Core_strcpy(xenonUserData.m_guardedUserData[controllerIndex].fullGamertag,0x40,userName);
+      Com_TruncatePlayerName(userName,outTruncatedPlayerName,0x24);
+      uVar2 = Com_ExtractPlayerNameSuffix(userName);
+      uVar4 = 0;
+      xenonUserData.m_guardedUserData[controllerIndex].gamertagSuffix = uVar2;
+      if (outTruncatedPlayerName != (char *)0x0) {
+        cVar1 = *outTruncatedPlayerName;
+        pcVar3 = outTruncatedPlayerName;
+        uVar4 = 0;
+        while ((cVar1 != '\0' && ((longlong)pcVar3 - (longlong)outTruncatedPlayerName < 0x24))) {
+          cVar1 = *pcVar3;
+          pcVar3 = pcVar3 + 1;
+          uVar4 = uVar4 * 0x1f + (int)cVar1;
+          cVar1 = *pcVar3;
         }
       }
-      xenonUserData.m_guardedUserData[param_1].hashOfGamertag = uVar5;
+      xenonUserData.m_guardedUserData[controllerIndex].hashOfGamertag = uVar4;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -10943,35 +10969,36 @@ void __cdecl Live_SetLocalClientUserName(int param_1,char *param_2)
 
 // 14286EB90  Live_SetLocalClientPlatformUserName  (xb3/xb3_live.cpp:2550)
 
-void __cdecl Live_SetLocalClientPlatformUserName(int param_1,char *param_2)
+void __cdecl Live_SetLocalClientPlatformUserName(int controllerIndex,char *userName)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x9f7,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == (char *)0x0) {
+  if (userName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x9f8,
                        ASSERT_TYPE_SANITY,"( userName )","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
   Com_Printf(0x19,"Changing platform username(%u) from (%s) to (%s).\n");
-  Com_TruncatePlayerName(param_2,xenonUserData.m_guardedUserData[param_1].platformGamertag,0x24);
+  Com_TruncatePlayerName
+            (userName,xenonUserData.m_guardedUserData[controllerIndex].platformGamertag,0x24);
   return;
 }
 
 
 // 14286EA10  Live_SetCachedUserDataForSigninComplete  (xb3/xb3_live.cpp:2565)
 
-void __cdecl Live_SetCachedUserDataForSigninComplete(int param_1,ulong64 param_2)
+void __cdecl Live_SetCachedUserDataForSigninComplete(int controllerIndex,ulong64 xuid)
 
 {
   return;
@@ -10980,29 +11007,29 @@ void __cdecl Live_SetCachedUserDataForSigninComplete(int param_1,ulong64 param_2
 
 // 142869A10  Live_GetOnlineUserName  (xb3/xb3_live.cpp:2570)
 
-bool __cdecl Live_GetOnlineUserName(int param_1,char *param_2,int param_3)
+bool __cdecl Live_GetOnlineUserName(int controllerIndex,char *nameBufferIn,int nameBufferSizeIn)
 
 {
-  char *pcVar1;
+  char *src;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xa0b,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (nameBufferIn == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xa0e,
                        ASSERT_TYPE_ASSERT,"(nameBufferIn)","%s");
   }
-  if (param_3 < 1) {
+  if (nameBufferSizeIn < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xa0f,
                        ASSERT_TYPE_ASSERT,"(nameBufferSizeIn > 0)","%s");
   }
-  pcVar1 = Live_GetLocalClientName(param_1);
-  Core_strcpy_truncate(param_2,(longlong)param_3,pcVar1);
+  src = Live_GetLocalClientName(controllerIndex);
+  Core_strcpy_truncate(nameBufferIn,(longlong)nameBufferSizeIn,src);
   return true;
 }
 
@@ -11052,7 +11079,7 @@ void __cdecl Live_CheckNetConnection(void)
 
 {
   dvar_t *pdVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
   if (s_hasNetworkConnection) {
     return;
@@ -11071,8 +11098,8 @@ void __cdecl Live_CheckNetConnection(void)
   }
   Dvar_SetBool_Internal(DVARBOOL_onlinegame,false);
   Dvar_SetBool_Internal(DVARBOOL_systemlink,false);
-  pPVar2 = Lobby_GetPartyData();
-  Party_StopParty(pPVar2);
+  party = Lobby_GetPartyData();
+  Party_StopParty(party);
   Party_StopParty(&g_partyData);
   OnlineErrorManager::SetLastRecordedErrorCode
             (&g_onlineMgr.m_errorManager,PLATFORM_XB3_NET_CONNECTION_UNAVAILABLE,(char *)0x0);
@@ -11093,20 +11120,20 @@ undefined8 `Live_CheckNetConnection'::__l1::catch_0(void)
 
 // 142866F10  Live_Disconnected  (xb3/xb3_live.cpp:2660)
 
-void __cdecl Live_Disconnected(int param_1)
+void __cdecl Live_Disconnected(int controllerIndex)
 
 {
   bool bVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xa65,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(controllerIndex);
   if (!bVar1) {
-    LiveStorage_SaveStats(param_1);
+    LiveStorage_SaveStats(controllerIndex);
     return;
   }
   return;
@@ -11117,7 +11144,7 @@ void __cdecl Live_Disconnected(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-XUID __cdecl Live_GetXuid(int param_1)
+XUID __cdecl Live_GetXuid(int controllerIndex)
 
 {
   bool bVar1;
@@ -11160,36 +11187,36 @@ XUID __cdecl Live_GetXuid(int param_1)
                        "%s");
   }
 LAB_14286b0fa:
-  *(ulong64 *)CONCAT44(in_register_0000000c,param_1) = this->m_id;
-  return (XUID)(ulong64)CONCAT44(in_register_0000000c,param_1);
+  *(ulong64 *)CONCAT44(in_register_0000000c,controllerIndex) = this->m_id;
+  return (XUID)(ulong64)CONCAT44(in_register_0000000c,controllerIndex);
 }
 
 
 // 142869D80  Live_GetPlatformUserId  (xb3/xb3_live.cpp:2696)
 
-ulong64 __cdecl Live_GetPlatformUserId(int param_1)
+ulong64 __cdecl Live_GetPlatformUserId(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return xenonUserData.m_guardedUserData[param_1].platformId;
+  return xenonUserData.m_guardedUserData[controllerIndex].platformId;
 }
 
 
 // 142868BA0  Live_GetControllerIndexForPlatformId  (xb3/xb3_live.cpp:2702)
 
-int __cdecl Live_GetControllerIndexForPlatformId(ulong64 param_1)
+int __cdecl Live_GetControllerIndexForPlatformId(ulong64 platformId)
 
 {
   ulong64 *puVar1;
   int iVar2;
   ulonglong uVar3;
   
-  if (param_1 != 0) {
+  if (platformId != 0) {
     iVar2 = 0;
     puVar1 = &xenonUserData.m_guardedUserData[0].platformId;
     uVar3 = 0;
@@ -11200,7 +11227,7 @@ int __cdecl Live_GetControllerIndexForPlatformId(ulong64 param_1)
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      if (*puVar1 == param_1) {
+      if (*puVar1 == platformId) {
         return iVar2;
       }
       iVar2 = iVar2 + 1;
@@ -11214,14 +11241,14 @@ int __cdecl Live_GetControllerIndexForPlatformId(ulong64 param_1)
 
 // 14286E920  Live_PlatformIdIsLocalPlayer  (xb3/xb3_live.cpp:2719)
 
-bool __cdecl Live_PlatformIdIsLocalPlayer(ulong64 param_1)
+bool __cdecl Live_PlatformIdIsLocalPlayer(ulong64 platformId)
 
 {
   int iVar1;
   ulonglong uVar2;
   ulong64 *puVar3;
   
-  if (param_1 != 0) {
+  if (platformId != 0) {
     iVar1 = 0;
     puVar3 = &xenonUserData.m_guardedUserData[0].platformId;
     uVar2 = 0;
@@ -11232,7 +11259,7 @@ bool __cdecl Live_PlatformIdIsLocalPlayer(ulong64 param_1)
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      if (*puVar3 == param_1) goto LAB_14286e9b1;
+      if (*puVar3 == platformId) goto LAB_14286e9b1;
       iVar1 = iVar1 + 1;
       uVar2 = uVar2 + 1;
       puVar3 = puVar3 + 0x20;
@@ -11246,35 +11273,35 @@ LAB_14286e9b1:
 
 // 14286F2F0  Live_SetUniversalId  (xb3/xb3_live.cpp:2726)
 
-void __cdecl Live_SetUniversalId(int param_1,XUID param_2)
+void __cdecl Live_SetUniversalId(int controllerIndex,XUID xuid)
 
 {
   XUID *this;
-  char *pcVar1;
+  char *src;
   XUID local_res10;
   
-  local_res10.m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res10.m_id = xuid.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
   XUID::ToDevString(&local_res10);
-  this = &xenonUserData.m_guardedUserData[param_1].xuid;
+  this = &xenonUserData.m_guardedUserData[controllerIndex].xuid;
   XUID::ToDevString(this);
   Com_Printf(0x19,"Changing UniversalId(%u) from (%s) to (%s).\n");
   XUID::operator=(this,&local_res10);
-  pcVar1 = XUID::ToString(this);
-  Core_strcpy(xenonUserData.m_guardedUserData[param_1].xuidString,0x15,pcVar1);
-  LiveCommon_UpdatedXuid(param_1,local_res10);
+  src = XUID::ToString(this);
+  Core_strcpy(xenonUserData.m_guardedUserData[controllerIndex].xuidString,0x15,src);
+  LiveCommon_UpdatedXuid(controllerIndex,local_res10);
   return;
 }
 
 
 // 142868D80  Live_GetControllerIndexFromXuid  (xb3/xb3_live.cpp:2738)
 
-int __cdecl Live_GetControllerIndexFromXuid(XUID param_1)
+int __cdecl Live_GetControllerIndexFromXuid(XUID xuid)
 
 {
   bool bVar1;
@@ -11282,7 +11309,7 @@ int __cdecl Live_GetControllerIndexFromXuid(XUID param_1)
   XUID local_res8;
   
   uVar2 = 0;
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = xuid.m_id;
   while( true ) {
     if (7 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -11308,7 +11335,7 @@ int __cdecl Live_GetControllerIndexFromXuid(XUID param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_IsGuestByXUID(XUID param_1)
+bool __cdecl Live_IsGuestByXUID(XUID xuid)
 
 {
   bool bVar1;
@@ -11318,7 +11345,7 @@ bool __cdecl Live_IsGuestByXUID(XUID param_1)
   bVar1 = Lobby_IsInLobby();
   if (bVar1) {
     pPVar3 = Lobby_GetPartyData();
-    iVar2 = Party_FindMemberByXUID_AllowNotPresent(pPVar3,param_1);
+    iVar2 = Party_FindMemberByXUID_AllowNotPresent(pPVar3,xuid);
     if (-1 < iVar2) {
       pPVar3 = Lobby_GetPartyData();
       iVar2 = Party_IsMemberGuestAccount(pPVar3,iVar2);
@@ -11326,7 +11353,7 @@ bool __cdecl Live_IsGuestByXUID(XUID param_1)
     }
   }
   if (g_partyData.inParty != 0) {
-    iVar2 = Party_FindMemberByXUID_AllowNotPresent(&g_partyData,param_1);
+    iVar2 = Party_FindMemberByXUID_AllowNotPresent(&g_partyData,xuid);
     if (-1 < iVar2) {
       iVar2 = Party_IsMemberGuestAccount(&g_partyData,iVar2);
       return iVar2 != 0;
@@ -11342,27 +11369,27 @@ bool __cdecl Live_IsGuestByXUID(XUID param_1)
 
 // 14286F6E0  Live_ShowMarketplaceUI  (xb3/xb3_live.cpp:2783)
 
-void __cdecl Live_ShowMarketplaceUI(int param_1,int param_2)
+void __cdecl Live_ShowMarketplaceUI(int controllerIndex,int product_id)
 
 {
   int iVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xae0,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
   Com_Printf(0x10,"%s\n");
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd6c,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  iVar1 = CL_GetLocalClientSignInState(param_1);
+  iVar1 = CL_GetLocalClientSignInState(controllerIndex);
   if (iVar1 != 2) {
-    Live_StartXBOneSignIn(param_1,false,false);
+    Live_StartXBOneSignIn(controllerIndex,false,false);
     return;
   }
   Com_PrintWarning(0,"Live_ShowMarketplaceUI not implemented on this platform\n");
@@ -11376,7 +11403,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>__>
           (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-           **param_1)
+           **_Param)
 
 {
   return;
@@ -11389,7 +11416,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__,Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>__>
           (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-           **param_1)
+           **_Param)
 
 {
   return;
@@ -11401,7 +11428,7 @@ _ValidateTaskConstructorArgs<Microsoft::Xbox::Services::UserStatistics::UserStat
 void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult,Windows::Foundation::IAsyncOperation<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>__>
-          (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> **param_1)
+          (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> **_Param)
 
 {
   return;
@@ -11411,7 +11438,8 @@ _ValidateTaskConstructorArgs<enum_Windows::Xbox::ApplicationModel::Store::Privil
 // 14286A1B0  Live_GetPrivilege  (xb3/xb3_live.cpp:2808)
 
 bool __cdecl
-Live_GetPrivilege(int param_1,KnownPrivileges param_2,PrivilegeCheckResult *param_3,bool param_4)
+Live_GetPrivilege(int controllerIndex,KnownPrivileges privilegeToCheck,
+                 PrivilegeCheckResult *checkResult,bool attemptResolve)
 
 {
   longlong *plVar1;
@@ -11420,11 +11448,11 @@ Live_GetPrivilege(int param_1,KnownPrivileges param_2,PrivilegeCheckResult *para
   longlong lVar3;
   bool bVar4;
   int iVar5;
-  User *pUVar6;
-  IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *pIVar7;
-  task_options *ptVar8;
+  User *__param0;
+  IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *pIVar6;
+  task_options *ptVar7;
   task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *this_00;
-  task<void> *ptVar9;
+  task<void> *ptVar8;
   bool local_res8 [8];
   char local_d8 [8];
   User *local_d0;
@@ -11437,48 +11465,48 @@ Live_GetPrivilege(int param_1,KnownPrivileges param_2,PrivilegeCheckResult *para
   task_options local_78;
   
   local_b0 = 0xfffffffffffffffe;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xaf9,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
   local_res8[0] = false;
-  pUVar6 = GetUserFromControllerIndex(param_1);
-  if (pUVar6 != (User *)0x0) {
-    local_d0 = pUVar6;
-    (**(code **)(*(longlong *)pUVar6 + 8))(pUVar6);
-    local_a8 = pUVar6;
-    (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
-    iVar5 = (**(code **)(*(longlong *)pUVar6 + 0x50))(pUVar6,local_d8);
+  __param0 = GetUserFromControllerIndex(controllerIndex);
+  if (__param0 != (User *)0x0) {
+    local_d0 = __param0;
+    (**(code **)(*(longlong *)__param0 + 8))(__param0);
+    local_a8 = __param0;
+    (**(code **)(*(longlong *)__param0 + 0x10))(__param0);
+    iVar5 = (**(code **)(*(longlong *)__param0 + 0x50))(__param0,local_d8);
     if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar5);
     }
-    if ((local_d8[0] != '\0') || (param_2 == XPRIVILEGE_COMMUNICATIONS)) {
-      param_4 = false;
+    if ((local_d8[0] != '\0') || (privilegeToCheck == XPRIVILEGE_COMMUNICATIONS)) {
+      attemptResolve = false;
     }
     R_BeginRemoteScreenUpdate();
-    pIVar7 = Windows::Xbox::ApplicationModel::Store::Product::CheckPrivilegeAsync
-                       ((IUser *)pUVar6,param_2,param_4,(String *)0x0);
-    local_c8 = pIVar7;
-    if (pIVar7 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
+    pIVar6 = Windows::Xbox::ApplicationModel::Store::Product::CheckPrivilegeAsync
+                       ((IUser *)__param0,privilegeToCheck,attemptResolve,(String *)0x0);
+    local_c8 = pIVar6;
+    if (pIVar6 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
                   0x0) {
-      (**(code **)(*(longlong *)pIVar7 + 8))(pIVar7);
-      local_c8 = pIVar7;
-      (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
+      (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
+      local_c8 = pIVar6;
+      (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
     }
-    ptVar8 = Concurrency::task_options::task_options(&local_78);
+    ptVar7 = Concurrency::task_options::task_options(&local_78);
     this_00 = Concurrency::
               create_task<Windows::Foundation::IAsyncOperation<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>__>
                         ((task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
-                         local_88,pIVar7,ptVar8);
+                         local_88,pIVar6,ptVar7);
     local_c0.RetVal = local_res8;
-    local_c0.checkResult = param_3;
-    ptVar9 = Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
+    local_c0.checkResult = checkResult;
+    ptVar8 = Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
              then<<lambda_a3169f8246cbe95589ba0144a166111e>_>
                        (this_00,(task<void> *)local_98,&local_c0);
-    this = *(_Task_impl_base **)&(ptVar9->_M_unitTask)._M_Impl;
+    this = *(_Task_impl_base **)&(ptVar8->_M_unitTask)._M_Impl;
     if (this == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
@@ -11520,13 +11548,13 @@ Live_GetPrivilege(int param_1,KnownPrivileges param_2,PrivilegeCheckResult *para
         }
       }
     }
-    if (pIVar7 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
+    if (pIVar6 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
                   0x0) {
-      (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
+      (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
     }
     R_EndRemoteScreenUpdate();
     bVar4 = local_res8[0];
-    (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
+    (**(code **)(*(longlong *)__param0 + 0x10))(__param0);
     local_res8[0] = bVar4;
   }
   return local_res8[0];
@@ -11538,7 +11566,7 @@ Live_GetPrivilege(int param_1,KnownPrivileges param_2,PrivilegeCheckResult *para
 void __thiscall
 <lambda_a3169f8246cbe95589ba0144a166111e>::operator()
           (<lambda_a3169f8246cbe95589ba0144a166111e> *this,
-          task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1)
+          task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *PrivilegeCheckTask)
 
 {
   longlong *plVar1;
@@ -11550,15 +11578,17 @@ void __thiscall
   exception *this_00;
   task_canceled local_18;
   
-  if (*(_Task_impl_base **)&param_1->_M_Impl == (_Task_impl_base *)0x0) {
+  if (*(_Task_impl_base **)&PrivilegeCheckTask->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
-  tVar6 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&param_1->_M_Impl);
+  tVar6 = Concurrency::details::_Task_impl_base::_Wait
+                    (*(_Task_impl_base **)&PrivilegeCheckTask->_M_Impl);
   if (tVar6 != canceled) {
-    *this->checkResult = *(PrivilegeCheckResult *)(*(longlong *)&param_1->_M_Impl + 0x170);
+    *this->checkResult =
+         *(PrivilegeCheckResult *)(*(longlong *)&PrivilegeCheckTask->_M_Impl + 0x170);
     *this->RetVal = true;
-    plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+    plVar4 = *(longlong **)&(PrivilegeCheckTask->_M_Impl).field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -11600,13 +11630,13 @@ undefined * `<lambda_a3169f8246cbe95589ba0144a166111e>::operator()'::__l1::catch
 undefined * `Live_GetPrivilege'::__l1::catch_10(undefined8 param_1,longlong param_2)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(**(longlong **)(param_2 + 0x38) + 0x50))
-                    (*(longlong **)(param_2 + 0x38),param_2 + 0x31);
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)(**(longlong **)(param_2 + 0x38) + 0x50))
+                      (*(longlong **)(param_2 + 0x38),param_2 + 0x31);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   if (*(char *)(param_2 + 0x31) == '\0') {
     Com_Printf(0x10,"CheckPrivilegeAsync failed (0x%0.8X).\n");
@@ -11617,7 +11647,7 @@ undefined * `Live_GetPrivilege'::__l1::catch_10(undefined8 param_1,longlong para
 
 // 1428670E0  Live_DoesUserHavePrivilegeInArray  (xb3/xb3_live.cpp:2868)
 
-bool __cdecl Live_DoesUserHavePrivilegeInArray(int param_1,uint param_2)
+bool __cdecl Live_DoesUserHavePrivilegeInArray(int controllerIndex,uint privilege)
 
 {
   int iVar1;
@@ -11634,7 +11664,7 @@ bool __cdecl Live_DoesUserHavePrivilegeInArray(int param_1,uint param_2)
   
   local_40 = 0xfffffffffffffffe;
   local_res18 = false;
-  this = GetUserFromControllerIndex(param_1);
+  this = GetUserFromControllerIndex(controllerIndex);
   local_res20 = this;
   local_38 = this;
   if (this != (User *)0x0) {
@@ -11666,7 +11696,7 @@ bool __cdecl Live_DoesUserHavePrivilegeInArray(int param_1,uint param_2)
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar1);
         }
-        if (param_2 == (uint)local_48) break;
+        if (privilege == (uint)local_48) break;
         uVar3 = uVar3 + 1;
       }
       local_res18 = true;
@@ -11721,16 +11751,16 @@ undefined8 `Live_DoesUserHavePrivilegeInArray'::__l1::catch_8(void)
 
 // 142869000  Live_GetDoesUserHaveOnlinePlayPrivilege  (xb3/xb3_live.cpp:2913)
 
-bool __cdecl Live_GetDoesUserHaveOnlinePlayPrivilege(int param_1)
+bool __cdecl Live_GetDoesUserHaveOnlinePlayPrivilege(int controllerIndex)
 
 {
   bool bVar1;
   PrivilegeCheckResult local_res10 [6];
   
-  bVar1 = Live_DoesUserHavePrivilegeInArray(param_1,0xfe);
+  bVar1 = Live_DoesUserHavePrivilegeInArray(controllerIndex,0xfe);
   if (!bVar1) {
     local_res10[0] = NoIssue;
-    bVar1 = Live_GetPrivilege(param_1,XPRIVILEGE_MULTIPLAYER_SESSIONS,local_res10,false);
+    bVar1 = Live_GetPrivilege(controllerIndex,XPRIVILEGE_MULTIPLAYER_SESSIONS,local_res10,false);
     if ((!bVar1) || (local_res10[0] != NoIssue)) {
       return false;
     }
@@ -11741,82 +11771,82 @@ bool __cdecl Live_GetDoesUserHaveOnlinePlayPrivilege(int param_1)
 
 // 142868F80  Live_GetDoesUserHaveOnlineCommunicationsPrivilege  (xb3/xb3_live.cpp:2945)
 
-bool __cdecl Live_GetDoesUserHaveOnlineCommunicationsPrivilege(int param_1)
+bool __cdecl Live_GetDoesUserHaveOnlineCommunicationsPrivilege(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return (bool)(xenonUserData.m_guardedUserData[param_1].userPrivileges & 1);
+  return (bool)(xenonUserData.m_guardedUserData[controllerIndex].userPrivileges & 1);
 }
 
 
 // 142869060  Live_GetDoesUserHaveSocialNetworkSharingPrivilege  (xb3/xb3_live.cpp:2959)
 
-bool __cdecl Live_GetDoesUserHaveSocialNetworkSharingPrivilege(int param_1)
+bool __cdecl Live_GetDoesUserHaveSocialNetworkSharingPrivilege(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return (bool)(xenonUserData.m_guardedUserData[param_1].userPrivileges >> 2 & 1);
+  return (bool)(xenonUserData.m_guardedUserData[controllerIndex].userPrivileges >> 2 & 1);
 }
 
 
 // 1428690E0  Live_GetDoesUserHaveUGCPrivilege  (xb3/xb3_live.cpp:2970)
 
-bool __cdecl Live_GetDoesUserHaveUGCPrivilege(int param_1)
+bool __cdecl Live_GetDoesUserHaveUGCPrivilege(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return (bool)(xenonUserData.m_guardedUserData[param_1].userPrivileges >> 3 & 1);
+  return (bool)(xenonUserData.m_guardedUserData[controllerIndex].userPrivileges >> 3 & 1);
 }
 
 
 // 142868F00  Live_GetDoesUserHaveCrossplayPrivilege  (xb3/xb3_live.cpp:2984)
 
-bool __cdecl Live_GetDoesUserHaveCrossplayPrivilege(int param_1)
+bool __cdecl Live_GetDoesUserHaveCrossplayPrivilege(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return (bool)(xenonUserData.m_guardedUserData[param_1].userPrivileges >> 4 & 1);
+  return (bool)(xenonUserData.m_guardedUserData[controllerIndex].userPrivileges >> 4 & 1);
 }
 
 
 // 14286B500  Live_HasCrossPlayPermissionsOnPlatform  (xb3/xb3_live.cpp:2993)
 
-bool __cdecl Live_HasCrossPlayPermissionsOnPlatform(int param_1)
+bool __cdecl Live_HasCrossPlayPermissionsOnPlatform(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return (bool)(xenonUserData.m_guardedUserData[param_1].userPrivileges >> 4 & 1);
+  return (bool)(xenonUserData.m_guardedUserData[controllerIndex].userPrivileges >> 4 & 1);
 }
 
 
 // 142870150  Live_StartAsyncOnlinePrivilegeCheck  (xb3/xb3_live.cpp:3000)
 
-void __cdecl Live_StartAsyncOnlinePrivilegeCheck(int param_1)
+void __cdecl Live_StartAsyncOnlinePrivilegeCheck(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -11824,10 +11854,10 @@ void __cdecl Live_StartAsyncOnlinePrivilegeCheck(int param_1)
   uchar *puVar3;
   int iVar4;
   longlong lVar5;
-  User *pUVar6;
-  XenonUserData *pXVar7;
-  IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *pIVar8;
-  task_options *ptVar9;
+  User *__param0;
+  XenonUserData *pXVar6;
+  IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *pIVar7;
+  task_options *ptVar8;
   task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *this;
   User *local_res10;
   User *local_res18;
@@ -11836,55 +11866,55 @@ void __cdecl Live_StartAsyncOnlinePrivilegeCheck(int param_1)
   undefined1 local_a8 [16];
   task_options local_98;
   
-  pUVar6 = GetUserFromControllerIndex(param_1);
-  local_res10 = pUVar6;
-  local_res18 = pUVar6;
-  if (pUVar6 == (User *)0x0) {
-    if (7 < (uint)param_1) {
+  __param0 = GetUserFromControllerIndex(controllerIndex);
+  local_res10 = __param0;
+  local_res18 = __param0;
+  if (__param0 == (User *)0x0) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    puVar3 = &xenonUserData.m_guardedUserData[param_1].userPrivileges;
+    puVar3 = &xenonUserData.m_guardedUserData[controllerIndex].userPrivileges;
     *puVar3 = *puVar3 & 0xfd;
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    puVar3 = &xenonUserData.m_guardedUserData[param_1].privilegeCheckStates;
+    puVar3 = &xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates;
     *puVar3 = *puVar3 & 0xfe;
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    puVar3 = &xenonUserData.m_guardedUserData[param_1].privilegeCheckStates;
+    puVar3 = &xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates;
     *puVar3 = *puVar3 & 0xfd;
-    pXVar7 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
-    pXVar7->privilegeCheckStates = pXVar7->privilegeCheckStates | 2;
+    pXVar6 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
+    pXVar6->privilegeCheckStates = pXVar6->privilegeCheckStates | 2;
   }
   else {
-    (**(code **)(*(longlong *)pUVar6 + 8))(pUVar6);
-    (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
-    pIVar8 = Windows::Xbox::ApplicationModel::Store::Product::CheckPrivilegeAsync
-                       ((IUser *)pUVar6,0xfe,false,(String *)0x0);
-    local_res10 = (User *)pIVar8;
-    local_res20 = pIVar8;
-    if (pIVar8 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
+    (**(code **)(*(longlong *)__param0 + 8))(__param0);
+    (**(code **)(*(longlong *)__param0 + 0x10))(__param0);
+    pIVar7 = Windows::Xbox::ApplicationModel::Store::Product::CheckPrivilegeAsync
+                       ((IUser *)__param0,0xfe,false,(String *)0x0);
+    local_res10 = (User *)pIVar7;
+    local_res20 = pIVar7;
+    if (pIVar7 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
                   0x0) {
-      (**(code **)(*(longlong *)pIVar8 + 8))(pIVar8);
-      (**(code **)(*(longlong *)pIVar8 + 0x10))(pIVar8);
+      (**(code **)(*(longlong *)pIVar7 + 8))(pIVar7);
+      (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
     }
-    ptVar9 = Concurrency::task_options::task_options(&local_98);
+    ptVar8 = Concurrency::task_options::task_options(&local_98);
     this = Concurrency::
            create_task<Windows::Foundation::IAsyncOperation<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>__>
                      ((task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)local_a8
-                      ,pIVar8,ptVar9);
-    local_res10 = (User *)CONCAT44(local_res10._4_4_,param_1);
+                      ,pIVar7,ptVar8);
+    local_res10 = (User *)CONCAT44(local_res10._4_4_,controllerIndex);
     Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
     then<<lambda_25090cb3a42d9611f2a4fa0483c818a4>_>
               (this,(task<void> *)local_b8,(<lambda_25090cb3a42d9611f2a4fa0483c818a4> *)&local_res10
@@ -11925,13 +11955,13 @@ void __cdecl Live_StartAsyncOnlinePrivilegeCheck(int param_1)
         }
       }
     }
-    if (pIVar8 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
+    if (pIVar7 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
                   0x0) {
-      (**(code **)(*(longlong *)pIVar8 + 0x10))(pIVar8);
+      (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
     }
   }
-  if (pUVar6 != (User *)0x0) {
-    (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
+  if (__param0 != (User *)0x0) {
+    (**(code **)(*(longlong *)__param0 + 0x10))(__param0);
   }
   return;
 }
@@ -11942,7 +11972,7 @@ void __cdecl Live_StartAsyncOnlinePrivilegeCheck(int param_1)
 void __thiscall
 <lambda_25090cb3a42d9611f2a4fa0483c818a4>::operator()
           (<lambda_25090cb3a42d9611f2a4fa0483c818a4> *this,
-          task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1)
+          task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *privilegeCheckTask)
 
 {
   longlong *plVar1;
@@ -11957,18 +11987,19 @@ void __thiscall
   exception *this_00;
   task_canceled local_38;
   
-  if (*(_Task_impl_base **)&param_1->_M_Impl == (_Task_impl_base *)0x0) {
+  if (*(_Task_impl_base **)&privilegeCheckTask->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
-  tVar8 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&param_1->_M_Impl);
+  tVar8 = Concurrency::details::_Task_impl_base::_Wait
+                    (*(_Task_impl_base **)&privilegeCheckTask->_M_Impl);
   if (tVar8 == canceled) {
     this_00 = (exception *)Concurrency::task_canceled::task_canceled(&local_38);
                     /* WARNING: Subroutine does not return */
     stdext::exception::_Raise(this_00);
   }
   uVar5 = this->controllerIndex;
-  if (*(int *)(*(longlong *)&param_1->_M_Impl + 0x170) == 0) {
+  if (*(int *)(*(longlong *)&privilegeCheckTask->_M_Impl + 0x170) == 0) {
     if (7 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
@@ -12006,7 +12037,7 @@ void __thiscall
   *puVar3 = *puVar3 & 0xfd;
   pXVar9 = XenonUserDataWrapper::operator[](&xenonUserData,uVar5);
   pXVar9->privilegeCheckStates = pXVar9->privilegeCheckStates | 2;
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  plVar6 = *(longlong **)&(privilegeCheckTask->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -12053,30 +12084,30 @@ undefined *
 
 {
   uchar *puVar1;
-  uint uVar2;
-  XenonUserData *pXVar3;
+  uint controllerIndex;
+  XenonUserData *pXVar2;
   
   Com_Printf(0x10,"CheckPrivilegeAsync failed in Live_StartAsyncOnlinePrivilegeCheck (0x%0.8X).\n");
-  uVar2 = *(uint *)(param_2 + 0x100);
-  if (7 < uVar2) {
+  controllerIndex = *(uint *)(param_2 + 0x100);
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  puVar1 = &xenonUserData.m_guardedUserData[(int)uVar2].privilegeCheckStates;
+  puVar1 = &xenonUserData.m_guardedUserData[(int)controllerIndex].privilegeCheckStates;
   *puVar1 = *puVar1 & 0xfe;
-  if (7 < uVar2) {
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
   *puVar1 = *puVar1 & 0xfd;
-  pXVar3 = XenonUserDataWrapper::operator[](&xenonUserData,uVar2);
-  pXVar3->privilegeCheckStates = pXVar3->privilegeCheckStates | 2;
-  pXVar3 = XenonUserDataWrapper::operator[](&xenonUserData,uVar2);
-  pXVar3->userPrivileges = pXVar3->userPrivileges & 0xfd;
+  pXVar2 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
+  pXVar2->privilegeCheckStates = pXVar2->privilegeCheckStates | 2;
+  pXVar2 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
+  pXVar2->userPrivileges = pXVar2->userPrivileges & 0xfd;
   return &DAT_142870386;
 }
 
@@ -12091,7 +12122,7 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Sy
 task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__><Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>__>
           (task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
            *this,IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-                 *param_1,task_options *param_2)
+                 *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -12100,14 +12131,14 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Sy
   longlong lVar3;
   _CancellationTokenState *p_Var4;
   longlong lVar5;
-  int iVar6;
-  _TaskCreationCallstack *p_Var7;
+  int __hrArg;
+  _TaskCreationCallstack *p_Var6;
   AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-  *pAVar8;
-  void *pvVar9;
-  _CancellationTokenState *p_Var10;
-  ulonglong uVar11;
-  bool bVar12;
+  *pAVar7;
+  void *pvVar8;
+  _CancellationTokenState *_Ct;
+  ulonglong uVar9;
+  bool bVar10;
   void *unaff_retaddr;
   forward_iterator_tag local_res10;
   undefined8 local_b8;
@@ -12123,14 +12154,13 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Sy
   longlong local_48;
   
   local_70 = 0xfffffffffffffffe;
-  if (param_1 !=
-      (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-       *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_Param != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
+                 *)0x0) {
+    (**(code **)(*(longlong *)_Param + 8))(_Param);
   }
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -12138,21 +12168,22 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Sy
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var10 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var10 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var10,&local_a8);
+  _CreateImpl(this,_Ct,&local_a8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -12163,53 +12194,53 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Sy
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar12 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar12) {
+  bVar10 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar10) {
     local_88 = (undefined1  [16])0x0;
     local_78 = 0;
-    p_Var7 = (_TaskCreationCallstack *)local_90;
+    p_Var6 = (_TaskCreationCallstack *)local_90;
   }
   else {
-    p_Var7 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
+    p_Var6 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
                        ((_TaskCreationCallstack *)local_60,
-                        &(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack);
-    unaff_retaddr = p_Var7->_M_SingleFrame;
+                        &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack);
+    unaff_retaddr = p_Var6->_M_SingleFrame;
   }
   lVar5 = local_78;
   lVar3 = *(longlong *)&this->_M_Impl;
   *(void **)(lVar3 + 0x140) = unaff_retaddr;
   this_00 = (vector<void_*,std::allocator<void_*>_> *)(lVar3 + 0x148);
-  if (this_00 != &p_Var7->_M_frames) {
-    local_res10 = SUB81(param_1,0);
+  if (this_00 != &p_Var6->_M_frames) {
+    local_res10 = SUB81(_Param,0);
     std::vector<void_*,std::allocator<void_*>_>::_Assign_range<void_*_*>
-              (this_00,*(void ***)&p_Var7->_M_frames,*(void ***)&(p_Var7->_M_frames).field_0x8,
+              (this_00,*(void ***)&p_Var6->_M_frames,*(void ***)&(p_Var6->_M_frames).field_0x8,
                local_res10);
   }
-  if ((bVar12) && ((void *)local_88._0_8_ != (void *)0x0)) {
-    uVar11 = (lVar5 - local_88._0_8_ >> 3) * 8;
-    pvVar9 = (void *)local_88._0_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_88._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar9))) {
+  if ((bVar10) && ((void *)local_88._0_8_ != (void *)0x0)) {
+    uVar9 = (lVar5 - local_88._0_8_ >> 3) * 8;
+    pvVar8 = (void *)local_88._0_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_88._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
-  if ((!bVar12) && ((void *)local_60._8_8_ != (void *)0x0)) {
-    uVar11 = (local_48 - local_60._8_8_ >> 3) * 8;
-    pvVar9 = (void *)local_60._8_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_60._8_8_ + -8);
-      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar9))) {
+  if ((!bVar10) && ((void *)local_60._8_8_ != (void *)0x0)) {
+    uVar9 = (local_48 - local_60._8_8_ >> 3) * 8;
+    pvVar8 = (void *)local_60._8_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_60._8_8_ + -8);
+      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   local_68 = Platform::Details::Heap::Allocate(0x18,0x130);
@@ -12223,26 +12254,26 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Sy
     uStack_b0 = *(undefined8 *)&(this->_M_Impl).field_0x8;
   }
   local_b8 = *(undefined8 *)&this->_M_Impl;
-  pAVar8 = Windows::Foundation::
+  pAVar7 = Windows::Foundation::
            AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>
            ::
            AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__><<lambda_13c7162b4ee26cc81849ff5e185e7291>_>
                      (local_68,&local_b8,2,0);
-  iVar6 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,pAVar8);
-  if (iVar6 < 0) {
+  __hrArg = (**(code **)(*(longlong *)_Param + 0x30))(_Param,pAVar7);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(__hrArg);
   }
-  if (pAVar8 != (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
+  if (pAVar7 != (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
                  *)0x0) {
-    (**(code **)(pAVar8->_padding_ + 0x10))(pAVar8);
+    (**(code **)(pAVar7->_padding_ + 0x10))(pAVar7);
   }
   Concurrency::details::
   _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>
   ::_SetUnwrappedAsyncOp
             (*(_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-               **)&this->_M_Impl,param_1);
-  (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+               **)&this->_M_Impl,_Param);
+  (**(code **)(*(longlong *)_Param + 0x10))(_Param);
   return this;
 }
 
@@ -12253,8 +12284,8 @@ task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> * __this
 Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::
 task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__><Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>__>
           (task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *this,
-          IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-          *param_1,task_options *param_2)
+          IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *_Param
+          ,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -12263,14 +12294,14 @@ task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__><Windows:
   longlong lVar3;
   _CancellationTokenState *p_Var4;
   longlong lVar5;
-  int iVar6;
-  _TaskCreationCallstack *p_Var7;
+  int __hrArg;
+  _TaskCreationCallstack *p_Var6;
   AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-  *pAVar8;
-  void *pvVar9;
-  _CancellationTokenState *p_Var10;
-  ulonglong uVar11;
-  bool bVar12;
+  *pAVar7;
+  void *pvVar8;
+  _CancellationTokenState *_Ct;
+  ulonglong uVar9;
+  bool bVar10;
   void *unaff_retaddr;
   forward_iterator_tag local_res10;
   undefined8 local_b8;
@@ -12286,13 +12317,13 @@ task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__><Windows:
   longlong local_48;
   
   local_70 = 0xfffffffffffffffe;
-  if (param_1 !=
-      (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_Param != (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
+                 *)0x0) {
+    (**(code **)(*(longlong *)_Param + 8))(_Param);
   }
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -12300,21 +12331,22 @@ task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__><Windows:
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var10 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var10 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var10,&local_a8);
+  _CreateImpl(this,_Ct,&local_a8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -12325,53 +12357,53 @@ task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__><Windows:
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar12 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar12) {
+  bVar10 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar10) {
     local_88 = (undefined1  [16])0x0;
     local_78 = 0;
-    p_Var7 = (_TaskCreationCallstack *)local_90;
+    p_Var6 = (_TaskCreationCallstack *)local_90;
   }
   else {
-    p_Var7 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
+    p_Var6 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
                        ((_TaskCreationCallstack *)local_60,
-                        &(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack);
-    unaff_retaddr = p_Var7->_M_SingleFrame;
+                        &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack);
+    unaff_retaddr = p_Var6->_M_SingleFrame;
   }
   lVar5 = local_78;
   lVar3 = *(longlong *)&this->_M_Impl;
   *(void **)(lVar3 + 0x140) = unaff_retaddr;
   this_00 = (vector<void_*,std::allocator<void_*>_> *)(lVar3 + 0x148);
-  if (this_00 != &p_Var7->_M_frames) {
-    local_res10 = SUB81(param_1,0);
+  if (this_00 != &p_Var6->_M_frames) {
+    local_res10 = SUB81(_Param,0);
     std::vector<void_*,std::allocator<void_*>_>::_Assign_range<void_*_*>
-              (this_00,*(void ***)&p_Var7->_M_frames,*(void ***)&(p_Var7->_M_frames).field_0x8,
+              (this_00,*(void ***)&p_Var6->_M_frames,*(void ***)&(p_Var6->_M_frames).field_0x8,
                local_res10);
   }
-  if ((bVar12) && ((void *)local_88._0_8_ != (void *)0x0)) {
-    uVar11 = (lVar5 - local_88._0_8_ >> 3) * 8;
-    pvVar9 = (void *)local_88._0_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_88._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar9))) {
+  if ((bVar10) && ((void *)local_88._0_8_ != (void *)0x0)) {
+    uVar9 = (lVar5 - local_88._0_8_ >> 3) * 8;
+    pvVar8 = (void *)local_88._0_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_88._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
-  if ((!bVar12) && ((void *)local_60._8_8_ != (void *)0x0)) {
-    uVar11 = (local_48 - local_60._8_8_ >> 3) * 8;
-    pvVar9 = (void *)local_60._8_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_60._8_8_ + -8);
-      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar9))) {
+  if ((!bVar10) && ((void *)local_60._8_8_ != (void *)0x0)) {
+    uVar9 = (local_48 - local_60._8_8_ >> 3) * 8;
+    pvVar8 = (void *)local_60._8_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_60._8_8_ + -8);
+      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   local_68 = Platform::Details::Heap::Allocate(0x18,0x130);
@@ -12385,26 +12417,26 @@ task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__><Windows:
     uStack_b0 = *(undefined8 *)&(this->_M_Impl).field_0x8;
   }
   local_b8 = *(undefined8 *)&this->_M_Impl;
-  pAVar8 = Windows::Foundation::
+  pAVar7 = Windows::Foundation::
            AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>
            ::
            AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__><<lambda_4ca7f739755220fb43dc0b7dbf9124c8>_>
                      (local_68,&local_b8,2,0);
-  iVar6 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,pAVar8);
-  if (iVar6 < 0) {
+  __hrArg = (**(code **)(*(longlong *)_Param + 0x30))(_Param,pAVar7);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(__hrArg);
   }
-  if (pAVar8 != (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
+  if (pAVar7 != (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
                  *)0x0) {
-    (**(code **)(pAVar8->_padding_ + 0x10))(pAVar8);
+    (**(code **)(pAVar7->_padding_ + 0x10))(pAVar7);
   }
   Concurrency::details::
   _Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::
   _SetUnwrappedAsyncOp
             (*(_Task_impl<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> **)
-              &this->_M_Impl,param_1);
-  (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+              &this->_M_Impl,_Param);
+  (**(code **)(*(longlong *)_Param + 0x10))(_Param);
   return this;
 }
 
@@ -12415,8 +12447,8 @@ task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> * __thiscall
 Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
 task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult><Windows::Foundation::IAsyncOperation<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>__>
           (void *this,
-          IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1,
-          task_options *param_2)
+          IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *_Param,
+          task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -12425,14 +12457,14 @@ task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult><Windows:
   longlong lVar3;
   _CancellationTokenState *p_Var4;
   longlong lVar5;
-  int iVar6;
-  _TaskCreationCallstack *p_Var7;
+  int __hrArg;
+  _TaskCreationCallstack *p_Var6;
   AsyncOperationCompletedHandler<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>
-  *pAVar8;
-  void *pvVar9;
-  _CancellationTokenState *p_Var10;
-  ulonglong uVar11;
-  bool bVar12;
+  *pAVar7;
+  void *pvVar8;
+  _CancellationTokenState *_Ct;
+  ulonglong uVar9;
+  bool bVar10;
   void *unaff_retaddr;
   forward_iterator_tag local_res10;
   undefined8 local_b8;
@@ -12447,13 +12479,13 @@ task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult><Windows:
   longlong local_48;
   
   local_70 = 0xfffffffffffffffe;
-  if (param_1 !=
-      (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_Param != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0
+     ) {
+    (**(code **)(*(longlong *)_Param + 8))(_Param);
   }
   *(undefined8 *)this = 0;
   *(undefined8 *)((longlong)this + 8) = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -12461,21 +12493,22 @@ task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult><Windows:
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var10 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var10 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var10,&local_a8);
+  _CreateImpl(this,_Ct,&local_a8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -12486,53 +12519,53 @@ task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult><Windows:
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar12 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar12) {
+  bVar10 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar10) {
     local_88 = (undefined1  [16])0x0;
     local_78 = 0;
-    p_Var7 = (_TaskCreationCallstack *)local_90;
+    p_Var6 = (_TaskCreationCallstack *)local_90;
   }
   else {
-    p_Var7 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
+    p_Var6 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
                        ((_TaskCreationCallstack *)local_60,
-                        &(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack);
-    unaff_retaddr = p_Var7->_M_SingleFrame;
+                        &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack);
+    unaff_retaddr = p_Var6->_M_SingleFrame;
   }
   lVar5 = local_78;
   lVar3 = *(longlong *)this;
   *(void **)(lVar3 + 0x140) = unaff_retaddr;
   this_00 = (vector<void_*,std::allocator<void_*>_> *)(lVar3 + 0x148);
-  if (this_00 != &p_Var7->_M_frames) {
-    local_res10 = SUB81(param_1,0);
+  if (this_00 != &p_Var6->_M_frames) {
+    local_res10 = SUB81(_Param,0);
     std::vector<void_*,std::allocator<void_*>_>::_Assign_range<void_*_*>
-              (this_00,*(void ***)&p_Var7->_M_frames,*(void ***)&(p_Var7->_M_frames).field_0x8,
+              (this_00,*(void ***)&p_Var6->_M_frames,*(void ***)&(p_Var6->_M_frames).field_0x8,
                local_res10);
   }
-  if ((bVar12) && ((void *)local_88._0_8_ != (void *)0x0)) {
-    uVar11 = (lVar5 - local_88._0_8_ >> 3) * 8;
-    pvVar9 = (void *)local_88._0_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_88._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar9))) {
+  if ((bVar10) && ((void *)local_88._0_8_ != (void *)0x0)) {
+    uVar9 = (lVar5 - local_88._0_8_ >> 3) * 8;
+    pvVar8 = (void *)local_88._0_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_88._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
-  if ((!bVar12) && ((void *)local_60._8_8_ != (void *)0x0)) {
-    uVar11 = (local_48 - local_60._8_8_ >> 3) * 8;
-    pvVar9 = (void *)local_60._8_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_60._8_8_ + -8);
-      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar9))) {
+  if ((!bVar10) && ((void *)local_60._8_8_ != (void *)0x0)) {
+    uVar9 = (local_48 - local_60._8_8_ >> 3) * 8;
+    pvVar8 = (void *)local_60._8_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_60._8_8_ + -8);
+      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
   *(undefined1 *)(*(longlong *)this + 0xc) = 1;
   local_68 = Platform::Details::Heap::Allocate(0x18,0x130);
@@ -12545,31 +12578,31 @@ task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult><Windows:
     uStack_b0 = *(undefined8 *)((longlong)this + 8);
   }
   local_b8 = *(undefined8 *)this;
-  pAVar8 = Windows::Foundation::
+  pAVar7 = Windows::Foundation::
            AsyncOperationCompletedHandler<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>
            ::
            AsyncOperationCompletedHandler<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult><<lambda_0321b93c4700c1716714f7d0ed903d32>_>
                      (local_68,&local_b8,2,0);
-  iVar6 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,pAVar8);
-  if (iVar6 < 0) {
+  __hrArg = (**(code **)(*(longlong *)_Param + 0x30))(_Param,pAVar7);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(__hrArg);
   }
-  if (pAVar8 != (AsyncOperationCompletedHandler<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>
+  if (pAVar7 != (AsyncOperationCompletedHandler<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>
                  *)0x0) {
-    (**(code **)(pAVar8->_padding_ + 0x10))(pAVar8);
+    (**(code **)(pAVar7->_padding_ + 0x10))(pAVar7);
   }
   Concurrency::details::
   _Task_impl<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
-  _SetUnwrappedAsyncOp(*(void **)this,param_1);
-  (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+  _SetUnwrappedAsyncOp(*(void **)this,_Param);
+  (**(code **)(*(longlong *)_Param + 0x10))(_Param);
   return this;
 }
 
 
 // 142870450  Live_StartAsyncUGCPrivilegeCheck  (xb3/xb3_live.cpp:3057)
 
-void __cdecl Live_StartAsyncUGCPrivilegeCheck(int param_1)
+void __cdecl Live_StartAsyncUGCPrivilegeCheck(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -12577,10 +12610,10 @@ void __cdecl Live_StartAsyncUGCPrivilegeCheck(int param_1)
   uchar *puVar3;
   int iVar4;
   longlong lVar5;
-  User *pUVar6;
-  XenonUserData *pXVar7;
-  IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *pIVar8;
-  task_options *ptVar9;
+  User *__param0;
+  XenonUserData *pXVar6;
+  IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *pIVar7;
+  task_options *ptVar8;
   task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *this;
   User *local_res10;
   User *local_res18;
@@ -12589,55 +12622,55 @@ void __cdecl Live_StartAsyncUGCPrivilegeCheck(int param_1)
   undefined1 local_a8 [16];
   task_options local_98;
   
-  pUVar6 = GetUserFromControllerIndex(param_1);
-  local_res10 = pUVar6;
-  local_res18 = pUVar6;
-  if (pUVar6 == (User *)0x0) {
-    if (7 < (uint)param_1) {
+  __param0 = GetUserFromControllerIndex(controllerIndex);
+  local_res10 = __param0;
+  local_res18 = __param0;
+  if (__param0 == (User *)0x0) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    puVar3 = &xenonUserData.m_guardedUserData[param_1].userPrivileges;
+    puVar3 = &xenonUserData.m_guardedUserData[controllerIndex].userPrivileges;
     *puVar3 = *puVar3 & 0xf7;
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    puVar3 = &xenonUserData.m_guardedUserData[param_1].privilegeCheckStates;
+    puVar3 = &xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates;
     *puVar3 = *puVar3 & 0xfb;
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    puVar3 = &xenonUserData.m_guardedUserData[param_1].privilegeCheckStates;
+    puVar3 = &xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates;
     *puVar3 = *puVar3 & 0xf7;
-    pXVar7 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
-    pXVar7->privilegeCheckStates = pXVar7->privilegeCheckStates | 8;
+    pXVar6 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
+    pXVar6->privilegeCheckStates = pXVar6->privilegeCheckStates | 8;
   }
   else {
-    (**(code **)(*(longlong *)pUVar6 + 8))(pUVar6);
-    (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
-    pIVar8 = Windows::Xbox::ApplicationModel::Store::Product::CheckPrivilegeAsync
-                       ((IUser *)pUVar6,0xf7,false,(String *)0x0);
-    local_res10 = (User *)pIVar8;
-    local_res20 = pIVar8;
-    if (pIVar8 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
+    (**(code **)(*(longlong *)__param0 + 8))(__param0);
+    (**(code **)(*(longlong *)__param0 + 0x10))(__param0);
+    pIVar7 = Windows::Xbox::ApplicationModel::Store::Product::CheckPrivilegeAsync
+                       ((IUser *)__param0,0xf7,false,(String *)0x0);
+    local_res10 = (User *)pIVar7;
+    local_res20 = pIVar7;
+    if (pIVar7 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
                   0x0) {
-      (**(code **)(*(longlong *)pIVar8 + 8))(pIVar8);
-      (**(code **)(*(longlong *)pIVar8 + 0x10))(pIVar8);
+      (**(code **)(*(longlong *)pIVar7 + 8))(pIVar7);
+      (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
     }
-    ptVar9 = Concurrency::task_options::task_options(&local_98);
+    ptVar8 = Concurrency::task_options::task_options(&local_98);
     this = Concurrency::
            create_task<Windows::Foundation::IAsyncOperation<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>__>
                      ((task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)local_a8
-                      ,pIVar8,ptVar9);
-    local_res10 = (User *)CONCAT44(local_res10._4_4_,param_1);
+                      ,pIVar7,ptVar8);
+    local_res10 = (User *)CONCAT44(local_res10._4_4_,controllerIndex);
     Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
     then<<lambda_c271f60dee6ac74fc869547bb3998754>_>
               (this,(task<void> *)local_b8,(<lambda_c271f60dee6ac74fc869547bb3998754> *)&local_res10
@@ -12678,13 +12711,13 @@ void __cdecl Live_StartAsyncUGCPrivilegeCheck(int param_1)
         }
       }
     }
-    if (pIVar8 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
+    if (pIVar7 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
                   0x0) {
-      (**(code **)(*(longlong *)pIVar8 + 0x10))(pIVar8);
+      (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
     }
   }
-  if (pUVar6 != (User *)0x0) {
-    (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
+  if (__param0 != (User *)0x0) {
+    (**(code **)(*(longlong *)__param0 + 0x10))(__param0);
   }
   return;
 }
@@ -12695,7 +12728,7 @@ void __cdecl Live_StartAsyncUGCPrivilegeCheck(int param_1)
 void __thiscall
 <lambda_c271f60dee6ac74fc869547bb3998754>::operator()
           (<lambda_c271f60dee6ac74fc869547bb3998754> *this,
-          task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1)
+          task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *privilegeCheckTask)
 
 {
   longlong *plVar1;
@@ -12710,18 +12743,19 @@ void __thiscall
   exception *this_00;
   task_canceled local_38;
   
-  if (*(_Task_impl_base **)&param_1->_M_Impl == (_Task_impl_base *)0x0) {
+  if (*(_Task_impl_base **)&privilegeCheckTask->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
-  tVar8 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&param_1->_M_Impl);
+  tVar8 = Concurrency::details::_Task_impl_base::_Wait
+                    (*(_Task_impl_base **)&privilegeCheckTask->_M_Impl);
   if (tVar8 == canceled) {
     this_00 = (exception *)Concurrency::task_canceled::task_canceled(&local_38);
                     /* WARNING: Subroutine does not return */
     stdext::exception::_Raise(this_00);
   }
   uVar5 = this->controllerIndex;
-  if (*(int *)(*(longlong *)&param_1->_M_Impl + 0x170) == 0) {
+  if (*(int *)(*(longlong *)&privilegeCheckTask->_M_Impl + 0x170) == 0) {
     if (7 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
@@ -12759,7 +12793,7 @@ void __thiscall
   *puVar3 = *puVar3 & 0xf7;
   pXVar9 = XenonUserDataWrapper::operator[](&xenonUserData,uVar5);
   pXVar9->privilegeCheckStates = pXVar9->privilegeCheckStates | 8;
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  plVar6 = *(longlong **)&(privilegeCheckTask->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -12805,57 +12839,57 @@ undefined * `Live_StartAsyncUGCPrivilegeCheck'::__l1::catch_10(undefined8 param_
 
 {
   uchar *puVar1;
-  uint uVar2;
-  XenonUserData *pXVar3;
+  uint controllerIndex;
+  XenonUserData *pXVar2;
   
   Com_Printf(0x10,"CheckPrivilegeAsync failed in Live_StartAsyncUGCPrivilegeCheck (0x%0.8X).\n");
-  uVar2 = *(uint *)(param_2 + 0x100);
-  if (7 < uVar2) {
+  controllerIndex = *(uint *)(param_2 + 0x100);
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  puVar1 = &xenonUserData.m_guardedUserData[(int)uVar2].privilegeCheckStates;
+  puVar1 = &xenonUserData.m_guardedUserData[(int)controllerIndex].privilegeCheckStates;
   *puVar1 = *puVar1 & 0xfb;
-  if (7 < uVar2) {
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
   *puVar1 = *puVar1 & 0xf7;
-  pXVar3 = XenonUserDataWrapper::operator[](&xenonUserData,uVar2);
-  pXVar3->privilegeCheckStates = pXVar3->privilegeCheckStates | 8;
-  pXVar3 = XenonUserDataWrapper::operator[](&xenonUserData,uVar2);
-  pXVar3->userPrivileges = pXVar3->userPrivileges & 0xf7;
+  pXVar2 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
+  pXVar2->privilegeCheckStates = pXVar2->privilegeCheckStates | 8;
+  pXVar2 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
+  pXVar2->userPrivileges = pXVar2->userPrivileges & 0xf7;
   return &DAT_142870686;
 }
 
 
 // 14286B5A0  Live_HasOnlinePlayPrivilege  (xb3/xb3_live.cpp:3114)
 
-bool __cdecl Live_HasOnlinePlayPrivilege(int param_1)
+bool __cdecl Live_HasOnlinePlayPrivilege(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return (bool)(xenonUserData.m_guardedUserData[param_1].userPrivileges >> 1 & 1);
+  return (bool)(xenonUserData.m_guardedUserData[controllerIndex].userPrivileges >> 1 & 1);
 }
 
 
 // 142869A00  Live_GetOnlinePlayPrivilegeCheckState  (xb3/xb3_live.cpp:3124)
 
-PrivilegeCheckState __cdecl Live_GetOnlinePlayPrivilegeCheckState(int param_1)
+PrivilegeCheckState __cdecl Live_GetOnlinePlayPrivilegeCheckState(int controllerIndex)
 
 {
   PrivilegeCheckState PVar1;
   
-  PVar1 = Live_GetPrivilegeCheckState(param_1,2);
+  PVar1 = Live_GetPrivilegeCheckState(controllerIndex,2);
   return PVar1;
 }
 
@@ -12864,7 +12898,7 @@ PrivilegeCheckState __cdecl Live_GetOnlinePlayPrivilegeCheckState(int param_1)
 // global g_NetworkConnectivityLevel 156440d34 HighGlobal NetworkConnectivityLevel (4)
 // global s_hasNetworkConnection 156441b56 HighGlobal bool (1)
 
-void __cdecl Live_StallingXBoxPermissionsCheck(int param_1)
+void __cdecl Live_StallingXBoxPermissionsCheck(int controllerIndex)
 
 {
   uchar *puVar1;
@@ -12876,10 +12910,10 @@ void __cdecl Live_StallingXBoxPermissionsCheck(int param_1)
   
   bVar2 = Com_FrontEnd_IsInFrontEnd();
   if ((((bVar2) && (2 < (int)g_NetworkConnectivityLevel)) && (s_hasNetworkConnection != false)) &&
-     (pUVar4 = GetUserFromControllerIndex(param_1), pUVar4 != (User *)0x0)) {
+     (pUVar4 = GetUserFromControllerIndex(controllerIndex), pUVar4 != (User *)0x0)) {
     (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
-    bVar2 = Live_DoesUserHavePrivilegeInArray(param_1,0xfc);
-    pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+    bVar2 = Live_DoesUserHavePrivilegeInArray(controllerIndex,0xfc);
+    pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
     if (bVar2) {
       bVar6 = pXVar5->userPrivileges | 1;
     }
@@ -12887,8 +12921,8 @@ void __cdecl Live_StallingXBoxPermissionsCheck(int param_1)
       bVar6 = pXVar5->userPrivileges & 0xfe;
     }
     pXVar5->userPrivileges = bVar6;
-    bVar2 = Live_DoesUserHavePrivilegeInArray(param_1,0xdc);
-    pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+    bVar2 = Live_DoesUserHavePrivilegeInArray(controllerIndex,0xdc);
+    pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
     if (bVar2) {
       bVar6 = pXVar5->userPrivileges | 4;
     }
@@ -12896,8 +12930,8 @@ void __cdecl Live_StallingXBoxPermissionsCheck(int param_1)
       bVar6 = pXVar5->userPrivileges & 0xfb;
     }
     pXVar5->userPrivileges = bVar6;
-    bVar2 = Live_DoesUserHavePrivilegeInArray(param_1,0xb9);
-    pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+    bVar2 = Live_DoesUserHavePrivilegeInArray(controllerIndex,0xb9);
+    pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
     if (bVar2) {
       bVar6 = pXVar5->userPrivileges | 0x10;
     }
@@ -12905,77 +12939,77 @@ void __cdecl Live_StallingXBoxPermissionsCheck(int param_1)
       bVar6 = pXVar5->userPrivileges & 0xef;
     }
     pXVar5->userPrivileges = bVar6;
-    PVar3 = Live_GetPrivilegeCheckState(param_1,2);
+    PVar3 = Live_GetPrivilegeCheckState(controllerIndex,2);
     if (PVar3 != CHECKING) {
-      bVar2 = Live_DoesUserHavePrivilegeInArray(param_1,0xfe);
+      bVar2 = Live_DoesUserHavePrivilegeInArray(controllerIndex,0xfe);
       if (bVar2) {
-        pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+        pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
         pXVar5->userPrivileges = pXVar5->userPrivileges | 2;
-        if (7 < (uint)param_1) {
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        puVar1 = &xenonUserData.m_guardedUserData[param_1].privilegeCheckStates;
+        puVar1 = &xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates;
         *puVar1 = *puVar1 & 0xfe;
-        if (7 < (uint)param_1) {
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
         *puVar1 = *puVar1 & 0xfd;
-        pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+        pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
         pXVar5->privilegeCheckStates = pXVar5->privilegeCheckStates | 2;
       }
       else {
-        Live_StartAsyncOnlinePrivilegeCheck(param_1);
-        Live_SetPrivilegeCheckState(param_1,2,CHECKING);
+        Live_StartAsyncOnlinePrivilegeCheck(controllerIndex);
+        Live_SetPrivilegeCheckState(controllerIndex,2,CHECKING);
       }
     }
-    PVar3 = Live_GetPrivilegeCheckState(param_1,8);
+    PVar3 = Live_GetPrivilegeCheckState(controllerIndex,8);
     if (PVar3 != CHECKING) {
-      bVar2 = Live_DoesUserHavePrivilegeInArray(param_1,0xf7);
+      bVar2 = Live_DoesUserHavePrivilegeInArray(controllerIndex,0xf7);
       if (bVar2) {
-        pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+        pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
         pXVar5->userPrivileges = pXVar5->userPrivileges | 8;
-        if (7 < (uint)param_1) {
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        puVar1 = &xenonUserData.m_guardedUserData[param_1].privilegeCheckStates;
+        puVar1 = &xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates;
         *puVar1 = *puVar1 & 0xfb;
-        if (7 < (uint)param_1) {
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
         *puVar1 = *puVar1 & 0xf7;
-        pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+        pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
         pXVar5->privilegeCheckStates = pXVar5->privilegeCheckStates | 8;
       }
       else {
-        Live_StartAsyncUGCPrivilegeCheck(param_1);
-        if (7 < (uint)param_1) {
+        Live_StartAsyncUGCPrivilegeCheck(controllerIndex);
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        puVar1 = &xenonUserData.m_guardedUserData[param_1].privilegeCheckStates;
+        puVar1 = &xenonUserData.m_guardedUserData[controllerIndex].privilegeCheckStates;
         *puVar1 = *puVar1 & 0xfb;
-        if (7 < (uint)param_1) {
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
         *puVar1 = *puVar1 & 0xf7;
-        pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+        pXVar5 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
         pXVar5->privilegeCheckStates = pXVar5->privilegeCheckStates | 4;
       }
     }
@@ -13004,8 +13038,8 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Sy
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1b8 [32];
   forward_iterator_tag local_198;
   <unnamed_type__M_context> local_190;
@@ -13117,17 +13151,17 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Sy
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -13176,8 +13210,8 @@ then<<lambda_25090cb3a42d9611f2a4fa0483c818a4>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1c8 [32];
   forward_iterator_tag local_1a8;
   task<void> *local_1a0;
@@ -13286,17 +13320,17 @@ then<<lambda_25090cb3a42d9611f2a4fa0483c818a4>_>
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -13345,8 +13379,8 @@ then<<lambda_82c21ff187424bc419ee87622aa0186d>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1c8 [32];
   forward_iterator_tag local_1a8;
   task<void> *local_1a0;
@@ -13455,17 +13489,17 @@ then<<lambda_82c21ff187424bc419ee87622aa0186d>_>
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -13514,8 +13548,8 @@ then<<lambda_a3169f8246cbe95589ba0144a166111e>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1b8 [32];
   forward_iterator_tag local_198;
   <unnamed_type__M_context> local_190;
@@ -13625,17 +13659,17 @@ then<<lambda_a3169f8246cbe95589ba0144a166111e>_>
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -13684,8 +13718,8 @@ then<<lambda_c271f60dee6ac74fc869547bb3998754>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1c8 [32];
   forward_iterator_tag local_1a8;
   task<void> *local_1a0;
@@ -13794,17 +13828,17 @@ then<<lambda_c271f60dee6ac74fc869547bb3998754>_>
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -13842,7 +13876,7 @@ then<<lambda_c271f60dee6ac74fc869547bb3998754>_>
 // global s_performXboxPermissionsCheck 156440d8f HighGlobal bool (1)
 // ptradd PTRSUB 156440d48 40 1
 
-void __cdecl Live_UpdateOnlinePlayPrivilege(int param_1)
+void __cdecl Live_UpdateOnlinePlayPrivilege(int controllerIndex)
 
 {
   bool bVar1;
@@ -13853,10 +13887,10 @@ void __cdecl Live_UpdateOnlinePlayPrivilege(int param_1)
   if ((((bVar1) && (2 < (int)g_NetworkConnectivityLevel)) && (s_hasNetworkConnection != false)) &&
      (bVar1 = Live_IsOnlineGame(), bVar1)) {
     iVar2 = Sys_Milliseconds();
-    pXVar3 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+    pXVar3 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
     if ((checkOnlinePlayPrivilegePeriod->current).integer <=
         iVar2 - pXVar3->lastOnlinePlayPrivilegeCheckTime) {
-      pXVar3 = XenonUserDataWrapper::operator[](&xenonUserData,param_1);
+      pXVar3 = XenonUserDataWrapper::operator[](&xenonUserData,controllerIndex);
       s_performXboxPermissionsCheck = true;
       pXVar3->lastOnlinePlayPrivilegeCheckTime = iVar2;
       Sys_SetSaveTasksEvent();
@@ -13881,38 +13915,41 @@ void __cdecl Live_ForcePlatformSignInStateRefresh(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_DoesUserHaveMultiplayerPermissions(int param_1,OnlinePlayFailureReason *param_2)
+bool __cdecl
+Live_DoesUserHaveMultiplayerPermissions
+          (int localControllerIndex,OnlinePlayFailureReason *failureReason)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   LocalClientNum_t local_res8 [2];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  if ((xenonUserData.m_guardedUserData[param_1].userPrivileges & 2) == 0) {
-    *param_2 = OPFR_XBOXLIVE_MPNOTALLOWED;
+  if ((xenonUserData.m_guardedUserData[localControllerIndex].userPrivileges & 2) == 0) {
+    *failureReason = OPFR_XBOXLIVE_MPNOTALLOWED;
     return false;
   }
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(localControllerIndex);
   if (!bVar1) {
     return true;
   }
-  iVar2 = Live_GetGuestUserSponsorControllerIndex(param_1);
-  if ((iVar2 < 0) || (bVar1 = CL_Mgr_IsControllerMappedToClient(iVar2,local_res8), !bVar1)) {
+  controllerIndex = Live_GetGuestUserSponsorControllerIndex(localControllerIndex);
+  if ((controllerIndex < 0) ||
+     (bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res8), !bVar1)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  if ((iVar2 != param_1) && (bVar1)) {
+  if ((controllerIndex != localControllerIndex) && (bVar1)) {
     return true;
   }
-  *param_2 = OPFR_GUEST_WITHOUT_SPONSOR;
+  *failureReason = OPFR_GUEST_WITHOUT_SPONSOR;
   return false;
 }
 
@@ -13924,31 +13961,31 @@ bool __cdecl Live_DoesUserHaveMultiplayerPermissions(int param_1,OnlinePlayFailu
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_CanUserPlayOnline(int param_1,OnlinePlayFailureReason *param_2)
+bool __cdecl Live_CanUserPlayOnline(int controllerIndex,OnlinePlayFailureReason *failureReason)
 
 {
   dvar_t *pdVar1;
-  int iVar2;
-  bool bVar3;
+  int controllerIndex_00;
+  bool bVar2;
   LocalClientNum_t local_res8 [2];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xcc4,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  if (param_2 == (OnlinePlayFailureReason *)0x0) {
+  if (failureReason == (OnlinePlayFailureReason *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xcc5,
                        ASSERT_TYPE_ASSERT,"(failureReason)","%s");
   }
-  bVar3 = !s_hasNetworkConnection;
-  *param_2 = OPFR_NONE;
+  bVar2 = !s_hasNetworkConnection;
+  *failureReason = OPFR_NONE;
   pdVar1 = DVARBOOL_onlinegame;
-  if (bVar3) {
+  if (bVar2) {
 LAB_142864fd4:
-    *param_2 = OPFR_NETWORK_CONNECTION;
+    *failureReason = OPFR_NETWORK_CONNECTION;
     return false;
   }
   if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
@@ -13959,39 +13996,39 @@ LAB_142864fd4:
   Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
   if (((pdVar1->current).enabled != false) && ((int)g_NetworkConnectivityLevel < 2))
   goto LAB_142864fd4;
-  bVar3 = Live_IsUserSignedInToLive(param_1);
-  if (!bVar3) {
-    *param_2 = OPFR_XBOXLIVE_SIGNEDOUTOFLIVE;
+  bVar2 = Live_IsUserSignedInToLive(controllerIndex);
+  if (!bVar2) {
+    *failureReason = OPFR_XBOXLIVE_SIGNEDOUTOFLIVE;
     return false;
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  if ((xenonUserData.m_guardedUserData[param_1].userPrivileges & 2) == 0) {
-    *param_2 = OPFR_XBOXLIVE_MPNOTALLOWED;
+  if ((xenonUserData.m_guardedUserData[controllerIndex].userPrivileges & 2) == 0) {
+    *failureReason = OPFR_XBOXLIVE_MPNOTALLOWED;
     return false;
   }
-  bVar3 = Live_UserIsGuest(param_1);
-  if (!bVar3) goto LAB_142864fbd;
-  iVar2 = Live_GetGuestUserSponsorControllerIndex(param_1);
-  if (iVar2 < 0) {
+  bVar2 = Live_UserIsGuest(controllerIndex);
+  if (!bVar2) goto LAB_142864fbd;
+  controllerIndex_00 = Live_GetGuestUserSponsorControllerIndex(controllerIndex);
+  if (controllerIndex_00 < 0) {
 LAB_142864f9a:
-    bVar3 = false;
+    bVar2 = false;
   }
   else {
-    bVar3 = CL_Mgr_IsControllerMappedToClient(iVar2,local_res8);
-    if (!bVar3) goto LAB_142864f9a;
-    bVar3 = true;
+    bVar2 = CL_Mgr_IsControllerMappedToClient(controllerIndex_00,local_res8);
+    if (!bVar2) goto LAB_142864f9a;
+    bVar2 = true;
   }
-  if ((iVar2 == param_1) || (!bVar3)) {
-    *param_2 = OPFR_GUEST_WITHOUT_SPONSOR;
+  if ((controllerIndex_00 == controllerIndex) || (!bVar2)) {
+    *failureReason = OPFR_GUEST_WITHOUT_SPONSOR;
     return false;
   }
 LAB_142864fbd:
-  *param_2 = OPFR_NONE;
+  *failureReason = OPFR_NONE;
   return true;
 }
 
@@ -14000,49 +14037,49 @@ LAB_142864fbd:
 // global s_enableBlockingPrivilegeChecks 1486c7809 HighGlobal bool (1)
 // global s_goldUpselling 156441b54 HighGlobal bool (1)
 
-void __cdecl Live_TryGoldUpsell(int param_1)
+void __cdecl Live_TryGoldUpsell(int controllerIndex)
 
 {
   longlong *plVar1;
   int *piVar2;
   int iVar3;
   longlong lVar4;
-  User *pUVar5;
-  IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *pIVar6;
-  task_options *ptVar7;
-  task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *ptVar8;
+  User *__param0;
+  IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *pIVar5;
+  task_options *ptVar6;
+  task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *ptVar7;
   undefined1 local_90 [16];
   task_options local_80;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xcec,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  pUVar5 = GetUserFromControllerIndex(param_1);
-  if (pUVar5 != (User *)0x0) {
-    (**(code **)(*(longlong *)pUVar5 + 8))(pUVar5);
-    (**(code **)(*(longlong *)pUVar5 + 0x10))(pUVar5);
+  __param0 = GetUserFromControllerIndex(controllerIndex);
+  if (__param0 != (User *)0x0) {
+    (**(code **)(*(longlong *)__param0 + 8))(__param0);
+    (**(code **)(*(longlong *)__param0 + 0x10))(__param0);
     if (s_enableBlockingPrivilegeChecks != false) {
       s_goldUpselling = true;
-      pIVar6 = Windows::Xbox::ApplicationModel::Store::Product::CheckPrivilegeAsync
-                         ((IUser *)pUVar5,0xfe,true,(String *)0x0);
-      if (pIVar6 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *
+      pIVar5 = Windows::Xbox::ApplicationModel::Store::Product::CheckPrivilegeAsync
+                         ((IUser *)__param0,0xfe,true,(String *)0x0);
+      if (pIVar5 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *
                     )0x0) {
-        (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
-        (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
+        (**(code **)(*(longlong *)pIVar5 + 8))(pIVar5);
+        (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
       }
-      ptVar7 = Concurrency::task_options::task_options(&local_80);
-      ptVar8 = Concurrency::
+      ptVar6 = Concurrency::task_options::task_options(&local_80);
+      ptVar7 = Concurrency::
                create_task<Windows::Foundation::IAsyncOperation<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>__>
                          ((task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)
-                          local_90,pIVar6,ptVar7);
-      if (*(_Task_impl_base **)&ptVar8->_M_Impl == (_Task_impl_base *)0x0) {
+                          local_90,pIVar5,ptVar6);
+      if (*(_Task_impl_base **)&ptVar7->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
       }
-      Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&ptVar8->_M_Impl);
+      Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&ptVar7->_M_Impl);
       if ((longlong *)local_90._8_8_ != (longlong *)0x0) {
         LOCK();
         plVar1 = (longlong *)(local_90._8_8_ + 8);
@@ -14062,12 +14099,12 @@ void __cdecl Live_TryGoldUpsell(int param_1)
         }
       }
       s_goldUpselling = false;
-      if (pIVar6 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *
+      if (pIVar5 != (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *
                     )0x0) {
-        (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
+        (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
       }
     }
-    (**(code **)(*(longlong *)pUVar5 + 0x10))(pUVar5);
+    (**(code **)(*(longlong *)__param0 + 0x10))(__param0);
   }
   return;
 }
@@ -14095,35 +14132,35 @@ bool __cdecl Live_IsGoldUpselling(void)
 
 // 142871170  Live_UserIsGuest  (xb3/xb3_live.cpp:3345)
 
-bool __cdecl Live_UserIsGuest(int param_1)
+bool __cdecl Live_UserIsGuest(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd12,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return xenonUserData.m_guardedUserData[param_1].isGuest;
+  return xenonUserData.m_guardedUserData[controllerIndex].isGuest;
 }
 
 
 // 14286B830  Live_HasValidSponsor  (xb3/xb3_live.cpp:3352)
 
-bool __cdecl Live_HasValidSponsor(int param_1)
+bool __cdecl Live_HasValidSponsor(int localControllerIndex)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(localControllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd19,
                        ASSERT_TYPE_ASSERT,"(Live_UserIsGuest( localControllerIndex ))","%s");
   }
-  iVar2 = Live_GetGuestUserSponsorControllerIndex(param_1);
-  if ((-1 < iVar2) && (iVar2 != param_1)) {
+  iVar2 = Live_GetGuestUserSponsorControllerIndex(localControllerIndex);
+  if ((-1 < iVar2) && (iVar2 != localControllerIndex)) {
     return true;
   }
   return false;
@@ -14132,40 +14169,41 @@ bool __cdecl Live_HasValidSponsor(int param_1)
 
 // 142869160  Live_GetGuestUserSponsorControllerIndex  (xb3/xb3_live.cpp:3364)
 
-int __cdecl Live_GetGuestUserSponsorControllerIndex(int param_1)
+int __cdecl Live_GetGuestUserSponsorControllerIndex(int controllerIndex)
 
 {
   longlong *this;
   bool bVar1;
+  int __hrArg;
   int iVar2;
-  int iVar3;
-  User *pUVar4;
-  String *pSVar5;
+  User *pUVar3;
+  String *xboxUserId;
   undefined8 in_R8;
   undefined8 in_R9;
   longlong *local_res10;
   int local_res18 [2];
   String *local_res20;
-  undefined8 uVar6;
+  undefined8 uVar4;
   
-  uVar6 = 0xfffffffffffffffe;
-  pUVar4 = GetUserFromControllerIndex(param_1);
+  uVar4 = 0xfffffffffffffffe;
+  pUVar3 = GetUserFromControllerIndex(controllerIndex);
   local_res10 = (longlong *)0x0;
-  iVar3 = -1;
+  iVar2 = -1;
   local_res18[0] = -1;
-  if (pUVar4 != (User *)0x0) {
-    iVar2 = (**(code **)(*(longlong *)pUVar4 + 0x50))(pUVar4,&local_res10,in_R8,in_R9,uVar6,pUVar4);
-    if (iVar2 < 0) {
+  if (pUVar3 != (User *)0x0) {
+    __hrArg = (**(code **)(*(longlong *)pUVar3 + 0x50))
+                        (pUVar3,&local_res10,in_R8,in_R9,uVar4,pUVar3);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if ((char)local_res10 != '\0') {
       local_res10 = (longlong *)0x0;
-      iVar3 = (**(code **)(*(longlong *)pUVar4 + 0x68))(pUVar4,&local_res10);
+      iVar2 = (**(code **)(*(longlong *)pUVar3 + 0x68))(pUVar3,&local_res10);
       this = local_res10;
-      if (iVar3 < 0) {
+      if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar3);
+        __abi_WinRTraiseException(iVar2);
       }
       if (local_res10 != (longlong *)0x0) {
         (**(code **)(*local_res10 + 8))();
@@ -14174,23 +14212,23 @@ int __cdecl Live_GetGuestUserSponsorControllerIndex(int param_1)
         (**(code **)(*local_res10 + 0x10))();
       }
       local_res20 = (String *)0x0;
-      pSVar5 = Windows::Xbox::System::IUser::XboxUserId::get(this);
-      local_res20 = pSVar5;
-      bVar1 = Live_GetControllerIndexForUserFromXenonUserData(pSVar5,local_res18);
-      __Platform_WindowsDeleteString(pSVar5);
-      iVar3 = local_res18[0];
+      xboxUserId = Windows::Xbox::System::IUser::XboxUserId::get(this);
+      local_res20 = xboxUserId;
+      bVar1 = Live_GetControllerIndexForUserFromXenonUserData(xboxUserId,local_res18);
+      __Platform_WindowsDeleteString(xboxUserId);
+      iVar2 = local_res18[0];
       if (!bVar1) {
-        iVar3 = -1;
+        iVar2 = -1;
       }
       if (this != (longlong *)0x0) {
         (**(code **)(*this + 0x10))(this);
       }
     }
   }
-  if (pUVar4 != (User *)0x0) {
-    (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
+  if (pUVar3 != (User *)0x0) {
+    (**(code **)(*(longlong *)pUVar3 + 0x10))(pUVar3);
   }
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -14245,65 +14283,65 @@ void __cdecl Live_OnResume(void)
 
 // 14286C7F0  Live_IsUserSignedInToLive  (xb3/xb3_live.cpp:3435)
 
-bool __cdecl Live_IsUserSignedInToLive(int param_1)
+bool __cdecl Live_IsUserSignedInToLive(int controllerIndex)
 
 {
   int iVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd6c,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  iVar1 = CL_GetLocalClientSignInState(param_1);
+  iVar1 = CL_GetLocalClientSignInState(controllerIndex);
   return iVar1 == 2;
 }
 
 
 // 14286C780  Live_IsUserSignedIn  (xb3/xb3_live.cpp:3442)
 
-bool __cdecl Live_IsUserSignedIn(int param_1)
+bool __cdecl Live_IsUserSignedIn(int controllerIndex)
 
 {
   int iVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd73,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  iVar1 = CL_GetLocalClientSignInState(param_1);
+  iVar1 = CL_GetLocalClientSignInState(controllerIndex);
   return 0 < iVar1;
 }
 
 
 // 142861EF0  CL_GetLocalClientSignInState  (xb3/xb3_live.cpp:3449)
 
-int __cdecl CL_GetLocalClientSignInState(int param_1)
+int __cdecl CL_GetLocalClientSignInState(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd7a,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return xenonUserData.m_guardedUserData[param_1].signinState;
+  return xenonUserData.m_guardedUserData[controllerIndex].signinState;
 }
 
 
 // 142873CD0  Live_XUIDIsLocalPlayer  (xb3/xb3_live.cpp:3456)
 
-bool __cdecl Live_XUIDIsLocalPlayer(XUID param_1)
+bool __cdecl Live_XUIDIsLocalPlayer(XUID player)
 
 {
   bool bVar1;
   uint uVar2;
   XUID local_res8;
   
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = player.m_id;
   bVar1 = XUID::IsNull(&local_res8);
   if (bVar1) {
     return false;
@@ -14328,29 +14366,29 @@ LAB_142873d76:
 
 // 14286C670  Live_IsSignedIn  (xb3/xb3_live.cpp:3462)
 
-bool __cdecl Live_IsSignedIn(int param_1)
+bool __cdecl Live_IsSignedIn(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd87,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return 0 < xenonUserData.m_guardedUserData[param_1].signinState;
+  return 0 < xenonUserData.m_guardedUserData[controllerIndex].signinState;
 }
 
 
 // 142869E00  Live_GetPortForLocalXUID  (xb3/xb3_live.cpp:3470)
 
-int __cdecl Live_GetPortForLocalXUID(XUID param_1)
+int __cdecl Live_GetPortForLocalXUID(XUID player)
 
 {
   bool bVar1;
   uint uVar2;
   XUID local_res8;
   
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = player.m_id;
   bVar1 = XUID::IsNull(&local_res8);
   if (!bVar1) {
     uVar2 = 0;
@@ -14396,25 +14434,26 @@ bool __cdecl Live_AreWeAcceptingInvite(void)
 
 // 14286C860  Live_IsWaitingForOnlineServices  (xb3/xb3_live.cpp:3501)
 
-int __cdecl Live_IsWaitingForOnlineServices(int param_1,WaitingForOnlineServicesReason *param_2)
+int __cdecl
+Live_IsWaitingForOnlineServices(int controllerIndex,WaitingForOnlineServicesReason *reason)
 
 {
   bool bVar1;
   WaitingForOnlineServicesReason WVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xdae,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  bVar1 = Live_IsUserSignedInToDemonware(param_1);
+  bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
   WVar2 = NONE;
   if (!bVar1) {
     WVar2 = NOT_SIGNED_INTO_DEMONWARE;
   }
-  *param_2 = WVar2;
-  bVar1 = Live_IsUserSignedInToDemonware(param_1);
+  *reason = WVar2;
+  bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
   return (int)!bVar1;
 }
 
@@ -14427,14 +14466,14 @@ int __cdecl Live_IsWaitingForOnlineServices(int param_1,WaitingForOnlineServices
 /* WARNING: Removing unreachable block (ram,0x000142870866) */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-int __cdecl Live_StartXBOneSignIn(int param_1,bool param_2,bool param_3)
+int __cdecl Live_StartXBOneSignIn(int localControllerIndex,bool allowGuests,bool isFromWidget)
 
 {
   bool bVar1;
-  long lVar2;
-  int iVar3;
-  IController *pIVar4;
-  AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *pAVar5;
+  long __hrArg;
+  int iVar2;
+  IController *pIVar3;
+  AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *pAVar4;
   longlong *local_58;
   AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *local_50;
   undefined8 local_48;
@@ -14444,15 +14483,15 @@ int __cdecl Live_StartXBOneSignIn(int param_1,bool param_2,bool param_3)
   
   local_48 = 0xfffffffffffffffe;
   Com_Printf(0x10,"======================= Live_StartXBOneSignIn called for controller %d\n");
-  bVar1 = GPad_IsActive(param_1);
+  bVar1 = GPad_IsActive(localControllerIndex);
   if (bVar1) {
-    pIVar4 = GPad_GetControllerForGamePadIndex(param_1);
-    local_40 = pIVar4;
-    if (pIVar4 == (IController *)0x0) {
+    pIVar3 = GPad_GetControllerForGamePadIndex(localControllerIndex);
+    local_40 = pIVar3;
+    if (pIVar3 == (IController *)0x0) {
       Com_PrintError(0x10,
                      "======================= GPad_GetControllerForGamePadIndex FAILED for controller %d!\n"
                     );
-      iVar3 = 0;
+      iVar2 = 0;
     }
     else {
       s_isAccountPickerOpen = true;
@@ -14468,16 +14507,16 @@ int __cdecl Live_StartXBOneSignIn(int param_1,bool param_2,bool param_3)
       local_30.__j = 0xa7;
       local_30.__k = '/';
       local_58 = (longlong *)0x0;
-      lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                        (L"Windows.Xbox.UI.SystemUI",&local_30,&local_58);
-      if (lVar2 < 0) {
+      __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                          (L"Windows.Xbox.UI.SystemUI",&local_30,&local_58);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar2);
+        __abi_WinRTraiseException(__hrArg);
       }
-      iVar3 = (**(code **)(*local_58 + 0x50))(local_58,pIVar4,param_2);
-      if (iVar3 < 0) {
+      iVar2 = (**(code **)(*local_58 + 0x50))(local_58,pIVar3,allowGuests);
+      if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar3);
+        __abi_WinRTraiseException(iVar2);
       }
       local_50 = (AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *)0x0;
       if (local_58 != (longlong *)0x0) {
@@ -14486,30 +14525,31 @@ int __cdecl Live_StartXBOneSignIn(int param_1,bool param_2,bool param_3)
       local_38 = 0;
       local_50 = (AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *)0x0;
       local_50 = Platform::Details::Heap::Allocate(0x18,0x130);
-      pAVar5 = Windows::Foundation::
+      pAVar4 = Windows::Foundation::
                AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult_^>::
                AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__><<lambda_2bd599fc2c27e2731783455f8c0ca9aa>_>
-                         (local_50,(<lambda_2bd599fc2c27e2731783455f8c0ca9aa>)param_1,Any,false);
-      local_50 = pAVar5;
-      iVar3 = (**(code **)(_DAT_00000000 + 0x30))(0,pAVar5);
-      if (iVar3 < 0) {
+                         (local_50,(<lambda_2bd599fc2c27e2731783455f8c0ca9aa>)localControllerIndex,
+                          Any,false);
+      local_50 = pAVar4;
+      iVar2 = (**(code **)(_DAT_00000000 + 0x30))(0,pAVar4);
+      if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar3);
+        __abi_WinRTraiseException(iVar2);
       }
-      if (pAVar5 != (AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *)0x0)
+      if (pAVar4 != (AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *)0x0)
       {
-        (**(code **)(pAVar5->_padding_ + 0x10))(pAVar5);
+        (**(code **)(pAVar4->_padding_ + 0x10))(pAVar4);
       }
       (**(code **)(_DAT_00000000 + 0x10))(0);
-      (**(code **)((longlong)*pIVar4 + 0x10))(pIVar4);
-      iVar3 = 1;
+      (**(code **)((longlong)*pIVar3 + 0x10))(pIVar3);
+      iVar2 = 1;
     }
   }
   else {
     Com_PrintError(0x10,"======================= GPad_IsActive FAILED for controller %d!\n");
-    iVar3 = 0;
+    iVar2 = 0;
   }
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -14518,13 +14558,13 @@ int __cdecl Live_StartXBOneSignIn(int param_1,bool param_2,bool param_3)
 
 void __thiscall
 <lambda_2bd599fc2c27e2731783455f8c0ca9aa>::operator()
-          (void *this,IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *param_1,
-          AsyncStatus param_2)
+          (void *this,IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *operation,
+          AsyncStatus status)
 
 {
   longlong *plVar1;
-  IUser *pIVar2;
-  int iVar3;
+  IUser *pickedUser;
+  int iVar2;
   longlong *local_res20;
   IUser *local_38;
   undefined8 local_30;
@@ -14534,14 +14574,14 @@ void __thiscall
   
   local_28 = 0xfffffffffffffffe;
   Com_Printf(0x19,"ShowAccountPickerAsync completed successfully\n");
-  if (param_2 == Completed) {
+  if (status == Completed) {
     Com_Printf(0x10,"======================= ShowAccountPickerAsync Completed\n");
     local_res20 = (longlong *)0x0;
-    iVar3 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res20);
+    iVar2 = (**(code **)(*(longlong *)operation + 0x40))(operation,&local_res20);
     plVar1 = local_res20;
-    if (iVar3 < 0) {
+    if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(iVar2);
     }
     if (local_res20 != (longlong *)0x0) {
       (**(code **)(*local_res20 + 8))();
@@ -14551,11 +14591,11 @@ void __thiscall
     }
     local_20 = plVar1;
     local_38 = (IUser *)0x0;
-    iVar3 = (**(code **)(*plVar1 + 0x30))(plVar1,&local_38);
-    pIVar2 = local_38;
-    if (iVar3 < 0) {
+    iVar2 = (**(code **)(*plVar1 + 0x30))(plVar1,&local_38);
+    pickedUser = local_38;
+    if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(iVar2);
     }
     if (local_38 != (IUser *)0x0) {
       (**(code **)((longlong)*local_38 + 8))();
@@ -14563,11 +14603,11 @@ void __thiscall
     if (local_38 != (IUser *)0x0) {
       (**(code **)((longlong)*local_38 + 0x10))();
     }
-    local_18 = pIVar2;
+    local_18 = pickedUser;
     local_30 = 0;
-    Users_HandleAccountPickerResults(pIVar2,*(int *)this);
-    if (pIVar2 != (IUser *)0x0) {
-      (**(code **)((longlong)*pIVar2 + 0x10))(pIVar2);
+    Users_HandleAccountPickerResults(pickedUser,*(int *)this);
+    if (pickedUser != (IUser *)0x0) {
+      (**(code **)((longlong)*pickedUser + 0x10))(pickedUser);
     }
     (**(code **)(*plVar1 + 0x10))(plVar1);
   }
@@ -14798,25 +14838,25 @@ _ContinuationTaskHandle<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCh
 
 // 14286F550  Live_ShowFriendsList  (xb3/xb3_live.cpp:3639)
 
-void __cdecl Live_ShowFriendsList(int param_1)
+void __cdecl Live_ShowFriendsList(int controllerIndex)
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
-  User *pUVar4;
+  long __hrArg;
+  int __hrArg_00;
+  User *pUVar2;
   longlong *local_res10;
   longlong *local_res18;
   undefined8 local_res20;
   Guid local_28;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xe39,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  pUVar4 = GetUserFromControllerIndex(param_1);
+  pUVar2 = GetUserFromControllerIndex(controllerIndex);
   local_res10 = (longlong *)0x0;
   local_28.__a = 0x1a0dd80e;
   local_28.__b = 0x3f9d;
@@ -14830,13 +14870,13 @@ void __cdecl Live_ShowFriendsList(int param_1)
   local_28.__j = 0xa7;
   local_28.__k = '/';
   local_res18 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.UI.SystemUI",&local_28,&local_res18);
-  if (-1 < lVar2) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.UI.SystemUI",&local_28,&local_res18);
+  if (-1 < __hrArg) {
     local_res10 = (longlong *)0x0;
-    iVar3 = (**(code **)(*local_res18 + 0x48))(local_res18,pUVar4,&local_res10);
+    __hrArg_00 = (**(code **)(*local_res18 + 0x48))(local_res18,pUVar2,&local_res10);
     plVar1 = local_res10;
-    if (-1 < iVar3) {
+    if (-1 < __hrArg_00) {
       if (local_res10 != (longlong *)0x0) {
         (**(code **)(*local_res10 + 8))();
       }
@@ -14850,41 +14890,41 @@ void __cdecl Live_ShowFriendsList(int param_1)
       if (plVar1 != (longlong *)0x0) {
         (**(code **)(*plVar1 + 0x10))(plVar1);
       }
-      if (pUVar4 != (User *)0x0) {
-        (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
+      if (pUVar2 != (User *)0x0) {
+        (**(code **)(*(longlong *)pUVar2 + 0x10))(pUVar2);
       }
       return;
     }
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(__hrArg_00);
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(lVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 142869710  Live_GetLocalClientXuidString  (xb3/xb3_live.cpp:3649)
 
-char * __cdecl Live_GetLocalClientXuidString(int param_1)
+char * __cdecl Live_GetLocalClientXuidString(int controllerIndex)
 
 {
-  if (param_1 < 0) {
+  if (controllerIndex < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xe42,
                        ASSERT_TYPE_ASSERT,"(controllerIndex >= 0)","%s");
   }
-  if (7 < param_1) {
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xe43,
                        ASSERT_TYPE_ASSERT,"(controllerIndex < 8)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return xenonUserData.m_guardedUserData[param_1].xuidString;
+  return xenonUserData.m_guardedUserData[controllerIndex].xuidString;
 }
 
 
@@ -14895,65 +14935,66 @@ voiceCommunicationSetting __cdecl Live_GetMostRestrictiveVoiceCommunicationSetti
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uchar *puVar4;
-  voiceCommunicationSetting vVar5;
+  uint controllerIndex;
+  uchar *puVar3;
+  voiceCommunicationSetting vVar4;
   
-  vVar5 = TALK_TO_EVERYONE;
-  puVar4 = &xenonUserData.m_guardedUserData[0].userPrivileges;
-  uVar3 = 0;
+  vVar4 = TALK_TO_EVERYONE;
+  puVar3 = &xenonUserData.m_guardedUserData[0].userPrivileges;
+  controllerIndex = 0;
   do {
-    if (7 < uVar3) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd6c,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    iVar2 = CL_GetLocalClientSignInState(uVar3);
+    iVar2 = CL_GetLocalClientSignInState(controllerIndex);
     if (iVar2 == 2) {
-      bVar1 = Live_UserIsGuest(uVar3);
+      bVar1 = Live_UserIsGuest(controllerIndex);
       if (!bVar1) {
-        iVar2 = CL_GetLocalClientSignInState(uVar3);
+        iVar2 = CL_GetLocalClientSignInState(controllerIndex);
         if (iVar2 != 0) {
-          if (7 < uVar3) {
+          if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
                                "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
           }
-          if ((*puVar4 & 1) == 0) {
-            vVar5 = TALK_TO_NOBODY_I_HATE_EVERYONE;
+          if ((*puVar3 & 1) == 0) {
+            vVar4 = TALK_TO_NOBODY_I_HATE_EVERYONE;
           }
         }
       }
     }
-    uVar3 = uVar3 + 1;
-    puVar4 = puVar4 + 0x100;
-  } while ((int)uVar3 < 8);
-  return vVar5;
+    controllerIndex = controllerIndex + 1;
+    puVar3 = puVar3 + 0x100;
+  } while ((int)controllerIndex < 8);
+  return vVar4;
 }
 
 
 // 142864D30  Live_CalculateControllerVoiceCommunicationSetting  (xb3/xb3_live.cpp:3694)
 
-voiceCommunicationSetting __cdecl Live_CalculateControllerVoiceCommunicationSetting(int param_1)
+voiceCommunicationSetting __cdecl
+Live_CalculateControllerVoiceCommunicationSetting(int controllerIndex)
 
 {
   bool bVar1;
   voiceCommunicationSetting vVar2;
   int iVar3;
   
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(controllerIndex);
   if (!bVar1) {
-    iVar3 = CL_GetLocalClientSignInState(param_1);
+    iVar3 = CL_GetLocalClientSignInState(controllerIndex);
     if (iVar3 != 0) {
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      return ((byte)~xenonUserData.m_guardedUserData[param_1].userPrivileges & 1) * 2;
+      return ((byte)~xenonUserData.m_guardedUserData[controllerIndex].userPrivileges & 1) * 2;
     }
   }
   vVar2 = Live_GetMostRestrictiveVoiceCommunicationSetting();
@@ -14963,16 +15004,16 @@ voiceCommunicationSetting __cdecl Live_CalculateControllerVoiceCommunicationSett
 
 // 142869B40  Live_GetOurVoiceCommunicationSetting  (xb3/xb3_live.cpp:3716)
 
-voiceCommunicationSetting __cdecl Live_GetOurVoiceCommunicationSetting(int param_1)
+voiceCommunicationSetting __cdecl Live_GetOurVoiceCommunicationSetting(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return xenonUserData.m_guardedUserData[param_1].voiceCommunicationSetting;
+  return xenonUserData.m_guardedUserData[controllerIndex].voiceCommunicationSetting;
 }
 
 
@@ -15046,7 +15087,7 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Sy
 ::
 _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^,void,std::function<void___cdecl(Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__,void,std::function<void___cdecl(Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -15055,11 +15096,11 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft:
   undefined8 uVar4;
   _Task_impl<unsigned_char> *this_00;
   undefined8 *puVar5;
-  uchar uVar6;
-  longlong *plVar7;
-  longlong lVar8;
+  uchar _Result;
+  longlong *plVar6;
+  longlong lVar7;
   _TaskEventLogger *this_01;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_168 [32];
   _TaskEventLogger *local_148;
   longlong *local_140;
@@ -15079,17 +15120,17 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft:
   
   local_d0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_168;
-  lVar8 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
-  plVar9 = (longlong *)0x0;
-  if (lVar8 != 0) {
+  lVar7 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
+  plVar8 = (longlong *)0x0;
+  if (lVar7 != 0) {
     LOCK();
-    piVar1 = (int *)(lVar8 + 8);
+    piVar1 = (int *)(lVar7 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
+    plVar8 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
   }
   uVar4 = *(undefined8 *)&this->_M_ancestorTaskImpl;
-  local_120._8_8_ = plVar9;
+  local_120._8_8_ = plVar8;
   local_120._0_8_ = uVar4;
   this_00 = (_Task_impl<unsigned_char> *)this->_padding_;
   local_148 = (_TaskEventLogger *)local_c0;
@@ -15107,18 +15148,18 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft:
   }
   local_140 = local_110;
   local_40 = (longlong *)0x0;
-  plVar7 = ::operator_new(0x48);
-  *plVar7 = (longlong)
+  plVar6 = ::operator_new(0x48);
+  *plVar6 = (longlong)
             &std::
              _Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_>
              ::_vftable_;
-  local_138 = plVar7 + 1;
-  plVar7[8] = 0;
+  local_138 = plVar6 + 1;
+  plVar6[8] = 0;
   if (local_d8 != (longlong *)0x0) {
-    lVar8 = (**(code **)*local_d8)(local_d8,local_138);
-    plVar7[8] = lVar8;
+    lVar7 = (**(code **)*local_d8)(local_d8,local_138);
+    plVar6[8] = lVar7;
   }
-  local_40 = plVar7;
+  local_40 = plVar6;
   if (local_d8 != (longlong *)0x0) {
     (**(code **)(*local_d8 + 0x20))
               (local_d8,CONCAT71((int7)((ulonglong)local_110 >> 8),local_d8 != local_110));
@@ -15135,33 +15176,33 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft:
   local_120 = (undefined1  [16])0x0;
   local_138 = &local_130;
   local_130 = uVar4;
-  local_128 = plVar9;
-  uVar6 = (**(code **)(*plVar7 + 0x10))(plVar7,&local_130);
-  plVar9 = local_128;
+  local_128 = plVar8;
+  _Result = (**(code **)(*plVar6 + 0x10))(plVar6,&local_130);
+  plVar8 = local_128;
   if (local_128 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_128 + 1;
-    lVar8 = *plVar2;
+    lVar7 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     this_01 = local_148;
-    if ((int)lVar8 == 1) {
+    if ((int)lVar7 == 1) {
       (**(code **)*local_128)(local_128);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_01 = local_148;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_01 = local_148;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_01);
-  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,uVar6);
-  (**(code **)(*plVar7 + 0x20))(plVar7,plVar7 != local_78);
+  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,_Result);
+  (**(code **)(*plVar6 + 0x20))(plVar6,plVar6 != local_78);
   return;
 }
 
@@ -15175,7 +15216,7 @@ void __thiscall
 Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::
 _ContinuationTaskHandle<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^,void,std::function<void___cdecl(Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__,void,std::function<void___cdecl(Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -15184,11 +15225,11 @@ _ContinuationTaskHandle<Microsoft::Xbox::Services::UserStatistics::UserStatistic
   undefined8 uVar4;
   _Task_impl<unsigned_char> *this_00;
   undefined8 *puVar5;
-  uchar uVar6;
-  longlong *plVar7;
-  longlong lVar8;
+  uchar _Result;
+  longlong *plVar6;
+  longlong lVar7;
   _TaskEventLogger *this_01;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_168 [32];
   _TaskEventLogger *local_148;
   longlong *local_140;
@@ -15208,17 +15249,17 @@ _ContinuationTaskHandle<Microsoft::Xbox::Services::UserStatistics::UserStatistic
   
   local_d0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_168;
-  lVar8 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
-  plVar9 = (longlong *)0x0;
-  if (lVar8 != 0) {
+  lVar7 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
+  plVar8 = (longlong *)0x0;
+  if (lVar7 != 0) {
     LOCK();
-    piVar1 = (int *)(lVar8 + 8);
+    piVar1 = (int *)(lVar7 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
+    plVar8 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
   }
   uVar4 = *(undefined8 *)&this->_M_ancestorTaskImpl;
-  local_120._8_8_ = plVar9;
+  local_120._8_8_ = plVar8;
   local_120._0_8_ = uVar4;
   this_00 = (_Task_impl<unsigned_char> *)this->_padding_;
   local_148 = (_TaskEventLogger *)local_c0;
@@ -15236,18 +15277,18 @@ _ContinuationTaskHandle<Microsoft::Xbox::Services::UserStatistics::UserStatistic
   }
   local_140 = local_110;
   local_40 = (longlong *)0x0;
-  plVar7 = ::operator_new(0x48);
-  *plVar7 = (longlong)
+  plVar6 = ::operator_new(0x48);
+  *plVar6 = (longlong)
             &std::
              _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_>
              ::_vftable_;
-  local_138 = plVar7 + 1;
-  plVar7[8] = 0;
+  local_138 = plVar6 + 1;
+  plVar6[8] = 0;
   if (local_d8 != (longlong *)0x0) {
-    lVar8 = (**(code **)*local_d8)(local_d8,local_138);
-    plVar7[8] = lVar8;
+    lVar7 = (**(code **)*local_d8)(local_d8,local_138);
+    plVar6[8] = lVar7;
   }
-  local_40 = plVar7;
+  local_40 = plVar6;
   if (local_d8 != (longlong *)0x0) {
     (**(code **)(*local_d8 + 0x20))
               (local_d8,CONCAT71((int7)((ulonglong)local_110 >> 8),local_d8 != local_110));
@@ -15264,33 +15305,33 @@ _ContinuationTaskHandle<Microsoft::Xbox::Services::UserStatistics::UserStatistic
   local_120 = (undefined1  [16])0x0;
   local_138 = &local_130;
   local_130 = uVar4;
-  local_128 = plVar9;
-  uVar6 = (**(code **)(*plVar7 + 0x10))(plVar7,&local_130);
-  plVar9 = local_128;
+  local_128 = plVar8;
+  _Result = (**(code **)(*plVar6 + 0x10))(plVar6,&local_130);
+  plVar8 = local_128;
   if (local_128 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_128 + 1;
-    lVar8 = *plVar2;
+    lVar7 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     this_01 = local_148;
-    if ((int)lVar8 == 1) {
+    if ((int)lVar7 == 1) {
       (**(code **)*local_128)(local_128);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_01 = local_148;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_01 = local_148;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_01);
-  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,uVar6);
-  (**(code **)(*plVar7 + 0x20))(plVar7,plVar7 != local_78);
+  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,_Result);
+  (**(code **)(*plVar6 + 0x20))(plVar6,plVar6 != local_78);
   return;
 }
 
@@ -15303,7 +15344,7 @@ _ContinuationTaskHandle<Microsoft::Xbox::Services::UserStatistics::UserStatistic
 void __thiscall
 Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
 _ContinuationTaskHandle<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult,void,std::function<void___cdecl(Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-::_Continue(void *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+::_Continue(void *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -15312,11 +15353,11 @@ _ContinuationTaskHandle<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCh
   undefined8 uVar4;
   _Task_impl<unsigned_char> *this_00;
   undefined8 *puVar5;
-  uchar uVar6;
-  longlong *plVar7;
-  longlong lVar8;
+  uchar _Result;
+  longlong *plVar6;
+  longlong lVar7;
   _TaskEventLogger *this_01;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_168 [32];
   _TaskEventLogger *local_148;
   longlong *local_140;
@@ -15336,16 +15377,16 @@ _ContinuationTaskHandle<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCh
   
   local_d0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_168;
-  plVar9 = (longlong *)0x0;
+  plVar8 = (longlong *)0x0;
   if (*(longlong *)((longlong)this + 0x40) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)((longlong)this + 0x40) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)((longlong)this + 0x40);
+    plVar8 = *(longlong **)((longlong)this + 0x40);
   }
   uVar4 = *(undefined8 *)((longlong)this + 0x38);
-  local_120._8_8_ = plVar9;
+  local_120._8_8_ = plVar8;
   local_120._0_8_ = uVar4;
   this_00 = *(_Task_impl<unsigned_char> **)((longlong)this + 0x28);
   local_148 = (_TaskEventLogger *)local_c0;
@@ -15363,18 +15404,18 @@ _ContinuationTaskHandle<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCh
   }
   local_140 = local_110;
   local_40 = (longlong *)0x0;
-  plVar7 = ::operator_new(0x48);
-  *plVar7 = (longlong)
+  plVar6 = ::operator_new(0x48);
+  *plVar6 = (longlong)
             &std::
              _Func_impl_no_alloc<<lambda_5ebdfe3665e0365f20a5c984d5a756ec>,unsigned_char,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
              ::_vftable_;
-  local_138 = plVar7 + 1;
-  plVar7[8] = 0;
+  local_138 = plVar6 + 1;
+  plVar6[8] = 0;
   if (local_d8 != (longlong *)0x0) {
-    lVar8 = (**(code **)*local_d8)(local_d8,local_138);
-    plVar7[8] = lVar8;
+    lVar7 = (**(code **)*local_d8)(local_d8,local_138);
+    plVar6[8] = lVar7;
   }
-  local_40 = plVar7;
+  local_40 = plVar6;
   if (local_d8 != (longlong *)0x0) {
     (**(code **)(*local_d8 + 0x20))
               (local_d8,CONCAT71((int7)((ulonglong)local_110 >> 8),local_d8 != local_110));
@@ -15391,33 +15432,33 @@ _ContinuationTaskHandle<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCh
   local_120 = (undefined1  [16])0x0;
   local_138 = &local_130;
   local_130 = uVar4;
-  local_128 = plVar9;
-  uVar6 = (**(code **)(*plVar7 + 0x10))(plVar7,&local_130);
-  plVar9 = local_128;
+  local_128 = plVar8;
+  _Result = (**(code **)(*plVar6 + 0x10))(plVar6,&local_130);
+  plVar8 = local_128;
   if (local_128 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_128 + 1;
-    lVar8 = *plVar2;
+    lVar7 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     this_01 = local_148;
-    if ((int)lVar8 == 1) {
+    if ((int)lVar7 == 1) {
       (**(code **)*local_128)(local_128);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_01 = local_148;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_01 = local_148;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_01);
-  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,uVar6);
-  (**(code **)(*plVar7 + 0x20))(plVar7,plVar7 != local_78);
+  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,_Result);
+  (**(code **)(*plVar6 + 0x20))(plVar6,plVar6 != local_78);
   return;
 }
 
@@ -15543,13 +15584,13 @@ LAB_142875205:
 // 142874440  Plat_GetMachineId  (xb3/xb3_live.cpp:3802)
 // global s_cachedConsoleID 156441b60 HighGlobal ulong64 (8)
 
-bool __cdecl Plat_GetMachineId(ulong64 *param_1,ulong64 *param_2)
+bool __cdecl Plat_GetMachineId(ulong64 *machineIdLow,ulong64 *machineIdHigh)
 
 {
   UpdateConsoleIdCache();
   if (s_cachedConsoleID[0] != 0) {
-    *param_2 = s_cachedConsoleID[0];
-    *param_1 = s_cachedConsoleID[1];
+    *machineIdHigh = s_cachedConsoleID[0];
+    *machineIdLow = s_cachedConsoleID[1];
     Com_Printf(0x10,"Live_GetConsoleDetails using cached machine ID %llu, %llu.\n");
     return true;
   }
@@ -15561,17 +15602,17 @@ bool __cdecl Plat_GetMachineId(ulong64 *param_1,ulong64 *param_2)
 // global s_cachedConsoleID 156441b60 HighGlobal ulong64 (8)
 // global s_cachedConsoleID 156441b70 HighGlobal uchar (1)
 
-bool __cdecl Plat_GetMacAddress(uchar *param_1)
+bool __cdecl Plat_GetMacAddress(uchar *macAddr)
 
 {
   UpdateConsoleIdCache();
   if (s_cachedConsoleID[0] != 0) {
-    *param_1 = (uchar)s_cachedConsoleID[2];
-    param_1[1] = s_cachedConsoleID[2]._1_1_;
-    param_1[2] = s_cachedConsoleID[2]._2_1_;
-    param_1[3] = s_cachedConsoleID[2]._3_1_;
-    param_1[4] = s_cachedConsoleID[2]._4_1_;
-    param_1[5] = s_cachedConsoleID[2]._5_1_;
+    *macAddr = (uchar)s_cachedConsoleID[2];
+    macAddr[1] = s_cachedConsoleID[2]._1_1_;
+    macAddr[2] = s_cachedConsoleID[2]._2_1_;
+    macAddr[3] = s_cachedConsoleID[2]._3_1_;
+    macAddr[4] = s_cachedConsoleID[2]._4_1_;
+    macAddr[5] = s_cachedConsoleID[2]._5_1_;
     return true;
   }
   return false;
@@ -15581,12 +15622,12 @@ bool __cdecl Plat_GetMacAddress(uchar *param_1)
 // 142874400  Plat_GetMacAddressAsUint64  (xb3/xb3_live.cpp:3844)
 // global s_cachedConsoleID 156441b60 HighGlobal ulong64 (8)
 
-bool __cdecl Plat_GetMacAddressAsUint64(ulong64 *param_1)
+bool __cdecl Plat_GetMacAddressAsUint64(ulong64 *macAddr)
 
 {
   UpdateConsoleIdCache();
   if (s_cachedConsoleID[0] != 0) {
-    *param_1 = s_cachedConsoleID[2];
+    *macAddr = s_cachedConsoleID[2];
     return true;
   }
   return false;
@@ -15600,8 +15641,8 @@ bool __cdecl Plat_GetMacAddressAsUint64(ulong64 *param_1)
 
 int __cdecl
 Live_GetConsoleDetails
-          (int param_1,uchar *param_2,uchar *param_3,ulong64 *param_4,ulong64 *param_5,
-          ulong64 *param_6)
+          (int verboseIfErrorIn,uchar *consoleInternalIP,uchar *consoleExternalIP,
+          ulong64 *machineIDHigh,ulong64 *machineIDLow,ulong64 *macAddress)
 
 {
   longlong *plVar1;
@@ -15632,15 +15673,15 @@ Live_GetConsoleDetails
   iVar9 = 0;
   local_f8.m_ptr = (bdCommonAddr *)0x0;
   bdAddr::bdAddr((bdAddr *)&local_d8.m_sockaddrStorage);
-  bVar3 = Live_GetMachineId(param_5,param_4);
+  bVar3 = Live_GetMachineId(machineIDLow,machineIDHigh);
   if (bVar3) {
-    bVar3 = Live_GetMACAddressAsUint64(param_6);
+    bVar3 = Live_GetMACAddressAsUint64(macAddress);
     if (bVar3) {
       puVar6 = Sys_GetLocalIP(0);
       local_f0 = *puVar6;
-      *(uint *)param_2 = local_f0;
-      local_100 = (uint)param_2[3];
-      local_108 = (uint)param_2[2];
+      *(uint *)consoleInternalIP = local_f0;
+      local_100 = (uint)consoleInternalIP[3];
+      local_108 = (uint)consoleInternalIP[2];
       Com_Printf(0x10,"Live_GetConsoleDetails retrieved local ip %i.%i.%i.%i\n");
       pbVar7 = NET_GetLocalCommonAddr();
       if (pbVar7 != &local_f8) {
@@ -15673,22 +15714,22 @@ Live_GetConsoleDetails
       uStack_50 = *(undefined8 *)&(pbVar8->m_relayRoute).m_relayRoutingID;
       local_48 = *(undefined8 *)&pbVar8->m_type;
       uVar4 = bdSockAddr::getIn4AddrByte((bdSockAddr *)&local_d8.m_sockaddrStorage,0);
-      *param_3 = uVar4;
+      *consoleExternalIP = uVar4;
       uVar4 = bdSockAddr::getIn4AddrByte((bdSockAddr *)&local_d8.m_sockaddrStorage,1);
-      param_3[1] = uVar4;
+      consoleExternalIP[1] = uVar4;
       uVar4 = bdSockAddr::getIn4AddrByte((bdSockAddr *)&local_d8.m_sockaddrStorage,2);
-      param_3[2] = uVar4;
+      consoleExternalIP[2] = uVar4;
       bVar5 = bdSockAddr::getIn4AddrByte((bdSockAddr *)&local_d8.m_sockaddrStorage,3);
-      param_3[3] = bVar5;
-      if ((((*param_3 == '\0') && (param_3[1] == 0xff)) && (param_3[2] == '\0')) && (bVar5 == 0xff))
-      {
+      consoleExternalIP[3] = bVar5;
+      if ((((*consoleExternalIP == '\0') && (consoleExternalIP[1] == 0xff)) &&
+          (consoleExternalIP[2] == '\0')) && (bVar5 == 0xff)) {
         Com_PrintError(0x10,
                        "ERROR: LiveAntiCheat_GetConsoleDetails() : BAD PUBLIC IP 0.255.0.255 EXTRACTED!.\n"
                       );
       }
       else {
         local_100 = (uint)bVar5;
-        local_108 = (uint)param_3[2];
+        local_108 = (uint)consoleExternalIP[2];
         Com_Printf(0x10,"Our remote IP:  %d.%d.%d.%d\n");
       }
       iVar9 = 1;
@@ -16131,30 +16172,30 @@ _ThenImpl<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult,std:
 void __cdecl Live_Init(void)
 
 {
-  XUID XVar1;
+  XUID xuid;
   XB3NotificationHandler *this;
-  CachedXboxLiveContext *pCVar2;
-  longlong lVar3;
+  CachedXboxLiveContext *pCVar1;
+  longlong lVar2;
   XUID *this_00;
   
   Com_Printf(0x19,"Live_Init\n");
   s_cachedConsoleID[0] = 0;
   s_cachedConsoleID[1] = 0;
   s_cachedConsoleID[2] = 0;
-  pCVar2 = s_cachedInviteUserInfo;
+  pCVar1 = s_cachedInviteUserInfo;
   this_00 = &s_cachedInviteUserInfo[0].xuid;
-  lVar3 = 8;
+  lVar2 = 8;
   do {
-    XVar1 = XUID::NullXUID();
-    XUID::operator=(this_00,(XUID *)XVar1.m_id);
-    if (pCVar2->context != (XboxLiveContext *)0x0) {
-      (**(code **)(*(longlong *)pCVar2->context + 0x10))();
-      pCVar2->context = (XboxLiveContext *)0x0;
+    xuid = XUID::NullXUID();
+    XUID::operator=(this_00,(XUID *)xuid.m_id);
+    if (pCVar1->context != (XboxLiveContext *)0x0) {
+      (**(code **)(*(longlong *)pCVar1->context + 0x10))();
+      pCVar1->context = (XboxLiveContext *)0x0;
     }
     this_00 = this_00 + 2;
-    pCVar2 = pCVar2 + 1;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
+    pCVar1 = pCVar1 + 1;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   ResetXenonUserData();
   Xb3MultiplayerManager::Allocate(&Xb3MultiplayerManager::ms_xb3MultiplayerManager);
   this = XB3NotificationHandler::GetInstance();
@@ -16229,31 +16270,31 @@ void __cdecl Live_CheckOnlineStatus(void)
   bool bVar2;
   DWOnlineStatus DVar3;
   int iVar4;
-  int iVar5;
+  int controllerIndex;
   
-  iVar5 = 0;
+  controllerIndex = 0;
   do {
-    if (7 < iVar5) {
+    if (7 < controllerIndex) {
       return;
     }
     bVar1 = true;
-    bVar2 = Live_IsSignedIn(iVar5);
+    bVar2 = Live_IsSignedIn(controllerIndex);
     if (!bVar2) {
-      DVar3 = dwGetLogOnStatus(iVar5);
+      DVar3 = dwGetLogOnStatus(controllerIndex);
       bVar1 = true;
       if (DVar3 == DW_LIVE_DISCONNECTED) {
         bVar1 = false;
       }
     }
-    DVar3 = dwGetLogOnStatus(iVar5);
+    DVar3 = dwGetLogOnStatus(controllerIndex);
     if (DVar3 == DW_LIVE_DISCONNECTED) {
       if ((xb3_dw_disconnect_test->current).enabled != false) {
         dwLogonHSM_xb3::ClearLogonAttemptCount
-                  ((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)iVar5 * 0x130));
+                  ((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)controllerIndex * 0x130));
       }
 LAB_142866be7:
       if (bVar1) {
-        DW_Frame(iVar5);
+        DW_Frame(controllerIndex);
       }
     }
     else {
@@ -16262,7 +16303,7 @@ LAB_142866be7:
       iVar4 = Sys_Milliseconds();
       if (g_DisconnectEndTime <= iVar4) goto LAB_142866be7;
     }
-    iVar5 = iVar5 + 1;
+    controllerIndex = controllerIndex + 1;
   } while( true );
 }
 
@@ -16287,13 +16328,13 @@ void __cdecl Live_CheckOngoingTasks(void)
 {
   int *piVar1;
   longlong lVar2;
-  overlappedTask *poVar3;
+  overlappedTask *task;
   
   Profile_Begin(0x32c);
   Sys_EnterCriticalSection(CRITSECT_LIVE);
   piVar1 = &overlappedTasks.tasks[0].type;
   lVar2 = 0x20;
-  poVar3 = overlappedTasks.tasks;
+  task = overlappedTasks.tasks;
   do {
     if (*(bool *)(piVar1 + 1) != false) {
       if (*piVar1 != 0) {
@@ -16305,10 +16346,10 @@ void __cdecl Live_CheckOngoingTasks(void)
         if (piVar1[-2] != TASK_ERROR) goto LAB_142866adf;
         Com_PrintError(0x10,"Error getting session for join.\n");
       }
-      TaskManager_ClearTask(poVar3);
+      TaskManager_ClearTask(task);
     }
 LAB_142866adf:
-    poVar3 = poVar3 + 1;
+    task = task + 1;
     piVar1 = piVar1 + 10;
     lVar2 = lVar2 + -1;
     if (lVar2 == 0) {
@@ -16322,73 +16363,73 @@ LAB_142866adf:
 
 // 14286F810  Live_SignedInControllerFrame  (xb3/xb3_live.cpp:4150)
 
-void __cdecl Live_SignedInControllerFrame(uint param_1)
+void __cdecl Live_SignedInControllerFrame(uint controllerIndex)
 
 {
   bool bVar1;
   voiceCommunicationSetting vVar2;
   int iVar3;
   
-  if (7 < param_1) {
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x1037,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x1038,
                        ASSERT_TYPE_ASSERT,"(Live_IsSignedIn( controllerIndex ))","%s");
   }
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(controllerIndex);
   if (bVar1) {
     vVar2 = Live_GetMostRestrictiveVoiceCommunicationSetting();
   }
   else {
-    iVar3 = CL_GetLocalClientSignInState(param_1);
+    iVar3 = CL_GetLocalClientSignInState(controllerIndex);
     if (iVar3 == 0) {
       vVar2 = Live_GetMostRestrictiveVoiceCommunicationSetting();
     }
     else {
-      if (7 < param_1) {
+      if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      vVar2 = ((byte)~xenonUserData.m_guardedUserData[(int)param_1].userPrivileges & 1) * 2;
+      vVar2 = ((byte)~xenonUserData.m_guardedUserData[(int)controllerIndex].userPrivileges & 1) * 2;
     }
   }
-  if (7 < param_1) {
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  xenonUserData.m_guardedUserData[(int)param_1].voiceCommunicationSetting = vVar2;
-  if (7 < param_1) {
+  xenonUserData.m_guardedUserData[(int)controllerIndex].voiceCommunicationSetting = vVar2;
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd6c,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  iVar3 = CL_GetLocalClientSignInState(param_1);
+  iVar3 = CL_GetLocalClientSignInState(controllerIndex);
   if (iVar3 == 2) {
-    bVar1 = Live_UserIsGuest(param_1);
+    bVar1 = Live_UserIsGuest(controllerIndex);
     if (!bVar1) {
-      bVar1 = Live_IsUserSignedInToDemonware(param_1);
+      bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
       if (bVar1) {
-        bVar1 = LiveStorage_CS_IsInited(param_1);
+        bVar1 = LiveStorage_CS_IsInited(controllerIndex);
         if (!bVar1) {
-          LiveStorage_CS_Init(param_1);
+          LiveStorage_CS_Init(controllerIndex);
         }
       }
     }
   }
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(controllerIndex);
   if (!bVar1) {
-    Content_UpdateEnumerateIfNeeded(param_1);
+    Content_UpdateEnumerateIfNeeded(controllerIndex);
   }
   return;
 }
@@ -16405,8 +16446,8 @@ void __cdecl Durango_RESTFrame(void)
   bool bVar2;
   int iVar3;
   int iVar4;
-  RESTTask *pRVar5;
-  uint uVar6;
+  RESTTask *pTask;
+  uint TaskIndex;
   RESTTaskCreateResult RStack_88;
   RESTTaskCreateRequest RStack_78;
   
@@ -16418,85 +16459,85 @@ void __cdecl Durango_RESTFrame(void)
                        "((Sys_IsMainThread() == true) || (Sys_IsServerThread() == true))","%s");
   }
   iVar3 = Sys_Milliseconds();
-  uVar6 = 0;
+  TaskIndex = 0;
   do {
-    pRVar5 = GetTaskByIndexAndThreadID(uVar6);
-    if (pRVar5->isInApplicationCallback == true) {
-      iVar4 = HttpRequest::IsFinished(pRVar5->pPlatformTransaction);
+    pTask = GetTaskByIndexAndThreadID(TaskIndex);
+    if (pTask->isInApplicationCallback == true) {
+      iVar4 = HttpRequest::IsFinished(pTask->pPlatformTransaction);
       if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\restrequestmgr.cpp"
                            ,0x1c4,ASSERT_TYPE_ASSERT,"(pTask->pPlatformTransaction->IsFinished())",
                            "%s");
       }
-      RESTCleanupTask(pRVar5);
+      RESTCleanupTask(pTask);
     }
-    switch(pRVar5->RequestState) {
+    switch(pTask->RequestState) {
     case REST_TASK_RESULT_SUCCESS:
 switchD_14144a3a1_caseD_1:
-      RESTIssueUserCallback(pRVar5);
+      RESTIssueUserCallback(pTask);
 LAB_14144a4c7:
-      RESTCleanupTask(pRVar5);
+      RESTCleanupTask(pTask);
       break;
     case REST_TASK_RESULT_PENDING:
-      iVar4 = HttpRequest::IsFinished(pRVar5->pPlatformTransaction);
+      iVar4 = HttpRequest::IsFinished(pTask->pPlatformTransaction);
       if (iVar4 == 0) {
-        if ((pRVar5->TimeoutTime != 0) && (pRVar5->TimeoutTime < iVar3)) goto LAB_14144a4df;
+        if ((pTask->TimeoutTime != 0) && (pTask->TimeoutTime < iVar3)) goto LAB_14144a4df;
       }
       else {
-        uVar1 = ((pRVar5->pPlatformTransaction->m_pHttpCallback).ptr_)->m_httpStatus;
-        pRVar5->HttpStatusCode = uVar1;
+        uVar1 = ((pTask->pPlatformTransaction->m_pHttpCallback).ptr_)->m_httpStatus;
+        pTask->HttpStatusCode = uVar1;
         if (uVar1 < 200) {
 LAB_14144a41b:
-          pRVar5->RequestState = REST_TASK_RESULT_HTTP_ERROR;
-          pRVar5->ErrorCode = uVar1;
+          pTask->RequestState = REST_TASK_RESULT_HTTP_ERROR;
+          pTask->ErrorCode = uVar1;
           Com_PrintError(0x19,"REST task id [%d] encountered HTTP ERROR %d\n");
         }
         else if ((uVar1 < 0xcb) || (uVar1 == 0xcc)) {
-          pRVar5->RequestState = REST_TASK_RESULT_SUCCESS;
-          pRVar5->ErrorCode = 0;
+          pTask->RequestState = REST_TASK_RESULT_SUCCESS;
+          pTask->ErrorCode = 0;
         }
         else {
           if (uVar1 != 0x191) goto LAB_14144a41b;
-          pRVar5->RequestState = REST_TASK_RESULT_AUTH_FAILED_ERROR;
-          pRVar5->ErrorCode = 0x191;
+          pTask->RequestState = REST_TASK_RESULT_AUTH_FAILED_ERROR;
+          pTask->ErrorCode = 0x191;
           Com_PrintError(0x19,"REST task id [%d] encountered HTTP AUTH ERROR %d (retry count %d)\n")
           ;
         }
-        pRVar5->TaskCompleteTime = iVar3;
+        pTask->TaskCompleteTime = iVar3;
         Com_Printf(0x19,"REST task id [%d] finished in %d milliseconds\n");
       }
       break;
     case REST_TASK_RESULT_CANCELED:
     case REST_TASK_RESULT_TIMED_OUT:
-      iVar4 = HttpRequest::IsFinished(pRVar5->pPlatformTransaction);
+      iVar4 = HttpRequest::IsFinished(pTask->pPlatformTransaction);
       if (iVar4 != 0) {
-        if (pRVar5->SuppressCallbackOnCancel == false) goto switchD_14144a3a1_caseD_1;
+        if (pTask->SuppressCallbackOnCancel == false) goto switchD_14144a3a1_caseD_1;
         goto LAB_14144a4c7;
       }
       break;
     case REST_TASK_RESULT_AUTH_FAILED_ERROR:
-      if (pRVar5->RetryCount == 0) {
+      if (pTask->RetryCount == 0) {
         iVar4 = Sys_Milliseconds();
-        pRVar5->RequestState = REST_TASK_RESULT_AWAITING_RETRY;
-        pRVar5->retryTime = iVar4 + 1000;
+        pTask->RequestState = REST_TASK_RESULT_AWAITING_RETRY;
+        pTask->retryTime = iVar4 + 1000;
       }
       break;
     case REST_TASK_RESULT_MEMORY_ERROR:
 switchD_14144a3a1_caseD_7:
-      pRVar5->retryLimit = 0;
+      pTask->retryLimit = 0;
     case REST_TASK_RESULT_HTTP_ERROR:
     case REST_TASK_RESULT_PLATFORM_ERROR:
-      RESTHandleError(pRVar5);
+      RESTHandleError(pTask);
       break;
     case REST_TASK_RESULT_AWAITING_RETRY:
-      if ((pRVar5->TimeoutTime == 0) || (iVar3 <= pRVar5->TimeoutTime)) {
-        if (pRVar5->retryTime <= iVar3) {
-          RStack_78.pRequestBodyData = pRVar5->pRequestBodyData;
-          RStack_78.RESTurl = pRVar5->RESTurl;
-          pRVar5->RetryCount = pRVar5->RetryCount + 1;
-          RStack_78.RESTverb = pRVar5->RESTverb;
-          RStack_78.RequestBodyDataLength = pRVar5->RequestBodyDataLength;
+      if ((pTask->TimeoutTime == 0) || (iVar3 <= pTask->TimeoutTime)) {
+        if (pTask->retryTime <= iVar3) {
+          RStack_78.pRequestBodyData = pTask->pRequestBodyData;
+          RStack_78.RESTurl = pTask->RESTurl;
+          pTask->RetryCount = pTask->RetryCount + 1;
+          RStack_78.RESTverb = pTask->RESTverb;
+          RStack_78.RequestBodyDataLength = pTask->RequestBodyDataLength;
           RStack_78.SuppressCallbackOnCancel = false;
           RStack_78._21_3_ = 0;
           RStack_78.Callback._0_4_ = 0;
@@ -16520,21 +16561,21 @@ switchD_14144a3a1_caseD_7:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\restrequestmgr.cpp"
                                ,0xe8,ASSERT_TYPE_ASSERT,"(Request.RESTverb)","%s");
           }
-          RStack_78.Callback._0_4_ = SUB84(pRVar5->UserCallback,0);
-          RStack_78.Callback._4_4_ = (undefined4)((ulonglong)pRVar5->UserCallback >> 0x20);
+          RStack_78.Callback._0_4_ = SUB84(pTask->UserCallback,0);
+          RStack_78.Callback._4_4_ = (undefined4)((ulonglong)pTask->UserCallback >> 0x20);
           RStack_78._21_3_ = 0;
-          RStack_78.SuppressCallbackOnCancel = pRVar5->SuppressCallbackOnCancel;
-          RStack_78.pApplicationData._0_4_ = SUB84(pRVar5->pApplicationData,0);
+          RStack_78.SuppressCallbackOnCancel = pTask->SuppressCallbackOnCancel;
+          RStack_78.pApplicationData._0_4_ = SUB84(pTask->pApplicationData,0);
           RStack_78.pApplicationData._4_4_ =
-               (undefined4)((ulonglong)pRVar5->pApplicationData >> 0x20);
-          RStack_78.pAppDataBuffer._0_4_ = SUB84(pRVar5->pAppDataBuffer,0);
-          RStack_78.pAppDataBuffer._4_4_ = (undefined4)((ulonglong)pRVar5->pAppDataBuffer >> 0x20);
-          RStack_78.AppDataMaxByteLength._0_4_ = (undefined4)pRVar5->AppDataMaxByteLength;
-          RStack_78.AppDataMaxByteLength._4_4_ = (undefined4)(pRVar5->AppDataMaxByteLength >> 0x20);
-          RStack_78.TimeoutInMS = pRVar5->TimeoutTime - iVar3;
-          pRVar5->RequestState = REST_TASK_RESULT_PENDING;
+               (undefined4)((ulonglong)pTask->pApplicationData >> 0x20);
+          RStack_78.pAppDataBuffer._0_4_ = SUB84(pTask->pAppDataBuffer,0);
+          RStack_78.pAppDataBuffer._4_4_ = (undefined4)((ulonglong)pTask->pAppDataBuffer >> 0x20);
+          RStack_78.AppDataMaxByteLength._0_4_ = (undefined4)pTask->AppDataMaxByteLength;
+          RStack_78.AppDataMaxByteLength._4_4_ = (undefined4)(pTask->AppDataMaxByteLength >> 0x20);
+          RStack_78.TimeoutInMS = pTask->TimeoutTime - iVar3;
+          pTask->RequestState = REST_TASK_RESULT_PENDING;
           bVar2 = RESTPrepareTaskForRequest
-                            ((int)pRVar5->ControllerIndex,pRVar5,&RStack_78,&RStack_88,true);
+                            ((int)pTask->ControllerIndex,pTask,&RStack_78,&RStack_88,true);
           if (!bVar2) goto switchD_14144a3a1_caseD_7;
           Com_Printf(0x19,"REST task id [%d] is being retried (retry count %d)\n");
         }
@@ -16545,12 +16586,12 @@ LAB_14144a4df:
                        "REST task id [%d] timed out after %d milliseconds, canceling platform task\n"
                       );
         Com_Printf(0x19,"REST task id [%d] being canceled switching to state %d\n");
-        pRVar5->RequestState = REST_TASK_RESULT_TIMED_OUT;
-        HttpRequest::CancelTransaction(pRVar5->pPlatformTransaction);
+        pTask->RequestState = REST_TASK_RESULT_TIMED_OUT;
+        HttpRequest::CancelTransaction(pTask->pPlatformTransaction);
       }
     }
-    uVar6 = uVar6 + 1;
-    if (0x1f < (int)uVar6) {
+    TaskIndex = TaskIndex + 1;
+    if (0x1f < (int)TaskIndex) {
       return;
     }
   } while( true );
@@ -16559,7 +16600,7 @@ LAB_14144a4df:
 
 // 1428744C0  Plat_OnlineServicesFence_Activate  (xb3/xb3_live.cpp:4192)
 
-void __cdecl Plat_OnlineServicesFence_Activate(int param_1)
+void __cdecl Plat_OnlineServicesFence_Activate(int controllerIndex)
 
 {
   return;
@@ -16657,33 +16698,33 @@ void __cdecl Live_CheckForSignoutStatusChanges(void)
 {
   User *pUVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  User *pUVar4;
-  XboxLiveContext **ppXVar5;
-  uint uVar6;
+  LocalClientNum_t localClientNum;
+  User *pUVar3;
+  XboxLiveContext **ppXVar4;
+  uint controllerIndex;
   char local_res8 [8];
   char local_res10 [8];
   User *local_res18;
   User *local_res20;
   
   Com_Printf(0x10,"Live_CheckForSignoutStatusChanges\n");
-  uVar6 = 0;
-  ppXVar5 = &xenonUserData.m_guardedUserData[0].xboxLiveContext;
+  controllerIndex = 0;
+  ppXVar4 = &xenonUserData.m_guardedUserData[0].xboxLiveContext;
   do {
-    if (7 < uVar6) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    if (((XenonUserData *)(ppXVar5 + -0x1d))->signinState < 1) {
-      if (7 < uVar6) {
+    if (((XenonUserData *)(ppXVar4 + -0x1d))->signinState < 1) {
+      if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      if (*ppXVar5 != (XboxLiveContext *)0x0) {
+      if (*ppXVar4 != (XboxLiveContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x109d,
                            ASSERT_TYPE_ASSERT,
@@ -16691,26 +16732,26 @@ void __cdecl Live_CheckForSignoutStatusChanges(void)
       }
     }
     else {
-      if (7 < uVar6) {
+      if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      pUVar4 = Users_GetUserByPlatformId((ulong64)ppXVar5[-6]);
-      local_res18 = pUVar4;
-      pUVar1 = pUVar4;
-      if (pUVar4 == (User *)0x0) {
+      pUVar3 = Users_GetUserByPlatformId((ulong64)ppXVar4[-6]);
+      local_res18 = pUVar3;
+      pUVar1 = pUVar3;
+      if (pUVar3 == (User *)0x0) {
 LAB_142865a07:
         local_res20 = pUVar1;
-        LVar3 = CL_Mgr_GetClientFromController(uVar6);
-        Live_CheckNotifications_SignInChanged(LVar3,-1,uVar6,true);
+        localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+        Live_CheckNotifications_SignInChanged(localClientNum,-1,controllerIndex,true);
       }
       else {
-        (**(code **)(*(longlong *)pUVar4 + 8))(pUVar4);
-        local_res20 = pUVar4;
-        (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
-        iVar2 = (**(code **)(*(longlong *)pUVar4 + 0x58))(pUVar4,local_res8);
+        (**(code **)(*(longlong *)pUVar3 + 8))(pUVar3);
+        local_res20 = pUVar3;
+        (**(code **)(*(longlong *)pUVar3 + 0x10))(pUVar3);
+        iVar2 = (**(code **)(*(longlong *)pUVar3 + 0x58))(pUVar3,local_res8);
         if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar2);
@@ -16722,7 +16763,7 @@ LAB_142865a07:
                    "Live_GetSigninStateForUserFromSystem: thisUser->OnlineState %d (0 = Unknown,1 = Offline, 2 = Online)\n"
                   );
         Windows::Xbox::System::User::OnlineState::get();
-        iVar2 = (**(code **)(*(longlong *)pUVar4 + 0x58))(pUVar4,local_res10);
+        iVar2 = (**(code **)(*(longlong *)pUVar3 + 0x58))(pUVar3,local_res10);
         if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar2);
@@ -16739,26 +16780,26 @@ LAB_142865a07:
                    "Live_GetSigninStateForUserFromSystem: thisUser->OnlineState %d (0 = Unknown,1 = Offline, 2 = Online)\n"
                   );
         Windows::Xbox::System::User::OnlineState::get();
-        if (7 < uVar6) {
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        if (*ppXVar5 == (XboxLiveContext *)0x0) {
+        if (*ppXVar4 == (XboxLiveContext *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x1098,
                              ASSERT_TYPE_ASSERT,
                              "(xenonUserData[controllerIndex].xboxLiveContext != nullptr)","%s");
         }
       }
-      if (pUVar4 != (User *)0x0) {
-        (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
+      if (pUVar3 != (User *)0x0) {
+        (**(code **)(*(longlong *)pUVar3 + 0x10))(pUVar3);
       }
     }
-    uVar6 = uVar6 + 1;
-    ppXVar5 = ppXVar5 + 0x20;
-    if (7 < (int)uVar6) {
+    controllerIndex = controllerIndex + 1;
+    ppXVar4 = ppXVar4 + 0x20;
+    if (7 < (int)controllerIndex) {
       return;
     }
   } while( true );
@@ -16773,78 +16814,79 @@ void __cdecl Live_CheckForSigninStatusChanges(void)
 
 {
   User *pUVar1;
+  int userIndexTriggered;
   int iVar2;
-  int iVar3;
-  UserOnlineState UVar4;
-  LocalClientNum_t LVar5;
-  User *pUVar6;
-  XenonUserDataWrapper *pXVar7;
-  uint uVar8;
+  UserOnlineState UVar3;
+  LocalClientNum_t localClientNum;
+  User *userToFind;
+  XenonUserDataWrapper *pXVar4;
+  uint controllerIndex;
   char local_res8 [8];
   User *local_res10;
   User *local_res18;
   
   Com_Printf(0x10,"Live_CheckForSigninStatusChanges\n");
-  uVar8 = 0;
-  pXVar7 = &xenonUserData;
+  controllerIndex = 0;
+  pXVar4 = &xenonUserData;
   do {
-    if (7 < uVar8) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    if (((XenonUserData *)&pXVar7->m_guardedUserData[0].signinState)->signinState == 1) {
-      if (7 < uVar8) {
+    if (((XenonUserData *)&pXVar4->m_guardedUserData[0].signinState)->signinState == 1) {
+      if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      pUVar6 = Users_GetUserByPlatformId(pXVar7->m_guardedUserData[0].platformId);
-      local_res10 = pUVar6;
-      pUVar1 = pUVar6;
-      if (pUVar6 != (User *)0x0) {
-        (**(code **)(*(longlong *)pUVar6 + 8))(pUVar6);
-        local_res18 = pUVar6;
-        (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
+      userToFind = Users_GetUserByPlatformId(pXVar4->m_guardedUserData[0].platformId);
+      local_res10 = userToFind;
+      pUVar1 = userToFind;
+      if (userToFind != (User *)0x0) {
+        (**(code **)(*(longlong *)userToFind + 8))(userToFind);
+        local_res18 = userToFind;
+        (**(code **)(*(longlong *)userToFind + 0x10))(userToFind);
         pUVar1 = local_res18;
       }
       local_res18 = pUVar1;
-      iVar2 = Users_GetIndex(pUVar6);
-      iVar3 = (**(code **)(*(longlong *)pUVar6 + 0x58))(pUVar6,local_res8);
-      if (iVar3 < 0) {
+      userIndexTriggered = Users_GetIndex(userToFind);
+      iVar2 = (**(code **)(*(longlong *)userToFind + 0x58))(userToFind,local_res8);
+      if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar3);
+        __abi_WinRTraiseException(iVar2);
       }
       if (local_res8[0] == '\0') {
-        iVar3 = 0;
+        iVar2 = 0;
       }
       else {
         Windows::Xbox::System::User::OnlineState::get();
         Com_Printf(0x19,
                    "Live_GetSigninStateForUserFromSystem: thisUser->OnlineState %d (0 = Unknown,1 = Offline, 2 = Online)\n"
                   );
-        UVar4 = Windows::Xbox::System::User::OnlineState::get();
-        iVar3 = (UVar4 == Online) + 1;
+        UVar3 = Windows::Xbox::System::User::OnlineState::get();
+        iVar2 = (UVar3 == Online) + 1;
       }
-      if (7 < uVar8) {
+      if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      if (((XenonUserData *)&pXVar7->m_guardedUserData[0].signinState)->signinState < iVar3) {
-        LVar5 = CL_Mgr_GetClientFromController(uVar8);
-        Live_CheckNotifications_SignInChanged(LVar5,iVar2,uVar8,false);
+      if (((XenonUserData *)&pXVar4->m_guardedUserData[0].signinState)->signinState < iVar2) {
+        localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+        Live_CheckNotifications_SignInChanged
+                  (localClientNum,userIndexTriggered,controllerIndex,false);
       }
-      if (pUVar6 != (User *)0x0) {
-        (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
+      if (userToFind != (User *)0x0) {
+        (**(code **)(*(longlong *)userToFind + 0x10))(userToFind);
       }
     }
-    uVar8 = uVar8 + 1;
-    pXVar7 = (XenonUserDataWrapper *)((longlong)pXVar7 + 0x100);
-    if (7 < (int)uVar8) {
+    controllerIndex = controllerIndex + 1;
+    pXVar4 = (XenonUserDataWrapper *)((longlong)pXVar4 + 0x100);
+    if (7 < (int)controllerIndex) {
       return;
     }
   } while( true );
@@ -16923,44 +16965,44 @@ void __cdecl Live_CheckForContentChanges(void)
   bool bVar1;
   Online_Loot *this;
   Online_Commerce *pOVar2;
-  uint uVar3;
-  XenonUserDataWrapper *pXVar4;
-  longlong lVar5;
+  uint controllerIndex;
+  XenonUserDataWrapper *pXVar3;
+  longlong lVar4;
   
   Com_Printf(0x10,"Live_CheckForContentChanges\n");
-  uVar3 = 0;
-  pXVar4 = &xenonUserData;
-  lVar5 = 0;
+  controllerIndex = 0;
+  pXVar3 = &xenonUserData;
+  lVar4 = 0;
   do {
-    if (7 < uVar3) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    if (0 < ((XenonUserData *)&pXVar4->m_guardedUserData[0].signinState)->signinState) {
-      Content_FindContentPacks(uVar3);
+    if (0 < ((XenonUserData *)&pXVar3->m_guardedUserData[0].signinState)->signinState) {
+      Content_FindContentPacks(controllerIndex);
       this = Online_Loot::GetInstance();
-      bVar1 = Online_Loot::HasInventory(this,uVar3);
+      bVar1 = Online_Loot::HasInventory(this,controllerIndex);
       if (bVar1) {
         pOVar2 = Online_Commerce::GetInstance();
-        if (*(int *)(pOVar2->m_storeEntitlements[0].entitlement[0].productLabel + lVar5 + -0x10) !=
+        if (*(int *)(pOVar2->m_storeEntitlements[0].entitlement[0].productLabel + lVar4 + -0x10) !=
             1) {
           pOVar2 = Online_Commerce::GetInstance();
-          if (*(int *)(pOVar2->m_storeEntitlements[0].entitlement[0].productLabel + lVar5 + -0x10)
+          if (*(int *)(pOVar2->m_storeEntitlements[0].entitlement[0].productLabel + lVar4 + -0x10)
               != 2) {
             pOVar2 = Online_Commerce::GetInstance();
-            Online_Commerce::ResetStoreEntitlements(pOVar2,uVar3,false);
+            Online_Commerce::ResetStoreEntitlements(pOVar2,controllerIndex,false);
             pOVar2 = Online_Commerce::GetInstance();
-            Online_Commerce::GetEntitlements(pOVar2,uVar3);
+            Online_Commerce::GetEntitlements(pOVar2,controllerIndex);
           }
         }
       }
     }
-    uVar3 = uVar3 + 1;
-    pXVar4 = (XenonUserDataWrapper *)((longlong)pXVar4 + 0x100);
-    lVar5 = lVar5 + 0xb4c;
-  } while ((int)uVar3 < 8);
+    controllerIndex = controllerIndex + 1;
+    pXVar3 = (XenonUserDataWrapper *)((longlong)pXVar3 + 0x100);
+    lVar4 = lVar4 + 0xb4c;
+  } while ((int)controllerIndex < 8);
   return;
 }
 
@@ -16978,39 +17020,39 @@ void __cdecl Live_MultiplayerRoundStartNotify(void)
   bool bVar1;
   int iVar2;
   XUID *pXVar3;
-  uint uVar4;
+  uint controllerIndex;
   XUID *this;
+  XUID *pXVar4;
   XUID *pXVar5;
-  XUID *pXVar6;
   XUID *this_00;
   XUID local_res8;
   XUID local_res10;
   
   XUID::XUID(&local_res8);
-  pXVar6 = &xenonUserData.m_guardedUserData[0].xuid;
-  uVar4 = 0;
-  pXVar5 = &s_cachedInviteUserInfo[0].xuid;
+  pXVar5 = &xenonUserData.m_guardedUserData[0].xuid;
+  controllerIndex = 0;
+  pXVar4 = &s_cachedInviteUserInfo[0].xuid;
   this = &xenonUserData.m_guardedUserData[0].xuid;
   this_00 = &s_cachedInviteUserInfo[0].xuid;
   do {
-    if (7 < uVar4) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd73,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    iVar2 = CL_GetLocalClientSignInState(uVar4);
+    iVar2 = CL_GetLocalClientSignInState(controllerIndex);
     if (0 < iVar2) {
-      if (7 < uVar4) {
+      if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xa72,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      bVar1 = Live_IsSignedIn(uVar4);
+      bVar1 = Live_IsSignedIn(controllerIndex);
       if (bVar1) {
 LAB_14286ca0a:
-        if (7 < uVar4) {
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
@@ -17023,8 +17065,8 @@ LAB_14286ca0a:
                              ASSERT_TYPE_ASSERT,"(xenonUserData[controllerIndex].xuid.IsValid())",
                              "%s");
         }
-        pXVar3 = pXVar6;
-        if (7 < uVar4) {
+        pXVar3 = pXVar5;
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
@@ -17033,7 +17075,7 @@ LAB_14286ca0a:
       }
       else {
         bVar1 = XUID::IsValid(this_00);
-        pXVar3 = pXVar5;
+        pXVar3 = pXVar4;
         if (!bVar1) {
           OnlineErrorManager::SetLastRecordedErrorCode
                     (&g_onlineMgr.m_errorManager,PLATFORM_XB3_GETXUID_NOT_SIGNED_IN,(char *)0x0);
@@ -17045,15 +17087,15 @@ LAB_14286ca0a:
       XUID::operator=(&local_res8,&local_res10);
       iVar2 = Party_FindMemberByXUID(&g_partyData,local_res8);
       if (iVar2 != -1) {
-        XB3GameEvent_MultiplayerRoundStart(uVar4);
+        XB3GameEvent_MultiplayerRoundStart(controllerIndex);
       }
     }
-    uVar4 = uVar4 + 1;
+    controllerIndex = controllerIndex + 1;
     this_00 = this_00 + 2;
     this = this + 0x20;
-    pXVar5 = pXVar5 + 2;
-    pXVar6 = pXVar6 + 0x20;
-    if (7 < (int)uVar4) {
+    pXVar4 = pXVar4 + 2;
+    pXVar5 = pXVar5 + 0x20;
+    if (7 < (int)controllerIndex) {
       return;
     }
   } while( true );
@@ -17064,7 +17106,7 @@ LAB_14286ca0a:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_UpdateActiveLocalGameClient(LocalClientNum_t param_1)
+void __cdecl Live_UpdateActiveLocalGameClient(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -17081,32 +17123,32 @@ void __cdecl Live_CheckForSigninUpgradesPeriodicallyAfterNetworkStatusChange(voi
 {
   int iVar1;
   int iVar2;
-  uint uVar3;
+  uint controllerIndex;
   
   iVar1 = Sys_Milliseconds();
   if (s_checkForSigninStateChangesTimer != 0) {
-    uVar3 = 0;
+    controllerIndex = 0;
     if (30000 < iVar1 - s_checkForSigninStateChangesTimer) {
       s_checkForSigninStateChangesTimer = 0;
       s_lastSigninStateCheckTimer = 0;
       return;
     }
     do {
-      if (7 < uVar3) {
+      if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd73,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      iVar2 = CL_GetLocalClientSignInState(uVar3);
+      iVar2 = CL_GetLocalClientSignInState(controllerIndex);
       if (0 < iVar2) {
-        if (7 < uVar3) {
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd6c,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        iVar2 = CL_GetLocalClientSignInState(uVar3);
+        iVar2 = CL_GetLocalClientSignInState(controllerIndex);
         if (iVar2 != 2) {
           if (iVar1 - s_lastSigninStateCheckTimer < 1000) {
             return;
@@ -17118,8 +17160,8 @@ void __cdecl Live_CheckForSigninUpgradesPeriodicallyAfterNetworkStatusChange(voi
           return;
         }
       }
-      uVar3 = uVar3 + 1;
-    } while ((int)uVar3 < 8);
+      controllerIndex = controllerIndex + 1;
+    } while ((int)controllerIndex < 8);
   }
   return;
 }
@@ -17166,7 +17208,7 @@ void __cdecl Live_CheckForSigninUpgradesPeriodicallyAfterNetworkStatusChange(voi
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl Live_Frame(int param_1)
+void __cdecl Live_Frame(int msec)
 
 {
   dvar_t *pdVar1;
@@ -17175,24 +17217,24 @@ void __cdecl Live_Frame(int param_1)
   int iVar4;
   int iVar5;
   int iVar6;
-  long lVar7;
-  uint uVar8;
+  long __hrArg;
+  uint uVar7;
   Online_Loot *this;
-  Online_Commerce *pOVar9;
-  String *pSVar10;
+  Online_Commerce *pOVar8;
+  String *string;
   TaskManager *this_00;
-  PartyData *pPVar11;
-  Online_Error_CAT_PLATFORM_t OVar12;
-  char *pcVar13;
-  LocalClientNum_t LVar14;
-  ulonglong uVar15;
-  int *piVar16;
-  LocalClientNum_t LVar17;
-  uint uVar18;
-  ulonglong uVar19;
-  overlappedTask *poVar20;
-  XenonUserDataWrapper *pXVar21;
-  longlong lVar22;
+  PartyData *party;
+  Online_Error_CAT_PLATFORM_t errorCode;
+  char *msg;
+  LocalClientNum_t LVar9;
+  ulonglong uVar10;
+  int *piVar11;
+  LocalClientNum_t controllerIndex;
+  uint uVar12;
+  ulonglong uVar13;
+  overlappedTask *task;
+  XenonUserDataWrapper *pXVar14;
+  longlong lVar15;
   char local_res10;
   longlong *local_res18;
   undefined8 local_res20;
@@ -17201,25 +17243,25 @@ void __cdecl Live_Frame(int param_1)
   iVar4 = Sys_Milliseconds();
   Profile_Begin(0x326);
   bVar3 = false;
-  uVar15 = 0;
+  uVar10 = 0;
   if ((xb3_dw_disconnect_test->current).enabled != false) {
-    uVar19 = uVar15;
+    uVar13 = uVar10;
     do {
-      bVar2 = Live_IsConnectedToDemonware((int)uVar19);
+      bVar2 = Live_IsConnectedToDemonware((int)uVar13);
       if (bVar2) {
         bVar3 = true;
       }
-      uVar18 = (int)uVar19 + 1;
-      uVar19 = (ulonglong)uVar18;
-    } while ((int)uVar18 < 8);
+      uVar12 = (int)uVar13 + 1;
+      uVar13 = (ulonglong)uVar12;
+    } while ((int)uVar12 < 8);
     if ((bVar3) &&
-       ((iVar5 = Sys_Milliseconds(), uVar19 = uVar15, g_NextDisconnectTime < 1 ||
+       ((iVar5 = Sys_Milliseconds(), uVar13 = uVar10, g_NextDisconnectTime < 1 ||
         (g_NextDisconnectTime <= iVar5)))) {
       do {
-        Live_DisconnectFromWebServices((int)uVar19);
-        uVar18 = (int)uVar19 + 1;
-        uVar19 = (ulonglong)uVar18;
-      } while ((int)uVar18 < 8);
+        Live_DisconnectFromWebServices((int)uVar13);
+        uVar12 = (int)uVar13 + 1;
+        uVar13 = (ulonglong)uVar12;
+      } while ((int)uVar12 < 8);
       iVar6 = I_irand(0,20000);
       g_DisconnectEndTime = iVar6 + iVar5;
       iVar5 = I_irand(0,40000);
@@ -17245,39 +17287,39 @@ void __cdecl Live_Frame(int param_1)
     Dvar_CheckFrontendServerThread(DVARINT_xb3_content_change_cooldown);
     s_checkForContentChangesTime = (pdVar1->current).integer + iVar4;
     Com_Printf(0x10,"Live_CheckForContentChanges\n");
-    pXVar21 = &xenonUserData;
-    uVar19 = uVar15;
+    pXVar14 = &xenonUserData;
+    uVar13 = uVar10;
     do {
-      uVar18 = (uint)uVar15;
-      if (7 < uVar18) {
+      uVar12 = (uint)uVar10;
+      if (7 < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      if (0 < ((XenonUserData *)&pXVar21->m_guardedUserData[0].signinState)->signinState) {
-        Content_FindContentPacks(uVar18);
+      if (0 < ((XenonUserData *)&pXVar14->m_guardedUserData[0].signinState)->signinState) {
+        Content_FindContentPacks(uVar12);
         this = Online_Loot::GetInstance();
-        bVar3 = Online_Loot::HasInventory(this,uVar18);
+        bVar3 = Online_Loot::HasInventory(this,uVar12);
         if (((bVar3) &&
-            (pOVar9 = Online_Commerce::GetInstance(),
-            *(int *)(pOVar9->m_storeEntitlements[0].entitlement[0].productLabel + (uVar19 - 0x10))
+            (pOVar8 = Online_Commerce::GetInstance(),
+            *(int *)(pOVar8->m_storeEntitlements[0].entitlement[0].productLabel + (uVar13 - 0x10))
             != 1)) &&
-           (pOVar9 = Online_Commerce::GetInstance(),
-           *(int *)(pOVar9->m_storeEntitlements[0].entitlement[0].productLabel + (uVar19 - 0x10)) !=
+           (pOVar8 = Online_Commerce::GetInstance(),
+           *(int *)(pOVar8->m_storeEntitlements[0].entitlement[0].productLabel + (uVar13 - 0x10)) !=
            2)) {
-          pOVar9 = Online_Commerce::GetInstance();
-          Online_Commerce::ResetStoreEntitlements(pOVar9,uVar18,false);
-          pOVar9 = Online_Commerce::GetInstance();
-          Online_Commerce::GetEntitlements(pOVar9,uVar18);
+          pOVar8 = Online_Commerce::GetInstance();
+          Online_Commerce::ResetStoreEntitlements(pOVar8,uVar12,false);
+          pOVar8 = Online_Commerce::GetInstance();
+          Online_Commerce::GetEntitlements(pOVar8,uVar12);
         }
       }
-      uVar15 = (ulonglong)(uVar18 + 1);
-      pXVar21 = (XenonUserDataWrapper *)((longlong)pXVar21 + 0x100);
-      uVar19 = uVar19 + 0xb4c;
-    } while ((int)(uVar18 + 1) < 8);
+      uVar10 = (ulonglong)(uVar12 + 1);
+      pXVar14 = (XenonUserDataWrapper *)((longlong)pXVar14 + 0x100);
+      uVar13 = uVar13 + 0xb4c;
+    } while ((int)(uVar12 + 1) < 8);
   }
-  LVar17 = LOCAL_CLIENT_0;
+  controllerIndex = LOCAL_CLIENT_0;
   if (s_networkStatusImproved != false) {
     s_networkStatusImproved = false;
     s_checkForSigninStatusChanges = true;
@@ -17285,24 +17327,24 @@ void __cdecl Live_Frame(int param_1)
   }
   iVar5 = Sys_Milliseconds();
   if (s_checkForSigninStateChangesTimer != 0) {
-    LVar14 = LVar17;
+    LVar9 = controllerIndex;
     if (iVar5 - s_checkForSigninStateChangesTimer < 0x7531) {
       do {
-        if (7 < LVar14) {
+        if (7 < LVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd73,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        iVar6 = CL_GetLocalClientSignInState(LVar14);
+        iVar6 = CL_GetLocalClientSignInState(LVar9);
         if (0 < iVar6) {
-          if (7 < LVar14) {
+          if (7 < LVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd6c,
                                ASSERT_TYPE_ASSERT,
                                "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
           }
-          iVar6 = CL_GetLocalClientSignInState(LVar14);
+          iVar6 = CL_GetLocalClientSignInState(LVar9);
           if (iVar6 != 2) {
             if (999 < iVar5 - s_lastSigninStateCheckTimer) {
               Com_Printf(0x10,
@@ -17314,8 +17356,8 @@ void __cdecl Live_Frame(int param_1)
             break;
           }
         }
-        LVar14 = LVar14 + LOCAL_CLIENT_1;
-      } while ((int)LVar14 < 8);
+        LVar9 = LVar9 + LOCAL_CLIENT_1;
+      } while ((int)LVar9 < 8);
     }
     else {
       s_checkForSigninStateChangesTimer = 0;
@@ -17349,12 +17391,12 @@ LAB_14286777d:
     local_48.__j = '\x17';
     local_48.__k = 0xe7;
     local_res18 = (longlong *)0x0;
-    lVar7 = __winRT::__getActivationFactoryByPCWSTR
-                      (L"Windows.Xbox.ApplicationModel.Core.CoreApplicationContext",&local_48,
-                       &local_res18);
-    if (lVar7 < 0) {
+    __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                        (L"Windows.Xbox.ApplicationModel.Core.CoreApplicationContext",&local_48,
+                         &local_res18);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(lVar7);
+      __abi_WinRTraiseException(__hrArg);
     }
     iVar4 = 0;
     iVar5 = (**(code **)(*local_res18 + 0x30))();
@@ -17439,8 +17481,8 @@ LAB_14286777d:
         }
         local_res10 = (char)iVar4;
         if (local_res10 != '\0') {
-          pSVar10 = Live_GamertagForUser(g_appContextRecommendedUser);
-          ConvertStringGamertagToDisplayableBuffer(pSVar10,s_firstUserGamertagAtStart,0x24);
+          string = Live_GamertagForUser(g_appContextRecommendedUser);
+          ConvertStringGamertagToDisplayableBuffer(string,s_firstUserGamertagAtStart,0x24);
           __Platform_WindowsDeleteString();
         }
       }
@@ -17450,15 +17492,15 @@ LAB_142867a08:
   _DAT_156442184 = iVar6;
   if ((s_showErrorDialogOnResume != false) ||
      ((s_markOnlineStatsForDiscard != false && (bVar3 = Com_FrontEnd_IsInFrontEnd(), bVar3)))) {
-    LVar14 = LVar17;
+    LVar9 = controllerIndex;
     if (s_markOnlineStatsForDiscard != false) {
       do {
-        bVar3 = LiveStorage_AreStatsFetched(LVar14,STATS_ONLINE);
+        bVar3 = LiveStorage_AreStatsFetched(LVar9,STATS_ONLINE);
         if (bVar3) {
-          LiveStorage_DiscardStats(LVar14,STATS_ONLINE);
+          LiveStorage_DiscardStats(LVar9,STATS_ONLINE);
         }
-        LVar14 = LVar14 + LOCAL_CLIENT_1;
-      } while ((int)LVar14 < 8);
+        LVar9 = LVar9 + LOCAL_CLIENT_1;
+      } while ((int)LVar9 < 8);
     }
     pdVar1 = DVARBOOL_onlinegame;
     s_showErrorDialogOnResume = false;
@@ -17469,19 +17511,19 @@ LAB_142867a08:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
-    OVar12 = PLATFORM_XB3_SUSPEND_ONLINE_GAME;
+    errorCode = PLATFORM_XB3_SUSPEND_ONLINE_GAME;
     if ((pdVar1->current).enabled == false) {
-      OVar12 = PLATFORM_XB3_SUSPEND_LOCAL_PLAY_GAME;
+      errorCode = PLATFORM_XB3_SUSPEND_LOCAL_PLAY_GAME;
     }
-    OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,OVar12,(char *)0x0);
+    OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,errorCode,(char *)0x0);
     if (s_showSystemlinkErrorMessageTypeOnResume == false) {
-      pcVar13 = "XBOXLIVE/LIVEERROR";
+      msg = "XBOXLIVE/LIVEERROR";
     }
     else {
       s_showSystemlinkErrorMessageTypeOnResume = false;
-      pcVar13 = "XBOXLIVE/LANSUSPEND";
+      msg = "XBOXLIVE/LANSUSPEND";
     }
-    Live_ThrowError(ERR_DROP,pcVar13);
+    Live_ThrowError(ERR_DROP,msg);
   }
   iVar4 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
   RESTRequest_UpdateAll();
@@ -17498,80 +17540,80 @@ LAB_142867a08:
   TaskBreaker_Update();
   Profile_Begin(0x32c);
   Sys_EnterCriticalSection(CRITSECT_LIVE);
-  piVar16 = &overlappedTasks.tasks[0].type;
-  poVar20 = overlappedTasks.tasks;
-  lVar22 = 0x20;
+  piVar11 = &overlappedTasks.tasks[0].type;
+  task = overlappedTasks.tasks;
+  lVar15 = 0x20;
   do {
-    if (*(bool *)(piVar16 + 1) != false) {
-      if (*piVar16 != 0) {
+    if (*(bool *)(piVar11 + 1) != false) {
+      if (*piVar11 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x1027,
                            ASSERT_TYPE_ASSERT,"","Unknown live task type %i\n");
       }
-      if (piVar16[-2] != TASK_COMPLETE) {
-        if (piVar16[-2] != TASK_ERROR) goto LAB_142867bfc;
+      if (piVar11[-2] != TASK_COMPLETE) {
+        if (piVar11[-2] != TASK_ERROR) goto LAB_142867bfc;
         Com_PrintError(0x10,"Error getting session for join.\n");
       }
-      TaskManager_ClearTask(poVar20);
+      TaskManager_ClearTask(task);
     }
 LAB_142867bfc:
-    poVar20 = poVar20 + 1;
-    piVar16 = piVar16 + 10;
-    lVar22 = lVar22 + -1;
-  } while (lVar22 != 0);
+    task = task + 1;
+    piVar11 = piVar11 + 10;
+    lVar15 = lVar15 + -1;
+  } while (lVar15 != 0);
   Sys_LeaveCriticalSection(CRITSECT_LIVE);
   Profile_EndInternal((double *)0x0);
   Live_CheckOngoingSessionTasks();
   Content_CheckOngoingSessionTasks();
-  LVar14 = LVar17;
+  LVar9 = controllerIndex;
   do {
-    bVar3 = CL_IsLocalClientActive(LVar14);
+    bVar3 = CL_IsLocalClientActive(LVar9);
     if (bVar3) {
-      uVar18 = CL_Mgr_GetControllerFromClient(LVar14);
-      bVar3 = Live_UserIsGuest(uVar18);
+      uVar12 = CL_Mgr_GetControllerFromClient(LVar9);
+      bVar3 = Live_UserIsGuest(uVar12);
       if (bVar3) {
-        bVar3 = Live_UserIsGuest(uVar18);
+        bVar3 = Live_UserIsGuest(uVar12);
         if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd19,
                              ASSERT_TYPE_ASSERT,"(Live_UserIsGuest( localControllerIndex ))","%s");
         }
-        uVar8 = Live_GetGuestUserSponsorControllerIndex(uVar18);
-        if (((int)uVar8 < 0) || (uVar8 == uVar18)) goto LAB_142867d00;
+        uVar7 = Live_GetGuestUserSponsorControllerIndex(uVar12);
+        if (((int)uVar7 < 0) || (uVar7 == uVar12)) goto LAB_142867d00;
       }
       Profile_Begin(0x327);
-      if (7 < uVar18) {
+      if (7 < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd6c,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      iVar5 = CL_GetLocalClientSignInState(uVar18);
+      iVar5 = CL_GetLocalClientSignInState(uVar12);
       if (iVar5 == 2) {
-        Voice_Update(uVar18);
+        Voice_Update(uVar12);
       }
-      bVar3 = Live_UserIsGuest(uVar18);
+      bVar3 = Live_UserIsGuest(uVar12);
       if (!bVar3) {
-        XB3GameEvent_Update(uVar18);
+        XB3GameEvent_Update(uVar12);
       }
       Profile_EndInternal((double *)0x0);
     }
 LAB_142867d00:
-    LVar14 = LVar14 + LOCAL_CLIENT_1;
-    if (1 < (int)LVar14) {
+    LVar9 = LVar9 + LOCAL_CLIENT_1;
+    if (1 < (int)LVar9) {
       do {
-        bVar3 = Live_IsSignedIn(LVar17);
+        bVar3 = Live_IsSignedIn(controllerIndex);
         if (bVar3) {
-          Live_SignedInControllerFrame(LVar17);
+          Live_SignedInControllerFrame(controllerIndex);
         }
-        LVar17 = LVar17 + LOCAL_CLIENT_1;
-      } while ((int)LVar17 < 8);
+        controllerIndex = controllerIndex + LOCAL_CLIENT_1;
+      } while ((int)controllerIndex < 8);
       Live_CheckPartyChatQuitTimer();
       LiveStorage_CheckOngoingSessionTasks();
       PartyAtomic_PartyJoinFrame();
-      pPVar11 = Lobby_GetPartyData();
-      Party_Frame(pPVar11,iVar4,param_1);
-      Party_Frame(&g_partyData,iVar4,param_1);
+      party = Lobby_GetPartyData();
+      Party_Frame(party,iVar4,msec);
+      Party_Frame(&g_partyData,iVar4,msec);
       LUI_DataBindingLobby_UpdateLobby();
       LUI_DataBindingMLG_UpdateMLG();
       Session_Frame();
@@ -17597,7 +17639,7 @@ LAB_142867d00:
         Live_CheckNetConnection();
       }
       XB3_Privacy_Frame();
-      LiveCommon_Frame(param_1,iVar4);
+      LiveCommon_Frame(msec,iVar4);
       Sys_ProfEndNamedEvent();
       Profile_EndInternal((double *)0x0);
       return;
@@ -17749,19 +17791,19 @@ void __cdecl Live_Shutdown(void)
 
 // 142866E50  Live_ContentRatingAllowed  (xb3/xb3_live.cpp:4743)
 
-int __cdecl Live_ContentRatingAllowed(int param_1,char **param_2)
+int __cdecl Live_ContentRatingAllowed(int controllerIndex,char **errorString)
 
 {
   bool bVar1;
   
-  if (param_2 == (char **)0x0) {
+  if (errorString == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x128a,
                        ASSERT_TYPE_ASSERT,"(errorString)","%s");
   }
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (!bVar1) {
-    *param_2 = "XBOXLIVE/MPNOTALLOWED";
+    *errorString = "XBOXLIVE/MPNOTALLOWED";
   }
   return (int)bVar1;
 }
@@ -17769,30 +17811,31 @@ int __cdecl Live_ContentRatingAllowed(int param_1,char **param_2)
 
 // 14286AE10  Live_GetUsersXboxLiveContext  (xb3/xb3_live.cpp:4758)
 
-XboxLiveContext * __cdecl Live_GetUsersXboxLiveContext(int param_1)
+XboxLiveContext * __cdecl Live_GetUsersXboxLiveContext(int controllerIndex)
 
 {
   XboxLiveContext *pXVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x1297,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if ((uint)param_1 < 8) {
-    if ((xenonUserData.m_guardedUserData[param_1].xboxLiveContext == (XboxLiveContext *)0x0) &&
-       (pXVar1 = s_cachedInviteUserInfo[param_1].context, pXVar1 != (XboxLiveContext *)0x0)) {
+  if ((uint)controllerIndex < 8) {
+    if ((xenonUserData.m_guardedUserData[controllerIndex].xboxLiveContext == (XboxLiveContext *)0x0)
+       && (pXVar1 = s_cachedInviteUserInfo[controllerIndex].context,
+          pXVar1 != (XboxLiveContext *)0x0)) {
       (**(code **)(*(longlong *)pXVar1 + 8))(pXVar1);
     }
     else {
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      pXVar1 = xenonUserData.m_guardedUserData[param_1].xboxLiveContext;
+      pXVar1 = xenonUserData.m_guardedUserData[controllerIndex].xboxLiveContext;
       if (pXVar1 != (XboxLiveContext *)0x0) {
         (**(code **)(*(longlong *)pXVar1 + 8))(pXVar1);
       }
@@ -17808,24 +17851,24 @@ XboxLiveContext * __cdecl Live_GetUsersXboxLiveContext(int param_1)
 
 // 1428687B0  Live_GetCachedXboxUser  (xb3/xb3_live.cpp:4770)
 
-User * __cdecl Live_GetCachedXboxUser(int param_1)
+User * __cdecl Live_GetCachedXboxUser(int controllerIndex)
 
 {
   User *pUVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x12a3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  pUVar1 = xenonUserData.m_guardedUserData[param_1].cachedUser;
+  pUVar1 = xenonUserData.m_guardedUserData[controllerIndex].cachedUser;
   if (pUVar1 != (User *)0x0) {
     (**(code **)(*(longlong *)pUVar1 + 8))(pUVar1);
   }
@@ -17835,63 +17878,63 @@ User * __cdecl Live_GetCachedXboxUser(int param_1)
 
 // 142870CE0  Live_UpdateXboxLiveContext  (xb3/xb3_live.cpp:4778)
 
-bool __cdecl Live_UpdateXboxLiveContext(User *param_1,int param_2)
+bool __cdecl Live_UpdateXboxLiveContext(User *currentUser,int controllerIndex)
 
 {
   XboxLiveContext **ppXVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int iVar2;
+  XboxLiveContext *pXVar3;
   XboxLiveContext *pXVar4;
-  XboxLiveContext *pXVar5;
-  longlong *plVar6;
+  longlong *plVar5;
   longlong *local_res8;
   int local_res10;
   XboxLiveContext *local_res18;
   
-  plVar6 = (longlong *)(longlong)param_2;
-  local_res10 = param_2;
-  lVar2 = (**(code **)(*(longlong *)param_1 + 0x58))(param_1,&local_res8);
-  if (lVar2 < 0) {
+  plVar5 = (longlong *)(longlong)controllerIndex;
+  local_res10 = controllerIndex;
+  __hrArg = (**(code **)(*(longlong *)currentUser + 0x58))(currentUser,&local_res8);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   if ((char)local_res8 != '\0') {
-    Users_GetIndex(param_1);
-    if (7 < (uint)param_2) {
+    Users_GetIndex(currentUser);
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    ppXVar1 = &xenonUserData.m_guardedUserData[(longlong)plVar6].xboxLiveContext;
-    local_res8 = plVar6;
+    ppXVar1 = &xenonUserData.m_guardedUserData[(longlong)plVar5].xboxLiveContext;
+    local_res8 = plVar5;
     Com_Printf(0x10,"Updating XBox context from [%llx] for user index %d with controller %d\n");
-    pXVar4 = s_cachedInviteUserInfo[(longlong)plVar6].context;
-    if (pXVar4 == (XboxLiveContext *)0x0) {
+    pXVar3 = s_cachedInviteUserInfo[(longlong)plVar5].context;
+    if (pXVar3 == (XboxLiveContext *)0x0) {
       local_res18 = (XboxLiveContext *)0x0;
-      pXVar4 = Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext
-                         ((XboxLiveContext *)0x0,param_1);
-      local_res18 = pXVar4;
-      if (7 < (uint)param_2) {
+      pXVar3 = Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext
+                         ((XboxLiveContext *)0x0,currentUser);
+      local_res18 = pXVar3;
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      if (pXVar4 != *ppXVar1) {
-        if (pXVar4 != (XboxLiveContext *)0x0) {
-          (**(code **)(*(longlong *)pXVar4 + 8))(pXVar4);
+      if (pXVar3 != *ppXVar1) {
+        if (pXVar3 != (XboxLiveContext *)0x0) {
+          (**(code **)(*(longlong *)pXVar3 + 8))(pXVar3);
         }
         if (*ppXVar1 != (XboxLiveContext *)0x0) {
           (**(code **)(*(longlong *)*ppXVar1 + 0x10))();
         }
-        *ppXVar1 = pXVar4;
+        *ppXVar1 = pXVar3;
       }
-      if (pXVar4 != (XboxLiveContext *)0x0) {
-        (**(code **)(*(longlong *)pXVar4 + 0x10))(pXVar4);
+      if (pXVar3 != (XboxLiveContext *)0x0) {
+        (**(code **)(*(longlong *)pXVar3 + 0x10))(pXVar3);
       }
-      Users_GetIndex(param_1);
-      if (7 < (uint)param_2) {
+      Users_GetIndex(currentUser);
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
@@ -17900,25 +17943,25 @@ bool __cdecl Live_UpdateXboxLiveContext(User *param_1,int param_2)
       Com_Printf(0x10,"New XBox context obtained [%llx] for user index %d with controller %d\n");
     }
     else {
-      if (7 < (uint)param_2) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      pXVar5 = *ppXVar1;
-      if (pXVar4 != pXVar5) {
+      pXVar4 = *ppXVar1;
+      if (pXVar3 != pXVar4) {
+        if (pXVar3 != (XboxLiveContext *)0x0) {
+          (**(code **)(*(longlong *)pXVar3 + 8))(pXVar3);
+          pXVar4 = *ppXVar1;
+        }
         if (pXVar4 != (XboxLiveContext *)0x0) {
-          (**(code **)(*(longlong *)pXVar4 + 8))(pXVar4);
-          pXVar5 = *ppXVar1;
+          (**(code **)(*(longlong *)pXVar4 + 0x10))();
         }
-        if (pXVar5 != (XboxLiveContext *)0x0) {
-          (**(code **)(*(longlong *)pXVar5 + 0x10))();
-        }
-        *ppXVar1 = pXVar4;
+        *ppXVar1 = pXVar3;
       }
-      Users_GetIndex(param_1);
-      if (7 < (uint)param_2) {
+      Users_GetIndex(currentUser);
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
@@ -17928,27 +17971,27 @@ bool __cdecl Live_UpdateXboxLiveContext(User *param_1,int param_2)
                  "New XBox context [%llx] copied from s_cachedInviteUserInfo for user index %d with controller %d\n"
                 );
     }
-    if (7 < (uint)param_2) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    if (xenonUserData.m_guardedUserData[(longlong)plVar6].xboxLiveContext != (XboxLiveContext *)0x0)
+    if (xenonUserData.m_guardedUserData[(longlong)plVar5].xboxLiveContext != (XboxLiveContext *)0x0)
     {
-      if (7 < (uint)param_2) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      pXVar4 = xenonUserData.m_guardedUserData[(longlong)plVar6].xboxLiveContext;
+      pXVar3 = xenonUserData.m_guardedUserData[(longlong)plVar5].xboxLiveContext;
       local_res8 = (longlong *)0x0;
-      iVar3 = (**(code **)(*(longlong *)pXVar4 + 0xd8))(pXVar4,&local_res8);
-      plVar6 = local_res8;
-      if (iVar3 < 0) {
+      iVar2 = (**(code **)(*(longlong *)pXVar3 + 0xd8))(pXVar3,&local_res8);
+      plVar5 = local_res8;
+      if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar3);
+        __abi_WinRTraiseException(iVar2);
       }
       if (local_res8 != (longlong *)0x0) {
         (**(code **)(*local_res8 + 8))();
@@ -17956,13 +17999,13 @@ bool __cdecl Live_UpdateXboxLiveContext(User *param_1,int param_2)
       if (local_res8 != (longlong *)0x0) {
         (**(code **)(*local_res8 + 0x10))();
       }
-      local_res18 = (XboxLiveContext *)plVar6;
-      iVar3 = (**(code **)(*plVar6 + 0x58))(plVar6,4);
-      if (iVar3 < 0) {
+      local_res18 = (XboxLiveContext *)plVar5;
+      iVar2 = (**(code **)(*plVar5 + 0x58))(plVar5,4);
+      if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar3);
+        __abi_WinRTraiseException(iVar2);
       }
-      (**(code **)(*plVar6 + 0x10))(plVar6);
+      (**(code **)(*plVar5 + 0x10))(plVar5);
     }
   }
   return false;
@@ -17989,48 +18032,48 @@ void __cdecl Live_InitXboxLiveContexts(void)
 
 {
   User *pUVar1;
-  User *pUVar2;
-  bool bVar3;
-  int iVar4;
-  IVectorView<Windows::Xbox::System::User__> *pIVar5;
-  User *pUVar6;
+  User *aUser;
+  bool bVar2;
+  int iVar3;
+  IVectorView<Windows::Xbox::System::User__> *pIVar4;
+  User *pUVar5;
   undefined8 in_R9;
   undefined8 local_res8;
   int local_res10 [2];
   User *local_res18;
   IVectorView<Windows::Xbox::System::User__> *local_res20;
-  User *pUVar7;
-  undefined8 uVar8;
+  User *pUVar6;
+  undefined8 uVar7;
   
-  uVar8 = 0xfffffffffffffffe;
+  uVar7 = 0xfffffffffffffffe;
+  pUVar5 = (User *)0x0;
   pUVar6 = (User *)0x0;
-  pUVar7 = (User *)0x0;
   local_res20 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
-  pIVar5 = Users_GetUsers();
+  pIVar4 = Users_GetUsers();
   local_res8 = 0;
-  local_res20 = pIVar5;
-  if (pIVar5 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
-    iVar4 = (**(code **)(*(longlong *)pIVar5 + 0x38))(pIVar5,&local_res8);
-    if (iVar4 < 0) {
+  local_res20 = pIVar4;
+  if (pIVar4 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
+    iVar3 = (**(code **)(*(longlong *)pIVar4 + 0x38))(pIVar4,&local_res8);
+    if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
     if ((uint)local_res8 != 0) {
-      iVar4 = (**(code **)(*(longlong *)pIVar5 + 0x38))(pIVar5,&local_res8);
-      pUVar1 = pUVar6;
+      iVar3 = (**(code **)(*(longlong *)pIVar4 + 0x38))(pIVar4,&local_res8);
+      pUVar1 = pUVar5;
       while( true ) {
-        if (iVar4 < 0) {
+        if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
-        if ((uint)local_res8 <= (uint)pUVar6) break;
+        if ((uint)local_res8 <= (uint)pUVar5) break;
         local_res18 = (User *)0x0;
-        iVar4 = (**(code **)(*(longlong *)pIVar5 + 0x30))
-                          (pIVar5,pUVar6,&local_res18,in_R9,pUVar7,uVar8);
-        pUVar2 = local_res18;
-        if (iVar4 < 0) {
+        iVar3 = (**(code **)(*(longlong *)pIVar4 + 0x30))
+                          (pIVar4,pUVar5,&local_res18,in_R9,pUVar6,uVar7);
+        aUser = local_res18;
+        if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
         if (local_res18 != (User *)0x0) {
           (**(code **)(*(longlong *)local_res18 + 8))();
@@ -18039,20 +18082,20 @@ void __cdecl Live_InitXboxLiveContexts(void)
           (**(code **)(*(longlong *)local_res18 + 0x10))();
         }
         if (pUVar1 != (User *)0x0) {
-          local_res18 = pUVar2;
+          local_res18 = aUser;
           (**(code **)(*(longlong *)pUVar1 + 0x10))(pUVar1);
         }
         local_res18 = (User *)0x0;
-        pUVar7 = pUVar2;
-        iVar4 = GPad_GetGamepadCountForUser(pUVar2);
-        if ((iVar4 == 1) && (bVar3 = GPad_GetPortIndexForUser(pUVar2,local_res10), bVar3)) {
-          Live_UpdateXboxLiveContext(pUVar2,local_res10[0]);
+        pUVar6 = aUser;
+        iVar3 = GPad_GetGamepadCountForUser(aUser);
+        if ((iVar3 == 1) && (bVar2 = GPad_GetPortIndexForUser(aUser,local_res10), bVar2)) {
+          Live_UpdateXboxLiveContext(aUser,local_res10[0]);
         }
-        pUVar6 = (User *)(ulonglong)((uint)pUVar6 + 1);
-        iVar4 = (**(code **)(*(longlong *)pIVar5 + 0x38))(pIVar5,&local_res8);
-        pUVar1 = pUVar2;
+        pUVar5 = (User *)(ulonglong)((uint)pUVar5 + 1);
+        iVar3 = (**(code **)(*(longlong *)pIVar4 + 0x38))(pIVar4,&local_res8);
+        pUVar1 = aUser;
       }
-      (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
+      (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
       if (pUVar1 == (User *)0x0) {
         return;
       }
@@ -18063,8 +18106,8 @@ void __cdecl Live_InitXboxLiveContexts(void)
     }
   }
   Com_PrintError(0x10,"No users in the list!  Cannot create XboxLiveContext\n");
-  if (pIVar5 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
+  if (pIVar4 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
+    (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
   }
   return;
 }
@@ -18072,16 +18115,16 @@ void __cdecl Live_InitXboxLiveContexts(void)
 
 // 14286B620  Live_HasUserChanged  (xb3/xb3_live.cpp:4848)
 
-bool __cdecl Live_HasUserChanged(int param_1)
+bool __cdecl Live_HasUserChanged(int controllerIndex)
 
 {
   String *pSVar1;
   bool bVar2;
   int iVar3;
-  long lVar4;
+  long __hrArg;
   User *this;
-  ulong64 uVar5;
-  String *pSVar6;
+  ulong64 platformId;
+  String *pSVar4;
   char local_res8 [8];
   uint local_res10 [2];
   String *local_res18;
@@ -18090,41 +18133,41 @@ bool __cdecl Live_HasUserChanged(int param_1)
   User *local_38;
   
   local_48[1] = 0xfffffffffffffffe;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd73,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  iVar3 = CL_GetLocalClientSignInState(param_1);
-  if (((0 < iVar3) && (bVar2 = GPad_HasInput(param_1), bVar2)) &&
-     (bVar2 = GPad_GetUserIndexForPort(param_1,(int *)local_res10), bVar2)) {
+  iVar3 = CL_GetLocalClientSignInState(controllerIndex);
+  if (((0 < iVar3) && (bVar2 = GPad_HasInput(controllerIndex), bVar2)) &&
+     (bVar2 = GPad_GetUserIndexForPort(controllerIndex,(int *)local_res10), bVar2)) {
     local_res20 = (String *)0x0;
     this = Users_GetUser(local_res10[0]);
     local_res18 = (String *)0x0;
     local_38 = this;
-    uVar5 = Live_GetPlatformUserId(param_1);
-    pSVar6 = (String *)Users_GetUserByPlatformId(uVar5);
+    platformId = Live_GetPlatformUserId(controllerIndex);
+    pSVar4 = (String *)Users_GetUserByPlatformId(platformId);
     pSVar1 = (String *)0x0;
-    local_res18 = pSVar6;
-    if (pSVar6 != (String *)0x0) {
-      (**(code **)(pSVar6->_padding_ + 8))(pSVar6);
-      local_res20 = pSVar6;
-      (**(code **)(pSVar6->_padding_ + 0x10))(pSVar6);
-      pSVar1 = pSVar6;
+    local_res18 = pSVar4;
+    if (pSVar4 != (String *)0x0) {
+      (**(code **)(pSVar4->_padding_ + 8))(pSVar4);
+      local_res20 = pSVar4;
+      (**(code **)(pSVar4->_padding_ + 0x10))(pSVar4);
+      pSVar1 = pSVar4;
     }
     if (pSVar1 != (String *)0x0) {
-      lVar4 = (**(code **)(*(longlong *)this + 0x58))(this,local_res8);
-      if (lVar4 < 0) {
+      __hrArg = (**(code **)(*(longlong *)this + 0x58))(this,local_res8);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar4);
+        __abi_WinRTraiseException(__hrArg);
       }
       if (local_res8[0] != '\0') {
-        pSVar6 = Windows::Xbox::System::IUser::XboxUserId::get(this);
-        local_res18 = pSVar6;
-        ConvertPlatformStringToPlatformId(pSVar6,local_48);
-        __Platform_WindowsDeleteString(pSVar6);
-        if (uVar5 != local_48[0]) {
+        pSVar4 = Windows::Xbox::System::IUser::XboxUserId::get(this);
+        local_res18 = pSVar4;
+        ConvertPlatformStringToPlatformId(pSVar4,local_48);
+        __Platform_WindowsDeleteString(pSVar4);
+        if (platformId != local_48[0]) {
           (**(code **)(*(longlong *)this + 0x10))(this);
           (**(code **)(pSVar1->_padding_ + 0x10))(pSVar1);
           return true;
@@ -18152,52 +18195,52 @@ void __cdecl Live_CheckControllerPairingsForConfirmationPopup(void)
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  User *pUVar4;
-  uint uVar5;
-  ulong64 *puVar6;
+  LocalClientNum_t localClientNum;
+  User *pUVar3;
+  uint controllerIndex;
+  ulong64 *puVar4;
   User *local_res8;
   
   Com_Printf(0x10,"%s() \n");
-  uVar5 = 0;
-  puVar6 = &xenonUserData.m_guardedUserData[0].platformId;
+  controllerIndex = 0;
+  puVar4 = &xenonUserData.m_guardedUserData[0].platformId;
   do {
-    bVar1 = Live_HasUserChanged(uVar5);
+    bVar1 = Live_HasUserChanged(controllerIndex);
     if (bVar1) {
-      bVar1 = CL_Mgr_IsControllerMappedToClient(uVar5,(LocalClientNum_t *)0x0);
+      bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0);
       if (bVar1) {
         Com_Printf(0x10,"Live_HasUserChanged returned true for controllerIndex %d showing pop-up\n")
         ;
-        LUI_OpenMenuForController(uVar5,"user_changed_confirm_mp",1,0,1);
+        LUI_OpenMenuForController(controllerIndex,"user_changed_confirm_mp",1,0,1);
         g_hasOpenedUserConfirmChangeDialog = true;
         return;
       }
     }
     else {
-      if (7 < uVar5) {
+      if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0xd73,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      iVar2 = CL_GetLocalClientSignInState(uVar5);
+      iVar2 = CL_GetLocalClientSignInState(controllerIndex);
       if (0 < iVar2) {
         local_res8 = (User *)0x0;
-        if (7 < uVar5) {
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                              ASSERT_TYPE_ASSERT,
                              "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
         }
-        pUVar4 = Users_GetUserByPlatformId(*puVar6);
-        if ((pUVar4 != (User *)0x0) && (local_res8 = pUVar4, pUVar4 != (User *)0x0)) {
-          (**(code **)(*(longlong *)pUVar4 + 8))(pUVar4);
+        pUVar3 = Users_GetUserByPlatformId(*puVar4);
+        if ((pUVar3 != (User *)0x0) && (local_res8 = pUVar3, pUVar3 != (User *)0x0)) {
+          (**(code **)(*(longlong *)pUVar3 + 8))(pUVar3);
         }
-        if (pUVar4 != (User *)0x0) {
-          (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
+        if (pUVar3 != (User *)0x0) {
+          (**(code **)(*(longlong *)pUVar3 + 0x10))(pUVar3);
         }
         if (((local_res8 == (User *)0x0) ||
-            (bVar1 = GPad_IsControllerPairedToUser(local_res8,uVar5), bVar1)) ||
+            (bVar1 = GPad_IsControllerPairedToUser(local_res8,controllerIndex), bVar1)) ||
            (iVar2 = GPad_GetGamepadCountForUser(local_res8), iVar2 < 2)) {
           if (local_res8 != (User *)0x0) {
             (**(code **)(*(longlong *)local_res8 + 0x10))(local_res8);
@@ -18210,17 +18253,17 @@ void __cdecl Live_CheckControllerPairingsForConfirmationPopup(void)
             Com_Printf(0x10,
                        "Live_HasControllerChanged returned true for controllerIndex %d showing pop-up\n"
                       );
-            LVar3 = CL_Mgr_GetClientFromController(uVar5);
-            UI_SetShowControllerRemovedPopup(LVar3,false);
-            LUI_OpenMenuForController(uVar5,"controller_changed_confirm_mp",1,0,0);
+            localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+            UI_SetShowControllerRemovedPopup(localClientNum,false);
+            LUI_OpenMenuForController(controllerIndex,"controller_changed_confirm_mp",1,0,0);
             return;
           }
         }
       }
     }
-    uVar5 = uVar5 + 1;
-    puVar6 = puVar6 + 0x20;
-  } while ((int)uVar5 < 8);
+    controllerIndex = controllerIndex + 1;
+    puVar4 = puVar4 + 0x20;
+  } while ((int)controllerIndex < 8);
   return;
 }
 
@@ -18230,36 +18273,36 @@ void __cdecl Live_CheckControllerPairingsForConfirmationPopup(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_OnConfirmUserDesiresProfileChange(int param_1)
+void __cdecl Live_OnConfirmUserDesiresProfileChange(int controllerIndex)
 
 {
+  User *userToFind;
+  int userIndexTriggered;
+  LocalClientNum_t localClientNum;
   User *pUVar1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  User *pUVar4;
   
   Com_Printf(0x10,"%s( %d ) \n");
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
   g_hasOpenedUserConfirmChangeDialog = false;
-  pUVar4 = Users_GetUserByPlatformId(xenonUserData.m_guardedUserData[param_1].platformId);
-  pUVar1 = (User *)0x0;
-  if (pUVar4 != (User *)0x0) {
-    (**(code **)(*(longlong *)pUVar4 + 8))(pUVar4);
-    (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
-    pUVar1 = pUVar4;
-  }
+  pUVar1 = Users_GetUserByPlatformId(xenonUserData.m_guardedUserData[controllerIndex].platformId);
+  userToFind = (User *)0x0;
   if (pUVar1 != (User *)0x0) {
-    iVar2 = Users_GetIndex(pUVar1);
-    LVar3 = CL_Mgr_GetClientFromController(param_1);
-    Live_CheckNotifications_SignInChanged(LVar3,iVar2,param_1,true);
+    (**(code **)(*(longlong *)pUVar1 + 8))(pUVar1);
+    (**(code **)(*(longlong *)pUVar1 + 0x10))(pUVar1);
+    userToFind = pUVar1;
+  }
+  if (userToFind != (User *)0x0) {
+    userIndexTriggered = Users_GetIndex(userToFind);
+    localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+    Live_CheckNotifications_SignInChanged(localClientNum,userIndexTriggered,controllerIndex,true);
                     /* WARNING: Could not recover jumptable at 0x00014286d0c0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(*(longlong *)pUVar1 + 0x10))(pUVar1);
+    (**(code **)(*(longlong *)userToFind + 0x10))(userToFind);
     return;
   }
   return;
@@ -18269,7 +18312,7 @@ void __cdecl Live_OnConfirmUserDesiresProfileChange(int param_1)
 // 14286DF40  Live_OnIgnoreUserProfileChange  (xb3/xb3_live.cpp:4935)
 // global g_hasOpenedUserConfirmChangeDialog 156440d31 HighGlobal bool (1)
 
-void __cdecl Live_OnIgnoreUserProfileChange(int param_1)
+void __cdecl Live_OnIgnoreUserProfileChange(int controllerIndex)
 
 {
   Com_Printf(0x10,"%s( %d ) \n");
@@ -18552,12 +18595,12 @@ bool __cdecl Live_IsAnyUserSignedIntoMultipleControllers(void)
 
 {
   String *pSVar1;
-  long lVar2;
-  int iVar3;
-  IVectorView<Windows::Xbox::System::User__> *pIVar4;
-  String *pSVar5;
-  String *pSVar6;
-  bool bVar7;
+  long __hrArg;
+  int iVar2;
+  IVectorView<Windows::Xbox::System::User__> *pIVar3;
+  String *pSVar4;
+  String *aUser;
+  bool bVar5;
   undefined1 auStack_c8 [32];
   uint local_a8 [2];
   String *local_a0;
@@ -18569,43 +18612,43 @@ bool __cdecl Live_IsAnyUserSignedIntoMultipleControllers(void)
   
   local_88 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_c8;
-  bVar7 = false;
-  pSVar5 = (String *)0x0;
+  bVar5 = false;
+  pSVar4 = (String *)0x0;
   local_90 = (String *)0x0;
   local_98 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
-  pIVar4 = Users_GetUsers();
+  pIVar3 = Users_GetUsers();
   local_a0 = (String *)0x0;
-  local_98 = pIVar4;
-  if (pIVar4 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
-    lVar2 = (**(code **)(*(longlong *)pIVar4 + 0x38))(pIVar4,local_a8);
-    if (lVar2 < 0) {
+  local_98 = pIVar3;
+  if (pIVar3 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar3 + 0x38))(pIVar3,local_a8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(lVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_a8[0] != 0) {
-      iVar3 = (**(code **)(*(longlong *)pIVar4 + 0x38))(pIVar4,local_a8);
-      pSVar1 = pSVar5;
+      iVar2 = (**(code **)(*(longlong *)pIVar3 + 0x38))(pIVar3,local_a8);
+      pSVar1 = pSVar4;
       do {
-        if (iVar3 < 0) {
+        if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar3);
+          __abi_WinRTraiseException(iVar2);
         }
-        pSVar6 = pSVar1;
-        if (local_a8[0] <= (uint)pSVar5) {
+        aUser = pSVar1;
+        if (local_a8[0] <= (uint)pSVar4) {
 LAB_14286c007:
-          (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
-          if (pSVar6 == (String *)0x0) {
-            return bVar7;
+          (**(code **)(*(longlong *)pIVar3 + 0x10))(pIVar3);
+          if (aUser == (String *)0x0) {
+            return bVar5;
           }
-          (**(code **)(pSVar6->_padding_ + 0x10))(pSVar6);
-          return bVar7;
+          (**(code **)(aUser->_padding_ + 0x10))(aUser);
+          return bVar5;
         }
         local_a0 = (String *)0x0;
-        iVar3 = (**(code **)(*(longlong *)pIVar4 + 0x30))(pIVar4,pSVar5,&local_a0);
-        pSVar6 = local_a0;
-        if (iVar3 < 0) {
+        iVar2 = (**(code **)(*(longlong *)pIVar3 + 0x30))(pIVar3,pSVar4,&local_a0);
+        aUser = local_a0;
+        if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar3);
+          __abi_WinRTraiseException(iVar2);
         }
         if (local_a0 != (String *)0x0) {
           (**(code **)(local_a0->_padding_ + 8))();
@@ -18614,29 +18657,29 @@ LAB_14286c007:
           (**(code **)(local_a0->_padding_ + 0x10))();
         }
         if (pSVar1 != (String *)0x0) {
-          local_a0 = pSVar6;
+          local_a0 = aUser;
           (**(code **)(pSVar1->_padding_ + 0x10))(pSVar1);
         }
-        local_90 = pSVar6;
+        local_90 = aUser;
         local_a0 = (String *)0x0;
-        iVar3 = GPad_GetGamepadCountForUser((User *)pSVar6);
-        if (1 < iVar3) {
-          pSVar5 = Live_GamertagForUser((User *)pSVar6);
-          local_a0 = pSVar5;
-          ConvertStringGamertagToDisplayableBuffer(pSVar5,local_78,0x44);
-          __Platform_WindowsDeleteString(pSVar5);
+        iVar2 = GPad_GetGamepadCountForUser((User *)aUser);
+        if (1 < iVar2) {
+          pSVar4 = Live_GamertagForUser((User *)aUser);
+          local_a0 = pSVar4;
+          ConvertStringGamertagToDisplayableBuffer(pSVar4,local_78,0x44);
+          __Platform_WindowsDeleteString(pSVar4);
           Com_Printf(0x10,"User %s has %d controllers mapped to them!\n");
-          bVar7 = true;
+          bVar5 = true;
           goto LAB_14286c007;
         }
-        pSVar5 = (String *)(ulonglong)((uint)pSVar5 + 1);
-        iVar3 = (**(code **)(*(longlong *)pIVar4 + 0x38))(pIVar4,local_a8);
-        pSVar1 = pSVar6;
+        pSVar4 = (String *)(ulonglong)((uint)pSVar4 + 1);
+        iVar2 = (**(code **)(*(longlong *)pIVar3 + 0x38))(pIVar3,local_a8);
+        pSVar1 = aUser;
       } while( true );
     }
   }
-  if (pIVar4 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
+  if (pIVar3 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
+    (**(code **)(*(longlong *)pIVar3 + 0x10))(pIVar3);
   }
   return false;
 }
@@ -18672,14 +18715,14 @@ void __cdecl Live_InitSigninState(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_GetPrimaryGamertagToDisplay(char *param_1,int param_2)
+void __cdecl Live_GetPrimaryGamertagToDisplay(char *nameBufferIn,int nameBufferSizeIn)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  uint uVar4;
-  uint uVar5;
+  char *src;
+  uint controllerIndex;
+  uint uVar3;
   
   bVar1 = CL_IsLocalClientActive(LOCAL_CLIENT_0);
   if (bVar1) {
@@ -18693,23 +18736,23 @@ void __cdecl Live_GetPrimaryGamertagToDisplay(char *param_1,int param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x142b,
                            ASSERT_TYPE_ASSERT,"(Live_IsSignedIn( controllerIndex ))","%s");
       }
-      pcVar3 = Live_GetLocalClientName(iVar2);
+      src = Live_GetLocalClientName(iVar2);
       goto LAB_14286a117;
     }
   }
   iVar2 = 0;
-  uVar4 = 0;
-  uVar5 = 0xffffffff;
+  controllerIndex = 0;
+  uVar3 = 0xffffffff;
   do {
-    bVar1 = Live_IsSignedIn(uVar4);
+    bVar1 = Live_IsSignedIn(controllerIndex);
     if (bVar1) {
       iVar2 = iVar2 + 1;
-      uVar5 = uVar4;
+      uVar3 = controllerIndex;
     }
-    uVar4 = uVar4 + 1;
-  } while ((int)uVar4 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while ((int)controllerIndex < 8);
   if (iVar2 == 1) {
-    if (7 < uVar5) {
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x143e,
                          ASSERT_TYPE_SANITY,
@@ -18717,19 +18760,19 @@ void __cdecl Live_GetPrimaryGamertagToDisplay(char *param_1,int param_2)
                          "signedInControllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    if (7 < uVar5) {
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                          "%s");
     }
-    pcVar3 = xenonUserData.m_guardedUserData[(int)uVar5].platformGamertag;
+    src = xenonUserData.m_guardedUserData[(int)uVar3].platformGamertag;
   }
   else {
-    pcVar3 = s_firstUserGamertagAtStart;
+    src = s_firstUserGamertagAtStart;
   }
 LAB_14286a117:
-  Core_strcpy_truncate(param_1,(longlong)param_2,pcVar3);
+  Core_strcpy_truncate(nameBufferIn,(longlong)nameBufferSizeIn,src);
   return;
 }
 
@@ -18739,19 +18782,19 @@ LAB_14286a117:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl XShowGamerCardUI(int param_1,ulong64 param_2)
+int __cdecl XShowGamerCardUI(int controllerIndex,ulong64 platformId)
 
 {
   bool bVar1;
   bool bVar2;
   AsyncActionCompletedHandler *pAVar3;
   longlong *plVar4;
-  long lVar5;
-  int iVar6;
-  User *pUVar7;
-  String *pSVar8;
-  AsyncActionCompletedHandler *pAVar9;
-  uint uVar10;
+  long __hrArg;
+  int iVar5;
+  User *pUVar6;
+  String *pSVar7;
+  AsyncActionCompletedHandler *pAVar8;
+  uint uVar9;
   undefined1 auStackY_108 [32];
   int local_d8;
   uint local_d4;
@@ -18772,20 +18815,20 @@ int __cdecl XShowGamerCardUI(int param_1,ulong64 param_2)
   local_98 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_108;
   local_d4 = 0;
-  pUVar7 = Live_GetCachedXboxUser(param_1);
-  local_d0 = (AsyncActionCompletedHandler *)pUVar7;
-  local_90 = pUVar7;
-  if (pUVar7 == (User *)0x0) {
+  pUVar6 = Live_GetCachedXboxUser(controllerIndex);
+  local_d0 = (AsyncActionCompletedHandler *)pUVar6;
+  local_90 = pUVar6;
+  if (pUVar6 == (User *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x146e,
                        ASSERT_TYPE_ASSERT,"(user != nullptr)","%s");
   }
-  (**(code **)(*(longlong *)pUVar7 + 8))(pUVar7);
-  (**(code **)(*(longlong *)pUVar7 + 0x10))(pUVar7);
+  (**(code **)(*(longlong *)pUVar6 + 8))(pUVar6);
+  (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
   Com_sprintf<21>((char (*) [21])local_78,"%zu");
   mbstowcs(local_60,local_78,0x2a);
   local_d0 = (AsyncActionCompletedHandler *)0x0;
-  pSVar8 = Platform::String::String((String *)0x0,local_60);
+  pSVar7 = Platform::String::String((String *)0x0,local_60);
   local_c0.__a = 0x1a0dd80e;
   local_c0.__b = 0x3f9d;
   local_c0.__c = 0x4cfa;
@@ -18798,18 +18841,19 @@ int __cdecl XShowGamerCardUI(int param_1,ulong64 param_2)
   local_c0.__j = 0xa7;
   local_c0.__k = '/';
   local_a8 = (longlong *)0x0;
-  local_d0 = (AsyncActionCompletedHandler *)pSVar8;
-  lVar5 = __winRT::__getActivationFactoryByPCWSTR(L"Windows.Xbox.UI.SystemUI",&local_c0,&local_a8);
-  if (lVar5 < 0) {
+  local_d0 = (AsyncActionCompletedHandler *)pSVar7;
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR(L"Windows.Xbox.UI.SystemUI",&local_c0,&local_a8)
+  ;
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar5);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_b0 = (AsyncActionCompletedHandler *)0x0;
-  iVar6 = (**(code **)(*local_a8 + 0x40))(local_a8,pUVar7,pSVar8);
+  iVar5 = (**(code **)(*local_a8 + 0x40))(local_a8,pUVar6,pSVar7);
   pAVar3 = local_b0;
-  if (iVar6 < 0) {
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   if (local_b0 != (AsyncActionCompletedHandler *)0x0) {
     (**(code **)(local_b0->_padding_ + 8))();
@@ -18838,57 +18882,57 @@ int __cdecl XShowGamerCardUI(int param_1,ulong64 param_2)
   if (pAVar3 != (AsyncActionCompletedHandler *)0x0) {
     (**(code **)(pAVar3->_padding_ + 0x10))(pAVar3);
   }
-  __Platform_WindowsDeleteString(pSVar8);
+  __Platform_WindowsDeleteString(pSVar7);
   local_d0 = Platform::Details::Heap::Allocate(0x18,0x130);
-  pAVar9 = Windows::Foundation::AsyncActionCompletedHandler::
+  pAVar8 = Windows::Foundation::AsyncActionCompletedHandler::
            AsyncActionCompletedHandler<<lambda_5d7a494902d053b77d4017b46e0c8d37>_>
                      (local_d0,(<lambda_5d7a494902d053b77d4017b46e0c8d37>)0x0,Any,false);
-  local_d0 = pAVar9;
-  iVar6 = (**(code **)(pAVar3->_padding_ + 0x30))(pAVar3,pAVar9);
-  if (iVar6 < 0) {
+  local_d0 = pAVar8;
+  iVar5 = (**(code **)(pAVar3->_padding_ + 0x30))(pAVar3,pAVar8);
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
-  if (pAVar9 != (AsyncActionCompletedHandler *)0x0) {
-    (**(code **)(pAVar9->_padding_ + 0x10))(pAVar9);
+  if (pAVar8 != (AsyncActionCompletedHandler *)0x0) {
+    (**(code **)(pAVar8->_padding_ + 0x10))(pAVar8);
   }
   local_a0 = (longlong *)0x0;
-  iVar6 = (**(code **)pAVar3->_padding_)
+  iVar5 = (**(code **)pAVar3->_padding_)
                     (pAVar3,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_a0);
   plVar4 = local_a0;
-  if (iVar6 < 0) {
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   local_80 = local_a0;
-  uVar10 = 1;
+  uVar9 = 1;
   bVar1 = false;
   local_d4 = 1;
   local_d8 = 0;
-  iVar6 = (**(code **)(*local_a0 + 0x38))(local_a0,&local_d8);
-  if (iVar6 < 0) {
+  iVar5 = (**(code **)(*local_a0 + 0x38))(local_a0,&local_d8);
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
-  pAVar9 = local_d0;
+  pAVar8 = local_d0;
   if (local_d8 != 0) {
     local_c8 = (AsyncActionCompletedHandler *)0x0;
-    iVar6 = (**(code **)pAVar3->_padding_)
+    iVar5 = (**(code **)pAVar3->_padding_)
                       (pAVar3,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_c8);
-    pAVar9 = local_c8;
-    if (iVar6 < 0) {
+    pAVar8 = local_c8;
+    if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar6);
+      __abi_WinRTraiseException(iVar5);
     }
     local_d0 = local_c8;
-    uVar10 = 3;
+    uVar9 = 3;
     bVar1 = true;
     local_d4 = 3;
     local_d8 = 0;
-    iVar6 = (**(code **)(local_c8->_padding_ + 0x38))(local_c8,&local_d8);
-    if (iVar6 < 0) {
+    iVar5 = (**(code **)(local_c8->_padding_ + 0x38))(local_c8,&local_d8);
+    if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar6);
+      __abi_WinRTraiseException(iVar5);
     }
     if (local_d8 != 1) {
       bVar2 = false;
@@ -18897,24 +18941,24 @@ int __cdecl XShowGamerCardUI(int param_1,ulong64 param_2)
   }
   bVar2 = true;
 LAB_1428758ce:
-  if ((bVar1) && (local_d4 = uVar10 & 0xfffffffd, pAVar9 != (AsyncActionCompletedHandler *)0x0)) {
-    (**(code **)(pAVar9->_padding_ + 0x10))(pAVar9);
+  if ((bVar1) && (local_d4 = uVar9 & 0xfffffffd, pAVar8 != (AsyncActionCompletedHandler *)0x0)) {
+    (**(code **)(pAVar8->_padding_ + 0x10))(pAVar8);
   }
   (**(code **)(*plVar4 + 0x10))(plVar4);
   (**(code **)(pAVar3->_padding_ + 0x10))(pAVar3);
   if (bVar2) {
-    if (pUVar7 != (User *)0x0) {
-      (**(code **)(*(longlong *)pUVar7 + 0x10))(pUVar7);
+    if (pUVar6 != (User *)0x0) {
+      (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
     }
-    iVar6 = 0;
+    iVar5 = 0;
   }
   else {
-    if (pUVar7 != (User *)0x0) {
-      (**(code **)(*(longlong *)pUVar7 + 0x10))(pUVar7);
+    if (pUVar6 != (User *)0x0) {
+      (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
     }
-    iVar6 = 0x16;
+    iVar5 = 0x16;
   }
-  return iVar6;
+  return iVar5;
 }
 
 
@@ -18922,7 +18966,7 @@ LAB_1428758ce:
 
 void __thiscall
 <lambda_5d7a494902d053b77d4017b46e0c8d37>::operator()
-          (void *this,IAsyncAction *param_1,AsyncStatus param_2)
+          (void *this,IAsyncAction *asyncAction,AsyncStatus status)
 
 {
   longlong *plVar1;
@@ -18931,10 +18975,10 @@ void __thiscall
   longlong *local_res20;
   
   local_res20 = (longlong *)0x0;
-  if ((param_1 != (IAsyncAction *)0x0) &&
-     (iVar2 = (*(code *)**(undefined8 **)param_1)
-                        (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20,param_1,
-                         0xfffffffffffffffe), iVar2 < 0)) {
+  if ((asyncAction != (IAsyncAction *)0x0) &&
+     (iVar2 = (*(code *)**(undefined8 **)asyncAction)
+                        (asyncAction,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20,
+                         asyncAction,0xfffffffffffffffe), iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
@@ -18953,7 +18997,7 @@ void __thiscall
 
 // 14286C260  Live_IsCurrentlyInAGameServerSession  (xb3/xb3_live.cpp:5259)
 
-bool __cdecl Live_IsCurrentlyInAGameServerSession(int param_1)
+bool __cdecl Live_IsCurrentlyInAGameServerSession(int controllerIndex)
 
 {
   bool bVar1;
@@ -18971,14 +19015,14 @@ bool __cdecl Live_IsCurrentlyInAGameServerSession(int param_1)
 
 // 142866F90  Live_DoesSessionMatchGameServerSession  (xb3/xb3_live.cpp:5268)
 
-bool __cdecl Live_DoesSessionMatchGameServerSession(XSESSION_INFO *param_1)
+bool __cdecl Live_DoesSessionMatchGameServerSession(XSESSION_INFO *sessionInfo)
 
 {
   bool bVar1;
   
   bVar1 = Session_IsValid(&g_serverSession);
   if (bVar1) {
-    bVar1 = XSESSION_INFO::operator!=(&g_serverSession.dyn.sessionInfo,param_1);
+    bVar1 = XSESSION_INFO::operator!=(&g_serverSession.dyn.sessionInfo,sessionInfo);
     if (!bVar1) {
       return true;
     }
@@ -18995,7 +19039,7 @@ bool __cdecl Live_DoesSessionMatchGameServerSession(XSESSION_INFO *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_ShouldPlatformSessionBeInviteOnly(PartyData *param_1)
+bool __cdecl Live_ShouldPlatformSessionBeInviteOnly(PartyData *party)
 
 {
   dvar_t *pdVar1;
@@ -19018,7 +19062,7 @@ bool __cdecl Live_ShouldPlatformSessionBeInviteOnly(PartyData *param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_mp_private_matches_are_invite_only);
     if ((pdVar2->current).enabled != false) {
-      bVar3 = Party_IsPrivateMatchLobby(param_1);
+      bVar3 = Party_IsPrivateMatchLobby(party);
       if (bVar3) goto LAB_14286f4f5;
     }
     bVar3 = false;
@@ -19035,105 +19079,107 @@ LAB_14286f4f5:
 
 void __cdecl
 Live_GetPresenceString
-          (bool param_1,bool param_2,bool param_3,wchar_t *param_4,char *param_5,ulong64 param_6)
+          (bool isAway,bool isOnline,bool isInTitle,wchar_t *presenceString,char *returnString,
+          ulong64 returnStringSize)
 
 {
   bool bVar1;
-  int iVar2;
-  char *pcVar3;
+  int nameLength;
+  char *pszReference;
   
-  if (param_1) {
-    pcVar3 = "XBOXLIVE/AWAY";
+  if (isAway) {
+    pszReference = "XBOXLIVE/AWAY";
   }
-  else if (param_2) {
-    if (param_3) {
-      iVar2 = truncate_cast<int,unsigned___int64>(param_6);
-      bVar1 = MakeWideCharNameSafeForAllLanguages(param_5,param_4,iVar2);
+  else if (isOnline) {
+    if (isInTitle) {
+      nameLength = truncate_cast<int,unsigned___int64>(returnStringSize);
+      bVar1 = MakeWideCharNameSafeForAllLanguages(returnString,presenceString,nameLength);
       if (bVar1) {
         return;
       }
     }
-    pcVar3 = "XBOXLIVE/ONLINE";
+    pszReference = "XBOXLIVE/ONLINE";
   }
   else {
-    pcVar3 = "XBOXLIVE/OFFLINE";
+    pszReference = "XBOXLIVE/OFFLINE";
   }
-  SEH_SafeTranslateString(pcVar3);
-  Com_sprintf(param_5,param_6,"%s");
+  SEH_SafeTranslateString(pszReference);
+  Com_sprintf(returnString,returnStringSize,"%s");
   return;
 }
 
 
 // 142875390  WriteAchievementProgress  (xb3/xb3_live.cpp:5383)
 
-void __cdecl WriteAchievementProgress(int param_1)
+void __cdecl WriteAchievementProgress(int controllerIndex)
 
 {
+  undefined1 gameMode;
   undefined1 uVar1;
-  undefined1 uVar2;
-  bool bVar3;
-  AchievementListing *pAVar4;
-  int iVar5;
-  longlong lVar6;
+  bool bVar2;
+  AchievementListing *pAVar3;
+  int iVar4;
+  longlong lVar5;
+  int iVar6;
   int iVar7;
   int iVar8;
-  int iVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
+  float completionPercentage;
+  float percentageCP;
+  float percentageMP;
+  float percentageSP;
   GameModeType GStack_78;
   
-  if (s_achievementUnlockStatus[param_1].read != false) {
-    pAVar4 = gameAchievementList;
+  if (s_achievementUnlockStatus[controllerIndex].read != false) {
+    pAVar3 = gameAchievementList;
+    iVar6 = 0;
+    iVar4 = 0;
     iVar7 = 0;
-    iVar5 = 0;
     iVar8 = 0;
-    iVar9 = 0;
-    lVar6 = 0;
+    lVar5 = 0;
     do {
-      uVar1 = pAVar4->gameMode;
-      uVar2 = pAVar4->isGameProgress;
-      if (uVar2 != '\0') {
-        iVar7 = iVar7 + 1;
+      gameMode = pAVar3->gameMode;
+      uVar1 = pAVar3->isGameProgress;
+      if (uVar1 != '\0') {
+        iVar6 = iVar6 + 1;
       }
-      if (uVar1 == SP) {
-        iVar5 = iVar5 + 1;
+      if (gameMode == SP) {
+        iVar4 = iVar4 + 1;
       }
       else {
-        bVar3 = BG_GameInterface_GameModeIsMP(uVar1);
-        if (bVar3) {
+        bVar2 = BG_GameInterface_GameModeIsMP(gameMode);
+        if (bVar2) {
+          iVar7 = iVar7 + 1;
+        }
+        else if (gameMode == CP) {
           iVar8 = iVar8 + 1;
         }
-        else if (uVar1 == CP) {
-          iVar9 = iVar9 + 1;
-        }
       }
-      lVar6 = lVar6 + 1;
-      pAVar4 = gameAchievementList + lVar6;
-    } while (gameAchievementList[lVar6].achievementName[0] != '\0');
-    fVar11 = 0.0;
-    fVar10 = 0.0;
+      lVar5 = lVar5 + 1;
+      pAVar3 = gameAchievementList + lVar5;
+    } while (gameAchievementList[lVar5].achievementName[0] != '\0');
+    percentageCP = 0.0;
+    completionPercentage = 0.0;
+    if (0 < iVar6) {
+      completionPercentage =
+           ((float)s_achievementUnlockStatus[controllerIndex].unlockCountGameProgress / (float)iVar6
+           ) * 100.0;
+    }
+    percentageSP = 0.0;
+    if (0 < iVar4) {
+      percentageSP = ((float)s_achievementUnlockStatus[controllerIndex].unlockCountGameMode[1] /
+                     (float)iVar4) * 100.0;
+    }
+    percentageMP = 0.0;
     if (0 < iVar7) {
-      fVar10 = ((float)s_achievementUnlockStatus[param_1].unlockCountGameProgress / (float)iVar7) *
-               100.0;
+      percentageMP = ((float)s_achievementUnlockStatus[controllerIndex].unlockCountGameMode[2] /
+                     (float)iVar7) * 100.0;
     }
-    fVar13 = 0.0;
-    if (0 < iVar5) {
-      fVar13 = ((float)s_achievementUnlockStatus[param_1].unlockCountGameMode[1] / (float)iVar5) *
-               100.0;
-    }
-    fVar12 = 0.0;
     if (0 < iVar8) {
-      fVar12 = ((float)s_achievementUnlockStatus[param_1].unlockCountGameMode[2] / (float)iVar8) *
-               100.0;
+      percentageCP = ((float)s_achievementUnlockStatus[controllerIndex].unlockCountGameMode[3] /
+                     (float)iVar8) * 100.0;
     }
-    if (0 < iVar9) {
-      fVar11 = ((float)s_achievementUnlockStatus[param_1].unlockCountGameMode[3] / (float)iVar9) *
-               100.0;
-    }
-    XB3GameEvent_GameProgress(param_1,fVar10);
-    XB3GameEvent_HeroStats(param_1,fVar13,fVar12,fVar11);
+    XB3GameEvent_GameProgress(controllerIndex,completionPercentage);
+    XB3GameEvent_HeroStats(controllerIndex,percentageSP,percentageMP,percentageCP);
   }
   return;
 }
@@ -19144,7 +19190,7 @@ void __cdecl WriteAchievementProgress(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Live_GiveAchievement(int param_1,char *param_2)
+void __cdecl Live_GiveAchievement(int controllerIndex,char *achievementName)
 
 {
   byte bVar1;
@@ -19154,41 +19200,41 @@ void __cdecl Live_GiveAchievement(int param_1,char *param_2)
   uint uVar5;
   ulong uVar6;
   User *this;
-  char *pcVar7;
-  String *pSVar8;
-  wchar_t *pwVar9;
-  AchievementListing *pAVar10;
-  int iVar11;
-  AchievementListing *pAVar12;
+  char *fmt;
+  String *pSVar7;
+  wchar_t *pwVar8;
+  AchievementListing *pAVar9;
+  int iVar10;
+  AchievementListing *pAVar11;
+  longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
   undefined1 auStackY_98 [32];
   _GUID local_50;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_98;
-  iVar11 = 0;
-  pAVar12 = gameAchievementList;
+  iVar10 = 0;
+  pAVar11 = gameAchievementList;
 LAB_14286b1d7:
-  pAVar10 = gameAchievementList + iVar11;
-  if (param_2 == (char *)0x0) {
+  pAVar9 = gameAchievementList + iVar10;
+  if (achievementName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (pAVar10 == (AchievementListing *)0x0) {
+  if (pAVar9 == (AchievementListing *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar14 = (longlong)param_2 - (longlong)pAVar10;
-  lVar13 = 0x7fffffff;
+  lVar13 = (longlong)achievementName - (longlong)pAVar9;
+  lVar12 = 0x7fffffff;
   do {
-    bVar1 = *(byte *)((longlong)pAVar10 + lVar14);
+    bVar1 = *(byte *)((longlong)pAVar9 + lVar13);
     uVar5 = (uint)bVar1;
-    bVar2 = pAVar10->achievementName[0];
-    pAVar10 = (AchievementListing *)(pAVar10->achievementName + 1);
-    if (lVar13 == 0) goto LAB_14286b29e;
+    bVar2 = pAVar9->achievementName[0];
+    pAVar9 = (AchievementListing *)(pAVar9->achievementName + 1);
+    if (lVar12 == 0) goto LAB_14286b29e;
     if ((uint)bVar1 != (uint)bVar2) {
       uVar5 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
@@ -19200,39 +19246,39 @@ LAB_14286b1d7:
       }
       if (uVar5 != uVar4) break;
     }
-    lVar13 = lVar13 + -1;
+    lVar12 = lVar12 + -1;
     if (uVar5 == 0) {
 LAB_14286b29e:
-      this = GetUserFromControllerIndex(param_1);
+      this = GetUserFromControllerIndex(controllerIndex);
       if (this == (User *)0x0) {
         Com_Printf(0x10,"No user for controller (%i) unable to give achievement (%s).\n");
         return;
       }
-      pSVar8 = Windows::Xbox::System::IUser::XboxUserId::get(this);
-      __Platform_WindowsGetStringRawBuffer(pSVar8,0);
+      pSVar7 = Windows::Xbox::System::IUser::XboxUserId::get(this);
+      __Platform_WindowsGetStringRawBuffer(pSVar7,0);
       Com_Printf(0x10,"Attempting to unlock achievement(%s) for xuid(%ls).  Statname is (%ls).\n");
-      __Platform_WindowsDeleteString(pSVar8);
-      p_Var3 = gameAchievementList[iVar11].unlockEvent;
-      pSVar8 = Windows::Xbox::System::IUser::XboxUserId::get(this);
-      pwVar9 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar8,0);
-      uVar6 = (*p_Var3)(pwVar9,&local_50,1);
-      __Platform_WindowsDeleteString(pSVar8);
+      __Platform_WindowsDeleteString(pSVar7);
+      p_Var3 = gameAchievementList[iVar10].unlockEvent;
+      pSVar7 = Windows::Xbox::System::IUser::XboxUserId::get(this);
+      pwVar8 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar7,0);
+      uVar6 = (*p_Var3)(pwVar8,&local_50,1);
+      __Platform_WindowsDeleteString(pSVar7);
       if (uVar6 == 0) {
-        if (s_achievementUnlockStatus[param_1].unlocked[gameAchievementList[iVar11].achievementId]
-            == false) {
-          s_achievementUnlockStatus[param_1].unlocked[gameAchievementList[iVar11].achievementId] =
-               true;
-          s_achievementUnlockStatus[param_1].unlockCountGameMode
-          [gameAchievementList[iVar11].gameMode] =
-               s_achievementUnlockStatus[param_1].unlockCountGameMode
-               [gameAchievementList[iVar11].gameMode] + 1;
-          s_achievementUnlockStatus[param_1].unlockCount =
-               s_achievementUnlockStatus[param_1].unlockCount + 1;
-          if (gameAchievementList[iVar11].isGameProgress != false) {
-            s_achievementUnlockStatus[param_1].unlockCountGameProgress =
-                 s_achievementUnlockStatus[param_1].unlockCountGameProgress + 1;
+        if (s_achievementUnlockStatus[controllerIndex].unlocked
+            [gameAchievementList[iVar10].achievementId] == false) {
+          s_achievementUnlockStatus[controllerIndex].unlocked
+          [gameAchievementList[iVar10].achievementId] = true;
+          s_achievementUnlockStatus[controllerIndex].unlockCountGameMode
+          [gameAchievementList[iVar10].gameMode] =
+               s_achievementUnlockStatus[controllerIndex].unlockCountGameMode
+               [gameAchievementList[iVar10].gameMode] + 1;
+          s_achievementUnlockStatus[controllerIndex].unlockCount =
+               s_achievementUnlockStatus[controllerIndex].unlockCount + 1;
+          if (gameAchievementList[iVar10].isGameProgress != false) {
+            s_achievementUnlockStatus[controllerIndex].unlockCountGameProgress =
+                 s_achievementUnlockStatus[controllerIndex].unlockCountGameProgress + 1;
           }
-          WriteAchievementProgress(param_1);
+          WriteAchievementProgress(controllerIndex);
         }
       }
       else {
@@ -19242,11 +19288,11 @@ LAB_14286b29e:
       return;
     }
   } while( true );
-  iVar11 = iVar11 + 1;
-  pAVar12 = pAVar12 + 1;
-  if (pAVar12->achievementName[0] == '\0') {
-    pcVar7 = va("Unknown achievement %s!\n");
-    Com_PrintError(0x10,pcVar7);
+  iVar10 = iVar10 + 1;
+  pAVar11 = pAVar11 + 1;
+  if (pAVar11->achievementName[0] == '\0') {
+    fmt = va("Unknown achievement %s!\n");
+    Com_PrintError(0x10,fmt);
     return;
   }
   goto LAB_14286b1d7;
@@ -19259,7 +19305,7 @@ LAB_14286b29e:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Live_GetAchievementStats(int param_1)
+void __cdecl Live_GetAchievementStats(int controllerIndex)
 
 {
   int *piVar1;
@@ -19270,12 +19316,12 @@ void __cdecl Live_GetAchievementStats(int param_1)
   IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *pIVar6;
   Vector<Platform::String__,std::equal_to<Platform::String__>,1> *this;
   User *this_00;
-  Vector<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar7;
-  VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar8;
-  String *pSVar9;
-  shared_ptr<Concurrency::scheduler_interface> *psVar10;
+  Vector<Platform::String__,std::equal_to<Platform::String__>,1> *item;
+  VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar7;
+  String *pSVar8;
+  shared_ptr<Concurrency::scheduler_interface> *psVar9;
   task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *this_01;
-  int iVar11;
+  int iVar10;
   undefined1 auStack_1a8 [32];
   IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> **local_188;
   VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *local_178;
@@ -19309,7 +19355,7 @@ void __cdecl Live_GetAchievementStats(int param_1)
   
   local_d0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_1a8;
-  local_160 = param_1;
+  local_160 = controllerIndex;
   local_168 = Platform::Details::Heap::Allocate(0x68,0x90);
   this = Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
          Vector<Platform::String__,std::equal_to<Platform::String__>,1>(local_168);
@@ -19319,34 +19365,34 @@ void __cdecl Live_GetAchievementStats(int param_1)
     (**(code **)(this->_padding_ + 8))(this);
     (**(code **)(this->_padding_ + 0x10))(this);
   }
-  this_00 = GetUserFromControllerIndex(param_1);
+  this_00 = GetUserFromControllerIndex(controllerIndex);
   local_138 = this_00;
   local_c0 = this_00;
   if (this_00 != (User *)0x0) {
     (**(code **)(*(longlong *)this_00 + 8))(this_00);
     (**(code **)(*(longlong *)this_00 + 0x10))(this_00);
   }
-  memset(s_achievementUnlockStatus + param_1,0,0x50);
-  iVar11 = 0;
+  memset(s_achievementUnlockStatus + controllerIndex,0,0x50);
+  iVar10 = 0;
   do {
     swprintf_s<32>(&local_78,L"Achievement%iUnlocked");
     local_168 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
-    pVVar7 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)
-             Platform::String::String((String *)0x0,local_78);
-    local_168 = pVVar7;
+    item = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)
+           Platform::String::String((String *)0x0,local_78);
+    local_168 = item;
     Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows
-    ::Foundation::Collections::IVector<Platform::String_^>]::Append(this,(String *)pVVar7);
-    __Platform_WindowsDeleteString(pVVar7);
-    iVar11 = iVar11 + 1;
-  } while (iVar11 < 0x32);
-  pVVar8 = (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)
-           Live_GetUsersXboxLiveContext(param_1);
+    ::Foundation::Collections::IVector<Platform::String_^>]::Append(this,(String *)item);
+    __Platform_WindowsDeleteString(item);
+    iVar10 = iVar10 + 1;
+  } while (iVar10 < 0x32);
+  pVVar7 = (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)
+           Live_GetUsersXboxLiveContext(controllerIndex);
   local_158 = (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *)
               0x0;
-  local_178 = pVVar8;
-  iVar11 = (**(code **)(pVVar8->_padding_ + 0x60))(pVVar8,&local_158);
+  local_178 = pVVar7;
+  iVar10 = (**(code **)(pVVar7->_padding_ + 0x60))(pVVar7,&local_158);
   pIVar6 = local_158;
-  if (-1 < iVar11) {
+  if (-1 < iVar10) {
     local_168 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)local_158;
     if (local_158 !=
         (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *)0x0) {
@@ -19366,27 +19412,27 @@ void __cdecl Live_GetAchievementStats(int param_1)
                    *)0x0) {
       (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
     }
-    (**(code **)(pVVar8->_padding_ + 0x10))(pVVar8);
+    (**(code **)(pVVar7->_padding_ + 0x10))(pVVar7);
     local_178 = Platform::Details::Heap::Allocate(0x58,0x70);
-    pVVar8 = Platform::Collections::
+    pVVar7 = Platform::Collections::
              VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
              VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
                        (local_178,&this->m_ctr,&this->m_vec);
-    if (pVVar8 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-      local_178 = pVVar8;
-      (**(code **)(pVVar8->_padding_ + 8))(pVVar8);
-      (**(code **)(pVVar8->_padding_ + 0x10))(pVVar8);
+    if (pVVar7 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+      local_178 = pVVar7;
+      (**(code **)(pVVar7->_padding_ + 8))(pVVar7);
+      (**(code **)(pVVar7->_padding_ + 0x10))(pVVar7);
     }
     pSVar4 = g_serviceConfigurationId;
-    local_178 = pVVar8;
-    pSVar9 = Windows::Xbox::System::IUser::XboxUserId::get(this_00);
+    local_178 = pVVar7;
+    pSVar8 = Windows::Xbox::System::IUser::XboxUserId::get(this_00);
     local_170 = (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
                  *)0x0;
     local_188 = &local_170;
-    local_150 = pSVar9;
-    iVar11 = (**(code **)(*(longlong *)pIVar6 + 0x48))(pIVar6,pSVar9,pSVar4,pVVar8);
+    local_150 = pSVar8;
+    iVar10 = (**(code **)(*(longlong *)pIVar6 + 0x48))(pIVar6,pSVar8,pSVar4,pVVar7);
     pIVar5 = local_170;
-    if (-1 < iVar11) {
+    if (-1 < iVar10) {
       if (local_170 !=
           (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *)0x0)
       {
@@ -19407,20 +19453,20 @@ void __cdecl Live_GetAchievementStats(int param_1)
                      *)0x0) {
         (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
       }
-      __Platform_WindowsDeleteString(pSVar9);
-      if (pVVar8 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        (**(code **)(pVVar8->_padding_ + 0x10))(pVVar8);
+      __Platform_WindowsDeleteString(pSVar8);
+      if (pVVar7 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+        (**(code **)(pVVar7->_padding_ + 0x10))(pVVar7);
       }
-      psVar10 = Concurrency::get_ambient_scheduler();
+      psVar9 = Concurrency::get_ambient_scheduler();
       local_130[1] = (scheduler_interface *)0x0;
-      if (*(longlong *)&psVar10->field_0x8 != 0) {
+      if (*(longlong *)&psVar9->field_0x8 != 0) {
         LOCK();
-        piVar1 = (int *)(*(longlong *)&psVar10->field_0x8 + 8);
+        piVar1 = (int *)(*(longlong *)&psVar9->field_0x8 + 8);
         *piVar1 = *piVar1 + 1;
         UNLOCK();
-        local_130[1] = *(scheduler_interface **)&psVar10->field_0x8;
+        local_130[1] = *(scheduler_interface **)&psVar9->field_0x8;
       }
-      local_130[0] = *(scheduler_interface **)psVar10;
+      local_130[0] = *(scheduler_interface **)psVar9;
       local_118._M_Impl = (_CancellationTokenState *)0x0;
       local_110 = 1;
       local_108 = false;
@@ -19451,10 +19497,10 @@ void __cdecl Live_GetAchievementStats(int param_1)
           (*(code *)**(undefined8 **)local_98._8_8_)(local_98._8_8_);
           LOCK();
           piVar1 = (int *)(local_98._8_8_ + 0xc);
-          iVar11 = *piVar1;
+          iVar10 = *piVar1;
           *piVar1 = *piVar1 + -1;
           UNLOCK();
-          if (iVar11 == 1) {
+          if (iVar10 == 1) {
             (**(code **)(*(longlong *)local_98._8_8_ + 8))(local_98._8_8_);
           }
         }
@@ -19469,10 +19515,10 @@ void __cdecl Live_GetAchievementStats(int param_1)
           (*(code *)**(undefined8 **)local_88._8_8_)(local_88._8_8_);
           LOCK();
           piVar1 = (int *)(local_88._8_8_ + 0xc);
-          iVar11 = *piVar1;
+          iVar10 = *piVar1;
           *piVar1 = *piVar1 + -1;
           UNLOCK();
-          if (iVar11 == 1) {
+          if (iVar10 == 1) {
             (**(code **)(*(longlong *)local_88._8_8_ + 8))(local_88._8_8_);
           }
         }
@@ -19490,17 +19536,17 @@ void __cdecl Live_GetAchievementStats(int param_1)
       }
       local_178 = (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
       if (((this == (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) ||
-          (iVar11 = (**(code **)this->_padding_)
-                              (this,&__uuidof__AUIDisposable_Platform__,&local_178), iVar11 == 0))
-         && (pVVar8 = local_178,
+          (iVar10 = (**(code **)this->_padding_)
+                              (this,&__uuidof__AUIDisposable_Platform__,&local_178), iVar10 == 0))
+         && (pVVar7 = local_178,
             local_178 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0))
       {
-        iVar11 = (**(code **)(local_178->_padding_ + 0x30))(local_178);
-        if (iVar11 < 0) {
+        iVar10 = (**(code **)(local_178->_padding_ + 0x30))(local_178);
+        if (iVar10 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar11);
+          __abi_WinRTraiseException(iVar10);
         }
-        (**(code **)(pVVar8->_padding_ + 0x10))(pVVar8);
+        (**(code **)(pVVar7->_padding_ + 0x10))(pVVar7);
       }
       if (this != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
         (**(code **)(this->_padding_ + 0x10))(this);
@@ -19508,10 +19554,10 @@ void __cdecl Live_GetAchievementStats(int param_1)
       return;
     }
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar11);
+    __abi_WinRTraiseException(iVar10);
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar11);
+  __abi_WinRTraiseException(iVar10);
 }
 
 
@@ -19520,7 +19566,7 @@ void __cdecl Live_GetAchievementStats(int param_1)
 void __thiscall
 <lambda_82c21ff187424bc419ee87622aa0186d>::operator()
           (<lambda_82c21ff187424bc419ee87622aa0186d> *this,
-          task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *param_1)
+          task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *t)
 
 {
   int *piVar1;
@@ -19565,17 +19611,17 @@ void __thiscall
   longlong *local_58 [4];
   
   local_70 = 0xfffffffffffffffe;
-  if (*(_Task_impl_base **)&param_1->_M_Impl == (_Task_impl_base *)0x0) {
+  if (*(_Task_impl_base **)&t->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
-  tVar2 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&param_1->_M_Impl);
+  tVar2 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&t->_M_Impl);
   if (tVar2 == canceled) {
     this_00 = (exception *)Concurrency::task_canceled::task_canceled((task_canceled *)local_58);
                     /* WARNING: Subroutine does not return */
     stdext::exception::_Raise(this_00);
   }
-  plVar11 = *(longlong **)(*(longlong *)&param_1->_M_Impl + 0x170);
+  plVar11 = *(longlong **)(*(longlong *)&t->_M_Impl + 0x170);
   local_res18 = plVar11;
   local_78 = plVar11;
   local_68 = plVar11;
@@ -19661,7 +19707,7 @@ void __thiscall
       if (local_78 != (longlong *)0x0) {
         (**(code **)(*local_78 + 0x10))(local_78);
       }
-      plVar11 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+      plVar11 = *(longlong **)&(t->_M_Impl).field_0x8;
       if (plVar11 != (longlong *)0x0) {
         LOCK();
         plVar10 = plVar11 + 1;
@@ -19961,8 +20007,8 @@ void __cdecl Live_CheckPartyChatQuitTimer(void)
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  PartyData *pPVar4;
+  LocalClientNum_t localClientNum;
+  PartyData *party;
   
   if (s_partyChatWaitingForQuitTimer) {
     iVar2 = Sys_Milliseconds();
@@ -19987,15 +20033,15 @@ void __cdecl Live_CheckPartyChatQuitTimer(void)
               if (!bVar1) {
                 g_pendingPartyChatErrorToDisplay = true;
                 g_partyChatQuitting = true;
-                LVar3 = CL_GetFirstActiveLocalClient();
-                Cbuf_AddText(LVar3,"hostmigration_start\n");
+                localClientNum = CL_GetFirstActiveLocalClient();
+                Cbuf_AddText(localClientNum,"hostmigration_start\n");
                 return;
               }
             }
           }
           Party_StopParty(&g_partyData);
-          pPVar4 = Lobby_GetPartyData();
-          Party_StopParty(pPVar4);
+          party = Lobby_GetPartyData();
+          Party_StopParty(party);
           OnlineErrorManager::SetLastRecordedErrorCode
                     (&g_onlineMgr.m_errorManager,PARTY_XB3_CHAT_NOT_ALLOWED,(char *)0x0);
           Live_ThrowError(ERR_DROP,"PLATFORM/PARTYCHATNOTALLOWED");
@@ -20026,7 +20072,7 @@ void __cdecl Live_CheckPartyChatQuitTimer(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_IsClientAFriend(int param_1,PartyData *param_2,int param_3)
+bool __cdecl Live_IsClientAFriend(int controllerIndex,PartyData *party,int clientNum)
 
 {
   bool bVar1;
@@ -20035,13 +20081,13 @@ bool __cdecl Live_IsClientAFriend(int param_1,PartyData *param_2,int param_3)
   XUID local_res20;
   undefined1 local_28 [16];
   
-  if (199 < (uint)param_3) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x1609,
                        ASSERT_TYPE_ASSERT,"( ( clientNum >= 0 && clientNum < 200 ) )",
                        "( clientNum ) = %i");
   }
-  Party_GetXuid((PartyData *)local_28,(int)param_2);
+  Party_GetXuid((PartyData *)local_28,(int)party);
   local_res20.m_id = local_28._0_8_;
   bVar1 = XUID::IsNull(&local_res20);
   if (!bVar1) {
@@ -20064,14 +20110,14 @@ bool __cdecl Live_IsClientAFriend(int param_1,PartyData *param_2,int param_3)
     } while ((int)uVar2 < 8);
   }
   this = Online_Friends::GetInstance();
-  bVar1 = Online_Friends::IsFriendByID(this,param_1,(XUID)local_28._0_8_);
+  bVar1 = Online_Friends::IsFriendByID(this,controllerIndex,(XUID)local_28._0_8_);
   return bVar1;
 }
 
 
 // 14286C520  Live_IsKoreanAccount  (xb3/xb3_live.cpp:5677)
 
-bool __cdecl Live_IsKoreanAccount(int param_1)
+bool __cdecl Live_IsKoreanAccount(int controllerIndex)
 
 {
   GEOID GVar1;
@@ -20294,7 +20340,8 @@ AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> * __thi
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult_^>::
 AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__><<lambda_2bd599fc2c27e2731783455f8c0ca9aa>_>
           (AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *this,
-          <lambda_2bd599fc2c27e2731783455f8c0ca9aa> param_1,CallbackContext param_2,bool param_3)
+          <lambda_2bd599fc2c27e2731783455f8c0ca9aa> __param0,CallbackContext __param_context,
+          bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -20311,7 +20358,8 @@ AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__><<lambda
   this->_padding_ =
        (longlong)
        &AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult_^___ptr64>::_vftable_;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -20322,7 +20370,7 @@ AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__><<lambda
          (char *)&Platform::Details::
                   __abi_FunctorCapture<<lambda_2bd599fc2c27e2731783455f8c0ca9aa>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::UI::AccountPickerResult_^>_^,enum_Windows::Foundation::AsyncStatus>
                   ::_vftable_;
-    *(int *)((this->__capture).smallCapture + 1) = param_1.localControllerIndex;
+    *(int *)((this->__capture).smallCapture + 1) = __param0.localControllerIndex;
   }
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
   return this;
@@ -20440,8 +20488,8 @@ AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserSt
 AsyncActionCompletedHandler * __thiscall
 Windows::Foundation::AsyncActionCompletedHandler::
 AsyncActionCompletedHandler<<lambda_5d7a494902d053b77d4017b46e0c8d37>_>
-          (AsyncActionCompletedHandler *this,<lambda_5d7a494902d053b77d4017b46e0c8d37> param_1,
-          CallbackContext param_2,bool param_3)
+          (AsyncActionCompletedHandler *this,<lambda_5d7a494902d053b77d4017b46e0c8d37> __param0,
+          CallbackContext __param_context,bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -20450,7 +20498,8 @@ AsyncActionCompletedHandler<<lambda_5d7a494902d053b77d4017b46e0c8d37>_>
   this->_padding_ = (longlong)vftable_for___abi_IUnknown_;
   this->_padding_ = (longlong)vftable_for_Platform__Object_;
   this->_padding_ = (longlong)vftable;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -20476,8 +20525,8 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__><<lambda_e72bcdfea546d167e96ceae860109e85>_>
           (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-           *this,<lambda_e72bcdfea546d167e96ceae860109e85> param_1,CallbackContext param_2,
-          bool param_3)
+           *this,<lambda_e72bcdfea546d167e96ceae860109e85> __param0,CallbackContext __param_context,
+          bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -20495,7 +20544,8 @@ AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserSt
        (longlong)
        &AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^___ptr64>
         ::_vftable_;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -20506,7 +20556,7 @@ AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserSt
          (char *)&Platform::Details::
                   __abi_FunctorCapture<<lambda_e72bcdfea546d167e96ceae860109e85>,void,Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_^,enum_Windows::Foundation::AsyncStatus>
                   ::_vftable_;
-    *(int *)((this->__capture).smallCapture + 1) = param_1.controllerIndex;
+    *(int *)((this->__capture).smallCapture + 1) = __param0.controllerIndex;
   }
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
   return this;
@@ -20519,14 +20569,14 @@ AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserSt
 EventHandler<Platform::Object__> * __thiscall
 Windows::Foundation::EventHandler<Platform::Object_^>::
 EventHandler<Platform::Object__><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object__,Platform::Object__)>
-          (EventHandler<Platform::Object__> *this,XB3NotificationHandler *param_1,
-          pmf_d626882c *param_2,CallbackContext param_3,bool param_4)
+          (EventHandler<Platform::Object__> *this,XB3NotificationHandler *__param0,
+          pmf_d626882c *__param1,CallbackContext __param_context,bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -20542,47 +20592,48 @@ EventHandler<Platform::Object__><XB3NotificationHandler,void_(__cdecl_XB3Notific
   this->_padding_ =
        (longlong)&EventHandler<Platform::Object_^___ptr64>::_vftable__for__Platform__Object__;
   this->_padding_ = (longlong)&EventHandler<Platform::Object_^___ptr64>::_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::EventHandler<Platform::Object_^___ptr64>::EventHandler<Platform::Object_^___ptr64><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Platform::Object_^___ptr64)___ptr64>(XB3NotificationHandler_^___ptr64,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Platform::Object_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (XB3NotificationHandler *)0x0) {
+      if (__param0 != (XB3NotificationHandler *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::EventHandler<Platform::Object_^___ptr64>::EventHandler<Platform::Object_^___ptr64><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Platform::Object_^___ptr64)___ptr64>(XB3NotificationHandler_^___ptr64,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Platform::Object_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (XB3NotificationHandler *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (XB3NotificationHandler *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -20590,19 +20641,19 @@ EventHandler<Platform::Object__><XB3NotificationHandler,void_(__cdecl_XB3Notific
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -20613,14 +20664,14 @@ EventHandler<Platform::Object__><XB3NotificationHandler,void_(__cdecl_XB3Notific
 NetworkStatusChangedEventHandler * __thiscall
 Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::
 NetworkStatusChangedEventHandler<XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object__)>
-          (NetworkStatusChangedEventHandler *this,XB3NotificationHandler *param_1,
-          pmf_d44adaab *param_2,CallbackContext param_3,bool param_4)
+          (NetworkStatusChangedEventHandler *this,XB3NotificationHandler *__param0,
+          pmf_d44adaab *__param1,CallbackContext __param_context,bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -20634,49 +20685,50 @@ NetworkStatusChangedEventHandler<XB3NotificationHandler,void_(__cdecl_XB3Notific
   this->_padding_ = (longlong)&_vftable__for____abi_IUnknown__;
   this->_padding_ = (longlong)&_vftable__for__Platform__Object__;
   this->_padding_ = (longlong)&_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::
                     NetworkStatusChangedEventHandler<XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^)>'
                     ::`2'::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (XB3NotificationHandler *)0x0) {
+      if (__param0 != (XB3NotificationHandler *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::
                   NetworkStatusChangedEventHandler<XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^)>'
                   ::`2'::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (XB3NotificationHandler *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (XB3NotificationHandler *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -20684,19 +20736,19 @@ NetworkStatusChangedEventHandler<XB3NotificationHandler,void_(__cdecl_XB3Notific
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -20708,14 +20760,14 @@ EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> * __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^>::
 EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object__,Windows::Xbox::Input::ControllerAddedEventArgs__)>
           (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *this,
-          XB3NotificationHandler *param_1,pmf_3023dae1 *param_2,CallbackContext param_3,bool param_4
-          )
+          XB3NotificationHandler *__param0,pmf_3023dae1 *__param1,CallbackContext __param_context,
+          bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -20736,47 +20788,48 @@ EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__><XB3NotificationHa
         _vftable__for__Platform__Object__;
   this->_padding_ =
        (longlong)&EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^___ptr64>::_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^___ptr64>::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^___ptr64><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Windows::Xbox::Input::ControllerAddedEventArgs_^___ptr64)___ptr64>(XB3NotificationHandler_^___ptr64,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Windows::Xbox::Input::ControllerAddedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (XB3NotificationHandler *)0x0) {
+      if (__param0 != (XB3NotificationHandler *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^___ptr64>::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^___ptr64><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Windows::Xbox::Input::ControllerAddedEventArgs_^___ptr64)___ptr64>(XB3NotificationHandler_^___ptr64,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Windows::Xbox::Input::ControllerAddedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (XB3NotificationHandler *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (XB3NotificationHandler *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -20784,19 +20837,19 @@ EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__><XB3NotificationHa
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -20808,14 +20861,14 @@ EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> * __this
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^>::
 EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object__,Windows::Xbox::Input::ControllerPairingChangedEventArgs__)>
           (EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> *this,
-          XB3NotificationHandler *param_1,pmf_ff3c80d5 *param_2,CallbackContext param_3,bool param_4
-          )
+          XB3NotificationHandler *__param0,pmf_ff3c80d5 *__param1,CallbackContext __param_context,
+          bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -20837,47 +20890,48 @@ EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__><XB3Notif
   this->_padding_ =
        (longlong)
        &EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^___ptr64>::_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^___ptr64>::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^___ptr64><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Windows::Xbox::Input::ControllerPairingChangedEventArgs_^___ptr64)___ptr64>(XB3NotificationHandler_^___ptr64,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Windows::Xbox::Input::ControllerPairingChangedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (XB3NotificationHandler *)0x0) {
+      if (__param0 != (XB3NotificationHandler *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^___ptr64>::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^___ptr64><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Windows::Xbox::Input::ControllerPairingChangedEventArgs_^___ptr64)___ptr64>(XB3NotificationHandler_^___ptr64,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Windows::Xbox::Input::ControllerPairingChangedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (XB3NotificationHandler *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (XB3NotificationHandler *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -20885,19 +20939,19 @@ EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__><XB3Notif
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -20909,14 +20963,14 @@ EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> * __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^>::
 EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object__,Windows::Xbox::Input::ControllerRemovedEventArgs__)>
           (EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *this,
-          XB3NotificationHandler *param_1,pmf_e04b4781 *param_2,CallbackContext param_3,bool param_4
-          )
+          XB3NotificationHandler *__param0,pmf_e04b4781 *__param1,CallbackContext __param_context,
+          bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -20938,47 +20992,48 @@ EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__><XB3Notification
   this->_padding_ =
        (longlong)
        &EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^___ptr64>::_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^___ptr64>::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^___ptr64><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Windows::Xbox::Input::ControllerRemovedEventArgs_^___ptr64)___ptr64>(XB3NotificationHandler_^___ptr64,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Windows::Xbox::Input::ControllerRemovedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (XB3NotificationHandler *)0x0) {
+      if (__param0 != (XB3NotificationHandler *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^___ptr64>::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^___ptr64><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Windows::Xbox::Input::ControllerRemovedEventArgs_^___ptr64)___ptr64>(XB3NotificationHandler_^___ptr64,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^___ptr64,Windows::Xbox::Input::ControllerRemovedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (XB3NotificationHandler *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (XB3NotificationHandler *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -20986,19 +21041,19 @@ EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__><XB3Notification
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -21018,19 +21073,19 @@ CachedXboxLiveContext::CachedXboxLiveContext(CachedXboxLiveContext *this)
 // 14285DDC0  XboxLiveContext  (line unknown)
 
 XboxLiveContext * __thiscall
-Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext(XboxLiveContext *this,User *param_1)
+Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext(XboxLiveContext *this,User *__param0)
 
 {
   XboxLiveContext *pXVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   undefined8 in_R9;
   XboxLiveContext *local_res18;
   longlong *local_res20;
-  undefined8 uVar4;
+  undefined8 uVar2;
   Guid local_20;
   
-  uVar4 = 0xfffffffffffffffe;
+  uVar2 = 0xfffffffffffffffe;
   local_20.__a = 0xbedc781e;
   local_20.__b = 0xa29e;
   local_20.__c = 0x3333;
@@ -21043,16 +21098,16 @@ Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext(XboxLiveContext *thi
   local_20.__j = '\x19';
   local_20.__k = '-';
   local_res20 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Microsoft.Xbox.Services.XboxLiveContext",&local_20,&local_res20);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Microsoft.Xbox.Services.XboxLiveContext",&local_20,&local_res20);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res18 = (XboxLiveContext *)0x0;
-  iVar3 = (**(code **)(*local_res20 + 0x30))(local_res20,param_1,&local_res18,in_R9,uVar4);
+  __hrArg_00 = (**(code **)(*local_res20 + 0x30))(local_res20,__param0,&local_res18,in_R9,uVar2);
   pXVar1 = local_res18;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res18 != (XboxLiveContext *)0x0) {
       (**(code **)(*(longlong *)local_res18 + 8))();
     }
@@ -21066,7 +21121,7 @@ Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext(XboxLiveContext *thi
     return pXVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -22351,14 +22406,14 @@ Microsoft::Xbox::Services::RealTimeActivity::__IRealTimeActivityServicePublicNon
           (__IRealTimeActivityServicePublicNonVirtuals *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22369,15 +22424,15 @@ Microsoft::Xbox::Services::RealTimeActivity::__IRealTimeActivityServicePublicNon
 
 IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> * __thiscall
 Windows::Xbox::ApplicationModel::Store::IProductStatics::CheckPrivilegeAsync
-          (IProductStatics *this,IUser *param_1,uint param_2,bool param_3,String *param_4)
+          (IProductStatics *this,IUser *__param0,uint __param1,bool __param2,String *__param3)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x58))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x58))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0;
 }
@@ -22387,12 +22442,12 @@ Windows::Xbox::ApplicationModel::Store::IProductStatics::CheckPrivilegeAsync
 
 IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> * __cdecl
 Windows::Xbox::ApplicationModel::Store::Product::CheckPrivilegeAsync
-          (IUser *param_1,uint param_2,bool param_3,String *param_4)
+          (IUser *__param0,uint __param1,bool __param2,String *__param3)
 
 {
   IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *pIVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *local_48;
   longlong *local_40;
   undefined8 local_38;
@@ -22411,16 +22466,17 @@ Windows::Xbox::ApplicationModel::Store::Product::CheckPrivilegeAsync
   local_30.__j = 0xaf;
   local_30.__k = 0xe7;
   local_40 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.ApplicationModel.Store.Product",&local_30,&local_40);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.ApplicationModel.Store.Product",&local_30,&local_40);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_48 = (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0;
-  iVar3 = (**(code **)(*local_40 + 0x58))(local_40,param_1,param_2,param_3,param_4,&local_48);
+  __hrArg_00 = (**(code **)(*local_40 + 0x58))
+                         (local_40,__param0,__param1,__param2,__param3,&local_48);
   pIVar1 = local_48;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_48 !=
         (IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *)0x0) {
       (**(code **)(*(longlong *)local_48 + 8))();
@@ -22436,7 +22492,7 @@ Windows::Xbox::ApplicationModel::Store::Product::CheckPrivilegeAsync
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -22444,18 +22500,19 @@ Windows::Xbox::ApplicationModel::Store::Product::CheckPrivilegeAsync
 
 XboxLiveContext * __thiscall
 Microsoft::Xbox::Services::__IXboxLiveContextFactory::CreateInstance
-          (__IXboxLiveContextFactory *this,User *param_1)
+          (__IXboxLiveContextFactory *this,User *__param0)
 
 {
   XboxLiveContext *pXVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   XboxLiveContext *local_res8 [4];
   
   local_res8[0] = (XboxLiveContext *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pXVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (XboxLiveContext *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -22465,7 +22522,7 @@ Microsoft::Xbox::Services::__IXboxLiveContextFactory::CreateInstance
     return pXVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22476,14 +22533,14 @@ Microsoft::Xbox::Services::RealTimeActivity::__IRealTimeActivityServicePublicNon
           (__IRealTimeActivityServicePublicNonVirtuals *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x38))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x38))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22494,14 +22551,14 @@ Microsoft::Xbox::Services::Multiplayer::__IMultiplayerServicePublicNonVirtuals::
 EnableMultiplayerSubscriptions(__IMultiplayerServicePublicNonVirtuals *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0xf0))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0xf0))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22509,18 +22566,18 @@ EnableMultiplayerSubscriptions(__IMultiplayerServicePublicNonVirtuals *this)
 
 uint __thiscall
 Windows::Foundation::Collections::IVectorView<unsigned_int>::GetAt
-          (IVectorView<unsigned_int> *this,uint param_1)
+          (IVectorView<unsigned_int> *this,uint __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,param_1,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,__param0,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22530,21 +22587,21 @@ ServiceConfigurationStatistic * __thiscall
 Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::UserStatistics::ServiceConfigurationStatistic_^>::GetAt
           (IVectorView<Microsoft::Xbox::Services::UserStatistics::ServiceConfigurationStatistic__>
-           *this,uint param_1)
+           *this,uint __param0)
 
 {
   ServiceConfigurationStatistic *pSVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   ServiceConfigurationStatistic *local_res8 [4];
   
   local_res8[0] = (ServiceConfigurationStatistic *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pSVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (ServiceConfigurationStatistic *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -22554,7 +22611,7 @@ IVectorView<Microsoft::Xbox::Services::UserStatistics::ServiceConfigurationStati
     return pSVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22563,21 +22620,21 @@ IVectorView<Microsoft::Xbox::Services::UserStatistics::ServiceConfigurationStati
 Statistic * __thiscall
 Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::UserStatistics::Statistic_^>::GetAt
-          (IVectorView<Microsoft::Xbox::Services::UserStatistics::Statistic__> *this,uint param_1)
+          (IVectorView<Microsoft::Xbox::Services::UserStatistics::Statistic__> *this,uint __param0)
 
 {
   Statistic *pSVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   Statistic *local_res8 [4];
   
   local_res8[0] = (Statistic *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pSVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (Statistic *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -22587,7 +22644,7 @@ IVectorView<Microsoft::Xbox::Services::UserStatistics::Statistic_^>::GetAt
     return pSVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22596,21 +22653,21 @@ IVectorView<Microsoft::Xbox::Services::UserStatistics::Statistic_^>::GetAt
 VerifyStringResult * __thiscall
 Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>::GetAt
-          (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *this,uint param_1)
+          (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *this,uint __param0)
 
 {
   VerifyStringResult *pVVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   VerifyStringResult *local_res8 [4];
   
   local_res8[0] = (VerifyStringResult *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pVVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (VerifyStringResult *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -22620,7 +22677,7 @@ IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>::GetAt
     return pVVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22632,15 +22689,15 @@ Windows::Networking::Connectivity::INetworkInformationStatics::GetInternetConnec
 
 {
   ConnectionProfile *pCVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   ConnectionProfile *local_res8 [4];
   
   local_res8[0] = (ConnectionProfile *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pCVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (ConnectionProfile *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -22650,7 +22707,7 @@ Windows::Networking::Connectivity::INetworkInformationStatics::GetInternetConnec
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22661,8 +22718,8 @@ Windows::Networking::Connectivity::NetworkInformation::GetInternetConnectionProf
 
 {
   ConnectionProfile *pCVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   ConnectionProfile *local_res8;
   longlong *local_res10;
   Guid local_20;
@@ -22679,16 +22736,17 @@ Windows::Networking::Connectivity::NetworkInformation::GetInternetConnectionProf
   local_20.__j = '\x1e';
   local_20.__k = 0xea;
   local_res10 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Networking.Connectivity.NetworkInformation",&local_20,&local_res10);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Networking.Connectivity.NetworkInformation",&local_20,&local_res10)
+  ;
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (ConnectionProfile *)0x0;
-  iVar3 = (**(code **)(*local_res10 + 0x38))(local_res10,&local_res8);
+  __hrArg_00 = (**(code **)(*local_res10 + 0x38))(local_res10,&local_res8);
   pCVar1 = local_res8;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res8 != (ConnectionProfile *)0x0) {
       (**(code **)(*(longlong *)local_res8 + 8))();
     }
@@ -22702,7 +22760,7 @@ Windows::Networking::Connectivity::NetworkInformation::GetInternetConnectionProf
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -22713,16 +22771,16 @@ Windows::Networking::Connectivity::IConnectionProfile::GetNetworkConnectivityLev
           (IConnectionProfile *this)
 
 {
-  int iVar1;
+  int __hrArg;
   NetworkConnectivityLevel local_res8 [8];
   
   local_res8[0] = None;
-  iVar1 = (**(code **)((longlong)*this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22736,15 +22794,15 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
 
 {
   IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__> *)0x0
        ) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -22756,7 +22814,7 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22768,15 +22826,15 @@ Windows::Foundation::IAsyncOperation<Windows::Xbox::UI::AccountPickerResult_^>::
 
 {
   AccountPickerResult *pAVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   AccountPickerResult *local_res8 [4];
   
   local_res8[0] = (AccountPickerResult *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pAVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (AccountPickerResult *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -22786,7 +22844,7 @@ Windows::Foundation::IAsyncOperation<Windows::Xbox::UI::AccountPickerResult_^>::
     return pAVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22799,15 +22857,15 @@ IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_
 
 {
   UserStatisticsResult *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   UserStatisticsResult *local_res8 [4];
   
   local_res8[0] = (UserStatisticsResult *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (UserStatisticsResult *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -22817,7 +22875,7 @@ IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22829,16 +22887,16 @@ IAsyncOperation<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResul
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   PrivilegeCheckResult local_res8 [8];
   
   local_res8[0] = NoIssue;
-  iVar1 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22850,16 +22908,16 @@ IAsyncOperation<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResul
 IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> * __thiscall
 Microsoft::Xbox::Services::UserStatistics::__IUserStatisticsServicePublicNonVirtuals::
 GetSingleUserStatisticsAsync
-          (__IUserStatisticsServicePublicNonVirtuals *this,String *param_1,String *param_2,
-          IVectorView<Platform::String__> *param_3)
+          (__IUserStatisticsServicePublicNonVirtuals *this,String *__param0,String *__param1,
+          IVectorView<Platform::String__> *__param2)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x48))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x48))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *)0x0;
 }
@@ -22907,10 +22965,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>
 ::Invoke(AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
          *this,IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-               *param_1,AsyncStatus param_2)
+               *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^___ptr64>_^___ptr64>
@@ -22920,10 +22978,10 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -22934,10 +22992,10 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
 void __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult_^>::
 Invoke(AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *this,
-      IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *param_1,AsyncStatus param_2)
+      IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult_^___ptr64>::
@@ -22947,10 +23005,10 @@ Invoke(AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> 
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -22963,10 +23021,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::
 Invoke(AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
        *this,IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-             *param_1,AsyncStatus param_2)
+             *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^___ptr64>
@@ -22976,10 +23034,10 @@ Invoke(AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics:
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -22991,11 +23049,11 @@ void __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
 Invoke(void *this,
-      IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1,
-      AsyncStatus param_2)
+      IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *__param0,
+      AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &AsyncOperationCompletedHandler<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>
@@ -23005,10 +23063,10 @@ Invoke(void *this,
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
     return;
   }
-  iVar1 = (*(code *)(*(undefined ***)this)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)(*(undefined ***)this)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -23018,11 +23076,11 @@ Invoke(void *this,
 
 void __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^>::Invoke
-          (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *this,Object *param_1,
-          ControllerAddedEventArgs *param_2)
+          (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *this,Object *__param0,
+          ControllerAddedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^___ptr64>::
@@ -23032,10 +23090,10 @@ Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -23046,10 +23104,10 @@ Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs
 void __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^>::Invoke
           (EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> *this,
-          Object *param_1,ControllerPairingChangedEventArgs *param_2)
+          Object *__param0,ControllerPairingChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^___ptr64>::
@@ -23059,10 +23117,10 @@ Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChanged
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -23072,11 +23130,11 @@ Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChanged
 
 void __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^>::Invoke
-          (EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *this,Object *param_1,
-          ControllerRemovedEventArgs *param_2)
+          (EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *this,Object *__param0,
+          ControllerRemovedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^___ptr64>::
@@ -23086,10 +23144,10 @@ Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventAr
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -23099,10 +23157,10 @@ Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventAr
 
 void __thiscall
 Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::Invoke
-          (NetworkStatusChangedEventHandler *this,Object *param_1)
+          (NetworkStatusChangedEventHandler *this,Object *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ == &_vftable__for____abi_IUnknown__) {
                     /* WARNING: Could not recover jumptable at 0x000142863441. Too many branches */
@@ -23110,10 +23168,10 @@ Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::Invoke
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -23127,17 +23185,17 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
 ::__abi_IDelegate::Invoke
           (__abi_IDelegate *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -23146,18 +23204,18 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
 void __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult_^>::
 __abi_IDelegate::Invoke
-          (__abi_IDelegate *this,IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *param_1,
-          AsyncStatus param_2)
+          (__abi_IDelegate *this,IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *__param0
+          ,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -23169,17 +23227,17 @@ AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserSt
 __abi_IDelegate::Invoke
           (__abi_IDelegate *this,
           IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -23190,18 +23248,18 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
 __abi_IDelegate::Invoke
           (void *this,
-          IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1,
-          AsyncStatus param_2)
+          IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -23209,17 +23267,17 @@ __abi_IDelegate::Invoke
 
 void __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^>::__abi_IDelegate
-::Invoke(__abi_IDelegate *this,Object *param_1,ControllerAddedEventArgs *param_2)
+::Invoke(__abi_IDelegate *this,Object *__param0,ControllerAddedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -23228,17 +23286,17 @@ Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs
 void __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^>::
 __abi_IDelegate::Invoke
-          (__abi_IDelegate *this,Object *param_1,ControllerPairingChangedEventArgs *param_2)
+          (__abi_IDelegate *this,Object *__param0,ControllerPairingChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -23246,17 +23304,17 @@ __abi_IDelegate::Invoke
 
 void __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^>::
-__abi_IDelegate::Invoke(__abi_IDelegate *this,Object *param_1,ControllerRemovedEventArgs *param_2)
+__abi_IDelegate::Invoke(__abi_IDelegate *this,Object *__param0,ControllerRemovedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -23264,17 +23322,17 @@ __abi_IDelegate::Invoke(__abi_IDelegate *this,Object *param_1,ControllerRemovedE
 
 void __thiscall
 Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::__abi_IDelegate::Invoke
-          (__abi_IDelegate *this,Object *param_1)
+          (__abi_IDelegate *this,Object *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -23283,7 +23341,7 @@ Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::__abi_IDele
 void __thiscall
 `Windows::Foundation::EventHandler<Platform::Object_^>::
 EventHandler<Platform::Object_^><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^,Platform::Object_^)>'
-::__l2::__abi_PointerToMemberCapture::Invoke(void *this,Object *param_1,Object *param_2)
+::__l2::__abi_PointerToMemberCapture::Invoke(void *this,Object *__param0,Object *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001428635fb. Too many branches */
@@ -23299,7 +23357,7 @@ EventHandler<Platform::Object_^><XB3NotificationHandler,void_(__cdecl_XB3Notific
 void __thiscall
 `Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::
 NetworkStatusChangedEventHandler<XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^)>'
-::__l2::__abi_PointerToMemberCapture::Invoke(void *this,Object *param_1)
+::__l2::__abi_PointerToMemberCapture::Invoke(void *this,Object *__param0)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014286361b. Too many branches */
@@ -23316,7 +23374,7 @@ void __thiscall
 `Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^>::
 EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^,Windows::Xbox::Input::ControllerAddedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberCapture::Invoke
-          (void *this,Object *param_1,ControllerAddedEventArgs *param_2)
+          (void *this,Object *__param0,ControllerAddedEventArgs *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014286363b. Too many branches */
@@ -23333,7 +23391,7 @@ void __thiscall
 `Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^>::
 EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^,Windows::Xbox::Input::ControllerPairingChangedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberCapture::Invoke
-          (void *this,Object *param_1,ControllerPairingChangedEventArgs *param_2)
+          (void *this,Object *__param0,ControllerPairingChangedEventArgs *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014286365b. Too many branches */
@@ -23350,7 +23408,7 @@ void __thiscall
 `Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^>::
 EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^,Windows::Xbox::Input::ControllerRemovedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberCapture::Invoke
-          (void *this,Object *param_1,ControllerRemovedEventArgs *param_2)
+          (void *this,Object *__param0,ControllerRemovedEventArgs *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014286367b. Too many branches */
@@ -23366,7 +23424,7 @@ EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^><XB3Notification
 void __thiscall
 `Windows::Foundation::EventHandler<Platform::Object_^>::
 EventHandler<Platform::Object_^><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^,Platform::Object_^)>'
-::__l2::__abi_PointerToMemberWeakRefCapture::Invoke(void *this,Object *param_1,Object *param_2)
+::__l2::__abi_PointerToMemberWeakRefCapture::Invoke(void *this,Object *__param0,Object *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -23411,8 +23469,8 @@ EventHandler<Platform::Object_^><XB3NotificationHandler,void_(__cdecl_XB3Notific
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -23429,7 +23487,7 @@ EventHandler<Platform::Object_^><XB3NotificationHandler,void_(__cdecl_XB3Notific
 void __thiscall
 `Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::
 NetworkStatusChangedEventHandler<XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^)>'
-::__l2::__abi_PointerToMemberWeakRefCapture::Invoke(void *this,Object *param_1)
+::__l2::__abi_PointerToMemberWeakRefCapture::Invoke(void *this,Object *__param0)
 
 {
   DisconnectedException *pDVar1;
@@ -23477,7 +23535,8 @@ NetworkStatusChangedEventHandler<XB3NotificationHandler,void_(__cdecl_XB3Notific
     __abi_WinRTraiseException(iVar3);
   }
   (**(code **)((longlong)this + 0x10))
-            ((longlong)&local_res18->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1);
+            ((longlong)&local_res18->_padding_ + (longlong)*(int *)((longlong)this + 0x18),__param0)
+  ;
   if (pDVar2 != (DisconnectedException *)0x0) {
     (**(code **)(pDVar2->_padding_ + 0x10))(pDVar2);
   }
@@ -23492,7 +23551,7 @@ void __thiscall
 `Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^>::
 EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^,Windows::Xbox::Input::ControllerAddedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberWeakRefCapture::Invoke
-          (void *this,Object *param_1,ControllerAddedEventArgs *param_2)
+          (void *this,Object *__param0,ControllerAddedEventArgs *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -23537,8 +23596,8 @@ EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^><XB3NotificationHa
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -23556,7 +23615,7 @@ void __thiscall
 `Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^>::
 EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^,Windows::Xbox::Input::ControllerPairingChangedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberWeakRefCapture::Invoke
-          (void *this,Object *param_1,ControllerPairingChangedEventArgs *param_2)
+          (void *this,Object *__param0,ControllerPairingChangedEventArgs *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -23601,8 +23660,8 @@ EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^><XB3Notif
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -23620,7 +23679,7 @@ void __thiscall
 `Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^>::
 EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^><XB3NotificationHandler,void_(__cdecl_XB3NotificationHandler::*)(Platform::Object_^,Windows::Xbox::Input::ControllerRemovedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberWeakRefCapture::Invoke
-          (void *this,Object *param_1,ControllerRemovedEventArgs *param_2)
+          (void *this,Object *__param0,ControllerRemovedEventArgs *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -23665,8 +23724,8 @@ EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^><XB3Notification
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -23685,15 +23744,15 @@ EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^><XB3Notification
 
 IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> * __thiscall
 Windows::Xbox::UI::ISystemUIStatics::ShowAccountPickerAsync
-          (ISystemUIStatics *this,IController *param_1,AccountPickerOptions param_2)
+          (ISystemUIStatics *this,IController *__param0,AccountPickerOptions __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x50))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x50))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *)0x0;
 }
@@ -23706,15 +23765,15 @@ Windows::Xbox::UI::ISystemUIStatics::ShowAccountPickerAsync
 
 IAsyncAction * __thiscall
 Windows::Xbox::UI::ISystemUIStatics::ShowProfileCardAsync
-          (ISystemUIStatics *this,IUser *param_1,String *param_2)
+          (ISystemUIStatics *this,IUser *__param0,String *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x40))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x40))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncAction *)0x0;
 }
@@ -23723,18 +23782,19 @@ Windows::Xbox::UI::ISystemUIStatics::ShowProfileCardAsync
 // 142874DE0  ShowSendInvitesAsync  (line unknown)
 
 IAsyncAction * __thiscall
-Windows::Xbox::UI::ISystemUIStatics::ShowSendInvitesAsync(ISystemUIStatics *this,IUser *param_1)
+Windows::Xbox::UI::ISystemUIStatics::ShowSendInvitesAsync(ISystemUIStatics *this,IUser *__param0)
 
 {
   IAsyncAction *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   IAsyncAction *local_res8 [4];
   
   local_res8[0] = (IAsyncAction *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x48))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x48))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IAsyncAction *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -23744,7 +23804,7 @@ Windows::Xbox::UI::ISystemUIStatics::ShowSendInvitesAsync(ISystemUIStatics *this
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -23753,12 +23813,12 @@ Windows::Xbox::UI::ISystemUIStatics::ShowSendInvitesAsync(ISystemUIStatics *this
 IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
 * __thiscall
 Microsoft::Xbox::Services::System::__IStringServicePublicNonVirtuals::VerifyStringsAsync
-          (__IStringServicePublicNonVirtuals *this,IVectorView<Platform::String__> *param_1)
+          (__IStringServicePublicNonVirtuals *this,IVectorView<Platform::String__> *__param0)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
   *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
   *local_res8 [4];
@@ -23766,9 +23826,10 @@ Microsoft::Xbox::Services::System::__IStringServicePublicNonVirtuals::VerifyStri
   local_res8[0] =
        (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
         *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x38))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x38))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
          *)0x0) {
@@ -23782,7 +23843,7 @@ Microsoft::Xbox::Services::System::__IStringServicePublicNonVirtuals::VerifyStri
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -23793,16 +23854,16 @@ std::
 _Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-                 *param_1)
+                 *<_Args_0>)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
   local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_1213adf5df6b34aa048411708a000ca6>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -23849,15 +23910,15 @@ std::_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void>::_Do_ca
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_25090cb3a42d9611f2a4fa0483c818a4>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1)
+::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *<_Args_0>)
 
 {
   task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_25090cb3a42d9611f2a4fa0483c818a4>::operator()
             ((<lambda_25090cb3a42d9611f2a4fa0483c818a4> *)((longlong)this + 8),local_20);
   return;
@@ -23882,7 +23943,7 @@ std::_Func_impl_no_alloc<<lambda_26eeb5e0e566bc1c84147f1390cc1d64>,void>::_Do_ca
 uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_5ebdfe3665e0365f20a5c984d5a756ec>,unsigned_char,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1)
+::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -23896,10 +23957,10 @@ _Func_impl_no_alloc<<lambda_5ebdfe3665e0365f20a5c984d5a756ec>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -23960,7 +24021,7 @@ std::
 _Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-                 *param_1)
+                 *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -23974,10 +24035,10 @@ _Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -24037,15 +24098,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
-           *this,task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *param_1)
+           *this,task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *<_Args_0>)
 
 {
   task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_82c21ff187424bc419ee87622aa0186d>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -24069,15 +24130,15 @@ std::_Func_impl_no_alloc<<lambda_980eb9892bcaa6c03b7c3319b3ceb02c>,void>::_Do_ca
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_a3169f8246cbe95589ba0144a166111e>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1)
+::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *<_Args_0>)
 
 {
   task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_a3169f8246cbe95589ba0144a166111e>::operator()
             ((<lambda_a3169f8246cbe95589ba0144a166111e> *)((longlong)this + 8),local_20);
   return;
@@ -24090,7 +24151,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
-           *this,task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *param_1)
+           *this,task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -24104,10 +24165,10 @@ _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -24166,15 +24227,15 @@ _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Conc
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_c271f60dee6ac74fc869547bb3998754>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1)
+::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *<_Args_0>)
 
 {
   task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_c271f60dee6ac74fc869547bb3998754>::operator()
             ((<lambda_c271f60dee6ac74fc869547bb3998754> *)((longlong)this + 8),local_20);
   return;
@@ -24884,7 +24945,7 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>
 ::__abi_GetIids(AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-                *this,ulong *param_1,Guid **param_2)
+                *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -24904,7 +24965,7 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -24967,7 +25028,7 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult_^>::
 __abi_GetIids(AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *this,
-             ulong *param_1,Guid **param_2)
+             ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -24987,7 +25048,7 @@ __abi_GetIids(AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerRes
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -25047,7 +25108,7 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::
 __abi_GetIids(AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-              *this,ulong *param_1,Guid **param_2)
+              *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -25067,7 +25128,7 @@ __abi_GetIids(AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStat
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -25128,7 +25189,7 @@ AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserSt
 long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
-__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -25148,7 +25209,7 @@ __abi_GetIids(void *this,ulong *param_1,Guid **param_2)
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -25204,8 +25265,8 @@ __abi_GetIids_adjustor_16__
 
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^>::__abi_GetIids
-          (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *this,ulong *param_1,
-          Guid **param_2)
+          (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *this,ulong *__param0,
+          Guid **__param1)
 
 {
   long lVar1;
@@ -25225,7 +25286,7 @@ Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -25282,7 +25343,7 @@ __abi_GetIids_adjustor_16__
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^>::
 __abi_GetIids(EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> *this,
-             ulong *param_1,Guid **param_2)
+             ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -25302,7 +25363,7 @@ __abi_GetIids(EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventAr
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -25358,8 +25419,8 @@ Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChanged
 
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^>::__abi_GetIids
-          (EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *this,ulong *param_1,
-          Guid **param_2)
+          (EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *this,ulong *__param0,
+          Guid **__param1)
 
 {
   long lVar1;
@@ -25379,7 +25440,7 @@ Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventAr
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -25434,7 +25495,8 @@ __abi_GetIids_adjustor_16__
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 long __thiscall
-XB3NotificationHandler::[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+XB3NotificationHandler::[Platform::Object]::__abi_GetIids
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -25460,7 +25522,7 @@ XB3NotificationHandler::[Platform::Object]::__abi_GetIids(void *this,ulong *para
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(2,param_1,&local_38,param_2);
+  lVar1 = __winRT::__getIids(2,__param0,&local_38,__param1);
   return lVar1;
 }
 
@@ -25508,7 +25570,7 @@ XB3NotificationHandler::[Platform::Object]::__abi_GetIids_adjustor_24__
 
 long __thiscall
 Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::__abi_GetIids
-          (NetworkStatusChangedEventHandler *this,ulong *param_1,Guid **param_2)
+          (NetworkStatusChangedEventHandler *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -25528,7 +25590,7 @@ Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::__abi_GetIi
   local_28.Data4[5] = 0xdc;
   local_28.Data4[6] = 0xc1;
   local_28.Data4[7] = 0x95;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -25578,14 +25640,14 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>
 ::__abi_GetRuntimeClassName
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Windows.Foundation.Collections.IVectorView`1<Microsoft.Xbox.Services.System.VerifyStringResult>>"
-                     ,0x94,param_1);
+                     ,0x94,__param0);
   return lVar1;
 }
 
@@ -25648,14 +25710,14 @@ long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult_^>::
 __abi_GetRuntimeClassName
           (AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *this,
-          HSTRING__ **param_1)
+          HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Windows.Xbox.UI.AccountPickerResult>"
-                     ,0x58,param_1);
+                     ,0x58,__param0);
   return lVar1;
 }
 
@@ -25715,14 +25777,14 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::
 __abi_GetRuntimeClassName
           (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Microsoft.Xbox.Services.UserStatistics.UserStatisticsResult>"
-                     ,0x70,param_1);
+                     ,0x70,__param0);
   return lVar1;
 }
 
@@ -25782,14 +25844,14 @@ AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserSt
 long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
-__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Windows.Xbox.ApplicationModel.Store.PrivilegeCheckResult>"
-                     ,0x6d,param_1);
+                     ,0x6d,__param0);
   return lVar1;
 }
 
@@ -25843,14 +25905,15 @@ __abi_GetRuntimeClassName_adjustor_16__
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^>::
 __abi_GetRuntimeClassName
-          (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *this,HSTRING__ **param_1)
+          (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *this,HSTRING__ **__param0
+          )
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.EventHandler`1<Windows.Xbox.Input.ControllerAddedEventArgs>"
-                     ,0x4e,param_1);
+                     ,0x4e,__param0);
   return lVar1;
 }
 
@@ -25906,14 +25969,14 @@ long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^>::
 __abi_GetRuntimeClassName
           (EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> *this,
-          HSTRING__ **param_1)
+          HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.EventHandler`1<Windows.Xbox.Input.ControllerPairingChangedEventArgs>"
-                     ,0x57,param_1);
+                     ,0x57,__param0);
   return lVar1;
 }
 
@@ -25972,14 +26035,14 @@ long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^>::
 __abi_GetRuntimeClassName
           (EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *this,
-          HSTRING__ **param_1)
+          HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.EventHandler`1<Windows.Xbox.Input.ControllerRemovedEventArgs>"
-                     ,0x50,param_1);
+                     ,0x50,__param0);
   return lVar1;
 }
 
@@ -26036,12 +26099,12 @@ __abi_GetRuntimeClassName_adjustor_16__
 
 long __thiscall
 XB3NotificationHandler::[Platform::Object]::__abi_GetRuntimeClassName
-          (void *this,HSTRING__ **param_1)
+          (void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
-  lVar1 = __winRT::__windowsCreateString(L"XB3NotificationHandler",0x16,param_1);
+  lVar1 = __winRT::__windowsCreateString(L"XB3NotificationHandler",0x16,__param0);
   return lVar1;
 }
 
@@ -26087,14 +26150,14 @@ XB3NotificationHandler::[Platform::Object]::__abi_GetRuntimeClassName_adjustor_2
 
 long __thiscall
 Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::__abi_GetRuntimeClassName
-          (NetworkStatusChangedEventHandler *this,HSTRING__ **param_1)
+          (NetworkStatusChangedEventHandler *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Networking.Connectivity.NetworkStatusChangedEventHandler",0x40,
-                     param_1);
+                     __param0);
   return lVar1;
 }
 
@@ -26145,10 +26208,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>
 ::__abi_GetTrustLevel
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-           *this,__abi_TrustLevel *param_1)
+           *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -26208,10 +26271,10 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult_^>::
 __abi_GetTrustLevel(AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *this,
-                   __abi_TrustLevel *param_1)
+                   __abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -26268,10 +26331,10 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::
 __abi_GetTrustLevel(AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-                    *this,__abi_TrustLevel *param_1)
+                    *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -26329,10 +26392,10 @@ AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserSt
 long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
-__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -26386,10 +26449,10 @@ __abi_GetTrustLevel_adjustor_16__
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^>::
 __abi_GetTrustLevel(EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *this,
-                   __abi_TrustLevel *param_1)
+                   __abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -26443,10 +26506,10 @@ __abi_GetTrustLevel_adjustor_16__
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^>::
 __abi_GetTrustLevel(EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> *this,
-                   __abi_TrustLevel *param_1)
+                   __abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -26500,10 +26563,10 @@ Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChanged
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^>::
 __abi_GetTrustLevel(EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *this,
-                   __abi_TrustLevel *param_1)
+                   __abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -26556,10 +26619,10 @@ __abi_GetTrustLevel_adjustor_16__
 
 long __thiscall
 XB3NotificationHandler::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -26604,10 +26667,10 @@ XB3NotificationHandler::[Platform::Object]::__abi_GetTrustLevel_adjustor_24__
 
 long __thiscall
 Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::__abi_GetTrustLevel
-          (NetworkStatusChangedEventHandler *this,__abi_TrustLevel *param_1)
+          (NetworkStatusChangedEventHandler *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -26654,14 +26717,14 @@ __abi_GetTrustLevel_adjustor_16__(NetworkStatusChangedEventHandler *this,__abi_T
 long __thiscall
 XB3NotificationHandler::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
   
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = (IWeakReference *)(**(code **)(*(longlong *)((longlong)this + 0x10) + 0x20))();
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -26693,7 +26756,7 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>
 ::__abi_QueryInterface
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -26712,32 +26775,32 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x9120f074 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5f00beb0)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x5d528064 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x4eab96f0)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x9120f074 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5f00beb0)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x5d528064 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x4eab96f0)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -26753,7 +26816,7 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -26820,7 +26883,7 @@ long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult_^>::
 __abi_QueryInterface
           (AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *this,
-          Guid *param_1,void **param_2)
+          Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -26839,32 +26902,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x731641cd &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x564c5c39)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x2fc4f98c &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x46033f00)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x731641cd &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x564c5c39)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x2fc4f98c &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x46033f00)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -26880,7 +26943,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -26944,7 +27007,7 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::
 __abi_QueryInterface
           (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -26963,32 +27026,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x8457bcb7 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5b4f1e6e)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x43a7b9b &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x4000cb42)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x8457bcb7 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5b4f1e6e)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x43a7b9b &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x4000cb42)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -27004,7 +27067,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27068,7 +27131,7 @@ AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserSt
 long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::
-__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -27087,31 +27150,31 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x920c532e &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x519eaea7)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x5a4047b5 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x4a76726b)))))) ||
-      (((*(longlong *)((longlong)this + 0x20) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x920c532e &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x519eaea7)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x5a4047b5 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x4a76726b)))))) ||
+      (((*(longlong *)((longlong)this + 0x20) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x18) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x18) + 0xc))) {
       LOCK();
@@ -27127,7 +27190,7 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     if (*(longlong *)((longlong)this + 0x20) == 0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27185,8 +27248,8 @@ __abi_QueryInterface_adjustor_16__
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^>::
 __abi_QueryInterface
-          (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *this,Guid *param_1,
-          void **param_2)
+          (EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *this,Guid *__param0,
+          void **__param1)
 
 {
   long *plVar1;
@@ -27205,32 +27268,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x17e491a0 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x557ca566)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x278604bb &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x54634ec6)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x17e491a0 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x557ca566)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x278604bb &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x54634ec6)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c535 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c535 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -27246,7 +27309,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27305,7 +27368,7 @@ long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs_^>::
 __abi_QueryInterface
           (EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> *this,
-          Guid *param_1,void **param_2)
+          Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -27324,32 +27387,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xe9a95a79 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x50d59446)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x34e6eabe &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x4d69440d)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xe9a95a79 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x50d59446)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x34e6eabe &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x4d69440d)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c535 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c535 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -27365,7 +27428,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27427,8 +27490,8 @@ Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerPairingChanged
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^>::
 __abi_QueryInterface
-          (EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *this,Guid *param_1,
-          void **param_2)
+          (EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *this,Guid *__param0,
+          void **__param1)
 
 {
   long *plVar1;
@@ -27447,32 +27510,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x4a50271d &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5c434f8b)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x4058eb8d &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x32d49ead)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x4a50271d &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5c434f8b)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x4058eb8d &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x32d49ead)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c535 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c535 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -27488,7 +27551,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27545,7 +27608,7 @@ __abi_QueryInterface_adjustor_16__
 
 long __thiscall
 XB3NotificationHandler::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -27569,31 +27632,31 @@ XB3NotificationHandler::[Platform::Object]::__abi_QueryInterface
   void *pvVar19;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0xd1d3d475 &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x37e24eaa)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == -0x1d85b152 &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == 0xb7462e5)))))) ||
-     ((((*(longlong *)((longlong)this + 0x30) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x37e24eaa)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == -0x1d85b152 &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == 0xb7462e5)))))) ||
+     ((((*(longlong *)((longlong)this + 0x30) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x28) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x28) + 0xc))) {
       LOCK();
@@ -27604,18 +27667,18 @@ XB3NotificationHandler::[Platform::Object]::__abi_QueryInterface
     }
   }
   else {
-    if (((param_1->__a != 0x38) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    if (((__param0->__a != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if (*(longlong *)((longlong)this + 0x30) != 0) {
         this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x28);
         if (*(longlong *)((longlong)this + 0x30) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar18 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar18 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar18 == 0) {
           return 0;
         }
@@ -27626,7 +27689,7 @@ XB3NotificationHandler::[Platform::Object]::__abi_QueryInterface
     if (this == (void *)0x0) {
       pvVar19 = (void *)0x0;
     }
-    *param_2 = pvVar19;
+    *__param1 = pvVar19;
     __abi_FTMWeakRefData::Increment((__abi_FTMWeakRefData *)((longlong)this + 0x28));
   }
   return 0;
@@ -27694,7 +27757,7 @@ XB3NotificationHandler::[Platform::Object]::__abi_QueryInterface_adjustor_24__
 
 long __thiscall
 Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::__abi_QueryInterface
-          (NetworkStatusChangedEventHandler *this,Guid *param_1,void **param_2)
+          (NetworkStatusChangedEventHandler *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -27713,32 +27776,32 @@ Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::__abi_Query
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x71ba143f &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x49d0598e)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x1470147c &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x6a3e2352)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x71ba143f &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x49d0598e)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x1470147c &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x6a3e2352)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x71ba143f &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x49d0598e &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x1470147c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x6a3e2352)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x71ba143f &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x49d0598e &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x1470147c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x6a3e2352)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -27754,7 +27817,7 @@ Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::__abi_Query
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -28588,10 +28651,10 @@ long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAU__IVectorView_PE_AAVVerifyStringResult_System_Services_Xbox_Microsoft___Collections_Foundation_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAU__IVectorView_PE_AAVVerifyStringResult_System_Services_Xbox_Microsoft___Collections_Foundation_Windows___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAU__IVectorView_PE_AAVVerifyStringResult_System_Services_Xbox_Microsoft___Collections_Foundation_Windows___34_W4AsyncStatus_34__Z
           (void *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -28600,10 +28663,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAU__IVectorView_P
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -28614,11 +28677,11 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAU__IVectorView_P
 
 long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVAccountPickerResult_UI_Xbox_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAVAccountPickerResult_UI_Xbox_Windows___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAVAccountPickerResult_UI_Xbox_Windows___34_W4AsyncStatus_34__Z
-          (void *this,IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *param_1,
-          AsyncStatus param_2)
+          (void *this,IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -28627,10 +28690,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVAccountPickerRe
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -28643,10 +28706,10 @@ long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVUserStatisticsResult_UserStatistics_Services_Xbox_Microsoft_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAVUserStatisticsResult_UserStatistics_Services_Xbox_Microsoft___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAVUserStatisticsResult_UserStatistics_Services_Xbox_Microsoft___34_W4AsyncStatus_34__Z
           (void *this,
           IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -28655,10 +28718,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVUserStatisticsR
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -28670,11 +28733,11 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVUserStatisticsR
 long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_W4PrivilegeCheckResult_Store_ApplicationModel_Xbox_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_W4PrivilegeCheckResult_Store_ApplicationModel_Xbox_Windows___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_W4PrivilegeCheckResult_Store_ApplicationModel_Xbox_Windows___34_W4AsyncStatus_34__Z
           (void *this,
-          IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *param_1,
-          AsyncStatus param_2)
+          IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -28683,10 +28746,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_W4PrivilegeCheckResul
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -28697,10 +28760,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_W4PrivilegeCheckResul
 
 long __thiscall
 ___abi_Windows_Foundation___EventHandler_PE_AAVControllerAddedEventArgs_Input_Xbox_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___EventHandler_PE_AAVControllerAddedEventArgs_Input_Xbox_Windows___Foundation_Windows__234_UE_AAAJPE_AAVObject_Platform__PE_AAVControllerAddedEventArgs_Input_Xbox_4__Z
-          (void *this,Object *param_1,ControllerAddedEventArgs *param_2)
+          (void *this,Object *__param0,ControllerAddedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs_^___ptr64>::
@@ -28708,10 +28771,10 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVControllerAddedEventArgs_Input_Xb
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -28722,10 +28785,10 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVControllerAddedEventArgs_Input_Xb
 
 long __thiscall
 ___abi_Windows_Foundation___EventHandler_PE_AAVControllerPairingChangedEventArgs_Input_Xbox_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___EventHandler_PE_AAVControllerPairingChangedEventArgs_Input_Xbox_Windows___Foundation_Windows__234_UE_AAAJPE_AAVObject_Platform__PE_AAVControllerPairingChangedEventArgs_Input_Xbox_4__Z
-          (void *this,Object *param_1,ControllerPairingChangedEventArgs *param_2)
+          (void *this,Object *__param0,ControllerPairingChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -28734,10 +28797,10 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVControllerPairingChangedEventArgs
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -28748,10 +28811,10 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVControllerPairingChangedEventArgs
 
 long __thiscall
 ___abi_Windows_Foundation___EventHandler_PE_AAVControllerRemovedEventArgs_Input_Xbox_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___EventHandler_PE_AAVControllerRemovedEventArgs_Input_Xbox_Windows___Foundation_Windows__234_UE_AAAJPE_AAVObject_Platform__PE_AAVControllerRemovedEventArgs_Input_Xbox_4__Z
-          (void *this,Object *param_1,ControllerRemovedEventArgs *param_2)
+          (void *this,Object *__param0,ControllerRemovedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs_^___ptr64>
@@ -28759,10 +28822,10 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVControllerRemovedEventArgs_Input_
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -28775,19 +28838,19 @@ long __thiscall
 Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::[Windows::Networking::
 Connectivity::NetworkStatusChangedEventHandler::__abi_IDelegate]::
 __abi_Windows_Networking_Connectivity_NetworkStatusChangedEventHandler___abi_IDelegate____abi_Invoke
-          (void *this,Object *param_1)
+          (void *this,Object *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this == &NetworkStatusChangedEventHandler::_vftable__for____abi_IUnknown__) {
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -28798,18 +28861,18 @@ __abi_Windows_Networking_Connectivity_NetworkStatusChangedEventHandler___abi_IDe
 
 EventRegistrationToken __thiscall
 Windows::Xbox::Input::IControllerStatics::ControllerAdded::add
-          (void *this,EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *param_1)
+          (void *this,EventHandler<Windows::Xbox::Input::ControllerAddedEventArgs__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -28818,18 +28881,18 @@ Windows::Xbox::Input::IControllerStatics::ControllerAdded::add
 EventRegistrationToken __thiscall
 Windows::Xbox::Input::IControllerStatics::ControllerPairingChanged::add
           (void *this,
-          EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> *param_1)
+          EventHandler<Windows::Xbox::Input::ControllerPairingChangedEventArgs__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x58))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x58))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -28837,18 +28900,18 @@ Windows::Xbox::Input::IControllerStatics::ControllerPairingChanged::add
 
 EventRegistrationToken __thiscall
 Windows::Xbox::Input::IControllerStatics::ControllerRemoved::add
-          (void *this,EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *param_1)
+          (void *this,EventHandler<Windows::Xbox::Input::ControllerRemovedEventArgs__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x48))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x48))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -28856,18 +28919,18 @@ Windows::Xbox::Input::IControllerStatics::ControllerRemoved::add
 
 EventRegistrationToken __thiscall
 Windows::Xbox::ApplicationModel::Core::ICoreApplicationContext::CurrentUserChanged::add
-          (void *this,EventHandler<Platform::Object__> *param_1)
+          (void *this,EventHandler<Platform::Object__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -28875,18 +28938,18 @@ Windows::Xbox::ApplicationModel::Core::ICoreApplicationContext::CurrentUserChang
 
 EventRegistrationToken __thiscall
 Windows::Networking::Connectivity::INetworkInformationStatics::NetworkStatusChanged::add
-          (void *this,NetworkStatusChangedEventHandler *param_1)
+          (void *this,NetworkStatusChangedEventHandler *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x60))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x60))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -28897,15 +28960,15 @@ Windows::Xbox::Input::IControllerRemovedEventArgs::Controller::get(void *this)
 
 {
   IController *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IController *local_res8 [4];
   
   local_res8[0] = (IController *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IController *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -28915,7 +28978,7 @@ Windows::Xbox::Input::IControllerRemovedEventArgs::Controller::get(void *this)
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -28925,15 +28988,15 @@ UserDisplayInfo * __thiscall Windows::Xbox::System::IUser::DisplayInfo::get(void
 
 {
   UserDisplayInfo *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   UserDisplayInfo *local_res8 [4];
   
   local_res8[0] = (UserDisplayInfo *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x48))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x48))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (UserDisplayInfo *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -28943,7 +29006,7 @@ UserDisplayInfo * __thiscall Windows::Xbox::System::IUser::DisplayInfo::get(void
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -28983,15 +29046,15 @@ uint __thiscall
 Windows::Networking::Connectivity::INetworkAdapter::IanaInterfaceType::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29002,15 +29065,15 @@ Microsoft::Xbox::Services::Multiplayer::__IMultiplayerServicePublicNonVirtuals::
 MultiplayerSubscriptionsEnabled::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined1 local_res8 [32];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x100))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x100))(this,local_res8);
+  if (-1 < __hrArg) {
     return (bool)local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29021,15 +29084,15 @@ Windows::Networking::Connectivity::IConnectionProfile::NetworkAdapter::get(void 
 
 {
   NetworkAdapter *pNVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   NetworkAdapter *local_res8 [4];
   
   local_res8[0] = (NetworkAdapter *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x58))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x58))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pNVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (NetworkAdapter *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -29039,7 +29102,7 @@ Windows::Networking::Connectivity::IConnectionProfile::NetworkAdapter::get(void 
     return pNVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29048,16 +29111,16 @@ Windows::Networking::Connectivity::IConnectionProfile::NetworkAdapter::get(void 
 UserOnlineState __thiscall Windows::Xbox::System::IUserStatics::OnlineState::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   UserOnlineState local_res8 [8];
   
   local_res8[0] = Unknown;
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29066,8 +29129,8 @@ UserOnlineState __thiscall Windows::Xbox::System::IUserStatics::OnlineState::get
 UserOnlineState __cdecl Windows::Xbox::System::User::OnlineState::get(void)
 
 {
-  long lVar1;
-  int iVar2;
+  long __hrArg;
+  int __hrArg_00;
   UserOnlineState local_res8 [2];
   longlong *local_res10 [3];
   Guid local_20 [2];
@@ -29084,21 +29147,22 @@ UserOnlineState __cdecl Windows::Xbox::System::User::OnlineState::get(void)
   local_20[0].__j = 0x9e;
   local_20[0].__k = 'P';
   local_res10[0] = (longlong *)0x0;
-  lVar1 = __winRT::__getActivationFactoryByPCWSTR(L"Windows.Xbox.System.User",local_20,local_res10);
-  if (lVar1 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.System.User",local_20,local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8[0] = Unknown;
-  iVar2 = (**(code **)(*local_res10[0] + 0x30))(local_res10[0],local_res8);
-  if (-1 < iVar2) {
+  __hrArg_00 = (**(code **)(*local_res10[0] + 0x30))(local_res10[0],local_res8);
+  if (-1 < __hrArg_00) {
     if (local_res10[0] != (longlong *)0x0) {
       (**(code **)(*local_res10[0] + 0x10))();
     }
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -29109,15 +29173,15 @@ Windows::Xbox::Input::IControllerPairingChangedEventArgs::PreviousUser::get(void
 
 {
   User *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   User *local_res8 [4];
   
   local_res8[0] = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (User *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -29127,7 +29191,7 @@ Windows::Xbox::Input::IControllerPairingChangedEventArgs::PreviousUser::get(void
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29138,15 +29202,15 @@ Windows::Xbox::System::IUserDisplayInfo::Privileges::get(void *this)
 
 {
   IVectorView<unsigned_int> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<unsigned_int> *local_res8 [4];
   
   local_res8[0] = (IVectorView<unsigned_int> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x60))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x60))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<unsigned_int> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -29156,7 +29220,7 @@ Windows::Xbox::System::IUserDisplayInfo::Privileges::get(void *this)
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29168,15 +29232,15 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::RealTimeActivity
 
 {
   RealTimeActivityService *pRVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   RealTimeActivityService *local_res8 [4];
   
   local_res8[0] = (RealTimeActivityService *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x80))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x80))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pRVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (RealTimeActivityService *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -29186,7 +29250,7 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::RealTimeActivity
     return pRVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29197,16 +29261,16 @@ Microsoft::Xbox::Services::System::__IVerifyStringResultPublicNonVirtuals::Resul
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   VerifyStringResultCode local_res8 [8];
   
   local_res8[0] = Success;
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29218,7 +29282,7 @@ ServiceConfigurationStatistics::get(void *this)
 
 {
   IVectorView<Microsoft::Xbox::Services::UserStatistics::ServiceConfigurationStatistic__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Microsoft::Xbox::Services::UserStatistics::ServiceConfigurationStatistic__>
@@ -29227,9 +29291,9 @@ ServiceConfigurationStatistics::get(void *this)
   local_res8[0] =
        (IVectorView<Microsoft::Xbox::Services::UserStatistics::ServiceConfigurationStatistic__> *)
        0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IVectorView<Microsoft::Xbox::Services::UserStatistics::ServiceConfigurationStatistic__> *)
         0x0) {
@@ -29243,7 +29307,7 @@ ServiceConfigurationStatistics::get(void *this)
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29254,15 +29318,15 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::Settings::get(vo
 
 {
   XboxLiveContextSettings *pXVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   XboxLiveContextSettings *local_res8 [4];
   
   local_res8[0] = (XboxLiveContextSettings *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0xd8))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0xd8))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pXVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (XboxLiveContextSettings *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -29272,7 +29336,7 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::Settings::get(vo
     return pXVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29281,15 +29345,15 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::Settings::get(vo
 uint __thiscall Windows::Foundation::Collections::IVectorView<unsigned_int>::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29301,15 +29365,15 @@ IVectorView<Microsoft::Xbox::Services::UserStatistics::ServiceConfigurationStati
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29320,15 +29384,15 @@ Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::UserStatistics::Statistic_^>::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29339,15 +29403,15 @@ Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29357,15 +29421,15 @@ User * __thiscall Windows::Xbox::System::IUser::Sponsor::get(void *this)
 
 {
   User *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   User *local_res8 [4];
   
   local_res8[0] = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x68))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x68))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (User *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -29375,7 +29439,7 @@ User * __thiscall Windows::Xbox::System::IUser::Sponsor::get(void *this)
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29419,15 +29483,15 @@ Statistics::get(void *this)
 
 {
   IVectorView<Microsoft::Xbox::Services::UserStatistics::Statistic__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Microsoft::Xbox::Services::UserStatistics::Statistic__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Microsoft::Xbox::Services::UserStatistics::Statistic__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<Microsoft::Xbox::Services::UserStatistics::Statistic__> *)0x0)
     {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -29439,7 +29503,7 @@ Statistics::get(void *this)
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29450,15 +29514,15 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::StringService::g
 
 {
   StringService *pSVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   StringService *local_res8 [4];
   
   local_res8[0] = (StringService *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0xa8))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0xa8))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pSVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (StringService *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -29468,7 +29532,7 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::StringService::g
     return pSVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29478,15 +29542,15 @@ IUser * __thiscall Windows::Xbox::UI::IAccountPickerResult::User::get(void *this
 
 {
   IUser *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IUser *local_res8 [4];
   
   local_res8[0] = (IUser *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IUser *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -29496,7 +29560,7 @@ IUser * __thiscall Windows::Xbox::UI::IAccountPickerResult::User::get(void *this
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29506,15 +29570,15 @@ User * __thiscall Windows::Xbox::Input::IController::User::get(void *this)
 
 {
   User *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   User *local_res8 [4];
   
   local_res8[0] = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (User *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -29524,7 +29588,7 @@ User * __thiscall Windows::Xbox::Input::IController::User::get(void *this)
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29536,15 +29600,15 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::UserStatisticsSe
 
 {
   UserStatisticsService *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   UserStatisticsService *local_res8 [4];
   
   local_res8[0] = (UserStatisticsService *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x60))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x60))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (UserStatisticsService *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -29554,7 +29618,7 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::UserStatisticsSe
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29596,17 +29660,17 @@ Windows::Foundation::
 IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>
 ::Completed::set(void *this,
                 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-                *param_1)
+                *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29615,17 +29679,17 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
 void __thiscall
 Windows::Foundation::IAsyncOperation<Windows::Xbox::UI::AccountPickerResult_^>::Completed::set
           (void *this,
-          AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *param_1)
+          AsyncOperationCompletedHandler<Windows::Xbox::UI::AccountPickerResult__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29636,17 +29700,17 @@ Windows::Foundation::
 IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>::Completed::set
           (void *this,
           AsyncOperationCompletedHandler<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29657,17 +29721,17 @@ Windows::Foundation::
 IAsyncOperation<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>::Completed::set
           (void *this,
           AsyncOperationCompletedHandler<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29675,17 +29739,17 @@ IAsyncOperation<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResul
 
 void __thiscall
 Microsoft::Xbox::Services::__IXboxLiveContextSettingsPublicNonVirtuals::DiagnosticsTraceLevel::set
-          (void *this,XboxServicesDiagnosticsTraceLevel param_1)
+          (void *this,XboxServicesDiagnosticsTraceLevel __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x58))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x58))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -37810,22 +37874,22 @@ void __cdecl _dynamic_atexit_destructor_for__s_pendingJoinHandleId__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)s_pendingJoinHandleId._24_8_) {
     pvVar1 = (void *)CONCAT62(s_pendingJoinHandleId._2_6_,s_pendingJoinHandleId._0_2_);
-    uVar3 = s_pendingJoinHandleId._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = s_pendingJoinHandleId._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = s_pendingJoinHandleId._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = s_pendingJoinHandleId._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    operator_delete(pvVar2,uVar3);
+    operator_delete(ptr,size);
   }
   s_pendingJoinHandleId._16_8_ = 0;
   s_pendingJoinHandleId._24_8_ = 7;

@@ -62,28 +62,29 @@ void __cdecl XAnimNullNode_Register(void)
 
 void __cdecl
 XAnimNullNode_Update
-          (void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,bool param_6,
-          XModelNameMap *param_7)
+          (void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float __formal,
+          bool __formal_2,XModelNameMap *__formal_3)
 
 {
   int iVar1;
-  uint uVar2;
-  uint uVar3;
-  XAnim_s *pXVar4;
-  uint uVar5;
-  float fVar6;
+  uint graftAnimIndex;
+  uint animIndex;
+  XAnim_s *anims;
+  uint childIndex;
+  float blendTime;
   
-  pXVar4 = XAnimGetSubTreeAnims(param_2->tree,param_3->subTreeID);
-  iVar1 = XAnimGetNumChildren(pXVar4,(uint)param_3->animIndex);
-  uVar2 = XAnimGetGraftAnimIndex(param_4);
-  uVar5 = 0;
+  anims = XAnimGetSubTreeAnims(obj->tree,animInfo->subTreeID);
+  iVar1 = XAnimGetNumChildren(anims,(uint)animInfo->animIndex);
+  graftAnimIndex = XAnimGetGraftAnimIndex(animInfoIndex);
+  childIndex = 0;
   if (0 < iVar1) {
-    fVar6 = 0.0;
+    blendTime = 0.0;
     do {
-      uVar3 = XAnimGetChildAt(pXVar4,(uint)param_3->animIndex,uVar5);
-      XAnimClearGoalWeight(param_2->tree,uVar2,param_3->subTreeID,uVar3,fVar6,DEFAULT);
-      uVar5 = uVar5 + 1;
-    } while ((int)uVar5 < iVar1);
+      animIndex = XAnimGetChildAt(anims,(uint)animInfo->animIndex,childIndex);
+      XAnimClearGoalWeight(obj->tree,graftAnimIndex,animInfo->subTreeID,animIndex,blendTime,DEFAULT)
+      ;
+      childIndex = childIndex + 1;
+    } while ((int)childIndex < iVar1);
   }
   return;
 }
@@ -108,8 +109,9 @@ XAnimNullNode_Update
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimNullNode_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInfo *param_4,
-                  float param_5,bool param_6,XAnimCalcBuffer *param_7)
+XAnimNullNode_Calc(void *__formal,XAnimCalcAnimInfo *__formal_2,DObj *__formal_3,
+                  XAnimInfo *__formal_4,float __formal_5,bool __formal_6,XAnimCalcBuffer *__formal_7
+                  )
 
 {
   return;

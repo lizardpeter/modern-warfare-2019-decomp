@@ -6,132 +6,133 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-silk_decode_indices(silk_decoder_state *param_1,ec_ctx *param_2,int param_3,int param_4,int param_5)
+silk_decode_indices(silk_decoder_state *psDec,ec_ctx *psRangeDec,int FrameIndex,int decode_LBRR,
+                   int condCoding)
 
 {
-  uchar *puVar1;
+  uchar *_icdf;
+  int iVar1;
   int iVar2;
   int iVar3;
-  int iVar4;
-  char cVar5;
-  short sVar6;
-  silk_NLSF_CB_struct *psVar7;
-  short *psVar8;
-  char *pcVar9;
+  char cVar4;
+  short sVar5;
+  silk_NLSF_CB_struct *psVar6;
+  short *psVar7;
+  char *pcVar8;
   undefined1 auStack_98 [32];
   uchar local_78 [16];
   short local_68 [16];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_98;
-  if ((param_4 == 0) && (param_1->VAD_flags[param_3] == 0)) {
-    iVar2 = ec_dec_icdf(param_2,silk_type_offset_no_VAD_iCDF,8);
+  if ((decode_LBRR == 0) && (psDec->VAD_flags[FrameIndex] == 0)) {
+    iVar1 = ec_dec_icdf(psRangeDec,silk_type_offset_no_VAD_iCDF,8);
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_type_offset_VAD_iCDF,8);
-    iVar2 = iVar2 + 2;
+    iVar1 = ec_dec_icdf(psRangeDec,silk_type_offset_VAD_iCDF,8);
+    iVar1 = iVar1 + 2;
   }
-  cVar5 = (char)(iVar2 >> 1);
-  (param_1->indices).signalType = cVar5;
-  (param_1->indices).quantOffsetType = (byte)iVar2 & 1;
-  if (param_5 == 2) {
-    iVar2 = ec_dec_icdf(param_2,silk_delta_gain_iCDF,8);
-    (param_1->indices).GainsIndices[0] = (char)iVar2;
+  cVar4 = (char)(iVar1 >> 1);
+  (psDec->indices).signalType = cVar4;
+  (psDec->indices).quantOffsetType = (byte)iVar1 & 1;
+  if (condCoding == 2) {
+    iVar1 = ec_dec_icdf(psRangeDec,silk_delta_gain_iCDF,8);
+    (psDec->indices).GainsIndices[0] = (char)iVar1;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_gain_iCDF[cVar5],8);
-    (param_1->indices).GainsIndices[0] = (char)iVar2 << 3;
-    iVar2 = ec_dec_icdf(param_2,silk_uniform8_iCDF,8);
-    (param_1->indices).GainsIndices[0] = (param_1->indices).GainsIndices[0] + (char)iVar2;
+    iVar1 = ec_dec_icdf(psRangeDec,silk_gain_iCDF[cVar4],8);
+    (psDec->indices).GainsIndices[0] = (char)iVar1 << 3;
+    iVar1 = ec_dec_icdf(psRangeDec,silk_uniform8_iCDF,8);
+    (psDec->indices).GainsIndices[0] = (psDec->indices).GainsIndices[0] + (char)iVar1;
   }
-  iVar2 = 1;
-  if (1 < param_1->nb_subfr) {
-    pcVar9 = (param_1->indices).GainsIndices;
+  iVar1 = 1;
+  if (1 < psDec->nb_subfr) {
+    pcVar8 = (psDec->indices).GainsIndices;
     do {
-      pcVar9 = pcVar9 + 1;
-      iVar3 = ec_dec_icdf(param_2,silk_delta_gain_iCDF,8);
-      *pcVar9 = (char)iVar3;
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < param_1->nb_subfr);
+      pcVar8 = pcVar8 + 1;
+      iVar2 = ec_dec_icdf(psRangeDec,silk_delta_gain_iCDF,8);
+      *pcVar8 = (char)iVar2;
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < psDec->nb_subfr);
   }
-  iVar2 = ec_dec_icdf(param_2,param_1->psNLSF_CB->CB1_iCDF +
-                              ((int)(param_1->indices).signalType >> 1) *
-                              (int)param_1->psNLSF_CB->nVectors,8);
-  (param_1->indices).NLSFIndices[0] = (char)iVar2;
-  silk_NLSF_unpack(local_68,local_78,param_1->psNLSF_CB,(int)(char)iVar2);
-  psVar7 = param_1->psNLSF_CB;
-  iVar3 = 0;
+  iVar1 = ec_dec_icdf(psRangeDec,
+                      psDec->psNLSF_CB->CB1_iCDF +
+                      ((int)(psDec->indices).signalType >> 1) * (int)psDec->psNLSF_CB->nVectors,8);
+  (psDec->indices).NLSFIndices[0] = (char)iVar1;
+  silk_NLSF_unpack(local_68,local_78,psDec->psNLSF_CB,(int)(char)iVar1);
+  psVar6 = psDec->psNLSF_CB;
   iVar2 = 0;
-  if (0 < psVar7->order) {
-    psVar8 = local_68;
-    pcVar9 = (param_1->indices).NLSFIndices;
+  iVar1 = 0;
+  if (0 < psVar6->order) {
+    psVar7 = local_68;
+    pcVar8 = (psDec->indices).NLSFIndices;
     do {
-      pcVar9 = pcVar9 + 1;
-      iVar4 = ec_dec_icdf(param_2,psVar7->ec_iCDF + *psVar8,8);
-      if (iVar4 == 0) {
-        iVar4 = ec_dec_icdf(param_2,"d(\x10\a\x03\x01",8);
-        iVar4 = -iVar4;
+      pcVar8 = pcVar8 + 1;
+      iVar3 = ec_dec_icdf(psRangeDec,psVar6->ec_iCDF + *psVar7,8);
+      if (iVar3 == 0) {
+        iVar3 = ec_dec_icdf(psRangeDec,"d(\x10\a\x03\x01",8);
+        iVar3 = -iVar3;
       }
-      else if (iVar4 == 8) {
-        iVar4 = ec_dec_icdf(param_2,"d(\x10\a\x03\x01",8);
-        iVar4 = iVar4 + 8;
+      else if (iVar3 == 8) {
+        iVar3 = ec_dec_icdf(psRangeDec,"d(\x10\a\x03\x01",8);
+        iVar3 = iVar3 + 8;
       }
-      iVar2 = iVar2 + 1;
-      *pcVar9 = (char)iVar4 + -4;
-      psVar8 = psVar8 + 1;
-      psVar7 = param_1->psNLSF_CB;
-    } while (iVar2 < psVar7->order);
+      iVar1 = iVar1 + 1;
+      *pcVar8 = (char)iVar3 + -4;
+      psVar7 = psVar7 + 1;
+      psVar6 = psDec->psNLSF_CB;
+    } while (iVar1 < psVar6->order);
   }
-  if (param_1->nb_subfr == 4) {
-    iVar2 = ec_dec_icdf(param_2,silk_NLSF_interpolation_factor_iCDF,8);
-    cVar5 = (char)iVar2;
+  if (psDec->nb_subfr == 4) {
+    iVar1 = ec_dec_icdf(psRangeDec,silk_NLSF_interpolation_factor_iCDF,8);
+    cVar4 = (char)iVar1;
   }
   else {
-    cVar5 = '\x04';
+    cVar4 = '\x04';
   }
-  (param_1->indices).NLSFInterpCoef_Q2 = cVar5;
-  if ((param_1->indices).signalType != '\x02') goto LAB_1435206f0;
-  if ((param_5 == 2) && (param_1->ec_prevSignalType == 2)) {
-    iVar2 = ec_dec_icdf(param_2,silk_pitch_delta_iCDF,8);
-    if ((short)iVar2 < 1) goto LAB_1435205fd;
-    sVar6 = param_1->ec_prevLagIndex + -9 + (short)iVar2;
-    (param_1->indices).lagIndex = sVar6;
+  (psDec->indices).NLSFInterpCoef_Q2 = cVar4;
+  if ((psDec->indices).signalType != '\x02') goto LAB_1435206f0;
+  if ((condCoding == 2) && (psDec->ec_prevSignalType == 2)) {
+    iVar1 = ec_dec_icdf(psRangeDec,silk_pitch_delta_iCDF,8);
+    if ((short)iVar1 < 1) goto LAB_1435205fd;
+    sVar5 = psDec->ec_prevLagIndex + -9 + (short)iVar1;
+    (psDec->indices).lagIndex = sVar5;
   }
   else {
 LAB_1435205fd:
-    iVar2 = ec_dec_icdf(param_2,silk_pitch_lag_iCDF,8);
-    puVar1 = param_1->pitch_lag_low_bits_iCDF;
-    (param_1->indices).lagIndex = (short)iVar2 * (short)(param_1->fs_kHz >> 1);
-    iVar2 = ec_dec_icdf(param_2,puVar1,8);
-    psVar8 = &(param_1->indices).lagIndex;
-    *psVar8 = *psVar8 + (short)iVar2;
-    sVar6 = (param_1->indices).lagIndex;
+    iVar1 = ec_dec_icdf(psRangeDec,silk_pitch_lag_iCDF,8);
+    _icdf = psDec->pitch_lag_low_bits_iCDF;
+    (psDec->indices).lagIndex = (short)iVar1 * (short)(psDec->fs_kHz >> 1);
+    iVar1 = ec_dec_icdf(psRangeDec,_icdf,8);
+    psVar7 = &(psDec->indices).lagIndex;
+    *psVar7 = *psVar7 + (short)iVar1;
+    sVar5 = (psDec->indices).lagIndex;
   }
-  param_1->ec_prevLagIndex = sVar6;
-  iVar2 = ec_dec_icdf(param_2,param_1->pitch_contour_iCDF,8);
-  (param_1->indices).contourIndex = (char)iVar2;
-  iVar2 = ec_dec_icdf(param_2,silk_LTP_per_index_iCDF,8);
-  (param_1->indices).PERIndex = (char)iVar2;
-  if (0 < param_1->nb_subfr) {
-    pcVar9 = (param_1->indices).LTPIndex;
+  psDec->ec_prevLagIndex = sVar5;
+  iVar1 = ec_dec_icdf(psRangeDec,psDec->pitch_contour_iCDF,8);
+  (psDec->indices).contourIndex = (char)iVar1;
+  iVar1 = ec_dec_icdf(psRangeDec,silk_LTP_per_index_iCDF,8);
+  (psDec->indices).PERIndex = (char)iVar1;
+  if (0 < psDec->nb_subfr) {
+    pcVar8 = (psDec->indices).LTPIndex;
     do {
-      iVar2 = ec_dec_icdf(param_2,silk_LTP_gain_iCDF_ptrs[(param_1->indices).PERIndex],8);
-      *pcVar9 = (char)iVar2;
-      pcVar9 = pcVar9 + 1;
-      iVar3 = iVar3 + 1;
-    } while (iVar3 < param_1->nb_subfr);
+      iVar1 = ec_dec_icdf(psRangeDec,silk_LTP_gain_iCDF_ptrs[(psDec->indices).PERIndex],8);
+      *pcVar8 = (char)iVar1;
+      pcVar8 = pcVar8 + 1;
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < psDec->nb_subfr);
   }
-  if (param_5 == 0) {
-    iVar2 = ec_dec_icdf(param_2,silk_LTPscale_iCDF,8);
-    (param_1->indices).LTP_scaleIndex = (char)iVar2;
+  if (condCoding == 0) {
+    iVar1 = ec_dec_icdf(psRangeDec,silk_LTPscale_iCDF,8);
+    (psDec->indices).LTP_scaleIndex = (char)iVar1;
   }
   else {
-    (param_1->indices).LTP_scaleIndex = '\0';
+    (psDec->indices).LTP_scaleIndex = '\0';
   }
 LAB_1435206f0:
-  param_1->ec_prevSignalType = (int)(param_1->indices).signalType;
-  iVar2 = ec_dec_icdf(param_2,silk_uniform4_iCDF,8);
-  (param_1->indices).Seed = (char)iVar2;
+  psDec->ec_prevSignalType = (int)(psDec->indices).signalType;
+  iVar1 = ec_dec_icdf(psRangeDec,silk_uniform4_iCDF,8);
+  (psDec->indices).Seed = (char)iVar1;
   return;
 }
 

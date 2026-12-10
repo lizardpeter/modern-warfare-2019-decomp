@@ -3,22 +3,22 @@
 // 1429FF3B0  SetAPISynchronizer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmulticore.cpp:57)
 // global g_pAPISynchronizer 1564a40f8 HighGlobal APISynchronizer * (8)
 
-void __cdecl bfx::SetAPISynchronizer(APISynchronizer *param_1)
+void __cdecl bfx::SetAPISynchronizer(APISynchronizer *pPtr)
 
 {
-  g_pAPISynchronizer = param_1;
+  g_pAPISynchronizer = pPtr;
   return;
 }
 
 
 // 1429FEA00  Task  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmulticore.cpp:75)
 
-Task * __thiscall bfx::Task::Task(Task *this,HandleProxy *param_1)
+Task * __thiscall bfx::Task::Task(Task *this,HandleProxy *pProxy)
 
 {
-  this->m_pProxy = param_1;
+  this->m_pProxy = pProxy;
   this->_padding_ = (longlong)vftable;
-  HandleProxy::ConnectToTask(param_1);
+  HandleProxy::ConnectToTask(pProxy);
   return this;
 }
 
@@ -44,14 +44,14 @@ TaskList * __thiscall bfx::TaskList::TaskList(TaskList *this)
 {
   uint *puVar1;
   MemoryManager *this_00;
-  bfxMemTag bVar2;
+  bfxMemTag tag;
   Pool *this_01;
-  Pool *pPVar3;
-  BlockHeader *pBVar4;
-  Node *pNVar5;
+  Pool *pPVar2;
+  BlockHeader *pBVar3;
+  Node *pNVar4;
   
-  bVar2 = MEM_BFXSYSTEM;
-  pPVar3 = (Pool *)0x0;
+  tag = MEM_BFXSYSTEM;
+  pPVar2 = (Pool *)0x0;
   (this->m_tasks).m_pPool = (Pool *)0x0;
   (this->m_tasks).m_poolAutoPtr.m_data = (Pool *)0x0;
   (this->m_tasks).m_pEnd = (Node *)0x0;
@@ -71,27 +71,27 @@ TaskList * __thiscall bfx::TaskList::TaskList(TaskList *this)
     }
   }
   else {
-    pPVar3 = Pool::Pool(this_01,0x18,100,bVar2);
+    pPVar2 = Pool::Pool(this_01,0x18,100,tag);
   }
-  (this->m_tasks).m_pPool = pPVar3;
-  (this->m_tasks).m_poolAutoPtr.m_data = pPVar3;
-  pPVar3 = (this->m_tasks).m_pPool;
-  pNVar5 = (Node *)(pPVar3->m_data).m_pUnused;
-  if (pNVar5 == (Node *)0x0) {
-    pBVar4 = Pool::AllocBlock((pPVar3->m_data).m_nodeSize,(pPVar3->m_data).m_numNodesPerBlock,
-                              (pPVar3->m_data).m_tag);
-    puVar1 = &(pPVar3->m_data).m_numBlocksAllocated;
+  (this->m_tasks).m_pPool = pPVar2;
+  (this->m_tasks).m_poolAutoPtr.m_data = pPVar2;
+  pPVar2 = (this->m_tasks).m_pPool;
+  pNVar4 = (Node *)(pPVar2->m_data).m_pUnused;
+  if (pNVar4 == (Node *)0x0) {
+    pBVar3 = Pool::AllocBlock((pPVar2->m_data).m_nodeSize,(pPVar2->m_data).m_numNodesPerBlock,
+                              (pPVar2->m_data).m_tag);
+    puVar1 = &(pPVar2->m_data).m_numBlocksAllocated;
     *puVar1 = *puVar1 + 1;
-    pBVar4->m_pNext = (pPVar3->m_data).m_pHead;
-    (pPVar3->m_data).m_pHead = pBVar4;
-    pNVar5 = (Node *)(pBVar4 + 1);
-    (pPVar3->m_data).m_pUnused = (Node *)pNVar5;
+    pBVar3->m_pNext = (pPVar2->m_data).m_pHead;
+    (pPVar2->m_data).m_pHead = pBVar3;
+    pNVar4 = (Node *)(pBVar3 + 1);
+    (pPVar2->m_data).m_pUnused = (Node *)pNVar4;
   }
-  (pPVar3->m_data).m_pUnused = (Node *)pNVar5->m_val;
-  (this->m_tasks).m_pEnd = pNVar5;
-  pNVar5->m_pNext = pNVar5;
-  pNVar5 = (this->m_tasks).m_pEnd;
-  pNVar5->m_pPrev = pNVar5;
+  (pPVar2->m_data).m_pUnused = (Node *)pNVar4->m_val;
+  (this->m_tasks).m_pEnd = pNVar4;
+  pNVar4->m_pNext = pNVar4;
+  pNVar4 = (this->m_tasks).m_pEnd;
+  pNVar4->m_pPrev = pNVar4;
   this->m_numTasksInList = 0;
   return this;
 }
@@ -130,7 +130,7 @@ void __thiscall bfx::TaskList::~TaskList(TaskList *this)
 
 // 1429FEF10  AddTask  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmulticore.cpp:113)
 
-void __thiscall bfx::TaskList::AddTask(TaskList *this,Task *param_1)
+void __thiscall bfx::TaskList::AddTask(TaskList *this,Task *pTask)
 
 {
   uint *puVar1;
@@ -154,7 +154,7 @@ void __thiscall bfx::TaskList::AddTask(TaskList *this,Task *param_1)
   }
   (pPVar2->m_data).m_pUnused = (Node *)pNVar5->m_val;
   if (pNVar5 != (Node *)0x0) {
-    pNVar5->m_val = param_1;
+    pNVar5->m_val = pTask;
   }
   pNVar5->m_pNext = pNVar3;
   pNVar5->m_pPrev = pNVar3->m_pPrev;
@@ -167,7 +167,7 @@ void __thiscall bfx::TaskList::AddTask(TaskList *this,Task *param_1)
 
 // 1429FF160  DeleteTaskForProxy  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmulticore.cpp:125)
 
-void __thiscall bfx::TaskList::DeleteTaskForProxy(TaskList *this,HandleProxy *param_1)
+void __thiscall bfx::TaskList::DeleteTaskForProxy(TaskList *this,HandleProxy *pProxy)
 
 {
   Node *pNVar1;
@@ -184,7 +184,7 @@ void __thiscall bfx::TaskList::DeleteTaskForProxy(TaskList *this,HandleProxy *pa
   do {
     pTVar2 = pNVar5->m_val;
     pNVar3 = pNVar5->m_pNext;
-    if (pTVar2->m_pProxy == param_1) {
+    if (pTVar2->m_pProxy == pProxy) {
       pNVar5->m_pPrev->m_pNext = pNVar3;
       pNVar5->m_pNext->m_pPrev = pNVar5->m_pPrev;
       pPVar4 = (this->m_tasks).m_pPool;
@@ -244,22 +244,22 @@ void __thiscall bfx::TaskList::ProcessAll(TaskList *this)
 
 // 1429FF340  RemoteFunctionCallerFunctionWin32  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmulticore.cpp:215)
 
-ulong __cdecl bfx::RemoteFunctionCallerFunctionWin32(void *param_1)
+ulong __cdecl bfx::RemoteFunctionCallerFunctionWin32(void *lpParam)
 
 {
   char cVar1;
   
-  if (*(char *)((longlong)param_1 + 0x28) == '\0') {
-    WaitForSingleObject(*(HANDLE *)((longlong)param_1 + 0x10),0xffffffff);
+  if (*(char *)((longlong)lpParam + 0x28) == '\0') {
+    WaitForSingleObject(*(HANDLE *)((longlong)lpParam + 0x10),0xffffffff);
   }
-  cVar1 = *(char *)((longlong)param_1 + 0x29);
+  cVar1 = *(char *)((longlong)lpParam + 0x29);
   while (cVar1 == '\0') {
-    (**(code **)((longlong)param_1 + 0x18))();
-    if (*(code **)((longlong)param_1 + 0x20) != (code *)0x0) {
-      (**(code **)((longlong)param_1 + 0x20))();
+    (**(code **)((longlong)lpParam + 0x18))();
+    if (*(code **)((longlong)lpParam + 0x20) != (code *)0x0) {
+      (**(code **)((longlong)lpParam + 0x20))();
     }
-    WaitForSingleObject(*(HANDLE *)((longlong)param_1 + 0x10),0xffffffff);
-    cVar1 = *(char *)((longlong)param_1 + 0x29);
+    WaitForSingleObject(*(HANDLE *)((longlong)lpParam + 0x10),0xffffffff);
+    cVar1 = *(char *)((longlong)lpParam + 0x29);
   }
   ClearThreadLocalDataInternal();
   return 0;
@@ -270,7 +270,7 @@ ulong __cdecl bfx::RemoteFunctionCallerFunctionWin32(void *param_1)
 
 RemoteFunctionCallerWin32 * __thiscall
 bfx::RemoteFunctionCallerWin32::RemoteFunctionCallerWin32
-          (RemoteFunctionCallerWin32 *this,AsyncSimSpec *param_1)
+          (RemoteFunctionCallerWin32 *this,AsyncSimSpec *spec)
 
 {
   int iVar1;
@@ -288,7 +288,7 @@ bfx::RemoteFunctionCallerWin32::RemoteFunctionCallerWin32
                         local_res8);
   this->m_threadHandle = pvVar2;
   pvVar2 = GetCurrentThread();
-  if (param_1->m_applyThreadPriority == false) {
+  if (spec->m_applyThreadPriority == false) {
     iVar1 = GetThreadPriority(pvVar2);
     iVar1 = iVar1 + 1;
     if (2 < iVar1) {
@@ -296,7 +296,7 @@ bfx::RemoteFunctionCallerWin32::RemoteFunctionCallerWin32
     }
   }
   else {
-    iVar1 = param_1->m_threadPriority;
+    iVar1 = spec->m_threadPriority;
   }
   if (this->m_threadHandle != (HANDLE)0x0) {
     SetThreadPriority(this->m_threadHandle,iVar1);
@@ -326,12 +326,13 @@ bfx::RemoteFunctionCallerWin32::~RemoteFunctionCallerWin32(RemoteFunctionCallerW
 
 void __thiscall
 bfx::RemoteFunctionCallerWin32::CallFunction
-          (RemoteFunctionCallerWin32 *this,_func___cdecl_void *param_1,_func___cdecl_void *param_2)
+          (RemoteFunctionCallerWin32 *this,_func___cdecl_void *pSignaledFunction,
+          _func___cdecl_void *pFunctionDoneCallback)
 
 {
-  if (param_1 != (_func___cdecl_void *)0x0) {
-    this->m_pSignaledFunction = param_1;
-    this->m_pFunctionDoneCallback = param_2;
+  if (pSignaledFunction != (_func___cdecl_void *)0x0) {
+    this->m_pSignaledFunction = pSignaledFunction;
+    this->m_pFunctionDoneCallback = pFunctionDoneCallback;
     this->m_sentFirstSignal = true;
                     /* WARNING: Could not recover jumptable at 0x0001429fefd5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -370,7 +371,7 @@ void __thiscall bfx::RemoteFunctionCallerWin32::MainProcessingLoop(RemoteFunctio
 // global MEM_BFXSYSTEM 1564a408c HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-RemoteFunctionCaller * __cdecl bfx::CreateRemoteFunctionCaller(AsyncSimSpec *param_1)
+RemoteFunctionCaller * __cdecl bfx::CreateRemoteFunctionCaller(AsyncSimSpec *spec)
 
 {
   MemoryManager *this;
@@ -406,7 +407,7 @@ RemoteFunctionCaller * __cdecl bfx::CreateRemoteFunctionCaller(AsyncSimSpec *par
                        local_res10);
   lpParameter[1] = RVar2;
   hThread = GetCurrentThread();
-  if (param_1->m_applyThreadPriority == false) {
+  if (spec->m_applyThreadPriority == false) {
     iVar1 = GetThreadPriority(hThread);
     iVar1 = iVar1 + 1;
     if (2 < iVar1) {
@@ -414,7 +415,7 @@ RemoteFunctionCaller * __cdecl bfx::CreateRemoteFunctionCaller(AsyncSimSpec *par
     }
   }
   else {
-    iVar1 = param_1->m_threadPriority;
+    iVar1 = spec->m_threadPriority;
   }
   if (lpParameter[1] != (RemoteFunctionCaller)0x0) {
     SetThreadPriority((HANDLE)lpParameter[1],iVar1);
@@ -468,7 +469,8 @@ void __thiscall bfx::List<bfx::Task_*>::Init(List<bfx::Task_*> *this)
 // ptradd PTRSUB 1564a4080 8 1
 
 List<bfx::Task_*> * __thiscall
-bfx::List<bfx::Task_*>::List<bfx::Task_*>(List<bfx::Task_*> *this,uint param_1,bfxMemTag param_2)
+bfx::List<bfx::Task_*>::List<bfx::Task_*>
+          (List<bfx::Task_*> *this,uint numNodesPerPoolBlock,bfxMemTag memTag)
 
 {
   uint *puVar1;
@@ -498,7 +500,7 @@ bfx::List<bfx::Task_*>::List<bfx::Task_*>(List<bfx::Task_*> *this,uint param_1,b
     }
   }
   else {
-    pPVar2 = Pool::Pool(this_01,0x18,param_1,param_2);
+    pPVar2 = Pool::Pool(this_01,0x18,numNodesPerPoolBlock,memTag);
   }
   this->m_pPool = pPVar2;
   (this->m_poolAutoPtr).m_data = pPVar2;
@@ -564,7 +566,7 @@ void __thiscall bfx::List<bfx::Task_*>::~List<bfx::Task_*>(List<bfx::Task_*> *th
 
 // 1429FF3D0  insert  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1285)
 
-void __thiscall bfx::List<bfx::Task_*>::insert(List<bfx::Task_*> *this,Node *param_1,Task **param_2)
+void __thiscall bfx::List<bfx::Task_*>::insert(List<bfx::Task_*> *this,Node *pNode,Task **val)
 
 {
   uint *puVar1;
@@ -586,12 +588,12 @@ void __thiscall bfx::List<bfx::Task_*>::insert(List<bfx::Task_*> *this,Node *par
   }
   (pPVar2->m_data).m_pUnused = (Node *)pNVar4->m_val;
   if (pNVar4 != (Node *)0x0) {
-    pNVar4->m_val = *param_2;
+    pNVar4->m_val = *val;
   }
-  pNVar4->m_pNext = param_1;
-  pNVar4->m_pPrev = param_1->m_pPrev;
-  param_1->m_pPrev->m_pNext = pNVar4;
-  param_1->m_pPrev = pNVar4;
+  pNVar4->m_pNext = pNode;
+  pNVar4->m_pPrev = pNode->m_pPrev;
+  pNode->m_pPrev->m_pNext = pNVar4;
+  pNode->m_pPrev = pNVar4;
   return;
 }
 

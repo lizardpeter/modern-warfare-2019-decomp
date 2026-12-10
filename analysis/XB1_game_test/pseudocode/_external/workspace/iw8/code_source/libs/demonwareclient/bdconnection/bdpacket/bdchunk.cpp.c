@@ -2,12 +2,12 @@
 
 // 143A87730  bdChunk  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdchunk.cpp:13)
 
-bdChunk * __thiscall bdChunk::bdChunk(bdChunk *this,bdChunkTypes param_1)
+bdChunk * __thiscall bdChunk::bdChunk(bdChunk *this,bdChunkTypes type)
 
 {
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_type = param_1;
+  this->m_type = type;
   return this;
 }
 
@@ -34,7 +34,7 @@ bdChunkTypes __thiscall bdChunk::getType(bdChunk *this)
 
 // 143A87880  getType  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdchunk.cpp:27)
 
-bdChunkTypes __cdecl bdChunk::getType(uchar *param_1,uint param_2)
+bdChunkTypes __cdecl bdChunk::getType(uchar *data,uint size)
 
 {
   bool bVar1;
@@ -42,17 +42,17 @@ bdChunkTypes __cdecl bdChunk::getType(uchar *param_1,uint param_2)
   byte bVar3;
   
   bVar3 = 0;
-  if (param_1 != (uchar *)0x0) {
-    if (param_2 == 0) {
+  if (data != (uchar *)0x0) {
+    if (size == 0) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
     }
     else {
-      bVar3 = *param_1;
+      bVar3 = *data;
     }
   }
-  if ((param_2 == 0) && (param_1 != (uchar *)0x0)) {
+  if ((size == 0) && (data != (uchar *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -68,24 +68,24 @@ bdChunkTypes __cdecl bdChunk::getType(uchar *param_1,uint param_2)
 
 // 143A87960  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdchunk.cpp:45)
 
-uint __thiscall bdChunk::serialize(bdChunk *this,uchar *param_1,uint param_2)
+uint __thiscall bdChunk::serialize(bdChunk *this,uchar *data,uint size)
 
 {
   bdChunkTypes bVar1;
-  bool bVar2;
+  bool expr;
   
   bVar1 = this->m_type;
-  if ((param_2 == 0) && (param_1 != (uchar *)0x0)) {
-    bVar2 = false;
+  if ((size == 0) && (data != (uchar *)0x0)) {
+    expr = false;
   }
   else {
-    bVar2 = true;
+    expr = true;
   }
-  bdHandleAssert(bVar2,"ok || (buffer == BD_NULL)",
+  bdHandleAssert(expr,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if ((param_1 != (uchar *)0x0) && (param_2 != 0)) {
-    *param_1 = (char)bVar1;
+  if ((data != (uchar *)0x0) && (size != 0)) {
+    *data = (char)bVar1;
   }
   return 1;
 }
@@ -93,16 +93,15 @@ uint __thiscall bdChunk::serialize(bdChunk *this,uchar *param_1,uint param_2)
 
 // 143A87800  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdchunk.cpp:58)
 
-bool __thiscall bdChunk::deserialize(bdChunk *this,uchar *param_1,uint param_2,uint *param_3)
+bool __thiscall bdChunk::deserialize(bdChunk *this,uchar *data,uint size,uint *offset)
 
 {
   bool bVar1;
   byte local_res18 [16];
   
   local_res18[0] = 0;
-  if (3 < param_2 - *param_3) {
-    bVar1 = bdBytePacker::removeBasicType<unsigned_char>
-                      (param_1,param_2,*param_3,param_3,local_res18);
+  if (3 < size - *offset) {
+    bVar1 = bdBytePacker::removeBasicType<unsigned_char>(data,size,*offset,offset,local_res18);
     if (bVar1) {
       this->m_type = (uint)local_res18[0];
       return true;

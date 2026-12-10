@@ -6,7 +6,7 @@
 // global ltc_mp 1566746c0 HighGlobal _func___cdecl_int_void_ptr_uchar_ptr_ulong * (8)
 // global ltc_mp 156674768 HighGlobal _func___cdecl_int_void_ptr_int_int_ptr * (8)
 
-int __cdecl rand_prime(void *param_1,long param_2,prng_state *param_3,int param_4)
+int __cdecl rand_prime(void *N,long len,prng_state *prng,int wprng)
 
 {
   int iVar1;
@@ -15,11 +15,11 @@ int __cdecl rand_prime(void *param_1,long param_2,prng_state *param_3,int param_
   ulong uVar4;
   int local_res10 [2];
   
-  uVar4 = (param_2 ^ param_2 >> 0x1f) - (param_2 >> 0x1f);
+  uVar4 = (len ^ len >> 0x1f) - (len >> 0x1f);
   if (0x1fe < uVar4 - 2) {
     return 0x17;
   }
-  iVar1 = prng_is_valid(param_4);
+  iVar1 = prng_is_valid(wprng);
   if (iVar1 == 0) {
     pbVar3 = (*ltc_calloc)(1,(longlong)(int)uVar4);
     if (pbVar3 == (byte *)0x0) {
@@ -27,16 +27,16 @@ int __cdecl rand_prime(void *param_1,long param_2,prng_state *param_3,int param_
     }
     else {
       do {
-        uVar2 = (**(code **)(&DAT_156677858 + (longlong)param_4 * 0x50))(pbVar3,uVar4,param_3);
+        uVar2 = (**(code **)(&DAT_156677858 + (longlong)wprng * 0x50))(pbVar3,uVar4,prng);
         if (uVar2 != uVar4) {
           (*ltc_free)(pbVar3);
           return 9;
         }
         *pbVar3 = *pbVar3 | 0xc0;
         pbVar3[(longlong)(int)uVar4 - 1] =
-             pbVar3[(longlong)(int)uVar4 - 1] | (char)(param_2 >> 0x1f) * -2 | 1U;
-        iVar1 = (*ltc_mp.unsigned_read)(param_1,pbVar3,uVar4);
-        if ((iVar1 != 0) || (iVar1 = (*ltc_mp.isprime)(param_1,0x28,local_res10), iVar1 != 0)) {
+             pbVar3[(longlong)(int)uVar4 - 1] | (char)(len >> 0x1f) * -2 | 1U;
+        iVar1 = (*ltc_mp.unsigned_read)(N,pbVar3,uVar4);
+        if ((iVar1 != 0) || (iVar1 = (*ltc_mp.isprime)(N,0x28,local_res10), iVar1 != 0)) {
           (*ltc_free)(pbVar3);
           return iVar1;
         }

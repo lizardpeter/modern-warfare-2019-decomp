@@ -2,7 +2,7 @@
 
 // 14352B4B0  silk_bwexpander_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/bwexpander_flp.c:40)
 
-void __cdecl silk_bwexpander_FLP(float *param_1,int param_2,float param_3)
+void __cdecl silk_bwexpander_FLP(float *ar,int d,float chirp)
 
 {
   float fVar1;
@@ -13,29 +13,29 @@ void __cdecl silk_bwexpander_FLP(float *param_1,int param_2,float param_3)
   float fVar6;
   
   lVar2 = 0;
-  lVar4 = (longlong)param_2 + -1;
-  fVar6 = param_3;
+  lVar4 = (longlong)d + -1;
+  fVar6 = chirp;
   if (3 < lVar4) {
-    lVar5 = ((longlong)param_2 - 5U >> 2) + 1;
+    lVar5 = ((longlong)d - 5U >> 2) + 1;
     lVar2 = lVar5 * 4;
-    pfVar3 = param_1 + 2;
+    pfVar3 = ar + 2;
     do {
       pfVar3[-2] = fVar6 * pfVar3[-2];
-      fVar1 = fVar6 * param_3 * param_3;
-      pfVar3[-1] = fVar6 * param_3 * pfVar3[-1];
-      fVar6 = fVar1 * param_3;
+      fVar1 = fVar6 * chirp * chirp;
+      pfVar3[-1] = fVar6 * chirp * pfVar3[-1];
+      fVar6 = fVar1 * chirp;
       *pfVar3 = fVar1 * *pfVar3;
       pfVar3[1] = fVar6 * pfVar3[1];
-      fVar6 = fVar6 * param_3;
+      fVar6 = fVar6 * chirp;
       lVar5 = lVar5 + -1;
       pfVar3 = pfVar3 + 4;
     } while (lVar5 != 0);
   }
   for (; lVar2 < lVar4; lVar2 = lVar2 + 1) {
-    param_1[lVar2] = fVar6 * param_1[lVar2];
-    fVar6 = fVar6 * param_3;
+    ar[lVar2] = fVar6 * ar[lVar2];
+    fVar6 = fVar6 * chirp;
   }
-  param_1[lVar4] = fVar6 * param_1[lVar4];
+  ar[lVar4] = fVar6 * ar[lVar4];
   return;
 }
 

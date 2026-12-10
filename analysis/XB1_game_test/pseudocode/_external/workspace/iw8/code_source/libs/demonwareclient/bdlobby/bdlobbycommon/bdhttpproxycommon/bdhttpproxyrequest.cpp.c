@@ -24,19 +24,19 @@ bdHTTPProxyRequest * __thiscall bdHTTPProxyRequest::bdHTTPProxyRequest(bdHTTPPro
 
 bool __thiscall
 bdHTTPProxyRequest::serializeMethod
-          (bdHTTPProxyRequest *this,bdStructBufferSerializer *param_1,char *param_2)
+          (bdHTTPProxyRequest *this,bdStructBufferSerializer *serializer,char *method)
 
 {
   bool bVar1;
   
-  if (param_2 == (char *)0x0) {
+  if (method == (char *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPProxyRequest",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdhttpproxycommon\\bdhttpproxyrequest.cpp"
                  ,"bdHTTPProxyRequest::serializeMethod",0x18,
                  "serializeMethod: method cannot be NULL");
     return false;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,param_2,0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,method,0x10);
   if (!bVar1) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPProxyRequest",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdhttpproxycommon\\bdhttpproxyrequest.cpp"
@@ -52,18 +52,18 @@ bdHTTPProxyRequest::serializeMethod
 
 bool __thiscall
 bdHTTPProxyRequest::serializeURL
-          (bdHTTPProxyRequest *this,bdStructBufferSerializer *param_1,char *param_2)
+          (bdHTTPProxyRequest *this,bdStructBufferSerializer *serializer,char *url)
 
 {
   bool bVar1;
   
-  if (param_2 == (char *)0x0) {
+  if (url == (char *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPProxyRequest",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdhttpproxycommon\\bdhttpproxyrequest.cpp"
                  ,"bdHTTPProxyRequest::serializeURL",0x2e,"serializeURL: url cannot be NULL");
     return false;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,2,param_2,0x400);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,2,url,0x400);
   if (!bVar1) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdHttpProxyRequest",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdhttpproxycommon\\bdhttpproxyrequest.cpp"
@@ -79,18 +79,18 @@ bdHTTPProxyRequest::serializeURL
 
 bool __thiscall
 bdHTTPProxyRequest::serializeBody
-          (bdHTTPProxyRequest *this,bdStructBufferSerializer *param_1,char *param_2,uint param_3)
+          (bdHTTPProxyRequest *this,bdStructBufferSerializer *serializer,char *body,uint bodySize)
 
 {
   bool bVar1;
   
-  if (param_2 == (char *)0x0) {
+  if (body == (char *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPProxyRequest",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdhttpproxycommon\\bdhttpproxyrequest.cpp"
                  ,"bdHTTPProxyRequest::serializeBody",0x45,"serializeBody: body cannot be NULL");
     return false;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,3,param_2,param_3);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,3,body,bodySize);
   if (!bVar1) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPProxyRequest",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdhttpproxycommon\\bdhttpproxyrequest.cpp"
@@ -106,12 +106,12 @@ bdHTTPProxyRequest::serializeBody
 
 bool __thiscall
 bdHTTPProxyRequest::serializeHeader
-          (bdHTTPProxyRequest *this,bdStructBufferSerializer *param_1,bdHTTPProxyHeader *param_2)
+          (bdHTTPProxyRequest *this,bdStructBufferSerializer *serializer,bdHTTPProxyHeader *header)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeObject(param_1,4,(bdStructBufferSerializable *)param_2);
+  bVar1 = bdStructBufferSerializer::writeObject(serializer,4,(bdStructBufferSerializable *)header);
   return bVar1;
 }
 

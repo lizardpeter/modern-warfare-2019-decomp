@@ -46,8 +46,8 @@ void __cdecl bfx::_dynamic_initializer_for__g_drawRepulsorIdsRestore__(void)
 
 RepulsorImpl * __thiscall
 bfx::RepulsorImpl::RepulsorImpl
-          (RepulsorImpl *this,Space *param_1,Vec3 *param_2,Vec3 *param_3,RadiusData *param_4,
-          float param_5,uint param_6,uint param_7,RepulsorOwner *param_8)
+          (RepulsorImpl *this,Space *pSpace,Vec3 *pos,Vec3 *vel,RadiusData *radiusData,
+          float detectRadius,uint blockageFlags,uint repulsorIdentityFlags,RepulsorOwner *pOwner)
 
 {
   NBody *this_00;
@@ -62,32 +62,32 @@ bfx::RepulsorImpl::RepulsorImpl
   this->_padding_ = (longlong)vftable;
   this->_padding_ = 0;
   this->m_pRepulsorNBody = (NBody *)0x0;
-  this->m_pSpace = param_1;
-  fVar4 = param_2->m_y;
-  (this->m_pos).m_x = param_2->m_x;
+  this->m_pSpace = pSpace;
+  fVar4 = pos->m_y;
+  (this->m_pos).m_x = pos->m_x;
   (this->m_pos).m_y = fVar4;
-  (this->m_pos).m_z = param_2->m_z;
-  fVar4 = param_3->m_y;
-  (this->m_vel).m_x = param_3->m_x;
+  (this->m_pos).m_z = pos->m_z;
+  fVar4 = vel->m_y;
+  (this->m_vel).m_x = vel->m_x;
   (this->m_vel).m_y = fVar4;
-  (this->m_vel).m_z = param_3->m_z;
-  fVar4 = param_3->m_y;
-  (this->m_IPOVel).m_x = param_3->m_x;
+  (this->m_vel).m_z = vel->m_z;
+  fVar4 = vel->m_y;
+  (this->m_IPOVel).m_x = vel->m_x;
   (this->m_IPOVel).m_y = fVar4;
-  (this->m_IPOVel).m_z = param_3->m_z;
-  fVar4 = param_4->m_outerCushion;
-  (this->m_radiusData).m_radius = param_4->m_radius;
+  (this->m_IPOVel).m_z = vel->m_z;
+  fVar4 = radiusData->m_outerCushion;
+  (this->m_radiusData).m_radius = radiusData->m_radius;
   (this->m_radiusData).m_outerCushion = fVar4;
-  (this->m_radiusData).m_innerCushion = param_4->m_innerCushion;
-  this->m_blockageFlags = param_6;
-  this->m_repulsorIdentityFlags = param_7;
-  this->m_origDetectRadius = param_5;
-  this->m_curDetectRadius = param_5;
+  (this->m_radiusData).m_innerCushion = radiusData->m_innerCushion;
+  this->m_blockageFlags = blockageFlags;
+  this->m_repulsorIdentityFlags = repulsorIdentityFlags;
+  this->m_origDetectRadius = detectRadius;
+  this->m_curDetectRadius = detectRadius;
   this->m_bulk = 1.0;
   this->m_repulsorType = 0;
   this->m_repulsionMultiplier = 1.0;
   (this->m_areaHandle).m_pProxy = (AreaProxy *)0x0;
-  this->m_pOwner = param_8;
+  this->m_pOwner = pOwner;
   this->m_pAABB = (AABB *)0x0;
   this->m_posModifiedBySolver = false;
   (this->m_solverData).m_pGetInitialConstraintFunc =
@@ -96,15 +96,15 @@ bfx::RepulsorImpl::RepulsorImpl
   (this->m_solverData).m_pGetPosFunc = (_func___cdecl_Vec3_void_ptr *)0x0;
   (this->m_solverData).m_pObject = (void *)0x0;
   this->m_steeringDecision = STEERING_DECISION_NONE_YET_THIS_FRAME;
-  local_30.m_max.m_z = param_5 + param_2->m_z;
-  local_30.m_min.m_z = param_2->m_z - param_5;
-  auVar2 = vunpcklps_avx(ZEXT416((uint)(param_2->m_x - param_5)),
-                         ZEXT416((uint)(param_2->m_y - param_5)));
-  auVar3 = vunpcklps_avx(ZEXT416((uint)(param_5 + param_2->m_x)),
-                         ZEXT416((uint)(param_5 + param_2->m_y)));
+  local_30.m_max.m_z = detectRadius + pos->m_z;
+  local_30.m_min.m_z = pos->m_z - detectRadius;
+  auVar2 = vunpcklps_avx(ZEXT416((uint)(pos->m_x - detectRadius)),
+                         ZEXT416((uint)(pos->m_y - detectRadius)));
+  auVar3 = vunpcklps_avx(ZEXT416((uint)(detectRadius + pos->m_x)),
+                         ZEXT416((uint)(detectRadius + pos->m_y)));
   local_30.m_min._0_8_ = auVar2._0_8_;
   local_30.m_max._0_8_ = auVar3._0_8_;
-  this_01 = GetNavigatorSpaceComponent(param_1);
+  this_01 = GetNavigatorSpaceComponent(pSpace);
   this_00 = this_01->m_pRepulsorCatalog->m_pRepulsorNBody;
   this->m_pRepulsorNBody = this_00;
   pAVar5 = NBody::CreateAABB(this_00,&local_30,this);
@@ -166,7 +166,7 @@ void __cdecl bfx::_dynamic_initializer_for__COLORIZE_TABLE__(void)
 
 // 142AD7FB0  SetPos  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:65)
 
-void __thiscall bfx::RepulsorImpl::SetPos(RepulsorImpl *this,Vec3 *param_1)
+void __thiscall bfx::RepulsorImpl::SetPos(RepulsorImpl *this,Vec3 *pos)
 
 {
   float fVar1;
@@ -174,16 +174,14 @@ void __thiscall bfx::RepulsorImpl::SetPos(RepulsorImpl *this,Vec3 *param_1)
   undefined1 auVar3 [16];
   Box local_30 [2];
   
-  (this->m_pos).m_x = param_1->m_x;
-  (this->m_pos).m_y = param_1->m_y;
-  (this->m_pos).m_z = param_1->m_z;
+  (this->m_pos).m_x = pos->m_x;
+  (this->m_pos).m_y = pos->m_y;
+  (this->m_pos).m_z = pos->m_z;
   fVar1 = this->m_curDetectRadius;
-  local_30[0].m_max.m_z = fVar1 + param_1->m_z;
-  local_30[0].m_min.m_z = param_1->m_z - fVar1;
-  auVar2 = vunpcklps_avx(ZEXT416((uint)(param_1->m_x - fVar1)),ZEXT416((uint)(param_1->m_y - fVar1))
-                        );
-  auVar3 = vunpcklps_avx(ZEXT416((uint)(fVar1 + param_1->m_x)),ZEXT416((uint)(fVar1 + param_1->m_y))
-                        );
+  local_30[0].m_max.m_z = fVar1 + pos->m_z;
+  local_30[0].m_min.m_z = pos->m_z - fVar1;
+  auVar2 = vunpcklps_avx(ZEXT416((uint)(pos->m_x - fVar1)),ZEXT416((uint)(pos->m_y - fVar1)));
+  auVar3 = vunpcklps_avx(ZEXT416((uint)(fVar1 + pos->m_x)),ZEXT416((uint)(fVar1 + pos->m_y)));
   local_30[0].m_min._0_8_ = auVar2._0_8_;
   local_30[0].m_max._0_8_ = auVar3._0_8_;
   NBody::MoveAABB(this->m_pRepulsorNBody,this->m_pAABB,local_30);
@@ -194,7 +192,7 @@ void __thiscall bfx::RepulsorImpl::SetPos(RepulsorImpl *this,Vec3 *param_1)
 // 142AD7820  GetInitialConstraint  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:75)
 
 void __thiscall
-bfx::RepulsorImpl::GetInitialConstraint(RepulsorImpl *this,InitialConstraint *param_1)
+bfx::RepulsorImpl::GetInitialConstraint(RepulsorImpl *this,InitialConstraint *initialConstraint)
 
 {
   _func___cdecl_void_void_ptr_InitialConstraint_ptr *UNRECOVERED_JUMPTABLE;
@@ -203,17 +201,17 @@ bfx::RepulsorImpl::GetInitialConstraint(RepulsorImpl *this,InitialConstraint *pa
   if (UNRECOVERED_JUMPTABLE != (_func___cdecl_void_void_ptr_InitialConstraint_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142ad7833. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*UNRECOVERED_JUMPTABLE)((this->m_solverData).m_pObject,param_1);
+    (*UNRECOVERED_JUMPTABLE)((this->m_solverData).m_pObject,initialConstraint);
     return;
   }
-  param_1->m_constraintType = CONSTRAINT_POINT;
+  initialConstraint->m_constraintType = CONSTRAINT_POINT;
   return;
 }
 
 
 // 142AD7CC0  Move  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:88)
 
-void __thiscall bfx::RepulsorImpl::Move(RepulsorImpl *this,Vec3 *param_1,float param_2)
+void __thiscall bfx::RepulsorImpl::Move(RepulsorImpl *this,Vec3 *vel,float time)
 
 {
   float fVar1;
@@ -228,12 +226,12 @@ void __thiscall bfx::RepulsorImpl::Move(RepulsorImpl *this,Vec3 *param_1,float p
   if (UNRECOVERED_JUMPTABLE != (_func___cdecl_void_void_ptr_Vec3_ptr_float *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142ad7cdf. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*UNRECOVERED_JUMPTABLE)((this->m_solverData).m_pObject,param_1,param_2);
+    (*UNRECOVERED_JUMPTABLE)((this->m_solverData).m_pObject,vel,time);
     return;
   }
-  fVar2 = param_2 * param_1->m_x + (this->m_pos).m_x;
-  fVar3 = param_2 * param_1->m_y + (this->m_pos).m_y;
-  local_30[0].m_min.m_z = param_2 * param_1->m_z + (this->m_pos).m_z;
+  fVar2 = time * vel->m_x + (this->m_pos).m_x;
+  fVar3 = time * vel->m_y + (this->m_pos).m_y;
+  local_30[0].m_min.m_z = time * vel->m_z + (this->m_pos).m_z;
   (this->m_pos).m_y = fVar3;
   (this->m_pos).m_x = fVar2;
   (this->m_pos).m_z = local_30[0].m_min.m_z;
@@ -283,7 +281,8 @@ Vec3 * __thiscall bfx::RepulsorImpl::GetSolverPos(RepulsorImpl *this,Vec3 *__ret
 
 void __thiscall
 bfx::RepulsorImpl::GetNearbyRepulsors
-          (RepulsorImpl *this,Array<bfx::RepulsorImpl_*> *param_1,bool param_2)
+          (RepulsorImpl *this,Array<bfx::RepulsorImpl_*> *nearbyRepulsors,
+          bool filterBasedOnBlockageFlags)
 
 {
   AABB *pAVar1;
@@ -294,31 +293,31 @@ bfx::RepulsorImpl::GetNearbyRepulsors
   
   pAVar1 = this->m_pAABB;
   iVar3 = (pAVar1->m_overlaps).m_size;
-  if (param_1->m_cap < iVar3) {
-    Array<bfx::RepulsorImpl_*>::expand_cap(param_1,iVar3);
+  if (nearbyRepulsors->m_cap < iVar3) {
+    Array<bfx::RepulsorImpl_*>::expand_cap(nearbyRepulsors,iVar3);
     iVar3 = (pAVar1->m_overlaps).m_size;
   }
   iVar5 = 0;
   if (0 < iVar3) {
     do {
-      if ((!param_2) ||
+      if ((!filterBasedOnBlockageFlags) ||
          ((this->m_blockageFlags &
           *(uint *)((longlong)(pAVar1->m_overlaps).m_data[iVar5]->m_pUserData + 0x60)) != 0)) {
-        iVar3 = param_1->m_cap;
+        iVar3 = nearbyRepulsors->m_cap;
         pRVar2 = (pAVar1->m_overlaps).m_data[iVar5]->m_pUserData;
-        iVar4 = param_1->m_size;
+        iVar4 = nearbyRepulsors->m_size;
         if (iVar3 == iVar4) {
           iVar4 = iVar3 * 2;
           if (iVar3 == 0) {
             iVar4 = 1;
           }
-          Array<bfx::RepulsorImpl_*>::expand_cap(param_1,iVar4);
-          iVar4 = param_1->m_size;
+          Array<bfx::RepulsorImpl_*>::expand_cap(nearbyRepulsors,iVar4);
+          iVar4 = nearbyRepulsors->m_size;
         }
-        if (param_1->m_data + iVar4 != (RepulsorImpl **)0x0) {
-          param_1->m_data[iVar4] = pRVar2;
+        if (nearbyRepulsors->m_data + iVar4 != (RepulsorImpl **)0x0) {
+          nearbyRepulsors->m_data[iVar4] = pRVar2;
         }
-        param_1->m_size = param_1->m_size + 1;
+        nearbyRepulsors->m_size = nearbyRepulsors->m_size + 1;
       }
       iVar5 = iVar5 + 1;
     } while (iVar5 < (pAVar1->m_overlaps).m_size);
@@ -329,13 +328,13 @@ bfx::RepulsorImpl::GetNearbyRepulsors
 
 // 142AD69F0  CompareRepulsorDistanceData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:138)
 
-int __cdecl bfx::CompareRepulsorDistanceData(void *param_1,void *param_2)
+int __cdecl bfx::CompareRepulsorDistanceData(void *a,void *b)
 
 {
-  if (*(float *)param_2 < *(float *)param_1) {
+  if (*(float *)b < *(float *)a) {
     return 1;
   }
-  return (*(float *)param_2 <= *(float *)param_1) - 1;
+  return (*(float *)b <= *(float *)a) - 1;
 }
 
 
@@ -347,8 +346,8 @@ int __cdecl bfx::CompareRepulsorDistanceData(void *param_1,void *param_2)
 
 int __cdecl
 bfx::GetClosestRepulsorsInternal
-          (Space *param_1,Vec3 *param_2,float param_3,RepulsorSpec *param_4,RepulsorImpl *param_5,
-          int param_6,RepulsorImpl **param_7)
+          (Space *pSpace,Vec3 *pos,float searchRadius,RepulsorSpec *repulsorSpec,
+          RepulsorImpl *pIgnoreThisRepulsor,int maxNumRepulsors,RepulsorImpl **repulsorsOutArray)
 
 {
   ulonglong uVar1;
@@ -377,19 +376,19 @@ bfx::GetClosestRepulsorsInternal
   Array<bfx::RepulsorDistanceData> local_80;
   Box local_68 [2];
   
-  local_68[0].m_min.m_x = param_2->m_x - param_3;
+  local_68[0].m_min.m_x = pos->m_x - searchRadius;
   pRVar7 = (RepulsorDistanceData *)0x0;
   uVar13 = 0;
-  local_68[0].m_min.m_y = param_2->m_y - param_3;
+  local_68[0].m_min.m_y = pos->m_y - searchRadius;
   local_98.m_flags = (uint)(byte)(undefined1)MEM_BFXNAVIGATOR;
-  local_68[0].m_min.m_z = param_2->m_z - param_3;
-  local_68[0].m_max.m_x = param_2->m_x + param_3;
-  local_68[0].m_max.m_y = param_2->m_y + param_3;
-  local_68[0].m_max.m_z = param_2->m_z + param_3;
+  local_68[0].m_min.m_z = pos->m_z - searchRadius;
+  local_68[0].m_max.m_x = pos->m_x + searchRadius;
+  local_68[0].m_max.m_y = pos->m_y + searchRadius;
+  local_68[0].m_max.m_z = pos->m_z + searchRadius;
   local_98.m_data = (AABB **)0x0;
   local_98.m_size = 0;
   local_98.m_cap = 0;
-  pNVar6 = GetNavigatorSpaceComponent(param_1);
+  pNVar6 = GetNavigatorSpaceComponent(pSpace);
   if (pNVar6->m_pRepulsorCatalog == (RepulsorCatalog *)0x0) goto LAB_142ad76ce;
   NBody::DetermineOverlapsWithBox(pNVar6->m_pRepulsorCatalog->m_pRepulsorNBody,local_68,&local_98);
   if (local_98.m_size == 0) goto LAB_142ad76ce;
@@ -397,7 +396,7 @@ bfx::GetClosestRepulsorsInternal
   local_80.m_size = 0;
   local_80.m_data = (RepulsorDistanceData *)0x0;
   local_80.m_cap = 0;
-  fVar18 = param_3 * param_3;
+  fVar18 = searchRadius * searchRadius;
   pRVar10 = pRVar7;
   pRVar12 = pRVar7;
   _Base = pRVar7;
@@ -410,16 +409,16 @@ LAB_142ad7681:
     do {
       uVar13 = (uint)pRVar12;
       pRVar2 = local_98.m_data[(int)pRVar14]->m_pUserData;
-      if ((pRVar2 != param_5) &&
-         ((param_4->repulsorIdentityMask & pRVar2->m_repulsorIdentityFlags) != 0)) {
+      if ((pRVar2 != pIgnoreThisRepulsor) &&
+         ((repulsorSpec->repulsorIdentityMask & pRVar2->m_repulsorIdentityFlags) != 0)) {
         uVar1._0_4_ = (pRVar2->m_pos).m_x;
         uVar1._4_4_ = (pRVar2->m_pos).m_y;
         auVar15._8_8_ = 0;
         auVar15._0_8_ = uVar1;
-        fVar16 = param_2->m_x - (float)(undefined4)uVar1;
+        fVar16 = pos->m_x - (float)(undefined4)uVar1;
         auVar15 = vshufps_avx(auVar15,auVar15,0x55);
-        fVar4 = param_2->m_y - auVar15._0_4_;
-        fVar5 = param_2->m_z - (pRVar2->m_pos).m_z;
+        fVar4 = pos->m_y - auVar15._0_4_;
+        fVar5 = pos->m_z - (pRVar2->m_pos).m_z;
         fVar16 = fVar4 * fVar4 + fVar16 * fVar16 + fVar5 * fVar5;
         if (fVar16 <= fVar18) {
           uVar9 = (uint)pRVar10;
@@ -468,13 +467,13 @@ LAB_142ad7681:
       pRVar12 = pRVar7;
       do {
         uVar13 = (uint)pRVar12;
-        if ((longlong)param_6 <= (longlong)pRVar7) break;
+        if ((longlong)maxNumRepulsors <= (longlong)pRVar7) break;
         iVar8 = (int)pRVar10;
         uVar13 = uVar13 + 1;
         pRVar12 = (RepulsorDistanceData *)(ulonglong)uVar13;
         uVar9 = iVar8 + 1;
         pRVar10 = (RepulsorDistanceData *)(ulonglong)uVar9;
-        param_7[(longlong)pRVar7] = _Base[iVar8].m_pRepulsor;
+        repulsorsOutArray[(longlong)pRVar7] = _Base[iVar8].m_pRepulsor;
         pRVar7 = (RepulsorDistanceData *)((longlong)&pRVar7->m_distSqToCenterRepulsor + 1);
       } while ((int)uVar9 < iVar11);
     }
@@ -506,7 +505,8 @@ LAB_142ad76ce:
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::ShrinkDetectionRadiiToReduceOverlaps(int param_1,RepulsorImpl *param_2)
+void __cdecl
+bfx::ShrinkDetectionRadiiToReduceOverlaps(int maxNumOverlaps,RepulsorImpl *pOrigRepulsor)
 
 {
   AABB *pAVar1;
@@ -516,57 +516,57 @@ void __cdecl bfx::ShrinkDetectionRadiiToReduceOverlaps(int param_1,RepulsorImpl 
   int iVar4;
   RepulsorImpl **ppRVar5;
   RepulsorImpl *pRVar6;
-  RepulsorImpl **ppRVar7;
-  uint uVar8;
+  RepulsorImpl **ptr;
+  uint uVar7;
+  RepulsorImpl *pRVar8;
   RepulsorImpl *pRVar9;
   RepulsorImpl *pRVar10;
-  RepulsorImpl *pRVar11;
+  int iVar11;
   int iVar12;
-  int iVar13;
-  int iVar14;
-  float fVar15;
-  undefined1 auVar16 [16];
+  int size;
+  float fVar13;
+  undefined1 auVar14 [16];
   Array<bfx::RepulsorImpl_*> local_38;
   
-  pRVar10 = (RepulsorImpl *)0x0;
+  pRVar9 = (RepulsorImpl *)0x0;
   local_38.m_size = 0;
   local_38.m_cap = 0;
   local_38.m_flags = 2;
   local_38.m_data = (RepulsorImpl **)0x0;
-  pAVar1 = param_2->m_pAABB;
+  pAVar1 = pOrigRepulsor->m_pAABB;
   iVar4 = (pAVar1->m_overlaps).m_size;
-  pRVar6 = pRVar10;
-  pRVar11 = pRVar10;
+  pRVar6 = pRVar9;
+  pRVar10 = pRVar9;
   if (0 < iVar4) {
     Array<bfx::RepulsorImpl_*>::expand_cap(&local_38,iVar4);
     iVar4 = (pAVar1->m_overlaps).m_size;
-    pRVar11 = (RepulsorImpl *)((ulonglong)local_38._8_8_ >> 0x20);
+    pRVar10 = (RepulsorImpl *)((ulonglong)local_38._8_8_ >> 0x20);
     pRVar6 = (RepulsorImpl *)(local_38._8_8_ & 0xffffffff);
   }
-  iVar13 = (int)pRVar6;
-  iVar12 = (int)pRVar11;
-  iVar14 = 1;
-  ppRVar7 = local_38.m_data;
-  pRVar9 = pRVar10;
+  iVar12 = (int)pRVar6;
+  iVar11 = (int)pRVar10;
+  size = 1;
+  ptr = local_38.m_data;
+  pRVar8 = pRVar9;
   if (0 < iVar4) {
     do {
       iVar4 = (int)pRVar6;
-      pRVar2 = (pAVar1->m_overlaps).m_data[(int)pRVar9]->m_pUserData;
-      if ((param_2->m_blockageFlags & pRVar2->m_repulsorIdentityFlags) != 0) {
-        iVar13 = (int)pRVar11;
-        if (iVar13 == iVar4) {
-          iVar4 = iVar13 * 2;
-          if (iVar13 == 0) {
+      pRVar2 = (pAVar1->m_overlaps).m_data[(int)pRVar8]->m_pUserData;
+      if ((pOrigRepulsor->m_blockageFlags & pRVar2->m_repulsorIdentityFlags) != 0) {
+        iVar12 = (int)pRVar10;
+        if (iVar12 == iVar4) {
+          iVar4 = iVar12 * 2;
+          if (iVar12 == 0) {
             iVar4 = 1;
           }
           Array<bfx::RepulsorImpl_*>::expand_cap(&local_38,iVar4);
-          pRVar11 = (RepulsorImpl *)((ulonglong)local_38._8_8_ >> 0x20);
+          pRVar10 = (RepulsorImpl *)((ulonglong)local_38._8_8_ >> 0x20);
           ppRVar5 = local_38.m_data + local_38.m_size;
-          ppRVar7 = local_38.m_data;
+          ptr = local_38.m_data;
           iVar4 = local_38.m_size;
         }
         else {
-          ppRVar5 = ppRVar7 + iVar4;
+          ppRVar5 = ptr + iVar4;
         }
         if (ppRVar5 != (RepulsorImpl **)0x0) {
           *ppRVar5 = pRVar2;
@@ -575,54 +575,54 @@ void __cdecl bfx::ShrinkDetectionRadiiToReduceOverlaps(int param_1,RepulsorImpl 
         local_38.m_cap = (int)((ulonglong)local_38._8_8_ >> 0x20);
         local_38.m_size = iVar4 + 1U;
       }
-      iVar13 = (int)pRVar6;
-      iVar12 = (int)pRVar11;
-      uVar8 = (int)pRVar9 + 1;
-      pRVar9 = (RepulsorImpl *)(ulonglong)uVar8;
-    } while ((int)uVar8 < (pAVar1->m_overlaps).m_size);
+      iVar12 = (int)pRVar6;
+      iVar11 = (int)pRVar10;
+      uVar7 = (int)pRVar8 + 1;
+      pRVar8 = (RepulsorImpl *)(ulonglong)uVar7;
+    } while ((int)uVar7 < (pAVar1->m_overlaps).m_size);
   }
-  if (iVar12 == iVar13) {
-    if (iVar12 != 0) {
-      iVar14 = iVar12 * 2;
+  if (iVar11 == iVar12) {
+    if (iVar11 != 0) {
+      size = iVar11 * 2;
     }
-    Array<bfx::RepulsorImpl_*>::expand_cap(&local_38,iVar14);
+    Array<bfx::RepulsorImpl_*>::expand_cap(&local_38,size);
     ppRVar5 = local_38.m_data + local_38.m_size;
-    ppRVar7 = local_38.m_data;
-    iVar13 = local_38.m_size;
+    ptr = local_38.m_data;
+    iVar12 = local_38.m_size;
   }
   else {
-    ppRVar5 = ppRVar7 + iVar13;
+    ppRVar5 = ptr + iVar12;
   }
   if (ppRVar5 != (RepulsorImpl **)0x0) {
-    *ppRVar5 = param_2;
+    *ppRVar5 = pOrigRepulsor;
   }
-  iVar13 = iVar13 + 1;
-  if ((param_1 < iVar13) &&
-     (auVar16._0_12_ = ZEXT812(0), auVar16._12_4_ = 0, pRVar11 = pRVar10, 0 < iVar13)) {
+  iVar12 = iVar12 + 1;
+  if ((maxNumOverlaps < iVar12) &&
+     (auVar14._0_12_ = ZEXT812(0), auVar14._12_4_ = 0, pRVar10 = pRVar9, 0 < iVar12)) {
     do {
-      pRVar6 = ppRVar7[(int)pRVar10];
+      pRVar6 = ptr[(int)pRVar9];
       fVar3 = pRVar6->m_curDetectRadius -
               ((pRVar6->m_radiusData).m_outerCushion + (pRVar6->m_radiusData).m_radius +
               (pRVar6->m_radiusData).m_innerCushion);
-      fVar15 = auVar16._0_4_;
-      auVar16 = vmaxss_avx(ZEXT416((uint)fVar3),auVar16);
-      if (fVar3 <= fVar15) {
-        pRVar6 = pRVar11;
+      fVar13 = auVar14._0_4_;
+      auVar14 = vmaxss_avx(ZEXT416((uint)fVar3),auVar14);
+      if (fVar3 <= fVar13) {
+        pRVar6 = pRVar10;
       }
-      uVar8 = (int)pRVar10 + 1;
-      pRVar10 = (RepulsorImpl *)(ulonglong)uVar8;
-      pRVar11 = pRVar6;
-    } while ((int)uVar8 < iVar13);
+      uVar7 = (int)pRVar9 + 1;
+      pRVar9 = (RepulsorImpl *)(ulonglong)uVar7;
+      pRVar10 = pRVar6;
+    } while ((int)uVar7 < iVar12);
     if (pRVar6 != (RepulsorImpl *)0x0) {
-      auVar16 = vmaxss_avx(ZEXT416((uint)((pRVar6->m_radiusData).m_outerCushion +
+      auVar14 = vmaxss_avx(ZEXT416((uint)((pRVar6->m_radiusData).m_outerCushion +
                                           (pRVar6->m_radiusData).m_radius +
                                          (pRVar6->m_radiusData).m_innerCushion)),
                            ZEXT416((uint)(pRVar6->m_curDetectRadius -
                                          pRVar6->m_origDetectRadius * 0.1)));
-      pRVar6->m_curDetectRadius = auVar16._0_4_;
+      pRVar6->m_curDetectRadius = auVar14._0_4_;
     }
   }
-  if ((ppRVar7 != (RepulsorImpl **)0x0) && ((local_38.m_flags >> 8 & 1) == 0)) {
+  if ((ptr != (RepulsorImpl **)0x0) && ((local_38.m_flags >> 8 & 1) == 0)) {
     this = g_pCurInstance->m_pMemoryManager;
     if (this->m_debugFlags == 0) {
                     /* WARNING: Could not recover jumptable at 0x000142ad86fa. Too many branches */
@@ -630,7 +630,7 @@ void __cdecl bfx::ShrinkDetectionRadiiToReduceOverlaps(int param_1,RepulsorImpl 
       (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
       return;
     }
-    MemoryManager::Free(this,ppRVar7);
+    MemoryManager::Free(this,ptr);
     return;
   }
   return;
@@ -639,14 +639,15 @@ void __cdecl bfx::ShrinkDetectionRadiiToReduceOverlaps(int param_1,RepulsorImpl 
 
 // 142AD7C90  GrowDetectionRadius  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:258)
 
-void __cdecl bfx::GrowDetectionRadius(RepulsorImpl *param_1)
+void __cdecl bfx::GrowDetectionRadius(RepulsorImpl *pRepulsor)
 
 {
   undefined1 auVar1 [16];
   
-  auVar1 = vminss_avx(ZEXT416((uint)(param_1->m_origDetectRadius * 0.1 + param_1->m_curDetectRadius)
-                             ),ZEXT416((uint)param_1->m_origDetectRadius));
-  param_1->m_curDetectRadius = auVar1._0_4_;
+  auVar1 = vminss_avx(ZEXT416((uint)(pRepulsor->m_origDetectRadius * 0.1 +
+                                    pRepulsor->m_curDetectRadius)),
+                      ZEXT416((uint)pRepulsor->m_origDetectRadius));
+  pRepulsor->m_curDetectRadius = auVar1._0_4_;
   return;
 }
 
@@ -655,7 +656,7 @@ void __cdecl bfx::GrowDetectionRadius(RepulsorImpl *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::GrowDetectionRadii(int param_1,NBody *param_2)
+void __cdecl bfx::GrowDetectionRadii(int maxNumOverlaps,NBody *repulsorNBody)
 
 {
   AABB **ppAVar1;
@@ -664,74 +665,74 @@ void __cdecl bfx::GrowDetectionRadii(int param_1,NBody *param_2)
   MemoryManager *this;
   undefined1 auVar4 [16];
   AABB **ppAVar5;
-  int iVar6;
-  AABB **ppAVar7;
-  uint uVar8;
-  AABB **ppAVar9;
-  int iVar10;
-  AABB **ppAVar11;
+  int size;
+  AABB **ppAVar6;
+  uint uVar7;
+  AABB **ppAVar8;
+  int iVar9;
+  AABB **ptr;
   Array<bfx::AABB_*> local_28;
   
-  ppAVar7 = (AABB **)0x0;
+  ppAVar6 = (AABB **)0x0;
   local_28.m_flags = 2;
   local_28.m_data = (AABB **)0x0;
   local_28.m_size = 0;
   local_28.m_cap = 0;
-  ppAVar9 = ppAVar7;
-  ppAVar5 = ppAVar7;
-  ppAVar11 = ppAVar7;
-  if (0 < (param_2->m_endpts).m_x.m_size) {
+  ppAVar8 = ppAVar6;
+  ppAVar5 = ppAVar6;
+  ptr = ppAVar6;
+  if (0 < (repulsorNBody->m_endpts).m_x.m_size) {
     do {
-      pAVar2 = (param_2->m_endpts).m_x.m_data[(int)ppAVar7].m_pAABB;
-      if ((pAVar2->m_overlaps).m_size <= param_1) {
-        iVar10 = (int)ppAVar5;
-        if (iVar10 == (int)ppAVar9) {
-          iVar6 = iVar10 * 2;
-          if (iVar10 == 0) {
-            iVar6 = 1;
+      pAVar2 = (repulsorNBody->m_endpts).m_x.m_data[(int)ppAVar6].m_pAABB;
+      if ((pAVar2->m_overlaps).m_size <= maxNumOverlaps) {
+        iVar9 = (int)ppAVar5;
+        if (iVar9 == (int)ppAVar8) {
+          size = iVar9 * 2;
+          if (iVar9 == 0) {
+            size = 1;
           }
-          Array<bfx::AABB_*>::expand_cap(&local_28,iVar6);
-          ppAVar9 = (AABB **)(longlong)local_28.m_size;
+          Array<bfx::AABB_*>::expand_cap(&local_28,size);
+          ppAVar8 = (AABB **)(longlong)local_28.m_size;
           ppAVar5 = (AABB **)((ulonglong)local_28._8_8_ >> 0x20);
-          ppAVar1 = local_28.m_data + (longlong)ppAVar9;
-          ppAVar11 = local_28.m_data;
+          ppAVar1 = local_28.m_data + (longlong)ppAVar8;
+          ptr = local_28.m_data;
         }
         else {
-          ppAVar1 = ppAVar11 + (int)ppAVar9;
+          ppAVar1 = ptr + (int)ppAVar8;
         }
         if (ppAVar1 != (AABB **)0x0) {
           *ppAVar1 = pAVar2;
         }
-        uVar8 = (int)ppAVar9 + 1;
-        ppAVar9 = (AABB **)(ulonglong)uVar8;
+        uVar7 = (int)ppAVar8 + 1;
+        ppAVar8 = (AABB **)(ulonglong)uVar7;
         local_28.m_cap = (int)((ulonglong)local_28._8_8_ >> 0x20);
-        local_28.m_size = uVar8;
+        local_28.m_size = uVar7;
       }
-      iVar10 = (param_2->m_endpts).m_x.m_size;
-      uVar8 = (int)ppAVar7 + 1;
-      ppAVar7 = (AABB **)(ulonglong)uVar8;
-      if (iVar10 <= (int)uVar8) break;
+      iVar9 = (repulsorNBody->m_endpts).m_x.m_size;
+      uVar7 = (int)ppAVar6 + 1;
+      ppAVar6 = (AABB **)(ulonglong)uVar7;
+      if (iVar9 <= (int)uVar7) break;
       do {
-        if ((param_2->m_endpts).m_x.m_data[(int)ppAVar7].m_type == MIN_X_ENDPT) break;
-        uVar8 = (int)ppAVar7 + 1;
-        ppAVar7 = (AABB **)(ulonglong)uVar8;
-      } while ((int)uVar8 < iVar10);
-    } while ((int)ppAVar7 < iVar10);
-    ppAVar5 = ppAVar11;
-    if (0 < (int)ppAVar9) {
+        if ((repulsorNBody->m_endpts).m_x.m_data[(int)ppAVar6].m_type == MIN_X_ENDPT) break;
+        uVar7 = (int)ppAVar6 + 1;
+        ppAVar6 = (AABB **)(ulonglong)uVar7;
+      } while ((int)uVar7 < iVar9);
+    } while ((int)ppAVar6 < iVar9);
+    ppAVar5 = ptr;
+    if (0 < (int)ppAVar8) {
       do {
-        if (((*ppAVar5)->m_overlaps).m_size <= param_1) {
+        if (((*ppAVar5)->m_overlaps).m_size <= maxNumOverlaps) {
           pvVar3 = (*ppAVar5)->m_pUserData;
           auVar4 = vminss_avx(ZEXT416((uint)(*(float *)((longlong)pvVar3 + 100) * 0.1 +
                                             *(float *)((longlong)pvVar3 + 0x68))),
                               ZEXT416(*(uint *)((longlong)pvVar3 + 100)));
           *(int *)((longlong)pvVar3 + 0x68) = auVar4._0_4_;
         }
-        ppAVar9 = (AABB **)((longlong)ppAVar9 + -1);
+        ppAVar8 = (AABB **)((longlong)ppAVar8 + -1);
         ppAVar5 = ppAVar5 + 1;
-      } while (ppAVar9 != (AABB **)0x0);
+      } while (ppAVar8 != (AABB **)0x0);
     }
-    if ((ppAVar11 != (AABB **)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
+    if ((ptr != (AABB **)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
       this = g_pCurInstance->m_pMemoryManager;
       if (this->m_debugFlags == 0) {
                     /* WARNING: Could not recover jumptable at 0x000142ad7c19. Too many branches */
@@ -739,7 +740,7 @@ void __cdecl bfx::GrowDetectionRadii(int param_1,NBody *param_2)
         (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
         return;
       }
-      MemoryManager::Free(this,ppAVar11);
+      MemoryManager::Free(this,ptr);
     }
   }
   return;
@@ -750,7 +751,7 @@ void __cdecl bfx::GrowDetectionRadii(int param_1,NBody *param_2)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::ShrinkDetectionRadii(int param_1,NBody *param_2)
+void __cdecl bfx::ShrinkDetectionRadii(int maxNumOverlaps,NBody *repulsorNBody)
 
 {
   AABB *pAVar1;
@@ -758,9 +759,9 @@ void __cdecl bfx::ShrinkDetectionRadii(int param_1,NBody *param_2)
   int iVar2;
   uint uVar3;
   AABB **ppAVar5;
+  AABB **ptr;
   AABB **ppAVar6;
-  AABB **ppAVar7;
-  int iVar8;
+  int iVar7;
   Array<bfx::AABB_*> local_28;
   AABB **ppAVar4;
   
@@ -769,63 +770,63 @@ void __cdecl bfx::ShrinkDetectionRadii(int param_1,NBody *param_2)
   local_28.m_data = (AABB **)0x0;
   local_28.m_size = 0;
   local_28.m_cap = 0;
+  ptr = ppAVar4;
   ppAVar6 = ppAVar4;
-  ppAVar7 = ppAVar4;
   ppAVar5 = ppAVar4;
-  if (0 < (param_2->m_endpts).m_x.m_size) {
+  if (0 < (repulsorNBody->m_endpts).m_x.m_size) {
     do {
-      iVar2 = (int)ppAVar7;
-      pAVar1 = (param_2->m_endpts).m_x.m_data[(int)ppAVar4].m_pAABB;
-      if (param_1 < (pAVar1->m_overlaps).m_size) {
-        iVar8 = (int)ppAVar5;
-        if (iVar8 == iVar2) {
-          iVar2 = iVar8 * 2;
-          if (iVar8 == 0) {
+      iVar2 = (int)ppAVar6;
+      pAVar1 = (repulsorNBody->m_endpts).m_x.m_data[(int)ppAVar4].m_pAABB;
+      if (maxNumOverlaps < (pAVar1->m_overlaps).m_size) {
+        iVar7 = (int)ppAVar5;
+        if (iVar7 == iVar2) {
+          iVar2 = iVar7 * 2;
+          if (iVar7 == 0) {
             iVar2 = 1;
           }
           Array<bfx::AABB_*>::expand_cap(&local_28,iVar2);
           ppAVar5 = (AABB **)((ulonglong)local_28._8_8_ >> 0x20);
-          ppAVar7 = local_28.m_data + local_28.m_size;
-          ppAVar6 = local_28.m_data;
+          ppAVar6 = local_28.m_data + local_28.m_size;
+          ptr = local_28.m_data;
           iVar2 = local_28.m_size;
         }
         else {
-          ppAVar7 = ppAVar6 + iVar2;
+          ppAVar6 = ptr + iVar2;
         }
-        if (ppAVar7 != (AABB **)0x0) {
-          *ppAVar7 = pAVar1;
+        if (ppAVar6 != (AABB **)0x0) {
+          *ppAVar6 = pAVar1;
         }
-        ppAVar7 = (AABB **)(ulonglong)(iVar2 + 1U);
+        ppAVar6 = (AABB **)(ulonglong)(iVar2 + 1U);
         local_28.m_cap = (int)((ulonglong)local_28._8_8_ >> 0x20);
         local_28.m_size = iVar2 + 1U;
       }
-      iVar2 = (param_2->m_endpts).m_x.m_size;
+      iVar2 = (repulsorNBody->m_endpts).m_x.m_size;
       uVar3 = (int)ppAVar4 + 1;
       ppAVar4 = (AABB **)(ulonglong)uVar3;
       if (iVar2 <= (int)uVar3) break;
       do {
-        if ((param_2->m_endpts).m_x.m_data[(int)ppAVar4].m_type == MIN_X_ENDPT) break;
+        if ((repulsorNBody->m_endpts).m_x.m_data[(int)ppAVar4].m_type == MIN_X_ENDPT) break;
         uVar3 = (int)ppAVar4 + 1;
         ppAVar4 = (AABB **)(ulonglong)uVar3;
       } while ((int)uVar3 < iVar2);
     } while ((int)ppAVar4 < iVar2);
-    ppAVar5 = ppAVar6;
-    if (0 < (int)ppAVar7) {
+    ppAVar5 = ptr;
+    if (0 < (int)ppAVar6) {
       do {
-        if (param_1 < ((*ppAVar5)->m_overlaps).m_size) {
-          ShrinkDetectionRadiiToReduceOverlaps(param_1,(*ppAVar5)->m_pUserData);
+        if (maxNumOverlaps < ((*ppAVar5)->m_overlaps).m_size) {
+          ShrinkDetectionRadiiToReduceOverlaps(maxNumOverlaps,(*ppAVar5)->m_pUserData);
         }
-        ppAVar7 = (AABB **)((longlong)ppAVar7 + -1);
+        ppAVar6 = (AABB **)((longlong)ppAVar6 + -1);
         ppAVar5 = ppAVar5 + 1;
-      } while (ppAVar7 != (AABB **)0x0);
+      } while (ppAVar6 != (AABB **)0x0);
     }
-    if ((ppAVar6 != (AABB **)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
+    if ((ptr != (AABB **)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
       this = g_pCurInstance->m_pMemoryManager;
       if (this->m_debugFlags == 0) {
         (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(this,ppAVar6);
+        MemoryManager::Free(this,ptr);
       }
     }
   }
@@ -856,7 +857,7 @@ Vector3 * __thiscall bfx::Repulsor::GetPos(Repulsor *this,Vector3 *__return_stor
 
 // 142AD7E70  SetPos  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:333)
 
-void __thiscall bfx::Repulsor::SetPos(Repulsor *this,Vector3 *param_1)
+void __thiscall bfx::Repulsor::SetPos(Repulsor *this,Vector3 *pos)
 
 {
   float fVar1;
@@ -868,10 +869,10 @@ void __thiscall bfx::Repulsor::SetPos(Repulsor *this,Vector3 *param_1)
   float local_3c;
   Box local_38 [2];
   
-  LogRepulsorSetPos(*(uint *)(this + 0xb4),param_1);
-  local_68.m_x = param_1->m_x;
-  local_68.m_y = param_1->m_y;
-  local_68.m_z = param_1->m_z;
+  LogRepulsorSetPos(*(uint *)(this + 0xb4),pos);
+  local_68.m_x = pos->m_x;
+  local_68.m_y = pos->m_y;
+  local_68.m_z = pos->m_z;
   Matrix::operator*((Matrix *)(*(longlong *)(this + 0x10) + 0x8c),&local_5c,&local_68);
   *(float *)(this + 0x24) = local_5c.m_y;
   *(float *)(this + 0x20) = local_5c.m_x;
@@ -915,16 +916,16 @@ Vector3 * __thiscall bfx::Repulsor::GetVel(Repulsor *this,Vector3 *__return_stor
 
 // 142AD82A0  SetVel  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:352)
 
-void __thiscall bfx::Repulsor::SetVel(Repulsor *this,Vector3 *param_1)
+void __thiscall bfx::Repulsor::SetVel(Repulsor *this,Vector3 *vel)
 
 {
   Vec3 local_28;
   Vec3 local_1c;
   
-  LogRepulsorSetVel(*(uint *)(this + 0xb4),param_1);
-  local_28.m_x = param_1->m_x;
-  local_28.m_y = param_1->m_y;
-  local_28.m_z = param_1->m_z;
+  LogRepulsorSetVel(*(uint *)(this + 0xb4),vel);
+  local_28.m_x = vel->m_x;
+  local_28.m_y = vel->m_y;
+  local_28.m_z = vel->m_z;
   Matrix::Rot((Matrix *)(*(longlong *)(this + 0x10) + 0x8c),&local_1c,&local_28);
   *(float *)(this + 0x2c) = local_1c.m_x;
   *(float *)(this + 0x34) = local_1c.m_z;
@@ -938,7 +939,7 @@ void __thiscall bfx::Repulsor::SetVel(Repulsor *this,Vector3 *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::AABB_*>::expand_cap(Array<bfx::AABB_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::AABB_*>::expand_cap(Array<bfx::AABB_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -947,7 +948,7 @@ void __thiscall bfx::Array<bfx::AABB_*>::expand_cap(Array<bfx::AABB_*> *this,int
   int iVar3;
   
   ppAVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppAVar2 = ppAVar1;
@@ -974,7 +975,7 @@ void __thiscall bfx::Array<bfx::AABB_*>::expand_cap(Array<bfx::AABB_*> *this,int
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppAVar1;
   return;
 }
@@ -986,8 +987,7 @@ void __thiscall bfx::Array<bfx::AABB_*>::expand_cap(Array<bfx::AABB_*> *this,int
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::RepulsorDistanceData>::expand_cap
-          (Array<bfx::RepulsorDistanceData> *this,int param_1)
+bfx::Array<bfx::RepulsorDistanceData>::expand_cap(Array<bfx::RepulsorDistanceData> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -998,8 +998,8 @@ bfx::Array<bfx::RepulsorDistanceData>::expand_cap
   int iVar5;
   
   pRVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pRVar4 = pRVar3;
   if (0 < this->m_size) {
@@ -1028,7 +1028,7 @@ bfx::Array<bfx::RepulsorDistanceData>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pRVar3;
   return;
 }
@@ -1045,7 +1045,7 @@ RadiusData * __thiscall bfx::Repulsor::GetRadiusData(Repulsor *this)
 
 // 142AD8070  SetRadiusData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:361)
 
-void __thiscall bfx::Repulsor::SetRadiusData(Repulsor *this,RadiusData *param_1)
+void __thiscall bfx::Repulsor::SetRadiusData(Repulsor *this,RadiusData *radiusData)
 
 {
   ulonglong uVar1;
@@ -1062,10 +1062,10 @@ void __thiscall bfx::Repulsor::SetRadiusData(Repulsor *this,RadiusData *param_1)
   undefined1 auVar10 [64];
   uint uStack_74;
   
-  LogRepulsorSetRadiusDat(*(uint *)(this + 0xb4),param_1);
+  LogRepulsorSetRadiusDat(*(uint *)(this + 0xb4),radiusData);
   fVar3 = GetScale();
-  uVar1._0_4_ = param_1->m_radius;
-  uVar1._4_4_ = param_1->m_outerCushion;
+  uVar1._0_4_ = radiusData->m_radius;
+  uVar1._4_4_ = radiusData->m_outerCushion;
   auVar5._8_8_ = 0;
   auVar5._0_8_ = uVar1;
   auVar6._0_12_ = ZEXT812(0);
@@ -1077,8 +1077,8 @@ void __thiscall bfx::Repulsor::SetRadiusData(Repulsor *this,RadiusData *param_1)
   auVar5 = ZEXT416((uint)(fVar3 * 0.25 * 0.2));
   auVar2 = vblendvps_avx(ZEXT416((uint)uVar1._4_4_),auVar5,auVar2);
   auVar9 = ZEXT1664(auVar2);
-  auVar2 = vcmpss_avx(ZEXT416((uint)param_1->m_innerCushion),auVar6,1);
-  auVar2 = vblendvps_avx(ZEXT416((uint)param_1->m_innerCushion),auVar5,auVar2);
+  auVar2 = vcmpss_avx(ZEXT416((uint)radiusData->m_innerCushion),auVar6,1);
+  auVar2 = vblendvps_avx(ZEXT416((uint)radiusData->m_innerCushion),auVar5,auVar2);
   auVar10 = ZEXT1664(auVar2);
   fVar3 = GetScale();
   fVar3 = fVar3 * 10000.0;
@@ -1110,11 +1110,11 @@ float __thiscall bfx::Repulsor::GetBulk(Repulsor *this)
 
 // 142AD7DB0  SetBulk  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:363)
 
-void __thiscall bfx::Repulsor::SetBulk(Repulsor *this,float param_1)
+void __thiscall bfx::Repulsor::SetBulk(Repulsor *this,float bulk)
 
 {
-  LogRepulsorSetBulk(*(uint *)(this + 0xb4),param_1);
-  *(float *)(this + 0x50) = param_1;
+  LogRepulsorSetBulk(*(uint *)(this + 0xb4),bulk);
+  *(float *)(this + 0x50) = bulk;
   return;
 }
 
@@ -1130,20 +1130,20 @@ int __thiscall bfx::Repulsor::GetRepulsorType(Repulsor *this)
 
 // 142AD8220  SetRepulsorType  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:365)
 
-void __thiscall bfx::Repulsor::SetRepulsorType(Repulsor *this,int param_1)
+void __thiscall bfx::Repulsor::SetRepulsorType(Repulsor *this,int repulsorType)
 
 {
   int iVar1;
   
-  LogRepulsorSetRepulsorType(*(uint *)(this + 0xb4),param_1);
-  if ((uint)param_1 < 0x10) {
-    *(int *)(this + 0x54) = param_1;
+  LogRepulsorSetRepulsorType(*(uint *)(this + 0xb4),repulsorType);
+  if ((uint)repulsorType < 0x10) {
+    *(int *)(this + 0x54) = repulsorType;
     return;
   }
   InternalWarning("RepulsorType value of %d outside of valid range from %d to %d\n");
   iVar1 = 0xf;
-  if ((uint)param_1 < 0x10) {
-    iVar1 = param_1;
+  if ((uint)repulsorType < 0x10) {
+    iVar1 = repulsorType;
   }
   *(int *)(this + 0x54) = iVar1;
   return;
@@ -1161,11 +1161,11 @@ float __thiscall bfx::Repulsor::GetMultiplier(Repulsor *this)
 
 // 142AD7E30  SetMultiplier  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:367)
 
-void __thiscall bfx::Repulsor::SetMultiplier(Repulsor *this,float param_1)
+void __thiscall bfx::Repulsor::SetMultiplier(Repulsor *this,float multiplier)
 
 {
-  LogRepulsorSetMultiplier(*(uint *)(this + 0xb4),param_1);
-  *(float *)(this + 0x58) = param_1;
+  LogRepulsorSetMultiplier(*(uint *)(this + 0xb4),multiplier);
+  *(float *)(this + 0x58) = multiplier;
   return;
 }
 
@@ -1181,11 +1181,11 @@ uint __thiscall bfx::Repulsor::GetIdentityFlags(Repulsor *this)
 
 // 142AD7DF0  SetIdentityFlags  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:369)
 
-void __thiscall bfx::Repulsor::SetIdentityFlags(Repulsor *this,uint param_1)
+void __thiscall bfx::Repulsor::SetIdentityFlags(Repulsor *this,uint identityFlags)
 
 {
-  LogRepulsorSetIdentityFlags(*(uint *)(this + 0xb4),param_1);
-  *(uint *)(this + 0x60) = param_1;
+  LogRepulsorSetIdentityFlags(*(uint *)(this + 0xb4),identityFlags);
+  *(uint *)(this + 0x60) = identityFlags;
   return;
 }
 
@@ -1198,8 +1198,8 @@ void __thiscall bfx::Repulsor::SetIdentityFlags(Repulsor *this,uint param_1)
 // ptradd PTRSUB 1564a4080 24 1
 
 Repulsor * __cdecl
-bfx::CreateRepulsor(SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,RadiusData *param_4,
-                   int param_5,float param_6,uint param_7)
+bfx::CreateRepulsor(SpaceHandle *spaceHandle,Vector3 *pos,Vector3 *vel,RadiusData *radiusData,
+                   int type,float multiplier,uint identityFlags)
 
 {
   InstanceComponent *pIVar1;
@@ -1209,10 +1209,10 @@ bfx::CreateRepulsor(SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,Radiu
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   float fVar5;
-  Space *pSVar6;
-  RepulsorImpl *pRVar7;
+  Space *pSpace;
+  RepulsorImpl *pRepulsor;
   NavigatorSpaceComponent *this_01;
-  AABB *pAVar8;
+  AABB *pAVar6;
   Vec3 local_98;
   Vec3 local_88;
   Vec3 local_78;
@@ -1220,77 +1220,77 @@ bfx::CreateRepulsor(SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,Radiu
   Box local_60 [2];
   
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
-  LogCreateRepulsor(param_1,(uint)pIVar1[3]._padding_,param_2,param_3,param_4,param_5,param_6,
-                    param_7);
-  pSVar6 = GetSpace(param_1);
-  if (pSVar6 == (Space *)0x0) {
+  LogCreateRepulsor(spaceHandle,(uint)pIVar1[3]._padding_,pos,vel,radiusData,type,multiplier,
+                    identityFlags);
+  pSpace = GetSpace(spaceHandle);
+  if (pSpace == (Space *)0x0) {
     pIVar1 = pIVar1 + 3;
     *(int *)&pIVar1->_padding_ = (int)pIVar1->_padding_ + 1;
-    pRVar7 = (RepulsorImpl *)0x0;
+    pRepulsor = (RepulsorImpl *)0x0;
   }
   else {
-    local_78.m_x = param_2->m_x;
-    local_78.m_y = param_2->m_y;
-    local_78.m_z = param_2->m_z;
-    Matrix::operator*(&pSVar6->m_matWorldToSpace,&local_98,&local_78);
-    local_78.m_x = param_3->m_x;
-    local_78.m_y = param_3->m_y;
-    local_78.m_z = param_3->m_z;
-    Matrix::Rot(&pSVar6->m_matWorldToSpace,&local_88,&local_78);
+    local_78.m_x = pos->m_x;
+    local_78.m_y = pos->m_y;
+    local_78.m_z = pos->m_z;
+    Matrix::operator*(&pSpace->m_matWorldToSpace,&local_98,&local_78);
+    local_78.m_x = vel->m_x;
+    local_78.m_y = vel->m_y;
+    local_78.m_z = vel->m_z;
+    Matrix::Rot(&pSpace->m_matWorldToSpace,&local_88,&local_78);
     this = g_pCurInstance->m_pMemoryManager;
     if (this->m_debugFlags == 0) {
-      pRVar7 = (RepulsorImpl *)(**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0xb8)
-      ;
+      pRepulsor = (RepulsorImpl *)
+                  (**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0xb8);
     }
     else {
-      pRVar7 = MemoryManager::Malloc(this,0xb8,MEM_BFXNAVIGATOR,8);
+      pRepulsor = MemoryManager::Malloc(this,0xb8,MEM_BFXNAVIGATOR,8);
     }
-    if (pRVar7 == (RepulsorImpl *)0x0) {
+    if (pRepulsor == (RepulsorImpl *)0x0) {
       if (this->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
-        pRVar7 = (RepulsorImpl *)0x0;
+        pRepulsor = (RepulsorImpl *)0x0;
       }
       else {
         (*this->m_pOutOfMemCB)();
-        pRVar7 = (RepulsorImpl *)0x0;
+        pRepulsor = (RepulsorImpl *)0x0;
       }
     }
     else {
-      fVar2 = param_4->m_outerCushion + param_4->m_radius + param_4->m_innerCushion;
-      pRVar7->_padding_ = 0;
-      pRVar7->_padding_ = (longlong)RepulsorImpl::vftable;
-      pRVar7->m_pRepulsorNBody = (NBody *)0x0;
-      pRVar7->m_pSpace = pSVar6;
-      (pRVar7->m_pos).m_x = local_98.m_x;
-      (pRVar7->m_pos).m_y = local_98.m_y;
-      (pRVar7->m_pos).m_z = local_98.m_z;
-      (pRVar7->m_vel).m_x = local_88.m_x;
-      (pRVar7->m_vel).m_y = local_88.m_y;
-      (pRVar7->m_vel).m_z = local_88.m_z;
-      (pRVar7->m_IPOVel).m_x = local_88.m_x;
-      (pRVar7->m_IPOVel).m_y = local_88.m_y;
-      (pRVar7->m_IPOVel).m_z = local_88.m_z;
-      fVar5 = param_4->m_outerCushion;
-      (pRVar7->m_radiusData).m_radius = param_4->m_radius;
-      (pRVar7->m_radiusData).m_outerCushion = fVar5;
-      (pRVar7->m_radiusData).m_innerCushion = param_4->m_innerCushion;
-      pRVar7->m_blockageFlags = param_7;
-      pRVar7->m_repulsorIdentityFlags = param_7;
-      pRVar7->m_origDetectRadius = fVar2;
-      pRVar7->m_curDetectRadius = fVar2;
-      pRVar7->m_bulk = 1.0;
-      pRVar7->m_repulsorType = 0;
-      pRVar7->m_repulsionMultiplier = 1.0;
-      (pRVar7->m_areaHandle).m_pProxy = (AreaProxy *)0x0;
-      pRVar7->m_pAABB = (AABB *)0x0;
-      pRVar7->m_pOwner = (RepulsorOwner *)0x0;
-      pRVar7->m_posModifiedBySolver = false;
-      (pRVar7->m_solverData).m_pGetInitialConstraintFunc =
+      fVar2 = radiusData->m_outerCushion + radiusData->m_radius + radiusData->m_innerCushion;
+      pRepulsor->_padding_ = 0;
+      pRepulsor->_padding_ = (longlong)RepulsorImpl::vftable;
+      pRepulsor->m_pRepulsorNBody = (NBody *)0x0;
+      pRepulsor->m_pSpace = pSpace;
+      (pRepulsor->m_pos).m_x = local_98.m_x;
+      (pRepulsor->m_pos).m_y = local_98.m_y;
+      (pRepulsor->m_pos).m_z = local_98.m_z;
+      (pRepulsor->m_vel).m_x = local_88.m_x;
+      (pRepulsor->m_vel).m_y = local_88.m_y;
+      (pRepulsor->m_vel).m_z = local_88.m_z;
+      (pRepulsor->m_IPOVel).m_x = local_88.m_x;
+      (pRepulsor->m_IPOVel).m_y = local_88.m_y;
+      (pRepulsor->m_IPOVel).m_z = local_88.m_z;
+      fVar5 = radiusData->m_outerCushion;
+      (pRepulsor->m_radiusData).m_radius = radiusData->m_radius;
+      (pRepulsor->m_radiusData).m_outerCushion = fVar5;
+      (pRepulsor->m_radiusData).m_innerCushion = radiusData->m_innerCushion;
+      pRepulsor->m_blockageFlags = identityFlags;
+      pRepulsor->m_repulsorIdentityFlags = identityFlags;
+      pRepulsor->m_origDetectRadius = fVar2;
+      pRepulsor->m_curDetectRadius = fVar2;
+      pRepulsor->m_bulk = 1.0;
+      pRepulsor->m_repulsorType = 0;
+      pRepulsor->m_repulsionMultiplier = 1.0;
+      (pRepulsor->m_areaHandle).m_pProxy = (AreaProxy *)0x0;
+      pRepulsor->m_pAABB = (AABB *)0x0;
+      pRepulsor->m_pOwner = (RepulsorOwner *)0x0;
+      pRepulsor->m_posModifiedBySolver = false;
+      (pRepulsor->m_solverData).m_pGetInitialConstraintFunc =
            (_func___cdecl_void_void_ptr_InitialConstraint_ptr *)0x0;
-      (pRVar7->m_solverData).m_pMoveFunc = (_func___cdecl_void_void_ptr_Vec3_ptr_float *)0x0;
-      (pRVar7->m_solverData).m_pGetPosFunc = (_func___cdecl_Vec3_void_ptr *)0x0;
-      (pRVar7->m_solverData).m_pObject = (void *)0x0;
-      pRVar7->m_steeringDecision = STEERING_DECISION_NONE_YET_THIS_FRAME;
+      (pRepulsor->m_solverData).m_pMoveFunc = (_func___cdecl_void_void_ptr_Vec3_ptr_float *)0x0;
+      (pRepulsor->m_solverData).m_pGetPosFunc = (_func___cdecl_Vec3_void_ptr *)0x0;
+      (pRepulsor->m_solverData).m_pObject = (void *)0x0;
+      pRepulsor->m_steeringDecision = STEERING_DECISION_NONE_YET_THIS_FRAME;
       local_64 = fVar2 + local_98.m_z;
       local_78.m_z = local_98.m_z - fVar2;
       auVar3 = vunpcklps_avx(ZEXT416((uint)(local_98.m_x - fVar2)),
@@ -1301,31 +1301,31 @@ bfx::CreateRepulsor(SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,Radiu
       local_60[0].m_max._0_8_ = auVar4._0_8_;
       local_60[0].m_min.m_z = local_78.m_z;
       local_60[0].m_max.m_z = local_64;
-      this_01 = GetNavigatorSpaceComponent(pSVar6);
+      this_01 = GetNavigatorSpaceComponent(pSpace);
       this_00 = this_01->m_pRepulsorCatalog->m_pRepulsorNBody;
-      pRVar7->m_pRepulsorNBody = this_00;
-      pAVar8 = NBody::CreateAABB(this_00,local_60,pRVar7);
-      pRVar7->m_pAABB = pAVar8;
+      pRepulsor->m_pRepulsorNBody = this_00;
+      pAVar6 = NBody::CreateAABB(this_00,local_60,pRepulsor);
+      pRepulsor->m_pAABB = pAVar6;
       pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
-      pRVar7->m_repulsorID = (uint)pIVar1[3]._padding_;
+      pRepulsor->m_repulsorID = (uint)pIVar1[3]._padding_;
       pIVar1 = pIVar1 + 3;
       *(int *)&pIVar1->_padding_ = (int)pIVar1->_padding_ + 1;
-      NavigatorSpaceComponent::AddRepulsor(this_01,pRVar7);
+      NavigatorSpaceComponent::AddRepulsor(this_01,pRepulsor);
     }
-    pRVar7->m_repulsionMultiplier = param_6;
-    pRVar7->m_bulk = 3.4028235e+38;
-    pRVar7->m_repulsorType = param_5;
+    pRepulsor->m_repulsionMultiplier = multiplier;
+    pRepulsor->m_bulk = 3.4028235e+38;
+    pRepulsor->m_repulsorType = type;
   }
-  return (Repulsor *)pRVar7;
+  return (Repulsor *)pRepulsor;
 }
 
 
 // 142AD8DF0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::AABB_*>::shrink(Array<bfx::AABB_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::AABB_*>::shrink(Array<bfx::AABB_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1333,10 +1333,10 @@ void __thiscall bfx::Array<bfx::AABB_*>::shrink(Array<bfx::AABB_*> *this,int par
 // 142AD8E00  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
 void __thiscall
-bfx::Array<bfx::RepulsorDistanceData>::shrink(Array<bfx::RepulsorDistanceData> *this,int param_1)
+bfx::Array<bfx::RepulsorDistanceData>::shrink(Array<bfx::RepulsorDistanceData> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1345,13 +1345,13 @@ bfx::Array<bfx::RepulsorDistanceData>::shrink(Array<bfx::RepulsorDistanceData> *
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
 Repulsor * __cdecl
-bfx::CreateRepulsor(Vector3 *param_1,Vector3 *param_2,RadiusData *param_3,int param_4,float param_5,
-                   uint param_6)
+bfx::CreateRepulsor(Vector3 *pos,Vector3 *vel,RadiusData *radiusData,int type,float multiplier,
+                   uint identityFlags)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
-  Repulsor *pRVar3;
+  SpaceHandle *spaceHandle;
+  Repulsor *pRVar2;
   
   bVar1 = SystemInstance::IsDefaultSpaceDisabled(g_pCurInstance);
   if (bVar1) {
@@ -1359,20 +1359,20 @@ bfx::CreateRepulsor(Vector3 *param_1,Vector3 *param_2,RadiusData *param_3,int pa
                    "CreateRepulsor called on the default space after the default space was disabled\n"
                    );
   }
-  pSVar2 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
-  pRVar3 = CreateRepulsor(pSVar2,param_1,param_2,param_3,param_4,param_5,param_6);
-  return pRVar3;
+  spaceHandle = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
+  pRVar2 = CreateRepulsor(spaceHandle,pos,vel,radiusData,type,multiplier,identityFlags);
+  return pRVar2;
 }
 
 
 // 142AD6EA0  DestroyRepulsor  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:408)
 
-void __cdecl bfx::DestroyRepulsor(Repulsor *param_1)
+void __cdecl bfx::DestroyRepulsor(Repulsor *pRepulsor)
 
 {
-  if (param_1 != (Repulsor *)0x0) {
-    LogDestroyRepulsor(*(uint *)(param_1 + 0xb4));
-    (*(code *)**(undefined8 **)param_1)(param_1,1);
+  if (pRepulsor != (Repulsor *)0x0) {
+    LogDestroyRepulsor(*(uint *)(pRepulsor + 0xb4));
+    (*(code *)**(undefined8 **)pRepulsor)(pRepulsor,1);
   }
   return;
 }
@@ -1380,18 +1380,18 @@ void __cdecl bfx::DestroyRepulsor(Repulsor *param_1)
 
 // 142AD6820  ApplyLimits_Bulk  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:422)
 
-float __cdecl bfx::ApplyLimits_Bulk(float param_1,char *param_2)
+float __cdecl bfx::ApplyLimits_Bulk(float bulk,char *pNameOfVariable)
 
 {
-  char *pcVar1;
-  float fVar2;
+  char *name;
+  float fVar1;
   
-  pcVar1 = "bulk";
-  if (param_2 != (char *)0x0) {
-    pcVar1 = param_2;
+  name = "bulk";
+  if (pNameOfVariable != (char *)0x0) {
+    name = pNameOfVariable;
   }
-  fVar2 = LimitWarn(param_1,0.001,3.4028235e+38,pcVar1);
-  return fVar2;
+  fVar1 = LimitWarn(bulk,0.001,3.4028235e+38,name);
+  return fVar1;
 }
 
 
@@ -1439,18 +1439,18 @@ bfx::ApplyLimits_RadiusDat(RadiusData *__return_storage_ptr__,RadiusData *param_
 
 // 142AD6990  ApplyLimits_RepulsorType  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:451)
 
-int __cdecl bfx::ApplyLimits_RepulsorType(int param_1)
+int __cdecl bfx::ApplyLimits_RepulsorType(int type)
 
 {
   int iVar1;
   
-  if ((uint)param_1 < 0x10) {
-    return param_1;
+  if ((uint)type < 0x10) {
+    return type;
   }
   InternalWarning("RepulsorType value of %d outside of valid range from %d to %d\n");
   iVar1 = 0xf;
-  if ((uint)param_1 < 0x10) {
-    iVar1 = param_1;
+  if ((uint)type < 0x10) {
+    iVar1 = type;
   }
   return iVar1;
 }
@@ -1532,25 +1532,25 @@ bfx::Array<bfx::RepulsorDistanceData>::~Array<bfx::RepulsorDistanceData>
 // ptradd PTRSUB 1564a4080 8 1
 
 RepulsorCatalog * __thiscall
-bfx::RepulsorCatalog::RepulsorCatalog(RepulsorCatalog *this,Space *param_1)
+bfx::RepulsorCatalog::RepulsorCatalog(RepulsorCatalog *this,Space *pSpace)
 
 {
   MemoryManager *this_00;
-  UpAxis UVar1;
-  NBody *pNVar2;
-  SystemInstance *pSVar3;
+  UpAxis upAxis;
+  NBody *pNVar1;
+  SystemInstance *pInstance;
   
-  this->m_pSpace = param_1;
-  pSVar3 = (SystemInstance *)0x0;
+  this->m_pSpace = pSpace;
+  pInstance = (SystemInstance *)0x0;
   this->m_repulsorOverlapUpdateTimer = 0.0;
   this_00 = g_pCurInstance->m_pMemoryManager;
   if (this_00->m_debugFlags == 0) {
-    pNVar2 = (NBody *)(**(code **)*this_00->m_pCustomAllocator)(this_00->m_pCustomAllocator,0x50);
+    pNVar1 = (NBody *)(**(code **)*this_00->m_pCustomAllocator)(this_00->m_pCustomAllocator,0x50);
   }
   else {
-    pNVar2 = MemoryManager::Malloc(this_00,0x50,MEM_BFXNAVIGATOR,8);
+    pNVar1 = MemoryManager::Malloc(this_00,0x50,MEM_BFXNAVIGATOR,8);
   }
-  if (pNVar2 == (NBody *)0x0) {
+  if (pNVar1 == (NBody *)0x0) {
     if (this_00->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
       this->m_pRepulsorNBody = (NBody *)0x0;
@@ -1562,11 +1562,11 @@ bfx::RepulsorCatalog::RepulsorCatalog(RepulsorCatalog *this,Space *param_1)
   }
   else {
     if (this->m_pSpace != (Space *)0x0) {
-      pSVar3 = this->m_pSpace->m_pInstance;
+      pInstance = this->m_pSpace->m_pInstance;
     }
-    UVar1 = GetUpAxis(pSVar3);
-    pNVar2 = NBody::NBody(pNVar2,UVar1);
-    this->m_pRepulsorNBody = pNVar2;
+    upAxis = GetUpAxis(pInstance);
+    pNVar1 = NBody::NBody(pNVar1,upAxis);
+    this->m_pRepulsorNBody = pNVar1;
   }
   return this;
 }
@@ -1605,7 +1605,7 @@ void __thiscall bfx::RepulsorCatalog::~RepulsorCatalog(RepulsorCatalog *this)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::RepulsorCatalog::UpdateOverlapLimits(RepulsorCatalog *this,int param_1)
+void __thiscall bfx::RepulsorCatalog::UpdateOverlapLimits(RepulsorCatalog *this,int maxNumOverlaps)
 
 {
   AABB **ppAVar1;
@@ -1637,7 +1637,7 @@ void __thiscall bfx::RepulsorCatalog::UpdateOverlapLimits(RepulsorCatalog *this,
   if (0 < (pNVar2->m_endpts).m_x.m_size) {
     do {
       pAVar3 = (pNVar2->m_endpts).m_x.m_data[(int)ppAVar8].m_pAABB;
-      if ((pAVar3->m_overlaps).m_size <= param_1) {
+      if ((pAVar3->m_overlaps).m_size <= maxNumOverlaps) {
         iVar13 = (int)ppAVar7;
         if (iVar13 == (int)ppAVar12) {
           iVar14 = iVar13 * 2;
@@ -1674,7 +1674,7 @@ void __thiscall bfx::RepulsorCatalog::UpdateOverlapLimits(RepulsorCatalog *this,
     ppAVar7 = ppAVar9;
     if (0 < (int)ppAVar12) {
       do {
-        if (((*ppAVar7)->m_overlaps).m_size <= param_1) {
+        if (((*ppAVar7)->m_overlaps).m_size <= maxNumOverlaps) {
           pvVar4 = (*ppAVar7)->m_pUserData;
           auVar6 = vminss_avx(ZEXT416((uint)(*(float *)((longlong)pvVar4 + 100) * 0.1 +
                                             *(float *)((longlong)pvVar4 + 0x68))),
@@ -1707,7 +1707,7 @@ void __thiscall bfx::RepulsorCatalog::UpdateOverlapLimits(RepulsorCatalog *this,
     do {
       iVar13 = (int)ppAVar10;
       pAVar3 = (pNVar2->m_endpts).m_x.m_data[(int)ppAVar9].m_pAABB;
-      if (param_1 < (pAVar3->m_overlaps).m_size) {
+      if (maxNumOverlaps < (pAVar3->m_overlaps).m_size) {
         iVar14 = (int)ppAVar7;
         if (iVar14 == iVar13) {
           iVar13 = iVar14 * 2;
@@ -1743,8 +1743,8 @@ void __thiscall bfx::RepulsorCatalog::UpdateOverlapLimits(RepulsorCatalog *this,
     ppAVar7 = ppAVar12;
     if (0 < (int)ppAVar10) {
       do {
-        if (param_1 < ((*ppAVar7)->m_overlaps).m_size) {
-          ShrinkDetectionRadiiToReduceOverlaps(param_1,(*ppAVar7)->m_pUserData);
+        if (maxNumOverlaps < ((*ppAVar7)->m_overlaps).m_size) {
+          ShrinkDetectionRadiiToReduceOverlaps(maxNumOverlaps,(*ppAVar7)->m_pUserData);
         }
         ppAVar10 = (AABB **)((longlong)ppAVar10 + -1);
         ppAVar7 = ppAVar7 + 1;
@@ -1766,12 +1766,12 @@ void __thiscall bfx::RepulsorCatalog::UpdateOverlapLimits(RepulsorCatalog *this,
 
 // 142AD8790  Simulate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:496)
 
-void __thiscall bfx::RepulsorCatalog::Simulate(RepulsorCatalog *this,float param_1)
+void __thiscall bfx::RepulsorCatalog::Simulate(RepulsorCatalog *this,float simTime)
 
 {
   float fVar1;
   
-  fVar1 = param_1 + this->m_repulsorOverlapUpdateTimer;
+  fVar1 = simTime + this->m_repulsorOverlapUpdateTimer;
   this->m_repulsorOverlapUpdateTimer = fVar1;
   if (0.25 < fVar1) {
     UpdateOverlapLimits(this,0x14);
@@ -1783,12 +1783,13 @@ void __thiscall bfx::RepulsorCatalog::Simulate(RepulsorCatalog *this,float param
 
 // 142AD7120  DrawRepulsorCircles  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrepulsor.cpp:512)
 
-void __cdecl bfx::DrawRepulsorCircles(Space *param_1,Matrix *param_2,RadiusData *param_3)
+void __cdecl bfx::DrawRepulsorCircles(Space *pSpace,Matrix *mat,RadiusData *radiusData)
 
 {
-  DrawCircle(param_1,param_2,param_3->m_radius,&ColorRed);
-  DrawCircle(param_1,param_2,param_3->m_innerCushion + param_3->m_radius,&ColorYellow);
-  DrawCircle(param_1,param_2,param_3->m_outerCushion + param_3->m_radius + param_3->m_innerCushion,
+  DrawCircle(pSpace,mat,radiusData->m_radius,&ColorRed);
+  DrawCircle(pSpace,mat,radiusData->m_innerCushion + radiusData->m_radius,&ColorYellow);
+  DrawCircle(pSpace,mat,
+             radiusData->m_outerCushion + radiusData->m_radius + radiusData->m_innerCushion,
              &ColorGreen);
   return;
 }
@@ -1806,26 +1807,26 @@ void __thiscall bfx::RepulsorCatalog::Draw(RepulsorCatalog *this)
   int iVar1;
   NBody *pNVar2;
   void *pvVar3;
-  Space *pSVar4;
-  UpAxis UVar5;
+  Space *pSpace;
+  UpAxis UVar4;
+  SystemInstance *pInstance;
+  uint uVar5;
   SystemInstance *pSVar6;
-  uint uVar7;
-  SystemInstance *pSVar8;
   Vec3 local_58;
   Matrix local_48;
   
   if (*(char *)(g_pCurInstance->m_pComponentManager->m_components[3][4]._padding_ + 3) != '\0') {
-    pSVar8 = (SystemInstance *)0x0;
-    pSVar6 = pSVar8;
+    pSVar6 = (SystemInstance *)0x0;
+    pInstance = pSVar6;
     if (this->m_pSpace != (Space *)0x0) {
-      pSVar6 = this->m_pSpace->m_pInstance;
+      pInstance = this->m_pSpace->m_pInstance;
     }
-    UVar5 = GetUpAxis(pSVar6);
-    GetUpMatrix(&local_48,UVar5);
+    UVar4 = GetUpAxis(pInstance);
+    GetUpMatrix(&local_48,UVar4);
     pNVar2 = this->m_pRepulsorNBody;
     if (0 < (pNVar2->m_endpts).m_x.m_size) {
       do {
-        pvVar3 = ((pNVar2->m_endpts).m_x.m_data[(int)pSVar8].m_pAABB)->m_pUserData;
+        pvVar3 = ((pNVar2->m_endpts).m_x.m_data[(int)pSVar6].m_pAABB)->m_pUserData;
         local_58._0_8_ = *(undefined8 *)((longlong)pvVar3 + 0x20);
         local_58.m_z = *(float *)((longlong)pvVar3 + 0x28);
         local_48.m_data[0xc] = local_58.m_x;
@@ -1833,12 +1834,12 @@ void __thiscall bfx::RepulsorCatalog::Draw(RepulsorCatalog *this)
         local_48.m_data[0xe] = local_58.m_z;
         if ((*(longlong *)((longlong)pvVar3 + 0x80) == 0) ||
            (*(int *)(*(longlong *)((longlong)pvVar3 + 0x80) + 8) != 1)) {
-          pSVar4 = this->m_pSpace;
-          DrawCircle(pSVar4,&local_48,*(float *)((longlong)pvVar3 + 0x44),&bfx::ColorRed);
-          DrawCircle(pSVar4,&local_48,
+          pSpace = this->m_pSpace;
+          DrawCircle(pSpace,&local_48,*(float *)((longlong)pvVar3 + 0x44),&bfx::ColorRed);
+          DrawCircle(pSpace,&local_48,
                      *(float *)((longlong)pvVar3 + 0x4c) + *(float *)((longlong)pvVar3 + 0x44),
                      &bfx::ColorYellow);
-          DrawCircle(pSVar4,&local_48,
+          DrawCircle(pSpace,&local_48,
                      *(float *)((longlong)pvVar3 + 0x48) + *(float *)((longlong)pvVar3 + 0x44) +
                      *(float *)((longlong)pvVar3 + 0x4c),&bfx::ColorGreen);
         }
@@ -1846,15 +1847,15 @@ void __thiscall bfx::RepulsorCatalog::Draw(RepulsorCatalog *this)
           DrawString(this->m_pSpace,&local_58,"\nrepId %d");
         }
         iVar1 = (pNVar2->m_endpts).m_x.m_size;
-        uVar7 = (int)pSVar8 + 1;
-        pSVar8 = (SystemInstance *)(ulonglong)uVar7;
-        if (iVar1 <= (int)uVar7) break;
+        uVar5 = (int)pSVar6 + 1;
+        pSVar6 = (SystemInstance *)(ulonglong)uVar5;
+        if (iVar1 <= (int)uVar5) break;
         do {
-          if ((pNVar2->m_endpts).m_x.m_data[(int)pSVar8].m_type == MIN_X_ENDPT) break;
-          uVar7 = (int)pSVar8 + 1;
-          pSVar8 = (SystemInstance *)(ulonglong)uVar7;
-        } while ((int)uVar7 < iVar1);
-      } while ((int)pSVar8 < iVar1);
+          if ((pNVar2->m_endpts).m_x.m_data[(int)pSVar6].m_type == MIN_X_ENDPT) break;
+          uVar5 = (int)pSVar6 + 1;
+          pSVar6 = (SystemInstance *)(ulonglong)uVar5;
+        } while ((int)uVar5 < iVar1);
+      } while ((int)pSVar6 < iVar1);
     }
   }
   if (g_drawRepulsorNBody == false) {
@@ -1870,23 +1871,23 @@ void __thiscall bfx::RepulsorCatalog::Draw(RepulsorCatalog *this)
 
 int __cdecl
 bfx::GetClosestRepulsors
-          (Vector3 *param_1,float param_2,RepulsorSpec *param_3,Repulsor *param_4,int param_5,
-          Repulsor **param_6)
+          (Vector3 *vectorPos,float searchRadius,RepulsorSpec *repulsorSpec,
+          Repulsor *pIgnoreThisRepulsor,int maxNumRepulsors,Repulsor **repulsorsOutArray)
 
 {
   int iVar1;
-  Space *pSVar2;
+  Space *pSpace;
   Vec3 local_38;
   Vec3 local_2c [3];
   
-  pSVar2 = SystemInstance::GetDefaultSpace(g_pCurInstance);
-  local_38.m_x = param_1->m_x;
-  local_38.m_y = param_1->m_y;
-  local_38.m_z = param_1->m_z;
-  Matrix::operator*(&pSVar2->m_matWorldToSpace,local_2c,&local_38);
+  pSpace = SystemInstance::GetDefaultSpace(g_pCurInstance);
+  local_38.m_x = vectorPos->m_x;
+  local_38.m_y = vectorPos->m_y;
+  local_38.m_z = vectorPos->m_z;
+  Matrix::operator*(&pSpace->m_matWorldToSpace,local_2c,&local_38);
   iVar1 = GetClosestRepulsorsInternal
-                    (pSVar2,local_2c,param_2,param_3,(RepulsorImpl *)param_4,param_5,
-                     (RepulsorImpl **)param_6);
+                    (pSpace,local_2c,searchRadius,repulsorSpec,(RepulsorImpl *)pIgnoreThisRepulsor,
+                     maxNumRepulsors,(RepulsorImpl **)repulsorsOutArray);
   return iVar1;
 }
 
@@ -1895,44 +1896,44 @@ bfx::GetClosestRepulsors
 
 int __cdecl
 bfx::GetClosestRepulsors
-          (SpaceHandle *param_1,Vector3 *param_2,float param_3,RepulsorSpec *param_4,
-          Repulsor *param_5,int param_6,Repulsor **param_7)
+          (SpaceHandle *space,Vector3 *vectorPos,float searchRadius,RepulsorSpec *repulsorSpec,
+          Repulsor *pIgnoreThisRepulsor,int maxNumRepulsors,Repulsor **repulsorsOutArray)
 
 {
   int iVar1;
-  Space *pSVar2;
+  Space *pSpace;
   Vec3 local_38;
   Vec3 local_2c [3];
   
-  pSVar2 = GetSpace(param_1);
-  local_38.m_x = param_2->m_x;
-  local_38.m_y = param_2->m_y;
-  local_38.m_z = param_2->m_z;
-  Matrix::operator*(&pSVar2->m_matWorldToSpace,local_2c,&local_38);
+  pSpace = GetSpace(space);
+  local_38.m_x = vectorPos->m_x;
+  local_38.m_y = vectorPos->m_y;
+  local_38.m_z = vectorPos->m_z;
+  Matrix::operator*(&pSpace->m_matWorldToSpace,local_2c,&local_38);
   iVar1 = GetClosestRepulsorsInternal
-                    (pSVar2,local_2c,param_3,param_4,(RepulsorImpl *)param_5,param_6,
-                     (RepulsorImpl **)param_7);
+                    (pSpace,local_2c,searchRadius,repulsorSpec,(RepulsorImpl *)pIgnoreThisRepulsor,
+                     maxNumRepulsors,(RepulsorImpl **)repulsorsOutArray);
   return iVar1;
 }
 
 
 // 142AD8CD0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::AABB_*>::push_back(Array<bfx::AABB_*> *this,AABB **param_1)
+void __thiscall bfx::Array<bfx::AABB_*>::push_back(Array<bfx::AABB_*> *this,AABB **val)
 
 {
   int iVar1;
   AABB *pAVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pAVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pAVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (AABB **)0x0) {
       this->m_data[this->m_size] = pAVar2;
     }
@@ -1940,7 +1941,7 @@ void __thiscall bfx::Array<bfx::AABB_*>::push_back(Array<bfx::AABB_*> *this,AABB
     return;
   }
   if (this->m_data + this->m_size != (AABB **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1951,7 +1952,7 @@ void __thiscall bfx::Array<bfx::AABB_*>::push_back(Array<bfx::AABB_*> *this,AABB
 
 void __thiscall
 bfx::Array<bfx::RepulsorDistanceData>::push_back
-          (Array<bfx::RepulsorDistanceData> *this,RepulsorDistanceData *param_1)
+          (Array<bfx::RepulsorDistanceData> *this,RepulsorDistanceData *val)
 
 {
   int iVar1;
@@ -1959,18 +1960,18 @@ bfx::Array<bfx::RepulsorDistanceData>::push_back
   float fVar3;
   undefined4 uVar4;
   RepulsorDistanceData *pRVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    fVar3 = param_1->m_distSqToCenterRepulsor;
-    uVar4 = *(undefined4 *)&param_1->field_0x4;
-    pRVar2 = param_1->m_pRepulsor;
-    iVar6 = iVar1 * 2;
+    fVar3 = val->m_distSqToCenterRepulsor;
+    uVar4 = *(undefined4 *)&val->field_0x4;
+    pRVar2 = val->m_pRepulsor;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pRVar5 = this->m_data + this->m_size;
     if (pRVar5 != (RepulsorDistanceData *)0x0) {
       pRVar5->m_distSqToCenterRepulsor = fVar3;
@@ -1983,9 +1984,9 @@ bfx::Array<bfx::RepulsorDistanceData>::push_back
   else {
     pRVar5 = this->m_data + this->m_size;
     if (pRVar5 != (RepulsorDistanceData *)0x0) {
-      uVar4 = *(undefined4 *)&param_1->field_0x4;
-      pRVar2 = param_1->m_pRepulsor;
-      pRVar5->m_distSqToCenterRepulsor = param_1->m_distSqToCenterRepulsor;
+      uVar4 = *(undefined4 *)&val->field_0x4;
+      pRVar2 = val->m_pRepulsor;
+      pRVar5->m_distSqToCenterRepulsor = val->m_distSqToCenterRepulsor;
       *(undefined4 *)&pRVar5->field_0x4 = uVar4;
       pRVar5->m_pRepulsor = pRVar2;
     }

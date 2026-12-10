@@ -36,20 +36,20 @@ bdAuthenticateCrossPlatformUserRequest::getPassword(bdAuthenticateCrossPlatformU
 
 bool __thiscall
 bdAuthenticateCrossPlatformUserRequest::setEmail
-          (bdAuthenticateCrossPlatformUserRequest *this,char *param_1)
+          (bdAuthenticateCrossPlatformUserRequest *this,char *email)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(email != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (email[uVar1] != '\0');
   if (uVar1 < 0x101) {
-    bdStrlcpy(this->m_email,param_1,0x100);
+    bdStrlcpy(this->m_email,email,0x100);
     return true;
   }
   return false;
@@ -60,20 +60,20 @@ bdAuthenticateCrossPlatformUserRequest::setEmail
 
 bool __thiscall
 bdAuthenticateCrossPlatformUserRequest::setPassword
-          (bdAuthenticateCrossPlatformUserRequest *this,char *param_1)
+          (bdAuthenticateCrossPlatformUserRequest *this,char *password)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(password != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (password[uVar1] != '\0');
   if (uVar1 < 0x66) {
-    bdStrlcpy(this->m_password,param_1,0x65);
+    bdStrlcpy(this->m_password,password,0x65);
     return true;
   }
   return false;
@@ -87,7 +87,7 @@ bdAuthenticateCrossPlatformUserRequest::setPassword
 
 bool __thiscall
 bdAuthenticateCrossPlatformUserRequest::restSerializeRequest
-          (bdAuthenticateCrossPlatformUserRequest *this,bdRESTRequestBuilder *param_1)
+          (bdAuthenticateCrossPlatformUserRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -97,28 +97,28 @@ bdAuthenticateCrossPlatformUserRequest::restSerializeRequest
   bdAuthInfo *pbVar4;
   bdJSONSerializer *local_res18 [2];
   
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"uno");
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"uno");
   if (bVar1) {
-    bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_POST);
+    bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_POST);
     if (bVar1) {
-      pbVar2 = bdRESTRequestBuilder::headers(param_1);
+      pbVar2 = bdRESTRequestBuilder::headers(builder);
       bVar1 = bdRESTHeaders::setFieldContentType(pbVar2,BD_MIME_JSON);
       if (bVar1) {
-        pbVar2 = bdRESTRequestBuilder::headers(param_1);
+        pbVar2 = bdRESTRequestBuilder::headers(builder);
         bVar1 = bdRESTHeaders::setFieldAccept(pbVar2,BD_MIME_JSON);
         if (bVar1) {
-          bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"UserResource","authenticateUser");
+          bVar1 = bdRESTRequestBuilder::setResourceName(builder,"UserResource","authenticateUser");
           if (bVar1) {
-            pbVar3 = bdRESTRequestBuilder::uri(param_1);
+            pbVar3 = bdRESTRequestBuilder::uri(builder);
             bVar1 = bdRESTURI::formatPath(pbVar3,"/v1.0/auth/");
             if (bVar1) {
-              pbVar3 = bdRESTRequestBuilder::uri(param_1);
-              this_00 = bdRESTRequestBuilder::lobbyService(param_1);
+              pbVar3 = bdRESTRequestBuilder::uri(builder);
+              this_00 = bdRESTRequestBuilder::lobbyService(builder);
               pbVar4 = bdLobbyService::getAuthInfo(this_00);
               bVar1 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar4->m_clientID);
               if (bVar1) {
                 local_res18[0] = (bdJSONSerializer *)0x0;
-                bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(param_1,local_res18);
+                bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(builder,local_res18);
                 if (bVar1) {
                   bVar1 = bdJSONSerializer::writeBeginObject(local_res18[0]);
                   if (bVar1) {

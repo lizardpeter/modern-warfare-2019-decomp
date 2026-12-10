@@ -206,16 +206,16 @@ vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_pt
   int iVar3;
   longlong *plVar4;
   longlong lVar5;
-  ulong64 uVar6;
+  ulong64 size;
+  void *pvVar6;
   void *pvVar7;
-  void *pvVar8;
   
-  pvVar7 = *(void **)this;
-  if (pvVar7 != (void *)0x0) {
-    pvVar8 = *(void **)&this->field_0x8;
-    if (pvVar7 != pvVar8) {
+  pvVar6 = *(void **)this;
+  if (pvVar6 != (void *)0x0) {
+    pvVar7 = *(void **)&this->field_0x8;
+    if (pvVar6 != pvVar7) {
       do {
-        plVar4 = *(longlong **)((longlong)pvVar7 + 8);
+        plVar4 = *(longlong **)((longlong)pvVar6 + 8);
         if (plVar4 != (longlong *)0x0) {
           LOCK();
           plVar1 = plVar4 + 1;
@@ -234,21 +234,21 @@ vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_pt
             }
           }
         }
-        pvVar7 = (void *)((longlong)pvVar7 + 0x10);
-      } while (pvVar7 != pvVar8);
-      pvVar7 = *(void **)this;
+        pvVar6 = (void *)((longlong)pvVar6 + 0x10);
+      } while (pvVar6 != pvVar7);
+      pvVar6 = *(void **)this;
     }
-    uVar6 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar8 = pvVar7;
-    if (0xfff < uVar6) {
-      pvVar8 = *(void **)((longlong)pvVar7 + -8);
-      uVar6 = uVar6 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar8))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar6 & 0xfffffffffffffff0;
+    pvVar7 = pvVar6;
+    if (0xfff < size) {
+      pvVar7 = *(void **)((longlong)pvVar6 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar6);
+    ::operator_delete(pvVar7,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -261,8 +261,8 @@ vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_pt
 
 void __cdecl
 std::_Enable_shared_from_this1<xbox::services::custom_output,xbox::services::custom_output>
-          (shared_ptr<xbox::services::custom_output> *param_1,custom_output *param_2,
-          integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::custom_output> *__formal,custom_output *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -273,8 +273,8 @@ std::_Enable_shared_from_this1<xbox::services::custom_output,xbox::services::cus
 
 void __cdecl
 std::_Enable_shared_from_this1<xbox::services::debug_output,xbox::services::debug_output>
-          (shared_ptr<xbox::services::debug_output> *param_1,debug_output *param_2,
-          integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::debug_output> *__formal,debug_output *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -285,8 +285,8 @@ std::_Enable_shared_from_this1<xbox::services::debug_output,xbox::services::debu
 
 void __cdecl
 std::_Enable_shared_from_this1<xbox::services::etw_output,xbox::services::etw_output>
-          (shared_ptr<xbox::services::etw_output> *param_1,etw_output *param_2,
-          integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::etw_output> *__formal,etw_output *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -297,8 +297,8 @@ std::_Enable_shared_from_this1<xbox::services::etw_output,xbox::services::etw_ou
 
 void __cdecl
 std::_Enable_shared_from_this1<xbox::services::logger,xbox::services::logger>
-          (shared_ptr<xbox::services::logger> *param_1,logger *param_2,
-          integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::logger> *__formal,logger *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -309,7 +309,7 @@ std::_Enable_shared_from_this1<xbox::services::logger,xbox::services::logger>
 
 void __cdecl
 std::_Enable_shared_from_this<xbox::services::custom_output,xbox::services::custom_output>
-          (shared_ptr<xbox::services::custom_output> *param_1,custom_output *param_2)
+          (shared_ptr<xbox::services::custom_output> *_This,custom_output *_Ptr)
 
 {
   return;
@@ -320,7 +320,7 @@ std::_Enable_shared_from_this<xbox::services::custom_output,xbox::services::cust
 
 void __cdecl
 std::_Enable_shared_from_this<xbox::services::debug_output,xbox::services::debug_output>
-          (shared_ptr<xbox::services::debug_output> *param_1,debug_output *param_2)
+          (shared_ptr<xbox::services::debug_output> *_This,debug_output *_Ptr)
 
 {
   return;
@@ -331,7 +331,7 @@ std::_Enable_shared_from_this<xbox::services::debug_output,xbox::services::debug
 
 void __cdecl
 std::_Enable_shared_from_this<xbox::services::etw_output,xbox::services::etw_output>
-          (shared_ptr<xbox::services::etw_output> *param_1,etw_output *param_2)
+          (shared_ptr<xbox::services::etw_output> *_This,etw_output *_Ptr)
 
 {
   return;
@@ -342,7 +342,7 @@ std::_Enable_shared_from_this<xbox::services::etw_output,xbox::services::etw_out
 
 void __cdecl
 std::_Enable_shared_from_this<xbox::services::logger,xbox::services::logger>
-          (shared_ptr<xbox::services::logger> *param_1,logger *param_2)
+          (shared_ptr<xbox::services::logger> *_This,logger *_Ptr)
 
 {
   return;
@@ -461,7 +461,7 @@ std::shared_ptr<xbox::services::etw_output>::~shared_ptr<xbox::services::etw_out
 
 shared_ptr<xbox::services::logger> * __thiscall
 std::shared_ptr<xbox::services::logger>::operator=
-          (shared_ptr<xbox::services::logger> *this,shared_ptr<xbox::services::logger> *param_1)
+          (shared_ptr<xbox::services::logger> *this,shared_ptr<xbox::services::logger> *_Right)
 
 {
   longlong *plVar1;
@@ -472,10 +472,10 @@ std::shared_ptr<xbox::services::logger>::operator=
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;

@@ -33,7 +33,7 @@ void __thiscall hkSolverAllocator::~hkSolverAllocator(hkSolverAllocator *this)
 
 // 142B5C710  setBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/solver/hksolverallocator.cpp:27)
 
-void __thiscall hkSolverAllocator::setBuffer(hkSolverAllocator *this,void *param_1,int param_2)
+void __thiscall hkSolverAllocator::setBuffer(hkSolverAllocator *this,void *vbuffer,int bufferSize)
 
 {
   int iVar1;
@@ -44,12 +44,12 @@ void __thiscall hkSolverAllocator::setBuffer(hkSolverAllocator *this,void *param
   (this->m_freeElems).m_data = this->m_elemsBuf;
   this->m_numAllocatedBlocks = 0;
   iVar1 = 0;
-  if (param_1 != (void *)0x0) {
-    iVar1 = param_2;
+  if (vbuffer != (void *)0x0) {
+    iVar1 = bufferSize;
   }
-  this->m_bufferStart = param_1;
-  this->m_currentEnd = param_1;
-  this->m_bufferEnd = (char *)((longlong)iVar1 + (longlong)param_1);
+  this->m_bufferStart = vbuffer;
+  this->m_currentEnd = vbuffer;
+  this->m_bufferEnd = (char *)((longlong)iVar1 + (longlong)vbuffer);
                     /* WARNING: Could not recover jumptable at 0x000142b5c785. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
@@ -59,14 +59,14 @@ void __thiscall hkSolverAllocator::setBuffer(hkSolverAllocator *this,void *param
 
 // 142B5C390  blockAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/solver/hksolverallocator.cpp:48)
 
-void * __thiscall hkSolverAllocator::blockAlloc(hkSolverAllocator *this,int param_1)
+void * __thiscall hkSolverAllocator::blockAlloc(hkSolverAllocator *this,int numBytes)
 
 {
   void *pvVar1;
   uint local_res10 [6];
   
-  if (param_1 != 0) {
-    local_res10[0] = param_1 + 0x7fU & 0xffffff80;
+  if (numBytes != 0) {
+    local_res10[0] = numBytes + 0x7fU & 0xffffff80;
     pvVar1 = allocate(this,(int *)local_res10,true);
     return pvVar1;
   }
@@ -76,13 +76,13 @@ void * __thiscall hkSolverAllocator::blockAlloc(hkSolverAllocator *this,int para
 
 // 142B5C3D0  blockFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/solver/hksolverallocator.cpp:65)
 
-void __thiscall hkSolverAllocator::blockFree(hkSolverAllocator *this,void *param_1,int param_2)
+void __thiscall hkSolverAllocator::blockFree(hkSolverAllocator *this,void *p,int numBytes)
 
 {
-  if ((param_1 != (void *)0x0) && (param_2 != 0)) {
+  if ((p != (void *)0x0) && (numBytes != 0)) {
                     /* WARNING: Could not recover jumptable at 0x000142b5c3e5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(this->_padding_ + 0x20))(this,param_1,param_2 + 0x7fU & 0xffffff80);
+    (**(code **)(this->_padding_ + 0x20))(this,p,numBytes + 0x7fU & 0xffffff80);
     return;
   }
   return;
@@ -92,28 +92,29 @@ void __thiscall hkSolverAllocator::blockFree(hkSolverAllocator *this,void *param
 // 142B5C6B0  getAllocatedSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/solver/hksolverallocator.h:65)
 
 int __thiscall
-hkSolverAllocator::getAllocatedSize(hkSolverAllocator *this,void *param_1,int param_2)
+hkSolverAllocator::getAllocatedSize(hkSolverAllocator *this,void *__formal,int numBytes)
 
 {
-  return param_2;
+  return numBytes;
 }
 
 
 // 142B5C3F0  bufAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/solver/hksolverallocator.cpp:73)
 
-void * __thiscall hkSolverAllocator::bufAlloc(hkSolverAllocator *this,int *param_1)
+void * __thiscall hkSolverAllocator::bufAlloc(hkSolverAllocator *this,int *reqNumInOut)
 
 {
   void *pvVar1;
   
-  pvVar1 = allocate(this,param_1,false);
+  pvVar1 = allocate(this,reqNumInOut,false);
   return pvVar1;
 }
 
 
 // 142B5C1A0  allocate  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/solver/hksolverallocator.cpp:78)
 
-void * __thiscall hkSolverAllocator::allocate(hkSolverAllocator *this,int *param_1,bool param_2)
+void * __thiscall
+hkSolverAllocator::allocate(hkSolverAllocator *this,int *reqNumInOut,bool useExactSize)
 
 {
   int iVar1;
@@ -130,7 +131,7 @@ void * __thiscall hkSolverAllocator::allocate(hkSolverAllocator *this,int *param
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   iVar8 = -1;
   iVar4 = (this->m_freeElems).m_size;
-  iVar1 = *param_1;
+  iVar1 = *reqNumInOut;
   iVar10 = 0x7ffffff;
   if (this->m_numAllocatedBlocks + 1 <
       (int)(((this->m_freeElems).m_capacityAndFlags & 0x3fffffffU) * 2 - iVar4)) {
@@ -149,13 +150,14 @@ void * __thiscall hkSolverAllocator::allocate(hkSolverAllocator *this,int *param
       } while (-1 < iVar4);
       if (-1 < iVar8) {
         pcVar5 = pEVar7[iVar8].m_start;
-        if (((param_2) && (iVar10 != iVar1)) || ((iVar1 * 3 < iVar10 * 2 && (0x400 < iVar1)))) {
+        if (((useExactSize) && (iVar10 != iVar1)) || ((iVar1 * 3 < iVar10 * 2 && (0x400 < iVar1))))
+        {
           pEVar7[iVar8].m_size = pEVar7[iVar8].m_size - iVar1;
           pEVar7[iVar8].m_start = pcVar5 + iVar1;
         }
         else {
           iVar4 = 0;
-          *param_1 = pEVar7[iVar8].m_size;
+          *reqNumInOut = pEVar7[iVar8].m_size;
           piVar6 = &(this->m_freeElems).m_size;
           *piVar6 = *piVar6 + -1;
           pEVar7 = (this->m_freeElems).m_data + iVar8;
@@ -179,7 +181,7 @@ void * __thiscall hkSolverAllocator::allocate(hkSolverAllocator *this,int *param
     if (iVar1 <= *(int *)&this->m_bufferEnd - *(int *)&this->m_currentEnd) {
       pcVar5 = this->m_currentEnd;
       this->m_currentEnd = pcVar5 + iVar1;
-      *param_1 = iVar1;
+      *reqNumInOut = iVar1;
       uVar3 = (longlong)this->m_currentEnd - (longlong)this->m_bufferStart;
       this->m_numAllocatedBlocks = this->m_numAllocatedBlocks + 1;
       if (this->m_peakUse < uVar3) {
@@ -197,7 +199,7 @@ LAB_142b5c303:
 
 // 142B5C400  bufFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/solver/hksolverallocator.cpp:160)
 
-void __thiscall hkSolverAllocator::bufFree(hkSolverAllocator *this,void *param_1,int param_2)
+void __thiscall hkSolverAllocator::bufFree(hkSolverAllocator *this,void *data,int size)
 
 {
   int *piVar1;
@@ -219,14 +221,14 @@ void __thiscall hkSolverAllocator::bufFree(hkSolverAllocator *this,void *param_1
   ulonglong uVar13;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  pcVar2 = (char *)((longlong)param_2 + (longlong)param_1);
+  pcVar2 = (char *)((longlong)size + (longlong)data);
   this->m_numAllocatedBlocks = this->m_numAllocatedBlocks + -1;
   iVar8 = (this->m_freeElems).m_size;
   if (pcVar2 == this->m_currentEnd) {
-    this->m_currentEnd = this->m_currentEnd + -(longlong)param_2;
+    this->m_currentEnd = this->m_currentEnd + -(longlong)size;
     while ((iVar8 != 0 &&
            (pEVar7 = (this->m_freeElems).m_data, lVar9 = (longlong)(this->m_freeElems).m_size,
-           pcVar2 = pEVar7[lVar9 + -1].m_start, pcVar2 + pEVar7[lVar9 + -1].m_size == param_1))) {
+           pcVar2 = pEVar7[lVar9 + -1].m_start, pcVar2 + pEVar7[lVar9 + -1].m_size == data))) {
       this->m_currentEnd = pcVar2;
       piVar1 = &(this->m_freeElems).m_size;
       *piVar1 = *piVar1 + -1;
@@ -238,8 +240,8 @@ void __thiscall hkSolverAllocator::bufFree(hkSolverAllocator *this,void *param_1
     iVar8 = (this->m_freeElems).m_size;
     (this->m_freeElems).m_size = iVar8 + 1;
     pEVar7 = (this->m_freeElems).m_data + iVar8;
-    pEVar7->m_start = param_1;
-    pEVar7->m_size = param_2;
+    pEVar7->m_start = data;
+    pEVar7->m_size = size;
     goto LAB_142b5c5ec;
   }
   uVar16 = iVar8 - 1;
@@ -254,7 +256,7 @@ LAB_142b5c597:
     uVar13 = uVar12;
     do {
       uVar10 = (uint)uVar13;
-      if (pEVar7->m_start < param_1) break;
+      if (pEVar7->m_start < data) break;
       uVar10 = uVar10 - 1;
       uVar13 = (ulonglong)uVar10;
       pEVar7 = pEVar7 + -1;
@@ -262,8 +264,8 @@ LAB_142b5c597:
     } while (-1 < (longlong)uVar12);
     if (-1 < (int)uVar10) {
       pEVar7 = (this->m_freeElems).m_data + (int)uVar10;
-      if (pEVar7->m_start + pEVar7->m_size == param_1) {
-        iVar8 = pEVar7->m_size + param_2;
+      if (pEVar7->m_start + pEVar7->m_size == data) {
+        iVar8 = pEVar7->m_size + size;
         pEVar7->m_size = iVar8;
         if ((int)uVar10 < (this->m_freeElems).m_size + -1) {
           pEVar5 = (this->m_freeElems).m_data;
@@ -291,8 +293,8 @@ LAB_142b5c597:
     iVar11 = uVar10 + 1;
     pEVar7 = (this->m_freeElems).m_data + iVar11;
     if (pEVar7->m_start == pcVar2) {
-      pEVar7->m_size = pEVar7->m_size + param_2;
-      pEVar7->m_start = param_1;
+      pEVar7->m_size = pEVar7->m_size + size;
+      pEVar7->m_start = data;
       goto LAB_142b5c5ec;
     }
   }
@@ -314,8 +316,8 @@ LAB_142b5c597:
     } while (lVar14 != 0);
   }
   pEVar7 = (this->m_freeElems).m_data + lVar15;
-  pEVar7->m_start = param_1;
-  *(ulonglong *)&pEVar7->m_size = CONCAT44(uStack_c,param_2);
+  pEVar7->m_start = data;
+  *(ulonglong *)&pEVar7->m_size = CONCAT44(uStack_c,size);
 LAB_142b5c5ec:
                     /* WARNING: Could not recover jumptable at 0x000142b5c60d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -326,23 +328,22 @@ LAB_142b5c5ec:
 
 // 142B5C6A0  canAllocSingleBlock  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/solver/hksolverallocator.cpp:245)
 
-bool __thiscall hkSolverAllocator::canAllocSingleBlock(hkSolverAllocator *this,int param_1)
+bool __thiscall hkSolverAllocator::canAllocSingleBlock(hkSolverAllocator *this,int numBytes)
 
 {
-  return param_1 <= *(int *)&this->m_bufferEnd - *(int *)&this->m_bufferStart;
+  return numBytes <= *(int *)&this->m_bufferEnd - *(int *)&this->m_bufferStart;
 }
 
 
 // 142B5C6C0  getMemoryStatistics  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/solver/hksolverallocator.cpp:250)
 
-void __thiscall
-hkSolverAllocator::getMemoryStatistics(hkSolverAllocator *this,MemoryStatistics *param_1)
+void __thiscall hkSolverAllocator::getMemoryStatistics(hkSolverAllocator *this,MemoryStatistics *u)
 
 {
-  param_1->m_allocated = (longlong)this->m_bufferEnd - (longlong)this->m_bufferStart;
-  param_1->m_available = (longlong)this->m_bufferEnd - (longlong)this->m_currentEnd;
-  param_1->m_inUse = (longlong)this->m_currentEnd - (longlong)this->m_bufferStart;
-  param_1->m_peakInUse = this->m_peakUse;
+  u->m_allocated = (longlong)this->m_bufferEnd - (longlong)this->m_bufferStart;
+  u->m_available = (longlong)this->m_bufferEnd - (longlong)this->m_currentEnd;
+  u->m_inUse = (longlong)this->m_currentEnd - (longlong)this->m_bufferStart;
+  u->m_peakInUse = this->m_peakUse;
   return;
 }
 

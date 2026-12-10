@@ -25,7 +25,7 @@ bdAchievementPeriod * __thiscall bdAchievementPeriod::bdAchievementPeriod(bdAchi
 // 1436C2BE0  bdAchievementPeriod  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementperiod.cpp:21)
 
 bdAchievementPeriod * __thiscall
-bdAchievementPeriod::bdAchievementPeriod(bdAchievementPeriod *this,ulong64 param_1,ulong64 param_2)
+bdAchievementPeriod::bdAchievementPeriod(bdAchievementPeriod *this,ulong64 start,ulong64 end)
 
 {
   int in_R9D;
@@ -39,19 +39,18 @@ bdAchievementPeriod::bdAchievementPeriod(bdAchievementPeriod *this,ulong64 param
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_start = param_1;
-  this->m_end = param_2;
+  this->m_start = start;
+  this->m_end = end;
   return this;
 }
 
 
 // 1436C2CA0  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementperiod.cpp:25)
 
-bool __thiscall
-bdAchievementPeriod::operator==(bdAchievementPeriod *this,bdAchievementPeriod *param_1)
+bool __thiscall bdAchievementPeriod::operator==(bdAchievementPeriod *this,bdAchievementPeriod *rhs)
 
 {
-  if ((this->m_start == param_1->m_start) && (this->m_end == param_1->m_end)) {
+  if ((this->m_start == rhs->m_start) && (this->m_end == rhs->m_end)) {
     return true;
   }
   return false;
@@ -60,11 +59,10 @@ bdAchievementPeriod::operator==(bdAchievementPeriod *this,bdAchievementPeriod *p
 
 // 1436C2CC0  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementperiod.cpp:32)
 
-bool __thiscall
-bdAchievementPeriod::operator!=(bdAchievementPeriod *this,bdAchievementPeriod *param_1)
+bool __thiscall bdAchievementPeriod::operator!=(bdAchievementPeriod *this,bdAchievementPeriod *rhs)
 
 {
-  if ((this->m_start == param_1->m_start) && (this->m_end == param_1->m_end)) {
+  if ((this->m_start == rhs->m_start) && (this->m_end == rhs->m_end)) {
     return false;
   }
   return true;
@@ -92,7 +90,7 @@ ulong64 __thiscall bdAchievementPeriod::getEnd(bdAchievementPeriod *this)
 // 1436C2D70  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementperiod.cpp:47)
 
 bool __thiscall
-bdAchievementPeriod::serialize(bdAchievementPeriod *this,bdStructBufferSerializer *param_1)
+bdAchievementPeriod::serialize(bdAchievementPeriod *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -105,14 +103,14 @@ bdAchievementPeriod::serialize(bdAchievementPeriod *this,bdStructBufferSerialize
 // 1436C2CE0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementperiod.cpp:53)
 
 bool __thiscall
-bdAchievementPeriod::deserialize(bdAchievementPeriod *this,bdStructBufferDeserializer *param_1)
+bdAchievementPeriod::deserialize(bdAchievementPeriod *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt64(param_1,1,&this->m_start);
+  bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,1,&this->m_start);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt64(param_1,2,&this->m_end);
+    bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,2,&this->m_end);
     if (bVar1) {
       return true;
     }

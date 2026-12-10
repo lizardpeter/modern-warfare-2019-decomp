@@ -19,9 +19,9 @@
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-DrawFrame(GfxCmdBufContext *param_1,float param_2,float param_3,float param_4,float param_5,
-         float param_6,float param_7,GfxFont *param_8,GfxColor param_9,GfxColor param_10,
-         bool param_11)
+DrawFrame(GfxCmdBufContext *gfxContext,float anchor_x,float anchor_y,float width,float height,
+         float header_x,float header_y,GfxFont *font,GfxColor frameColor,GfxColor txtColor,
+         bool avgTimesOnly)
 
 {
   char *pcVar1;
@@ -61,12 +61,12 @@ DrawFrame(GfxCmdBufContext *param_1,float param_2,float param_3,float param_4,fl
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_218;
-  local_194 = param_3 + param_5;
-  local_1bc = (((param_9.packed >> 0x18) << 8 | param_9.packed >> 0x10 & 0xff) << 8 |
-              param_9.packed >> 8 & 0xff) << 8 | param_9.packed & 0xff;
-  local_1b8 = param_2 + param_4;
-  local_1d8.source = param_1->source;
-  local_1d8.state = param_1->state;
+  local_194 = anchor_y + height;
+  local_1bc = (((frameColor.packed >> 0x18) << 8 | frameColor.packed >> 0x10 & 0xff) << 8 |
+              frameColor.packed >> 8 & 0xff) << 8 | frameColor.packed & 0xff;
+  local_1b8 = anchor_x + width;
+  local_1d8.source = gfxContext->source;
+  local_1d8.state = gfxContext->state;
   local_1c8.v[2] = 0.0;
   local_1b0 = 0;
   local_1a0 = 0;
@@ -75,49 +75,49 @@ DrawFrame(GfxCmdBufContext *param_1,float param_2,float param_3,float param_4,fl
   local_170 = 0;
   local_160 = 0;
   local_150 = 0;
-  local_1c8.v[0] = param_2;
-  local_1c8.v[1] = param_3;
-  local_1b4 = param_3;
+  local_1c8.v[0] = anchor_x;
+  local_1c8.v[1] = anchor_y;
+  local_1b4 = anchor_y;
   local_1ac = local_1bc;
   local_1a8 = local_1b8;
-  local_1a4 = param_3;
+  local_1a4 = anchor_y;
   local_19c = local_1bc;
   local_198 = local_1b8;
   local_18c = local_1bc;
   local_188 = local_1b8;
   local_184 = local_194;
   local_17c = local_1bc;
-  local_178 = param_2;
+  local_178 = anchor_x;
   local_174 = local_194;
   local_16c = local_1bc;
-  local_168 = param_2;
+  local_168 = anchor_x;
   local_164 = local_194;
   local_15c = local_1bc;
-  local_158 = param_2;
-  local_154 = param_3;
+  local_158 = anchor_x;
+  local_154 = anchor_y;
   local_14c = local_1bc;
   RB_DrawLines2D(&local_1d8,4,1,(GfxPointVertex *)&local_1c8._s_1);
   memset(local_148,0,0x100);
-  if (param_11) {
+  if (avgTimesOnly) {
     Com_sprintf(local_148,0x100,"%5s ^0%5s");
   }
   else {
     Com_sprintf(local_148,0x100,"%5s %5s %5s %5s ^0%5s");
   }
   pcVar1 = strstr(local_148,"^0");
-  local_1d8.source = param_1->source;
-  local_1d8.state = param_1->state;
-  RB_DrawText(&local_1d8,local_148,param_8,param_6 + 1.0,param_7 + 1.0,
+  local_1d8.source = gfxContext->source;
+  local_1d8.state = gfxContext->state;
+  RB_DrawText(&local_1d8,local_148,font,header_x + 1.0,header_y + 1.0,
               (GfxColor)
-              ((((param_10.packed >> 0x10 & 0xff) >> 2 | (param_10.packed >> 0x18) << 8) << 8 |
-               (param_10.packed >> 8 & 0xff) >> 2) << 8 | (param_10.packed & 0xff) >> 2));
+              ((((txtColor.packed >> 0x10 & 0xff) >> 2 | (txtColor.packed >> 0x18) << 8) << 8 |
+               (txtColor.packed >> 8 & 0xff) >> 2) << 8 | (txtColor.packed & 0xff) >> 2));
   if (pcVar1 != (char *)0x0) {
     pcVar1[0] = '^';
     pcVar1[1] = '5';
   }
-  local_1d8.source = param_1->source;
-  local_1d8.state = param_1->state;
-  RB_DrawText(&local_1d8,local_148,param_8,param_6,param_7,param_10);
+  local_1d8.source = gfxContext->source;
+  local_1d8.state = gfxContext->state;
+  RB_DrawText(&local_1d8,local_148,font,header_x,header_y,txtColor);
   return;
 }
 
@@ -134,7 +134,7 @@ DrawFrame(GfxCmdBufContext *param_1,float param_2,float param_3,float param_4,fl
 
 void __thiscall
 ntl::array<unsigned_int,SharedTimerHistoryAlloc_t>::reserve
-          (array<unsigned_int,SharedTimerHistoryAlloc_t> *this,ulong64 param_1)
+          (array<unsigned_int,SharedTimerHistoryAlloc_t> *this,ulong64 size)
 
 {
   uint *puVar1;
@@ -172,7 +172,7 @@ ntl::array<unsigned_int,SharedTimerHistoryAlloc_t>::reserve
            ::mp_allocator->field_0x21218 -
         *(longlong *)
          &static_shared_allocator<SharedTimerHistoryAlloc_t,ntl::fixed_arena_allocator<135696,0>_>::
-          mp_allocator->field_0x21210) < param_1 * 4) {
+          mp_allocator->field_0x21210) < size * 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\arena_allocator.h"
                          ,0x36,ASSERT_TYPE_ASSERT,"( available() >= size_bytes )","%s");
@@ -180,11 +180,11 @@ ntl::array<unsigned_int,SharedTimerHistoryAlloc_t>::reserve
     puVar1 = *(uint **)&static_shared_allocator<SharedTimerHistoryAlloc_t,ntl::fixed_arena_allocator<135696,0>_>
                         ::mp_allocator->field_0x21210;
     *(uint **)&static_shared_allocator<SharedTimerHistoryAlloc_t,ntl::fixed_arena_allocator<135696,0>_>
-               ::mp_allocator->field_0x21210 = puVar1 + param_1;
+               ::mp_allocator->field_0x21210 = puVar1 + size;
     uVar2 = 0;
     (this->m_data).m_buffer = puVar1;
-    (this->m_data).m_size = param_1;
-    if (param_1 != 0) {
+    (this->m_data).m_size = size;
+    if (size != 0) {
       do {
         if ((this->m_data).m_size <= uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -196,7 +196,7 @@ ntl::array<unsigned_int,SharedTimerHistoryAlloc_t>::reserve
           *puVar1 = 0;
         }
         uVar2 = uVar2 + 1;
-      } while (uVar2 < param_1);
+      } while (uVar2 < size);
     }
     return;
   }
@@ -225,8 +225,9 @@ ntl::array<unsigned_int,SharedTimerHistoryAlloc_t>::reserve
 
 bool __cdecl
 TimerTree::WalkSubTree<GpuTimerView_*>
-          (_func___cdecl_bool_GfxCmdBufContext_GPUTimeStampNode_ptr_uint_GpuTimerView_ptr *param_1,
-          GfxCmdBufContext *param_2,GPUTimeStampNode *param_3,GpuTimerView *param_4,uint param_5)
+          (_func___cdecl_bool_GfxCmdBufContext_GPUTimeStampNode_ptr_uint_GpuTimerView_ptr *pNodeFunc
+          ,GfxCmdBufContext *gfxContext,GPUTimeStampNode *pSubtree,GpuTimerView *userdata,
+          uint currentDepth)
 
 {
   bool bVar1;
@@ -234,16 +235,16 @@ TimerTree::WalkSubTree<GpuTimerView_*>
   list_head_base<ntl::internal::list_node<GPUTimeStampNode_*>_> *plVar3;
   GfxCmdBufContext local_38;
   
-  local_38.source = param_2->source;
-  local_38.state = param_2->state;
-  bVar1 = (*param_1)(&local_38,param_3,param_5,param_4);
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
+  bVar1 = (*pNodeFunc)(&local_38,pSubtree,currentDepth,userdata);
   if (bVar1) {
 LAB_142112fa9:
     bVar1 = true;
   }
   else {
-    plVar2 = (param_3->m_children).m_listHead.m_sentinel.mp_next;
-    plVar3 = &(param_3->m_children).m_listHead;
+    plVar2 = (pSubtree->m_children).m_listHead.m_sentinel.mp_next;
+    plVar3 = &(pSubtree->m_children).m_listHead;
     if (plVar2 != &plVar3->m_sentinel) {
       do {
         if (plVar2 == (list_node_base *)0x0) {
@@ -251,11 +252,11 @@ LAB_142112fa9:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        local_38.source = param_2->source;
-        local_38.state = param_2->state;
+        local_38.source = gfxContext->source;
+        local_38.state = gfxContext->state;
         bVar1 = WalkSubTree<GpuTimerView_*>
-                          (param_1,&local_38,(GPUTimeStampNode *)plVar2[1].mp_prev,param_4,
-                           param_5 + 1);
+                          (pNodeFunc,&local_38,(GPUTimeStampNode *)plVar2[1].mp_prev,userdata,
+                           currentDepth + 1);
         if (bVar1) goto LAB_142112fa9;
         plVar2 = plVar2->mp_next;
       } while (plVar2 != &plVar3->m_sentinel);
@@ -312,7 +313,7 @@ ntl::array<unsigned_int,SharedTimerHistoryAlloc_t>::clear_and_deallocate
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl GpuTimerView::InitViews(GfxFont *param_1)
+void __cdecl GpuTimerView::InitViews(GfxFont *font)
 
 {
   int iVar1;
@@ -327,10 +328,10 @@ void __cdecl GpuTimerView::InitViews(GfxFont *param_1)
     }
     Com_Printf(8,"GpuTimerView mem reserved: %u\n");
     ms_viewsInit = true;
-    ms_drawData.font = param_1;
-    iVar1 = R_TextHeight(param_1);
+    ms_drawData.font = font;
+    iVar1 = R_TextHeight(font);
     ms_drawData.fontHeight = (float)iVar1;
-    iVar1 = R_TextWidth("#",1,param_1);
+    iVar1 = R_TextWidth("#",1,font);
     ms_drawData.barHeight = 11.0;
     ms_drawData.barHeightGap = 2.0;
     ms_drawData.backBarHeight = 15.0;
@@ -401,7 +402,8 @@ void __cdecl GpuTimerView::ShutdownViews(void)
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
 void __thiscall
-GpuTimerView::Init(GpuTimerView *this,char *param_1,int param_2,TimerBarInfo *param_3,bool param_4)
+GpuTimerView::Init(GpuTimerView *this,char *pViewName,int numInfo,TimerBarInfo *pInfo,
+                  bool ignoreOverheadIds)
 
 {
   bool bVar1;
@@ -415,7 +417,7 @@ GpuTimerView::Init(GpuTimerView *this,char *param_1,int param_2,TimerBarInfo *pa
   int iVar9;
   longlong lVar10;
   
-  lVar10 = (longlong)param_2;
+  lVar10 = (longlong)numInfo;
   if ((this->m_timerId).m_data.m_size == 0) {
     if (0x10 < ms_viewIdx) {
                     /* WARNING: Subroutine does not return */
@@ -436,24 +438,24 @@ GpuTimerView::Init(GpuTimerView *this,char *param_1,int param_2,TimerBarInfo *pa
     Com_PrintWarning(8,"Warning: Initializing GpuTimerView without shutting it down first.\n");
     Shutdown(this);
   }
-  if ((param_4) && (GPUTimerTree::ms_numSysOverhead == 0)) {
+  if ((ignoreOverheadIds) && (GPUTimerTree::ms_numSysOverhead == 0)) {
     Com_PrintWarning(8,
                      "Warning: GPU Timers - ignoring overhead timerid\'s but none are set. Did you set them before calling Init?\n"
                     );
   }
   iVar9 = 0;
-  if (0 < param_2) {
+  if (0 < numInfo) {
     lVar8 = 0;
-    pTVar7 = param_3;
+    pTVar7 = pInfo;
     do {
       pTVar2 = pTVar7;
       for (lVar4 = lVar8; lVar4 < lVar10; lVar4 = lVar4 + 1) {
         if (pTVar2->id == pTVar7->id) {
           if (pTVar7->id != GPU_TIMER_COUNT) {
-            Core_strcpy(this->m_viewName,0x20,param_1);
+            Core_strcpy(this->m_viewName,0x20,pViewName);
             iVar6 = 0;
             iVar9 = iVar6;
-            if ((param_4) && (pTVar7 = param_3, lVar8 = lVar10, iVar9 = 0, 0 < param_2)) {
+            if ((ignoreOverheadIds) && (pTVar7 = pInfo, lVar8 = lVar10, iVar9 = 0, 0 < numInfo)) {
               do {
                 bVar1 = GPUTimerTree::IsSystemOverheadTimerId(pTVar7->id);
                 if (bVar1) {
@@ -464,20 +466,20 @@ GpuTimerView::Init(GpuTimerView *this,char *param_1,int param_2,TimerBarInfo *pa
                 iVar9 = iVar6;
               } while (lVar8 != 0);
             }
-            AllocArrays(this,param_2 - iVar9);
+            AllocArrays(this,numInfo - iVar9);
             if (0 < lVar10) {
               do {
-                if ((!param_4) ||
-                   (bVar1 = GPUTimerTree::IsSystemOverheadTimerId(param_3->id), !bVar1)) {
+                if ((!ignoreOverheadIds) ||
+                   (bVar1 = GPUTimerTree::IsSystemOverheadTimerId(pInfo->id), !bVar1)) {
                   if ((this->m_timerId).m_data.m_size <= (ulonglong)this->m_numId) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h"
                                        ,0xa9,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
                   }
-                  (this->m_timerId).m_data.m_buffer[this->m_numId] = param_3->id;
+                  (this->m_timerId).m_data.m_buffer[this->m_numId] = pInfo->id;
                   this->m_numId = this->m_numId + 1;
                 }
-                param_3 = param_3 + 1;
+                pInfo = pInfo + 1;
                 lVar10 = lVar10 + -1;
               } while (lVar10 != 0);
             }
@@ -501,7 +503,7 @@ GpuTimerView::Init(GpuTimerView *this,char *param_1,int param_2,TimerBarInfo *pa
       iVar9 = iVar9 + 1;
       lVar8 = lVar8 + 1;
       pTVar7 = pTVar7 + 1;
-    } while (iVar9 < param_2);
+    } while (iVar9 < numInfo);
   }
 LAB_142117c29:
                     /* WARNING: Subroutine does not return */
@@ -517,7 +519,7 @@ LAB_142117c29:
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __thiscall GpuTimerView::Init(GpuTimerView *this,char *param_1,int param_2,GPUTimerId *param_3)
+void __thiscall GpuTimerView::Init(GpuTimerView *this,char *pViewName,int numId,GPUTimerId *pId)
 
 {
   longlong lVar1;
@@ -547,15 +549,15 @@ void __thiscall GpuTimerView::Init(GpuTimerView *this,char *param_1,int param_2,
     Shutdown(this);
   }
   iVar5 = 0;
-  if (0 < param_2) {
+  if (0 < numId) {
     lVar3 = 0;
     do {
-      for (lVar1 = lVar3; lVar1 < param_2; lVar1 = lVar1 + 1) {
-        if (param_3[lVar1] == param_3[lVar3]) {
-          if (param_3[lVar3] != GPU_TIMER_COUNT) {
-            Core_strcpy(this->m_viewName,0x20,param_1);
-            AllocArrays(this,param_2);
-            if (0 < param_2) {
+      for (lVar1 = lVar3; lVar1 < numId; lVar1 = lVar1 + 1) {
+        if (pId[lVar1] == pId[lVar3]) {
+          if (pId[lVar3] != GPU_TIMER_COUNT) {
+            Core_strcpy(this->m_viewName,0x20,pViewName);
+            AllocArrays(this,numId);
+            if (0 < numId) {
               uVar4 = 0;
               do {
                 if ((this->m_timerId).m_data.m_size <= uVar4) {
@@ -563,11 +565,11 @@ void __thiscall GpuTimerView::Init(GpuTimerView *this,char *param_1,int param_2,
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h"
                                      ,0xa9,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
                 }
-                (this->m_timerId).m_data.m_buffer[uVar4] = param_3[uVar4];
+                (this->m_timerId).m_data.m_buffer[uVar4] = pId[uVar4];
                 uVar4 = uVar4 + 1;
-              } while ((longlong)uVar4 < (longlong)param_2);
+              } while ((longlong)uVar4 < (longlong)numId);
             }
-            this->m_numId = param_2;
+            this->m_numId = numId;
             this->m_historyIdx = 0;
             SetBudgets(this,0);
             uVar2 = (uint)ms_opacity * 3;
@@ -586,7 +588,7 @@ void __thiscall GpuTimerView::Init(GpuTimerView *this,char *param_1,int param_2,
       }
       iVar5 = iVar5 + 1;
       lVar3 = lVar3 + 1;
-    } while (iVar5 < param_2);
+    } while (iVar5 < numId);
   }
 LAB_142117fb3:
                     /* WARNING: Subroutine does not return */
@@ -681,7 +683,7 @@ void __thiscall GpuTimerView::Shutdown(GpuTimerView *this)
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __thiscall GpuTimerView::SetBudgets(GpuTimerView *this,uint param_1)
+void __thiscall GpuTimerView::SetBudgets(GpuTimerView *this,uint budgetUS)
 
 {
   uint uVar1;
@@ -691,7 +693,7 @@ void __thiscall GpuTimerView::SetBudgets(GpuTimerView *this,uint param_1)
   uVar2 = 0;
   uVar3 = uVar2;
   if ((this->m_timerBudget).m_data.m_size == 0) {
-    this->m_timerBudgetTotalUS = param_1;
+    this->m_timerBudgetTotalUS = budgetUS;
     return;
   }
   do {
@@ -705,7 +707,7 @@ void __thiscall GpuTimerView::SetBudgets(GpuTimerView *this,uint param_1)
     (this->m_timerBudget).m_data.m_buffer[uVar3] = 0;
     uVar3 = uVar3 + 1;
   } while ((ulonglong)(longlong)(int)uVar1 < (this->m_timerBudget).m_data.m_size);
-  this->m_timerBudgetTotalUS = param_1;
+  this->m_timerBudgetTotalUS = budgetUS;
   return;
 }
 
@@ -714,7 +716,7 @@ void __thiscall GpuTimerView::SetBudgets(GpuTimerView *this,uint param_1)
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __thiscall GpuTimerView::SetBudgets(GpuTimerView *this,int param_1,uint *param_2)
+void __thiscall GpuTimerView::SetBudgets(GpuTimerView *this,int count,uint *pBudgetsUS)
 
 {
   ulong64 uVar1;
@@ -724,7 +726,7 @@ void __thiscall GpuTimerView::SetBudgets(GpuTimerView *this,int param_1,uint *pa
   
   uVar1 = (this->m_timerId).m_data.m_size;
   uVar3 = 0;
-  uVar4 = (ulong64)param_1;
+  uVar4 = (ulong64)count;
   this->m_timerBudgetTotalUS = 0;
   if (uVar4 != uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -733,7 +735,7 @@ void __thiscall GpuTimerView::SetBudgets(GpuTimerView *this,int param_1,uint *pa
                        "%s\n\tYou must set the same number of budget values (%u) as you have timerIds (%zu) in the view.\n"
                       );
   }
-  puVar2 = param_2;
+  puVar2 = pBudgetsUS;
   if (0 < (longlong)uVar4) {
     do {
       if ((this->m_timerBudget).m_data.m_size <= uVar3) {
@@ -742,7 +744,7 @@ void __thiscall GpuTimerView::SetBudgets(GpuTimerView *this,int param_1,uint *pa
                            ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
       uVar3 = uVar3 + 1;
-      *(uint *)(((longlong)(this->m_timerBudget).m_data.m_buffer - (longlong)param_2) +
+      *(uint *)(((longlong)(this->m_timerBudget).m_data.m_buffer - (longlong)pBudgetsUS) +
                (longlong)puVar2) = *puVar2;
       this->m_timerBudgetTotalUS = this->m_timerBudgetTotalUS + *puVar2;
       puVar2 = puVar2 + 1;
@@ -757,15 +759,15 @@ void __thiscall GpuTimerView::SetBudgets(GpuTimerView *this,int param_1,uint *pa
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __thiscall GpuTimerView::SetOpacity(GpuTimerView *this,uchar param_1)
+void __thiscall GpuTimerView::SetOpacity(GpuTimerView *this,uchar opacity)
 
 {
   uchar uVar1;
   uint uVar2;
   
-  ms_opacity = param_1;
-  (this->m_barBackColor).array[3] = param_1;
-  uVar2 = (uint)param_1 + (uint)param_1 * 2;
+  ms_opacity = opacity;
+  (this->m_barBackColor).array[3] = opacity;
+  uVar2 = (uint)opacity + (uint)opacity * 2;
   uVar1 = (uchar)uVar2;
   if (0xff < uVar2) {
     uVar1 = 0xff;
@@ -796,7 +798,7 @@ void __thiscall GpuTimerView::SetOpacity(GpuTimerView *this,uchar param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __thiscall GpuTimerView::CalcOnly(GpuTimerView *this,TimerTree *param_1)
+void __thiscall GpuTimerView::CalcOnly(GpuTimerView *this,TimerTree *pTree)
 
 {
   uint *puVar1;
@@ -813,7 +815,7 @@ void __thiscall GpuTimerView::CalcOnly(GpuTimerView *this,TimerTree *param_1)
   }
   (this->m_ViewTotalUs).m_data[this->m_historyIdx] = 0;
   if (this->m_historyIdx == 0) {
-    TimerTree::SortIdArray(param_1,(this->m_timerId).m_data.m_buffer,this->m_numId);
+    TimerTree::SortIdArray(pTree,(this->m_timerId).m_data.m_buffer,this->m_numId);
   }
   uVar3 = 0;
   if (this->m_numId != 0) {
@@ -827,7 +829,7 @@ void __thiscall GpuTimerView::CalcOnly(GpuTimerView *this,TimerTree *param_1)
       ms_drawData.totalTime = 0;
       local_38.source = (GfxCmdBufSourceState *)0x0;
       local_38.state = (GfxCmdBufState *)0x0;
-      TimerTree::WalkSubTree<GpuTimerView_*>(WalkIdTotalTime,&local_38,param_1->m_pRoot,this,0);
+      TimerTree::WalkSubTree<GpuTimerView_*>(WalkIdTotalTime,&local_38,pTree->m_pRoot,this,0);
       if (this->m_history[this->m_historyIdx].m_data.m_size <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
@@ -872,8 +874,9 @@ void __thiscall GpuTimerView::CalcOnly(GpuTimerView *this,TimerTree *param_1)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __thiscall
-GpuTimerView::Draw(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree *param_2,uint param_3,
-                  bool param_4,bool param_5,vec2_t *param_6,float param_7,vec2_t *param_8)
+GpuTimerView::Draw(GpuTimerView *this,GfxCmdBufContext *gfxContext,TimerTree *pTree,
+                  uint desiredDepth,bool showInActive,bool exclusive,vec2_t *pos,float width,
+                  vec2_t *optOutPos)
 
 {
   DisplayType DVar1;
@@ -881,17 +884,17 @@ GpuTimerView::Draw(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree *param
   GPUTimeStampNode *pGVar3;
   GfxCmdBufContext local_28;
   
-  if (8 < param_3) {
+  if (8 < desiredDepth) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_view.cpp",0x1ce,
                        ASSERT_TYPE_ASSERT,"(desiredDepth <= MAX_CHILD_DEPTH)","%s");
   }
-  if (param_2 == (TimerTree *)0x0) {
+  if (pTree == (TimerTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_view.cpp",0x1cf,
                        ASSERT_TYPE_ASSERT,"(pTree)","%s");
   }
-  pGVar3 = TimerTree::GetRootNode(param_2);
+  pGVar3 = TimerTree::GetRootNode(pTree);
   if (pGVar3 == (GPUTimeStampNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_view.cpp",0x1d0,
@@ -899,7 +902,7 @@ GpuTimerView::Draw(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree *param
   }
   uVar2 = this->m_historyIdx;
   if (uVar2 == 0) {
-    TimerTree::SortIdArray(param_2,(this->m_timerId).m_data.m_buffer,this->m_numId);
+    TimerTree::SortIdArray(pTree,(this->m_timerId).m_data.m_buffer,this->m_numId);
     uVar2 = this->m_historyIdx;
   }
   memset(this->m_history[uVar2].m_data.m_buffer,0,this->m_history[uVar2].m_data.m_size << 2);
@@ -909,51 +912,51 @@ GpuTimerView::Draw(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree *param
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
   (this->m_ViewTotalUs).m_data[this->m_historyIdx] = 0;
-  ms_drawData.showInActive = param_4;
-  ms_drawData.exclusiveTimes = param_5;
+  ms_drawData.showInActive = showInActive;
+  ms_drawData.exclusiveTimes = exclusive;
   ms_drawData.timerLabelDrawn = false;
-  ms_drawData.desiredDepth = param_3;
+  ms_drawData.desiredDepth = desiredDepth;
   if (this->m_dispType - PRINT < 3) {
-    OutputToText(this,param_2);
-    if (param_8 != (vec2_t *)0x0) {
-      param_8->v[0] = param_6->v[0];
-      param_8->v[1] = param_6->v[1];
+    OutputToText(this,pTree);
+    if (optOutPos != (vec2_t *)0x0) {
+      optOutPos->v[0] = pos->v[0];
+      optOutPos->v[1] = pos->v[1];
     }
   }
   else {
-    ms_drawData.budgetBarWidth = param_7 - ms_drawData.maxNameWidth;
-    ms_drawData.width = param_7;
-    ms_drawData.anchorX = param_6->v[0];
-    ms_drawData.currentY = param_6->v[1];
+    ms_drawData.budgetBarWidth = width - ms_drawData.maxNameWidth;
+    ms_drawData.width = width;
+    ms_drawData.anchorX = pos->v[0];
+    ms_drawData.currentY = pos->v[1];
     ms_drawData.currentX = ms_drawData.anchorX + ms_drawData.maxNameWidth;
     ms_drawData.pixelsPerUS = ms_drawData.budgetBarWidth * 6.0000002e-05;
     ms_drawData.anchorY = ms_drawData.currentY;
     ms_drawData.barStartX = ms_drawData.currentX;
     ms_drawData.barStartY = ms_drawData.currentY;
-    pGVar3 = TimerTree::GetRootNode(param_2);
+    pGVar3 = TimerTree::GetRootNode(pTree);
     ms_drawData.rootStartTimeUs = pGVar3->m_beginTimeUs;
     DVar1 = this->m_dispType;
     if (DVar1 == JUSTIFIED) {
-      local_28.source = param_1->source;
-      local_28.state = param_1->state;
-      DrawJustified(this,&local_28,param_2);
+      local_28.source = gfxContext->source;
+      local_28.state = gfxContext->state;
+      DrawJustified(this,&local_28,pTree);
     }
     else if (DVar1 == IN_PLACE) {
-      local_28.source = param_1->source;
-      local_28.state = param_1->state;
-      DrawInPlace(this,&local_28,param_2);
+      local_28.source = gfxContext->source;
+      local_28.state = gfxContext->state;
+      DrawInPlace(this,&local_28,pTree);
     }
     else if (DVar1 == GROUPED) {
-      local_28.source = param_1->source;
-      local_28.state = param_1->state;
-      DrawGrouped(this,&local_28,param_2);
+      local_28.source = gfxContext->source;
+      local_28.state = gfxContext->state;
+      DrawGrouped(this,&local_28,pTree);
     }
-    local_28.source = param_1->source;
-    local_28.state = param_1->state;
+    local_28.source = gfxContext->source;
+    local_28.state = gfxContext->state;
     RB_EndSurfaceIfNeeded(&local_28);
-    if (param_8 != (vec2_t *)0x0) {
-      param_8->v[0] = param_6->v[0];
-      param_8->v[1] = ms_drawData.currentY;
+    if (optOutPos != (vec2_t *)0x0) {
+      optOutPos->v[0] = pos->v[0];
+      optOutPos->v[1] = ms_drawData.currentY;
     }
   }
   uVar2 = SumAllIdTimeForFrame(this,this->m_historyIdx);
@@ -989,21 +992,21 @@ GpuTimerView::Draw(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree *param
 
 bool __cdecl
 GpuTimerView::WalkIdTotalTimeSubTree
-          (GfxCmdBufContext *param_1,GPUTimeStampNode *param_2,uint param_3,GpuTimerView *param_4)
+          (GfxCmdBufContext *__formal,GPUTimeStampNode *pNode,uint nodeDepth,GpuTimerView *pView)
 
 {
   uint *puVar1;
   uint uVar2;
   
-  if (((param_3 - 1 < 7) && (ms_drawData.parentDepth <= param_3)) &&
-     (param_3 - ms_drawData.parentDepth <= ms_drawData.desiredDepth)) {
+  if (((nodeDepth - 1 < 7) && (ms_drawData.parentDepth <= nodeDepth)) &&
+     (nodeDepth - ms_drawData.parentDepth <= ms_drawData.desiredDepth)) {
     if (ms_drawData.exclusiveTimes) {
-      uVar2 = param_2->m_exclusiveTimeUs;
+      uVar2 = pNode->m_exclusiveTimeUs;
     }
     else {
-      uVar2 = (int)param_2->m_endTimeUs - (int)param_2->m_beginTimeUs;
+      uVar2 = (int)pNode->m_endTimeUs - (int)pNode->m_beginTimeUs;
     }
-    puVar1 = ms_drawData.childTime[param_3 - 1] + param_2->m_id;
+    puVar1 = ms_drawData.childTime[nodeDepth - 1] + pNode->m_id;
     *puVar1 = *puVar1 + uVar2;
   }
   return false;
@@ -1045,7 +1048,7 @@ GpuTimerView::WalkIdTotalTimeSubTree
 
 bool __cdecl
 GpuTimerView::WalkIdDrawTimeSubTree
-          (GfxCmdBufContext *param_1,GPUTimeStampNode *param_2,uint param_3,GpuTimerView *param_4)
+          (GfxCmdBufContext *gfxContext,GPUTimeStampNode *pNode,uint nodeDepth,GpuTimerView *pView)
 
 {
   uint *puVar1;
@@ -1054,36 +1057,36 @@ GpuTimerView::WalkIdDrawTimeSubTree
   undefined1 uVar4;
   uint uVar5;
   uint uVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
+  float y;
+  float x;
+  float w;
   undefined4 local_res18;
   GfxCmdBufContext local_48 [4];
   
-  if (((param_3 - 1 < 7) && (ms_drawData.parentDepth <= param_3)) &&
-     (uVar5 = param_3 - ms_drawData.parentDepth, uVar5 <= ms_drawData.desiredDepth)) {
-    iVar2 = (int)param_2->m_beginTimeUs;
+  if (((nodeDepth - 1 < 7) && (ms_drawData.parentDepth <= nodeDepth)) &&
+     (uVar5 = nodeDepth - ms_drawData.parentDepth, uVar5 <= ms_drawData.desiredDepth)) {
+    iVar2 = (int)pNode->m_beginTimeUs;
     if (ms_drawData.exclusiveTimes) {
-      uVar6 = param_2->m_exclusiveTimeUs;
+      uVar6 = pNode->m_exclusiveTimeUs;
     }
     else {
-      uVar6 = (int)param_2->m_endTimeUs - iVar2;
+      uVar6 = (int)pNode->m_endTimeUs - iVar2;
     }
-    fVar9 = (float)uVar6 * ms_drawData.pixelsPerUS;
-    fVar8 = (float)(uint)(iVar2 - (int)ms_drawData.rootStartTimeUs) * ms_drawData.pixelsPerUS;
-    puVar1 = ms_drawData.childTime[param_3 - 1] + param_2->m_id;
+    w = (float)uVar6 * ms_drawData.pixelsPerUS;
+    x = (float)(uint)(iVar2 - (int)ms_drawData.rootStartTimeUs) * ms_drawData.pixelsPerUS;
+    puVar1 = ms_drawData.childTime[nodeDepth - 1] + pNode->m_id;
     *puVar1 = *puVar1 + uVar6;
-    fVar7 = (float)uVar5 * ms_drawData.rowHeight + ms_drawData.currentY + ms_drawData.barOffsetY;
-    pGVar3 = R_GPU_TimerGetColor(param_2->m_id);
-    local_48[0].source = param_1->source;
-    local_48[0].state = param_1->state;
+    y = (float)uVar5 * ms_drawData.rowHeight + ms_drawData.currentY + ms_drawData.barOffsetY;
+    pGVar3 = R_GPU_TimerGetColor(pNode->m_id);
+    local_48[0].source = gfxContext->source;
+    local_48[0].state = gfxContext->state;
     uVar4 = (undefined1)((uint)ms_opacity * 3);
     if (0xff < (uint)ms_opacity * 3) {
       uVar4 = 0xff;
     }
     local_res18 = CONCAT13(uVar4,(int3)pGVar3->packed);
-    RB_DrawStretchPic(local_48,rgp.whiteMaterial,fVar8,fVar7,fVar9,ms_drawData.barHeight,0.0,0.0,1.0
-                      ,1.0,local_res18,GFX_PRIM_STATS_DEBUG);
+    RB_DrawStretchPic(local_48,rgp.whiteMaterial,x,y,w,ms_drawData.barHeight,0.0,0.0,1.0,1.0,
+                      local_res18,GFX_PRIM_STATS_DEBUG);
   }
   return false;
 }
@@ -1111,7 +1114,7 @@ GpuTimerView::WalkIdDrawTimeSubTree
 
 bool __cdecl
 GpuTimerView::WalkIdTotalTime
-          (GfxCmdBufContext *param_1,GPUTimeStampNode *param_2,uint param_3,GpuTimerView *param_4)
+          (GfxCmdBufContext *__formal,GPUTimeStampNode *pNode,uint nodeDepth,GpuTimerView *pView)
 
 {
   GPUTimerId *pGVar1;
@@ -1120,16 +1123,16 @@ GpuTimerView::WalkIdTotalTime
   GPUTimeStampNode *pGVar4;
   GfxCmdBufContext local_18;
   
-  if (param_2->m_id != ms_drawData.currentId) {
+  if (pNode->m_id != ms_drawData.currentId) {
     return false;
   }
   bVar2 = true;
   ms_drawData.idFound = true;
   if (ms_drawData.exclusiveTimes) {
-    uVar3 = param_2->m_exclusiveTimeUs;
+    uVar3 = pNode->m_exclusiveTimeUs;
   }
   else {
-    pGVar4 = param_2->m_pParent;
+    pGVar4 = pNode->m_pParent;
     if (pGVar4 != (GPUTimeStampNode *)0x0) {
       do {
         pGVar1 = &pGVar4->m_id;
@@ -1140,16 +1143,15 @@ GpuTimerView::WalkIdTotalTime
       } while (pGVar4 != (GPUTimeStampNode *)0x0);
       if (!bVar2) goto LAB_142119ca9;
     }
-    uVar3 = (int)param_2->m_endTimeUs - (int)param_2->m_beginTimeUs;
+    uVar3 = (int)pNode->m_endTimeUs - (int)pNode->m_beginTimeUs;
   }
   ms_drawData.totalTime = ms_drawData.totalTime + uVar3;
 LAB_142119ca9:
   if (ms_drawData.desiredDepth != 0) {
     local_18.source = (GfxCmdBufSourceState *)0x0;
     local_18.state = (GfxCmdBufState *)0x0;
-    ms_drawData.parentDepth = param_3;
-    TimerTree::WalkSubTree<GpuTimerView_*>(WalkIdTotalTimeSubTree,&local_18,param_2,param_4,param_3)
-    ;
+    ms_drawData.parentDepth = nodeDepth;
+    TimerTree::WalkSubTree<GpuTimerView_*>(WalkIdTotalTimeSubTree,&local_18,pNode,pView,nodeDepth);
   }
   return false;
 }
@@ -1191,7 +1193,7 @@ LAB_142119ca9:
 
 bool __cdecl
 GpuTimerView::WalkIdDrawTime
-          (GfxCmdBufContext *param_1,GPUTimeStampNode *param_2,uint param_3,GpuTimerView *param_4)
+          (GfxCmdBufContext *gfxContext,GPUTimeStampNode *pNode,uint nodeDepth,GpuTimerView *pView)
 
 {
   GPUTimerId *pGVar1;
@@ -1201,22 +1203,22 @@ GpuTimerView::WalkIdDrawTime
   undefined1 uVar5;
   int iVar6;
   uint uVar7;
+  float s0;
+  float s1;
+  float w;
   float fVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
   undefined4 local_res10;
   GfxCmdBufContext local_68 [5];
   
-  if (param_2->m_id == ms_drawData.currentId) {
+  if (pNode->m_id == ms_drawData.currentId) {
     bVar3 = true;
     ms_drawData.idFound = true;
     if (ms_drawData.exclusiveTimes) {
-      uVar7 = param_2->m_exclusiveTimeUs;
-      iVar6 = (int)param_2->m_beginTimeUs;
+      uVar7 = pNode->m_exclusiveTimeUs;
+      iVar6 = (int)pNode->m_beginTimeUs;
     }
     else {
-      pGVar2 = param_2->m_pParent;
+      pGVar2 = pNode->m_pParent;
       while (pGVar2 != (GPUTimeStampNode *)0x0) {
         pGVar1 = &pGVar2->m_id;
         pGVar2 = pGVar2->m_pParent;
@@ -1224,48 +1226,48 @@ GpuTimerView::WalkIdDrawTime
           bVar3 = false;
         }
       }
-      iVar6 = (int)param_2->m_beginTimeUs;
-      uVar7 = (int)param_2->m_endTimeUs - iVar6;
+      iVar6 = (int)pNode->m_beginTimeUs;
+      uVar7 = (int)pNode->m_endTimeUs - iVar6;
     }
-    fVar9 = 1.0;
-    fVar10 = (float)uVar7 * ms_drawData.pixelsPerUS;
-    fVar11 = (float)(uint)(iVar6 - (int)ms_drawData.rootStartTimeUs) * ms_drawData.pixelsPerUS;
+    s1 = 1.0;
+    w = (float)uVar7 * ms_drawData.pixelsPerUS;
+    fVar8 = (float)(uint)(iVar6 - (int)ms_drawData.rootStartTimeUs) * ms_drawData.pixelsPerUS;
     if (bVar3) {
       ms_drawData.totalTime = ms_drawData.totalTime + uVar7;
     }
     else {
-      fVar10 = 1.0;
+      w = 1.0;
     }
-    fVar8 = 0.0;
+    s0 = 0.0;
     if ((!ms_drawData.timerLabelDrawn) &&
        (((ms_drawData.totalTime != 0 || (0.0 < ms_drawData.avgTime)) || (ms_drawData.showInActive)))
        ) {
-      local_68[0].source = param_1->source;
-      local_68[0].state = param_1->state;
+      local_68[0].source = gfxContext->source;
+      local_68[0].state = gfxContext->state;
       ms_drawData.timerLabelDrawn = true;
       RB_DrawStretchPic(local_68,rgp.whiteMaterial,ms_drawData.anchorX,
                         ms_drawData.backBarGap + ms_drawData.currentY,ms_drawData.width,
-                        ms_drawData.backBarHeight,0.0,0.0,1.0,1.0,(param_4->m_barBackColor).packed,
+                        ms_drawData.backBarHeight,0.0,0.0,1.0,1.0,(pView->m_barBackColor).packed,
                         GFX_PRIM_STATS_DEBUG);
     }
     if ((uVar7 != 0) || (ms_drawData.exclusiveTimes != false)) {
       pGVar4 = R_GPU_TimerGetColor(ms_drawData.currentId);
-      local_68[0].source = param_1->source;
-      local_68[0].state = param_1->state;
+      local_68[0].source = gfxContext->source;
+      local_68[0].state = gfxContext->state;
       uVar5 = (undefined1)((uint)ms_opacity * 3);
       if (0xff < (uint)ms_opacity * 3) {
         uVar5 = 0xff;
       }
       local_res10 = CONCAT13(uVar5,(int3)pGVar4->packed);
-      RB_DrawStretchPic(local_68,rgp.whiteMaterial,fVar11 + ms_drawData.currentX,
-                        ms_drawData.barOffsetY + ms_drawData.currentY,fVar10,ms_drawData.barHeight,
-                        fVar8,fVar8,fVar9,fVar9,local_res10,GFX_PRIM_STATS_DEBUG);
+      RB_DrawStretchPic(local_68,rgp.whiteMaterial,fVar8 + ms_drawData.currentX,
+                        ms_drawData.barOffsetY + ms_drawData.currentY,w,ms_drawData.barHeight,s0,s0,
+                        s1,s1,local_res10,GFX_PRIM_STATS_DEBUG);
       if (ms_drawData.desiredDepth != 0) {
-        local_68[0].source = param_1->source;
-        local_68[0].state = param_1->state;
-        ms_drawData.parentDepth = param_3;
-        TimerTree::WalkSubTree<GpuTimerView_*>
-                  (WalkIdDrawTimeSubTree,local_68,param_2,param_4,param_3);
+        local_68[0].source = gfxContext->source;
+        local_68[0].state = gfxContext->state;
+        ms_drawData.parentDepth = nodeDepth;
+        TimerTree::WalkSubTree<GpuTimerView_*>(WalkIdDrawTimeSubTree,local_68,pNode,pView,nodeDepth)
+        ;
       }
     }
   }
@@ -1285,19 +1287,19 @@ GpuTimerView::WalkIdDrawTime
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __thiscall GpuTimerView::AllocArrays(GpuTimerView *this,int param_1)
+void __thiscall GpuTimerView::AllocArrays(GpuTimerView *this,int count)
 
 {
   GPUTimerId *pGVar1;
   uint uVar2;
   ulonglong uVar3;
   ulonglong uVar4;
+  ulonglong size;
   ulonglong uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
-  array<unsigned_int,SharedTimerHistoryAlloc_t> *paVar8;
+  longlong lVar6;
+  array<unsigned_int,SharedTimerHistoryAlloc_t> *paVar7;
   
-  uVar5 = (ulonglong)param_1;
+  size = (ulonglong)count;
   if ((this->m_timerId).m_data.m_buffer != (GPUTimerId *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0x52,
@@ -1335,7 +1337,7 @@ void __thiscall GpuTimerView::AllocArrays(GpuTimerView *this,int param_1)
         *(longlong *)
          &ntl::
           static_shared_allocator<SharedTimerHistoryAlloc_t,ntl::fixed_arena_allocator<135696,0>_>::
-          mp_allocator->field_0x21210) < uVar5 * 4) {
+          mp_allocator->field_0x21210) < size * 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\arena_allocator.h"
                          ,0x36,ASSERT_TYPE_ASSERT,"( available() >= size_bytes )","%s");
@@ -1347,11 +1349,11 @@ void __thiscall GpuTimerView::AllocArrays(GpuTimerView *this,int param_1)
     uVar4 = 0;
     *(GPUTimerId **)
      &ntl::static_shared_allocator<SharedTimerHistoryAlloc_t,ntl::fixed_arena_allocator<135696,0>_>
-      ::mp_allocator->field_0x21210 = pGVar1 + uVar5;
+      ::mp_allocator->field_0x21210 = pGVar1 + size;
     (this->m_timerId).m_data.m_buffer = pGVar1;
-    (this->m_timerId).m_data.m_size = uVar5;
+    (this->m_timerId).m_data.m_size = size;
     uVar3 = uVar4;
-    if (uVar5 != 0) {
+    if (size != 0) {
       do {
         if ((this->m_timerId).m_data.m_size <= uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -1363,28 +1365,28 @@ void __thiscall GpuTimerView::AllocArrays(GpuTimerView *this,int param_1)
           *pGVar1 = GPU_TIMER_FRAME;
         }
         uVar3 = uVar3 + 1;
-      } while (uVar3 < uVar5);
+      } while (uVar3 < size);
     }
-    ntl::array<unsigned_int,SharedTimerHistoryAlloc_t>::reserve(&this->m_timerBudget,uVar5);
-    paVar8 = this->m_history;
+    ntl::array<unsigned_int,SharedTimerHistoryAlloc_t>::reserve(&this->m_timerBudget,size);
+    paVar7 = this->m_history;
     uVar3 = uVar4;
-    uVar6 = uVar4;
+    uVar5 = uVar4;
     do {
-      ntl::array<unsigned_int,SharedTimerHistoryAlloc_t>::reserve
-                (this->m_history + (int)uVar3,uVar5);
-      memset((paVar8->m_data).m_buffer,0,uVar5 * 4);
-      if (0x3f < uVar6) {
+      ntl::array<unsigned_int,SharedTimerHistoryAlloc_t>::reserve(this->m_history + (int)uVar3,size)
+      ;
+      memset((paVar7->m_data).m_buffer,0,size * 4);
+      if (0x3f < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      (this->m_ViewTotalUs).m_data[uVar6] = 0;
+      (this->m_ViewTotalUs).m_data[uVar5] = 0;
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-      uVar6 = uVar6 + 1;
-      paVar8 = paVar8 + 1;
+      uVar5 = uVar5 + 1;
+      paVar7 = paVar7 + 1;
     } while (uVar2 < 0x40);
-    lVar7 = 0x81;
+    lVar6 = 0x81;
     do {
       if (0x80 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -1393,8 +1395,8 @@ void __thiscall GpuTimerView::AllocArrays(GpuTimerView *this,int param_1)
       }
       (this->m_RollingAvgUs).m_data[uVar4] = 0.0;
       uVar4 = uVar4 + 1;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1488,7 +1490,7 @@ void __thiscall GpuTimerView::DeAllocArrays(GpuTimerView *this)
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
 GPUTimerId __thiscall
-GpuTimerView::CheckDuplicateIds(GpuTimerView *this,TimerBarInfo *param_1,int param_2)
+GpuTimerView::CheckDuplicateIds(GpuTimerView *this,TimerBarInfo *pInfo,int numInfo)
 
 {
   TimerBarInfo *pTVar1;
@@ -1499,20 +1501,20 @@ GpuTimerView::CheckDuplicateIds(GpuTimerView *this,TimerBarInfo *param_1,int par
   
   uVar3 = 0;
   uVar5 = uVar3;
-  if (0 < param_2) {
+  if (0 < numInfo) {
     do {
-      pTVar1 = param_1;
-      for (uVar2 = uVar3; (longlong)uVar2 < (longlong)param_2; uVar2 = uVar2 + 1) {
-        if (pTVar1->id == param_1->id) {
-          return param_1->id;
+      pTVar1 = pInfo;
+      for (uVar2 = uVar3; (longlong)uVar2 < (longlong)numInfo; uVar2 = uVar2 + 1) {
+        if (pTVar1->id == pInfo->id) {
+          return pInfo->id;
         }
         pTVar1 = pTVar1 + 1;
       }
       uVar4 = (int)uVar5 + 1;
       uVar3 = uVar3 + 1;
-      param_1 = param_1 + 1;
+      pInfo = pInfo + 1;
       uVar5 = (ulonglong)uVar4;
-    } while ((int)uVar4 < param_2);
+    } while ((int)uVar4 < numInfo);
   }
   return GPU_TIMER_COUNT;
 }
@@ -1522,8 +1524,7 @@ GpuTimerView::CheckDuplicateIds(GpuTimerView *this,TimerBarInfo *param_1,int par
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-GPUTimerId __thiscall
-GpuTimerView::CheckDuplicateIds(GpuTimerView *this,GPUTimerId *param_1,int param_2)
+GPUTimerId __thiscall GpuTimerView::CheckDuplicateIds(GpuTimerView *this,GPUTimerId *pId,int numId)
 
 {
   ulonglong uVar1;
@@ -1533,17 +1534,17 @@ GpuTimerView::CheckDuplicateIds(GpuTimerView *this,GPUTimerId *param_1,int param
   
   uVar2 = 0;
   uVar4 = uVar2;
-  if (0 < param_2) {
+  if (0 < numId) {
     do {
-      for (uVar1 = uVar2; (longlong)uVar1 < (longlong)param_2; uVar1 = uVar1 + 1) {
-        if (param_1[uVar1] == param_1[uVar2]) {
-          return param_1[uVar2];
+      for (uVar1 = uVar2; (longlong)uVar1 < (longlong)numId; uVar1 = uVar1 + 1) {
+        if (pId[uVar1] == pId[uVar2]) {
+          return pId[uVar2];
         }
       }
       uVar3 = (int)uVar4 + 1;
       uVar2 = uVar2 + 1;
       uVar4 = (ulonglong)uVar3;
-    } while ((int)uVar3 < param_2);
+    } while ((int)uVar3 < numId);
   }
   return GPU_TIMER_COUNT;
 }
@@ -1554,15 +1555,15 @@ GpuTimerView::CheckDuplicateIds(GpuTimerView *this,GPUTimerId *param_1,int param
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __thiscall GpuTimerView::SetPos(GpuTimerView *this,float param_1,float param_2)
+void __thiscall GpuTimerView::SetPos(GpuTimerView *this,float x,float y)
 
 {
-  ms_drawData.anchorX = param_1;
-  ms_drawData.barStartX = param_1 + ms_drawData.maxNameWidth;
-  ms_drawData.currentX = param_1 + ms_drawData.maxNameWidth;
-  ms_drawData.anchorY = param_2;
-  ms_drawData.barStartY = param_2;
-  ms_drawData.currentY = param_2;
+  ms_drawData.anchorX = x;
+  ms_drawData.barStartX = x + ms_drawData.maxNameWidth;
+  ms_drawData.currentX = x + ms_drawData.maxNameWidth;
+  ms_drawData.anchorY = y;
+  ms_drawData.barStartY = y;
+  ms_drawData.currentY = y;
   return;
 }
 
@@ -1573,7 +1574,8 @@ void __thiscall GpuTimerView::SetPos(GpuTimerView *this,float param_1,float para
 
 void __thiscall
 GpuTimerView::CalculateViewHistoryMinMaxAvg
-          (GpuTimerView *this,int param_1,uint *param_2,uint *param_3,uint *param_4,float *param_5)
+          (GpuTimerView *this,int currentIdIndex,uint *pOutCurTotalUs,uint *pOutMinUs,
+          uint *pOutMaxUs,float *pOutAvgUs)
 
 {
   uint uVar1;
@@ -1589,7 +1591,7 @@ GpuTimerView::CalculateViewHistoryMinMaxAvg
   uVar7 = 0;
   uVar6 = 0xffffffff;
   uVar9 = 0;
-  if (param_1 < 0) {
+  if (currentIdIndex < 0) {
     uVar3 = 0;
     do {
       uVar2 = SumAllIdTimeForFrame(this,uVar3);
@@ -1611,7 +1613,7 @@ GpuTimerView::CalculateViewHistoryMinMaxAvg
   else {
     puVar5 = &this->m_history[0].m_data.m_size;
     lVar8 = 0x40;
-    uVar4 = (ulonglong)param_1;
+    uVar4 = (ulonglong)currentIdIndex;
     do {
       if (*puVar5 <= uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -1639,10 +1641,10 @@ GpuTimerView::CalculateViewHistoryMinMaxAvg
     }
     uVar3 = this->m_history[this->m_historyIdx].m_data.m_buffer[uVar4];
   }
-  *param_2 = uVar3;
-  *param_3 = uVar6;
-  *param_4 = uVar7;
-  *param_5 = (float)uVar9 * 0.015625;
+  *pOutCurTotalUs = uVar3;
+  *pOutMinUs = uVar6;
+  *pOutMaxUs = uVar7;
+  *pOutAvgUs = (float)uVar9 * 0.015625;
   return;
 }
 
@@ -1651,7 +1653,7 @@ GpuTimerView::CalculateViewHistoryMinMaxAvg
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-uint __thiscall GpuTimerView::SumAllIdTimeForFrame(GpuTimerView *this,uint param_1)
+uint __thiscall GpuTimerView::SumAllIdTimeForFrame(GpuTimerView *this,uint historyIdx)
 
 {
   ulonglong uVar1;
@@ -1663,13 +1665,13 @@ uint __thiscall GpuTimerView::SumAllIdTimeForFrame(GpuTimerView *this,uint param
   if (this->m_numId != 0) {
     do {
       uVar1 = (ulonglong)uVar3;
-      if (this->m_history[param_1].m_data.m_size <= uVar1) {
+      if (this->m_history[historyIdx].m_data.m_size <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
                            ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
       uVar3 = uVar3 + 1;
-      uVar2 = uVar2 + this->m_history[param_1].m_data.m_buffer[uVar1];
+      uVar2 = uVar2 + this->m_history[historyIdx].m_data.m_buffer[uVar1];
     } while (uVar3 < this->m_numId);
   }
   return uVar2;
@@ -1682,13 +1684,13 @@ uint __thiscall GpuTimerView::SumAllIdTimeForFrame(GpuTimerView *this,uint param
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-uint __thiscall GpuTimerView::GetNodeTime(GpuTimerView *this,GPUTimeStampNode *param_1)
+uint __thiscall GpuTimerView::GetNodeTime(GpuTimerView *this,GPUTimeStampNode *pNode)
 
 {
   if (!ms_drawData.exclusiveTimes) {
-    return (int)param_1->m_endTimeUs - (int)param_1->m_beginTimeUs;
+    return (int)pNode->m_endTimeUs - (int)pNode->m_beginTimeUs;
   }
-  return param_1->m_exclusiveTimeUs;
+  return pNode->m_exclusiveTimeUs;
 }
 
 
@@ -1716,17 +1718,18 @@ uint __thiscall GpuTimerView::GetNodeTime(GpuTimerView *this,GPUTimeStampNode *p
 
 void __thiscall
 GpuTimerView::DrawTimingData
-          (GpuTimerView *this,GfxCmdBufContext *param_1,int param_2,uint *param_3,float *param_4)
+          (GpuTimerView *this,GfxCmdBufContext *gfxContext,int currentIdIndex,uint *pOptOutTotalUs,
+          float *pOptOutAvgUs)
 
 {
   uint uVar1;
   bool bVar2;
   char *pcVar3;
   ulonglong uVar4;
-  int iVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  int currentIdIndex_00;
+  float fVar5;
+  float x;
+  float y;
   undefined1 auStackY_208 [32];
   float local_1c8;
   uint local_1c4;
@@ -1737,20 +1740,20 @@ GpuTimerView::DrawTimingData
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_208;
-  iVar5 = -1;
+  currentIdIndex_00 = -1;
   if (this->m_dispType != GROUPED) {
-    iVar5 = param_2;
+    currentIdIndex_00 = currentIdIndex;
   }
   bVar2 = false;
-  fVar8 = ms_drawData.textOffsetY + ms_drawData.currentY;
-  if (iVar5 == -1) {
+  y = ms_drawData.textOffsetY + ms_drawData.currentY;
+  if (currentIdIndex_00 == -1) {
     if (this->m_timerBudgetTotalUS != 0) {
 LAB_142117647:
       bVar2 = true;
     }
   }
   else {
-    uVar4 = (ulonglong)iVar5;
+    uVar4 = (ulonglong)currentIdIndex_00;
     if ((this->m_timerBudget).m_data.m_size <= uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
@@ -1770,11 +1773,11 @@ LAB_142117647:
       goto LAB_142117647;
     }
   }
-  fVar7 = ms_drawData.barStartX;
-  CalculateViewHistoryMinMaxAvg(this,iVar5,&local_1bc,&local_1c4,&local_1c0,&local_1c8);
+  x = ms_drawData.barStartX;
+  CalculateViewHistoryMinMaxAvg(this,currentIdIndex_00,&local_1bc,&local_1c4,&local_1c0,&local_1c8);
   memset(local_1a8,0,0x100);
   pcVar3 = (char *)0x0;
-  fVar6 = local_1c8;
+  fVar5 = local_1c8;
   if (ms_avgTimesOnly == false) {
     if (!bVar2) {
       Com_sprintf(local_1a8,0x100,"%5.2f %5.2f %5.2f %5.2f %5s");
@@ -1789,13 +1792,13 @@ LAB_142117647:
     }
     Com_sprintf(local_1a8,0x100,"%5.2f ^0%5.2f");
   }
-  fVar6 = local_1c8;
+  fVar5 = local_1c8;
   pcVar3 = strstr(local_1a8,"^0");
 LAB_1421177b2:
   uVar1 = (this->m_txtColor).packed;
-  local_1b8.source = param_1->source;
-  local_1b8.state = param_1->state;
-  RB_DrawText(&local_1b8,local_1a8,ms_drawData.font,fVar7 + 1.0,fVar8 + 1.0,
+  local_1b8.source = gfxContext->source;
+  local_1b8.state = gfxContext->state;
+  RB_DrawText(&local_1b8,local_1a8,ms_drawData.font,x + 1.0,y + 1.0,
               (GfxColor)
               ((((uVar1 >> 0x10 & 0xff) >> 2 | (uVar1 >> 0x18) << 8) << 8 | (uVar1 >> 8 & 0xff) >> 2
                ) << 8 | (uVar1 & 0xff) >> 2));
@@ -1803,14 +1806,14 @@ LAB_1421177b2:
     pcVar3[0] = '^';
     pcVar3[1] = '5';
   }
-  local_1b8.source = param_1->source;
-  local_1b8.state = param_1->state;
-  RB_DrawText(&local_1b8,local_1a8,ms_drawData.font,fVar7,fVar8,this->m_txtColor);
-  if (param_4 != (float *)0x0) {
-    *param_4 = fVar6;
+  local_1b8.source = gfxContext->source;
+  local_1b8.state = gfxContext->state;
+  RB_DrawText(&local_1b8,local_1a8,ms_drawData.font,x,y,this->m_txtColor);
+  if (pOptOutAvgUs != (float *)0x0) {
+    *pOptOutAvgUs = fVar5;
   }
-  if (param_3 != (uint *)0x0) {
-    *param_3 = local_1bc;
+  if (pOptOutTotalUs != (uint *)0x0) {
+    *pOptOutTotalUs = local_1bc;
   }
   return;
 }
@@ -1837,26 +1840,26 @@ LAB_1421177b2:
 
 void __thiscall
 GpuTimerView::DrawLabel
-          (GpuTimerView *this,GfxCmdBufContext *param_1,char *param_2,float param_3,GfxColor param_4
-          ,bool param_5)
+          (GpuTimerView *this,GfxCmdBufContext *gfxContext,char *pName,float y,GfxColor txtColor,
+          bool indentText)
 
 {
-  float fVar1;
+  float x;
   GfxCmdBufContext local_38 [3];
   
-  fVar1 = ms_drawData.anchorX;
-  if (param_5) {
-    fVar1 = ms_drawData.idNameIndent + ms_drawData.anchorX;
+  x = ms_drawData.anchorX;
+  if (indentText) {
+    x = ms_drawData.idNameIndent + ms_drawData.anchorX;
   }
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
-  RB_DrawText(local_38,param_2,ms_drawData.font,fVar1 + 1.0,param_3 + ms_drawData.textOffsetY + 1.0,
+  local_38[0].source = gfxContext->source;
+  local_38[0].state = gfxContext->state;
+  RB_DrawText(local_38,pName,ms_drawData.font,x + 1.0,y + ms_drawData.textOffsetY + 1.0,
               (GfxColor)
-              ((((param_4.packed >> 0x10 & 0xff) >> 2 | (param_4.packed >> 0x18) << 8) << 8 |
-               (param_4.packed >> 8 & 0xff) >> 2) << 8 | (param_4.packed & 0xff) >> 2));
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
-  RB_DrawText(local_38,param_2,ms_drawData.font,fVar1,param_3 + ms_drawData.textOffsetY,param_4);
+              ((((txtColor.packed >> 0x10 & 0xff) >> 2 | (txtColor.packed >> 0x18) << 8) << 8 |
+               (txtColor.packed >> 8 & 0xff) >> 2) << 8 | (txtColor.packed & 0xff) >> 2));
+  local_38[0].source = gfxContext->source;
+  local_38[0].state = gfxContext->state;
+  RB_DrawText(local_38,pName,ms_drawData.font,x,y + ms_drawData.textOffsetY,txtColor);
   return;
 }
 
@@ -1892,16 +1895,16 @@ GpuTimerView::DrawLabel
 
 void __thiscall
 GpuTimerView::DrawTimerBar
-          (GpuTimerView *this,GfxCmdBufContext *param_1,float param_2,float param_3,float param_4,
-          GfxColor param_5)
+          (GpuTimerView *this,GfxCmdBufContext *gfxContext,float x,float y,float width,
+          GfxColor barColor)
 
 {
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  RB_DrawStretchPic(&local_18,rgp.whiteMaterial,param_2,param_3 + ms_drawData.barOffsetY,param_4,
-                    ms_drawData.barHeight,0.0,0.0,1.0,1.0,param_5.packed,GFX_PRIM_STATS_DEBUG);
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
+  RB_DrawStretchPic(&local_18,rgp.whiteMaterial,x,y + ms_drawData.barOffsetY,width,
+                    ms_drawData.barHeight,0.0,0.0,1.0,1.0,barColor.packed,GFX_PRIM_STATS_DEBUG);
   return;
 }
 
@@ -1935,16 +1938,15 @@ GpuTimerView::DrawTimerBar
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall
-GpuTimerView::DrawBackBar(GpuTimerView *this,GfxCmdBufContext *param_1,float param_2)
+void __thiscall GpuTimerView::DrawBackBar(GpuTimerView *this,GfxCmdBufContext *gfxContext,float y)
 
 {
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  RB_DrawStretchPic(&local_18,rgp.whiteMaterial,ms_drawData.anchorX,param_2 + ms_drawData.backBarGap
-                    ,ms_drawData.width,ms_drawData.backBarHeight,0.0,0.0,1.0,1.0,
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
+  RB_DrawStretchPic(&local_18,rgp.whiteMaterial,ms_drawData.anchorX,y + ms_drawData.backBarGap,
+                    ms_drawData.width,ms_drawData.backBarHeight,0.0,0.0,1.0,1.0,
                     (this->m_barBackColor).packed,GFX_PRIM_STATS_DEBUG);
   return;
 }
@@ -1985,49 +1987,49 @@ GpuTimerView::DrawBackBar(GpuTimerView *this,GfxCmdBufContext *param_1,float par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GpuTimerView::DrawGrouped(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree *param_2)
+GpuTimerView::DrawGrouped(GpuTimerView *this,GfxCmdBufContext *gfxContext,TimerTree *pTree)
 
 {
   TimerTree *pTVar1;
   GfxColor *pGVar2;
   undefined1 uVar3;
   uint uVar4;
-  GPUTimerId GVar5;
-  GfxColor GVar6;
-  uint uVar7;
-  uint (*pauVar8) [129];
-  ulonglong uVar9;
-  ulonglong uVar10;
-  int iVar11;
+  GPUTimerId timerId;
+  GfxColor color;
+  uint uVar5;
+  uint (*pauVar6) [129];
+  ulonglong uVar7;
+  ulonglong uVar8;
+  int iVar9;
+  float w;
+  float x;
+  float fVar10;
+  float fVar11;
+  float s1;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
   GpuTimerView *local_res8;
   uint local_res10 [2];
   TimerTree *local_res18;
   undefined4 local_res20;
   GfxCmdBufContext local_b8 [7];
   
-  fVar16 = 1.0;
-  uVar9 = 0;
-  iVar11 = 0;
+  s1 = 1.0;
+  uVar7 = 0;
+  iVar9 = 0;
   local_res10[0] = 0;
-  fVar15 = 0.0;
-  fVar17 = 0.0;
+  fVar11 = 0.0;
+  fVar12 = 0.0;
   local_res8 = this;
-  local_res18 = param_2;
+  local_res18 = pTree;
   if (this->m_numId != 0) {
     do {
       pTVar1 = local_res18;
-      if ((this->m_timerId).m_data.m_size <= uVar9) {
+      if ((this->m_timerId).m_data.m_size <= uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
                            ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      ms_drawData.currentId = (this->m_timerId).m_data.m_buffer[uVar9];
+      ms_drawData.currentId = (this->m_timerId).m_data.m_buffer[uVar7];
       ms_drawData.idFound = false;
       ms_drawData.totalTime = 0;
       if (GPU_TIMER_OVERHEAD < ms_drawData.currentId) {
@@ -2037,40 +2039,40 @@ GpuTimerView::DrawGrouped(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree
       }
       ms_drawData.avgTime = (this->m_RollingAvgUs).m_data[ms_drawData.currentId];
       uVar4 = 0;
-      uVar10 = uVar9;
-      fVar15 = fVar17;
+      uVar8 = uVar7;
+      fVar11 = fVar12;
       if (ms_drawData.desiredDepth != 0) {
         do {
           memset(ms_drawData.childTime + uVar4,0,0x204);
           uVar4 = uVar4 + 1;
         } while (uVar4 < ms_drawData.desiredDepth);
-        uVar10 = (ulonglong)local_res10[0];
-        fVar15 = fVar17;
+        uVar8 = (ulonglong)local_res10[0];
+        fVar11 = fVar12;
       }
-      uVar4 = (uint)uVar10;
+      uVar4 = (uint)uVar8;
       local_b8[0].source = (GfxCmdBufSourceState *)0x0;
       local_b8[0].state = (GfxCmdBufState *)0x0;
       TimerTree::WalkSubTree<GpuTimerView_*>(WalkIdTotalTime,local_b8,pTVar1->m_pRoot,this,0);
       if (ms_drawData.idFound != false) {
-        iVar11 = iVar11 + 1;
+        iVar9 = iVar9 + 1;
       }
-      if (((ms_drawData.totalTime != 0) || (fVar15 < ms_drawData.avgTime)) ||
+      if (((ms_drawData.totalTime != 0) || (fVar11 < ms_drawData.avgTime)) ||
          (ms_drawData.showInActive != false)) {
-        if (this->m_history[this->m_historyIdx].m_data.m_size <= uVar9) {
+        if (this->m_history[this->m_historyIdx].m_data.m_size <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
                              ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        this->m_history[this->m_historyIdx].m_data.m_buffer[uVar9] = ms_drawData.totalTime;
-        fVar17 = (float)ms_drawData.totalTime * ms_drawData.pixelsPerUS;
-        if ((this->m_timerId).m_data.m_size <= uVar9) {
+        this->m_history[this->m_historyIdx].m_data.m_buffer[uVar7] = ms_drawData.totalTime;
+        fVar12 = (float)ms_drawData.totalTime * ms_drawData.pixelsPerUS;
+        if ((this->m_timerId).m_data.m_size <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
                              ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        pGVar2 = R_GPU_TimerGetColor((this->m_timerId).m_data.m_buffer[uVar9]);
-        local_b8[0].source = param_1->source;
-        local_b8[0].state = param_1->state;
+        pGVar2 = R_GPU_TimerGetColor((this->m_timerId).m_data.m_buffer[uVar7]);
+        local_b8[0].source = gfxContext->source;
+        local_b8[0].state = gfxContext->state;
         uVar3 = (undefined1)((uint)ms_opacity * 3);
         if (0xff < (uint)ms_opacity * 3) {
           uVar3 = 0xff;
@@ -2078,66 +2080,66 @@ GpuTimerView::DrawGrouped(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree
         local_res20._0_3_ = (undefined3)pGVar2->packed;
         local_res20 = CONCAT13(uVar3,(undefined3)local_res20);
         RB_DrawStretchPic(local_b8,rgp.whiteMaterial,ms_drawData.currentX,
-                          ms_drawData.barOffsetY + ms_drawData.currentY,fVar17,ms_drawData.barHeight
-                          ,fVar15,fVar15,fVar16,fVar16,local_res20,GFX_PRIM_STATS_DEBUG);
-        uVar7 = 0;
-        fVar14 = ms_drawData.currentY;
+                          ms_drawData.barOffsetY + ms_drawData.currentY,fVar12,ms_drawData.barHeight
+                          ,fVar11,fVar11,s1,s1,local_res20,GFX_PRIM_STATS_DEBUG);
+        uVar5 = 0;
+        fVar10 = ms_drawData.currentY;
         if (ms_drawData.desiredDepth != 0) {
           do {
-            local_b8[0].source = param_1->source;
-            local_b8[0].state = param_1->state;
-            fVar14 = fVar14 + ms_drawData.rowHeight;
+            local_b8[0].source = gfxContext->source;
+            local_b8[0].state = gfxContext->state;
+            fVar10 = fVar10 + ms_drawData.rowHeight;
             RB_DrawStretchPic(local_b8,rgp.whiteMaterial,ms_drawData.anchorX,
-                              fVar14 + ms_drawData.backBarGap,ms_drawData.width,
-                              ms_drawData.backBarHeight,fVar15,fVar15,fVar16,fVar16,
+                              fVar10 + ms_drawData.backBarGap,ms_drawData.width,
+                              ms_drawData.backBarHeight,fVar11,fVar11,s1,s1,
                               (this->m_barBackColor).packed,GFX_PRIM_STATS_DEBUG);
-            GVar5 = GPU_TIMER_FRAME;
-            pauVar8 = ms_drawData.childTime + uVar7;
-            fVar13 = ms_drawData.currentX;
+            timerId = GPU_TIMER_FRAME;
+            pauVar6 = ms_drawData.childTime + uVar5;
+            x = ms_drawData.currentX;
             do {
-              if ((*pauVar8)[0] != 0) {
-                fVar12 = (float)(*pauVar8)[0] * ms_drawData.pixelsPerUS;
-                pGVar2 = R_GPU_TimerGetColor(GVar5);
-                local_b8[0].source = param_1->source;
-                local_b8[0].state = param_1->state;
+              if ((*pauVar6)[0] != 0) {
+                w = (float)(*pauVar6)[0] * ms_drawData.pixelsPerUS;
+                pGVar2 = R_GPU_TimerGetColor(timerId);
+                local_b8[0].source = gfxContext->source;
+                local_b8[0].state = gfxContext->state;
                 uVar3 = (undefined1)((uint)ms_opacity * 3);
                 if (0xff < (uint)ms_opacity * 3) {
                   uVar3 = 0xff;
                 }
                 local_res20._0_3_ = (undefined3)pGVar2->packed;
                 local_res20 = CONCAT13(uVar3,(undefined3)local_res20);
-                RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar13,fVar14 + ms_drawData.barOffsetY,
-                                  fVar12,ms_drawData.barHeight,fVar15,fVar15,fVar16,fVar16,
-                                  local_res20,GFX_PRIM_STATS_DEBUG);
-                fVar13 = fVar13 + fVar12;
+                RB_DrawStretchPic(local_b8,rgp.whiteMaterial,x,fVar10 + ms_drawData.barOffsetY,w,
+                                  ms_drawData.barHeight,fVar11,fVar11,s1,s1,local_res20,
+                                  GFX_PRIM_STATS_DEBUG);
+                x = x + w;
               }
-              GVar5 = GVar5 + GPU_TIMER_COMPUTE_CMDS;
-              pauVar8 = (uint (*) [129])(*pauVar8 + 1);
-            } while (GVar5 < GPU_TIMER_COUNT);
-            uVar7 = uVar7 + 1;
+              timerId = timerId + GPU_TIMER_COMPUTE_CMDS;
+              pauVar6 = (uint (*) [129])(*pauVar6 + 1);
+            } while (timerId < GPU_TIMER_COUNT);
+            uVar5 = uVar5 + 1;
             this = local_res8;
             uVar4 = local_res10[0];
-          } while (uVar7 < ms_drawData.desiredDepth);
+          } while (uVar5 < ms_drawData.desiredDepth);
         }
-        ms_drawData.currentX = fVar17 + ms_drawData.currentX;
+        ms_drawData.currentX = fVar12 + ms_drawData.currentX;
       }
       local_res10[0] = uVar4 + 1;
-      uVar9 = (ulonglong)local_res10[0];
-      fVar17 = fVar15;
+      uVar7 = (ulonglong)local_res10[0];
+      fVar12 = fVar11;
     } while (local_res10[0] < this->m_numId);
   }
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   RB_DrawStretchPic(local_b8,rgp.whiteMaterial,ms_drawData.anchorX,
                     ms_drawData.backBarGap + ms_drawData.currentY,ms_drawData.width,
-                    ms_drawData.backBarHeight,fVar15,fVar15,fVar16,fVar16,
-                    (this->m_barBackColor).packed,GFX_PRIM_STATS_DEBUG);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+                    ms_drawData.backBarHeight,fVar11,fVar11,s1,s1,(this->m_barBackColor).packed,
+                    GFX_PRIM_STATS_DEBUG);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   DrawTimingData(this,local_b8,-1,local_res10,(float *)&local_res8);
-  GVar6 = (GfxColor)(this->m_txtColor).packed;
-  if ((iVar11 == 0) && (ms_drawData.showInActive != false)) {
-    GVar6 = (GfxColor)(this->m_txtInactive).packed;
+  color = (GfxColor)(this->m_txtColor).packed;
+  if ((iVar9 == 0) && (ms_drawData.showInActive != false)) {
+    color = (GfxColor)(this->m_txtInactive).packed;
   }
   else {
     if (0x80 < (ulonglong)ms_drawData.currentId) {
@@ -2149,23 +2151,23 @@ GpuTimerView::DrawGrouped(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree
          (local_res8._0_4_ + ms_drawData.avgTime) * 0.5;
     if ((this->m_timerBudgetTotalUS != 0) && ((float)this->m_timerBudgetTotalUS < local_res8._0_4_))
     {
-      GVar6 = (GfxColor)(this->m_txtOverBdgtColor).packed;
+      color = (GfxColor)(this->m_txtOverBdgtColor).packed;
     }
   }
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   ms_drawData.timerLabelDrawn = true;
-  fVar17 = ms_drawData.currentY;
-  fVar15 = ms_drawData.anchorX;
-  RB_DrawText(local_b8,this->m_viewName,ms_drawData.font,fVar16 + ms_drawData.anchorX,
-              ms_drawData.currentY + ms_drawData.textOffsetY + fVar16,
+  fVar12 = ms_drawData.currentY;
+  fVar11 = ms_drawData.anchorX;
+  RB_DrawText(local_b8,this->m_viewName,ms_drawData.font,s1 + ms_drawData.anchorX,
+              ms_drawData.currentY + ms_drawData.textOffsetY + s1,
               (GfxColor)
-              ((((GVar6.packed >> 0x10 & 0xff) >> 2 | (GVar6.packed >> 0x18) << 8) << 8 |
-               (GVar6.packed >> 8 & 0xff) >> 2) << 8 | (GVar6.packed & 0xff) >> 2));
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
-  RB_DrawText(local_b8,this->m_viewName,ms_drawData.font,fVar15,fVar17 + ms_drawData.textOffsetY,
-              GVar6);
+              ((((color.packed >> 0x10 & 0xff) >> 2 | (color.packed >> 0x18) << 8) << 8 |
+               (color.packed >> 8 & 0xff) >> 2) << 8 | (color.packed & 0xff) >> 2));
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
+  RB_DrawText(local_b8,this->m_viewName,ms_drawData.font,fVar11,fVar12 + ms_drawData.textOffsetY,
+              color);
   ms_drawData.currentY = ms_drawData.currentY + ms_drawData.rowHeight;
   return;
 }
@@ -2206,26 +2208,26 @@ GpuTimerView::DrawGrouped(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GpuTimerView::DrawJustified(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree *param_2)
+GpuTimerView::DrawJustified(GpuTimerView *this,GfxCmdBufContext *gfxContext,TimerTree *pTree)
 
 {
   char *pcVar1;
   GfxColor *pGVar2;
   undefined1 uVar3;
   uint uVar4;
-  GPUTimerId GVar5;
-  GfxColor GVar6;
-  uint (*pauVar7) [129];
-  ulonglong uVar8;
+  GPUTimerId timerId;
+  GfxColor GVar5;
+  uint (*pauVar6) [129];
+  ulonglong uVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
+  float s0;
+  float s1;
   float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
   undefined4 local_res8;
   uint local_res10;
   float local_res20 [2];
@@ -2234,25 +2236,25 @@ GpuTimerView::DrawJustified(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTr
   undefined8 uStack_f0;
   GfxCmdBufContext local_e8 [10];
   
-  fVar13 = 1.0;
-  uVar8 = 0;
-  fVar12 = 0.0;
-  fVar16 = 0.0;
+  s1 = 1.0;
+  uVar7 = 0;
+  s0 = 0.0;
+  fVar13 = 0.0;
   local_res10 = 0;
-  fVar15 = ms_drawData.currentY;
-  fVar9 = ms_drawData.currentY + ms_drawData.rowHeight;
+  fVar12 = ms_drawData.currentY;
+  fVar8 = ms_drawData.currentY + ms_drawData.rowHeight;
   if (this->m_numId != 0) {
-    fVar17 = 0.5;
-    fVar13 = 1.0;
-    fVar16 = 0.0;
+    fVar14 = 0.5;
+    s1 = 1.0;
+    fVar13 = 0.0;
     ms_drawData.currentY = ms_drawData.currentY + ms_drawData.rowHeight;
     do {
-      if ((this->m_timerId).m_data.m_size <= uVar8) {
+      if ((this->m_timerId).m_data.m_size <= uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
                            ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      ms_drawData.currentId = (this->m_timerId).m_data.m_buffer[uVar8];
+      ms_drawData.currentId = (this->m_timerId).m_data.m_buffer[uVar7];
       ms_drawData.idFound = false;
       ms_drawData.totalTime = 0;
       if (GPU_TIMER_OVERHEAD < ms_drawData.currentId) {
@@ -2272,49 +2274,49 @@ GpuTimerView::DrawJustified(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTr
       uStack_f0 = 0;
       local_e8[0].source = (GfxCmdBufSourceState *)0x0;
       local_e8[0].state = (GfxCmdBufState *)0x0;
-      TimerTree::WalkSubTree<GpuTimerView_*>(WalkIdTotalTime,local_e8,param_2->m_pRoot,this,0);
-      if (((ms_drawData.totalTime != 0) || (fVar12 < ms_drawData.avgTime)) ||
+      TimerTree::WalkSubTree<GpuTimerView_*>(WalkIdTotalTime,local_e8,pTree->m_pRoot,this,0);
+      if (((ms_drawData.totalTime != 0) || (s0 < ms_drawData.avgTime)) ||
          (ms_drawData.showInActive != false)) {
-        local_e8[0].source = param_1->source;
-        local_e8[0].state = param_1->state;
+        local_e8[0].source = gfxContext->source;
+        local_e8[0].state = gfxContext->state;
         RB_DrawStretchPic(local_e8,rgp.whiteMaterial,ms_drawData.anchorX,
                           ms_drawData.backBarGap + ms_drawData.currentY,ms_drawData.width,
-                          ms_drawData.backBarHeight,fVar12,fVar12,fVar13,fVar13,
-                          (this->m_barBackColor).packed,GFX_PRIM_STATS_DEBUG);
+                          ms_drawData.backBarHeight,s0,s0,s1,s1,(this->m_barBackColor).packed,
+                          GFX_PRIM_STATS_DEBUG);
         if (ms_drawData.idFound == false) {
-          GVar6 = (GfxColor)(this->m_txtInactive).packed;
-          fVar11 = ms_drawData.currentY;
+          GVar5 = (GfxColor)(this->m_txtInactive).packed;
+          fVar10 = ms_drawData.currentY;
           pcVar1 = R_GPU_TimerGetName(ms_drawData.currentId);
-          fVar9 = ms_drawData.idNameIndent + ms_drawData.anchorX;
-          local_e8[0].source = param_1->source;
-          local_e8[0].state = param_1->state;
-          RB_DrawText(local_e8,pcVar1,ms_drawData.font,fVar9 + fVar13,
-                      fVar11 + ms_drawData.textOffsetY + fVar13,
+          fVar8 = ms_drawData.idNameIndent + ms_drawData.anchorX;
+          local_e8[0].source = gfxContext->source;
+          local_e8[0].state = gfxContext->state;
+          RB_DrawText(local_e8,pcVar1,ms_drawData.font,fVar8 + s1,
+                      fVar10 + ms_drawData.textOffsetY + s1,
                       (GfxColor)
-                      ((((GVar6.packed >> 0x10 & 0xff) >> 2 | (GVar6.packed >> 0x18) << 8) << 8 |
-                       (GVar6.packed >> 8 & 0xff) >> 2) << 8 | (GVar6.packed & 0xff) >> 2));
-          local_e8[0].source = param_1->source;
-          local_e8[0].state = param_1->state;
-          RB_DrawText(local_e8,pcVar1,ms_drawData.font,fVar9,fVar11 + ms_drawData.textOffsetY,GVar6)
+                      ((((GVar5.packed >> 0x10 & 0xff) >> 2 | (GVar5.packed >> 0x18) << 8) << 8 |
+                       (GVar5.packed >> 8 & 0xff) >> 2) << 8 | (GVar5.packed & 0xff) >> 2));
+          local_e8[0].source = gfxContext->source;
+          local_e8[0].state = gfxContext->state;
+          RB_DrawText(local_e8,pcVar1,ms_drawData.font,fVar8,fVar10 + ms_drawData.textOffsetY,GVar5)
           ;
           ms_drawData.currentY = ms_drawData.currentY + ms_drawData.rowHeight;
         }
         else {
-          if (this->m_history[this->m_historyIdx].m_data.m_size <= uVar8) {
+          if (this->m_history[this->m_historyIdx].m_data.m_size <= uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",
                                0xa9,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
-          this->m_history[this->m_historyIdx].m_data.m_buffer[uVar8] = ms_drawData.totalTime;
-          fVar9 = (float)ms_drawData.totalTime * ms_drawData.pixelsPerUS;
-          if ((this->m_timerId).m_data.m_size <= uVar8) {
+          this->m_history[this->m_historyIdx].m_data.m_buffer[uVar7] = ms_drawData.totalTime;
+          fVar8 = (float)ms_drawData.totalTime * ms_drawData.pixelsPerUS;
+          if ((this->m_timerId).m_data.m_size <= uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",
                                0xa9,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
-          pGVar2 = R_GPU_TimerGetColor((this->m_timerId).m_data.m_buffer[uVar8]);
-          local_e8[0].source = param_1->source;
-          local_e8[0].state = param_1->state;
+          pGVar2 = R_GPU_TimerGetColor((this->m_timerId).m_data.m_buffer[uVar7]);
+          local_e8[0].source = gfxContext->source;
+          local_e8[0].state = gfxContext->state;
           uVar3 = (undefined1)((uint)ms_opacity * 3);
           if (0xff < (uint)ms_opacity * 3) {
             uVar3 = 0xff;
@@ -2322,114 +2324,113 @@ GpuTimerView::DrawJustified(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTr
           local_res8._0_3_ = (undefined3)pGVar2->packed;
           local_res8 = CONCAT13(uVar3,(undefined3)local_res8);
           RB_DrawStretchPic(local_e8,rgp.whiteMaterial,ms_drawData.currentX,
-                            ms_drawData.barOffsetY + ms_drawData.currentY,fVar9,
-                            ms_drawData.barHeight,fVar12,fVar12,fVar13,fVar13,local_res8,
-                            GFX_PRIM_STATS_DEBUG);
+                            ms_drawData.barOffsetY + ms_drawData.currentY,fVar8,
+                            ms_drawData.barHeight,s0,s0,s1,s1,local_res8,GFX_PRIM_STATS_DEBUG);
           uVar4 = 0;
-          fVar9 = ms_drawData.currentY;
+          fVar8 = ms_drawData.currentY;
           if (ms_drawData.desiredDepth != 0) {
             do {
-              local_e8[0].source = param_1->source;
-              local_e8[0].state = param_1->state;
-              fVar9 = fVar9 + ms_drawData.rowHeight;
+              local_e8[0].source = gfxContext->source;
+              local_e8[0].state = gfxContext->state;
+              fVar8 = fVar8 + ms_drawData.rowHeight;
               RB_DrawStretchPic(local_e8,rgp.whiteMaterial,ms_drawData.anchorX,
-                                fVar9 + ms_drawData.backBarGap,ms_drawData.width,
-                                ms_drawData.backBarHeight,fVar12,fVar12,fVar13,fVar13,
-                                (this->m_barBackColor).packed,GFX_PRIM_STATS_DEBUG);
-              GVar5 = GPU_TIMER_FRAME;
-              pauVar7 = ms_drawData.childTime + uVar4;
-              fVar11 = ms_drawData.currentX;
+                                fVar8 + ms_drawData.backBarGap,ms_drawData.width,
+                                ms_drawData.backBarHeight,s0,s0,s1,s1,(this->m_barBackColor).packed,
+                                GFX_PRIM_STATS_DEBUG);
+              timerId = GPU_TIMER_FRAME;
+              pauVar6 = ms_drawData.childTime + uVar4;
+              fVar10 = ms_drawData.currentX;
               do {
-                if ((*pauVar7)[0] != 0) {
-                  fVar10 = (float)(*pauVar7)[0] * ms_drawData.pixelsPerUS;
-                  pGVar2 = R_GPU_TimerGetColor(GVar5);
-                  local_e8[0].source = param_1->source;
-                  local_e8[0].state = param_1->state;
+                if ((*pauVar6)[0] != 0) {
+                  fVar9 = (float)(*pauVar6)[0] * ms_drawData.pixelsPerUS;
+                  pGVar2 = R_GPU_TimerGetColor(timerId);
+                  local_e8[0].source = gfxContext->source;
+                  local_e8[0].state = gfxContext->state;
                   uVar3 = (undefined1)((uint)ms_opacity * 3);
                   if (0xff < (uint)ms_opacity * 3) {
                     uVar3 = 0xff;
                   }
                   local_res8._0_3_ = (undefined3)pGVar2->packed;
                   local_res8 = CONCAT13(uVar3,(undefined3)local_res8);
-                  RB_DrawStretchPic(local_e8,rgp.whiteMaterial,fVar11,fVar9 + ms_drawData.barOffsetY
-                                    ,fVar10,ms_drawData.barHeight,fVar12,fVar12,fVar13,fVar13,
-                                    local_res8,GFX_PRIM_STATS_DEBUG);
-                  fVar11 = fVar11 + fVar10;
+                  RB_DrawStretchPic(local_e8,rgp.whiteMaterial,fVar10,fVar8 + ms_drawData.barOffsetY
+                                    ,fVar9,ms_drawData.barHeight,s0,s0,s1,s1,local_res8,
+                                    GFX_PRIM_STATS_DEBUG);
+                  fVar10 = fVar10 + fVar9;
                 }
-                GVar5 = GVar5 + GPU_TIMER_COMPUTE_CMDS;
-                pauVar7 = (uint (*) [129])(*pauVar7 + 1);
-              } while (GVar5 < GPU_TIMER_COUNT);
+                timerId = timerId + GPU_TIMER_COMPUTE_CMDS;
+                pauVar6 = (uint (*) [129])(*pauVar6 + 1);
+              } while (timerId < GPU_TIMER_COUNT);
               uVar4 = uVar4 + 1;
             } while (uVar4 < ms_drawData.desiredDepth);
-            uVar8 = (ulonglong)local_res10;
+            uVar7 = (ulonglong)local_res10;
           }
-          local_e8[0].source = param_1->source;
-          local_e8[0].state = param_1->state;
-          DrawTimingData(this,local_e8,(int)uVar8,local_108,local_res20);
+          local_e8[0].source = gfxContext->source;
+          local_e8[0].state = gfxContext->state;
+          DrawTimingData(this,local_e8,(int)uVar7,local_108,local_res20);
           if (0x80 < (ulonglong)ms_drawData.currentId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                                ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
           (this->m_RollingAvgUs).m_data[ms_drawData.currentId] =
-               (local_res20[0] + ms_drawData.avgTime) * fVar17;
-          GVar6 = (GfxColor)(this->m_txtColor).packed;
-          if ((this->m_timerBudget).m_data.m_size <= uVar8) {
+               (local_res20[0] + ms_drawData.avgTime) * fVar14;
+          GVar5 = (GfxColor)(this->m_txtColor).packed;
+          if ((this->m_timerBudget).m_data.m_size <= uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",
                                0xa9,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
-          if ((this->m_timerBudget).m_data.m_buffer[uVar8] != 0) {
-            if ((this->m_timerBudget).m_data.m_size <= uVar8) {
+          if ((this->m_timerBudget).m_data.m_buffer[uVar7] != 0) {
+            if ((this->m_timerBudget).m_data.m_size <= uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",
                                  0xa9,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
             }
-            if ((float)(this->m_timerBudget).m_data.m_buffer[uVar8] < local_res20[0]) {
-              GVar6 = (GfxColor)(this->m_txtOverBdgtColor).packed;
+            if ((float)(this->m_timerBudget).m_data.m_buffer[uVar7] < local_res20[0]) {
+              GVar5 = (GfxColor)(this->m_txtOverBdgtColor).packed;
             }
           }
-          fVar10 = ms_drawData.currentY;
-          fVar14 = local_res20[0];
+          fVar9 = ms_drawData.currentY;
+          fVar11 = local_res20[0];
           pcVar1 = R_GPU_TimerGetName(ms_drawData.currentId);
-          fVar11 = ms_drawData.idNameIndent + ms_drawData.anchorX;
-          local_e8[0].source = param_1->source;
-          local_e8[0].state = param_1->state;
-          RB_DrawText(local_e8,pcVar1,ms_drawData.font,fVar11 + fVar13,
-                      fVar10 + ms_drawData.textOffsetY + fVar13,
+          fVar10 = ms_drawData.idNameIndent + ms_drawData.anchorX;
+          local_e8[0].source = gfxContext->source;
+          local_e8[0].state = gfxContext->state;
+          RB_DrawText(local_e8,pcVar1,ms_drawData.font,fVar10 + s1,
+                      fVar9 + ms_drawData.textOffsetY + s1,
                       (GfxColor)
-                      ((((GVar6.packed >> 0x10 & 0xff) >> 2 | (GVar6.packed >> 0x18) << 8) << 8 |
-                       (GVar6.packed >> 8 & 0xff) >> 2) << 8 | (GVar6.packed & 0xff) >> 2));
-          local_e8[0].source = param_1->source;
-          local_e8[0].state = param_1->state;
-          RB_DrawText(local_e8,pcVar1,ms_drawData.font,fVar11,fVar10 + ms_drawData.textOffsetY,GVar6
-                     );
-          ms_drawData.currentY = fVar9 + ms_drawData.rowHeight;
-          fVar16 = fVar16 + fVar14;
+                      ((((GVar5.packed >> 0x10 & 0xff) >> 2 | (GVar5.packed >> 0x18) << 8) << 8 |
+                       (GVar5.packed >> 8 & 0xff) >> 2) << 8 | (GVar5.packed & 0xff) >> 2));
+          local_e8[0].source = gfxContext->source;
+          local_e8[0].state = gfxContext->state;
+          RB_DrawText(local_e8,pcVar1,ms_drawData.font,fVar10,fVar9 + ms_drawData.textOffsetY,GVar5)
+          ;
+          ms_drawData.currentY = fVar8 + ms_drawData.rowHeight;
+          fVar13 = fVar13 + fVar11;
         }
       }
-      local_res10 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)local_res10;
-      fVar9 = ms_drawData.currentY;
+      local_res10 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)local_res10;
+      fVar8 = ms_drawData.currentY;
     } while (local_res10 < this->m_numId);
   }
-  ms_drawData.currentY = fVar9;
-  GVar6 = (GfxColor)(this->m_txtColor).packed;
-  if ((this->m_timerBudgetTotalUS != 0) && ((float)this->m_timerBudgetTotalUS < fVar16)) {
-    GVar6 = (GfxColor)(this->m_txtOverBdgtColor).packed;
+  ms_drawData.currentY = fVar8;
+  GVar5 = (GfxColor)(this->m_txtColor).packed;
+  if ((this->m_timerBudgetTotalUS != 0) && ((float)this->m_timerBudgetTotalUS < fVar13)) {
+    GVar5 = (GfxColor)(this->m_txtOverBdgtColor).packed;
   }
-  local_e8[0].source = param_1->source;
-  local_e8[0].state = param_1->state;
-  fVar16 = ms_drawData.anchorX;
-  RB_DrawText(local_e8,this->m_viewName,ms_drawData.font,fVar13 + ms_drawData.anchorX,
-              fVar15 + ms_drawData.textOffsetY + fVar13,
+  local_e8[0].source = gfxContext->source;
+  local_e8[0].state = gfxContext->state;
+  fVar13 = ms_drawData.anchorX;
+  RB_DrawText(local_e8,this->m_viewName,ms_drawData.font,s1 + ms_drawData.anchorX,
+              fVar12 + ms_drawData.textOffsetY + s1,
               (GfxColor)
-              ((((GVar6.packed >> 0x10 & 0xff) >> 2 | (GVar6.packed >> 0x18) << 8) << 8 |
-               (GVar6.packed >> 8 & 0xff) >> 2) << 8 | (GVar6.packed & 0xff) >> 2));
-  local_e8[0].source = param_1->source;
-  local_e8[0].state = param_1->state;
-  RB_DrawText(local_e8,this->m_viewName,ms_drawData.font,fVar16,fVar15 + ms_drawData.textOffsetY,
-              GVar6);
+              ((((GVar5.packed >> 0x10 & 0xff) >> 2 | (GVar5.packed >> 0x18) << 8) << 8 |
+               (GVar5.packed >> 8 & 0xff) >> 2) << 8 | (GVar5.packed & 0xff) >> 2));
+  local_e8[0].source = gfxContext->source;
+  local_e8[0].state = gfxContext->state;
+  RB_DrawText(local_e8,this->m_viewName,ms_drawData.font,fVar13,fVar12 + ms_drawData.textOffsetY,
+              GVar5);
   return;
 }
 
@@ -2468,7 +2469,7 @@ GpuTimerView::DrawJustified(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTr
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GpuTimerView::DrawInPlace(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree *param_2)
+GpuTimerView::DrawInPlace(GpuTimerView *this,GfxCmdBufContext *gfxContext,TimerTree *pTree)
 
 {
   char *pcVar1;
@@ -2478,25 +2479,25 @@ GpuTimerView::DrawInPlace(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree
   float fVar5;
   float fVar6;
   float fVar7;
+  float s1;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
+  float s0;
   float local_res8 [2];
   uint local_res10 [2];
   GfxCmdBufContext local_c8 [9];
   
-  fVar8 = 1.0;
+  s1 = 1.0;
   uVar4 = 0;
-  fVar12 = 0.0;
-  fVar9 = 0.0;
-  fVar11 = ms_drawData.currentY;
+  s0 = 0.0;
+  fVar8 = 0.0;
+  fVar10 = ms_drawData.currentY;
   fVar5 = ms_drawData.currentY + ms_drawData.rowHeight;
   if (this->m_numId != 0) {
-    fVar10 = 0.5;
-    fVar8 = 1.0;
-    fVar9 = 0.0;
+    fVar9 = 0.5;
+    s1 = 1.0;
+    fVar8 = 0.0;
     ms_drawData.currentY = ms_drawData.currentY + ms_drawData.rowHeight;
     do {
       if ((this->m_timerId).m_data.m_size <= uVar4) {
@@ -2520,9 +2521,9 @@ GpuTimerView::DrawInPlace(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree
           uVar2 = uVar2 + 1;
         } while (uVar2 < ms_drawData.desiredDepth);
       }
-      local_c8[0].source = param_1->source;
-      local_c8[0].state = param_1->state;
-      TimerTree::WalkSubTree<GpuTimerView_*>(WalkIdDrawTime,local_c8,param_2->m_pRoot,this,0);
+      local_c8[0].source = gfxContext->source;
+      local_c8[0].state = gfxContext->state;
+      TimerTree::WalkSubTree<GpuTimerView_*>(WalkIdDrawTime,local_c8,pTree->m_pRoot,this,0);
       if (this->m_history[this->m_historyIdx].m_data.m_size <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
@@ -2531,32 +2532,32 @@ GpuTimerView::DrawInPlace(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree
       this->m_history[this->m_historyIdx].m_data.m_buffer[uVar4] = ms_drawData.totalTime;
       if (ms_drawData.timerLabelDrawn == false) {
         if ((ms_drawData.idFound == false) && (ms_drawData.showInActive != false)) {
-          local_c8[0].source = param_1->source;
-          local_c8[0].state = param_1->state;
+          local_c8[0].source = gfxContext->source;
+          local_c8[0].state = gfxContext->state;
           RB_DrawStretchPic(local_c8,rgp.whiteMaterial,ms_drawData.anchorX,
                             ms_drawData.backBarGap + ms_drawData.currentY,ms_drawData.width,
-                            ms_drawData.backBarHeight,fVar12,fVar12,fVar8,fVar8,
-                            (this->m_barBackColor).packed,GFX_PRIM_STATS_DEBUG);
+                            ms_drawData.backBarHeight,s0,s0,s1,s1,(this->m_barBackColor).packed,
+                            GFX_PRIM_STATS_DEBUG);
           GVar3 = (GfxColor)(this->m_txtInactive).packed;
           fVar6 = ms_drawData.currentY;
           pcVar1 = R_GPU_TimerGetName(ms_drawData.currentId);
           fVar5 = ms_drawData.idNameIndent + ms_drawData.anchorX;
-          local_c8[0].source = param_1->source;
-          local_c8[0].state = param_1->state;
-          RB_DrawText(local_c8,pcVar1,ms_drawData.font,fVar5 + fVar8,
-                      fVar6 + ms_drawData.textOffsetY + fVar8,
+          local_c8[0].source = gfxContext->source;
+          local_c8[0].state = gfxContext->state;
+          RB_DrawText(local_c8,pcVar1,ms_drawData.font,fVar5 + s1,
+                      fVar6 + ms_drawData.textOffsetY + s1,
                       (GfxColor)
                       ((((GVar3.packed >> 0x10 & 0xff) >> 2 | (GVar3.packed >> 0x18) << 8) << 8 |
                        (GVar3.packed >> 8 & 0xff) >> 2) << 8 | (GVar3.packed & 0xff) >> 2));
-          local_c8[0].source = param_1->source;
-          local_c8[0].state = param_1->state;
+          local_c8[0].source = gfxContext->source;
+          local_c8[0].state = gfxContext->state;
           RB_DrawText(local_c8,pcVar1,ms_drawData.font,fVar5,fVar6 + ms_drawData.textOffsetY,GVar3);
           ms_drawData.currentY = ms_drawData.currentY + ms_drawData.rowHeight;
         }
       }
       else {
-        local_c8[0].source = param_1->source;
-        local_c8[0].state = param_1->state;
+        local_c8[0].source = gfxContext->source;
+        local_c8[0].state = gfxContext->state;
         DrawTimingData(this,local_c8,(int)uVar4,local_res10,local_res8);
         if (0x80 < (ulonglong)ms_drawData.currentId) {
                     /* WARNING: Subroutine does not return */
@@ -2564,7 +2565,7 @@ GpuTimerView::DrawInPlace(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree
                              ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
         (this->m_RollingAvgUs).m_data[ms_drawData.currentId] =
-             (local_res8[0] + ms_drawData.avgTime) * fVar10;
+             (local_res8[0] + ms_drawData.avgTime) * fVar9;
         GVar3 = (GfxColor)(this->m_txtColor).packed;
         if ((this->m_timerBudget).m_data.m_size <= uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -2585,20 +2586,19 @@ GpuTimerView::DrawInPlace(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree
         fVar7 = local_res8[0];
         pcVar1 = R_GPU_TimerGetName(ms_drawData.currentId);
         fVar5 = ms_drawData.idNameIndent + ms_drawData.anchorX;
-        local_c8[0].source = param_1->source;
-        local_c8[0].state = param_1->state;
-        RB_DrawText(local_c8,pcVar1,ms_drawData.font,fVar5 + fVar8,
-                    fVar6 + ms_drawData.textOffsetY + fVar8,
-                    (GfxColor)
-                    ((((GVar3.packed >> 0x10 & 0xff) >> 2 | (GVar3.packed >> 0x18) << 8) << 8 |
-                     (GVar3.packed >> 8 & 0xff) >> 2) << 8 | (GVar3.packed & 0xff) >> 2));
-        local_c8[0].source = param_1->source;
-        local_c8[0].state = param_1->state;
+        local_c8[0].source = gfxContext->source;
+        local_c8[0].state = gfxContext->state;
+        RB_DrawText(local_c8,pcVar1,ms_drawData.font,fVar5 + s1,fVar6 + ms_drawData.textOffsetY + s1
+                    ,(GfxColor)
+                     ((((GVar3.packed >> 0x10 & 0xff) >> 2 | (GVar3.packed >> 0x18) << 8) << 8 |
+                      (GVar3.packed >> 8 & 0xff) >> 2) << 8 | (GVar3.packed & 0xff) >> 2));
+        local_c8[0].source = gfxContext->source;
+        local_c8[0].state = gfxContext->state;
         RB_DrawText(local_c8,pcVar1,ms_drawData.font,fVar5,fVar6 + ms_drawData.textOffsetY,GVar3);
         ms_drawData.timerLabelDrawn = false;
         ms_drawData.currentY =
              (float)(ms_drawData.desiredDepth + 1) * ms_drawData.rowHeight + ms_drawData.currentY;
-        fVar9 = fVar9 + fVar7;
+        fVar8 = fVar8 + fVar7;
       }
       uVar2 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar2;
@@ -2607,20 +2607,20 @@ GpuTimerView::DrawInPlace(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree
   }
   ms_drawData.currentY = fVar5;
   GVar3 = (GfxColor)(this->m_txtColor).packed;
-  if ((this->m_timerBudgetTotalUS != 0) && ((float)this->m_timerBudgetTotalUS < fVar9)) {
+  if ((this->m_timerBudgetTotalUS != 0) && ((float)this->m_timerBudgetTotalUS < fVar8)) {
     GVar3 = (GfxColor)(this->m_txtOverBdgtColor).packed;
   }
-  local_c8[0].source = param_1->source;
-  local_c8[0].state = param_1->state;
-  fVar9 = ms_drawData.anchorX;
-  RB_DrawText(local_c8,this->m_viewName,ms_drawData.font,fVar8 + ms_drawData.anchorX,
-              fVar11 + ms_drawData.textOffsetY + fVar8,
+  local_c8[0].source = gfxContext->source;
+  local_c8[0].state = gfxContext->state;
+  fVar8 = ms_drawData.anchorX;
+  RB_DrawText(local_c8,this->m_viewName,ms_drawData.font,s1 + ms_drawData.anchorX,
+              fVar10 + ms_drawData.textOffsetY + s1,
               (GfxColor)
               ((((GVar3.packed >> 0x10 & 0xff) >> 2 | (GVar3.packed >> 0x18) << 8) << 8 |
                (GVar3.packed >> 8 & 0xff) >> 2) << 8 | (GVar3.packed & 0xff) >> 2));
-  local_c8[0].source = param_1->source;
-  local_c8[0].state = param_1->state;
-  RB_DrawText(local_c8,this->m_viewName,ms_drawData.font,fVar9,fVar11 + ms_drawData.textOffsetY,
+  local_c8[0].source = gfxContext->source;
+  local_c8[0].state = gfxContext->state;
+  RB_DrawText(local_c8,this->m_viewName,ms_drawData.font,fVar8,fVar10 + ms_drawData.textOffsetY,
               GVar3);
   return;
 }
@@ -2648,7 +2648,7 @@ GpuTimerView::DrawInPlace(GpuTimerView *this,GfxCmdBufContext *param_1,TimerTree
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __thiscall GpuTimerView::OutputToText(GpuTimerView *this,TimerTree *param_1)
+void __thiscall GpuTimerView::OutputToText(GpuTimerView *this,TimerTree *pTree)
 
 {
   longlong lVar1;
@@ -2687,7 +2687,7 @@ void __thiscall GpuTimerView::OutputToText(GpuTimerView *this,TimerTree *param_1
                              ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
         uVar3 = TimerTree::GetExclusiveTimeForTimerId
-                          (param_1,(this->m_timerId).m_data.m_buffer[uVar5]);
+                          (pTree,(this->m_timerId).m_data.m_buffer[uVar5]);
         lVar6 = lVar6 + (ulonglong)uVar3;
         uVar3 = (int)uVar5 + 1;
         uVar5 = (ulonglong)uVar3;
@@ -2702,7 +2702,7 @@ void __thiscall GpuTimerView::OutputToText(GpuTimerView *this,TimerTree *param_1
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
                            ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      uVar3 = TimerTree::GetTotalTimeForTimerId(param_1,(this->m_timerId).m_data.m_buffer[uVar5]);
+      uVar3 = TimerTree::GetTotalTimeForTimerId(pTree,(this->m_timerId).m_data.m_buffer[uVar5]);
       lVar6 = lVar6 + (ulonglong)uVar3;
       uVar3 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar3;
@@ -2749,7 +2749,7 @@ void __thiscall GpuTimerView::OutputToText(GpuTimerView *this,TimerTree *param_1
       local_1a8 = 0;
       uStack_1a0 = 0;
       local_198 = (GfxCmdBufContext)ZEXT816(0);
-      TimerTree::WalkSubTree<GpuTimerView_*>(WalkIdTotalTime,&local_198,param_1->m_pRoot,this,0);
+      TimerTree::WalkSubTree<GpuTimerView_*>(WalkIdTotalTime,&local_198,pTree->m_pRoot,this,0);
       if ((ms_drawData.totalTime != 0) || (ms_drawData.showInActive != false)) {
         if (this->m_history[this->m_historyIdx].m_data.m_size <= uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -2837,13 +2837,13 @@ void __cdecl GpuTimerPage::ShutdownPages(void)
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __thiscall GpuTimerPage::Init(GpuTimerPage *this,PageViewConfig *param_1,int param_2)
+void __thiscall GpuTimerPage::Init(GpuTimerPage *this,PageViewConfig *pConfig,int numConfig)
 
 {
   ulonglong uVar1;
   
-  this->m_pCfg = param_1;
-  this->m_numCfg = param_2;
+  this->m_pCfg = pConfig;
+  this->m_numCfg = numConfig;
   uVar1 = (ulonglong)ms_pageIdx;
   ms_pageIdx = ms_pageIdx + 1;
   if (1 < uVar1) {
@@ -2882,35 +2882,35 @@ void __thiscall GpuTimerPage::Init(GpuTimerPage *this,PageViewConfig *param_1,in
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __thiscall
-GpuTimerPage::Draw(GpuTimerPage *this,GfxCmdBufContext *param_1,TimerTree *param_2,vec2_t *param_3,
-                  vec2_t *param_4,bool param_5)
+GpuTimerPage::Draw(GpuTimerPage *this,GfxCmdBufContext *gfxContext,TimerTree *pDrawTree,
+                  vec2_t *pagePos,vec2_t *pageSize,bool avgTimesOnly)
 
 {
   longlong lVar1;
   PageViewConfig *pPVar2;
   undefined1 auVar3 [16];
-  undefined4 uVar4;
-  vec2_t vVar5;
-  int iVar6;
-  int iVar7;
-  undefined1 uVar8;
+  undefined4 txtColor;
+  vec2_t pTree;
+  int iVar4;
+  int iVar5;
+  undefined1 uVar6;
+  uint uVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  uint uVar11;
+  ulonglong uVar10;
+  ulonglong uVar11;
   ulonglong uVar12;
-  ulonglong uVar13;
-  ulonglong uVar14;
-  vec2_t vVar15;
-  undefined1 auVar16 [64];
+  vec2_t vVar13;
+  undefined1 auVar14 [64];
+  float fVar15;
+  float fVar16;
   float fVar17;
-  float fVar18;
+  undefined1 auVar18 [64];
   float fVar19;
-  undefined1 auVar20 [64];
-  float fVar21;
+  float fVar20;
+  undefined1 auVar21 [64];
   float fVar22;
-  undefined1 auVar23 [64];
-  float fVar24;
-  float fVar25;
+  float fVar23;
   undefined1 auStackY_168 [32];
   int local_108 [4];
   GfxCmdBufContext local_f8;
@@ -2923,173 +2923,173 @@ GpuTimerPage::Draw(GpuTimerPage *this,GfxCmdBufContext *param_1,TimerTree *param
   
   local_c0 = __security_cookie ^ (ulonglong)auStackY_168;
   if (0 < this->m_numCfg) {
-    uVar10 = (uint)ms_opacity;
-    uVar11 = (uint)ms_targetOpacity;
+    uVar8 = (uint)ms_opacity;
+    uVar9 = (uint)ms_targetOpacity;
     if (ms_opacity < ms_targetOpacity) {
-      uVar9 = uVar10 + ms_opacityInc;
-      uVar10 = uVar11;
-      if ((int)uVar9 <= (int)uVar11) {
-        uVar10 = uVar9 & 0xff;
+      uVar7 = uVar8 + ms_opacityInc;
+      uVar8 = uVar9;
+      if ((int)uVar7 <= (int)uVar9) {
+        uVar8 = uVar7 & 0xff;
       }
-      ms_opacity = (uchar)uVar10;
+      ms_opacity = (uchar)uVar8;
     }
     else if (ms_targetOpacity < ms_opacity) {
       ms_opacity = ms_targetOpacity;
-      if ((int)uVar11 <= (int)(uVar10 - ms_opacityInc)) {
-        ms_opacity = (uchar)(uVar10 - ms_opacityInc);
+      if ((int)uVar9 <= (int)(uVar8 - ms_opacityInc)) {
+        ms_opacity = (uchar)(uVar8 - ms_opacityInc);
       }
-      uVar10 = (uint)ms_opacity;
+      uVar8 = (uint)ms_opacity;
     }
-    uVar11 = uVar10 * 3;
-    if (0xff < uVar11) {
-      uVar11 = 0xff;
+    uVar9 = uVar8 * 3;
+    if (0xff < uVar9) {
+      uVar9 = 0xff;
     }
-    uVar9 = uVar10 << 0x18;
-    uVar14 = 0;
-    local_e8.v[0] = (float)(uVar11 << 0x18 | 0xffffff);
-    uVar12 = uVar14;
-    uVar13 = uVar14;
+    uVar7 = uVar8 << 0x18;
+    uVar12 = 0;
+    local_e8.v[0] = (float)(uVar9 << 0x18 | 0xffffff);
+    uVar10 = uVar12;
+    uVar11 = uVar12;
     if (0 < this->m_numCfg) {
       while( true ) {
-        lVar1 = *(longlong *)((longlong)&this->m_pCfg->m_pView + uVar12);
-        GpuTimerView::ms_opacity = (uchar)uVar10;
+        lVar1 = *(longlong *)((longlong)&this->m_pCfg->m_pView + uVar10);
+        GpuTimerView::ms_opacity = (uchar)uVar8;
         *(uchar *)(lVar1 + 3) = GpuTimerView::ms_opacity;
-        uVar10 = uVar10 * 3;
-        if (0xff < uVar10) {
-          uVar10 = 0xff;
+        uVar8 = uVar8 * 3;
+        if (0xff < uVar8) {
+          uVar8 = 0xff;
         }
-        uVar11 = (int)uVar13 + 1;
-        uVar8 = (undefined1)uVar10;
-        *(undefined1 *)(lVar1 + 7) = uVar8;
-        *(undefined1 *)(lVar1 + 0xb) = uVar8;
-        *(undefined1 *)(lVar1 + 0xf) = uVar8;
-        if (this->m_numCfg <= (int)uVar11) break;
-        uVar10 = (uint)ms_opacity;
-        uVar12 = uVar12 + 0x18;
-        uVar13 = (ulonglong)uVar11;
+        uVar9 = (int)uVar11 + 1;
+        uVar6 = (undefined1)uVar8;
+        *(undefined1 *)(lVar1 + 7) = uVar6;
+        *(undefined1 *)(lVar1 + 0xb) = uVar6;
+        *(undefined1 *)(lVar1 + 0xf) = uVar6;
+        if (this->m_numCfg <= (int)uVar9) break;
+        uVar8 = (uint)ms_opacity;
+        uVar10 = uVar10 + 0x18;
+        uVar11 = (ulonglong)uVar9;
       }
     }
-    fVar25 = GpuTimerView::ms_drawData.fontWidth * 25.0;
-    fVar21 = 2.0;
-    fVar24 = 4.0;
-    GpuTimerView::ms_avgTimesOnly = param_5;
-    fVar19 = param_3->v[1];
-    auVar16 = ZEXT464((uint)fVar19);
-    fVar18 = param_3->v[0];
-    auVar20 = ZEXT464((uint)fVar18);
-    auVar3 = vmaxss_avx(ZEXT416((uint)((GpuTimerView::ms_drawData.fontWidth * 30.0 + fVar25) * 2.0))
-                        ,ZEXT416((uint)param_4->v[0]));
-    auVar23 = ZEXT1664(auVar3);
-    local_c8.v[0] = fVar18 + 2.0;
-    local_c8.v[1] = fVar19 + 2.0 + GpuTimerView::ms_drawData.fontHeight;
-    iVar6 = -1;
+    fVar23 = GpuTimerView::ms_drawData.fontWidth * 25.0;
+    fVar19 = 2.0;
+    fVar22 = 4.0;
+    GpuTimerView::ms_avgTimesOnly = avgTimesOnly;
+    fVar17 = pagePos->v[1];
+    auVar14 = ZEXT464((uint)fVar17);
+    fVar16 = pagePos->v[0];
+    auVar18 = ZEXT464((uint)fVar16);
+    auVar3 = vmaxss_avx(ZEXT416((uint)((GpuTimerView::ms_drawData.fontWidth * 30.0 + fVar23) * 2.0))
+                        ,ZEXT416((uint)pageSize->v[0]));
+    auVar21 = ZEXT1664(auVar3);
+    local_c8.v[0] = fVar16 + 2.0;
+    local_c8.v[1] = fVar17 + 2.0 + GpuTimerView::ms_drawData.fontHeight;
+    iVar4 = -1;
     local_108[0] = -1;
-    iVar7 = this->m_numCfg;
+    iVar5 = this->m_numCfg;
     local_e0._4_4_ = local_c8.v[1];
     local_e0._0_4_ = local_c8.v[0];
-    fVar17 = auVar3._0_4_ - 4.0;
-    uVar12 = uVar14;
-    uVar13 = uVar14;
-    local_d8 = (vec2_t)param_2;
-    local_d0 = (vec2_t)param_3;
-    if (0 < iVar7) {
+    fVar15 = auVar3._0_4_ - 4.0;
+    uVar10 = uVar12;
+    uVar11 = uVar12;
+    local_d8 = (vec2_t)pDrawTree;
+    local_d0 = (vec2_t)pagePos;
+    if (0 < iVar5) {
       do {
         pPVar2 = this->m_pCfg;
-        if (*(int *)((longlong)&pPVar2->m_column + uVar13) == 0) {
-          local_f8 = *param_1;
-          *(undefined4 *)(*(longlong *)((longlong)&pPVar2->m_pView + uVar13) + 0x10) =
-               *(undefined4 *)((longlong)&pPVar2->m_displayType + uVar13);
+        if (*(int *)((longlong)&pPVar2->m_column + uVar11) == 0) {
+          local_f8 = *gfxContext;
+          *(undefined4 *)(*(longlong *)((longlong)&pPVar2->m_pView + uVar11) + 0x10) =
+               *(undefined4 *)((longlong)&pPVar2->m_displayType + uVar11);
           pPVar2 = this->m_pCfg;
-          GpuTimerView::Draw(*(GpuTimerView **)((longlong)&pPVar2->m_pView + uVar13),&local_f8,
-                             param_2,*(uint *)((longlong)&pPVar2->m_childDepth + uVar13),
-                             (&pPVar2->m_showInActive)[uVar13],(&pPVar2->m_exclusiveTimes)[uVar13],
-                             (vec2_t *)&local_e0,fVar17,&local_c8);
+          GpuTimerView::Draw(*(GpuTimerView **)((longlong)&pPVar2->m_pView + uVar11),&local_f8,
+                             pDrawTree,*(uint *)((longlong)&pPVar2->m_childDepth + uVar11),
+                             (&pPVar2->m_showInActive)[uVar11],(&pPVar2->m_exclusiveTimes)[uVar11],
+                             (vec2_t *)&local_e0,fVar15,&local_c8);
           local_e0._4_4_ = local_c8.v[1];
           local_e0._0_4_ = local_c8.v[0];
-          iVar6 = (int)uVar12;
+          iVar4 = (int)uVar10;
         }
-        fVar18 = auVar20._0_4_;
-        fVar19 = auVar16._0_4_;
-        iVar7 = this->m_numCfg;
-        uVar10 = (int)uVar12 + 1;
-        uVar12 = (ulonglong)uVar10;
-        uVar13 = uVar13 + 0x18;
-      } while ((int)uVar10 < iVar7);
+        fVar16 = auVar18._0_4_;
+        fVar17 = auVar14._0_4_;
+        iVar5 = this->m_numCfg;
+        uVar8 = (int)uVar10 + 1;
+        uVar10 = (ulonglong)uVar8;
+        uVar11 = uVar11 + 0x18;
+      } while ((int)uVar8 < iVar5);
     }
-    vVar15 = local_d0;
-    uVar4 = local_e8.v[0];
-    fVar22 = auVar23._0_4_;
-    fVar17 = (local_c8.v[1] + fVar21) - fVar19;
-    if (-1 < iVar6) {
-      local_f8 = *param_1;
-      DrawFrame(&local_f8,fVar18,fVar19,fVar22,fVar17,fVar25 + GpuTimerView::ms_drawData.anchorX,
-                fVar19 + GpuTimerView::ms_drawData.textOffsetY,GpuTimerView::ms_drawData.font,
-                (GfxColor)(uVar9 | 0xffffff),(GfxColor)local_e8.v[0],GpuTimerView::ms_avgTimesOnly);
-      fVar22 = auVar23._0_4_;
-      iVar7 = this->m_numCfg;
+    vVar13 = local_d0;
+    txtColor = local_e8.v[0];
+    fVar20 = auVar21._0_4_;
+    fVar15 = (local_c8.v[1] + fVar19) - fVar17;
+    if (-1 < iVar4) {
+      local_f8 = *gfxContext;
+      DrawFrame(&local_f8,fVar16,fVar17,fVar20,fVar15,fVar23 + GpuTimerView::ms_drawData.anchorX,
+                fVar17 + GpuTimerView::ms_drawData.textOffsetY,GpuTimerView::ms_drawData.font,
+                (GfxColor)(uVar7 | 0xffffff),(GfxColor)local_e8.v[0],GpuTimerView::ms_avgTimesOnly);
+      fVar20 = auVar21._0_4_;
+      iVar5 = this->m_numCfg;
     }
-    vVar5 = local_d8;
-    fVar18 = fVar17 + *(float *)((longlong)vVar15 + 4);
-    auVar16 = ZEXT464((uint)fVar18);
-    fVar19 = *(float *)vVar15;
-    auVar20 = ZEXT464((uint)fVar19);
-    fVar22 = fVar22 * 0.5;
-    local_e8.v[0] = fVar19 + fVar21;
-    local_e8.v[1] = fVar18 + fVar21 + GpuTimerView::ms_drawData.fontHeight;
+    pTree = local_d8;
+    fVar16 = fVar15 + *(float *)((longlong)vVar13 + 4);
+    auVar14 = ZEXT464((uint)fVar16);
+    fVar17 = *(float *)vVar13;
+    auVar18 = ZEXT464((uint)fVar17);
+    fVar20 = fVar20 * 0.5;
+    local_e8.v[0] = fVar17 + fVar19;
+    local_e8.v[1] = fVar16 + fVar19 + GpuTimerView::ms_drawData.fontHeight;
     local_e0._4_4_ = local_e8.v[1];
     local_e0._0_4_ = local_e8.v[0];
-    fVar24 = fVar22 - fVar24;
-    uVar12 = uVar14;
-    if (0 < iVar7) {
+    fVar22 = fVar20 - fVar22;
+    uVar10 = uVar12;
+    if (0 < iVar5) {
       do {
         pPVar2 = this->m_pCfg;
-        if (*(int *)((longlong)&pPVar2->m_column + uVar14) == 1) {
-          local_f8 = *param_1;
-          *(undefined4 *)(*(longlong *)((longlong)&pPVar2->m_pView + uVar14) + 0x10) =
-               *(undefined4 *)((longlong)&pPVar2->m_displayType + uVar14);
+        if (*(int *)((longlong)&pPVar2->m_column + uVar12) == 1) {
+          local_f8 = *gfxContext;
+          *(undefined4 *)(*(longlong *)((longlong)&pPVar2->m_pView + uVar12) + 0x10) =
+               *(undefined4 *)((longlong)&pPVar2->m_displayType + uVar12);
           pPVar2 = this->m_pCfg;
-          GpuTimerView::Draw(*(GpuTimerView **)((longlong)&pPVar2->m_pView + uVar14),&local_f8,
-                             (TimerTree *)vVar5,*(uint *)((longlong)&pPVar2->m_childDepth + uVar14),
-                             (&pPVar2->m_showInActive)[uVar14],(&pPVar2->m_exclusiveTimes)[uVar14],
-                             (vec2_t *)&local_e0,fVar24,&local_e8);
+          GpuTimerView::Draw(*(GpuTimerView **)((longlong)&pPVar2->m_pView + uVar12),&local_f8,
+                             (TimerTree *)pTree,*(uint *)((longlong)&pPVar2->m_childDepth + uVar12),
+                             (&pPVar2->m_showInActive)[uVar12],(&pPVar2->m_exclusiveTimes)[uVar12],
+                             (vec2_t *)&local_e0,fVar22,&local_e8);
           local_e0._4_4_ = local_e8.v[1];
           local_e0._0_4_ = local_e8.v[0];
-          local_108[0] = (int)uVar12;
+          local_108[0] = (int)uVar10;
         }
-        fVar19 = auVar20._0_4_;
-        fVar18 = auVar16._0_4_;
-        uVar10 = (int)uVar12 + 1;
-        uVar14 = uVar14 + 0x18;
-        vVar15 = local_d0;
-        uVar12 = (ulonglong)uVar10;
-      } while ((int)uVar10 < this->m_numCfg);
+        fVar17 = auVar18._0_4_;
+        fVar16 = auVar14._0_4_;
+        uVar8 = (int)uVar10 + 1;
+        uVar12 = uVar12 + 0x18;
+        vVar13 = local_d0;
+        uVar10 = (ulonglong)uVar8;
+      } while ((int)uVar8 < this->m_numCfg);
     }
     local_d8.v[0] = local_e8.v[0];
     local_d8.v[1] = local_e8.v[1];
     if (-1 < local_108[0]) {
-      local_f8 = *param_1;
-      DrawFrame(&local_f8,fVar19,fVar18,fVar22,(local_e8.v[1] + fVar21) - fVar18,
-                fVar25 + GpuTimerView::ms_drawData.anchorX,
-                fVar18 + GpuTimerView::ms_drawData.textOffsetY,GpuTimerView::ms_drawData.font,
-                (GfxColor)(uVar9 | 0xffffff),(GfxColor)uVar4,GpuTimerView::ms_avgTimesOnly);
+      local_f8 = *gfxContext;
+      DrawFrame(&local_f8,fVar17,fVar16,fVar20,(local_e8.v[1] + fVar19) - fVar16,
+                fVar23 + GpuTimerView::ms_drawData.anchorX,
+                fVar16 + GpuTimerView::ms_drawData.textOffsetY,GpuTimerView::ms_drawData.font,
+                (GfxColor)(uVar7 | 0xffffff),(GfxColor)txtColor,GpuTimerView::ms_avgTimesOnly);
     }
-    fVar17 = fVar17 + *(float *)((longlong)vVar15 + 4);
-    fVar19 = fVar22 + *(float *)vVar15;
-    local_f8.source = param_1->source;
-    local_f8.state = param_1->state;
-    local_d0._4_4_ = fVar17 + fVar21 + GpuTimerView::ms_drawData.fontHeight;
-    local_d0._0_4_ = fVar19 + fVar21;
-    DrawColumn(this,&local_f8,COLUMN_2,(TimerTree *)vVar5,(vec2_t *)&local_d0,fVar24,&local_d8,
+    fVar15 = fVar15 + *(float *)((longlong)vVar13 + 4);
+    fVar17 = fVar20 + *(float *)vVar13;
+    local_f8.source = gfxContext->source;
+    local_f8.state = gfxContext->state;
+    local_d0._4_4_ = fVar15 + fVar19 + GpuTimerView::ms_drawData.fontHeight;
+    local_d0._0_4_ = fVar17 + fVar19;
+    DrawColumn(this,&local_f8,COLUMN_2,(TimerTree *)pTree,(vec2_t *)&local_d0,fVar22,&local_d8,
                local_108);
     if (-1 < local_108[0]) {
-      local_f8.source = param_1->source;
-      local_f8.state = param_1->state;
-      DrawFrame(&local_f8,fVar19,fVar17,fVar22,(fVar21 + local_d8.v[1]) - fVar17,
-                fVar25 + GpuTimerView::ms_drawData.anchorX,
-                fVar17 + GpuTimerView::ms_drawData.textOffsetY,GpuTimerView::ms_drawData.font,
-                (GfxColor)(uVar9 | 0xffffff),(GfxColor)uVar4,GpuTimerView::ms_avgTimesOnly);
+      local_f8.source = gfxContext->source;
+      local_f8.state = gfxContext->state;
+      DrawFrame(&local_f8,fVar17,fVar15,fVar20,(fVar19 + local_d8.v[1]) - fVar15,
+                fVar23 + GpuTimerView::ms_drawData.anchorX,
+                fVar15 + GpuTimerView::ms_drawData.textOffsetY,GpuTimerView::ms_drawData.font,
+                (GfxColor)(uVar7 | 0xffffff),(GfxColor)txtColor,GpuTimerView::ms_avgTimesOnly);
     }
-    local_f8 = *param_1;
+    local_f8 = *gfxContext;
     RB_EndSurfaceIfNeeded(&local_f8);
   }
   return;
@@ -3115,13 +3115,13 @@ GpuTimerPage::Draw(GpuTimerPage *this,GfxCmdBufContext *param_1,TimerTree *param
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __thiscall GpuTimerPage::CalcOnly(GpuTimerPage *this,TimerTree *param_1)
+void __thiscall GpuTimerPage::CalcOnly(GpuTimerPage *this,TimerTree *pDrawTree)
 
 {
   uint *puVar1;
-  GpuTimerView *pGVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  GpuTimerView *userdata;
+  uint uVar2;
+  ulonglong uVar3;
   int local_res18;
   longlong local_res20;
   GfxCmdBufContext local_48;
@@ -3130,53 +3130,53 @@ void __thiscall GpuTimerPage::CalcOnly(GpuTimerPage *this,TimerTree *param_1)
   if (0 < this->m_numCfg) {
     local_res20 = 0;
     do {
-      pGVar2 = *(GpuTimerView **)((longlong)&this->m_pCfg->m_pView + local_res20);
-      memset(pGVar2->m_history[pGVar2->m_historyIdx].m_data.m_buffer,0,
-             pGVar2->m_history[pGVar2->m_historyIdx].m_data.m_size << 2);
-      if (0x3f < (ulonglong)pGVar2->m_historyIdx) {
+      userdata = *(GpuTimerView **)((longlong)&this->m_pCfg->m_pView + local_res20);
+      memset(userdata->m_history[userdata->m_historyIdx].m_data.m_buffer,0,
+             userdata->m_history[userdata->m_historyIdx].m_data.m_size << 2);
+      if (0x3f < (ulonglong)userdata->m_historyIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      (pGVar2->m_ViewTotalUs).m_data[pGVar2->m_historyIdx] = 0;
-      if (pGVar2->m_historyIdx == 0) {
-        TimerTree::SortIdArray(param_1,(pGVar2->m_timerId).m_data.m_buffer,pGVar2->m_numId);
+      (userdata->m_ViewTotalUs).m_data[userdata->m_historyIdx] = 0;
+      if (userdata->m_historyIdx == 0) {
+        TimerTree::SortIdArray(pDrawTree,(userdata->m_timerId).m_data.m_buffer,userdata->m_numId);
       }
-      uVar4 = 0;
-      if (pGVar2->m_numId != 0) {
+      uVar3 = 0;
+      if (userdata->m_numId != 0) {
         do {
-          if ((pGVar2->m_timerId).m_data.m_size <= uVar4) {
+          if ((userdata->m_timerId).m_data.m_size <= uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",
                                0xa9,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
-          GpuTimerView::ms_drawData.currentId = (pGVar2->m_timerId).m_data.m_buffer[uVar4];
+          GpuTimerView::ms_drawData.currentId = (userdata->m_timerId).m_data.m_buffer[uVar3];
           GpuTimerView::ms_drawData.totalTime = 0;
           local_48.source = (GfxCmdBufSourceState *)0x0;
           local_48.state = (GfxCmdBufState *)0x0;
           TimerTree::WalkSubTree<GpuTimerView_*>
-                    (GpuTimerView::WalkIdTotalTime,&local_48,param_1->m_pRoot,pGVar2,0);
-          if (pGVar2->m_history[pGVar2->m_historyIdx].m_data.m_size <= uVar4) {
+                    (GpuTimerView::WalkIdTotalTime,&local_48,pDrawTree->m_pRoot,userdata,0);
+          if (userdata->m_history[userdata->m_historyIdx].m_data.m_size <= uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",
                                0xa9,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
-          pGVar2->m_history[pGVar2->m_historyIdx].m_data.m_buffer[uVar4] =
+          userdata->m_history[userdata->m_historyIdx].m_data.m_buffer[uVar3] =
                GpuTimerView::ms_drawData.totalTime;
-          if (0x3f < (ulonglong)pGVar2->m_historyIdx) {
+          if (0x3f < (ulonglong)userdata->m_historyIdx) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                                ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
-          puVar1 = (pGVar2->m_ViewTotalUs).m_data + pGVar2->m_historyIdx;
+          puVar1 = (userdata->m_ViewTotalUs).m_data + userdata->m_historyIdx;
           *puVar1 = *puVar1 + GpuTimerView::ms_drawData.totalTime;
-          uVar3 = (int)uVar4 + 1;
-          uVar4 = (ulonglong)uVar3;
-        } while (uVar3 < pGVar2->m_numId);
+          uVar2 = (int)uVar3 + 1;
+          uVar3 = (ulonglong)uVar2;
+        } while (uVar2 < userdata->m_numId);
       }
       local_res18 = local_res18 + 1;
       local_res20 = local_res20 + 0x18;
-      pGVar2->m_historyIdx = pGVar2->m_historyIdx + 1 & 0x3f;
+      userdata->m_historyIdx = userdata->m_historyIdx + 1 & 0x3f;
     } while (local_res18 < this->m_numCfg);
   }
   return;
@@ -3202,7 +3202,8 @@ void __thiscall GpuTimerPage::CalcOnly(GpuTimerPage *this,TimerTree *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __thiscall GpuTimerPage::OutputToText(GpuTimerPage *this,TimerTree *param_1,int param_2)
+void __thiscall
+GpuTimerPage::OutputToText(GpuTimerPage *this,TimerTree *pDrawTree,int numViewTotalOnly)
 
 {
   PageViewConfig *pPVar1;
@@ -3210,18 +3211,18 @@ void __thiscall GpuTimerPage::OutputToText(GpuTimerPage *this,TimerTree *param_1
   ulonglong uVar3;
   uint uVar4;
   ulonglong uVar5;
-  float fVar6;
+  float width;
   undefined1 auStackY_b8 [32];
   GfxCmdBufContext local_58;
   vec2_t local_48;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar5 = (ulonglong)param_2;
-  fVar6 = 100.0;
+  uVar5 = (ulonglong)numViewTotalOnly;
+  width = 100.0;
   local_48.v[0] = 0.0;
   local_48.v[1] = 0.0;
-  if (0 < param_2) {
+  if (0 < numViewTotalOnly) {
     lVar2 = 0;
     uVar3 = uVar5;
     do {
@@ -3229,25 +3230,25 @@ void __thiscall GpuTimerPage::OutputToText(GpuTimerPage *this,TimerTree *param_1
       pPVar1 = this->m_pCfg;
       local_58.source = (GfxCmdBufSourceState *)0x0;
       local_58.state = (GfxCmdBufState *)0x0;
-      GpuTimerView::Draw(*(GpuTimerView **)((longlong)&pPVar1->m_pView + lVar2),&local_58,param_1,0,
-                         (&pPVar1->m_showInActive)[lVar2],(&pPVar1->m_exclusiveTimes)[lVar2],
-                         &local_48,fVar6,&local_48);
+      GpuTimerView::Draw(*(GpuTimerView **)((longlong)&pPVar1->m_pView + lVar2),&local_58,pDrawTree,
+                         0,(&pPVar1->m_showInActive)[lVar2],(&pPVar1->m_exclusiveTimes)[lVar2],
+                         &local_48,width,&local_48);
       *(undefined4 *)(*(longlong *)((longlong)&this->m_pCfg->m_pView + lVar2) + 0x10) =
            *(undefined4 *)((longlong)&this->m_pCfg->m_displayType + lVar2);
       uVar3 = uVar3 - 1;
       lVar2 = lVar2 + 0x18;
     } while (uVar3 != 0);
   }
-  if (param_2 < this->m_numCfg) {
+  if (numViewTotalOnly < this->m_numCfg) {
     lVar2 = uVar5 * 0x18;
     do {
       *(undefined4 *)(*(longlong *)((longlong)&this->m_pCfg->m_pView + lVar2) + 0x10) = 4;
       pPVar1 = this->m_pCfg;
       local_58.source = (GfxCmdBufSourceState *)0x0;
       local_58.state = (GfxCmdBufState *)0x0;
-      GpuTimerView::Draw(*(GpuTimerView **)((longlong)&pPVar1->m_pView + lVar2),&local_58,param_1,0,
-                         (&pPVar1->m_showInActive)[lVar2],(&pPVar1->m_exclusiveTimes)[lVar2],
-                         &local_48,fVar6,&local_48);
+      GpuTimerView::Draw(*(GpuTimerView **)((longlong)&pPVar1->m_pView + lVar2),&local_58,pDrawTree,
+                         0,(&pPVar1->m_showInActive)[lVar2],(&pPVar1->m_exclusiveTimes)[lVar2],
+                         &local_48,width,&local_48);
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
       *(undefined4 *)(*(longlong *)((longlong)&this->m_pCfg->m_pView + lVar2) + 0x10) =
@@ -3262,10 +3263,10 @@ void __thiscall GpuTimerPage::OutputToText(GpuTimerPage *this,TimerTree *param_1
 // 142119070  SetOpacity  (gfx_d3d/r_gpu_timer_view.cpp:1720)
 // global ms_targetOpacity 147fd3392 HighGlobal uchar (1)
 
-void __cdecl GpuTimerPage::SetOpacity(uchar param_1)
+void __cdecl GpuTimerPage::SetOpacity(uchar opacity)
 
 {
-  ms_targetOpacity = param_1;
+  ms_targetOpacity = opacity;
   return;
 }
 
@@ -3304,8 +3305,8 @@ void __thiscall GpuTimerPage::Shutdown(GpuTimerPage *this)
 
 void __thiscall
 GpuTimerPage::DrawColumn
-          (GpuTimerPage *this,GfxCmdBufContext *param_1,eCOLUMN param_2,TimerTree *param_3,
-          vec2_t *param_4,float param_5,vec2_t *param_6,int *param_7)
+          (GpuTimerPage *this,GfxCmdBufContext *gfxContext,eCOLUMN column,TimerTree *pDrawTree,
+          vec2_t *pos,float width,vec2_t *outPos,int *rOutIdx)
 
 {
   PageViewConfig *pPVar1;
@@ -3321,23 +3322,23 @@ GpuTimerPage::DrawColumn
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
   iVar4 = 0;
   iVar2 = -1;
-  local_68.v[0] = param_4->v[0];
-  local_68.v[1] = param_4->v[1];
-  local_60 = *param_4;
+  local_68.v[0] = pos->v[0];
+  local_68.v[1] = pos->v[1];
+  local_60 = *pos;
   if (0 < this->m_numCfg) {
     lVar3 = 0;
     iVar2 = -1;
     do {
       pPVar1 = this->m_pCfg;
-      if (*(eCOLUMN *)((longlong)&pPVar1->m_column + lVar3) == param_2) {
-        local_78 = *param_1;
+      if (*(eCOLUMN *)((longlong)&pPVar1->m_column + lVar3) == column) {
+        local_78 = *gfxContext;
         *(undefined4 *)(*(longlong *)((longlong)&pPVar1->m_pView + lVar3) + 0x10) =
              *(undefined4 *)((longlong)&pPVar1->m_displayType + lVar3);
         pPVar1 = this->m_pCfg;
-        GpuTimerView::Draw(*(GpuTimerView **)((longlong)&pPVar1->m_pView + lVar3),&local_78,param_3,
-                           *(uint *)((longlong)&pPVar1->m_childDepth + lVar3),
+        GpuTimerView::Draw(*(GpuTimerView **)((longlong)&pPVar1->m_pView + lVar3),&local_78,
+                           pDrawTree,*(uint *)((longlong)&pPVar1->m_childDepth + lVar3),
                            (&pPVar1->m_showInActive)[lVar3],(&pPVar1->m_exclusiveTimes)[lVar3],
-                           &local_60,param_5,&local_68);
+                           &local_60,width,&local_68);
         local_60.v[1] = local_68.v[1];
         local_60.v[0] = local_68.v[0];
         iVar2 = iVar4;
@@ -3346,9 +3347,9 @@ GpuTimerPage::DrawColumn
       lVar3 = lVar3 + 0x18;
     } while (iVar4 < this->m_numCfg);
   }
-  param_6->v[0] = local_68.v[0];
-  param_6->v[1] = local_68.v[1];
-  *param_7 = iVar2;
+  outPos->v[0] = local_68.v[0];
+  outPos->v[1] = local_68.v[1];
+  *rOutIdx = iVar2;
   return;
 }
 

@@ -4,105 +4,105 @@
 
 void __thiscall
 hknpMinMaxQuadTree::init
-          (hknpMinMaxQuadTree *this,int param_1,int param_2,hkSimdFloat32 *param_3,
-          hkSimdFloat32 *param_4)
+          (hknpMinMaxQuadTree *this,int sizeX,int sizeZ,hkSimdFloat32 *minHeight,
+          hkSimdFloat32 *maxHeight)
 
 {
   undefined8 *puVar1;
-  void *pvVar2;
-  undefined1 auVar3 [16];
-  uint uVar4;
-  ulong64 uVar5;
-  int iVar6;
-  uint uVar7;
+  void *array;
+  undefined1 auVar2 [16];
+  uint numElem;
+  ulong64 uVar3;
+  int iVar4;
+  uint uVar5;
+  uint uVar6;
+  hkMemoryAllocator *phVar7;
   uint uVar8;
-  hkMemoryAllocator *phVar9;
+  longlong lVar9;
   uint uVar10;
-  longlong lVar11;
-  uint uVar12;
-  uint *puVar13;
-  ulonglong uVar14;
-  float fVar15;
+  uint *puVar11;
+  ulonglong uVar12;
+  float fVar13;
   
-  iVar6 = *(int *)&(this->m_coarseTreeData).field_0x8 + -1;
-  lVar11 = (longlong)iVar6;
-  if (-1 < iVar6) {
-    puVar13 = (uint *)(*(longlong *)&this->m_coarseTreeData + 0xc + lVar11 * 0x18);
+  iVar4 = *(int *)&(this->m_coarseTreeData).field_0x8 + -1;
+  lVar9 = (longlong)iVar4;
+  if (-1 < iVar4) {
+    puVar11 = (uint *)(*(longlong *)&this->m_coarseTreeData + 0xc + lVar9 * 0x18);
     do {
-      phVar9 = hkMemHeapAllocator();
-      puVar13[-1] = 0;
-      if (-1 < (int)*puVar13) {
-        hkMemoryAllocator::bufFree2(phVar9,*(void **)(puVar13 + -3),4,*puVar13 & 0x3fffffff);
+      phVar7 = hkMemHeapAllocator();
+      puVar11[-1] = 0;
+      if (-1 < (int)*puVar11) {
+        hkMemoryAllocator::bufFree2(phVar7,*(void **)(puVar11 + -3),4,*puVar11 & 0x3fffffff);
       }
-      puVar13[-3] = 0;
-      puVar13[-2] = 0;
-      *puVar13 = 0x80000000;
-      puVar13 = puVar13 + -6;
-      lVar11 = lVar11 + -1;
-    } while (-1 < lVar11);
+      puVar11[-3] = 0;
+      puVar11[-2] = 0;
+      *puVar11 = 0x80000000;
+      puVar11 = puVar11 + -6;
+      lVar9 = lVar9 + -1;
+    } while (-1 < lVar9);
   }
   *(undefined4 *)&(this->m_coarseTreeData).field_0x8 = 0;
-  uVar12 = 1;
-  uVar7 = param_1 / 2;
-  uVar8 = param_2 / 2;
-  auVar3 = vpmaxsd_avx(ZEXT416(uVar7),ZEXT416(uVar8));
-  for (uVar10 = auVar3._0_4_ - 1; uVar10 != 0; uVar10 = uVar10 >> 1) {
-    uVar12 = uVar12 + 1;
+  uVar10 = 1;
+  uVar5 = sizeX / 2;
+  uVar6 = sizeZ / 2;
+  auVar2 = vpmaxsd_avx(ZEXT416(uVar5),ZEXT416(uVar6));
+  for (uVar8 = auVar2._0_4_ - 1; uVar8 != 0; uVar8 = uVar8 >> 1) {
+    uVar10 = uVar10 + 1;
   }
-  phVar9 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_coarseTreeData).field_0xc & 0x3fffffff) < (int)uVar12) {
-    hkArrayUtil::_reserve(phVar9,this,uVar12,0x18);
+  phVar7 = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_coarseTreeData).field_0xc & 0x3fffffff) < (int)uVar10) {
+    hkArrayUtil::_reserve(phVar7,this,uVar10,0x18);
   }
-  if (0 < (int)uVar12) {
-    uVar14 = (ulonglong)uVar12;
+  if (0 < (int)uVar10) {
+    uVar12 = (ulonglong)uVar10;
     do {
-      phVar9 = hkMemHeapAllocator();
-      uVar10 = *(uint *)&(this->m_coarseTreeData).field_0x8;
-      if (uVar10 == (*(uint *)&(this->m_coarseTreeData).field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar9,this,0x18);
-        uVar10 = *(uint *)&(this->m_coarseTreeData).field_0x8;
+      phVar7 = hkMemHeapAllocator();
+      uVar8 = *(uint *)&(this->m_coarseTreeData).field_0x8;
+      if (uVar8 == (*(uint *)&(this->m_coarseTreeData).field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar7,this,0x18);
+        uVar8 = *(uint *)&(this->m_coarseTreeData).field_0x8;
       }
-      lVar11 = *(longlong *)&this->m_coarseTreeData;
-      puVar1 = (undefined8 *)(lVar11 + (longlong)(int)uVar10 * 0x18);
+      lVar9 = *(longlong *)&this->m_coarseTreeData;
+      puVar1 = (undefined8 *)(lVar9 + (longlong)(int)uVar8 * 0x18);
       if (puVar1 != (undefined8 *)0x0) {
         *puVar1 = 0;
         *(undefined4 *)(puVar1 + 1) = 0;
         *(undefined4 *)((longlong)puVar1 + 0xc) = 0x80000000;
-        uVar10 = *(uint *)&(this->m_coarseTreeData).field_0x8;
-        lVar11 = *(longlong *)&this->m_coarseTreeData;
+        uVar8 = *(uint *)&(this->m_coarseTreeData).field_0x8;
+        lVar9 = *(longlong *)&this->m_coarseTreeData;
       }
-      pvVar2 = (void *)(lVar11 + (longlong)(int)uVar10 * 0x18);
-      uVar12 = uVar7 * uVar8 * 4;
-      *(uint *)&(this->m_coarseTreeData).field_0x8 = uVar10 + 1;
-      *(short *)((longlong)pvVar2 + 0x10) = (short)uVar7;
-      *(short *)((longlong)pvVar2 + 0x12) = (short)uVar8;
-      phVar9 = hkMemHeapAllocator();
-      uVar10 = *(uint *)((longlong)pvVar2 + 0xc) & 0x3fffffff;
-      if ((int)uVar10 < (int)uVar12) {
-        uVar10 = uVar10 * 2;
-        if (0x3ffffffe < uVar10) {
-          uVar10 = 0x3ffffffe;
+      array = (void *)(lVar9 + (longlong)(int)uVar8 * 0x18);
+      uVar10 = uVar5 * uVar6 * 4;
+      *(uint *)&(this->m_coarseTreeData).field_0x8 = uVar8 + 1;
+      *(short *)((longlong)array + 0x10) = (short)uVar5;
+      *(short *)((longlong)array + 0x12) = (short)uVar6;
+      phVar7 = hkMemHeapAllocator();
+      uVar8 = *(uint *)((longlong)array + 0xc) & 0x3fffffff;
+      if ((int)uVar8 < (int)uVar10) {
+        uVar8 = uVar8 * 2;
+        if (0x3ffffffe < uVar8) {
+          uVar8 = 0x3ffffffe;
         }
-        uVar4 = uVar12;
-        if ((int)uVar12 < (int)uVar10) {
-          uVar4 = uVar10;
+        numElem = uVar10;
+        if ((int)uVar10 < (int)uVar8) {
+          numElem = uVar8;
         }
-        hkArrayUtil::_reserve(phVar9,pvVar2,uVar4,4);
+        hkArrayUtil::_reserve(phVar7,array,numElem,4);
       }
-      *(uint *)((longlong)pvVar2 + 8) = uVar12;
-      uVar7 = (int)(uVar7 + 1) / 2;
-      uVar8 = (int)(uVar8 + 1) / 2;
-      uVar14 = uVar14 - 1;
-    } while (uVar14 != 0);
+      *(uint *)((longlong)array + 8) = uVar10;
+      uVar5 = (int)(uVar5 + 1) / 2;
+      uVar6 = (int)(uVar6 + 1) / 2;
+      uVar12 = uVar12 - 1;
+    } while (uVar12 != 0);
   }
-  uVar5 = (param_3->m_real).m128_u64[1];
-  (this->m_offset).m_quad.m128_u64[0] = (param_3->m_real).m128_u64[0];
-  (this->m_offset).m_quad.m128_u64[1] = uVar5;
-  auVar3 = vsubps_avx((undefined1  [16])param_4->m_real,(undefined1  [16])param_3->m_real);
-  fVar15 = auVar3._0_4_ * 1.5259022e-05;
-  this->m_multiplier = fVar15;
-  if ((param_3->m_real).m128_f32[0] < (param_4->m_real).m128_f32[0]) {
-    this->m_invMultiplier = 1.0 / fVar15;
+  uVar3 = (minHeight->m_real).m128_u64[1];
+  (this->m_offset).m_quad.m128_u64[0] = (minHeight->m_real).m128_u64[0];
+  (this->m_offset).m_quad.m128_u64[1] = uVar3;
+  auVar2 = vsubps_avx((undefined1  [16])maxHeight->m_real,(undefined1  [16])minHeight->m_real);
+  fVar13 = auVar2._0_4_ * 1.5259022e-05;
+  this->m_multiplier = fVar13;
+  if ((minHeight->m_real).m128_f32[0] < (maxHeight->m_real).m128_f32[0]) {
+    this->m_invMultiplier = 1.0 / fVar13;
     return;
   }
   this->m_invMultiplier = 0.0;
@@ -114,8 +114,7 @@ hknpMinMaxQuadTree::init
 
 void __thiscall
 hknpMinMaxQuadTree::updateRegion
-          (hknpMinMaxQuadTree *this,int param_1,int param_2,int param_3,int param_4,float *param_5,
-          float *param_6)
+          (hknpMinMaxQuadTree *this,int x0,int z0,int x1,int z1,float *newMinOut,float *newMaxOut)
 
 {
   float fVar1;
@@ -155,20 +154,20 @@ hknpMinMaxQuadTree::updateRegion
     lVar19 = 0x18;
     do {
       lVar9 = *(longlong *)&this->m_coarseTreeData;
-      param_1 = param_1 / 2;
-      param_3 = param_3 / 2;
-      param_2 = param_2 / 2;
-      param_4 = param_4 / 2;
-      if (param_1 <= param_3) {
-        iVar23 = param_1 * 8 + 4;
-        iVar16 = param_1 * 2;
-        iVar14 = param_1;
+      x0 = x0 / 2;
+      x1 = x1 / 2;
+      z0 = z0 / 2;
+      z1 = z1 / 2;
+      if (x0 <= x1) {
+        iVar23 = x0 * 8 + 4;
+        iVar16 = x0 * 2;
+        iVar14 = x0;
         do {
-          if (param_2 <= param_4) {
-            iVar12 = param_2 * 2;
-            iVar18 = param_2 * 8;
+          if (z0 <= z1) {
+            iVar12 = z0 * 2;
+            iVar18 = z0 * 8;
             iVar15 = iVar16 + 1;
-            iVar21 = param_2;
+            iVar21 = z0;
             do {
               iVar24 = 0xffff;
               lVar11 = *(longlong *)&this->m_coarseTreeData;
@@ -298,12 +297,12 @@ LAB_14301ead3:
               iVar18 = iVar18 + 8;
               *(uint *)(*(longlong *)(lVar19 + lVar9) + 0xc + lVar11 * 4) =
                    iVar17 << 0x10 | uVar20 & 0xffff;
-            } while (iVar21 <= param_4);
+            } while (iVar21 <= z1);
           }
           iVar14 = iVar14 + 1;
           iVar23 = iVar23 + 8;
           iVar16 = iVar16 + 2;
-        } while (iVar14 <= param_3);
+        } while (iVar14 <= x1);
       }
       iVar23 = *(int *)&(this->m_coarseTreeData).field_0x8;
       local_98 = local_98 + 1;
@@ -353,12 +352,12 @@ LAB_14301ead3:
   auVar26 = vminps_avx(auVar25,auVar26);
   auVar25 = vshufps_avx(auVar26,auVar26,0xb1);
   auVar26 = vminps_avx(auVar26,auVar25);
-  *param_5 = auVar26._0_4_;
+  *newMinOut = auVar26._0_4_;
   auVar26 = vshufps_avx(auVar27,auVar27,0x4e);
   auVar27 = vmaxps_avx(auVar26,auVar27);
   auVar26 = vshufps_avx(auVar27,auVar27,0xb1);
   auVar27 = vmaxps_avx(auVar27,auVar26);
-  *param_6 = auVar27._0_4_;
+  *newMaxOut = auVar27._0_4_;
   return;
 }
 

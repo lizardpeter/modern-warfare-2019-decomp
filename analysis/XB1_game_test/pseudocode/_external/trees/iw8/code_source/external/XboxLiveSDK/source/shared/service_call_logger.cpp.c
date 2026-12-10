@@ -17,12 +17,12 @@ xbox::services::service_call_logger::get_singleton_instance
   service_call_logger *this_00;
   longlong lVar6;
   undefined8 uVar7;
-  service_call_logger *psVar8;
+  service_call_logger *_Px;
   integral_constant<bool,0> local_res8;
   undefined1 local_48 [16];
   shared_ptr<xbox::services::service_call_logger> local_38;
   
-  psVar8 = (service_call_logger *)0x0;
+  _Px = (service_call_logger *)0x0;
   get_xsapi_singleton((shared_ptr<xbox::services::xsapi_singleton> *)local_48,true);
   lVar6 = local_48._0_8_ + 0xd0;
   iVar5 = _Mtx_lock();
@@ -63,13 +63,13 @@ xbox::services::service_call_logger::get_singleton_instance
       *(undefined2 *)&this_00->m_fileLocation = 0;
       this_00->m_isEnabled = false;
       this_00->m_firstWrite = false;
-      system::xbox_live_mutex::xbox_live_mutex(&this_00->m_writeLock);
-      psVar8 = this_00;
+      services::system::xbox_live_mutex::xbox_live_mutex(&this_00->m_writeLock);
+      _Px = this_00;
     }
     local_38 = (shared_ptr<xbox::services::service_call_logger>)0x0;
     local_res8 = SUB81(lVar6,0);
     std::shared_ptr<xbox::services::service_call_logger>::_Setp<xbox::services::service_call_logger>
-              (&local_38,psVar8,local_res8);
+              (&local_38,_Px,local_res8);
     *(undefined8 *)(local_48._0_8_ + 0x460) = local_38._0_8_;
     plVar3 = *(longlong **)(local_48._0_8_ + 0x468);
     *(undefined8 *)(local_48._0_8_ + 0x468) = local_38._8_8_;
@@ -169,7 +169,7 @@ xbox::services::service_call_logger::service_call_logger(service_call_logger *th
   *(undefined2 *)&this->m_fileLocation = 0;
   this->m_isEnabled = false;
   this->m_firstWrite = false;
-  system::xbox_live_mutex::xbox_live_mutex(&this->m_writeLock);
+  services::system::xbox_live_mutex::xbox_live_mutex(&this->m_writeLock);
   return this;
 }
 
@@ -184,10 +184,10 @@ void __thiscall xbox::services::service_call_logger::~service_call_logger(servic
   int iVar3;
   mutex *pmVar4;
   basic_filebuf<char,std::char_traits<char>_> *pbVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong uVar6;
   
-  pmVar4 = system::xbox_live_mutex::get(&this->m_writeLock);
+  pmVar4 = services::system::xbox_live_mutex::get(&this->m_writeLock);
   iVar3 = _Mtx_lock(pmVar4);
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -218,21 +218,21 @@ void __thiscall xbox::services::service_call_logger::~service_call_logger(servic
     }
   }
   _Mtx_destroy_in_situ(&this->m_writeLock);
-  uVar7 = *(ulonglong *)&(this->m_fileLocation).field_0x18;
-  if (7 < uVar7) {
-    lVar2 = uVar7 * 2;
-    uVar7 = lVar2 + 2;
+  uVar6 = *(ulonglong *)&(this->m_fileLocation).field_0x18;
+  if (7 < uVar6) {
+    lVar2 = uVar6 * 2;
+    uVar6 = lVar2 + 2;
     pvVar1 = *(void **)&this->m_fileLocation;
-    pvVar6 = pvVar1;
-    if (0xfff < uVar7) {
-      uVar7 = lVar2 + 0x29;
-      pvVar6 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+    ptr = pvVar1;
+    if (0xfff < uVar6) {
+      uVar6 = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,uVar6);
   }
   *(undefined8 *)&(this->m_fileLocation).field_0x10 = 0;
   *(undefined8 *)&(this->m_fileLocation).field_0x18 = 7;
@@ -265,7 +265,7 @@ void __thiscall xbox::services::service_call_logger::disable(service_call_logger
   mutex *pmVar2;
   basic_filebuf<char,std::char_traits<char>_> *pbVar3;
   
-  pmVar2 = system::xbox_live_mutex::get(&this->m_writeLock);
+  pmVar2 = services::system::xbox_live_mutex::get(&this->m_writeLock);
   iVar1 = _Mtx_lock(pmVar2);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
@@ -308,14 +308,14 @@ bool __thiscall xbox::services::service_call_logger::is_enabled(service_call_log
 void __thiscall
 xbox::services::service_call_logger::log
           (service_call_logger *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *item)
 
 {
   int iVar1;
   mutex *pmVar2;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar3;
-  void *pvVar4;
-  ulonglong uVar5;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *data;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_68 [32];
   undefined8 local_48;
   mutex *local_40;
@@ -326,33 +326,33 @@ xbox::services::service_call_logger::log
   local_48 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
   if (this->m_isEnabled != false) {
-    pmVar2 = system::xbox_live_mutex::get(&this->m_writeLock);
+    pmVar2 = services::system::xbox_live_mutex::get(&this->m_writeLock);
     local_40 = pmVar2;
     iVar1 = _Mtx_lock(pmVar2);
     if (iVar1 != 0) {
       std::_Throw_C_error(iVar1);
     }
     if (this->m_firstWrite != false) {
-      pbVar3 = service_call_logger_data::get_csv_header
-                         ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                           *)local_38);
-      add_data_to_file(this,pbVar3);
+      data = service_call_logger_data::get_csv_header
+                       ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                        local_38);
+      add_data_to_file(this,data);
       if (7 < local_20) {
-        uVar5 = local_20 * 2 + 2;
-        pvVar4 = local_38[0];
-        if (0xfff < uVar5) {
-          uVar5 = local_20 * 2 + 0x29;
-          pvVar4 = *(void **)((longlong)local_38[0] + -8);
-          if (0x1f < (ulonglong)((longlong)local_38[0] + (-8 - (longlong)pvVar4))) {
+        size = local_20 * 2 + 2;
+        ptr = local_38[0];
+        if (0xfff < size) {
+          size = local_20 * 2 + 0x29;
+          ptr = *(void **)((longlong)local_38[0] + -8);
+          if (0x1f < (ulonglong)((longlong)local_38[0] + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar4,uVar5);
+        ::operator_delete(ptr,size);
       }
       this->m_firstWrite = false;
     }
-    add_data_to_file(this,param_1);
+    add_data_to_file(this,item);
     iVar1 = _Mtx_unlock(pmVar2);
     if (iVar1 != 0) {
       std::_Throw_C_error(iVar1);
@@ -417,13 +417,13 @@ void __thiscall xbox::services::service_call_logger::create_log_file(service_cal
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
   logger *this_01;
   bool bVar1;
-  _iobuf *p_Var2;
-  locale *plVar3;
+  _iobuf *_File;
+  locale *_Loc;
   codecvt<char,char,_Mbstatet> *this_02;
-  undefined8 *puVar4;
-  shared_ptr<xbox::services::logger> *psVar5;
-  log_entry *plVar6;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
+  undefined8 *puVar2;
+  shared_ptr<xbox::services::logger> *psVar3;
+  log_entry *plVar4;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
   undefined1 auStack_3d8 [32];
   uint local_3b8;
   uint local_3b0;
@@ -451,19 +451,19 @@ void __thiscall xbox::services::service_call_logger::create_log_file(service_cal
   this_00 = &this->m_fileLocation;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::operator=
             (this_00,local_228);
-  pbVar7 = this_00;
+  pbVar5 = this_00;
   if (7 < *(ulonglong *)&(this->m_fileLocation).field_0x18) {
-    pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this_00;
+    pbVar5 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this_00;
   }
   if ((this->m_fileStream)._Filebuffer._Myfile == (_iobuf *)0x0) {
-    p_Var2 = std::_Fiopen((wchar_t *)pbVar7,10,0x40);
-    if (p_Var2 != (_iobuf *)0x0) {
+    _File = std::_Fiopen((wchar_t *)pbVar5,10,0x40);
+    if (_File != (_iobuf *)0x0) {
       std::basic_filebuf<char,std::char_traits<char>_>::_Init
-                (&(this->m_fileStream)._Filebuffer,(_iobuf *)p_Var2,_Openfl);
-      plVar3 = std::basic_streambuf<char,std::char_traits<char>_>::getloc
-                         ((basic_streambuf<char,std::char_traits<char>_> *)
-                          &(this->m_fileStream)._Filebuffer,(locale *)local_388);
-      this_02 = std::use_facet<std::codecvt<char,char,_Mbstatet>_>(plVar3);
+                (&(this->m_fileStream)._Filebuffer,(_iobuf *)_File,_Openfl);
+      _Loc = std::basic_streambuf<char,std::char_traits<char>_>::getloc
+                       ((basic_streambuf<char,std::char_traits<char>_> *)
+                        &(this->m_fileStream)._Filebuffer,(locale *)local_388);
+      this_02 = std::use_facet<std::codecvt<char,char,_Mbstatet>_>(_Loc);
       bVar1 = std::codecvt_base::always_noconv((codecvt_base *)this_02);
       if (bVar1) {
         (this->m_fileStream)._Filebuffer._Pcvt = (codecvt<char,char,_Mbstatet> *)0x0;
@@ -475,9 +475,9 @@ void __thiscall xbox::services::service_call_logger::create_log_file(service_cal
                    &(this->m_fileStream)._Filebuffer);
       }
       if ((_Locimp *)local_388._8_8_ != (_Locimp *)0x0) {
-        puVar4 = (undefined8 *)(**(code **)(*(longlong *)local_388._8_8_ + 0x10))();
-        if (puVar4 != (undefined8 *)0x0) {
-          (**(code **)*puVar4)(puVar4);
+        puVar2 = (undefined8 *)(**(code **)(*(longlong *)local_388._8_8_ + 0x10))();
+        if (puVar2 != (undefined8 *)0x0) {
+          (**(code **)*puVar2)(puVar2);
         }
       }
       std::basic_ios<char,std::char_traits<char>_>::clear
@@ -493,22 +493,22 @@ void __thiscall xbox::services::service_call_logger::create_log_file(service_cal
              false);
 LAB_1433c949b:
   if ((this->m_fileStream)._Filebuffer._Myfile == (_iobuf *)0x0) {
-    psVar5 = logger::get_logger();
-    if (*(longlong *)psVar5 != 0) {
+    psVar3 = logger::get_logger();
+    if (*(longlong *)psVar3 != 0) {
       local_378 = 0;
       local_370 = 0xf;
       local_388[0] = 0;
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
                 ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_388,"");
-      plVar6 = log_entry::log_entry
+      plVar4 = log_entry::log_entry
                          (&local_348,error,
                           (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
                           local_388);
-      psVar5 = logger::get_logger();
-      this_01 = *(logger **)psVar5;
-      plVar6 = log_entry::operator<<(plVar6,"WriteFile failed. Path: ");
-      plVar6 = log_entry::operator<<(plVar6,this_00);
-      logger::operator+=(this_01,plVar6);
+      psVar3 = logger::get_logger();
+      this_01 = *(logger **)psVar3;
+      plVar4 = log_entry::operator<<(plVar4,"WriteFile failed. Path: ");
+      plVar4 = log_entry::operator<<(plVar4,this_00);
+      logger::operator+=(this_01,plVar4);
       log_entry::~log_entry(&local_348);
     }
   }
@@ -524,7 +524,7 @@ LAB_1433c949b:
 void __thiscall
 xbox::services::service_call_logger::add_data_to_file
           (service_call_logger *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *data)
 
 {
   undefined1 *puVar1;
@@ -553,22 +553,22 @@ xbox::services::service_call_logger::add_data_to_file
   
   local_1a8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_1f8;
-  bVar10 = 7 < *(ulonglong *)&param_1->field_0x18;
-  pbVar7 = param_1;
+  bVar10 = 7 < *(ulonglong *)&data->field_0x18;
+  pbVar7 = data;
   if (bVar10) {
-    pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+    pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)data;
   }
-  lVar2 = *(longlong *)&param_1->field_0x10;
+  lVar2 = *(longlong *)&data->field_0x10;
   if (bVar10) {
-    param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+    data = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)data;
   }
   local_180._16_8_ = 0;
   local_180._24_8_ = 0xf;
   local_180._0_1_ = 0;
   std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::reserve
-            (&local_180,(longlong)(&pbVar7->field_0x0 + lVar2 * 2) - (longlong)param_1 >> 1);
+            (&local_180,(longlong)(&pbVar7->field_0x0 + lVar2 * 2) - (longlong)data >> 1);
   std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Construct<wchar_t_const_*>
-            (&local_180,(wchar_t *)param_1,(wchar_t *)(&pbVar7->field_0x0 + lVar2 * 2),local_1d8);
+            (&local_180,(wchar_t *)data,(wchar_t *)(&pbVar7->field_0x0 + lVar2 * 2),local_1d8);
   if ((this->m_fileStream)._Filebuffer._Myfile == (_iobuf *)0x0) {
     psVar4 = logger::get_logger();
     if (*(longlong *)psVar4 != 0) {
@@ -681,8 +681,8 @@ std::_Ref_count<xbox::services::service_call_logger>::_Delete_this
 void __cdecl
 std::
 _Enable_shared_from_this1<xbox::services::service_call_logger,xbox::services::service_call_logger>
-          (shared_ptr<xbox::services::service_call_logger> *param_1,service_call_logger *param_2,
-          integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::service_call_logger> *__formal,service_call_logger *__formal_2
+          ,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -694,7 +694,7 @@ _Enable_shared_from_this1<xbox::services::service_call_logger,xbox::services::se
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::service_call_logger,xbox::services::service_call_logger>
-          (shared_ptr<xbox::services::service_call_logger> *param_1,service_call_logger *param_2)
+          (shared_ptr<xbox::services::service_call_logger> *_This,service_call_logger *_Ptr)
 
 {
   return;
@@ -728,8 +728,8 @@ std::basic_ofstream<char,std::char_traits<char>_>::~basic_ofstream<char,std::cha
 
 void __thiscall
 std::shared_ptr<xbox::services::service_call_logger>::_Setp<xbox::services::service_call_logger>
-          (shared_ptr<xbox::services::service_call_logger> *this,service_call_logger *param_1,
-          integral_constant<bool,0> param_2)
+          (shared_ptr<xbox::services::service_call_logger> *this,service_call_logger *_Px,
+          integral_constant<bool,0> __formal)
 
 {
   undefined8 *puVar1;
@@ -739,9 +739,9 @@ std::shared_ptr<xbox::services::service_call_logger>::_Setp<xbox::services::serv
     *(undefined4 *)(puVar1 + 1) = 1;
     *(undefined4 *)((longlong)puVar1 + 0xc) = 1;
     *puVar1 = _Ref_count<xbox::services::service_call_logger>::vftable;
-    puVar1[2] = param_1;
+    puVar1[2] = _Px;
   }
-  *(service_call_logger **)this = param_1;
+  *(service_call_logger **)this = _Px;
   *(undefined8 **)&this->field_0x8 = puVar1;
   return;
 }
@@ -766,10 +766,10 @@ void `std::shared_ptr<xbox::services::service_call_logger>::
 
 bool __cdecl
 std::operator==<xbox::services::service_call_logger>
-          (shared_ptr<xbox::services::service_call_logger> *param_1,void *param_2)
+          (shared_ptr<xbox::services::service_call_logger> *_Left,void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 
@@ -777,16 +777,16 @@ std::operator==<xbox::services::service_call_logger>
 
 void __thiscall
 std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Construct<wchar_t_const_*>
-          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *this,wchar_t *param_1,
-          wchar_t *param_2,input_iterator_tag param_3)
+          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *this,wchar_t *_First,
+          wchar_t *_Last,input_iterator_tag __formal)
 
 {
   ulonglong uVar1;
   wchar_t wVar2;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
   
-  while (param_1 != param_2) {
-    wVar2 = *param_1;
+  while (_First != _Last) {
+    wVar2 = *_First;
     uVar1 = *(ulonglong *)&this->field_0x10;
     if (uVar1 < *(ulonglong *)&this->field_0x18) {
       *(ulonglong *)&this->field_0x10 = uVar1 + 1;
@@ -796,12 +796,12 @@ std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Construct
       }
       (&pbVar3->field_0x0)[uVar1] = (char)wVar2;
       (&pbVar3->field_0x1)[uVar1] = 0;
-      param_1 = param_1 + 1;
+      _First = _First + 1;
     }
     else {
       _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
                 (this,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,(char)wVar2);
-      param_1 = param_1 + 1;
+      _First = _First + 1;
     }
   }
   return;
@@ -826,7 +826,7 @@ void `std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
 basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> * __thiscall
 std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::operator=
           (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this,
-          wchar_t *param_1)
+          wchar_t *_Ptr)
 
 {
   ulonglong uVar1;
@@ -835,46 +835,46 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::o
   longlong lVar4;
   wchar_t *_Dst;
   ulonglong uVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong uVar6;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Dst_00;
-  ulonglong uVar8;
+  ulonglong uVar7;
   
-  uVar7 = 0xffffffffffffffff;
+  uVar6 = 0xffffffffffffffff;
   do {
-    uVar8 = uVar7;
-    uVar7 = uVar8 + 1;
-  } while (param_1[uVar7] != L'\0');
+    uVar7 = uVar6;
+    uVar6 = uVar7 + 1;
+  } while (_Ptr[uVar6] != L'\0');
   uVar2 = *(ulonglong *)&this->field_0x18;
-  if (uVar2 < uVar7) {
-    if (0x7ffffffffffffffe < uVar7) {
+  if (uVar2 < uVar6) {
+    if (0x7ffffffffffffffe < uVar6) {
                     /* WARNING: Subroutine does not return */
       _Xlen();
     }
-    uVar5 = uVar7 | 7;
-    uVar8 = 0x7ffffffffffffffe;
+    uVar5 = uVar6 | 7;
+    uVar7 = 0x7ffffffffffffffe;
     if (((uVar5 < 0x7fffffffffffffff) && (uVar2 <= 0x7ffffffffffffffe - (uVar2 >> 1))) &&
-       (uVar1 = (uVar2 >> 1) + uVar2, uVar8 = uVar5, uVar5 < uVar1)) {
-      uVar8 = uVar1;
+       (uVar1 = (uVar2 >> 1) + uVar2, uVar7 = uVar5, uVar5 < uVar1)) {
+      uVar7 = uVar1;
     }
-    _Dst = allocator<wchar_t>::allocate((allocator<wchar_t> *)this,uVar8 + 1);
-    *(ulonglong *)&this->field_0x10 = uVar7;
-    *(ulonglong *)&this->field_0x18 = uVar8;
-    memcpy(_Dst,param_1,uVar7 * 2);
-    _Dst[uVar7] = L'\0';
+    _Dst = allocator<wchar_t>::allocate((allocator<wchar_t> *)this,uVar7 + 1);
+    *(ulonglong *)&this->field_0x10 = uVar6;
+    *(ulonglong *)&this->field_0x18 = uVar7;
+    memcpy(_Dst,_Ptr,uVar6 * 2);
+    _Dst[uVar6] = L'\0';
     if (7 < uVar2) {
       pvVar3 = *(void **)this;
-      uVar7 = uVar2 * 2 + 2;
-      pvVar6 = pvVar3;
-      if (0xfff < uVar7) {
-        pvVar6 = *(void **)((longlong)pvVar3 + -8);
-        uVar7 = uVar2 * 2 + 0x29;
-        if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar6))) {
+      uVar6 = uVar2 * 2 + 2;
+      ptr = pvVar3;
+      if (0xfff < uVar6) {
+        ptr = *(void **)((longlong)pvVar3 + -8);
+        uVar6 = uVar2 * 2 + 0x29;
+        if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(ptr,uVar6);
     }
     *(wchar_t **)this = _Dst;
   }
@@ -883,9 +883,9 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::o
     if (7 < uVar2) {
       _Dst_00 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this;
     }
-    *(ulonglong *)&this->field_0x10 = uVar7;
-    lVar4 = uVar8 * 2;
-    memmove(_Dst_00,param_1,lVar4 + 2);
+    *(ulonglong *)&this->field_0x10 = uVar6;
+    lVar4 = uVar7 * 2;
+    memmove(_Dst_00,_Ptr,lVar4 + 2);
     *(undefined2 *)(&_Dst_00->field_0x2 + lVar4) = 0;
   }
   return this;
@@ -982,10 +982,10 @@ xbox::services::service_call_logger::_scalar_deleting_destructor_
   int iVar3;
   mutex *pmVar4;
   basic_filebuf<char,std::char_traits<char>_> *pbVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong uVar6;
   
-  pmVar4 = system::xbox_live_mutex::get(&this->m_writeLock);
+  pmVar4 = services::system::xbox_live_mutex::get(&this->m_writeLock);
   iVar3 = _Mtx_lock(pmVar4);
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -1016,21 +1016,21 @@ xbox::services::service_call_logger::_scalar_deleting_destructor_
     }
   }
   _Mtx_destroy_in_situ(&this->m_writeLock);
-  uVar7 = *(ulonglong *)&(this->m_fileLocation).field_0x18;
-  if (7 < uVar7) {
+  uVar6 = *(ulonglong *)&(this->m_fileLocation).field_0x18;
+  if (7 < uVar6) {
     pvVar1 = *(void **)&this->m_fileLocation;
-    lVar2 = uVar7 * 2;
-    uVar7 = lVar2 + 2;
-    pvVar6 = pvVar1;
-    if (0xfff < uVar7) {
-      uVar7 = lVar2 + 0x29;
-      pvVar6 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+    lVar2 = uVar6 * 2;
+    uVar6 = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < uVar6) {
+      uVar6 = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,uVar6);
   }
   *(undefined8 *)&(this->m_fileLocation).field_0x10 = 0;
   *(undefined8 *)&(this->m_fileLocation).field_0x18 = 7;

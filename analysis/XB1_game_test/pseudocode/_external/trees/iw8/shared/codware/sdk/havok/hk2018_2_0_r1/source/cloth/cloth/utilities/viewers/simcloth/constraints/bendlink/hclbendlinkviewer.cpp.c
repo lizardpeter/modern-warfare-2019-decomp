@@ -3,8 +3,7 @@
 // 142D52200  Var<hclBendLinkViewer::Options_const_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hclBendLinkViewer::Options_const_>
-          (Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hclBendLinkViewer::Options_const_>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -16,13 +15,13 @@ hkReflect::Var::Var<hclBendLinkViewer::Options_const_>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclBendLinkViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclBendLinkViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -45,7 +44,7 @@ hkReflect::Var::Var<hclBendLinkViewer::Options_const_>
 // 142D522C0  Var<hclBendLinkViewer::Options>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hclBendLinkViewer::Options>(Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hclBendLinkViewer::Options>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -57,13 +56,13 @@ hkReflect::Var::Var<hclBendLinkViewer::Options>(Var *this,Options *param_1,Unuse
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclBendLinkViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclBendLinkViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -86,18 +85,18 @@ hkReflect::Var::Var<hclBendLinkViewer::Options>(Var *this,Options *param_1,Unuse
 // 142D52710  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/constraints/bendlink/hclbendlinkviewer.cpp:17)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hclBendLinkViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hclBendLinkViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   Options local_res10 [3];
   Var local_28;
   
   local_res10[0].m_displayStrength = false;
   local_res10[0].m_maxStrength = g_vectorfConstants[0x16].m128_f32[0];
-  pVVar1 = hkReflect::Var::Var<hclBendLinkViewer::Options>(&local_28,local_res10,(UnusedType)0x0);
+  options = hkReflect::Var::Var<hclBendLinkViewer::Options>(&local_28,local_res10,(UnusedType)0x0);
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Cloth/Simulation/Constraint/Bend Links",create,pVVar1,
+                    (factory,"Cloth/Simulation/Constraint/Bend Links",create,options,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -109,7 +108,7 @@ void __cdecl hclBendLinkViewer::registerViewer(hkProcessFactory *param_1)
 
 hkProcess * __cdecl
 hclBendLinkViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *initialOptions)
 
 {
   hclBendLinkViewer *phVar1;
@@ -120,10 +119,10 @@ hclBendLinkViewer::create
   
   phVar4 = (hclBendLinkViewer *)0x0;
   phVar1 = phVar4;
-  if (param_2->m_addr != (void *)0x0) {
+  if (initialOptions->m_addr != (void *)0x0) {
     phVar1 = (hclBendLinkViewer *)
              hkReflect::upCast<hclBendLinkViewer::Options,void>
-                       (param_2->m_addr,(param_2->m_type).m_type);
+                       (initialOptions->m_addr,(initialOptions->m_type).m_type);
   }
   phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar2 == (hkMemoryRouter *)0x0) {
@@ -132,15 +131,15 @@ hclBendLinkViewer::create
   this = (hclBendLinkViewer *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0xc0);
   phVar3 = phVar4;
   if (this != (hclBendLinkViewer *)0x0) {
-    phVar3 = hclBendLinkViewer(this,param_1,(Options *)phVar1);
+    phVar3 = hclBendLinkViewer(this,contexts,(Options *)phVar1);
   }
   phVar1 = (hclBendLinkViewer *)&phVar3->_padding_;
   if (phVar3 == (hclBendLinkViewer *)0x0) {
     phVar1 = phVar4;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
   }
   return (hkProcess *)phVar1;
 }
@@ -153,28 +152,28 @@ hclBendLinkViewer::create
 
 hclBendLinkViewer * __thiscall
 hclBendLinkViewer::hclBendLinkViewer
-          (hclBendLinkViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,
-          Options *param_2)
+          (hclBendLinkViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,
+          Options *options)
 
 {
-  Options *pOVar1;
-  uint uVar2;
+  Options *options_00;
+  uint uVar1;
   
-  hclConstraintLinksViewer::hclConstraintLinksViewer((hclConstraintLinksViewer *)this,param_1);
+  hclConstraintLinksViewer::hclConstraintLinksViewer((hclConstraintLinksViewer *)this,contexts);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
-  pOVar1 = &this->m_options;
+  options_00 = &this->m_options;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
-  pOVar1->m_displayStrength = false;
+  options_00->m_displayStrength = false;
   (this->m_options).m_maxStrength = g_vectorfConstants[0x16].m128_f32[0];
   *(undefined4 *)&this->_padding_ = 3;
-  uVar2 = hclDefaultViewerColorScheme::CONSTRAINT_BEND_LINKS_COLOR;
+  uVar1 = hclDefaultViewerColorScheme::CONSTRAINT_BEND_LINKS_COLOR;
   if (this->_padding_ != 0) {
-    uVar2 = *(uint *)(this->_padding_ + 0x58);
+    uVar1 = *(uint *)(this->_padding_ + 0x58);
   }
-  *(uint *)&this->_padding_ = uVar2;
-  if (param_2 != (Options *)0x0) {
-    *pOVar1 = *param_2;
-    computeBaseOptions(this,pOVar1,(BaseOptions *)&this->_padding_);
+  *(uint *)&this->_padding_ = uVar1;
+  if (options != (Options *)0x0) {
+    *options_00 = *options;
+    computeBaseOptions(this,options_00,(BaseOptions *)&this->_padding_);
   }
   return this;
 }
@@ -183,14 +182,15 @@ hclBendLinkViewer::hclBendLinkViewer
 // 142D52580  computeBaseOptions  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/constraints/bendlink/hclbendlinkviewer.cpp:44)
 
 void __thiscall
-hclBendLinkViewer::computeBaseOptions(hclBendLinkViewer *this,Options *param_1,BaseOptions *param_2)
+hclBendLinkViewer::computeBaseOptions
+          (hclBendLinkViewer *this,Options *options,BaseOptions *baseOptionsOut)
 
 {
   float fVar1;
   float fVar2;
   
-  param_2->m_perEdgeColor = param_1->m_displayStrength;
-  fVar1 = param_1->m_maxStrength;
+  baseOptionsOut->m_perEdgeColor = options->m_displayStrength;
+  fVar1 = options->m_maxStrength;
   if (fVar1 <= 0.0) {
     fVar1 = *(float *)&this->_padding_;
     fVar2 = *(float *)((longlong)&this->_padding_ + 4);
@@ -198,9 +198,9 @@ hclBendLinkViewer::computeBaseOptions(hclBendLinkViewer *this,Options *param_1,B
   else {
     fVar2 = 1.0 / fVar1;
   }
-  param_2->m_maxStrength = fVar1;
-  param_2->m_maxStrengthInv = fVar2;
-  param_2->m_linksColor = (uint)this->_padding_;
+  baseOptionsOut->m_maxStrength = fVar1;
+  baseOptionsOut->m_maxStrengthInv = fVar2;
+  baseOptionsOut->m_linksColor = (uint)this->_padding_;
   return;
 }
 
@@ -223,7 +223,7 @@ void __thiscall hclBendLinkViewer::~hclBendLinkViewer(hclBendLinkViewer *this)
 
 /* WARNING: Enum "hclConstraintSetType": Some values do not have unique names */
 
-void __thiscall hclBendLinkViewer::setOptions(hclBendLinkViewer *this,Options *param_1)
+void __thiscall hclBendLinkViewer::setOptions(hclBendLinkViewer *this,Options *options)
 
 {
   BaseOptions local_28;
@@ -233,11 +233,11 @@ void __thiscall hclBendLinkViewer::setOptions(hclBendLinkViewer *this,Options *p
   local_28.m_maxStrength = g_vectorfConstants[0x16].m128_i32[0];
   local_28.m_linksColor = 0xffffffff;
   local_28.m_perEdgeColor = false;
-  computeBaseOptions(this,param_1,&local_28);
+  computeBaseOptions(this,options,&local_28);
   local_18._0_8_ = this->_padding_;
   local_18._8_8_ = this->_padding_;
   hclConstraintLinksViewer::applyBaseOptions((hclConstraintLinksViewer *)this,&local_18,&local_28);
-  this->m_options = *param_1;
+  this->m_options = *options;
   (this->m_options).m_maxStrength = *(float *)&this->_padding_;
   return;
 }
@@ -271,37 +271,37 @@ hclBendLinkViewer::getProcessOptions(hclBendLinkViewer *this,Var *__return_stora
 
 hkResult __thiscall
 hclBendLinkViewer::tweakProcessOptions
-          (hclBendLinkViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+          (hclBendLinkViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
   hkResult hVar1;
-  Var *pVVar2;
+  Var *object;
   hkHashMap<hkStringPtr,hkReflect::Var> *in_R8;
   Options local_res8;
   Var local_28;
   
   local_res8 = (Options)this->_padding_;
-  pVVar2 = hkReflect::Var::Var<hclBendLinkViewer::Options>
+  object = hkReflect::Var::Var<hclBendLinkViewer::Options>
                      (&local_28,&local_res8,(UnusedType)local_res8.m_displayStrength);
-  hVar1 = hkVdbSerialize::applyObjectTweaks(pVVar2,in_R8);
+  hVar1 = hkVdbSerialize::applyObjectTweaks(object,in_R8);
   if (-1 < hVar1.m_code) {
     setOptions((hclBendLinkViewer *)&this[-1]._padding_,&local_res8);
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)tweakedValues = 0;
+    return (hkResult)(int)tweakedValues;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)tweakedValues = 0x80040200;
+  return (hkResult)(int)tweakedValues;
 }
 
 
 // 142D523A0  upCast<hclBendLinkViewer::Options,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-Options * __cdecl hkReflect::upCast<hclBendLinkViewer::Options,void>(void *param_1,Type *param_2)
+Options * __cdecl hkReflect::upCast<hclBendLinkViewer::Options,void>(void *object,Type *srcType)
 
 {
   Options *pOVar1;
   
-  pOVar1 = upCast<void>(param_1,param_2,(Type *)&hclBendLinkViewer::Options::typeData);
+  pOVar1 = upCast<void>(object,srcType,(Type *)&hclBendLinkViewer::Options::typeData);
   return pOVar1;
 }
 

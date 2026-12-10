@@ -19,30 +19,30 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 void __cdecl
-EditableDDLCallbackFunc(DDLContext *param_1,uint param_2,uint param_3,DDLAccessOp param_4)
+EditableDDLCallbackFunc(DDLContext *ddlContext,uint bitStart,uint bitSize,DDLAccessOp accessOp)
 
 {
   bool bVar1;
   int *piVar2;
   uint uVar3;
   
-  if (param_4 == DDL_ACCESS_WRITE) {
-    if (param_1->userData == (void *)0x0) {
+  if (accessOp == DDL_ACCESS_WRITE) {
+    if (ddlContext->userData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",
                          0x31,ASSERT_TYPE_ASSERT,"(ddlContext->userData)","%s");
     }
-    piVar2 = param_1->userData;
+    piVar2 = ddlContext->userData;
     uVar3 = Com_PlayerData_GetRawDataOffset(piVar2[1]);
     LiveStorage_FlagModifiedByteRange
-              ((param_2 >> 3) + uVar3,(param_2 + param_3 >> 3) + uVar3,s_statsModifiedFlags[*piVar2]
-              );
+              ((bitStart >> 3) + uVar3,(bitStart + bitSize >> 3) + uVar3,
+               s_statsModifiedFlags[*piVar2]);
     bVar1 = s_anyDataModified[*piVar2];
     s_anyDataModified[*piVar2] = true;
     if (bVar1 == false) {
       s_editVersion[*piVar2] = s_editVersion[*piVar2] + '\x01';
     }
-    LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(param_1,param_2,param_3);
+    LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(ddlContext,bitStart,bitSize);
   }
   return;
 }
@@ -53,12 +53,12 @@ EditableDDLCallbackFunc(DDLContext *param_1,uint param_2,uint param_3,DDLAccessO
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CG_EditablePlayerData_Reset(LocalClientNum_t param_1)
+void __cdecl CG_EditablePlayerData_Reset(LocalClientNum_t localClientNum)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (ulonglong)(int)param_1;
+  uVar1 = (ulonglong)(int)localClientNum;
   memset(s_statsModifiedFlags + uVar1,0,0x208e);
   memset(s_playerData + uVar1,0,0x10470);
   memset(s_editableContexts + uVar1,0,0x120);
@@ -162,20 +162,20 @@ void __cdecl CG_EditablePlayerData_Init(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CG_EditablePlayerData_Cache(LocalClientNum_t param_1)
+void __cdecl CG_EditablePlayerData_Cache(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  int iVar2;
-  StatsSource SVar3;
-  uint uVar4;
+  int controllerIndex;
+  StatsSource statsSource;
+  uint uVar2;
   uchar *_Src;
-  DDLDef *pDVar5;
-  StatsGroup SVar6;
-  DDLContext *pDVar7;
-  EditableDDLCallbackData *pEVar8;
-  longlong lVar9;
-  StatsGroup *pSVar10;
+  DDLDef *def;
+  StatsGroup statsGroup;
+  DDLContext *ddlContext;
+  EditableDDLCallbackData *userData;
+  longlong lVar3;
+  StatsGroup *pSVar4;
   undefined1 auStackY_78 [32];
   uint local_44;
   longlong local_40;
@@ -183,38 +183,38 @@ void __cdecl CG_EditablePlayerData_Cache(LocalClientNum_t param_1)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_78;
-  lVar9 = (longlong)(int)param_1;
-  CG_EditablePlayerData_Reset(param_1);
-  bVar1 = CL_IsLocalClientActive(param_1);
+  lVar3 = (longlong)(int)localClientNum;
+  CG_EditablePlayerData_Reset(localClientNum);
+  bVar1 = CL_IsLocalClientActive(localClientNum);
   if (!bVar1) {
     Com_PrintError(0xe,"Attempting to cache editable player data for inactive client %d");
     return;
   }
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
-  bVar1 = LiveStorage_AreStatsFetched(iVar2,SVar3);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = LiveStorage_AreStatsFetched(controllerIndex,statsSource);
   if (bVar1) {
-    _Src = LiveStorage_GetStatsBufferForSource(iVar2,SVar3);
-    LiveStorage_LocallyUnObfuscateStats(iVar2,local_38);
-    local_40 = lVar9 * 0x10470;
-    memcpy(s_playerData + lVar9,_Src,0x10470);
-    LiveStorage_LocallyObfuscateStats(iVar2,local_38);
-    SVar6 = STATSGROUP_FIRST;
-    s_dataCached[lVar9] = true;
-    pDVar7 = s_editableContexts[lVar9];
-    pSVar10 = &s_callbackData[lVar9][0].statsGroup;
-    pEVar8 = s_callbackData[lVar9];
+    _Src = LiveStorage_GetStatsBufferForSource(controllerIndex,statsSource);
+    LiveStorage_LocallyUnObfuscateStats(controllerIndex,local_38);
+    local_40 = lVar3 * 0x10470;
+    memcpy(s_playerData + lVar3,_Src,0x10470);
+    LiveStorage_LocallyObfuscateStats(controllerIndex,local_38);
+    statsGroup = STATSGROUP_FIRST;
+    s_dataCached[lVar3] = true;
+    ddlContext = s_editableContexts[lVar3];
+    pSVar4 = &s_callbackData[lVar3][0].statsGroup;
+    userData = s_callbackData[lVar3];
     do {
-      uVar4 = Com_PlayerData_GetRawDataOffset(SVar6);
-      lVar9 = (ulonglong)uVar4 + local_40;
-      ((EditableDDLCallbackData *)(pSVar10 + -1))->localClientNum = param_1;
-      *pSVar10 = SVar6;
-      pDVar5 = Com_PlayerData_GetDefForStatsGroup(SVar6);
-      uVar4 = LiveStorage_GetPlayerDataBufferSize(SVar6);
+      uVar2 = Com_PlayerData_GetRawDataOffset(statsGroup);
+      lVar3 = (ulonglong)uVar2 + local_40;
+      ((EditableDDLCallbackData *)(pSVar4 + -1))->localClientNum = localClientNum;
+      *pSVar4 = statsGroup;
+      def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+      uVar2 = LiveStorage_GetPlayerDataBufferSize(statsGroup);
       bVar1 = Com_DDL_CreateContext
-                        (s_playerData[0] + lVar9,uVar4,pDVar5,pDVar7,EditableDDLCallbackFunc,pEVar8)
-      ;
-      if ((pDVar5 == (DDLDef *)0x0) || (!bVar1)) {
+                        (s_playerData[0] + lVar3,uVar2,def,ddlContext,EditableDDLCallbackFunc,
+                         userData);
+      if ((def == (DDLDef *)0x0) || (!bVar1)) {
         Com_PrintWarning(0xe,
                          "WARNING: CG_EditablePlayerData_Cache - Could not obfuscate stats in memory: controller %i, statsGroup %i, statsSource %i\n"
                         );
@@ -223,13 +223,13 @@ void __cdecl CG_EditablePlayerData_Cache(LocalClientNum_t param_1)
         Com_Printf(0xe,
                    "CG_EditablePlayerData_Cache: Obfuscating stats copy in memory: controller %i, statsGroup %i, statsSource %i\n"
                   );
-        Com_LocallyObfuscateStatsGroup(pDVar7,s_playerData[0] + lVar9,SVar6,&local_44);
+        Com_LocallyObfuscateStatsGroup(ddlContext,s_playerData[0] + lVar3,statsGroup,&local_44);
       }
-      SVar6 = SVar6 + STATSGROUP_COOP;
-      pEVar8 = pEVar8 + 1;
-      pDVar7 = pDVar7 + 1;
-      pSVar10 = pSVar10 + 2;
-    } while ((int)SVar6 < 6);
+      statsGroup = statsGroup + STATSGROUP_COOP;
+      userData = userData + 1;
+      ddlContext = ddlContext + 1;
+      pSVar4 = pSVar4 + 2;
+    } while ((int)statsGroup < 6);
     s_anyDataModified[0] = false;
     s_anyDataModified[1] = false;
   }
@@ -247,20 +247,20 @@ void __cdecl CG_EditablePlayerData_Cache(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_EditablePlayerData_IsDirty(LocalClientNum_t param_1)
+bool __cdecl CG_EditablePlayerData_IsDirty(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",0xa8
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  if (s_dataCached[(int)param_1] == false) {
+  if (s_dataCached[(int)localClientNum] == false) {
     return false;
   }
-  return s_anyDataModified[(int)param_1];
+  return s_anyDataModified[(int)localClientNum];
 }
 
 
@@ -269,17 +269,17 @@ bool __cdecl CG_EditablePlayerData_IsDirty(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uchar * __cdecl CG_EditablePlayerdata_GetBuffer(LocalClientNum_t param_1)
+uchar * __cdecl CG_EditablePlayerdata_GetBuffer(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",0xb4
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  return s_playerData[(int)param_1];
+  return s_playerData[(int)localClientNum];
 }
 
 
@@ -288,17 +288,17 @@ uchar * __cdecl CG_EditablePlayerdata_GetBuffer(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uchar * __cdecl CG_EditablePlayerData_GetModifiedFlags(LocalClientNum_t param_1)
+uchar * __cdecl CG_EditablePlayerData_GetModifiedFlags(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",0xbb
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  return s_statsModifiedFlags[(int)param_1];
+  return s_statsModifiedFlags[(int)localClientNum];
 }
 
 
@@ -309,22 +309,22 @@ uchar * __cdecl CG_EditablePlayerData_GetModifiedFlags(LocalClientNum_t param_1)
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 DDLContext * __cdecl
-CG_EditablePlayerData_GetDDLContext(LocalClientNum_t param_1,StatsGroup param_2)
+CG_EditablePlayerData_GetDDLContext(LocalClientNum_t localClientNum,StatsGroup statsGroup)
 
 {
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",0xc2
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  if (s_dataCached[(int)param_1] == false) {
+  if (s_dataCached[(int)localClientNum] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",0xc3
                        ,ASSERT_TYPE_ASSERT,"(s_dataCached[localClientNum])","%s");
   }
-  return s_editableContexts[(int)param_1] + (int)param_2;
+  return s_editableContexts[(int)localClientNum] + (int)statsGroup;
 }
 
 
@@ -333,22 +333,22 @@ CG_EditablePlayerData_GetDDLContext(LocalClientNum_t param_1,StatsGroup param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uchar __cdecl CG_EditablePlayerData_GetCurrentVersion(LocalClientNum_t param_1)
+uchar __cdecl CG_EditablePlayerData_GetCurrentVersion(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",0xcb
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  if (s_dataCached[(int)param_1] == false) {
+  if (s_dataCached[(int)localClientNum] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",0xcc
                        ,ASSERT_TYPE_ASSERT,"(s_dataCached[localClientNum])","%s");
   }
-  return s_editVersion[(int)param_1];
+  return s_editVersion[(int)localClientNum];
 }
 
 
@@ -362,19 +362,19 @@ uchar __cdecl CG_EditablePlayerData_GetCurrentVersion(LocalClientNum_t param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CG_EditablePlayerData_SendPlayerDataDeltas(LocalClientNum_t param_1)
+void __cdecl CG_EditablePlayerData_SendPlayerDataDeltas(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   bool bVar2;
-  int iVar3;
-  StatsSource SVar4;
-  StatsGroup SVar5;
-  uint uVar6;
-  int iVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  uchar (*pauVar10) [8334];
+  int controllerIndex;
+  StatsSource statsSource;
+  StatsGroup statsGroup;
+  uint uVar3;
+  int rangeSize;
+  uint uVar4;
+  ulonglong uVar5;
+  uchar (*modifiedFlags) [8334];
   undefined1 auStackY_4c8 [32];
   uint local_488;
   uint local_484;
@@ -384,38 +384,38 @@ void __cdecl CG_EditablePlayerData_SendPlayerDataDeltas(LocalClientNum_t param_1
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_4c8;
-  uVar9 = (ulonglong)(int)param_1;
+  uVar5 = (ulonglong)(int)localClientNum;
   bVar1 = Com_FrontEnd_IsInFrontEnd();
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",0xda
                        ,ASSERT_TYPE_ASSERT,"(!Com_FrontEnd_IsInFrontEnd())","%s");
   }
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",0xdb
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  if (s_dataCached[uVar9] == false) {
+  if (s_dataCached[uVar5] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",0xdc
                        ,ASSERT_TYPE_ASSERT,"(s_dataCached[localClientNum])","%s");
   }
   MSG_Init(&local_478,local_438,0x3fc);
   MSG_WriteByte(&local_478,0x47);
-  MSG_WriteByte(&local_478,(ulonglong)s_editVersion[uVar9]);
+  MSG_WriteByte(&local_478,(ulonglong)s_editVersion[uVar5]);
   bVar1 = false;
-  local_480 = s_playerData + uVar9;
-  pauVar10 = s_statsModifiedFlags + uVar9;
+  local_480 = s_playerData + uVar5;
+  modifiedFlags = s_statsModifiedFlags + uVar5;
   local_488 = 0;
   local_484 = 0;
-  bVar2 = Com_PlayerData_GetNextModifiedByte(0,*pauVar10,&local_488,&local_484);
+  bVar2 = Com_PlayerData_GetNextModifiedByte(0,*modifiedFlags,&local_488,&local_484);
   if (bVar2) {
     do {
-      iVar7 = (local_484 - local_488) + 1;
-      if (0xff < iVar7) {
+      rangeSize = (local_484 - local_488) + 1;
+      if (0xff < rangeSize) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",
                            0xf6,ASSERT_TYPE_ASSERT,"( ( byteCount <= 0xff ) )","( byteCount ) = %i")
@@ -428,7 +428,7 @@ void __cdecl CG_EditablePlayerData_SendPlayerDataDeltas(LocalClientNum_t param_1
                            "( ( firstByte < ( ( 66672 ) - (sizeof( int )) ) ) )",
                            "( firstByte ) = %i");
       }
-      if (0xb0e7 < local_488 + iVar7) {
+      if (0xb0e7 < local_488 + rangeSize) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_editableplayerdata.cpp",
                            0xf8,ASSERT_TYPE_ASSERT,
@@ -438,19 +438,19 @@ void __cdecl CG_EditablePlayerData_SendPlayerDataDeltas(LocalClientNum_t param_1
                           );
       }
       MSG_WriteLong(&local_478,local_488);
-      MSG_WriteByte(&local_478,(longlong)iVar7);
-      iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-      SVar4 = LiveStorage_GetActiveStatsSource(iVar3);
-      SVar5 = Com_PlayerData_FindStatsGroupByByteOffset(local_488);
+      MSG_WriteByte(&local_478,(longlong)rangeSize);
+      controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+      statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+      statsGroup = Com_PlayerData_FindStatsGroupByByteOffset(local_488);
       Com_LocallyUnObfuscateStatsGroupIntoMessage
-                (&local_478,iVar3,local_488,*local_480 + local_488,iVar7,
-                 s_editableContexts[uVar9] + (int)SVar5,SVar5,SVar4);
+                (&local_478,controllerIndex,local_488,*local_480 + local_488,rangeSize,
+                 s_editableContexts[uVar5] + (int)statsGroup,statsGroup,statsSource);
       if (local_478.overflowed != 0) {
         Com_PrintError(0xe,
                        "CG_EditablePlayerData_SendPlayerDataDeltas overflowed msg attempting to write player data deltas\n"
                       );
-        if (uVar9 < 2) {
-          s_anyDataModified[uVar9] = false;
+        if (uVar5 < 2) {
+          s_anyDataModified[uVar5] = false;
           return;
         }
         goto LAB_141c8dab7;
@@ -461,35 +461,36 @@ void __cdecl CG_EditablePlayerData_SendPlayerDataDeltas(LocalClientNum_t param_1
                            0x111,ASSERT_TYPE_ASSERT,"(firstByte <= lastByte)","%s");
       }
       for (; local_488 <= local_484; local_488 = local_488 + 1) {
-        uVar8 = local_488 & 7;
-        uVar6 = local_488;
+        uVar4 = local_488 & 7;
+        uVar3 = local_488;
         if ((int)local_488 < 0) {
-          uVar6 = local_488 + 7;
-          uVar8 = uVar8 - 8;
+          uVar3 = local_488 + 7;
+          uVar4 = uVar4 - 8;
         }
-        (*pauVar10)[(int)uVar6 >> 3] = (*pauVar10)[(int)uVar6 >> 3] & ~(byte)(1 << (uVar8 & 0x1f));
+        (*modifiedFlags)[(int)uVar3 >> 3] =
+             (*modifiedFlags)[(int)uVar3 >> 3] & ~(byte)(1 << (uVar4 & 0x1f));
       }
-      uVar6 = local_484 + 1;
+      uVar3 = local_484 + 1;
       local_488 = 0;
       local_484 = 0;
       bVar1 = true;
-      bVar2 = Com_PlayerData_GetNextModifiedByte(uVar6,*pauVar10,&local_488,&local_484);
+      bVar2 = Com_PlayerData_GetNextModifiedByte(uVar3,*modifiedFlags,&local_488,&local_484);
     } while (bVar2);
   }
-  if (uVar9 < 2) {
-    s_anyDataModified[uVar9] = false;
+  if (uVar5 < 2) {
+    s_anyDataModified[uVar5] = false;
     if (bVar1) {
       Com_Printf(0xe,
                  "CG_EditablePlayerData_SendPlayerDataDeltas: Sending playerdata deltas of size %d to server\n"
                 );
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (ClConnection::ms_connections[uVar9] == (ClConnection *)0x0) {
+      if (ClConnection::ms_connections[uVar5] == (ClConnection *)0x0) {
         if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6b,
@@ -497,7 +498,7 @@ void __cdecl CG_EditablePlayerData_SendPlayerDataDeltas(LocalClientNum_t param_1
                              "(ms_connections[localClientNum] || ms_activeConnectionType == GameModeType::NONE)"
                              ,"%s");
         }
-        if (ClConnection::ms_connections[uVar9] == (ClConnection *)0x0) {
+        if (ClConnection::ms_connections[uVar5] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_api_inline.h",0x1f,
                              ASSERT_TYPE_ASSERT,
@@ -506,9 +507,9 @@ void __cdecl CG_EditablePlayerData_SendPlayerDataDeltas(LocalClientNum_t param_1
                             );
         }
       }
-      bVar1 = CL_Demo_IsPlayingServer(param_1);
+      bVar1 = CL_Demo_IsPlayingServer(localClientNum);
       if (!bVar1) {
-        if ((uint)cl_maxLocalClients <= param_1) {
+        if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x61,
                              ASSERT_TYPE_ASSERT,
@@ -522,13 +523,13 @@ void __cdecl CG_EditablePlayerData_SendPlayerDataDeltas(LocalClientNum_t param_1
                              ASSERT_TYPE_ASSERT,"(ms_activeConnectionType != GameModeType::NONE)",
                              "%s");
         }
-        if (ClConnection::ms_connections[uVar9] == (ClConnection *)0x0) {
+        if (ClConnection::ms_connections[uVar5] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",99,
                              ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
         }
-        (**(code **)(ClConnection::ms_connections[uVar9]->_padding_ + 0x18))
-                  (ClConnection::ms_connections[uVar9],local_478.data,local_478.cursize);
+        (**(code **)(ClConnection::ms_connections[uVar5]->_padding_ + 0x18))
+                  (ClConnection::ms_connections[uVar5],local_478.data,local_478.cursize);
       }
     }
     return;

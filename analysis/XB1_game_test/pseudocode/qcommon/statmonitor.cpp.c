@@ -24,22 +24,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-StatMon_Warning(StatMon_Class param_1,StatMon_Type param_2,int param_3,char *param_4,int param_5)
+StatMon_Warning(StatMon_Class smClass,StatMon_Type smType,int duration,char *description,int value)
 
 {
   int iVar1;
   
   if (((com_statmon->current).enabled != false) ||
-     (((com_statmon_demo->current).enabled != false && (param_2 - STATMON_TYPE_TRWORLD_MEMORY < 2)))
-     ) {
-    if (STATMON_CLASS_WARNING < param_1) {
+     (((com_statmon_demo->current).enabled != false && (smType - STATMON_TYPE_TRWORLD_MEMORY < 2))))
+  {
+    if (STATMON_CLASS_WARNING < smClass) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\statmonitor.cpp",0x41,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( smClass ) < (unsigned)( STATMON_CLASS_COUNT )",
                          "smClass doesn\'t index STATMON_CLASS_COUNT\n\t%i not in [0, %i)");
     }
-    if (STATMON_TYPE_BANDWIDTHLIMITED < param_2) {
+    if (STATMON_TYPE_BANDWIDTHLIMITED < smType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\statmonitor.cpp",0x42,
                          ASSERT_TYPE_ASSERT,
@@ -48,13 +48,13 @@ StatMon_Warning(StatMon_Class param_1,StatMon_Type param_2,int param_3,char *par
     }
     Sys_EnterCriticalSection(CRITSECT_STATMON);
     iVar1 = Sys_Milliseconds();
-    stats[(int)param_2].endtime = iVar1 + param_3;
-    stats[(int)param_2].smClass = param_1;
-    Core_strcpy(stats[(int)param_2].description,0x100,param_4);
+    stats[(int)smType].endtime = iVar1 + duration;
+    stats[(int)smType].smClass = smClass;
+    Core_strcpy(stats[(int)smType].description,0x100,description);
     iVar1 = statCount;
-    stats[(int)param_2].value = param_5;
-    if (iVar1 <= (int)param_2) {
-      statCount = param_2 + STATMON_TYPE_FILEACCESS;
+    stats[(int)smType].value = value;
+    if (iVar1 <= (int)smType) {
+      statCount = smType + STATMON_TYPE_FILEACCESS;
     }
     Sys_LeaveCriticalSection(CRITSECT_STATMON);
   }
@@ -65,11 +65,11 @@ StatMon_Warning(StatMon_Class param_1,StatMon_Type param_2,int param_3,char *par
 // 1414001C0  StatMon_GetStatsArray  (qcommon/statmonitor.cpp:96)
 // global statCount 14d1b7464 HighGlobal int (4)
 
-void __cdecl StatMon_GetStatsArray(statmonitor_s **param_1,int *param_2)
+void __cdecl StatMon_GetStatsArray(statmonitor_s **array,int *count)
 
 {
-  *param_1 = stats;
-  *param_2 = statCount;
+  *array = stats;
+  *count = statCount;
   return;
 }
 

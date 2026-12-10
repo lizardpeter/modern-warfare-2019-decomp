@@ -2,13 +2,13 @@
 
 // 140C29700  Com_SocketSocketTcp  (devhost/com_socket_pc_xb3.cpp:13)
 
-bool __cdecl Com_SocketSocketTcp(ulong64 *param_1)
+bool __cdecl Com_SocketSocketTcp(ulong64 *s)
 
 {
   ulong64 uVar1;
   
   uVar1 = Ordinal_23(2,1,6);
-  *param_1 = uVar1;
+  *s = uVar1;
   return uVar1 != 0xffffffffffffffff;
 }
 
@@ -18,7 +18,7 @@ bool __cdecl Com_SocketSocketTcp(ulong64 *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_SocketBind(ulong64 param_1,ushort param_2)
+bool __cdecl Com_SocketBind(ulong64 s,ushort port)
 
 {
   undefined2 uVar1;
@@ -33,24 +33,24 @@ bool __cdecl Com_SocketBind(ulong64 param_1,ushort param_2)
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   local_28 = 0;
   local_20 = 0;
-  uVar2 = Ordinal_8(0,CONCAT62(in_register_00000012,param_2));
+  uVar2 = Ordinal_8(0,CONCAT62(in_register_00000012,port));
   local_28 = CONCAT44(uVar2,(undefined4)local_28);
   local_28 = CONCAT62(local_28._2_6_,2);
-  uVar1 = Ordinal_9(param_2);
+  uVar1 = Ordinal_9(port);
   local_28._0_4_ = CONCAT22(uVar1,(undefined2)local_28);
-  iVar3 = Ordinal_2(param_1,&local_28,0x10);
+  iVar3 = Ordinal_2(s,&local_28,0x10);
   return -1 < iVar3;
 }
 
 
 // 140C29530  Com_SocketListen  (devhost/com_socket_pc_xb3.cpp:41)
 
-bool __cdecl Com_SocketListen(ulong64 param_1)
+bool __cdecl Com_SocketListen(ulong64 s)
 
 {
   int iVar1;
   
-  iVar1 = Ordinal_13(param_1,1);
+  iVar1 = Ordinal_13(s,1);
   return -1 < iVar1;
 }
 
@@ -60,7 +60,7 @@ bool __cdecl Com_SocketListen(ulong64 param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_SocketSelect(ulong64 param_1)
+bool __cdecl Com_SocketSelect(ulong64 s)
 
 {
   int iVar1;
@@ -76,14 +76,14 @@ bool __cdecl Com_SocketSelect(ulong64 param_1)
   local_238[0] = 0;
   local_248 = local_238;
   local_228[0] = 1;
-  local_220 = param_1;
-  iVar1 = Ordinal_18((int)param_1 + 1,local_228,0,0);
+  local_220 = s;
+  iVar1 = Ordinal_18((int)s + 1,local_228,0,0);
   if (iVar1 < 0) {
     Com_PrintError(1,"Com_SocketSelect select failed\n");
     bVar2 = false;
   }
   else {
-    iVar1 = __WSAFDIsSet(param_1,local_228);
+    iVar1 = __WSAFDIsSet(s,local_228);
     bVar2 = iVar1 != 0;
   }
   return bVar2;
@@ -92,27 +92,27 @@ bool __cdecl Com_SocketSelect(ulong64 param_1)
 
 // 140C29450  Com_SocketAccept  (devhost/com_socket_pc_xb3.cpp:65)
 
-void __cdecl Com_SocketAccept(ulong64 param_1,ulong64 *param_2)
+void __cdecl Com_SocketAccept(ulong64 l,ulong64 *c)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Ordinal_1(param_1,0,0);
-  *param_2 = uVar1;
+  uVar1 = Ordinal_1(l,0,0);
+  *c = uVar1;
   return;
 }
 
 
 // 140C29550  Com_SocketNoDelay  (devhost/com_socket_pc_xb3.cpp:70)
 
-bool __cdecl Com_SocketNoDelay(ulong64 param_1)
+bool __cdecl Com_SocketNoDelay(ulong64 s)
 
 {
   int iVar1;
   undefined4 local_res10 [6];
   
   local_res10[0] = 1;
-  iVar1 = Ordinal_21(param_1,6,1,local_res10,4);
+  iVar1 = Ordinal_21(s,6,1,local_res10,4);
   return -1 < iVar1;
 }
 
@@ -122,7 +122,7 @@ bool __cdecl Com_SocketNoDelay(ulong64 param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_SocketPoll(ulong64 param_1)
+bool __cdecl Com_SocketPoll(ulong64 s)
 
 {
   int iVar1;
@@ -137,7 +137,7 @@ bool __cdecl Com_SocketPoll(ulong64 param_1)
   local_238[0] = 0;
   local_248 = local_238;
   local_228[0] = 1;
-  local_220 = param_1;
+  local_220 = s;
   iVar1 = Ordinal_18(0,local_228,0,0);
   return iVar1 == 1;
 }
@@ -145,7 +145,7 @@ bool __cdecl Com_SocketPoll(ulong64 param_1)
 
 // 140C29620  Com_SocketRecv  (devhost/com_socket_pc_xb3.cpp:92)
 
-int __cdecl Com_SocketRecv(ulong64 param_1,void *param_2,uint param_3)
+int __cdecl Com_SocketRecv(ulong64 s,void *output,uint size)
 
 {
   int iVar1;
@@ -159,7 +159,7 @@ int __cdecl Com_SocketRecv(ulong64 param_1,void *param_2,uint param_3)
 
 // 140C296F0  Com_SocketSend  (devhost/com_socket_pc_xb3.cpp:98)
 
-int __cdecl Com_SocketSend(ulong64 param_1,void *param_2,uint param_3)
+int __cdecl Com_SocketSend(ulong64 s,void *data,uint size)
 
 {
   int iVar1;
@@ -175,7 +175,7 @@ int __cdecl Com_SocketSend(ulong64 param_1,void *param_2,uint param_3)
 
 /* void __cdecl Com_SocketClose(unsigned __int64) */
 
-void __cdecl Com_SocketClose(ulong64 param_1)
+void __cdecl Com_SocketClose(ulong64 s)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000140c29520. Too many branches */

@@ -2,47 +2,47 @@
 
 // 14263DD70  LUI_DataBindingLive_UpdateCommerce  (lui_mp/lui_databinding_live.cpp:10)
 
-void __cdecl LUI_DataBindingLive_UpdateCommerce(int param_1)
+void __cdecl LUI_DataBindingLive_UpdateCommerce(int controllerIndex)
 
 {
   ushort uVar1;
-  ushort uVar2;
-  ushort uVar3;
-  ushort uVar4;
-  int iVar5;
-  int iVar6;
-  int iVar7;
-  int iVar8;
-  Online_Commerce *pOVar9;
-  long64 lVar10;
+  ushort nodeIndex;
+  ushort nodeIndex_00;
+  ushort nodeIndex_01;
+  int newValue;
+  int newValue_00;
+  int newValue_01;
+  int newValue_02;
+  Online_Commerce *pOVar2;
+  long64 lVar3;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_databinding_live.cpp",0xb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  uVar1 = LUI_Model_GetModelForController(param_1);
-  uVar2 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.commerce.currency.crafting");
-  uVar3 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.commerce.currency.inGame");
-  uVar4 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.commerce.currency.premium");
+  uVar1 = LUI_Model_GetModelForController(controllerIndex);
+  nodeIndex = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.commerce.currency.crafting");
+  nodeIndex_00 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.commerce.currency.inGame");
+  nodeIndex_01 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.commerce.currency.premium");
   uVar1 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.commerce.currency.commonCrate");
-  pOVar9 = Online_Commerce::GetInstance();
-  lVar10 = Online_Commerce::GetCurrencyAmount(pOVar9,param_1,0xc);
-  iVar5 = truncate_cast<int,__int64>(lVar10);
-  pOVar9 = Online_Commerce::GetInstance();
-  lVar10 = Online_Commerce::GetCurrencyAmount(pOVar9,param_1,0xb);
-  iVar6 = truncate_cast<int,__int64>(lVar10);
-  pOVar9 = Online_Commerce::GetInstance();
-  lVar10 = Online_Commerce::GetCurrencyAmount(pOVar9,param_1,0x14);
-  iVar7 = truncate_cast<int,__int64>(lVar10);
-  pOVar9 = Online_Commerce::GetInstance();
-  lVar10 = Online_Commerce::GetCurrencyAmount(pOVar9,param_1,10);
-  iVar8 = truncate_cast<int,__int64>(lVar10);
-  LUI_Model_SetInt(uVar2,iVar5);
-  LUI_Model_SetInt(uVar3,iVar6);
-  LUI_Model_SetInt(uVar4,iVar7);
-  LUI_Model_SetInt(uVar1,iVar8);
+  pOVar2 = Online_Commerce::GetInstance();
+  lVar3 = Online_Commerce::GetCurrencyAmount(pOVar2,controllerIndex,0xc);
+  newValue = truncate_cast<int,__int64>(lVar3);
+  pOVar2 = Online_Commerce::GetInstance();
+  lVar3 = Online_Commerce::GetCurrencyAmount(pOVar2,controllerIndex,0xb);
+  newValue_00 = truncate_cast<int,__int64>(lVar3);
+  pOVar2 = Online_Commerce::GetInstance();
+  lVar3 = Online_Commerce::GetCurrencyAmount(pOVar2,controllerIndex,0x14);
+  newValue_01 = truncate_cast<int,__int64>(lVar3);
+  pOVar2 = Online_Commerce::GetInstance();
+  lVar3 = Online_Commerce::GetCurrencyAmount(pOVar2,controllerIndex,10);
+  newValue_02 = truncate_cast<int,__int64>(lVar3);
+  LUI_Model_SetInt(nodeIndex,newValue);
+  LUI_Model_SetInt(nodeIndex_00,newValue_00);
+  LUI_Model_SetInt(nodeIndex_01,newValue_01);
+  LUI_Model_SetInt(uVar1,newValue_02);
   return;
 }
 

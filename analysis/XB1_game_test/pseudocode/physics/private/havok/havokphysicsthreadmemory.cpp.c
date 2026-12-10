@@ -16,10 +16,10 @@ HavokPhysicsThreadMemory::HavokPhysicsThreadMemory(HavokPhysicsThreadMemory *thi
 
 HavokPhysicsThreadMemory * __thiscall
 HavokPhysicsThreadMemory::HavokPhysicsThreadMemory
-          (HavokPhysicsThreadMemory *this,hkMemoryAllocator *param_1)
+          (HavokPhysicsThreadMemory *this,hkMemoryAllocator *mainMemoryManager)
 
 {
-  hkThreadMemory::hkThreadMemory((hkThreadMemory *)this,param_1);
+  hkThreadMemory::hkThreadMemory((hkThreadMemory *)this,mainMemoryManager);
   *(undefined ***)this = &_vftable_;
   return this;
 }

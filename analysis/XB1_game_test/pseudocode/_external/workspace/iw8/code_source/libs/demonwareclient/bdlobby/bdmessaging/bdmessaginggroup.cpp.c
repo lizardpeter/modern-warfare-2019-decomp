@@ -28,7 +28,7 @@ bdMessagingGroup * __thiscall bdMessagingGroup::bdMessagingGroup(bdMessagingGrou
 // 1436EC900  bdMessagingGroup  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdmessaginggroup.cpp:23)
 
 bdMessagingGroup * __thiscall
-bdMessagingGroup::bdMessagingGroup(bdMessagingGroup *this,uchar param_1,ulong64 param_2)
+bdMessagingGroup::bdMessagingGroup(bdMessagingGroup *this,uchar category,ulong64 groupID)
 
 {
   int in_R9D;
@@ -45,8 +45,8 @@ bdMessagingGroup::bdMessagingGroup(bdMessagingGroup *this,uchar param_1,ulong64 
   *(undefined ***)&this->field_0x10 = &_vftable__for__bdSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_category = param_1;
-  this->m_groupID = param_2;
+  this->m_category = category;
+  this->m_groupID = groupID;
   return this;
 }
 
@@ -70,7 +70,7 @@ void __thiscall bdMessagingGroup::~bdMessagingGroup(bdMessagingGroup *this)
 // 1436ECC00  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdmessaginggroup.cpp:31)
 
 bool __thiscall
-bdMessagingGroup::deserialize(bdMessagingGroup *this,bdReference<bdByteBuffer> param_1)
+bdMessagingGroup::deserialize(bdMessagingGroup *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -81,9 +81,9 @@ bdMessagingGroup::deserialize(bdMessagingGroup *this,bdReference<bdByteBuffer> p
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_category);
+  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_category);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_groupID);
+    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_groupID);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1436ecc44;
@@ -91,18 +91,18 @@ bdMessagingGroup::deserialize(bdMessagingGroup *this,bdReference<bdByteBuffer> p
   }
   bVar4 = false;
 LAB_1436ecc44:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -111,14 +111,14 @@ LAB_1436ecc44:
 
 // 1436ECCB0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdmessaginggroup.cpp:39)
 
-bool __thiscall bdMessagingGroup::serialize(bdMessagingGroup *this,bdByteBuffer *param_1)
+bool __thiscall bdMessagingGroup::serialize(bdMessagingGroup *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUByte8(param_1,this->field_0x10);
+  bVar1 = bdByteBuffer::writeUByte8(buffer,this->field_0x10);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt64(param_1,*(ulong64 *)&this->field_0x18);
+    bVar1 = bdByteBuffer::writeUInt64(buffer,*(ulong64 *)&this->field_0x18);
     if (bVar1) {
       return true;
     }

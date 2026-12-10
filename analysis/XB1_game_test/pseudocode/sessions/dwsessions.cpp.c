@@ -52,13 +52,13 @@ void __cdecl _dynamic_initializer_for__g_partyJoinSession__(void)
 
 // 1416E6230  Session_IsValid  (sessions/dwsessions.cpp:73)
 
-bool __cdecl Session_IsValid(SessionData *param_1)
+bool __cdecl Session_IsValid(SessionData *session)
 
 {
   bool bVar1;
   
-  if (param_1 != (SessionData *)0x0) {
-    bVar1 = XSESSION_INFO::IsValidSessionId(&(param_1->dyn).sessionInfo);
+  if (session != (SessionData *)0x0) {
+    bVar1 = XSESSION_INFO::IsValidSessionId(&(session->dyn).sessionInfo);
     if (bVar1) {
       return true;
     }
@@ -69,20 +69,20 @@ bool __cdecl Session_IsValid(SessionData *param_1)
 
 // 1416E6260  Session_MoveSession  (sessions/dwsessions.cpp:85)
 
-void __cdecl Session_MoveSession(SessionData *param_1,SessionData *param_2)
+void __cdecl Session_MoveSession(SessionData *from,SessionData *to)
 
 {
-  XSESSION_INFO::operator=(&(param_2->dyn).sessionInfo,&(param_1->dyn).sessionInfo);
+  XSESSION_INFO::operator=(&(to->dyn).sessionInfo,&(from->dyn).sessionInfo);
   return;
 }
 
 
 // 1416E6110  Session_ClearSession  (sessions/dwsessions.cpp:92)
 
-void __cdecl Session_ClearSession(SessionData *param_1)
+void __cdecl Session_ClearSession(SessionData *session)
 
 {
-  memset(&param_1->dyn,0,0x6c);
+  memset(&session->dyn,0,0x6c);
   return;
 }
 
@@ -90,15 +90,15 @@ void __cdecl Session_ClearSession(SessionData *param_1)
 // 1416E6280  Session_StartClient  (sessions/dwsessions.cpp:98)
 // global DVARBOOL_online_xb1_session_join 150a513b8 HighGlobal dvar_t * (8)
 
-bool __cdecl Session_StartClient(SessionData *param_1,int param_2,int param_3)
+bool __cdecl Session_StartClient(SessionData *session,int localControllerIndex,int flags)
 
 {
-  if ((param_3 & 1U) != 0) {
+  if ((flags & 1U) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\dwsessions.cpp",99,
                        ASSERT_TYPE_ASSERT,"(!(flags & 0x00000001))","%s");
   }
-  if (((param_3 & 8U) != 0) && (param_1 == &g_partySession)) {
+  if (((flags & 8U) != 0) && (session == &g_partySession)) {
     Session_GetName(&g_partySession);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\dwsessions.cpp",100,
@@ -122,25 +122,25 @@ bool __cdecl Session_StartClient(SessionData *param_1,int param_2,int param_3)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Session_DeleteSession(SessionData *param_1)
+void __cdecl Session_DeleteSession(SessionData *session)
 
 {
   bool bVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
-  pPVar2 = Party_GetPartyForSession(param_1);
-  Session_GetName(param_1);
+  party = Party_GetPartyForSession(session);
+  Session_GetName(session);
   Com_Printf(0x20019,"DeleteSession requested for session %s\n");
-  if (param_1 != (SessionData *)0x0) {
-    bVar1 = XSESSION_INFO::IsValidSessionId(&(param_1->dyn).sessionInfo);
+  if (session != (SessionData *)0x0) {
+    bVar1 = XSESSION_INFO::IsValidSessionId(&(session->dyn).sessionInfo);
     if (bVar1) {
-      Party_DumpInfo(pPVar2,"Move to graveyard");
+      Party_DumpInfo(party,"Move to graveyard");
     }
   }
-  Voice_ClearRemoteTalkers(pPVar2);
-  if (pPVar2 != (PartyData *)0x0) {
-    Party_SetGameFlags(pPVar2,0);
-    Party_SetNumGameSlots(pPVar2,0);
+  Voice_ClearRemoteTalkers(party);
+  if (party != (PartyData *)0x0) {
+    Party_SetGameFlags(party,0);
+    Party_SetNumGameSlots(party,0);
   }
   return;
 }

@@ -19,8 +19,8 @@
 
 bool __cdecl
 BgStatic::GetBoneNameFromModelList
-          (DObjModel (*param_1) [32],int param_2,int param_3,int *param_4,int *param_5,
-          scr_string_t *param_6)
+          (DObjModel (*dobjModels) [32],int numModels,int boneIndex,int *inOutboneCountSoFar,
+          int *inOutModelIndex,scr_string_t *outBoneName)
 
 {
   int iVar1;
@@ -30,33 +30,33 @@ BgStatic::GetBoneNameFromModelList
   ulonglong uVar5;
   DObjModel *pDVar6;
   
-  if (param_2 < 1) {
+  if (numModels < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0xe,
                        ASSERT_TYPE_ASSERT,"(numModels > 0)","%s");
   }
-  if ((uint)param_2 <= (uint)*param_5) {
+  if ((uint)numModels <= (uint)*inOutModelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0xf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( inOutModelIndex ) < (unsigned)( numModels )",
                        "inOutModelIndex doesn\'t index numModels\n\t%i not in [0, %i)");
   }
-  *param_6 = 0;
-  uVar5 = (ulonglong)*param_5;
-  if (*param_5 < param_2) {
-    pDVar6 = *param_1 + uVar5;
+  *outBoneName = 0;
+  uVar5 = (ulonglong)*inOutModelIndex;
+  if (*inOutModelIndex < numModels) {
+    pDVar6 = *dobjModels + uVar5;
     do {
-      *param_5 = (int)uVar5;
+      *inOutModelIndex = (int)uVar5;
       pXVar3 = pDVar6->model;
       if (pXVar3 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      iVar2 = *param_4;
+      iVar2 = *inOutboneCountSoFar;
       iVar1 = iVar2 + (uint)pXVar3->numBones;
-      if ((iVar2 <= param_3) && (param_3 < iVar1)) {
-        uVar4 = param_3 - iVar2;
+      if ((iVar2 <= boneIndex) && (boneIndex < iVar1)) {
+        uVar4 = boneIndex - iVar2;
         if (pXVar3->numBones <= uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x23,
@@ -66,7 +66,7 @@ BgStatic::GetBoneNameFromModelList
         }
         if (uVar4 < pXVar3->numBones) {
           if (pXVar3->boneNames != (scr_string_t *)0x0) {
-            *param_6 = pXVar3->boneNames[uVar4];
+            *outBoneName = pXVar3->boneNames[uVar4];
             return true;
           }
                     /* WARNING: Subroutine does not return */
@@ -81,9 +81,9 @@ BgStatic::GetBoneNameFromModelList
       }
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
-      *param_4 = iVar1;
+      *inOutboneCountSoFar = iVar1;
       pDVar6 = pDVar6 + 1;
-    } while ((int)uVar4 < param_2);
+    } while ((int)uVar4 < numModels);
   }
   return false;
 }
@@ -107,13 +107,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "CharacterModelType": Some values do not have unique names */
 
-bool __cdecl BgStatic::ShouldTransferHidePartBitFromModelType(CharacterModelType param_1)
+bool __cdecl BgStatic::ShouldTransferHidePartBitFromModelType(CharacterModelType characterModelType)
 
 {
   undefined3 in_register_00000009;
   int iVar1;
   
-  iVar1 = CONCAT31(in_register_00000009,param_1);
+  iVar1 = CONCAT31(in_register_00000009,characterModelType);
   if (((iVar1 != 1) && (1 < iVar1 - 0x12U)) && (8 < iVar1 - 2U)) {
     return false;
   }
@@ -143,24 +143,25 @@ bool __cdecl BgStatic::ShouldTransferHidePartBitFromModelType(CharacterModelType
 
 void __thiscall
 BgStatic::FixUpHidePartBits
-          (BgStatic *this,int param_1,DObjModel (*param_2) [32],CharacterModelType (*param_3) [128],
-          int param_4,DObjModel (*param_5) [32],CharacterModelType (*param_6) [128],int param_7,
-          DObjPartBits *param_8,DObjPartBits *param_9)
+          (BgStatic *this,int entNum,DObjModel (*refDobjModels) [32],
+          CharacterModelType (*refModelTypes) [128],int numRefModels,
+          DObjModel (*actualDobjModels) [32],CharacterModelType (*actualModelTypes) [128],
+          int numActualModels,DObjPartBits *hidePartBits,DObjPartBits *outFixedUpHidePartBits)
 
 {
-  XModel *pXVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  int iVar4;
+  XModel *model;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  int iVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  DObjPartBits *pDVar8;
-  DObjModel *pDVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  longlong lVar12;
-  ulonglong uVar13;
+  ulonglong uVar6;
+  DObjPartBits *pDVar7;
+  DObjModel *pDVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  ulonglong uVar12;
   byte local_68 [4];
   int local_64;
   scr_string_t local_60;
@@ -168,80 +169,80 @@ BgStatic::FixUpHidePartBits
   int local_58;
   uint local_54;
   
-  if (param_8 == (DObjPartBits *)0x0) {
+  if (hidePartBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"(hidePartBits)","%s");
   }
-  if (param_9 == (DObjPartBits *)0x0) {
+  if (outFixedUpHidePartBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(outFixedUpHidePartBits)","%s");
   }
-  uVar7 = 0;
-  uVar11 = uVar7;
-  pDVar8 = param_9;
-  if (param_4 < 1) {
-    lVar12 = (longlong)param_8 - (longlong)param_9;
+  uVar6 = 0;
+  uVar10 = uVar6;
+  pDVar7 = outFixedUpHidePartBits;
+  if (numRefModels < 1) {
+    lVar11 = (longlong)hidePartBits - (longlong)outFixedUpHidePartBits;
     do {
-      auVar2 = vlddqu_avx(*(undefined1 (*) [16])(lVar12 + (longlong)param_9));
-      if (1 < (uint)uVar7) {
+      auVar1 = vlddqu_avx(*(undefined1 (*) [16])(lVar11 + (longlong)outFixedUpHidePartBits));
+      if (1 < (uint)uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      *(undefined1 (*) [16])param_9 = auVar2;
-      param_9 = (DObjPartBits *)&param_9->field_0x10;
-      uVar6 = (uint)uVar7 + 1;
-      uVar7 = (ulonglong)uVar6;
-    } while (uVar6 < 2);
+      *(undefined1 (*) [16])outFixedUpHidePartBits = auVar1;
+      outFixedUpHidePartBits = (DObjPartBits *)&outFixedUpHidePartBits->field_0x10;
+      uVar5 = (uint)uVar6 + 1;
+      uVar6 = (ulonglong)uVar5;
+    } while (uVar5 < 2);
     return;
   }
   do {
-    *(undefined1 (*) [16])pDVar8 = (undefined1  [16])0x0;
-    uVar6 = (int)uVar11 + 1;
-    uVar11 = (ulonglong)uVar6;
-    pDVar8 = (DObjPartBits *)&pDVar8->field_0x10;
-  } while (uVar6 < 2);
+    *(undefined1 (*) [16])pDVar7 = (undefined1  [16])0x0;
+    uVar5 = (int)uVar10 + 1;
+    uVar10 = (ulonglong)uVar5;
+    pDVar7 = (DObjPartBits *)&pDVar7->field_0x10;
+  } while (uVar5 < 2);
   local_58 = 0;
   local_64 = 0;
   local_60 = 0;
   local_5c = 0;
-  uVar6 = *(uint *)param_8;
+  uVar5 = *(uint *)hidePartBits;
   do {
     do {
       while( true ) {
-        uVar11 = 0;
-        while (uVar6 == 0) {
-          local_5c = (int)uVar7 + 1;
-          uVar7 = (ulonglong)local_5c;
+        uVar10 = 0;
+        while (uVar5 == 0) {
+          local_5c = (int)uVar6 + 1;
+          uVar6 = (ulonglong)local_5c;
           if (7 < local_5c) {
             return;
           }
-          uVar6 = *(uint *)(&param_8->field_0x0 + uVar7 * 4);
+          uVar5 = *(uint *)(&hidePartBits->field_0x0 + uVar6 * 4);
         }
-        uVar10 = LZCOUNT(uVar6);
-        if (0x1f < uVar10) {
+        uVar9 = LZCOUNT(uVar5);
+        if (0x1f < uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                              ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                              "count doesn\'t index 32\n\t%i not in [0, %i)");
         }
-        uVar5 = 0x80000000 >> ((byte)uVar10 & 0x1f);
-        if ((uVar5 & uVar6) == 0) {
+        uVar4 = 0x80000000 >> ((byte)uVar9 & 0x1f);
+        if ((uVar4 & uVar5) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",
                              0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
         }
-        uVar6 = uVar6 & ~uVar5;
-        local_54 = uVar6;
-        bVar3 = GetBoneNameFromModelList
-                          (param_2,param_4,(int)uVar7 * 0x20 + uVar10,&local_58,&local_64,&local_60)
-        ;
-        if (bVar3) break;
-        if ((*param_2)[0].model == (XModel *)0x0) {
+        uVar5 = uVar5 & ~uVar4;
+        local_54 = uVar5;
+        bVar2 = GetBoneNameFromModelList
+                          (refDobjModels,numRefModels,(int)uVar6 * 0x20 + uVar9,&local_58,&local_64,
+                           &local_60);
+        if (bVar2) break;
+        if ((*refDobjModels)[0].model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x79,
                              ASSERT_TYPE_ASSERT,"(model)","%s");
@@ -250,42 +251,43 @@ BgStatic::FixUpHidePartBits
                          "Cannot find the bone supplied in the replicated hide part bits for player/agent %d at bone index %u. Potential reason is the code mismatch between CgStaticMP::BuildReferenceCharacterModels and BG_UpdateCharacterDObj. First reference model: %s\n"
                         );
       }
-      uVar10 = *(uint *)(*param_3 + (longlong)local_64 * 4);
-      if (0x14 < uVar10) {
+      uVar9 = *(uint *)(*refModelTypes + (longlong)local_64 * 4);
+      if (0x14 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",100,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( foundModelType ) < (unsigned)( CHAR_MODEL_COUNT )",
                            "foundModelType doesn\'t index CHAR_MODEL_COUNT\n\t%i not in [0, %i)");
       }
-    } while ((((uVar10 != 1) && (1 < uVar10 - 0x12)) && (8 < uVar10 - 2)) ||
-            (pDVar9 = *param_5, uVar13 = uVar11, param_7 < 1));
+    } while ((((uVar9 != 1) && (1 < uVar9 - 0x12)) && (8 < uVar9 - 2)) ||
+            (pDVar8 = *actualDobjModels, uVar12 = uVar10, numActualModels < 1));
     do {
-      pXVar1 = ((DObjModel *)&pDVar9->model)->model;
-      if (pXVar1 == (XModel *)0x0) {
+      model = ((DObjModel *)&pDVar8->model)->model;
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x70,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      if (uVar10 == *(uint *)(*param_6 + uVar11 * 4)) {
+      if (uVar9 == *(uint *)(*actualModelTypes + uVar10 * 4)) {
         local_68[0] = 0xfe;
-        iVar4 = XModelGetBoneIndex(pXVar1,local_60,0,local_68);
-        if (iVar4 != 0) {
+        iVar3 = XModelGetBoneIndex(model,local_60,0,local_68);
+        if (iVar3 != 0) {
           bitarray_base<bitarray<256>_>::setBit
-                    ((bitarray_base<bitarray<256>_> *)param_9,(uint)local_68[0] + (int)uVar13);
+                    ((bitarray_base<bitarray<256>_> *)outFixedUpHidePartBits,
+                     (uint)local_68[0] + (int)uVar12);
         }
       }
-      if (pXVar1 == (XModel *)0x0) {
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      uVar11 = uVar11 + 1;
-      pDVar9 = pDVar9 + 1;
-      uVar13 = (ulonglong)((int)uVar13 + (uint)pXVar1->numBones);
-    } while ((longlong)uVar11 < (longlong)param_7);
-    uVar7 = (ulonglong)local_5c;
-    uVar6 = local_54;
+      uVar10 = uVar10 + 1;
+      pDVar8 = pDVar8 + 1;
+      uVar12 = (ulonglong)((int)uVar12 + (uint)model->numBones);
+    } while ((longlong)uVar10 < (longlong)numActualModels);
+    uVar6 = (ulonglong)local_5c;
+    uVar5 = local_54;
   } while( true );
 }
 
@@ -316,58 +318,60 @@ BgStatic::FixUpHidePartBits
 
 ushort __thiscall
 BgStatic::AttachWeaponDefaultModelsMinimal
-          (BgStatic *this,DObjModel *param_1,ushort param_2,characterInfo_t *param_3,uint *param_4,
-          uint *param_5,int *param_6,int *param_7,int *param_8,CharacterModelType (*param_9) [128])
+          (BgStatic *this,DObjModel *dobjModels,ushort numModels,characterInfo_t *ci,
+          uint *inOutFirstWeaponModelIdx,uint *inOutFirstWeaponBoneIdx,int *heldWeaponModelIdx1,
+          int *heldWeaponModelIdx2,int *stowedWeaponModelIdx,
+          CharacterModelType (*outModelTypes) [128])
 
 {
   bool bVar1;
   bool bVar2;
   ushort uVar3;
   XModel *pXVar4;
-  XModel *pXVar5;
+  XModel *ikTargetModelLeft;
   undefined1 auStackY_198 [32];
   XModel *local_110;
   XAnimWeaponIKModelsContainer local_f8;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_1 == (DObjModel *)0x0) {
+  if (dobjModels == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x8b,
                        ASSERT_TYPE_ASSERT,"(dobjModels)","%s");
   }
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_4 == (uint *)0x0) {
+  if (inOutFirstWeaponModelIdx == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"(inOutFirstWeaponModelIdx)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (inOutFirstWeaponBoneIdx == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"(inOutFirstWeaponBoneIdx)","%s");
   }
-  if (param_6 == (int *)0x0) {
+  if (heldWeaponModelIdx1 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(heldWeaponModelIdx1)","%s");
   }
-  if (param_7 == (int *)0x0) {
+  if (heldWeaponModelIdx2 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x90,
                        ASSERT_TYPE_ASSERT,"(heldWeaponModelIdx2)","%s");
   }
-  if (param_8 == (int *)0x0) {
+  if (stowedWeaponModelIdx == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(stowedWeaponModelIdx)","%s");
   }
   pXVar4 = (XModel *)0x0;
-  if (0xfe < param_2) {
+  if (0xfe < numModels) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x92,
                        ASSERT_TYPE_ASSERT,
@@ -375,47 +379,51 @@ BgStatic::AttachWeaponDefaultModelsMinimal
                        "numModels not in [0, DOBJ_MAX_SUBMODELS]\n\t%i not in [%i, %i]");
   }
   XAnimWeaponIKModelsContainer::XAnimWeaponIKModelsContainer(&local_f8);
-  if ((param_3->dobjHeldWeapon).weaponIdx != 0) {
-    param_2 = BG_Weapons_AttachHeldWeapon
-                        (param_1,param_2,param_3,param_6,param_7,true,&local_f8,param_9);
+  if ((ci->dobjHeldWeapon).weaponIdx != 0) {
+    numModels = BG_Weapons_AttachHeldWeapon
+                          (dobjModels,numModels,ci,heldWeaponModelIdx1,heldWeaponModelIdx2,true,
+                           &local_f8,outModelTypes);
   }
-  bVar2 = BG_IsPlayingVehicleOccupancyAnims(param_3);
+  bVar2 = BG_IsPlayingVehicleOccupancyAnims(ci);
   if (!bVar2) {
-    if (((param_3->carryObjectFlags & 1) == 0) || (param_3->carryObjectIKEnabled == false)) {
-      bVar2 = BG_IsUsingWorldIKTargets(param_3);
+    if (((ci->carryObjectFlags & 1) == 0) || (ci->carryObjectIKEnabled == false)) {
+      bVar2 = BG_IsUsingWorldIKTargets(ci);
       if (!bVar2) {
         pXVar4 = (XModel *)(**(code **)((longlong)*this + 0x90))(this);
-        pXVar5 = (XModel *)(**(code **)((longlong)*this + 0x88))(this);
+        ikTargetModelLeft = (XModel *)(**(code **)((longlong)*this + 0x88))(this);
         uVar3 = BG_Weapons_AttachHeldWeaponIKTargets
-                          (param_1,param_2,param_3,pXVar5,pXVar4,true,param_4,param_5,param_6,
-                           param_7,param_8,&local_f8,param_9);
+                          (dobjModels,numModels,ci,ikTargetModelLeft,pXVar4,true,
+                           inOutFirstWeaponModelIdx,inOutFirstWeaponBoneIdx,heldWeaponModelIdx1,
+                           heldWeaponModelIdx2,stowedWeaponModelIdx,&local_f8,outModelTypes);
         return uVar3;
       }
       pXVar4 = (XModel *)(**(code **)((longlong)*this + 0x88))();
-      uVar3 = BG_Weapons_AttachWorldIKTargets(param_1,param_2,param_3,pXVar4,false,param_9);
+      uVar3 = BG_Weapons_AttachWorldIKTargets(dobjModels,numModels,ci,pXVar4,false,outModelTypes);
       pXVar4 = (XModel *)(**(code **)((longlong)*this + 0x90))(this);
     }
     else {
       pXVar4 = (XModel *)(**(code **)((longlong)*this + 0x90))(this);
       uVar3 = BG_Weapons_AttachHeldWeaponIKTargets
-                        (param_1,param_2,param_3,(XModel *)0x0,pXVar4,false,param_4,param_5,param_6,
-                         param_7,param_8,&local_f8,param_9);
+                        (dobjModels,numModels,ci,(XModel *)0x0,pXVar4,false,inOutFirstWeaponModelIdx
+                         ,inOutFirstWeaponBoneIdx,heldWeaponModelIdx1,heldWeaponModelIdx2,
+                         stowedWeaponModelIdx,&local_f8,outModelTypes);
       pXVar4 = (XModel *)(**(code **)((longlong)*this + 0x88))(this);
     }
-    uVar3 = BG_Weapons_AttachWorldIKTargets(param_1,uVar3,param_3,pXVar4,false,param_9);
+    uVar3 = BG_Weapons_AttachWorldIKTargets(dobjModels,uVar3,ci,pXVar4,false,outModelTypes);
     return uVar3;
   }
-  bVar2 = (param_3->vehicleAnimation).hasSeatIK[1];
-  bVar1 = (param_3->vehicleAnimation).hasSeatIK[0];
+  bVar2 = (ci->vehicleAnimation).hasSeatIK[1];
+  bVar1 = (ci->vehicleAnimation).hasSeatIK[0];
   if (bVar2 == false) {
     local_110 = (XModel *)(**(code **)((longlong)*this + 0x90))(this);
 LAB_140312592:
     if (bVar1 == false) {
       pXVar4 = (XModel *)(**(code **)((longlong)*this + 0x88))(this);
     }
-    param_2 = BG_Weapons_AttachHeldWeaponIKTargets
-                        (param_1,param_2,param_3,pXVar4,local_110,true,param_4,param_5,param_6,
-                         param_7,param_8,&local_f8,param_9);
+    numModels = BG_Weapons_AttachHeldWeaponIKTargets
+                          (dobjModels,numModels,ci,pXVar4,local_110,true,inOutFirstWeaponModelIdx,
+                           inOutFirstWeaponBoneIdx,heldWeaponModelIdx1,heldWeaponModelIdx2,
+                           stowedWeaponModelIdx,&local_f8,outModelTypes);
     if (bVar1 == false) goto LAB_140312646;
   }
   else if (bVar1 == false) {
@@ -423,22 +431,23 @@ LAB_140312592:
     goto LAB_140312592;
   }
   pXVar4 = (XModel *)(**(code **)((longlong)*this + 0x88))(this);
-  param_2 = BG_Weapons_AttachWorldIKTargets(param_1,param_2,param_3,pXVar4,false,param_9);
+  numModels = BG_Weapons_AttachWorldIKTargets(dobjModels,numModels,ci,pXVar4,false,outModelTypes);
 LAB_140312646:
   if (bVar2 != false) {
     pXVar4 = (XModel *)(**(code **)((longlong)*this + 0x90))(this);
-    param_2 = BG_Weapons_AttachWorldIKTargets(param_1,param_2,param_3,pXVar4,false,param_9);
+    numModels = BG_Weapons_AttachWorldIKTargets(dobjModels,numModels,ci,pXVar4,false,outModelTypes);
   }
-  return param_2;
+  return numModels;
 }
 
 
 // 140313C90  GetPlayerWorldIkStatus  (bgame/bg_static.cpp:201)
 
-void __thiscall BgStatic::GetPlayerWorldIkStatus(BgStatic *this,int param_1,bool (*param_2) [2])
+void __thiscall
+BgStatic::GetPlayerWorldIkStatus(BgStatic *this,int entNum,bool (*outWorldIKEnabled) [2])
 
 {
-  *param_2 = (bool  [2])0x0;
+  *outWorldIKEnabled = (bool  [2])0x0;
   return;
 }
 
@@ -469,9 +478,10 @@ void __thiscall BgStatic::GetPlayerWorldIkStatus(BgStatic *this,int param_1,bool
 
 bool __thiscall
 BgStatic::BuildCharacterModelList
-          (BgStatic *this,characterInfo_t *param_1,entityState_t *param_2,int param_3,bool param_4,
-          DObjModel (*param_5) [32],CharacterModelType (*param_6) [128],
-          BgCharacterModelListBuildResults *param_7)
+          (BgStatic *this,characterInfo_t *ci,entityState_t *es,int attachIgnoreCollision,
+          bool generateReferenceModels,DObjModel (*outDobjModels) [32],
+          CharacterModelType (*outModelTypes) [128],
+          BgCharacterModelListBuildResults *outModelListBuildResults)
 
 {
   int *piVar1;
@@ -489,47 +499,47 @@ BgStatic::BuildCharacterModelList
   uint uVar13;
   DObjModel *pDVar14;
   char (*pacVar15) [64];
-  char (*pacVar16) [64];
-  uint uVar17;
-  uint uVar18;
-  bool bVar19;
+  char (*modelName) [64];
+  uint uVar16;
+  uint totalBoneCountSoFar;
+  bool bVar17;
   int local_68;
   int local_64;
   uint local_60;
   uint local_58;
   uint local_54 [5];
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  param_7->numModels = 0;
-  param_7->heldWeapon1Idx = 0;
-  param_7->heldWeapon2Idx = 0;
-  param_7->stowedWeaponIdx = 0;
-  param_7->firstWeaponPartIndex = 0;
-  param_7->weaponBoneCount = 0;
-  param_7->numberOfModelsBeforeWeapons = 0;
-  param_7->numberOfBonesBeforeWeapons = 0;
-  uVar7 = (**(code **)((longlong)*this + 0x78))(this,param_5,0,param_2,param_1,param_4);
-  param_7->numModels = (uint)uVar7;
+  outModelListBuildResults->numModels = 0;
+  outModelListBuildResults->heldWeapon1Idx = 0;
+  outModelListBuildResults->heldWeapon2Idx = 0;
+  outModelListBuildResults->stowedWeaponIdx = 0;
+  outModelListBuildResults->firstWeaponPartIndex = 0;
+  outModelListBuildResults->weaponBoneCount = 0;
+  outModelListBuildResults->numberOfModelsBeforeWeapons = 0;
+  outModelListBuildResults->numberOfBonesBeforeWeapons = 0;
+  uVar7 = (**(code **)((longlong)*this + 0x78))(this,outDobjModels,0,es,ci,generateReferenceModels);
+  outModelListBuildResults->numModels = (uint)uVar7;
   if (uVar7 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(outModelListBuildResults.numModels > 0)","%s");
   }
-  if ((*param_5)[0].model == (XModel *)0x0) {
+  if ((*outDobjModels)[0].model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(outDobjModels[0].model)","%s");
   }
-  pXVar10 = (*param_5)[0].model;
+  pXVar10 = (*outDobjModels)[0].model;
   if (pXVar10 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
@@ -537,11 +547,11 @@ BgStatic::BuildCharacterModelList
   }
   bVar4 = pXVar10->numBones;
   uVar13 = 1;
-  *(CharacterModelType *)((longlong)param_6 + 0) = CHAR_MODEL_BODY;
+  *(CharacterModelType *)((longlong)outModelTypes + 0) = CHAR_MODEL_BODY;
   pdVar5 = DVARBOOL_bg_attachHeadAsLastModel;
-  *(CharacterModelType *)((longlong)param_6 + 1) = CHAR_MODEL_UNKNOWN;
-  *(CharacterModelType *)((longlong)param_6 + 2) = CHAR_MODEL_UNKNOWN;
-  *(CharacterModelType *)((longlong)param_6 + 3) = CHAR_MODEL_UNKNOWN;
+  *(CharacterModelType *)((longlong)outModelTypes + 1) = CHAR_MODEL_UNKNOWN;
+  *(CharacterModelType *)((longlong)outModelTypes + 2) = CHAR_MODEL_UNKNOWN;
+  *(CharacterModelType *)((longlong)outModelTypes + 3) = CHAR_MODEL_UNKNOWN;
   if (bVar4 == 0xff) {
     Com_PrintError(0x10,
                    "BgStatic::BuildCharacterModelList: Too many bones for base model (%s, %d) for entity %d.\n"
@@ -549,7 +559,7 @@ BgStatic::BuildCharacterModelList
     bVar6 = false;
   }
   else {
-    uVar17 = 0;
+    uVar16 = 0;
     local_68 = 0;
     local_64 = 0;
     if (DVARBOOL_bg_attachHeadAsLastModel == (dvar_t *)0x0) {
@@ -559,46 +569,47 @@ BgStatic::BuildCharacterModelList
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_attachHeadAsLastModel);
     bVar6 = (pdVar5->current).enabled;
-    pacVar15 = param_1->attachModelNames;
+    pacVar15 = ci->attachModelNames;
     uVar11 = 0xffffffff;
     local_60 = 0xffffffff;
-    pacVar16 = pacVar15;
-    uVar18 = (uint)bVar4;
+    modelName = pacVar15;
+    totalBoneCountSoFar = (uint)bVar4;
     do {
       if ((*pacVar15)[0] != '\0') {
         if ((bVar6 == false) ||
-           (iVar8 = BG_Customization_IsCustomizationModel(CUSTOMIZATION_TYPE_HEAD,*pacVar16),
+           (iVar8 = BG_Customization_IsCustomizationModel(CUSTOMIZATION_TYPE_HEAD,*modelName),
            iVar8 == 0)) {
-          if (0x1f < param_7->numModels) {
+          if (0x1f < outModelListBuildResults->numModels) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x105,
                                ASSERT_TYPE_ASSERT,"(outModelListBuildResults.numModels < ( 32 ))",
                                "%s");
           }
-          iVar8 = param_7->numModels;
-          sVar9 = SL_FindString(pacVar16[9]);
-          pXVar10 = (XModel *)(**(code **)((longlong)*this + 0x40))(this,param_1,uVar17);
-          DObjInitModel(pXVar10,sVar9,(param_3 & uVar13) != 0,false,(DObjCamoParams *)0x0,
-                        *param_5 + iVar8);
-          *(uint *)(*param_6 + (longlong)param_7->numModels * 4) = uVar17 + 2;
-          pXVar10 = (*param_5)[param_7->numModels].model;
+          iVar8 = outModelListBuildResults->numModels;
+          sVar9 = SL_FindString(modelName[9]);
+          pXVar10 = (XModel *)(**(code **)((longlong)*this + 0x40))(this,ci,uVar16);
+          DObjInitModel(pXVar10,sVar9,(attachIgnoreCollision & uVar13) != 0,false,
+                        (DObjCamoParams *)0x0,*outDobjModels + iVar8);
+          *(uint *)(*outModelTypes + (longlong)outModelListBuildResults->numModels * 4) = uVar16 + 2
+          ;
+          pXVar10 = (*outDobjModels)[outModelListBuildResults->numModels].model;
           if (pXVar10 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
                                ASSERT_TYPE_ASSERT,"(model)","%s");
           }
           uVar11 = (uint)pXVar10->numBones;
-          uVar18 = uVar18 + uVar11;
+          totalBoneCountSoFar = totalBoneCountSoFar + uVar11;
           local_68 = local_68 + uVar11;
-          param_7->numModels = param_7->numModels + 1;
+          outModelListBuildResults->numModels = outModelListBuildResults->numModels + 1;
           local_64 = local_64 + 1;
           uVar11 = local_60;
         }
         else {
-          bVar19 = -1 < (int)uVar11;
-          uVar11 = uVar17;
-          local_60 = uVar17;
-          if (bVar19) {
+          bVar17 = -1 < (int)uVar11;
+          uVar11 = uVar16;
+          local_60 = uVar16;
+          if (bVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0xfd,
                                ASSERT_TYPE_ASSERT,"(headAttachModelIndex < 0)",
@@ -607,29 +618,30 @@ BgStatic::BuildCharacterModelList
           }
         }
       }
-      uVar17 = uVar17 + 1;
+      uVar16 = uVar16 + 1;
       uVar13 = uVar13 << 1 | (uint)((int)uVar13 < 0);
-      pacVar16 = pacVar16 + 1;
+      modelName = modelName + 1;
       pacVar15 = pacVar15 + 1;
-    } while ((int)uVar17 < 9);
-    piVar1 = &param_7->heldWeapon2Idx;
-    puVar2 = &param_7->numberOfModelsBeforeWeapons;
-    param_7->stowedWeaponIdx = -1;
-    piVar3 = &param_7->heldWeapon1Idx;
-    param_7->numberOfBonesBeforeWeapons = (uint)bVar4 + local_68;
+    } while ((int)uVar16 < 9);
+    piVar1 = &outModelListBuildResults->heldWeapon2Idx;
+    puVar2 = &outModelListBuildResults->numberOfModelsBeforeWeapons;
+    outModelListBuildResults->stowedWeaponIdx = -1;
+    piVar3 = &outModelListBuildResults->heldWeapon1Idx;
+    outModelListBuildResults->numberOfBonesBeforeWeapons = (uint)bVar4 + local_68;
     *puVar2 = local_64 + 1;
     *piVar3 = -1;
     *piVar1 = -1;
     uVar7 = (**(code **)((longlong)*this + 0x70))
-                      (this,param_5,(short)param_7->numModels,param_1,param_4,puVar2,
-                       &param_7->numberOfBonesBeforeWeapons,piVar3,piVar1,&param_7->stowedWeaponIdx,
-                       param_6);
+                      (this,outDobjModels,(short)outModelListBuildResults->numModels,ci,
+                       generateReferenceModels,puVar2,
+                       &outModelListBuildResults->numberOfBonesBeforeWeapons,piVar3,piVar1,
+                       &outModelListBuildResults->stowedWeaponIdx,outModelTypes);
     uVar12 = (ulonglong)(int)*puVar2;
     uVar13 = 0;
-    param_7->numModels = (uint)uVar7;
+    outModelListBuildResults->numModels = (uint)uVar7;
     if ((int)*puVar2 < (int)(uint)uVar7) {
-      pDVar14 = *param_5 + uVar12;
-      uVar17 = uVar18;
+      pDVar14 = *outDobjModels + uVar12;
+      uVar16 = totalBoneCountSoFar;
       do {
         if (pDVar14->model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -637,59 +649,64 @@ BgStatic::BuildCharacterModelList
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         uVar11 = (uint)pDVar14->model->numBones;
-        uVar18 = uVar11 + uVar17;
+        totalBoneCountSoFar = uVar11 + uVar16;
         iVar8 = (int)uVar12;
-        if (0xfe < uVar18) {
+        if (0xfe < totalBoneCountSoFar) {
           Com_PrintError(0x10,
                          "BgStatic::BuildCharacterModelList: Too many bones for addon model (%d / %d) for entity %d. F %d + A %d + i %d + c %d > %d\n"
                         );
-          param_7->numModels = iVar8;
+          outModelListBuildResults->numModels = iVar8;
           if (iVar8 <= *piVar3) {
             *piVar3 = -1;
           }
           if (iVar8 <= *piVar1) {
             *piVar1 = -1;
           }
-          uVar18 = uVar17;
-          if (iVar8 <= param_7->stowedWeaponIdx) {
-            param_7->stowedWeaponIdx = -1;
+          totalBoneCountSoFar = uVar16;
+          if (iVar8 <= outModelListBuildResults->stowedWeaponIdx) {
+            outModelListBuildResults->stowedWeaponIdx = -1;
           }
           break;
         }
         uVar13 = uVar13 + uVar11;
         uVar12 = (ulonglong)(iVar8 + 1U);
         pDVar14 = pDVar14 + 1;
-        uVar17 = uVar18;
-      } while ((int)(iVar8 + 1U) < param_7->numModels);
+        uVar16 = totalBoneCountSoFar;
+      } while ((int)(iVar8 + 1U) < outModelListBuildResults->numModels);
     }
-    uVar7 = truncate_cast<unsigned_short,unsigned_int>(param_7->numberOfBonesBeforeWeapons);
-    param_7->firstWeaponPartIndex = uVar7;
+    uVar7 = truncate_cast<unsigned_short,unsigned_int>
+                      (outModelListBuildResults->numberOfBonesBeforeWeapons);
+    outModelListBuildResults->firstWeaponPartIndex = uVar7;
     uVar7 = truncate_cast<unsigned_short,unsigned_int>(uVar13);
-    param_7->weaponBoneCount = uVar7;
-    iVar8 = BG_AddCarryObjectModel(param_1,*param_5,param_7->numModels,uVar18,&local_58,param_6);
-    param_7->numModels = iVar8;
-    iVar8 = BG_AddParachuteModel(param_1,*param_5,iVar8,uVar18 + local_58,local_54,param_6);
-    param_7->numModels = iVar8;
+    outModelListBuildResults->weaponBoneCount = uVar7;
+    iVar8 = BG_AddCarryObjectModel
+                      (ci,*outDobjModels,outModelListBuildResults->numModels,totalBoneCountSoFar,
+                       &local_58,outModelTypes);
+    outModelListBuildResults->numModels = iVar8;
+    iVar8 = BG_AddParachuteModel
+                      (ci,*outDobjModels,iVar8,totalBoneCountSoFar + local_58,local_54,outModelTypes
+                      );
+    outModelListBuildResults->numModels = iVar8;
     if ((bVar6 != false) && (-1 < (int)local_60)) {
       if (0x1f < iVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.cpp",0x148,
                            ASSERT_TYPE_ASSERT,"(outModelListBuildResults.numModels < ( 32 ))","%s");
       }
-      iVar8 = param_7->numModels;
-      sVar9 = SL_FindString(param_1->attachTagNames[(int)local_60]);
-      pXVar10 = (XModel *)(**(code **)((longlong)*this + 0x40))(this,param_1,local_60);
-      DObjInitModel(pXVar10,sVar9,((uint)param_3 >> (local_60 & 0x1f) & 1) != 0,false,
-                    (DObjCamoParams *)0x0,*param_5 + iVar8);
-      *(uint *)(*param_6 + (longlong)param_7->numModels * 4) = local_60 + 2;
-      pXVar10 = (*param_5)[param_7->numModels].model;
+      iVar8 = outModelListBuildResults->numModels;
+      sVar9 = SL_FindString(ci->attachTagNames[(int)local_60]);
+      pXVar10 = (XModel *)(**(code **)((longlong)*this + 0x40))(this,ci,local_60);
+      DObjInitModel(pXVar10,sVar9,((uint)attachIgnoreCollision >> (local_60 & 0x1f) & 1) != 0,false,
+                    (DObjCamoParams *)0x0,*outDobjModels + iVar8);
+      *(uint *)(*outModelTypes + (longlong)outModelListBuildResults->numModels * 4) = local_60 + 2;
+      pXVar10 = (*outDobjModels)[outModelListBuildResults->numModels].model;
       if (pXVar10 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      if ((uint)pXVar10->numBones + uVar18 + local_58 + local_54[0] < 0xff) {
-        param_7->numModels = param_7->numModels + 1;
+      if ((uint)pXVar10->numBones + totalBoneCountSoFar + local_58 + local_54[0] < 0xff) {
+        outModelListBuildResults->numModels = outModelListBuildResults->numModels + 1;
       }
       else {
         Com_PrintError(0x10,

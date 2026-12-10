@@ -17,23 +17,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 14129B690  G_HudElem_ClearTypeSettings  (game/g_hudelem.cpp:480)
 // global ms_gConfigStrings 14ba63850 HighGlobal GConfigStrings * (8)
 
-void __cdecl G_HudElem_ClearTypeSettings(game_hudelem_t *param_1)
+void __cdecl G_HudElem_ClearTypeSettings(game_hudelem_t *hud)
 
 {
-  (param_1->elem).width = 0;
-  (param_1->elem).height = 0;
-  (param_1->elem).materialIndex = 0;
-  (param_1->elem).fromWidth = 0;
-  (param_1->elem).fromX = 0.0;
-  (param_1->elem).fromY = 0.0;
-  (param_1->elem).fromAlignOrg = 0;
-  (param_1->elem).fromAlignScreen = 0;
-  (param_1->elem).fromHeight = 0;
-  (param_1->elem).scaleStartTime = 0;
-  (param_1->elem).scaleTime = 0;
-  (param_1->elem).time = 0;
-  (param_1->elem).duration = 0;
-  (param_1->elem).value = 0.0;
+  (hud->elem).width = 0;
+  (hud->elem).height = 0;
+  (hud->elem).materialIndex = 0;
+  (hud->elem).fromWidth = 0;
+  (hud->elem).fromX = 0.0;
+  (hud->elem).fromY = 0.0;
+  (hud->elem).fromAlignOrg = 0;
+  (hud->elem).fromAlignScreen = 0;
+  (hud->elem).fromHeight = 0;
+  (hud->elem).scaleStartTime = 0;
+  (hud->elem).scaleTime = 0;
+  (hud->elem).time = 0;
+  (hud->elem).duration = 0;
+  (hud->elem).value = 0.0;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
@@ -42,7 +42,7 @@ void __cdecl G_HudElem_ClearTypeSettings(game_hudelem_t *param_1)
                     /* WARNING: Could not recover jumptable at 0x00014129b71c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x18))
-            (GConfigStrings::ms_gConfigStrings,"",&(param_1->elem).field37_0x94);
+            (GConfigStrings::ms_gConfigStrings,"",&(hud->elem).field37_0x94);
   return;
 }
 
@@ -50,18 +50,18 @@ void __cdecl G_HudElem_ClearTypeSettings(game_hudelem_t *param_1)
 // 14129D010  G_HudElem_SetDefaults  (game/g_hudelem.cpp:502)
 // global ms_gConfigStrings 14ba63850 HighGlobal GConfigStrings * (8)
 
-void __cdecl G_HudElem_SetDefaults(game_hudelem_t *param_1)
+void __cdecl G_HudElem_SetDefaults(game_hudelem_t *hud)
 
 {
   bool bVar1;
   float fVar2;
   
-  if (param_1 == (game_hudelem_t *)0x0) {
+  if (hud == (game_hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x1f7,
                        ASSERT_TYPE_ASSERT,"(hud)","%s");
   }
-  if (0x437 < (uint)((longlong)&param_1[-0x1bb6ed1].elem.fromWidth / 0xc0)) {
+  if (0x437 < (uint)((longlong)&hud[-0x1bb6ed1].elem.fromWidth / 0xc0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x1f8,
                        ASSERT_TYPE_ASSERT,
@@ -70,31 +70,31 @@ void __cdecl G_HudElem_SetDefaults(game_hudelem_t *param_1)
                        "hud - g_hudelems doesn\'t index ARRAY_COUNT( g_hudelems )\n\t%i not in [0, %i)"
                       );
   }
-  (param_1->elem).type = HE_TYPE_TEXT;
-  (param_1->elem).x = 0.0;
-  (param_1->elem).y = 0.0;
-  (param_1->elem).z = 0.0;
-  (param_1->elem).rotationStartTime = 0;
-  (param_1->elem).rotationTime = 0;
-  (param_1->elem).font = 0;
-  (param_1->elem).alignOrg = 0;
-  (param_1->elem).alignScreen = 0;
-  (param_1->elem).sort = 0.0;
-  (param_1->elem).glowColor = (hudelem_color_t)0x0;
-  (param_1->elem).fromColor = (hudelem_color_t)0x0;
-  (param_1->elem).fadeStartTime = 0;
-  (param_1->elem).fadeTime = 0;
-  (param_1->elem).soundID = 0;
-  (param_1->elem).flags = 0;
-  (param_1->elem).fxBirthTime = 0;
-  (param_1->elem).fxLetterTime = 0;
-  (param_1->elem).fxDecayStartTime = 0;
-  (param_1->elem).fxDecayDuration = 0;
-  (param_1->elem).moveStartTime = 0;
-  (param_1->elem).moveTime = 0;
-  (param_1->elem).targetEntNum = 0x7ff;
-  (param_1->elem).rotation = 0.0;
-  (param_1->elem).color.rgba = -1;
+  (hud->elem).type = HE_TYPE_TEXT;
+  (hud->elem).x = 0.0;
+  (hud->elem).y = 0.0;
+  (hud->elem).z = 0.0;
+  (hud->elem).rotationStartTime = 0;
+  (hud->elem).rotationTime = 0;
+  (hud->elem).font = 0;
+  (hud->elem).alignOrg = 0;
+  (hud->elem).alignScreen = 0;
+  (hud->elem).sort = 0.0;
+  (hud->elem).glowColor = (hudelem_color_t)0x0;
+  (hud->elem).fromColor = (hudelem_color_t)0x0;
+  (hud->elem).fadeStartTime = 0;
+  (hud->elem).fadeTime = 0;
+  (hud->elem).soundID = 0;
+  (hud->elem).flags = 0;
+  (hud->elem).fxBirthTime = 0;
+  (hud->elem).fxLetterTime = 0;
+  (hud->elem).fxDecayStartTime = 0;
+  (hud->elem).fxDecayDuration = 0;
+  (hud->elem).moveStartTime = 0;
+  (hud->elem).moveTime = 0;
+  (hud->elem).targetEntNum = 0x7ff;
+  (hud->elem).rotation = 0.0;
+  (hud->elem).color.rgba = -1;
   bVar1 = Com_GameMode_SupportsFeature(HUDELEM_SINGLEPLAYER);
   bVar1 = !bVar1;
   if (bVar1) {
@@ -103,20 +103,20 @@ void __cdecl G_HudElem_SetDefaults(game_hudelem_t *param_1)
   else {
     fVar2 = 1.0;
   }
-  (param_1->elem).fontScale = fVar2;
-  param_1->isArchived = bVar1;
-  param_1->currentShowInKillcam = bVar1;
-  (param_1->elem).fromFontScale = 0.0;
-  (param_1->elem).fontScaleStartTime = 0;
-  (param_1->elem).fontScaleTime = 0;
+  (hud->elem).fontScale = fVar2;
+  hud->isArchived = bVar1;
+  hud->currentShowInKillcam = bVar1;
+  (hud->elem).fromFontScale = 0.0;
+  (hud->elem).fontScaleStartTime = 0;
+  (hud->elem).fontScaleTime = 0;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
   (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x18))
-            (GConfigStrings::ms_gConfigStrings,"",&(param_1->elem).label);
-  G_HudElem_ClearTypeSettings(param_1);
+            (GConfigStrings::ms_gConfigStrings,"",&(hud->elem).label);
+  G_HudElem_ClearTypeSettings(hud);
   return;
 }
 
@@ -134,27 +134,27 @@ void __cdecl G_HudElem_SetDefaults(game_hudelem_t *param_1)
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl G_HudElem_Free(game_hudelem_t *param_1)
+void __cdecl G_HudElem_Free(game_hudelem_t *hud)
 
 {
   longlong *plVar1;
   GConfigStrings *pGVar2;
-  scrContext_t *psVar3;
-  int *piVar4;
-  longlong lVar5;
-  long64 *plVar6;
-  uint uVar7;
+  scrContext_t *scrContext;
+  int *piVar3;
+  longlong lVar4;
+  long64 *plVar5;
+  uint entnum;
   
   pGVar2 = GConfigStrings::ms_gConfigStrings;
-  if (param_1 == (game_hudelem_t *)0x0) {
+  if (hud == (game_hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x274,
                        ASSERT_TYPE_ASSERT,"(hud)","%s");
   }
-  piVar4 = &param_1[-0x1bb6ed1].elem.fromWidth;
-  lVar5 = (longlong)piVar4 / 6 + ((longlong)piVar4 >> 0x3f);
-  uVar7 = (int)(lVar5 >> 5) - (int)(lVar5 >> 0x3f);
-  if (0x437 < uVar7) {
+  piVar3 = &hud[-0x1bb6ed1].elem.fromWidth;
+  lVar4 = (longlong)piVar3 / 6 + ((longlong)piVar3 >> 0x3f);
+  entnum = (int)(lVar4 >> 5) - (int)(lVar4 >> 0x3f);
+  if (0x437 < entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x275,
                        ASSERT_TYPE_ASSERT,
@@ -163,7 +163,7 @@ void __cdecl G_HudElem_Free(game_hudelem_t *param_1)
                        "hud - g_hudelems doesn\'t index ARRAY_COUNT( g_hudelems )\n\t%i not in [0, %i)"
                       );
   }
-  if (0xd < (param_1->elem).type - HE_TYPE_TEXT) {
+  if (0xd < (hud->elem).type - HE_TYPE_TEXT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x276,
                        ASSERT_TYPE_ASSERT,
@@ -176,33 +176,34 @@ void __cdecl G_HudElem_Free(game_hudelem_t *param_1)
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
   (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x18))
-            (GConfigStrings::ms_gConfigStrings,"",&(param_1->elem).label);
+            (GConfigStrings::ms_gConfigStrings,"",&(hud->elem).label);
   (**(code **)((longlong)*pGVar2 + 0x18))(pGVar2,"");
-  if (0x437 < uVar7) {
+  if (0x437 < entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",600,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( hud - g_hudelems ) < (unsigned)( ((((30 + 15) * 24) > 256) ? ((30 + 15) * 24) : 256) )"
                        ,"hud - g_hudelems doesn\'t index MAX_HUDELEMS_TOTAL\n\t%i not in [0, %i)");
   }
-  if ((param_1->elem).type == HE_TYPE_FREE) {
+  if ((hud->elem).type == HE_TYPE_FREE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x259,
                        ASSERT_TYPE_ASSERT,"(hud->elem.type != HE_TYPE_FREE)","%s");
   }
-  psVar3 = ScriptContext_Server();
-  Scr_NotifyNum(psVar3,uVar7,ENTITY_CLASS_HUDELEM,scr_const.death,0,LOCAL_CLIENT_0);
-  Scr_NotifyNum(psVar3,uVar7,ENTITY_CLASS_HUDELEM,scr_const.death_or_disconnect,0,LOCAL_CLIENT_0);
-  plVar6 = &s_hudElemFields[0].ofs;
+  scrContext = ScriptContext_Server();
+  Scr_NotifyNum(scrContext,entnum,ENTITY_CLASS_HUDELEM,scr_const.death,0,LOCAL_CLIENT_0);
+  Scr_NotifyNum(scrContext,entnum,ENTITY_CLASS_HUDELEM,scr_const.death_or_disconnect,0,
+                LOCAL_CLIENT_0);
+  plVar5 = &s_hudElemFields[0].ofs;
   do {
-    if (*(fieldtype_t *)(plVar6 + 1) == F_STRING) {
-      Scr_SetString((scr_string_t *)((longlong)&(param_1->elem).type + *plVar6),0);
+    if (*(fieldtype_t *)(plVar5 + 1) == F_STRING) {
+      Scr_SetString((scr_string_t *)((longlong)&(hud->elem).type + *plVar5),0);
     }
-    plVar1 = plVar6 + 5;
-    plVar6 = plVar6 + 7;
+    plVar1 = plVar5 + 5;
+    plVar5 = plVar5 + 7;
   } while (*plVar1 != 0);
-  Scr_FreeEntityNum(psVar3,uVar7,ENTITY_CLASS_HUDELEM);
-  (param_1->elem).type = HE_TYPE_FREE;
+  Scr_FreeEntityNum(scrContext,entnum,ENTITY_CLASS_HUDELEM);
+  (hud->elem).type = HE_TYPE_FREE;
   return;
 }
 
@@ -217,18 +218,18 @@ void __cdecl G_HudElem_Free(game_hudelem_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_HudElem_ScrCreate(scrContext_t *param_1,int param_2,int param_3)
+void __cdecl G_HudElem_ScrCreate(scrContext_t *scrContext,int clientNum,int teamNum)
 
 {
   uint uVar1;
   ulonglong uVar2;
-  scrContext_t *psVar3;
-  game_hudelem_t *pgVar4;
+  scrContext_t *scrContext_00;
+  game_hudelem_t *pgVar3;
   
-  pgVar4 = g_hudelems;
+  pgVar3 = g_hudelems;
   uVar2 = 0;
   do {
-    if ((pgVar4->elem).type == HE_TYPE_FREE) {
+    if ((pgVar3->elem).type == HE_TYPE_FREE) {
       if (g_hudelems[uVar2].elem.label != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x236,
@@ -239,16 +240,16 @@ void __cdecl G_HudElem_ScrCreate(scrContext_t *param_1,int param_2,int param_3)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x237,
                            ASSERT_TYPE_ASSERT,"( !g_hudelems[i].elem.text )","%s");
       }
-      pgVar4 = g_hudelems + uVar2;
-      G_HudElem_SetDefaults(pgVar4);
-      g_hudelems[uVar2].clientNum = param_2;
-      if ((param_3 < 0) || (0xff < (uint)param_3)) {
+      pgVar3 = g_hudelems + uVar2;
+      G_HudElem_SetDefaults(pgVar3);
+      g_hudelems[uVar2].clientNum = clientNum;
+      if ((teamNum < 0) || (0xff < (uint)teamNum)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      g_hudelems[uVar2].team = (uchar)param_3;
-      if (pgVar4 != (game_hudelem_t *)0x0) {
+      g_hudelems[uVar2].team = (uchar)teamNum;
+      if (pgVar3 != (game_hudelem_t *)0x0) {
         uVar1 = (uint)((longlong)((uVar2 * 0xc0) / 6) >> 5);
         if (0x437 < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -259,9 +260,9 @@ void __cdecl G_HudElem_ScrCreate(scrContext_t *param_1,int param_2,int param_3)
                              "hud - g_hudelems doesn\'t index MAX_HUDELEMS_TOTAL\n\t%i not in [0, %i)"
                             );
         }
-        if ((pgVar4->elem).type != HE_TYPE_FREE) {
-          psVar3 = ScriptContext_Server();
-          Scr_AddEntityNum(psVar3,uVar1,ENTITY_CLASS_HUDELEM);
+        if ((pgVar3->elem).type != HE_TYPE_FREE) {
+          scrContext_00 = ScriptContext_Server();
+          Scr_AddEntityNum(scrContext_00,uVar1,ENTITY_CLASS_HUDELEM);
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -272,9 +273,9 @@ void __cdecl G_HudElem_ScrCreate(scrContext_t *param_1,int param_2,int param_3)
     }
     uVar1 = (int)uVar2 + 1;
     uVar2 = (ulonglong)uVar1;
-    pgVar4 = pgVar4 + 1;
+    pgVar3 = pgVar3 + 1;
   } while (uVar1 < 0x438);
-  Scr_Error(COM_ERR_3546,param_1,"out of hudelems");
+  Scr_Error(COM_ERR_3546,scrContext,"out of hudelems");
   return;
 }
 
@@ -304,34 +305,34 @@ void __cdecl G_HudElem_ScrCreate(scrContext_t *param_1,int param_2,int param_3)
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl G_HudElem_ClientDisconnect(gentity_s *param_1)
+void __cdecl G_HudElem_ClientDisconnect(gentity_s *ent)
 
 {
   longlong *plVar1;
   int *piVar2;
   GConfigStrings *pGVar3;
-  scrContext_t *psVar4;
-  longlong lVar5;
-  long64 *plVar6;
-  uint uVar7;
-  longlong lVar8;
-  longlong lVar9;
+  scrContext_t *scrContext;
+  longlong lVar4;
+  long64 *plVar5;
+  uint entnum;
+  longlong lVar6;
+  longlong lVar7;
   
-  lVar8 = 0;
-  lVar9 = 0x438;
+  lVar6 = 0;
+  lVar7 = 0x438;
   do {
     pGVar3 = GConfigStrings::ms_gConfigStrings;
-    piVar2 = (int *)((longlong)&g_hudelems[0].elem.type + lVar8);
-    if ((*(int *)((longlong)&g_hudelems[0].elem.type + lVar8) != 0) &&
-       (*(int *)((longlong)&g_hudelems[0].clientNum + lVar8) == (int)(param_1->s).number)) {
+    piVar2 = (int *)((longlong)&g_hudelems[0].elem.type + lVar6);
+    if ((*(int *)((longlong)&g_hudelems[0].elem.type + lVar6) != 0) &&
+       (*(int *)((longlong)&g_hudelems[0].clientNum + lVar6) == (int)(ent->s).number)) {
       if (piVar2 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x274,
                            ASSERT_TYPE_ASSERT,"(hud)","%s");
       }
-      lVar5 = lVar8 / 6 + (lVar8 >> 0x3f);
-      uVar7 = (int)(lVar5 >> 5) - (int)(lVar5 >> 0x3f);
-      if (0x437 < uVar7) {
+      lVar4 = lVar6 / 6 + (lVar6 >> 0x3f);
+      entnum = (int)(lVar4 >> 5) - (int)(lVar4 >> 0x3f);
+      if (0x437 < entnum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x275,
                            ASSERT_TYPE_ASSERT,
@@ -353,9 +354,9 @@ void __cdecl G_HudElem_ClientDisconnect(gentity_s *param_1)
                            ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
       }
       (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x18))
-                (GConfigStrings::ms_gConfigStrings,"",lVar8 + 0x14c931cb0);
+                (GConfigStrings::ms_gConfigStrings,"",lVar6 + 0x14c931cb0);
       (**(code **)((longlong)*pGVar3 + 0x18))(pGVar3,"");
-      if (0x437 < uVar7) {
+      if (0x437 < entnum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",600,
                            ASSERT_TYPE_ASSERT,
@@ -369,24 +370,24 @@ void __cdecl G_HudElem_ClientDisconnect(gentity_s *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x259,
                            ASSERT_TYPE_ASSERT,"(hud->elem.type != HE_TYPE_FREE)","%s");
       }
-      psVar4 = ScriptContext_Server();
-      Scr_NotifyNum(psVar4,uVar7,ENTITY_CLASS_HUDELEM,scr_const.death,0,LOCAL_CLIENT_0);
-      Scr_NotifyNum(psVar4,uVar7,ENTITY_CLASS_HUDELEM,scr_const.death_or_disconnect,0,LOCAL_CLIENT_0
-                   );
-      plVar6 = &s_hudElemFields[0].ofs;
+      scrContext = ScriptContext_Server();
+      Scr_NotifyNum(scrContext,entnum,ENTITY_CLASS_HUDELEM,scr_const.death,0,LOCAL_CLIENT_0);
+      Scr_NotifyNum(scrContext,entnum,ENTITY_CLASS_HUDELEM,scr_const.death_or_disconnect,0,
+                    LOCAL_CLIENT_0);
+      plVar5 = &s_hudElemFields[0].ofs;
       do {
-        if (*(fieldtype_t *)(plVar6 + 1) == F_STRING) {
-          Scr_SetString((scr_string_t *)(*plVar6 + (longlong)piVar2),0);
+        if (*(fieldtype_t *)(plVar5 + 1) == F_STRING) {
+          Scr_SetString((scr_string_t *)(*plVar5 + (longlong)piVar2),0);
         }
-        plVar1 = plVar6 + 5;
-        plVar6 = plVar6 + 7;
+        plVar1 = plVar5 + 5;
+        plVar5 = plVar5 + 7;
       } while (*plVar1 != 0);
-      Scr_FreeEntityNum(psVar4,uVar7,ENTITY_CLASS_HUDELEM);
+      Scr_FreeEntityNum(scrContext,entnum,ENTITY_CLASS_HUDELEM);
       *piVar2 = 0;
     }
-    lVar8 = lVar8 + 0xc0;
-    lVar9 = lVar9 + -1;
-    if (lVar9 == 0) {
+    lVar6 = lVar6 + 0xc0;
+    lVar7 = lVar7 + -1;
+    if (lVar7 == 0) {
       return;
     }
   } while( true );
@@ -412,27 +413,27 @@ void __cdecl G_HudElem_DestroyAll(void)
   longlong *plVar1;
   int *piVar2;
   GConfigStrings *pGVar3;
-  scrContext_t *psVar4;
-  longlong lVar5;
-  long64 *plVar6;
-  uint uVar7;
-  longlong lVar8;
-  longlong lVar9;
+  scrContext_t *scrContext;
+  longlong lVar4;
+  long64 *plVar5;
+  uint entnum;
+  longlong lVar6;
+  longlong lVar7;
   
-  lVar8 = 0;
-  lVar9 = 0x438;
+  lVar6 = 0;
+  lVar7 = 0x438;
   do {
     pGVar3 = GConfigStrings::ms_gConfigStrings;
-    piVar2 = (int *)((longlong)&g_hudelems[0].elem.type + lVar8);
-    if (*(int *)((longlong)&g_hudelems[0].elem.type + lVar8) != 0) {
+    piVar2 = (int *)((longlong)&g_hudelems[0].elem.type + lVar6);
+    if (*(int *)((longlong)&g_hudelems[0].elem.type + lVar6) != 0) {
       if (piVar2 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x274,
                            ASSERT_TYPE_ASSERT,"(hud)","%s");
       }
-      lVar5 = lVar8 / 6 + (lVar8 >> 0x3f);
-      uVar7 = (int)(lVar5 >> 5) - (int)(lVar5 >> 0x3f);
-      if (0x437 < uVar7) {
+      lVar4 = lVar6 / 6 + (lVar6 >> 0x3f);
+      entnum = (int)(lVar4 >> 5) - (int)(lVar4 >> 0x3f);
+      if (0x437 < entnum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x275,
                            ASSERT_TYPE_ASSERT,
@@ -454,9 +455,9 @@ void __cdecl G_HudElem_DestroyAll(void)
                            ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
       }
       (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x18))
-                (GConfigStrings::ms_gConfigStrings,"",lVar8 + 0x14c931cb0);
+                (GConfigStrings::ms_gConfigStrings,"",lVar6 + 0x14c931cb0);
       (**(code **)((longlong)*pGVar3 + 0x18))(pGVar3,"");
-      if (0x437 < uVar7) {
+      if (0x437 < entnum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",600,
                            ASSERT_TYPE_ASSERT,
@@ -470,24 +471,24 @@ void __cdecl G_HudElem_DestroyAll(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x259,
                            ASSERT_TYPE_ASSERT,"(hud->elem.type != HE_TYPE_FREE)","%s");
       }
-      psVar4 = ScriptContext_Server();
-      Scr_NotifyNum(psVar4,uVar7,ENTITY_CLASS_HUDELEM,scr_const.death,0,LOCAL_CLIENT_0);
-      Scr_NotifyNum(psVar4,uVar7,ENTITY_CLASS_HUDELEM,scr_const.death_or_disconnect,0,LOCAL_CLIENT_0
-                   );
-      plVar6 = &s_hudElemFields[0].ofs;
+      scrContext = ScriptContext_Server();
+      Scr_NotifyNum(scrContext,entnum,ENTITY_CLASS_HUDELEM,scr_const.death,0,LOCAL_CLIENT_0);
+      Scr_NotifyNum(scrContext,entnum,ENTITY_CLASS_HUDELEM,scr_const.death_or_disconnect,0,
+                    LOCAL_CLIENT_0);
+      plVar5 = &s_hudElemFields[0].ofs;
       do {
-        if (*(fieldtype_t *)(plVar6 + 1) == F_STRING) {
-          Scr_SetString((scr_string_t *)(*plVar6 + (longlong)piVar2),0);
+        if (*(fieldtype_t *)(plVar5 + 1) == F_STRING) {
+          Scr_SetString((scr_string_t *)(*plVar5 + (longlong)piVar2),0);
         }
-        plVar1 = plVar6 + 5;
-        plVar6 = plVar6 + 7;
+        plVar1 = plVar5 + 5;
+        plVar5 = plVar5 + 7;
       } while (*plVar1 != 0);
-      Scr_FreeEntityNum(psVar4,uVar7,ENTITY_CLASS_HUDELEM);
+      Scr_FreeEntityNum(scrContext,entnum,ENTITY_CLASS_HUDELEM);
       *piVar2 = 0;
     }
-    lVar8 = lVar8 + 0xc0;
-    lVar9 = lVar9 + -1;
-    if (lVar9 == 0) {
+    lVar6 = lVar6 + 0xc0;
+    lVar7 = lVar7 + -1;
+    if (lVar7 == 0) {
       memset(g_hudelems,0,0x32a00);
       return;
     }
@@ -508,8 +509,8 @@ void __cdecl G_HudElem_DestroyAll(void)
 
 void __cdecl
 G_HudElem_SetEnumString
-          (scrContext_t *param_1,game_hudelem_t *param_2,game_hudelem_field_t *param_3,
-          char **param_4,int param_5)
+          (scrContext_t *scrContext,game_hudelem_t *hud,game_hudelem_field_t *f,char **names,
+          int nameCount)
 
 {
   byte bVar1;
@@ -531,35 +532,35 @@ G_HudElem_SetEnumString
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_8a8;
-  if (param_2 == (game_hudelem_t *)0x0) {
+  if (hud == (game_hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2b6,
                        ASSERT_TYPE_ASSERT,"(hud)","%s");
   }
-  if (param_3 == (game_hudelem_field_t *)0x0) {
+  if (f == (game_hudelem_field_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2b7,
                        ASSERT_TYPE_ASSERT,"(f)","%s");
   }
-  if (param_4 == (char **)0x0) {
+  if (names == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2b8,
                        ASSERT_TYPE_ASSERT,"(names)","%s");
   }
-  lVar7 = (longlong)param_5;
-  if (param_5 < 1) {
+  lVar7 = (longlong)nameCount;
+  if (nameCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2b9,
                        ASSERT_TYPE_ASSERT,"( ( nameCount > 0 ) )","( nameCount ) = %i");
   }
-  puVar5 = (uint *)((longlong)&(param_2->elem).type + param_3->ofs);
-  pcVar4 = Scr_GetString(param_1,0);
+  puVar5 = (uint *)((longlong)&(hud->elem).type + f->ofs);
+  pcVar4 = Scr_GetString(scrContext,0);
   uVar10 = 0;
   uVar9 = uVar10;
   uVar13 = uVar10;
-  if (param_5 < 1) {
+  if (nameCount < 1) {
 LAB_14129d489:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*f->name);
     sprintf(local_858,"\"%s\" is not a valid value for hudelem field \"%s\"\nShould be one of:");
     if (0 < lVar7) {
       do {
@@ -569,11 +570,11 @@ LAB_14129d489:
         local_59 = 0;
       } while ((longlong)uVar10 < lVar7);
     }
-    Scr_Error(COM_ERR_3547,param_1,local_858);
+    Scr_Error(COM_ERR_3547,scrContext,local_858);
     return;
   }
 LAB_14129d37c:
-  pbVar8 = (byte *)param_4[uVar9];
+  pbVar8 = (byte *)names[uVar9];
   if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
@@ -606,8 +607,8 @@ LAB_14129d37c:
     lVar11 = lVar11 + -1;
     if (uVar3 == 0) {
 LAB_14129d450:
-      *puVar5 = *puVar5 & ~(param_3->mask << ((byte)param_3->shift & 0x1f));
-      *puVar5 = *puVar5 | (int)uVar13 << ((byte)param_3->shift & 0x1f);
+      *puVar5 = *puVar5 & ~(f->mask << ((byte)f->shift & 0x1f));
+      *puVar5 = *puVar5 | (int)uVar13 << ((byte)f->shift & 0x1f);
       return;
     }
   } while( true );
@@ -631,7 +632,7 @@ LAB_14129d450:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetLocalizedString(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetLocalizedString(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   undefined1 auStackY_468 [32];
@@ -644,7 +645,8 @@ void __cdecl G_HudElem_SetLocalizedString(scrContext_t *param_1,game_hudelem_t *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main.h",0xb7,
                        ASSERT_TYPE_ASSERT,"( ms_gScriptSystem )","%s");
   }
-  (**(code **)((longlong)*GScript::ms_gScriptSystem + 0x18))(GScript::ms_gScriptSystem,param_1,0,0);
+  (**(code **)((longlong)*GScript::ms_gScriptSystem + 0x18))
+            (GScript::ms_gScriptSystem,scrContext,0,0);
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
@@ -652,7 +654,7 @@ void __cdecl G_HudElem_SetLocalizedString(scrContext_t *param_1,game_hudelem_t *
   }
   (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x18))
             (GConfigStrings::ms_gConfigStrings,local_428,
-             (longlong)&(param_2->elem).type + s_hudElemFields[param_3].ofs);
+             (longlong)&(hud->elem).type + s_hudElemFields[offset].ofs);
   return;
 }
 
@@ -666,10 +668,10 @@ void __cdecl G_HudElem_SetLocalizedString(scrContext_t *param_1,game_hudelem_t *
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_GetLocalizedString(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetLocalizedString(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  Scr_Error(COM_ERR_3548,param_1,"cannot read label");
+  Scr_Error(COM_ERR_3548,scrContext,"cannot read label");
   return;
 }
 
@@ -683,18 +685,17 @@ void __cdecl G_HudElem_GetLocalizedString(scrContext_t *param_1,game_hudelem_t *
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-G_HudElem_GetFlag(scrContext_t *param_1,game_hudelem_t *param_2,int param_3,int param_4)
+void __cdecl G_HudElem_GetFlag(scrContext_t *scrContext,game_hudelem_t *hud,int offset,int flag)
 
 {
-  if (s_hudElemFields[param_3].ofs != 0xb4) {
+  if (s_hudElemFields[offset].ofs != 0xb4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x30d,
                        ASSERT_TYPE_ASSERT,
                        "(s_hudElemFields[offset].ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(game_hudelem_t,elem.flags) ) ) ))"
                        ,"%s");
   }
-  Scr_AddBool(param_1,(uint)(((param_2->elem).flags & param_4) != 0));
+  Scr_AddBool(scrContext,(uint)(((hud->elem).flags & flag) != 0));
   return;
 }
 
@@ -708,7 +709,7 @@ G_HudElem_GetFlag(scrContext_t *param_1,game_hudelem_t *param_2,int param_3,int 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetFlagForeground(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetFlagForeground(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   uint uVar1;
@@ -716,8 +717,8 @@ void __cdecl G_HudElem_SetFlagForeground(scrContext_t *param_1,game_hudelem_t *p
   uint uVar3;
   uint *puVar4;
   
-  puVar4 = (uint *)((longlong)&(param_2->elem).type + s_hudElemFields[param_3].ofs);
-  iVar2 = Scr_GetInt(param_1,0);
+  puVar4 = (uint *)((longlong)&(hud->elem).type + s_hudElemFields[offset].ofs);
+  iVar2 = Scr_GetInt(scrContext,0);
   uVar1 = *puVar4;
   uVar3 = uVar1 & 0xfffffffe;
   if (iVar2 != 0) {
@@ -737,10 +738,10 @@ void __cdecl G_HudElem_SetFlagForeground(scrContext_t *param_1,game_hudelem_t *p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_GetFlagForeground(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetFlagForeground(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  G_HudElem_GetFlag(param_1,param_2,param_3,1);
+  G_HudElem_GetFlag(scrContext,hud,offset,1);
   return;
 }
 
@@ -755,7 +756,7 @@ void __cdecl G_HudElem_GetFlagForeground(scrContext_t *param_1,game_hudelem_t *p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_HudElem_SetFlagLowresBackground(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+G_HudElem_SetFlagLowresBackground(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   uint uVar1;
@@ -763,8 +764,8 @@ G_HudElem_SetFlagLowresBackground(scrContext_t *param_1,game_hudelem_t *param_2,
   uint uVar3;
   uint *puVar4;
   
-  puVar4 = (uint *)((longlong)&(param_2->elem).type + s_hudElemFields[param_3].ofs);
-  iVar2 = Scr_GetInt(param_1,0);
+  puVar4 = (uint *)((longlong)&(hud->elem).type + s_hudElemFields[offset].ofs);
+  iVar2 = Scr_GetInt(scrContext,0);
   uVar1 = *puVar4;
   uVar3 = uVar1 & 0xfffffeff;
   if (iVar2 != 0) {
@@ -785,10 +786,10 @@ G_HudElem_SetFlagLowresBackground(scrContext_t *param_1,game_hudelem_t *param_2,
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_HudElem_GetFlagLowresBackground(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+G_HudElem_GetFlagLowresBackground(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  G_HudElem_GetFlag(param_1,param_2,param_3,0x100);
+  G_HudElem_GetFlag(scrContext,hud,offset,0x100);
   return;
 }
 
@@ -802,8 +803,7 @@ G_HudElem_GetFlagLowresBackground(scrContext_t *param_1,game_hudelem_t *param_2,
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-G_HudElem_SetFlagHideWhenDead(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetFlagHideWhenDead(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   uint uVar1;
@@ -811,8 +811,8 @@ G_HudElem_SetFlagHideWhenDead(scrContext_t *param_1,game_hudelem_t *param_2,int 
   uint uVar3;
   uint *puVar4;
   
-  puVar4 = (uint *)((longlong)&(param_2->elem).type + s_hudElemFields[param_3].ofs);
-  iVar2 = Scr_GetInt(param_1,0);
+  puVar4 = (uint *)((longlong)&(hud->elem).type + s_hudElemFields[offset].ofs);
+  iVar2 = Scr_GetInt(scrContext,0);
   uVar1 = *puVar4;
   uVar3 = uVar1 & 0xfffffffd;
   if (iVar2 != 0) {
@@ -832,11 +832,10 @@ G_HudElem_SetFlagHideWhenDead(scrContext_t *param_1,game_hudelem_t *param_2,int 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-G_HudElem_GetFlagHideWhenDead(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetFlagHideWhenDead(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  G_HudElem_GetFlag(param_1,param_2,param_3,2);
+  G_HudElem_GetFlag(scrContext,hud,offset,2);
   return;
 }
 
@@ -851,7 +850,7 @@ G_HudElem_GetFlagHideWhenDead(scrContext_t *param_1,game_hudelem_t *param_2,int 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_HudElem_SetFlagHideWhenInMenu(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+G_HudElem_SetFlagHideWhenInMenu(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   uint uVar1;
@@ -859,8 +858,8 @@ G_HudElem_SetFlagHideWhenInMenu(scrContext_t *param_1,game_hudelem_t *param_2,in
   uint uVar3;
   uint *puVar4;
   
-  puVar4 = (uint *)((longlong)&(param_2->elem).type + s_hudElemFields[param_3].ofs);
-  iVar2 = Scr_GetInt(param_1,0);
+  puVar4 = (uint *)((longlong)&(hud->elem).type + s_hudElemFields[offset].ofs);
+  iVar2 = Scr_GetInt(scrContext,0);
   uVar1 = *puVar4;
   uVar3 = uVar1 & 0xfffffffb;
   if (iVar2 != 0) {
@@ -881,10 +880,10 @@ G_HudElem_SetFlagHideWhenInMenu(scrContext_t *param_1,game_hudelem_t *param_2,in
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_HudElem_GetFlagHideWhenInMenu(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+G_HudElem_GetFlagHideWhenInMenu(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  G_HudElem_GetFlag(param_1,param_2,param_3,4);
+  G_HudElem_GetFlag(scrContext,hud,offset,4);
   return;
 }
 
@@ -899,7 +898,7 @@ G_HudElem_GetFlagHideWhenInMenu(scrContext_t *param_1,game_hudelem_t *param_2,in
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_HudElem_SetFlagHideIn3rdPerson(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+G_HudElem_SetFlagHideIn3rdPerson(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   uint uVar1;
@@ -907,8 +906,8 @@ G_HudElem_SetFlagHideIn3rdPerson(scrContext_t *param_1,game_hudelem_t *param_2,i
   uint uVar3;
   uint *puVar4;
   
-  puVar4 = (uint *)((longlong)&(param_2->elem).type + s_hudElemFields[param_3].ofs);
-  iVar2 = Scr_GetInt(param_1,0);
+  puVar4 = (uint *)((longlong)&(hud->elem).type + s_hudElemFields[offset].ofs);
+  iVar2 = Scr_GetInt(scrContext,0);
   uVar1 = *puVar4;
   uVar3 = uVar1 & 0xfffff7ff;
   if (iVar2 != 0) {
@@ -929,10 +928,10 @@ G_HudElem_SetFlagHideIn3rdPerson(scrContext_t *param_1,game_hudelem_t *param_2,i
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_HudElem_GetFlagHideIn3rdPerson(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+G_HudElem_GetFlagHideIn3rdPerson(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  G_HudElem_GetFlag(param_1,param_2,param_3,0x800);
+  G_HudElem_GetFlag(scrContext,hud,offset,0x800);
   return;
 }
 
@@ -947,7 +946,7 @@ G_HudElem_GetFlagHideIn3rdPerson(scrContext_t *param_1,game_hudelem_t *param_2,i
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_HudElem_SetFlagEnableHudLighting(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+G_HudElem_SetFlagEnableHudLighting(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   uint uVar1;
@@ -955,8 +954,8 @@ G_HudElem_SetFlagEnableHudLighting(scrContext_t *param_1,game_hudelem_t *param_2
   uint uVar3;
   uint *puVar4;
   
-  puVar4 = (uint *)((longlong)&(param_2->elem).type + s_hudElemFields[param_3].ofs);
-  iVar2 = Scr_GetInt(param_1,0);
+  puVar4 = (uint *)((longlong)&(hud->elem).type + s_hudElemFields[offset].ofs);
+  iVar2 = Scr_GetInt(scrContext,0);
   uVar1 = *puVar4;
   uVar3 = uVar1 & 0xffffbfff;
   if (iVar2 != 0) {
@@ -977,10 +976,10 @@ G_HudElem_SetFlagEnableHudLighting(scrContext_t *param_1,game_hudelem_t *param_2
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_HudElem_GetFlagEnableHudLighting(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+G_HudElem_GetFlagEnableHudLighting(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  G_HudElem_GetFlag(param_1,param_2,param_3,0x4000);
+  G_HudElem_GetFlag(scrContext,hud,offset,0x4000);
   return;
 }
 
@@ -996,7 +995,7 @@ G_HudElem_GetFlagEnableHudLighting(scrContext_t *param_1,game_hudelem_t *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetColor(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetColor(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   undefined1 auVar1 [16];
@@ -1008,14 +1007,14 @@ void __cdecl G_HudElem_SetColor(scrContext_t *param_1,game_hudelem_t *param_2,in
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (s_hudElemFields[param_3].ofs != 0x40) {
+  if (s_hudElemFields[offset].ofs != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x370,
                        ASSERT_TYPE_ASSERT,
                        "(s_hudElemFields[offset].ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(game_hudelem_t,elem.color) ) ) ))"
                        ,"%s");
   }
-  Scr_GetVector(param_1,0,&local_48);
+  Scr_GetVector(scrContext,0,&local_48);
   auVar1 = vminss_avx(ZEXT416((uint)local_48.v[0]),ZEXT416(0x3f800000));
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
@@ -1026,12 +1025,12 @@ void __cdecl G_HudElem_SetColor(scrContext_t *param_1,game_hudelem_t *param_2,in
   auVar2 = vmaxss_avx(auVar2,auVar3);
   auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.5)),1);
   auVar2 = vroundss_avx(auVar4,ZEXT416((uint)(auVar2._0_4_ * 255.0 + 0.5)),1);
-  (param_2->elem).color._s_0.r = (uchar)(int)auVar1._0_4_;
+  (hud->elem).color._s_0.r = (uchar)(int)auVar1._0_4_;
   auVar1 = vminss_avx(ZEXT416((uint)local_48.v[2]),ZEXT416(0x3f800000));
   auVar1 = vmaxss_avx(auVar1,auVar3);
   auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.5)),1);
-  (param_2->elem).color._s_0.g = (uchar)(int)auVar2._0_4_;
-  (param_2->elem).color._s_0.b = (uchar)(int)auVar1._0_4_;
+  (hud->elem).color._s_0.g = (uchar)(int)auVar2._0_4_;
+  (hud->elem).color._s_0.b = (uchar)(int)auVar1._0_4_;
   return;
 }
 
@@ -1047,7 +1046,7 @@ void __cdecl G_HudElem_SetColor(scrContext_t *param_1,game_hudelem_t *param_2,in
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_GetColor(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetColor(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   undefined1 auStackY_58 [32];
@@ -1057,17 +1056,17 @@ void __cdecl G_HudElem_GetColor(scrContext_t *param_1,game_hudelem_t *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (s_hudElemFields[param_3].ofs != 0x40) {
+  if (s_hudElemFields[offset].ofs != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x37d,
                        ASSERT_TYPE_ASSERT,
                        "(s_hudElemFields[offset].ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(game_hudelem_t,elem.color) ) ) ))"
                        ,"%s");
   }
-  local_28 = (float)(param_2->elem).color._s_0.r * 0.003921569;
-  local_24 = (float)(param_2->elem).color._s_0.g * 0.003921569;
-  local_20 = (float)(param_2->elem).color._s_0.b * 0.003921569;
-  Scr_AddVector(param_1,&local_28);
+  local_28 = (float)(hud->elem).color._s_0.r * 0.003921569;
+  local_24 = (float)(hud->elem).color._s_0.g * 0.003921569;
+  local_20 = (float)(hud->elem).color._s_0.b * 0.003921569;
+  Scr_AddVector(scrContext,&local_28);
   return;
 }
 
@@ -1081,7 +1080,7 @@ void __cdecl G_HudElem_GetColor(scrContext_t *param_1,game_hudelem_t *param_2,in
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetRotation(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetRotation(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   bool bVar1;
@@ -1089,15 +1088,15 @@ void __cdecl G_HudElem_SetRotation(scrContext_t *param_1,game_hudelem_t *param_2
   
   bVar1 = Com_GameMode_SupportsFeature(HUDELEM_ROTATIONS);
   if (bVar1) {
-    if (s_hudElemFields[param_3].ofs != 0x14) {
+    if (s_hudElemFields[offset].ofs != 0x14) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x38e,
                          ASSERT_TYPE_ASSERT,
                          "(s_hudElemFields[offset].ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(game_hudelem_t,elem.rotation) ) ) ))"
                          ,"%s");
     }
-    fVar2 = Scr_GetFloat(param_1,0);
-    (param_2->elem).rotation = fVar2;
+    fVar2 = Scr_GetFloat(scrContext,0);
+    (hud->elem).rotation = fVar2;
   }
   return;
 }
@@ -1112,24 +1111,24 @@ void __cdecl G_HudElem_SetRotation(scrContext_t *param_1,game_hudelem_t *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_GetRotation(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetRotation(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   bool bVar1;
   
   bVar1 = Com_GameMode_SupportsFeature(HUDELEM_ROTATIONS);
   if (!bVar1) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if (s_hudElemFields[param_3].ofs != 0x14) {
+  if (s_hudElemFields[offset].ofs != 0x14) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x39b,
                        ASSERT_TYPE_ASSERT,
                        "(s_hudElemFields[offset].ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(game_hudelem_t,elem.rotation) ) ) ))"
                        ,"%s");
   }
-  Scr_AddFloat(param_1,(param_2->elem).rotation);
+  Scr_AddFloat(scrContext,(hud->elem).rotation);
   return;
 }
 
@@ -1143,7 +1142,7 @@ void __cdecl G_HudElem_GetRotation(scrContext_t *param_1,game_hudelem_t *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetAlpha(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetAlpha(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   undefined1 auVar1 [16];
@@ -1152,14 +1151,14 @@ void __cdecl G_HudElem_SetAlpha(scrContext_t *param_1,game_hudelem_t *param_2,in
   undefined1 auVar4 [16];
   undefined1 extraout_var [60];
   
-  if (s_hudElemFields[param_3].ofs != 0x40) {
+  if (s_hudElemFields[offset].ofs != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x3a5,
                        ASSERT_TYPE_ASSERT,
                        "(s_hudElemFields[offset].ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(game_hudelem_t,elem.color) ) ) ))"
                        ,"%s");
   }
-  auVar2._0_4_ = Scr_GetFloat(param_1,0);
+  auVar2._0_4_ = Scr_GetFloat(scrContext,0);
   auVar2._4_60_ = extraout_var;
   auVar1 = vminss_avx(auVar2._0_16_,ZEXT416(0x3f800000));
   auVar3._0_12_ = ZEXT812(0);
@@ -1169,7 +1168,7 @@ void __cdecl G_HudElem_SetAlpha(scrContext_t *param_1,game_hudelem_t *param_2,in
   auVar4._0_4_ = auVar1._0_4_ * 255.0 + 0.5;
   auVar4._12_4_ = 0;
   auVar1 = vroundss_avx(ZEXT816(0),auVar4,1);
-  (param_2->elem).color._s_0.a = (uchar)(int)auVar1._0_4_;
+  (hud->elem).color._s_0.a = (uchar)(int)auVar1._0_4_;
   return;
 }
 
@@ -1183,17 +1182,17 @@ void __cdecl G_HudElem_SetAlpha(scrContext_t *param_1,game_hudelem_t *param_2,in
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_GetAlpha(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetAlpha(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  if (s_hudElemFields[param_3].ofs != 0x40) {
+  if (s_hudElemFields[offset].ofs != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x3ae,
                        ASSERT_TYPE_ASSERT,
                        "(s_hudElemFields[offset].ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(game_hudelem_t,elem.color) ) ) ))"
                        ,"%s");
   }
-  Scr_AddFloat(param_1,(float)(param_2->elem).color._s_0.a * 0.003921569);
+  Scr_AddFloat(scrContext,(float)(hud->elem).color._s_0.a * 0.003921569);
   return;
 }
 
@@ -1209,7 +1208,7 @@ void __cdecl G_HudElem_GetAlpha(scrContext_t *param_1,game_hudelem_t *param_2,in
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetGlowColor(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetGlowColor(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   undefined1 auVar1 [16];
@@ -1221,14 +1220,14 @@ void __cdecl G_HudElem_SetGlowColor(scrContext_t *param_1,game_hudelem_t *param_
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (s_hudElemFields[param_3].ofs != 0x9c) {
+  if (s_hudElemFields[offset].ofs != 0x9c) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x3b8,
                        ASSERT_TYPE_ASSERT,
                        "(s_hudElemFields[offset].ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(game_hudelem_t,elem.glowColor) ) ) ))"
                        ,"%s");
   }
-  Scr_GetVector(param_1,0,&local_48);
+  Scr_GetVector(scrContext,0,&local_48);
   auVar1 = vminss_avx(ZEXT416((uint)local_48.v[0]),ZEXT416(0x3f800000));
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
@@ -1239,12 +1238,12 @@ void __cdecl G_HudElem_SetGlowColor(scrContext_t *param_1,game_hudelem_t *param_
   auVar2 = vmaxss_avx(auVar2,auVar3);
   auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.5)),1);
   auVar2 = vroundss_avx(auVar4,ZEXT416((uint)(auVar2._0_4_ * 255.0 + 0.5)),1);
-  (param_2->elem).glowColor._s_0.r = (uchar)(int)auVar1._0_4_;
+  (hud->elem).glowColor._s_0.r = (uchar)(int)auVar1._0_4_;
   auVar1 = vminss_avx(ZEXT416((uint)local_48.v[2]),ZEXT416(0x3f800000));
   auVar1 = vmaxss_avx(auVar1,auVar3);
   auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.5)),1);
-  (param_2->elem).glowColor._s_0.g = (uchar)(int)auVar2._0_4_;
-  (param_2->elem).glowColor._s_0.b = (uchar)(int)auVar1._0_4_;
+  (hud->elem).glowColor._s_0.g = (uchar)(int)auVar2._0_4_;
+  (hud->elem).glowColor._s_0.b = (uchar)(int)auVar1._0_4_;
   return;
 }
 
@@ -1260,7 +1259,7 @@ void __cdecl G_HudElem_SetGlowColor(scrContext_t *param_1,game_hudelem_t *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_GetGlowColor(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetGlowColor(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   undefined1 auStackY_58 [32];
@@ -1270,17 +1269,17 @@ void __cdecl G_HudElem_GetGlowColor(scrContext_t *param_1,game_hudelem_t *param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (s_hudElemFields[param_3].ofs != 0x9c) {
+  if (s_hudElemFields[offset].ofs != 0x9c) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x3c5,
                        ASSERT_TYPE_ASSERT,
                        "(s_hudElemFields[offset].ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(game_hudelem_t,elem.glowColor) ) ) ))"
                        ,"%s");
   }
-  local_28 = (float)(param_2->elem).glowColor._s_0.r * 0.003921569;
-  local_24 = (float)(param_2->elem).glowColor._s_0.g * 0.003921569;
-  local_20 = (float)(param_2->elem).glowColor._s_0.b * 0.003921569;
-  Scr_AddVector(param_1,&local_28);
+  local_28 = (float)(hud->elem).glowColor._s_0.r * 0.003921569;
+  local_24 = (float)(hud->elem).glowColor._s_0.g * 0.003921569;
+  local_20 = (float)(hud->elem).glowColor._s_0.b * 0.003921569;
+  Scr_AddVector(scrContext,&local_28);
   return;
 }
 
@@ -1294,7 +1293,7 @@ void __cdecl G_HudElem_GetGlowColor(scrContext_t *param_1,game_hudelem_t *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetGlowAlpha(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetGlowAlpha(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   undefined1 auVar1 [16];
@@ -1303,14 +1302,14 @@ void __cdecl G_HudElem_SetGlowAlpha(scrContext_t *param_1,game_hudelem_t *param_
   undefined1 auVar4 [16];
   undefined1 extraout_var [60];
   
-  if (s_hudElemFields[param_3].ofs != 0x9c) {
+  if (s_hudElemFields[offset].ofs != 0x9c) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x3d2,
                        ASSERT_TYPE_ASSERT,
                        "(s_hudElemFields[offset].ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(game_hudelem_t,elem.glowColor) ) ) ))"
                        ,"%s");
   }
-  auVar2._0_4_ = Scr_GetFloat(param_1,0);
+  auVar2._0_4_ = Scr_GetFloat(scrContext,0);
   auVar2._4_60_ = extraout_var;
   auVar1 = vminss_avx(auVar2._0_16_,ZEXT416(0x3f800000));
   auVar3._0_12_ = ZEXT812(0);
@@ -1320,7 +1319,7 @@ void __cdecl G_HudElem_SetGlowAlpha(scrContext_t *param_1,game_hudelem_t *param_
   auVar4._0_4_ = auVar1._0_4_ * 255.0 + 0.5;
   auVar4._12_4_ = 0;
   auVar1 = vroundss_avx(ZEXT816(0),auVar4,1);
-  (param_2->elem).glowColor._s_0.a = (uchar)(int)auVar1._0_4_;
+  (hud->elem).glowColor._s_0.a = (uchar)(int)auVar1._0_4_;
   return;
 }
 
@@ -1334,17 +1333,17 @@ void __cdecl G_HudElem_SetGlowAlpha(scrContext_t *param_1,game_hudelem_t *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_GetGlowAlpha(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetGlowAlpha(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  if (s_hudElemFields[param_3].ofs != 0x9c) {
+  if (s_hudElemFields[offset].ofs != 0x9c) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x3db,
                        ASSERT_TYPE_ASSERT,
                        "(s_hudElemFields[offset].ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(game_hudelem_t,elem.glowColor) ) ) ))"
                        ,"%s");
   }
-  Scr_AddFloat(param_1,(float)(param_2->elem).glowColor._s_0.a * 0.003921569);
+  Scr_AddFloat(scrContext,(float)(hud->elem).glowColor._s_0.a * 0.003921569);
   return;
 }
 
@@ -1358,30 +1357,30 @@ void __cdecl G_HudElem_GetGlowAlpha(scrContext_t *param_1,game_hudelem_t *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetFontScale(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetFontScale(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   bool bVar1;
-  char *pcVar2;
-  float fVar3;
+  char *error;
+  float fontScale;
   
-  if (s_hudElemFields[param_3].ofs != 0x24) {
+  if (s_hudElemFields[offset].ofs != 0x24) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x3e5,
                        ASSERT_TYPE_ASSERT,
                        "(s_hudElemFields[offset].ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(game_hudelem_t,elem.fontScale) ) ) ))"
                        ,"%s");
   }
-  fVar3 = Scr_GetFloat(param_1,0);
-  if (fVar3 <= 0.0) {
-    pcVar2 = va("font scale was %g; should be > 0");
-    Scr_Error(COM_ERR_3549,param_1,pcVar2);
+  fontScale = Scr_GetFloat(scrContext,0);
+  if (fontScale <= 0.0) {
+    error = va("font scale was %g; should be > 0");
+    Scr_Error(COM_ERR_3549,scrContext,error);
   }
-  bVar1 = SV_Game_CheckFontScaleRange(fVar3);
+  bVar1 = SV_Game_CheckFontScaleRange(fontScale);
   if (!bVar1) {
-    Scr_ParamError(COM_ERR_3550,param_1,0,"Font scale is not within the appropriate range");
+    Scr_ParamError(COM_ERR_3550,scrContext,0,"Font scale is not within the appropriate range");
   }
-  (param_2->elem).fontScale = fVar3;
+  (hud->elem).fontScale = fontScale;
   return;
 }
 
@@ -1395,10 +1394,10 @@ void __cdecl G_HudElem_SetFontScale(scrContext_t *param_1,game_hudelem_t *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetFont(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetFont(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  G_HudElem_SetEnumString(param_1,param_2,s_hudElemFields + param_3,g_he_font,8);
+  G_HudElem_SetEnumString(scrContext,hud,s_hudElemFields + offset,g_he_font,8);
   return;
 }
 
@@ -1412,14 +1411,14 @@ void __cdecl G_HudElem_SetFont(scrContext_t *param_1,game_hudelem_t *param_2,int
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_GetFont(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetFont(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   longlong lVar1;
   uint uVar2;
   
-  lVar1 = (longlong)param_3;
-  if (param_2 == (game_hudelem_t *)0x0) {
+  lVar1 = (longlong)offset;
+  if (hud == (game_hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2d8,
                        ASSERT_TYPE_ASSERT,"(hud)","%s");
@@ -1429,7 +1428,7 @@ void __cdecl G_HudElem_GetFont(scrContext_t *param_1,game_hudelem_t *param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2d9,
                        ASSERT_TYPE_ASSERT,"(f)","%s");
   }
-  uVar2 = *(int *)((longlong)&(param_2->elem).type + s_hudElemFields[lVar1].ofs) >>
+  uVar2 = *(int *)((longlong)&(hud->elem).type + s_hudElemFields[lVar1].ofs) >>
           ((byte)s_hudElemFields[lVar1].shift & 0x1f) & s_hudElemFields[lVar1].mask;
   if (7 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1437,7 +1436,7 @@ void __cdecl G_HudElem_GetFont(scrContext_t *param_1,game_hudelem_t *param_2,int
                        ASSERT_TYPE_ASSERT,"( ( index >= 0 && index < nameCount ) )","( index ) = %i"
                       );
   }
-  Scr_AddString(param_1,g_he_font[(int)uVar2]);
+  Scr_AddString(scrContext,g_he_font[(int)uVar2]);
   return;
 }
 
@@ -1451,10 +1450,10 @@ void __cdecl G_HudElem_GetFont(scrContext_t *param_1,game_hudelem_t *param_2,int
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetAlignX(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetAlignX(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  G_HudElem_SetEnumString(param_1,param_2,s_hudElemFields + param_3,g_he_alignx,3);
+  G_HudElem_SetEnumString(scrContext,hud,s_hudElemFields + offset,g_he_alignx,3);
   return;
 }
 
@@ -1468,14 +1467,14 @@ void __cdecl G_HudElem_SetAlignX(scrContext_t *param_1,game_hudelem_t *param_2,i
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_GetAlignX(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetAlignX(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   longlong lVar1;
   uint uVar2;
   
-  lVar1 = (longlong)param_3;
-  if (param_2 == (game_hudelem_t *)0x0) {
+  lVar1 = (longlong)offset;
+  if (hud == (game_hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2d8,
                        ASSERT_TYPE_ASSERT,"(hud)","%s");
@@ -1485,7 +1484,7 @@ void __cdecl G_HudElem_GetAlignX(scrContext_t *param_1,game_hudelem_t *param_2,i
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2d9,
                        ASSERT_TYPE_ASSERT,"(f)","%s");
   }
-  uVar2 = *(int *)((longlong)&(param_2->elem).type + s_hudElemFields[lVar1].ofs) >>
+  uVar2 = *(int *)((longlong)&(hud->elem).type + s_hudElemFields[lVar1].ofs) >>
           ((byte)s_hudElemFields[lVar1].shift & 0x1f) & s_hudElemFields[lVar1].mask;
   if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1493,7 +1492,7 @@ void __cdecl G_HudElem_GetAlignX(scrContext_t *param_1,game_hudelem_t *param_2,i
                        ASSERT_TYPE_ASSERT,"( ( index >= 0 && index < nameCount ) )","( index ) = %i"
                       );
   }
-  Scr_AddString(param_1,g_he_alignx[(int)uVar2]);
+  Scr_AddString(scrContext,g_he_alignx[(int)uVar2]);
   return;
 }
 
@@ -1507,10 +1506,10 @@ void __cdecl G_HudElem_GetAlignX(scrContext_t *param_1,game_hudelem_t *param_2,i
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetAlignY(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetAlignY(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  G_HudElem_SetEnumString(param_1,param_2,s_hudElemFields + param_3,g_he_aligny,3);
+  G_HudElem_SetEnumString(scrContext,hud,s_hudElemFields + offset,g_he_aligny,3);
   return;
 }
 
@@ -1524,14 +1523,14 @@ void __cdecl G_HudElem_SetAlignY(scrContext_t *param_1,game_hudelem_t *param_2,i
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_GetAlignY(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetAlignY(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   longlong lVar1;
   uint uVar2;
   
-  lVar1 = (longlong)param_3;
-  if (param_2 == (game_hudelem_t *)0x0) {
+  lVar1 = (longlong)offset;
+  if (hud == (game_hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2d8,
                        ASSERT_TYPE_ASSERT,"(hud)","%s");
@@ -1541,7 +1540,7 @@ void __cdecl G_HudElem_GetAlignY(scrContext_t *param_1,game_hudelem_t *param_2,i
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2d9,
                        ASSERT_TYPE_ASSERT,"(f)","%s");
   }
-  uVar2 = *(int *)((longlong)&(param_2->elem).type + s_hudElemFields[lVar1].ofs) >>
+  uVar2 = *(int *)((longlong)&(hud->elem).type + s_hudElemFields[lVar1].ofs) >>
           ((byte)s_hudElemFields[lVar1].shift & 0x1f) & s_hudElemFields[lVar1].mask;
   if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1549,7 +1548,7 @@ void __cdecl G_HudElem_GetAlignY(scrContext_t *param_1,game_hudelem_t *param_2,i
                        ASSERT_TYPE_ASSERT,"( ( index >= 0 && index < nameCount ) )","( index ) = %i"
                       );
   }
-  Scr_AddString(param_1,g_he_aligny[(int)uVar2]);
+  Scr_AddString(scrContext,g_he_aligny[(int)uVar2]);
   return;
 }
 
@@ -1563,10 +1562,10 @@ void __cdecl G_HudElem_GetAlignY(scrContext_t *param_1,game_hudelem_t *param_2,i
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetHorzAlign(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetHorzAlign(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  G_HudElem_SetEnumString(param_1,param_2,s_hudElemFields + param_3,g_he_horzalign,0xc);
+  G_HudElem_SetEnumString(scrContext,hud,s_hudElemFields + offset,g_he_horzalign,0xc);
   return;
 }
 
@@ -1580,14 +1579,14 @@ void __cdecl G_HudElem_SetHorzAlign(scrContext_t *param_1,game_hudelem_t *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_GetHorzAlign(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetHorzAlign(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   longlong lVar1;
   uint uVar2;
   
-  lVar1 = (longlong)param_3;
-  if (param_2 == (game_hudelem_t *)0x0) {
+  lVar1 = (longlong)offset;
+  if (hud == (game_hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2d8,
                        ASSERT_TYPE_ASSERT,"(hud)","%s");
@@ -1597,7 +1596,7 @@ void __cdecl G_HudElem_GetHorzAlign(scrContext_t *param_1,game_hudelem_t *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2d9,
                        ASSERT_TYPE_ASSERT,"(f)","%s");
   }
-  uVar2 = *(int *)((longlong)&(param_2->elem).type + s_hudElemFields[lVar1].ofs) >>
+  uVar2 = *(int *)((longlong)&(hud->elem).type + s_hudElemFields[lVar1].ofs) >>
           ((byte)s_hudElemFields[lVar1].shift & 0x1f) & s_hudElemFields[lVar1].mask;
   if (0xb < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1605,7 +1604,7 @@ void __cdecl G_HudElem_GetHorzAlign(scrContext_t *param_1,game_hudelem_t *param_
                        ASSERT_TYPE_ASSERT,"( ( index >= 0 && index < nameCount ) )","( index ) = %i"
                       );
   }
-  Scr_AddString(param_1,g_he_horzalign[(int)uVar2]);
+  Scr_AddString(scrContext,g_he_horzalign[(int)uVar2]);
   return;
 }
 
@@ -1619,10 +1618,10 @@ void __cdecl G_HudElem_GetHorzAlign(scrContext_t *param_1,game_hudelem_t *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_SetVertAlign(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_SetVertAlign(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
-  G_HudElem_SetEnumString(param_1,param_2,s_hudElemFields + param_3,g_he_vertalign,0xc);
+  G_HudElem_SetEnumString(scrContext,hud,s_hudElemFields + offset,g_he_vertalign,0xc);
   return;
 }
 
@@ -1636,14 +1635,14 @@ void __cdecl G_HudElem_SetVertAlign(scrContext_t *param_1,game_hudelem_t *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_GetVertAlign(scrContext_t *param_1,game_hudelem_t *param_2,int param_3)
+void __cdecl G_HudElem_GetVertAlign(scrContext_t *scrContext,game_hudelem_t *hud,int offset)
 
 {
   longlong lVar1;
   uint uVar2;
   
-  lVar1 = (longlong)param_3;
-  if (param_2 == (game_hudelem_t *)0x0) {
+  lVar1 = (longlong)offset;
+  if (hud == (game_hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2d8,
                        ASSERT_TYPE_ASSERT,"(hud)","%s");
@@ -1653,7 +1652,7 @@ void __cdecl G_HudElem_GetVertAlign(scrContext_t *param_1,game_hudelem_t *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x2d9,
                        ASSERT_TYPE_ASSERT,"(f)","%s");
   }
-  uVar2 = *(int *)((longlong)&(param_2->elem).type + s_hudElemFields[lVar1].ofs) >>
+  uVar2 = *(int *)((longlong)&(hud->elem).type + s_hudElemFields[lVar1].ofs) >>
           ((byte)s_hudElemFields[lVar1].shift & 0x1f) & s_hudElemFields[lVar1].mask;
   if (0xb < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1661,7 +1660,7 @@ void __cdecl G_HudElem_GetVertAlign(scrContext_t *param_1,game_hudelem_t *param_
                        ASSERT_TYPE_ASSERT,"( ( index >= 0 && index < nameCount ) )","( index ) = %i"
                       );
   }
-  Scr_AddString(param_1,g_he_vertalign[(int)uVar2]);
+  Scr_AddString(scrContext,g_he_vertalign[(int)uVar2]);
   return;
 }
 
@@ -1676,30 +1675,30 @@ void __cdecl G_HudElem_DumpHudElems(void)
 
 {
   GConfigStrings *pGVar1;
-  char *pcVar2;
-  int *piVar3;
-  longlong lVar4;
+  char *fmt;
+  int *piVar2;
+  longlong lVar3;
   undefined1 auStackY_468 [32];
   undefined1 local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_468;
-  piVar3 = &g_hudelems[0].clientNum;
-  lVar4 = 0x438;
+  piVar2 = &g_hudelems[0].clientNum;
+  lVar3 = 0x438;
   do {
-    if ((((game_hudelem_t *)(piVar3 + -0x2e))->elem).type != HE_TYPE_FREE) {
+    if ((((game_hudelem_t *)(piVar2 + -0x2e))->elem).type != HE_TYPE_FREE) {
       Com_Printf(0x17,"%12s");
-      if (*(uchar *)(piVar3 + 1) != '\0') {
+      if (*(uchar *)(piVar2 + 1) != '\0') {
         Com_Printf(0x17,"\t%i");
       }
-      if (*piVar3 != 0x7ff) {
+      if (*piVar2 != 0x7ff) {
         Com_Printf(0x17,"\tcl %i");
       }
-      pcVar2 = "\tarchived";
-      if (*(uchar *)((longlong)piVar3 + 5) == '\0') {
-        pcVar2 = "\tcurrent";
+      fmt = "\tarchived";
+      if (*(uchar *)((longlong)piVar2 + 5) == '\0') {
+        fmt = "\tcurrent";
       }
-      Com_Printf(0x17,pcVar2);
+      Com_Printf(0x17,fmt);
       pGVar1 = GConfigStrings::ms_gConfigStrings;
       if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1707,16 +1706,16 @@ void __cdecl G_HudElem_DumpHudElems(void)
                            ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
       }
       (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x10))
-                (GConfigStrings::ms_gConfigStrings,((hudelem_t_u_148 *)(piVar3 + -9))->text,
+                (GConfigStrings::ms_gConfigStrings,((hudelem_t_u_148 *)(piVar2 + -9))->text,
                  local_438,0x400);
       Com_Printf(0x17,"\ttext \"%s\"");
-      (**(code **)((longlong)*pGVar1 + 0x48))(pGVar1,piVar3[-0x17],local_438,0x400);
+      (**(code **)((longlong)*pGVar1 + 0x48))(pGVar1,piVar2[-0x17],local_438,0x400);
       Com_Printf(0x17,"\tmaterial \"%s\"");
       Com_Printf(0x17,"\n");
     }
-    piVar3 = piVar3 + 0x30;
-    lVar4 = lVar4 + -1;
-    if (lVar4 == 0) {
+    piVar2 = piVar2 + 0x30;
+    lVar3 = lVar3 + -1;
+    if (lVar3 == 0) {
       Com_Printf(0x17,"\n%i archived + %i current = %i hud elems\n");
       return;
     }
@@ -1726,42 +1725,42 @@ void __cdecl G_HudElem_DumpHudElems(void)
 
 // 14129C570  G_HudElem_Save  (game/g_hudelem.cpp:1153)
 
-void __cdecl G_HudElem_Save(MemoryFile *param_1)
+void __cdecl G_HudElem_Save(MemoryFile *memFile)
 
 {
-  game_hudelem_t *pgVar1;
-  int iVar2;
+  game_hudelem_t *p;
+  int iVar1;
   int local_res10 [2];
   
-  pgVar1 = g_hudelems;
-  iVar2 = 0;
+  p = g_hudelems;
+  iVar1 = 0;
   do {
-    if ((pgVar1->elem).type != HE_TYPE_FREE) {
-      local_res10[0] = iVar2;
-      MemFile_WriteData(param_1,4,local_res10);
-      MemFile_WriteData(param_1,0xc0,pgVar1);
+    if ((p->elem).type != HE_TYPE_FREE) {
+      local_res10[0] = iVar1;
+      MemFile_WriteData(memFile,4,local_res10);
+      MemFile_WriteData(memFile,0xc0,p);
     }
-    iVar2 = iVar2 + 1;
-    pgVar1 = pgVar1 + 1;
-  } while (iVar2 < 0x438);
+    iVar1 = iVar1 + 1;
+    p = p + 1;
+  } while (iVar1 < 0x438);
   local_res10[0] = -1;
-  MemFile_WriteData(param_1,4,local_res10);
+  MemFile_WriteData(memFile,4,local_res10);
   return;
 }
 
 
 // 14129C4D0  G_HudElem_Load  (game/g_hudelem.cpp:1168)
 
-void __cdecl G_HudElem_Load(MemoryFile *param_1)
+void __cdecl G_HudElem_Load(MemoryFile *memFile)
 
 {
   int local_res10 [6];
   
   memset(g_hudelems,0,0x32a00);
-  MemFile_ReadData(param_1,4,local_res10);
+  MemFile_ReadData(memFile,4,local_res10);
   while (local_res10[0] != -1) {
-    MemFile_ReadData(param_1,0xc0,g_hudelems + local_res10[0]);
-    MemFile_ReadData(param_1,4,local_res10);
+    MemFile_ReadData(memFile,0xc0,g_hudelems + local_res10[0]);
+    MemFile_ReadData(memFile,4,local_res10);
   }
   return;
 }
@@ -1776,29 +1775,29 @@ void __cdecl G_HudElem_Load(MemoryFile *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_ScrGetHudElemField(scrContext_t *param_1,int param_2,int param_3)
+void __cdecl G_HudElem_ScrGetHudElemField(scrContext_t *scrContext,int entnum,int offset)
 
 {
-  if (0x17 < (uint)param_3) {
+  if (0x17 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x4a9,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)offset < ( sizeof( *array_counter( s_hudElemFields ) ) + 0 ) - 1)"
                        ,"%s");
   }
-  if (0x437 < (uint)param_2) {
+  if (0x437 < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x4aa,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)entnum < ( sizeof( *array_counter( g_hudelems ) ) + 0 ))","%s");
   }
-  if (s_hudElemFields[param_3].getter ==
+  if (s_hudElemFields[offset].getter ==
       (_func___cdecl_void_scrContext_t_ptr_game_hudelem_t_ptr_int *)0x0) {
-    Scr_GetGenericField(param_1,(uchar *)(g_hudelems + param_2),s_hudElemFields[param_3].type,
-                        s_hudElemFields[param_3].ofs);
+    Scr_GetGenericField(scrContext,(uchar *)(g_hudelems + entnum),s_hudElemFields[offset].type,
+                        s_hudElemFields[offset].ofs);
   }
   else {
-    (*s_hudElemFields[param_3].getter)(param_1,g_hudelems + param_2,param_3);
+    (*s_hudElemFields[offset].getter)(scrContext,g_hudelems + entnum,offset);
   }
   return;
 }
@@ -1813,29 +1812,29 @@ void __cdecl G_HudElem_ScrGetHudElemField(scrContext_t *param_1,int param_2,int 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_ScrSetHudElemField(scrContext_t *param_1,int param_2,int param_3)
+void __cdecl G_HudElem_ScrSetHudElemField(scrContext_t *scrContext,int entnum,int offset)
 
 {
-  if (0x17 < (uint)param_3) {
+  if (0x17 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x4bb,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)offset < ( sizeof( *array_counter( s_hudElemFields ) ) + 0 ) - 1)"
                        ,"%s");
   }
-  if (0x437 < (uint)param_2) {
+  if (0x437 < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x4bc,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)entnum < ( sizeof( *array_counter( g_hudelems ) ) + 0 ))","%s");
   }
-  if (s_hudElemFields[param_3].setter ==
+  if (s_hudElemFields[offset].setter ==
       (_func___cdecl_void_scrContext_t_ptr_game_hudelem_t_ptr_int *)0x0) {
-    Scr_SetGenericField(param_1,(uchar *)(g_hudelems + param_2),s_hudElemFields[param_3].type,
-                        s_hudElemFields[param_3].ofs);
+    Scr_SetGenericField(scrContext,(uchar *)(g_hudelems + entnum),s_hudElemFields[offset].type,
+                        s_hudElemFields[offset].ofs);
   }
   else {
-    (*s_hudElemFields[param_3].setter)(param_1,g_hudelems + param_2,param_3);
+    (*s_hudElemFields[offset].setter)(scrContext,g_hudelems + entnum,offset);
   }
   return;
 }
@@ -1850,10 +1849,10 @@ void __cdecl G_HudElem_ScrSetHudElemField(scrContext_t *param_1,int param_2,int 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElem_ScrNewHudElem(scrContext_t *param_1)
+void __cdecl G_HudElem_ScrNewHudElem(scrContext_t *scrContext)
 
 {
-  G_HudElem_ScrCreate(param_1,0x7ff,0);
+  G_HudElem_ScrCreate(scrContext,0x7ff,0);
   return;
 }
 
@@ -1884,7 +1883,7 @@ void __cdecl G_HudElem_ScrNewHudElem(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_HudElem_ScrNewClientHudElem(scrContext_t *param_1)
+void __cdecl G_HudElem_ScrNewClientHudElem(scrContext_t *scrContext)
 
 {
   longlong lVar1;
@@ -1934,9 +1933,9 @@ void __cdecl G_HudElem_ScrNewClientHudElem(scrContext_t *param_1)
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( G_GetEntityIndex( ent ) ) )","%s");
   }
   if (pgVar2->client == (gclient_s *)0x0) {
-    Scr_ParamError(COM_ERR_3551,param_1,0,"not a client");
+    Scr_ParamError(COM_ERR_3551,scrContext,0,"not a client");
   }
-  G_HudElem_ScrCreate(param_1,(int)(pgVar2->s).number,0);
+  G_HudElem_ScrCreate(scrContext,(int)(pgVar2->s).number,0);
   return;
 }
 
@@ -1951,7 +1950,7 @@ void __cdecl G_HudElem_ScrNewClientHudElem(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_HudElem_ScrAddFieldsForHudElems(scrContext_t *param_1)
+void __cdecl G_HudElem_ScrAddFieldsForHudElems(scrContext_t *scrContext)
 
 {
   ulonglong uVar1;
@@ -1967,7 +1966,7 @@ void __cdecl G_HudElem_ScrAddFieldsForHudElems(scrContext_t *param_1)
                          "(((f - s_hudElemFields) & ENTFIELD_MASK) == ENTFIELD_ENTITY)","%s");
     }
     if (uVar1 != (uVar1 & 0xffff)) break;
-    Scr_AddClassField(param_1,ENTITY_CLASS_HUDELEM,*pgVar2->name,pgVar2->canonicalString,
+    Scr_AddClassField(scrContext,ENTITY_CLASS_HUDELEM,*pgVar2->name,pgVar2->canonicalString,
                       (uint)(uVar1 & 0xffff));
     pgVar2 = pgVar2 + 1;
     if (pgVar2->name == (scr_string_t *)0x0) {
@@ -1991,20 +1990,20 @@ void __cdecl G_HudElem_ScrAddFieldsForHudElems(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-game_hudelem_t * __cdecl HECmd_GetHudElem(scrContext_t *param_1,scr_entref_t param_2)
+game_hudelem_t * __cdecl HECmd_GetHudElem(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  if (param_2.entclass != ENTITY_CLASS_HUDELEM) {
-    Scr_ObjectError(COM_ERR_3552,param_1,"not a hud element");
+  if (entref.entclass != ENTITY_CLASS_HUDELEM) {
+    Scr_ObjectError(COM_ERR_3552,scrContext,"not a hud element");
     return (game_hudelem_t *)0x0;
   }
-  if (0x437 < param_2.entnum) {
+  if (0x437 < entref.entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x505,
                        ASSERT_TYPE_ASSERT,
                        "(entref.entnum < ( sizeof( *array_counter( g_hudelems ) ) + 0 ))","%s");
   }
-  return g_hudelems + ((ulonglong)param_2 & 0xffffffff);
+  return g_hudelems + ((ulonglong)entref & 0xffffffff);
 }
 
 
@@ -2022,33 +2021,34 @@ game_hudelem_t * __cdecl HECmd_GetHudElem(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetText(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetText(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
-  game_hudelem_t *pgVar2;
+  game_hudelem_t *hud;
   undefined1 auStackY_458 [32];
   undefined1 local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_458;
-  pgVar2 = HECmd_GetHudElem(param_1,param_2);
-  G_HudElem_ClearTypeSettings(pgVar2);
+  hud = HECmd_GetHudElem(scrContext,entref);
+  G_HudElem_ClearTypeSettings(hud);
   if (GScript::ms_gScriptSystem == (GScript *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main.h",0xb7,
                        ASSERT_TYPE_ASSERT,"( ms_gScriptSystem )","%s");
   }
-  (**(code **)((longlong)*GScript::ms_gScriptSystem + 0x18))(GScript::ms_gScriptSystem,param_1,0,0);
-  (pgVar2->elem).type = HE_TYPE_TEXT;
+  (**(code **)((longlong)*GScript::ms_gScriptSystem + 0x18))
+            (GScript::ms_gScriptSystem,scrContext,0,0);
+  (hud->elem).type = HE_TYPE_TEXT;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
   (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x18))
-            (GConfigStrings::ms_gConfigStrings,local_418,&(pgVar2->elem).field37_0x94);
-  puVar1 = &(pgVar2->elem).flags;
+            (GConfigStrings::ms_gConfigStrings,local_418,&(hud->elem).field37_0x94);
+  puVar1 = &(hud->elem).flags;
   *puVar1 = *puVar1 | 1;
   return;
 }
@@ -2068,20 +2068,20 @@ void __cdecl HECmd_SetText(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetDevText(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetDevText(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
   GConfigStrings *pGVar2;
-  game_hudelem_t *pgVar3;
+  game_hudelem_t *hud;
   undefined1 auStackY_468 [32];
   undefined1 local_428 [1024];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_468;
-  pgVar3 = HECmd_GetHudElem(param_1,param_2);
-  G_HudElem_ClearTypeSettings(pgVar3);
-  (pgVar3->elem).type = HE_TYPE_TEXT_DEV;
+  hud = HECmd_GetHudElem(scrContext,entref);
+  G_HudElem_ClearTypeSettings(hud);
+  (hud->elem).type = HE_TYPE_TEXT_DEV;
   pGVar2 = GConfigStrings::ms_gConfigStrings;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2093,9 +2093,10 @@ void __cdecl HECmd_SetDevText(scrContext_t *param_1,scr_entref_t param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main.h",0xb7,
                        ASSERT_TYPE_ASSERT,"( ms_gScriptSystem )","%s");
   }
-  (**(code **)((longlong)*GScript::ms_gScriptSystem + 0x18))(GScript::ms_gScriptSystem,param_1,0,0);
-  (**(code **)((longlong)*pGVar2 + 0x78))(pGVar2,local_428,&(pgVar3->elem).field37_0x94);
-  puVar1 = &(pgVar3->elem).flags;
+  (**(code **)((longlong)*GScript::ms_gScriptSystem + 0x18))
+            (GScript::ms_gScriptSystem,scrContext,0,0);
+  (**(code **)((longlong)*pGVar2 + 0x78))(pGVar2,local_428,&(hud->elem).field37_0x94);
+  puVar1 = &(hud->elem).flags;
   *puVar1 = *puVar1 | 1;
   return;
 }
@@ -2112,17 +2113,17 @@ void __cdecl HECmd_SetDevText(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_ClearAllTextAfterHudElem(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_ClearAllTextAfterHudElem(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   game_hudelem_t *pgVar1;
   
-  pgVar1 = HECmd_GetHudElem(param_1,param_2);
+  pgVar1 = HECmd_GetHudElem(scrContext,entref);
   if ((pgVar1->elem).type != HE_TYPE_TEXT_DEV) {
-    Scr_Error(COM_ERR_3553,param_1,"This must be called on a DEV string hud elem");
+    Scr_Error(COM_ERR_3553,scrContext,"This must be called on a DEV string hud elem");
   }
   if ((pgVar1->elem).field37_0x94.text == 0) {
-    Scr_Error(COM_ERR_3554,param_1,
+    Scr_Error(COM_ERR_3554,scrContext,
               "Hud elem doesn\'t reference any text.  Make sure to call setDevText before using clearAllTextAfterHudElem."
              );
   }
@@ -2150,26 +2151,26 @@ void __cdecl HECmd_ClearAllTextAfterHudElem(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetMaterial(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetMaterial(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
   int iVar2;
   int iVar3;
   int iVar4;
-  game_hudelem_t *pgVar5;
-  char *pcVar6;
+  game_hudelem_t *hud;
+  char *pcVar5;
   
-  pgVar5 = HECmd_GetHudElem(param_1,param_2);
-  uVar1 = Scr_GetNumParam(param_1);
+  hud = HECmd_GetHudElem(scrContext,entref);
+  uVar1 = Scr_GetNumParam(scrContext);
   if ((uVar1 - 1 & 0xfffffffd) != 0) {
-    Scr_Error(COM_ERR_3555,param_1,
+    Scr_Error(COM_ERR_3555,scrContext,
               "USAGE: <hudelem> setShader(\"materialname\"[, optional_width, optional_height]);");
   }
-  pcVar6 = Scr_GetString(param_1,0);
+  pcVar5 = Scr_GetString(scrContext,0);
   iVar4 = 0;
-  if (*pcVar6 == '\0') {
-    Scr_ParamError(COM_ERR_3556,param_1,0,"Trying to set the material to an empty string");
+  if (*pcVar5 == '\0') {
+    Scr_ParamError(COM_ERR_3556,scrContext,0,"Trying to set the material to an empty string");
     iVar2 = iVar4;
   }
   else {
@@ -2179,26 +2180,26 @@ void __cdecl HECmd_SetMaterial(scrContext_t *param_1,scr_entref_t param_2)
                          ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
     }
     iVar2 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x40))
-                      (GConfigStrings::ms_gConfigStrings,pcVar6);
+                      (GConfigStrings::ms_gConfigStrings,pcVar5);
   }
   iVar3 = iVar4;
   if (uVar1 != 1) {
-    iVar3 = Scr_GetInt(param_1,1);
+    iVar3 = Scr_GetInt(scrContext,1);
     if (iVar3 < 0) {
-      pcVar6 = va("width %i < 0");
-      Scr_ParamError(COM_ERR_3557,param_1,1,pcVar6);
+      pcVar5 = va("width %i < 0");
+      Scr_ParamError(COM_ERR_3557,scrContext,1,pcVar5);
     }
-    iVar4 = Scr_GetInt(param_1,2);
+    iVar4 = Scr_GetInt(scrContext,2);
     if (iVar4 < 0) {
-      pcVar6 = va("height %i < 0");
-      Scr_ParamError(COM_ERR_3558,param_1,2,pcVar6);
+      pcVar5 = va("height %i < 0");
+      Scr_ParamError(COM_ERR_3558,scrContext,2,pcVar5);
     }
   }
-  G_HudElem_ClearTypeSettings(pgVar5);
-  (pgVar5->elem).height = iVar4;
-  (pgVar5->elem).type = HE_TYPE_MATERIAL;
-  (pgVar5->elem).materialIndex = iVar2;
-  (pgVar5->elem).width = iVar3;
+  G_HudElem_ClearTypeSettings(hud);
+  (hud->elem).height = iVar4;
+  (hud->elem).type = HE_TYPE_MATERIAL;
+  (hud->elem).materialIndex = iVar2;
+  (hud->elem).width = iVar3;
   return;
 }
 
@@ -2225,14 +2226,14 @@ void __cdecl HECmd_SetMaterial(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl HECmd_SetTargetEnt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetTargetEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uchar *puVar1;
   game_hudelem_t *pgVar2;
   gentity_s *pgVar3;
   
-  pgVar2 = HECmd_GetHudElem(param_1,param_2);
+  pgVar2 = HECmd_GetHudElem(scrContext,entref);
   pgVar3 = GScr_GetEntity(0);
   (pgVar2->elem).targetEntNum = (int)(pgVar3->s).number;
   puVar1 = &(pgVar3->r).svFlags;
@@ -2265,7 +2266,7 @@ void __cdecl HECmd_SetTargetEnt(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl HECmd_LinkWaypointToTargetWithOffset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_LinkWaypointToTargetWithOffset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
@@ -2279,12 +2280,12 @@ void __cdecl HECmd_LinkWaypointToTargetWithOffset(scrContext_t *param_1,scr_entr
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 == 2) {
-    pgVar5 = HECmd_GetHudElem(param_1,param_2);
+    pgVar5 = HECmd_GetHudElem(scrContext,entref);
     if ((pgVar5->elem).type == HE_TYPE_WAYPOINT) {
       pgVar6 = GScr_GetEntity(0);
-      Scr_GetVector(param_1,1,&local_28);
+      Scr_GetVector(scrContext,1,&local_28);
       (pgVar5->elem).x = local_28.v[0];
       (pgVar5->elem).y = local_28.v[1];
       (pgVar5->elem).z = local_28.v[2];
@@ -2296,13 +2297,13 @@ void __cdecl HECmd_LinkWaypointToTargetWithOffset(scrContext_t *param_1,scr_entr
       *puVar2 = *puVar2 & 0xfe;
     }
     else {
-      Scr_Error(COM_ERR_3560,param_1,
+      Scr_Error(COM_ERR_3560,scrContext,
                 "LinkWaypointToTargetWithOffset can only be used on hud elements of type WAYPOINT.\n"
                );
     }
   }
   else {
-    Scr_Error(COM_ERR_3559,param_1,"LinkWaypointToTargetWithOffset requires 2 parameters.\n");
+    Scr_Error(COM_ERR_3559,scrContext,"LinkWaypointToTargetWithOffset requires 2 parameters.\n");
   }
   return;
 }
@@ -2318,12 +2319,12 @@ void __cdecl HECmd_LinkWaypointToTargetWithOffset(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_ClearTargetEnt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_ClearTargetEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   game_hudelem_t *pgVar1;
   
-  pgVar1 = HECmd_GetHudElem(param_1,param_2);
+  pgVar1 = HECmd_GetHudElem(scrContext,entref);
   (pgVar1->elem).targetEntNum = 0x7ff;
   return;
 }
@@ -2365,7 +2366,7 @@ void __cdecl HECmd_ClearTargetEnt(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-HECmd_SetClock_Internal(scrContext_t *param_1,scr_entref_t param_2,he_type_t param_3,char *param_4)
+HECmd_SetClock_Internal(scrContext_t *scrContext,scr_entref_t entref,he_type_t type,char *cmdName)
 
 {
   code *pcVar1;
@@ -2374,47 +2375,47 @@ HECmd_SetClock_Internal(scrContext_t *param_1,scr_entref_t param_2,he_type_t par
   int iVar4;
   int iVar5;
   int iVar6;
-  game_hudelem_t *pgVar7;
-  char *pcVar8;
-  int iVar9;
-  float fVar10;
+  game_hudelem_t *hud;
+  char *pcVar7;
+  int iVar8;
+  float fVar9;
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [64];
+  undefined1 auVar12 [64];
   
-  pgVar7 = HECmd_GetHudElem(param_1,param_2);
-  if (1 < param_3 - HE_TYPE_CLOCK_DOWN) {
+  hud = HECmd_GetHudElem(scrContext,entref);
+  if (1 < type - HE_TYPE_CLOCK_DOWN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudelem.cpp",0x62f,
                        ASSERT_TYPE_ASSERT,
                        "( ( type == HE_TYPE_CLOCK_DOWN || type == HE_TYPE_CLOCK_UP ) )",
                        "( type ) = %i");
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if ((uVar3 - 3 & 0xfffffffd) != 0) {
-    pcVar8 = va(
+    pcVar7 = va(
                "USAGE: <hudelem> %s(time_in_seconds, total_clock_time_in_seconds, shadername[, width, height]);\n"
                );
-    Scr_Error(COM_ERR_3563,param_1,pcVar8);
+    Scr_Error(COM_ERR_3563,scrContext,pcVar7);
   }
-  auVar13 = ZEXT1264(ZEXT812(0));
-  fVar10 = Scr_GetFloat(param_1,0);
+  auVar12 = ZEXT1264(ZEXT812(0));
+  fVar9 = Scr_GetFloat(scrContext,0);
+  auVar10._4_8_ = SUB128(ZEXT812(0),4);
+  auVar10._0_4_ = fVar9 * 1000.0;
+  auVar10._12_4_ = 0;
+  auVar10 = vroundss_avx(auVar12._0_16_,auVar10,2);
+  if (((int)auVar10._0_4_ < 1) && (type != HE_TYPE_CLOCK_UP)) {
+    pcVar7 = va("time %g should be > 0");
+    Scr_ParamError(COM_ERR_3564,scrContext,0,pcVar7);
+  }
+  fVar9 = Scr_GetFloat(scrContext,1);
   auVar11._4_8_ = SUB128(ZEXT812(0),4);
-  auVar11._0_4_ = fVar10 * 1000.0;
+  auVar11._0_4_ = fVar9 * 1000.0;
   auVar11._12_4_ = 0;
-  auVar11 = vroundss_avx(auVar13._0_16_,auVar11,2);
-  if (((int)auVar11._0_4_ < 1) && (param_3 != HE_TYPE_CLOCK_UP)) {
-    pcVar8 = va("time %g should be > 0");
-    Scr_ParamError(COM_ERR_3564,param_1,0,pcVar8);
-  }
-  fVar10 = Scr_GetFloat(param_1,1);
-  auVar12._4_8_ = SUB128(ZEXT812(0),4);
-  auVar12._0_4_ = fVar10 * 1000.0;
-  auVar12._12_4_ = 0;
-  auVar12 = vroundss_avx(auVar13._0_16_,auVar12,2);
-  if ((int)auVar12._0_4_ < 1) {
-    pcVar8 = va("duration %g should be > 0");
-    Scr_ParamError(COM_ERR_3565,param_1,1,pcVar8);
+  auVar11 = vroundss_avx(auVar12._0_16_,auVar11,2);
+  if ((int)auVar11._0_4_ < 1) {
+    pcVar7 = va("duration %g should be > 0");
+    Scr_ParamError(COM_ERR_3565,scrContext,1,pcVar7);
   }
   pGVar2 = GConfigStrings::ms_gConfigStrings;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
@@ -2423,32 +2424,32 @@ HECmd_SetClock_Internal(scrContext_t *param_1,scr_entref_t param_2,he_type_t par
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
   pcVar1 = *(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x40);
-  pcVar8 = Scr_GetString(param_1,2);
-  iVar4 = (*pcVar1)(pGVar2,pcVar8);
+  pcVar7 = Scr_GetString(scrContext,2);
+  iVar4 = (*pcVar1)(pGVar2,pcVar7);
   if (uVar3 == 3) {
     iVar5 = 0;
     iVar6 = 0;
   }
   else {
-    iVar5 = Scr_GetInt(param_1,3);
+    iVar5 = Scr_GetInt(scrContext,3);
     if (iVar5 < 0) {
-      pcVar8 = va("width %i < 0");
-      Scr_ParamError(COM_ERR_3566,param_1,3,pcVar8);
+      pcVar7 = va("width %i < 0");
+      Scr_ParamError(COM_ERR_3566,scrContext,3,pcVar7);
     }
-    iVar6 = Scr_GetInt(param_1,4);
+    iVar6 = Scr_GetInt(scrContext,4);
     if (iVar6 < 0) {
-      pcVar8 = va("height %i < 0");
-      Scr_ParamError(COM_ERR_3567,param_1,4,pcVar8);
+      pcVar7 = va("height %i < 0");
+      Scr_ParamError(COM_ERR_3567,scrContext,4,pcVar7);
     }
   }
-  G_HudElem_ClearTypeSettings(pgVar7);
-  (pgVar7->elem).type = param_3;
-  iVar9 = (int)auVar11._0_4_ + level.time;
-  (pgVar7->elem).width = iVar5;
-  (pgVar7->elem).time = iVar9;
-  (pgVar7->elem).duration = (int)auVar12._0_4_;
-  (pgVar7->elem).materialIndex = iVar4;
-  (pgVar7->elem).height = iVar6;
+  G_HudElem_ClearTypeSettings(hud);
+  (hud->elem).type = type;
+  iVar8 = (int)auVar10._0_4_ + level.time;
+  (hud->elem).width = iVar5;
+  (hud->elem).time = iVar8;
+  (hud->elem).duration = (int)auVar11._0_4_;
+  (hud->elem).materialIndex = iVar4;
+  (hud->elem).height = iVar6;
   return;
 }
 
@@ -2487,36 +2488,36 @@ HECmd_SetClock_Internal(scrContext_t *param_1,scr_entref_t param_2,he_type_t par
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl HECmd_SetTimer(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetTimer(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
-  game_hudelem_t *pgVar2;
-  char *pcVar3;
-  float fVar4;
+  game_hudelem_t *hud;
+  char *pcVar2;
+  float fVar3;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
   
-  pgVar2 = HECmd_GetHudElem(param_1,param_2);
-  uVar1 = Scr_GetNumParam(param_1);
+  hud = HECmd_GetHudElem(scrContext,entref);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    pcVar3 = va("USAGE: <hudelem> %s(time_in_seconds);\n");
-    Scr_Error(COM_ERR_3561,param_1,pcVar3);
+    pcVar2 = va("USAGE: <hudelem> %s(time_in_seconds);\n");
+    Scr_Error(COM_ERR_3561,scrContext,pcVar2);
   }
-  fVar4 = Scr_GetFloat(param_1,0);
-  auVar6._4_8_ = SUB128(ZEXT812(0),4);
-  auVar6._0_4_ = fVar4 * 1000.0;
-  auVar6._12_4_ = 0;
-  auVar5._0_12_ = ZEXT412(0);
+  fVar3 = Scr_GetFloat(scrContext,0);
+  auVar5._4_8_ = SUB128(ZEXT812(0),4);
+  auVar5._0_4_ = fVar3 * 1000.0;
   auVar5._12_4_ = 0;
-  auVar5 = vroundss_avx(auVar5,auVar6,2);
-  if ((int)auVar5._0_4_ < 1) {
-    pcVar3 = va("time %g should be > 0");
-    Scr_ParamError(COM_ERR_3562,param_1,0,pcVar3);
+  auVar4._0_12_ = ZEXT412(0);
+  auVar4._12_4_ = 0;
+  auVar4 = vroundss_avx(auVar4,auVar5,2);
+  if ((int)auVar4._0_4_ < 1) {
+    pcVar2 = va("time %g should be > 0");
+    Scr_ParamError(COM_ERR_3562,scrContext,0,pcVar2);
   }
-  G_HudElem_ClearTypeSettings(pgVar2);
-  (pgVar2->elem).type = HE_TYPE_TIMER_DOWN;
-  (pgVar2->elem).time = level.time + (int)auVar5._0_4_;
+  G_HudElem_ClearTypeSettings(hud);
+  (hud->elem).type = HE_TYPE_TIMER_DOWN;
+  (hud->elem).time = level.time + (int)auVar4._0_4_;
   return;
 }
 
@@ -2555,34 +2556,34 @@ void __cdecl HECmd_SetTimer(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl HECmd_SetTimerUp(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetTimerUp(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
-  game_hudelem_t *pgVar2;
-  char *pcVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
-  undefined1 auVar7 [64];
+  game_hudelem_t *hud;
+  char *error;
+  float fVar2;
+  undefined1 auVar3 [16];
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [64];
   
-  pgVar2 = HECmd_GetHudElem(param_1,param_2);
-  uVar1 = Scr_GetNumParam(param_1);
+  hud = HECmd_GetHudElem(scrContext,entref);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    pcVar3 = va("USAGE: <hudelem> %s(time_in_seconds);\n");
-    Scr_Error(COM_ERR_3561,param_1,pcVar3);
+    error = va("USAGE: <hudelem> %s(time_in_seconds);\n");
+    Scr_Error(COM_ERR_3561,scrContext,error);
   }
-  fVar4 = Scr_GetFloat(param_1,0);
-  auVar6._4_8_ = SUB128(ZEXT812(0),4);
-  auVar6._0_4_ = fVar4 * 1000.0;
-  auVar6._12_4_ = 0;
-  auVar5._0_12_ = ZEXT412(0);
-  auVar5._12_4_ = 0;
-  auVar5 = vroundss_avx(auVar5,auVar6,2);
-  auVar7 = ZEXT1664(auVar5);
-  G_HudElem_ClearTypeSettings(pgVar2);
-  (pgVar2->elem).type = HE_TYPE_TIMER_UP;
-  (pgVar2->elem).time = level.time - (int)auVar7._0_4_;
+  fVar2 = Scr_GetFloat(scrContext,0);
+  auVar4._4_8_ = SUB128(ZEXT812(0),4);
+  auVar4._0_4_ = fVar2 * 1000.0;
+  auVar4._12_4_ = 0;
+  auVar3._0_12_ = ZEXT412(0);
+  auVar3._12_4_ = 0;
+  auVar3 = vroundss_avx(auVar3,auVar4,2);
+  auVar5 = ZEXT1664(auVar3);
+  G_HudElem_ClearTypeSettings(hud);
+  (hud->elem).type = HE_TYPE_TIMER_UP;
+  (hud->elem).time = level.time - (int)auVar5._0_4_;
   return;
 }
 
@@ -2597,36 +2598,36 @@ void __cdecl HECmd_SetTimerUp(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetTimerStatic(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetTimerStatic(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
-  game_hudelem_t *pgVar2;
-  char *pcVar3;
-  float fVar4;
+  game_hudelem_t *hud;
+  char *pcVar2;
+  float fVar3;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
   
-  pgVar2 = HECmd_GetHudElem(param_1,param_2);
-  uVar1 = Scr_GetNumParam(param_1);
+  hud = HECmd_GetHudElem(scrContext,entref);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    pcVar3 = va("USAGE: <hudelem> %s(time_in_seconds);\n");
-    Scr_Error(COM_ERR_3561,param_1,pcVar3);
+    pcVar2 = va("USAGE: <hudelem> %s(time_in_seconds);\n");
+    Scr_Error(COM_ERR_3561,scrContext,pcVar2);
   }
-  fVar4 = Scr_GetFloat(param_1,0);
-  auVar6._4_8_ = SUB128(ZEXT812(0),4);
-  auVar6._0_4_ = fVar4 * 1000.0;
-  auVar6._12_4_ = 0;
-  auVar5._0_12_ = ZEXT412(0);
+  fVar3 = Scr_GetFloat(scrContext,0);
+  auVar5._4_8_ = SUB128(ZEXT812(0),4);
+  auVar5._0_4_ = fVar3 * 1000.0;
   auVar5._12_4_ = 0;
-  auVar5 = vroundss_avx(auVar5,auVar6,2);
-  if ((int)auVar5._0_4_ < 1) {
-    pcVar3 = va("time %g should be > 0");
-    Scr_ParamError(COM_ERR_3562,param_1,0,pcVar3);
+  auVar4._0_12_ = ZEXT412(0);
+  auVar4._12_4_ = 0;
+  auVar4 = vroundss_avx(auVar4,auVar5,2);
+  if ((int)auVar4._0_4_ < 1) {
+    pcVar2 = va("time %g should be > 0");
+    Scr_ParamError(COM_ERR_3562,scrContext,0,pcVar2);
   }
-  G_HudElem_ClearTypeSettings(pgVar2);
-  (pgVar2->elem).time = (int)auVar5._0_4_;
-  (pgVar2->elem).type = HE_TYPE_TIMER_STATIC;
+  G_HudElem_ClearTypeSettings(hud);
+  (hud->elem).time = (int)auVar4._0_4_;
+  (hud->elem).type = HE_TYPE_TIMER_STATIC;
   return;
 }
 
@@ -2665,36 +2666,36 @@ void __cdecl HECmd_SetTimerStatic(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl HECmd_SetTenthsTimer(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetTenthsTimer(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
-  game_hudelem_t *pgVar2;
-  char *pcVar3;
-  float fVar4;
+  game_hudelem_t *hud;
+  char *pcVar2;
+  float fVar3;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
   
-  pgVar2 = HECmd_GetHudElem(param_1,param_2);
-  uVar1 = Scr_GetNumParam(param_1);
+  hud = HECmd_GetHudElem(scrContext,entref);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    pcVar3 = va("USAGE: <hudelem> %s(time_in_seconds);\n");
-    Scr_Error(COM_ERR_3561,param_1,pcVar3);
+    pcVar2 = va("USAGE: <hudelem> %s(time_in_seconds);\n");
+    Scr_Error(COM_ERR_3561,scrContext,pcVar2);
   }
-  fVar4 = Scr_GetFloat(param_1,0);
-  auVar6._4_8_ = SUB128(ZEXT812(0),4);
-  auVar6._0_4_ = fVar4 * 1000.0;
-  auVar6._12_4_ = 0;
-  auVar5._0_12_ = ZEXT412(0);
+  fVar3 = Scr_GetFloat(scrContext,0);
+  auVar5._4_8_ = SUB128(ZEXT812(0),4);
+  auVar5._0_4_ = fVar3 * 1000.0;
   auVar5._12_4_ = 0;
-  auVar5 = vroundss_avx(auVar5,auVar6,2);
-  if ((int)auVar5._0_4_ < 1) {
-    pcVar3 = va("time %g should be > 0");
-    Scr_ParamError(COM_ERR_3562,param_1,0,pcVar3);
+  auVar4._0_12_ = ZEXT412(0);
+  auVar4._12_4_ = 0;
+  auVar4 = vroundss_avx(auVar4,auVar5,2);
+  if ((int)auVar4._0_4_ < 1) {
+    pcVar2 = va("time %g should be > 0");
+    Scr_ParamError(COM_ERR_3562,scrContext,0,pcVar2);
   }
-  G_HudElem_ClearTypeSettings(pgVar2);
-  (pgVar2->elem).type = HE_TYPE_TENTHS_TIMER_DOWN;
-  (pgVar2->elem).time = level.time + (int)auVar5._0_4_;
+  G_HudElem_ClearTypeSettings(hud);
+  (hud->elem).type = HE_TYPE_TENTHS_TIMER_DOWN;
+  (hud->elem).time = level.time + (int)auVar4._0_4_;
   return;
 }
 
@@ -2733,34 +2734,34 @@ void __cdecl HECmd_SetTenthsTimer(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl HECmd_SetTenthsTimerUp(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetTenthsTimerUp(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
-  game_hudelem_t *pgVar2;
-  char *pcVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
-  undefined1 auVar7 [64];
+  game_hudelem_t *hud;
+  char *error;
+  float fVar2;
+  undefined1 auVar3 [16];
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [64];
   
-  pgVar2 = HECmd_GetHudElem(param_1,param_2);
-  uVar1 = Scr_GetNumParam(param_1);
+  hud = HECmd_GetHudElem(scrContext,entref);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    pcVar3 = va("USAGE: <hudelem> %s(time_in_seconds);\n");
-    Scr_Error(COM_ERR_3561,param_1,pcVar3);
+    error = va("USAGE: <hudelem> %s(time_in_seconds);\n");
+    Scr_Error(COM_ERR_3561,scrContext,error);
   }
-  fVar4 = Scr_GetFloat(param_1,0);
-  auVar6._4_8_ = SUB128(ZEXT812(0),4);
-  auVar6._0_4_ = fVar4 * 1000.0;
-  auVar6._12_4_ = 0;
-  auVar5._0_12_ = ZEXT412(0);
-  auVar5._12_4_ = 0;
-  auVar5 = vroundss_avx(auVar5,auVar6,2);
-  auVar7 = ZEXT1664(auVar5);
-  G_HudElem_ClearTypeSettings(pgVar2);
-  (pgVar2->elem).type = HE_TYPE_TENTHS_TIMER_UP;
-  (pgVar2->elem).time = level.time - (int)auVar7._0_4_;
+  fVar2 = Scr_GetFloat(scrContext,0);
+  auVar4._4_8_ = SUB128(ZEXT812(0),4);
+  auVar4._0_4_ = fVar2 * 1000.0;
+  auVar4._12_4_ = 0;
+  auVar3._0_12_ = ZEXT412(0);
+  auVar3._12_4_ = 0;
+  auVar3 = vroundss_avx(auVar3,auVar4,2);
+  auVar5 = ZEXT1664(auVar3);
+  G_HudElem_ClearTypeSettings(hud);
+  (hud->elem).type = HE_TYPE_TENTHS_TIMER_UP;
+  (hud->elem).time = level.time - (int)auVar5._0_4_;
   return;
 }
 
@@ -2775,36 +2776,36 @@ void __cdecl HECmd_SetTenthsTimerUp(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetTenthsTimerStatic(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetTenthsTimerStatic(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
-  game_hudelem_t *pgVar2;
-  char *pcVar3;
-  float fVar4;
+  game_hudelem_t *hud;
+  char *pcVar2;
+  float fVar3;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
   
-  pgVar2 = HECmd_GetHudElem(param_1,param_2);
-  uVar1 = Scr_GetNumParam(param_1);
+  hud = HECmd_GetHudElem(scrContext,entref);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    pcVar3 = va("USAGE: <hudelem> %s(time_in_seconds);\n");
-    Scr_Error(COM_ERR_3561,param_1,pcVar3);
+    pcVar2 = va("USAGE: <hudelem> %s(time_in_seconds);\n");
+    Scr_Error(COM_ERR_3561,scrContext,pcVar2);
   }
-  fVar4 = Scr_GetFloat(param_1,0);
-  auVar6._4_8_ = SUB128(ZEXT812(0),4);
-  auVar6._0_4_ = fVar4 * 1000.0;
-  auVar6._12_4_ = 0;
-  auVar5._0_12_ = ZEXT412(0);
+  fVar3 = Scr_GetFloat(scrContext,0);
+  auVar5._4_8_ = SUB128(ZEXT812(0),4);
+  auVar5._0_4_ = fVar3 * 1000.0;
   auVar5._12_4_ = 0;
-  auVar5 = vroundss_avx(auVar5,auVar6,2);
-  if ((int)auVar5._0_4_ < 1) {
-    pcVar3 = va("time %g should be > 0");
-    Scr_ParamError(COM_ERR_3562,param_1,0,pcVar3);
+  auVar4._0_12_ = ZEXT412(0);
+  auVar4._12_4_ = 0;
+  auVar4 = vroundss_avx(auVar4,auVar5,2);
+  if ((int)auVar4._0_4_ < 1) {
+    pcVar2 = va("time %g should be > 0");
+    Scr_ParamError(COM_ERR_3562,scrContext,0,pcVar2);
   }
-  G_HudElem_ClearTypeSettings(pgVar2);
-  (pgVar2->elem).time = (int)auVar5._0_4_;
-  (pgVar2->elem).type = HE_TYPE_TENTHS_TIMER_STATIC;
+  G_HudElem_ClearTypeSettings(hud);
+  (hud->elem).time = (int)auVar4._0_4_;
+  (hud->elem).type = HE_TYPE_TENTHS_TIMER_STATIC;
   return;
 }
 
@@ -2819,10 +2820,10 @@ void __cdecl HECmd_SetTenthsTimerStatic(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetClock(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetClock(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  HECmd_SetClock_Internal(param_1,param_2,HE_TYPE_CLOCK_DOWN,"setClock");
+  HECmd_SetClock_Internal(scrContext,entref,HE_TYPE_CLOCK_DOWN,"setClock");
   return;
 }
 
@@ -2837,10 +2838,10 @@ void __cdecl HECmd_SetClock(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetClockUp(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetClockUp(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  HECmd_SetClock_Internal(param_1,param_2,HE_TYPE_CLOCK_UP,"setClockUp");
+  HECmd_SetClock_Internal(scrContext,entref,HE_TYPE_CLOCK_UP,"setClockUp");
   return;
 }
 
@@ -2855,17 +2856,17 @@ void __cdecl HECmd_SetClockUp(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetValue(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetValue(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  game_hudelem_t *pgVar1;
-  float fVar2;
+  game_hudelem_t *hud;
+  float fVar1;
   
-  pgVar1 = HECmd_GetHudElem(param_1,param_2);
-  fVar2 = Scr_GetFloat(param_1,0);
-  G_HudElem_ClearTypeSettings(pgVar1);
-  (pgVar1->elem).value = fVar2;
-  (pgVar1->elem).type = HE_TYPE_VALUE;
+  hud = HECmd_GetHudElem(scrContext,entref);
+  fVar1 = Scr_GetFloat(scrContext,0);
+  G_HudElem_ClearTypeSettings(hud);
+  (hud->elem).value = fVar1;
+  (hud->elem).type = HE_TYPE_VALUE;
   return;
 }
 
@@ -2880,21 +2881,21 @@ void __cdecl HECmd_SetValue(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetWaypointBackground(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetWaypointBackground(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
   int iVar2;
   game_hudelem_t *pgVar3;
   
-  pgVar3 = HECmd_GetHudElem(param_1,param_2);
+  pgVar3 = HECmd_GetHudElem(scrContext,entref);
   if ((pgVar3->elem).type != HE_TYPE_WAYPOINT) {
-    Scr_Error(COM_ERR_3568,param_1,
+    Scr_Error(COM_ERR_3568,scrContext,
               "SetWaypointBackground: Hudelem needs to be of \'waypoint\' type.\n");
   }
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (0 < (int)uVar1) {
-    iVar2 = Scr_GetInt(param_1,0);
+    iVar2 = Scr_GetInt(scrContext,0);
     if (iVar2 == 1) {
       (pgVar3->elem).field37_0x94.text = 1;
       return;
@@ -2923,7 +2924,7 @@ void __cdecl HECmd_SetWaypointBackground(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetMLGDraw(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetMLGDraw(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
@@ -2931,10 +2932,10 @@ void __cdecl HECmd_SetMLGDraw(scrContext_t *param_1,scr_entref_t param_2)
   int iVar3;
   game_hudelem_t *pgVar4;
   
-  pgVar4 = HECmd_GetHudElem(param_1,param_2);
-  uVar2 = Scr_GetNumParam(param_1);
+  pgVar4 = HECmd_GetHudElem(scrContext,entref);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (0 < (int)uVar2) {
-    iVar3 = Scr_GetInt(param_1,0);
+    iVar3 = Scr_GetInt(scrContext,0);
     if (iVar3 != 0) {
       puVar1 = &(pgVar4->elem).flags;
       *puVar1 = *puVar1 | 0x8000;
@@ -2945,7 +2946,7 @@ void __cdecl HECmd_SetMLGDraw(scrContext_t *param_1,scr_entref_t param_2)
   *puVar1 = *puVar1 & 0xffff7fff;
 LAB_14129aa5c:
   if (1 < (int)uVar2) {
-    iVar3 = Scr_GetInt(param_1,1);
+    iVar3 = Scr_GetInt(scrContext,1);
     if (iVar3 != 0) {
       puVar1 = &(pgVar4->elem).flags;
       *puVar1 = *puVar1 | 0x10000;
@@ -2968,7 +2969,7 @@ LAB_14129aa5c:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetWaypoint(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetWaypoint(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
@@ -2977,9 +2978,9 @@ void __cdecl HECmd_SetWaypoint(scrContext_t *param_1,scr_entref_t param_2)
   uint uVar4;
   uint uVar5;
   
-  pgVar3 = HECmd_GetHudElem(param_1,param_2);
-  uVar1 = Scr_GetNumParam(param_1);
-  iVar2 = Scr_GetInt(param_1,0);
+  pgVar3 = HECmd_GetHudElem(scrContext,entref);
+  uVar1 = Scr_GetNumParam(scrContext);
+  iVar2 = Scr_GetInt(scrContext,0);
   uVar4 = (pgVar3->elem).flags;
   (pgVar3->elem).type = HE_TYPE_WAYPOINT;
   uVar5 = uVar4 & 0xfffffdff;
@@ -2989,7 +2990,7 @@ void __cdecl HECmd_SetWaypoint(scrContext_t *param_1,scr_entref_t param_2)
   (pgVar3->elem).flags = uVar5;
   (pgVar3->elem).value = (float)iVar2;
   if (2 < (int)uVar1) {
-    iVar2 = Scr_GetInt(param_1,2);
+    iVar2 = Scr_GetInt(scrContext,2);
     uVar4 = (pgVar3->elem).flags;
     if (iVar2 == 0) {
       uVar4 = uVar4 & 0xffffffef;
@@ -3000,7 +3001,7 @@ void __cdecl HECmd_SetWaypoint(scrContext_t *param_1,scr_entref_t param_2)
     (pgVar3->elem).flags = uVar4;
   }
   if (1 < (int)uVar1) {
-    iVar2 = Scr_GetInt(param_1,1);
+    iVar2 = Scr_GetInt(scrContext,1);
     uVar4 = (pgVar3->elem).flags;
     if (iVar2 == 0) {
       uVar4 = uVar4 & 0xfffffff7;
@@ -3011,7 +3012,7 @@ void __cdecl HECmd_SetWaypoint(scrContext_t *param_1,scr_entref_t param_2)
     (pgVar3->elem).flags = uVar4;
   }
   if (3 < (int)uVar1) {
-    iVar2 = Scr_GetInt(param_1,3);
+    iVar2 = Scr_GetInt(scrContext,3);
     uVar4 = (pgVar3->elem).flags;
     if (iVar2 == 0) {
       uVar4 = uVar4 & 0xfffffbff;
@@ -3035,15 +3036,15 @@ void __cdecl HECmd_SetWaypoint(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetWaypointEdgeStyle_RotatingIcon(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetWaypointEdgeStyle_RotatingIcon(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
   game_hudelem_t *pgVar2;
   
-  pgVar2 = HECmd_GetHudElem(param_1,param_2);
+  pgVar2 = HECmd_GetHudElem(scrContext,entref);
   if ((pgVar2->elem).type != HE_TYPE_WAYPOINT) {
-    Scr_Error(COM_ERR_3569,param_1,"Hudelem needs to be of \'waypoint\' type.\n");
+    Scr_Error(COM_ERR_3569,scrContext,"Hudelem needs to be of \'waypoint\' type.\n");
     puVar1 = &(pgVar2->elem).flags;
     *puVar1 = *puVar1 | 0x20;
     return;
@@ -3064,15 +3065,15 @@ void __cdecl HECmd_SetWaypointEdgeStyle_RotatingIcon(scrContext_t *param_1,scr_e
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetWaypointEdgeStyle_SecondaryArrow(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetWaypointEdgeStyle_SecondaryArrow(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
   game_hudelem_t *pgVar2;
   
-  pgVar2 = HECmd_GetHudElem(param_1,param_2);
+  pgVar2 = HECmd_GetHudElem(scrContext,entref);
   if ((pgVar2->elem).type != HE_TYPE_WAYPOINT) {
-    Scr_Error(COM_ERR_3570,param_1,"Hudelem needs to be of \'waypoint\' type.\n");
+    Scr_Error(COM_ERR_3570,scrContext,"Hudelem needs to be of \'waypoint\' type.\n");
     puVar1 = &(pgVar2->elem).flags;
     *puVar1 = *puVar1 & 0xffffffdf;
     return;
@@ -3093,15 +3094,15 @@ void __cdecl HECmd_SetWaypointEdgeStyle_SecondaryArrow(scrContext_t *param_1,scr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetWaypointIconOffscreenOnly(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetWaypointIconOffscreenOnly(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
   game_hudelem_t *pgVar2;
   
-  pgVar2 = HECmd_GetHudElem(param_1,param_2);
+  pgVar2 = HECmd_GetHudElem(scrContext,entref);
   if ((pgVar2->elem).type != HE_TYPE_WAYPOINT) {
-    Scr_Error(COM_ERR_3571,param_1,"Hudelem needs to be of \'waypoint\' type.\n");
+    Scr_Error(COM_ERR_3571,scrContext,"Hudelem needs to be of \'waypoint\' type.\n");
     puVar1 = &(pgVar2->elem).flags;
     *puVar1 = *puVar1 | 0x40;
     return;
@@ -3146,35 +3147,35 @@ void __cdecl HECmd_SetWaypointIconOffscreenOnly(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl HECmd_FadeOverTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_FadeOverTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  game_hudelem_t *pgVar1;
-  char *pcVar2;
-  ComErrorCode CVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
+  game_hudelem_t *elem;
+  char *error;
+  ComErrorCode uniqueErrorCode;
+  float fVar1;
+  undefined1 auVar2 [16];
   
-  pgVar1 = HECmd_GetHudElem(param_1,param_2);
-  fVar4 = Scr_GetFloat(param_1,0);
-  if (0.0 < fVar4) {
-    if (fVar4 <= 60.0) goto LAB_14129add1;
-    pcVar2 = va("fade time %g > 60");
-    CVar3 = COM_ERR_3573;
+  elem = HECmd_GetHudElem(scrContext,entref);
+  fVar1 = Scr_GetFloat(scrContext,0);
+  if (0.0 < fVar1) {
+    if (fVar1 <= 60.0) goto LAB_14129add1;
+    error = va("fade time %g > 60");
+    uniqueErrorCode = COM_ERR_3573;
   }
   else {
-    pcVar2 = va("fade time %g <= 0");
-    CVar3 = COM_ERR_3572;
+    error = va("fade time %g <= 0");
+    uniqueErrorCode = COM_ERR_3572;
   }
-  Scr_ParamError(CVar3,param_1,0,pcVar2);
+  Scr_ParamError(uniqueErrorCode,scrContext,0,error);
 LAB_14129add1:
-  BG_LerpHudColors(&pgVar1->elem,level.time,&(pgVar1->elem).fromColor);
-  auVar5._4_8_ = SUB128(ZEXT812(0),4);
-  auVar5._0_4_ = fVar4 * 1000.0 + 0.5;
-  auVar5._12_4_ = 0;
-  auVar5 = vroundss_avx(ZEXT816(0),auVar5,1);
-  (pgVar1->elem).fadeStartTime = level.time;
-  (pgVar1->elem).fadeTime = (int)auVar5._0_4_;
+  BG_LerpHudColors(&elem->elem,level.time,&(elem->elem).fromColor);
+  auVar2._4_8_ = SUB128(ZEXT812(0),4);
+  auVar2._0_4_ = fVar1 * 1000.0 + 0.5;
+  auVar2._12_4_ = 0;
+  auVar2 = vroundss_avx(ZEXT816(0),auVar2,1);
+  (elem->elem).fadeStartTime = level.time;
+  (elem->elem).fadeTime = (int)auVar2._0_4_;
   return;
 }
 
@@ -3213,35 +3214,35 @@ LAB_14129add1:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl HECmd_ChangeFontScaleOverTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_ChangeFontScaleOverTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  game_hudelem_t *pgVar1;
-  char *pcVar2;
-  ComErrorCode CVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
+  game_hudelem_t *elem;
+  char *error;
+  ComErrorCode uniqueErrorCode;
+  float fVar1;
+  undefined1 auVar2 [16];
   
-  pgVar1 = HECmd_GetHudElem(param_1,param_2);
-  fVar4 = Scr_GetFloat(param_1,0);
-  if (0.0 < fVar4) {
-    if (fVar4 <= 60.0) goto LAB_14129aee1;
-    pcVar2 = va("scale time %g > 60");
-    CVar3 = COM_ERR_3575;
+  elem = HECmd_GetHudElem(scrContext,entref);
+  fVar1 = Scr_GetFloat(scrContext,0);
+  if (0.0 < fVar1) {
+    if (fVar1 <= 60.0) goto LAB_14129aee1;
+    error = va("scale time %g > 60");
+    uniqueErrorCode = COM_ERR_3575;
   }
   else {
-    pcVar2 = va("scale time %g <= 0");
-    CVar3 = COM_ERR_3574;
+    error = va("scale time %g <= 0");
+    uniqueErrorCode = COM_ERR_3574;
   }
-  Scr_ParamError(CVar3,param_1,0,pcVar2);
+  Scr_ParamError(uniqueErrorCode,scrContext,0,error);
 LAB_14129aee1:
-  BG_LerpFontScale(&pgVar1->elem,level.time,&(pgVar1->elem).fromFontScale);
-  auVar5._4_8_ = SUB128(ZEXT812(0),4);
-  auVar5._0_4_ = fVar4 * 1000.0 + 0.5;
-  auVar5._12_4_ = 0;
-  auVar5 = vroundss_avx(ZEXT816(0),auVar5,1);
-  (pgVar1->elem).fontScaleStartTime = level.time;
-  (pgVar1->elem).fontScaleTime = (int)auVar5._0_4_;
+  BG_LerpFontScale(&elem->elem,level.time,&(elem->elem).fromFontScale);
+  auVar2._4_8_ = SUB128(ZEXT812(0),4);
+  auVar2._0_4_ = fVar1 * 1000.0 + 0.5;
+  auVar2._12_4_ = 0;
+  auVar2 = vroundss_avx(ZEXT816(0),auVar2,1);
+  (elem->elem).fontScaleStartTime = level.time;
+  (elem->elem).fontScaleTime = (int)auVar2._0_4_;
   return;
 }
 
@@ -3280,7 +3281,7 @@ LAB_14129aee1:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl HECmd_ScaleOverTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_ScaleOverTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   int iVar1;
@@ -3288,36 +3289,37 @@ void __cdecl HECmd_ScaleOverTime(scrContext_t *param_1,scr_entref_t param_2)
   int iVar3;
   int iVar4;
   game_hudelem_t *pgVar5;
-  char *pcVar6;
-  ComErrorCode CVar7;
-  float fVar8;
-  undefined1 auVar9 [16];
+  char *error;
+  ComErrorCode uniqueErrorCode;
+  float fVar6;
+  undefined1 auVar7 [16];
   
-  pgVar5 = HECmd_GetHudElem(param_1,param_2);
-  uVar2 = Scr_GetNumParam(param_1);
+  pgVar5 = HECmd_GetHudElem(scrContext,entref);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 3) {
-    Scr_Error(COM_ERR_3576,param_1,"hudelem scaleOverTime(time_in_seconds, new_width, new_height)");
+    Scr_Error(COM_ERR_3576,scrContext,
+              "hudelem scaleOverTime(time_in_seconds, new_width, new_height)");
   }
-  fVar8 = Scr_GetFloat(param_1,0);
-  if (0.0 < fVar8) {
-    if (fVar8 <= 60.0) goto LAB_14129b017;
-    pcVar6 = va("scale time %g > 60");
-    CVar7 = COM_ERR_3578;
+  fVar6 = Scr_GetFloat(scrContext,0);
+  if (0.0 < fVar6) {
+    if (fVar6 <= 60.0) goto LAB_14129b017;
+    error = va("scale time %g > 60");
+    uniqueErrorCode = COM_ERR_3578;
   }
   else {
-    pcVar6 = va("scale time %g <= 0");
-    CVar7 = COM_ERR_3577;
+    error = va("scale time %g <= 0");
+    uniqueErrorCode = COM_ERR_3577;
   }
-  Scr_ParamError(CVar7,param_1,0,pcVar6);
+  Scr_ParamError(uniqueErrorCode,scrContext,0,error);
 LAB_14129b017:
-  iVar3 = Scr_GetInt(param_1,1);
-  iVar4 = Scr_GetInt(param_1,2);
+  iVar3 = Scr_GetInt(scrContext,1);
+  iVar4 = Scr_GetInt(scrContext,2);
   (pgVar5->elem).scaleStartTime = level.time;
-  auVar9._4_8_ = SUB128(ZEXT812(0),4);
-  auVar9._0_4_ = fVar8 * 1000.0 + 0.5;
-  auVar9._12_4_ = 0;
-  auVar9 = vroundss_avx(ZEXT816(0),auVar9,1);
-  (pgVar5->elem).scaleTime = (int)auVar9._0_4_;
+  auVar7._4_8_ = SUB128(ZEXT812(0),4);
+  auVar7._0_4_ = fVar6 * 1000.0 + 0.5;
+  auVar7._12_4_ = 0;
+  auVar7 = vroundss_avx(ZEXT816(0),auVar7,1);
+  (pgVar5->elem).scaleTime = (int)auVar7._0_4_;
   iVar1 = (pgVar5->elem).width;
   (pgVar5->elem).width = iVar3;
   (pgVar5->elem).fromWidth = iVar1;
@@ -3361,34 +3363,34 @@ LAB_14129b017:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl HECmd_MoveOverTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_MoveOverTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   game_hudelem_t *pgVar1;
-  char *pcVar2;
-  ComErrorCode CVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
+  char *error;
+  ComErrorCode uniqueErrorCode;
+  float fVar2;
+  undefined1 auVar3 [16];
   
-  pgVar1 = HECmd_GetHudElem(param_1,param_2);
-  fVar4 = Scr_GetFloat(param_1,0);
-  if (0.0 < fVar4) {
-    if (fVar4 <= 60.0) goto LAB_14129b161;
-    pcVar2 = va("move time %g > 60");
-    CVar3 = COM_ERR_3580;
+  pgVar1 = HECmd_GetHudElem(scrContext,entref);
+  fVar2 = Scr_GetFloat(scrContext,0);
+  if (0.0 < fVar2) {
+    if (fVar2 <= 60.0) goto LAB_14129b161;
+    error = va("move time %g > 60");
+    uniqueErrorCode = COM_ERR_3580;
   }
   else {
-    pcVar2 = va("move time %g <= 0");
-    CVar3 = COM_ERR_3579;
+    error = va("move time %g <= 0");
+    uniqueErrorCode = COM_ERR_3579;
   }
-  Scr_ParamError(CVar3,param_1,0,pcVar2);
+  Scr_ParamError(uniqueErrorCode,scrContext,0,error);
 LAB_14129b161:
   (pgVar1->elem).moveStartTime = level.time;
-  auVar5._4_8_ = SUB128(ZEXT812(0),4);
-  auVar5._0_4_ = fVar4 * 1000.0 + 0.5;
-  auVar5._12_4_ = 0;
-  auVar5 = vroundss_avx(ZEXT816(0),auVar5,1);
-  (pgVar1->elem).moveTime = (int)auVar5._0_4_;
+  auVar3._4_8_ = SUB128(ZEXT812(0),4);
+  auVar3._0_4_ = fVar2 * 1000.0 + 0.5;
+  auVar3._12_4_ = 0;
+  auVar3 = vroundss_avx(ZEXT816(0),auVar3,1);
+  (pgVar1->elem).moveTime = (int)auVar3._0_4_;
   (pgVar1->elem).fromX = (pgVar1->elem).x;
   (pgVar1->elem).fromY = (pgVar1->elem).y;
   (pgVar1->elem).fromAlignOrg = (pgVar1->elem).alignOrg;
@@ -3431,40 +3433,40 @@ LAB_14129b161:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl HECmd_RotateOverTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_RotateOverTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   game_hudelem_t *pgVar2;
-  char *pcVar3;
-  ComErrorCode CVar4;
-  float fVar5;
-  undefined1 auVar6 [16];
+  char *error;
+  ComErrorCode uniqueErrorCode;
+  float fVar3;
+  undefined1 auVar4 [16];
   
   bVar1 = Com_GameMode_SupportsFeature(HUDELEM_ROTATIONS);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3583,param_1,"RotateOverTime() not supported in this game mode");
+    Scr_Error(COM_ERR_3583,scrContext,"RotateOverTime() not supported in this game mode");
     return;
   }
-  pgVar2 = HECmd_GetHudElem(param_1,param_2);
-  fVar5 = Scr_GetFloat(param_1,0);
-  if (0.0 < fVar5) {
-    if (fVar5 <= 60.0) goto LAB_14129b29c;
-    pcVar3 = va("rotate time %g > 60");
-    CVar4 = COM_ERR_3582;
+  pgVar2 = HECmd_GetHudElem(scrContext,entref);
+  fVar3 = Scr_GetFloat(scrContext,0);
+  if (0.0 < fVar3) {
+    if (fVar3 <= 60.0) goto LAB_14129b29c;
+    error = va("rotate time %g > 60");
+    uniqueErrorCode = COM_ERR_3582;
   }
   else {
-    pcVar3 = va("rotate time %g <= 0");
-    CVar4 = COM_ERR_3581;
+    error = va("rotate time %g <= 0");
+    uniqueErrorCode = COM_ERR_3581;
   }
-  Scr_ParamError(CVar4,param_1,0,pcVar3);
+  Scr_ParamError(uniqueErrorCode,scrContext,0,error);
 LAB_14129b29c:
   (pgVar2->elem).rotationStartTime = level.time;
-  auVar6._4_8_ = SUB128(ZEXT812(0),4);
-  auVar6._0_4_ = fVar5 * 1000.0 + 0.5;
-  auVar6._12_4_ = 0;
-  auVar6 = vroundss_avx(ZEXT816(0),auVar6,1);
-  (pgVar2->elem).rotationTime = (int)auVar6._0_4_;
+  auVar4._4_8_ = SUB128(ZEXT812(0),4);
+  auVar4._0_4_ = fVar3 * 1000.0 + 0.5;
+  auVar4._12_4_ = 0;
+  auVar4 = vroundss_avx(ZEXT816(0),auVar4,1);
+  (pgVar2->elem).rotationTime = (int)auVar4._0_4_;
   (pgVar2->elem).fromRotation = (pgVar2->elem).rotation;
   return;
 }
@@ -3480,13 +3482,13 @@ LAB_14129b29c:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_Reset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_Reset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  game_hudelem_t *pgVar1;
+  game_hudelem_t *hud;
   
-  pgVar1 = HECmd_GetHudElem(param_1,param_2);
-  G_HudElem_SetDefaults(pgVar1);
+  hud = HECmd_GetHudElem(scrContext,entref);
+  G_HudElem_SetDefaults(hud);
   return;
 }
 
@@ -3501,13 +3503,13 @@ void __cdecl HECmd_Reset(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_Destroy(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_Destroy(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  game_hudelem_t *pgVar1;
+  game_hudelem_t *hud;
   
-  pgVar1 = HECmd_GetHudElem(param_1,param_2);
-  G_HudElem_Free(pgVar1);
+  hud = HECmd_GetHudElem(scrContext,entref);
+  G_HudElem_Free(hud);
   return;
 }
 
@@ -3534,26 +3536,26 @@ void __cdecl HECmd_Destroy(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl HECmd_SetPlayerNameString(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetPlayerNameString(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  game_hudelem_t *pgVar1;
-  gentity_s *pgVar2;
+  game_hudelem_t *hud;
+  gentity_s *pgVar1;
   
-  pgVar1 = HECmd_GetHudElem(param_1,param_2);
-  pgVar2 = GScr_GetEntity(0);
-  if (pgVar2 == (gentity_s *)0x0) {
+  hud = HECmd_GetHudElem(scrContext,entref);
+  pgVar1 = GScr_GetEntity(0);
+  if (pgVar1 == (gentity_s *)0x0) {
     Com_Printf(0x17,"Invalid entity passed to hudelem setplayernamestring()\n");
     return;
   }
-  if (pgVar2->client == (gclient_s *)0x0) {
+  if (pgVar1->client == (gclient_s *)0x0) {
     Com_Printf(0x17,
                "Invalid entity passed to hudelem setplayernamestring(), entity is not a client\n");
     return;
   }
-  G_HudElem_ClearTypeSettings(pgVar1);
-  (pgVar1->elem).type = HE_TYPE_PLAYERNAME;
-  (pgVar1->elem).value = (float)(int)(pgVar2->s).number;
+  G_HudElem_ClearTypeSettings(hud);
+  (hud->elem).type = HE_TYPE_PLAYERNAME;
+  (hud->elem).value = (float)(int)(pgVar1->s).number;
   return;
 }
 
@@ -3595,7 +3597,7 @@ void __cdecl HECmd_SetPlayerNameString(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl HECmd_SetPulseFX(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetPulseFX(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   int iVar1;
@@ -3605,29 +3607,29 @@ void __cdecl HECmd_SetPulseFX(scrContext_t *param_1,scr_entref_t param_2)
   game_hudelem_t *pgVar5;
   char *pcVar6;
   
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 3) {
-    Scr_Error(COM_ERR_3586,param_1,
+    Scr_Error(COM_ERR_3586,scrContext,
               "USAGE: <hudelem> SetPulseFX( <speed>, <decayStart>, <decayDuration> );\n");
   }
-  pgVar5 = HECmd_GetHudElem(param_1,param_2);
+  pgVar5 = HECmd_GetHudElem(scrContext,entref);
   (pgVar5->elem).fxBirthTime = level.time;
-  iVar4 = Scr_GetInt(param_1,0);
+  iVar4 = Scr_GetInt(scrContext,0);
   if (iVar4 < 0) {
     pcVar6 = va("Time (%i) must be greater than zero.");
-    Scr_ParamError(COM_ERR_3585,param_1,0,pcVar6);
+    Scr_ParamError(COM_ERR_3585,scrContext,0,pcVar6);
   }
   (pgVar5->elem).fxLetterTime = iVar4;
-  iVar4 = Scr_GetInt(param_1,1);
+  iVar4 = Scr_GetInt(scrContext,1);
   if (iVar4 < 0) {
     pcVar6 = va("Time (%i) must be greater than zero.");
-    Scr_ParamError(COM_ERR_3585,param_1,1,pcVar6);
+    Scr_ParamError(COM_ERR_3585,scrContext,1,pcVar6);
   }
   (pgVar5->elem).fxDecayStartTime = iVar4;
-  iVar4 = Scr_GetInt(param_1,2);
+  iVar4 = Scr_GetInt(scrContext,2);
   if (iVar4 < 0) {
     pcVar6 = va("Time (%i) must be greater than zero.");
-    Scr_ParamError(COM_ERR_3585,param_1,2,pcVar6);
+    Scr_ParamError(COM_ERR_3585,scrContext,2,pcVar6);
   }
   iVar1 = pgVar5->clientNum;
   (pgVar5->elem).fxDecayDuration = iVar4;
@@ -3665,7 +3667,7 @@ void __cdecl HECmd_SetPulseFX(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl HECmd_SetShowInRealism(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl HECmd_SetShowInRealism(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
@@ -3673,10 +3675,10 @@ void __cdecl HECmd_SetShowInRealism(scrContext_t *param_1,scr_entref_t param_2)
   int iVar3;
   game_hudelem_t *pgVar4;
   
-  pgVar4 = HECmd_GetHudElem(param_1,param_2);
-  uVar2 = Scr_GetNumParam(param_1);
+  pgVar4 = HECmd_GetHudElem(scrContext,entref);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (0 < (int)uVar2) {
-    iVar3 = Scr_GetInt(param_1,0);
+    iVar3 = Scr_GetInt(scrContext,0);
     if (iVar3 != 0) {
       puVar1 = &(pgVar4->elem).flags;
       *puVar1 = *puVar1 | 0x20000;

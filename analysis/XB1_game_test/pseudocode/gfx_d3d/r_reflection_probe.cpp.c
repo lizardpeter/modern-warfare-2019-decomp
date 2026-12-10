@@ -3,8 +3,7 @@
 // 1423075A0  HashMapFind  (gfx_d3d/r_reflection_probe.cpp:289)
 
 HashMapCell * __thiscall
-GfxReflectionProbeLRUCache<85,151>::HashMapFind
-          (GfxReflectionProbeLRUCache<85,151> *this,ushort param_1)
+GfxReflectionProbeLRUCache<85,151>::HashMapFind(GfxReflectionProbeLRUCache<85,151> *this,ushort key)
 
 {
   ushort uVar1;
@@ -12,9 +11,9 @@ GfxReflectionProbeLRUCache<85,151>::HashMapFind
   HashMapCell *pHVar3;
   bool bVar4;
   
-  pHVar3 = this->hashMapCells + (int)((uint)param_1 + (param_1 / 0x97) * -0x97);
+  pHVar3 = this->hashMapCells + (int)((uint)key + (key / 0x97) * -0x97);
   uVar1 = pHVar3->key;
-  while ((uVar1 != 0xffff && (uVar1 != param_1))) {
+  while ((uVar1 != 0xffff && (uVar1 != key))) {
     pHVar2 = pHVar3 + 1;
     bVar4 = pHVar3 != this->hashMapCells + 0x96;
     pHVar3 = this->hashMapCells;
@@ -35,7 +34,7 @@ GfxReflectionProbeLRUCache<85,151>::HashMapFind
 
 HashMapCell * __thiscall
 GfxReflectionProbeLRUCache<128,211>::HashMapFind
-          (GfxReflectionProbeLRUCache<128,211> *this,ushort param_1)
+          (GfxReflectionProbeLRUCache<128,211> *this,ushort key)
 
 {
   ushort uVar1;
@@ -43,9 +42,9 @@ GfxReflectionProbeLRUCache<128,211>::HashMapFind
   HashMapCell *pHVar3;
   bool bVar4;
   
-  pHVar3 = this->hashMapCells + (int)((uint)param_1 + (param_1 / 0xd3) * -0xd3);
+  pHVar3 = this->hashMapCells + (int)((uint)key + (key / 0xd3) * -0xd3);
   uVar1 = pHVar3->key;
-  while ((uVar1 != 0xffff && (uVar1 != param_1))) {
+  while ((uVar1 != 0xffff && (uVar1 != key))) {
     pHVar2 = pHVar3 + 1;
     bVar4 = pHVar3 != this->hashMapCells + 0xd2;
     pHVar3 = this->hashMapCells;
@@ -66,7 +65,7 @@ GfxReflectionProbeLRUCache<128,211>::HashMapFind
 
 void __thiscall
 GfxReflectionProbeLRUCache<128,211>::HashMapErase
-          (GfxReflectionProbeLRUCache<128,211> *this,ushort param_1)
+          (GfxReflectionProbeLRUCache<128,211> *this,ushort key)
 
 {
   HashMapCell *pHVar1;
@@ -82,8 +81,8 @@ GfxReflectionProbeLRUCache<128,211>::HashMapErase
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0x12d
                        ,ASSERT_TYPE_ASSERT,"(!CacheEmpty())","%s");
   }
-  pHVar3 = HashMapFind(this,param_1);
-  if (pHVar3->key == param_1) {
+  pHVar3 = HashMapFind(this,key);
+  if (pHVar3->key == key) {
     pHVar6 = this->hashMapCells;
     if (pHVar3 != this->hashMapCells + 0xd2) {
       pHVar6 = pHVar3 + 1;
@@ -126,7 +125,7 @@ GfxReflectionProbeLRUCache<128,211>::HashMapErase
 
 HashMapCell * __thiscall
 GfxReflectionProbeLRUCache<85,151>::HashMapInsert
-          (GfxReflectionProbeLRUCache<85,151> *this,ushort param_1,ushort param_2)
+          (GfxReflectionProbeLRUCache<85,151> *this,ushort key,ushort value)
 
 {
   HashMapCell *pHVar1;
@@ -138,7 +137,7 @@ GfxReflectionProbeLRUCache<85,151>::HashMapInsert
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0x14d
                        ,ASSERT_TYPE_ASSERT,"(!CacheFull())","%s");
   }
-  pHVar2 = this->hashMapCells + (int)((uint)param_1 + (param_1 / 0x97) * -0x97);
+  pHVar2 = this->hashMapCells + (int)((uint)key + (key / 0x97) * -0x97);
   if (pHVar2->key != 0xffff) {
     do {
       bVar3 = pHVar2 != this->hashMapCells + 0x96;
@@ -149,8 +148,8 @@ GfxReflectionProbeLRUCache<85,151>::HashMapInsert
       }
     } while (pHVar2->key != 0xffff);
   }
-  pHVar2->value = param_2;
-  pHVar2->key = param_1;
+  pHVar2->value = value;
+  pHVar2->key = key;
   this->cacheCount = this->cacheCount + 1;
   return pHVar2;
 }
@@ -160,7 +159,7 @@ GfxReflectionProbeLRUCache<85,151>::HashMapInsert
 
 HashMapCell * __thiscall
 GfxReflectionProbeLRUCache<128,211>::HashMapInsert
-          (GfxReflectionProbeLRUCache<128,211> *this,ushort param_1,ushort param_2)
+          (GfxReflectionProbeLRUCache<128,211> *this,ushort key,ushort value)
 
 {
   HashMapCell *pHVar1;
@@ -172,7 +171,7 @@ GfxReflectionProbeLRUCache<128,211>::HashMapInsert
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0x14d
                        ,ASSERT_TYPE_ASSERT,"(!CacheFull())","%s");
   }
-  pHVar2 = this->hashMapCells + (int)((uint)param_1 + (param_1 / 0xd3) * -0xd3);
+  pHVar2 = this->hashMapCells + (int)((uint)key + (key / 0xd3) * -0xd3);
   if (pHVar2->key != 0xffff) {
     do {
       bVar3 = pHVar2 != this->hashMapCells + 0xd2;
@@ -183,8 +182,8 @@ GfxReflectionProbeLRUCache<128,211>::HashMapInsert
       }
     } while (pHVar2->key != 0xffff);
   }
-  pHVar2->value = param_2;
-  pHVar2->key = param_1;
+  pHVar2->value = value;
+  pHVar2->key = key;
   this->cacheCount = this->cacheCount + 1;
   return pHVar2;
 }
@@ -207,11 +206,11 @@ GfxReflectionProbeLRUCache<128,211>::HashMapInsert
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl R_ReflectionProbe_GetFrustumWords(uint param_1)
+uint __cdecl R_ReflectionProbe_GetFrustumWords(uint frameDataIndex)
 
 {
-  return (uint)((ulonglong)s_gfxReflectionProbeStaticData.bufferArray[param_1].probeCount + 0x1f >>
-               5);
+  return (uint)((ulonglong)s_gfxReflectionProbeStaticData.bufferArray[frameDataIndex].probeCount +
+                0x1f >> 5);
 }
 
 
@@ -232,10 +231,11 @@ uint __cdecl R_ReflectionProbe_GetFrustumWords(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl R_ReflectionProbe_UseLightgridOverride(uint param_1)
+bool __cdecl R_ReflectionProbe_UseLightgridOverride(uint frameDataIndex)
 
 {
-  return s_gfxReflectionProbeStaticData.bufferArray[param_1].lightgridOverrideProbeCount != 0;
+  return s_gfxReflectionProbeStaticData.bufferArray[frameDataIndex].lightgridOverrideProbeCount != 0
+  ;
 }
 
 
@@ -256,10 +256,10 @@ bool __cdecl R_ReflectionProbe_UseLightgridOverride(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_ReflectionProbe_GetInstanceBuffer(uint param_1)
+GfxWrappedBuffer * __cdecl R_ReflectionProbe_GetInstanceBuffer(uint frameDataIndex)
 
 {
-  return &s_gfxReflectionProbeStaticData.bufferArray[param_1].probeInstanceBuffer;
+  return &s_gfxReflectionProbeStaticData.bufferArray[frameDataIndex].probeInstanceBuffer;
 }
 
 
@@ -280,10 +280,10 @@ GfxWrappedBuffer * __cdecl R_ReflectionProbe_GetInstanceBuffer(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_ReflectionProbe_GetObbBuffer(uint param_1)
+GfxWrappedBuffer * __cdecl R_ReflectionProbe_GetObbBuffer(uint frameDataIndex)
 
 {
-  return &s_gfxReflectionProbeStaticData.bufferArray[param_1].probeObbBuffer;
+  return &s_gfxReflectionProbeStaticData.bufferArray[frameDataIndex].probeObbBuffer;
 }
 
 
@@ -304,10 +304,10 @@ GfxWrappedBuffer * __cdecl R_ReflectionProbe_GetObbBuffer(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_ReflectionProbe_GetZBinBuffer(uint param_1)
+GfxWrappedBuffer * __cdecl R_ReflectionProbe_GetZBinBuffer(uint frameDataIndex)
 
 {
-  return &s_gfxReflectionProbeStaticData.bufferArray[param_1].probeZBinBuffer;
+  return &s_gfxReflectionProbeStaticData.bufferArray[frameDataIndex].probeZBinBuffer;
 }
 
 
@@ -328,10 +328,10 @@ GfxWrappedBuffer * __cdecl R_ReflectionProbe_GetZBinBuffer(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_ReflectionProbe_GetLightgridOverrideBuffer(uint param_1)
+GfxWrappedBuffer * __cdecl R_ReflectionProbe_GetLightgridOverrideBuffer(uint frameDataIndex)
 
 {
-  return &s_gfxReflectionProbeStaticData.bufferArray[param_1].lightgridOverrideBuffer;
+  return &s_gfxReflectionProbeStaticData.bufferArray[frameDataIndex].lightgridOverrideBuffer;
 }
 
 
@@ -726,7 +726,7 @@ int __cdecl R_ReflectionProbe_IsOctahedronEnabled(void)
 
 // 142312460  R_ReflectionProbe_ReleaseAlias  (gfx_d3d/r_reflection_probe.cpp:744)
 
-void __cdecl R_ReflectionProbe_ReleaseAlias(GfxReflectionProbeCopyImageAlias *param_1)
+void __cdecl R_ReflectionProbe_ReleaseAlias(GfxReflectionProbeCopyImageAlias *aliases)
 
 {
   ID3D12Resource *pIVar1;
@@ -736,14 +736,14 @@ void __cdecl R_ReflectionProbe_ReleaseAlias(GfxReflectionProbeCopyImageAlias *pa
   uint uVar5;
   
   uVar4 = 0;
-  if (param_1->aliasCount == 0) {
-    param_1->aliasCount = 0;
+  if (aliases->aliasCount == 0) {
+    aliases->aliasCount = 0;
     return;
   }
   while( true ) {
-    R_ReleaseShaderTextureView(param_1->srcTextureAliasView + uVar4);
-    pIVar1 = param_1->srcTextureAlias[uVar4];
-    param_1->srcTextureAlias[uVar4] = (ID3D12Resource *)0x0;
+    R_ReleaseShaderTextureView(aliases->srcTextureAliasView + uVar4);
+    pIVar1 = aliases->srcTextureAlias[uVar4];
+    aliases->srcTextureAlias[uVar4] = (ID3D12Resource *)0x0;
     if (pIVar1 == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_types_d3d.h",0x612,
@@ -754,8 +754,8 @@ void __cdecl R_ReflectionProbe_ReleaseAlias(GfxReflectionProbeCopyImageAlias *pa
     if (((!bVar2) && (bVar2 = R_IsIncompatibleOverlayPresent(), !bVar2)) && (iVar3 != 0)) break;
     uVar5 = (int)uVar4 + 1;
     uVar4 = (ulonglong)uVar5;
-    if (param_1->aliasCount <= uVar5) {
-      param_1->aliasCount = 0;
+    if (aliases->aliasCount <= uVar5) {
+      aliases->aliasCount = 0;
       return;
     }
   }
@@ -811,7 +811,7 @@ void __cdecl R_ReflectionProbe_ReleaseAlias(GfxReflectionProbeCopyImageAlias *pa
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_ReflectionProbe_InitTransientStreaming(GfxWorld *param_1)
+void __cdecl R_ReflectionProbe_InitTransientStreaming(GfxWorld *world)
 
 {
   GfxReflectionProbeTransientData *pGVar1;
@@ -850,9 +850,8 @@ void __cdecl R_ReflectionProbe_InitTransientStreaming(GfxWorld *param_1)
   Image_SetupParams local_c8;
   Image_SetupParams local_88;
   
-  if (((param_1->draw).reflectionProbeData.reflectionProbeArrayImage != (GfxImage *)0x0) ||
-     ((param_1->draw).reflectionProbeData.reflectionProbeArrayImage_octahedron != (GfxImage *)0x0))
-  {
+  if (((world->draw).reflectionProbeData.reflectionProbeArrayImage != (GfxImage *)0x0) ||
+     ((world->draw).reflectionProbeData.reflectionProbeArrayImage_octahedron != (GfxImage *)0x0)) {
     lVar14 = 0xc;
     pbVar4 = &s_gfxReflectionProbeStaticData.transientStreaming.reflectionProbeInstanceMask;
     do {
@@ -1340,21 +1339,21 @@ void __cdecl R_ReflectionProbe_GlobalInit(void)
 void __cdecl R_ReflectionProbe_GlobalShutdown(void)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  longlong lVar2;
+  GfxWrappedBuffer *buffer;
+  longlong lVar1;
   
-  pGVar1 = &s_gfxReflectionProbeStaticData.bufferArray[0].probeObbBuffer;
-  lVar2 = 2;
+  buffer = &s_gfxReflectionProbeStaticData.bufferArray[0].probeObbBuffer;
+  lVar1 = 2;
   do {
-    R_ShutdownGfxWrappedBuffer(pGVar1 + -1);
-    R_ShutdownGfxWrappedBuffer(pGVar1);
-    R_ShutdownGfxWrappedBuffer(pGVar1 + 1);
-    R_ShutdownGfxWrappedBuffer(pGVar1 + 2);
-    R_ShutdownGfxWrappedBuffer(pGVar1 + 3);
-    R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&pGVar1[4]._padding_);
-    pGVar1 = pGVar1 + 0x38;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    R_ShutdownGfxWrappedBuffer(buffer + -1);
+    R_ShutdownGfxWrappedBuffer(buffer);
+    R_ShutdownGfxWrappedBuffer(buffer + 1);
+    R_ShutdownGfxWrappedBuffer(buffer + 2);
+    R_ShutdownGfxWrappedBuffer(buffer + 3);
+    R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&buffer[4]._padding_);
+    buffer = buffer + 0x38;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   R_ShutdownGfxWrappedBuffer(&s_gfxReflectionProbeStaticData.probeClusterBuffer);
   return;
 }
@@ -1398,10 +1397,10 @@ void __cdecl R_ReflectionProbe_ShutdownResolutionDependent(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ReflectionProbe_WorldStartup(GfxWorld *param_1)
+void __cdecl R_ReflectionProbe_WorldStartup(GfxWorld *world)
 
 {
-  R_ReflectionProbe_InitTransientStreaming(param_1);
+  R_ReflectionProbe_InitTransientStreaming(world);
   s_gfxReflectionProbeStaticData.test_sphere_silver = R_RegisterModel("test_sphere_silver");
   s_gfxReflectionProbeStaticData.bufferArray[0].visibleReflectionProbeCount = 0;
   s_gfxReflectionProbeStaticData.bufferArray[1].visibleReflectionProbeCount = 0;
@@ -1434,64 +1433,63 @@ void __cdecl R_ReflectionProbe_WorldStartup(GfxWorld *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ReflectionProbe_WorldShutdown(GfxWorld *param_1)
+void __cdecl R_ReflectionProbe_WorldShutdown(GfxWorld *world)
 
 {
   ushort uVar1;
-  GfxShaderTextureRWView *pGVar2;
-  GfxReflectionProbeCopyImageAlias *pGVar3;
-  uint uVar4;
-  uint uVar5;
-  ulonglong uVar7;
-  longlong lVar8;
+  GfxShaderTextureRWView *rwView;
+  GfxReflectionProbeCopyImageAlias *aliases;
+  uint uVar2;
+  uint uVar3;
+  ulonglong uVar5;
+  longlong lVar6;
   undefined1 auStack_58 [32];
   StreamerMemLoan local_38;
   ulonglong local_20;
-  ulonglong uVar6;
+  ulonglong uVar4;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar6 = 0;
-  if (((param_1->draw).reflectionProbeData.reflectionProbeArrayImage == (GfxImage *)0x0) &&
-     ((param_1->draw).reflectionProbeData.reflectionProbeArrayImage_octahedron == (GfxImage *)0x0))
-  {
+  uVar4 = 0;
+  if (((world->draw).reflectionProbeData.reflectionProbeArrayImage == (GfxImage *)0x0) &&
+     ((world->draw).reflectionProbeData.reflectionProbeArrayImage_octahedron == (GfxImage *)0x0)) {
     if (s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedron.textureId !=
         NULLID) {
-      uVar4 = (uint)s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedron.
+      uVar2 = (uint)s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedron.
                     levelCount;
       uVar1 = s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedron.
               numElements;
       if (s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedron.numElements !=
           0) {
         do {
-          if (uVar4 != 0) {
-            pGVar2 = s_gfxReflectionProbeStaticData.transientStreaming.
-                     frameCacheImageOctahedronAliasRWView[uVar6];
-            uVar7 = (ulonglong)uVar4;
+          if (uVar2 != 0) {
+            rwView = s_gfxReflectionProbeStaticData.transientStreaming.
+                     frameCacheImageOctahedronAliasRWView[uVar4];
+            uVar5 = (ulonglong)uVar2;
             do {
-              R_ReleaseShaderTextureRWView(pGVar2);
-              pGVar2 = pGVar2 + 1;
-              uVar7 = uVar7 - 1;
+              R_ReleaseShaderTextureRWView(rwView);
+              rwView = rwView + 1;
+              uVar5 = uVar5 - 1;
               uVar1 = s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedron.
                       numElements;
-            } while (uVar7 != 0);
+            } while (uVar5 != 0);
           }
-          uVar5 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar5;
-        } while (uVar5 < uVar1);
+          uVar3 = (int)uVar4 + 1;
+          uVar4 = (ulonglong)uVar3;
+        } while (uVar3 < uVar1);
       }
       memset(s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedronAliasRWView,
              0,0x4800);
       R_Texture_UnAlias(s_gfxReflectionProbeStaticData.transientStreaming.
                         frameCacheImageOctahedronAlias);
-      pGVar3 = s_gfxReflectionProbeStaticData.transientStreaming.
-               frameCacheImageOctahedronCopyAliases;
-      lVar8 = 2;
+      aliases = s_gfxReflectionProbeStaticData.transientStreaming.
+                frameCacheImageOctahedronCopyAliases;
+      lVar6 = 2;
       s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedronAlias = NULLID;
       do {
-        R_ReflectionProbe_ReleaseAlias(pGVar3);
-        pGVar3 = pGVar3 + 1;
-        lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
+        R_ReflectionProbe_ReleaseAlias(aliases);
+        aliases = aliases + 1;
+        lVar6 = lVar6 + -1;
+      } while (lVar6 != 0);
       memset(s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedronCopyAliases,
              0,0x1210);
       Image_Release(&s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedron);
@@ -1532,16 +1530,16 @@ void __cdecl R_ReflectionProbe_WorldShutdown(GfxWorld *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ReflectionProbe_ShutdownWorldBuffers(GfxWorld *param_1)
+void __cdecl R_ReflectionProbe_ShutdownWorldBuffers(GfxWorld *world)
 
 {
-  if (param_1 == (GfxWorld *)0x0) {
+  if (world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0x432
                        ,ASSERT_TYPE_ASSERT,"(world)","%s");
   }
-  if ((param_1->draw).reflectionProbeData.reflectionProbeCount != 0) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->draw).reflectionProbeData.reflectionProbeSHBuffer);
+  if ((world->draw).reflectionProbeData.reflectionProbeCount != 0) {
+    R_ShutdownGfxWrappedBuffer(&(world->draw).reflectionProbeData.reflectionProbeSHBuffer);
     return;
   }
   return;
@@ -1582,36 +1580,37 @@ uint __cdecl R_ReflectionProbe_ToggleFrame(void)
 // ptradd PTRSUB 152e30e98 40 1
 
 float __cdecl
-R_ReflectionProbe_GetObbDepth(GfxReflectionProbeObb *param_1,vec3_t *param_2,vec3_t *param_3)
+R_ReflectionProbe_GetObbDepth(GfxReflectionProbeObb *r_obb,vec3_t *cameraPos,vec3_t *cameraAxis)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = param_3->v[1];
-  fVar2 = param_3->v[0];
-  fVar3 = param_3->v[2];
-  return (((param_1->center).v[1] - param_2->v[1]) * fVar1 +
-          ((param_1->center).v[0] - param_2->v[0]) * fVar2 +
-         ((param_1->center).v[2] - param_2->v[2]) * fVar3) -
-         (ABS((fVar1 * (param_1->yAxis).v[1] + fVar2 * (param_1->yAxis).v[0] +
-              fVar3 * (param_1->yAxis).v[2]) *
-              (param_1->halfSize).v[1] *
+  fVar1 = cameraAxis->v[1];
+  fVar2 = cameraAxis->v[0];
+  fVar3 = cameraAxis->v[2];
+  return (((r_obb->center).v[1] - cameraPos->v[1]) * fVar1 +
+          ((r_obb->center).v[0] - cameraPos->v[0]) * fVar2 +
+         ((r_obb->center).v[2] - cameraPos->v[2]) * fVar3) -
+         (ABS((fVar1 * (r_obb->yAxis).v[1] + fVar2 * (r_obb->yAxis).v[0] +
+              fVar3 * (r_obb->yAxis).v[2]) *
+              (r_obb->halfSize).v[1] *
               *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 4)) +
-          ABS((fVar1 * (param_1->xAxis).v[1] + fVar2 * (param_1->xAxis).v[0] +
-              fVar3 * (param_1->xAxis).v[2]) *
-              (param_1->halfSize).v[0] * (r_reflectionProbeVolumeScale->current).value) +
-         ABS((fVar1 * (param_1->zAxis).v[1] + fVar2 * (param_1->zAxis).v[0] +
-             fVar3 * (param_1->zAxis).v[2]) *
-             (param_1->halfSize).v[2] *
+          ABS((fVar1 * (r_obb->xAxis).v[1] + fVar2 * (r_obb->xAxis).v[0] +
+              fVar3 * (r_obb->xAxis).v[2]) *
+              (r_obb->halfSize).v[0] * (r_reflectionProbeVolumeScale->current).value) +
+         ABS((fVar1 * (r_obb->zAxis).v[1] + fVar2 * (r_obb->zAxis).v[0] +
+             fVar3 * (r_obb->zAxis).v[2]) *
+             (r_obb->halfSize).v[2] *
              *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 8)));
 }
 
 
 // 142306FD0  GetReflectionGridFrustumVertices  (gfx_d3d/r_reflection_probe.cpp:1223)
 
-void __cdecl GetReflectionGridFrustumVertices(GfxViewParms *param_1,float param_2,vec3_t *param_3)
+void __cdecl
+GetReflectionGridFrustumVertices(GfxViewParms *viewParams,float farPlaneDist,vec3_t *outVertices)
 
 {
   uint uVar1;
@@ -1628,63 +1627,63 @@ void __cdecl GetReflectionGridFrustumVertices(GfxViewParms *param_1,float param_
   float fVar12;
   
   uVar9 = 0;
-  pfVar8 = (float *)((longlong)param_3 + 0x14);
+  pfVar8 = (float *)((longlong)outVertices + 0x14);
   do {
     pfVar8[-5] = 0.0;
     pfVar8[-4] = 0.0;
     pfVar8[-3] = 0.0;
-    uVar1 = *(uint *)&(param_1->camera).field2_0x30;
-    uVar2 = *(uint *)((longlong)&(param_1->camera).field2_0x30 + 4);
+    uVar1 = *(uint *)&(viewParams->camera).field2_0x30;
+    uVar2 = *(uint *)((longlong)&(viewParams->camera).field2_0x30 + 4);
     auVar5 = vpcmpeqd_avx(ZEXT416(0),ZEXT416(0));
     auVar5 = vblendvps_avx(ZEXT416(uVar1),ZEXT416(uVar1 ^ 0x80000000),auVar5);
     auVar6 = vpcmpeqd_avx(ZEXT416(uVar9 & 2),ZEXT416(0));
     auVar6 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar6);
-    fVar12 = param_2;
+    fVar12 = farPlaneDist;
     if ((uVar9 & 4) == 0) {
-      fVar12 = (param_1->camera).zPlanes[2];
+      fVar12 = (viewParams->camera).zPlanes[2];
     }
     fVar3 = fVar12 * auVar6._0_4_;
     fVar10 = -(fVar12 * auVar5._0_4_);
-    fVar4 = fVar10 * *(float *)((longlong)&(param_1->camera).axis + 0xc);
+    fVar4 = fVar10 * *(float *)((longlong)&(viewParams->camera).axis + 0xc);
     pfVar8[-5] = fVar4;
-    fVar11 = fVar10 * *(float *)((longlong)&(param_1->camera).axis + 0x10);
+    fVar11 = fVar10 * *(float *)((longlong)&(viewParams->camera).axis + 0x10);
     pfVar8[-4] = fVar11;
-    fVar10 = fVar10 * *(float *)((longlong)&(param_1->camera).axis + 0x14);
+    fVar10 = fVar10 * *(float *)((longlong)&(viewParams->camera).axis + 0x14);
     pfVar8[-3] = fVar10;
-    fVar4 = fVar3 * *(float *)((longlong)&(param_1->camera).axis + 0x18) + fVar4;
+    fVar4 = fVar3 * *(float *)((longlong)&(viewParams->camera).axis + 0x18) + fVar4;
     pfVar8[-5] = fVar4;
-    fVar11 = fVar3 * *(float *)((longlong)&(param_1->camera).axis + 0x1c) + fVar11;
+    fVar11 = fVar3 * *(float *)((longlong)&(viewParams->camera).axis + 0x1c) + fVar11;
     pfVar8[-4] = fVar11;
-    fVar10 = fVar3 * *(float *)((longlong)&(param_1->camera).axis + 0x20) + fVar10;
+    fVar10 = fVar3 * *(float *)((longlong)&(viewParams->camera).axis + 0x20) + fVar10;
     pfVar8[-3] = fVar10;
-    pfVar8[-5] = fVar12 * *(float *)&(param_1->camera).axis + fVar4;
-    pfVar8[-4] = fVar12 * *(float *)((longlong)&(param_1->camera).axis + 4) + fVar11;
-    pfVar8[-3] = fVar12 * *(float *)((longlong)&(param_1->camera).axis + 8) + fVar10;
+    pfVar8[-5] = fVar12 * *(float *)&(viewParams->camera).axis + fVar4;
+    pfVar8[-4] = fVar12 * *(float *)((longlong)&(viewParams->camera).axis + 4) + fVar11;
+    pfVar8[-3] = fVar12 * *(float *)((longlong)&(viewParams->camera).axis + 8) + fVar10;
     uVar7 = uVar9 + 1;
     pfVar8[-2] = 0.0;
     pfVar8[-1] = 0.0;
     *pfVar8 = 0.0;
-    uVar1 = *(uint *)&(param_1->camera).field2_0x30;
-    uVar2 = *(uint *)((longlong)&(param_1->camera).field2_0x30 + 4);
+    uVar1 = *(uint *)&(viewParams->camera).field2_0x30;
+    uVar2 = *(uint *)((longlong)&(viewParams->camera).field2_0x30 + 4);
     auVar5 = vpcmpeqd_avx(ZEXT416(uVar7 & 1),ZEXT416(0));
     auVar5 = vblendvps_avx(ZEXT416(uVar1),ZEXT416(uVar1 ^ 0x80000000),auVar5);
     auVar6 = vpcmpeqd_avx(ZEXT416(uVar7 & 2),ZEXT416(0));
     auVar6 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar6);
-    fVar12 = param_2;
+    fVar12 = farPlaneDist;
     if ((uVar7 & 4) == 0) {
-      fVar12 = (param_1->camera).zPlanes[2];
+      fVar12 = (viewParams->camera).zPlanes[2];
     }
     fVar4 = fVar12 * auVar6._0_4_;
     fVar11 = -(fVar12 * auVar5._0_4_);
-    pfVar8[-2] = fVar11 * *(float *)((longlong)&(param_1->camera).axis + 0xc) + pfVar8[-2];
-    pfVar8[-1] = fVar11 * *(float *)((longlong)&(param_1->camera).axis + 0x10) + pfVar8[-1];
-    *pfVar8 = fVar11 * *(float *)((longlong)&(param_1->camera).axis + 0x14) + *pfVar8;
-    pfVar8[-2] = fVar4 * *(float *)((longlong)&(param_1->camera).axis + 0x18) + pfVar8[-2];
-    pfVar8[-1] = fVar4 * *(float *)((longlong)&(param_1->camera).axis + 0x1c) + pfVar8[-1];
-    *pfVar8 = fVar4 * *(float *)((longlong)&(param_1->camera).axis + 0x20) + *pfVar8;
-    pfVar8[-2] = fVar12 * *(float *)&(param_1->camera).axis + pfVar8[-2];
-    pfVar8[-1] = fVar12 * *(float *)((longlong)&(param_1->camera).axis + 4) + pfVar8[-1];
-    *pfVar8 = fVar12 * *(float *)((longlong)&(param_1->camera).axis + 8) + *pfVar8;
+    pfVar8[-2] = fVar11 * *(float *)((longlong)&(viewParams->camera).axis + 0xc) + pfVar8[-2];
+    pfVar8[-1] = fVar11 * *(float *)((longlong)&(viewParams->camera).axis + 0x10) + pfVar8[-1];
+    *pfVar8 = fVar11 * *(float *)((longlong)&(viewParams->camera).axis + 0x14) + *pfVar8;
+    pfVar8[-2] = fVar4 * *(float *)((longlong)&(viewParams->camera).axis + 0x18) + pfVar8[-2];
+    pfVar8[-1] = fVar4 * *(float *)((longlong)&(viewParams->camera).axis + 0x1c) + pfVar8[-1];
+    *pfVar8 = fVar4 * *(float *)((longlong)&(viewParams->camera).axis + 0x20) + *pfVar8;
+    pfVar8[-2] = fVar12 * *(float *)&(viewParams->camera).axis + pfVar8[-2];
+    pfVar8[-1] = fVar12 * *(float *)((longlong)&(viewParams->camera).axis + 4) + pfVar8[-1];
+    *pfVar8 = fVar12 * *(float *)((longlong)&(viewParams->camera).axis + 8) + *pfVar8;
     pfVar8 = pfVar8 + 6;
     uVar9 = uVar9 + 2;
   } while (uVar9 < 8);
@@ -1697,7 +1696,7 @@ void __cdecl GetReflectionGridFrustumVertices(GfxViewParms *param_1,float param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl GetTriangleAxis(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+void __cdecl GetTriangleAxis(vec3_t *a,vec3_t *b,vec3_t *c,vec3_t *outAxis)
 
 {
   undefined1 auStack_58 [32];
@@ -1706,13 +1705,13 @@ void __cdecl GetTriangleAxis(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  local_38.v[0] = param_2->v[0] - param_1->v[0];
-  local_38.v[1] = param_2->v[1] - param_1->v[1];
-  local_38.v[2] = param_2->v[2] - param_1->v[2];
-  local_28.v[0] = param_3->v[0] - param_1->v[0];
-  local_28.v[1] = param_3->v[1] - param_1->v[1];
-  local_28.v[2] = param_3->v[2] - param_1->v[2];
-  Vec3Cross(&local_28,&local_38,param_4);
+  local_38.v[0] = b->v[0] - a->v[0];
+  local_38.v[1] = b->v[1] - a->v[1];
+  local_38.v[2] = b->v[2] - a->v[2];
+  local_28.v[0] = c->v[0] - a->v[0];
+  local_28.v[1] = c->v[1] - a->v[1];
+  local_28.v[2] = c->v[2] - a->v[2];
+  Vec3Cross(&local_28,&local_38,outAxis);
   return;
 }
 
@@ -1739,11 +1738,12 @@ void __cdecl GetTriangleAxis(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-GfxReflectionProbeInstance * __cdecl R_ReflectionProbe_GetInstance(bool param_1,uint param_2)
+GfxReflectionProbeInstance * __cdecl
+R_ReflectionProbe_GetInstance(bool isWorldInstance,uint probeInstanceIndex)
 
 {
-  if (!param_1) {
-    if (scene.sceneReflectionProbeInstanceCount <= param_2) {
+  if (!isWorldInstance) {
+    if (scene.sceneReflectionProbeInstanceCount <= probeInstanceIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",
                          0x51d,ASSERT_TYPE_ASSERT,
@@ -1752,9 +1752,9 @@ GfxReflectionProbeInstance * __cdecl R_ReflectionProbe_GetInstance(bool param_1,
                          "probeInstanceIndex doesn\'t index scene.sceneReflectionProbeInstanceCount\n\t%i not in [0, %i)"
                         );
     }
-    return &scene.sceneReflectionProbeInstances[param_2].reflectionProbeInstance;
+    return &scene.sceneReflectionProbeInstances[probeInstanceIndex].reflectionProbeInstance;
   }
-  if ((g_worldDraw->reflectionProbeData).reflectionProbeInstanceCount <= param_2) {
+  if ((g_worldDraw->reflectionProbeData).reflectionProbeInstanceCount <= probeInstanceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0x519
                        ,ASSERT_TYPE_ASSERT,
@@ -1763,19 +1763,22 @@ GfxReflectionProbeInstance * __cdecl R_ReflectionProbe_GetInstance(bool param_1,
                        "probeInstanceIndex doesn\'t index g_worldDraw->reflectionProbeData.reflectionProbeInstanceCount\n\t%i not in [0, %i)"
                       );
   }
-  return (g_worldDraw->reflectionProbeData).reflectionProbeInstances + param_2;
+  return (g_worldDraw->reflectionProbeData).reflectionProbeInstances + probeInstanceIndex;
 }
 
 
 // 14230E9B0  R_ReflectionProbe_GetProcessViewInstance  (gfx_d3d/r_reflection_probe.cpp:1315)
 
 GfxReflectionProbeInstance * __cdecl
-R_ReflectionProbe_GetProcessViewInstance(ReflectionProbeProcessViewInstanceInfo *param_1)
+R_ReflectionProbe_GetProcessViewInstance
+          (ReflectionProbeProcessViewInstanceInfo *processViewInstanceInfo)
 
 {
   GfxReflectionProbeInstance *pGVar1;
   
-  pGVar1 = R_ReflectionProbe_GetInstance(param_1->isWorldInstance,param_1->probeInstanceIndex);
+  pGVar1 = R_ReflectionProbe_GetInstance
+                     (processViewInstanceInfo->isWorldInstance,
+                      processViewInstanceInfo->probeInstanceIndex);
   return pGVar1;
 }
 
@@ -1919,20 +1922,20 @@ bool __cdecl R_ReflectionProbeSH_UseOfflineShader(void)
 
 void __cdecl
 DebugRenderZQuadFromVertices
-          (DebugGlobals *param_1,vec3_t (*param_2) [4],vec4_t *param_3,bool param_4)
+          (DebugGlobals *debugGlobalsEntry,vec3_t (*vertices) [4],vec4_t *color,bool depthTest)
 
 {
-  if (param_4) {
-    R_AddDebugLineDepthTest(param_1,*param_2,*param_2 + 1,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 1,*param_2 + 3,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 3,*param_2 + 2,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 2,*param_2,param_3);
+  if (depthTest) {
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices,*vertices + 1,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 1,*vertices + 3,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 3,*vertices + 2,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 2,*vertices,color);
   }
   else {
-    R_AddDebugLine(param_1,*param_2,*param_2 + 1,param_3);
-    R_AddDebugLine(param_1,*param_2 + 1,*param_2 + 3,param_3);
-    R_AddDebugLine(param_1,*param_2 + 3,*param_2 + 2,param_3);
-    R_AddDebugLine(param_1,*param_2 + 2,*param_2,param_3);
+    R_AddDebugLine(debugGlobalsEntry,*vertices,*vertices + 1,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 1,*vertices + 3,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 3,*vertices + 2,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 2,*vertices,color);
   }
   return;
 }
@@ -1941,36 +1944,37 @@ DebugRenderZQuadFromVertices
 // 142306C50  DebugRenderBoxFromVertices  (gfx_d3d/r_reflection_probe.cpp:1418)
 
 void __cdecl
-DebugRenderBoxFromVertices(DebugGlobals *param_1,vec3_t (*param_2) [8],vec4_t *param_3,bool param_4)
+DebugRenderBoxFromVertices
+          (DebugGlobals *debugGlobalsEntry,vec3_t (*vertices) [8],vec4_t *color,bool depthTest)
 
 {
-  if (param_4) {
-    R_AddDebugLineDepthTest(param_1,*param_2,*param_2 + 1,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 1,*param_2 + 3,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 3,*param_2 + 2,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 2,*param_2,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 4,*param_2 + 5,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 5,*param_2 + 7,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 7,*param_2 + 6,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 6,*param_2 + 4,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2,*param_2 + 4,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 1,*param_2 + 5,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 3,*param_2 + 7,param_3);
-    R_AddDebugLineDepthTest(param_1,*param_2 + 2,*param_2 + 6,param_3);
+  if (depthTest) {
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices,*vertices + 1,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 1,*vertices + 3,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 3,*vertices + 2,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 2,*vertices,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 4,*vertices + 5,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 5,*vertices + 7,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 7,*vertices + 6,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 6,*vertices + 4,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices,*vertices + 4,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 1,*vertices + 5,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 3,*vertices + 7,color);
+    R_AddDebugLineDepthTest(debugGlobalsEntry,*vertices + 2,*vertices + 6,color);
   }
   else {
-    R_AddDebugLine(param_1,*param_2,*param_2 + 1,param_3);
-    R_AddDebugLine(param_1,*param_2 + 1,*param_2 + 3,param_3);
-    R_AddDebugLine(param_1,*param_2 + 3,*param_2 + 2,param_3);
-    R_AddDebugLine(param_1,*param_2 + 2,*param_2,param_3);
-    R_AddDebugLine(param_1,*param_2 + 4,*param_2 + 5,param_3);
-    R_AddDebugLine(param_1,*param_2 + 5,*param_2 + 7,param_3);
-    R_AddDebugLine(param_1,*param_2 + 7,*param_2 + 6,param_3);
-    R_AddDebugLine(param_1,*param_2 + 6,*param_2 + 4,param_3);
-    R_AddDebugLine(param_1,*param_2,*param_2 + 4,param_3);
-    R_AddDebugLine(param_1,*param_2 + 1,*param_2 + 5,param_3);
-    R_AddDebugLine(param_1,*param_2 + 3,*param_2 + 7,param_3);
-    R_AddDebugLine(param_1,*param_2 + 2,*param_2 + 6,param_3);
+    R_AddDebugLine(debugGlobalsEntry,*vertices,*vertices + 1,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 1,*vertices + 3,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 3,*vertices + 2,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 2,*vertices,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 4,*vertices + 5,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 5,*vertices + 7,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 7,*vertices + 6,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 6,*vertices + 4,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices,*vertices + 4,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 1,*vertices + 5,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 3,*vertices + 7,color);
+    R_AddDebugLine(debugGlobalsEntry,*vertices + 2,*vertices + 6,color);
   }
   return;
 }
@@ -1982,7 +1986,7 @@ DebugRenderBoxFromVertices(DebugGlobals *param_1,vec3_t (*param_2) [8],vec4_t *p
 // ptradd PTRSUB 152e30e98 40 1
 // ptradd PTRSUB 152e30e98 40 1
 
-void __cdecl R_ReflectionProbe_GetObbVertices(GfxReflectionProbeObb *param_1,vec3_t (*param_2) [8])
+void __cdecl R_ReflectionProbe_GetObbVertices(GfxReflectionProbeObb *obb,vec3_t (*outVertices) [8])
 
 {
   float fVar1;
@@ -1997,95 +2001,93 @@ void __cdecl R_ReflectionProbe_GetObbVertices(GfxReflectionProbeObb *param_1,vec
   float fVar10;
   float fVar11;
   
-  fVar1 = (param_1->halfSize).v[1] *
-          *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 4);
-  fVar2 = (r_reflectionProbeVolumeScale->current).value * (param_1->halfSize).v[0];
-  fVar3 = fVar2 * (param_1->xAxis).v[0];
-  fVar4 = fVar2 * (param_1->xAxis).v[2];
-  fVar5 = (param_1->halfSize).v[2] *
-          *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 8);
-  fVar2 = fVar2 * (param_1->xAxis).v[1];
-  fVar10 = (param_1->center).v[0] - fVar3;
-  fVar6 = fVar1 * (param_1->yAxis).v[0];
-  fVar7 = fVar1 * (param_1->yAxis).v[1];
-  fVar1 = fVar1 * (param_1->yAxis).v[2];
-  fVar8 = fVar5 * (param_1->zAxis).v[1];
-  fVar9 = fVar5 * (param_1->zAxis).v[2];
-  fVar5 = fVar5 * (param_1->zAxis).v[0];
-  (*param_2)[0].v[0] = fVar10;
+  fVar1 = (obb->halfSize).v[1] * *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 4);
+  fVar2 = (r_reflectionProbeVolumeScale->current).value * (obb->halfSize).v[0];
+  fVar3 = fVar2 * (obb->xAxis).v[0];
+  fVar4 = fVar2 * (obb->xAxis).v[2];
+  fVar5 = (obb->halfSize).v[2] * *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 8);
+  fVar2 = fVar2 * (obb->xAxis).v[1];
+  fVar10 = (obb->center).v[0] - fVar3;
+  fVar6 = fVar1 * (obb->yAxis).v[0];
+  fVar7 = fVar1 * (obb->yAxis).v[1];
+  fVar1 = fVar1 * (obb->yAxis).v[2];
+  fVar8 = fVar5 * (obb->zAxis).v[1];
+  fVar9 = fVar5 * (obb->zAxis).v[2];
+  fVar5 = fVar5 * (obb->zAxis).v[0];
+  (*outVertices)[0].v[0] = fVar10;
   fVar11 = -fVar5;
-  (*param_2)[0].v[1] = (param_1->center).v[1] - fVar2;
-  (*param_2)[0].v[2] = (param_1->center).v[2] - fVar4;
+  (*outVertices)[0].v[1] = (obb->center).v[1] - fVar2;
+  (*outVertices)[0].v[2] = (obb->center).v[2] - fVar4;
   fVar10 = fVar10 + -fVar6;
-  (*param_2)[0].v[0] = fVar10;
-  (*param_2)[0].v[1] = (*param_2)[0].v[1] - fVar7;
-  (*param_2)[0].v[2] = (*param_2)[0].v[2] - fVar1;
-  (*param_2)[0].v[0] = fVar10 + fVar11;
-  (*param_2)[0].v[1] = (*param_2)[0].v[1] - fVar8;
-  (*param_2)[0].v[2] = (*param_2)[0].v[2] - fVar9;
-  (*param_2)[1].v[0] = fVar3 + (param_1->center).v[0];
-  *(float *)((longlong)*param_2 + 0x10) = fVar2 + (param_1->center).v[1];
-  *(float *)((longlong)*param_2 + 0x14) = fVar4 + (param_1->center).v[2];
-  (*param_2)[1].v[0] = -fVar6 + (*param_2)[1].v[0];
-  *(float *)((longlong)*param_2 + 0x10) = *(float *)((longlong)*param_2 + 0x10) - fVar7;
-  *(float *)((longlong)*param_2 + 0x14) = *(float *)((longlong)*param_2 + 0x14) - fVar1;
-  (*param_2)[1].v[0] = fVar11 + (*param_2)[1].v[0];
-  *(float *)((longlong)*param_2 + 0x10) = *(float *)((longlong)*param_2 + 0x10) - fVar8;
-  *(float *)((longlong)*param_2 + 0x14) = *(float *)((longlong)*param_2 + 0x14) - fVar9;
-  (*param_2)[2].v[0] = (param_1->center).v[0] - fVar3;
-  *(float *)((longlong)*param_2 + 0x1c) = (param_1->center).v[1] - fVar2;
-  *(float *)((longlong)*param_2 + 0x20) = (param_1->center).v[2] - fVar4;
-  (*param_2)[2].v[0] = fVar6 + (*param_2)[2].v[0];
-  *(float *)((longlong)*param_2 + 0x1c) = fVar7 + *(float *)((longlong)*param_2 + 0x1c);
-  *(float *)((longlong)*param_2 + 0x20) = fVar1 + *(float *)((longlong)*param_2 + 0x20);
-  (*param_2)[2].v[0] = fVar11 + (*param_2)[2].v[0];
-  *(float *)((longlong)*param_2 + 0x1c) = *(float *)((longlong)*param_2 + 0x1c) - fVar8;
-  *(float *)((longlong)*param_2 + 0x20) = *(float *)((longlong)*param_2 + 0x20) - fVar9;
-  (*param_2)[3].v[0] = fVar3 + (param_1->center).v[0];
-  *(float *)((longlong)*param_2 + 0x28) = fVar2 + (param_1->center).v[1];
-  *(float *)((longlong)*param_2 + 0x2c) = fVar4 + (param_1->center).v[2];
-  (*param_2)[3].v[0] = fVar6 + (*param_2)[3].v[0];
-  *(float *)((longlong)*param_2 + 0x28) = fVar7 + *(float *)((longlong)*param_2 + 0x28);
-  *(float *)((longlong)*param_2 + 0x2c) = fVar1 + *(float *)((longlong)*param_2 + 0x2c);
-  (*param_2)[3].v[0] = (*param_2)[3].v[0] - fVar5;
-  *(float *)((longlong)*param_2 + 0x28) = *(float *)((longlong)*param_2 + 0x28) - fVar8;
-  *(float *)((longlong)*param_2 + 0x2c) = *(float *)((longlong)*param_2 + 0x2c) - fVar9;
-  (*param_2)[4].v[0] = (param_1->center).v[0] - fVar3;
-  *(float *)((longlong)*param_2 + 0x34) = (param_1->center).v[1] - fVar2;
-  *(float *)((longlong)*param_2 + 0x38) = (param_1->center).v[2] - fVar4;
-  (*param_2)[4].v[0] = (*param_2)[4].v[0] - fVar6;
-  *(float *)((longlong)*param_2 + 0x34) = *(float *)((longlong)*param_2 + 0x34) - fVar7;
-  *(float *)((longlong)*param_2 + 0x38) = *(float *)((longlong)*param_2 + 0x38) - fVar1;
-  (*param_2)[4].v[0] = fVar5 + (*param_2)[4].v[0];
-  *(float *)((longlong)*param_2 + 0x34) = fVar8 + *(float *)((longlong)*param_2 + 0x34);
-  *(float *)((longlong)*param_2 + 0x38) = fVar9 + *(float *)((longlong)*param_2 + 0x38);
-  (*param_2)[5].v[0] = fVar3 + (param_1->center).v[0];
-  *(float *)((longlong)*param_2 + 0x40) = fVar2 + (param_1->center).v[1];
-  *(float *)((longlong)*param_2 + 0x44) = fVar4 + (param_1->center).v[2];
-  (*param_2)[5].v[0] = (*param_2)[5].v[0] - fVar6;
-  *(float *)((longlong)*param_2 + 0x40) = *(float *)((longlong)*param_2 + 0x40) - fVar7;
-  *(float *)((longlong)*param_2 + 0x44) = *(float *)((longlong)*param_2 + 0x44) - fVar1;
-  (*param_2)[5].v[0] = fVar5 + (*param_2)[5].v[0];
-  *(float *)((longlong)*param_2 + 0x40) = fVar8 + *(float *)((longlong)*param_2 + 0x40);
-  *(float *)((longlong)*param_2 + 0x44) = fVar9 + *(float *)((longlong)*param_2 + 0x44);
-  (*param_2)[6].v[0] = (param_1->center).v[0] - fVar3;
-  *(float *)((longlong)*param_2 + 0x4c) = (param_1->center).v[1] - fVar2;
-  *(float *)((longlong)*param_2 + 0x50) = (param_1->center).v[2] - fVar4;
-  (*param_2)[6].v[0] = fVar6 + (*param_2)[6].v[0];
-  *(float *)((longlong)*param_2 + 0x4c) = fVar7 + *(float *)((longlong)*param_2 + 0x4c);
-  *(float *)((longlong)*param_2 + 0x50) = fVar1 + *(float *)((longlong)*param_2 + 0x50);
-  (*param_2)[6].v[0] = fVar5 + (*param_2)[6].v[0];
-  *(float *)((longlong)*param_2 + 0x4c) = fVar8 + *(float *)((longlong)*param_2 + 0x4c);
-  *(float *)((longlong)*param_2 + 0x50) = fVar9 + *(float *)((longlong)*param_2 + 0x50);
-  (*param_2)[7].v[0] = fVar3 + (param_1->center).v[0];
-  *(float *)((longlong)*param_2 + 0x58) = fVar2 + (param_1->center).v[1];
-  *(float *)((longlong)*param_2 + 0x5c) = fVar4 + (param_1->center).v[2];
-  (*param_2)[7].v[0] = fVar6 + (*param_2)[7].v[0];
-  *(float *)((longlong)*param_2 + 0x58) = fVar7 + *(float *)((longlong)*param_2 + 0x58);
-  *(float *)((longlong)*param_2 + 0x5c) = fVar1 + *(float *)((longlong)*param_2 + 0x5c);
-  (*param_2)[7].v[0] = fVar5 + (*param_2)[7].v[0];
-  *(float *)((longlong)*param_2 + 0x58) = fVar8 + *(float *)((longlong)*param_2 + 0x58);
-  *(float *)((longlong)*param_2 + 0x5c) = fVar9 + *(float *)((longlong)*param_2 + 0x5c);
+  (*outVertices)[0].v[0] = fVar10;
+  (*outVertices)[0].v[1] = (*outVertices)[0].v[1] - fVar7;
+  (*outVertices)[0].v[2] = (*outVertices)[0].v[2] - fVar1;
+  (*outVertices)[0].v[0] = fVar10 + fVar11;
+  (*outVertices)[0].v[1] = (*outVertices)[0].v[1] - fVar8;
+  (*outVertices)[0].v[2] = (*outVertices)[0].v[2] - fVar9;
+  (*outVertices)[1].v[0] = fVar3 + (obb->center).v[0];
+  *(float *)((longlong)*outVertices + 0x10) = fVar2 + (obb->center).v[1];
+  *(float *)((longlong)*outVertices + 0x14) = fVar4 + (obb->center).v[2];
+  (*outVertices)[1].v[0] = -fVar6 + (*outVertices)[1].v[0];
+  *(float *)((longlong)*outVertices + 0x10) = *(float *)((longlong)*outVertices + 0x10) - fVar7;
+  *(float *)((longlong)*outVertices + 0x14) = *(float *)((longlong)*outVertices + 0x14) - fVar1;
+  (*outVertices)[1].v[0] = fVar11 + (*outVertices)[1].v[0];
+  *(float *)((longlong)*outVertices + 0x10) = *(float *)((longlong)*outVertices + 0x10) - fVar8;
+  *(float *)((longlong)*outVertices + 0x14) = *(float *)((longlong)*outVertices + 0x14) - fVar9;
+  (*outVertices)[2].v[0] = (obb->center).v[0] - fVar3;
+  *(float *)((longlong)*outVertices + 0x1c) = (obb->center).v[1] - fVar2;
+  *(float *)((longlong)*outVertices + 0x20) = (obb->center).v[2] - fVar4;
+  (*outVertices)[2].v[0] = fVar6 + (*outVertices)[2].v[0];
+  *(float *)((longlong)*outVertices + 0x1c) = fVar7 + *(float *)((longlong)*outVertices + 0x1c);
+  *(float *)((longlong)*outVertices + 0x20) = fVar1 + *(float *)((longlong)*outVertices + 0x20);
+  (*outVertices)[2].v[0] = fVar11 + (*outVertices)[2].v[0];
+  *(float *)((longlong)*outVertices + 0x1c) = *(float *)((longlong)*outVertices + 0x1c) - fVar8;
+  *(float *)((longlong)*outVertices + 0x20) = *(float *)((longlong)*outVertices + 0x20) - fVar9;
+  (*outVertices)[3].v[0] = fVar3 + (obb->center).v[0];
+  *(float *)((longlong)*outVertices + 0x28) = fVar2 + (obb->center).v[1];
+  *(float *)((longlong)*outVertices + 0x2c) = fVar4 + (obb->center).v[2];
+  (*outVertices)[3].v[0] = fVar6 + (*outVertices)[3].v[0];
+  *(float *)((longlong)*outVertices + 0x28) = fVar7 + *(float *)((longlong)*outVertices + 0x28);
+  *(float *)((longlong)*outVertices + 0x2c) = fVar1 + *(float *)((longlong)*outVertices + 0x2c);
+  (*outVertices)[3].v[0] = (*outVertices)[3].v[0] - fVar5;
+  *(float *)((longlong)*outVertices + 0x28) = *(float *)((longlong)*outVertices + 0x28) - fVar8;
+  *(float *)((longlong)*outVertices + 0x2c) = *(float *)((longlong)*outVertices + 0x2c) - fVar9;
+  (*outVertices)[4].v[0] = (obb->center).v[0] - fVar3;
+  *(float *)((longlong)*outVertices + 0x34) = (obb->center).v[1] - fVar2;
+  *(float *)((longlong)*outVertices + 0x38) = (obb->center).v[2] - fVar4;
+  (*outVertices)[4].v[0] = (*outVertices)[4].v[0] - fVar6;
+  *(float *)((longlong)*outVertices + 0x34) = *(float *)((longlong)*outVertices + 0x34) - fVar7;
+  *(float *)((longlong)*outVertices + 0x38) = *(float *)((longlong)*outVertices + 0x38) - fVar1;
+  (*outVertices)[4].v[0] = fVar5 + (*outVertices)[4].v[0];
+  *(float *)((longlong)*outVertices + 0x34) = fVar8 + *(float *)((longlong)*outVertices + 0x34);
+  *(float *)((longlong)*outVertices + 0x38) = fVar9 + *(float *)((longlong)*outVertices + 0x38);
+  (*outVertices)[5].v[0] = fVar3 + (obb->center).v[0];
+  *(float *)((longlong)*outVertices + 0x40) = fVar2 + (obb->center).v[1];
+  *(float *)((longlong)*outVertices + 0x44) = fVar4 + (obb->center).v[2];
+  (*outVertices)[5].v[0] = (*outVertices)[5].v[0] - fVar6;
+  *(float *)((longlong)*outVertices + 0x40) = *(float *)((longlong)*outVertices + 0x40) - fVar7;
+  *(float *)((longlong)*outVertices + 0x44) = *(float *)((longlong)*outVertices + 0x44) - fVar1;
+  (*outVertices)[5].v[0] = fVar5 + (*outVertices)[5].v[0];
+  *(float *)((longlong)*outVertices + 0x40) = fVar8 + *(float *)((longlong)*outVertices + 0x40);
+  *(float *)((longlong)*outVertices + 0x44) = fVar9 + *(float *)((longlong)*outVertices + 0x44);
+  (*outVertices)[6].v[0] = (obb->center).v[0] - fVar3;
+  *(float *)((longlong)*outVertices + 0x4c) = (obb->center).v[1] - fVar2;
+  *(float *)((longlong)*outVertices + 0x50) = (obb->center).v[2] - fVar4;
+  (*outVertices)[6].v[0] = fVar6 + (*outVertices)[6].v[0];
+  *(float *)((longlong)*outVertices + 0x4c) = fVar7 + *(float *)((longlong)*outVertices + 0x4c);
+  *(float *)((longlong)*outVertices + 0x50) = fVar1 + *(float *)((longlong)*outVertices + 0x50);
+  (*outVertices)[6].v[0] = fVar5 + (*outVertices)[6].v[0];
+  *(float *)((longlong)*outVertices + 0x4c) = fVar8 + *(float *)((longlong)*outVertices + 0x4c);
+  *(float *)((longlong)*outVertices + 0x50) = fVar9 + *(float *)((longlong)*outVertices + 0x50);
+  (*outVertices)[7].v[0] = fVar3 + (obb->center).v[0];
+  *(float *)((longlong)*outVertices + 0x58) = fVar2 + (obb->center).v[1];
+  *(float *)((longlong)*outVertices + 0x5c) = fVar4 + (obb->center).v[2];
+  (*outVertices)[7].v[0] = fVar6 + (*outVertices)[7].v[0];
+  *(float *)((longlong)*outVertices + 0x58) = fVar7 + *(float *)((longlong)*outVertices + 0x58);
+  *(float *)((longlong)*outVertices + 0x5c) = fVar1 + *(float *)((longlong)*outVertices + 0x5c);
+  (*outVertices)[7].v[0] = fVar5 + (*outVertices)[7].v[0];
+  *(float *)((longlong)*outVertices + 0x58) = fVar8 + *(float *)((longlong)*outVertices + 0x58);
+  *(float *)((longlong)*outVertices + 0x5c) = fVar9 + *(float *)((longlong)*outVertices + 0x5c);
   return;
 }
 
@@ -2142,8 +2144,9 @@ void __cdecl R_ReflectionProbe_GetObbVertices(GfxReflectionProbeObb *param_1,vec
 
 void __cdecl
 R_ReflectionProbe_DebugRenderProbeVolume
-          (DebugGlobals *param_1,GfxCamera *param_2,int param_3,GfxReflectionProbeInstance *param_4,
-          uint param_5,ushort param_6,bool param_7)
+          (DebugGlobals *debugGlobalsEntry,GfxCamera *camera,int options,
+          GfxReflectionProbeInstance *probeInstance,uint frameIndex,ushort probeCacheSlot,
+          bool depthTest)
 
 {
   float fVar1;
@@ -2156,26 +2159,26 @@ R_ReflectionProbe_DebugRenderProbeVolume
   char *pcVar8;
   ushort uVar9;
   longlong lVar10;
-  vec3_t *pvVar11;
-  vec4_t *pvVar12;
-  longlong lVar13;
-  longlong lVar14;
-  undefined1 auVar15 [8];
+  vec3_t *end;
+  vec4_t *color;
+  longlong lVar11;
+  longlong lVar12;
+  undefined1 auVar13 [8];
+  float fVar14;
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
-  float fVar22;
+  uint uVar22;
   float fVar23;
-  uint uVar24;
+  undefined4 uVar24;
   float fVar25;
-  undefined4 uVar26;
-  float fVar27;
-  float fVar28;
-  undefined4 uVar29;
-  undefined4 uVar30;
+  float fVar26;
+  undefined4 uVar27;
+  undefined4 uVar28;
   undefined1 auStackY_318 [32];
   char local_298;
   char local_297;
@@ -2225,7 +2228,8 @@ R_ReflectionProbe_DebugRenderProbeVolume
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_318;
-  fVar16 = R_ReflectionProbe_GetObbDepth(&param_4->volumeObb,&param_2->origin,(param_2->axis).m);
+  fVar14 = R_ReflectionProbe_GetObbDepth(&probeInstance->volumeObb,&camera->origin,(camera->axis).m)
+  ;
   pdVar4 = r_reflectionProbeVolumeDrawDistance;
   if (r_reflectionProbeVolumeDrawDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2233,41 +2237,42 @@ R_ReflectionProbe_DebugRenderProbeVolume
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(r_reflectionProbeVolumeDrawDistance);
-  if (((pdVar4->current).value < 0.0) || (fVar16 <= (pdVar4->current).value)) {
-    auVar15 = (undefined1  [8])
-              ((g_worldDraw->reflectionProbeData).reflectionProbes + param_4->probeImageIndex);
-    bVar3 = param_4->flags;
-    local_220 = auVar15;
-    uVar9 = ((GfxReflectionProbe *)auVar15)->probeRelightingIndex;
-    R_ReflectionProbe_GetObbVertices(&param_4->volumeObb,&local_1a8);
-    local_260 = *(undefined1 (*) [8])&(param_4->volumeObb).center;
-    _fStack_258 = *(undefined8 *)((longlong)&(param_4->volumeObb).center + 8);
-    _fStack_250 = *(undefined8 *)((longlong)&(param_4->volumeObb).xAxis + 4);
-    _fStack_248 = *(undefined8 *)&(param_4->volumeObb).yAxis;
-    _local_240 = *(undefined8 *)((longlong)&(param_4->volumeObb).yAxis + 8);
-    _fStack_238 = *(undefined8 *)((longlong)&(param_4->volumeObb).zAxis + 4);
-    uVar2 = *(undefined8 *)&(param_4->volumeObb).halfSize;
+  if (((pdVar4->current).value < 0.0) || (fVar14 <= (pdVar4->current).value)) {
+    auVar13 = (undefined1  [8])
+              ((g_worldDraw->reflectionProbeData).reflectionProbes + probeInstance->probeImageIndex)
+    ;
+    bVar3 = probeInstance->flags;
+    local_220 = auVar13;
+    uVar9 = ((GfxReflectionProbe *)auVar13)->probeRelightingIndex;
+    R_ReflectionProbe_GetObbVertices(&probeInstance->volumeObb,&local_1a8);
+    local_260 = *(undefined1 (*) [8])&(probeInstance->volumeObb).center;
+    _fStack_258 = *(undefined8 *)((longlong)&(probeInstance->volumeObb).center + 8);
+    _fStack_250 = *(undefined8 *)((longlong)&(probeInstance->volumeObb).xAxis + 4);
+    _fStack_248 = *(undefined8 *)&(probeInstance->volumeObb).yAxis;
+    _local_240 = *(undefined8 *)((longlong)&(probeInstance->volumeObb).yAxis + 8);
+    _fStack_238 = *(undefined8 *)((longlong)&(probeInstance->volumeObb).zAxis + 4);
+    uVar2 = *(undefined8 *)&(probeInstance->volumeObb).halfSize;
     fStack_22c = (float)((ulonglong)uVar2 >> 0x20);
     fStack_22c = fStack_22c * *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 4) -
-                 (param_4->feather).v[1];
+                 (probeInstance->feather).v[1];
     local_230 = (float)uVar2 * (r_reflectionProbeVolumeScale->current).value -
-                (param_4->feather).v[0];
-    local_228 = (param_4->volumeObb).halfSize.v[2] *
+                (probeInstance->feather).v[0];
+    local_228 = (probeInstance->volumeObb).halfSize.v[2] *
                 *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 8) -
-                (param_4->feather).v[2];
+                (probeInstance->feather).v[2];
     R_ReflectionProbe_GetObbVertices((GfxReflectionProbeObb *)local_260,&local_148);
     pdVar4 = r_reflectionProbeVolumeShowProjectionBoxes;
     local_298 = '\0';
     local_297 = '\0';
     local_294 = '\0';
     local_295 = '\0';
-    if (1 < param_3) {
+    if (1 < options) {
       local_298 = (r_reflectionProbeVolumeShowFeather->current).enabled;
     }
-    if (0 < param_3) {
+    if (0 < options) {
       local_297 = (r_reflectionProbeVolumeShowInfo->current).enabled;
     }
-    if (3 < param_3) {
+    if (3 < options) {
       local_294 = (r_reflectionProbeVolumeShowProbePosition->current).enabled;
       local_295 = (r_reflectionProbeVolumeShowLinesToProbe->current).enabled;
     }
@@ -2278,14 +2283,14 @@ R_ReflectionProbe_DebugRenderProbeVolume
     }
     Dvar_CheckFrontendServerThread(r_reflectionProbeVolumeShowProjectionBoxes);
     if ((pdVar4->current).enabled != false) {
-      R_ReflectionProbe_GetObbVertices(&param_4->volumeObb,(vec3_t (*) [8])&local_208);
+      R_ReflectionProbe_GetObbVertices(&probeInstance->volumeObb,(vec3_t (*) [8])&local_208);
       pdVar4 = r_reflectionProbeExpandProjectionOverride;
-      fVar16 = (param_4->expandProjectionNeg).v[2];
-      fVar1 = (param_4->expandProjectionPos).v[2];
-      fVar17 = (param_4->expandProjectionNeg).v[0];
-      fVar18 = (param_4->expandProjectionNeg).v[1];
-      fVar25 = (param_4->expandProjectionPos).v[0];
-      fVar21 = (param_4->expandProjectionPos).v[1];
+      fVar14 = (probeInstance->expandProjectionNeg).v[2];
+      fVar1 = (probeInstance->expandProjectionPos).v[2];
+      fVar15 = (probeInstance->expandProjectionNeg).v[0];
+      fVar16 = (probeInstance->expandProjectionNeg).v[1];
+      fVar23 = (probeInstance->expandProjectionPos).v[0];
+      fVar19 = (probeInstance->expandProjectionPos).v[1];
       if (r_reflectionProbeExpandProjectionOverride == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x26c,
@@ -2302,9 +2307,9 @@ R_ReflectionProbe_DebugRenderProbeVolume
         }
         Dvar_CheckFrontendServerThread(r_reflectionProbeExpandProjectionNeg);
         pdVar4 = r_reflectionProbeExpandProjectionPos;
-        fVar16 = *(float *)((longlong)&pdVar5->current + 8);
-        fVar17 = (pdVar5->current).value;
-        fVar18 = *(float *)((longlong)&pdVar5->current + 4);
+        fVar14 = *(float *)((longlong)&pdVar5->current + 8);
+        fVar15 = (pdVar5->current).value;
+        fVar16 = *(float *)((longlong)&pdVar5->current + 4);
         if (r_reflectionProbeExpandProjectionPos == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x296,
@@ -2312,174 +2317,189 @@ R_ReflectionProbe_DebugRenderProbeVolume
           ;
         }
         Dvar_CheckFrontendServerThread(r_reflectionProbeExpandProjectionPos);
-        fVar21 = *(float *)((longlong)&pdVar4->current + 4);
+        fVar19 = *(float *)((longlong)&pdVar4->current + 4);
         fVar1 = *(float *)((longlong)&pdVar4->current + 8);
-        fVar25 = (float)(pdVar4->current).integer;
+        fVar23 = (float)(pdVar4->current).integer;
       }
-      uVar24 = 0x80000000;
-      fVar22 = -(fVar17 * (param_4->volumeObb).xAxis.v[0]);
-      fVar19 = -(fVar17 * (param_4->volumeObb).xAxis.v[1]);
-      fVar17 = -(fVar17 * (param_4->volumeObb).xAxis.v[2]);
-      local_260._4_4_ = local_208.v[1] + fVar19;
-      local_260._0_4_ = local_208.v[0] + fVar22;
-      fStack_254 = fVar22 + local_1f0;
-      fStack_258 = fVar17 + local_208.v[2];
-      fStack_24c = fVar17 + local_1e8;
-      fStack_250 = fVar19 + local_1ec;
-      fStack_244 = fVar19 + local_1d4;
-      fStack_248 = fVar22 + local_1d8;
-      fStack_23c = fVar22 + local_1c0;
-      local_240 = fVar17 + local_1d0;
-      fStack_234 = fVar17 + local_1b8;
-      fStack_238 = fVar19 + local_1bc;
-      if (param_7) {
-        R_AddDebugLineDepthTest(param_1,(vec3_t *)local_260,(vec3_t *)&fStack_254,&colorRed);
-        R_AddDebugLineDepthTest(param_1,(vec3_t *)&fStack_254,(vec3_t *)&fStack_23c,&colorRed);
-        R_AddDebugLineDepthTest(param_1,(vec3_t *)&fStack_23c,(vec3_t *)&fStack_248,&colorRed);
-        uVar29 = local_208.v[0];
-        uVar30 = local_208.v[1];
-        R_AddDebugLineDepthTest(param_1,(vec3_t *)&fStack_248,(vec3_t *)local_260,&colorRed);
-      }
-      else {
-        uVar29 = local_208.v[0];
-        uVar30 = local_208.v[1];
-        R_AddDebugLine(param_1,(vec3_t *)local_260,(vec3_t *)&fStack_254,&colorRed);
-        R_AddDebugLine(param_1,(vec3_t *)&fStack_254,(vec3_t *)&fStack_23c,&colorRed);
-        R_AddDebugLine(param_1,(vec3_t *)&fStack_23c,(vec3_t *)&fStack_248,&colorRed);
-        R_AddDebugLine(param_1,(vec3_t *)&fStack_248,(vec3_t *)local_260,&colorRed);
-      }
-      fVar17 = fVar25 * (param_4->volumeObb).xAxis.v[0];
-      fVar19 = fVar25 * (param_4->volumeObb).xAxis.v[1];
-      fVar25 = fVar25 * (param_4->volumeObb).xAxis.v[2];
-      local_260._4_4_ = local_1f8 + fVar19;
-      local_260._0_4_ = local_1fc + fVar17;
-      fStack_254 = fVar17 + local_1e4;
-      fStack_258 = local_1f4 + fVar25;
-      fStack_24c = fVar25 + local_1dc;
-      fStack_250 = fVar19 + local_1e0;
-      fStack_244 = local_1c8 + fVar19;
-      fStack_248 = local_1cc + fVar17;
-      fStack_23c = fVar17 + local_1b4;
-      local_240 = local_1c4 + fVar25;
-      fStack_234 = fVar25 + local_1ac;
-      fStack_238 = fVar19 + local_1b0;
-      if (param_7) {
-        R_AddDebugLineDepthTest(param_1,(vec3_t *)local_260,(vec3_t *)&fStack_254,&colorRed);
-        R_AddDebugLineDepthTest(param_1,(vec3_t *)&fStack_254,(vec3_t *)&fStack_23c,&colorRed);
-        R_AddDebugLineDepthTest(param_1,(vec3_t *)&fStack_23c,(vec3_t *)&fStack_248,&colorRed);
-        fVar17 = local_1fc;
-        fVar25 = local_1f4;
-        fVar19 = local_1f8;
-        fVar22 = local_1cc;
-        fVar27 = local_1c8;
-        fVar28 = local_1c4;
-        R_AddDebugLineDepthTest(param_1,(vec3_t *)&fStack_248,(vec3_t *)local_260,&colorRed);
+      uVar22 = 0x80000000;
+      fVar20 = -(fVar15 * (probeInstance->volumeObb).xAxis.v[0]);
+      fVar17 = -(fVar15 * (probeInstance->volumeObb).xAxis.v[1]);
+      fVar15 = -(fVar15 * (probeInstance->volumeObb).xAxis.v[2]);
+      local_260._4_4_ = local_208.v[1] + fVar17;
+      local_260._0_4_ = local_208.v[0] + fVar20;
+      fStack_254 = fVar20 + local_1f0;
+      fStack_258 = fVar15 + local_208.v[2];
+      fStack_24c = fVar15 + local_1e8;
+      fStack_250 = fVar17 + local_1ec;
+      fStack_244 = fVar17 + local_1d4;
+      fStack_248 = fVar20 + local_1d8;
+      fStack_23c = fVar20 + local_1c0;
+      local_240 = fVar15 + local_1d0;
+      fStack_234 = fVar15 + local_1b8;
+      fStack_238 = fVar17 + local_1bc;
+      if (depthTest) {
+        R_AddDebugLineDepthTest
+                  (debugGlobalsEntry,(vec3_t *)local_260,(vec3_t *)&fStack_254,&colorRed);
+        R_AddDebugLineDepthTest
+                  (debugGlobalsEntry,(vec3_t *)&fStack_254,(vec3_t *)&fStack_23c,&colorRed);
+        R_AddDebugLineDepthTest
+                  (debugGlobalsEntry,(vec3_t *)&fStack_23c,(vec3_t *)&fStack_248,&colorRed);
+        uVar27 = local_208.v[0];
+        uVar28 = local_208.v[1];
+        R_AddDebugLineDepthTest
+                  (debugGlobalsEntry,(vec3_t *)&fStack_248,(vec3_t *)local_260,&colorRed);
       }
       else {
-        fVar17 = local_1fc;
-        fVar25 = local_1f4;
-        fVar19 = local_1f8;
-        fVar22 = local_1cc;
-        fVar27 = local_1c8;
-        fVar28 = local_1c4;
-        R_AddDebugLine(param_1,(vec3_t *)local_260,(vec3_t *)&fStack_254,&colorRed);
-        R_AddDebugLine(param_1,(vec3_t *)&fStack_254,(vec3_t *)&fStack_23c,&colorRed);
-        R_AddDebugLine(param_1,(vec3_t *)&fStack_23c,(vec3_t *)&fStack_248,&colorRed);
-        R_AddDebugLine(param_1,(vec3_t *)&fStack_248,(vec3_t *)local_260,&colorRed);
+        uVar27 = local_208.v[0];
+        uVar28 = local_208.v[1];
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)local_260,(vec3_t *)&fStack_254,&colorRed);
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)&fStack_254,(vec3_t *)&fStack_23c,&colorRed);
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)&fStack_23c,(vec3_t *)&fStack_248,&colorRed);
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)&fStack_248,(vec3_t *)local_260,&colorRed);
       }
-      fVar23 = (float)((uint)(fVar18 * (param_4->volumeObb).yAxis.v[0]) ^ uVar24);
-      fVar20 = (float)((uint)(fVar18 * (param_4->volumeObb).yAxis.v[1]) ^ uVar24);
-      fVar18 = (float)((uint)(fVar18 * (param_4->volumeObb).yAxis.v[2]) ^ uVar24);
-      local_260._4_4_ = fVar20 + (float)uVar30;
-      local_260._0_4_ = fVar23 + (float)uVar29;
-      fStack_254 = fVar17 + fVar23;
-      fStack_258 = fVar18 + local_208.v[2];
-      fStack_24c = fVar18 + fVar25;
-      fStack_250 = fVar20 + fVar19;
-      fStack_244 = fVar20 + local_1d4;
-      fStack_248 = fVar23 + local_1d8;
-      fStack_23c = fVar22 + fVar23;
-      local_240 = fVar18 + local_1d0;
-      fStack_234 = fVar18 + fVar28;
-      fStack_238 = fVar20 + fVar27;
-      if (param_7) {
-        R_AddDebugLineDepthTest(param_1,(vec3_t *)local_260,(vec3_t *)&fStack_254,&colorGreen);
-        R_AddDebugLineDepthTest(param_1,(vec3_t *)&fStack_254,(vec3_t *)&fStack_23c,&colorGreen);
-        R_AddDebugLineDepthTest(param_1,(vec3_t *)&fStack_23c,(vec3_t *)&fStack_248,&colorGreen);
-        uVar26 = local_208.v[2];
-        R_AddDebugLineDepthTest(param_1,(vec3_t *)&fStack_248,(vec3_t *)local_260,&colorGreen);
+      fVar15 = fVar23 * (probeInstance->volumeObb).xAxis.v[0];
+      fVar17 = fVar23 * (probeInstance->volumeObb).xAxis.v[1];
+      fVar23 = fVar23 * (probeInstance->volumeObb).xAxis.v[2];
+      local_260._4_4_ = local_1f8 + fVar17;
+      local_260._0_4_ = local_1fc + fVar15;
+      fStack_254 = fVar15 + local_1e4;
+      fStack_258 = local_1f4 + fVar23;
+      fStack_24c = fVar23 + local_1dc;
+      fStack_250 = fVar17 + local_1e0;
+      fStack_244 = local_1c8 + fVar17;
+      fStack_248 = local_1cc + fVar15;
+      fStack_23c = fVar15 + local_1b4;
+      local_240 = local_1c4 + fVar23;
+      fStack_234 = fVar23 + local_1ac;
+      fStack_238 = fVar17 + local_1b0;
+      if (depthTest) {
+        R_AddDebugLineDepthTest
+                  (debugGlobalsEntry,(vec3_t *)local_260,(vec3_t *)&fStack_254,&colorRed);
+        R_AddDebugLineDepthTest
+                  (debugGlobalsEntry,(vec3_t *)&fStack_254,(vec3_t *)&fStack_23c,&colorRed);
+        R_AddDebugLineDepthTest
+                  (debugGlobalsEntry,(vec3_t *)&fStack_23c,(vec3_t *)&fStack_248,&colorRed);
+        fVar15 = local_1fc;
+        fVar23 = local_1f4;
+        fVar17 = local_1f8;
+        fVar20 = local_1cc;
+        fVar25 = local_1c8;
+        fVar26 = local_1c4;
+        R_AddDebugLineDepthTest
+                  (debugGlobalsEntry,(vec3_t *)&fStack_248,(vec3_t *)local_260,&colorRed);
       }
       else {
-        uVar26 = local_208.v[2];
-        R_AddDebugLine(param_1,(vec3_t *)local_260,(vec3_t *)&fStack_254,&colorGreen);
-        R_AddDebugLine(param_1,(vec3_t *)&fStack_254,(vec3_t *)&fStack_23c,&colorGreen);
-        R_AddDebugLine(param_1,(vec3_t *)&fStack_23c,(vec3_t *)&fStack_248,&colorGreen);
-        R_AddDebugLine(param_1,(vec3_t *)&fStack_248,(vec3_t *)local_260,&colorGreen);
+        fVar15 = local_1fc;
+        fVar23 = local_1f4;
+        fVar17 = local_1f8;
+        fVar20 = local_1cc;
+        fVar25 = local_1c8;
+        fVar26 = local_1c4;
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)local_260,(vec3_t *)&fStack_254,&colorRed);
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)&fStack_254,(vec3_t *)&fStack_23c,&colorRed);
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)&fStack_23c,(vec3_t *)&fStack_248,&colorRed);
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)&fStack_248,(vec3_t *)local_260,&colorRed);
       }
-      fVar18 = fVar21 * (param_4->volumeObb).yAxis.v[1];
-      fVar20 = fVar21 * (param_4->volumeObb).yAxis.v[0];
-      fVar21 = fVar21 * (param_4->volumeObb).yAxis.v[2];
-      local_260._4_4_ = fVar18 + local_1ec;
-      local_260._0_4_ = fVar20 + local_1f0;
-      fStack_254 = fVar20 + local_1e4;
-      fStack_258 = fVar21 + local_1e8;
-      fStack_24c = fVar21 + local_1dc;
-      fStack_250 = fVar18 + local_1e0;
-      fStack_244 = fVar18 + local_1bc;
-      fStack_248 = fVar20 + local_1c0;
-      fStack_23c = fVar20 + local_1b4;
-      local_240 = fVar21 + local_1b8;
-      fStack_234 = fVar21 + local_1ac;
-      fStack_238 = fVar18 + local_1b0;
-      DebugRenderZQuadFromVertices(param_1,(vec3_t (*) [4])local_260,&colorGreen,param_7);
-      fVar18 = (float)((uint)(fVar16 * (param_4->volumeObb).zAxis.v[0]) ^ uVar24);
-      fVar21 = (float)((uint)(fVar16 * (param_4->volumeObb).zAxis.v[1]) ^ uVar24);
-      fVar16 = (float)((uint)(fVar16 * (param_4->volumeObb).zAxis.v[2]) ^ uVar24);
-      local_260._4_4_ = (float)uVar30 + fVar21;
-      local_260._0_4_ = (float)uVar29 + fVar18;
-      fStack_254 = fVar17 + fVar18;
-      fStack_258 = (float)uVar26 + fVar16;
-      fStack_24c = fVar16 + fVar25;
-      fStack_250 = fVar19 + fVar21;
-      fStack_244 = fVar21 + local_1ec;
-      fStack_248 = fVar18 + local_1f0;
-      fStack_23c = fVar18 + local_1e4;
-      local_240 = fVar16 + local_1e8;
-      fStack_234 = fVar16 + local_1dc;
-      fStack_238 = fVar21 + local_1e0;
-      DebugRenderZQuadFromVertices(param_1,(vec3_t (*) [4])local_260,&colorBlue,param_7);
-      fVar16 = fVar1 * (param_4->volumeObb).zAxis.v[0];
-      fVar17 = fVar1 * (param_4->volumeObb).zAxis.v[1];
-      fVar1 = fVar1 * (param_4->volumeObb).zAxis.v[2];
-      local_260._4_4_ = fVar17 + local_1d4;
-      local_260._0_4_ = fVar16 + local_1d8;
-      fStack_254 = fVar22 + fVar16;
+      fVar21 = (float)((uint)(fVar16 * (probeInstance->volumeObb).yAxis.v[0]) ^ uVar22);
+      fVar18 = (float)((uint)(fVar16 * (probeInstance->volumeObb).yAxis.v[1]) ^ uVar22);
+      fVar16 = (float)((uint)(fVar16 * (probeInstance->volumeObb).yAxis.v[2]) ^ uVar22);
+      local_260._4_4_ = fVar18 + (float)uVar28;
+      local_260._0_4_ = fVar21 + (float)uVar27;
+      fStack_254 = fVar15 + fVar21;
+      fStack_258 = fVar16 + local_208.v[2];
+      fStack_24c = fVar16 + fVar23;
+      fStack_250 = fVar18 + fVar17;
+      fStack_244 = fVar18 + local_1d4;
+      fStack_248 = fVar21 + local_1d8;
+      fStack_23c = fVar20 + fVar21;
+      local_240 = fVar16 + local_1d0;
+      fStack_234 = fVar16 + fVar26;
+      fStack_238 = fVar18 + fVar25;
+      if (depthTest) {
+        R_AddDebugLineDepthTest
+                  (debugGlobalsEntry,(vec3_t *)local_260,(vec3_t *)&fStack_254,&colorGreen);
+        R_AddDebugLineDepthTest
+                  (debugGlobalsEntry,(vec3_t *)&fStack_254,(vec3_t *)&fStack_23c,&colorGreen);
+        R_AddDebugLineDepthTest
+                  (debugGlobalsEntry,(vec3_t *)&fStack_23c,(vec3_t *)&fStack_248,&colorGreen);
+        uVar24 = local_208.v[2];
+        R_AddDebugLineDepthTest
+                  (debugGlobalsEntry,(vec3_t *)&fStack_248,(vec3_t *)local_260,&colorGreen);
+      }
+      else {
+        uVar24 = local_208.v[2];
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)local_260,(vec3_t *)&fStack_254,&colorGreen);
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)&fStack_254,(vec3_t *)&fStack_23c,&colorGreen);
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)&fStack_23c,(vec3_t *)&fStack_248,&colorGreen);
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)&fStack_248,(vec3_t *)local_260,&colorGreen);
+      }
+      fVar16 = fVar19 * (probeInstance->volumeObb).yAxis.v[1];
+      fVar18 = fVar19 * (probeInstance->volumeObb).yAxis.v[0];
+      fVar19 = fVar19 * (probeInstance->volumeObb).yAxis.v[2];
+      local_260._4_4_ = fVar16 + local_1ec;
+      local_260._0_4_ = fVar18 + local_1f0;
+      fStack_254 = fVar18 + local_1e4;
+      fStack_258 = fVar19 + local_1e8;
+      fStack_24c = fVar19 + local_1dc;
+      fStack_250 = fVar16 + local_1e0;
+      fStack_244 = fVar16 + local_1bc;
+      fStack_248 = fVar18 + local_1c0;
+      fStack_23c = fVar18 + local_1b4;
+      local_240 = fVar19 + local_1b8;
+      fStack_234 = fVar19 + local_1ac;
+      fStack_238 = fVar16 + local_1b0;
+      DebugRenderZQuadFromVertices
+                (debugGlobalsEntry,(vec3_t (*) [4])local_260,&colorGreen,depthTest);
+      fVar16 = (float)((uint)(fVar14 * (probeInstance->volumeObb).zAxis.v[0]) ^ uVar22);
+      fVar19 = (float)((uint)(fVar14 * (probeInstance->volumeObb).zAxis.v[1]) ^ uVar22);
+      fVar14 = (float)((uint)(fVar14 * (probeInstance->volumeObb).zAxis.v[2]) ^ uVar22);
+      local_260._4_4_ = (float)uVar28 + fVar19;
+      local_260._0_4_ = (float)uVar27 + fVar16;
+      fStack_254 = fVar15 + fVar16;
+      fStack_258 = (float)uVar24 + fVar14;
+      fStack_24c = fVar14 + fVar23;
+      fStack_250 = fVar17 + fVar19;
+      fStack_244 = fVar19 + local_1ec;
+      fStack_248 = fVar16 + local_1f0;
+      fStack_23c = fVar16 + local_1e4;
+      local_240 = fVar14 + local_1e8;
+      fStack_234 = fVar14 + local_1dc;
+      fStack_238 = fVar19 + local_1e0;
+      DebugRenderZQuadFromVertices(debugGlobalsEntry,(vec3_t (*) [4])local_260,&colorBlue,depthTest)
+      ;
+      fVar14 = fVar1 * (probeInstance->volumeObb).zAxis.v[0];
+      fVar15 = fVar1 * (probeInstance->volumeObb).zAxis.v[1];
+      fVar1 = fVar1 * (probeInstance->volumeObb).zAxis.v[2];
+      local_260._4_4_ = fVar15 + local_1d4;
+      local_260._0_4_ = fVar14 + local_1d8;
+      fStack_254 = fVar20 + fVar14;
       fStack_258 = fVar1 + local_1d0;
-      fStack_24c = fVar28 + fVar1;
-      fStack_250 = fVar17 + fVar27;
-      fStack_244 = fVar17 + local_1bc;
-      fStack_248 = fVar16 + local_1c0;
-      fStack_23c = fVar16 + local_1b4;
+      fStack_24c = fVar26 + fVar1;
+      fStack_250 = fVar15 + fVar25;
+      fStack_244 = fVar15 + local_1bc;
+      fStack_248 = fVar14 + local_1c0;
+      fStack_23c = fVar14 + local_1b4;
       local_240 = fVar1 + local_1b8;
       fStack_234 = fVar1 + local_1ac;
-      fStack_238 = fVar17 + local_1b0;
-      DebugRenderZQuadFromVertices(param_1,(vec3_t (*) [4])local_260,&colorBlue,param_7);
+      fStack_238 = fVar15 + local_1b0;
+      DebugRenderZQuadFromVertices(debugGlobalsEntry,(vec3_t (*) [4])local_260,&colorBlue,depthTest)
+      ;
     }
-    lVar13 = 8;
+    lVar11 = 8;
     if (local_298 != '\0') {
-      DebugRenderBoxFromVertices(param_1,&local_148,&colorBlue,param_7);
+      DebugRenderBoxFromVertices(debugGlobalsEntry,&local_148,&colorBlue,depthTest);
       lVar10 = 0;
-      lVar14 = 8;
+      lVar12 = 8;
       do {
-        R_AddDebugLine(param_1,(vec3_t *)((longlong)local_1a8 + lVar10),
+        R_AddDebugLine(debugGlobalsEntry,(vec3_t *)((longlong)local_1a8 + lVar10),
                        (vec3_t *)((longlong)local_148 + lVar10),&colorBlue);
         lVar10 = lVar10 + 0xc;
-        lVar14 = lVar14 + -1;
-      } while (lVar14 != 0);
-      auVar15 = local_220;
+        lVar12 = lVar12 + -1;
+      } while (lVar12 != 0);
+      auVar13 = local_220;
     }
     pdVar4 = r_debugShaderLighting;
-    if (0 < param_3) {
+    if (0 < options) {
       if (((((r_reflectionProbeVolumeHighlightNoProj->current).enabled == false) ||
            (_local_220 = colorGreen, (~bVar3 & 1) != 0)) &&
           (_local_220 = colorCyan, (r_reflectionProbeVolumeHighlightRelit->current).enabled != false
@@ -2493,33 +2513,37 @@ R_ReflectionProbe_DebugRenderProbeVolume
       }
       Dvar_CheckFrontendServerThread(r_debugShaderLighting);
       if ((pdVar4->current).integer == 0xd) {
-        R_DebugUniqueColorFromIndex((uint)param_4->probeImageIndex,(vec3_t *)local_220);
+        R_DebugUniqueColorFromIndex((uint)probeInstance->probeImageIndex,(vec3_t *)local_220);
       }
-      DebugRenderBoxFromVertices(param_1,&local_1a8,(vec4_t *)local_220,param_7);
+      DebugRenderBoxFromVertices(debugGlobalsEntry,&local_1a8,(vec4_t *)local_220,depthTest);
     }
     vVar6 = _local_220;
     if (local_297 != '\0') {
-      pvVar12 = &colorMagenta;
-      fVar16 = (r_reflectionProbeVolumeScale->current).value * (param_4->volumeObb).halfSize.v[0];
+      color = &colorMagenta;
+      fVar14 = (r_reflectionProbeVolumeScale->current).value *
+               (probeInstance->volumeObb).halfSize.v[0];
       fVar1 = *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 8) *
-              (param_4->volumeObb).halfSize.v[2];
-      fVar17 = *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 4) *
-               (param_4->volumeObb).halfSize.v[1];
+              (probeInstance->volumeObb).halfSize.v[2];
+      fVar15 = *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 4) *
+               (probeInstance->volumeObb).halfSize.v[1];
       local_220._4_4_ =
-           fVar16 * (param_4->volumeObb).xAxis.v[1] + (param_4->volumeObb).center.v[1] +
-           fVar17 * (param_4->volumeObb).yAxis.v[1] + fVar1 * (param_4->volumeObb).zAxis.v[1];
+           fVar14 * (probeInstance->volumeObb).xAxis.v[1] + (probeInstance->volumeObb).center.v[1] +
+           fVar15 * (probeInstance->volumeObb).yAxis.v[1] +
+           fVar1 * (probeInstance->volumeObb).zAxis.v[1];
       local_220._0_4_ =
-           fVar16 * (param_4->volumeObb).xAxis.v[0] + (param_4->volumeObb).center.v[0] +
-           fVar17 * (param_4->volumeObb).yAxis.v[0] + fVar1 * (param_4->volumeObb).zAxis.v[0];
+           fVar14 * (probeInstance->volumeObb).xAxis.v[0] + (probeInstance->volumeObb).center.v[0] +
+           fVar15 * (probeInstance->volumeObb).yAxis.v[0] +
+           fVar1 * (probeInstance->volumeObb).zAxis.v[0];
       uStack_214 = vVar6.v[3];
-      fStack_218 = fVar16 * (param_4->volumeObb).xAxis.v[2] + (param_4->volumeObb).center.v[2] +
-                   fVar17 * (param_4->volumeObb).yAxis.v[2] +
-                   fVar1 * (param_4->volumeObb).zAxis.v[2];
+      fStack_218 = fVar14 * (probeInstance->volumeObb).xAxis.v[2] +
+                   (probeInstance->volumeObb).center.v[2] +
+                   fVar15 * (probeInstance->volumeObb).yAxis.v[2] +
+                   fVar1 * (probeInstance->volumeObb).zAxis.v[2];
       bVar7 = R_ReflectionProbe_IsTransientStreamingEnabled();
       if (bVar7) {
-        uVar9 = (ushort)(((GfxReflectionProbe *)auVar15)->probeImageIndirection >> 0x14);
+        uVar9 = (ushort)(((GfxReflectionProbe *)auVar13)->probeImageIndirection >> 0x14);
         if (((frontEndDataOut->transientDrawContext).zoneCount <=
-             ((GfxReflectionProbe *)auVar15)->probeImageIndirection >> 0x14) && (uVar9 != 0xfff)) {
+             ((GfxReflectionProbe *)auVar13)->probeImageIndirection >> 0x14) && (uVar9 != 0xfff)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                              ,0x681,ASSERT_TYPE_ASSERT,
@@ -2527,26 +2551,26 @@ R_ReflectionProbe_DebugRenderProbeVolume
                              ,"%s");
         }
         if (uVar9 == 0xfff) {
-          pvVar12 = &colorYellowHeat;
+          color = &colorYellowHeat;
         }
       }
       pcVar8 = va(
                  "Index:%u(%u) Pri:%.3f Feather:(%.0f,%.0f,%.0f) Vol:(%.0f,%.0f,%.0f) LOD:%u %s%s%s%s%s"
                  );
-      R_AddScaledDebugString(param_1,param_2,(vec3_t *)local_220,&colorCyan,pcVar8);
+      R_AddScaledDebugString(debugGlobalsEntry,camera,(vec3_t *)local_220,&colorCyan,pcVar8);
       pcVar8 = va("Index:%u(%u) Pri:%.3f LOD:%u %s%s%s%s%s");
-      R_AddScaledDebugString(param_1,param_2,&param_4->probePosition,pvVar12,pcVar8);
+      R_AddScaledDebugString(debugGlobalsEntry,camera,&probeInstance->probePosition,color,pcVar8);
     }
     if (local_295 != '\0') {
-      pvVar11 = local_1a8;
+      end = local_1a8;
       do {
-        R_AddDebugLine(param_1,&param_4->probePosition,pvVar11,&colorBlue);
-        pvVar11 = pvVar11 + 1;
-        lVar13 = lVar13 + -1;
-      } while (lVar13 != 0);
+        R_AddDebugLine(debugGlobalsEntry,&probeInstance->probePosition,end,&colorBlue);
+        end = end + 1;
+        lVar11 = lVar11 + -1;
+      } while (lVar11 != 0);
     }
     if (local_294 != '\0') {
-      R_AddDebugPoint(param_1,&param_4->probePosition,32.0,&colorRed);
+      R_AddDebugPoint(debugGlobalsEntry,&probeInstance->probePosition,32.0,&colorRed);
     }
   }
   return;
@@ -2560,8 +2584,8 @@ R_ReflectionProbe_DebugRenderProbeVolume
 
 void __cdecl
 R_AddDebugFlatLineLoop
-          (DebugGlobals *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,float param_5,
-          vec2_t *param_6,uint param_7,vec4_t *param_8)
+          (DebugGlobals *debugGlobalsEntry,vec3_t *origin,vec3_t *u,vec3_t *v,float size,
+          vec2_t *vertices,uint vertexCount,vec4_t *color)
 
 {
   float fVar1;
@@ -2573,23 +2597,23 @@ R_AddDebugFlatLineLoop
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_88;
-  fVar1 = param_6[param_7 - 1].v[0];
-  fVar2 = *(float *)((longlong)param_6 + (ulonglong)(param_7 - 1) * 8 + 4);
-  local_68.v[0] = (fVar1 * param_3->v[0] + fVar2 * param_4->v[0]) * param_5 + param_2->v[0];
-  local_68.v[1] = (fVar2 * param_4->v[1] + fVar1 * param_3->v[1]) * param_5 + param_2->v[1];
-  local_68.v[2] = (fVar1 * param_3->v[2] + fVar2 * param_4->v[2]) * param_5 + param_2->v[2];
-  if (param_7 != 0) {
-    uVar3 = (ulonglong)param_7;
+  fVar1 = vertices[vertexCount - 1].v[0];
+  fVar2 = *(float *)((longlong)vertices + (ulonglong)(vertexCount - 1) * 8 + 4);
+  local_68.v[0] = (fVar1 * u->v[0] + fVar2 * v->v[0]) * size + origin->v[0];
+  local_68.v[1] = (fVar2 * v->v[1] + fVar1 * u->v[1]) * size + origin->v[1];
+  local_68.v[2] = (fVar1 * u->v[2] + fVar2 * v->v[2]) * size + origin->v[2];
+  if (vertexCount != 0) {
+    uVar3 = (ulonglong)vertexCount;
     do {
       local_58._0_8_ = CONCAT44(local_68.v[1],local_68.v[0]);
-      fVar1 = param_6->v[0];
-      fVar2 = param_6->v[1];
-      local_68.v[0] = (fVar1 * param_3->v[0] + fVar2 * param_4->v[0]) * param_5 + param_2->v[0];
-      local_68.v[1] = (fVar2 * param_4->v[1] + fVar1 * param_3->v[1]) * param_5 + param_2->v[1];
+      fVar1 = vertices->v[0];
+      fVar2 = vertices->v[1];
+      local_68.v[0] = (fVar1 * u->v[0] + fVar2 * v->v[0]) * size + origin->v[0];
+      local_68.v[1] = (fVar2 * v->v[1] + fVar1 * u->v[1]) * size + origin->v[1];
       local_58.v[2] = local_68.v[2];
-      local_68.v[2] = (fVar1 * param_3->v[2] + fVar2 * param_4->v[2]) * param_5 + param_2->v[2];
-      R_AddDebugLine(param_1,&local_58,&local_68,param_8);
-      param_6 = param_6 + 1;
+      local_68.v[2] = (fVar1 * u->v[2] + fVar2 * v->v[2]) * size + origin->v[2];
+      R_AddDebugLine(debugGlobalsEntry,&local_58,&local_68,color);
+      vertices = vertices + 1;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
@@ -2604,7 +2628,8 @@ R_AddDebugFlatLineLoop
 
 void __cdecl
 R_AddDebugLocationFinder
-          (DebugGlobals *param_1,GfxCamera *param_2,vec3_t *param_3,vec4_t *param_4,char *param_5)
+          (DebugGlobals *debugGlobalsEntry,GfxCamera *camera,vec3_t *pos,vec4_t *color,char *message
+          )
 
 {
   float fVar1;
@@ -2636,18 +2661,18 @@ R_AddDebugLocationFinder
   ulonglong local_d0;
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_178;
-  fVar12 = param_3->v[0] - (param_2->origin).v[0];
-  fVar13 = param_3->v[1] - (param_2->origin).v[1];
-  fVar14 = param_3->v[2] - (param_2->origin).v[2];
+  fVar12 = pos->v[0] - (camera->origin).v[0];
+  fVar13 = pos->v[1] - (camera->origin).v[1];
+  fVar14 = pos->v[2] - (camera->origin).v[2];
   auVar10 = ZEXT464(0x3f800000);
-  fVar8 = fVar13 * *(float *)((longlong)&param_2->axis + 0x10) +
-          fVar12 * *(float *)((longlong)&param_2->axis + 0xc) +
-          fVar14 * *(float *)((longlong)&param_2->axis + 0x14);
-  fVar11 = fVar13 * *(float *)((longlong)&param_2->axis + 0x1c) +
-           fVar12 * *(float *)((longlong)&param_2->axis + 0x18) +
-           fVar14 * *(float *)((longlong)&param_2->axis + 0x20);
-  fVar6 = fVar13 * *(float *)((longlong)&param_2->axis + 4) + fVar12 * *(float *)&param_2->axis +
-          fVar14 * *(float *)((longlong)&param_2->axis + 8);
+  fVar8 = fVar13 * *(float *)((longlong)&camera->axis + 0x10) +
+          fVar12 * *(float *)((longlong)&camera->axis + 0xc) +
+          fVar14 * *(float *)((longlong)&camera->axis + 0x14);
+  fVar11 = fVar13 * *(float *)((longlong)&camera->axis + 0x1c) +
+           fVar12 * *(float *)((longlong)&camera->axis + 0x18) +
+           fVar14 * *(float *)((longlong)&camera->axis + 0x20);
+  fVar6 = fVar13 * *(float *)((longlong)&camera->axis + 4) + fVar12 * *(float *)&camera->axis +
+          fVar14 * *(float *)((longlong)&camera->axis + 8);
   if (fVar6 <= 0.0) {
     auVar9 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar8 * fVar8));
     auVar3 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
@@ -2661,31 +2686,31 @@ R_AddDebugLocationFinder
     fVar8 = fVar8 * fVar6;
     fVar11 = fVar11 * fVar6;
   }
-  fVar6 = (param_2->field2_0x30)._s_0.tanHalfFovX * 0.8;
-  fVar7 = (param_2->field2_0x30)._s_0.tanHalfFovY * 0.8;
+  fVar6 = (camera->field2_0x30)._s_0.tanHalfFovX * 0.8;
+  fVar7 = (camera->field2_0x30)._s_0.tanHalfFovY * 0.8;
   fVar6 = I_fclamp(fVar8,-fVar6,fVar6);
   fVar7 = I_fclamp(fVar11,-fVar7,fVar7);
   local_128.v[0] =
-       (fVar7 * *(float *)((longlong)&param_2->axis + 0x18) +
-        fVar6 * *(float *)((longlong)&param_2->axis + 0xc) + *(float *)&param_2->axis) * 1024.0 +
-       (param_2->origin).v[0];
+       (fVar7 * *(float *)((longlong)&camera->axis + 0x18) +
+        fVar6 * *(float *)((longlong)&camera->axis + 0xc) + *(float *)&camera->axis) * 1024.0 +
+       (camera->origin).v[0];
   local_128.v[1] =
-       (fVar7 * *(float *)((longlong)&param_2->axis + 0x1c) +
-        fVar6 * *(float *)((longlong)&param_2->axis + 0x10) +
-       *(float *)((longlong)&param_2->axis + 4)) * 1024.0 + (param_2->origin).v[1];
+       (fVar7 * *(float *)((longlong)&camera->axis + 0x1c) +
+        fVar6 * *(float *)((longlong)&camera->axis + 0x10) + *(float *)((longlong)&camera->axis + 4)
+       ) * 1024.0 + (camera->origin).v[1];
   local_128.v[2] =
-       (fVar7 * *(float *)((longlong)&param_2->axis + 0x20) +
-        fVar6 * *(float *)((longlong)&param_2->axis + 0x14) +
-       *(float *)((longlong)&param_2->axis + 8)) * 1024.0 + (param_2->origin).v[2];
+       (fVar7 * *(float *)((longlong)&camera->axis + 0x20) +
+        fVar6 * *(float *)((longlong)&camera->axis + 0x14) + *(float *)((longlong)&camera->axis + 8)
+       ) * 1024.0 + (camera->origin).v[2];
   local_108 = (vec2_t)0xbf800000bf800000;
   uStack_100 = 0xbf8000003f800000;
   uStack_f8 = 0x3f8000003f800000;
   uStack_f0 = 0x3f800000bf800000;
   R_AddDebugFlatLineLoop
-            (param_1,&local_128,(param_2->axis).m + 1,(param_2->axis).m + 2,8.0,(vec2_t *)&local_108
-             ,4,param_4);
-  if (param_5 != (char *)0x0) {
-    R_AddScaledDebugString(param_1,param_2,&local_128,param_4,param_5);
+            (debugGlobalsEntry,&local_128,(camera->axis).m + 1,(camera->axis).m + 2,8.0,
+             (vec2_t *)&local_108,4,color);
+  if (message != (char *)0x0) {
+    R_AddScaledDebugString(debugGlobalsEntry,camera,&local_128,color,message);
   }
   if ((fVar8 != fVar6) || (fVar11 != fVar7)) {
     auVar9 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar12 * fVar12 + fVar14 * fVar14));
@@ -2698,7 +2723,7 @@ R_AddDebugLocationFinder
     local_138.v[0] = fVar12;
     local_138.v[1] = fVar13;
     local_138.v[2] = fVar14;
-    Vec3Cross(&local_138,(param_2->axis).m,&local_118);
+    Vec3Cross(&local_138,(camera->axis).m,&local_118);
     auVar9 = ZEXT416((uint)SQRT(local_118.v[0] * local_118.v[0] + local_118.v[1] * local_118.v[1] +
                                 local_118.v[2] * local_118.v[2]));
     auVar3 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
@@ -2729,7 +2754,7 @@ R_AddDebugLocationFinder
       local_138.v[1] = (fVar6 * fVar1 + fVar13 * fVar2) * fVar7 + local_128.v[1];
       local_118.v[2] = local_138.v[2];
       local_138.v[2] = (fVar11 * fVar1 + fVar14 * fVar2) * fVar7 + local_128.v[2];
-      R_AddDebugLine(param_1,&local_118,&local_138,param_4);
+      R_AddDebugLine(debugGlobalsEntry,&local_118,&local_138,color);
       pfVar4 = pfVar4 + 2;
       lVar5 = lVar5 + -1;
     } while (lVar5 != 0);
@@ -2767,7 +2792,7 @@ R_AddDebugLocationFinder
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl R_ReflectionProbe_DrawSH_Enabled(GfxViewInfo *param_1)
+bool __cdecl R_ReflectionProbe_DrawSH_Enabled(GfxViewInfo *viewInfo)
 
 {
   if (((r_reflectionProbeDebugMode->current).integer != 0) &&
@@ -2811,27 +2836,27 @@ bool __cdecl R_ReflectionProbe_DrawSH_Enabled(GfxViewInfo *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl RB_ReflectionProbe_DrawSH(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl RB_ReflectionProbe_DrawSH(GfxCmdBufContext *context,GfxViewInfo *viewInfo)
 
 {
   R_RT_DepthHandle *pRVar1;
   ushort uVar2;
-  GfxCmdBufState *pGVar3;
+  GfxCmdBufState *out;
+  GfxCmdBufSourceState *source;
+  undefined1 *puVar3;
   GfxCmdBufSourceState *pGVar4;
-  undefined1 *puVar5;
-  GfxCmdBufSourceState *pGVar6;
-  GfxCmdBufState *pGVar7;
-  char *pcVar8;
-  char *pcVar9;
-  undefined8 uVar10;
-  undefined8 uVar11;
-  char *pcVar12;
-  char *pcVar13;
-  bool bVar14;
-  R_RT_Surface *pRVar15;
-  GfxCmdBufContext *pGVar16;
-  GfxCmdBufSourceState *pGVar17;
-  GfxCmdBufState *pGVar18;
+  GfxCmdBufState *pGVar5;
+  char *pcVar6;
+  char *pcVar7;
+  undefined8 uVar8;
+  undefined8 uVar9;
+  char *pcVar10;
+  char *pcVar11;
+  bool bVar12;
+  R_RT_Surface *pRVar13;
+  GfxCmdBufContext *pGVar14;
+  GfxCmdBufSourceState *source_00;
+  GfxCmdBufState *pGVar15;
   undefined1 auStackY_298 [32];
   int iStack_220;
   undefined7 uStack_207;
@@ -2851,50 +2876,50 @@ void __cdecl RB_ReflectionProbe_DrawSH(GfxCmdBufContext *param_1,GfxViewInfo *pa
   local_48 = __security_cookie ^ (ulonglong)auStackY_298;
   if (((r_reflectionProbeDebugMode->current).integer != 0) &&
      (s_world.draw.reflectionProbeData.reflectionProbeCount != 0)) {
-    pGVar3 = param_1->state;
-    pGVar4 = param_1->source;
-    R_InitCmdBufSourceState(pGVar4,&param_2->input);
-    if ((pGVar4->input).cmdBufWorker) {
-      R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar3->field_0x550);
-      R_InitCmdBufState(pGVar3);
+    out = context->state;
+    source = context->source;
+    R_InitCmdBufSourceState(source,&viewInfo->input);
+    if ((source->input).cmdBufWorker) {
+      R_LockIfGfxImmediateContext(*(GfxDevice **)&out->field_0x550);
+      R_InitCmdBufState(out);
     }
     else {
       R_LockGfxImmediateContext();
-      pGVar16 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_138);
-      if (pGVar3 != pGVar16->state) {
-        GfxCmdBufState::Copy(pGVar3,pGVar16->state);
+      pGVar14 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_138);
+      if (out != pGVar14->state) {
+        GfxCmdBufState::Copy(out,pGVar14->state);
       }
     }
-    memset(pGVar3->perPrimConstantState,0xff,0x140);
-    memset(pGVar3->perObjectConstantState,0xff,0x80);
-    memset(pGVar3->stableConstantState,0xff,0x118);
-    *(GfxBackEndData **)&pGVar3->field_0x9c8 = (pGVar4->input).data;
-    R_BeginViewInternal(pGVar4,&param_2->sceneDef,(GfxViewParms *)param_2,
-                        &(param_2->field0_0x0)._s_1.prevFrameViewParms);
-    R_SetViewportStruct(pGVar4,&param_2->sceneViewport);
-    local_138._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneColorRt;
-    local_138._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x8;
-    pcStack_128 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x10;
-    pcStack_120 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x18;
-    pRVar15 = R_RT_Handle::GetSurface((R_RT_Handle *)local_138);
-    uVar2 = (pRVar15->m_image).m_base.height;
-    pRVar15 = R_RT_Handle::GetSurface((R_RT_Handle *)local_138);
+    memset(out->perPrimConstantState,0xff,0x140);
+    memset(out->perObjectConstantState,0xff,0x80);
+    memset(out->stableConstantState,0xff,0x118);
+    *(GfxBackEndData **)&out->field_0x9c8 = (source->input).data;
+    R_BeginViewInternal(source,&viewInfo->sceneDef,(GfxViewParms *)viewInfo,
+                        &(viewInfo->field0_0x0)._s_1.prevFrameViewParms);
+    R_SetViewportStruct(source,&viewInfo->sceneViewport);
+    local_138._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt;
+    local_138._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x8;
+    pcStack_128 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x10;
+    pcStack_120 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x18;
+    pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)local_138);
+    uVar2 = (pRVar13->m_image).m_base.height;
+    pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)local_138);
     R_SetRenderTargetSize
-              (pGVar4,(uint)(pRVar15->m_image).m_base.width,(uint)uVar2,GFX_USE_VIEWPORT_FOR_VIEW);
-    pRVar1 = &(param_2->sceneRtInput).m_mainSceneDepthRt;
+              (source,(uint)(pRVar13->m_image).m_base.width,(uint)uVar2,GFX_USE_VIEWPORT_FOR_VIEW);
+    pRVar1 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt;
     local_138._0_8_ = *(undefined8 *)pRVar1;
-    puVar5 = &(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x8;
-    local_138._8_8_ = *(undefined8 *)puVar5;
-    pcStack_128 = *(char **)&(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x10;
-    pcStack_120 = *(char **)&(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x18;
-    pGVar6 = *(GfxCmdBufSourceState **)&(param_2->sceneRtInput).m_mainSceneColorRt;
-    pGVar7 = *(GfxCmdBufState **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x8;
-    pcVar8 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x10;
-    pcVar9 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x18;
-    pGVar17 = param_1->source;
-    pGVar18 = param_1->state;
+    puVar3 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x8;
+    local_138._8_8_ = *(undefined8 *)puVar3;
+    pcStack_128 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x10;
+    pcStack_120 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x18;
+    pGVar4 = *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_mainSceneColorRt;
+    pGVar5 = *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x8;
+    pcVar6 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x10;
+    pcVar7 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x18;
+    source_00 = context->source;
+    pGVar15 = context->state;
     if ((short)*(undefined4 *)pRVar1 == 0) {
-      if (*(int *)puVar5 == 0) {
+      if (*(int *)puVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x1cf,
                            ASSERT_TYPE_ASSERT,"(depthRt)","%s");
@@ -2904,16 +2929,16 @@ void __cdecl RB_ReflectionProbe_DrawSH(GfxCmdBufContext *param_1,GfxViewInfo *pa
                          ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
     }
     R_RT_Handle::GetSurface((R_RT_Handle *)local_138);
-    pcVar13 = pcStack_120;
-    pcVar12 = pcStack_128;
-    uVar11 = local_138._8_8_;
-    uVar10 = local_138._0_8_;
-    local_138._0_8_ = pGVar6;
-    local_138._8_8_ = pGVar7;
-    pcStack_128 = pcVar8;
-    pcStack_120 = pcVar9;
-    if (((ulonglong)pGVar6 & 0xffff) == 0) {
-      iStack_220 = (int)pGVar7;
+    pcVar11 = pcStack_120;
+    pcVar10 = pcStack_128;
+    uVar9 = local_138._8_8_;
+    uVar8 = local_138._0_8_;
+    local_138._0_8_ = pGVar4;
+    local_138._8_8_ = pGVar5;
+    pcStack_128 = pcVar6;
+    pcStack_120 = pcVar7;
+    if (((ulonglong)pGVar4 & 0xffff) == 0) {
+      iStack_220 = (int)pGVar5;
       if (iStack_220 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x1ba,
@@ -2926,68 +2951,68 @@ void __cdecl RB_ReflectionProbe_DrawSH(GfxCmdBufContext *param_1,GfxViewInfo *pa
     R_RT_Handle::GetSurface((R_RT_Handle *)local_138);
     local_118._1_7_ = uStack_207;
     local_118[0] = '\x01';
-    pGStack_90 = (GfxCmdBufSourceState *)uVar10;
-    pGStack_88 = (GfxCmdBufState *)uVar11;
-    pcStack_80 = pcVar12;
-    local_78 = pcVar13;
-    local_138._0_8_ = pGVar17;
-    local_138._8_8_ = pGVar18;
-    local_118._8_8_ = pGVar6;
-    pGStack_108 = pGVar7;
-    pcStack_100 = pcVar8;
-    local_f8 = pcVar9;
+    pGStack_90 = (GfxCmdBufSourceState *)uVar8;
+    pGStack_88 = (GfxCmdBufState *)uVar9;
+    pcStack_80 = pcVar10;
+    local_78 = pcVar11;
+    local_138._0_8_ = source_00;
+    local_138._8_8_ = pGVar15;
+    local_118._8_8_ = pGVar4;
+    pGStack_108 = pGVar5;
+    pcStack_100 = pcVar6;
+    local_f8 = pcVar7;
     R_SetRenderTargetsInternal
               ((GfxCmdBufContext *)local_138,(R_RT_Group *)local_118,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(1873)");
-    local_138._0_8_ = pGVar17;
-    local_138._8_8_ = pGVar18;
-    R_Set3D(pGVar17);
-    uVar10 = local_138._8_8_;
-    if (pGVar17->viewportIsDirty) {
-      R_GetViewport(pGVar17,(GfxViewport *)local_138);
+    local_138._0_8_ = source_00;
+    local_138._8_8_ = pGVar15;
+    R_Set3D(source_00);
+    uVar8 = local_138._8_8_;
+    if (source_00->viewportIsDirty) {
+      R_GetViewport(source_00,(GfxViewport *)local_138);
       R_SetViewportAndScissorSeparate
-                ((GfxCmdBufState *)uVar10,(GfxViewport *)local_138,(GfxViewport *)local_138);
-      R_UpdateViewport(pGVar17,(GfxViewport *)local_138);
+                ((GfxCmdBufState *)uVar8,(GfxViewport *)local_138,(GfxViewport *)local_138);
+      R_UpdateViewport(source_00,(GfxViewport *)local_138);
     }
-    if (*(MaterialVertexDeclType *)(uVar10 + 0xb58) != VERTDECL_GENERIC) {
-      *(bool *)(uVar10 + 0xaf8) = true;
+    if (*(MaterialVertexDeclType *)(uVar8 + 0xb58) != VERTDECL_GENERIC) {
+      *(bool *)(uVar8 + 0xaf8) = true;
     }
-    *(MaterialVertexDeclType *)(uVar10 + 0xb58) = VERTDECL_GENERIC;
-    if (*(GfxDepthRangeType *)(uVar10 + 0x9f0) != GFX_DEPTH_RANGE_SCENE) {
-      R_ChangeDepthRange((GfxCmdBufState *)uVar10,GFX_DEPTH_RANGE_SCENE);
+    *(MaterialVertexDeclType *)(uVar8 + 0xb58) = VERTDECL_GENERIC;
+    if (*(GfxDepthRangeType *)(uVar8 + 0x9f0) != GFX_DEPTH_RANGE_SCENE) {
+      R_ChangeDepthRange((GfxCmdBufState *)uVar8,GFX_DEPTH_RANGE_SCENE);
     }
-    bVar14 = R_BeginMaterial((GfxCmdBufState *)uVar10,rgp.reflectionProbeSHDebug,TECHNIQUE_DEFAULT);
-    if (bVar14) {
-      local_138._0_8_ = param_1->source;
-      local_138._8_8_ = param_1->state;
-      bVar14 = R_SetupPass((GfxCmdBufContext *)local_138);
-      if (bVar14) {
-        local_138._0_8_ = param_1->source;
-        local_138._8_8_ = param_1->state;
+    bVar12 = R_BeginMaterial((GfxCmdBufState *)uVar8,rgp.reflectionProbeSHDebug,TECHNIQUE_DEFAULT);
+    if (bVar12) {
+      local_138._0_8_ = context->source;
+      local_138._8_8_ = context->state;
+      bVar12 = R_SetupPass((GfxCmdBufContext *)local_138);
+      if (bVar12) {
+        local_138._0_8_ = context->source;
+        local_138._8_8_ = context->state;
         R_SetupPassStableArgsInternal
                   ((GfxCmdBufContext *)local_138,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(1910)");
-        local_138._0_8_ = param_1->source;
-        local_138._8_8_ = param_1->state;
+        local_138._0_8_ = context->source;
+        local_138._8_8_ = context->state;
         R_SetupPassPerObjectArgsInternal
                   ((GfxCmdBufContext *)local_138,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(1911)");
-        local_138._0_8_ = param_1->source;
-        local_138._8_8_ = param_1->state;
+        local_138._0_8_ = context->source;
+        local_138._8_8_ = context->state;
         R_GpuLightGrid_DrawDebugSpheres
                   ((GfxCmdBufContext *)local_138,
                    s_world.draw.reflectionProbeData.reflectionProbeInstanceCount);
       }
     }
-    R_ResetRenderTargets(pGVar3);
-    if ((pGVar4->input).cmdBufWorker) {
-      R_ShutdownCmdBufState(pGVar3);
-      R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar3->field_0x550);
+    R_ResetRenderTargets(out);
+    if ((source->input).cmdBufWorker) {
+      R_ShutdownCmdBufState(out);
+      R_UnlockIfGfxImmediateContext(*(GfxDevice **)&out->field_0x550);
     }
     else {
-      pGVar16 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_138);
-      if (pGVar3 != pGVar16->state) {
-        GfxCmdBufState::Copy(pGVar16->state,pGVar3);
+      pGVar14 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_138);
+      if (out != pGVar14->state) {
+        GfxCmdBufState::Copy(pGVar14->state,out);
         R_FlushImmediateContext();
       }
       R_UnlockGfxImmediateContext();
@@ -3027,51 +3052,51 @@ void __cdecl RB_ReflectionProbe_DrawSH(GfxCmdBufContext *param_1,GfxViewInfo *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ReflectionProbe_DrawSH(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl R_ReflectionProbe_DrawSH(GfxCmdBufContext *context,GfxViewInfo *viewInfo)
 
 {
-  GfxCmdBufSourceState *pGVar1;
-  GfxCmdBufState *pGVar2;
-  bool bVar3;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *state;
+  bool bVar1;
   undefined1 auStack_48 [32];
   GfxCmdBufSourceState *local_28;
   GfxCmdBufState *pGStack_20;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  pGVar1 = param_1->source;
-  pGVar2 = param_1->state;
-  R_Set3D(pGVar1);
-  if (pGVar1->viewportIsDirty) {
-    R_GetViewport(pGVar1,(GfxViewport *)&local_28);
-    R_SetViewportAndScissorSeparate(pGVar2,(GfxViewport *)&local_28,(GfxViewport *)&local_28);
-    R_UpdateViewport(pGVar1,(GfxViewport *)&local_28);
+  source = context->source;
+  state = context->state;
+  R_Set3D(source);
+  if (source->viewportIsDirty) {
+    R_GetViewport(source,(GfxViewport *)&local_28);
+    R_SetViewportAndScissorSeparate(state,(GfxViewport *)&local_28,(GfxViewport *)&local_28);
+    R_UpdateViewport(source,(GfxViewport *)&local_28);
   }
-  if (pGVar2->vertDeclType != VERTDECL_GENERIC) {
-    pGVar2->pipelineStateDirty = true;
+  if (state->vertDeclType != VERTDECL_GENERIC) {
+    state->pipelineStateDirty = true;
   }
-  pGVar2->vertDeclType = VERTDECL_GENERIC;
-  if (pGVar2->depthRangeType != GFX_DEPTH_RANGE_SCENE) {
-    R_ChangeDepthRange(pGVar2,GFX_DEPTH_RANGE_SCENE);
+  state->vertDeclType = VERTDECL_GENERIC;
+  if (state->depthRangeType != GFX_DEPTH_RANGE_SCENE) {
+    R_ChangeDepthRange(state,GFX_DEPTH_RANGE_SCENE);
   }
-  bVar3 = R_BeginMaterial(pGVar2,rgp.reflectionProbeSHDebug,TECHNIQUE_DEFAULT);
-  if (bVar3) {
-    local_28 = param_1->source;
-    pGStack_20 = param_1->state;
-    bVar3 = R_SetupPass((GfxCmdBufContext *)&local_28);
-    if (bVar3) {
-      local_28 = param_1->source;
-      pGStack_20 = param_1->state;
+  bVar1 = R_BeginMaterial(state,rgp.reflectionProbeSHDebug,TECHNIQUE_DEFAULT);
+  if (bVar1) {
+    local_28 = context->source;
+    pGStack_20 = context->state;
+    bVar1 = R_SetupPass((GfxCmdBufContext *)&local_28);
+    if (bVar1) {
+      local_28 = context->source;
+      pGStack_20 = context->state;
       R_SetupPassStableArgsInternal
                 ((GfxCmdBufContext *)&local_28,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(1910)");
-      local_28 = param_1->source;
-      pGStack_20 = param_1->state;
+      local_28 = context->source;
+      pGStack_20 = context->state;
       R_SetupPassPerObjectArgsInternal
                 ((GfxCmdBufContext *)&local_28,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(1911)");
-      local_28 = param_1->source;
-      pGStack_20 = param_1->state;
+      local_28 = context->source;
+      pGStack_20 = context->state;
       R_GpuLightGrid_DrawDebugSpheres
                 ((GfxCmdBufContext *)&local_28,
                  s_world.draw.reflectionProbeData.reflectionProbeInstanceCount);
@@ -3147,13 +3172,13 @@ void __cdecl R_ReflectionProbe_AddProbesToDraw(void)
   GfxViewInfo *pGVar5;
   ulonglong uVar6;
   GfxReflectionProbeInstance *pGVar7;
-  char *pcVar8;
-  uint uVar9;
+  char *string;
+  uint uVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
+  undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
+  undefined1 auVar13 [64];
   undefined1 auStackY_d8 [32];
   base_vec4_t<unsigned_int> local_98;
   vec4_t local_88;
@@ -3180,17 +3205,17 @@ void __cdecl R_ReflectionProbe_AddProbesToDraw(void)
     uStack_60 = 0x3f80000000000000;
     if ((scr_debug_reflection->current).integer - 2U < 2) {
       uVar6 = (ulonglong)frontEndDataOut->reflectionProbeFrameIndex;
-      uVar9 = s_gfxReflectionProbeStaticData.bufferArray[uVar6].visibleReflectionProbeCount;
-      if (uVar9 == 0) {
+      uVar8 = s_gfxReflectionProbeStaticData.bufferArray[uVar6].visibleReflectionProbeCount;
+      if (uVar8 == 0) {
         return;
       }
-      uVar11 = 0;
-      if (uVar9 != 0) {
-        auVar14 = ZEXT464(0x41800000);
+      uVar10 = 0;
+      if (uVar8 != 0) {
+        auVar13 = ZEXT464(0x41800000);
         do {
           pGVar7 = R_ReflectionProbe_GetInstance
-                             (*(bool *)(uVar6 * 0x700 + 0x152e3105c + uVar11 * 0x10),
-                              *(uint *)(uVar6 * 0x700 + 0x152e31058 + uVar11 * 0x10));
+                             (*(bool *)(uVar6 * 0x700 + 0x152e3105c + uVar10 * 0x10),
+                              *(uint *)(uVar6 * 0x700 + 0x152e31058 + uVar10 * 0x10));
           uVar2 = pGVar7->probeImageIndex;
           _local_78 = *(undefined8 *)&pGVar7->probePosition;
           pGVar4 = (g_worldDraw->reflectionProbeData).reflectionProbes;
@@ -3203,46 +3228,46 @@ void __cdecl R_ReflectionProbe_AddProbesToDraw(void)
                      frontEndDataOut->localClientNum);
           if ((scr_debug_reflection_info->current).enabled != false) {
             uVar3 = pGVar4[uVar2].probeInstanceCount;
-            uVar10 = 0;
+            uVar9 = 0;
             if (uVar3 != 0) {
               do {
-                if (pGVar4[uVar2].probeInstances[uVar10] == 0) break;
-                uVar9 = (int)uVar10 + 1;
-                uVar10 = (ulonglong)uVar9;
-              } while (uVar9 < uVar3);
+                if (pGVar4[uVar2].probeInstances[uVar9] == 0) break;
+                uVar8 = (int)uVar9 + 1;
+                uVar9 = (ulonglong)uVar8;
+              } while (uVar8 < uVar3);
             }
-            pcVar8 = va("%u%s%s");
+            string = va("%u%s%s");
             R_AddDebugString(&frontEndDataOut->debugGlobals,(vec3_t *)&local_78,&colorBlue,
-                             auVar14._0_4_,pcVar8);
+                             auVar13._0_4_,string);
           }
-          uVar9 = (int)uVar11 + 1;
-          uVar11 = (ulonglong)uVar9;
-        } while (uVar9 < s_gfxReflectionProbeStaticData.bufferArray[uVar6].
+          uVar8 = (int)uVar10 + 1;
+          uVar10 = (ulonglong)uVar8;
+        } while (uVar8 < s_gfxReflectionProbeStaticData.bufferArray[uVar6].
                          visibleReflectionProbeCount);
       }
     }
     if (((scr_debug_reflection->current).integer - 1U & 0xfffffffd) == 0) {
       fVar1 = (r_reflectionProbeDebugCameraDistance->current).value;
-      uVar9 = frontEndDataOut->viewInfoIndex;
+      uVar8 = frontEndDataOut->viewInfoIndex;
       pGVar5 = frontEndDataOut->viewInfo;
-      uVar6 = *(ulonglong *)((longlong)&pGVar5[uVar9].field0_0x0 + 0x10c);
+      uVar6 = *(ulonglong *)((longlong)&pGVar5[uVar8].field0_0x0 + 0x10c);
+      auVar11._8_8_ = 0;
+      auVar11._0_8_ = uVar6;
+      auVar11 = vshufps_avx(auVar11,auVar11,0x55);
+      fStack_74 = auVar11._0_4_ * fVar1 + *(float *)((longlong)&pGVar5[uVar8].field0_0x0 + 0x104);
+      local_78 = (float)uVar6 * fVar1 + *(float *)((longlong)&pGVar5[uVar8].field0_0x0 + 0x100);
+      local_70 = fVar1 * *(float *)((longlong)&pGVar5[uVar8].field0_0x0 + 0x114) +
+                 *(float *)((longlong)&pGVar5[uVar8].field0_0x0 + 0x108);
+      uVar6 = *(ulonglong *)((longlong)&pGVar5[uVar8].field0_0x0 + 0x28c);
       auVar12._8_8_ = 0;
       auVar12._0_8_ = uVar6;
-      auVar12 = vshufps_avx(auVar12,auVar12,0x55);
-      fStack_74 = auVar12._0_4_ * fVar1 + *(float *)((longlong)&pGVar5[uVar9].field0_0x0 + 0x104);
-      local_78 = (float)uVar6 * fVar1 + *(float *)((longlong)&pGVar5[uVar9].field0_0x0 + 0x100);
-      local_70 = fVar1 * *(float *)((longlong)&pGVar5[uVar9].field0_0x0 + 0x114) +
-                 *(float *)((longlong)&pGVar5[uVar9].field0_0x0 + 0x108);
-      uVar6 = *(ulonglong *)((longlong)&pGVar5[uVar9].field0_0x0 + 0x28c);
-      auVar13._8_8_ = 0;
-      auVar13._0_8_ = uVar6;
-      auVar12 = vshufps_avx(auVar13,auVar13,0x55);
-      local_58 = CONCAT44(auVar12._0_4_ * fVar1 +
-                          *(float *)((longlong)&pGVar5[uVar9].field0_0x0 + 0x284),
+      auVar11 = vshufps_avx(auVar12,auVar12,0x55);
+      local_58 = CONCAT44(auVar11._0_4_ * fVar1 +
+                          *(float *)((longlong)&pGVar5[uVar8].field0_0x0 + 0x284),
                           (float)uVar6 * fVar1 +
-                          *(float *)((longlong)&pGVar5[uVar9].field0_0x0 + 0x280));
-      local_50 = fVar1 * *(float *)((longlong)&pGVar5[uVar9].field0_0x0 + 0x294) +
-                 *(float *)((longlong)&pGVar5[uVar9].field0_0x0 + 0x288);
+                          *(float *)((longlong)&pGVar5[uVar8].field0_0x0 + 0x280));
+      local_50 = fVar1 * *(float *)((longlong)&pGVar5[uVar8].field0_0x0 + 0x294) +
+                 *(float *)((longlong)&pGVar5[uVar8].field0_0x0 + 0x288);
       R_FilterXModelIntoScene
                 (s_gfxReflectionProbeStaticData.test_sphere_silver,
                  (GfxScaledPlacement *)&local_88._s_1,0,&local_98,false,
@@ -3293,25 +3318,25 @@ int __cdecl RB_ReflectionProbe_IsOverlayEnabled(void)
 
 void __cdecl
 R_ReflectionProbe_OverlayCubeFace
-          (GfxCmdBufContext *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8)
+          (GfxCmdBufContext *gfxContext,float probeIndex,float mipIndex,float faceIndex,float x,
+          float y,float w,float h)
 
 {
   GfxCmdBufSourceState *pGVar1;
   GfxCmdBufContext local_18;
   
-  pGVar1 = param_1->source;
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  *(float *)((longlong)(pGVar1->input).consts + 0x968) = param_2;
-  (pGVar1->input).consts[0x96].v[0] = param_4;
-  *(float *)((longlong)(pGVar1->input).consts + 0x964) = param_3;
+  pGVar1 = gfxContext->source;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
+  *(float *)((longlong)(pGVar1->input).consts + 0x968) = probeIndex;
+  (pGVar1->input).consts[0x96].v[0] = faceIndex;
+  *(float *)((longlong)(pGVar1->input).consts + 0x964) = mipIndex;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x96c) = 0x3f800000;
   pGVar1->constVersions[0x96] = pGVar1->constVersions[0x96] + 1;
-  RB_DrawStretchPic(&local_18,rgp.reflectionProbeDebug,param_5,param_6,param_7,param_8,0.0,0.0,1.0,
-                    1.0,0xffffffff,GFX_PRIM_STATS_CODE);
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  RB_DrawStretchPic(&local_18,rgp.reflectionProbeDebug,x,y,w,h,0.0,0.0,1.0,1.0,0xffffffff,
+                    GFX_PRIM_STATS_CODE);
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   RB_EndTessSurfaceInternal
             (&local_18,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2025)"
             );
@@ -3348,16 +3373,16 @@ R_ReflectionProbe_OverlayCubeFace
 
 void __cdecl
 R_ReflectionProbe_OverlayCube
-          (GfxCmdBufContext *param_1,GfxImage *param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8)
+          (GfxCmdBufContext *gfxContext,GfxImage *cubeMap,float probeIndex,float mipIndex,float x,
+          float y,float w,float h)
 
 {
   GfxCmdBufSourceState *pGVar1;
-  float fVar2;
-  float fVar3;
+  float y_00;
+  float x_00;
   GfxCmdBufContext local_a8 [9];
   
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -3368,8 +3393,8 @@ R_ReflectionProbe_OverlayCube
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar1->input).codeImages[4] = param_2;
-  pGVar1 = param_1->source;
+  (pGVar1->input).codeImages[4] = cubeMap;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -3380,30 +3405,27 @@ R_ReflectionProbe_OverlayCube
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  local_a8[0].source = param_1->source;
-  local_a8[0].state = param_1->state;
-  fVar3 = param_5 + param_7;
+  local_a8[0].source = gfxContext->source;
+  local_a8[0].state = gfxContext->state;
+  x_00 = x + w;
   (pGVar1->input).codeImages[5] = rgp.blackImage;
-  R_ReflectionProbe_OverlayCubeFace(local_a8,param_3,param_4,2.0,fVar3,param_6,param_7,param_8);
-  local_a8[0].source = param_1->source;
-  local_a8[0].state = param_1->state;
-  fVar2 = param_6 + param_8;
-  R_ReflectionProbe_OverlayCubeFace(local_a8,param_3,param_4,1.0,param_5,fVar2,param_7,param_8);
-  local_a8[0].source = param_1->source;
-  local_a8[0].state = param_1->state;
-  R_ReflectionProbe_OverlayCubeFace(local_a8,param_3,param_4,4.0,fVar3,fVar2,param_7,param_8);
-  local_a8[0].source = param_1->source;
-  local_a8[0].state = param_1->state;
-  R_ReflectionProbe_OverlayCubeFace
-            (local_a8,param_3,param_4,0.0,param_7 * 2.0 + param_5,fVar2,param_7,param_8);
-  local_a8[0].source = param_1->source;
-  local_a8[0].state = param_1->state;
-  R_ReflectionProbe_OverlayCubeFace
-            (local_a8,param_3,param_4,5.0,param_7 * 3.0 + param_5,fVar2,param_7,param_8);
-  local_a8[0].source = param_1->source;
-  local_a8[0].state = param_1->state;
-  R_ReflectionProbe_OverlayCubeFace
-            (local_a8,param_3,param_4,3.0,fVar3,param_8 * 2.0 + param_6,param_7,param_8);
+  R_ReflectionProbe_OverlayCubeFace(local_a8,probeIndex,mipIndex,2.0,x_00,y,w,h);
+  local_a8[0].source = gfxContext->source;
+  local_a8[0].state = gfxContext->state;
+  y_00 = y + h;
+  R_ReflectionProbe_OverlayCubeFace(local_a8,probeIndex,mipIndex,1.0,x,y_00,w,h);
+  local_a8[0].source = gfxContext->source;
+  local_a8[0].state = gfxContext->state;
+  R_ReflectionProbe_OverlayCubeFace(local_a8,probeIndex,mipIndex,4.0,x_00,y_00,w,h);
+  local_a8[0].source = gfxContext->source;
+  local_a8[0].state = gfxContext->state;
+  R_ReflectionProbe_OverlayCubeFace(local_a8,probeIndex,mipIndex,0.0,w * 2.0 + x,y_00,w,h);
+  local_a8[0].source = gfxContext->source;
+  local_a8[0].state = gfxContext->state;
+  R_ReflectionProbe_OverlayCubeFace(local_a8,probeIndex,mipIndex,5.0,w * 3.0 + x,y_00,w,h);
+  local_a8[0].source = gfxContext->source;
+  local_a8[0].state = gfxContext->state;
+  R_ReflectionProbe_OverlayCubeFace(local_a8,probeIndex,mipIndex,3.0,x_00,h * 2.0 + y,w,h);
   return;
 }
 
@@ -3438,19 +3460,18 @@ R_ReflectionProbe_OverlayCube
 
 void __cdecl
 R_ReflectionProbe_OverlayCubeGBuffer
-          (GfxCmdBufContext *param_1,GfxImage *param_2,float param_3,float param_4,float param_5,
-          float param_6)
+          (GfxCmdBufContext *gfxContext,GfxImage *gbuffer,float x,float y,float w,float h)
 
 {
   GfxCmdBufSourceState *pGVar1;
   GfxCmdBufSourceState *pGVar2;
-  float fVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
+  float y_00;
+  float s0;
+  float s1;
+  float x_00;
   GfxCmdBufContext local_b8 [9];
   
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -3462,7 +3483,7 @@ R_ReflectionProbe_OverlayCubeGBuffer
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar1->input).codeImages[4] = rgp.blackImageCube;
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -3473,97 +3494,97 @@ R_ReflectionProbe_OverlayCubeGBuffer
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  pGVar2 = param_1->source;
-  fVar5 = 1.0;
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
-  (pGVar1->input).codeImages[5] = param_2;
+  pGVar2 = gfxContext->source;
+  s1 = 1.0;
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
+  (pGVar1->input).codeImages[5] = gbuffer;
   (pGVar2->input).consts[0x96].v[0] = -1.0;
   *(undefined4 *)((longlong)(pGVar2->input).consts + 0x964) = 0;
   *(undefined4 *)((longlong)(pGVar2->input).consts + 0x968) = 0x40000000;
   *(undefined4 *)((longlong)(pGVar2->input).consts + 0x96c) = 0x3f800000;
   pGVar2->constVersions[0x96] = pGVar2->constVersions[0x96] + 1;
-  fVar4 = 0.0;
-  fVar6 = param_3 + param_5;
-  RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,fVar6,param_4,param_5,param_6,0.0,0.0,1.0,1.0,
-                    0xffffffff,GFX_PRIM_STATS_CODE);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  s0 = 0.0;
+  x_00 = x + w;
+  RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,x_00,y,w,h,0.0,0.0,1.0,1.0,0xffffffff,
+                    GFX_PRIM_STATS_CODE);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   RB_EndTessSurfaceInternal
             (local_b8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2025)")
   ;
-  pGVar1 = param_1->source;
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  pGVar1 = gfxContext->source;
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   (pGVar1->input).consts[0x96].v[0] = -1.0;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x964) = 0;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x968) = 0x3f800000;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x96c) = 0x3f800000;
   pGVar1->constVersions[0x96] = pGVar1->constVersions[0x96] + 1;
-  fVar3 = param_4 + param_6;
-  RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,param_3,fVar3,param_5,param_6,fVar4,fVar4,
-                    fVar5,fVar5,0xffffffff,GFX_PRIM_STATS_CODE);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  y_00 = y + h;
+  RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,x,y_00,w,h,s0,s0,s1,s1,0xffffffff,
+                    GFX_PRIM_STATS_CODE);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   RB_EndTessSurfaceInternal
             (local_b8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2025)")
   ;
-  pGVar1 = param_1->source;
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  pGVar1 = gfxContext->source;
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   (pGVar1->input).consts[0x96].v[0] = -1.0;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x964) = 0;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x968) = 0x40800000;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x96c) = 0x3f800000;
   pGVar1->constVersions[0x96] = pGVar1->constVersions[0x96] + 1;
-  RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,fVar6,fVar3,param_5,param_6,fVar4,fVar4,fVar5,
-                    fVar5,0xffffffff,GFX_PRIM_STATS_CODE);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,x_00,y_00,w,h,s0,s0,s1,s1,0xffffffff,
+                    GFX_PRIM_STATS_CODE);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   RB_EndTessSurfaceInternal
             (local_b8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2025)")
   ;
-  pGVar1 = param_1->source;
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  pGVar1 = gfxContext->source;
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   (pGVar1->input).consts[0x96].v[0] = -1.0;
   *(undefined8 *)((longlong)(pGVar1->input).consts + 0x964) = 0;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x96c) = 0x3f800000;
   pGVar1->constVersions[0x96] = pGVar1->constVersions[0x96] + 1;
-  RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,param_5 * 2.0 + param_3,fVar3,param_5,param_6,
-                    fVar4,fVar4,fVar5,fVar5,0xffffffff,GFX_PRIM_STATS_CODE);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,w * 2.0 + x,y_00,w,h,s0,s0,s1,s1,0xffffffff,
+                    GFX_PRIM_STATS_CODE);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   RB_EndTessSurfaceInternal
             (local_b8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2025)")
   ;
-  pGVar1 = param_1->source;
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  pGVar1 = gfxContext->source;
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   (pGVar1->input).consts[0x96].v[0] = -1.0;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x964) = 0;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x968) = 0x40a00000;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x96c) = 0x3f800000;
   pGVar1->constVersions[0x96] = pGVar1->constVersions[0x96] + 1;
-  RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,param_5 * 3.0 + param_3,fVar3,param_5,param_6,
-                    fVar4,fVar4,fVar5,fVar5,0xffffffff,GFX_PRIM_STATS_CODE);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,w * 3.0 + x,y_00,w,h,s0,s0,s1,s1,0xffffffff,
+                    GFX_PRIM_STATS_CODE);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   RB_EndTessSurfaceInternal
             (local_b8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2025)")
   ;
-  pGVar1 = param_1->source;
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  pGVar1 = gfxContext->source;
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   (pGVar1->input).consts[0x96].v[0] = -1.0;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x964) = 0;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x968) = 0x40400000;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x96c) = 0x3f800000;
   pGVar1->constVersions[0x96] = pGVar1->constVersions[0x96] + 1;
-  RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,fVar6,param_6 * 2.0 + param_4,param_5,param_6,
-                    fVar4,fVar4,fVar5,fVar5,0xffffffff,GFX_PRIM_STATS_CODE);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,x_00,h * 2.0 + y,w,h,s0,s0,s1,s1,0xffffffff,
+                    GFX_PRIM_STATS_CODE);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   RB_EndTessSurfaceInternal
             (local_b8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2025)")
   ;
@@ -3628,7 +3649,8 @@ R_ReflectionProbe_OverlayCubeGBuffer
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_ReflectionProbe_Overlay(GfxCmdBufContext *param_1,uint param_2,int param_3)
+void __cdecl
+RB_ReflectionProbe_Overlay(GfxCmdBufContext *gfxContext,uint frameIndex,int probeIndexToShow)
 
 {
   ushort uVar1;
@@ -3644,10 +3666,10 @@ void __cdecl RB_ReflectionProbe_Overlay(GfxCmdBufContext *param_1,uint param_2,i
   float fVar11;
   float fVar12;
   float fVar13;
+  float s1;
+  float s0;
   float fVar14;
   float fVar15;
-  float fVar16;
-  float fVar17;
   GfxCmdBufContext local_b8 [9];
   
   if (rg.useRProbeOctahedron == 0) {
@@ -3669,27 +3691,27 @@ void __cdecl RB_ReflectionProbe_Overlay(GfxCmdBufContext *param_1,uint param_2,i
       pGVar9 = &s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImage;
     }
     fVar13 = 8.0;
-    if ((int)(uint)pGVar9->numElements <= param_3) {
-      param_3 = pGVar9->numElements - 1;
+    if ((int)(uint)pGVar9->numElements <= probeIndexToShow) {
+      probeIndexToShow = pGVar9->numElements - 1;
     }
     iVar8 = (r_reflectionProbeShowProbeImageMip->current).integer;
     if ((int)(uint)pGVar9->levelCount <= (r_reflectionProbeShowProbeImageMip->current).integer) {
       iVar8 = pGVar9->levelCount - 1;
     }
-    fVar17 = (float)param_3;
-    fVar16 = (float)param_1->source->renderTargetWidth;
-    fVar11 = fVar16 * 0.05;
-    local_b8[0].source = param_1->source;
-    local_b8[0].state = param_1->state;
-    fVar16 = (fVar16 - fVar11) * 0.5 - fVar11 * 2.0;
-    R_ReflectionProbe_OverlayCube(local_b8,pGVar9,fVar17,(float)iVar8,fVar16,8.0,fVar11,fVar11);
+    fVar15 = (float)probeIndexToShow;
+    fVar14 = (float)gfxContext->source->renderTargetWidth;
+    fVar11 = fVar14 * 0.05;
+    local_b8[0].source = gfxContext->source;
+    local_b8[0].state = gfxContext->state;
+    fVar14 = (fVar14 - fVar11) * 0.5 - fVar11 * 2.0;
+    R_ReflectionProbe_OverlayCube(local_b8,pGVar9,fVar15,(float)iVar8,fVar14,8.0,fVar11,fVar11);
     if ((((g_worldDraw->reflectionProbeData).reflectionProbeImages == (GfxImage **)0x0) &&
         ((g_worldDraw->reflectionProbeData).reflectionProbeImages_octahedron == (GfxImage **)0x0))
        && ((pGVar2 = g_worldDraw->transientZones[0]->reflectionProbes,
            pGVar2 == (GfxReflectionProbeTransientData *)0x0 || (pGVar2->exclusiveProbeCount == 0))))
     {
       pGVar5 = (g_worldDraw->reflectionProbeData).reflectionProbes;
-      uVar1 = pGVar5[(int)fVar17].probeRelightingIndex;
+      uVar1 = pGVar5[(int)fVar15].probeRelightingIndex;
       if (uVar1 != 0xffff) {
         if ((g_worldDraw->reflectionProbeData).probeRelightingCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3700,32 +3722,32 @@ void __cdecl RB_ReflectionProbe_Overlay(GfxCmdBufContext *param_1,uint param_2,i
                              "probe.probeRelightingIndex doesn\'t index g_worldDraw->reflectionProbeData.probeRelightingCount\n\t%i not in [0, %i)"
                             );
         }
-        uVar1 = pGVar5[(int)fVar17].probeRelightingIndex;
+        uVar1 = pGVar5[(int)fVar15].probeRelightingIndex;
         ppGVar6 = (g_worldDraw->reflectionProbeData).reflectionProbeGBufferImages;
         pGVar7 = (g_worldDraw->reflectionProbeData).probeRelightingData;
-        fVar17 = fVar11 * 3.0 + fVar13;
-        fVar16 = fVar16 + fVar11 * 4.0 + fVar13;
+        fVar15 = fVar11 * 3.0 + fVar13;
+        fVar14 = fVar14 + fVar11 * 4.0 + fVar13;
         if (pGVar7[uVar1].gBufferAlbedoImageIndex != 0xffffffff) {
-          local_b8[0].source = param_1->source;
-          local_b8[0].state = param_1->state;
+          local_b8[0].source = gfxContext->source;
+          local_b8[0].state = gfxContext->state;
           R_ReflectionProbe_OverlayCubeGBuffer
-                    (local_b8,ppGVar6[pGVar7[uVar1].gBufferAlbedoImageIndex],fVar16,fVar13,fVar11,
+                    (local_b8,ppGVar6[pGVar7[uVar1].gBufferAlbedoImageIndex],fVar14,fVar13,fVar11,
                      fVar11);
         }
-        fVar13 = fVar17 + fVar13;
+        fVar13 = fVar15 + fVar13;
         if (pGVar7[uVar1].gBufferNormalImageIndex != 0xffffffff) {
-          local_b8[0].source = param_1->source;
-          local_b8[0].state = param_1->state;
+          local_b8[0].source = gfxContext->source;
+          local_b8[0].state = gfxContext->state;
           R_ReflectionProbe_OverlayCubeGBuffer
-                    (local_b8,ppGVar6[pGVar7[uVar1].gBufferNormalImageIndex],fVar16,fVar13,fVar11,
+                    (local_b8,ppGVar6[pGVar7[uVar1].gBufferNormalImageIndex],fVar14,fVar13,fVar11,
                      fVar11);
         }
         if (pGVar7[uVar1].gBufferSecondaryDiffuseImageIndex != 0xffffffff) {
-          local_b8[0].source = param_1->source;
-          local_b8[0].state = param_1->state;
+          local_b8[0].source = gfxContext->source;
+          local_b8[0].state = gfxContext->state;
           R_ReflectionProbe_OverlayCubeGBuffer
-                    (local_b8,ppGVar6[pGVar7[uVar1].gBufferSecondaryDiffuseImageIndex],fVar16,
-                     fVar17 + fVar13,fVar11,fVar11);
+                    (local_b8,ppGVar6[pGVar7[uVar1].gBufferSecondaryDiffuseImageIndex],fVar14,
+                     fVar15 + fVar13,fVar11,fVar11);
         }
       }
     }
@@ -3749,18 +3771,18 @@ void __cdecl RB_ReflectionProbe_Overlay(GfxCmdBufContext *param_1,uint param_2,i
       }
       pGVar9 = &s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedron;
     }
-    if ((int)(uint)pGVar9->numElements <= param_3) {
-      param_3 = pGVar9->numElements - 1;
+    if ((int)(uint)pGVar9->numElements <= probeIndexToShow) {
+      probeIndexToShow = pGVar9->numElements - 1;
     }
-    fVar16 = (float)param_3;
-    pGVar3 = param_1->source;
+    fVar14 = (float)probeIndexToShow;
+    pGVar3 = gfxContext->source;
     fVar13 = (float)pGVar3->renderTargetWidth * 0.15;
     iVar8 = (r_reflectionProbeShowProbeImageMip->current).integer;
     if ((int)(uint)pGVar9->levelCount <= (r_reflectionProbeShowProbeImageMip->current).integer) {
       iVar8 = pGVar9->levelCount - 1;
     }
     fVar11 = ((float)pGVar3->renderTargetWidth - fVar13) * 0.5;
-    fVar17 = (float)iVar8;
+    fVar15 = (float)iVar8;
     if (pGVar3 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -3772,7 +3794,7 @@ void __cdecl RB_ReflectionProbe_Overlay(GfxCmdBufContext *param_1,uint param_2,i
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
     (pGVar3->input).codeImages[4] = rgp.blackImageCube;
-    pGVar3 = param_1->source;
+    pGVar3 = gfxContext->source;
     if (pGVar3 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -3783,22 +3805,22 @@ void __cdecl RB_ReflectionProbe_Overlay(GfxCmdBufContext *param_1,uint param_2,i
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
-    pGVar4 = param_1->source;
-    fVar14 = 1.0;
-    local_b8[0].source = param_1->source;
-    local_b8[0].state = param_1->state;
+    pGVar4 = gfxContext->source;
+    s1 = 1.0;
+    local_b8[0].source = gfxContext->source;
+    local_b8[0].state = gfxContext->state;
     fVar12 = 8.0;
-    *(float *)((longlong)(pGVar4->input).consts + 0x964) = fVar17;
-    *(float *)((longlong)(pGVar4->input).consts + 0x968) = fVar16;
+    *(float *)((longlong)(pGVar4->input).consts + 0x964) = fVar15;
+    *(float *)((longlong)(pGVar4->input).consts + 0x968) = fVar14;
     (pGVar4->input).consts[0x96].v[0] = -1.0;
     *(undefined4 *)((longlong)(pGVar4->input).consts + 0x96c) = 0x3f800000;
     (pGVar3->input).codeImages[5] = pGVar9;
     pGVar4->constVersions[0x96] = pGVar4->constVersions[0x96] + 1;
-    fVar15 = 0.0;
+    s0 = 0.0;
     RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,fVar11,8.0,fVar13,fVar13,0.0,0.0,1.0,1.0,
                       0xffffffff,GFX_PRIM_STATS_CODE);
-    local_b8[0].source = param_1->source;
-    local_b8[0].state = param_1->state;
+    local_b8[0].source = gfxContext->source;
+    local_b8[0].state = gfxContext->state;
     RB_EndTessSurfaceInternal
               (local_b8,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2089)");
@@ -3808,7 +3830,7 @@ void __cdecl RB_ReflectionProbe_Overlay(GfxCmdBufContext *param_1,uint param_2,i
            pGVar2 == (GfxReflectionProbeTransientData *)0x0 || (pGVar2->exclusiveProbeCount == 0))))
     {
       pGVar5 = (g_worldDraw->reflectionProbeData).reflectionProbes;
-      uVar1 = pGVar5[(int)fVar16].probeRelightingIndex;
+      uVar1 = pGVar5[(int)fVar14].probeRelightingIndex;
       if (uVar1 != 0xffff) {
         if ((g_worldDraw->reflectionProbeData).probeRelightingCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3819,68 +3841,68 @@ void __cdecl RB_ReflectionProbe_Overlay(GfxCmdBufContext *param_1,uint param_2,i
                              "probe.probeRelightingIndex doesn\'t index g_worldDraw->reflectionProbeData.probeRelightingCount\n\t%i not in [0, %i)"
                             );
         }
-        uVar1 = pGVar5[(int)fVar16].probeRelightingIndex;
+        uVar1 = pGVar5[(int)fVar14].probeRelightingIndex;
         ppGVar6 = (g_worldDraw->reflectionProbeData).reflectionProbeGBufferImages_octahedron;
         pGVar7 = (g_worldDraw->reflectionProbeData).probeRelightingData;
         fVar10 = fVar13 + fVar12;
         fVar11 = fVar11 + fVar10;
         if (pGVar7[uVar1].gBufferAlbedoImageIndex != 0xffffffff) {
-          pGVar3 = param_1->source;
+          pGVar3 = gfxContext->source;
           R_SetCodeImageTextureInternal
                     (pGVar3,5,ppGVar6[pGVar7[uVar1].gBufferAlbedoImageIndex],
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2107)");
-          local_b8[0].source = param_1->source;
-          local_b8[0].state = param_1->state;
-          *(float *)((longlong)(pGVar3->input).consts + 0x964) = fVar17;
-          *(float *)((longlong)(pGVar3->input).consts + 0x968) = fVar16;
+          local_b8[0].source = gfxContext->source;
+          local_b8[0].state = gfxContext->state;
+          *(float *)((longlong)(pGVar3->input).consts + 0x964) = fVar15;
+          *(float *)((longlong)(pGVar3->input).consts + 0x968) = fVar14;
           (pGVar3->input).consts[0x96].v[0] = -1.0;
           *(undefined4 *)((longlong)(pGVar3->input).consts + 0x96c) = 0x3f800000;
           pGVar3->constVersions[0x96] = pGVar3->constVersions[0x96] + 1;
-          RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,fVar11,fVar12,fVar13,fVar13,fVar15,
-                            fVar15,fVar14,fVar14,0xffffffff,GFX_PRIM_STATS_CODE);
-          local_b8[0].source = param_1->source;
-          local_b8[0].state = param_1->state;
+          RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,fVar11,fVar12,fVar13,fVar13,s0,s0,s1,
+                            s1,0xffffffff,GFX_PRIM_STATS_CODE);
+          local_b8[0].source = gfxContext->source;
+          local_b8[0].state = gfxContext->state;
           RB_EndTessSurfaceInternal
                     (local_b8,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2110)");
         }
         fVar12 = fVar10 + fVar12;
         if (pGVar7[uVar1].gBufferNormalImageIndex != 0xffffffff) {
-          pGVar3 = param_1->source;
+          pGVar3 = gfxContext->source;
           R_SetCodeImageTextureInternal
                     (pGVar3,5,ppGVar6[pGVar7[uVar1].gBufferNormalImageIndex],
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2118)");
-          local_b8[0].source = param_1->source;
-          local_b8[0].state = param_1->state;
-          *(float *)((longlong)(pGVar3->input).consts + 0x964) = fVar17;
-          *(float *)((longlong)(pGVar3->input).consts + 0x968) = fVar16;
+          local_b8[0].source = gfxContext->source;
+          local_b8[0].state = gfxContext->state;
+          *(float *)((longlong)(pGVar3->input).consts + 0x964) = fVar15;
+          *(float *)((longlong)(pGVar3->input).consts + 0x968) = fVar14;
           (pGVar3->input).consts[0x96].v[0] = -1.0;
           *(undefined4 *)((longlong)(pGVar3->input).consts + 0x96c) = 0x3f800000;
           pGVar3->constVersions[0x96] = pGVar3->constVersions[0x96] + 1;
-          RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,fVar11,fVar12,fVar13,fVar13,fVar15,
-                            fVar15,fVar14,fVar14,0xffffffff,GFX_PRIM_STATS_CODE);
-          local_b8[0].source = param_1->source;
-          local_b8[0].state = param_1->state;
+          RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,fVar11,fVar12,fVar13,fVar13,s0,s0,s1,
+                            s1,0xffffffff,GFX_PRIM_STATS_CODE);
+          local_b8[0].source = gfxContext->source;
+          local_b8[0].state = gfxContext->state;
           RB_EndTessSurfaceInternal
                     (local_b8,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2121)");
         }
         if (pGVar7[uVar1].gBufferSecondaryDiffuseImageIndex != 0xffffffff) {
-          pGVar3 = param_1->source;
+          pGVar3 = gfxContext->source;
           R_SetCodeImageTextureInternal
                     (pGVar3,5,ppGVar6[pGVar7[uVar1].gBufferSecondaryDiffuseImageIndex],
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2128)");
-          local_b8[0].source = param_1->source;
-          local_b8[0].state = param_1->state;
-          *(float *)((longlong)(pGVar3->input).consts + 0x964) = fVar17;
-          *(float *)((longlong)(pGVar3->input).consts + 0x968) = fVar16;
+          local_b8[0].source = gfxContext->source;
+          local_b8[0].state = gfxContext->state;
+          *(float *)((longlong)(pGVar3->input).consts + 0x964) = fVar15;
+          *(float *)((longlong)(pGVar3->input).consts + 0x968) = fVar14;
           (pGVar3->input).consts[0x96].v[0] = -1.0;
           *(undefined4 *)((longlong)(pGVar3->input).consts + 0x96c) = 0x3f800000;
           pGVar3->constVersions[0x96] = pGVar3->constVersions[0x96] + 1;
           RB_DrawStretchPic(local_b8,rgp.reflectionProbeDebug,fVar11,fVar10 + fVar12,fVar13,fVar13,
-                            fVar15,fVar15,fVar14,fVar14,0xffffffff,GFX_PRIM_STATS_CODE);
-          local_b8[0].source = param_1->source;
-          local_b8[0].state = param_1->state;
+                            s0,s0,s1,s1,0xffffffff,GFX_PRIM_STATS_CODE);
+          local_b8[0].source = gfxContext->source;
+          local_b8[0].state = gfxContext->state;
           RB_EndTessSurfaceInternal
                     (local_b8,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp(2131)");
@@ -3933,14 +3955,15 @@ void __cdecl RB_ReflectionProbe_Overlay(GfxCmdBufContext *param_1,uint param_2,i
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
 void __cdecl
-R_ReflectionProbe_ShowStats(GfxBackEndData *param_1,GfxViewParms *param_2,uint param_3,uint param_4)
+R_ReflectionProbe_ShowStats
+          (GfxBackEndData *backEndData,GfxViewParms *viewParms,uint displayWidth,uint displayHeight)
 
 {
   GfxReflectionProbeTransientData *pGVar1;
   ushort uVar2;
   GfxPixelFormat GVar3;
-  GfxFont *pGVar4;
-  float fVar5;
+  GfxFont *font;
+  float x;
   undefined1 auStackY_548 [32];
   uint uStack_4b4;
   GfxImageFlags GStack_4a4;
@@ -3953,7 +3976,7 @@ R_ReflectionProbe_ShowStats(GfxBackEndData *param_1,GfxViewParms *param_2,uint p
   local_38 = __security_cookie ^ (ulonglong)auStackY_548;
   if ((r_reflectionProbeShowStats->current).enabled != false) {
     Sys_WaitWorkerCmdsOfType(WRKCMD_GENERATE_REFLECTION_PROBE_BUFFER);
-    fVar5 = (float)param_3 * 0.25;
+    x = (float)displayWidth * 0.25;
     if ((((g_worldDraw->reflectionProbeData).reflectionProbeImages != (GfxImage **)0x0) ||
         ((g_worldDraw->reflectionProbeData).reflectionProbeImages_octahedron != (GfxImage **)0x0))
        || ((pGVar1 = g_worldDraw->transientZones[0]->reflectionProbes,
@@ -3987,8 +4010,8 @@ R_ReflectionProbe_ShowStats(GfxBackEndData *param_1,GfxViewParms *param_2,uint p
     snprintf(local_438,0x400,
              "Reflection probe:\nMap probe count: %u / %u\nMap probe instance count: %u / %u\nShould draw transient count: %u\nMasked out probe instance count: %u\nFrustum probe instance count: %u (%u) / %u\nFrustum probe instance count LOD 0: %u\nFrustum probe instance count LOD 1: %u\nFrustum probe instance count LOD 2: %u\nNum probes updated in cache: %u / %zu, %u [kB]\n"
             );
-    pGVar4 = R_RegisterFont("fonts/fira_mono_regular.ttf",0x10);
-    R_AddCmdDrawText(local_438,0x7fffffff,pGVar4,0x10,fVar5,40.0,1.0,1.0,0.0,&colorOrange);
+    font = R_RegisterFont("fonts/fira_mono_regular.ttf",0x10);
+    R_AddCmdDrawText(local_438,0x7fffffff,font,0x10,x,40.0,1.0,1.0,0.0,&colorOrange);
   }
   return;
 }
@@ -3996,7 +4019,8 @@ R_ReflectionProbe_ShowStats(GfxBackEndData *param_1,GfxViewParms *param_2,uint p
 
 // 142305E90  GetFrustumProjectedInterval<0>  (gfx_d3d/r_reflection_probe.cpp:2321)
 
-void __cdecl GetFrustumProjectedInterval<0>(vec3_t (*param_1) [8],vec3_t *param_2,vec2_t *param_3)
+void __cdecl
+GetFrustumProjectedInterval<0>(vec3_t (*frustumVertices) [8],vec3_t *axis,vec2_t *outInterval)
 
 {
   float fVar1;
@@ -4004,87 +4028,95 @@ void __cdecl GetFrustumProjectedInterval<0>(vec3_t (*param_1) [8],vec3_t *param_
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   
-  fVar1 = (*param_1)[0].v[1] * param_2->v[1] + (*param_1)[0].v[0] * param_2->v[0] +
-          (*param_1)[0].v[2] * param_2->v[2];
-  param_3->v[0] = fVar1;
-  param_3->v[1] = fVar1;
-  fVar2 = *(float *)((longlong)*param_1 + 0x10) * param_2->v[1] + param_2->v[0] * (*param_1)[1].v[0]
-          + *(float *)((longlong)*param_1 + 0x14) * param_2->v[2];
+  fVar1 = (*frustumVertices)[0].v[1] * axis->v[1] + (*frustumVertices)[0].v[0] * axis->v[0] +
+          (*frustumVertices)[0].v[2] * axis->v[2];
+  outInterval->v[0] = fVar1;
+  outInterval->v[1] = fVar1;
+  fVar2 = *(float *)((longlong)*frustumVertices + 0x10) * axis->v[1] +
+          axis->v[0] * (*frustumVertices)[1].v[0] +
+          *(float *)((longlong)*frustumVertices + 0x14) * axis->v[2];
   auVar4 = ZEXT416((uint)fVar1);
   if (fVar2 < fVar1) {
-    param_3->v[0] = fVar2;
+    outInterval->v[0] = fVar2;
     auVar4 = ZEXT416((uint)fVar2);
   }
   auVar3 = ZEXT416((uint)fVar1);
   if (fVar1 < fVar2) {
-    param_3->v[1] = fVar2;
+    outInterval->v[1] = fVar2;
     auVar3 = ZEXT416((uint)fVar2);
   }
-  fVar1 = *(float *)((longlong)*param_1 + 0x1c) * param_2->v[1] + param_2->v[0] * (*param_1)[2].v[0]
-          + *(float *)((longlong)*param_1 + 0x20) * param_2->v[2];
+  fVar1 = *(float *)((longlong)*frustumVertices + 0x1c) * axis->v[1] +
+          axis->v[0] * (*frustumVertices)[2].v[0] +
+          *(float *)((longlong)*frustumVertices + 0x20) * axis->v[2];
   if (fVar1 < auVar4._0_4_) {
-    param_3->v[0] = fVar1;
+    outInterval->v[0] = fVar1;
     auVar4 = ZEXT416((uint)fVar1);
   }
   if (auVar3._0_4_ < fVar1) {
-    param_3->v[1] = fVar1;
+    outInterval->v[1] = fVar1;
     auVar3 = ZEXT416((uint)fVar1);
   }
-  fVar1 = *(float *)((longlong)*param_1 + 0x28) * param_2->v[1] + param_2->v[0] * (*param_1)[3].v[0]
-          + *(float *)((longlong)*param_1 + 0x2c) * param_2->v[2];
+  fVar1 = *(float *)((longlong)*frustumVertices + 0x28) * axis->v[1] +
+          axis->v[0] * (*frustumVertices)[3].v[0] +
+          *(float *)((longlong)*frustumVertices + 0x2c) * axis->v[2];
   if (fVar1 < auVar4._0_4_) {
-    param_3->v[0] = fVar1;
+    outInterval->v[0] = fVar1;
     auVar4 = ZEXT416((uint)fVar1);
   }
   if (auVar3._0_4_ < fVar1) {
-    param_3->v[1] = fVar1;
+    outInterval->v[1] = fVar1;
     auVar3 = ZEXT416((uint)fVar1);
   }
-  fVar1 = *(float *)((longlong)*param_1 + 0x34) * param_2->v[1] + param_2->v[0] * (*param_1)[4].v[0]
-          + *(float *)((longlong)*param_1 + 0x38) * param_2->v[2];
+  fVar1 = *(float *)((longlong)*frustumVertices + 0x34) * axis->v[1] +
+          axis->v[0] * (*frustumVertices)[4].v[0] +
+          *(float *)((longlong)*frustumVertices + 0x38) * axis->v[2];
   if (fVar1 < auVar4._0_4_) {
-    param_3->v[0] = fVar1;
+    outInterval->v[0] = fVar1;
     auVar4 = ZEXT416((uint)fVar1);
   }
   if (auVar3._0_4_ < fVar1) {
-    param_3->v[1] = fVar1;
+    outInterval->v[1] = fVar1;
     auVar3 = ZEXT416((uint)fVar1);
   }
-  fVar1 = *(float *)((longlong)*param_1 + 0x40) * param_2->v[1] + param_2->v[0] * (*param_1)[5].v[0]
-          + *(float *)((longlong)*param_1 + 0x44) * param_2->v[2];
+  fVar1 = *(float *)((longlong)*frustumVertices + 0x40) * axis->v[1] +
+          axis->v[0] * (*frustumVertices)[5].v[0] +
+          *(float *)((longlong)*frustumVertices + 0x44) * axis->v[2];
   if (fVar1 < auVar4._0_4_) {
-    param_3->v[0] = fVar1;
+    outInterval->v[0] = fVar1;
     auVar4 = ZEXT416((uint)fVar1);
   }
   if (auVar3._0_4_ < fVar1) {
-    param_3->v[1] = fVar1;
+    outInterval->v[1] = fVar1;
     auVar3 = ZEXT416((uint)fVar1);
   }
-  fVar1 = *(float *)((longlong)*param_1 + 0x4c) * param_2->v[1] + param_2->v[0] * (*param_1)[6].v[0]
-          + *(float *)((longlong)*param_1 + 0x50) * param_2->v[2];
+  fVar1 = *(float *)((longlong)*frustumVertices + 0x4c) * axis->v[1] +
+          axis->v[0] * (*frustumVertices)[6].v[0] +
+          *(float *)((longlong)*frustumVertices + 0x50) * axis->v[2];
   if (fVar1 < auVar4._0_4_) {
-    param_3->v[0] = fVar1;
+    outInterval->v[0] = fVar1;
     auVar4 = ZEXT416((uint)fVar1);
   }
   if (auVar3._0_4_ < fVar1) {
-    param_3->v[1] = fVar1;
+    outInterval->v[1] = fVar1;
     auVar3 = ZEXT416((uint)fVar1);
   }
-  fVar1 = *(float *)((longlong)*param_1 + 0x58) * param_2->v[1] + param_2->v[0] * (*param_1)[7].v[0]
-          + *(float *)((longlong)*param_1 + 0x5c) * param_2->v[2];
+  fVar1 = *(float *)((longlong)*frustumVertices + 0x58) * axis->v[1] +
+          axis->v[0] * (*frustumVertices)[7].v[0] +
+          *(float *)((longlong)*frustumVertices + 0x5c) * axis->v[2];
   auVar4 = vcmpss_avx(ZEXT416((uint)fVar1),auVar4,1);
-  auVar4 = vblendvps_avx(ZEXT416((uint)param_3->v[0]),ZEXT416((uint)fVar1),auVar4);
-  param_3->v[0] = auVar4._0_4_;
+  auVar4 = vblendvps_avx(ZEXT416((uint)outInterval->v[0]),ZEXT416((uint)fVar1),auVar4);
+  outInterval->v[0] = auVar4._0_4_;
   auVar4 = vcmpss_avx(auVar3,ZEXT416((uint)fVar1),1);
-  auVar4 = vblendvps_avx(ZEXT416((uint)param_3->v[1]),ZEXT416((uint)fVar1),auVar4);
-  param_3->v[1] = auVar4._0_4_;
+  auVar4 = vblendvps_avx(ZEXT416((uint)outInterval->v[1]),ZEXT416((uint)fVar1),auVar4);
+  outInterval->v[1] = auVar4._0_4_;
   return;
 }
 
 
 // 142305B10  GetFrustumProjectedInterval<1>  (gfx_d3d/r_reflection_probe.cpp:2348)
 
-void __cdecl GetFrustumProjectedInterval<1>(vec3_t (*param_1) [8],vec3_t *param_2,vec2_t *param_3)
+void __cdecl
+GetFrustumProjectedInterval<1>(vec3_t (*frustumVertices) [8],vec3_t *axis,vec2_t *outInterval)
 
 {
   float fVar1;
@@ -4096,106 +4128,113 @@ void __cdecl GetFrustumProjectedInterval<1>(vec3_t (*param_1) [8],vec3_t *param_
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   
-  fVar3 = (*param_1)[0].v[0] * param_2->v[0] + param_2->v[1] * (*param_1)[0].v[1] +
-          (*param_1)[0].v[2] * param_2->v[2];
-  param_3->v[0] = fVar3;
-  param_3->v[1] = fVar3;
-  fVar1 = *(float *)((longlong)*param_1 + 0x10) * param_2->v[1] + param_2->v[0] * (*param_1)[1].v[0]
-          + *(float *)((longlong)*param_1 + 0x14) * param_2->v[2];
+  fVar3 = (*frustumVertices)[0].v[0] * axis->v[0] + axis->v[1] * (*frustumVertices)[0].v[1] +
+          (*frustumVertices)[0].v[2] * axis->v[2];
+  outInterval->v[0] = fVar3;
+  outInterval->v[1] = fVar3;
+  fVar1 = *(float *)((longlong)*frustumVertices + 0x10) * axis->v[1] +
+          axis->v[0] * (*frustumVertices)[1].v[0] +
+          *(float *)((longlong)*frustumVertices + 0x14) * axis->v[2];
   auVar5 = ZEXT416((uint)fVar3);
   if (fVar1 < fVar3) {
-    param_3->v[0] = fVar1;
+    outInterval->v[0] = fVar1;
     auVar5 = ZEXT416((uint)fVar1);
   }
   auVar4 = ZEXT416((uint)fVar3);
   if (fVar3 < fVar1) {
-    param_3->v[1] = fVar1;
+    outInterval->v[1] = fVar1;
     auVar4 = ZEXT416((uint)fVar1);
   }
-  fVar3 = *(float *)((longlong)*param_1 + 0x1c) * param_2->v[1] + param_2->v[0] * (*param_1)[2].v[0]
-          + *(float *)((longlong)*param_1 + 0x20) * param_2->v[2];
+  fVar3 = *(float *)((longlong)*frustumVertices + 0x1c) * axis->v[1] +
+          axis->v[0] * (*frustumVertices)[2].v[0] +
+          *(float *)((longlong)*frustumVertices + 0x20) * axis->v[2];
   if (fVar3 < auVar5._0_4_) {
-    param_3->v[0] = fVar3;
+    outInterval->v[0] = fVar3;
     auVar5 = ZEXT416((uint)fVar3);
   }
   if (auVar4._0_4_ < fVar3) {
-    param_3->v[1] = fVar3;
+    outInterval->v[1] = fVar3;
     auVar4 = ZEXT416((uint)fVar3);
   }
-  fVar3 = *(float *)((longlong)*param_1 + 0x28) * param_2->v[1] + param_2->v[0] * (*param_1)[3].v[0]
-          + *(float *)((longlong)*param_1 + 0x2c) * param_2->v[2];
+  fVar3 = *(float *)((longlong)*frustumVertices + 0x28) * axis->v[1] +
+          axis->v[0] * (*frustumVertices)[3].v[0] +
+          *(float *)((longlong)*frustumVertices + 0x2c) * axis->v[2];
   if (fVar3 < auVar5._0_4_) {
-    param_3->v[0] = fVar3;
+    outInterval->v[0] = fVar3;
     auVar5 = ZEXT416((uint)fVar3);
   }
   if (auVar4._0_4_ < fVar3) {
-    param_3->v[1] = fVar3;
+    outInterval->v[1] = fVar3;
     auVar4 = ZEXT416((uint)fVar3);
   }
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
-  auVar2 = vcmpss_avx(ZEXT416((uint)((*(float *)((longlong)*param_1 + 0x34) - (*param_1)[0].v[1]) *
-                                     param_2->v[1] +
-                                     ((*param_1)[4].v[0] - (*param_1)[0].v[0]) * param_2->v[0] +
-                                    (*(float *)((longlong)*param_1 + 0x38) - (*param_1)[0].v[2]) *
-                                    param_2->v[2])),auVar6,1);
+  auVar2 = vcmpss_avx(ZEXT416((uint)((*(float *)((longlong)*frustumVertices + 0x34) -
+                                     (*frustumVertices)[0].v[1]) * axis->v[1] +
+                                     ((*frustumVertices)[4].v[0] - (*frustumVertices)[0].v[0]) *
+                                     axis->v[0] +
+                                    (*(float *)((longlong)*frustumVertices + 0x38) -
+                                    (*frustumVertices)[0].v[2]) * axis->v[2])),auVar6,1);
   auVar7 = SUB6416(ZEXT464(0xff7fffff),0);
   auVar8 = SUB6416(ZEXT464(0x7f7fffff),0);
   auVar2 = vblendvps_avx(auVar8,auVar7,auVar2);
   fVar3 = auVar2._0_4_;
   if (fVar3 < auVar5._0_4_) {
-    param_3->v[0] = fVar3;
+    outInterval->v[0] = fVar3;
     auVar5 = auVar2;
   }
   if (auVar4._0_4_ < fVar3) {
-    param_3->v[1] = fVar3;
+    outInterval->v[1] = fVar3;
     auVar4 = auVar2;
   }
-  auVar2 = vcmpss_avx(ZEXT416((uint)((*(float *)((longlong)*param_1 + 0x40) -
-                                     *(float *)((longlong)*param_1 + 0x10)) * param_2->v[1] +
-                                     ((*param_1)[5].v[0] - (*param_1)[1].v[0]) * param_2->v[0] +
-                                    (*(float *)((longlong)*param_1 + 0x44) -
-                                    *(float *)((longlong)*param_1 + 0x14)) * param_2->v[2])),auVar6,
-                      1);
+  auVar2 = vcmpss_avx(ZEXT416((uint)((*(float *)((longlong)*frustumVertices + 0x40) -
+                                     *(float *)((longlong)*frustumVertices + 0x10)) * axis->v[1] +
+                                     ((*frustumVertices)[5].v[0] - (*frustumVertices)[1].v[0]) *
+                                     axis->v[0] +
+                                    (*(float *)((longlong)*frustumVertices + 0x44) -
+                                    *(float *)((longlong)*frustumVertices + 0x14)) * axis->v[2])),
+                      auVar6,1);
   auVar2 = vblendvps_avx(auVar8,auVar7,auVar2);
   fVar3 = auVar2._0_4_;
   if (fVar3 < auVar5._0_4_) {
-    param_3->v[0] = fVar3;
+    outInterval->v[0] = fVar3;
     auVar5 = auVar2;
   }
   if (auVar4._0_4_ < fVar3) {
-    param_3->v[1] = fVar3;
+    outInterval->v[1] = fVar3;
     auVar4 = auVar2;
   }
-  auVar2 = vcmpss_avx(ZEXT416((uint)((*(float *)((longlong)*param_1 + 0x4c) -
-                                     *(float *)((longlong)*param_1 + 0x1c)) * param_2->v[1] +
-                                     ((*param_1)[6].v[0] - (*param_1)[2].v[0]) * param_2->v[0] +
-                                    (*(float *)((longlong)*param_1 + 0x50) -
-                                    *(float *)((longlong)*param_1 + 0x20)) * param_2->v[2])),auVar6,
-                      1);
+  auVar2 = vcmpss_avx(ZEXT416((uint)((*(float *)((longlong)*frustumVertices + 0x4c) -
+                                     *(float *)((longlong)*frustumVertices + 0x1c)) * axis->v[1] +
+                                     ((*frustumVertices)[6].v[0] - (*frustumVertices)[2].v[0]) *
+                                     axis->v[0] +
+                                    (*(float *)((longlong)*frustumVertices + 0x50) -
+                                    *(float *)((longlong)*frustumVertices + 0x20)) * axis->v[2])),
+                      auVar6,1);
   auVar2 = vblendvps_avx(auVar8,auVar7,auVar2);
   fVar3 = auVar2._0_4_;
   if (fVar3 < auVar5._0_4_) {
-    param_3->v[0] = fVar3;
+    outInterval->v[0] = fVar3;
     auVar5 = auVar2;
   }
   if (auVar4._0_4_ < fVar3) {
-    param_3->v[1] = fVar3;
+    outInterval->v[1] = fVar3;
     auVar4 = auVar2;
   }
-  auVar2 = vcmpss_avx(ZEXT416((uint)((*(float *)((longlong)*param_1 + 0x58) -
-                                     *(float *)((longlong)*param_1 + 0x28)) * param_2->v[1] +
-                                     ((*param_1)[7].v[0] - (*param_1)[3].v[0]) * param_2->v[0] +
-                                    (*(float *)((longlong)*param_1 + 0x5c) -
-                                    *(float *)((longlong)*param_1 + 0x2c)) * param_2->v[2])),auVar6,
-                      1);
+  auVar2 = vcmpss_avx(ZEXT416((uint)((*(float *)((longlong)*frustumVertices + 0x58) -
+                                     *(float *)((longlong)*frustumVertices + 0x28)) * axis->v[1] +
+                                     ((*frustumVertices)[7].v[0] - (*frustumVertices)[3].v[0]) *
+                                     axis->v[0] +
+                                    (*(float *)((longlong)*frustumVertices + 0x5c) -
+                                    *(float *)((longlong)*frustumVertices + 0x2c)) * axis->v[2])),
+                      auVar6,1);
   auVar2 = vblendvps_avx(auVar8,auVar7,auVar2);
   auVar5 = vcmpss_avx(auVar2,auVar5,1);
-  auVar5 = vblendvps_avx(ZEXT416((uint)param_3->v[0]),auVar2,auVar5);
-  param_3->v[0] = auVar5._0_4_;
+  auVar5 = vblendvps_avx(ZEXT416((uint)outInterval->v[0]),auVar2,auVar5);
+  outInterval->v[0] = auVar5._0_4_;
   auVar5 = vcmpss_avx(auVar4,auVar2,1);
-  auVar5 = vblendvps_avx(ZEXT416((uint)param_3->v[1]),auVar2,auVar5);
-  param_3->v[1] = auVar5._0_4_;
+  auVar5 = vblendvps_avx(ZEXT416((uint)outInterval->v[1]),auVar2,auVar5);
+  outInterval->v[1] = auVar5._0_4_;
   return;
 }
 
@@ -4211,7 +4250,7 @@ void __cdecl GetFrustumProjectedInterval<1>(vec3_t (*param_1) [8],vec3_t *param_
 
 bool __cdecl
 R_AreFrustumObbProjectedIntervalsDisjoint<1>
-          (GfxReflectionProbeObb *param_1,vec3_t (*param_2) [8],vec3_t *param_3)
+          (GfxReflectionProbeObb *obb,vec3_t (*frustumVertices) [8],vec3_t *axis)
 
 {
   float fVar1;
@@ -4224,25 +4263,21 @@ R_AreFrustumObbProjectedIntervalsDisjoint<1>
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStack_88;
-  fVar5 = param_3->v[0];
-  fVar4 = param_3->v[1];
-  fVar1 = param_3->v[2];
-  fVar2 = fVar4 * (param_1->center).v[1] + fVar5 * (param_1->center).v[0] +
-          fVar1 * (param_1->center).v[2];
-  fVar5 = ABS((fVar4 * (param_1->yAxis).v[1] + fVar5 * (param_1->yAxis).v[0] +
-              fVar1 * (param_1->yAxis).v[2]) *
-              (param_1->halfSize).v[1] *
+  fVar5 = axis->v[0];
+  fVar4 = axis->v[1];
+  fVar1 = axis->v[2];
+  fVar2 = fVar4 * (obb->center).v[1] + fVar5 * (obb->center).v[0] + fVar1 * (obb->center).v[2];
+  fVar5 = ABS((fVar4 * (obb->yAxis).v[1] + fVar5 * (obb->yAxis).v[0] + fVar1 * (obb->yAxis).v[2]) *
+              (obb->halfSize).v[1] *
               *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 4)) +
-          ABS((fVar4 * (param_1->xAxis).v[1] + fVar5 * (param_1->xAxis).v[0] +
-              fVar1 * (param_1->xAxis).v[2]) *
-              (param_1->halfSize).v[0] * (r_reflectionProbeVolumeScale->current).value) +
-          ABS((fVar4 * (param_1->zAxis).v[1] + fVar5 * (param_1->zAxis).v[0] +
-              fVar1 * (param_1->zAxis).v[2]) *
-              (param_1->halfSize).v[2] *
+          ABS((fVar4 * (obb->xAxis).v[1] + fVar5 * (obb->xAxis).v[0] + fVar1 * (obb->xAxis).v[2]) *
+              (obb->halfSize).v[0] * (r_reflectionProbeVolumeScale->current).value) +
+          ABS((fVar4 * (obb->zAxis).v[1] + fVar5 * (obb->zAxis).v[0] + fVar1 * (obb->zAxis).v[2]) *
+              (obb->halfSize).v[2] *
               *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 8));
   fVar4 = fVar2 - fVar5;
   fVar5 = fVar5 + fVar2;
-  GetFrustumProjectedInterval<1>(param_2,param_3,&local_68);
+  GetFrustumProjectedInterval<1>(frustumVertices,axis,&local_68);
   if ((local_68.v[1] < fVar4) || (fVar5 < local_68.v[0])) {
     bVar3 = true;
   }
@@ -4260,7 +4295,8 @@ R_AreFrustumObbProjectedIntervalsDisjoint<1>
 
 bool __cdecl
 R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
-          (GfxReflectionProbeObb *param_1,vec3_t (*param_2) [8],vec3_t *param_3,vec3_t *param_4)
+          (GfxReflectionProbeObb *obb,vec3_t (*frustumVertices) [8],vec3_t *frustumEdgeVertexA,
+          vec3_t *frustumEdgeVertexB)
 
 {
   bool bVar1;
@@ -4270,17 +4306,17 @@ R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  local_38.v[0] = param_3->v[0] - param_4->v[0];
-  local_38.v[1] = param_3->v[1] - param_4->v[1];
-  local_38.v[2] = param_3->v[2] - param_4->v[2];
-  Vec3Cross(&local_38,&param_1->xAxis,&local_28);
-  bVar1 = R_AreFrustumObbProjectedIntervalsDisjoint<1>(param_1,param_2,&local_28);
+  local_38.v[0] = frustumEdgeVertexA->v[0] - frustumEdgeVertexB->v[0];
+  local_38.v[1] = frustumEdgeVertexA->v[1] - frustumEdgeVertexB->v[1];
+  local_38.v[2] = frustumEdgeVertexA->v[2] - frustumEdgeVertexB->v[2];
+  Vec3Cross(&local_38,&obb->xAxis,&local_28);
+  bVar1 = R_AreFrustumObbProjectedIntervalsDisjoint<1>(obb,frustumVertices,&local_28);
   if (!bVar1) {
-    Vec3Cross(&local_38,&param_1->yAxis,&local_28);
-    bVar1 = R_AreFrustumObbProjectedIntervalsDisjoint<1>(param_1,param_2,&local_28);
+    Vec3Cross(&local_38,&obb->yAxis,&local_28);
+    bVar1 = R_AreFrustumObbProjectedIntervalsDisjoint<1>(obb,frustumVertices,&local_28);
     if (!bVar1) {
-      Vec3Cross(&local_38,&param_1->zAxis,&local_28);
-      bVar1 = R_AreFrustumObbProjectedIntervalsDisjoint<1>(param_1,param_2,&local_28);
+      Vec3Cross(&local_38,&obb->zAxis,&local_28);
+      bVar1 = R_AreFrustumObbProjectedIntervalsDisjoint<1>(obb,frustumVertices,&local_28);
       if (!bVar1) {
         return bVar1;
       }
@@ -4292,23 +4328,22 @@ R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
 
 // 14230BBE0  R_ReflectionProbe_CompareProbeInstancePriority  (gfx_d3d/r_reflection_probe.cpp:2477)
 
-int __cdecl R_ReflectionProbe_CompareProbeInstancePriority(void *param_1,void *param_2)
+int __cdecl R_ReflectionProbe_CompareProbeInstancePriority(void *p0,void *p1)
 
 {
   float fVar1;
   
-  if (*(byte *)((longlong)param_1 + 5) < *(byte *)((longlong)param_2 + 5)) {
+  if (*(byte *)((longlong)p0 + 5) < *(byte *)((longlong)p1 + 5)) {
     return -1;
   }
-  if ((*(byte *)((longlong)param_1 + 5) == *(byte *)((longlong)param_2 + 5)) &&
-     (fVar1 = *(float *)((longlong)param_1 + 0xc) - *(float *)((longlong)param_2 + 0xc),
-     0.0 <= fVar1)) {
+  if ((*(byte *)((longlong)p0 + 5) == *(byte *)((longlong)p1 + 5)) &&
+     (fVar1 = *(float *)((longlong)p0 + 0xc) - *(float *)((longlong)p1 + 0xc), 0.0 <= fVar1)) {
     if (fVar1 != 0.0) {
       return -1;
     }
-    if ((*(byte *)((longlong)param_2 + 4) <= *(byte *)((longlong)param_1 + 4)) &&
-       (*(uint *)param_2 <= *(uint *)param_1)) {
-      if (*(uint *)param_1 != *(uint *)param_2) {
+    if ((*(byte *)((longlong)p1 + 4) <= *(byte *)((longlong)p0 + 4)) && (*(uint *)p1 <= *(uint *)p0)
+       ) {
+      if (*(uint *)p0 != *(uint *)p1) {
         return -1;
       }
       return 0;
@@ -4348,9 +4383,10 @@ int __cdecl R_ReflectionProbe_CompareProbeInstancePriority(void *param_1,void *p
 
 void __cdecl
 R_ReflectionProbe_BuildInstanceDataFromInstanceList
-          (GfxViewInfo *param_1,GfxBackEndData *param_2,GfxViewParms *param_3,uint param_4,
-          ReflectionProbeProcessViewInstanceInfo *param_5,GfxReflectionProbeFrameData *param_6,
-          GfxReflectionProbeRemapState *param_7)
+          (GfxViewInfo *viewInfo,GfxBackEndData *backEndData,GfxViewParms *viewParams,
+          uint visibleProbeInstanceCount,
+          ReflectionProbeProcessViewInstanceInfo *visibleProbeInstances,
+          GfxReflectionProbeFrameData *frameData,GfxReflectionProbeRemapState *remap)
 
 {
   uint **ppuVar1;
@@ -4366,92 +4402,94 @@ R_ReflectionProbe_BuildInstanceDataFromInstanceList
   longlong lVar11;
   longlong lVar12;
   ulonglong uVar13;
-  uint *puVar14;
+  uint *zBin;
+  ulonglong uVar14;
   ulonglong uVar15;
-  ulonglong uVar16;
-  undefined1 auVar17 [16];
+  undefined1 auVar16 [16];
+  float fVar17;
   float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
-  undefined1 auVar24 [64];
-  float fVar25;
-  undefined1 auVar26 [64];
-  float fVar27;
-  undefined1 auVar28 [64];
-  float fVar29;
-  undefined1 auVar30 [64];
+  undefined1 auVar23 [64];
+  float fVar24;
+  undefined1 auVar25 [64];
+  float fVar26;
+  undefined1 auVar27 [64];
+  float fVar28;
+  undefined1 auVar29 [64];
   uint local_108;
   uint local_104;
   
   uVar13 = 0;
-  param_6->probeCount = param_4;
-  param_6->lightgridOverrideProbeCount = 0;
-  param_6->writeLightgridOverride[0] = 0;
-  param_6->writeLightgridOverride[1] = 0;
-  param_6->writeLightgridOverride[2] = 0;
+  frameData->probeCount = visibleProbeInstanceCount;
+  frameData->lightgridOverrideProbeCount = 0;
+  frameData->writeLightgridOverride[0] = 0;
+  frameData->writeLightgridOverride[1] = 0;
+  frameData->writeLightgridOverride[2] = 0;
   local_108 = 0;
-  if (param_4 != 0) {
-    auVar30 = ZEXT464(0x3f800000);
+  if (visibleProbeInstanceCount != 0) {
+    auVar29 = ZEXT464(0x3f800000);
     local_104 = 1;
+    uVar14 = uVar13;
     uVar15 = uVar13;
-    uVar16 = uVar13;
     do {
-      pGVar10 = R_ReflectionProbe_GetInstance(param_5->isWorldInstance,param_5->probeInstanceIndex);
+      pGVar10 = R_ReflectionProbe_GetInstance
+                          (visibleProbeInstances->isWorldInstance,
+                           visibleProbeInstances->probeInstanceIndex);
       if ((pGVar10->flags & 4) != 0) {
-        param_6->writeLightgridOverride[uVar13 >> 5] =
-             param_6->writeLightgridOverride[uVar13 >> 5] | local_104;
-        param_6->lightgridOverrideProbeCount = param_6->lightgridOverrideProbeCount + 1;
+        frameData->writeLightgridOverride[uVar13 >> 5] =
+             frameData->writeLightgridOverride[uVar13 >> 5] | local_104;
+        frameData->lightgridOverrideProbeCount = frameData->lightgridOverrideProbeCount + 1;
       }
-      pGVar2 = param_6->writeProbeInstanceData;
-      *(float *)((longlong)&pGVar2->probePosition + uVar16) =
-           (pGVar10->probePosition).v[0] - (param_3->camera).origin.v[0];
-      *(float *)((longlong)&pGVar2->probePosition + uVar16 + 4) =
-           (pGVar10->probePosition).v[1] - (param_3->camera).origin.v[1];
-      *(float *)((longlong)&pGVar2->probePosition + uVar16 + 8) =
-           (pGVar10->probePosition).v[2] - (param_3->camera).origin.v[2];
+      pGVar2 = frameData->writeProbeInstanceData;
+      *(float *)((longlong)&pGVar2->probePosition + uVar15) =
+           (pGVar10->probePosition).v[0] - (viewParams->camera).origin.v[0];
+      *(float *)((longlong)&pGVar2->probePosition + uVar15 + 4) =
+           (pGVar10->probePosition).v[1] - (viewParams->camera).origin.v[1];
+      *(float *)((longlong)&pGVar2->probePosition + uVar15 + 8) =
+           (pGVar10->probePosition).v[2] - (viewParams->camera).origin.v[2];
       if ((pGVar10->flags & 1) != 0) {
-        *(undefined4 *)((longlong)&pGVar2->probePosition + uVar16) = 0xffffffff;
+        *(undefined4 *)((longlong)&pGVar2->probePosition + uVar15) = 0xffffffff;
       }
       uVar9 = pGVar10->probeImageIndex;
       bVar7 = R_ReflectionProbe_IsFrameCacheEnabled();
       uVar8 = uVar9;
       if (bVar7) {
-        uVar8 = param_7->visibleInstanceToCacheSlot[0];
+        uVar8 = remap->visibleInstanceToCacheSlot[0];
       }
       uVar9 = (g_worldDraw->reflectionProbeData).reflectionProbes[uVar9].probeRelightingIndex;
-      auVar17 = auVar30._0_16_;
+      auVar16 = auVar29._0_16_;
       if (uVar9 != 0xffff) {
-        auVar17 = ZEXT416((uint)(g_worldDraw->reflectionProbeData).probeRelightingData[uVar9].
+        auVar16 = ZEXT416((uint)(g_worldDraw->reflectionProbeData).probeRelightingData[uVar9].
                                 relightingScale);
       }
-      auVar4 = vpcmpeqd_avx(ZEXT416(auVar17._0_4_ & 0x7f800000),ZEXT416(0x7f800000));
-      auVar17 = vblendvps_avx(auVar17,auVar30._0_16_,auVar4);
-      uVar9 = HalfFromFloat(auVar17._0_4_);
-      auVar24 = ZEXT464((uint)((pGVar10->volumeObb).halfSize.v[0] *
+      auVar4 = vpcmpeqd_avx(ZEXT416(auVar16._0_4_ & 0x7f800000),ZEXT416(0x7f800000));
+      auVar16 = vblendvps_avx(auVar16,auVar29._0_16_,auVar4);
+      uVar9 = HalfFromFloat(auVar16._0_4_);
+      auVar23 = ZEXT464((uint)((pGVar10->volumeObb).halfSize.v[0] *
                               (r_reflectionProbeVolumeScale->current).value));
-      auVar26 = ZEXT464((uint)((pGVar10->volumeObb).halfSize.v[1] *
+      auVar25 = ZEXT464((uint)((pGVar10->volumeObb).halfSize.v[1] *
                               *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 4)));
-      auVar28 = ZEXT464((uint)((pGVar10->volumeObb).halfSize.v[2] *
+      auVar27 = ZEXT464((uint)((pGVar10->volumeObb).halfSize.v[2] *
                               *(float *)((longlong)&r_reflectionProbeVolumeScale->current + 8)));
-      *(uint *)((longlong)&pGVar2->probeImageIndexScale + uVar16) = CONCAT22(uVar9,uVar8);
-      fVar29 = auVar30._0_4_;
-      *(float *)((longlong)&pGVar2->rcpFeather + uVar16) = fVar29 / (pGVar10->feather).v[0];
-      *(float *)((longlong)&pGVar2->rcpFeather + uVar16 + 4) = fVar29 / (pGVar10->feather).v[1];
-      *(float *)((longlong)&pGVar2->rcpFeather + uVar16 + 8) = fVar29 / (pGVar10->feather).v[2];
-      *(float *)((longlong)&pGVar2->probeRotation + uVar16) = (pGVar10->probeRotation).v[0];
-      *(float *)((longlong)&pGVar2->probeRotation + uVar16 + 4) = (pGVar10->probeRotation).v[1];
-      *(float *)((longlong)&pGVar2->probeRotation + uVar16 + 8) = (pGVar10->probeRotation).v[2];
-      *(float *)((longlong)&pGVar2->probeRotation + uVar16 + 0xc) = (pGVar10->probeRotation).v[3];
+      *(uint *)((longlong)&pGVar2->probeImageIndexScale + uVar15) = CONCAT22(uVar9,uVar8);
+      fVar28 = auVar29._0_4_;
+      *(float *)((longlong)&pGVar2->rcpFeather + uVar15) = fVar28 / (pGVar10->feather).v[0];
+      *(float *)((longlong)&pGVar2->rcpFeather + uVar15 + 4) = fVar28 / (pGVar10->feather).v[1];
+      *(float *)((longlong)&pGVar2->rcpFeather + uVar15 + 8) = fVar28 / (pGVar10->feather).v[2];
+      *(float *)((longlong)&pGVar2->probeRotation + uVar15) = (pGVar10->probeRotation).v[0];
+      *(float *)((longlong)&pGVar2->probeRotation + uVar15 + 4) = (pGVar10->probeRotation).v[1];
+      *(float *)((longlong)&pGVar2->probeRotation + uVar15 + 8) = (pGVar10->probeRotation).v[2];
+      *(float *)((longlong)&pGVar2->probeRotation + uVar15 + 0xc) = (pGVar10->probeRotation).v[3];
       pdVar5 = r_reflectionProbeExpandProjectionOverride;
-      fVar29 = (pGVar10->expandProjectionNeg).v[0];
-      fVar21 = (pGVar10->expandProjectionNeg).v[1];
-      fVar22 = (pGVar10->expandProjectionNeg).v[2];
-      fVar18 = (pGVar10->expandProjectionPos).v[0];
-      fVar19 = (pGVar10->expandProjectionPos).v[1];
-      fVar20 = (pGVar10->expandProjectionPos).v[2];
+      fVar28 = (pGVar10->expandProjectionNeg).v[0];
+      fVar20 = (pGVar10->expandProjectionNeg).v[1];
+      fVar21 = (pGVar10->expandProjectionNeg).v[2];
+      fVar17 = (pGVar10->expandProjectionPos).v[0];
+      fVar18 = (pGVar10->expandProjectionPos).v[1];
+      fVar19 = (pGVar10->expandProjectionPos).v[2];
       if (r_reflectionProbeExpandProjectionOverride == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x26c,
@@ -4459,9 +4497,9 @@ R_ReflectionProbe_BuildInstanceDataFromInstanceList
       }
       Dvar_CheckFrontendServerThread(r_reflectionProbeExpandProjectionOverride);
       pdVar6 = r_reflectionProbeExpandProjectionNeg;
-      fVar27 = auVar28._0_4_;
-      fVar25 = auVar26._0_4_;
-      fVar23 = auVar24._0_4_;
+      fVar26 = auVar27._0_4_;
+      fVar24 = auVar25._0_4_;
+      fVar22 = auVar23._0_4_;
       if ((pdVar5->current).enabled != false) {
         if (r_reflectionProbeExpandProjectionNeg == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4471,9 +4509,9 @@ R_ReflectionProbe_BuildInstanceDataFromInstanceList
         }
         Dvar_CheckFrontendServerThread(r_reflectionProbeExpandProjectionNeg);
         pdVar5 = r_reflectionProbeExpandProjectionPos;
-        fVar29 = (pdVar6->current).value;
-        fVar21 = *(float *)((longlong)&pdVar6->current + 4);
-        fVar22 = *(float *)((longlong)&pdVar6->current + 8);
+        fVar28 = (pdVar6->current).value;
+        fVar20 = *(float *)((longlong)&pdVar6->current + 4);
+        fVar21 = *(float *)((longlong)&pdVar6->current + 8);
         if (r_reflectionProbeExpandProjectionPos == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x296,
@@ -4481,64 +4519,65 @@ R_ReflectionProbe_BuildInstanceDataFromInstanceList
           ;
         }
         Dvar_CheckFrontendServerThread(r_reflectionProbeExpandProjectionPos);
-        fVar27 = auVar28._0_4_;
-        fVar25 = auVar26._0_4_;
-        fVar23 = auVar24._0_4_;
-        fVar18 = (pdVar5->current).value;
-        fVar19 = *(float *)((longlong)&pdVar5->current + 4);
-        fVar20 = *(float *)((longlong)&pdVar5->current + 8);
+        fVar26 = auVar27._0_4_;
+        fVar24 = auVar25._0_4_;
+        fVar22 = auVar23._0_4_;
+        fVar17 = (pdVar5->current).value;
+        fVar18 = *(float *)((longlong)&pdVar5->current + 4);
+        fVar19 = *(float *)((longlong)&pdVar5->current + 8);
       }
-      param_7 = (GfxReflectionProbeRemapState *)(param_7->visibleInstanceToCacheSlot + 1);
-      *(float *)((longlong)&pGVar2->projectionExtentsX + uVar16) = -fVar23 - fVar29;
-      *(float *)((longlong)&pGVar2->projectionExtentsX + uVar16 + 4) = fVar23 + fVar18;
-      *(float *)((longlong)&pGVar2->projectionExtentsY + uVar16) = -fVar25 - fVar21;
-      *(float *)((longlong)&pGVar2->projectionExtentsY + uVar16 + 4) = fVar25 + fVar19;
-      *(float *)((longlong)&pGVar2->projectionExtentsZ + uVar16) = -fVar27 - fVar22;
-      *(float *)((longlong)&pGVar2->projectionExtentsZ + uVar16 + 4) = fVar20 + fVar27;
-      uVar16 = uVar16 + 0x44;
-      pGVar3 = param_6->writeProbeObbData;
+      remap = (GfxReflectionProbeRemapState *)(remap->visibleInstanceToCacheSlot + 1);
+      *(float *)((longlong)&pGVar2->projectionExtentsX + uVar15) = -fVar22 - fVar28;
+      *(float *)((longlong)&pGVar2->projectionExtentsX + uVar15 + 4) = fVar22 + fVar17;
+      *(float *)((longlong)&pGVar2->projectionExtentsY + uVar15) = -fVar24 - fVar20;
+      *(float *)((longlong)&pGVar2->projectionExtentsY + uVar15 + 4) = fVar24 + fVar18;
+      *(float *)((longlong)&pGVar2->projectionExtentsZ + uVar15) = -fVar26 - fVar21;
+      *(float *)((longlong)&pGVar2->projectionExtentsZ + uVar15 + 4) = fVar19 + fVar26;
+      uVar15 = uVar15 + 0x44;
+      pGVar3 = frameData->writeProbeObbData;
       local_108 = local_108 + 1;
       uVar13 = (ulonglong)local_108;
       local_104 = local_104 << 1 | (uint)((int)local_104 < 0);
-      *(float *)((longlong)&pGVar3->center + uVar15) = (pGVar10->volumeObb).center.v[0];
-      *(float *)((longlong)&pGVar3->center + uVar15 + 4) = (pGVar10->volumeObb).center.v[1];
-      *(float *)((longlong)&pGVar3->center + uVar15 + 8) = (pGVar10->volumeObb).center.v[2];
-      *(float *)((longlong)&pGVar3->xAxis + uVar15) = (pGVar10->volumeObb).xAxis.v[0];
-      *(float *)((longlong)&pGVar3->xAxis + uVar15 + 4) = (pGVar10->volumeObb).xAxis.v[1];
-      *(float *)((longlong)&pGVar3->xAxis + uVar15 + 8) = (pGVar10->volumeObb).xAxis.v[2];
-      *(float *)((longlong)&pGVar3->yAxis + uVar15) = (pGVar10->volumeObb).yAxis.v[0];
-      *(float *)((longlong)&pGVar3->yAxis + uVar15 + 4) = (pGVar10->volumeObb).yAxis.v[1];
-      *(float *)((longlong)&pGVar3->yAxis + uVar15 + 8) = (pGVar10->volumeObb).yAxis.v[2];
-      *(float *)((longlong)&pGVar3->zAxis + uVar15) = (pGVar10->volumeObb).zAxis.v[0];
-      *(float *)((longlong)&pGVar3->zAxis + uVar15 + 4) = (pGVar10->volumeObb).zAxis.v[1];
-      *(float *)((longlong)&pGVar3->zAxis + uVar15 + 8) = (pGVar10->volumeObb).zAxis.v[2];
-      param_5 = param_5 + 1;
-      *(float *)((longlong)&pGVar3->halfSize + uVar15) = fVar23;
-      *(float *)((longlong)&pGVar3->halfSize + uVar15 + 4) = fVar25;
-      *(float *)((longlong)&pGVar3->halfSize + uVar15 + 8) = fVar27;
-      uVar15 = uVar15 + 0x3c;
-    } while (local_108 < param_4);
+      *(float *)((longlong)&pGVar3->center + uVar14) = (pGVar10->volumeObb).center.v[0];
+      *(float *)((longlong)&pGVar3->center + uVar14 + 4) = (pGVar10->volumeObb).center.v[1];
+      *(float *)((longlong)&pGVar3->center + uVar14 + 8) = (pGVar10->volumeObb).center.v[2];
+      *(float *)((longlong)&pGVar3->xAxis + uVar14) = (pGVar10->volumeObb).xAxis.v[0];
+      *(float *)((longlong)&pGVar3->xAxis + uVar14 + 4) = (pGVar10->volumeObb).xAxis.v[1];
+      *(float *)((longlong)&pGVar3->xAxis + uVar14 + 8) = (pGVar10->volumeObb).xAxis.v[2];
+      *(float *)((longlong)&pGVar3->yAxis + uVar14) = (pGVar10->volumeObb).yAxis.v[0];
+      *(float *)((longlong)&pGVar3->yAxis + uVar14 + 4) = (pGVar10->volumeObb).yAxis.v[1];
+      *(float *)((longlong)&pGVar3->yAxis + uVar14 + 8) = (pGVar10->volumeObb).yAxis.v[2];
+      *(float *)((longlong)&pGVar3->zAxis + uVar14) = (pGVar10->volumeObb).zAxis.v[0];
+      *(float *)((longlong)&pGVar3->zAxis + uVar14 + 4) = (pGVar10->volumeObb).zAxis.v[1];
+      *(float *)((longlong)&pGVar3->zAxis + uVar14 + 8) = (pGVar10->volumeObb).zAxis.v[2];
+      visibleProbeInstances = visibleProbeInstances + 1;
+      *(float *)((longlong)&pGVar3->halfSize + uVar14) = fVar22;
+      *(float *)((longlong)&pGVar3->halfSize + uVar14 + 4) = fVar24;
+      *(float *)((longlong)&pGVar3->halfSize + uVar14 + 8) = fVar26;
+      uVar14 = uVar14 + 0x3c;
+    } while (local_108 < visibleProbeInstanceCount);
   }
-  ppuVar1 = &param_6->writeZBinData;
-  puVar14 = *ppuVar1;
+  ppuVar1 = &frameData->writeZBinData;
+  zBin = *ppuVar1;
   if ((r_reflectionProbeUsePrebin->current).enabled != false) {
     R_FrustumGridClustering_PrebinOBBs
-              (param_1,param_6->writeProbeObbData,param_4,param_6->writePrebinData,puVar14);
+              (viewInfo,frameData->writeProbeObbData,visibleProbeInstanceCount,
+               frameData->writePrebinData,zBin);
     return;
   }
-  if ((puVar14 <= ppuVar1) && (ppuVar1 <= puVar14 + 0x1fff)) {
+  if ((zBin <= ppuVar1) && (ppuVar1 <= zBin + 0x1fff)) {
     lVar11 = 0x2000;
     lVar12 = 0;
     do {
-      *(uint *)(lVar12 + (longlong)*ppuVar1) = param_4;
+      *(uint *)(lVar12 + (longlong)*ppuVar1) = visibleProbeInstanceCount;
       lVar11 = lVar11 + -1;
       lVar12 = lVar12 + 4;
     } while (lVar11 != 0);
     return;
   }
   for (lVar12 = 0x2000; lVar12 != 0; lVar12 = lVar12 + -1) {
-    *puVar14 = param_4;
-    puVar14 = puVar14 + 1;
+    *zBin = visibleProbeInstanceCount;
+    zBin = zBin + 1;
   }
   return;
 }
@@ -4553,15 +4592,19 @@ R_ReflectionProbe_BuildInstanceDataFromInstanceList
 
 bool __cdecl
 R_ReflectionProbe_IsProbeStreamedIn
-          (GfxWorldReflectionProbeData *param_1,ushort param_2,ushort param_3)
+          (GfxWorldReflectionProbeData *reflectionProbeData,ushort zoneIndex,ushort bucketProbeIndex
+          )
 
 {
   bool bVar1;
   
-  if (param_2 == 0xfff) {
-    bVar1 = R_Texture_IsStreamedId(param_1->reflectionProbeImages_octahedron[param_3]->textureId);
+  if (zoneIndex == 0xfff) {
+    bVar1 = R_Texture_IsStreamedId
+                      (reflectionProbeData->reflectionProbeImages_octahedron[bucketProbeIndex]->
+                       textureId);
     if (bVar1) {
-      bVar1 = Stream_CheckImage(param_1->reflectionProbeImages_octahedron[param_3],HIGHEST);
+      bVar1 = Stream_CheckImage(reflectionProbeData->reflectionProbeImages_octahedron
+                                [bucketProbeIndex],HIGHEST);
       if (!bVar1) {
         R_WarnOncePerFrame(R_WARN_REFLECTION_PROBE_FALLBACK_TEXTURE);
         return false;
@@ -4590,9 +4633,11 @@ R_ReflectionProbe_IsProbeStreamedIn
 
 uint __cdecl
 R_ReflectionProbe_ProcessProbe
-          (uint param_1,bool param_2,uint param_3,GfxWorldReflectionProbeData *param_4,
-          vec3_t *param_5,uint param_6,uint *param_7,ReflectionProbeProcessViewInstanceInfo *param_8
-          ,GfxReflectionProbeStats *param_9)
+          (uint frameIndex,bool isWorldInstance,uint reflectionProbeInstanceIndex,
+          GfxWorldReflectionProbeData *reflectionProbeData,vec3_t *cameraAxis,
+          uint maxVisibleInstances,uint *iovisibleProbeInstanceCount,
+          ReflectionProbeProcessViewInstanceInfo *outVisibleProbeInstances,
+          GfxReflectionProbeStats *stats)
 
 {
   ReflectionProbeProcessViewInstanceInfo *pRVar1;
@@ -4614,40 +4659,40 @@ R_ReflectionProbe_ProcessProbe
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pGVar8 = R_ReflectionProbe_GetInstance(param_2,param_3);
+  pGVar8 = R_ReflectionProbe_GetInstance(isWorldInstance,reflectionProbeInstanceIndex);
   if (((((char)pGVar8->flags < '\0') ||
        (fVar14 = 0.0,
        (r_reflectionProbeVolumeScale->current).value * (pGVar8->volumeObb).halfSize.v[0] <= 0.0)) ||
       (((r_reflectionProbeLODMask->current).unsignedInt >> (pGVar8->lodLevel & 0x1f) & 1) == 0)) ||
      (uVar10 = (g_worldDraw->reflectionProbeData).reflectionProbes[pGVar8->probeImageIndex].
                probeImageIndirection,
-     bVar7 = R_ReflectionProbe_IsProbeStreamedIn(param_4,(ushort)(uVar10 >> 0x14),(ushort)uVar10),
-     !bVar7)) {
+     bVar7 = R_ReflectionProbe_IsProbeStreamedIn
+                       (reflectionProbeData,(ushort)(uVar10 >> 0x14),(ushort)uVar10), !bVar7)) {
     return 0;
   }
   local_68.v[0] = fVar14;
   local_68.v[1] = fVar14;
   local_68.v[2] = fVar14;
-  fVar14 = R_ReflectionProbe_GetObbDepth(&pGVar8->volumeObb,&local_68,param_5);
-  uVar10 = *param_7;
+  fVar14 = R_ReflectionProbe_GetObbDepth(&pGVar8->volumeObb,&local_68,cameraAxis);
+  uVar10 = *iovisibleProbeInstanceCount;
   uVar11 = (ulonglong)(int)uVar10;
   bVar2 = pGVar8->lodLevel;
   if (1 < (int)uVar10) {
-    pfVar12 = &param_8[uVar11 - 1].probeInstanceDepth;
+    pfVar12 = &outVisibleProbeInstances[uVar11 - 1].probeInstanceDepth;
     uVar13 = uVar10;
     do {
       uVar13 = uVar13 - 1;
       uVar10 = (uint)uVar11;
       if ((bVar2 <= *(uchar *)((longlong)pfVar12 + -3)) &&
          ((*(uchar *)((longlong)pfVar12 + -3) != bVar2 || (*pfVar12 <= fVar14)))) break;
-      if ((int)uVar10 < (int)param_6) {
-        pRVar9 = param_8 + (int)uVar13;
+      if ((int)uVar10 < (int)maxVisibleInstances) {
+        pRVar9 = outVisibleProbeInstances + (int)uVar13;
         bVar7 = pRVar9->isWorldInstance;
         uVar5 = pRVar9->levelOfDetail;
         uVar6 = *(undefined2 *)&pRVar9->field_0x6;
         fVar3 = pRVar9->probeInstanceDepth;
         fVar4 = pRVar9->priority;
-        pRVar1 = param_8 + (int)uVar10;
+        pRVar1 = outVisibleProbeInstances + (int)uVar10;
         pRVar1->probeInstanceIndex = pRVar9->probeInstanceIndex;
         pRVar1->isWorldInstance = bVar7;
         pRVar1->levelOfDetail = uVar5;
@@ -4660,18 +4705,18 @@ R_ReflectionProbe_ProcessProbe
       pfVar12 = pfVar12 + -4;
     } while (1 < (int)uVar10);
   }
-  if ((int)uVar10 < (int)param_6) {
-    param_8[(int)uVar10].probeInstanceDepth = fVar14;
-    param_8[(int)uVar10].probeInstanceIndex = param_3;
-    param_8[(int)uVar10].levelOfDetail = bVar2;
-    param_8[(int)uVar10].isWorldInstance = param_2;
-    param_8[(int)uVar10].priority = pGVar8->priority;
+  if ((int)uVar10 < (int)maxVisibleInstances) {
+    outVisibleProbeInstances[(int)uVar10].probeInstanceDepth = fVar14;
+    outVisibleProbeInstances[(int)uVar10].probeInstanceIndex = reflectionProbeInstanceIndex;
+    outVisibleProbeInstances[(int)uVar10].levelOfDetail = bVar2;
+    outVisibleProbeInstances[(int)uVar10].isWorldInstance = isWorldInstance;
+    outVisibleProbeInstances[(int)uVar10].priority = pGVar8->priority;
   }
-  if (*param_7 < param_6) {
-    *param_7 = *param_7 + 1;
+  if (*iovisibleProbeInstanceCount < maxVisibleInstances) {
+    *iovisibleProbeInstanceCount = *iovisibleProbeInstanceCount + 1;
   }
   if (bVar2 < 3) {
-    param_9->perLodCount[bVar2] = param_9->perLodCount[bVar2] + 1;
+    stats->perLodCount[bVar2] = stats->perLodCount[bVar2] + 1;
     return 1;
   }
                     /* WARNING: Subroutine does not return */
@@ -4711,8 +4756,10 @@ R_ReflectionProbe_ProcessProbe
 
 void __cdecl
 R_ReflectionProbe_UpdateCacheInternal<85,151>
-          (GfxReflectionProbeLRUCache<85,151> *param_1,GfxBackEndData *param_2,uint param_3,
-          ReflectionProbeProcessViewInstanceInfo *param_4,GfxReflectionProbeRemapState *param_5)
+          (GfxReflectionProbeLRUCache<85,151> *frameCache,GfxBackEndData *backEndData,
+          uint visibleProbeInstanceCount,
+          ReflectionProbeProcessViewInstanceInfo *visibleProbeInstances,
+          GfxReflectionProbeRemapState *remap)
 
 {
   HashMapCell *pHVar1;
@@ -4731,40 +4778,42 @@ R_ReflectionProbe_UpdateCacheInternal<85,151>
   bool bVar14;
   ulonglong local_res10;
   
-  uVar7 = (ulonglong)param_2->reflectionProbeFrameIndex;
+  uVar7 = (ulonglong)backEndData->reflectionProbeFrameIndex;
   s_gfxReflectionProbeStaticData.transientStreaming.frameCopyQueue[uVar7].requestCount = 0;
-  if (param_3 != 0) {
-    local_res10 = (ulonglong)param_3;
+  if (visibleProbeInstanceCount != 0) {
+    local_res10 = (ulonglong)visibleProbeInstanceCount;
     do {
-      pGVar8 = R_ReflectionProbe_GetInstance(param_4->isWorldInstance,param_4->probeInstanceIndex);
+      pGVar8 = R_ReflectionProbe_GetInstance
+                         (visibleProbeInstances->isWorldInstance,
+                          visibleProbeInstances->probeInstanceIndex);
       uVar5 = pGVar8->probeImageIndex;
-      pHVar9 = GfxReflectionProbeLRUCache<85,151>::HashMapFind(param_1,uVar5);
+      pHVar9 = GfxReflectionProbeLRUCache<85,151>::HashMapFind(frameCache,uVar5);
       if (pHVar9 == (HashMapCell *)0x0) {
-        uVar12 = (ulonglong)param_1->listNodes[0x56].prev;
-        pLVar2 = param_1->listNodes + uVar12;
-        uVar6 = param_1->cacheCount;
-        param_1->listNodes[pLVar2->prev].next = param_1->listNodes[uVar12].next;
+        uVar12 = (ulonglong)frameCache->listNodes[0x56].prev;
+        pLVar2 = frameCache->listNodes + uVar12;
+        uVar6 = frameCache->cacheCount;
+        frameCache->listNodes[pLVar2->prev].next = frameCache->listNodes[uVar12].next;
         if (uVar6 == 0x55) {
-          param_1->listNodes[pLVar2->next].prev = pLVar2->prev;
+          frameCache->listNodes[pLVar2->next].prev = pLVar2->prev;
           uVar6 = pLVar2->mapProbeIndex;
-          if (param_1->cacheCount == 0) {
+          if (frameCache->cacheCount == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                ,0x12d,ASSERT_TYPE_ASSERT,"(!CacheEmpty())","%s");
           }
-          pHVar9 = GfxReflectionProbeLRUCache<85,151>::HashMapFind(param_1,uVar6);
+          pHVar9 = GfxReflectionProbeLRUCache<85,151>::HashMapFind(frameCache,uVar6);
           if (pHVar9->key != uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                ,0x12f,ASSERT_TYPE_ASSERT,"(cell->key == key)","%s");
           }
-          pHVar13 = param_1->hashMapCells;
-          if (pHVar9 != param_1->hashMapCells + 0x96) {
+          pHVar13 = frameCache->hashMapCells;
+          if (pHVar9 != frameCache->hashMapCells + 0x96) {
             pHVar13 = pHVar9 + 1;
           }
           uVar6 = pHVar13->key;
           while (uVar6 != 0xffff) {
-            pHVar1 = param_1->hashMapCells + (int)((uint)uVar6 + (uVar6 / 0x97) * -0x97);
+            pHVar1 = frameCache->hashMapCells + (int)((uint)uVar6 + (uVar6 / 0x97) * -0x97);
             lVar11 = (longlong)pHVar9 - (longlong)pHVar1;
             if (pHVar9 < pHVar1) {
               lVar11 = lVar11 + 0x25c;
@@ -4777,9 +4826,9 @@ R_ReflectionProbe_UpdateCacheInternal<85,151>
               *pHVar9 = *pHVar13;
               pHVar9 = pHVar13;
             }
-            bVar14 = pHVar13 != param_1->hashMapCells + 0x96;
+            bVar14 = pHVar13 != frameCache->hashMapCells + 0x96;
             pHVar1 = pHVar13 + 1;
-            pHVar13 = param_1->hashMapCells;
+            pHVar13 = frameCache->hashMapCells;
             if (bVar14) {
               pHVar13 = pHVar1;
             }
@@ -4787,26 +4836,26 @@ R_ReflectionProbe_UpdateCacheInternal<85,151>
           }
           pHVar9->key = 0xffff;
           pHVar9->value = 0xffff;
-          param_1->cacheCount = param_1->cacheCount - 1;
+          frameCache->cacheCount = frameCache->cacheCount - 1;
           pLVar2->mapProbeIndex = uVar5;
           uVar6 = truncate_cast<unsigned_short,__int64>(uVar12);
-          GfxReflectionProbeLRUCache<85,151>::HashMapInsert(param_1,uVar5,uVar6);
+          GfxReflectionProbeLRUCache<85,151>::HashMapInsert(frameCache,uVar5,uVar6);
           uVar5 = truncate_cast<unsigned_short,__int64>(uVar12);
-          pLVar2->next = param_1->listNodes[0].next;
+          pLVar2->next = frameCache->listNodes[0].next;
           pLVar2->prev = 0;
-          param_1->listNodes[param_1->listNodes[0].next].prev = uVar5;
-          param_1->listNodes[0].next = uVar5;
+          frameCache->listNodes[frameCache->listNodes[0].next].prev = uVar5;
+          frameCache->listNodes[0].next = uVar5;
         }
         else {
-          param_1->listNodes[pLVar2->next].prev = pLVar2->prev;
+          frameCache->listNodes[pLVar2->next].prev = pLVar2->prev;
           pLVar2->mapProbeIndex = uVar5;
           uVar6 = truncate_cast<unsigned_short,__int64>(uVar12);
-          pLVar2->next = param_1->listNodes[0].next;
+          pLVar2->next = frameCache->listNodes[0].next;
           pLVar2->prev = 0;
-          param_1->listNodes[param_1->listNodes[0].next].prev = uVar6;
-          param_1->listNodes[0].next = uVar6;
+          frameCache->listNodes[frameCache->listNodes[0].next].prev = uVar6;
+          frameCache->listNodes[0].next = uVar6;
           uVar6 = truncate_cast<unsigned_short,__int64>(uVar12);
-          GfxReflectionProbeLRUCache<85,151>::HashMapInsert(param_1,uVar5,uVar6);
+          GfxReflectionProbeLRUCache<85,151>::HashMapInsert(frameCache,uVar5,uVar6);
         }
         uVar5 = pLVar2->cacheSlotIndex;
         if (0x5f < s_gfxReflectionProbeStaticData.transientStreaming.frameCopyQueue[uVar7].
@@ -4827,24 +4876,26 @@ R_ReflectionProbe_UpdateCacheInternal<85,151>
       }
       else {
         uVar12 = (ulonglong)pHVar9->value;
-        param_1->listNodes[param_1->listNodes[uVar12].prev].next = param_1->listNodes[uVar12].next;
-        param_1->listNodes[param_1->listNodes[uVar12].next].prev = param_1->listNodes[uVar12].prev;
-        if (param_1->listNodes[uVar12].mapProbeIndex != uVar5) {
+        frameCache->listNodes[frameCache->listNodes[uVar12].prev].next =
+             frameCache->listNodes[uVar12].next;
+        frameCache->listNodes[frameCache->listNodes[uVar12].next].prev =
+             frameCache->listNodes[uVar12].prev;
+        if (frameCache->listNodes[uVar12].mapProbeIndex != uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                              ,0x18c,ASSERT_TYPE_ASSERT,"(node->mapProbeIndex == mapProbeIndex)","%s"
                             );
         }
         uVar5 = truncate_cast<unsigned_short,__int64>(uVar12);
-        param_1->listNodes[uVar12].next = param_1->listNodes[0].next;
-        param_1->listNodes[uVar12].prev = 0;
-        param_1->listNodes[param_1->listNodes[0].next].prev = uVar5;
-        param_1->listNodes[0].next = uVar5;
-        uVar5 = param_1->listNodes[uVar12].cacheSlotIndex;
+        frameCache->listNodes[uVar12].next = frameCache->listNodes[0].next;
+        frameCache->listNodes[uVar12].prev = 0;
+        frameCache->listNodes[frameCache->listNodes[0].next].prev = uVar5;
+        frameCache->listNodes[0].next = uVar5;
+        uVar5 = frameCache->listNodes[uVar12].cacheSlotIndex;
       }
-      param_4 = param_4 + 1;
-      param_5->visibleInstanceToCacheSlot[0] = uVar5;
-      param_5 = (GfxReflectionProbeRemapState *)(param_5->visibleInstanceToCacheSlot + 1);
+      visibleProbeInstances = visibleProbeInstances + 1;
+      remap->visibleInstanceToCacheSlot[0] = uVar5;
+      remap = (GfxReflectionProbeRemapState *)(remap->visibleInstanceToCacheSlot + 1);
       local_res10 = local_res10 - 1;
     } while (local_res10 != 0);
   }
@@ -4879,8 +4930,10 @@ R_ReflectionProbe_UpdateCacheInternal<85,151>
 
 void __cdecl
 R_ReflectionProbe_UpdateCacheInternal<128,211>
-          (GfxReflectionProbeLRUCache<128,211> *param_1,GfxBackEndData *param_2,uint param_3,
-          ReflectionProbeProcessViewInstanceInfo *param_4,GfxReflectionProbeRemapState *param_5)
+          (GfxReflectionProbeLRUCache<128,211> *frameCache,GfxBackEndData *backEndData,
+          uint visibleProbeInstanceCount,
+          ReflectionProbeProcessViewInstanceInfo *visibleProbeInstances,
+          GfxReflectionProbeRemapState *remap)
 
 {
   ListNode *pLVar1;
@@ -4895,43 +4948,45 @@ R_ReflectionProbe_UpdateCacheInternal<128,211>
   ulonglong uVar10;
   ulonglong local_res10;
   
-  uVar7 = (ulonglong)param_2->reflectionProbeFrameIndex;
+  uVar7 = (ulonglong)backEndData->reflectionProbeFrameIndex;
   s_gfxReflectionProbeStaticData.transientStreaming.frameCopyQueue[uVar7].requestCount = 0;
-  if (param_3 != 0) {
-    local_res10 = (ulonglong)param_3;
+  if (visibleProbeInstanceCount != 0) {
+    local_res10 = (ulonglong)visibleProbeInstanceCount;
     do {
-      pGVar8 = R_ReflectionProbe_GetInstance(param_4->isWorldInstance,param_4->probeInstanceIndex);
+      pGVar8 = R_ReflectionProbe_GetInstance
+                         (visibleProbeInstances->isWorldInstance,
+                          visibleProbeInstances->probeInstanceIndex);
       uVar4 = pGVar8->probeImageIndex;
-      pHVar9 = GfxReflectionProbeLRUCache<128,211>::HashMapFind(param_1,uVar4);
+      pHVar9 = GfxReflectionProbeLRUCache<128,211>::HashMapFind(frameCache,uVar4);
       if (pHVar9 == (HashMapCell *)0x0) {
-        uVar6 = param_1->listNodes[0x81].prev;
+        uVar6 = frameCache->listNodes[0x81].prev;
         uVar10 = (ulonglong)uVar6;
-        uVar5 = param_1->cacheCount;
-        pLVar1 = param_1->listNodes + uVar10;
-        param_1->listNodes[pLVar1->prev].next = pLVar1->next;
+        uVar5 = frameCache->cacheCount;
+        pLVar1 = frameCache->listNodes + uVar10;
+        frameCache->listNodes[pLVar1->prev].next = pLVar1->next;
         if (uVar5 == 0x80) {
-          param_1->listNodes[pLVar1->next].prev = pLVar1->prev;
-          GfxReflectionProbeLRUCache<128,211>::HashMapErase(param_1,pLVar1->mapProbeIndex);
+          frameCache->listNodes[pLVar1->next].prev = pLVar1->prev;
+          GfxReflectionProbeLRUCache<128,211>::HashMapErase(frameCache,pLVar1->mapProbeIndex);
           pLVar1->mapProbeIndex = uVar4;
           uVar5 = truncate_cast<unsigned_short,__int64>(uVar10);
-          GfxReflectionProbeLRUCache<128,211>::HashMapInsert(param_1,uVar4,uVar5);
+          GfxReflectionProbeLRUCache<128,211>::HashMapInsert(frameCache,uVar4,uVar5);
           uVar4 = truncate_cast<unsigned_short,__int64>((ulonglong)uVar6);
-          pLVar1->next = param_1->listNodes[0].next;
+          pLVar1->next = frameCache->listNodes[0].next;
           pLVar1->prev = 0;
-          param_1->listNodes[param_1->listNodes[0].next].prev = uVar4;
-          param_1->listNodes[0].next = uVar4;
+          frameCache->listNodes[frameCache->listNodes[0].next].prev = uVar4;
+          frameCache->listNodes[0].next = uVar4;
         }
         else {
-          param_1->listNodes[pLVar1->next].prev = pLVar1->prev;
+          frameCache->listNodes[pLVar1->next].prev = pLVar1->prev;
           pLVar1->mapProbeIndex = uVar4;
           uVar5 = truncate_cast<unsigned_short,__int64>(uVar10);
-          uVar6 = param_1->listNodes[0].next;
+          uVar6 = frameCache->listNodes[0].next;
           pLVar1->prev = 0;
           pLVar1->next = uVar6;
-          param_1->listNodes[param_1->listNodes[0].next].prev = uVar5;
-          param_1->listNodes[0].next = uVar5;
+          frameCache->listNodes[frameCache->listNodes[0].next].prev = uVar5;
+          frameCache->listNodes[0].next = uVar5;
           uVar6 = truncate_cast<unsigned_short,__int64>(uVar10);
-          GfxReflectionProbeLRUCache<128,211>::HashMapInsert(param_1,uVar4,uVar6);
+          GfxReflectionProbeLRUCache<128,211>::HashMapInsert(frameCache,uVar4,uVar6);
         }
         uVar4 = pLVar1->cacheSlotIndex;
         if (0x5f < s_gfxReflectionProbeStaticData.transientStreaming.frameCopyQueue[uVar7].
@@ -4952,24 +5007,26 @@ R_ReflectionProbe_UpdateCacheInternal<128,211>
       }
       else {
         uVar10 = (ulonglong)pHVar9->value;
-        param_1->listNodes[param_1->listNodes[uVar10].prev].next = param_1->listNodes[uVar10].next;
-        param_1->listNodes[param_1->listNodes[uVar10].next].prev = param_1->listNodes[uVar10].prev;
-        if (param_1->listNodes[uVar10].mapProbeIndex != uVar4) {
+        frameCache->listNodes[frameCache->listNodes[uVar10].prev].next =
+             frameCache->listNodes[uVar10].next;
+        frameCache->listNodes[frameCache->listNodes[uVar10].next].prev =
+             frameCache->listNodes[uVar10].prev;
+        if (frameCache->listNodes[uVar10].mapProbeIndex != uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                              ,0x18c,ASSERT_TYPE_ASSERT,"(node->mapProbeIndex == mapProbeIndex)","%s"
                             );
         }
         uVar4 = truncate_cast<unsigned_short,__int64>(uVar10);
-        param_1->listNodes[uVar10].next = param_1->listNodes[0].next;
-        param_1->listNodes[uVar10].prev = 0;
-        param_1->listNodes[param_1->listNodes[0].next].prev = uVar4;
-        param_1->listNodes[0].next = uVar4;
-        uVar4 = param_1->listNodes[uVar10].cacheSlotIndex;
+        frameCache->listNodes[uVar10].next = frameCache->listNodes[0].next;
+        frameCache->listNodes[uVar10].prev = 0;
+        frameCache->listNodes[frameCache->listNodes[0].next].prev = uVar4;
+        frameCache->listNodes[0].next = uVar4;
+        uVar4 = frameCache->listNodes[uVar10].cacheSlotIndex;
       }
-      param_5->visibleInstanceToCacheSlot[0] = uVar4;
-      param_4 = param_4 + 1;
-      param_5 = (GfxReflectionProbeRemapState *)((longlong)param_5 + 2);
+      remap->visibleInstanceToCacheSlot[0] = uVar4;
+      visibleProbeInstances = visibleProbeInstances + 1;
+      remap = (GfxReflectionProbeRemapState *)((longlong)remap + 2);
       local_res10 = local_res10 - 1;
     } while (local_res10 != 0);
   }
@@ -5023,35 +5080,36 @@ R_ReflectionProbe_UpdateCacheInternal<128,211>
 
 void __cdecl
 R_ReflectionProbe_BuildInstanceListForView
-          (vec3_t (*param_1) [8],vec3_t (*param_2) [5],vec3_t *param_3,GfxBackEndData *param_4,
-          uint param_5,uint *param_6,ReflectionProbeProcessViewInstanceInfo *param_7,
-          GfxReflectionProbeRemapState *param_8,bitarray<6528> *param_9)
+          (vec3_t (*frustumVertices) [8],vec3_t (*frustumAxes) [5],vec3_t *cameraAxis,
+          GfxBackEndData *backEndData,uint maxVisibleInstances,uint *outVisibleProbeInstanceCount,
+          ReflectionProbeProcessViewInstanceInfo *outVisibleProbeInstances,
+          GfxReflectionProbeRemapState *remap,bitarray<6528> *reflectionVisibleInstances)
 
 {
-  GfxReflectionProbeObb *pGVar1;
-  uchar *puVar2;
+  GfxReflectionProbeObb *obb;
+  uchar *puVar1;
+  ushort uVar2;
   ushort uVar3;
-  ushort uVar4;
-  GfxReflectionProbeTransientData *pGVar5;
-  uint *puVar6;
-  GfxReflectionProbeInstance *pGVar7;
-  GfxReflectionProbe *pGVar8;
-  dvar_t *pdVar9;
-  GfxWorldDraw *pGVar10;
-  bool bVar11;
-  uint *puVar12;
-  longlong lVar13;
+  GfxReflectionProbeTransientData *pGVar4;
+  uint *puVar5;
+  GfxReflectionProbeInstance *pGVar6;
+  GfxReflectionProbe *pGVar7;
+  dvar_t *pdVar8;
+  GfxWorldDraw *reflectionProbeData;
+  bool bVar9;
+  uint *puVar10;
+  longlong lVar11;
+  uint uVar12;
+  uint uVar13;
   uint uVar14;
-  uint uVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  ulonglong uVar18;
-  GfxReflectionProbeStats *pGVar19;
+  ulonglong uVar15;
+  ulonglong uVar16;
+  GfxReflectionProbeStats *stats;
+  uint uVar17;
+  GfxWorldDraw *reflectionProbeData_00;
+  ushort *puVar18;
+  ulonglong uVar19;
   uint uVar20;
-  GfxWorldDraw *pGVar21;
-  ushort *puVar22;
-  ulonglong uVar23;
-  uint uVar24;
   uint local_90;
   uint local_8c;
   GfxReflectionProbeStats *local_88;
@@ -5065,99 +5123,99 @@ R_ReflectionProbe_BuildInstanceListForView
   GfxWorldDraw *local_60;
   longlong local_58;
   
-  pGVar21 = g_worldDraw;
-  if (param_1 == (vec3_t (*) [8])0x0) {
+  reflectionProbeData_00 = g_worldDraw;
+  if (frustumVertices == (vec3_t (*) [8])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0xaed
                        ,ASSERT_TYPE_ASSERT,"(frustumVertices != 0)","%s");
   }
-  if (param_2 == (vec3_t (*) [5])0x0) {
+  if (frustumAxes == (vec3_t (*) [5])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0xaee
                        ,ASSERT_TYPE_ASSERT,"(frustumAxes != 0)","%s");
   }
-  if (param_7 == (ReflectionProbeProcessViewInstanceInfo *)0x0) {
+  if (outVisibleProbeInstances == (ReflectionProbeProcessViewInstanceInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0xaef
                        ,ASSERT_TYPE_ASSERT,"(outVisibleProbeInstances != 0)","%s");
   }
-  if (param_6 == (uint *)0x0) {
+  if (outVisibleProbeInstanceCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0xaf0
                        ,ASSERT_TYPE_ASSERT,"(outVisibleProbeInstanceCount != 0)","%s");
   }
-  if (param_5 == 0) {
+  if (maxVisibleInstances == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0xaf1
                        ,ASSERT_TYPE_ASSERT,"(maxVisibleInstances > 0)","%s");
   }
   local_60 = g_worldDraw;
-  uVar20 = (g_worldDraw->reflectionProbeData).reflectionProbeInstanceCount;
-  if (uVar20 == 0) {
-    *param_6 = 0;
+  uVar17 = (g_worldDraw->reflectionProbeData).reflectionProbeInstanceCount;
+  if (uVar17 == 0) {
+    *outVisibleProbeInstanceCount = 0;
   }
   else {
-    param_7->priority = -3.4028235e+38;
-    param_7->isWorldInstance = true;
-    param_7->levelOfDetail = '\x02';
-    lVar13 = 0xc;
-    param_7->probeInstanceDepth = -3.4028235e+38;
-    param_7->probeInstanceIndex = 0;
-    uVar16 = 1;
+    outVisibleProbeInstances->priority = -3.4028235e+38;
+    outVisibleProbeInstances->isWorldInstance = true;
+    outVisibleProbeInstances->levelOfDetail = '\x02';
+    lVar11 = 0xc;
+    outVisibleProbeInstances->probeInstanceDepth = -3.4028235e+38;
+    outVisibleProbeInstances->probeInstanceIndex = 0;
+    uVar14 = 1;
     local_8c = 1;
     local_90 = 1;
-    local_7c = param_4->reflectionProbeFrameIndex;
-    pGVar19 = s_gfxReflectionProbeStaticData.stats + local_7c;
-    pGVar19->shouldDrawTransientCount = 0;
-    pGVar19->maskedOutInstanceCount = 0;
+    local_7c = backEndData->reflectionProbeFrameIndex;
+    stats = s_gfxReflectionProbeStaticData.stats + local_7c;
+    stats->shouldDrawTransientCount = 0;
+    stats->maskedOutInstanceCount = 0;
     s_gfxReflectionProbeStaticData.stats[local_7c].frustumProbeInstanceCount = 0;
     s_gfxReflectionProbeStaticData.stats[local_7c].frustumRequestedProbeInstanceCount = 0;
     s_gfxReflectionProbeStaticData.stats[local_7c].perLodCount[0] = 0;
     s_gfxReflectionProbeStaticData.stats[local_7c].perLodCount[1] = 0;
     s_gfxReflectionProbeStaticData.stats[local_7c].perLodCount[2] = 0;
-    puVar6 = param_9->array;
+    puVar5 = reflectionVisibleInstances->array;
     do {
-      puVar12 = puVar6;
-      puVar12[0] = 0;
-      puVar12[1] = 0;
-      puVar12[2] = 0;
-      puVar12[3] = 0;
-      puVar12[4] = 0;
-      puVar12[5] = 0;
-      puVar6 = puVar12 + 0x10;
-      puVar12[6] = 0;
-      puVar12[7] = 0;
-      puVar12[8] = 0;
-      puVar12[9] = 0;
-      puVar12[10] = 0;
-      puVar12[0xb] = 0;
-      puVar12[0xc] = 0;
-      puVar12[0xd] = 0;
-      puVar12[0xe] = 0;
-      puVar12[0xf] = 0;
-      lVar13 = lVar13 + -1;
-    } while (lVar13 != 0);
-    puVar6[0] = 0;
-    puVar6[1] = 0;
-    puVar12[0x12] = 0;
-    puVar12[0x13] = 0;
-    puVar12[0x14] = 0;
-    puVar12[0x15] = 0;
-    puVar12[0x16] = 0;
-    puVar12[0x17] = 0;
-    puVar12[0x18] = 0;
-    puVar12[0x19] = 0;
-    puVar12[0x1a] = 0;
-    puVar12[0x1b] = 0;
-    local_88 = pGVar19;
-    local_70 = uVar20;
+      puVar10 = puVar5;
+      puVar10[0] = 0;
+      puVar10[1] = 0;
+      puVar10[2] = 0;
+      puVar10[3] = 0;
+      puVar10[4] = 0;
+      puVar10[5] = 0;
+      puVar5 = puVar10 + 0x10;
+      puVar10[6] = 0;
+      puVar10[7] = 0;
+      puVar10[8] = 0;
+      puVar10[9] = 0;
+      puVar10[10] = 0;
+      puVar10[0xb] = 0;
+      puVar10[0xc] = 0;
+      puVar10[0xd] = 0;
+      puVar10[0xe] = 0;
+      puVar10[0xf] = 0;
+      lVar11 = lVar11 + -1;
+    } while (lVar11 != 0);
+    puVar5[0] = 0;
+    puVar5[1] = 0;
+    puVar10[0x12] = 0;
+    puVar10[0x13] = 0;
+    puVar10[0x14] = 0;
+    puVar10[0x15] = 0;
+    puVar10[0x16] = 0;
+    puVar10[0x17] = 0;
+    puVar10[0x18] = 0;
+    puVar10[0x19] = 0;
+    puVar10[0x1a] = 0;
+    puVar10[0x1b] = 0;
+    local_88 = stats;
+    local_70 = uVar17;
     if ((((g_worldDraw->reflectionProbeData).reflectionProbeImages != (GfxImage **)0x0) ||
         ((g_worldDraw->reflectionProbeData).reflectionProbeImages_octahedron != (GfxImage **)0x0))
-       || ((pGVar5 = g_worldDraw->transientZones[0]->reflectionProbes,
-           pGVar5 != (GfxReflectionProbeTransientData *)0x0 && (pGVar5->exclusiveProbeCount != 0))))
+       || ((pGVar4 = g_worldDraw->transientZones[0]->reflectionProbes,
+           pGVar4 != (GfxReflectionProbeTransientData *)0x0 && (pGVar4->exclusiveProbeCount != 0))))
     {
-      uVar14 = (param_4->transientDrawContext).zoneCount + 0x1f;
-      local_6c = uVar14 >> 5;
+      uVar12 = (backEndData->transientDrawContext).zoneCount + 0x1f;
+      local_6c = uVar12 >> 5;
       if (0x30 < local_6c) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",
@@ -5166,67 +5224,67 @@ R_ReflectionProbe_BuildInstanceListForView
                            "( numWords ) = %u");
       }
       local_74 = 0;
-      if (uVar14 >> 5 != 0) {
-        local_68 = &param_4->transientVisibility;
-        lVar13 = -(longlong)param_4;
-        local_58 = lVar13 + 0x152e3a8f0;
+      if (uVar12 >> 5 != 0) {
+        local_68 = &backEndData->transientVisibility;
+        lVar11 = -(longlong)backEndData;
+        local_58 = lVar11 + 0x152e3a8f0;
         do {
-          pGVar19->shouldDrawTransientCount = POPCOUNT(local_68->array[0]);
-          uVar14 = local_68->array[0];
+          stats->shouldDrawTransientCount = POPCOUNT(local_68->array[0]);
+          uVar12 = local_68->array[0];
           local_80 = local_74 * 0x20;
-          uVar24 = *(uint *)(lVar13 + 0x152cd0bf4 + (longlong)local_68) ^ uVar14;
-          if (uVar24 != 0) {
+          uVar20 = *(uint *)(lVar11 + 0x152cd0bf4 + (longlong)local_68) ^ uVar12;
+          if (uVar20 != 0) {
             do {
-              uVar14 = LZCOUNT(uVar24);
-              if (0x1f < uVar14) {
+              uVar12 = LZCOUNT(uVar20);
+              if (0x1f < uVar12) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",
                                    0x68,ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                                    "count doesn\'t index 32\n\t%i not in [0, %i)");
               }
-              uVar15 = uVar14 + local_80;
-              uVar24 = uVar24 & ~(0x80000000U >> ((byte)uVar14 & 0x1f));
-              pGVar5 = (param_4->transientDrawContext).reflectionProbes[uVar15];
-              local_78 = uVar24;
-              if (pGVar5 != (GfxReflectionProbeTransientData *)0x0) {
-                uVar3 = pGVar5->reflectionProbeInstanceCount;
-                puVar22 = pGVar5->reflectionProbeInstances;
-                if (0x5ff < uVar15) {
+              uVar13 = uVar12 + local_80;
+              uVar20 = uVar20 & ~(0x80000000U >> ((byte)uVar12 & 0x1f));
+              pGVar4 = (backEndData->transientDrawContext).reflectionProbes[uVar13];
+              local_78 = uVar20;
+              if (pGVar4 != (GfxReflectionProbeTransientData *)0x0) {
+                uVar2 = pGVar4->reflectionProbeInstanceCount;
+                puVar18 = pGVar4->reflectionProbeInstances;
+                if (0x5ff < uVar13) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x101,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "pos < impl()->getBitCount()\n\t%i, %i");
                 }
-                uVar14 = 0x80000000 >> ((byte)uVar15 & 0x1f);
+                uVar12 = 0x80000000 >> ((byte)uVar13 & 0x1f);
                 if ((s_gfxReflectionProbeStaticData.transientStreaming.transientZones.array
-                     [uVar15 >> 5] & uVar14) == 0) {
-                  if (0x5ff < uVar15) {
+                     [uVar13 >> 5] & uVar12) == 0) {
+                  if (0x5ff < uVar13) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                        0x101,ASSERT_TYPE_ASSERT,
                                        "( pos ) < ( impl()->getBitCount() )",
                                        "pos < impl()->getBitCount()\n\t%i, %i");
                   }
-                  if (((param_4->transientVisibility).array[uVar15 >> 5] & uVar14) == 0) {
+                  if (((backEndData->transientVisibility).array[uVar13 >> 5] & uVar12) == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                        ,0xb44,ASSERT_TYPE_ASSERT,
                                        "(backEndData->transientVisibility.testBit( transientZoneIndex ))"
                                        ,"%s");
                   }
-                  if (uVar3 != 0) {
-                    uVar18 = (ulonglong)uVar3;
+                  if (uVar2 != 0) {
+                    uVar16 = (ulonglong)uVar2;
                     do {
-                      uVar3 = *puVar22;
+                      uVar2 = *puVar18;
                       if (s_gfxReflectionProbeStaticData.transientStreaming.
-                          reflectionProbeInstanceRefCount[uVar3] == 0xff) {
+                          reflectionProbeInstanceRefCount[uVar2] == 0xff) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                            ,0xb49,ASSERT_TYPE_ASSERT,
                                            "(probeRefCounts[probeInstanceIndex] < 255)","%s");
                       }
-                      if ((pGVar21->reflectionProbeData).reflectionProbeInstanceCount <= (uint)uVar3
-                         ) {
+                      if ((reflectionProbeData_00->reflectionProbeData).reflectionProbeInstanceCount
+                          <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                            ,0xb4a,ASSERT_TYPE_ASSERT,
@@ -5235,37 +5293,37 @@ R_ReflectionProbe_BuildInstanceListForView
                                            "probeInstanceIndex doesn\'t index reflectionProbeData->reflectionProbeInstanceCount\n\t%i not in [0, %i)"
                                           );
                       }
-                      puVar2 = s_gfxReflectionProbeStaticData.transientStreaming.
-                               reflectionProbeInstanceRefCount + uVar3;
-                      *puVar2 = *puVar2 + '\x01';
-                      if (0x197f < uVar3) {
+                      puVar1 = s_gfxReflectionProbeStaticData.transientStreaming.
+                               reflectionProbeInstanceRefCount + uVar2;
+                      *puVar1 = *puVar1 + '\x01';
+                      if (0x197f < uVar2) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h"
                                            ,0x107,ASSERT_TYPE_ASSERT,
                                            "( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u"
                                           );
                       }
-                      puVar22 = puVar22 + 1;
-                      puVar6 = s_gfxReflectionProbeStaticData.transientStreaming.
-                               reflectionProbeInstanceMask.array + (uVar3 >> 5);
-                      *puVar6 = *puVar6 | 0x80000000U >> ((byte)uVar3 & 0x1f);
-                      uVar18 = uVar18 - 1;
-                    } while (uVar18 != 0);
+                      puVar18 = puVar18 + 1;
+                      puVar5 = s_gfxReflectionProbeStaticData.transientStreaming.
+                               reflectionProbeInstanceMask.array + (uVar2 >> 5);
+                      *puVar5 = *puVar5 | 0x80000000U >> ((byte)uVar2 & 0x1f);
+                      uVar16 = uVar16 - 1;
+                    } while (uVar16 != 0);
                   }
                 }
-                else if (uVar3 != 0) {
-                  uVar18 = (ulonglong)uVar3;
+                else if (uVar2 != 0) {
+                  uVar16 = (ulonglong)uVar2;
                   do {
-                    uVar3 = *puVar22;
+                    uVar2 = *puVar18;
                     if (s_gfxReflectionProbeStaticData.transientStreaming.
-                        reflectionProbeInstanceRefCount[uVar3] == '\0') {
+                        reflectionProbeInstanceRefCount[uVar2] == '\0') {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                          ,0xb38,ASSERT_TYPE_ASSERT,
                                          "(probeRefCounts[probeInstanceIndex] > 0)","%s");
                     }
-                    if ((pGVar21->reflectionProbeData).reflectionProbeInstanceCount <= (uint)uVar3)
-                    {
+                    if ((reflectionProbeData_00->reflectionProbeData).reflectionProbeInstanceCount
+                        <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                          ,0xb39,ASSERT_TYPE_ASSERT,
@@ -5274,31 +5332,31 @@ R_ReflectionProbe_BuildInstanceListForView
                                          "probeInstanceIndex doesn\'t index reflectionProbeData->reflectionProbeInstanceCount\n\t%i not in [0, %i)"
                                         );
                     }
-                    puVar2 = s_gfxReflectionProbeStaticData.transientStreaming.
-                             reflectionProbeInstanceRefCount + uVar3;
-                    *puVar2 = *puVar2 + 0xff;
-                    if (*puVar2 == '\0') {
-                      if (0x197f < uVar3) {
+                    puVar1 = s_gfxReflectionProbeStaticData.transientStreaming.
+                             reflectionProbeInstanceRefCount + uVar2;
+                    *puVar1 = *puVar1 + 0xff;
+                    if (*puVar1 == '\0') {
+                      if (0x197f < uVar2) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h"
                                            ,0x122,ASSERT_TYPE_ASSERT,
                                            "( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u"
                                           );
                       }
-                      puVar6 = s_gfxReflectionProbeStaticData.transientStreaming.
-                               reflectionProbeInstanceMask.array + (uVar3 >> 5);
-                      *puVar6 = *puVar6 & ~(0x80000000U >> ((byte)uVar3 & 0x1f));
+                      puVar5 = s_gfxReflectionProbeStaticData.transientStreaming.
+                               reflectionProbeInstanceMask.array + (uVar2 >> 5);
+                      *puVar5 = *puVar5 & ~(0x80000000U >> ((byte)uVar2 & 0x1f));
                     }
-                    puVar22 = puVar22 + 1;
-                    uVar18 = uVar18 - 1;
-                  } while (uVar18 != 0);
+                    puVar18 = puVar18 + 1;
+                    uVar16 = uVar16 - 1;
+                  } while (uVar16 != 0);
                 }
               }
-            } while (uVar24 != 0);
-            uVar14 = local_68->array[0];
+            } while (uVar20 != 0);
+            uVar12 = local_68->array[0];
           }
           local_74 = local_74 + 1;
-          *(uint *)(lVar13 + 0x152cd0bf4 + (longlong)local_68) = uVar14;
+          *(uint *)(lVar11 + 0x152cd0bf4 + (longlong)local_68) = uVar12;
           local_68 = (bitarray<1536> *)(local_68->array + 1);
         } while (local_74 < local_6c);
       }
@@ -5306,158 +5364,164 @@ R_ReflectionProbe_BuildInstanceListForView
            s_gfxReflectionProbeStaticData.transientStreaming.reflectionProbeInstanceMask.array[0] &
            0x7fffffff;
     }
-    pdVar9 = r_reflectionProbeUseUmbra;
-    uVar18 = 0;
+    pdVar8 = r_reflectionProbeUseUmbra;
+    uVar16 = 0;
     if (r_reflectionProbeUseUmbra == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x26c,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(r_reflectionProbeUseUmbra);
-    pGVar10 = local_60;
-    uVar14 = 0;
-    if ((pdVar9->current).enabled == false) {
-      if (uVar20 < 2) {
-        uVar14 = 1;
+    reflectionProbeData = local_60;
+    uVar12 = 0;
+    if ((pdVar8->current).enabled == false) {
+      if (uVar17 < 2) {
+        uVar12 = 1;
       }
       else {
-        lVar13 = 0x90;
-        uVar23 = 1;
+        lVar11 = 0x90;
+        uVar19 = 1;
         do {
-          if (0x197f < uVar16) {
+          if (0x197f < uVar14) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          uVar20 = 0x80000000 >> ((byte)uVar16 & 0x1f);
+          uVar17 = 0x80000000 >> ((byte)uVar14 & 0x1f);
           if ((s_gfxReflectionProbeStaticData.transientStreaming.reflectionProbeInstanceMask.array
-               [uVar23 >> 5] & uVar20) == 0) {
-            pGVar19->maskedOutInstanceCount = pGVar19->maskedOutInstanceCount + 1;
+               [uVar19 >> 5] & uVar17) == 0) {
+            stats->maskedOutInstanceCount = stats->maskedOutInstanceCount + 1;
           }
           else {
-            if (0x197f < uVar16) {
+            if (0x197f < uVar14) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            param_9->array[uVar23 >> 5] = param_9->array[uVar23 >> 5] | uVar20;
-            pGVar7 = (pGVar21->reflectionProbeData).reflectionProbeInstances;
-            if (((&pGVar7->flags)[lVar13] & 2) == 0) {
-              pGVar1 = (GfxReflectionProbeObb *)((longlong)&(pGVar7->volumeObb).center + lVar13);
-              uVar17 = uVar18;
+            reflectionVisibleInstances->array[uVar19 >> 5] =
+                 reflectionVisibleInstances->array[uVar19 >> 5] | uVar17;
+            pGVar6 = (reflectionProbeData_00->reflectionProbeData).reflectionProbeInstances;
+            if (((&pGVar6->flags)[lVar11] & 2) == 0) {
+              obb = (GfxReflectionProbeObb *)((longlong)&(pGVar6->volumeObb).center + lVar11);
+              uVar15 = uVar16;
               do {
-                bVar11 = R_AreFrustumObbProjectedIntervalsDisjoint<1>
-                                   (pGVar1,param_1,*param_2 + uVar17);
-                if (bVar11) goto LAB_14230b5af;
-                uVar20 = (int)uVar17 + 1;
-                uVar17 = (ulonglong)uVar20;
-              } while (uVar20 < 5);
-              bVar11 = R_AreFrustumObbProjectedIntervalsDisjoint<1>(pGVar1,param_1,&pGVar1->xAxis);
-              if ((((((!bVar11) &&
-                     (bVar11 = R_AreFrustumObbProjectedIntervalsDisjoint<1>
-                                         (pGVar1,param_1,&pGVar1->yAxis), !bVar11)) &&
-                    (bVar11 = R_AreFrustumObbProjectedIntervalsDisjoint<1>
-                                        (pGVar1,param_1,&pGVar1->zAxis), !bVar11)) &&
-                   ((bVar11 = R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
-                                        (pGVar1,param_1,*param_1,*param_1 + 4), !bVar11 &&
-                    (bVar11 = R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
-                                        (pGVar1,param_1,*param_1 + 1,*param_1 + 5), !bVar11)))) &&
-                  ((bVar11 = R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
-                                       (pGVar1,param_1,*param_1 + 2,*param_1 + 6),
-                   pGVar19 = local_88, !bVar11 &&
-                   ((bVar11 = R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
-                                        (pGVar1,param_1,*param_1 + 3,*param_1 + 7),
-                    pGVar19 = local_88, !bVar11 &&
-                    (bVar11 = R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
-                                        (pGVar1,param_1,*param_1,*param_1 + 1), pGVar19 = local_88,
-                    !bVar11)))))) &&
-                 (bVar11 = R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
-                                     (pGVar1,param_1,*param_1,*param_1 + 2), pGVar19 = local_88,
-                 !bVar11)) {
-                uVar20 = R_ReflectionProbe_ProcessProbe
-                                   (local_7c,true,uVar16,&pGVar21->reflectionProbeData,param_3,
-                                    param_5,&local_8c,param_7,local_88);
-                local_90 = local_90 + uVar20;
+                bVar9 = R_AreFrustumObbProjectedIntervalsDisjoint<1>
+                                  (obb,frustumVertices,*frustumAxes + uVar15);
+                if (bVar9) goto LAB_14230b5af;
+                uVar17 = (int)uVar15 + 1;
+                uVar15 = (ulonglong)uVar17;
+              } while (uVar17 < 5);
+              bVar9 = R_AreFrustumObbProjectedIntervalsDisjoint<1>(obb,frustumVertices,&obb->xAxis);
+              if ((((((!bVar9) &&
+                     (bVar9 = R_AreFrustumObbProjectedIntervalsDisjoint<1>
+                                        (obb,frustumVertices,&obb->yAxis), !bVar9)) &&
+                    (bVar9 = R_AreFrustumObbProjectedIntervalsDisjoint<1>
+                                       (obb,frustumVertices,&obb->zAxis), !bVar9)) &&
+                   ((bVar9 = R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
+                                       (obb,frustumVertices,*frustumVertices,*frustumVertices + 4),
+                    !bVar9 && (bVar9 = R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
+                                                 (obb,frustumVertices,*frustumVertices + 1,
+                                                  *frustumVertices + 5), !bVar9)))) &&
+                  ((bVar9 = R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
+                                      (obb,frustumVertices,*frustumVertices + 2,*frustumVertices + 6
+                                      ), stats = local_88, !bVar9 &&
+                   ((bVar9 = R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
+                                       (obb,frustumVertices,*frustumVertices + 3,
+                                        *frustumVertices + 7), stats = local_88, !bVar9 &&
+                    (bVar9 = R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
+                                       (obb,frustumVertices,*frustumVertices,*frustumVertices + 1),
+                    stats = local_88, !bVar9)))))) &&
+                 (bVar9 = R_IsFrustumEdgeVsBoxAxesProjectionDisjoint<1>
+                                    (obb,frustumVertices,*frustumVertices,*frustumVertices + 2),
+                 stats = local_88, !bVar9)) {
+                uVar17 = R_ReflectionProbe_ProcessProbe
+                                   (local_7c,true,uVar14,
+                                    &reflectionProbeData_00->reflectionProbeData,cameraAxis,
+                                    maxVisibleInstances,&local_8c,outVisibleProbeInstances,local_88)
+                ;
+                local_90 = local_90 + uVar17;
               }
             }
           }
 LAB_14230b5af:
-          uVar16 = uVar16 + 1;
-          uVar23 = uVar23 + 1;
-          lVar13 = lVar13 + 0x90;
-          uVar14 = local_8c;
-        } while (uVar16 < local_70);
+          uVar14 = uVar14 + 1;
+          uVar19 = uVar19 + 1;
+          lVar11 = lVar11 + 0x90;
+          uVar12 = local_8c;
+        } while (uVar14 < local_70);
       }
     }
     else {
-      puVar6 = ((rgp.world)->dpvs).reflectionProbeVisData;
-      *puVar6 = *puVar6 & 0x7fffffff;
-      uVar20 = ((rgp.world)->dpvs).reflectionProbeVisDataCount;
-      puVar6 = ((rgp.world)->dpvs).reflectionProbeVisData;
-      if (uVar20 != 0) {
-        uVar14 = *puVar6;
+      puVar5 = ((rgp.world)->dpvs).reflectionProbeVisData;
+      *puVar5 = *puVar5 & 0x7fffffff;
+      uVar17 = ((rgp.world)->dpvs).reflectionProbeVisDataCount;
+      puVar5 = ((rgp.world)->dpvs).reflectionProbeVisData;
+      if (uVar17 != 0) {
+        uVar12 = *puVar5;
       }
       while( true ) {
-        while (uVar14 != 0) {
-          uVar24 = LZCOUNT(uVar14);
-          uVar16 = (int)uVar18 * 0x20 + uVar24;
-          if (0x1f < uVar24) {
+        while (uVar12 != 0) {
+          uVar20 = LZCOUNT(uVar12);
+          uVar14 = (int)uVar16 * 0x20 + uVar20;
+          if (0x1f < uVar20) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                                ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                                "count doesn\'t index 32\n\t%i not in [0, %i)");
           }
-          uVar24 = 0x80000000 >> ((byte)uVar24 & 0x1f);
-          if ((uVar14 & uVar24) == 0) {
+          uVar20 = 0x80000000 >> ((byte)uVar20 & 0x1f);
+          if ((uVar12 & uVar20) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_visdata_inline.h",
                                0x35,ASSERT_TYPE_ASSERT,"(visdata & bit)","%s");
           }
-          uVar14 = ~uVar24 & uVar14;
-          if (0x197f < uVar16) {
+          uVar12 = ~uVar20 & uVar12;
+          if (0x197f < uVar14) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          uVar24 = 0x80000000 >> ((byte)uVar16 & 0x1f);
+          uVar20 = 0x80000000 >> ((byte)uVar14 & 0x1f);
           if ((s_gfxReflectionProbeStaticData.transientStreaming.reflectionProbeInstanceMask.array
-               [uVar16 >> 5] & uVar24) == 0) {
+               [uVar14 >> 5] & uVar20) == 0) {
             local_88->maskedOutInstanceCount = local_88->maskedOutInstanceCount + 1;
-            pGVar19 = local_88;
+            stats = local_88;
           }
           else {
-            if (0x197f < uVar16) {
+            if (0x197f < uVar14) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            param_9->array[uVar16 >> 5] = param_9->array[uVar16 >> 5] | uVar24;
-            uVar16 = R_ReflectionProbe_ProcessProbe
-                               (local_7c,true,uVar16,&pGVar10->reflectionProbeData,param_3,param_5,
-                                &local_8c,param_7,local_88);
-            local_90 = local_90 + uVar16;
-            pGVar19 = local_88;
+            reflectionVisibleInstances->array[uVar14 >> 5] =
+                 reflectionVisibleInstances->array[uVar14 >> 5] | uVar20;
+            uVar14 = R_ReflectionProbe_ProcessProbe
+                               (local_7c,true,uVar14,&reflectionProbeData->reflectionProbeData,
+                                cameraAxis,maxVisibleInstances,&local_8c,outVisibleProbeInstances,
+                                local_88);
+            local_90 = local_90 + uVar14;
+            stats = local_88;
           }
         }
-        uVar16 = (int)uVar18 + 1;
-        uVar18 = (ulonglong)uVar16;
-        pGVar21 = local_60;
-        uVar14 = local_8c;
-        if (uVar20 <= uVar16) break;
-        uVar14 = puVar6[uVar18];
+        uVar14 = (int)uVar16 + 1;
+        uVar16 = (ulonglong)uVar14;
+        reflectionProbeData_00 = local_60;
+        uVar12 = local_8c;
+        if (uVar17 <= uVar14) break;
+        uVar12 = puVar5[uVar16];
       }
     }
-    uVar18 = 0;
+    uVar16 = 0;
     if (scene.sceneReflectionProbeInstanceCount != 0) {
       do {
-        bVar11 = R_ReflectionProbe_IsTransientStreamingEnabled();
-        uVar20 = (uint)uVar18;
-        if (bVar11) {
-          if (scene.sceneReflectionProbeInstanceCount <= uVar20) {
+        bVar9 = R_ReflectionProbe_IsTransientStreamingEnabled();
+        uVar17 = (uint)uVar16;
+        if (bVar9) {
+          if (scene.sceneReflectionProbeInstanceCount <= uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                ,0x51d,ASSERT_TYPE_ASSERT,
@@ -5466,63 +5530,65 @@ LAB_14230b5af:
                                "probeInstanceIndex doesn\'t index scene.sceneReflectionProbeInstanceCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar3 = scene.sceneReflectionProbeInstances[uVar18].reflectionProbeInstance.
+          uVar2 = scene.sceneReflectionProbeInstances[uVar16].reflectionProbeInstance.
                   probeImageIndex;
-          pGVar8 = (g_worldDraw->reflectionProbeData).reflectionProbes;
-          uVar18 = 0;
+          pGVar7 = (g_worldDraw->reflectionProbeData).reflectionProbes;
           uVar16 = 0;
-          if (pGVar8[uVar3].probeInstanceCount != 0) {
+          uVar14 = 0;
+          if (pGVar7[uVar2].probeInstanceCount != 0) {
             do {
-              uVar16 = (uint)uVar18;
-              uVar4 = pGVar8[uVar3].probeInstances[uVar18];
-              if (0x197f < uVar4) {
+              uVar14 = (uint)uVar16;
+              uVar3 = pGVar7[uVar2].probeInstances[uVar16];
+              if (0x197f < uVar3) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "pos < impl()->getBitCount()\n\t%i, %i");
               }
               if ((s_gfxReflectionProbeStaticData.transientStreaming.reflectionProbeInstanceMask.
-                   array[uVar4 >> 5] & 0x80000000U >> ((byte)uVar4 & 0x1f)) != 0) break;
-              uVar16 = uVar16 + 1;
-              uVar18 = (ulonglong)uVar16;
-            } while (uVar16 < pGVar8[uVar3].probeInstanceCount);
+                   array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar3 & 0x1f)) != 0) break;
+              uVar14 = uVar14 + 1;
+              uVar16 = (ulonglong)uVar14;
+            } while (uVar14 < pGVar7[uVar2].probeInstanceCount);
           }
-          pGVar19 = local_88;
-          if (uVar16 != pGVar8[uVar3].probeInstanceCount) goto LAB_14230b6f0;
+          stats = local_88;
+          if (uVar14 != pGVar7[uVar2].probeInstanceCount) goto LAB_14230b6f0;
           local_88->maskedOutInstanceCount = local_88->maskedOutInstanceCount + 1;
         }
         else {
 LAB_14230b6f0:
-          uVar16 = R_ReflectionProbe_ProcessProbe
-                             (local_7c,false,uVar20,&pGVar21->reflectionProbeData,param_3,param_5,
-                              &local_8c,param_7,pGVar19);
-          local_90 = local_90 + uVar16;
+          uVar14 = R_ReflectionProbe_ProcessProbe
+                             (local_7c,false,uVar17,&reflectionProbeData_00->reflectionProbeData,
+                              cameraAxis,maxVisibleInstances,&local_8c,outVisibleProbeInstances,
+                              stats);
+          local_90 = local_90 + uVar14;
         }
-        uVar18 = (ulonglong)(uVar20 + 1);
-        uVar14 = local_8c;
-      } while (uVar20 + 1 < scene.sceneReflectionProbeInstanceCount);
+        uVar16 = (ulonglong)(uVar17 + 1);
+        uVar12 = local_8c;
+      } while (uVar17 + 1 < scene.sceneReflectionProbeInstanceCount);
     }
-    if (param_5 < local_90) {
+    if (maxVisibleInstances < local_90) {
       R_WarnOncePerFrame(R_WARN_VISIBLE_REFLECTION_VOLUME_OVERFLOW);
     }
-    pGVar19->frustumRequestedProbeInstanceCount = local_90;
-    pGVar19->frustumProbeInstanceCount = uVar14;
-    qsort(param_7,(ulonglong)uVar14,0x10,R_ReflectionProbe_CompareProbeInstancePriority);
-    *param_6 = uVar14;
+    stats->frustumRequestedProbeInstanceCount = local_90;
+    stats->frustumProbeInstanceCount = uVar12;
+    qsort(outVisibleProbeInstances,(ulonglong)uVar12,0x10,
+          R_ReflectionProbe_CompareProbeInstancePriority);
+    *outVisibleProbeInstanceCount = uVar12;
     if ((((g_worldDraw->reflectionProbeData).reflectionProbeImages != (GfxImage **)0x0) ||
         ((g_worldDraw->reflectionProbeData).reflectionProbeImages_octahedron != (GfxImage **)0x0))
-       || ((pGVar5 = g_worldDraw->transientZones[0]->reflectionProbes,
-           pGVar5 != (GfxReflectionProbeTransientData *)0x0 && (pGVar5->exclusiveProbeCount != 0))))
+       || ((pGVar4 = g_worldDraw->transientZones[0]->reflectionProbes,
+           pGVar4 != (GfxReflectionProbeTransientData *)0x0 && (pGVar4->exclusiveProbeCount != 0))))
     {
       if (rg.useRProbeOctahedron == 0) {
         R_ReflectionProbe_UpdateCacheInternal<85,151>
-                  (&s_gfxReflectionProbeStaticData.transientStreaming.frameCache,param_4,uVar14,
-                   param_7,param_8);
+                  (&s_gfxReflectionProbeStaticData.transientStreaming.frameCache,backEndData,uVar12,
+                   outVisibleProbeInstances,remap);
       }
       else {
         R_ReflectionProbe_UpdateCacheInternal<128,211>
-                  (&s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron,param_4,
-                   uVar14,param_7,param_8);
+                  (&s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron,
+                   backEndData,uVar12,outVisibleProbeInstances,remap);
       }
     }
   }
@@ -5559,46 +5625,47 @@ LAB_14230b6f0:
 
 void __cdecl
 R_ExecuteReflectionProbeProcessViewComputeBuffer
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          GfxWrappedRWBuffer *param_4)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          GfxWrappedRWBuffer *probeClusterBuffer)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  uint uVar2;
-  uint uVar3;
+  GfxWrappedBuffer *buffer;
+  uint uVar1;
+  uint obbCount;
   
-  uVar2 = param_3->reflectionProbeFrameIndex;
-  uVar3 = s_gfxReflectionProbeStaticData.bufferArray[uVar2].probeCount;
-  if (uVar3 != 0) {
+  uVar1 = data->reflectionProbeFrameIndex;
+  obbCount = s_gfxReflectionProbeStaticData.bufferArray[uVar1].probeCount;
+  if (obbCount != 0) {
     R_UpdateGfxWrappedBuffer
-              (&s_gfxReflectionProbeStaticData.bufferArray[uVar2].probeInstanceBuffer,
-               s_gfxReflectionProbeStaticData.bufferArray[uVar2].writeProbeInstanceData,uVar3 * 0x44
-              );
+              (&s_gfxReflectionProbeStaticData.bufferArray[uVar1].probeInstanceBuffer,
+               s_gfxReflectionProbeStaticData.bufferArray[uVar1].writeProbeInstanceData,
+               obbCount * 0x44);
     R_UpdateGfxWrappedBuffer
-              (&s_gfxReflectionProbeStaticData.bufferArray[uVar2].probeObbBuffer,
-               s_gfxReflectionProbeStaticData.bufferArray[uVar2].writeProbeObbData,uVar3 * 0x3c);
+              (&s_gfxReflectionProbeStaticData.bufferArray[uVar1].probeObbBuffer,
+               s_gfxReflectionProbeStaticData.bufferArray[uVar1].writeProbeObbData,obbCount * 0x3c);
     R_UpdateGfxWrappedBuffer
-              (&s_gfxReflectionProbeStaticData.bufferArray[uVar2].lightgridOverrideBuffer,
-               s_gfxReflectionProbeStaticData.bufferArray[uVar2].writeLightgridOverride,0xc);
+              (&s_gfxReflectionProbeStaticData.bufferArray[uVar1].lightgridOverrideBuffer,
+               s_gfxReflectionProbeStaticData.bufferArray[uVar1].writeLightgridOverride,0xc);
     R_UpdateGfxWrappedBuffer
-              (&s_gfxReflectionProbeStaticData.bufferArray[uVar2].probeZBinBuffer,
-               s_gfxReflectionProbeStaticData.bufferArray[uVar2].writeZBinData,0x8000);
+              (&s_gfxReflectionProbeStaticData.bufferArray[uVar1].probeZBinBuffer,
+               s_gfxReflectionProbeStaticData.bufferArray[uVar1].writeZBinData,0x8000);
     if ((r_reflectionProbeUsePrebin->current).enabled == false) {
       R_FrustumGridClustering_ClusterOBBs
-                (param_1,param_2,param_3,
-                 &s_gfxReflectionProbeStaticData.bufferArray[uVar2].probeObbBuffer,param_4,uVar3,
-                 false);
+                (computeState,viewInfo,data,
+                 &s_gfxReflectionProbeStaticData.bufferArray[uVar1].probeObbBuffer,
+                 probeClusterBuffer,obbCount,false);
     }
     else {
-      pGVar1 = &s_gfxReflectionProbeStaticData.bufferArray[uVar2].probePrebinBuffer;
+      buffer = &s_gfxReflectionProbeStaticData.bufferArray[uVar1].probePrebinBuffer;
       R_UpdateGfxWrappedBuffer
-                (pGVar1,s_gfxReflectionProbeStaticData.bufferArray[uVar2].writePrebinData,
-                 ((param_2->frustumGrid).clusterCountY + 0x20 + (param_2->frustumGrid).clusterCountX
-                 ) * (int)((ulonglong)uVar3 + 0x1f >> 5) * 4);
+                (buffer,s_gfxReflectionProbeStaticData.bufferArray[uVar1].writePrebinData,
+                 ((viewInfo->frustumGrid).clusterCountY + 0x20 +
+                 (viewInfo->frustumGrid).clusterCountX) * (int)((ulonglong)obbCount + 0x1f >> 5) * 4
+                );
       R_FrustumGridClustering_ClusterOBBs_Prebinned
-                (param_1,param_2,param_3,
-                 &s_gfxReflectionProbeStaticData.bufferArray[uVar2].probeObbBuffer,pGVar1,param_4,
-                 uVar3,false);
+                (computeState,viewInfo,data,
+                 &s_gfxReflectionProbeStaticData.bufferArray[uVar1].probeObbBuffer,buffer,
+                 probeClusterBuffer,obbCount,false);
     }
   }
   return;
@@ -5635,52 +5702,53 @@ R_ExecuteReflectionProbeProcessViewComputeBuffer
 
 void __cdecl
 RB_ReflectionProbe_ProcessView
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  uint uVar2;
-  uint uVar3;
+  GfxWrappedBuffer *buffer;
+  uint uVar1;
+  uint obbCount;
   
-  R_LockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"reflection probe process view");
-  uVar2 = param_3->reflectionProbeFrameIndex;
-  uVar3 = s_gfxReflectionProbeStaticData.bufferArray[uVar2].probeCount;
-  if (uVar3 != 0) {
+  R_LockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
+  R_ProfBeginNamedEvent((CmdBufState *)computeState,"reflection probe process view");
+  uVar1 = data->reflectionProbeFrameIndex;
+  obbCount = s_gfxReflectionProbeStaticData.bufferArray[uVar1].probeCount;
+  if (obbCount != 0) {
     R_UpdateGfxWrappedBuffer
-              (&s_gfxReflectionProbeStaticData.bufferArray[uVar2].probeInstanceBuffer,
-               s_gfxReflectionProbeStaticData.bufferArray[uVar2].writeProbeInstanceData,uVar3 * 0x44
-              );
+              (&s_gfxReflectionProbeStaticData.bufferArray[uVar1].probeInstanceBuffer,
+               s_gfxReflectionProbeStaticData.bufferArray[uVar1].writeProbeInstanceData,
+               obbCount * 0x44);
     R_UpdateGfxWrappedBuffer
-              (&s_gfxReflectionProbeStaticData.bufferArray[uVar2].probeObbBuffer,
-               s_gfxReflectionProbeStaticData.bufferArray[uVar2].writeProbeObbData,uVar3 * 0x3c);
+              (&s_gfxReflectionProbeStaticData.bufferArray[uVar1].probeObbBuffer,
+               s_gfxReflectionProbeStaticData.bufferArray[uVar1].writeProbeObbData,obbCount * 0x3c);
     R_UpdateGfxWrappedBuffer
-              (&s_gfxReflectionProbeStaticData.bufferArray[uVar2].lightgridOverrideBuffer,
-               s_gfxReflectionProbeStaticData.bufferArray[uVar2].writeLightgridOverride,0xc);
+              (&s_gfxReflectionProbeStaticData.bufferArray[uVar1].lightgridOverrideBuffer,
+               s_gfxReflectionProbeStaticData.bufferArray[uVar1].writeLightgridOverride,0xc);
     R_UpdateGfxWrappedBuffer
-              (&s_gfxReflectionProbeStaticData.bufferArray[uVar2].probeZBinBuffer,
-               s_gfxReflectionProbeStaticData.bufferArray[uVar2].writeZBinData,0x8000);
+              (&s_gfxReflectionProbeStaticData.bufferArray[uVar1].probeZBinBuffer,
+               s_gfxReflectionProbeStaticData.bufferArray[uVar1].writeZBinData,0x8000);
     if ((r_reflectionProbeUsePrebin->current).enabled == false) {
       R_FrustumGridClustering_ClusterOBBs
-                (param_1,param_2,param_3,
-                 &s_gfxReflectionProbeStaticData.bufferArray[uVar2].probeObbBuffer,
-                 &s_gfxReflectionProbeStaticData.probeClusterBuffer,uVar3,false);
+                (computeState,viewInfo,data,
+                 &s_gfxReflectionProbeStaticData.bufferArray[uVar1].probeObbBuffer,
+                 &s_gfxReflectionProbeStaticData.probeClusterBuffer,obbCount,false);
     }
     else {
-      pGVar1 = &s_gfxReflectionProbeStaticData.bufferArray[uVar2].probePrebinBuffer;
+      buffer = &s_gfxReflectionProbeStaticData.bufferArray[uVar1].probePrebinBuffer;
       R_UpdateGfxWrappedBuffer
-                (pGVar1,s_gfxReflectionProbeStaticData.bufferArray[uVar2].writePrebinData,
-                 ((param_2->frustumGrid).clusterCountY + 0x20 + (param_2->frustumGrid).clusterCountX
-                 ) * (int)((ulonglong)uVar3 + 0x1f >> 5) * 4);
+                (buffer,s_gfxReflectionProbeStaticData.bufferArray[uVar1].writePrebinData,
+                 ((viewInfo->frustumGrid).clusterCountY + 0x20 +
+                 (viewInfo->frustumGrid).clusterCountX) * (int)((ulonglong)obbCount + 0x1f >> 5) * 4
+                );
       R_FrustumGridClustering_ClusterOBBs_Prebinned
-                (param_1,param_2,param_3,
-                 &s_gfxReflectionProbeStaticData.bufferArray[uVar2].probeObbBuffer,pGVar1,
-                 &s_gfxReflectionProbeStaticData.probeClusterBuffer,uVar3,false);
+                (computeState,viewInfo,data,
+                 &s_gfxReflectionProbeStaticData.bufferArray[uVar1].probeObbBuffer,buffer,
+                 &s_gfxReflectionProbeStaticData.probeClusterBuffer,obbCount,false);
     }
   }
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
-  R_ReflectionProbe_CopyProbesToFrameCache(param_1,param_3);
-  R_UnlockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+  R_ProfEndNamedEvent((CmdBufState *)computeState);
+  R_ReflectionProbe_CopyProbesToFrameCache(computeState,data);
+  R_UnlockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
   return;
 }
 
@@ -5744,28 +5812,28 @@ RB_ReflectionProbe_ProcessView
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_ReflectionProbe_ProcessView(void *param_1)
+void __cdecl R_ReflectionProbe_ProcessView(void *cmd)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
-  GfxBackEndData *pGVar3;
-  GfxReflectionProbeTransientData *pGVar4;
-  undefined8 uVar5;
-  dvar_t *pdVar6;
+  GfxBackEndData *backEndData;
+  GfxReflectionProbeTransientData *pGVar3;
+  undefined8 uVar4;
+  dvar_t *pdVar5;
+  bool bVar6;
   bool bVar7;
-  bool bVar8;
-  ushort uVar9;
-  ThreadContext TVar10;
-  void *pvVar11;
-  GfxReflectionProbeInstance *pGVar12;
+  ushort probeCacheSlot;
+  ThreadContext threadContext;
+  void *pvVar8;
+  GfxReflectionProbeInstance *pGVar9;
+  uint uVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  GfxViewInfo *viewInfo;
   uint uVar13;
+  GfxReflectionProbeFrameData *frameData;
   uint uVar14;
-  ulonglong uVar15;
-  GfxViewInfo *pGVar16;
-  uint uVar17;
-  GfxReflectionProbeFrameData *pGVar18;
-  uint uVar19;
   undefined1 auStackY_b68 [32];
   uint local_b14;
   GfxViewInfo *local_b10;
@@ -5790,8 +5858,8 @@ void __cdecl R_ReflectionProbe_ProcessView(void *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b68;
-  pvVar11 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar11 + 0x2ec8);
+  pvVar8 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar8 + 0x2ec8);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -5801,9 +5869,9 @@ void __cdecl R_ReflectionProbe_ProcessView(void *param_1)
                        "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  uVar14 = *puVar1;
-  *puVar1 = uVar14 + 1;
-  if (2 < uVar14 + 1) {
+  uVar11 = *puVar1;
+  *puVar1 = uVar11 + 1;
+  if (2 < uVar11 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -5812,8 +5880,8 @@ void __cdecl R_ReflectionProbe_ProcessView(void *param_1)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar11 + 0x828);
-  if (*puVar2 < (longlong)pvVar11 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
+  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -5827,172 +5895,172 @@ void __cdecl R_ReflectionProbe_ProcessView(void *param_1)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar11 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar5 = rdtsc();
-  *(int *)((longlong)pvVar11 + (longlong)(int)*puVar1 * 4 + 0x2ed0) = (int)uVar5;
-  bVar7 = Sys_HasValidCurrentThreadContext();
-  if (bVar7) {
-    TVar10 = Sys_GetCurrentThreadContext();
+  uVar4 = rdtsc();
+  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x2ed0) = (int)uVar4;
+  bVar6 = Sys_HasValidCurrentThreadContext();
+  if (bVar6) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar10 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar10,0xf7,(char *)0x0,0);
-  pGVar16 = *(GfxViewInfo **)param_1;
-  pGVar3 = *(GfxBackEndData **)((longlong)param_1 + 8);
-  pGVar18 = s_gfxReflectionProbeStaticData.bufferArray + pGVar3->reflectionProbeFrameIndex;
-  local_b10 = pGVar16;
-  local_b08 = pGVar18;
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0xf7,(char *)0x0,0);
+  viewInfo = *(GfxViewInfo **)cmd;
+  backEndData = *(GfxBackEndData **)((longlong)cmd + 8);
+  frameData = s_gfxReflectionProbeStaticData.bufferArray + backEndData->reflectionProbeFrameIndex;
+  local_b10 = viewInfo;
+  local_b08 = frameData;
   GetReflectionGridFrustumVertices
-            ((GfxViewParms *)pGVar16,*(float *)((longlong)&pGVar16->field0_0x0 + 0x148) + 10000.0,
+            ((GfxViewParms *)viewInfo,*(float *)((longlong)&viewInfo->field0_0x0 + 0x148) + 10000.0,
              &local_b8);
   GetTriangleAxis(&local_b8,&local_a0,&local_94,&local_6f8);
   GetTriangleAxis(&local_ac,&local_94,local_64,&local_6ec);
   GetTriangleAxis(&local_a0,&local_70,local_64,&local_6e0);
   GetTriangleAxis(&local_ac,&local_7c,&local_88,&local_6d4);
   GetTriangleAxis(&local_b8,&local_88,&local_70,&local_6c8);
-  local_b00[0]._0_8_ = *(undefined8 *)((longlong)&pGVar16->field0_0x0 + 0x10c);
-  uVar14 = 0x60;
+  local_b00[0]._0_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x10c);
+  uVar11 = 0x60;
   if ((r_reflectionProbeMaxPerView->current).unsignedInt < 0x60) {
-    uVar14 = (r_reflectionProbeMaxPerView->current).unsignedInt;
+    uVar11 = (r_reflectionProbeMaxPerView->current).unsignedInt;
   }
-  local_b00[0]._8_4_ = *(float *)((longlong)&pGVar16->field0_0x0 + 0x114);
-  uVar13 = uVar14;
+  local_b00[0]._8_4_ = *(float *)((longlong)&viewInfo->field0_0x0 + 0x114);
+  uVar10 = uVar11;
   if ((((g_worldDraw->reflectionProbeData).reflectionProbeImages != (GfxImage **)0x0) ||
       ((g_worldDraw->reflectionProbeData).reflectionProbeImages_octahedron != (GfxImage **)0x0)) ||
-     ((pGVar4 = g_worldDraw->transientZones[0]->reflectionProbes,
-      pGVar4 != (GfxReflectionProbeTransientData *)0x0 && (pGVar4->exclusiveProbeCount != 0)))) {
+     ((pGVar3 = g_worldDraw->transientZones[0]->reflectionProbes,
+      pGVar3 != (GfxReflectionProbeTransientData *)0x0 && (pGVar3->exclusiveProbeCount != 0)))) {
     if ((rgp.world == (GfxWorld *)0x0) ||
        ((((((rgp.world)->draw).reflectionProbeData.reflectionProbeArrayImage_octahedron ==
            (GfxImage *)0x0 &&
           (((rgp.world)->draw).reflectionProbeData.reflectionProbeImages_octahedron ==
            (GfxImage **)0x0)) &&
-         ((pGVar4 = g_worldDraw->transientZones[0]->reflectionProbes,
-          pGVar4 == (GfxReflectionProbeTransientData *)0x0 || (pGVar4->exclusiveProbeCount == 0))))
+         ((pGVar3 = g_worldDraw->transientZones[0]->reflectionProbes,
+          pGVar3 == (GfxReflectionProbeTransientData *)0x0 || (pGVar3->exclusiveProbeCount == 0))))
         || (((r_reflectionProbeOctahedron->current).integer == 0 &&
             ((((rgp.world)->draw).reflectionProbeData.reflectionProbeArrayImage != (GfxImage *)0x0
              || (((rgp.world)->draw).reflectionProbeData.reflectionProbeImages != (GfxImage **)0x0))
             )))))) {
-      uVar13 = 0x55;
+      uVar10 = 0x55;
     }
     else {
-      uVar13 = 0x80;
+      uVar10 = 0x80;
     }
-    if ((int)uVar14 < (int)uVar13) {
-      uVar13 = uVar14;
+    if ((int)uVar11 < (int)uVar10) {
+      uVar10 = uVar11;
     }
   }
   local_b14 = 0;
   R_ReflectionProbe_BuildInstanceListForView
-            ((vec3_t (*) [8])&local_b8,(vec3_t (*) [5])&local_6f8,local_b00,pGVar3,uVar13,&local_b14
-             ,local_6b8,&local_ae8,&local_a28);
-  uVar14 = local_b14;
+            ((vec3_t (*) [8])&local_b8,(vec3_t (*) [5])&local_6f8,local_b00,backEndData,uVar10,
+             &local_b14,local_6b8,&local_ae8,&local_a28);
+  uVar11 = local_b14;
   R_ReflectionProbe_BuildInstanceDataFromInstanceList
-            (pGVar16,pGVar3,(GfxViewParms *)pGVar16,local_b14,local_6b8,pGVar18,&local_ae8);
-  R_ReflectionProbeRelighting_UpdateProbeRadiometricScale(pGVar3);
+            (viewInfo,backEndData,(GfxViewParms *)viewInfo,local_b14,local_6b8,frameData,&local_ae8)
+  ;
+  R_ReflectionProbeRelighting_UpdateProbeRadiometricScale(backEndData);
   local_b00[0]._0_8_ = &frontEndDataOut->debugGlobals;
-  bVar7 = (r_reflectionProbeDebugDepthTest->current).enabled;
+  bVar6 = (r_reflectionProbeDebugDepthTest->current).enabled;
   if ((r_reflectionProbeShowVolumes != (dvar_t *)0x0) &&
      (0 < (r_reflectionProbeShowVolumes->current).integer)) {
-    uVar15 = 0;
-    uVar13 = (r_reflectionProbeShowVolumeLODSelect->current).integer;
-    if (uVar14 != 0) {
+    uVar12 = 0;
+    uVar10 = (r_reflectionProbeShowVolumeLODSelect->current).integer;
+    if (uVar11 != 0) {
       do {
-        pGVar12 = R_ReflectionProbe_GetInstance
-                            (local_6b8[uVar15].isWorldInstance,local_6b8[uVar15].probeInstanceIndex)
-        ;
-        uVar17 = local_6b8[uVar15].probeInstanceIndex;
-        if (0x197f < uVar17) {
+        pGVar9 = R_ReflectionProbe_GetInstance
+                           (local_6b8[uVar12].isWorldInstance,local_6b8[uVar12].probeInstanceIndex);
+        uVar13 = local_6b8[uVar12].probeInstanceIndex;
+        if (0x197f < uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        local_a28.array[uVar17 >> 5] =
-             local_a28.array[uVar17 >> 5] & ~(0x80000000U >> ((byte)uVar17 & 0x1f));
-        if ((uVar13 == 0xffffffff) || (pGVar12->lodLevel == uVar13)) {
-          bVar8 = R_ReflectionProbe_IsTransientStreamingEnabled();
-          if (bVar8) {
-            uVar9 = local_ae8.visibleInstanceToCacheSlot[uVar15];
+        local_a28.array[uVar13 >> 5] =
+             local_a28.array[uVar13 >> 5] & ~(0x80000000U >> ((byte)uVar13 & 0x1f));
+        if ((uVar10 == 0xffffffff) || (pGVar9->lodLevel == uVar10)) {
+          bVar7 = R_ReflectionProbe_IsTransientStreamingEnabled();
+          if (bVar7) {
+            probeCacheSlot = local_ae8.visibleInstanceToCacheSlot[uVar12];
           }
           else {
-            uVar9 = 0;
+            probeCacheSlot = 0;
           }
           R_ReflectionProbe_DebugRenderProbeVolume
                     ((DebugGlobals *)local_b00[0]._0_8_,
-                     &(pGVar16->field0_0x0).viewParmsSet.frames[0].viewParms.camera,
-                     (r_reflectionProbeShowVolumes->current).integer,pGVar12,
-                     pGVar3->reflectionProbeFrameIndex,uVar9,bVar7);
+                     &(viewInfo->field0_0x0).viewParmsSet.frames[0].viewParms.camera,
+                     (r_reflectionProbeShowVolumes->current).integer,pGVar9,
+                     backEndData->reflectionProbeFrameIndex,probeCacheSlot,bVar6);
         }
-        uVar17 = (int)uVar15 + 1;
-        uVar15 = (ulonglong)uVar17;
-      } while (uVar17 < uVar14);
+        uVar13 = (int)uVar12 + 1;
+        uVar12 = (ulonglong)uVar13;
+      } while (uVar13 < uVar11);
     }
-    uVar5 = local_b00[0]._0_8_;
-    uVar15 = 0;
-    uVar17 = local_a28.array[0];
-    uVar19 = local_b14;
+    uVar4 = local_b00[0]._0_8_;
+    uVar12 = 0;
+    uVar13 = local_a28.array[0];
+    uVar14 = local_b14;
 joined_r0x00014231190f:
-    while (uVar17 == 0) {
-      uVar14 = (int)uVar15 + 1;
-      uVar15 = (ulonglong)uVar14;
-      if (0xcb < uVar14) {
-        bVar8 = false;
+    while (uVar13 == 0) {
+      uVar11 = (int)uVar12 + 1;
+      uVar12 = (ulonglong)uVar11;
+      if (0xcb < uVar11) {
+        bVar7 = false;
         goto LAB_1423119d7;
       }
-      uVar17 = local_a28.array[uVar15];
+      uVar13 = local_a28.array[uVar12];
     }
-    uVar14 = LZCOUNT(uVar17);
-    uVar19 = (int)uVar15 * 0x20 + uVar14;
-    if (0x1f < uVar14) {
+    uVar11 = LZCOUNT(uVar13);
+    uVar14 = (int)uVar12 * 0x20 + uVar11;
+    if (0x1f < uVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar14 = 0x80000000 >> ((byte)uVar14 & 0x1f);
-    if ((uVar14 & uVar17) == 0) {
+    uVar11 = 0x80000000 >> ((byte)uVar11 & 0x1f);
+    if ((uVar11 & uVar13) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    uVar17 = uVar17 & ~uVar14;
-    bVar8 = true;
+    uVar13 = uVar13 & ~uVar11;
+    bVar7 = true;
 LAB_1423119d7:
-    pGVar16 = local_b10;
-    pGVar18 = local_b08;
-    uVar14 = local_b14;
-    if (bVar8) {
-      pGVar12 = (g_worldDraw->reflectionProbeData).reflectionProbeInstances;
-      if ((uVar13 == 0xffffffff) || (pGVar12[uVar19].lodLevel == uVar13)) {
-        R_ReflectionProbe_GetObbVertices(&pGVar12[uVar19].volumeObb,(vec3_t (*) [8])&local_b8);
+    viewInfo = local_b10;
+    frameData = local_b08;
+    uVar11 = local_b14;
+    if (bVar7) {
+      pGVar9 = (g_worldDraw->reflectionProbeData).reflectionProbeInstances;
+      if ((uVar10 == 0xffffffff) || (pGVar9[uVar14].lodLevel == uVar10)) {
+        R_ReflectionProbe_GetObbVertices(&pGVar9[uVar14].volumeObb,(vec3_t (*) [8])&local_b8);
         DebugRenderBoxFromVertices
-                  ((DebugGlobals *)uVar5,(vec3_t (*) [8])&local_b8,&colorOrangeHeat,bVar7);
+                  ((DebugGlobals *)uVar4,(vec3_t (*) [8])&local_b8,&colorOrangeHeat,bVar6);
       }
       goto joined_r0x00014231190f;
     }
   }
-  uVar5 = local_b00[0]._0_8_;
+  uVar4 = local_b00[0]._0_8_;
   if (((r_reflectionProbeShowDefaultProbe != (dvar_t *)0x0) &&
       ((r_reflectionProbeShowDefaultProbe->current).enabled != false)) &&
      ((g_worldDraw->reflectionProbeData).reflectionProbeInstanceCount != 0)) {
-    pGVar12 = (g_worldDraw->reflectionProbeData).reflectionProbeInstances;
+    pGVar9 = (g_worldDraw->reflectionProbeData).reflectionProbeInstances;
     Com_sprintf((char *)&local_b8,0x80,"Default Probe(%.0f, %.0f, %.0f)");
     R_AddDebugLocationFinder
-              ((DebugGlobals *)uVar5,&(pGVar16->field0_0x0).viewParmsSet.frames[0].viewParms.camera,
-               &pGVar12->probePosition,&colorYellowHeat,(char *)&local_b8);
-    R_AddDebugStar((DebugGlobals *)uVar5,&pGVar12->probePosition,16.0,&colorYellowHeat);
+              ((DebugGlobals *)uVar4,&(viewInfo->field0_0x0).viewParmsSet.frames[0].viewParms.camera
+               ,&pGVar9->probePosition,&colorYellowHeat,(char *)&local_b8);
+    R_AddDebugStar((DebugGlobals *)uVar4,&pGVar9->probePosition,16.0,&colorYellowHeat);
   }
-  pdVar6 = scr_debug_reflection;
-  pGVar18->visibleReflectionProbeCount = 0;
-  if (((pdVar6->current).integer - 2U < 2) && (uVar14 != 0)) {
-    pGVar18->visibleReflectionProbeCount = uVar14;
-    memcpy(pGVar18->visibleReflectionProbeInstances,local_6b8,(ulonglong)uVar14 << 4);
+  pdVar5 = scr_debug_reflection;
+  frameData->visibleReflectionProbeCount = 0;
+  if (((pdVar5->current).integer - 2U < 2) && (uVar11 != 0)) {
+    frameData->visibleReflectionProbeCount = uVar11;
+    memcpy(frameData->visibleReflectionProbeInstances,local_6b8,(ulonglong)uVar11 << 4);
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -6014,7 +6082,8 @@ LAB_1423119d7:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-R_AddTransformedReflectionProbeInstancesToScene(vec3_t *param_1,vec3_t *param_2,uint param_3)
+R_AddTransformedReflectionProbeInstancesToScene
+          (vec3_t *origin,vec3_t *angles,uint reflectionProbeIndex)
 
 {
   GfxReflectionProbe *pGVar1;
@@ -6039,7 +6108,7 @@ R_AddTransformedReflectionProbeInstancesToScene(vec3_t *param_1,vec3_t *param_2,
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  if ((g_worldDraw->reflectionProbeData).reflectionProbeCount <= param_3) {
+  if ((g_worldDraw->reflectionProbeData).reflectionProbeCount <= reflectionProbeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0xcb6
                        ,ASSERT_TYPE_ASSERT,
@@ -6049,12 +6118,12 @@ R_AddTransformedReflectionProbeInstancesToScene(vec3_t *param_1,vec3_t *param_2,
                       );
   }
   pGVar1 = (g_worldDraw->reflectionProbeData).reflectionProbes;
-  AnglesToQuat(&pGVar1[param_3].angles,&local_228);
+  AnglesToQuat(&pGVar1[reflectionProbeIndex].angles,&local_228);
   uVar11 = 0x80000000;
   fVar8 = -local_228.v[0];
   fVar10 = -local_228.v[2];
   fVar9 = -local_228.v[1];
-  AnglesToQuat(param_2,&local_218);
+  AnglesToQuat(angles,&local_218);
   local_258.v[0] =
        (local_218.v[3] * fVar8 + local_218.v[0] * local_228.v[3] + local_218.v[1] * fVar10) -
        local_218.v[2] * fVar9;
@@ -6071,18 +6140,18 @@ R_AddTransformedReflectionProbeInstancesToScene(vec3_t *param_1,vec3_t *param_2,
   fVar9 = (float)((uint)local_258.v[1] ^ uVar11);
   fVar10 = (float)((uint)local_258.v[2] ^ uVar11);
   local_258.v[3] = fVar8;
-  if (pGVar1[param_3].probeInstanceCount != 0) {
-    uVar5 = (ulonglong)pGVar1[param_3].probeInstanceCount;
+  if (pGVar1[reflectionProbeIndex].probeInstanceCount != 0) {
+    uVar5 = (ulonglong)pGVar1[reflectionProbeIndex].probeInstanceCount;
     do {
       pGVar3 = (g_worldDraw->reflectionProbeData).reflectionProbeInstances +
-               *(ushort *)(lVar6 + (longlong)pGVar1[param_3].probeInstances);
+               *(ushort *)(lVar6 + (longlong)pGVar1[reflectionProbeIndex].probeInstances);
       pGVar4 = pGVar3;
       if ((((char)pGVar3->flags < '\0') &&
           (bVar2 = R_RadiantRemoteGetGfxReflectionProbeInstance(pGVar3->livePath,&local_178), bVar2)
-          ) && (pGVar4 = &local_178, local_178.probeImageIndex != param_3)) {
+          ) && (pGVar4 = &local_178, local_178.probeImageIndex != reflectionProbeIndex)) {
         pGVar4 = pGVar3;
       }
-      if (pGVar4->probeImageIndex != param_3) {
+      if (pGVar4->probeImageIndex != reflectionProbeIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",
                            0xce1,ASSERT_TYPE_ASSERT,
@@ -6095,7 +6164,7 @@ R_AddTransformedReflectionProbeInstancesToScene(vec3_t *param_1,vec3_t *param_2,
       local_208.feather.v[2] = (pGVar4->feather).v[2];
       local_208.flags = pGVar4->flags & 0x7f;
       local_208.priority = pGVar4->priority;
-      if (0xffff < param_3) {
+      if (0xffff < reflectionProbeIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -6104,12 +6173,12 @@ R_AddTransformedReflectionProbeInstancesToScene(vec3_t *param_1,vec3_t *param_2,
       local_248.v[0] = (pGVar4->volumeObb).center.v[0] - (pGVar4->probePosition).v[0];
       local_248.v[1] = (pGVar4->volumeObb).center.v[1] - (pGVar4->probePosition).v[1];
       local_248.v[2] = (pGVar4->volumeObb).center.v[2] - (pGVar4->probePosition).v[2];
-      local_208.probeImageIndex = (ushort)param_3;
+      local_208.probeImageIndex = (ushort)reflectionProbeIndex;
       QuatTransform(&local_258,&local_248,&local_238);
-      local_208.probePosition.v[0] = param_1->v[0];
+      local_208.probePosition.v[0] = origin->v[0];
       local_208.volumeObb.center.v[0] = local_208.probePosition.v[0] + local_238.v[0];
-      local_208.probePosition.v[1] = param_1->v[1];
-      local_208.probePosition.v[2] = param_1->v[2];
+      local_208.probePosition.v[1] = origin->v[1];
+      local_208.probePosition.v[2] = origin->v[2];
       local_208.volumeObb.center.v[1] = local_208.probePosition.v[1] + local_238.v[1];
       local_208.volumeObb.center.v[2] = local_208.probePosition.v[2] + local_238.v[2];
       QuatTransform(&local_258,&(pGVar4->volumeObb).xAxis,&local_208.volumeObb.xAxis);
@@ -6133,9 +6202,9 @@ R_AddTransformedReflectionProbeInstancesToScene(vec3_t *param_1,vec3_t *param_2,
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  if (pGVar1[param_3].probeRelightingIndex != 0xffff) {
+  if (pGVar1[reflectionProbeIndex].probeRelightingIndex != 0xffff) {
     R_ReflectionProbeRelighting_SetProbeTransform
-              ((uint)pGVar1[param_3].probeRelightingIndex,param_1,&local_258);
+              ((uint)pGVar1[reflectionProbeIndex].probeRelightingIndex,origin,&local_258);
   }
   return;
 }
@@ -6172,7 +6241,7 @@ GfxPixelFormat __cdecl R_ReflectionProbe_GetImagePixelFormat(void)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 bool __cdecl
-R_ReflectionProbe_IsRelightableReflectionProbeImageLoaded(GfxBackEndData *param_1,uint param_2)
+R_ReflectionProbe_IsRelightableReflectionProbeImageLoaded(GfxBackEndData *data,uint probeIndex)
 
 {
   ushort uVar1;
@@ -6183,26 +6252,26 @@ R_ReflectionProbe_IsRelightableReflectionProbeImageLoaded(GfxBackEndData *param_
   ulonglong uVar6;
   
   pGVar2 = (g_worldDraw->reflectionProbeData).reflectionProbes;
-  if (pGVar2[param_2].probeRelightingIndex == 0xffff) {
+  if (pGVar2[probeIndex].probeRelightingIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0xd1b
                        ,ASSERT_TYPE_ASSERT,"(probe.probeRelightingIndex != 0xffff)","%s");
   }
-  if ((uint)pGVar2[param_2].probeRelightingIndex <
+  if ((uint)pGVar2[probeIndex].probeRelightingIndex <
       (g_worldDraw->reflectionProbeData).probeRelightingCount) {
-    uVar1 = pGVar2[param_2].probeRelightingIndex;
+    uVar1 = pGVar2[probeIndex].probeRelightingIndex;
     uVar6 = 0;
     uVar5 = 0;
     pGVar3 = (g_worldDraw->reflectionProbeData).probeRelightingData;
     if (pGVar3[uVar1].zoneCount != 0) {
       do {
-        if (param_1 == (GfxBackEndData *)0x0) {
+        if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_backend_data.h",0x1bf
                              ,ASSERT_TYPE_ASSERT,"(data)","%s");
         }
         bVar4 = bitarray_base<bitarray<1536>_>::testBit
-                          ((bitarray_base<bitarray<1536>_> *)&param_1->transientVisibility,
+                          ((bitarray_base<bitarray<1536>_> *)&data->transientVisibility,
                            (uint)pGVar3[uVar1].zones[uVar6]);
       } while ((!bVar4) &&
               (uVar5 = (int)uVar6 + 1, uVar6 = (ulonglong)uVar5, uVar5 < pGVar3[uVar1].zoneCount));
@@ -6259,7 +6328,7 @@ R_ReflectionProbe_IsRelightableReflectionProbeImageLoaded(GfxBackEndData *param_
 
 bool __cdecl
 R_ReflectionProbe_GetRelightableReflectionProbeImage
-          (GfxBackEndData *param_1,uint param_2,GfxImage **param_3)
+          (GfxBackEndData *data,uint probeIndex,GfxImage **outProbeImage)
 
 {
   ushort uVar1;
@@ -6268,10 +6337,10 @@ R_ReflectionProbe_GetRelightableReflectionProbeImage
   GfxImage *pGVar4;
   GfxWorldDraw *pGVar5;
   bool bVar6;
-  int iVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  char *pcVar10;
+  int line;
+  uint uVar7;
+  ulonglong uVar8;
+  char *expr;
   
   bVar6 = R_ReflectionProbe_IsTransientStreamingEnabled();
   if (!bVar6) {
@@ -6281,13 +6350,13 @@ R_ReflectionProbe_GetRelightableReflectionProbeImage
     ;
   }
   pGVar2 = (g_worldDraw->reflectionProbeData).reflectionProbes;
-  if (pGVar2[param_2].probeRelightingIndex == 0xffff) {
+  if (pGVar2[probeIndex].probeRelightingIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0xd33
                        ,ASSERT_TYPE_ASSERT,"(probe.probeRelightingIndex != 0xffff)","%s");
   }
   if ((g_worldDraw->reflectionProbeData).probeRelightingCount <=
-      (uint)pGVar2[param_2].probeRelightingIndex) {
+      (uint)pGVar2[probeIndex].probeRelightingIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0xd34
                        ,ASSERT_TYPE_ASSERT,
@@ -6296,33 +6365,33 @@ R_ReflectionProbe_GetRelightableReflectionProbeImage
                        "probe.probeRelightingIndex doesn\'t index g_worldDraw->reflectionProbeData.probeRelightingCount\n\t%i not in [0, %i)"
                       );
   }
-  uVar9 = 0;
   uVar8 = 0;
-  uVar1 = pGVar2[param_2].probeRelightingIndex;
+  uVar7 = 0;
+  uVar1 = pGVar2[probeIndex].probeRelightingIndex;
   pGVar3 = (g_worldDraw->reflectionProbeData).probeRelightingData;
   if (pGVar3[uVar1].zoneCount != 0) {
     do {
-      if (param_1 == (GfxBackEndData *)0x0) {
+      if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_backend_data.h",0x1bf,
                            ASSERT_TYPE_ASSERT,"(data)","%s");
       }
       bVar6 = bitarray_base<bitarray<1536>_>::testBit
-                        ((bitarray_base<bitarray<1536>_> *)&param_1->transientVisibility,
-                         (uint)pGVar3[uVar1].zones[uVar9]);
+                        ((bitarray_base<bitarray<1536>_> *)&data->transientVisibility,
+                         (uint)pGVar3[uVar1].zones[uVar8]);
     } while ((!bVar6) &&
-            (uVar8 = (int)uVar9 + 1, uVar9 = (ulonglong)uVar8, uVar8 < pGVar3[uVar1].zoneCount));
-    uVar8 = (uint)uVar9;
+            (uVar7 = (int)uVar8 + 1, uVar8 = (ulonglong)uVar7, uVar7 < pGVar3[uVar1].zoneCount));
+    uVar7 = (uint)uVar8;
   }
   pGVar5 = g_worldDraw;
-  if (uVar8 == pGVar3[uVar1].zoneCount) {
+  if (uVar7 == pGVar3[uVar1].zoneCount) {
 LAB_14230ed0f:
     bVar6 = false;
   }
   else {
     if (rg.useRProbeOctahedron == 0) {
-      pGVar4 = (g_worldDraw->reflectionProbeData).reflectionProbeImages[param_2];
-      *param_3 = pGVar4;
+      pGVar4 = (g_worldDraw->reflectionProbeData).reflectionProbeImages[probeIndex];
+      *outProbeImage = pGVar4;
       if (pGVar4->width != s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImage.width)
       {
                     /* WARNING: Subroutine does not return */
@@ -6333,32 +6402,32 @@ LAB_14230ed0f:
       }
       if (pGVar4->height != s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImage.height
          ) {
-        pcVar10 = 
+        expr = 
         "( ( probeImage->height == s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImage.height ) )"
         ;
-        iVar7 = 0xd63;
+        line = 0xd63;
 LAB_14230ee06:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",
-                           iVar7,ASSERT_TYPE_ASSERT,pcVar10,"( probeImage->height ) = %u");
+                           line,ASSERT_TYPE_ASSERT,expr,"( probeImage->height ) = %u");
       }
     }
     else {
-      uVar8 = pGVar2[param_2].probeImageIndirection;
-      if ((ushort)(uVar8 >> 0x14) != 0xfff) {
+      uVar7 = pGVar2[probeIndex].probeImageIndirection;
+      if ((ushort)(uVar7 >> 0x14) != 0xfff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",
                            0xd4f,ASSERT_TYPE_ASSERT,
                            "( probeZoneIndex ) == ( ReflectionProbeIndirection_SharedZoneIndex )",
                            "%s == %s\n\t%u, %u");
       }
-      if ((uVar8 >> 0x10 & 0xf) != 0) {
+      if ((uVar7 >> 0x10 & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",
                            0xd50,ASSERT_TYPE_ASSERT,"( ( bucketIndex == 0 ) )",
                            "( bucketIndex ) = %u");
       }
-      if ((g_worldDraw->reflectionProbeData).sharedReflectionProbeCount <= (uVar8 & 0xffff)) {
+      if ((g_worldDraw->reflectionProbeData).sharedReflectionProbeCount <= (uVar7 & 0xffff)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",
                            0xd51,ASSERT_TYPE_ASSERT,
@@ -6369,15 +6438,15 @@ LAB_14230ee06:
       }
       bVar6 = R_Texture_IsStreamedId
                         ((g_worldDraw->reflectionProbeData).reflectionProbeImages_octahedron
-                         [uVar8 & 0xffff]->textureId);
+                         [uVar7 & 0xffff]->textureId);
       if ((bVar6) &&
          (bVar6 = Stream_CheckImage((pGVar5->reflectionProbeData).reflectionProbeImages_octahedron
-                                    [uVar8 & 0xffff],HIGHEST), !bVar6)) {
+                                    [uVar7 & 0xffff],HIGHEST), !bVar6)) {
         R_WarnOncePerFrame(R_WARN_REFLECTION_PROBE_FALLBACK_TEXTURE);
         goto LAB_14230ed0f;
       }
-      pGVar4 = (g_worldDraw->reflectionProbeData).reflectionProbeImages_octahedron[uVar8 & 0xffff];
-      *param_3 = pGVar4;
+      pGVar4 = (g_worldDraw->reflectionProbeData).reflectionProbeImages_octahedron[uVar7 & 0xffff];
+      *outProbeImage = pGVar4;
       if (pGVar4->width !=
           s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedron.width) {
                     /* WARNING: Subroutine does not return */
@@ -6388,10 +6457,10 @@ LAB_14230ee06:
       }
       if (pGVar4->height !=
           s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedron.height) {
-        pcVar10 = 
+        expr = 
         "( ( probeImage->height == s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedron.height ) )"
         ;
-        iVar7 = 0xd5b;
+        line = 0xd5b;
         goto LAB_14230ee06;
       }
     }
@@ -6403,20 +6472,21 @@ LAB_14230ee06:
 
 // 142312610  R_ReflectionProbe_ReleaseTransientData  (gfx_d3d/r_reflection_probe.cpp:3435)
 
-void __cdecl R_ReflectionProbe_ReleaseTransientData(GfxReflectionProbeTransientData *param_1)
+void __cdecl
+R_ReflectionProbe_ReleaseTransientData(GfxReflectionProbeTransientData *reflectionProbes)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if ((param_1 != (GfxReflectionProbeTransientData *)0x0) &&
-     (uVar1 = 0, param_1->exclusiveProbeBucketCount != 0)) {
+  if ((reflectionProbes != (GfxReflectionProbeTransientData *)0x0) &&
+     (uVar1 = 0, reflectionProbes->exclusiveProbeBucketCount != 0)) {
     do {
-      R_Texture_Destroy(param_1->exclusiveProbeBuckets[uVar1].textureId);
+      R_Texture_Destroy(reflectionProbes->exclusiveProbeBuckets[uVar1].textureId);
       uVar2 = uVar1 + 1;
-      param_1->exclusiveProbeBuckets[uVar1].textureId = NULLID;
+      reflectionProbes->exclusiveProbeBuckets[uVar1].textureId = NULLID;
       uVar1 = uVar2;
-    } while (uVar2 < param_1->exclusiveProbeBucketCount);
+    } while (uVar2 < reflectionProbes->exclusiveProbeBucketCount);
   }
   return;
 }
@@ -6440,62 +6510,62 @@ void __cdecl R_ReflectionProbe_ReleaseTransientData(GfxReflectionProbeTransientD
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ReflectionProbe_InvalidateCachedImage(uint param_1)
+void __cdecl R_ReflectionProbe_InvalidateCachedImage(uint probeIndex)
 
 {
   ListNode *pLVar1;
+  ushort key;
   ushort uVar2;
-  ushort uVar3;
+  HashMapCell *pHVar3;
+  ulonglong val;
   HashMapCell *pHVar4;
-  ulonglong uVar5;
-  HashMapCell *pHVar6;
   
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_1);
+  key = truncate_cast<unsigned_short,unsigned_int>(probeIndex);
   if (s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.cacheCount != 0) {
-    pHVar4 = s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.hashMapCells +
-             (int)((uint)uVar2 + (uVar2 / 0xd3) * -0xd3);
-    uVar3 = pHVar4->key;
-    while ((uVar3 != 0xffff && (uVar3 != uVar2))) {
-      if (pHVar4 == s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.
+    pHVar3 = s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.hashMapCells +
+             (int)((uint)key + (key / 0xd3) * -0xd3);
+    uVar2 = pHVar3->key;
+    while ((uVar2 != 0xffff && (uVar2 != key))) {
+      if (pHVar3 == s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.
                     hashMapCells + 0xd2) {
-        pHVar4 = s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.hashMapCells
+        pHVar3 = s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.hashMapCells
         ;
       }
       else {
-        pHVar4 = pHVar4 + 1;
+        pHVar3 = pHVar3 + 1;
       }
-      uVar3 = pHVar4->key;
+      uVar2 = pHVar3->key;
     }
-    pHVar6 = (HashMapCell *)0x0;
-    if (uVar3 != 0xffff) {
-      pHVar6 = pHVar4;
+    pHVar4 = (HashMapCell *)0x0;
+    if (uVar2 != 0xffff) {
+      pHVar4 = pHVar3;
     }
-    if (pHVar6 != (HashMapCell *)0x0) {
-      uVar5 = (ulonglong)pHVar6->value;
+    if (pHVar4 != (HashMapCell *)0x0) {
+      val = (ulonglong)pHVar4->value;
       pLVar1 = s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.listNodes +
-               uVar5;
+               val;
       s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.listNodes
       [((GfxReflectionProbeLRUCache<128,211> *)
-       (&s_gfxReflectionProbeStaticData.transientStreaming.frameCache + 1))->listNodes[uVar5].prev].
+       (&s_gfxReflectionProbeStaticData.transientStreaming.frameCache + 1))->listNodes[val].prev].
       next = pLVar1->next;
       ((GfxReflectionProbeLRUCache<128,211> *)
       (&s_gfxReflectionProbeStaticData.transientStreaming.frameCache + 1))->listNodes[pLVar1->next].
       prev = ((GfxReflectionProbeLRUCache<128,211> *)
-             (&s_gfxReflectionProbeStaticData.transientStreaming.frameCache + 1))->listNodes[uVar5].
+             (&s_gfxReflectionProbeStaticData.transientStreaming.frameCache + 1))->listNodes[val].
              prev;
-      uVar3 = truncate_cast<unsigned_short,__int64>(uVar5);
+      uVar2 = truncate_cast<unsigned_short,__int64>(val);
       pLVar1->next = 0x81;
       ((GfxReflectionProbeLRUCache<128,211> *)
-      (&s_gfxReflectionProbeStaticData.transientStreaming.frameCache + 1))->listNodes[uVar5].prev =
+      (&s_gfxReflectionProbeStaticData.transientStreaming.frameCache + 1))->listNodes[val].prev =
            s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.listNodes[0x81].
            prev;
       s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.listNodes
       [s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.listNodes[0x81].prev].
-      next = uVar3;
+      next = uVar2;
       s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron.listNodes[0x81].prev =
-           uVar3;
+           uVar2;
       GfxReflectionProbeLRUCache<128,211>::HashMapErase
-                (&s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron,uVar2);
+                (&s_gfxReflectionProbeStaticData.transientStreaming.frameCacheOctahedron,key);
     }
   }
   return;
@@ -6563,7 +6633,7 @@ void __cdecl R_ReflectionProbe_InvalidateCachedImage(uint param_1)
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
 void __cdecl
-R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndData *param_2)
+R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *state,GfxBackEndData *data)
 
 {
   uint *puVar1;
@@ -6576,24 +6646,24 @@ R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndD
   ushort uVar8;
   GfxWorldDraw *pGVar9;
   byte bVar10;
-  int iVar11;
-  GfxTexture *pGVar12;
-  uchar *puVar13;
-  GfxTexture *pGVar14;
-  ulonglong uVar15;
-  GfxTexture *pGVar16;
-  undefined8 uVar17;
-  uint uVar18;
-  uint uVar19;
-  GfxTexture *pGVar20;
-  GfxReflectionProbeCopyQueue *pGVar21;
-  GfxTexture *pGVar22;
-  ulonglong uVar23;
-  uint uVar24;
-  ulonglong uVar25;
-  uint uVar26;
-  ushort uVar27;
-  bool bVar28;
+  int hr;
+  GfxTexture *texture;
+  uchar *puVar11;
+  GfxTexture *textureSrc;
+  ulonglong uVar12;
+  GfxTexture *pGVar13;
+  undefined8 uVar14;
+  uint uVar15;
+  uint uVar16;
+  GfxTexture *pGVar17;
+  GfxReflectionProbeCopyQueue *pGVar18;
+  GfxTexture *pGVar19;
+  ulonglong uVar20;
+  uint uVar21;
+  ulonglong uVar22;
+  uint uVar23;
+  ushort uVar24;
+  bool bVar25;
   undefined1 auStackY_4f8 [32];
   uint local_488;
   ushort local_484;
@@ -6638,44 +6708,44 @@ R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndD
        ((g_worldDraw->reflectionProbeData).reflectionProbeImages_octahedron != (GfxImage **)0x0)) ||
       ((pGVar5 = g_worldDraw->transientZones[0]->reflectionProbes,
        pGVar5 != (GfxReflectionProbeTransientData *)0x0 && (pGVar5->exclusiveProbeCount != 0)))))) {
-    uVar25 = (ulonglong)param_2->reflectionProbeFrameIndex;
-    local_418 = param_2;
+    uVar22 = (ulonglong)data->reflectionProbeFrameIndex;
+    local_418 = data;
     R_ReflectionProbe_ReleaseAlias
               (s_gfxReflectionProbeStaticData.transientStreaming.
-               frameCacheImageOctahedronCopyAliases + uVar25);
-    puVar3 = &s_gfxReflectionProbeStaticData.transientStreaming.frameCopyQueue[uVar25].requestCount;
-    pGVar21 = s_gfxReflectionProbeStaticData.transientStreaming.frameCopyQueue + uVar25;
+               frameCacheImageOctahedronCopyAliases + uVar22);
+    puVar3 = &s_gfxReflectionProbeStaticData.transientStreaming.frameCopyQueue[uVar22].requestCount;
+    pGVar18 = s_gfxReflectionProbeStaticData.transientStreaming.frameCopyQueue + uVar22;
     if (*puVar3 != 0) {
       if (rg.useRProbeOctahedron == 0) {
-        pGVar12 = R_Texture_GetResident
+        texture = R_Texture_GetResident
                             (s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImage.
                              textureId);
-        uVar23 = 0;
+        uVar20 = 0;
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                  ((CmdBufState *)state,texture,0xffffffff,
                    D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
                    D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_FlushResourceTransitions((CmdBufState *)param_1);
+        R_FlushResourceTransitions((CmdBufState *)state);
         local_488 = 0;
-        uVar15 = uVar23;
+        uVar12 = uVar20;
         if (*puVar3 != 0) {
           do {
-            uVar18 = (g_worldDraw->reflectionProbeData).reflectionProbes
-                     [pGVar21->requests[uVar15].mapProbeIndex].probeImageIndirection;
-            if ((ushort)(uVar18 >> 0x14) != 0) {
+            uVar15 = (g_worldDraw->reflectionProbeData).reflectionProbes
+                     [pGVar18->requests[uVar12].mapProbeIndex].probeImageIndirection;
+            if ((ushort)(uVar15 >> 0x14) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                  ,0xe36,ASSERT_TYPE_ASSERT,"(zoneIndex == 0)","%s");
             }
-            if ((uVar18 & 0xf0000) != 0) {
+            if ((uVar15 & 0xf0000) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                  ,0xe37,ASSERT_TYPE_ASSERT,"(bucketIndex == 0)","%s");
             }
-            uVar26 = pGVar21->requests[uVar15].dstCacheSlot;
-            pGVar6 = (g_worldDraw->reflectionProbeData).reflectionProbeImages[uVar18 & 0xffff];
-            pGVar16 = R_Texture_GetResident(pGVar6->textureId);
+            uVar23 = pGVar18->requests[uVar12].dstCacheSlot;
+            pGVar6 = (g_worldDraw->reflectionProbeData).reflectionProbeImages[uVar15 & 0xffff];
+            pGVar13 = R_Texture_GetResident(pGVar6->textureId);
             if (pGVar6->width !=
                 s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImage.width) {
                     /* WARNING: Subroutine does not return */
@@ -6684,8 +6754,8 @@ R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndD
                                  "( ( srcProbeImage->width == dstCacheImage->width ) )",
                                  "( srcProbeImage->width ) = %u");
             }
-            uVar17 = s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImage._48_8_;
-            uVar15 = uVar23;
+            uVar14 = s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImage._48_8_;
+            uVar12 = uVar20;
             if (pGVar6->height !=
                 s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImage.height) {
                     /* WARNING: Subroutine does not return */
@@ -6695,60 +6765,59 @@ R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndD
                                  "( srcProbeImage->height ) = %u");
             }
             do {
-              uVar18 = (uint)uVar15;
-              if ((uchar)uVar17 != '\0') {
-                uVar15 = uVar23;
+              uVar15 = (uint)uVar12;
+              if ((uchar)uVar14 != '\0') {
+                uVar12 = uVar20;
                 do {
-                  uVar19 = (uint)uVar15;
-                  R_CopyTextureRect(param_1,pGVar12,pGVar16,0,0,uVar19,uVar18 + uVar26 * 6,0,0,
-                                    uVar19,uVar18,
+                  uVar16 = (uint)uVar12;
+                  R_CopyTextureRect(state,texture,pGVar13,0,0,uVar16,uVar15 + uVar23 * 6,0,0,uVar16,
+                                    uVar15,(uint)(s_gfxReflectionProbeStaticData.transientStreaming.
+                                                  frameCacheImage.width >> ((byte)uVar12 & 0x1f)),
                                     (uint)(s_gfxReflectionProbeStaticData.transientStreaming.
-                                           frameCacheImage.width >> ((byte)uVar15 & 0x1f)),
-                                    (uint)(s_gfxReflectionProbeStaticData.transientStreaming.
-                                           frameCacheImage.height >> ((byte)uVar15 & 0x1f)));
-                  uVar15 = (ulonglong)(uVar19 + 1);
-                  uVar17 = s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImage._48_8_;
-                } while (uVar19 + 1 <
+                                           frameCacheImage.height >> ((byte)uVar12 & 0x1f)));
+                  uVar12 = (ulonglong)(uVar16 + 1);
+                  uVar14 = s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImage._48_8_;
+                } while (uVar16 + 1 <
                          (s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImage._48_4_ &
                          0xff));
               }
-              uVar15 = (ulonglong)(uVar18 + 1);
-            } while (uVar18 + 1 < 6);
+              uVar12 = (ulonglong)(uVar15 + 1);
+            } while (uVar15 + 1 < 6);
             local_488 = local_488 + 1;
-            uVar15 = (ulonglong)local_488;
+            uVar12 = (ulonglong)local_488;
           } while (local_488 < *puVar3);
         }
       }
       else {
-        pGVar12 = R_Texture_GetResident
+        texture = R_Texture_GetResident
                             (s_gfxReflectionProbeStaticData.transientStreaming.
                              frameCacheImageOctahedron.textureId);
-        pGVar22 = (GfxTexture *)0x0;
+        pGVar19 = (GfxTexture *)0x0;
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                  ((CmdBufState *)state,texture,0xffffffff,
                    D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
                    D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_FlushResourceTransitions((CmdBufState *)param_1);
+        R_FlushResourceTransitions((CmdBufState *)state);
         local_488 = 0;
-        pGVar16 = pGVar22;
+        pGVar13 = pGVar19;
         if (*puVar3 != 0) {
           do {
             local_480 = (g_worldDraw->reflectionProbeData).reflectionProbes
-                        [pGVar21->requests[(longlong)pGVar16].mapProbeIndex].probeImageIndirection;
-            uVar18 = local_480 >> 0x10 & 0xf;
+                        [pGVar18->requests[(longlong)pGVar13].mapProbeIndex].probeImageIndirection;
+            uVar15 = local_480 >> 0x10 & 0xf;
             uVar8 = (ushort)(local_480 >> 0x10);
-            uVar27 = uVar8 >> 4;
-            if (((param_2->transientDrawContext).zoneCount <= local_480 >> 0x14) &&
-               (uVar27 != 0xfff)) {
+            uVar24 = uVar8 >> 4;
+            if (((data->transientDrawContext).zoneCount <= local_480 >> 0x14) && (uVar24 != 0xfff))
+            {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                  ,0xdac,ASSERT_TYPE_ASSERT,
                                  "(zoneIndex < data->transientDrawContext.zoneCount || zoneIndex == ReflectionProbeIndirection_SharedZoneIndex)"
                                  ,"%s");
             }
-            if (uVar27 == 0xfff) {
-              if (uVar18 != 0) {
+            if (uVar24 == 0xfff) {
+              if (uVar15 != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                    ,0xdb6,ASSERT_TYPE_ASSERT,"( ( bucketIndex == 0 ) )",
@@ -6782,9 +6851,9 @@ R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndD
                                    "Reflection probe \'%s->%s\' has dimension mismatch %u != %u, %u != %u"
                                   );
               }
-              lVar4 = uVar25 * 0x908 + 0x152e379f8;
+              lVar4 = uVar22 * 0x908 + 0x152e379f8;
               if (0x5f < s_gfxReflectionProbeStaticData.transientStreaming.
-                         frameCacheImageOctahedronCopyAliases[uVar25].aliasCount) {
+                         frameCacheImageOctahedronCopyAliases[uVar22].aliasCount) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                    ,0xdcc,ASSERT_TYPE_ASSERT,
@@ -6801,15 +6870,15 @@ R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndD
               local_3a0 = 0;
               local_398 = 0;
               if ((pGVar6->flags >> 6 & 1) == 0) {
-                puVar13 = R_Image_GetResidentPixels(pGVar6);
+                puVar11 = R_Image_GetResidentPixels(pGVar6);
               }
               else {
-                puVar13 = Stream_AddressSpace_ResolveHandle(&(pGVar6->pixels).streamedDataHandle);
+                puVar11 = Stream_AddressSpace_ResolveHandle(&(pGVar6->pixels).streamedDataHandle);
               }
               local_3c8 = CONCAT44(local_3c8._4_4_,3);
               local_3b8 = (ulonglong)(pGVar6->width >> 2);
-              uVar18 = (uint)(pGVar6->height >> 2);
-              local_3b0 = CONCAT44(local_3b0._4_4_,uVar18);
+              uVar15 = (uint)(pGVar6->height >> 2);
+              local_3b0 = CONCAT44(local_3b0._4_4_,uVar15);
               if (pGVar6->numElements != 1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
@@ -6817,14 +6886,14 @@ R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndD
                                    "( ( srcProbeImage->numElements == 1 ) )",
                                    "( srcProbeImage->name ) = %s");
               }
-              local_3b0._0_6_ = CONCAT24(1,uVar18);
+              local_3b0._0_6_ = CONCAT24(1,uVar15);
               local_3b0 = (ulonglong)CONCAT16(pGVar6->levelCount,(undefined6)local_3b0);
               local_3a8 = 0x100000003;
               local_398 = local_398 & 0xffffffff00000000;
-              iVar11 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                                 (g_dx.d3d12device,puVar13,&local_3c8,0x40);
-              if (iVar11 < 0) {
-                R_ErrorDescription(iVar11);
+              hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
+                             (g_dx.d3d12device,puVar11,&local_3c8,0x40);
+              if (hr < 0) {
+                R_ErrorDescription(hr);
                 Sys_Error((ObfuscateErrorText)0x14436df60);
               }
               PIXSetDebugName(local_468,"ReflectionProbe src aliased texture");
@@ -6835,14 +6904,14 @@ R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndD
               local_3f4 = 4;
               local_3f0 = 0x1688;
               while( true ) {
-                uVar18 = g_descriptorPools.shaderViewPool.freeSlot;
+                uVar15 = g_descriptorPools.shaderViewPool.freeSlot;
                 LOCK();
-                bVar28 = g_descriptorPools.shaderViewPool.lock == 0;
-                if (bVar28) {
+                bVar25 = g_descriptorPools.shaderViewPool.lock == 0;
+                if (bVar25) {
                   g_descriptorPools.shaderViewPool.lock = 1;
                 }
                 UNLOCK();
-                if (bVar28) break;
+                if (bVar25) break;
                 Sys_Sleep(0);
               }
               if (g_descriptorPools.shaderViewPool.freeSlot == 0) {
@@ -6851,45 +6920,45 @@ R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndD
                                    0x1e8,ASSERT_TYPE_ASSERT,"",
                                    "Descriptor heap pool out of free slots");
               }
-              uVar15 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
+              uVar12 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
               g_descriptorPools.shaderViewPool.freeSlot =
-                   g_descriptorPools.shaderViewPool.nextSlot[uVar15];
-              g_descriptorPools.shaderViewPool.nextSlot[uVar15] = 0;
+                   g_descriptorPools.shaderViewPool.nextSlot[uVar12];
+              g_descriptorPools.shaderViewPool.nextSlot[uVar12] = 0;
               g_descriptorPools.shaderViewPool.handle.used =
                    g_descriptorPools.shaderViewPool.handle.used + 1;
               LOCK();
               g_descriptorPools.shaderViewPool.lock = 0;
               UNLOCK();
               local_3d0 = (ulonglong)
-                          ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar18) *
+                          ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar15) *
                           (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
                           ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr
               ;
               (**(code **)((g_dx.d3d12device)->_padding_ + 0x90))
                         (g_dx.d3d12device,local_468,&local_3f8);
-              local_390._8_4_ = uVar18;
+              local_390._8_4_ = uVar15;
               local_390._12_4_ = 0;
               *(ID3D12DeviceChild **)
                (lVar4 + (ulonglong)
                         s_gfxReflectionProbeStaticData.transientStreaming.
-                        frameCacheImageOctahedronCopyAliases[uVar25].aliasCount * 8) = local_468;
+                        frameCacheImageOctahedronCopyAliases[uVar22].aliasCount * 8) = local_468;
               local_480 = 0;
               puVar2 = (undefined8 *)
                        (lVar4 + ((ulonglong)
                                  s_gfxReflectionProbeStaticData.transientStreaming.
-                                 frameCacheImageOctahedronCopyAliases[uVar25].aliasCount + 0x30) *
+                                 frameCacheImageOctahedronCopyAliases[uVar22].aliasCount + 0x30) *
                                 0x10);
               *puVar2 = local_468;
-              puVar2[1] = (ulonglong)uVar18;
+              puVar2[1] = (ulonglong)uVar15;
               puVar1 = &s_gfxReflectionProbeStaticData.transientStreaming.
-                        frameCacheImageOctahedronCopyAliases[uVar25].aliasCount;
+                        frameCacheImageOctahedronCopyAliases[uVar22].aliasCount;
               *puVar1 = *puVar1 + 1;
-              pGVar20 = pGVar22;
-              pGVar14 = pGVar22;
+              pGVar17 = pGVar19;
+              textureSrc = pGVar19;
             }
             else {
-              pGVar5 = (param_2->transientDrawContext).reflectionProbes[local_480 >> 0x14];
-              if (pGVar5->exclusiveProbeBucketCount <= uVar18) {
+              pGVar5 = (data->transientDrawContext).reflectionProbes[local_480 >> 0x14];
+              if (pGVar5->exclusiveProbeBucketCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                    ,0xdf6,ASSERT_TYPE_ASSERT,
@@ -6900,8 +6969,8 @@ R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndD
               }
               pGVar7 = pGVar5->exclusiveProbeBuckets;
               local_480 = local_480 & 0xffff;
-              pGVar20 = (GfxTexture *)(ulonglong)local_480;
-              if (pGVar7[uVar18].elementCount <= local_480) {
+              pGVar17 = (GfxTexture *)(ulonglong)local_480;
+              if (pGVar7[uVar15].elementCount <= local_480) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp"
                                    ,0xdf8,ASSERT_TYPE_ASSERT,
@@ -6910,105 +6979,105 @@ R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndD
                                    "bucketProbeIndex doesn\'t index bucket.elementCount\n\t%i not in [0, %i)"
                                   );
               }
-              pGVar14 = R_Texture_GetResident(pGVar7[uVar18].textureId);
+              textureSrc = R_Texture_GetResident(pGVar7[uVar15].textureId);
             }
-            uVar18 = pGVar21->requests[(longlong)pGVar16].dstCacheSlot;
-            pGVar16 = pGVar22;
+            uVar15 = pGVar18->requests[(longlong)pGVar13].dstCacheSlot;
+            pGVar13 = pGVar19;
             if (s_gfxReflectionProbeStaticData.transientStreaming.frameCacheImageOctahedron.
                 levelCount != '\0') {
               do {
                 local_484 = uVar8 >> 4;
-                uVar26 = (uint)pGVar16;
-                bVar10 = (byte)pGVar16;
+                uVar23 = (uint)pGVar13;
+                bVar10 = (byte)pGVar13;
                 if (local_484 == 0xfff) {
-                  R_SetComputeShader(param_1,rgp.copyRawRect2D_int4ComputeShader);
+                  R_SetComputeShader(state,rgp.copyRawRect2D_int4ComputeShader);
                   local_428 = &local_390;
-                  R_SetComputeTextureViews(param_1,0,1,&local_428);
+                  R_SetComputeTextureViews(state,0,1,&local_428);
                   local_420 = s_gfxReflectionProbeStaticData.transientStreaming.
-                              frameCacheImageOctahedronAliasRWView[uVar18] +
-                              (longlong)&pGVar16->field0_0x0;
-                  R_SetComputeTextureRWViews(param_1,0,1,&local_420);
+                              frameCacheImageOctahedronAliasRWView[uVar15] +
+                              (longlong)&pGVar13->field0_0x0;
+                  R_SetComputeTextureRWViews(state,0,1,&local_420);
                   local_370 = 0;
-                  uVar24 = (uint)(s_gfxReflectionProbeStaticData.transientStreaming.
+                  uVar21 = (uint)(s_gfxReflectionProbeStaticData.transientStreaming.
                                   frameCacheImageOctahedron.width >> (bVar10 + 2 & 0x1f));
-                  uVar19 = (uint)(s_gfxReflectionProbeStaticData.transientStreaming.
+                  uVar16 = (uint)(s_gfxReflectionProbeStaticData.transientStreaming.
                                   frameCacheImageOctahedron.height >> (bVar10 + 2 & 0x1f));
                   local_368 = 0;
                   local_35c = 0;
-                  local_378 = uVar24;
-                  local_374 = uVar19;
-                  local_360 = uVar26;
-                  R_UploadAndSetComputeConstants(param_1,0,&local_378,0x20,(void *)0x0);
-                  R_Dispatch(param_1,uVar24 + 7 >> 3,uVar19 + 7 >> 3,1);
-                  pGVar20 = (GfxTexture *)(ulonglong)local_480;
+                  local_378 = uVar21;
+                  local_374 = uVar16;
+                  local_360 = uVar23;
+                  R_UploadAndSetComputeConstants(state,0,&local_378,0x20,(void *)0x0);
+                  R_Dispatch(state,uVar21 + 7 >> 3,uVar16 + 7 >> 3,1);
+                  pGVar17 = (GfxTexture *)(ulonglong)local_480;
                 }
                 else {
-                  R_CopyTextureRect(param_1,pGVar12,pGVar14,0,0,uVar26,uVar18,0,0,uVar26,
-                                    (uint)pGVar20,
+                  R_CopyTextureRect(state,texture,textureSrc,0,0,uVar23,uVar15,0,0,uVar23,
+                                    (uint)pGVar17,
                                     (uint)(s_gfxReflectionProbeStaticData.transientStreaming.
                                            frameCacheImageOctahedron.width >> (bVar10 & 0x1f)),
                                     (uint)(s_gfxReflectionProbeStaticData.transientStreaming.
                                            frameCacheImageOctahedron.height >> (bVar10 & 0x1f)));
                 }
-                pGVar16 = (GfxTexture *)(ulonglong)(uVar26 + 1);
-              } while (uVar26 + 1 <
+                pGVar13 = (GfxTexture *)(ulonglong)(uVar23 + 1);
+              } while (uVar23 + 1 <
                        (uint)s_gfxReflectionProbeStaticData.transientStreaming.
                              frameCacheImageOctahedron.levelCount);
             }
             local_488 = local_488 + 1;
-            pGVar16 = (GfxTexture *)(ulonglong)local_488;
-            param_2 = local_418;
+            pGVar13 = (GfxTexture *)(ulonglong)local_488;
+            data = local_418;
           } while (local_488 < *puVar3);
         }
       }
-      uVar26 = 0;
+      uVar23 = 0;
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar12,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
+                ((CmdBufState *)state,texture,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      uVar18 = *puVar3;
-      if (uVar18 != 0) {
+      uVar15 = *puVar3;
+      if (uVar15 != 0) {
         do {
-          uVar19 = uVar26 * 2;
-          uVar26 = uVar26 + 1;
-          local_348[uVar19] = pGVar21->requests[0].mapProbeIndex;
-          local_348[uVar19 + 1] = pGVar21->requests[0].dstCacheSlot;
-          pGVar21 = (GfxReflectionProbeCopyQueue *)(pGVar21->requests + 1);
-        } while (uVar26 < uVar18);
+          uVar16 = uVar23 * 2;
+          uVar23 = uVar23 + 1;
+          local_348[uVar16] = pGVar18->requests[0].mapProbeIndex;
+          local_348[uVar16 + 1] = pGVar18->requests[0].dstCacheSlot;
+          pGVar18 = (GfxReflectionProbeCopyQueue *)(pGVar18->requests + 1);
+        } while (uVar23 < uVar15);
       }
       R_UpdateGfxWrappedBuffer
-                (&s_gfxReflectionProbeStaticData.bufferArray[uVar25].frameCacheSHCopyIndices,
-                 local_348,uVar18 * 8);
+                (&s_gfxReflectionProbeStaticData.bufferArray[uVar22].frameCacheSHCopyIndices,
+                 local_348,uVar15 * 8);
       pGVar9 = g_worldDraw;
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,
+                ((CmdBufState *)state,
                  (GfxWrappedBuffer *)
                  &s_gfxReflectionProbeStaticData.transientStreaming.frameCacheSHBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_GENERIC_READ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
-      R_SetComputeShader(param_1,rgp.shCopyIndices);
+      R_FlushResourceTransitions((CmdBufState *)state);
+      R_SetComputeShader(state,rgp.shCopyIndices);
       local_410 = (GfxShaderBufferView *)
                   &(pGVar9->reflectionProbeData).reflectionProbeSHBuffer._padding_;
-      R_SetComputeViews(param_1,0,1,&local_410);
+      R_SetComputeViews(state,0,1,&local_410);
       local_408 = (GfxShaderBufferView *)
-                  &s_gfxReflectionProbeStaticData.bufferArray[uVar25].frameCacheSHCopyIndices.
+                  &s_gfxReflectionProbeStaticData.bufferArray[uVar22].frameCacheSHCopyIndices.
                    _padding_;
-      R_SetComputeViews(param_1,1,1,&local_408);
+      R_SetComputeViews(state,1,1,&local_408);
       local_400 = &s_gfxReflectionProbeStaticData.transientStreaming.frameCacheSHBuffer.rwView;
-      R_SetComputeRWViewsWithCounters(param_1,0,1,&local_400,(uint *)0x0);
+      R_SetComputeRWViewsWithCounters(state,0,1,&local_400,(uint *)0x0);
       local_354 = (g_worldDraw->reflectionProbeData).reflectionProbeCount;
       local_350 = *puVar3;
       local_358 = 0x55;
-      R_UploadAndSetComputeConstants(param_1,0,&local_358,0x10,(void *)0x0);
-      R_Dispatch(param_1,*puVar3 + 0x3f >> 6,1,1);
+      R_UploadAndSetComputeConstants(state,0,&local_358,0x10,(void *)0x0);
+      R_Dispatch(state,*puVar3 + 0x3f >> 6,1,1);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,
+                ((CmdBufState *)state,
                  (GfxWrappedBuffer *)
                  &s_gfxReflectionProbeStaticData.transientStreaming.frameCacheSHBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_GENERIC_READ,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
+      R_FlushResourceTransitions((CmdBufState *)state);
     }
   }
   return;
@@ -7021,7 +7090,7 @@ R_ReflectionProbe_CopyProbesToFrameCache(ComputeCmdBufState *param_1,GfxBackEndD
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
-void __cdecl Load_ImageReflectionProbe(uchar **param_1,GfxImageReflectionProbe *param_2)
+void __cdecl Load_ImageReflectionProbe(uchar **pixelsPtr,GfxImageReflectionProbe *image)
 
 {
   GfxTextureId GVar1;
@@ -7030,25 +7099,25 @@ void __cdecl Load_ImageReflectionProbe(uchar **param_1,GfxImageReflectionProbe *
   GfxTexture_CreateParams local_98;
   Image_SetupParams local_48;
   
-  if (param_1 == (uchar **)0x0) {
+  if (pixelsPtr == (uchar **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0xe83
                        ,ASSERT_TYPE_ASSERT,"(pixelsPtr)","%s");
   }
-  local_98.pixels = *param_1;
+  local_98.pixels = *pixelsPtr;
   if (local_98.pixels == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0xe86
                        ,ASSERT_TYPE_ASSERT,"(pixels)","%s");
   }
-  if (param_2->pixels != local_98.pixels) {
+  if (image->pixels != local_98.pixels) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe.cpp",0xe87
                        ,ASSERT_TYPE_ASSERT,"(image->pixels == pixels)","%s");
   }
   local_98.params.width = 0x100;
   local_98.params.height = 0x100;
-  local_98.params.numElements = param_2->elementCount;
+  local_98.params.numElements = image->elementCount;
   local_98.params.depth = 1;
   local_98.params._28_4_ = uStack_bc;
   local_98.params.format = GFX_PF_BC6H;
@@ -7066,7 +7135,7 @@ void __cdecl Load_ImageReflectionProbe(uchar **param_1,GfxImageReflectionProbe *
   local_48._8_8_ = local_98.params._8_8_;
   local_48._24_8_ = local_98.params._24_8_;
   GVar1 = R_Texture_CreateWithTiledPixelsData(&local_98);
-  param_2->textureId = GVar1;
+  image->textureId = GVar1;
   return;
 }
 

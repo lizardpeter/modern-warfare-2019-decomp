@@ -56,9 +56,9 @@ bdRegisterDedicatedServerRequest::bdRegisterDedicatedServerRequest
 
 void __thiscall
 bdRegisterDedicatedServerRequest::init
-          (bdRegisterDedicatedServerRequest *this,char *param_1,char *param_2,uchar *param_3,
-          bdSecurityID param_4,bdSecurityKey *param_5,uint param_6,char *param_7,char *param_8,
-          uint param_9)
+          (bdRegisterDedicatedServerRequest *this,char *buildName,char *dataCenter,uchar *addr,
+          bdSecurityID secID,bdSecurityKey *secKey,uint registrationTimeout,char *serverJsonData,
+          char *context,uint priority)
 
 {
   undefined8 uVar1;
@@ -72,40 +72,40 @@ bdRegisterDedicatedServerRequest::init
   
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_78;
-  local_50 = param_4.ab;
-  local_48 = param_5;
-  bdStrlcpy(this->m_buildName,param_1,0x40);
-  bdStrlcpy(this->m_datacenter,param_2,0x40);
-  uVar1 = *(undefined8 *)(param_3 + 8);
-  uVar2 = *(undefined8 *)(param_3 + 0x10);
-  uVar3 = *(undefined8 *)(param_3 + 0x18);
-  *(undefined8 *)this->m_addr = *(undefined8 *)param_3;
+  local_50 = secID.ab;
+  local_48 = secKey;
+  bdStrlcpy(this->m_buildName,buildName,0x40);
+  bdStrlcpy(this->m_datacenter,dataCenter,0x40);
+  uVar1 = *(undefined8 *)(addr + 8);
+  uVar2 = *(undefined8 *)(addr + 0x10);
+  uVar3 = *(undefined8 *)(addr + 0x18);
+  *(undefined8 *)this->m_addr = *(undefined8 *)addr;
   *(undefined8 *)(this->m_addr + 8) = uVar1;
   *(undefined8 *)(this->m_addr + 0x10) = uVar2;
   *(undefined8 *)(this->m_addr + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_3 + 0x28);
-  uVar2 = *(undefined8 *)(param_3 + 0x30);
-  uVar3 = *(undefined8 *)(param_3 + 0x38);
-  *(undefined8 *)(this->m_addr + 0x20) = *(undefined8 *)(param_3 + 0x20);
+  uVar1 = *(undefined8 *)(addr + 0x28);
+  uVar2 = *(undefined8 *)(addr + 0x30);
+  uVar3 = *(undefined8 *)(addr + 0x38);
+  *(undefined8 *)(this->m_addr + 0x20) = *(undefined8 *)(addr + 0x20);
   *(undefined8 *)(this->m_addr + 0x28) = uVar1;
   *(undefined8 *)(this->m_addr + 0x30) = uVar2;
   *(undefined8 *)(this->m_addr + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_3 + 0x48);
-  *(undefined8 *)(this->m_addr + 0x40) = *(undefined8 *)(param_3 + 0x40);
+  uVar1 = *(undefined8 *)(addr + 0x48);
+  *(undefined8 *)(this->m_addr + 0x40) = *(undefined8 *)(addr + 0x40);
   *(undefined8 *)(this->m_addr + 0x48) = uVar1;
-  *(undefined4 *)(this->m_addr + 0x50) = *(undefined4 *)(param_3 + 0x50);
-  *(undefined8 *)this->m_secID = *(undefined8 *)param_4.ab;
-  uVar1 = *(undefined8 *)(param_5->ab + 8);
-  *(undefined8 *)this->m_secKey = *(undefined8 *)param_5->ab;
+  *(undefined4 *)(this->m_addr + 0x50) = *(undefined4 *)(addr + 0x50);
+  *(undefined8 *)this->m_secID = *(undefined8 *)secID.ab;
+  uVar1 = *(undefined8 *)(secKey->ab + 8);
+  *(undefined8 *)this->m_secKey = *(undefined8 *)secKey->ab;
   *(undefined8 *)(this->m_secKey + 8) = uVar1;
-  this->m_registrationTimeout = param_6;
-  bdStrlcpy(this->m_serverJsonData,param_7,0x400);
-  if (param_8 != (char *)0x0) {
-    bdStrlcpy(this->m_context,param_8,0x40);
+  this->m_registrationTimeout = registrationTimeout;
+  bdStrlcpy(this->m_serverJsonData,serverJsonData,0x400);
+  if (context != (char *)0x0) {
+    bdStrlcpy(this->m_context,context,0x40);
   }
-  this->m_priority = param_9;
-  bdSecurityID::~bdSecurityID((bdSecurityID *)param_4.ab);
-  bdSecurityKey::~bdSecurityKey(param_5);
+  this->m_priority = priority;
+  bdSecurityID::~bdSecurityID((bdSecurityID *)secID.ab);
+  bdSecurityKey::~bdSecurityKey(secKey);
   return;
 }
 
@@ -114,25 +114,25 @@ bdRegisterDedicatedServerRequest::init
 
 bool __thiscall
 bdRegisterDedicatedServerRequest::serialize
-          (bdRegisterDedicatedServerRequest *this,bdStructBufferSerializer *param_1)
+          (bdRegisterDedicatedServerRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_buildName,0x40);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_buildName,0x40);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeString(param_1,2,this->m_datacenter,0x40);
+    bVar1 = bdStructBufferSerializer::writeString(serializer,2,this->m_datacenter,0x40);
     if (!bVar1) goto LAB_1436eed72;
-    bVar1 = bdStructBufferSerializer::writeBlob(param_1,3,this->m_addr,0x54);
+    bVar1 = bdStructBufferSerializer::writeBlob(serializer,3,this->m_addr,0x54);
     if (!bVar1) goto LAB_1436eed72;
-    bVar1 = bdStructBufferSerializer::writeBlob(param_1,4,this->m_secID,8);
+    bVar1 = bdStructBufferSerializer::writeBlob(serializer,4,this->m_secID,8);
     if (!bVar1) goto LAB_1436eed72;
-    bVar1 = bdStructBufferSerializer::writeBlob(param_1,5,this->m_secKey,0x10);
+    bVar1 = bdStructBufferSerializer::writeBlob(serializer,5,this->m_secKey,0x10);
     if (!bVar1) goto LAB_1436eed72;
-    bVar1 = bdStructBufferSerializer::writeUInt32(param_1,6,this->m_registrationTimeout);
+    bVar1 = bdStructBufferSerializer::writeUInt32(serializer,6,this->m_registrationTimeout);
     if (!bVar1) goto LAB_1436eed72;
-    bVar1 = bdStructBufferSerializer::writeString(param_1,7,this->m_serverJsonData,0x400);
+    bVar1 = bdStructBufferSerializer::writeString(serializer,7,this->m_serverJsonData,0x400);
     if (!bVar1) goto LAB_1436eed72;
     bVar1 = true;
   }
@@ -143,7 +143,7 @@ LAB_1436eed72:
   iVar2 = strncmp(this->m_context,"",0x40);
   if (iVar2 != 0) {
     if (bVar1 != false) {
-      bVar1 = bdStructBufferSerializer::writeString(param_1,9,this->m_context,0x40);
+      bVar1 = bdStructBufferSerializer::writeString(serializer,9,this->m_context,0x40);
       if (bVar1) {
         bVar1 = true;
         goto LAB_1436eedb9;
@@ -156,7 +156,7 @@ LAB_1436eedb9:
     return bVar1;
   }
   if (bVar1 != false) {
-    bVar1 = bdStructBufferSerializer::writeUInt32(param_1,10,this->m_priority);
+    bVar1 = bdStructBufferSerializer::writeUInt32(serializer,10,this->m_priority);
     if (bVar1) {
       return true;
     }
@@ -169,7 +169,7 @@ LAB_1436eedb9:
 
 bool __thiscall
 bdRegisterDedicatedServerRequest::deserialize
-          (bdRegisterDedicatedServerRequest *this,bdStructBufferDeserializer *param_1)
+          (bdRegisterDedicatedServerRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

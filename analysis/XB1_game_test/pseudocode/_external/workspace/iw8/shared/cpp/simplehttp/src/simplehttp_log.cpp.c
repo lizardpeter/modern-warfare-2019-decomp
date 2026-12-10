@@ -3,13 +3,13 @@
 // 143A95ED0  simplehttp_log_init  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp_log.cpp:9)
 // global s_callback 156785648 HighGlobal _func___cdecl_void_SimpleHttpLogLevel_char_ptr * (8)
 
-int __cdecl simplehttp_log_init(_func___cdecl_void_SimpleHttpLogLevel_char_ptr *param_1)
+int __cdecl simplehttp_log_init(_func___cdecl_void_SimpleHttpLogLevel_char_ptr *callback)
 
 {
-  if (param_1 == (_func___cdecl_void_SimpleHttpLogLevel_char_ptr *)0x0) {
+  if (callback == (_func___cdecl_void_SimpleHttpLogLevel_char_ptr *)0x0) {
     return -1;
   }
-  s_callback = param_1;
+  s_callback = callback;
   return 0;
 }
 
@@ -21,7 +21,7 @@ int __cdecl simplehttp_log_init(_func___cdecl_void_SimpleHttpLogLevel_char_ptr *
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl simplehttp_log_message(SimpleHttpLogLevel param_1,char *param_2)
+void __cdecl simplehttp_log_message(SimpleHttpLogLevel level,char *format)
 
 {
   ulong64 *puVar1;
@@ -38,8 +38,8 @@ void __cdecl simplehttp_log_message(SimpleHttpLogLevel param_1,char *param_2)
   puVar1 = __local_stdio_printf_options();
   local_1038 = 0;
   local_1030 = local_res18;
-  __stdio_common_vsprintf(*puVar1 | 2,local_1028,0x1000,param_2);
-  (*s_callback)(param_1,local_1028);
+  __stdio_common_vsprintf(*puVar1 | 2,local_1028,0x1000,format);
+  (*s_callback)(level,local_1028);
   return;
 }
 

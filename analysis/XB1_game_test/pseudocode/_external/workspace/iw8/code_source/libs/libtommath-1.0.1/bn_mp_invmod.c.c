@@ -2,20 +2,20 @@
 
 // 1437B8640  mp_invmod  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_invmod.c:20)
 
-int __cdecl mp_invmod(mp_int *param_1,mp_int *param_2,mp_int *param_3)
+int __cdecl mp_invmod(mp_int *a,mp_int *b,mp_int *c)
 
 {
   int iVar1;
   
-  if ((param_2->sign != 1) && (param_2->used != 0)) {
-    if ((0 < param_2->used) && ((*param_2->dp & 1) != 0)) {
-      iVar1 = mp_cmp_d(param_2,1);
+  if ((b->sign != 1) && (b->used != 0)) {
+    if ((0 < b->used) && ((*b->dp & 1) != 0)) {
+      iVar1 = mp_cmp_d(b,1);
       if (iVar1 != 0) {
-        iVar1 = fast_mp_invmod(param_1,param_2,param_3);
+        iVar1 = fast_mp_invmod(a,b,c);
         return iVar1;
       }
     }
-    iVar1 = mp_invmod_slow(param_1,param_2,param_3);
+    iVar1 = mp_invmod_slow(a,b,c);
     return iVar1;
   }
   return -3;

@@ -33,16 +33,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl SetSpectatorPersoness(LocalClientNum_t param_1,int param_2)
+void __cdecl SetSpectatorPersoness(LocalClientNum_t localClientNum,int thirdPerson)
 
 {
   dvar_t *pdVar1;
   CgGlobalsMP *pCVar2;
-  float fVar3;
+  float fov;
   
-  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   pdVar1 = DVARBOOL_xblive_competitionmatch;
-  if (param_2 != (int)pCVar2->_padding_) {
+  if (thirdPerson != (int)pCVar2->_padding_) {
     if (DVARBOOL_xblive_competitionmatch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -51,14 +51,14 @@ void __cdecl SetSpectatorPersoness(LocalClientNum_t param_1,int param_2)
     Dvar_CheckFrontendServerThread(DVARBOOL_xblive_competitionmatch);
     if (((pdVar1->current).enabled == false) ||
        (*(char *)((longlong)&pCVar2->_padding_ + 7) != '\0')) {
-      *(int *)&pCVar2->_padding_ = param_2;
-      if ((param_2 == 0) || (*(char *)((longlong)&pCVar2->_padding_ + 7) != '\0')) {
-        fVar3 = CG_View_GetFovDvarDefaultValue(param_1);
+      *(int *)&pCVar2->_padding_ = thirdPerson;
+      if ((thirdPerson == 0) || (*(char *)((longlong)&pCVar2->_padding_ + 7) != '\0')) {
+        fov = CG_View_GetFovDvarDefaultValue(localClientNum);
       }
       else {
-        fVar3 = 40.0;
+        fov = 40.0;
       }
-      CG_View_SetFovDvarValue(param_1,fVar3);
+      CG_View_SetFovDvarValue(localClientNum,fov);
     }
   }
   return;
@@ -97,7 +97,8 @@ void __cdecl SetSpectatorPersoness(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_HandleSpectatorInput(LocalClientNum_t param_1,ulong64 *param_2,ButtonSet *param_3)
+void __cdecl
+CG_HandleSpectatorInput(LocalClientNum_t localClientNum,ulong64 *buttons,ButtonSet *outClearButtons)
 
 {
   GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *this;
@@ -114,10 +115,10 @@ void __cdecl CG_HandleSpectatorInput(LocalClientNum_t param_1,ulong64 *param_2,B
   bool bVar11;
   cg_t *pcVar12;
   byte bVar13;
+  float fov;
   float fVar14;
-  float fVar15;
   
-  pcVar12 = CG_GetLocalClientGlobals(param_1);
+  pcVar12 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar12->predictedPlayerState).pm_type != 5) {
     if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -135,8 +136,8 @@ void __cdecl CG_HandleSpectatorInput(LocalClientNum_t param_1,ulong64 *param_2,B
                          ,"%s");
     }
   }
-  *param_2 = *param_2 & 0xfffeffffffffffff;
-  bVar6 = CL_InputMP_KeyActiveOrPressed(param_1,0x10);
+  *buttons = *buttons & 0xfffeffffffffffff;
+  bVar6 = CL_InputMP_KeyActiveOrPressed(localClientNum,0x10);
   iVar2 = pcVar12->spectatingHelmetCam;
   iVar3 = pcVar12->spectatingThirdPerson;
   if (bVar6) {
@@ -158,9 +159,9 @@ LAB_141eaa107:
     bVar7 = false;
   }
   if (pcVar12->inKillCam != 0) {
-    bVar6 = CL_InputMP_KeyActiveOrPressed(param_1,0x10);
+    bVar6 = CL_InputMP_KeyActiveOrPressed(localClientNum,0x10);
     if (bVar6) {
-      CL_Input_UpdateCmdButton(param_1,param_2,0x10,0,param_3);
+      CL_Input_UpdateCmdButton(localClientNum,buttons,0x10,0,outClearButtons);
     }
     bVar6 = false;
   }
@@ -197,7 +198,7 @@ LAB_141eaa1b3:
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_helmetCamFollowEnabled);
   bVar1 = (pdVar4->current).enabled;
-  bVar11 = CG_Utils_IsActionCamActive(param_1);
+  bVar11 = CG_Utils_IsActionCamActive(localClientNum);
   if ((bVar11) || (pcVar12->renderingThirdPerson != 0)) {
     bVar11 = false;
   }
@@ -228,11 +229,11 @@ LAB_141eaa1b3:
         else {
           bVar13 = 0;
           if (bVar10) {
-            CL_Input_UpdateCmdButton(param_1,param_2,0x10,0x1000000000000,param_3);
+            CL_Input_UpdateCmdButton(localClientNum,buttons,0x10,0x1000000000000,outClearButtons);
           }
           else {
             bVar7 = false;
-            CG_PlayerStateMP_ResetSpectatorViewAngles(param_1);
+            CG_PlayerStateMP_ResetSpectatorViewAngles(localClientNum);
           }
         }
       }
@@ -244,11 +245,11 @@ LAB_141eaa1b3:
     else {
       bVar7 = false;
       bVar13 = 0;
-      CL_Input_UpdateCmdButton(param_1,param_2,0x10,0x2000000000000,param_3);
+      CL_Input_UpdateCmdButton(localClientNum,buttons,0x10,0x2000000000000,outClearButtons);
     }
   }
-  CL_Input_UpdateCmdButton(param_1,param_2,0x10,0,param_3);
-  param_3->spectatorButton = true;
+  CL_Input_UpdateCmdButton(localClientNum,buttons,0x10,0,outClearButtons);
+  outClearButtons->spectatorButton = true;
   pdVar4 = DVARBOOL_camera_thirdPerson;
   if (DVARBOOL_camera_thirdPerson == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -271,7 +272,7 @@ LAB_141eaa1b3:
   }
   bVar6 = false;
 LAB_141eaa43d:
-  param_3->spectatorThirdPersonButton = bVar6;
+  outClearButtons->spectatorThirdPersonButton = bVar6;
   if (pcVar12 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_gamepad_mp.cpp",0x49,
@@ -280,22 +281,22 @@ LAB_141eaa43d:
   if (((pcVar12->predictedPlayerState).pm_type == 5) &&
      (bVar6 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
               ::TestFlagStrict(this,SPECTATE), !bVar6)) {
-    fVar14 = CG_View_GetFovDvarDefaultValue(param_1);
-    fVar15 = CG_View_GetFovDvarValue(param_1);
-    if (fVar15 != fVar14) {
-      CG_View_SetFovDvarValue(param_1,fVar14);
+    fov = CG_View_GetFovDvarDefaultValue(localClientNum);
+    fVar14 = CG_View_GetFovDvarValue(localClientNum);
+    if (fVar14 != fov) {
+      CG_View_SetFovDvarValue(localClientNum,fov);
     }
   }
   pcVar12->spectatingHelmetCam = (uint)bVar13;
   if (((pcVar12->predictedPlayerState).pm_type != 5) &&
      (bVar6 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
               ::TestFlagStrict(this,SPECTATE), !bVar6)) {
-    CL_Input_UpdateCmdButton(param_1,param_2,0x12,0,param_3);
-    CL_Input_UpdateCmdButton(param_1,param_2,0x11,0,param_3);
+    CL_Input_UpdateCmdButton(localClientNum,buttons,0x12,0,outClearButtons);
+    CL_Input_UpdateCmdButton(localClientNum,buttons,0x11,0,outClearButtons);
     return;
   }
-  CL_Input_UpdateCmdButton(param_1,param_2,0x12,0x4000000000000,param_3);
-  CL_Input_UpdateCmdButton(param_1,param_2,0x11,0x2000000000000,param_3);
+  CL_Input_UpdateCmdButton(localClientNum,buttons,0x12,0x4000000000000,outClearButtons);
+  CL_Input_UpdateCmdButton(localClientNum,buttons,0x11,0x2000000000000,outClearButtons);
   pdVar4 = DCONST_DVARFLT_spectatorMaxPitch3p;
   if ((pcVar12->renderingThirdPerson != 0) && ((pcVar12->predictedPlayerState).deltaTime == 0)) {
     if (DCONST_DVARFLT_spectatorMaxPitch3p == (dvar_t *)0x0) {
@@ -304,7 +305,7 @@ LAB_141eaa43d:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_spectatorMaxPitch3p);
-    CL_ClampViewAngle(param_1,0,-(pdVar4->current).value,(pdVar4->current).value);
+    CL_ClampViewAngle(localClientNum,0,-(pdVar4->current).value,(pdVar4->current).value);
   }
   return;
 }
@@ -343,25 +344,26 @@ LAB_141eaa43d:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
 void __cdecl
-CG_HandleSpecialStateInput(LocalClientNum_t param_1,ulong64 *param_2,ButtonSet *param_3)
+CG_HandleSpecialStateInput
+          (LocalClientNum_t localClientNum,ulong64 *buttons,ButtonSet *outClearButtons)
 
 {
   int iVar1;
-  uint uVar2;
-  CgStatic *pCVar3;
-  char cVar4;
-  bool bVar5;
-  CgGlobalsMP *pCVar6;
-  cg_t *pcVar7;
+  uint characterIndex;
+  CgStatic *pCVar2;
+  char cVar3;
+  bool bVar4;
+  CgGlobalsMP *pCVar5;
+  cg_t *pcVar6;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar8;
-  longlong lVar9;
-  float fVar10;
+  characterInfo_t *pcVar7;
+  longlong lVar8;
+  float fov;
   
-  pCVar6 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  iVar1 = *(int *)((longlong)&pCVar6->_padding_ + 4);
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  uVar2 = pcVar7->clientNum;
+  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  iVar1 = *(int *)((longlong)&pCVar5->_padding_ + 4);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  characterIndex = pcVar6->clientNum;
   if (CgStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6e,
@@ -369,29 +371,30 @@ CG_HandleSpecialStateInput(LocalClientNum_t param_1,ulong64 *param_2,ButtonSet *
                        "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                       );
   }
-  if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+  if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+  if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                        ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
                        "%s\n\tTrying to access unallocated client game statics for localClientNum %d\n"
                       );
   }
-  pCVar3 = CgStatic::ms_cgameStaticsArray[(int)param_1];
-  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar3->m_localClientNum);
+  pCVar2 = CgStatic::ms_cgameStaticsArray[(int)localClientNum];
+  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar2->m_localClientNum);
   if (this != (CgGlobalsSP *)0x0) {
-    cVar4 = (**(code **)(*(longlong *)this + 0x50))(this);
-    if (cVar4 == '\0') {
-      pcVar8 = CgGlobalsSP::GetCharacterInfo(this,uVar2);
+    cVar3 = (**(code **)(*(longlong *)this + 0x50))(this);
+    if (cVar3 == '\0') {
+      pcVar7 = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
     }
     else {
-      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar2) {
+      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+          characterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0x13,ASSERT_TYPE_ASSERT,
@@ -400,38 +403,38 @@ CG_HandleSpecialStateInput(LocalClientNum_t param_1,ulong64 *param_2,ButtonSet *
                            "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar8 = (characterInfo_t *)
-               ((longlong)(int)uVar2 * 0x39c8 +
+      pcVar7 = (characterInfo_t *)
+               ((longlong)(int)characterIndex * 0x39c8 +
                *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
-    if (pcVar8 == (characterInfo_t *)0x0) {
+    if (pcVar7 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_gamepad_mp.cpp",0xe4,
                          ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
     }
-    if (pcVar8->infoValid != 0) {
-      lVar9 = (**(code **)(pCVar3->_padding_ + 0xd0))(pCVar3,uVar2);
-      if (lVar9 == 0) {
+    if (pcVar7->infoValid != 0) {
+      lVar8 = (**(code **)(pCVar2->_padding_ + 0xd0))(pCVar2,characterIndex);
+      if (lVar8 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_gamepad_mp.cpp",0xe9,
                            ASSERT_TYPE_ASSERT,"(ci)","%s");
       }
-      if (*(char *)(lVar9 + 0x90) != '\0') {
+      if (*(char *)(lVar8 + 0x90) != '\0') {
         return;
       }
     }
     if ((iVar1 != 5) &&
-       (bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagStrict((void *)((longlong)&pCVar6->_padding_ + 4),SPECTATE), !bVar5)) {
-      if ((int)pCVar6->_padding_ == 0) {
+       (bVar4 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                ::TestFlagStrict((void *)((longlong)&pCVar5->_padding_ + 4),SPECTATE), !bVar4)) {
+      if ((int)pCVar5->_padding_ == 0) {
         return;
       }
-      fVar10 = CG_View_GetFovDvarDefaultValue(param_1);
-      CG_View_SetFovDvarValue(param_1,fVar10);
-      *(undefined4 *)&pCVar6->_padding_ = 0;
+      fov = CG_View_GetFovDvarDefaultValue(localClientNum);
+      CG_View_SetFovDvarValue(localClientNum,fov);
+      *(undefined4 *)&pCVar5->_padding_ = 0;
       return;
     }
-    CG_HandleSpectatorInput(param_1,param_2,param_3);
+    CG_HandleSpectatorInput(localClientNum,buttons,outClearButtons);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -468,14 +471,14 @@ CG_HandleSpecialStateInput(LocalClientNum_t param_1,ulong64 *param_2,ButtonSet *
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_ShouldUpdateViewAngles(LocalClientNum_t param_1)
+bool __cdecl CG_ShouldUpdateViewAngles(LocalClientNum_t localClientNum)
 
 {
   GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *this;
   bool bVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   this = &(pcVar2->predictedPlayerState).otherFlags;
   if (((pcVar2->predictedPlayerState).pm_type == 5) ||
      (bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
@@ -498,12 +501,12 @@ bool __cdecl CG_ShouldUpdateViewAngles(LocalClientNum_t param_1)
       bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
               ::TestFlagInternal(this,ACTIVE,0x24);
       if (!bVar1) {
-        CG_PlayerStateMP_ResetSpectatorViewAngles(param_1);
+        CG_PlayerStateMP_ResetSpectatorViewAngles(localClientNum);
         return false;
       }
     }
   }
-  bVar1 = CL_Keys_IsCatcherActive(param_1,-0xc01);
+  bVar1 = CL_Keys_IsCatcherActive(localClientNum,-0xc01);
   return !bVar1;
 }
 
@@ -512,17 +515,17 @@ bool __cdecl CG_ShouldUpdateViewAngles(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_GamepadCheckStartAndBack(LocalClientNum_t param_1,int param_2,int param_3)
+bool __cdecl CG_GamepadCheckStartAndBack(LocalClientNum_t localClientNum,int button,int cmd)
 
 {
-  if (param_2 == 0xe) {
-    if (param_3 != 0) {
-      CL_Input_ExecBinding(param_1,param_3,0xe,0);
+  if (button == 0xe) {
+    if (cmd != 0) {
+      CL_Input_ExecBinding(localClientNum,cmd,0xe,0);
       return true;
     }
   }
-  else if ((param_2 == 0xf) && (param_3 != 0)) {
-    CL_Input_ExecBinding(param_1,param_3,0xf,0);
+  else if ((button == 0xf) && (cmd != 0)) {
+    CL_Input_ExecBinding(localClientNum,cmd,0xf,0);
     return true;
   }
   return false;
@@ -557,40 +560,40 @@ bool __cdecl CG_GamepadCheckStartAndBack(LocalClientNum_t param_1,int param_2,in
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_TranslateGamepadButton(LocalClientNum_t param_1,int param_2,int param_3)
+bool __cdecl CG_TranslateGamepadButton(LocalClientNum_t localClientNum,int button,int cmd)
 
 {
   bool bVar1;
-  int iVar2;
-  cg_t *pcVar3;
+  int controllerIndex;
+  cg_t *pcVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
   
-  if (param_2 == 0) {
+  if (button == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_gamepad_mp.cpp",0x171,
                        ASSERT_TYPE_ASSERT,"(button)","%s");
   }
-  if (param_3 == 0) {
+  if (cmd == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_gamepad_mp.cpp",0x172,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) &&
-     (clientUIActives[(int)param_1].cgameInitialized != false)) {
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar3->inKillCam == 0) {
-      if (((pcVar3->predictedPlayerState).pm_type == 5) ||
+  if ((clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) &&
+     (clientUIActives[(int)localClientNum].cgameInitialized != false)) {
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar2->inKillCam == 0) {
+      if (((pcVar2->predictedPlayerState).pm_type == 5) ||
          (bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                  ::TestFlagStrict(&(pcVar3->predictedPlayerState).otherFlags,SPECTATE), bVar1)) {
-        pcVar3 = CG_GetLocalClientGlobals(param_1);
+                  ::TestFlagStrict(&(pcVar2->predictedPlayerState).otherFlags,SPECTATE), bVar1)) {
+        pcVar2 = CG_GetLocalClientGlobals(localClientNum);
         bVar1 = Com_GameMode_SupportsFeature(PLAYER_SPECTATOR);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -599,7 +602,7 @@ bool __cdecl CG_TranslateGamepadButton(LocalClientNum_t param_1,int param_2,int 
                              "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_SPECTATOR ))"
                              ,"%s");
         }
-        if ((pcVar3->predictedPlayerState).pm_type != 5) {
+        if ((pcVar2->predictedPlayerState).pm_type != 5) {
           if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h"
@@ -607,7 +610,7 @@ bool __cdecl CG_TranslateGamepadButton(LocalClientNum_t param_1,int param_2,int 
                                "%s\n\tThis function must be used in a MP-only context");
           }
           bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                  ::TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,ACTIVE,0x21);
+                  ::TestFlagInternal(&(pcVar2->predictedPlayerState).otherFlags,ACTIVE,0x21);
           if (!bVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_gamepad_mp.cpp",
@@ -616,43 +619,43 @@ bool __cdecl CG_TranslateGamepadButton(LocalClientNum_t param_1,int param_2,int 
                                ,"%s");
           }
         }
-        iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-        iVar4 = 6;
-        iVar5 = 5;
-        bVar1 = CG_IsPlayerUsingButtonLayoutBumperPing(iVar2);
+        controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+        iVar3 = 6;
+        iVar4 = 5;
+        bVar1 = CG_IsPlayerUsingButtonLayoutBumperPing(controllerIndex);
         if (bVar1) {
-          iVar4 = 0x17;
-          iVar5 = 0x16;
+          iVar3 = 0x17;
+          iVar4 = 0x16;
         }
-        if (iVar5 == param_2) {
-          CL_InputMP_SpecPrev(param_1,param_2);
+        if (iVar4 == button) {
+          CL_InputMP_SpecPrev(localClientNum,button);
           return true;
         }
-        if (iVar4 == param_2) {
-          CL_InputMP_SpecNext(param_1,param_2);
+        if (iVar3 == button) {
+          CL_InputMP_SpecNext(localClientNum,button);
           return true;
         }
-        if (param_2 == 4) {
-          CL_InputMP_ToggleSpec(param_1,4);
+        if (button == 4) {
+          CL_InputMP_ToggleSpec(localClientNum,4);
           return true;
         }
-        bVar1 = CG_GamepadCheckStartAndBack(param_1,param_2,param_3);
+        bVar1 = CG_GamepadCheckStartAndBack(localClientNum,button,cmd);
         return bVar1;
       }
     }
     else {
-      if (param_2 == 3) {
-        CL_InputMP_UseReload(param_1,3);
+      if (button == 3) {
+        CL_InputMP_UseReload(localClientNum,3);
         return true;
       }
-      if (param_2 == 0xe) {
-        if (param_3 != 0) {
-          CL_Input_ExecBinding(param_1,param_3,0xe,0);
+      if (button == 0xe) {
+        if (cmd != 0) {
+          CL_Input_ExecBinding(localClientNum,cmd,0xe,0);
           return true;
         }
       }
-      else if ((param_2 == 0xf) && (param_3 != 0)) {
-        CL_Input_ExecBinding(param_1,param_3,0xf,0);
+      else if ((button == 0xf) && (cmd != 0)) {
+        CL_Input_ExecBinding(localClientNum,cmd,0xf,0);
         return true;
       }
     }
@@ -665,7 +668,7 @@ bool __cdecl CG_TranslateGamepadButton(LocalClientNum_t param_1,int param_2,int 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_ClampViewAngle(LocalClientNum_t param_1,int param_2,float param_3,float param_4)
+void __cdecl CL_ClampViewAngle(LocalClientNum_t localClientNum,int angle,float min,float max)
 
 {
   bool *pbVar1;
@@ -673,34 +676,34 @@ void __cdecl CL_ClampViewAngle(LocalClientNum_t param_1,int param_2,float param_
   uint uVar3;
   float fVar4;
   
-  if (param_4 < param_3) {
+  if (max < min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0x1cd,
                        ASSERT_TYPE_ASSERT,"(min <= max)","%s");
   }
-  if (2 < (uint)param_2) {
+  if (2 < (uint)angle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0x1ce,
                        ASSERT_TYPE_ASSERT,"(unsigned)( angle ) < (unsigned)( 3 )",
                        "angle doesn\'t index 3\n\t%i not in [0, %i)");
   }
-  pCVar2 = ClActiveClient::GetClient(param_1);
+  pCVar2 = ClActiveClient::GetClient(localClientNum);
   if (pCVar2 == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(activeClient)","%s");
   }
-  if (2 < (uint)param_2) {
+  if (2 < (uint)angle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  pbVar1 = (bool *)((longlong)(pCVar2->cmdSequenceAxisKeys + 5) + (longlong)param_2 * 4 + 4);
+  pbVar1 = (bool *)((longlong)(pCVar2->cmdSequenceAxisKeys + 5) + (longlong)angle * 4 + 4);
   uVar3 = pCVar2->clviewangles_aab ^ (uint)pbVar1;
-  fVar4 = I_fclamp((float)((uVar3 + 2) * uVar3 ^ *(uint *)pbVar1),param_3,param_4);
-  if (2 < (uint)param_2) {
+  fVar4 = I_fclamp((float)((uVar3 + 2) * uVar3 ^ *(uint *)pbVar1),min,max);
+  if (2 < (uint)angle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,

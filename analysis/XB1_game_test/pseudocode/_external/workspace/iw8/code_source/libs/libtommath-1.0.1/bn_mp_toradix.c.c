@@ -4,7 +4,7 @@
 // global mp_s_rmap 148741590 HighGlobal char * (8)
 // ptradd PTRADD 148741590 -1 1
 
-int __cdecl mp_toradix(mp_int *param_1,char *param_2,int param_3)
+int __cdecl mp_toradix(mp_int *a,char *str,int radix)
 
 {
   uchar *puVar1;
@@ -13,22 +13,22 @@ int __cdecl mp_toradix(mp_int *param_1,char *param_2,int param_3)
   uint local_res18 [4];
   mp_int local_38;
   
-  if (0x3e < param_3 - 2U) {
+  if (0x3e < radix - 2U) {
     return -3;
   }
-  if (param_1->used != 0) {
-    iVar2 = mp_init_copy(&local_38,param_1);
+  if (a->used != 0) {
+    iVar2 = mp_init_copy(&local_38,a);
     if (iVar2 == 0) {
       iVar2 = 0;
-      puVar1 = (uchar *)param_2;
+      puVar1 = (uchar *)str;
       if (local_38.sign == 1) {
-        puVar1 = (uchar *)(param_2 + 1);
-        *param_2 = '-';
+        puVar1 = (uchar *)(str + 1);
+        *str = '-';
         local_38.sign = 0;
-        param_2 = (char *)puVar1;
+        str = (char *)puVar1;
       }
       while (local_38.used != 0) {
-        iVar3 = mp_div_d(&local_38,param_3,&local_38,local_res18);
+        iVar3 = mp_div_d(&local_38,radix,&local_38,local_res18);
         if (iVar3 != 0) {
           mp_clear(&local_38);
           return iVar3;
@@ -37,15 +37,15 @@ int __cdecl mp_toradix(mp_int *param_1,char *param_2,int param_3)
         *puVar1 = mp_s_rmap[local_res18[0]];
         puVar1 = puVar1 + 1;
       }
-      bn_reverse((uchar *)param_2,iVar2);
+      bn_reverse((uchar *)str,iVar2);
       *puVar1 = '\0';
       mp_clear(&local_38);
       iVar2 = 0;
     }
     return iVar2;
   }
-  param_2[0] = '0';
-  param_2[1] = '\0';
+  str[0] = '0';
+  str[1] = '\0';
   return 0;
 }
 

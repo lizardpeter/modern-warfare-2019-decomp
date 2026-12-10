@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -132,16 +132,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global s_ikanticlide_aab_Z 147f9eec4 HighGlobal uint (4)
 
 void __cdecl
-XAnimNode_IKAntiSlide_GetOriginBoneWorld(XAnimNode_IKAntiSlide *param_1,vec3_t *param_2)
+XAnimNode_IKAntiSlide_GetOriginBoneWorld(XAnimNode_IKAntiSlide *antiSlide,vec3_t *outOrigin)
 
 {
-  if (param_1 == (XAnimNode_IKAntiSlide *)0x0) {
+  if (antiSlide == (XAnimNode_IKAntiSlide *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x56,ASSERT_TYPE_ASSERT,"(antiSlide)","%s");
   }
-  GetSecureRootVec3(&param_1->originBoneWorldTrans,param_2,s_ikanticlide_aab_X,s_ikanticlide_aab_Y,
-                    s_ikanticlide_aab_Z);
+  GetSecureRootVec3(&antiSlide->originBoneWorldTrans,outOrigin,s_ikanticlide_aab_X,
+                    s_ikanticlide_aab_Y,s_ikanticlide_aab_Z);
   return;
 }
 
@@ -152,15 +152,15 @@ XAnimNode_IKAntiSlide_GetOriginBoneWorld(XAnimNode_IKAntiSlide *param_1,vec3_t *
 // global s_ikanticlide_aab_Z 147f9eec4 HighGlobal uint (4)
 
 void __cdecl
-XAnimNode_IKAntiSlide_SetOriginBoneWorld(XAnimNode_IKAntiSlide *param_1,vec3_t *param_2)
+XAnimNode_IKAntiSlide_SetOriginBoneWorld(XAnimNode_IKAntiSlide *antiSlide,vec3_t *origin)
 
 {
-  if (param_1 == (XAnimNode_IKAntiSlide *)0x0) {
+  if (antiSlide == (XAnimNode_IKAntiSlide *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x69,ASSERT_TYPE_ASSERT,"(antiSlide)","%s");
   }
-  SetSecureRootVec3(param_2,&param_1->originBoneWorldTrans,s_ikanticlide_aab_X,s_ikanticlide_aab_Y,
+  SetSecureRootVec3(origin,&antiSlide->originBoneWorldTrans,s_ikanticlide_aab_X,s_ikanticlide_aab_Y,
                     s_ikanticlide_aab_Z);
   return;
 }
@@ -199,15 +199,15 @@ void __cdecl XAnimNode_IKAntiSlide_Register(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimNode_IKAntiSlide_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimNode_IKAntiSlide_PostParse(XAnim_s *anims,uint animIndex)
 
 {
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x83,ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x84,ASSERT_TYPE_ASSERT,
@@ -257,38 +257,38 @@ XAnimNodeTypeID __cdecl XAnimRegisterNodeType<XAnimNode_IKAntiSlide>(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimNode_IKAntiSlide_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimNode_IKAntiSlide_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  if (param_2 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x8e,ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x8f,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  *(undefined4 *)param_1 = 0;
-  memset((void *)((longlong)param_1 + 8),0,0xc0);
-  *(undefined2 *)((longlong)param_1 + 4) = 0xfe01;
-  *(undefined8 *)((longlong)param_1 + 0xd4) = 0;
-  *(undefined4 *)((longlong)param_1 + 0xdc) = 0;
-  *(undefined8 *)((longlong)param_1 + 200) = 0;
-  *(undefined4 *)((longlong)param_1 + 0xd0) = 0;
-  SetSecureRootVec3(&vec3_origin,(vec3_t *)((longlong)param_1 + 0xe0),s_ikanticlide_aab_X,
+  *(undefined4 *)nodeData = 0;
+  memset((void *)((longlong)nodeData + 8),0,0xc0);
+  *(undefined2 *)((longlong)nodeData + 4) = 0xfe01;
+  *(undefined8 *)((longlong)nodeData + 0xd4) = 0;
+  *(undefined4 *)((longlong)nodeData + 0xdc) = 0;
+  *(undefined8 *)((longlong)nodeData + 200) = 0;
+  *(undefined4 *)((longlong)nodeData + 0xd0) = 0;
+  SetSecureRootVec3(&vec3_origin,(vec3_t *)((longlong)nodeData + 0xe0),s_ikanticlide_aab_X,
                     s_ikanticlide_aab_Y,s_ikanticlide_aab_Z);
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::resetAllBits
             ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-             ((longlong)param_1 + 0xec));
+             ((longlong)nodeData + 0xec));
   return;
 }
 
 
 // 1418E9F40  XAnimNode_IKAntiSlide_Destroy  (xanim/nodes/xanimnode_ik_antislide.cpp:164)
 
-void __cdecl XAnimNode_IKAntiSlide_Destroy(void *param_1)
+void __cdecl XAnimNode_IKAntiSlide_Destroy(void *nodeData)
 
 {
   return;
@@ -320,8 +320,8 @@ void __cdecl XAnimNode_IKAntiSlide_Destroy(void *param_1)
 
 void __cdecl
 XAnimNode_IKAntiSlide_Update
-          (void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,bool param_6,
-          XModelNameMap *param_7)
+          (void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+          bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
   dvar_t *pdVar1;
@@ -330,7 +330,7 @@ XAnimNode_IKAntiSlide_Update
   int iVar4;
   int local_18 [4];
   
-  bVar3 = XAnimIsClientOnlyNode(param_3);
+  bVar3 = XAnimIsClientOnlyNode(animInfo);
   pdVar1 = DVARBOOL_xanim_ik_antislide_enable;
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -343,22 +343,21 @@ XAnimNode_IKAntiSlide_Update
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_xanim_ik_antislide_enable);
-  if (((pdVar1->current).enabled != false) && (*(char *)((longlong)param_1 + 4) != '\0')) {
-    iVar4 = I_clamp((int)*(short *)((longlong)param_1 + 10) - (int)(param_5 * 1000.0),0,0x7fff);
-    *(short *)((longlong)param_1 + 10) = (short)iVar4;
-    iVar4 = I_clamp((int)*(short *)((longlong)param_1 + 0x6a) - (int)(param_5 * 1000.0),0,0x7fff);
-    *(short *)((longlong)param_1 + 0x6a) = (short)iVar4;
-    if (*(uchar *)((longlong)param_1 + 5) == 0xfe) {
-      DObjGetBoneIndexInternal
-                (param_2,scr_const.tag_origin,(uchar *)((longlong)param_1 + 5),local_18);
+  if (((pdVar1->current).enabled != false) && (*(char *)((longlong)nodeData + 4) != '\0')) {
+    iVar4 = I_clamp((int)*(short *)((longlong)nodeData + 10) - (int)(dtime * 1000.0),0,0x7fff);
+    *(short *)((longlong)nodeData + 10) = (short)iVar4;
+    iVar4 = I_clamp((int)*(short *)((longlong)nodeData + 0x6a) - (int)(dtime * 1000.0),0,0x7fff);
+    *(short *)((longlong)nodeData + 0x6a) = (short)iVar4;
+    if (*(uchar *)((longlong)nodeData + 5) == 0xfe) {
+      DObjGetBoneIndexInternal(obj,scr_const.tag_origin,(uchar *)((longlong)nodeData + 5),local_18);
     }
-    *(undefined8 *)((longlong)param_1 + 200) = 0;
-    *(undefined4 *)((longlong)param_1 + 0xd0) = 0;
+    *(undefined8 *)((longlong)nodeData + 200) = 0;
+    *(undefined4 *)((longlong)nodeData + 0xd0) = 0;
     prVar2 = g_activeRefDef;
     if (g_activeRefDef != (refdef_t *)0x0) {
-      *(float *)((longlong)param_1 + 200) = (g_activeRefDef->viewOffset).v[0];
-      *(float *)((longlong)param_1 + 0xcc) = (prVar2->viewOffset).v[1];
-      *(float *)((longlong)param_1 + 0xd0) = (prVar2->viewOffset).v[2];
+      *(float *)((longlong)nodeData + 200) = (g_activeRefDef->viewOffset).v[0];
+      *(float *)((longlong)nodeData + 0xcc) = (prVar2->viewOffset).v[1];
+      *(float *)((longlong)nodeData + 0xd0) = (prVar2->viewOffset).v[2];
     }
   }
   return;
@@ -375,7 +374,7 @@ XAnimNode_IKAntiSlide_Update
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-XAnimNode_IKAntiSlide_GetParametersBySpeed(float param_1,float *param_2,ushort *param_3)
+XAnimNode_IKAntiSlide_GetParametersBySpeed(float speed,float *outThreshold,ushort *outBlendoutTime)
 
 {
   dvar_t *pdVar1;
@@ -411,18 +410,18 @@ XAnimNode_IKAntiSlide_GetParametersBySpeed(float param_1,float *param_2,ushort *
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_sprintThreshhold);
   local_3c = (pdVar2->current).integer;
-  if (param_2 == (float *)0x0) {
+  if (outThreshold == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0xd5,ASSERT_TYPE_ASSERT,"(outThreshold)","%s");
   }
-  if (param_3 == (ushort *)0x0) {
+  if (outBlendoutTime == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0xd6,ASSERT_TYPE_ASSERT,"(outBlendoutTime)","%s");
   }
-  *param_2 = 0.0;
-  *param_3 = 0;
+  *outThreshold = 0.0;
+  *outBlendoutTime = 0;
   pdVar1 = DCONST_DVARVEC4_xanim_ik_antislide_height_thresholds;
   if (DCONST_DVARVEC4_xanim_ik_antislide_height_thresholds == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -443,7 +442,7 @@ XAnimNode_IKAntiSlide_GetParametersBySpeed(float param_1,float *param_2,ushort *
   lVar3 = 3;
   local_58 = (pdVar2->current).integer64;
   uStack_50 = *(undefined8 *)((longlong)&pdVar2->current + 8);
-  while (param_1 < local_48[lVar3]) {
+  while (speed < local_48[lVar3]) {
     uVar4 = uVar4 - 1;
     lVar3 = lVar3 + -1;
     if (lVar3 < 0) {
@@ -457,9 +456,9 @@ XAnimNode_IKAntiSlide_GetParametersBySpeed(float param_1,float *param_2,ushort *
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  *param_2 = *(float *)((longlong)&local_68 + (longlong)(int)uVar4 * 4);
+  *outThreshold = *(float *)((longlong)&local_68 + (longlong)(int)uVar4 * 4);
   if (uVar4 < 4) {
-    *param_3 = (ushort)(int)*(float *)((longlong)&local_58 + (longlong)(int)uVar4 * 4);
+    *outBlendoutTime = (ushort)(int)*(float *)((longlong)&local_58 + (longlong)(int)uVar4 * 4);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -474,7 +473,7 @@ XAnimNode_IKAntiSlide_GetParametersBySpeed(float param_1,float *param_2,ushort *
 
 bool __cdecl
 XAnimNode_IKAntiSlide_TestCapsuleCapsule
-          (XAnimNode_IKAntiSlide_Capsule *param_1,XAnimNode_IKAntiSlide_Capsule *param_2)
+          (XAnimNode_IKAntiSlide_Capsule *capsuleA,XAnimNode_IKAntiSlide_Capsule *capsuleB)
 
 {
   float fVar1;
@@ -492,37 +491,37 @@ XAnimNode_IKAntiSlide_TestCapsuleCapsule
   float local_b0;
   float local_ac;
   
-  if (param_1 == (XAnimNode_IKAntiSlide_Capsule *)0x0) {
+  if (capsuleA == (XAnimNode_IKAntiSlide_Capsule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0xf5,ASSERT_TYPE_ASSERT,"(capsuleA)","%s");
   }
-  if (param_2 == (XAnimNode_IKAntiSlide_Capsule *)0x0) {
+  if (capsuleB == (XAnimNode_IKAntiSlide_Capsule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0xf6,ASSERT_TYPE_ASSERT,"(capsuleB)","%s");
   }
-  fVar7 = (param_1->start).v[0];
-  fVar9 = (param_1->start).v[1];
-  fVar1 = (param_2->start).v[0];
-  fVar3 = (param_2->start).v[1];
-  fVar5 = (param_2->start).v[2];
-  local_b0 = (param_1->end).v[2];
-  fVar8 = (param_1->end).v[0];
-  fVar10 = (param_1->end).v[1];
-  fVar2 = (param_2->end).v[0];
-  fVar4 = (param_2->end).v[1];
-  fVar6 = (param_2->end).v[2];
-  local_ac = (param_1->start).v[2];
+  fVar7 = (capsuleA->start).v[0];
+  fVar9 = (capsuleA->start).v[1];
+  fVar1 = (capsuleB->start).v[0];
+  fVar3 = (capsuleB->start).v[1];
+  fVar5 = (capsuleB->start).v[2];
+  local_b0 = (capsuleA->end).v[2];
+  fVar8 = (capsuleA->end).v[0];
+  fVar10 = (capsuleA->end).v[1];
+  fVar2 = (capsuleB->end).v[0];
+  fVar4 = (capsuleB->end).v[1];
+  fVar6 = (capsuleB->end).v[2];
+  local_ac = (capsuleA->start).v[2];
   ClosestPointsTwoSegs
-            (&param_1->start,&param_1->end,&param_2->start,&param_2->end,&local_b4,&local_b8);
-  fVar1 = ((fVar2 - fVar1) * local_b8 + (param_2->start).v[0]) -
-          ((fVar8 - fVar7) * local_b4 + (param_1->start).v[0]);
-  fVar9 = ((fVar4 - fVar3) * local_b8 + (param_2->start).v[1]) -
-          ((fVar10 - fVar9) * local_b4 + (param_1->start).v[1]);
-  fVar7 = param_2->radius + param_1->radius;
-  fVar3 = ((fVar6 - fVar5) * local_b8 + (param_2->start).v[2]) -
-          ((local_b0 - local_ac) * local_b4 + (param_1->start).v[2]);
+            (&capsuleA->start,&capsuleA->end,&capsuleB->start,&capsuleB->end,&local_b4,&local_b8);
+  fVar1 = ((fVar2 - fVar1) * local_b8 + (capsuleB->start).v[0]) -
+          ((fVar8 - fVar7) * local_b4 + (capsuleA->start).v[0]);
+  fVar9 = ((fVar4 - fVar3) * local_b8 + (capsuleB->start).v[1]) -
+          ((fVar10 - fVar9) * local_b4 + (capsuleA->start).v[1]);
+  fVar7 = capsuleB->radius + capsuleA->radius;
+  fVar3 = ((fVar6 - fVar5) * local_b8 + (capsuleB->start).v[2]) -
+          ((local_b0 - local_ac) * local_b4 + (capsuleA->start).v[2]);
   return fVar9 * fVar9 + fVar1 * fVar1 + fVar3 * fVar3 <= fVar7 * fVar7;
 }
 
@@ -582,59 +581,59 @@ XAnimNode_IKAntiSlide_Calc
   dvar_t *pdVar8;
   undefined2 uVar9;
   XAnimCalcAnimInfo *pXVar10;
-  DObj *pDVar11;
-  XAnimCalcBuffer *pXVar12;
-  undefined8 uVar13;
-  bool bVar14;
-  ushort uVar15;
-  uint uVar16;
-  uint uVar17;
-  int iVar18;
-  DObjPartBits *pDVar19;
-  float *pfVar20;
-  dvar_t *pdVar21;
-  char *pcVar22;
-  byte bVar23;
-  ulonglong uVar24;
-  short sVar25;
-  longlong lVar26;
-  longlong *plVar27;
-  float *pfVar28;
-  vec3_t *pvVar29;
-  longlong lVar30;
-  uint uVar31;
-  __m128 *p_Var32;
-  char cVar33;
-  longlong *plVar34;
+  DObj *obj;
+  XAnimCalcBuffer *buffer;
+  undefined8 uVar11;
+  bool bVar12;
+  ushort uVar13;
+  uint uVar14;
+  uint uVar15;
+  int iVar16;
+  DObjPartBits *pDVar17;
+  float *pfVar18;
+  dvar_t *pdVar19;
+  char *pcVar20;
+  byte bVar21;
+  ulonglong uVar22;
+  short sVar23;
+  longlong lVar24;
+  longlong *plVar25;
+  float *pfVar26;
+  vec3_t *pvVar27;
+  longlong lVar28;
+  uint uVar29;
+  __m128 *outModelQuat;
+  char cVar30;
+  longlong *plVar31;
+  float fVar32;
+  float fVar33;
+  float fVar34;
   float fVar35;
   float fVar36;
-  float fVar37;
-  float fVar38;
-  float fVar39;
+  undefined1 auVar37 [16];
+  undefined1 auVar38 [16];
+  undefined1 auVar39 [16];
   undefined1 auVar40 [16];
   undefined1 auVar41 [16];
   undefined1 auVar42 [16];
   undefined1 auVar43 [16];
   undefined1 auVar44 [16];
-  undefined1 auVar45 [16];
+  float fVar45;
   undefined1 auVar46 [16];
-  undefined1 auVar47 [16];
-  float fVar48;
-  undefined1 auVar49 [16];
-  float fVar50;
+  float fVar47;
+  undefined1 auVar48 [64];
+  undefined1 auVar49 [64];
+  undefined1 auVar50 [16];
   undefined1 auVar51 [64];
-  undefined1 auVar52 [64];
+  float fVar52;
   undefined1 auVar53 [16];
-  undefined1 auVar54 [64];
-  float fVar55;
-  undefined1 auVar56 [16];
   undefined1 in_ZMM9 [64];
-  float fVar57;
-  undefined1 auVar58 [64];
-  undefined1 auVar59 [64];
+  float fVar54;
+  undefined1 auVar55 [64];
+  undefined1 auVar56 [64];
   undefined1 auStackY_5c8 [32];
-  __m128 *p_Var60;
-  __m128 *p_Var61;
+  __m128 *outModelQuat_00;
+  __m128 *outModelTranslation;
   char local_570 [4];
   byte local_56c;
   ushort local_56a;
@@ -721,7 +720,7 @@ XAnimNode_IKAntiSlide_Calc
   ulonglong local_f8;
   undefined1 local_88 [16];
   
-  plVar34 = local_4c8;
+  plVar31 = local_4c8;
   local_4a8 = 0xfffffffffffffffe;
   local_88 = in_ZMM9._0_16_;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_5c8;
@@ -731,9 +730,9 @@ XAnimNode_IKAntiSlide_Calc
   local_540 = param_3;
   local_4e8 = param_4;
   Profile_Begin(0x1b2);
-  bVar14 = XAnimIsClientOnlyNode(param_4);
-  pdVar21 = DVARBOOL_xanim_ik_antislide_enable;
-  if (!bVar14) {
+  bVar12 = XAnimIsClientOnlyNode(param_4);
+  pdVar19 = DVARBOOL_xanim_ik_antislide_enable;
+  if (!bVar12) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x11f,ASSERT_TYPE_ASSERT,"(XAnimIsClientOnlyNode( animInfo ))","%s");
@@ -744,7 +743,7 @@ XAnimNode_IKAntiSlide_Calc
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_xanim_ik_antislide_enable);
-  if (((((pdVar21->current).enabled == false) || (*(char *)((longlong)param_1 + 4) == '\0')) ||
+  if (((((pdVar19->current).enabled == false) || (*(char *)((longlong)param_1 + 4) == '\0')) ||
       (*(char *)((longlong)param_1 + 5) == -2)) ||
      ((param_2->ikCalcInfo->dObjData == (XAnimIKDObjData *)0x0 ||
       (param_2->ikCalcInfo->ikData == (XAnimIKData *)0x0)))) {
@@ -753,75 +752,75 @@ LAB_1418ec854:
     return;
   }
   local_56a = 0xff;
-  uVar31 = 0;
-  uVar24 = 0;
+  uVar29 = 0;
+  uVar22 = 0;
   do {
-    pXVar2 = param_2->ikCalcInfo->dObjData->boneInfo + (uVar31 + 2);
-    plVar34[uVar24] = (longlong)pXVar2;
-    local_570[uVar24] = '\x01';
-    uVar17 = pXVar2->targetBoneIndex;
-    if ((uVar17 >> 0xf & 1) == 0) {
-      if (0xff < uVar17) {
+    pXVar2 = param_2->ikCalcInfo->dObjData->boneInfo + (uVar29 + 2);
+    plVar31[uVar22] = (longlong)pXVar2;
+    local_570[uVar22] = '\x01';
+    uVar15 = pXVar2->targetBoneIndex;
+    if ((uVar15 >> 0xf & 1) == 0) {
+      if (0xff < uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      bVar14 = (*(uint *)(&(local_540->skel).partBits.skel.field_0x0 + (ulonglong)(uVar17 >> 5) * 4)
-               & 0x80000000U >> ((byte)uVar17 & 0x1f)) != 0;
+      bVar12 = (*(uint *)(&(local_540->skel).partBits.skel.field_0x0 + (ulonglong)(uVar15 >> 5) * 4)
+               & 0x80000000U >> ((byte)uVar15 & 0x1f)) != 0;
     }
     else {
-      bVar14 = (bool)((byte)(*(uint *)&(local_540->skel).partBits.skel.field_0x1c >> 1) & 1);
+      bVar12 = (bool)((byte)(*(uint *)&(local_540->skel).partBits.skel.field_0x1c >> 1) & 1);
     }
-    local_564[uVar24] = bVar14;
+    local_564[uVar22] = bVar12;
     if ((pXVar2->allBonesFound == 0) || (pXVar2->targetBoneIndex == 0xff)) {
-      if (1 < uVar24) {
+      if (1 < uVar22) {
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
       }
 LAB_1418eab3e:
-      local_570[uVar24] = '\0';
+      local_570[uVar22] = '\0';
     }
     else {
-      bVar14 = bitarray_base<bitarray<256>_>::testBit
+      bVar12 = bitarray_base<bitarray<256>_>::testBit
                          ((bitarray_base<bitarray<256>_> *)&param_2->ignorePartBits,
                           pXVar2->targetBoneIndex);
-      if (bVar14) {
-        if (1 < uVar24) {
+      if (bVar12) {
+        if (1 < uVar22) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
         goto LAB_1418eab3e;
       }
     }
-    uVar15 = truncate_cast<unsigned_short,unsigned_int>(pXVar2->floatTrackBoneIndex);
+    uVar13 = truncate_cast<unsigned_short,unsigned_int>(pXVar2->floatTrackBoneIndex);
     if (local_56a == 0xff) {
-      local_56a = uVar15;
+      local_56a = uVar13;
     }
-    else if ((uVar15 != 0xff) && (uVar15 != local_56a)) {
+    else if ((uVar13 != 0xff) && (uVar13 != local_56a)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                          ,0x158,ASSERT_TYPE_ASSERT,
                          "( ( footFloatTrackBoneIndex == 255 || footFloatTrackBoneIndex == floatTrackBoneIndex ) )"
                          ,"( footFloatTrackBoneIndex ) = %i");
     }
-    uVar31 = uVar31 + 1;
-    uVar24 = uVar24 + 1;
-  } while (uVar31 < 2);
+    uVar29 = uVar29 + 1;
+    uVar22 = uVar22 + 1;
+  } while (uVar29 < 2);
   if ((local_570[0] == '\0') && (local_570[1] == '\0')) goto LAB_1418ec854;
-  uVar31 = 0;
+  uVar29 = 0;
   pDVar1 = (DObjPartBits *)((longlong)param_1 + 0xec);
-  pDVar19 = pDVar1;
+  pDVar17 = pDVar1;
   do {
-    lVar30 = 2;
-    if (*(int *)pDVar19 != 0) goto LAB_1418eac48;
-    uVar31 = uVar31 + 1;
-    pDVar19 = (DObjPartBits *)&pDVar19->field_0x4;
-  } while (uVar31 < 8);
-  lVar26 = 2;
-  plVar27 = plVar34;
+    lVar28 = 2;
+    if (*(int *)pDVar17 != 0) goto LAB_1418eac48;
+    uVar29 = uVar29 + 1;
+    pDVar17 = (DObjPartBits *)&pDVar17->field_0x4;
+  } while (uVar29 < 8);
+  lVar24 = 2;
+  plVar25 = plVar31;
   do {
-    lVar5 = *plVar27;
+    lVar5 = *plVar25;
     bitarray_base<bitarray<256>_>::setBit
               ((bitarray_base<bitarray<256>_> *)pDVar1,*(uint *)(lVar5 + 0x10));
     bitarray_base<bitarray<256>_>::setBit
@@ -829,9 +828,9 @@ LAB_1418eab3e:
     if (*(int *)(lVar5 + 0x18) != 0xff) {
       XAnimSetPartBit(pDVar1,*(int *)(lVar5 + 0x18));
     }
-    plVar27 = plVar27 + 1;
-    lVar26 = lVar26 + -1;
-  } while (lVar26 != 0);
+    plVar25 = plVar25 + 1;
+    lVar24 = lVar24 + -1;
+  } while (lVar24 != 0);
   DObjCompleteHierarchyBits(local_540,pDVar1);
   param_1 = (void *)local_388._0_8_;
 LAB_1418eac48:
@@ -841,119 +840,119 @@ LAB_1418eac48:
             (&local_238,
              (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
              local_558->partBits);
-  pXVar12 = local_528;
+  buffer = local_528;
   pDVar1 = pXVar10->partBits;
-  uVar31 = 0;
+  uVar29 = 0;
   do {
-    uVar24 = (ulonglong)uVar31;
-    auVar56 = vlddqu_avx(*(undefined1 (*) [16])
+    uVar22 = (ulonglong)uVar29;
+    auVar53 = vlddqu_avx(*(undefined1 (*) [16])
                           ((longlong)(((XAnimNode_IKAntiSlide *)param_1)->footState + 2) +
-                          uVar24 * 0x10 + 0x24));
-    if (1 < uVar31) {
+                          uVar22 * 0x10 + 0x24));
+    if (1 < uVar29) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                          "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
     }
-    auVar43 = vlddqu_avx(*(undefined1 (*) [16])(&pDVar1->field_0x0 + uVar24 * 0x10));
-    auVar56 = vpor_avx(auVar43,auVar56);
-    if (1 < uVar31) {
+    auVar40 = vlddqu_avx(*(undefined1 (*) [16])(&pDVar1->field_0x0 + uVar22 * 0x10));
+    auVar53 = vpor_avx(auVar40,auVar53);
+    if (1 < uVar29) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                          "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
     }
-    *(undefined1 (*) [16])(&pDVar1->field_0x0 + uVar24 * 0x10) = auVar56;
-    uVar31 = uVar31 + 1;
-  } while (uVar31 < 2);
+    *(undefined1 (*) [16])(&pDVar1->field_0x0 + uVar22 * 0x10) = auVar53;
+    uVar29 = uVar29 + 1;
+  } while (uVar29 < 2);
   XAnimCalcDefaultBlendNode(local_558,local_540,local_4e8,param_5,param_6,local_528,DEFAULT);
   local_54c = local_54c & 0xffffff00;
   local_560[0] = '\0';
   local_560[1] = '\0';
   XAnimGetLocalBoneTransform
-            (local_558,local_540,pXVar12,(uint)((XAnimNode_IKAntiSlide *)param_1)->originBoneIndex,
+            (local_558,local_540,buffer,(uint)((XAnimNode_IKAntiSlide *)param_1)->originBoneIndex,
              (float4 *)&local_2d8,(float4 *)&local_2e8);
-  auVar51 = ZEXT1664((undefined1  [16])local_2e8);
+  auVar48 = ZEXT1664((undefined1  [16])local_2e8);
   local_498 = local_2e8;
-  auVar56 = vshufps_avx((undefined1  [16])local_2e8,(undefined1  [16])local_2e8,0x55);
-  auVar54 = ZEXT1664(auVar56);
+  auVar53 = vshufps_avx((undefined1  [16])local_2e8,(undefined1  [16])local_2e8,0x55);
+  auVar51 = ZEXT1664(auVar53);
   local_3d8 = vshufps_avx((undefined1  [16])local_2e8,(undefined1  [16])local_2e8,0xaa);
-  auVar58 = ZEXT1664(local_3d8);
+  auVar55 = ZEXT1664(local_3d8);
   local_468.m128_u64[1] = local_2d8.m128_u64[1];
   local_468.m128_u64[0] = local_2d8.m128_u64[0];
   local_2c8._0_8_ = local_2d8.m128_u64[0];
   local_2c8._8_8_ = local_2d8.m128_u64[1];
   QuatToAxis(&local_2c8,&local_318);
-  local_418.v[0] = auVar51._0_4_ + (((XAnimNode_IKAntiSlide *)param_1)->entityViewOffset).v[0];
-  local_418.v[1] = auVar54._0_4_ + (((XAnimNode_IKAntiSlide *)param_1)->entityViewOffset).v[1];
-  local_418.v[2] = auVar58._0_4_ + (((XAnimNode_IKAntiSlide *)param_1)->entityViewOffset).v[2];
+  local_418.v[0] = auVar48._0_4_ + (((XAnimNode_IKAntiSlide *)param_1)->entityViewOffset).v[0];
+  local_418.v[1] = auVar51._0_4_ + (((XAnimNode_IKAntiSlide *)param_1)->entityViewOffset).v[1];
+  local_418.v[2] = auVar55._0_4_ + (((XAnimNode_IKAntiSlide *)param_1)->entityViewOffset).v[2];
   XAnimNode_IKAntiSlide_GetOriginBoneWorld(param_1,&local_4d8);
-  fVar50 = local_418.v[0] - local_4d8.v[0];
-  fVar55 = local_418.v[1] - local_4d8.v[1];
-  fVar57 = local_418.v[2] - local_4d8.v[2];
-  auVar43 = ZEXT416((uint)SQRT(fVar55 * fVar55 + fVar50 * fVar50 + fVar57 * fVar57));
-  auVar56 = vcmpss_avx(auVar43,ZEXT416(0x80000000),2);
-  auVar51 = ZEXT464(0x3f800000);
-  auVar56 = vblendvps_avx(auVar43,auVar51._0_16_,auVar56);
-  fVar35 = 1.0 / auVar56._0_4_;
-  fVar50 = fVar35 * fVar50;
-  fVar55 = fVar35 * fVar55;
-  fVar35 = fVar35 * fVar57;
-  local_4e8._0_4_ = auVar56._0_4_;
+  fVar47 = local_418.v[0] - local_4d8.v[0];
+  fVar52 = local_418.v[1] - local_4d8.v[1];
+  fVar54 = local_418.v[2] - local_4d8.v[2];
+  auVar40 = ZEXT416((uint)SQRT(fVar52 * fVar52 + fVar47 * fVar47 + fVar54 * fVar54));
+  auVar53 = vcmpss_avx(auVar40,ZEXT416(0x80000000),2);
+  auVar48 = ZEXT464(0x3f800000);
+  auVar53 = vblendvps_avx(auVar40,auVar48._0_16_,auVar53);
+  fVar32 = 1.0 / auVar53._0_4_;
+  fVar47 = fVar32 * fVar47;
+  fVar52 = fVar32 * fVar52;
+  fVar32 = fVar32 * fVar54;
+  local_4e8._0_4_ = auVar53._0_4_;
   XAnimNode_IKAntiSlide_SetOriginBoneWorld(param_1,&local_418);
-  pDVar11 = local_540;
+  obj = local_540;
   pXVar10 = local_558;
-  local_4dc = fVar55 * (float)local_318._16_4_ + fVar50 * (float)local_318._12_4_ +
-              fVar35 * (float)local_318._20_4_;
+  local_4dc = fVar52 * (float)local_318._16_4_ + fVar47 * (float)local_318._12_4_ +
+              fVar32 * (float)local_318._20_4_;
   local_4e8 = (XAnimInfo *)
               CONCAT44(local_4e8._4_4_,
-                       fVar55 * (float)local_318._4_4_ + fVar50 * (float)local_318._0_4_ +
-                       fVar35 * (float)local_318._8_4_);
-  pfVar20 = local_1e8 + 2;
-  p_Var32 = &local_148;
-  plVar27 = plVar34;
+                       fVar52 * (float)local_318._4_4_ + fVar47 * (float)local_318._0_4_ +
+                       fVar32 * (float)local_318._8_4_);
+  pfVar18 = local_1e8 + 2;
+  outModelQuat = &local_148;
+  plVar25 = plVar31;
   do {
-    lVar26 = *plVar27;
+    lVar24 = *plVar25;
     XAnimGetLocalBoneTransform
-              (pXVar10,pDVar11,local_528,*(int *)(lVar26 + 4),(float4 *)(p_Var32 + -1),
+              (pXVar10,obj,local_528,*(int *)(lVar24 + 4),(float4 *)(outModelQuat + -1),
                (float4 *)&local_2b8);
     XAnimGetLocalBoneTransform
-              (pXVar10,pDVar11,local_528,*(int *)(lVar26 + 8),(float4 *)p_Var32,(float4 *)&local_2a8
-              );
-    p_Var60 = p_Var32 + 1;
-    p_Var61 = &local_298;
+              (pXVar10,obj,local_528,*(int *)(lVar24 + 8),(float4 *)outModelQuat,
+               (float4 *)&local_2a8);
+    outModelQuat_00 = outModelQuat + 1;
+    outModelTranslation = &local_298;
     XAnimGetLocalBoneTransform
-              (pXVar10,pDVar11,local_528,*(int *)(lVar26 + 0x10),(float4 *)p_Var60,(float4 *)p_Var61
-              );
+              (pXVar10,obj,local_528,*(int *)(lVar24 + 0x10),(float4 *)outModelQuat_00,
+               (float4 *)outModelTranslation);
     uVar9 = local_570._0_2_;
-    pdVar21 = DCONST_DVARFLT_xanim_ik_antislide_slope_threshold;
-    pfVar20[-2] = local_2b8.m128_f32[0];
-    auVar56 = vshufps_avx((undefined1  [16])local_2b8,(undefined1  [16])local_2b8,0x55);
-    pfVar20[-1] = auVar56._0_4_;
-    auVar56 = vshufps_avx((undefined1  [16])local_2b8,(undefined1  [16])local_2b8,0xaa);
-    *pfVar20 = auVar56._0_4_;
-    pfVar20[1] = local_2a8.m128_f32[0];
-    auVar56 = vshufps_avx((undefined1  [16])local_2a8,(undefined1  [16])local_2a8,0x55);
-    pfVar20[2] = auVar56._0_4_;
-    auVar56 = vshufps_avx((undefined1  [16])local_2a8,(undefined1  [16])local_2a8,0xaa);
-    pfVar20[3] = auVar56._0_4_;
-    pfVar20[4] = local_298.m128_f32[0];
-    auVar56 = vshufps_avx((undefined1  [16])local_298,(undefined1  [16])local_298,0x55);
-    pfVar20[5] = auVar56._0_4_;
+    pdVar19 = DCONST_DVARFLT_xanim_ik_antislide_slope_threshold;
+    pfVar18[-2] = local_2b8.m128_f32[0];
+    auVar53 = vshufps_avx((undefined1  [16])local_2b8,(undefined1  [16])local_2b8,0x55);
+    pfVar18[-1] = auVar53._0_4_;
+    auVar53 = vshufps_avx((undefined1  [16])local_2b8,(undefined1  [16])local_2b8,0xaa);
+    *pfVar18 = auVar53._0_4_;
+    pfVar18[1] = local_2a8.m128_f32[0];
+    auVar53 = vshufps_avx((undefined1  [16])local_2a8,(undefined1  [16])local_2a8,0x55);
+    pfVar18[2] = auVar53._0_4_;
+    auVar53 = vshufps_avx((undefined1  [16])local_2a8,(undefined1  [16])local_2a8,0xaa);
+    pfVar18[3] = auVar53._0_4_;
+    pfVar18[4] = local_298.m128_f32[0];
+    auVar53 = vshufps_avx((undefined1  [16])local_298,(undefined1  [16])local_298,0x55);
+    pfVar18[5] = auVar53._0_4_;
     afVar7 = (float  [4])vshufps_avx(local_298.m128_f32,local_298.m128_f32,0xaa);
     local_468.m128_i32[0] = (int)afVar7[0];
     local_468.m128_i32[1] = (int)afVar7[1];
     local_468.m128_i32[2] = (int)afVar7[2];
     local_468.m128_i32[3] = (int)afVar7[3];
-    pfVar20[6] = afVar7[0];
-    p_Var32 = p_Var32 + 3;
-    plVar27 = plVar27 + 1;
-    pfVar20 = pfVar20 + 9;
-    lVar30 = lVar30 + -1;
-  } while (lVar30 != 0);
-  uVar13 = local_388._0_8_;
-  auVar54 = ZEXT1264(ZEXT812(0));
-  uVar31 = 0x7fffffff;
+    pfVar18[6] = afVar7[0];
+    outModelQuat = outModelQuat + 3;
+    plVar25 = plVar25 + 1;
+    pfVar18 = pfVar18 + 9;
+    lVar28 = lVar28 + -1;
+  } while (lVar28 != 0);
+  uVar11 = local_388._0_8_;
+  auVar51 = ZEXT1264(ZEXT812(0));
+  uVar29 = 0x7fffffff;
   if (0.0 < *(float *)(local_388._0_8_ + 0xd4) * *(float *)(local_388._0_8_ + 0xd4) +
             *(float *)(local_388._0_8_ + 0xd8) * *(float *)(local_388._0_8_ + 0xd8) +
             *(float *)(local_388._0_8_ + 0xdc) * *(float *)(local_388._0_8_ + 0xdc)) {
@@ -964,17 +963,17 @@ LAB_1418eac48:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_ik_antislide_slope_threshold);
     local_54c = local_54c & 0xff;
-    if ((pdVar21->current).value <
-        (float)((uint)(*(float *)(uVar13 + 0xdc) - auVar58._0_4_) & uVar31)) {
+    if ((pdVar19->current).value <
+        (float)((uint)(*(float *)(uVar11 + 0xdc) - auVar55._0_4_) & uVar29)) {
       local_54c = 1;
     }
   }
-  pdVar21 = DCONST_DVARFLT_xanim_ik_antislide_crouch_threshold;
-  fVar50 = (float)((uint)(local_1e8[2] - auVar58._0_4_) & uVar31);
-  fVar55 = (float)((uint)(local_1bc - auVar58._0_4_) & uVar31);
+  pdVar19 = DCONST_DVARFLT_xanim_ik_antislide_crouch_threshold;
+  fVar47 = (float)((uint)(local_1e8[2] - auVar55._0_4_) & uVar29);
+  fVar52 = (float)((uint)(local_1bc - auVar55._0_4_) & uVar29);
   if (((char)uVar9 == '\0') && (local_564[0] == 0)) {
 LAB_1418eb1da:
-    bVar23 = 0;
+    bVar21 = 0;
   }
   else {
     if (DCONST_DVARFLT_xanim_ik_antislide_crouch_threshold == (dvar_t *)0x0) {
@@ -983,10 +982,10 @@ LAB_1418eb1da:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_ik_antislide_crouch_threshold);
-    if ((pdVar21->current).value <= fVar50) goto LAB_1418eb1da;
-    bVar23 = 1;
+    if ((pdVar19->current).value <= fVar47) goto LAB_1418eb1da;
+    bVar21 = 1;
   }
-  pdVar21 = DCONST_DVARFLT_xanim_ik_antislide_crouch_threshold;
+  pdVar19 = DCONST_DVARFLT_xanim_ik_antislide_crouch_threshold;
   if ((local_570[1] == '\0') && (local_564[1] == '\0')) {
 LAB_1418eb238:
     local_56c = 0;
@@ -998,25 +997,25 @@ LAB_1418eb238:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_ik_antislide_crouch_threshold);
-    if ((pdVar21->current).value <= fVar55) goto LAB_1418eb238;
+    if ((pdVar19->current).value <= fVar52) goto LAB_1418eb238;
     local_56c = 1;
   }
-  local_56c = local_56c | bVar23;
-  XAnimNode_IKAntiSlide_GetParametersBySpeed(*(float *)uVar13,&local_514,local_550);
+  local_56c = local_56c | bVar21;
+  XAnimNode_IKAntiSlide_GetParametersBySpeed(*(float *)uVar11,&local_514,local_550);
   pXVar10 = local_558;
   if (local_56a == 0xff) {
-    local_458 = auVar54._0_4_;
+    local_458 = auVar51._0_4_;
     local_454 = local_458;
     local_450 = local_458;
   }
   else {
-    p_Var60 = &local_288;
+    outModelQuat_00 = &local_288;
     XAnimGetParentRelativeBoneTranslationRelativeToBasePose
-              (local_558,local_540,local_528,(uint)local_56a,(float4 *)p_Var60);
-    pdVar21 = DCONST_DVARFLT_xanim_ik_antislide_floatTrackRange;
+              (local_558,local_540,local_528,(uint)local_56a,(float4 *)outModelQuat_00);
+    pdVar19 = DCONST_DVARFLT_xanim_ik_antislide_floatTrackRange;
     local_458 = local_288.m128_f32[0];
-    auVar56 = vshufps_avx((undefined1  [16])local_288,(undefined1  [16])local_288,0x55);
-    local_454 = auVar56._0_4_;
+    auVar53 = vshufps_avx((undefined1  [16])local_288,(undefined1  [16])local_288,0x55);
+    local_454 = auVar53._0_4_;
     local_468.m128_f32 = (float  [4])vshufps_avx(local_288.m128_f32,local_288.m128_f32,0xaa);
     local_450 = local_468.m128_f32[0];
     if (DCONST_DVARFLT_xanim_ik_antislide_floatTrackRange == (dvar_t *)0x0) {
@@ -1025,16 +1024,16 @@ LAB_1418eb238:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_ik_antislide_floatTrackRange);
-    if ((pdVar21->current).value == auVar54._0_4_) {
+    if ((pdVar19->current).value == auVar51._0_4_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                          ,0x1c0,ASSERT_TYPE_ASSERT,"(range != 0.0f)","%s");
     }
-    fVar50 = auVar51._0_4_ / (pdVar21->current).value;
-    auVar52 = ZEXT1664(CONCAT124(auVar51._4_12_,fVar50));
-    local_458 = I_fclamp(fVar50 * local_458,0.0,auVar51._0_4_);
-    local_454 = I_fclamp(auVar52._0_4_ * local_454,0.0,auVar51._0_4_);
-    pdVar21 = DCONST_DVARBOOL_xanim_ik_antislide_enable_foot_pin_offset;
+    fVar47 = auVar48._0_4_ / (pdVar19->current).value;
+    auVar49 = ZEXT1664(CONCAT124(auVar48._4_12_,fVar47));
+    local_458 = I_fclamp(fVar47 * local_458,0.0,auVar48._0_4_);
+    local_454 = I_fclamp(auVar49._0_4_ * local_454,0.0,auVar48._0_4_);
+    pdVar19 = DCONST_DVARBOOL_xanim_ik_antislide_enable_foot_pin_offset;
     if (DCONST_DVARBOOL_xanim_ik_antislide_enable_foot_pin_offset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1042,7 +1041,7 @@ LAB_1418eb238:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_ik_antislide_enable_foot_pin_offset);
     pdVar8 = DCONST_DVARVEC3_xanim_ik_antislide_foot_pin_offset;
-    if ((pdVar21->current).enabled != false) {
+    if ((pdVar19->current).enabled != false) {
       if (DCONST_DVARVEC3_xanim_ik_antislide_foot_pin_offset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2de,
@@ -1051,448 +1050,448 @@ LAB_1418eb238:
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARVEC3_xanim_ik_antislide_foot_pin_offset);
       local_520 = (pdVar8->current).integer;
-      auVar52 = ZEXT464(*(uint *)((longlong)&pdVar8->current + 4));
-      auVar59 = ZEXT464(*(uint *)((longlong)&pdVar8->current + 8));
+      auVar49 = ZEXT464(*(uint *)((longlong)&pdVar8->current + 4));
+      auVar56 = ZEXT464(*(uint *)((longlong)&pdVar8->current + 8));
       goto LAB_1418eb454;
     }
   }
   local_520 = 0;
-  auVar52 = ZEXT1264(ZEXT812(0));
-  auVar59 = ZEXT1264(ZEXT812(0));
+  auVar49 = ZEXT1264(ZEXT812(0));
+  auVar56 = ZEXT1264(ZEXT812(0));
 LAB_1418eb454:
-  local_518 = auVar59._0_4_;
-  local_51c = auVar52._0_4_;
-  uVar24 = 0;
+  local_518 = auVar56._0_4_;
+  local_51c = auVar49._0_4_;
+  uVar22 = 0;
   local_568 = 0;
-  local_558 = (XAnimCalcAnimInfo *)lVar30;
-  lVar30 = 0;
+  local_558 = (XAnimCalcAnimInfo *)lVar28;
+  lVar28 = 0;
   do {
-    auVar43 = local_348;
-    auVar56 = local_368;
-    uVar31 = (uint)uVar24;
-    local_558 = (XAnimCalcAnimInfo *)lVar30;
-    if (local_570[lVar30] != '\0') {
-      auVar40._4_8_ = local_378._4_8_;
-      auVar40._0_4_ = local_1e8[lVar30 * 9];
-      auVar40._12_4_ = 0;
-      auVar40 = vinsertps_avx(auVar40,ZEXT416((uint)local_1e8[lVar30 * 9 + 1]),0x10);
-      local_378 = vinsertps_avx(auVar40,ZEXT416((uint)local_1e8[lVar30 * 9 + 2]),0x20);
+    auVar40 = local_348;
+    auVar53 = local_368;
+    uVar29 = (uint)uVar22;
+    local_558 = (XAnimCalcAnimInfo *)lVar28;
+    if (local_570[lVar28] != '\0') {
+      auVar37._4_8_ = local_378._4_8_;
+      auVar37._0_4_ = local_1e8[lVar28 * 9];
+      auVar37._12_4_ = 0;
+      auVar37 = vinsertps_avx(auVar37,ZEXT416((uint)local_1e8[lVar28 * 9 + 1]),0x10);
+      local_378 = vinsertps_avx(auVar37,ZEXT416((uint)local_1e8[lVar28 * 9 + 2]),0x20);
       local_4f8 = local_378;
       local_348._12_4_ = 0;
-      auVar43._4_8_ = auVar43._4_8_;
-      auVar43._0_4_ = local_1e8[lVar30 * 9 + 3];
-      auVar43._12_4_ = 0;
-      auVar43 = vinsertps_avx(auVar43,ZEXT416((uint)local_1e8[lVar30 * 9 + 4]),0x10);
-      local_348 = vinsertps_avx(auVar43,ZEXT416((uint)local_1e8[lVar30 * 9 + 5]),0x20);
+      auVar40._4_8_ = auVar40._4_8_;
+      auVar40._0_4_ = local_1e8[lVar28 * 9 + 3];
+      auVar40._12_4_ = 0;
+      auVar40 = vinsertps_avx(auVar40,ZEXT416((uint)local_1e8[lVar28 * 9 + 4]),0x10);
+      local_348 = vinsertps_avx(auVar40,ZEXT416((uint)local_1e8[lVar28 * 9 + 5]),0x20);
       local_4f8 = local_348;
       local_368._12_4_ = 0;
-      auVar56._4_8_ = auVar56._4_8_;
-      auVar56._0_4_ = local_1e8[lVar30 * 9 + 6];
-      auVar56._12_4_ = 0;
-      auVar56 = vinsertps_avx(auVar56,ZEXT416((uint)local_1e8[lVar30 * 9 + 7]),0x10);
-      local_368 = vinsertps_avx(auVar56,ZEXT416((uint)local_1e8[lVar30 * 9 + 8]),0x20);
-      local_4f8 = local_368;
-      local_4f8._8_8_ = local_158[lVar30 * 6 + 1];
-      local_4f8._0_8_ = local_158[lVar30 * 6];
-      local_488._8_8_ = *(undefined8 *)(local_138 + lVar30 * 0x30 + -8);
-      local_488._0_8_ = (&local_148)[lVar30 * 3].m128_u64[0];
-      auVar56 = *(undefined1 (*) [16])(local_138 + lVar30 * 0x30);
-      local_508 = *(float *)(uVar13 + 200) + local_1e8[lVar30 * 9];
-      local_504 = local_1e8[lVar30 * 9 + 1] + *(float *)(uVar13 + 0xcc);
-      local_544 = local_1e8[lVar30 * 9 + 2] + *(float *)(uVar13 + 0xd0);
-      local_448.v[0] = *(float *)(uVar13 + 200) + local_1e8[lVar30 * 9 + 3];
-      local_448.v[1] = local_1e8[lVar30 * 9 + 4] + *(float *)(uVar13 + 0xcc);
-      local_448.v[2] = local_1e8[lVar30 * 9 + 5] + *(float *)(uVar13 + 0xd0);
-      local_4e0 = *(float *)(uVar13 + 200) + local_1e8[lVar30 * 9 + 6];
-      local_530 = *(float *)(uVar13 + 0xcc) + local_1e8[lVar30 * 9 + 7];
-      local_52c = *(float *)(uVar13 + 0xd0) + local_1e8[lVar30 * 9 + 8];
-      auVar53._4_8_ = local_358._4_8_;
-      auVar53._0_4_ = local_520;
+      auVar53._4_8_ = auVar53._4_8_;
+      auVar53._0_4_ = local_1e8[lVar28 * 9 + 6];
       auVar53._12_4_ = 0;
-      auVar43 = vinsertps_avx(auVar53,auVar52._0_16_,0x10);
-      local_358 = vinsertps_avx(auVar43,auVar59._0_16_,0x20);
-      auVar43 = vshufps_avx(auVar56,auVar56,0xff);
-      auVar40 = vshufps_avx(auVar56,auVar56,0xc9);
-      auVar41 = vshufps_avx(local_358,local_358,0xd2);
-      auVar47 = vshufps_avx(auVar56,auVar56,0xd2);
-      auVar53 = vshufps_avx(local_358,local_358,0xc9);
-      auVar44._0_4_ = auVar41._0_4_ * auVar40._0_4_;
-      auVar44._4_4_ = auVar41._4_4_ * auVar40._4_4_;
-      auVar44._8_4_ = auVar41._8_4_ * auVar40._8_4_;
-      auVar44._12_4_ = auVar41._12_4_ * auVar40._12_4_;
-      auVar41._0_4_ = auVar53._0_4_ * auVar47._0_4_;
-      auVar41._4_4_ = auVar53._4_4_ * auVar47._4_4_;
-      auVar41._8_4_ = auVar53._8_4_ * auVar47._8_4_;
-      auVar41._12_4_ = auVar53._12_4_ * auVar47._12_4_;
-      auVar41 = vsubps_avx(auVar44,auVar41);
-      auVar49._0_4_ = auVar41._0_4_ + auVar41._0_4_;
-      auVar49._4_4_ = auVar41._4_4_ + auVar41._4_4_;
-      auVar49._8_4_ = auVar41._8_4_ + auVar41._8_4_;
-      auVar49._12_4_ = auVar41._12_4_ + auVar41._12_4_;
-      auVar41 = vshufps_avx(auVar49,auVar49,0xd2);
-      auVar53 = vshufps_avx(auVar49,auVar49,0xc9);
-      auVar45._0_4_ = auVar41._0_4_ * auVar40._0_4_;
-      auVar45._4_4_ = auVar41._4_4_ * auVar40._4_4_;
-      auVar45._8_4_ = auVar41._8_4_ * auVar40._8_4_;
-      auVar45._12_4_ = auVar41._12_4_ * auVar40._12_4_;
-      auVar42._0_4_ = auVar53._0_4_ * auVar47._0_4_;
-      auVar42._4_4_ = auVar53._4_4_ * auVar47._4_4_;
-      auVar42._8_4_ = auVar53._8_4_ * auVar47._8_4_;
-      auVar42._12_4_ = auVar53._12_4_ * auVar47._12_4_;
-      auVar40 = vsubps_avx(auVar45,auVar42);
-      local_488._0_4_ = auVar40._0_4_ + local_358._0_4_ + auVar49._0_4_ * auVar43._0_4_;
-      local_488._4_4_ = auVar40._4_4_ + local_358._4_4_ + auVar49._4_4_ * auVar43._4_4_;
-      local_488._8_4_ = auVar40._8_4_ + local_358._8_4_ + auVar49._8_4_ * auVar43._8_4_;
-      local_488._12_4_ = auVar40._12_4_ + local_358._12_4_ + auVar49._12_4_ * auVar43._12_4_;
-      auVar47._0_4_ = local_368._0_4_ + (float)local_488._0_4_;
-      auVar47._4_4_ = local_368._4_4_ + local_488._4_4_;
-      auVar47._8_4_ = local_368._8_4_ + local_488._8_4_;
-      auVar47._12_4_ = local_368._12_4_ + local_488._12_4_;
-      auVar43 = vshufps_avx(auVar47,auVar47,0x55);
-      auVar40 = vshufps_avx(auVar47,auVar47,0xaa);
+      auVar53 = vinsertps_avx(auVar53,ZEXT416((uint)local_1e8[lVar28 * 9 + 7]),0x10);
+      local_368 = vinsertps_avx(auVar53,ZEXT416((uint)local_1e8[lVar28 * 9 + 8]),0x20);
+      local_4f8 = local_368;
+      local_4f8._8_8_ = local_158[lVar28 * 6 + 1];
+      local_4f8._0_8_ = local_158[lVar28 * 6];
+      local_488._8_8_ = *(undefined8 *)(local_138 + lVar28 * 0x30 + -8);
+      local_488._0_8_ = (&local_148)[lVar28 * 3].m128_u64[0];
+      auVar53 = *(undefined1 (*) [16])(local_138 + lVar28 * 0x30);
+      local_508 = *(float *)(uVar11 + 200) + local_1e8[lVar28 * 9];
+      local_504 = local_1e8[lVar28 * 9 + 1] + *(float *)(uVar11 + 0xcc);
+      local_544 = local_1e8[lVar28 * 9 + 2] + *(float *)(uVar11 + 0xd0);
+      local_448.v[0] = *(float *)(uVar11 + 200) + local_1e8[lVar28 * 9 + 3];
+      local_448.v[1] = local_1e8[lVar28 * 9 + 4] + *(float *)(uVar11 + 0xcc);
+      local_448.v[2] = local_1e8[lVar28 * 9 + 5] + *(float *)(uVar11 + 0xd0);
+      local_4e0 = *(float *)(uVar11 + 200) + local_1e8[lVar28 * 9 + 6];
+      local_530 = *(float *)(uVar11 + 0xcc) + local_1e8[lVar28 * 9 + 7];
+      local_52c = *(float *)(uVar11 + 0xd0) + local_1e8[lVar28 * 9 + 8];
+      auVar50._4_8_ = local_358._4_8_;
+      auVar50._0_4_ = local_520;
+      auVar50._12_4_ = 0;
+      auVar40 = vinsertps_avx(auVar50,auVar49._0_16_,0x10);
+      local_358 = vinsertps_avx(auVar40,auVar56._0_16_,0x20);
+      auVar40 = vshufps_avx(auVar53,auVar53,0xff);
+      auVar37 = vshufps_avx(auVar53,auVar53,0xc9);
+      auVar38 = vshufps_avx(local_358,local_358,0xd2);
+      auVar44 = vshufps_avx(auVar53,auVar53,0xd2);
+      auVar50 = vshufps_avx(local_358,local_358,0xc9);
+      auVar41._0_4_ = auVar38._0_4_ * auVar37._0_4_;
+      auVar41._4_4_ = auVar38._4_4_ * auVar37._4_4_;
+      auVar41._8_4_ = auVar38._8_4_ * auVar37._8_4_;
+      auVar41._12_4_ = auVar38._12_4_ * auVar37._12_4_;
+      auVar38._0_4_ = auVar50._0_4_ * auVar44._0_4_;
+      auVar38._4_4_ = auVar50._4_4_ * auVar44._4_4_;
+      auVar38._8_4_ = auVar50._8_4_ * auVar44._8_4_;
+      auVar38._12_4_ = auVar50._12_4_ * auVar44._12_4_;
+      auVar38 = vsubps_avx(auVar41,auVar38);
+      auVar46._0_4_ = auVar38._0_4_ + auVar38._0_4_;
+      auVar46._4_4_ = auVar38._4_4_ + auVar38._4_4_;
+      auVar46._8_4_ = auVar38._8_4_ + auVar38._8_4_;
+      auVar46._12_4_ = auVar38._12_4_ + auVar38._12_4_;
+      auVar38 = vshufps_avx(auVar46,auVar46,0xd2);
+      auVar50 = vshufps_avx(auVar46,auVar46,0xc9);
+      auVar42._0_4_ = auVar38._0_4_ * auVar37._0_4_;
+      auVar42._4_4_ = auVar38._4_4_ * auVar37._4_4_;
+      auVar42._8_4_ = auVar38._8_4_ * auVar37._8_4_;
+      auVar42._12_4_ = auVar38._12_4_ * auVar37._12_4_;
+      auVar39._0_4_ = auVar50._0_4_ * auVar44._0_4_;
+      auVar39._4_4_ = auVar50._4_4_ * auVar44._4_4_;
+      auVar39._8_4_ = auVar50._8_4_ * auVar44._8_4_;
+      auVar39._12_4_ = auVar50._12_4_ * auVar44._12_4_;
+      auVar37 = vsubps_avx(auVar42,auVar39);
+      local_488._0_4_ = auVar37._0_4_ + local_358._0_4_ + auVar46._0_4_ * auVar40._0_4_;
+      local_488._4_4_ = auVar37._4_4_ + local_358._4_4_ + auVar46._4_4_ * auVar40._4_4_;
+      local_488._8_4_ = auVar37._8_4_ + local_358._8_4_ + auVar46._8_4_ * auVar40._8_4_;
+      local_488._12_4_ = auVar37._12_4_ + local_358._12_4_ + auVar46._12_4_ * auVar40._12_4_;
+      auVar44._0_4_ = local_368._0_4_ + (float)local_488._0_4_;
+      auVar44._4_4_ = local_368._4_4_ + local_488._4_4_;
+      auVar44._8_4_ = local_368._8_4_ + local_488._8_4_;
+      auVar44._12_4_ = local_368._12_4_ + local_488._12_4_;
+      auVar40 = vshufps_avx(auVar44,auVar44,0x55);
+      auVar37 = vshufps_avx(auVar44,auVar44,0xaa);
       local_4b8 = vshufps_avx(local_488,local_488,0x55);
       local_478 = vshufps_avx(local_488,local_488,0xaa);
-      fVar55 = auVar47._0_4_ + *(float *)(uVar13 + 200);
-      local_538 = fVar55;
-      fVar35 = auVar43._0_4_ + *(float *)(uVar13 + 0xcc);
-      local_510 = fVar35;
-      fVar57 = auVar40._0_4_ + *(float *)(uVar13 + 0xd0);
-      local_50c = fVar57;
-      *(undefined1 (*) [16])(auStack_180 + uVar24 * 0x10) = auVar56;
-      fVar50 = pXVar10->ikCalcInfo->ikData->weights[uVar31 + 2];
-      local_388._4_12_ = auVar56._4_12_;
-      local_388._0_4_ = fVar50;
-      fVar39 = local_1e8[lVar30 * 9 + 8] - auVar58._0_4_;
-      lVar26 = lVar30 * 0x60;
-      bVar23 = *(byte *)(uVar13 + (lVar30 * 0x18 + 2) * 4);
-      uVar17 = (uint)bVar23;
-      bVar14 = auVar54._0_4_ < *(float *)uVar13;
-      local_534 = fVar39;
-      if (!bVar14) {
-        fVar36 = Dvar_GetFloat_Internal_DebugName
+      fVar52 = auVar44._0_4_ + *(float *)(uVar11 + 200);
+      local_538 = fVar52;
+      fVar32 = auVar40._0_4_ + *(float *)(uVar11 + 0xcc);
+      local_510 = fVar32;
+      fVar54 = auVar37._0_4_ + *(float *)(uVar11 + 0xd0);
+      local_50c = fVar54;
+      *(undefined1 (*) [16])(auStack_180 + uVar22 * 0x10) = auVar53;
+      fVar47 = pXVar10->ikCalcInfo->ikData->weights[uVar29 + 2];
+      local_388._4_12_ = auVar53._4_12_;
+      local_388._0_4_ = fVar47;
+      fVar36 = local_1e8[lVar28 * 9 + 8] - auVar55._0_4_;
+      lVar24 = lVar28 * 0x60;
+      bVar21 = *(byte *)(uVar11 + (lVar28 * 0x18 + 2) * 4);
+      uVar15 = (uint)bVar21;
+      bVar12 = auVar51._0_4_ < *(float *)uVar11;
+      local_534 = fVar36;
+      if (!bVar12) {
+        fVar33 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_xanim_ik_antislide_move_threshold,
                             "xanim_ik_antislide_move_threshold");
-        uVar31 = local_568;
-        if (auVar54._0_4_ < fVar36) {
-          fVar36 = *(float *)(uVar13 + (lVar30 * 0x18 + 8) * 4);
-          fVar37 = *(float *)(uVar13 + (lVar30 * 0x18 + 7) * 4);
-          fVar38 = *(float *)(uVar13 + (lVar30 * 0x18 + 9) * 4);
-          fVar39 = local_534;
-          if (auVar54._0_4_ < fVar36 * fVar36 + fVar37 * fVar37 + fVar38 * fVar38) {
-            fVar36 = (fVar36 - fVar35) * (fVar36 - fVar35) + (fVar37 - fVar55) * (fVar37 - fVar55) +
-                     (fVar38 - fVar57) * (fVar38 - fVar57);
-            fVar37 = Dvar_GetFloat_Internal_DebugName
+        uVar29 = local_568;
+        if (auVar51._0_4_ < fVar33) {
+          fVar33 = *(float *)(uVar11 + (lVar28 * 0x18 + 8) * 4);
+          fVar34 = *(float *)(uVar11 + (lVar28 * 0x18 + 7) * 4);
+          fVar35 = *(float *)(uVar11 + (lVar28 * 0x18 + 9) * 4);
+          fVar36 = local_534;
+          if (auVar51._0_4_ < fVar33 * fVar33 + fVar34 * fVar34 + fVar35 * fVar35) {
+            fVar33 = (fVar33 - fVar32) * (fVar33 - fVar32) + (fVar34 - fVar52) * (fVar34 - fVar52) +
+                     (fVar35 - fVar54) * (fVar35 - fVar54);
+            fVar34 = Dvar_GetFloat_Internal_DebugName
                                (DCONST_DVARFLT_xanim_ik_antislide_move_threshold,
                                 "xanim_ik_antislide_move_threshold");
-            uVar31 = local_568;
-            fVar39 = local_534;
-            if (fVar37 <= fVar36) {
-              bVar14 = true;
+            uVar29 = local_568;
+            fVar36 = local_534;
+            if (fVar34 <= fVar33) {
+              bVar12 = true;
             }
           }
         }
       }
-      if (bVar23 == 1) {
+      if (bVar21 == 1) {
         if (local_56a == 0xff) {
-          bVar6 = local_514 <= fVar39;
+          bVar6 = local_514 <= fVar36;
         }
         else {
-          pfVar20 = vec3_t::operator[]((vec3_t *)&local_458,uVar31);
-          fVar36 = Dvar_GetFloat_Internal_DebugName
+          pfVar18 = vec3_t::operator[]((vec3_t *)&local_458,uVar29);
+          fVar33 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_xanim_ik_antislide_floatTrackThresholdFraction,
                               "xanim_ik_antislide_floatTrackThresholdFraction");
-          bVar6 = *pfVar20 < fVar36;
+          bVar6 = *pfVar18 < fVar33;
         }
-        if (((bVar6) || (!bVar14)) || ((char)local_54c != '\0')) {
-          uVar17 = 2;
-          *(ushort *)(lVar26 + 10 + uVar13) = local_550[0];
-          *(ushort *)(uVar13 + (lVar30 * 0x18 + 3) * 4) = local_550[0];
+        if (((bVar6) || (!bVar12)) || ((char)local_54c != '\0')) {
+          uVar15 = 2;
+          *(ushort *)(lVar24 + 10 + uVar11) = local_550[0];
+          *(ushort *)(uVar11 + (lVar28 * 0x18 + 3) * 4) = local_550[0];
         }
       }
-      else if (bVar23 == 2) {
-        if (*(short *)(lVar26 + 10 + uVar13) < 1) {
-          *(undefined2 *)(uVar13 + (lVar30 * 0x18 + 3) * 4) = 0;
+      else if (bVar21 == 2) {
+        if (*(short *)(lVar24 + 10 + uVar11) < 1) {
+          *(undefined2 *)(uVar11 + (lVar28 * 0x18 + 3) * 4) = 0;
 LAB_1418eba54:
-          uVar17 = 0;
+          uVar15 = 0;
         }
       }
       else {
-        if ((!bVar14) || ((char)local_54c != '\0')) {
-          *(undefined4 *)(lVar26 + 10 + uVar13) = 0;
+        if ((!bVar12) || ((char)local_54c != '\0')) {
+          *(undefined4 *)(lVar24 + 10 + uVar11) = 0;
           goto LAB_1418eba54;
         }
         if (local_56a == 0xff) {
-          bVar14 = fVar39 < local_514;
+          bVar12 = fVar36 < local_514;
         }
         else {
-          pfVar20 = vec3_t::operator[]((vec3_t *)&local_458,uVar31);
-          fVar36 = Dvar_GetFloat_Internal_DebugName
+          pfVar18 = vec3_t::operator[]((vec3_t *)&local_458,uVar29);
+          fVar33 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_xanim_ik_antislide_floatTrackThresholdFraction,
                               "xanim_ik_antislide_floatTrackThresholdFraction");
-          bVar14 = fVar36 <= *pfVar20;
+          bVar12 = fVar33 <= *pfVar18;
         }
-        if (bVar14) {
-          uVar17 = 1;
+        if (bVar12) {
+          uVar15 = 1;
           local_560[(longlong)local_558] = '\x01';
         }
       }
-      cVar33 = (char)uVar17;
-      *(float *)(uVar13 + (lVar30 * 0x18 + 0xe) * 4) = fVar55;
-      *(float *)(uVar13 + (lVar30 * 0x18 + 0xf) * 4) = fVar35;
-      *(float *)(uVar13 + (lVar30 * 0x18 + 0x10) * 4) = fVar57;
-      *(undefined1 *)(uVar13 + (lVar30 * 0x18 + 0x19) * 4) = 0;
-      uVar31 = local_568;
-      if (*(float *)(uVar13 + (lVar30 * 0x18 + 7) * 4) *
-          *(float *)(uVar13 + (lVar30 * 0x18 + 7) * 4) +
-          *(float *)(uVar13 + (lVar30 * 0x18 + 8) * 4) *
-          *(float *)(uVar13 + (lVar30 * 0x18 + 8) * 4) +
-          *(float *)(uVar13 + (lVar30 * 0x18 + 9) * 4) *
-          *(float *)(uVar13 + (lVar30 * 0x18 + 9) * 4) <= auVar54._0_4_) {
+      cVar30 = (char)uVar15;
+      *(float *)(uVar11 + (lVar28 * 0x18 + 0xe) * 4) = fVar52;
+      *(float *)(uVar11 + (lVar28 * 0x18 + 0xf) * 4) = fVar32;
+      *(float *)(uVar11 + (lVar28 * 0x18 + 0x10) * 4) = fVar54;
+      *(undefined1 *)(uVar11 + (lVar28 * 0x18 + 0x19) * 4) = 0;
+      uVar29 = local_568;
+      if (*(float *)(uVar11 + (lVar28 * 0x18 + 7) * 4) *
+          *(float *)(uVar11 + (lVar28 * 0x18 + 7) * 4) +
+          *(float *)(uVar11 + (lVar28 * 0x18 + 8) * 4) *
+          *(float *)(uVar11 + (lVar28 * 0x18 + 8) * 4) +
+          *(float *)(uVar11 + (lVar28 * 0x18 + 9) * 4) *
+          *(float *)(uVar11 + (lVar28 * 0x18 + 9) * 4) <= auVar51._0_4_) {
 LAB_1418ebe92:
-        cVar33 = (char)uVar17;
-        if (cVar33 != '\0') {
-          fVar50 = auVar54._0_4_;
-          auVar56 = auVar51._0_16_;
-          if (bVar23 == 0) {
-            if (cVar33 == '\x01') {
+        cVar30 = (char)uVar15;
+        if (cVar30 != '\0') {
+          fVar47 = auVar51._0_4_;
+          auVar53 = auVar48._0_16_;
+          if (bVar21 == 0) {
+            if (cVar30 == '\x01') {
 LAB_1418ebf88:
-              *(float *)(uVar13 + (lVar30 * 0x18 + 4) * 4) = fVar55;
-              *(float *)(uVar13 + (lVar30 * 0x18 + 5) * 4) = fVar35;
-              *(float *)(uVar13 + (lVar30 * 0x18 + 6) * 4) = fVar57;
-              auVar58 = ZEXT1664(auVar56);
+              *(float *)(uVar11 + (lVar28 * 0x18 + 4) * 4) = fVar52;
+              *(float *)(uVar11 + (lVar28 * 0x18 + 5) * 4) = fVar32;
+              *(float *)(uVar11 + (lVar28 * 0x18 + 6) * 4) = fVar54;
+              auVar55 = ZEXT1664(auVar53);
             }
             else {
 LAB_1418ebeb7:
-              if (cVar33 != '\x02') goto LAB_1418ebfa1;
-              auVar58 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),
-                                          (float)(int)*(short *)(lVar26 + 10 + uVar13) /
-                                          (float)(int)*(short *)(uVar13 + (lVar30 * 0x18 + 3) * 4)))
+              if (cVar30 != '\x02') goto LAB_1418ebfa1;
+              auVar55 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),
+                                          (float)(int)*(short *)(lVar24 + 10 + uVar11) /
+                                          (float)(int)*(short *)(uVar11 + (lVar28 * 0x18 + 3) * 4)))
               ;
             }
           }
           else {
-            if (bVar23 != 1) goto LAB_1418ebeb7;
-            if (cVar33 == '\x02') {
-              auVar58 = ZEXT1664(auVar56);
-              if (*(float *)(uVar13 + (lVar30 * 0x18 + 4) * 4) *
-                  *(float *)(uVar13 + (lVar30 * 0x18 + 4) * 4) +
-                  *(float *)(uVar13 + (lVar30 * 0x18 + 5) * 4) *
-                  *(float *)(uVar13 + (lVar30 * 0x18 + 5) * 4) +
-                  *(float *)(uVar13 + (lVar30 * 0x18 + 6) * 4) *
-                  *(float *)(uVar13 + (lVar30 * 0x18 + 6) * 4) == fVar50) goto LAB_1418ebf88;
+            if (bVar21 != 1) goto LAB_1418ebeb7;
+            if (cVar30 == '\x02') {
+              auVar55 = ZEXT1664(auVar53);
+              if (*(float *)(uVar11 + (lVar28 * 0x18 + 4) * 4) *
+                  *(float *)(uVar11 + (lVar28 * 0x18 + 4) * 4) +
+                  *(float *)(uVar11 + (lVar28 * 0x18 + 5) * 4) *
+                  *(float *)(uVar11 + (lVar28 * 0x18 + 5) * 4) +
+                  *(float *)(uVar11 + (lVar28 * 0x18 + 6) * 4) *
+                  *(float *)(uVar11 + (lVar28 * 0x18 + 6) * 4) == fVar47) goto LAB_1418ebf88;
               goto LAB_1418ebfc5;
             }
 LAB_1418ebfa1:
-            auVar43 = vpcmpeqd_avx(ZEXT416(uVar17),ZEXT416(1));
-            auVar56 = vblendvps_avx(auVar54._0_16_,auVar56,auVar43);
-            auVar58 = ZEXT1664(auVar56);
+            auVar40 = vpcmpeqd_avx(ZEXT416(uVar15),ZEXT416(1));
+            auVar53 = vblendvps_avx(auVar51._0_16_,auVar53,auVar40);
+            auVar55 = ZEXT1664(auVar53);
           }
 LAB_1418ebfc5:
-          fVar39 = *(float *)(uVar13 + (lVar30 * 0x18 + 4) * 4);
-          fVar36 = *(float *)(uVar13 + (lVar30 * 0x18 + 5) * 4);
-          local_548 = *(float *)(uVar13 + (lVar30 * 0x18 + 6) * 4);
-          fVar55 = fVar39 - fVar55;
-          fVar35 = fVar36 - fVar35;
-          fVar57 = local_548 - fVar57;
-          auVar52 = ZEXT464((uint)SQRT(fVar35 * fVar35 + fVar55 * fVar55 + fVar57 * fVar57));
+          fVar36 = *(float *)(uVar11 + (lVar28 * 0x18 + 4) * 4);
+          fVar33 = *(float *)(uVar11 + (lVar28 * 0x18 + 5) * 4);
+          local_548 = *(float *)(uVar11 + (lVar28 * 0x18 + 6) * 4);
+          fVar52 = fVar36 - fVar52;
+          fVar32 = fVar33 - fVar32;
+          fVar54 = local_548 - fVar54;
+          auVar49 = ZEXT464((uint)SQRT(fVar32 * fVar32 + fVar52 * fVar52 + fVar54 * fVar54));
           if (local_56c == 0) {
-            pcVar22 = "xanim_ik_antislide_max_distance";
-            pdVar21 = DCONST_DVARFLT_xanim_ik_antislide_max_distance;
+            pcVar20 = "xanim_ik_antislide_max_distance";
+            pdVar19 = DCONST_DVARFLT_xanim_ik_antislide_max_distance;
           }
           else {
-            pcVar22 = "xanim_ik_antislide_max_distance_crouch";
-            pdVar21 = DCONST_DVARFLT_xanim_ik_antislide_max_distance_crouch;
+            pcVar20 = "xanim_ik_antislide_max_distance_crouch";
+            pdVar19 = DCONST_DVARFLT_xanim_ik_antislide_max_distance_crouch;
           }
-          fVar38 = Dvar_GetFloat_Internal_DebugName(pdVar21,pcVar22);
-          fVar48 = auVar58._0_4_;
-          fVar37 = local_538;
-          if ((auVar54._0_4_ < fVar48) && (fVar38 < auVar52._0_4_)) {
-            auVar56 = vcmpss_avx(auVar52._0_16_,ZEXT416(0x80000000),2);
-            auVar56 = vblendvps_avx(auVar52._0_16_,auVar51._0_16_,auVar56);
-            fVar48 = auVar51._0_4_ / auVar56._0_4_;
-            fVar39 = fVar55 * fVar48 * fVar38 + local_538;
-            fVar36 = fVar35 * fVar48 * fVar38 + local_510;
-            local_548 = fVar57 * fVar48 * fVar38 + local_50c;
-            *(float *)(uVar13 + (lVar30 * 0x18 + 4) * 4) = fVar39;
-            *(float *)(uVar13 + (lVar30 * 0x18 + 5) * 4) = fVar36;
-            *(float *)(uVar13 + (lVar30 * 0x18 + 6) * 4) = local_548;
-            bVar14 = Dvar_GetBool_Internal_DebugName
+          fVar35 = Dvar_GetFloat_Internal_DebugName(pdVar19,pcVar20);
+          fVar45 = auVar55._0_4_;
+          fVar34 = local_538;
+          if ((auVar51._0_4_ < fVar45) && (fVar35 < auVar49._0_4_)) {
+            auVar53 = vcmpss_avx(auVar49._0_16_,ZEXT416(0x80000000),2);
+            auVar53 = vblendvps_avx(auVar49._0_16_,auVar48._0_16_,auVar53);
+            fVar45 = auVar48._0_4_ / auVar53._0_4_;
+            fVar36 = fVar52 * fVar45 * fVar35 + local_538;
+            fVar33 = fVar32 * fVar45 * fVar35 + local_510;
+            local_548 = fVar54 * fVar45 * fVar35 + local_50c;
+            *(float *)(uVar11 + (lVar28 * 0x18 + 4) * 4) = fVar36;
+            *(float *)(uVar11 + (lVar28 * 0x18 + 5) * 4) = fVar33;
+            *(float *)(uVar11 + (lVar28 * 0x18 + 6) * 4) = local_548;
+            bVar12 = Dvar_GetBool_Internal_DebugName
                                (DCONST_DVARBOOL_xanim_ik_antislide_fast_blendout_enabled,
                                 "xanim_ik_antislide_fast_blendout_enabled");
-            fVar48 = auVar58._0_4_;
-            if (bVar14) {
-              if ((bVar23 == 2) || (cVar33 == '\x02')) {
-                bVar14 = true;
+            fVar45 = auVar55._0_4_;
+            if (bVar12) {
+              if ((bVar21 == 2) || (cVar30 == '\x02')) {
+                bVar12 = true;
               }
               else {
-                bVar14 = false;
+                bVar12 = false;
               }
-              fVar55 = Dvar_GetFloat_Internal_DebugName
+              fVar52 = Dvar_GetFloat_Internal_DebugName
                                  (DCONST_DVARFLT_xanim_ik_antislide_fast_blendout_threshold,
                                   "xanim_ik_antislide_fast_blendout_threshold");
-              fVar48 = auVar58._0_4_;
-              if ((bVar14) && (fVar55 + fVar38 < auVar52._0_4_)) {
-                uVar17 = Dvar_GetInt_Internal_DebugName
+              fVar45 = auVar55._0_4_;
+              if ((bVar12) && (fVar52 + fVar35 < auVar49._0_4_)) {
+                uVar15 = Dvar_GetInt_Internal_DebugName
                                    (DCONST_DVARINT_xanim_ik_antislide_fast_blendout_time,
                                     "xanim_ik_antislide_fast_blendout_time");
-                if (0xffff < uVar17 + 0x8000) {
+                if (0xffff < uVar15 + 0x8000) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",
                                      0x181,ASSERT_TYPE_ASSERT,"",
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
-                if (*(short *)(lVar26 + 10 + uVar13) < (short)uVar17) {
-                  uVar17 = (uint)*(ushort *)(lVar26 + 10 + uVar13);
+                if (*(short *)(lVar24 + 10 + uVar11) < (short)uVar15) {
+                  uVar15 = (uint)*(ushort *)(lVar24 + 10 + uVar11);
                 }
-                *(short *)(lVar26 + 10 + uVar13) = (short)uVar17;
-                iVar18 = I_clamp((int)((float)(int)(short)uVar17 / auVar58._0_4_),0,0x7fff);
-                fVar48 = auVar58._0_4_;
-                *(short *)(uVar13 + (lVar30 * 0x18 + 3) * 4) = (short)iVar18;
+                *(short *)(lVar24 + 10 + uVar11) = (short)uVar15;
+                iVar16 = I_clamp((int)((float)(int)(short)uVar15 / auVar55._0_4_),0,0x7fff);
+                fVar45 = auVar55._0_4_;
+                *(short *)(uVar11 + (lVar28 * 0x18 + 3) * 4) = (short)iVar16;
               }
             }
           }
-          fVar38 = I_fclamp(fVar48 * param_5,auVar54._0_4_,auVar51._0_4_);
-          fVar37 = (fVar39 - fVar37) * fVar38 + fVar37;
-          fVar35 = (fVar36 - local_510) * fVar38 + local_510;
-          fVar57 = (local_548 - local_50c) * fVar38 + local_50c;
-          local_428.v[0] = fVar37 - (float)local_488._0_4_;
-          local_428.v[1] = fVar35 - (float)local_4b8._0_4_;
-          local_428.v[2] = fVar57 - (float)local_478._0_4_;
-          fVar55 = SQRT((local_530 - local_448.v[1]) * (local_530 - local_448.v[1]) +
+          fVar35 = I_fclamp(fVar45 * param_5,auVar51._0_4_,auVar48._0_4_);
+          fVar34 = (fVar36 - fVar34) * fVar35 + fVar34;
+          fVar32 = (fVar33 - local_510) * fVar35 + local_510;
+          fVar54 = (local_548 - local_50c) * fVar35 + local_50c;
+          local_428.v[0] = fVar34 - (float)local_488._0_4_;
+          local_428.v[1] = fVar32 - (float)local_4b8._0_4_;
+          local_428.v[2] = fVar54 - (float)local_478._0_4_;
+          fVar52 = SQRT((local_530 - local_448.v[1]) * (local_530 - local_448.v[1]) +
                         (local_4e0 - local_448.v[0]) * (local_4e0 - local_448.v[0]) +
                         (local_52c - local_448.v[2]) * (local_52c - local_448.v[2])) +
                    SQRT((local_448.v[1] - local_504) * (local_448.v[1] - local_504) +
                         (local_448.v[0] - local_508) * (local_448.v[0] - local_508) +
                         (local_448.v[2] - local_544) * (local_448.v[2] - local_544));
-          fVar39 = (fVar35 - (float)local_4b8._0_4_) - local_504;
-          fVar36 = (fVar57 - (float)local_478._0_4_) - local_544;
+          fVar36 = (fVar32 - (float)local_4b8._0_4_) - local_504;
+          fVar33 = (fVar54 - (float)local_478._0_4_) - local_544;
           local_52c = SQRT((local_428.v[0] - local_508) * (local_428.v[0] - local_508) +
-                           fVar39 * fVar39 + fVar36 * fVar36);
-          fVar39 = local_508;
-          fVar36 = local_504;
-          if (fVar55 < local_52c) {
+                           fVar36 * fVar36 + fVar33 * fVar33);
+          fVar36 = local_508;
+          fVar33 = local_504;
+          if (fVar52 < local_52c) {
             local_438.v[0] = local_428.v[0] - local_508;
-            local_438.v[1] = (fVar35 - (float)local_4b8._0_4_) - local_504;
-            local_438.v[2] = (fVar57 - (float)local_478._0_4_) - local_544;
+            local_438.v[1] = (fVar32 - (float)local_4b8._0_4_) - local_504;
+            local_438.v[2] = (fVar54 - (float)local_478._0_4_) - local_544;
             Vec3Normalize(&local_438);
-            local_428.v[0] = fVar55 * local_438.v[0] + fVar39;
-            local_428.v[1] = fVar55 * local_438.v[1] + fVar36;
-            local_428.v[2] = fVar55 * local_438.v[2] + local_544;
-            fVar37 = local_428.v[0] + (float)local_488._0_4_;
-            fVar35 = local_428.v[1] + (float)local_4b8._0_4_;
-            fVar57 = local_428.v[2] + (float)local_478._0_4_;
+            local_428.v[0] = fVar52 * local_438.v[0] + fVar36;
+            local_428.v[1] = fVar52 * local_438.v[1] + fVar33;
+            local_428.v[2] = fVar52 * local_438.v[2] + local_544;
+            fVar34 = local_428.v[0] + (float)local_488._0_4_;
+            fVar32 = local_428.v[1] + (float)local_4b8._0_4_;
+            fVar54 = local_428.v[2] + (float)local_478._0_4_;
           }
-          auVar51 = ZEXT464((uint)fVar37);
+          auVar48 = ZEXT464((uint)fVar34);
           local_328._0_8_ = local_4f8._0_8_;
           local_328._8_8_ = local_4f8._8_8_;
           QuatToAxis(&local_328,(tmat33_t<vec3_t> *)local_268);
           local_268._44_4_ = local_544;
-          local_268._36_4_ = fVar39;
-          local_268._40_4_ = fVar36;
+          local_268._36_4_ = fVar36;
+          local_268._40_4_ = fVar33;
           MatrixInverseOrthogonal43((tmat43_t<vec3_t> *)local_268,&local_218);
           MatrixTransformVector43(&local_448,&local_218,&local_3b8);
           MatrixTransformVector43(&local_428,&local_218,&local_3c8);
-          local_408.v[1] = (float)auVar54._0_4_;
+          local_408.v[1] = (float)auVar51._0_4_;
           local_408.v[0] = local_3c8.v[0];
           local_408.v[2] = local_3c8.v[2];
-          auVar43 = ZEXT416((uint)SQRT(local_3b8.v[2] * local_3b8.v[2] +
+          auVar40 = ZEXT416((uint)SQRT(local_3b8.v[2] * local_3b8.v[2] +
                                        local_3b8.v[0] * local_3b8.v[0]));
-          auVar56 = vcmpss_avx(auVar43,ZEXT416(0x80000000),2);
-          auVar56 = vblendvps_avx(auVar43,SUB6416(ZEXT464(0x3f800000),0),auVar56);
-          local_530 = auVar56._0_4_;
-          fVar39 = (1.0 / local_530) * local_3b8.v[0];
-          fVar36 = (1.0 / local_530) * local_3b8.v[2];
+          auVar53 = vcmpss_avx(auVar40,ZEXT416(0x80000000),2);
+          auVar53 = vblendvps_avx(auVar40,SUB6416(ZEXT464(0x3f800000),0),auVar53);
+          local_530 = auVar53._0_4_;
+          fVar36 = (1.0 / local_530) * local_3b8.v[0];
+          fVar33 = (1.0 / local_530) * local_3b8.v[2];
           local_3c8.v[1] = local_408.v[1];
           local_3b8.v[1] = local_408.v[1];
           Vec3Normalize(&local_408);
-          fVar39 = acosf(fVar39 * local_408.v[0] + fVar36 * local_408.v[2]);
-          fVar39 = fVar39 * 57.295776;
-          fVar36 = Dvar_GetFloat_Internal_DebugName
+          fVar36 = acosf(fVar36 * local_408.v[0] + fVar33 * local_408.v[2]);
+          fVar36 = fVar36 * 57.295776;
+          fVar33 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_xanim_ik_antislide_max_angle_knee_target,
                               "xanim_ik_antislide_max_angle_knee_target");
-          fVar37 = auVar51._0_4_;
-          fVar48 = auVar52._0_4_;
-          if ((local_56c == 0) && (fVar36 < fVar39)) {
-            fVar50 = Dvar_GetFloat_Internal_DebugName
+          fVar34 = auVar48._0_4_;
+          fVar45 = auVar49._0_4_;
+          if ((local_56c == 0) && (fVar33 < fVar36)) {
+            fVar47 = Dvar_GetFloat_Internal_DebugName
                                (DCONST_DVARFLT_xanim_ik_antislide_adjust_angle_knee_target,
                                 "xanim_ik_antislide_adjust_angle_knee_target");
-            auVar56 = vcmpss_avx(ZEXT416((uint)local_3c8.v[2]),ZEXT416((uint)local_3b8.v[2]),1);
-            auVar56 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),SUB6416(ZEXT464(0xbf800000),0),
-                                    auVar56);
-            auVar58 = ZEXT1664(auVar56);
-            fVar50 = I_fclamp(((fVar39 - fVar36) * fVar50) / (fVar50 - fVar36),auVar54._0_4_,fVar50)
+            auVar53 = vcmpss_avx(ZEXT416((uint)local_3c8.v[2]),ZEXT416((uint)local_3b8.v[2]),1);
+            auVar53 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),SUB6416(ZEXT464(0xbf800000),0),
+                                    auVar53);
+            auVar55 = ZEXT1664(auVar53);
+            fVar47 = I_fclamp(((fVar36 - fVar33) * fVar47) / (fVar47 - fVar33),auVar51._0_4_,fVar47)
             ;
-            local_530 = auVar58._0_4_;
-            fVar50 = fVar50 * local_530;
+            local_530 = auVar55._0_4_;
+            fVar47 = fVar47 * local_530;
             local_328._0_8_ = local_4f8._0_8_;
             local_328._8_8_ = local_4f8._8_8_;
-            AngleRadAxisToQuat(fVar50 * 0.017453292,(vec3_t *)(local_268 + 0xc),&local_278);
+            AngleRadAxisToQuat(fVar47 * 0.017453292,(vec3_t *)(local_268 + 0xc),&local_278);
             QuatMultiply(&local_328,&local_278,(vec4_t *)&local_468);
             XAnimSetLocalBoneTransform
-                      (pXVar10,local_540,local_528,*(int *)(plVar34[(longlong)local_558] + 4),
-                       (float4 *)p_Var60,(float4 *)p_Var61,param_5);
-            fVar37 = auVar51._0_4_;
-            fVar48 = auVar52._0_4_;
+                      (pXVar10,local_540,local_528,*(int *)(plVar31[(longlong)local_558] + 4),
+                       (float4 *)outModelQuat_00,(float4 *)outModelTranslation,param_5);
+            fVar34 = auVar48._0_4_;
+            fVar45 = auVar49._0_4_;
           }
-          *(float *)(uVar13 + (lVar30 * 0x18 + 10) * 4) = local_448.v[0];
-          *(float *)(uVar13 + (lVar30 * 0x18 + 0xb) * 4) = local_448.v[1];
-          *(float *)(uVar13 + (lVar30 * 0x18 + 0xc) * 4) = local_448.v[2];
-          *(float *)(uVar13 + (lVar30 * 0x18 + 7) * 4) = fVar37;
-          *(float *)(uVar13 + (lVar30 * 0x18 + 8) * 4) = fVar35;
-          *(float *)(uVar13 + (lVar30 * 0x18 + 9) * 4) = fVar57;
-          fVar36 = *(float *)(uVar13 + 0xcc);
-          fVar3 = *(float *)(uVar13 + 0xd0);
+          *(float *)(uVar11 + (lVar28 * 0x18 + 10) * 4) = local_448.v[0];
+          *(float *)(uVar11 + (lVar28 * 0x18 + 0xb) * 4) = local_448.v[1];
+          *(float *)(uVar11 + (lVar28 * 0x18 + 0xc) * 4) = local_448.v[2];
+          *(float *)(uVar11 + (lVar28 * 0x18 + 7) * 4) = fVar34;
+          *(float *)(uVar11 + (lVar28 * 0x18 + 8) * 4) = fVar32;
+          *(float *)(uVar11 + (lVar28 * 0x18 + 9) * 4) = fVar54;
+          fVar33 = *(float *)(uVar11 + 0xcc);
+          fVar3 = *(float *)(uVar11 + 0xd0);
           local_198[(longlong)local_558 * 3] =
-               (fVar37 - (float)local_488._0_4_) - *(float *)(uVar13 + 200);
-          local_198[(longlong)local_558 * 3 + 1] = (fVar35 - (float)local_4b8._0_4_) - fVar36;
-          local_198[(longlong)local_558 * 3 + 2] = (fVar57 - (float)local_478._0_4_) - fVar3;
-          *(float *)(uVar13 + (lVar30 * 0x18 + 0x12) * 4) = fVar38;
-          *(float *)(uVar13 + (lVar30 * 0x18 + 0x13) * 4) = local_534;
-          *(float *)(uVar13 + (lVar30 * 0x18 + 0x14) * 4) = fVar48;
-          fVar35 = auVar54._0_4_;
-          if (fVar35 < fVar55) {
-            fVar35 = local_52c / fVar55;
+               (fVar34 - (float)local_488._0_4_) - *(float *)(uVar11 + 200);
+          local_198[(longlong)local_558 * 3 + 1] = (fVar32 - (float)local_4b8._0_4_) - fVar33;
+          local_198[(longlong)local_558 * 3 + 2] = (fVar54 - (float)local_478._0_4_) - fVar3;
+          *(float *)(uVar11 + (lVar28 * 0x18 + 0x12) * 4) = fVar35;
+          *(float *)(uVar11 + (lVar28 * 0x18 + 0x13) * 4) = local_534;
+          *(float *)(uVar11 + (lVar28 * 0x18 + 0x14) * 4) = fVar45;
+          fVar32 = auVar51._0_4_;
+          if (fVar32 < fVar52) {
+            fVar32 = local_52c / fVar52;
           }
-          *(float *)(uVar13 + (lVar30 * 0x18 + 0x15) * 4) = fVar35;
-          *(byte *)(uVar13 + (lVar30 * 0x18 + 0x11) * 4) = bVar23;
-          *(float *)(uVar13 + (lVar30 * 0x18 + 0x16) * 4) = fVar39;
-          *(float *)(uVar13 + (lVar30 * 0x18 + 0x17) * 4) = fVar50;
-          *(undefined4 *)(uVar13 + (lVar30 * 0x18 + 0xd) * 4) = local_388._0_4_;
-          pfVar20 = vec3_t::operator[]((vec3_t *)&local_458,uVar31);
-          *(float *)(uVar13 + (lVar30 * 0x18 + 0x18) * 4) = *pfVar20;
-          *(char *)(uVar13 + (lVar30 * 0x18 + 2) * 4) = cVar33;
-          auVar51 = ZEXT464(0x3f800000);
-          auVar58 = ZEXT1664(local_3d8);
-          uVar31 = local_568;
+          *(float *)(uVar11 + (lVar28 * 0x18 + 0x15) * 4) = fVar32;
+          *(byte *)(uVar11 + (lVar28 * 0x18 + 0x11) * 4) = bVar21;
+          *(float *)(uVar11 + (lVar28 * 0x18 + 0x16) * 4) = fVar36;
+          *(float *)(uVar11 + (lVar28 * 0x18 + 0x17) * 4) = fVar47;
+          *(undefined4 *)(uVar11 + (lVar28 * 0x18 + 0xd) * 4) = local_388._0_4_;
+          pfVar18 = vec3_t::operator[]((vec3_t *)&local_458,uVar29);
+          *(float *)(uVar11 + (lVar28 * 0x18 + 0x18) * 4) = *pfVar18;
+          *(char *)(uVar11 + (lVar28 * 0x18 + 2) * 4) = cVar30;
+          auVar48 = ZEXT464(0x3f800000);
+          auVar55 = ZEXT1664(local_3d8);
+          uVar29 = local_568;
           goto LAB_1418ec6be;
         }
       }
-      else if (cVar33 != '\0') {
-        if (bVar23 != 0) {
-          uVar16 = Dvar_GetInt_Internal_DebugName
+      else if (cVar30 != '\0') {
+        if (bVar21 != 0) {
+          uVar14 = Dvar_GetInt_Internal_DebugName
                              (DCONST_DVARINT_xanim_ik_antislide_collision_blendout_time,
                               "xanim_ik_antislide_collision_blendout_time");
-          uVar31 = local_568;
-          sVar25 = (short)uVar16;
-          uVar24 = (ulonglong)(local_568 == 0);
-          if ((local_570[uVar24] != '\0') || (local_564[uVar24] != 0)) {
-            local_3f8.v[0] = *(float *)(uVar13 + (lVar30 * 0x18 + 10) * 4);
-            local_3f8.v[1] = *(float *)(uVar13 + (lVar30 * 0x18 + 0xb) * 4);
-            local_3f8.v[2] = *(float *)(uVar13 + (lVar30 * 0x18 + 0xc) * 4);
-            local_3ec = *(float *)(uVar13 + (lVar30 * 0x18 + 7) * 4);
-            local_3e8 = *(float *)(uVar13 + (lVar30 * 0x18 + 8) * 4);
-            local_3e4 = *(float *)(uVar13 + (lVar30 * 0x18 + 9) * 4);
-            local_3a8.v[0] = *(float *)(uVar13 + 200) + local_1e8[uVar24 * 9 + 3];
-            local_3a8.v[1] = local_1e8[uVar24 * 9 + 4] + *(float *)(uVar13 + 0xcc);
-            local_3a8.v[2] = local_1e8[uVar24 * 9 + 5] + *(float *)(uVar13 + 0xd0);
-            local_39c = *(float *)(uVar13 + 200) + local_1e8[uVar24 * 9 + 6];
-            local_398 = *(float *)(uVar13 + 0xcc) + local_1e8[uVar24 * 9 + 7];
-            local_394 = *(float *)(uVar13 + 0xd0) + local_1e8[uVar24 * 9 + 8];
-            if ((((uint)(*(float *)(uVar13 + 200) + local_1e8[uVar24 * 9 + 3]) & 0x7f800000) ==
+          uVar29 = local_568;
+          sVar23 = (short)uVar14;
+          uVar22 = (ulonglong)(local_568 == 0);
+          if ((local_570[uVar22] != '\0') || (local_564[uVar22] != 0)) {
+            local_3f8.v[0] = *(float *)(uVar11 + (lVar28 * 0x18 + 10) * 4);
+            local_3f8.v[1] = *(float *)(uVar11 + (lVar28 * 0x18 + 0xb) * 4);
+            local_3f8.v[2] = *(float *)(uVar11 + (lVar28 * 0x18 + 0xc) * 4);
+            local_3ec = *(float *)(uVar11 + (lVar28 * 0x18 + 7) * 4);
+            local_3e8 = *(float *)(uVar11 + (lVar28 * 0x18 + 8) * 4);
+            local_3e4 = *(float *)(uVar11 + (lVar28 * 0x18 + 9) * 4);
+            local_3a8.v[0] = *(float *)(uVar11 + 200) + local_1e8[uVar22 * 9 + 3];
+            local_3a8.v[1] = local_1e8[uVar22 * 9 + 4] + *(float *)(uVar11 + 0xcc);
+            local_3a8.v[2] = local_1e8[uVar22 * 9 + 5] + *(float *)(uVar11 + 0xd0);
+            local_39c = *(float *)(uVar11 + 200) + local_1e8[uVar22 * 9 + 6];
+            local_398 = *(float *)(uVar11 + 0xcc) + local_1e8[uVar22 * 9 + 7];
+            local_394 = *(float *)(uVar11 + 0xd0) + local_1e8[uVar22 * 9 + 8];
+            if ((((uint)(*(float *)(uVar11 + 200) + local_1e8[uVar22 * 9 + 3]) & 0x7f800000) ==
                  0x7f800000) ||
-               ((((uint)(local_1e8[uVar24 * 9 + 4] + *(float *)(uVar13 + 0xcc)) & 0x7f800000) ==
+               ((((uint)(local_1e8[uVar22 * 9 + 4] + *(float *)(uVar11 + 0xcc)) & 0x7f800000) ==
                  0x7f800000 ||
-                (((uint)(local_1e8[uVar24 * 9 + 5] + *(float *)(uVar13 + 0xd0)) & 0x7f800000) ==
+                (((uint)(local_1e8[uVar22 * 9 + 5] + *(float *)(uVar11 + 0xd0)) & 0x7f800000) ==
                  0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
@@ -1500,9 +1499,9 @@ LAB_1418ebfc5:
                                  "(!( IS_NAN( ( otherFootCapsule.start )[0] ) || IS_NAN( ( otherFootCapsule.start )[1] ) || IS_NAN( ( otherFootCapsule.start )[2] ) ))"
                                  ,"%s");
             }
-            if (((((uint)(*(float *)(uVar13 + 200) + local_1e8[uVar24 * 9 + 6]) & 0x7f800000) ==
+            if (((((uint)(*(float *)(uVar11 + 200) + local_1e8[uVar22 * 9 + 6]) & 0x7f800000) ==
                   0x7f800000) ||
-                (((uint)(*(float *)(uVar13 + 0xcc) + local_1e8[uVar24 * 9 + 7]) & 0x7f800000) ==
+                (((uint)(*(float *)(uVar11 + 0xcc) + local_1e8[uVar22 * 9 + 7]) & 0x7f800000) ==
                  0x7f800000)) || (((uint)local_394 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
@@ -1510,10 +1509,10 @@ LAB_1418ebfc5:
                                  "(!( IS_NAN( ( otherFootCapsule.end )[0] ) || IS_NAN( ( otherFootCapsule.end )[1] ) || IS_NAN( ( otherFootCapsule.end )[2] ) ))"
                                  ,"%s");
             }
-            if (((((uint)*(float *)(uVar13 + (lVar30 * 0x18 + 10) * 4) & 0x7f800000) == 0x7f800000)
-                || (((uint)*(float *)(uVar13 + (lVar30 * 0x18 + 0xb) * 4) & 0x7f800000) ==
+            if (((((uint)*(float *)(uVar11 + (lVar28 * 0x18 + 10) * 4) & 0x7f800000) == 0x7f800000)
+                || (((uint)*(float *)(uVar11 + (lVar28 * 0x18 + 0xb) * 4) & 0x7f800000) ==
                     0x7f800000)) ||
-               (((uint)*(float *)(uVar13 + (lVar30 * 0x18 + 0xc) * 4) & 0x7f800000) == 0x7f800000))
+               (((uint)*(float *)(uVar11 + (lVar28 * 0x18 + 0xc) * 4) & 0x7f800000) == 0x7f800000))
             {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
@@ -1521,9 +1520,9 @@ LAB_1418ebfc5:
                                  "(!( IS_NAN( ( currentFootCapsule.start )[0] ) || IS_NAN( ( currentFootCapsule.start )[1] ) || IS_NAN( ( currentFootCapsule.start )[2] ) ))"
                                  ,"%s");
             }
-            if (((((uint)*(float *)(uVar13 + (lVar30 * 0x18 + 7) * 4) & 0x7f800000) == 0x7f800000)
-                || (((uint)*(float *)(uVar13 + (lVar30 * 0x18 + 8) * 4) & 0x7f800000) == 0x7f800000)
-                ) || (((uint)*(float *)(uVar13 + (lVar30 * 0x18 + 9) * 4) & 0x7f800000) ==
+            if (((((uint)*(float *)(uVar11 + (lVar28 * 0x18 + 7) * 4) & 0x7f800000) == 0x7f800000)
+                || (((uint)*(float *)(uVar11 + (lVar28 * 0x18 + 8) * 4) & 0x7f800000) == 0x7f800000)
+                ) || (((uint)*(float *)(uVar11 + (lVar28 * 0x18 + 9) * 4) & 0x7f800000) ==
                       0x7f800000)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
@@ -1537,119 +1536,119 @@ LAB_1418ebfc5:
             local_390 = Dvar_GetFloat_Internal_DebugName
                                   (DCONST_DVARFLT_xanim_ik_antislide_capsule_radius,
                                    "xanim_ik_antislide_capsule_radius");
-            bVar14 = XAnimNode_IKAntiSlide_TestCapsuleCapsule
+            bVar12 = XAnimNode_IKAntiSlide_TestCapsuleCapsule
                                ((XAnimNode_IKAntiSlide_Capsule *)&local_3f8._s_1,
                                 (XAnimNode_IKAntiSlide_Capsule *)&local_3a8._s_1);
-            if (bVar14) {
-              if (cVar33 == '\x02') {
-                sVar4 = *(short *)(lVar26 + 10 + uVar13);
-                if ((int)sVar4 < (int)(uVar16 & 0xffff)) {
-                  sVar25 = sVar4;
+            if (bVar12) {
+              if (cVar30 == '\x02') {
+                sVar4 = *(short *)(lVar24 + 10 + uVar11);
+                if ((int)sVar4 < (int)(uVar14 & 0xffff)) {
+                  sVar23 = sVar4;
                 }
-                *(short *)(lVar26 + 10 + uVar13) = sVar25;
-                *(undefined1 *)(uVar13 + (lVar30 * 0x18 + 0x19) * 4) = 1;
+                *(short *)(lVar24 + 10 + uVar11) = sVar23;
+                *(undefined1 *)(uVar11 + (lVar28 * 0x18 + 0x19) * 4) = 1;
               }
               else {
-                if (cVar33 == '\x01') {
-                  uVar17 = 2;
-                  *(short *)(uVar13 + (lVar30 * 0x18 + 3) * 4) = sVar25;
-                  *(short *)(lVar26 + 10 + uVar13) = sVar25;
+                if (cVar30 == '\x01') {
+                  uVar15 = 2;
+                  *(short *)(uVar11 + (lVar28 * 0x18 + 3) * 4) = sVar23;
+                  *(short *)(lVar24 + 10 + uVar11) = sVar23;
                 }
-                *(undefined1 *)(uVar13 + (lVar30 * 0x18 + 0x19) * 4) = 1;
+                *(undefined1 *)(uVar11 + (lVar28 * 0x18 + 0x19) * 4) = 1;
               }
             }
           }
         }
         goto LAB_1418ebe92;
       }
-      ((float *)(uVar13 + (lVar30 * 0x18 + 4) * 4))[0] = 0.0;
-      ((float *)(uVar13 + (lVar30 * 0x18 + 4) * 4))[1] = 0.0;
-      ((float *)(uVar13 + (lVar30 * 0x18 + 6) * 4))[0] = 0.0;
-      ((float *)(uVar13 + (lVar30 * 0x18 + 6) * 4))[1] = 0.0;
-      ((float *)(uVar13 + (lVar30 * 0x18 + 8) * 4))[0] = 0.0;
-      ((float *)(uVar13 + (lVar30 * 0x18 + 8) * 4))[1] = 0.0;
-      ((float *)(uVar13 + (lVar30 * 0x18 + 10) * 4))[0] = 0.0;
-      ((float *)(uVar13 + (lVar30 * 0x18 + 10) * 4))[1] = 0.0;
-      *(float *)(uVar13 + (lVar30 * 0x18 + 0xc) * 4) = 0.0;
-      *(undefined1 *)(uVar13 + (lVar30 * 0x18 + 2) * 4) = 0;
-      *(float *)(uVar13 + (lVar30 * 0x18 + 0xd) * 4) = fVar50;
-      *(float *)(uVar13 + (lVar30 * 0x18 + 0x12) * 4) = 0.0;
-      *(float *)(uVar13 + (lVar30 * 0x18 + 0x13) * 4) = fVar39;
-      ((float *)(uVar13 + (lVar30 * 0x18 + 0x14) * 4))[0] = 0.0;
-      ((float *)(uVar13 + (lVar30 * 0x18 + 0x14) * 4))[1] = 0.0;
-      pfVar20 = vec3_t::operator[]((vec3_t *)&local_458,uVar31);
-      *(float *)(uVar13 + (lVar30 * 0x18 + 0x18) * 4) = *pfVar20;
-      ((float *)(uVar13 + (lVar30 * 0x18 + 0x16) * 4))[0] = 0.0;
-      ((float *)(uVar13 + (lVar30 * 0x18 + 0x16) * 4))[1] = 0.0;
-      *(undefined1 *)(uVar13 + (lVar30 * 0x18 + 0x19) * 4) = 0;
-      uVar31 = local_568;
+      ((float *)(uVar11 + (lVar28 * 0x18 + 4) * 4))[0] = 0.0;
+      ((float *)(uVar11 + (lVar28 * 0x18 + 4) * 4))[1] = 0.0;
+      ((float *)(uVar11 + (lVar28 * 0x18 + 6) * 4))[0] = 0.0;
+      ((float *)(uVar11 + (lVar28 * 0x18 + 6) * 4))[1] = 0.0;
+      ((float *)(uVar11 + (lVar28 * 0x18 + 8) * 4))[0] = 0.0;
+      ((float *)(uVar11 + (lVar28 * 0x18 + 8) * 4))[1] = 0.0;
+      ((float *)(uVar11 + (lVar28 * 0x18 + 10) * 4))[0] = 0.0;
+      ((float *)(uVar11 + (lVar28 * 0x18 + 10) * 4))[1] = 0.0;
+      *(float *)(uVar11 + (lVar28 * 0x18 + 0xc) * 4) = 0.0;
+      *(undefined1 *)(uVar11 + (lVar28 * 0x18 + 2) * 4) = 0;
+      *(float *)(uVar11 + (lVar28 * 0x18 + 0xd) * 4) = fVar47;
+      *(float *)(uVar11 + (lVar28 * 0x18 + 0x12) * 4) = 0.0;
+      *(float *)(uVar11 + (lVar28 * 0x18 + 0x13) * 4) = fVar36;
+      ((float *)(uVar11 + (lVar28 * 0x18 + 0x14) * 4))[0] = 0.0;
+      ((float *)(uVar11 + (lVar28 * 0x18 + 0x14) * 4))[1] = 0.0;
+      pfVar18 = vec3_t::operator[]((vec3_t *)&local_458,uVar29);
+      *(float *)(uVar11 + (lVar28 * 0x18 + 0x18) * 4) = *pfVar18;
+      ((float *)(uVar11 + (lVar28 * 0x18 + 0x16) * 4))[0] = 0.0;
+      ((float *)(uVar11 + (lVar28 * 0x18 + 0x16) * 4))[1] = 0.0;
+      *(undefined1 *)(uVar11 + (lVar28 * 0x18 + 0x19) * 4) = 0;
+      uVar29 = local_568;
     }
 LAB_1418ec6be:
-    local_568 = uVar31 + 1;
-    uVar24 = (ulonglong)local_568;
-    lVar30 = (longlong)local_558 + 1;
-    local_558 = (XAnimCalcAnimInfo *)lVar30;
-    auVar52 = ZEXT464(local_51c);
-    auVar59 = ZEXT464(local_518);
+    local_568 = uVar29 + 1;
+    uVar22 = (ulonglong)local_568;
+    lVar28 = (longlong)local_558 + 1;
+    local_558 = (XAnimCalcAnimInfo *)lVar28;
+    auVar49 = ZEXT464(local_51c);
+    auVar56 = ZEXT464(local_518);
     if (1 < local_568) {
-      *(float *)(uVar13 + 0xd4) = local_498.m128_f32[0];
-      fVar50 = (float)vextractps_avx((undefined1  [16])local_498,1);
-      *(float *)(uVar13 + 0xd8) = fVar50;
-      *(float *)(uVar13 + 0xdc) = auVar58._0_4_;
+      *(float *)(uVar11 + 0xd4) = local_498.m128_f32[0];
+      fVar47 = (float)vextractps_avx((undefined1  [16])local_498,1);
+      *(float *)(uVar11 + 0xd8) = fVar47;
+      *(float *)(uVar11 + 0xdc) = auVar55._0_4_;
       bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
       copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                 ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
                  pXVar10->partBits,&local_238);
-      pfVar20 = (float *)(uVar13 + 8);
-      if ((*(char *)pfVar20 == '\x01') && (*(char *)(uVar13 + 0x68) == '\x01')) {
-        fVar50 = Dvar_GetFloat_Internal_DebugName
+      pfVar18 = (float *)(uVar11 + 8);
+      if ((*(char *)pfVar18 == '\x01') && (*(char *)(uVar11 + 0x68) == '\x01')) {
+        fVar47 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_xanim_ik_antislide_strafe_cosine_angle,
                             "xanim_ik_antislide_strafe_cosine_angle");
-        if ((fVar50 < local_4dc) || (local_4dc < -fVar50)) {
-          uVar24 = 0;
-          if ((local_4dc <= fVar50) && (local_4dc < -fVar50)) {
-            uVar24 = 1;
+        if ((fVar47 < local_4dc) || (local_4dc < -fVar47)) {
+          uVar22 = 0;
+          if ((local_4dc <= fVar47) && (local_4dc < -fVar47)) {
+            uVar22 = 1;
           }
         }
         else {
-          uVar24 = (ulonglong)(auVar54._0_4_ < local_4e8._0_4_);
+          uVar22 = (ulonglong)(auVar51._0_4_ < local_4e8._0_4_);
         }
-        if (local_560[uVar24] == '\0') {
-          *(undefined1 *)(uVar13 + (uVar24 * 0x18 + 2) * 4) = 2;
-          *(ushort *)(uVar24 * 0x60 + 10 + uVar13) = local_550[0];
-          *(ushort *)(uVar13 + (uVar24 * 0x18 + 3) * 4) = local_550[0];
+        if (local_560[uVar22] == '\0') {
+          *(undefined1 *)(uVar11 + (uVar22 * 0x18 + 2) * 4) = 2;
+          *(ushort *)(uVar22 * 0x60 + 10 + uVar11) = local_550[0];
+          *(ushort *)(uVar11 + (uVar22 * 0x18 + 3) * 4) = local_550[0];
         }
         else {
-          *(undefined1 *)(uVar13 + (uVar24 * 0x18 + 2) * 4) = 0;
+          *(undefined1 *)(uVar11 + (uVar22 * 0x18 + 2) * 4) = 0;
         }
       }
-      pcVar22 = local_570;
-      pfVar28 = local_198 + 2;
-      uVar31 = 0;
+      pcVar20 = local_570;
+      pfVar26 = local_198 + 2;
+      uVar29 = 0;
       do {
-        auVar56 = local_478;
-        if ((*pcVar22 != '\0') && (*(char *)pfVar20 != '\0')) {
+        auVar53 = local_478;
+        if ((*pcVar20 != '\0') && (*(char *)pfVar18 != '\0')) {
           local_478._12_4_ = 0;
-          auVar46._4_8_ = auVar56._4_8_;
-          auVar46._0_4_ = pfVar28[-2];
-          auVar46._12_4_ = 0;
-          auVar56 = vinsertps_avx(auVar46,ZEXT416((uint)pfVar28[-1]),0x10);
-          local_478 = vinsertps_avx(auVar56,ZEXT416((uint)*pfVar28),0x20);
+          auVar43._4_8_ = auVar53._4_8_;
+          auVar43._0_4_ = pfVar26[-2];
+          auVar43._12_4_ = 0;
+          auVar53 = vinsertps_avx(auVar43,ZEXT416((uint)pfVar26[-1]),0x10);
+          local_478 = vinsertps_avx(auVar53,ZEXT416((uint)*pfVar26),0x20);
           XAnimSetLocalBoneTransform
-                    (pXVar10,local_540,local_528,*(int *)(*plVar34 + 0x10),(float4 *)p_Var60,
-                     (float4 *)p_Var61,param_5);
+                    (pXVar10,local_540,local_528,*(int *)(*plVar31 + 0x10),(float4 *)outModelQuat_00
+                     ,(float4 *)outModelTranslation,param_5);
         }
-        uVar31 = uVar31 + 1;
-        pcVar22 = pcVar22 + 1;
-        pfVar20 = pfVar20 + 0x18;
-        pfVar28 = pfVar28 + 3;
-        plVar34 = plVar34 + 1;
-      } while (uVar31 < 2);
+        uVar29 = uVar29 + 1;
+        pcVar20 = pcVar20 + 1;
+        pfVar18 = pfVar18 + 0x18;
+        pfVar26 = pfVar26 + 3;
+        plVar31 = plVar31 + 1;
+      } while (uVar29 < 2);
       Profile_EndInternal((double *)0x0);
-      pvVar29 = &local_4d8;
-      for (lVar30 = 0xc; lVar30 != 0; lVar30 = lVar30 + -1) {
-        *(undefined1 *)pvVar29 = 0;
-        pvVar29 = (vec3_t *)((longlong)&(pvVar29->_s_1).x + 1);
+      pvVar27 = &local_4d8;
+      for (lVar28 = 0xc; lVar28 != 0; lVar28 = lVar28 + -1) {
+        *(undefined1 *)pvVar27 = 0;
+        pvVar27 = (vec3_t *)((longlong)&(pvVar27->_s_1).x + 1);
       }
       return;
     }
@@ -1659,7 +1658,7 @@ LAB_1418ec6be:
 
 // 1418EA120  XAnimNode_IKAntiSlide_Read  (xanim/nodes/xanimnode_ik_antislide.cpp:946)
 
-void __cdecl XAnimNode_IKAntiSlide_Read(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimNode_IKAntiSlide_Read(void *nodeData,MemoryFile *memFile)
 
 {
   longlong lVar1;
@@ -1668,75 +1667,75 @@ void __cdecl XAnimNode_IKAntiSlide_Read(void *param_1,MemoryFile *param_2)
   undefined2 local_res8 [4];
   vec3_t local_20 [2];
   
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 4) = (undefined1)local_res8[0];
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 5) = (undefined1)local_res8[0];
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0xd4) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0xd8) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0xdc) = fVar3;
-  local_20[0]._0_4_ = MemFile_ReadFloat(param_2);
-  local_20[0]._4_4_ = MemFile_ReadFloat(param_2);
-  local_20[0]._8_4_ = MemFile_ReadFloat(param_2);
-  XAnimNode_IKAntiSlide_SetOriginBoneWorld(param_1,local_20);
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 200) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0xcc) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0xd0) = fVar3;
-  MemFile_ReadData(param_2,0x20,(void *)((longlong)param_1 + 0xec));
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 8) = (undefined1)local_res8[0];
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x10) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x14) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x18) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x1c) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x20) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x24) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x28) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x2c) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x30) = fVar3;
-  MemFile_ReadData(param_2,2,local_res8);
-  *(undefined2 *)((longlong)param_1 + 10) = local_res8[0];
-  MemFile_ReadData(param_2,2,local_res8);
-  *(undefined2 *)((longlong)param_1 + 0xc) = local_res8[0];
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 0x68) = (undefined1)local_res8[0];
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x70) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x74) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x78) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x7c) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x80) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x84) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x88) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x8c) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x90) = fVar3;
-  MemFile_ReadData(param_2,2,local_res8);
-  *(undefined2 *)((longlong)param_1 + 0x6a) = local_res8[0];
-  MemFile_ReadData(param_2,2,local_res8);
-  *(undefined2 *)((longlong)param_1 + 0x6c) = local_res8[0];
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 4) = (undefined1)local_res8[0];
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 5) = (undefined1)local_res8[0];
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0xd4) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0xd8) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0xdc) = fVar3;
+  local_20[0]._0_4_ = MemFile_ReadFloat(memFile);
+  local_20[0]._4_4_ = MemFile_ReadFloat(memFile);
+  local_20[0]._8_4_ = MemFile_ReadFloat(memFile);
+  XAnimNode_IKAntiSlide_SetOriginBoneWorld(nodeData,local_20);
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 200) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0xcc) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0xd0) = fVar3;
+  MemFile_ReadData(memFile,0x20,(void *)((longlong)nodeData + 0xec));
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 8) = (undefined1)local_res8[0];
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x10) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x14) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x18) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x1c) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x20) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x24) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x28) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x2c) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x30) = fVar3;
+  MemFile_ReadData(memFile,2,local_res8);
+  *(undefined2 *)((longlong)nodeData + 10) = local_res8[0];
+  MemFile_ReadData(memFile,2,local_res8);
+  *(undefined2 *)((longlong)nodeData + 0xc) = local_res8[0];
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 0x68) = (undefined1)local_res8[0];
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x70) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x74) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x78) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x7c) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x80) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x84) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x88) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x8c) = fVar3;
+  fVar3 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x90) = fVar3;
+  MemFile_ReadData(memFile,2,local_res8);
+  *(undefined2 *)((longlong)nodeData + 0x6a) = local_res8[0];
+  MemFile_ReadData(memFile,2,local_res8);
+  *(undefined2 *)((longlong)nodeData + 0x6c) = local_res8[0];
   pvVar2 = local_20;
   for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)pvVar2 = 0;
@@ -1748,7 +1747,7 @@ void __cdecl XAnimNode_IKAntiSlide_Read(void *param_1,MemoryFile *param_2)
 
 // 1418EA480  XAnimNode_IKAntiSlide_Write  (xanim/nodes/xanimnode_ik_antislide.cpp:977)
 
-void __cdecl XAnimNode_IKAntiSlide_Write(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimNode_IKAntiSlide_Write(void *nodeData,MemoryFile *memFile)
 
 {
   longlong lVar1;
@@ -1756,33 +1755,33 @@ void __cdecl XAnimNode_IKAntiSlide_Write(void *param_1,MemoryFile *param_2)
   undefined2 local_res8 [4];
   vec3_t local_20 [2];
   
-  local_res8[0]._0_1_ = *(undefined1 *)((longlong)param_1 + 4);
-  MemFile_WriteData(param_2,1,local_res8);
-  local_res8[0]._0_1_ = *(undefined1 *)((longlong)param_1 + 5);
-  MemFile_WriteData(param_2,1,local_res8);
-  MemFile_WriteData(param_2,0xc,(void *)((longlong)param_1 + 0xd4));
-  XAnimNode_IKAntiSlide_GetOriginBoneWorld(param_1,local_20);
-  MemFile_WriteData(param_2,0xc,local_20);
-  MemFile_WriteData(param_2,0xc,(void *)((longlong)param_1 + 200));
-  MemFile_WriteData(param_2,0x20,(void *)((longlong)param_1 + 0xec));
-  local_res8[0] = CONCAT11(local_res8[0]._1_1_,*(undefined1 *)((longlong)param_1 + 8));
-  MemFile_WriteData(param_2,1,local_res8);
-  MemFile_WriteData(param_2,0xc,(void *)((longlong)param_1 + 0x10));
-  MemFile_WriteData(param_2,0xc,(void *)((longlong)param_1 + 0x1c));
-  MemFile_WriteData(param_2,0xc,(void *)((longlong)param_1 + 0x28));
-  local_res8[0] = *(undefined2 *)((longlong)param_1 + 10);
-  MemFile_WriteData(param_2,2,local_res8);
-  local_res8[0] = *(undefined2 *)((longlong)param_1 + 0xc);
-  MemFile_WriteData(param_2,2,local_res8);
-  local_res8[0] = CONCAT11(local_res8[0]._1_1_,*(undefined1 *)((longlong)param_1 + 0x68));
-  MemFile_WriteData(param_2,1,local_res8);
-  MemFile_WriteData(param_2,0xc,(void *)((longlong)param_1 + 0x70));
-  MemFile_WriteData(param_2,0xc,(void *)((longlong)param_1 + 0x7c));
-  MemFile_WriteData(param_2,0xc,(void *)((longlong)param_1 + 0x88));
-  local_res8[0] = *(undefined2 *)((longlong)param_1 + 0x6a);
-  MemFile_WriteData(param_2,2,local_res8);
-  local_res8[0] = *(undefined2 *)((longlong)param_1 + 0x6c);
-  MemFile_WriteData(param_2,2,local_res8);
+  local_res8[0]._0_1_ = *(undefined1 *)((longlong)nodeData + 4);
+  MemFile_WriteData(memFile,1,local_res8);
+  local_res8[0]._0_1_ = *(undefined1 *)((longlong)nodeData + 5);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,(void *)((longlong)nodeData + 0xd4));
+  XAnimNode_IKAntiSlide_GetOriginBoneWorld(nodeData,local_20);
+  MemFile_WriteData(memFile,0xc,local_20);
+  MemFile_WriteData(memFile,0xc,(void *)((longlong)nodeData + 200));
+  MemFile_WriteData(memFile,0x20,(void *)((longlong)nodeData + 0xec));
+  local_res8[0] = CONCAT11(local_res8[0]._1_1_,*(undefined1 *)((longlong)nodeData + 8));
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,(void *)((longlong)nodeData + 0x10));
+  MemFile_WriteData(memFile,0xc,(void *)((longlong)nodeData + 0x1c));
+  MemFile_WriteData(memFile,0xc,(void *)((longlong)nodeData + 0x28));
+  local_res8[0] = *(undefined2 *)((longlong)nodeData + 10);
+  MemFile_WriteData(memFile,2,local_res8);
+  local_res8[0] = *(undefined2 *)((longlong)nodeData + 0xc);
+  MemFile_WriteData(memFile,2,local_res8);
+  local_res8[0] = CONCAT11(local_res8[0]._1_1_,*(undefined1 *)((longlong)nodeData + 0x68));
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,(void *)((longlong)nodeData + 0x70));
+  MemFile_WriteData(memFile,0xc,(void *)((longlong)nodeData + 0x7c));
+  MemFile_WriteData(memFile,0xc,(void *)((longlong)nodeData + 0x88));
+  local_res8[0] = *(undefined2 *)((longlong)nodeData + 0x6a);
+  MemFile_WriteData(memFile,2,local_res8);
+  local_res8[0] = *(undefined2 *)((longlong)nodeData + 0x6c);
+  MemFile_WriteData(memFile,2,local_res8);
   pvVar2 = local_20;
   for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)pvVar2 = 0;
@@ -1802,48 +1801,48 @@ void __cdecl XAnimNode_IKAntiSlide_Write(void *param_1,MemoryFile *param_2)
 
 void __cdecl
 XAnimNode_IKAntiSlide_PrintDebug
-          (void *param_1,XAnimInfo *param_2,char *param_3,int param_4,int param_5,int *param_6)
+          (void *nodeData,XAnimInfo *animInfo,char *buffer,int size,int depth,int *inoutPos)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  ulong64 uVar3;
+  ulong64 destSize;
+  ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
   
   pdVar2 = DVARBOOL_xanim_ik_antislide_enable;
-  uVar3 = (ulong64)param_4;
-  if (param_1 == (void *)0x0) {
+  destSize = (ulong64)size;
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x3f4,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x3f5,ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_4 < 1) {
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x3f6,ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  if (param_6 == (int *)0x0) {
+  if (inoutPos == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x3f7,ASSERT_TYPE_ASSERT,"(inoutPos)","%s");
   }
-  if (param_2 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x3f8,ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x3fc,ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (*(char *)((longlong)param_1 + 4) != '\0') {
+  if (*(char *)((longlong)nodeData + 4) != '\0') {
     if (DVARBOOL_xanim_ik_antislide_enable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1860,7 +1859,7 @@ XAnimNode_IKAntiSlide_PrintDebug
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_ik_disable);
       if ((pdVar1->current).enabled == false) {
-        if (2 < *(byte *)((longlong)param_1 + 8)) {
+        if (2 < *(byte *)((longlong)nodeData + 8)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                              ,0x40c,ASSERT_TYPE_ASSERT,
@@ -1869,7 +1868,7 @@ XAnimNode_IKAntiSlide_PrintDebug
                              "node->footState[0].state doesn\'t index static_cast<uint>(XAnimNode_IKFootStateType::STATE_COUNT)\n\t%i not in [0, %i)"
                             );
         }
-        if (2 < *(byte *)((longlong)param_1 + 0x68)) {
+        if (2 < *(byte *)((longlong)nodeData + 0x68)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                              ,0x40d,ASSERT_TYPE_ASSERT,
@@ -1878,7 +1877,7 @@ XAnimNode_IKAntiSlide_PrintDebug
                              "node->footState[1].state doesn\'t index static_cast<uint>(XAnimNode_IKFootStateType::STATE_COUNT)\n\t%i not in [0, %i)"
                             );
         }
-        if (2 < *(byte *)((longlong)param_1 + 0x44)) {
+        if (2 < *(byte *)((longlong)nodeData + 0x44)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                              ,0x40e,ASSERT_TYPE_ASSERT,
@@ -1887,27 +1886,27 @@ XAnimNode_IKAntiSlide_PrintDebug
                              "node->footState[0].lastState doesn\'t index static_cast<uint>(XAnimNode_IKFootStateType::STATE_COUNT)\n\t%i not in [0, %i)"
                             );
         }
-        if (*(byte *)((longlong)param_1 + 0xa4) < 3) {
-          uVar5 = (ulonglong)(uint)param_5;
-          if (0 < param_5) {
-            uVar4 = (ulonglong)(uint)param_5;
+        if (*(byte *)((longlong)nodeData + 0xa4) < 3) {
+          uVar4 = (ulonglong)(uint)depth;
+          if (0 < depth) {
+            uVar3 = (ulonglong)(uint)depth;
             do {
-              Com_sprintfPos_truncate(param_3,uVar3,param_6,"  ");
+              Com_sprintfPos_truncate(buffer,destSize,inoutPos,"  ");
+              uVar3 = uVar3 - 1;
+            } while (uVar3 != 0);
+          }
+          Com_sprintfPos_truncate
+                    (buffer,destSize,inoutPos,
+                     "   ^5(L): state: %3s, %.3f over %.3f, last: %3s, ik: %.3f, lerp: %.3f, floatTrack: %.2f, height: %.2f, dist: %.2f, legExtension: %.2f, hipAngle: %.2f, hipAdjust: %.2f%s\n"
+                    );
+          if (0 < depth) {
+            do {
+              Com_sprintfPos_truncate(buffer,destSize,inoutPos,"  ");
               uVar4 = uVar4 - 1;
             } while (uVar4 != 0);
           }
           Com_sprintfPos_truncate
-                    (param_3,uVar3,param_6,
-                     "   ^5(L): state: %3s, %.3f over %.3f, last: %3s, ik: %.3f, lerp: %.3f, floatTrack: %.2f, height: %.2f, dist: %.2f, legExtension: %.2f, hipAngle: %.2f, hipAdjust: %.2f%s\n"
-                    );
-          if (0 < param_5) {
-            do {
-              Com_sprintfPos_truncate(param_3,uVar3,param_6,"  ");
-              uVar5 = uVar5 - 1;
-            } while (uVar5 != 0);
-          }
-          Com_sprintfPos_truncate
-                    (param_3,uVar3,param_6,
+                    (buffer,destSize,inoutPos,
                      "   ^5(R): state: %3s, %.3f over %.3f, last: %3s, ik: %.3f, lerp: %.3f, floatTrack: %.2f, height: %.2f, dist: %.2f, legExtension: %.2f, hipAngle: %.2f, hipAdjust: %.2f%s\n"
                     );
           return;
@@ -1921,14 +1920,14 @@ XAnimNode_IKAntiSlide_PrintDebug
                           );
       }
     }
-    if (0 < param_5) {
-      uVar5 = (ulonglong)(uint)param_5;
+    if (0 < depth) {
+      uVar4 = (ulonglong)(uint)depth;
       do {
-        Com_sprintfPos_truncate(param_3,uVar3,param_6,"  ");
-        uVar5 = uVar5 - 1;
-      } while (uVar5 != 0);
+        Com_sprintfPos_truncate(buffer,destSize,inoutPos,"  ");
+        uVar4 = uVar4 - 1;
+      } while (uVar4 != 0);
     }
-    Com_sprintfPos_truncate(param_3,uVar3,param_6,"   ^5OFF\n");
+    Com_sprintfPos_truncate(buffer,destSize,inoutPos,"   ^5OFF\n");
   }
   return;
 }
@@ -1963,136 +1962,136 @@ XAnimNode_IKAntiSlide_PrintDebug
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-bool __cdecl XAnimNode_IKAntiSlide_DrawDebug_r(XAnimTree *param_1,ushort param_2)
+bool __cdecl XAnimNode_IKAntiSlide_DrawDebug_r(XAnimTree *tree,ushort infoIndex)
 
 {
   ushort uVar1;
-  ushort uVar2;
-  bool bVar3;
-  XAnimInfo *pXVar4;
-  XAnim_s *pXVar5;
-  XAnimNodeTypeInfo *pXVar6;
-  void *pvVar7;
-  uint uVar8;
-  float fVar9;
-  float fVar10;
+  ushort infoIndex_00;
+  bool bVar2;
+  XAnimInfo *pXVar3;
+  XAnim_s *anims;
+  XAnimNodeTypeInfo *pXVar4;
+  void *pvVar5;
+  uint uVar6;
+  float fVar7;
+  float fVar8;
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2 == 0) {
+  if (infoIndex == 0) {
     return false;
   }
-  pXVar4 = XAnimGetAnimInfo(param_2);
-  if (pXVar4 == (XAnimInfo *)0x0) {
+  pXVar3 = XAnimGetAnimInfo(infoIndex);
+  if (pXVar3 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x42f,ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  pXVar5 = XAnimGetSubTreeAnims(param_1,pXVar4->subTreeID);
-  if (pXVar5 == (XAnim_s *)0x0) {
+  anims = XAnimGetSubTreeAnims(tree,pXVar3->subTreeID);
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x432,ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  bVar3 = XAnimIsCustomNode(pXVar5,pXVar4);
-  if (bVar3) {
-    pXVar6 = XAnimGetCustomNodeTypeInfo(pXVar5,pXVar4);
-    if (pXVar6 == (XAnimNodeTypeInfo *)0x0) {
+  bVar2 = XAnimIsCustomNode(anims,pXVar3);
+  if (bVar2) {
+    pXVar4 = XAnimGetCustomNodeTypeInfo(anims,pXVar3);
+    if (pXVar4 == (XAnimNodeTypeInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                          ,0x438,ASSERT_TYPE_ASSERT,"(nodeTypeInfo)","%s");
     }
-    if (*pXVar6->name == scr_const.xanimIKAntiSlide) {
-      pvVar7 = XAnimGetCustomNodeData(pXVar5,pXVar4,(uint)pXVar4->animIndex);
-      if (pvVar7 == (void *)0x0) {
+    if (*pXVar4->name == scr_const.xanimIKAntiSlide) {
+      pvVar5 = XAnimGetCustomNodeData(anims,pXVar3,(uint)pXVar3->animIndex);
+      if (pvVar5 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                            ,0x43f,ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      if (*(char *)((longlong)pvVar7 + 4) == '\0') {
+      if (*(char *)((longlong)pvVar5 + 4) == '\0') {
         return true;
       }
-      fVar9 = 0.8;
-      if (*(char *)((longlong)pvVar7 + 8) != '\0') {
-        CG_DebugSphere((vec3_t *)((longlong)pvVar7 + 0x38),0.8,&colorBlue,0,1);
-        CG_DebugSphere((vec3_t *)((longlong)pvVar7 + 0x10),fVar9,&colorRed,0,1);
-        if (*(char *)((longlong)pvVar7 + 8) == '\x02') {
-          fVar10 = (float)(int)*(short *)((longlong)pvVar7 + 10) /
-                   (float)(int)*(short *)((longlong)pvVar7 + 0xc);
+      fVar7 = 0.8;
+      if (*(char *)((longlong)pvVar5 + 8) != '\0') {
+        CG_DebugSphere((vec3_t *)((longlong)pvVar5 + 0x38),0.8,&colorBlue,0,1);
+        CG_DebugSphere((vec3_t *)((longlong)pvVar5 + 0x10),fVar7,&colorRed,0,1);
+        if (*(char *)((longlong)pvVar5 + 8) == '\x02') {
+          fVar8 = (float)(int)*(short *)((longlong)pvVar5 + 10) /
+                  (float)(int)*(short *)((longlong)pvVar5 + 0xc);
           local_68.v[0] =
-               (*(float *)((longlong)pvVar7 + 0x10) - *(float *)((longlong)pvVar7 + 0x38)) * fVar10
-               + *(float *)((longlong)pvVar7 + 0x38);
+               (*(float *)((longlong)pvVar5 + 0x10) - *(float *)((longlong)pvVar5 + 0x38)) * fVar8 +
+               *(float *)((longlong)pvVar5 + 0x38);
           local_68.v[1] =
-               (*(float *)((longlong)pvVar7 + 0x14) - *(float *)((longlong)pvVar7 + 0x3c)) * fVar10
-               + *(float *)((longlong)pvVar7 + 0x3c);
+               (*(float *)((longlong)pvVar5 + 0x14) - *(float *)((longlong)pvVar5 + 0x3c)) * fVar8 +
+               *(float *)((longlong)pvVar5 + 0x3c);
           local_68.v[2] =
-               (*(float *)((longlong)pvVar7 + 0x18) - *(float *)((longlong)pvVar7 + 0x40)) * fVar10
-               + *(float *)((longlong)pvVar7 + 0x40);
-          CG_DebugSphere(&local_68,fVar9,&colorGreen,0,1);
+               (*(float *)((longlong)pvVar5 + 0x18) - *(float *)((longlong)pvVar5 + 0x40)) * fVar8 +
+               *(float *)((longlong)pvVar5 + 0x40);
+          CG_DebugSphere(&local_68,fVar7,&colorGreen,0,1);
         }
       }
-      if (*(char *)((longlong)pvVar7 + 0x68) != '\0') {
-        CG_DebugSphere((vec3_t *)((longlong)pvVar7 + 0x98),fVar9,&colorBlue,0,1);
-        CG_DebugSphere((vec3_t *)((longlong)pvVar7 + 0x70),fVar9,&colorRed,0,1);
-        if (*(char *)((longlong)pvVar7 + 0x68) == '\x02') {
-          fVar10 = (float)(int)*(short *)((longlong)pvVar7 + 0x6a) /
-                   (float)(int)*(short *)((longlong)pvVar7 + 0x6c);
+      if (*(char *)((longlong)pvVar5 + 0x68) != '\0') {
+        CG_DebugSphere((vec3_t *)((longlong)pvVar5 + 0x98),fVar7,&colorBlue,0,1);
+        CG_DebugSphere((vec3_t *)((longlong)pvVar5 + 0x70),fVar7,&colorRed,0,1);
+        if (*(char *)((longlong)pvVar5 + 0x68) == '\x02') {
+          fVar8 = (float)(int)*(short *)((longlong)pvVar5 + 0x6a) /
+                  (float)(int)*(short *)((longlong)pvVar5 + 0x6c);
           local_68.v[0] =
-               (*(float *)((longlong)pvVar7 + 0x70) - *(float *)((longlong)pvVar7 + 0x98)) * fVar10
-               + *(float *)((longlong)pvVar7 + 0x98);
+               (*(float *)((longlong)pvVar5 + 0x70) - *(float *)((longlong)pvVar5 + 0x98)) * fVar8 +
+               *(float *)((longlong)pvVar5 + 0x98);
           local_68.v[1] =
-               (*(float *)((longlong)pvVar7 + 0x74) - *(float *)((longlong)pvVar7 + 0x9c)) * fVar10
-               + *(float *)((longlong)pvVar7 + 0x9c);
+               (*(float *)((longlong)pvVar5 + 0x74) - *(float *)((longlong)pvVar5 + 0x9c)) * fVar8 +
+               *(float *)((longlong)pvVar5 + 0x9c);
           local_68.v[2] =
-               (*(float *)((longlong)pvVar7 + 0x78) - *(float *)((longlong)pvVar7 + 0xa0)) * fVar10
-               + *(float *)((longlong)pvVar7 + 0xa0);
-          CG_DebugSphere(&local_68,fVar9,&colorGreen,0,1);
+               (*(float *)((longlong)pvVar5 + 0x78) - *(float *)((longlong)pvVar5 + 0xa0)) * fVar8 +
+               *(float *)((longlong)pvVar5 + 0xa0);
+          CG_DebugSphere(&local_68,fVar7,&colorGreen,0,1);
         }
       }
-      bVar3 = Dvar_GetBool_Internal_DebugName
+      bVar2 = Dvar_GetBool_Internal_DebugName
                         (DCONST_DVARBOOL_xanim_ik_antislide_collision_show_capsules,
                          "xanim_ik_antislide_collision_show_capsules");
-      if (!bVar3) {
+      if (!bVar2) {
         return true;
       }
-      if ((*(char *)((longlong)pvVar7 + 8) == '\0') && (*(char *)((longlong)pvVar7 + 0x68) == '\0'))
+      if ((*(char *)((longlong)pvVar5 + 8) == '\0') && (*(char *)((longlong)pvVar5 + 0x68) == '\0'))
       {
         return true;
       }
-      fVar9 = 0.0;
-      if (0.0 < *(float *)((longlong)pvVar7 + 0x1c) * *(float *)((longlong)pvVar7 + 0x1c) +
-                *(float *)((longlong)pvVar7 + 0x20) * *(float *)((longlong)pvVar7 + 0x20) +
-                *(float *)((longlong)pvVar7 + 0x24) * *(float *)((longlong)pvVar7 + 0x24)) {
-        fVar9 = 0.0;
-        fVar10 = Dvar_GetFloat_Internal_DebugName
-                           (DCONST_DVARFLT_xanim_ik_antislide_capsule_radius,
-                            "xanim_ik_antislide_capsule_radius");
-        CG_DebugCapsule((vec3_t *)((longlong)pvVar7 + 0x28),(vec3_t *)((longlong)pvVar7 + 0x1c),
-                        fVar10,&colorYellow,0,1);
+      fVar7 = 0.0;
+      if (0.0 < *(float *)((longlong)pvVar5 + 0x1c) * *(float *)((longlong)pvVar5 + 0x1c) +
+                *(float *)((longlong)pvVar5 + 0x20) * *(float *)((longlong)pvVar5 + 0x20) +
+                *(float *)((longlong)pvVar5 + 0x24) * *(float *)((longlong)pvVar5 + 0x24)) {
+        fVar7 = 0.0;
+        fVar8 = Dvar_GetFloat_Internal_DebugName
+                          (DCONST_DVARFLT_xanim_ik_antislide_capsule_radius,
+                           "xanim_ik_antislide_capsule_radius");
+        CG_DebugCapsule((vec3_t *)((longlong)pvVar5 + 0x28),(vec3_t *)((longlong)pvVar5 + 0x1c),
+                        fVar8,&colorYellow,0,1);
       }
-      if (*(float *)((longlong)pvVar7 + 0x7c) * *(float *)((longlong)pvVar7 + 0x7c) +
-          *(float *)((longlong)pvVar7 + 0x80) * *(float *)((longlong)pvVar7 + 0x80) +
-          *(float *)((longlong)pvVar7 + 0x84) * *(float *)((longlong)pvVar7 + 0x84) <= fVar9) {
+      if (*(float *)((longlong)pvVar5 + 0x7c) * *(float *)((longlong)pvVar5 + 0x7c) +
+          *(float *)((longlong)pvVar5 + 0x80) * *(float *)((longlong)pvVar5 + 0x80) +
+          *(float *)((longlong)pvVar5 + 0x84) * *(float *)((longlong)pvVar5 + 0x84) <= fVar7) {
         return true;
       }
-      fVar9 = Dvar_GetFloat_Internal_DebugName
+      fVar7 = Dvar_GetFloat_Internal_DebugName
                         (DCONST_DVARFLT_xanim_ik_antislide_capsule_radius,
                          "xanim_ik_antislide_capsule_radius");
-      CG_DebugCapsule((vec3_t *)((longlong)pvVar7 + 0x88),(vec3_t *)((longlong)pvVar7 + 0x7c),fVar9,
+      CG_DebugCapsule((vec3_t *)((longlong)pvVar5 + 0x88),(vec3_t *)((longlong)pvVar5 + 0x7c),fVar7,
                       &colorYellow,0,1);
       return true;
     }
   }
-  uVar2 = pXVar4->children;
+  infoIndex_00 = pXVar3->children;
   while( true ) {
-    if (uVar2 == 0) {
+    if (infoIndex_00 == 0) {
       return false;
     }
-    if ((short)uVar2 < 0) {
-      uVar8 = (uVar2 & 0xffff7fff) << 5;
-      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar8) {
+    if ((short)infoIndex_00 < 0) {
+      uVar6 = (infoIndex_00 & 0xffff7fff) << 5;
+      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                            ASSERT_TYPE_ASSERT,
@@ -2100,10 +2099,10 @@ bool __cdecl XAnimNode_IKAntiSlide_DrawDebug_r(XAnimTree *param_1,ushort param_2
                            "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                           );
       }
-      pXVar4 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar8);
+      pXVar3 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar6);
     }
     else {
-      if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar2) {
+      if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                            ASSERT_TYPE_ASSERT,
@@ -2112,13 +2111,13 @@ bool __cdecl XAnimNode_IKAntiSlide_DrawDebug_r(XAnimTree *param_1,ushort param_2
                            "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                           );
       }
-      pXVar4 = g_xanimMemoryGlobals.infoPool + uVar2;
+      pXVar3 = g_xanimMemoryGlobals.infoPool + infoIndex_00;
     }
-    if (pXVar4 == (XAnimInfo *)0x0) break;
-    uVar1 = pXVar4->next;
-    bVar3 = XAnimNode_IKAntiSlide_DrawDebug_r(param_1,uVar2);
-    uVar2 = uVar1;
-    if (bVar3) {
+    if (pXVar3 == (XAnimInfo *)0x0) break;
+    uVar1 = pXVar3->next;
+    bVar2 = XAnimNode_IKAntiSlide_DrawDebug_r(tree,infoIndex_00);
+    infoIndex_00 = uVar1;
+    if (bVar2) {
       return true;
     }
   }
@@ -2146,16 +2145,16 @@ bool __cdecl XAnimNode_IKAntiSlide_DrawDebug_r(XAnimTree *param_1,ushort param_2
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimNode_IKAntiSlide_DrawDebug(DObj *param_1)
+void __cdecl XAnimNode_IKAntiSlide_DrawDebug(DObj *obj)
 
 {
-  XAnimTree *pXVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
+  XAnimTree *tree;
+  dvar_t *pdVar1;
+  bool bVar2;
   
-  bVar3 = Sys_IsMainThread();
-  pdVar2 = DVARBOOL_xanim_ik_antislide_enable;
-  if (!bVar3) {
+  bVar2 = Sys_IsMainThread();
+  pdVar1 = DVARBOOL_xanim_ik_antislide_enable;
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_antislide.cpp"
                        ,0x488,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
@@ -2166,9 +2165,9 @@ void __cdecl XAnimNode_IKAntiSlide_DrawDebug(DObj *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_xanim_ik_antislide_enable);
-  if (((((pdVar2->current).enabled != false) && (param_1 != (DObj *)0x0)) &&
-      (pXVar1 = param_1->tree, pXVar1 != (XAnimTree *)0x0)) && (pXVar1->children != 0)) {
-    XAnimNode_IKAntiSlide_DrawDebug_r(pXVar1,pXVar1->children);
+  if (((((pdVar1->current).enabled != false) && (obj != (DObj *)0x0)) &&
+      (tree = obj->tree, tree != (XAnimTree *)0x0)) && (tree->children != 0)) {
+    XAnimNode_IKAntiSlide_DrawDebug_r(tree,tree->children);
   }
   return;
 }

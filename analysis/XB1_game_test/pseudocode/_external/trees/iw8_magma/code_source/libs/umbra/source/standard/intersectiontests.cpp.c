@@ -4,8 +4,8 @@
 
 float __cdecl
 Umbra::orient3dInexact
-          (Matrix<float,3,1,0,3,1> *param_1,Matrix<float,3,1,0,3,1> *param_2,
-          Matrix<float,3,1,0,3,1> *param_3,Matrix<float,3,1,0,3,1> *param_4)
+          (Matrix<float,3,1,0,3,1> *a,Matrix<float,3,1,0,3,1> *b,Matrix<float,3,1,0,3,1> *c,
+          Matrix<float,3,1,0,3,1> *d)
 
 {
   float fVar1;
@@ -16,18 +16,18 @@ Umbra::orient3dInexact
   float fVar6;
   float fVar7;
   
-  fVar1 = *(float *)param_4;
-  fVar2 = *(float *)&param_4->field_0x4;
-  fVar3 = *(float *)&param_4->field_0x8;
-  fVar4 = *(float *)&param_1->field_0x4 - fVar2;
-  fVar5 = *(float *)&param_2->field_0x8 - fVar3;
-  fVar6 = *(float *)&param_1->field_0x8 - fVar3;
-  fVar7 = *(float *)&param_2->field_0x4 - fVar2;
-  fVar2 = *(float *)&param_3->field_0x4 - fVar2;
-  fVar3 = *(float *)&param_3->field_0x8 - fVar3;
-  return (fVar6 * fVar2 - fVar4 * fVar3) * (*(float *)param_2 - fVar1) +
-         (fVar7 * fVar3 - fVar5 * fVar2) * (*(float *)param_1 - fVar1) +
-         (fVar4 * fVar5 - fVar6 * fVar7) * (*(float *)param_3 - fVar1);
+  fVar1 = *(float *)d;
+  fVar2 = *(float *)&d->field_0x4;
+  fVar3 = *(float *)&d->field_0x8;
+  fVar4 = *(float *)&a->field_0x4 - fVar2;
+  fVar5 = *(float *)&b->field_0x8 - fVar3;
+  fVar6 = *(float *)&a->field_0x8 - fVar3;
+  fVar7 = *(float *)&b->field_0x4 - fVar2;
+  fVar2 = *(float *)&c->field_0x4 - fVar2;
+  fVar3 = *(float *)&c->field_0x8 - fVar3;
+  return (fVar6 * fVar2 - fVar4 * fVar3) * (*(float *)b - fVar1) +
+         (fVar7 * fVar3 - fVar5 * fVar2) * (*(float *)a - fVar1) +
+         (fVar4 * fVar5 - fVar6 * fVar7) * (*(float *)c - fVar1);
 }
 
 
@@ -158,12 +158,12 @@ float __thiscall
 Eigen::MatrixBase<Eigen::Matrix<float,3,1,0,3,1>_>::
 dot<Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0>_>
           (MatrixBase<Eigen::Matrix<float,3,1,0,3,1>_> *this,
-          MatrixBase<Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0>_> *param_1)
+          MatrixBase<Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0>_> *other)
 
 {
   float *pfVar1;
   
-  pfVar1 = *(float **)param_1;
+  pfVar1 = *(float **)other;
   return pfVar1[2] * *(float *)(this + 8) + pfVar1[1] * *(float *)(this + 4) +
          *(float *)this * *pfVar1;
 }
@@ -174,11 +174,11 @@ dot<Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0>_>
 double __thiscall
 Eigen::MatrixBase<Eigen::Matrix<double,3,1,0,3,1>_>::dot<Eigen::Matrix<double,3,1,0,3,1>_>
           (MatrixBase<Eigen::Matrix<double,3,1,0,3,1>_> *this,
-          MatrixBase<Eigen::Matrix<double,3,1,0,3,1>_> *param_1)
+          MatrixBase<Eigen::Matrix<double,3,1,0,3,1>_> *other)
 
 {
-  return *(double *)(param_1 + 0x10) * *(double *)(this + 0x10) +
-         *(double *)(param_1 + 8) * *(double *)(this + 8) + *(double *)param_1 * *(double *)this;
+  return *(double *)(other + 0x10) * *(double *)(this + 0x10) +
+         *(double *)(other + 8) * *(double *)(this + 8) + *(double *)other * *(double *)this;
 }
 
 
@@ -186,23 +186,22 @@ Eigen::MatrixBase<Eigen::Matrix<double,3,1,0,3,1>_>::dot<Eigen::Matrix<double,3,
 
 bool __cdecl
 Umbra::lineIntersectsTriangle
-          (Matrix<float,3,1,0,3,1> *param_1,Matrix<float,3,1,0,3,1> *param_2,
-          Polygon<float,3,3> *param_3)
+          (Matrix<float,3,1,0,3,1> *o,Matrix<float,3,1,0,3,1> *e,Polygon<float,3,3> *tri)
 
 {
-  Matrix<float,3,1,0,3,1> *pMVar1;
+  Matrix<float,3,1,0,3,1> *d;
+  float fVar1;
   float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
   
-  pMVar1 = param_3->m_vert;
-  fVar2 = orient3dInexact(param_1,param_2,param_3->m_vert,param_3->m_vert + 1);
-  fVar3 = orient3dInexact(param_1,param_2,param_3->m_vert + 1,param_3->m_vert + 2);
-  fVar5 = 0.0;
-  if ((((fVar2 != 0.0) && (fVar3 != 0.0)) && (-1 < (int)((uint)fVar3 ^ (uint)fVar2))) &&
-     (((fVar4 = orient3dInexact(param_1,param_2,pMVar1 + 2,pMVar1), fVar4 != fVar5 &&
-       (-1 < (int)((uint)fVar4 ^ (uint)fVar2))) && (-1 < (int)((uint)fVar4 ^ (uint)fVar3))))) {
+  d = tri->m_vert;
+  fVar1 = orient3dInexact(o,e,tri->m_vert,tri->m_vert + 1);
+  fVar2 = orient3dInexact(o,e,tri->m_vert + 1,tri->m_vert + 2);
+  fVar4 = 0.0;
+  if ((((fVar1 != 0.0) && (fVar2 != 0.0)) && (-1 < (int)((uint)fVar2 ^ (uint)fVar1))) &&
+     (((fVar3 = orient3dInexact(o,e,d + 2,d), fVar3 != fVar4 &&
+       (-1 < (int)((uint)fVar3 ^ (uint)fVar1))) && (-1 < (int)((uint)fVar3 ^ (uint)fVar2))))) {
     return true;
   }
   return false;
@@ -216,7 +215,7 @@ Eigen::
 DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_conj_product_op<float,float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0>_const_>_>
 ::redux<Eigen::internal::scalar_sum_op<float>_>
           (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_conj_product_op<float,float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0>_const_>_>
-           *this,scalar_sum_op<float> *param_1)
+           *this,scalar_sum_op<float> *func)
 
 {
   float *pfVar1;
@@ -254,7 +253,7 @@ Eigen::
 DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_conj_product_op<double,double>,Eigen::Matrix<double,3,1,0,3,1>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
 ::redux<Eigen::internal::scalar_sum_op<double>_>
           (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_conj_product_op<double,double>,Eigen::Matrix<double,3,1,0,3,1>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
-           *this,scalar_sum_op<double> *param_1)
+           *this,scalar_sum_op<double> *func)
 
 {
   double *pdVar1;
@@ -289,7 +288,7 @@ DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_conj_product_op<double,do
 
 double __thiscall
 Eigen::DenseBase<Eigen::Matrix<double,3,1,0,3,1>_>::redux<Eigen::internal::scalar_sum_op<double>_>
-          (DenseBase<Eigen::Matrix<double,3,1,0,3,1>_> *this,scalar_sum_op<double> *param_1)
+          (DenseBase<Eigen::Matrix<double,3,1,0,3,1>_> *this,scalar_sum_op<double> *func)
 
 {
   return *(double *)(this + 0x10) + *(double *)(this + 8) + *(double *)this;
@@ -303,7 +302,7 @@ Eigen::DenseBase<Eigen::Matrix<float,3,1,0,3,1>_>::
 checkTransposeAliasing<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
           (DenseBase<Eigen::Matrix<float,3,1,0,3,1>_> *this,
           CwiseBinaryOp<Eigen::internal::scalar_difference_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>
-          *param_1)
+          *other)
 
 {
   return;
@@ -317,7 +316,7 @@ Eigen::DenseBase<Eigen::Matrix<double,3,1,0,3,1>_>::
 checkTransposeAliasing<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
           (DenseBase<Eigen::Matrix<double,3,1,0,3,1>_> *this,
           CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>
-          *param_1)
+          *other)
 
 {
   return;
@@ -331,7 +330,7 @@ Eigen::DenseBase<Eigen::Matrix<double,3,1,0,3,1>_>::
 checkTransposeAliasing<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
           (DenseBase<Eigen::Matrix<double,3,1,0,3,1>_> *this,
           CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>
-          *param_1)
+          *other)
 
 {
   return;
@@ -345,7 +344,7 @@ Eigen::DenseBase<Eigen::Matrix<float,3,1,0,3,1>_>::
 checkTransposeAliasing<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_multiple_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>_>
           (DenseBase<Eigen::Matrix<float,3,1,0,3,1>_> *this,
           CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_multiple_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>
-          *param_1)
+          *other)
 
 {
   return;
@@ -359,7 +358,7 @@ Eigen::DenseBase<Eigen::Matrix<double,3,1,0,3,1>_>::
 checkTransposeAliasing<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_>_>
           (DenseBase<Eigen::Matrix<double,3,1,0,3,1>_> *this,
           CwiseBinaryOp<Eigen::internal::scalar_sum_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_>
-          *param_1)
+          *other)
 
 {
   return;
@@ -373,7 +372,7 @@ Eigen::DenseBase<Eigen::Matrix<double,3,1,0,3,1>_>::
 checkTransposeAliasing<Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
           (DenseBase<Eigen::Matrix<double,3,1,0,3,1>_> *this,
           CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>
-          *param_1)
+          *other)
 
 {
   return;
@@ -387,7 +386,7 @@ Eigen::DenseBase<Eigen::Matrix<float,3,1,0,3,1>_>::
 lazyAssign<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
           (DenseBase<Eigen::Matrix<float,3,1,0,3,1>_> *this,
           DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
-          *param_1)
+          *other)
 
 {
   float *pfVar1;
@@ -399,10 +398,9 @@ lazyAssign<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<float>,Eig
   
   pDVar3 = (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
             *)0x0;
-  pDVar4 = param_1 + -1;
-  if (param_1 ==
-      (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
-       *)0x0) {
+  pDVar4 = other + -1;
+  if (other == (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
+                *)0x0) {
     pDVar4 = pDVar3;
   }
   if (pDVar4 == (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
@@ -429,7 +427,7 @@ Eigen::DenseBase<Eigen::Matrix<double,3,1,0,3,1>_>::
 lazyAssign<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
           (DenseBase<Eigen::Matrix<double,3,1,0,3,1>_> *this,
           DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
-          *param_1)
+          *other)
 
 {
   double *pdVar1;
@@ -445,10 +443,9 @@ lazyAssign<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Ei
   
   pDVar5 = (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
             *)0x0;
-  pDVar3 = param_1 + -1;
-  if (param_1 ==
-      (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
-       *)0x0) {
+  pDVar3 = other + -1;
+  if (other == (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
+                *)0x0) {
     pDVar3 = pDVar5;
   }
   pDVar4 = pDVar3;
@@ -498,7 +495,7 @@ Eigen::DenseBase<Eigen::Matrix<double,3,1,0,3,1>_>::
 lazyAssign<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
           (DenseBase<Eigen::Matrix<double,3,1,0,3,1>_> *this,
           DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
-          *param_1)
+          *other)
 
 {
   double *pdVar1;
@@ -510,10 +507,9 @@ lazyAssign<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Ei
   
   pDVar3 = (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
             *)0x0;
-  pDVar4 = param_1 + -1;
-  if (param_1 ==
-      (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
-       *)0x0) {
+  pDVar4 = other + -1;
+  if (other == (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
+                *)0x0) {
     pDVar4 = pDVar3;
   }
   if (pDVar4 == (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_difference_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_,Eigen::Matrix<double,3,1,0,3,1>_const_>_>
@@ -540,7 +536,7 @@ Eigen::DenseBase<Eigen::Matrix<float,3,1,0,3,1>_>::
 lazyAssign<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_multiple_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>_>
           (DenseBase<Eigen::Matrix<float,3,1,0,3,1>_> *this,
           DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_multiple_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>_>
-          *param_1)
+          *other)
 
 {
   float *pfVar1;
@@ -558,10 +554,9 @@ lazyAssign<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Mat
   
   pDVar5 = (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_multiple_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>_>
             *)0x0;
-  pDVar6 = param_1 + -1;
-  if (param_1 ==
-      (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_multiple_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>_>
-       *)0x0) {
+  pDVar6 = other + -1;
+  if (other == (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_multiple_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>_>
+                *)0x0) {
     pDVar6 = pDVar5;
   }
   pDVar4 = pDVar6;
@@ -620,7 +615,7 @@ Eigen::DenseBase<Eigen::Matrix<double,3,1,0,3,1>_>::
 lazyAssign<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_>_>
           (DenseBase<Eigen::Matrix<double,3,1,0,3,1>_> *this,
           DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_>_>
-          *param_1)
+          *other)
 
 {
   longlong lVar1;
@@ -637,10 +632,9 @@ lazyAssign<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<double>,Eigen::Cw
   
   pDVar4 = (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_>_>
             *)0x0;
-  pDVar3 = param_1 + -1;
-  if (param_1 ==
-      (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_>_>
-       *)0x0) {
+  pDVar3 = other + -1;
+  if (other == (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<double>,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_,Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<double>,Eigen::Matrix<double,3,1,0,3,1>_const_>_const_>_>
+                *)0x0) {
     pDVar3 = pDVar4;
   }
   pDVar2 = pDVar3;
@@ -700,7 +694,7 @@ Eigen::DenseBase<Eigen::Matrix<double,3,1,0,3,1>_>::
 lazyAssign<Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
           (DenseBase<Eigen::Matrix<double,3,1,0,3,1>_> *this,
           DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
-          *param_1)
+          *other)
 
 {
   float *pfVar1;
@@ -711,10 +705,9 @@ lazyAssign<Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eig
   
   pDVar3 = (DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
             *)0x0;
-  pDVar2 = param_1 + -1;
-  if (param_1 ==
-      (DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
-       *)0x0) {
+  pDVar2 = other + -1;
+  if (other == (DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
+                *)0x0) {
     pDVar2 = pDVar3;
   }
   if (pDVar2 == (DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_cast_op<float,double>,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
@@ -1606,28 +1599,26 @@ LAB_1438bbef3:
 
 bool __cdecl
 Umbra::`anonymous_namespace'::lineSegmentPlaneIntersection
-          (Matrix<float,3,1,0,3,1> *param_1,Matrix<float,3,1,0,3,1> *param_2,
-          Hyperplane<float,3,0> *param_3,Matrix<float,3,1,0,3,1> *param_4)
+          (Matrix<float,3,1,0,3,1> *start,Matrix<float,3,1,0,3,1> *dir,Hyperplane<float,3,0> *plane,
+          Matrix<float,3,1,0,3,1> *out)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar3 = *(float *)&(param_3->m_coeffs).field_0x4;
-  fVar1 = *(float *)&(param_3->m_coeffs).field_0x8;
-  fVar2 = fVar3 * *(float *)&param_2->field_0x4 + fVar1 * *(float *)&param_2->field_0x8 +
-          *(float *)param_2 * *(float *)&param_3->m_coeffs;
+  fVar3 = *(float *)&(plane->m_coeffs).field_0x4;
+  fVar1 = *(float *)&(plane->m_coeffs).field_0x8;
+  fVar2 = fVar3 * *(float *)&dir->field_0x4 + fVar1 * *(float *)&dir->field_0x8 +
+          *(float *)dir * *(float *)&plane->m_coeffs;
   if (fVar2 != 0.0) {
-    fVar3 = -((fVar3 * *(float *)&param_1->field_0x4 + fVar1 * *(float *)&param_1->field_0x8 +
-               *(float *)param_1 * *(float *)&param_3->m_coeffs +
-              *(float *)&(param_3->m_coeffs).field_0xc) / fVar2);
+    fVar3 = -((fVar3 * *(float *)&start->field_0x4 + fVar1 * *(float *)&start->field_0x8 +
+               *(float *)start * *(float *)&plane->m_coeffs + *(float *)&(plane->m_coeffs).field_0xc
+              ) / fVar2);
     if ((0.0 <= fVar3) && (fVar3 <= 1.0)) {
-      *(float *)param_4 = *(float *)param_2 * fVar3 + *(float *)param_1;
-      *(float *)&param_4->field_0x4 =
-           fVar3 * *(float *)&param_2->field_0x4 + *(float *)&param_1->field_0x4;
-      *(float *)&param_4->field_0x8 =
-           fVar3 * *(float *)&param_2->field_0x8 + *(float *)&param_1->field_0x8;
+      *(float *)out = *(float *)dir * fVar3 + *(float *)start;
+      *(float *)&out->field_0x4 = fVar3 * *(float *)&dir->field_0x4 + *(float *)&start->field_0x4;
+      *(float *)&out->field_0x8 = fVar3 * *(float *)&dir->field_0x8 + *(float *)&start->field_0x8;
       return true;
     }
   }
@@ -1642,8 +1633,8 @@ Umbra::`anonymous_namespace'::lineSegmentPlaneIntersection
 
 int __cdecl
 Umbra::planeIntersectsAABox
-          (Hyperplane<float,3,0> *param_1,AxisExtents<float,3> *param_2,
-          Matrix<float,3,1,0,3,1> *param_3)
+          (Hyperplane<float,3,0> *plane,AxisExtents<float,3> *box,Matrix<float,3,1,0,3,1> *pointsOut
+          )
 
 {
   ulonglong uVar1;
@@ -1699,16 +1690,14 @@ Umbra::planeIntersectsAABox
   undefined8 uStack_30;
   
   local_98 = __security_cookie ^ (ulonglong)auStack_1c8;
-  local_150[0] = *(float *)(param_2->m_extents + 1) - *(float *)param_2->m_extents;
+  local_150[0] = *(float *)(box->m_extents + 1) - *(float *)box->m_extents;
   iVar7 = 0;
-  local_150[1] = *(float *)&param_2->m_extents[1].field_0x4 -
-                 *(float *)&param_2->m_extents[0].field_0x4;
-  local_150[2] = *(float *)&param_2->m_extents[1].field_0x8 -
-                 *(float *)&param_2->m_extents[0].field_0x8;
+  local_150[1] = *(float *)&box->m_extents[1].field_0x4 - *(float *)&box->m_extents[0].field_0x4;
+  local_150[2] = *(float *)&box->m_extents[1].field_0x8 - *(float *)&box->m_extents[0].field_0x8;
   iVar12 = 1;
   uVar8 = 0;
   fVar16 = 0.0;
-  local_198 = param_3;
+  local_198 = pointsOut;
   do {
     local_160._4_4_ = fVar16;
     local_160._0_4_ = fVar16;
@@ -1721,15 +1710,15 @@ Umbra::planeIntersectsAABox
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\external\\eigen3\\eigen\\src\\core\\densecoeffsbase.h"
                ,0x17a);
     }
-    local_170._0_8_ = *(undefined8 *)param_2->m_extents;
+    local_170._0_8_ = *(undefined8 *)box->m_extents;
     *(float *)(local_160 + uVar8 * 4) = local_150[uVar8];
-    local_170._8_4_ = *(undefined4 *)&param_2->m_extents[0].field_0x8;
+    local_170._8_4_ = *(undefined4 *)&box->m_extents[0].field_0x8;
     iVar11 = iVar12 + (iVar12 / 3 + (iVar12 >> 0x1f) +
                       (int)(((longlong)iVar12 / 3 + ((longlong)iVar12 >> 0x3f) & 0xffffffffU) >>
                            0x1f)) * -3;
     iVar13 = iVar11 + 1;
     bVar2 = `anonymous_namespace'::lineSegmentPlaneIntersection
-                      (&local_170,(Matrix<float,3,1,0,3,1> *)local_160,param_1,
+                      (&local_170,(Matrix<float,3,1,0,3,1> *)local_160,plane,
                        (Matrix<float,3,1,0,3,1> *)(local_128 + (longlong)iVar7 * 0xc));
     if (bVar2) {
       iVar7 = iVar7 + 1;
@@ -1744,9 +1733,9 @@ Umbra::planeIntersectsAABox
                ,0x17a);
     }
     *(undefined4 *)(&local_170.field_0x0 + uVar9 * 4) =
-         *(undefined4 *)(&param_2->m_extents[1].field_0x0 + uVar9 * 4);
+         *(undefined4 *)(&box->m_extents[1].field_0x0 + uVar9 * 4);
     bVar2 = `anonymous_namespace'::lineSegmentPlaneIntersection
-                      (&local_170,(Matrix<float,3,1,0,3,1> *)local_160,param_1,
+                      (&local_170,(Matrix<float,3,1,0,3,1> *)local_160,plane,
                        (Matrix<float,3,1,0,3,1> *)(local_128 + (longlong)iVar7 * 0xc));
     if (bVar2) {
       iVar7 = iVar7 + 1;
@@ -1764,9 +1753,9 @@ Umbra::planeIntersectsAABox
                ,0x17a);
     }
     *(undefined4 *)(&local_170.field_0x0 + uVar14 * 4) =
-         *(undefined4 *)(&param_2->m_extents[1].field_0x0 + uVar14 * 4);
+         *(undefined4 *)(&box->m_extents[1].field_0x0 + uVar14 * 4);
     bVar2 = `anonymous_namespace'::lineSegmentPlaneIntersection
-                      (&local_170,(Matrix<float,3,1,0,3,1> *)local_160,param_1,
+                      (&local_170,(Matrix<float,3,1,0,3,1> *)local_160,plane,
                        (Matrix<float,3,1,0,3,1> *)(local_128 + (longlong)iVar7 * 0xc));
     if (bVar2) {
       iVar7 = iVar7 + 1;
@@ -1780,9 +1769,9 @@ Umbra::planeIntersectsAABox
                ,0x17a);
     }
     *(undefined4 *)(&local_170.field_0x0 + uVar9 * 4) =
-         *(undefined4 *)(&param_2->m_extents[0].field_0x0 + uVar9 * 4);
+         *(undefined4 *)(&box->m_extents[0].field_0x0 + uVar9 * 4);
     bVar2 = `anonymous_namespace'::lineSegmentPlaneIntersection
-                      (&local_170,(Matrix<float,3,1,0,3,1> *)local_160,param_1,
+                      (&local_170,(Matrix<float,3,1,0,3,1> *)local_160,plane,
                        (Matrix<float,3,1,0,3,1> *)(local_128 + (longlong)iVar7 * 0xc));
     if (bVar2) {
       iVar7 = iVar7 + 1;
@@ -1861,9 +1850,9 @@ Umbra::planeIntersectsAABox
                     (local_188,3);
           uVar3 = uVar15;
           uVar1 = uVar9;
-          if (fVar16 <= local_138 * *(float *)&(param_1->m_coeffs).field_0x8 +
-                        local_13c * *(float *)&(param_1->m_coeffs).field_0x4 +
-                        local_140 * *(float *)&param_1->m_coeffs) {
+          if (fVar16 <= local_138 * *(float *)&(plane->m_coeffs).field_0x8 +
+                        local_13c * *(float *)&(plane->m_coeffs).field_0x4 +
+                        local_140 * *(float *)&plane->m_coeffs) {
             uVar3 = (uint)uVar14;
             uVar1 = uVar8;
           }

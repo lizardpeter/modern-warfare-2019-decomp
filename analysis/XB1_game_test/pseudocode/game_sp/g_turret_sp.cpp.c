@@ -19,16 +19,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl GTurretSP::SaveSP_WriteTurrets(MemoryFile *param_1)
+void __cdecl GTurretSP::SaveSP_WriteTurrets(MemoryFile *memFile)
 
 {
   GTurret *pGVar1;
-  saveField_t *psVar2;
-  GTurret **ppGVar3;
-  longlong lVar4;
+  saveField_t *turretFields;
+  GTurret **ppGVar2;
+  longlong lVar3;
   undefined1 local_res8 [8];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
@@ -38,19 +38,19 @@ void __cdecl GTurretSP::SaveSP_WriteTurrets(MemoryFile *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  ppGVar3 = GTurret::ms_turretArray;
-  lVar4 = 0x80;
+  ppGVar2 = GTurret::ms_turretArray;
+  lVar3 = 0x80;
   do {
-    pGVar1 = *ppGVar3;
+    pGVar1 = *ppGVar2;
     if (pGVar1 == (GTurret *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x58,
                          ASSERT_TYPE_ASSERT,"( turret )","%s");
     }
     local_res8[0] = pGVar1->m_inuse;
-    MemFile_WriteData(param_1,1,local_res8);
+    MemFile_WriteData(memFile,1,local_res8);
     if (pGVar1->m_inuse != false) {
-      if (param_1 == (MemoryFile *)0x0) {
+      if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x3e,
                            ASSERT_TYPE_ASSERT,"( memFile )","%s");
@@ -60,13 +60,14 @@ void __cdecl GTurretSP::SaveSP_WriteTurrets(MemoryFile *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x40,
                            ASSERT_TYPE_ASSERT,"( turret->m_inuse )","%s");
       }
-      psVar2 = G_Turret_GetCommonSaveFields();
+      turretFields = G_Turret_GetCommonSaveFields();
       G_SaveSP_WriteTurretStructs
-                (param_1,psVar2,&pGVar1->m_data,s_turretSP_fields,(GTurretDataSP *)(pGVar1 + 1));
+                (memFile,turretFields,&pGVar1->m_data,s_turretSP_fields,
+                 (GTurretDataSP *)(pGVar1 + 1));
     }
-    ppGVar3 = ppGVar3 + 1;
-    lVar4 = lVar4 + -1;
-    if (lVar4 == 0) {
+    ppGVar2 = ppGVar2 + 1;
+    lVar3 = lVar3 + -1;
+    if (lVar3 == 0) {
       return;
     }
   } while( true );
@@ -78,21 +79,21 @@ void __cdecl GTurretSP::SaveSP_WriteTurrets(MemoryFile *param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl GTurretSP::SaveSP_ReadTurrets(MemoryFile *param_1,SaveGame *param_2)
+void __cdecl GTurretSP::SaveSP_ReadTurrets(MemoryFile *memFile,SaveGame *save)
 
 {
   GTurret *pGVar1;
-  saveField_t *psVar2;
-  longlong lVar3;
-  GTurret **ppGVar4;
+  saveField_t *turretFields;
+  longlong lVar2;
+  GTurret **ppGVar3;
   bool local_res8 [8];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x65,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x66,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
@@ -102,19 +103,19 @@ void __cdecl GTurretSP::SaveSP_ReadTurrets(MemoryFile *param_1,SaveGame *param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  ppGVar4 = GTurret::ms_turretArray;
-  lVar3 = 0x80;
+  ppGVar3 = GTurret::ms_turretArray;
+  lVar2 = 0x80;
   do {
-    pGVar1 = *ppGVar4;
+    pGVar1 = *ppGVar3;
     if (pGVar1 == (GTurret *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x6c,
                          ASSERT_TYPE_ASSERT,"( turret )","%s");
     }
-    MemFile_ReadData(param_1,1,local_res8);
+    MemFile_ReadData(memFile,1,local_res8);
     pGVar1->m_inuse = local_res8[0];
     if (local_res8[0] != false) {
-      if (param_2 == (SaveGame *)0x0) {
+      if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"( save )","%s");
@@ -124,13 +125,13 @@ void __cdecl GTurretSP::SaveSP_ReadTurrets(MemoryFile *param_1,SaveGame *param_2
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x4a,
                            ASSERT_TYPE_ASSERT,"( turret->m_inuse )","%s");
       }
-      psVar2 = G_Turret_GetCommonSaveFields();
+      turretFields = G_Turret_GetCommonSaveFields();
       G_SaveSP_ReadTurretStructs
-                (param_2,psVar2,&pGVar1->m_data,s_turretSP_fields,(GTurretDataSP *)(pGVar1 + 1));
+                (save,turretFields,&pGVar1->m_data,s_turretSP_fields,(GTurretDataSP *)(pGVar1 + 1));
     }
-    ppGVar4 = ppGVar4 + 1;
-    lVar3 = lVar3 + -1;
-    if (lVar3 == 0) {
+    ppGVar3 = ppGVar3 + 1;
+    lVar2 = lVar2 + -1;
+    if (lVar2 == 0) {
       return;
     }
   } while( true );
@@ -173,35 +174,35 @@ void __cdecl GTurretSP::SaveSP_ReadTurrets(MemoryFile *param_1,SaveGame *param_2
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __thiscall GTurretSP::SpawnVirtual(GTurretSP *this,gentity_s *param_1)
+void __thiscall GTurretSP::SpawnVirtual(GTurretSP *this,gentity_s *self)
 
 {
   undefined1 auVar1 [16];
   GConfigStrings *pGVar2;
   undefined2 uVar3;
   int iVar4;
-  GWeaponMap *pGVar5;
-  Weapon *pWVar6;
-  WeaponDef *pWVar7;
-  WeaponSFXPackage *pWVar8;
-  float fVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  WeaponDef *pWVar5;
+  WeaponSFXPackage *pWVar6;
+  float fVar7;
+  float fVar8;
+  undefined1 auVar9 [16];
   undefined1 auStackY_278 [32];
   float local_248 [4];
   char local_238 [512];
   ulonglong local_38;
-  undefined1 auVar12 [64];
+  undefined1 auVar10 [64];
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_278;
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x79,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  pGVar5 = GWeaponMap::GetInstance();
-  pWVar6 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar5,&param_1->s);
-  pWVar7 = BG_WeaponDef(pWVar6,false);
+  weaponMap = GWeaponMap::GetInstance();
+  r_weapon = BG_GetWeaponForEntity((BgWeaponMap *)weaponMap,&self->s);
+  pWVar5 = BG_WeaponDef(r_weapon,false);
   if (GameScriptData::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_scr_data_sp.h",0x61,
@@ -213,10 +214,10 @@ void __thiscall GTurretSP::SpawnVirtual(GTurretSP *this,gentity_s *param_1)
                        ASSERT_TYPE_ASSERT,"(ms_gScriptData)",
                        "%s\n\tAttempting to access game data outside of an active game context");
   }
-  if ((*pWVar7->szScript != '\0') &&
+  if ((*pWVar5->szScript != '\0') &&
      ((&GameScriptData::ms_gScriptData[1].ai_asm_getgenerichandler)
-      [(ulonglong)pWVar6->weaponIdx * 3] == 0)) {
-    BG_GetWeaponName(pWVar6,local_238,0x200);
+      [(ulonglong)r_weapon->weaponIdx * 3] == 0)) {
+    BG_GetWeaponName(r_weapon,local_238,0x200);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144361880);
   }
   (this->m_dataSP).suppressTime = 0;
@@ -237,44 +238,44 @@ void __thiscall GTurretSP::SpawnVirtual(GTurretSP *this,gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
-  pWVar8 = pWVar7->sfxPackage;
-  if (pWVar8 != (WeaponSFXPackage *)0x0) {
-    if ((pWVar8->sounds->fireLoopSoundPlayer).name != (char *)0x0) {
+  pWVar6 = pWVar5->sfxPackage;
+  if (pWVar6 != (WeaponSFXPackage *)0x0) {
+    if ((pWVar6->sounds->fireLoopSoundPlayer).name != (char *)0x0) {
       uVar3 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x88))
                         (GConfigStrings::ms_gConfigStrings);
       *(undefined2 *)((longlong)&this->_padding_ + 2) = uVar3;
-      pWVar8 = pWVar7->sfxPackage;
+      pWVar6 = pWVar5->sfxPackage;
     }
-    if ((pWVar8 != (WeaponSFXPackage *)0x0) &&
-       ((pWVar8->sounds->fireStopSoundPlayer).name != (char *)0x0)) {
+    if ((pWVar6 != (WeaponSFXPackage *)0x0) &&
+       ((pWVar6->sounds->fireStopSoundPlayer).name != (char *)0x0)) {
       uVar3 = (**(code **)((longlong)*pGVar2 + 0x88))(pGVar2);
       *(undefined2 *)&this->_padding_ = uVar3;
     }
   }
-  if ((level.spawnVar.spawnVarsValid == false) ||
+  if ((::level.spawnVar.spawnVarsValid == false) ||
      (iVar4 = G_SpawnFloat(0x3cc,"",local_248), iVar4 == 0)) {
-    local_248[0] = pWVar7->suppressTime;
+    local_248[0] = pWVar5->suppressTime;
   }
-  auVar11._0_12_ = ZEXT812(0);
-  auVar11._12_4_ = 0;
-  auVar12 = ZEXT1664(auVar11);
-  fVar10 = 0.0;
-  auVar1 = vcmpss_avx(ZEXT416((uint)local_248[0]),auVar11,1);
-  auVar1 = vblendvps_avx(ZEXT416((uint)local_248[0]),auVar11,auVar1);
+  auVar9._0_12_ = ZEXT812(0);
+  auVar9._12_4_ = 0;
+  auVar10 = ZEXT1664(auVar9);
+  fVar8 = 0.0;
+  auVar1 = vcmpss_avx(ZEXT416((uint)local_248[0]),auVar9,1);
+  auVar1 = vblendvps_avx(ZEXT416((uint)local_248[0]),auVar9,auVar1);
   local_248[0] = auVar1._0_4_;
   (this->m_dataSP).suppressTime = (int)(local_248[0] * 1000.0 + 0.5);
-  if (level.spawnVar.spawnVarsValid != false) {
+  if (::level.spawnVar.spawnVarsValid != false) {
     iVar4 = G_SpawnFloat(0x2c,"1",&(this->m_dataSP).aiSpread);
-    fVar10 = auVar12._0_4_;
+    fVar8 = auVar10._0_4_;
     if (iVar4 != 0) {
-      fVar9 = (this->m_dataSP).aiSpread;
+      fVar7 = (this->m_dataSP).aiSpread;
       goto LAB_14209a691;
     }
   }
-  fVar9 = pWVar7->aiSpread;
-  (this->m_dataSP).aiSpread = fVar9;
+  fVar7 = pWVar5->aiSpread;
+  (this->m_dataSP).aiSpread = fVar7;
 LAB_14209a691:
-  if (fVar9 < fVar10) {
+  if (fVar7 < fVar8) {
     (this->m_dataSP).aiSpread = 0.0;
   }
   return;
@@ -301,68 +302,68 @@ LAB_14209a691:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_TurretSP_Free(gentity_s *param_1)
+void __cdecl G_TurretSP_Free(gentity_s *self)
 
 {
-  actor_s *paVar1;
-  int iVar2;
-  gentity_s *pgVar3;
-  GTurret *pGVar4;
-  saveField_t *psVar5;
+  actor_s *pActor;
+  int iVar1;
+  gentity_s *pgVar2;
+  GTurret *pGVar3;
+  saveField_t *fields;
   AIActorInterface local_38;
   AIActorInterface *local_18;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if ((param_1->turretHandle).m_objIndex == 0) {
+  if ((self->turretHandle).m_objIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"( self->turretHandle.IsDefined() )","%s");
   }
-  iVar2 = EntHandle::isDefined(&(param_1->r).ownerNum);
-  if (iVar2 == 0) {
-    pgVar3 = g_entities + 0x7ff;
+  iVar1 = EntHandle::isDefined(&(self->r).ownerNum);
+  if (iVar1 == 0) {
+    pgVar2 = g_entities + 0x7ff;
   }
   else {
-    pgVar3 = EntHandle::ent(&(param_1->r).ownerNum);
+    pgVar2 = EntHandle::ent(&(self->r).ownerNum);
   }
-  if (pgVar3->client == (gclient_s *)0x0) {
-    paVar1 = pgVar3->actor;
-    if (paVar1 != (actor_s *)0x0) {
+  if (pgVar2->client == (gclient_s *)0x0) {
+    pActor = pgVar2->actor;
+    if (pActor != (actor_s *)0x0) {
       AIActorInterface::AIActorInterface(&local_38);
       local_18 = (AIActorInterface *)0x0;
-      if (paVar1 == (actor_s *)0x0) {
+      if (pActor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x1d8,
                            ASSERT_TYPE_ASSERT,"(pActor)","%s");
       }
-      AIActorInterface::SetActor(&local_38,paVar1);
+      AIActorInterface::SetActor(&local_38,pActor);
       local_18 = &local_38;
       (**(code **)(local_38._padding_ + 0x298))(&local_38);
     }
   }
   else {
-    G_Turret_ClientStopUsingTurret(param_1);
+    G_Turret_ClientStopUsingTurret(self);
   }
-  G_Turret_DeactivateTurret(param_1);
-  G_Turret_SetSentryOwner(param_1,(gentity_s *)0x0);
-  (param_1->s).lerp.u.anonymous.data[6] = 0x7ff;
+  G_Turret_DeactivateTurret(self);
+  G_Turret_SetSentryOwner(self,(gentity_s *)0x0);
+  (self->s).lerp.u.anonymous.data[6] = 0x7ff;
   if (GTurret::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.h",0x4c,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pGVar4 = GTurret::GetTurret(&param_1->turretHandle);
-  (param_1->turretHandle).m_objIndex = 0;
-  pGVar4->m_inuse = false;
-  *(undefined8 *)&(pGVar4->m_data).manualTargetOffset = 0;
-  (pGVar4->m_data).manualTargetOffset.v[2] = 0.0;
-  psVar5 = G_Turret_GetCommonSaveFields();
-  G_SaveField_FreeFields(psVar5,(uchar *)&pGVar4->m_data);
-  G_SaveField_FreeFields(s_turretSP_fields,(uchar *)(pGVar4 + 1));
+  pGVar3 = GTurret::GetTurret(&self->turretHandle);
+  (self->turretHandle).m_objIndex = 0;
+  pGVar3->m_inuse = false;
+  *(undefined8 *)&(pGVar3->m_data).manualTargetOffset = 0;
+  (pGVar3->m_data).manualTargetOffset.v[2] = 0.0;
+  fields = G_Turret_GetCommonSaveFields();
+  G_SaveField_FreeFields(fields,(uchar *)&pGVar3->m_data);
+  G_SaveField_FreeFields(s_turretSP_fields,(uchar *)(pGVar3 + 1));
   return;
 }
 
@@ -399,8 +400,7 @@ void __cdecl G_TurretSP_Free(gentity_s *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 bool __cdecl
-G_TurretSP_Think_Auto_ShouldCheck
-          (GTurretDataSP *param_1,sentient_s *param_2,sentient_info_t *param_3)
+G_TurretSP_Think_Auto_ShouldCheck(GTurretDataSP *turret,sentient_s *enemy,sentient_info_t *pInfo)
 
 {
   float fVar1;
@@ -411,10 +411,10 @@ G_TurretSP_Think_Auto_ShouldCheck
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  SentientInfo_GetLastKnownPos(param_3,&local_28);
-  if ((param_1->suppressTime <= level.time - param_3->lastKnownPosTime) ||
-     (fVar1 = local_28.v[1] - (param_2->ent->r).currentOrigin.v[1],
-     fVar2 = local_28.v[0] - (param_2->ent->r).currentOrigin.v[0],
+  SentientInfo_GetLastKnownPos(pInfo,&local_28);
+  if ((turret->suppressTime <= level.time - pInfo->lastKnownPosTime) ||
+     (fVar1 = local_28.v[1] - (enemy->ent->r).currentOrigin.v[1],
+     fVar2 = local_28.v[0] - (enemy->ent->r).currentOrigin.v[0],
      4096.0 <= fVar1 * fVar1 + fVar2 * fVar2)) {
     bVar3 = false;
   }
@@ -445,7 +445,7 @@ G_TurretSP_Think_Auto_ShouldCheck
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __cdecl
-G_TurretSP_Think_Auto_TurretAICanSeeEnemy(GTurretSP *param_1,actor_s *param_2,sentient_s *param_3)
+G_TurretSP_Think_Auto_TurretAICanSeeEnemy(GTurretSP *turret,actor_s *turretActor,sentient_s *enemy)
 
 {
   bool bVar1;
@@ -455,25 +455,25 @@ G_TurretSP_Think_Auto_TurretAICanSeeEnemy(GTurretSP *param_1,actor_s *param_2,se
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (GTurretSP *)0x0) {
+  if (turret == (GTurretSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"( turret )","%s");
   }
-  if (param_2 == (actor_s *)0x0) {
+  if (turretActor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"( turretActor )","%s");
   }
-  if (param_3 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"( enemy )","%s");
   }
-  (**(code **)(param_1->_padding_ + 0x78))(param_1,param_2->_padding_,&local_38);
-  (**(code **)(param_1->_padding_ + 0x78))(param_1,param_3->ent,&local_48);
-  bVar1 = G_Turret_SightTrace(&local_38,&local_48,(int)*(short *)param_2->_padding_,
-                              (int)(param_3->ent->s).number);
+  (**(code **)(turret->_padding_ + 0x78))(turret,turretActor->_padding_,&local_38);
+  (**(code **)(turret->_padding_ + 0x78))(turret,enemy->ent,&local_48);
+  bVar1 = G_Turret_SightTrace(&local_38,&local_48,(int)*(short *)turretActor->_padding_,
+                              (int)(enemy->ent->s).number);
   return !bVar1;
 }
 
@@ -511,7 +511,7 @@ G_TurretSP_Think_Auto_TurretAICanSeeEnemy(GTurretSP *param_1,actor_s *param_2,se
 
 bool __cdecl
 G_TurretSP_Think_Auto_TryDetach
-          (GTurretSP *param_1,gentity_s *param_2,actor_s *param_3,sentient_s *param_4,bool *param_5)
+          (GTurretSP *turret,gentity_s *self,actor_s *actor,sentient_s *enemy,bool *returnVal)
 
 {
   gentity_s *pgVar1;
@@ -519,85 +519,85 @@ G_TurretSP_Think_Auto_TryDetach
   bool bVar3;
   bool bVar4;
   int iVar5;
-  sentient_s *psVar6;
-  sentient_info_t *psVar7;
+  sentient_s *enemy_00;
+  sentient_info_t *psVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
+  undefined1 auVar11 [16];
   undefined1 auStackY_e8 [32];
   vec3_t local_a8;
   ulonglong local_98;
-  undefined1 auVar13 [64];
+  undefined1 auVar12 [64];
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (GTurretSP *)0x0) {
+  if (turret == (GTurretSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,"( turret )","%s");
   }
-  if ((param_1->_padding_ & 0x1000000) != 0) {
+  if ((turret->_padding_ & 0x1000000) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"( !(turretData->flags & TURRET_DONT_DETACH_AI) )","%s");
   }
-  pgVar1 = param_4->ent;
-  fVar9 = (pgVar1->r).currentOrigin.v[0] - (param_2->r).currentOrigin.v[0];
-  fVar10 = (pgVar1->r).currentOrigin.v[1] - (param_2->r).currentOrigin.v[1];
-  fVar11 = (pgVar1->r).currentOrigin.v[2] - (param_2->r).currentOrigin.v[2];
-  auVar12 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11));
-  auVar13 = ZEXT1664(auVar12);
-  auVar2 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar8 = 1.0 / auVar2._0_4_;
-  fVar9 = fVar9 * fVar8;
-  fVar10 = fVar10 * fVar8;
-  fVar11 = fVar11 * fVar8;
-  AngleVectors(&(param_2->r).currentAngles,&local_a8,(vec3_t *)0x0,(vec3_t *)0x0);
-  bVar4 = *(float *)((longlong)&param_1->_padding_ + 4) <=
-          fVar9 * local_a8.v[0] + fVar10 * local_a8.v[1] + fVar11 * local_a8.v[2];
-  iVar5 = SentientHandle::isDefined(&(param_1->m_dataSP).detachSentient);
+  pgVar1 = enemy->ent;
+  fVar8 = (pgVar1->r).currentOrigin.v[0] - (self->r).currentOrigin.v[0];
+  fVar9 = (pgVar1->r).currentOrigin.v[1] - (self->r).currentOrigin.v[1];
+  fVar10 = (pgVar1->r).currentOrigin.v[2] - (self->r).currentOrigin.v[2];
+  auVar11 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10));
+  auVar12 = ZEXT1664(auVar11);
+  auVar2 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+  fVar7 = 1.0 / auVar2._0_4_;
+  fVar8 = fVar8 * fVar7;
+  fVar9 = fVar9 * fVar7;
+  fVar10 = fVar10 * fVar7;
+  AngleVectors(&(self->r).currentAngles,&local_a8,(vec3_t *)0x0,(vec3_t *)0x0);
+  bVar4 = *(float *)((longlong)&turret->_padding_ + 4) <=
+          fVar8 * local_a8.v[0] + fVar9 * local_a8.v[1] + fVar10 * local_a8.v[2];
+  iVar5 = SentientHandle::isDefined(&(turret->m_dataSP).detachSentient);
   if (iVar5 == 0) {
-    psVar6 = (sentient_s *)0x0;
+    enemy_00 = (sentient_s *)0x0;
   }
   else {
-    psVar6 = SentientHandle::sentient(&(param_1->m_dataSP).detachSentient);
-    if ((psVar6 != (sentient_s *)0x0) &&
-       ((psVar6 == param_4 ||
-        (psVar7 = Sentient_GetSentientInfo((sentient_s *)param_3->_padding_,psVar6),
-        level.time < psVar7->attackTime)))) goto LAB_142098d4b;
+    enemy_00 = SentientHandle::sentient(&(turret->m_dataSP).detachSentient);
+    if ((enemy_00 != (sentient_s *)0x0) &&
+       ((enemy_00 == enemy ||
+        (psVar6 = Sentient_GetSentientInfo((sentient_s *)actor->_padding_,enemy_00),
+        level.time < psVar6->attackTime)))) goto LAB_142098d4b;
   }
-  psVar7 = Sentient_GetSentientInfo((sentient_s *)param_3->_padding_,param_4);
-  if ((((psVar7->VisCache).bVisible != false) || (!bVar4)) &&
-     ((bVar3 = G_TurretSP_Think_Auto_ShouldCheck(&param_1->m_dataSP,param_4,psVar7), bVar3 &&
-      (bVar3 = G_TurretSP_Think_Auto_TurretAICanSeeEnemy(param_1,param_3,param_4), !bVar3)))) {
-    SentientHandle::setSentient(&(param_1->m_dataSP).detachSentient,param_4);
-    if (256.0 <= auVar13._0_4_) {
+  psVar6 = Sentient_GetSentientInfo((sentient_s *)actor->_padding_,enemy);
+  if ((((psVar6->VisCache).bVisible != false) || (!bVar4)) &&
+     ((bVar3 = G_TurretSP_Think_Auto_ShouldCheck(&turret->m_dataSP,enemy,psVar6), bVar3 &&
+      (bVar3 = G_TurretSP_Think_Auto_TurretAICanSeeEnemy(turret,actor,enemy), !bVar3)))) {
+    SentientHandle::setSentient(&(turret->m_dataSP).detachSentient,enemy);
+    if (256.0 <= auVar12._0_4_) {
       return false;
     }
-    psVar7->attackTime = 0;
+    psVar6->attackTime = 0;
     return false;
   }
 LAB_142098d4b:
-  if (psVar6 != (sentient_s *)0x0) {
-    psVar7 = Sentient_GetSentientInfo((sentient_s *)param_3->_padding_,psVar6);
-    bVar3 = G_TurretSP_Think_Auto_ShouldCheck(&param_1->m_dataSP,psVar6,psVar7);
+  if (enemy_00 != (sentient_s *)0x0) {
+    psVar6 = Sentient_GetSentientInfo((sentient_s *)actor->_padding_,enemy_00);
+    bVar3 = G_TurretSP_Think_Auto_ShouldCheck(&turret->m_dataSP,enemy_00,psVar6);
     if ((!bVar3) ||
-       (bVar3 = G_TurretSP_Think_Auto_TurretAICanSeeEnemy(param_1,param_3,psVar6), bVar3)) {
-      SentientHandle::setSentient(&(param_1->m_dataSP).detachSentient,(sentient_s *)0x0);
+       (bVar3 = G_TurretSP_Think_Auto_TurretAICanSeeEnemy(turret,actor,enemy_00), bVar3)) {
+      SentientHandle::setSentient(&(turret->m_dataSP).detachSentient,(sentient_s *)0x0);
     }
-    else if (psVar6 == param_4) {
-      if ((((param_1->_padding_ & 0x20000) == 0) && (bVar4)) &&
-         (bVar4 = GTurret::ReturnToDefaultPos((GTurret *)param_1,param_2,true), !bVar4)) {
-        if (auVar13._0_4_ < 256.0) {
-          psVar7->attackTime = 0;
+    else if (enemy_00 == enemy) {
+      if ((((turret->_padding_ & 0x20000) == 0) && (bVar4)) &&
+         (bVar4 = GTurret::ReturnToDefaultPos((GTurret *)turret,self,true), !bVar4)) {
+        if (auVar12._0_4_ < 256.0) {
+          psVar6->attackTime = 0;
         }
-        *param_5 = true;
+        *returnVal = true;
         return true;
       }
-      psVar7->attackTime = 0;
-      *param_5 = false;
+      psVar6->attackTime = 0;
+      *returnVal = false;
       return true;
     }
   }
@@ -626,7 +626,7 @@ LAB_142098d4b:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_TurretSP_GetLastCanShootWorldPos(GTurretDataSP *param_1,vec3_t *param_2)
+void __cdecl G_TurretSP_GetLastCanShootWorldPos(GTurretDataSP *turretDataSP,vec3_t *outLastKnownPos)
 
 {
   vec3_t *pvVar1;
@@ -641,65 +641,65 @@ void __cdecl G_TurretSP_GetLastCanShootWorldPos(GTurretDataSP *param_1,vec3_t *p
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (GTurretDataSP *)0x0) {
+  if (turretDataSP == (GTurretDataSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x14a,
                        ASSERT_TYPE_ASSERT,"( turretDataSP )","%s");
   }
-  if ((ushort)(param_1->lastCanShootGroundEntNum - 0x7feU) < 2) {
-    fVar7 = (param_1->lastCanShootLocalPos).v[0];
-    param_2->v[0] = fVar7;
-    param_2->v[1] = (param_1->lastCanShootLocalPos).v[1];
-    fVar6 = (param_1->lastCanShootLocalPos).v[2];
+  if ((ushort)(turretDataSP->lastCanShootGroundEntNum - 0x7feU) < 2) {
+    fVar7 = (turretDataSP->lastCanShootLocalPos).v[0];
+    outLastKnownPos->v[0] = fVar7;
+    outLastKnownPos->v[1] = (turretDataSP->lastCanShootLocalPos).v[1];
+    fVar6 = (turretDataSP->lastCanShootLocalPos).v[2];
   }
   else {
-    pvVar1 = &param_1->lastCanShootLocalPos;
-    iVar5 = G_IsEntityInUse((int)param_1->lastCanShootGroundEntNum);
+    pvVar1 = &turretDataSP->lastCanShootLocalPos;
+    iVar5 = G_IsEntityInUse((int)turretDataSP->lastCanShootGroundEntNum);
     pgVar4 = g_entities;
     if (iVar5 == 0) {
       fVar7 = pvVar1->v[0];
-      param_2->v[0] = fVar7;
-      param_2->v[1] = (param_1->lastCanShootLocalPos).v[1];
-      fVar6 = (param_1->lastCanShootLocalPos).v[2];
+      outLastKnownPos->v[0] = fVar7;
+      outLastKnownPos->v[1] = (turretDataSP->lastCanShootLocalPos).v[1];
+      fVar6 = (turretDataSP->lastCanShootLocalPos).v[2];
     }
     else {
-      sVar2 = param_1->lastCanShootGroundEntNum;
+      sVar2 = turretDataSP->lastCanShootGroundEntNum;
       AnglesToAxis(&g_entities[sVar2].r.currentAngles,&local_60);
-      if (pvVar1 == param_2) {
+      if (pvVar1 == outLastKnownPos) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                            ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
       }
       fVar7 = (float)local_60._0_4_ * pvVar1->v[0] +
-              (float)local_60._12_4_ * (param_1->lastCanShootLocalPos).v[1] +
-              (float)local_60._24_4_ * (param_1->lastCanShootLocalPos).v[2];
-      param_2->v[0] = fVar7;
+              (float)local_60._12_4_ * (turretDataSP->lastCanShootLocalPos).v[1] +
+              (float)local_60._24_4_ * (turretDataSP->lastCanShootLocalPos).v[2];
+      outLastKnownPos->v[0] = fVar7;
       fVar3 = (float)local_60._4_4_ * pvVar1->v[0] +
-              (float)local_60._16_4_ * (param_1->lastCanShootLocalPos).v[1] +
-              (float)local_60._28_4_ * (param_1->lastCanShootLocalPos).v[2];
-      param_2->v[1] = fVar3;
+              (float)local_60._16_4_ * (turretDataSP->lastCanShootLocalPos).v[1] +
+              (float)local_60._28_4_ * (turretDataSP->lastCanShootLocalPos).v[2];
+      outLastKnownPos->v[1] = fVar3;
       fVar6 = (float)local_60._8_4_ * pvVar1->v[0] +
-              (float)local_60._20_4_ * (param_1->lastCanShootLocalPos).v[1] +
-              (float)local_60._32_4_ * (param_1->lastCanShootLocalPos).v[2];
-      param_2->v[2] = fVar6;
+              (float)local_60._20_4_ * (turretDataSP->lastCanShootLocalPos).v[1] +
+              (float)local_60._32_4_ * (turretDataSP->lastCanShootLocalPos).v[2];
+      outLastKnownPos->v[2] = fVar6;
       fVar7 = fVar7 + pgVar4[sVar2].r.currentOrigin.v[0];
-      param_2->v[0] = fVar7;
-      param_2->v[1] = fVar3 + pgVar4[sVar2].r.currentOrigin.v[1];
+      outLastKnownPos->v[0] = fVar7;
+      outLastKnownPos->v[1] = fVar3 + pgVar4[sVar2].r.currentOrigin.v[1];
       fVar6 = fVar6 + pgVar4[sVar2].r.currentOrigin.v[2];
     }
   }
-  param_2->v[2] = fVar6;
+  outLastKnownPos->v[2] = fVar6;
   if (((uint)fVar7 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x161,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( outLastKnownPos[0] ))","%s");
   }
-  if (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000) {
+  if (((uint)outLastKnownPos->v[1] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x162,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( outLastKnownPos[1] ))","%s");
   }
-  if (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000) {
+  if (((uint)outLastKnownPos->v[2] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x163,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( outLastKnownPos[2] ))","%s");
@@ -739,23 +739,22 @@ void __cdecl G_TurretSP_GetLastCanShootWorldPos(GTurretDataSP *param_1,vec3_t *p
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl
-G_TurretSP_Think_Auto_Suppression(GTurretSP *param_1,gentity_s *param_2,actor_s *param_3)
+bool __cdecl G_TurretSP_Think_Auto_Suppression(GTurretSP *turret,gentity_s *self,actor_s *actor)
 
 {
-  GTurretDataSP *pGVar1;
-  sentient_s *psVar2;
-  bool bVar3;
-  int iVar4;
-  gentity_s *pgVar5;
-  gentity_s *pgVar6;
-  GWeaponMap *pGVar7;
-  Weapon *pWVar8;
-  WeaponDef *pWVar9;
-  sentient_info_t *psVar10;
-  sentient_s *psVar11;
+  GTurretDataSP *turretDataSP;
+  sentient_s *enemy;
+  bool bVar1;
+  int iVar2;
+  gentity_s *pgVar3;
+  gentity_s *pgVar4;
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  WeaponDef *pWVar5;
+  sentient_info_t *pInfo;
+  sentient_s *psVar6;
   SentientHandle *this;
-  float fVar12;
+  float fVar7;
   undefined1 auStackY_98 [32];
   vec3_t local_68;
   vec2_t local_58;
@@ -763,82 +762,82 @@ G_TurretSP_Think_Auto_Suppression(GTurretSP *param_1,gentity_s *param_2,actor_s 
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_2 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x16a,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if (param_3 == (actor_s *)0x0) {
+  if (actor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x16b,
                        ASSERT_TYPE_ASSERT,"( actor )","%s");
   }
-  if (param_1 == (GTurretSP *)0x0) {
+  if (turret == (GTurretSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x16c,
                        ASSERT_TYPE_ASSERT,"( turret )","%s");
   }
-  pGVar1 = &param_1->m_dataSP;
-  iVar4 = EntHandle::isDefined((EntHandle *)((longlong)&param_1->_padding_ + 4));
-  if (iVar4 != 0) {
-    pgVar5 = EntHandle::ent((EntHandle *)((longlong)&param_1->_padding_ + 4));
-    if ((((pgVar5->maxHealth < 1) || (0 < pgVar5->health)) ||
-        (iVar4 = EntHandle::isDefined(&(param_1->m_dataSP).lastCanShootTarget), iVar4 == 0)) ||
-       (pgVar6 = EntHandle::ent(&(param_1->m_dataSP).lastCanShootTarget), pgVar6 != pgVar5)) {
-      pgVar5 = EntHandle::ent((EntHandle *)((longlong)&param_1->_padding_ + 4));
-      if (pgVar5->sentient == (sentient_s *)0x0) {
+  turretDataSP = &turret->m_dataSP;
+  iVar2 = EntHandle::isDefined((EntHandle *)((longlong)&turret->_padding_ + 4));
+  if (iVar2 != 0) {
+    pgVar3 = EntHandle::ent((EntHandle *)((longlong)&turret->_padding_ + 4));
+    if ((((pgVar3->maxHealth < 1) || (0 < pgVar3->health)) ||
+        (iVar2 = EntHandle::isDefined(&(turret->m_dataSP).lastCanShootTarget), iVar2 == 0)) ||
+       (pgVar4 = EntHandle::ent(&(turret->m_dataSP).lastCanShootTarget), pgVar4 != pgVar3)) {
+      pgVar3 = EntHandle::ent((EntHandle *)((longlong)&turret->_padding_ + 4));
+      if (pgVar3->sentient == (sentient_s *)0x0) {
         return false;
       }
-      pgVar5 = EntHandle::ent((EntHandle *)((longlong)&param_1->_padding_ + 4));
-      psVar2 = pgVar5->sentient;
-      psVar10 = Sentient_GetSentientInfo((sentient_s *)param_3->_padding_,psVar2);
-      if ((psVar2->bIgnoreMe != false) ||
-         (pGVar1->suppressTime <= level.time - psVar10->lastKnownPosTime)) {
-        psVar10->lastKnownPosTime = 0;
+      pgVar3 = EntHandle::ent((EntHandle *)((longlong)&turret->_padding_ + 4));
+      enemy = pgVar3->sentient;
+      pInfo = Sentient_GetSentientInfo((sentient_s *)actor->_padding_,enemy);
+      if ((enemy->bIgnoreMe != false) ||
+         (turretDataSP->suppressTime <= level.time - pInfo->lastKnownPosTime)) {
+        pInfo->lastKnownPosTime = 0;
         return false;
       }
-      SentientInfo_GetLastKnownPos(psVar10,&local_68);
-      if ((param_1->_padding_ & 0x20) == 0) {
-        fVar12 = local_68.v[2] + 32.0;
+      SentientInfo_GetLastKnownPos(pInfo,&local_68);
+      if ((turret->_padding_ & 0x20) == 0) {
+        fVar7 = local_68.v[2] + 32.0;
       }
       else {
-        fVar12 = *(float *)&param_1->_padding_;
+        fVar7 = *(float *)&turret->_padding_;
       }
-      local_68.v[0] = local_68.v[0] + *(float *)&param_1->_padding_;
-      local_68.v[1] = local_68.v[1] + *(float *)((longlong)&param_1->_padding_ + 4);
-      local_68.v[2] = fVar12 + *(float *)&param_1->_padding_;
-      bVar3 = GTurret::AimAtVector((GTurret *)param_1,param_2,&local_68,1,&local_58);
-      if (bVar3) {
-        GTurret::UpdateTargetAngles((GTurret *)param_1,param_2,&local_58,true);
-        this = &(param_1->m_dataSP).detachSentient;
-        psVar10->attackTime = 0;
-        iVar4 = SentientHandle::isDefined(this);
-        if ((iVar4 != 0) && (psVar11 = SentientHandle::sentient(this), psVar11 == psVar2)) {
+      local_68.v[0] = local_68.v[0] + *(float *)&turret->_padding_;
+      local_68.v[1] = local_68.v[1] + *(float *)((longlong)&turret->_padding_ + 4);
+      local_68.v[2] = fVar7 + *(float *)&turret->_padding_;
+      bVar1 = GTurret::AimAtVector((GTurret *)turret,self,&local_68,1,&local_58);
+      if (bVar1) {
+        GTurret::UpdateTargetAngles((GTurret *)turret,self,&local_58,true);
+        this = &(turret->m_dataSP).detachSentient;
+        pInfo->attackTime = 0;
+        iVar2 = SentientHandle::isDefined(this);
+        if ((iVar2 != 0) && (psVar6 = SentientHandle::sentient(this), psVar6 == enemy)) {
           SentientHandle::setSentient(this,(sentient_s *)0x0);
         }
         return true;
       }
-      if (pGVar1->suppressTime <= level.time - (param_1->m_dataSP).lastCanShootTime) {
+      if (turretDataSP->suppressTime <= level.time - (turret->m_dataSP).lastCanShootTime) {
         return false;
       }
-      G_TurretSP_GetLastCanShootWorldPos(pGVar1,&local_50);
-      bVar3 = GTurret::AimAtVectorClamped((GTurret *)param_1,param_2,&local_50,1,&local_58);
+      G_TurretSP_GetLastCanShootWorldPos(turretDataSP,&local_50);
+      bVar1 = GTurret::AimAtVectorClamped((GTurret *)turret,self,&local_50,1,&local_58);
     }
     else {
-      pGVar7 = GWeaponMap::GetInstance();
-      pWVar8 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar7,&param_2->s);
-      pWVar9 = BG_WeaponDef(pWVar8,false);
-      if ((int)(pWVar9->suppressTimeTargetKilled * 1000.0) <=
-          level.time - (param_1->m_dataSP).lastCanShootTime) {
+      weaponMap = GWeaponMap::GetInstance();
+      r_weapon = BG_GetWeaponForEntity((BgWeaponMap *)weaponMap,&self->s);
+      pWVar5 = BG_WeaponDef(r_weapon,false);
+      if ((int)(pWVar5->suppressTimeTargetKilled * 1000.0) <=
+          level.time - (turret->m_dataSP).lastCanShootTime) {
         return false;
       }
-      G_TurretSP_GetLastCanShootWorldPos(pGVar1,&local_68);
-      bVar3 = GTurret::AimAtVector((GTurret *)param_1,param_2,&local_68,1,&local_58);
+      G_TurretSP_GetLastCanShootWorldPos(turretDataSP,&local_68);
+      bVar1 = GTurret::AimAtVector((GTurret *)turret,self,&local_68,1,&local_58);
     }
-    if (bVar3 == false) {
+    if (bVar1 == false) {
       return false;
     }
-    GTurret::UpdateTargetAngles((GTurret *)param_1,param_2,&local_58,true);
+    GTurret::UpdateTargetAngles((GTurret *)turret,self,&local_58,true);
     return true;
   }
   return false;
@@ -879,173 +878,171 @@ G_TurretSP_Think_Auto_Suppression(GTurretSP *param_1,gentity_s *param_2,actor_s 
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_TurretSP_Think_Auto(GTurretSP *param_1,gentity_s *param_2,actor_s *param_3)
+bool __cdecl G_TurretSP_Think_Auto(GTurretSP *turret,gentity_s *self,actor_s *actor)
 
 {
   SentientHandle *this;
   uint uVar1;
-  gentity_s *pgVar2;
+  gentity_s *enemy;
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  bool bVar6;
-  int iVar7;
-  sentient_s *psVar8;
-  sentient_s *psVar9;
-  gentity_s *pgVar10;
-  sentient_info_t *psVar11;
-  sentient_info_t *psVar12;
+  bool bVar5;
+  int iVar6;
+  sentient_s *enemy_00;
+  sentient_s *enemy_01;
+  gentity_s *ent;
+  sentient_info_t *psVar7;
+  sentient_info_t *psVar8;
   bool local_b8 [8];
   SentientHandle *local_b0;
   AIScriptedInterface *local_a8;
   AIWrapper local_98;
   
-  if (param_1 == (GTurretSP *)0x0) {
+  if (turret == (GTurretSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x1eb,
                        ASSERT_TYPE_ASSERT,"( turret )","%s");
   }
-  AIWrapper::AIWrapper(&local_98,param_3);
+  AIWrapper::AIWrapper(&local_98,actor);
   local_a8 = local_98.m_pAI;
   if (local_98.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x1f0,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  if (((((param_1->_padding_ & 0x40000) == 0) || ((param_1->m_dataSP).originError.v[0] != 0.0)) ||
-      ((param_1->m_dataSP).originError.v[1] != 0.0)) ||
-     ((param_1->m_dataSP).originError.v[2] != 0.0)) {
-    GTurret::ReturnToDefaultPos((GTurret *)param_1,param_2,false);
+  if (((((turret->_padding_ & 0x40000) == 0) || ((turret->m_dataSP).originError.v[0] != 0.0)) ||
+      ((turret->m_dataSP).originError.v[1] != 0.0)) || ((turret->m_dataSP).originError.v[2] != 0.0))
+  {
+    GTurret::ReturnToDefaultPos((GTurret *)turret,self,false);
     return true;
   }
-  this = &(param_1->m_dataSP).detachSentient;
+  this = &(turret->m_dataSP).detachSentient;
   local_b0 = this;
-  iVar7 = SentientHandle::isDefined(this);
-  psVar8 = (sentient_s *)0x0;
-  if (iVar7 != 0) {
-    psVar8 = SentientHandle::sentient(this);
+  iVar6 = SentientHandle::isDefined(this);
+  enemy_00 = (sentient_s *)0x0;
+  if (iVar6 != 0) {
+    enemy_00 = SentientHandle::sentient(this);
   }
-  psVar9 = AICommonInterface::GetTargetSentient((AICommonInterface *)local_98.m_pAI);
-  uVar1 = (uint)param_1->_padding_;
-  if ((((uVar1 >> 0x11 & 1) != 0) && (psVar8 != (sentient_s *)0x0)) &&
-     (psVar9 = psVar8, (uVar1 >> 0x18 & 1) != 0)) {
+  enemy_01 = AICommonInterface::GetTargetSentient((AICommonInterface *)local_98.m_pAI);
+  uVar1 = (uint)turret->_padding_;
+  if ((((uVar1 >> 0x11 & 1) != 0) && (enemy_00 != (sentient_s *)0x0)) &&
+     (enemy_01 = enemy_00, (uVar1 >> 0x18 & 1) != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x1fd,
                        ASSERT_TYPE_ASSERT,"( !(turretData->flags & TURRET_DONT_DETACH_AI) )","%s");
   }
-  iVar7 = EntHandle::isDefined((EntHandle *)((longlong)&param_1->_padding_ + 4));
-  if (iVar7 == 0) {
-    pgVar10 = (gentity_s *)0x0;
+  iVar6 = EntHandle::isDefined((EntHandle *)((longlong)&turret->_padding_ + 4));
+  if (iVar6 == 0) {
+    ent = (gentity_s *)0x0;
   }
   else {
-    pgVar10 = EntHandle::ent((EntHandle *)((longlong)&param_1->_padding_ + 4));
+    ent = EntHandle::ent((EntHandle *)((longlong)&turret->_padding_ + 4));
   }
-  psVar12 = (sentient_info_t *)0x0;
-  if (psVar9 == (sentient_s *)0x0) {
-    if ((psVar8 != (sentient_s *)0x0) &&
-       (psVar11 = Sentient_GetSentientInfo((sentient_s *)param_3->_padding_,psVar8),
-       psVar11->attackTime <= level.time)) {
+  psVar8 = (sentient_info_t *)0x0;
+  if (enemy_01 == (sentient_s *)0x0) {
+    if ((enemy_00 != (sentient_s *)0x0) &&
+       (psVar7 = Sentient_GetSentientInfo((sentient_s *)actor->_padding_,enemy_00),
+       psVar7->attackTime <= level.time)) {
       SentientHandle::setSentient(local_b0,(sentient_s *)0x0);
     }
     AIScriptedInterface::CanAttackAll(local_a8);
   }
   else {
-    psVar12 = Sentient_GetSentientInfo((sentient_s *)param_3->_padding_,psVar9);
-    psVar12->attackTime = level.time + 2000;
-    if ((psVar9->bIgnoreMe != false) ||
-       (pgVar2 = psVar9->ent,
-       fVar3 = (param_2->r).currentOrigin.v[0] - (pgVar2->r).currentOrigin.v[0],
-       fVar4 = (param_2->r).currentOrigin.v[1] - (pgVar2->r).currentOrigin.v[1],
-       fVar5 = (param_2->r).currentOrigin.v[2] - (pgVar2->r).currentOrigin.v[2],
-       *(float *)&param_1->_padding_ <= fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5)) {
-      psVar12 = (sentient_info_t *)0x0;
+    psVar8 = Sentient_GetSentientInfo((sentient_s *)actor->_padding_,enemy_01);
+    psVar8->attackTime = level.time + 2000;
+    if ((enemy_01->bIgnoreMe != false) ||
+       (enemy = enemy_01->ent, fVar2 = (self->r).currentOrigin.v[0] - (enemy->r).currentOrigin.v[0],
+       fVar3 = (self->r).currentOrigin.v[1] - (enemy->r).currentOrigin.v[1],
+       fVar4 = (self->r).currentOrigin.v[2] - (enemy->r).currentOrigin.v[2],
+       *(float *)&turret->_padding_ <= fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4)) {
+      psVar8 = (sentient_info_t *)0x0;
     }
     else {
-      if (((psVar12->VisCache).bVisible != false) &&
-         (bVar6 = GTurret::AimAtSentient
-                            ((GTurret *)param_1,param_2,pgVar2,&vec3_origin,1,
-                             (int)param_1->_padding_), bVar6)) {
-        if (param_1 == (GTurretSP *)0xffffffffffffff00) {
+      if (((psVar8->VisCache).bVisible != false) &&
+         (bVar5 = GTurret::AimAtSentient
+                            ((GTurret *)turret,self,enemy,&vec3_origin,1,(int)turret->_padding_),
+         bVar5)) {
+        if (turret == (GTurretSP *)0xffffffffffffff00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x13d,
                              ASSERT_TYPE_ASSERT,"( turretDataSP )","%s");
         }
-        if (psVar9->ent != (gentity_s *)0x0) {
-          EntHandle::setEnt(&(param_1->m_dataSP).lastCanShootTarget,psVar9->ent);
-          (param_1->m_dataSP).lastCanShootTime = psVar12->lastKnownPosTime;
-          *(undefined8 *)&(param_1->m_dataSP).lastCanShootLocalPos =
-               *(undefined8 *)&psVar12->vLastKnownLocalPos;
-          (param_1->m_dataSP).lastCanShootLocalPos.v[2] = (psVar12->vLastKnownLocalPos).v[2];
-          (param_1->m_dataSP).lastCanShootGroundEntNum = psVar12->lastKnownGroundEntNum;
-          *(uint *)&param_1->_padding_ = (uint)param_1->_padding_ & 0xfffdffff;
-          psVar12->attackTime = 0;
+        if (enemy_01->ent != (gentity_s *)0x0) {
+          EntHandle::setEnt(&(turret->m_dataSP).lastCanShootTarget,enemy_01->ent);
+          (turret->m_dataSP).lastCanShootTime = psVar8->lastKnownPosTime;
+          *(undefined8 *)&(turret->m_dataSP).lastCanShootLocalPos =
+               *(undefined8 *)&psVar8->vLastKnownLocalPos;
+          (turret->m_dataSP).lastCanShootLocalPos.v[2] = (psVar8->vLastKnownLocalPos).v[2];
+          (turret->m_dataSP).lastCanShootGroundEntNum = psVar8->lastKnownGroundEntNum;
+          *(uint *)&turret->_padding_ = (uint)turret->_padding_ & 0xfffdffff;
+          psVar8->attackTime = 0;
           return true;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x13e,
                            ASSERT_TYPE_ASSERT,"( enemy )","%s");
       }
-      if ((999 < level.time - *(int *)((longlong)&param_3->_padding_ + 4)) &&
-         ((param_1->_padding_ & 0x1000000) == 0)) {
+      if ((999 < level.time - *(int *)((longlong)&actor->_padding_ + 4)) &&
+         ((turret->_padding_ & 0x1000000) == 0)) {
         local_b8[0] = false;
-        bVar6 = G_TurretSP_Think_Auto_TryDetach(param_1,param_2,param_3,psVar9,local_b8);
-        if (bVar6) {
+        bVar5 = G_TurretSP_Think_Auto_TryDetach(turret,self,actor,enemy_01,local_b8);
+        if (bVar5) {
           return local_b8[0];
         }
       }
     }
-    if (pgVar10 == psVar9->ent) {
-      pgVar10 = (gentity_s *)0x0;
+    if (ent == enemy_01->ent) {
+      ent = (gentity_s *)0x0;
     }
   }
-  bVar6 = G_TurretSP_Think_Auto_Suppression(param_1,param_2,param_3);
-  if (bVar6) {
+  bVar5 = G_TurretSP_Think_Auto_Suppression(turret,self,actor);
+  if (bVar5) {
     return true;
   }
-  if (pgVar10 != (gentity_s *)0x0) {
-    if (param_2 == (gentity_s *)0x0) {
+  if (ent != (gentity_s *)0x0) {
+    if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x1c6,
                          ASSERT_TYPE_ASSERT,"( self )","%s");
     }
-    if (param_3 == (actor_s *)0x0) {
+    if (actor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x1c7,
                          ASSERT_TYPE_ASSERT,"( actor )","%s");
     }
-    if (param_1 == (GTurretSP *)0x0) {
+    if (turret == (GTurretSP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x1c8,
                          ASSERT_TYPE_ASSERT,"( turret )","%s");
     }
-    fVar3 = (param_2->r).currentOrigin.v[0] -
-            ((pgVar10->r).currentOrigin.v[0] + *(float *)&param_1->_padding_);
-    fVar4 = (param_2->r).currentOrigin.v[1] -
-            (*(float *)((longlong)&param_1->_padding_ + 4) + (pgVar10->r).currentOrigin.v[1]);
-    fVar5 = (param_2->r).currentOrigin.v[2] -
-            (*(float *)&param_1->_padding_ + (pgVar10->r).currentOrigin.v[2]);
-    if (fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < *(float *)&param_1->_padding_) {
-      if (pgVar10->sentient == (sentient_s *)0x0) {
-        bVar6 = GTurret::AimAtEntity
-                          ((GTurret *)param_1,param_2,pgVar10,(vec3_t *)&param_1->_padding_,1);
+    fVar2 = (self->r).currentOrigin.v[0] -
+            ((ent->r).currentOrigin.v[0] + *(float *)&turret->_padding_);
+    fVar3 = (self->r).currentOrigin.v[1] -
+            (*(float *)((longlong)&turret->_padding_ + 4) + (ent->r).currentOrigin.v[1]);
+    fVar4 = (self->r).currentOrigin.v[2] -
+            (*(float *)&turret->_padding_ + (ent->r).currentOrigin.v[2]);
+    if (fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 < *(float *)&turret->_padding_) {
+      if (ent->sentient == (sentient_s *)0x0) {
+        bVar5 = GTurret::AimAtEntity((GTurret *)turret,self,ent,(vec3_t *)&turret->_padding_,1);
       }
       else {
-        psVar11 = Sentient_GetSentientInfo((sentient_s *)param_3->_padding_,pgVar10->sentient);
-        if ((psVar11->VisCache).bVisible == false) goto LAB_1420984d0;
-        bVar6 = GTurret::AimAtSentient
-                          ((GTurret *)param_1,param_2,pgVar10,(vec3_t *)&param_1->_padding_,1,
-                           (int)param_1->_padding_);
+        psVar7 = Sentient_GetSentientInfo((sentient_s *)actor->_padding_,ent->sentient);
+        if ((psVar7->VisCache).bVisible == false) goto LAB_1420984d0;
+        bVar5 = GTurret::AimAtSentient
+                          ((GTurret *)turret,self,ent,(vec3_t *)&turret->_padding_,1,
+                           (int)turret->_padding_);
       }
-      if (bVar6 != false) {
+      if (bVar5 != false) {
         return true;
       }
     }
   }
 LAB_1420984d0:
-  if ((psVar12 == (sentient_info_t *)0x0) || ((psVar12->VisCache).bVisible == false)) {
-    G_Turret_ClearTargetEnt(param_2);
+  if ((psVar8 == (sentient_info_t *)0x0) || ((psVar8->VisCache).bVisible == false)) {
+    G_Turret_ClearTargetEnt(self);
   }
-  GTurret::ReturnToDefaultPos((GTurret *)param_1,param_2,true);
+  GTurret::ReturnToDefaultPos((GTurret *)turret,self,true);
   return true;
 }
 
@@ -1085,7 +1082,7 @@ LAB_1420984d0:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_TurretSP_Think_Manual(GTurretSP *param_1,gentity_s *param_2,actor_s *param_3)
+bool __cdecl G_TurretSP_Think_Manual(GTurretSP *turret,gentity_s *self,actor_s *actor)
 
 {
   float fVar1;
@@ -1100,65 +1097,65 @@ bool __cdecl G_TurretSP_Think_Manual(GTurretSP *param_1,gentity_s *param_2,actor
   gentity_s *local_88 [2];
   AIWrapper local_78;
   
-  if (param_2 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x242,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if (param_1 == (GTurretSP *)0x0) {
+  if (turret == (GTurretSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x243,
                        ASSERT_TYPE_ASSERT,"( turret )","%s");
   }
-  if (param_3 == (actor_s *)0x0) {
+  if (actor == (actor_s *)0x0) {
 LAB_142099385:
     local_88[0] = (gentity_s *)0x0;
-    bVar6 = GTurret::Think_ManualInternal((GTurret *)param_1,param_2,local_88);
+    bVar6 = GTurret::Think_ManualInternal((GTurret *)turret,self,local_88);
     if (bVar6) {
       return true;
     }
-    if ((param_3 != (actor_s *)0x0) && (local_88[0] != (gentity_s *)0x0)) {
+    if ((actor != (actor_s *)0x0) && (local_88[0] != (gentity_s *)0x0)) {
       bVar6 = true;
       goto LAB_1420993bf;
     }
-    G_Turret_ClearTargetEnt(param_2);
+    G_Turret_ClearTargetEnt(self);
   }
   else {
-    AIWrapper::AIWrapper(&local_78,param_3);
+    AIWrapper::AIWrapper(&local_78,actor);
     if (local_78.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x24a,
                          ASSERT_TYPE_ASSERT,"(pAI)","%s");
     }
-    if (param_3->_padding_ == 0) {
+    if (actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x24c,
                          ASSERT_TYPE_ASSERT,"( actor->sentientInfo )","%s");
     }
-    if (((((param_1->_padding_ & 0x40000) != 0) && ((param_1->m_dataSP).originError.v[0] == 0.0)) &&
-        ((param_1->m_dataSP).originError.v[1] == 0.0)) &&
-       ((param_1->m_dataSP).originError.v[2] == 0.0)) {
-      iVar7 = SentientHandle::isDefined(&(param_1->m_dataSP).detachSentient);
+    if (((((turret->_padding_ & 0x40000) != 0) && ((turret->m_dataSP).originError.v[0] == 0.0)) &&
+        ((turret->m_dataSP).originError.v[1] == 0.0)) &&
+       ((turret->m_dataSP).originError.v[2] == 0.0)) {
+      iVar7 = SentientHandle::isDefined(&(turret->m_dataSP).detachSentient);
       if (iVar7 != 0) {
 LAB_142099268:
-        bVar6 = G_TurretSP_Think_Auto(param_1,param_2,param_3);
+        bVar6 = G_TurretSP_Think_Auto(turret,self,actor);
         return bVar6;
       }
       psVar8 = AICommonInterface::GetTargetSentient((AICommonInterface *)local_78.m_pAI);
       if (psVar8 != (sentient_s *)0x0) {
         pgVar2 = psVar8->ent;
-        fVar3 = (param_2->r).currentOrigin.v[1] - (pgVar2->r).currentOrigin.v[1];
+        fVar3 = (self->r).currentOrigin.v[1] - (pgVar2->r).currentOrigin.v[1];
         fVar1 = (pgVar2->r).currentOrigin.v[0];
-        fVar4 = (param_2->r).currentOrigin.v[0] - fVar1;
-        fVar5 = (param_2->r).currentOrigin.v[2] - (pgVar2->r).currentOrigin.v[2];
-        if ((fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 < *(float *)&param_1->_padding_) &&
-           (lVar9 = param_3->_padding_,
+        fVar4 = (self->r).currentOrigin.v[0] - fVar1;
+        fVar5 = (self->r).currentOrigin.v[2] - (pgVar2->r).currentOrigin.v[2];
+        if ((fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 < *(float *)&turret->_padding_) &&
+           (lVar9 = actor->_padding_,
            fVar3 = *(float *)(lVar9 + 0x134) - (pgVar2->r).currentOrigin.v[1],
            fVar1 = *(float *)(lVar9 + 0x130) - fVar1,
            fVar4 = *(float *)(lVar9 + 0x138) - (pgVar2->r).currentOrigin.v[2],
            fVar3 * fVar3 + fVar1 * fVar1 + fVar4 * fVar4 < 65536.0)) goto LAB_142099268;
       }
-      *(uint *)&param_1->_padding_ = (uint)param_1->_padding_ & 0xfffdffff;
+      *(uint *)&turret->_padding_ = (uint)turret->_padding_ & 0xfffdffff;
       if (psVar8 == (sentient_s *)0x0) {
         AIScriptedInterface::CanAttackAll(local_78.m_pAI);
       }
@@ -1166,7 +1163,7 @@ LAB_142099268:
         lVar9 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
                        SEXT816((longlong)psVar8 - (longlong)level.sentients),8) +
                 ((longlong)psVar8 - (longlong)level.sentients);
-        *(int *)(((lVar9 >> 7) - (lVar9 >> 0x3f)) * 0x40 + 0x18 + param_3->_padding_) =
+        *(int *)(((lVar9 >> 7) - (lVar9 >> 0x3f)) * 0x40 + 0x18 + actor->_padding_) =
              level.time + 2000;
       }
       goto LAB_142099385;
@@ -1174,7 +1171,7 @@ LAB_142099268:
   }
   bVar6 = false;
 LAB_1420993bf:
-  GTurret::ReturnToDefaultPos((GTurret *)param_1,param_2,bVar6);
+  GTurret::ReturnToDefaultPos((GTurret *)turret,self,bVar6);
   return true;
 }
 
@@ -1197,21 +1194,21 @@ LAB_1420993bf:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GTurretSP::ThinkVirtual(GTurretSP *this,gentity_s *param_1,gentity_s *param_2)
+void __thiscall GTurretSP::ThinkVirtual(GTurretSP *this,gentity_s *self,gentity_s *owner)
 
 {
   uint uVar1;
   bool bVar2;
-  GTurretSP *pGVar3;
-  actor_s *paVar4;
+  GTurretSP *turret;
+  actor_s *actor;
   AIActorWrapper local_38;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (owner == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x280,
                        ASSERT_TYPE_ASSERT,"( owner )","%s");
@@ -1221,17 +1218,17 @@ void __thiscall GTurretSP::ThinkVirtual(GTurretSP *this,gentity_s *param_1,genti
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.h",0x4c,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pGVar3 = (GTurretSP *)GTurret::GetTurret(&param_1->turretHandle);
-  paVar4 = param_2->actor;
-  if (paVar4 == (actor_s *)0x0) {
+  turret = (GTurretSP *)GTurret::GetTurret(&self->turretHandle);
+  actor = owner->actor;
+  if (actor == (actor_s *)0x0) {
 LAB_14209a8b5:
-    uVar1 = (uint)pGVar3->_padding_;
+    uVar1 = (uint)turret->_padding_;
     if ((uVar1 >> 0xf & 1) != 0) {
-      bVar2 = G_IsTurretKeepingOrientationOnExit(&param_1->s);
+      bVar2 = G_IsTurretKeepingOrientationOnExit(&self->s);
       if (bVar2) {
         return;
       }
-      GTurret::ReturnToDefaultPos((GTurret *)this,param_1,false);
+      GTurret::ReturnToDefaultPos((GTurret *)this,self,false);
       return;
     }
     if ((uVar1 & 4) != 0) {
@@ -1241,16 +1238,16 @@ LAB_14209a8b5:
     }
   }
   else {
-    if ((int)paVar4->_padding_ != 2) {
-      paVar4 = (actor_s *)0x0;
+    if ((int)actor->_padding_ != 2) {
+      actor = (actor_s *)0x0;
       goto LAB_14209a8b5;
     }
-    if ((pGVar3->_padding_ & 4) != 0) {
-      bVar2 = G_TurretSP_Think_Auto(pGVar3,param_1,paVar4);
+    if ((turret->_padding_ & 4) != 0) {
+      bVar2 = G_TurretSP_Think_Auto(turret,self,actor);
       if (bVar2) {
         return;
       }
-      AIActorWrapper::AIActorWrapper(&local_38,paVar4);
+      AIActorWrapper::AIActorWrapper(&local_38,actor);
       if ((AIActorWrapper *)local_38.m_pAI == (AIActorWrapper *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x290,
@@ -1261,16 +1258,16 @@ LAB_14209a8b5:
       goto LAB_14209a9d9;
     }
   }
-  bVar2 = G_TurretSP_Think_Manual(pGVar3,param_1,paVar4);
+  bVar2 = G_TurretSP_Think_Manual(turret,self,actor);
   if (bVar2) {
     return;
   }
-  if (paVar4 == (actor_s *)0x0) {
+  if (actor == (actor_s *)0x0) {
     return;
   }
   AIActorInterface::AIActorInterface(&local_38.m_actorInterface);
   local_38.m_pAI = (AIActorInterface *)0x0;
-  AIActorInterface::SetActor(&local_38.m_actorInterface,paVar4);
+  AIActorInterface::SetActor(&local_38.m_actorInterface,actor);
   local_38.m_pAI = &local_38.m_actorInterface;
 LAB_14209a9d9:
   (**(code **)(local_38.m_actorInterface._padding_ + 0x298))(local_38.m_pAI);
@@ -1300,22 +1297,22 @@ LAB_14209a9d9:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_TurretSP_ThinkClient(gentity_s *param_1)
+void __cdecl G_TurretSP_ThinkClient(gentity_s *self)
 
 {
   ushort uVar1;
   GTurret *this;
-  gentity_s *pgVar2;
-  longlong lVar3;
-  bool bVar4;
+  gentity_s *owner;
+  longlong lVar2;
+  bool clientActive;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x2b1,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  this = GTurret::GetTurret(&param_1->turretHandle);
-  uVar1 = (param_1->r).ownerNum.number;
+  this = GTurret::GetTurret(&self->turretHandle);
+  uVar1 = (self->r).ownerNum.number;
   if (uVar1 != 0) {
     if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -1328,29 +1325,29 @@ void __cdecl G_TurretSP_ThinkClient(gentity_s *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar3 = (ulonglong)uVar1 - 1;
-    if (g_entities[lVar3].r.isInUse != g_entityIsInUse[lVar3]) {
+    lVar2 = (ulonglong)uVar1 - 1;
+    if (g_entities[lVar2].r.isInUse != g_entityIsInUse[lVar2]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar3] == '\0') {
+    if (g_entityIsInUse[lVar2] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
-    if ((param_1->r).ownerNum.number != 0) {
-      pgVar2 = EntHandle::ent(&(param_1->r).ownerNum);
-      if ((pgVar2->active == '\x01') && (0 < pgVar2->health)) {
-        bVar4 = true;
+    if ((self->r).ownerNum.number != 0) {
+      owner = EntHandle::ent(&(self->r).ownerNum);
+      if ((owner->active == '\x01') && (0 < owner->health)) {
+        clientActive = true;
       }
       else {
-        bVar4 = false;
+        clientActive = false;
       }
-      GTurret::Think_ClientInternal(this,param_1,pgVar2,bVar4);
+      GTurret::Think_ClientInternal(this,self,owner,clientActive);
       return;
     }
   }
@@ -1377,7 +1374,7 @@ void __cdecl G_TurretSP_ThinkClient(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GTurretSP::UseVirtual(GTurretSP *this,gentity_s *param_1,gentity_s *param_2)
+void __thiscall GTurretSP::UseVirtual(GTurretSP *this,gentity_s *self,gentity_s *owner)
 
 {
   *(int *)&this->_padding_ = (int)this->_padding_;
@@ -1403,7 +1400,7 @@ void __thiscall GTurretSP::UseVirtual(GTurretSP *this,gentity_s *param_1,gentity
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GTurretSP::StopUseVirtual(GTurretSP *this,gentity_s *param_1,gentity_s *param_2)
+void __thiscall GTurretSP::StopUseVirtual(GTurretSP *this,gentity_s *self,gentity_s *owner)
 
 {
   return;
@@ -1427,17 +1424,16 @@ void __thiscall GTurretSP::StopUseVirtual(GTurretSP *this,gentity_s *param_1,gen
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall
-GTurretSP::SetDefaultDropPitchVirtual(GTurretSP *this,gentity_s *param_1,float param_2)
+void __thiscall GTurretSP::SetDefaultDropPitchVirtual(GTurretSP *this,gentity_s *self,float pitch)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x2cc,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
   if ((this->_padding_ & 0x40000) == 0) {
-    (param_1->s).lerp.u.loopFx.cullDist = param_2;
+    (self->s).lerp.u.loopFx.cullDist = pitch;
   }
   return;
 }
@@ -1450,8 +1446,7 @@ GTurretSP::SetDefaultDropPitchVirtual(GTurretSP *this,gentity_s *param_1,float p
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __thiscall
-GTurretSP::CanTargetSentient_CheckPlayerState(GTurretSP *this,playerState_s *param_1)
+bool __thiscall GTurretSP::CanTargetSentient_CheckPlayerState(GTurretSP *this,playerState_s *ps)
 
 {
   return true;
@@ -1476,7 +1471,7 @@ GTurretSP::CanTargetSentient_CheckPlayerState(GTurretSP *this,playerState_s *par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GTurretSP::NextTarget_IsValid(GTurretSP *this,gentity_s *param_1,sentient_s *param_2)
+GTurretSP::NextTarget_IsValid(GTurretSP *this,gentity_s *turretEnt,sentient_s *sentient)
 
 {
   return true;
@@ -1581,38 +1576,38 @@ bool __thiscall GTurretSP::FindBestTarget_ValidateTargetEnt(GTurretSP *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_TurretSP_FireLead_ShouldHitTarget(gentity_s *param_1)
+bool __cdecl G_TurretSP_FireLead_ShouldHitTarget(gentity_s *target)
 
 {
   AIActorInterface *pAVar1;
   char cVar2;
   int iVar3;
-  ai_agent_t *paVar4;
-  longlong lVar5;
+  ai_agent_t *pAI;
+  longlong lVar4;
   AIActorInterface local_58;
   AIActorInterface local_38;
   AIActorInterface *local_18;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (target == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x2f4,
                        ASSERT_TYPE_ASSERT,"( target )","%s");
   }
-  if ((param_1->sentient == (sentient_s *)0x0) ||
-     (param_1->sentient->turretInvulnerability == false)) {
+  if ((target->sentient == (sentient_s *)0x0) || (target->sentient->turretInvulnerability == false))
+  {
     AIActorInterface::AIActorInterface(&local_58);
     AIAgentInterface::AIAgentInterface((AIAgentInterface *)&local_38);
     local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
     local_18 = (AIActorInterface *)0x0;
-    if ((param_1->agent == (gagent_s *)0x0) ||
-       (iVar3 = SV_Agent_IsScripted((int)(param_1->s).number), iVar3 == 0)) {
-      if (param_1->actor != (actor_s *)0x0) {
-        if (param_1->actor->_padding_ == 0) {
+    if ((target->agent == (gagent_s *)0x0) ||
+       (iVar3 = SV_Agent_IsScripted((int)(target->s).number), iVar3 == 0)) {
+      if (target->actor != (actor_s *)0x0) {
+        if (target->actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x69,
                              ASSERT_TYPE_ASSERT,"( ent->actor->sentientInfo )","%s");
         }
-        AIActorInterface::SetActor(&local_58,param_1->actor);
+        AIActorInterface::SetActor(&local_58,target->actor);
         local_18 = &local_58;
       }
       if (local_18 == (AIActorInterface *)0x0) {
@@ -1620,23 +1615,23 @@ bool __cdecl G_TurretSP_FireLead_ShouldHitTarget(gentity_s *param_1)
       }
     }
     else {
-      paVar4 = AIAgentInterface::GetScriptedAgentInfo(param_1);
-      if (paVar4 == (ai_agent_t *)0x0) {
+      pAI = AIAgentInterface::GetScriptedAgentInfo(target);
+      if (pAI == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x61,
                            ASSERT_TYPE_ASSERT,"( pInfo )","%s");
       }
-      if (paVar4->_padding_ == 0) {
+      if (pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x62,
                            ASSERT_TYPE_ASSERT,"( pInfo->sentientInfo )","%s");
       }
-      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_38,paVar4);
+      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_38,pAI);
       local_18 = &local_38;
     }
     pAVar1 = local_18;
-    lVar5 = (**(code **)local_18->_padding_)();
-    if ((*(char *)(lVar5 + 0x66d) == '\0') &&
+    lVar4 = (**(code **)local_18->_padding_)();
+    if ((*(char *)(lVar4 + 0x66d) == '\0') &&
        (cVar2 = (**(code **)(pAVar1->_padding_ + 0x4a8))(pAVar1), cVar2 == '\0')) {
       return true;
     }
@@ -1678,60 +1673,61 @@ bool __cdecl G_TurretSP_FireLead_ShouldHitTarget(gentity_s *param_1)
 
 bool __cdecl
 G_TurretSP_FireLead_MayHitTarget
-          (BgWeaponParms *param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *param_4)
+          (BgWeaponParms *wp,gentity_s *target,vec3_t *targetOffset,vec3_t *forward)
 
 {
   entityType_s eVar1;
   float fVar2;
   float fVar3;
-  uint uVar4;
-  int iVar5;
-  float fVar6;
+  uint physicsInstanceId;
+  int iVar4;
+  float fVar5;
   undefined1 auStackY_b8 [32];
   vec3_t local_78;
   vec3_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2 == (gentity_s *)0x0) {
+  if (target == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x30a,
                        ASSERT_TYPE_ASSERT,"( target )","%s");
   }
-  if (param_1 != (BgWeaponParms *)0x0) {
-    local_68.v[0] = (param_1->muzzleTrace).v[0];
-    local_68.v[1] = (param_1->muzzleTrace).v[1];
-    local_68.v[2] = (param_1->muzzleTrace).v[2];
-    fVar6 = ((param_2->r).currentOrigin.v[0] + param_3->v[0]) - local_68.v[0];
-    fVar2 = ((param_2->r).currentOrigin.v[1] + param_3->v[1]) - local_68.v[1];
-    fVar3 = ((param_2->r).currentOrigin.v[2] + param_3->v[2]) - local_68.v[2];
-    fVar6 = SQRT(fVar2 * fVar2 + fVar6 * fVar6 + fVar3 * fVar3);
-    local_78.v[0] = fVar6 * param_4->v[0] + local_68.v[0];
-    local_78.v[1] = fVar6 * param_4->v[1] + local_68.v[1];
-    local_78.v[2] = fVar6 * param_4->v[2] + local_68.v[2];
-    if (param_2 == (gentity_s *)0x0) {
+  if (wp != (BgWeaponParms *)0x0) {
+    local_68.v[0] = (wp->muzzleTrace).v[0];
+    local_68.v[1] = (wp->muzzleTrace).v[1];
+    local_68.v[2] = (wp->muzzleTrace).v[2];
+    fVar5 = ((target->r).currentOrigin.v[0] + targetOffset->v[0]) - local_68.v[0];
+    fVar2 = ((target->r).currentOrigin.v[1] + targetOffset->v[1]) - local_68.v[1];
+    fVar3 = ((target->r).currentOrigin.v[2] + targetOffset->v[2]) - local_68.v[2];
+    fVar5 = SQRT(fVar2 * fVar2 + fVar5 * fVar5 + fVar3 * fVar3);
+    local_78.v[0] = fVar5 * forward->v[0] + local_68.v[0];
+    local_78.v[1] = fVar5 * forward->v[1] + local_68.v[1];
+    local_78.v[2] = fVar5 * forward->v[2] + local_68.v[2];
+    if (target == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    eVar1 = (param_2->s).eType;
+    eVar1 = (target->s).eType;
     if (((eVar1 - ET_PLAYER & 0xffed) == 0) && (eVar1 != ET_ITEM)) {
-      if (((param_2->actor == (actor_s *)0x0) || ((int)param_2->actor->_padding_ == 0)) &&
-         (param_2->health < 1)) {
+      if (((target->actor == (actor_s *)0x0) || ((int)target->actor->_padding_ == 0)) &&
+         (target->health < 1)) {
         return false;
       }
-      uVar4 = G_PhysicsCharacterProxy_GetCollisionPhysicsInstanceId(param_2);
+      physicsInstanceId = G_PhysicsCharacterProxy_GetCollisionPhysicsInstanceId(target);
     }
     else {
-      uVar4 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,(int)(param_2->s).number);
+      physicsInstanceId =
+           G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,(int)(target->s).number);
     }
-    if (uVar4 == 0xffffffff) {
+    if (physicsInstanceId == 0xffffffff) {
       return false;
     }
-    iVar5 = PhysicsQuery_LegacyEntitySightTrace
-                      (PHYSICS_WORLD_ID_FIRST,&local_68,&local_78,&bounds_origin,-1,uVar4,
-                       (int)(param_2->s).number);
-    return iVar5 != 0;
+    iVar4 = PhysicsQuery_LegacyEntitySightTrace
+                      (PHYSICS_WORLD_ID_FIRST,&local_68,&local_78,&bounds_origin,-1,
+                       physicsInstanceId,(int)(target->s).number);
+    return iVar4 != 0;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x30b,
@@ -1772,8 +1768,7 @@ G_TurretSP_FireLead_MayHitTarget
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall
-GTurretSP::FireLead_UpdateAccuracy(GTurretSP *this,gentity_s *param_1,BgWeaponParms *param_2)
+void __thiscall GTurretSP::FireLead_UpdateAccuracy(GTurretSP *this,gentity_s *ent,BgWeaponParms *wp)
 
 {
   uint uVar1;
@@ -1785,10 +1780,10 @@ GTurretSP::FireLead_UpdateAccuracy(GTurretSP *this,gentity_s *param_1,BgWeaponPa
   int iVar7;
   gentity_s *pgVar8;
   uint uVar9;
-  vec4_t *pvVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
-  float fVar13;
+  vec4_t *color;
+  float fVar10;
+  undefined1 auVar11 [16];
+  float fVar12;
   undefined1 auStackY_b8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -1796,31 +1791,31 @@ GTurretSP::FireLead_UpdateAccuracy(GTurretSP *this,gentity_s *param_1,BgWeaponPa
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x332,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (param_2 == (BgWeaponParms *)0x0) {
+  if (wp == (BgWeaponParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"( wp )","%s");
   }
   local_58.v[0] = (float)*(undefined4 *)&this->_padding_;
-  fVar11 = local_58.v[0] - (param_2->muzzleTrace).v[0];
+  fVar10 = local_58.v[0] - (wp->muzzleTrace).v[0];
   local_58.v[1] = *(float *)((longlong)&this->_padding_ + 4);
-  fVar3 = local_58.v[1] - (param_2->muzzleTrace).v[1];
+  fVar3 = local_58.v[1] - (wp->muzzleTrace).v[1];
   local_58.v[2] = (float)*(undefined4 *)&this->_padding_;
-  fVar4 = local_58.v[2] - (param_2->muzzleTrace).v[2];
+  fVar4 = local_58.v[2] - (wp->muzzleTrace).v[2];
   uVar1 = (uint)this->_padding_;
-  auVar12 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar11 * fVar11 + fVar4 * fVar4));
-  auVar2 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar13 = 1.0 / auVar2._0_4_;
+  auVar11 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar10 * fVar10 + fVar4 * fVar4));
+  auVar2 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+  fVar12 = 1.0 / auVar2._0_4_;
   uVar9 = uVar1 | 0x80000;
   if (*(float *)((longlong)&this->_padding_ + 4) <
-      fVar3 * fVar13 * (param_2->forward).v[1] + fVar11 * fVar13 * (param_2->forward).v[0] +
-      fVar4 * fVar13 * (param_2->forward).v[2]) {
+      fVar3 * fVar12 * (wp->forward).v[1] + fVar10 * fVar12 * (wp->forward).v[0] +
+      fVar4 * fVar12 * (wp->forward).v[2]) {
     uVar9 = uVar1 & 0xfff7ffff;
   }
   *(uint *)&this->_padding_ = uVar9;
@@ -1834,7 +1829,7 @@ GTurretSP::FireLead_UpdateAccuracy(GTurretSP *this,gentity_s *param_1,BgWeaponPa
   local_78.v[1] = local_78.v[1] + *(float *)((longlong)&this->_padding_ + 4);
   local_78.v[2] = local_78.v[2] + *(float *)&this->_padding_;
   pgVar8 = EntHandle::ent((EntHandle *)((longlong)&this->_padding_ + 4));
-  bVar6 = G_TurretSP_FireLead_MayHitTarget(param_2,pgVar8,&local_78,&param_2->forward);
+  bVar6 = G_TurretSP_FireLead_MayHitTarget(wp,pgVar8,&local_78,&wp->forward);
   if (!bVar6) {
     return;
   }
@@ -1845,7 +1840,7 @@ GTurretSP::FireLead_UpdateAccuracy(GTurretSP *this,gentity_s *param_1,BgWeaponPa
     if (!bVar6) goto LAB_142096558;
     bVar6 = SV_IsDemoPlaying();
     if (bVar6) {
-      fVar11 = SV_DemoSP_GetFxVisibility();
+      fVar10 = SV_DemoSP_GetFxVisibility();
     }
     else {
       bVar6 = Com_GameMode_SupportsFeature(CLIENT_SERVER_SHARED_MEMORY);
@@ -1856,12 +1851,12 @@ GTurretSP::FireLead_UpdateAccuracy(GTurretSP *this,gentity_s *param_1,BgWeaponPa
                            "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::CLIENT_SERVER_SHARED_MEMORY ))"
                            ,"%s");
       }
-      fVar11 = FX_GetClientVisibility(fx_serverVisClient,&param_2->muzzleTrace,&local_58);
-      SV_DemoSP_RecordFxVisibility(fVar11);
+      fVar10 = FX_GetClientVisibility(fx_serverVisClient,&wp->muzzleTrace,&local_58);
+      SV_DemoSP_RecordFxVisibility(fVar10);
     }
-    bVar6 = 0.2 <= fVar11;
+    bVar6 = 0.2 <= fVar10;
     if (bVar6) {
-      AIScriptedInterface::HitTarget(param_2,&local_58,&local_68);
+      AIScriptedInterface::HitTarget(wp,&local_58,&local_68);
       goto LAB_14209656d;
     }
   }
@@ -1869,23 +1864,23 @@ GTurretSP::FireLead_UpdateAccuracy(GTurretSP *this,gentity_s *param_1,BgWeaponPa
 LAB_142096558:
     bVar6 = false;
   }
-  AIScriptedInterface::MissTarget(param_2,&local_58,&local_68);
+  AIScriptedInterface::MissTarget(wp,&local_58,&local_68);
 LAB_14209656d:
-  if (0.95 < local_68.v[0] * (param_2->forward).v[0] + local_68.v[1] * (param_2->forward).v[1] +
-             local_68.v[2] * (param_2->forward).v[2]) {
-    (param_2->forward).v[0] = local_68.v[0];
-    (param_2->forward).v[2] = local_68.v[2];
-    (param_2->forward).v[1] = local_68.v[1];
+  if (0.95 < local_68.v[0] * (wp->forward).v[0] + local_68.v[1] * (wp->forward).v[1] +
+             local_68.v[2] * (wp->forward).v[2]) {
+    (wp->forward).v[0] = local_68.v[0];
+    (wp->forward).v[2] = local_68.v[2];
+    (wp->forward).v[1] = local_68.v[1];
   }
   pdVar5 = DVARBOOL_turretConvergenceHeightDebug;
   if (DVARBOOL_turretConvergenceHeightDebug != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_turretConvergenceHeightDebug);
     if ((pdVar5->current).enabled != false) {
-      pvVar10 = &colorRed;
+      color = &colorRed;
       if (bVar6) {
-        pvVar10 = &colorLtGreen;
+        color = &colorLtGreen;
       }
-      G_DebugStar(&local_58,pvVar10);
+      G_DebugStar(&local_58,color);
     }
     return;
   }
@@ -1912,15 +1907,15 @@ LAB_14209656d:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __thiscall GTurretSP::FireLead_GetSpread(GTurretSP *this,gentity_s *param_1)
+float __thiscall GTurretSP::FireLead_GetSpread(GTurretSP *this,gentity_s *activator)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (activator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x36f,
                        ASSERT_TYPE_ASSERT,"( activator )","%s");
   }
-  if (param_1->client != (gclient_s *)0x0) {
+  if (activator->client != (gclient_s *)0x0) {
     return *(float *)&this->_padding_;
   }
   return (this->m_dataSP).aiSpread;
@@ -1945,15 +1940,15 @@ float __thiscall GTurretSP::FireLead_GetSpread(GTurretSP *this,gentity_s *param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GTurretSP::UpdateTargetAngles_GetStartingPitch(GTurretSP *this,gentity_s *param_1,float *param_2)
+GTurretSP::UpdateTargetAngles_GetStartingPitch(GTurretSP *this,gentity_s *self,float *outPitch)
 
 {
-  if (param_2 == (float *)0x0) {
+  if (outPitch == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x378,
                        ASSERT_TYPE_ASSERT,"( outPitch )","%s");
   }
-  *param_2 = 0.0;
+  *outPitch = 0.0;
   return false;
 }
 
@@ -1975,18 +1970,18 @@ GTurretSP::UpdateTargetAngles_GetStartingPitch(GTurretSP *this,gentity_s *param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GTurretSP::IsTargetVisibleStateChecks(GTurretSP *this,gentity_s *param_1)
+bool __thiscall GTurretSP::IsTargetVisibleStateChecks(GTurretSP *this,gentity_s *target)
 
 {
   bool bVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (target == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x381,
                        ASSERT_TYPE_ASSERT,"( target )","%s");
   }
-  if (param_1->client != (gclient_s *)0x0) {
-    bVar1 = G_Vehicle_IsPlayerProtected(param_1);
+  if (target->client != (gclient_s *)0x0) {
+    bVar1 = G_Vehicle_IsPlayerProtected(target);
     if (bVar1) {
       return false;
     }
@@ -2039,7 +2034,7 @@ bool __thiscall GTurretSP::IsTargetVisibleStateChecks(GTurretSP *this,gentity_s 
 
 bool __thiscall
 GTurretSP::IsTargetTooCloseToPlayer
-          (GTurretSP *this,vec3_t *param_1,gentity_s *param_2,vec3_t *param_3)
+          (GTurretSP *this,vec3_t *sourceOrigin,gentity_s *target,vec3_t *targetOffset)
 
 {
   undefined1 auVar1 [16];
@@ -2057,8 +2052,8 @@ GTurretSP::IsTargetTooCloseToPlayer
   float fVar13;
   undefined1 auVar14 [64];
   
-  pgVar5 = level.gentities;
-  if (level.maxclients != 1) {
+  pgVar5 = ::level.gentities;
+  if (::level.maxclients != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x396,
                        ASSERT_TYPE_ASSERT,"( level.maxclients == 1 )","%s");
@@ -2080,18 +2075,18 @@ GTurretSP::IsTargetTooCloseToPlayer
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x397,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( 0 ) )","%s");
   }
-  if ((level.gentities)->sentient == (sentient_s *)0x0) {
+  if ((::level.gentities)->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x39a,
                        ASSERT_TYPE_ASSERT,"( player->sentient )","%s");
   }
-  if (*(int *)&(level.gentities)->sentient->eTeam == (int)this->_padding_) {
-    fVar9 = (((level.gentities)->r).box.midPoint.v[0] + ((level.gentities)->r).currentOrigin.v[0]) -
-            param_1->v[0];
-    fVar8 = (((level.gentities)->r).box.midPoint.v[1] + ((level.gentities)->r).currentOrigin.v[1]) -
-            param_1->v[1];
-    fVar2 = (((level.gentities)->r).box.midPoint.v[2] + ((level.gentities)->r).currentOrigin.v[2]) -
-            param_1->v[2];
+  if (*(int *)&(::level.gentities)->sentient->eTeam == (int)this->_padding_) {
+    fVar9 = (((::level.gentities)->r).box.midPoint.v[0] +
+            ((::level.gentities)->r).currentOrigin.v[0]) - sourceOrigin->v[0];
+    fVar8 = (((::level.gentities)->r).box.midPoint.v[1] +
+            ((::level.gentities)->r).currentOrigin.v[1]) - sourceOrigin->v[1];
+    fVar2 = (((::level.gentities)->r).box.midPoint.v[2] +
+            ((::level.gentities)->r).currentOrigin.v[2]) - sourceOrigin->v[2];
     fVar13 = SQRT(fVar8 * fVar8 + fVar9 * fVar9 + fVar2 * fVar2);
     auVar11 = ZEXT416((uint)fVar13);
     auVar14 = ZEXT1664(auVar11);
@@ -2099,12 +2094,12 @@ GTurretSP::IsTargetTooCloseToPlayer
     auVar1 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar1);
     fVar10 = 1.0 / auVar1._0_4_;
     if (0.001 <= fVar13) {
-      fVar13 = ((param_2->r).currentOrigin.v[0] + (param_2->r).box.midPoint.v[0] + param_3->v[0]) -
-               param_1->v[0];
-      fVar3 = ((param_2->r).box.midPoint.v[1] + (param_2->r).currentOrigin.v[1] + param_3->v[1]) -
-              param_1->v[1];
-      fVar4 = ((param_2->r).box.midPoint.v[2] + (param_2->r).currentOrigin.v[2] + param_3->v[2]) -
-              param_1->v[2];
+      fVar13 = ((target->r).currentOrigin.v[0] + (target->r).box.midPoint.v[0] + targetOffset->v[0])
+               - sourceOrigin->v[0];
+      fVar3 = ((target->r).box.midPoint.v[1] + (target->r).currentOrigin.v[1] + targetOffset->v[1])
+              - sourceOrigin->v[1];
+      fVar4 = ((target->r).box.midPoint.v[2] + (target->r).currentOrigin.v[2] + targetOffset->v[2])
+              - sourceOrigin->v[2];
       auVar11 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar13 * fVar13 + fVar4 * fVar4));
       auVar1 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
       auVar1 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar1);
@@ -2112,7 +2107,7 @@ GTurretSP::IsTargetTooCloseToPlayer
       fVar8 = acosf(fVar3 * fVar12 * fVar8 * fVar10 + fVar13 * fVar12 * fVar9 * fVar10 +
                     fVar4 * fVar12 * fVar2 * fVar10);
       pdVar6 = DVARFLT_turretPlayerAvoidScale;
-      fVar9 = (pgVar5->r).box.halfSize.v[2] + (param_2->r).box.halfSize.v[2];
+      fVar9 = (pgVar5->r).box.halfSize.v[2] + (target->r).box.halfSize.v[2];
       if (DVARFLT_turretPlayerAvoidScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2150,20 +2145,20 @@ LAB_1420998fa:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GTurretSP::GetTargetEyePosition(GTurretSP *this,gentity_s *param_1,vec3_t *param_2)
+void __thiscall GTurretSP::GetTargetEyePosition(GTurretSP *this,gentity_s *target,vec3_t *outEyePos)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (target == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x3b9,
                        ASSERT_TYPE_ASSERT,"( target )","%s");
   }
-  if (param_1->sentient == (sentient_s *)0x0) {
+  if (target->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x3ba,
                        ASSERT_TYPE_ASSERT,"( target->sentient )","%s");
   }
-  Sentient_GetEyePosition(param_1->sentient,param_2);
+  Sentient_GetEyePosition(target->sentient,outEyePos);
   return;
 }
 
@@ -2205,23 +2200,23 @@ bool __thiscall GTurretSP::RestrictUsageToOwner(GTurretSP *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GTurretSP::SetMinimapVisible(GTurretSP *this,gentity_s *param_1,int param_2,char *param_3)
+GTurretSP::SetMinimapVisible(GTurretSP *this,gentity_s *self,int isVisible,char *sentryType)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  uVar1 = (param_1->s).lerp.u.coverWall.coverGrid[5];
+  uVar1 = (self->s).lerp.u.coverWall.coverGrid[5];
   uVar2 = uVar1 | 4;
-  if (param_2 == 0) {
+  if (isVisible == 0) {
     uVar2 = uVar1 & 0xfffffffb;
   }
-  (param_1->s).lerp.u.coverWall.coverGrid[5] = uVar2;
+  (self->s).lerp.u.coverWall.coverGrid[5] = uVar2;
   return;
 }
 
@@ -2236,29 +2231,29 @@ GTurretSP::SetMinimapVisible(GTurretSP *this,gentity_s *param_1,int param_2,char
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall GTurretSP::ScrSetTeam(GTurretSP *this,scrContext_t *param_1,scr_string_t param_2)
+void __thiscall GTurretSP::ScrSetTeam(GTurretSP *this,scrContext_t *scrContext,scr_string_t team)
 
 {
   bool bVar1;
-  char *pcVar2;
-  scr_string_t **ppsVar3;
-  uint uVar4;
+  char *error;
+  scr_string_t **ppsVar2;
+  uint uVar3;
   
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar1) {
-    uVar4 = 1;
-    ppsVar3 = ::S_TEAMS_SP_SCR_STRINGS;
+    uVar3 = 1;
+    ppsVar2 = ::S_TEAMS_SP_SCR_STRINGS;
     do {
-      ppsVar3 = ppsVar3 + 1;
-      if (param_2 == **ppsVar3) {
-        *(uint *)&this->_padding_ = uVar4;
+      ppsVar2 = ppsVar2 + 1;
+      if (team == **ppsVar2) {
+        *(uint *)&this->_padding_ = uVar3;
         return;
       }
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < 5);
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < 5);
   }
   else {
-    if (param_2 == scr_const.freelook) {
+    if (team == scr_const.freelook) {
       bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
       if (!bVar1) {
         *(undefined4 *)&this->_padding_ = 0xcb;
@@ -2270,22 +2265,22 @@ void __thiscall GTurretSP::ScrSetTeam(GTurretSP *this,scrContext_t *param_1,scr_
                          "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ))"
                          ,"%s\n\tFreeLook is MP only");
     }
-    uVar4 = 0;
-    ppsVar3 = ::S_TEAMS_MP_SCR_STRINGS;
+    uVar3 = 0;
+    ppsVar2 = ::S_TEAMS_MP_SCR_STRINGS;
     do {
-      if (param_2 == **ppsVar3) {
-        *(uint *)&this->_padding_ = uVar4;
+      if (team == **ppsVar2) {
+        *(uint *)&this->_padding_ = uVar3;
         return;
       }
-      uVar4 = uVar4 + 1;
-      ppsVar3 = ppsVar3 + 1;
-    } while (uVar4 < 0xcb);
-    if ((param_2 == scr_const.none) || (param_2 == scr_const.neutral)) goto LAB_14209a12e;
+      uVar3 = uVar3 + 1;
+      ppsVar2 = ppsVar2 + 1;
+    } while (uVar3 < 0xcb);
+    if ((team == scr_const.none) || (team == scr_const.neutral)) goto LAB_14209a12e;
   }
-  if (param_2 != scr_const.only_sky) {
-    SL_ConvertToString(param_2);
-    pcVar2 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_2600,param_1,pcVar2);
+  if (team != scr_const.only_sky) {
+    SL_ConvertToString(team);
+    error = ::va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_2600,scrContext,error);
     return;
   }
 LAB_14209a12e:
@@ -2332,7 +2327,7 @@ LAB_14209a12e:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_TurretSP_CanUse_auto(GTurretSP *param_1,gentity_s *param_2,actor_s *param_3)
+bool __cdecl G_TurretSP_CanUse_auto(GTurretSP *turret,gentity_s *turretEnt,actor_s *actor)
 
 {
   longlong lVar1;
@@ -2342,14 +2337,14 @@ bool __cdecl G_TurretSP_CanUse_auto(GTurretSP *param_1,gentity_s *param_2,actor_
   int iVar5;
   gentity_s *pgVar6;
   sentient_s *psVar7;
-  sentient_info_t *psVar8;
-  undefined1 auVar9 [16];
+  sentient_info_t *pInfo;
+  undefined1 auVar8 [16];
+  float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
+  undefined1 auVar13 [64];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
   undefined1 auStackY_188 [32];
   AIWrapper local_158;
   vec3_t local_108;
@@ -2363,27 +2358,27 @@ bool __cdecl G_TurretSP_CanUse_auto(GTurretSP *param_1,gentity_s *param_2,actor_
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == (GTurretSP *)0x0) {
+  if (turret == (GTurretSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x3ff,
                        ASSERT_TYPE_ASSERT,"( turret )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (turretEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x400,
                        ASSERT_TYPE_ASSERT,"( turretEnt )","%s");
   }
-  if (param_3 == (actor_s *)0x0) {
+  if (actor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x401,
                        ASSERT_TYPE_ASSERT,"( actor )","%s");
   }
-  if (param_3->_padding_ == 0) {
+  if (actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x402,
                        ASSERT_TYPE_ASSERT,"( actor->sentientInfo )","%s");
   }
-  AIWrapper::AIWrapper(&local_158,param_3);
+  AIWrapper::AIWrapper(&local_158,actor);
   if (local_158.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x404,
@@ -2392,29 +2387,29 @@ bool __cdecl G_TurretSP_CanUse_auto(GTurretSP *param_1,gentity_s *param_2,actor_
   bVar4 = AICommonInterface::IsUsingTurret((AICommonInterface *)local_158.m_pAI);
   if ((bVar4) &&
      (pgVar6 = AICommonInterface::GetTurretUsed((AICommonInterface *)local_158.m_pAI),
-     pgVar6 != param_2)) {
-    if (param_2 == (gentity_s *)0x0) {
+     pgVar6 != turretEnt)) {
+    if (turretEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x3e3,
                          ASSERT_TYPE_ASSERT,"( turret )","%s");
     }
-    if (param_3->_padding_ == 0) {
+    if (actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x3e5,
                          ASSERT_TYPE_ASSERT,"( actor->turret.pTurret )","%s");
     }
-    if ((gentity_s *)param_3->_padding_ == param_2) {
+    if ((gentity_s *)actor->_padding_ == turretEnt) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x3e6,
                          ASSERT_TYPE_ASSERT,"( actor->turret.pTurret != turret )","%s");
     }
-    fVar11 = *(float *)(param_3->_padding_ + 0x130);
-    fVar12 = *(float *)(param_3->_padding_ + 0x134);
-    fVar10 = (param_2->r).currentOrigin.v[0] - fVar11;
-    fVar13 = (param_2->r).currentOrigin.v[1] - fVar12;
-    fVar11 = *(float *)(param_3->_padding_ + 0x130) - fVar11;
-    fVar12 = *(float *)(param_3->_padding_ + 0x134) - fVar12;
-    if (fVar12 * fVar12 + fVar11 * fVar11 < fVar13 * fVar13 + fVar10 * fVar10) goto LAB_142096d24;
+    fVar10 = *(float *)(actor->_padding_ + 0x130);
+    fVar11 = *(float *)(actor->_padding_ + 0x134);
+    fVar9 = (turretEnt->r).currentOrigin.v[0] - fVar10;
+    fVar12 = (turretEnt->r).currentOrigin.v[1] - fVar11;
+    fVar10 = *(float *)(actor->_padding_ + 0x130) - fVar10;
+    fVar11 = *(float *)(actor->_padding_ + 0x134) - fVar11;
+    if (fVar11 * fVar11 + fVar10 * fVar10 < fVar12 * fVar12 + fVar9 * fVar9) goto LAB_142096d24;
 LAB_142096ff2:
     bVar4 = false;
   }
@@ -2425,56 +2420,56 @@ LAB_142096d24:
        (lVar1 = ((longlong)psVar7 - (longlong)level.sentients) +
                 SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
                        SEXT816((longlong)psVar7 - (longlong)level.sentients),8),
-       psVar8 = (sentient_info_t *)(((lVar1 >> 7) - (lVar1 >> 0x3f)) * 0x40 + param_3->_padding_),
-       level.time - psVar8->lastKnownPosTime < (param_1->m_dataSP).suppressTime)) {
+       pInfo = (sentient_info_t *)(((lVar1 >> 7) - (lVar1 >> 0x3f)) * 0x40 + actor->_padding_),
+       level.time - pInfo->lastKnownPosTime < (turret->m_dataSP).suppressTime)) {
       pgVar6 = psVar7->ent;
-      fVar12 = (pgVar6->r).currentOrigin.v[0] - (param_2->r).currentOrigin.v[0];
-      fVar10 = (pgVar6->r).currentOrigin.v[1] - (param_2->r).currentOrigin.v[1];
-      fVar13 = (pgVar6->r).currentOrigin.v[2] - (param_2->r).currentOrigin.v[2];
-      fVar11 = fVar10 * fVar10 + fVar12 * fVar12 + fVar13 * fVar13;
-      auVar15 = ZEXT464((uint)fVar11);
-      if (fVar11 < *(float *)&param_1->_padding_) {
-        SentientInfo_GetLastKnownPos(psVar8,&local_d8);
+      fVar11 = (pgVar6->r).currentOrigin.v[0] - (turretEnt->r).currentOrigin.v[0];
+      fVar9 = (pgVar6->r).currentOrigin.v[1] - (turretEnt->r).currentOrigin.v[1];
+      fVar12 = (pgVar6->r).currentOrigin.v[2] - (turretEnt->r).currentOrigin.v[2];
+      fVar10 = fVar9 * fVar9 + fVar11 * fVar11 + fVar12 * fVar12;
+      auVar14 = ZEXT464((uint)fVar10);
+      if (fVar10 < *(float *)&turret->_padding_) {
+        SentientInfo_GetLastKnownPos(pInfo,&local_d8);
         pgVar6 = psVar7->ent;
-        fVar11 = local_d8.v[1] - (pgVar6->r).currentOrigin.v[1];
+        fVar10 = local_d8.v[1] - (pgVar6->r).currentOrigin.v[1];
         fVar3 = local_d8.v[0] - (pgVar6->r).currentOrigin.v[0];
-        if (fVar11 * fVar11 + fVar3 * fVar3 < 4096.0) {
-          auVar14 = ZEXT464(0x3f800000);
-          if ((psVar8->VisCache).bVisible == false) {
-            AngleVectors(&(param_2->r).currentAngles,&local_e8,(vec3_t *)0x0,(vec3_t *)0x0);
-            auVar9._0_4_ = SQRT(auVar15._0_4_);
-            auVar9._4_12_ = auVar15._4_12_;
-            auVar2 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
-            auVar2 = vblendvps_avx(auVar9,auVar14._0_16_,auVar2);
-            fVar11 = auVar14._0_4_ / auVar2._0_4_;
-            if (fVar10 * fVar11 * local_e8.v[1] + fVar11 * fVar12 * local_e8.v[0] +
-                fVar11 * fVar13 * local_e8.v[2] < *(float *)((longlong)&param_1->_padding_ + 4))
+        if (fVar10 * fVar10 + fVar3 * fVar3 < 4096.0) {
+          auVar13 = ZEXT464(0x3f800000);
+          if ((pInfo->VisCache).bVisible == false) {
+            AngleVectors(&(turretEnt->r).currentAngles,&local_e8,(vec3_t *)0x0,(vec3_t *)0x0);
+            auVar8._0_4_ = SQRT(auVar14._0_4_);
+            auVar8._4_12_ = auVar14._4_12_;
+            auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
+            auVar2 = vblendvps_avx(auVar8,auVar13._0_16_,auVar2);
+            fVar10 = auVar13._0_4_ / auVar2._0_4_;
+            if (fVar9 * fVar10 * local_e8.v[1] + fVar10 * fVar11 * local_e8.v[0] +
+                fVar10 * fVar12 * local_e8.v[2] < *(float *)((longlong)&turret->_padding_ + 4))
             goto LAB_142096f0a;
           }
           else {
-            (**(code **)(param_1->_padding_ + 0x78))(param_1,pgVar6,local_b0);
+            (**(code **)(turret->_padding_ + 0x78))(turret,pgVar6,local_b0);
             bVar4 = G_Turret_CanTargetSentient
-                              (param_2,psVar7->ent,&vec3_origin,&local_a0,&local_108,&local_b8);
+                              (turretEnt,psVar7->ent,&vec3_origin,&local_a0,&local_108,&local_b8);
             if (!bVar4) {
 LAB_142096f0a:
-              iVar5 = G_Utils_DObjGetWorldTagPos(param_2,scr_const.tag_weapon,&local_f8);
+              iVar5 = G_Utils_DObjGetWorldTagPos(turretEnt,scr_const.tag_weapon,&local_f8);
               if (iVar5 != 0) {
                 local_108.v[0] = local_f8.v[0];
                 local_108.v[1] = local_f8.v[1];
-                iVar5 = G_Utils_DObjGetWorldTagPos(param_2,scr_const.tag_aim,&local_f8);
+                iVar5 = G_Utils_DObjGetWorldTagPos(turretEnt,scr_const.tag_aim,&local_f8);
                 if (iVar5 != 0) {
-                  fVar11 = local_108.v[0] - local_f8.v[0];
-                  fVar12 = local_108.v[1] - local_f8.v[1];
+                  fVar10 = local_108.v[0] - local_f8.v[0];
+                  fVar11 = local_108.v[1] - local_f8.v[1];
                   local_108.v[2] = local_f8.v[2];
-                  auVar9 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar11 * fVar11));
-                  auVar2 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
-                  auVar2 = vblendvps_avx(auVar9,auVar14._0_16_,auVar2);
-                  fVar10 = auVar14._0_4_ / auVar2._0_4_;
-                  local_108.v[0] = local_108.v[0] + fVar11 * fVar10 * 30.0;
-                  local_108.v[1] = local_108.v[1] + fVar12 * fVar10 * 30.0;
-                  (**(code **)(param_1->_padding_ + 0x78))(param_1,psVar7->ent,&local_c8);
-                  bVar4 = G_Turret_SightTrace(&local_108,&local_c8,(int)*(short *)param_3->_padding_
-                                              ,(int)(psVar7->ent->s).number);
+                  auVar8 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar10 * fVar10));
+                  auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
+                  auVar2 = vblendvps_avx(auVar8,auVar13._0_16_,auVar2);
+                  fVar9 = auVar13._0_4_ / auVar2._0_4_;
+                  local_108.v[0] = local_108.v[0] + fVar10 * fVar9 * 30.0;
+                  local_108.v[1] = local_108.v[1] + fVar11 * fVar9 * 30.0;
+                  (**(code **)(turret->_padding_ + 0x78))(turret,psVar7->ent,&local_c8);
+                  bVar4 = G_Turret_SightTrace(&local_108,&local_c8,(int)*(short *)actor->_padding_,
+                                              (int)(psVar7->ent->s).number);
                   return !bVar4;
                 }
               }
@@ -2513,7 +2508,7 @@ LAB_142096f0a:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl G_TurretSP_ActorCanUse(actor_s *param_1,gentity_s *param_2)
+bool __cdecl G_TurretSP_ActorCanUse(actor_s *actor,gentity_s *turretEnt)
 
 {
   uint uVar1;
@@ -2523,23 +2518,23 @@ bool __cdecl G_TurretSP_ActorCanUse(actor_s *param_1,gentity_s *param_2)
   float fVar5;
   float fVar6;
   bool bVar7;
-  GTurretSP *pGVar8;
-  sentient_s *psVar9;
+  GTurretSP *turret;
+  sentient_s *psVar8;
   AIWrapper local_c8;
   AIWrapper local_78;
   
-  if (param_2 == (gentity_s *)0x0) {
+  if (turretEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x457,
                        ASSERT_TYPE_ASSERT,"( turretEnt )","%s");
   }
-  if (param_1 == (actor_s *)0x0) {
+  if (actor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x458,
                        ASSERT_TYPE_ASSERT,"( actor )","%s");
   }
-  if (param_2->active == '\0') {
-    AIWrapper::AIWrapper(&local_c8,param_1);
+  if (turretEnt->active == '\0') {
+    AIWrapper::AIWrapper(&local_c8,actor);
     if (local_c8.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x45e,
@@ -2550,33 +2545,33 @@ bool __cdecl G_TurretSP_ActorCanUse(actor_s *param_1,gentity_s *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.h",0x4c,
                          ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
     }
-    pGVar8 = (GTurretSP *)GTurret::GetTurret(&param_2->turretHandle);
+    turret = (GTurretSP *)GTurret::GetTurret(&turretEnt->turretHandle);
     bVar7 = AICommonInterface::IsUsingTurret((AICommonInterface *)local_c8.m_pAI);
-    if ((bVar7) && ((gentity_s *)param_1->_padding_ == param_2)) {
+    if ((bVar7) && ((gentity_s *)actor->_padding_ == turretEnt)) {
       return true;
     }
-    uVar1 = (uint)pGVar8->_padding_;
+    uVar1 = (uint)turret->_padding_;
     if ((uVar1 >> 9 & 1) == 0) {
       if ((uVar1 & 4) != 0) {
 LAB_142096998:
-        bVar7 = G_TurretSP_CanUse_auto(pGVar8,param_2,param_1);
+        bVar7 = G_TurretSP_CanUse_auto(turret,turretEnt,actor);
         return bVar7;
       }
-      if (param_1 == (actor_s *)0x0) {
+      if (actor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x447,
                            ASSERT_TYPE_ASSERT,"( actor )","%s");
       }
-      AIWrapper::AIWrapper(&local_78,param_1);
+      AIWrapper::AIWrapper(&local_78,actor);
       if (local_78.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_turret_sp.cpp",0x448,
                            ASSERT_TYPE_ASSERT,"(pAI)","%s");
       }
-      psVar9 = AICommonInterface::GetTargetSentient((AICommonInterface *)local_78.m_pAI);
-      if (psVar9 != (sentient_s *)0x0) {
-        lVar2 = param_1->_padding_;
-        pgVar3 = psVar9->ent;
+      psVar8 = AICommonInterface::GetTargetSentient((AICommonInterface *)local_78.m_pAI);
+      if (psVar8 != (sentient_s *)0x0) {
+        lVar2 = actor->_padding_;
+        pgVar3 = psVar8->ent;
         fVar4 = *(float *)(lVar2 + 0x130) - (pgVar3->r).currentOrigin.v[0];
         fVar5 = *(float *)(lVar2 + 0x134) - (pgVar3->r).currentOrigin.v[1];
         fVar6 = *(float *)(lVar2 + 0x138) - (pgVar3->r).currentOrigin.v[2];
@@ -2606,13 +2601,13 @@ LAB_142096998:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall GTurretSP::SetCanAIDetach(GTurretSP *this,int param_1)
+void __thiscall GTurretSP::SetCanAIDetach(GTurretSP *this,int canDetach)
 
 {
   uint uVar1;
   
   uVar1 = (uint)this->_padding_;
-  if (param_1 != 0) {
+  if (canDetach != 0) {
     *(uint *)&this->_padding_ = uVar1 & 0xfeffffff;
     return;
   }

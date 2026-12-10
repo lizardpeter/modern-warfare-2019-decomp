@@ -7,7 +7,7 @@
 /* WARNING: Removing unreachable block (ram,0x000143a96864) */
 /* WARNING: Removing unreachable block (ram,0x000143a96837) */
 
-uint __cdecl GetConsoleId(wchar_t *param_1,ulong64 param_2)
+uint __cdecl GetConsoleId(wchar_t *pwszConsoleId,ulong64 cchConsoleId)
 
 {
   undefined4 *puVar1;
@@ -95,12 +95,12 @@ uint __cdecl GetConsoleId(wchar_t *param_1,ulong64 param_2)
      ((((local_44._3_1_ == 0 && (local_44._2_1_ == 0)) && (local_44._1_1_ == 0)) &&
       ((((byte)local_44 == 0 && (local_48._3_1_ == 0)) &&
        ((local_48._2_1_ == 0 && ((local_48._1_1_ == 0 && ((byte)local_48 == 0)))))))))) {
-    if ((param_2 != 0) && (param_1 != (wchar_t *)0x0)) {
-      *param_1 = L'\0';
+    if ((cchConsoleId != 0) && (pwszConsoleId != (wchar_t *)0x0)) {
+      *pwszConsoleId = L'\0';
     }
     uVar7 = 0x80070005;
   }
-  else if ((param_2 == 0) || (param_1 == (wchar_t *)0x0)) {
+  else if ((cchConsoleId == 0) || (pwszConsoleId == (wchar_t *)0x0)) {
     uVar7 = 0x80070057;
   }
   else {
@@ -142,18 +142,18 @@ uint __cdecl GetConsoleId(wchar_t *param_1,ulong64 param_2)
     local_66 = L"0123456789abcdef"[(byte)local_48 >> 4];
     local_64 = L"0123456789abcdef"[(ulonglong)(byte)local_48 & 0xf];
     local_60 = L"0123456789abcdef"[(byte)local_58 >> 4];
-    uVar7 = -(uint)(param_2 < 0x27) & 0x8007007a;
+    uVar7 = -(uint)(cchConsoleId < 0x27) & 0x8007007a;
     local_5e = L"0123456789abcdef"[(ulonglong)(byte)local_58 & 0xf];
     uVar6 = 0x27;
-    if (param_2 < 0x27) {
-      uVar6 = param_2;
+    if (cchConsoleId < 0x27) {
+      uVar6 = cchConsoleId;
     }
     local_48 = uVar2;
     local_44 = uVar3;
     local_40 = uVar5;
     local_3c = uVar4;
-    memcpy(param_1,&local_a8,uVar6 * 2);
-    param_1[uVar6 - 1] = L'\0';
+    memcpy(pwszConsoleId,&local_a8,uVar6 * 2);
+    pwszConsoleId[uVar6 - 1] = L'\0';
   }
   return uVar7;
 }
@@ -161,14 +161,14 @@ uint __cdecl GetConsoleId(wchar_t *param_1,ulong64 param_2)
 
 // 143A96D20  HRESULT_FROM_WIN32  (<external>/xbox/lnm/sdk/inc/winerror.h:25995)
 
-uint __cdecl HRESULT_FROM_WIN32(ulong param_1)
+uint __cdecl HRESULT_FROM_WIN32(ulong x)
 
 {
   uint uVar1;
   
-  uVar1 = param_1 & 0xffff | 0x80070000;
-  if ((int)param_1 < 1) {
-    uVar1 = param_1;
+  uVar1 = x & 0xffff | 0x80070000;
+  if ((int)x < 1) {
+    uVar1 = x;
   }
   return uVar1;
 }

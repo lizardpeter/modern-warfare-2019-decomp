@@ -6,8 +6,9 @@
 
 void __thiscall
 hknpBroadPhase::getClosestPointsParticles
-          (hknpBroadPhase *this,hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hkTransformf *param_3,hknpCollisionQueryCollector *param_4)
+          (hknpBroadPhase *this,hknpCollisionQueryContext *queryContext,
+          hknpClosestPointsQuery *query,hkTransformf *queryShapeTransform,
+          hknpCollisionQueryCollector *collector)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142e69803. Too many branches */
@@ -22,7 +23,7 @@ hknpBroadPhase::getClosestPointsParticles
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpBroadPhase::markBodiesAntilag(hknpBroadPhase *this,hknpBodyId *param_1,int param_2,int param_3)
+hknpBroadPhase::markBodiesAntilag(hknpBroadPhase *this,hknpBodyId *ids,int numIds,int striding)
 
 {
   uint *puVar1;
@@ -30,16 +31,16 @@ hknpBroadPhase::markBodiesAntilag(hknpBroadPhase *this,hknpBodyId *param_1,int p
   uint uVar3;
   ulonglong uVar4;
   
-  if (0 < param_2) {
-    uVar4 = (ulonglong)(uint)param_2;
+  if (0 < numIds) {
+    uVar4 = (ulonglong)(uint)numIds;
     do {
-      uVar3 = param_1->m_serialAndIndex & 0xffffff;
+      uVar3 = ids->m_serialAndIndex & 0xffffff;
       if (*(uint *)&(this->m_antilagBodies).field_0x10 <= uVar3) {
         hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>::
         setSizeAndFill((hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>
                         *)&this->m_antilagBodies,0,uVar3 + 0x20 & 0xffffffe0,0);
       }
-      param_1 = (hknpBodyId *)((longlong)&param_1->m_serialAndIndex + (longlong)param_3);
+      ids = (hknpBodyId *)((longlong)&ids->m_serialAndIndex + (longlong)striding);
       puVar1 = (uint *)(*(longlong *)&this->m_antilagBodies + (ulonglong)(uVar3 >> 5) * 4);
       *puVar1 = *puVar1 | 1 << ((byte)uVar3 & 0x1f);
       auVar2 = vpminud_avx(ZEXT416(this->m_minAntilagBodiesBit),ZEXT416(uVar3));

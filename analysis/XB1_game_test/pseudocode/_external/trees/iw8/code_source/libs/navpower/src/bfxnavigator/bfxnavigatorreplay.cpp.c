@@ -2,31 +2,29 @@
 
 // 142ACEA90  LogNavigatorTune  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorreplay.cpp:76)
 
-void __cdecl bfx::LogNavigatorTune(ReplayLogOut *param_1,NavigatorTune *param_2)
+void __cdecl bfx::LogNavigatorTune(ReplayLogOut *pLog,NavigatorTune *tune)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"NavigatorTune");
-  LogRadiusDat(param_1,&param_2->m_radiusData);
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,"m_planLayer",param_2->m_planLayer,0);
-  LogPathSpec(param_1,&param_2->m_pathSpec);
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"m_bulk",param_2->m_bulk);
-  (**(code **)(param_1->_padding_ + 0x48))
-            (param_1,"m_repulsorBlockageFlags",param_2->m_repulsorBlockageFlags,0);
-  (**(code **)(param_1->_padding_ + 0x48))
-            (param_1,"m_repulsorIdentityFlags",param_2->m_repulsorIdentityFlags,0);
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"DetectionCylinderTune");
-  (**(code **)(param_1->_padding_ + 0x30))
-            (param_1,"m_radius",(param_2->m_detectionCylinderTune).m_radius);
-  (**(code **)(param_1->_padding_ + 0x30))
-            (param_1,"m_height",(param_2->m_detectionCylinderTune).m_height);
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
-  (**(code **)(param_1->_padding_ + 0x38))
-            (param_1,"m_ignoreUpsideDownNeighbors",param_2->m_ignoreUpsideDownNeighbors);
-  (**(code **)(param_1->_padding_ + 0x38))
-            (param_1,"m_clientHandlesVelocityManually",param_2->m_clientHandlesVelocityManually);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"NavigatorTune");
+  LogRadiusDat(pLog,&tune->m_radiusData);
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"m_planLayer",tune->m_planLayer,0);
+  LogPathSpec(pLog,&tune->m_pathSpec);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"m_bulk",tune->m_bulk);
+  (**(code **)(pLog->_padding_ + 0x48))
+            (pLog,"m_repulsorBlockageFlags",tune->m_repulsorBlockageFlags,0);
+  (**(code **)(pLog->_padding_ + 0x48))
+            (pLog,"m_repulsorIdentityFlags",tune->m_repulsorIdentityFlags,0);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"DetectionCylinderTune");
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"m_radius",(tune->m_detectionCylinderTune).m_radius);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"m_height",(tune->m_detectionCylinderTune).m_height);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
+  (**(code **)(pLog->_padding_ + 0x38))
+            (pLog,"m_ignoreUpsideDownNeighbors",tune->m_ignoreUpsideDownNeighbors);
+  (**(code **)(pLog->_padding_ + 0x38))
+            (pLog,"m_clientHandlesVelocityManually",tune->m_clientHandlesVelocityManually);
                     /* WARNING: Could not recover jumptable at 0x000142aceba4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -37,21 +35,21 @@ void __cdecl bfx::LogNavigatorTune(ReplayLogOut *param_1,NavigatorTune *param_2)
 // ptradd PTRSUB 1564a4080 120 1
 
 void __cdecl
-bfx::LogCreateNavigator(SpaceHandle *param_1,uint param_2,Vector3 *param_3,NavigatorTune *param_4)
+bfx::LogCreateNavigator(SpaceHandle *spaceHandle,uint replayID,Vector3 *pos,NavigatorTune *tune)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0,
-                      "CreateNavigator",0);
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"replayID",param_2,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"pos",param_3);
-    LogNavigatorTune(pRVar2,param_4);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0,
+                    "CreateNavigator",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"replayID",replayID,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    LogNavigatorTune(pLog,tune);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -63,7 +61,7 @@ bfx::LogCreateNavigator(SpaceHandle *param_1,uint param_2,Vector3 *param_3,Navig
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogDestroyNavigator(uint param_1)
+void __cdecl bfx::LogDestroyNavigator(uint replayID)
 
 {
   ReplayLogOut *pRVar1;
@@ -72,7 +70,7 @@ void __cdecl bfx::LogDestroyNavigator(uint param_1)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,1,
                       "DestroyNavigator",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -85,18 +83,18 @@ void __cdecl bfx::LogDestroyNavigator(uint param_1)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorSetPos(uint param_1,Vector3 *param_2,AreaHandle *param_3)
+void __cdecl bfx::LogNavigatorSetPos(uint replayID,Vector3 *pos,AreaHandle *area)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,2,
-                      "NavigatorSetPos",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"pos",param_2);
-    LogAreaHandle(pRVar1,param_3);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,2,
+                    "NavigatorSetPos",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"replayID",replayID,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    LogAreaHandle(pLog,area);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -108,7 +106,7 @@ void __cdecl bfx::LogNavigatorSetPos(uint param_1,Vector3 *param_2,AreaHandle *p
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorGetPos(uint param_1)
+void __cdecl bfx::LogNavigatorGetPos(uint replayID)
 
 {
   ReplayLogOut *pRVar1;
@@ -117,7 +115,7 @@ void __cdecl bfx::LogNavigatorGetPos(uint param_1)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,3,
                       "NavigatorGetPos",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -130,7 +128,7 @@ void __cdecl bfx::LogNavigatorGetPos(uint param_1)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorSetVel(uint param_1,Vector3 *param_2)
+void __cdecl bfx::LogNavigatorSetVel(uint replayID,Vector3 *vel)
 
 {
   ReplayLogOut *pRVar1;
@@ -139,8 +137,8 @@ void __cdecl bfx::LogNavigatorSetVel(uint param_1,Vector3 *param_2)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x1d,
                       "NavigatorSetVel",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"vel",param_2);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
+    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"vel",vel);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -152,7 +150,7 @@ void __cdecl bfx::LogNavigatorSetVel(uint param_1,Vector3 *param_2)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorGetVel(uint param_1)
+void __cdecl bfx::LogNavigatorGetVel(uint replayID)
 
 {
   ReplayLogOut *pRVar1;
@@ -161,7 +159,7 @@ void __cdecl bfx::LogNavigatorGetVel(uint param_1)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x1e,
                       "NavigatorGetVel",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -174,7 +172,7 @@ void __cdecl bfx::LogNavigatorGetVel(uint param_1)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorGetArea(uint param_1)
+void __cdecl bfx::LogNavigatorGetArea(uint replayID)
 
 {
   ReplayLogOut *pRVar1;
@@ -183,7 +181,7 @@ void __cdecl bfx::LogNavigatorGetArea(uint param_1)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,4,
                       "NavigatorGetArea",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -196,18 +194,18 @@ void __cdecl bfx::LogNavigatorGetArea(uint param_1)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorSetGoalPos(uint param_1,Vector3 *param_2,AreaHandle *param_3)
+void __cdecl bfx::LogNavigatorSetGoalPos(uint replayID,Vector3 *pos,AreaHandle *area)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,5,
-                      "NavigatorSetGoalPos",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"goalPos",param_2);
-    LogAreaHandle(pRVar1,param_3);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,5,
+                    "NavigatorSetGoalPos",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"replayID",replayID,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"goalPos",pos);
+    LogAreaHandle(pLog,area);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -219,17 +217,17 @@ void __cdecl bfx::LogNavigatorSetGoalPos(uint param_1,Vector3 *param_2,AreaHandl
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorSetTune(uint param_1,NavigatorTune *param_2)
+void __cdecl bfx::LogNavigatorSetTune(uint replayID,NavigatorTune *pTune)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,6,
-                      "NavigatorSetTune",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
-    LogNavigatorTune(pRVar1,param_2);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,6,
+                    "NavigatorSetTune",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"replayID",replayID,0);
+    LogNavigatorTune(pLog,pTune);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -238,17 +236,16 @@ void __cdecl bfx::LogNavigatorSetTune(uint param_1,NavigatorTune *param_2)
 
 // 142ACD7D0  LogCalculateCornersSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorreplay.cpp:217)
 
-void __cdecl bfx::LogCalculateCornersSpec(ReplayLogOut *param_1,CalculateCornersSpec *param_2)
+void __cdecl bfx::LogCalculateCornersSpec(ReplayLogOut *pLog,CalculateCornersSpec *spec)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"CalculateCornersSpec");
-  (**(code **)(param_1->_padding_ + 0x38))
-            (param_1,"m_addCornersAtEveryAreaBoundary",param_2->m_addCornersAtEveryAreaBoundary);
-  (**(code **)(param_1->_padding_ + 0x30))
-            (param_1,"m_pathDistThreshold",param_2->m_pathDistThreshold);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"CalculateCornersSpec");
+  (**(code **)(pLog->_padding_ + 0x38))
+            (pLog,"m_addCornersAtEveryAreaBoundary",spec->m_addCornersAtEveryAreaBoundary);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"m_pathDistThreshold",spec->m_pathDistThreshold);
                     /* WARNING: Could not recover jumptable at 0x000142acd829. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -259,7 +256,7 @@ void __cdecl bfx::LogCalculateCornersSpec(ReplayLogOut *param_1,CalculateCorners
 // ptradd PTRSUB 1564a4080 120 1
 
 void __cdecl
-bfx::LogNavigatorCalculateNextNCorners(uint param_1,CalculateCornersSpec *param_2,int param_3)
+bfx::LogNavigatorCalculateNextNCorners(uint replayID,CalculateCornersSpec *spec,int maxNumCorners)
 
 {
   ReplayLogOut *pRVar1;
@@ -268,14 +265,13 @@ bfx::LogNavigatorCalculateNextNCorners(uint param_1,CalculateCornersSpec *param_
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,7,
                       "NavigatorCalculateNextNCorners",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
     (**(code **)(pRVar1->_padding_ + 0x88))(pRVar1,"CalculateCornersSpec");
     (**(code **)(pRVar1->_padding_ + 0x38))
-              (pRVar1,"m_addCornersAtEveryAreaBoundary",param_2->m_addCornersAtEveryAreaBoundary);
-    (**(code **)(pRVar1->_padding_ + 0x30))
-              (pRVar1,"m_pathDistThreshold",param_2->m_pathDistThreshold);
+              (pRVar1,"m_addCornersAtEveryAreaBoundary",spec->m_addCornersAtEveryAreaBoundary);
+    (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"m_pathDistThreshold",spec->m_pathDistThreshold);
     (**(code **)(pRVar1->_padding_ + 0x90))(pRVar1);
-    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"maxNumCorners",param_3);
+    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"maxNumCorners",maxNumCorners);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -287,7 +283,7 @@ bfx::LogNavigatorCalculateNextNCorners(uint param_1,CalculateCornersSpec *param_
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorCalculatePolylinePath(uint param_1)
+void __cdecl bfx::LogNavigatorCalculatePolylinePath(uint replayID)
 
 {
   ReplayLogOut *pRVar1;
@@ -296,7 +292,7 @@ void __cdecl bfx::LogNavigatorCalculatePolylinePath(uint param_1)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,8,
                       "NavigatorCalculatePolylinePath",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -309,7 +305,7 @@ void __cdecl bfx::LogNavigatorCalculatePolylinePath(uint param_1)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorCalculatePathDistanceToGoal(uint param_1)
+void __cdecl bfx::LogNavigatorCalculatePathDistanceToGoal(uint replayID)
 
 {
   ReplayLogOut *pRVar1;
@@ -318,7 +314,7 @@ void __cdecl bfx::LogNavigatorCalculatePathDistanceToGoal(uint param_1)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,9,
                       "NavigatorCalculatePathDistanceToGoal",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -331,7 +327,7 @@ void __cdecl bfx::LogNavigatorCalculatePathDistanceToGoal(uint param_1)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorGetPosAlongPath(uint param_1,PosAlongPathSpec *param_2)
+void __cdecl bfx::LogNavigatorGetPosAlongPath(uint replayID,PosAlongPathSpec *posAlongPathSpec)
 
 {
   ReplayLogOut *pRVar1;
@@ -340,10 +336,11 @@ void __cdecl bfx::LogNavigatorGetPosAlongPath(uint param_1,PosAlongPathSpec *par
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,10,
                       "NavigatorGetPosAlongPath",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
     (**(code **)(pRVar1->_padding_ + 0x88))(pRVar1,"PosAlongPathSpec");
-    (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"m_distAlongPath",param_2->m_distAlongPath);
-    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"m_stopAtLink",param_2->m_stopAtLink);
+    (**(code **)(pRVar1->_padding_ + 0x30))
+              (pRVar1,"m_distAlongPath",posAlongPathSpec->m_distAlongPath);
+    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"m_stopAtLink",posAlongPathSpec->m_stopAtLink);
     (**(code **)(pRVar1->_padding_ + 0x90))(pRVar1);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
@@ -356,7 +353,7 @@ void __cdecl bfx::LogNavigatorGetPosAlongPath(uint param_1,PosAlongPathSpec *par
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorGetPosInDirection(uint param_1,Vector3 *param_2,float param_3)
+void __cdecl bfx::LogNavigatorGetPosInDirection(uint replayID,Vector3 *direction,float distance)
 
 {
   ReplayLogOut *pRVar1;
@@ -364,14 +361,14 @@ void __cdecl bfx::LogNavigatorGetPosInDirection(uint param_1,Vector3 *param_2,fl
   undefined1 auVar2 [64];
   
   auVar2._4_60_ = in_register_00001284;
-  auVar2._0_4_ = param_3;
+  auVar2._0_4_ = distance;
   auVar2 = ZEXT1664(auVar2._0_16_);
   pRVar1 = ReplayRecorder::OpenLogEvent
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0xb,
                       "NavigatorGetPosInDirection",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"direction",param_2);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
+    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"direction",direction);
     (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"distance",auVar2._0_8_);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
@@ -384,7 +381,7 @@ void __cdecl bfx::LogNavigatorGetPosInDirection(uint param_1,Vector3 *param_2,fl
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorClearCachedData(uint param_1)
+void __cdecl bfx::LogNavigatorClearCachedData(uint replayID)
 
 {
   ReplayLogOut *pRVar1;
@@ -393,7 +390,7 @@ void __cdecl bfx::LogNavigatorClearCachedData(uint param_1)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0xc,
                       "NavigatorClearCachedData",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -408,8 +405,8 @@ void __cdecl bfx::LogNavigatorClearCachedData(uint param_1)
 
 void __cdecl
 bfx::LogCalculateCollisionFreeWedges
-          (uint param_1,float param_2,Vector3 *param_3,int param_4,NavWedgeSpec *param_5,int param_6
-          ,NavWedge *param_7)
+          (uint replayID,float speed,Vector3 *dirOfZeroAngle,int maxNumWedges,NavWedgeSpec *spec,
+          int numFreeWedges,NavWedge *pFreeWedges)
 
 {
   ReplayLogOut *pRVar1;
@@ -418,28 +415,28 @@ bfx::LogCalculateCollisionFreeWedges
   undefined1 auVar3 [64];
   
   lVar2 = 0;
-  auVar3 = ZEXT1664(CONCAT124(in_register_00001244,param_2));
+  auVar3 = ZEXT1664(CONCAT124(in_register_00001244,speed));
   pRVar1 = ReplayRecorder::OpenLogEvent
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0xd,
                       "CalculateCollisionFreeWedges",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
     (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"speed",auVar3._0_8_);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"dirOfZeroAngle",param_3);
-    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"maxNumWedges",param_4);
+    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"dirOfZeroAngle",dirOfZeroAngle);
+    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"maxNumWedges",maxNumWedges);
     (**(code **)(pRVar1->_padding_ + 0x88))(pRVar1,"NavWedgeSpec");
-    (**(code **)(pRVar1->_padding_ + 0x38))
-              (pRVar1,"m_ignoreGoalCampers",param_5->m_ignoreGoalCampers);
+    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"m_ignoreGoalCampers",spec->m_ignoreGoalCampers);
     (**(code **)(pRVar1->_padding_ + 0x90))(pRVar1);
-    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"numFreeWedges",param_6);
-    if (0 < param_6) {
+    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"numFreeWedges",numFreeWedges);
+    if (0 < numFreeWedges) {
       do {
         (**(code **)(pRVar1->_padding_ + 0x88))(pRVar1,"freeWedge");
-        (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"m_startAngle",param_7[lVar2].m_startAngle);
-        (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"m_endAngle",param_7[lVar2].m_endAngle);
+        (**(code **)(pRVar1->_padding_ + 0x30))
+                  (pRVar1,"m_startAngle",pFreeWedges[lVar2].m_startAngle);
+        (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"m_endAngle",pFreeWedges[lVar2].m_endAngle);
         (**(code **)(pRVar1->_padding_ + 0x90))(pRVar1);
         lVar2 = lVar2 + 1;
-      } while (lVar2 < param_6);
+      } while (lVar2 < numFreeWedges);
     }
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
@@ -455,7 +452,7 @@ bfx::LogCalculateCollisionFreeWedges
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::LogNavigatorSetDebugName(uint param_1,char *param_2)
+void __cdecl bfx::LogNavigatorSetDebugName(uint replayID,char *name)
 
 {
   char cVar1;
@@ -470,8 +467,8 @@ void __cdecl bfx::LogNavigatorSetDebugName(uint param_1,char *param_2)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0xe,
                       "NavigatorSetDebugName",0);
   if (pRVar2 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"replayID",param_1,0);
-    if (param_2 == (char *)0x0) {
+    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"replayID",replayID,0);
+    if (name == (char *)0x0) {
       local_res18[0] = (char *)0x0;
     }
     else {
@@ -479,13 +476,13 @@ void __cdecl bfx::LogNavigatorSetDebugName(uint param_1,char *param_2)
       do {
         lVar5 = lVar4;
         lVar4 = lVar5 + 1;
-      } while (param_2[lVar4] != '\0');
+      } while (name[lVar4] != '\0');
       local_res18[0] =
            MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar5 + 2,MEM_STRING);
       pcVar3 = local_res18[0];
       do {
-        cVar1 = *param_2;
-        param_2 = param_2 + 1;
+        cVar1 = *name;
+        name = name + 1;
         *pcVar3 = cVar1;
         pcVar3 = pcVar3 + 1;
       } while (cVar1 != '\0');
@@ -510,7 +507,7 @@ void __cdecl bfx::LogNavigatorSetDebugName(uint param_1,char *param_2)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogNavigatorEnableRepulsor(uint param_1,bool param_2)
+void __cdecl bfx::LogNavigatorEnableRepulsor(uint replayID,bool enable)
 
 {
   ReplayLogOut *pRVar1;
@@ -519,8 +516,8 @@ void __cdecl bfx::LogNavigatorEnableRepulsor(uint param_1,bool param_2)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0xf,
                       "NavigatorEnableRepulsor",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",param_1,0);
-    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",param_2);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"replayID",replayID,0);
+    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",enable);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -529,16 +526,15 @@ void __cdecl bfx::LogNavigatorEnableRepulsor(uint param_1,bool param_2)
 
 // 142ACF250  ReadCalculateCornersSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorreplay.cpp:352)
 
-void __cdecl bfx::ReadCalculateCornersSpec(ReplayLogIn *param_1,CalculateCornersSpec *param_2)
+void __cdecl bfx::ReadCalculateCornersSpec(ReplayLogIn *pLog,CalculateCornersSpec *spec)
 
 {
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"CalculateCornersSpec");
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"m_addCornersAtEveryAreaBoundary",param_2);
-  (**(code **)((longlong)*param_1 + 0x30))
-            (param_1,"m_pathDistThreshold",&param_2->m_pathDistThreshold);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"CalculateCornersSpec");
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"m_addCornersAtEveryAreaBoundary",spec);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_pathDistThreshold",&spec->m_pathDistThreshold);
                     /* WARNING: Could not recover jumptable at 0x000142acf2a7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
@@ -550,7 +546,7 @@ void __cdecl bfx::ReadCalculateCornersSpec(ReplayLogIn *param_1,CalculateCorners
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::expand_cap
-          (Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -561,8 +557,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::expand_cap
   int iVar5;
   
   pPVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pPVar4 = pPVar3;
   if (0 < this->m_size) {
@@ -591,7 +587,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pPVar3;
   return;
 }
@@ -604,7 +600,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::expand_cap
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::expand_cap
-          (Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -615,8 +611,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::expand_cap
   int iVar5;
   
   pPVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pPVar4 = pPVar3;
   if (0 < this->m_size) {
@@ -645,7 +641,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pPVar3;
   return;
 }
@@ -658,7 +654,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::expand_cap
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::expand_cap
-          (Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -669,8 +665,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::expand_cap
   int iVar5;
   
   pPVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pPVar4 = pPVar3;
   if (0 < this->m_size) {
@@ -699,7 +695,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pPVar3;
   return;
 }
@@ -710,7 +706,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::expand_cap
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::CornerData>::expand_cap(Array<bfx::CornerData> *this,int param_1)
+void __thiscall bfx::Array<bfx::CornerData>::expand_cap(Array<bfx::CornerData> *this,int size)
 
 {
   undefined8 uVar1;
@@ -722,7 +718,7 @@ void __thiscall bfx::Array<bfx::CornerData>::expand_cap(Array<bfx::CornerData> *
   undefined8 *puVar6;
   
   pCVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x38,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x38,
                       (uint)(byte)this->m_flags);
   iVar4 = 0;
   if (0 < this->m_size) {
@@ -754,18 +750,18 @@ void __thiscall bfx::Array<bfx::CornerData>::expand_cap(Array<bfx::CornerData> *
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags != 0) {
         MemoryManager::Free(this_00,this->m_data);
-        this->m_cap = param_1;
+        this->m_cap = size;
         this->m_data = pCVar3;
         return;
       }
       (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
-      this->m_cap = param_1;
+      this->m_cap = size;
       this->m_data = pCVar3;
       return;
     }
     this->m_flags = this->m_flags & 0xfffffeff;
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pCVar3;
   return;
 }
@@ -776,7 +772,7 @@ void __thiscall bfx::Array<bfx::CornerData>::expand_cap(Array<bfx::CornerData> *
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::NavWedge>::expand_cap(Array<bfx::NavWedge> *this,int param_1)
+void __thiscall bfx::Array<bfx::NavWedge>::expand_cap(Array<bfx::NavWedge> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -785,8 +781,8 @@ void __thiscall bfx::Array<bfx::NavWedge>::expand_cap(Array<bfx::NavWedge> *this
   int iVar3;
   
   pNVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,(uint)(byte)this->m_flags
+                     );
   iVar3 = 0;
   pNVar2 = pNVar1;
   if (0 < this->m_size) {
@@ -812,7 +808,7 @@ void __thiscall bfx::Array<bfx::NavWedge>::expand_cap(Array<bfx::NavWedge> *this
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pNVar1;
   return;
 }
@@ -820,37 +816,37 @@ void __thiscall bfx::Array<bfx::NavWedge>::expand_cap(Array<bfx::NavWedge> *this
 
 // 142ACEC00  LogPosAlongPathSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorreplay.cpp:363)
 
-void __cdecl bfx::LogPosAlongPathSpec(ReplayLogOut *param_1,PosAlongPathSpec *param_2)
+void __cdecl bfx::LogPosAlongPathSpec(ReplayLogOut *pLog,PosAlongPathSpec *spec)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"PosAlongPathSpec");
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"m_distAlongPath",param_2->m_distAlongPath);
-  (**(code **)(param_1->_padding_ + 0x38))(param_1,"m_stopAtLink",param_2->m_stopAtLink);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"PosAlongPathSpec");
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"m_distAlongPath",spec->m_distAlongPath);
+  (**(code **)(pLog->_padding_ + 0x38))(pLog,"m_stopAtLink",spec->m_stopAtLink);
                     /* WARNING: Could not recover jumptable at 0x000142acec59. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
 
 // 142ACF430  ReadPosAlongPathSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorreplay.cpp:374)
 
-void __cdecl bfx::ReadPosAlongPathSpec(ReplayLogIn *param_1,PosAlongPathSpec *param_2)
+void __cdecl bfx::ReadPosAlongPathSpec(ReplayLogIn *pLog,PosAlongPathSpec *spec)
 
 {
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"PosAlongPathSpec");
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_distAlongPath",param_2);
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"m_stopAtLink",&param_2->m_stopAtLink);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"PosAlongPathSpec");
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_distAlongPath",spec);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"m_stopAtLink",&spec->m_stopAtLink);
                     /* WARNING: Could not recover jumptable at 0x000142acf487. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
 
 // 142AD4570  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::CornerData>::shrink(Array<bfx::CornerData> *this,int param_1)
+void __thiscall bfx::Array<bfx::CornerData>::shrink(Array<bfx::CornerData> *this,int size)
 
 {
   CornerData *pCVar1;
@@ -859,9 +855,9 @@ void __thiscall bfx::Array<bfx::CornerData>::shrink(Array<bfx::CornerData> *this
   longlong lVar4;
   
   iVar2 = this->m_size + -1;
-  if (param_1 <= iVar2) {
+  if (size <= iVar2) {
     lVar4 = (longlong)iVar2 * 0x38;
-    uVar3 = (ulonglong)((iVar2 - param_1) + 1);
+    uVar3 = (ulonglong)((iVar2 - size) + 1);
     do {
       pCVar1 = this->m_data;
       AreaHandle::~AreaHandle
@@ -871,33 +867,33 @@ void __thiscall bfx::Array<bfx::CornerData>::shrink(Array<bfx::CornerData> *this
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142AD4610  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::NavWedge>::shrink(Array<bfx::NavWedge> *this,int param_1)
+void __thiscall bfx::Array<bfx::NavWedge>::shrink(Array<bfx::NavWedge> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142ACEC80  LogRadiusDat  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorreplay.cpp:385)
 
-void __cdecl bfx::LogRadiusDat(ReplayLogOut *param_1,RadiusData *param_2)
+void __cdecl bfx::LogRadiusDat(ReplayLogOut *pLog,RadiusData *radiusData)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"RadiusData");
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"m_radius",param_2->m_radius);
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"m_outerCushion",param_2->m_outerCushion);
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"m_innerCushion",param_2->m_innerCushion);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"RadiusData");
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"m_radius",radiusData->m_radius);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"m_outerCushion",radiusData->m_outerCushion);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"m_innerCushion",radiusData->m_innerCushion);
                     /* WARNING: Could not recover jumptable at 0x000142acecee. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -907,23 +903,23 @@ void __cdecl bfx::LogRadiusDat(ReplayLogOut *param_1,RadiusData *param_2)
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::erase
           (Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_> *this,
-          Pair<unsigned_int,bfx::LinkReservation_*> *param_1)
+          Pair<unsigned_int,bfx::LinkReservation_*> *ptr)
 
 {
   undefined4 uVar1;
   ulonglong uVar2;
   Pair<unsigned_int,bfx::LinkReservation_*> *pPVar3;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    uVar2 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1))
-             >> 3 & 0xfffffffffffffffe) + 2 & 0x1ffffffffffffffe;
-    pPVar3 = param_1 + 1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    uVar2 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr)) >> 3
+            & 0xfffffffffffffffe) + 2 & 0x1ffffffffffffffe;
+    pPVar3 = ptr + 1;
     for (; uVar2 != 0; uVar2 = uVar2 - 1) {
       uVar1 = *(undefined4 *)&pPVar3->field_0x4;
-      param_1->m_first = pPVar3->m_first;
-      *(undefined4 *)&param_1->field_0x4 = uVar1;
+      ptr->m_first = pPVar3->m_first;
+      *(undefined4 *)&ptr->field_0x4 = uVar1;
       pPVar3 = (Pair<unsigned_int,bfx::LinkReservation_*> *)&pPVar3->m_second;
-      param_1 = (Pair<unsigned_int,bfx::LinkReservation_*> *)&param_1->m_second;
+      ptr = (Pair<unsigned_int,bfx::LinkReservation_*> *)&ptr->m_second;
     }
     this->m_size = this->m_size + -1;
     return;
@@ -938,23 +934,23 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::erase
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::erase
           (Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_> *this,
-          Pair<unsigned_int,bfx::Navigator_*> *param_1)
+          Pair<unsigned_int,bfx::Navigator_*> *ptr)
 
 {
   undefined4 uVar1;
   ulonglong uVar2;
   Pair<unsigned_int,bfx::Navigator_*> *pPVar3;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    uVar2 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1))
-             >> 3 & 0xfffffffffffffffe) + 2 & 0x1ffffffffffffffe;
-    pPVar3 = param_1 + 1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    uVar2 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr)) >> 3
+            & 0xfffffffffffffffe) + 2 & 0x1ffffffffffffffe;
+    pPVar3 = ptr + 1;
     for (; uVar2 != 0; uVar2 = uVar2 - 1) {
       uVar1 = *(undefined4 *)&pPVar3->field_0x4;
-      param_1->m_first = pPVar3->m_first;
-      *(undefined4 *)&param_1->field_0x4 = uVar1;
+      ptr->m_first = pPVar3->m_first;
+      *(undefined4 *)&ptr->field_0x4 = uVar1;
       pPVar3 = (Pair<unsigned_int,bfx::Navigator_*> *)&pPVar3->m_second;
-      param_1 = (Pair<unsigned_int,bfx::Navigator_*> *)&param_1->m_second;
+      ptr = (Pair<unsigned_int,bfx::Navigator_*> *)&ptr->m_second;
     }
     this->m_size = this->m_size + -1;
     return;
@@ -969,23 +965,23 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::erase
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::erase
           (Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_> *this,
-          Pair<unsigned_int,bfx::Repulsor_*> *param_1)
+          Pair<unsigned_int,bfx::Repulsor_*> *ptr)
 
 {
   undefined4 uVar1;
   ulonglong uVar2;
   Pair<unsigned_int,bfx::Repulsor_*> *pPVar3;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    uVar2 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1))
-             >> 3 & 0xfffffffffffffffe) + 2 & 0x1ffffffffffffffe;
-    pPVar3 = param_1 + 1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    uVar2 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr)) >> 3
+            & 0xfffffffffffffffe) + 2 & 0x1ffffffffffffffe;
+    pPVar3 = ptr + 1;
     for (; uVar2 != 0; uVar2 = uVar2 - 1) {
       uVar1 = *(undefined4 *)&pPVar3->field_0x4;
-      param_1->m_first = pPVar3->m_first;
-      *(undefined4 *)&param_1->field_0x4 = uVar1;
+      ptr->m_first = pPVar3->m_first;
+      *(undefined4 *)&ptr->field_0x4 = uVar1;
       pPVar3 = (Pair<unsigned_int,bfx::Repulsor_*> *)&pPVar3->m_second;
-      param_1 = (Pair<unsigned_int,bfx::Repulsor_*> *)&param_1->m_second;
+      ptr = (Pair<unsigned_int,bfx::Repulsor_*> *)&ptr->m_second;
     }
     this->m_size = this->m_size + -1;
     return;
@@ -997,16 +993,16 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::erase
 
 // 142ACF4B0  ReadRadiusDat  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorreplay.cpp:397)
 
-void __cdecl bfx::ReadRadiusDat(ReplayLogIn *param_1,RadiusData *param_2)
+void __cdecl bfx::ReadRadiusDat(ReplayLogIn *pLog,RadiusData *radiusData)
 
 {
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"RadiusData");
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_radius",param_2);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_outerCushion",&param_2->m_outerCushion);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_innerCushion",&param_2->m_innerCushion);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"RadiusData");
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_radius",radiusData);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_outerCushion",&radiusData->m_outerCushion);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_innerCushion",&radiusData->m_innerCushion);
                     /* WARNING: Could not recover jumptable at 0x000142acf51b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
@@ -1018,26 +1014,26 @@ void __cdecl bfx::ReadRadiusDat(ReplayLogIn *param_1,RadiusData *param_2)
 
 void __cdecl
 bfx::LogCreateRepulsor
-          (SpaceHandle *param_1,uint param_2,Vector3 *param_3,Vector3 *param_4,RadiusData *param_5,
-          int param_6,float param_7,uint param_8)
+          (SpaceHandle *spaceHandle,uint repulsorID,Vector3 *pos,Vector3 *vel,RadiusData *radiusData
+          ,int type,float multiplier,uint identityFlags)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x10,
-                      "CreateRepulsor",0);
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"repulsorID",param_2,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"pos",param_3);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"vel",param_4);
-    LogRadiusDat(pRVar2,param_5);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"type",param_6,0);
-    (**(code **)(pRVar2->_padding_ + 0x30))(pRVar2,"multiplier",param_7);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"identityFlags",param_8,0);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x10,
+                    "CreateRepulsor",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"repulsorID",repulsorID,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"vel",vel);
+    LogRadiusDat(pLog,radiusData);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"type",type,0);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"multiplier",multiplier);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"identityFlags",identityFlags,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -1049,7 +1045,7 @@ bfx::LogCreateRepulsor
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogDestroyRepulsor(uint param_1)
+void __cdecl bfx::LogDestroyRepulsor(uint repulsorID)
 
 {
   ReplayLogOut *pRVar1;
@@ -1058,7 +1054,7 @@ void __cdecl bfx::LogDestroyRepulsor(uint param_1)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x11,
                       "DestroyRepulsor",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",repulsorID,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -1071,7 +1067,7 @@ void __cdecl bfx::LogDestroyRepulsor(uint param_1)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogRepulsorSetPos(uint param_1,Vector3 *param_2)
+void __cdecl bfx::LogRepulsorSetPos(uint repulsorID,Vector3 *pos)
 
 {
   ReplayLogOut *pRVar1;
@@ -1080,8 +1076,8 @@ void __cdecl bfx::LogRepulsorSetPos(uint param_1,Vector3 *param_2)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x12,
                       "RepulsorSetPos",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",param_1,0);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"pos",param_2);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",repulsorID,0);
+    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"pos",pos);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -1204,7 +1200,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::clear
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogRepulsorSetVel(uint param_1,Vector3 *param_2)
+void __cdecl bfx::LogRepulsorSetVel(uint repulsorID,Vector3 *vel)
 
 {
   ReplayLogOut *pRVar1;
@@ -1213,8 +1209,8 @@ void __cdecl bfx::LogRepulsorSetVel(uint param_1,Vector3 *param_2)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x13,
                       "RepulsorSetVel",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",param_1,0);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"vel",param_2);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",repulsorID,0);
+    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"vel",vel);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -1294,17 +1290,17 @@ void __thiscall bfx::Array<bfx::NavWedge>::~Array<bfx::NavWedge>(Array<bfx::NavW
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogRepulsorSetRadiusDat(uint param_1,RadiusData *param_2)
+void __cdecl bfx::LogRepulsorSetRadiusDat(uint repulsorID,RadiusData *radiusData)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x14,
-                      "RepulsorSetRadiusDat",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",param_1,0);
-    LogRadiusDat(pRVar1,param_2);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x14,
+                    "RepulsorSetRadiusDat",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"repulsorID",repulsorID,0);
+    LogRadiusDat(pLog,radiusData);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -1316,19 +1312,19 @@ void __cdecl bfx::LogRepulsorSetRadiusDat(uint param_1,RadiusData *param_2)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogRepulsorSetBulk(uint param_1,float param_2)
+void __cdecl bfx::LogRepulsorSetBulk(uint repulsorID,float bulk)
 
 {
   ReplayLogOut *pRVar1;
   undefined1 in_register_00001244 [12];
   undefined1 auVar2 [64];
   
-  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,param_2));
+  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,bulk));
   pRVar1 = ReplayRecorder::OpenLogEvent
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x15,
                       "RepulsorSetBulk",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",repulsorID,0);
     (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"bulk",auVar2._0_8_);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
@@ -1341,7 +1337,7 @@ void __cdecl bfx::LogRepulsorSetBulk(uint param_1,float param_2)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogRepulsorSetRepulsorType(uint param_1,int param_2)
+void __cdecl bfx::LogRepulsorSetRepulsorType(uint repulsorID,int repulsorType)
 
 {
   ReplayLogOut *pRVar1;
@@ -1350,8 +1346,8 @@ void __cdecl bfx::LogRepulsorSetRepulsorType(uint param_1,int param_2)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x16,
                       "RepulsorSetRepulsorType",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",param_1,0);
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorType",param_2,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",repulsorID,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorType",repulsorType,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -1363,19 +1359,19 @@ void __cdecl bfx::LogRepulsorSetRepulsorType(uint param_1,int param_2)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogRepulsorSetMultiplier(uint param_1,float param_2)
+void __cdecl bfx::LogRepulsorSetMultiplier(uint repulsorID,float multiplier)
 
 {
   ReplayLogOut *pRVar1;
   undefined1 in_register_00001244 [12];
   undefined1 auVar2 [64];
   
-  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,param_2));
+  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,multiplier));
   pRVar1 = ReplayRecorder::OpenLogEvent
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x17,
                       "RepulsorSetMultiplier",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",repulsorID,0);
     (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"multiplier",auVar2._0_8_);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
@@ -1388,7 +1384,7 @@ void __cdecl bfx::LogRepulsorSetMultiplier(uint param_1,float param_2)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogRepulsorSetIdentityFlags(uint param_1,uint param_2)
+void __cdecl bfx::LogRepulsorSetIdentityFlags(uint repulsorID,uint blockageFlags)
 
 {
   ReplayLogOut *pRVar1;
@@ -1397,8 +1393,8 @@ void __cdecl bfx::LogRepulsorSetIdentityFlags(uint param_1,uint param_2)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x18,
                       "RepulsorSetIdentityFlags",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",param_1,0);
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"identityFlags",param_2,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"repulsorID",repulsorID,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"identityFlags",blockageFlags,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -1410,7 +1406,7 @@ void __cdecl bfx::LogRepulsorSetIdentityFlags(uint param_1,uint param_2)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogCreateLinkReservation(uint param_1,uint param_2)
+void __cdecl bfx::LogCreateLinkReservation(uint linkID,uint linkReservationID)
 
 {
   ReplayLogOut *pRVar1;
@@ -1419,8 +1415,8 @@ void __cdecl bfx::LogCreateLinkReservation(uint param_1,uint param_2)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x19,
                       "CreateLinkReservation",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkID",param_1,0);
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkReservationID",param_2,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkID",linkID,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkReservationID",linkReservationID,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -1432,7 +1428,7 @@ void __cdecl bfx::LogCreateLinkReservation(uint param_1,uint param_2)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogDestroyLinkReservation(uint param_1)
+void __cdecl bfx::LogDestroyLinkReservation(uint linkReservationID)
 
 {
   ReplayLogOut *pRVar1;
@@ -1441,7 +1437,7 @@ void __cdecl bfx::LogDestroyLinkReservation(uint param_1)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x1a,
                       "DestroyLinkReservation",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkReservationID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkReservationID",linkReservationID,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -1454,7 +1450,7 @@ void __cdecl bfx::LogDestroyLinkReservation(uint param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::CornerData>::resize(Array<bfx::CornerData> *this,int param_1)
+void __thiscall bfx::Array<bfx::CornerData>::resize(Array<bfx::CornerData> *this,int size)
 
 {
   undefined8 uVar1;
@@ -1470,15 +1466,15 @@ void __thiscall bfx::Array<bfx::CornerData>::resize(Array<bfx::CornerData> *this
   longlong lVar10;
   
   iVar3 = this->m_size;
-  lVar10 = (longlong)param_1;
-  if (param_1 <= iVar3) {
-    if (param_1 < iVar3) {
-      shrink(this,param_1);
+  lVar10 = (longlong)size;
+  if (size <= iVar3) {
+    if (size < iVar3) {
+      shrink(this,size);
     }
     return;
   }
   iVar7 = 0;
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pCVar4 = MemoryManager::MallocWrapper
                        (g_pCurInstance->m_pMemoryManager,lVar10 * 0x38,(uint)(byte)this->m_flags);
     if (0 < this->m_size) {
@@ -1523,7 +1519,7 @@ void __thiscall bfx::Array<bfx::CornerData>::resize(Array<bfx::CornerData> *this
     }
     iVar3 = this->m_size;
     this->m_data = pCVar4;
-    this->m_cap = param_1;
+    this->m_cap = size;
   }
   lVar5 = (longlong)iVar3;
   if (lVar5 < lVar10) {
@@ -1544,7 +1540,7 @@ void __thiscall bfx::Array<bfx::CornerData>::resize(Array<bfx::CornerData> *this
       lVar10 = lVar10 + -1;
     } while (lVar10 != 0);
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1554,7 +1550,7 @@ void __thiscall bfx::Array<bfx::CornerData>::resize(Array<bfx::CornerData> *this
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::NavWedge>::resize(Array<bfx::NavWedge> *this,int param_1)
+void __thiscall bfx::Array<bfx::NavWedge>::resize(Array<bfx::NavWedge> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1566,10 +1562,10 @@ void __thiscall bfx::Array<bfx::NavWedge>::resize(Array<bfx::NavWedge> *this,int
   int iVar6;
   
   iVar1 = this->m_size;
-  lVar5 = (longlong)param_1;
-  if (iVar1 < param_1) {
+  lVar5 = (longlong)size;
+  if (iVar1 < size) {
     iVar6 = 0;
-    if (this->m_cap < param_1) {
+    if (this->m_cap < size) {
       pNVar2 = MemoryManager::MallocWrapper
                          (g_pCurInstance->m_pMemoryManager,lVar5 * 8,(uint)(byte)this->m_flags);
       pNVar4 = pNVar2;
@@ -1598,7 +1594,7 @@ void __thiscall bfx::Array<bfx::NavWedge>::resize(Array<bfx::NavWedge> *this,int
       }
       iVar1 = this->m_size;
       this->m_data = pNVar2;
-      this->m_cap = param_1;
+      this->m_cap = size;
     }
     lVar3 = (longlong)iVar1;
     if (lVar3 < lVar5) {
@@ -1640,15 +1636,15 @@ void __thiscall bfx::Array<bfx::NavWedge>::resize(Array<bfx::NavWedge> *this,int
           }
           lVar3 = lVar3 + 1;
         } while (lVar3 < lVar5);
-        this->m_size = param_1;
+        this->m_size = size;
         return;
       }
     }
   }
-  else if (iVar1 <= param_1) {
+  else if (iVar1 <= size) {
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1658,7 +1654,7 @@ void __thiscall bfx::Array<bfx::NavWedge>::resize(Array<bfx::NavWedge> *this,int
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogEnableConstraintSolver(bool param_1)
+void __cdecl bfx::LogEnableConstraintSolver(bool enable)
 
 {
   ReplayLogOut *pRVar1;
@@ -1667,7 +1663,7 @@ void __cdecl bfx::LogEnableConstraintSolver(bool param_1)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x1b,
                       "NavigatorEnableConstraintSolverGlobal",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",param_1);
+    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",enable);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -1680,7 +1676,7 @@ void __cdecl bfx::LogEnableConstraintSolver(bool param_1)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogEnableConstraintSolver(SpaceHandle *param_1,bool param_2)
+void __cdecl bfx::LogEnableConstraintSolver(SpaceHandle *space,bool enable)
 
 {
   uint uVar1;
@@ -1690,9 +1686,9 @@ void __cdecl bfx::LogEnableConstraintSolver(SpaceHandle *param_1,bool param_2)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_NAVIGATOR,0x1c,
                       "NavigatorEnableConstraintSolverSpaceHandle",0);
   if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
+    uVar1 = GetSpaceID(space);
     (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x38))(pRVar2,"enable",param_2);
+    (**(code **)(pRVar2->_padding_ + 0x38))(pRVar2,"enable",enable);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -1704,7 +1700,7 @@ void __cdecl bfx::LogEnableConstraintSolver(SpaceHandle *param_1,bool param_2)
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::push_back
           (Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_> *this,
-          Pair<unsigned_int,bfx::LinkReservation_*> *param_1)
+          Pair<unsigned_int,bfx::LinkReservation_*> *val)
 
 {
   int iVar1;
@@ -1712,18 +1708,18 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::push_back
   uint uVar3;
   undefined4 uVar4;
   Pair<unsigned_int,bfx::LinkReservation_*> *pPVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    uVar3 = param_1->m_first;
-    uVar4 = *(undefined4 *)&param_1->field_0x4;
-    pLVar2 = param_1->m_second;
-    iVar6 = iVar1 * 2;
+    uVar3 = val->m_first;
+    uVar4 = *(undefined4 *)&val->field_0x4;
+    pLVar2 = val->m_second;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (Pair<unsigned_int,bfx::LinkReservation_*> *)0x0) {
       pPVar5->m_first = uVar3;
@@ -1736,9 +1732,9 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::push_back
   else {
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (Pair<unsigned_int,bfx::LinkReservation_*> *)0x0) {
-      uVar4 = *(undefined4 *)&param_1->field_0x4;
-      pLVar2 = param_1->m_second;
-      pPVar5->m_first = param_1->m_first;
+      uVar4 = *(undefined4 *)&val->field_0x4;
+      pLVar2 = val->m_second;
+      pPVar5->m_first = val->m_first;
       *(undefined4 *)&pPVar5->field_0x4 = uVar4;
       pPVar5->m_second = pLVar2;
     }
@@ -1753,7 +1749,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::push_back
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::push_back
           (Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_> *this,
-          Pair<unsigned_int,bfx::Navigator_*> *param_1)
+          Pair<unsigned_int,bfx::Navigator_*> *val)
 
 {
   int iVar1;
@@ -1761,18 +1757,18 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::push_back
   uint uVar3;
   undefined4 uVar4;
   Pair<unsigned_int,bfx::Navigator_*> *pPVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    uVar3 = param_1->m_first;
-    uVar4 = *(undefined4 *)&param_1->field_0x4;
-    pNVar2 = param_1->m_second;
-    iVar6 = iVar1 * 2;
+    uVar3 = val->m_first;
+    uVar4 = *(undefined4 *)&val->field_0x4;
+    pNVar2 = val->m_second;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (Pair<unsigned_int,bfx::Navigator_*> *)0x0) {
       pPVar5->m_first = uVar3;
@@ -1785,9 +1781,9 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::push_back
   else {
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (Pair<unsigned_int,bfx::Navigator_*> *)0x0) {
-      uVar4 = *(undefined4 *)&param_1->field_0x4;
-      pNVar2 = param_1->m_second;
-      pPVar5->m_first = param_1->m_first;
+      uVar4 = *(undefined4 *)&val->field_0x4;
+      pNVar2 = val->m_second;
+      pPVar5->m_first = val->m_first;
       *(undefined4 *)&pPVar5->field_0x4 = uVar4;
       pPVar5->m_second = pNVar2;
     }
@@ -1802,7 +1798,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::push_back
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::push_back
           (Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_> *this,
-          Pair<unsigned_int,bfx::Repulsor_*> *param_1)
+          Pair<unsigned_int,bfx::Repulsor_*> *val)
 
 {
   int iVar1;
@@ -1810,18 +1806,18 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::push_back
   uint uVar3;
   undefined4 uVar4;
   Pair<unsigned_int,bfx::Repulsor_*> *pPVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    uVar3 = param_1->m_first;
-    uVar4 = *(undefined4 *)&param_1->field_0x4;
-    pRVar2 = param_1->m_second;
-    iVar6 = iVar1 * 2;
+    uVar3 = val->m_first;
+    uVar4 = *(undefined4 *)&val->field_0x4;
+    pRVar2 = val->m_second;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (Pair<unsigned_int,bfx::Repulsor_*> *)0x0) {
       pPVar5->m_first = uVar3;
@@ -1834,9 +1830,9 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::push_back
   else {
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (Pair<unsigned_int,bfx::Repulsor_*> *)0x0) {
-      uVar4 = *(undefined4 *)&param_1->field_0x4;
-      pRVar2 = param_1->m_second;
-      pPVar5->m_first = param_1->m_first;
+      uVar4 = *(undefined4 *)&val->field_0x4;
+      pRVar2 = val->m_second;
+      pPVar5->m_first = val->m_first;
       *(undefined4 *)&pPVar5->field_0x4 = uVar4;
       pPVar5->m_second = pRVar2;
     }
@@ -1848,30 +1844,29 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::push_back
 
 // 142ACF2D0  ReadNavigatorTune  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorreplay.cpp:575)
 
-void __cdecl bfx::ReadNavigatorTune(ReplayLogIn *param_1,NavigatorTune *param_2)
+void __cdecl bfx::ReadNavigatorTune(ReplayLogIn *pLog,NavigatorTune *tune)
 
 {
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"NavigatorTune");
-  ReadRadiusDat(param_1,&param_2->m_radiusData);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"m_planLayer",&param_2->m_planLayer,0);
-  ReadPathSpec(param_1,&param_2->m_pathSpec);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_bulk",&param_2->m_bulk);
-  (**(code **)((longlong)*param_1 + 0x48))
-            (param_1,"m_repulsorBlockageFlags",&param_2->m_repulsorBlockageFlags,0);
-  (**(code **)((longlong)*param_1 + 0x48))
-            (param_1,"m_repulsorIdentityFlags",&param_2->m_repulsorIdentityFlags,0);
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"DetectionCylinderTune");
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_radius",&param_2->m_detectionCylinderTune);
-  (**(code **)((longlong)*param_1 + 0x30))
-            (param_1,"m_height",&(param_2->m_detectionCylinderTune).m_height);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  (**(code **)((longlong)*param_1 + 0x38))
-            (param_1,"m_ignoreUpsideDownNeighbors",&param_2->m_ignoreUpsideDownNeighbors);
-  (**(code **)((longlong)*param_1 + 0x38))
-            (param_1,"m_clientHandlesVelocityManually",&param_2->m_clientHandlesVelocityManually);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"NavigatorTune");
+  ReadRadiusDat(pLog,&tune->m_radiusData);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"m_planLayer",&tune->m_planLayer,0);
+  ReadPathSpec(pLog,&tune->m_pathSpec);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_bulk",&tune->m_bulk);
+  (**(code **)((longlong)*pLog + 0x48))
+            (pLog,"m_repulsorBlockageFlags",&tune->m_repulsorBlockageFlags,0);
+  (**(code **)((longlong)*pLog + 0x48))
+            (pLog,"m_repulsorIdentityFlags",&tune->m_repulsorIdentityFlags,0);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"DetectionCylinderTune");
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_radius",&tune->m_detectionCylinderTune);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_height",&(tune->m_detectionCylinderTune).m_height);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  (**(code **)((longlong)*pLog + 0x38))
+            (pLog,"m_ignoreUpsideDownNeighbors",&tune->m_ignoreUpsideDownNeighbors);
+  (**(code **)((longlong)*pLog + 0x38))
+            (pLog,"m_clientHandlesVelocityManually",&tune->m_clientHandlesVelocityManually);
                     /* WARNING: Could not recover jumptable at 0x000142acf3df. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
@@ -1880,58 +1875,58 @@ void __cdecl bfx::ReadNavigatorTune(ReplayLogIn *param_1,NavigatorTune *param_2)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayCreateNavigator(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCreateNavigator(ReplayLogIn *pLog)
 
 {
   InstanceComponent *pIVar1;
   int iVar2;
-  SpaceHandle *pSVar3;
-  MemoryManager *pMVar4;
-  CustomAllocator **ppCVar5;
+  SpaceHandle *space;
+  MemoryManager *pMVar3;
+  CustomAllocator **ppCVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
   int local_res8 [2];
   uint local_res10 [2];
   undefined4 uStack_a4;
   Vector3 local_98;
   NavigatorTune local_88;
   
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res10,0);
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_98);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_98);
   NavigatorTune::NavigatorTune(&local_88);
-  ReadNavigatorTune(param_1,&local_88);
-  pSVar3 = GetSpace(local_res10[0]);
-  pMVar4 = (MemoryManager *)CreateNavigator(pSVar3,&local_98,&local_88);
+  ReadNavigatorTune(pLog,&local_88);
+  space = GetSpace(local_res10[0]);
+  pMVar3 = (MemoryManager *)CreateNavigator(space,&local_98,&local_88);
   iVar2 = local_res8[0];
-  iVar6 = 0;
+  iVar5 = 0;
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
-  iVar7 = (int)pIVar1[5]._padding_;
-  if (0 < iVar7) {
+  iVar6 = (int)pIVar1[5]._padding_;
+  if (0 < iVar6) {
     do {
-      if (*(int *)(&(pIVar1[4].m_pInstance)->m_pInternalAllocator + (longlong)iVar6 * 2) ==
+      if (*(int *)(&(pIVar1[4].m_pInstance)->m_pInternalAllocator + (longlong)iVar5 * 2) ==
           local_res8[0]) {
-        (&(pIVar1[4].m_pInstance)->m_pMemoryManager)[(longlong)iVar6 * 2] = pMVar4;
+        (&(pIVar1[4].m_pInstance)->m_pMemoryManager)[(longlong)iVar5 * 2] = pMVar3;
         return true;
       }
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < iVar7);
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < iVar6);
   }
-  iVar6 = *(int *)((longlong)&pIVar1[5]._padding_ + 4);
-  if (iVar6 == iVar7) {
-    iVar7 = iVar6 * 2;
-    if (iVar6 == 0) {
-      iVar7 = 1;
+  iVar5 = *(int *)((longlong)&pIVar1[5]._padding_ + 4);
+  if (iVar5 == iVar6) {
+    iVar6 = iVar5 * 2;
+    if (iVar5 == 0) {
+      iVar6 = 1;
     }
     Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::expand_cap
-              ((Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_> *)&pIVar1[4].m_pInstance,iVar7);
-    iVar7 = (int)pIVar1[5]._padding_;
+              ((Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_> *)&pIVar1[4].m_pInstance,iVar6);
+    iVar6 = (int)pIVar1[5]._padding_;
   }
-  ppCVar5 = &(pIVar1[4].m_pInstance)->m_pInternalAllocator + (longlong)iVar7 * 2;
-  if (ppCVar5 != (CustomAllocator **)0x0) {
-    *ppCVar5 = (CustomAllocator *)CONCAT44(uStack_a4,iVar2);
-    ppCVar5[1] = (CustomAllocator *)pMVar4;
+  ppCVar4 = &(pIVar1[4].m_pInstance)->m_pInternalAllocator + (longlong)iVar6 * 2;
+  if (ppCVar4 != (CustomAllocator **)0x0) {
+    *ppCVar4 = (CustomAllocator *)CONCAT44(uStack_a4,iVar2);
+    ppCVar4[1] = (CustomAllocator *)pMVar3;
   }
   *(int *)&pIVar1[5]._padding_ = (int)pIVar1[5]._padding_ + 1;
   return true;
@@ -1943,66 +1938,66 @@ bool __cdecl bfx::ReplayCreateNavigator(ReplayLogIn *param_1)
 // ptradd PTRSUB 1564a4080 24 1
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayDestroyNavigator(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayDestroyNavigator(ReplayLogIn *pLog)
 
 {
   InstanceComponent *pIVar1;
   SystemInstance *pSVar2;
   int iVar3;
   MemoryManager *pMVar4;
-  MemoryManager *pMVar5;
-  ulonglong uVar6;
-  int iVar7;
-  ComponentManager **ppCVar8;
-  MemoryManager *pMVar9;
-  MemoryManager **ppMVar10;
+  MemoryManager *pNavigator;
+  ulonglong uVar5;
+  int iVar6;
+  ComponentManager **ppCVar7;
+  MemoryManager *pMVar8;
+  MemoryManager **ppMVar9;
   int local_res8 [2];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
-  pMVar9 = (MemoryManager *)0x0;
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
+  pMVar8 = (MemoryManager *)0x0;
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
-  iVar7 = (int)pIVar1[5]._padding_;
-  pMVar5 = pMVar9;
-  if (0 < iVar7) {
+  iVar6 = (int)pIVar1[5]._padding_;
+  pNavigator = pMVar8;
+  if (0 < iVar6) {
     pSVar2 = pIVar1[4].m_pInstance;
-    pMVar4 = pMVar9;
+    pMVar4 = pMVar8;
     do {
       iVar3 = (int)pMVar4;
       if (*(int *)(&pSVar2->m_pInternalAllocator + (longlong)iVar3 * 2) == local_res8[0]) {
-        pMVar5 = (&pSVar2->m_pMemoryManager)[(longlong)iVar3 * 2];
+        pNavigator = (&pSVar2->m_pMemoryManager)[(longlong)iVar3 * 2];
         break;
       }
       pMVar4 = (MemoryManager *)(ulonglong)(iVar3 + 1U);
-    } while ((int)(iVar3 + 1U) < iVar7);
+    } while ((int)(iVar3 + 1U) < iVar6);
   }
-  DestroyNavigator((Navigator *)pMVar5);
+  DestroyNavigator((Navigator *)pNavigator);
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
-  iVar7 = (int)pIVar1[5]._padding_;
-  if (0 < iVar7) {
+  iVar6 = (int)pIVar1[5]._padding_;
+  if (0 < iVar6) {
     pSVar2 = pIVar1[4].m_pInstance;
     while( true ) {
-      iVar3 = (int)pMVar9;
-      ppMVar10 = (MemoryManager **)(&pSVar2->m_pInternalAllocator + (longlong)iVar3 * 2);
+      iVar3 = (int)pMVar8;
+      ppMVar9 = (MemoryManager **)(&pSVar2->m_pInternalAllocator + (longlong)iVar3 * 2);
       if (*(int *)(&pSVar2->m_pInternalAllocator + (longlong)iVar3 * 2) == local_res8[0]) break;
-      pMVar9 = (MemoryManager *)(ulonglong)(iVar3 + 1U);
-      if (iVar7 <= (int)(iVar3 + 1U)) {
+      pMVar8 = (MemoryManager *)(ulonglong)(iVar3 + 1U);
+      if (iVar6 <= (int)(iVar3 + 1U)) {
         return true;
       }
     }
-    if (ppMVar10 < &pSVar2->m_pInternalAllocator + (longlong)(iVar7 + -1) * 2) {
-      uVar6 = ((ulonglong)
-               ((longlong)(&pSVar2->m_pInternalAllocator + (longlong)(iVar7 + -1) * 2) +
-               (-1 - (longlong)ppMVar10)) >> 3 & 0xfffffffffffffffe) + 2 & 0x1ffffffffffffffe;
-      ppCVar8 = (ComponentManager **)(ppMVar10 + 2);
-      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
-        *ppMVar10 = (MemoryManager *)*ppCVar8;
-        ppCVar8 = ppCVar8 + 1;
-        ppMVar10 = ppMVar10 + 1;
+    if (ppMVar9 < &pSVar2->m_pInternalAllocator + (longlong)(iVar6 + -1) * 2) {
+      uVar5 = ((ulonglong)
+               ((longlong)(&pSVar2->m_pInternalAllocator + (longlong)(iVar6 + -1) * 2) +
+               (-1 - (longlong)ppMVar9)) >> 3 & 0xfffffffffffffffe) + 2 & 0x1ffffffffffffffe;
+      ppCVar7 = (ComponentManager **)(ppMVar9 + 2);
+      for (; uVar5 != 0; uVar5 = uVar5 - 1) {
+        *ppMVar9 = (MemoryManager *)*ppCVar7;
+        ppCVar7 = ppCVar7 + 1;
+        ppMVar9 = ppMVar9 + 1;
       }
-      iVar7 = (int)pIVar1[5]._padding_;
+      iVar6 = (int)pIVar1[5]._padding_;
     }
-    *(int *)&pIVar1[5]._padding_ = iVar7 + -1;
+    *(int *)&pIVar1[5]._padding_ = iVar6 + -1;
   }
   return true;
 }
@@ -2012,7 +2007,7 @@ bool __cdecl bfx::ReplayDestroyNavigator(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorGetPos(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorGetPos(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2024,7 +2019,7 @@ bool __cdecl bfx::ReplayNavigatorGetPos(ReplayLogIn *param_1)
   Vector3 local_18 [2];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
   this = (MemoryManager *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = (int)pIVar2[5]._padding_;
@@ -2050,7 +2045,7 @@ bool __cdecl bfx::ReplayNavigatorGetPos(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorGetVel(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorGetVel(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2062,7 +2057,7 @@ bool __cdecl bfx::ReplayNavigatorGetVel(ReplayLogIn *param_1)
   Vector3 local_18 [2];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
   this = (MemoryManager *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = (int)pIVar2[5]._padding_;
@@ -2088,7 +2083,7 @@ bool __cdecl bfx::ReplayNavigatorGetVel(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorGetArea(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorGetArea(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2100,7 +2095,7 @@ bool __cdecl bfx::ReplayNavigatorGetArea(ReplayLogIn *param_1)
   Vector3 local_18 [2];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
   this = (MemoryManager *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = (int)pIVar2[5]._padding_;
@@ -2126,7 +2121,7 @@ bool __cdecl bfx::ReplayNavigatorGetArea(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorSetPos(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorSetPos(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2140,10 +2135,10 @@ bool __cdecl bfx::ReplayNavigatorSetPos(ReplayLogIn *param_1)
   AreaHandle local_18;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_28);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_28);
   AreaHandle::AreaHandle(&local_18);
-  ReadAreaHandle(param_1,&local_18);
+  ReadAreaHandle(pLog,&local_18);
   this = (MemoryManager *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = (int)pIVar2[5]._padding_;
@@ -2169,7 +2164,7 @@ bool __cdecl bfx::ReplayNavigatorSetPos(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorSetVel(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorSetVel(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2182,8 +2177,8 @@ bool __cdecl bfx::ReplayNavigatorSetVel(ReplayLogIn *param_1)
   Vector3 local_18;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"vel",&local_18);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"vel",&local_18);
   this = (MemoryManager *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = (int)pIVar2[5]._padding_;
@@ -2208,7 +2203,7 @@ bool __cdecl bfx::ReplayNavigatorSetVel(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorSetGoalPos(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorSetGoalPos(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2222,10 +2217,10 @@ bool __cdecl bfx::ReplayNavigatorSetGoalPos(ReplayLogIn *param_1)
   AreaHandle local_18;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"goalPos",&local_28);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"goalPos",&local_28);
   AreaHandle::AreaHandle(&local_18);
-  ReadAreaHandle(param_1,&local_18);
+  ReadAreaHandle(pLog,&local_18);
   this = (MemoryManager *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = (int)pIVar2[5]._padding_;
@@ -2251,7 +2246,7 @@ bool __cdecl bfx::ReplayNavigatorSetGoalPos(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorSetTune(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorSetTune(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2264,9 +2259,9 @@ bool __cdecl bfx::ReplayNavigatorSetTune(ReplayLogIn *param_1)
   NavigatorTune local_88;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
   NavigatorTune::NavigatorTune(&local_88);
-  ReadNavigatorTune(param_1,&local_88);
+  ReadNavigatorTune(pLog,&local_88);
   this = (MemoryManager *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = (int)pIVar2[5]._padding_;
@@ -2293,70 +2288,70 @@ bool __cdecl bfx::ReplayNavigatorSetTune(ReplayLogIn *param_1)
 // ptradd PTRSUB 1564a4080 24 1
 // ptradd PTRSUB 1564a4080 8 1
 
-bool __cdecl bfx::ReplayNavigatorCalculateNextNCorners(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorCalculateNextNCorners(ReplayLogIn *pLog)
 
 {
   InstanceComponent *pIVar1;
   SystemInstance *pSVar2;
-  CornerData *pCVar3;
-  int iVar4;
+  CornerData *ptr;
+  int iVar3;
+  MemoryManager *pMVar4;
   MemoryManager *pMVar5;
-  MemoryManager *pMVar6;
   LinkHandle *this;
-  int iVar7;
+  int iVar6;
   int local_res8 [2];
   int local_res10 [2];
   CalculateCornersSpec local_res18 [2];
   Array<bfx::CornerData> local_38;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
   CalculateCornersSpec::CalculateCornersSpec(local_res18);
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"CalculateCornersSpec");
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"m_addCornersAtEveryAreaBoundary",local_res18);
-  (**(code **)((longlong)*param_1 + 0x30))
-            (param_1,"m_pathDistThreshold",&local_res18[0].m_pathDistThreshold);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"maxNumCorners",local_res10);
-  pMVar6 = (MemoryManager *)0x0;
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"CalculateCornersSpec");
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"m_addCornersAtEveryAreaBoundary",local_res18);
+  (**(code **)((longlong)*pLog + 0x30))
+            (pLog,"m_pathDistThreshold",&local_res18[0].m_pathDistThreshold);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"maxNumCorners",local_res10);
+  pMVar5 = (MemoryManager *)0x0;
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
-  iVar7 = (int)pIVar1[5]._padding_;
-  if (0 < iVar7) {
+  iVar6 = (int)pIVar1[5]._padding_;
+  if (0 < iVar6) {
     pSVar2 = pIVar1[4].m_pInstance;
-    pMVar5 = pMVar6;
+    pMVar4 = pMVar5;
     do {
-      iVar4 = (int)pMVar5;
-      if (*(int *)(&pSVar2->m_pInternalAllocator + (longlong)iVar4 * 2) == local_res8[0]) {
-        pMVar6 = (&pSVar2->m_pMemoryManager)[(longlong)iVar4 * 2];
+      iVar3 = (int)pMVar4;
+      if (*(int *)(&pSVar2->m_pInternalAllocator + (longlong)iVar3 * 2) == local_res8[0]) {
+        pMVar5 = (&pSVar2->m_pMemoryManager)[(longlong)iVar3 * 2];
         break;
       }
-      pMVar5 = (MemoryManager *)(ulonglong)(iVar4 + 1U);
-    } while ((int)(iVar4 + 1U) < iVar7);
+      pMVar4 = (MemoryManager *)(ulonglong)(iVar3 + 1U);
+    } while ((int)(iVar3 + 1U) < iVar6);
   }
   local_38.m_flags = (uint)(byte)(undefined1)MEM_BFXNAVIGATOR;
   local_38.m_data = (CornerData *)0x0;
   local_38.m_size = 0;
   local_38.m_cap = 0;
   Array<bfx::CornerData>::resize(&local_38,local_res10[0]);
-  pCVar3 = local_38.m_data;
-  Navigator::CalculateNextNCorners((Navigator *)pMVar6,local_res18,local_res10[0],local_38.m_data);
-  iVar7 = local_38.m_size + -1;
-  if (-1 < iVar7) {
-    this = &pCVar3[iVar7].m_linkHandle;
+  ptr = local_38.m_data;
+  Navigator::CalculateNextNCorners((Navigator *)pMVar5,local_res18,local_res10[0],local_38.m_data);
+  iVar6 = local_38.m_size + -1;
+  if (-1 < iVar6) {
+    this = &ptr[iVar6].m_linkHandle;
     do {
       AreaHandle::~AreaHandle((AreaHandle *)(this + 1));
       LinkHandle::~LinkHandle(this);
       this = (LinkHandle *)&this[-4].m_pSpace;
-      iVar7 = iVar7 + -1;
-    } while (-1 < iVar7);
+      iVar6 = iVar6 + -1;
+    } while (-1 < iVar6);
   }
-  if ((pCVar3 != (CornerData *)0x0) && ((local_38.m_flags >> 8 & 1) == 0)) {
-    pMVar6 = g_pCurInstance->m_pMemoryManager;
-    if (pMVar6->m_debugFlags == 0) {
-      (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
+  if ((ptr != (CornerData *)0x0) && ((local_38.m_flags >> 8 & 1) == 0)) {
+    pMVar5 = g_pCurInstance->m_pMemoryManager;
+    if (pMVar5->m_debugFlags == 0) {
+      (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
       return true;
     }
-    MemoryManager::Free(pMVar6,pCVar3);
+    MemoryManager::Free(pMVar5,ptr);
   }
   return true;
 }
@@ -2366,7 +2361,7 @@ bool __cdecl bfx::ReplayNavigatorCalculateNextNCorners(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorCalculatePolylinePath(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorCalculatePolylinePath(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2379,7 +2374,7 @@ bool __cdecl bfx::ReplayNavigatorCalculatePolylinePath(ReplayLogIn *param_1)
   PolylinePathRCPtr local_res10 [3];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
   this = (MemoryManager *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = (int)pIVar2[5]._padding_;
@@ -2455,7 +2450,7 @@ void __thiscall bfx::Array<bfx::NavWedge>::FreeData(Array<bfx::NavWedge> *this)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorCalculatePathDistanceToGoal(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorCalculatePathDistanceToGoal(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2466,7 +2461,7 @@ bool __cdecl bfx::ReplayNavigatorCalculatePathDistanceToGoal(ReplayLogIn *param_
   int local_res8 [8];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
   this = (MemoryManager *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = (int)pIVar2[5]._padding_;
@@ -2492,7 +2487,7 @@ bool __cdecl bfx::ReplayNavigatorCalculatePathDistanceToGoal(ReplayLogIn *param_
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorGetPosAlongPath(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorGetPosAlongPath(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2510,17 +2505,17 @@ bool __cdecl bfx::ReplayNavigatorGetPosAlongPath(ReplayLogIn *param_1)
   PosAlongPathResults local_68;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
   fVar6 = 0.0;
   fVar7 = 0.0;
   fVar8 = 0.0;
   fVar9 = 0.0;
   local_res10[0].m_stopAtLink = false;
   local_res10[0].m_distAlongPath = 0.0;
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"PosAlongPathSpec");
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_distAlongPath",local_res10);
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"m_stopAtLink",&local_res10[0].m_stopAtLink);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"PosAlongPathSpec");
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_distAlongPath",local_res10);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"m_stopAtLink",&local_res10[0].m_stopAtLink);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   this = (MemoryManager *)0x0;
   local_68.m_posType = POS_ON_SURFACE;
   local_68.m_pos.m_x = fVar6;
@@ -2558,7 +2553,7 @@ bool __cdecl bfx::ReplayNavigatorGetPosAlongPath(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorGetPosInDirection(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorGetPosInDirection(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2572,9 +2567,9 @@ bool __cdecl bfx::ReplayNavigatorGetPosInDirection(ReplayLogIn *param_1)
   PosInDirectionResults local_28;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"direction",&local_38);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"distance",local_res10);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"direction",&local_38);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"distance",local_res10);
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar4 = 0;
   iVar1 = (int)pIVar2[5]._padding_;
@@ -2605,7 +2600,7 @@ LAB_142ad2478:
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorClearCachedData(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorClearCachedData(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2616,7 +2611,7 @@ bool __cdecl bfx::ReplayNavigatorClearCachedData(ReplayLogIn *param_1)
   int local_res8 [8];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res8);
   this = (MemoryManager *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = (int)pIVar2[5]._padding_;
@@ -2645,16 +2640,16 @@ bool __cdecl bfx::ReplayNavigatorClearCachedData(ReplayLogIn *param_1)
 // ptradd PTRSUB 1564a4080 24 1
 // ptradd PTRSUB 1564a4080 8 1
 
-bool __cdecl bfx::ReplayCalculateCollisionFreeWedges(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCalculateCollisionFreeWedges(ReplayLogIn *pLog)
 
 {
   InstanceComponent *pIVar1;
   SystemInstance *pSVar2;
-  NavWedge *pNVar3;
+  NavWedge *ptr;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  MemoryManager *pMVar6;
-  undefined4 uVar7;
+  MemoryManager *pMVar5;
+  undefined4 uVar6;
   NavWedgeSpec local_res8 [8];
   int local_res10 [2];
   int local_res18 [2];
@@ -2666,60 +2661,60 @@ bool __cdecl bfx::ReplayCalculateCollisionFreeWedges(ReplayLogIn *param_1)
   Array<bfx::NavWedge> local_48 [2];
   
   local_res18[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"replayID",local_res18);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"speed",local_68);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"dirOfZeroAngle",&local_58);
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"maxNumWedges",local_res20);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",local_res18);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"speed",local_68);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"dirOfZeroAngle",&local_58);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"maxNumWedges",local_res20);
   local_res8[0].m_ignoreGoalCampers = false;
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"NavWedgeSpec");
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"m_ignoreGoalCampers",local_res8);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"numFreeWedges",local_res10);
-  iVar5 = 0;
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"NavWedgeSpec");
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"m_ignoreGoalCampers",local_res8);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"numFreeWedges",local_res10);
+  iVar4 = 0;
   if (0 < local_res10[0]) {
-    uVar7 = 0;
+    uVar6 = 0;
     do {
-      local_60 = uVar7;
-      local_5c = uVar7;
-      (**(code **)((longlong)*param_1 + 0x88))(param_1,"freeWedge");
-      (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_startAngle",&local_60);
-      (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_endAngle",&local_5c);
-      (**(code **)((longlong)*param_1 + 0x90))(param_1);
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < local_res10[0]);
+      local_60 = uVar6;
+      local_5c = uVar6;
+      (**(code **)((longlong)*pLog + 0x88))(pLog,"freeWedge");
+      (**(code **)((longlong)*pLog + 0x30))(pLog,"m_startAngle",&local_60);
+      (**(code **)((longlong)*pLog + 0x30))(pLog,"m_endAngle",&local_5c);
+      (**(code **)((longlong)*pLog + 0x90))(pLog);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < local_res10[0]);
   }
   ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
-  iVar4 = 0;
-  iVar5 = (int)pIVar1[5]._padding_;
-  if (0 < iVar5) {
+  iVar3 = 0;
+  iVar4 = (int)pIVar1[5]._padding_;
+  if (0 < iVar4) {
     pSVar2 = pIVar1[4].m_pInstance;
     do {
-      if (*(int *)(&pSVar2->m_pInternalAllocator + (longlong)iVar4 * 2) == local_res18[0]) {
-        pMVar6 = (&pSVar2->m_pMemoryManager)[(longlong)iVar4 * 2];
+      if (*(int *)(&pSVar2->m_pInternalAllocator + (longlong)iVar3 * 2) == local_res18[0]) {
+        pMVar5 = (&pSVar2->m_pMemoryManager)[(longlong)iVar3 * 2];
         goto LAB_142acf6bc;
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < iVar5);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < iVar4);
   }
-  pMVar6 = (MemoryManager *)0x0;
+  pMVar5 = (MemoryManager *)0x0;
 LAB_142acf6bc:
   local_48[0].m_flags = (uint)(byte)(undefined1)MEM_BFXNAVIGATOR;
   local_48[0].m_data = (NavWedge *)0x0;
   local_48[0].m_size = 0;
   local_48[0].m_cap = 0;
   Array<bfx::NavWedge>::resize(local_48,local_res20[0]);
-  pNVar3 = local_48[0].m_data;
+  ptr = local_48[0].m_data;
   Navigator::CalculateCollisionFreeWedges
-            ((Navigator *)pMVar6,local_68[0],&local_58,local_res20[0],local_48[0].m_data,local_res8)
+            ((Navigator *)pMVar5,local_68[0],&local_58,local_res20[0],local_48[0].m_data,local_res8)
   ;
-  if ((pNVar3 != (NavWedge *)0x0) && ((local_48[0].m_flags >> 8 & 1) == 0)) {
-    pMVar6 = g_pCurInstance->m_pMemoryManager;
-    if (pMVar6->m_debugFlags == 0) {
-      (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
+  if ((ptr != (NavWedge *)0x0) && ((local_48[0].m_flags >> 8 & 1) == 0)) {
+    pMVar5 = g_pCurInstance->m_pMemoryManager;
+    if (pMVar5->m_debugFlags == 0) {
+      (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
       return true;
     }
-    MemoryManager::Free(pMVar6,pNVar3);
+    MemoryManager::Free(pMVar5,ptr);
   }
   return true;
 }
@@ -2730,7 +2725,7 @@ LAB_142acf6bc:
 // ptradd PTRSUB 1564a4080 24 1
 // ptradd PTRSUB 1564a4080 8 1
 
-bool __cdecl bfx::ReplayNavigatorSetDebugName(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorSetDebugName(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2742,10 +2737,10 @@ bool __cdecl bfx::ReplayNavigatorSetDebugName(ReplayLogIn *param_1)
   int local_res8 [2];
   char *local_res10;
   
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"replayID",local_res8,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"replayID",local_res8,0);
   pMVar6 = (MemoryManager *)0x0;
   local_res10 = (char *)0x0;
-  (**(code **)((longlong)*param_1 + 8))(param_1,"debugName",&local_res10);
+  (**(code **)((longlong)*pLog + 8))(pLog,"debugName",&local_res10);
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = (int)pIVar2[5]._padding_;
   if (0 < iVar1) {
@@ -2777,7 +2772,7 @@ bool __cdecl bfx::ReplayNavigatorSetDebugName(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayNavigatorEnableRepulsor(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavigatorEnableRepulsor(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2788,8 +2783,8 @@ bool __cdecl bfx::ReplayNavigatorEnableRepulsor(ReplayLogIn *param_1)
   bool local_res8 [8];
   int local_res10 [6];
   
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"replayID",local_res10,0);
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"enable",local_res8);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"replayID",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",local_res8);
   this = (MemoryManager *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = (int)pIVar2[5]._padding_;
@@ -2815,14 +2810,14 @@ bool __cdecl bfx::ReplayNavigatorEnableRepulsor(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayCreateRepulsor(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCreateRepulsor(ReplayLogIn *pLog)
 
 {
   InstanceComponent *pIVar1;
-  SpaceHandle *pSVar2;
-  undefined8 *puVar3;
+  SpaceHandle *spaceHandle;
+  undefined8 *puVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
   int local_res8 [2];
   uint local_res10 [2];
   uint local_res18 [2];
@@ -2835,53 +2830,53 @@ bool __cdecl bfx::ReplayCreateRepulsor(ReplayLogIn *param_1)
   undefined4 uStack_2c;
   Repulsor *pRStack_28;
   
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res10,0);
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"repulsorID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_40);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"vel",&local_50);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",local_res8);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_40);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"vel",&local_50);
   local_60.m_radius = GetScale();
   local_60.m_radius = local_60.m_radius * 0.25;
   local_60.m_outerCushion = local_60.m_radius * 0.2;
   local_60.m_innerCushion = local_60.m_outerCushion;
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"RadiusData");
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_radius",&local_60);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_outerCushion",&local_60.m_outerCushion);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_innerCushion",&local_60.m_innerCushion);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"type",local_68,0);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"multiplier",local_res20);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"identityFlags",local_res18,0);
-  pSVar2 = GetSpace(local_res10[0]);
-  pRStack_28 = CreateRepulsor(pSVar2,&local_40,&local_50,&local_60,local_68[0],local_res20[0],
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"RadiusData");
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_radius",&local_60);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_outerCushion",&local_60.m_outerCushion);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_innerCushion",&local_60.m_innerCushion);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"type",local_68,0);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"multiplier",local_res20);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"identityFlags",local_res18,0);
+  spaceHandle = GetSpace(local_res10[0]);
+  pRStack_28 = CreateRepulsor(spaceHandle,&local_40,&local_50,&local_60,local_68[0],local_res20[0],
                               local_res18[0]);
-  iVar4 = 0;
+  iVar3 = 0;
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
-  iVar5 = *(int *)&pIVar1[6].m_pInstance;
-  if (0 < iVar5) {
+  iVar4 = *(int *)&pIVar1[6].m_pInstance;
+  if (0 < iVar4) {
     do {
-      if (*(int *)((longlong)iVar4 * 0x10 + pIVar1[6]._padding_) == local_res8[0]) {
-        *(Repulsor **)(pIVar1[6]._padding_ + 8 + (longlong)iVar4 * 0x10) = pRStack_28;
+      if (*(int *)((longlong)iVar3 * 0x10 + pIVar1[6]._padding_) == local_res8[0]) {
+        *(Repulsor **)(pIVar1[6]._padding_ + 8 + (longlong)iVar3 * 0x10) = pRStack_28;
         return true;
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < iVar5);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < iVar4);
   }
-  iVar4 = *(int *)((longlong)&pIVar1[6].m_pInstance + 4);
+  iVar3 = *(int *)((longlong)&pIVar1[6].m_pInstance + 4);
   local_30 = local_res8[0];
-  if (iVar4 == iVar5) {
-    iVar5 = iVar4 * 2;
-    if (iVar4 == 0) {
-      iVar5 = 1;
+  if (iVar3 == iVar4) {
+    iVar4 = iVar3 * 2;
+    if (iVar3 == 0) {
+      iVar4 = 1;
     }
     Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::expand_cap
-              ((Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_> *)(pIVar1 + 6),iVar5);
-    iVar5 = *(int *)&pIVar1[6].m_pInstance;
+              ((Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_> *)(pIVar1 + 6),iVar4);
+    iVar4 = *(int *)&pIVar1[6].m_pInstance;
   }
-  puVar3 = (undefined8 *)((longlong)iVar5 * 0x10 + pIVar1[6]._padding_);
-  if (puVar3 != (undefined8 *)0x0) {
-    *puVar3 = CONCAT44(uStack_2c,local_30);
-    puVar3[1] = pRStack_28;
+  puVar2 = (undefined8 *)((longlong)iVar4 * 0x10 + pIVar1[6]._padding_);
+  if (puVar2 != (undefined8 *)0x0) {
+    *puVar2 = CONCAT44(uStack_2c,local_30);
+    puVar2[1] = pRStack_28;
   }
   *(int *)&pIVar1[6].m_pInstance = *(int *)&pIVar1[6].m_pInstance + 1;
   return true;
@@ -2893,7 +2888,7 @@ bool __cdecl bfx::ReplayCreateRepulsor(ReplayLogIn *param_1)
 // ptradd PTRSUB 1564a4080 24 1
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayDestroyRepulsor(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayDestroyRepulsor(ReplayLogIn *pLog)
 
 {
   InstanceComponent *pIVar1;
@@ -2901,61 +2896,61 @@ bool __cdecl bfx::ReplayDestroyRepulsor(ReplayLogIn *param_1)
   longlong lVar3;
   int iVar4;
   Repulsor *pRVar5;
-  Repulsor *pRVar6;
-  undefined8 *puVar7;
-  ulonglong uVar8;
-  int iVar9;
-  uint uVar10;
-  Repulsor *pRVar11;
-  undefined8 *puVar12;
+  Repulsor *pRepulsor;
+  undefined8 *puVar6;
+  ulonglong uVar7;
+  int iVar8;
+  uint uVar9;
+  Repulsor *pRVar10;
+  undefined8 *puVar11;
   int local_res8 [2];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"repulsorID",local_res8);
-  pRVar11 = (Repulsor *)0x0;
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",local_res8);
+  pRVar10 = (Repulsor *)0x0;
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
-  iVar9 = *(int *)&pIVar1[6].m_pInstance;
-  pRVar6 = pRVar11;
-  if (0 < iVar9) {
+  iVar8 = *(int *)&pIVar1[6].m_pInstance;
+  pRepulsor = pRVar10;
+  if (0 < iVar8) {
     lVar2 = pIVar1[6]._padding_;
-    pRVar5 = pRVar11;
+    pRVar5 = pRVar10;
     do {
       iVar4 = (int)pRVar5;
       if (*(int *)(lVar2 + (longlong)iVar4 * 0x10) == local_res8[0]) {
-        pRVar6 = *(Repulsor **)(lVar2 + 8 + (longlong)iVar4 * 0x10);
+        pRepulsor = *(Repulsor **)(lVar2 + 8 + (longlong)iVar4 * 0x10);
         break;
       }
       pRVar5 = (Repulsor *)(ulonglong)(iVar4 + 1U);
-    } while ((int)(iVar4 + 1U) < iVar9);
+    } while ((int)(iVar4 + 1U) < iVar8);
   }
-  DestroyRepulsor(pRVar6);
+  DestroyRepulsor(pRepulsor);
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
-  iVar9 = *(int *)&pIVar1[6].m_pInstance;
-  if (0 < iVar9) {
+  iVar8 = *(int *)&pIVar1[6].m_pInstance;
+  if (0 < iVar8) {
     lVar2 = pIVar1[6]._padding_;
     while( true ) {
-      lVar3 = (longlong)(int)pRVar11 * 0x10;
-      puVar12 = (undefined8 *)(lVar3 + lVar2);
+      lVar3 = (longlong)(int)pRVar10 * 0x10;
+      puVar11 = (undefined8 *)(lVar3 + lVar2);
       if (*(int *)(lVar3 + lVar2) == local_res8[0]) break;
-      uVar10 = (int)pRVar11 + 1;
-      pRVar11 = (Repulsor *)(ulonglong)uVar10;
-      if (iVar9 <= (int)uVar10) {
+      uVar9 = (int)pRVar10 + 1;
+      pRVar10 = (Repulsor *)(ulonglong)uVar9;
+      if (iVar8 <= (int)uVar9) {
         return true;
       }
     }
-    puVar7 = (undefined8 *)((longlong)(iVar9 + -1) * 0x10 + lVar2);
-    if (puVar12 < puVar7) {
-      uVar8 = ((ulonglong)((longlong)puVar7 + (-1 - (longlong)puVar12)) >> 3 & 0xfffffffffffffffe) +
+    puVar6 = (undefined8 *)((longlong)(iVar8 + -1) * 0x10 + lVar2);
+    if (puVar11 < puVar6) {
+      uVar7 = ((ulonglong)((longlong)puVar6 + (-1 - (longlong)puVar11)) >> 3 & 0xfffffffffffffffe) +
               2 & 0x1ffffffffffffffe;
-      puVar7 = puVar12 + 2;
-      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
-        *puVar12 = *puVar7;
-        puVar7 = puVar7 + 1;
-        puVar12 = puVar12 + 1;
+      puVar6 = puVar11 + 2;
+      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
+        *puVar11 = *puVar6;
+        puVar6 = puVar6 + 1;
+        puVar11 = puVar11 + 1;
       }
-      iVar9 = *(int *)&pIVar1[6].m_pInstance;
+      iVar8 = *(int *)&pIVar1[6].m_pInstance;
     }
-    *(int *)&pIVar1[6].m_pInstance = iVar9 + -1;
+    *(int *)&pIVar1[6].m_pInstance = iVar8 + -1;
   }
   return true;
 }
@@ -2965,7 +2960,7 @@ bool __cdecl bfx::ReplayDestroyRepulsor(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayRepulsorSetPos(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayRepulsorSetPos(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -2978,8 +2973,8 @@ bool __cdecl bfx::ReplayRepulsorSetPos(ReplayLogIn *param_1)
   Vector3 local_18;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"repulsorID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_18);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",local_res8);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_18);
   this = (Repulsor *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = *(int *)&pIVar2[6].m_pInstance;
@@ -3004,7 +2999,7 @@ bool __cdecl bfx::ReplayRepulsorSetPos(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayRepulsorSetVel(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayRepulsorSetVel(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -3017,8 +3012,8 @@ bool __cdecl bfx::ReplayRepulsorSetVel(ReplayLogIn *param_1)
   Vector3 local_18;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"repulsorID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"vel",&local_18);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",local_res8);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"vel",&local_18);
   this = (Repulsor *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = *(int *)&pIVar2[6].m_pInstance;
@@ -3043,7 +3038,7 @@ bool __cdecl bfx::ReplayRepulsorSetVel(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayRepulsorSetRadiusDat(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayRepulsorSetRadiusDat(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -3056,16 +3051,16 @@ bool __cdecl bfx::ReplayRepulsorSetRadiusDat(ReplayLogIn *param_1)
   RadiusData local_18;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"repulsorID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",local_res8);
   local_18.m_radius = GetScale();
   local_18.m_radius = local_18.m_radius * 0.25;
   local_18.m_outerCushion = local_18.m_radius * 0.2;
   local_18.m_innerCushion = local_18.m_outerCushion;
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"RadiusData");
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_radius",&local_18);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_outerCushion",&local_18.m_outerCushion);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_innerCushion",&local_18.m_innerCushion);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"RadiusData");
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_radius",&local_18);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_outerCushion",&local_18.m_outerCushion);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_innerCushion",&local_18.m_innerCushion);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   this = (Repulsor *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = *(int *)&pIVar2[6].m_pInstance;
@@ -3090,7 +3085,7 @@ bool __cdecl bfx::ReplayRepulsorSetRadiusDat(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayRepulsorSetBulk(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayRepulsorSetBulk(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -3103,8 +3098,8 @@ bool __cdecl bfx::ReplayRepulsorSetBulk(ReplayLogIn *param_1)
   float local_res10 [6];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"repulsorID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"bulk",local_res10);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",local_res8);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"bulk",local_res10);
   this = (Repulsor *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = *(int *)&pIVar2[6].m_pInstance;
@@ -3129,7 +3124,7 @@ bool __cdecl bfx::ReplayRepulsorSetBulk(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayRepulsorSetRepulsorType(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayRepulsorSetRepulsorType(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -3141,8 +3136,8 @@ bool __cdecl bfx::ReplayRepulsorSetRepulsorType(ReplayLogIn *param_1)
   int local_res10 [6];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"repulsorID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"repulsorType",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",local_res8);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"repulsorType",local_res10,0);
   this = (Repulsor *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = *(int *)&pIVar2[6].m_pInstance;
@@ -3168,7 +3163,7 @@ bool __cdecl bfx::ReplayRepulsorSetRepulsorType(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayRepulsorSetMultiplier(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayRepulsorSetMultiplier(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -3181,8 +3176,8 @@ bool __cdecl bfx::ReplayRepulsorSetMultiplier(ReplayLogIn *param_1)
   float local_res10 [6];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"repulsorID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"multiplier",local_res10);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",local_res8);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"multiplier",local_res10);
   this = (Repulsor *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = *(int *)&pIVar2[6].m_pInstance;
@@ -3207,7 +3202,7 @@ bool __cdecl bfx::ReplayRepulsorSetMultiplier(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayRepulsorSetIdentityFlags(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayRepulsorSetIdentityFlags(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -3219,8 +3214,8 @@ bool __cdecl bfx::ReplayRepulsorSetIdentityFlags(ReplayLogIn *param_1)
   uint local_res10 [6];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"repulsorID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"identityFlags",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",local_res8);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"identityFlags",local_res10,0);
   this = (Repulsor *)0x0;
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
   iVar1 = *(int *)&pIVar2[6].m_pInstance;
@@ -3248,84 +3243,84 @@ bool __cdecl bfx::ReplayRepulsorSetIdentityFlags(ReplayLogIn *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayCreateLinkReservation(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCreateLinkReservation(ReplayLogIn *pLog)
 
 {
   SystemInstance **this;
   InstanceComponent *pIVar1;
   int iVar2;
-  LinkBase *pLVar3;
+  LinkBase *pLinkBase;
   LinkReservation *this_00;
-  CustomAllocator **ppCVar4;
+  CustomAllocator **ppCVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
+  MemoryManager *pMVar6;
+  int size;
   MemoryManager *pMVar7;
-  int iVar8;
-  MemoryManager *pMVar9;
   int local_res8 [2];
   int local_res10 [2];
   undefined4 uStack_24;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"linkID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"linkID",local_res8);
   local_res10[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"linkReservationID",local_res10);
-  pLVar3 = GetLinkWithReplayID(param_1,local_res8[0]);
-  if (pLVar3 == (LinkBase *)0x0) {
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"linkReservationID",local_res10);
+  pLinkBase = GetLinkWithReplayID(pLog,local_res8[0]);
+  if (pLinkBase == (LinkBase *)0x0) {
     return true;
   }
-  pMVar9 = g_pCurInstance->m_pMemoryManager;
-  if (pMVar9->m_debugFlags == 0) {
+  pMVar7 = g_pCurInstance->m_pMemoryManager;
+  if (pMVar7->m_debugFlags == 0) {
     this_00 = (LinkReservation *)
-              (**(code **)*pMVar9->m_pCustomAllocator)(pMVar9->m_pCustomAllocator,0x20);
+              (**(code **)*pMVar7->m_pCustomAllocator)(pMVar7->m_pCustomAllocator,0x20);
   }
   else {
-    this_00 = MemoryManager::Malloc(pMVar9,0x20,MEM_BFXNAVIGATOR,8);
+    this_00 = MemoryManager::Malloc(pMVar7,0x20,MEM_BFXNAVIGATOR,8);
   }
-  pMVar7 = (MemoryManager *)0x0;
-  iVar8 = 1;
+  pMVar6 = (MemoryManager *)0x0;
+  size = 1;
   if (this_00 == (LinkReservation *)0x0) {
-    if (pMVar9->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
+    if (pMVar7->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
-      pMVar9 = (MemoryManager *)0x0;
+      pMVar7 = (MemoryManager *)0x0;
     }
     else {
-      (*pMVar9->m_pOutOfMemCB)();
-      pMVar9 = pMVar7;
+      (*pMVar7->m_pOutOfMemCB)();
+      pMVar7 = pMVar6;
     }
   }
   else {
-    pMVar9 = (MemoryManager *)
-             LinkReservation::LinkReservation(this_00,pLVar3,INTERNAL_LINK_RESERVATION);
+    pMVar7 = (MemoryManager *)
+             LinkReservation::LinkReservation(this_00,pLinkBase,INTERNAL_LINK_RESERVATION);
   }
   iVar2 = local_res10[0];
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
   this = &pIVar1[7].m_pInstance;
-  iVar5 = (int)pIVar1[8]._padding_;
-  if (0 < iVar5) {
+  iVar4 = (int)pIVar1[8]._padding_;
+  if (0 < iVar4) {
     do {
-      iVar6 = (int)pMVar7;
-      if (*(int *)(&(*this)->m_pInternalAllocator + (longlong)iVar6 * 2) == local_res10[0]) {
-        (&(*this)->m_pMemoryManager)[(longlong)iVar6 * 2] = pMVar9;
+      iVar5 = (int)pMVar6;
+      if (*(int *)(&(*this)->m_pInternalAllocator + (longlong)iVar5 * 2) == local_res10[0]) {
+        (&(*this)->m_pMemoryManager)[(longlong)iVar5 * 2] = pMVar7;
         return true;
       }
-      pMVar7 = (MemoryManager *)(ulonglong)(iVar6 + 1U);
-    } while ((int)(iVar6 + 1U) < iVar5);
-    iVar5 = (int)pIVar1[8]._padding_;
+      pMVar6 = (MemoryManager *)(ulonglong)(iVar5 + 1U);
+    } while ((int)(iVar5 + 1U) < iVar4);
+    iVar4 = (int)pIVar1[8]._padding_;
   }
-  iVar6 = *(int *)((longlong)&pIVar1[8]._padding_ + 4);
-  if (iVar6 == iVar5) {
-    if (iVar6 != 0) {
-      iVar8 = iVar6 * 2;
+  iVar5 = *(int *)((longlong)&pIVar1[8]._padding_ + 4);
+  if (iVar5 == iVar4) {
+    if (iVar5 != 0) {
+      size = iVar5 * 2;
     }
     Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::expand_cap
-              ((Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_> *)this,iVar8);
-    iVar5 = (int)pIVar1[8]._padding_;
+              ((Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_> *)this,size);
+    iVar4 = (int)pIVar1[8]._padding_;
   }
-  ppCVar4 = &(*this)->m_pInternalAllocator + (longlong)iVar5 * 2;
-  if (ppCVar4 != (CustomAllocator **)0x0) {
-    *ppCVar4 = (CustomAllocator *)CONCAT44(uStack_24,iVar2);
-    ppCVar4[1] = (CustomAllocator *)pMVar9;
+  ppCVar3 = &(*this)->m_pInternalAllocator + (longlong)iVar4 * 2;
+  if (ppCVar3 != (CustomAllocator **)0x0) {
+    *ppCVar3 = (CustomAllocator *)CONCAT44(uStack_24,iVar2);
+    ppCVar3[1] = (CustomAllocator *)pMVar7;
   }
   *(int *)&pIVar1[8]._padding_ = (int)pIVar1[8]._padding_ + 1;
   return true;
@@ -3337,7 +3332,7 @@ bool __cdecl bfx::ReplayCreateLinkReservation(ReplayLogIn *param_1)
 // ptradd PTRSUB 1564a4080 24 1
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::ReplayDestroyLinkReservation(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayDestroyLinkReservation(ReplayLogIn *pLog)
 
 {
   InstanceComponent *pIVar1;
@@ -3352,7 +3347,7 @@ bool __cdecl bfx::ReplayDestroyLinkReservation(ReplayLogIn *param_1)
   int local_res8 [2];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"linkReservationID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"linkReservationID",local_res8);
   iVar7 = 0;
   iVar4 = 0;
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
@@ -3401,12 +3396,12 @@ bool __cdecl bfx::ReplayDestroyLinkReservation(ReplayLogIn *param_1)
 
 // 142AD0270  ReplayEnableConstraintSolverGlobal  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorreplay.cpp:1066)
 
-bool __cdecl bfx::ReplayEnableConstraintSolverGlobal(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayEnableConstraintSolverGlobal(ReplayLogIn *pLog)
 
 {
   bool local_res8 [32];
   
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"enable",local_res8);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",local_res8);
   EnableConstraintSolver(local_res8[0]);
   return true;
 }
@@ -3414,17 +3409,17 @@ bool __cdecl bfx::ReplayEnableConstraintSolverGlobal(ReplayLogIn *param_1)
 
 // 142AD02A0  ReplayEnableConstraintSolverSpaceHandle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorreplay.cpp:1077)
 
-bool __cdecl bfx::ReplayEnableConstraintSolverSpaceHandle(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayEnableConstraintSolverSpaceHandle(ReplayLogIn *pLog)
 
 {
-  SpaceHandle *pSVar1;
+  SpaceHandle *space;
   bool local_res8 [8];
   uint local_res10 [6];
   
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res10,0);
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"enable",local_res8);
-  pSVar1 = GetSpace(local_res10[0]);
-  EnableConstraintSolver(pSVar1,local_res8[0]);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",local_res8);
+  space = GetSpace(local_res10[0]);
+  EnableConstraintSolver(space,local_res8[0]);
   return true;
 }
 
@@ -3464,7 +3459,7 @@ bool __cdecl bfx::ReplayEnableConstraintSolverSpaceHandle(ReplayLogIn *param_1)
 /* WARNING: Type propagation algorithm not settling */
 
 bool __cdecl
-bfx::ReplayEvent_Navigator(ushort param_1,uint param_2,ReplayLogIn *param_3,void *param_4)
+bfx::ReplayEvent_Navigator(ushort eventID,uint __formal,ReplayLogIn *pLog,void *pDataOut)
 
 {
   SystemInstance **this;
@@ -3508,14 +3503,14 @@ bfx::ReplayEvent_Navigator(ushort param_1,uint param_2,ReplayLogIn *param_3,void
   float fStack_5c;
   float fStack_58;
   
-  switch(param_1) {
+  switch(eventID) {
   case 0:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",&RStack_d8,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",&RStack_d8,0);
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&VStack_c8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&VStack_c8);
     NavigatorTune::NavigatorTune((NavigatorTune *)auStack_98);
-    ReadNavigatorTune(param_3,(NavigatorTune *)auStack_98);
+    ReadNavigatorTune(pLog,(NavigatorTune *)auStack_98);
     pSVar5 = GetSpace((uint)RStack_d8.m_radius);
     pvStack_b0 = CreateNavigator(pSVar5,&VStack_c8,(NavigatorTune *)auStack_98);
     iVar6 = 0;
@@ -3553,7 +3548,7 @@ bfx::ReplayEvent_Navigator(ushort param_1,uint param_2,ReplayLogIn *param_3,void
     break;
   case 1:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
     pMVar8 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -3602,10 +3597,10 @@ bfx::ReplayEvent_Navigator(ushort param_1,uint param_2,ReplayLogIn *param_3,void
     goto LAB_142ad158d;
   case 2:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&VStack_c8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&VStack_c8);
     AreaHandle::AreaHandle((AreaHandle *)auStack_b8);
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_b8);
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_b8);
     pMVar9 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -3627,7 +3622,7 @@ bfx::ReplayEvent_Navigator(ushort param_1,uint param_2,ReplayLogIn *param_3,void
     break;
   case 3:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
     pMVar9 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -3649,7 +3644,7 @@ LAB_142ad068a:
     goto LAB_142ad0692;
   case 4:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
     pMVar9 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -3673,10 +3668,10 @@ LAB_142ad0692:
     break;
   case 5:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"goalPos",&VStack_c8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"goalPos",&VStack_c8);
     AreaHandle::AreaHandle((AreaHandle *)auStack_b8);
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_b8);
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_b8);
     pMVar9 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -3698,9 +3693,9 @@ LAB_142ad0692:
     break;
   case 6:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
     NavigatorTune::NavigatorTune((NavigatorTune *)auStack_98);
-    ReadNavigatorTune(param_3,(NavigatorTune *)auStack_98);
+    ReadNavigatorTune(pLog,(NavigatorTune *)auStack_98);
     pMVar9 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -3724,11 +3719,11 @@ LAB_142ad0992:
     }
     break;
   case 7:
-    bVar2 = ReplayNavigatorCalculateNextNCorners(param_3);
+    bVar2 = ReplayNavigatorCalculateNextNCorners(pLog);
     break;
   case 8:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
     pMVar9 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -3750,7 +3745,7 @@ LAB_142ad0992:
     break;
   case 9:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
     pMVar9 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -3775,17 +3770,17 @@ LAB_142ad0aae:
     break;
   case 10:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
     fVar23 = 0.0;
     fVar24 = 0.0;
     fVar25 = 0.0;
     fVar26 = 0.0;
     RStack_d8._0_8_ = RStack_d8._0_8_ & 0xffffff0000000000;
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"PosAlongPathSpec");
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_distAlongPath",&RStack_d8);
-    (**(code **)((longlong)*param_3 + 0x38))
-              (param_3,"m_stopAtLink",(undefined1 *)((longlong)&RStack_d8 + 4));
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"PosAlongPathSpec");
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_distAlongPath",&RStack_d8);
+    (**(code **)((longlong)*pLog + 0x38))
+              (pLog,"m_stopAtLink",(undefined1 *)((longlong)&RStack_d8 + 4));
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
     pMVar9 = (MemoryManager *)0x0;
     auStack_98._12_4_ = POS_ON_SURFACE;
     auStack_98._0_4_ = fVar23;
@@ -3821,9 +3816,9 @@ LAB_142ad0aae:
     break;
   case 0xb:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"direction",&VStack_c8);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"distance",&RStack_d8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"direction",&VStack_c8);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"distance",&RStack_d8);
     pMVar9 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -3851,7 +3846,7 @@ LAB_142ad0aae:
     break;
   case 0xc:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
     pMVar9 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -3875,13 +3870,13 @@ LAB_142ad0d35:
     }
     break;
   case 0xd:
-    bVar2 = ReplayCalculateCollisionFreeWedges(param_3);
+    bVar2 = ReplayCalculateCollisionFreeWedges(pLog);
     break;
   case 0xe:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"replayID",afStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"replayID",afStackX_8,0);
     pMVar9 = (MemoryManager *)0x0;
     RStack_d8._0_8_ = (PosAlongPathSpec)0x0;
-    (**(code **)((longlong)*param_3 + 8))(param_3,"debugName",&RStack_d8);
+    (**(code **)((longlong)*pLog + 8))(pLog,"debugName",&RStack_d8);
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
     if (0 < iVar14) {
@@ -3908,8 +3903,8 @@ LAB_142ad0d35:
     }
     goto LAB_142ad158d;
   case 0xf:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"replayID",&RStack_d8,0);
-    (**(code **)((longlong)*param_3 + 0x38))(param_3,"enable",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"replayID",&RStack_d8,0);
+    (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",afStackX_8);
     pMVar9 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -3934,11 +3929,11 @@ LAB_142ad0e92:
     }
     break;
   case 0x10:
-    bVar2 = ReplayCreateRepulsor(param_3);
+    bVar2 = ReplayCreateRepulsor(pLog);
     break;
   case 0x11:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"repulsorID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",afStackX_8);
     pRVar20 = (Repulsor *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = *(int *)&pIVar1[6].m_pInstance;
@@ -3987,8 +3982,8 @@ LAB_142ad0e92:
     goto LAB_142ad158d;
   case 0x12:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"repulsorID",afStackX_8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&VStack_c8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&VStack_c8);
     pRVar12 = (Repulsor *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = *(int *)&pIVar1[6].m_pInstance;
@@ -4013,8 +4008,8 @@ LAB_142ad103a:
     break;
   case 0x13:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"repulsorID",afStackX_8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"vel",&VStack_c8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"vel",&VStack_c8);
     pRVar12 = (Repulsor *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = *(int *)&pIVar1[6].m_pInstance;
@@ -4039,17 +4034,17 @@ LAB_142ad10d2:
     break;
   case 0x14:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"repulsorID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",afStackX_8);
     fVar23 = GetScale();
     RStack_d8.m_innerCushion = fVar23 * 0.25 * 0.2;
     RStack_d8.m_outerCushion = RStack_d8.m_innerCushion;
     RStack_d8.m_radius = fVar23 * 0.25;
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"RadiusData");
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_radius",&RStack_d8);
-    (**(code **)((longlong)*param_3 + 0x30))
-              (param_3,"m_outerCushion",(undefined1 *)((longlong)&RStack_d8 + 4));
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_innerCushion",(longlong)&RStack_d8 + 8);
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"RadiusData");
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_radius",&RStack_d8);
+    (**(code **)((longlong)*pLog + 0x30))
+              (pLog,"m_outerCushion",(undefined1 *)((longlong)&RStack_d8 + 4));
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_innerCushion",(longlong)&RStack_d8 + 8);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
     pRVar12 = (Repulsor *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = *(int *)&pIVar1[6].m_pInstance;
@@ -4074,8 +4069,8 @@ LAB_142ad11d5:
     break;
   case 0x15:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"repulsorID",afStackX_8);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"bulk",&RStack_d8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"bulk",&RStack_d8);
     pRVar12 = (Repulsor *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = *(int *)&pIVar1[6].m_pInstance;
@@ -4100,8 +4095,8 @@ LAB_142ad1273:
     break;
   case 0x16:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"repulsorID",afStackX_8);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"repulsorType",&RStack_d8,0);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"repulsorType",&RStack_d8,0);
     pRVar12 = (Repulsor *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = *(int *)&pIVar1[6].m_pInstance;
@@ -4126,8 +4121,8 @@ LAB_142ad1311:
     break;
   case 0x17:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"repulsorID",afStackX_8);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"multiplier",&RStack_d8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"multiplier",&RStack_d8);
     pRVar12 = (Repulsor *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = *(int *)&pIVar1[6].m_pInstance;
@@ -4152,8 +4147,8 @@ LAB_142ad13b3:
     break;
   case 0x18:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"repulsorID",afStackX_8);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"identityFlags",&RStack_d8,0);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"repulsorID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"identityFlags",&RStack_d8,0);
     pRVar12 = (Repulsor *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = *(int *)&pIVar1[6].m_pInstance;
@@ -4177,11 +4172,11 @@ LAB_142ad1451:
     }
     break;
   case 0x19:
-    bVar2 = ReplayCreateLinkReservation(param_3);
+    bVar2 = ReplayCreateLinkReservation(pLog);
     break;
   case 0x1a:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"linkReservationID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"linkReservationID",afStackX_8);
     iVar19 = 0;
     iVar6 = 0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
@@ -4228,21 +4223,21 @@ LAB_142ad158d:
     bVar2 = true;
     break;
   case 0x1b:
-    (**(code **)((longlong)*param_3 + 0x38))(param_3,"enable",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",afStackX_8);
     EnableConstraintSolver((bool)afStackX_8[0]._0_1_);
     bVar2 = true;
     break;
   case 0x1c:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",&RStack_d8,0);
-    (**(code **)((longlong)*param_3 + 0x38))(param_3,"enable",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",&RStack_d8,0);
+    (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",afStackX_8);
     pSVar5 = GetSpace((uint)RStack_d8.m_radius);
     EnableConstraintSolver(pSVar5,(bool)afStackX_8[0]._0_1_);
     bVar2 = true;
     break;
   case 0x1d:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"vel",&VStack_c8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"vel",&VStack_c8);
     pMVar9 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -4267,7 +4262,7 @@ LAB_142ad0732:
     break;
   case 0x1e:
     afStackX_8[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"replayID",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"replayID",afStackX_8);
     pMVar9 = (MemoryManager *)0x0;
     pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
     iVar14 = (int)pIVar1[5]._padding_;
@@ -4306,7 +4301,7 @@ LAB_142ad07b6:
 // ptradd PTRSUB 1564a4080 24 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::ClearNavigatorReplayer(SystemInstance *param_1)
+void __cdecl bfx::ClearNavigatorReplayer(SystemInstance *pInstance)
 
 {
   uint uVar1;
@@ -4438,7 +4433,7 @@ void __cdecl bfx::DummyNavigatorReplayFunctionToAvoidArchiveMemberInaccessibleWa
 
 void __thiscall
 bfx::ArrayMap<bfx::LinkReservation_*>::add
-          (ArrayMap<bfx::LinkReservation_*> *this,uint param_1,LinkReservation *param_2)
+          (ArrayMap<bfx::LinkReservation_*> *this,uint key,LinkReservation *val)
 
 {
   int *piVar1;
@@ -4452,8 +4447,8 @@ bfx::ArrayMap<bfx::LinkReservation_*>::add
   if (0 < iVar3) {
     pPVar2 = (this->m_array).m_data;
     do {
-      if (pPVar2[iVar4].m_first == param_1) {
-        pPVar2[iVar4].m_second = param_2;
+      if (pPVar2[iVar4].m_first == key) {
+        pPVar2[iVar4].m_second = val;
         return;
       }
       iVar4 = iVar4 + 1;
@@ -4470,8 +4465,8 @@ bfx::ArrayMap<bfx::LinkReservation_*>::add
   }
   pPVar2 = (this->m_array).m_data + iVar3;
   if (pPVar2 != (Pair<unsigned_int,bfx::LinkReservation_*> *)0x0) {
-    *(ulonglong *)pPVar2 = CONCAT44(uStack_14,param_1);
-    pPVar2->m_second = param_2;
+    *(ulonglong *)pPVar2 = CONCAT44(uStack_14,key);
+    pPVar2->m_second = val;
   }
   piVar1 = &(this->m_array).m_size;
   *piVar1 = *piVar1 + 1;
@@ -4482,8 +4477,7 @@ bfx::ArrayMap<bfx::LinkReservation_*>::add
 // 142AD3180  add  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1948)
 
 void __thiscall
-bfx::ArrayMap<bfx::Navigator_*>::add
-          (ArrayMap<bfx::Navigator_*> *this,uint param_1,Navigator *param_2)
+bfx::ArrayMap<bfx::Navigator_*>::add(ArrayMap<bfx::Navigator_*> *this,uint key,Navigator *val)
 
 {
   int *piVar1;
@@ -4497,8 +4491,8 @@ bfx::ArrayMap<bfx::Navigator_*>::add
   if (0 < iVar3) {
     pPVar2 = (this->m_array).m_data;
     do {
-      if (pPVar2[iVar4].m_first == param_1) {
-        pPVar2[iVar4].m_second = param_2;
+      if (pPVar2[iVar4].m_first == key) {
+        pPVar2[iVar4].m_second = val;
         return;
       }
       iVar4 = iVar4 + 1;
@@ -4515,8 +4509,8 @@ bfx::ArrayMap<bfx::Navigator_*>::add
   }
   pPVar2 = (this->m_array).m_data + iVar3;
   if (pPVar2 != (Pair<unsigned_int,bfx::Navigator_*> *)0x0) {
-    *(ulonglong *)pPVar2 = CONCAT44(uStack_14,param_1);
-    pPVar2->m_second = param_2;
+    *(ulonglong *)pPVar2 = CONCAT44(uStack_14,key);
+    pPVar2->m_second = val;
   }
   piVar1 = &(this->m_array).m_size;
   *piVar1 = *piVar1 + 1;
@@ -4527,7 +4521,7 @@ bfx::ArrayMap<bfx::Navigator_*>::add
 // 142AD3240  add  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1948)
 
 void __thiscall
-bfx::ArrayMap<bfx::Repulsor_*>::add(ArrayMap<bfx::Repulsor_*> *this,uint param_1,Repulsor *param_2)
+bfx::ArrayMap<bfx::Repulsor_*>::add(ArrayMap<bfx::Repulsor_*> *this,uint key,Repulsor *val)
 
 {
   int *piVar1;
@@ -4541,8 +4535,8 @@ bfx::ArrayMap<bfx::Repulsor_*>::add(ArrayMap<bfx::Repulsor_*> *this,uint param_1
   if (0 < iVar3) {
     pPVar2 = (this->m_array).m_data;
     do {
-      if (pPVar2[iVar4].m_first == param_1) {
-        pPVar2[iVar4].m_second = param_2;
+      if (pPVar2[iVar4].m_first == key) {
+        pPVar2[iVar4].m_second = val;
         return;
       }
       iVar4 = iVar4 + 1;
@@ -4559,8 +4553,8 @@ bfx::ArrayMap<bfx::Repulsor_*>::add(ArrayMap<bfx::Repulsor_*> *this,uint param_1
   }
   pPVar2 = (this->m_array).m_data + iVar3;
   if (pPVar2 != (Pair<unsigned_int,bfx::Repulsor_*> *)0x0) {
-    *(ulonglong *)pPVar2 = CONCAT44(uStack_14,param_1);
-    pPVar2->m_second = param_2;
+    *(ulonglong *)pPVar2 = CONCAT44(uStack_14,key);
+    pPVar2->m_second = val;
   }
   piVar1 = &(this->m_array).m_size;
   *piVar1 = *piVar1 + 1;
@@ -4571,7 +4565,7 @@ bfx::ArrayMap<bfx::Repulsor_*>::add(ArrayMap<bfx::Repulsor_*> *this,uint param_1
 // 142AD3F40  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1967)
 
 void __thiscall
-bfx::ArrayMap<bfx::LinkReservation_*>::remove(ArrayMap<bfx::LinkReservation_*> *this,uint param_1)
+bfx::ArrayMap<bfx::LinkReservation_*>::remove(ArrayMap<bfx::LinkReservation_*> *this,uint key)
 
 {
   undefined4 uVar1;
@@ -4585,7 +4579,7 @@ bfx::ArrayMap<bfx::LinkReservation_*>::remove(ArrayMap<bfx::LinkReservation_*> *
   iVar2 = 0;
   if (0 < iVar4) {
     pPVar5 = (this->m_array).m_data;
-    while (pPVar6 = pPVar5 + iVar2, pPVar6->m_first != param_1) {
+    while (pPVar6 = pPVar5 + iVar2, pPVar6->m_first != key) {
       iVar2 = iVar2 + 1;
       if (iVar4 <= iVar2) {
         return;
@@ -4613,8 +4607,7 @@ bfx::ArrayMap<bfx::LinkReservation_*>::remove(ArrayMap<bfx::LinkReservation_*> *
 
 // 142AD4000  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1967)
 
-void __thiscall
-bfx::ArrayMap<bfx::Navigator_*>::remove(ArrayMap<bfx::Navigator_*> *this,uint param_1)
+void __thiscall bfx::ArrayMap<bfx::Navigator_*>::remove(ArrayMap<bfx::Navigator_*> *this,uint key)
 
 {
   undefined4 uVar1;
@@ -4628,7 +4621,7 @@ bfx::ArrayMap<bfx::Navigator_*>::remove(ArrayMap<bfx::Navigator_*> *this,uint pa
   iVar2 = 0;
   if (0 < iVar4) {
     pPVar5 = (this->m_array).m_data;
-    while (pPVar6 = pPVar5 + iVar2, pPVar6->m_first != param_1) {
+    while (pPVar6 = pPVar5 + iVar2, pPVar6->m_first != key) {
       iVar2 = iVar2 + 1;
       if (iVar4 <= iVar2) {
         return;
@@ -4656,7 +4649,7 @@ bfx::ArrayMap<bfx::Navigator_*>::remove(ArrayMap<bfx::Navigator_*> *this,uint pa
 
 // 142AD40C0  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1967)
 
-void __thiscall bfx::ArrayMap<bfx::Repulsor_*>::remove(ArrayMap<bfx::Repulsor_*> *this,uint param_1)
+void __thiscall bfx::ArrayMap<bfx::Repulsor_*>::remove(ArrayMap<bfx::Repulsor_*> *this,uint key)
 
 {
   undefined4 uVar1;
@@ -4670,7 +4663,7 @@ void __thiscall bfx::ArrayMap<bfx::Repulsor_*>::remove(ArrayMap<bfx::Repulsor_*>
   iVar2 = 0;
   if (0 < iVar4) {
     pPVar5 = (this->m_array).m_data;
-    while (pPVar6 = pPVar5 + iVar2, pPVar6->m_first != param_1) {
+    while (pPVar6 = pPVar5 + iVar2, pPVar6->m_first != key) {
       iVar2 = iVar2 + 1;
       if (iVar4 <= iVar2) {
         return;
@@ -4699,7 +4692,7 @@ void __thiscall bfx::ArrayMap<bfx::Repulsor_*>::remove(ArrayMap<bfx::Repulsor_*>
 // 142AD3C60  find  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1983)
 
 LinkReservation * __thiscall
-bfx::ArrayMap<bfx::LinkReservation_*>::find(ArrayMap<bfx::LinkReservation_*> *this,uint param_1)
+bfx::ArrayMap<bfx::LinkReservation_*>::find(ArrayMap<bfx::LinkReservation_*> *this,uint key)
 
 {
   int iVar1;
@@ -4711,7 +4704,7 @@ bfx::ArrayMap<bfx::LinkReservation_*>::find(ArrayMap<bfx::LinkReservation_*> *th
   if (0 < iVar1) {
     pPVar2 = (this->m_array).m_data;
     do {
-      if (pPVar2[iVar3].m_first == param_1) {
+      if (pPVar2[iVar3].m_first == key) {
         return pPVar2[iVar3].m_second;
       }
       iVar3 = iVar3 + 1;
@@ -4724,7 +4717,7 @@ bfx::ArrayMap<bfx::LinkReservation_*>::find(ArrayMap<bfx::LinkReservation_*> *th
 // 142AD3CC0  find  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1983)
 
 Navigator * __thiscall
-bfx::ArrayMap<bfx::Navigator_*>::find(ArrayMap<bfx::Navigator_*> *this,uint param_1)
+bfx::ArrayMap<bfx::Navigator_*>::find(ArrayMap<bfx::Navigator_*> *this,uint key)
 
 {
   int iVar1;
@@ -4736,7 +4729,7 @@ bfx::ArrayMap<bfx::Navigator_*>::find(ArrayMap<bfx::Navigator_*> *this,uint para
   if (0 < iVar1) {
     pPVar2 = (this->m_array).m_data;
     do {
-      if (pPVar2[iVar3].m_first == param_1) {
+      if (pPVar2[iVar3].m_first == key) {
         return pPVar2[iVar3].m_second;
       }
       iVar3 = iVar3 + 1;
@@ -4748,8 +4741,7 @@ bfx::ArrayMap<bfx::Navigator_*>::find(ArrayMap<bfx::Navigator_*> *this,uint para
 
 // 142AD3D20  find  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1983)
 
-Repulsor * __thiscall
-bfx::ArrayMap<bfx::Repulsor_*>::find(ArrayMap<bfx::Repulsor_*> *this,uint param_1)
+Repulsor * __thiscall bfx::ArrayMap<bfx::Repulsor_*>::find(ArrayMap<bfx::Repulsor_*> *this,uint key)
 
 {
   int iVar1;
@@ -4761,7 +4753,7 @@ bfx::ArrayMap<bfx::Repulsor_*>::find(ArrayMap<bfx::Repulsor_*> *this,uint param_
   if (0 < iVar1) {
     pPVar2 = (this->m_array).m_data;
     do {
-      if (pPVar2[iVar3].m_first == param_1) {
+      if (pPVar2[iVar3].m_first == key) {
         return pPVar2[iVar3].m_second;
       }
       iVar3 = iVar3 + 1;

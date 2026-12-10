@@ -20,16 +20,15 @@ hkpConstraintDrawer * __thiscall hkpConstraintDrawer::hkpConstraintDrawer(hkpCon
 
 // 14308B6D0  drawPivots  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/visualize/drawer/hkpconstraintdrawer.cpp:31)
 
-void __thiscall
-hkpConstraintDrawer::drawPivots(hkpConstraintDrawer *this,ulong64 param_1,int param_2)
+void __thiscall hkpConstraintDrawer::drawPivots(hkpConstraintDrawer *this,ulong64 id,int tag)
 
 {
   hkpPrimitiveDrawer::displayOrientedPoint
             (&this->m_primitiveDrawer,&this->m_bodyAWPivot,&this->m_RA,
-             this->m_pivotSize * this->m_scale,0xffff0000,param_1,param_2);
+             this->m_pivotSize * this->m_scale,0xffff0000,id,tag);
   hkpPrimitiveDrawer::displayOrientedPoint
             (&this->m_primitiveDrawer,&this->m_bodyBWPivot,&this->m_RB,
-             this->m_pivotSize * this->m_scale,0xffffffff,param_1,param_2);
+             this->m_pivotSize * this->m_scale,0xffffffff,id,tag);
   return;
 }
 
@@ -39,14 +38,13 @@ hkpConstraintDrawer::drawPivots(hkpConstraintDrawer *this,ulong64 param_1,int pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall
-hkpConstraintDrawer::drawBodyFrames(hkpConstraintDrawer *this,ulong64 param_1,int param_2)
+void __thiscall hkpConstraintDrawer::drawBodyFrames(hkpConstraintDrawer *this,ulong64 id,int tag)
 
 {
-  uint uVar1;
-  uint uVar2;
-  uint uVar3;
-  float fVar4;
+  uint color;
+  uint color_00;
+  uint color_01;
+  float fVar1;
   undefined1 auStackY_f8 [32];
   __m128 local_b8;
   __m128 local_a8;
@@ -57,15 +55,15 @@ hkpConstraintDrawer::drawBodyFrames(hkpConstraintDrawer *this,ulong64 param_1,in
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  fVar4 = 1.0;
-  uVar1 = hkColor::rgbFromFloats(1.0,1.0,0.0,1.0);
-  uVar2 = hkColor::rgbFromFloats(fVar4,0.5,0.0,fVar4);
-  uVar3 = hkColor::rgbFromFloats(fVar4,0.0,fVar4,fVar4);
+  fVar1 = 1.0;
+  color = hkColor::rgbFromFloats(1.0,1.0,0.0,1.0);
+  color_00 = hkColor::rgbFromFloats(fVar1,0.5,0.0,fVar1);
+  color_01 = hkColor::rgbFromFloats(fVar1,0.0,fVar1,fVar1);
   local_a8.m128_u64[0] = *(undefined8 *)&this->m_RA;
   local_a8.m128_u64[1] = *(undefined8 *)&(this->m_RA).field_0x8;
   local_b8.m128_u64[0] = *(undefined8 *)&(this->m_RA).field_0x10;
   local_b8.m128_u64[1] = *(undefined8 *)&(this->m_RA).field_0x18;
-  fVar4 = 0.2;
+  fVar1 = 0.2;
   local_98.m128_u64[0] = *(undefined8 *)&(this->m_RA).field_0x20;
   local_98.m128_u64[1] = *(undefined8 *)&(this->m_RA).field_0x28;
   local_78.m128_u64[0] = *(undefined8 *)&this->m_RB;
@@ -76,88 +74,82 @@ hkpConstraintDrawer::drawBodyFrames(hkpConstraintDrawer *this,ulong64 param_1,in
   local_68.m128_u64[1] = *(undefined8 *)&(this->m_RB).field_0x28;
   hkpPrimitiveDrawer::displayArrow
             (&this->m_primitiveDrawer,&this->m_bodyAWPos,(hkVector4f *)&local_a8,
-             (hkVector4f *)&local_b8,0xffff0000,this->m_arrowSize * this->m_scale * 0.2,param_1,
-             param_2);
+             (hkVector4f *)&local_b8,0xffff0000,this->m_arrowSize * this->m_scale * 0.2,id,tag);
   hkpPrimitiveDrawer::displayArrow
             (&this->m_primitiveDrawer,&this->m_bodyAWPos,(hkVector4f *)&local_b8,
-             (hkVector4f *)&local_98,0xff008000,this->m_arrowSize * this->m_scale * fVar4,param_1,
-             param_2);
+             (hkVector4f *)&local_98,0xff008000,this->m_arrowSize * this->m_scale * fVar1,id,tag);
   hkpPrimitiveDrawer::displayArrow
             (&this->m_primitiveDrawer,&this->m_bodyAWPos,(hkVector4f *)&local_98,
-             (hkVector4f *)&local_a8,0xff0000ff,this->m_arrowSize * this->m_scale * fVar4,param_1,
-             param_2);
+             (hkVector4f *)&local_a8,0xff0000ff,this->m_arrowSize * this->m_scale * fVar1,id,tag);
   hkpPrimitiveDrawer::displayArrow
             (&this->m_primitiveDrawer,&this->m_bodyBWPos,(hkVector4f *)&local_78,
-             (hkVector4f *)&local_88,uVar1,this->m_arrowSize * this->m_scale * fVar4,param_1,param_2
-            );
+             (hkVector4f *)&local_88,color,this->m_arrowSize * this->m_scale * fVar1,id,tag);
   hkpPrimitiveDrawer::displayArrow
             (&this->m_primitiveDrawer,&this->m_bodyBWPos,(hkVector4f *)&local_88,
-             (hkVector4f *)&local_68,uVar2,this->m_arrowSize * this->m_scale * fVar4,param_1,param_2
-            );
+             (hkVector4f *)&local_68,color_00,this->m_arrowSize * this->m_scale * fVar1,id,tag);
   hkpPrimitiveDrawer::displayArrow
             (&this->m_primitiveDrawer,&this->m_bodyBWPos,(hkVector4f *)&local_68,
-             (hkVector4f *)&local_78,uVar3,this->m_arrowSize * this->m_scale * fVar4,param_1,param_2
-            );
+             (hkVector4f *)&local_78,color_01,this->m_arrowSize * this->m_scale * fVar1,id,tag);
   return;
 }
 
 
 // 14308B7B0  setLineLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/visualize/drawer/hkpconstraintdrawer.cpp:67)
 
-void __thiscall hkpConstraintDrawer::setLineLength(hkpConstraintDrawer *this,float param_1)
+void __thiscall hkpConstraintDrawer::setLineLength(hkpConstraintDrawer *this,float lineLength)
 
 {
-  this->m_lineLength = param_1;
+  this->m_lineLength = lineLength;
   return;
 }
 
 
 // 14308B790  setArcRadius  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/visualize/drawer/hkpconstraintdrawer.cpp:72)
 
-void __thiscall hkpConstraintDrawer::setArcRadius(hkpConstraintDrawer *this,float param_1)
+void __thiscall hkpConstraintDrawer::setArcRadius(hkpConstraintDrawer *this,float arcRadius)
 
 {
-  this->m_arcRadius = param_1;
+  this->m_arcRadius = arcRadius;
   return;
 }
 
 
 // 14308B7C0  setNumArcSegments  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/visualize/drawer/hkpconstraintdrawer.cpp:77)
 
-void __thiscall hkpConstraintDrawer::setNumArcSegments(hkpConstraintDrawer *this,int param_1)
+void __thiscall hkpConstraintDrawer::setNumArcSegments(hkpConstraintDrawer *this,int numSegments)
 
 {
-  this->m_numArcSegments = param_1;
+  this->m_numArcSegments = numSegments;
   return;
 }
 
 
 // 14308B7D0  setPivotSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/visualize/drawer/hkpconstraintdrawer.cpp:82)
 
-void __thiscall hkpConstraintDrawer::setPivotSize(hkpConstraintDrawer *this,float param_1)
+void __thiscall hkpConstraintDrawer::setPivotSize(hkpConstraintDrawer *this,float size)
 
 {
-  this->m_pivotSize = param_1;
+  this->m_pivotSize = size;
   return;
 }
 
 
 // 14308B7A0  setArrowSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/visualize/drawer/hkpconstraintdrawer.cpp:87)
 
-void __thiscall hkpConstraintDrawer::setArrowSize(hkpConstraintDrawer *this,float param_1)
+void __thiscall hkpConstraintDrawer::setArrowSize(hkpConstraintDrawer *this,float arrrowSize)
 
 {
-  this->m_arrowSize = param_1;
+  this->m_arrowSize = arrrowSize;
   return;
 }
 
 
 // 14308B7E0  setScale  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/visualize/drawer/hkpconstraintdrawer.cpp:92)
 
-void __thiscall hkpConstraintDrawer::setScale(hkpConstraintDrawer *this,float param_1)
+void __thiscall hkpConstraintDrawer::setScale(hkpConstraintDrawer *this,float scale)
 
 {
-  this->m_scale = param_1;
+  this->m_scale = scale;
   return;
 }
 
@@ -166,35 +158,39 @@ void __thiscall hkpConstraintDrawer::setScale(hkpConstraintDrawer *this,float pa
 
 void __thiscall
 hkpConstraintDrawer::updateCommonParameters
-          (hkpConstraintDrawer *this,hkTransformf *param_1,hkTransformf *param_2)
+          (hkpConstraintDrawer *this,hkTransformf *attLocalToWorld,hkTransformf *refLocalToWorld)
 
 {
   undefined8 uVar1;
   ulong64 uVar2;
   
-  uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x8;
-  *(undefined8 *)&this->m_RB = *(undefined8 *)&param_2->m_rotation;
+  uVar1 = *(undefined8 *)&(refLocalToWorld->m_rotation).field_0x8;
+  *(undefined8 *)&this->m_RB = *(undefined8 *)&refLocalToWorld->m_rotation;
   *(undefined8 *)&(this->m_RB).field_0x8 = uVar1;
-  uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x18;
-  *(undefined8 *)&(this->m_RB).field_0x10 = *(undefined8 *)&(param_2->m_rotation).field_0x10;
+  uVar1 = *(undefined8 *)&(refLocalToWorld->m_rotation).field_0x18;
+  *(undefined8 *)&(this->m_RB).field_0x10 = *(undefined8 *)&(refLocalToWorld->m_rotation).field_0x10
+  ;
   *(undefined8 *)&(this->m_RB).field_0x18 = uVar1;
-  uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x28;
-  *(undefined8 *)&(this->m_RB).field_0x20 = *(undefined8 *)&(param_2->m_rotation).field_0x20;
+  uVar1 = *(undefined8 *)&(refLocalToWorld->m_rotation).field_0x28;
+  *(undefined8 *)&(this->m_RB).field_0x20 = *(undefined8 *)&(refLocalToWorld->m_rotation).field_0x20
+  ;
   *(undefined8 *)&(this->m_RB).field_0x28 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x8;
-  *(undefined8 *)&this->m_RA = *(undefined8 *)&param_1->m_rotation;
+  uVar1 = *(undefined8 *)&(attLocalToWorld->m_rotation).field_0x8;
+  *(undefined8 *)&this->m_RA = *(undefined8 *)&attLocalToWorld->m_rotation;
   *(undefined8 *)&(this->m_RA).field_0x8 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x18;
-  *(undefined8 *)&(this->m_RA).field_0x10 = *(undefined8 *)&(param_1->m_rotation).field_0x10;
+  uVar1 = *(undefined8 *)&(attLocalToWorld->m_rotation).field_0x18;
+  *(undefined8 *)&(this->m_RA).field_0x10 = *(undefined8 *)&(attLocalToWorld->m_rotation).field_0x10
+  ;
   *(undefined8 *)&(this->m_RA).field_0x18 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x28;
-  *(undefined8 *)&(this->m_RA).field_0x20 = *(undefined8 *)&(param_1->m_rotation).field_0x20;
+  uVar1 = *(undefined8 *)&(attLocalToWorld->m_rotation).field_0x28;
+  *(undefined8 *)&(this->m_RA).field_0x20 = *(undefined8 *)&(attLocalToWorld->m_rotation).field_0x20
+  ;
   *(undefined8 *)&(this->m_RA).field_0x28 = uVar1;
-  uVar2 = (param_2->m_translation).m_quad.m128_u64[1];
-  (this->m_bodyBWPos).m_quad.m128_u64[0] = (param_2->m_translation).m_quad.m128_u64[0];
+  uVar2 = (refLocalToWorld->m_translation).m_quad.m128_u64[1];
+  (this->m_bodyBWPos).m_quad.m128_u64[0] = (refLocalToWorld->m_translation).m_quad.m128_u64[0];
   (this->m_bodyBWPos).m_quad.m128_u64[1] = uVar2;
-  uVar2 = (param_1->m_translation).m_quad.m128_u64[1];
-  (this->m_bodyAWPos).m_quad.m128_u64[0] = (param_1->m_translation).m_quad.m128_u64[0];
+  uVar2 = (attLocalToWorld->m_translation).m_quad.m128_u64[1];
+  (this->m_bodyAWPos).m_quad.m128_u64[0] = (attLocalToWorld->m_translation).m_quad.m128_u64[0];
   (this->m_bodyAWPos).m_quad.m128_u64[1] = uVar2;
   return;
 }

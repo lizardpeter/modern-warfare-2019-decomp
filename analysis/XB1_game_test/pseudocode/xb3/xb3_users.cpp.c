@@ -18,7 +18,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global __abi_module 156782728 HighGlobal __abi_Module * (8)
 
 UserAndControllerPair * __thiscall
-UserAndControllerPair::UserAndControllerPair(UserAndControllerPair *this,User *param_1,int param_2)
+UserAndControllerPair::UserAndControllerPair
+          (UserAndControllerPair *this,User *newUser,int controllerIndex)
 
 {
   User *pUVar1;
@@ -35,17 +36,17 @@ UserAndControllerPair::UserAndControllerPair(UserAndControllerPair *this,User *p
     (**(code **)*__abi_module)();
   }
   pUVar1 = this-><backing_store>m_addedUser;
-  if (param_1 != pUVar1) {
-    if (param_1 != (User *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (newUser != pUVar1) {
+    if (newUser != (User *)0x0) {
+      (**(code **)(*(longlong *)newUser + 8))(newUser);
       pUVar1 = this-><backing_store>m_addedUser;
     }
     if (pUVar1 != (User *)0x0) {
       (**(code **)(*(longlong *)pUVar1 + 0x10))();
     }
-    this-><backing_store>m_addedUser = param_1;
+    this-><backing_store>m_addedUser = newUser;
   }
-  this-><backing_store>m_controllerIndex = param_2;
+  this-><backing_store>m_controllerIndex = controllerIndex;
   return this;
 }
 
@@ -81,7 +82,7 @@ void __cdecl _dynamic_initializer_for__s_userTasks__(void)
 // 1428CF060  Users_FindUserConnectedStorageTask  (xb3/xb3_users.cpp:96)
 
 IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> * __cdecl
-Users_FindUserConnectedStorageTask(User *param_1)
+Users_FindUserConnectedStorageTask(User *user)
 
 {
   int iVar1;
@@ -108,9 +109,9 @@ Users_FindUserConnectedStorageTask(User *param_1)
   pUVar7 = s_userTasks;
   pIVar4 = pIVar2;
   do {
-    if ((pUVar7->user != (User *)0x0) && (param_1 != (User *)0x0)) {
+    if ((pUVar7->user != (User *)0x0) && (user != (User *)0x0)) {
       local_res18 = 0;
-      iVar1 = (**(code **)(*(longlong *)param_1 + 0x78))(param_1,&local_res18);
+      iVar1 = (**(code **)(*(longlong *)user + 0x78))(user,&local_res18);
       if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar1);
@@ -174,9 +175,9 @@ LAB_1428cf1c2:
 void __cdecl
 Platform::Collections::Details::
 Init<std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>_>
-          (shared_ptr<unsigned_int> *param_1,
+          (shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>_>
-          *param_2)
+          *sp)
 
 {
   longlong *plVar1;
@@ -196,7 +197,7 @@ Init<std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::Sys
     *(undefined4 *)(local_18 + 2) = 0;
   }
   local_20 = local_18 + 2;
-  std::shared_ptr<unsigned_int>::operator=(param_1,(shared_ptr<unsigned_int> *)&local_20);
+  std::shared_ptr<unsigned_int>::operator=(ctr,(shared_ptr<unsigned_int> *)&local_20);
   plVar4 = local_18;
   if (local_18 != (longlong *)0x0) {
     LOCK();
@@ -227,9 +228,9 @@ Init<std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::Sys
     puVar6[3] = 0;
     puVar6[4] = 0;
   }
-  *(undefined8 **)param_2 = puVar6 + 2;
-  plVar4 = *(longlong **)&param_2->field_0x8;
-  *(undefined8 **)&param_2->field_0x8 = puVar6;
+  *(undefined8 **)sp = puVar6 + 2;
+  plVar4 = *(longlong **)&sp->field_0x8;
+  *(undefined8 **)&sp->field_0x8 = puVar6;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -257,9 +258,9 @@ Init<std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::Sys
 void __cdecl
 Platform::Collections::Details::
 Init<std::vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_>_>
-          (shared_ptr<unsigned_int> *param_1,
+          (shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_>_>
-          *param_2)
+          *sp)
 
 {
   longlong *plVar1;
@@ -279,7 +280,7 @@ Init<std::vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>
     *(undefined4 *)(local_18 + 2) = 0;
   }
   local_20 = local_18 + 2;
-  std::shared_ptr<unsigned_int>::operator=(param_1,(shared_ptr<unsigned_int> *)&local_20);
+  std::shared_ptr<unsigned_int>::operator=(ctr,(shared_ptr<unsigned_int> *)&local_20);
   plVar4 = local_18;
   if (local_18 != (longlong *)0x0) {
     LOCK();
@@ -310,9 +311,9 @@ Init<std::vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>
     puVar6[3] = 0;
     puVar6[4] = 0;
   }
-  *(undefined8 **)param_2 = puVar6 + 2;
-  plVar4 = *(longlong **)&param_2->field_0x8;
-  *(undefined8 **)&param_2->field_0x8 = puVar6;
+  *(undefined8 **)sp = puVar6 + 2;
+  plVar4 = *(longlong **)&sp->field_0x8;
+  *(undefined8 **)&sp->field_0x8 = puVar6;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -343,15 +344,15 @@ void `Platform::Collections::Details::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x20) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x20) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x20),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -366,15 +367,15 @@ void `Platform::Collections::Details::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -388,15 +389,15 @@ void `Platform::Collections::Details::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x20) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x20) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x20),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -411,15 +412,15 @@ void `Platform::Collections::Details::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -427,7 +428,7 @@ void `Platform::Collections::Details::
 
 // 1428CF320  Users_FreeUserConnectedStorageTask  (xb3/xb3_users.cpp:152)
 
-void __cdecl Users_FreeUserConnectedStorageTask(User *param_1)
+void __cdecl Users_FreeUserConnectedStorageTask(User *user)
 
 {
   longlong *plVar1;
@@ -455,9 +456,9 @@ void __cdecl Users_FreeUserConnectedStorageTask(User *param_1)
   pIVar6 = pIVar7;
   do {
     iVar3 = (int)pIVar6;
-    if ((pUVar5->user != (User *)0x0) && (param_1 != (User *)0x0)) {
+    if ((pUVar5->user != (User *)0x0) && (user != (User *)0x0)) {
       local_res18 = (longlong *)0x0;
-      iVar2 = (**(code **)(*(longlong *)param_1 + 0x78))(param_1,&local_res18);
+      iVar2 = (**(code **)(*(longlong *)user + 0x78))(user,&local_res18);
       if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar2);
@@ -629,8 +630,7 @@ void __cdecl Users_OnResume(void)
 User ** __cdecl
 std::
 _Uninitialized_move<Windows::Xbox::System::User___*,Windows::Xbox::System::User___*,std::allocator<Windows::Xbox::System::User__>_>
-          (User **param_1,User **param_2,User **param_3,
-          allocator<Windows::Xbox::System::User__> *param_4)
+          (User **_First,User **_Last,User **_Dest,allocator<Windows::Xbox::System::User__> *_Al)
 
 {
   User *pUVar1;
@@ -638,23 +638,23 @@ _Uninitialized_move<Windows::Xbox::System::User___*,Windows::Xbox::System::User_
   ulonglong uVar3;
   
   uVar2 = 0;
-  uVar3 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar3 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar3 = uVar2;
   }
   if (uVar3 != 0) {
     do {
-      pUVar1 = *param_1;
+      pUVar1 = *_First;
       if (pUVar1 != (User *)0x0) {
         (**(code **)(*(longlong *)pUVar1 + 8))(pUVar1);
       }
-      *param_3 = pUVar1;
-      param_3 = param_3 + 1;
-      param_1 = param_1 + 1;
+      *_Dest = pUVar1;
+      _Dest = _Dest + 1;
+      _First = _First + 1;
       uVar2 = uVar2 + 1;
     } while (uVar2 != uVar3);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -663,8 +663,8 @@ _Uninitialized_move<Windows::Xbox::System::User___*,Windows::Xbox::System::User_
 UserAndControllerPair ** __cdecl
 std::
 _Uninitialized_move<UserAndControllerPair___*,UserAndControllerPair___*,std::allocator<UserAndControllerPair__>_>
-          (UserAndControllerPair **param_1,UserAndControllerPair **param_2,
-          UserAndControllerPair **param_3,allocator<UserAndControllerPair__> *param_4)
+          (UserAndControllerPair **_First,UserAndControllerPair **_Last,
+          UserAndControllerPair **_Dest,allocator<UserAndControllerPair__> *_Al)
 
 {
   UserAndControllerPair *pUVar1;
@@ -672,23 +672,23 @@ _Uninitialized_move<UserAndControllerPair___*,UserAndControllerPair___*,std::all
   ulonglong uVar3;
   
   uVar2 = 0;
-  uVar3 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar3 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar3 = uVar2;
   }
   if (uVar3 != 0) {
     do {
-      pUVar1 = *param_1;
+      pUVar1 = *_First;
       if (pUVar1 != (UserAndControllerPair *)0x0) {
         (**(code **)(pUVar1->_padding_ + 8))(pUVar1);
       }
-      *param_3 = pUVar1;
-      param_3 = param_3 + 1;
-      param_1 = param_1 + 1;
+      *_Dest = pUVar1;
+      _Dest = _Dest + 1;
+      _First = _First + 1;
       uVar2 = uVar2 + 1;
     } while (uVar2 != uVar3);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -697,8 +697,8 @@ _Uninitialized_move<UserAndControllerPair___*,UserAndControllerPair___*,std::all
 bool __cdecl
 Platform::Collections::Details::
 VectorIndexOf<Windows::Xbox::System::User__,std::equal_to<Windows::Xbox::System::User__>_>
-          (vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-           *param_1,User *param_2,uint *param_3)
+          (vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> *v,
+          User *value,uint *index)
 
 {
   longlong lVar1;
@@ -706,19 +706,18 @@ VectorIndexOf<Windows::Xbox::System::User__,std::equal_to<Windows::Xbox::System:
   longlong *plVar3;
   ulonglong uVar4;
   
-  if (param_2 != (User *)0x0) {
-    (**(code **)(*(longlong *)param_2 + 8))(param_2);
+  if (value != (User *)0x0) {
+    (**(code **)(*(longlong *)value + 8))(value);
   }
-  for (plVar3 = *(longlong **)param_1;
-      (plVar3 != *(longlong **)&param_1->field_0x8 && ((User *)*plVar3 != param_2));
-      plVar3 = plVar3 + 1) {
+  for (plVar3 = *(longlong **)v;
+      (plVar3 != *(longlong **)&v->field_0x8 && ((User *)*plVar3 != value)); plVar3 = plVar3 + 1) {
   }
-  uVar4 = (longlong)plVar3 - (longlong)*(longlong **)param_1 >> 3;
-  *param_3 = (uint)uVar4;
-  lVar1 = *(longlong *)&param_1->field_0x8;
-  lVar2 = *(longlong *)param_1;
-  if (param_2 != (User *)0x0) {
-    (**(code **)(*(longlong *)param_2 + 0x10))(param_2);
+  uVar4 = (longlong)plVar3 - (longlong)*(longlong **)v >> 3;
+  *index = (uint)uVar4;
+  lVar1 = *(longlong *)&v->field_0x8;
+  lVar2 = *(longlong *)v;
+  if (value != (User *)0x0) {
+    (**(code **)(*(longlong *)value + 0x10))(value);
   }
   return (uVar4 & 0xffffffff) < (ulonglong)(lVar1 - lVar2 >> 3);
 }
@@ -729,8 +728,8 @@ VectorIndexOf<Windows::Xbox::System::User__,std::equal_to<Windows::Xbox::System:
 bool __cdecl
 Platform::Collections::Details::
 VectorIndexOf<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>_>
-          (vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *param_1,
-          UserAndControllerPair *param_2,uint *param_3)
+          (vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *v,
+          UserAndControllerPair *value,uint *index)
 
 {
   longlong lVar1;
@@ -738,19 +737,19 @@ VectorIndexOf<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>_>
   longlong *plVar3;
   ulonglong uVar4;
   
-  if (param_2 != (UserAndControllerPair *)0x0) {
-    (**(code **)(param_2->_padding_ + 8))(param_2);
+  if (value != (UserAndControllerPair *)0x0) {
+    (**(code **)(value->_padding_ + 8))(value);
   }
-  for (plVar3 = *(longlong **)param_1;
-      (plVar3 != *(longlong **)&param_1->field_0x8 && ((UserAndControllerPair *)*plVar3 != param_2))
-      ; plVar3 = plVar3 + 1) {
+  for (plVar3 = *(longlong **)v;
+      (plVar3 != *(longlong **)&v->field_0x8 && ((UserAndControllerPair *)*plVar3 != value));
+      plVar3 = plVar3 + 1) {
   }
-  uVar4 = (longlong)plVar3 - (longlong)*(longlong **)param_1 >> 3;
-  *param_3 = (uint)uVar4;
-  lVar1 = *(longlong *)&param_1->field_0x8;
-  lVar2 = *(longlong *)param_1;
-  if (param_2 != (UserAndControllerPair *)0x0) {
-    (**(code **)(param_2->_padding_ + 0x10))(param_2);
+  uVar4 = (longlong)plVar3 - (longlong)*(longlong **)v >> 3;
+  *index = (uint)uVar4;
+  lVar1 = *(longlong *)&v->field_0x8;
+  lVar2 = *(longlong *)v;
+  if (value != (UserAndControllerPair *)0x0) {
+    (**(code **)(value->_padding_ + 0x10))(value);
   }
   return (uVar4 & 0xffffffff) < (ulonglong)(lVar1 - lVar2 >> 3);
 }
@@ -760,8 +759,8 @@ VectorIndexOf<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>_>
 
 uint __cdecl
 Platform::Collections::Details::VectorGetMany<Windows::Xbox::System::User__>
-          (vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-           *param_1,uint param_2,WriteOnlyArray<Windows::Xbox::System::User__,1> *param_3)
+          (vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> *v,
+          uint startIndex,WriteOnlyArray<Windows::Xbox::System::User__,1> *dest)
 
 {
   User **ppUVar1;
@@ -772,29 +771,29 @@ Platform::Collections::Details::VectorGetMany<Windows::Xbox::System::User__>
   User *pUVar6;
   ulonglong uVar7;
   
-  uVar4 = (int)(*(longlong *)&param_1->field_0x8 - *(longlong *)param_1 >> 3) - param_2;
-  uVar5 = param_3->__size;
-  if (uVar4 <= param_3->__size) {
+  uVar4 = (int)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3) - startIndex;
+  uVar5 = dest->__size;
+  if (uVar4 <= dest->__size) {
     uVar5 = uVar4;
   }
   uVar7 = 0;
   if (uVar5 != 0) {
     do {
-      if (param_3->__data == (User **)0x0) {
+      if (dest->__data == (User **)0x0) {
         __abi_WinRTraiseNullReferenceException();
         pcVar3 = (code *)swi(3);
         uVar5 = (*pcVar3)();
         return uVar5;
       }
       uVar4 = (uint)uVar7;
-      if (param_3->__size <= uVar4) {
+      if (dest->__size <= uVar4) {
         __abi_WinRTraiseOutOfBoundsException();
         pcVar3 = (code *)swi(3);
         uVar5 = (*pcVar3)();
         return uVar5;
       }
-      ppUVar1 = param_3->__data + uVar7;
-      pUVar2 = *(User **)(*(longlong *)param_1 + (ulonglong)(uVar4 + param_2) * 8);
+      ppUVar1 = dest->__data + uVar7;
+      pUVar2 = *(User **)(*(longlong *)v + (ulonglong)(uVar4 + startIndex) * 8);
       pUVar6 = *ppUVar1;
       if (pUVar2 != pUVar6) {
         if (pUVar2 != (User *)0x0) {
@@ -817,8 +816,8 @@ Platform::Collections::Details::VectorGetMany<Windows::Xbox::System::User__>
 
 uint __cdecl
 Platform::Collections::Details::VectorGetMany<UserAndControllerPair__>
-          (vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *param_1,
-          uint param_2,WriteOnlyArray<UserAndControllerPair__,1> *param_3)
+          (vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *v,
+          uint startIndex,WriteOnlyArray<UserAndControllerPair__,1> *dest)
 
 {
   UserAndControllerPair **ppUVar1;
@@ -829,29 +828,29 @@ Platform::Collections::Details::VectorGetMany<UserAndControllerPair__>
   UserAndControllerPair *pUVar6;
   ulonglong uVar7;
   
-  uVar4 = (int)(*(longlong *)&param_1->field_0x8 - *(longlong *)param_1 >> 3) - param_2;
-  uVar5 = param_3->__size;
-  if (uVar4 <= param_3->__size) {
+  uVar4 = (int)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3) - startIndex;
+  uVar5 = dest->__size;
+  if (uVar4 <= dest->__size) {
     uVar5 = uVar4;
   }
   uVar7 = 0;
   if (uVar5 != 0) {
     do {
-      if (param_3->__data == (UserAndControllerPair **)0x0) {
+      if (dest->__data == (UserAndControllerPair **)0x0) {
         __abi_WinRTraiseNullReferenceException();
         pcVar3 = (code *)swi(3);
         uVar5 = (*pcVar3)();
         return uVar5;
       }
       uVar4 = (uint)uVar7;
-      if (param_3->__size <= uVar4) {
+      if (dest->__size <= uVar4) {
         __abi_WinRTraiseOutOfBoundsException();
         pcVar3 = (code *)swi(3);
         uVar5 = (*pcVar3)();
         return uVar5;
       }
-      ppUVar1 = param_3->__data + uVar7;
-      pUVar2 = *(UserAndControllerPair **)(*(longlong *)param_1 + (ulonglong)(uVar4 + param_2) * 8);
+      ppUVar1 = dest->__data + uVar7;
+      pUVar2 = *(UserAndControllerPair **)(*(longlong *)v + (ulonglong)(uVar4 + startIndex) * 8);
       pUVar6 = *ppUVar1;
       if (pUVar2 != pUVar6) {
         if (pUVar2 != (UserAndControllerPair *)0x0) {
@@ -876,10 +875,9 @@ Platform::Collections::Details::VectorGetMany<UserAndControllerPair__>
 IteratorForVectorView<Windows::Xbox::System::User__> * __thiscall
 Platform::Collections::Details::IteratorForVectorView<Windows::Xbox::System::User_^>::
 IteratorForVectorView<Windows::Xbox::System::User__>
-          (IteratorForVectorView<Windows::Xbox::System::User__> *this,
-          shared_ptr<unsigned_int> *param_1,
+          (IteratorForVectorView<Windows::Xbox::System::User__> *this,shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>_>
-          *param_2)
+          *vec)
 
 {
   int *piVar1;
@@ -913,25 +911,25 @@ IteratorForVectorView<Windows::Xbox::System::User__>
   }
   *(undefined8 *)&this->m_ctr = 0;
   *(undefined8 *)&(this->m_ctr).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&ctr->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&ctr->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_ctr = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_ctr = *(undefined8 *)ctr;
+  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&ctr->field_0x8;
   *(undefined8 *)&this->m_vec = 0;
   *(undefined8 *)&(this->m_vec).field_0x8 = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&vec->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&vec->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_vec = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  this->m_good_ctr = **(uint **)param_1;
+  *(undefined8 *)&this->m_vec = *(undefined8 *)vec;
+  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&vec->field_0x8;
+  this->m_good_ctr = **(uint **)ctr;
   this->m_index = 0;
   return this;
 }
@@ -943,9 +941,9 @@ IteratorForVectorView<Windows::Xbox::System::User__>
 IteratorForVectorView<UserAndControllerPair__> * __thiscall
 Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^>::
 IteratorForVectorView<UserAndControllerPair__>
-          (IteratorForVectorView<UserAndControllerPair__> *this,shared_ptr<unsigned_int> *param_1,
+          (IteratorForVectorView<UserAndControllerPair__> *this,shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_>_>
-          *param_2)
+          *vec)
 
 {
   int *piVar1;
@@ -977,25 +975,25 @@ IteratorForVectorView<UserAndControllerPair__>
   }
   *(undefined8 *)&this->m_ctr = 0;
   *(undefined8 *)&(this->m_ctr).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&ctr->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&ctr->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_ctr = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_ctr = *(undefined8 *)ctr;
+  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&ctr->field_0x8;
   *(undefined8 *)&this->m_vec = 0;
   *(undefined8 *)&(this->m_vec).field_0x8 = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&vec->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&vec->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_vec = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  this->m_good_ctr = **(uint **)param_1;
+  *(undefined8 *)&this->m_vec = *(undefined8 *)vec;
+  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&vec->field_0x8;
+  this->m_good_ctr = **(uint **)ctr;
   this->m_index = 0;
   return this;
 }
@@ -1201,7 +1199,7 @@ Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^>::
 uint __thiscall
 Platform::Collections::Details::IteratorForVectorView<Windows::Xbox::System::User_^>::[Windows::
 Foundation::Collections::IIterator<Windows::Xbox::System::User_^>]::GetMany
-          (void *this,WriteOnlyArray<Windows::Xbox::System::User__,1> *param_1)
+          (void *this,WriteOnlyArray<Windows::Xbox::System::User__,1> *dest)
 
 {
   uint uVar1;
@@ -1211,7 +1209,7 @@ Foundation::Collections::IIterator<Windows::Xbox::System::User_^>]::GetMany
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     uVar1 = VectorGetMany<Windows::Xbox::System::User__>
                       (*(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-                         **)((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),param_1);
+                         **)((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),dest);
     *(int *)((longlong)this + 0x4c) = *(int *)((longlong)this + 0x4c) + uVar1;
     return uVar1;
   }
@@ -1228,7 +1226,7 @@ Foundation::Collections::IIterator<Windows::Xbox::System::User_^>]::GetMany
 uint __thiscall
 Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^>::[Windows::Foundation
 ::Collections::IIterator<UserAndControllerPair_^>]::GetMany
-          (void *this,WriteOnlyArray<UserAndControllerPair__,1> *param_1)
+          (void *this,WriteOnlyArray<UserAndControllerPair__,1> *dest)
 
 {
   uint uVar1;
@@ -1238,7 +1236,7 @@ Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^>::
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     uVar1 = VectorGetMany<UserAndControllerPair__>
                       (*(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **
-                        )((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),param_1);
+                        )((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),dest);
     *(int *)((longlong)this + 0x4c) = *(int *)((longlong)this + 0x4c) + uVar1;
     return uVar1;
   }
@@ -1405,19 +1403,19 @@ void __cdecl Users_Initialize(void)
 // 1428CF7B0  Users_GetStorageSpaceForUserAsync  (xb3/xb3_users.cpp:415)
 
 IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> * __cdecl
-Users_GetStorageSpaceForUserAsync(User *param_1)
+Users_GetStorageSpaceForUserAsync(User *user)
 
 {
   IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *pIVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   undefined8 in_R9;
   IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *local_res8;
   longlong *local_res10;
-  undefined8 uVar4;
+  undefined8 uVar2;
   Guid local_20;
   
-  uVar4 = 0xfffffffffffffffe;
+  uVar2 = 0xfffffffffffffffe;
   local_20.__a = 0x7020414;
   local_20.__b = 0xb3e9;
   local_20.__c = 0x47c8;
@@ -1430,16 +1428,16 @@ Users_GetStorageSpaceForUserAsync(User *param_1)
   local_20.__j = 'U';
   local_20.__k = 's';
   local_res10 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Storage.ConnectedStorageSpace",&local_20,&local_res10);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Storage.ConnectedStorageSpace",&local_20,&local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0;
-  iVar3 = (**(code **)(*local_res10 + 0x30))(local_res10,param_1,&local_res8,in_R9,uVar4);
+  __hrArg_00 = (**(code **)(*local_res10 + 0x30))(local_res10,user,&local_res8,in_R9,uVar2);
   pIVar1 = local_res8;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res8 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
       (**(code **)(*(longlong *)local_res8 + 8))();
     }
@@ -1453,7 +1451,7 @@ Users_GetStorageSpaceForUserAsync(User *param_1)
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -1461,13 +1459,13 @@ Users_GetStorageSpaceForUserAsync(User *param_1)
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs__>_>
-          (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *param_1)
+          (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *__objArg)
 
 {
-  if (param_1 != (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *)0x0) {
+  if (__objArg != (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001428ca7e8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1478,13 +1476,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::Xbox:
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::Xbox::System::UserRemovedEventArgs__>_>
-          (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *param_1)
+          (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *__objArg)
 
 {
-  if (param_1 != (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *)0x0) {
+  if (__objArg != (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001428ca7f8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1495,13 +1493,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::Xbox:
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::Collections::VectorChangedEventHandler<Windows::Xbox::System::User__>_>
-          (VectorChangedEventHandler<Windows::Xbox::System::User__> *param_1)
+          (VectorChangedEventHandler<Windows::Xbox::System::User__> *__objArg)
 
 {
-  if (param_1 != (VectorChangedEventHandler<Windows::Xbox::System::User__> *)0x0) {
+  if (__objArg != (VectorChangedEventHandler<Windows::Xbox::System::User__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001428ca808. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1512,13 +1510,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::Collections::VectorChangedE
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::Collections::VectorChangedEventHandler<UserAndControllerPair__>_>
-          (VectorChangedEventHandler<UserAndControllerPair__> *param_1)
+          (VectorChangedEventHandler<UserAndControllerPair__> *__objArg)
 
 {
-  if (param_1 != (VectorChangedEventHandler<UserAndControllerPair__> *)0x0) {
+  if (__objArg != (VectorChangedEventHandler<UserAndControllerPair__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001428ca818. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1527,22 +1525,22 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::Collections::VectorChangedE
 
 // 1428D0470  Users_InitUserConnectedStorage  (xb3/xb3_users.cpp:432)
 
-void __cdecl Users_InitUserConnectedStorage(User *param_1)
+void __cdecl Users_InitUserConnectedStorage(User *user)
 
 {
   IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *pIVar1;
-  long lVar2;
-  int iVar3;
-  uint uVar4;
+  long __hrArg;
+  int __hrArg_00;
+  uint uVar2;
   undefined8 in_R9;
   IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *local_res8;
   longlong *local_res10;
   IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *local_res18;
-  undefined8 uVar5;
+  undefined8 uVar3;
   Guid local_38;
   
-  uVar5 = 0xfffffffffffffffe;
-  uVar4 = 0;
+  uVar3 = 0xfffffffffffffffe;
+  uVar2 = 0;
   local_res18 = (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0;
   GetCurrentThreadId();
   Com_Printf(0x10,"Users_InitUserConnectedStorage.  Thread 0x%X\n");
@@ -1558,18 +1556,18 @@ void __cdecl Users_InitUserConnectedStorage(User *param_1)
   local_38.__j = 'U';
   local_38.__k = 's';
   local_res10 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Storage.ConnectedStorageSpace",&local_38,&local_res10);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Storage.ConnectedStorageSpace",&local_38,&local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0;
-  iVar3 = (**(code **)(*local_res10 + 0x30))(local_res10,param_1,&local_res8,in_R9,uVar5);
+  __hrArg_00 = (**(code **)(*local_res10 + 0x30))(local_res10,user,&local_res8,in_R9,uVar3);
   pIVar1 = local_res8;
-  if (iVar3 < 0) {
+  if (__hrArg_00 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(__hrArg_00);
   }
   if (local_res8 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
     (**(code **)(*(longlong *)local_res8 + 8))();
@@ -1587,24 +1585,24 @@ void __cdecl Users_InitUserConnectedStorage(User *param_1)
     GetCurrentThreadId();
     Com_Printf(0x10,"Users_AllocUserConnectedStorageTask().  Thread 0x%X\n");
     EnterCriticalSection((LPCRITICAL_SECTION)&s_lock);
-    for (; uVar4 < 0x10; uVar4 = uVar4 + 1) {
-      if (s_userTasks[(int)uVar4].user == (User *)0x0) {
-        if (param_1 != (User *)0x0) {
-          (**(code **)(*(longlong *)param_1 + 8))(param_1);
-          if (s_userTasks[(int)uVar4].user != (User *)0x0) {
-            (**(code **)(*(longlong *)s_userTasks[(int)uVar4].user + 0x10))();
+    for (; uVar2 < 0x10; uVar2 = uVar2 + 1) {
+      if (s_userTasks[(int)uVar2].user == (User *)0x0) {
+        if (user != (User *)0x0) {
+          (**(code **)(*(longlong *)user + 8))(user);
+          if (s_userTasks[(int)uVar2].user != (User *)0x0) {
+            (**(code **)(*(longlong *)s_userTasks[(int)uVar2].user + 0x10))();
           }
-          s_userTasks[(int)uVar4].user = param_1;
+          s_userTasks[(int)uVar2].user = user;
         }
-        if (pIVar1 != s_userTasks[(int)uVar4].task) {
+        if (pIVar1 != s_userTasks[(int)uVar2].task) {
           if (pIVar1 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
             (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
           }
-          if (s_userTasks[(int)uVar4].task !=
+          if (s_userTasks[(int)uVar2].task !=
               (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
-            (**(code **)(*(longlong *)s_userTasks[(int)uVar4].task + 0x10))();
+            (**(code **)(*(longlong *)s_userTasks[(int)uVar2].task + 0x10))();
           }
-          s_userTasks[(int)uVar4].task = pIVar1;
+          s_userTasks[(int)uVar2].task = pIVar1;
         }
         break;
       }
@@ -1636,7 +1634,7 @@ undefined * `Users_InitUserConnectedStorage'::__l1::catch_8(undefined8 param_1,l
 
 // 1428CFE90  Users_GetUserConnectedStorage  (xb3/xb3_users.cpp:454)
 
-ConnectedStorageSpace * __cdecl Users_GetUserConnectedStorage(User *param_1)
+ConnectedStorageSpace * __cdecl Users_GetUserConnectedStorage(User *user)
 
 {
   ConnectedStorageSpace *pCVar1;
@@ -1658,7 +1656,7 @@ ConnectedStorageSpace * __cdecl Users_GetUserConnectedStorage(User *param_1)
   pCVar9 = (ConnectedStorageSpace *)0x0;
   GetCurrentThreadId();
   Com_Printf(0x10,"Users_GetUserConnectedStorage.  Thread 0x%X\n");
-  pCVar5 = (ConnectedStorageSpace *)Users_FindUserConnectedStorageTask(param_1);
+  pCVar5 = (ConnectedStorageSpace *)Users_FindUserConnectedStorageTask(user);
   pCVar1 = pCVar6;
   local_res10 = pCVar5;
   if (pCVar5 != (ConnectedStorageSpace *)0x0) {
@@ -1799,7 +1797,7 @@ Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndC
 User * __thiscall
 Platform::Collections::
 VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
-Foundation::Collections::IVectorView<Windows::Xbox::System::User_^>]::GetAt(void *this,uint param_1)
+Foundation::Collections::IVectorView<Windows::Xbox::System::User_^>]::GetAt(void *this,uint index)
 
 {
   longlong lVar1;
@@ -1817,8 +1815,8 @@ Foundation::Collections::IVectorView<Windows::Xbox::System::User_^>]::GetAt(void
     _CxxThrowException(local_res8,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
   lVar1 = **(longlong **)((longlong)this + 0x40);
-  if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3)) {
-    pUVar2 = *(User **)(lVar1 + (ulonglong)param_1 * 8);
+  if ((ulonglong)index < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3)) {
+    pUVar2 = *(User **)(lVar1 + (ulonglong)index * 8);
     if (pUVar2 != (User *)0x0) {
       (**(code **)(*(longlong *)pUVar2 + 8))(pUVar2);
     }
@@ -1837,7 +1835,7 @@ Foundation::Collections::IVectorView<Windows::Xbox::System::User_^>]::GetAt(void
 UserAndControllerPair * __thiscall
 Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>
 ::[Windows::Foundation::Collections::IVectorView<UserAndControllerPair_^>]::GetAt
-          (void *this,uint param_1)
+          (void *this,uint index)
 
 {
   longlong lVar1;
@@ -1855,8 +1853,8 @@ Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndC
     _CxxThrowException(local_res8,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
   lVar1 = **(longlong **)((longlong)this + 0x40);
-  if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3)) {
-    pUVar2 = *(UserAndControllerPair **)(lVar1 + (ulonglong)param_1 * 8);
+  if ((ulonglong)index < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3)) {
+    pUVar2 = *(UserAndControllerPair **)(lVar1 + (ulonglong)index * 8);
     if (pUVar2 != (UserAndControllerPair *)0x0) {
       (**(code **)(pUVar2->_padding_ + 8))(pUVar2);
     }
@@ -1921,19 +1919,19 @@ bool __thiscall
 Platform::Collections::
 VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
 Foundation::Collections::IVectorView<Windows::Xbox::System::User_^>]::IndexOf
-          (void *this,User *param_1,uint *param_2)
+          (void *this,User *value,uint *index)
 
 {
   bool bVar1;
   void *local_res8 [2];
   ChangedStateException *local_res18;
   
-  *param_2 = 0;
+  *index = 0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     bVar1 = Collections::Details::
             VectorIndexOf<Windows::Xbox::System::User__,std::equal_to<Windows::Xbox::System::User__>_>
                       (*(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-                         **)((longlong)this + 0x40),param_1,param_2);
+                         **)((longlong)this + 0x40),value,index);
     return bVar1;
   }
   local_res18 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -1949,19 +1947,19 @@ Foundation::Collections::IVectorView<Windows::Xbox::System::User_^>]::IndexOf
 bool __thiscall
 Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>
 ::[Windows::Foundation::Collections::IVectorView<UserAndControllerPair_^>]::IndexOf
-          (void *this,UserAndControllerPair *param_1,uint *param_2)
+          (void *this,UserAndControllerPair *value,uint *index)
 
 {
   bool bVar1;
   void *local_res8 [2];
   ChangedStateException *local_res18;
   
-  *param_2 = 0;
+  *index = 0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     bVar1 = Collections::Details::
             VectorIndexOf<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>_>
                       (*(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **
-                        )((longlong)this + 0x40),param_1,param_2);
+                        )((longlong)this + 0x40),value,index);
     return bVar1;
   }
   local_res18 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -1978,11 +1976,11 @@ uint __thiscall
 Platform::Collections::
 VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
 Foundation::Collections::IVectorView<Windows::Xbox::System::User_^>]::GetMany
-          (void *this,uint param_1,WriteOnlyArray<Windows::Xbox::System::User__,1> *param_2)
+          (void *this,uint startIndex,WriteOnlyArray<Windows::Xbox::System::User__,1> *dest)
 
 {
-  vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> *pvVar1;
-  uint uVar2;
+  vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> *v;
+  uint uVar1;
   void *local_res8 [3];
   OutOfBoundsException *local_res20;
   
@@ -1995,13 +1993,11 @@ Foundation::Collections::IVectorView<Windows::Xbox::System::User_^>]::GetMany
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_res8,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
-  pvVar1 = *(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> **
-            )((longlong)this + 0x40);
-  if ((ulonglong)param_1 <= (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 3))
-  {
-    uVar2 = Collections::Details::VectorGetMany<Windows::Xbox::System::User__>
-                      (pvVar1,param_1,param_2);
-    return uVar2;
+  v = *(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> **)
+       ((longlong)this + 0x40);
+  if ((ulonglong)startIndex <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3)) {
+    uVar1 = Collections::Details::VectorGetMany<Windows::Xbox::System::User__>(v,startIndex,dest);
+    return uVar1;
   }
   local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
   local_res20 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res20);
@@ -2016,11 +2012,11 @@ Foundation::Collections::IVectorView<Windows::Xbox::System::User_^>]::GetMany
 uint __thiscall
 Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>
 ::[Windows::Foundation::Collections::IVectorView<UserAndControllerPair_^>]::GetMany
-          (void *this,uint param_1,WriteOnlyArray<UserAndControllerPair__,1> *param_2)
+          (void *this,uint startIndex,WriteOnlyArray<UserAndControllerPair__,1> *dest)
 
 {
-  vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *pvVar1;
-  uint uVar2;
+  vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *v;
+  uint uVar1;
   void *local_res8 [3];
   OutOfBoundsException *local_res20;
   
@@ -2033,12 +2029,11 @@ Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndC
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_res8,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
-  pvVar1 = *(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **)
-            ((longlong)this + 0x40);
-  if ((ulonglong)param_1 <= (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 3))
-  {
-    uVar2 = Collections::Details::VectorGetMany<UserAndControllerPair__>(pvVar1,param_1,param_2);
-    return uVar2;
+  v = *(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **)
+       ((longlong)this + 0x40);
+  if ((ulonglong)startIndex <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3)) {
+    uVar1 = Collections::Details::VectorGetMany<UserAndControllerPair__>(v,startIndex,dest);
+    return uVar1;
   }
   local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
   local_res20 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res20);
@@ -2075,9 +2070,9 @@ Platform::Collections::
 VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::
 VectorView<Windows::Xbox::System::User__,std::equal_to<Windows::Xbox::System::User__>,1>
           (VectorView<Windows::Xbox::System::User__,std::equal_to<Windows::Xbox::System::User__>,1>
-           *this,shared_ptr<unsigned_int> *param_1,
+           *this,shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>_>
-          *param_2)
+          *vec)
 
 {
   int *piVar1;
@@ -2118,25 +2113,25 @@ VectorView<Windows::Xbox::System::User__,std::equal_to<Windows::Xbox::System::Us
   }
   *(undefined8 *)&this->m_ctr = 0;
   *(undefined8 *)&(this->m_ctr).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&ctr->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&ctr->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_ctr = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_ctr = *(undefined8 *)ctr;
+  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&ctr->field_0x8;
   *(undefined8 *)&this->m_vec = 0;
   *(undefined8 *)&(this->m_vec).field_0x8 = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&vec->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&vec->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_vec = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  this->m_good_ctr = **(uint **)param_1;
+  *(undefined8 *)&this->m_vec = *(undefined8 *)vec;
+  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&vec->field_0x8;
+  this->m_good_ctr = **(uint **)ctr;
   return this;
 }
 
@@ -2148,9 +2143,9 @@ VectorView<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>,1> * _
 Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>
 ::VectorView<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>,1>
           (VectorView<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>,1> *this,
-          shared_ptr<unsigned_int> *param_1,
+          shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_>_>
-          *param_2)
+          *vec)
 
 {
   int *piVar1;
@@ -2191,25 +2186,25 @@ Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndC
   }
   *(undefined8 *)&this->m_ctr = 0;
   *(undefined8 *)&(this->m_ctr).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&ctr->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&ctr->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_ctr = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_ctr = *(undefined8 *)ctr;
+  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&ctr->field_0x8;
   *(undefined8 *)&this->m_vec = 0;
   *(undefined8 *)&(this->m_vec).field_0x8 = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&vec->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&vec->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_vec = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  this->m_good_ctr = **(uint **)param_1;
+  *(undefined8 *)&this->m_vec = *(undefined8 *)vec;
+  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&vec->field_0x8;
+  this->m_good_ctr = **(uint **)ctr;
   return this;
 }
 
@@ -2217,27 +2212,27 @@ Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndC
 // 1428D02E0  Users_HandleUserSignInEvent  (xb3/xb3_users.cpp:537)
 // global s_addedUsers 1564a1a98 HighGlobal IVector<UserAndControllerPair_^> * (8)
 
-void __cdecl Users_HandleUserSignInEvent(User *param_1,int param_2)
+void __cdecl Users_HandleUserSignInEvent(User *newUser,int controllerIndex)
 
 {
-  int iVar1;
-  UserAndControllerPair *pUVar2;
+  int __hrArg;
+  UserAndControllerPair *pUVar1;
   
   GetCurrentThreadId();
   Com_Printf(0x10,"HandleUserSignInEvent.  Thread 0x%X\n");
   EnterCriticalSection((LPCRITICAL_SECTION)&s_lock);
-  pUVar2 = Platform::Details::Heap::Allocate(0x38,0x50);
-  pUVar2 = UserAndControllerPair::UserAndControllerPair(pUVar2,param_1,param_2);
-  iVar1 = (**(code **)(*(longlong *)s_addedUsers + 0x68))(s_addedUsers,pUVar2);
-  if (-1 < iVar1) {
+  pUVar1 = Platform::Details::Heap::Allocate(0x38,0x50);
+  pUVar1 = UserAndControllerPair::UserAndControllerPair(pUVar1,newUser,controllerIndex);
+  __hrArg = (**(code **)(*(longlong *)s_addedUsers + 0x68))(s_addedUsers,pUVar1);
+  if (-1 < __hrArg) {
     LeaveCriticalSection((LPCRITICAL_SECTION)&s_lock);
-    if (pUVar2 != (UserAndControllerPair *)0x0) {
-      (**(code **)(pUVar2->_padding_ + 0x10))(pUVar2);
+    if (pUVar1 != (UserAndControllerPair *)0x0) {
+      (**(code **)(pUVar1->_padding_ + 0x10))(pUVar1);
     }
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -2421,24 +2416,24 @@ void __cdecl Users_ForceUsersRefresh(void)
 void __cdecl Users_PumpSignedInUsersEvents(void)
 
 {
-  User *pUVar1;
-  longlong lVar2;
-  longlong *plVar3;
-  int iVar4;
+  User *newUser;
+  longlong lVar1;
+  longlong *plVar2;
+  int iVar3;
   undefined8 in_R9;
   int local_res8 [2];
   longlong *local_res10;
   longlong *local_res18;
   User *local_res20;
-  undefined8 uVar5;
+  undefined8 uVar4;
   
-  uVar5 = 0xfffffffffffffffe;
+  uVar4 = 0xfffffffffffffffe;
   EnterCriticalSection((LPCRITICAL_SECTION)&s_lock);
-  iVar4 = (**(code **)(*(longlong *)s_addedUsers + 0x38))(s_addedUsers,local_res8);
+  iVar3 = (**(code **)(*(longlong *)s_addedUsers + 0x38))(s_addedUsers,local_res8);
   while( true ) {
-    if (iVar4 < 0) {
+    if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
     if (local_res8[0] == 0) {
                     /* WARNING: Could not recover jumptable at 0x0001428d0baa. Too many branches */
@@ -2447,12 +2442,12 @@ void __cdecl Users_PumpSignedInUsersEvents(void)
       return;
     }
     local_res10 = (longlong *)0x0;
-    iVar4 = (**(code **)(*(longlong *)s_addedUsers + 0x30))(s_addedUsers,0,&local_res10,in_R9,uVar5)
+    iVar3 = (**(code **)(*(longlong *)s_addedUsers + 0x30))(s_addedUsers,0,&local_res10,in_R9,uVar4)
     ;
-    plVar3 = local_res10;
-    if (iVar4 < 0) {
+    plVar2 = local_res10;
+    if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 8))();
@@ -2460,34 +2455,34 @@ void __cdecl Users_PumpSignedInUsersEvents(void)
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 0x10))();
     }
-    local_res18 = plVar3;
-    if (plVar3 != (longlong *)0x0) {
-      (**(code **)(*plVar3 + 8))(plVar3);
+    local_res18 = plVar2;
+    if (plVar2 != (longlong *)0x0) {
+      (**(code **)(*plVar2 + 8))(plVar2);
     }
-    local_res18 = plVar3;
-    if (plVar3 != (longlong *)0x0) {
-      (**(code **)(*plVar3 + 0x10))(plVar3);
+    local_res18 = plVar2;
+    if (plVar2 != (longlong *)0x0) {
+      (**(code **)(*plVar2 + 0x10))(plVar2);
     }
-    iVar4 = (**(code **)(*(longlong *)s_addedUsers + 0x60))(s_addedUsers,0);
-    if (iVar4 < 0) break;
+    iVar3 = (**(code **)(*(longlong *)s_addedUsers + 0x60))(s_addedUsers,0);
+    if (iVar3 < 0) break;
     LeaveCriticalSection((LPCRITICAL_SECTION)&s_lock);
     Com_Printf(0x19,"Users_PumpSignedInUsersEvents: calling Live_OnUserAddedEvent for a user\n");
-    lVar2 = plVar3[6];
-    pUVar1 = (User *)plVar3[5];
-    if (pUVar1 != (User *)0x0) {
-      (**(code **)(*(longlong *)pUVar1 + 8))(pUVar1);
+    lVar1 = plVar2[6];
+    newUser = (User *)plVar2[5];
+    if (newUser != (User *)0x0) {
+      (**(code **)(*(longlong *)newUser + 8))(newUser);
     }
-    local_res20 = pUVar1;
-    Live_OnUserAddedEvent(pUVar1,(int)lVar2);
-    if (pUVar1 != (User *)0x0) {
-      (**(code **)(*(longlong *)pUVar1 + 0x10))(pUVar1);
+    local_res20 = newUser;
+    Live_OnUserAddedEvent(newUser,(int)lVar1);
+    if (newUser != (User *)0x0) {
+      (**(code **)(*(longlong *)newUser + 0x10))(newUser);
     }
     EnterCriticalSection((LPCRITICAL_SECTION)&s_lock);
-    (**(code **)(*plVar3 + 0x10))(plVar3);
-    iVar4 = (**(code **)(*(longlong *)s_addedUsers + 0x38))();
+    (**(code **)(*plVar2 + 0x10))(plVar2);
+    iVar3 = (**(code **)(*(longlong *)s_addedUsers + 0x38))();
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar4);
+  __abi_WinRTraiseException(iVar3);
 }
 
 
@@ -2505,12 +2500,12 @@ void __cdecl Users_RefreshUserTasks(void)
   User *pUVar2;
   bool bVar3;
   int iVar4;
-  String *pSVar5;
-  undefined8 uVar6;
+  String *srcRef;
+  undefined8 uVar5;
+  User *pUVar6;
   User *pUVar7;
-  User *pUVar8;
-  uint uVar9;
-  UserConnectedStorageTaskPair *pUVar10;
+  uint uVar8;
+  UserConnectedStorageTaskPair *pUVar9;
   undefined1 auStackY_118 [32];
   User *local_e8;
   uint local_e0;
@@ -2551,11 +2546,11 @@ void __cdecl Users_RefreshUserTasks(void)
   }
   if ((uint)local_e8 != 0) {
     local_dc = 0;
-    pUVar10 = s_userTasks;
-    pUVar8 = local_c0;
+    pUVar9 = s_userTasks;
+    pUVar7 = local_c0;
     do {
-      if (pUVar10->user != (User *)0x0) {
-        uVar9 = 0;
+      if (pUVar9->user != (User *)0x0) {
+        uVar8 = 0;
         bVar3 = false;
         while( true ) {
           iVar4 = (**(code **)(*(longlong *)s_users + 0x38))(s_users,local_c8);
@@ -2563,11 +2558,11 @@ void __cdecl Users_RefreshUserTasks(void)
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar4);
           }
-          if (local_c8[0] <= uVar9) goto LAB_1428d0edb;
+          if (local_c8[0] <= uVar8) goto LAB_1428d0edb;
           local_a8 = (User *)0x0;
           local_d8 = (User *)0x0;
-          iVar4 = (**(code **)(*(longlong *)s_users + 0x30))(s_users,uVar9,&local_d8);
-          pUVar7 = local_d8;
+          iVar4 = (**(code **)(*(longlong *)s_users + 0x30))(s_users,uVar8,&local_d8);
+          pUVar6 = local_d8;
           if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar4);
@@ -2578,13 +2573,13 @@ void __cdecl Users_RefreshUserTasks(void)
           if (local_d8 != (User *)0x0) {
             (**(code **)(*(longlong *)local_d8 + 0x10))();
           }
-          local_d0 = pUVar7;
+          local_d0 = pUVar6;
           pUVar2 = (User *)0x0;
-          if (pUVar7 != (User *)0x0) {
-            (**(code **)(*(longlong *)pUVar7 + 8))(pUVar7);
-            local_a8 = pUVar7;
-            (**(code **)(*(longlong *)pUVar7 + 0x10))(pUVar7);
-            pUVar2 = pUVar7;
+          if (pUVar6 != (User *)0x0) {
+            (**(code **)(*(longlong *)pUVar6 + 8))(pUVar6);
+            local_a8 = pUVar6;
+            (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
+            pUVar2 = pUVar6;
           }
           local_d8 = (User *)0x0;
           iVar4 = (**(code **)(*(longlong *)pUVar2 + 0x78))(pUVar2,&local_d8);
@@ -2592,27 +2587,27 @@ void __cdecl Users_RefreshUserTasks(void)
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar4);
           }
-          pUVar7 = (User *)0x0;
+          pUVar6 = (User *)0x0;
           if ((local_d8 != (User *)0x0) &&
-             (iVar4 = __Platform_WindowsDuplicateString(local_d8,&local_a0), pUVar7 = local_a0,
+             (iVar4 = __Platform_WindowsDuplicateString(local_d8,&local_a0), pUVar6 = local_a0,
              iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar4);
           }
           __Platform_WindowsDeleteString(local_d8);
           local_d0 = (User *)0x0;
-          local_e8 = pUVar7;
-          iVar4 = (**(code **)(*(longlong *)pUVar10->user + 0x78))(pUVar10->user,&local_d0);
+          local_e8 = pUVar6;
+          iVar4 = (**(code **)(*(longlong *)pUVar9->user + 0x78))(pUVar9->user,&local_d0);
           if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar4);
           }
           if (local_d0 == (User *)0x0) {
-            uVar6 = 0;
+            uVar5 = 0;
           }
           else {
             iVar4 = __Platform_WindowsDuplicateString(local_d0,&local_98);
-            uVar6 = local_98;
+            uVar5 = local_98;
             if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
               __abi_WinRTraiseException(iVar4);
@@ -2620,32 +2615,32 @@ void __cdecl Users_RefreshUserTasks(void)
           }
           __Platform_WindowsDeleteString(local_d0);
           local_e8 = (User *)((ulonglong)local_e8 & 0xffffffff00000000);
-          __Platform_WindowsCompareStringOrdinal(uVar6,pUVar7,&local_e8);
-          __Platform_WindowsDeleteString(uVar6);
-          __Platform_WindowsDeleteString(pUVar7);
+          __Platform_WindowsCompareStringOrdinal(uVar5,pUVar6,&local_e8);
+          __Platform_WindowsDeleteString(uVar5);
+          __Platform_WindowsDeleteString(pUVar6);
           if ((uint)local_e8 == 0) break;
           (**(code **)(*(longlong *)pUVar2 + 0x10))(pUVar2);
-          uVar9 = uVar9 + 1;
+          uVar8 = uVar8 + 1;
         }
         Com_Printf(0x19,"Users_RefreshUserTasks: updating a user\n");
-        if (pUVar2 != pUVar10->user) {
+        if (pUVar2 != pUVar9->user) {
           (**(code **)(*(longlong *)pUVar2 + 8))(pUVar2);
-          if (pUVar10->user != (User *)0x0) {
-            (**(code **)(*(longlong *)pUVar10->user + 0x10))();
+          if (pUVar9->user != (User *)0x0) {
+            (**(code **)(*(longlong *)pUVar9->user + 0x10))();
           }
-          pUVar10->user = pUVar2;
+          pUVar9->user = pUVar2;
         }
         bVar3 = true;
         (**(code **)(*(longlong *)pUVar2 + 0x10))(pUVar2);
 LAB_1428d0edb:
         if (!bVar3) {
-          pSVar5 = Live_GamertagForUser(pUVar10->user);
-          local_b0 = pSVar5;
-          ConvertPlatformStringToCharArray(pSVar5,local_88,0x44);
-          __Platform_WindowsDeleteString(pSVar5);
+          srcRef = Live_GamertagForUser(pUVar9->user);
+          local_b0 = srcRef;
+          ConvertPlatformStringToCharArray(srcRef,local_88,0x44);
+          __Platform_WindowsDeleteString(srcRef);
           Com_Printf(0x10,"Users_RefreshUserTasks: user [%s] not found in s_users!\n");
-          pIVar1 = pUVar10->task;
-          uVar9 = local_e0;
+          pIVar1 = pUVar9->task;
+          uVar8 = local_e0;
           if (pIVar1 == (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
 LAB_1428d0f87:
             bVar3 = false;
@@ -2654,16 +2649,16 @@ LAB_1428d0f87:
             local_b8 = (User *)0x0;
             iVar4 = (*(code *)**(undefined8 **)pIVar1)
                               (pIVar1,&__uuidof__AUIAsyncInfo_Foundation_Windows__);
-            pUVar8 = local_b8;
+            pUVar7 = local_b8;
             if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
               __abi_WinRTraiseException(iVar4);
             }
             local_c0 = local_b8;
-            uVar9 = local_e0 | 1;
+            uVar8 = local_e0 | 1;
             local_d8 = (User *)(CONCAT44(local_d8._4_4_,local_e0) | 1);
             local_e8 = (User *)((ulonglong)local_e8 & 0xffffffff00000000);
-            local_e0 = uVar9;
+            local_e0 = uVar8;
             iVar4 = (**(code **)(*(longlong *)local_b8 + 0x38))(local_b8,&local_e8);
             if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -2672,8 +2667,8 @@ LAB_1428d0f87:
             if ((uint)local_e8 != 0) goto LAB_1428d0f87;
             bVar3 = true;
           }
-          if (((uVar9 & 1) != 0) && (local_e0 = uVar9 & 0xfffffffe, pUVar8 != (User *)0x0)) {
-            (**(code **)(*(longlong *)pUVar8 + 0x10))(pUVar8);
+          if (((uVar8 & 1) != 0) && (local_e0 = uVar8 & 0xfffffffe, pUVar7 != (User *)0x0)) {
+            (**(code **)(*(longlong *)pUVar7 + 0x10))(pUVar7);
           }
           if (bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -2682,33 +2677,33 @@ LAB_1428d0f87:
                                "(!s_userTasks[userTaskIndex].task || s_userTasks[userTaskIndex].task->Status != AsyncStatus::Started)"
                                ,"%s");
           }
-          if (pUVar10->task !=
+          if (pUVar9->task !=
               (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
-            (**(code **)(*(longlong *)pUVar10->task + 0x10))();
-            pUVar10->task = (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0;
+            (**(code **)(*(longlong *)pUVar9->task + 0x10))();
+            pUVar9->task = (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0;
           }
-          if (pUVar10->user != (User *)0x0) {
-            (**(code **)(*(longlong *)pUVar10->user + 0x10))();
-            pUVar10->user = (User *)0x0;
+          if (pUVar9->user != (User *)0x0) {
+            (**(code **)(*(longlong *)pUVar9->user + 0x10))();
+            pUVar9->user = (User *)0x0;
           }
         }
       }
       local_dc = local_dc + 1;
-      pUVar10 = pUVar10 + 1;
+      pUVar9 = pUVar9 + 1;
     } while (local_dc < 0x10);
   }
-  uVar9 = 0;
+  uVar8 = 0;
   iVar4 = (**(code **)(*(longlong *)s_users + 0x38))(s_users,&local_e8);
   while( true ) {
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
     }
-    if ((uint)local_e8 <= uVar9) break;
+    if ((uint)local_e8 <= uVar8) break;
     local_c0 = (User *)0x0;
     local_d0 = (User *)0x0;
-    iVar4 = (**(code **)(*(longlong *)s_users + 0x30))(s_users,uVar9,&local_d0);
-    pUVar8 = local_d0;
+    iVar4 = (**(code **)(*(longlong *)s_users + 0x30))(s_users,uVar8,&local_d0);
+    pUVar7 = local_d0;
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
@@ -2719,27 +2714,27 @@ LAB_1428d0f87:
     if (local_d0 != (User *)0x0) {
       (**(code **)(*(longlong *)local_d0 + 0x10))();
     }
-    local_b0 = (String *)pUVar8;
-    pUVar7 = (User *)0x0;
-    if (pUVar8 != (User *)0x0) {
-      (**(code **)(*(longlong *)pUVar8 + 8))(pUVar8);
-      local_c0 = pUVar8;
-      (**(code **)(*(longlong *)pUVar8 + 0x10))(pUVar8);
-      pUVar7 = pUVar8;
+    local_b0 = (String *)pUVar7;
+    pUVar6 = (User *)0x0;
+    if (pUVar7 != (User *)0x0) {
+      (**(code **)(*(longlong *)pUVar7 + 8))(pUVar7);
+      local_c0 = pUVar7;
+      (**(code **)(*(longlong *)pUVar7 + 0x10))(pUVar7);
+      pUVar6 = pUVar7;
     }
-    local_b0 = (String *)Users_FindUserConnectedStorageTask(pUVar7);
+    local_b0 = (String *)Users_FindUserConnectedStorageTask(pUVar6);
     if (local_b0 == (String *)0x0) {
       Com_Printf(0x19,
                  "Users_RefreshUserTasks: calling Users_FindUserConnectedStorageTask for a user\n");
-      Users_InitUserConnectedStorage(pUVar7);
+      Users_InitUserConnectedStorage(pUVar6);
     }
     else {
       (**(code **)(local_b0->_padding_ + 0x10))(local_b0);
     }
-    if (pUVar7 != (User *)0x0) {
-      (**(code **)(*(longlong *)pUVar7 + 0x10))(pUVar7);
+    if (pUVar6 != (User *)0x0) {
+      (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
     }
-    uVar9 = uVar9 + 1;
+    uVar8 = uVar8 + 1;
     iVar4 = (**(code **)(*(longlong *)s_users + 0x38))(s_users,&local_e8);
   }
   return;
@@ -2790,7 +2785,7 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
 User * __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
-Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::GetAt(void *this,uint param_1)
+Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::GetAt(void *this,uint index)
 
 {
   longlong lVar1;
@@ -2799,8 +2794,8 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::GetAt(void *th
   OutOfBoundsException *local_res18;
   
   lVar1 = **(longlong **)((longlong)this + 0x48);
-  if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3)) {
-    pUVar2 = *(User **)(lVar1 + (ulonglong)param_1 * 8);
+  if ((ulonglong)index < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3)) {
+    pUVar2 = *(User **)(lVar1 + (ulonglong)index * 8);
     if (pUVar2 != (User *)0x0) {
       (**(code **)(*(longlong *)pUVar2 + 8))(pUVar2);
     }
@@ -2818,7 +2813,7 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::GetAt(void *th
 
 UserAndControllerPair * __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
-[Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::GetAt(void *this,uint param_1)
+[Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::GetAt(void *this,uint index)
 
 {
   longlong lVar1;
@@ -2827,8 +2822,8 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
   OutOfBoundsException *local_res18;
   
   lVar1 = **(longlong **)((longlong)this + 0x48);
-  if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3)) {
-    pUVar2 = *(UserAndControllerPair **)(lVar1 + (ulonglong)param_1 * 8);
+  if ((ulonglong)index < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3)) {
+    pUVar2 = *(UserAndControllerPair **)(lVar1 + (ulonglong)index * 8);
     if (pUVar2 != (UserAndControllerPair *)0x0) {
       (**(code **)(pUVar2->_padding_ + 8))(pUVar2);
     }
@@ -2873,16 +2868,16 @@ bool __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
 Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::IndexOf
-          (void *this,User *param_1,uint *param_2)
+          (void *this,User *value,uint *index)
 
 {
   bool bVar1;
   
-  *param_2 = 0;
+  *index = 0;
   bVar1 = Collections::Details::
           VectorIndexOf<Windows::Xbox::System::User__,std::equal_to<Windows::Xbox::System::User__>_>
                     (*(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-                       **)((longlong)this + 0x48),param_1,param_2);
+                       **)((longlong)this + 0x48),value,index);
   return bVar1;
 }
 
@@ -2892,16 +2887,16 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::IndexOf
 bool __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::IndexOf
-          (void *this,UserAndControllerPair *param_1,uint *param_2)
+          (void *this,UserAndControllerPair *value,uint *index)
 
 {
   bool bVar1;
   
-  *param_2 = 0;
+  *index = 0;
   bVar1 = Collections::Details::
           VectorIndexOf<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>_>
                     (*(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **)
-                      ((longlong)this + 0x48),param_1,param_2);
+                      ((longlong)this + 0x48),value,index);
   return bVar1;
 }
 
@@ -2912,21 +2907,19 @@ uint __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
 Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::GetMany
-          (void *this,uint param_1,WriteOnlyArray<Windows::Xbox::System::User__,1> *param_2)
+          (void *this,uint startIndex,WriteOnlyArray<Windows::Xbox::System::User__,1> *dest)
 
 {
-  vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> *pvVar1;
-  uint uVar2;
+  vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> *v;
+  uint uVar1;
   void *local_res8 [3];
   OutOfBoundsException *local_res20;
   
-  pvVar1 = *(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> **
-            )((longlong)this + 0x48);
-  if ((ulonglong)param_1 <= (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 3))
-  {
-    uVar2 = Collections::Details::VectorGetMany<Windows::Xbox::System::User__>
-                      (pvVar1,param_1,param_2);
-    return uVar2;
+  v = *(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> **)
+       ((longlong)this + 0x48);
+  if ((ulonglong)startIndex <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3)) {
+    uVar1 = Collections::Details::VectorGetMany<Windows::Xbox::System::User__>(v,startIndex,dest);
+    return uVar1;
   }
   local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
   local_res20 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res20);
@@ -2941,20 +2934,19 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::GetMany
 uint __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::GetMany
-          (void *this,uint param_1,WriteOnlyArray<UserAndControllerPair__,1> *param_2)
+          (void *this,uint startIndex,WriteOnlyArray<UserAndControllerPair__,1> *dest)
 
 {
-  vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *pvVar1;
-  uint uVar2;
+  vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *v;
+  uint uVar1;
   void *local_res8 [3];
   OutOfBoundsException *local_res20;
   
-  pvVar1 = *(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **)
-            ((longlong)this + 0x48);
-  if ((ulonglong)param_1 <= (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 3))
-  {
-    uVar2 = Collections::Details::VectorGetMany<UserAndControllerPair__>(pvVar1,param_1,param_2);
-    return uVar2;
+  v = *(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **)
+       ((longlong)this + 0x48);
+  if ((ulonglong)startIndex <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3)) {
+    uVar1 = Collections::Details::VectorGetMany<UserAndControllerPair__>(v,startIndex,dest);
+    return uVar1;
   }
   local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
   local_res20 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res20);
@@ -3010,38 +3002,38 @@ void __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
 Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::SetAt
-          (void *this,uint param_1,User *param_2)
+          (void *this,uint index,User *item)
 
 {
   longlong lVar1;
   longlong *plVar2;
   OutOfBoundsException *this_00;
-  Object *pOVar3;
-  ulonglong uVar4;
+  Object *__objArg;
+  ulonglong uVar3;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
-  uVar4 = (ulonglong)param_1;
+  uVar3 = (ulonglong)index;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   lVar1 = **(longlong **)((longlong)this + 0x48);
-  if (uVar4 < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3)) {
-    if (param_2 != *(User **)(lVar1 + uVar4 * 8)) {
-      if (param_2 != (User *)0x0) {
-        (**(code **)(*(longlong *)param_2 + 8))(param_2);
+  if (uVar3 < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3)) {
+    if (item != *(User **)(lVar1 + uVar3 * 8)) {
+      if (item != (User *)0x0) {
+        (**(code **)(*(longlong *)item + 8))(item);
       }
-      plVar2 = *(longlong **)(lVar1 + uVar4 * 8);
+      plVar2 = *(longlong **)(lVar1 + uVar3 * 8);
       if (plVar2 != (longlong *)0x0) {
         (**(code **)(*plVar2 + 0x10))();
       }
-      *(User **)(lVar1 + uVar4 * 8) = param_2;
+      *(User **)(lVar1 + uVar3 * 8) = item;
     }
-    Notify(this,ItemChanged,param_1);
+    Notify(this,ItemChanged,index);
     return;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar3 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-  local_38[0] = __abi_winrt_ptr_ctor(pOVar3);
+  __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+  local_38[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -3052,38 +3044,38 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::SetAt
 void __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::SetAt
-          (void *this,uint param_1,UserAndControllerPair *param_2)
+          (void *this,uint index,UserAndControllerPair *item)
 
 {
   longlong lVar1;
   longlong *plVar2;
   OutOfBoundsException *this_00;
-  Object *pOVar3;
-  ulonglong uVar4;
+  Object *__objArg;
+  ulonglong uVar3;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
-  uVar4 = (ulonglong)param_1;
+  uVar3 = (ulonglong)index;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   lVar1 = **(longlong **)((longlong)this + 0x48);
-  if (uVar4 < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3)) {
-    if (param_2 != *(UserAndControllerPair **)(lVar1 + uVar4 * 8)) {
-      if (param_2 != (UserAndControllerPair *)0x0) {
-        (**(code **)(param_2->_padding_ + 8))(param_2);
+  if (uVar3 < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3)) {
+    if (item != *(UserAndControllerPair **)(lVar1 + uVar3 * 8)) {
+      if (item != (UserAndControllerPair *)0x0) {
+        (**(code **)(item->_padding_ + 8))(item);
       }
-      plVar2 = *(longlong **)(lVar1 + uVar4 * 8);
+      plVar2 = *(longlong **)(lVar1 + uVar3 * 8);
       if (plVar2 != (longlong *)0x0) {
         (**(code **)(*plVar2 + 0x10))();
       }
-      *(UserAndControllerPair **)(lVar1 + uVar4 * 8) = param_2;
+      *(UserAndControllerPair **)(lVar1 + uVar3 * 8) = item;
     }
-    Notify(this,ItemChanged,param_1);
+    Notify(this,ItemChanged,index);
     return;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar3 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-  local_38[0] = __abi_winrt_ptr_ctor(pOVar3);
+  __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+  local_38[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -3098,15 +3090,15 @@ void `Platform::IVector<Windows::Xbox::System::User_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -3122,15 +3114,15 @@ void `Platform::IVector<Windows::Xbox::System::User_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -3145,15 +3137,15 @@ void `Platform::IVector<UserAndControllerPair_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -3169,15 +3161,15 @@ void `Platform::IVector<UserAndControllerPair_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -3189,102 +3181,102 @@ void __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
 Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::InsertAt
-          (void *this,uint param_1,User *param_2)
+          (void *this,uint index,User *item)
 
 {
-  User **ppUVar1;
+  User **_Whereptr;
   vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> *this_00;
-  User *pUVar2;
-  ulonglong uVar3;
+  User *pUVar1;
+  ulonglong uVar2;
   OutOfBoundsException *this_01;
   OutOfMemoryException *this_02;
-  Object *pOVar4;
+  Object *pOVar3;
+  User **ppUVar4;
   User **ppUVar5;
-  User **ppUVar6;
   User *local_res18 [2];
   void *local_68;
   void *local_60 [3];
   undefined8 local_48;
   
   local_48 = 0xfffffffffffffffe;
-  if (param_2 != (User *)0x0) {
-    local_res18[0] = param_2;
-    (**(code **)(*(longlong *)param_2 + 8))(param_2);
+  if (item != (User *)0x0) {
+    local_res18[0] = item;
+    (**(code **)(*(longlong *)item + 8))(item);
   }
-  local_res18[0] = param_2;
+  local_res18[0] = item;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   this_00 = *(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
               **)((longlong)this + 0x48);
-  ppUVar5 = *(User ***)&this_00->field_0x8;
-  uVar3 = (longlong)ppUVar5 - *(longlong *)this_00 >> 3;
-  if (param_1 <= uVar3) {
-    if (uVar3 + 1 < 0x80000000) {
-      ppUVar1 = (User **)(*(longlong *)this_00 + (ulonglong)param_1 * 8);
-      if (*(User ***)&this_00->field_0x10 == ppUVar5) {
+  ppUVar4 = *(User ***)&this_00->field_0x8;
+  uVar2 = (longlong)ppUVar4 - *(longlong *)this_00 >> 3;
+  if (index <= uVar2) {
+    if (uVar2 + 1 < 0x80000000) {
+      _Whereptr = (User **)(*(longlong *)this_00 + (ulonglong)index * 8);
+      if (*(User ***)&this_00->field_0x10 == ppUVar4) {
         std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::
-        _Emplace_reallocate<Windows::Xbox::System::User___&>(this_00,ppUVar1,local_res18);
-        param_2 = local_res18[0];
+        _Emplace_reallocate<Windows::Xbox::System::User___&>(this_00,_Whereptr,local_res18);
+        item = local_res18[0];
       }
-      else if (ppUVar1 == ppUVar5) {
-        if (param_2 != (User *)0x0) {
-          (**(code **)(*(longlong *)param_2 + 8))(param_2);
+      else if (_Whereptr == ppUVar4) {
+        if (item != (User *)0x0) {
+          (**(code **)(*(longlong *)item + 8))(item);
         }
-        *ppUVar5 = param_2;
+        *ppUVar4 = item;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 8;
       }
       else {
-        if (param_2 != (User *)0x0) {
-          (**(code **)(*(longlong *)param_2 + 8))(param_2);
+        if (item != (User *)0x0) {
+          (**(code **)(*(longlong *)item + 8))(item);
         }
-        ppUVar6 = ppUVar5 + -1;
-        pUVar2 = *ppUVar6;
-        if (pUVar2 != (User *)0x0) {
-          (**(code **)(*(longlong *)pUVar2 + 8))(pUVar2);
+        ppUVar5 = ppUVar4 + -1;
+        pUVar1 = *ppUVar5;
+        if (pUVar1 != (User *)0x0) {
+          (**(code **)(*(longlong *)pUVar1 + 8))(pUVar1);
         }
-        *ppUVar5 = pUVar2;
+        *ppUVar4 = pUVar1;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 8;
-        while (ppUVar1 != ppUVar6) {
-          ppUVar6 = ppUVar6 + -1;
+        while (_Whereptr != ppUVar5) {
           ppUVar5 = ppUVar5 + -1;
-          pUVar2 = *ppUVar6;
-          if (pUVar2 != *ppUVar5) {
-            if (pUVar2 != (User *)0x0) {
-              (**(code **)(*(longlong *)pUVar2 + 8))(pUVar2);
+          ppUVar4 = ppUVar4 + -1;
+          pUVar1 = *ppUVar5;
+          if (pUVar1 != *ppUVar4) {
+            if (pUVar1 != (User *)0x0) {
+              (**(code **)(*(longlong *)pUVar1 + 8))(pUVar1);
             }
-            if (*ppUVar5 != (User *)0x0) {
-              (**(code **)(*(longlong *)*ppUVar5 + 0x10))();
+            if (*ppUVar4 != (User *)0x0) {
+              (**(code **)(*(longlong *)*ppUVar4 + 0x10))();
             }
-            *ppUVar5 = pUVar2;
+            *ppUVar4 = pUVar1;
           }
         }
-        if (param_2 != *ppUVar1) {
-          if (param_2 != (User *)0x0) {
-            (**(code **)(*(longlong *)param_2 + 8))(param_2);
+        if (item != *_Whereptr) {
+          if (item != (User *)0x0) {
+            (**(code **)(*(longlong *)item + 8))(item);
           }
-          if (*ppUVar1 != (User *)0x0) {
-            (**(code **)(*(longlong *)*ppUVar1 + 0x10))();
+          if (*_Whereptr != (User *)0x0) {
+            (**(code **)(*(longlong *)*_Whereptr + 0x10))();
           }
-          *ppUVar1 = param_2;
+          *_Whereptr = item;
         }
-        if (param_2 != (User *)0x0) {
-          (**(code **)(*(longlong *)param_2 + 0x10))(param_2);
+        if (item != (User *)0x0) {
+          (**(code **)(*(longlong *)item + 0x10))(item);
         }
       }
-      Notify(this,ItemInserted,param_1);
-      if (param_2 != (User *)0x0) {
-        (**(code **)(*(longlong *)param_2 + 0x10))(param_2);
+      Notify(this,ItemInserted,index);
+      if (item != (User *)0x0) {
+        (**(code **)(*(longlong *)item + 0x10))(item);
       }
       return;
     }
     this_02 = Platform::Details::Heap::AllocateException(0x68,0x90);
-    pOVar4 = (Object *)OutOfMemoryException::OutOfMemoryException(this_02);
-    local_60[0] = __abi_winrt_ptr_ctor(pOVar4);
+    pOVar3 = (Object *)OutOfMemoryException::OutOfMemoryException(this_02);
+    local_60[0] = __abi_winrt_ptr_ctor(pOVar3);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_60,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
   }
   this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar4 = (Object *)OutOfBoundsException::OutOfBoundsException(this_01);
-  local_68 = __abi_winrt_ptr_ctor(pOVar4);
+  pOVar3 = (Object *)OutOfBoundsException::OutOfBoundsException(this_01);
+  local_68 = __abi_winrt_ptr_ctor(pOVar3);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_68,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -3295,102 +3287,102 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::InsertAt
 void __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::InsertAt
-          (void *this,uint param_1,UserAndControllerPair *param_2)
+          (void *this,uint index,UserAndControllerPair *item)
 
 {
-  UserAndControllerPair **ppUVar1;
+  UserAndControllerPair **_Whereptr;
   vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *this_00;
-  UserAndControllerPair *pUVar2;
-  ulonglong uVar3;
+  UserAndControllerPair *pUVar1;
+  ulonglong uVar2;
   OutOfBoundsException *this_01;
   OutOfMemoryException *this_02;
-  Object *pOVar4;
+  Object *pOVar3;
+  UserAndControllerPair **ppUVar4;
   UserAndControllerPair **ppUVar5;
-  UserAndControllerPair **ppUVar6;
   UserAndControllerPair *local_res18 [2];
   void *local_68;
   void *local_60 [3];
   undefined8 local_48;
   
   local_48 = 0xfffffffffffffffe;
-  if (param_2 != (UserAndControllerPair *)0x0) {
-    local_res18[0] = param_2;
-    (**(code **)(param_2->_padding_ + 8))(param_2);
+  if (item != (UserAndControllerPair *)0x0) {
+    local_res18[0] = item;
+    (**(code **)(item->_padding_ + 8))(item);
   }
-  local_res18[0] = param_2;
+  local_res18[0] = item;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   this_00 = *(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **)
              ((longlong)this + 0x48);
-  ppUVar5 = *(UserAndControllerPair ***)&this_00->field_0x8;
-  uVar3 = (longlong)ppUVar5 - *(longlong *)this_00 >> 3;
-  if (param_1 <= uVar3) {
-    if (uVar3 + 1 < 0x80000000) {
-      ppUVar1 = (UserAndControllerPair **)(*(longlong *)this_00 + (ulonglong)param_1 * 8);
-      if (*(UserAndControllerPair ***)&this_00->field_0x10 == ppUVar5) {
+  ppUVar4 = *(UserAndControllerPair ***)&this_00->field_0x8;
+  uVar2 = (longlong)ppUVar4 - *(longlong *)this_00 >> 3;
+  if (index <= uVar2) {
+    if (uVar2 + 1 < 0x80000000) {
+      _Whereptr = (UserAndControllerPair **)(*(longlong *)this_00 + (ulonglong)index * 8);
+      if (*(UserAndControllerPair ***)&this_00->field_0x10 == ppUVar4) {
         std::vector<UserAndControllerPair_^,std::allocator<UserAndControllerPair_^>_>::
-        _Emplace_reallocate<UserAndControllerPair___&>(this_00,ppUVar1,local_res18);
-        param_2 = local_res18[0];
+        _Emplace_reallocate<UserAndControllerPair___&>(this_00,_Whereptr,local_res18);
+        item = local_res18[0];
       }
-      else if (ppUVar1 == ppUVar5) {
-        if (param_2 != (UserAndControllerPair *)0x0) {
-          (**(code **)(param_2->_padding_ + 8))(param_2);
+      else if (_Whereptr == ppUVar4) {
+        if (item != (UserAndControllerPair *)0x0) {
+          (**(code **)(item->_padding_ + 8))(item);
         }
-        *ppUVar5 = param_2;
+        *ppUVar4 = item;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 8;
       }
       else {
-        if (param_2 != (UserAndControllerPair *)0x0) {
-          (**(code **)(param_2->_padding_ + 8))(param_2);
+        if (item != (UserAndControllerPair *)0x0) {
+          (**(code **)(item->_padding_ + 8))(item);
         }
-        ppUVar6 = ppUVar5 + -1;
-        pUVar2 = *ppUVar6;
-        if (pUVar2 != (UserAndControllerPair *)0x0) {
-          (**(code **)(pUVar2->_padding_ + 8))(pUVar2);
+        ppUVar5 = ppUVar4 + -1;
+        pUVar1 = *ppUVar5;
+        if (pUVar1 != (UserAndControllerPair *)0x0) {
+          (**(code **)(pUVar1->_padding_ + 8))(pUVar1);
         }
-        *ppUVar5 = pUVar2;
+        *ppUVar4 = pUVar1;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 8;
-        while (ppUVar1 != ppUVar6) {
-          ppUVar6 = ppUVar6 + -1;
+        while (_Whereptr != ppUVar5) {
           ppUVar5 = ppUVar5 + -1;
-          pUVar2 = *ppUVar6;
-          if (pUVar2 != *ppUVar5) {
-            if (pUVar2 != (UserAndControllerPair *)0x0) {
-              (**(code **)(pUVar2->_padding_ + 8))(pUVar2);
+          ppUVar4 = ppUVar4 + -1;
+          pUVar1 = *ppUVar5;
+          if (pUVar1 != *ppUVar4) {
+            if (pUVar1 != (UserAndControllerPair *)0x0) {
+              (**(code **)(pUVar1->_padding_ + 8))(pUVar1);
             }
-            if (*ppUVar5 != (UserAndControllerPair *)0x0) {
-              (**(code **)((*ppUVar5)->_padding_ + 0x10))();
+            if (*ppUVar4 != (UserAndControllerPair *)0x0) {
+              (**(code **)((*ppUVar4)->_padding_ + 0x10))();
             }
-            *ppUVar5 = pUVar2;
+            *ppUVar4 = pUVar1;
           }
         }
-        if (param_2 != *ppUVar1) {
-          if (param_2 != (UserAndControllerPair *)0x0) {
-            (**(code **)(param_2->_padding_ + 8))(param_2);
+        if (item != *_Whereptr) {
+          if (item != (UserAndControllerPair *)0x0) {
+            (**(code **)(item->_padding_ + 8))(item);
           }
-          if (*ppUVar1 != (UserAndControllerPair *)0x0) {
-            (**(code **)((*ppUVar1)->_padding_ + 0x10))();
+          if (*_Whereptr != (UserAndControllerPair *)0x0) {
+            (**(code **)((*_Whereptr)->_padding_ + 0x10))();
           }
-          *ppUVar1 = param_2;
+          *_Whereptr = item;
         }
-        if (param_2 != (UserAndControllerPair *)0x0) {
-          (**(code **)(param_2->_padding_ + 0x10))(param_2);
+        if (item != (UserAndControllerPair *)0x0) {
+          (**(code **)(item->_padding_ + 0x10))(item);
         }
       }
-      Notify(this,ItemInserted,param_1);
-      if (param_2 != (UserAndControllerPair *)0x0) {
-        (**(code **)(param_2->_padding_ + 0x10))(param_2);
+      Notify(this,ItemInserted,index);
+      if (item != (UserAndControllerPair *)0x0) {
+        (**(code **)(item->_padding_ + 0x10))(item);
       }
       return;
     }
     this_02 = Platform::Details::Heap::AllocateException(0x68,0x90);
-    pOVar4 = (Object *)OutOfMemoryException::OutOfMemoryException(this_02);
-    local_60[0] = __abi_winrt_ptr_ctor(pOVar4);
+    pOVar3 = (Object *)OutOfMemoryException::OutOfMemoryException(this_02);
+    local_60[0] = __abi_winrt_ptr_ctor(pOVar3);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_60,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
   }
   this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar4 = (Object *)OutOfBoundsException::OutOfBoundsException(this_01);
-  local_68 = __abi_winrt_ptr_ctor(pOVar4);
+  pOVar3 = (Object *)OutOfBoundsException::OutOfBoundsException(this_01);
+  local_68 = __abi_winrt_ptr_ctor(pOVar3);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_68,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -3405,15 +3397,15 @@ void `Platform::IVector<Windows::Xbox::System::User_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x90) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x90) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x90) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -3429,15 +3421,15 @@ void `Platform::IVector<Windows::Xbox::System::User_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x90) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x90) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x38) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x90) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x38) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x38),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -3452,15 +3444,15 @@ void `Platform::IVector<UserAndControllerPair_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x90) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x90) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x90) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -3476,15 +3468,15 @@ void `Platform::IVector<UserAndControllerPair_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x90) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x90) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x38) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x90) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x38) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x38),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -3495,51 +3487,51 @@ void `Platform::IVector<UserAndControllerPair_^>::
 void __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
-Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::Append(void *this,User *param_1)
+Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::Append(void *this,User *item)
 
 {
   vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> *this_00;
-  User **ppUVar1;
+  User **_Whereptr;
   OutOfMemoryException *this_01;
-  Object *pOVar2;
-  longlong lVar3;
+  Object *__objArg;
+  longlong lVar1;
   User *local_res10;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
-  if (param_1 != (User *)0x0) {
-    local_res10 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (item != (User *)0x0) {
+    local_res10 = item;
+    (**(code **)(*(longlong *)item + 8))(item);
   }
-  local_res10 = param_1;
+  local_res10 = item;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   this_00 = *(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
               **)((longlong)this + 0x48);
-  ppUVar1 = *(User ***)&this_00->field_0x8;
-  lVar3 = (longlong)ppUVar1 - *(longlong *)this_00 >> 3;
-  if (lVar3 + 1U < 0x80000000) {
-    if (*(User ***)&this_00->field_0x10 == ppUVar1) {
+  _Whereptr = *(User ***)&this_00->field_0x8;
+  lVar1 = (longlong)_Whereptr - *(longlong *)this_00 >> 3;
+  if (lVar1 + 1U < 0x80000000) {
+    if (*(User ***)&this_00->field_0x10 == _Whereptr) {
       std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::
-      _Emplace_reallocate<Windows::Xbox::System::User___&>(this_00,ppUVar1,&local_res10);
-      param_1 = local_res10;
+      _Emplace_reallocate<Windows::Xbox::System::User___&>(this_00,_Whereptr,&local_res10);
+      item = local_res10;
     }
     else {
-      if (param_1 != (User *)0x0) {
-        (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      if (item != (User *)0x0) {
+        (**(code **)(*(longlong *)item + 8))(item);
       }
-      *ppUVar1 = param_1;
+      *_Whereptr = item;
       *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 8;
     }
-    Notify(this,ItemInserted,(uint)lVar3);
-    if (param_1 != (User *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    Notify(this,ItemInserted,(uint)lVar1);
+    if (item != (User *)0x0) {
+      (**(code **)(*(longlong *)item + 0x10))(item);
     }
     return;
   }
   this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar2 = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
-  local_38[0] = __abi_winrt_ptr_ctor(pOVar2);
+  __objArg = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
+  local_38[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
 }
@@ -3550,51 +3542,51 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::Append(void *t
 void __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::Append
-          (void *this,UserAndControllerPair *param_1)
+          (void *this,UserAndControllerPair *item)
 
 {
   vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *this_00;
-  UserAndControllerPair **ppUVar1;
+  UserAndControllerPair **_Whereptr;
   OutOfMemoryException *this_01;
-  Object *pOVar2;
-  longlong lVar3;
+  Object *__objArg;
+  longlong lVar1;
   UserAndControllerPair *local_res10;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
-  if (param_1 != (UserAndControllerPair *)0x0) {
-    local_res10 = param_1;
-    (**(code **)(param_1->_padding_ + 8))(param_1);
+  if (item != (UserAndControllerPair *)0x0) {
+    local_res10 = item;
+    (**(code **)(item->_padding_ + 8))(item);
   }
-  local_res10 = param_1;
+  local_res10 = item;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   this_00 = *(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **)
              ((longlong)this + 0x48);
-  ppUVar1 = *(UserAndControllerPair ***)&this_00->field_0x8;
-  lVar3 = (longlong)ppUVar1 - *(longlong *)this_00 >> 3;
-  if (lVar3 + 1U < 0x80000000) {
-    if (*(UserAndControllerPair ***)&this_00->field_0x10 == ppUVar1) {
+  _Whereptr = *(UserAndControllerPair ***)&this_00->field_0x8;
+  lVar1 = (longlong)_Whereptr - *(longlong *)this_00 >> 3;
+  if (lVar1 + 1U < 0x80000000) {
+    if (*(UserAndControllerPair ***)&this_00->field_0x10 == _Whereptr) {
       std::vector<UserAndControllerPair_^,std::allocator<UserAndControllerPair_^>_>::
-      _Emplace_reallocate<UserAndControllerPair___&>(this_00,ppUVar1,&local_res10);
-      param_1 = local_res10;
+      _Emplace_reallocate<UserAndControllerPair___&>(this_00,_Whereptr,&local_res10);
+      item = local_res10;
     }
     else {
-      if (param_1 != (UserAndControllerPair *)0x0) {
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+      if (item != (UserAndControllerPair *)0x0) {
+        (**(code **)(item->_padding_ + 8))(item);
       }
-      *ppUVar1 = param_1;
+      *_Whereptr = item;
       *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 8;
     }
-    Notify(this,ItemInserted,(uint)lVar3);
-    if (param_1 != (UserAndControllerPair *)0x0) {
-      (**(code **)(param_1->_padding_ + 0x10))(param_1);
+    Notify(this,ItemInserted,(uint)lVar1);
+    if (item != (UserAndControllerPair *)0x0) {
+      (**(code **)(item->_padding_ + 0x10))(item);
     }
     return;
   }
   this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar2 = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
-  local_38[0] = __abi_winrt_ptr_ctor(pOVar2);
+  __objArg = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
+  local_38[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
 }
@@ -3611,50 +3603,50 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
 void __cdecl Users_Update(void)
 
 {
-  User *pUVar1;
-  IVectorView<Windows::Xbox::System::User__> *pIVar2;
-  int iVar3;
-  IVectorView<Windows::Xbox::System::User__> *pIVar4;
+  User *oldUser;
+  IVectorView<Windows::Xbox::System::User__> *pIVar1;
+  int iVar2;
+  IVectorView<Windows::Xbox::System::User__> *pIVar3;
   undefined8 in_R9;
   IVectorView<Windows::Xbox::System::User__> *local_res8;
   User *local_res10;
   User *local_res18;
-  undefined8 uVar5;
+  undefined8 uVar4;
   
-  uVar5 = 0xfffffffffffffffe;
+  uVar4 = 0xfffffffffffffffe;
   if (g_hasOpenedUserConfirmChangeDialog) {
-    iVar3 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,"user_changed_confirm_mp");
-    if (iVar3 != 0) {
+    iVar2 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,"user_changed_confirm_mp");
+    if (iVar2 != 0) {
       return;
     }
     g_hasOpenedUserConfirmChangeDialog = false;
   }
   EnterCriticalSection((LPCRITICAL_SECTION)&s_lock);
-  iVar3 = (**(code **)(*(longlong *)s_removedUsers + 0x38))(s_removedUsers,&local_res8);
+  iVar2 = (**(code **)(*(longlong *)s_removedUsers + 0x38))(s_removedUsers,&local_res8);
   while( true ) {
-    if (iVar3 < 0) {
+    if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(iVar2);
     }
     if ((int)local_res8 == 0) {
       LeaveCriticalSection((LPCRITICAL_SECTION)&s_lock);
       EnterCriticalSection((LPCRITICAL_SECTION)&s_lock);
       if (s_refresh != false) {
-        pIVar4 = Windows::Xbox::System::User::Users::get();
-        pIVar2 = s_users;
-        local_res8 = pIVar4;
-        if (pIVar4 != s_users) {
-          if (pIVar4 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
-            (**(code **)(*(longlong *)pIVar4 + 8))(pIVar4);
+        pIVar3 = Windows::Xbox::System::User::Users::get();
+        pIVar1 = s_users;
+        local_res8 = pIVar3;
+        if (pIVar3 != s_users) {
+          if (pIVar3 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
+            (**(code **)(*(longlong *)pIVar3 + 8))(pIVar3);
           }
-          pIVar2 = pIVar4;
+          pIVar1 = pIVar3;
           if (s_users != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
             (**(code **)(*(longlong *)s_users + 0x10))();
           }
         }
-        s_users = pIVar2;
-        if (pIVar4 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
-          (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
+        s_users = pIVar1;
+        if (pIVar3 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
+          (**(code **)(*(longlong *)pIVar3 + 0x10))(pIVar3);
         }
         s_refresh = false;
         Users_RefreshUserTasks();
@@ -3664,12 +3656,12 @@ void __cdecl Users_Update(void)
       return;
     }
     local_res10 = (User *)0x0;
-    iVar3 = (**(code **)(*(longlong *)s_removedUsers + 0x30))
-                      (s_removedUsers,0,&local_res10,in_R9,uVar5);
-    pUVar1 = local_res10;
-    if (iVar3 < 0) {
+    iVar2 = (**(code **)(*(longlong *)s_removedUsers + 0x30))
+                      (s_removedUsers,0,&local_res10,in_R9,uVar4);
+    oldUser = local_res10;
+    if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(iVar2);
     }
     if (local_res10 != (User *)0x0) {
       (**(code **)(*(longlong *)local_res10 + 8))();
@@ -3677,27 +3669,27 @@ void __cdecl Users_Update(void)
     if (local_res10 != (User *)0x0) {
       (**(code **)(*(longlong *)local_res10 + 0x10))();
     }
-    local_res18 = pUVar1;
-    if (pUVar1 != (User *)0x0) {
-      (**(code **)(*(longlong *)pUVar1 + 8))(pUVar1);
+    local_res18 = oldUser;
+    if (oldUser != (User *)0x0) {
+      (**(code **)(*(longlong *)oldUser + 8))(oldUser);
     }
-    local_res18 = pUVar1;
-    if (pUVar1 != (User *)0x0) {
-      (**(code **)(*(longlong *)pUVar1 + 0x10))(pUVar1);
+    local_res18 = oldUser;
+    if (oldUser != (User *)0x0) {
+      (**(code **)(*(longlong *)oldUser + 0x10))(oldUser);
     }
-    iVar3 = (**(code **)(*(longlong *)s_removedUsers + 0x60))(s_removedUsers,0);
-    if (iVar3 < 0) break;
+    iVar2 = (**(code **)(*(longlong *)s_removedUsers + 0x60))(s_removedUsers,0);
+    if (iVar2 < 0) break;
     LeaveCriticalSection((LPCRITICAL_SECTION)&s_lock);
     Com_Printf(0x19,"Users_PumpSignedOutUsersEvents: calling Live_OnUserRemovedEvent for a user\n");
-    Live_OnUserRemovedEvent(pUVar1);
+    Live_OnUserRemovedEvent(oldUser);
     EnterCriticalSection((LPCRITICAL_SECTION)&s_lock);
-    if (pUVar1 != (User *)0x0) {
-      (**(code **)(*(longlong *)pUVar1 + 0x10))(pUVar1);
+    if (oldUser != (User *)0x0) {
+      (**(code **)(*(longlong *)oldUser + 0x10))(oldUser);
     }
-    iVar3 = (**(code **)(*(longlong *)s_removedUsers + 0x38))();
+    iVar2 = (**(code **)(*(longlong *)s_removedUsers + 0x38))();
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(iVar2);
 }
 
 
@@ -3710,15 +3702,15 @@ void `Platform::IVector<Windows::Xbox::System::User_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -3734,15 +3726,15 @@ void `Platform::IVector<Windows::Xbox::System::User_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -3757,15 +3749,15 @@ void `Platform::IVector<UserAndControllerPair_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -3781,15 +3773,15 @@ void `Platform::IVector<UserAndControllerPair_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -3800,16 +3792,16 @@ void `Platform::IVector<UserAndControllerPair_^>::
 void __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
-Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::RemoveAt(void *this,uint param_1)
+Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::RemoveAt(void *this,uint index)
 
 {
   longlong *plVar1;
   longlong *plVar2;
   longlong *plVar3;
   OutOfBoundsException *this_00;
-  Object *pOVar4;
+  Object *__objArg;
+  longlong *plVar4;
   longlong *plVar5;
-  longlong *plVar6;
   void *local_48 [3];
   undefined8 local_30;
   
@@ -3817,32 +3809,32 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::RemoveAt(void 
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   plVar1 = *(longlong **)((longlong)this + 0x48);
   plVar2 = (longlong *)plVar1[1];
-  if ((ulonglong)param_1 < (ulonglong)((longlong)plVar2 - *plVar1 >> 3)) {
-    plVar6 = (longlong *)(*plVar1 + (ulonglong)param_1 * 8);
-    plVar5 = plVar6;
-    while (plVar5 = plVar5 + 1, plVar5 != plVar2) {
-      plVar3 = (longlong *)*plVar5;
-      if (plVar3 != (longlong *)*plVar6) {
+  if ((ulonglong)index < (ulonglong)((longlong)plVar2 - *plVar1 >> 3)) {
+    plVar5 = (longlong *)(*plVar1 + (ulonglong)index * 8);
+    plVar4 = plVar5;
+    while (plVar4 = plVar4 + 1, plVar4 != plVar2) {
+      plVar3 = (longlong *)*plVar4;
+      if (plVar3 != (longlong *)*plVar5) {
         if (plVar3 != (longlong *)0x0) {
           (**(code **)(*plVar3 + 8))(plVar3);
         }
-        if ((longlong *)*plVar6 != (longlong *)0x0) {
-          (**(code **)(*(longlong *)*plVar6 + 0x10))();
+        if ((longlong *)*plVar5 != (longlong *)0x0) {
+          (**(code **)(*(longlong *)*plVar5 + 0x10))();
         }
-        *plVar6 = (longlong)plVar3;
+        *plVar5 = (longlong)plVar3;
       }
-      plVar6 = plVar6 + 1;
+      plVar5 = plVar5 + 1;
     }
     if (*(longlong **)(plVar1[1] + -8) != (longlong *)0x0) {
       (**(code **)(**(longlong **)(plVar1[1] + -8) + 0x10))();
     }
     plVar1[1] = plVar1[1] + -8;
-    Notify(this,ItemRemoved,param_1);
+    Notify(this,ItemRemoved,index);
     return;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar4 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-  local_48[0] = __abi_winrt_ptr_ctor(pOVar4);
+  __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+  local_48[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_48,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -3853,16 +3845,16 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::RemoveAt(void 
 void __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::RemoveAt
-          (void *this,uint param_1)
+          (void *this,uint index)
 
 {
   longlong *plVar1;
   longlong *plVar2;
   longlong *plVar3;
   OutOfBoundsException *this_00;
-  Object *pOVar4;
+  Object *__objArg;
+  longlong *plVar4;
   longlong *plVar5;
-  longlong *plVar6;
   void *local_48 [3];
   undefined8 local_30;
   
@@ -3870,32 +3862,32 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   plVar1 = *(longlong **)((longlong)this + 0x48);
   plVar2 = (longlong *)plVar1[1];
-  if ((ulonglong)param_1 < (ulonglong)((longlong)plVar2 - *plVar1 >> 3)) {
-    plVar6 = (longlong *)(*plVar1 + (ulonglong)param_1 * 8);
-    plVar5 = plVar6;
-    while (plVar5 = plVar5 + 1, plVar5 != plVar2) {
-      plVar3 = (longlong *)*plVar5;
-      if (plVar3 != (longlong *)*plVar6) {
+  if ((ulonglong)index < (ulonglong)((longlong)plVar2 - *plVar1 >> 3)) {
+    plVar5 = (longlong *)(*plVar1 + (ulonglong)index * 8);
+    plVar4 = plVar5;
+    while (plVar4 = plVar4 + 1, plVar4 != plVar2) {
+      plVar3 = (longlong *)*plVar4;
+      if (plVar3 != (longlong *)*plVar5) {
         if (plVar3 != (longlong *)0x0) {
           (**(code **)(*plVar3 + 8))(plVar3);
         }
-        if ((longlong *)*plVar6 != (longlong *)0x0) {
-          (**(code **)(*(longlong *)*plVar6 + 0x10))();
+        if ((longlong *)*plVar5 != (longlong *)0x0) {
+          (**(code **)(*(longlong *)*plVar5 + 0x10))();
         }
-        *plVar6 = (longlong)plVar3;
+        *plVar5 = (longlong)plVar3;
       }
-      plVar6 = plVar6 + 1;
+      plVar5 = plVar5 + 1;
     }
     if (*(longlong **)(plVar1[1] + -8) != (longlong *)0x0) {
       (**(code **)(**(longlong **)(plVar1[1] + -8) + 0x10))();
     }
     plVar1[1] = plVar1[1] + -8;
-    Notify(this,ItemRemoved,param_1);
+    Notify(this,ItemRemoved,index);
     return;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar4 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-  local_48[0] = __abi_winrt_ptr_ctor(pOVar4);
+  __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+  local_48[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_48,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -3910,15 +3902,15 @@ void `Platform::IVector<Windows::Xbox::System::User_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -3934,15 +3926,15 @@ void `Platform::IVector<Windows::Xbox::System::User_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -3957,15 +3949,15 @@ void `Platform::IVector<UserAndControllerPair_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -3981,15 +3973,15 @@ void `Platform::IVector<UserAndControllerPair_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -4006,7 +3998,7 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::RemoveAtEnd(vo
   longlong *plVar1;
   longlong *plVar2;
   OutOfBoundsException *this_00;
-  Object *pOVar3;
+  Object *__objArg;
   void *local_28 [3];
   undefined8 local_10;
   
@@ -4025,8 +4017,8 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::RemoveAtEnd(vo
     return;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar3 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-  local_28[0] = __abi_winrt_ptr_ctor(pOVar3);
+  __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+  local_28[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_28,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -4042,7 +4034,7 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
   longlong *plVar1;
   longlong *plVar2;
   OutOfBoundsException *this_00;
-  Object *pOVar3;
+  Object *__objArg;
   void *local_28 [3];
   undefined8 local_10;
   
@@ -4061,8 +4053,8 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
     return;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar3 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-  local_28[0] = __abi_winrt_ptr_ctor(pOVar3);
+  __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+  local_28[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_28,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -4077,15 +4069,15 @@ void `Platform::IVector<Windows::Xbox::System::User_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -4101,15 +4093,15 @@ void `Platform::IVector<Windows::Xbox::System::User_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -4124,15 +4116,15 @@ void `Platform::IVector<UserAndControllerPair_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -4148,15 +4140,15 @@ void `Platform::IVector<UserAndControllerPair_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -4244,15 +4236,15 @@ void `Platform::IVector<Windows::Xbox::System::User_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x20) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x20) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x20),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -4268,15 +4260,15 @@ void `Platform::IVector<Windows::Xbox::System::User_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -4291,15 +4283,15 @@ void `Platform::IVector<UserAndControllerPair_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x20) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x20) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x20),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -4315,15 +4307,15 @@ void `Platform::IVector<UserAndControllerPair_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -4332,7 +4324,7 @@ void `Platform::IVector<UserAndControllerPair_^>::
 // 1428CF8D0  Users_GetUser  (xb3/xb3_users.cpp:746)
 // global s_users 1564a1a90 HighGlobal IVectorView<Windows::Xbox::System::User_^> * (8)
 
-User * __cdecl Users_GetUser(uint param_1)
+User * __cdecl Users_GetUser(uint index)
 
 {
   User *pUVar1;
@@ -4350,11 +4342,11 @@ User * __cdecl Users_GetUser(uint param_1)
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
-  if ((uint)local_res10 <= param_1) {
+  if ((uint)local_res10 <= index) {
     return (User *)0x0;
   }
   local_res10 = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)s_users + 0x30))(s_users,param_1,&local_res10,in_R9,uVar3);
+  iVar2 = (**(code **)(*(longlong *)s_users + 0x30))(s_users,index,&local_res10,in_R9,uVar3);
   pUVar1 = local_res10;
   if (-1 < iVar2) {
     if (local_res10 != (User *)0x0) {
@@ -4379,7 +4371,7 @@ void __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
 Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::ReplaceAll
-          (void *this,Array<Windows::Xbox::System::User__,1> *param_1)
+          (void *this,Array<Windows::Xbox::System::User__,1> *arr)
 
 {
   uint uVar1;
@@ -4388,52 +4380,52 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::ReplaceAll
   User **ppUVar3;
   User **ppUVar4;
   OutOfMemoryException *this_01;
-  Object *pOVar5;
-  ulonglong uVar6;
-  ulonglong uVar7;
-  User **ppUVar8;
+  Object *__objArg;
+  ulonglong uVar5;
+  ulonglong _Count;
+  User **_Last;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
-  uVar1 = (uint)param_1->_padding_;
+  uVar1 = (uint)arr->_padding_;
   if (0x7fffffff < uVar1) {
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
-    pOVar5 = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
-    local_38[0] = __abi_winrt_ptr_ctor(pOVar5);
+    __objArg = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
+    local_38[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
   }
   this_00 = *(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
               **)((longlong)this + 0x48);
-  ppUVar4 = (User **)param_1->_padding_;
+  ppUVar4 = (User **)arr->_padding_;
   if (ppUVar4 == (User **)0x0) {
-    ppUVar8 = (User **)0x0;
+    _Last = (User **)0x0;
   }
   else {
-    ppUVar8 = ppUVar4 + uVar1;
+    _Last = ppUVar4 + uVar1;
   }
-  uVar6 = (longlong)ppUVar8 - (longlong)ppUVar4 >> 3;
+  uVar5 = (longlong)_Last - (longlong)ppUVar4 >> 3;
   ppUVar3 = *(User ***)this_00;
   uVar2 = (longlong)*(User ***)&this_00->field_0x8 - (longlong)ppUVar3 >> 3;
-  uVar7 = *(longlong *)&this_00->field_0x10 - (longlong)ppUVar3 >> 3;
-  if (uVar7 < uVar6) {
-    if (0x1fffffffffffffff < uVar6) {
+  _Count = *(longlong *)&this_00->field_0x10 - (longlong)ppUVar3 >> 3;
+  if (_Count < uVar5) {
+    if (0x1fffffffffffffff < uVar5) {
                     /* WARNING: Subroutine does not return */
       std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::
       _Xlength();
     }
-    uVar2 = uVar6;
-    if ((uVar7 <= 0x1fffffffffffffff - (uVar7 >> 1)) &&
-       (uVar2 = (uVar7 >> 1) + uVar7, uVar2 < uVar6)) {
-      uVar2 = uVar6;
+    uVar2 = uVar5;
+    if ((_Count <= 0x1fffffffffffffff - (_Count >> 1)) &&
+       (uVar2 = (_Count >> 1) + _Count, uVar2 < uVar5)) {
+      uVar2 = uVar5;
     }
     if (ppUVar3 != (User **)0x0) {
       std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::
       _Destroy(this_00,ppUVar3,*(User ***)&this_00->field_0x8);
       std::allocator<Windows::Xbox::System::User_^>::deallocate
-                ((allocator<Windows::Xbox::System::User__> *)this_00,*(User ***)this_00,uVar7);
+                ((allocator<Windows::Xbox::System::User__> *)this_00,*(User ***)this_00,_Count);
     }
     *(undefined8 *)this_00 = 0;
     *(undefined8 *)&this_00->field_0x8 = 0;
@@ -4452,24 +4444,24 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::ReplaceAll
     }
     ppUVar4 = std::
               vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::
-              _Ucopy<Windows::Xbox::System::User___*>(this_00,ppUVar4,ppUVar8,*(User ***)this_00);
+              _Ucopy<Windows::Xbox::System::User___*>(this_00,ppUVar4,_Last,*(User ***)this_00);
     *(User ***)&this_00->field_0x8 = ppUVar4;
   }
-  else if (uVar2 < uVar6) {
+  else if (uVar2 < uVar5) {
     std::_Copy_unchecked<Windows::Xbox::System::User___*,Windows::Xbox::System::User___*>
               (ppUVar4,ppUVar4 + uVar2,ppUVar3);
     ppUVar4 = std::
               vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::
               _Ucopy<Windows::Xbox::System::User___*>
-                        (this_00,ppUVar4 + uVar2,ppUVar8,*(User ***)&this_00->field_0x8);
+                        (this_00,ppUVar4 + uVar2,_Last,*(User ***)&this_00->field_0x8);
     *(User ***)&this_00->field_0x8 = ppUVar4;
   }
   else {
     std::_Copy_unchecked<Windows::Xbox::System::User___*,Windows::Xbox::System::User___*>
-              (ppUVar4,ppUVar8,ppUVar3);
+              (ppUVar4,_Last,ppUVar3);
     std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::
-    _Destroy(this_00,ppUVar3 + uVar6,*(User ***)&this_00->field_0x8);
-    *(User ***)&this_00->field_0x8 = ppUVar3 + uVar6;
+    _Destroy(this_00,ppUVar3 + uVar5,*(User ***)&this_00->field_0x8);
+    *(User ***)&this_00->field_0x8 = ppUVar3 + uVar5;
   }
   Notify(this,Reset,0);
   return;
@@ -4481,7 +4473,7 @@ Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::ReplaceAll
 void __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::ReplaceAll
-          (void *this,Array<UserAndControllerPair__,1> *param_1)
+          (void *this,Array<UserAndControllerPair__,1> *arr)
 
 {
   uint uVar1;
@@ -4490,52 +4482,52 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
   UserAndControllerPair **ppUVar3;
   UserAndControllerPair **ppUVar4;
   OutOfMemoryException *this_01;
-  Object *pOVar5;
-  ulonglong uVar6;
-  ulonglong uVar7;
-  UserAndControllerPair **ppUVar8;
+  Object *__objArg;
+  ulonglong uVar5;
+  ulonglong _Count;
+  UserAndControllerPair **_Last;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
-  uVar1 = (uint)param_1->_padding_;
+  uVar1 = (uint)arr->_padding_;
   if (0x7fffffff < uVar1) {
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
-    pOVar5 = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
-    local_38[0] = __abi_winrt_ptr_ctor(pOVar5);
+    __objArg = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
+    local_38[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
   }
   this_00 = *(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **)
              ((longlong)this + 0x48);
-  ppUVar4 = (UserAndControllerPair **)param_1->_padding_;
+  ppUVar4 = (UserAndControllerPair **)arr->_padding_;
   if (ppUVar4 == (UserAndControllerPair **)0x0) {
-    ppUVar8 = (UserAndControllerPair **)0x0;
+    _Last = (UserAndControllerPair **)0x0;
   }
   else {
-    ppUVar8 = ppUVar4 + uVar1;
+    _Last = ppUVar4 + uVar1;
   }
-  uVar6 = (longlong)ppUVar8 - (longlong)ppUVar4 >> 3;
+  uVar5 = (longlong)_Last - (longlong)ppUVar4 >> 3;
   ppUVar3 = *(UserAndControllerPair ***)this_00;
   uVar2 = (longlong)*(UserAndControllerPair ***)&this_00->field_0x8 - (longlong)ppUVar3 >> 3;
-  uVar7 = *(longlong *)&this_00->field_0x10 - (longlong)ppUVar3 >> 3;
-  if (uVar7 < uVar6) {
-    if (0x1fffffffffffffff < uVar6) {
+  _Count = *(longlong *)&this_00->field_0x10 - (longlong)ppUVar3 >> 3;
+  if (_Count < uVar5) {
+    if (0x1fffffffffffffff < uVar5) {
                     /* WARNING: Subroutine does not return */
       std::vector<UserAndControllerPair_^,std::allocator<UserAndControllerPair_^>_>::_Xlength();
     }
-    uVar2 = uVar6;
-    if ((uVar7 <= 0x1fffffffffffffff - (uVar7 >> 1)) &&
-       (uVar2 = (uVar7 >> 1) + uVar7, uVar2 < uVar6)) {
-      uVar2 = uVar6;
+    uVar2 = uVar5;
+    if ((_Count <= 0x1fffffffffffffff - (_Count >> 1)) &&
+       (uVar2 = (_Count >> 1) + _Count, uVar2 < uVar5)) {
+      uVar2 = uVar5;
     }
     if (ppUVar3 != (UserAndControllerPair **)0x0) {
       std::vector<UserAndControllerPair_^,std::allocator<UserAndControllerPair_^>_>::_Destroy
                 (this_00,ppUVar3,*(UserAndControllerPair ***)&this_00->field_0x8);
       std::allocator<UserAndControllerPair_^>::deallocate
                 ((allocator<UserAndControllerPair__> *)this_00,*(UserAndControllerPair ***)this_00,
-                 uVar7);
+                 _Count);
     }
     *(undefined8 *)this_00 = 0;
     *(undefined8 *)&this_00->field_0x8 = 0;
@@ -4553,24 +4545,24 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
     }
     ppUVar4 = std::vector<UserAndControllerPair_^,std::allocator<UserAndControllerPair_^>_>::
               _Ucopy<UserAndControllerPair___*>
-                        (this_00,ppUVar4,ppUVar8,*(UserAndControllerPair ***)this_00);
+                        (this_00,ppUVar4,_Last,*(UserAndControllerPair ***)this_00);
     *(UserAndControllerPair ***)&this_00->field_0x8 = ppUVar4;
   }
-  else if (uVar2 < uVar6) {
+  else if (uVar2 < uVar5) {
     std::_Copy_unchecked<UserAndControllerPair___*,UserAndControllerPair___*>
               (ppUVar4,ppUVar4 + uVar2,ppUVar3);
     ppUVar4 = std::vector<UserAndControllerPair_^,std::allocator<UserAndControllerPair_^>_>::
               _Ucopy<UserAndControllerPair___*>
-                        (this_00,ppUVar4 + uVar2,ppUVar8,
+                        (this_00,ppUVar4 + uVar2,_Last,
                          *(UserAndControllerPair ***)&this_00->field_0x8);
     *(UserAndControllerPair ***)&this_00->field_0x8 = ppUVar4;
   }
   else {
-    std::_Copy_unchecked<UserAndControllerPair___*,UserAndControllerPair___*>
-              (ppUVar4,ppUVar8,ppUVar3);
+    std::_Copy_unchecked<UserAndControllerPair___*,UserAndControllerPair___*>(ppUVar4,_Last,ppUVar3)
+    ;
     std::vector<UserAndControllerPair_^,std::allocator<UserAndControllerPair_^>_>::_Destroy
-              (this_00,ppUVar3 + uVar6,*(UserAndControllerPair ***)&this_00->field_0x8);
-    *(UserAndControllerPair ***)&this_00->field_0x8 = ppUVar3 + uVar6;
+              (this_00,ppUVar3 + uVar5,*(UserAndControllerPair ***)&this_00->field_0x8);
+    *(UserAndControllerPair ***)&this_00->field_0x8 = ppUVar3 + uVar5;
   }
   Notify(this,Reset,0);
   return;
@@ -4587,15 +4579,15 @@ void Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::U
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -4612,15 +4604,15 @@ void Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::U
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -4636,15 +4628,15 @@ void Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -4661,15 +4653,15 @@ void Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -4681,7 +4673,7 @@ EventRegistrationToken __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::VectorChanged
 ::[Windows::Foundation::Collections::IObservableVector<Windows::Xbox::System::User_^>::
-VectorChanged]::add(void *this,VectorChangedEventHandler<Windows::Xbox::System::User__> *param_1)
+VectorChanged]::add(void *this,VectorChangedEventHandler<Windows::Xbox::System::User__> *e)
 
 {
   EventRegistrationToken EVar1;
@@ -4690,8 +4682,8 @@ VectorChanged]::add(void *this,VectorChangedEventHandler<Windows::Xbox::System::
   *(undefined1 *)((longlong)this + 0x58) = 1;
   EVar1 = Platform::Details::EventSourceAdd
                     ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),in_R8);
-  param_1->_padding_ = EVar1.Value;
-  return (EventRegistrationToken)(long64)param_1;
+  e->_padding_ = EVar1.Value;
+  return (EventRegistrationToken)(long64)e;
 }
 
 
@@ -4700,7 +4692,7 @@ VectorChanged]::add(void *this,VectorChangedEventHandler<Windows::Xbox::System::
 EventRegistrationToken __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 VectorChanged::[Windows::Foundation::Collections::IObservableVector<UserAndControllerPair_^>::
-VectorChanged]::add(void *this,VectorChangedEventHandler<UserAndControllerPair__> *param_1)
+VectorChanged]::add(void *this,VectorChangedEventHandler<UserAndControllerPair__> *e)
 
 {
   EventRegistrationToken EVar1;
@@ -4709,8 +4701,8 @@ VectorChanged]::add(void *this,VectorChangedEventHandler<UserAndControllerPair__
   *(undefined1 *)((longlong)this + 0x58) = 1;
   EVar1 = Platform::Details::EventSourceAdd
                     ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),in_R8);
-  param_1->_padding_ = EVar1.Value;
-  return (EventRegistrationToken)(long64)param_1;
+  e->_padding_ = EVar1.Value;
+  return (EventRegistrationToken)(long64)e;
 }
 
 
@@ -4720,13 +4712,13 @@ void __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::VectorChanged
 ::[Windows::Foundation::Collections::IObservableVector<Windows::Xbox::System::User_^>::
-VectorChanged]::remove(void *this,EventRegistrationToken param_1)
+VectorChanged]::remove(void *this,EventRegistrationToken t)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001428da17b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   Platform::Details::EventSourceRemove
-            ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),param_1);
+            ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),t);
   return;
 }
 
@@ -4736,13 +4728,13 @@ VectorChanged]::remove(void *this,EventRegistrationToken param_1)
 void __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 VectorChanged::[Windows::Foundation::Collections::IObservableVector<UserAndControllerPair_^>::
-VectorChanged]::remove(void *this,EventRegistrationToken param_1)
+VectorChanged]::remove(void *this,EventRegistrationToken t)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001428da19b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   Platform::Details::EventSourceRemove
-            ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),param_1);
+            ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),t);
   return;
 }
 
@@ -4750,7 +4742,7 @@ VectorChanged]::remove(void *this,EventRegistrationToken param_1)
 // 1428CF630  Users_GetIndex  (xb3/xb3_users.cpp:772)
 // global s_users 1564a1a90 HighGlobal IVectorView<Windows::Xbox::System::User_^> * (8)
 
-int __cdecl Users_GetIndex(User *param_1)
+int __cdecl Users_GetIndex(User *userToFind)
 
 {
   User *pUVar1;
@@ -4800,7 +4792,7 @@ int __cdecl Users_GetIndex(User *param_1)
     local_res20 = pUVar3;
     local_res18 = (User *)0x0;
     uVar6 = uVar4;
-    if (pUVar3 == param_1) break;
+    if (pUVar3 == userToFind) break;
     pUVar5 = (User *)(ulonglong)(uVar4 + 1);
     iVar2 = (**(code **)(*(longlong *)s_users + 0x38))(s_users,local_res10);
     pUVar1 = pUVar3;
@@ -4819,7 +4811,7 @@ void __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::Notify
           (Vector<Windows::Xbox::System::User__,std::equal_to<Windows::Xbox::System::User__>,1>
-           *this,CollectionChange param_1,uint param_2)
+           *this,CollectionChange change,uint index)
 
 {
   VectorChangedEventArgs *pVVar1;
@@ -4829,7 +4821,7 @@ Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^
   if (this->m_observed != false) {
     pVVar1 = Platform::Details::Heap::Allocate(0x30,0x40);
     pVVar1 = Collections::Details::VectorChangedEventArgs::VectorChangedEventArgs
-                       (pVVar1,param_1,param_2);
+                       (pVVar1,change,index);
     if (pVVar1 != (VectorChangedEventArgs *)0x0) {
       (**(code **)(pVVar1->_padding_ + 8))(pVVar1);
       (**(code **)(pVVar1->_padding_ + 0x10))(pVVar1);
@@ -4862,7 +4854,7 @@ Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^
 void __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 Notify(Vector<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>,1> *this,
-      CollectionChange param_1,uint param_2)
+      CollectionChange change,uint index)
 
 {
   VectorChangedEventArgs *pVVar1;
@@ -4872,7 +4864,7 @@ Notify(Vector<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>,1> 
   if (this->m_observed != false) {
     pVVar1 = Platform::Details::Heap::Allocate(0x30,0x40);
     pVVar1 = Collections::Details::VectorChangedEventArgs::VectorChangedEventArgs
-                       (pVVar1,param_1,param_2);
+                       (pVVar1,change,index);
     if (pVVar1 != (VectorChangedEventArgs *)0x0) {
       (**(code **)(pVVar1->_padding_ + 8))(pVVar1);
       (**(code **)(pVVar1->_padding_ + 0x10))(pVVar1);
@@ -4903,16 +4895,16 @@ Notify(Vector<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>,1> 
 // 1428D01A0  Users_HandleAccountPickerResults  (xb3/xb3_users.cpp:794)
 // global s_refresh 1564a1a60 HighGlobal bool (1)
 
-void __cdecl Users_HandleAccountPickerResults(IUser *param_1,int param_2)
+void __cdecl Users_HandleAccountPickerResults(IUser *pickedUser,int controllerIndex)
 
 {
   int iVar1;
-  User *pUVar2;
+  User *newUser;
   uint local_res8 [4];
   undefined8 local_res18;
   User *local_res20;
   
-  if (param_1 == (IUser *)0x0) {
+  if (pickedUser == (IUser *)0x0) {
     Com_Printf(0x19,"Users_HandleAccountPickerResults: returned null\n");
   }
   else {
@@ -4920,22 +4912,22 @@ void __cdecl Users_HandleAccountPickerResults(IUser *param_1,int param_2)
     s_refresh = true;
     LeaveCriticalSection((LPCRITICAL_SECTION)&s_lock);
     Users_Update();
-    iVar1 = (**(code **)((longlong)*param_1 + 0x30))(param_1,local_res8);
+    iVar1 = (**(code **)((longlong)*pickedUser + 0x30))(pickedUser,local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
     }
-    pUVar2 = Users_GetUserByUserId(local_res8[0]);
+    newUser = Users_GetUserByUserId(local_res8[0]);
     local_res18 = 0;
-    local_res20 = pUVar2;
-    iVar1 = (**(code **)((longlong)*param_1 + 0x30))(param_1,&local_res18);
+    local_res20 = newUser;
+    iVar1 = (**(code **)((longlong)*pickedUser + 0x30))(pickedUser,&local_res18);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
     }
-    if (pUVar2 != (User *)0x0) {
-      Users_HandleUserSignInEvent(pUVar2,param_2);
-      (**(code **)(*(longlong *)pUVar2 + 0x10))(pUVar2);
+    if (newUser != (User *)0x0) {
+      Users_HandleUserSignInEvent(newUser,controllerIndex);
+      (**(code **)(*(longlong *)newUser + 0x10))(newUser);
       return;
     }
     Com_Printf(0x19,
@@ -4949,33 +4941,33 @@ void __cdecl Users_HandleAccountPickerResults(IUser *param_1,int param_2)
 // 1428D02D0  Users_HandleControllerChangedUsersDuringSignout  (xb3/xb3_users.cpp:830)
 // global s_addedUsers 1564a1a98 HighGlobal IVector<UserAndControllerPair_^> * (8)
 
-void __cdecl Users_HandleControllerChangedUsersDuringSignout(User *param_1,int param_2)
+void __cdecl Users_HandleControllerChangedUsersDuringSignout(User *newUser,int controllerIndex)
 
 {
-  int iVar1;
-  UserAndControllerPair *pUVar2;
+  int __hrArg;
+  UserAndControllerPair *pUVar1;
   
   GetCurrentThreadId();
   Com_Printf(0x10,"HandleUserSignInEvent.  Thread 0x%X\n");
   EnterCriticalSection((LPCRITICAL_SECTION)&s_lock);
-  pUVar2 = Platform::Details::Heap::Allocate(0x38,0x50);
-  pUVar2 = UserAndControllerPair::UserAndControllerPair(pUVar2,param_1,param_2);
-  iVar1 = (**(code **)(*(longlong *)s_addedUsers + 0x68))(s_addedUsers,pUVar2);
-  if (-1 < iVar1) {
+  pUVar1 = Platform::Details::Heap::Allocate(0x38,0x50);
+  pUVar1 = UserAndControllerPair::UserAndControllerPair(pUVar1,newUser,controllerIndex);
+  __hrArg = (**(code **)(*(longlong *)s_addedUsers + 0x68))(s_addedUsers,pUVar1);
+  if (-1 < __hrArg) {
     LeaveCriticalSection((LPCRITICAL_SECTION)&s_lock);
-    if (pUVar2 != (UserAndControllerPair *)0x0) {
-      (**(code **)(pUVar2->_padding_ + 0x10))(pUVar2);
+    if (pUVar1 != (UserAndControllerPair *)0x0) {
+      (**(code **)(pUVar1->_padding_ + 0x10))(pUVar1);
     }
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 1428CFCA0  Users_GetUserByUserId  (xb3/xb3_users.cpp:840)
 
-User * __cdecl Users_GetUserByUserId(uint param_1)
+User * __cdecl Users_GetUserByUserId(uint UserId)
 
 {
   User *pUVar1;
@@ -5033,7 +5025,7 @@ User * __cdecl Users_GetUserByUserId(uint param_1)
     pUVar6 = pUVar2;
     iVar3 = (**(code **)(*(longlong *)pUVar2 + 0x30))(pUVar2,local_res18);
     if (iVar3 < 0) break;
-    if (local_res18[0] == param_1) {
+    if (local_res18[0] == UserId) {
       (**(code **)(*(longlong *)pUVar2 + 8))(pUVar2);
       (**(code **)(*(longlong *)pUVar2 + 0x10))(pUVar2);
       (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
@@ -5051,58 +5043,58 @@ User * __cdecl Users_GetUserByUserId(uint param_1)
 // 1428CF9E0  Users_GetUserByPlatformId  (xb3/xb3_users.cpp:857)
 // global s_users 1564a1a90 HighGlobal IVectorView<Windows::Xbox::System::User_^> * (8)
 
-User * __cdecl Users_GetUserByPlatformId(ulong64 param_1)
+User * __cdecl Users_GetUserByPlatformId(ulong64 platformId)
 
 {
-  long lVar1;
-  int iVar2;
+  long __hrArg;
+  int iVar1;
+  String *pSVar2;
   String *pSVar3;
   String *pSVar4;
-  String *pSVar5;
   undefined8 in_R9;
-  String *pSVar6;
-  uint uVar7;
-  String *pSVar8;
+  String *pSVar5;
+  uint uVar6;
+  String *pSVar7;
   uint local_res10 [2];
   uint local_res18 [2];
   String *local_res20;
-  undefined8 uVar9;
+  undefined8 uVar8;
   String *local_60;
   ulong64 local_58 [2];
   String *local_48;
   
   local_58[1] = 0xfffffffffffffffe;
-  pSVar6 = (String *)0x0;
-  pSVar4 = pSVar6;
-  pSVar8 = pSVar6;
+  pSVar5 = (String *)0x0;
+  pSVar3 = pSVar5;
+  pSVar7 = pSVar5;
   while( true ) {
-    lVar1 = (**(code **)(*(longlong *)s_users + 0x38))(s_users,local_res10);
-    if (lVar1 < 0) {
+    __hrArg = (**(code **)(*(longlong *)s_users + 0x38))(s_users,local_res10);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(lVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
-    uVar7 = (uint)pSVar8;
-    if (local_res10[0] <= uVar7) {
-      if (pSVar4 != (String *)0x0) {
-        (**(code **)(pSVar4->_padding_ + 0x10))(pSVar4);
+    uVar6 = (uint)pSVar7;
+    if (local_res10[0] <= uVar6) {
+      if (pSVar3 != (String *)0x0) {
+        (**(code **)(pSVar3->_padding_ + 0x10))(pSVar3);
       }
       return (User *)0x0;
     }
-    uVar9 = 0;
+    uVar8 = 0;
     EnterCriticalSection((LPCRITICAL_SECTION)&s_lock);
-    iVar2 = (**(code **)(*(longlong *)s_users + 0x38))(s_users,local_res18);
-    if (iVar2 < 0) {
+    iVar1 = (**(code **)(*(longlong *)s_users + 0x38))(s_users,local_res18);
+    if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(iVar1);
     }
-    pSVar3 = pSVar6;
-    if (uVar7 < local_res18[0]) {
+    pSVar2 = pSVar5;
+    if (uVar6 < local_res18[0]) {
       local_res20 = (String *)0x0;
-      iVar2 = (**(code **)(*(longlong *)s_users + 0x30))(s_users,pSVar8,&local_res20,in_R9,uVar9);
-      pSVar8 = local_res20;
-      if (iVar2 < 0) {
+      iVar1 = (**(code **)(*(longlong *)s_users + 0x30))(s_users,pSVar7,&local_res20,in_R9,uVar8);
+      pSVar7 = local_res20;
+      if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar2);
+        __abi_WinRTraiseException(iVar1);
       }
       if (local_res20 != (String *)0x0) {
         (**(code **)(local_res20->_padding_ + 8))();
@@ -5110,55 +5102,55 @@ User * __cdecl Users_GetUserByPlatformId(ulong64 param_1)
       if (local_res20 != (String *)0x0) {
         (**(code **)(local_res20->_padding_ + 0x10))();
       }
-      local_48 = pSVar8;
-      if (pSVar8 != (String *)0x0) {
-        (**(code **)(pSVar8->_padding_ + 8))(pSVar8);
-        (**(code **)(pSVar8->_padding_ + 0x10))(pSVar8);
-        pSVar3 = pSVar8;
+      local_48 = pSVar7;
+      if (pSVar7 != (String *)0x0) {
+        (**(code **)(pSVar7->_padding_ + 8))(pSVar7);
+        (**(code **)(pSVar7->_padding_ + 0x10))(pSVar7);
+        pSVar2 = pSVar7;
       }
       LeaveCriticalSection((LPCRITICAL_SECTION)&s_lock);
+      if (pSVar2 != (String *)0x0) {
+        (**(code **)(pSVar2->_padding_ + 8))(pSVar2);
+        (**(code **)(pSVar2->_padding_ + 0x10))(pSVar2);
+      }
+    }
+    pSVar4 = pSVar3;
+    if (pSVar2 != pSVar3) {
+      if (pSVar2 != (String *)0x0) {
+        (**(code **)(pSVar2->_padding_ + 8))(pSVar2);
+      }
+      pSVar4 = pSVar2;
       if (pSVar3 != (String *)0x0) {
-        (**(code **)(pSVar3->_padding_ + 8))(pSVar3);
         (**(code **)(pSVar3->_padding_ + 0x10))(pSVar3);
       }
     }
-    pSVar5 = pSVar4;
-    if (pSVar3 != pSVar4) {
-      if (pSVar3 != (String *)0x0) {
-        (**(code **)(pSVar3->_padding_ + 8))(pSVar3);
-      }
-      pSVar5 = pSVar3;
-      if (pSVar4 != (String *)0x0) {
-        (**(code **)(pSVar4->_padding_ + 0x10))(pSVar4);
-      }
-    }
-    if (pSVar3 != (String *)0x0) {
-      (**(code **)(pSVar3->_padding_ + 0x10))(pSVar3);
+    if (pSVar2 != (String *)0x0) {
+      (**(code **)(pSVar2->_padding_ + 0x10))(pSVar2);
     }
     local_res20 = (String *)0x0;
-    iVar2 = (**(code **)(pSVar5->_padding_ + 0x78))(pSVar5,&local_res20);
-    if (iVar2 < 0) break;
-    pSVar4 = pSVar6;
+    iVar1 = (**(code **)(pSVar4->_padding_ + 0x78))(pSVar4,&local_res20);
+    if (iVar1 < 0) break;
+    pSVar3 = pSVar5;
     if ((local_res20 != (String *)0x0) &&
-       (iVar2 = __Platform_WindowsDuplicateString(local_res20,&local_60), pSVar4 = local_60,
-       iVar2 < 0)) {
+       (iVar1 = __Platform_WindowsDuplicateString(local_res20,&local_60), pSVar3 = local_60,
+       iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(iVar1);
     }
     __Platform_WindowsDeleteString(local_res20);
-    local_48 = pSVar4;
-    ConvertPlatformStringToPlatformId(pSVar4,local_58);
-    __Platform_WindowsDeleteString(pSVar4);
-    if (local_58[0] == param_1) {
-      (**(code **)(pSVar5->_padding_ + 8))(pSVar5);
-      (**(code **)(pSVar5->_padding_ + 0x10))(pSVar5);
-      return (User *)pSVar5;
+    local_48 = pSVar3;
+    ConvertPlatformStringToPlatformId(pSVar3,local_58);
+    __Platform_WindowsDeleteString(pSVar3);
+    if (local_58[0] == platformId) {
+      (**(code **)(pSVar4->_padding_ + 8))(pSVar4);
+      (**(code **)(pSVar4->_padding_ + 0x10))(pSVar4);
+      return (User *)pSVar4;
     }
-    pSVar8 = (String *)(ulonglong)(uVar7 + 1);
-    pSVar4 = pSVar5;
+    pSVar7 = (String *)(ulonglong)(uVar6 + 1);
+    pSVar3 = pSVar4;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(iVar1);
 }
 
 
@@ -5193,7 +5185,7 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_d8b229df4d87155506be19efa95b38c7>,void,Platform::Object_^,Windows::Xbox::System::UserAddedEventArgs_^>
 ::Invoke(__abi_FunctorCapture<<lambda_d8b229df4d87155506be19efa95b38c7>,void,Platform::Object__,Windows::Xbox::System::UserAddedEventArgs__>
-         *this,Object *param_1,UserAddedEventArgs *param_2)
+         *this,Object *<__args_0>,UserAddedEventArgs *<__args_1>)
 
 {
   Com_Printf(0x19,"User::UserAdded\n");
@@ -5214,17 +5206,17 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_f4481f609ef7bf6af2d8940a75e7e15a>,void,Platform::Object_^,Windows::Xbox::System::UserRemovedEventArgs_^>
 ::Invoke(__abi_FunctorCapture<<lambda_f4481f609ef7bf6af2d8940a75e7e15a>,void,Platform::Object__,Windows::Xbox::System::UserRemovedEventArgs__>
-         *this,Object *param_1,UserRemovedEventArgs *param_2)
+         *this,Object *<__args_0>,UserRemovedEventArgs *<__args_1>)
 
 {
   User *pUVar1;
   int iVar2;
   User *local_res10;
   
-  local_res10 = (User *)param_1;
+  local_res10 = (User *)<__args_0>;
   Com_Printf(0x19,"User::UserRemoved\n");
   local_res10 = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)param_2 + 0x30))(param_2,&local_res10);
+  iVar2 = (**(code **)(*(longlong *)<__args_1> + 0x30))(<__args_1>,&local_res10);
   pUVar1 = local_res10;
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -5241,7 +5233,7 @@ __abi_FunctorCapture<<lambda_f4481f609ef7bf6af2d8940a75e7e15a>,void,Platform::Ob
     (**(code **)(*(longlong *)pUVar1 + 0x10))(pUVar1);
   }
   local_res10 = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)param_2 + 0x30))(param_2,&local_res10);
+  iVar2 = (**(code **)(*(longlong *)<__args_1> + 0x30))(<__args_1>,&local_res10);
   pUVar1 = local_res10;
   if (-1 < iVar2) {
     if (local_res10 != (User *)0x0) {
@@ -5280,15 +5272,15 @@ __abi_FunctorCapture<<lambda_f4481f609ef7bf6af2d8940a75e7e15a>,void,Platform::Ob
 uint __cdecl Users_NumUsers(void)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)s_users + 0x38))(s_users,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)s_users + 0x38))(s_users,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -5301,40 +5293,40 @@ std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::
            *this)
 
 {
-  ulong64 uVar1;
-  longlong *plVar2;
-  longlong *plVar3;
-  ulonglong uVar4;
-  ulonglong uVar5;
+  ulong64 size;
+  longlong *plVar1;
+  longlong *ptr;
+  ulonglong uVar2;
+  ulonglong uVar3;
   
-  plVar2 = *(longlong **)this;
-  if (plVar2 != (longlong *)0x0) {
-    uVar5 = 0;
-    uVar4 = (*(longlong *)&this->field_0x8 - (longlong)plVar2) + 7U >> 3;
-    if (*(longlong **)&this->field_0x8 < plVar2) {
-      uVar4 = uVar5;
+  plVar1 = *(longlong **)this;
+  if (plVar1 != (longlong *)0x0) {
+    uVar3 = 0;
+    uVar2 = (*(longlong *)&this->field_0x8 - (longlong)plVar1) + 7U >> 3;
+    if (*(longlong **)&this->field_0x8 < plVar1) {
+      uVar2 = uVar3;
     }
-    if (uVar4 != 0) {
+    if (uVar2 != 0) {
       do {
-        if ((longlong *)*plVar2 != (longlong *)0x0) {
-          (**(code **)(*(longlong *)*plVar2 + 0x10))();
+        if ((longlong *)*plVar1 != (longlong *)0x0) {
+          (**(code **)(*(longlong *)*plVar1 + 0x10))();
         }
-        plVar2 = plVar2 + 1;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 != uVar4);
-      plVar2 = *(longlong **)this;
+        plVar1 = plVar1 + 1;
+        uVar3 = uVar3 + 1;
+      } while (uVar3 != uVar2);
+      plVar1 = *(longlong **)this;
     }
-    uVar1 = *(longlong *)&this->field_0x10 - (longlong)plVar2 & 0xfffffffffffffff8;
-    plVar3 = plVar2;
-    if (0xfff < uVar1) {
-      uVar1 = uVar1 + 0x27;
-      plVar3 = (longlong *)plVar2[-1];
-      if (0x1f < (ulonglong)((longlong)plVar2 + (-8 - (longlong)plVar3))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)plVar1 & 0xfffffffffffffff8;
+    ptr = plVar1;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = (longlong *)plVar1[-1];
+      if (0x1f < (ulonglong)((longlong)plVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar3,uVar1);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -5365,7 +5357,7 @@ User ** __thiscall
 std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::
 _Emplace_reallocate<Windows::Xbox::System::User___&>
           (vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-           *this,User **param_1,User **param_2)
+           *this,User **_Whereptr,User **<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -5373,19 +5365,19 @@ _Emplace_reallocate<Windows::Xbox::System::User___&>
   User *pUVar3;
   longlong lVar4;
   ulonglong uVar5;
-  User **ppUVar6;
-  User **ppUVar7;
-  User **ppUVar8;
-  ulong64 uVar9;
-  longlong lVar10;
-  longlong *plVar11;
-  longlong *plVar12;
-  ulonglong uVar13;
-  User **ppUVar14;
-  ulonglong uVar15;
+  User **_Dest;
+  User **_First;
+  User **_Last;
+  ulong64 size;
+  longlong lVar6;
+  longlong *plVar7;
+  longlong *ptr;
+  ulonglong uVar8;
+  User **_Dest_00;
+  ulonglong _Count;
   
   lVar2 = *(longlong *)this;
-  lVar10 = (longlong)param_1 - lVar2 >> 3;
+  lVar6 = (longlong)_Whereptr - lVar2 >> 3;
   lVar4 = *(longlong *)&this->field_0x8 - lVar2 >> 3;
   if (lVar4 == 0x1fffffffffffffff) {
                     /* WARNING: Subroutine does not return */
@@ -5393,63 +5385,63 @@ _Emplace_reallocate<Windows::Xbox::System::User___&>
   }
   uVar1 = lVar4 + 1;
   uVar5 = *(longlong *)&this->field_0x10 - lVar2 >> 3;
-  uVar15 = uVar1;
+  _Count = uVar1;
   if ((uVar5 <= 0x1fffffffffffffff - (uVar5 >> 1)) &&
-     (uVar15 = (uVar5 >> 1) + uVar5, uVar15 < uVar1)) {
-    uVar15 = uVar1;
+     (_Count = (uVar5 >> 1) + uVar5, _Count < uVar1)) {
+    _Count = uVar1;
   }
-  ppUVar6 = allocator<Windows::Xbox::System::User_^>::allocate
-                      ((allocator<Windows::Xbox::System::User__> *)this,uVar15);
-  pUVar3 = *param_2;
+  _Dest = allocator<Windows::Xbox::System::User_^>::allocate
+                    ((allocator<Windows::Xbox::System::User__> *)this,_Count);
+  pUVar3 = *<_Val_0>;
   if (pUVar3 != (User *)0x0) {
     (**(code **)(*(longlong *)pUVar3 + 8))(pUVar3);
   }
-  ppUVar6[lVar10] = pUVar3;
-  ppUVar8 = *(User ***)&this->field_0x8;
-  ppUVar7 = *(User ***)this;
-  ppUVar14 = ppUVar6;
-  if (param_1 != ppUVar8) {
+  _Dest[lVar6] = pUVar3;
+  _Last = *(User ***)&this->field_0x8;
+  _First = *(User ***)this;
+  _Dest_00 = _Dest;
+  if (_Whereptr != _Last) {
     _Uninitialized_move<Windows::Xbox::System::User___*,Windows::Xbox::System::User___*,std::allocator<Windows::Xbox::System::User__>_>
-              (*(User ***)this,param_1,ppUVar6,(allocator<Windows::Xbox::System::User__> *)this);
-    ppUVar8 = *(User ***)&this->field_0x8;
-    ppUVar14 = ppUVar6 + lVar10 + 1;
-    ppUVar7 = param_1;
+              (*(User ***)this,_Whereptr,_Dest,(allocator<Windows::Xbox::System::User__> *)this);
+    _Last = *(User ***)&this->field_0x8;
+    _Dest_00 = _Dest + lVar6 + 1;
+    _First = _Whereptr;
   }
   _Uninitialized_move<Windows::Xbox::System::User___*,Windows::Xbox::System::User___*,std::allocator<Windows::Xbox::System::User__>_>
-            (ppUVar7,ppUVar8,ppUVar14,(allocator<Windows::Xbox::System::User__> *)this);
-  plVar11 = *(longlong **)this;
-  if (plVar11 != (longlong *)0x0) {
-    uVar13 = 0;
-    uVar5 = (*(longlong *)&this->field_0x8 - (longlong)plVar11) + 7U >> 3;
-    if (*(longlong **)&this->field_0x8 < plVar11) {
-      uVar5 = uVar13;
+            (_First,_Last,_Dest_00,(allocator<Windows::Xbox::System::User__> *)this);
+  plVar7 = *(longlong **)this;
+  if (plVar7 != (longlong *)0x0) {
+    uVar8 = 0;
+    uVar5 = (*(longlong *)&this->field_0x8 - (longlong)plVar7) + 7U >> 3;
+    if (*(longlong **)&this->field_0x8 < plVar7) {
+      uVar5 = uVar8;
     }
     if (uVar5 != 0) {
       do {
-        if ((longlong *)*plVar11 != (longlong *)0x0) {
-          (**(code **)(*(longlong *)*plVar11 + 0x10))();
+        if ((longlong *)*plVar7 != (longlong *)0x0) {
+          (**(code **)(*(longlong *)*plVar7 + 0x10))();
         }
-        plVar11 = plVar11 + 1;
-        uVar13 = uVar13 + 1;
-      } while (uVar13 != uVar5);
-      plVar11 = *(longlong **)this;
+        plVar7 = plVar7 + 1;
+        uVar8 = uVar8 + 1;
+      } while (uVar8 != uVar5);
+      plVar7 = *(longlong **)this;
     }
-    uVar9 = *(longlong *)&this->field_0x10 - (longlong)plVar11 & 0xfffffffffffffff8;
-    plVar12 = plVar11;
-    if (0xfff < uVar9) {
-      plVar12 = (longlong *)plVar11[-1];
-      uVar9 = uVar9 + 0x27;
-      if (0x1f < (ulonglong)((longlong)plVar11 + (-8 - (longlong)plVar12))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)plVar7 & 0xfffffffffffffff8;
+    ptr = plVar7;
+    if (0xfff < size) {
+      ptr = (longlong *)plVar7[-1];
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)plVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar12,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(User ***)this = ppUVar6;
-  *(User ***)&this->field_0x8 = ppUVar6 + uVar1;
-  *(User ***)&this->field_0x10 = ppUVar6 + uVar15;
-  return (User **)(*(longlong *)this + lVar10 * 8);
+  *(User ***)this = _Dest;
+  *(User ***)&this->field_0x8 = _Dest + uVar1;
+  *(User ***)&this->field_0x10 = _Dest + _Count;
+  return (User **)(*(longlong *)this + lVar6 * 8);
 }
 
 
@@ -5459,7 +5451,7 @@ UserAndControllerPair ** __thiscall
 std::vector<UserAndControllerPair_^,std::allocator<UserAndControllerPair_^>_>::
 _Emplace_reallocate<UserAndControllerPair___&>
           (vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *this,
-          UserAndControllerPair **param_1,UserAndControllerPair **param_2)
+          UserAndControllerPair **_Whereptr,UserAndControllerPair **<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -5467,19 +5459,19 @@ _Emplace_reallocate<UserAndControllerPair___&>
   UserAndControllerPair *pUVar3;
   longlong lVar4;
   ulonglong uVar5;
-  UserAndControllerPair **ppUVar6;
-  UserAndControllerPair **ppUVar7;
-  UserAndControllerPair **ppUVar8;
-  ulong64 uVar9;
-  longlong lVar10;
-  longlong *plVar11;
-  longlong *plVar12;
-  ulonglong uVar13;
-  UserAndControllerPair **ppUVar14;
-  ulonglong uVar15;
+  UserAndControllerPair **_Dest;
+  UserAndControllerPair **_First;
+  UserAndControllerPair **_Last;
+  ulong64 size;
+  longlong lVar6;
+  longlong *plVar7;
+  longlong *ptr;
+  ulonglong uVar8;
+  UserAndControllerPair **_Dest_00;
+  ulonglong _Count;
   
   lVar2 = *(longlong *)this;
-  lVar10 = (longlong)param_1 - lVar2 >> 3;
+  lVar6 = (longlong)_Whereptr - lVar2 >> 3;
   lVar4 = *(longlong *)&this->field_0x8 - lVar2 >> 3;
   if (lVar4 == 0x1fffffffffffffff) {
                     /* WARNING: Subroutine does not return */
@@ -5487,64 +5479,64 @@ _Emplace_reallocate<UserAndControllerPair___&>
   }
   uVar1 = lVar4 + 1;
   uVar5 = *(longlong *)&this->field_0x10 - lVar2 >> 3;
-  uVar15 = uVar1;
+  _Count = uVar1;
   if ((uVar5 <= 0x1fffffffffffffff - (uVar5 >> 1)) &&
-     (uVar15 = (uVar5 >> 1) + uVar5, uVar15 < uVar1)) {
-    uVar15 = uVar1;
+     (_Count = (uVar5 >> 1) + uVar5, _Count < uVar1)) {
+    _Count = uVar1;
   }
-  ppUVar6 = allocator<UserAndControllerPair_^>::allocate
-                      ((allocator<UserAndControllerPair__> *)this,uVar15);
-  pUVar3 = *param_2;
+  _Dest = allocator<UserAndControllerPair_^>::allocate
+                    ((allocator<UserAndControllerPair__> *)this,_Count);
+  pUVar3 = *<_Val_0>;
   if (pUVar3 != (UserAndControllerPair *)0x0) {
     (**(code **)(pUVar3->_padding_ + 8))(pUVar3);
   }
-  ppUVar6[lVar10] = pUVar3;
-  ppUVar8 = *(UserAndControllerPair ***)&this->field_0x8;
-  ppUVar7 = *(UserAndControllerPair ***)this;
-  ppUVar14 = ppUVar6;
-  if (param_1 != ppUVar8) {
+  _Dest[lVar6] = pUVar3;
+  _Last = *(UserAndControllerPair ***)&this->field_0x8;
+  _First = *(UserAndControllerPair ***)this;
+  _Dest_00 = _Dest;
+  if (_Whereptr != _Last) {
     _Uninitialized_move<UserAndControllerPair___*,UserAndControllerPair___*,std::allocator<UserAndControllerPair__>_>
-              (*(UserAndControllerPair ***)this,param_1,ppUVar6,
+              (*(UserAndControllerPair ***)this,_Whereptr,_Dest,
                (allocator<UserAndControllerPair__> *)this);
-    ppUVar8 = *(UserAndControllerPair ***)&this->field_0x8;
-    ppUVar14 = ppUVar6 + lVar10 + 1;
-    ppUVar7 = param_1;
+    _Last = *(UserAndControllerPair ***)&this->field_0x8;
+    _Dest_00 = _Dest + lVar6 + 1;
+    _First = _Whereptr;
   }
   _Uninitialized_move<UserAndControllerPair___*,UserAndControllerPair___*,std::allocator<UserAndControllerPair__>_>
-            (ppUVar7,ppUVar8,ppUVar14,(allocator<UserAndControllerPair__> *)this);
-  plVar11 = *(longlong **)this;
-  if (plVar11 != (longlong *)0x0) {
-    uVar13 = 0;
-    uVar5 = (*(longlong *)&this->field_0x8 - (longlong)plVar11) + 7U >> 3;
-    if (*(longlong **)&this->field_0x8 < plVar11) {
-      uVar5 = uVar13;
+            (_First,_Last,_Dest_00,(allocator<UserAndControllerPair__> *)this);
+  plVar7 = *(longlong **)this;
+  if (plVar7 != (longlong *)0x0) {
+    uVar8 = 0;
+    uVar5 = (*(longlong *)&this->field_0x8 - (longlong)plVar7) + 7U >> 3;
+    if (*(longlong **)&this->field_0x8 < plVar7) {
+      uVar5 = uVar8;
     }
     if (uVar5 != 0) {
       do {
-        if ((longlong *)*plVar11 != (longlong *)0x0) {
-          (**(code **)(*(longlong *)*plVar11 + 0x10))();
+        if ((longlong *)*plVar7 != (longlong *)0x0) {
+          (**(code **)(*(longlong *)*plVar7 + 0x10))();
         }
-        plVar11 = plVar11 + 1;
-        uVar13 = uVar13 + 1;
-      } while (uVar13 != uVar5);
-      plVar11 = *(longlong **)this;
+        plVar7 = plVar7 + 1;
+        uVar8 = uVar8 + 1;
+      } while (uVar8 != uVar5);
+      plVar7 = *(longlong **)this;
     }
-    uVar9 = *(longlong *)&this->field_0x10 - (longlong)plVar11 & 0xfffffffffffffff8;
-    plVar12 = plVar11;
-    if (0xfff < uVar9) {
-      plVar12 = (longlong *)plVar11[-1];
-      uVar9 = uVar9 + 0x27;
-      if (0x1f < (ulonglong)((longlong)plVar11 + (-8 - (longlong)plVar12))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)plVar7 & 0xfffffffffffffff8;
+    ptr = plVar7;
+    if (0xfff < size) {
+      ptr = (longlong *)plVar7[-1];
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)plVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar12,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(UserAndControllerPair ***)this = ppUVar6;
-  *(UserAndControllerPair ***)&this->field_0x8 = ppUVar6 + uVar1;
-  *(UserAndControllerPair ***)&this->field_0x10 = ppUVar6 + uVar15;
-  return (UserAndControllerPair **)(*(longlong *)this + lVar10 * 8);
+  *(UserAndControllerPair ***)this = _Dest;
+  *(UserAndControllerPair ***)&this->field_0x8 = _Dest + uVar1;
+  *(UserAndControllerPair ***)&this->field_0x10 = _Dest + _Count;
+  return (UserAndControllerPair **)(*(longlong *)this + lVar6 * 8);
 }
 
 
@@ -5552,23 +5544,23 @@ _Emplace_reallocate<UserAndControllerPair___&>
 
 void __thiscall
 std::allocator<Windows::Xbox::System::User_^>::deallocate
-          (allocator<Windows::Xbox::System::User__> *this,User **param_1,ulong64 param_2)
+          (allocator<Windows::Xbox::System::User__> *this,User **_Ptr,ulong64 _Count)
 
 {
-  User *pUVar1;
-  ulonglong uVar2;
+  User *ptr;
+  ulonglong size;
   
-  uVar2 = param_2 * 8;
-  pUVar1 = (User *)param_1;
-  if (0xfff < uVar2) {
-    pUVar1 = param_1[-1];
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pUVar1))) {
+  size = _Count * 8;
+  ptr = (User *)_Ptr;
+  if (0xfff < size) {
+    ptr = _Ptr[-1];
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pUVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -5577,23 +5569,23 @@ std::allocator<Windows::Xbox::System::User_^>::deallocate
 
 void __thiscall
 std::allocator<UserAndControllerPair_^>::deallocate
-          (allocator<UserAndControllerPair__> *this,UserAndControllerPair **param_1,ulong64 param_2)
+          (allocator<UserAndControllerPair__> *this,UserAndControllerPair **_Ptr,ulong64 _Count)
 
 {
-  UserAndControllerPair *pUVar1;
-  ulonglong uVar2;
+  UserAndControllerPair *ptr;
+  ulonglong size;
   
-  uVar2 = param_2 * 8;
-  pUVar1 = (UserAndControllerPair *)param_1;
-  if (0xfff < uVar2) {
-    pUVar1 = param_1[-1];
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pUVar1))) {
+  size = _Count * 8;
+  ptr = (UserAndControllerPair *)_Ptr;
+  if (0xfff < size) {
+    ptr = _Ptr[-1];
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pUVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -5602,36 +5594,36 @@ std::allocator<UserAndControllerPair_^>::deallocate
 
 User ** __thiscall
 std::allocator<Windows::Xbox::System::User_^>::allocate
-          (allocator<Windows::Xbox::System::User__> *this,ulong64 param_1)
+          (allocator<Windows::Xbox::System::User__> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  User *pUVar2;
-  User **ppUVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  User *pUVar1;
+  User **ppUVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 8;
-  if (param_1 < 0x2000000000000000) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        ppUVar3 = ::operator_new(uVar1);
-        return ppUVar3;
+  size = _Count * 8;
+  if (_Count < 0x2000000000000000) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        ppUVar2 = ::operator_new(size);
+        return ppUVar2;
       }
       return (User **)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pUVar2 = ::operator_new(uVar4);
-  if (pUVar2 != (User *)0x0) {
-    ppUVar3 = (User **)((ulonglong)&pUVar2[2].field_0x7 & 0xffffffffffffffe0);
-    ppUVar3[-1] = pUVar2;
-    return ppUVar3;
+  pUVar1 = ::operator_new(size_00);
+  if (pUVar1 != (User *)0x0) {
+    ppUVar2 = (User **)((ulonglong)&pUVar1[2].field_0x7 & 0xffffffffffffffe0);
+    ppUVar2[-1] = pUVar1;
+    return ppUVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -5642,37 +5634,37 @@ std::allocator<Windows::Xbox::System::User_^>::allocate
 
 UserAndControllerPair ** __thiscall
 std::allocator<UserAndControllerPair_^>::allocate
-          (allocator<UserAndControllerPair__> *this,ulong64 param_1)
+          (allocator<UserAndControllerPair__> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  UserAndControllerPair *pUVar2;
-  UserAndControllerPair **ppUVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  UserAndControllerPair *pUVar1;
+  UserAndControllerPair **ppUVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 8;
-  if (param_1 < 0x2000000000000000) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        ppUVar3 = ::operator_new(uVar1);
-        return ppUVar3;
+  size = _Count * 8;
+  if (_Count < 0x2000000000000000) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        ppUVar2 = ::operator_new(size);
+        return ppUVar2;
       }
       return (UserAndControllerPair **)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pUVar2 = ::operator_new(uVar4);
-  if (pUVar2 != (UserAndControllerPair *)0x0) {
-    ppUVar3 = (UserAndControllerPair **)
-              ((ulonglong)((longlong)&pUVar2->_padding_ + 7U) & 0xffffffffffffffe0);
-    ppUVar3[-1] = pUVar2;
-    return ppUVar3;
+  pUVar1 = ::operator_new(size_00);
+  if (pUVar1 != (UserAndControllerPair *)0x0) {
+    ppUVar2 = (UserAndControllerPair **)
+              ((ulonglong)((longlong)&pUVar1->_padding_ + 7U) & 0xffffffffffffffe0);
+    ppUVar2[-1] = pUVar1;
+    return ppUVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -5769,9 +5761,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>,std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>_>
           (shared_ptr<std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>_>
-           *param_1,
+           *__formal,
           vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -5784,9 +5776,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<std::vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_>,std::vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_>_>
           (shared_ptr<std::vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_>_>
-           *param_1,
-          vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *param_2,
-          integral_constant<bool,0> param_3)
+           *__formal,
+          vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -5799,9 +5791,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>,std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>_>
           (shared_ptr<std::vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>_>
-           *param_1,
-          vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-          *param_2)
+           *_This,vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
+                  *_Ptr)
 
 {
   return;
@@ -5814,8 +5805,7 @@ void __cdecl
 std::
 _Enable_shared_from_this<std::vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_>,std::vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_>_>
           (shared_ptr<std::vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_>_>
-           *param_1,
-          vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *param_2)
+           *_This,vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *_Ptr)
 
 {
   return;
@@ -5927,15 +5917,15 @@ std::_Ref_count_obj<std::vector<UserAndControllerPair_^,std::allocator<UserAndCo
 {
   ulonglong uVar1;
   longlong *plVar2;
-  longlong *plVar3;
-  ulonglong uVar4;
+  longlong *ptr;
+  ulonglong uVar3;
   
   plVar2 = *(longlong **)&this->_Storage;
   if (plVar2 != (longlong *)0x0) {
-    uVar4 = 0;
+    uVar3 = 0;
     uVar1 = (*(longlong *)((longlong)&this->_Storage + 8) - (longlong)plVar2) + 7U >> 3;
     if (*(longlong **)((longlong)&this->_Storage + 8) < plVar2) {
-      uVar1 = uVar4;
+      uVar1 = uVar3;
     }
     if (uVar1 != 0) {
       do {
@@ -5943,21 +5933,21 @@ std::_Ref_count_obj<std::vector<UserAndControllerPair_^,std::allocator<UserAndCo
           (**(code **)(*(longlong *)*plVar2 + 0x10))();
         }
         plVar2 = plVar2 + 1;
-        uVar4 = uVar4 + 1;
-      } while (uVar4 != uVar1);
+        uVar3 = uVar3 + 1;
+      } while (uVar3 != uVar1);
       plVar2 = *(longlong **)&this->_Storage;
     }
     uVar1 = (*(longlong *)((longlong)&this->_Storage + 0x10) - (longlong)plVar2 >> 3) * 8;
-    plVar3 = plVar2;
+    ptr = plVar2;
     if (0xfff < uVar1) {
       uVar1 = uVar1 + 0x27;
-      plVar3 = (longlong *)plVar2[-1];
-      if (0x1f < (ulonglong)((longlong)plVar2 + (-8 - (longlong)plVar3))) {
+      ptr = (longlong *)plVar2[-1];
+      if (0x1f < (ulonglong)((longlong)plVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar3,uVar1);
+    ::operator_delete(ptr,uVar1);
     (this->_Storage)._Val = 0.0;
     *(undefined8 *)((longlong)&this->_Storage + 8) = 0;
     *(undefined8 *)((longlong)&this->_Storage + 0x10) = 0;
@@ -6011,7 +6001,7 @@ User ** __thiscall
 std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::
 _Ucopy<Windows::Xbox::System::User___*>
           (vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-           *this,User **param_1,User **param_2,User **param_3)
+           *this,User **_First,User **_Last,User **_Dest)
 
 {
   User *pUVar1;
@@ -6019,23 +6009,23 @@ _Ucopy<Windows::Xbox::System::User___*>
   ulonglong uVar3;
   
   uVar2 = 0;
-  uVar3 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar3 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar3 = uVar2;
   }
   if (uVar3 != 0) {
     do {
-      pUVar1 = *param_1;
+      pUVar1 = *_First;
       if (pUVar1 != (User *)0x0) {
         (**(code **)(*(longlong *)pUVar1 + 8))(pUVar1);
       }
-      *param_3 = pUVar1;
-      param_3 = param_3 + 1;
-      param_1 = param_1 + 1;
+      *_Dest = pUVar1;
+      _Dest = _Dest + 1;
+      _First = _First + 1;
       uVar2 = uVar2 + 1;
     } while (uVar2 != uVar3);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -6045,8 +6035,8 @@ UserAndControllerPair ** __thiscall
 std::vector<UserAndControllerPair_^,std::allocator<UserAndControllerPair_^>_>::
 _Ucopy<UserAndControllerPair___*>
           (vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *this,
-          UserAndControllerPair **param_1,UserAndControllerPair **param_2,
-          UserAndControllerPair **param_3)
+          UserAndControllerPair **_First,UserAndControllerPair **_Last,UserAndControllerPair **_Dest
+          )
 
 {
   UserAndControllerPair *pUVar1;
@@ -6054,23 +6044,23 @@ _Ucopy<UserAndControllerPair___*>
   ulonglong uVar3;
   
   uVar2 = 0;
-  uVar3 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar3 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar3 = uVar2;
   }
   if (uVar3 != 0) {
     do {
-      pUVar1 = *param_1;
+      pUVar1 = *_First;
       if (pUVar1 != (UserAndControllerPair *)0x0) {
         (**(code **)(pUVar1->_padding_ + 8))(pUVar1);
       }
-      *param_3 = pUVar1;
-      param_3 = param_3 + 1;
-      param_1 = param_1 + 1;
+      *_Dest = pUVar1;
+      _Dest = _Dest + 1;
+      _First = _First + 1;
       uVar2 = uVar2 + 1;
     } while (uVar2 != uVar3);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -6079,23 +6069,23 @@ _Ucopy<UserAndControllerPair___*>
 void __thiscall
 std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::_Destroy
           (vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-           *this,User **param_1,User **param_2)
+           *this,User **_First,User **_Last)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
   uVar2 = 0;
-  uVar1 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar1 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar1 = uVar2;
   }
   if (uVar1 != 0) {
     do {
-      if (*param_1 != (User *)0x0) {
-        (**(code **)(*(longlong *)*param_1 + 0x10))();
+      if (*_First != (User *)0x0) {
+        (**(code **)(*(longlong *)*_First + 0x10))();
       }
-      param_1 = param_1 + 1;
+      _First = _First + 1;
       uVar2 = uVar2 + 1;
     } while (uVar2 != uVar1);
   }
@@ -6108,23 +6098,23 @@ std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::
 void __thiscall
 std::vector<UserAndControllerPair_^,std::allocator<UserAndControllerPair_^>_>::_Destroy
           (vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *this,
-          UserAndControllerPair **param_1,UserAndControllerPair **param_2)
+          UserAndControllerPair **_First,UserAndControllerPair **_Last)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
   uVar2 = 0;
-  uVar1 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar1 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar1 = uVar2;
   }
   if (uVar1 != 0) {
     do {
-      if (*param_1 != (UserAndControllerPair *)0x0) {
-        (**(code **)((*param_1)->_padding_ + 0x10))();
+      if (*_First != (UserAndControllerPair *)0x0) {
+        (**(code **)((*_First)->_padding_ + 0x10))();
       }
-      param_1 = param_1 + 1;
+      _First = _First + 1;
       uVar2 = uVar2 + 1;
     } while (uVar2 != uVar1);
   }
@@ -6160,8 +6150,8 @@ std::vector<UserAndControllerPair_^,std::allocator<UserAndControllerPair_^>_>::_
 ArrayReference<Windows::Xbox::System::User__,1> * __thiscall
 Platform::ArrayReference<Windows::Xbox::System::User_^,1>::
 ArrayReference<Windows::Xbox::System::User__,1>
-          (ArrayReference<Windows::Xbox::System::User__,1> *this,User **param_1,uint param_2,
-          bool param_3)
+          (ArrayReference<Windows::Xbox::System::User__,1> *this,User **__dataArg,uint __sizeArg,
+          bool __needsInitArg)
 
 {
   code *pcVar1;
@@ -6206,18 +6196,18 @@ ArrayReference<Windows::Xbox::System::User__,1>
   *(undefined ***)(this->__data + 0x78) =
        &Array<Windows::Xbox::System::User_^___ptr64,1>::
         _vftable__for__Platform__Object_s__Platform__Details__IWeakReferenceSource__;
-  if (param_3) {
-    if (0x1fffffff < param_2) {
+  if (__needsInitArg) {
+    if (0x1fffffff < __sizeArg) {
       __abi_WinRTraiseInvalidArgumentException();
       pcVar1 = (code *)swi(3);
       pAVar2 = (ArrayReference<Windows::Xbox::System::User__,1> *)(*pcVar1)();
       return pAVar2;
     }
-    memset(param_1,0,(ulonglong)param_2 << 3);
+    memset(__dataArg,0,(ulonglong)__sizeArg << 3);
   }
   if ((*(int *)(this->__data + 0x48) == 0) && (*(longlong *)(this->__data + 0x50) == 0)) {
-    *(uint *)(this->__data + 0x48) = param_2;
-    *(User ***)(this->__data + 0x50) = param_1;
+    *(uint *)(this->__data + 0x48) = __sizeArg;
+    *(User ***)(this->__data + 0x50) = __dataArg;
     this->__data[0x4c] = '\x01';
     return this;
   }
@@ -6232,8 +6222,8 @@ ArrayReference<Windows::Xbox::System::User__,1>
 
 ArrayReference<UserAndControllerPair__,1> * __thiscall
 Platform::ArrayReference<UserAndControllerPair_^,1>::ArrayReference<UserAndControllerPair__,1>
-          (ArrayReference<UserAndControllerPair__,1> *this,UserAndControllerPair **param_1,
-          uint param_2,bool param_3)
+          (ArrayReference<UserAndControllerPair__,1> *this,UserAndControllerPair **__dataArg,
+          uint __sizeArg,bool __needsInitArg)
 
 {
   code *pcVar1;
@@ -6277,18 +6267,18 @@ Platform::ArrayReference<UserAndControllerPair_^,1>::ArrayReference<UserAndContr
   *(undefined ***)(this->__data + 0x78) =
        &Array<UserAndControllerPair_^___ptr64,1>::
         _vftable__for__Platform__Object_s__Platform__Details__IWeakReferenceSource__;
-  if (param_3) {
-    if (0x1fffffff < param_2) {
+  if (__needsInitArg) {
+    if (0x1fffffff < __sizeArg) {
       __abi_WinRTraiseInvalidArgumentException();
       pcVar1 = (code *)swi(3);
       pAVar2 = (ArrayReference<UserAndControllerPair__,1> *)(*pcVar1)();
       return pAVar2;
     }
-    memset(param_1,0,(ulonglong)param_2 << 3);
+    memset(__dataArg,0,(ulonglong)__sizeArg << 3);
   }
   if ((*(int *)(this->__data + 0x48) == 0) && (*(longlong *)(this->__data + 0x50) == 0)) {
-    *(uint *)(this->__data + 0x48) = param_2;
-    *(UserAndControllerPair ***)(this->__data + 0x50) = param_1;
+    *(uint *)(this->__data + 0x48) = __sizeArg;
+    *(UserAndControllerPair ***)(this->__data + 0x50) = __dataArg;
     this->__data[0x4c] = '\x01';
     return this;
   }
@@ -6305,7 +6295,7 @@ Platform::ArrayReference<UserAndControllerPair_^,1>::ArrayReference<UserAndContr
 WriteOnlyArray<Windows::Xbox::System::User__,1> * __thiscall
 Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::
 WriteOnlyArray<Windows::Xbox::System::User__,1>
-          (WriteOnlyArray<Windows::Xbox::System::User__,1> *this,User **param_1,uint param_2)
+          (WriteOnlyArray<Windows::Xbox::System::User__,1> *this,User **__dataArg,uint __sizeArg)
 
 {
   User **ppUVar1;
@@ -6337,10 +6327,10 @@ WriteOnlyArray<Windows::Xbox::System::User__,1>
   this->__size = 0;
   this->__fastpassflag = false;
   this->__data = (User **)0x0;
-  if (param_2 != 0) {
-    ppUVar1 = AllocateAndCopyElements(param_1,param_2);
+  if (__sizeArg != 0) {
+    ppUVar1 = AllocateAndCopyElements(__dataArg,__sizeArg);
     this->__data = ppUVar1;
-    this->__size = param_2;
+    this->__size = __sizeArg;
   }
   return this;
 }
@@ -6351,8 +6341,8 @@ WriteOnlyArray<Windows::Xbox::System::User__,1>
 
 WriteOnlyArray<UserAndControllerPair__,1> * __thiscall
 Platform::WriteOnlyArray<UserAndControllerPair_^,1>::WriteOnlyArray<UserAndControllerPair__,1>
-          (WriteOnlyArray<UserAndControllerPair__,1> *this,UserAndControllerPair **param_1,
-          uint param_2)
+          (WriteOnlyArray<UserAndControllerPair__,1> *this,UserAndControllerPair **__dataArg,
+          uint __sizeArg)
 
 {
   UserAndControllerPair **ppUVar1;
@@ -6383,10 +6373,10 @@ Platform::WriteOnlyArray<UserAndControllerPair_^,1>::WriteOnlyArray<UserAndContr
   this->__size = 0;
   this->__fastpassflag = false;
   this->__data = (UserAndControllerPair **)0x0;
-  if (param_2 != 0) {
-    ppUVar1 = AllocateAndCopyElements(param_1,param_2);
+  if (__sizeArg != 0) {
+    ppUVar1 = AllocateAndCopyElements(__dataArg,__sizeArg);
     this->__data = ppUVar1;
-    this->__size = param_2;
+    this->__size = __sizeArg;
   }
   return this;
 }
@@ -6461,7 +6451,7 @@ Platform::WriteOnlyArray<UserAndControllerPair_^,1>::~WriteOnlyArray<UserAndCont
 
 User ** __cdecl
 Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::AllocateAndCopyElements
-          (User **param_1,uint param_2)
+          (User **__srcArg,uint __countArg)
 
 {
   User *pUVar1;
@@ -6471,12 +6461,12 @@ Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::AllocateAndCopyElemen
   User **ppUVar5;
   ulonglong uVar6;
   
-  uVar6 = (ulonglong)param_2;
-  if (param_2 == 0) {
+  uVar6 = (ulonglong)__countArg;
+  if (__countArg == 0) {
     ppUVar3 = (User **)0x0;
   }
   else {
-    if (0x1fffffff < param_2) {
+    if (0x1fffffff < __countArg) {
       __abi_WinRTraiseInvalidCastException();
       pcVar2 = (code *)swi(3);
       ppUVar3 = (User **)(*pcVar2)();
@@ -6490,10 +6480,10 @@ Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::AllocateAndCopyElemen
       return ppUVar3;
     }
     memset(ppUVar3,0,uVar6 * 8);
-    if (param_2 != 0) {
+    if (__countArg != 0) {
       ppUVar5 = ppUVar3;
       do {
-        pUVar1 = *(User **)(((longlong)param_1 - (longlong)ppUVar3) + (longlong)ppUVar5);
+        pUVar1 = *(User **)(((longlong)__srcArg - (longlong)ppUVar3) + (longlong)ppUVar5);
         pUVar4 = *ppUVar5;
         if (pUVar1 != pUVar4) {
           if (pUVar1 != (User *)0x0) {
@@ -6518,7 +6508,7 @@ Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::AllocateAndCopyElemen
 
 UserAndControllerPair ** __cdecl
 Platform::WriteOnlyArray<UserAndControllerPair_^,1>::AllocateAndCopyElements
-          (UserAndControllerPair **param_1,uint param_2)
+          (UserAndControllerPair **__srcArg,uint __countArg)
 
 {
   UserAndControllerPair *pUVar1;
@@ -6528,12 +6518,12 @@ Platform::WriteOnlyArray<UserAndControllerPair_^,1>::AllocateAndCopyElements
   UserAndControllerPair **ppUVar5;
   ulonglong uVar6;
   
-  uVar6 = (ulonglong)param_2;
-  if (param_2 == 0) {
+  uVar6 = (ulonglong)__countArg;
+  if (__countArg == 0) {
     ppUVar3 = (UserAndControllerPair **)0x0;
   }
   else {
-    if (0x1fffffff < param_2) {
+    if (0x1fffffff < __countArg) {
       __abi_WinRTraiseInvalidCastException();
       pcVar2 = (code *)swi(3);
       ppUVar3 = (UserAndControllerPair **)(*pcVar2)();
@@ -6547,11 +6537,11 @@ Platform::WriteOnlyArray<UserAndControllerPair_^,1>::AllocateAndCopyElements
       return ppUVar3;
     }
     memset(ppUVar3,0,uVar6 * 8);
-    if (param_2 != 0) {
+    if (__countArg != 0) {
       ppUVar5 = ppUVar3;
       do {
         pUVar1 = *(UserAndControllerPair **)
-                  (((longlong)param_1 - (longlong)ppUVar3) + (longlong)ppUVar5);
+                  (((longlong)__srcArg - (longlong)ppUVar3) + (longlong)ppUVar5);
         pUVar4 = *ppUVar5;
         if (pUVar1 != pUVar4) {
           if (pUVar1 != (UserAndControllerPair *)0x0) {
@@ -6576,13 +6566,14 @@ Platform::WriteOnlyArray<UserAndControllerPair_^,1>::AllocateAndCopyElements
 
 Array<Windows::Xbox::System::User__,1> * __thiscall
 Platform::Array<Windows::Xbox::System::User_^,1>::Array<Windows::Xbox::System::User__,1>
-          (Array<Windows::Xbox::System::User__,1> *this,User **param_1,uint param_2)
+          (Array<Windows::Xbox::System::User__,1> *this,User **__dataArg,uint __sizeArg)
 
 {
   void *pvVar1;
   
   WriteOnlyArray<Windows::Xbox::System::User_^,1>::WriteOnlyArray<Windows::Xbox::System::User__,1>
-            ((WriteOnlyArray<Windows::Xbox::System::User__,1> *)&this->_padding_,param_1,param_2);
+            ((WriteOnlyArray<Windows::Xbox::System::User__,1> *)&this->_padding_,__dataArg,__sizeArg
+            );
   this->_padding_ =
        (longlong)
        &Array<Windows::Xbox::System::User_^___ptr64,1>::
@@ -6642,13 +6633,13 @@ Platform::Array<Windows::Xbox::System::User_^,1>::Array<Windows::Xbox::System::U
 
 Array<UserAndControllerPair__,1> * __thiscall
 Platform::Array<UserAndControllerPair_^,1>::Array<UserAndControllerPair__,1>
-          (Array<UserAndControllerPair__,1> *this,UserAndControllerPair **param_1,uint param_2)
+          (Array<UserAndControllerPair__,1> *this,UserAndControllerPair **__dataArg,uint __sizeArg)
 
 {
   void *pvVar1;
   
   WriteOnlyArray<UserAndControllerPair_^,1>::WriteOnlyArray<UserAndControllerPair__,1>
-            ((WriteOnlyArray<UserAndControllerPair__,1> *)&this->_padding_,param_1,param_2);
+            ((WriteOnlyArray<UserAndControllerPair__,1> *)&this->_padding_,__dataArg,__sizeArg);
   this->_padding_ =
        (longlong)
        &Array<UserAndControllerPair_^___ptr64,1>::
@@ -6751,7 +6742,7 @@ get(void *this)
 
 User ** __cdecl
 std::_Copy_unchecked<Windows::Xbox::System::User___*,Windows::Xbox::System::User___*>
-          (User **param_1,User **param_2,User **param_3)
+          (User **_First,User **_Last,User **_Dest)
 
 {
   User *pUVar1;
@@ -6761,30 +6752,30 @@ std::_Copy_unchecked<Windows::Xbox::System::User___*,Windows::Xbox::System::User
   longlong lVar5;
   
   uVar4 = 0;
-  uVar3 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar3 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar3 = uVar4;
   }
   if (uVar3 != 0) {
-    lVar5 = (longlong)param_1 - (longlong)param_3;
+    lVar5 = (longlong)_First - (longlong)_Dest;
     do {
-      pUVar1 = *(User **)(lVar5 + (longlong)param_3);
-      pUVar2 = *param_3;
+      pUVar1 = *(User **)(lVar5 + (longlong)_Dest);
+      pUVar2 = *_Dest;
       if (pUVar1 != pUVar2) {
         if (pUVar1 != (User *)0x0) {
           (**(code **)(*(longlong *)pUVar1 + 8))(pUVar1);
-          pUVar2 = *param_3;
+          pUVar2 = *_Dest;
         }
         if (pUVar2 != (User *)0x0) {
           (**(code **)(*(longlong *)pUVar2 + 0x10))();
         }
-        *param_3 = pUVar1;
+        *_Dest = pUVar1;
       }
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       uVar4 = uVar4 + 1;
     } while (uVar4 != uVar3);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -6792,8 +6783,8 @@ std::_Copy_unchecked<Windows::Xbox::System::User___*,Windows::Xbox::System::User
 
 UserAndControllerPair ** __cdecl
 std::_Copy_unchecked<UserAndControllerPair___*,UserAndControllerPair___*>
-          (UserAndControllerPair **param_1,UserAndControllerPair **param_2,
-          UserAndControllerPair **param_3)
+          (UserAndControllerPair **_First,UserAndControllerPair **_Last,
+          UserAndControllerPair **_Dest)
 
 {
   UserAndControllerPair *pUVar1;
@@ -6803,30 +6794,30 @@ std::_Copy_unchecked<UserAndControllerPair___*,UserAndControllerPair___*>
   longlong lVar5;
   
   uVar4 = 0;
-  uVar3 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar3 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar3 = uVar4;
   }
   if (uVar3 != 0) {
-    lVar5 = (longlong)param_1 - (longlong)param_3;
+    lVar5 = (longlong)_First - (longlong)_Dest;
     do {
-      pUVar1 = *(UserAndControllerPair **)(lVar5 + (longlong)param_3);
-      pUVar2 = *param_3;
+      pUVar1 = *(UserAndControllerPair **)(lVar5 + (longlong)_Dest);
+      pUVar2 = *_Dest;
       if (pUVar1 != pUVar2) {
         if (pUVar1 != (UserAndControllerPair *)0x0) {
           (**(code **)(pUVar1->_padding_ + 8))(pUVar1);
-          pUVar2 = *param_3;
+          pUVar2 = *_Dest;
         }
         if (pUVar2 != (UserAndControllerPair *)0x0) {
           (**(code **)(pUVar2->_padding_ + 0x10))();
         }
-        *param_3 = pUVar1;
+        *_Dest = pUVar1;
       }
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       uVar4 = uVar4 + 1;
     } while (uVar4 != uVar3);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -6835,14 +6826,14 @@ std::_Copy_unchecked<UserAndControllerPair___*,UserAndControllerPair___*>
 void __thiscall
 Platform::EventSource::
 DoInvokeVoid<Windows::Foundation::Collections::VectorChangedEventHandler<Windows::Xbox::System::User__>,<lambda_851cae47c162060e6df7c2fcdbb52a89>_>
-          (EventSource *this,PSRWLOCK param_1,longlong *param_3)
+          (EventSource *this,PSRWLOCK __lockArg,longlong *param_3)
 
 {
   uint uVar1;
-  int iVar2;
+  int __hrArg;
+  longlong *plVar2;
   longlong *plVar3;
-  longlong *plVar4;
-  uint uVar5;
+  uint uVar4;
   __int64 local_80;
   longlong *local_78;
   longlong *local_70;
@@ -6850,43 +6841,43 @@ DoInvokeVoid<Windows::Foundation::Collections::VectorChangedEventHandler<Windows
   EventLock local_50;
   
   local_60 = 0xfffffffffffffffe;
-  uVar5 = 0;
+  uVar4 = 0;
   local_78 = (longlong *)0x0;
   local_50.__targetsLock = (void *)0x0;
   local_50.__addRemoveLock = (void *)0x0;
-  __Platform_AcquireSRWLockShared(param_1);
-  plVar3 = Platform::Details::EventSourceGetTargetArray(this->__targets,&local_50);
-  __Platform_ReleaseSRWLockShared(param_1);
-  local_78 = plVar3;
-  if (plVar3 != (longlong *)0x0) {
-    uVar1 = Platform::Details::EventSourceGetTargetArraySize(plVar3);
-    for (; uVar5 < uVar1; uVar5 = uVar5 + 1) {
+  __Platform_AcquireSRWLockShared(__lockArg);
+  plVar2 = Platform::Details::EventSourceGetTargetArray(this->__targets,&local_50);
+  __Platform_ReleaseSRWLockShared(__lockArg);
+  local_78 = plVar2;
+  if (plVar2 != (longlong *)0x0) {
+    uVar1 = Platform::Details::EventSourceGetTargetArraySize(plVar2);
+    for (; uVar4 < uVar1; uVar4 = uVar4 + 1) {
       local_80 = 0;
       local_70 = (longlong *)0x0;
-      plVar4 = Platform::Details::EventSourceGetTargetArrayEvent
-                         (plVar3,uVar5,
+      plVar3 = Platform::Details::EventSourceGetTargetArrayEvent
+                         (plVar2,uVar4,
                           &
                           __uuidof__AV__VectorChangedEventHandler_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows__
                           ,&local_80);
-      local_70 = plVar4;
-      if ((undefined **)*plVar4 ==
+      local_70 = plVar3;
+      if ((undefined **)*plVar3 ==
           &Windows::Foundation::Collections::
            VectorChangedEventHandler<Windows::Xbox::System::User_^___ptr64>::
            _vftable__for____abi_IUnknown__) {
-        (**(code **)(*(longlong *)plVar4[0x25] + 8))();
+        (**(code **)(*(longlong *)plVar3[0x25] + 8))();
       }
       else {
-        iVar2 = (*(code *)((undefined **)*plVar4)[3])(plVar4,*param_3,param_3[1]);
-        if (iVar2 < 0) {
+        __hrArg = (*(code *)((undefined **)*plVar3)[3])(plVar3,*param_3,param_3[1]);
+        if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar2);
+          __abi_WinRTraiseException(__hrArg);
         }
       }
-      (**(code **)(*plVar4 + 0x10))(plVar4);
+      (**(code **)(*plVar3 + 0x10))(plVar3);
     }
   }
-  if (plVar3 != (longlong *)0x0) {
-    (**(code **)(*plVar3 + 0x10))(plVar3);
+  if (plVar2 != (longlong *)0x0) {
+    (**(code **)(*plVar2 + 0x10))(plVar2);
   }
   if ((longlong *)param_3[1] != (longlong *)0x0) {
     (**(code **)(*(longlong *)param_3[1] + 0x10))();
@@ -6903,14 +6894,14 @@ DoInvokeVoid<Windows::Foundation::Collections::VectorChangedEventHandler<Windows
 void __thiscall
 Platform::EventSource::
 DoInvokeVoid<Windows::Foundation::Collections::VectorChangedEventHandler<UserAndControllerPair__>,<lambda_15b235a29bddf3c7c25f136ce6f6d336>_>
-          (EventSource *this,PSRWLOCK param_1,longlong *param_3)
+          (EventSource *this,PSRWLOCK __lockArg,longlong *param_3)
 
 {
   uint uVar1;
-  int iVar2;
+  int __hrArg;
+  longlong *plVar2;
   longlong *plVar3;
-  longlong *plVar4;
-  uint uVar5;
+  uint uVar4;
   __int64 local_80;
   longlong *local_78;
   longlong *local_70;
@@ -6918,43 +6909,43 @@ DoInvokeVoid<Windows::Foundation::Collections::VectorChangedEventHandler<UserAnd
   EventLock local_50;
   
   local_60 = 0xfffffffffffffffe;
-  uVar5 = 0;
+  uVar4 = 0;
   local_78 = (longlong *)0x0;
   local_50.__targetsLock = (void *)0x0;
   local_50.__addRemoveLock = (void *)0x0;
-  __Platform_AcquireSRWLockShared(param_1);
-  plVar3 = Platform::Details::EventSourceGetTargetArray(this->__targets,&local_50);
-  __Platform_ReleaseSRWLockShared(param_1);
-  local_78 = plVar3;
-  if (plVar3 != (longlong *)0x0) {
-    uVar1 = Platform::Details::EventSourceGetTargetArraySize(plVar3);
-    for (; uVar5 < uVar1; uVar5 = uVar5 + 1) {
+  __Platform_AcquireSRWLockShared(__lockArg);
+  plVar2 = Platform::Details::EventSourceGetTargetArray(this->__targets,&local_50);
+  __Platform_ReleaseSRWLockShared(__lockArg);
+  local_78 = plVar2;
+  if (plVar2 != (longlong *)0x0) {
+    uVar1 = Platform::Details::EventSourceGetTargetArraySize(plVar2);
+    for (; uVar4 < uVar1; uVar4 = uVar4 + 1) {
       local_80 = 0;
       local_70 = (longlong *)0x0;
-      plVar4 = Platform::Details::EventSourceGetTargetArrayEvent
-                         (plVar3,uVar5,
+      plVar3 = Platform::Details::EventSourceGetTargetArrayEvent
+                         (plVar2,uVar4,
                           &
                           __uuidof__AV__VectorChangedEventHandler_PE_AAVUserAndControllerPair___Collections_Foundation_Windows__
                           ,&local_80);
-      local_70 = plVar4;
-      if ((undefined **)*plVar4 ==
+      local_70 = plVar3;
+      if ((undefined **)*plVar3 ==
           &Windows::Foundation::Collections::
            VectorChangedEventHandler<UserAndControllerPair_^___ptr64>::
            _vftable__for____abi_IUnknown__) {
-        (**(code **)(*(longlong *)plVar4[0x25] + 8))();
+        (**(code **)(*(longlong *)plVar3[0x25] + 8))();
       }
       else {
-        iVar2 = (*(code *)((undefined **)*plVar4)[3])(plVar4,*param_3,param_3[1]);
-        if (iVar2 < 0) {
+        __hrArg = (*(code *)((undefined **)*plVar3)[3])(plVar3,*param_3,param_3[1]);
+        if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar2);
+          __abi_WinRTraiseException(__hrArg);
         }
       }
-      (**(code **)(*plVar4 + 0x10))(plVar4);
+      (**(code **)(*plVar3 + 0x10))(plVar3);
     }
   }
-  if (plVar3 != (longlong *)0x0) {
-    (**(code **)(*plVar3 + 0x10))(plVar3);
+  if (plVar2 != (longlong *)0x0) {
+    (**(code **)(*plVar2 + 0x10))(plVar2);
   }
   if ((longlong *)param_3[1] != (longlong *)0x0) {
     (**(code **)(*(longlong *)param_3[1] + 0x10))();
@@ -7295,7 +7286,8 @@ EventHandler<Windows::Xbox::System::UserAddedEventArgs__> * __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^>::
 EventHandler<Windows::Xbox::System::UserAddedEventArgs__><<lambda_d8b229df4d87155506be19efa95b38c7>_>
           (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *this,
-          <lambda_d8b229df4d87155506be19efa95b38c7> param_1,CallbackContext param_2,bool param_3)
+          <lambda_d8b229df4d87155506be19efa95b38c7> __param0,CallbackContext __param_context,
+          bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -7311,7 +7303,8 @@ EventHandler<Windows::Xbox::System::UserAddedEventArgs__><<lambda_d8b229df4d8715
         _vftable__for__Platform__Object__;
   this->_padding_ =
        (longlong)&EventHandler<Windows::Xbox::System::UserAddedEventArgs_^___ptr64>::_vftable_;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -7335,7 +7328,8 @@ EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> * __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^>::
 EventHandler<Windows::Xbox::System::UserRemovedEventArgs__><<lambda_f4481f609ef7bf6af2d8940a75e7e15a>_>
           (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *this,
-          <lambda_f4481f609ef7bf6af2d8940a75e7e15a> param_1,CallbackContext param_2,bool param_3)
+          <lambda_f4481f609ef7bf6af2d8940a75e7e15a> __param0,CallbackContext __param_context,
+          bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -7351,7 +7345,8 @@ EventHandler<Windows::Xbox::System::UserRemovedEventArgs__><<lambda_f4481f609ef7
         _vftable__for__Platform__Object__;
   this->_padding_ =
        (longlong)&EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^___ptr64>::_vftable_;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -7501,17 +7496,17 @@ __abi_FunctorCapture<<lambda_f4481f609ef7bf6af2d8940a75e7e15a>,void,Platform::Ob
 
 void __thiscall
 Windows::Foundation::Collections::IVector<Windows::Xbox::System::User_^>::Append
-          (IVector<Windows::Xbox::System::User__> *this,User *param_1)
+          (IVector<Windows::Xbox::System::User__> *this,User *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x68))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x68))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7519,17 +7514,17 @@ Windows::Foundation::Collections::IVector<Windows::Xbox::System::User_^>::Append
 
 void __thiscall
 Windows::Foundation::Collections::IVector<UserAndControllerPair_^>::Append
-          (IVector<UserAndControllerPair__> *this,UserAndControllerPair *param_1)
+          (IVector<UserAndControllerPair__> *this,UserAndControllerPair *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x68))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x68))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7717,21 +7712,21 @@ VectorView<UserAndControllerPair_^___ptr64,std::equal_to<UserAndControllerPair_^
 
 User * __thiscall
 Windows::Foundation::Collections::IVector<Windows::Xbox::System::User_^>::GetAt
-          (IVector<Windows::Xbox::System::User__> *this,uint param_1)
+          (IVector<Windows::Xbox::System::User__> *this,uint __param0)
 
 {
   User *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   User *local_res8 [4];
   
   local_res8[0] = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (User *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -7741,7 +7736,7 @@ Windows::Foundation::Collections::IVector<Windows::Xbox::System::User_^>::GetAt
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7749,21 +7744,21 @@ Windows::Foundation::Collections::IVector<Windows::Xbox::System::User_^>::GetAt
 
 UserAndControllerPair * __thiscall
 Windows::Foundation::Collections::IVector<UserAndControllerPair_^>::GetAt
-          (IVector<UserAndControllerPair__> *this,uint param_1)
+          (IVector<UserAndControllerPair__> *this,uint __param0)
 
 {
   UserAndControllerPair *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   UserAndControllerPair *local_res8 [4];
   
   local_res8[0] = (UserAndControllerPair *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (UserAndControllerPair *)0x0) {
       (**(code **)(local_res8[0]->_padding_ + 8))();
     }
@@ -7773,7 +7768,7 @@ Windows::Foundation::Collections::IVector<UserAndControllerPair_^>::GetAt
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7829,18 +7824,19 @@ Vector<UserAndControllerPair_^___ptr64,std::equal_to<UserAndControllerPair_^___p
 
 IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> * __thiscall
 Windows::Xbox::Storage::IConnectedStorageSpaceStatics::GetForUserAsync
-          (IConnectedStorageSpaceStatics *this,User *param_1)
+          (IConnectedStorageSpaceStatics *this,User *__param0)
 
 {
   IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *local_res8 [4];
   
   local_res8[0] = (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -7850,7 +7846,7 @@ Windows::Xbox::Storage::IConnectedStorageSpaceStatics::GetForUserAsync
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8516,11 +8512,11 @@ Vector<UserAndControllerPair_^___ptr64,std::equal_to<UserAndControllerPair_^___p
 
 void __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^>::Invoke
-          (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *this,Object *param_1,
-          UserAddedEventArgs *param_2)
+          (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *this,Object *__param0,
+          UserAddedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &EventHandler<Windows::Xbox::System::UserAddedEventArgs_^___ptr64>::
@@ -8530,10 +8526,10 @@ Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^>::
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -8543,11 +8539,11 @@ Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^>::
 
 void __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^>::Invoke
-          (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *this,Object *param_1,
-          UserRemovedEventArgs *param_2)
+          (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *this,Object *__param0,
+          UserRemovedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^___ptr64>::
@@ -8557,10 +8553,10 @@ Windows::Foundation::EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^>
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -8571,11 +8567,11 @@ Windows::Foundation::EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^>
 void __thiscall
 Windows::Foundation::Collections::VectorChangedEventHandler<Windows::Xbox::System::User_^>::Invoke
           (VectorChangedEventHandler<Windows::Xbox::System::User__> *this,
-          IObservableVector<Windows::Xbox::System::User__> *param_1,IVectorChangedEventArgs *param_2
-          )
+          IObservableVector<Windows::Xbox::System::User__> *__param0,
+          IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &VectorChangedEventHandler<Windows::Xbox::System::User_^___ptr64>::
@@ -8585,10 +8581,10 @@ Windows::Foundation::Collections::VectorChangedEventHandler<Windows::Xbox::Syste
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -8599,10 +8595,10 @@ Windows::Foundation::Collections::VectorChangedEventHandler<Windows::Xbox::Syste
 void __thiscall
 Windows::Foundation::Collections::VectorChangedEventHandler<UserAndControllerPair_^>::Invoke
           (VectorChangedEventHandler<UserAndControllerPair__> *this,
-          IObservableVector<UserAndControllerPair__> *param_1,IVectorChangedEventArgs *param_2)
+          IObservableVector<UserAndControllerPair__> *__param0,IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &VectorChangedEventHandler<UserAndControllerPair_^___ptr64>::_vftable__for____abi_IUnknown__)
@@ -8612,10 +8608,10 @@ Windows::Foundation::Collections::VectorChangedEventHandler<UserAndControllerPai
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -8625,17 +8621,17 @@ Windows::Foundation::Collections::VectorChangedEventHandler<UserAndControllerPai
 
 void __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^>::__abi_IDelegate::
-Invoke(__abi_IDelegate *this,Object *param_1,UserAddedEventArgs *param_2)
+Invoke(__abi_IDelegate *this,Object *__param0,UserAddedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8643,17 +8639,17 @@ Invoke(__abi_IDelegate *this,Object *param_1,UserAddedEventArgs *param_2)
 
 void __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^>::__abi_IDelegate::
-Invoke(__abi_IDelegate *this,Object *param_1,UserRemovedEventArgs *param_2)
+Invoke(__abi_IDelegate *this,Object *__param0,UserRemovedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8662,18 +8658,18 @@ Invoke(__abi_IDelegate *this,Object *param_1,UserRemovedEventArgs *param_2)
 void __thiscall
 Windows::Foundation::Collections::VectorChangedEventHandler<Windows::Xbox::System::User_^>::
 __abi_IDelegate::Invoke
-          (__abi_IDelegate *this,IObservableVector<Windows::Xbox::System::User__> *param_1,
-          IVectorChangedEventArgs *param_2)
+          (__abi_IDelegate *this,IObservableVector<Windows::Xbox::System::User__> *__param0,
+          IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8682,18 +8678,18 @@ __abi_IDelegate::Invoke
 void __thiscall
 Windows::Foundation::Collections::VectorChangedEventHandler<UserAndControllerPair_^>::
 __abi_IDelegate::Invoke
-          (__abi_IDelegate *this,IObservableVector<UserAndControllerPair__> *param_1,
-          IVectorChangedEventArgs *param_2)
+          (__abi_IDelegate *this,IObservableVector<UserAndControllerPair__> *__param0,
+          IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8701,17 +8697,17 @@ __abi_IDelegate::Invoke
 
 void __thiscall
 Windows::Foundation::Collections::IVector<Windows::Xbox::System::User_^>::RemoveAt
-          (IVector<Windows::Xbox::System::User__> *this,uint param_1)
+          (IVector<Windows::Xbox::System::User__> *this,uint __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x60))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x60))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8719,17 +8715,17 @@ Windows::Foundation::Collections::IVector<Windows::Xbox::System::User_^>::Remove
 
 void __thiscall
 Windows::Foundation::Collections::IVector<UserAndControllerPair_^>::RemoveAt
-          (IVector<UserAndControllerPair__> *this,uint param_1)
+          (IVector<UserAndControllerPair__> *this,uint __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x60))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x60))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -10479,8 +10475,8 @@ UserAndControllerPair::[Platform::Object]::__abi_AddRef_adjustor_32__(_Platform_
 
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^>::__abi_GetIids
-          (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *this,ulong *param_1,
-          Guid **param_2)
+          (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *this,ulong *__param0,
+          Guid **__param1)
 
 {
   long lVar1;
@@ -10500,7 +10496,7 @@ Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^>::
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -10556,8 +10552,8 @@ __abi_GetIids_adjustor_16__
 
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^>::__abi_GetIids
-          (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *this,ulong *param_1,
-          Guid **param_2)
+          (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *this,ulong *__param0,
+          Guid **__param1)
 
 {
   long lVar1;
@@ -10577,7 +10573,7 @@ Windows::Foundation::EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^>
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -10633,7 +10629,7 @@ __abi_GetIids_adjustor_16__
 
 long __thiscall
 Platform::Array<Windows::Xbox::System::User_^,1>::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -10675,7 +10671,7 @@ Platform::Array<Windows::Xbox::System::User_^,1>::[Platform::Object]::__abi_GetI
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(4,param_1,&local_58,param_2);
+  lVar1 = __winRT::__getIids(4,__param0,&local_58,__param1);
   return lVar1;
 }
 
@@ -10839,7 +10835,7 @@ __abi_GetIids_adjustor_120__(_Platform__Object_ *this,ulong *param_1,Guid **para
 
 long __thiscall
 Platform::Array<UserAndControllerPair_^,1>::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -10881,7 +10877,7 @@ Platform::Array<UserAndControllerPair_^,1>::[Platform::Object]::__abi_GetIids
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(4,param_1,&local_58,param_2);
+  lVar1 = __winRT::__getIids(4,__param0,&local_58,__param1);
   return lVar1;
 }
 
@@ -11045,7 +11041,7 @@ Platform::Array<UserAndControllerPair_^___ptr64,1>::[Platform::Object]::__abi_Ge
 
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<Windows::Xbox::System::User_^>::[Platform::
-Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -11079,7 +11075,7 @@ Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -11151,7 +11147,7 @@ Platform::Collections::Details::IteratorForVectorView<Windows::Xbox::System::Use
 
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^>::[Platform::Object]::
-__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -11185,7 +11181,7 @@ __abi_GetIids(void *this,ulong *param_1,Guid **param_2)
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -11258,7 +11254,7 @@ Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^___
 long __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Platform::
-Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -11292,7 +11288,7 @@ Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -11414,7 +11410,7 @@ Vector<Windows::Xbox::System::User_^___ptr64,std::equal_to<Windows::Xbox::System
 
 long __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
-[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -11448,7 +11444,7 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -11571,7 +11567,7 @@ Vector<UserAndControllerPair_^___ptr64,std::equal_to<UserAndControllerPair_^___p
 long __thiscall
 Platform::Collections::
 VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Platform
-::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -11605,7 +11601,7 @@ VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::Us
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -11705,7 +11701,7 @@ VectorView<Windows::Xbox::System::User_^___ptr64,std::equal_to<Windows::Xbox::Sy
 
 long __thiscall
 Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>
-::[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+::[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -11739,7 +11735,7 @@ Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndC
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -11839,7 +11835,7 @@ VectorView<UserAndControllerPair_^___ptr64,std::equal_to<UserAndControllerPair_^
 
 long __thiscall
 Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -11873,7 +11869,7 @@ Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::[Platform::Object]::_
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -11942,7 +11938,7 @@ __abi_GetIids_adjustor_32__(_Platform__Object_ *this,ulong *param_1,Guid **param
 
 long __thiscall
 Platform::WriteOnlyArray<UserAndControllerPair_^,1>::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -11976,7 +11972,7 @@ Platform::WriteOnlyArray<UserAndControllerPair_^,1>::[Platform::Object]::__abi_G
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -12044,7 +12040,7 @@ __abi_GetIids_adjustor_32__(_Platform__Object_ *this,ulong *param_1,Guid **param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 long __thiscall
-UserAndControllerPair::[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+UserAndControllerPair::[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -12078,7 +12074,7 @@ UserAndControllerPair::[Platform::Object]::__abi_GetIids(void *this,ulong *param
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -12142,14 +12138,14 @@ UserAndControllerPair::[Platform::Object]::__abi_GetIids_adjustor_32__
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^>::
 __abi_GetRuntimeClassName
-          (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *this,HSTRING__ **param_1)
+          (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.EventHandler`1<Windows.Xbox.System.UserAddedEventArgs>",
-                     0x49,param_1);
+                     0x49,__param0);
   return lVar1;
 }
 
@@ -12203,14 +12199,14 @@ __abi_GetRuntimeClassName_adjustor_16__
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^>::
 __abi_GetRuntimeClassName
-          (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *this,HSTRING__ **param_1)
+          (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.EventHandler`1<Windows.Xbox.System.UserRemovedEventArgs>",
-                     0x4b,param_1);
+                     0x4b,__param0);
   return lVar1;
 }
 
@@ -12263,14 +12259,14 @@ __abi_GetRuntimeClassName_adjustor_16__
 
 long __thiscall
 Platform::Array<Windows::Xbox::System::User_^,1>::[Platform::Object]::__abi_GetRuntimeClassName
-          (void *this,HSTRING__ **param_1)
+          (void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.IReferenceArray`1<Windows.Xbox.System.User>",0x3e,param_1)
-  ;
+                    (L"Windows.Foundation.IReferenceArray`1<Windows.Xbox.System.User>",0x3e,__param0
+                    );
   return lVar1;
 }
 
@@ -12431,13 +12427,13 @@ __abi_GetRuntimeClassName_adjustor_120__(_Platform__Object_ *this,HSTRING__ **pa
 
 long __thiscall
 Platform::Array<UserAndControllerPair_^,1>::[Platform::Object]::__abi_GetRuntimeClassName
-          (void *this,HSTRING__ **param_1)
+          (void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.IReferenceArray`1<UserAndControllerPair>",0x3b,param_1);
+                    (L"Windows.Foundation.IReferenceArray`1<UserAndControllerPair>",0x3b,__param0);
   return lVar1;
 }
 
@@ -12598,14 +12594,14 @@ __abi_GetRuntimeClassName_adjustor_120__(_Platform__Object_ *this,HSTRING__ **pa
 
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<Windows::Xbox::System::User_^>::[Platform::
-Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IIterator`1<Windows.Xbox.System.User>",0x44,
-                     param_1);
+                     __param0);
   return lVar1;
 }
 
@@ -12677,14 +12673,14 @@ Platform::Collections::Details::IteratorForVectorView<Windows::Xbox::System::Use
 
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^>::[Platform::Object]::
-__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IIterator`1<UserAndControllerPair>",0x41,
-                     param_1);
+                     __param0);
   return lVar1;
 }
 
@@ -12754,14 +12750,14 @@ Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^___
 long __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Platform::
-Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IObservableVector`1<Windows.Xbox.System.User>"
-                     ,0x4c,param_1);
+                     ,0x4c,__param0);
   return lVar1;
 }
 
@@ -12880,14 +12876,14 @@ Vector<Windows::Xbox::System::User_^___ptr64,std::equal_to<Windows::Xbox::System
 
 long __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
-[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IObservableVector`1<UserAndControllerPair>",
-                     0x49,param_1);
+                     0x49,__param0);
   return lVar1;
 }
 
@@ -13007,14 +13003,14 @@ Vector<UserAndControllerPair_^___ptr64,std::equal_to<UserAndControllerPair_^___p
 long __thiscall
 Platform::Collections::
 VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Platform
-::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IVectorView`1<Windows.Xbox.System.User>",0x46,
-                     param_1);
+                     __param0);
   return lVar1;
 }
 
@@ -13111,14 +13107,14 @@ VectorView<Windows::Xbox::System::User_^___ptr64,std::equal_to<Windows::Xbox::Sy
 
 long __thiscall
 Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>
-::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IVectorView`1<UserAndControllerPair>",0x43,
-                     param_1);
+                     __param0);
   return lVar1;
 }
 
@@ -13215,13 +13211,14 @@ VectorView<UserAndControllerPair_^___ptr64,std::equal_to<UserAndControllerPair_^
 
 long __thiscall
 Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::[Platform::Object]::
-__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Platform.?$WriteOnlyArray@PE$AAVUser@System@Xbox@Windows@@$00",0x3d,param_1);
+                    (L"Platform.?$WriteOnlyArray@PE$AAVUser@System@Xbox@Windows@@$00",0x3d,__param0)
+  ;
   return lVar1;
 }
 
@@ -13287,13 +13284,13 @@ __abi_GetRuntimeClassName_adjustor_32__(_Platform__Object_ *this,HSTRING__ **par
 
 long __thiscall
 Platform::WriteOnlyArray<UserAndControllerPair_^,1>::[Platform::Object]::__abi_GetRuntimeClassName
-          (void *this,HSTRING__ **param_1)
+          (void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Platform.?$WriteOnlyArray@PE$AAVUserAndControllerPair@@$00",0x3a,param_1);
+                    (L"Platform.?$WriteOnlyArray@PE$AAVUserAndControllerPair@@$00",0x3a,__param0);
   return lVar1;
 }
 
@@ -13358,12 +13355,13 @@ __abi_GetRuntimeClassName_adjustor_32__(_Platform__Object_ *this,HSTRING__ **par
 // 1428D2E70  __abi_GetRuntimeClassName  (line unknown)
 
 long __thiscall
-UserAndControllerPair::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+UserAndControllerPair::[Platform::Object]::__abi_GetRuntimeClassName
+          (void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
-  lVar1 = __winRT::__windowsCreateString(L"UserAndControllerPair",0x15,param_1);
+  lVar1 = __winRT::__windowsCreateString(L"UserAndControllerPair",0x15,__param0);
   return lVar1;
 }
 
@@ -13428,11 +13426,11 @@ UserAndControllerPair::[Platform::Object]::__abi_GetRuntimeClassName_adjustor_32
 
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^>::__abi_GetTrustLevel
-          (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *this,__abi_TrustLevel *param_1
-          )
+          (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *this,
+          __abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -13486,10 +13484,10 @@ __abi_GetTrustLevel_adjustor_16__
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^>::
 __abi_GetTrustLevel(EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *this,
-                   __abi_TrustLevel *param_1)
+                   __abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -13542,10 +13540,10 @@ __abi_GetTrustLevel_adjustor_16__
 
 long __thiscall
 Platform::Array<Windows::Xbox::System::User_^,1>::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -13706,10 +13704,10 @@ __abi_GetTrustLevel_adjustor_120__(_Platform__Object_ *this,__abi_TrustLevel *pa
 
 long __thiscall
 Platform::Array<UserAndControllerPair_^,1>::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -13870,10 +13868,10 @@ __abi_GetTrustLevel_adjustor_120__(_Platform__Object_ *this,__abi_TrustLevel *pa
 
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<Windows::Xbox::System::User_^>::[Platform::
-Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -13942,10 +13940,10 @@ Platform::Collections::Details::IteratorForVectorView<Windows::Xbox::System::Use
 
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^>::[Platform::Object]::
-__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -14015,10 +14013,10 @@ Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^___
 long __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Platform::
-Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -14137,10 +14135,10 @@ Vector<Windows::Xbox::System::User_^___ptr64,std::equal_to<Windows::Xbox::System
 
 long __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
-[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -14260,10 +14258,10 @@ Vector<UserAndControllerPair_^___ptr64,std::equal_to<UserAndControllerPair_^___p
 long __thiscall
 Platform::Collections::
 VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Platform
-::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -14360,10 +14358,10 @@ VectorView<Windows::Xbox::System::User_^___ptr64,std::equal_to<Windows::Xbox::Sy
 
 long __thiscall
 Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>
-::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -14460,10 +14458,10 @@ VectorView<UserAndControllerPair_^___ptr64,std::equal_to<UserAndControllerPair_^
 
 long __thiscall
 Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -14529,10 +14527,10 @@ __abi_GetTrustLevel_adjustor_32__(_Platform__Object_ *this,__abi_TrustLevel *par
 
 long __thiscall
 Platform::WriteOnlyArray<UserAndControllerPair_^,1>::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -14597,10 +14595,11 @@ __abi_GetTrustLevel_adjustor_32__(_Platform__Object_ *this,__abi_TrustLevel *par
 // 1428D31D0  __abi_GetTrustLevel  (line unknown)
 
 long __thiscall
-UserAndControllerPair::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+UserAndControllerPair::[Platform::Object]::__abi_GetTrustLevel
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -14663,7 +14662,7 @@ UserAndControllerPair::[Platform::Object]::__abi_GetTrustLevel_adjustor_32__
 
 long __thiscall
 ___abi_Platform___IBoxArray_PE_AAVUser_System_Xbox_Windows______abi_get_Value__Q__IBoxArray_PE_AAVUser_System_Xbox_Windows___Platform____Array_PE_AAVUser_System_Xbox_Windows___00_2_UE_AAAJPEAIPEAPEAPE_AAVUser_System_Xbox_Windows___Z
-          (void *this,uint *param_1,User ***param_2)
+          (void *this,uint *__abi_returnValue_length,User ***__abi_returnValue)
 
 {
   code *pcVar1;
@@ -14679,17 +14678,17 @@ ___abi_Platform___IBoxArray_PE_AAVUser_System_Xbox_Windows______abi_get_Value__Q
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
-  *param_2 = (User **)0x0;
+  *__abi_returnValue_length = 0;
+  *__abi_returnValue = (User **)0x0;
   plVar3 = (longlong *)(**(code **)(*(longlong *)this + 0x38))();
   if (plVar3 == (longlong *)0x0) {
-    *param_2 = (User **)0x0;
-    *param_1 = 0;
+    *__abi_returnValue = (User **)0x0;
+    *__abi_returnValue_length = 0;
   }
   else {
     if ((int)plVar3[9] == 0) {
-      *param_2 = (User **)0x0;
-      *param_1 = 0;
+      *__abi_returnValue = (User **)0x0;
+      *__abi_returnValue_length = 0;
     }
     else {
       plVar4 = plVar3;
@@ -14699,8 +14698,8 @@ ___abi_Platform___IBoxArray_PE_AAVUser_System_Xbox_Windows______abi_get_Value__Q
       }
       if (((*(char *)((longlong)plVar4 + 0x4c) == '\0') && (plVar4[0xb] != 0)) &&
          (*(int *)(plVar3[0xb] + 0xc) == 1)) {
-        *param_2 = (User **)plVar3[10];
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = (User **)plVar3[10];
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
         *(undefined4 *)(plVar3 + 9) = 0;
         *(undefined1 *)((longlong)plVar3 + 0x4c) = 0;
         plVar3[10] = 0;
@@ -14712,8 +14711,8 @@ ___abi_Platform___IBoxArray_PE_AAVUser_System_Xbox_Windows______abi_get_Value__Q
         }
         ppUVar5 = Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::AllocateAndCopyElements
                             ((User **)plVar3[10],*(uint *)(plVar3 + 9));
-        *param_2 = ppUVar5;
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = ppUVar5;
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
       }
     }
     (**(code **)(*plVar3 + 0x10))(plVar3);
@@ -14726,7 +14725,7 @@ ___abi_Platform___IBoxArray_PE_AAVUser_System_Xbox_Windows______abi_get_Value__Q
 
 long __thiscall
 ___abi_Platform___IBoxArray_PE_AAVUserAndControllerPair______abi_get_Value__Q__IBoxArray_PE_AAVUserAndControllerPair___Platform____Array_PE_AAVUserAndControllerPair___00_2_UE_AAAJPEAIPEAPEAPE_AAVUserAndControllerPair___Z
-          (void *this,uint *param_1,UserAndControllerPair ***param_2)
+          (void *this,uint *__abi_returnValue_length,UserAndControllerPair ***__abi_returnValue)
 
 {
   code *pcVar1;
@@ -14742,17 +14741,17 @@ ___abi_Platform___IBoxArray_PE_AAVUserAndControllerPair______abi_get_Value__Q__I
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
-  *param_2 = (UserAndControllerPair **)0x0;
+  *__abi_returnValue_length = 0;
+  *__abi_returnValue = (UserAndControllerPair **)0x0;
   plVar3 = (longlong *)(**(code **)(*(longlong *)this + 0x38))();
   if (plVar3 == (longlong *)0x0) {
-    *param_2 = (UserAndControllerPair **)0x0;
-    *param_1 = 0;
+    *__abi_returnValue = (UserAndControllerPair **)0x0;
+    *__abi_returnValue_length = 0;
   }
   else {
     if ((int)plVar3[9] == 0) {
-      *param_2 = (UserAndControllerPair **)0x0;
-      *param_1 = 0;
+      *__abi_returnValue = (UserAndControllerPair **)0x0;
+      *__abi_returnValue_length = 0;
     }
     else {
       plVar4 = plVar3;
@@ -14762,8 +14761,8 @@ ___abi_Platform___IBoxArray_PE_AAVUserAndControllerPair______abi_get_Value__Q__I
       }
       if (((*(char *)((longlong)plVar4 + 0x4c) == '\0') && (plVar4[0xb] != 0)) &&
          (*(int *)(plVar3[0xb] + 0xc) == 1)) {
-        *param_2 = (UserAndControllerPair **)plVar3[10];
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = (UserAndControllerPair **)plVar3[10];
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
         *(undefined4 *)(plVar3 + 9) = 0;
         *(undefined1 *)((longlong)plVar3 + 0x4c) = 0;
         plVar3[10] = 0;
@@ -14775,8 +14774,8 @@ ___abi_Platform___IBoxArray_PE_AAVUserAndControllerPair______abi_get_Value__Q__I
         }
         ppUVar5 = Platform::WriteOnlyArray<UserAndControllerPair_^,1>::AllocateAndCopyElements
                             ((UserAndControllerPair **)plVar3[10],*(uint *)(plVar3 + 9));
-        *param_2 = ppUVar5;
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = ppUVar5;
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
       }
     }
     (**(code **)(*plVar3 + 0x10))(plVar3);
@@ -14790,7 +14789,7 @@ ___abi_Platform___IBoxArray_PE_AAVUserAndControllerPair______abi_get_Value__Q__I
 long __thiscall
 Platform::Array<Windows::Xbox::System::User_^,1>::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -14803,14 +14802,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -14860,7 +14859,7 @@ Platform::Array<Windows::Xbox::System::User_^___ptr64,1>::[Platform::Details::IW
 long __thiscall
 Platform::Array<UserAndControllerPair_^,1>::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -14873,14 +14872,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -14930,7 +14929,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_112
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<Windows::Xbox::System::User_^>::[Platform::
 Details::IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -14943,14 +14942,14 @@ Details::IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____a
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x50);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -14983,7 +14982,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_24_
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^>::[Platform::Details::
 IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -14996,14 +14995,14 @@ IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWea
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x50);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -15037,7 +15036,7 @@ long __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Platform::
 Details::IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -15050,14 +15049,14 @@ Details::IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____a
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x68);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -15092,7 +15091,7 @@ long __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
 [Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -15105,14 +15104,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x68);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -15148,7 +15147,7 @@ Platform::Collections::
 VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Platform
 ::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -15161,14 +15160,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -15203,7 +15202,7 @@ long __thiscall
 Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>
 ::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -15216,14 +15215,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -15257,7 +15256,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_32_
 long __thiscall
 Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::[Platform::Details::IWeakReferenceSource]
 ::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15270,9 +15269,9 @@ Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::[Platform::Details::I
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar3 = (IWeakReference *)(**(code **)(*(longlong *)((longlong)this + 0x18) + 0x20))();
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -15304,7 +15303,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_24_
 long __thiscall
 Platform::WriteOnlyArray<UserAndControllerPair_^,1>::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15317,9 +15316,9 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar3 = (IWeakReference *)(**(code **)(*(longlong *)((longlong)this + 0x18) + 0x20))();
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -15350,7 +15349,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_24_
 long __thiscall
 UserAndControllerPair::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -15363,14 +15362,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x38);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -15612,8 +15611,8 @@ __abi_Platform_IDisposable____abi_<Dispose>_adjustor_8__(_Platform__IDisposable_
 
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^>::__abi_QueryInterface
-          (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *this,Guid *param_1,
-          void **param_2)
+          (EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *this,Guid *__param0,
+          void **__param1)
 
 {
   long *plVar1;
@@ -15632,32 +15631,32 @@ Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^>::
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x2966195c &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5c4f844a)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x7c59fae &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x4526a474)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x2966195c &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5c4f844a)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x7c59fae &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x4526a474)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c535 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c535 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -15673,7 +15672,7 @@ Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^>::
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -15731,8 +15730,8 @@ __abi_QueryInterface_adjustor_16__
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^>::
 __abi_QueryInterface
-          (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *this,Guid *param_1,
-          void **param_2)
+          (EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *this,Guid *__param0,
+          void **__param1)
 
 {
   long *plVar1;
@@ -15751,32 +15750,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x238becd2 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x53ab0690)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x56edb677 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x1a831b95)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x238becd2 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x53ab0690)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x56edb677 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x1a831b95)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c535 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c535 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -15792,7 +15791,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -15850,8 +15849,8 @@ __abi_QueryInterface_adjustor_16__
 long __thiscall
 Windows::Foundation::Collections::VectorChangedEventHandler<Windows::Xbox::System::User_^>::
 __abi_QueryInterface
-          (VectorChangedEventHandler<Windows::Xbox::System::User__> *this,Guid *param_1,
-          void **param_2)
+          (VectorChangedEventHandler<Windows::Xbox::System::User__> *this,Guid *__param0,
+          void **__param1)
 
 {
   long *plVar1;
@@ -15870,32 +15869,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xf4db3616 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x52b75bbd)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x6dcb9f99 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x38803730)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xf4db3616 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x52b75bbd)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x6dcb9f99 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x38803730)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xc051752 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4c709fbf &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == 0x4c0e0caa)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x61a7d982)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xc051752 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4c709fbf &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == 0x4c0e0caa)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x61a7d982)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -15911,7 +15910,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -15925,7 +15924,7 @@ __abi_QueryInterface
 long __thiscall
 Windows::Foundation::Collections::VectorChangedEventHandler<UserAndControllerPair_^>::
 __abi_QueryInterface
-          (VectorChangedEventHandler<UserAndControllerPair__> *this,Guid *param_1,void **param_2)
+          (VectorChangedEventHandler<UserAndControllerPair__> *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -15944,32 +15943,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x7c80c9ec &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5df1ad05)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0xbab62af &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x3984a)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x7c80c9ec &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5df1ad05)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0xbab62af &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x3984a)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xc051752 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4c709fbf &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == 0x4c0e0caa)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x61a7d982)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xc051752 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4c709fbf &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == 0x4c0e0caa)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x61a7d982)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -15985,7 +15984,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -15998,7 +15997,7 @@ __abi_QueryInterface
 
 long __thiscall
 Platform::Array<Windows::Xbox::System::User_^,1>::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -16034,32 +16033,32 @@ Platform::Array<Windows::Xbox::System::User_^,1>::[Platform::Object]::__abi_Quer
   void *pvVar31;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if ((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-        (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-        iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-       (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-       iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if ((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+        (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+        iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+       (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+       iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
       ((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0xad73b4b9 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x52e95fc6)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0xe22d35b &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0x5ad88021)))))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x52e95fc6)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0xe22d35b &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0x5ad88021)))))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -16070,66 +16069,66 @@ Platform::Array<Windows::Xbox::System::User_^,1>::[Platform::Object]::__abi_Quer
     }
   }
   else {
-    uVar2 = param_1->__a;
+    uVar2 = __param0->__a;
     if (((uVar2 != 0x4bd682dd) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40e97554)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x65829b9a ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x627ede4e)))) {
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40e97554)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x65829b9a ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x627ede4e)))) {
       if ((((uVar2 == 0x30d5a829) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x40267fa4)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x5bd7bb83)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x6156b152)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x40267fa4)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x5bd7bb83)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x6156b152)) {
         pvVar31 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x38) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0xc0 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x46000000)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0xc0 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x46000000)))) {
         pvVar31 = (void *)((longlong)this + 0x70);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xb91e4894) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x394c317e)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == 0x28b6a9ab &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == 0x160e6027)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x394c317e)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == 0x28b6a9ab &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == 0x160e6027)))) {
         pvVar31 = (void *)((longlong)this + 0x20);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if ((((uVar2 == 0x195d1d45) &&
-           (iVar27._0_2_ = param_1->__b, iVar27._2_2_ = param_1->__c, iVar27 == 0x3b29fba9)) &&
-          (iVar28._0_1_ = param_1->__d, iVar28._1_1_ = param_1->__e, iVar28._2_1_ = param_1->__f,
-          iVar28._3_1_ = param_1->__g, iVar28 == 0x2cb4bdbf)) &&
-         (iVar29._0_1_ = param_1->__h, iVar29._1_1_ = param_1->__i, iVar29._2_1_ = param_1->__j,
-         iVar29._3_1_ = param_1->__k, iVar29 == -0x3e9b4c24)) {
+           (iVar27._0_2_ = __param0->__b, iVar27._2_2_ = __param0->__c, iVar27 == 0x3b29fba9)) &&
+          (iVar28._0_1_ = __param0->__d, iVar28._1_1_ = __param0->__e, iVar28._2_1_ = __param0->__f,
+          iVar28._3_1_ = __param0->__g, iVar28 == 0x2cb4bdbf)) &&
+         (iVar29._0_1_ = __param0->__h, iVar29._1_1_ = __param0->__i, iVar29._2_1_ = __param0->__j,
+         iVar29._3_1_ = __param0->__k, iVar29 == -0x3e9b4c24)) {
         pvVar31 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -16137,20 +16136,20 @@ Platform::Array<Windows::Xbox::System::User_^,1>::[Platform::Object]::__abi_Quer
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar30 == 0) {
           return 0;
         }
       }
       lVar30 = WriteOnlyArray<Windows::Xbox::System::User_^,1>::[Platform::Object]::
-               __abi_QueryInterface((void *)((longlong)this + 0x20),param_1,param_2);
+               __abi_QueryInterface((void *)((longlong)this + 0x20),__param0,__param1);
       return lVar30;
     }
     pvVar31 = (void *)((longlong)this + 8);
     if (this == (void *)0x0) {
       pvVar31 = (void *)0x0;
     }
-    *param_2 = pvVar31;
+    *__param1 = pvVar31;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -16351,7 +16350,7 @@ __abi_QueryInterface_adjustor_120__(_Platform__Object_ *this,Guid *param_1,void 
 
 long __thiscall
 Platform::Array<UserAndControllerPair_^,1>::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -16387,32 +16386,32 @@ Platform::Array<UserAndControllerPair_^,1>::[Platform::Object]::__abi_QueryInter
   void *pvVar31;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if ((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-        (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-        iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-       (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-       iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if ((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+        (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+        iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+       (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+       iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
       ((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x14ea22a9 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x561b4b6a)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x4aed8154 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == 0x4298e490)))))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x561b4b6a)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x4aed8154 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == 0x4298e490)))))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -16423,66 +16422,66 @@ Platform::Array<UserAndControllerPair_^,1>::[Platform::Object]::__abi_QueryInter
     }
   }
   else {
-    uVar2 = param_1->__a;
+    uVar2 = __param0->__a;
     if (((uVar2 != 0x4bd682dd) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40e97554)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x65829b9a ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x627ede4e)))) {
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40e97554)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x65829b9a ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x627ede4e)))) {
       if ((((uVar2 == 0x30d5a829) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x40267fa4)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x5bd7bb83)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x6156b152)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x40267fa4)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x5bd7bb83)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x6156b152)) {
         pvVar31 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x38) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0xc0 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x46000000)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0xc0 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x46000000)))) {
         pvVar31 = (void *)((longlong)this + 0x70);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xf06ba54) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x3b734536)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == -0x1c090c5d &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == -0x1b9cf514)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x3b734536)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == -0x1c090c5d &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == -0x1b9cf514)))) {
         pvVar31 = (void *)((longlong)this + 0x20);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if ((((uVar2 == 0xf8281448) &&
-           (iVar27._0_2_ = param_1->__b, iVar27._2_2_ = param_1->__c, iVar27 == 0x32819674)) &&
-          (iVar28._0_1_ = param_1->__d, iVar28._1_1_ = param_1->__e, iVar28._2_1_ = param_1->__f,
-          iVar28._3_1_ = param_1->__g, iVar28 == 0x6291e92)) &&
-         (iVar29._0_1_ = param_1->__h, iVar29._1_1_ = param_1->__i, iVar29._2_1_ = param_1->__j,
-         iVar29._3_1_ = param_1->__k, iVar29 == 0x7c9fba9f)) {
+           (iVar27._0_2_ = __param0->__b, iVar27._2_2_ = __param0->__c, iVar27 == 0x32819674)) &&
+          (iVar28._0_1_ = __param0->__d, iVar28._1_1_ = __param0->__e, iVar28._2_1_ = __param0->__f,
+          iVar28._3_1_ = __param0->__g, iVar28 == 0x6291e92)) &&
+         (iVar29._0_1_ = __param0->__h, iVar29._1_1_ = __param0->__i, iVar29._2_1_ = __param0->__j,
+         iVar29._3_1_ = __param0->__k, iVar29 == 0x7c9fba9f)) {
         pvVar31 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -16490,20 +16489,20 @@ Platform::Array<UserAndControllerPair_^,1>::[Platform::Object]::__abi_QueryInter
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar30 == 0) {
           return 0;
         }
       }
       lVar30 = WriteOnlyArray<UserAndControllerPair_^,1>::[Platform::Object]::__abi_QueryInterface
-                         ((void *)((longlong)this + 0x20),param_1,param_2);
+                         ((void *)((longlong)this + 0x20),__param0,__param1);
       return lVar30;
     }
     pvVar31 = (void *)((longlong)this + 8);
     if (this == (void *)0x0) {
       pvVar31 = (void *)0x0;
     }
-    *param_2 = pvVar31;
+    *__param1 = pvVar31;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -16704,7 +16703,7 @@ __abi_QueryInterface_adjustor_120__(_Platform__Object_ *this,Guid *param_1,void 
 
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<Windows::Xbox::System::User_^>::[Platform::
-Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -16731,32 +16730,32 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0xc18e8fcb &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x57ee754f)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0xbad3766 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == 0x50d9ebd6)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x57ee754f)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0xbad3766 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == 0x50d9ebd6)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x50),
-         *(longlong *)((longlong)this + 0x58) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x58) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x50) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x50) + 0xc))) {
       LOCK();
@@ -16767,23 +16766,23 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     }
   }
   else {
-    if (((param_1->__a != 0x38) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
-      if ((((param_1->__a == 0x98ca2d3e) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x375a93d5)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x3604de86)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x25df74b6)) {
+    if (((__param0->__a != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
+      if ((((__param0->__a == 0x98ca2d3e) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x375a93d5)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x3604de86)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x25df74b6)) {
         pvVar22 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -16791,7 +16790,7 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
         if (*(longlong *)((longlong)this + 0x58) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -16802,7 +16801,7 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -16893,7 +16892,7 @@ Platform::Collections::Details::IteratorForVectorView<Windows::Xbox::System::Use
 
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^>::[Platform::Object]::
-__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -16920,32 +16919,32 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0xa0b7cd56 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5fc79467)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x2e7d7741 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0x1a6f406f)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5fc79467)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x2e7d7741 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0x1a6f406f)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x50),
-         *(longlong *)((longlong)this + 0x58) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x58) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x50) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x50) + 0xc))) {
       LOCK();
@@ -16956,23 +16955,23 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     }
   }
   else {
-    if (((param_1->__a != 0x38) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
-      if ((((param_1->__a == 0x67c03995) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x3432dbd6)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x20f2f0a8)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x3bc005bd)) {
+    if (((__param0->__a != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
+      if ((((__param0->__a == 0x67c03995) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x3432dbd6)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x20f2f0a8)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x3bc005bd)) {
         pvVar22 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -16980,7 +16979,7 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
         if (*(longlong *)((longlong)this + 0x58) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -16991,7 +16990,7 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -17083,7 +17082,7 @@ Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^___
 long __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Platform::
-Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -17116,32 +17115,32 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
   void *pvVar28;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0x7d4e0137 &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5028339f)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == -0x3906654b &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == 0x305a65bc)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5028339f)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == -0x3906654b &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == 0x305a65bc)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x68),
-        *(longlong *)((longlong)this + 0x70) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x70) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x68) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x68) + 0xc))) {
       LOCK();
@@ -17152,51 +17151,52 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0xbe81991e) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x58692611)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x62fe6c9c)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x38af320f)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x58692611)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x62fe6c9c)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x38af320f)) {
         pvVar28 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x1e1813fd) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x5198f62e)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == -0x5765f84e &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x87c1477)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x5198f62e)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == -0x5765f84e &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x87c1477)))) {
         pvVar28 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x3ab548eb) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x3cff2b94)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == 0x29c4a0a9 &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == -0x357d4c1b)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x3cff2b94)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == 0x29c4a0a9 &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == -0x357d4c1b)))) {
         pvVar28 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -17204,7 +17204,7 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
         if (*(longlong *)((longlong)this + 0x70) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar27 == 0) {
           return 0;
         }
@@ -17215,7 +17215,7 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     if (this == (void *)0x0) {
       pvVar28 = (void *)0x0;
     }
-    *param_2 = pvVar28;
+    *__param1 = pvVar28;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -17358,7 +17358,7 @@ Vector<Windows::Xbox::System::User_^___ptr64,std::equal_to<Windows::Xbox::System
 
 long __thiscall
 Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
-[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -17391,32 +17391,32 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
   void *pvVar28;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0xe7d4450c &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x574bbb9d)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == -0x381c0b6a &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == -0x75e4f4d2)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x574bbb9d)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == -0x381c0b6a &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == -0x75e4f4d2)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x68),
-        *(longlong *)((longlong)this + 0x70) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x70) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x68) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x68) + 0xc))) {
       LOCK();
@@ -17427,51 +17427,52 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0x6e7c3c82) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x548e170f)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x4b3f6ca7)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x9ec6648)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x548e170f)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x4b3f6ca7)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x9ec6648)) {
         pvVar28 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x6f1f285) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x5e0f11f4)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0x5323c892 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x35a954e6)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x5e0f11f4)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0x5323c892 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x35a954e6)))) {
         pvVar28 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x9d8a339c) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x3220d1f6)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == 0x3e40f4b3 &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == 0x6cce6dfb)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x3220d1f6)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == 0x3e40f4b3 &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == 0x6cce6dfb)))) {
         pvVar28 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -17479,7 +17480,7 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
         if (*(longlong *)((longlong)this + 0x70) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar27 == 0) {
           return 0;
         }
@@ -17490,7 +17491,7 @@ Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndContr
     if (this == (void *)0x0) {
       pvVar28 = (void *)0x0;
     }
-    *param_2 = pvVar28;
+    *__param1 = pvVar28;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -17634,7 +17635,7 @@ Vector<UserAndControllerPair_^___ptr64,std::equal_to<UserAndControllerPair_^___p
 long __thiscall
 Platform::Collections::
 VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Platform
-::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -17664,32 +17665,32 @@ VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::Us
   void *pvVar25;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0x39cf85cc &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5bcda83f)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == -0x2a2b9765 &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == -0x60953434)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5bcda83f)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == -0x2a2b9765 &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == -0x60953434)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -17700,37 +17701,38 @@ VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::Us
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0x1e1813fd) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x5198f62e)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x5765f84e)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x87c1477)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x5198f62e)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x5765f84e)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x87c1477)) {
         pvVar25 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x102c30c5) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x3f3735cd)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == -0x46101f4e &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x6348fe9c)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x3f3735cd)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == -0x46101f4e &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x6348fe9c)))) {
         pvVar25 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -17738,7 +17740,7 @@ VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::Us
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar24 == 0) {
           return 0;
         }
@@ -17749,7 +17751,7 @@ VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::Us
     if (this == (void *)0x0) {
       pvVar25 = (void *)0x0;
     }
-    *param_2 = pvVar25;
+    *__param1 = pvVar25;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -17870,7 +17872,7 @@ VectorView<Windows::Xbox::System::User_^___ptr64,std::equal_to<Windows::Xbox::Sy
 
 long __thiscall
 Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>
-::[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+::[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -17900,32 +17902,32 @@ Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndC
   void *pvVar25;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0xcd05d8fb &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x57f011c4)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == 0x24844188 &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == 0x20181086)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x57f011c4)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == 0x24844188 &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == 0x20181086)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -17936,37 +17938,38 @@ Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndC
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0x6f1f285) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x5e0f11f4)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x5323c892)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x35a954e6)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x5e0f11f4)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x5323c892)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x35a954e6)) {
         pvVar25 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x59d54871) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x3a982137)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == -0x4850d87c &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x6442c0b1)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x3a982137)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == -0x4850d87c &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x6442c0b1)))) {
         pvVar25 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -17974,7 +17977,7 @@ Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndC
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar24 == 0) {
           return 0;
         }
@@ -17985,7 +17988,7 @@ Platform::Collections::VectorView<UserAndControllerPair_^,std::equal_to<UserAndC
     if (this == (void *)0x0) {
       pvVar25 = (void *)0x0;
     }
-    *param_2 = pvVar25;
+    *__param1 = pvVar25;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -18106,7 +18109,7 @@ VectorView<UserAndControllerPair_^___ptr64,std::equal_to<UserAndControllerPair_^
 
 long __thiscall
 Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -18133,32 +18136,32 @@ Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::[Platform::Object]::_
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0xb91e4894 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x394c317e)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == 0x28b6a9ab &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == 0x160e6027)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x394c317e)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == 0x28b6a9ab &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == 0x160e6027)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x38),
-         *(longlong *)((longlong)this + 0x40) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x40) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x38) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x38) + 0xc))) {
       LOCK();
@@ -18169,23 +18172,23 @@ Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::[Platform::Object]::_
     }
   }
   else {
-    if (((param_1->__a != 0x30d5a829) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40267fa4)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x5bd7bb83 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != -0x6156b152)))) {
-      if ((((param_1->__a == 0x38) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0xc0)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x46000000)) {
+    if (((__param0->__a != 0x30d5a829) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40267fa4)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x5bd7bb83 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != -0x6156b152)))) {
+      if ((((__param0->__a == 0x38) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0xc0)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x46000000)) {
         pvVar22 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -18193,7 +18196,7 @@ Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::[Platform::Object]::_
         if (*(longlong *)((longlong)this + 0x40) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -18204,7 +18207,7 @@ Platform::WriteOnlyArray<Windows::Xbox::System::User_^,1>::[Platform::Object]::_
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -18291,7 +18294,7 @@ __abi_QueryInterface_adjustor_32__(_Platform__Object_ *this,Guid *param_1,void *
 
 long __thiscall
 Platform::WriteOnlyArray<UserAndControllerPair_^,1>::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -18318,32 +18321,32 @@ Platform::WriteOnlyArray<UserAndControllerPair_^,1>::[Platform::Object]::__abi_Q
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0xf06ba54 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x3b734536)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x1c090c5d &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0x1b9cf514)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x3b734536)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x1c090c5d &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0x1b9cf514)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x38),
-         *(longlong *)((longlong)this + 0x40) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x40) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x38) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x38) + 0xc))) {
       LOCK();
@@ -18354,23 +18357,23 @@ Platform::WriteOnlyArray<UserAndControllerPair_^,1>::[Platform::Object]::__abi_Q
     }
   }
   else {
-    if (((param_1->__a != 0x30d5a829) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40267fa4)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x5bd7bb83 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != -0x6156b152)))) {
-      if ((((param_1->__a == 0x38) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0xc0)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x46000000)) {
+    if (((__param0->__a != 0x30d5a829) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40267fa4)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x5bd7bb83 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != -0x6156b152)))) {
+      if ((((__param0->__a == 0x38) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0xc0)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x46000000)) {
         pvVar22 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -18378,7 +18381,7 @@ Platform::WriteOnlyArray<UserAndControllerPair_^,1>::[Platform::Object]::__abi_Q
         if (*(longlong *)((longlong)this + 0x40) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -18389,7 +18392,7 @@ Platform::WriteOnlyArray<UserAndControllerPair_^,1>::[Platform::Object]::__abi_Q
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -18476,7 +18479,7 @@ __abi_QueryInterface_adjustor_32__(_Platform__Object_ *this,Guid *param_1,void *
 
 long __thiscall
 UserAndControllerPair::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -18503,32 +18506,32 @@ UserAndControllerPair::[Platform::Object]::__abi_QueryInterface
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0xa32113a6 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x3d5969ad)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x2ae1db52 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0x35b170f5)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x3d5969ad)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x2ae1db52 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0x35b170f5)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x38),
-         *(longlong *)((longlong)this + 0x40) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x40) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x38) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x38) + 0xc))) {
       LOCK();
@@ -18539,23 +18542,23 @@ UserAndControllerPair::[Platform::Object]::__abi_QueryInterface
     }
   }
   else {
-    if (((param_1->__a != 0x30d5a829) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40267fa4)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x5bd7bb83 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != -0x6156b152)))) {
-      if ((((param_1->__a == 0x38) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0xc0)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x46000000)) {
+    if (((__param0->__a != 0x30d5a829) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40267fa4)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x5bd7bb83 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != -0x6156b152)))) {
+      if ((((__param0->__a == 0x38) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0xc0)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x46000000)) {
         pvVar22 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -18563,7 +18566,7 @@ UserAndControllerPair::[Platform::Object]::__abi_QueryInterface
         if (*(longlong *)((longlong)this + 0x40) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -18574,7 +18577,7 @@ UserAndControllerPair::[Platform::Object]::__abi_QueryInterface
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -20734,10 +20737,10 @@ UserAndControllerPair::[Platform::Object]::__abi_Release_adjustor_32__(_Platform
 
 long __thiscall
 ___abi_Windows_Foundation___EventHandler_PE_AAVUserAddedEventArgs_System_Xbox_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___EventHandler_PE_AAVUserAddedEventArgs_System_Xbox_Windows___Foundation_Windows__234_UE_AAAJPE_AAVObject_Platform__PE_AAVUserAddedEventArgs_System_Xbox_4__Z
-          (void *this,Object *param_1,UserAddedEventArgs *param_2)
+          (void *this,Object *__param0,UserAddedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::EventHandler<Windows::Xbox::System::UserAddedEventArgs_^___ptr64>::
@@ -20745,10 +20748,10 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVUserAddedEventArgs_System_Xbox_Wi
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -20759,10 +20762,10 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVUserAddedEventArgs_System_Xbox_Wi
 
 long __thiscall
 ___abi_Windows_Foundation___EventHandler_PE_AAVUserRemovedEventArgs_System_Xbox_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___EventHandler_PE_AAVUserRemovedEventArgs_System_Xbox_Windows___Foundation_Windows__234_UE_AAAJPE_AAVObject_Platform__PE_AAVUserRemovedEventArgs_System_Xbox_4__Z
-          (void *this,Object *param_1,UserRemovedEventArgs *param_2)
+          (void *this,Object *__param0,UserRemovedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::EventHandler<Windows::Xbox::System::UserRemovedEventArgs_^___ptr64>::
@@ -20770,10 +20773,10 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVUserRemovedEventArgs_System_Xbox_
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -20784,7 +20787,7 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVUserRemovedEventArgs_System_Xbox_
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUser_System_Xbox_Windows______abi_First__Q__IIterable_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJPEAPE_AAU__IIterator_PE_AAVUser_System_Xbox_Windows___234__Z
-          (void *this,IIterator<Windows::Xbox::System::User__> **param_1)
+          (void *this,IIterator<Windows::Xbox::System::User__> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -20792,7 +20795,7 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUser_System_Xbox_Windows
   IteratorForVectorView<Windows::Xbox::System::User__> *pIVar3;
   
   if (*(char *)((longlong)this + 0x88) == '\0') {
-    *param_1 = (IIterator<Windows::Xbox::System::User__> *)0x0;
+    *__abi_returnValue = (IIterator<Windows::Xbox::System::User__> *)0x0;
     pIVar3 = Platform::Details::Heap::Allocate(0x50,0x68);
     pIVar3 = Platform::Collections::Details::IteratorForVectorView<Windows::Xbox::System::User_^>::
              IteratorForVectorView<Windows::Xbox::System::User__>
@@ -20803,7 +20806,7 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUser_System_Xbox_Windows
       (**(code **)(pIVar3->_padding_ + 8))(pIVar3);
       (**(code **)(pIVar3->_padding_ + 0x10))(pIVar3);
     }
-    *param_1 = (IIterator<Windows::Xbox::System::User__> *)pIVar3;
+    *__abi_returnValue = (IIterator<Windows::Xbox::System::User__> *)pIVar3;
     return 0;
   }
   __abi_WinRTraiseObjectDisposedException();
@@ -20829,7 +20832,7 @@ void ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUser_System_Xbox_Wi
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUser_System_Xbox_Windows______abi_First__Q__IIterable_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____VectorView_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJPEAPE_AAU__IIterator_PE_AAVUser_System_Xbox_Windows___234__Z
-          (void *this,IIterator<Windows::Xbox::System::User__> **param_1)
+          (void *this,IIterator<Windows::Xbox::System::User__> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -20842,12 +20845,12 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUser_System_Xbox_Windows
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IIterator<Windows::Xbox::System::User__> *)0x0;
+  *__abi_returnValue = (IIterator<Windows::Xbox::System::User__> *)0x0;
   pIVar3 = Platform::Collections::
            VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>
            ::[Windows::Foundation::Collections::IIterable<Windows::Xbox::System::User_^>]::First
                      (this);
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -20868,7 +20871,7 @@ void ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUser_System_Xbox_Wi
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUserAndControllerPair______abi_First__Q__IIterable_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJPEAPE_AAU__IIterator_PE_AAVUserAndControllerPair___234__Z
-          (void *this,IIterator<UserAndControllerPair__> **param_1)
+          (void *this,IIterator<UserAndControllerPair__> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -20876,7 +20879,7 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUserAndControllerPair___
   IteratorForVectorView<UserAndControllerPair__> *pIVar3;
   
   if (*(char *)((longlong)this + 0x88) == '\0') {
-    *param_1 = (IIterator<UserAndControllerPair__> *)0x0;
+    *__abi_returnValue = (IIterator<UserAndControllerPair__> *)0x0;
     pIVar3 = Platform::Details::Heap::Allocate(0x50,0x68);
     pIVar3 = Platform::Collections::Details::IteratorForVectorView<UserAndControllerPair_^>::
              IteratorForVectorView<UserAndControllerPair__>
@@ -20887,7 +20890,7 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUserAndControllerPair___
       (**(code **)(pIVar3->_padding_ + 8))(pIVar3);
       (**(code **)(pIVar3->_padding_ + 0x10))(pIVar3);
     }
-    *param_1 = (IIterator<UserAndControllerPair__> *)pIVar3;
+    *__abi_returnValue = (IIterator<UserAndControllerPair__> *)pIVar3;
     return 0;
   }
   __abi_WinRTraiseObjectDisposedException();
@@ -20913,7 +20916,7 @@ void ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUserAndControllerPa
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUserAndControllerPair______abi_First__Q__IIterable_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____VectorView_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJPEAPE_AAU__IIterator_PE_AAVUserAndControllerPair___234__Z
-          (void *this,IIterator<UserAndControllerPair__> **param_1)
+          (void *this,IIterator<UserAndControllerPair__> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -20926,11 +20929,11 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUserAndControllerPair___
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IIterator<UserAndControllerPair__> *)0x0;
+  *__abi_returnValue = (IIterator<UserAndControllerPair__> *)0x0;
   pIVar3 = Platform::Collections::
            VectorView<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::[Windows::
            Foundation::Collections::IIterable<UserAndControllerPair_^>]::First(this);
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -20954,7 +20957,7 @@ void ___abi_Windows_Foundation_Collections___IIterable_PE_AAVUserAndControllerPa
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUser_System_Xbox_Windows______abi_GetMany__Q__IIterator_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVUser_System_Xbox_Windows___Details_2Platform__UE_AAAJIPEAPE_AAVUser_System_Xbox_4_PEAI_Z
-          (void *this,uint param_1,User **param_2,uint *param_3)
+          (void *this,uint __param_length0,User **__param0,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -20975,17 +20978,18 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUser_System_Xbox_Windows
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_3 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<Windows::Xbox::System::User_^,1>::
   ArrayReference<Windows::Xbox::System::User__,1>
-            ((ArrayReference<Windows::Xbox::System::User__,1> *)local_b8,param_2,param_1,true);
+            ((ArrayReference<Windows::Xbox::System::User__,1> *)local_b8,__param0,__param_length0,
+             true);
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     uVar3 = Platform::Collections::Details::VectorGetMany<Windows::Xbox::System::User__>
                       (*(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
                          **)((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),
                        (WriteOnlyArray<Windows::Xbox::System::User__,1> *)(local_b8 + 0x20));
     *(int *)((longlong)this + 0x4c) = *(int *)((longlong)this + 0x4c) + uVar3;
-    *param_3 = uVar3;
+    *__abi_returnValue = uVar3;
     return 0;
   }
   local_d8 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -21001,7 +21005,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUser_System_Xbox_Windows
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUser_System_Xbox_Windows______abi_MoveNext__Q__IIterator_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVUser_System_Xbox_Windows___Details_2Platform__UE_AAAJPEA_N_Z
-          (void *this,bool *param_1)
+          (void *this,bool *__abi_returnValue)
 
 {
   longlong *plVar1;
@@ -21022,13 +21026,13 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUser_System_Xbox_Windows
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = false;
+  *__abi_returnValue = false;
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     plVar1 = *(longlong **)((longlong)this + 0x38);
     if ((ulonglong)*(uint *)((longlong)this + 0x4c) < (ulonglong)(plVar1[1] - *plVar1 >> 3)) {
       uVar4 = *(uint *)((longlong)this + 0x4c) + 1;
       *(uint *)((longlong)this + 0x4c) = uVar4;
-      *param_1 = (ulonglong)uVar4 < (ulonglong)(plVar1[1] - *plVar1 >> 3);
+      *__abi_returnValue = (ulonglong)uVar4 < (ulonglong)(plVar1[1] - *plVar1 >> 3);
       return 0;
     }
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -21049,7 +21053,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUser_System_Xbox_Windows
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUser_System_Xbox_Windows______abi_get_Current__Q__IIterator_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVUser_System_Xbox_Windows___Details_2Platform__UE_AAAJPEAPE_AAVUser_System_Xbox_4__Z
-          (void *this,User **param_1)
+          (void *this,User **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21062,9 +21066,9 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUser_System_Xbox_Windows
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (User *)0x0;
+  *__abi_returnValue = (User *)0x0;
   pUVar3 = (User *)(**(code **)(*(longlong *)this + 0x50))();
-  *param_1 = pUVar3;
+  *__abi_returnValue = pUVar3;
   return 0;
 }
 
@@ -21073,7 +21077,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUser_System_Xbox_Windows
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUser_System_Xbox_Windows______abi_get_HasCurrent__Q__IIterator_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVUser_System_Xbox_Windows___Details_2Platform__UE_AAAJPEA_N_Z
-          (void *this,bool *param_1)
+          (void *this,bool *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21086,9 +21090,9 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUser_System_Xbox_Windows
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_1 = false;
+  *__abi_returnValue = false;
   bVar2 = (bool)(**(code **)(*(longlong *)this + 0x58))();
-  *param_1 = bVar2;
+  *__abi_returnValue = bVar2;
   return 0;
 }
 
@@ -21100,7 +21104,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUser_System_Xbox_Windows
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUserAndControllerPair______abi_GetMany__Q__IIterator_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVUserAndControllerPair___Details_2Platform__UE_AAAJIPEAPE_AAVUserAndControllerPair__PEAI_Z
-          (void *this,uint param_1,UserAndControllerPair **param_2,uint *param_3)
+          (void *this,uint __param_length0,UserAndControllerPair **__param0,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21121,16 +21125,16 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUserAndControllerPair___
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_3 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<UserAndControllerPair_^,1>::ArrayReference<UserAndControllerPair__,1>
-            ((ArrayReference<UserAndControllerPair__,1> *)local_b8,param_2,param_1,true);
+            ((ArrayReference<UserAndControllerPair__,1> *)local_b8,__param0,__param_length0,true);
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     uVar3 = Platform::Collections::Details::VectorGetMany<UserAndControllerPair__>
                       (*(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **
                         )((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),
                        (WriteOnlyArray<UserAndControllerPair__,1> *)(local_b8 + 0x20));
     *(int *)((longlong)this + 0x4c) = *(int *)((longlong)this + 0x4c) + uVar3;
-    *param_3 = uVar3;
+    *__abi_returnValue = uVar3;
     return 0;
   }
   local_d8 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -21146,7 +21150,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUserAndControllerPair___
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUserAndControllerPair______abi_MoveNext__Q__IIterator_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVUserAndControllerPair___Details_2Platform__UE_AAAJPEA_N_Z
-          (void *this,bool *param_1)
+          (void *this,bool *__abi_returnValue)
 
 {
   longlong *plVar1;
@@ -21167,13 +21171,13 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUserAndControllerPair___
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = false;
+  *__abi_returnValue = false;
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     plVar1 = *(longlong **)((longlong)this + 0x38);
     if ((ulonglong)*(uint *)((longlong)this + 0x4c) < (ulonglong)(plVar1[1] - *plVar1 >> 3)) {
       uVar4 = *(uint *)((longlong)this + 0x4c) + 1;
       *(uint *)((longlong)this + 0x4c) = uVar4;
-      *param_1 = (ulonglong)uVar4 < (ulonglong)(plVar1[1] - *plVar1 >> 3);
+      *__abi_returnValue = (ulonglong)uVar4 < (ulonglong)(plVar1[1] - *plVar1 >> 3);
       return 0;
     }
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -21194,7 +21198,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUserAndControllerPair___
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUserAndControllerPair______abi_get_Current__Q__IIterator_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVUserAndControllerPair___Details_2Platform__UE_AAAJPEAPE_AAVUserAndControllerPair___Z
-          (void *this,UserAndControllerPair **param_1)
+          (void *this,UserAndControllerPair **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21207,9 +21211,9 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUserAndControllerPair___
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (UserAndControllerPair *)0x0;
+  *__abi_returnValue = (UserAndControllerPair *)0x0;
   pUVar3 = (UserAndControllerPair *)(**(code **)(*(longlong *)this + 0x50))();
-  *param_1 = pUVar3;
+  *__abi_returnValue = pUVar3;
   return 0;
 }
 
@@ -21218,7 +21222,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUserAndControllerPair___
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUserAndControllerPair______abi_get_HasCurrent__Q__IIterator_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVUserAndControllerPair___Details_2Platform__UE_AAAJPEA_N_Z
-          (void *this,bool *param_1)
+          (void *this,bool *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21231,9 +21235,9 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUserAndControllerPair___
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_1 = false;
+  *__abi_returnValue = false;
   bVar2 = (bool)(**(code **)(*(longlong *)this + 0x58))();
-  *param_1 = bVar2;
+  *__abi_returnValue = bVar2;
   return 0;
 }
 
@@ -21245,8 +21249,8 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVUserAndControllerPair___
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVUser_System_Xbox_Windows______abi_add_VectorChanged__Q__IObservableVector_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJPE_AAV__VectorChangedEventHandler_PE_AAVUser_System_Xbox_Windows___234_PEAVEventRegistrationToken_34__Z
-          (void *this,VectorChangedEventHandler<Windows::Xbox::System::User__> *param_1,
-          EventRegistrationToken *param_2)
+          (void *this,VectorChangedEventHandler<Windows::Xbox::System::User__> *__param0,
+          EventRegistrationToken *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21265,9 +21269,9 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVUser_System_Xbox
     return lVar2;
   }
   memset(&local_30,0,8);
-  param_2->Value = (long64)local_30;
-  (**(code **)(*(longlong *)this + 0x40))(this,&local_30,param_1);
-  param_2->Value = (long64)local_30;
+  __abi_returnValue->Value = (long64)local_30;
+  (**(code **)(*(longlong *)this + 0x40))(this,&local_30,__param0);
+  __abi_returnValue->Value = (long64)local_30;
   return 0;
 }
 
@@ -21276,7 +21280,7 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVUser_System_Xbox
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVUser_System_Xbox_Windows______abi_remove_VectorChanged__Q__IObservableVector_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJVEventRegistrationToken_34__Z
-          (void *this,EventRegistrationToken param_1)
+          (void *this,EventRegistrationToken __param0)
 
 {
   code *pcVar1;
@@ -21300,8 +21304,8 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVUser_System_Xbox
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVUserAndControllerPair______abi_add_VectorChanged__Q__IObservableVector_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJPE_AAV__VectorChangedEventHandler_PE_AAVUserAndControllerPair___234_PEAVEventRegistrationToken_34__Z
-          (void *this,VectorChangedEventHandler<UserAndControllerPair__> *param_1,
-          EventRegistrationToken *param_2)
+          (void *this,VectorChangedEventHandler<UserAndControllerPair__> *__param0,
+          EventRegistrationToken *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21320,9 +21324,9 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVUserAndControlle
     return lVar2;
   }
   memset(&local_30,0,8);
-  param_2->Value = (long64)local_30;
-  (**(code **)(*(longlong *)this + 0x40))(this,&local_30,param_1);
-  param_2->Value = (long64)local_30;
+  __abi_returnValue->Value = (long64)local_30;
+  (**(code **)(*(longlong *)this + 0x40))(this,&local_30,__param0);
+  __abi_returnValue->Value = (long64)local_30;
   return 0;
 }
 
@@ -21331,7 +21335,7 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVUserAndControlle
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVUserAndControllerPair______abi_remove_VectorChanged__Q__IObservableVector_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJVEventRegistrationToken_34__Z
-          (void *this,EventRegistrationToken param_1)
+          (void *this,EventRegistrationToken __param0)
 
 {
   code *pcVar1;
@@ -21352,7 +21356,7 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVUserAndControlle
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows______abi_Append__Q__IVector_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJPE_AAVUser_System_Xbox_4__Z
-          (void *this,User *param_1)
+          (void *this,User *__param0)
 
 {
   code *pcVar1;
@@ -21366,7 +21370,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows__
   }
   Platform::Collections::
   Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
-  Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::Append(this,param_1);
+  Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::Append(this,__param0);
   return 0;
 }
 
@@ -21422,7 +21426,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Wind
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows______abi_GetAt__Q__IVector_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJIPEAPE_AAVUser_System_Xbox_4__Z
-          (void *this,uint param_1,User **param_2)
+          (void *this,uint __param0,User **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21435,12 +21439,12 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows__
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_2 = (User *)0x0;
+  *__abi_returnValue = (User *)0x0;
   pUVar3 = Platform::Collections::
            Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::
            [Windows::Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::GetAt
-                     (this,param_1);
-  *param_2 = pUVar3;
+                     (this,__param0);
+  *__abi_returnValue = pUVar3;
   return 0;
 }
 
@@ -21464,7 +21468,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Wind
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows______abi_GetMany__Q__IVector_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJIIPEAPE_AAVUser_System_Xbox_4_PEAI_Z
-          (void *this,uint param_1,uint param_2,User **param_3,uint *param_4)
+          (void *this,uint __param0,uint __param_length1,User **__param1,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21483,16 +21487,17 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows__
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_4 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<Windows::Xbox::System::User_^,1>::
   ArrayReference<Windows::Xbox::System::User__,1>
-            ((ArrayReference<Windows::Xbox::System::User__,1> *)local_c8,param_3,param_2,true);
+            ((ArrayReference<Windows::Xbox::System::User__,1> *)local_c8,__param1,__param_length1,
+             true);
   uVar3 = Platform::Collections::
           Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::
           [Windows::Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::GetMany
-                    (this,param_1,
+                    (this,__param0,
                      (WriteOnlyArray<Windows::Xbox::System::User__,1> *)(local_c8 + 0x20));
-  *param_4 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -21513,7 +21518,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Wind
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows______abi_GetView__Q__IVector_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJPEAPE_AAU__IVectorView_PE_AAVUser_System_Xbox_Windows___234__Z
-          (void *this,IVectorView<Windows::Xbox::System::User__> **param_1)
+          (void *this,IVectorView<Windows::Xbox::System::User__> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21521,7 +21526,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows__
   VectorView<Windows::Xbox::System::User__,std::equal_to<Windows::Xbox::System::User__>,1> *pVVar3;
   
   if (*(char *)((longlong)this + 0x88) == '\0') {
-    *param_1 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
+    *__abi_returnValue = (IVectorView<Windows::Xbox::System::User__> *)0x0;
     pVVar3 = Platform::Details::Heap::Allocate(0x58,0x70);
     pVVar3 = Platform::Collections::
              VectorView<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>
@@ -21535,7 +21540,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows__
       (**(code **)(pVVar3->_padding_ + 8))(pVVar3);
       (**(code **)(pVVar3->_padding_ + 0x10))(pVVar3);
     }
-    *param_1 = (IVectorView<Windows::Xbox::System::User__> *)pVVar3;
+    *__abi_returnValue = (IVectorView<Windows::Xbox::System::User__> *)pVVar3;
     return 0;
   }
   __abi_WinRTraiseObjectDisposedException();
@@ -21561,7 +21566,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Wind
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows______abi_IndexOf__Q__IVector_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJPE_AAVUser_System_Xbox_4_PEAIPEA_N_Z
-          (void *this,User *param_1,uint *param_2,bool *param_3)
+          (void *this,User *__param0,uint *__param1,bool *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21574,13 +21579,13 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows__
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_3 = false;
-  *param_2 = 0;
+  *__abi_returnValue = false;
+  *__param1 = 0;
   bVar2 = Platform::Collections::Details::
           VectorIndexOf<Windows::Xbox::System::User__,std::equal_to<Windows::Xbox::System::User__>_>
                     (*(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-                       **)((longlong)this + 0x48),param_1,param_2);
-  *param_3 = bVar2;
+                       **)((longlong)this + 0x48),__param0,__param1);
+  *__abi_returnValue = bVar2;
   return 0;
 }
 
@@ -21601,7 +21606,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Wind
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows______abi_InsertAt__Q__IVector_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJIPE_AAVUser_System_Xbox_4__Z
-          (void *this,uint param_1,User *param_2)
+          (void *this,uint __param0,User *__param1)
 
 {
   code *pcVar1;
@@ -21615,7 +21620,8 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows__
   }
   Platform::Collections::
   Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
-  Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::InsertAt(this,param_1,param_2);
+  Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::InsertAt(this,__param0,__param1)
+  ;
   return 0;
 }
 
@@ -21636,7 +21642,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Wind
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows______abi_RemoveAt__Q__IVector_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJI_Z
-          (void *this,uint param_1)
+          (void *this,uint __param0)
 
 {
   code *pcVar1;
@@ -21650,7 +21656,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows__
   }
   Platform::Collections::
   Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
-  Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::RemoveAt(this,param_1);
+  Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::RemoveAt(this,__param0);
   return 0;
 }
 
@@ -21709,7 +21715,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Wind
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows______abi_ReplaceAll__Q__IVector_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJIPEAPE_AAVUser_System_Xbox_4__Z
-          (void *this,uint param_1,User **param_2)
+          (void *this,uint __param_length0,User **__param0)
 
 {
   code *pcVar1;
@@ -21782,8 +21788,8 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows__
         _vftable__for__Platform__Object_s__Platform__Details__IWeakReferenceSource__;
   if (((uint)local_b8._padding_ == 0) && (local_b8._padding_ == 0)) {
     local_b8._padding_._4_1_ = 1;
-    local_b8._padding_._0_4_ = param_1;
-    local_b8._padding_ = (longlong)param_2;
+    local_b8._padding_._0_4_ = __param_length0;
+    local_b8._padding_ = (longlong)__param0;
     Platform::Collections::
     Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
     Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::ReplaceAll(this,&local_b8);
@@ -21812,7 +21818,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Wind
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows______abi_SetAt__Q__IVector_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJIPE_AAVUser_System_Xbox_4__Z
-          (void *this,uint param_1,User *param_2)
+          (void *this,uint __param0,User *__param1)
 
 {
   code *pcVar1;
@@ -21826,7 +21832,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows__
   }
   Platform::Collections::
   Vector<Windows::Xbox::System::User_^,std::equal_to<Windows::Xbox::System::User_^>,1>::[Windows::
-  Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::SetAt(this,param_1,param_2);
+  Foundation::Collections::IVector<Windows::Xbox::System::User_^>]::SetAt(this,__param0,__param1);
   return 0;
 }
 
@@ -21847,7 +21853,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Wind
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows______abi_get_Size__Q__IVector_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJPEAI_Z
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21860,9 +21866,9 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Windows__
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)((longlong)this + 8) + 0x90))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -21883,7 +21889,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUser_System_Xbox_Wind
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair______abi_Append__Q__IVector_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJPE_AAVUserAndControllerPair___Z
-          (void *this,UserAndControllerPair *param_1)
+          (void *this,UserAndControllerPair *__param0)
 
 {
   code *pcVar1;
@@ -21896,7 +21902,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair_____
     return lVar2;
   }
   Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
-  [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::Append(this,param_1);
+  [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::Append(this,__param0);
   return 0;
 }
 
@@ -21951,7 +21957,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair______abi_GetAt__Q__IVector_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJIPEAPE_AAVUserAndControllerPair___Z
-          (void *this,uint param_1,UserAndControllerPair **param_2)
+          (void *this,uint __param0,UserAndControllerPair **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -21964,11 +21970,11 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair_____
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_2 = (UserAndControllerPair *)0x0;
+  *__abi_returnValue = (UserAndControllerPair *)0x0;
   pUVar3 = Platform::Collections::
            Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::[Windows::
-           Foundation::Collections::IVector<UserAndControllerPair_^>]::GetAt(this,param_1);
-  *param_2 = pUVar3;
+           Foundation::Collections::IVector<UserAndControllerPair_^>]::GetAt(this,__param0);
+  *__abi_returnValue = pUVar3;
   return 0;
 }
 
@@ -21992,7 +21998,8 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair______abi_GetMany__Q__IVector_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJIIPEAPE_AAVUserAndControllerPair__PEAI_Z
-          (void *this,uint param_1,uint param_2,UserAndControllerPair **param_3,uint *param_4)
+          (void *this,uint __param0,uint __param_length1,UserAndControllerPair **__param1,
+          uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -22011,14 +22018,14 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair_____
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_4 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<UserAndControllerPair_^,1>::ArrayReference<UserAndControllerPair__,1>
-            ((ArrayReference<UserAndControllerPair__,1> *)local_c8,param_3,param_2,true);
+            ((ArrayReference<UserAndControllerPair__,1> *)local_c8,__param1,__param_length1,true);
   uVar3 = Platform::Collections::
           Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::[Windows::
           Foundation::Collections::IVector<UserAndControllerPair_^>]::GetMany
-                    (this,param_1,(WriteOnlyArray<UserAndControllerPair__,1> *)(local_c8 + 0x20));
-  *param_4 = uVar3;
+                    (this,__param0,(WriteOnlyArray<UserAndControllerPair__,1> *)(local_c8 + 0x20));
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -22040,7 +22047,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair______abi_GetView__Q__IVector_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJPEAPE_AAU__IVectorView_PE_AAVUserAndControllerPair___234__Z
-          (void *this,IVectorView<UserAndControllerPair__> **param_1)
+          (void *this,IVectorView<UserAndControllerPair__> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -22048,7 +22055,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair_____
   VectorView<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>,1> *pVVar3;
   
   if (*(char *)((longlong)this + 0x88) == '\0') {
-    *param_1 = (IVectorView<UserAndControllerPair__> *)0x0;
+    *__abi_returnValue = (IVectorView<UserAndControllerPair__> *)0x0;
     pVVar3 = Platform::Details::Heap::Allocate(0x58,0x70);
     pVVar3 = Platform::Collections::
              VectorView<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
@@ -22061,7 +22068,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair_____
       (**(code **)(pVVar3->_padding_ + 8))(pVVar3);
       (**(code **)(pVVar3->_padding_ + 0x10))(pVVar3);
     }
-    *param_1 = (IVectorView<UserAndControllerPair__> *)pVVar3;
+    *__abi_returnValue = (IVectorView<UserAndControllerPair__> *)pVVar3;
     return 0;
   }
   __abi_WinRTraiseObjectDisposedException();
@@ -22087,7 +22094,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair______abi_IndexOf__Q__IVector_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJPE_AAVUserAndControllerPair__PEAIPEA_N_Z
-          (void *this,UserAndControllerPair *param_1,uint *param_2,bool *param_3)
+          (void *this,UserAndControllerPair *__param0,uint *__param1,bool *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -22100,13 +22107,13 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair_____
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_3 = false;
-  *param_2 = 0;
+  *__abi_returnValue = false;
+  *__param1 = 0;
   bVar2 = Platform::Collections::Details::
           VectorIndexOf<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>_>
                     (*(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **)
-                      ((longlong)this + 0x48),param_1,param_2);
-  *param_3 = bVar2;
+                      ((longlong)this + 0x48),__param0,__param1);
+  *__abi_returnValue = bVar2;
   return 0;
 }
 
@@ -22127,7 +22134,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair______abi_InsertAt__Q__IVector_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJIPE_AAVUserAndControllerPair___Z
-          (void *this,uint param_1,UserAndControllerPair *param_2)
+          (void *this,uint __param0,UserAndControllerPair *__param1)
 
 {
   code *pcVar1;
@@ -22141,7 +22148,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair_____
   }
   Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
   [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::InsertAt
-            (this,param_1,param_2);
+            (this,__param0,__param1);
   return 0;
 }
 
@@ -22162,7 +22169,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair______abi_RemoveAt__Q__IVector_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJI_Z
-          (void *this,uint param_1)
+          (void *this,uint __param0)
 
 {
   code *pcVar1;
@@ -22175,7 +22182,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair_____
     return lVar2;
   }
   Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
-  [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::RemoveAt(this,param_1);
+  [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::RemoveAt(this,__param0);
   return 0;
 }
 
@@ -22233,7 +22240,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair______abi_ReplaceAll__Q__IVector_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJIPEAPE_AAVUserAndControllerPair___Z
-          (void *this,uint param_1,UserAndControllerPair **param_2)
+          (void *this,uint __param_length0,UserAndControllerPair **__param0)
 
 {
   code *pcVar1;
@@ -22303,8 +22310,8 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair_____
         _vftable__for__Platform__Object_s__Platform__Details__IWeakReferenceSource__;
   if (((uint)local_b8._padding_ == 0) && (local_b8._padding_ == 0)) {
     local_b8._padding_._4_1_ = 1;
-    local_b8._padding_._0_4_ = param_1;
-    local_b8._padding_ = (longlong)param_2;
+    local_b8._padding_._0_4_ = __param_length0;
+    local_b8._padding_ = (longlong)__param0;
     Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>
     ::[Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::ReplaceAll
               (this,&local_b8);
@@ -22333,7 +22340,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair______abi_SetAt__Q__IVector_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJIPE_AAVUserAndControllerPair___Z
-          (void *this,uint param_1,UserAndControllerPair *param_2)
+          (void *this,uint __param0,UserAndControllerPair *__param1)
 
 {
   code *pcVar1;
@@ -22346,7 +22353,8 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair_____
     return lVar2;
   }
   Platform::Collections::Vector<UserAndControllerPair_^,std::equal_to<UserAndControllerPair_^>,1>::
-  [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::SetAt(this,param_1,param_2);
+  [Windows::Foundation::Collections::IVector<UserAndControllerPair_^>]::SetAt
+            (this,__param0,__param1);
   return 0;
 }
 
@@ -22367,7 +22375,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair______abi_get_Size__Q__IVector_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____Vector_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJPEAI_Z
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -22380,9 +22388,9 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair_____
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)((longlong)this + 8) + 0x90))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -22403,7 +22411,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVUserAndControllerPair
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUser_System_Xbox_Windows______abi_GetAt__Q__IVectorView_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____VectorView_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJIPEAPE_AAVUser_System_Xbox_4__Z
-          (void *this,uint param_1,User **param_2)
+          (void *this,uint __param0,User **__abi_returnValue)
 
 {
   longlong lVar1;
@@ -22424,15 +22432,16 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUser_System_Xbox_Windo
     lVar4 = (*pcVar3)();
     return lVar4;
   }
-  *param_2 = (User *)0x0;
+  *__abi_returnValue = (User *)0x0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     lVar1 = **(longlong **)((longlong)this + 0x40);
-    if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3)) {
-      pUVar2 = *(User **)(lVar1 + (ulonglong)param_1 * 8);
+    if ((ulonglong)__param0 < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3))
+    {
+      pUVar2 = *(User **)(lVar1 + (ulonglong)__param0 * 8);
       if (pUVar2 != (User *)0x0) {
         (**(code **)(*(longlong *)pUVar2 + 8))(pUVar2);
       }
-      *param_2 = pUVar2;
+      *__abi_returnValue = pUVar2;
       return 0;
     }
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -22456,13 +22465,13 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUser_System_Xbox_Windo
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUser_System_Xbox_Windows______abi_GetMany__Q__IVectorView_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____VectorView_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJIIPEAPE_AAVUser_System_Xbox_4_PEAI_Z
-          (void *this,uint param_1,uint param_2,User **param_3,uint *param_4)
+          (void *this,uint __param0,uint __param_length1,User **__param1,uint *__abi_returnValue)
 
 {
-  vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> *pvVar1;
-  code *pcVar2;
-  long lVar3;
-  uint uVar4;
+  vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> *v;
+  code *pcVar1;
+  long lVar2;
+  uint uVar3;
   undefined1 auStack_108 [32];
   ChangedStateException *local_e8;
   void *local_e0;
@@ -22475,23 +22484,23 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUser_System_Xbox_Windo
   local_38 = __security_cookie ^ (ulonglong)auStack_108;
   if (*(char *)((longlong)this + 0x68) != '\0') {
     __abi_WinRTraiseObjectDisposedException();
-    pcVar2 = (code *)swi(3);
-    lVar3 = (*pcVar2)();
-    return lVar3;
+    pcVar1 = (code *)swi(3);
+    lVar2 = (*pcVar1)();
+    return lVar2;
   }
-  *param_4 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<Windows::Xbox::System::User_^,1>::
   ArrayReference<Windows::Xbox::System::User__,1>
-            ((ArrayReference<Windows::Xbox::System::User__,1> *)local_c8,param_3,param_2,true);
+            ((ArrayReference<Windows::Xbox::System::User__,1> *)local_c8,__param1,__param_length1,
+             true);
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
-    pvVar1 = *(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-               **)((longlong)this + 0x40);
-    if ((ulonglong)param_1 <=
-        (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 3)) {
-      uVar4 = Platform::Collections::Details::VectorGetMany<Windows::Xbox::System::User__>
-                        (pvVar1,param_1,
+    v = *(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_> **)
+         ((longlong)this + 0x40);
+    if ((ulonglong)__param0 <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3)) {
+      uVar3 = Platform::Collections::Details::VectorGetMany<Windows::Xbox::System::User__>
+                        (v,__param0,
                          (WriteOnlyArray<Windows::Xbox::System::User__,1> *)(local_c8 + 0x20));
-      *param_4 = uVar4;
+      *__abi_returnValue = uVar3;
       return 0;
     }
     local_e8 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -22515,14 +22524,14 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUser_System_Xbox_Windo
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUser_System_Xbox_Windows______abi_IndexOf__Q__IVectorView_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____VectorView_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJPE_AAVUser_System_Xbox_4_PEAIPEA_N_Z
-          (void *this,User *param_1,uint *param_2,bool *param_3)
+          (void *this,User *__param0,uint *__param1,bool *__abi_returnValue)
 
 {
   code *pcVar1;
   bool bVar2;
   long lVar3;
   ChangedStateException *this_00;
-  Object *pOVar4;
+  Object *__objArg;
   void *local_18;
   undefined8 local_10;
   
@@ -22533,19 +22542,19 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUser_System_Xbox_Windo
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_3 = false;
-  *param_2 = 0;
+  *__abi_returnValue = false;
+  *__param1 = 0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     bVar2 = Platform::Collections::Details::
             VectorIndexOf<Windows::Xbox::System::User__,std::equal_to<Windows::Xbox::System::User__>_>
                       (*(vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-                         **)((longlong)this + 0x40),param_1,param_2);
-    *param_3 = bVar2;
+                         **)((longlong)this + 0x40),__param0,__param1);
+    *__abi_returnValue = bVar2;
     return 0;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar4 = (Object *)Platform::ChangedStateException::ChangedStateException(this_00);
-  local_18 = __abi_winrt_ptr_ctor(pOVar4);
+  __objArg = (Object *)Platform::ChangedStateException::ChangedStateException(this_00);
+  local_18 = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_18,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
 }
@@ -22555,7 +22564,7 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUser_System_Xbox_Windo
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUser_System_Xbox_Windows______abi_get_Size__Q__IVectorView_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows____VectorView_PE_AAVUser_System_Xbox_Windows__U__equal_to_PE_AAVUser_System_Xbox_Windows___std___00_2Platform__UE_AAAJPEAI_Z
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -22568,9 +22577,9 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUser_System_Xbox_Windo
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)this + 0x50))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -22579,7 +22588,7 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUser_System_Xbox_Windo
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUserAndControllerPair______abi_GetAt__Q__IVectorView_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____VectorView_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJIPEAPE_AAVUserAndControllerPair___Z
-          (void *this,uint param_1,UserAndControllerPair **param_2)
+          (void *this,uint __param0,UserAndControllerPair **__abi_returnValue)
 
 {
   longlong lVar1;
@@ -22600,15 +22609,16 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUserAndControllerPair_
     lVar4 = (*pcVar3)();
     return lVar4;
   }
-  *param_2 = (UserAndControllerPair *)0x0;
+  *__abi_returnValue = (UserAndControllerPair *)0x0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     lVar1 = **(longlong **)((longlong)this + 0x40);
-    if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3)) {
-      pUVar2 = *(UserAndControllerPair **)(lVar1 + (ulonglong)param_1 * 8);
+    if ((ulonglong)__param0 < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3))
+    {
+      pUVar2 = *(UserAndControllerPair **)(lVar1 + (ulonglong)__param0 * 8);
       if (pUVar2 != (UserAndControllerPair *)0x0) {
         (**(code **)(pUVar2->_padding_ + 8))(pUVar2);
       }
-      *param_2 = pUVar2;
+      *__abi_returnValue = pUVar2;
       return 0;
     }
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -22632,13 +22642,14 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUserAndControllerPair_
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUserAndControllerPair______abi_GetMany__Q__IVectorView_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____VectorView_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJIIPEAPE_AAVUserAndControllerPair__PEAI_Z
-          (void *this,uint param_1,uint param_2,UserAndControllerPair **param_3,uint *param_4)
+          (void *this,uint __param0,uint __param_length1,UserAndControllerPair **__param1,
+          uint *__abi_returnValue)
 
 {
-  vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *pvVar1;
-  code *pcVar2;
-  long lVar3;
-  uint uVar4;
+  vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *v;
+  code *pcVar1;
+  long lVar2;
+  uint uVar3;
   undefined1 auStack_108 [32];
   ChangedStateException *local_e8;
   void *local_e0;
@@ -22651,22 +22662,20 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUserAndControllerPair_
   local_38 = __security_cookie ^ (ulonglong)auStack_108;
   if (*(char *)((longlong)this + 0x68) != '\0') {
     __abi_WinRTraiseObjectDisposedException();
-    pcVar2 = (code *)swi(3);
-    lVar3 = (*pcVar2)();
-    return lVar3;
+    pcVar1 = (code *)swi(3);
+    lVar2 = (*pcVar1)();
+    return lVar2;
   }
-  *param_4 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<UserAndControllerPair_^,1>::ArrayReference<UserAndControllerPair__,1>
-            ((ArrayReference<UserAndControllerPair__,1> *)local_c8,param_3,param_2,true);
+            ((ArrayReference<UserAndControllerPair__,1> *)local_c8,__param1,__param_length1,true);
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
-    pvVar1 = *(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **)
-              ((longlong)this + 0x40);
-    if ((ulonglong)param_1 <=
-        (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 3)) {
-      uVar4 = Platform::Collections::Details::VectorGetMany<UserAndControllerPair__>
-                        (pvVar1,param_1,
-                         (WriteOnlyArray<UserAndControllerPair__,1> *)(local_c8 + 0x20));
-      *param_4 = uVar4;
+    v = *(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **)
+         ((longlong)this + 0x40);
+    if ((ulonglong)__param0 <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3)) {
+      uVar3 = Platform::Collections::Details::VectorGetMany<UserAndControllerPair__>
+                        (v,__param0,(WriteOnlyArray<UserAndControllerPair__,1> *)(local_c8 + 0x20));
+      *__abi_returnValue = uVar3;
       return 0;
     }
     local_e8 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -22690,14 +22699,14 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUserAndControllerPair_
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUserAndControllerPair______abi_IndexOf__Q__IVectorView_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____VectorView_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJPE_AAVUserAndControllerPair__PEAIPEA_N_Z
-          (void *this,UserAndControllerPair *param_1,uint *param_2,bool *param_3)
+          (void *this,UserAndControllerPair *__param0,uint *__param1,bool *__abi_returnValue)
 
 {
   code *pcVar1;
   bool bVar2;
   long lVar3;
   ChangedStateException *this_00;
-  Object *pOVar4;
+  Object *__objArg;
   void *local_18;
   undefined8 local_10;
   
@@ -22708,19 +22717,19 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUserAndControllerPair_
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_3 = false;
-  *param_2 = 0;
+  *__abi_returnValue = false;
+  *__param1 = 0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     bVar2 = Platform::Collections::Details::
             VectorIndexOf<UserAndControllerPair__,std::equal_to<UserAndControllerPair__>_>
                       (*(vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> **
-                        )((longlong)this + 0x40),param_1,param_2);
-    *param_3 = bVar2;
+                        )((longlong)this + 0x40),__param0,__param1);
+    *__abi_returnValue = bVar2;
     return 0;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar4 = (Object *)Platform::ChangedStateException::ChangedStateException(this_00);
-  local_18 = __abi_winrt_ptr_ctor(pOVar4);
+  __objArg = (Object *)Platform::ChangedStateException::ChangedStateException(this_00);
+  local_18 = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_18,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
 }
@@ -22730,7 +22739,7 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUserAndControllerPair_
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUserAndControllerPair______abi_get_Size__Q__IVectorView_PE_AAVUserAndControllerPair___Collections_Foundation_Windows____VectorView_PE_AAVUserAndControllerPair__U__equal_to_PE_AAVUserAndControllerPair___std___00_2Platform__UE_AAAJPEAI_Z
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -22743,9 +22752,9 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUserAndControllerPair_
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)this + 0x50))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -22754,11 +22763,11 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVUserAndControllerPair_
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___VectorChangedEventHandler_PE_AAVUser_System_Xbox_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___VectorChangedEventHandler_PE_AAVUser_System_Xbox_Windows___Collections_Foundation_Windows__2345_UE_AAAJPE_AAU__IObservableVector_PE_AAVUser_System_Xbox_Windows___345_PE_AAUIVectorChangedEventArgs_345__Z
-          (void *this,IObservableVector<Windows::Xbox::System::User__> *param_1,
-          IVectorChangedEventArgs *param_2)
+          (void *this,IObservableVector<Windows::Xbox::System::User__> *__param0,
+          IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::Collections::
@@ -22767,10 +22776,10 @@ ___abi_Windows_Foundation_Collections___VectorChangedEventHandler_PE_AAVUser_Sys
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -22781,11 +22790,11 @@ ___abi_Windows_Foundation_Collections___VectorChangedEventHandler_PE_AAVUser_Sys
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___VectorChangedEventHandler_PE_AAVUserAndControllerPair_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___VectorChangedEventHandler_PE_AAVUserAndControllerPair___Collections_Foundation_Windows__2345_UE_AAAJPE_AAU__IObservableVector_PE_AAVUserAndControllerPair___345_PE_AAUIVectorChangedEventArgs_345__Z
-          (void *this,IObservableVector<UserAndControllerPair__> *param_1,
-          IVectorChangedEventArgs *param_2)
+          (void *this,IObservableVector<UserAndControllerPair__> *__param0,
+          IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::Collections::VectorChangedEventHandler<UserAndControllerPair_^___ptr64>
@@ -22793,10 +22802,10 @@ ___abi_Windows_Foundation_Collections___VectorChangedEventHandler_PE_AAVUserAndC
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -22807,18 +22816,18 @@ ___abi_Windows_Foundation_Collections___VectorChangedEventHandler_PE_AAVUserAndC
 
 EventRegistrationToken __thiscall
 Windows::Xbox::System::IUserStatics::UserAdded::add
-          (void *this,EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *param_1)
+          (void *this,EventHandler<Windows::Xbox::System::UserAddedEventArgs__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x50))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x50))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22826,18 +22835,18 @@ Windows::Xbox::System::IUserStatics::UserAdded::add
 
 EventRegistrationToken __thiscall
 Windows::Xbox::System::IUserStatics::UserRemoved::add
-          (void *this,EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *param_1)
+          (void *this,EventHandler<Windows::Xbox::System::UserRemovedEventArgs__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x60))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x60))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22892,15 +22901,15 @@ Vector<UserAndControllerPair_^___ptr64,std::equal_to<UserAndControllerPair_^___p
 uint __thiscall Windows::Xbox::System::IUser::Id::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22910,15 +22919,15 @@ uint __thiscall
 Windows::Foundation::Collections::IVector<Windows::Xbox::System::User_^>::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22928,15 +22937,15 @@ uint __thiscall
 Windows::Foundation::Collections::IVector<UserAndControllerPair_^>::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22946,15 +22955,15 @@ User * __thiscall Windows::Xbox::System::IUserRemovedEventArgs::User::get(void *
 
 {
   User *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   User *local_res8 [4];
   
   local_res8[0] = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (User *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -22964,7 +22973,7 @@ User * __thiscall Windows::Xbox::System::IUserRemovedEventArgs::User::get(void *
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22974,8 +22983,8 @@ IVectorView<Windows::Xbox::System::User__> * __cdecl Windows::Xbox::System::User
 
 {
   IVectorView<Windows::Xbox::System::User__> *pIVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   IVectorView<Windows::Xbox::System::User__> *local_res8;
   longlong *local_res10;
   Guid local_20;
@@ -22992,16 +23001,16 @@ IVectorView<Windows::Xbox::System::User__> * __cdecl Windows::Xbox::System::User
   local_20.__j = 0x9e;
   local_20.__k = 'P';
   local_res10 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.System.User",&local_20,&local_res10);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.System.User",&local_20,&local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
-  iVar3 = (**(code **)(*local_res10 + 0x48))(local_res10,&local_res8);
+  __hrArg_00 = (**(code **)(*local_res10 + 0x48))(local_res10,&local_res8);
   pIVar1 = local_res8;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res8 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
       (**(code **)(*(longlong *)local_res8 + 8))();
     }
@@ -23015,7 +23024,7 @@ IVectorView<Windows::Xbox::System::User__> * __cdecl Windows::Xbox::System::User
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 

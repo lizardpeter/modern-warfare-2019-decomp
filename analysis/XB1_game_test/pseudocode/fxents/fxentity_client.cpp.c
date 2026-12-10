@@ -31,30 +31,31 @@ void __cdecl CG_FXEntities_Init(void)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_StartFxOnFXEnt(int param_1,ClientFxEntity *param_2,int param_3,int param_4)
+void __cdecl CG_StartFxOnFXEnt(int fxEntNum,ClientFxEntity *fxEnt,int startAtTime,int triggerTime)
 
 {
-  Material *pMVar1;
-  LocalClientNum_t LVar2;
+  Material *markMaterialOverride;
+  LocalClientNum_t localClientNum;
   CgDynamicMedia *this;
-  FXRegisteredDef *pFVar3;
+  FXRegisteredDef *def;
   undefined1 auStackY_a8 [32];
   tmat33_t<vec3_t> local_68;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  AnglesToAxis(&(param_2->info).angles,&local_68);
+  AnglesToAxis(&(fxEnt->info).angles,&local_68);
   this = CgDynamicMedia::GetCgDynamicMedia();
-  pFVar3 = CgDynamicMedia::GetFx(this,(uint)(param_2->info).fxId);
-  pMVar1 = MARK_MATERIAL_OVERRIDE_NONE;
-  if (pFVar3->m_particleSystemDef == (ParticleSystemDef *)0x0) {
+  def = CgDynamicMedia::GetFx(this,(uint)(fxEnt->info).fxId);
+  markMaterialOverride = MARK_MATERIAL_OVERRIDE_NONE;
+  if (def->m_particleSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_client.cpp",0x24,
                        ASSERT_TYPE_ASSERT,"(effectDef->IsValid())","%s");
   }
-  LVar2 = CL_GetOnlyLocalClientNum();
+  localClientNum = CL_GetOnlyLocalClientNum();
   FX_SpawnOrientedEffectForClientEffect
-            (LVar2,pFVar3,param_3,(vec3_t *)param_2,&local_68,param_1,param_4,pMVar1);
+            (localClientNum,def,startAtTime,(vec3_t *)fxEnt,&local_68,fxEntNum,triggerTime,
+             markMaterialOverride);
   return;
 }
 
@@ -77,54 +78,53 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Fx(int param_1,ClientFxEntity *param_2)
+void __cdecl CG_Fx(int fxEntNum,ClientFxEntity *fxEnt)
 
 {
-  ParticleSystemHandle PVar1;
-  LocalClientNum_t LVar2;
+  ParticleSystemHandle particleSystemHandle;
+  LocalClientNum_t localClientNum;
   
-  if (param_2 == (ClientFxEntity *)0x0) {
+  if (fxEnt == (ClientFxEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_client.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"(fxEnt)","%s");
   }
-  if (((param_2->info).flags & 0x10) == 0) {
+  if (((fxEnt->info).flags & 0x10) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_client.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"(FXEntity_IsValid( &fxEnt->info ))","%s");
   }
-  if (((param_2->info).flags & 0x20) != 0) {
+  if (((fxEnt->info).flags & 0x20) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_client.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(!FXEntity_IsLoopingType( &fxEnt->info ))","%s");
   }
-  if (((param_2->info).flags & 0x20) != 0) {
+  if (((fxEnt->info).flags & 0x20) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity.h",0x60,
                        ASSERT_TYPE_ASSERT,"(!FXEntity_IsLoopingType( fxEnt ))",
                        "%s\n\tTried to get trigger time on a looping-type FX entity.");
   }
-  if (param_2->triggerTime != (param_2->info).un1.triggerTime) {
-    PVar1 = param_2->particleSystem;
-    if (PVar1 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-      LVar2 = CL_GetOnlyLocalClientNum();
-      CG_DoneWithEffect(LVar2,PVar1);
-      param_2->particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
+  if (fxEnt->triggerTime != (fxEnt->info).un1.triggerTime) {
+    particleSystemHandle = fxEnt->particleSystem;
+    if (particleSystemHandle != PARTICLE_SYSTEM_INVALID_HANDLE) {
+      localClientNum = CL_GetOnlyLocalClientNum();
+      CG_DoneWithEffect(localClientNum,particleSystemHandle);
+      fxEnt->particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
     }
-    if (((param_2->info).flags & 0x20) != 0) {
+    if (((fxEnt->info).flags & 0x20) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity.h",0x60,
                          ASSERT_TYPE_ASSERT,"(!FXEntity_IsLoopingType( fxEnt ))",
                          "%s\n\tTried to get trigger time on a looping-type FX entity.");
     }
-    if (((param_2->info).flags & 0x20) != 0) {
+    if (((fxEnt->info).flags & 0x20) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity.h",0x60,
                          ASSERT_TYPE_ASSERT,"(!FXEntity_IsLoopingType( fxEnt ))",
                          "%s\n\tTried to get trigger time on a looping-type FX entity.");
     }
-    CG_StartFxOnFXEnt(param_1,param_2,(param_2->info).un1.triggerTime,
-                      (param_2->info).un1.triggerTime);
+    CG_StartFxOnFXEnt(fxEntNum,fxEnt,(fxEnt->info).un1.triggerTime,(fxEnt->info).un1.triggerTime);
   }
   return;
 }
@@ -158,7 +158,7 @@ void __cdecl CG_Fx(int param_1,ClientFxEntity *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_LoopFx(int param_1,ClientFxEntity *param_2)
+void __cdecl CG_LoopFx(int fxEntNum,ClientFxEntity *fxEnt)
 
 {
   float fVar1;
@@ -167,76 +167,76 @@ void __cdecl CG_LoopFx(int param_1,ClientFxEntity *param_2)
   float fVar4;
   float fVar5;
   float fVar6;
-  LocalClientNum_t LVar7;
-  int iVar8;
-  cg_t *pcVar9;
-  ParticleSystemHandle PVar10;
-  int iVar11;
-  ParticleSystem *pPVar12;
+  LocalClientNum_t localClientNum;
+  int triggerTime;
+  cg_t *pcVar7;
+  ParticleSystemHandle PVar8;
+  int startAtTime;
+  ParticleSystem *pPVar9;
   
-  LVar7 = CL_GetOnlyLocalClientNum();
-  pcVar9 = CG_GetLocalClientGlobals(LVar7);
-  fVar1 = (param_2->info).loopingCullDist;
+  localClientNum = CL_GetOnlyLocalClientNum();
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  fVar1 = (fxEnt->info).loopingCullDist;
   if ((fVar1 == 0.0) ||
-     (fVar4 = (param_2->info).origin.v[0] - (pcVar9->predictedPlayerState).origin.v[0],
-     fVar5 = (param_2->info).origin.v[1] - (pcVar9->predictedPlayerState).origin.v[1],
-     fVar6 = (param_2->info).origin.v[2] - (pcVar9->predictedPlayerState).origin.v[2],
+     (fVar4 = (fxEnt->info).origin.v[0] - (pcVar7->predictedPlayerState).origin.v[0],
+     fVar5 = (fxEnt->info).origin.v[1] - (pcVar7->predictedPlayerState).origin.v[1],
+     fVar6 = (fxEnt->info).origin.v[2] - (pcVar7->predictedPlayerState).origin.v[2],
      fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6 < fVar1 * fVar1)) {
-    if (((param_2->info).flags & 0x20) == 0) {
+    if (((fxEnt->info).flags & 0x20) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity.h",0x54,
                          ASSERT_TYPE_ASSERT,"(FXEntity_IsLoopingType( fxEnt ))",
                          "%s\n\tTried to get looping period on a non looping-type FX entity.");
     }
-    iVar2 = (param_2->info).un1.triggerTime;
+    iVar2 = (fxEnt->info).un1.triggerTime;
     if (iVar2 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_client.cpp",0x4b,
                          ASSERT_TYPE_ASSERT,"(period > 0)","%s");
     }
-    if (param_2->particleSystem == PARTICLE_SYSTEM_INVALID_HANDLE) {
-      CG_StartFxOnFXEnt(param_1,param_2,pcVar9->time,pcVar9->time + iVar2);
-      PVar3 = param_2->particleSystem;
-      PVar10 = PARTICLE_SYSTEM_INVALID_HANDLE;
-      if (g_particleSystemsGeneration[(int)LVar7][PVar3 & 0xfff].__all32 == PVar3) {
-        PVar10 = PVar3 & 0xfff;
+    if (fxEnt->particleSystem == PARTICLE_SYSTEM_INVALID_HANDLE) {
+      CG_StartFxOnFXEnt(fxEntNum,fxEnt,pcVar7->time,pcVar7->time + iVar2);
+      PVar3 = fxEnt->particleSystem;
+      PVar8 = PARTICLE_SYSTEM_INVALID_HANDLE;
+      if (g_particleSystemsGeneration[(int)localClientNum][PVar3 & 0xfff].__all32 == PVar3) {
+        PVar8 = PVar3 & 0xfff;
       }
-      pPVar12 = (ParticleSystem *)0x0;
-      if ((ParticleSystem *)0xfff < g_particleSystems[(int)LVar7][PVar10]) {
-        pPVar12 = g_particleSystems[(int)LVar7][PVar10];
+      pPVar9 = (ParticleSystem *)0x0;
+      if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar8]) {
+        pPVar9 = g_particleSystems[(int)localClientNum][PVar8];
       }
-      if (pPVar12 != (ParticleSystem *)0x0) {
-        ParticleSystem::SetLoopedFxEnt(pPVar12,param_1);
+      if (pPVar9 != (ParticleSystem *)0x0) {
+        ParticleSystem::SetLoopedFxEnt(pPVar9,fxEntNum);
       }
     }
-    iVar11 = pcVar9->time;
-    iVar8 = param_2->triggerTime;
-    if (iVar8 <= iVar11) {
+    startAtTime = pcVar7->time;
+    triggerTime = fxEnt->triggerTime;
+    if (triggerTime <= startAtTime) {
       do {
-        CG_StartFxOnFXEnt(param_1,param_2,iVar11,iVar8);
-        PVar3 = param_2->particleSystem;
-        PVar10 = PARTICLE_SYSTEM_INVALID_HANDLE;
-        if (g_particleSystemsGeneration[(int)LVar7][PVar3 & 0xfff].__all32 == PVar3) {
-          PVar10 = PVar3 & 0xfff;
+        CG_StartFxOnFXEnt(fxEntNum,fxEnt,startAtTime,triggerTime);
+        PVar3 = fxEnt->particleSystem;
+        PVar8 = PARTICLE_SYSTEM_INVALID_HANDLE;
+        if (g_particleSystemsGeneration[(int)localClientNum][PVar3 & 0xfff].__all32 == PVar3) {
+          PVar8 = PVar3 & 0xfff;
         }
-        pPVar12 = (ParticleSystem *)0x0;
-        if ((ParticleSystem *)0xfff < g_particleSystems[(int)LVar7][PVar10]) {
-          pPVar12 = g_particleSystems[(int)LVar7][PVar10];
+        pPVar9 = (ParticleSystem *)0x0;
+        if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar8]) {
+          pPVar9 = g_particleSystems[(int)localClientNum][PVar8];
         }
-        if (pPVar12 != (ParticleSystem *)0x0) {
-          if (param_1 == -1) {
+        if (pPVar9 != (ParticleSystem *)0x0) {
+          if (fxEntNum == -1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h"
                                ,0xcd,ASSERT_TYPE_ASSERT,
                                "(loopedFxEnt != PARTICLE_SYSTEM_INVALID_LOOPED_FX_ENT)","%s");
           }
-          pPVar12->m_loopedFxEnt = param_1;
-          pPVar12->m_flags = pPVar12->m_flags | PARTICLE_SYSTEM_FLAG_HAS_FX_ENT_LOOPED;
+          pPVar9->m_loopedFxEnt = fxEntNum;
+          pPVar9->m_flags = pPVar9->m_flags | PARTICLE_SYSTEM_FLAG_HAS_FX_ENT_LOOPED;
         }
-        iVar8 = param_2->triggerTime + iVar2;
-        param_2->triggerTime = iVar8;
-        iVar11 = pcVar9->time;
-      } while (iVar8 <= iVar11);
+        triggerTime = fxEnt->triggerTime + iVar2;
+        fxEnt->triggerTime = triggerTime;
+        startAtTime = pcVar7->time;
+      } while (triggerTime <= startAtTime);
     }
   }
   return;
@@ -247,21 +247,21 @@ void __cdecl CG_LoopFx(int param_1,ClientFxEntity *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_FXEntitiesAddPacketEnt(int param_1)
+void __cdecl CG_FXEntitiesAddPacketEnt(int fxEntNum)
 
 {
   CL_GetOnlyLocalClientNum();
-  if (0x4ff < (uint)param_1) {
+  if (0x4ff < (uint)fxEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_client.h",0x24,
                        ASSERT_TYPE_ASSERT,"(unsigned)( fxEntindex ) < (unsigned)( 1280 )",
                        "fxEntindex doesn\'t index FX_ENTITY_MAX\n\t%i not in [0, %i)");
   }
-  if ((cg_fxEntitiesArray[param_1].info.flags & 0x20) != 0) {
-    CG_LoopFx(param_1,cg_fxEntitiesArray + param_1);
+  if ((cg_fxEntitiesArray[fxEntNum].info.flags & 0x20) != 0) {
+    CG_LoopFx(fxEntNum,cg_fxEntitiesArray + fxEntNum);
     return;
   }
-  CG_Fx(param_1,cg_fxEntitiesArray + param_1);
+  CG_Fx(fxEntNum,cg_fxEntitiesArray + fxEntNum);
   return;
 }
 
@@ -270,25 +270,25 @@ void __cdecl CG_FXEntitiesAddPacketEnt(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_FXEntitiesShutdownEnt(ClientFxEntity *param_1)
+void __cdecl CG_FXEntitiesShutdownEnt(ClientFxEntity *fxEnt)
 
 {
   uchar *puVar1;
-  ParticleSystemHandle PVar2;
-  LocalClientNum_t LVar3;
+  ParticleSystemHandle particleSystemHandle;
+  LocalClientNum_t localClientNum;
   
-  if (param_1 == (ClientFxEntity *)0x0) {
+  if (fxEnt == (ClientFxEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_client.cpp",0x73,
                        ASSERT_TYPE_ASSERT,"(fxEnt)","%s");
   }
-  PVar2 = param_1->particleSystem;
-  if (PVar2 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-    LVar3 = CL_GetOnlyLocalClientNum();
-    CG_DoneWithEffect(LVar3,PVar2);
-    param_1->particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
+  particleSystemHandle = fxEnt->particleSystem;
+  if (particleSystemHandle != PARTICLE_SYSTEM_INVALID_HANDLE) {
+    localClientNum = CL_GetOnlyLocalClientNum();
+    CG_DoneWithEffect(localClientNum,particleSystemHandle);
+    fxEnt->particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
   }
-  puVar1 = &(param_1->info).flags;
+  puVar1 = &(fxEnt->info).flags;
   *puVar1 = *puVar1 & 0xef;
   return;
 }
@@ -298,40 +298,40 @@ void __cdecl CG_FXEntitiesShutdownEnt(ClientFxEntity *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_FXEntitiesResetEnt(ClientFxEntity *param_1)
+void __cdecl CG_FXEntitiesResetEnt(ClientFxEntity *fxEnt)
 
 {
   uchar *puVar1;
-  ParticleSystemHandle PVar2;
-  byte bVar3;
-  uint uVar4;
-  LocalClientNum_t LVar5;
+  ParticleSystemHandle particleSystemHandle;
+  byte bVar2;
+  uint uVar3;
+  LocalClientNum_t localClientNum;
   
-  if (param_1 == (ClientFxEntity *)0x0) {
+  if (fxEnt == (ClientFxEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_client.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(fxEnt)","%s");
   }
-  if (((param_1->info).flags & 0x10) == 0) {
+  if (((fxEnt->info).flags & 0x10) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_client.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(FXEntity_IsValid( &fxEnt->info ))","%s");
   }
-  bVar3 = (param_1->info).flags;
-  uVar4 = (uint)bVar3;
-  if ((uVar4 & 0xf) != param_1->prevUsageCount) {
-    PVar2 = param_1->particleSystem;
-    if (PVar2 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-      LVar5 = CL_GetOnlyLocalClientNum();
-      CG_DoneWithEffect(LVar5,PVar2);
-      param_1->particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
-      bVar3 = (param_1->info).flags;
+  bVar2 = (fxEnt->info).flags;
+  uVar3 = (uint)bVar2;
+  if ((uVar3 & 0xf) != fxEnt->prevUsageCount) {
+    particleSystemHandle = fxEnt->particleSystem;
+    if (particleSystemHandle != PARTICLE_SYSTEM_INVALID_HANDLE) {
+      localClientNum = CL_GetOnlyLocalClientNum();
+      CG_DoneWithEffect(localClientNum,particleSystemHandle);
+      fxEnt->particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
+      bVar2 = (fxEnt->info).flags;
     }
-    (param_1->info).flags = bVar3 & 0xef;
-    param_1->triggerTime = 0;
-    param_1->particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
-    param_1->prevUsageCount = uVar4 & 0xf;
-    puVar1 = &(param_1->info).flags;
+    (fxEnt->info).flags = bVar2 & 0xef;
+    fxEnt->triggerTime = 0;
+    fxEnt->particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
+    fxEnt->prevUsageCount = uVar3 & 0xf;
+    puVar1 = &(fxEnt->info).flags;
     *puVar1 = *puVar1 | 0x10;
   }
   return;
@@ -360,7 +360,7 @@ void __cdecl CG_FXEntitiesResetEnt(ClientFxEntity *param_1)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_SaveFXEntities(MemoryFile *param_1)
+void __cdecl CG_SaveFXEntities(MemoryFile *memFile)
 
 {
   ParticleSystemHandle PVar1;
@@ -427,15 +427,15 @@ void __cdecl CG_SaveFXEntities(MemoryFile *param_1)
       if ((pPVar4 != (ParticleSystem *)0x0) && (((byte)(char)pPVar4->m_flags >> 4 & 1) == 0)) {
         local_res18[0] = cg_fxEntitiesArray[(int)uVar5].particleSystem;
       }
-      MemFile_WriteData(param_1,4,local_res10);
-      MemFile_WriteData(param_1,4,&cg_fxEntitiesArray[(int)uVar5].triggerTime);
-      MemFile_WriteData(param_1,4,local_res18);
+      MemFile_WriteData(memFile,4,local_res10);
+      MemFile_WriteData(memFile,4,&cg_fxEntitiesArray[(int)uVar5].triggerTime);
+      MemFile_WriteData(memFile,4,local_res18);
     }
     local_res10[0] = local_res10[0] + 1;
     pPVar3 = (ParticleSystem *)(ulonglong)local_res10[0];
     if (0x4ff < (int)local_res10[0]) {
       local_res10[0] = 0xffffffff;
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       return;
     }
   } while( true );
@@ -464,7 +464,7 @@ void __cdecl CG_SaveFXEntities(MemoryFile *param_1)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_LoadFXEntities(SaveGame *param_1)
+void __cdecl CG_LoadFXEntities(SaveGame *save)
 
 {
   uint uVar1;
@@ -474,7 +474,7 @@ void __cdecl CG_LoadFXEntities(SaveGame *param_1)
   uint local_res10 [2];
   ParticleSystemHandle local_res18 [4];
   
-  SaveMemory_LoadRead(local_res10,4,param_1);
+  SaveMemory_LoadRead(local_res10,4,save);
   while( true ) {
     if ((int)local_res10[0] < 0) {
       return;
@@ -499,8 +499,8 @@ void __cdecl CG_LoadFXEntities(SaveGame *param_1)
                         );
     }
     if (0x4ff < uVar1) break;
-    SaveMemory_LoadRead(&cg_fxEntitiesArray[(int)uVar1].triggerTime,4,param_1);
-    SaveMemory_LoadRead(local_res18,4,param_1);
+    SaveMemory_LoadRead(&cg_fxEntitiesArray[(int)uVar1].triggerTime,4,save);
+    SaveMemory_LoadRead(local_res18,4,save);
     PVar2 = local_res18[0];
     if (local_res18[0] != PARTICLE_SYSTEM_INVALID_HANDLE) {
       cg_fxEntitiesArray[(int)uVar1].particleSystem = local_res18[0];
@@ -525,7 +525,7 @@ void __cdecl CG_LoadFXEntities(SaveGame *param_1)
         cg_fxEntitiesArray[(int)uVar1].triggerTime = 0;
       }
     }
-    SaveMemory_LoadRead(local_res10,4,param_1);
+    SaveMemory_LoadRead(local_res10,4,save);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_client.h",0x24,
@@ -555,16 +555,16 @@ void __cdecl CG_LoadFXEntities(SaveGame *param_1)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::SetLoopedFxEnt(ParticleSystem *this,uint param_1)
+void __thiscall ParticleSystem::SetLoopedFxEnt(ParticleSystem *this,uint loopedFxEnt)
 
 {
-  if (param_1 == 0xffffffff) {
+  if (loopedFxEnt == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h",0xcd
                        ,ASSERT_TYPE_ASSERT,"(loopedFxEnt != PARTICLE_SYSTEM_INVALID_LOOPED_FX_ENT)",
                        "%s");
   }
-  this->m_loopedFxEnt = param_1;
+  this->m_loopedFxEnt = loopedFxEnt;
   this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_HAS_FX_ENT_LOOPED;
   return;
 }

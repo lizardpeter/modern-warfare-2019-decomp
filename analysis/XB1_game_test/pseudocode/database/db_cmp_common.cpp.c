@@ -3,22 +3,22 @@
 // 140487590  DB_GetCompressionDestBufferMaxByBlockType  (database/db_cmp_common.cpp:33)
 
 ulong64 __cdecl
-DB_GetCompressionDestBufferMaxByBlockType(XBlockCompressionType param_1,ulong64 param_2)
+DB_GetCompressionDestBufferMaxByBlockType(XBlockCompressionType blockType,ulong64 sourceSize)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *fmt;
   
-  switch(param_1) {
+  switch(blockType) {
   case XBLOCK_COMPRESSION_NONE:
-    return param_2;
+    return sourceSize;
   case XBLOCK_COMPRESSION_ZLIB_SIZE:
   case XBLOCK_COMPRESSION_ZLIB_SPEED:
-    return (param_2 >> 0xe) * 5 + 0xb + param_2;
+    return (sourceSize >> 0xe) * 5 + 0xb + sourceSize;
   case XBLOCK_COMPRESSION_LZ4HC:
   case XBLOCK_COMPRESSION_LZ4:
-    if (param_2 < 0x100000000) {
-      iVar1 = LZ4_compressBound((int)param_2);
+    if (sourceSize < 0x100000000) {
+      iVar1 = LZ4_compressBound((int)sourceSize);
       return (longlong)iVar1;
     }
                     /* WARNING: Subroutine does not return */
@@ -26,15 +26,15 @@ DB_GetCompressionDestBufferMaxByBlockType(XBlockCompressionType param_1,ulong64 
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   case XBLOCK_COMPRESSION_OODLE_KRAKEN_OPTIMAL:
   case XBLOCK_COMPRESSION_OODLE_LEVIATHAN_OPTIMAL:
-    pcVar2 = "\x1f(DEV ERROR %u) Unsupported block compression type (oodle): %d";
+    fmt = "\x1f(DEV ERROR %u) Unsupported block compression type (oodle): %d";
     break;
   case XBLOCK_COMPRESSION_HW_ZLIB_SIZE:
   case XBLOCK_COMPRESSION_HW_ZLIB_SPEED:
-    return (param_2 >> 3) + 0xb + param_2 + (param_2 >> 0xe) * 5;
+    return (sourceSize >> 3) + 0xb + sourceSize + (sourceSize >> 0xe) * 5;
   default:
-    pcVar2 = "\x1f(DEV ERROR %u) Unknown block compression type: %d";
+    fmt = "\x1f(DEV ERROR %u) Unknown block compression type: %d";
   }
-  Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)pcVar2);
+  Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)fmt);
   return 0;
 }
 
@@ -42,32 +42,32 @@ DB_GetCompressionDestBufferMaxByBlockType(XBlockCompressionType param_1,ulong64 
 // 140487710  DB_GetCompressionDestBufferMaxBySettings  (database/db_cmp_common.cpp:85)
 
 ulong64 __cdecl
-DB_GetCompressionDestBufferMaxBySettings(XCompressionSettings *param_1,ulong64 param_2)
+DB_GetCompressionDestBufferMaxBySettings(XCompressionSettings *settings,ulong64 sourceSize)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *fmt;
   
-  if (param_1 == (XCompressionSettings *)0x0) {
+  if (settings == (XCompressionSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_common.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"(settings)","%s");
   }
-  if (param_1->compType != '\x01') {
-    if (param_1->compType != '\x02') {
+  if (settings->compType != '\x01') {
+    if (settings->compType != '\x02') {
       Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x143d1dac8);
       return 0;
     }
-    switch(param_1->blockType) {
+    switch(settings->blockType) {
     case '\x01':
       goto switchD_1404877b4_caseD_1;
     case '\x02':
     case '\x03':
-      return (param_2 >> 0xe) * 5 + 0xb + param_2;
+      return (sourceSize >> 0xe) * 5 + 0xb + sourceSize;
     case '\x04':
     case '\x05':
-      if (param_2 < 0x100000000) {
-        iVar1 = LZ4_compressBound((int)param_2);
+      if (sourceSize < 0x100000000) {
+        iVar1 = LZ4_compressBound((int)sourceSize);
         return (longlong)iVar1;
       }
                     /* WARNING: Subroutine does not return */
@@ -75,28 +75,28 @@ DB_GetCompressionDestBufferMaxBySettings(XCompressionSettings *param_1,ulong64 p
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     case '\x06':
     case '\a':
-      pcVar2 = "\x1f(DEV ERROR %u) Unsupported block compression type (oodle): %d";
+      fmt = "\x1f(DEV ERROR %u) Unsupported block compression type (oodle): %d";
       break;
     case '\b':
     case '\t':
-      return (param_2 >> 3) + 0xb + param_2 + (param_2 >> 0xe) * 5;
+      return (sourceSize >> 3) + 0xb + sourceSize + (sourceSize >> 0xe) * 5;
     default:
-      pcVar2 = "\x1f(DEV ERROR %u) Unknown block compression type: %d";
+      fmt = "\x1f(DEV ERROR %u) Unknown block compression type: %d";
     }
-    Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)pcVar2);
-    param_2 = 0;
+    Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)fmt);
+    sourceSize = 0;
   }
 switchD_1404877b4_caseD_1:
-  return param_2;
+  return sourceSize;
 }
 
 
 // 140487940  DB_GetCompressionNameByBlockType  (database/db_cmp_common.cpp:110)
 
-char * __cdecl DB_GetCompressionNameByBlockType(XBlockCompressionType param_1)
+char * __cdecl DB_GetCompressionNameByBlockType(XBlockCompressionType blockType)
 
 {
-  if (XBLOCK_COMPRESSION_HW_ZLIB_SPEED < param_1) {
+  if (XBLOCK_COMPRESSION_HW_ZLIB_SPEED < blockType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_common.cpp",0x6f,
                        ASSERT_TYPE_ASSERT,
@@ -105,6 +105,6 @@ char * __cdecl DB_GetCompressionNameByBlockType(XBlockCompressionType param_1)
                        "blockType doesn\'t index ARRAY_COUNT( BLOCK_COMPRESSION_NAME )\n\t%i not in [0, %i)"
                       );
   }
-  return BLOCK_COMPRESSION_NAME[param_1];
+  return BLOCK_COMPRESSION_NAME[blockType];
 }
 

@@ -12,23 +12,23 @@ Timer * __thiscall Timer::Timer(Timer *this)
 
 // 1418AE060  Start  (universal/timer.cpp:12)
 
-void __thiscall Timer::Start(Timer *this,int param_1)
+void __thiscall Timer::Start(Timer *this,int expiryDelta)
 
 {
   int iVar1;
   
   iVar1 = Sys_Milliseconds();
-  this->m_expiryTime = iVar1 + param_1;
+  this->m_expiryTime = iVar1 + expiryDelta;
   return;
 }
 
 
 // 1418AE090  Start  (universal/timer.cpp:18)
 
-void __thiscall Timer::Start(Timer *this,int param_1,int param_2)
+void __thiscall Timer::Start(Timer *this,int now,int expiryDelta)
 
 {
-  this->m_expiryTime = param_1 + param_2;
+  this->m_expiryTime = now + expiryDelta;
   return;
 }
 
@@ -66,10 +66,10 @@ bool __thiscall Timer::IsExpired(Timer *this)
 
 // 1418AE010  IsExpired  (universal/timer.cpp:42)
 
-bool __thiscall Timer::IsExpired(Timer *this,int param_1)
+bool __thiscall Timer::IsExpired(Timer *this,int now)
 
 {
-  return this->m_expiryTime <= param_1;
+  return this->m_expiryTime <= now;
 }
 
 

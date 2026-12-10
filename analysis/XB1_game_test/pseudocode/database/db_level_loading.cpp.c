@@ -16,35 +16,35 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140C15490  DB_DecideLevelLoad  (database/db_level_loading.cpp:126)
 
-void __cdecl DB_DecideLevelLoad(LevelLoad *param_1,char *param_2)
+void __cdecl DB_DecideLevelLoad(LevelLoad *load,char *mapName)
 
 {
   bool bVar1;
   GameModeType GVar2;
-  char *pcVar3;
-  int iVar4;
-  ulong64 uVar5;
-  char *pcVar6;
+  char *fmt;
+  int line;
+  ulong64 uVar3;
+  char *expr;
   
-  if (param_1 == (LevelLoad *)0x0) {
+  if (load == (LevelLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(load)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",0x82,
                        ASSERT_TYPE_ASSERT,"(mapName)","%s");
   }
-  memset(param_1,0,0x908);
+  memset(load,0,0x908);
   bVar1 = Com_GameMode_SupportsFeature(FASTFILES_MULTIPLAYER);
   if (bVar1) {
-    if (param_1 == (LevelLoad *)0x0) {
+    if (load == (LevelLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",0x5d
                          ,ASSERT_TYPE_ASSERT,"(load)","%s");
     }
-    if (param_2 == (char *)0x0) {
+    if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",0x5e
                          ,ASSERT_TYPE_ASSERT,"(mapName)","%s");
@@ -57,35 +57,35 @@ void __cdecl DB_DecideLevelLoad(LevelLoad *param_1,char *param_2)
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::FASTFILES_MULTIPLAYER ))"
                          ,"%s");
     }
-    bVar1 = Com_IsCpMap(param_2);
+    bVar1 = Com_IsCpMap(mapName);
     GVar2 = Com_GameMode_GetActiveGameMode();
     if (bVar1) {
       if (GVar2 != CP) {
-        pcVar6 = "(Com_GameMode_IsCoopActive())";
-        pcVar3 = 
+        expr = "(Com_GameMode_IsCoopActive())";
+        fmt = 
         "%s\n\tDB_LoadLevelXAssets() is trying to load ALIENS map \"%s\", but we are NOT in aliens mode!!!!"
         ;
-        iVar4 = 0x68;
+        line = 0x68;
 LAB_140c15643:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",
-                           iVar4,ASSERT_TYPE_ASSERT,pcVar6,pcVar3);
+                           line,ASSERT_TYPE_ASSERT,expr,fmt);
       }
     }
     else if (GVar2 == CP) {
-      pcVar6 = "(!Com_GameMode_IsCoopActive())";
-      pcVar3 = 
+      expr = "(!Com_GameMode_IsCoopActive())";
+      fmt = 
       "%s\n\tDB_LoadLevelXAssets() is trying to load CORE map \"%s\", but we are in aliens mode!!!!"
       ;
-      iVar4 = 0x70;
+      line = 0x70;
       goto LAB_140c15643;
     }
-    uVar5 = 0x3c00000;
+    uVar3 = 0x3c00000;
   }
   else {
-    uVar5 = 0xe800000;
+    uVar3 = 0xe800000;
   }
-  if (0x17 < param_1->numZones) {
+  if (0x17 < load->numZones) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,
@@ -94,13 +94,13 @@ LAB_140c15643:
                        "levelLoad->numZones doesn\'t index ARRAY_COUNT( levelLoad->info )\n\t%i not in [0, %i)"
                       );
   }
-  Core_strcpy(param_1->names[param_1->numZones],0x40,param_2);
-  param_1->info[param_1->numZones].name = param_1->names[param_1->numZones];
-  param_1->info[param_1->numZones].zoneFlags = 0x900;
-  param_1->info[param_1->numZones].failureMode = REQUIRED;
-  param_1->info[param_1->numZones].priority = 0xffff;
-  param_1->sizeEstimate[param_1->numZones] = uVar5;
-  param_1->numZones = param_1->numZones + 1;
+  Core_strcpy(load->names[load->numZones],0x40,mapName);
+  load->info[load->numZones].name = load->names[load->numZones];
+  load->info[load->numZones].zoneFlags = 0x900;
+  load->info[load->numZones].failureMode = REQUIRED;
+  load->info[load->numZones].priority = 0xffff;
+  load->sizeEstimate[load->numZones] = uVar3;
+  load->numZones = load->numZones + 1;
   return;
 }
 
@@ -149,7 +149,7 @@ void __cdecl DB_LoadLevelXAssetsValidatePostLoad(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_LoadLevelXAssets(char *param_1,uint param_2,bool param_3)
+void __cdecl DB_LoadLevelXAssets(char *mapName,uint mapStart,bool loadServerZone)
 
 {
   dvar_t *pdVar1;
@@ -160,10 +160,10 @@ void __cdecl DB_LoadLevelXAssets(char *param_1,uint param_2,bool param_3)
   int iVar6;
   FastBootMode FVar7;
   uint uVar8;
-  XAssetHeader XVar9;
-  StreamSyncSPWaitType SVar10;
-  StreamSyncSPWaitType SVar11;
-  ulong64 uVar12;
+  XAssetHeader table;
+  StreamSyncSPWaitType SVar9;
+  StreamSyncSPWaitType waitType;
+  ulong64 streamSyncEst;
   undefined1 auStackY_9a8 [32];
   LevelLoad local_958;
   ulonglong local_48;
@@ -175,23 +175,23 @@ void __cdecl DB_LoadLevelXAssets(char *param_1,uint param_2,bool param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",0xb1,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  CrashReport_AddKVP("MapName",param_1);
+  CrashReport_AddKVP("MapName",mapName);
   bVar2 = Com_FrontEnd_IsInFrontEnd();
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(!Com_FrontEnd_IsInFrontEnd())","%s");
   }
-  bVar2 = Com_GameMode_SupportsMap(param_1);
+  bVar2 = Com_GameMode_SupportsMap(mapName);
   if (!bVar2) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143dfd3a8);
   }
   bVar2 = Com_GameMode_SupportsFeature(FASTFILES_MULTIPLAYER);
   if (bVar2) {
     DB_SyncXAssets();
-    bVar3 = DB_Zones_IsFinishedLoading(param_1);
-    if (((bVar3) && (bVar3 = DB_Zones_IsPreloadZoneName(param_1), !bVar3)) &&
-       (bVar3 = DB_Zones_IsFrontEndSceneZoneName(param_1), !bVar3)) {
+    bVar3 = DB_Zones_IsFinishedLoading(mapName);
+    if (((bVar3) && (bVar3 = DB_Zones_IsPreloadZoneName(mapName), !bVar3)) &&
+       (bVar3 = DB_Zones_IsFrontEndSceneZoneName(mapName), !bVar3)) {
       return;
     }
   }
@@ -225,7 +225,7 @@ void __cdecl DB_LoadLevelXAssets(char *param_1,uint param_2,bool param_3)
                        "(( DB_Zones_GetInUseFlags() & DB_ZONE_TRANSIENT_INFIL_COMMON_MP ) == 0)",
                        "%s");
   }
-  Com_FastFile_SyncLoadComplete(param_1);
+  Com_FastFile_SyncLoadComplete(mapName);
   if ((g_dbPreloading != false) && (bVar3 = Sys_IsDatabaseReady(), !bVar3)) {
     Com_Printf(0,"DB_LoadLevelXAssets: Blocking for DB thread to finish preloading...\n");
     Sys_SyncDatabaseWithPump();
@@ -236,52 +236,53 @@ void __cdecl DB_LoadLevelXAssets(char *param_1,uint param_2,bool param_3)
                          ,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseReady())","%s");
     }
   }
-  bVar3 = DB_Zones_IsPreloadZoneName(param_1);
+  bVar3 = DB_Zones_IsPreloadZoneName(mapName);
   if (!bVar3) {
     Com_FrontEnd_FreeZonesOnLevelLoad();
   }
-  uVar12 = 0;
-  SVar10 = WAIT_AFTER_LEVEL_LOAD;
-  SVar11 = NO_WAIT_AFTER_LEVEL_LOAD;
+  streamSyncEst = 0;
+  SVar9 = WAIT_AFTER_LEVEL_LOAD;
+  waitType = NO_WAIT_AFTER_LEVEL_LOAD;
   if (!bVar2) {
-    if ((param_2 & 1) == 0) {
-      XVar9 = DB_FindXAssetHeader(ASSET_TYPE_STRINGTABLE,"sp/levels_nostreamsync.csv",1);
-      if (XVar9.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if ((mapStart & 1) == 0) {
+      table = DB_FindXAssetHeader(ASSET_TYPE_STRINGTABLE,"sp/levels_nostreamsync.csv",1);
+      if (table.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",
                            0xf6,ASSERT_TYPE_ASSERT,"(stringTableHeader.stringTable)","%s");
       }
-      iVar6 = StringTable_LookupRowNumForValue(XVar9.stringTable,0,param_1);
-      SVar10 = WAIT_AFTER_LEVEL_LOAD;
+      iVar6 = StringTable_LookupRowNumForValue(table.stringTable,0,mapName);
+      SVar9 = WAIT_AFTER_LEVEL_LOAD;
       if (-1 < iVar6) {
-        SVar10 = NO_WAIT_AFTER_LEVEL_LOAD;
+        SVar9 = NO_WAIT_AFTER_LEVEL_LOAD;
       }
     }
     FVar7 = DB_DevFastBoot_BootTimeCheck();
     if (FVar7 == FASTBOOT_QUICK) {
-      SVar10 = NO_WAIT_AFTER_LEVEL_LOAD;
+      SVar9 = NO_WAIT_AFTER_LEVEL_LOAD;
     }
     bVar4 = DB_IsDoingSPHotLoad();
-    SVar11 = SVar10;
+    waitType = SVar9;
     if (bVar4) {
-      SVar11 = (byte)~(byte)param_2 >> 2 & NO_WAIT_AFTER_LEVEL_LOAD;
+      waitType = (byte)~(byte)mapStart >> 2 & NO_WAIT_AFTER_LEVEL_LOAD;
     }
   }
-  Stream_LoadSync_SetSPWaitType(SVar11);
+  Stream_LoadSync_SetSPWaitType(waitType);
   bVar4 = Com_GameMode_SupportsFeature(TRANSIENT_STREAMSYNC);
   Com_StreamSync_SetEnabled(bVar4);
   bVar4 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   BG_Customization_SetIsEnabled((uint)bVar4);
   ProfLoad_Begin("DB_DecideLevelLoad");
-  DB_DecideLevelLoad(&local_958,param_1);
+  DB_DecideLevelLoad(&local_958,mapName);
   ProfLoad_End();
-  if (SVar11 == WAIT_AFTER_LEVEL_LOAD) {
-    uVar12 = 0x3200000;
+  if (waitType == WAIT_AFTER_LEVEL_LOAD) {
+    streamSyncEst = 0x3200000;
   }
-  LoadBar_EstimateFastfiles(local_958.info,local_958.sizeEstimate,local_958.numZones,0,uVar12);
+  LoadBar_EstimateFastfiles
+            (local_958.info,local_958.sizeEstimate,local_958.numZones,0,streamSyncEst);
   bVar4 = DB_IsDoingSPHotLoad();
   if ((!bVar4) && (!bVar2)) {
-    DB_LoadTimes_BeginSPLevelLoad(param_1);
+    DB_LoadTimes_BeginSPLevelLoad(mapName);
   }
   uVar5 = R_GetFrameIndex();
   pdVar1 = DVARINT_db_loadSleepTime;
@@ -296,12 +297,12 @@ void __cdecl DB_LoadLevelXAssets(char *param_1,uint param_2,bool param_3)
     }
     R_EndRemoteScreenUpdate();
     ProfLoad_Begin("DB_LoadXAssets");
-    DB_LoadFastfiles(local_958.info,local_958.numZones,0,param_3);
+    DB_LoadFastfiles(local_958.info,local_958.numZones,0,loadServerZone);
     ProfLoad_End();
     DB_SyncForZoneAlloc();
     CL_Transients_OnLevelLoadBegin();
-    Com_FastFile_ResetLevelPreload(param_1);
-    BG_Customization_UpdatePackageBindings(param_1);
+    Com_FastFile_ResetLevelPreload(mapName);
+    BG_Customization_UpdatePackageBindings(mapName);
     if ((bVar2) && (bVar3)) {
       Com_Printf(0,
                  "DB_LoadLevelXAssets: Blocking for DB thread to finish processing preloaded zone: %s...\n"
@@ -322,13 +323,13 @@ void __cdecl DB_LoadLevelXAssets(char *param_1,uint param_2,bool param_3)
 
 // 140C15E50  DB_LoadLevelXAssetsNonBlockStartingCheck  (database/db_level_loading.cpp:344)
 
-void __cdecl DB_LoadLevelXAssetsNonBlockStartingCheck(char *param_1)
+void __cdecl DB_LoadLevelXAssetsNonBlockStartingCheck(char *mapName)
 
 {
   bool bVar1;
   uint uVar2;
   
-  bVar1 = Com_GameMode_SupportsMap(param_1);
+  bVar1 = Com_GameMode_SupportsMap(mapName);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",0x159,
@@ -342,9 +343,9 @@ void __cdecl DB_LoadLevelXAssetsNonBlockStartingCheck(char *param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::FASTFILES_MULTIPLAYER ))"
                        ,"%s");
   }
-  bVar1 = DB_Zones_IsFinishedLoading(param_1);
+  bVar1 = DB_Zones_IsFinishedLoading(mapName);
   if (bVar1) {
-    bVar1 = DB_Zones_IsPreloadZoneName(param_1);
+    bVar1 = DB_Zones_IsPreloadZoneName(mapName);
     if (!bVar1) {
       bVar1 = DB_AreFastfileLoadsCompleted();
       if (!bVar1) {
@@ -385,7 +386,7 @@ void __cdecl DB_LoadLevelXAssetsNonBlockStartingCheck(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DB_LoadLevelXAssetsNonBlockingStart(char *param_1,bool param_2)
+void __cdecl DB_LoadLevelXAssetsNonBlockingStart(char *mapName,bool loadServerZone)
 
 {
   bool bVar1;
@@ -401,7 +402,7 @@ void __cdecl DB_LoadLevelXAssetsNonBlockingStart(char *param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",0x168,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  bVar1 = Com_GameMode_SupportsMap(param_1);
+  bVar1 = Com_GameMode_SupportsMap(mapName);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",0x169,
@@ -415,11 +416,11 @@ void __cdecl DB_LoadLevelXAssetsNonBlockingStart(char *param_1,bool param_2)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::FASTFILES_MULTIPLAYER ))"
                        ,"%s");
   }
-  bVar1 = DB_Zones_IsFinishedLoading(param_1);
+  bVar1 = DB_Zones_IsFinishedLoading(mapName);
   if (bVar1) {
-    bVar1 = DB_Zones_IsPreloadZoneName(param_1);
+    bVar1 = DB_Zones_IsPreloadZoneName(mapName);
     if (!bVar1) {
-      bVar1 = DB_Zones_IsFrontEndSceneZoneName(param_1);
+      bVar1 = DB_Zones_IsFrontEndSceneZoneName(mapName);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",
@@ -457,18 +458,18 @@ void __cdecl DB_LoadLevelXAssetsNonBlockingStart(char *param_1,bool param_2)
                        ASSERT_TYPE_ASSERT,"((DB_Zones_GetInUseFlags() & DB_ZONE_UI_SCENE) == 0)",
                        "%s");
   }
-  CrashReport_AddKVP("MapName",param_1);
+  CrashReport_AddKVP("MapName",mapName);
   ProfLoad_Begin("DB_DecideLevelLoad");
-  DB_DecideLevelLoad(&local_938,param_1);
+  DB_DecideLevelLoad(&local_938,mapName);
   ProfLoad_End();
-  DB_LoadTimes_BeginMPLevelLoad(param_1);
+  DB_LoadTimes_BeginMPLevelLoad(mapName);
   Stream_LoadSync_SetSPWaitType(NO_WAIT_AFTER_LEVEL_LOAD);
   LoadBar_EstimateFastfiles(local_938.info,local_938.sizeEstimate,local_938.numZones,0,0);
   DB_ReleaseAllExternalReferences(true);
   ProfLoad_Begin("DB_LoadXAssets");
-  DB_LoadFastfiles(local_938.info,local_938.numZones,0,param_2);
+  DB_LoadFastfiles(local_938.info,local_938.numZones,0,loadServerZone);
   ProfLoad_End();
-  Com_FastFile_ResetLevelPreload(param_1);
+  Com_FastFile_ResetLevelPreload(mapName);
   return;
 }
 
@@ -493,7 +494,7 @@ void __cdecl DB_LoadLevelXAssetsNonBlockingTransients(void)
 
 // 140C16060  DB_LoadLevelXAssetsNonBlockingFinalize  (database/db_level_loading.cpp:418)
 
-void __cdecl DB_LoadLevelXAssetsNonBlockingFinalize(char *param_1)
+void __cdecl DB_LoadLevelXAssetsNonBlockingFinalize(char *mapName)
 
 {
   bool bVar1;
@@ -504,13 +505,13 @@ void __cdecl DB_LoadLevelXAssetsNonBlockingFinalize(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_level_loading.cpp",0x1a3,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  bVar1 = DB_Zones_IsFinishedLoading(param_1);
+  bVar1 = DB_Zones_IsFinishedLoading(mapName);
   if (bVar1) {
-    bVar1 = DB_Zones_IsPreloadZoneName(param_1);
+    bVar1 = DB_Zones_IsPreloadZoneName(mapName);
     if (!bVar1) {
-      BG_Customization_UpdatePackageBindings(param_1);
+      BG_Customization_UpdatePackageBindings(mapName);
       CL_Transients_OnLevelLoadFinalize();
-      Stream_LoadSync_BeginLevelLoad(param_1);
+      Stream_LoadSync_BeginLevelLoad(mapName);
       DB_ValidateHasNoPausedFastfiles();
       DB_DynamicHeap_ValidateClear();
       return;

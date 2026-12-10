@@ -6,8 +6,8 @@
 bdCypherAESGCM * __thiscall bdCypherAESGCM::bdCypherAESGCM(bdCypherAESGCM *this)
 
 {
-  uint uVar1;
-  char *pcVar2;
+  uint result;
+  char *functionName;
   
   bdCypher::bdCypher((bdCypher *)this,0x10,BD_CYPHER_MODE_GCM);
   this->_padding_ = (longlong)&_vftable_;
@@ -17,18 +17,18 @@ bdCypherAESGCM * __thiscall bdCypherAESGCM::bdCypherAESGCM(bdCypherAESGCM *this)
   this->m_aadSize = 0;
   this->m_cypherKey = (void *)0x0;
   if (s_provider == (void *)0x0) {
-    uVar1 = getBCryptProvider(&s_provider,L"AES",0);
-    if ((int)uVar1 < 0) {
-      pcVar2 = "getBCryptProvider";
+    result = getBCryptProvider(&s_provider,L"AES",0);
+    if ((int)result < 0) {
+      functionName = "getBCryptProvider";
     }
     else {
-      uVar1 = BCryptSetProperty(s_provider,L"ChainingMode",(PUCHAR)L"ChainingModeGCM",0x20,0);
-      if (-1 < (int)uVar1) {
+      result = BCryptSetProperty(s_provider,L"ChainingMode",(PUCHAR)L"ChainingModeGCM",0x20,0);
+      if (-1 < (int)result) {
         return this;
       }
-      pcVar2 = "BCryptSetProperty";
+      functionName = "BCryptSetProperty";
     }
-    logBCryptResult("bdCypherAESGCM",pcVar2,uVar1);
+    logBCryptResult("bdCypherAESGCM",functionName,result);
   }
   return this;
 }
@@ -39,13 +39,13 @@ bdCypherAESGCM * __thiscall bdCypherAESGCM::bdCypherAESGCM(bdCypherAESGCM *this)
 void __thiscall bdCypherAESGCM::~bdCypherAESGCM(bdCypherAESGCM *this)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_cypherKey != (BCRYPT_KEY_HANDLE)0x0) {
-    uVar1 = BCryptDestroyKey(this->m_cypherKey);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdCypherAESGCM","BCryptDestroyKey",uVar1);
+    result = BCryptDestroyKey(this->m_cypherKey);
+    if ((int)result < 0) {
+      logBCryptResult("bdCypherAESGCM","BCryptDestroyKey",result);
     }
     this->m_cypherKey = (void *)0x0;
   }
@@ -58,13 +58,13 @@ void __thiscall bdCypherAESGCM::~bdCypherAESGCM(bdCypherAESGCM *this)
 // 14359F230  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcypheraesgcm.cpp:211)
 // global s_provider 1564c4f38 HighGlobal void * (8)
 
-bool __thiscall bdCypherAESGCM::init(bdCypherAESGCM *this,uchar *param_1,uint param_2)
+bool __thiscall bdCypherAESGCM::init(bdCypherAESGCM *this,uchar *key,uint keySize)
 
 {
-  uint uVar1;
-  bool bVar2;
+  uint result;
+  bool bVar1;
   
-  if (param_1 == (uchar *)0x0) {
+  if (key == (uchar *)0x0) {
     bdHandleAssert(false,"\"(key != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                    ,"bdCypherAESGCM::init",0xd4,"bdCypherAESGCM cannot have NULL key");
@@ -76,26 +76,25 @@ bool __thiscall bdCypherAESGCM::init(bdCypherAESGCM *this,uchar *param_1,uint pa
     BCryptDestroyKey(this->m_cypherKey);
     this->m_cypherKey = (void *)0x0;
   }
-  if (((param_1 == (uchar *)0x0) || ((param_2 - 0x10 & 0xffffffe7) != 0)) || (param_2 == 0x28)) {
+  if (((key == (uchar *)0x0) || ((keySize - 0x10 & 0xffffffe7) != 0)) || (keySize == 0x28)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdCypherAESGCM",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                  ,"bdCypherAESGCM::init",0xf4,
                  "bdCypherAESGCM: Cannot init AES cypher with key of size [%u], Key must be 16,24 or 32 bytes"
                 );
-    bVar2 = false;
+    bVar1 = false;
   }
   else {
-    uVar1 = BCryptGenerateSymmetricKey
-                      (s_provider,&this->m_cypherKey,(PUCHAR)0x0,0,param_1,param_2,0);
-    bVar2 = -1 < (int)uVar1;
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdCypherAESGCM","BCryptGenerateSymmetricKey",uVar1);
+    result = BCryptGenerateSymmetricKey(s_provider,&this->m_cypherKey,(PUCHAR)0x0,0,key,keySize,0);
+    bVar1 = -1 < (int)result;
+    if ((int)result < 0) {
+      logBCryptResult("bdCypherAESGCM","BCryptGenerateSymmetricKey",result);
     }
     else {
-      this->m_keySize = param_2;
+      this->m_keySize = keySize;
     }
   }
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -105,14 +104,13 @@ bool __thiscall bdCypherAESGCM::init(bdCypherAESGCM *this,uchar *param_1,uint pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdCypherAESGCM::encrypt
-          (bdCypherAESGCM *this,uchar *param_1,uchar *param_2,uchar *param_3,uint param_4)
+bdCypherAESGCM::encrypt(bdCypherAESGCM *this,uchar *iv,uchar *plainText,uchar *cypherText,uint size)
 
 {
   byte bVar1;
-  uint uVar2;
-  uchar *puVar3;
-  bool bVar4;
+  uint result;
+  uchar *puVar2;
+  bool bVar3;
   undefined1 auStackY_118 [32];
   ULONG local_c8 [4];
   undefined4 local_b8;
@@ -137,7 +135,7 @@ bdCypherAESGCM::encrypt
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (uchar *)0x0) {
+  if (iv == (uchar *)0x0) {
     bdHandleAssert(false,"\"(iv != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                    ,"bdCypherAESGCM::encrypt",0xff,"bdCypherAESGCM: IV cannot be NULL");
@@ -145,7 +143,7 @@ bdCypherAESGCM::encrypt
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                  ,"bdCypherAESGCM::encrypt",0xff,"bdCypherAESGCM: IV cannot be NULL");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (plainText == (uchar *)0x0) {
     bdHandleAssert(false,"\"(plainText != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                    ,"bdCypherAESGCM::encrypt",0x100,
@@ -155,7 +153,7 @@ bdCypherAESGCM::encrypt
                  ,"bdCypherAESGCM::encrypt",0x100,"bdCypherAESGCM: Plaintext buffer cannot be NULL")
     ;
   }
-  if (param_3 == (uchar *)0x0) {
+  if (cypherText == (uchar *)0x0) {
     bdHandleAssert(false,"\"(cypherText != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                    ,"bdCypherAESGCM::encrypt",0x101,
@@ -165,15 +163,15 @@ bdCypherAESGCM::encrypt
                  ,"bdCypherAESGCM::encrypt",0x101,"bdCypherAESGCM: Cyphertext buffer cannot be NULL"
                 );
   }
-  if (((param_1 == (uchar *)0x0) || (param_2 == (uchar *)0x0)) || (param_3 == (uchar *)0x0)) {
+  if (((iv == (uchar *)0x0) || (plainText == (uchar *)0x0)) || (cypherText == (uchar *)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdCypherAESGCM",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                  ,"bdCypherAESGCM::encrypt",0x12a,"bdCypherAESGCM: Parameter error");
-    bVar4 = false;
+    bVar3 = false;
   }
   else {
-    local_50 = *(undefined4 *)(param_1 + 8);
-    local_58 = *(undefined8 *)param_1;
+    local_50 = *(undefined4 *)(iv + 8);
+    local_58 = *(undefined8 *)iv;
     local_b8 = 0x58;
     local_a4 = 0;
     uStack_a0 = 0;
@@ -191,26 +189,26 @@ bdCypherAESGCM::encrypt
     local_b0 = &local_58;
     local_b4 = 1;
     local_a8 = 0xc;
-    puVar3 = bdAuthenticationTag::getTag(&this->m_authenticationTag);
-    uStack_90 = SUB84(puVar3,0);
-    local_8c = (undefined4)((ulonglong)puVar3 >> 0x20);
+    puVar2 = bdAuthenticationTag::getTag(&this->m_authenticationTag);
+    uStack_90 = SUB84(puVar2,0);
+    local_8c = (undefined4)((ulonglong)puVar2 >> 0x20);
     bVar1 = bdAuthenticationTag::getTagLength(&this->m_authenticationTag);
     uStack_88 = (uint)bVar1;
     uStack_a0 = SUB84(this->m_aad,0);
     local_9c = (undefined4)((ulonglong)this->m_aad >> 0x20);
     uStack_98 = this->m_aadSize;
     local_c8[0] = 0;
-    uVar2 = BCryptEncrypt(this->m_cypherKey,param_2,param_4,&local_b8,(PUCHAR)0x0,0,param_3,param_4,
-                          local_c8,0);
-    bVar4 = -1 < (int)uVar2;
-    if ((int)uVar2 < 0) {
+    result = BCryptEncrypt(this->m_cypherKey,plainText,size,&local_b8,(PUCHAR)0x0,0,cypherText,size,
+                           local_c8,0);
+    bVar3 = -1 < (int)result;
+    if ((int)result < 0) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdCypherAESGCM",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                    ,"bdCypherAESGCM::encrypt",0x124,"bdCypherAESGCM: Error encrypting AES-GCM");
-      logBCryptResult("bdCypherAESGCM","BCryptEncrypt",uVar2);
+      logBCryptResult("bdCypherAESGCM","BCryptEncrypt",result);
     }
   }
-  return bVar4;
+  return bVar3;
 }
 
 
@@ -220,14 +218,13 @@ bdCypherAESGCM::encrypt
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdCypherAESGCM::decrypt
-          (bdCypherAESGCM *this,uchar *param_1,uchar *param_2,uchar *param_3,uint param_4)
+bdCypherAESGCM::decrypt(bdCypherAESGCM *this,uchar *iv,uchar *cypherText,uchar *plainText,uint size)
 
 {
   byte bVar1;
-  uint uVar2;
-  uchar *puVar3;
-  bool bVar4;
+  uint result;
+  uchar *puVar2;
+  bool bVar3;
   undefined1 auStackY_118 [32];
   ULONG local_c8 [4];
   undefined4 local_b8;
@@ -252,7 +249,7 @@ bdCypherAESGCM::decrypt
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (uchar *)0x0) {
+  if (iv == (uchar *)0x0) {
     bdHandleAssert(false,"\"(iv != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                    ,"bdCypherAESGCM::decrypt",0x135,"bdCypherAESGCM: IV cannot be NULL");
@@ -260,7 +257,7 @@ bdCypherAESGCM::decrypt
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                  ,"bdCypherAESGCM::decrypt",0x135,"bdCypherAESGCM: IV cannot be NULL");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (cypherText == (uchar *)0x0) {
     bdHandleAssert(false,"\"(cypherText != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                    ,"bdCypherAESGCM::decrypt",0x136,
@@ -270,7 +267,7 @@ bdCypherAESGCM::decrypt
                  ,"bdCypherAESGCM::decrypt",0x136,"bdCypherAESGCM: Cyphertext buffer cannot be NULL"
                 );
   }
-  if (param_3 == (uchar *)0x0) {
+  if (plainText == (uchar *)0x0) {
     bdHandleAssert(false,"\"(plainText != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                    ,"bdCypherAESGCM::decrypt",0x137,
@@ -280,15 +277,15 @@ bdCypherAESGCM::decrypt
                  ,"bdCypherAESGCM::decrypt",0x137,"bdCypherAESGCM: Plaintext buffer cannot be NULL")
     ;
   }
-  if (((param_1 == (uchar *)0x0) || (param_2 == (uchar *)0x0)) || (param_3 == (uchar *)0x0)) {
+  if (((iv == (uchar *)0x0) || (cypherText == (uchar *)0x0)) || (plainText == (uchar *)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdCypherAESGCM",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                  ,"bdCypherAESGCM::decrypt",0x161,"bdCypherAESGCM: Parameter error");
-    bVar4 = false;
+    bVar3 = false;
   }
   else {
-    local_50 = *(undefined4 *)(param_1 + 8);
-    local_58 = *(undefined8 *)param_1;
+    local_50 = *(undefined4 *)(iv + 8);
+    local_58 = *(undefined8 *)iv;
     local_b8 = 0x58;
     local_a4 = 0;
     uStack_a0 = 0;
@@ -306,35 +303,35 @@ bdCypherAESGCM::decrypt
     local_b0 = &local_58;
     local_b4 = 1;
     local_a8 = 0xc;
-    puVar3 = bdAuthenticationTag::getTag(&this->m_authenticationTag);
-    uStack_90 = SUB84(puVar3,0);
-    local_8c = (undefined4)((ulonglong)puVar3 >> 0x20);
+    puVar2 = bdAuthenticationTag::getTag(&this->m_authenticationTag);
+    uStack_90 = SUB84(puVar2,0);
+    local_8c = (undefined4)((ulonglong)puVar2 >> 0x20);
     bVar1 = bdAuthenticationTag::getTagLength(&this->m_authenticationTag);
     uStack_88 = (uint)bVar1;
     uStack_a0 = SUB84(this->m_aad,0);
     local_9c = (undefined4)((ulonglong)this->m_aad >> 0x20);
     uStack_98 = this->m_aadSize;
     local_c8[0] = 0;
-    uVar2 = BCryptDecrypt(this->m_cypherKey,param_2,param_4,&local_b8,(PUCHAR)0x0,0,param_3,param_4,
-                          local_c8,0);
-    bVar4 = -1 < (int)uVar2;
-    if ((int)uVar2 < 0) {
+    result = BCryptDecrypt(this->m_cypherKey,cypherText,size,&local_b8,(PUCHAR)0x0,0,plainText,size,
+                           local_c8,0);
+    bVar3 = -1 < (int)result;
+    if ((int)result < 0) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdCypherAESGCM",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                    ,"bdCypherAESGCM::decrypt",0x15b,"bdCypherAESGCM: Error decrypting AES-GCM");
-      logBCryptResult("bdCypherAESGCM","BCryptDecrypt",uVar2);
+      logBCryptResult("bdCypherAESGCM","BCryptDecrypt",result);
     }
   }
-  return bVar4;
+  return bVar3;
 }
 
 
 // 14359F3F0  setAAD  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcypheraesgcm.cpp:559)
 
-bool __thiscall bdCypherAESGCM::setAAD(bdCypherAESGCM *this,uchar *param_1,uint param_2)
+bool __thiscall bdCypherAESGCM::setAAD(bdCypherAESGCM *this,uchar *aad,uint aadSize)
 
 {
-  if ((param_1 == (uchar *)0x0) && (param_2 != 0)) {
+  if ((aad == (uchar *)0x0) && (aadSize != 0)) {
     bdHandleAssert(false,"\"(aad != BD_NULL) || (aadSize == 0)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                    ,"bdCypherAESGCM::setAAD",0x231,
@@ -345,8 +342,8 @@ bool __thiscall bdCypherAESGCM::setAAD(bdCypherAESGCM *this,uchar *param_1,uint 
                  "bdCypherAESGCM: Cannot specify NULL AAD with aadSize > 0");
     return false;
   }
-  this->m_aad = param_1;
-  this->m_aadSize = param_2;
+  this->m_aad = aad;
+  this->m_aadSize = aadSize;
   return true;
 }
 
@@ -354,26 +351,26 @@ bool __thiscall bdCypherAESGCM::setAAD(bdCypherAESGCM *this,uchar *param_1,uint 
 // 14359F4C0  setAuthenticationTag  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcypheraesgcm.cpp:573)
 
 bool __thiscall
-bdCypherAESGCM::setAuthenticationTag(bdCypherAESGCM *this,bdAuthenticationTag *param_1)
+bdCypherAESGCM::setAuthenticationTag(bdCypherAESGCM *this,bdAuthenticationTag *authTag)
 
 {
-  (this->m_authenticationTag).m_tag[0] = param_1->m_tag[0];
-  (this->m_authenticationTag).m_tag[1] = param_1->m_tag[1];
-  (this->m_authenticationTag).m_tag[2] = param_1->m_tag[2];
-  (this->m_authenticationTag).m_tag[3] = param_1->m_tag[3];
-  (this->m_authenticationTag).m_tag[4] = param_1->m_tag[4];
-  (this->m_authenticationTag).m_tag[5] = param_1->m_tag[5];
-  (this->m_authenticationTag).m_tag[6] = param_1->m_tag[6];
-  (this->m_authenticationTag).m_tag[7] = param_1->m_tag[7];
-  (this->m_authenticationTag).m_tag[8] = param_1->m_tag[8];
-  (this->m_authenticationTag).m_tag[9] = param_1->m_tag[9];
-  (this->m_authenticationTag).m_tag[10] = param_1->m_tag[10];
-  (this->m_authenticationTag).m_tag[0xb] = param_1->m_tag[0xb];
-  (this->m_authenticationTag).m_tag[0xc] = param_1->m_tag[0xc];
-  (this->m_authenticationTag).m_tag[0xd] = param_1->m_tag[0xd];
-  (this->m_authenticationTag).m_tag[0xe] = param_1->m_tag[0xe];
-  (this->m_authenticationTag).m_tag[0xf] = param_1->m_tag[0xf];
-  (this->m_authenticationTag).m_tagLength = param_1->m_tagLength;
+  (this->m_authenticationTag).m_tag[0] = authTag->m_tag[0];
+  (this->m_authenticationTag).m_tag[1] = authTag->m_tag[1];
+  (this->m_authenticationTag).m_tag[2] = authTag->m_tag[2];
+  (this->m_authenticationTag).m_tag[3] = authTag->m_tag[3];
+  (this->m_authenticationTag).m_tag[4] = authTag->m_tag[4];
+  (this->m_authenticationTag).m_tag[5] = authTag->m_tag[5];
+  (this->m_authenticationTag).m_tag[6] = authTag->m_tag[6];
+  (this->m_authenticationTag).m_tag[7] = authTag->m_tag[7];
+  (this->m_authenticationTag).m_tag[8] = authTag->m_tag[8];
+  (this->m_authenticationTag).m_tag[9] = authTag->m_tag[9];
+  (this->m_authenticationTag).m_tag[10] = authTag->m_tag[10];
+  (this->m_authenticationTag).m_tag[0xb] = authTag->m_tag[0xb];
+  (this->m_authenticationTag).m_tag[0xc] = authTag->m_tag[0xc];
+  (this->m_authenticationTag).m_tag[0xd] = authTag->m_tag[0xd];
+  (this->m_authenticationTag).m_tag[0xe] = authTag->m_tag[0xe];
+  (this->m_authenticationTag).m_tag[0xf] = authTag->m_tag[0xf];
+  (this->m_authenticationTag).m_tagLength = authTag->m_tagLength;
   return true;
 }
 
@@ -382,19 +379,19 @@ bdCypherAESGCM::setAuthenticationTag(bdCypherAESGCM *this,bdAuthenticationTag *p
 
 bool __thiscall
 bdCypherAESGCM::getAuthenticationTag
-          (bdCypherAESGCM *this,bdAuthenticationTag *param_1,uchar param_2)
+          (bdCypherAESGCM *this,bdAuthenticationTag *authTag,uchar tagLength)
 
 {
   bool bVar1;
-  uchar *puVar2;
+  uchar *tag;
   
-  bdHandleAssert(0xb < param_2,"tagLength >= bdAuthenticationTag::BD_TAG_SIZE_MIN",
+  bdHandleAssert(0xb < tagLength,"tagLength >= bdAuthenticationTag::BD_TAG_SIZE_MIN",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                  ,"bdCypherAESGCM::getAuthenticationTag",0x246,"Tag Length too small");
-  bdHandleAssert(param_2 < 0x11,"tagLength <= bdAuthenticationTag::BD_TAG_SIZE_MAX",
+  bdHandleAssert(tagLength < 0x11,"tagLength <= bdAuthenticationTag::BD_TAG_SIZE_MAX",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
                  ,"bdCypherAESGCM::getAuthenticationTag",0x247,"Tag Length too large");
-  bVar1 = 4 < (byte)(param_2 - 0xc);
+  bVar1 = 4 < (byte)(tagLength - 0xc);
   if (bVar1) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdCypherAESGCM",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraesgcm.cpp"
@@ -402,8 +399,8 @@ bdCypherAESGCM::getAuthenticationTag
                  "Requested tagLength must be between 12 and 16 bytes");
   }
   else {
-    puVar2 = bdAuthenticationTag::getTag(&this->m_authenticationTag);
-    bdAuthenticationTag::setTag(param_1,puVar2,param_2);
+    tag = bdAuthenticationTag::getTag(&this->m_authenticationTag);
+    bdAuthenticationTag::setTag(authTag,tag,tagLength);
   }
   return !bVar1;
 }
@@ -414,13 +411,13 @@ bdCypherAESGCM::getAuthenticationTag
 void * __thiscall bdCypherAESGCM::_scalar_deleting_destructor_(bdCypherAESGCM *this,uint param_1)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_cypherKey != (BCRYPT_KEY_HANDLE)0x0) {
-    uVar1 = BCryptDestroyKey(this->m_cypherKey);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdCypherAESGCM","BCryptDestroyKey",uVar1);
+    result = BCryptDestroyKey(this->m_cypherKey);
+    if ((int)result < 0) {
+      logBCryptResult("bdCypherAESGCM","BCryptDestroyKey",result);
     }
     this->m_cypherKey = (void *)0x0;
   }

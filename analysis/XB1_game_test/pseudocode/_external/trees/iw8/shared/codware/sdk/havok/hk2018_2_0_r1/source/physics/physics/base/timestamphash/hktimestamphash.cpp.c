@@ -7,9 +7,9 @@
 hkTimeStampHashBase * __thiscall hkTimeStampHashBase::hkTimeStampHashBase(hkTimeStampHashBase *this)
 
 {
-  LPCRITICAL_SECTION lpCriticalSection;
+  LPCRITICAL_SECTION this_00;
   hkMemoryRouter *phVar1;
-  hkCriticalSection *this_00;
+  hkCriticalSection *this_01;
   hkCriticalSection *phVar2;
   
   phVar2 = (hkCriticalSection *)0x0;
@@ -19,18 +19,18 @@ hkTimeStampHashBase * __thiscall hkTimeStampHashBase::hkTimeStampHashBase(hkTime
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  this_00 = (hkCriticalSection *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x28);
-  if (this_00 != (hkCriticalSection *)0x0) {
-    phVar2 = hkCriticalSection::hkCriticalSection(this_00,10000);
+  this_01 = (hkCriticalSection *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x28);
+  if (this_01 != (hkCriticalSection *)0x0) {
+    phVar2 = hkCriticalSection::hkCriticalSection(this_01,10000);
   }
-  lpCriticalSection = (LPCRITICAL_SECTION)(this->m_criticalSection).m_object;
-  if (lpCriticalSection != (LPCRITICAL_SECTION)0x0) {
-    hkCriticalSection::~hkCriticalSection(lpCriticalSection);
+  this_00 = (LPCRITICAL_SECTION)(this->m_criticalSection).m_object;
+  if (this_00 != (LPCRITICAL_SECTION)0x0) {
+    hkCriticalSection::~hkCriticalSection(this_00);
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,lpCriticalSection,0x28);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,this_00,0x28);
   }
   (this->m_criticalSection).m_object = phVar2;
   return this;
@@ -44,19 +44,19 @@ hkTimeStampHashBase * __thiscall hkTimeStampHashBase::hkTimeStampHashBase(hkTime
 void __thiscall hkTimeStampHashBase::~hkTimeStampHashBase(hkTimeStampHashBase *this)
 
 {
-  LPCRITICAL_SECTION lpCriticalSection;
+  LPCRITICAL_SECTION this_00;
   hkMemoryRouter *phVar1;
   
-  lpCriticalSection = (LPCRITICAL_SECTION)(this->m_criticalSection).m_object;
-  if (lpCriticalSection != (LPCRITICAL_SECTION)0x0) {
-    hkCriticalSection::~hkCriticalSection(lpCriticalSection);
+  this_00 = (LPCRITICAL_SECTION)(this->m_criticalSection).m_object;
+  if (this_00 != (LPCRITICAL_SECTION)0x0) {
+    hkCriticalSection::~hkCriticalSection(this_00);
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
                     /* WARNING: Could not recover jumptable at 0x000142fe7463. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,lpCriticalSection,0x28);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,this_00,0x28);
     return;
   }
   return;
@@ -65,7 +65,7 @@ void __thiscall hkTimeStampHashBase::~hkTimeStampHashBase(hkTimeStampHashBase *t
 
 // 142FE7480  compilerBarrier  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/base/timestamphash/hktimestamphash.cpp:24)
 
-void __cdecl hkTimeStampHashBase::compilerBarrier(void *param_1)
+void __cdecl hkTimeStampHashBase::compilerBarrier(void *data)
 
 {
   return;

@@ -6,16 +6,16 @@
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_MemoryInit(AD_RT_Options *param_1)
+void __cdecl AD_MemoryInit(AD_RT_Options *opts)
 
 {
-  if (param_1 == (AD_RT_Options *)0x0) {
+  if (opts == (AD_RT_Options *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_memory.cpp",9,
                        ASSERT_TYPE_ASSERT,"opts != nullptr","opts != nullptr");
   }
-  s_externalMalloc = param_1->externalMalloc;
-  s_externalFree = param_1->externalFree;
+  s_externalMalloc = opts->externalMalloc;
+  s_externalFree = opts->externalFree;
   return;
 }
 
@@ -36,7 +36,7 @@ void __cdecl AD_MemoryDestroy(void)
 // 1437E4450  _AD_Aligned_Malloc  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_memory.cpp:21)
 // global s_externalMalloc 156714fc0 HighGlobal _func___cdecl_void_ptr_uint_uint * (8)
 
-void * __cdecl _AD_Aligned_Malloc(uint param_1,uint param_2)
+void * __cdecl _AD_Aligned_Malloc(uint count,uint alignment)
 
 {
   void *pvVar1;
@@ -49,7 +49,7 @@ void * __cdecl _AD_Aligned_Malloc(uint param_1,uint param_2)
   }
                     /* WARNING: Could not recover jumptable at 0x0001437e44b2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar1 = (*s_externalMalloc)(param_1,param_2);
+  pvVar1 = (*s_externalMalloc)(count,alignment);
   return pvVar1;
 }
 
@@ -57,7 +57,7 @@ void * __cdecl _AD_Aligned_Malloc(uint param_1,uint param_2)
 // 1437E43E0  _AD_Aligned_Free  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_memory.cpp:43)
 // global s_externalFree 156714fc8 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl _AD_Aligned_Free(void *param_1)
+void __cdecl _AD_Aligned_Free(void *mem)
 
 {
   if (s_externalFree == (_func___cdecl_void_void_ptr *)0x0) {
@@ -67,7 +67,7 @@ void __cdecl _AD_Aligned_Free(void *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x0001437e442c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*s_externalFree)(param_1);
+  (*s_externalFree)(mem);
   return;
 }
 

@@ -60,7 +60,7 @@ int __cdecl PlaylistStringBuffer_GetRemainingAfterTail(void)
 // 140F69A10  PlaylistStringBuffer_MoveTail  (qcommon/com_playlists.cpp:155)
 // global playlistStringBuffer 14b940f80 HighGlobal char * (8)
 
-void __cdecl PlaylistStringBuffer_MoveTail(int param_1)
+void __cdecl PlaylistStringBuffer_MoveTail(int count)
 
 {
   StringBuffer *pSVar1;
@@ -75,13 +75,13 @@ void __cdecl PlaylistStringBuffer_MoveTail(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  if ((int)-(longlong)pSVar1 + 0x4b940f7f < param_1) {
+  if ((int)-(longlong)pSVar1 + 0x4b940f7f < count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(count <= PlaylistStringBuffer_GetRemainingAfterTail())",
                        "%s");
   }
-  playlistStringBuffer.tail = pSVar1->buffer + param_1;
+  playlistStringBuffer.tail = pSVar1->buffer + count;
   return;
 }
 
@@ -110,7 +110,7 @@ uint __cdecl Playlist_GetVersionNumber(void)
 // 140F6B980  Playlist_FindGametypeIndex  (qcommon/com_playlists.cpp:187)
 // global numGametypes 14b90ef7c HighGlobal int (4)
 
-int __cdecl Playlist_FindGametypeIndex(char *param_1)
+int __cdecl Playlist_FindGametypeIndex(char *gametypeInternalName)
 
 {
   byte bVar1;
@@ -133,15 +133,15 @@ LAB_140f6b9c6:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (gametypeInternalName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar5 = (byte *)param_1;
+  pbVar5 = (byte *)gametypeInternalName;
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = pbVar5[((longlong)iVar6 * 0x88 - (longlong)param_1) + 0x14b9433c0];
+    bVar1 = pbVar5[((longlong)iVar6 * 0x88 - (longlong)gametypeInternalName) + 0x14b9433c0];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -172,23 +172,23 @@ LAB_140f6b9c6:
 
 // 140F6C920  Playlist_GetGameType  (qcommon/com_playlists.cpp:202)
 
-playlistGametype * __cdecl Playlist_GetGameType(int param_1)
+playlistGametype * __cdecl Playlist_GetGameType(int index)
 
 {
-  if (0x3f < (uint)param_1) {
+  if (0x3f < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 64 )",
                        "index doesn\'t index MAX_PLAYLIST_GAMETYPES\n\t%i not in [0, %i)");
   }
-  return gametypes + param_1;
+  return gametypes + index;
 }
 
 
 // 140F6BB70  Playlist_FindMapIndex  (qcommon/com_playlists.cpp:209)
 // global maps 14b9433a0 HighGlobal uchar (1)
 
-int __cdecl Playlist_FindMapIndex(char *param_1)
+int __cdecl Playlist_FindMapIndex(char *mapname)
 
 {
   byte bVar1;
@@ -210,15 +210,15 @@ LAB_140f6bbb3:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (mapname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar5 = (byte *)param_1;
+  pbVar5 = (byte *)mapname;
   lVar8 = 0x7fffffff;
   do {
-    bVar1 = pbVar5[(longlong)maps.name[uVar7] - (longlong)param_1];
+    bVar1 = pbVar5[(longlong)maps.name[uVar7] - (longlong)mapname];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -253,11 +253,11 @@ LAB_140f6bbb3:
 // 140F6BB40  Playlist_FindMap  (qcommon/com_playlists.cpp:219)
 // global maps 14b9433a0 HighGlobal uchar (1)
 
-char * __cdecl Playlist_FindMap(uint param_1)
+char * __cdecl Playlist_FindMap(uint index)
 
 {
-  if (param_1 < maps.numEntries) {
-    return maps.name[param_1];
+  if (index < maps.numEntries) {
+    return maps.name[index];
   }
   return (char *)0x0;
 }
@@ -265,23 +265,23 @@ char * __cdecl Playlist_FindMap(uint param_1)
 
 // 140F697D0  ConvertSlashNToNewline  (qcommon/com_playlists.cpp:228)
 
-void __cdecl ConvertSlashNToNewline(char *param_1,int param_2)
+void __cdecl ConvertSlashNToNewline(char *bufferPtr,int bufferSize)
 
 {
   char *pcVar1;
   
-  if (param_1 != (char *)0x0) {
-    pcVar1 = strstr(param_1,"\\n");
+  if (bufferPtr != (char *)0x0) {
+    pcVar1 = strstr(bufferPtr,"\\n");
     while (pcVar1 != (char *)0x0) {
       *pcVar1 = '\n';
-      if ((longlong)(pcVar1 + (2 - (longlong)param_1)) < (longlong)param_2) {
+      if ((longlong)(pcVar1 + (2 - (longlong)bufferPtr)) < (longlong)bufferSize) {
         memmove(pcVar1 + 1,pcVar1 + 2,
-                (size_t)(param_1 + ((longlong)param_2 - (longlong)pcVar1) + -2));
+                (size_t)(bufferPtr + ((longlong)bufferSize - (longlong)pcVar1) + -2));
       }
       else {
         pcVar1[1] = pcVar1[2];
       }
-      pcVar1 = strstr(param_1,"\\n");
+      pcVar1 = strstr(bufferPtr,"\\n");
     }
     return;
   }
@@ -294,7 +294,8 @@ void __cdecl ConvertSlashNToNewline(char *param_1,int param_2)
 // 140F69520  Com_UTF8_TruncateToGlyphCount  (qcommon/string.h:229)
 
 bool __cdecl
-Com_UTF8_TruncateToGlyphCount(char *param_1,char *param_2,int param_3,int param_4,ulong64 *param_5)
+Com_UTF8_TruncateToGlyphCount
+          (char *input,char *output,int bytesAvailable,int glyphsAvailable,ulong64 *outBytesWritten)
 
 {
   byte bVar1;
@@ -306,45 +307,45 @@ Com_UTF8_TruncateToGlyphCount(char *param_1,char *param_2,int param_3,int param_
   bool bVar6;
   
   bVar5 = false;
-  if (param_3 < 1) {
+  if (bytesAvailable < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\string.h",0xec,
                        ASSERT_TYPE_ASSERT,"(bytesAvailable > 0)","%s");
   }
-  if (param_4 < 1) {
+  if (glyphsAvailable < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\string.h",0xed,
                        ASSERT_TYPE_ASSERT,"(glyphsAvailable > 0)","%s");
   }
-  bVar1 = *param_1;
-  uVar2 = param_3 - 4;
-  _Dst = param_2;
+  bVar1 = *input;
+  uVar2 = bytesAvailable - 4;
+  _Dst = output;
   do {
     bVar6 = false;
     if (bVar1 == 0) {
 LAB_140f69707:
       *_Dst = '\0';
-      if (param_5 != (ulong64 *)0x0) {
-        *param_5 = (ulong64)(_Dst + (1 - (longlong)param_2));
+      if (outBytesWritten != (ulong64 *)0x0) {
+        *outBytesWritten = (ulong64)(_Dst + (1 - (longlong)output));
       }
       return bVar6;
     }
     if ((char)bVar1 < '\0') {
       bVar6 = bVar5;
       if ((bVar1 & 0xe0) == 0xc0) {
-        if (((bVar1 & 0x1f) << 6 | (byte)param_1[1] & 0x7f) < 0x80) goto LAB_140f69707;
+        if (((bVar1 & 0x1f) << 6 | (byte)input[1] & 0x7f) < 0x80) goto LAB_140f69707;
         uVar4 = 2;
       }
       else if ((bVar1 & 0xf0) == 0xe0) {
-        uVar4 = ((bVar1 & 0xf) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f;
+        uVar4 = ((bVar1 & 0xf) << 6 | (byte)input[1] & 0x7f) << 6 | (byte)input[2] & 0x7f;
         if ((0xcfff < uVar4 - 0x800) && (uVar4 < 0xe000)) goto LAB_140f69707;
         uVar4 = 3;
       }
       else {
         if (((bVar1 & 0xf8) != 0xf0) ||
-           (0xffffe < ((byte)param_1[3] & 0x7f |
-                      (((bVar1 & 7) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f)
-                      << 6) - 0x10000)) goto LAB_140f69707;
+           (0xffffe < ((byte)input[3] & 0x7f |
+                      (((bVar1 & 7) << 6 | (byte)input[1] & 0x7f) << 6 | (byte)input[2] & 0x7f) << 6
+                      ) - 0x10000)) goto LAB_140f69707;
         uVar4 = 4;
       }
     }
@@ -355,11 +356,11 @@ LAB_140f69707:
       bVar6 = true;
       goto LAB_140f69707;
     }
-    memcpy(_Dst,param_1,(ulonglong)uVar4);
+    memcpy(_Dst,input,(ulonglong)uVar4);
     _Dst = _Dst + uVar4;
-    param_1 = param_1 + uVar4;
-    param_4 = param_4 + -1;
-    if ((param_4 == 0) && (*param_1 != 0)) {
+    input = input + uVar4;
+    glyphsAvailable = glyphsAvailable + -1;
+    if ((glyphsAvailable == 0) && (*input != 0)) {
       lVar3 = 0;
       if (2 < uVar2) {
         _Dst[0] = -0x1e;
@@ -371,7 +372,7 @@ LAB_140f69707:
       bVar6 = true;
       goto LAB_140f69707;
     }
-    bVar1 = *param_1;
+    bVar1 = *input;
     uVar2 = uVar2 - uVar4;
   } while( true );
 }
@@ -391,21 +392,21 @@ void __cdecl Playlist_UpdateFeatured(void)
   longlong lVar4;
   uchar *puVar6;
   longlong lVar7;
-  char *pcVar8;
-  longlong lVar9;
+  char *dvarName;
+  longlong lVar8;
   undefined1 auStack_78 [32];
   char local_58 [64];
   ulonglong local_18;
   longlong lVar5;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  lVar9 = 0x81;
+  lVar8 = 0x81;
   puVar6 = &categories[1].numEntries;
-  pcVar8 = categories[1].overrideDvarName;
+  dvarName = categories[1].overrideDvarName;
   lVar7 = 0x19;
   do {
     if ((bool)puVar6[0x10] != false) {
-      pcVar3 = Dvar_GetStringSafe(pcVar8);
+      pcVar3 = Dvar_GetStringSafe(dvarName);
       Core_strcpy(local_58,0x40,pcVar3);
       lVar5 = -1;
       do {
@@ -419,14 +420,14 @@ void __cdecl Playlist_UpdateFeatured(void)
         pcVar3 = strtok(local_58,",");
         while (pcVar3 != (char *)0x0) {
           iVar2 = atoi(pcVar3);
-          categories[0].entries[(ulonglong)*puVar6 + lVar9].num = (uchar)iVar2;
+          categories[0].entries[(ulonglong)*puVar6 + lVar8].num = (uchar)iVar2;
           pcVar3 = strtok((char *)0x0,",");
           *puVar6 = *puVar6 + 1;
         }
       }
     }
-    pcVar8 = pcVar8 + 0x408;
-    lVar9 = lVar9 + 0x81;
+    dvarName = dvarName + 0x408;
+    lVar8 = lVar8 + 0x81;
     puVar6 = puVar6 + 0x408;
     lVar7 = lVar7 + -1;
   } while (lVar7 != 0);
@@ -555,49 +556,49 @@ bool __cdecl Playlist_HasNewPlaylistChanged(void)
 
 {
   char *pcVar1;
-  char *pcVar2;
-  byte bVar3;
-  char cVar4;
-  ulonglong uVar5;
+  char *dest;
+  byte bVar2;
+  char cVar3;
+  ulonglong uVar4;
+  dvar_t *pdVar5;
   dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  bool bVar8;
-  longlong lVar9;
-  char *pcVar10;
-  bool *pbVar11;
-  longlong lVar12;
-  char *pcVar13;
-  int iVar14;
-  uint uVar15;
-  longlong lVar16;
-  bool bVar17;
+  bool bVar7;
+  longlong lVar8;
+  char *pcVar9;
+  bool *pbVar10;
+  longlong lVar11;
+  char *pcVar12;
+  int iVar13;
+  uint uVar14;
+  longlong lVar15;
+  bool bVar16;
   ulonglong local_res8;
   ulonglong local_res10;
   undefined1 local_a8 [32];
   undefined1 local_88 [32];
   DDLContext local_68;
   
-  pdVar6 = DVARINT_playlistID;
+  pdVar5 = DVARINT_playlistID;
   if (DVARINT_playlistID == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_playlistID);
-  pdVar7 = DVARINT_playlistCategory;
-  bVar17 = globalRules.crc32Changed != false;
-  iVar14 = (pdVar6->current).integer;
-  if (0 < iVar14) {
-    bVar17 = playlists[iVar14].crc32Changed != false || bVar17;
-    lVar12 = 0;
+  pdVar6 = DVARINT_playlistCategory;
+  bVar16 = globalRules.crc32Changed != false;
+  iVar13 = (pdVar5->current).integer;
+  if (0 < iVar13) {
+    bVar16 = playlists[iVar13].crc32Changed != false || bVar16;
+    lVar11 = 0;
     do {
-      bVar3 = *(byte *)(lVar12 + (longlong)iVar14 * 0x3e0 + 0x14b8e9680);
-      if ((bVar3 != 0) && (playlists[bVar3].crc32Changed != false)) {
-        bVar17 = true;
+      bVar2 = *(byte *)(lVar11 + (longlong)iVar13 * 0x3e0 + 0x14b8e9680);
+      if ((bVar2 != 0) && (playlists[bVar2].crc32Changed != false)) {
+        bVar16 = true;
         break;
       }
-      lVar12 = lVar12 + 1;
-    } while (lVar12 < 8);
+      lVar11 = lVar11 + 1;
+    } while (lVar11 < 8);
   }
   if (DVARINT_playlistCategory == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -605,8 +606,8 @@ bool __cdecl Playlist_HasNewPlaylistChanged(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_playlistCategory);
-  uVar15 = (pdVar7->current).unsignedInt;
-  if ((uVar15 < 0x1a) && ((categories[uVar15].flags & 1U) != 0)) {
+  uVar14 = (pdVar6->current).unsignedInt;
+  if ((uVar14 < 0x1a) && ((categories[uVar14].flags & 1U) != 0)) {
     local_88[0] = false;
     local_88._4_4_ = 0;
     local_88._8_4_ = -1;
@@ -615,81 +616,81 @@ bool __cdecl Playlist_HasNewPlaylistChanged(void)
     local_a8._4_4_ = 0;
     local_a8._8_4_ = -1;
     local_a8._16_16_ = (undefined1  [16])0x0;
-    bVar8 = Playlist_GetFiltersForCategory
-                      (LOCAL_CLIENT_0,&local_68,(DDLState *)local_88,uVar15,&local_res10,
+    bVar7 = Playlist_GetFiltersForCategory
+                      (LOCAL_CLIENT_0,&local_68,(DDLState *)local_88,uVar14,&local_res10,
                        (DDLState *)local_a8,&local_res8);
-    if (bVar8) {
-      lVar12 = 0x14b8e9a60;
-      lVar16 = 1;
-      uVar15 = 0;
+    if (bVar7) {
+      lVar11 = 0x14b8e9a60;
+      lVar15 = 1;
+      uVar14 = 0;
       do {
-        if (lVar16 < 0x41) {
-          uVar5 = local_res10 >> ((ulonglong)(uVar15 + 0x40 & 0xff) & 0x3f);
+        if (lVar15 < 0x41) {
+          uVar4 = local_res10 >> ((ulonglong)(uVar14 + 0x40 & 0xff) & 0x3f);
         }
         else {
-          uVar5 = local_res8 >> ((ulonglong)uVar15 & 0x3f);
+          uVar4 = local_res8 >> ((ulonglong)uVar14 & 0x3f);
         }
-        if ((uVar5 & 1) != 0) {
-          lVar9 = 0;
-          if (*(char *)(lVar12 + -8) != '\0') {
-            bVar17 = true;
+        if ((uVar4 & 1) != 0) {
+          lVar8 = 0;
+          if (*(char *)(lVar11 + -8) != '\0') {
+            bVar16 = true;
             break;
           }
           do {
-            if ((*(byte *)(lVar12 + lVar9) != 0) &&
-               (playlists[*(byte *)(lVar12 + lVar9)].crc32Changed != false)) {
-              bVar17 = true;
+            if ((*(byte *)(lVar11 + lVar8) != 0) &&
+               (playlists[*(byte *)(lVar11 + lVar8)].crc32Changed != false)) {
+              bVar16 = true;
               break;
             }
-            lVar9 = lVar9 + 1;
-          } while (lVar9 < 8);
+            lVar8 = lVar8 + 1;
+          } while (lVar8 < 8);
         }
-        uVar15 = uVar15 + 1;
-        lVar16 = lVar16 + 1;
-        lVar12 = lVar12 + 0x3e0;
-      } while (lVar12 < 0x14b908a60);
+        uVar14 = uVar14 + 1;
+        lVar15 = lVar15 + 1;
+        lVar11 = lVar11 + 0x3e0;
+      } while (lVar11 < 0x14b908a60);
     }
   }
-  iVar14 = 1;
+  iVar13 = 1;
   do {
-    pcVar2 = categories[iVar14].overrideDvarValue;
-    pcVar10 = Dvar_GetStringSafe(categories[iVar14].overrideDvarName);
-    if (pcVar10 == (char *)0x0) {
+    dest = categories[iVar13].overrideDvarValue;
+    pcVar9 = Dvar_GetStringSafe(categories[iVar13].overrideDvarName);
+    if (pcVar9 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (pcVar2 == (char *)0x0) {
+    if (dest == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pcVar13 = pcVar2;
-    lVar12 = 0x7fffffff;
+    pcVar12 = dest;
+    lVar11 = 0x7fffffff;
     do {
-      pcVar1 = pcVar13 + ((longlong)pcVar10 - (longlong)pcVar2);
-      cVar4 = *pcVar13;
-      pcVar13 = pcVar13 + 1;
-      if (lVar12 == 0) break;
-      if (*pcVar1 != cVar4) {
-        pcVar10 = Dvar_GetStringSafe(categories[iVar14].overrideDvarName);
-        Core_strcpy(pcVar2,0x40,pcVar10);
-        bVar17 = true;
+      pcVar1 = pcVar12 + ((longlong)pcVar9 - (longlong)dest);
+      cVar3 = *pcVar12;
+      pcVar12 = pcVar12 + 1;
+      if (lVar11 == 0) break;
+      if (*pcVar1 != cVar3) {
+        pcVar9 = Dvar_GetStringSafe(categories[iVar13].overrideDvarName);
+        Core_strcpy(dest,0x40,pcVar9);
+        bVar16 = true;
         goto LAB_140f6e1aa;
       }
-      lVar12 = lVar12 + -1;
+      lVar11 = lVar11 + -1;
     } while (*pcVar1 != '\0');
-    iVar14 = iVar14 + 1;
-    if (0x19 < iVar14) {
-      if (bVar17 != false) {
+    iVar13 = iVar13 + 1;
+    if (0x19 < iVar13) {
+      if (bVar16 != false) {
 LAB_140f6e1aa:
         Playlist_UpdateFeatured();
-        pbVar11 = &playlists[0].crc32Changed;
+        pbVar10 = &playlists[0].crc32Changed;
         globalRules.crc32Changed = false;
         do {
-          *pbVar11 = false;
-          pbVar11 = pbVar11 + 0x3e0;
-        } while ((longlong)pbVar11 < 0x14b908a58);
+          *pbVar10 = false;
+          pbVar10 = pbVar10 + 0x3e0;
+        } while ((longlong)pbVar10 < 0x14b908a58);
         gametypes[0].crc32Changed = false;
         gametypes[1].crc32Changed = false;
         gametypes[2].crc32Changed = false;
@@ -755,7 +756,7 @@ LAB_140f6e1aa:
         gametypes[0x3e].crc32Changed = false;
         gametypes[0x3f].crc32Changed = false;
       }
-      return bVar17;
+      return bVar16;
     }
   } while( true );
 }
@@ -868,7 +869,7 @@ void __cdecl Playlist_ClearCRC32(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-void __cdecl Playlist_ParsePlaylists(char *param_1)
+void __cdecl Playlist_ParsePlaylists(char *buffer)
 
 {
   int iVar1;
@@ -978,7 +979,7 @@ void __cdecl Playlist_ParsePlaylists(char *param_1)
   s_dedicatedServersRequired = false;
   bdJSONDeserializer::bdJSONDeserializer(&local_1408);
   bdJSONDeserializer::bdJSONDeserializer(&local_1450);
-  bdJSONDeserializer::parse(&local_1408,param_1);
+  bdJSONDeserializer::parse(&local_1408,buffer);
   bVar5 = bdJSONDeserializer::getObject(&local_1408,"global_dvars",&local_1450);
   uVar40 = globalRules.crc32;
   if (bVar5) {
@@ -3437,7 +3438,7 @@ LAB_140f7203f:
 
 // 140F6D8A0  Playlist_GetPlaylistIdForNum  (qcommon/com_playlists.cpp:1542)
 
-int __cdecl Playlist_GetPlaylistIdForNum(int param_1)
+int __cdecl Playlist_GetPlaylistIdForNum(int playlistIdx)
 
 {
   bool bVar1;
@@ -3453,7 +3454,7 @@ int __cdecl Playlist_GetPlaylistIdForNum(int param_1)
     iVar4 = 0;
     do {
       if (*puVar2 != 0) {
-        if (iVar3 == param_1) {
+        if (iVar3 == playlistIdx) {
           return iVar4;
         }
         iVar3 = iVar3 + 1;
@@ -3476,7 +3477,7 @@ int __cdecl Playlist_GetPlaylistIdForNum(int param_1)
 
 // 140F6DA20  Playlist_GetPlaylistNumForId  (qcommon/com_playlists.cpp:1572)
 
-int __cdecl Playlist_GetPlaylistNumForId(int param_1)
+int __cdecl Playlist_GetPlaylistNumForId(int arrayIdx)
 
 {
   ushort uVar1;
@@ -3486,16 +3487,16 @@ int __cdecl Playlist_GetPlaylistNumForId(int param_1)
   int iVar5;
   longlong lVar6;
   
-  lVar6 = (longlong)param_1;
+  lVar6 = (longlong)arrayIdx;
   bVar3 = LiveStorage_DoWeHavePlaylists();
   if (bVar3) {
     iVar5 = 0;
-    if (0x80 < param_1) {
+    if (0x80 < arrayIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x62c,
                          ASSERT_TYPE_ASSERT,"(arrayIdx < 129)","%s");
     }
-    if (0 < param_1) {
+    if (0 < arrayIdx) {
       puVar4 = &playlists[0].numEntries;
       do {
         uVar1 = *puVar4;
@@ -3508,7 +3509,7 @@ int __cdecl Playlist_GetPlaylistNumForId(int param_1)
         lVar6 = lVar6 + -1;
       } while (lVar6 != 0);
     }
-    if (iVar5 <= param_1) {
+    if (iVar5 <= arrayIdx) {
       return iVar5;
     }
   }
@@ -3518,12 +3519,12 @@ int __cdecl Playlist_GetPlaylistNumForId(int param_1)
 
 // 140F6B950  Playlist_CountEntries  (qcommon/com_playlists.cpp:1594)
 
-int __cdecl Playlist_CountEntries(int param_1)
+int __cdecl Playlist_CountEntries(int playlistNum)
 
 {
   int iVar1;
   
-  iVar1 = Playlist_GetPlaylistIdForNum(param_1);
+  iVar1 = Playlist_GetPlaylistIdForNum(playlistNum);
   return (int)playlists[iVar1].numEntries;
 }
 
@@ -3562,18 +3563,18 @@ int __cdecl Playlist_GetPlaylistCount(void)
 // 140F6C110  Playlist_GetEntry  (qcommon/com_playlists.cpp:1619)
 // global s_playlistEntryCount 14b90ef74 HighGlobal ushort (2)
 
-playlistEntry * __cdecl Playlist_GetEntry(uint param_1,uint param_2)
+playlistEntry * __cdecl Playlist_GetEntry(uint playlistId,uint entryNum)
 
 {
   uint uVar1;
   
-  if (0x80 < param_1) {
+  if (0x80 < playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x654,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
                        "playlistId doesn\'t index MAX_PLAYLISTS\n\t%i not in [0, %i)");
   }
-  if (s_playlistEntryCount <= playlists[param_1].firstEntry) {
+  if (s_playlistEntryCount <= playlists[playlistId].firstEntry) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x657,
                        ASSERT_TYPE_ASSERT,
@@ -3581,14 +3582,14 @@ playlistEntry * __cdecl Playlist_GetEntry(uint param_1,uint param_2)
                        "playlist->firstEntry doesn\'t index s_playlistEntryCount\n\t%i not in [0, %i)"
                       );
   }
-  if (playlists[param_1].numEntries <= param_2) {
+  if (playlists[playlistId].numEntries <= entryNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x658,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entryNum ) < (unsigned)( playlist->numEntries )",
                        "entryNum doesn\'t index playlist->numEntries\n\t%i not in [0, %i)");
   }
-  uVar1 = playlists[param_1].firstEntry + param_2;
+  uVar1 = playlists[playlistId].firstEntry + entryNum;
   if (s_playlistEntryCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x65b,
@@ -3602,27 +3603,27 @@ playlistEntry * __cdecl Playlist_GetEntry(uint param_1,uint param_2)
 
 // 140F6D6A0  Playlist_GetNumEntries  (qcommon/com_playlists.cpp:1633)
 
-int __cdecl Playlist_GetNumEntries(uint param_1)
+int __cdecl Playlist_GetNumEntries(uint playlistId)
 
 {
-  if (0x80 < param_1) {
+  if (0x80 < playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x662,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
                        "playlistId doesn\'t index MAX_PLAYLISTS\n\t%i not in [0, %i)");
   }
-  return (int)playlists[param_1].numEntries;
+  return (int)playlists[playlistId].numEntries;
 }
 
 
 // 140F6D980  Playlist_GetPlaylistName  (qcommon/com_playlists.cpp:1642)
 
-char * __cdecl Playlist_GetPlaylistName(int param_1)
+char * __cdecl Playlist_GetPlaylistName(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x66b,
                        ASSERT_TYPE_ASSERT,"( ( playlistId >= 0 && playlistId < 129 ) )",
@@ -3632,18 +3633,18 @@ char * __cdecl Playlist_GetPlaylistName(int param_1)
   if (!bVar1) {
     return (char *)0x0;
   }
-  return playlists[param_1].name;
+  return playlists[playlistId].name;
 }
 
 
 // 140F6D810  Playlist_GetPlaylistDescription  (qcommon/com_playlists.cpp:1653)
 
-char * __cdecl Playlist_GetPlaylistDescription(int param_1)
+char * __cdecl Playlist_GetPlaylistDescription(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x676,
                        ASSERT_TYPE_ASSERT,"( ( playlistId >= 0 && playlistId < 129 ) )",
@@ -3653,18 +3654,18 @@ char * __cdecl Playlist_GetPlaylistDescription(int param_1)
   if (!bVar1) {
     return "";
   }
-  return playlists[param_1].description;
+  return playlists[playlistId].description;
 }
 
 
 // 140F6D210  Playlist_GetMaxPartySize  (qcommon/com_playlists.cpp:1664)
 
-int __cdecl Playlist_GetMaxPartySize(int param_1)
+int __cdecl Playlist_GetMaxPartySize(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x681,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -3674,7 +3675,7 @@ int __cdecl Playlist_GetMaxPartySize(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return (int)playlists[param_1].maxPartySize;
+  return (int)playlists[playlistId].maxPartySize;
 }
 
 
@@ -3682,7 +3683,7 @@ int __cdecl Playlist_GetMaxPartySize(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Playlist_GetMinimumMaxPartySizeForCategory(int param_1,uint param_2)
+int __cdecl Playlist_GetMinimumMaxPartySizeForCategory(int playlistId,uint category)
 
 {
   byte bVar1;
@@ -3698,7 +3699,7 @@ int __cdecl Playlist_GetMinimumMaxPartySizeForCategory(int param_1,uint param_2)
   undefined1 local_78 [32];
   DDLContext local_58;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x68c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -3707,21 +3708,21 @@ int __cdecl Playlist_GetMinimumMaxPartySizeForCategory(int param_1,uint param_2)
   bVar4 = LiveStorage_DoWeHavePlaylists();
   if (bVar4) {
     uVar5 = 0xffffffff;
-    if ((param_2 < 0x1a) && ((categories[param_2].flags & 1U) != 0)) {
+    if ((category < 0x1a) && ((categories[category].flags & 1U) != 0)) {
       local_78[0] = false;
       local_78._4_4_ = 0;
       local_98[0] = false;
       local_98._4_4_ = 0;
       local_78._8_4_ = -1;
       local_98._8_4_ = -1;
-      bVar1 = categories[param_2].numEntries;
+      bVar1 = categories[category].numEntries;
       local_78._16_16_ = (undefined1  [16])0x0;
       local_98._16_16_ = (undefined1  [16])0x0;
       bVar4 = Playlist_GetFiltersForCategory
-                        (LOCAL_CLIENT_0,&local_58,(DDLState *)local_78,param_2,&local_res20,
+                        (LOCAL_CLIENT_0,&local_58,(DDLState *)local_78,category,&local_res20,
                          (DDLState *)local_98,&local_res18);
       if ((bVar4) && (uVar7 = (ulonglong)bVar1, bVar1 != 0)) {
-        puVar6 = &categories[param_2].entries[0].num;
+        puVar6 = &categories[category].entries[0].num;
         do {
           bVar1 = *puVar6;
           if (bVar1 < 0x41) {
@@ -3745,7 +3746,7 @@ int __cdecl Playlist_GetMinimumMaxPartySizeForCategory(int param_1,uint param_2)
       }
     }
     else {
-      uVar5 = (uint)playlists[param_1].maxPartySize;
+      uVar5 = (uint)playlists[playlistId].maxPartySize;
     }
     return uVar5;
   }
@@ -3757,7 +3758,7 @@ int __cdecl Playlist_GetMinimumMaxPartySizeForCategory(int param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsJoinInProgress(int param_1,uint param_2)
+bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsJoinInProgress(int playlistId,uint category)
 
 {
   byte bVar1;
@@ -3772,7 +3773,7 @@ bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsJoinInProgress(int param_1,u
   undefined1 local_78 [32];
   DDLContext local_58;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x6bf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -3780,14 +3781,14 @@ bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsJoinInProgress(int param_1,u
   }
   bVar4 = LiveStorage_DoWeHavePlaylists();
   if (bVar4) {
-    if ((0x19 < param_2) || ((categories[param_2].flags & 1U) == 0)) {
-      bVar4 = Playlist_JoinViaPresenceDisabled(param_1);
+    if ((0x19 < category) || ((categories[category].flags & 1U) == 0)) {
+      bVar4 = Playlist_JoinViaPresenceDisabled(playlistId);
       return bVar4;
     }
     lVar6 = 0;
     local_78[0] = false;
     local_78._4_4_ = 0;
-    bVar1 = categories[param_2].numEntries;
+    bVar1 = categories[category].numEntries;
     local_78._8_4_ = -1;
     local_98[0] = false;
     local_98._4_4_ = 0;
@@ -3795,10 +3796,10 @@ bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsJoinInProgress(int param_1,u
     local_98._8_4_ = -1;
     local_98._16_16_ = (undefined1  [16])0x0;
     bVar4 = Playlist_GetFiltersForCategory
-                      (LOCAL_CLIENT_0,&local_58,(DDLState *)local_78,param_2,&local_res20,
+                      (LOCAL_CLIENT_0,&local_58,(DDLState *)local_78,category,&local_res20,
                        (DDLState *)local_98,&local_res18);
     if ((bVar4) && (bVar1 != 0)) {
-      puVar5 = &categories[param_2].entries[0].num;
+      puVar5 = &categories[category].entries[0].num;
       do {
         bVar2 = *puVar5;
         if (bVar2 < 0x41) {
@@ -3823,7 +3824,7 @@ bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsJoinInProgress(int param_1,u
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsF2P(int param_1,uint param_2)
+bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsF2P(int playlistId,uint category)
 
 {
   byte bVar1;
@@ -3838,7 +3839,7 @@ bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsF2P(int param_1,uint param_2
   undefined1 local_78 [32];
   DDLContext local_58;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x6ef,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -3846,14 +3847,14 @@ bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsF2P(int param_1,uint param_2
   }
   bVar4 = LiveStorage_DoWeHavePlaylists();
   if (bVar4) {
-    if ((0x19 < param_2) || ((categories[param_2].flags & 1U) == 0)) {
-      bVar4 = Playlist_AllowsF2P(param_1);
+    if ((0x19 < category) || ((categories[category].flags & 1U) == 0)) {
+      bVar4 = Playlist_AllowsF2P(playlistId);
       return !bVar4;
     }
     lVar6 = 0;
     local_78[0] = false;
     local_78._4_4_ = 0;
-    bVar1 = categories[param_2].numEntries;
+    bVar1 = categories[category].numEntries;
     local_78._8_4_ = -1;
     local_98[0] = false;
     local_98._4_4_ = 0;
@@ -3861,10 +3862,10 @@ bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsF2P(int param_1,uint param_2
     local_98._8_4_ = -1;
     local_98._16_16_ = (undefined1  [16])0x0;
     bVar4 = Playlist_GetFiltersForCategory
-                      (LOCAL_CLIENT_0,&local_58,(DDLState *)local_78,param_2,&local_res20,
+                      (LOCAL_CLIENT_0,&local_58,(DDLState *)local_78,category,&local_res20,
                        (DDLState *)local_98,&local_res18);
     if ((bVar4) && (bVar1 != 0)) {
-      puVar5 = &categories[param_2].entries[0].num;
+      puVar5 = &categories[category].entries[0].num;
       do {
         bVar2 = *puVar5;
         if (bVar2 < 0x41) {
@@ -3889,7 +3890,7 @@ bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsF2P(int param_1,uint param_2
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsSplitscreen(int param_1,uint param_2)
+bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsSplitscreen(int playlistId,uint category)
 
 {
   byte bVar1;
@@ -3904,7 +3905,7 @@ bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsSplitscreen(int param_1,uint
   undefined1 local_78 [32];
   DDLContext local_58;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x71f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -3912,14 +3913,14 @@ bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsSplitscreen(int param_1,uint
   }
   bVar4 = LiveStorage_DoWeHavePlaylists();
   if (bVar4) {
-    if ((0x19 < param_2) || ((categories[param_2].flags & 1U) == 0)) {
-      bVar4 = Playlist_RestrictsSplitscreen(param_1);
+    if ((0x19 < category) || ((categories[category].flags & 1U) == 0)) {
+      bVar4 = Playlist_RestrictsSplitscreen(playlistId);
       return bVar4;
     }
     lVar6 = 0;
     local_78[0] = false;
     local_78._4_4_ = 0;
-    bVar1 = categories[param_2].numEntries;
+    bVar1 = categories[category].numEntries;
     local_78._8_4_ = -1;
     local_98[0] = false;
     local_98._4_4_ = 0;
@@ -3927,10 +3928,10 @@ bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsSplitscreen(int param_1,uint
     local_98._8_4_ = -1;
     local_98._16_16_ = (undefined1  [16])0x0;
     bVar4 = Playlist_GetFiltersForCategory
-                      (LOCAL_CLIENT_0,&local_58,(DDLState *)local_78,param_2,&local_res20,
+                      (LOCAL_CLIENT_0,&local_58,(DDLState *)local_78,category,&local_res20,
                        (DDLState *)local_98,&local_res18);
     if ((bVar4) && (bVar1 != 0)) {
-      puVar5 = &categories[param_2].entries[0].num;
+      puVar5 = &categories[category].entries[0].num;
       do {
         bVar2 = *puVar5;
         if (bVar2 < 0x41) {
@@ -3955,7 +3956,8 @@ bool __cdecl Playlist_AnyPlaylistInCategoryRestrictsSplitscreen(int param_1,uint
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_AnyPlaylistInCategoryMatchesGameType(int param_1,uint param_2,char *param_3)
+bool __cdecl
+Playlist_AnyPlaylistInCategoryMatchesGameType(int playlistId,uint category,char *gameType)
 
 {
   byte bVar1;
@@ -3970,7 +3972,7 @@ bool __cdecl Playlist_AnyPlaylistInCategoryMatchesGameType(int param_1,uint para
   undefined1 local_80 [32];
   DDLContext local_60;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x74f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -3978,14 +3980,14 @@ bool __cdecl Playlist_AnyPlaylistInCategoryMatchesGameType(int param_1,uint para
   }
   bVar4 = LiveStorage_DoWeHavePlaylists();
   if (bVar4) {
-    if ((0x19 < param_2) || ((categories[param_2].flags & 1U) == 0)) {
-      bVar4 = Playlist_ContainsGameType(param_1,param_3);
+    if ((0x19 < category) || ((categories[category].flags & 1U) == 0)) {
+      bVar4 = Playlist_ContainsGameType(playlistId,gameType);
       return bVar4;
     }
     lVar6 = 0;
     local_80[0] = false;
     local_80._4_4_ = 0;
-    bVar1 = categories[param_2].numEntries;
+    bVar1 = categories[category].numEntries;
     local_80._8_4_ = -1;
     local_a0[0] = false;
     local_a0._4_4_ = 0;
@@ -3993,10 +3995,10 @@ bool __cdecl Playlist_AnyPlaylistInCategoryMatchesGameType(int param_1,uint para
     local_a0._8_4_ = -1;
     local_a0._16_16_ = (undefined1  [16])0x0;
     bVar4 = Playlist_GetFiltersForCategory
-                      (LOCAL_CLIENT_0,&local_60,(DDLState *)local_80,param_2,&local_a8,
+                      (LOCAL_CLIENT_0,&local_60,(DDLState *)local_80,category,&local_a8,
                        (DDLState *)local_a0,&local_res20);
     if ((bVar4) && (bVar1 != 0)) {
-      puVar5 = &categories[param_2].entries[0].num;
+      puVar5 = &categories[category].entries[0].num;
       do {
         bVar2 = *puVar5;
         if (bVar2 < 0x41) {
@@ -4005,7 +4007,8 @@ bool __cdecl Playlist_AnyPlaylistInCategoryMatchesGameType(int param_1,uint para
         else {
           uVar3 = local_res20 >> ((ulonglong)(bVar2 - 0x41 & 0xff) & 0x3f);
         }
-        if (((uVar3 & 1) != 0) && (bVar4 = Playlist_ContainsGameType((uint)bVar2,param_3), bVar4)) {
+        if (((uVar3 & 1) != 0) && (bVar4 = Playlist_ContainsGameType((uint)bVar2,gameType), bVar4))
+        {
           return true;
         }
         lVar6 = lVar6 + 1;
@@ -4022,7 +4025,7 @@ bool __cdecl Playlist_AnyPlaylistInCategoryMatchesGameType(int param_1,uint para
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-Playlist_AnyPlaylistInCategoryDoesNotMatchGameType(int param_1,uint param_2,char *param_3)
+Playlist_AnyPlaylistInCategoryDoesNotMatchGameType(int playlistId,uint category,char *gameType)
 
 {
   byte bVar1;
@@ -4037,7 +4040,7 @@ Playlist_AnyPlaylistInCategoryDoesNotMatchGameType(int param_1,uint param_2,char
   undefined1 local_80 [32];
   DDLContext local_60;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x77f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4045,14 +4048,14 @@ Playlist_AnyPlaylistInCategoryDoesNotMatchGameType(int param_1,uint param_2,char
   }
   bVar4 = LiveStorage_DoWeHavePlaylists();
   if (bVar4) {
-    if ((0x19 < param_2) || ((categories[param_2].flags & 1U) == 0)) {
-      bVar4 = Playlist_ContainsOnlyGameType(param_1,param_3);
+    if ((0x19 < category) || ((categories[category].flags & 1U) == 0)) {
+      bVar4 = Playlist_ContainsOnlyGameType(playlistId,gameType);
       return !bVar4;
     }
     lVar6 = 0;
     local_80[0] = false;
     local_80._4_4_ = 0;
-    bVar1 = categories[param_2].numEntries;
+    bVar1 = categories[category].numEntries;
     local_80._8_4_ = -1;
     local_a0[0] = false;
     local_a0._4_4_ = 0;
@@ -4060,10 +4063,10 @@ Playlist_AnyPlaylistInCategoryDoesNotMatchGameType(int param_1,uint param_2,char
     local_a0._8_4_ = -1;
     local_a0._16_16_ = (undefined1  [16])0x0;
     bVar4 = Playlist_GetFiltersForCategory
-                      (LOCAL_CLIENT_0,&local_60,(DDLState *)local_80,param_2,&local_a8,
+                      (LOCAL_CLIENT_0,&local_60,(DDLState *)local_80,category,&local_a8,
                        (DDLState *)local_a0,&local_res20);
     if ((bVar4) && (bVar1 != 0)) {
-      puVar5 = &categories[param_2].entries[0].num;
+      puVar5 = &categories[category].entries[0].num;
       do {
         bVar2 = *puVar5;
         if (bVar2 < 0x41) {
@@ -4073,7 +4076,7 @@ Playlist_AnyPlaylistInCategoryDoesNotMatchGameType(int param_1,uint param_2,char
           uVar3 = local_res20 >> ((ulonglong)(bVar2 - 0x41 & 0xff) & 0x3f);
         }
         if (((uVar3 & 1) != 0) &&
-           (bVar4 = Playlist_ContainsOnlyGameType((uint)bVar2,param_3), !bVar4)) {
+           (bVar4 = Playlist_ContainsOnlyGameType((uint)bVar2,gameType), !bVar4)) {
           return true;
         }
         lVar6 = lVar6 + 1;
@@ -4087,12 +4090,12 @@ Playlist_AnyPlaylistInCategoryDoesNotMatchGameType(int param_1,uint param_2,char
 
 // 140F6D3C0  Playlist_GetMinPartySize  (qcommon/com_playlists.cpp:1966)
 
-int __cdecl Playlist_GetMinPartySize(int param_1)
+int __cdecl Playlist_GetMinPartySize(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x7af,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4102,18 +4105,18 @@ int __cdecl Playlist_GetMinPartySize(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return (int)playlists[param_1].minPartySize;
+  return (int)playlists[playlistId].minPartySize;
 }
 
 
 // 140F6D180  Playlist_GetMaxLobbySize  (qcommon/com_playlists.cpp:1977)
 
-int __cdecl Playlist_GetMaxLobbySize(int param_1)
+int __cdecl Playlist_GetMaxLobbySize(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x7ba,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4123,18 +4126,18 @@ int __cdecl Playlist_GetMaxLobbySize(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return (int)playlists[param_1].maxLobbySize;
+  return (int)playlists[playlistId].maxLobbySize;
 }
 
 
 // 140F6D330  Playlist_GetMinLobbySize  (qcommon/com_playlists.cpp:1988)
 
-int __cdecl Playlist_GetMinLobbySize(int param_1)
+int __cdecl Playlist_GetMinLobbySize(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x7c5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4144,18 +4147,18 @@ int __cdecl Playlist_GetMinLobbySize(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return (int)playlists[param_1].minLobbySize;
+  return (int)playlists[playlistId].minLobbySize;
 }
 
 
 // 140F6D2A0  Playlist_GetMaxSquadSize  (qcommon/com_playlists.cpp:1999)
 
-int __cdecl Playlist_GetMaxSquadSize(int param_1)
+int __cdecl Playlist_GetMaxSquadSize(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",2000,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4165,18 +4168,18 @@ int __cdecl Playlist_GetMaxSquadSize(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return (int)playlists[param_1].maxSquadSize;
+  return (int)playlists[playlistId].maxSquadSize;
 }
 
 
 // 140F6D0F0  Playlist_GetMaxHumanPlayers  (qcommon/com_playlists.cpp:2010)
 
-uint __cdecl Playlist_GetMaxHumanPlayers(int param_1)
+uint __cdecl Playlist_GetMaxHumanPlayers(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x7db,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4186,18 +4189,18 @@ uint __cdecl Playlist_GetMaxHumanPlayers(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return (uint)playlists[param_1].maxHumanPlayers;
+  return (uint)playlists[playlistId].maxHumanPlayers;
 }
 
 
 // 140F6D720  Playlist_GetNumRounds  (qcommon/com_playlists.cpp:2021)
 
-uint __cdecl Playlist_GetNumRounds(int param_1)
+uint __cdecl Playlist_GetNumRounds(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x7e6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4207,18 +4210,18 @@ uint __cdecl Playlist_GetNumRounds(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return playlists[param_1].numRounds;
+  return playlists[playlistId].numRounds;
 }
 
 
 // 140F6DAF0  Playlist_GetScoreLimit  (qcommon/com_playlists.cpp:2032)
 
-int __cdecl Playlist_GetScoreLimit(int param_1)
+int __cdecl Playlist_GetScoreLimit(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x7f1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4228,18 +4231,18 @@ int __cdecl Playlist_GetScoreLimit(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return playlists[param_1].score_limit;
+  return playlists[playlistId].score_limit;
 }
 
 
 // 140F6DB80  Playlist_GetTimeLimit  (qcommon/com_playlists.cpp:2043)
 
-int __cdecl Playlist_GetTimeLimit(int param_1)
+int __cdecl Playlist_GetTimeLimit(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x7fc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4249,18 +4252,18 @@ int __cdecl Playlist_GetTimeLimit(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return playlists[param_1].time_limit;
+  return playlists[playlistId].time_limit;
 }
 
 
 // 140F6DCB0  Playlist_GetXPScale  (qcommon/com_playlists.cpp:2054)
 
-int __cdecl Playlist_GetXPScale(int param_1)
+int __cdecl Playlist_GetXPScale(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x807,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4270,18 +4273,18 @@ int __cdecl Playlist_GetXPScale(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return (int)playlists[param_1].xpScale;
+  return (int)playlists[playlistId].xpScale;
 }
 
 
 // 140F6DC20  Playlist_GetWeaponXPScale  (qcommon/com_playlists.cpp:2065)
 
-int __cdecl Playlist_GetWeaponXPScale(int param_1)
+int __cdecl Playlist_GetWeaponXPScale(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x812,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4291,18 +4294,18 @@ int __cdecl Playlist_GetWeaponXPScale(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return (int)playlists[param_1].weaponXpScale;
+  return (int)playlists[playlistId].weaponXpScale;
 }
 
 
 // 140F6BD00  Playlist_GetBattlePassXPScale  (qcommon/com_playlists.cpp:2076)
 
-int __cdecl Playlist_GetBattlePassXPScale(int param_1)
+int __cdecl Playlist_GetBattlePassXPScale(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x81d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4312,18 +4315,18 @@ int __cdecl Playlist_GetBattlePassXPScale(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return (int)playlists[param_1].battlePassXpScale;
+  return (int)playlists[playlistId].battlePassXpScale;
 }
 
 
 // 140F6EAF0  Playlist_JoinInProgressDisabled  (qcommon/com_playlists.cpp:2087)
 
-bool __cdecl Playlist_JoinInProgressDisabled(int param_1)
+bool __cdecl Playlist_JoinInProgressDisabled(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x828,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4333,18 +4336,18 @@ bool __cdecl Playlist_JoinInProgressDisabled(int param_1)
   if (!bVar1) {
     return false;
   }
-  return (bool)((byte)playlists[param_1].flags & 1);
+  return (bool)((byte)playlists[playlistId].flags & 1);
 }
 
 
 // 140F6EB80  Playlist_JoinViaPresenceDisabled  (qcommon/com_playlists.cpp:2098)
 
-bool __cdecl Playlist_JoinViaPresenceDisabled(int param_1)
+bool __cdecl Playlist_JoinViaPresenceDisabled(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x833,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4354,18 +4357,18 @@ bool __cdecl Playlist_JoinViaPresenceDisabled(int param_1)
   if (!bVar1) {
     return false;
   }
-  return (bool)((byte)((uint)playlists[param_1].flags >> 7) & 1);
+  return (bool)((byte)((uint)playlists[playlistId].flags >> 7) & 1);
 }
 
 
 // 140F69B60  Playlist_AllowsF2P  (qcommon/com_playlists.cpp:2109)
 
-bool __cdecl Playlist_AllowsF2P(int param_1)
+bool __cdecl Playlist_AllowsF2P(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x83e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4375,18 +4378,18 @@ bool __cdecl Playlist_AllowsF2P(int param_1)
   if (!bVar1) {
     return false;
   }
-  return (bool)((byte)((uint)playlists[param_1].flags >> 8) & 1);
+  return (bool)((byte)((uint)playlists[playlistId].flags >> 8) & 1);
 }
 
 
 // 140F6E9B0  Playlist_IsPulsed  (qcommon/com_playlists.cpp:2120)
 
-bool __cdecl Playlist_IsPulsed(int param_1)
+bool __cdecl Playlist_IsPulsed(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x849,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4396,18 +4399,18 @@ bool __cdecl Playlist_IsPulsed(int param_1)
   if (!bVar1) {
     return false;
   }
-  return (bool)((byte)((uint)playlists[param_1].flags >> 0xe) & 1);
+  return (bool)((byte)((uint)playlists[playlistId].flags >> 0xe) & 1);
 }
 
 
 // 140F74DF0  Playlist_RestrictsSplitscreen  (qcommon/com_playlists.cpp:2131)
 
-bool __cdecl Playlist_RestrictsSplitscreen(int param_1)
+bool __cdecl Playlist_RestrictsSplitscreen(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x854,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4417,18 +4420,18 @@ bool __cdecl Playlist_RestrictsSplitscreen(int param_1)
   if (!bVar1) {
     return false;
   }
-  return (bool)((byte)((uint)playlists[param_1].flags >> 9) & 1);
+  return (bool)((byte)((uint)playlists[playlistId].flags >> 9) & 1);
 }
 
 
 // 140F6E530  Playlist_IsBRPlunderPostTutorial  (qcommon/com_playlists.cpp:2142)
 
-bool __cdecl Playlist_IsBRPlunderPostTutorial(int param_1)
+bool __cdecl Playlist_IsBRPlunderPostTutorial(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x85f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4438,18 +4441,18 @@ bool __cdecl Playlist_IsBRPlunderPostTutorial(int param_1)
   if (!bVar1) {
     return false;
   }
-  return (bool)((byte)((uint)playlists[param_1].flags >> 10) & 1);
+  return (bool)((byte)((uint)playlists[playlistId].flags >> 10) & 1);
 }
 
 
 // 140F6E6C0  Playlist_IsDMZPostTutorial  (qcommon/com_playlists.cpp:2153)
 
-bool __cdecl Playlist_IsDMZPostTutorial(int param_1)
+bool __cdecl Playlist_IsDMZPostTutorial(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x86a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4459,18 +4462,18 @@ bool __cdecl Playlist_IsDMZPostTutorial(int param_1)
   if (!bVar1) {
     return false;
   }
-  return (bool)((byte)((uint)playlists[param_1].flags >> 0xb) & 1);
+  return (bool)((byte)((uint)playlists[playlistId].flags >> 0xb) & 1);
 }
 
 
 // 140F6EA50  Playlist_IsSurvival  (qcommon/com_playlists.cpp:2164)
 
-bool __cdecl Playlist_IsSurvival(int param_1)
+bool __cdecl Playlist_IsSurvival(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x875,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4480,18 +4483,18 @@ bool __cdecl Playlist_IsSurvival(int param_1)
   if (!bVar1) {
     return false;
   }
-  return (bool)((byte)((uint)playlists[param_1].flags >> 0xc) & 1);
+  return (bool)((byte)((uint)playlists[playlistId].flags >> 0xc) & 1);
 }
 
 
 // 140F6E760  Playlist_IsLimitedTime  (qcommon/com_playlists.cpp:2175)
 
-bool __cdecl Playlist_IsLimitedTime(int param_1)
+bool __cdecl Playlist_IsLimitedTime(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x880,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4501,13 +4504,13 @@ bool __cdecl Playlist_IsLimitedTime(int param_1)
   if (!bVar1) {
     return false;
   }
-  return (bool)((byte)((uint)playlists[param_1].flags >> 0xd) & 1);
+  return (bool)((byte)((uint)playlists[playlistId].flags >> 0xd) & 1);
 }
 
 
 // 140F6B430  Playlist_ContainsGameType  (qcommon/com_playlists.cpp:2186)
 
-bool __cdecl Playlist_ContainsGameType(int param_1,char *param_2)
+bool __cdecl Playlist_ContainsGameType(int playlistId,char *gameType)
 
 {
   byte bVar1;
@@ -4517,11 +4520,11 @@ bool __cdecl Playlist_ContainsGameType(int param_1,char *param_2)
   playlistEntry *ppVar5;
   uint uVar6;
   byte *pbVar7;
-  uint uVar8;
+  uint entryNum;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x88b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4529,11 +4532,11 @@ bool __cdecl Playlist_ContainsGameType(int param_1,char *param_2)
   }
   bVar2 = LiveStorage_DoWeHavePlaylists();
   if (bVar2) {
-    iVar3 = Playlist_GetNumEntries(param_1);
-    uVar8 = 0;
+    iVar3 = Playlist_GetNumEntries(playlistId);
+    entryNum = 0;
     if (0 < iVar3) {
 LAB_140f6b4c8:
-      ppVar5 = Playlist_GetEntry(param_1,uVar8);
+      ppVar5 = Playlist_GetEntry(playlistId,entryNum);
       if (0x3f < ppVar5->gametype) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x899,
@@ -4541,24 +4544,24 @@ LAB_140f6b4c8:
                            "(unsigned)( entryGameType ) < (unsigned)( ( sizeof( *array_counter( gametypes ) ) + 0 ) )"
                            ,"entryGameType doesn\'t index gametypes\n\t%i not in [0, %i)");
       }
-      lVar10 = (ulonglong)ppVar5->gametype * 0x88;
-      if (lVar10 == -0x14b9433b0) {
+      lVar9 = (ulonglong)ppVar5->gametype * 0x88;
+      if (lVar9 == -0x14b9433b0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (param_2 == (char *)0x0) {
+      if (gameType == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pbVar7 = (byte *)param_2;
-      lVar9 = 0x7fffffff;
+      pbVar7 = (byte *)gameType;
+      lVar8 = 0x7fffffff;
       do {
-        uVar4 = (uint)pbVar7[(longlong)gametypes + (lVar10 - (longlong)param_2)];
+        uVar4 = (uint)pbVar7[(longlong)gametypes + (lVar9 - (longlong)gameType)];
         bVar1 = *pbVar7;
         pbVar7 = pbVar7 + 1;
-        if (lVar9 == 0) {
+        if (lVar8 == 0) {
           return true;
         }
         if (uVar4 != bVar1) {
@@ -4573,7 +4576,7 @@ LAB_140f6b4c8:
           }
           if (uVar4 != uVar6) goto LAB_140f6b5fa;
         }
-        lVar9 = lVar9 + -1;
+        lVar8 = lVar8 + -1;
         if (uVar4 == 0) {
           return true;
         }
@@ -4582,8 +4585,8 @@ LAB_140f6b4c8:
   }
   return false;
 LAB_140f6b5fa:
-  uVar8 = uVar8 + 1;
-  if (iVar3 <= (int)uVar8) {
+  entryNum = entryNum + 1;
+  if (iVar3 <= (int)entryNum) {
     return false;
   }
   goto LAB_140f6b4c8;
@@ -4592,7 +4595,7 @@ LAB_140f6b5fa:
 
 // 140F6B6C0  Playlist_ContainsOnlyGameType  (qcommon/com_playlists.cpp:2214)
 
-bool __cdecl Playlist_ContainsOnlyGameType(int param_1,char *param_2)
+bool __cdecl Playlist_ContainsOnlyGameType(int playlistId,char *gameType)
 
 {
   byte bVar1;
@@ -4603,11 +4606,11 @@ bool __cdecl Playlist_ContainsOnlyGameType(int param_1,char *param_2)
   playlistEntry *ppVar6;
   uint uVar7;
   byte *pbVar8;
-  uint uVar9;
+  uint entryNum;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x8a7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4615,11 +4618,11 @@ bool __cdecl Playlist_ContainsOnlyGameType(int param_1,char *param_2)
   }
   bVar3 = LiveStorage_DoWeHavePlaylists();
   if (bVar3) {
-    iVar4 = Playlist_GetNumEntries(param_1);
-    uVar9 = 0;
+    iVar4 = Playlist_GetNumEntries(playlistId);
+    entryNum = 0;
     if (0 < iVar4) {
       do {
-        ppVar6 = Playlist_GetEntry(param_1,uVar9);
+        ppVar6 = Playlist_GetEntry(playlistId,entryNum);
         if (0x3f < ppVar6->gametype) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",
@@ -4627,25 +4630,25 @@ bool __cdecl Playlist_ContainsOnlyGameType(int param_1,char *param_2)
                              "(unsigned)( entryGameType ) < (unsigned)( ( sizeof( *array_counter( gametypes ) ) + 0 ) )"
                              ,"entryGameType doesn\'t index gametypes\n\t%i not in [0, %i)");
         }
-        lVar11 = (ulonglong)ppVar6->gametype * 0x88;
-        if (lVar11 == -0x14b9433b0) {
+        lVar10 = (ulonglong)ppVar6->gametype * 0x88;
+        if (lVar10 == -0x14b9433b0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        if (param_2 == (char *)0x0) {
+        if (gameType == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        pbVar8 = (byte *)param_2;
-        lVar10 = 0x7fffffff;
+        pbVar8 = (byte *)gameType;
+        lVar9 = 0x7fffffff;
         do {
-          bVar1 = pbVar8[(longlong)gametypes + (lVar11 - (longlong)param_2)];
+          bVar1 = pbVar8[(longlong)gametypes + (lVar10 - (longlong)gameType)];
           uVar5 = (uint)bVar1;
           bVar2 = *pbVar8;
           pbVar8 = pbVar8 + 1;
-          if (lVar10 == 0) break;
+          if (lVar9 == 0) break;
           if ((uint)bVar1 != (uint)bVar2) {
             uVar5 = bVar1 + 0x20;
             if (0x19 < bVar1 - 0x41) {
@@ -4657,10 +4660,10 @@ bool __cdecl Playlist_ContainsOnlyGameType(int param_1,char *param_2)
             }
             if (uVar5 != uVar7) goto LAB_140f6b89c;
           }
-          lVar10 = lVar10 + -1;
+          lVar9 = lVar9 + -1;
         } while (uVar5 != 0);
-        uVar9 = uVar9 + 1;
-      } while ((int)uVar9 < iVar4);
+        entryNum = entryNum + 1;
+      } while ((int)entryNum < iVar4);
     }
     bVar3 = true;
   }
@@ -4674,12 +4677,12 @@ LAB_140f6b89c:
 
 // 140F74600  Playlist_PartyBasedTeams  (qcommon/com_playlists.cpp:2242)
 
-bool __cdecl Playlist_PartyBasedTeams(int param_1)
+bool __cdecl Playlist_PartyBasedTeams(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x8c3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4689,18 +4692,18 @@ bool __cdecl Playlist_PartyBasedTeams(int param_1)
   if (!bVar1) {
     return false;
   }
-  return (bool)((byte)((uint)playlists[param_1].flags >> 1) & 1);
+  return (bool)((byte)((uint)playlists[playlistId].flags >> 1) & 1);
 }
 
 
 // 140F69C00  Playlist_AlwaysSearch  (qcommon/com_playlists.cpp:2253)
 
-bool __cdecl Playlist_AlwaysSearch(int param_1)
+bool __cdecl Playlist_AlwaysSearch(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x8ce,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4710,20 +4713,20 @@ bool __cdecl Playlist_AlwaysSearch(int param_1)
   if (!bVar1) {
     return false;
   }
-  return (bool)((byte)((uint)playlists[param_1].flags >> 4) & 1);
+  return (bool)((byte)((uint)playlists[playlistId].flags >> 4) & 1);
 }
 
 
 // 140F6BD90  Playlist_GetBotMatchMakingEnabled  (qcommon/com_playlists.cpp:2264)
 // global DVARBOOL_single_player_mp 150a50990 HighGlobal dvar_t * (8)
 
-bool __cdecl Playlist_GetBotMatchMakingEnabled(int param_1)
+bool __cdecl Playlist_GetBotMatchMakingEnabled(int playlistId)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x8d9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4743,18 +4746,18 @@ bool __cdecl Playlist_GetBotMatchMakingEnabled(int param_1)
   if ((pdVar1->current).enabled == true) {
     return true;
   }
-  return (bool)((byte)((uint)playlists[param_1].flags >> 5) & 1);
+  return (bool)((byte)((uint)playlists[playlistId].flags >> 5) & 1);
 }
 
 
 // 140F6C9A0  Playlist_GetHumansOnAlliesOnly  (qcommon/com_playlists.cpp:2282)
 
-bool __cdecl Playlist_GetHumansOnAlliesOnly(int param_1)
+bool __cdecl Playlist_GetHumansOnAlliesOnly(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x8eb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4764,18 +4767,18 @@ bool __cdecl Playlist_GetHumansOnAlliesOnly(int param_1)
   if (!bVar1) {
     return false;
   }
-  return (bool)((byte)((uint)playlists[param_1].flags >> 6) & 1);
+  return (bool)((byte)((uint)playlists[playlistId].flags >> 6) & 1);
 }
 
 
 // 140F6BF40  Playlist_GetBotsReservedSlotsAxis  (qcommon/com_playlists.cpp:2293)
 
-uint __cdecl Playlist_GetBotsReservedSlotsAxis(int param_1)
+uint __cdecl Playlist_GetBotsReservedSlotsAxis(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x8f6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4785,18 +4788,18 @@ uint __cdecl Playlist_GetBotsReservedSlotsAxis(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return (uint)playlists[param_1].botMMReserveSlotsAxis;
+  return (uint)playlists[playlistId].botMMReserveSlotsAxis;
 }
 
 
 // 140F6BEB0  Playlist_GetBotsReservedSlotsAllies  (qcommon/com_playlists.cpp:2304)
 
-uint __cdecl Playlist_GetBotsReservedSlotsAllies(int param_1)
+uint __cdecl Playlist_GetBotsReservedSlotsAllies(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x901,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -4806,16 +4809,16 @@ uint __cdecl Playlist_GetBotsReservedSlotsAllies(int param_1)
   if (!bVar1) {
     return 0;
   }
-  return (uint)playlists[param_1].botMMReserveSlotsAllies;
+  return (uint)playlists[playlistId].botMMReserveSlotsAllies;
 }
 
 
 // 140F6BFD0  Playlist_GetCategoryCount  (qcommon/com_playlists.cpp:2315)
 
-int __cdecl Playlist_GetCategoryCount(uint param_1)
+int __cdecl Playlist_GetCategoryCount(uint category)
 
 {
-  return (int)categories[param_1].numEntries;
+  return (int)categories[category].numEntries;
 }
 
 
@@ -4823,19 +4826,19 @@ int __cdecl Playlist_GetCategoryCount(uint param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl Playlist_GetItemName(LocalClientNum_t param_1,uint param_2,uint param_3)
+char * __cdecl Playlist_GetItemName(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   byte bVar1;
   bool bVar2;
   longlong lVar3;
   
-  lVar3 = (ulonglong)param_2 * 0x408;
-  if (param_3 < categories[param_2].numEntries) {
+  lVar3 = (ulonglong)category * 0x408;
+  if (index < categories[category].numEntries) {
     bVar2 = LiveStorage_DoWeHavePlaylists();
     if (bVar2) {
-      bVar1 = *(byte *)(lVar3 + 0x14b908954 + (ulonglong)param_3 * 8);
-      if (*(int *)(lVar3 + 0x14b908950 + (ulonglong)param_3 * 8) == 1) {
+      bVar1 = *(byte *)(lVar3 + 0x14b908954 + (ulonglong)index * 8);
+      if (*(int *)(lVar3 + 0x14b908950 + (ulonglong)index * 8) == 1) {
         return categories[bVar1].name;
       }
       return playlists[bVar1].name;
@@ -4849,17 +4852,17 @@ char * __cdecl Playlist_GetItemName(LocalClientNum_t param_1,uint param_2,uint p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Playlist_GetItemCategoryClass(LocalClientNum_t param_1,uint param_2,uint param_3)
+int __cdecl Playlist_GetItemCategoryClass(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   bool bVar1;
   longlong lVar2;
   
-  lVar2 = (ulonglong)param_2 * 0x408;
-  if (param_3 < categories[param_2].numEntries) {
+  lVar2 = (ulonglong)category * 0x408;
+  if (index < categories[category].numEntries) {
     bVar1 = LiveStorage_DoWeHavePlaylists();
-    if ((bVar1) && (*(int *)(lVar2 + 0x14b908950 + (ulonglong)param_3 * 8) == 1)) {
-      return categories[*(byte *)(lVar2 + 0x14b908954 + (ulonglong)param_3 * 8)].categoryClass;
+    if ((bVar1) && (*(int *)(lVar2 + 0x14b908950 + (ulonglong)index * 8) == 1)) {
+      return categories[*(byte *)(lVar2 + 0x14b908954 + (ulonglong)index * 8)].categoryClass;
     }
   }
   return 0;
@@ -4870,19 +4873,19 @@ int __cdecl Playlist_GetItemCategoryClass(LocalClientNum_t param_1,uint param_2,
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl Playlist_GetItemDesc(LocalClientNum_t param_1,uint param_2,uint param_3)
+char * __cdecl Playlist_GetItemDesc(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   byte bVar1;
   bool bVar2;
   longlong lVar3;
   
-  lVar3 = (ulonglong)param_2 * 0x408;
-  if (param_3 < categories[param_2].numEntries) {
+  lVar3 = (ulonglong)category * 0x408;
+  if (index < categories[category].numEntries) {
     bVar2 = LiveStorage_DoWeHavePlaylists();
     if (bVar2) {
-      bVar1 = *(byte *)(lVar3 + 0x14b908954 + (ulonglong)param_3 * 8);
-      if (*(int *)(lVar3 + 0x14b908950 + (ulonglong)param_3 * 8) == 1) {
+      bVar1 = *(byte *)(lVar3 + 0x14b908954 + (ulonglong)index * 8);
+      if (*(int *)(lVar3 + 0x14b908950 + (ulonglong)index * 8) == 1) {
         return categories[bVar1].description;
       }
       return playlists[bVar1].description;
@@ -4896,19 +4899,19 @@ char * __cdecl Playlist_GetItemDesc(LocalClientNum_t param_1,uint param_2,uint p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl Playlist_GetItemImage(LocalClientNum_t param_1,uint param_2,uint param_3)
+char * __cdecl Playlist_GetItemImage(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   byte bVar1;
   bool bVar2;
   longlong lVar3;
   
-  lVar3 = (ulonglong)param_2 * 0x408;
-  if (param_3 < categories[param_2].numEntries) {
+  lVar3 = (ulonglong)category * 0x408;
+  if (index < categories[category].numEntries) {
     bVar2 = LiveStorage_DoWeHavePlaylists();
     if (bVar2) {
-      bVar1 = *(byte *)(lVar3 + 0x14b908954 + (ulonglong)param_3 * 8);
-      if (*(int *)(lVar3 + 0x14b908950 + (ulonglong)param_3 * 8) == 1) {
+      bVar1 = *(byte *)(lVar3 + 0x14b908954 + (ulonglong)index * 8);
+      if (*(int *)(lVar3 + 0x14b908950 + (ulonglong)index * 8) == 1) {
         return categories[bVar1].image;
       }
       return playlists[bVar1].image;
@@ -4922,20 +4925,20 @@ char * __cdecl Playlist_GetItemImage(LocalClientNum_t param_1,uint param_2,uint 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl Playlist_GetItemSmallImage(LocalClientNum_t param_1,uint param_2,uint param_3)
+char * __cdecl Playlist_GetItemSmallImage(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   byte bVar1;
   bool bVar2;
   longlong lVar3;
   
-  lVar3 = (ulonglong)param_2 * 0x408;
-  if ((categories[param_2].numEntries <= param_3) ||
+  lVar3 = (ulonglong)category * 0x408;
+  if ((categories[category].numEntries <= index) ||
      (bVar2 = LiveStorage_DoWeHavePlaylists(), !bVar2)) {
     return (char *)0x0;
   }
-  bVar1 = *(byte *)(lVar3 + 0x14b908954 + (ulonglong)param_3 * 8);
-  if (*(int *)(lVar3 + 0x14b908950 + (ulonglong)param_3 * 8) == 1) {
+  bVar1 = *(byte *)(lVar3 + 0x14b908954 + (ulonglong)index * 8);
+  if (*(int *)(lVar3 + 0x14b908950 + (ulonglong)index * 8) == 1) {
     return categories[bVar1].image;
   }
   if (playlists[bVar1].smallImage[0] != '\0') {
@@ -4949,20 +4952,20 @@ char * __cdecl Playlist_GetItemSmallImage(LocalClientNum_t param_1,uint param_2,
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl Playlist_GetItemFeaturedImage(LocalClientNum_t param_1,uint param_2,uint param_3)
+char * __cdecl Playlist_GetItemFeaturedImage(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   byte bVar1;
   bool bVar2;
   longlong lVar3;
   
-  lVar3 = (ulonglong)param_2 * 0x408;
-  if ((categories[param_2].numEntries <= param_3) ||
+  lVar3 = (ulonglong)category * 0x408;
+  if ((categories[category].numEntries <= index) ||
      (bVar2 = LiveStorage_DoWeHavePlaylists(), !bVar2)) {
     return (char *)0x0;
   }
-  bVar1 = *(byte *)(lVar3 + 0x14b908954 + (ulonglong)param_3 * 8);
-  if (*(int *)(lVar3 + 0x14b908950 + (ulonglong)param_3 * 8) == 1) {
+  bVar1 = *(byte *)(lVar3 + 0x14b908954 + (ulonglong)index * 8);
+  if (*(int *)(lVar3 + 0x14b908950 + (ulonglong)index * 8) == 1) {
     return categories[bVar1].image;
   }
   if (playlists[bVar1].featuredImage[0] != '\0') {
@@ -4976,17 +4979,17 @@ char * __cdecl Playlist_GetItemFeaturedImage(LocalClientNum_t param_1,uint param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl Playlist_GetItemVideo(LocalClientNum_t param_1,uint param_2,uint param_3)
+char * __cdecl Playlist_GetItemVideo(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   bool bVar1;
   longlong lVar2;
   
-  lVar2 = (ulonglong)param_2 * 0x408;
-  if (param_3 < categories[param_2].numEntries) {
+  lVar2 = (ulonglong)category * 0x408;
+  if (index < categories[category].numEntries) {
     bVar1 = LiveStorage_DoWeHavePlaylists();
-    if ((bVar1) && (*(int *)(lVar2 + 0x14b908950 + (ulonglong)param_3 * 8) != 1)) {
-      return playlists[*(byte *)(lVar2 + 0x14b908954 + (ulonglong)param_3 * 8)].video;
+    if ((bVar1) && (*(int *)(lVar2 + 0x14b908950 + (ulonglong)index * 8) != 1)) {
+      return playlists[*(byte *)(lVar2 + 0x14b908954 + (ulonglong)index * 8)].video;
     }
   }
   return (char *)0x0;
@@ -4997,15 +5000,15 @@ char * __cdecl Playlist_GetItemVideo(LocalClientNum_t param_1,uint param_2,uint 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl Playlist_GetItemContext(LocalClientNum_t param_1,int param_2)
+char * __cdecl Playlist_GetItemContext(LocalClientNum_t clientNum,int playlistId)
 
 {
-  if (0x80 < param_2) {
+  if (0x80 < playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x98e,
                        ASSERT_TYPE_ASSERT,"(playlistId < 129)","%s");
   }
-  return playlists[param_2].context;
+  return playlists[playlistId].context;
 }
 
 
@@ -5013,15 +5016,15 @@ char * __cdecl Playlist_GetItemContext(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Playlist_GetCategoryIndex(LocalClientNum_t param_1,uint param_2,uint param_3)
+int __cdecl Playlist_GetCategoryIndex(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   bool bVar1;
   
-  if (param_3 < categories[param_2].numEntries) {
+  if (index < categories[category].numEntries) {
     bVar1 = LiveStorage_DoWeHavePlaylists();
     if (bVar1) {
-      return (int)*(byte *)((ulonglong)param_2 * 0x408 + 0x14b908954 + (ulonglong)param_3 * 8);
+      return (int)*(byte *)((ulonglong)category * 0x408 + 0x14b908954 + (ulonglong)index * 8);
     }
   }
   return 0;
@@ -5032,59 +5035,59 @@ int __cdecl Playlist_GetCategoryIndex(LocalClientNum_t param_1,uint param_2,uint
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl Playlist_LookupItemImage(LocalClientNum_t param_1,int param_2)
+char * __cdecl Playlist_LookupItemImage(LocalClientNum_t clientNum,int lookupNum)
 
 {
-  if (0x80 < param_2) {
+  if (0x80 < lookupNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x9a2,
                        ASSERT_TYPE_ASSERT,"(lookupNum < 129)","%s");
   }
-  return playlists[param_2].image;
+  return playlists[lookupNum].image;
 }
 
 
 // 140F6C2C0  Playlist_GetExplicitMapPacksUsedByPlaylist  (qcommon/com_playlists.cpp:2472)
 
-int __cdecl Playlist_GetExplicitMapPacksUsedByPlaylist(int param_1)
+int __cdecl Playlist_GetExplicitMapPacksUsedByPlaylist(int playlistId)
 
 {
-  return playlists[param_1].requiredDLCMask;
+  return playlists[playlistId].requiredDLCMask;
 }
 
 
 // 140F6CFB0  Playlist_GetMapPacksUsedByPlaylist  (qcommon/com_playlists.cpp:2482)
 // global maps 14b9433a0 HighGlobal uchar (1)
 
-int __cdecl Playlist_GetMapPacksUsedByPlaylist(int param_1)
+int __cdecl Playlist_GetMapPacksUsedByPlaylist(int playlistId)
 
 {
   uint uVar1;
   playlistEntry *ppVar2;
+  char *mapname;
   char *pcVar3;
-  char *pcVar4;
-  uint uVar5;
+  uint uVar4;
+  char *pcVar5;
   char *pcVar6;
-  char *pcVar7;
   
-  pcVar7 = (char *)0x0;
+  pcVar6 = (char *)0x0;
   uVar1 = 0;
-  pcVar4 = pcVar7;
-  pcVar6 = pcVar7;
-  if (playlists[param_1].numEntries != 0) {
+  pcVar3 = pcVar6;
+  pcVar5 = pcVar6;
+  if (playlists[playlistId].numEntries != 0) {
     do {
-      ppVar2 = Playlist_GetEntry(param_1,(uint)pcVar6);
-      pcVar3 = pcVar7;
+      ppVar2 = Playlist_GetEntry(playlistId,(uint)pcVar5);
+      mapname = pcVar6;
       if (ppVar2->mapindex < maps.numEntries) {
-        pcVar3 = maps.name[ppVar2->mapindex];
+        mapname = maps.name[ppVar2->mapindex];
       }
-      uVar1 = Live_GetMapIndex(pcVar3);
+      uVar1 = Live_GetMapIndex(mapname);
       if ((int)uVar1 < 0) {
-        uVar1 = (uint)pcVar4 | 2;
+        uVar1 = (uint)pcVar3 | 2;
       }
       else {
-        uVar5 = Live_GetMapCount();
-        if (uVar5 <= uVar1) {
+        uVar4 = Live_GetMapCount();
+        if (uVar4 <= uVar1) {
           Live_GetMapCount();
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",
@@ -5093,12 +5096,12 @@ int __cdecl Playlist_GetMapPacksUsedByPlaylist(int param_1)
                              "mapIndex doesn\'t index Live_GetMapCount()\n\t%i not in [0, %i)");
         }
         uVar1 = Live_GetMapSource(uVar1);
-        uVar1 = (uint)pcVar4 | uVar1;
+        uVar1 = (uint)pcVar3 | uVar1;
       }
-      uVar5 = (uint)pcVar6 + 1;
-      pcVar4 = (char *)(ulonglong)uVar1;
-      pcVar6 = (char *)(ulonglong)uVar5;
-    } while ((int)uVar5 < (int)(uint)playlists[param_1].numEntries);
+      uVar4 = (uint)pcVar5 + 1;
+      pcVar3 = (char *)(ulonglong)uVar1;
+      pcVar5 = (char *)(ulonglong)uVar4;
+    } while ((int)uVar4 < (int)(uint)playlists[playlistId].numEntries);
   }
   return uVar1;
 }
@@ -5106,12 +5109,12 @@ int __cdecl Playlist_GetMapPacksUsedByPlaylist(int param_1)
 
 // 140F6C890  Playlist_GetGameModeType  (qcommon/com_playlists.cpp:2509)
 
-PLAYLIST_GAMEMODE_TYPE __cdecl Playlist_GetGameModeType(int param_1)
+PLAYLIST_GAMEMODE_TYPE __cdecl Playlist_GetGameModeType(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x9ce,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -5121,14 +5124,14 @@ PLAYLIST_GAMEMODE_TYPE __cdecl Playlist_GetGameModeType(int param_1)
   if (!bVar1) {
     return PLAYLIST_GAMEMODE_TYPE_NONE;
   }
-  return playlists[param_1].gamemodeType;
+  return playlists[playlistId].gamemodeType;
 }
 
 
 // 140F74B90  Playlist_ResetWeights  (qcommon/com_playlists.cpp:2520)
 // global s_playlistEntryCount 14b90ef74 HighGlobal ushort (2)
 
-void __cdecl Playlist_ResetWeights(int param_1)
+void __cdecl Playlist_ResetWeights(int playlistId)
 
 {
   uint uVar1;
@@ -5136,15 +5139,15 @@ void __cdecl Playlist_ResetWeights(int param_1)
   
   Com_DPrintf(0x10,"Playlists: Resetting all weights to their default.\n");
   uVar2 = 0;
-  if (playlists[param_1].numEntries != 0) {
+  if (playlists[playlistId].numEntries != 0) {
     do {
-      if (0x80 < (uint)param_1) {
+      if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x654,
                            ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
                            "playlistId doesn\'t index MAX_PLAYLISTS\n\t%i not in [0, %i)");
       }
-      if (s_playlistEntryCount <= playlists[(uint)param_1].firstEntry) {
+      if (s_playlistEntryCount <= playlists[(uint)playlistId].firstEntry) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x657,
                            ASSERT_TYPE_ASSERT,
@@ -5153,14 +5156,14 @@ void __cdecl Playlist_ResetWeights(int param_1)
                            "playlist->firstEntry doesn\'t index s_playlistEntryCount\n\t%i not in [0, %i)"
                           );
       }
-      if (playlists[(uint)param_1].numEntries <= uVar2) {
+      if (playlists[(uint)playlistId].numEntries <= uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x658,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entryNum ) < (unsigned)( playlist->numEntries )",
                            "entryNum doesn\'t index playlist->numEntries\n\t%i not in [0, %i)");
       }
-      uVar1 = playlists[(uint)param_1].firstEntry + uVar2;
+      uVar1 = playlists[(uint)playlistId].firstEntry + uVar2;
       if (s_playlistEntryCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x65b,
@@ -5170,7 +5173,7 @@ void __cdecl Playlist_ResetWeights(int param_1)
       }
       uVar2 = uVar2 + 1;
       s_playlistEntries[uVar1].remainingWeight = s_playlistEntries[uVar1].fullWeight;
-    } while ((int)uVar2 < (int)(uint)playlists[param_1].numEntries);
+    } while ((int)uVar2 < (int)(uint)playlists[playlistId].numEntries);
   }
   return;
 }
@@ -5183,51 +5186,51 @@ void __cdecl Playlist_ResetWeights(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Playlist_CalcTotalWeights(int param_1,int param_2)
+int __cdecl Playlist_CalcTotalWeights(int playlistId,int lastSelection)
 
 {
   uint uVar1;
   bool bVar2;
   playlistEntry *ppVar3;
   playlistEntry *ppVar4;
-  PartyData *pPVar5;
-  uint uVar6;
-  playlistEntry *ppVar7;
-  char *pcVar8;
-  int iVar9;
+  PartyData *party;
+  uint entryNum;
+  playlistEntry *ppVar5;
+  char *mapname;
+  int iVar6;
   
   ppVar4 = (playlistEntry *)0x0;
-  iVar9 = 0;
-  if ((uint)param_1 < 0x81) {
+  iVar6 = 0;
+  if ((uint)playlistId < 0x81) {
     ppVar3 = ppVar4;
-    if ((-1 < param_2) && (param_2 < (int)(uint)playlists[param_1].numEntries)) {
-      ppVar3 = Playlist_GetEntry(param_1,param_2);
+    if ((-1 < lastSelection) && (lastSelection < (int)(uint)playlists[playlistId].numEntries)) {
+      ppVar3 = Playlist_GetEntry(playlistId,lastSelection);
     }
-    uVar1 = playlists[param_1].flags;
-    ppVar7 = ppVar4;
-    if (playlists[param_1].numEntries != 0) {
+    uVar1 = playlists[playlistId].flags;
+    ppVar5 = ppVar4;
+    if (playlists[playlistId].numEntries != 0) {
       do {
-        uVar6 = (uint)ppVar4;
-        if ((uVar6 != param_2) &&
-           (((ppVar4 = Playlist_GetEntry(param_1,uVar6), (uVar1 & 8) != 0 ||
+        entryNum = (uint)ppVar4;
+        if ((entryNum != lastSelection) &&
+           (((ppVar4 = Playlist_GetEntry(playlistId,entryNum), (uVar1 & 8) != 0 ||
              (ppVar3 == (playlistEntry *)0x0)) || (ppVar4->mapindex != ppVar3->mapindex)))) {
           if (ppVar4->mapindex < maps.numEntries) {
-            pcVar8 = maps.name[ppVar4->mapindex];
+            mapname = maps.name[ppVar4->mapindex];
           }
           else {
-            pcVar8 = (char *)0x0;
+            mapname = (char *)0x0;
           }
-          pPVar5 = Lobby_GetPartyData();
-          bVar2 = PartyHost_MapIsAcceptable(pPVar5,pcVar8,param_1);
+          party = Lobby_GetPartyData();
+          bVar2 = PartyHost_MapIsAcceptable(party,mapname,playlistId);
           if (bVar2) {
-            ppVar7 = (playlistEntry *)(ulonglong)((int)ppVar7 + (uint)ppVar4->remainingWeight);
+            ppVar5 = (playlistEntry *)(ulonglong)((int)ppVar5 + (uint)ppVar4->remainingWeight);
           }
         }
-        iVar9 = (int)ppVar7;
-        ppVar4 = (playlistEntry *)(ulonglong)(uVar6 + 1);
-      } while ((int)(uVar6 + 1) < (int)(uint)playlists[param_1].numEntries);
+        iVar6 = (int)ppVar5;
+        ppVar4 = (playlistEntry *)(ulonglong)(entryNum + 1);
+      } while ((int)(entryNum + 1) < (int)(uint)playlists[playlistId].numEntries);
     }
-    return iVar9;
+    return iVar6;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x9ef,
@@ -5238,12 +5241,12 @@ int __cdecl Playlist_CalcTotalWeights(int param_1,int param_2)
 
 // 140F6ECA0  Playlist_MarkEntryPlayed  (qcommon/com_playlists.cpp:2618)
 
-void __cdecl Playlist_MarkEntryPlayed(int param_1,int param_2)
+void __cdecl Playlist_MarkEntryPlayed(int playlistId,int entryNum)
 
 {
   playlistEntry *ppVar1;
   
-  ppVar1 = Playlist_GetEntry(param_1,param_2);
+  ppVar1 = Playlist_GetEntry(playlistId,entryNum);
   if (ppVar1->remainingWeight == '\0') {
     Com_PrintWarning(0x10,
                      "Trying to mark playlistId %i, entry %i as played but it\'s already reached its quota for this playlist\n"
@@ -5259,12 +5262,12 @@ void __cdecl Playlist_MarkEntryPlayed(int param_1,int param_2)
 // 140F6DD40  Playlist_HandleMapVoteSucceeded  (qcommon/com_playlists.cpp:2633)
 // global DVARINT_playlist 14cdca270 HighGlobal dvar_t * (8)
 
-void __cdecl Playlist_HandleMapVoteSucceeded(int param_1)
+void __cdecl Playlist_HandleMapVoteSucceeded(int alternateEntry)
 
 {
   dvar_t *pdVar1;
-  uint uVar2;
-  playlistEntry *ppVar3;
+  uint playlistId;
+  playlistEntry *ppVar2;
   
   pdVar1 = DVARINT_playlist;
   if (DVARINT_playlist == (dvar_t *)0x0) {
@@ -5273,16 +5276,16 @@ void __cdecl Playlist_HandleMapVoteSucceeded(int param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_playlist);
-  uVar2 = Playlist_GetPlaylistIdForNum((pdVar1->current).integer);
+  playlistId = Playlist_GetPlaylistIdForNum((pdVar1->current).integer);
   Com_Printf(0x10,"Updating weighting for alternate map due to vote success.\n");
-  ppVar3 = Playlist_GetEntry(uVar2,param_1);
-  if (ppVar3->remainingWeight == '\0') {
+  ppVar2 = Playlist_GetEntry(playlistId,alternateEntry);
+  if (ppVar2->remainingWeight == '\0') {
     Com_PrintWarning(0x10,
                      "Trying to mark playlistId %i, entry %i as played but it\'s already reached its quota for this playlist\n"
                     );
     return;
   }
-  ppVar3->remainingWeight = ppVar3->remainingWeight + 0xff;
+  ppVar2->remainingWeight = ppVar2->remainingWeight + 0xff;
   Com_DPrintf(0x10,"Marking playlistId %i, entry %i as played. Remaining weight is %i\n");
   return;
 }
@@ -5316,7 +5319,7 @@ void __cdecl _dynamic_initializer_for__s_randSeed__(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Playlist_ChooseEntry(int param_1,bool param_2)
+int __cdecl Playlist_ChooseEntry(int lastSelection,bool markEntryPlayed)
 
 {
   dvar_t *pdVar1;
@@ -5328,21 +5331,21 @@ int __cdecl Playlist_ChooseEntry(int param_1,bool param_2)
   int iVar7;
   int iVar8;
   playlistEntry *ppVar9;
-  PartyData *pPVar10;
-  uint uVar11;
+  PartyData *party;
+  uint entryNum;
+  ulonglong uVar10;
+  char *pcVar11;
   ulonglong uVar12;
-  char *pcVar13;
-  ulonglong uVar14;
+  uint uVar13;
   uint uVar15;
-  uint uVar17;
-  float fVar18;
-  float fVar19;
+  float fVar16;
+  float fVar17;
   undefined1 auStackY_108 [32];
   uint local_c4;
   playlistEntry *local_a8;
   uint local_98 [20];
   ulonglong local_48;
-  ulonglong uVar16;
+  ulonglong uVar14;
   
   pdVar3 = DVARBOOL_online_matchmaking_use_lobby_affinity;
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
@@ -5363,7 +5366,7 @@ int __cdecl Playlist_ChooseEntry(int param_1,bool param_2)
     Dvar_CheckFrontendServerThread(DVARINT_playlistID);
     pdVar3 = DVARBOOL_online_matchmaking_use_map_weights;
     uVar6 = (pdVar2->current).unsignedInt;
-    uVar11 = 0xffffffff;
+    entryNum = 0xffffffff;
     if (DVARBOOL_online_matchmaking_use_map_weights == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5371,8 +5374,8 @@ int __cdecl Playlist_ChooseEntry(int param_1,bool param_2)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_use_map_weights);
     if ((pdVar3->current).enabled == true) {
-      uVar12 = 0;
-      fVar19 = 0.0;
+      uVar10 = 0;
+      fVar17 = 0.0;
       uVar5 = playlists[(int)uVar6].numEntries;
       if (0x14 < uVar5) {
         Com_PrintError(0x19,
@@ -5380,49 +5383,50 @@ int __cdecl Playlist_ChooseEntry(int param_1,bool param_2)
                       );
         uVar5 = playlists[(int)uVar6].numEntries;
       }
-      uVar17 = 0x14;
+      uVar15 = 0x14;
       if (uVar5 < 0x14) {
-        uVar17 = (uint)uVar5;
+        uVar15 = (uint)uVar5;
       }
-      uVar14 = uVar12;
-      uVar16 = uVar12;
-      if (uVar17 != 0) {
+      uVar12 = uVar10;
+      uVar14 = uVar10;
+      if (uVar15 != 0) {
         do {
-          uVar15 = (uint)uVar16;
-          ppVar9 = Playlist_GetEntry(uVar6,uVar15);
-          fVar18 = OnlineMatchmakerOmniscient::GetMapWeight
+          uVar13 = (uint)uVar14;
+          ppVar9 = Playlist_GetEntry(uVar6,uVar13);
+          fVar16 = OnlineMatchmakerOmniscient::GetMapWeight
                              (&OnlineMatchmakerOmniscient::ms_instance,(uint)ppVar9->mapindex);
-          if (fVar18 <= fVar19) {
-            if (fVar18 == fVar19) {
-              uVar14 = (ulonglong)((int)uVar14 + 1);
-              local_98[uVar12] = uVar15;
-              uVar12 = uVar12 + 1;
+          if (fVar16 <= fVar17) {
+            if (fVar16 == fVar17) {
+              uVar12 = (ulonglong)((int)uVar12 + 1);
+              local_98[uVar10] = uVar13;
+              uVar10 = uVar10 + 1;
             }
           }
           else {
-            local_98[0] = uVar15;
-            uVar14 = 1;
+            local_98[0] = uVar13;
             uVar12 = 1;
-            fVar19 = fVar18;
+            uVar10 = 1;
+            fVar17 = fVar16;
           }
-          uVar16 = (ulonglong)(uVar15 + 1);
-        } while ((int)(uVar15 + 1) < (int)uVar17);
-        if ((int)uVar14 != 0) {
+          uVar14 = (ulonglong)(uVar13 + 1);
+        } while ((int)(uVar13 + 1) < (int)uVar15);
+        if ((int)uVar12 != 0) {
           s_randSeed = s_randSeed * 0x41c64e6d + 0x3039;
-          uVar11 = local_98[(int)((longlong)
-                                  (ulonglong)
-                                  ((int)(s_randSeed + (s_randSeed >> 0x1f & 0xffffU)) >> 0x10 &
-                                  0x7fff) % (longlong)(int)uVar14)];
-          if (uVar11 != 0xffffffff) {
-            return uVar11;
+          entryNum = local_98[(int)((longlong)
+                                    (ulonglong)
+                                    ((int)(s_randSeed + (s_randSeed >> 0x1f & 0xffffU)) >> 0x10 &
+                                    0x7fff) % (longlong)(int)uVar12)];
+          if (entryNum != 0xffffffff) {
+            return entryNum;
           }
         }
       }
     }
     if (playlists[(int)uVar6].numEntries != 0) {
       s_randSeed = s_randSeed * 0x41c64e6d + 0x3039;
-      uVar11 = (uint)(((ulonglong)(uint)((int)(s_randSeed + (s_randSeed >> 0x1f & 0xffffU)) >> 0x10)
-                      & 0xffffffff00007fff) % (ulonglong)playlists[(int)uVar6].numEntries);
+      entryNum = (uint)(((ulonglong)
+                         (uint)((int)(s_randSeed + (s_randSeed >> 0x1f & 0xffffU)) >> 0x10) &
+                        0xffffffff00007fff) % (ulonglong)playlists[(int)uVar6].numEntries);
     }
   }
   else {
@@ -5435,19 +5439,19 @@ int __cdecl Playlist_ChooseEntry(int param_1,bool param_2)
     uVar6 = Playlist_GetPlaylistIdForNum((pdVar1->current).integer);
     if (playlists[(int)uVar6].numEntries == 0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee9668);
-      uVar11 = 0xffffffff;
+      entryNum = 0xffffffff;
     }
     else {
-      iVar7 = Playlist_CalcTotalWeights(uVar6,param_1);
+      iVar7 = Playlist_CalcTotalWeights(uVar6,lastSelection);
       if (iVar7 == 0) {
         if ((playlists[(int)uVar6].flags & 4) != 0) {
-          if (!param_2) {
-            return param_1;
+          if (!markEntryPlayed) {
+            return lastSelection;
           }
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee96a0);
         }
         Playlist_ResetWeights(uVar6);
-        iVar7 = Playlist_CalcTotalWeights(uVar6,param_1);
+        iVar7 = Playlist_CalcTotalWeights(uVar6,lastSelection);
       }
       if (iVar7 < 1) {
         iVar7 = 1;
@@ -5460,52 +5464,52 @@ int __cdecl Playlist_ChooseEntry(int param_1,bool param_2)
                            ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
                            "playlistId doesn\'t index MAX_PLAYLISTS\n\t%i not in [0, %i)");
       }
-      uVar17 = 0;
+      uVar15 = 0;
       local_c4 = 0;
-      if ((param_1 < 0) || ((int)(uint)playlists[(int)uVar6].numEntries <= param_1)) {
+      if ((lastSelection < 0) || ((int)(uint)playlists[(int)uVar6].numEntries <= lastSelection)) {
         local_a8 = (playlistEntry *)0x0;
       }
       else {
-        local_a8 = Playlist_GetEntry(uVar6,param_1);
+        local_a8 = Playlist_GetEntry(uVar6,lastSelection);
       }
-      uVar15 = playlists[(int)uVar6].flags;
-      pcVar13 = (char *)0x0;
-      uVar11 = 0;
+      uVar13 = playlists[(int)uVar6].flags;
+      pcVar11 = (char *)0x0;
+      entryNum = 0;
       if (playlists[(int)uVar6].numEntries != 0) {
         do {
-          if (uVar11 != param_1) {
-            ppVar9 = Playlist_GetEntry(uVar6,uVar11);
-            if ((((uVar15 & 8) == 0) && (local_a8 != (playlistEntry *)0x0)) &&
+          if (entryNum != lastSelection) {
+            ppVar9 = Playlist_GetEntry(uVar6,entryNum);
+            if ((((uVar13 & 8) == 0) && (local_a8 != (playlistEntry *)0x0)) &&
                (ppVar9->mapindex == local_a8->mapindex)) {
-              pcVar13 = (char *)(ulonglong)local_c4;
+              pcVar11 = (char *)(ulonglong)local_c4;
             }
             else {
-              pcVar13 = (char *)0x0;
+              pcVar11 = (char *)0x0;
               if (ppVar9->mapindex < maps.numEntries) {
-                pcVar13 = maps.name[ppVar9->mapindex];
+                pcVar11 = maps.name[ppVar9->mapindex];
               }
-              pPVar10 = Lobby_GetPartyData();
-              bVar4 = PartyHost_MapIsAcceptable(pPVar10,pcVar13,uVar6);
+              party = Lobby_GetPartyData();
+              bVar4 = PartyHost_MapIsAcceptable(party,pcVar11,uVar6);
               if ((bVar4) &&
                  (local_c4 = local_c4 + ppVar9->remainingWeight,
                  (int)((longlong)(ulonglong)(iVar8 >> 0x10 & 0x7fff) % (longlong)iVar7) <
                  (int)local_c4)) goto LAB_140f6ae4e;
-              pcVar13 = (char *)(ulonglong)local_c4;
+              pcVar11 = (char *)(ulonglong)local_c4;
             }
           }
-          uVar17 = (uint)pcVar13;
-          uVar11 = uVar11 + 1;
-        } while ((int)uVar11 < (int)(uint)playlists[(int)uVar6].numEntries);
+          uVar15 = (uint)pcVar11;
+          entryNum = entryNum + 1;
+        } while ((int)entryNum < (int)(uint)playlists[(int)uVar6].numEntries);
       }
-      iVar7 = Playlist_CalcTotalWeights(uVar6,param_1);
-      uVar11 = 0;
+      iVar7 = Playlist_CalcTotalWeights(uVar6,lastSelection);
+      entryNum = 0;
       if (iVar7 != 0) {
-        Playlist_CalcTotalWeights(uVar6,param_1);
+        Playlist_CalcTotalWeights(uVar6,lastSelection);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee9430);
-        uVar11 = uVar17;
+        entryNum = uVar15;
       }
 LAB_140f6ae4e:
-      if ((int)(uint)playlists[(int)uVar6].numEntries <= (int)uVar11) {
+      if ((int)(uint)playlists[(int)uVar6].numEntries <= (int)entryNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xab4,
                            ASSERT_TYPE_ASSERT,
@@ -5515,27 +5519,27 @@ LAB_140f6ae4e:
       Com_DPrintf(0x10,
                   "Last playlist entry we played was %i, this time it\'s %i for playlistId %i. We choose from a pool of %i total weight.\n"
                  );
-      if (param_2) {
-        Playlist_MarkEntryPlayed(uVar6,uVar11);
+      if (markEntryPlayed) {
+        Playlist_MarkEntryPlayed(uVar6,entryNum);
       }
     }
   }
-  return uVar11;
+  return entryNum;
 }
 
 
 // 140F6ED20  Playlist_MigrateHost  (qcommon/com_playlists.cpp:2753)
 // global DVARINT_playlist 14cdca270 HighGlobal dvar_t * (8)
 
-void __cdecl Playlist_MigrateHost(uchar *param_1,int param_2)
+void __cdecl Playlist_MigrateHost(uchar *lastEntries,int numEntries)
 
 {
   byte bVar1;
   dvar_t *pdVar2;
-  uint uVar3;
-  int iVar4;
-  playlistEntry *ppVar5;
-  longlong lVar6;
+  uint playlistId;
+  int iVar3;
+  playlistEntry *ppVar4;
+  longlong lVar5;
   
   pdVar2 = DVARINT_playlist;
   if (DVARINT_playlist == (dvar_t *)0x0) {
@@ -5544,28 +5548,28 @@ void __cdecl Playlist_MigrateHost(uchar *param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_playlist);
-  uVar3 = Playlist_GetPlaylistIdForNum((pdVar2->current).integer);
-  iVar4 = Playlist_GetNumEntries(uVar3);
-  Playlist_ResetWeights(uVar3);
+  playlistId = Playlist_GetPlaylistIdForNum((pdVar2->current).integer);
+  iVar3 = Playlist_GetNumEntries(playlistId);
+  Playlist_ResetWeights(playlistId);
   Com_DPrintf(0x10,"Playlists: Migrating host: copying %i states for playlistId %i.\n");
-  if (0 < param_2) {
-    lVar6 = 0;
+  if (0 < numEntries) {
+    lVar5 = 0;
     do {
-      bVar1 = param_1[lVar6];
-      if ((bVar1 != 0xff) && ((int)(uint)bVar1 < iVar4)) {
-        ppVar5 = Playlist_GetEntry(uVar3,(uint)bVar1);
-        if (ppVar5->remainingWeight == '\0') {
+      bVar1 = lastEntries[lVar5];
+      if ((bVar1 != 0xff) && ((int)(uint)bVar1 < iVar3)) {
+        ppVar4 = Playlist_GetEntry(playlistId,(uint)bVar1);
+        if (ppVar4->remainingWeight == '\0') {
           Com_PrintWarning(0x10,
                            "Trying to mark playlistId %i, entry %i as played but it\'s already reached its quota for this playlist\n"
                           );
         }
         else {
-          ppVar5->remainingWeight = ppVar5->remainingWeight + 0xff;
+          ppVar4->remainingWeight = ppVar4->remainingWeight + 0xff;
           Com_DPrintf(0x10,"Marking playlistId %i, entry %i as played. Remaining weight is %i\n");
         }
       }
-      lVar6 = lVar6 + 1;
-    } while (lVar6 < param_2);
+      lVar5 = lVar5 + 1;
+    } while (lVar5 < numEntries);
   }
   return;
 }
@@ -5580,7 +5584,8 @@ void __cdecl Playlist_MigrateHost(uchar *param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Playlist_PrintRules(LocalClientNum_t param_1,int param_2,int param_3,int param_4)
+void __cdecl
+Playlist_PrintRules(LocalClientNum_t localClientNum,int playlistId,int playlistNum,int entryNum)
 
 {
   dvar_t *pdVar1;
@@ -5590,7 +5595,7 @@ void __cdecl Playlist_PrintRules(LocalClientNum_t param_1,int param_2,int param_
   longlong lVar5;
   
   Com_Printf(0x20010,"** Playlist Rules --  name:%s  id:%d  num:%d  entry:%d\n");
-  ppVar3 = Playlist_GetEntry(param_2,param_4);
+  ppVar3 = Playlist_GetEntry(playlistId,entryNum);
   if (ppVar3->gametype != '@') {
     Com_Printf(0x20010,
                "**** Entry --  gametype:%d  mapindex:%d  fullweight:%d  remainingweight:%d\n");
@@ -5620,7 +5625,7 @@ void __cdecl Playlist_PrintRules(LocalClientNum_t param_1,int param_2,int param_
     if ((ppVar4->rules != (char *)0x0) && (*ppVar4->rules != '\0')) {
       Com_Printf(0x20010,"****** Gametype Rules --  %s\n");
     }
-    if ((playlists[param_2].rules == (char *)0x0) || (*playlists[param_2].rules == '\0')) {
+    if ((playlists[playlistId].rules == (char *)0x0) || (*playlists[playlistId].rules == '\0')) {
       if (DVARINT_playlist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5652,7 +5657,7 @@ void __cdecl Playlist_PrintRules(LocalClientNum_t param_1,int param_2,int param_
     }
     Dvar_CheckFrontendServerThread(DVARINT_party_maxplayers);
     if (0 < ppVar4->teamSize) {
-      iVar2 = Playlist_GetMaxLobbySize(param_2);
+      iVar2 = Playlist_GetMaxLobbySize(playlistId);
       if (ppVar4->teamCount != 0) {
         Com_PrintWarning(0x10,
                          "Playlists: ignoring teamCount setting because teamSize is set to %d.\n");
@@ -5696,27 +5701,27 @@ void __cdecl Playlist_PrintRules(LocalClientNum_t param_1,int param_2,int param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Playlist_RunRules(int param_1,int param_2)
+void __cdecl Playlist_RunRules(int localControllerIndex,int entryNum)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
   byte bVar4;
-  GameModeType GVar5;
-  ushort uVar6;
-  LocalClientNum_t LVar7;
-  uint uVar8;
-  int iVar9;
-  playlistEntry *ppVar10;
-  playlistGametype *ppVar11;
-  ulong64 uVar12;
-  longlong lVar13;
-  char *pcVar14;
-  GameStateInfo *pGVar15;
-  char *pcVar16;
+  GameModeType gameMode;
+  ushort roundIndex;
+  LocalClientNum_t localClientNum;
+  uint playlistId;
+  int iVar5;
+  playlistEntry *ppVar6;
+  playlistGametype *value;
+  ulong64 uVar7;
+  longlong lVar8;
+  char *pcVar9;
+  GameStateInfo *pGVar10;
+  char *value_00;
   
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
+  localClientNum = CL_Mgr_GetClientFromController(localControllerIndex);
   pdVar1 = DVARINT_playlist;
   if (DVARINT_playlist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5724,10 +5729,10 @@ void __cdecl Playlist_RunRules(int param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_playlist);
-  uVar8 = Playlist_GetPlaylistIdForNum((pdVar1->current).integer);
+  playlistId = Playlist_GetPlaylistIdForNum((pdVar1->current).integer);
   bVar3 = GameBattles_IsGameBattleActive();
   if ((bVar3) && (bVar3 = GameBattles_IsInGameBattleGameMode(), bVar3)) {
-    GameBattles_LoadGameRules(param_1);
+    GameBattles_LoadGameRules(localControllerIndex);
   }
   else {
     pdVar1 = DVARINT_playlist;
@@ -5737,23 +5742,23 @@ void __cdecl Playlist_RunRules(int param_1,int param_2)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_playlist);
-    Playlist_PrintRules(LVar7,uVar8,(pdVar1->current).integer,param_2);
-    ppVar10 = Playlist_GetEntry(uVar8,param_2);
-    bVar4 = ppVar10->gametype;
+    Playlist_PrintRules(localClientNum,playlistId,(pdVar1->current).integer,entryNum);
+    ppVar6 = Playlist_GetEntry(playlistId,entryNum);
+    bVar4 = ppVar6->gametype;
     if (bVar4 == 0x40) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee9c10);
-      bVar4 = ppVar10->gametype;
+      bVar4 = ppVar6->gametype;
     }
-    ppVar11 = Playlist_GetGameType((uint)bVar4);
-    if (ppVar10->mapindex < maps.numEntries) {
-      pcVar14 = maps.name[ppVar10->mapindex];
+    value = Playlist_GetGameType((uint)bVar4);
+    if (ppVar6->mapindex < maps.numEntries) {
+      pcVar9 = maps.name[ppVar6->mapindex];
     }
     else {
-      pcVar14 = (char *)0x0;
+      pcVar9 = (char *)0x0;
     }
-    uVar12 = OnlineMatchmakerOmniscient::GetTournamentID(&OnlineMatchmakerOmniscient::ms_instance);
-    uVar6 = OnlineMatchmakerOmniscient::GetCurrentTournamentRound
-                      (&OnlineMatchmakerOmniscient::ms_instance);
+    uVar7 = OnlineMatchmakerOmniscient::GetTournamentID(&OnlineMatchmakerOmniscient::ms_instance);
+    roundIndex = OnlineMatchmakerOmniscient::GetCurrentTournamentRound
+                           (&OnlineMatchmakerOmniscient::ms_instance);
     pdVar1 = DVARSTR_online_matchmaking_mapname;
     if (DVARSTR_online_matchmaking_mapname == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5762,12 +5767,12 @@ void __cdecl Playlist_RunRules(int param_1,int param_2)
     }
     Dvar_CheckFrontendServerThread(DVARSTR_online_matchmaking_mapname);
     pdVar2 = DVARBOOL_online_tournament_should_user_random_maps;
-    lVar13 = -1;
+    lVar8 = -1;
     do {
-      lVar13 = lVar13 + 1;
-    } while ((pdVar1->current).string[lVar13] != '\0');
-    pcVar16 = (pdVar1->current).string;
-    if (((int)lVar13 == 0) && (pcVar16 = pcVar14, uVar12 != 0)) {
+      lVar8 = lVar8 + 1;
+    } while ((pdVar1->current).string[lVar8] != '\0');
+    value_00 = (pdVar1->current).string;
+    if (((int)lVar8 == 0) && (value_00 = pcVar9, uVar7 != 0)) {
       if (DVARBOOL_online_tournament_should_user_random_maps == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5776,8 +5781,8 @@ void __cdecl Playlist_RunRules(int param_1,int param_2)
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_online_tournament_should_user_random_maps);
       if (((pdVar2->current).enabled != false) &&
-         (pcVar14 = OnlineTournament_GetMapNameForRound(uVar6), *pcVar14 != '\0')) {
-        pcVar16 = pcVar14;
+         (pcVar9 = OnlineTournament_GetMapNameForRound(roundIndex), *pcVar9 != '\0')) {
+        value_00 = pcVar9;
       }
     }
     pdVar1 = DVARSTR_ui_oldmapname;
@@ -5788,51 +5793,53 @@ void __cdecl Playlist_RunRules(int param_1,int param_2)
     }
     Dvar_CheckFrontendServerThread(DVARSTR_ui_oldmapname);
     if (*(pdVar1->current).string == '\0') {
-      pcVar14 = Party_GetMapName();
-      Dvar_SetString_Internal(DVARSTR_ui_oldmapname,pcVar14);
+      pcVar9 = Party_GetMapName();
+      Dvar_SetString_Internal(DVARSTR_ui_oldmapname,pcVar9);
     }
-    Dvar_SetString_Internal(DVARSTR_ui_mapname,pcVar16);
-    if (ppVar11 == (playlistGametype *)0x0) {
+    Dvar_SetString_Internal(DVARSTR_ui_mapname,value_00);
+    if (value == (playlistGametype *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xb66,
                          ASSERT_TYPE_ASSERT,"(gametypeEntry)","%s");
     }
-    pGVar15 = GameStateInfo_Get();
-    if (ppVar11->hasRecipe == false) {
-      Dvar_SetString_Internal(DVARSTR_ui_gametype,ppVar11->scriptName);
-      Dvar_SetBool_Internal(DVARBOOL_ui_hardcore,ppVar11->hardcore);
-      Dvar_SetBool_Internal(DVARBOOL_ui_tactical,ppVar11->tactical);
+    pGVar10 = GameStateInfo_Get();
+    if (value->hasRecipe == false) {
+      Dvar_SetString_Internal(DVARSTR_ui_gametype,value->scriptName);
+      Dvar_SetBool_Internal(DVARBOOL_ui_hardcore,value->hardcore);
+      Dvar_SetBool_Internal(DVARBOOL_ui_tactical,value->tactical);
       bVar3 = false;
     }
     else {
-      if (pGVar15->matchRules == (MatchRules *)0x0) {
+      if (pGVar10->matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xb6b,
                            ASSERT_TYPE_ASSERT,"(gInfo->matchRules)","%s");
       }
-      iVar9 = LoadMatchRulesFromPlaylists(pGVar15->matchRules,ppVar11->internalName,param_1);
-      if (iVar9 == 0) {
+      iVar5 = LoadMatchRulesFromPlaylists
+                        (pGVar10->matchRules,value->internalName,localControllerIndex);
+      if (iVar5 == 0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee9c98);
       }
-      pcVar14 = BG_MatchRulesData_GetGameType(pGVar15->matchRules);
-      Dvar_SetString_Internal(DVARSTR_ui_gametype,pcVar14);
-      bVar3 = BG_MatchRulesData_GetHardcoreMode(pGVar15->matchRules);
+      pcVar9 = BG_MatchRulesData_GetGameType(pGVar10->matchRules);
+      Dvar_SetString_Internal(DVARSTR_ui_gametype,pcVar9);
+      bVar3 = BG_MatchRulesData_GetHardcoreMode(pGVar10->matchRules);
       Dvar_SetBool_Internal(DVARBOOL_ui_hardcore,bVar3);
-      bVar3 = BG_MatchRulesData_GetTacticalMode(pGVar15->matchRules);
+      bVar3 = BG_MatchRulesData_GetTacticalMode(pGVar10->matchRules);
       Dvar_SetBool_Internal(DVARBOOL_ui_tactical,bVar3);
       bVar3 = true;
     }
-    pGVar15->usingRecipe = bVar3;
-    GVar5 = Com_GameMode_GetActiveGameMode();
-    Com_ExecLobbyDefaultConfigs(LVar7,param_1,GVar5);
+    pGVar10->usingRecipe = bVar3;
+    gameMode = Com_GameMode_GetActiveGameMode();
+    Com_ExecLobbyDefaultConfigs(localClientNum,localControllerIndex,gameMode);
     if (*globalRules.rules != '\0') {
-      Cbuf_ExecuteBufferInternal(LVar7,param_1,globalRules.rules,false,false);
+      Cbuf_ExecuteBufferInternal(localClientNum,localControllerIndex,globalRules.rules,false,false);
     }
-    if (*ppVar11->rules != '\0') {
-      Cbuf_ExecuteBufferInternal(LVar7,param_1,ppVar11->rules,false,false);
+    if (*value->rules != '\0') {
+      Cbuf_ExecuteBufferInternal(localClientNum,localControllerIndex,value->rules,false,false);
     }
-    if (playlists[(int)uVar8].rules != (char *)0x0) {
-      Cbuf_ExecuteBufferInternal(LVar7,param_1,playlists[(int)uVar8].rules,false,false);
+    if (playlists[(int)playlistId].rules != (char *)0x0) {
+      Cbuf_ExecuteBufferInternal
+                (localClientNum,localControllerIndex,playlists[(int)playlistId].rules,false,false);
     }
     pdVar1 = DVARINT_playlistCategory;
     if (DVARINT_playlistCategory == (dvar_t *)0x0) {
@@ -5843,13 +5850,14 @@ void __cdecl Playlist_RunRules(int param_1,int param_2)
     Dvar_CheckFrontendServerThread(DVARINT_playlistCategory);
     if (*categories[(pdVar1->current).integer].rules != '\0') {
       Cbuf_ExecuteBufferInternal
-                (LVar7,param_1,categories[(pdVar1->current).integer].rules,false,false);
+                (localClientNum,localControllerIndex,categories[(pdVar1->current).integer].rules,
+                 false,false);
     }
     if (s_hasPlaylistPlayerXPScale != false) {
       Com_Printf(0x20010,"The playlist double player xp dvar is active, so setting to 1\n");
       Dvar_SetInt_Internal(DVARINT_online_mp_xpscale,1);
     }
-    if (1 < playlists[(int)uVar8].xpScale) {
+    if (1 < playlists[(int)playlistId].xpScale) {
       Com_Printf(0x20010,"Playlist has double player xp active\n");
       Dvar_SetInt_Internal(DVARINT_online_mp_xpscale,2);
     }
@@ -5857,7 +5865,7 @@ void __cdecl Playlist_RunRules(int param_1,int param_2)
       Com_Printf(0x20010,"The playlist double weapon xp dvar is active, so setting to 1\n");
       Dvar_SetInt_Internal(DVARINT_online_mp_weapon_xpscale,1);
     }
-    if (1 < playlists[(int)uVar8].weaponXpScale) {
+    if (1 < playlists[(int)playlistId].weaponXpScale) {
       Com_Printf(0x20010,"Playlist has double weapon xp active\n");
       Dvar_SetInt_Internal(DVARINT_online_mp_weapon_xpscale,2);
     }
@@ -5865,18 +5873,18 @@ void __cdecl Playlist_RunRules(int param_1,int param_2)
       Com_Printf(0x20010,"The playlist double battlepass xp dvar is active, so setting to 1\n");
       Dvar_SetInt_Internal(DVARINT_online_battle_xpscale,1);
     }
-    if (1 < playlists[(int)uVar8].battlePassXpScale) {
+    if (1 < playlists[(int)playlistId].battlePassXpScale) {
       Com_Printf(0x20010,"Playlist has double battlepass xp active\n");
       Dvar_SetInt_Internal(DVARINT_online_battle_xpscale,2);
     }
-    iVar9 = ppVar11->teamCount;
-    if (0 < ppVar11->teamSize) {
-      iVar9 = Playlist_GetMaxLobbySize(uVar8);
-      iVar9 = iVar9 / ppVar11->teamSize;
+    iVar5 = value->teamCount;
+    if (0 < value->teamSize) {
+      iVar5 = Playlist_GetMaxLobbySize(playlistId);
+      iVar5 = iVar5 / value->teamSize;
     }
-    Dvar_SetInt_Internal(DVARINT_party_teamCount,iVar9);
-    Dvar_SetStringByName("NOQRRQMOON",playlists[(int)uVar8].name);
-    Dvar_SetStringByName("LOMNMLRNRP",playlists[(int)uVar8].image);
+    Dvar_SetInt_Internal(DVARINT_party_teamCount,iVar5);
+    Dvar_SetStringByName("NOQRRQMOON",playlists[(int)playlistId].name);
+    Dvar_SetStringByName("LOMNMLRNRP",playlists[(int)playlistId].image);
     pdVar1 = DVARBOOL_single_player_mp;
     if (DVARBOOL_single_player_mp == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5914,12 +5922,12 @@ void __cdecl Playlist_RunRules(int param_1,int param_2)
 bool __cdecl Playlist_CanRunRules(void)
 
 {
-  GameModeType GVar1;
-  bool bVar2;
+  GameModeType gameMode;
+  bool bVar1;
   
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  bVar2 = BG_GameInterface_GameModeIsOnline(GVar1);
-  return bVar2;
+  gameMode = Com_GameMode_GetActiveGameMode();
+  bVar1 = BG_GameInterface_GameModeIsOnline(gameMode);
+  return bVar1;
 }
 
 
@@ -5931,7 +5939,8 @@ bool __cdecl Playlist_CanRunRules(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-Playlist_WritePlaylistLobbySlotsJSON(int param_1,bool param_2,bdJSONSerializer *param_3)
+Playlist_WritePlaylistLobbySlotsJSON
+          (int playlistId,bool isPrivateMatch,bdJSONSerializer *jsonSerializer)
 
 {
   dvar_t *pdVar1;
@@ -5941,22 +5950,22 @@ Playlist_WritePlaylistLobbySlotsJSON(int param_1,bool param_2,bdJSONSerializer *
   bool bVar5;
   bool bVar6;
   bool bVar7;
-  int iVar8;
-  uint uVar9;
+  int controllerIndex;
+  uint uVar8;
   
-  bVar4 = bdJSONSerializer::writeBeginObject(param_3,"lobby_slots");
+  bVar4 = bdJSONSerializer::writeBeginObject(jsonSerializer,"lobby_slots");
   bVar5 = Live_IsInGameBattlesGame();
   pdVar2 = DVARINT_mming_minplayers_to_lobby;
   if (bVar5) {
-    iVar8 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-    uVar9 = GameBattles_GetCurrentPlayerCount(iVar8);
-    bVar5 = bdJSONSerializer::writeUInt32(param_3,"min",1,false);
-    bVar6 = bdJSONSerializer::writeUInt32(param_3,"max",uVar9,false);
-    bVar7 = bdJSONSerializer::writeEndObject(param_3);
+    controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+    uVar8 = GameBattles_GetCurrentPlayerCount(controllerIndex);
+    bVar5 = bdJSONSerializer::writeUInt32(jsonSerializer,"min",1,false);
+    bVar6 = bdJSONSerializer::writeUInt32(jsonSerializer,"max",uVar8,false);
+    bVar7 = bdJSONSerializer::writeEndObject(jsonSerializer);
     return bVar7 && ((bVar4 && bVar5) && bVar6);
   }
-  if (param_2) {
-    uVar9 = 1;
+  if (isPrivateMatch) {
+    uVar8 = 1;
   }
   else {
     if (DVARINT_mming_minplayers_to_lobby == (dvar_t *)0x0) {
@@ -5975,7 +5984,7 @@ Playlist_WritePlaylistLobbySlotsJSON(int param_1,bool param_2,bdJSONSerializer *
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_party_minplayers);
-      uVar9 = (pdVar1->current).unsignedInt;
+      uVar8 = (pdVar1->current).unsignedInt;
     }
     else {
       if (DVARINT_mming_minplayers_to_lobby == (dvar_t *)0x0) {
@@ -5985,10 +5994,10 @@ Playlist_WritePlaylistLobbySlotsJSON(int param_1,bool param_2,bdJSONSerializer *
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_mming_minplayers_to_lobby);
-      uVar9 = (pdVar3->current).unsignedInt;
+      uVar8 = (pdVar3->current).unsignedInt;
     }
   }
-  bVar5 = bdJSONSerializer::writeUInt32(param_3,"min",uVar9,false);
+  bVar5 = bdJSONSerializer::writeUInt32(jsonSerializer,"min",uVar8,false);
   pdVar2 = DVARINT_party_maxplayers;
   if (DVARINT_party_maxplayers == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5996,8 +6005,8 @@ Playlist_WritePlaylistLobbySlotsJSON(int param_1,bool param_2,bdJSONSerializer *
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_party_maxplayers);
-  bVar6 = bdJSONSerializer::writeUInt32(param_3,"max",(pdVar2->current).unsignedInt,false);
-  bVar7 = bdJSONSerializer::writeEndObject(param_3);
+  bVar6 = bdJSONSerializer::writeUInt32(jsonSerializer,"max",(pdVar2->current).unsignedInt,false);
+  bVar7 = bdJSONSerializer::writeEndObject(jsonSerializer);
   return bVar7 && ((bVar4 && bVar5) && bVar6);
 }
 
@@ -6007,7 +6016,8 @@ Playlist_WritePlaylistLobbySlotsJSON(int param_1,bool param_2,bdJSONSerializer *
 // global DVARBOOL_online_matchmaking_dedi_required 150a50a38 HighGlobal dvar_t * (8)
 
 bool __cdecl
-Playlist_WritePlaylistDedicatedServerJSON(int param_1,bool param_2,bdJSONSerializer *param_3)
+Playlist_WritePlaylistDedicatedServerJSON
+          (int playlistId,bool isPrivateMatch,bdJSONSerializer *jsonSerializer)
 
 {
   dvar_t *pdVar1;
@@ -6018,8 +6028,8 @@ Playlist_WritePlaylistDedicatedServerJSON(int param_1,bool param_2,bdJSONSeriali
   longlong lVar6;
   char *pcVar7;
   
-  bVar2 = bdJSONSerializer::writeBeginObject(param_3,"dedicated_server");
-  if (((param_2) || (bVar3 = OnlineTournament_RequestedMatchmakingBracket(), bVar3)) ||
+  bVar2 = bdJSONSerializer::writeBeginObject(jsonSerializer,"dedicated_server");
+  if (((isPrivateMatch) || (bVar3 = OnlineTournament_RequestedMatchmakingBracket(), bVar3)) ||
      (bVar3 = Live_IsInGameBattlesGame(), pdVar1 = DVARBOOL_online_matchmaking_no_dedi_search, bVar3
      )) {
     pcVar7 = "required";
@@ -6046,9 +6056,9 @@ Playlist_WritePlaylistDedicatedServerJSON(int param_1,bool param_2,bdJSONSeriali
       pcVar7 = "not_needed";
     }
   }
-  bVar3 = bdJSONSerializer::writeString(param_3,"request_level",pcVar7);
-  if (param_1 < 0x81) {
-    pcVar7 = playlists[param_1].context;
+  bVar3 = bdJSONSerializer::writeString(jsonSerializer,"request_level",pcVar7);
+  if (playlistId < 0x81) {
+    pcVar7 = playlists[playlistId].context;
     lVar6 = -1;
     do {
       lVar6 = lVar6 + 1;
@@ -6056,8 +6066,8 @@ Playlist_WritePlaylistDedicatedServerJSON(int param_1,bool param_2,bdJSONSeriali
     if ((int)lVar6 == 0) {
       pcVar7 = Com_GameMode_GetActiveGameModeStr();
     }
-    bVar4 = bdJSONSerializer::writeString(param_3,"build_name_context",pcVar7);
-    bVar5 = bdJSONSerializer::writeEndObject(param_3);
+    bVar4 = bdJSONSerializer::writeString(jsonSerializer,"build_name_context",pcVar7);
+    bVar5 = bdJSONSerializer::writeEndObject(jsonSerializer);
     return bVar5 && ((bVar2 && bVar3) && bVar4);
   }
                     /* WARNING: Subroutine does not return */
@@ -6077,7 +6087,8 @@ Playlist_WritePlaylistDedicatedServerJSON(int param_1,bool param_2,bdJSONSeriali
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-Playlist_WritePlaylistConfigInfoJSON(int param_1,int param_2,bool param_3,bdJSONSerializer *param_4)
+Playlist_WritePlaylistConfigInfoJSON
+          (int playlistId,int playlistCategory,bool isPrivateMatch,bdJSONSerializer *jsonSerializer)
 
 {
   byte bVar1;
@@ -6126,11 +6137,11 @@ Playlist_WritePlaylistConfigInfoJSON(int param_1,int param_2,bool param_3,bdJSON
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_6b8;
-  local_650 = param_4;
-  if (((uint)param_2 < 0x1a) && ((categories[(uint)param_2].flags & 1U) != 0)) {
+  local_650 = jsonSerializer;
+  if (((uint)playlistCategory < 0x1a) && ((categories[(uint)playlistCategory].flags & 1U) != 0)) {
     local_628[0] = false;
     local_628._4_4_ = 0;
-    bVar19 = categories[param_2].numEntries;
+    bVar19 = categories[playlistCategory].numEntries;
     local_628._8_4_ = -1;
     local_628._16_16_ = (undefined1  [16])0x0;
     local_648[0] = false;
@@ -6138,11 +6149,11 @@ Playlist_WritePlaylistConfigInfoJSON(int param_1,int param_2,bool param_3,bdJSON
     local_648._8_4_ = -1;
     local_648._16_16_ = (undefined1  [16])0x0;
     bVar6 = Playlist_GetFiltersForCategory
-                      (LOCAL_CLIENT_0,&local_608,(DDLState *)local_628,param_2,(ulong64 *)&local_658
-                       ,(DDLState *)local_648,&local_660);
+                      (LOCAL_CLIENT_0,&local_608,(DDLState *)local_628,playlistCategory,
+                       (ulong64 *)&local_658,(DDLState *)local_648,&local_660);
     uVar22 = 0;
     if ((bVar6) && (uVar26 = (ulonglong)bVar19, uVar22 = 0, bVar19 != 0)) {
-      puVar25 = &categories[param_2].entries[0].num;
+      puVar25 = &categories[playlistCategory].entries[0].num;
       uVar22 = 0;
       do {
         bVar19 = *puVar25;
@@ -6199,44 +6210,44 @@ Playlist_WritePlaylistConfigInfoJSON(int param_1,int param_2,bool param_3,bdJSON
         }
         puVar25 = puVar25 + 8;
         uVar26 = uVar26 - 1;
-        param_4 = local_650;
+        jsonSerializer = local_650;
       } while (uVar26 != 0);
     }
   }
   else {
-    bVar19 = playlists[param_1].partners[0];
+    bVar19 = playlists[playlistId].partners[0];
     if (bVar19 != 0) {
       local_5d8[1] = (uint)bVar19;
     }
     uVar20 = (uint)(bVar19 != 0);
     uVar22 = (ulonglong)(uVar20 + 1);
-    if (playlists[param_1].partners[1] != 0) {
-      local_5d8[uVar22] = (uint)playlists[param_1].partners[1];
+    if (playlists[playlistId].partners[1] != 0) {
+      local_5d8[uVar22] = (uint)playlists[playlistId].partners[1];
       uVar22 = (ulonglong)(uVar20 + 2);
     }
-    if (playlists[param_1].partners[2] != 0) {
-      local_5d8[uVar22] = (uint)playlists[param_1].partners[2];
+    if (playlists[playlistId].partners[2] != 0) {
+      local_5d8[uVar22] = (uint)playlists[playlistId].partners[2];
       uVar22 = (ulonglong)((int)uVar22 + 1);
     }
-    if (playlists[param_1].partners[3] != 0) {
-      local_5d8[uVar22] = (uint)playlists[param_1].partners[3];
+    if (playlists[playlistId].partners[3] != 0) {
+      local_5d8[uVar22] = (uint)playlists[playlistId].partners[3];
       uVar22 = (ulonglong)((int)uVar22 + 1);
     }
-    if (playlists[param_1].partners[4] != 0) {
-      local_5d8[uVar22] = (uint)playlists[param_1].partners[4];
+    if (playlists[playlistId].partners[4] != 0) {
+      local_5d8[uVar22] = (uint)playlists[playlistId].partners[4];
       uVar22 = (ulonglong)((int)uVar22 + 1);
     }
-    if (playlists[param_1].partners[5] != 0) {
-      local_5d8[uVar22] = (uint)playlists[param_1].partners[5];
+    if (playlists[playlistId].partners[5] != 0) {
+      local_5d8[uVar22] = (uint)playlists[playlistId].partners[5];
       uVar22 = (ulonglong)((int)uVar22 + 1);
     }
-    if (playlists[param_1].partners[6] != 0) {
-      local_5d8[uVar22] = (uint)playlists[param_1].partners[6];
+    if (playlists[playlistId].partners[6] != 0) {
+      local_5d8[uVar22] = (uint)playlists[playlistId].partners[6];
       uVar22 = (ulonglong)((int)uVar22 + 1);
     }
-    local_5d8[0] = param_1;
-    if (playlists[param_1].partners[7] != 0) {
-      local_5d8[uVar22] = (uint)playlists[param_1].partners[7];
+    local_5d8[0] = playlistId;
+    if (playlists[playlistId].partners[7] != 0) {
+      local_5d8[uVar22] = (uint)playlists[playlistId].partners[7];
       uVar22 = (ulonglong)((int)uVar22 + 1);
     }
   }
@@ -6311,7 +6322,7 @@ Playlist_WritePlaylistConfigInfoJSON(int param_1,int param_2,bool param_3,bdJSON
         uVar21 = 0;
       }
       pdVar4 = DVARINT_party_maxplayers;
-      if (param_3) {
+      if (isPrivateMatch) {
         local_674 = 1;
         if (DVARINT_party_maxplayers == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6323,7 +6334,7 @@ Playlist_WritePlaylistConfigInfoJSON(int param_1,int param_2,bool param_3,bdJSON
         uVar20 = (pdVar4->current).integer;
       }
       bVar6 = Live_IsInGameBattlesGame();
-      if ((!bVar6) && (!param_3)) {
+      if ((!bVar6) && (!isPrivateMatch)) {
         ppVar13 = Playlist_GetEntry(local_5d8[uVar5],0);
         bVar19 = ppVar13->gametype;
         if (0x3f < bVar19) {
@@ -6472,46 +6483,46 @@ LAB_140f771ca:
 LAB_140f7706c:
       local_660 = local_660 + 1;
       local_658 = local_658 + 1;
-      param_4 = local_650;
+      jsonSerializer = local_650;
       iVar11 = local_668;
     } while (local_658 < (int)uVar22);
   }
-  bVar6 = bdJSONSerializer::writeBeginArray(param_4,"playlist_config");
+  bVar6 = bdJSONSerializer::writeBeginArray(jsonSerializer,"playlist_config");
   lVar12 = (longlong)iVar11;
   if (0 < iVar11) {
     puVar14 = local_3c8;
     do {
-      bVar7 = bdJSONSerializer::writeBeginObject(param_4);
-      bVar8 = bdJSONSerializer::writeBeginArray(param_4,"playlist_ids");
+      bVar7 = bdJSONSerializer::writeBeginObject(jsonSerializer);
+      bVar8 = bdJSONSerializer::writeBeginArray(jsonSerializer,"playlist_ids");
       bVar19 = bVar6 & bVar7 & bVar8;
       if (0 < (int)puVar14[0x14]) {
         uVar22 = (ulonglong)puVar14[0x14];
         puVar24 = puVar14;
         do {
-          bVar6 = bdJSONSerializer::writeInt32(param_4,*puVar24,false);
+          bVar6 = bdJSONSerializer::writeInt32(jsonSerializer,*puVar24,false);
           bVar19 = bVar19 & bVar6;
           puVar24 = puVar24 + 1;
           uVar22 = uVar22 - 1;
         } while (uVar22 != 0);
       }
-      bVar6 = bdJSONSerializer::writeEndArray(param_4);
-      bVar7 = bdJSONSerializer::writeInt32(param_4,"min_slots",puVar14[0x15],false);
-      bVar8 = bdJSONSerializer::writeInt32(param_4,"max_slots",puVar14[0x16],false);
-      bVar9 = bdJSONSerializer::writeInt32(param_4,"num_teams",puVar14[0x17],false);
+      bVar6 = bdJSONSerializer::writeEndArray(jsonSerializer);
+      bVar7 = bdJSONSerializer::writeInt32(jsonSerializer,"min_slots",puVar14[0x15],false);
+      bVar8 = bdJSONSerializer::writeInt32(jsonSerializer,"max_slots",puVar14[0x16],false);
+      bVar9 = bdJSONSerializer::writeInt32(jsonSerializer,"num_teams",puVar14[0x17],false);
       bVar10 = bdJSONSerializer::writeString
-                         (param_4,"build_name_context",*(char **)(puVar14 + 0x1a));
+                         (jsonSerializer,"build_name_context",*(char **)(puVar14 + 0x1a));
       bVar19 = bVar19 & bVar6 & bVar7 & bVar8 & bVar9 & bVar10;
       if (0 < (int)puVar14[0x18]) {
-        bVar6 = bdJSONSerializer::writeInt32(param_4,"squad_size",puVar14[0x18],false);
+        bVar6 = bdJSONSerializer::writeInt32(jsonSerializer,"squad_size",puVar14[0x18],false);
         bVar19 = bVar19 & bVar6;
       }
-      bVar6 = bdJSONSerializer::writeEndObject(param_4);
+      bVar6 = bdJSONSerializer::writeEndObject(jsonSerializer);
       bVar6 = (bool)(bVar19 & bVar6);
       puVar14 = puVar14 + 0x1c;
       lVar12 = lVar12 + -1;
     } while (lVar12 != 0);
   }
-  bVar7 = bdJSONSerializer::writeEndArray(param_4);
+  bVar7 = bdJSONSerializer::writeEndArray(jsonSerializer);
   return (bool)(bVar7 & bVar6);
 }
 
@@ -6524,7 +6535,8 @@ LAB_140f7706c:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __cdecl
-Playlist_WritePlaylistTeamInfoJSON(int param_1,int param_2,bool param_3,bdJSONSerializer *param_4)
+Playlist_WritePlaylistTeamInfoJSON
+          (int playlistId,int category,bool isPrivateMatch,bdJSONSerializer *jsonSerializer)
 
 {
   byte bVar1;
@@ -6540,10 +6552,10 @@ Playlist_WritePlaylistTeamInfoJSON(int param_1,int param_2,bool param_3,bdJSONSe
   playlistEntry *ppVar11;
   ulonglong uVar12;
   uchar *puVar13;
-  uint uVar14;
+  uint entryNum;
+  longlong lVar14;
   longlong lVar15;
-  longlong lVar16;
-  uint uVar17;
+  uint value;
   undefined1 auStackY_218 [32];
   ulonglong local_1d0;
   ulonglong local_1c8;
@@ -6555,17 +6567,17 @@ Playlist_WritePlaylistTeamInfoJSON(int param_1,int param_2,bool param_3,bdJSONSe
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_218;
-  uVar14 = 0;
-  lVar16 = (longlong)param_1;
-  uVar17 = 1;
-  local_1c0 = param_4;
-  if (!param_3) {
-    if (lVar16 * 0x3e0 == -0x14b8e92b0) {
+  entryNum = 0;
+  lVar15 = (longlong)playlistId;
+  value = 1;
+  local_1c0 = jsonSerializer;
+  if (!isPrivateMatch) {
+    if (lVar15 * 0x3e0 == -0x14b8e92b0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xd26,
                          ASSERT_TYPE_ASSERT,"(playlist)","%s");
     }
-    uVar10 = playlists[lVar16].numEntries;
+    uVar10 = playlists[lVar15].numEntries;
     if (uVar10 == 0) {
       Com_PrintError(0x19,
                      "We\'re attempting to matchmaking on a playlist with no entries playlistId = %d. Performing a com_error.\n"
@@ -6574,11 +6586,11 @@ Playlist_WritePlaylistTeamInfoJSON(int param_1,int param_2,bool param_3,bdJSONSe
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,PLAYLIST_INVALID_NUM_ENTRIES,local_148);
       Live_ThrowError(ERR_DROP,"XBOXLIVE/LIVEERROR");
-      uVar10 = playlists[lVar16].numEntries;
+      uVar10 = playlists[lVar15].numEntries;
     }
     if (uVar10 != 0) {
       do {
-        ppVar11 = Playlist_GetEntry(param_1,uVar14);
+        ppVar11 = Playlist_GetEntry(playlistId,entryNum);
         uVar12 = (ulonglong)ppVar11->gametype;
         if (0x3f < ppVar11->gametype) {
                     /* WARNING: Subroutine does not return */
@@ -6593,23 +6605,23 @@ Playlist_WritePlaylistTeamInfoJSON(int param_1,int param_2,bool param_3,bdJSONSe
         }
         if (gametypes[uVar12].teamSize < 3) {
           uVar5 = gametypes[uVar12].teamCount;
-          if (gametypes[uVar12].teamCount < (int)uVar17) {
-            uVar5 = uVar17;
+          if (gametypes[uVar12].teamCount < (int)value) {
+            uVar5 = value;
           }
         }
         else {
           uVar5 = 1;
         }
-        uVar17 = uVar5;
-        uVar14 = uVar14 + 1;
-        param_4 = local_1c0;
-      } while ((int)uVar14 < (int)(uint)playlists[lVar16].numEntries);
+        value = uVar5;
+        entryNum = entryNum + 1;
+        jsonSerializer = local_1c0;
+      } while ((int)entryNum < (int)(uint)playlists[lVar15].numEntries);
     }
   }
-  lVar16 = 0;
-  bVar6 = bdJSONSerializer::writeBeginObject(param_4,"team_balance");
-  bVar7 = bdJSONSerializer::writeUInt32(param_4,"num_teams",uVar17,false);
-  if (0x80 < (uint)param_1) {
+  lVar15 = 0;
+  bVar6 = bdJSONSerializer::writeBeginObject(jsonSerializer,"team_balance");
+  bVar7 = bdJSONSerializer::writeUInt32(jsonSerializer,"num_teams",value,false);
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x74f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -6617,10 +6629,10 @@ Playlist_WritePlaylistTeamInfoJSON(int param_1,int param_2,bool param_3,bdJSONSe
   }
   bVar8 = LiveStorage_DoWeHavePlaylists();
   if (bVar8) {
-    if (((uint)param_2 < 0x1a) && ((categories[(uint)param_2].flags & 1U) != 0)) {
+    if (((uint)category < 0x1a) && ((categories[(uint)category].flags & 1U) != 0)) {
       local_198[0] = false;
       local_198._4_4_ = 0;
-      bVar1 = categories[(uint)param_2].numEntries;
+      bVar1 = categories[(uint)category].numEntries;
       local_198._8_4_ = -1;
       local_1b8[0] = false;
       local_1b8._4_4_ = 0;
@@ -6628,13 +6640,13 @@ Playlist_WritePlaylistTeamInfoJSON(int param_1,int param_2,bool param_3,bdJSONSe
       local_1b8._8_4_ = -1;
       local_1b8._16_16_ = (undefined1  [16])0x0;
       bVar8 = Playlist_GetFiltersForCategory
-                        (LOCAL_CLIENT_0,&local_178,(DDLState *)local_198,param_2,&local_1c8,
+                        (LOCAL_CLIENT_0,&local_178,(DDLState *)local_198,category,&local_1c8,
                          (DDLState *)local_1b8,&local_1d0);
       uVar4 = local_1c8;
       uVar12 = local_1d0;
       if ((bVar8) && (bVar1 != 0)) {
-        puVar13 = &categories[(uint)param_2].entries[0].num;
-        lVar15 = lVar16;
+        puVar13 = &categories[(uint)category].entries[0].num;
+        lVar14 = lVar15;
         do {
           bVar2 = *puVar13;
           if (bVar2 < 0x41) {
@@ -6645,16 +6657,16 @@ Playlist_WritePlaylistTeamInfoJSON(int param_1,int param_2,bool param_3,bdJSONSe
           }
           if (((uVar3 & 1) != 0) && (bVar8 = Playlist_ContainsGameType((uint)bVar2,"br"), bVar8))
           goto LAB_140f7807f;
-          lVar15 = lVar15 + 1;
+          lVar14 = lVar14 + 1;
           puVar13 = puVar13 + 8;
-        } while (lVar15 < (longlong)(ulonglong)bVar1);
+        } while (lVar14 < (longlong)(ulonglong)bVar1);
       }
     }
     else {
-      bVar8 = Playlist_ContainsGameType(param_1,"br");
+      bVar8 = Playlist_ContainsGameType(playlistId,"br");
       if (bVar8) {
 LAB_140f7807f:
-        if (0x80 < (uint)param_1) {
+        if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",
                              0x77f,ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )"
@@ -6662,10 +6674,10 @@ LAB_140f7807f:
         }
         bVar8 = LiveStorage_DoWeHavePlaylists();
         if (bVar8) {
-          if (((uint)param_2 < 0x1a) && ((categories[(uint)param_2].flags & 1U) != 0)) {
+          if (((uint)category < 0x1a) && ((categories[(uint)category].flags & 1U) != 0)) {
             local_1b8[0] = false;
             local_1b8._4_4_ = 0;
-            bVar1 = categories[(uint)param_2].numEntries;
+            bVar1 = categories[(uint)category].numEntries;
             local_1b8._8_4_ = -1;
             local_198[0] = false;
             local_1b8._16_16_ = (undefined1  [16])0x0;
@@ -6673,10 +6685,10 @@ LAB_140f7807f:
             local_198._8_4_ = -1;
             local_198._16_16_ = (undefined1  [16])0x0;
             bVar8 = Playlist_GetFiltersForCategory
-                              (LOCAL_CLIENT_0,&local_178,(DDLState *)local_1b8,param_2,&local_1d0,
+                              (LOCAL_CLIENT_0,&local_178,(DDLState *)local_1b8,category,&local_1d0,
                                (DDLState *)local_198,&local_1c8);
             if ((bVar8) && (bVar1 != 0)) {
-              puVar13 = &categories[(uint)param_2].entries[0].num;
+              puVar13 = &categories[(uint)category].entries[0].num;
               do {
                 bVar2 = *puVar13;
                 if (bVar2 < 0x41) {
@@ -6688,13 +6700,13 @@ LAB_140f7807f:
                 if (((uVar12 & 1) != 0) &&
                    (bVar8 = Playlist_ContainsOnlyGameType((uint)bVar2,"br"), !bVar8))
                 goto LAB_140f781e1;
-                lVar16 = lVar16 + 1;
+                lVar15 = lVar15 + 1;
                 puVar13 = puVar13 + 8;
-              } while (lVar16 < (longlong)(ulonglong)bVar1);
+              } while (lVar15 < (longlong)(ulonglong)bVar1);
             }
           }
           else {
-            bVar8 = Playlist_ContainsOnlyGameType(param_1,"br");
+            bVar8 = Playlist_ContainsOnlyGameType(playlistId,"br");
             if (!bVar8) {
 LAB_140f781e1:
                     /* WARNING: Subroutine does not return */
@@ -6730,7 +6742,8 @@ LAB_140f78011:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl Playlist_WritePlaylistMapsJSON(int param_1,bool param_2,bdJSONSerializer *param_3)
+bool __cdecl
+Playlist_WritePlaylistMapsJSON(int playlistId,bool isPrivateMatch,bdJSONSerializer *jsonSerializer)
 
 {
   bool bVar1;
@@ -6749,9 +6762,9 @@ bool __cdecl Playlist_WritePlaylistMapsJSON(int param_1,bool param_2,bdJSONSeria
   char *pcVar9;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_178;
-  lVar11 = (longlong)param_1;
-  bVar1 = bdJSONSerializer::writeBeginArray(param_3,"playlist_map_packs");
-  if (!param_2) {
+  lVar11 = (longlong)playlistId;
+  bVar1 = bdJSONSerializer::writeBeginArray(jsonSerializer,"playlist_map_packs");
+  if (!isPrivateMatch) {
     if (lVar11 * 0x3e0 == -0x14b8e92b0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xd65,
@@ -6773,7 +6786,7 @@ bool __cdecl Playlist_WritePlaylistMapsJSON(int param_1,bool param_2,bdJSONSeria
     pcVar10 = pcVar7;
     if (uVar3 != 0) {
       do {
-        ppVar4 = Playlist_GetEntry(param_1,(uint)pcVar9);
+        ppVar4 = Playlist_GetEntry(playlistId,(uint)pcVar9);
         if (ppVar4 != (playlistEntry *)0x0) {
           pcVar6 = pcVar7;
           if (ppVar4->mapindex < maps.numEntries) {
@@ -6784,7 +6797,7 @@ bool __cdecl Playlist_WritePlaylistMapsJSON(int param_1,bool param_2,bdJSONSeria
             if (((uint)pcVar10 >> (pmVar5->mapPack & 0x1fU) & 1) == 0) {
               pcVar6 = OnlineMatchmakerOmniscient::GetContentPackName
                                  (2 << ((byte)pmVar5->mapPack & 0x1f));
-              bVar2 = bdJSONSerializer::writeString(param_3,pcVar6);
+              bVar2 = bdJSONSerializer::writeString(jsonSerializer,pcVar6);
               bVar1 = (bool)(bVar1 & bVar2);
               pcVar10 = (char *)(ulonglong)((uint)pcVar10 | 1 << ((byte)pmVar5->mapPack & 0x1f));
             }
@@ -6797,10 +6810,10 @@ bool __cdecl Playlist_WritePlaylistMapsJSON(int param_1,bool param_2,bdJSONSeria
     }
   }
   pcVar7 = OnlineMatchmakerOmniscient::GetContentPackName(2);
-  bVar2 = bdJSONSerializer::writeString(param_3,pcVar7);
+  bVar2 = bdJSONSerializer::writeString(jsonSerializer,pcVar7);
   bVar1 = (bool)(bVar1 & bVar2);
 LAB_140f77bd1:
-  bVar2 = bdJSONSerializer::writeEndArray(param_3);
+  bVar2 = bdJSONSerializer::writeEndArray(jsonSerializer);
   return (bool)(bVar2 & bVar1);
 }
 
@@ -6809,13 +6822,13 @@ LAB_140f77bd1:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_IsCategoryFiltered(LocalClientNum_t param_1,uint param_2)
+bool __cdecl Playlist_IsCategoryFiltered(LocalClientNum_t clientNum,uint category)
 
 {
-  if (0x19 < param_2) {
+  if (0x19 < category) {
     return false;
   }
-  return (bool)(categories[param_2].flags & 1);
+  return (bool)(categories[category].flags & 1);
 }
 
 
@@ -6823,10 +6836,10 @@ bool __cdecl Playlist_IsCategoryFiltered(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_IsCategoryFeatured(LocalClientNum_t param_1,uint param_2)
+bool __cdecl Playlist_IsCategoryFeatured(LocalClientNum_t clientNum,uint category)
 
 {
-  return (bool)((byte)((uint)(int)categories[param_2].flags >> 2) & 1);
+  return (bool)((byte)((uint)(int)categories[category].flags >> 2) & 1);
 }
 
 
@@ -6834,10 +6847,10 @@ bool __cdecl Playlist_IsCategoryFeatured(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_IsCategoryHardcore(LocalClientNum_t param_1,uint param_2)
+bool __cdecl Playlist_IsCategoryHardcore(LocalClientNum_t clientNum,uint category)
 
 {
-  return (bool)((byte)((uint)(int)categories[param_2].flags >> 1) & 1);
+  return (bool)((byte)((uint)(int)categories[category].flags >> 1) & 1);
 }
 
 
@@ -6845,10 +6858,10 @@ bool __cdecl Playlist_IsCategoryHardcore(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_IsCategoryPromoted(LocalClientNum_t param_1,uint param_2)
+bool __cdecl Playlist_IsCategoryPromoted(LocalClientNum_t clientNum,uint category)
 
 {
-  return (bool)((byte)((uint)(int)categories[param_2].flags >> 3) & 1);
+  return (bool)((byte)((uint)(int)categories[category].flags >> 3) & 1);
 }
 
 
@@ -6856,10 +6869,10 @@ bool __cdecl Playlist_IsCategoryPromoted(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_IsCategoryCDL(LocalClientNum_t param_1,uint param_2)
+bool __cdecl Playlist_IsCategoryCDL(LocalClientNum_t clientNum,uint category)
 
 {
-  return (bool)((byte)((uint)(int)categories[param_2].flags >> 4) & 1);
+  return (bool)((byte)((uint)(int)categories[category].flags >> 4) & 1);
 }
 
 
@@ -6867,10 +6880,10 @@ bool __cdecl Playlist_IsCategoryCDL(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_IsCategoryParty(LocalClientNum_t param_1,uint param_2)
+bool __cdecl Playlist_IsCategoryParty(LocalClientNum_t clientNum,uint category)
 
 {
-  return (bool)((byte)((uint)(int)categories[param_2].flags >> 5) & 1);
+  return (bool)((byte)((uint)(int)categories[category].flags >> 5) & 1);
 }
 
 
@@ -6878,10 +6891,10 @@ bool __cdecl Playlist_IsCategoryParty(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_IsCategoryBR(LocalClientNum_t param_1,uint param_2)
+bool __cdecl Playlist_IsCategoryBR(LocalClientNum_t clientNum,uint category)
 
 {
-  return (bool)((byte)((uint)(int)categories[param_2].flags >> 6) & 1);
+  return (bool)((byte)((uint)(int)categories[category].flags >> 6) & 1);
 }
 
 
@@ -6889,7 +6902,7 @@ bool __cdecl Playlist_IsCategoryBR(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_IsPlaylistFiltered(LocalClientNum_t param_1,uint param_2,uint param_3)
+bool __cdecl Playlist_IsPlaylistFiltered(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   byte bVar1;
@@ -6901,7 +6914,7 @@ bool __cdecl Playlist_IsPlaylistFiltered(LocalClientNum_t param_1,uint param_2,u
   undefined1 local_60 [32];
   DDLContext local_40;
   
-  if ((categories[param_2].flags & 1U) != 0) {
+  if ((categories[category].flags & 1U) != 0) {
     local_60[0] = false;
     local_60._4_4_ = 0;
     local_80[0] = false;
@@ -6911,10 +6924,10 @@ bool __cdecl Playlist_IsPlaylistFiltered(LocalClientNum_t param_1,uint param_2,u
     local_80._8_4_ = -1;
     local_80._16_16_ = (undefined1  [16])0x0;
     bVar2 = Playlist_GetFiltersForCategory
-                      (param_1,&local_40,(DDLState *)local_60,param_2,&local_res20,
+                      (clientNum,&local_40,(DDLState *)local_60,category,&local_res20,
                        (DDLState *)local_80,&local_88);
     if (bVar2) {
-      bVar1 = categories[param_2].entries[param_3].num;
+      bVar1 = categories[category].entries[index].num;
       if (bVar1 < 0x41) {
         uVar3 = bVar1 - 1;
       }
@@ -6935,13 +6948,13 @@ bool __cdecl Playlist_IsPlaylistFiltered(LocalClientNum_t param_1,uint param_2,u
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Playlist_SetFiltered(LocalClientNum_t param_1,uint param_2,uint param_3)
+void __cdecl Playlist_SetFiltered(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   byte bVar1;
   bool bVar2;
   ulonglong uVar3;
-  DDLState *pDVar4;
+  DDLState *state;
   ulonglong local_res20;
   ulonglong local_98;
   undefined1 local_90 [32];
@@ -6956,28 +6969,28 @@ void __cdecl Playlist_SetFiltered(LocalClientNum_t param_1,uint param_2,uint par
   local_70._8_4_ = -1;
   local_90._16_16_ = (undefined1  [16])0x0;
   local_70._16_16_ = (undefined1  [16])0x0;
-  if (0x7ff < param_3) {
+  if (0x7ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xdf1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 2048 )",
                        "index doesn\'t index MAX_PLAYLIST_ENTRIES\n\t%i not in [0, %i)");
   }
-  if ((categories[param_2].flags & 1U) != 0) {
+  if ((categories[category].flags & 1U) != 0) {
     bVar2 = Playlist_GetFiltersForCategory
-                      (param_1,&local_50,(DDLState *)local_90,param_2,&local_res20,
+                      (clientNum,&local_50,(DDLState *)local_90,category,&local_res20,
                        (DDLState *)local_70,&local_98);
     if (bVar2) {
-      bVar1 = categories[param_2].entries[param_3].num;
+      bVar1 = categories[category].entries[index].num;
       if (bVar1 < 0x41) {
-        pDVar4 = (DDLState *)local_90;
+        state = (DDLState *)local_90;
         uVar3 = (ulonglong)bVar1 - 1;
       }
       else {
-        pDVar4 = (DDLState *)local_70;
+        state = (DDLState *)local_70;
         uVar3 = (ulonglong)bVar1 - 0x41;
         local_res20 = local_98;
       }
-      DDL_SetUInt64(pDVar4,&local_50,local_res20 ^ 1L << (uVar3 & 0x3f));
+      DDL_SetUInt64(state,&local_50,local_res20 ^ 1L << (uVar3 & 0x3f));
     }
   }
   return;
@@ -6988,7 +7001,7 @@ void __cdecl Playlist_SetFiltered(LocalClientNum_t param_1,uint param_2,uint par
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Playlist_ClearFilter(LocalClientNum_t param_1,uint param_2,uint param_3)
+void __cdecl Playlist_ClearFilter(LocalClientNum_t clientNum,uint category,uint crc32)
 
 {
   bool bVar1;
@@ -7007,7 +7020,7 @@ void __cdecl Playlist_ClearFilter(LocalClientNum_t param_1,uint param_2,uint par
   local_80._16_16_ = (undefined1  [16])0x0;
   local_60._16_16_ = (undefined1  [16])0x0;
   bVar1 = Playlist_GetFiltersForCategory
-                    (param_1,&local_40,(DDLState *)local_80,param_2,&local_res20,
+                    (clientNum,&local_40,(DDLState *)local_80,category,&local_res20,
                      (DDLState *)local_60,&local_88);
   if (bVar1) {
     if (local_res20 == 0) {
@@ -7018,9 +7031,9 @@ void __cdecl Playlist_ClearFilter(LocalClientNum_t param_1,uint param_2,uint par
     }
   }
   bVar1 = Playlist_GetFiltersCRC32ForCategory
-                    (param_1,&local_40,(DDLState *)local_80,param_2,(uint *)&local_res20);
+                    (clientNum,&local_40,(DDLState *)local_80,category,(uint *)&local_res20);
   if (bVar1) {
-    DDL_SetInt((DDLState *)local_80,&local_40,param_3);
+    DDL_SetInt((DDLState *)local_80,&local_40,crc32);
   }
   return;
 }
@@ -7036,17 +7049,17 @@ void __cdecl Playlist_ClearFilter(LocalClientNum_t param_1,uint param_2,uint par
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Playlist_UpdateFilters(int param_1)
+void __cdecl Playlist_UpdateFilters(int controllerIndex)
 
 {
-  uint uVar1;
+  uint val;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  LocalClientNum_t LVar4;
-  int iVar5;
-  scrContext_t *psVar6;
-  uint uVar7;
-  uint *puVar8;
+  LocalClientNum_t clientNum;
+  int iVar3;
+  scrContext_t *scrContext;
+  uint category;
+  uint *puVar4;
   uint local_res10 [2];
   uint local_res18 [2];
   ulong64 local_res20;
@@ -7057,28 +7070,28 @@ void __cdecl Playlist_UpdateFilters(int param_1)
   DDLContext local_a0;
   DDLContext local_70;
   
-  bVar2 = Live_UserIsGuest(param_1);
-  if (!bVar2) {
-    LVar4 = CL_Mgr_GetClientFromController(param_1);
-    bVar2 = LiveStorage_DoWeHaveStatsForSource(param_1,STATS_ONLINE);
-    if (!bVar2) {
+  bVar1 = Live_UserIsGuest(controllerIndex);
+  if (!bVar1) {
+    clientNum = CL_Mgr_GetClientFromController(controllerIndex);
+    bVar1 = LiveStorage_DoWeHaveStatsForSource(controllerIndex,STATS_ONLINE);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xe4f,
                          ASSERT_TYPE_ASSERT,"",
                          "Trying to update playlist filters without a player stats.");
     }
-    puVar8 = &categories[0].crc32;
-    bVar2 = false;
-    uVar7 = 0;
+    puVar4 = &categories[0].crc32;
+    bVar1 = false;
+    category = 0;
     do {
-      if ((puVar8[-0x24] & 0x1c) != 0) {
+      if ((puVar4[-0x24] & 0x1c) != 0) {
         local_c0[0] = false;
         local_c0._4_4_ = 0;
         local_c0._8_4_ = -1;
         local_c0._16_16_ = (undefined1  [16])0x0;
-        bVar3 = Playlist_GetFiltersCRC32ForCategory
-                          (LVar4,&local_70,(DDLState *)local_c0,uVar7,local_res10);
-        if ((bVar3) && (uVar1 = *puVar8, local_res10[0] != uVar1)) {
+        bVar2 = Playlist_GetFiltersCRC32ForCategory
+                          (clientNum,&local_70,(DDLState *)local_c0,category,local_res10);
+        if ((bVar2) && (val = *puVar4, local_res10[0] != val)) {
           local_100[0] = false;
           local_100._4_4_ = 0;
           local_100._8_4_ = -1;
@@ -7087,10 +7100,10 @@ void __cdecl Playlist_UpdateFilters(int param_1)
           local_e0._4_4_ = 0;
           local_e0._8_4_ = -1;
           local_e0._16_16_ = (undefined1  [16])0x0;
-          bVar2 = Playlist_GetFiltersForCategory
-                            (LVar4,&local_a0,(DDLState *)local_100,uVar7,&local_res20,
+          bVar1 = Playlist_GetFiltersForCategory
+                            (clientNum,&local_a0,(DDLState *)local_100,category,&local_res20,
                              (DDLState *)local_e0,&local_108);
-          if (bVar2) {
+          if (bVar1) {
             if (local_res20 == 0) {
               DDL_SetUInt64((DDLState *)local_100,&local_a0,0xffffffffffffffff);
             }
@@ -7098,31 +7111,32 @@ void __cdecl Playlist_UpdateFilters(int param_1)
               DDL_SetUInt64((DDLState *)local_e0,&local_a0,0xffffffffffffffff);
             }
           }
-          bVar2 = Playlist_GetFiltersCRC32ForCategory
-                            (LVar4,&local_a0,(DDLState *)local_100,uVar7,local_res18);
-          if (bVar2) {
-            DDL_SetInt((DDLState *)local_100,&local_a0,uVar1);
+          bVar1 = Playlist_GetFiltersCRC32ForCategory
+                            (clientNum,&local_a0,(DDLState *)local_100,category,local_res18);
+          if (bVar1) {
+            DDL_SetInt((DDLState *)local_100,&local_a0,val);
           }
-          bVar2 = true;
+          bVar1 = true;
         }
       }
-      uVar7 = uVar7 + 1;
-      puVar8 = puVar8 + 0x102;
-    } while ((int)uVar7 < 0x1a);
-    if (bVar2) {
-      if (s_cmd_textArray + (int)LVar4 == (CmdText *)0x0) {
+      category = category + 1;
+      puVar4 = puVar4 + 0x102;
+    } while ((int)category < 0x1a);
+    if (bVar1) {
+      if (s_cmd_textArray + (int)clientNum == (CmdText *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x149,
                            ASSERT_TYPE_ASSERT,"(cmd_text)","%s");
       }
       Sys_EnterCriticalSection(CRITSECT_CBUF);
-      iVar5 = strlen_noncrt("uploadStats\n");
-      if (s_cmd_textArray[(int)LVar4].cmdsize + iVar5 < s_cmd_textArray[(int)LVar4].maxsize) {
-        memcpy_noncrt(s_cmd_textArray[(int)LVar4].data + s_cmd_textArray[(int)LVar4].cmdsize,
-                      "uploadStats\n",(longlong)(iVar5 + 1));
-        s_cmd_textArray[(int)LVar4].cmdsize = s_cmd_textArray[(int)LVar4].cmdsize + iVar5;
-        psVar6 = ScriptContext_Server();
-        Scr_MonitorCommand(psVar6,"uploadStats\n");
+      iVar3 = strlen_noncrt("uploadStats\n");
+      if (s_cmd_textArray[(int)clientNum].cmdsize + iVar3 < s_cmd_textArray[(int)clientNum].maxsize)
+      {
+        memcpy_noncrt(s_cmd_textArray[(int)clientNum].data + s_cmd_textArray[(int)clientNum].cmdsize
+                      ,"uploadStats\n",(longlong)(iVar3 + 1));
+        s_cmd_textArray[(int)clientNum].cmdsize = s_cmd_textArray[(int)clientNum].cmdsize + iVar3;
+        scrContext = ScriptContext_Server();
+        Scr_MonitorCommand(scrContext,"uploadStats\n");
       }
       else {
         Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
@@ -7143,8 +7157,8 @@ void __cdecl Playlist_UpdateFilters(int param_1)
 
 bool __cdecl
 Playlist_GetFiltersForCategory
-          (LocalClientNum_t param_1,DDLContext *param_2,DDLState *param_3,uint param_4,
-          ulong64 *param_5,DDLState *param_6,ulong64 *param_7)
+          (LocalClientNum_t clientNum,DDLContext *buffer,DDLState *state,uint category,
+          ulong64 *filter_out,DDLState *high_state,ulong64 *high_filter_out)
 
 {
   bool bVar1;
@@ -7164,27 +7178,27 @@ Playlist_GetFiltersForCategory
   local_120._0_8_ = ((ulonglong)local_120._0_8_ >> 8 & 0xffffff) << 8;
   local_120._8_4_ = -1;
   auStack_110 = (undefined1  [16])0x0;
-  if (param_2 == (DDLContext *)0x0) {
+  if (buffer == (DDLContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xe5b,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3 == (DDLState *)0x0) {
+  if (state == (DDLState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xe5c,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_6 == (DDLState *)0x0) {
+  if (high_state == (DDLState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xe5d,
                        ASSERT_TYPE_ASSERT,"(high_state)","%s");
   }
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(clientNum);
   if (-1 < iVar2) {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(param_2,iVar2,STATS_ONLINE,STATSGROUP_COMMON);
+    iVar2 = CL_Mgr_GetControllerFromClient(clientNum);
+    bVar1 = CL_PlayerData_GetDDLBuffer(buffer,iVar2,STATS_ONLINE,STATSGROUP_COMMON);
     if (bVar1) {
-      pDVar3 = DDL_GetRootState(&local_100,param_2->def);
+      pDVar3 = DDL_GetRootState(&local_100,buffer->def);
       local_120[0] = pDVar3->isValid;
       local_120._1_3_ = *(undefined3 *)&pDVar3->field_0x1;
       local_120._4_4_ = pDVar3->offset;
@@ -7194,16 +7208,16 @@ Playlist_GetFiltersForCategory
       auStack_110._8_8_ = pDVar3->ddlDef;
       pcVar4 = va("commonData.filteredPlaylists.%d.filter");
       Com_ParseNavStrings(pcVar4,local_d8,0x10,local_128);
-      bVar1 = DDL_MoveToPath((DDLState *)local_120,param_3,local_128[0],local_d8);
+      bVar1 = DDL_MoveToPath((DDLState *)local_120,state,local_128[0],local_d8);
       if (bVar1) {
-        uVar5 = DDL_GetUInt64(param_3,param_2);
-        *param_5 = uVar5;
+        uVar5 = DDL_GetUInt64(state,buffer);
+        *filter_out = uVar5;
         pcVar4 = va("commonData.filteredPlaylists.%d.localFilter");
         Com_ParseNavStrings(pcVar4,local_d8,0x10,local_128);
-        bVar1 = DDL_MoveToPath((DDLState *)local_120,param_6,local_128[0],local_d8);
+        bVar1 = DDL_MoveToPath((DDLState *)local_120,high_state,local_128[0],local_d8);
         if (bVar1) {
-          uVar5 = DDL_GetUInt64(param_6,param_2);
-          *param_7 = uVar5;
+          uVar5 = DDL_GetUInt64(high_state,buffer);
+          *high_filter_out = uVar5;
           return true;
         }
       }
@@ -7222,7 +7236,7 @@ Playlist_GetFiltersForCategory
 
 bool __cdecl
 Playlist_GetFiltersForCategory
-          (LocalClientNum_t param_1,uint param_2,ulong64 *param_3,ulong64 *param_4)
+          (LocalClientNum_t clientNum,uint category,ulong64 *filter_out,ulong64 *high_filter_out)
 
 {
   bool bVar1;
@@ -7239,8 +7253,8 @@ Playlist_GetFiltersForCategory
   local_78._8_4_ = -1;
   local_78._16_16_ = (undefined1  [16])0x0;
   bVar1 = Playlist_GetFiltersForCategory
-                    (param_1,&local_38,(DDLState *)local_58,param_2,param_3,(DDLState *)local_78,
-                     param_4);
+                    (clientNum,&local_38,(DDLState *)local_58,category,filter_out,
+                     (DDLState *)local_78,high_filter_out);
   return bVar1;
 }
 
@@ -7254,7 +7268,7 @@ Playlist_GetFiltersForCategory
 
 bool __cdecl
 Playlist_GetFiltersCRC32ForCategory
-          (LocalClientNum_t param_1,DDLContext *param_2,DDLState *param_3,uint param_4,uint *param_5
+          (LocalClientNum_t clientNum,DDLContext *buffer,DDLState *state,uint category,uint *crc_out
           )
 
 {
@@ -7266,8 +7280,8 @@ Playlist_GetFiltersCRC32ForCategory
   bool bVar6;
   int iVar7;
   uint uVar8;
-  char *pcVar9;
-  DDLState *pDVar10;
+  char *pStr;
+  DDLState *pDVar9;
   undefined1 auStackY_128 [32];
   int local_f8 [2];
   DDLState local_f0;
@@ -7275,42 +7289,42 @@ Playlist_GetFiltersCRC32ForCategory
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_2 == (DDLContext *)0x0) {
+  if (buffer == (DDLContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xe86,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3 != (DDLState *)0x0) {
-    iVar7 = CL_Mgr_GetControllerFromClient(param_1);
+  if (state != (DDLState *)0x0) {
+    iVar7 = CL_Mgr_GetControllerFromClient(clientNum);
     if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xe8a,
                          ASSERT_TYPE_ASSERT,"(CL_Mgr_GetControllerFromClient( clientNum ) >= 0)",
                          "%s");
     }
-    iVar7 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar6 = CL_PlayerData_GetDDLBuffer(param_2,iVar7,STATS_ONLINE,STATSGROUP_COMMON);
+    iVar7 = CL_Mgr_GetControllerFromClient(clientNum);
+    bVar6 = CL_PlayerData_GetDDLBuffer(buffer,iVar7,STATS_ONLINE,STATSGROUP_COMMON);
     if (bVar6) {
-      pcVar9 = va("commonData.filteredPlaylists.%d.crc32");
-      Com_ParseNavStrings(pcVar9,local_c8,0x10,local_f8);
-      pDVar10 = DDL_GetRootState(&local_f0,param_2->def);
-      uVar3 = *(undefined3 *)&pDVar10->field_0x1;
-      iVar7 = pDVar10->offset;
-      iVar4 = pDVar10->arrayIndex;
-      uVar5 = *(undefined4 *)&pDVar10->field_0xc;
-      pDVar1 = pDVar10->member;
-      pDVar2 = pDVar10->ddlDef;
-      param_3->isValid = pDVar10->isValid;
-      *(undefined3 *)&param_3->field_0x1 = uVar3;
-      param_3->offset = iVar7;
-      param_3->arrayIndex = iVar4;
-      *(undefined4 *)&param_3->field_0xc = uVar5;
-      param_3->member = pDVar1;
-      param_3->ddlDef = pDVar2;
-      bVar6 = DDL_MoveToPath(param_3,param_3,local_f8[0],local_c8);
+      pStr = va("commonData.filteredPlaylists.%d.crc32");
+      Com_ParseNavStrings(pStr,local_c8,0x10,local_f8);
+      pDVar9 = DDL_GetRootState(&local_f0,buffer->def);
+      uVar3 = *(undefined3 *)&pDVar9->field_0x1;
+      iVar7 = pDVar9->offset;
+      iVar4 = pDVar9->arrayIndex;
+      uVar5 = *(undefined4 *)&pDVar9->field_0xc;
+      pDVar1 = pDVar9->member;
+      pDVar2 = pDVar9->ddlDef;
+      state->isValid = pDVar9->isValid;
+      *(undefined3 *)&state->field_0x1 = uVar3;
+      state->offset = iVar7;
+      state->arrayIndex = iVar4;
+      *(undefined4 *)&state->field_0xc = uVar5;
+      state->member = pDVar1;
+      state->ddlDef = pDVar2;
+      bVar6 = DDL_MoveToPath(state,state,local_f8[0],local_c8);
       if (bVar6) {
-        uVar8 = DDL_GetInt(param_3,param_2);
-        *param_5 = uVar8;
+        uVar8 = DDL_GetInt(state,buffer);
+        *crc_out = uVar8;
         return true;
       }
     }
@@ -7328,7 +7342,7 @@ Playlist_GetFiltersCRC32ForCategory
 
 void __cdecl
 Playlist_SetFiltersForCategory
-          (LocalClientNum_t param_1,uint param_2,ulong64 param_3,ulong64 param_4)
+          (LocalClientNum_t clientNum,uint category,ulong64 filters,ulong64 high_filters)
 
 {
   bool bVar1;
@@ -7338,7 +7352,7 @@ Playlist_SetFiltersForCategory
   undefined1 local_58 [32];
   DDLContext local_38;
   
-  if ((param_2 < 0x1a) && ((categories[param_2].flags & 1U) != 0)) {
+  if ((category < 0x1a) && ((categories[category].flags & 1U) != 0)) {
     local_58._8_4_ = -1;
     local_58[0] = false;
     local_58._4_4_ = 0;
@@ -7348,12 +7362,12 @@ Playlist_SetFiltersForCategory
     local_78._16_16_ = (undefined1  [16])0x0;
     local_58._16_16_ = (undefined1  [16])0x0;
     bVar1 = Playlist_GetFiltersForCategory
-                      (param_1,&local_38,(DDLState *)local_78,param_2,&local_80,(DDLState *)local_58
-                       ,&local_88);
+                      (clientNum,&local_38,(DDLState *)local_78,category,&local_80,
+                       (DDLState *)local_58,&local_88);
     if (bVar1) {
       Com_Printf(0x19,"[playlist] Updating filters for category %i from %zu %zu to %zu %zu\n");
-      DDL_SetUInt64((DDLState *)local_78,&local_38,param_3);
-      DDL_SetUInt64((DDLState *)local_58,&local_38,param_4);
+      DDL_SetUInt64((DDLState *)local_78,&local_38,filters);
+      DDL_SetUInt64((DDLState *)local_58,&local_38,high_filters);
     }
   }
   return;
@@ -7369,7 +7383,7 @@ Playlist_SetFiltersForCategory
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Playlist_UpdateFromMatchmaker(int param_1,int param_2,bool param_3)
+void __cdecl Playlist_UpdateFromMatchmaker(int controllerIndex,int playlist,bool isCreating)
 
 {
   ushort uVar1;
@@ -7381,17 +7395,17 @@ void __cdecl Playlist_UpdateFromMatchmaker(int param_1,int param_2,bool param_3)
   int iVar7;
   longlong lVar8;
   
-  lVar8 = (longlong)param_2;
+  lVar8 = (longlong)playlist;
   bVar3 = LiveStorage_DoWeHavePlaylists();
   iVar4 = 0;
   if (bVar3) {
     iVar7 = 0;
-    if (0x80 < param_2) {
+    if (0x80 < playlist) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0x62c,
                          ASSERT_TYPE_ASSERT,"(arrayIdx < 129)","%s");
     }
-    if (0 < param_2) {
+    if (0 < playlist) {
       puVar6 = &playlists[0].numEntries;
       do {
         uVar1 = *puVar6;
@@ -7405,14 +7419,14 @@ void __cdecl Playlist_UpdateFromMatchmaker(int param_1,int param_2,bool param_3)
       } while (lVar8 != 0);
     }
     iVar4 = 0;
-    if (iVar7 <= param_2) {
+    if (iVar7 <= playlist) {
       iVar4 = iVar7;
     }
   }
   Dvar_SetInt_Internal(DVARINT_playlist,iVar4);
-  Dvar_SetInt_Internal(DVARINT_playlistID,param_2);
-  Live_SetPlaylistNum(param_1,iVar4);
-  GamerProfile_SetPlaylistNum(param_1,iVar4);
+  Dvar_SetInt_Internal(DVARINT_playlistID,playlist);
+  Live_SetPlaylistNum(controllerIndex,iVar4);
+  GamerProfile_SetPlaylistNum(controllerIndex,iVar4);
   bVar3 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM);
   if (bVar3) {
     Com_Printf(0x19,
@@ -7420,12 +7434,12 @@ void __cdecl Playlist_UpdateFromMatchmaker(int param_1,int param_2,bool param_3)
               );
     return;
   }
-  if (param_3) {
-    Playlist_RunRules(param_1,0);
-    Party_ChooseNextPlaylist(param_1);
+  if (isCreating) {
+    Playlist_RunRules(controllerIndex,0);
+    Party_ChooseNextPlaylist(controllerIndex);
     pPVar5 = Lobby_GetPartyData();
     iVar4 = Party_GetPlaylistEntry(pPVar5);
-    Playlist_RunRules(param_1,iVar4);
+    Playlist_RunRules(controllerIndex,iVar4);
     pdVar2 = DVARINT_party_maxplayers;
     if (DVARINT_party_maxplayers == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7443,12 +7457,12 @@ void __cdecl Playlist_UpdateFromMatchmaker(int param_1,int param_2,bool param_3)
 
 // 140F6E800  Playlist_IsNew  (qcommon/com_playlists.cpp:3788)
 
-bool __cdecl Playlist_IsNew(int param_1)
+bool __cdecl Playlist_IsNew(int playlistId)
 
 {
   bool bVar1;
   
-  if (0x80 < (uint)param_1) {
+  if (0x80 < (uint)playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xecd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
@@ -7458,7 +7472,7 @@ bool __cdecl Playlist_IsNew(int param_1)
   if (!bVar1) {
     return false;
   }
-  return playlists[param_1].is_new;
+  return playlists[playlistId].is_new;
 }
 
 

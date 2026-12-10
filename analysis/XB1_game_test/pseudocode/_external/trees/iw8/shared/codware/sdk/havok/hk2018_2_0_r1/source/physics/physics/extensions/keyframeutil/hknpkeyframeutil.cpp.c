@@ -9,8 +9,9 @@
 
 void __cdecl
 hknpKeyFrameUtil::calcRequiredVelocity
-          (hknpWorldReader *param_1,hknpBodyId param_2,hkVector4f *param_3,hkQuaternionf *param_4,
-          float param_5,hkVector4f *param_6,hkVector4f *param_7)
+          (hknpWorldReader *world,hknpBodyId bodyId,hkVector4f *targetPosition,
+          hkQuaternionf *targetOrientation,float invDeltaTime,hkVector4f *linearVelocityOut,
+          hkVector4f *angularVelocityOut)
 
 {
   undefined4 uVar1;
@@ -60,13 +61,13 @@ hknpKeyFrameUtil::calcRequiredVelocity
   undefined1 auVar40 [64];
   
   local_88 = __security_cookie ^ (ulonglong)auStack_d8;
-  fVar36 = param_5;
-  fVar37 = param_5;
-  fVar38 = param_5;
-  lVar2 = (**(code **)((longlong)*param_1 + 0x68))
-                    (param_1,CONCAT44(in_register_00000014,param_2.m_serialAndIndex));
+  fVar36 = invDeltaTime;
+  fVar37 = invDeltaTime;
+  fVar38 = invDeltaTime;
+  lVar2 = (**(code **)((longlong)*world + 0x68))
+                    (world,CONCAT44(in_register_00000014,bodyId.m_serialAndIndex));
   pauVar3 = (undefined1 (*) [16])
-            (**(code **)((longlong)*param_1 + 200))(param_1,*(undefined4 *)(lVar2 + 0x40));
+            (**(code **)((longlong)*world + 200))(world,*(undefined4 *)(lVar2 + 0x40));
   auVar18 = *(undefined1 (*) [16])(lVar2 + 0x80);
   auVar8 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
   auVar39._0_12_ = ZEXT812(0);
@@ -76,7 +77,8 @@ hknpKeyFrameUtil::calcRequiredVelocity
   auVar28 = vcmpps_avx(auVar39,auVar18,0);
   auVar28 = vpand_avx(auVar28,auVar8);
   if ((auVar8 & ~auVar28) == (undefined1  [16])0x0) {
-    auVar6 = vsubps_avx((undefined1  [16])param_3->m_quad,*(undefined1 (*) [16])(lVar2 + 0x30));
+    auVar6 = vsubps_avx((undefined1  [16])targetPosition->m_quad,
+                        *(undefined1 (*) [16])(lVar2 + 0x30));
     auVar18 = pauVar3[1];
   }
   else {
@@ -97,7 +99,7 @@ hknpKeyFrameUtil::calcRequiredVelocity
     auVar8._12_4_ = uVar1;
     auVar28 = vunpcklps_avx(auVar28,auVar8);
     auVar6 = vunpcklps_avx(auVar27,auVar27);
-    auVar8 = *(undefined1 (*) [16])(param_4->m_vec).m_quad.m128_f32;
+    auVar8 = *(undefined1 (*) [16])(targetOrientation->m_vec).m_quad.m128_f32;
     auVar12 = vmovlhps_avx(auVar28,auVar6);
     auVar28 = vshufps_avx(auVar8,auVar8,0xff);
     auVar6 = vshufps_avx(auVar8,auVar8,0xc9);
@@ -128,10 +130,10 @@ hknpKeyFrameUtil::calcRequiredVelocity
     fVar11 = auVar20._8_4_ * auVar12._8_4_ + auVar6._8_4_ * auVar8._8_4_ + auVar13._8_4_ * fVar11;
     fVar33 = auVar20._12_4_ * auVar12._12_4_ + auVar6._12_4_ * auVar8._12_4_ +
              auVar13._12_4_ * fVar33;
-    auVar12._0_4_ = fVar5 + fVar5 + (param_3->m_quad).m128_f32[0];
-    auVar12._4_4_ = fVar10 + fVar10 + (param_3->m_quad).m128_f32[1];
-    auVar12._8_4_ = fVar11 + fVar11 + (param_3->m_quad).m128_f32[2];
-    auVar12._12_4_ = fVar33 + fVar33 + (param_3->m_quad).m128_f32[3];
+    auVar12._0_4_ = fVar5 + fVar5 + (targetPosition->m_quad).m128_f32[0];
+    auVar12._4_4_ = fVar10 + fVar10 + (targetPosition->m_quad).m128_f32[1];
+    auVar12._8_4_ = fVar11 + fVar11 + (targetPosition->m_quad).m128_f32[2];
+    auVar12._12_4_ = fVar33 + fVar33 + (targetPosition->m_quad).m128_f32[3];
     auVar6 = vsubps_avx(auVar12,*pauVar3);
     auVar8 = vshufps_avx(auVar28,auVar28,0xc9);
     auVar20._0_4_ = auVar8._0_4_ * auVar18._0_4_;
@@ -159,14 +161,14 @@ hknpKeyFrameUtil::calcRequiredVelocity
     auVar18 = vdpps_avx(auVar28,auVar18,0xff);
     auVar18 = vblendps_avx(auVar13,auVar18,8);
   }
-  auVar7._0_4_ = auVar6._0_4_ * param_5;
+  auVar7._0_4_ = auVar6._0_4_ * invDeltaTime;
   auVar7._4_4_ = auVar6._4_4_ * fVar36;
   auVar7._8_4_ = auVar6._8_4_ * fVar37;
   auVar7._12_4_ = auVar6._12_4_ * fVar38;
   auVar8 = vpslldq_avx(auVar7,4);
   _Var14 = (__m128)vpsrldq_avx(auVar8,4);
-  param_6->m_quad = _Var14;
-  auVar8 = *(undefined1 (*) [16])(param_4->m_vec).m_quad.m128_f32;
+  linearVelocityOut->m_quad = _Var14;
+  auVar8 = *(undefined1 (*) [16])(targetOrientation->m_vec).m_quad.m128_f32;
   auVar28 = vshufps_avx(auVar8,auVar8,0xc9);
   auVar22._0_4_ = auVar28._0_4_ * auVar18._0_4_;
   auVar22._4_4_ = auVar28._4_4_ * auVar18._4_4_;
@@ -177,7 +179,7 @@ hknpKeyFrameUtil::calcRequiredVelocity
   auVar26._4_4_ = auVar28._4_4_ * auVar8._4_4_;
   auVar26._8_4_ = auVar28._8_4_ * auVar8._8_4_;
   auVar26._12_4_ = auVar28._12_4_ * auVar8._12_4_;
-  fVar5 = (param_4->m_vec).m_quad.m128_f32[3];
+  fVar5 = (targetOrientation->m_vec).m_quad.m128_f32[3];
   auVar28 = vsubps_avx(auVar22,auVar26);
   auVar23._0_4_ = fVar5 * auVar18._0_4_;
   auVar23._4_4_ = fVar5 * auVar18._4_4_;
@@ -201,13 +203,13 @@ hknpKeyFrameUtil::calcRequiredVelocity
     auVar9._12_4_ = 0x2e800000;
     auVar8 = vdpps_avx(auVar18,auVar18,0x7f);
     auVar8 = vcmpps_avx(auVar8,auVar9,1);
-    (param_7->m_quad).m128_u32[0] =
-         ~auVar8._0_4_ & ((uint)((param_5 + param_5) * auVar18._0_4_) ^ auVar28._0_4_);
-    (param_7->m_quad).m128_u32[1] =
+    (angularVelocityOut->m_quad).m128_u32[0] =
+         ~auVar8._0_4_ & ((uint)((invDeltaTime + invDeltaTime) * auVar18._0_4_) ^ auVar28._0_4_);
+    (angularVelocityOut->m_quad).m128_u32[1] =
          ~auVar8._4_4_ & ((uint)((fVar36 + fVar36) * auVar18._4_4_) ^ auVar28._4_4_);
-    (param_7->m_quad).m128_u32[2] =
+    (angularVelocityOut->m_quad).m128_u32[2] =
          ~auVar8._8_4_ & ((uint)((fVar37 + fVar37) * auVar18._8_4_) ^ auVar28._8_4_);
-    (param_7->m_quad).m128_u32[3] =
+    (angularVelocityOut->m_quad).m128_u32[3] =
          ~auVar8._12_4_ & ((uint)((fVar38 + fVar38) * auVar18._12_4_) ^ auVar28._12_4_);
   }
   else {
@@ -253,16 +255,16 @@ hknpKeyFrameUtil::calcRequiredVelocity
     fVar5 = (phVar4->m_real).m128_f32[1];
     fVar10 = (phVar4->m_real).m128_f32[2];
     fVar11 = (phVar4->m_real).m128_f32[3];
-    (param_7->m_quad).m128_f32[0] =
+    (angularVelocityOut->m_quad).m128_f32[0] =
          (float)((uint)((float)(~auVar18._0_4_ & (uint)fVar30) * auVar35._0_4_) ^ auVar29._0_4_) *
-         param_5 * (phVar4->m_real).m128_f32[0];
-    (param_7->m_quad).m128_f32[1] =
+         invDeltaTime * (phVar4->m_real).m128_f32[0];
+    (angularVelocityOut->m_quad).m128_f32[1] =
          (float)((uint)((float)(~auVar18._4_4_ & (uint)fVar31) * auVar35._4_4_) ^ auVar29._4_4_) *
          fVar36 * fVar5;
-    (param_7->m_quad).m128_f32[2] =
+    (angularVelocityOut->m_quad).m128_f32[2] =
          (float)((uint)((float)(~auVar18._8_4_ & (uint)fVar32) * auVar35._8_4_) ^ auVar29._8_4_) *
          fVar37 * fVar10;
-    (param_7->m_quad).m128_f32[3] =
+    (angularVelocityOut->m_quad).m128_f32[3] =
          (float)((uint)((float)(~auVar18._12_4_ & (uint)fVar33) * auVar35._12_4_) ^ auVar29._12_4_)
          * fVar38 * fVar11;
   }
@@ -300,9 +302,9 @@ hknpKeyFrameUtil::AccelerationInfo::AccelerationInfo(AccelerationInfo *this)
 
 bool __cdecl
 hknpKeyFrameUtil::calcSoftKeyFrame
-          (hknpWorldReader *param_1,hknpBodyId param_2,hkVector4f *param_3,hkQuaternionf *param_4,
-          AccelerationInfo *param_5,float param_6,hkVector4f *param_7,hkVector4f *param_8,
-          hkTransformf *param_9)
+          (hknpWorldReader *world,hknpBodyId bodyId,hkVector4f *targetPosition,
+          hkQuaternionf *targetOrientation,AccelerationInfo *accelInfo,float deltaTime,
+          hkVector4f *newLinearVelocity,hkVector4f *newAngularVelocity,hkTransformf *newTransform)
 
 {
   undefined1 auVar1 [16];
@@ -366,13 +368,13 @@ hknpKeyFrameUtil::calcSoftKeyFrame
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStack_198;
-  auVar44 = ZEXT1664(CONCAT412(param_6,CONCAT48(param_6,CONCAT44(param_6,param_6))));
-  local_178 = param_8;
-  local_168.m128_u64[0] = (ulong64)param_7;
+  auVar44 = ZEXT1664(CONCAT412(deltaTime,CONCAT48(deltaTime,CONCAT44(deltaTime,deltaTime))));
+  local_178 = newAngularVelocity;
+  local_168.m128_u64[0] = (ulong64)newLinearVelocity;
   puVar8 = (undefined8 *)
-           (**(code **)((longlong)*param_1 + 0x68))
-                     (param_1,CONCAT44(in_register_00000014,param_2.m_serialAndIndex));
-  this = (hknpMotion *)(**(code **)((longlong)*param_1 + 200))(param_1,*(undefined4 *)(puVar8 + 8));
+           (**(code **)((longlong)*world + 0x68))
+                     (world,CONCAT44(in_register_00000014,bodyId.m_serialAndIndex));
+  this = (hknpMotion *)(**(code **)((longlong)*world + 200))(world,*(undefined4 *)(puVar8 + 8));
   local_118._0_8_ = *puVar8;
   local_118._8_8_ = puVar8[1];
   local_118._16_8_ = puVar8[2];
@@ -380,7 +382,7 @@ hknpKeyFrameUtil::calcSoftKeyFrame
   unique0x0000d700 = *(undefined1 (*) [32])(puVar8 + 4);
   auVar45 = ZEXT1664(local_118._48_16_);
   hkQuaternionf::set((hkQuaternionf *)&local_128,(hkRotationImpl<float> *)local_118);
-  auVar1 = *(undefined1 (*) [16])(param_4->m_vec).m_quad.m128_f32;
+  auVar1 = *(undefined1 (*) [16])(targetOrientation->m_vec).m_quad.m128_f32;
   auVar16 = vrcpps_avx(auVar44._0_16_);
   auVar27._0_4_ = auVar44._0_4_ * auVar16._0_4_;
   auVar27._4_4_ = auVar44._4_4_ * auVar16._4_4_;
@@ -392,7 +394,7 @@ hknpKeyFrameUtil::calcSoftKeyFrame
   fVar38 = auVar27._8_4_ * auVar16._8_4_;
   fVar39 = auVar27._12_4_ * auVar16._12_4_;
   auVar11 = auVar45._0_16_;
-  auVar19 = vsubps_avx((undefined1  [16])param_3->m_quad,auVar11);
+  auVar19 = vsubps_avx((undefined1  [16])targetPosition->m_quad,auVar11);
   auVar30 = ZEXT1664(auVar19);
   auVar16 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar26._0_4_ = auVar16._0_4_ * local_128.m128_f32[0];
@@ -404,7 +406,7 @@ hknpKeyFrameUtil::calcSoftKeyFrame
   auVar24._4_4_ = auVar16._4_4_ * auVar1._4_4_;
   auVar24._8_4_ = auVar16._8_4_ * auVar1._8_4_;
   auVar24._12_4_ = auVar16._12_4_ * auVar1._12_4_;
-  fVar40 = (param_4->m_vec).m_quad.m128_f32[3];
+  fVar40 = (targetOrientation->m_vec).m_quad.m128_f32[3];
   auVar16 = vsubps_avx(auVar26,auVar24);
   auVar17._0_4_ = fVar40 * local_128.m128_f32[0];
   auVar17._4_4_ = fVar40 * local_128.m128_f32[1];
@@ -487,21 +489,21 @@ hknpKeyFrameUtil::calcSoftKeyFrame
   }
   auVar30 = ZEXT1664(auVar35);
   auVar1 = vdpps_avx(auVar19,auVar19,0x7f);
-  if (param_5->m_maxAllowedDistance * param_5->m_maxAllowedDistance < auVar1._0_4_) {
-    (param_5->m_linearPositionGain).m_quad.m128_u64[0] = 0x3f8000003f800000;
-    (param_5->m_linearPositionGain).m_quad.m128_u64[1] = 0x3f8000003f800000;
+  if (accelInfo->m_maxAllowedDistance * accelInfo->m_maxAllowedDistance < auVar1._0_4_) {
+    (accelInfo->m_linearPositionGain).m_quad.m128_u64[0] = 0x3f8000003f800000;
+    (accelInfo->m_linearPositionGain).m_quad.m128_u64[1] = 0x3f8000003f800000;
   }
-  uVar5 = (param_5->m_defaultLinearVelocity).m_quad.m128_u64[1];
+  uVar5 = (accelInfo->m_defaultLinearVelocity).m_quad.m128_u64[1];
   (((hkVector4f *)uVar7)->m_quad).m128_u64[0] =
-       (param_5->m_defaultLinearVelocity).m_quad.m128_u64[0];
+       (accelInfo->m_defaultLinearVelocity).m_quad.m128_u64[0];
   (((hkVector4f *)uVar7)->m_quad).m128_u64[1] = uVar5;
-  uVar5 = (param_5->m_defaultAngularVelocity).m_quad.m128_u64[1];
-  (local_178->m_quad).m128_u64[0] = (param_5->m_defaultAngularVelocity).m_quad.m128_u64[0];
+  uVar5 = (accelInfo->m_defaultAngularVelocity).m_quad.m128_u64[1];
+  (local_178->m_quad).m128_u64[0] = (accelInfo->m_defaultAngularVelocity).m_quad.m128_u64[0];
   (local_178->m_quad).m128_u64[1] = uVar5;
-  _Var2 = (param_5->m_linearPositionGain).m_quad;
+  _Var2 = (accelInfo->m_linearPositionGain).m_quad;
   auVar1 = vdpps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x7f);
   bVar3 = 0.0 < auVar1._0_4_;
-  if ((param_5->m_angularPositionGain <= 0.0) ||
+  if ((accelInfo->m_angularPositionGain <= 0.0) ||
      (auVar1 = vdpps_avx((undefined1  [16])local_148,(undefined1  [16])local_148,0x7f),
      auVar1._0_4_ <= (float)g_vectorfConstants[0x27]._0_4_)) {
     bVar4 = false;
@@ -512,28 +514,28 @@ hknpKeyFrameUtil::calcSoftKeyFrame
   bVar10 = false;
   local_168.m128_u64[0] = uVar7;
   if ((bVar3) || (bVar4)) {
-    *(undefined8 *)&param_9->m_rotation = local_118._0_8_;
-    *(undefined8 *)&(param_9->m_rotation).field_0x8 = local_118._8_8_;
-    *(undefined8 *)&(param_9->m_rotation).field_0x10 = local_118._16_8_;
-    *(undefined8 *)&(param_9->m_rotation).field_0x18 = local_118._24_8_;
-    *(undefined8 *)&(param_9->m_rotation).field_0x20 = local_118._32_8_;
-    *(undefined8 *)&(param_9->m_rotation).field_0x28 = local_118._40_8_;
-    (param_9->m_translation).m_quad.m128_u64[0] = uStack_e8;
-    (param_9->m_translation).m_quad.m128_u64[1] = uStack_e0;
+    *(undefined8 *)&newTransform->m_rotation = local_118._0_8_;
+    *(undefined8 *)&(newTransform->m_rotation).field_0x8 = local_118._8_8_;
+    *(undefined8 *)&(newTransform->m_rotation).field_0x10 = local_118._16_8_;
+    *(undefined8 *)&(newTransform->m_rotation).field_0x18 = local_118._24_8_;
+    *(undefined8 *)&(newTransform->m_rotation).field_0x20 = local_118._32_8_;
+    *(undefined8 *)&(newTransform->m_rotation).field_0x28 = local_118._40_8_;
+    (newTransform->m_translation).m_quad.m128_u64[0] = uStack_e8;
+    (newTransform->m_translation).m_quad.m128_u64[1] = uStack_e0;
     if (bVar3) {
-      auVar15._0_4_ = auVar19._0_4_ * (param_5->m_linearPositionGain).m_quad.m128_f32[0];
-      auVar15._4_4_ = auVar19._4_4_ * (param_5->m_linearPositionGain).m_quad.m128_f32[1];
-      auVar15._8_4_ = auVar19._8_4_ * (param_5->m_linearPositionGain).m_quad.m128_f32[2];
-      auVar15._12_4_ = auVar19._12_4_ * (param_5->m_linearPositionGain).m_quad.m128_f32[3];
+      auVar15._0_4_ = auVar19._0_4_ * (accelInfo->m_linearPositionGain).m_quad.m128_f32[0];
+      auVar15._4_4_ = auVar19._4_4_ * (accelInfo->m_linearPositionGain).m_quad.m128_f32[1];
+      auVar15._8_4_ = auVar19._8_4_ * (accelInfo->m_linearPositionGain).m_quad.m128_f32[2];
+      auVar15._12_4_ = auVar19._12_4_ * (accelInfo->m_linearPositionGain).m_quad.m128_f32[3];
       auVar1 = vsubps_avx(auVar19,auVar15);
       fVar40 = auVar1._0_4_ * fVar36;
       fVar41 = auVar1._4_4_ * fVar37;
       fVar42 = auVar1._8_4_ * fVar38;
       fVar43 = auVar1._12_4_ * fVar39;
-      (param_9->m_translation).m_quad.m128_f32[0] = auVar15._0_4_ + auVar11._0_4_;
-      (param_9->m_translation).m_quad.m128_f32[1] = auVar15._4_4_ + auVar11._4_4_;
-      (param_9->m_translation).m_quad.m128_f32[2] = auVar15._8_4_ + auVar11._8_4_;
-      (param_9->m_translation).m_quad.m128_f32[3] = auVar15._12_4_ + auVar11._12_4_;
+      (newTransform->m_translation).m_quad.m128_f32[0] = auVar15._0_4_ + auVar11._0_4_;
+      (newTransform->m_translation).m_quad.m128_f32[1] = auVar15._4_4_ + auVar11._4_4_;
+      (newTransform->m_translation).m_quad.m128_f32[2] = auVar15._8_4_ + auVar11._8_4_;
+      (newTransform->m_translation).m_quad.m128_f32[3] = auVar15._12_4_ + auVar11._12_4_;
     }
     if (bVar4) {
       auVar27 = vdpps_avx((undefined1  [16])local_148,(undefined1  [16])local_148,0x7f);
@@ -565,7 +567,7 @@ hknpKeyFrameUtil::calcSoftKeyFrame
            (uint)((float)(~auVar1._12_4_ & (uint)(auVar16._12_4_ * fVar34 * (float)0x3f000000)) *
                  local_148.m128_f32[3]) ^ auVar27._12_4_;
       hkQuaternionf::getAngleSr((hkQuaternionf *)&local_148,(hkSimdFloat32 *)&local_168);
-      fVar31 = param_5->m_angularPositionGain;
+      fVar31 = accelInfo->m_angularPositionGain;
       local_168.m128_f32[0] = fVar31 * local_168.m128_f32[0];
       local_168.m128_f32[1] = fVar31 * local_168.m128_f32[1];
       local_168.m128_f32[2] = fVar31 * local_168.m128_f32[2];
@@ -605,7 +607,7 @@ hknpKeyFrameUtil::calcSoftKeyFrame
            auVar16._12_4_ + local_128.m128_f32[3] * auVar27._12_4_ +
            local_138.m128_f32[3] * auVar19._12_4_;
       local_138 = (__m128)vblendps_avx(auVar21,auVar1,8);
-      hkRotationImpl<float>::set(&param_9->m_rotation,(hkQuaternionf *)&local_138);
+      hkRotationImpl<float>::set(&newTransform->m_rotation,(hkQuaternionf *)&local_138);
       p_Var9 = &hkQuaternionf::getAngleSr((hkQuaternionf *)&local_148,&local_d8)->m_real;
       auVar1._8_4_ = local_168.m128_i32[2];
       auVar1._0_8_ = local_168.m128_u64[0];
@@ -618,9 +620,9 @@ hknpKeyFrameUtil::calcSoftKeyFrame
     }
     bVar10 = true;
   }
-  _Var2 = (param_5->m_linearVelocityGain).m_quad;
+  _Var2 = (accelInfo->m_linearVelocityGain).m_quad;
   auVar1 = vdpps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x7f);
-  _Var2 = (param_5->m_angularVelocityGain).m_quad;
+  _Var2 = (accelInfo->m_angularVelocityGain).m_quad;
   fVar36 = auVar30._0_4_;
   auVar16 = vdpps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x7f);
   bVar3 = fVar36 < auVar1._0_4_;
@@ -629,11 +631,11 @@ hknpKeyFrameUtil::calcSoftKeyFrame
     auVar45 = ZEXT1664((undefined1  [16])(this->m_linearVelocityAndSpeedLimit).m_quad);
     hknpMotion::getAngularVelocity(this,(hkVector4f *)&local_158);
     if (bVar3) {
-      auVar12._0_4_ = fVar40 * (param_5->m_linearVelocityGain).m_quad.m128_f32[0];
-      auVar12._4_4_ = fVar41 * (param_5->m_linearVelocityGain).m_quad.m128_f32[1];
-      auVar12._8_4_ = fVar42 * (param_5->m_linearVelocityGain).m_quad.m128_f32[2];
-      auVar12._12_4_ = fVar43 * (param_5->m_linearVelocityGain).m_quad.m128_f32[3];
-      fVar40 = param_5->m_maxLinearAcceleration;
+      auVar12._0_4_ = fVar40 * (accelInfo->m_linearVelocityGain).m_quad.m128_f32[0];
+      auVar12._4_4_ = fVar41 * (accelInfo->m_linearVelocityGain).m_quad.m128_f32[1];
+      auVar12._8_4_ = fVar42 * (accelInfo->m_linearVelocityGain).m_quad.m128_f32[2];
+      auVar12._12_4_ = fVar43 * (accelInfo->m_linearVelocityGain).m_quad.m128_f32[3];
+      fVar40 = accelInfo->m_maxLinearAcceleration;
       auVar16 = vsubps_avx(auVar12,auVar45._0_16_);
       fVar41 = fVar40 * auVar44._0_4_;
       auVar1 = vdpps_avx(auVar16,auVar16,0x7f);
@@ -669,15 +671,15 @@ hknpKeyFrameUtil::calcSoftKeyFrame
       (((hkVector4f *)uVar7)->m_quad).m128_f32[3] = auVar28._12_4_ + auVar45._12_4_;
     }
     if (bVar4) {
-      auVar13._0_4_ = fVar31 * (param_5->m_angularVelocityGain).m_quad.m128_f32[0];
-      auVar13._4_4_ = fVar32 * (param_5->m_angularVelocityGain).m_quad.m128_f32[1];
-      auVar13._8_4_ = fVar33 * (param_5->m_angularVelocityGain).m_quad.m128_f32[2];
-      auVar13._12_4_ = fVar34 * (param_5->m_angularVelocityGain).m_quad.m128_f32[3];
+      auVar13._0_4_ = fVar31 * (accelInfo->m_angularVelocityGain).m_quad.m128_f32[0];
+      auVar13._4_4_ = fVar32 * (accelInfo->m_angularVelocityGain).m_quad.m128_f32[1];
+      auVar13._8_4_ = fVar33 * (accelInfo->m_angularVelocityGain).m_quad.m128_f32[2];
+      auVar13._12_4_ = fVar34 * (accelInfo->m_angularVelocityGain).m_quad.m128_f32[3];
       auVar6._4_4_ = local_158.m128_i32[1];
       auVar6._0_4_ = local_158.m128_i32[0];
       auVar6._8_4_ = local_158.m128_i32[2];
       auVar6._12_4_ = local_158.m128_i32[3];
-      fVar40 = param_5->m_maxAngularAcceleration;
+      fVar40 = accelInfo->m_maxAngularAcceleration;
       auVar16 = vsubps_avx(auVar13,auVar6);
       fVar41 = fVar40 * auVar44._0_4_;
       auVar1 = vdpps_avx(auVar16,auVar16,0x7f);
@@ -724,8 +726,9 @@ hknpKeyFrameUtil::calcSoftKeyFrame
 
 void __cdecl
 hknpKeyFrameUtil::applySoftKeyFrame
-          (hknpWorldReader *param_1,hknpWorldWriter *param_2,hknpBodyId param_3,hkVector4f *param_4,
-          hkQuaternionf *param_5,AccelerationInfo *param_6,float param_7)
+          (hknpWorldReader *world,hknpWorldWriter *worldWriter,hknpBodyId bodyId,
+          hkVector4f *targetPosition,hkQuaternionf *targetOrientation,AccelerationInfo *accelInfo,
+          float deltaTime)
 
 {
   bool bVar1;
@@ -736,12 +739,13 @@ hknpKeyFrameUtil::applySoftKeyFrame
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  bVar1 = calcSoftKeyFrame(param_1,param_3,param_4,param_5,param_6,param_7,&local_68,&local_78,
-                           &local_58);
+  bVar1 = calcSoftKeyFrame(world,bodyId,targetPosition,targetOrientation,accelInfo,deltaTime,
+                           &local_68,&local_78,&local_58);
   if (bVar1) {
-    (**(code **)((longlong)*param_2 + 0x80))(param_2,param_3.m_serialAndIndex,&local_58,0);
+    (**(code **)((longlong)*worldWriter + 0x80))(worldWriter,bodyId.m_serialAndIndex,&local_58,0);
   }
-  (**(code **)((longlong)*param_2 + 0x98))(param_2,param_3.m_serialAndIndex,&local_68,&local_78);
+  (**(code **)((longlong)*worldWriter + 0x98))
+            (worldWriter,bodyId.m_serialAndIndex,&local_68,&local_78);
   return;
 }
 

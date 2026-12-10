@@ -2,7 +2,7 @@
 
 // 142B826C0  find  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:12)
 
-int __thiscall hkStringView::find(hkStringView *this,char param_1)
+int __thiscall hkStringView::find(hkStringView *this,char needle)
 
 {
   char *pcVar1;
@@ -12,7 +12,7 @@ int __thiscall hkStringView::find(hkStringView *this,char param_1)
     if (pcVar1 == this->m_end) {
       return -1;
     }
-    if (*pcVar1 == param_1) break;
+    if (*pcVar1 == needle) break;
     pcVar1 = pcVar1 + 1;
   }
   return (int)pcVar1 - *(int *)&this->m_begin;
@@ -21,7 +21,7 @@ int __thiscall hkStringView::find(hkStringView *this,char param_1)
 
 // 142B82700  find  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:25)
 
-int __thiscall hkStringView::find(hkStringView *this,char *param_1)
+int __thiscall hkStringView::find(hkStringView *this,char *needles)
 
 {
   char cVar1;
@@ -31,9 +31,9 @@ int __thiscall hkStringView::find(hkStringView *this,char *param_1)
   pcVar3 = this->m_begin;
   if (pcVar3 != this->m_end) {
     do {
-      if (*param_1 != '\0') {
-        pcVar2 = param_1;
-        cVar1 = *param_1;
+      if (*needles != '\0') {
+        pcVar2 = needles;
+        cVar1 = *needles;
         do {
           if (*pcVar3 == cVar1) {
             return (int)pcVar3 - *(int *)&this->m_begin;
@@ -51,7 +51,7 @@ int __thiscall hkStringView::find(hkStringView *this,char *param_1)
 
 // 142B82770  rfind  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:41)
 
-int __thiscall hkStringView::rfind(hkStringView *this,char param_1)
+int __thiscall hkStringView::rfind(hkStringView *this,char needle)
 
 {
   char *pcVar1;
@@ -62,14 +62,14 @@ int __thiscall hkStringView::rfind(hkStringView *this,char param_1)
     if (pcVar1 == this->m_begin + -1) {
       return -1;
     }
-  } while (*pcVar1 != param_1);
+  } while (*pcVar1 != needle);
   return (int)pcVar1 - *(int *)&this->m_begin;
 }
 
 
 // 142B827A0  rfind  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:54)
 
-int __thiscall hkStringView::rfind(hkStringView *this,char *param_1)
+int __thiscall hkStringView::rfind(hkStringView *this,char *needles)
 
 {
   char cVar1;
@@ -79,9 +79,9 @@ int __thiscall hkStringView::rfind(hkStringView *this,char *param_1)
   pcVar3 = this->m_end + -1;
   if (pcVar3 != this->m_begin + -1) {
     do {
-      if (*param_1 != '\0') {
-        pcVar2 = param_1;
-        cVar1 = *param_1;
+      if (*needles != '\0') {
+        pcVar2 = needles;
+        cVar1 = *needles;
         do {
           if (*pcVar3 == cVar1) {
             return (int)pcVar3 - *(int *)&this->m_begin;
@@ -99,17 +99,17 @@ int __thiscall hkStringView::rfind(hkStringView *this,char *param_1)
 
 // 142B822B0  compare  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:70)
 
-int __thiscall hkStringView::compare(hkStringView *this,char *param_1)
+int __thiscall hkStringView::compare(hkStringView *this,char *s)
 
 {
   int iVar1;
   hkStringView local_18;
   
   local_18.m_end = (char *)0x0;
-  local_18.m_begin = param_1;
-  if (param_1 != (char *)0x0) {
-    iVar1 = hkString::strLen(param_1);
-    local_18.m_end = param_1 + iVar1;
+  local_18.m_begin = s;
+  if (s != (char *)0x0) {
+    iVar1 = hkString::strLen(s);
+    local_18.m_end = s + iVar1;
   }
   iVar1 = compare(this,&local_18);
   return iVar1;
@@ -118,7 +118,7 @@ int __thiscall hkStringView::compare(hkStringView *this,char *param_1)
 
 // 142B821F0  compare  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:76)
 
-int __thiscall hkStringView::compare(hkStringView *this,hkStringView *param_1)
+int __thiscall hkStringView::compare(hkStringView *this,hkStringView *s1)
 
 {
   char *pcVar1;
@@ -129,10 +129,10 @@ int __thiscall hkStringView::compare(hkStringView *this,hkStringView *param_1)
   uint uVar6;
   
   pcVar1 = this->m_begin;
-  pcVar2 = param_1->m_begin;
+  pcVar2 = s1->m_begin;
   if (pcVar1 != pcVar2) {
     uVar5 = *(int *)&this->m_end - (int)pcVar1;
-    uVar6 = *(int *)&param_1->m_end - (int)pcVar2;
+    uVar6 = *(int *)&s1->m_end - (int)pcVar2;
     auVar3 = vpminsd_avx(ZEXT416(uVar5),ZEXT416(uVar6));
     iVar4 = hkMemUtil::memCmp(pcVar1,pcVar2,(longlong)auVar3._0_4_);
     if (iVar4 == 0) {
@@ -147,7 +147,7 @@ int __thiscall hkStringView::compare(hkStringView *this,hkStringView *param_1)
     return iVar4;
   }
   pcVar1 = this->m_end;
-  pcVar2 = param_1->m_end;
+  pcVar2 = s1->m_end;
   if (pcVar1 == pcVar2) {
     return 0;
   }
@@ -173,29 +173,29 @@ hkStringView * __thiscall hkReflect::Var::dynCast<hkStringView>(Var *this)
 
 // 142B82110  upCast<hkStringView,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-hkStringView * __cdecl hkReflect::upCast<hkStringView,void>(void *param_1,Type *param_2)
+hkStringView * __cdecl hkReflect::upCast<hkStringView,void>(void *object,Type *srcType)
 
 {
   hkStringView *phVar1;
   
-  phVar1 = upCast<void>(param_1,param_2,(Type *)&hkStringView::typeData);
+  phVar1 = upCast<void>(object,srcType,(Type *)&hkStringView::typeData);
   return phVar1;
 }
 
 
 // 142B82420  compareLower  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:104)
 
-int __thiscall hkStringView::compareLower(hkStringView *this,char *param_1)
+int __thiscall hkStringView::compareLower(hkStringView *this,char *s)
 
 {
   int iVar1;
   hkStringView local_18;
   
   local_18.m_end = (char *)0x0;
-  local_18.m_begin = param_1;
-  if (param_1 != (char *)0x0) {
-    iVar1 = hkString::strLen(param_1);
-    local_18.m_end = param_1 + iVar1;
+  local_18.m_begin = s;
+  if (s != (char *)0x0) {
+    iVar1 = hkString::strLen(s);
+    local_18.m_end = s + iVar1;
   }
   iVar1 = compareLower(this,&local_18);
   return iVar1;
@@ -216,14 +216,14 @@ hkStringView * __thiscall hkReflect::Var::upCast<hkStringView>(Var *this)
 
 // 142B82820  s_toLower  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:110)
 
-uchar __cdecl s_toLower(uchar param_1)
+uchar __cdecl s_toLower(uchar c)
 
 {
   uchar uVar1;
   
-  uVar1 = param_1 + ' ';
-  if (0x19 < (byte)(param_1 + 0xbf)) {
-    uVar1 = param_1;
+  uVar1 = c + ' ';
+  if (0x19 < (byte)(c + 0xbf)) {
+    uVar1 = c;
   }
   return uVar1;
 }
@@ -231,7 +231,7 @@ uchar __cdecl s_toLower(uchar param_1)
 
 // 142B82320  compareLower  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:117)
 
-int __thiscall hkStringView::compareLower(hkStringView *this,hkStringView *param_1)
+int __thiscall hkStringView::compareLower(hkStringView *this,hkStringView *s1)
 
 {
   undefined1 auVar1 [16];
@@ -245,8 +245,8 @@ int __thiscall hkStringView::compareLower(hkStringView *this,hkStringView *param
   longlong lVar9;
   
   uVar7 = *(int *)&this->m_end - *(int *)&this->m_begin;
-  uVar6 = *(int *)&param_1->m_end - *(int *)&param_1->m_begin;
-  puVar5 = (uchar *)param_1->m_begin;
+  uVar6 = *(int *)&s1->m_end - *(int *)&s1->m_begin;
+  puVar5 = (uchar *)s1->m_begin;
   auVar1 = vpminsd_avx(ZEXT416(uVar7),ZEXT416(uVar6));
   if (0 < auVar1._0_4_) {
     lVar9 = (longlong)this->m_begin - (longlong)puVar5;
@@ -276,7 +276,7 @@ int __thiscall hkStringView::compareLower(hkStringView *this,hkStringView *param
 
 // 142B82180  beginsWith  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:142)
 
-bool __thiscall hkStringView::beginsWith(hkStringView *this,char *param_1)
+bool __thiscall hkStringView::beginsWith(hkStringView *this,char *s)
 
 {
   bool bVar1;
@@ -284,10 +284,10 @@ bool __thiscall hkStringView::beginsWith(hkStringView *this,char *param_1)
   hkStringView local_18;
   
   local_18.m_end = (char *)0x0;
-  local_18.m_begin = param_1;
-  if (param_1 != (char *)0x0) {
-    iVar2 = hkString::strLen(param_1);
-    local_18.m_end = param_1 + iVar2;
+  local_18.m_begin = s;
+  if (s != (char *)0x0) {
+    iVar2 = hkString::strLen(s);
+    local_18.m_end = s + iVar2;
   }
   bVar1 = beginsWith(this,&local_18);
   return bVar1;
@@ -296,26 +296,26 @@ bool __thiscall hkStringView::beginsWith(hkStringView *this,char *param_1)
 
 // 142B82120  beginsWith  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:148)
 
-bool __thiscall hkStringView::beginsWith(hkStringView *this,hkStringView *param_1)
+bool __thiscall hkStringView::beginsWith(hkStringView *this,hkStringView *s)
 
 {
   int iVar1;
   hkStringView local_18;
   
-  iVar1 = *(int *)&param_1->m_end - *(int *)&param_1->m_begin;
+  iVar1 = *(int *)&s->m_end - *(int *)&s->m_begin;
   if (*(int *)&this->m_end - *(int *)&this->m_begin < iVar1) {
     return false;
   }
   local_18.m_begin = this->m_begin;
   local_18.m_end = local_18.m_begin + iVar1;
-  iVar1 = compare(param_1,&local_18);
+  iVar1 = compare(s,&local_18);
   return iVar1 == 0;
 }
 
 
 // 142B82640  endsWith  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:158)
 
-bool __thiscall hkStringView::endsWith(hkStringView *this,char *param_1)
+bool __thiscall hkStringView::endsWith(hkStringView *this,char *s)
 
 {
   bool bVar1;
@@ -323,10 +323,10 @@ bool __thiscall hkStringView::endsWith(hkStringView *this,char *param_1)
   hkStringView local_18;
   
   local_18.m_end = (char *)0x0;
-  local_18.m_begin = param_1;
-  if (param_1 != (char *)0x0) {
-    iVar2 = hkString::strLen(param_1);
-    local_18.m_end = param_1 + iVar2;
+  local_18.m_begin = s;
+  if (s != (char *)0x0) {
+    iVar2 = hkString::strLen(s);
+    local_18.m_end = s + iVar2;
   }
   bVar1 = endsWith(this,&local_18);
   return bVar1;
@@ -335,49 +335,49 @@ bool __thiscall hkStringView::endsWith(hkStringView *this,char *param_1)
 
 // 142B825E0  endsWith  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:164)
 
-bool __thiscall hkStringView::endsWith(hkStringView *this,hkStringView *param_1)
+bool __thiscall hkStringView::endsWith(hkStringView *this,hkStringView *s)
 
 {
   int iVar1;
   hkStringView local_18;
   
-  iVar1 = *(int *)&param_1->m_end - *(int *)&param_1->m_begin;
+  iVar1 = *(int *)&s->m_end - *(int *)&s->m_begin;
   if (*(int *)&this->m_end - *(int *)&this->m_begin < iVar1) {
     return false;
   }
   local_18.m_end = this->m_end;
   local_18.m_begin = local_18.m_end + -(longlong)iVar1;
-  iVar1 = compare(param_1,&local_18);
+  iVar1 = compare(s,&local_18);
   return iVar1 == 0;
 }
 
 
 // 142B82490  copy  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:174)
 
-hkResult __thiscall hkStringView::copy(hkStringView *this,char *param_1,int param_2,int param_3)
+hkResult __thiscall hkStringView::copy(hkStringView *this,char *dst,int dstBytes,int n)
 
 {
   undefined4 uVar1;
+  int n_00;
   int iVar2;
-  int iVar3;
   undefined4 in_register_00000084;
   int in_stack_00000028;
   
-  iVar3 = *(int *)&this->m_end - *(int *)&this->m_begin;
+  iVar2 = *(int *)&this->m_end - *(int *)&this->m_begin;
   if (0 < in_stack_00000028) {
-    iVar2 = in_stack_00000028 + -1;
-    if (iVar3 < in_stack_00000028) {
-      iVar2 = iVar3;
+    n_00 = in_stack_00000028 + -1;
+    if (iVar2 < in_stack_00000028) {
+      n_00 = iVar2;
     }
-    hkString::strNcpy((char *)CONCAT44(in_register_00000084,param_2),param_3,this->m_begin,iVar2);
-    ((char *)CONCAT44(in_register_00000084,param_2))[iVar2] = '\0';
+    hkString::strNcpy((char *)CONCAT44(in_register_00000084,dstBytes),n,this->m_begin,n_00);
+    ((char *)CONCAT44(in_register_00000084,dstBytes))[n_00] = '\0';
   }
   uVar1 = 0;
-  if (in_stack_00000028 <= iVar3) {
+  if (in_stack_00000028 <= iVar2) {
     uVar1 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar1;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)dst = uVar1;
+  return (hkResult)(int)dst;
 }
 
 
@@ -386,42 +386,42 @@ hkResult __thiscall hkStringView::copy(hkStringView *this,char *param_1,int para
 char * __thiscall hkStringView::dup(hkStringView *this)
 
 {
-  hkMemoryAllocator *phVar1;
-  char *pcVar2;
+  hkMemoryAllocator *alloc;
+  char *pcVar1;
   
-  phVar1 = hkMemHeapAllocator();
-  pcVar2 = dup(this,phVar1);
-  return pcVar2;
+  alloc = hkMemHeapAllocator();
+  pcVar1 = dup(this,alloc);
+  return pcVar1;
 }
 
 
 // 142B82530  dup  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:191)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 
-char * __thiscall hkStringView::dup(hkStringView *this,hkMemoryAllocator *param_1)
+char * __thiscall hkStringView::dup(hkStringView *this,hkMemoryAllocator *alloc)
 
 {
-  char *pcVar1;
-  int iVar2;
+  char *dst;
+  int n;
   
   TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  pcVar1 = hkMemoryRouter::easyAlloc(param_1,(*(int *)&this->m_end - *(int *)&this->m_begin) + 1);
-  iVar2 = *(int *)&this->m_end - *(int *)&this->m_begin;
-  hkString::strNcpy(pcVar1,iVar2 + 1,this->m_begin,iVar2);
-  pcVar1[*(int *)&this->m_end - *(int *)&this->m_begin] = '\0';
-  return pcVar1;
+  dst = hkMemoryRouter::easyAlloc(alloc,(*(int *)&this->m_end - *(int *)&this->m_begin) + 1);
+  n = *(int *)&this->m_end - *(int *)&this->m_begin;
+  hkString::strNcpy(dst,n + 1,this->m_begin,n);
+  dst[*(int *)&this->m_end - *(int *)&this->m_begin] = '\0';
+  return dst;
 }
 
 
 // 142B82950  toString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:199)
 
-void __cdecl hkStringView::toString(Var *param_1,hkStringBuf *param_2,hkStringView *param_3)
+void __cdecl hkStringView::toString(Var *var,hkStringBuf *sb,hkStringView *extra)
 
 {
   hkStringView *phVar1;
   
-  phVar1 = hkReflect::upCast<hkStringView,void>(param_1->m_addr,(param_1->m_type).m_type);
-  hkStringBuf::set(param_2,phVar1->m_begin,*(int *)&phVar1->m_end - *(int *)&phVar1->m_begin);
+  phVar1 = hkReflect::upCast<hkStringView,void>(var->m_addr,(var->m_type).m_type);
+  hkStringBuf::set(sb,phVar1->m_begin,*(int *)&phVar1->m_end - *(int *)&phVar1->m_begin);
   return;
 }
 
@@ -430,11 +430,11 @@ void __cdecl hkStringView::toString(Var *param_1,hkStringBuf *param_2,hkStringVi
 
 hkResult __thiscall
 hkStringView::StringImpl::setValue
-          (StringImpl *this,void *param_1,StringType *param_2,StringValue param_3)
+          (StringImpl *this,void *__formal,StringType *__formal_2,StringValue __formal_3)
 
 {
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)__formal = 0x80040200;
+  return (hkResult)(int)__formal;
 }
 
 
@@ -442,14 +442,14 @@ hkStringView::StringImpl::setValue
 
 hkResult __thiscall
 hkStringView::StringImpl::getValue
-          (StringImpl *this,void *param_1,StringType *param_2,StringValue *param_3)
+          (StringImpl *this,void *__formal,StringType *__formal_2,StringValue *val)
 
 {
   undefined8 *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0x80040200;
+  *(undefined4 *)__formal = 0x80040200;
   *in_stack_00000028 = 0;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)__formal;
 }
 
 
@@ -497,7 +497,7 @@ hkStringView::strStr(hkStringView *this,hkStringView *__return_storage_ptr__,hkS
 
 // 142B82840  strChr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/stringview/hkstringview.cpp:260)
 
-char * __thiscall hkStringView::strChr(hkStringView *this,int param_1)
+char * __thiscall hkStringView::strChr(hkStringView *this,int needle)
 
 {
   char *pcVar1;
@@ -507,7 +507,7 @@ char * __thiscall hkStringView::strChr(hkStringView *this,int param_1)
     if (this->m_end <= pcVar1) {
       return (char *)0x0;
     }
-    if (*pcVar1 == param_1) break;
+    if (*pcVar1 == needle) break;
     pcVar1 = pcVar1 + 1;
   }
   return pcVar1;

@@ -29,15 +29,15 @@
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-char * __cdecl CL_Pose_AllocSkelMemory(DObj *param_1,uint param_2)
+char * __cdecl CL_Pose_AllocSkelMemory(DObj *obj,uint size)
 
 {
-  long lVar1;
-  uint uVar2;
-  char *pcVar3;
+  long skelMemPos;
+  uint size_00;
+  char *pcVar1;
   
-  lVar1 = cls.skelMemPos;
-  if (param_2 == 0) {
+  skelMemPos = cls.skelMemPos;
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_pose.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
@@ -52,8 +52,8 @@ char * __cdecl CL_Pose_AllocSkelMemory(DObj *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_pose.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(cls.skelMemPoolSize > 0)","%s");
   }
-  uVar2 = param_2 + 0xf & 0xfffffff0;
-  if (cls.skelMemPoolSize - 0x10 < uVar2) {
+  size_00 = size + 0xf & 0xfffffff0;
+  if (cls.skelMemPoolSize - 0x10 < size_00) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_pose.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"( size ) <= ( cls.skelMemPoolSize - 16 )",
@@ -61,22 +61,22 @@ char * __cdecl CL_Pose_AllocSkelMemory(DObj *param_1,uint param_2)
   }
   LOCK();
   UNLOCK();
-  pcVar3 = cls.skelMemoryStart + cls.skelMemPos;
-  if (cls.skelMemPoolSize - 0x10 < cls.skelMemPos + uVar2) {
-    cls.skelMemPos = cls.skelMemPos + uVar2;
+  pcVar1 = cls.skelMemoryStart + cls.skelMemPos;
+  if (cls.skelMemPoolSize - 0x10 < cls.skelMemPos + size_00) {
+    cls.skelMemPos = cls.skelMemPos + size_00;
     CL_Debug_DumpSkeletonMemoryData();
-    pcVar3 = (char *)0x0;
+    pcVar1 = (char *)0x0;
   }
   else {
-    cls.skelMemPos = cls.skelMemPos + uVar2;
-    CL_Debug_TrackAllocSkeletonMemory(param_1,uVar2,lVar1);
-    if (pcVar3 == (char *)0x0) {
+    cls.skelMemPos = cls.skelMemPos + size_00;
+    CL_Debug_TrackAllocSkeletonMemory(obj,size_00,skelMemPos);
+    if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_pose.cpp",0x1e,
                          ASSERT_TYPE_ASSERT,"(result)","%s");
     }
   }
-  return pcVar3;
+  return pcVar1;
 }
 
 
@@ -169,13 +169,13 @@ int __cdecl CL_Pose_GetPrevSkelTimeStamp(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl CL_Pose_DObjCreateSkelForBones(DObj *param_1,DObjPartBits *param_2)
+int __cdecl CL_Pose_DObjCreateSkelForBones(DObj *obj,DObjPartBits *partBits)
 
 {
   int iVar1;
   DObjAnimMat *local_res18 [2];
   
-  iVar1 = CL_Pose_DObjCreateSkelForBones(param_1,param_2,local_res18);
+  iVar1 = CL_Pose_DObjCreateSkelForBones(obj,partBits,local_res18);
   return iVar1;
 }
 
@@ -210,24 +210,23 @@ int __cdecl CL_Pose_DObjCreateSkelForBones(DObj *param_1,DObjPartBits *param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl
-CL_Pose_DObjCreateSkelForBones(DObj *param_1,DObjPartBits *param_2,DObjAnimMat **param_3)
+int __cdecl CL_Pose_DObjCreateSkelForBones(DObj *obj,DObjPartBits *partBits,DObjAnimMat **pMatOut)
 
 {
-  long lVar1;
+  long skelMemPos;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  DObjAnimMat *pDVar4;
-  uint uVar5;
+  DObjAnimMat *pDVar3;
+  uint size;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_pose.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  iVar2 = DObjTotalNumBones(param_1);
-  iVar3 = cls.skelTimeStamp;
-  if (iVar2 < 1) {
+  iVar1 = DObjTotalNumBones(obj);
+  iVar2 = cls.skelTimeStamp;
+  if (iVar1 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_pose.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(DObjTotalNumBones( obj ) > 0)","%s");
@@ -237,11 +236,11 @@ CL_Pose_DObjCreateSkelForBones(DObj *param_1,DObjPartBits *param_2,DObjAnimMat *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_pose.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,"(cls.skelValid)","%s");
   }
-  iVar2 = DObjSkelExists(param_1,cls.skelTimeStamp);
-  if (iVar2 == 0) {
-    iVar2 = DObjGetAllocSkelSize(param_1);
-    lVar1 = cls.skelMemPos;
-    if (iVar2 == 0) {
+  iVar1 = DObjSkelExists(obj,cls.skelTimeStamp);
+  if (iVar1 == 0) {
+    iVar1 = DObjGetAllocSkelSize(obj);
+    skelMemPos = cls.skelMemPos;
+    if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_pose.cpp",0x10,
                          ASSERT_TYPE_ASSERT,"(size)","%s");
@@ -256,8 +255,8 @@ CL_Pose_DObjCreateSkelForBones(DObj *param_1,DObjPartBits *param_2,DObjAnimMat *
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_pose.cpp",0x12,
                          ASSERT_TYPE_ASSERT,"(cls.skelMemPoolSize > 0)","%s");
     }
-    uVar5 = iVar2 + 0xfU & 0xfffffff0;
-    if (cls.skelMemPoolSize - 0x10 < uVar5) {
+    size = iVar1 + 0xfU & 0xfffffff0;
+    if (cls.skelMemPoolSize - 0x10 < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_pose.cpp",0x15,
                          ASSERT_TYPE_ASSERT,"( size ) <= ( cls.skelMemPoolSize - 16 )",
@@ -265,37 +264,37 @@ CL_Pose_DObjCreateSkelForBones(DObj *param_1,DObjPartBits *param_2,DObjAnimMat *
     }
     LOCK();
     UNLOCK();
-    pDVar4 = (DObjAnimMat *)(cls.skelMemoryStart + cls.skelMemPos);
-    if (cls.skelMemPoolSize - 0x10 < cls.skelMemPos + uVar5) {
-      cls.skelMemPos = cls.skelMemPos + uVar5;
+    pDVar3 = (DObjAnimMat *)(cls.skelMemoryStart + cls.skelMemPos);
+    if (cls.skelMemPoolSize - 0x10 < cls.skelMemPos + size) {
+      cls.skelMemPos = cls.skelMemPos + size;
       CL_Debug_DumpSkeletonMemoryData();
-      *param_3 = (DObjAnimMat *)0x0;
+      *pMatOut = (DObjAnimMat *)0x0;
       Sys_Error((ObfuscateErrorText)0x1441ec9c0);
-      iVar3 = 1;
+      iVar2 = 1;
     }
     else {
-      cls.skelMemPos = cls.skelMemPos + uVar5;
-      CL_Debug_TrackAllocSkeletonMemory(param_1,uVar5,lVar1);
-      if (pDVar4 == (DObjAnimMat *)0x0) {
+      cls.skelMemPos = cls.skelMemPos + size;
+      CL_Debug_TrackAllocSkeletonMemory(obj,size,skelMemPos);
+      if (pDVar3 == (DObjAnimMat *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_pose.cpp",0x1e,
                            ASSERT_TYPE_ASSERT,"(result)","%s");
       }
-      *param_3 = pDVar4;
-      DObjCreateSkel(param_1,(char *)pDVar4,iVar3);
-      iVar3 = 0;
+      *pMatOut = pDVar3;
+      DObjCreateSkel(obj,(char *)pDVar3,iVar2);
+      iVar2 = 0;
     }
   }
   else {
-    pDVar4 = (param_1->skel).mat;
-    *param_3 = pDVar4;
-    if (pDVar4 == (DObjAnimMat *)0x0) {
+    pDVar3 = (obj->skel).mat;
+    *pMatOut = pDVar3;
+    if (pDVar3 == (DObjAnimMat *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_pose.cpp",0x53,
                          ASSERT_TYPE_ASSERT,"(*pMatOut)","%s");
     }
-    iVar3 = DObjSkelAreBonesUpToDate(param_1,param_2);
+    iVar2 = DObjSkelAreBonesUpToDate(obj,partBits);
   }
-  return iVar3;
+  return iVar2;
 }
 

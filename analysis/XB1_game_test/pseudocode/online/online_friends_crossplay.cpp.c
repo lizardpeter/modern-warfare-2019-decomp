@@ -28,13 +28,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140BE3090  Com_sprintf<97>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<97>(char (*param_1) [97],char *param_2)
+int __cdecl Com_sprintf<97>(char (*dest) [97],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,0x61,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,0x61,fmt,local_res18);
   return iVar1;
 }
 
@@ -104,7 +104,7 @@ void __cdecl _dynamic_initializer_for__s_rejectFriendXUID__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bdGetFriendsResponse * __cdecl GetGetFriendsTaskResponse(LocalClientNum_t param_1)
+bdGetFriendsResponse * __cdecl GetGetFriendsTaskResponse(LocalClientNum_t localClientNum)
 
 {
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
@@ -119,7 +119,7 @@ bdGetFriendsResponse * __cdecl GetGetFriendsTaskResponse(LocalClientNum_t param_
       _Init_thread_footer(&DAT_14a10316c);
     }
   }
-  return s_friendsResponses + (int)param_1;
+  return s_friendsResponses + (int)localClientNum;
 }
 
 
@@ -184,26 +184,26 @@ void __cdecl _dynamic_initializer_for__s_dwOutgoingRequestsList__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-DWFriendData * __cdecl GetFriendData(int param_1,int param_2)
+DWFriendData * __cdecl GetFriendData(int friendDataType,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  if (2 < (uint)param_1) {
+  if (2 < (uint)friendDataType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0xd3,ASSERT_TYPE_ASSERT,
                        "(unsigned)( friendDataType ) < (unsigned)( FRIEND_DATA_TYPE_COUNT )",
                        "friendDataType doesn\'t index FRIEND_DATA_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  LVar1 = CL_Mgr_GetClientFromController(param_2);
-  return s_dwFriendData[(int)LVar1] + param_1;
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+  return s_dwFriendData[(int)LVar1] + friendDataType;
 }
 
 
 // 140BE6EE0  GetAccountUserIdFromList  (online/online_friends_crossplay.cpp:220)
 
-bool __cdecl GetAccountUserIdFromList(DWFriendData *param_1,XUID param_2,bdUserAccountID *param_3)
+bool __cdecl GetAccountUserIdFromList(DWFriendData *friendData,XUID xuid,bdUserAccountID *userIdOut)
 
 {
   bool bVar1;
@@ -212,18 +212,18 @@ bool __cdecl GetAccountUserIdFromList(DWFriendData *param_1,XUID param_2,bdUserA
   XUID local_res10;
   
   iVar3 = 0;
-  local_res10.m_id = param_2.m_id;
-  if (0 < param_1->count) {
+  local_res10.m_id = xuid.m_id;
+  if (0 < friendData->count) {
     do {
-      bVar1 = XUID::operator==(&param_1->list[iVar3].xuid,&local_res10);
+      bVar1 = XUID::operator==(&friendData->list[iVar3].xuid,&local_res10);
       if (bVar1) {
         uVar2 = XUID::GetUniversalId(&local_res10);
-        param_3->m_userID = uVar2;
-        Core_strcpy(param_3->m_accountType,10,"uno");
+        userIdOut->m_userID = uVar2;
+        Core_strcpy(userIdOut->m_accountType,10,"uno");
         return true;
       }
       iVar3 = iVar3 + 1;
-    } while (iVar3 < param_1->count);
+    } while (iVar3 < friendData->count);
   }
   return false;
 }
@@ -234,53 +234,54 @@ bool __cdecl GetAccountUserIdFromList(DWFriendData *param_1,XUID param_2,bdUserA
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 char * __thiscall
-Online_Friends::Crossplay_GetUserNameByIndex(Online_Friends *this,int param_1,int param_2)
+Online_Friends::Crossplay_GetUserNameByIndex
+          (Online_Friends *this,int controllerIndex,int friendIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  if (param_2 == -1) {
+  if (friendIndex == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0xee,ASSERT_TYPE_ASSERT,"(friendIndex != -1)","%s");
   }
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  if ((uint)s_dwFriendData[(int)LVar1][0].count <= (uint)param_2) {
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+  if ((uint)s_dwFriendData[(int)LVar1][0].count <= (uint)friendIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0xf2,ASSERT_TYPE_ASSERT,
                        "(unsigned)( friendIndex ) < (unsigned)( friendsData->count )",
                        "friendIndex doesn\'t index friendsData->count\n\t%i not in [0, %i)");
   }
-  return s_dwFriendData[(int)LVar1][0].list[param_2].name;
+  return s_dwFriendData[(int)LVar1][0].list[friendIndex].name;
 }
 
 
 // 140BE3D50  ClearList  (online/online_friends_crossplay.cpp:249)
 
-void __cdecl ClearList(int param_1,int param_2)
+void __cdecl ClearList(int friendDataType,int controllerIndex)
 
 {
   DWFriendData *pDVar1;
-  XUID XVar2;
+  XUID xuid;
   char *this;
-  int iVar3;
-  longlong lVar4;
+  int iVar2;
+  longlong lVar3;
   
-  pDVar1 = GetFriendData(param_1,param_2);
-  iVar3 = 0;
+  pDVar1 = GetFriendData(friendDataType,controllerIndex);
+  iVar2 = 0;
   pDVar1->listFetchState = REQUIRES_FETCHING;
   if (0 < pDVar1->listSize) {
-    lVar4 = 0;
+    lVar3 = 0;
     do {
-      this = pDVar1->list->name + lVar4 + -8;
-      XVar2 = XUID::NullXUID();
-      XUID::operator=((XUID *)this,(XUID *)XVar2.m_id);
+      this = pDVar1->list->name + lVar3 + -8;
+      xuid = XUID::NullXUID();
+      XUID::operator=((XUID *)this,(XUID *)xuid.m_id);
       Core_strcpy(this + 8,0x40,"");
-      iVar3 = iVar3 + 1;
+      iVar2 = iVar2 + 1;
       this[0x88] = 0;
-      lVar4 = lVar4 + 0x90;
-    } while (iVar3 < pDVar1->listSize);
+      lVar3 = lVar3 + 0x90;
+    } while (iVar2 < pDVar1->listSize);
     pDVar1->count = 0;
     return;
   }
@@ -292,15 +293,15 @@ void __cdecl ClearList(int param_1,int param_2)
 // 140BE7B30  TrackError  (online/online_friends_crossplay.cpp:267)
 // global DVARINT_online_crossplay_max_fail_attempts 150a51900 HighGlobal dvar_t * (8)
 
-void __cdecl TrackError(int param_1,int param_2)
+void __cdecl TrackError(int friendDataType,int controllerIndex)
 
 {
   int iVar1;
   int iVar2;
   DWFriendData *pDVar3;
   
-  ClearList(param_1,param_2);
-  pDVar3 = GetFriendData(param_1,param_2);
+  ClearList(friendDataType,controllerIndex);
+  pDVar3 = GetFriendData(friendDataType,controllerIndex);
   pDVar3->errorCount = pDVar3->errorCount + 1;
   iVar2 = Sys_Milliseconds();
   iVar1 = pDVar3->errorCount;
@@ -319,7 +320,7 @@ void __cdecl TrackError(int param_1,int param_2)
 // 140BE7560  ShouldFetchFriendData  (online/online_friends_crossplay.cpp:284)
 // global DVARINT_online_crossplay_fail_backoff_threshold 150a518f8 HighGlobal dvar_t * (8)
 
-bool __cdecl ShouldFetchFriendData(int param_1,int param_2)
+bool __cdecl ShouldFetchFriendData(int friendDataType,int controllerIndex)
 
 {
   int iVar1;
@@ -328,7 +329,7 @@ bool __cdecl ShouldFetchFriendData(int param_1,int param_2)
   int iVar4;
   DWFriendData *pDVar5;
   
-  pDVar5 = GetFriendData(param_1,param_2);
+  pDVar5 = GetFriendData(friendDataType,controllerIndex);
   if (pDVar5->listFetchState != REQUIRES_FETCHING) {
     return false;
   }
@@ -350,22 +351,23 @@ bool __cdecl ShouldFetchFriendData(int param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SendLuaAddFriendNotification(int param_1,bool param_2,AddFriendErrorCode param_3)
+void __cdecl
+SendLuaAddFriendNotification(int controllerIndex,bool success,AddFriendErrorCode errorCode)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
   
-  plVar1 = LUI_luaVM;
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar3,"send_toast_notification",plVar1);
-  if (bVar2) {
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"send_toast_notification",luaVM);
+  if (bVar1) {
     LUI_BeginTable("options",0,4,LUI_luaVM);
     LUI_SetTableString("genEventName","genFriendRequestSent",LUI_luaVM);
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
-    LUI_SetTableBool("success",param_2,LUI_luaVM);
-    LUI_SetTableInt("errorCode",(longlong)(int)param_3,LUI_luaVM);
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
+    LUI_SetTableBool("success",success,LUI_luaVM);
+    LUI_SetTableInt("errorCode",(longlong)(int)errorCode,LUI_luaVM);
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
@@ -410,7 +412,7 @@ void __thiscall Online_Friends::Crossplay_Init(Online_Friends *this)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Friends::Crossplay_OnSignedIn(Online_Friends *this,int param_1)
+void __thiscall Online_Friends::Crossplay_OnSignedIn(Online_Friends *this,int controllerIndex)
 
 {
   bool bVar1;
@@ -418,20 +420,20 @@ void __thiscall Online_Friends::Crossplay_OnSignedIn(Online_Friends *this,int pa
   LocalClientNum_t LVar3;
   DWServicesAccess *this_00;
   DWFriends *this_01;
-  uint uVar4;
+  uint friendDataType;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
   if (s_dwFriendsNotifications[(int)LVar2].m_inited == false) {
-    uVar5 = 0;
+    uVar4 = 0;
     s_dwFriendsNotifications[(int)LVar2].m_inited = true;
-    s_dwFriendsNotifications[(int)LVar2].m_controllerIndex = param_1;
-    uVar6 = uVar5;
+    s_dwFriendsNotifications[(int)LVar2].m_controllerIndex = controllerIndex;
+    uVar5 = uVar4;
     do {
-      uVar4 = (uint)uVar5;
-      ClearList(uVar4,param_1);
-      if (2 < uVar4) {
+      friendDataType = (uint)uVar4;
+      ClearList(friendDataType,controllerIndex);
+      if (2 < friendDataType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp"
                            ,0xd3,ASSERT_TYPE_ASSERT,
@@ -439,14 +441,14 @@ void __thiscall Online_Friends::Crossplay_OnSignedIn(Online_Friends *this,int pa
                            "friendDataType doesn\'t index FRIEND_DATA_TYPE_COUNT\n\t%i not in [0, %i)"
                           );
       }
-      LVar3 = CL_Mgr_GetClientFromController(param_1);
-      uVar5 = (ulonglong)(uVar4 + 1);
-      s_dwFriendData[(int)LVar3][uVar6].errorCount = 0;
-      s_dwFriendData[(int)LVar3][uVar6].lastFailTime = 0;
-      uVar6 = uVar6 + 1;
-    } while ((int)(uVar4 + 1) < 3);
+      LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
+      uVar4 = (ulonglong)(friendDataType + 1);
+      s_dwFriendData[(int)LVar3][uVar5].errorCount = 0;
+      s_dwFriendData[(int)LVar3][uVar5].lastFailTime = 0;
+      uVar5 = uVar5 + 1;
+    } while ((int)(friendDataType + 1) < 3);
     this_00 = DWServicesAccess::GetInstance();
-    this_01 = DWServicesAccess::GetFriends(this_00,param_1);
+    this_01 = DWServicesAccess::GetFriends(this_00,controllerIndex);
     bVar1 = DWFriends::registerPushMessageHandler
                       (this_01,(bdCrossPlatformFriendsPushMessageHandler *)
                                (s_dwFriendsNotifications + (int)LVar2));
@@ -465,7 +467,7 @@ void __thiscall Online_Friends::Crossplay_OnSignedIn(Online_Friends *this,int pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Friends::Crossplay_OnSignedOut(Online_Friends *this,int param_1)
+void __thiscall Online_Friends::Crossplay_OnSignedOut(Online_Friends *this,int controllerIndex)
 
 {
   bool bVar1;
@@ -473,14 +475,14 @@ void __thiscall Online_Friends::Crossplay_OnSignedOut(Online_Friends *this,int p
   DWServicesAccess *this_00;
   DWFriends *this_01;
   
-  bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,(LocalClientNum_t *)0x0);
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0);
   if (bVar1) {
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
+    LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
     if (s_dwFriendsNotifications[(int)LVar2].m_inited != false) {
       s_dwFriendsNotifications[(int)LVar2].m_inited = false;
       s_dwFriendsNotifications[(int)LVar2].m_controllerIndex = -1;
       this_00 = DWServicesAccess::GetInstance();
-      this_01 = DWServicesAccess::GetFriends(this_00,param_1);
+      this_01 = DWServicesAccess::GetFriends(this_00,controllerIndex);
       DWFriends::unregisterPushMessageHandler
                 (this_01,(bdCrossPlatformFriendsPushMessageHandler *)
                          (s_dwFriendsNotifications + (int)LVar2));
@@ -497,42 +499,42 @@ void __thiscall Online_Friends::Crossplay_OnSignedOut(Online_Friends *this,int p
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AddFriendCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl AddFriendCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
-  int iVar1;
-  lua_State *plVar2;
-  bool bVar3;
-  LocalClientNum_t LVar4;
-  Online_Friends *pOVar5;
+  int controllerIndex;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
+  Online_Friends *pOVar2;
   
-  plVar2 = LUI_luaVM;
-  iVar1 = param_1->m_controllerIndex;
-  if (param_1->m_appTaskType == 0) {
-    LVar4 = CL_Mgr_GetClientFromController(iVar1);
-    bVar3 = LUI_BeginEvent(LVar4,"send_toast_notification",plVar2);
-    if (bVar3) {
+  luaVM = LUI_luaVM;
+  controllerIndex = task->m_controllerIndex;
+  if (task->m_appTaskType == 0) {
+    localClient = CL_Mgr_GetClientFromController(controllerIndex);
+    bVar1 = LUI_BeginEvent(localClient,"send_toast_notification",luaVM);
+    if (bVar1) {
       LUI_BeginTable("options",0,2,LUI_luaVM);
       LUI_SetTableString("genEventName","genFriendRequestAccepted",LUI_luaVM);
-      LUI_SetTableInt("controllerIndex",(longlong)iVar1,LUI_luaVM);
-      LUI_SetTableBool("success",param_2 == TASKSTATE_SUCCESS,LUI_luaVM);
+      LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
+      LUI_SetTableBool("success",state == TASKSTATE_SUCCESS,LUI_luaVM);
       LUI_EndTable(LUI_luaVM);
       LUI_EndEvent(LUI_luaVM);
     }
   }
   else {
-    SendLuaAddFriendNotification(iVar1,param_2 == TASKSTATE_SUCCESS,GENERAL);
+    SendLuaAddFriendNotification(controllerIndex,state == TASKSTATE_SUCCESS,GENERAL);
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
-    ClearList(0,param_1->m_controllerIndex);
-    pOVar5 = Online_Friends::GetInstancePtr();
-    Online_Friends::Crossplay_FetchFriendsList(pOVar5,param_1->m_controllerIndex);
-    ClearList(1,param_1->m_controllerIndex);
-    pOVar5 = Online_Friends::GetInstancePtr();
-    Online_Friends::Crossplay_FetchIncomingFriendRequests(pOVar5,param_1->m_controllerIndex);
-    ClearList(2,param_1->m_controllerIndex);
-    pOVar5 = Online_Friends::GetInstancePtr();
-    Online_Friends::Crossplay_FetchOutgoingFriendRequests(pOVar5,param_1->m_controllerIndex);
+  if (state == TASKSTATE_SUCCESS) {
+    ClearList(0,task->m_controllerIndex);
+    pOVar2 = Online_Friends::GetInstancePtr();
+    Online_Friends::Crossplay_FetchFriendsList(pOVar2,task->m_controllerIndex);
+    ClearList(1,task->m_controllerIndex);
+    pOVar2 = Online_Friends::GetInstancePtr();
+    Online_Friends::Crossplay_FetchIncomingFriendRequests(pOVar2,task->m_controllerIndex);
+    ClearList(2,task->m_controllerIndex);
+    pOVar2 = Online_Friends::GetInstancePtr();
+    Online_Friends::Crossplay_FetchOutgoingFriendRequests(pOVar2,task->m_controllerIndex);
   }
   s_addFriendInProgress = false;
   return;
@@ -551,7 +553,7 @@ void __cdecl AddFriendCallback(GenericTask *param_1,eTaskManagerTaskState param_
 
 bool __thiscall
 Online_Friends::Crossplay_AddFriendsByXUID
-          (Online_Friends *this,int param_1,XUID *param_2,int param_3)
+          (Online_Friends *this,int controllerIndex,XUID *xuids,int numXUIDs)
 
 {
   longlong *plVar1;
@@ -567,11 +569,11 @@ Online_Friends::Crossplay_AddFriendsByXUID
   DWFriends *this_02;
   bdReference<bdRemoteTask> bVar9;
   TaskManager *this_03;
-  char *pcVar10;
+  char *fmt;
+  longlong lVar10;
   longlong lVar11;
-  longlong lVar12;
-  ulong64 *puVar13;
-  uint uVar14;
+  ulong64 *puVar12;
+  uint uVar13;
   undefined1 auStackY_1d78 [32];
   XUID local_1d48;
   DWFriendData *local_1d40;
@@ -594,56 +596,56 @@ Online_Friends::Crossplay_AddFriendsByXUID
   uStack_40 = 0x140be3fae;
   local_1ce0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1d78;
-  lVar11 = (longlong)param_3;
+  lVar10 = (longlong)numXUIDs;
   local_1ce8 = this;
   if (s_addFriendInProgress) {
-    pcVar10 = "%s: unable to add friend, add already in progress\n";
+    fmt = "%s: unable to add friend, add already in progress\n";
 LAB_140be4514:
-    Com_PrintError(0xe,pcVar10);
+    Com_PrintError(0xe,fmt);
     return false;
   }
-  if (param_2 == (XUID *)0x0) {
+  if (xuids == (XUID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x1bf,ASSERT_TYPE_ASSERT,"(xuids)","%s");
   }
-  if (param_3 < 1) {
+  if (numXUIDs < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x1c0,ASSERT_TYPE_ASSERT,"(numXUIDs > 0)","%s");
   }
-  if (100 < (uint)param_3) {
+  if (100 < (uint)numXUIDs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x1c1,ASSERT_TYPE_ASSERT,
                        "(numXUIDs <= BD_CROSS_PLATFORM_FRIENDS_MAX_FRIENDS_PAGE_SIZE)","%s");
   }
-  if (((param_2 == (XUID *)0x0) || (param_3 < 1)) || (100 < (uint)param_3)) {
-    pcVar10 = "%s: invalid xuids\n";
+  if (((xuids == (XUID *)0x0) || (numXUIDs < 1)) || (100 < (uint)numXUIDs)) {
+    fmt = "%s: invalid xuids\n";
     goto LAB_140be4514;
   }
   _eh_vector_vbase_constructor_iterator_
             (&local_1c80.field_0x18,0x48,100,bdUserAccountID::bdUserAccountID,
              bdUserAccountID::_vbase_destructor_);
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
+  LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
   local_1d40 = s_dwFriendData[(int)LVar7];
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
+  LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
   local_1cf8 = s_dwFriendData[(int)LVar7] + 2;
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
+  LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
   local_1cf0 = s_dwFriendData[(int)LVar7] + 1;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_1cb8);
   bVar4 = false;
   bVar6 = false;
-  uVar14 = 0;
-  if (0 < lVar11) {
-    lVar12 = 0;
-    puVar13 = local_1c38;
+  uVar13 = 0;
+  if (0 < lVar10) {
+    lVar11 = 0;
+    puVar12 = local_1c38;
     do {
-      local_1d48.m_id = param_2[lVar12].m_id;
+      local_1d48.m_id = xuids[lVar11].m_id;
       this_00 = Online_BlockList::GetInstance();
-      bVar5 = Online_BlockList::IsBlocked(this_00,param_1,local_1d48);
+      bVar5 = Online_BlockList::IsBlocked(this_00,controllerIndex,local_1d48);
       if (bVar5) {
-        SendLuaAddFriendNotification(param_1,false,BLOCKED);
+        SendLuaAddFriendNotification(controllerIndex,false,BLOCKED);
         XUID::ToString(&local_1d48);
         Com_PrintError(0xe,
                        "%s: [%i] Couldn\'t add xuid %s to friends list because it\'s on our block list\n"
@@ -652,7 +654,7 @@ LAB_140be4514:
       else {
         bVar5 = GetAccountUserIdFromList(local_1d40,local_1d48,(bdUserAccountID *)local_1cb8);
         if (bVar5) {
-          SendLuaAddFriendNotification(param_1,false,ALREADY_FRIENDS);
+          SendLuaAddFriendNotification(controllerIndex,false,ALREADY_FRIENDS);
           XUID::ToString(&local_1d48);
           Com_PrintError(0xe,
                          "%s: [%i] Couldn\'t add xuid %s to friends list because we already have are friends\n"
@@ -661,7 +663,7 @@ LAB_140be4514:
         else {
           bVar5 = GetAccountUserIdFromList(local_1cf8,local_1d48,(bdUserAccountID *)local_1cb8);
           if (bVar5) {
-            SendLuaAddFriendNotification(param_1,false,PENDING);
+            SendLuaAddFriendNotification(controllerIndex,false,PENDING);
             XUID::ToString(&local_1d48);
             Com_PrintError(0xe,
                            "%s: [%i] Couldn\'t add xuid %s to friends list because we already have a request pending\n"
@@ -674,17 +676,17 @@ LAB_140be4514:
               bVar6 = true;
             }
             uVar8 = XUID::GetUniversalId(&local_1d48);
-            *puVar13 = uVar8;
-            Core_strcpy(&(&local_1c80)[(int)uVar14].field_0x38,10,"uno");
-            uVar14 = uVar14 + 1;
-            puVar13 = puVar13 + 9;
+            *puVar12 = uVar8;
+            Core_strcpy(&(&local_1c80)[(int)uVar13].field_0x38,10,"uno");
+            uVar13 = uVar13 + 1;
+            puVar12 = puVar12 + 9;
             bVar4 = bVar6;
           }
         }
       }
-      lVar12 = lVar12 + 1;
-    } while (lVar12 < lVar11);
-    if (uVar14 != 0) {
+      lVar11 = lVar11 + 1;
+    } while (lVar11 < lVar10);
+    if (uVar13 != 0) {
       local_1d38._24_8_ = (IAsyncInfo *)0x0;
       local_1d38._0_4_ = -1;
       local_1d38._4_4_ = -1;
@@ -698,18 +700,18 @@ LAB_140be4514:
       local_1cd8.m_localTaskId = 0;
       local_1cd8.m_task = (GenericTask *)0x0;
       this_01 = DWServicesAccess::GetInstance();
-      this_02 = DWServicesAccess::GetFriends(this_01,param_1);
+      this_02 = DWServicesAccess::GetFriends(this_01,controllerIndex);
       bVar9 = DWFriends::addFriends
                         (this_02,(bdUserAccountID *)&local_1d40,(int)&local_1c80 + 0x18,
-                         (bdSendFriendInvitationsResponse *)(ulonglong)uVar14);
+                         (bdSendFriendInvitationsResponse *)(ulonglong)uVar13);
       if (bVar9.m_ptr != (bdRemoteTask *)(local_1d38 + 0x20)) {
         if ((bdRemoteTask *)local_1d38._32_8_ != (bdRemoteTask *)0x0) {
           LOCK();
           plVar1 = (longlong *)(local_1d38._32_8_ + 8);
-          lVar12 = *plVar1;
+          lVar11 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if (((int)lVar12 == 1) && ((bdRemoteTask *)local_1d38._32_8_ != (bdRemoteTask *)0x0)) {
+          if (((int)lVar11 == 1) && ((bdRemoteTask *)local_1d38._32_8_ != (bdRemoteTask *)0x0)) {
             (**(code **)*(longlong *)local_1d38._32_8_)(local_1d38._32_8_,1);
           }
         }
@@ -734,15 +736,15 @@ LAB_140be4514:
       local_1d38._8_8_ = local_1ce8;
       local_1d10 = AddFriendCallback;
       local_1d38[4] = !bVar6;
-      local_1d38._0_4_ = param_1;
+      local_1d38._0_4_ = controllerIndex;
       local_1d38._5_3_ = 0;
       if ((bdRemoteTask *)local_1d38._32_8_ == (bdRemoteTask *)0x0) {
 LAB_140be442e:
         do {
           Com_PrintError(0xe,"%s: Failed to send friend request to %zu\n");
-          lVar11 = lVar11 + -1;
+          lVar10 = lVar10 + -1;
           bVar6 = false;
-        } while (lVar11 != 0);
+        } while (lVar10 != 0);
       }
       else {
         this_03 = TaskManager::GetInstance();
@@ -750,8 +752,8 @@ LAB_140be442e:
         if (!bVar6) goto LAB_140be442e;
         do {
           Com_Printf(0xe,"%s: Started task to send friend request to %zu\n");
-          lVar11 = lVar11 + -1;
-        } while (lVar11 != 0);
+          lVar10 = lVar10 + -1;
+        } while (lVar10 != 0);
         s_addFriendInProgress = true;
         bVar6 = true;
       }
@@ -766,10 +768,10 @@ LAB_140be442e:
       if ((bdRemoteTask *)local_1d38._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = (longlong *)(local_1d38._32_8_ + 8);
-        lVar11 = *plVar1;
+        lVar10 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if ((int)lVar11 == 1) {
+        if ((int)lVar10 == 1) {
           if ((bdRemoteTask *)local_1d38._32_8_ != (bdRemoteTask *)0x0) {
             (**(code **)*(longlong *)local_1d38._32_8_)(local_1d38._32_8_,1);
           }
@@ -805,7 +807,7 @@ LAB_140be44dc:
 
 bool __thiscall
 Online_Friends::Crossplay_AcceptFriendRequests
-          (Online_Friends *this,int param_1,XUID *param_2,int param_3)
+          (Online_Friends *this,int controllerIndex,XUID *xuids,int numXUIDs)
 
 {
   longlong *plVar1;
@@ -821,11 +823,11 @@ Online_Friends::Crossplay_AcceptFriendRequests
   DWFriends *this_02;
   bdReference<bdRemoteTask> bVar9;
   TaskManager *this_03;
-  char *pcVar10;
+  char *fmt;
+  longlong lVar10;
   longlong lVar11;
-  longlong lVar12;
-  ulong64 *puVar13;
-  uint uVar14;
+  ulong64 *puVar12;
+  uint uVar13;
   undefined1 auStackY_1d78 [32];
   XUID XStack_1d48;
   DWFriendData *pDStack_1d40;
@@ -848,56 +850,56 @@ Online_Friends::Crossplay_AcceptFriendRequests
   uStack_40 = 0x140be3fae;
   uStack_1ce0 = 0xfffffffffffffffe;
   uStack_48 = __security_cookie ^ (ulonglong)auStackY_1d78;
-  lVar11 = (longlong)param_3;
+  lVar10 = (longlong)numXUIDs;
   pOStack_1ce8 = this;
   if (s_addFriendInProgress) {
-    pcVar10 = "%s: unable to add friend, add already in progress\n";
+    fmt = "%s: unable to add friend, add already in progress\n";
 LAB_140be4514:
-    Com_PrintError(0xe,pcVar10);
+    Com_PrintError(0xe,fmt);
     return false;
   }
-  if (param_2 == (XUID *)0x0) {
+  if (xuids == (XUID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x1bf,ASSERT_TYPE_ASSERT,"(xuids)","%s");
   }
-  if (param_3 < 1) {
+  if (numXUIDs < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x1c0,ASSERT_TYPE_ASSERT,"(numXUIDs > 0)","%s");
   }
-  if (100 < (uint)param_3) {
+  if (100 < (uint)numXUIDs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x1c1,ASSERT_TYPE_ASSERT,
                        "(numXUIDs <= BD_CROSS_PLATFORM_FRIENDS_MAX_FRIENDS_PAGE_SIZE)","%s");
   }
-  if (((param_2 == (XUID *)0x0) || (param_3 < 1)) || (100 < (uint)param_3)) {
-    pcVar10 = "%s: invalid xuids\n";
+  if (((xuids == (XUID *)0x0) || (numXUIDs < 1)) || (100 < (uint)numXUIDs)) {
+    fmt = "%s: invalid xuids\n";
     goto LAB_140be4514;
   }
   _eh_vector_vbase_constructor_iterator_
             (&bStack_1c80.field_0x18,0x48,100,bdUserAccountID::bdUserAccountID,
              bdUserAccountID::_vbase_destructor_);
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
+  LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
   pDStack_1d40 = s_dwFriendData[(int)LVar7];
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
+  LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
   pDStack_1cf8 = s_dwFriendData[(int)LVar7] + 2;
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
+  LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
   pDStack_1cf0 = s_dwFriendData[(int)LVar7] + 1;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)auStack_1cb8);
   bVar4 = false;
   bVar6 = false;
-  uVar14 = 0;
-  if (0 < lVar11) {
-    lVar12 = 0;
-    puVar13 = auStack_1c38;
+  uVar13 = 0;
+  if (0 < lVar10) {
+    lVar11 = 0;
+    puVar12 = auStack_1c38;
     do {
-      XStack_1d48.m_id = param_2[lVar12].m_id;
+      XStack_1d48.m_id = xuids[lVar11].m_id;
       this_00 = Online_BlockList::GetInstance();
-      bVar5 = Online_BlockList::IsBlocked(this_00,param_1,XStack_1d48);
+      bVar5 = Online_BlockList::IsBlocked(this_00,controllerIndex,XStack_1d48);
       if (bVar5) {
-        SendLuaAddFriendNotification(param_1,false,BLOCKED);
+        SendLuaAddFriendNotification(controllerIndex,false,BLOCKED);
         XUID::ToString(&XStack_1d48);
         Com_PrintError(0xe,
                        "%s: [%i] Couldn\'t add xuid %s to friends list because it\'s on our block list\n"
@@ -906,7 +908,7 @@ LAB_140be4514:
       else {
         bVar5 = GetAccountUserIdFromList(pDStack_1d40,XStack_1d48,(bdUserAccountID *)auStack_1cb8);
         if (bVar5) {
-          SendLuaAddFriendNotification(param_1,false,ALREADY_FRIENDS);
+          SendLuaAddFriendNotification(controllerIndex,false,ALREADY_FRIENDS);
           XUID::ToString(&XStack_1d48);
           Com_PrintError(0xe,
                          "%s: [%i] Couldn\'t add xuid %s to friends list because we already have are friends\n"
@@ -916,7 +918,7 @@ LAB_140be4514:
           bVar5 = GetAccountUserIdFromList(pDStack_1cf8,XStack_1d48,(bdUserAccountID *)auStack_1cb8)
           ;
           if (bVar5) {
-            SendLuaAddFriendNotification(param_1,false,PENDING);
+            SendLuaAddFriendNotification(controllerIndex,false,PENDING);
             XUID::ToString(&XStack_1d48);
             Com_PrintError(0xe,
                            "%s: [%i] Couldn\'t add xuid %s to friends list because we already have a request pending\n"
@@ -930,17 +932,17 @@ LAB_140be4514:
               bVar6 = true;
             }
             uVar8 = XUID::GetUniversalId(&XStack_1d48);
-            *puVar13 = uVar8;
-            Core_strcpy(&(&bStack_1c80)[(int)uVar14].field_0x38,10,"uno");
-            uVar14 = uVar14 + 1;
-            puVar13 = puVar13 + 9;
+            *puVar12 = uVar8;
+            Core_strcpy(&(&bStack_1c80)[(int)uVar13].field_0x38,10,"uno");
+            uVar13 = uVar13 + 1;
+            puVar12 = puVar12 + 9;
             bVar4 = bVar6;
           }
         }
       }
-      lVar12 = lVar12 + 1;
-    } while (lVar12 < lVar11);
-    if (uVar14 != 0) {
+      lVar11 = lVar11 + 1;
+    } while (lVar11 < lVar10);
+    if (uVar13 != 0) {
       auStack_1d38._24_8_ = (IAsyncInfo *)0x0;
       auStack_1d38._0_4_ = -1;
       auStack_1d38._4_4_ = -1;
@@ -954,18 +956,18 @@ LAB_140be4514:
       TStack_1cd8.m_localTaskId = 0;
       TStack_1cd8.m_task = (GenericTask *)0x0;
       this_01 = DWServicesAccess::GetInstance();
-      this_02 = DWServicesAccess::GetFriends(this_01,param_1);
+      this_02 = DWServicesAccess::GetFriends(this_01,controllerIndex);
       bVar9 = DWFriends::addFriends
                         (this_02,(bdUserAccountID *)&pDStack_1d40,(int)&bStack_1c80 + 0x18,
-                         (bdSendFriendInvitationsResponse *)(ulonglong)uVar14);
+                         (bdSendFriendInvitationsResponse *)(ulonglong)uVar13);
       if (bVar9.m_ptr != (bdRemoteTask *)(auStack_1d38 + 0x20)) {
         if ((bdRemoteTask *)auStack_1d38._32_8_ != (bdRemoteTask *)0x0) {
           LOCK();
           plVar1 = (longlong *)(auStack_1d38._32_8_ + 8);
-          lVar12 = *plVar1;
+          lVar11 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if (((int)lVar12 == 1) && ((bdRemoteTask *)auStack_1d38._32_8_ != (bdRemoteTask *)0x0)) {
+          if (((int)lVar11 == 1) && ((bdRemoteTask *)auStack_1d38._32_8_ != (bdRemoteTask *)0x0)) {
             (**(code **)*(longlong *)auStack_1d38._32_8_)(auStack_1d38._32_8_,1);
           }
         }
@@ -990,15 +992,15 @@ LAB_140be4514:
       auStack_1d38._8_8_ = pOStack_1ce8;
       p_Stack_1d10 = AddFriendCallback;
       auStack_1d38[4] = !bVar6;
-      auStack_1d38._0_4_ = param_1;
+      auStack_1d38._0_4_ = controllerIndex;
       auStack_1d38._5_3_ = 0;
       if ((bdRemoteTask *)auStack_1d38._32_8_ == (bdRemoteTask *)0x0) {
 LAB_140be442e:
         do {
           Com_PrintError(0xe,"%s: Failed to send friend request to %zu\n");
-          lVar11 = lVar11 + -1;
+          lVar10 = lVar10 + -1;
           bVar6 = false;
-        } while (lVar11 != 0);
+        } while (lVar10 != 0);
       }
       else {
         this_03 = TaskManager::GetInstance();
@@ -1006,8 +1008,8 @@ LAB_140be442e:
         if (!bVar6) goto LAB_140be442e;
         do {
           Com_Printf(0xe,"%s: Started task to send friend request to %zu\n");
-          lVar11 = lVar11 + -1;
-        } while (lVar11 != 0);
+          lVar10 = lVar10 + -1;
+        } while (lVar10 != 0);
         s_addFriendInProgress = true;
         bVar6 = true;
       }
@@ -1022,10 +1024,10 @@ LAB_140be442e:
       if ((bdRemoteTask *)auStack_1d38._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = (longlong *)(auStack_1d38._32_8_ + 8);
-        lVar11 = *plVar1;
+        lVar10 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if ((int)lVar11 == 1) {
+        if ((int)lVar10 == 1) {
           if ((bdRemoteTask *)auStack_1d38._32_8_ != (bdRemoteTask *)0x0) {
             (**(code **)*(longlong *)auStack_1d38._32_8_)(auStack_1d38._32_8_,1);
           }
@@ -1057,44 +1059,43 @@ LAB_140be44dc:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl RejectFriendCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl RejectFriendCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  int iVar3;
-  LocalClientNum_t LVar4;
-  Online_Friends *pOVar5;
+  lua_State *luaVM;
+  bool bVar1;
+  int iVar2;
+  LocalClientNum_t localClient;
+  Online_Friends *pOVar3;
   OnlinePresenceNotifications *this;
-  XUID XVar6;
+  XUID xuid;
   
-  if (param_2 == TASKSTATE_SUCCESS) {
-    pOVar5 = Online_Friends::GetInstancePtr();
-    iVar3 = Online_Friends::Crossplay_FindIndex
-                      (pOVar5,param_1->m_controllerIndex,s_rejectFriendXUID);
-    if (iVar3 != -1) {
+  if (state == TASKSTATE_SUCCESS) {
+    pOVar3 = Online_Friends::GetInstancePtr();
+    iVar2 = Online_Friends::Crossplay_FindIndex(pOVar3,task->m_controllerIndex,s_rejectFriendXUID);
+    if (iVar2 != -1) {
       this = OnlinePresenceNotifications::GetInstance();
       OnlinePresenceNotifications::UnsubscribeFromUser
-                (this,param_1->m_controllerIndex,s_rejectFriendXUID,CrossplayFriend);
+                (this,task->m_controllerIndex,s_rejectFriendXUID,CrossplayFriend);
     }
-    ClearList(0,param_1->m_controllerIndex);
-    pOVar5 = Online_Friends::GetInstancePtr();
-    Online_Friends::Crossplay_FetchFriendsList(pOVar5,param_1->m_controllerIndex);
-    ClearList(1,param_1->m_controllerIndex);
-    pOVar5 = Online_Friends::GetInstancePtr();
-    Online_Friends::Crossplay_FetchIncomingFriendRequests(pOVar5,param_1->m_controllerIndex);
-    ClearList(2,param_1->m_controllerIndex);
-    pOVar5 = Online_Friends::GetInstancePtr();
-    Online_Friends::Crossplay_FetchOutgoingFriendRequests(pOVar5,param_1->m_controllerIndex);
-    plVar1 = LUI_luaVM;
-    LVar4 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-    bVar2 = LUI_BeginEvent(LVar4,"remove_friend_complete",plVar1);
-    if (bVar2) {
+    ClearList(0,task->m_controllerIndex);
+    pOVar3 = Online_Friends::GetInstancePtr();
+    Online_Friends::Crossplay_FetchFriendsList(pOVar3,task->m_controllerIndex);
+    ClearList(1,task->m_controllerIndex);
+    pOVar3 = Online_Friends::GetInstancePtr();
+    Online_Friends::Crossplay_FetchIncomingFriendRequests(pOVar3,task->m_controllerIndex);
+    ClearList(2,task->m_controllerIndex);
+    pOVar3 = Online_Friends::GetInstancePtr();
+    Online_Friends::Crossplay_FetchOutgoingFriendRequests(pOVar3,task->m_controllerIndex);
+    luaVM = LUI_luaVM;
+    localClient = CL_Mgr_GetClientFromController(task->m_controllerIndex);
+    bVar1 = LUI_BeginEvent(localClient,"remove_friend_complete",luaVM);
+    if (bVar1) {
       LUI_EndEvent(LUI_luaVM);
     }
   }
-  XVar6 = XUID::NullXUID();
-  XUID::operator=(&s_rejectFriendXUID,(XUID *)XVar6.m_id);
+  xuid = XUID::NullXUID();
+  XUID::operator=(&s_rejectFriendXUID,(XUID *)xuid.m_id);
   s_rejectFriendInProgress = false;
   return;
 }
@@ -1109,7 +1110,8 @@ void __cdecl RejectFriendCallback(GenericTask *param_1,eTaskManagerTaskState par
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-Online_Friends::Crossplay_RejectFriend(Online_Friends *this,int param_1,bdUserAccountID *param_2)
+Online_Friends::Crossplay_RejectFriend
+          (Online_Friends *this,int controllerIndex,bdUserAccountID *userId)
 
 {
   longlong *plVar1;
@@ -1119,10 +1121,10 @@ Online_Friends::Crossplay_RejectFriend(Online_Friends *this,int param_1,bdUserAc
   bool bVar5;
   DWServicesAccess *this_00;
   DWFriends *this_01;
-  bdUserAccountID *pbVar6;
-  bdReference<bdRemoteTask> bVar7;
+  bdUserAccountID *response;
+  bdReference<bdRemoteTask> bVar6;
   TaskManager *this_02;
-  XUID XVar8;
+  XUID xuid;
   undefined1 auStack_128 [32];
   undefined1 local_108 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_e0;
@@ -1139,7 +1141,7 @@ Online_Friends::Crossplay_RejectFriend(Online_Friends *this,int param_1,bdUserAc
   
   local_b8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_128;
-  local_50 = param_2;
+  local_50 = userId;
   if (s_rejectFriendInProgress) {
     Com_PrintError(0xe,
                    "%s: Couldn\'t reject friend %zu because we are in the process rejecting someone else\n"
@@ -1159,11 +1161,11 @@ Online_Friends::Crossplay_RejectFriend(Online_Friends *this,int param_1,bdUserAc
     local_b0.m_localTaskId = 0;
     local_b0.m_task = (GenericTask *)0x0;
     this_00 = DWServicesAccess::GetInstance();
-    this_01 = DWServicesAccess::GetFriends(this_00,param_1);
-    pbVar6 = bdUserAccountID::bdUserAccountID(&local_98,param_2);
-    bVar7 = DWFriends::rejectFriend
-                      (this_01,(bdUserAccountID *)&local_c8,(bdRejectFriendResponse *)pbVar6);
-    if (bVar7.m_ptr != (bdRemoteTask *)(local_108 + 0x20)) {
+    this_01 = DWServicesAccess::GetFriends(this_00,controllerIndex);
+    response = bdUserAccountID::bdUserAccountID(&local_98,userId);
+    bVar6 = DWFriends::rejectFriend
+                      (this_01,(bdUserAccountID *)&local_c8,(bdRejectFriendResponse *)response);
+    if (bVar6.m_ptr != (bdRemoteTask *)(local_108 + 0x20)) {
       if ((bdRemoteTask *)local_108._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = (longlong *)(local_108._32_8_ + 8);
@@ -1174,7 +1176,7 @@ Online_Friends::Crossplay_RejectFriend(Online_Friends *this,int param_1,bdUserAc
           (**(code **)*(longlong *)local_108._32_8_)(local_108._32_8_,1);
         }
       }
-      local_108._32_8_ = (bVar7.m_ptr)->_padding_;
+      local_108._32_8_ = (bVar6.m_ptr)->_padding_;
       if ((bdRemoteTask *)local_108._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         *(int *)&((bdRemoteTask *)local_108._32_8_)->_padding_ =
@@ -1193,19 +1195,19 @@ Online_Friends::Crossplay_RejectFriend(Online_Friends *this,int param_1,bdUserAc
       }
     }
     local_e0 = RejectFriendCallback;
-    local_108._0_4_ = param_1;
+    local_108._0_4_ = controllerIndex;
     local_108._8_8_ = this;
     if ((bdRemoteTask *)local_108._32_8_ != (bdRemoteTask *)0x0) {
       this_02 = TaskManager::GetInstance();
       bVar5 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_108,&local_b0);
       if (bVar5) {
-        XVar8 = XUID::FromUniversalId((ulong64)&local_c0);
-        XUID::operator=(&s_rejectFriendXUID,(XUID *)XVar8.m_id);
+        xuid = XUID::FromUniversalId((ulong64)&local_c0);
+        XUID::operator=(&s_rejectFriendXUID,(XUID *)xuid.m_id);
         s_rejectFriendInProgress = true;
         Com_Printf(0xe,"%s: Started task to remove friend %zu\n");
         TaskCreateRequest::~TaskCreateRequest((TaskCreateRequest *)local_108);
-        bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-        bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
+        bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userId->field_0x38);
+        bdReferencable::~bdReferencable((bdReferencable *)&userId->field_0x38);
         return true;
       }
     }
@@ -1235,8 +1237,8 @@ Online_Friends::Crossplay_RejectFriend(Online_Friends *this,int param_1,bdUserAc
       (**(code **)((longlong)*(IAsyncInfo *)local_108._24_8_ + 0x10))();
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userId->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userId->field_0x38);
   return false;
 }
 
@@ -1248,13 +1250,13 @@ Online_Friends::Crossplay_RejectFriend(Online_Friends *this,int param_1,bdUserAc
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-Online_Friends::Crossplay_RemoveFriend(Online_Friends *this,int param_1,XUID param_2)
+Online_Friends::Crossplay_RemoveFriend(Online_Friends *this,int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
-  bdUserAccountID *pbVar3;
-  int iVar4;
+  bdUserAccountID *userId;
+  int iVar3;
   XUID local_res18 [2];
   undefined1 auStack_108 [32];
   XUID local_e8;
@@ -1265,23 +1267,23 @@ Online_Friends::Crossplay_RemoveFriend(Online_Friends *this,int param_1,XUID par
   
   local_e0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_108;
-  local_res18[0].m_id = param_2.m_id;
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  local_res18[0].m_id = xuid.m_id;
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_88);
   local_e8.m_id = local_res18[0].m_id;
-  iVar4 = 0;
+  iVar3 = 0;
   if (0 < s_dwFriendData[(int)LVar2][0].count) {
     do {
-      bVar1 = XUID::operator==(&s_dwFriendData[(int)LVar2][0].list[iVar4].xuid,&local_e8);
+      bVar1 = XUID::operator==(&s_dwFriendData[(int)LVar2][0].list[iVar3].xuid,&local_e8);
       if (bVar1) {
         local_88._48_8_ = XUID::GetUniversalId(&local_e8);
         Core_strcpy(local_88 + 0x20,10,"uno");
-        pbVar3 = bdUserAccountID::bdUserAccountID(&local_d8,(bdUserAccountID *)local_88);
-        bVar1 = Crossplay_RejectFriend(this,param_1,pbVar3);
+        userId = bdUserAccountID::bdUserAccountID(&local_d8,(bdUserAccountID *)local_88);
+        bVar1 = Crossplay_RejectFriend(this,controllerIndex,userId);
         goto LAB_140be63a1;
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < s_dwFriendData[(int)LVar2][0].count);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < s_dwFriendData[(int)LVar2][0].count);
   }
   XUID::ToDevString(local_res18);
   Com_PrintError(0xe,"%s: friend %s not present to remove\n");
@@ -1300,14 +1302,14 @@ LAB_140be63a1:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-Online_Friends::Crossplay_CancelFriendRequest(Online_Friends *this,int param_1,XUID param_2)
+Online_Friends::Crossplay_CancelFriendRequest(Online_Friends *this,int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
-  bdUserAccountID *pbVar3;
+  bdUserAccountID *userId;
+  int iVar3;
   int iVar4;
-  int iVar5;
   XUID local_res18;
   undefined1 auStack_108 [32];
   XUID local_e8;
@@ -1318,27 +1320,27 @@ Online_Friends::Crossplay_CancelFriendRequest(Online_Friends *this,int param_1,X
   
   local_e0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_108;
-  local_res18.m_id = param_2.m_id;
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  local_res18.m_id = xuid.m_id;
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_88);
   local_e8.m_id = local_res18.m_id;
+  iVar3 = 0;
   iVar4 = 0;
-  iVar5 = 0;
   if (0 < s_dwFriendData[(int)LVar2][1].count) {
     do {
-      bVar1 = XUID::operator==(&s_dwFriendData[(int)LVar2][1].list[iVar5].xuid,&local_e8);
+      bVar1 = XUID::operator==(&s_dwFriendData[(int)LVar2][1].list[iVar4].xuid,&local_e8);
       if (bVar1) goto LAB_140be498d;
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < s_dwFriendData[(int)LVar2][1].count);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < s_dwFriendData[(int)LVar2][1].count);
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
   local_e8.m_id = local_res18.m_id;
   if (0 < s_dwFriendData[(int)LVar2][2].count) {
     do {
-      bVar1 = XUID::operator==(&s_dwFriendData[(int)LVar2][2].list[iVar4].xuid,&local_e8);
+      bVar1 = XUID::operator==(&s_dwFriendData[(int)LVar2][2].list[iVar3].xuid,&local_e8);
       if (bVar1) goto LAB_140be498d;
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < s_dwFriendData[(int)LVar2][2].count);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < s_dwFriendData[(int)LVar2][2].count);
   }
   XUID::ToDevString(&local_res18);
   Com_PrintError(0xe,"%s: friend request (outgoing or incoming) for %s not present to remove\n");
@@ -1350,8 +1352,8 @@ LAB_140be4949:
 LAB_140be498d:
   local_88._48_8_ = XUID::GetUniversalId(&local_e8);
   Core_strcpy(local_88 + 0x20,10,"uno");
-  pbVar3 = bdUserAccountID::bdUserAccountID(&local_d8,(bdUserAccountID *)local_88);
-  bVar1 = Crossplay_RejectFriend(this,param_1,pbVar3);
+  userId = bdUserAccountID::bdUserAccountID(&local_d8,(bdUserAccountID *)local_88);
+  bVar1 = Crossplay_RejectFriend(this,controllerIndex,userId);
   goto LAB_140be4949;
 }
 
@@ -1364,145 +1366,143 @@ LAB_140be498d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FetchFriendsListComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl FetchFriendsListComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
-  LocalClientNum_t LVar4;
-  uint uVar5;
-  int iVar6;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
+  uint uVar3;
+  int iVar4;
   bdGetFriendsResponse *this;
   bdCrossPlatformFriend *this_00;
-  bdUserDetails *pbVar7;
-  XUID XVar8;
-  char *pcVar9;
+  bdUserDetails *pbVar5;
+  XUID xuid;
+  char *pcVar6;
   OnlinePresenceNotifications *this_01;
-  Online_Friends *pOVar10;
-  DWFriendData (*paDVar11) [3];
+  Online_Friends *pOVar7;
+  DWFriendData (*paDVar8) [3];
+  ulonglong uVar9;
+  uint uVar10;
   ulonglong uVar12;
-  uint uVar13;
-  ulonglong uVar15;
   DWFriend *this_02;
   undefined1 auStackY_188 [32];
   undefined1 local_140 [8];
   undefined1 local_138 [128];
   bdUserDetails local_b8;
-  ulonglong uVar14;
+  ulonglong uVar11;
   
   local_b8._128_8_ = __security_cookie ^ (ulonglong)auStackY_188;
-  LVar3 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-  paDVar11 = s_dwFriendData + (int)LVar3;
-  LVar4 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-  this = GetGetFriendsTaskResponse(LVar4);
-  if (param_2 == TASKSTATE_SUCCESS) {
-    uVar12 = 0;
-    uVar5 = bdGetFriendsResponse::getNumFriends(this);
-    uVar14 = uVar12;
-    if (uVar5 != 0) {
+  LVar2 = CL_Mgr_GetClientFromController(task->m_controllerIndex);
+  paDVar8 = s_dwFriendData + (int)LVar2;
+  localClientNum = CL_Mgr_GetClientFromController(task->m_controllerIndex);
+  this = GetGetFriendsTaskResponse(localClientNum);
+  if (state == TASKSTATE_SUCCESS) {
+    uVar9 = 0;
+    uVar3 = bdGetFriendsResponse::getNumFriends(this);
+    uVar11 = uVar9;
+    if (uVar3 != 0) {
       do {
-        if ((*paDVar11)[0].activeFetchingCount == s_dwFriendData[(int)LVar3][0].listSize) break;
-        this_00 = bdGetFriendsResponse::getFriend(this,(uint)uVar14);
-        this_02 = s_dwFriendData[(int)LVar3][0].list + (*paDVar11)[0].activeFetchingCount;
-        pbVar7 = bdCrossPlatformFriend::getUserDetails(this_00,(bdUserDetails *)local_138);
-        bdUserDetails::getUserID(pbVar7);
-        XVar8 = XUID::FromUniversalId((ulong64)local_140);
-        XUID::operator=(&this_02->xuid,(XUID *)XVar8.m_id);
+        if ((*paDVar8)[0].activeFetchingCount == s_dwFriendData[(int)LVar2][0].listSize) break;
+        this_00 = bdGetFriendsResponse::getFriend(this,(uint)uVar11);
+        this_02 = s_dwFriendData[(int)LVar2][0].list + (*paDVar8)[0].activeFetchingCount;
+        pbVar5 = bdCrossPlatformFriend::getUserDetails(this_00,(bdUserDetails *)local_138);
+        bdUserDetails::getUserID(pbVar5);
+        xuid = XUID::FromUniversalId((ulong64)local_140);
+        XUID::operator=(&this_02->xuid,(XUID *)xuid.m_id);
         bdUserDetails::~bdUserDetails((bdUserDetails *)(local_138 + 0x80));
         bdReferencable::~bdReferencable((bdReferencable *)(local_138 + 0x80));
-        pbVar7 = bdCrossPlatformFriend::getUserDetails(this_00,(bdUserDetails *)local_138);
-        pcVar9 = bdUserDetails::getUsername(pbVar7);
-        Core_strcpy(this_02->name,0x40,pcVar9);
+        pbVar5 = bdCrossPlatformFriend::getUserDetails(this_00,(bdUserDetails *)local_138);
+        pcVar6 = bdUserDetails::getUsername(pbVar5);
+        Core_strcpy(this_02->name,0x40,pcVar6);
         bdUserDetails::~bdUserDetails((bdUserDetails *)(local_138 + 0x80));
         bdReferencable::~bdReferencable((bdReferencable *)(local_138 + 0x80));
-        pbVar7 = bdCrossPlatformFriend::getUserDetails(this_00,(bdUserDetails *)local_138);
-        bVar2 = bdUserDetails::getUsernameWithHash(pbVar7,&local_b8.field_0x10);
+        pbVar5 = bdCrossPlatformFriend::getUserDetails(this_00,(bdUserDetails *)local_138);
+        bVar1 = bdUserDetails::getUsernameWithHash(pbVar5,&local_b8.field_0x10);
         bdUserDetails::~bdUserDetails((bdUserDetails *)(local_138 + 0x80));
         bdReferencable::~bdReferencable((bdReferencable *)(local_138 + 0x80));
-        if (bVar2) {
+        if (bVar1) {
           Core_strcpy_truncate(this_02->nameWithHash,0x40,&local_b8.field_0x10);
         }
-        (*paDVar11)[0].activeFetchingCount = (*paDVar11)[0].activeFetchingCount + 1;
-        uVar13 = (uint)uVar14 + 1;
-        uVar14 = (ulonglong)uVar13;
-        uVar5 = bdGetFriendsResponse::getNumFriends(this);
-      } while (uVar13 < uVar5);
+        (*paDVar8)[0].activeFetchingCount = (*paDVar8)[0].activeFetchingCount + 1;
+        uVar10 = (uint)uVar11 + 1;
+        uVar11 = (ulonglong)uVar10;
+        uVar3 = bdGetFriendsResponse::getNumFriends(this);
+      } while (uVar10 < uVar3);
     }
-    uVar5 = bdGetFriendsResponse::getNumFriends(this);
-    if (uVar5 != 0) {
-      pcVar9 = bdGetFriendsResponse::getPageToken(this);
-      iVar6 = I_strcmp(pcVar9,"");
-      if ((iVar6 != 0) &&
-         ((*paDVar11)[0].activeFetchingCount != s_dwFriendData[(int)LVar3][0].listSize)) {
-        pcVar9 = bdGetFriendsResponse::getPageToken(this);
-        Crossplay_FetchFriendsList_Internal(param_1->m_controllerIndex,pcVar9);
+    uVar3 = bdGetFriendsResponse::getNumFriends(this);
+    if (uVar3 != 0) {
+      pcVar6 = bdGetFriendsResponse::getPageToken(this);
+      iVar4 = I_strcmp(pcVar6,"");
+      if ((iVar4 != 0) &&
+         ((*paDVar8)[0].activeFetchingCount != s_dwFriendData[(int)LVar2][0].listSize)) {
+        pcVar6 = bdGetFriendsResponse::getPageToken(this);
+        Crossplay_FetchFriendsList_Internal(task->m_controllerIndex,pcVar6);
         return;
       }
     }
-    iVar6 = (*paDVar11)[0].activeFetchingCount;
-    s_dwFriendData[(int)LVar3][0].count = iVar6;
-    s_dwFriendData[(int)LVar3][0].listFetchState = FETCHED;
-    uVar14 = uVar12;
-    uVar15 = uVar12;
-    if (0 < iVar6) {
+    iVar4 = (*paDVar8)[0].activeFetchingCount;
+    s_dwFriendData[(int)LVar2][0].count = iVar4;
+    s_dwFriendData[(int)LVar2][0].listFetchState = FETCHED;
+    uVar11 = uVar9;
+    uVar12 = uVar9;
+    if (0 < iVar4) {
       do {
         this_01 = OnlinePresenceNotifications::GetInstance();
         OnlinePresenceNotifications::SubscribeToUser
-                  (this_01,param_1->m_controllerIndex,
-                   (XUID)*(ulong64 *)((s_dwFriendData[(int)LVar3][0].list)->name + (uVar15 - 8)),
+                  (this_01,task->m_controllerIndex,
+                   (XUID)*(ulong64 *)((s_dwFriendData[(int)LVar2][0].list)->name + (uVar12 - 8)),
                    CrossplayFriend);
-        uVar5 = (int)uVar14 + 1;
-        uVar14 = (ulonglong)uVar5;
-        uVar15 = uVar15 + 0x90;
-      } while ((int)uVar5 < s_dwFriendData[(int)LVar3][0].count);
+        uVar3 = (int)uVar11 + 1;
+        uVar11 = (ulonglong)uVar3;
+        uVar12 = uVar12 + 0x90;
+      } while ((int)uVar3 < s_dwFriendData[(int)LVar2][0].count);
     }
-    pOVar10 = Online_Friends::GetInstance();
-    bVar2 = Online_Friends::FavoriteFriends_IsEnabled(pOVar10);
-    if (bVar2) {
+    pOVar7 = Online_Friends::GetInstance();
+    bVar1 = Online_Friends::FavoriteFriends_IsEnabled(pOVar7);
+    if (bVar1) {
       Com_Printf(0x19,"Crossplay, FetchFriendsListComplete called\n");
-      pOVar10 = Online_Friends::GetInstance();
-      Online_Friends::FavoriteFriends_SetCrossplayFriendsListExists
-                (pOVar10,param_1->m_controllerIndex);
+      pOVar7 = Online_Friends::GetInstance();
+      Online_Friends::FavoriteFriends_SetCrossplayFriendsListExists(pOVar7,task->m_controllerIndex);
     }
     Online_Friends::GetInstance();
-    uVar5 = param_1->m_controllerIndex;
-    if (7 < uVar5) {
+    uVar3 = task->m_controllerIndex;
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp"
                          ,0x50b,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )"
                          ,"controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    LVar3 = CL_Mgr_GetClientFromController(uVar5);
-    uVar14 = uVar12;
-    if (0 < s_dwFriendData[(int)LVar3][0].count) {
+    LVar2 = CL_Mgr_GetClientFromController(uVar3);
+    uVar11 = uVar9;
+    if (0 < s_dwFriendData[(int)LVar2][0].count) {
       do {
-        bVar2 = XUID::IsValid(&s_dwFriendData[(int)LVar3][0].list[(int)uVar14].xuid);
-        if ((bVar2) && ((s_dwFriendData[(int)LVar3][0].list)->nameWithHash[uVar12 + 0x40] == '\0'))
-        {
-          pOVar10 = Online_Friends::GetInstance();
-          bVar2 = Online_Friends::IsFriendByID
-                            (pOVar10,uVar5,
+        bVar1 = XUID::IsValid(&s_dwFriendData[(int)LVar2][0].list[(int)uVar11].xuid);
+        if ((bVar1) && ((s_dwFriendData[(int)LVar2][0].list)->nameWithHash[uVar9 + 0x40] == '\0')) {
+          pOVar7 = Online_Friends::GetInstance();
+          bVar1 = Online_Friends::IsFriendByID
+                            (pOVar7,uVar3,
                              (XUID)*(ulong64 *)
-                                    ((s_dwFriendData[(int)LVar3][0].list)->name + (uVar12 - 8)));
-          if (bVar2) {
-            (s_dwFriendData[(int)LVar3][0].list)->nameWithHash[uVar12 + 0x40] = '\x01';
+                                    ((s_dwFriendData[(int)LVar2][0].list)->name + (uVar9 - 8)));
+          if (bVar1) {
+            (s_dwFriendData[(int)LVar2][0].list)->nameWithHash[uVar9 + 0x40] = '\x01';
           }
         }
-        uVar13 = (int)uVar14 + 1;
-        uVar12 = uVar12 + 0x90;
-        uVar14 = (ulonglong)uVar13;
-      } while ((int)uVar13 < s_dwFriendData[(int)LVar3][0].count);
+        uVar10 = (int)uVar11 + 1;
+        uVar9 = uVar9 + 0x90;
+        uVar11 = (ulonglong)uVar10;
+      } while ((int)uVar10 < s_dwFriendData[(int)LVar2][0].count);
     }
-    plVar1 = LUI_luaVM;
-    LVar3 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-    bVar2 = LUI_BeginEvent(LVar3,"fetch_friend_data_complete",plVar1);
-    if (bVar2) {
+    luaVM = LUI_luaVM;
+    LVar2 = CL_Mgr_GetClientFromController(task->m_controllerIndex);
+    bVar1 = LUI_BeginEvent(LVar2,"fetch_friend_data_complete",luaVM);
+    if (bVar1) {
       LUI_EndEvent(LUI_luaVM);
     }
   }
   else {
-    TrackError(0,param_1->m_controllerIndex);
+    TrackError(0,task->m_controllerIndex);
   }
   return;
 }
@@ -1513,7 +1513,7 @@ void __cdecl FetchFriendsListComplete(GenericTask *param_1,eTaskManagerTaskState
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl Crossplay_FetchFriendsList_Internal(int param_1,char *param_2)
+bool __cdecl Crossplay_FetchFriendsList_Internal(int controllerIndex,char *pageToken)
 
 {
   longlong *plVar1;
@@ -1548,11 +1548,11 @@ bool __cdecl Crossplay_FetchFriendsList_Internal(int param_1,char *param_2)
   local_1c = 0;
   local_70.m_localTaskId = 0;
   local_70.m_task = (GenericTask *)0x0;
-  LVar6 = CL_Mgr_GetClientFromController(param_1);
+  LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
   this = GetGetFriendsTaskResponse(LVar6);
   bdGetFriendsResponse::clearBuffer(this);
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetFriends(this_00,param_1);
+  this_01 = DWServicesAccess::GetFriends(this_00,controllerIndex);
   bVar7 = DWFriends::getFriends(this_01,(bdGetFriendsResponse *)&local_res18,(char *)this);
   if (bVar7.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
     if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
@@ -1584,12 +1584,12 @@ bool __cdecl Crossplay_FetchFriendsList_Internal(int param_1,char *param_2)
     }
   }
   local_30 = FetchFriendsListComplete;
-  local_58._0_4_ = param_1;
+  local_58._0_4_ = controllerIndex;
   if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
     this_02 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_58,&local_70);
     if (bVar5) {
-      LVar6 = CL_Mgr_GetClientFromController(param_1);
+      LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
       s_dwFriendData[(int)LVar6][0].listFetchState = FETCHING;
       Com_Printf(0xe,"%s: Started task to fetch friends\n");
       pOVar8 = Online_Friends::GetInstance();
@@ -1597,13 +1597,13 @@ bool __cdecl Crossplay_FetchFriendsList_Internal(int param_1,char *param_2)
       if (bVar5) {
         Com_Printf(0x19,"Crossplay_FetchFriendsList_Internal called\n");
         pOVar8 = Online_Friends::GetInstance();
-        Online_Friends::FavoriteFriends_SetCrossplayFriendsListDoesNotExist(pOVar8,param_1);
+        Online_Friends::FavoriteFriends_SetCrossplayFriendsListDoesNotExist(pOVar8,controllerIndex);
       }
       bVar5 = true;
       goto LAB_140be4d20;
     }
   }
-  TrackError(0,param_1);
+  TrackError(0,controllerIndex);
   Com_PrintError(0xe,"%s: Failed to fetch friends\n");
   bVar5 = false;
 LAB_140be4d20:
@@ -1640,7 +1640,7 @@ LAB_140be4d20:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall Online_Friends::Crossplay_FetchFriendsList(Online_Friends *this,int param_1)
+bool __thiscall Online_Friends::Crossplay_FetchFriendsList(Online_Friends *this,int controllerIndex)
 
 {
   int iVar1;
@@ -1649,7 +1649,7 @@ bool __thiscall Online_Friends::Crossplay_FetchFriendsList(Online_Friends *this,
   int iVar4;
   int iVar5;
   
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
+  LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
   if (s_dwFriendData[(int)LVar3][0].listFetchState == REQUIRES_FETCHING) {
     iVar1 = s_dwFriendData[(int)LVar3][0].errorCount;
     if (iVar1 != 0) {
@@ -1660,9 +1660,9 @@ bool __thiscall Online_Friends::Crossplay_FetchFriendsList(Online_Friends *this,
       if (iVar5 <= s_dwFriendData[(int)LVar3][0].lastFailTime +
                    iVar4 * (1 << ((char)iVar1 - 1U & 0x1f))) goto LAB_140be4aff;
     }
-    LVar3 = CL_Mgr_GetClientFromController(param_1);
+    LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
     s_dwFriendData[(int)LVar3][0].activeFetchingCount = 0;
-    bVar2 = Crossplay_FetchFriendsList_Internal(param_1,"");
+    bVar2 = Crossplay_FetchFriendsList_Internal(controllerIndex,"");
   }
   else {
 LAB_140be4aff:
@@ -1681,21 +1681,21 @@ LAB_140be4aff:
 
 void __cdecl
 FetchPendingFriendsComplete
-          (int param_1,eTaskManagerTaskState param_2,DWFriendData *param_3,
-          bdGetPendingFriendsResponse *param_4)
+          (int controllerIndex,eTaskManagerTaskState state,DWFriendData *friendData,
+          bdGetPendingFriendsResponse *response)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  uint uVar3;
-  LocalClientNum_t LVar4;
+  lua_State *luaVM;
+  bool bVar1;
+  uint uVar2;
+  LocalClientNum_t localClient;
   bdCrossPlatformFriend *this;
-  XUID XVar5;
-  char *pcVar6;
+  XUID xuid;
+  char *src;
   char *this_00;
-  ulonglong uVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  ulonglong uVar3;
+  uint uVar4;
+  ulonglong uVar5;
   undefined1 auStack_108 [32];
   undefined8 local_e8;
   undefined1 local_e0 [8];
@@ -1704,43 +1704,43 @@ FetchPendingFriendsComplete
   
   local_e8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_108;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    uVar3 = bdGetPendingFriendsResponse::getNumFriends(param_4);
-    if (param_3->listSize < (int)uVar3) {
-      uVar3 = param_3->listSize;
+  if (state == TASKSTATE_SUCCESS) {
+    uVar2 = bdGetPendingFriendsResponse::getNumFriends(response);
+    if (friendData->listSize < (int)uVar2) {
+      uVar2 = friendData->listSize;
     }
-    uVar7 = 0;
-    uVar9 = uVar7;
-    if (uVar3 != 0) {
+    uVar3 = 0;
+    uVar5 = uVar3;
+    if (uVar2 != 0) {
       do {
-        this_00 = param_3->list->name + (uVar7 - 8);
-        this = bdGetPendingFriendsResponse::getFriend(param_4,(uint)uVar9);
+        this_00 = friendData->list->name + (uVar3 - 8);
+        this = bdGetPendingFriendsResponse::getFriend(response,(uint)uVar5);
         bdCrossPlatformFriend::getUserDetails(this,(bdUserDetails *)local_d8);
         bdUserDetails::getUserID((bdUserDetails *)local_d8);
-        XVar5 = XUID::FromUniversalId((ulong64)local_e0);
-        XUID::operator=((XUID *)this_00,(XUID *)XVar5.m_id);
-        pcVar6 = bdUserDetails::getUsername((bdUserDetails *)local_d8);
-        Core_strcpy(this_00 + 8,0x40,pcVar6);
+        xuid = XUID::FromUniversalId((ulong64)local_e0);
+        XUID::operator=((XUID *)this_00,(XUID *)xuid.m_id);
+        src = bdUserDetails::getUsername((bdUserDetails *)local_d8);
+        Core_strcpy(this_00 + 8,0x40,src);
         bdUserDetails::getUsernameHash((bdUserDetails *)local_d8);
         bdUserDetails::getUsername((bdUserDetails *)local_d8);
         Com_sprintf<64>((char (*) [64])(this_00 + 0x48),"%s%d");
         bdUserDetails::~bdUserDetails((bdUserDetails *)&stack0xffffffffffffffa8);
         bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffa8);
-        uVar8 = (uint)uVar9 + 1;
-        uVar7 = uVar7 + 0x90;
-        uVar9 = (ulonglong)uVar8;
-      } while (uVar8 < uVar3);
+        uVar4 = (uint)uVar5 + 1;
+        uVar3 = uVar3 + 0x90;
+        uVar5 = (ulonglong)uVar4;
+      } while (uVar4 < uVar2);
     }
-    param_3->count = uVar3;
-    param_3->listFetchState = FETCHED;
+    friendData->count = uVar2;
+    friendData->listFetchState = FETCHED;
   }
   else {
-    TrackError(1,param_1);
+    TrackError(1,controllerIndex);
   }
-  plVar1 = LUI_luaVM;
-  LVar4 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar4,"fetch_friend_request_complete",plVar1);
-  if (bVar2) {
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"fetch_friend_request_complete",luaVM);
+  if (bVar1) {
     LUI_EndEvent(LUI_luaVM);
   }
   return;
@@ -1755,14 +1755,14 @@ FetchPendingFriendsComplete
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FetchIncomingFriendRequestsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl FetchIncomingFriendRequestsComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   LocalClientNum_t LVar1;
   LocalClientNum_t LVar2;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-  LVar2 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
+  LVar1 = CL_Mgr_GetClientFromController(task->m_controllerIndex);
+  LVar2 = CL_Mgr_GetClientFromController(task->m_controllerIndex);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_14a151604) {
     _Init_thread_header(&DAT_14a151604);
@@ -1776,7 +1776,7 @@ void __cdecl FetchIncomingFriendRequestsComplete(GenericTask *param_1,eTaskManag
     }
   }
   FetchPendingFriendsComplete
-            (param_1->m_controllerIndex,param_2,s_dwFriendData[(int)LVar1] + 1,
+            (task->m_controllerIndex,state,s_dwFriendData[(int)LVar1] + 1,
              (bdGetPendingFriendsResponse *)(&DAT_14a103170 + (longlong)(int)LVar2 * 0x209e8));
   return;
 }
@@ -1792,7 +1792,7 @@ void __cdecl FetchIncomingFriendRequestsComplete(GenericTask *param_1,eTaskManag
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-Online_Friends::Crossplay_FetchIncomingFriendRequests(Online_Friends *this,int param_1)
+Online_Friends::Crossplay_FetchIncomingFriendRequests(Online_Friends *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -1816,7 +1816,7 @@ Online_Friends::Crossplay_FetchIncomingFriendRequests(Online_Friends *this,int p
   bool local_30;
   uint local_2c;
   
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
+  LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
   if (s_dwFriendData[(int)LVar7][1].listFetchState != REQUIRES_FETCHING) {
     return false;
   }
@@ -1843,7 +1843,7 @@ Online_Friends::Crossplay_FetchIncomingFriendRequests(Online_Friends *this,int p
   local_2c = 0;
   local_80.m_localTaskId = 0;
   local_80.m_task = (GenericTask *)0x0;
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
+  LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
   if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                0x6ec) < DAT_14a151604) && (_Init_thread_header(&DAT_14a151604), DAT_14a151604 == -1)
      ) {
@@ -1857,7 +1857,7 @@ Online_Friends::Crossplay_FetchIncomingFriendRequests(Online_Friends *this,int p
   bdGetPendingFriendsResponse::clearBuffer
             ((bdGetPendingFriendsResponse *)(&DAT_14a103170 + (longlong)(int)LVar7 * 0x209e8));
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetFriends(this_00,param_1);
+  this_01 = DWServicesAccess::GetFriends(this_00,controllerIndex);
   bVar10 = DWFriends::getPending
                      (this_01,(bdGetPendingFriendsResponse *)&local_res18,
                       (int)(bdGetPendingFriendsResponse *)
@@ -1892,20 +1892,20 @@ Online_Friends::Crossplay_FetchIncomingFriendRequests(Online_Friends *this,int p
     }
   }
   local_40 = FetchIncomingFriendRequestsComplete;
-  local_68._0_4_ = param_1;
+  local_68._0_4_ = controllerIndex;
   local_68._8_8_ = this;
   if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
     this_02 = TaskManager::GetInstance();
     bVar6 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_68,&local_80);
     if (bVar6) {
-      LVar7 = CL_Mgr_GetClientFromController(param_1);
+      LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
       s_dwFriendData[(int)LVar7][1].listFetchState = FETCHING;
       Com_Printf(0xe,"%s: Started task to fetch incoming friend requests\n");
       bVar6 = true;
       goto LAB_140be506d;
     }
   }
-  TrackError(1,param_1);
+  TrackError(1,controllerIndex);
   Com_PrintError(0xe,"%s: Failed to fetch incoming friend requests\n");
   bVar6 = false;
 LAB_140be506d:
@@ -1945,14 +1945,14 @@ LAB_140be506d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FetchOutgoingFriendRequestsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl FetchOutgoingFriendRequestsComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   LocalClientNum_t LVar1;
   LocalClientNum_t LVar2;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-  LVar2 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
+  LVar1 = CL_Mgr_GetClientFromController(task->m_controllerIndex);
+  LVar2 = CL_Mgr_GetClientFromController(task->m_controllerIndex);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_14a19faa4) {
     _Init_thread_header(&DAT_14a19faa4);
@@ -1966,7 +1966,7 @@ void __cdecl FetchOutgoingFriendRequestsComplete(GenericTask *param_1,eTaskManag
     }
   }
   FetchPendingFriendsComplete
-            (param_1->m_controllerIndex,param_2,s_dwFriendData[(int)LVar1] + 2,
+            (task->m_controllerIndex,state,s_dwFriendData[(int)LVar1] + 2,
              (bdGetPendingFriendsResponse *)(&DAT_14a151610 + (longlong)(int)LVar2 * 0x209e8));
   return;
 }
@@ -1982,7 +1982,7 @@ void __cdecl FetchOutgoingFriendRequestsComplete(GenericTask *param_1,eTaskManag
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-Online_Friends::Crossplay_FetchOutgoingFriendRequests(Online_Friends *this,int param_1)
+Online_Friends::Crossplay_FetchOutgoingFriendRequests(Online_Friends *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -2006,7 +2006,7 @@ Online_Friends::Crossplay_FetchOutgoingFriendRequests(Online_Friends *this,int p
   bool local_30;
   uint local_2c;
   
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
+  LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
   if (s_dwFriendData[(int)LVar7][2].listFetchState != REQUIRES_FETCHING) {
     return false;
   }
@@ -2033,7 +2033,7 @@ Online_Friends::Crossplay_FetchOutgoingFriendRequests(Online_Friends *this,int p
   local_2c = 0;
   local_80.m_localTaskId = 0;
   local_80.m_task = (GenericTask *)0x0;
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
+  LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
   if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                0x6ec) < DAT_14a19faa4) && (_Init_thread_header(&DAT_14a19faa4), DAT_14a19faa4 == -1)
      ) {
@@ -2047,7 +2047,7 @@ Online_Friends::Crossplay_FetchOutgoingFriendRequests(Online_Friends *this,int p
   bdGetPendingFriendsResponse::clearBuffer
             ((bdGetPendingFriendsResponse *)(&DAT_14a151610 + (longlong)(int)LVar7 * 0x209e8));
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetFriends(this_00,param_1);
+  this_01 = DWServicesAccess::GetFriends(this_00,controllerIndex);
   bVar10 = DWFriends::getPending
                      (this_01,(bdGetPendingFriendsResponse *)&local_res18,
                       (int)(bdGetPendingFriendsResponse *)
@@ -2082,20 +2082,20 @@ Online_Friends::Crossplay_FetchOutgoingFriendRequests(Online_Friends *this,int p
     }
   }
   local_40 = FetchOutgoingFriendRequestsComplete;
-  local_68._0_4_ = param_1;
+  local_68._0_4_ = controllerIndex;
   local_68._8_8_ = this;
   if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
     this_02 = TaskManager::GetInstance();
     bVar6 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_68,&local_80);
     if (bVar6) {
-      LVar7 = CL_Mgr_GetClientFromController(param_1);
+      LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
       s_dwFriendData[(int)LVar7][2].listFetchState = FETCHING;
       Com_Printf(0xe,"%s: Started task to fetch outgoing friend requests\n");
       bVar6 = true;
       goto LAB_140be5450;
     }
   }
-  TrackError(2,param_1);
+  TrackError(2,controllerIndex);
   Com_PrintError(0xe,"%s: Failed to fetch outgoing friend requests\n");
   bVar6 = false;
 LAB_140be5450:
@@ -2133,14 +2133,14 @@ LAB_140be5450:
 
 bool __thiscall
 Online_Friends::Crossplay_GetFriends
-          (Online_Friends *this,int param_1,DWFriend **param_2,uint *param_3)
+          (Online_Friends *this,int controllerIndex,DWFriend **friendsOut,uint *numFriendsOut)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  *param_2 = s_dwFriendData[(int)LVar1][0].list;
-  *param_3 = s_dwFriendData[(int)LVar1][0].count;
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+  *friendsOut = s_dwFriendData[(int)LVar1][0].list;
+  *numFriendsOut = s_dwFriendData[(int)LVar1][0].count;
   return true;
 }
 
@@ -2151,17 +2151,17 @@ Online_Friends::Crossplay_GetFriends
 
 bool __thiscall
 Online_Friends::Crossplay_GetIncomingFriendRequests
-          (Online_Friends *this,int param_1,DWFriend **param_2,uint *param_3)
+          (Online_Friends *this,int controllerIndex,DWFriend **requestsOut,uint *numRequestsOut)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (s_dwFriendData[(int)LVar1][1].listFetchState != FETCHED) {
     return false;
   }
-  *param_2 = s_dwFriendData[(int)LVar1][1].list;
-  *param_3 = s_dwFriendData[(int)LVar1][1].count;
+  *requestsOut = s_dwFriendData[(int)LVar1][1].list;
+  *numRequestsOut = s_dwFriendData[(int)LVar1][1].count;
   return true;
 }
 
@@ -2172,17 +2172,17 @@ Online_Friends::Crossplay_GetIncomingFriendRequests
 
 bool __thiscall
 Online_Friends::Crossplay_GetOutgoingFriendRequests
-          (Online_Friends *this,int param_1,DWFriend **param_2,uint *param_3)
+          (Online_Friends *this,int controllerIndex,DWFriend **requestsOut,uint *numRequestsOut)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (s_dwFriendData[(int)LVar1][2].listFetchState != FETCHED) {
     return false;
   }
-  *param_2 = s_dwFriendData[(int)LVar1][2].list;
-  *param_3 = s_dwFriendData[(int)LVar1][2].count;
+  *requestsOut = s_dwFriendData[(int)LVar1][2].list;
+  *numRequestsOut = s_dwFriendData[(int)LVar1][2].count;
   return true;
 }
 
@@ -2191,7 +2191,8 @@ Online_Friends::Crossplay_GetOutgoingFriendRequests
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __thiscall Online_Friends::Crossplay_FindIndex(Online_Friends *this,int param_1,XUID param_2)
+int __thiscall
+Online_Friends::Crossplay_FindIndex(Online_Friends *this,int controllerIndex,XUID friendId)
 
 {
   bool bVar1;
@@ -2199,13 +2200,13 @@ int __thiscall Online_Friends::Crossplay_FindIndex(Online_Friends *this,int para
   int iVar3;
   XUID local_res18 [2];
   
-  local_res18[0].m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res18[0].m_id = friendId.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x3b0,ASSERT_TYPE_ASSERT,"(IsControllerValid( controllerIndex ))","%s");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
   if ((s_dwFriendData[(int)LVar2][0].listFetchState == FETCHED) &&
      (iVar3 = 0, 0 < s_dwFriendData[(int)LVar2][0].count)) {
     do {
@@ -2224,18 +2225,20 @@ int __thiscall Online_Friends::Crossplay_FindIndex(Online_Friends *this,int para
 
 bool __thiscall
 Online_Friends::Crossplay_FriendJoinable
-          (Online_Friends *this,int param_1,XUID param_2,char **param_3,char **param_4)
+          (Online_Friends *this,int localControllerIndex,XUID xuid,char **errorString,
+          char **devErrorString)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x3c9,ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  bVar1 = Live_HasOnlineServicesAndRequirementsToJoin(param_1,param_3,param_4);
+  bVar1 = Live_HasOnlineServicesAndRequirementsToJoin
+                    (localControllerIndex,errorString,devErrorString);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
@@ -2243,13 +2246,13 @@ Online_Friends::Crossplay_FriendJoinable
                        "(Live_HasOnlineServicesAndRequirementsToJoin( localControllerIndex, errorString, devErrorString ))"
                        ,"%s");
   }
-  iVar2 = Crossplay_FindIndex(this,param_1,param_2);
+  iVar2 = Crossplay_FindIndex(this,localControllerIndex,xuid);
   if (iVar2 == -1) {
-    *param_3 = "ONLINE/INVALID_FRIEND_INDEX";
+    *errorString = "ONLINE/INVALID_FRIEND_INDEX";
     bVar1 = false;
   }
   else {
-    bVar1 = Social_IsUserJoinable(param_1,param_2,true,param_3,param_4);
+    bVar1 = Social_IsUserJoinable(localControllerIndex,xuid,true,errorString,devErrorString);
   }
   return bVar1;
 }
@@ -2259,13 +2262,15 @@ Online_Friends::Crossplay_FriendJoinable
 
 bool __thiscall
 Online_Friends::Crossplay_FriendInvitable
-          (Online_Friends *this,int param_1,XUID param_2,char **param_3,char **param_4)
+          (Online_Friends *this,int controllerIndex,XUID xuid,char **errorString,
+          char **devErrorString)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite(param_1,param_3,param_4,false);
+  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite
+                    (controllerIndex,errorString,devErrorString,false);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
@@ -2273,25 +2278,25 @@ Online_Friends::Crossplay_FriendInvitable
                        "(Live_HasOnlineServicesAndRequirementsToInvite( controllerIndex, errorString, devErrorString, false ))"
                        ,"%s");
   }
-  bVar1 = Live_IsInGamemodeToInvite(param_3,param_4);
+  bVar1 = Live_IsInGamemodeToInvite(errorString,devErrorString);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x3e2,ASSERT_TYPE_ASSERT,
                        "(Live_IsInGamemodeToInvite( errorString, devErrorString ))","%s");
   }
-  iVar2 = Crossplay_FindIndex(this,param_1,param_2);
+  iVar2 = Crossplay_FindIndex(this,controllerIndex,xuid);
   if (iVar2 == -1) {
-    *param_3 = "ONLINE/INVALID_FRIEND_INDEX";
+    *errorString = "ONLINE/INVALID_FRIEND_INDEX";
     bVar1 = false;
   }
   else {
-    bVar1 = Social_IsUserInvitable(param_1,param_2,param_3,param_4);
+    bVar1 = Social_IsUserInvitable(controllerIndex,xuid,errorString,devErrorString);
     if (bVar1) {
       bVar1 = true;
     }
     else {
-      if (*param_3 == (char *)0x0) {
+      if (*errorString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp"
                            ,0x3ed,ASSERT_TYPE_ASSERT,"(*errorString)","%s");
@@ -2306,7 +2311,8 @@ Online_Friends::Crossplay_FriendInvitable
 // 140BE3B30  AddPlayerByNameCallback  (online/online_friends_crossplay.cpp:1015)
 
 void __cdecl
-AddPlayerByNameCallback(int param_1,bool param_2,bdCrossPlatformUser *param_3,uint param_4)
+AddPlayerByNameCallback
+          (int controllerIndex,bool success,bdCrossPlatformUser *results,uint numResults)
 
 {
   bool bVar1;
@@ -2314,23 +2320,23 @@ AddPlayerByNameCallback(int param_1,bool param_2,bdCrossPlatformUser *param_3,ui
   int iVar3;
   bdCrossPlatformAccount *pbVar4;
   char *pcVar5;
-  XUID XVar6;
+  XUID xuid;
   Online_Friends *this;
-  uint uVar7;
-  ulonglong uVar8;
+  uint uVar6;
+  ulonglong uVar7;
   XUID local_28;
   XUID local_20;
   undefined1 local_18 [16];
   
-  if ((param_2) && (param_4 != 0)) {
+  if ((success) && (numResults != 0)) {
     Com_Printf(0xe,"%s: Got back results for %i users\n");
     XUID::NullXUID();
-    uVar8 = 0;
-    uVar2 = bdCrossPlatformUser::getNumberOfAccounts(param_3);
+    uVar7 = 0;
+    uVar2 = bdCrossPlatformUser::getNumberOfAccounts(results);
     if (uVar2 != 0) {
       do {
-        pbVar4 = bdCrossPlatformUser::getAccounts(param_3);
-        pbVar4 = pbVar4 + uVar8;
+        pbVar4 = bdCrossPlatformUser::getAccounts(results);
+        pbVar4 = pbVar4 + uVar7;
         pcVar5 = bdCrossPlatformAccount::getAccountType(pbVar4);
         iVar3 = I_strcmp(pcVar5,"uno");
         if (iVar3 == 0) {
@@ -2338,24 +2344,24 @@ AddPlayerByNameCallback(int param_1,bool param_2,bdCrossPlatformUser *param_3,ui
           bdCrossPlatformAccount::getUserName(pbVar4);
           Com_Printf(0xe,"%s: Found player %s, XUID: %zu\n");
           bdCrossPlatformAccount::getAccountID(pbVar4);
-          XVar6 = XUID::FromUniversalId((ulong64)local_18);
-          XUID::operator=(&local_28,(XUID *)XVar6.m_id);
+          xuid = XUID::FromUniversalId((ulong64)local_18);
+          XUID::operator=(&local_28,(XUID *)xuid.m_id);
           bVar1 = XUID::IsValid(&local_28);
           if (bVar1) {
             XUID::XUID(&local_20);
             XUID::operator=(&local_20,&local_28);
             this = Online_Friends::GetInstancePtr();
-            Online_Friends::Crossplay_AddFriendsByXUID(this,param_1,&local_20,1);
+            Online_Friends::Crossplay_AddFriendsByXUID(this,controllerIndex,&local_20,1);
             return;
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp"
                              ,0x407,ASSERT_TYPE_SANITY,"( resultXuid.IsValid() )","%s");
         }
-        uVar7 = (int)uVar8 + 1;
-        uVar8 = (ulonglong)uVar7;
-        uVar2 = bdCrossPlatformUser::getNumberOfAccounts(param_3);
-      } while (uVar7 < uVar2);
+        uVar6 = (int)uVar7 + 1;
+        uVar7 = (ulonglong)uVar6;
+        uVar2 = bdCrossPlatformUser::getNumberOfAccounts(results);
+      } while (uVar6 < uVar2);
     }
     pcVar5 = "%s: The results we got back were not for an uno player\n";
   }
@@ -2363,7 +2369,7 @@ AddPlayerByNameCallback(int param_1,bool param_2,bdCrossPlatformUser *param_3,ui
     pcVar5 = "%s: Couldn\'t find player\n";
   }
   Com_PrintError(0xe,pcVar5);
-  SendLuaAddFriendNotification(param_1,false,GENERAL);
+  SendLuaAddFriendNotification(controllerIndex,false,GENERAL);
   return;
 }
 
@@ -2374,7 +2380,7 @@ AddPlayerByNameCallback(int param_1,bool param_2,bdCrossPlatformUser *param_3,ui
 
 bool __thiscall
 Online_Friends::Crossplay_AddPlayerByName
-          (Online_Friends *this,int param_1,char *param_2,ClientPlatform param_3)
+          (Online_Friends *this,int controllerIndex,char *name,ClientPlatform platform)
 
 {
   bool bVar1;
@@ -2382,15 +2388,15 @@ Online_Friends::Crossplay_AddPlayerByName
   char *pcVar3;
   SearchRequest local_28;
   
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x421,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  iVar2 = I_strcmp(param_2,"");
+  iVar2 = I_strcmp(name,"");
   if (iVar2 != 0) {
     Com_Printf(0xe,"%s: Searching for player %s (who exists on platform %i) on Demonware\n");
-    pcVar3 = dwPlatformTypes_GetAccountTypeString(param_3);
+    pcVar3 = dwPlatformTypes_GetAccountTypeString(platform);
     local_28.maxResults = 1;
     local_28.accountProvider = "uno";
     if (pcVar3 != (char *)0x0) {
@@ -2398,20 +2404,20 @@ Online_Friends::Crossplay_AddPlayerByName
     }
     local_28.subStringSearch = false;
     local_28.callback = AddPlayerByNameCallback;
-    local_28.username = param_2;
-    bVar1 = DWUsernameSearch::Search(&this->m_userNameSearch,param_1,&local_28);
+    local_28.username = name;
+    bVar1 = DWUsernameSearch::Search(&this->m_userNameSearch,controllerIndex,&local_28);
     if (bVar1) {
       return true;
     }
   }
-  SendLuaAddFriendNotification(param_1,false,GENERAL);
+  SendLuaAddFriendNotification(controllerIndex,false,GENERAL);
   return false;
 }
 
 
 // 140BE73B0  SearchForXUIDInFriendData  (online/online_friends_crossplay.cpp:1096)
 
-DWFriend * __cdecl SearchForXUIDInFriendData(int param_1,int param_2,XUID param_3)
+DWFriend * __cdecl SearchForXUIDInFriendData(int friendDataType,int controllerIndex,XUID xuid)
 
 {
   DWFriend *pDVar1;
@@ -2420,8 +2426,8 @@ DWFriend * __cdecl SearchForXUIDInFriendData(int param_1,int param_2,XUID param_
   int iVar4;
   XUID local_res18 [2];
   
-  local_res18[0].m_id = param_3.m_id;
-  pDVar3 = GetFriendData(param_1,param_2);
+  local_res18[0].m_id = xuid.m_id;
+  pDVar3 = GetFriendData(friendDataType,controllerIndex);
   iVar4 = 0;
   if (0 < pDVar3->count) {
     do {
@@ -2443,75 +2449,77 @@ DWFriend * __cdecl SearchForXUIDInFriendData(int param_1,int param_2,XUID param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-AddDWFriendToData(int param_1,int param_2,bdUserAccountID *param_3,char *param_4,char *param_5)
+AddDWFriendToData(int friendDataType,int controllerIndex,bdUserAccountID *userAccountId,
+                 char *username,char *usernameWithHash)
 
 {
-  char *pcVar1;
-  int iVar2;
-  lua_State *plVar3;
-  bool bVar4;
-  LocalClientNum_t LVar5;
-  DWFriendData *pDVar6;
-  XUID XVar7;
+  char *dest;
+  int iVar1;
+  lua_State *plVar2;
+  bool bVar3;
+  LocalClientNum_t localClient;
+  DWFriendData *pDVar4;
+  XUID xuid;
   Online_BlockList *this;
-  Online_Friends *pOVar8;
-  char *pcVar9;
+  Online_Friends *pOVar5;
+  char *pcVar6;
   OnlineChatManager *this_00;
-  ulong64 uVar10;
+  ulong64 player;
   DWFriend *this_01;
   undefined1 local_res20 [8];
   
-  if (param_4 == (char *)0x0) {
+  if (username == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x473,ASSERT_TYPE_ASSERT,"(username)","%s");
   }
-  pDVar6 = GetFriendData(param_1,param_2);
-  iVar2 = pDVar6->count;
-  if (iVar2 != pDVar6->listSize) {
-    pDVar6->count = iVar2 + 1;
-    this_01 = pDVar6->list + iVar2;
-    XVar7 = XUID::FromUniversalId((ulong64)local_res20);
-    XUID::operator=(&this_01->xuid,(XUID *)XVar7.m_id);
-    pcVar1 = this_01->name;
-    Core_strcpy(pcVar1,0x40,param_4);
-    Core_strcpy(this_01->nameWithHash,0x40,param_5);
+  pDVar4 = GetFriendData(friendDataType,controllerIndex);
+  iVar1 = pDVar4->count;
+  if (iVar1 != pDVar4->listSize) {
+    pDVar4->count = iVar1 + 1;
+    this_01 = pDVar4->list + iVar1;
+    xuid = XUID::FromUniversalId((ulong64)local_res20);
+    XUID::operator=(&this_01->xuid,(XUID *)xuid.m_id);
+    dest = this_01->name;
+    Core_strcpy(dest,0x40,username);
+    Core_strcpy(this_01->nameWithHash,0x40,usernameWithHash);
     this = Online_BlockList::GetInstance();
-    bVar4 = Online_BlockList::IsBlocked(this,param_2,(XUID)(this_01->xuid).m_id);
-    plVar3 = LUI_luaVM;
-    if (bVar4) {
+    bVar3 = Online_BlockList::IsBlocked(this,controllerIndex,(XUID)(this_01->xuid).m_id);
+    plVar2 = LUI_luaVM;
+    if (bVar3) {
       Com_Printf(0xe,"%s: Removing friend %zu from list type %i because they are blocked\n");
-      if (param_1 - 1U < 2) {
-        pOVar8 = Online_Friends::GetInstance();
-        Online_Friends::Crossplay_CancelFriendRequest(pOVar8,param_2,(XUID)(this_01->xuid).m_id);
+      if (friendDataType - 1U < 2) {
+        pOVar5 = Online_Friends::GetInstance();
+        Online_Friends::Crossplay_CancelFriendRequest
+                  (pOVar5,controllerIndex,(XUID)(this_01->xuid).m_id);
       }
       else {
-        pOVar8 = Online_Friends::GetInstance();
-        Online_Friends::Crossplay_RemoveFriend(pOVar8,param_2,(XUID)(this_01->xuid).m_id);
+        pOVar5 = Online_Friends::GetInstance();
+        Online_Friends::Crossplay_RemoveFriend(pOVar5,controllerIndex,(XUID)(this_01->xuid).m_id);
       }
     }
     else {
-      if (param_1 == 1) {
-        LVar5 = CL_Mgr_GetClientFromController(param_2);
-        bVar4 = LUI_BeginEvent(LVar5,"send_toast_notification",plVar3);
-        if (bVar4) {
+      if (friendDataType == 1) {
+        localClient = CL_Mgr_GetClientFromController(controllerIndex);
+        bVar3 = LUI_BeginEvent(localClient,"send_toast_notification",plVar2);
+        if (bVar3) {
           LUI_BeginTable("options",0,2,LUI_luaVM);
           LUI_SetTableString("genEventName","genFriendRequestReceived",LUI_luaVM);
-          LUI_SetTableInt("controllerIndex",(longlong)param_2,LUI_luaVM);
-          LUI_SetTableString("friendName",pcVar1,LUI_luaVM);
-          plVar3 = LUI_luaVM;
-          pcVar9 = XUID::ToString(&this_01->xuid);
-          LUI_SetTableString("xuidString",pcVar9,plVar3);
+          LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
+          LUI_SetTableString("friendName",dest,LUI_luaVM);
+          plVar2 = LUI_luaVM;
+          pcVar6 = XUID::ToString(&this_01->xuid);
+          LUI_SetTableString("xuidString",pcVar6,plVar2);
           LUI_SetTableBool("isCrossplay",true,LUI_luaVM);
           LUI_EndTable(LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
         }
-        pcVar9 = SEH_LocalizeTextMessage
+        pcVar6 = SEH_LocalizeTextMessage
                            ("LUA_MENU/TEXTCHAT_FRIEND_REQUEST","ui string",LOCMSG_NOERR);
-        if (pcVar9 != (char *)0x0) {
+        if (pcVar6 != (char *)0x0) {
           this_00 = OnlineChatManager::GetInstance();
-          uVar10 = XUID::ToUint64(&this_01->xuid);
-          OnlineChatManager::SendPlayerEvent(this_00,param_2,pcVar9,uVar10,pcVar1);
+          player = XUID::ToUint64(&this_01->xuid);
+          OnlineChatManager::SendPlayerEvent(this_00,controllerIndex,pcVar6,player,dest);
         }
       }
       Com_Printf(0xe,"%s: Added new friend %zu to list type %i\n");
@@ -2527,7 +2535,7 @@ AddDWFriendToData(int param_1,int param_2,bdUserAccountID *param_3,char *param_4
 
 // 140BE7250  RemoveDWFriendFromData  (online/online_friends_crossplay.cpp:1186)
 
-void __cdecl RemoveDWFriendFromData(int param_1,int param_2,XUID param_3)
+void __cdecl RemoveDWFriendFromData(int friendDataType,int controllerIndex,XUID xuid)
 
 {
   int iVar1;
@@ -2537,8 +2545,8 @@ void __cdecl RemoveDWFriendFromData(int param_1,int param_2,XUID param_3)
   int iVar5;
   XUID local_res18;
   
-  local_res18.m_id = param_3.m_id;
-  pDVar4 = GetFriendData(param_1,param_2);
+  local_res18.m_id = xuid.m_id;
+  pDVar4 = GetFriendData(friendDataType,controllerIndex);
   if (pDVar4->count < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
@@ -2573,24 +2581,24 @@ void __cdecl RemoveDWFriendFromData(int param_1,int param_2,XUID param_3)
 
 void __thiscall
 DWFriendsNotifications::inviteReceived
-          (DWFriendsNotifications *this,bdCrossPlatformFriendsInviteCreatedPushMessage *param_1)
+          (DWFriendsNotifications *this,bdCrossPlatformFriendsInviteCreatedPushMessage *message)
 
 {
   bdUserDetails *this_00;
-  char *pcVar1;
-  bdUserAccountID *pbVar2;
+  char *username;
+  bdUserAccountID *userAccountId;
   undefined1 auStackY_c8 [32];
   char local_98 [112];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
-  this_00 = bdCrossPlatformFriendsInviteCreatedPushMessage::getInvitingUserDetails(param_1);
+  this_00 = bdCrossPlatformFriendsInviteCreatedPushMessage::getInvitingUserDetails(message);
   bdUserDetails::getUsernameHash(this_00);
   bdUserDetails::getUsername(this_00);
   Com_sprintf<97>((char (*) [97])local_98,"%s%d");
-  pcVar1 = bdUserDetails::getUsername(this_00);
-  pbVar2 = bdCrossPlatformFriendsInviteCreatedPushMessage::getInvitingUser(param_1);
-  AddDWFriendToData(1,this->m_controllerIndex,pbVar2,pcVar1,local_98);
+  username = bdUserDetails::getUsername(this_00);
+  userAccountId = bdCrossPlatformFriendsInviteCreatedPushMessage::getInvitingUser(message);
+  AddDWFriendToData(1,this->m_controllerIndex,userAccountId,username,local_98);
   return;
 }
 
@@ -2603,7 +2611,7 @@ DWFriendsNotifications::inviteReceived
 
 void __thiscall
 DWFriendsNotifications::inviteAccepted
-          (DWFriendsNotifications *this,bdCrossPlatformFriendsInviteAcceptedPushMessage *param_1)
+          (DWFriendsNotifications *this,bdCrossPlatformFriendsInviteAcceptedPushMessage *message)
 
 {
   bool bVar1;
@@ -2622,7 +2630,7 @@ DWFriendsNotifications::inviteAccepted
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
   LVar2 = CL_Mgr_GetClientFromController(this->m_controllerIndex);
   pbVar3 = bdCrossPlatformFriendsInviteAcceptedPushMessage::getAcceptingUser
-                     (param_1,(bdUserAccountID *)local_88);
+                     (message,(bdUserAccountID *)local_88);
   bdUserAccountID::getUserID(pbVar3);
   XUID::FromUniversalId((ulong64)&local_98);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_88 + 0x38));
@@ -2637,7 +2645,7 @@ DWFriendsNotifications::inviteAccepted
     } while (iVar4 < s_dwFriendData[(int)LVar2][2].count);
     if (this_01 != (DWFriend *)0x0) {
       pbVar3 = bdCrossPlatformFriendsInviteAcceptedPushMessage::getAcceptingUser
-                         (param_1,(bdUserAccountID *)local_88);
+                         (message,(bdUserAccountID *)local_88);
       AddDWFriendToData(0,this->m_controllerIndex,pbVar3,this_01->name,this_01->nameWithHash);
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_88 + 0x38));
       bdReferencable::~bdReferencable((bdReferencable *)(local_88 + 0x38));
@@ -2663,7 +2671,7 @@ DWFriendsNotifications::inviteAccepted
 
 void __thiscall
 DWFriendsNotifications::inviteRejected
-          (DWFriendsNotifications *this,bdCrossPlatformFriendsInviteRejectedPushMessage *param_1)
+          (DWFriendsNotifications *this,bdCrossPlatformFriendsInviteRejectedPushMessage *message)
 
 {
   XUID XVar1;
@@ -2677,14 +2685,14 @@ DWFriendsNotifications::inviteRejected
   local_70 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
   bdCrossPlatformFriendsInviteRejectedPushMessage::getRejectingUser
-            (param_1,(bdUserAccountID *)local_68);
+            (message,(bdUserAccountID *)local_68);
   XVar1 = XUID::FromUniversalId((ulong64)local_78);
                     /* WARNING: Load size is inaccurate */
   pDVar2 = SearchForXUIDInFriendData(2,this->m_controllerIndex,(XUID)*XVar1.m_id);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&stack0xffffffffffffffd0);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd0);
   bdCrossPlatformFriendsInviteRejectedPushMessage::getRejectingUser
-            (param_1,(bdUserAccountID *)local_68);
+            (message,(bdUserAccountID *)local_68);
   if (pDVar2 == (DWFriend *)0x0) {
     XVar1 = XUID::FromUniversalId((ulong64)local_78);
                     /* WARNING: Load size is inaccurate */
@@ -2695,7 +2703,7 @@ DWFriendsNotifications::inviteRejected
       return;
     }
     bdCrossPlatformFriendsInviteRejectedPushMessage::getRejectingUser
-              (param_1,(bdUserAccountID *)local_68);
+              (message,(bdUserAccountID *)local_68);
     XVar1 = XUID::FromUniversalId((ulong64)local_78);
                     /* WARNING: Load size is inaccurate */
     RemoveDWFriendFromData(1,this->m_controllerIndex,(XUID)*XVar1.m_id);
@@ -2718,7 +2726,7 @@ DWFriendsNotifications::inviteRejected
 
 void __thiscall
 DWFriendsNotifications::friendshipRevoked
-          (DWFriendsNotifications *this,bdCrossPlatformFriendsFriendshipRevokedPushMessage *param_1)
+          (DWFriendsNotifications *this,bdCrossPlatformFriendsFriendshipRevokedPushMessage *message)
 
 {
   bool bVar1;
@@ -2733,7 +2741,7 @@ DWFriendsNotifications::friendshipRevoked
   local_70 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
   bdCrossPlatformFriendsFriendshipRevokedPushMessage::getRevokingUser
-            (param_1,(bdUserAccountID *)local_68);
+            (message,(bdUserAccountID *)local_68);
   XUID::FromUniversalId((ulong64)&local_78);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&stack0xffffffffffffffd0);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd0);
@@ -2761,7 +2769,7 @@ DWFriendsNotifications::friendshipRevoked
 
 void __thiscall
 Online_Friends::Crossplay_UpdateIfAnyCrossplayFriendIsAlsoPlatformFriend
-          (Online_Friends *this,int param_1)
+          (Online_Friends *this,int controllerIndex)
 
 {
   bool bVar1;
@@ -2770,8 +2778,8 @@ Online_Friends::Crossplay_UpdateIfAnyCrossplayFriendIsAlsoPlatformFriend
   longlong lVar3;
   int iVar4;
   
-  if ((uint)param_1 < 8) {
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
+  if ((uint)controllerIndex < 8) {
+    LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
     iVar4 = 0;
     if (0 < s_dwFriendData[(int)LVar2][0].count) {
       lVar3 = 0;
@@ -2779,7 +2787,7 @@ Online_Friends::Crossplay_UpdateIfAnyCrossplayFriendIsAlsoPlatformFriend
         bVar1 = XUID::IsValid(&s_dwFriendData[(int)LVar2][0].list[iVar4].xuid);
         if ((bVar1) && ((s_dwFriendData[(int)LVar2][0].list)->nameWithHash[lVar3 + 0x40] == '\0')) {
           this_00 = GetInstance();
-          bVar1 = IsFriendByID(this_00,param_1,
+          bVar1 = IsFriendByID(this_00,controllerIndex,
                                (XUID)*(ulong64 *)
                                       ((s_dwFriendData[(int)LVar2][0].list)->name + lVar3 + -8));
           if (bVar1) {
@@ -2805,32 +2813,32 @@ Online_Friends::Crossplay_UpdateIfAnyCrossplayFriendIsAlsoPlatformFriend
 
 void __thiscall
 Online_Friends::CrossPlay_UpdateIfCrossplayFriendAtIndexIsAlsoPlatformFriend
-          (Online_Friends *this,int param_1,int param_2)
+          (Online_Friends *this,int controllerIndex,int friendIndex)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
   Online_Friends *this_00;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x51b,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  if (s_dwFriendData[(int)LVar2][0].count <= param_2) {
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+  if (s_dwFriendData[(int)LVar2][0].count <= friendIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x51f,ASSERT_TYPE_ASSERT,"(friendIndex < friendsData->count)","%s");
   }
-  bVar1 = XUID::IsValid(&s_dwFriendData[(int)LVar2][0].list[param_2].xuid);
-  if ((bVar1) && (s_dwFriendData[(int)LVar2][0].list[param_2].isPlatformFriend == false)) {
+  bVar1 = XUID::IsValid(&s_dwFriendData[(int)LVar2][0].list[friendIndex].xuid);
+  if ((bVar1) && (s_dwFriendData[(int)LVar2][0].list[friendIndex].isPlatformFriend == false)) {
     this_00 = GetInstance();
-    bVar1 = IsFriendByID(this_00,param_1,(XUID)s_dwFriendData[(int)LVar2][0].list[param_2].xuid.m_id
-                        );
+    bVar1 = IsFriendByID(this_00,controllerIndex,
+                         (XUID)s_dwFriendData[(int)LVar2][0].list[friendIndex].xuid.m_id);
     if (bVar1) {
-      s_dwFriendData[(int)LVar2][0].list[param_2].isPlatformFriend = true;
+      s_dwFriendData[(int)LVar2][0].list[friendIndex].isPlatformFriend = true;
     }
   }
   return;
@@ -2846,28 +2854,28 @@ void __cdecl TestRemoveFriend(void)
 {
   LocalClientNum_t LVar1;
   int iVar2;
-  char *pcVar3;
+  char *s0;
   Online_Friends *this;
-  int iVar4;
-  DWFriend *pDVar5;
+  int iVar3;
+  DWFriend *pDVar4;
   
-  pcVar3 = Cmd_Argv(1);
+  s0 = Cmd_Argv(1);
   LVar1 = CL_Mgr_GetClientFromController(0);
-  iVar4 = 0;
+  iVar3 = 0;
   if (0 < s_dwFriendData[(int)LVar1][0].count) {
     do {
-      iVar2 = I_stricmp(pcVar3,s_dwFriendData[(int)LVar1][0].list[iVar4].name);
+      iVar2 = I_stricmp(s0,s_dwFriendData[(int)LVar1][0].list[iVar3].name);
       if (iVar2 == 0) {
-        pDVar5 = s_dwFriendData[(int)LVar1][0].list + iVar4;
-        if (pDVar5 == (DWFriend *)0x0) {
+        pDVar4 = s_dwFriendData[(int)LVar1][0].list + iVar3;
+        if (pDVar4 == (DWFriend *)0x0) {
           return;
         }
         this = Online_Friends::GetInstancePtr();
-        Online_Friends::Crossplay_RemoveFriend(this,0,(XUID)(pDVar5->xuid).m_id);
+        Online_Friends::Crossplay_RemoveFriend(this,0,(XUID)(pDVar4->xuid).m_id);
         return;
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < s_dwFriendData[(int)LVar1][0].count);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < s_dwFriendData[(int)LVar1][0].count);
   }
   return;
 }
@@ -2887,19 +2895,19 @@ void __cdecl TestAcceptFriend(void)
   char *pcVar5;
   Online_Friends *this;
   char *pcVar6;
-  DWFriend *pDVar7;
-  int iVar8;
+  DWFriend *xuid;
+  int iVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
   XUID local_res8;
   
   pcVar5 = Cmd_Argv(1);
   LVar4 = CL_Mgr_GetClientFromController(0);
-  iVar8 = 0;
+  iVar7 = 0;
   if (0 < s_dwFriendData[(int)LVar4][1].count) {
     ppDVar2 = &s_dwFriendData[(int)LVar4][1].list;
     do {
-      pcVar6 = (*ppDVar2)[iVar8].name;
+      pcVar6 = (*ppDVar2)[iVar7].name;
       if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
@@ -2910,30 +2918,30 @@ void __cdecl TestAcceptFriend(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar10 = (longlong)pcVar5 - (longlong)pcVar6;
-      lVar9 = 0x7fffffff;
+      lVar9 = (longlong)pcVar5 - (longlong)pcVar6;
+      lVar8 = 0x7fffffff;
       while( true ) {
-        pcVar1 = pcVar6 + lVar10;
+        pcVar1 = pcVar6 + lVar9;
         cVar3 = *pcVar6;
         pcVar6 = pcVar6 + 1;
-        if (lVar9 == 0) goto LAB_140be77ff;
+        if (lVar8 == 0) goto LAB_140be77ff;
         if (*pcVar1 != cVar3) break;
-        lVar9 = lVar9 + -1;
+        lVar8 = lVar8 + -1;
         if (*pcVar1 == '\0') {
 LAB_140be77ff:
-          pDVar7 = *ppDVar2 + iVar8;
-          if (pDVar7 == (DWFriend *)0x0) {
+          xuid = *ppDVar2 + iVar7;
+          if (xuid == (DWFriend *)0x0) {
             return;
           }
           XUID::XUID(&local_res8);
-          XUID::operator=(&local_res8,&pDVar7->xuid);
+          XUID::operator=(&local_res8,&xuid->xuid);
           this = Online_Friends::GetInstancePtr();
           Online_Friends::Crossplay_AddFriendsByXUID(this,0,&local_res8,1);
           return;
         }
       }
-      iVar8 = iVar8 + 1;
-    } while (iVar8 < s_dwFriendData[(int)LVar4][1].count);
+      iVar7 = iVar7 + 1;
+    } while (iVar7 < s_dwFriendData[(int)LVar4][1].count);
   }
   return;
 }
@@ -2948,31 +2956,31 @@ void __cdecl TestAddPlayer(void)
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  Online_Friends *pOVar4;
-  char *pcVar5;
+  char *s0;
+  Online_Friends *pOVar3;
+  char *pcVar4;
   SearchRequest local_28;
   
-  pcVar3 = Cmd_Argv(1);
-  pOVar4 = Online_Friends::GetInstancePtr();
-  if (pcVar3 == (char *)0x0) {
+  s0 = Cmd_Argv(1);
+  pOVar3 = Online_Friends::GetInstancePtr();
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_crossplay.cpp",
                        0x421,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  iVar2 = I_strcmp(pcVar3,"");
+  iVar2 = I_strcmp(s0,"");
   if (iVar2 != 0) {
     Com_Printf(0xe,"%s: Searching for player %s (who exists on platform %i) on Demonware\n");
-    pcVar5 = dwPlatformTypes_GetAccountTypeString(PLATFORM_NONE);
+    pcVar4 = dwPlatformTypes_GetAccountTypeString(PLATFORM_NONE);
     local_28.maxResults = 1;
     local_28.accountProvider = "uno";
-    if (pcVar5 != (char *)0x0) {
-      local_28.accountProvider = pcVar5;
+    if (pcVar4 != (char *)0x0) {
+      local_28.accountProvider = pcVar4;
     }
     local_28.subStringSearch = false;
     local_28.callback = AddPlayerByNameCallback;
-    local_28.username = pcVar3;
-    bVar1 = DWUsernameSearch::Search(&pOVar4->m_userNameSearch,0,&local_28);
+    local_28.username = s0;
+    bVar1 = DWUsernameSearch::Search(&pOVar3->m_userNameSearch,0,&local_28);
     if (bVar1) {
       return;
     }
@@ -3093,139 +3101,139 @@ void __thiscall DWFriendsNotifications::~DWFriendsNotifications(DWFriendsNotific
 
 // 140BE3130  operator=  (line unknown)
 
-DWFriend * __thiscall DWFriend::operator=(DWFriend *this,DWFriend *param_1)
+DWFriend * __thiscall DWFriend::operator=(DWFriend *this,DWFriend *__that)
 
 {
-  XUID::operator=(&this->xuid,&param_1->xuid);
-  this->name[0] = param_1->name[0];
-  this->name[1] = param_1->name[1];
-  this->name[2] = param_1->name[2];
-  this->name[3] = param_1->name[3];
-  this->name[4] = param_1->name[4];
-  this->name[5] = param_1->name[5];
-  this->name[6] = param_1->name[6];
-  this->name[7] = param_1->name[7];
-  this->name[8] = param_1->name[8];
-  this->name[9] = param_1->name[9];
-  this->name[10] = param_1->name[10];
-  this->name[0xb] = param_1->name[0xb];
-  this->name[0xc] = param_1->name[0xc];
-  this->name[0xd] = param_1->name[0xd];
-  this->name[0xe] = param_1->name[0xe];
-  this->name[0xf] = param_1->name[0xf];
-  this->name[0x10] = param_1->name[0x10];
-  this->name[0x11] = param_1->name[0x11];
-  this->name[0x12] = param_1->name[0x12];
-  this->name[0x13] = param_1->name[0x13];
-  this->name[0x14] = param_1->name[0x14];
-  this->name[0x15] = param_1->name[0x15];
-  this->name[0x16] = param_1->name[0x16];
-  this->name[0x17] = param_1->name[0x17];
-  this->name[0x18] = param_1->name[0x18];
-  this->name[0x19] = param_1->name[0x19];
-  this->name[0x1a] = param_1->name[0x1a];
-  this->name[0x1b] = param_1->name[0x1b];
-  this->name[0x1c] = param_1->name[0x1c];
-  this->name[0x1d] = param_1->name[0x1d];
-  this->name[0x1e] = param_1->name[0x1e];
-  this->name[0x1f] = param_1->name[0x1f];
-  this->name[0x20] = param_1->name[0x20];
-  this->name[0x21] = param_1->name[0x21];
-  this->name[0x22] = param_1->name[0x22];
-  this->name[0x23] = param_1->name[0x23];
-  this->name[0x24] = param_1->name[0x24];
-  this->name[0x25] = param_1->name[0x25];
-  this->name[0x26] = param_1->name[0x26];
-  this->name[0x27] = param_1->name[0x27];
-  this->name[0x28] = param_1->name[0x28];
-  this->name[0x29] = param_1->name[0x29];
-  this->name[0x2a] = param_1->name[0x2a];
-  this->name[0x2b] = param_1->name[0x2b];
-  this->name[0x2c] = param_1->name[0x2c];
-  this->name[0x2d] = param_1->name[0x2d];
-  this->name[0x2e] = param_1->name[0x2e];
-  this->name[0x2f] = param_1->name[0x2f];
-  this->name[0x30] = param_1->name[0x30];
-  this->name[0x31] = param_1->name[0x31];
-  this->name[0x32] = param_1->name[0x32];
-  this->name[0x33] = param_1->name[0x33];
-  this->name[0x34] = param_1->name[0x34];
-  this->name[0x35] = param_1->name[0x35];
-  this->name[0x36] = param_1->name[0x36];
-  this->name[0x37] = param_1->name[0x37];
-  this->name[0x38] = param_1->name[0x38];
-  this->name[0x39] = param_1->name[0x39];
-  this->name[0x3a] = param_1->name[0x3a];
-  this->name[0x3b] = param_1->name[0x3b];
-  this->name[0x3c] = param_1->name[0x3c];
-  this->name[0x3d] = param_1->name[0x3d];
-  this->name[0x3e] = param_1->name[0x3e];
-  this->name[0x3f] = param_1->name[0x3f];
-  this->nameWithHash[0] = param_1->nameWithHash[0];
-  this->nameWithHash[1] = param_1->nameWithHash[1];
-  this->nameWithHash[2] = param_1->nameWithHash[2];
-  this->nameWithHash[3] = param_1->nameWithHash[3];
-  this->nameWithHash[4] = param_1->nameWithHash[4];
-  this->nameWithHash[5] = param_1->nameWithHash[5];
-  this->nameWithHash[6] = param_1->nameWithHash[6];
-  this->nameWithHash[7] = param_1->nameWithHash[7];
-  this->nameWithHash[8] = param_1->nameWithHash[8];
-  this->nameWithHash[9] = param_1->nameWithHash[9];
-  this->nameWithHash[10] = param_1->nameWithHash[10];
-  this->nameWithHash[0xb] = param_1->nameWithHash[0xb];
-  this->nameWithHash[0xc] = param_1->nameWithHash[0xc];
-  this->nameWithHash[0xd] = param_1->nameWithHash[0xd];
-  this->nameWithHash[0xe] = param_1->nameWithHash[0xe];
-  this->nameWithHash[0xf] = param_1->nameWithHash[0xf];
-  this->nameWithHash[0x10] = param_1->nameWithHash[0x10];
-  this->nameWithHash[0x11] = param_1->nameWithHash[0x11];
-  this->nameWithHash[0x12] = param_1->nameWithHash[0x12];
-  this->nameWithHash[0x13] = param_1->nameWithHash[0x13];
-  this->nameWithHash[0x14] = param_1->nameWithHash[0x14];
-  this->nameWithHash[0x15] = param_1->nameWithHash[0x15];
-  this->nameWithHash[0x16] = param_1->nameWithHash[0x16];
-  this->nameWithHash[0x17] = param_1->nameWithHash[0x17];
-  this->nameWithHash[0x18] = param_1->nameWithHash[0x18];
-  this->nameWithHash[0x19] = param_1->nameWithHash[0x19];
-  this->nameWithHash[0x1a] = param_1->nameWithHash[0x1a];
-  this->nameWithHash[0x1b] = param_1->nameWithHash[0x1b];
-  this->nameWithHash[0x1c] = param_1->nameWithHash[0x1c];
-  this->nameWithHash[0x1d] = param_1->nameWithHash[0x1d];
-  this->nameWithHash[0x1e] = param_1->nameWithHash[0x1e];
-  this->nameWithHash[0x1f] = param_1->nameWithHash[0x1f];
-  this->nameWithHash[0x20] = param_1->nameWithHash[0x20];
-  this->nameWithHash[0x21] = param_1->nameWithHash[0x21];
-  this->nameWithHash[0x22] = param_1->nameWithHash[0x22];
-  this->nameWithHash[0x23] = param_1->nameWithHash[0x23];
-  this->nameWithHash[0x24] = param_1->nameWithHash[0x24];
-  this->nameWithHash[0x25] = param_1->nameWithHash[0x25];
-  this->nameWithHash[0x26] = param_1->nameWithHash[0x26];
-  this->nameWithHash[0x27] = param_1->nameWithHash[0x27];
-  this->nameWithHash[0x28] = param_1->nameWithHash[0x28];
-  this->nameWithHash[0x29] = param_1->nameWithHash[0x29];
-  this->nameWithHash[0x2a] = param_1->nameWithHash[0x2a];
-  this->nameWithHash[0x2b] = param_1->nameWithHash[0x2b];
-  this->nameWithHash[0x2c] = param_1->nameWithHash[0x2c];
-  this->nameWithHash[0x2d] = param_1->nameWithHash[0x2d];
-  this->nameWithHash[0x2e] = param_1->nameWithHash[0x2e];
-  this->nameWithHash[0x2f] = param_1->nameWithHash[0x2f];
-  this->nameWithHash[0x30] = param_1->nameWithHash[0x30];
-  this->nameWithHash[0x31] = param_1->nameWithHash[0x31];
-  this->nameWithHash[0x32] = param_1->nameWithHash[0x32];
-  this->nameWithHash[0x33] = param_1->nameWithHash[0x33];
-  this->nameWithHash[0x34] = param_1->nameWithHash[0x34];
-  this->nameWithHash[0x35] = param_1->nameWithHash[0x35];
-  this->nameWithHash[0x36] = param_1->nameWithHash[0x36];
-  this->nameWithHash[0x37] = param_1->nameWithHash[0x37];
-  this->nameWithHash[0x38] = param_1->nameWithHash[0x38];
-  this->nameWithHash[0x39] = param_1->nameWithHash[0x39];
-  this->nameWithHash[0x3a] = param_1->nameWithHash[0x3a];
-  this->nameWithHash[0x3b] = param_1->nameWithHash[0x3b];
-  this->nameWithHash[0x3c] = param_1->nameWithHash[0x3c];
-  this->nameWithHash[0x3d] = param_1->nameWithHash[0x3d];
-  this->nameWithHash[0x3e] = param_1->nameWithHash[0x3e];
-  this->nameWithHash[0x3f] = param_1->nameWithHash[0x3f];
-  this->isPlatformFriend = param_1->isPlatformFriend;
+  XUID::operator=(&this->xuid,&__that->xuid);
+  this->name[0] = __that->name[0];
+  this->name[1] = __that->name[1];
+  this->name[2] = __that->name[2];
+  this->name[3] = __that->name[3];
+  this->name[4] = __that->name[4];
+  this->name[5] = __that->name[5];
+  this->name[6] = __that->name[6];
+  this->name[7] = __that->name[7];
+  this->name[8] = __that->name[8];
+  this->name[9] = __that->name[9];
+  this->name[10] = __that->name[10];
+  this->name[0xb] = __that->name[0xb];
+  this->name[0xc] = __that->name[0xc];
+  this->name[0xd] = __that->name[0xd];
+  this->name[0xe] = __that->name[0xe];
+  this->name[0xf] = __that->name[0xf];
+  this->name[0x10] = __that->name[0x10];
+  this->name[0x11] = __that->name[0x11];
+  this->name[0x12] = __that->name[0x12];
+  this->name[0x13] = __that->name[0x13];
+  this->name[0x14] = __that->name[0x14];
+  this->name[0x15] = __that->name[0x15];
+  this->name[0x16] = __that->name[0x16];
+  this->name[0x17] = __that->name[0x17];
+  this->name[0x18] = __that->name[0x18];
+  this->name[0x19] = __that->name[0x19];
+  this->name[0x1a] = __that->name[0x1a];
+  this->name[0x1b] = __that->name[0x1b];
+  this->name[0x1c] = __that->name[0x1c];
+  this->name[0x1d] = __that->name[0x1d];
+  this->name[0x1e] = __that->name[0x1e];
+  this->name[0x1f] = __that->name[0x1f];
+  this->name[0x20] = __that->name[0x20];
+  this->name[0x21] = __that->name[0x21];
+  this->name[0x22] = __that->name[0x22];
+  this->name[0x23] = __that->name[0x23];
+  this->name[0x24] = __that->name[0x24];
+  this->name[0x25] = __that->name[0x25];
+  this->name[0x26] = __that->name[0x26];
+  this->name[0x27] = __that->name[0x27];
+  this->name[0x28] = __that->name[0x28];
+  this->name[0x29] = __that->name[0x29];
+  this->name[0x2a] = __that->name[0x2a];
+  this->name[0x2b] = __that->name[0x2b];
+  this->name[0x2c] = __that->name[0x2c];
+  this->name[0x2d] = __that->name[0x2d];
+  this->name[0x2e] = __that->name[0x2e];
+  this->name[0x2f] = __that->name[0x2f];
+  this->name[0x30] = __that->name[0x30];
+  this->name[0x31] = __that->name[0x31];
+  this->name[0x32] = __that->name[0x32];
+  this->name[0x33] = __that->name[0x33];
+  this->name[0x34] = __that->name[0x34];
+  this->name[0x35] = __that->name[0x35];
+  this->name[0x36] = __that->name[0x36];
+  this->name[0x37] = __that->name[0x37];
+  this->name[0x38] = __that->name[0x38];
+  this->name[0x39] = __that->name[0x39];
+  this->name[0x3a] = __that->name[0x3a];
+  this->name[0x3b] = __that->name[0x3b];
+  this->name[0x3c] = __that->name[0x3c];
+  this->name[0x3d] = __that->name[0x3d];
+  this->name[0x3e] = __that->name[0x3e];
+  this->name[0x3f] = __that->name[0x3f];
+  this->nameWithHash[0] = __that->nameWithHash[0];
+  this->nameWithHash[1] = __that->nameWithHash[1];
+  this->nameWithHash[2] = __that->nameWithHash[2];
+  this->nameWithHash[3] = __that->nameWithHash[3];
+  this->nameWithHash[4] = __that->nameWithHash[4];
+  this->nameWithHash[5] = __that->nameWithHash[5];
+  this->nameWithHash[6] = __that->nameWithHash[6];
+  this->nameWithHash[7] = __that->nameWithHash[7];
+  this->nameWithHash[8] = __that->nameWithHash[8];
+  this->nameWithHash[9] = __that->nameWithHash[9];
+  this->nameWithHash[10] = __that->nameWithHash[10];
+  this->nameWithHash[0xb] = __that->nameWithHash[0xb];
+  this->nameWithHash[0xc] = __that->nameWithHash[0xc];
+  this->nameWithHash[0xd] = __that->nameWithHash[0xd];
+  this->nameWithHash[0xe] = __that->nameWithHash[0xe];
+  this->nameWithHash[0xf] = __that->nameWithHash[0xf];
+  this->nameWithHash[0x10] = __that->nameWithHash[0x10];
+  this->nameWithHash[0x11] = __that->nameWithHash[0x11];
+  this->nameWithHash[0x12] = __that->nameWithHash[0x12];
+  this->nameWithHash[0x13] = __that->nameWithHash[0x13];
+  this->nameWithHash[0x14] = __that->nameWithHash[0x14];
+  this->nameWithHash[0x15] = __that->nameWithHash[0x15];
+  this->nameWithHash[0x16] = __that->nameWithHash[0x16];
+  this->nameWithHash[0x17] = __that->nameWithHash[0x17];
+  this->nameWithHash[0x18] = __that->nameWithHash[0x18];
+  this->nameWithHash[0x19] = __that->nameWithHash[0x19];
+  this->nameWithHash[0x1a] = __that->nameWithHash[0x1a];
+  this->nameWithHash[0x1b] = __that->nameWithHash[0x1b];
+  this->nameWithHash[0x1c] = __that->nameWithHash[0x1c];
+  this->nameWithHash[0x1d] = __that->nameWithHash[0x1d];
+  this->nameWithHash[0x1e] = __that->nameWithHash[0x1e];
+  this->nameWithHash[0x1f] = __that->nameWithHash[0x1f];
+  this->nameWithHash[0x20] = __that->nameWithHash[0x20];
+  this->nameWithHash[0x21] = __that->nameWithHash[0x21];
+  this->nameWithHash[0x22] = __that->nameWithHash[0x22];
+  this->nameWithHash[0x23] = __that->nameWithHash[0x23];
+  this->nameWithHash[0x24] = __that->nameWithHash[0x24];
+  this->nameWithHash[0x25] = __that->nameWithHash[0x25];
+  this->nameWithHash[0x26] = __that->nameWithHash[0x26];
+  this->nameWithHash[0x27] = __that->nameWithHash[0x27];
+  this->nameWithHash[0x28] = __that->nameWithHash[0x28];
+  this->nameWithHash[0x29] = __that->nameWithHash[0x29];
+  this->nameWithHash[0x2a] = __that->nameWithHash[0x2a];
+  this->nameWithHash[0x2b] = __that->nameWithHash[0x2b];
+  this->nameWithHash[0x2c] = __that->nameWithHash[0x2c];
+  this->nameWithHash[0x2d] = __that->nameWithHash[0x2d];
+  this->nameWithHash[0x2e] = __that->nameWithHash[0x2e];
+  this->nameWithHash[0x2f] = __that->nameWithHash[0x2f];
+  this->nameWithHash[0x30] = __that->nameWithHash[0x30];
+  this->nameWithHash[0x31] = __that->nameWithHash[0x31];
+  this->nameWithHash[0x32] = __that->nameWithHash[0x32];
+  this->nameWithHash[0x33] = __that->nameWithHash[0x33];
+  this->nameWithHash[0x34] = __that->nameWithHash[0x34];
+  this->nameWithHash[0x35] = __that->nameWithHash[0x35];
+  this->nameWithHash[0x36] = __that->nameWithHash[0x36];
+  this->nameWithHash[0x37] = __that->nameWithHash[0x37];
+  this->nameWithHash[0x38] = __that->nameWithHash[0x38];
+  this->nameWithHash[0x39] = __that->nameWithHash[0x39];
+  this->nameWithHash[0x3a] = __that->nameWithHash[0x3a];
+  this->nameWithHash[0x3b] = __that->nameWithHash[0x3b];
+  this->nameWithHash[0x3c] = __that->nameWithHash[0x3c];
+  this->nameWithHash[0x3d] = __that->nameWithHash[0x3d];
+  this->nameWithHash[0x3e] = __that->nameWithHash[0x3e];
+  this->nameWithHash[0x3f] = __that->nameWithHash[0x3f];
+  this->isPlatformFriend = __that->isPlatformFriend;
   return this;
 }
 

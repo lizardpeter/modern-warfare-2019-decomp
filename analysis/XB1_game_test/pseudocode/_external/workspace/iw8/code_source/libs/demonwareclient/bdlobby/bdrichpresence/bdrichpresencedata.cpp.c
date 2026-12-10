@@ -32,7 +32,7 @@ bdRichPresenceData * __thiscall bdRichPresenceData::bdRichPresenceData(bdRichPre
 // 1436CF980  bdRichPresenceData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrichpresence/bdrichpresencedata.cpp:20)
 
 bdRichPresenceData * __thiscall
-bdRichPresenceData::bdRichPresenceData(bdRichPresenceData *this,uchar *param_1,uint param_2)
+bdRichPresenceData::bdRichPresenceData(bdRichPresenceData *this,uchar *presenceData,uint size)
 
 {
   uint uVar1;
@@ -54,17 +54,17 @@ bdRichPresenceData::bdRichPresenceData(bdRichPresenceData *this,uchar *param_1,u
   ;
   bdUserAccountID::bdUserAccountID(&this->m_userAccountID);
   this->m_onlineStatus = '\x01';
-  if (param_1 == (uchar *)0x0) {
+  if (presenceData == (uchar *)0x0) {
     this->m_presenceDataSize = 0;
     memset(this->m_presenceData,0,0x80);
   }
   else {
     uVar1 = 0x80;
-    if (param_2 < 0x80) {
-      uVar1 = param_2;
+    if (size < 0x80) {
+      uVar1 = size;
     }
     this->m_presenceDataSize = uVar1;
-    memcpy(this->m_presenceData,param_1,(ulonglong)uVar1);
+    memcpy(this->m_presenceData,presenceData,(ulonglong)uVar1);
   }
   return this;
 }
@@ -74,7 +74,7 @@ bdRichPresenceData::bdRichPresenceData(bdRichPresenceData *this,uchar *param_1,u
 
 bdRichPresenceData * __thiscall
 bdRichPresenceData::bdRichPresenceData
-          (bdRichPresenceData *this,uchar param_1,uchar *param_2,uint param_3)
+          (bdRichPresenceData *this,uchar onlineStatus,uchar *presenceData,uint size)
 
 {
   uint uVar1;
@@ -95,18 +95,18 @@ bdRichPresenceData::bdRichPresenceData
    (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x38) = &_vftable__for__bdReferencable__
   ;
   bdUserAccountID::bdUserAccountID(&this->m_userAccountID);
-  this->m_onlineStatus = param_1;
-  if (param_2 == (uchar *)0x0) {
+  this->m_onlineStatus = onlineStatus;
+  if (presenceData == (uchar *)0x0) {
     this->m_presenceDataSize = 0;
     memset(this->m_presenceData,0,0x80);
   }
   else {
     uVar1 = 0x80;
-    if (param_3 < 0x80) {
-      uVar1 = param_3;
+    if (size < 0x80) {
+      uVar1 = size;
     }
     this->m_presenceDataSize = uVar1;
-    memcpy(this->m_presenceData,param_2,(ulonglong)uVar1);
+    memcpy(this->m_presenceData,presenceData,(ulonglong)uVar1);
   }
   return this;
 }
@@ -116,8 +116,8 @@ bdRichPresenceData::bdRichPresenceData
 
 bdRichPresenceData * __thiscall
 bdRichPresenceData::bdRichPresenceData
-          (bdRichPresenceData *this,bdUserAccountID *param_1,uchar param_2,uchar *param_3,
-          uint param_4)
+          (bdRichPresenceData *this,bdUserAccountID *userAccountID,uchar onlineStatus,
+          uchar *presenceData,uint size)
 
 {
   int in_stack_00000030;
@@ -137,7 +137,7 @@ bdRichPresenceData::bdRichPresenceData
    (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x38) = &_vftable__for__bdReferencable__
   ;
   bdUserAccountID::bdUserAccountID(&this->m_userAccountID);
-  setRichPresenceData(this,param_1,param_2,param_3,param_4);
+  setRichPresenceData(this,userAccountID,onlineStatus,presenceData,size);
   return this;
 }
 
@@ -146,27 +146,27 @@ bdRichPresenceData::bdRichPresenceData
 
 void __thiscall
 bdRichPresenceData::setRichPresenceData
-          (bdRichPresenceData *this,bdUserAccountID *param_1,uchar param_2,uchar *param_3,
-          uint param_4)
+          (bdRichPresenceData *this,bdUserAccountID *userAccountID,uchar onlineStatus,
+          uchar *presenceData,uint size)
 
 {
   uint uVar1;
   
-  if (param_1 != (bdUserAccountID *)0x0) {
-    bdUserAccountID::operator=(&this->m_userAccountID,param_1);
+  if (userAccountID != (bdUserAccountID *)0x0) {
+    bdUserAccountID::operator=(&this->m_userAccountID,userAccountID);
   }
-  this->m_onlineStatus = param_2;
-  if (param_3 == (uchar *)0x0) {
+  this->m_onlineStatus = onlineStatus;
+  if (presenceData == (uchar *)0x0) {
     this->m_presenceDataSize = 0;
     memset(this->m_presenceData,0,0x80);
     return;
   }
   uVar1 = 0x80;
-  if (param_4 < 0x80) {
-    uVar1 = param_4;
+  if (size < 0x80) {
+    uVar1 = size;
   }
   this->m_presenceDataSize = uVar1;
-  memcpy(this->m_presenceData,param_3,(ulonglong)uVar1);
+  memcpy(this->m_presenceData,presenceData,(ulonglong)uVar1);
   return;
 }
 
@@ -218,22 +218,22 @@ uint __thiscall bdRichPresenceData::sizeOf(bdRichPresenceData *this)
 
 // 1436CFE00  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrichpresence/bdrichpresencedata.cpp:88)
 
-bool __thiscall bdRichPresenceData::serialize(bdRichPresenceData *this,bdByteBuffer *param_1)
+bool __thiscall bdRichPresenceData::serialize(bdRichPresenceData *this,bdByteBuffer *buffer)
 
 {
-  uchar uVar1;
-  char cVar2;
-  bool bVar3;
+  uchar b;
+  char cVar1;
+  bool bVar2;
   
-  uVar1 = (this->m_userAccountID).field_0x38;
-  cVar2 = (*(code *)**(undefined8 **)&this->m_userAccountID)(&this->m_userAccountID);
-  if (cVar2 != '\0') {
-    bVar3 = bdByteBuffer::writeUByte8(param_1,uVar1);
-    if (bVar3) {
-      bVar3 = bdByteBuffer::writeBlob
-                        (param_1,&(this->m_userAccountID).field_0x39,
+  b = (this->m_userAccountID).field_0x38;
+  cVar1 = (*(code *)**(undefined8 **)&this->m_userAccountID)(&this->m_userAccountID);
+  if (cVar1 != '\0') {
+    bVar2 = bdByteBuffer::writeUByte8(buffer,b);
+    if (bVar2) {
+      bVar2 = bdByteBuffer::writeBlob
+                        (buffer,&(this->m_userAccountID).field_0x39,
                          *(uint *)(this->m_presenceData + 0x73));
-      if (bVar3) {
+      if (bVar2) {
         return true;
       }
     }
@@ -245,7 +245,7 @@ bool __thiscall bdRichPresenceData::serialize(bdRichPresenceData *this,bdByteBuf
 // 1436CFCC0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrichpresence/bdrichpresencedata.cpp:99)
 
 bool __thiscall
-bdRichPresenceData::deserialize(bdRichPresenceData *this,bdReference<bdByteBuffer> param_1)
+bdRichPresenceData::deserialize(bdRichPresenceData *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -262,19 +262,19 @@ bdRichPresenceData::deserialize(bdRichPresenceData *this,bdReference<bdByteBuffe
   local_res8[0] = '\0';
   this->m_presenceDataSize = 0x80;
   pcVar3 = (code *)**(undefined8 **)&this->m_userAccountID;
-  local_res18[0] = (param_1.m_ptr)->_padding_;
+  local_res18[0] = (buffer.m_ptr)->_padding_;
   if (local_res18[0] != 0) {
     LOCK();
     *(int *)(local_res18[0] + 8) = *(int *)(local_res18[0] + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   cVar5 = (*pcVar3)(&this->m_userAccountID,local_res18,pcVar3,in_R9,0xfffffffffffffffe);
   if (cVar5 != '\0') {
-    bVar6 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res8);
+    bVar6 = bdByteBuffer::readUByte8((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res8);
     if (bVar6) {
       bVar6 = bdByteBuffer::readBlob
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_presenceData,
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_presenceData,
                          &this->m_presenceDataSize);
       if (bVar6) {
         bVar6 = true;
@@ -285,18 +285,18 @@ bdRichPresenceData::deserialize(bdRichPresenceData *this,bdReference<bdByteBuffe
   }
   bVar6 = false;
 LAB_1436cfd4c:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;

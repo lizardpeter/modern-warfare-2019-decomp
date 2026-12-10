@@ -4,19 +4,19 @@
 
 hkpCallbackConstraintMotor * __thiscall
 hkpCallbackConstraintMotor::hkpCallbackConstraintMotor
-          (hkpCallbackConstraintMotor *this,CallbackType param_1,
+          (hkpCallbackConstraintMotor *this,CallbackType callbackType,
           _func___cdecl_void_hkpCallbackConstraintMotor_ptr_hkpConstraintMotorInput_ptr_hkpConstraintMotorOutput_ptr
-          *param_2)
+          *callbackFunc)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  (this->m_callbackType).m_storage = param_1;
+  (this->m_callbackType).m_storage = callbackType;
   *(undefined1 *)&this->_padding_ = 4;
   *(undefined4 *)&this->_padding_ = 0xc9742400;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x49742400;
-  this->m_callbackFunc = param_2;
+  this->m_callbackFunc = callbackFunc;
   return this;
 }
 

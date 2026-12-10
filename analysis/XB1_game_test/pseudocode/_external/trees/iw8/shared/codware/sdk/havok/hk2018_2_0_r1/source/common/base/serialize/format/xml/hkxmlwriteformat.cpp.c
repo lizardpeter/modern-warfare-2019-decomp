@@ -2,8 +2,7 @@
 
 // 142B46B60  _findEntry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/hash/hkhashbase.inl:11)
 
-Entry * __thiscall
-hkHashBase<unsigned_int>::_findEntry(hkHashBase<unsigned_int> *this,uint *param_1)
+Entry * __thiscall hkHashBase<unsigned_int>::_findEntry(hkHashBase<unsigned_int> *this,uint *item)
 
 {
   uint uVar1;
@@ -12,7 +11,7 @@ hkHashBase<unsigned_int>::_findEntry(hkHashBase<unsigned_int> *this,uint *param_
   ulonglong uVar4;
   int iVar5;
   
-  uVar1 = *param_1;
+  uVar1 = *item;
   pEVar2 = (this->m_index).m_entries;
   uVar3 = uVar1 * -0x61c8864f;
   uVar4 = (ulonglong)
@@ -34,51 +33,51 @@ hkHashBase<unsigned_int>::_findEntry(hkHashBase<unsigned_int> *this,uint *param_
 
 // 142B46EE0  insert  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/hash/hkhashset.inl:11)
 
-bool __thiscall hkHashSet<unsigned_int>::insert(hkHashSet<unsigned_int> *this,uint *param_1)
+bool __thiscall hkHashSet<unsigned_int>::insert(hkHashSet<unsigned_int> *this,uint *key)
 
 {
   uint uVar1;
   longlong lVar2;
   uint uVar3;
-  hkMemoryAllocator *phVar4;
-  ulonglong uVar5;
-  int iVar6;
-  uint *puVar7;
-  uint uVar8;
+  hkMemoryAllocator *mem;
+  ulonglong uVar4;
+  int iVar5;
+  uint *puVar6;
+  uint uVar7;
   
-  uVar8 = *(uint *)&this->field_0x18;
-  iVar6 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar8 * 2) < iVar6 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar6);
-    uVar8 = *(uint *)&this->field_0x18;
+  uVar7 = *(uint *)&this->field_0x18;
+  iVar5 = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar7 * 2) < iVar5 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar5);
+    uVar7 = *(uint *)&this->field_0x18;
   }
-  uVar1 = *param_1;
+  uVar1 = *key;
   lVar2 = *(longlong *)&this->field_0x10;
   uVar3 = uVar1 * -0x61c8864f;
   uVar3 = uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 | uVar1 * -0x4f000000;
-  uVar5 = (ulonglong)(uVar3 & uVar8);
-  iVar6 = *(int *)(lVar2 + 4 + uVar5 * 8);
-  puVar7 = (uint *)(lVar2 + uVar5 * 8);
-  if (-1 < iVar6) {
+  uVar4 = (ulonglong)(uVar3 & uVar7);
+  iVar5 = *(int *)(lVar2 + 4 + uVar4 * 8);
+  puVar6 = (uint *)(lVar2 + uVar4 * 8);
+  if (-1 < iVar5) {
     do {
-      if (*(uint *)(*(longlong *)this + (longlong)iVar6 * 4) == uVar1) {
+      if (*(uint *)(*(longlong *)this + (longlong)iVar5 * 4) == uVar1) {
         return false;
       }
-      uVar5 = ((longlong)puVar7 - lVar2 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
-      iVar6 = *(int *)(lVar2 + 4 + uVar5 * 8);
-      puVar7 = (uint *)(lVar2 + uVar5 * 8);
-    } while (-1 < iVar6);
+      uVar4 = ((longlong)puVar6 - lVar2 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
+      iVar5 = *(int *)(lVar2 + 4 + uVar4 * 8);
+      puVar6 = (uint *)(lVar2 + uVar4 * 8);
+    } while (-1 < iVar5);
   }
-  uVar8 = *(uint *)&this->field_0x8;
-  *puVar7 = uVar3;
-  puVar7[1] = uVar8;
-  phVar4 = hkMemHeapAllocator();
-  uVar8 = *(uint *)&this->field_0x8;
-  if (uVar8 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,this,4);
-    uVar8 = *(uint *)&this->field_0x8;
+  uVar7 = *(uint *)&this->field_0x8;
+  *puVar6 = uVar3;
+  puVar6[1] = uVar7;
+  mem = hkMemHeapAllocator();
+  uVar7 = *(uint *)&this->field_0x8;
+  if (uVar7 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,4);
+    uVar7 = *(uint *)&this->field_0x8;
   }
-  *(uint *)(*(longlong *)this + (longlong)(int)uVar8 * 4) = *param_1;
+  *(uint *)(*(longlong *)this + (longlong)(int)uVar7 * 4) = *key;
   *(int *)&this->field_0x8 = *(int *)&this->field_0x8 + 1;
   return true;
 }
@@ -86,14 +85,14 @@ bool __thiscall hkHashSet<unsigned_int>::insert(hkHashSet<unsigned_int> *this,ui
 
 // 142B47020  s_quoteStringForXml  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/xml/hkxmlwriteformat.cpp:28)
 
-void __cdecl s_quoteStringForXml(hkStringBuf *param_1)
+void __cdecl s_quoteStringForXml(hkStringBuf *b)
 
 {
-  hkStringBuf::replace(param_1,"&","&amp;",REPLACE_ALL);
-  hkStringBuf::replace(param_1,"<","&lt;",REPLACE_ALL);
-  hkStringBuf::replace(param_1,">","&gt;",REPLACE_ALL);
-  hkStringBuf::replace(param_1,"\"","&quot;",REPLACE_ALL);
-  hkStringBuf::replace(param_1,"\'","&apos;",REPLACE_ALL);
+  hkStringBuf::replace(b,"&","&amp;",REPLACE_ALL);
+  hkStringBuf::replace(b,"<","&lt;",REPLACE_ALL);
+  hkStringBuf::replace(b,">","&gt;",REPLACE_ALL);
+  hkStringBuf::replace(b,"\"","&quot;",REPLACE_ALL);
+  hkStringBuf::replace(b,"\'","&apos;",REPLACE_ALL);
   return;
 }
 
@@ -114,8 +113,7 @@ void __cdecl _dynamic_initializer_for__s_debugLog__(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall
-hkSerialize::XmlWriteFormat::XmlFormatter::write(XmlFormatter *this,char *param_1)
+hkResult __thiscall hkSerialize::XmlWriteFormat::XmlFormatter::write(XmlFormatter *this,char *s)
 
 {
   void *pvVar1;
@@ -124,8 +122,8 @@ hkSerialize::XmlWriteFormat::XmlFormatter::write(XmlFormatter *this,char *param_
   int iVar4;
   long64 lVar5;
   longlong lVar6;
-  int iVar7;
-  longlong lVar8;
+  int n;
+  longlong n_00;
   char *in_R8;
   undefined1 auStack_168 [32];
   undefined4 local_148 [4];
@@ -140,53 +138,53 @@ hkSerialize::XmlWriteFormat::XmlFormatter::write(XmlFormatter *this,char *param_
     lVar5 = hkIo::WriteBuffer::implWriteRaw(pWVar2,&::s__,1);
     if (lVar5 == 1) goto LAB_142b47ff7;
 LAB_142b48087:
-    param_1[0] = '\0';
-    param_1[1] = '\x02';
-    param_1[2] = '\x04';
-    param_1[3] = -0x80;
+    s[0] = '\0';
+    s[1] = '\x02';
+    s[2] = '\x04';
+    s[3] = -0x80;
   }
   else {
     hkMemUtil::memCpy(pvVar3,&::s__,1);
     (pWVar2->m_state).m_cur = pvVar1;
 LAB_142b47ff7:
     iVar4 = this->m_tagsOpen * 2;
-    iVar7 = 0x100;
+    n = 0x100;
     if (iVar4 < 0x100) {
-      iVar7 = iVar4;
+      n = iVar4;
     }
-    hkString::memSet(local_138,0x20,iVar7);
-    if (iVar7 != 0) {
+    hkString::memSet(local_138,0x20,n);
+    if (n != 0) {
       pWVar2 = this->m_writer;
-      lVar8 = (longlong)iVar7;
+      n_00 = (longlong)n;
       pvVar3 = (pWVar2->m_state).m_cur;
-      pvVar1 = (void *)((longlong)pvVar3 + lVar8);
+      pvVar1 = (void *)((longlong)pvVar3 + n_00);
       if ((pWVar2->m_state).m_end < pvVar1) {
-        lVar6 = hkIo::WriteBuffer::implWriteRaw(pWVar2,local_138,lVar8);
+        lVar6 = hkIo::WriteBuffer::implWriteRaw(pWVar2,local_138,n_00);
       }
       else {
-        hkMemUtil::memCpy(pvVar3,local_138,lVar8);
+        hkMemUtil::memCpy(pvVar3,local_138,n_00);
         (pWVar2->m_state).m_cur = pvVar1;
-        lVar6 = lVar8;
+        lVar6 = n_00;
       }
-      if (lVar6 != lVar8) goto LAB_142b48087;
+      if (lVar6 != n_00) goto LAB_142b48087;
     }
     writeInlineV(this,(char *)local_148,in_R8);
-    *(undefined4 *)param_1 = local_148[0];
+    *(undefined4 *)s = local_148[0];
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)s;
 }
 
 
 // 142B48B60  writeInline  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/xml/hkxmlwriteformat.cpp:73)
 
 hkResult __thiscall
-hkSerialize::XmlWriteFormat::XmlFormatter::writeInline(XmlFormatter *this,char *param_1)
+hkSerialize::XmlWriteFormat::XmlFormatter::writeInline(XmlFormatter *this,char *s)
 
 {
   char *in_R8;
   
-  writeInlineV(this,param_1,in_R8);
-  return (hkResult)(int)param_1;
+  writeInlineV(this,s,in_R8);
+  return (hkResult)(int)s;
 }
 
 
@@ -196,23 +194,22 @@ hkSerialize::XmlWriteFormat::XmlFormatter::writeInline(XmlFormatter *this,char *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkResult __thiscall
-hkSerialize::XmlWriteFormat::XmlFormatter::writeInlineV
-          (XmlFormatter *this,char *param_1,char *param_2)
+hkSerialize::XmlWriteFormat::XmlFormatter::writeInlineV(XmlFormatter *this,char *s,char *l)
 
 {
   void *pvVar1;
   WriteBuffer *this_00;
-  void *pvVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
-  ulong64 *puVar6;
-  longlong lVar7;
-  uint uVar8;
-  longlong lVar9;
-  undefined1 *puVar10;
-  int iVar11;
-  uint uVar12;
+  void *dst;
+  bool bVar2;
+  int iVar3;
+  uint uVar4;
+  ulong64 *puVar5;
+  longlong lVar6;
+  uint uVar7;
+  longlong n;
+  undefined1 *puVar8;
+  int iVar9;
+  uint numElem;
   undefined1 auStack_498 [32];
   undefined8 local_478;
   undefined1 *local_468;
@@ -223,62 +220,62 @@ hkSerialize::XmlWriteFormat::XmlFormatter::writeInlineV
   
   local_58 = __security_cookie ^ (ulonglong)auStack_498;
   local_45c = 0x80000400;
-  uVar8 = 0x400;
+  uVar7 = 0x400;
   local_460 = 0x400;
   local_468 = local_458;
-  puVar6 = __local_stdio_printf_options();
-  puVar10 = local_458;
-  iVar11 = 10;
+  puVar5 = __local_stdio_printf_options();
+  puVar8 = local_458;
+  iVar9 = 10;
   do {
     local_478 = 0;
-    iVar4 = __stdio_common_vsprintf(*puVar6 | 2,puVar10,(longlong)(int)uVar8,param_2);
-    if (iVar4 < 0) {
-      iVar4 = -1;
+    iVar3 = __stdio_common_vsprintf(*puVar5 | 2,puVar8,(longlong)(int)uVar7,l);
+    if (iVar3 < 0) {
+      iVar3 = -1;
     }
-    if ((-1 < iVar4) && (iVar4 < (int)local_460)) {
+    if ((-1 < iVar3) && (iVar3 < (int)local_460)) {
       this_00 = this->m_writer;
-      lVar9 = (longlong)iVar4;
-      pvVar2 = (this_00->m_state).m_cur;
-      pvVar1 = (void *)((longlong)pvVar2 + lVar9);
+      n = (longlong)iVar3;
+      dst = (this_00->m_state).m_cur;
+      pvVar1 = (void *)((longlong)dst + n);
       if ((this_00->m_state).m_end < pvVar1) {
-        lVar7 = hkIo::WriteBuffer::implWriteRaw(this_00,local_468,lVar9);
+        lVar6 = hkIo::WriteBuffer::implWriteRaw(this_00,local_468,n);
       }
       else {
-        hkMemUtil::memCpy(pvVar2,local_468,lVar9);
+        hkMemUtil::memCpy(dst,local_468,n);
         (this_00->m_state).m_cur = pvVar1;
-        lVar7 = lVar9;
+        lVar6 = n;
       }
-      if (lVar7 == lVar9) {
-        param_1[0] = '\0';
-        param_1[1] = '\0';
-        param_1[2] = '\0';
-        param_1[3] = '\0';
+      if (lVar6 == n) {
+        s[0] = '\0';
+        s[1] = '\0';
+        s[2] = '\0';
+        s[3] = '\0';
         goto LAB_142b48ccb;
       }
       break;
     }
-    uVar8 = local_460 * 2;
-    if ((int)(local_45c & 0x3fffffff) < (int)uVar8) {
-      uVar5 = (local_45c & 0x3fffffff) * 2;
-      if (0x3ffffffe < uVar5) {
-        uVar5 = 0x3ffffffe;
+    uVar7 = local_460 * 2;
+    if ((int)(local_45c & 0x3fffffff) < (int)uVar7) {
+      uVar4 = (local_45c & 0x3fffffff) * 2;
+      if (0x3ffffffe < uVar4) {
+        uVar4 = 0x3ffffffe;
       }
-      uVar12 = uVar8;
-      if ((int)uVar8 < (int)uVar5) {
-        uVar12 = uVar5;
+      numElem = uVar7;
+      if ((int)uVar7 < (int)uVar4) {
+        numElem = uVar4;
       }
       hkArrayUtil::_reserve
-                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_468,uVar12,1);
+                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_468,numElem,1);
     }
-    bVar3 = 0 < iVar11;
-    puVar10 = local_468;
-    iVar11 = iVar11 + -1;
-    local_460 = uVar8;
-  } while (bVar3);
-  param_1[0] = '\0';
-  param_1[1] = '\x02';
-  param_1[2] = '\x04';
-  param_1[3] = -0x80;
+    bVar2 = 0 < iVar9;
+    puVar8 = local_468;
+    iVar9 = iVar9 + -1;
+    local_460 = uVar7;
+  } while (bVar2);
+  s[0] = '\0';
+  s[1] = '\x02';
+  s[2] = '\x04';
+  s[3] = -0x80;
 LAB_142b48ccb:
   local_460 = 0;
   if (-1 < (int)local_45c) {
@@ -286,20 +283,20 @@ LAB_142b48ccb:
               ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,local_468,1,
                local_45c & 0x3fffffff);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)s;
 }
 
 
 // 142B46D40  getPrintableTypeName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/xml/hkxmlwriteformat.cpp:133)
 
-char * __cdecl `anonymous_namespace'::getPrintableTypeName(Type *param_1,hkStringBuf *param_2)
+char * __cdecl `anonymous_namespace'::getPrintableTypeName(Type *type,hkStringBuf *aux)
 
 {
   char *pcVar1;
   
-  if (param_1 != (Type *)0x0) {
+  if (type != (Type *)0x0) {
     pcVar1 = hkReflect::Type::getFullName
-                       (param_1,param_2,(_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0,
+                       (type,aux,(_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0,
                         (_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0);
     return pcVar1;
   }
@@ -309,11 +306,11 @@ char * __cdecl `anonymous_namespace'::getPrintableTypeName(Type *param_1,hkStrin
 
 // 142B46BF0  asInt  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/xml/hkxmlwriteformat.cpp:138)
 
-uint __cdecl `anonymous_namespace'::asInt(InheritanceInfo *param_1)
+uint __cdecl `anonymous_namespace'::asInt(InheritanceInfo *info)
 
 {
-  if (param_1 != (InheritanceInfo *)0x0) {
-    return (uint)param_1->m_data;
+  if (info != (InheritanceInfo *)0x0) {
+    return (uint)info->m_data;
   }
   return 0;
 }
@@ -323,10 +320,10 @@ uint __cdecl `anonymous_namespace'::asInt(InheritanceInfo *param_1)
 
 void __thiscall
 _anon_A51A07A7::PrintFormatVisitor::visit
-          (PrintFormatVisitor *this,VoidType *param_1,Value param_2,hkStringBuf *param_3)
+          (PrintFormatVisitor *this,VoidType *__formal,Value __formal_2,hkStringBuf *out)
 
 {
-  hkStringBuf::operator=(param_3,"void");
+  hkStringBuf::operator=(out,"void");
   return;
 }
 
@@ -335,10 +332,10 @@ _anon_A51A07A7::PrintFormatVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::PrintFormatVisitor::visit
-          (PrintFormatVisitor *this,PointerType *param_1,Value param_2,hkStringBuf *param_3)
+          (PrintFormatVisitor *this,PointerType *__formal,Value __formal_2,hkStringBuf *out)
 
 {
-  hkStringBuf::operator=(param_3,"pointer");
+  hkStringBuf::operator=(out,"pointer");
   return;
 }
 
@@ -347,10 +344,10 @@ _anon_A51A07A7::PrintFormatVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::PrintFormatVisitor::visit
-          (PrintFormatVisitor *this,OpaqueType *param_1,Value param_2,hkStringBuf *param_3)
+          (PrintFormatVisitor *this,OpaqueType *__formal,Value __formal_2,hkStringBuf *out)
 
 {
-  hkStringBuf::operator=(param_3,"incomplete");
+  hkStringBuf::operator=(out,"incomplete");
   return;
 }
 
@@ -359,10 +356,10 @@ _anon_A51A07A7::PrintFormatVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::PrintFormatVisitor::visit
-          (PrintFormatVisitor *this,RecordType *param_1,Value param_2,hkStringBuf *param_3)
+          (PrintFormatVisitor *this,RecordType *__formal,Value __formal_2,hkStringBuf *out)
 
 {
-  hkStringBuf::operator=(param_3,"record");
+  hkStringBuf::operator=(out,"record");
   return;
 }
 
@@ -371,10 +368,10 @@ _anon_A51A07A7::PrintFormatVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::PrintFormatVisitor::visit
-          (PrintFormatVisitor *this,BoolType *param_1,Value param_2,hkStringBuf *param_3)
+          (PrintFormatVisitor *this,BoolType *__formal,Value value,hkStringBuf *out)
 
 {
-  hkStringBuf::printf(param_3,"bool%d (%s, %s)");
+  hkStringBuf::printf(out,"bool%d (%s, %s)");
   return;
 }
 
@@ -383,10 +380,10 @@ _anon_A51A07A7::PrintFormatVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::PrintFormatVisitor::visit
-          (PrintFormatVisitor *this,IntType *param_1,Value param_2,hkStringBuf *param_3)
+          (PrintFormatVisitor *this,IntType *__formal,Value value,hkStringBuf *out)
 
 {
-  hkStringBuf::printf(param_3,"%sint%d (%s)");
+  hkStringBuf::printf(out,"%sint%d (%s)");
   return;
 }
 
@@ -395,18 +392,18 @@ _anon_A51A07A7::PrintFormatVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::PrintFormatVisitor::visit
-          (PrintFormatVisitor *this,FloatType *param_1,Value param_2,hkStringBuf *param_3)
+          (PrintFormatVisitor *this,FloatType *__formal,Value value,hkStringBuf *out)
 
 {
-  if (param_2.m_val == 0x174605) {
-    hkStringBuf::operator=(param_3,"float");
+  if (value.m_val == 0x174605) {
+    hkStringBuf::operator=(out,"float");
     return;
   }
-  if (param_2.m_val == 0x345e05) {
-    hkStringBuf::operator=(param_3,"double");
+  if (value.m_val == 0x345e05) {
+    hkStringBuf::operator=(out,"double");
     return;
   }
-  hkStringBuf::printf(param_3,"fp %d bits (%s, %d exp, %d significand %s, %s)");
+  hkStringBuf::printf(out,"fp %d bits (%s, %d exp, %d significand %s, %s)");
   return;
 }
 
@@ -415,10 +412,10 @@ _anon_A51A07A7::PrintFormatVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::PrintFormatVisitor::visit
-          (PrintFormatVisitor *this,StringType *param_1,Value param_2,hkStringBuf *param_3)
+          (PrintFormatVisitor *this,StringType *__formal,Value value,hkStringBuf *out)
 
 {
-  hkStringBuf::printf(param_3,"string (%s)");
+  hkStringBuf::printf(out,"string (%s)");
   return;
 }
 
@@ -427,12 +424,12 @@ _anon_A51A07A7::PrintFormatVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::PrintFormatVisitor::visit
-          (PrintFormatVisitor *this,ArrayType *param_1,Value param_2,hkStringBuf *param_3)
+          (PrintFormatVisitor *this,ArrayType *__formal,Value value,hkStringBuf *out)
 
 {
-  hkStringBuf::printf(param_3,"array");
-  if (0xff < param_2.m_val) {
-    hkStringBuf::appendPrintf(param_3,"(%d)");
+  hkStringBuf::printf(out,"array");
+  if (0xff < value.m_val) {
+    hkStringBuf::appendPrintf(out,"(%d)");
   }
   return;
 }
@@ -445,7 +442,7 @@ _anon_A51A07A7::PrintFormatVisitor::visit
 
 void __thiscall
 hkSerialize::XmlWriteFormat::TypeWriter::writeTypeTag
-          (TypeWriter *this,XmlFormatter *param_1,char *param_2,Type *param_3,int param_4)
+          (TypeWriter *this,XmlFormatter *formatter,char *tag,Type *type,int typeId)
 
 {
   undefined1 auStack_e8 [32];
@@ -460,9 +457,9 @@ hkSerialize::XmlWriteFormat::TypeWriter::writeTypeTag
   local_a8.m_string._padding_ = (longlong)&local_a8.m_string.m_storage;
   local_a8.m_string._padding_._0_4_ = 1;
   local_a8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-  local_c0 = `anonymous_namespace'::getPrintableTypeName(param_3,&local_a8);
-  local_c8 = param_4;
-  XmlFormatter::write(param_1,local_b8);
+  local_c0 = `anonymous_namespace'::getPrintableTypeName(type,&local_a8);
+  local_c8 = typeId;
+  XmlFormatter::write(formatter,local_b8);
   local_a8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_a8.m_string._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
@@ -481,7 +478,7 @@ hkSerialize::XmlWriteFormat::TypeWriter::writeTypeTag
 
 void __thiscall
 hkSerialize::XmlWriteFormat::TypeWriter::writeAllOutstandingTypes
-          (TypeWriter *this,XmlFormatter *param_1)
+          (TypeWriter *this,XmlFormatter *formatter)
 
 {
   TypeWriterMap *pTVar1;
@@ -490,21 +487,21 @@ hkSerialize::XmlWriteFormat::TypeWriter::writeAllOutstandingTypes
   int iVar4;
   uint uVar5;
   DeclFlags DVar6;
-  Type *this_00;
+  Type *type;
   ulong64 *puVar7;
   Template *pTVar8;
   undefined4 extraout_var;
   char *pcVar9;
-  InheritanceInfo *pIVar10;
+  InheritanceInfo *info;
+  Type *type_00;
+  undefined4 uVar10;
   Type *pTVar11;
-  undefined4 uVar12;
-  Type *pTVar13;
-  Template *pTVar14;
-  short *psVar15;
-  longlong lVar16;
+  Template *pTVar12;
+  short *psVar13;
+  longlong lVar14;
+  ulonglong uVar15;
+  uint uVar16;
   ulonglong uVar17;
-  uint uVar18;
-  ulonglong uVar19;
   undefined1 auStackY_228 [32];
   undefined1 local_1e8 [8];
   Type *local_1e0;
@@ -535,20 +532,19 @@ hkSerialize::XmlWriteFormat::TypeWriter::writeAllOutstandingTypes
   if ((this->m_typeMap).m_nextToWrite != *(int *)&(this->m_typeMap).m_writeQueue.field_0x8) {
     local_1d0 = pTVar1;
     local_1c8 = this;
-    this_00 = Detail::TypeWriterMap::nextToWrite(pTVar1);
-    while (this_00 != (Type *)0x0) {
-      local_1e0 = this_00;
-      iVar4 = Detail::TypeWriterMap::lookupType(pTVar1,this_00);
+    type = Detail::TypeWriterMap::nextToWrite(pTVar1);
+    while (type != (Type *)0x0) {
+      local_1e0 = type;
+      iVar4 = Detail::TypeWriterMap::lookupType(pTVar1,type);
       if (this->m_highestWrittenId < iVar4) {
         this->m_highestWrittenId = iVar4;
       }
-      uVar18 = (uint)this_00->m_optional;
-      XmlFormatter::write(param_1,local_1c0);
-      param_1->m_tagsOpen = param_1->m_tagsOpen + 1;
-      if ((uVar18 & 8) != 0) {
-        if (((this_00->m_optional & 8) == 0) ||
-           (puVar7 = hkReflect::Type::addressLocalUnchecked(this_00,NAME), puVar7 == (ulong64 *)0x0)
-           ) {
+      uVar16 = (uint)type->m_optional;
+      XmlFormatter::write(formatter,local_1c0);
+      formatter->m_tagsOpen = formatter->m_tagsOpen + 1;
+      if ((uVar16 & 8) != 0) {
+        if (((type->m_optional & 8) == 0) ||
+           (puVar7 = hkReflect::Type::addressLocalUnchecked(type,NAME), puVar7 == (ulong64 *)0x0)) {
           pcVar9 = (char *)0x0;
         }
         else {
@@ -556,7 +552,7 @@ hkSerialize::XmlWriteFormat::TypeWriter::writeAllOutstandingTypes
         }
         hkStringBuf::hkStringBuf(&local_168,pcVar9);
         s_quoteStringForXml(&local_168);
-        XmlFormatter::write(param_1,local_1bc);
+        XmlFormatter::write(formatter,local_1bc);
         local_168.m_string._padding_._0_4_ = 0;
         if (-1 < (int)local_168.m_string._padding_._4_4_) {
           hkMemoryAllocator::bufFree2
@@ -565,15 +561,15 @@ hkSerialize::XmlWriteFormat::TypeWriter::writeAllOutstandingTypes
                      local_168.m_string._padding_._4_4_ & 0x3fffffff);
         }
       }
-      pTVar13 = this_00->m_parent;
-      if (pTVar13 != (Type *)0x0) {
-        Detail::TypeWriterMap::enqueueForWrite(pTVar1,pTVar13);
+      pTVar11 = type->m_parent;
+      if (pTVar11 != (Type *)0x0) {
+        Detail::TypeWriterMap::enqueueForWrite(pTVar1,pTVar11);
         local_168.m_string._padding_._4_4_ = 0x80000080;
         local_168.m_string._padding_ = (longlong)&local_168.m_string.m_storage;
         local_168.m_string._padding_._0_4_ = 1;
         local_168.m_string.m_storage.m_storage.m_storage[0] = '\0';
-        `anonymous_namespace'::getPrintableTypeName(pTVar13,&local_168);
-        XmlFormatter::write(param_1,local_1b8);
+        `anonymous_namespace'::getPrintableTypeName(pTVar11,&local_168);
+        XmlFormatter::write(formatter,local_1b8);
         local_168.m_string._padding_._0_4_ = 0;
         if (-1 < (int)local_168.m_string._padding_._4_4_) {
           hkMemoryAllocator::bufFree2
@@ -582,28 +578,28 @@ hkSerialize::XmlWriteFormat::TypeWriter::writeAllOutstandingTypes
                      local_168.m_string._padding_._4_4_ & 0x3fffffff);
         }
       }
-      if ((uVar18 & 1) != 0) {
-        if (((this_00->m_optional & 1) == 0) ||
-           (puVar7 = hkReflect::Type::addressLocalUnchecked(this_00,FORMAT),
-           puVar7 == (ulong64 *)0x0)) {
-          uVar12 = 0;
+      if ((uVar16 & 1) != 0) {
+        if (((type->m_optional & 1) == 0) ||
+           (puVar7 = hkReflect::Type::addressLocalUnchecked(type,FORMAT), puVar7 == (ulong64 *)0x0))
+        {
+          uVar10 = 0;
         }
         else {
-          uVar12 = (undefined4)*puVar7;
+          uVar10 = (undefined4)*puVar7;
         }
         local_168.m_string._padding_ = (longlong)&local_168.m_string.m_storage;
         local_168.m_string._padding_._4_4_ = 0x80000080;
         local_168.m_string._padding_._0_4_ = 1;
         local_168.m_string.m_storage.m_storage.m_storage[0] = '\0';
-        puVar7 = hkReflect::Type::addressGlobal(this_00,FORMAT);
+        puVar7 = hkReflect::Type::addressGlobal(type,FORMAT);
         uVar5 = 0;
         if (puVar7 != (ulong64 *)0x0) {
           uVar5 = (uint)*puVar7;
         }
         (**(code **)(&DAT_1564ad080 + (ulonglong)(uVar5 & 0xf) * 8))
-                  (local_1e8,this_00,uVar12,&local_168);
-        XmlFormatter::write(param_1,local_1b4);
-        if (((byte)uVar12 & 0x1f) == 3) {
+                  (local_1e8,type,uVar10,&local_168);
+        XmlFormatter::write(formatter,local_1b4);
+        if (((byte)uVar10 & 0x1f) == 3) {
           Detail::TypeWriterMap::enqueueForWrite
                     (pTVar1,(Type *)hkReflect::ReflectionOf<char>::typeData);
         }
@@ -615,39 +611,39 @@ hkSerialize::XmlWriteFormat::TypeWriter::writeAllOutstandingTypes
                      local_168.m_string._padding_._4_4_ & 0x3fffffff);
         }
       }
-      if ((uVar18 & 2) != 0) {
-        puVar7 = hkReflect::Type::addressGlobal(this_00,FORMAT);
+      if ((uVar16 & 2) != 0) {
+        puVar7 = hkReflect::Type::addressGlobal(type,FORMAT);
         bVar2 = 0;
         if (puVar7 != (ulong64 *)0x0) {
           bVar2 = (byte)*puVar7;
         }
-        pTVar13 = (Type *)0x0;
+        pTVar11 = (Type *)0x0;
         if ((bVar2 & 0xf) == 8) {
-          pTVar13 = this_00;
+          pTVar11 = type;
         }
-        if (pTVar13 == (Type *)0x0) {
-          puVar7 = hkReflect::Type::addressGlobal(this_00,FORMAT);
+        if (pTVar11 == (Type *)0x0) {
+          puVar7 = hkReflect::Type::addressGlobal(type,FORMAT);
           bVar2 = 0;
           if (puVar7 != (ulong64 *)0x0) {
             bVar2 = (byte)*puVar7;
           }
-          pTVar13 = (Type *)0x0;
+          pTVar11 = (Type *)0x0;
           if ((bVar2 & 0xf) == 6) {
-            pTVar13 = this_00;
+            pTVar11 = type;
           }
-          if (pTVar13 == (Type *)0x0) goto LAB_142b48519;
-          puVar7 = hkReflect::Type::addressDecorator(pTVar13,SUBTYPE);
+          if (pTVar11 == (Type *)0x0) goto LAB_142b48519;
+          puVar7 = hkReflect::Type::addressDecorator(pTVar11,SUBTYPE);
           if (puVar7 == (ulong64 *)0x0) {
-            pTVar11 = (Type *)0x0;
+            type_00 = (Type *)0x0;
           }
           else {
-            pTVar11 = (Type *)*puVar7;
+            type_00 = (Type *)*puVar7;
           }
-          uVar5 = Detail::TypeWriterMap::lookupType(pTVar1,pTVar11);
+          uVar5 = Detail::TypeWriterMap::lookupType(pTVar1,type_00);
         }
         else {
-          hkReflect::Type::addressDecorator(pTVar13,FORMAT);
-          puVar7 = hkReflect::Type::addressDecorator(pTVar13,SUBTYPE);
+          hkReflect::Type::addressDecorator(pTVar11,FORMAT);
+          puVar7 = hkReflect::Type::addressDecorator(pTVar11,SUBTYPE);
           if (puVar7 == (ulong64 *)0x0) {
             uVar5 = Detail::TypeWriterMap::enqueueForWrite(pTVar1,(Type *)0x0);
           }
@@ -655,41 +651,41 @@ hkSerialize::XmlWriteFormat::TypeWriter::writeAllOutstandingTypes
             uVar5 = Detail::TypeWriterMap::enqueueForWrite(pTVar1,(Type *)*puVar7);
           }
         }
-        puVar7 = hkReflect::Type::addressDecorator(pTVar13,SUBTYPE);
+        puVar7 = hkReflect::Type::addressDecorator(pTVar11,SUBTYPE);
         if (puVar7 == (ulong64 *)0x0) {
-          pTVar13 = (Type *)0x0;
+          pTVar11 = (Type *)0x0;
         }
         else {
-          pTVar13 = (Type *)*puVar7;
+          pTVar11 = (Type *)*puVar7;
         }
-        writeTypeTag(this,param_1,"subtype",pTVar13,uVar5 & 0xffff);
+        writeTypeTag(this,formatter,"subtype",pTVar11,uVar5 & 0xffff);
       }
 LAB_142b48519:
-      if ((uVar18 & 0x10) != 0) {
-        if ((this_00->m_optional & 0x10) != 0) {
-          hkReflect::Type::addressLocalUnchecked(this_00,VERSION);
+      if ((uVar16 & 0x10) != 0) {
+        if ((type->m_optional & 0x10) != 0) {
+          hkReflect::Type::addressLocalUnchecked(type,VERSION);
         }
-        XmlFormatter::write(param_1,local_1b0);
+        XmlFormatter::write(formatter,local_1b0);
       }
-      if ((uVar18 >> 0x12 & 1) != 0) {
-        pTVar8 = hkReflect::Type::getTemplate(this_00);
-        uVar19 = (ulonglong)((uint)pTVar8->m_numParams & 0xffff);
-        XmlFormatter::write(param_1,local_1ac);
+      if ((uVar16 >> 0x12 & 1) != 0) {
+        pTVar8 = hkReflect::Type::getTemplate(type);
+        uVar17 = (ulonglong)((uint)pTVar8->m_numParams & 0xffff);
+        XmlFormatter::write(formatter,local_1ac);
         pTVar1 = local_1d0;
-        param_1->m_tagsOpen = param_1->m_tagsOpen + 1;
-        lVar16 = 0;
-        iVar4 = param_1->m_tagsOpen;
-        if (uVar19 != 0) {
+        formatter->m_tagsOpen = formatter->m_tagsOpen + 1;
+        lVar14 = 0;
+        iVar4 = formatter->m_tagsOpen;
+        if (uVar17 != 0) {
           do {
-            pTVar14 = pTVar8 + 1;
+            pTVar12 = pTVar8 + 1;
             if (*(char *)pTVar8[1].m_numParams == 't') {
-              Detail::TypeWriterMap::enqueueForWrite(pTVar1,pTVar14->m_undecoratedType);
+              Detail::TypeWriterMap::enqueueForWrite(pTVar1,pTVar12->m_undecoratedType);
               local_168.m_string._padding_._4_4_ = 0x80000080;
               local_168.m_string._padding_ = (longlong)&local_168.m_string.m_storage;
               local_168.m_string._padding_._0_4_ = 1;
               local_168.m_string.m_storage.m_storage.m_storage[0] = '\0';
-              `anonymous_namespace'::getPrintableTypeName(pTVar14->m_undecoratedType,&local_168);
-              XmlFormatter::write(param_1,local_1a8);
+              `anonymous_namespace'::getPrintableTypeName(pTVar12->m_undecoratedType,&local_168);
+              XmlFormatter::write(formatter,local_1a8);
               local_168.m_string._padding_._0_4_ = 0;
               if (-1 < (int)local_168.m_string._padding_._4_4_) {
                 hkMemoryAllocator::bufFree2
@@ -699,52 +695,52 @@ LAB_142b48519:
               }
             }
             else {
-              XmlFormatter::write(param_1,local_1a4);
+              XmlFormatter::write(formatter,local_1a4);
             }
-            lVar16 = lVar16 + 1;
-            pTVar8 = pTVar14;
-          } while (lVar16 < (longlong)uVar19);
-          iVar4 = param_1->m_tagsOpen;
-          this_00 = local_1e0;
+            lVar14 = lVar14 + 1;
+            pTVar8 = pTVar12;
+          } while (lVar14 < (longlong)uVar17);
+          iVar4 = formatter->m_tagsOpen;
+          type = local_1e0;
         }
-        param_1->m_tagsOpen = iVar4 + -1;
-        XmlFormatter::write(param_1,local_1a0);
+        formatter->m_tagsOpen = iVar4 + -1;
+        XmlFormatter::write(formatter,local_1a0);
       }
-      if ((uVar18 >> 0x18 & 1) != 0) {
-        if (((uint)this_00->m_optional >> 0x18 & 1) != 0) {
-          hkReflect::Type::addressLocalUnchecked(this_00,FLAGS);
+      if ((uVar16 >> 0x18 & 1) != 0) {
+        if (((uint)type->m_optional >> 0x18 & 1) != 0) {
+          hkReflect::Type::addressLocalUnchecked(type,FLAGS);
         }
-        XmlFormatter::write(param_1,local_19c);
+        XmlFormatter::write(formatter,local_19c);
       }
-      if ((uVar18 >> 0x1a & 1) != 0) {
-        if ((((uint)this_00->m_optional >> 0x1a & 1) == 0) ||
-           (puVar7 = hkReflect::Type::addressLocalUnchecked(this_00,DECLS), puVar7 == (ulong64 *)0x0
-           )) {
-          psVar15 = (short *)0x0;
+      if ((uVar16 >> 0x1a & 1) != 0) {
+        if ((((uint)type->m_optional >> 0x1a & 1) == 0) ||
+           (puVar7 = hkReflect::Type::addressLocalUnchecked(type,DECLS), puVar7 == (ulong64 *)0x0))
+        {
+          psVar13 = (short *)0x0;
         }
         else {
-          psVar15 = (short *)*puVar7;
+          psVar13 = (short *)*puVar7;
         }
-        lVar16 = 0;
-        uVar18 = (int)psVar15[1] + (int)*psVar15;
-        uVar19 = (ulonglong)uVar18;
-        if (0 < (int)uVar18) {
-          uVar17 = (ulonglong)uVar18;
+        lVar14 = 0;
+        uVar16 = (int)psVar13[1] + (int)*psVar13;
+        uVar17 = (ulonglong)uVar16;
+        if (0 < (int)uVar16) {
+          uVar15 = (ulonglong)uVar16;
           do {
-            hkReflect::Decl::Decl(local_178,*(Type **)(lVar16 + 8 + (longlong)psVar15));
+            hkReflect::Decl::Decl(local_178,*(Type **)(lVar14 + 8 + (longlong)psVar13));
             hkReflect::Decl::getFlags(local_178);
-            lVar16 = lVar16 + 8;
-            uVar17 = uVar17 - 1;
-          } while (uVar17 != 0);
+            lVar14 = lVar14 + 8;
+            uVar15 = uVar15 - 1;
+          } while (uVar15 != 0);
         }
-        lVar16 = 0;
-        XmlFormatter::write(param_1,local_194);
+        lVar14 = 0;
+        XmlFormatter::write(formatter,local_194);
         pTVar1 = local_1d0;
-        param_1->m_tagsOpen = param_1->m_tagsOpen + 1;
-        iVar4 = param_1->m_tagsOpen;
-        if (0 < (int)uVar18) {
+        formatter->m_tagsOpen = formatter->m_tagsOpen + 1;
+        iVar4 = formatter->m_tagsOpen;
+        if (0 < (int)uVar16) {
           do {
-            hkReflect::Decl::Decl(&local_1d8,*(Type **)(lVar16 + 8 + (longlong)psVar15));
+            hkReflect::Decl::Decl(&local_1d8,*(Type **)(lVar14 + 8 + (longlong)psVar13));
             DVar6 = hkReflect::Decl::getFlags(&local_1d8);
             if ((~*(byte *)CONCAT44(extraout_var,DVar6) & 1) != 0) {
               Detail::TypeWriterMap::enqueueForWrite
@@ -759,7 +755,7 @@ LAB_142b48519:
               `anonymous_namespace'::getPrintableTypeName
                         ((Type *)local_1d8.m_type.m_type,&local_168);
               hkReflect::Decl::getFlags(&local_1d8);
-              XmlFormatter::write(param_1,local_188);
+              XmlFormatter::write(formatter,local_188);
               local_168.m_string._padding_._0_4_ = 0;
               if (-1 < (int)local_168.m_string._padding_._4_4_) {
                 hkMemoryAllocator::bufFree2
@@ -777,29 +773,29 @@ LAB_142b48519:
                            local_d8.m_string._padding_._4_4_ & 0x3fffffff);
               }
             }
-            lVar16 = lVar16 + 8;
-            uVar19 = uVar19 - 1;
-          } while (uVar19 != 0);
-          iVar4 = param_1->m_tagsOpen;
-          this_00 = local_1e0;
+            lVar14 = lVar14 + 8;
+            uVar17 = uVar17 - 1;
+          } while (uVar17 != 0);
+          iVar4 = formatter->m_tagsOpen;
+          type = local_1e0;
         }
-        param_1->m_tagsOpen = iVar4 + -1;
-        XmlFormatter::write(param_1,local_184);
+        formatter->m_tagsOpen = iVar4 + -1;
+        XmlFormatter::write(formatter,local_184);
       }
-      param_1->m_tagsOpen = param_1->m_tagsOpen + -1;
-      XmlFormatter::write(param_1,local_180);
-      bVar3 = hasVariantArrays(this_00,(RecordType *)0x0);
+      formatter->m_tagsOpen = formatter->m_tagsOpen + -1;
+      XmlFormatter::write(formatter,local_180);
+      bVar3 = hasVariantArrays(type,(RecordType *)0x0);
       this = local_1c8;
       if (bVar3) {
-        pIVar10 = hkReflect::TypeDetail::getInheritance(this_00);
-        uVar18 = `anonymous_namespace'::asInt(pIVar10);
+        info = hkReflect::TypeDetail::getInheritance(type);
+        uVar16 = `anonymous_namespace'::asInt(info);
         this = local_1c8;
-        local_1e0 = (Type *)CONCAT44(local_1e0._4_4_,uVar18);
+        local_1e0 = (Type *)CONCAT44(local_1e0._4_4_,uVar16);
         hkHashSet<unsigned_int>::insert(&local_1c8->m_owner->m_withVariantArrays,(uint *)&local_1e0)
         ;
       }
       pTVar1 = local_1d0;
-      this_00 = Detail::TypeWriterMap::nextToWrite(local_1d0);
+      type = Detail::TypeWriterMap::nextToWrite(local_1d0);
     }
   }
   return;
@@ -948,7 +944,7 @@ int __thiscall hkSerialize::XmlWriteFormat::TypeWriter::getHighestWrittenId(Type
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 XmlWriteFormat * __thiscall
-hkSerialize::XmlWriteFormat::XmlWriteFormat(XmlWriteFormat *this,TypeWriter *param_1)
+hkSerialize::XmlWriteFormat::XmlWriteFormat(XmlWriteFormat *this,TypeWriter *typeWriter)
 
 {
   hkReferencedObject *this_00;
@@ -961,9 +957,9 @@ hkSerialize::XmlWriteFormat::XmlWriteFormat(XmlWriteFormat *this,TypeWriter *par
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
   this->m_formatter = (XmlFormatter *)0x0;
-  (this->m_typeWriter).m_ptr = param_1;
-  if (param_1 != (TypeWriter *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  (this->m_typeWriter).m_ptr = typeWriter;
+  if (typeWriter != (TypeWriter *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)typeWriter);
   }
   *(undefined8 *)&this->m_withVariantArrays = 0;
   *(undefined4 *)&(this->m_withVariantArrays).field_0x8 = 0;
@@ -1026,7 +1022,8 @@ void __thiscall hkSerialize::XmlWriteFormat::~XmlWriteFormat(XmlWriteFormat *thi
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkSerialize::XmlWriteFormat::beginBundle(XmlWriteFormat *this,WriteBuffer *param_1)
+void __thiscall
+hkSerialize::XmlWriteFormat::beginBundle(XmlWriteFormat *this,WriteBuffer *writeBuffer)
 
 {
   int *piVar1;
@@ -1040,7 +1037,7 @@ void __thiscall hkSerialize::XmlWriteFormat::beginBundle(XmlWriteFormat *this,Wr
   }
   this_00 = (XmlFormatter *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x10);
   if (this_00 != (XmlFormatter *)0x0) {
-    this_00->m_writer = param_1;
+    this_00->m_writer = writeBuffer;
     this_00->m_tagsOpen = 0;
   }
   this->m_formatter = this_00;
@@ -1081,7 +1078,7 @@ void __thiscall hkSerialize::XmlWriteFormat::endBundle(XmlWriteFormat *this)
 
 // 142B46D60  hasVariantArrays  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/xml/hkxmlwriteformat.cpp:429)
 
-bool __cdecl hkSerialize::XmlWriteFormat::hasVariantArrays(Type *param_1,RecordType *param_2)
+bool __cdecl hkSerialize::XmlWriteFormat::hasVariantArrays(Type *type,RecordType *curRecord)
 
 {
   Decl *pDVar1;
@@ -1094,17 +1091,17 @@ bool __cdecl hkSerialize::XmlWriteFormat::hasVariantArrays(Type *param_1,RecordT
   DeclIterAll local_28;
   
   while( true ) {
-    puVar5 = hkReflect::Type::addressGlobal(param_1,FORMAT);
+    puVar5 = hkReflect::Type::addressGlobal(type,FORMAT);
     bVar2 = 0;
     if (puVar5 != (ulong64 *)0x0) {
       bVar2 = (byte)*puVar5;
     }
     pTVar6 = (Type *)0x0;
     if ((bVar2 & 0xf) == 7) {
-      pTVar6 = param_1;
+      pTVar6 = type;
     }
     if (pTVar6 != (Type *)0x0) {
-      if (pTVar6 == (Type *)param_2) {
+      if (pTVar6 == (Type *)curRecord) {
         return false;
       }
       hkReflect::DeclIterAll::DeclIterAll(&local_28,pTVar6,(Type *)0x0);
@@ -1122,14 +1119,14 @@ bool __cdecl hkSerialize::XmlWriteFormat::hasVariantArrays(Type *param_1,RecordT
               !bVar3));
       return true;
     }
-    puVar5 = hkReflect::Type::addressGlobal(param_1,FORMAT);
+    puVar5 = hkReflect::Type::addressGlobal(type,FORMAT);
     bVar2 = 0;
     if (puVar5 != (ulong64 *)0x0) {
       bVar2 = (byte)*puVar5;
     }
     pTVar6 = (Type *)0x0;
     if ((bVar2 & 0xf) == 8) {
-      pTVar6 = param_1;
+      pTVar6 = type;
     }
     if (pTVar6 == (Type *)0x0) {
       return false;
@@ -1141,10 +1138,10 @@ bool __cdecl hkSerialize::XmlWriteFormat::hasVariantArrays(Type *param_1,RecordT
     if (*puVar5 == 0) break;
     puVar5 = hkReflect::Type::addressDecorator(pTVar6,SUBTYPE);
     if (puVar5 == (ulong64 *)0x0) {
-      param_1 = (Type *)0x0;
+      type = (Type *)0x0;
     }
     else {
-      param_1 = (Type *)*puVar5;
+      type = (Type *)*puVar5;
     }
   }
   return true;
@@ -1154,7 +1151,7 @@ bool __cdecl hkSerialize::XmlWriteFormat::hasVariantArrays(Type *param_1,RecordT
 // 142B49420  writeVariantArraySubtypes  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/xml/hkxmlwriteformat.cpp:457)
 
 void __thiscall
-hkSerialize::XmlWriteFormat::writeVariantArraySubtypes(XmlWriteFormat *this,Var *param_1)
+hkSerialize::XmlWriteFormat::writeVariantArraySubtypes(XmlWriteFormat *this,Var *var)
 
 {
   Type *pTVar1;
@@ -1165,15 +1162,15 @@ hkSerialize::XmlWriteFormat::writeVariantArraySubtypes(XmlWriteFormat *this,Var 
   int iVar6;
   ulong64 *puVar7;
   Type *pTVar8;
-  InheritanceInfo *pIVar9;
-  Entry *pEVar10;
+  InheritanceInfo *info;
+  Entry *pEVar9;
   undefined4 extraout_var;
-  Var *pVVar11;
-  QualifiedType<hkReflect::Type> QVar12;
+  Var *pVVar10;
+  QualifiedType<hkReflect::Type> QVar11;
+  byte bVar12;
   byte bVar13;
-  byte bVar14;
-  uint uVar15;
-  Type *pTVar16;
+  uint uVar14;
+  Type *pTVar15;
   uint local_res10;
   undefined4 local_res14;
   DeclIterAll local_68;
@@ -1182,68 +1179,68 @@ hkSerialize::XmlWriteFormat::writeVariantArraySubtypes(XmlWriteFormat *this,Var 
   undefined1 local_30 [16];
   ImplPtr local_20;
   
-  pTVar1 = (param_1->m_type).m_type;
+  pTVar1 = (var->m_type).m_type;
   puVar7 = hkReflect::Type::addressGlobal(pTVar1,FORMAT);
-  pTVar16 = (Type *)0x0;
-  bVar13 = 0;
-  bVar14 = bVar13;
+  pTVar15 = (Type *)0x0;
+  bVar12 = 0;
+  bVar13 = bVar12;
   if (puVar7 != (ulong64 *)0x0) {
-    bVar14 = (byte)*puVar7;
+    bVar13 = (byte)*puVar7;
   }
-  pTVar8 = pTVar16;
-  if ((bVar14 & 0xf) == 7) {
+  pTVar8 = pTVar15;
+  if ((bVar13 & 0xf) == 7) {
     pTVar8 = pTVar1;
   }
   if (pTVar8 == (Type *)0x0) {
-    pTVar1 = (param_1->m_type).m_type;
+    pTVar1 = (var->m_type).m_type;
     puVar7 = hkReflect::Type::addressGlobal(pTVar1,FORMAT);
-    bVar14 = bVar13;
+    bVar13 = bVar12;
     if (puVar7 != (ulong64 *)0x0) {
-      bVar14 = (byte)*puVar7;
+      bVar13 = (byte)*puVar7;
     }
-    pTVar8 = pTVar16;
-    if ((bVar14 & 0xf) == 8) {
+    pTVar8 = pTVar15;
+    if ((bVar13 & 0xf) == 8) {
       pTVar8 = pTVar1;
     }
     if (pTVar8 == (Type *)0x0) {
       return;
     }
   }
-  pIVar9 = hkReflect::TypeDetail::getInheritance((param_1->m_type).m_type);
-  local_res10 = `anonymous_namespace'::asInt(pIVar9);
-  pEVar10 = hkHashBase<unsigned_int>::_findEntry
-                      ((hkHashBase<unsigned_int> *)&this->m_withVariantArrays,&local_res10);
-  if (pEVar10 == (Entry *)0x0) {
+  info = hkReflect::TypeDetail::getInheritance((var->m_type).m_type);
+  local_res10 = `anonymous_namespace'::asInt(info);
+  pEVar9 = hkHashBase<unsigned_int>::_findEntry
+                     ((hkHashBase<unsigned_int> *)&this->m_withVariantArrays,&local_res10);
+  if (pEVar9 == (Entry *)0x0) {
     iVar6 = -1;
     local_res14 = 0xffffffff;
   }
   else {
-    iVar6 = pEVar10->idx;
+    iVar6 = pEVar9->idx;
     local_res14 = (undefined4)
-                  ((longlong)pEVar10 - *(longlong *)&(this->m_withVariantArrays).field_0x10 >> 3);
+                  ((longlong)pEVar9 - *(longlong *)&(this->m_withVariantArrays).field_0x10 >> 3);
   }
   if (-1 < iVar6) {
-    pTVar1 = (param_1->m_type).m_type;
+    pTVar1 = (var->m_type).m_type;
     local_20 = (ImplPtr)0x0;
     local_30 = (undefined1  [16])0x0;
     if (pTVar1 != (Type *)0x0) {
       puVar7 = hkReflect::Type::addressGlobal(pTVar1,FORMAT);
-      bVar14 = bVar13;
+      bVar13 = bVar12;
       if (puVar7 != (ulong64 *)0x0) {
-        bVar14 = (byte)*puVar7;
+        bVar13 = (byte)*puVar7;
       }
-      if ((bVar14 & 0xf) == 7) {
-        local_30._0_8_ = param_1->m_addr;
-        local_30._8_8_ = param_1->m_type;
-        if ((*(byte *)&param_1->m_impl & 1) != 0) {
+      if ((bVar13 & 0xf) == 7) {
+        local_30._0_8_ = var->m_addr;
+        local_30._8_8_ = var->m_type;
+        if ((*(byte *)&var->m_impl & 1) != 0) {
           hkReflect::Detail::Impl::addReference
-                    ((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe));
+                    ((Impl *)((ulonglong)var->m_impl & 0xfffffffffffffffe));
         }
         if (((ulonglong)local_20 & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
                     ((Impl *)((ulonglong)local_20 & 0xfffffffffffffffe));
         }
-        local_20 = param_1->m_impl;
+        local_20 = var->m_impl;
       }
       if ((void *)local_30._0_8_ != (void *)0x0) {
         hkReflect::DeclIterAll::DeclIterAll(&local_68,(Type *)local_30._8_8_,(Type *)0x0);
@@ -1256,48 +1253,48 @@ LAB_142b49573:
         goto LAB_142b495ac;
       }
     }
-    pTVar1 = (param_1->m_type).m_type;
+    pTVar1 = (var->m_type).m_type;
     local_38 = (ImplPtr)0x0;
     local_48 = (undefined1  [16])0x0;
     if (pTVar1 != (Type *)0x0) {
       puVar7 = hkReflect::Type::addressGlobal(pTVar1,FORMAT);
       if (puVar7 != (ulong64 *)0x0) {
-        bVar13 = (byte)*puVar7;
+        bVar12 = (byte)*puVar7;
       }
-      if ((bVar13 & 0xf) == 8) {
-        local_48._0_8_ = param_1->m_addr;
-        local_48._8_8_ = param_1->m_type;
-        if ((*(byte *)&param_1->m_impl & 1) != 0) {
+      if ((bVar12 & 0xf) == 8) {
+        local_48._0_8_ = var->m_addr;
+        local_48._8_8_ = var->m_type;
+        if ((*(byte *)&var->m_impl & 1) != 0) {
           hkReflect::Detail::Impl::addReference
-                    ((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe));
+                    ((Impl *)((ulonglong)var->m_impl & 0xfffffffffffffffe));
         }
         if (((ulonglong)local_38 & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
                     ((Impl *)((ulonglong)local_38 & 0xfffffffffffffffe));
         }
-        local_38 = param_1->m_impl;
+        local_38 = var->m_impl;
       }
       if ((void *)local_48._0_8_ != (void *)0x0) {
         puVar7 = hkReflect::Type::addressDecorator((Type *)local_48._8_8_,SUBTYPE);
         if ((puVar7 == (ulong64 *)0x0) || (*puVar7 == 0)) {
           pTVar2 = (this->m_typeWriter).m_ptr;
-          QVar12 = hkReflect::ArrayVar::getSubType((ArrayVar *)local_48);
-          (**(code **)(*(longlong *)pTVar2 + 0x18))(pTVar2,&local_68,(QVar12.m_type)->m_optional);
+          QVar11 = hkReflect::ArrayVar::getSubType((ArrayVar *)local_48);
+          (**(code **)(*(longlong *)pTVar2 + 0x18))(pTVar2,&local_68,(QVar11.m_type)->m_optional);
         }
         iVar6 = hkReflect::ArrayVar::getCount((ArrayVar *)local_48);
         if (0 < iVar6) {
           do {
-            pVVar11 = hkReflect::ArrayVar::operator[]
-                                ((ArrayVar *)local_48,(Var *)&local_68,(int)pTVar16);
-            writeVariantArraySubtypes(this,pVVar11);
+            pVVar10 = hkReflect::ArrayVar::operator[]
+                                ((ArrayVar *)local_48,(Var *)&local_68,(int)pTVar15);
+            writeVariantArraySubtypes(this,pVVar10);
             if (((ulonglong)local_68.m_curType & 1) != 0) {
               hkReflect::Detail::Impl::removeReference
                         ((Impl *)((ulonglong)local_68.m_curType & 0xfffffffffffffffe));
             }
-            uVar15 = (int)pTVar16 + 1;
-            pTVar16 = (Type *)(ulonglong)uVar15;
+            uVar14 = (int)pTVar15 + 1;
+            pTVar15 = (Type *)(ulonglong)uVar14;
             iVar6 = hkReflect::ArrayVar::getCount((ArrayVar *)local_48);
-          } while ((int)uVar15 < iVar6);
+          } while ((int)uVar14 < iVar6);
         }
       }
     }
@@ -1317,10 +1314,10 @@ LAB_142b49598:
     bVar4 = true;
 LAB_142b495ac:
     if (bVar4) {
-      pVVar11 = hkReflect::Var::operator[]
+      pVVar10 = hkReflect::Var::operator[]
                           ((Var *)local_30,(Var *)local_48,
                            (Decl)((local_68.m_declCur)->m_type).m_type);
-      writeVariantArraySubtypes(this,pVVar11);
+      writeVariantArraySubtypes(this,pVVar10);
       if (((ulonglong)local_38 & 1) != 0) {
         hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)local_38 & 0xfffffffffffffffe))
         ;
@@ -1339,20 +1336,20 @@ void __thiscall
 hkReflect::Detail::
 UnaryVisitor<`anonymous_namespace'::WriteVarVisitor,hkReflect::Detail::VisitVars,void,bool,hk::Presets_const_*,void>
 ::visit(UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkReflect::Detail::VisitVars,void,bool,hk::Presets_const_*,void>
-        *this,OpaqueVar *param_1,bool param_2,Presets *param_3)
+        *this,OpaqueVar *type,bool arg1,Presets *arg2)
 
 {
   uint uVar1;
   ulong64 *puVar2;
   
-  puVar2 = Type::addressGlobal(*(Type **)&param_1->field_0x8,FORMAT);
+  puVar2 = Type::addressGlobal(*(Type **)&type->field_0x8,FORMAT);
   uVar1 = 0;
   if (puVar2 != (ulong64 *)0x0) {
     uVar1 = (uint)*puVar2;
   }
                     /* WARNING: Jumptable at 0x000142b47142 did not pass sanity check. */
                     /* WARNING: Treating indirect jump as call */
-  (*(code *)(&DAT_1564ad180)[uVar1 & 0xf])(this,param_1,param_2,param_3);
+  (*(code *)(&DAT_1564ad180)[uVar1 & 0xf])(this,type,arg1,arg2);
   return;
 }
 
@@ -1365,7 +1362,7 @@ UnaryVisitor<`anonymous_namespace'::WriteVarVisitor,hkReflect::Detail::VisitVars
 ::
 wrap<hkReflect::Detail::UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkReflect::Detail::VisitVars,void,bool,hk::Presets_const_*,void>,void_(__cdecl__anonymous_namespace_::WriteVarVisitor::*)(hkReflect::OpaqueVar_const_&,bool,hk::Presets_const_*),hkReflect::OpaqueVar_const_&>
           (UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkReflect::Detail::VisitVars,void,bool,hk::Presets_const_*,void>
-           *this,Var *param_1,bool param_2,Presets *param_3)
+           *this,Var *thing,bool arg1,Presets *arg2)
 
 {
   Type *this_00;
@@ -1377,7 +1374,7 @@ wrap<hkReflect::Detail::UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkRe
   
   uVar3 = 0;
   bVar1 = 0;
-  this_00 = (param_1->m_type).m_type;
+  this_00 = (thing->m_type).m_type;
   local_18 = (ImplPtr)0x0;
   local_28 = (undefined1  [16])0x0;
   if (this_00 != (Type *)0x0) {
@@ -1386,22 +1383,22 @@ wrap<hkReflect::Detail::UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkRe
       bVar1 = (byte)*puVar2;
     }
     if ((bVar1 & 0xf) == 1) {
-      local_28._0_8_ = param_1->m_addr;
-      local_28._8_8_ = param_1->m_type;
-      if ((*(byte *)&param_1->m_impl & 1) != 0) {
-        Detail::Impl::addReference((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe));
+      local_28._0_8_ = thing->m_addr;
+      local_28._8_8_ = thing->m_type;
+      if ((*(byte *)&thing->m_impl & 1) != 0) {
+        Detail::Impl::addReference((Impl *)((ulonglong)thing->m_impl & 0xfffffffffffffffe));
       }
       if (((ulonglong)local_18 & 1) != 0) {
         Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
       }
-      local_18 = param_1->m_impl;
+      local_18 = thing->m_impl;
     }
   }
   puVar2 = Type::addressGlobal((Type *)local_28._8_8_,FORMAT);
   if (puVar2 != (ulong64 *)0x0) {
     uVar3 = (uint)*puVar2;
   }
-  (*(code *)(&DAT_1564ad180)[uVar3 & 0xf])(this,local_28,param_2,param_3);
+  (*(code *)(&DAT_1564ad180)[uVar3 & 0xf])(this,local_28,arg1,arg2);
   if (((ulonglong)local_18 & 1) != 0) {
     Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
   }
@@ -1417,7 +1414,7 @@ UnaryVisitor<`anonymous_namespace'::WriteVarVisitor,hkReflect::Detail::VisitVars
 ::
 wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarVisitor::*)(hkReflect::ArrayVar_const_&,bool,hk::Presets_const_*),hkReflect::ArrayVar_const_&>
           (UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkReflect::Detail::VisitVars,void,bool,hk::Presets_const_*,void>
-           *this,Var *param_1,bool param_2,Presets *param_3)
+           *this,Var *thing,bool arg1,Presets *arg2)
 
 {
   Type *this_00;
@@ -1427,7 +1424,7 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
   ImplPtr local_18;
   
   bVar2 = 0;
-  this_00 = (param_1->m_type).m_type;
+  this_00 = (thing->m_type).m_type;
   local_18 = (ImplPtr)0x0;
   local_28 = (undefined1  [16])0x0;
   if (this_00 != (Type *)0x0) {
@@ -1436,19 +1433,18 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
       bVar2 = (byte)*puVar1;
     }
     if ((bVar2 & 0xf) == 8) {
-      local_28._0_8_ = param_1->m_addr;
-      local_28._8_8_ = param_1->m_type;
-      if ((*(byte *)&param_1->m_impl & 1) != 0) {
-        Detail::Impl::addReference((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe));
+      local_28._0_8_ = thing->m_addr;
+      local_28._8_8_ = thing->m_type;
+      if ((*(byte *)&thing->m_impl & 1) != 0) {
+        Detail::Impl::addReference((Impl *)((ulonglong)thing->m_impl & 0xfffffffffffffffe));
       }
       if (((ulonglong)local_18 & 1) != 0) {
         Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
       }
-      local_18 = param_1->m_impl;
+      local_18 = thing->m_impl;
     }
   }
-  _anon_A51A07A7::WriteVarVisitor::visit
-            ((WriteVarVisitor *)this,(ArrayVar *)local_28,param_2,param_3);
+  _anon_A51A07A7::WriteVarVisitor::visit((WriteVarVisitor *)this,(ArrayVar *)local_28,arg1,arg2);
   if (((ulonglong)local_18 & 1) != 0) {
     Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
   }
@@ -1464,7 +1460,7 @@ UnaryVisitor<`anonymous_namespace'::WriteVarVisitor,hkReflect::Detail::VisitVars
 ::
 wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarVisitor::*)(hkReflect::BoolVar_const_&,bool,hk::Presets_const_*),hkReflect::BoolVar_const_&>
           (UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkReflect::Detail::VisitVars,void,bool,hk::Presets_const_*,void>
-           *this,Var *param_1,bool param_2,Presets *param_3)
+           *this,Var *thing,bool arg1,Presets *arg2)
 
 {
   Type *this_00;
@@ -1478,7 +1474,7 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
   ImplPtr IVar5;
   
   IVar4 = (ImplPtr)0x0;
-  this_00 = (param_1->m_type).m_type;
+  this_00 = (thing->m_type).m_type;
   IVar3 = IVar4;
   IVar5 = IVar4;
   if (this_00 != (Type *)0x0) {
@@ -1492,19 +1488,19 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
     IVar3 = (ImplPtr)0x0;
     IVar5 = (ImplPtr)0x0;
     if ((bVar1 & 0xf) == 2) {
-      IVar4 = (ImplPtr)param_1->m_addr;
-      IVar3 = (ImplPtr)(param_1->m_type).m_type;
-      if ((*(byte *)&param_1->m_impl & 1) != 0) {
-        Detail::Impl::addReference((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe));
+      IVar4 = (ImplPtr)thing->m_addr;
+      IVar3 = (ImplPtr)(thing->m_type).m_type;
+      if ((*(byte *)&thing->m_impl & 1) != 0) {
+        Detail::Impl::addReference((Impl *)((ulonglong)thing->m_impl & 0xfffffffffffffffe));
       }
-      IVar5 = param_1->m_impl;
+      IVar5 = thing->m_impl;
     }
   }
   this_01 = (Impl *)((ulonglong)IVar5 & 0xfffffffffffffffe);
   local_res10[0] = '\0';
   (**(code **)(this_01->_padding_ + 0x38))(this_01,local_38,IVar4,IVar3,local_res10);
   _anon_A51A07A7::WriteVarVisitor::writeInlineable
-            ((WriteVarVisitor *)this,param_2,"<bool value=\"%s\"/>");
+            ((WriteVarVisitor *)this,arg1,"<bool value=\"%s\"/>");
   if (((ulonglong)IVar5 & 1) != 0) {
     Detail::Impl::removeReference(this_01);
   }
@@ -1520,7 +1516,7 @@ UnaryVisitor<`anonymous_namespace'::WriteVarVisitor,hkReflect::Detail::VisitVars
 ::
 wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarVisitor::*)(hkReflect::FloatVar_const_&,bool,hk::Presets_const_*),hkReflect::FloatVar_const_&>
           (UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkReflect::Detail::VisitVars,void,bool,hk::Presets_const_*,void>
-           *this,Var *param_1,bool param_2,Presets *param_3)
+           *this,Var *thing,bool arg1,Presets *arg2)
 
 {
   Type *this_00;
@@ -1530,7 +1526,7 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
   ImplPtr local_18;
   
   bVar2 = 0;
-  this_00 = (param_1->m_type).m_type;
+  this_00 = (thing->m_type).m_type;
   local_18 = (ImplPtr)0x0;
   local_28 = (undefined1  [16])0x0;
   if (this_00 != (Type *)0x0) {
@@ -1539,19 +1535,18 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
       bVar2 = (byte)*puVar1;
     }
     if ((bVar2 & 0xf) == 5) {
-      local_28._0_8_ = param_1->m_addr;
-      local_28._8_8_ = param_1->m_type;
-      if ((*(byte *)&param_1->m_impl & 1) != 0) {
-        Detail::Impl::addReference((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe));
+      local_28._0_8_ = thing->m_addr;
+      local_28._8_8_ = thing->m_type;
+      if ((*(byte *)&thing->m_impl & 1) != 0) {
+        Detail::Impl::addReference((Impl *)((ulonglong)thing->m_impl & 0xfffffffffffffffe));
       }
       if (((ulonglong)local_18 & 1) != 0) {
         Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
       }
-      local_18 = param_1->m_impl;
+      local_18 = thing->m_impl;
     }
   }
-  _anon_A51A07A7::WriteVarVisitor::visit
-            ((WriteVarVisitor *)this,(FloatVar *)local_28,param_2,param_3);
+  _anon_A51A07A7::WriteVarVisitor::visit((WriteVarVisitor *)this,(FloatVar *)local_28,arg1,arg2);
   if (((ulonglong)local_18 & 1) != 0) {
     Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
   }
@@ -1567,7 +1562,7 @@ UnaryVisitor<`anonymous_namespace'::WriteVarVisitor,hkReflect::Detail::VisitVars
 ::
 wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarVisitor::*)(hkReflect::IntVar_const_&,bool,hk::Presets_const_*),hkReflect::IntVar_const_&>
           (UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkReflect::Detail::VisitVars,void,bool,hk::Presets_const_*,void>
-           *this,Var *param_1,bool param_2,Presets *param_3)
+           *this,Var *thing,bool arg1,Presets *arg2)
 
 {
   Type *this_00;
@@ -1577,7 +1572,7 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
   ImplPtr local_18;
   
   bVar2 = 0;
-  this_00 = (param_1->m_type).m_type;
+  this_00 = (thing->m_type).m_type;
   local_18 = (ImplPtr)0x0;
   local_28 = (undefined1  [16])0x0;
   if (this_00 != (Type *)0x0) {
@@ -1586,19 +1581,18 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
       bVar2 = (byte)*puVar1;
     }
     if ((bVar2 & 0xf) == 4) {
-      local_28._0_8_ = param_1->m_addr;
-      local_28._8_8_ = param_1->m_type;
-      if ((*(byte *)&param_1->m_impl & 1) != 0) {
-        Detail::Impl::addReference((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe));
+      local_28._0_8_ = thing->m_addr;
+      local_28._8_8_ = thing->m_type;
+      if ((*(byte *)&thing->m_impl & 1) != 0) {
+        Detail::Impl::addReference((Impl *)((ulonglong)thing->m_impl & 0xfffffffffffffffe));
       }
       if (((ulonglong)local_18 & 1) != 0) {
         Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
       }
-      local_18 = param_1->m_impl;
+      local_18 = thing->m_impl;
     }
   }
-  _anon_A51A07A7::WriteVarVisitor::visit((WriteVarVisitor *)this,(IntVar *)local_28,param_2,param_3)
-  ;
+  _anon_A51A07A7::WriteVarVisitor::visit((WriteVarVisitor *)this,(IntVar *)local_28,arg1,arg2);
   if (((ulonglong)local_18 & 1) != 0) {
     Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
   }
@@ -1614,7 +1608,7 @@ UnaryVisitor<`anonymous_namespace'::WriteVarVisitor,hkReflect::Detail::VisitVars
 ::
 wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarVisitor::*)(hkReflect::PointerVar_const_&,bool,hk::Presets_const_*),hkReflect::PointerVar_const_&>
           (UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkReflect::Detail::VisitVars,void,bool,hk::Presets_const_*,void>
-           *this,Var *param_1,bool param_2,Presets *param_3)
+           *this,Var *thing,bool arg1,Presets *arg2)
 
 {
   Type *this_00;
@@ -1624,7 +1618,7 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
   ImplPtr local_18;
   
   bVar2 = 0;
-  this_00 = (param_1->m_type).m_type;
+  this_00 = (thing->m_type).m_type;
   local_18 = (ImplPtr)0x0;
   local_28 = (undefined1  [16])0x0;
   if (this_00 != (Type *)0x0) {
@@ -1633,20 +1627,20 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
       bVar2 = (byte)*puVar1;
     }
     if ((bVar2 & 0xf) == 6) {
-      local_28._0_8_ = param_1->m_addr;
-      local_28._8_8_ = param_1->m_type;
-      if ((*(byte *)&param_1->m_impl & 1) != 0) {
-        Detail::Impl::addReference((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe));
+      local_28._0_8_ = thing->m_addr;
+      local_28._8_8_ = thing->m_type;
+      if ((*(byte *)&thing->m_impl & 1) != 0) {
+        Detail::Impl::addReference((Impl *)((ulonglong)thing->m_impl & 0xfffffffffffffffe));
       }
       if (((ulonglong)local_18 & 1) != 0) {
         Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
       }
-      local_18 = param_1->m_impl;
+      local_18 = thing->m_impl;
     }
   }
   (**(code **)(**(longlong **)(this + 8) + 8))(*(longlong **)(this + 8),local_28);
   _anon_A51A07A7::WriteVarVisitor::writeInlineable
-            ((WriteVarVisitor *)this,param_2,"<pointer id=\"object%d\"/>");
+            ((WriteVarVisitor *)this,arg1,"<pointer id=\"object%d\"/>");
   if (((ulonglong)local_18 & 1) != 0) {
     Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
   }
@@ -1662,7 +1656,7 @@ UnaryVisitor<`anonymous_namespace'::WriteVarVisitor,hkReflect::Detail::VisitVars
 ::
 wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarVisitor::*)(hkReflect::RecordVar_const_&,bool,hk::Presets_const_*),hkReflect::RecordVar_const_&>
           (UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkReflect::Detail::VisitVars,void,bool,hk::Presets_const_*,void>
-           *this,Var *param_1,bool param_2,Presets *param_3)
+           *this,Var *thing,bool arg1,Presets *arg2)
 
 {
   Type *this_00;
@@ -1672,7 +1666,7 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
   ImplPtr local_18;
   
   bVar2 = 0;
-  this_00 = (param_1->m_type).m_type;
+  this_00 = (thing->m_type).m_type;
   local_18 = (ImplPtr)0x0;
   local_28 = (undefined1  [16])0x0;
   if (this_00 != (Type *)0x0) {
@@ -1681,19 +1675,18 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
       bVar2 = (byte)*puVar1;
     }
     if ((bVar2 & 0xf) == 7) {
-      local_28._0_8_ = param_1->m_addr;
-      local_28._8_8_ = param_1->m_type;
-      if ((*(byte *)&param_1->m_impl & 1) != 0) {
-        Detail::Impl::addReference((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe));
+      local_28._0_8_ = thing->m_addr;
+      local_28._8_8_ = thing->m_type;
+      if ((*(byte *)&thing->m_impl & 1) != 0) {
+        Detail::Impl::addReference((Impl *)((ulonglong)thing->m_impl & 0xfffffffffffffffe));
       }
       if (((ulonglong)local_18 & 1) != 0) {
         Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
       }
-      local_18 = param_1->m_impl;
+      local_18 = thing->m_impl;
     }
   }
-  _anon_A51A07A7::WriteVarVisitor::visit
-            ((WriteVarVisitor *)this,(RecordVar *)local_28,param_2,param_3);
+  _anon_A51A07A7::WriteVarVisitor::visit((WriteVarVisitor *)this,(RecordVar *)local_28,arg1,arg2);
   if (((ulonglong)local_18 & 1) != 0) {
     Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
   }
@@ -1709,7 +1702,7 @@ UnaryVisitor<`anonymous_namespace'::WriteVarVisitor,hkReflect::Detail::VisitVars
 ::
 wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarVisitor::*)(hkReflect::StringVar_const_&,bool,hk::Presets_const_*),hkReflect::StringVar_const_&>
           (UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkReflect::Detail::VisitVars,void,bool,hk::Presets_const_*,void>
-           *this,Var *param_1,bool param_2,Presets *param_3)
+           *this,Var *thing,bool arg1,Presets *arg2)
 
 {
   Type *this_00;
@@ -1719,7 +1712,7 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
   ImplPtr local_18;
   
   bVar2 = 0;
-  this_00 = (param_1->m_type).m_type;
+  this_00 = (thing->m_type).m_type;
   local_18 = (ImplPtr)0x0;
   local_28 = (undefined1  [16])0x0;
   if (this_00 != (Type *)0x0) {
@@ -1728,19 +1721,18 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
       bVar2 = (byte)*puVar1;
     }
     if ((bVar2 & 0xf) == 3) {
-      local_28._0_8_ = param_1->m_addr;
-      local_28._8_8_ = param_1->m_type;
-      if ((*(byte *)&param_1->m_impl & 1) != 0) {
-        Detail::Impl::addReference((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe));
+      local_28._0_8_ = thing->m_addr;
+      local_28._8_8_ = thing->m_type;
+      if ((*(byte *)&thing->m_impl & 1) != 0) {
+        Detail::Impl::addReference((Impl *)((ulonglong)thing->m_impl & 0xfffffffffffffffe));
       }
       if (((ulonglong)local_18 & 1) != 0) {
         Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
       }
-      local_18 = param_1->m_impl;
+      local_18 = thing->m_impl;
     }
   }
-  _anon_A51A07A7::WriteVarVisitor::visit
-            ((WriteVarVisitor *)this,(StringVar *)local_28,param_2,param_3);
+  _anon_A51A07A7::WriteVarVisitor::visit((WriteVarVisitor *)this,(StringVar *)local_28,arg1,arg2);
   if (((ulonglong)local_18 & 1) != 0) {
     Detail::Impl::removeReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
   }
@@ -1756,7 +1748,7 @@ UnaryVisitor<`anonymous_namespace'::WriteVarVisitor,hkReflect::Detail::VisitVars
 ::
 wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarVisitor::*)(hkReflect::VoidVar_const_&,bool,hk::Presets_const_*),hkReflect::VoidVar_const_&>
           (UnaryVisitor<_anonymous_namespace_::WriteVarVisitor,hkReflect::Detail::VisitVars,void,bool,hk::Presets_const_*,void>
-           *this,Var *param_1,bool param_2,Presets *param_3)
+           *this,Var *thing,bool arg1,Presets *arg2)
 
 {
   Type *this_00;
@@ -1764,19 +1756,19 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
   ulong64 uVar2;
   VoidVar local_28;
   
-  this_00 = (param_1->m_type).m_type;
+  this_00 = (thing->m_type).m_type;
   if (this_00 != (Type *)0x0) {
     puVar1 = Type::addressGlobal(this_00,FORMAT);
     uVar2 = 0;
     if (puVar1 != (ulong64 *)0x0) {
       uVar2 = *puVar1;
     }
-    if (((uVar2 & 0xf) == 0) && ((*(byte *)&param_1->m_impl & 1) != 0)) {
-      Detail::Impl::addReference((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe));
+    if (((uVar2 & 0xf) == 0) && ((*(byte *)&thing->m_impl & 1) != 0)) {
+      Detail::Impl::addReference((Impl *)((ulonglong)thing->m_impl & 0xfffffffffffffffe));
     }
   }
                     /* WARNING: Subroutine does not return */
-  _anon_A51A07A7::WriteVarVisitor::visit((WriteVarVisitor *)this,&local_28,param_2,param_3);
+  _anon_A51A07A7::WriteVarVisitor::visit((WriteVarVisitor *)this,&local_28,arg1,arg2);
 }
 
 
@@ -1787,7 +1779,7 @@ wrap<_anonymous_namespace_::WriteVarVisitor,void_(__cdecl_A0xa51a07a7::WriteVarV
 
 hkResult __thiscall
 hkSerialize::XmlWriteFormat::writeInternal
-          (XmlWriteFormat *this,Var *param_1,int param_2,int param_3,IdFromVar *param_4)
+          (XmlWriteFormat *this,Var *topVar,int vid,int annotated,IdFromVar *idFromVar)
 
 {
   int *piVar1;
@@ -1797,7 +1789,7 @@ hkSerialize::XmlWriteFormat::writeInternal
   longlong lVar4;
   undefined4 extraout_var;
   undefined4 in_register_00000084;
-  Var *pVVar5;
+  Var *var;
   IdFromVar *in_stack_00000030;
   undefined1 auStack_1f8 [32];
   int local_1d8;
@@ -1814,15 +1806,15 @@ hkSerialize::XmlWriteFormat::writeInternal
   hkStringBuf local_e8;
   ulonglong local_58;
   
-  pVVar5 = (Var *)CONCAT44(in_register_00000084,param_2);
+  var = (Var *)CONCAT44(in_register_00000084,vid);
   local_58 = __security_cookie ^ (ulonglong)auStack_1f8;
   pTVar2 = (this->m_typeWriter).m_ptr;
-  this_00 = (pVVar5->m_type).m_type;
-  local_1b8[0] = (int)param_4;
+  this_00 = (var->m_type).m_type;
+  local_1b8[0] = (int)idFromVar;
   local_1a8 = in_stack_00000030;
   lVar4 = (**(code **)(*(longlong *)pTVar2 + 0x18))(pTVar2,&local_190);
   local_1b0 = *(undefined4 *)(lVar4 + 8);
-  writeVariantArraySubtypes(this,pVVar5);
+  writeVariantArraySubtypes(this,var);
   local_e8.m_string._padding_ = (longlong)&local_e8.m_string.m_storage;
   local_e8.m_string._padding_._4_4_ = 0x80000080;
   local_e8.m_string._padding_._0_4_ = 1;
@@ -1843,13 +1835,13 @@ hkSerialize::XmlWriteFormat::writeInternal
                         (this_00,&local_178,(_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0,
                          (_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0);
   local_1d0 = local_1b0;
-  local_1d8 = param_3;
+  local_1d8 = annotated;
   local_1c8 = (UninitializedStorage<char,128> *)lVar4;
   hVar3 = XmlFormatter::write(this->m_formatter,local_1ac);
-  *(undefined4 *)&param_1->m_addr = *(undefined4 *)CONCAT44(extraout_var,hVar3.m_code);
+  *(undefined4 *)&topVar->m_addr = *(undefined4 *)CONCAT44(extraout_var,hVar3.m_code);
   piVar1 = &this->m_formatter->m_tagsOpen;
   *piVar1 = *piVar1 + 1;
-  writeVarContents(this,pVVar5,local_1a8,1);
+  writeVarContents(this,var,local_1a8,1);
   piVar1 = &this->m_formatter->m_tagsOpen;
   *piVar1 = *piVar1 + -1;
   XmlFormatter::write(this->m_formatter,local_1ac);
@@ -1869,59 +1861,58 @@ hkSerialize::XmlWriteFormat::writeInternal
                (void *)local_e8.m_string._padding_,1,local_e8.m_string._padding_._4_4_ & 0x3fffffff)
     ;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)topVar;
 }
 
 
 // 142B48100  write  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/xml/hkxmlwriteformat.cpp:519)
 
 hkResult __thiscall
-hkSerialize::XmlWriteFormat::write(XmlWriteFormat *this,Var *param_1,IdFromVar *param_2)
+hkSerialize::XmlWriteFormat::write(XmlWriteFormat *this,Var *topVar,IdFromVar *idFromVar)
 
 {
-  int iVar1;
+  int annotated;
   longlong *in_R9;
   uint in_stack_ffffffffffffffec;
   
-  iVar1 = (**(code **)*in_R9)();
+  annotated = (**(code **)*in_R9)();
   (**(code **)(*in_R9 + 0x10))();
-  writeInternal(this,param_1,(int)param_2,iVar1,
+  writeInternal(this,topVar,(int)idFromVar,annotated,
                 (IdFromVar *)((ulonglong)in_stack_ffffffffffffffec << 0x20));
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)topVar;
 }
 
 
 // 142B49080  writeNote  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/xml/hkxmlwriteformat.cpp:527)
 
 hkResult __thiscall
-hkSerialize::XmlWriteFormat::writeNote
-          (XmlWriteFormat *this,int param_1,Var *param_2,IdFromVar *param_3)
+hkSerialize::XmlWriteFormat::writeNote(XmlWriteFormat *this,int vid,Var *note,IdFromVar *idFromVar)
 
 {
-  int iVar1;
+  int annotated;
   undefined4 in_register_00000014;
   undefined8 *in_stack_00000028;
   undefined4 in_stack_ffffffffffffffec;
   
-  iVar1 = (**(code **)*in_stack_00000028)(in_stack_00000028,param_3);
-  writeInternal(this,(Var *)CONCAT44(in_register_00000014,param_1),(int)param_3,iVar1,
-                (IdFromVar *)CONCAT44(in_stack_ffffffffffffffec,(int)param_2));
-  return (hkResult)param_1;
+  annotated = (**(code **)*in_stack_00000028)(in_stack_00000028,idFromVar);
+  writeInternal(this,(Var *)CONCAT44(in_register_00000014,vid),(int)idFromVar,annotated,
+                (IdFromVar *)CONCAT44(in_stack_ffffffffffffffec,(int)note));
+  return (hkResult)vid;
 }
 
 
 // 142B48D80  writeInlineable  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/xml/hkxmlwriteformat.cpp:542)
 
 void __thiscall
-_anon_A51A07A7::WriteVarVisitor::writeInlineable(WriteVarVisitor *this,bool param_1,char *param_2)
+_anon_A51A07A7::WriteVarVisitor::writeInlineable(WriteVarVisitor *this,bool inField,char *s)
 
 {
   char local_28 [24];
   
-  if (!param_1) {
+  if (!inField) {
     hkSerialize::XmlWriteFormat::XmlFormatter::write(this->m_formatter,local_28);
   }
-  hkSerialize::XmlWriteFormat::XmlFormatter::writeInlineV(this->m_formatter,local_28,param_2);
+  hkSerialize::XmlWriteFormat::XmlFormatter::writeInlineV(this->m_formatter,local_28,s);
   return;
 }
 
@@ -1933,7 +1924,7 @@ _anon_A51A07A7::WriteVarVisitor::writeInlineable(WriteVarVisitor *this,bool para
 
 void __thiscall
 _anon_A51A07A7::WriteVarVisitor::visit
-          (WriteVarVisitor *this,RecordVar *param_1,bool param_2,Presets *param_3)
+          (WriteVarVisitor *this,RecordVar *rec,bool inField,Presets *__formal)
 
 {
   int *piVar1;
@@ -1960,15 +1951,15 @@ _anon_A51A07A7::WriteVarVisitor::visit
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_168;
-  if (param_2) {
+  if (inField) {
     piVar1 = &this->m_formatter->m_tagsOpen;
     *piVar1 = *piVar1 + 1;
   }
-  hkReflect::Type::getName(*(Type **)&param_1->field_0x8);
+  hkReflect::Type::getName(*(Type **)&rec->field_0x8);
   hkSerialize::XmlWriteFormat::XmlFormatter::write(this->m_formatter,local_138);
   piVar1 = &this->m_formatter->m_tagsOpen;
   *piVar1 = *piVar1 + 1;
-  hkReflect::DeclIterAll::DeclIterAll(&local_128,*(Type **)&param_1->field_0x8,(Type *)0x0);
+  hkReflect::DeclIterAll::DeclIterAll(&local_128,*(Type **)&rec->field_0x8,(Type *)0x0);
   while ((pDVar3 = local_128.m_declCur + 1, local_128.m_declCur + 1 < local_128.m_declEnd ||
          (bVar4 = hkReflect::DeclIterAll::advance2(&local_128), pDVar3 = local_128.m_declCur, bVar4)
          )) {
@@ -1983,7 +1974,7 @@ _anon_A51A07A7::WriteVarVisitor::visit
         hkStringBuf::hkStringBuf(&local_d8,pcVar7);
         s_quoteStringForXml(&local_d8);
         hkSerialize::XmlWriteFormat::XmlFormatter::write(this->m_formatter,local_130);
-        pVVar8 = hkReflect::Var::operator[]((Var *)param_1,&local_f0,local_140);
+        pVVar8 = hkReflect::Var::operator[]((Var *)rec,&local_f0,local_140);
         pVVar9 = hkReflect::Type::findAttribute
                            ((pVVar8->m_type).m_type,&local_108,(Type *)&hk::Presets::typeData);
         pvVar2 = pVVar9->m_addr;
@@ -2015,7 +2006,7 @@ _anon_A51A07A7::WriteVarVisitor::visit
   piVar1 = &this->m_formatter->m_tagsOpen;
   *piVar1 = *piVar1 + -1;
   hkSerialize::XmlWriteFormat::XmlFormatter::write(this->m_formatter,local_148);
-  if (param_2) {
+  if (inField) {
     piVar1 = &this->m_formatter->m_tagsOpen;
     *piVar1 = *piVar1 + -1;
     hkSerialize::XmlWriteFormat::XmlFormatter::write(this->m_formatter,local_148);
@@ -2031,7 +2022,7 @@ _anon_A51A07A7::WriteVarVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::WriteVarVisitor::visit
-          (WriteVarVisitor *this,ArrayVar *param_1,bool param_2,Presets *param_3)
+          (WriteVarVisitor *this,ArrayVar *array,bool inField,Presets *__formal)
 
 {
   int *piVar1;
@@ -2056,11 +2047,11 @@ _anon_A51A07A7::WriteVarVisitor::visit
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_148;
-  if (param_2) {
+  if (inField) {
     piVar1 = &this->m_formatter->m_tagsOpen;
     *piVar1 = *piVar1 + 1;
   }
-  QVar5 = hkReflect::ArrayVar::getSubType(param_1);
+  QVar5 = hkReflect::ArrayVar::getSubType(array);
   lVar6 = (**(code **)(*(longlong *)this->m_typeWriter + 0x18))
                     (this->m_typeWriter,local_110,(QVar5.m_type)->m_optional);
   uVar2 = *(undefined4 *)(lVar6 + 8);
@@ -2068,18 +2059,18 @@ _anon_A51A07A7::WriteVarVisitor::visit
   local_c8.m_string._padding_._4_4_ = 0x80000080;
   local_c8.m_string._padding_._0_4_ = 1;
   local_c8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-  QVar5 = hkReflect::ArrayVar::getSubType(param_1);
+  QVar5 = hkReflect::ArrayVar::getSubType(array);
   pcVar7 = `anonymous_namespace'::getPrintableTypeName((Type *)(QVar5.m_type)->m_optional,&local_c8)
   ;
-  hkReflect::ArrayVar::getCount(param_1);
+  hkReflect::ArrayVar::getCount(array);
   local_128 = uVar2;
   local_120 = pcVar7;
   hkSerialize::XmlWriteFormat::XmlFormatter::write(this->m_formatter,local_118);
   piVar1 = &this->m_formatter->m_tagsOpen;
   *piVar1 = *piVar1 + 1;
-  QVar5 = hkReflect::ArrayVar::getSubType(param_1);
+  QVar5 = hkReflect::ArrayVar::getSubType(array);
   if ((QVar5.m_type)->m_optional != 0) {
-    QVar5 = hkReflect::ArrayVar::getSubType(param_1);
+    QVar5 = hkReflect::ArrayVar::getSubType(array);
     pVVar8 = hkReflect::Type::findAttribute
                        ((Type *)(QVar5.m_type)->m_optional,&local_100,(Type *)&hk::Presets::typeData
                        );
@@ -2089,10 +2080,10 @@ _anon_A51A07A7::WriteVarVisitor::visit
                 ((Impl *)((ulonglong)local_100.m_impl & 0xfffffffffffffffe));
     }
     iVar10 = 0;
-    iVar4 = hkReflect::ArrayVar::getCount(param_1);
+    iVar4 = hkReflect::ArrayVar::getCount(array);
     if (0 < iVar4) {
       do {
-        pVVar8 = hkReflect::ArrayVar::operator[](param_1,&local_e8,iVar10);
+        pVVar8 = hkReflect::ArrayVar::operator[](array,&local_e8,iVar10);
         puVar9 = hkReflect::Type::addressGlobal((pVVar8->m_type).m_type,FORMAT);
         if (puVar9 == (ulong64 *)0x0) {
           uVar11 = 0;
@@ -2106,14 +2097,14 @@ _anon_A51A07A7::WriteVarVisitor::visit
                     ((Impl *)((ulonglong)local_e8.m_impl & 0xfffffffffffffffe));
         }
         iVar10 = iVar10 + 1;
-        iVar4 = hkReflect::ArrayVar::getCount(param_1);
+        iVar4 = hkReflect::ArrayVar::getCount(array);
       } while (iVar10 < iVar4);
     }
   }
   piVar1 = &this->m_formatter->m_tagsOpen;
   *piVar1 = *piVar1 + -1;
   hkSerialize::XmlWriteFormat::XmlFormatter::write(this->m_formatter,local_118);
-  if (param_2) {
+  if (inField) {
     piVar1 = &this->m_formatter->m_tagsOpen;
     *piVar1 = *piVar1 + -1;
     hkSerialize::XmlWriteFormat::XmlFormatter::write(this->m_formatter,local_118);
@@ -2133,7 +2124,7 @@ _anon_A51A07A7::WriteVarVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::WriteVarVisitor::visit
-          (WriteVarVisitor *this,VoidVar *param_1,bool param_2,Presets *param_3)
+          (WriteVarVisitor *this,VoidVar *__formal,bool __formal_2,Presets *__formal_3)
 
 {
   code *pcVar1;
@@ -2148,7 +2139,7 @@ _anon_A51A07A7::WriteVarVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::WriteVarVisitor::visit
-          (WriteVarVisitor *this,IntVar *param_1,bool param_2,Presets *param_3)
+          (WriteVarVisitor *this,IntVar *iv,bool inField,Presets *presets)
 
 {
   bool bVar1;
@@ -2160,20 +2151,19 @@ _anon_A51A07A7::WriteVarVisitor::visit
   
   local_18 = 0;
   local_10 = 0;
-  plVar2 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+  plVar2 = (longlong *)(*(ulonglong *)&iv->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar2 + 0x38))
-            (plVar2,local_res10,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,&local_18)
-  ;
-  bVar1 = hkReflect::IntType::isSigned(*(IntType **)&param_1->field_0x8);
+            (plVar2,local_res10,*(undefined8 *)iv,*(undefined8 *)&iv->field_0x8,&local_18);
+  bVar1 = hkReflect::IntType::isSigned(*(IntType **)&iv->field_0x8);
   if (bVar1) {
     pcVar3 = "<integer value=\"%lld\"/>";
   }
   else {
     pcVar3 = "<integer value=\"%llu\"/>";
   }
-  writeInlineable(this,param_2,pcVar3);
-  if ((param_3 != (Presets *)0x0) &&
-     (pcVar3 = hk::Presets::getNameByPreset(param_3,(Var *)param_1), pcVar3 != (char *)0x0)) {
+  writeInlineable(this,inField,pcVar3);
+  if ((presets != (Presets *)0x0) &&
+     (pcVar3 = hk::Presets::getNameByPreset(presets,(Var *)iv), pcVar3 != (char *)0x0)) {
     hkSerialize::XmlWriteFormat::XmlFormatter::writeInline(this->m_formatter,local_res10);
   }
   return;
@@ -2184,7 +2174,7 @@ _anon_A51A07A7::WriteVarVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::WriteVarVisitor::visit
-          (WriteVarVisitor *this,FloatVar *param_1,bool param_2,Presets *param_3)
+          (WriteVarVisitor *this,FloatVar *fv,bool inField,Presets *presets)
 
 {
   char *pcVar1;
@@ -2193,20 +2183,18 @@ _anon_A51A07A7::WriteVarVisitor::visit
   char local_res10 [16];
   undefined8 local_res20;
   
-  plVar2 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+  plVar2 = (longlong *)(*(ulonglong *)&fv->field_0x10 & 0xfffffffffffffffe);
   uVar3 = 0;
   local_res20 = 0;
   (**(code **)(*plVar2 + 0x38))
-            (plVar2,local_res10,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,
-             &local_res20);
-  plVar2 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+            (plVar2,local_res10,*(undefined8 *)fv,*(undefined8 *)&fv->field_0x8,&local_res20);
+  plVar2 = (longlong *)(*(ulonglong *)&fv->field_0x10 & 0xfffffffffffffffe);
   local_res20 = uVar3;
   (**(code **)(*plVar2 + 0x38))
-            (plVar2,local_res10,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,
-             &local_res20);
-  writeInlineable(this,param_2,"<real dec=\"%lg\" hex=\"#%llx\"/>");
-  if (param_3 != (Presets *)0x0) {
-    pcVar1 = hk::Presets::getNameByPreset(param_3,(Var *)param_1);
+            (plVar2,local_res10,*(undefined8 *)fv,*(undefined8 *)&fv->field_0x8,&local_res20);
+  writeInlineable(this,inField,"<real dec=\"%lg\" hex=\"#%llx\"/>");
+  if (presets != (Presets *)0x0) {
+    pcVar1 = hk::Presets::getNameByPreset(presets,(Var *)fv);
     if (pcVar1 != (char *)0x0) {
       hkSerialize::XmlWriteFormat::XmlFormatter::writeInline(this->m_formatter,local_res10);
     }
@@ -2222,7 +2210,7 @@ _anon_A51A07A7::WriteVarVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::WriteVarVisitor::visit
-          (WriteVarVisitor *this,StringVar *param_1,bool param_2,Presets *param_3)
+          (WriteVarVisitor *this,StringVar *sv,bool inField,Presets *presets)
 
 {
   char *pcVar1;
@@ -2236,17 +2224,16 @@ _anon_A51A07A7::WriteVarVisitor::visit
   
   local_28 = __security_cookie ^ (ulonglong)auStack_f8;
   local_c0 = (char *)0x0;
-  plVar2 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+  plVar2 = (longlong *)(*(ulonglong *)&sv->field_0x10 & 0xfffffffffffffffe);
   local_d8 = &local_c0;
-  (**(code **)(*plVar2 + 0x38))
-            (plVar2,local_c8,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8);
+  (**(code **)(*plVar2 + 0x38))(plVar2,local_c8,*(undefined8 *)sv,*(undefined8 *)&sv->field_0x8);
   if (local_c0 == (char *)0x0) {
-    writeInlineable(this,param_2,"<string/>");
+    writeInlineable(this,inField,"<string/>");
   }
   else {
     hkStringBuf::hkStringBuf(&local_b8,local_c0);
     s_quoteStringForXml(&local_b8);
-    writeInlineable(this,param_2,"<string value=\"%s\"/>");
+    writeInlineable(this,inField,"<string value=\"%s\"/>");
     local_b8.m_string._padding_._0_4_ = 0;
     if (-1 < (int)local_b8.m_string._padding_._4_4_) {
       hkMemoryAllocator::bufFree2
@@ -2255,8 +2242,8 @@ _anon_A51A07A7::WriteVarVisitor::visit
                  local_b8.m_string._padding_._4_4_ & 0x3fffffff);
     }
   }
-  if (param_3 != (Presets *)0x0) {
-    pcVar1 = hk::Presets::getNameByPreset(param_3,(Var *)param_1);
+  if (presets != (Presets *)0x0) {
+    pcVar1 = hk::Presets::getNameByPreset(presets,(Var *)sv);
     if (pcVar1 != (char *)0x0) {
       hkSerialize::XmlWriteFormat::XmlFormatter::writeInline(this->m_formatter,local_c8);
     }
@@ -2269,18 +2256,18 @@ _anon_A51A07A7::WriteVarVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::WriteVarVisitor::visit
-          (WriteVarVisitor *this,BoolVar *param_1,bool param_2,Presets *param_3)
+          (WriteVarVisitor *this,BoolVar *bv,bool inField,Presets *__formal)
 
 {
   longlong *plVar1;
   char local_res10 [24];
   undefined1 local_18 [16];
   
-  plVar1 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&bv->field_0x10 & 0xfffffffffffffffe);
   local_res10[0] = '\0';
   (**(code **)(*plVar1 + 0x38))
-            (plVar1,local_18,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,local_res10);
-  writeInlineable(this,param_2,"<bool value=\"%s\"/>");
+            (plVar1,local_18,*(undefined8 *)bv,*(undefined8 *)&bv->field_0x8,local_res10);
+  writeInlineable(this,inField,"<bool value=\"%s\"/>");
   return;
 }
 
@@ -2289,11 +2276,11 @@ _anon_A51A07A7::WriteVarVisitor::visit
 
 void __thiscall
 _anon_A51A07A7::WriteVarVisitor::visit
-          (WriteVarVisitor *this,PointerVar *param_1,bool param_2,Presets *param_3)
+          (WriteVarVisitor *this,PointerVar *pv,bool inField,Presets *__formal)
 
 {
   (**(code **)((longlong)*this->m_idFromVar + 8))();
-  writeInlineable(this,param_2,"<pointer id=\"object%d\"/>");
+  writeInlineable(this,inField,"<pointer id=\"object%d\"/>");
   return;
 }
 
@@ -2302,7 +2289,7 @@ _anon_A51A07A7::WriteVarVisitor::visit
 
 void __thiscall
 hkSerialize::XmlWriteFormat::writeVarContents
-          (XmlWriteFormat *this,Var *param_1,IdFromVar *param_2,int param_3)
+          (XmlWriteFormat *this,Var *firstObject,IdFromVar *idFromVar,int numObjects)
 
 {
   void *pvVar1;
@@ -2323,21 +2310,21 @@ hkSerialize::XmlWriteFormat::writeVarContents
   
   local_50 = this->m_formatter;
   local_40 = (this->m_typeWriter).m_ptr;
-  local_58 = param_1->m_impl;
-  local_68 = param_1->m_addr;
-  this_00 = (param_1->m_type).m_type;
-  uVar7 = (ulonglong)(uint)param_3;
+  local_58 = firstObject->m_impl;
+  local_68 = firstObject->m_addr;
+  this_00 = (firstObject->m_type).m_type;
+  uVar7 = (ulonglong)(uint)numObjects;
   local_60 = this_00;
-  local_48 = param_2;
+  local_48 = idFromVar;
   if (((ulonglong)local_58 & 1) != 0) {
     hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)local_58 & 0xfffffffffffffffe));
-    this_00 = (param_1->m_type).m_type;
+    this_00 = (firstObject->m_type).m_type;
   }
   iVar2 = hkReflect::Type::getSizeOf(this_00);
-  if (0 < param_3) {
+  if (0 < numObjects) {
     lVar6 = 0;
     do {
-      local_68 = (void *)((longlong)param_1->m_addr + lVar6);
+      local_68 = (void *)((longlong)firstObject->m_addr + lVar6);
       pVVar4 = hkReflect::Type::findAttribute(local_60,&local_38,(Type *)&hk::Presets::typeData);
       pvVar1 = pVVar4->m_addr;
       if (((ulonglong)local_38.m_impl & 1) != 0) {

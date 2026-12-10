@@ -12,13 +12,13 @@ bdSecurityKey * __thiscall bdSecurityKey::bdSecurityKey(bdSecurityKey *this)
 
 // 1435865F0  bdSecurityKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsecuritykey.cpp:24)
 
-bdSecurityKey * __thiscall bdSecurityKey::bdSecurityKey(bdSecurityKey *this,bdSecurityKey *param_1)
+bdSecurityKey * __thiscall bdSecurityKey::bdSecurityKey(bdSecurityKey *this,bdSecurityKey *other)
 
 {
   undefined8 uVar1;
   
-  uVar1 = *(undefined8 *)(param_1->ab + 8);
-  *(undefined8 *)this->ab = *(undefined8 *)param_1->ab;
+  uVar1 = *(undefined8 *)(other->ab + 8);
+  *(undefined8 *)this->ab = *(undefined8 *)other->ab;
   *(undefined8 *)(this->ab + 8) = uVar1;
   return this;
 }
@@ -36,12 +36,12 @@ void __thiscall bdSecurityKey::~bdSecurityKey(bdSecurityKey *this)
 
 // 143586650  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsecuritykey.cpp:34)
 
-bool __thiscall bdSecurityKey::operator==(bdSecurityKey *this,bdSecurityKey *param_1)
+bool __thiscall bdSecurityKey::operator==(bdSecurityKey *this,bdSecurityKey *other)
 
 {
   bool bVar1;
   
-  bVar1 = bdCryptoUtils::constTimeCompare(this->ab,param_1->ab,0x10);
+  bVar1 = bdCryptoUtils::constTimeCompare(this->ab,other->ab,0x10);
   return bVar1;
 }
 

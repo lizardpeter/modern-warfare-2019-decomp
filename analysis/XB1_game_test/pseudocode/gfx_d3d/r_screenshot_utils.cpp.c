@@ -5,12 +5,12 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_Screenshot_WriteFile(char *param_1,int param_2,void *param_3,ulong64 param_4)
+void __cdecl R_Screenshot_WriteFile(char *filename,int useFS,void *buffer,ulong64 fileSize)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *base;
   HANDLE hFile;
   undefined1 auStackY_3a8 [32];
   uint local_358 [4];
@@ -19,10 +19,10 @@ void __cdecl R_Screenshot_WriteFile(char *param_1,int param_2,void *param_3,ulon
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_3a8;
-  if (param_2 == 0) {
+  if (useFS == 0) {
     bVar1 = false;
-    pcVar3 = Sys_DefaultInstallPath();
-    FS_BuildOSPath(pcVar3,"",param_1,&local_348);
+    base = Sys_DefaultInstallPath();
+    FS_BuildOSPath(base,"",filename,&local_348);
     iVar2 = 0;
     do {
       if (2 < iVar2) {
@@ -35,33 +35,33 @@ void __cdecl R_Screenshot_WriteFile(char *param_1,int param_2,void *param_3,ulon
       MultiByteToWideChar(0xfde9,0,local_348,-1,local_248,0x100);
       hFile = (HANDLE)CreateFile2(local_248,0x40000000,0,2);
       if (hFile != (HANDLE)0xffffffffffffffff) {
-        if (0xffffffff < param_4) {
+        if (0xffffffff < fileSize) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h"
                              ,0x1be,ASSERT_TYPE_ASSERT,"(len <= 0xffffffffui32)","%s");
         }
-        if (0x7fffffffffffffff < param_4) {
+        if (0x7fffffffffffffff < fileSize) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h"
                              ,0x1bf,ASSERT_TYPE_ASSERT,"(len <= FILEPOS_MAX)","%s");
         }
-        if (0xffffffff < param_4) {
+        if (0xffffffff < fileSize) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        WriteFile(hFile,param_3,(DWORD)param_4,local_358,(LPOVERLAPPED)0x0);
+        WriteFile(hFile,buffer,(DWORD)fileSize,local_358,(LPOVERLAPPED)0x0);
         if (0x7fffffffffffffff < (ulonglong)local_358[0]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h"
                              ,0x1c2,ASSERT_TYPE_ASSERT,"(bytesWritten <= FILEPOS_MAX)","%s");
         }
-        if (0x7fffffffffffffff < param_4) {
+        if (0x7fffffffffffffff < fileSize) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        if (local_358[0] == param_4) {
+        if (local_358[0] == fileSize) {
           bVar1 = true;
           iVar2 = 3;
         }
@@ -71,7 +71,7 @@ void __cdecl R_Screenshot_WriteFile(char *param_1,int param_2,void *param_3,ulon
     } while (!bVar1);
   }
   else {
-    iVar2 = FS_WriteFile(param_1,param_3,param_4);
+    iVar2 = FS_WriteFile(filename,buffer,fileSize);
     if (iVar2 == 0) {
       Com_PrintError(8,"ScreenShot: write error when writing %s\n");
     }
@@ -83,69 +83,68 @@ void __cdecl R_Screenshot_WriteFile(char *param_1,int param_2,void *param_3,ulon
 // 1421D2A70  R_TakeScreenshotTga  (gfx_d3d/r_screenshot_utils.cpp:180)
 
 void __cdecl
-R_TakeScreenshotTga(char *param_1,int param_2,R_RT_ColorHandle *param_3,int param_4,int param_5,
-                   int param_6,int param_7,int param_8)
+R_TakeScreenshotTga(char *filename,int useFS,R_RT_ColorHandle *colorRt,int x,int y,int width,
+                   int height,int addClut)
 
 {
   int iVar1;
-  undefined8 *puVar2;
-  ulong64 uVar3;
+  undefined8 *buffer;
+  ulong64 size;
   R_RT_ColorHandle local_48;
   
-  uVar3 = (ulong64)(param_6 * param_7 * 3 + 0x12);
-  puVar2 = Mem_Virtual_Alloc(uVar3,"R_TakeScreenshotTga",TRACK_RENDERER_MISC);
-  if (param_8 != 0) {
-    if (param_4 != 0) {
+  size = (ulong64)(width * height * 3 + 0x12);
+  buffer = Mem_Virtual_Alloc(size,"R_TakeScreenshotTga",TRACK_RENDERER_MISC);
+  if (addClut != 0) {
+    if (x != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp",
                          0xbf,ASSERT_TYPE_ASSERT,"(x == 0)","%s");
     }
-    if (param_5 != 0) {
+    if (y != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp",
                          0xc0,ASSERT_TYPE_ASSERT,"(y == 0)","%s");
     }
-    if (param_6 < 0x400) {
+    if (width < 0x400) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp",
                          0xc1,ASSERT_TYPE_ASSERT,"(width >= 32 * 32)","%s");
     }
-    if (param_7 < 0x20) {
+    if (height < 0x20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp",
                          0xc2,ASSERT_TYPE_ASSERT,"(height >= 32)","%s");
     }
   }
-  local_48._0_8_ = *(undefined8 *)param_3;
-  local_48._8_8_ = *(undefined8 *)&param_3->field_0x8;
-  local_48._16_8_ = *(undefined8 *)&param_3->field_0x10;
-  local_48._24_8_ = *(undefined8 *)&param_3->field_0x18;
-  *puVar2 = 0;
-  puVar2[1] = 0;
-  *(char *)((longlong)puVar2 + 0xd) = (char)((uint)param_6 >> 8);
-  *(char *)((longlong)puVar2 + 0xf) = (char)((uint)param_7 >> 8);
-  *(undefined1 *)((longlong)puVar2 + 2) = 2;
-  *(char *)((longlong)puVar2 + 0xc) = (char)param_6;
-  *(char *)((longlong)puVar2 + 0xe) = (char)param_7;
-  *(undefined2 *)(puVar2 + 2) = 0x2018;
-  iVar1 = R_GetBufferData(&local_48,param_4,param_5,param_6,param_7,3,
-                          (uchar *)((longlong)puVar2 + 0x12));
+  local_48._0_8_ = *(undefined8 *)colorRt;
+  local_48._8_8_ = *(undefined8 *)&colorRt->field_0x8;
+  local_48._16_8_ = *(undefined8 *)&colorRt->field_0x10;
+  local_48._24_8_ = *(undefined8 *)&colorRt->field_0x18;
+  *buffer = 0;
+  buffer[1] = 0;
+  *(char *)((longlong)buffer + 0xd) = (char)((uint)width >> 8);
+  *(char *)((longlong)buffer + 0xf) = (char)((uint)height >> 8);
+  *(undefined1 *)((longlong)buffer + 2) = 2;
+  *(char *)((longlong)buffer + 0xc) = (char)width;
+  *(char *)((longlong)buffer + 0xe) = (char)height;
+  *(undefined2 *)(buffer + 2) = 0x2018;
+  iVar1 = R_GetBufferData(&local_48,x,y,width,height,3,(uchar *)((longlong)buffer + 0x12));
   if (iVar1 != 0) {
     Profile_Begin(0xf9);
-    if (param_8 != 0) {
-      R_WriteClutIntoScreenshotDataTga(param_6,(uchar *)((longlong)puVar2 + 0x12),3);
+    if (addClut != 0) {
+      R_WriteClutIntoScreenshotDataTga(width,(uchar *)((longlong)buffer + 0x12),3);
     }
-    R_Screenshot_WriteFile(param_1,param_2,puVar2,uVar3);
+    R_Screenshot_WriteFile(filename,useFS,buffer,size);
     Profile_EndInternal((double *)0x0);
   }
-  Mem_Virtual_Free(puVar2);
+  Mem_Virtual_Free(buffer);
   return;
 }
 
 
 // 1421D2D20  WriteHalfFromR16G16B16A16F  (gfx_d3d/r_screenshot_utils.cpp:270)
 
-void __cdecl WriteHalfFromR16G16B16A16F(BufferedStreamWriter *param_1,ushort param_2)
+void __cdecl WriteHalfFromR16G16B16A16F(BufferedStreamWriter *stream,ushort value)
 
 {
   uchar **ppuVar1;
@@ -153,16 +152,16 @@ void __cdecl WriteHalfFromR16G16B16A16F(BufferedStreamWriter *param_1,ushort par
   ushort *puVar3;
   ushort local_res10 [12];
   
-  puVar2 = (ushort *)param_1->m_stream->end;
-  puVar3 = (ushort *)param_1->m_stream->current;
+  puVar2 = (ushort *)stream->m_stream->end;
+  puVar3 = (ushort *)stream->m_stream->current;
   if ((puVar3 < puVar2) && (1 < (ulonglong)((longlong)puVar2 - (longlong)puVar3))) {
-    *puVar3 = param_2;
-    ppuVar1 = &param_1->m_stream->current;
+    *puVar3 = value;
+    ppuVar1 = &stream->m_stream->current;
     *ppuVar1 = *ppuVar1 + 2;
     return;
   }
-  local_res10[0] = param_2;
-  BufferedStreamWriter::WriteData(param_1,(uchar *)local_res10,2);
+  local_res10[0] = value;
+  BufferedStreamWriter::WriteData(stream,(uchar *)local_res10,2);
   return;
 }
 
@@ -174,7 +173,8 @@ void __cdecl WriteHalfFromR16G16B16A16F(BufferedStreamWriter *param_1,ushort par
 
 void __cdecl
 EXR_GetScanlineBlockData_HalfFromR16G16B16A16F
-          (ExrPixelSource *param_1,ExrWriteDesc *param_2,ExrBox2i *param_3,BufferedStream *param_4)
+          (ExrPixelSource *source,ExrWriteDesc *desc,ExrBox2i *blockRegion,
+          BufferedStream *bufferedStream)
 
 {
   uint uVar1;
@@ -193,48 +193,48 @@ EXR_GetScanlineBlockData_HalfFromR16G16B16A16F
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (ExrPixelSource *)0x0) {
+  if (source == (ExrPixelSource *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp",0x116
                        ,ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  if (param_2 == (ExrWriteDesc *)0x0) {
+  if (desc == (ExrWriteDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp",0x117
                        ,ASSERT_TYPE_ASSERT,"(desc)","%s");
   }
-  if (param_3 == (ExrBox2i *)0x0) {
+  if (blockRegion == (ExrBox2i *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp",0x118
                        ,ASSERT_TYPE_ASSERT,"(blockRegion)","%s");
   }
-  if (param_4 != (BufferedStream *)0x0) {
-    if (4 < param_2->channelCount) {
+  if (bufferedStream != (BufferedStream *)0x0) {
+    if (4 < desc->channelCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp",
                          0x11b,ASSERT_TYPE_ASSERT,"(desc->channelCount <= 4)","%s");
     }
-    if (param_2->pixelType == EXR_PIXEL_TYPE_HALF) {
-      uVar1 = param_2->channelCount;
-      uVar6 = (ulonglong)(uint)(param_2->width << 3);
+    if (desc->pixelType == EXR_PIXEL_TYPE_HALF) {
+      uVar1 = desc->channelCount;
+      uVar6 = (ulonglong)(uint)(desc->width << 3);
       local_58[0] = 3;
       local_58[1] = 2;
       local_58[2] = 1;
       local_58[3] = 0;
-      local_70.m_stream = param_4;
+      local_70.m_stream = bufferedStream;
       local_60 = uVar6;
-      uVar3 = EXR_GetBox2iWidth(param_3);
-      uVar4 = EXR_GetBox2iHeight(param_3);
-      puVar7 = param_1->buffer + (longlong)param_3->yMin * uVar6;
+      uVar3 = EXR_GetBox2iWidth(blockRegion);
+      uVar4 = EXR_GetBox2iHeight(blockRegion);
+      puVar7 = source->buffer + (longlong)blockRegion->yMin * uVar6;
       if (0 < (int)uVar4) {
         local_68 = (ulonglong)uVar4;
         do {
           uVar4 = 0;
-          if (param_2->channelCount != 0) {
+          if (desc->channelCount != 0) {
             do {
               if (0 < (int)uVar3) {
                 puVar5 = puVar7 + (longlong)local_58[uVar4 + (4 - uVar1)] * 2 +
-                                  (ulonglong)(uint)(param_3->xMin << 3);
+                                  (ulonglong)(uint)(blockRegion->xMin << 3);
                 uVar6 = (ulonglong)uVar3;
                 do {
                   local_78[0] = *(undefined2 *)puVar5;
@@ -253,7 +253,7 @@ EXR_GetScanlineBlockData_HalfFromR16G16B16A16F
               }
               uVar4 = uVar4 + 1;
               uVar6 = local_60;
-            } while (uVar4 < param_2->channelCount);
+            } while (uVar4 < desc->channelCount);
           }
           puVar7 = puVar7 + uVar6;
           local_68 = local_68 - 1;
@@ -273,7 +273,7 @@ EXR_GetScanlineBlockData_HalfFromR16G16B16A16F
 
 // 1421D2D80  WritePQFloatFromR16G16B16A16F  (gfx_d3d/r_screenshot_utils.cpp:291)
 
-void __cdecl WritePQFloatFromR16G16B16A16F(BufferedStreamWriter *param_1,ushort param_2)
+void __cdecl WritePQFloatFromR16G16B16A16F(BufferedStreamWriter *stream,ushort value)
 
 {
   BufferedStream *pBVar1;
@@ -281,17 +281,17 @@ void __cdecl WritePQFloatFromR16G16B16A16F(BufferedStreamWriter *param_1,ushort 
   float fVar3;
   float local_res10 [6];
   
-  fVar3 = FloatFromHalf(param_2);
+  fVar3 = FloatFromHalf(value);
   fVar3 = powf(fVar3 * 0.0009765625,0.15930176);
   local_res10[0] = powf((fVar3 * 18.851562 + 0.8359375) / (fVar3 * 18.6875 + 1.0),78.84375);
-  pBVar1 = param_1->m_stream;
+  pBVar1 = stream->m_stream;
   pfVar2 = (float *)pBVar1->current;
   if ((pfVar2 < pBVar1->end) && (3 < (ulonglong)((longlong)pBVar1->end - (longlong)pfVar2))) {
     *pfVar2 = local_res10[0];
     pBVar1->current = pBVar1->current + 4;
     return;
   }
-  BufferedStreamWriter::WriteData(param_1,(uchar *)local_res10,4);
+  BufferedStreamWriter::WriteData(stream,(uchar *)local_res10,4);
   return;
 }
 
@@ -303,7 +303,8 @@ void __cdecl WritePQFloatFromR16G16B16A16F(BufferedStreamWriter *param_1,ushort 
 
 void __cdecl
 EXR_GetScanlineBlockData_PQFloatFromLinearR16G16B16A16F
-          (ExrPixelSource *param_1,ExrWriteDesc *param_2,ExrBox2i *param_3,BufferedStream *param_4)
+          (ExrPixelSource *source,ExrWriteDesc *desc,ExrBox2i *blockRegion,
+          BufferedStream *bufferedStream)
 
 {
   uint uVar1;
@@ -363,39 +364,39 @@ EXR_GetScanlineBlockData_PQFloatFromLinearR16G16B16A16F
   undefined8 uStack_40;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (ExrPixelSource *)0x0) {
+  if (source == (ExrPixelSource *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp",0x12d
                        ,ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  if (param_2 == (ExrWriteDesc *)0x0) {
+  if (desc == (ExrWriteDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp",0x12e
                        ,ASSERT_TYPE_ASSERT,"(desc)","%s");
   }
-  if (param_3 == (ExrBox2i *)0x0) {
+  if (blockRegion == (ExrBox2i *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp",0x12f
                        ,ASSERT_TYPE_ASSERT,"(blockRegion)","%s");
   }
-  if (param_4 != (BufferedStream *)0x0) {
-    if (4 < param_2->channelCount) {
+  if (bufferedStream != (BufferedStream *)0x0) {
+    if (4 < desc->channelCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp",
                          0x132,ASSERT_TYPE_ASSERT,"(desc->channelCount <= 4)","%s");
     }
-    if (param_2->pixelType == EXR_PIXEL_TYPE_FLOAT) {
-      uVar1 = param_2->channelCount;
-      uVar6 = (ulonglong)(uint)(param_2->width << 3);
+    if (desc->pixelType == EXR_PIXEL_TYPE_FLOAT) {
+      uVar1 = desc->channelCount;
+      uVar6 = (ulonglong)(uint)(desc->width << 3);
       local_d8[0] = 3;
       local_d8[1] = 2;
       local_d8[2] = 1;
       local_d8[3] = 0;
-      local_f0.m_stream = param_4;
+      local_f0.m_stream = bufferedStream;
       local_e0 = uVar6;
-      uVar3 = EXR_GetBox2iWidth(param_3);
-      uVar4 = EXR_GetBox2iHeight(param_3);
-      puVar7 = param_1->buffer + (longlong)param_3->yMin * uVar6;
+      uVar3 = EXR_GetBox2iWidth(blockRegion);
+      uVar4 = EXR_GetBox2iHeight(blockRegion);
+      puVar7 = source->buffer + (longlong)blockRegion->yMin * uVar6;
       if (0 < (int)uVar4) {
         local_48 = unaff_XMM6_Qa;
         uStack_40 = unaff_XMM6_Qb;
@@ -424,12 +425,12 @@ EXR_GetScanlineBlockData_PQFloatFromLinearR16G16B16A16F
         _Y_00 = 78.84375;
         do {
           uVar4 = 0;
-          if (param_2->channelCount != 0) {
+          if (desc->channelCount != 0) {
             do {
               if (0 < (int)uVar3) {
                 puVar5 = (ushort *)
                          (puVar7 + (longlong)local_d8[uVar4 + (4 - uVar1)] * 2 +
-                                   (ulonglong)(uint)(param_3->xMin << 3));
+                                   (ulonglong)(uint)(blockRegion->xMin << 3));
                 uVar6 = (ulonglong)uVar3;
                 do {
                   fVar8 = FloatFromHalf(*puVar5);
@@ -450,7 +451,7 @@ EXR_GetScanlineBlockData_PQFloatFromLinearR16G16B16A16F
               }
               uVar4 = uVar4 + 1;
               uVar6 = local_e0;
-            } while (uVar4 < param_2->channelCount);
+            } while (uVar4 < desc->channelCount);
           }
           puVar7 = puVar7 + uVar6;
           local_e8 = local_e8 - 1;
@@ -476,9 +477,9 @@ EXR_GetScanlineBlockData_PQFloatFromLinearR16G16B16A16F
 /* WARNING: Enum "GfxHdrGradingClutOutputColorimetry": Some values do not have unique names */
 
 void __cdecl
-R_TakeScreenshotExr(char *param_1,int param_2,R_RT_ColorHandle *param_3,int param_4,int param_5,
-                   int param_6,int param_7,int param_8,GfxScreenshotColorimetry param_9,
-                   bool param_10,GfxScreenshotColorimetry param_11)
+R_TakeScreenshotExr(char *filename,int useFS,R_RT_ColorHandle *colorRt,int x,int y,int width,
+                   int height,int addClut,GfxScreenshotColorimetry clutInputColorimetry,bool exrTmp,
+                   GfxScreenshotColorimetry colorimetry)
 
 {
   size_t _Size;
@@ -486,13 +487,13 @@ R_TakeScreenshotExr(char *param_1,int param_2,R_RT_ColorHandle *param_3,int para
   undefined8 uVar2;
   int iVar3;
   undefined4 uVar4;
-  ExrStatus EVar5;
-  ImageDesc_u_0 _Src;
-  ulong64 uVar6;
-  uchar *puVar7;
-  GfxHdrGradingClutOutputColorimetry GVar8;
-  undefined4 uVar9;
-  GfxHdrGradingClutInputColorimetry GVar10;
+  ExrStatus status;
+  ImageDesc_u_0 buffer;
+  ulong64 uVar5;
+  uchar *buffer_00;
+  GfxHdrGradingClutOutputColorimetry outputColorimetry;
+  undefined4 uVar6;
+  GfxHdrGradingClutInputColorimetry inputColorimetry;
   undefined1 auStackY_168 [32];
   ImageDesc_u_0 local_118;
   code *local_110;
@@ -503,64 +504,65 @@ R_TakeScreenshotExr(char *param_1,int param_2,R_RT_ColorHandle *param_3,int para
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  _Src.imageBufferTypeless =
-       Mem_Virtual_Alloc((longlong)(param_7 * param_6 * 8),"R_TakeScreenshotExr",TRACK_RENDERER_MISC
-                        );
-  if (_Src.imageBufferTypeless != (uchar *)0x0) {
-    local_68._0_8_ = *(undefined8 *)param_3;
-    local_68._8_8_ = *(undefined8 *)&param_3->field_0x8;
-    local_68._16_8_ = *(undefined8 *)&param_3->field_0x10;
-    local_68._24_8_ = *(undefined8 *)&param_3->field_0x18;
-    iVar3 = R_GetBufferData(&local_68,param_4,param_5,param_6,param_7,8,_Src.imageBuffer);
+  buffer.imageBufferTypeless =
+       Mem_Virtual_Alloc((longlong)(height * width * 8),"R_TakeScreenshotExr",TRACK_RENDERER_MISC);
+  if (buffer.imageBufferTypeless != (uchar *)0x0) {
+    local_68._0_8_ = *(undefined8 *)colorRt;
+    local_68._8_8_ = *(undefined8 *)&colorRt->field_0x8;
+    local_68._16_8_ = *(undefined8 *)&colorRt->field_0x10;
+    local_68._24_8_ = *(undefined8 *)&colorRt->field_0x18;
+    iVar3 = R_GetBufferData(&local_68,x,y,width,height,8,buffer.imageBuffer);
     if (iVar3 != 0) {
-      if (param_8 != 0) {
-        GVar8 = HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_UNKNOWN;
-        if (param_11.primaries == BT2020) {
-          if (param_11.transfer == PQ) {
-            GVar8 = HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_BT2020_PQ;
+      if (addClut != 0) {
+        outputColorimetry = HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_UNKNOWN;
+        if (colorimetry.primaries == BT2020) {
+          if (colorimetry.transfer == PQ) {
+            outputColorimetry = HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_BT2020_PQ;
           }
           else {
-            GVar8 = HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_UNKNOWN;
-            if (param_11.transfer == LINEAR) {
-              GVar8 = HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_BT2020_LINEAR;
+            outputColorimetry = HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_UNKNOWN;
+            if (colorimetry.transfer == LINEAR) {
+              outputColorimetry = HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_BT2020_LINEAR;
             }
           }
         }
-        if (param_9.transfer != PQ) {
+        if (clutInputColorimetry.transfer != PQ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp"
                              ,0x156,ASSERT_TYPE_ASSERT,
                              "(clutInputColorimetry.transfer == GfxScreenshotColorimetry::Transfer::PQ)"
                              ,"%s");
         }
-        if (param_9.primaries == BT709) {
-          GVar10 = HDR_GRADING_CLUT_INPUT_COLORIMETRY_BT709_PQ;
+        if (clutInputColorimetry.primaries == BT709) {
+          inputColorimetry = HDR_GRADING_CLUT_INPUT_COLORIMETRY_BT709_PQ;
         }
         else {
-          if (param_9.primaries != BT2020) {
+          if (clutInputColorimetry.primaries != BT2020) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp"
                                ,0x163,ASSERT_TYPE_ASSERT,"",
                                "Unsupported screenshot CLUT input primaries");
           }
-          GVar10 = HDR_GRADING_CLUT_INPUT_COLORIMETRY_BT2020_PQ;
+          inputColorimetry = HDR_GRADING_CLUT_INPUT_COLORIMETRY_BT2020_PQ;
         }
-        R_HDRGradingClutImage_GenerateVersionInfoImage(&local_a0,GVar10,GVar8);
-        R_HDRGradingClutImage_GenerateImage((ImageDesc *)&local_108,GFX_PF_R32G32B32A32F,GVar10);
-        R_ImageUtil_SetupDesc((ImageDesc *)local_d0,GFX_PF_R16G16B16A16F,param_6,param_7,0);
-        local_d0[0].imageBufferTypeless = _Src.imageBufferTypeless;
+        R_HDRGradingClutImage_GenerateVersionInfoImage(&local_a0,inputColorimetry,outputColorimetry)
+        ;
+        R_HDRGradingClutImage_GenerateImage
+                  ((ImageDesc *)&local_108,GFX_PF_R32G32B32A32F,inputColorimetry);
+        R_ImageUtil_SetupDesc((ImageDesc *)local_d0,GFX_PF_R16G16B16A16F,width,height,0);
+        local_d0[0].imageBufferTypeless = buffer.imageBufferTypeless;
         R_ImageUtil_CopyTile(&local_a0,(ImageDesc *)local_d0,0,0);
         R_ImageUtil_CopyTile((ImageDesc *)&local_108,(ImageDesc *)local_d0,local_a0.imageWidth,0);
         R_ImageUtil_ReleaseBuffer((ImageDesc *)&local_108);
         R_ImageUtil_ReleaseBuffer(&local_a0);
       }
-      uVar9 = 1;
+      uVar6 = 1;
       uVar4 = 1;
-      if (param_11.transfer == LINEAR) {
+      if (colorimetry.transfer == LINEAR) {
         local_110 = EXR_GetScanlineBlockData_HalfFromR16G16B16A16F;
       }
       else {
-        if (param_11.transfer != PQ) {
+        if (colorimetry.transfer != PQ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_utils.cpp"
                              ,0x185,ASSERT_TYPE_ASSERT,"","Transfer type not yet implemented.");
@@ -568,59 +570,60 @@ R_TakeScreenshotExr(char *param_1,int param_2,R_RT_ColorHandle *param_3,int para
         local_110 = EXR_GetScanlineBlockData_PQFloatFromLinearR16G16B16A16F;
         uVar4 = 2;
       }
-      if (param_11.primaries == BT2020) {
-        uVar9 = 2;
+      if (colorimetry.primaries == BT2020) {
+        uVar6 = 2;
       }
-      local_68._20_4_ = uVar9;
-      local_68._4_4_ = param_6;
+      local_68._20_4_ = uVar6;
+      local_68._4_4_ = width;
       local_68._0_4_ = uVar4;
       local_68._12_4_ = 3;
-      local_68._8_4_ = param_7;
+      local_68._8_4_ = height;
       local_68._16_8_ = local_68._16_8_ & 0xffffffffffffff00;
-      local_118.imageBufferTypeless = _Src.imageBufferTypeless;
-      if (param_10) {
-        _Size = (longlong)param_7 * (longlong)param_6 * 8;
-        puVar7 = Mem_Virtual_Alloc(_Size + 0xb,"R_TakeScreenshotExr",TRACK_RENDERER_MISC);
+      local_118.imageBufferTypeless = buffer.imageBufferTypeless;
+      if (exrTmp) {
+        _Size = (longlong)height * (longlong)width * 8;
+        buffer_00 = Mem_Virtual_Alloc(_Size + 0xb,"R_TakeScreenshotExr",TRACK_RENDERER_MISC);
         uVar2 = local_68._8_8_;
         uVar1 = local_68._0_8_;
-        puVar7[0] = local_68._4_1_;
-        puVar7[1] = local_68._5_1_;
-        puVar7[2] = local_68._6_1_;
-        puVar7[3] = local_68._7_1_;
-        puVar7[4] = local_68._8_1_;
-        puVar7[5] = local_68._9_1_;
-        puVar7[6] = local_68._10_1_;
-        puVar7[7] = local_68._11_1_;
+        buffer_00[0] = local_68._4_1_;
+        buffer_00[1] = local_68._5_1_;
+        buffer_00[2] = local_68._6_1_;
+        buffer_00[3] = local_68._7_1_;
+        buffer_00[4] = local_68._8_1_;
+        buffer_00[5] = local_68._9_1_;
+        buffer_00[6] = local_68._10_1_;
+        buffer_00[7] = local_68._11_1_;
         local_68._0_1_ = SUB81(uVar1,0);
-        puVar7[8] = local_68._0_1_;
+        buffer_00[8] = local_68._0_1_;
         local_68._12_1_ = SUB81(uVar2,4);
-        puVar7[9] = local_68._12_1_;
-        puVar7[10] = local_68._20_1_;
+        buffer_00[9] = local_68._12_1_;
+        buffer_00[10] = local_68._20_1_;
         local_68._0_8_ = uVar1;
         local_68._8_8_ = uVar2;
-        memcpy(puVar7 + 0xb,_Src.imageBufferTypeless,_Size);
-        R_Screenshot_WriteFile(param_1,param_2,puVar7,_Size + 0xb);
+        memcpy(buffer_00 + 0xb,buffer.imageBufferTypeless,_Size);
+        R_Screenshot_WriteFile(filename,useFS,buffer_00,_Size + 0xb);
       }
       else {
-        uVar6 = EXR_WriteImage_EstimateBufferSize((ExrWriteDesc *)&local_68);
-        puVar7 = Mem_Virtual_Alloc(uVar6,"R_TakeScreenshotExr",TRACK_RENDERER_MISC);
-        if (puVar7 != (uchar *)0x0) {
-          BufferedStream_MemoryStreamInit(&local_108,puVar7,uVar6);
-          EVar5 = EXR_WriteImage(&local_108,(ExrWriteDesc *)&local_68,(ExrPixelSource *)&local_118);
-          uVar6 = (*local_108.GetPosition)(&local_108);
-          if (EVar5 == SUCCESS) {
-            R_Screenshot_WriteFile(param_1,param_2,puVar7,uVar6);
+        uVar5 = EXR_WriteImage_EstimateBufferSize((ExrWriteDesc *)&local_68);
+        buffer_00 = Mem_Virtual_Alloc(uVar5,"R_TakeScreenshotExr",TRACK_RENDERER_MISC);
+        if (buffer_00 != (uchar *)0x0) {
+          BufferedStream_MemoryStreamInit(&local_108,buffer_00,uVar5);
+          status = EXR_WriteImage(&local_108,(ExrWriteDesc *)&local_68,(ExrPixelSource *)&local_118)
+          ;
+          uVar5 = (*local_108.GetPosition)(&local_108);
+          if (status == SUCCESS) {
+            R_Screenshot_WriteFile(filename,useFS,buffer_00,uVar5);
           }
           else {
-            EXR_GetStatusString(EVar5);
+            EXR_GetStatusString(status);
             Com_Printf(8,"ScreenShot: Exr write error:\'%s\' when writing %s\n");
           }
         }
       }
-      Mem_Virtual_Free(puVar7);
+      Mem_Virtual_Free(buffer_00);
     }
   }
-  Mem_Virtual_Free(_Src.imageBufferTypeless);
+  Mem_Virtual_Free(buffer.imageBufferTypeless);
   return;
 }
 
@@ -628,27 +631,27 @@ R_TakeScreenshotExr(char *param_1,int param_2,R_RT_ColorHandle *param_3,int para
 // 1421D2940  R_TakeScreenshotJpg  (gfx_d3d/r_screenshot_utils.cpp:468)
 
 void __cdecl
-R_TakeScreenshotJpg(char *param_1,int param_2,R_RT_ColorHandle *param_3,int param_4,int param_5,
-                   int param_6,int param_7)
+R_TakeScreenshotJpg(char *filename,int useFS,R_RT_ColorHandle *colorRt,int x,int y,int width,
+                   int height)
 
 {
   int iVar1;
-  uchar *puVar2;
+  uchar *buffer;
   R_RT_ColorHandle local_38;
   
-  puVar2 = Mem_Virtual_Alloc((longlong)(param_6 * param_7 * 3),"R_TakeScreenshotJpg",
+  buffer = Mem_Virtual_Alloc((longlong)(width * height * 3),"R_TakeScreenshotJpg",
                              TRACK_RENDERER_MISC);
-  local_38._0_8_ = *(undefined8 *)param_3;
-  local_38._8_8_ = *(undefined8 *)&param_3->field_0x8;
-  local_38._16_8_ = *(undefined8 *)&param_3->field_0x10;
-  local_38._24_8_ = *(undefined8 *)&param_3->field_0x18;
-  iVar1 = R_GetBufferData(&local_38,param_4,param_5,param_6,param_7,3,puVar2);
+  local_38._0_8_ = *(undefined8 *)colorRt;
+  local_38._8_8_ = *(undefined8 *)&colorRt->field_0x8;
+  local_38._16_8_ = *(undefined8 *)&colorRt->field_0x10;
+  local_38._24_8_ = *(undefined8 *)&colorRt->field_0x18;
+  iVar1 = R_GetBufferData(&local_38,x,y,width,height,3,buffer);
   if (iVar1 != 0) {
     Profile_Begin(0xf9);
-    R_SaveJpg(param_1,0x5a,param_2,param_6,param_7,puVar2,(uchar *)0x0,(int *)0x0,(char *)0x0);
+    R_SaveJpg(filename,0x5a,useFS,width,height,buffer,(uchar *)0x0,(int *)0x0,(char *)0x0);
     Profile_EndInternal((double *)0x0);
   }
-  Mem_Virtual_Free(puVar2);
+  Mem_Virtual_Free(buffer);
   return;
 }
 
@@ -676,39 +679,39 @@ R_TakeScreenshotJpg(char *param_1,int param_2,R_RT_ColorHandle *param_3,int para
 void __cdecl R_LevelShot(void)
 
 {
-  uchar *puVar1;
+  uchar *buffer;
   undefined1 auStack_138 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
   Com_sprintf<256>(&local_118,"levelshots/%s.tga");
-  puVar1 = R_TakeResampledScreenshot(0x80,0x80,3,0x12);
-  if (puVar1 != (uchar *)0x0) {
-    puVar1[0] = '\0';
-    puVar1[1] = '\0';
-    puVar1[2] = '\0';
-    puVar1[3] = '\0';
-    puVar1[4] = '\0';
-    puVar1[5] = '\0';
-    puVar1[6] = '\0';
-    puVar1[7] = '\0';
-    puVar1[8] = '\0';
-    puVar1[9] = '\0';
-    puVar1[10] = '\0';
-    puVar1[0xb] = '\0';
-    puVar1[0xc] = '\0';
-    puVar1[0xd] = '\0';
-    puVar1[0xe] = '\0';
-    puVar1[0xf] = '\0';
-    puVar1[0x10] = '\0';
-    puVar1[0x11] = '\0';
-    puVar1[2] = '\x02';
-    puVar1[0xc] = 0x80;
-    puVar1[0xe] = 0x80;
-    puVar1[0x10] = '\x18';
-    FS_WriteFile(local_118,puVar1,0xc012);
-    Mem_Virtual_Free(puVar1);
+  buffer = R_TakeResampledScreenshot(0x80,0x80,3,0x12);
+  if (buffer != (uchar *)0x0) {
+    buffer[0] = '\0';
+    buffer[1] = '\0';
+    buffer[2] = '\0';
+    buffer[3] = '\0';
+    buffer[4] = '\0';
+    buffer[5] = '\0';
+    buffer[6] = '\0';
+    buffer[7] = '\0';
+    buffer[8] = '\0';
+    buffer[9] = '\0';
+    buffer[10] = '\0';
+    buffer[0xb] = '\0';
+    buffer[0xc] = '\0';
+    buffer[0xd] = '\0';
+    buffer[0xe] = '\0';
+    buffer[0xf] = '\0';
+    buffer[0x10] = '\0';
+    buffer[0x11] = '\0';
+    buffer[2] = '\x02';
+    buffer[0xc] = 0x80;
+    buffer[0xe] = 0x80;
+    buffer[0x10] = '\x18';
+    FS_WriteFile(local_118,buffer,0xc012);
+    Mem_Virtual_Free(buffer);
     Com_Printf(8,"Wrote %s\n");
   }
   return;
@@ -720,20 +723,20 @@ void __cdecl R_LevelShot(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_SaveGameShot(char *param_1)
+void __cdecl R_SaveGameShot(char *saveName)
 
 {
-  uchar *puVar1;
+  uchar *image_buffer;
   undefined1 auStackY_168 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   Com_sprintf<256>(&local_118,"%s.jpg");
-  puVar1 = R_TakeResampledScreenshot(0x200,0x200,3,0);
-  if (puVar1 != (uchar *)0x0) {
-    R_SaveJpg(local_118,0x5a,1,0x200,0x200,puVar1,(uchar *)0x0,(int *)0x0,(char *)0x0);
-    Mem_Virtual_Free(puVar1);
+  image_buffer = R_TakeResampledScreenshot(0x200,0x200,3,0);
+  if (image_buffer != (uchar *)0x0) {
+    R_SaveJpg(local_118,0x5a,1,0x200,0x200,image_buffer,(uchar *)0x0,(int *)0x0,(char *)0x0);
+    Mem_Virtual_Free(image_buffer);
   }
   return;
 }
@@ -744,7 +747,8 @@ void __cdecl R_SaveGameShot(char *param_1)
 // global freeindex unique:1000012a HighGlobal int (4)
 
 bool __cdecl
-R_Screenshot_ScanForFreeFilename(char *param_1,char *param_2,char *param_3,char (*param_4) [256])
+R_Screenshot_ScanForFreeFilename
+          (char *nameBase,char *namePostfix,char *extension,char (*outFileName) [256])
 
 {
   char cVar1;
@@ -753,8 +757,8 @@ R_Screenshot_ScanForFreeFilename(char *param_1,char *param_2,char *param_3,char 
   char *pcVar4;
   
   pcVar4 = "null";
-  if (param_1 != (char *)0x0) {
-    pcVar4 = param_1;
+  if (nameBase != (char *)0x0) {
+    pcVar4 = nameBase;
   }
   uVar3 = 0x1505;
   cVar1 = *pcVar4;
@@ -764,8 +768,8 @@ R_Screenshot_ScanForFreeFilename(char *param_1,char *param_2,char *param_3,char 
     cVar1 = *pcVar4;
   }
   pcVar4 = "null";
-  if (param_2 != (char *)0x0) {
-    pcVar4 = param_2;
+  if (namePostfix != (char *)0x0) {
+    pcVar4 = namePostfix;
   }
   cVar1 = *pcVar4;
   while (cVar1 != '\0') {
@@ -774,8 +778,8 @@ R_Screenshot_ScanForFreeFilename(char *param_1,char *param_2,char *param_3,char 
     cVar1 = *pcVar4;
   }
   pcVar4 = "null";
-  if (param_3 != (char *)0x0) {
-    pcVar4 = param_3;
+  if (extension != (char *)0x0) {
+    pcVar4 = extension;
   }
   cVar1 = *pcVar4;
   while (cVar1 != '\0') {
@@ -789,13 +793,13 @@ R_Screenshot_ScanForFreeFilename(char *param_1,char *param_2,char *param_3,char 
   prevHash = uVar3;
   if (freeindex < 10000) {
     do {
-      if (param_2 == (char *)0x0) {
-        Com_sprintf<256>(param_4,"screenshots/%s%04i.%s");
+      if (namePostfix == (char *)0x0) {
+        Com_sprintf<256>(outFileName,"screenshots/%s%04i.%s");
       }
       else {
-        Com_sprintf<256>(param_4,"screenshots/%s%04i%s.%s");
+        Com_sprintf<256>(outFileName,"screenshots/%s%04i%s.%s");
       }
-      bVar2 = FS_FileExists(*param_4);
+      bVar2 = FS_FileExists(*outFileName);
     } while ((bVar2) && (freeindex = freeindex + 1, freeindex < 10000));
     if (freeindex < 9999) {
       freeindex = freeindex + 1;

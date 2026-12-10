@@ -4,11 +4,11 @@
 
 void __thiscall
 DLogEvent_StoreItemBrowse::SetStoreSources
-          (DLogEvent_StoreItemBrowse *this,char *param_1,char *param_2)
+          (DLogEvent_StoreItemBrowse *this,char *storeSource,char *storeActionSource)
 
 {
-  Core_strcpy(this->source,0x80,param_1);
-  Core_strcpy(this->action_source,0x80,param_2);
+  Core_strcpy(this->source,0x80,storeSource);
+  Core_strcpy(this->action_source,0x80,storeActionSource);
   return;
 }
 
@@ -16,7 +16,7 @@ DLogEvent_StoreItemBrowse::SetStoreSources
 // 14099D8D0  BeginItemView  (dlog/dlog_event_telemetry_store_item_browse.cpp:26)
 
 void __thiscall
-DLogEvent_StoreItemBrowse::BeginItemView(DLogEvent_StoreItemBrowse *this,uint param_1)
+DLogEvent_StoreItemBrowse::BeginItemView(DLogEvent_StoreItemBrowse *this,uint itemId)
 
 {
   uint uVar1;
@@ -26,7 +26,7 @@ DLogEvent_StoreItemBrowse::BeginItemView(DLogEvent_StoreItemBrowse *this,uint pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_event_telemetry_store_item_browse.cpp"
                        ,0x1b,ASSERT_TYPE_ASSERT,"(m_viewCount < STORE_VIEWS_MAX)","%s");
   }
-  this->views[this->m_viewCount].item_id = param_1;
+  this->views[this->m_viewCount].item_id = itemId;
   uVar1 = Sys_Milliseconds();
   this->views[this->m_viewCount].duration_ms = uVar1;
   return;
@@ -35,7 +35,7 @@ DLogEvent_StoreItemBrowse::BeginItemView(DLogEvent_StoreItemBrowse *this,uint pa
 
 // 14099D970  EndItemView  (dlog/dlog_event_telemetry_store_item_browse.cpp:35)
 
-void __thiscall DLogEvent_StoreItemBrowse::EndItemView(DLogEvent_StoreItemBrowse *this,uint param_1)
+void __thiscall DLogEvent_StoreItemBrowse::EndItemView(DLogEvent_StoreItemBrowse *this,uint itemId)
 
 {
   int iVar1;
@@ -47,7 +47,7 @@ void __thiscall DLogEvent_StoreItemBrowse::EndItemView(DLogEvent_StoreItemBrowse
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_event_telemetry_store_item_browse.cpp"
                        ,0x24,ASSERT_TYPE_ASSERT,"(m_viewCount < STORE_VIEWS_MAX)","%s");
   }
-  if (param_1 == this->views[this->m_viewCount].item_id) {
+  if (itemId == this->views[this->m_viewCount].item_id) {
     uVar3 = (ulonglong)this->m_viewCount;
     iVar1 = Sys_Milliseconds();
     uVar2 = iVar1 - this->views[uVar3].duration_ms;
@@ -71,61 +71,61 @@ void __thiscall DLogEvent_StoreItemBrowse::EndItemView(DLogEvent_StoreItemBrowse
 // 14099DAD0  WriteEvent  (dlog/dlog_event_telemetry_store_item_browse.cpp:59)
 
 bool __thiscall
-DLogEvent_StoreItemBrowse::WriteEvent(DLogEvent_StoreItemBrowse *this,DLogContext *param_1)
+DLogEvent_StoreItemBrowse::WriteEvent(DLogEvent_StoreItemBrowse *this,DLogContext *context)
 
 {
-  uint uVar1;
-  uint uVar2;
-  GameModeType GVar3;
-  bool bVar4;
-  int iVar5;
-  View *pVVar6;
+  uint value;
+  uint value_00;
+  GameModeType value_01;
+  bool bVar1;
+  int iVar2;
+  View *pVVar3;
   
-  GVar3 = Com_GameMode_GetActiveGameMode();
-  bVar4 = DLog_IsActive();
-  if (bVar4) {
-    bVar4 = DLog_BeginEvent(param_1,"dlog_event_store_item_browse");
-    param_1->autoEndEvent = true;
-    if ((((bVar4) && (bVar4 = DLog_String(param_1,"source",this->source,false), bVar4)) &&
-        (bVar4 = DLog_String(param_1,"action_source",this->action_source,false), bVar4)) &&
-       ((bVar4 = DLog_UInt8(param_1,"game_mode",GVar3), bVar4 &&
-        (bVar4 = DLog_UInt8(param_1,"region",'\0'), bVar4)))) {
-      bVar4 = true;
+  value_01 = Com_GameMode_GetActiveGameMode();
+  bVar1 = DLog_IsActive();
+  if (bVar1) {
+    bVar1 = DLog_BeginEvent(context,"dlog_event_store_item_browse");
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_String(context,"source",this->source,false), bVar1)) &&
+        (bVar1 = DLog_String(context,"action_source",this->action_source,false), bVar1)) &&
+       ((bVar1 = DLog_UInt8(context,"game_mode",value_01), bVar1 &&
+        (bVar1 = DLog_UInt8(context,"region",'\0'), bVar1)))) {
+      bVar1 = true;
       goto LAB_14099dafd;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
-  bVar4 = false;
+  bVar1 = false;
 LAB_14099dafd:
-  iVar5 = 0;
+  iVar2 = 0;
   if (this->m_viewCount != '\0') {
-    pVVar6 = this->views;
+    pVVar3 = this->views;
     do {
-      if (bVar4 == false) {
+      if (bVar1 == false) {
 LAB_14099db34:
-        bVar4 = false;
+        bVar1 = false;
       }
       else {
-        uVar1 = pVVar6->duration_ms;
-        uVar2 = pVVar6->item_id;
-        bVar4 = DLog_IsActive();
-        if (!bVar4) {
-          param_1->error = DLOG_ERROR_NOT_ACTIVE;
+        value = pVVar3->duration_ms;
+        value_00 = pVVar3->item_id;
+        bVar1 = DLog_IsActive();
+        if (!bVar1) {
+          context->error = DLOG_ERROR_NOT_ACTIVE;
           goto LAB_14099db34;
         }
-        bVar4 = DLog_BeginRow(param_1,"views");
-        if (((!bVar4) || (bVar4 = DLog_UInt32(param_1,"item_id",uVar2), !bVar4)) ||
-           ((bVar4 = DLog_UInt32(param_1,"duration_ms",uVar1), !bVar4 ||
-            (bVar4 = DLog_EndRow(param_1), !bVar4)))) goto LAB_14099db34;
-        bVar4 = true;
+        bVar1 = DLog_BeginRow(context,"views");
+        if (((!bVar1) || (bVar1 = DLog_UInt32(context,"item_id",value_00), !bVar1)) ||
+           ((bVar1 = DLog_UInt32(context,"duration_ms",value), !bVar1 ||
+            (bVar1 = DLog_EndRow(context), !bVar1)))) goto LAB_14099db34;
+        bVar1 = true;
       }
-      iVar5 = iVar5 + 1;
-      pVVar6 = pVVar6 + 1;
-    } while (iVar5 < (int)(uint)this->m_viewCount);
+      iVar2 = iVar2 + 1;
+      pVVar3 = pVVar3 + 1;
+    } while (iVar2 < (int)(uint)this->m_viewCount);
   }
-  return bVar4;
+  return bVar1;
 }
 
 
@@ -143,14 +143,14 @@ void __thiscall DLogEvent_StoreItemBrowse::ResetData(DLogEvent_StoreItemBrowse *
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,uchar param_5)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,uchar <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8(param_1,param_4,param_5);
+    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -163,17 +163,17 @@ DLog_Columns<unsigned_char,char_const_*,unsigned_char>
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,uchar param_5,
-          char *param_6,uchar param_7)
+          (DLogContext *context,char *name,char *value,char *<args_0>,uchar <args_1>,char *<args_2>,
+          uchar <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt8(param_1,param_4,param_5);
+    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt8(param_1,param_6,param_7);
+      bVar1 = DLog_UInt8(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -187,19 +187,19 @@ DLog_Columns<char_*,char_const_*,unsigned_char,char_const_*,unsigned_char>
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,char_*,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,uchar param_7,char *param_8,uchar param_9)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          uchar <args_3>,char *<args_4>,uchar <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_UInt8(param_1,param_6,param_7);
+      bVar1 = DLog_UInt8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt8(param_1,param_8,param_9);
+        bVar1 = DLog_UInt8(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -214,25 +214,25 @@ DLog_Columns<char_*,char_const_*,char_*,char_const_*,unsigned_char,char_const_*,
 
 bool __cdecl
 DLog_Event<char_const_*,char_*,char_const_*,char_*,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,uchar param_8,char *param_9,uchar param_10)
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,uchar <args_5>,char *<args_6>,uchar <args_7>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-        (bVar1 = DLog_String(param_1,param_5,param_6,false), bVar1)) &&
-       ((bVar1 = DLog_UInt8(param_1,param_7,param_8), bVar1 &&
-        (bVar1 = DLog_UInt8(param_1,param_9,param_10), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+        (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
+       ((bVar1 = DLog_UInt8(context,<args_4>,<args_5>), bVar1 &&
+        (bVar1 = DLog_UInt8(context,<args_6>,<args_7>), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }

@@ -101,16 +101,16 @@ void __thiscall GPMove::~GPMove(GPMove *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GPMove::IsWorldUpVolume(GPMove *this,int param_1)
+bool __thiscall GPMove::IsWorldUpVolume(GPMove *this,int entId)
 
 {
   bool bVar1;
   int iVar2;
   gentity_s *pgVar3;
   
-  iVar2 = G_IsEntityInUse(param_1);
+  iVar2 = G_IsEntityInUse(entId);
   if (iVar2 != 0) {
-    pgVar3 = G_GetGEntity(param_1);
+    pgVar3 = G_GetGEntity(entId);
     if ((pgVar3->r).isInUse == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_pmove.cpp",0xb3,
@@ -144,7 +144,7 @@ bool __thiscall GPMove::IsWorldUpVolume(GPMove *this,int param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GPMove::GetWorldUpParentOrientation(GPMove *this,int param_1,vec3_t *param_2,vec3_t *param_3)
+GPMove::GetWorldUpParentOrientation(GPMove *this,int entId,vec3_t *outOrigin,vec3_t *outAngles)
 
 {
   gentity_s *pgVar1;
@@ -152,15 +152,15 @@ GPMove::GetWorldUpParentOrientation(GPMove *this,int param_1,vec3_t *param_2,vec
   int iVar3;
   gentity_s *pgVar4;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_pmove.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entId ) < (unsigned)( ( 2048 ) )",
                        "entId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  iVar3 = G_IsEntityInUse(param_1);
+  iVar3 = G_IsEntityInUse(entId);
   if (iVar3 != 0) {
-    pgVar4 = G_GetGEntity(param_1);
+    pgVar4 = G_GetGEntity(entId);
     if ((pgVar4->r).isInUse == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_pmove.cpp",0xb3,
@@ -170,11 +170,11 @@ GPMove::GetWorldUpParentOrientation(GPMove *this,int param_1,vec3_t *param_2,vec
       bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
               ::TestFlagInternal(&(pgVar4->s).lerp,ACTIVE,0xf);
       if (bVar2) {
-        *(undefined8 *)param_3 = 0;
-        param_3->v[2] = 0.0;
-        *(undefined8 *)param_2 = 0;
-        param_2->v[2] = 0.0;
-        pgVar4 = G_GetGEntity(param_1);
+        *(undefined8 *)outAngles = 0;
+        outAngles->v[2] = 0.0;
+        *(undefined8 *)outOrigin = 0;
+        outOrigin->v[2] = 0.0;
+        pgVar4 = G_GetGEntity(entId);
         if ((pgVar4->r).isInUse == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_pmove.cpp",200,
@@ -196,13 +196,13 @@ GPMove::GetWorldUpParentOrientation(GPMove *this,int param_1,vec3_t *param_2,vec
                             );
         }
         pgVar1 = pgVar4->tagInfo->parent;
-        param_2->v[0] = (pgVar1->r).currentOrigin.v[0];
-        param_2->v[1] = (pgVar1->r).currentOrigin.v[1];
-        param_2->v[2] = (pgVar1->r).currentOrigin.v[2];
+        outOrigin->v[0] = (pgVar1->r).currentOrigin.v[0];
+        outOrigin->v[1] = (pgVar1->r).currentOrigin.v[1];
+        outOrigin->v[2] = (pgVar1->r).currentOrigin.v[2];
         pgVar4 = pgVar4->tagInfo->parent;
-        param_3->v[0] = (pgVar4->r).currentAngles.v[0];
-        param_3->v[1] = (pgVar4->r).currentAngles.v[1];
-        param_3->v[2] = (pgVar4->r).currentAngles.v[2];
+        outAngles->v[0] = (pgVar4->r).currentAngles.v[0];
+        outAngles->v[1] = (pgVar4->r).currentAngles.v[1];
+        outAngles->v[2] = (pgVar4->r).currentAngles.v[2];
         return true;
       }
     }
@@ -246,26 +246,26 @@ GPMove::GetWorldUpParentOrientation(GPMove *this,int param_1,vec3_t *param_2,vec
 
 void __thiscall
 GPMove::GetEntityBounds
-          (GPMove *this,int param_1,int param_2,EffectiveStance param_3,bool param_4,Bounds *param_5
-          )
+          (GPMove *this,int entId,int suitIndex,EffectiveStance stance,bool hasShield,
+          Bounds *outBounds)
 
 {
   float fVar1;
   dvar_t *pdVar2;
-  DObj *pDVar3;
-  gentity_s *pgVar4;
+  DObj *dobj;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_pmove.cpp",0x1e8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entId ) < (unsigned)( ( 2048 ) )",
                        "entId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar4 = g_entities + param_1;
-  pDVar3 = Com_GetServerDObjForEnt(pgVar4);
-  G_PhysicsCharacterProxy_GetCollisionBounds(pDVar3,&pgVar4->s,param_2,param_3,param_5);
+  ent = g_entities + entId;
+  dobj = Com_GetServerDObjForEnt(ent);
+  G_PhysicsCharacterProxy_GetCollisionBounds(dobj,&ent->s,suitIndex,stance,outBounds);
   pdVar2 = DCONST_DVARMPFLT_playerCharacterCollisionShieldOffset;
-  if (param_4) {
+  if (hasShield) {
     if (DCONST_DVARMPFLT_playerCharacterCollisionShieldOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -273,9 +273,9 @@ GPMove::GetEntityBounds
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_playerCharacterCollisionShieldOffset);
     fVar1 = (pdVar2->current).value;
-    (param_5->halfSize).v[0] = fVar1 + (param_5->halfSize).v[0];
-    (param_5->halfSize).v[1] = fVar1 + (param_5->halfSize).v[1];
-    (param_5->halfSize).v[2] = fVar1 + (param_5->halfSize).v[2];
+    (outBounds->halfSize).v[0] = fVar1 + (outBounds->halfSize).v[0];
+    (outBounds->halfSize).v[1] = fVar1 + (outBounds->halfSize).v[1];
+    (outBounds->halfSize).v[2] = fVar1 + (outBounds->halfSize).v[2];
   }
   return;
 }
@@ -309,14 +309,14 @@ void __thiscall GPMove::OnGestureOffhandTriggered(GPMove *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GPMove::SetMantleHint(GPMove *this,bool param_1)
+void __thiscall GPMove::SetMantleHint(GPMove *this,bool enabled)
 
 {
   bot_data_t *pbVar1;
   
   pbVar1 = Bot_GetEntityData(g_entities + *(int *)(this->_padding_ + 0x1cc));
   if (pbVar1 != (bot_data_t *)0x0) {
-    (pbVar1->field1_0x8).botInfo.hasMantleHint = param_1;
+    (pbVar1->field1_0x8).botInfo.hasMantleHint = enabled;
   }
   return;
 }
@@ -425,31 +425,31 @@ void __thiscall GPMove::EndPhysicserfProbe(GPMove *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall GPMove::DebugPrintRigidBodyTransform(GPMove *this,int param_1,int param_2)
+void __thiscall GPMove::DebugPrintRigidBodyTransform(GPMove *this,int commandTime,int entityId)
 
 {
+  uint instanceId;
   uint uVar1;
-  uint uVar2;
-  hknpBodyId hVar3;
-  G_PhysicsObject *pGVar4;
+  hknpBodyId hVar2;
+  G_PhysicsObject *pGVar3;
   undefined4 extraout_var;
-  uint uVar5;
+  uint uVar4;
   undefined1 auStackY_1a8 [32];
   undefined1 local_f0 [8];
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  pGVar4 = G_PhysicsObject_Get(param_2);
-  if (pGVar4 != (G_PhysicsObject *)0x0) {
-    uVar1 = *(uint *)((longlong)&pGVar4->_padding_ + 4);
-    if (uVar1 == 0xffffffff) {
+  pGVar3 = G_PhysicsObject_Get(entityId);
+  if (pGVar3 != (G_PhysicsObject *)0x0) {
+    instanceId = *(uint *)((longlong)&pGVar3->_padding_ + 4);
+    if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_pmove.cpp",0x246,
                          ASSERT_TYPE_ASSERT,"( physicsInstance != 0xFFFFFFFF )","%s");
     }
-    uVar2 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar1);
-    uVar5 = 0;
-    if (uVar2 != 0) {
+    uVar1 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,instanceId);
+    uVar4 = 0;
+    if (uVar1 != 0) {
       do {
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -458,7 +458,7 @@ void __thiscall GPMove::DebugPrintRigidBodyTransform(GPMove *this,int param_1,in
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (uVar1 == 0xffffffff) {
+        if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -474,8 +474,8 @@ void __thiscall GPMove::DebugPrintRigidBodyTransform(GPMove *this,int param_1,in
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_f0,0,uVar1);
-        if ((*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex) & 0xffffff) == 0xffffff) {
+        hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_f0,0,instanceId);
+        if ((*(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex) & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                              ,0x353,ASSERT_TYPE_ASSERT,"(bodyId.isValid())",
@@ -490,13 +490,13 @@ void __thiscall GPMove::DebugPrintRigidBodyTransform(GPMove *this,int param_1,in
         }
         (**(code **)(*(longlong *)&(g_havokPhysicsWorlds[0].world)->field_0x20 + 0x80))
                   (&(g_havokPhysicsWorlds[0].world)->field_0x20,
-                   *(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex));
+                   *(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex));
         (**(code **)(*(longlong *)this->_padding_ + 0x1b8))();
         Com_Printf(0x14,
                    "   t: %i, h: %i, e: %i, idx: %i, trans: %a,%a,%a,%a, %a,%a,%a,%a, %a,%a,%a,%a, %a,%a,%a,%a\n"
                   );
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < uVar2);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < uVar1);
     }
   }
   return;
@@ -515,7 +515,7 @@ void __thiscall GPMove::DebugPrintRigidBodyTransform(GPMove *this,int param_1,in
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall pmove_t::SetSkydiveBasejumpGroundHeight(pmove_t *this,float param_1)
+void __thiscall pmove_t::SetSkydiveBasejumpGroundHeight(pmove_t *this,float height)
 
 {
   return;

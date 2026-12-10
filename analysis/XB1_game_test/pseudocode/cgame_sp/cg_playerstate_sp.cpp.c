@@ -27,16 +27,16 @@
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerStateSP_PainVisionDisable(cg_t *param_1)
+void __cdecl CG_PlayerStateSP_PainVisionDisable(cg_t *cgameGlob)
 
 {
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_playerstate_sp.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  (param_1->cvsData).archived.painVisionActive = false;
-  (param_1->cvsData).archived.painVisionLerp = 0.0;
+  (cgameGlob->cvsData).archived.painVisionActive = false;
+  (cgameGlob->cvsData).archived.painVisionLerp = 0.0;
   return;
 }
 
@@ -87,39 +87,39 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 CG_PlayerStateSP_PainVisionUpdate
-          (LocalClientNum_t param_1,playerState_s *param_2,transPlayerState_t *param_3)
+          (LocalClientNum_t localClientNum,playerState_s *ps,transPlayerState_t *ops)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  cg_t *pcVar4;
+  cg_t *cgameGlob;
+  float fVar4;
   float fVar5;
-  float fVar6;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_playerstate_sp.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (transPlayerState_t *)0x0) {
+  if (ops == (transPlayerState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_playerstate_sp.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"(ops)","%s");
   }
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  fVar6 = (float)pcVar4->frametime * 0.001;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  fVar5 = (float)cgameGlob->frametime * 0.001;
   bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_2->otherFlags,ACTIVE,0x19);
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0x19);
   if (bVar3) {
-    (pcVar4->cvsData).archived.painVisionActive = true;
+    (cgameGlob->cvsData).archived.painVisionActive = true;
   }
-  else if ((pcVar4->cvsData).archived.painVisionActive == false) {
-    CG_VisionSetSetBlendOff(&pcVar4->cvsData,VISIONSET_BLENDTYPE_GAME);
+  else if ((cgameGlob->cvsData).archived.painVisionActive == false) {
+    CG_VisionSetSetBlendOff(&cgameGlob->cvsData,VISIONSET_BLENDTYPE_GAME);
     return;
   }
   bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_2->otherFlags,ACTIVE,0x19);
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0x19);
   pdVar2 = DCONST_DVARMPFLT_painVisionLerpInRate;
   pdVar1 = DCONST_DVARMPFLT_painVisionLerpOutRate;
   if (bVar3) {
@@ -138,11 +138,11 @@ CG_PlayerStateSP_PainVisionUpdate
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_painVisionLerpInRate);
-      fVar6 = fVar6 * (pdVar1->current).value + (pcVar4->cvsData).archived.painVisionLerp;
-      (pcVar4->cvsData).archived.painVisionLerp = fVar6;
-      if (fVar6 <= 1.0) goto LAB_141f4e0e2;
+      fVar5 = fVar5 * (pdVar1->current).value + (cgameGlob->cvsData).archived.painVisionLerp;
+      (cgameGlob->cvsData).archived.painVisionLerp = fVar5;
+      if (fVar5 <= 1.0) goto LAB_141f4e0e2;
     }
-    (pcVar4->cvsData).archived.painVisionLerp = 1.0;
+    (cgameGlob->cvsData).archived.painVisionLerp = 1.0;
   }
   else {
     if (DCONST_DVARMPFLT_painVisionLerpOutRate == (dvar_t *)0x0) {
@@ -152,7 +152,7 @@ CG_PlayerStateSP_PainVisionUpdate
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_painVisionLerpOutRate);
     pdVar2 = DCONST_DVARMPFLT_painVisionLerpOutRate;
-    fVar5 = 0.0;
+    fVar4 = 0.0;
     if (0.0 < (pdVar1->current).value) {
       if (DCONST_DVARMPFLT_painVisionLerpOutRate == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -161,15 +161,16 @@ CG_PlayerStateSP_PainVisionUpdate
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_painVisionLerpOutRate);
-      fVar6 = (pcVar4->cvsData).archived.painVisionLerp - fVar6 * (pdVar2->current).value;
-      (pcVar4->cvsData).archived.painVisionLerp = fVar6;
-      if (fVar5 <= fVar6) goto LAB_141f4e0e2;
+      fVar5 = (cgameGlob->cvsData).archived.painVisionLerp - fVar5 * (pdVar2->current).value;
+      (cgameGlob->cvsData).archived.painVisionLerp = fVar5;
+      if (fVar4 <= fVar5) goto LAB_141f4e0e2;
     }
-    CG_PlayerStateSP_PainVisionDisable(pcVar4);
+    CG_PlayerStateSP_PainVisionDisable(cgameGlob);
   }
 LAB_141f4e0e2:
   CG_VisionSetSetBlendPush
-            (&pcVar4->cvsData,VISIONSET_BLENDTYPE_GAME,(pcVar4->cvsData).archived.painVisionLerp);
+            (&cgameGlob->cvsData,VISIONSET_BLENDTYPE_GAME,
+             (cgameGlob->cvsData).archived.painVisionLerp);
   return;
 }
 
@@ -201,7 +202,7 @@ LAB_141f4e0e2:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerStateSP_Respawn_Internal(LocalClientNum_t param_1)
+void __cdecl CG_PlayerStateSP_Respawn_Internal(LocalClientNum_t localClientNum)
 
 {
   undefined8 uVar1;
@@ -209,64 +210,64 @@ void __cdecl CG_PlayerStateSP_Respawn_Internal(LocalClientNum_t param_1)
   undefined8 uVar3;
   undefined8 uVar4;
   int iVar5;
-  cg_t *pcVar6;
-  PlayerHandIndex PVar7;
+  cg_t *cgameGlob;
+  PlayerHandIndex hand;
   MovementAnimState *this;
   
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  pcVar6->landTime = -1;
-  CG_Draw_SetHudEnabled(param_1,1);
-  CG_ClearCameraShakes(param_1);
-  pcVar6->vehicleInitView = 1;
-  pcVar6->playerVehicleEntity = 0x7ff;
-  CG_Vehicle_ClearAudioSettings(param_1);
-  CG_Weapons_HoldBreathInit(pcVar6);
-  CG_Draw_BloodOverlayReset(pcVar6);
-  CG_PlayerStateSP_PainVisionDisable(pcVar6);
-  CG_HudLighting_Assign(&pcVar6->hudLightingState);
-  iVar5 = (pcVar6->predictedPlayerState).pe.events[0].eventType;
-  uVar2 = *(undefined8 *)&(pcVar6->predictedPlayerState).pe.events[0].eventParm;
-  uVar3 = *(undefined8 *)&(pcVar6->predictedPlayerState).pe.events[1].eventParm;
-  uVar4 = *(undefined8 *)&(pcVar6->predictedPlayerState).pe.events[2].eventParm;
-  uVar1 = *(undefined8 *)&(pcVar6->predictedPlayerState).pe.events[3].eventParm;
-  (pcVar6->playerEvents).eventSequence = (pcVar6->predictedPlayerState).pe.eventSequence;
-  (pcVar6->playerEvents).events[0].eventType = iVar5;
-  *(undefined8 *)&(pcVar6->playerEvents).events[0].eventParm = uVar2;
-  *(undefined8 *)&(pcVar6->playerEvents).events[1].eventParm = uVar3;
-  *(undefined8 *)&(pcVar6->playerEvents).events[2].eventParm = uVar4;
-  *(undefined8 *)&(pcVar6->playerEvents).events[3].eventParm = uVar1;
-  CG_Gesture_ClearClientInfo(param_1);
-  PVar7 = WEAPON_HAND_DEFAULT;
-  pcVar6->extraButtons = 0;
-  memset(pcVar6->weaponHeat,0,0x870);
-  CG_LaserResetAll(param_1);
-  CG_Main_InitDofPhysical(param_1);
-  CG_Globals_ResetPlayerWeaponInfo(param_1);
-  CG_CorpseFade_Init(param_1);
-  pcVar6->stairsAnimBlend = 0.0;
-  pcVar6->slopeAnimBlend = 0.0;
-  pcVar6->weaponAdditiveWalkPrevYaw = (pcVar6->predictedPlayerState).viewangles.v[1];
-  Shake::Reset(&pcVar6->viewShake);
-  AngularSmoothing::Reset(&pcVar6->viewSmoothing);
-  pcVar6->deferredRumbleCount = 0;
-  this = pcVar6->animMoveState;
-  pcVar6->deferredRumbleStopCount = 0;
-  pcVar6->corpseHitEventTime = 0;
-  pcVar6->corpseHitEventCount = 0;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  cgameGlob->landTime = -1;
+  CG_Draw_SetHudEnabled(localClientNum,1);
+  CG_ClearCameraShakes(localClientNum);
+  cgameGlob->vehicleInitView = 1;
+  cgameGlob->playerVehicleEntity = 0x7ff;
+  CG_Vehicle_ClearAudioSettings(localClientNum);
+  CG_Weapons_HoldBreathInit(cgameGlob);
+  CG_Draw_BloodOverlayReset(cgameGlob);
+  CG_PlayerStateSP_PainVisionDisable(cgameGlob);
+  CG_HudLighting_Assign(&cgameGlob->hudLightingState);
+  iVar5 = (cgameGlob->predictedPlayerState).pe.events[0].eventType;
+  uVar2 = *(undefined8 *)&(cgameGlob->predictedPlayerState).pe.events[0].eventParm;
+  uVar3 = *(undefined8 *)&(cgameGlob->predictedPlayerState).pe.events[1].eventParm;
+  uVar4 = *(undefined8 *)&(cgameGlob->predictedPlayerState).pe.events[2].eventParm;
+  uVar1 = *(undefined8 *)&(cgameGlob->predictedPlayerState).pe.events[3].eventParm;
+  (cgameGlob->playerEvents).eventSequence = (cgameGlob->predictedPlayerState).pe.eventSequence;
+  (cgameGlob->playerEvents).events[0].eventType = iVar5;
+  *(undefined8 *)&(cgameGlob->playerEvents).events[0].eventParm = uVar2;
+  *(undefined8 *)&(cgameGlob->playerEvents).events[1].eventParm = uVar3;
+  *(undefined8 *)&(cgameGlob->playerEvents).events[2].eventParm = uVar4;
+  *(undefined8 *)&(cgameGlob->playerEvents).events[3].eventParm = uVar1;
+  CG_Gesture_ClearClientInfo(localClientNum);
+  hand = WEAPON_HAND_DEFAULT;
+  cgameGlob->extraButtons = 0;
+  memset(cgameGlob->weaponHeat,0,0x870);
+  CG_LaserResetAll(localClientNum);
+  CG_Main_InitDofPhysical(localClientNum);
+  CG_Globals_ResetPlayerWeaponInfo(localClientNum);
+  CG_CorpseFade_Init(localClientNum);
+  cgameGlob->stairsAnimBlend = 0.0;
+  cgameGlob->slopeAnimBlend = 0.0;
+  cgameGlob->weaponAdditiveWalkPrevYaw = (cgameGlob->predictedPlayerState).viewangles.v[1];
+  Shake::Reset(&cgameGlob->viewShake);
+  AngularSmoothing::Reset(&cgameGlob->viewSmoothing);
+  cgameGlob->deferredRumbleCount = 0;
+  this = cgameGlob->animMoveState;
+  cgameGlob->deferredRumbleStopCount = 0;
+  cgameGlob->corpseHitEventTime = 0;
+  cgameGlob->corpseHitEventCount = 0;
   do {
-    MovementAnimState::Reset(this,param_1,PVar7);
-    PVar7 = PVar7 + WEAPON_HAND_LEFT;
+    MovementAnimState::Reset(this,localClientNum,hand);
+    hand = hand + WEAPON_HAND_LEFT;
     this = this + 1;
-  } while ((int)PVar7 < 2);
-  pcVar6->weaponInspectDofActive = false;
-  pcVar6->weaponInspectDofDist = 16.0;
-  *(undefined8 *)&pcVar6->originMoverLocal = 0;
-  (pcVar6->originMoverLocal).v[2] = 0.0;
-  MatrixIdentity43(&pcVar6->moverTransform);
-  MatrixIdentity43(&pcVar6->oldMoverTransform);
-  pcVar6->oldMoverId = 0x7ff;
-  pcVar6->footstepWeight = 0.0;
-  pcVar6->footstepEventType = EV_NONE;
+  } while ((int)hand < 2);
+  cgameGlob->weaponInspectDofActive = false;
+  cgameGlob->weaponInspectDofDist = 16.0;
+  *(undefined8 *)&cgameGlob->originMoverLocal = 0;
+  (cgameGlob->originMoverLocal).v[2] = 0.0;
+  MatrixIdentity43(&cgameGlob->moverTransform);
+  MatrixIdentity43(&cgameGlob->oldMoverTransform);
+  cgameGlob->oldMoverId = 0x7ff;
+  cgameGlob->footstepWeight = 0.0;
+  cgameGlob->footstepEventType = EV_NONE;
   return;
 }
 
@@ -298,7 +299,7 @@ void __cdecl CG_PlayerStateSP_Respawn_Internal(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerStateSP_Respawn(LocalClientNum_t param_1)
+void __cdecl CG_PlayerStateSP_Respawn(LocalClientNum_t localClientNum)
 
 {
   undefined8 uVar1;
@@ -306,64 +307,64 @@ void __cdecl CG_PlayerStateSP_Respawn(LocalClientNum_t param_1)
   undefined8 uVar3;
   undefined8 uVar4;
   int iVar5;
-  cg_t *pcVar6;
-  PlayerHandIndex PVar7;
+  cg_t *cgameGlob;
+  PlayerHandIndex hand;
   MovementAnimState *this;
   
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  pcVar6->landTime = -1;
-  CG_Draw_SetHudEnabled(param_1,1);
-  CG_ClearCameraShakes(param_1);
-  pcVar6->vehicleInitView = 1;
-  pcVar6->playerVehicleEntity = 0x7ff;
-  CG_Vehicle_ClearAudioSettings(param_1);
-  CG_Weapons_HoldBreathInit(pcVar6);
-  CG_Draw_BloodOverlayReset(pcVar6);
-  CG_PlayerStateSP_PainVisionDisable(pcVar6);
-  CG_HudLighting_Assign(&pcVar6->hudLightingState);
-  iVar5 = (pcVar6->predictedPlayerState).pe.events[0].eventType;
-  uVar2 = *(undefined8 *)&(pcVar6->predictedPlayerState).pe.events[0].eventParm;
-  uVar3 = *(undefined8 *)&(pcVar6->predictedPlayerState).pe.events[1].eventParm;
-  uVar4 = *(undefined8 *)&(pcVar6->predictedPlayerState).pe.events[2].eventParm;
-  uVar1 = *(undefined8 *)&(pcVar6->predictedPlayerState).pe.events[3].eventParm;
-  (pcVar6->playerEvents).eventSequence = (pcVar6->predictedPlayerState).pe.eventSequence;
-  (pcVar6->playerEvents).events[0].eventType = iVar5;
-  *(undefined8 *)&(pcVar6->playerEvents).events[0].eventParm = uVar2;
-  *(undefined8 *)&(pcVar6->playerEvents).events[1].eventParm = uVar3;
-  *(undefined8 *)&(pcVar6->playerEvents).events[2].eventParm = uVar4;
-  *(undefined8 *)&(pcVar6->playerEvents).events[3].eventParm = uVar1;
-  CG_Gesture_ClearClientInfo(param_1);
-  PVar7 = WEAPON_HAND_DEFAULT;
-  pcVar6->extraButtons = 0;
-  memset(pcVar6->weaponHeat,0,0x870);
-  CG_LaserResetAll(param_1);
-  CG_Main_InitDofPhysical(param_1);
-  CG_Globals_ResetPlayerWeaponInfo(param_1);
-  CG_CorpseFade_Init(param_1);
-  pcVar6->stairsAnimBlend = 0.0;
-  pcVar6->slopeAnimBlend = 0.0;
-  pcVar6->weaponAdditiveWalkPrevYaw = (pcVar6->predictedPlayerState).viewangles.v[1];
-  Shake::Reset(&pcVar6->viewShake);
-  AngularSmoothing::Reset(&pcVar6->viewSmoothing);
-  pcVar6->deferredRumbleCount = 0;
-  this = pcVar6->animMoveState;
-  pcVar6->deferredRumbleStopCount = 0;
-  pcVar6->corpseHitEventTime = 0;
-  pcVar6->corpseHitEventCount = 0;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  cgameGlob->landTime = -1;
+  CG_Draw_SetHudEnabled(localClientNum,1);
+  CG_ClearCameraShakes(localClientNum);
+  cgameGlob->vehicleInitView = 1;
+  cgameGlob->playerVehicleEntity = 0x7ff;
+  CG_Vehicle_ClearAudioSettings(localClientNum);
+  CG_Weapons_HoldBreathInit(cgameGlob);
+  CG_Draw_BloodOverlayReset(cgameGlob);
+  CG_PlayerStateSP_PainVisionDisable(cgameGlob);
+  CG_HudLighting_Assign(&cgameGlob->hudLightingState);
+  iVar5 = (cgameGlob->predictedPlayerState).pe.events[0].eventType;
+  uVar2 = *(undefined8 *)&(cgameGlob->predictedPlayerState).pe.events[0].eventParm;
+  uVar3 = *(undefined8 *)&(cgameGlob->predictedPlayerState).pe.events[1].eventParm;
+  uVar4 = *(undefined8 *)&(cgameGlob->predictedPlayerState).pe.events[2].eventParm;
+  uVar1 = *(undefined8 *)&(cgameGlob->predictedPlayerState).pe.events[3].eventParm;
+  (cgameGlob->playerEvents).eventSequence = (cgameGlob->predictedPlayerState).pe.eventSequence;
+  (cgameGlob->playerEvents).events[0].eventType = iVar5;
+  *(undefined8 *)&(cgameGlob->playerEvents).events[0].eventParm = uVar2;
+  *(undefined8 *)&(cgameGlob->playerEvents).events[1].eventParm = uVar3;
+  *(undefined8 *)&(cgameGlob->playerEvents).events[2].eventParm = uVar4;
+  *(undefined8 *)&(cgameGlob->playerEvents).events[3].eventParm = uVar1;
+  CG_Gesture_ClearClientInfo(localClientNum);
+  hand = WEAPON_HAND_DEFAULT;
+  cgameGlob->extraButtons = 0;
+  memset(cgameGlob->weaponHeat,0,0x870);
+  CG_LaserResetAll(localClientNum);
+  CG_Main_InitDofPhysical(localClientNum);
+  CG_Globals_ResetPlayerWeaponInfo(localClientNum);
+  CG_CorpseFade_Init(localClientNum);
+  cgameGlob->stairsAnimBlend = 0.0;
+  cgameGlob->slopeAnimBlend = 0.0;
+  cgameGlob->weaponAdditiveWalkPrevYaw = (cgameGlob->predictedPlayerState).viewangles.v[1];
+  Shake::Reset(&cgameGlob->viewShake);
+  AngularSmoothing::Reset(&cgameGlob->viewSmoothing);
+  cgameGlob->deferredRumbleCount = 0;
+  this = cgameGlob->animMoveState;
+  cgameGlob->deferredRumbleStopCount = 0;
+  cgameGlob->corpseHitEventTime = 0;
+  cgameGlob->corpseHitEventCount = 0;
   do {
-    MovementAnimState::Reset(this,param_1,PVar7);
-    PVar7 = PVar7 + WEAPON_HAND_LEFT;
+    MovementAnimState::Reset(this,localClientNum,hand);
+    hand = hand + WEAPON_HAND_LEFT;
     this = this + 1;
-  } while ((int)PVar7 < 2);
-  pcVar6->weaponInspectDofActive = false;
-  pcVar6->weaponInspectDofDist = 16.0;
-  *(undefined8 *)&pcVar6->originMoverLocal = 0;
-  (pcVar6->originMoverLocal).v[2] = 0.0;
-  MatrixIdentity43(&pcVar6->moverTransform);
-  MatrixIdentity43(&pcVar6->oldMoverTransform);
-  pcVar6->oldMoverId = 0x7ff;
-  pcVar6->footstepWeight = 0.0;
-  pcVar6->footstepEventType = EV_NONE;
+  } while ((int)hand < 2);
+  cgameGlob->weaponInspectDofActive = false;
+  cgameGlob->weaponInspectDofDist = 16.0;
+  *(undefined8 *)&cgameGlob->originMoverLocal = 0;
+  (cgameGlob->originMoverLocal).v[2] = 0.0;
+  MatrixIdentity43(&cgameGlob->moverTransform);
+  MatrixIdentity43(&cgameGlob->oldMoverTransform);
+  cgameGlob->oldMoverId = 0x7ff;
+  cgameGlob->footstepWeight = 0.0;
+  cgameGlob->footstepEventType = EV_NONE;
   return;
 }
 
@@ -403,7 +404,7 @@ void __cdecl CG_PlayerStateSP_Respawn(LocalClientNum_t param_1)
 
 void __cdecl
 CG_PlayerStateSP_TransitionPlayerState
-          (LocalClientNum_t param_1,playerState_s *param_2,transPlayerState_t *param_3)
+          (LocalClientNum_t localClientNum,playerState_s *ps,transPlayerState_t *ops)
 
 {
   dvar_t *pdVar1;
@@ -412,15 +413,15 @@ CG_PlayerStateSP_TransitionPlayerState
   cg_t *pcVar3;
   
   Sys_ProfBeginNamedEvent(0xffd8bfd8,"CG_PlayerStateSP_TransitionPlayerState");
-  if ((uint)param_2->damageEvent != param_3->damageEvent) {
+  if ((uint)ps->damageEvent != ops->damageEvent) {
     CG_PlayerState_DamageFeedback
-              (param_1,(uint)param_2->damageYaw,(uint)param_2->damagePitch,
-               (uint)param_2->damageCount,param_2->damageType);
-    if (param_2->damageCount != '\0') {
-      CG_SND_PlayerBreathsSetDamage(param_1);
+              (localClientNum,(uint)ps->damageYaw,(uint)ps->damagePitch,(uint)ps->damageCount,
+               ps->damageType);
+    if (ps->damageCount != '\0') {
+      CG_SND_PlayerBreathsSetDamage(localClientNum);
     }
     pdVar1 = DCONST_DVARBOOL_handheldCameraImpulseDamageEnabled;
-    if (param_2->damageModFlags != 0x80000) {
+    if (ps->damageModFlags != 0x80000) {
       if (DCONST_DVARBOOL_handheldCameraImpulseDamageEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -429,12 +430,12 @@ CG_PlayerStateSP_TransitionPlayerState
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_handheldCameraImpulseDamageEnabled);
       if ((pdVar1->current).enabled != false) {
-        CG_Shake_Impulse(param_1,DAMAGE,1.0);
+        CG_Shake_Impulse(localClientNum,DAMAGE,1.0);
       }
     }
   }
   CgSimBulletFirePellet_EnableWorkers(true);
-  this = CgPredictedEntitySystem::GetSystem(param_1);
+  this = CgPredictedEntitySystem::GetSystem(localClientNum);
   if (this == (CgPredictedEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_playerstate_sp.cpp",0x100
@@ -448,24 +449,23 @@ CG_PlayerStateSP_TransitionPlayerState
                        "%s\n\tTrying to access the event system for localClientNum %d but the event system type is not known\n"
                       );
   }
-  if ((uint)CgEventSystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgEventSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_event.h",0xe1,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgEventSystem::ms_eventSystemArray[(int)param_1] == (CgEventSystem *)0x0) {
+  if (CgEventSystem::ms_eventSystemArray[(int)localClientNum] == (CgEventSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_event.h",0xe2,
                        ASSERT_TYPE_ASSERT,"(ms_eventSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated event system for localClientNum %d\n");
   }
-  CgEventSystem::CheckPlayerEvents(CgEventSystem::ms_eventSystemArray[(int)param_1],param_2,param_3)
-  ;
+  CgEventSystem::CheckPlayerEvents(CgEventSystem::ms_eventSystemArray[(int)localClientNum],ps,ops);
   CgSimBulletFirePellet_EnableWorkers(false);
-  CG_PlayerStateSP_PainVisionUpdate(param_1,param_2,param_3);
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  CG_PlayerStateSP_PainVisionUpdate(localClientNum,ps,ops);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar3->swimModeIntent != NONE) {
     if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -474,7 +474,7 @@ CG_PlayerStateSP_TransitionPlayerState
                          "%s\n\tThis function must be used in a SP-only context");
     }
     bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&param_2->pm_flags,ACTIVE,0x3a);
+            TestFlagInternal(&ps->pm_flags,ACTIVE,0x3a);
     if (pcVar3->swimModeIntent == ENABLE) {
       if (!bVar2) goto LAB_141f4e8d1;
     }
@@ -499,21 +499,22 @@ LAB_141f4e8d1:
                          "%s\n\tTrying to access the weapon system for localClientNum %d but the weapon system type is not known\n"
                         );
     }
-    if ((uint)CgWeaponSystem::ms_allocatedCount <= param_1) {
+    if ((uint)CgWeaponSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons.h",0x213,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgWeaponSystem::ms_weaponSystemArray[(int)param_1] == (CgWeaponSystem *)0x0) {
+    if (CgWeaponSystem::ms_weaponSystemArray[(int)localClientNum] == (CgWeaponSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons.h",0x214,
                          ASSERT_TYPE_ASSERT,"(ms_weaponSystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated weapon system for localClientNum %d\n")
       ;
     }
-    CgWeaponSystem::DebugDrawBulletHitLocation(CgWeaponSystem::ms_weaponSystemArray[(int)param_1]);
+    CgWeaponSystem::DebugDrawBulletHitLocation
+              (CgWeaponSystem::ms_weaponSystemArray[(int)localClientNum]);
   }
   Sys_ProfEndNamedEvent();
   return;

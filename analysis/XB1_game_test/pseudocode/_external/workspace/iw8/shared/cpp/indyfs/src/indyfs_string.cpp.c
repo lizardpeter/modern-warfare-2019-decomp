@@ -2,7 +2,7 @@
 
 // 143886660  indyfs_string_startswith  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_string.cpp:7)
 
-bool __cdecl indyfs_string_startswith(char *param_1,char *param_2)
+bool __cdecl indyfs_string_startswith(char *str,char *prefix)
 
 {
   int iVar1;
@@ -11,15 +11,15 @@ bool __cdecl indyfs_string_startswith(char *param_1,char *param_2)
   _MaxCount = 0xffffffffffffffff;
   do {
     _MaxCount = _MaxCount + 1;
-  } while (param_2[_MaxCount] != '\0');
-  iVar1 = strncmp(param_1,param_2,_MaxCount);
+  } while (prefix[_MaxCount] != '\0');
+  iVar1 = strncmp(str,prefix,_MaxCount);
   return iVar1 == 0;
 }
 
 
 // 1438865E0  indyfs_string_endswith  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_string.cpp:13)
 
-bool __cdecl indyfs_string_endswith(char *param_1,char *param_2)
+bool __cdecl indyfs_string_endswith(char *str,char *suffix)
 
 {
   ulonglong uVar1;
@@ -32,19 +32,19 @@ bool __cdecl indyfs_string_endswith(char *param_1,char *param_2)
   do {
     uVar1 = uVar1 + 1;
     uVar4 = 0xffffffffffffffff;
-  } while (param_1[uVar1] != '\0');
+  } while (str[uVar1] != '\0');
   do {
     uVar5 = uVar4;
     uVar4 = uVar5 + 1;
-  } while (param_2[uVar4] != '\0');
+  } while (suffix[uVar4] != '\0');
   if (uVar1 < uVar4) {
     return false;
   }
   uVar3 = 0;
   if (uVar4 != 0) {
-    pcVar2 = param_2 + uVar5;
+    pcVar2 = suffix + uVar5;
     do {
-      if ((param_1 + ((uVar1 - uVar4) - (longlong)param_2))[(longlong)pcVar2] != *pcVar2) {
+      if ((str + ((uVar1 - uVar4) - (longlong)suffix))[(longlong)pcVar2] != *pcVar2) {
         return false;
       }
       uVar3 = uVar3 + 1;
@@ -57,38 +57,38 @@ bool __cdecl indyfs_string_endswith(char *param_1,char *param_2)
 
 // 143886760  indyfs_strlcpy  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_string.cpp:29)
 
-ulong64 __cdecl indyfs_strlcpy(char *param_1,char *param_2,ulong64 param_3)
+ulong64 __cdecl indyfs_strlcpy(char *dest,char *src,ulong64 destSize)
 
 {
   char cVar1;
   char *pcVar2;
   
-  pcVar2 = param_2;
-  if (param_3 != 0) {
+  pcVar2 = src;
+  if (destSize != 0) {
     do {
-      param_3 = param_3 - 1;
-      if (param_3 == 0) goto LAB_14388679f;
+      destSize = destSize - 1;
+      if (destSize == 0) goto LAB_14388679f;
       cVar1 = *pcVar2;
       pcVar2 = pcVar2 + 1;
-      *param_1 = cVar1;
-      param_1 = param_1 + 1;
+      *dest = cVar1;
+      dest = dest + 1;
     } while (cVar1 != '\0');
-    if (param_3 != 0) goto LAB_1438867ac;
+    if (destSize != 0) goto LAB_1438867ac;
 LAB_14388679f:
-    *param_1 = '\0';
+    *dest = '\0';
   }
   do {
     cVar1 = *pcVar2;
     pcVar2 = pcVar2 + 1;
   } while (cVar1 != '\0');
 LAB_1438867ac:
-  return (ulong64)(pcVar2 + (-1 - (longlong)param_2));
+  return (ulong64)(pcVar2 + (-1 - (longlong)src));
 }
 
 
 // 1438866A0  indyfs_strlcat  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_string.cpp:64)
 
-ulong64 __cdecl indyfs_strlcat(char *param_1,char *param_2,ulong64 param_3)
+ulong64 __cdecl indyfs_strlcat(char *dest,char *src,ulong64 destSize)
 
 {
   char cVar1;
@@ -98,21 +98,20 @@ ulong64 __cdecl indyfs_strlcat(char *param_1,char *param_2,ulong64 param_3)
   char *pcVar5;
   ulong64 uVar6;
   
-  uVar6 = param_3;
-  for (pcVar2 = param_1; (uVar6 != 0 && (uVar6 = uVar6 - 1, *pcVar2 != '\0')); pcVar2 = pcVar2 + 1)
-  {
+  uVar6 = destSize;
+  for (pcVar2 = dest; (uVar6 != 0 && (uVar6 = uVar6 - 1, *pcVar2 != '\0')); pcVar2 = pcVar2 + 1) {
   }
-  lVar3 = (longlong)pcVar2 - (longlong)param_1;
-  lVar4 = param_3 - lVar3;
+  lVar3 = (longlong)pcVar2 - (longlong)dest;
+  lVar4 = destSize - lVar3;
   if (lVar4 == 0) {
     lVar4 = -1;
     do {
       lVar4 = lVar4 + 1;
-    } while (param_2[lVar4] != '\0');
+    } while (src[lVar4] != '\0');
     return lVar4 + lVar3;
   }
-  cVar1 = *param_2;
-  pcVar5 = param_2;
+  cVar1 = *src;
+  pcVar5 = src;
   while (cVar1 != '\0') {
     if (lVar4 != 1) {
       *pcVar2 = *pcVar5;
@@ -123,6 +122,6 @@ ulong64 __cdecl indyfs_strlcat(char *param_1,char *param_2,ulong64 param_3)
     cVar1 = *pcVar5;
   }
   *pcVar2 = '\0';
-  return (ulong64)(pcVar5 + (lVar3 - (longlong)param_2));
+  return (ulong64)(pcVar5 + (lVar3 - (longlong)src));
 }
 

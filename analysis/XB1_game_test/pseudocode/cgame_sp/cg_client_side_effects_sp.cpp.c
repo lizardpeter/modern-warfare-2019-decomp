@@ -17,7 +17,8 @@
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __thiscall CgClientSideEffectsSystemSP::Start(CgClientSideEffectsSystemSP *this,bool param_1)
+void __thiscall
+CgClientSideEffectsSystemSP::Start(CgClientSideEffectsSystemSP *this,bool spawnEffects)
 
 {
   bool bVar1;
@@ -32,7 +33,7 @@ void __thiscall CgClientSideEffectsSystemSP::Start(CgClientSideEffectsSystemSP *
     }
     CgClientSideEffectsSystem::LoadEffects
               ((CgClientSideEffectsSystem *)this,cls.m_activeGameMapName,"scripts/sp/maps");
-    if (param_1) {
+    if (spawnEffects) {
       CgClientSideEffectsSystem::StartEffects((CgClientSideEffectsSystem *)this);
       return;
     }
@@ -147,7 +148,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __thiscall
 CgClientSideEffectsSystemSP::Save
-          (CgClientSideEffectsSystemSP *this,MemoryFile *param_1,LocalClientNum_t param_2)
+          (CgClientSideEffectsSystemSP *this,MemoryFile *memFile,LocalClientNum_t localClientNum)
 
 {
   MapEnts *pMVar1;
@@ -157,7 +158,7 @@ CgClientSideEffectsSystemSP::Save
   ulonglong uVar4;
   
   pMVar1 = cm.mapEnts;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_client_side_effects_sp.cpp"
                        ,0x25,ASSERT_TYPE_ASSERT,"(memFile)","%s");
@@ -167,7 +168,7 @@ CgClientSideEffectsSystemSP::Save
   if (((cm.mapEnts)->clientSideEffects).exploderCount != 0) {
     do {
       local_res10[0] = *(undefined4 *)(*(longlong *)&this->field_0x3890 + uVar4 * 4);
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
     } while (uVar3 < (pMVar1->clientSideEffects).exploderCount);
@@ -175,7 +176,7 @@ CgClientSideEffectsSystemSP::Save
   if ((pMVar1->clientSideEffects).oneshotEffectCount != 0) {
     do {
       local_res10[0] = *(undefined4 *)(*(longlong *)&this->field_0x3888 + uVar2 * 4);
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       uVar3 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar3;
     } while (uVar3 < (pMVar1->clientSideEffects).oneshotEffectCount);
@@ -209,7 +210,7 @@ CgClientSideEffectsSystemSP::Save
 
 void __thiscall
 CgClientSideEffectsSystemSP::Restore
-          (CgClientSideEffectsSystemSP *this,MemoryFile *param_1,LocalClientNum_t param_2)
+          (CgClientSideEffectsSystemSP *this,MemoryFile *memFile,LocalClientNum_t localClientNum)
 
 {
   MapEnts *pMVar1;
@@ -219,7 +220,7 @@ CgClientSideEffectsSystemSP::Restore
   undefined4 local_res10 [2];
   
   pMVar1 = cm.mapEnts;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_client_side_effects_sp.cpp"
                        ,0x38,ASSERT_TYPE_ASSERT,"(memFile)","%s");
@@ -228,7 +229,7 @@ CgClientSideEffectsSystemSP::Restore
   uVar4 = uVar2;
   if (((cm.mapEnts)->clientSideEffects).exploderCount != 0) {
     do {
-      MemFile_ReadData(param_1,4,local_res10);
+      MemFile_ReadData(memFile,4,local_res10);
       uVar3 = (int)uVar4 + 1;
       *(undefined4 *)(*(longlong *)&this->field_0x3890 + uVar4 * 4) = local_res10[0];
       uVar4 = (ulonglong)uVar3;
@@ -236,7 +237,7 @@ CgClientSideEffectsSystemSP::Restore
   }
   if ((pMVar1->clientSideEffects).oneshotEffectCount != 0) {
     do {
-      MemFile_ReadData(param_1,4,local_res10);
+      MemFile_ReadData(memFile,4,local_res10);
       *(undefined4 *)(*(longlong *)&this->field_0x3888 + uVar2 * 4) = local_res10[0];
       uVar3 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar3;

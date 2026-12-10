@@ -2,121 +2,121 @@
 
 // 1417EB5E0  AE_Reset1Bit  (universal/arithmeticdecoder.cpp:14)
 
-void __cdecl AE_Reset1Bit(ArithmeticEncoderStats1Bit *param_1)
+void __cdecl AE_Reset1Bit(ArithmeticEncoderStats1Bit *stats)
 
 {
-  if (param_1 == (ArithmeticEncoderStats1Bit *)0x0) {
+  if (stats == (ArithmeticEncoderStats1Bit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",0xf,
                        ASSERT_TYPE_ASSERT,"(stats)","%s");
   }
-  param_1->high = 0xffff;
-  param_1->field2_0x8 = (ArithmeticEncoderStats1Bit_u_8)0x0;
-  param_1->low = 0;
-  param_1->freq[0] = 1;
-  param_1->freq[1] = 1;
-  param_1->cfreq[0] = 2;
-  param_1->cfreq[1] = 1;
-  param_1->cfreq[2] = 0;
-  param_1->readInit = false;
+  stats->high = 0xffff;
+  stats->field2_0x8 = (ArithmeticEncoderStats1Bit_u_8)0x0;
+  stats->low = 0;
+  stats->freq[0] = 1;
+  stats->freq[1] = 1;
+  stats->cfreq[0] = 2;
+  stats->cfreq[1] = 1;
+  stats->cfreq[2] = 0;
+  stats->readInit = false;
   return;
 }
 
 
 // 1417EB680  AE_Reset2Bit  (universal/arithmeticdecoder.cpp:30)
 
-void __cdecl AE_Reset2Bit(ArithmeticEncoderStats2Bit *param_1)
+void __cdecl AE_Reset2Bit(ArithmeticEncoderStats2Bit *stats)
 
 {
-  if (param_1 == (ArithmeticEncoderStats2Bit *)0x0) {
+  if (stats == (ArithmeticEncoderStats2Bit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",0x21
                        ,ASSERT_TYPE_ASSERT,"(stats)","%s");
   }
-  param_1->high = 0xffff;
-  param_1->field2_0x8 = (ArithmeticEncoderStats2Bit_u_8)0x0;
-  param_1->low = 0;
-  param_1->freq[0] = 1;
-  param_1->cfreq[0] = 4;
-  param_1->freq[1] = 1;
-  param_1->cfreq[1] = 3;
-  param_1->freq[2] = 1;
-  param_1->cfreq[2] = 2;
-  param_1->freq[3] = 1;
-  param_1->cfreq[3] = 1;
-  param_1->cfreq[4] = 0;
-  param_1->readInit = false;
+  stats->high = 0xffff;
+  stats->field2_0x8 = (ArithmeticEncoderStats2Bit_u_8)0x0;
+  stats->low = 0;
+  stats->freq[0] = 1;
+  stats->cfreq[0] = 4;
+  stats->freq[1] = 1;
+  stats->cfreq[1] = 3;
+  stats->freq[2] = 1;
+  stats->cfreq[2] = 2;
+  stats->freq[3] = 1;
+  stats->cfreq[3] = 1;
+  stats->cfreq[4] = 0;
+  stats->readInit = false;
   return;
 }
 
 
 // 1417EB740  AE_Reset3Bit  (universal/arithmeticdecoder.cpp:48)
 
-void __cdecl AE_Reset3Bit(ArithmeticEncoderStats3Bit *param_1)
+void __cdecl AE_Reset3Bit(ArithmeticEncoderStats3Bit *stats)
 
 {
-  if (param_1 == (ArithmeticEncoderStats3Bit *)0x0) {
+  if (stats == (ArithmeticEncoderStats3Bit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",0x33
                        ,ASSERT_TYPE_ASSERT,"(stats)","%s");
   }
-  param_1->high = 0xffff;
-  param_1->field2_0x8 = (ArithmeticEncoderStats3Bit_u_8)0x0;
-  param_1->low = 0;
-  param_1->freq[0] = 1;
-  param_1->cfreq[0] = 8;
-  param_1->freq[1] = 1;
-  param_1->cfreq[1] = 7;
-  param_1->freq[2] = 1;
-  param_1->cfreq[2] = 6;
-  param_1->freq[3] = 1;
-  param_1->cfreq[3] = 5;
-  param_1->freq[4] = 1;
-  param_1->cfreq[4] = 4;
-  param_1->freq[5] = 1;
-  param_1->cfreq[5] = 3;
-  param_1->freq[6] = 1;
-  param_1->cfreq[6] = 2;
-  param_1->freq[7] = 1;
-  param_1->cfreq[7] = 1;
-  param_1->cfreq[8] = 0;
-  param_1->readInit = false;
+  stats->high = 0xffff;
+  stats->field2_0x8 = (ArithmeticEncoderStats3Bit_u_8)0x0;
+  stats->low = 0;
+  stats->freq[0] = 1;
+  stats->cfreq[0] = 8;
+  stats->freq[1] = 1;
+  stats->cfreq[1] = 7;
+  stats->freq[2] = 1;
+  stats->cfreq[2] = 6;
+  stats->freq[3] = 1;
+  stats->cfreq[3] = 5;
+  stats->freq[4] = 1;
+  stats->cfreq[4] = 4;
+  stats->freq[5] = 1;
+  stats->cfreq[5] = 3;
+  stats->freq[6] = 1;
+  stats->cfreq[6] = 2;
+  stats->freq[7] = 1;
+  stats->cfreq[7] = 1;
+  stats->cfreq[8] = 0;
+  stats->readInit = false;
   return;
 }
 
 
 // 1417EB840  AE_Reset8Bit  (universal/arithmeticdecoder.cpp:66)
 
-void __cdecl AE_Reset8Bit(ArithmeticEncoderStats8Bit *param_1)
+void __cdecl AE_Reset8Bit(ArithmeticEncoderStats8Bit *stats)
 
 {
   int iVar1;
   int *piVar2;
   int iVar3;
   
-  if (param_1 == (ArithmeticEncoderStats8Bit *)0x0) {
+  if (stats == (ArithmeticEncoderStats8Bit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",0x45
                        ,ASSERT_TYPE_ASSERT,"(stats)","%s");
   }
-  iVar1 = param_1->numSymbols;
-  param_1->low = 0;
+  iVar1 = stats->numSymbols;
+  stats->low = 0;
   iVar3 = 0;
-  param_1->high = 0xffff;
-  param_1->field2_0x8 = (ArithmeticEncoderStats8Bit_u_8)0x0;
+  stats->high = 0xffff;
+  stats->field2_0x8 = (ArithmeticEncoderStats8Bit_u_8)0x0;
   if (0 < iVar1) {
-    piVar2 = param_1->cfreq;
+    piVar2 = stats->cfreq;
     do {
       piVar2[-0x100] = 1;
-      iVar1 = param_1->numSymbols - iVar3;
+      iVar1 = stats->numSymbols - iVar3;
       iVar3 = iVar3 + 1;
       *piVar2 = iVar1;
-      iVar1 = param_1->numSymbols;
+      iVar1 = stats->numSymbols;
       piVar2 = piVar2 + 1;
     } while (iVar3 < iVar1);
   }
-  param_1->cfreq[iVar1] = 0;
-  param_1->readInit = false;
+  stats->cfreq[iVar1] = 0;
+  stats->readInit = false;
   return;
 }
 
@@ -125,68 +125,68 @@ void __cdecl AE_Reset8Bit(ArithmeticEncoderStats8Bit *param_1)
 
 void __cdecl
 ArithmeticDecoder_InitInputBitStream
-          (InputBitStream *param_1,char *param_2,int param_3,
-          _func___cdecl_void_char_ptr_uint_void_ptr *param_4,void *param_5)
+          (InputBitStream *bitStream,char *buffer,int bufferLen,
+          _func___cdecl_void_char_ptr_uint_void_ptr *callback,void *userInfo)
 
 {
   int iVar1;
   
-  if (param_1 == (InputBitStream *)0x0) {
+  if (bitStream == (InputBitStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x149,ASSERT_TYPE_ASSERT,"(bitStream)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x14a,ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3 == 0) {
+  if (bufferLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x14b,ASSERT_TYPE_ASSERT,"(bufferLen)","%s");
   }
-  param_1->userData = param_5;
-  param_1->ReadCallback = param_4;
+  bitStream->userData = userInfo;
+  bitStream->ReadCallback = callback;
   iVar1 = 0;
-  if (param_4 != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
-    iVar1 = param_3;
+  if (callback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
+    iVar1 = bufferLen;
   }
-  param_1->buffer = param_2;
-  param_1->bufferLen = param_3;
-  param_1->bufferTopByte = iVar1;
-  param_1->bufferTopBit = 1;
+  bitStream->buffer = buffer;
+  bitStream->bufferLen = bufferLen;
+  bitStream->bufferTopByte = iVar1;
+  bitStream->bufferTopBit = 1;
   return;
 }
 
 
 // 1417ECAD0  GetBit  (universal/arithmeticdecoder.cpp:343)
 
-uint __cdecl GetBit(InputBitStream *param_1)
+uint __cdecl GetBit(InputBitStream *bitStream)
 
 {
   char cVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar2 = param_1->bufferTopByte;
-  if (uVar2 == param_1->bufferLen) {
-    if (param_1->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
-      (*param_1->ReadCallback)(param_1->buffer,param_1->bufferLen,param_1->userData);
+  uVar2 = bitStream->bufferTopByte;
+  if (uVar2 == bitStream->bufferLen) {
+    if (bitStream->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
+      (*bitStream->ReadCallback)(bitStream->buffer,bitStream->bufferLen,bitStream->userData);
     }
     uVar2 = 0;
-    param_1->bufferTopByte = 0;
-    param_1->bufferTopBit = 1;
+    bitStream->bufferTopByte = 0;
+    bitStream->bufferTopBit = 1;
     uVar3 = 1;
   }
   else {
-    uVar3 = param_1->bufferTopBit;
+    uVar3 = bitStream->bufferTopBit;
   }
-  cVar1 = param_1->buffer[(int)uVar2];
-  param_1->bufferTopBit = uVar3 * 2;
+  cVar1 = bitStream->buffer[(int)uVar2];
+  bitStream->bufferTopBit = uVar3 * 2;
   if (uVar3 * 2 == 0x100) {
-    param_1->bufferTopBit = 1;
-    param_1->bufferTopByte = uVar2 + 1;
+    bitStream->bufferTopBit = 1;
+    bitStream->bufferTopByte = uVar2 + 1;
   }
   return (uint)((uVar3 & (int)cVar1) != 0);
 }
@@ -194,150 +194,150 @@ uint __cdecl GetBit(InputBitStream *param_1)
 
 // 1417EC8B0  BitStream_ReadBit  (universal/arithmeticdecoder.cpp:368)
 
-uint __cdecl BitStream_ReadBit(InputBitStream *param_1)
+uint __cdecl BitStream_ReadBit(InputBitStream *bitStream)
 
 {
   uint uVar1;
   
-  if (param_1 == (InputBitStream *)0x0) {
+  if (bitStream == (InputBitStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x171,ASSERT_TYPE_ASSERT,"(bitStream)","%s");
   }
-  uVar1 = GetBit(param_1);
+  uVar1 = GetBit(bitStream);
   return uVar1;
 }
 
 
 // 1417EC920  BitStream_ReadBits  (universal/arithmeticdecoder.cpp:375)
 
-uint __cdecl BitStream_ReadBits(InputBitStream *param_1,uint param_2)
+uint __cdecl BitStream_ReadBits(InputBitStream *bitStream,uint numBits)
 
 {
   uint uVar1;
   char cVar2;
   uint uVar3;
   uint uVar4;
-  int iVar5;
+  int line;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  char *pcVar8;
+  char *pcVar7;
   
-  if (param_1 == (InputBitStream *)0x0) {
+  if (bitStream == (InputBitStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x178,ASSERT_TYPE_ASSERT,"(bitStream)","%s");
   }
-  if (param_2 == 0) {
-    iVar5 = 0x179;
-    pcVar8 = "(numBits)";
+  if (numBits == 0) {
+    line = 0x179;
+    pcVar7 = "(numBits)";
   }
   else {
-    if (param_2 < 0x21) {
-      uVar6 = 0;
+    if (numBits < 0x21) {
+      uVar5 = 0;
       uVar1 = 1;
-      if (param_2 != 0) {
-        uVar7 = param_1->bufferTopByte;
-        pcVar8 = param_1->buffer;
+      if (numBits != 0) {
+        uVar6 = bitStream->bufferTopByte;
+        pcVar7 = bitStream->buffer;
         do {
-          if (uVar7 == param_1->bufferLen) {
-            if (param_1->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
-              (*param_1->ReadCallback)(pcVar8,param_1->bufferLen,param_1->userData);
-              pcVar8 = param_1->buffer;
+          if (uVar6 == bitStream->bufferLen) {
+            if (bitStream->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
+              (*bitStream->ReadCallback)(pcVar7,bitStream->bufferLen,bitStream->userData);
+              pcVar7 = bitStream->buffer;
             }
-            param_1->bufferTopByte = 0;
-            uVar7 = 0;
-            param_1->bufferTopBit = 1;
+            bitStream->bufferTopByte = 0;
+            uVar6 = 0;
+            bitStream->bufferTopBit = 1;
             uVar4 = 1;
           }
           else {
-            uVar4 = param_1->bufferTopBit;
+            uVar4 = bitStream->bufferTopBit;
           }
-          cVar2 = pcVar8[(int)uVar7];
-          param_1->bufferTopBit = uVar4 * 2;
+          cVar2 = pcVar7[(int)uVar6];
+          bitStream->bufferTopBit = uVar4 * 2;
           if (uVar4 * 2 == 0x100) {
-            uVar7 = uVar7 + 1;
-            param_1->bufferTopBit = 1;
-            param_1->bufferTopByte = uVar7;
+            uVar6 = uVar6 + 1;
+            bitStream->bufferTopBit = 1;
+            bitStream->bufferTopByte = uVar6;
           }
-          uVar3 = uVar1 | uVar6;
+          uVar3 = uVar1 | uVar5;
           if (((int)cVar2 & uVar4) == 0) {
-            uVar3 = uVar6;
+            uVar3 = uVar5;
           }
-          uVar6 = uVar3;
+          uVar5 = uVar3;
           uVar1 = uVar1 * 2;
-          param_2 = param_2 - 1;
-        } while (param_2 != 0);
+          numBits = numBits - 1;
+        } while (numBits != 0);
       }
-      return uVar6;
+      return uVar5;
     }
-    iVar5 = 0x17a;
-    pcVar8 = "(numBits <= 32)";
+    line = 0x17a;
+    pcVar7 = "(numBits <= 32)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",iVar5,
-                     ASSERT_TYPE_ASSERT,pcVar8,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",line,
+                     ASSERT_TYPE_ASSERT,pcVar7,"%s");
 }
 
 
 // 1417ECB70  UpdateAEBits  (universal/arithmeticdecoder.cpp:397)
 
-void __cdecl UpdateAEBits(InputBitStream *param_1,int *param_2,int *param_3,int *param_4)
+void __cdecl UpdateAEBits(InputBitStream *bitStream,int *value,int *low,int *high)
 
 {
   char cVar1;
   uint uVar2;
   uint uVar3;
   
-  if (param_2 == (int *)0x0) {
+  if (value == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x18e,ASSERT_TYPE_ASSERT,"(value)","%s");
   }
-  if (param_3 != (int *)0x0) {
-    if (param_4 == (int *)0x0) {
+  if (low != (int *)0x0) {
+    if (high == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                          400,ASSERT_TYPE_ASSERT,"(high)","%s");
     }
     do {
-      if (0x7fff < *param_4) {
-        if (*param_3 < 0x8000) {
-          if ((*param_3 < 0x4000) || (0xbfff < *param_4)) {
+      if (0x7fff < *high) {
+        if (*low < 0x8000) {
+          if ((*low < 0x4000) || (0xbfff < *high)) {
             return;
           }
-          *param_2 = *param_2 + -0x4000;
-          *param_3 = *param_3 + -0x4000;
-          *param_4 = *param_4 + -0x4000;
+          *value = *value + -0x4000;
+          *low = *low + -0x4000;
+          *high = *high + -0x4000;
         }
         else {
-          *param_2 = *param_2 + -0x8000;
-          *param_3 = *param_3 + -0x8000;
-          *param_4 = *param_4 + -0x8000;
+          *value = *value + -0x8000;
+          *low = *low + -0x8000;
+          *high = *high + -0x8000;
         }
       }
-      *param_3 = *param_3 << 1;
-      *param_4 = *param_4 * 2 + 1;
-      uVar3 = param_1->bufferTopByte;
-      if (uVar3 == param_1->bufferLen) {
-        if (param_1->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
-          (*param_1->ReadCallback)(param_1->buffer,param_1->bufferLen,param_1->userData);
+      *low = *low << 1;
+      *high = *high * 2 + 1;
+      uVar3 = bitStream->bufferTopByte;
+      if (uVar3 == bitStream->bufferLen) {
+        if (bitStream->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
+          (*bitStream->ReadCallback)(bitStream->buffer,bitStream->bufferLen,bitStream->userData);
         }
-        param_1->bufferTopByte = 0;
+        bitStream->bufferTopByte = 0;
         uVar3 = 0;
-        param_1->bufferTopBit = 1;
+        bitStream->bufferTopBit = 1;
         uVar2 = 1;
       }
       else {
-        uVar2 = param_1->bufferTopBit;
+        uVar2 = bitStream->bufferTopBit;
       }
-      cVar1 = param_1->buffer[(int)uVar3];
-      param_1->bufferTopBit = uVar2 * 2;
+      cVar1 = bitStream->buffer[(int)uVar3];
+      bitStream->bufferTopBit = uVar2 * 2;
       if (uVar2 * 2 == 0x100) {
-        param_1->bufferTopBit = 1;
-        param_1->bufferTopByte = uVar3 + 1;
+        bitStream->bufferTopBit = 1;
+        bitStream->bufferTopByte = uVar3 + 1;
       }
-      *param_2 = (uint)((uVar2 & (int)cVar1) != 0) + *param_2 * 2;
+      *value = (uint)((uVar2 & (int)cVar1) != 0) + *value * 2;
     } while( true );
   }
                     /* WARNING: Subroutine does not return */
@@ -348,88 +348,88 @@ void __cdecl UpdateAEBits(InputBitStream *param_1,int *param_2,int *param_3,int 
 
 // 1417EC230  ArithmeticDecoder_ReadBit  (universal/arithmeticdecoder.cpp:484)
 
-uint __cdecl ArithmeticDecoder_ReadBit(InputBitStream *param_1,ArithmeticEncoderStats1Bit *param_2)
+uint __cdecl ArithmeticDecoder_ReadBit(InputBitStream *bitStream,ArithmeticEncoderStats1Bit *stats)
 
 {
-  int *piVar1;
-  char cVar2;
-  int iVar3;
-  uint uVar4;
-  int iVar5;
-  longlong lVar6;
-  uint uVar7;
-  int iVar8;
+  int *high;
+  char cVar1;
+  int iVar2;
+  uint uVar3;
+  int iVar4;
+  longlong lVar5;
+  uint uVar6;
+  int iVar7;
   
-  if (param_1 == (InputBitStream *)0x0) {
+  if (bitStream == (InputBitStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x1e7,ASSERT_TYPE_ASSERT,"(bitStream)","%s");
   }
-  if (param_2 == (ArithmeticEncoderStats1Bit *)0x0) {
+  if (stats == (ArithmeticEncoderStats1Bit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x1e8,ASSERT_TYPE_ASSERT,"(stats)","%s");
   }
-  if (param_2->readInit == false) {
-    iVar3 = 0;
-    lVar6 = 0x10;
+  if (stats->readInit == false) {
+    iVar2 = 0;
+    lVar5 = 0x10;
     do {
-      (param_2->field2_0x8).underflowBits = iVar3 * 2;
-      uVar7 = param_1->bufferTopByte;
-      if (uVar7 == param_1->bufferLen) {
-        if (param_1->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
-          (*param_1->ReadCallback)(param_1->buffer,param_1->bufferLen,param_1->userData);
+      (stats->field2_0x8).underflowBits = iVar2 * 2;
+      uVar6 = bitStream->bufferTopByte;
+      if (uVar6 == bitStream->bufferLen) {
+        if (bitStream->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
+          (*bitStream->ReadCallback)(bitStream->buffer,bitStream->bufferLen,bitStream->userData);
         }
-        param_1->bufferTopByte = 0;
-        param_1->bufferTopBit = 1;
-        uVar4 = 1;
-        uVar7 = 0;
+        bitStream->bufferTopByte = 0;
+        bitStream->bufferTopBit = 1;
+        uVar3 = 1;
+        uVar6 = 0;
       }
       else {
-        uVar4 = param_1->bufferTopBit;
+        uVar3 = bitStream->bufferTopBit;
       }
-      cVar2 = param_1->buffer[(int)uVar7];
-      param_1->bufferTopBit = uVar4 * 2;
-      if (uVar4 * 2 == 0x100) {
-        param_1->bufferTopBit = 1;
-        param_1->bufferTopByte = uVar7 + 1;
+      cVar1 = bitStream->buffer[(int)uVar6];
+      bitStream->bufferTopBit = uVar3 * 2;
+      if (uVar3 * 2 == 0x100) {
+        bitStream->bufferTopBit = 1;
+        bitStream->bufferTopByte = uVar6 + 1;
       }
-      iVar3 = (param_2->field2_0x8).underflowBits + (uint)((uVar4 & (int)cVar2) != 0);
-      (param_2->field2_0x8).underflowBits = iVar3;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
-    param_2->readInit = true;
+      iVar2 = (stats->field2_0x8).underflowBits + (uint)((uVar3 & (int)cVar1) != 0);
+      (stats->field2_0x8).underflowBits = iVar2;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
+    stats->readInit = true;
   }
   else {
-    iVar3 = (param_2->field2_0x8).underflowBits;
+    iVar2 = (stats->field2_0x8).underflowBits;
   }
-  iVar5 = param_2->low;
-  piVar1 = &param_2->high;
-  iVar8 = (*piVar1 - iVar5) + 1;
-  uVar7 = (uint)((((iVar3 - iVar5) + 1) * param_2->cfreq[0] + -1) / iVar8 < param_2->cfreq[1]);
-  *piVar1 = (param_2->cfreq[uVar7] * iVar8) / param_2->cfreq[0] + -1 + iVar5;
-  param_2->low = (param_2->cfreq[(ulonglong)uVar7 + 1] * iVar8) / param_2->cfreq[0] + iVar5;
-  UpdateAEBits(param_1,&(param_2->field2_0x8).underflowBits,&param_2->low,piVar1);
-  if (0x3ffe < param_2->cfreq[0]) {
-    iVar3 = param_2->freq[0] + 1 >> 1;
-    iVar5 = param_2->freq[1] + 1 >> 1;
-    param_2->freq[0] = iVar3;
-    param_2->cfreq[0] = iVar3 + iVar5;
-    param_2->freq[1] = iVar5;
-    param_2->cfreq[1] = iVar5;
-    param_2->cfreq[2] = 0;
+  iVar4 = stats->low;
+  high = &stats->high;
+  iVar7 = (*high - iVar4) + 1;
+  uVar6 = (uint)((((iVar2 - iVar4) + 1) * stats->cfreq[0] + -1) / iVar7 < stats->cfreq[1]);
+  *high = (stats->cfreq[uVar6] * iVar7) / stats->cfreq[0] + -1 + iVar4;
+  stats->low = (stats->cfreq[(ulonglong)uVar6 + 1] * iVar7) / stats->cfreq[0] + iVar4;
+  UpdateAEBits(bitStream,&(stats->field2_0x8).underflowBits,&stats->low,high);
+  if (0x3ffe < stats->cfreq[0]) {
+    iVar2 = stats->freq[0] + 1 >> 1;
+    iVar4 = stats->freq[1] + 1 >> 1;
+    stats->freq[0] = iVar2;
+    stats->cfreq[0] = iVar2 + iVar4;
+    stats->freq[1] = iVar4;
+    stats->cfreq[1] = iVar4;
+    stats->cfreq[2] = 0;
   }
-  param_2->freq[uVar7] = param_2->freq[uVar7] + 1;
-  param_2->cfreq[0] = param_2->cfreq[0] + 1;
-  param_2->cfreq[1] = param_2->cfreq[1] + uVar7;
-  return uVar7;
+  stats->freq[uVar6] = stats->freq[uVar6] + 1;
+  stats->cfreq[0] = stats->cfreq[0] + 1;
+  stats->cfreq[1] = stats->cfreq[1] + uVar6;
+  return uVar6;
 }
 
 
 // 1417EBA90  ArithmeticDecoder_Read2Bits  (universal/arithmeticdecoder.cpp:505)
 
 uint __cdecl
-ArithmeticDecoder_Read2Bits(InputBitStream *param_1,ArithmeticEncoderStats2Bit *param_2)
+ArithmeticDecoder_Read2Bits(InputBitStream *bitStream,ArithmeticEncoderStats2Bit *stats)
 
 {
   char cVar1;
@@ -444,53 +444,52 @@ ArithmeticDecoder_Read2Bits(InputBitStream *param_1,ArithmeticEncoderStats2Bit *
   int iVar11;
   ulonglong uVar4;
   
-  if (param_1 == (InputBitStream *)0x0) {
+  if (bitStream == (InputBitStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x1fc,ASSERT_TYPE_ASSERT,"(bitStream)","%s");
   }
-  if (param_2 != (ArithmeticEncoderStats2Bit *)0x0) {
+  if (stats != (ArithmeticEncoderStats2Bit *)0x0) {
     uVar10 = 0;
     uVar7 = 0;
-    if (param_2->readInit == false) {
+    if (stats->readInit == false) {
       lVar8 = 0x10;
       uVar4 = uVar10;
       do {
-        (param_2->field2_0x8).underflowBits = (int)uVar4 * 2;
-        uVar2 = param_1->bufferTopByte;
-        if (uVar2 == param_1->bufferLen) {
-          if (param_1->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
-            (*param_1->ReadCallback)(param_1->buffer,param_1->bufferLen,param_1->userData);
+        (stats->field2_0x8).underflowBits = (int)uVar4 * 2;
+        uVar2 = bitStream->bufferTopByte;
+        if (uVar2 == bitStream->bufferLen) {
+          if (bitStream->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
+            (*bitStream->ReadCallback)(bitStream->buffer,bitStream->bufferLen,bitStream->userData);
           }
-          param_1->bufferTopByte = 0;
-          param_1->bufferTopBit = 1;
+          bitStream->bufferTopByte = 0;
+          bitStream->bufferTopBit = 1;
           uVar6 = 1;
           uVar2 = uVar7;
         }
         else {
-          uVar6 = param_1->bufferTopBit;
+          uVar6 = bitStream->bufferTopBit;
         }
-        cVar1 = param_1->buffer[(int)uVar2];
-        param_1->bufferTopBit = uVar6 * 2;
+        cVar1 = bitStream->buffer[(int)uVar2];
+        bitStream->bufferTopBit = uVar6 * 2;
         if (uVar6 * 2 == 0x100) {
-          param_1->bufferTopBit = 1;
-          param_1->bufferTopByte = uVar2 + 1;
+          bitStream->bufferTopBit = 1;
+          bitStream->bufferTopByte = uVar2 + 1;
         }
-        uVar2 = (param_2->field2_0x8).underflowBits + (uint)((uVar6 & (int)cVar1) != 0);
+        uVar2 = (stats->field2_0x8).underflowBits + (uint)((uVar6 & (int)cVar1) != 0);
         uVar4 = (ulonglong)uVar2;
-        (param_2->field2_0x8).underflowBits = uVar2;
+        (stats->field2_0x8).underflowBits = uVar2;
         lVar8 = lVar8 + -1;
       } while (lVar8 != 0);
-      param_2->readInit = true;
+      stats->readInit = true;
     }
     else {
-      uVar2 = (param_2->field2_0x8).underflowBits;
+      uVar2 = (stats->field2_0x8).underflowBits;
     }
-    piVar9 = param_2->cfreq;
-    iVar3 = (int)(((uVar2 - param_2->low) + 1) * *piVar9 + -1) /
-            ((param_2->high - param_2->low) + 1);
-    if (iVar3 < param_2->cfreq[1]) {
-      piVar5 = param_2->cfreq + 1;
+    piVar9 = stats->cfreq;
+    iVar3 = (int)(((uVar2 - stats->low) + 1) * *piVar9 + -1) / ((stats->high - stats->low) + 1);
+    if (iVar3 < stats->cfreq[1]) {
+      piVar5 = stats->cfreq + 1;
       uVar4 = uVar10;
       do {
         uVar7 = (int)uVar4 + 1;
@@ -503,31 +502,31 @@ ArithmeticDecoder_Read2Bits(InputBitStream *param_1,ArithmeticEncoderStats2Bit *
                            0xfe,ASSERT_TYPE_ASSERT,"(sym >= 0 && sym < 4)","%s");
       }
     }
-    iVar3 = param_2->low;
+    iVar3 = stats->low;
     lVar8 = (longlong)(int)uVar7;
-    iVar11 = (param_2->high - iVar3) + 1;
-    param_2->high = (param_2->cfreq[lVar8] * iVar11) / *piVar9 + -1 + iVar3;
-    param_2->low = (param_2->cfreq[lVar8 + 1] * iVar11) / *piVar9 + iVar3;
-    UpdateAEBits(param_1,&(param_2->field2_0x8).underflowBits,&param_2->low,&param_2->high);
+    iVar11 = (stats->high - iVar3) + 1;
+    stats->high = (stats->cfreq[lVar8] * iVar11) / *piVar9 + -1 + iVar3;
+    stats->low = (stats->cfreq[lVar8 + 1] * iVar11) / *piVar9 + iVar3;
+    UpdateAEBits(bitStream,&(stats->field2_0x8).underflowBits,&stats->low,&stats->high);
     if (uVar7 < 4) {
       if (*piVar9 == 0x3fff) {
-        param_2->cfreq[4] = 0;
-        iVar11 = param_2->freq[3] + 1 >> 1;
-        param_2->freq[3] = iVar11;
-        param_2->cfreq[3] = iVar11;
-        iVar3 = param_2->freq[2] + 1 >> 1;
-        param_2->freq[2] = iVar3;
+        stats->cfreq[4] = 0;
+        iVar11 = stats->freq[3] + 1 >> 1;
+        stats->freq[3] = iVar11;
+        stats->cfreq[3] = iVar11;
+        iVar3 = stats->freq[2] + 1 >> 1;
+        stats->freq[2] = iVar3;
         iVar11 = iVar11 + iVar3;
-        param_2->cfreq[2] = iVar11;
-        iVar3 = param_2->freq[1] + 1 >> 1;
-        param_2->freq[1] = iVar3;
+        stats->cfreq[2] = iVar11;
+        iVar3 = stats->freq[1] + 1 >> 1;
+        stats->freq[1] = iVar3;
         iVar11 = iVar11 + iVar3;
-        param_2->cfreq[1] = iVar11;
-        iVar3 = param_2->freq[0] + 1 >> 1;
-        param_2->freq[0] = iVar3;
+        stats->cfreq[1] = iVar11;
+        iVar3 = stats->freq[0] + 1 >> 1;
+        stats->freq[0] = iVar3;
         *piVar9 = iVar3 + iVar11;
       }
-      param_2->freq[lVar8] = param_2->freq[lVar8] + 1;
+      stats->freq[lVar8] = stats->freq[lVar8] + 1;
       if (-1 < (int)uVar7) {
         do {
           *piVar9 = *piVar9 + 1;
@@ -550,7 +549,7 @@ ArithmeticDecoder_Read2Bits(InputBitStream *param_1,ArithmeticEncoderStats2Bit *
 // 1417EBE40  ArithmeticDecoder_Read3Bits  (universal/arithmeticdecoder.cpp:526)
 
 uint __cdecl
-ArithmeticDecoder_Read3Bits(InputBitStream *param_1,ArithmeticEncoderStats3Bit *param_2)
+ArithmeticDecoder_Read3Bits(InputBitStream *bitStream,ArithmeticEncoderStats3Bit *stats)
 
 {
   char cVar1;
@@ -565,55 +564,55 @@ ArithmeticDecoder_Read3Bits(InputBitStream *param_1,ArithmeticEncoderStats3Bit *
   int iVar11;
   ulonglong uVar4;
   
-  if (param_1 == (InputBitStream *)0x0) {
+  if (bitStream == (InputBitStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x211,ASSERT_TYPE_ASSERT,"(bitStream)","%s");
   }
-  if (param_2 == (ArithmeticEncoderStats3Bit *)0x0) {
+  if (stats == (ArithmeticEncoderStats3Bit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x212,ASSERT_TYPE_ASSERT,"(stats)","%s");
   }
   uVar10 = 0;
   uVar7 = 0;
-  if (param_2->readInit == false) {
+  if (stats->readInit == false) {
     lVar8 = 0x10;
     uVar4 = uVar10;
     do {
-      (param_2->field2_0x8).underflowBits = (int)uVar4 * 2;
-      uVar2 = param_1->bufferTopByte;
-      if (uVar2 == param_1->bufferLen) {
-        if (param_1->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
-          (*param_1->ReadCallback)(param_1->buffer,param_1->bufferLen,param_1->userData);
+      (stats->field2_0x8).underflowBits = (int)uVar4 * 2;
+      uVar2 = bitStream->bufferTopByte;
+      if (uVar2 == bitStream->bufferLen) {
+        if (bitStream->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
+          (*bitStream->ReadCallback)(bitStream->buffer,bitStream->bufferLen,bitStream->userData);
         }
-        param_1->bufferTopByte = 0;
-        param_1->bufferTopBit = 1;
+        bitStream->bufferTopByte = 0;
+        bitStream->bufferTopBit = 1;
         uVar6 = 1;
         uVar2 = uVar7;
       }
       else {
-        uVar6 = param_1->bufferTopBit;
+        uVar6 = bitStream->bufferTopBit;
       }
-      cVar1 = param_1->buffer[(int)uVar2];
-      param_1->bufferTopBit = uVar6 * 2;
+      cVar1 = bitStream->buffer[(int)uVar2];
+      bitStream->bufferTopBit = uVar6 * 2;
       if (uVar6 * 2 == 0x100) {
-        param_1->bufferTopBit = 1;
-        param_1->bufferTopByte = uVar2 + 1;
+        bitStream->bufferTopBit = 1;
+        bitStream->bufferTopByte = uVar2 + 1;
       }
-      uVar2 = (param_2->field2_0x8).underflowBits + (uint)((uVar6 & (int)cVar1) != 0);
+      uVar2 = (stats->field2_0x8).underflowBits + (uint)((uVar6 & (int)cVar1) != 0);
       uVar4 = (ulonglong)uVar2;
-      (param_2->field2_0x8).underflowBits = uVar2;
+      (stats->field2_0x8).underflowBits = uVar2;
       lVar8 = lVar8 + -1;
     } while (lVar8 != 0);
-    param_2->readInit = true;
+    stats->readInit = true;
   }
   else {
-    uVar2 = (param_2->field2_0x8).underflowBits;
+    uVar2 = (stats->field2_0x8).underflowBits;
   }
-  piVar9 = param_2->cfreq;
-  iVar3 = (int)(((uVar2 - param_2->low) + 1) * *piVar9 + -1) / ((param_2->high - param_2->low) + 1);
-  piVar5 = param_2->cfreq + 1;
+  piVar9 = stats->cfreq;
+  iVar3 = (int)(((uVar2 - stats->low) + 1) * *piVar9 + -1) / ((stats->high - stats->low) + 1);
+  piVar5 = stats->cfreq + 1;
   uVar4 = uVar10;
   if (iVar3 < *piVar5) {
     do {
@@ -627,51 +626,51 @@ ArithmeticDecoder_Read3Bits(InputBitStream *param_1,ArithmeticEncoderStats3Bit *
                          0x110,ASSERT_TYPE_ASSERT,"(sym >= 0 && sym < 8)","%s");
     }
   }
-  iVar3 = param_2->low;
+  iVar3 = stats->low;
   lVar8 = (longlong)(int)uVar7;
-  iVar11 = (param_2->high - iVar3) + 1;
-  param_2->high = (param_2->cfreq[lVar8] * iVar11) / *piVar9 + -1 + iVar3;
-  param_2->low = (param_2->cfreq[lVar8 + 1] * iVar11) / *piVar9 + iVar3;
-  UpdateAEBits(param_1,&(param_2->field2_0x8).underflowBits,&param_2->low,&param_2->high);
+  iVar11 = (stats->high - iVar3) + 1;
+  stats->high = (stats->cfreq[lVar8] * iVar11) / *piVar9 + -1 + iVar3;
+  stats->low = (stats->cfreq[lVar8 + 1] * iVar11) / *piVar9 + iVar3;
+  UpdateAEBits(bitStream,&(stats->field2_0x8).underflowBits,&stats->low,&stats->high);
   if (7 < uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",0x9e
                        ,ASSERT_TYPE_ASSERT,"(sym >= 0 && sym < 8)","%s");
   }
   if (*piVar9 == 0x3fff) {
-    param_2->cfreq[8] = 0;
-    iVar11 = param_2->freq[7] + 1 >> 1;
-    param_2->freq[7] = iVar11;
-    param_2->cfreq[7] = iVar11;
-    iVar3 = param_2->freq[6] + 1 >> 1;
-    param_2->freq[6] = iVar3;
+    stats->cfreq[8] = 0;
+    iVar11 = stats->freq[7] + 1 >> 1;
+    stats->freq[7] = iVar11;
+    stats->cfreq[7] = iVar11;
+    iVar3 = stats->freq[6] + 1 >> 1;
+    stats->freq[6] = iVar3;
     iVar11 = iVar11 + iVar3;
-    param_2->cfreq[6] = iVar11;
-    iVar3 = param_2->freq[5] + 1 >> 1;
-    param_2->freq[5] = iVar3;
+    stats->cfreq[6] = iVar11;
+    iVar3 = stats->freq[5] + 1 >> 1;
+    stats->freq[5] = iVar3;
     iVar11 = iVar11 + iVar3;
-    param_2->cfreq[5] = iVar11;
-    iVar3 = param_2->freq[4] + 1 >> 1;
-    param_2->freq[4] = iVar3;
+    stats->cfreq[5] = iVar11;
+    iVar3 = stats->freq[4] + 1 >> 1;
+    stats->freq[4] = iVar3;
     iVar11 = iVar11 + iVar3;
-    param_2->cfreq[4] = iVar11;
-    iVar3 = param_2->freq[3] + 1 >> 1;
-    param_2->freq[3] = iVar3;
+    stats->cfreq[4] = iVar11;
+    iVar3 = stats->freq[3] + 1 >> 1;
+    stats->freq[3] = iVar3;
     iVar11 = iVar11 + iVar3;
-    param_2->cfreq[3] = iVar11;
-    iVar3 = param_2->freq[2] + 1 >> 1;
-    param_2->freq[2] = iVar3;
+    stats->cfreq[3] = iVar11;
+    iVar3 = stats->freq[2] + 1 >> 1;
+    stats->freq[2] = iVar3;
     iVar11 = iVar11 + iVar3;
-    param_2->cfreq[2] = iVar11;
-    iVar3 = param_2->freq[1] + 1 >> 1;
-    param_2->freq[1] = iVar3;
+    stats->cfreq[2] = iVar11;
+    iVar3 = stats->freq[1] + 1 >> 1;
+    stats->freq[1] = iVar3;
     iVar11 = iVar11 + iVar3;
-    param_2->cfreq[1] = iVar11;
-    iVar3 = param_2->freq[0] + 1 >> 1;
-    param_2->freq[0] = iVar3;
+    stats->cfreq[1] = iVar11;
+    iVar3 = stats->freq[0] + 1 >> 1;
+    stats->freq[0] = iVar3;
     *piVar9 = iVar3 + iVar11;
   }
-  param_2->freq[lVar8] = param_2->freq[lVar8] + 1;
+  stats->freq[lVar8] = stats->freq[lVar8] + 1;
   if (-1 < (int)uVar7) {
     do {
       *piVar9 = *piVar9 + 1;
@@ -685,7 +684,7 @@ ArithmeticDecoder_Read3Bits(InputBitStream *param_1,ArithmeticEncoderStats3Bit *
 
 // 1417EC480  ArithmeticDecoder_ReadByte  (universal/arithmeticdecoder.cpp:547)
 
-uint __cdecl ArithmeticDecoder_ReadByte(InputBitStream *param_1,ArithmeticEncoderStats8Bit *param_2)
+uint __cdecl ArithmeticDecoder_ReadByte(InputBitStream *bitStream,ArithmeticEncoderStats8Bit *stats)
 
 {
   char cVar1;
@@ -701,57 +700,57 @@ uint __cdecl ArithmeticDecoder_ReadByte(InputBitStream *param_1,ArithmeticEncode
   longlong lVar12;
   ulonglong uVar4;
   
-  if (param_1 == (InputBitStream *)0x0) {
+  if (bitStream == (InputBitStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x226,ASSERT_TYPE_ASSERT,"(bitStream)","%s");
   }
-  if (param_2 == (ArithmeticEncoderStats8Bit *)0x0) {
+  if (stats == (ArithmeticEncoderStats8Bit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                        0x227,ASSERT_TYPE_ASSERT,"(stats)","%s");
   }
   uVar10 = 0;
   uVar11 = 0;
-  if (param_2->readInit == false) {
+  if (stats->readInit == false) {
     lVar12 = 0x10;
     uVar4 = uVar10;
     do {
-      (param_2->field2_0x8).underflowBits = (int)uVar4 * 2;
-      uVar2 = param_1->bufferTopByte;
-      if (uVar2 == param_1->bufferLen) {
-        if (param_1->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
-          (*param_1->ReadCallback)(param_1->buffer,param_1->bufferLen,param_1->userData);
+      (stats->field2_0x8).underflowBits = (int)uVar4 * 2;
+      uVar2 = bitStream->bufferTopByte;
+      if (uVar2 == bitStream->bufferLen) {
+        if (bitStream->ReadCallback != (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
+          (*bitStream->ReadCallback)(bitStream->buffer,bitStream->bufferLen,bitStream->userData);
         }
-        param_1->bufferTopByte = 0;
-        param_1->bufferTopBit = 1;
+        bitStream->bufferTopByte = 0;
+        bitStream->bufferTopBit = 1;
         uVar6 = 1;
         uVar2 = uVar11;
       }
       else {
-        uVar6 = param_1->bufferTopBit;
+        uVar6 = bitStream->bufferTopBit;
       }
-      cVar1 = param_1->buffer[(int)uVar2];
-      param_1->bufferTopBit = uVar6 * 2;
+      cVar1 = bitStream->buffer[(int)uVar2];
+      bitStream->bufferTopBit = uVar6 * 2;
       if (uVar6 * 2 == 0x100) {
-        param_1->bufferTopBit = 1;
-        param_1->bufferTopByte = uVar2 + 1;
+        bitStream->bufferTopBit = 1;
+        bitStream->bufferTopByte = uVar2 + 1;
       }
-      uVar2 = (param_2->field2_0x8).underflowBits + (uint)((uVar6 & (int)cVar1) != 0);
+      uVar2 = (stats->field2_0x8).underflowBits + (uint)((uVar6 & (int)cVar1) != 0);
       uVar4 = (ulonglong)uVar2;
-      (param_2->field2_0x8).underflowBits = uVar2;
+      (stats->field2_0x8).underflowBits = uVar2;
       lVar12 = lVar12 + -1;
     } while (lVar12 != 0);
-    param_2->readInit = true;
+    stats->readInit = true;
   }
   else {
-    uVar2 = (param_2->field2_0x8).underflowBits;
+    uVar2 = (stats->field2_0x8).underflowBits;
   }
-  piVar9 = param_2->cfreq;
-  iVar8 = param_2->numSymbols;
-  iVar3 = (int)(((uVar2 - param_2->low) + 1) * *piVar9 + -1) / ((param_2->high - param_2->low) + 1);
+  piVar9 = stats->cfreq;
+  iVar8 = stats->numSymbols;
+  iVar3 = (int)(((uVar2 - stats->low) + 1) * *piVar9 + -1) / ((stats->high - stats->low) + 1);
   if (iVar8 < 8) {
-    piVar5 = param_2->cfreq + 1;
+    piVar5 = stats->cfreq + 1;
     uVar4 = uVar10;
     if (iVar3 < *piVar5) {
       do {
@@ -768,11 +767,11 @@ uint __cdecl ArithmeticDecoder_ReadByte(InputBitStream *param_1,ArithmeticEncode
     if (-1 < iVar8) {
       do {
         uVar11 = iVar7 + (int)uVar4 >> 1;
-        if (iVar3 < param_2->cfreq[(int)uVar11]) {
+        if (iVar3 < stats->cfreq[(int)uVar11]) {
           uVar4 = (ulonglong)(uVar11 + 1);
         }
         else {
-          if (iVar3 <= param_2->cfreq[(int)uVar11]) break;
+          if (iVar3 <= stats->cfreq[(int)uVar11]) break;
           iVar7 = uVar11 - 1;
         }
         uVar11 = (uint)uVar4;
@@ -783,23 +782,23 @@ LAB_1417ec646:
     if ((int)uVar11 < 0) goto LAB_1417ec64f;
   }
   if ((int)uVar11 < iVar8) {
-    if (((int)uVar11 < 0) || (param_2->numSymbols <= (int)uVar11)) {
+    if (((int)uVar11 < 0) || (stats->numSymbols <= (int)uVar11)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\arithmeticdecoder.cpp",
                          0xdc,ASSERT_TYPE_ASSERT,"(sym >= 0 && sym < stats->numSymbols)","%s");
     }
-    iVar8 = param_2->low;
+    iVar8 = stats->low;
     lVar12 = (longlong)(int)uVar11;
-    iVar3 = (param_2->high - iVar8) + 1;
-    param_2->high = (param_2->cfreq[lVar12] * iVar3) / *piVar9 + -1 + iVar8;
-    param_2->low = (param_2->cfreq[lVar12 + 1] * iVar3) / *piVar9 + iVar8;
-    UpdateAEBits(param_1,&(param_2->field2_0x8).underflowBits,&param_2->low,&param_2->high);
-    if ((-1 < (int)uVar11) && ((int)uVar11 < param_2->numSymbols)) {
+    iVar3 = (stats->high - iVar8) + 1;
+    stats->high = (stats->cfreq[lVar12] * iVar3) / *piVar9 + -1 + iVar8;
+    stats->low = (stats->cfreq[lVar12 + 1] * iVar3) / *piVar9 + iVar8;
+    UpdateAEBits(bitStream,&(stats->field2_0x8).underflowBits,&stats->low,&stats->high);
+    if ((-1 < (int)uVar11) && ((int)uVar11 < stats->numSymbols)) {
       if (*piVar9 == 0x3fff) {
-        param_2->cfreq[param_2->numSymbols] = 0;
-        iVar8 = param_2->numSymbols + -1;
+        stats->cfreq[stats->numSymbols] = 0;
+        iVar8 = stats->numSymbols + -1;
         if (-1 < iVar8) {
-          piVar5 = param_2->freq + iVar8;
+          piVar5 = stats->freq + iVar8;
           uVar4 = uVar10;
           do {
             iVar3 = *piVar5 + 1 >> 1;
@@ -812,7 +811,7 @@ LAB_1417ec646:
           } while (-1 < iVar8);
         }
       }
-      param_2->freq[lVar12] = param_2->freq[lVar12] + 1;
+      stats->freq[lVar12] = stats->freq[lVar12] + 1;
       if (-1 < (int)uVar11) {
         do {
           *piVar9 = *piVar9 + 1;

@@ -26,67 +26,67 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_SetLadderMode(pmove_t *param_1,playerState_s *param_2,LadderMode param_3)
+void __cdecl PM_SetLadderMode(pmove_t *pm,playerState_s *ps,LadderMode mode)
 
 {
   float fVar1;
   LadderMode LVar2;
   undefined1 auVar3 [16];
-  uint uVar4;
-  entity_event_t eVar5;
-  BgWeaponMap *pBVar6;
-  int iVar7;
-  undefined1 auVar8 [16];
+  uint eventParm;
+  entity_event_t newEvent;
+  BgWeaponMap *weaponMap;
+  int eventTime;
+  undefined1 auVar4 [16];
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x6d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  LVar2 = (param_2->ladderState).mode;
-  if (LVar2 == param_3) {
+  LVar2 = (ps->ladderState).mode;
+  if (LVar2 == mode) {
     return;
   }
-  if (param_3 == LADDER_MODE_SLIDE) {
-    pBVar6 = param_1->weaponMap;
-    iVar7 = (param_1->cmd).serverTime;
-    uVar4 = PM_GroundSurfaceType(param_1);
-    eVar5 = EV_LADDER_START_SLIDE;
+  if (mode == LADDER_MODE_SLIDE) {
+    weaponMap = pm->weaponMap;
+    eventTime = (pm->cmd).serverTime;
+    eventParm = PM_GroundSurfaceType(pm);
+    newEvent = EV_LADDER_START_SLIDE;
   }
   else {
-    if ((LVar2 != LADDER_MODE_SLIDE) || (param_3 == LADDER_MODE_INVALID)) goto LAB_1402c64bf;
-    pBVar6 = param_1->weaponMap;
-    iVar7 = (param_1->cmd).serverTime;
-    uVar4 = PM_GroundSurfaceType(param_1);
-    eVar5 = EV_LADDER_STOP_SLIDE;
+    if ((LVar2 != LADDER_MODE_SLIDE) || (mode == LADDER_MODE_INVALID)) goto LAB_1402c64bf;
+    weaponMap = pm->weaponMap;
+    eventTime = (pm->cmd).serverTime;
+    eventParm = PM_GroundSurfaceType(pm);
+    newEvent = EV_LADDER_STOP_SLIDE;
   }
-  BG_AddPredictableEventToPlayerstate(eVar5,uVar4,iVar7,pBVar6,param_2);
+  BG_AddPredictableEventToPlayerstate(newEvent,eventParm,eventTime,weaponMap,ps);
 LAB_1402c64bf:
-  (param_2->ladderState).modeStartTime = (param_1->cmd).serverTime;
-  (param_2->ladderState).mode = param_3;
-  fVar1 = (param_2->viewangles).v[0];
-  (param_2->ladderState).startViewAngles.v[0] = fVar1;
-  (param_2->ladderState).startViewAngles.v[1] = (param_2->viewangles).v[1];
-  auVar8._0_12_ = ZEXT812(0);
-  auVar8._12_4_ = 0;
-  auVar3 = vroundss_avx(auVar8,ZEXT416((uint)(fVar1 * 182.04445 + 0.5)),1);
+  (ps->ladderState).modeStartTime = (pm->cmd).serverTime;
+  (ps->ladderState).mode = mode;
+  fVar1 = (ps->viewangles).v[0];
+  (ps->ladderState).startViewAngles.v[0] = fVar1;
+  (ps->ladderState).startViewAngles.v[1] = (ps->viewangles).v[1];
+  auVar4._0_12_ = ZEXT812(0);
+  auVar4._12_4_ = 0;
+  auVar3 = vroundss_avx(auVar4,ZEXT416((uint)(fVar1 * 182.04445 + 0.5)),1);
   auVar3 = vcvtdq2ps_avx(ZEXT416((int)auVar3._0_4_ & 0xffff));
   fVar1 = auVar3._0_4_ * 1.5258789e-05;
-  auVar3 = vroundss_avx(auVar8,ZEXT416((uint)(fVar1 + 0.5)),1);
-  (param_2->ladderState).startViewAngles.v[0] = (fVar1 - auVar3._0_4_) * 360.0;
-  auVar3 = vroundss_avx(auVar8,ZEXT416((uint)((param_2->ladderState).startViewAngles.v[1] *
-                                              182.04445 + 0.5)),1);
+  auVar3 = vroundss_avx(auVar4,ZEXT416((uint)(fVar1 + 0.5)),1);
+  (ps->ladderState).startViewAngles.v[0] = (fVar1 - auVar3._0_4_) * 360.0;
+  auVar3 = vroundss_avx(auVar4,ZEXT416((uint)((ps->ladderState).startViewAngles.v[1] * 182.04445 +
+                                             0.5)),1);
   auVar3 = vcvtdq2ps_avx(ZEXT416((int)auVar3._0_4_ & 0xffff));
   fVar1 = auVar3._0_4_ * 1.5258789e-05;
-  auVar3 = vroundss_avx(auVar8,ZEXT416((uint)(fVar1 + 0.5)),1);
-  (param_2->ladderState).startViewAngles.v[1] = (fVar1 - auVar3._0_4_) * 360.0;
-  if (param_3 == LADDER_MODE_INVALID) {
-    PM_ClearLadderFlag(param_1->weaponMap,param_2);
+  auVar3 = vroundss_avx(auVar4,ZEXT416((uint)(fVar1 + 0.5)),1);
+  (ps->ladderState).startViewAngles.v[1] = (fVar1 - auVar3._0_4_) * 360.0;
+  if (mode == LADDER_MODE_INVALID) {
+    PM_ClearLadderFlag(pm->weaponMap,ps);
   }
   return;
 }
@@ -128,49 +128,50 @@ bool __cdecl PM_UseLegacyMouseLadderMove(void)
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 
 bool __cdecl
-BG_GetLadderInfo(vec3_t *param_1,BgHandler *param_2,LadderInfo *param_3,vec3_t *param_4,bool param_5
-                ,uint *param_6,uint *param_7)
+BG_GetLadderInfo(vec3_t *origin,BgHandler *handler,LadderInfo *outLadderInfo,
+                vec3_t *outToCenterTarget,bool printWarning,uint *edgeLadderQueryHint,
+                uint *edgeWidthQueryHint)
 
 {
   LadderInfo *pLVar1;
   LadderInfo *pLVar2;
   undefined4 uVar3;
   ulong64 uVar4;
-  undefined8 uVar5;
-  char cVar6;
-  bool bVar7;
-  ulonglong uVar8;
-  uint uVar9;
-  vec3_t *pvVar11;
-  EdgeId *pEVar12;
-  undefined4 uVar13;
-  undefined4 uVar14;
-  undefined1 auVar15 [16];
-  float fVar16;
+  undefined8 handler_00;
+  char cVar5;
+  bool bVar6;
+  ulonglong uVar7;
+  uint uVar8;
+  vec3_t *midpoint;
+  EdgeId *pEVar10;
+  undefined4 uVar11;
+  undefined4 uVar12;
+  undefined1 auVar13 [16];
+  float fVar14;
+  float fVar15;
+  undefined4 uVar16;
   float fVar17;
-  undefined4 uVar18;
-  float fVar19;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
-  undefined4 uVar22;
-  float fVar23;
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [64];
+  undefined4 uVar20;
+  float fVar21;
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
   undefined8 unaff_XMM8_Qa;
   undefined8 unaff_XMM8_Qb;
   undefined8 unaff_XMM9_Qa;
   undefined8 unaff_XMM9_Qb;
-  uint uVar24;
+  uint uVar22;
   undefined8 unaff_XMM10_Qa;
   undefined8 unaff_XMM10_Qb;
   undefined8 unaff_XMM11_Qa;
   undefined8 unaff_XMM11_Qb;
-  undefined1 auVar25 [64];
+  undefined1 auVar23 [64];
   undefined8 unaff_XMM12_Qa;
   undefined8 unaff_XMM12_Qb;
-  undefined1 auVar26 [64];
+  undefined1 auVar24 [64];
   undefined8 unaff_XMM13_Qa;
   undefined8 unaff_XMM13_Qb;
   undefined1 auStackY_3d8 [32];
@@ -218,67 +219,70 @@ BG_GetLadderInfo(vec3_t *param_1,BgHandler *param_2,LadderInfo *param_3,vec3_t *
   undefined8 uStack_60;
   undefined8 local_58;
   undefined8 uStack_50;
-  ulonglong uVar10;
+  ulonglong uVar9;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_3d8;
-  local_380 = param_7;
-  local_388 = param_1;
-  _local_348 = param_2;
-  if (param_2 == (BgHandler *)0x0) {
+  local_380 = edgeWidthQueryHint;
+  local_388 = origin;
+  _local_348 = handler;
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0xa9,
                        ASSERT_TYPE_ASSERT,"(handler)","%s");
   }
-  if (param_3 == (LadderInfo *)0x0) {
+  if (outLadderInfo == (LadderInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0xaa,
                        ASSERT_TYPE_ASSERT,"(outLadderInfo)","%s");
   }
-  if (param_6 == (uint *)0x0) {
+  if (edgeLadderQueryHint == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(edgeLadderQueryHint)","%s");
   }
-  if (param_7 == (uint *)0x0) {
+  if (edgeWidthQueryHint == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"(edgeWidthQueryHint)","%s");
   }
-  cVar6 = (**(code **)((longlong)*param_2 + 0x50))(param_2);
-  uVar8 = 0;
+  cVar5 = (**(code **)((longlong)*handler + 0x50))(handler);
+  uVar7 = 0;
   local_390 = 0;
-  EdgeOctreeQuerySphere::EdgeOctreeQuerySphere(&local_338,param_1,LADDER_LINE_QUERY_DISTANCE);
-  local_378.m_hint = *param_6;
+  EdgeOctreeQuerySphere::EdgeOctreeQuerySphere(&local_338,origin,LADDER_LINE_QUERY_DISTANCE);
+  local_378.m_hint = *edgeLadderQueryHint;
   local_378.m_queryShape = &local_338;
   local_378.m_bucket = LADDER_CENTERLINE;
-  local_378.m_flags = (uint)(cVar6 != '\0');
+  local_378.m_flags = (uint)(cVar5 != '\0');
   EdgeOctreeQuery<EdgeOctreeQuerySphere>::Execute
-            (&local_378,param_2,local_198,local_118,(float *)0x0,0x10,&local_390,param_6);
-  *(undefined8 *)((longlong)&param_3->axis + 0x18) = 0;
-  pLVar1 = (LadderInfo *)((longlong)&param_3->axis + 0x18);
-  *(undefined4 *)((longlong)&param_3->axis + 0x20) = 0x3f800000;
-  *(undefined8 *)&param_3->bottom = 0;
-  (param_3->bottom).v[2] = 0.0;
-  *(undefined8 *)&param_3->top = 0;
-  (param_3->top).v[2] = 0.0;
-  param_3->rungDistance = 12.0;
+            (&local_378,handler,local_198,local_118,(float *)0x0,0x10,&local_390,edgeLadderQueryHint
+            );
+  *(undefined8 *)((longlong)&outLadderInfo->axis + 0x18) = 0;
+  pLVar1 = (LadderInfo *)((longlong)&outLadderInfo->axis + 0x18);
+  *(undefined4 *)((longlong)&outLadderInfo->axis + 0x20) = 0x3f800000;
+  *(undefined8 *)&outLadderInfo->bottom = 0;
+  (outLadderInfo->bottom).v[2] = 0.0;
+  *(undefined8 *)&outLadderInfo->top = 0;
+  (outLadderInfo->top).v[2] = 0.0;
+  outLadderInfo->rungDistance = 12.0;
   EdgeId::Clear(&local_398);
-  uVar5 = _local_348;
+  handler_00 = _local_348;
   if (local_390 == 0) {
-    if (param_5) {
+    if (printWarning) {
       Com_PrintWarning(0x22,
                        "WARNING: player using ladder that has no line tagging, have level design use line tagging. See mp_firingrange.\n"
                       );
     }
-    if (param_4 != (vec3_t *)0x0) {
-      *(undefined8 *)param_4 = 0;
-      param_4->v[2] = 0.0;
+    if (outToCenterTarget != (vec3_t *)0x0) {
+      *(undefined8 *)outToCenterTarget = 0;
+      outToCenterTarget->v[2] = 0.0;
     }
-    AnglesToAxis(local_388,&param_3->axis);
-    *(uint *)&param_3->axis = *(uint *)&param_3->axis ^ 0x80000000;
-    *(uint *)((longlong)&param_3->axis + 4) = *(uint *)((longlong)&param_3->axis + 4) ^ 0x80000000;
-    *(uint *)((longlong)&param_3->axis + 8) = *(uint *)((longlong)&param_3->axis + 8) ^ 0x80000000;
-    bVar7 = false;
+    AnglesToAxis(local_388,&outLadderInfo->axis);
+    *(uint *)&outLadderInfo->axis = *(uint *)&outLadderInfo->axis ^ 0x80000000;
+    *(uint *)((longlong)&outLadderInfo->axis + 4) =
+         *(uint *)((longlong)&outLadderInfo->axis + 4) ^ 0x80000000;
+    *(uint *)((longlong)&outLadderInfo->axis + 8) =
+         *(uint *)((longlong)&outLadderInfo->axis + 8) ^ 0x80000000;
+    bVar6 = false;
   }
   else {
     local_58 = unaff_XMM6_Qa;
@@ -297,206 +301,208 @@ BG_GetLadderInfo(vec3_t *param_1,BgHandler *param_2,LadderInfo *param_3,vec3_t *
     uStack_b0 = unaff_XMM12_Qb;
     local_c8 = unaff_XMM13_Qa;
     uStack_c0 = unaff_XMM13_Qb;
-    auVar26 = ZEXT464(0x80000000);
-    uVar24 = 0x80000000;
-    auVar25 = ZEXT464(0x3f800000);
+    auVar24 = ZEXT464(0x80000000);
+    uVar22 = 0x80000000;
+    auVar23 = ZEXT464(0x3f800000);
     local_398 = local_198[0];
     if ((1 < local_390) && (local_390 != 0)) {
-      pEVar12 = local_198;
-      uVar10 = uVar8;
+      pEVar10 = local_198;
+      uVar9 = uVar7;
       do {
-        local_398 = *pEVar12;
-        Edge_GetLineSegment((BgHandler *)uVar5,local_398,(vec3_t (*) [2])&local_1c8);
-        fVar16 = local_1c8.v[2] - local_1b4;
-        auVar15 = ZEXT416((uint)SQRT((local_1c8.v[1] - local_1b8) * (local_1c8.v[1] - local_1b8) +
+        local_398 = *pEVar10;
+        Edge_GetLineSegment((BgHandler *)handler_00,local_398,(vec3_t (*) [2])&local_1c8);
+        fVar14 = local_1c8.v[2] - local_1b4;
+        auVar13 = ZEXT416((uint)SQRT((local_1c8.v[1] - local_1b8) * (local_1c8.v[1] - local_1b8) +
                                      (local_1c8.v[0] - local_1bc) * (local_1c8.v[0] - local_1bc) +
-                                     fVar16 * fVar16));
-        auVar20 = vcmpss_avx(auVar15,auVar26._0_16_,2);
-        auVar20 = vblendvps_avx(auVar15,auVar25._0_16_,auVar20);
-        fVar16 = fVar16 / auVar20._0_4_;
-        param_2 = (BgHandler *)_local_348;
-        if ((LADDER_ALIGNMENT_THRESHOLD < fVar16) ||
-           (fVar16 < (float)((uint)LADDER_ALIGNMENT_THRESHOLD ^ uVar24))) break;
-        uVar9 = (int)uVar10 + 1;
-        uVar10 = (ulonglong)uVar9;
-        pEVar12 = pEVar12 + 1;
-      } while ((ulonglong)(longlong)(int)uVar9 < local_390);
+                                     fVar14 * fVar14));
+        auVar18 = vcmpss_avx(auVar13,auVar24._0_16_,2);
+        auVar18 = vblendvps_avx(auVar13,auVar23._0_16_,auVar18);
+        fVar14 = fVar14 / auVar18._0_4_;
+        handler = (BgHandler *)_local_348;
+        if ((LADDER_ALIGNMENT_THRESHOLD < fVar14) ||
+           (fVar14 < (float)((uint)LADDER_ALIGNMENT_THRESHOLD ^ uVar22))) break;
+        uVar8 = (int)uVar9 + 1;
+        uVar9 = (ulonglong)uVar8;
+        pEVar10 = pEVar10 + 1;
+      } while ((ulonglong)(longlong)(int)uVar8 < local_390);
     }
-    pvVar11 = &param_3->top;
-    Edge_GetLineSegment(param_2,local_398,(vec3_t (*) [2])&local_1f8);
-    Edge_CalculateNormals(param_2,local_398,&local_1e0,&local_1d4);
-    fVar16 = local_1e0.v[0] + local_1d4.v[0];
-    fVar23 = local_1d4.v[1] + local_1e0.v[1];
-    fVar19 = local_1d4.v[2] + local_1e0.v[2];
-    auVar15 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar16 * fVar16 + fVar19 * fVar19));
-    auVar20 = vcmpss_avx(auVar15,auVar26._0_16_,2);
-    auVar20 = vblendvps_avx(auVar15,auVar25._0_16_,auVar20);
-    fVar17 = auVar25._0_4_ / auVar20._0_4_;
-    *(float *)&param_3->axis = fVar17 * fVar16;
-    *(float *)((longlong)&param_3->axis + 8) = fVar17 * fVar19;
-    *(float *)((longlong)&param_3->axis + 4) = fVar17 * fVar23;
-    fVar16 = local_1e8 - local_1f8.v[1];
-    *(float *)((longlong)&param_3->axis + 0x1c) = fVar16;
-    fVar23 = local_1e4 - local_1f8.v[2];
-    *(float *)((longlong)&param_3->axis + 0x20) = fVar23;
-    fVar19 = local_1ec - local_1f8.v[0];
-    auVar15 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar16 * fVar16 + fVar23 * fVar23));
-    auVar20 = vcmpss_avx(auVar15,auVar26._0_16_,2);
-    auVar20 = vblendvps_avx(auVar15,auVar25._0_16_,auVar20);
-    fVar16 = auVar25._0_4_ / auVar20._0_4_;
-    *(float *)&pLVar1->axis = fVar19 * fVar16;
-    *(float *)((longlong)&param_3->axis + 0x1c) =
-         fVar16 * *(float *)((longlong)&param_3->axis + 0x1c);
-    fVar16 = fVar16 * *(float *)((longlong)&param_3->axis + 0x20);
-    *(float *)((longlong)&param_3->axis + 0x20) = fVar16;
-    uVar18 = local_1f8.v[2];
-    uVar14 = local_1ec;
-    uVar13 = local_1e8;
+    midpoint = &outLadderInfo->top;
+    Edge_GetLineSegment(handler,local_398,(vec3_t (*) [2])&local_1f8);
+    Edge_CalculateNormals(handler,local_398,&local_1e0,&local_1d4);
+    fVar14 = local_1e0.v[0] + local_1d4.v[0];
+    fVar21 = local_1d4.v[1] + local_1e0.v[1];
+    fVar17 = local_1d4.v[2] + local_1e0.v[2];
+    auVar13 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar14 * fVar14 + fVar17 * fVar17));
+    auVar18 = vcmpss_avx(auVar13,auVar24._0_16_,2);
+    auVar18 = vblendvps_avx(auVar13,auVar23._0_16_,auVar18);
+    fVar15 = auVar23._0_4_ / auVar18._0_4_;
+    *(float *)&outLadderInfo->axis = fVar15 * fVar14;
+    *(float *)((longlong)&outLadderInfo->axis + 8) = fVar15 * fVar17;
+    *(float *)((longlong)&outLadderInfo->axis + 4) = fVar15 * fVar21;
+    fVar14 = local_1e8 - local_1f8.v[1];
+    *(float *)((longlong)&outLadderInfo->axis + 0x1c) = fVar14;
+    fVar21 = local_1e4 - local_1f8.v[2];
+    *(float *)((longlong)&outLadderInfo->axis + 0x20) = fVar21;
+    fVar17 = local_1ec - local_1f8.v[0];
+    auVar13 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar14 * fVar14 + fVar21 * fVar21));
+    auVar18 = vcmpss_avx(auVar13,auVar24._0_16_,2);
+    auVar18 = vblendvps_avx(auVar13,auVar23._0_16_,auVar18);
+    fVar14 = auVar23._0_4_ / auVar18._0_4_;
+    *(float *)&pLVar1->axis = fVar17 * fVar14;
+    *(float *)((longlong)&outLadderInfo->axis + 0x1c) =
+         fVar14 * *(float *)((longlong)&outLadderInfo->axis + 0x1c);
+    fVar14 = fVar14 * *(float *)((longlong)&outLadderInfo->axis + 0x20);
+    *(float *)((longlong)&outLadderInfo->axis + 0x20) = fVar14;
+    uVar16 = local_1f8.v[2];
+    uVar12 = local_1ec;
+    uVar11 = local_1e8;
     uVar3 = local_1f8.v[1];
-    uVar22 = local_1f8.v[0];
-    if (fVar16 < 0.0) {
-      *(uint *)&pLVar1->axis = *(uint *)&pLVar1->axis ^ uVar24;
-      *(uint *)((longlong)&param_3->axis + 0x1c) =
-           *(uint *)((longlong)&param_3->axis + 0x1c) ^ uVar24;
-      *(uint *)((longlong)&param_3->axis + 0x20) =
-           *(uint *)((longlong)&param_3->axis + 0x20) ^ uVar24;
-      uVar18 = local_1e4;
-      uVar14 = local_1f8.v[0];
-      uVar13 = local_1f8.v[1];
+    uVar20 = local_1f8.v[0];
+    if (fVar14 < 0.0) {
+      *(uint *)&pLVar1->axis = *(uint *)&pLVar1->axis ^ uVar22;
+      *(uint *)((longlong)&outLadderInfo->axis + 0x1c) =
+           *(uint *)((longlong)&outLadderInfo->axis + 0x1c) ^ uVar22;
+      *(uint *)((longlong)&outLadderInfo->axis + 0x20) =
+           *(uint *)((longlong)&outLadderInfo->axis + 0x20) ^ uVar22;
+      uVar16 = local_1e4;
+      uVar12 = local_1f8.v[0];
+      uVar11 = local_1f8.v[1];
       local_1e4 = local_1f8.v[2];
       uVar3 = local_1e8;
-      uVar22 = local_1ec;
+      uVar20 = local_1ec;
     }
-    (param_3->bottom).v[0] = (float)uVar22;
-    (param_3->bottom).v[1] = (float)uVar3;
-    (param_3->bottom).v[2] = (float)uVar18;
-    pvVar11->v[0] = (float)uVar14;
-    (param_3->top).v[1] = (float)uVar13;
-    (param_3->top).v[2] = local_1e4;
-    fVar16 = (param_3->top).v[2] - (param_3->bottom).v[2];
-    fVar23 = pvVar11->v[0] - (param_3->bottom).v[0];
-    fVar19 = (param_3->top).v[1] - (param_3->bottom).v[1];
-    if (LADDER_ALIGNMENT_THRESHOLD < fVar16) {
-      fVar17 = 12.0;
-      fVar23 = SQRT(fVar23 * fVar23 + fVar19 * fVar19 + fVar16 * fVar16);
-      fVar16 = fmodf(fVar23,12.0);
-      if (1.1920929e-07 <= fVar16) {
-        auVar20._0_12_ = ZEXT812(0);
-        auVar20._12_4_ = 0;
-        if (6.0 <= fVar16) {
-          auVar20 = vroundss_avx(auVar20,ZEXT416((uint)(fVar23 * 0.083333336)),2);
+    (outLadderInfo->bottom).v[0] = (float)uVar20;
+    (outLadderInfo->bottom).v[1] = (float)uVar3;
+    (outLadderInfo->bottom).v[2] = (float)uVar16;
+    midpoint->v[0] = (float)uVar12;
+    (outLadderInfo->top).v[1] = (float)uVar11;
+    (outLadderInfo->top).v[2] = local_1e4;
+    fVar14 = (outLadderInfo->top).v[2] - (outLadderInfo->bottom).v[2];
+    fVar21 = midpoint->v[0] - (outLadderInfo->bottom).v[0];
+    fVar17 = (outLadderInfo->top).v[1] - (outLadderInfo->bottom).v[1];
+    if (LADDER_ALIGNMENT_THRESHOLD < fVar14) {
+      fVar15 = 12.0;
+      fVar21 = SQRT(fVar21 * fVar21 + fVar17 * fVar17 + fVar14 * fVar14);
+      fVar14 = fmodf(fVar21,12.0);
+      if (1.1920929e-07 <= fVar14) {
+        auVar18._0_12_ = ZEXT812(0);
+        auVar18._12_4_ = 0;
+        if (6.0 <= fVar14) {
+          auVar18 = vroundss_avx(auVar18,ZEXT416((uint)(fVar21 * 0.083333336)),2);
         }
         else {
-          auVar20 = vroundss_avx(auVar20,ZEXT416((uint)(fVar23 * 0.083333336)),1);
+          auVar18 = vroundss_avx(auVar18,ZEXT416((uint)(fVar21 * 0.083333336)),1);
         }
-        auVar21 = ZEXT1664(auVar20);
-        fVar23 = auVar20._0_4_;
-        if (((auVar25._0_4_ < fVar16) || (fVar16 < 11.0)) && (param_5)) {
+        auVar19 = ZEXT1664(auVar18);
+        fVar21 = auVar18._0_4_;
+        if (((auVar23._0_4_ < fVar14) || (fVar14 < 11.0)) && (printWarning)) {
           Com_PrintWarning(0x22,
                            "WARNING: player is using a ladder %0.2f %0.2f %0.2f with segment length (%0.2f) that is not a multiple of %0.2f.  Dynamically resizing the ladder. \n"
                           );
-          fVar23 = auVar21._0_4_;
+          fVar21 = auVar19._0_4_;
         }
-        fVar23 = fVar23 * fVar17;
-        pvVar11->v[0] = fVar23 * *(float *)&pLVar1->axis + (param_3->bottom).v[0];
-        (param_3->top).v[1] =
-             fVar23 * *(float *)((longlong)&param_3->axis + 0x1c) + (param_3->bottom).v[1];
-        (param_3->top).v[2] =
-             fVar23 * *(float *)((longlong)&param_3->axis + 0x20) + (param_3->bottom).v[2];
+        fVar21 = fVar21 * fVar15;
+        midpoint->v[0] = fVar21 * *(float *)&pLVar1->axis + (outLadderInfo->bottom).v[0];
+        (outLadderInfo->top).v[1] =
+             fVar21 * *(float *)((longlong)&outLadderInfo->axis + 0x1c) +
+             (outLadderInfo->bottom).v[1];
+        (outLadderInfo->top).v[2] =
+             fVar21 * *(float *)((longlong)&outLadderInfo->axis + 0x20) +
+             (outLadderInfo->bottom).v[2];
       }
-      if (param_4 != (vec3_t *)0x0) {
+      if (outToCenterTarget != (vec3_t *)0x0) {
         local_340 = local_388->v[2] - local_1f8.v[2];
         fStack_344 = local_388->v[1] - local_1f8.v[1];
         local_348 = local_388->v[0] - local_1f8.v[0];
-        ProjectPointOnPlane((vec3_t *)&local_348,(vec3_t *)param_3,(vec3_t *)&local_348);
-        fVar16 = *(float *)((longlong)&param_3->axis + 0x1c);
-        fVar23 = *(float *)((longlong)&param_3->axis + 0x20);
-        fVar19 = *(float *)&pLVar1->axis * local_348 + fVar16 * fStack_344 +
-                 fVar23 * (float)local_340;
-        param_4->v[0] = fVar19 * *(float *)&pLVar1->axis - local_348;
-        param_4->v[2] = fVar19 * fVar23 - (float)local_340;
-        param_4->v[1] = fVar19 * fVar16 - fStack_344;
+        ProjectPointOnPlane((vec3_t *)&local_348,(vec3_t *)outLadderInfo,(vec3_t *)&local_348);
+        fVar14 = *(float *)((longlong)&outLadderInfo->axis + 0x1c);
+        fVar21 = *(float *)((longlong)&outLadderInfo->axis + 0x20);
+        fVar17 = *(float *)&pLVar1->axis * local_348 + fVar14 * fStack_344 +
+                 fVar21 * (float)local_340;
+        outToCenterTarget->v[0] = fVar17 * *(float *)&pLVar1->axis - local_348;
+        outToCenterTarget->v[2] = fVar17 * fVar21 - (float)local_340;
+        outToCenterTarget->v[1] = fVar17 * fVar14 - fStack_344;
       }
-      pLVar2 = (LadderInfo *)((longlong)&param_3->axis + 0xc);
+      pLVar2 = (LadderInfo *)((longlong)&outLadderInfo->axis + 0xc);
       if (pLVar1 == pLVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x683,
                            ASSERT_TYPE_ASSERT,"( &v0 != &cross )","%s");
       }
-      if (param_3 == pLVar2) {
+      if (outLadderInfo == pLVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x684,
                            ASSERT_TYPE_ASSERT,"( &v1 != &cross )","%s");
       }
-      fVar16 = *(float *)((longlong)&param_3->axis + 0x1c) *
-               *(float *)((longlong)&param_3->axis + 8) -
-               *(float *)((longlong)&param_3->axis + 4) *
-               *(float *)((longlong)&param_3->axis + 0x20);
-      *(float *)&pLVar2->axis = fVar16;
-      fVar23 = *(float *)&param_3->axis * *(float *)((longlong)&param_3->axis + 0x20) -
-               *(float *)&pLVar1->axis * *(float *)((longlong)&param_3->axis + 8);
-      *(float *)((longlong)&param_3->axis + 0x10) = fVar23;
-      fVar19 = *(float *)((longlong)&param_3->axis + 4) * *(float *)&pLVar1->axis -
-               *(float *)&param_3->axis * *(float *)((longlong)&param_3->axis + 0x1c);
-      *(float *)((longlong)&param_3->axis + 0x14) = fVar19;
-      auVar15 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar16 * fVar16 + fVar19 * fVar19));
-      auVar20 = vcmpss_avx(auVar15,auVar26._0_16_,2);
-      auVar20 = vblendvps_avx(auVar15,auVar25._0_16_,auVar20);
-      fVar23 = auVar25._0_4_ / auVar20._0_4_;
-      *(float *)&pLVar2->axis = fVar23 * fVar16;
-      *(float *)((longlong)&param_3->axis + 0x10) =
-           fVar23 * *(float *)((longlong)&param_3->axis + 0x10);
-      *(float *)((longlong)&param_3->axis + 0x14) =
-           fVar23 * *(float *)((longlong)&param_3->axis + 0x14);
-      param_3->width = 15.2496;
-      EdgeOctreeQuerySphere::EdgeOctreeQuerySphere(&local_298,pvVar11,LADDER_WIDTH_QUERY_DISTANCE);
+      fVar14 = *(float *)((longlong)&outLadderInfo->axis + 0x1c) *
+               *(float *)((longlong)&outLadderInfo->axis + 8) -
+               *(float *)((longlong)&outLadderInfo->axis + 4) *
+               *(float *)((longlong)&outLadderInfo->axis + 0x20);
+      *(float *)&pLVar2->axis = fVar14;
+      fVar21 = *(float *)&outLadderInfo->axis * *(float *)((longlong)&outLadderInfo->axis + 0x20) -
+               *(float *)&pLVar1->axis * *(float *)((longlong)&outLadderInfo->axis + 8);
+      *(float *)((longlong)&outLadderInfo->axis + 0x10) = fVar21;
+      fVar17 = *(float *)((longlong)&outLadderInfo->axis + 4) * *(float *)&pLVar1->axis -
+               *(float *)&outLadderInfo->axis * *(float *)((longlong)&outLadderInfo->axis + 0x1c);
+      *(float *)((longlong)&outLadderInfo->axis + 0x14) = fVar17;
+      auVar13 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar14 * fVar14 + fVar17 * fVar17));
+      auVar18 = vcmpss_avx(auVar13,auVar24._0_16_,2);
+      auVar18 = vblendvps_avx(auVar13,auVar23._0_16_,auVar18);
+      fVar21 = auVar23._0_4_ / auVar18._0_4_;
+      *(float *)&pLVar2->axis = fVar21 * fVar14;
+      *(float *)((longlong)&outLadderInfo->axis + 0x10) =
+           fVar21 * *(float *)((longlong)&outLadderInfo->axis + 0x10);
+      *(float *)((longlong)&outLadderInfo->axis + 0x14) =
+           fVar21 * *(float *)((longlong)&outLadderInfo->axis + 0x14);
+      outLadderInfo->width = 15.2496;
+      EdgeOctreeQuerySphere::EdgeOctreeQuerySphere(&local_298,midpoint,LADDER_WIDTH_QUERY_DISTANCE);
       local_360.m_queryShape = &local_298;
       local_360.m_flags = 1;
       local_360.m_hint = *local_380;
       local_360.m_bucket = LADDER_CENTERLINE;
       EdgeOctreeQuery<EdgeOctreeQuerySphere>::Execute
-                (&local_360,param_2,local_198,local_118,(float *)0x0,0x10,&local_390,local_380);
+                (&local_360,handler,local_198,local_118,(float *)0x0,0x10,&local_390,local_380);
       uVar4 = local_390;
-      uVar10 = uVar8;
+      uVar9 = uVar7;
       if (local_390 != 0) {
         do {
-          Edge_GetLineSegment(param_2,local_198[uVar8],(vec3_t (*) [2])&local_1b0);
-          fVar23 = local_1b0.v[2] - local_19c;
-          fVar16 = (local_1b0.v[1] - local_1a0) * (local_1b0.v[1] - local_1a0) +
-                   (local_1b0.v[0] - local_1a4) * (local_1b0.v[0] - local_1a4) + fVar23 * fVar23;
-          fVar19 = SQRT(fVar16);
-          auVar20 = vcmpss_avx(ZEXT416((uint)fVar19),auVar26._0_16_,2);
-          auVar20 = vblendvps_avx(ZEXT416((uint)fVar19),auVar25._0_16_,auVar20);
-          fVar23 = fVar23 / auVar20._0_4_;
-          if ((fVar23 <= LADDER_ALIGNMENT_THRESHOLD) &&
-             ((float)((uint)LADDER_ALIGNMENT_THRESHOLD ^ uVar24) <= fVar23)) {
-            if (fVar16 < 232.55031) {
-              param_3->width = fVar19;
+          Edge_GetLineSegment(handler,local_198[uVar7],(vec3_t (*) [2])&local_1b0);
+          fVar21 = local_1b0.v[2] - local_19c;
+          fVar14 = (local_1b0.v[1] - local_1a0) * (local_1b0.v[1] - local_1a0) +
+                   (local_1b0.v[0] - local_1a4) * (local_1b0.v[0] - local_1a4) + fVar21 * fVar21;
+          fVar17 = SQRT(fVar14);
+          auVar18 = vcmpss_avx(ZEXT416((uint)fVar17),auVar24._0_16_,2);
+          auVar18 = vblendvps_avx(ZEXT416((uint)fVar17),auVar23._0_16_,auVar18);
+          fVar21 = fVar21 / auVar18._0_4_;
+          if ((fVar21 <= LADDER_ALIGNMENT_THRESHOLD) &&
+             ((float)((uint)LADDER_ALIGNMENT_THRESHOLD ^ uVar22) <= fVar21)) {
+            if (fVar14 < 232.55031) {
+              outLadderInfo->width = fVar17;
             }
             goto LAB_1402bfa81;
           }
-          uVar9 = (int)uVar10 + 1;
-          uVar8 = (ulonglong)(int)uVar9;
-          uVar10 = (ulonglong)uVar9;
-        } while (uVar8 < uVar4);
+          uVar8 = (int)uVar9 + 1;
+          uVar7 = (ulonglong)(int)uVar8;
+          uVar9 = (ulonglong)uVar8;
+        } while (uVar7 < uVar4);
       }
-      if (param_5) {
+      if (printWarning) {
         Com_PrintWarning(0x22,
                          "WARNING: Ladder at %0.2f %0.2f %0.2f has no width edge segment.  Using default %0.2f \n"
                         );
       }
 LAB_1402bfa81:
-      bVar7 = true;
+      bVar6 = true;
     }
     else {
-      if (param_4 != (vec3_t *)0x0) {
-        *(undefined8 *)param_4 = 0;
-        param_4->v[2] = 0.0;
+      if (outToCenterTarget != (vec3_t *)0x0) {
+        *(undefined8 *)outToCenterTarget = 0;
+        outToCenterTarget->v[2] = 0.0;
       }
-      bVar7 = false;
+      bVar6 = false;
     }
   }
-  return bVar7;
+  return bVar6;
 }
 
 
@@ -504,18 +510,18 @@ LAB_1402bfa81:
 
 void __thiscall
 GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-ClearFlagInternal(void *this,FlagMode param_1,uint param_2)
+ClearFlagInternal(void *this,FlagMode modeValue,uint index)
 
 {
   uint *puVar1;
   
-  if (0x3f < param_2) {
+  if (0x3f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x10c,
                        ASSERT_TYPE_ASSERT,"(index < BIT_COUNT)","%s");
   }
-  puVar1 = (uint *)((longlong)this + (ulonglong)(param_2 >> 5) * 4);
-  *puVar1 = *puVar1 & ~(param_1 << ((byte)param_2 & 0x1f));
+  puVar1 = (uint *)((longlong)this + (ulonglong)(index >> 5) * 4);
+  *puVar1 = *puVar1 & ~(modeValue << ((byte)index & 0x1f));
   return;
 }
 
@@ -527,13 +533,13 @@ ClearFlagInternal(void *this,FlagMode param_1,uint param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Ladder_IsActive(playerState_s *param_1)
+bool __cdecl BG_Ladder_IsActive(playerState_s *ps)
 
 {
   bool bVar1;
   
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_1->pm_flags,ACTIVE,6);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
   return bVar1;
 }
 
@@ -565,36 +571,36 @@ bool __cdecl BG_Ladder_IsActive(playerState_s *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-LadderDrop __cdecl BG_Ladder_GetDropType(pmove_t *param_1,Weapon *param_2,Weapon *param_3)
+LadderDrop __cdecl BG_Ladder_GetDropType(pmove_t *pm,Weapon *newWeapon,Weapon *oldWeapon)
 
 {
   ushort uVar1;
   uint uVar2;
-  playerState_s *ppVar3;
-  WeaponDef *pWVar4;
-  BgWeaponMap *pBVar5;
+  playerState_s *ps;
+  WeaponDef *pWVar3;
+  BgWeaponMap *weaponMap;
+  bool bVar4;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
-  bool bVar8;
-  int iVar9;
-  int iVar10;
-  DemeanorStateType DVar11;
-  char cVar12;
-  ulonglong uVar13;
+  int iVar7;
+  int iVar8;
+  DemeanorStateType DVar9;
+  char cVar10;
+  ulonglong uVar11;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  BG_UsingAlternate(ppVar3);
-  uVar1 = param_3->weaponIdx;
+  BG_UsingAlternate(ps);
+  uVar1 = oldWeapon->weaponIdx;
   if (bg_lastParsedWeaponIndex <= uVar1 && uVar1 != bg_lastParsedWeaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -606,137 +612,136 @@ LadderDrop __cdecl BG_Ladder_GetDropType(pmove_t *param_1,Weapon *param_2,Weapon
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b4,
                        ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
   }
-  pWVar4 = bg_weaponDefs[uVar1];
-  bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar3->pm_flags,ACTIVE,6);
-  bVar7 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(ppVar3->weapCommon).weapFlags,ACTIVE,0x32);
-  pBVar5 = param_1->weaponMap;
-  if (pBVar5 == (BgWeaponMap *)0x0) {
+  pWVar3 = bg_weaponDefs[uVar1];
+  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+  bVar5 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+          ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,0x32);
+  weaponMap = pm->weaponMap;
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x46f,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (ppVar3 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x470,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar8 = BG_Skydive_IsSkydiving(ppVar3);
-  if (!bVar8) {
-    if (ppVar3 == (playerState_s *)0x0) {
+  bVar6 = BG_Skydive_IsSkydiving(ps);
+  if (!bVar6) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x7c5,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&ppVar3->pm_flags,ACTIVE,6);
-    if ((!bVar8) ||
-       (bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&ppVar3->pm_flags,GameModeFlagValues::ms_mpValue,0x3f), !bVar8))
-    {
-      if (pBVar5 == (BgWeaponMap *)0x0) {
+    bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+    if ((!bVar6) ||
+       (bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&ps->pm_flags,GameModeFlagValues::ms_mpValue,0x3f), !bVar6)) {
+      if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x441,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (ppVar3 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x442,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (((param_3->weaponIdx != 0) &&
-          (iVar9 = BG_GetEquippedWeaponIndex(pBVar5,ppVar3,param_3), -1 < iVar9)) &&
-         (ppVar3->weapEquippedData + iVar9 != (PlayerEquippedWeaponState *)0x0)) {
-        cVar12 = ppVar3->weapEquippedData[iVar9].dualWielding;
+      if (((oldWeapon->weaponIdx != 0) &&
+          (iVar7 = BG_GetEquippedWeaponIndex(weaponMap,ps,oldWeapon), -1 < iVar7)) &&
+         (ps->weapEquippedData + iVar7 != (PlayerEquippedWeaponState *)0x0)) {
+        cVar10 = ps->weapEquippedData[iVar7].dualWielding;
         goto LAB_1402c0f0c;
       }
     }
   }
-  cVar12 = '\0';
+  cVar10 = '\0';
 LAB_1402c0f0c:
-  if ((!bVar6) &&
-     (bVar8 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&(ppVar3->weapCommon).weapFlags,ACTIVE,0x32), !bVar8)) {
+  if ((!bVar4) &&
+     (bVar6 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+              ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,0x32), !bVar6)) {
     return LADDER_DROP_NONE;
   }
-  uVar2 = ppVar3->weapState[0].weaponState;
-  uVar13 = (ulonglong)(int)uVar2;
-  iVar9 = ppVar3->weapState[1].weaponState;
-  if (((bVar6) && (cVar12 != '\0')) && ((ppVar3->ladderState).mode == LADDER_MODE_CLIMB)) {
+  uVar2 = ps->weapState[0].weaponState;
+  uVar11 = (ulonglong)(int)uVar2;
+  iVar7 = ps->weapState[1].weaponState;
+  if (((bVar4) && (cVar10 != '\0')) && ((ps->ladderState).mode == LADDER_MODE_CLIMB)) {
     return LADDER_DROP_AKIMBO;
   }
-  if (((bVar7) && ((ppVar3->ladderState).mode == LADDER_MODE_CRESTING)) &&
-     (bVar8 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&(ppVar3->weapCommon).weapFlags,ACTIVE,10), bVar8)) {
+  if (((bVar5) && ((ps->ladderState).mode == LADDER_MODE_CRESTING)) &&
+     (bVar6 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+              ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,10), bVar6)) {
     return LADDER_DROP_TOP_VIGNETTE;
   }
-  if (((ppVar3->ladderState).mode == LADDER_MODE_VAULTING) &&
-     ((bVar8 = BG_IsLadderWeapon(param_3,false), !bVar8 ||
-      (iVar10 = BG_GetAmmoInClip(ppVar3,param_3,false,WEAPON_HAND_DEFAULT), iVar10 == 0)))) {
+  if (((ps->ladderState).mode == LADDER_MODE_VAULTING) &&
+     ((bVar6 = BG_IsLadderWeapon(oldWeapon,false), !bVar6 ||
+      (iVar8 = BG_GetAmmoInClip(ps,oldWeapon,false,WEAPON_HAND_DEFAULT), iVar8 == 0)))) {
     return LADDER_DROP_VAULT;
   }
-  if ((((ppVar3->ladderState).mode == LADDER_MODE_VAULTING) && (uVar2 < 0x31)) &&
-     (((0x1000000002040U >> (uVar13 & 0x3f) & 1) != 0 &&
-      (iVar10 = memcmp(param_2,param_3,0x3c), iVar10 == 0)))) {
+  if ((((ps->ladderState).mode == LADDER_MODE_VAULTING) && (uVar2 < 0x31)) &&
+     (((0x1000000002040U >> (uVar11 & 0x3f) & 1) != 0 &&
+      (iVar8 = memcmp(newWeapon,oldWeapon,0x3c), iVar8 == 0)))) {
     return LADDER_DROP_VAULT_AIM;
   }
-  if (((!bVar6) && (iVar9 == 0x31)) || (uVar2 == 0x31)) {
+  if (((!bVar4) && (iVar7 == 0x31)) || (uVar2 == 0x31)) {
     return LADDER_DROP_SLIDE;
   }
-  if (((bVar6) && (bVar7)) &&
-     ((bVar7 = BG_IsLadderWeapon(param_3,false), bVar7 &&
-      (iVar10 = BG_GetAmmoInClip(ppVar3,param_3,false,WEAPON_HAND_DEFAULT), iVar10 == 0)))) {
+  if (((bVar4) && (bVar5)) &&
+     ((bVar5 = BG_IsLadderWeapon(oldWeapon,false), bVar5 &&
+      (iVar8 = BG_GetAmmoInClip(ps,oldWeapon,false,WEAPON_HAND_DEFAULT), iVar8 == 0)))) {
     return LADDER_DROP_CLIP_EMPTY;
   }
-  if ((ppVar3->ladderState).mode == LADDER_MODE_VAULTING) {
+  if ((ps->ladderState).mode == LADDER_MODE_VAULTING) {
     return LADDER_DROP_VAULT_CHANGE;
   }
-  if (bVar6) {
-    bVar6 = BG_Demeanor_IsPlaying(ppVar3);
-    if ((((bVar6) && (DVar11 = BG_Demeanor_GetTargetState(ppVar3), DVar11 == DEMEANOR_STATE_RELAXED)
-         ) && (bVar6 = BG_Gesture_IsPlaying(ppVar3,ppVar3->serverTime,true), bVar6)) &&
-       (pWVar4->ladderWeapon != false)) {
+  if (bVar4) {
+    bVar4 = BG_Demeanor_IsPlaying(ps);
+    if ((((bVar4) && (DVar9 = BG_Demeanor_GetTargetState(ps), DVar9 == DEMEANOR_STATE_RELAXED)) &&
+        (bVar4 = BG_Gesture_IsPlaying(ps,ps->serverTime,true), bVar4)) &&
+       (pWVar3->ladderWeapon != false)) {
       return LADDER_DROP_RELAXED_PISTOL_DEMEANOR;
     }
-    iVar9 = memcmp(param_2,param_3,0x3c);
-    if (((iVar9 == 0) && (bVar6 = BG_IsLadderWeapon(param_2,false), bVar6)) &&
-       (iVar9 = BG_GetAmmoInClip(ppVar3,param_2,false,WEAPON_HAND_DEFAULT), iVar9 != 0)) {
+    iVar7 = memcmp(newWeapon,oldWeapon,0x3c);
+    if (((iVar7 == 0) && (bVar4 = BG_IsLadderWeapon(newWeapon,false), bVar4)) &&
+       (iVar7 = BG_GetAmmoInClip(ps,newWeapon,false,WEAPON_HAND_DEFAULT), iVar7 != 0)) {
       return LADDER_DROP_INIT_WEAPON;
     }
-    iVar9 = memcmp(param_2,param_3,0x3c);
-    if (((iVar9 != 0) || (bVar6 = BG_IsLadderWeapon(param_2,false), !bVar6)) ||
-       ((bVar6 = BG_IsLadderWeapon(param_2,false), bVar6 &&
-        (iVar9 = BG_GetAmmoInClip(ppVar3,param_2,false,WEAPON_HAND_DEFAULT), iVar9 == 0)))) {
+    iVar7 = memcmp(newWeapon,oldWeapon,0x3c);
+    if (((iVar7 != 0) || (bVar4 = BG_IsLadderWeapon(newWeapon,false), !bVar4)) ||
+       ((bVar4 = BG_IsLadderWeapon(newWeapon,false), bVar4 &&
+        (iVar7 = BG_GetAmmoInClip(ps,newWeapon,false,WEAPON_HAND_DEFAULT), iVar7 == 0)))) {
       return LADDER_DROP_INIT_CHANGE;
     }
   }
   else {
     if (uVar2 < 0x30) {
-      if ((((0x800000003060U >> (uVar13 & 0x3f) & 1) != 0) &&
-          (bVar6 = BG_IsLadderWeapon(param_3,false), bVar6)) &&
-         (iVar10 = memcmp(param_2,param_3,0x3c), iVar10 == 0)) {
-        bVar6 = BG_UsingAlternate(ppVar3);
-        iVar10 = BG_GetAmmoInClip(ppVar3,param_3,bVar6,WEAPON_HAND_DEFAULT);
-        if (iVar10 != 0) {
+      if ((((0x800000003060U >> (uVar11 & 0x3f) & 1) != 0) &&
+          (bVar4 = BG_IsLadderWeapon(oldWeapon,false), bVar4)) &&
+         (iVar8 = memcmp(newWeapon,oldWeapon,0x3c), iVar8 == 0)) {
+        bVar4 = BG_UsingAlternate(ps);
+        iVar8 = BG_GetAmmoInClip(ps,oldWeapon,bVar4,WEAPON_HAND_DEFAULT);
+        if (iVar8 != 0) {
           return LADDER_DROP_WEAPON_CLIMB;
         }
       }
-      if ((uVar2 < 0x30) && ((0x800000001020U >> (uVar13 & 0x3f) & 1) != 0)) {
+      if ((uVar2 < 0x30) && ((0x800000001020U >> (uVar11 & 0x3f) & 1) != 0)) {
         return LADDER_DROP_CLIMB;
       }
     }
-    if (((uVar2 < 0x31) && ((0x1000000002040U >> (uVar13 & 0x3f) & 1) != 0)) &&
-       (iVar10 = memcmp(param_2,param_3,0x3c), iVar10 == 0)) {
+    if (((uVar2 < 0x31) && ((0x1000000002040U >> (uVar11 & 0x3f) & 1) != 0)) &&
+       (iVar8 = memcmp(newWeapon,oldWeapon,0x3c), iVar8 == 0)) {
       return LADDER_DROP_AIM;
     }
     if (uVar2 < 0x31) {
-      if ((((0x1000000002041U >> (uVar13 & 0x3f) & 1) != 0) && (iVar9 == 1)) &&
-         (iVar9 = memcmp(param_2,param_3,0x3c), iVar9 != 0)) {
+      if ((((0x1000000002041U >> (uVar11 & 0x3f) & 1) != 0) && (iVar7 == 1)) &&
+         (iVar7 = memcmp(newWeapon,oldWeapon,0x3c), iVar7 != 0)) {
         return LADDER_DROP_AIM_RAISE_CHANGE;
       }
-      if (((uVar2 < 0x31) && ((0x1000000002041U >> (uVar13 & 0x3f) & 1) != 0)) &&
-         (iVar9 = memcmp(param_2,param_3,0x3c), iVar9 != 0)) {
+      if (((uVar2 < 0x31) && ((0x1000000002041U >> (uVar11 & 0x3f) & 1) != 0)) &&
+         (iVar7 = memcmp(newWeapon,oldWeapon,0x3c), iVar7 != 0)) {
         return LADDER_DROP_AIM_CHANGE;
       }
     }
@@ -759,189 +764,187 @@ LAB_1402c0f0c:
 
 bool __cdecl
 BG_Ladder_GetDropStateTimeAnim
-          (pmove_t *param_1,LadderDrop param_2,Weapon *param_3,PlayerHandIndex param_4,int *param_5,
-          int *param_6,int *param_7)
+          (pmove_t *pm,LadderDrop dropType,Weapon *currentWeapon,PlayerHandIndex hand,
+          int *outWeaponState,int *outWeaponTime,int *outWeaponAnim)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
+  playerState_s *ps;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x1ee,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x1ee,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  switch(param_2) {
+  switch(dropType) {
   case LADDER_DROP_NONE:
     return false;
   case LADDER_DROP_AKIMBO:
   case LADDER_DROP_AIM_RAISE_CHANGE:
     goto switchD_1402c075e_caseD_1;
   case LADDER_DROP_CLIP_EMPTY:
-    if (param_4 == WEAPON_HAND_DEFAULT) {
-      *param_5 = 7;
-      iVar3 = 0x1c;
-      bVar2 = BG_UsingAlternate(ppVar1);
-      iVar4 = BG_LadderClimbDropTime(ppVar1,param_3,bVar2,false);
-      *param_6 = iVar4;
+    if (hand == WEAPON_HAND_DEFAULT) {
+      *outWeaponState = 7;
+      iVar2 = 0x1c;
+      bVar1 = BG_UsingAlternate(ps);
+      iVar3 = BG_LadderClimbDropTime(ps,currentWeapon,bVar1,false);
+      *outWeaponTime = iVar3;
     }
     else {
-      *param_5 = 0x2f;
-      iVar3 = 0x44;
-      *param_6 = 0;
+      *outWeaponState = 0x2f;
+      iVar2 = 0x44;
+      *outWeaponTime = 0;
     }
     goto LAB_1402c0a9f;
   case LADDER_DROP_SLIDE:
-    *param_5 = 0xe;
+    *outWeaponState = 0xe;
     goto LAB_1402c0a76;
   case LADDER_DROP_TOP_VIGNETTE:
-    iVar3 = 0x1c;
-    if (param_4 != WEAPON_HAND_DEFAULT) {
-      iVar3 = 0x36;
+    iVar2 = 0x1c;
+    if (hand != WEAPON_HAND_DEFAULT) {
+      iVar2 = 0x36;
     }
-    iVar4 = 7;
-    if (param_4 != WEAPON_HAND_DEFAULT) {
-      iVar4 = 0x32;
+    iVar3 = 7;
+    if (hand != WEAPON_HAND_DEFAULT) {
+      iVar3 = 0x32;
     }
-    *param_5 = iVar4;
-    bVar2 = BG_UsingAlternate(ppVar1);
-    iVar4 = BG_LadderClimbDropTime(ppVar1,param_3,bVar2,false);
+    *outWeaponState = iVar3;
+    bVar1 = BG_UsingAlternate(ps);
+    iVar3 = BG_LadderClimbDropTime(ps,currentWeapon,bVar1,false);
     break;
   case LADDER_DROP_VAULT:
-    *param_5 = 0x32;
-    bVar2 = BG_UsingAlternate(ppVar1);
-    iVar3 = BG_LadderVaultTime(ppVar1,param_3,bVar2,false);
-    *param_6 = iVar3;
-    iVar3 = 0x36;
+    *outWeaponState = 0x32;
+    bVar1 = BG_UsingAlternate(ps);
+    iVar2 = BG_LadderVaultTime(ps,currentWeapon,bVar1,false);
+    *outWeaponTime = iVar2;
+    iVar2 = 0x36;
     goto LAB_1402c0a9f;
   case LADDER_DROP_VAULT_AIM:
-    if (param_4 == WEAPON_HAND_DEFAULT) {
-      *param_5 = 0;
-      iVar3 = 0;
-      *param_6 = 1;
+    if (hand == WEAPON_HAND_DEFAULT) {
+      *outWeaponState = 0;
+      iVar2 = 0;
+      *outWeaponTime = 1;
     }
     else {
-      *param_5 = 0x32;
-      iVar3 = 0x36;
-      bVar2 = BG_UsingAlternate(ppVar1);
-      iVar4 = BG_LadderVaultTime(ppVar1,param_3,bVar2,false);
-      *param_6 = iVar4;
+      *outWeaponState = 0x32;
+      iVar2 = 0x36;
+      bVar1 = BG_UsingAlternate(ps);
+      iVar3 = BG_LadderVaultTime(ps,currentWeapon,bVar1,false);
+      *outWeaponTime = iVar3;
     }
     goto LAB_1402c0a9f;
   case LADDER_DROP_VAULT_CHANGE:
-    if (param_4 == WEAPON_HAND_DEFAULT) {
-      *param_5 = 7;
-      iVar3 = 0x1c;
-      bVar2 = BG_UsingAlternate(ppVar1);
-      iVar4 = BG_LadderClimbDropTime(ppVar1,param_3,bVar2,false);
-      *param_6 = iVar4;
+    if (hand == WEAPON_HAND_DEFAULT) {
+      *outWeaponState = 7;
+      iVar2 = 0x1c;
+      bVar1 = BG_UsingAlternate(ps);
+      iVar3 = BG_LadderClimbDropTime(ps,currentWeapon,bVar1,false);
+      *outWeaponTime = iVar3;
     }
     else {
-      *param_5 = 0x32;
-      iVar3 = 0x36;
-      bVar2 = BG_UsingAlternate(ppVar1);
-      iVar4 = BG_LadderVaultTime(ppVar1,param_3,bVar2,false);
-      *param_6 = iVar4;
+      *outWeaponState = 0x32;
+      iVar2 = 0x36;
+      bVar1 = BG_UsingAlternate(ps);
+      iVar3 = BG_LadderVaultTime(ps,currentWeapon,bVar1,false);
+      *outWeaponTime = iVar3;
     }
     goto LAB_1402c0a9f;
   case LADDER_DROP_INIT_WEAPON:
-    iVar3 = 0x2e;
-    if (param_4 != WEAPON_HAND_DEFAULT) {
-      iVar3 = 0x1c;
+    iVar2 = 0x2e;
+    if (hand != WEAPON_HAND_DEFAULT) {
+      iVar2 = 0x1c;
     }
-    iVar4 = 0xd;
-    if (param_4 != WEAPON_HAND_DEFAULT) {
-      iVar4 = 7;
+    iVar3 = 0xd;
+    if (hand != WEAPON_HAND_DEFAULT) {
+      iVar3 = 7;
     }
-    *param_5 = iVar4;
-    bVar2 = BG_UsingAlternate(ppVar1);
-    iVar4 = BG_LadderClimbDropTime(ppVar1,param_3,bVar2,false);
+    *outWeaponState = iVar3;
+    bVar1 = BG_UsingAlternate(ps);
+    iVar3 = BG_LadderClimbDropTime(ps,currentWeapon,bVar1,false);
     break;
   case LADDER_DROP_INIT_CHANGE:
-    *param_5 = 7;
-    bVar2 = BG_UsingAlternate(ppVar1);
-    iVar4 = BG_QuickDropTime(ppVar1,param_3,bVar2,false);
+    *outWeaponState = 7;
+    bVar1 = BG_UsingAlternate(ps);
+    iVar3 = BG_QuickDropTime(ps,currentWeapon,bVar1,false);
     goto LAB_1402c0a90;
   case LADDER_DROP_CLIMB:
-    iVar3 = BG_ViewModelBlendSpaceExists
-                      (ppVar1,WEAPON_BLEND_SPACE_LADDER_CLIMB_DROP,param_1->m_bgHandler);
-    if (iVar3 == 0) {
-      iVar3 = 0x1c;
-      iVar4 = 7;
+    iVar2 = BG_ViewModelBlendSpaceExists(ps,WEAPON_BLEND_SPACE_LADDER_CLIMB_DROP,pm->m_bgHandler);
+    if (iVar2 == 0) {
+      iVar2 = 0x1c;
+      iVar3 = 7;
     }
     else {
-      iVar3 = 0x29;
-      iVar4 = 0xc;
+      iVar2 = 0x29;
+      iVar3 = 0xc;
     }
-    *param_5 = iVar4;
-    bVar2 = BG_UsingAlternate(ppVar1);
-    iVar4 = BG_LadderClimbDropTime(ppVar1,param_3,bVar2,false);
+    *outWeaponState = iVar3;
+    bVar1 = BG_UsingAlternate(ps);
+    iVar3 = BG_LadderClimbDropTime(ps,currentWeapon,bVar1,false);
     break;
   case LADDER_DROP_WEAPON_CLIMB:
-    iVar3 = 0x2f;
-    if (param_4 != WEAPON_HAND_DEFAULT) {
-      iVar3 = 0x29;
+    iVar2 = 0x2f;
+    if (hand != WEAPON_HAND_DEFAULT) {
+      iVar2 = 0x29;
     }
-    iVar4 = 6;
-    if (param_4 != WEAPON_HAND_DEFAULT) {
-      iVar4 = 0xc;
+    iVar3 = 6;
+    if (hand != WEAPON_HAND_DEFAULT) {
+      iVar3 = 0xc;
     }
-    *param_5 = iVar4;
-    bVar2 = BG_UsingAlternate(ppVar1);
-    iVar4 = BG_LadderClimbDropTime(ppVar1,param_3,bVar2,false);
+    *outWeaponState = iVar3;
+    bVar1 = BG_UsingAlternate(ps);
+    iVar3 = BG_LadderClimbDropTime(ps,currentWeapon,bVar1,false);
     break;
   case LADDER_DROP_AIM:
-    if (param_4 == WEAPON_HAND_DEFAULT) {
-      *param_5 = 0;
-      iVar3 = 0;
-      *param_6 = 1;
+    if (hand == WEAPON_HAND_DEFAULT) {
+      *outWeaponState = 0;
+      iVar2 = 0;
+      *outWeaponTime = 1;
       goto LAB_1402c0a9f;
     }
   default:
 switchD_1402c075e_default:
-    iVar3 = BG_ViewModelBlendSpaceExists
-                      (ppVar1,WEAPON_BLEND_SPACE_LADDER_CLIMB_DROP,param_1->m_bgHandler);
-    if (iVar3 != 0) {
-      *param_5 = 0xc;
-      bVar2 = BG_UsingAlternate(ppVar1);
-      iVar3 = BG_LadderClimbDropTime(ppVar1,param_3,bVar2,false);
-      *param_6 = iVar3;
-      iVar3 = 0x29;
+    iVar2 = BG_ViewModelBlendSpaceExists(ps,WEAPON_BLEND_SPACE_LADDER_CLIMB_DROP,pm->m_bgHandler);
+    if (iVar2 != 0) {
+      *outWeaponState = 0xc;
+      bVar1 = BG_UsingAlternate(ps);
+      iVar2 = BG_LadderClimbDropTime(ps,currentWeapon,bVar1,false);
+      *outWeaponTime = iVar2;
+      iVar2 = 0x29;
       goto LAB_1402c0a9f;
     }
 switchD_1402c075e_caseD_1:
-    *param_5 = 7;
+    *outWeaponState = 7;
 LAB_1402c0a76:
-    bVar2 = BG_UsingAlternate(ppVar1);
-    iVar4 = BG_LadderClimbDropTime(ppVar1,param_3,bVar2,false);
+    bVar1 = BG_UsingAlternate(ps);
+    iVar3 = BG_LadderClimbDropTime(ps,currentWeapon,bVar1,false);
 LAB_1402c0a90:
-    iVar3 = 0x1c;
+    iVar2 = 0x1c;
     break;
   case LADDER_DROP_AIM_CHANGE:
-    if (param_4 != WEAPON_HAND_DEFAULT) goto switchD_1402c075e_default;
+    if (hand != WEAPON_HAND_DEFAULT) goto switchD_1402c075e_default;
     goto switchD_1402c075e_caseD_1;
   }
-  *param_6 = iVar4;
+  *outWeaponTime = iVar3;
 LAB_1402c0a9f:
-  *param_7 = iVar3;
+  *outWeaponAnim = iVar2;
   return true;
 }
 
 
 // 1402C0280  BG_Ladder_DropLowersWeapon  (bgame/bg_ladder.cpp:734)
 
-bool __cdecl BG_Ladder_DropLowersWeapon(LadderDrop param_1)
+bool __cdecl BG_Ladder_DropLowersWeapon(LadderDrop dropType)
 
 {
-  if ((param_1 != LADDER_DROP_INIT_WEAPON) && (1 < param_1 - LADDER_DROP_WEAPON_CLIMB)) {
+  if ((dropType != LADDER_DROP_INIT_WEAPON) && (1 < dropType - LADDER_DROP_WEAPON_CLIMB)) {
     return true;
   }
   return false;
@@ -950,10 +953,10 @@ bool __cdecl BG_Ladder_DropLowersWeapon(LadderDrop param_1)
 
 // 1402C02A0  BG_Ladder_DropSkipsAnim  (bgame/bg_ladder.cpp:740)
 
-bool __cdecl BG_Ladder_DropSkipsAnim(LadderDrop param_1)
+bool __cdecl BG_Ladder_DropSkipsAnim(LadderDrop dropType)
 
 {
-  if ((param_1 != LADDER_DROP_NONE) && (param_1 != LADDER_DROP_RELAXED_PISTOL_DEMEANOR)) {
+  if ((dropType != LADDER_DROP_NONE) && (dropType != LADDER_DROP_RELAXED_PISTOL_DEMEANOR)) {
     return false;
   }
   return true;
@@ -973,70 +976,68 @@ bool __cdecl BG_Ladder_DropSkipsAnim(LadderDrop param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "WeaponAnimNumber": Some values do not have unique names */
 
-void __cdecl BG_Ladder_FinishLeftWeaponDrop(pmove_t *param_1,pml_t *param_2)
+void __cdecl BG_Ladder_FinishLeftWeaponDrop(pmove_t *pm,pml_t *pml)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  int iVar3;
-  uint uVar4;
-  Weapon *pWVar5;
-  WeaponAnimNumber WVar6;
+  playerState_s *ps;
+  bool bVar1;
+  int iVar2;
+  uint time;
+  Weapon *weapon;
+  WeaponAnimNumber anim;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x2eb,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x2ec,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x2ee,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x2ee,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar5 = BG_GetCurrentWeaponForPlayer(param_1->weaponMap,ppVar1);
-  bVar2 = BG_Ladder_CanAim(pWVar5,ppVar1,false);
-  if (bVar2) {
-    iVar3 = BG_ViewModelBlendSpaceExists
-                      (ppVar1,WEAPON_BLEND_SPACE_LADDER_CLIMB_RAISE,param_1->m_bgHandler);
-    WVar6 = WEAP_QUICK_RAISE;
-    if (iVar3 != 0) {
-      WVar6 = WEAP_RAISE_LADDER_CLIMB;
+  weapon = BG_GetCurrentWeaponForPlayer(pm->weaponMap,ps);
+  bVar1 = BG_Ladder_CanAim(weapon,ps,false);
+  if (bVar1) {
+    iVar2 = BG_ViewModelBlendSpaceExists(ps,WEAPON_BLEND_SPACE_LADDER_CLIMB_RAISE,pm->m_bgHandler);
+    anim = WEAP_QUICK_RAISE;
+    if (iVar2 != 0) {
+      anim = WEAP_RAISE_LADDER_CLIMB;
     }
-    bVar2 = BG_UsingAlternate(ppVar1);
-    uVar4 = BG_LadderAimRaiseTime(ppVar1,pWVar5,bVar2,false);
+    bVar1 = BG_UsingAlternate(ps);
+    time = BG_LadderAimRaiseTime(ps,weapon,bVar1,false);
   }
   else {
-    bVar2 = BG_Ladder_CanClimb(ppVar1);
-    WVar6 = WEAP_QUICK_RAISE;
-    if (bVar2) {
-      iVar3 = BG_ViewModelBlendSpaceExists
-                        (ppVar1,WEAPON_BLEND_SPACE_LADDER_CLIMB_RAISE,param_1->m_bgHandler);
-      WVar6 = WEAP_QUICK_RAISE;
-      if (iVar3 != 0) {
-        WVar6 = WEAP_RAISE_LADDER_CLIMB;
+    bVar1 = BG_Ladder_CanClimb(ps);
+    anim = WEAP_QUICK_RAISE;
+    if (bVar1) {
+      iVar2 = BG_ViewModelBlendSpaceExists(ps,WEAPON_BLEND_SPACE_LADDER_CLIMB_RAISE,pm->m_bgHandler)
+      ;
+      anim = WEAP_QUICK_RAISE;
+      if (iVar2 != 0) {
+        anim = WEAP_RAISE_LADDER_CLIMB;
       }
-      bVar2 = BG_UsingAlternate(ppVar1);
-      uVar4 = BG_LadderClimbRaiseTime(ppVar1,pWVar5,bVar2,false);
+      bVar1 = BG_UsingAlternate(ps);
+      time = BG_LadderClimbRaiseTime(ps,weapon,bVar1,false);
     }
     else {
-      bVar2 = BG_UsingAlternate(ppVar1);
-      iVar3 = BG_LadderAimRaiseTime(ppVar1,pWVar5,bVar2,false);
-      uVar4 = iVar3 / 2;
+      bVar1 = BG_UsingAlternate(ps);
+      iVar2 = BG_LadderAimRaiseTime(ps,weapon,bVar1,false);
+      time = iVar2 / 2;
     }
   }
-  PM_Weapon_BeginWeaponRaise
-            (param_1,param_2,WVar6,uVar4,0.0,0,WEAPON_HAND_LEFT,ppVar1->weapState[1].weaponState);
+  PM_Weapon_BeginWeaponRaise(pm,pml,anim,time,0.0,0,WEAPON_HAND_LEFT,ps->weapState[1].weaponState);
   return;
 }
 
@@ -1050,7 +1051,7 @@ void __cdecl BG_Ladder_FinishLeftWeaponDrop(pmove_t *param_1,pml_t *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Ladder_CanAim(Weapon *param_1,playerState_s *param_2,bool param_3)
+bool __cdecl BG_Ladder_CanAim(Weapon *weapon,playerState_s *ps,bool isAlternate)
 
 {
   LadderMode LVar1;
@@ -1060,7 +1061,7 @@ bool __cdecl BG_Ladder_CanAim(Weapon *param_1,playerState_s *param_2,bool param_
   int iVar5;
   
   pdVar3 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x31e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -1080,13 +1081,12 @@ bool __cdecl BG_Ladder_CanAim(Weapon *param_1,playerState_s *param_2,bool param_
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_ladderEnableWeapon);
     if (((((pdVar2->current).enabled != false) &&
-         (bVar4 = BG_IsLadderWeapon(param_1,param_3), bVar4)) &&
-        (iVar5 = BG_GetAmmoInClip(param_2,param_1,param_3,WEAPON_HAND_DEFAULT), iVar5 != 0)) &&
+         (bVar4 = BG_IsLadderWeapon(weapon,isAlternate), bVar4)) &&
+        (iVar5 = BG_GetAmmoInClip(ps,weapon,isAlternate,WEAPON_HAND_DEFAULT), iVar5 != 0)) &&
        (((bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                  ::TestFlagInternal(&param_2->pm_flags,ACTIVE,6), bVar4 &&
-         (LVar1 = (param_2->ladderState).mode,
-         (LVar1 & ~LADDER_MODE_CRESTING) == LADDER_MODE_INVALID)) && (LVar1 != LADDER_MODE_CLIMB))))
-    {
+                  ::TestFlagInternal(&ps->pm_flags,ACTIVE,6), bVar4 &&
+         (LVar1 = (ps->ladderState).mode, (LVar1 & ~LADDER_MODE_CRESTING) == LADDER_MODE_INVALID))
+        && (LVar1 != LADDER_MODE_CLIMB)))) {
       return true;
     }
   }
@@ -1101,24 +1101,24 @@ bool __cdecl BG_Ladder_CanAim(Weapon *param_1,playerState_s *param_2,bool param_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Ladder_CanAim(BgWeaponMap *param_1,playerState_s *param_2)
+bool __cdecl BG_Ladder_CanAim(BgWeaponMap *weaponMap,playerState_s *ps)
 
 {
   bool bVar1;
-  Weapon *pWVar2;
+  Weapon *weapon;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x335,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x336,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar2 = BG_GetViewmodelWeapon(param_1,param_2);
-  bVar1 = BG_Ladder_CanAim(pWVar2,param_2,false);
+  weapon = BG_GetViewmodelWeapon(weaponMap,ps);
+  bVar1 = BG_Ladder_CanAim(weapon,ps,false);
   return bVar1;
 }
 
@@ -1131,14 +1131,14 @@ bool __cdecl BG_Ladder_CanAim(BgWeaponMap *param_1,playerState_s *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Ladder_CanClimb(playerState_s *param_1)
+bool __cdecl BG_Ladder_CanClimb(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
   pdVar1 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x33f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -1151,8 +1151,8 @@ bool __cdecl BG_Ladder_CanClimb(playerState_s *param_1)
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_ladderEnableEnhanced);
   if ((pdVar1->current).enabled != false) {
     bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&param_1->pm_flags,ACTIVE,6);
-    if ((bVar2) && ((param_1->ladderState).mode < LADDER_MODE_VAULTING)) {
+            TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+    if ((bVar2) && ((ps->ladderState).mode < LADDER_MODE_VAULTING)) {
       return true;
     }
   }
@@ -1167,20 +1167,20 @@ bool __cdecl BG_Ladder_CanClimb(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Ladder_HideCrosshair(playerState_s *param_1)
+bool __cdecl BG_Ladder_HideCrosshair(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x34c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_1->pm_flags,ACTIVE,6);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
   if (bVar1) {
-    return param_1->weapState[0].weaponState != 0x30;
+    return ps->weapState[0].weaponState != 0x30;
   }
   return false;
 }
@@ -1200,57 +1200,57 @@ bool __cdecl BG_Ladder_HideCrosshair(playerState_s *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerAnimScriptMoveType": Some values do not have unique names */
 
-void __cdecl PM_Footstep_LadderMove(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_Footstep_LadderMove(pmove_t *pm,pml_t *pml)
 
 {
-  float fVar1;
-  playerState_s *ppVar2;
-  playerState_s *ppVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  PlayerAnimStrafeStates PVar6;
-  PlayerAnimScriptMoveType PVar7;
-  float fVar8;
+  float forwardMove;
+  playerState_s *ps;
+  playerState_s *ppVar1;
+  dvar_t *pdVar2;
+  bool bVar3;
+  PlayerAnimStrafeStates strafeState;
+  PlayerAnimScriptMoveType codeMoveType;
+  float fVar4;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x359,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x359,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar2->pm_flags,ACTIVE,6);
-  if (bVar5) {
-    bVar5 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-    if (bVar5) {
+  bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+  if (bVar3) {
+    bVar3 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+    if (bVar3) {
       Sys_ProfBeginNamedEvent(0xff808080,"PM_Footstep_LadderMove");
-      if ((param_1->cmd).serverTime - (ppVar2->jumpState).jumpTime < 300) {
+      if ((pm->cmd).serverTime - (ps->jumpState).jumpTime < 300) {
         Sys_ProfEndNamedEvent();
       }
       else {
-        bVar5 = Com_GameMode_SupportsFeature(PLAYER_ONWALL_ANIM);
-        if (bVar5) {
-          ppVar3 = param_1->ps;
-          if (ppVar3 == (playerState_s *)0x0) {
+        bVar3 = Com_GameMode_SupportsFeature(PLAYER_ONWALL_ANIM);
+        if (bVar3) {
+          ppVar1 = pm->ps;
+          if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x4e,
                                ASSERT_TYPE_ASSERT,"(ps)","%s");
           }
-          fVar8 = (ppVar3->velocity).v[0];
-          fVar1 = (ppVar3->velocity).v[1];
-          PVar6 = ANIM_STRAFE_NOT;
-          if (ABS((ppVar3->velocity).v[2]) < SQRT(fVar1 * fVar1 + fVar8 * fVar8)) {
-            PVar6 = BG_DetermineStrafeCondition(param_1,fVar1,fVar8);
+          fVar4 = (ppVar1->velocity).v[0];
+          forwardMove = (ppVar1->velocity).v[1];
+          strafeState = ANIM_STRAFE_NOT;
+          if (ABS((ppVar1->velocity).v[2]) < SQRT(forwardMove * forwardMove + fVar4 * fVar4)) {
+            strafeState = BG_DetermineStrafeCondition(pm,forwardMove,fVar4);
           }
-          PM_SetStrafeCondition(param_1,PVar6);
+          PM_SetStrafeCondition(pm,strafeState);
         }
-        pdVar4 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
-        fVar8 = (ppVar2->velocity).v[2];
+        pdVar2 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
+        fVar4 = (ps->velocity).v[2];
         if (DCONST_DVARMPBOOL_ladderEnableEnhanced == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1258,19 +1258,19 @@ void __cdecl PM_Footstep_LadderMove(pmove_t *param_1,pml_t *param_2)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_ladderEnableEnhanced);
-        if ((pdVar4->current).enabled == false) {
-          PVar7 = ANIM_MT_CLIMBUP;
-          if (fVar8 <= 0.0) {
-            PVar7 = ANIM_MT_CLIMBDOWN;
+        if ((pdVar2->current).enabled == false) {
+          codeMoveType = ANIM_MT_CLIMBUP;
+          if (fVar4 <= 0.0) {
+            codeMoveType = ANIM_MT_CLIMBDOWN;
           }
         }
-        else if ((ppVar2->ladderState).mode == LADDER_MODE_SLIDE) {
-          PVar7 = ANIM_MT_LADDERSLIDE;
+        else if ((ps->ladderState).mode == LADDER_MODE_SLIDE) {
+          codeMoveType = ANIM_MT_LADDERSLIDE;
         }
         else {
-          PVar7 = ANIM_MT_CLIMBUP;
+          codeMoveType = ANIM_MT_CLIMBUP;
         }
-        BG_AnimScriptAnimation(param_1->m_bgHandler,ppVar2,AISTATE_COMBAT,PVar7,0,0);
+        BG_AnimScriptAnimation(pm->m_bgHandler,ps,AISTATE_COMBAT,codeMoveType,0,0);
         Sys_ProfEndNamedEvent();
       }
     }
@@ -1311,20 +1311,20 @@ void __cdecl PM_Footstep_LadderMove(pmove_t *param_1,pml_t *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,LadderInfo *param_3)
+void __cdecl PM_Ladder_ClampViewAngles(pmove_t *pm,playerState_s *ps,LadderInfo *ladderInfo)
 
 {
   LadderMode LVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
   bool bVar4;
-  Weapon *pWVar5;
+  Weapon *r_weapon;
+  float fVar5;
   float fVar6;
   float fVar7;
+  float max;
   float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
   undefined1 auStackY_168 [32];
   vec3_t local_120 [2];
   vec2_t local_108 [2];
@@ -1349,21 +1349,21 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x388,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x389,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar5 = BG_GetBestLadderWeapon(param_1->weaponMap,param_2);
-  bVar4 = BG_IsLadderWeapon(pWVar5,false);
+  r_weapon = BG_GetBestLadderWeapon(pm->weaponMap,ps);
+  bVar4 = BG_IsLadderWeapon(r_weapon,false);
   pdVar3 = DCONST_DVARFLT_bg_ladder_climb_pitch_down_base_cap;
   pdVar2 = DCONST_DVARFLT_bg_ladder_aim_pitch_down_base_cap;
-  LVar1 = (param_2->ladderState).mode;
+  LVar1 = (ps->ladderState).mode;
   if ((LVar1 - LADDER_MODE_STATIONARY < 2) && (bVar4)) {
     if (DCONST_DVARFLT_bg_ladder_aim_pitch_down_base_cap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1372,7 +1372,7 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_ladder_aim_pitch_down_base_cap);
     pdVar3 = DCONST_DVARFLT_bg_ladder_aim_pitch_down_max_cap;
-    fVar10 = (float)(pdVar2->current).integer;
+    fVar8 = (float)(pdVar2->current).integer;
     if (DCONST_DVARFLT_bg_ladder_aim_pitch_down_max_cap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1380,14 +1380,14 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_ladder_aim_pitch_down_max_cap);
     pdVar2 = DCONST_DVARFLT_bg_ladder_aim_pitch_down_slope_begin_yaw;
-    fVar11 = (float)(pdVar3->current).integer;
+    fVar9 = (float)(pdVar3->current).integer;
     if (DCONST_DVARFLT_bg_ladder_aim_pitch_down_slope_begin_yaw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_ladder_aim_pitch_down_slope_begin_yaw);
-    fVar8 = (float)(pdVar2->current).integer;
+    fVar7 = (float)(pdVar2->current).integer;
     pdVar2 = DCONST_DVARFLT_bg_ladder_aim_pitch_down_slope_end_yaw;
   }
   else {
@@ -1398,7 +1398,7 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_ladder_climb_pitch_down_base_cap);
     pdVar2 = DCONST_DVARFLT_bg_ladder_climb_pitch_down_max_cap;
-    fVar10 = (float)(pdVar3->current).integer;
+    fVar8 = (float)(pdVar3->current).integer;
     if (DCONST_DVARFLT_bg_ladder_climb_pitch_down_max_cap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1406,14 +1406,14 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_ladder_climb_pitch_down_max_cap);
     pdVar3 = DCONST_DVARFLT_bg_ladder_climb_pitch_down_slope_begin_yaw;
-    fVar11 = (float)(pdVar2->current).integer;
+    fVar9 = (float)(pdVar2->current).integer;
     if (DCONST_DVARFLT_bg_ladder_climb_pitch_down_slope_begin_yaw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_ladder_climb_pitch_down_slope_begin_yaw);
-    fVar8 = (float)(pdVar3->current).integer;
+    fVar7 = (float)(pdVar3->current).integer;
     pdVar2 = DCONST_DVARFLT_bg_ladder_climb_pitch_down_slope_end_yaw;
   }
   if (pdVar2 == (dvar_t *)0x0) {
@@ -1422,13 +1422,13 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(pdVar2);
-  fVar9 = (pdVar2->current).value;
-  fVar6 = vectoyaw((vec2_t *)param_3);
-  fVar6 = AngleNormalize360(fVar6 + 180.0);
-  fVar7 = AngleDelta(fVar6,(param_2->viewangles).v[1]);
-  fVar8 = ApplyLinearMap(ABS(fVar7) - fVar8,fVar8,fVar9);
+  max = (pdVar2->current).value;
+  fVar5 = vectoyaw((vec2_t *)ladderInfo);
+  fVar5 = AngleNormalize360(fVar5 + 180.0);
+  fVar6 = AngleDelta(fVar5,(ps->viewangles).v[1]);
+  fVar7 = ApplyLinearMap(ABS(fVar6) - fVar7,fVar7,max);
   pdVar2 = DCONST_DVARINT_bg_ladder_clamp_interp_accel_time;
-  fVar11 = fVar8 * (fVar10 - fVar11) + fVar11;
+  fVar9 = fVar7 * (fVar8 - fVar9) + fVar9;
   if (DCONST_DVARINT_bg_ladder_clamp_interp_accel_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1436,7 +1436,7 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_ladder_clamp_interp_accel_time);
   pdVar3 = DCONST_DVARINT_bg_ladder_clamp_interp_decel_time;
-  fVar10 = 0.001;
+  fVar8 = 0.001;
   local_a8 = (float)(pdVar2->current).integer * 0.001;
   if (DCONST_DVARINT_bg_ladder_clamp_interp_decel_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1445,24 +1445,24 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_ladder_clamp_interp_decel_time);
   pdVar2 = DCONST_DVARINT_bg_ladder_clamp_interp_total_time;
-  local_a4 = (float)(pdVar3->current).integer * fVar10;
+  local_a4 = (float)(pdVar3->current).integer * fVar8;
   if (DCONST_DVARINT_bg_ladder_clamp_interp_total_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_ladder_clamp_interp_total_time);
-  local_a0 = (float)(pdVar2->current).integer * fVar10;
-  local_108[0]._0_4_ = (param_2->ladderState).startViewAngles.v[0];
-  local_9c = (float)(param_2->ladderState).modeStartTime * fVar10;
-  fVar8 = AngleDelta((param_2->ladderState).startViewAngles.v[1],fVar6);
-  local_f0 = (param_2->ladderState).startViewAngles.v[0];
-  local_108[0]._4_4_ = fVar8 + fVar6;
-  local_ec = AngleDelta((param_2->ladderState).startViewAngles.v[1],fVar6);
+  local_a0 = (float)(pdVar2->current).integer * fVar8;
+  local_108[0]._0_4_ = (ps->ladderState).startViewAngles.v[0];
+  local_9c = (float)(ps->ladderState).modeStartTime * fVar8;
+  fVar7 = AngleDelta((ps->ladderState).startViewAngles.v[1],fVar5);
+  local_f0 = (ps->ladderState).startViewAngles.v[0];
+  local_108[0]._4_4_ = fVar7 + fVar5;
+  local_ec = AngleDelta((ps->ladderState).startViewAngles.v[1],fVar5);
   pdVar3 = DCONST_DVARFLT_bg_ladder_climb_yaw_cap;
   pdVar2 = DCONST_DVARFLT_bg_ladder_aim_yaw_cap;
-  fVar8 = 0.0;
-  local_ec = local_ec + fVar6;
+  fVar7 = 0.0;
+  local_ec = local_ec + fVar5;
   local_c0 = 0;
   local_bc = 0;
   local_d8 = 0;
@@ -1475,7 +1475,7 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_ladder_aim_yaw_cap);
     pdVar3 = DCONST_DVARFLT_bg_ladder_aim_yaw_cap;
-    local_f4 = fVar6 - (pdVar2->current).value;
+    local_f4 = fVar5 - (pdVar2->current).value;
     if (DCONST_DVARFLT_bg_ladder_aim_yaw_cap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1483,7 +1483,7 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_ladder_aim_yaw_cap);
     pdVar2 = DCONST_DVARFLT_bg_ladder_aim_yaw_soft_angle_clamp;
-    local_dc = fVar6 + (pdVar3->current).value;
+    local_dc = fVar5 + (pdVar3->current).value;
     if (DCONST_DVARFLT_bg_ladder_aim_yaw_soft_angle_clamp == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1517,7 +1517,7 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_ladder_climb_yaw_cap);
     pdVar2 = DCONST_DVARFLT_bg_ladder_climb_yaw_cap;
-    local_f4 = fVar6 - (pdVar3->current).value;
+    local_f4 = fVar5 - (pdVar3->current).value;
     if (DCONST_DVARFLT_bg_ladder_climb_yaw_cap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1525,7 +1525,7 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_ladder_climb_yaw_cap);
     pdVar3 = DCONST_DVARFLT_bg_ladder_climb_yaw_soft_angle_clamp;
-    local_dc = fVar6 + (pdVar2->current).value;
+    local_dc = fVar5 + (pdVar2->current).value;
     if (DCONST_DVARFLT_bg_ladder_climb_yaw_soft_angle_clamp == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1566,13 +1566,12 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_ladder_pitch_up_cap);
   local_f8 = (pdVar3->current).unsignedInt ^ 0x80000000;
-  local_120[0]._0_4_ = fVar8;
-  local_120[0]._4_4_ = fVar8;
-  local_120[0]._8_4_ = fVar8;
-  local_e0 = fVar11;
+  local_120[0]._0_4_ = fVar7;
+  local_120[0]._4_4_ = fVar7;
+  local_120[0]._8_4_ = fVar7;
+  local_e0 = fVar9;
   BG_UpdateViewAngleClamp
-            ((float)(param_1->cmd).serverTime * fVar10,local_120,
-             (viewClampState *)&local_108[0]._s_1,param_2);
+            ((float)(pm->cmd).serverTime * fVar8,local_120,(viewClampState *)&local_108[0]._s_1,ps);
   return;
 }
 
@@ -1590,46 +1589,46 @@ void __cdecl PM_Ladder_ClampViewAngles(pmove_t *param_1,playerState_s *param_2,L
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "WeaponAnimNumber": Some values do not have unique names */
 
-void __cdecl PM_Ladder_CheckForLadderSlide(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_Ladder_CheckForLadderSlide(pmove_t *pm,pml_t *pml)
 
 {
   int iVar1;
-  playerState_s *ppVar2;
-  bool bVar3;
-  Weapon *pWVar4;
-  WeaponAnimNumber WVar5;
+  playerState_s *ps;
+  bool bVar2;
+  Weapon *weapon;
+  WeaponAnimNumber anim;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x3d9,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x3da,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x3dc,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x3dc,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar1 = ppVar2->weapState[0].weaponState;
-  if ((ppVar2->ladderState).mode == LADDER_MODE_SLIDE) {
+  iVar1 = ps->weapState[0].weaponState;
+  if ((ps->ladderState).mode == LADDER_MODE_SLIDE) {
     if (iVar1 == 0x31) goto LAB_1402c4f12;
-    bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&ppVar2->otherFlags,ACTIVE,0x10);
-    if (!bVar3) {
-      PM_StartWeaponAnim(ppVar2,WEAP_LADDER_SLIDE,WEAPON_HAND_LEFT);
-      PM_StartWeaponAnim(ppVar2,WEAP_LADDER_SLIDE,WEAPON_HAND_DEFAULT);
-      ppVar2->weapState[0].weaponState = 0x31;
-      ppVar2->weapState[1].weaponState = 0x31;
+    bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagInternal(&ps->otherFlags,ACTIVE,0x10);
+    if (!bVar2) {
+      PM_StartWeaponAnim(ps,WEAP_LADDER_SLIDE,WEAPON_HAND_LEFT);
+      PM_StartWeaponAnim(ps,WEAP_LADDER_SLIDE,WEAPON_HAND_DEFAULT);
+      ps->weapState[0].weaponState = 0x31;
+      ps->weapState[1].weaponState = 0x31;
       return;
     }
   }
@@ -1637,35 +1636,34 @@ void __cdecl PM_Ladder_CheckForLadderSlide(pmove_t *param_1,pml_t *param_2)
     return;
   }
 LAB_1402c4f12:
-  if ((ppVar2->ladderState).mode != LADDER_MODE_SLIDE) {
-    pWVar4 = BG_GetCurrentWeaponForPlayer(param_1->weaponMap,ppVar2);
+  if ((ps->ladderState).mode != LADDER_MODE_SLIDE) {
+    weapon = BG_GetCurrentWeaponForPlayer(pm->weaponMap,ps);
     if (((1.1920929e-07 <
-          (ppVar2->velocity).v[0] * (ppVar2->velocity).v[0] +
-          (ppVar2->velocity).v[1] * (ppVar2->velocity).v[1] +
-          (ppVar2->velocity).v[2] * (ppVar2->velocity).v[2]) && ((param_1->cmd).forwardmove == '\0')
-        ) && (bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                      ::TestFlagInternal(&ppVar2->pm_flags,ACTIVE,6), bVar3)) {
+          (ps->velocity).v[0] * (ps->velocity).v[0] + (ps->velocity).v[1] * (ps->velocity).v[1] +
+          (ps->velocity).v[2] * (ps->velocity).v[2]) && ((pm->cmd).forwardmove == '\0')) &&
+       (bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&ps->pm_flags,ACTIVE,6), bVar2)) {
       return;
     }
-    bVar3 = BG_Ladder_CanAim(pWVar4,ppVar2,false);
-    if (bVar3) {
-      ppVar2->weapState[1].weaponState = 0x2f;
-      ppVar2->weapState[0].weaponState = 0;
-      WVar5 = WEAP_FORCE_IDLE;
+    bVar2 = BG_Ladder_CanAim(weapon,ps,false);
+    if (bVar2) {
+      ps->weapState[1].weaponState = 0x2f;
+      ps->weapState[0].weaponState = 0;
+      anim = WEAP_FORCE_IDLE;
     }
     else {
-      bVar3 = BG_Ladder_CanClimb(ppVar2);
-      if (!bVar3) {
+      bVar2 = BG_Ladder_CanClimb(ps);
+      if (!bVar2) {
         return;
       }
-      ppVar2->weapState[0].weaponState = 0x2f;
-      ppVar2->weapState[1].weaponState = 0x2f;
-      bVar3 = BG_UsingAlternate(ppVar2);
-      bVar3 = BG_IsLadderWeapon(pWVar4,bVar3);
-      WVar5 = bVar3 + WEAP_LADDER_CLIMB;
+      ps->weapState[0].weaponState = 0x2f;
+      ps->weapState[1].weaponState = 0x2f;
+      bVar2 = BG_UsingAlternate(ps);
+      bVar2 = BG_IsLadderWeapon(weapon,bVar2);
+      anim = bVar2 + WEAP_LADDER_CLIMB;
     }
-    PM_StartWeaponAnim(ppVar2,WVar5,WEAPON_HAND_DEFAULT);
-    PM_StartWeaponAnim(ppVar2,WEAP_LADDER_CLIMB,WEAPON_HAND_LEFT);
+    PM_StartWeaponAnim(ps,anim,WEAPON_HAND_DEFAULT);
+    PM_StartWeaponAnim(ps,WEAP_LADDER_CLIMB,WEAPON_HAND_LEFT);
   }
   return;
 }
@@ -1684,118 +1682,115 @@ LAB_1402c4f12:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "WeaponAnimNumber": Some values do not have unique names */
 
-void __cdecl PM_Ladder_CheckForLadderAim(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_Ladder_CheckForLadderAim(pmove_t *pm,pml_t *pml)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
+  int iVar3;
   int iVar4;
   int iVar5;
   int iVar6;
   int iVar7;
-  int iVar8;
-  Weapon *pWVar9;
+  Weapon *r_weapon;
   
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x418,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x41a,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x41a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar9 = BG_GetCurrentWeaponForPlayer(param_1->weaponMap,ppVar1);
-  iVar8 = ppVar1->weapState[0].weaponState;
-  iVar7 = ppVar1->weapState[0].weaponTime;
-  bVar2 = BG_UsingAlternate(ppVar1);
-  iVar4 = BG_LadderAimRaiseInterruptTime(ppVar1,pWVar9,bVar2,false);
-  bVar2 = BG_UsingAlternate(ppVar1);
-  iVar5 = BG_LadderAimDropInterruptTime(ppVar1,pWVar9,bVar2,false);
-  bVar2 = BG_UsingAlternate(ppVar1);
-  iVar6 = BG_LadderAimADSRaiseTime(ppVar1,pWVar9,bVar2,false);
-  if (iVar8 == 6) {
-    bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&ppVar1->pm_flags,ACTIVE,9);
-    if ((bVar2) && (iVar6 < iVar7)) {
-      bVar2 = true;
+  r_weapon = BG_GetCurrentWeaponForPlayer(pm->weaponMap,ps);
+  iVar7 = ps->weapState[0].weaponState;
+  iVar6 = ps->weapState[0].weaponTime;
+  bVar1 = BG_UsingAlternate(ps);
+  iVar3 = BG_LadderAimRaiseInterruptTime(ps,r_weapon,bVar1,false);
+  bVar1 = BG_UsingAlternate(ps);
+  iVar4 = BG_LadderAimDropInterruptTime(ps,r_weapon,bVar1,false);
+  bVar1 = BG_UsingAlternate(ps);
+  iVar5 = BG_LadderAimADSRaiseTime(ps,r_weapon,bVar1,false);
+  if (iVar7 == 6) {
+    bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&ps->pm_flags,ACTIVE,9);
+    if ((bVar1) && (iVar5 < iVar6)) {
+      bVar1 = true;
       goto LAB_1402c49dc;
     }
   }
-  bVar2 = false;
+  bVar1 = false;
 LAB_1402c49dc:
-  if (((ppVar1->ladderState).mode == LADDER_MODE_CLIMB) &&
-     ((iVar8 == 0x30 || ((iVar8 == 6 && (ppVar1->weapState[0].weaponTime <= iVar4)))))) {
-    bVar2 = BG_UsingAlternate(ppVar1);
-    iVar7 = BG_LadderAimDropTime(ppVar1,pWVar9,bVar2,false);
-    ppVar1->weapState[0].weaponState = 0xd;
-    ppVar1->weapState[0].weaponTime = iVar7;
-    PM_StartWeaponAnim(ppVar1,WEAP_DROP_LADDER_AIM,WEAPON_HAND_DEFAULT);
-    BG_AnimScriptEvent(param_1->m_bgHandler,ppVar1,ANIM_ET_DROP_LADDER_AIM,0,0,&param_2->holdrand);
+  if (((ps->ladderState).mode == LADDER_MODE_CLIMB) &&
+     ((iVar7 == 0x30 || ((iVar7 == 6 && (ps->weapState[0].weaponTime <= iVar3)))))) {
+    bVar1 = BG_UsingAlternate(ps);
+    iVar6 = BG_LadderAimDropTime(ps,r_weapon,bVar1,false);
+    ps->weapState[0].weaponState = 0xd;
+    ps->weapState[0].weaponTime = iVar6;
+    PM_StartWeaponAnim(ps,WEAP_DROP_LADDER_AIM,WEAPON_HAND_DEFAULT);
+    BG_AnimScriptEvent(pm->m_bgHandler,ps,ANIM_ET_DROP_LADDER_AIM,0,0,&pml->holdrand);
   }
   else {
-    bVar3 = BG_Ladder_CanAim(pWVar9,ppVar1,false);
-    if (((bVar3) &&
-        ((iVar8 == 0x2f || ((iVar8 == 0xd && (ppVar1->weapState[0].weaponTime <= iVar5)))))) ||
-       (bVar2)) {
-      bVar2 = BG_UsingAlternate(ppVar1);
-      iVar7 = BG_LadderAimRaiseTime(ppVar1,pWVar9,bVar2,false);
-      ppVar1->weapState[0].weaponState = 6;
-      ppVar1->weapState[0].weaponTime = iVar7;
-      PM_StartWeaponAnim(ppVar1,WEAP_RAISE_LADDER_AIM,WEAPON_HAND_DEFAULT);
-      BG_AnimScriptEvent(param_1->m_bgHandler,ppVar1,ANIM_ET_RAISE_LADDER_AIM,0,0,&param_2->holdrand
-                        );
+    bVar2 = BG_Ladder_CanAim(r_weapon,ps,false);
+    if (((bVar2) && ((iVar7 == 0x2f || ((iVar7 == 0xd && (ps->weapState[0].weaponTime <= iVar4))))))
+       || (bVar1)) {
+      bVar1 = BG_UsingAlternate(ps);
+      iVar6 = BG_LadderAimRaiseTime(ps,r_weapon,bVar1,false);
+      ps->weapState[0].weaponState = 6;
+      ps->weapState[0].weaponTime = iVar6;
+      PM_StartWeaponAnim(ps,WEAP_RAISE_LADDER_AIM,WEAPON_HAND_DEFAULT);
+      BG_AnimScriptEvent(pm->m_bgHandler,ps,ANIM_ET_RAISE_LADDER_AIM,0,0,&pml->holdrand);
     }
-    else if (iVar8 == 0xd) {
-      bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&ppVar1->pm_flags,ACTIVE,6);
-      if (!bVar2) {
-        bVar2 = BG_UsingAlternate(ppVar1);
-        iVar7 = BG_LadderAimRaiseTime(ppVar1,pWVar9,bVar2,false);
-        ppVar1->weapState[0].weaponState = 6;
-        ppVar1->weapState[0].weaponTime = iVar7;
-        PM_StartWeaponAnim(ppVar1,WEAP_RAISE_LADDER_AIM,WEAPON_HAND_DEFAULT);
+    else if (iVar7 == 0xd) {
+      bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+      if (!bVar1) {
+        bVar1 = BG_UsingAlternate(ps);
+        iVar6 = BG_LadderAimRaiseTime(ps,r_weapon,bVar1,false);
+        ps->weapState[0].weaponState = 6;
+        ps->weapState[0].weaponTime = iVar6;
+        PM_StartWeaponAnim(ps,WEAP_RAISE_LADDER_AIM,WEAPON_HAND_DEFAULT);
       }
     }
   }
-  if (ppVar1->weapState[0].weaponTime < 1) {
-    if (iVar8 == 6) {
-      ppVar1->weapState[0].weaponState = 0x30;
-      PM_StartWeaponAnim(ppVar1,WEAP_IDLE,WEAPON_HAND_DEFAULT);
-      BG_AnimScriptEvent(param_1->m_bgHandler,ppVar1,ANIM_ET_LADDER_AIM,0,0,&param_2->holdrand);
+  if (ps->weapState[0].weaponTime < 1) {
+    if (iVar7 == 6) {
+      ps->weapState[0].weaponState = 0x30;
+      PM_StartWeaponAnim(ps,WEAP_IDLE,WEAPON_HAND_DEFAULT);
+      BG_AnimScriptEvent(pm->m_bgHandler,ps,ANIM_ET_LADDER_AIM,0,0,&pml->holdrand);
     }
-    else if (iVar8 == 0xd) {
-      bVar2 = BG_Ladder_CanAim(pWVar9,ppVar1,false);
-      if (bVar2) {
-        ppVar1->weapState[0].weaponState = 6;
-        bVar2 = BG_UsingAlternate(ppVar1);
-        iVar8 = BG_LadderAimRaiseTime(ppVar1,pWVar9,bVar2,false);
-        ppVar1->weapState[0].weaponTime = iVar8;
-        PM_StartWeaponAnim(ppVar1,WEAP_RAISE_LADDER_AIM,WEAPON_HAND_DEFAULT);
-        BG_AnimScriptEvent(param_1->m_bgHandler,ppVar1,ANIM_ET_RAISE_LADDER,0,0,&param_2->holdrand);
+    else if (iVar7 == 0xd) {
+      bVar1 = BG_Ladder_CanAim(r_weapon,ps,false);
+      if (bVar1) {
+        ps->weapState[0].weaponState = 6;
+        bVar1 = BG_UsingAlternate(ps);
+        iVar7 = BG_LadderAimRaiseTime(ps,r_weapon,bVar1,false);
+        ps->weapState[0].weaponTime = iVar7;
+        PM_StartWeaponAnim(ps,WEAP_RAISE_LADDER_AIM,WEAPON_HAND_DEFAULT);
+        BG_AnimScriptEvent(pm->m_bgHandler,ps,ANIM_ET_RAISE_LADDER,0,0,&pml->holdrand);
       }
       else {
-        bVar2 = BG_Ladder_CanClimb(ppVar1);
-        if (bVar2) {
-          ppVar1->weapState[0].weaponState = 0x2f;
-          PM_StartWeaponAnim(ppVar1,WEAP_LADDER_CLIMB_WEAPON,WEAPON_HAND_DEFAULT);
-          BG_AnimScriptEvent(param_1->m_bgHandler,ppVar1,ANIM_ET_LADDER_CLIMB,0,0,&param_2->holdrand
-                            );
+        bVar1 = BG_Ladder_CanClimb(ps);
+        if (bVar1) {
+          ps->weapState[0].weaponState = 0x2f;
+          PM_StartWeaponAnim(ps,WEAP_LADDER_CLIMB_WEAPON,WEAPON_HAND_DEFAULT);
+          BG_AnimScriptEvent(pm->m_bgHandler,ps,ANIM_ET_LADDER_CLIMB,0,0,&pml->holdrand);
         }
         else {
-          ppVar1->weapState[0].weaponState = 6;
-          bVar2 = BG_UsingAlternate(ppVar1);
-          iVar8 = BG_LadderAimRaiseTime(ppVar1,pWVar9,bVar2,false);
-          ppVar1->weapState[0].weaponTime = iVar8;
-          PM_StartWeaponAnim(ppVar1,WEAP_RAISE_LADDER_AIM,WEAPON_HAND_DEFAULT);
+          ps->weapState[0].weaponState = 6;
+          bVar1 = BG_UsingAlternate(ps);
+          iVar7 = BG_LadderAimRaiseTime(ps,r_weapon,bVar1,false);
+          ps->weapState[0].weaponTime = iVar7;
+          PM_StartWeaponAnim(ps,WEAP_RAISE_LADDER_AIM,WEAPON_HAND_DEFAULT);
         }
       }
     }
@@ -1817,114 +1812,114 @@ LAB_1402c49dc:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PM_Ladder_GetChangeWeapon(pmove_t *param_1,Weapon **param_2)
+bool __cdecl PM_Ladder_GetChangeWeapon(pmove_t *pm,Weapon **outWeapon)
 
 {
   uint uVar1;
   uint uVar2;
-  playerState_s *ppVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  int iVar6;
-  Weapon *_Buf1;
+  playerState_s *ps;
+  dvar_t *pdVar3;
+  bool bVar4;
+  int iVar5;
+  Weapon *r_weapon;
   Weapon *_Buf2;
-  Weapon *pWVar7;
-  byte bVar8;
-  bool bVar9;
-  byte bVar10;
+  Weapon *pWVar6;
+  byte bVar7;
+  bool bVar8;
+  byte bVar9;
   
-  if (param_2 == (Weapon **)0x0) {
+  if (outWeapon == (Weapon **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x468,
                        ASSERT_TYPE_ASSERT,"(outWeapon)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x46a,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x46a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  _Buf1 = BG_GetCurrentWeaponForPlayer(param_1->weaponMap,ppVar3);
-  _Buf2 = PM_GetRequestedWeapon(param_1);
-  pdVar4 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
+  r_weapon = BG_GetCurrentWeaponForPlayer(pm->weaponMap,ps);
+  _Buf2 = PM_GetRequestedWeapon(pm);
+  pdVar3 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
   if (DCONST_DVARMPBOOL_ladderEnableEnhanced == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_ladderEnableEnhanced);
-  if ((pdVar4->current).enabled == false) {
-    *param_2 = &NULL_WEAPON;
-    return _Buf1->weaponIdx != 0;
+  if ((pdVar3->current).enabled == false) {
+    *outWeapon = &NULL_WEAPON;
+    return r_weapon->weaponIdx != 0;
   }
-  pWVar7 = BG_GetBestLadderWeapon(param_1->weaponMap,ppVar3);
-  uVar1 = ppVar3->weapState[1].weaponState;
-  uVar2 = ppVar3->weapState[0].weaponState;
-  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar3->pm_flags,ACTIVE,6);
-  if ((bVar5) && (bVar5 = BG_HasLadderHand(ppVar3), !bVar5)) {
-    bVar5 = BG_UsingAlternate(ppVar3);
-    bVar5 = BG_IsLadderWeapon(_Buf1,bVar5);
-    if ((!bVar5) || ((ppVar3->weapCommon).fWeaponPosFrac <= 0.0)) {
-      bVar10 = 1;
+  pWVar6 = BG_GetBestLadderWeapon(pm->weaponMap,ps);
+  uVar1 = ps->weapState[1].weaponState;
+  uVar2 = ps->weapState[0].weaponState;
+  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+  if ((bVar4) && (bVar4 = BG_HasLadderHand(ps), !bVar4)) {
+    bVar4 = BG_UsingAlternate(ps);
+    bVar4 = BG_IsLadderWeapon(r_weapon,bVar4);
+    if ((!bVar4) || ((ps->weapCommon).fWeaponPosFrac <= 0.0)) {
+      bVar9 = 1;
       goto LAB_1402c5f02;
     }
   }
-  bVar10 = 0;
+  bVar9 = 0;
 LAB_1402c5f02:
-  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar3->pm_flags,ACTIVE,6);
-  if (((bVar5) || (bVar5 = BG_HasLadderHand(ppVar3), !bVar5)) ||
+  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+  if (((bVar4) || (bVar4 = BG_HasLadderHand(ps), !bVar4)) ||
      ((uVar1 < 0x33 && ((0x4000000001f82U >> ((longlong)(int)uVar1 & 0x3fU) & 1) != 0)))) {
-    bVar8 = 0;
+    bVar7 = 0;
   }
   else {
-    bVar8 = 1;
+    bVar7 = 1;
   }
-  bVar8 = bVar8 | bVar10;
-  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar3->pm_flags,ACTIVE,6);
-  if ((((bVar5) && (bVar5 = BG_HasLadderHand(ppVar3), bVar5)) && (uVar2 == 1)) ||
+  bVar7 = bVar7 | bVar9;
+  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+  if ((((bVar4) && (bVar4 = BG_HasLadderHand(ps), bVar4)) && (uVar2 == 1)) ||
      (((uVar2 < 0x31 && ((0x1000000012040U >> ((longlong)(int)uVar2 & 0x3fU) & 1) != 0)) &&
-      ((iVar6 = BG_GetAmmoInClip(ppVar3,_Buf1,false,WEAPON_HAND_DEFAULT), iVar6 == 0 &&
-       ((ppVar3->ladderState).mode != LADDER_MODE_SLIDE)))))) {
-    bVar8 = 1;
+      ((iVar5 = BG_GetAmmoInClip(ps,r_weapon,false,WEAPON_HAND_DEFAULT), iVar5 == 0 &&
+       ((ps->ladderState).mode != LADDER_MODE_SLIDE)))))) {
+    bVar7 = 1;
   }
-  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar3->pm_flags,ACTIVE,6);
-  if (((bVar5) || (iVar6 = memcmp(_Buf1,_Buf2,0x3c), iVar6 == 0)) ||
-     ((bVar5 = BG_HasLadderHand(ppVar3), !bVar5 || (uVar1 == 0x32)))) {
-    bVar10 = 0;
+  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+  if (((bVar4) || (iVar5 = memcmp(r_weapon,_Buf2,0x3c), iVar5 == 0)) ||
+     ((bVar4 = BG_HasLadderHand(ps), !bVar4 || (uVar1 == 0x32)))) {
+    bVar9 = 0;
   }
   else {
-    bVar10 = 1;
+    bVar9 = 1;
   }
-  if ((ppVar3->ladderState).mode == LADDER_MODE_VAULTING) {
-    bVar10 = 1;
+  if ((ps->ladderState).mode == LADDER_MODE_VAULTING) {
+    bVar9 = 1;
   }
-  bVar9 = (bool)(bVar8 | bVar10);
-  bVar5 = BG_HasLadderHand(ppVar3);
-  if (((bVar5) && (iVar6 = memcmp(_Buf1,_Buf2,0x3c), iVar6 == 0)) &&
+  bVar8 = (bool)(bVar7 | bVar9);
+  bVar4 = BG_HasLadderHand(ps);
+  if (((bVar4) && (iVar5 = memcmp(r_weapon,_Buf2,0x3c), iVar5 == 0)) &&
      ((uVar1 - 7 < 6 || (((uVar1 == 0x32 || (uVar2 - 7 < 6)) || (uVar2 == 0x32)))))) {
-    bVar9 = false;
+    bVar8 = false;
   }
-  bVar5 = false;
+  bVar4 = false;
   if (uVar2 != 0x2c) {
-    bVar5 = bVar9;
+    bVar4 = bVar8;
   }
-  if ((bVar5 != false) &&
-     ((bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-               TestFlagInternal(&ppVar3->pm_flags,ACTIVE,6), !bVar9 ||
-      (_Buf1 = pWVar7, (ppVar3->ladderState).mode == LADDER_MODE_VAULTING)))) {
-    _Buf1 = _Buf2;
+  if ((bVar4 != false) &&
+     ((bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+               TestFlagInternal(&ps->pm_flags,ACTIVE,6), !bVar8 ||
+      (r_weapon = pWVar6, (ps->ladderState).mode == LADDER_MODE_VAULTING)))) {
+    r_weapon = _Buf2;
   }
-  *param_2 = _Buf1;
-  return bVar5;
+  *outWeapon = r_weapon;
+  return bVar4;
 }
 
 
@@ -1943,7 +1938,7 @@ LAB_1402c5f02:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-PM_Ladder_ResolveCharacterCollision(pmove_t *param_1,BgAntiLagEntityInfo *param_2,float param_3)
+PM_Ladder_ResolveCharacterCollision(pmove_t *pm,BgAntiLagEntityInfo *entityInfo,float ladderWidth)
 
 {
   playerState_s *ppVar1;
@@ -1956,32 +1951,32 @@ PM_Ladder_ResolveCharacterCollision(pmove_t *param_1,BgAntiLagEntityInfo *param_
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x4ae,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x4ae,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (BgAntiLagEntityInfo *)0x0) {
+  if (entityInfo == (BgAntiLagEntityInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x4b0,
                        ASSERT_TYPE_ASSERT,"(entityInfo)","%s");
   }
-  BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)param_2,&local_48);
+  BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)entityInfo,&local_48);
   local_58.v[0] = local_48.v[0] - (ppVar1->origin).v[0];
   local_58.v[1] = local_48.v[1] - (ppVar1->origin).v[1];
   local_58.v[2] = local_48.v[2] - (ppVar1->origin).v[2];
-  this = &param_1->refFrame;
+  this = &pm->refFrame;
   fVar2 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&ppVar1->velocity);
   fVar3 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&local_58);
   if (0.0 <= fVar3 * fVar2) {
     fVar2 = WorldUpReferenceFrame::GetRightContribution((WorldUpReferenceFrame *)this,&local_58);
-    if (ABS(fVar2) <= param_3) {
+    if (ABS(fVar2) <= ladderWidth) {
       WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)this,0.0,&ppVar1->velocity);
     }
   }
@@ -2034,41 +2029,41 @@ PM_Ladder_ResolveCharacterCollision(pmove_t *param_1,BgAntiLagEntityInfo *param_
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl PM_LadderMove(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_LadderMove(pmove_t *pm,pml_t *pml)
 
 {
-  vec3_t *pvVar1;
-  char cVar2;
-  playerState_s *ppVar3;
-  dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  longlong lVar7;
-  SuitDef *pSVar8;
-  LadderMode LVar9;
-  ulonglong uVar10;
-  float fVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
+  vec3_t *outProjectedPoint;
+  char cVar1;
+  playerState_s *ps;
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  longlong lVar5;
+  SuitDef *pSVar6;
+  LadderMode LVar7;
+  ulonglong uVar8;
+  float fVar9;
+  float fVar10;
+  undefined1 auVar11 [16];
   undefined1 extraout_var [60];
+  float fVar12;
+  undefined4 uVar13;
   float fVar14;
-  undefined4 uVar15;
-  float fVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [16];
-  float fVar20;
-  undefined1 auVar21 [64];
-  undefined1 auVar22 [64];
-  uint uVar23;
-  uint uVar24;
-  undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
+  float fVar15;
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [16];
+  float fVar18;
+  undefined1 auVar19 [64];
+  undefined1 auVar20 [64];
+  uint uVar21;
+  uint uVar22;
+  undefined1 auVar23 [64];
+  undefined1 auVar24 [64];
+  uint uVar25;
+  uint uVar26;
   uint uVar27;
-  uint uVar28;
-  uint uVar29;
-  float fVar30;
-  undefined1 auVar31 [64];
+  float fVar28;
+  undefined1 auVar29 [64];
   undefined1 auStackY_1e8 [32];
   float local_190;
   vec3_t local_180;
@@ -2085,97 +2080,94 @@ void __cdecl PM_LadderMove(pmove_t *param_1,pml_t *param_2)
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1e8;
   Sys_ProfBeginNamedEvent(0xff808080,"PM_LadderMove");
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x4ca,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x4ca,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar17 = 0.2;
+  fVar15 = 0.2;
   local_190 = 0.2;
-  bVar6 = Com_GameMode_SupportsFeature(FAST_SIDE_LADDER_MOVEMENT);
-  pdVar5 = DCONST_DVARFLT_fastSideLadderScale;
-  if (bVar6) {
+  bVar4 = Com_GameMode_SupportsFeature(FAST_SIDE_LADDER_MOVEMENT);
+  pdVar3 = DCONST_DVARFLT_fastSideLadderScale;
+  if (bVar4) {
     if (DCONST_DVARFLT_fastSideLadderScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_fastSideLadderScale);
-    fVar17 = (pdVar5->current).value;
-    local_190 = fVar17;
+    fVar15 = (pdVar3->current).value;
+    local_190 = fVar15;
   }
-  bVar6 = Jump_Check(param_1,param_2);
-  if (bVar6) {
-    PM_AirMove(param_1,param_2);
+  bVar4 = Jump_Check(pm,pml);
+  if (bVar4) {
+    PM_AirMove(pm,pml);
     goto LAB_1402c4427;
   }
-  bVar6 = PM_UseLegacyMouseLadderMove();
-  auVar21 = ZEXT464(0x3f800000);
-  auVar13 = auVar21._0_16_;
-  if (bVar6) {
-    auVar22._0_4_ = I_fclamp((param_2->forward).v[2] * 2.5 + 0.625,-1.0,1.0);
-    auVar22._4_60_ = extraout_var;
-    auVar13 = auVar22._0_16_;
+  bVar4 = PM_UseLegacyMouseLadderMove();
+  auVar19 = ZEXT464(0x3f800000);
+  auVar11 = auVar19._0_16_;
+  if (bVar4) {
+    auVar20._0_4_ = I_fclamp((pml->forward).v[2] * 2.5 + 0.625,-1.0,1.0);
+    auVar20._4_60_ = extraout_var;
+    auVar11 = auVar20._0_16_;
   }
-  auVar31 = ZEXT1664(auVar13);
-  LVar9 = (ppVar3->ladderState).mode;
-  lVar7 = (**(code **)((longlong)*param_1->m_bgHandler + 400))
-                    (param_1->m_bgHandler,ppVar3->clientNum);
-  BG_GetLadderInfo(&ppVar3->origin,param_1->m_bgHandler,(LadderInfo *)&local_158._s_1,&local_108,
-                   LVar9 == LADDER_MODE_INVALID,(uint *)(lVar7 + 8),(uint *)(lVar7 + 0x10));
-  param_2->ladderWidth = local_11c;
-  (param_2->forward).v[2] = 0.0;
-  fVar11 = (param_2->forward).v[0];
-  auVar18 = ZEXT416((uint)SQRT(fVar11 * fVar11 + (param_2->forward).v[1] * (param_2->forward).v[1]))
-  ;
-  auVar25 = ZEXT464(0x80000000);
-  auVar13 = vcmpss_avx(auVar18,auVar25._0_16_,2);
-  auVar13 = vblendvps_avx(auVar18,auVar21._0_16_,auVar13);
-  fVar16 = auVar21._0_4_ / auVar13._0_4_;
-  (param_2->forward).v[0] = fVar11 * fVar16;
-  (param_2->forward).v[1] = fVar16 * (param_2->forward).v[1];
-  (param_2->forward).v[2] = fVar16 * (param_2->forward).v[2];
-  bVar6 = PM_UseLegacyMouseLadderMove();
-  uVar23 = 0x80000000;
-  auVar22 = ZEXT1264(ZEXT812(0));
-  pvVar1 = &param_2->right;
-  (param_2->right).v[2] = 0.0;
-  if (bVar6) {
-    fVar11 = (param_2->right).v[1];
-    fVar16 = pvVar1->v[0];
-    auVar18 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar11 * fVar11));
-    auVar13 = vcmpss_avx(auVar18,auVar25._0_16_,2);
-    auVar13 = vblendvps_avx(auVar18,auVar21._0_16_,auVar13);
-    fVar14 = auVar21._0_4_ / auVar13._0_4_;
-    local_170[0]._0_4_ = fVar16 * fVar14;
-    local_170[0]._4_4_ = fVar11 * fVar14;
+  auVar29 = ZEXT1664(auVar11);
+  LVar7 = (ps->ladderState).mode;
+  lVar5 = (**(code **)((longlong)*pm->m_bgHandler + 400))(pm->m_bgHandler,ps->clientNum);
+  BG_GetLadderInfo(&ps->origin,pm->m_bgHandler,(LadderInfo *)&local_158._s_1,&local_108,
+                   LVar7 == LADDER_MODE_INVALID,(uint *)(lVar5 + 8),(uint *)(lVar5 + 0x10));
+  pml->ladderWidth = local_11c;
+  (pml->forward).v[2] = 0.0;
+  fVar9 = (pml->forward).v[0];
+  auVar16 = ZEXT416((uint)SQRT(fVar9 * fVar9 + (pml->forward).v[1] * (pml->forward).v[1]));
+  auVar23 = ZEXT464(0x80000000);
+  auVar11 = vcmpss_avx(auVar16,auVar23._0_16_,2);
+  auVar11 = vblendvps_avx(auVar16,auVar19._0_16_,auVar11);
+  fVar14 = auVar19._0_4_ / auVar11._0_4_;
+  (pml->forward).v[0] = fVar9 * fVar14;
+  (pml->forward).v[1] = fVar14 * (pml->forward).v[1];
+  (pml->forward).v[2] = fVar14 * (pml->forward).v[2];
+  bVar4 = PM_UseLegacyMouseLadderMove();
+  uVar21 = 0x80000000;
+  auVar20 = ZEXT1264(ZEXT812(0));
+  outProjectedPoint = &pml->right;
+  (pml->right).v[2] = 0.0;
+  if (bVar4) {
+    fVar9 = (pml->right).v[1];
+    fVar14 = outProjectedPoint->v[0];
+    auVar16 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar9 * fVar9));
+    auVar11 = vcmpss_avx(auVar16,auVar23._0_16_,2);
+    auVar11 = vblendvps_avx(auVar16,auVar19._0_16_,auVar11);
+    fVar12 = auVar19._0_4_ / auVar11._0_4_;
+    local_170[0]._0_4_ = fVar14 * fVar12;
+    local_170[0]._4_4_ = fVar9 * fVar12;
     local_170[0].v[2] = 0.0;
-    ProjectPointOnPlane(local_170,local_158.m,pvVar1);
+    ProjectPointOnPlane(local_170,local_158.m,outProjectedPoint);
   }
   else {
-    fVar11 = -(float)local_158._0_4_;
-    (param_2->right).v[1] = fVar11;
-    auVar18 = ZEXT416((uint)SQRT(fVar11 * fVar11 + (float)local_158._4_4_ * (float)local_158._4_4_))
-    ;
-    auVar13 = vcmpss_avx(auVar18,auVar25._0_16_,2);
-    auVar13 = vblendvps_avx(auVar18,auVar21._0_16_,auVar13);
-    fVar11 = auVar21._0_4_ / auVar13._0_4_;
-    pvVar1->v[0] = (float)local_158._4_4_ * fVar11;
-    (param_2->right).v[1] = fVar11 * (param_2->right).v[1];
-    (param_2->right).v[2] = fVar11 * (param_2->right).v[2];
-    pvVar1->v[0] = -pvVar1->v[0];
-    (param_2->right).v[1] = -(param_2->right).v[1];
-    (param_2->right).v[2] = -(param_2->right).v[2];
+    fVar9 = -(float)local_158._0_4_;
+    (pml->right).v[1] = fVar9;
+    auVar16 = ZEXT416((uint)SQRT(fVar9 * fVar9 + (float)local_158._4_4_ * (float)local_158._4_4_));
+    auVar11 = vcmpss_avx(auVar16,auVar23._0_16_,2);
+    auVar11 = vblendvps_avx(auVar16,auVar19._0_16_,auVar11);
+    fVar9 = auVar19._0_4_ / auVar11._0_4_;
+    outProjectedPoint->v[0] = (float)local_158._4_4_ * fVar9;
+    (pml->right).v[1] = fVar9 * (pml->right).v[1];
+    (pml->right).v[2] = fVar9 * (pml->right).v[2];
+    outProjectedPoint->v[0] = -outProjectedPoint->v[0];
+    (pml->right).v[1] = -(pml->right).v[1];
+    (pml->right).v[2] = -(pml->right).v[2];
   }
-  fVar11 = PM_CmdScale(ppVar3,&param_1->cmd);
-  pdVar5 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
-  local_180.v[0] = (float)auVar22._0_4_;
+  fVar9 = PM_CmdScale(ps,&pm->cmd);
+  pdVar3 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
+  local_180.v[0] = (float)auVar20._0_4_;
   local_180.v[1] = local_180.v[0];
   local_180.v[2] = local_180.v[0];
   if (DCONST_DVARMPBOOL_ladderEnableEnhanced == (dvar_t *)0x0) {
@@ -2183,23 +2175,23 @@ void __cdecl PM_LadderMove(pmove_t *param_1,pml_t *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  fVar16 = fVar11;
+  fVar14 = fVar9;
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_ladderEnableEnhanced);
-  pdVar4 = DCONST_DVARMPSPFLT_player_ladderVerticalSpeedScale;
-  if ((pdVar5->current).enabled != false) {
-    pdVar4 = DCONST_DVARMPSPFLT_player_ladderEnhancedVerticalSpeedScale;
+  pdVar2 = DCONST_DVARMPSPFLT_player_ladderVerticalSpeedScale;
+  if ((pdVar3->current).enabled != false) {
+    pdVar2 = DCONST_DVARMPSPFLT_player_ladderEnhancedVerticalSpeedScale;
   }
-  if (pdVar4 == (dvar_t *)0x0) {
+  if (pdVar2 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar4);
-  pdVar5 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
-  fVar14 = (pdVar4->current).value;
-  cVar2 = (param_1->cmd).forwardmove;
-  if (cVar2 != '\0') {
-    local_180.v[2] = fVar14 * auVar31._0_4_ * fVar16 * (float)(int)cVar2;
+  Dvar_CheckFrontendServerThread(pdVar2);
+  pdVar3 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
+  fVar12 = (pdVar2->current).value;
+  cVar1 = (pm->cmd).forwardmove;
+  if (cVar1 != '\0') {
+    local_180.v[2] = fVar12 * auVar29._0_4_ * fVar14 * (float)(int)cVar1;
   }
   if (DCONST_DVARMPBOOL_ladderEnableEnhanced == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2207,10 +2199,10 @@ void __cdecl PM_LadderMove(pmove_t *param_1,pml_t *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_ladderEnableEnhanced);
-  pdVar4 = DCONST_DVARMPBOOL_ladderEnableStrafe;
-  if ((pdVar5->current).enabled == false) {
+  pdVar2 = DCONST_DVARMPBOOL_ladderEnableStrafe;
+  if ((pdVar3->current).enabled == false) {
 LAB_1402c3ade:
-    bVar6 = true;
+    bVar4 = true;
   }
   else {
     if (DCONST_DVARMPBOOL_ladderEnableStrafe == (dvar_t *)0x0) {
@@ -2219,30 +2211,30 @@ LAB_1402c3ade:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_ladderEnableStrafe);
-    if ((pdVar4->current).enabled != false) goto LAB_1402c3ade;
-    bVar6 = false;
+    if ((pdVar2->current).enabled != false) goto LAB_1402c3ade;
+    bVar4 = false;
   }
-  pdVar5 = DCONST_DVARMPFLT_ladderCrouchSlideSpeed;
-  cVar2 = (param_1->cmd).rightmove;
-  if ((cVar2 != '\0') && (bVar6)) {
-    auVar13 = vcvtdq2ps_avx(ZEXT416((uint)(int)cVar2));
-    fVar17 = fVar16 * fVar17 * auVar13._0_4_;
-    local_180.v[0] = fVar17 * pvVar1->v[0] + local_180.v[0];
-    local_180.v[1] = fVar17 * (param_2->right).v[1] + local_180.v[1];
-    local_180.v[2] = fVar17 * (param_2->right).v[2] + local_180.v[2];
+  pdVar3 = DCONST_DVARMPFLT_ladderCrouchSlideSpeed;
+  cVar1 = (pm->cmd).rightmove;
+  if ((cVar1 != '\0') && (bVar4)) {
+    auVar11 = vcvtdq2ps_avx(ZEXT416((uint)(int)cVar1));
+    fVar15 = fVar14 * fVar15 * auVar11._0_4_;
+    local_180.v[0] = fVar15 * outProjectedPoint->v[0] + local_180.v[0];
+    local_180.v[1] = fVar15 * (pml->right).v[1] + local_180.v[1];
+    local_180.v[2] = fVar15 * (pml->right).v[2] + local_180.v[2];
   }
-  uVar10 = (param_1->cmd).buttons >> 0x26;
-  uVar15 = local_180.v[2];
-  if ((uVar10 & 1) != 0) {
+  uVar8 = (pm->cmd).buttons >> 0x26;
+  uVar13 = local_180.v[2];
+  if ((uVar8 & 1) != 0) {
     if (DCONST_DVARMPFLT_ladderCrouchSlideSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_ladderCrouchSlideSpeed);
-    pdVar4 = DCONST_DVARMPFLT_ladderCrouchSlideAccel;
-    uVar15 = (pdVar5->current).unsignedInt ^ uVar23;
-    if ((ppVar3->velocity).v[2] <= (float)uVar15) {
+    pdVar2 = DCONST_DVARMPFLT_ladderCrouchSlideAccel;
+    uVar13 = (pdVar3->current).unsignedInt ^ uVar21;
+    if ((ps->velocity).v[2] <= (float)uVar13) {
       if (DCONST_DVARMPFLT_ladderCrouchSlideAccel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2250,196 +2242,196 @@ LAB_1402c3ade:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_ladderCrouchSlideAccel);
-      uVar15 = (ppVar3->velocity).v[2] - (pdVar4->current).value * param_2->frametime;
+      uVar13 = (ps->velocity).v[2] - (pdVar2->current).value * pml->frametime;
     }
   }
-  local_180.v[2] = (float)uVar15;
-  BG_GetNormalizedMovementCmd(&param_1->cmd,local_170);
-  pdVar5 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
-  auVar13 = auVar25._0_16_;
-  uVar23 = 0;
-  uVar24 = 0;
-  uVar27 = 0x7fffffff;
-  uVar28 = 0;
-  uVar29 = 0;
-  if ((uVar10 & 1) == 0) {
+  local_180.v[2] = (float)uVar13;
+  BG_GetNormalizedMovementCmd(&pm->cmd,local_170);
+  pdVar3 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
+  auVar11 = auVar23._0_16_;
+  uVar21 = 0;
+  uVar22 = 0;
+  uVar25 = 0x7fffffff;
+  uVar26 = 0;
+  uVar27 = 0;
+  if ((uVar8 & 1) == 0) {
     if (DCONST_DVARMPBOOL_ladderEnableEnhanced == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    uVar15 = local_170[0].v[0];
+    uVar13 = local_170[0].v[0];
     Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_ladderEnableEnhanced);
-    auVar13 = auVar25._0_16_;
-    if (((pdVar5->current).enabled != false) && (!bVar6)) goto LAB_1402c3cb2;
-    auVar18._0_4_ = uVar15 & uVar27;
-    auVar18._4_4_ = 0;
-    auVar18._8_4_ = uVar23 & uVar28;
-    auVar18._12_4_ = uVar24 & uVar29;
+    auVar11 = auVar23._0_16_;
+    if (((pdVar3->current).enabled != false) && (!bVar4)) goto LAB_1402c3cb2;
+    auVar16._0_4_ = uVar13 & uVar25;
+    auVar16._4_4_ = 0;
+    auVar16._8_4_ = uVar21 & uVar26;
+    auVar16._12_4_ = uVar22 & uVar27;
   }
   else {
 LAB_1402c3cb2:
-    auVar18 = auVar21._0_16_;
+    auVar16 = auVar19._0_16_;
   }
-  pdVar5 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
-  auVar25 = ZEXT1664(auVar18);
-  fVar20 = SQRT(local_108.v[0] * local_108.v[0] + local_108.v[1] * local_108.v[1] +
+  pdVar3 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
+  auVar23 = ZEXT1664(auVar16);
+  fVar18 = SQRT(local_108.v[0] * local_108.v[0] + local_108.v[1] * local_108.v[1] +
                 local_108.v[2] * local_108.v[2]);
-  auVar13 = vcmpss_avx(ZEXT416((uint)fVar20),auVar13,2);
-  auVar13 = vblendvps_avx(ZEXT416((uint)fVar20),auVar21._0_16_,auVar13);
-  fVar12 = auVar21._0_4_ / auVar13._0_4_;
-  fVar17 = local_108.v[0] * fVar12;
-  fVar16 = local_108.v[1] * fVar12;
-  fVar12 = local_108.v[2] * fVar12;
-  auVar13 = vminss_avx(ZEXT416((uint)(fVar20 / LADDER_MAGNETISM_SCALE_DIST)),auVar21._0_16_);
-  auVar26 = ZEXT1664(auVar13);
+  auVar11 = vcmpss_avx(ZEXT416((uint)fVar18),auVar11,2);
+  auVar11 = vblendvps_avx(ZEXT416((uint)fVar18),auVar19._0_16_,auVar11);
+  fVar10 = auVar19._0_4_ / auVar11._0_4_;
+  fVar15 = local_108.v[0] * fVar10;
+  fVar14 = local_108.v[1] * fVar10;
+  fVar10 = local_108.v[2] * fVar10;
+  auVar11 = vminss_avx(ZEXT416((uint)(fVar18 / LADDER_MAGNETISM_SCALE_DIST)),auVar19._0_16_);
+  auVar24 = ZEXT1664(auVar11);
   if (DCONST_DVARMPBOOL_ladderEnableEnhanced == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_ladderEnableEnhanced);
-  pdVar4 = DCONST_DVARMPFLT_ladderMagnetismSpeed;
-  if (((pdVar5->current).enabled != false) && (!bVar6)) {
-    pdVar4 = DCONST_DVARMPFLT_ladderMagnetismEnhancedSpeed;
+  pdVar2 = DCONST_DVARMPFLT_ladderMagnetismSpeed;
+  if (((pdVar3->current).enabled != false) && (!bVar4)) {
+    pdVar2 = DCONST_DVARMPFLT_ladderMagnetismEnhancedSpeed;
   }
-  if (pdVar4 == (dvar_t *)0x0) {
+  if (pdVar2 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar4);
-  fVar30 = auVar31._0_4_;
-  fVar20 = (pdVar4->current).value * auVar26._0_4_ * auVar25._0_4_;
-  local_180.v[0] = fVar20 * fVar17 + local_180.v[0];
-  local_180.v[1] = fVar20 * fVar16 + local_180.v[1];
-  local_180.v[2] = fVar20 * fVar12 + local_180.v[2];
-  if (auVar22._0_4_ < (ppVar3->weapCommon).fWeaponPosFrac) {
-    bVar6 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-            ::TestFlagInternal(&(ppVar3->weapCommon).weapFlags,ACTIVE,6);
-    fVar30 = auVar31._0_4_;
-    if (!bVar6) {
-      local_180.v[0] = (float)auVar22._0_4_;
-      *(undefined8 *)&ppVar3->velocity = 0;
-      (ppVar3->velocity).v[2] = 0.0;
+  Dvar_CheckFrontendServerThread(pdVar2);
+  fVar28 = auVar29._0_4_;
+  fVar18 = (pdVar2->current).value * auVar24._0_4_ * auVar23._0_4_;
+  local_180.v[0] = fVar18 * fVar15 + local_180.v[0];
+  local_180.v[1] = fVar18 * fVar14 + local_180.v[1];
+  local_180.v[2] = fVar18 * fVar10 + local_180.v[2];
+  if (auVar20._0_4_ < (ps->weapCommon).fWeaponPosFrac) {
+    bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+            ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,6);
+    fVar28 = auVar29._0_4_;
+    if (!bVar4) {
+      local_180.v[0] = (float)auVar20._0_4_;
+      *(undefined8 *)&ps->velocity = 0;
+      (ps->velocity).v[2] = 0.0;
       local_180.v[1] = local_180.v[0];
       local_180.v[2] = local_180.v[0];
     }
   }
   BGMovingPlatformClient::AdjustWishVelocityForLadder
-            (param_1->movingPlatforms,param_1,param_2,pvVar1,fVar14,fVar30,fVar11,local_190,
-             &local_180,local_158.m);
-  fVar11 = SQRT(local_180.v[1] * local_180.v[1] + local_180.v[0] * local_180.v[0] +
-                local_180.v[2] * local_180.v[2]);
-  auVar25 = ZEXT464(0x80000000);
-  auVar13 = vcmpss_avx(ZEXT416((uint)fVar11),auVar25._0_16_,2);
-  auVar13 = vblendvps_avx(ZEXT416((uint)fVar11),auVar21._0_16_,auVar13);
-  fVar17 = auVar21._0_4_ / auVar13._0_4_;
-  local_f8[0]._0_4_ = local_180.v[0] * fVar17;
-  local_f8[0]._4_4_ = local_180.v[1] * fVar17;
-  local_f8[0]._8_4_ = local_180.v[2] * fVar17;
-  PM_Accelerate(param_1,param_2,local_f8,fVar11,9.0);
-  fVar17 = auVar22._0_4_;
-  auVar13 = auVar22._0_16_;
-  if (((param_1->cmd).forwardmove == '\0') && ((uVar10 & 1) == 0)) {
-    fVar11 = (ppVar3->velocity).v[2];
-    fVar16 = (float)ppVar3->gravity * param_2->frametime;
-    if (fVar11 <= fVar17) {
-      auVar19 = ZEXT416((uint)(fVar11 + fVar16));
-      auVar18 = vcmpss_avx(auVar13,auVar19,1);
-      auVar18 = vblendvps_avx(auVar19,auVar13,auVar18);
-      (ppVar3->velocity).v[2] = auVar18._0_4_;
+            (pm->movingPlatforms,pm,pml,outProjectedPoint,fVar12,fVar28,fVar9,local_190,&local_180,
+             local_158.m);
+  fVar9 = SQRT(local_180.v[1] * local_180.v[1] + local_180.v[0] * local_180.v[0] +
+               local_180.v[2] * local_180.v[2]);
+  auVar23 = ZEXT464(0x80000000);
+  auVar11 = vcmpss_avx(ZEXT416((uint)fVar9),auVar23._0_16_,2);
+  auVar11 = vblendvps_avx(ZEXT416((uint)fVar9),auVar19._0_16_,auVar11);
+  fVar15 = auVar19._0_4_ / auVar11._0_4_;
+  local_f8[0]._0_4_ = local_180.v[0] * fVar15;
+  local_f8[0]._4_4_ = local_180.v[1] * fVar15;
+  local_f8[0]._8_4_ = local_180.v[2] * fVar15;
+  PM_Accelerate(pm,pml,local_f8,fVar9,9.0);
+  fVar15 = auVar20._0_4_;
+  auVar11 = auVar20._0_16_;
+  if (((pm->cmd).forwardmove == '\0') && ((uVar8 & 1) == 0)) {
+    fVar9 = (ps->velocity).v[2];
+    fVar14 = (float)ps->gravity * pml->frametime;
+    if (fVar9 <= fVar15) {
+      auVar17 = ZEXT416((uint)(fVar9 + fVar14));
+      auVar16 = vcmpss_avx(auVar11,auVar17,1);
+      auVar16 = vblendvps_avx(auVar17,auVar11,auVar16);
+      (ps->velocity).v[2] = auVar16._0_4_;
     }
     else {
-      fVar11 = fVar11 - fVar16;
-      (ppVar3->velocity).v[2] = fVar11;
-      if (fVar11 < fVar17) {
-        (ppVar3->velocity).v[2] = 0.0;
+      fVar9 = fVar9 - fVar14;
+      (ps->velocity).v[2] = fVar9;
+      if (fVar9 < fVar15) {
+        (ps->velocity).v[2] = 0.0;
       }
     }
   }
-  if (((param_1->cmd).rightmove == '\0') && ((uVar10 & 1) == 0)) {
-    fVar11 = pvVar1->v[0];
-    fVar16 = (param_2->right).v[1];
-    auVar19 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar11 * fVar11));
-    auVar18 = vcmpss_avx(auVar19,auVar25._0_16_,2);
-    auVar18 = vblendvps_avx(auVar19,auVar21._0_16_,auVar18);
-    fVar12 = auVar21._0_4_;
-    fVar14 = fVar12 / auVar18._0_4_;
-    fVar11 = fVar11 * fVar14;
-    fVar16 = fVar16 * fVar14;
-    fVar14 = fVar16 * (ppVar3->velocity).v[1] + (ppVar3->velocity).v[0] * fVar11;
-    if (fVar14 != fVar17) {
-      fVar17 = -fVar14 * fVar11 + (ppVar3->velocity).v[0];
-      (ppVar3->velocity).v[0] = fVar17;
-      (ppVar3->velocity).v[1] = -fVar14 * fVar16 + (ppVar3->velocity).v[1];
-      fVar20 = fVar14 * param_2->frametime * LADDER_FRICTION;
-      if ((float)((uint)fVar20 & uVar27) < (float)((uint)fVar14 & uVar27)) {
-        fVar30 = fVar20;
-        if (((float)((uint)fVar20 & uVar27) < fVar12) &&
-           (fVar30 = fVar14, fVar12 <= (float)((uint)fVar14 & uVar27))) {
-          auVar13 = vcmpss_avx(auVar13,ZEXT416((uint)fVar20),2);
-          auVar13 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar21._0_16_,auVar13);
-          fVar30 = auVar13._0_4_;
+  if (((pm->cmd).rightmove == '\0') && ((uVar8 & 1) == 0)) {
+    fVar9 = outProjectedPoint->v[0];
+    fVar14 = (pml->right).v[1];
+    auVar17 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar9 * fVar9));
+    auVar16 = vcmpss_avx(auVar17,auVar23._0_16_,2);
+    auVar16 = vblendvps_avx(auVar17,auVar19._0_16_,auVar16);
+    fVar10 = auVar19._0_4_;
+    fVar12 = fVar10 / auVar16._0_4_;
+    fVar9 = fVar9 * fVar12;
+    fVar14 = fVar14 * fVar12;
+    fVar12 = fVar14 * (ps->velocity).v[1] + (ps->velocity).v[0] * fVar9;
+    if (fVar12 != fVar15) {
+      fVar15 = -fVar12 * fVar9 + (ps->velocity).v[0];
+      (ps->velocity).v[0] = fVar15;
+      (ps->velocity).v[1] = -fVar12 * fVar14 + (ps->velocity).v[1];
+      fVar18 = fVar12 * pml->frametime * LADDER_FRICTION;
+      if ((float)((uint)fVar18 & uVar25) < (float)((uint)fVar12 & uVar25)) {
+        fVar28 = fVar18;
+        if (((float)((uint)fVar18 & uVar25) < fVar10) &&
+           (fVar28 = fVar12, fVar10 <= (float)((uint)fVar12 & uVar25))) {
+          auVar11 = vcmpss_avx(auVar11,ZEXT416((uint)fVar18),2);
+          auVar11 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar19._0_16_,auVar11);
+          fVar28 = auVar11._0_4_;
         }
-        (ppVar3->velocity).v[0] = (fVar14 - fVar30) * fVar11 + fVar17;
-        (ppVar3->velocity).v[1] = (fVar14 - fVar30) * fVar16 + (ppVar3->velocity).v[1];
+        (ps->velocity).v[0] = (fVar12 - fVar28) * fVar9 + fVar15;
+        (ps->velocity).v[1] = (fVar12 - fVar28) * fVar14 + (ps->velocity).v[1];
       }
     }
   }
-  uVar23 = 0x80000000;
-  if ((param_1->ground->walking == false) &&
-     ((param_1->bounds->halfSize).v[0] + 0.15 <
-      ((ppVar3->origin).v[1] - local_130) * (float)local_158._4_4_ +
-      ((ppVar3->origin).v[0] - local_134) * (float)local_158._0_4_ +
-      ((ppVar3->origin).v[2] - local_12c) * (float)local_158._8_4_)) {
-    (ppVar3->velocity).v[0] = (ppVar3->velocity).v[0] - (float)local_158._0_4_ * 50.0;
-    (ppVar3->velocity).v[1] = (ppVar3->velocity).v[1] - (float)local_158._4_4_ * 50.0;
-    (ppVar3->velocity).v[2] = (ppVar3->velocity).v[2] - (float)local_158._8_4_ * 50.0;
+  uVar21 = 0x80000000;
+  if ((pm->ground->walking == false) &&
+     ((pm->bounds->halfSize).v[0] + 0.15 <
+      ((ps->origin).v[1] - local_130) * (float)local_158._4_4_ +
+      ((ps->origin).v[0] - local_134) * (float)local_158._0_4_ +
+      ((ps->origin).v[2] - local_12c) * (float)local_158._8_4_)) {
+    (ps->velocity).v[0] = (ps->velocity).v[0] - (float)local_158._0_4_ * 50.0;
+    (ps->velocity).v[1] = (ps->velocity).v[1] - (float)local_158._4_4_ * 50.0;
+    (ps->velocity).v[2] = (ps->velocity).v[2] - (float)local_158._8_4_ * 50.0;
   }
-  PM_UpdatePlayerCollision(param_1,param_2,0,1,1,true);
-  bVar6 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-  if (bVar6) {
-    BG_UpdateMovementDir(param_1,param_2,0);
+  PM_UpdatePlayerCollision(pm,pml,0,1,1,true);
+  bVar4 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+  if (bVar4) {
+    BG_UpdateMovementDir(pm,pml,0);
   }
-  pSVar8 = BG_GetSuitDef(ppVar3->suitIndex);
-  pdVar5 = DVARBOOL_killswitch_ladder_akimbo_cresting_fix_enabled;
-  if (pSVar8 == (SuitDef *)0x0) {
+  pSVar6 = BG_GetSuitDef(ps->suitIndex);
+  pdVar3 = DVARBOOL_killswitch_ladder_akimbo_cresting_fix_enabled;
+  if (pSVar6 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x77a,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  fVar14 = pSVar8->ladder_anchorOffset + (ppVar3->origin).v[2];
-  fVar17 = (ppVar3->velocity).v[1];
-  fVar11 = (ppVar3->velocity).v[0];
-  fVar16 = (ppVar3->velocity).v[2];
-  fVar12 = auVar22._0_4_;
+  fVar12 = pSVar6->ladder_anchorOffset + (ps->origin).v[2];
+  fVar15 = (ps->velocity).v[1];
+  fVar9 = (ps->velocity).v[0];
+  fVar14 = (ps->velocity).v[2];
+  fVar10 = auVar20._0_4_;
   if (DVARBOOL_killswitch_ladder_akimbo_cresting_fix_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_ladder_akimbo_cresting_fix_enabled);
-  pdVar4 = DCONST_DVARMPFLT_ladderVaultOffset;
-  LVar9 = (ppVar3->ladderState).mode;
-  if (((pdVar5->current).enabled == false) || (LVar9 != LADDER_MODE_INVALID)) {
-    bVar6 = true;
+  pdVar2 = DCONST_DVARMPFLT_ladderVaultOffset;
+  LVar7 = (ps->ladderState).mode;
+  if (((pdVar3->current).enabled == false) || (LVar7 != LADDER_MODE_INVALID)) {
+    bVar4 = true;
   }
   else {
-    bVar6 = false;
-    LVar9 = LADDER_MODE_INVALID;
+    bVar4 = false;
+    LVar7 = LADDER_MODE_INVALID;
   }
-  if ((param_1->ground->walking == false) || (LVar9 != LADDER_MODE_SLIDE)) {
-    if (((uVar10 & 1) != 0) &&
-       ((LVar9 == LADDER_MODE_SLIDE ||
-        ((uVar24 = ppVar3->weapState[1].weaponState, uVar24 < 0x30 &&
-         ((0x800000001020U >> ((longlong)(int)uVar24 & 0x3fU) & 1) != 0)))))) {
-      if (auVar22._0_4_ < (ppVar3->weapCommon).fWeaponPosFrac) {
+  if ((pm->ground->walking == false) || (LVar7 != LADDER_MODE_SLIDE)) {
+    if (((uVar8 & 1) != 0) &&
+       ((LVar7 == LADDER_MODE_SLIDE ||
+        ((uVar22 = ps->weapState[1].weaponState, uVar22 < 0x30 &&
+         ((0x800000001020U >> ((longlong)(int)uVar22 & 0x3fU) & 1) != 0)))))) {
+      if (auVar20._0_4_ < (ps->weapCommon).fWeaponPosFrac) {
         GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-        ClearFlagInternal(&ppVar3->pm_flags,ACTIVE,9);
-        PM_ExitAimDownSight(param_1);
+        ClearFlagInternal(&ps->pm_flags,ACTIVE,9);
+        PM_ExitAimDownSight(pm);
       }
-      LVar9 = LADDER_MODE_SLIDE;
+      LVar7 = LADDER_MODE_SLIDE;
       goto LAB_1402c440c;
     }
     if (DCONST_DVARMPFLT_ladderVaultOffset == (dvar_t *)0x0) {
@@ -2448,42 +2440,42 @@ LAB_1402c3cb2:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_ladderVaultOffset);
-    if ((fVar14 < local_120 + (pdVar4->current).value) ||
-       ((float)local_158._28_4_ * fVar17 + (float)local_158._24_4_ * fVar11 +
-        (float)local_158._32_4_ * fVar16 <= fVar12)) {
-      if ((!bVar6) ||
-         (fVar17 = Dvar_GetFloat_Internal_DebugName
+    if ((fVar12 < local_120 + (pdVar2->current).value) ||
+       ((float)local_158._28_4_ * fVar15 + (float)local_158._24_4_ * fVar9 +
+        (float)local_158._32_4_ * fVar14 <= fVar10)) {
+      if ((!bVar4) ||
+         (fVar15 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARMPFLT_ladderCresting,"ladderCresting"),
-         fVar14 < local_120 - fVar17)) {
-        LVar9 = LADDER_MODE_CLIMB;
-        if ((float)((uint)(ppVar3->velocity).v[2] & uVar27) <= 1.1920929e-07) {
-          LVar9 = LADDER_MODE_STATIONARY;
+         fVar12 < local_120 - fVar15)) {
+        LVar7 = LADDER_MODE_CLIMB;
+        if ((float)((uint)(ps->velocity).v[2] & uVar25) <= 1.1920929e-07) {
+          LVar7 = LADDER_MODE_STATIONARY;
         }
       }
       else {
-        LVar9 = LADDER_MODE_CRESTING;
+        LVar7 = LADDER_MODE_CRESTING;
       }
       goto LAB_1402c440c;
     }
-    if ((ppVar3->ladderState).mode != LADDER_MODE_VAULTING) {
-      PM_SetLadderMode(param_1,ppVar3,LADDER_MODE_VAULTING);
-      fVar14 = (float)((uint)LADDER_VAULT_NUDGE_DIST ^ uVar23);
-      fVar17 = (param_1->ps->origin).v[0];
-      fVar11 = (param_1->ps->origin).v[1];
-      fVar16 = fVar14 * (float)local_158._8_4_ + local_120 + 1.1920929e-07;
-      param_1->m_stepHeight = fVar16 - (ppVar3->origin).v[2];
-      param_1->m_flags = param_1->m_flags | 0x100;
-      (ppVar3->origin).v[0] = fVar14 * (float)local_158._0_4_ + fVar17;
-      (ppVar3->origin).v[1] = fVar14 * (float)local_158._4_4_ + fVar11;
-      (ppVar3->origin).v[2] = fVar16;
+    if ((ps->ladderState).mode != LADDER_MODE_VAULTING) {
+      PM_SetLadderMode(pm,ps,LADDER_MODE_VAULTING);
+      fVar12 = (float)((uint)LADDER_VAULT_NUDGE_DIST ^ uVar21);
+      fVar15 = (pm->ps->origin).v[0];
+      fVar9 = (pm->ps->origin).v[1];
+      fVar14 = fVar12 * (float)local_158._8_4_ + local_120 + 1.1920929e-07;
+      pm->m_stepHeight = fVar14 - (ps->origin).v[2];
+      pm->m_flags = pm->m_flags | 0x100;
+      (ps->origin).v[0] = fVar12 * (float)local_158._0_4_ + fVar15;
+      (ps->origin).v[1] = fVar12 * (float)local_158._4_4_ + fVar9;
+      (ps->origin).v[2] = fVar14;
     }
   }
   else {
-    LVar9 = LADDER_MODE_INVALID;
+    LVar7 = LADDER_MODE_INVALID;
 LAB_1402c440c:
-    PM_SetLadderMode(param_1,ppVar3,LVar9);
+    PM_SetLadderMode(pm,ps,LVar7);
   }
-  PM_Ladder_ClampViewAngles(param_1,ppVar3,(LadderInfo *)&local_158._s_1);
+  PM_Ladder_ClampViewAngles(pm,ps,(LadderInfo *)&local_158._s_1);
 LAB_1402c4427:
   Sys_ProfEndNamedEvent();
   return;
@@ -2500,7 +2492,7 @@ LAB_1402c4427:
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 int __cdecl
-BG_GetAmmoInClip(playerState_s *param_1,Weapon *param_2,bool param_3,PlayerHandIndex param_4)
+BG_GetAmmoInClip(playerState_s *ps,Weapon *r_weapon,bool isAlternate,PlayerHandIndex hand)
 
 {
   bool bVar1;
@@ -2513,12 +2505,12 @@ BG_GetAmmoInClip(playerState_s *param_1,Weapon *param_2,bool param_3,PlayerHandI
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4e0,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pAVar3 = BG_AmmoStoreForWeapon(&local_b8,param_2,param_3);
+  pAVar3 = BG_AmmoStoreForWeapon(&local_b8,r_weapon,isAlternate);
   local_78.weapon.weaponIdx = (pAVar3->weapon).weaponIdx;
   local_78.weapon.stickerIndices[0] = (pAVar3->weapon).stickerIndices[0];
   local_78.weapon.stickerIndices[1] = (pAVar3->weapon).stickerIndices[1];
@@ -2533,17 +2525,17 @@ BG_GetAmmoInClip(playerState_s *param_1,Weapon *param_2,bool param_3,PlayerHandI
   local_78.weapon.attachmentVariationIndices._21_8_ =
        *(undefined8 *)((pAVar3->weapon).attachmentVariationIndices + 0x15);
   local_78._56_8_ = *(undefined8 *)&(pAVar3->weapon).weaponCamo;
-  if (param_1 != (playerState_s *)0x0) {
-    bVar1 = BG_HasLadderHand(param_1);
+  if (ps != (playerState_s *)0x0) {
+    bVar1 = BG_HasLadderHand(ps);
     uVar4 = 0;
-    if ((bVar1) && (param_4 == WEAPON_HAND_LEFT)) {
-      param_4 = WEAPON_HAND_DEFAULT;
+    if ((bVar1) && (hand == WEAPON_HAND_LEFT)) {
+      hand = WEAPON_HAND_DEFAULT;
     }
     do {
-      pAVar3 = &(param_1->weapCommon).ammoInClip[(int)uVar4].clipIndex;
+      pAVar3 = &(ps->weapCommon).ammoInClip[(int)uVar4].clipIndex;
       iVar2 = BG_IsClipCompatible(pAVar3,&local_78);
       if (iVar2 != 0) {
-        return *(int *)(pAVar3[1].weapon.weaponAttachments + (longlong)(int)param_4 * 4 + 2);
+        return *(int *)(pAVar3[1].weapon.weaponAttachments + (longlong)(int)hand * 4 + 2);
       }
       uVar4 = uVar4 + 1;
     } while (uVar4 < 0xf);
@@ -2561,10 +2553,10 @@ BG_GetAmmoInClip(playerState_s *param_1,Weapon *param_2,bool param_3,PlayerHandI
 
 void __thiscall
 EdgeOctreeQuery<EdgeOctreeQuerySphere>::SetFlag
-          (EdgeOctreeQuery<EdgeOctreeQuerySphere> *this,EOQ_Flags param_1)
+          (EdgeOctreeQuery<EdgeOctreeQuerySphere> *this,EOQ_Flags flag)
 
 {
-  this->m_flags = this->m_flags | param_1;
+  this->m_flags = this->m_flags | flag;
   return;
 }
 
@@ -2575,10 +2567,10 @@ EdgeOctreeQuery<EdgeOctreeQuerySphere>::SetFlag
 
 void __thiscall
 EdgeOctreeQuery<EdgeOctreeQuerySphere>::ClearFlag
-          (EdgeOctreeQuery<EdgeOctreeQuerySphere> *this,EOQ_Flags param_1)
+          (EdgeOctreeQuery<EdgeOctreeQuerySphere> *this,EOQ_Flags flag)
 
 {
-  this->m_flags = this->m_flags & ~param_1;
+  this->m_flags = this->m_flags & ~flag;
   return;
 }
 
@@ -2600,22 +2592,22 @@ EdgeOctreeQuery<EdgeOctreeQuerySphere>::ClearFlag
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_Jump_PushOffLadder(pmove_t *param_1,playerState_s *param_2,pml_t *param_3)
+void __cdecl PM_Jump_PushOffLadder(pmove_t *pm,playerState_s *ps,pml_t *pml)
 
 {
-  BgWeaponMap *pBVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  longlong lVar4;
+  BgWeaponMap *weaponMap;
+  dvar_t *pdVar1;
+  bool bVar2;
+  longlong lVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
+  undefined1 auVar9 [64];
   undefined1 auVar10 [64];
-  undefined1 auVar11 [64];
-  float fVar12;
-  undefined1 auVar13 [64];
+  float fVar11;
+  undefined1 auVar12 [64];
   undefined1 auStackY_168 [32];
   vec3_t local_120;
   vec3_t local_110 [2];
@@ -2623,102 +2615,100 @@ void __cdecl PM_Jump_PushOffLadder(pmove_t *param_1,playerState_s *param_2,pml_t
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x5d9,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_3 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x5da,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x5db,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,6);
-  if (!bVar3) {
+  bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x5dc,
                        ASSERT_TYPE_ASSERT,"(ps->pm_flags.TestFlag( PMoveFlagsCommon::LADDER ))","%s"
                       );
   }
-  lVar4 = (**(code **)((longlong)*param_1->m_bgHandler + 400))
-                    (param_1->m_bgHandler,param_2->clientNum);
-  BG_GetLadderInfo(&param_2->origin,param_1->m_bgHandler,(LadderInfo *)&local_f8[0]._s_1,
-                   (vec3_t *)0x0,false,(uint *)(lVar4 + 8),(uint *)(lVar4 + 0x10));
-  fVar5 = WorldUpReferenceFrame::GetUpContribution
-                    ((WorldUpReferenceFrame *)&param_1->refFrame,&param_2->velocity);
-  auVar13 = ZEXT1264(ZEXT812(0));
-  WorldUpReferenceFrame::SetUpContribution
-            ((WorldUpReferenceFrame *)&param_1->refFrame,0.0,&param_2->velocity);
-  BG_GetNormalizedMovementCmd(&param_1->cmd,local_110);
-  local_120.v[0] = (param_3->forward).v[0];
-  local_120.v[1] = (param_3->forward).v[1];
-  local_120.v[2] = (param_3->forward).v[2];
-  WorldUpReferenceFrame::SetUpContribution
-            ((WorldUpReferenceFrame *)&param_1->refFrame,0.0,&local_120);
-  auVar11 = ZEXT464(0x3f800000);
-  auVar8 = ZEXT416((uint)SQRT(local_120.v[1] * local_120.v[1] + local_120.v[0] * local_120.v[0] +
+  lVar3 = (**(code **)((longlong)*pm->m_bgHandler + 400))(pm->m_bgHandler,ps->clientNum);
+  BG_GetLadderInfo(&ps->origin,pm->m_bgHandler,(LadderInfo *)&local_f8[0]._s_1,(vec3_t *)0x0,false,
+                   (uint *)(lVar3 + 8),(uint *)(lVar3 + 0x10));
+  fVar4 = WorldUpReferenceFrame::GetUpContribution
+                    ((WorldUpReferenceFrame *)&pm->refFrame,&ps->velocity);
+  auVar12 = ZEXT1264(ZEXT812(0));
+  WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)&pm->refFrame,0.0,&ps->velocity)
+  ;
+  BG_GetNormalizedMovementCmd(&pm->cmd,local_110);
+  local_120.v[0] = (pml->forward).v[0];
+  local_120.v[1] = (pml->forward).v[1];
+  local_120.v[2] = (pml->forward).v[2];
+  WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)&pm->refFrame,0.0,&local_120);
+  auVar10 = ZEXT464(0x3f800000);
+  auVar7 = ZEXT416((uint)SQRT(local_120.v[1] * local_120.v[1] + local_120.v[0] * local_120.v[0] +
                               local_120.v[2] * local_120.v[2]));
-  auVar9 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-  auVar9 = vblendvps_avx(auVar8,auVar11._0_16_,auVar9);
-  fVar6 = 1.0 / auVar9._0_4_;
-  local_120.v[0] = local_120.v[0] * fVar6;
-  local_120.v[1] = local_120.v[1] * fVar6;
-  local_120.v[2] = local_120.v[2] * fVar6;
-  fVar12 = -((float)local_110[0]._0_4_ * local_120.v[1] * (float)local_f8[0]._4_4_ +
+  auVar8 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+  auVar8 = vblendvps_avx(auVar7,auVar10._0_16_,auVar8);
+  fVar5 = 1.0 / auVar8._0_4_;
+  local_120.v[0] = local_120.v[0] * fVar5;
+  local_120.v[1] = local_120.v[1] * fVar5;
+  local_120.v[2] = local_120.v[2] * fVar5;
+  fVar11 = -((float)local_110[0]._0_4_ * local_120.v[1] * (float)local_f8[0]._4_4_ +
              (float)local_110[0]._0_4_ * local_120.v[0] * (float)local_f8[0]._0_4_ +
             (float)local_110[0]._0_4_ * local_120.v[2] * (float)local_f8[0]._8_4_);
-  fVar6 = (float)local_110[0]._0_4_ * local_120.v[1] * (float)local_f8[0]._16_4_ +
+  fVar5 = (float)local_110[0]._0_4_ * local_120.v[1] * (float)local_f8[0]._16_4_ +
           (float)local_110[0]._0_4_ * local_120.v[0] * (float)local_f8[0]._12_4_ +
           (float)local_110[0]._0_4_ * local_120.v[2] * (float)local_f8[0]._20_4_ +
           (float)local_110[0]._4_4_;
-  fVar7 = fVar12 * fVar5 * LADDER_JUMP_UP_SCALE;
-  (param_2->velocity).v[0] = fVar7 * (float)local_f8[0]._24_4_ + (param_2->velocity).v[0];
-  (param_2->velocity).v[1] = fVar7 * (float)local_f8[0]._28_4_ + (param_2->velocity).v[1];
-  (param_2->velocity).v[2] = fVar7 * (float)local_f8[0]._32_4_ + (param_2->velocity).v[2];
-  pdVar2 = DCONST_DVARMPFLT_ladderJumpRightScale;
+  fVar6 = fVar11 * fVar4 * LADDER_JUMP_UP_SCALE;
+  (ps->velocity).v[0] = fVar6 * (float)local_f8[0]._24_4_ + (ps->velocity).v[0];
+  (ps->velocity).v[1] = fVar6 * (float)local_f8[0]._28_4_ + (ps->velocity).v[1];
+  (ps->velocity).v[2] = fVar6 * (float)local_f8[0]._32_4_ + (ps->velocity).v[2];
+  pdVar1 = DCONST_DVARMPFLT_ladderJumpRightScale;
   if (DCONST_DVARMPFLT_ladderJumpRightScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_ladderJumpRightScale);
-  fVar7 = fVar6 * fVar5 * (pdVar2->current).value;
-  (param_2->velocity).v[0] = fVar7 * (float)local_f8[0]._12_4_ + (param_2->velocity).v[0];
-  (param_2->velocity).v[1] = fVar7 * (float)local_f8[0]._16_4_ + (param_2->velocity).v[1];
-  auVar8 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar12 * fVar12));
-  auVar10 = ZEXT1664(auVar8);
-  auVar9 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-  auVar9 = vblendvps_avx(auVar8,auVar11._0_16_,auVar9);
-  (param_2->velocity).v[2] = fVar7 * (float)local_f8[0]._20_4_ + (param_2->velocity).v[2];
-  fVar7 = auVar11._0_4_ / auVar9._0_4_;
-  fVar6 = atan2f(fVar7 * fVar6,fVar7 * fVar12);
-  fVar6 = fVar6 * 0.15915494;
-  fVar7 = I_fclamp(auVar10._0_4_,0.0,auVar11._0_4_);
-  pdVar2 = DCONST_DVARMPFLT_ladderJumpBackVelocity;
-  auVar9._4_8_ = SUB128(ZEXT812(0),4);
-  auVar9._0_4_ = fVar6 + 0.5;
-  auVar9._12_4_ = 0;
-  auVar9 = vroundss_avx(ZEXT816(0),auVar9,1);
-  auVar9 = vmaxss_avx(ZEXT416((uint)(ABS((fVar6 - auVar9._0_4_) * 360.0) - 90.0)),auVar13._0_16_);
-  fVar6 = ABS(auVar9._0_4_) * 0.011111111 * fVar7 + (auVar11._0_4_ - fVar7) * 0.5;
+  fVar6 = fVar5 * fVar4 * (pdVar1->current).value;
+  (ps->velocity).v[0] = fVar6 * (float)local_f8[0]._12_4_ + (ps->velocity).v[0];
+  (ps->velocity).v[1] = fVar6 * (float)local_f8[0]._16_4_ + (ps->velocity).v[1];
+  auVar7 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar11 * fVar11));
+  auVar9 = ZEXT1664(auVar7);
+  auVar8 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+  auVar8 = vblendvps_avx(auVar7,auVar10._0_16_,auVar8);
+  (ps->velocity).v[2] = fVar6 * (float)local_f8[0]._20_4_ + (ps->velocity).v[2];
+  fVar6 = auVar10._0_4_ / auVar8._0_4_;
+  fVar5 = atan2f(fVar6 * fVar5,fVar6 * fVar11);
+  fVar5 = fVar5 * 0.15915494;
+  fVar6 = I_fclamp(auVar9._0_4_,0.0,auVar10._0_4_);
+  pdVar1 = DCONST_DVARMPFLT_ladderJumpBackVelocity;
+  auVar8._4_8_ = SUB128(ZEXT812(0),4);
+  auVar8._0_4_ = fVar5 + 0.5;
+  auVar8._12_4_ = 0;
+  auVar8 = vroundss_avx(ZEXT816(0),auVar8,1);
+  auVar8 = vmaxss_avx(ZEXT416((uint)(ABS((fVar5 - auVar8._0_4_) * 360.0) - 90.0)),auVar12._0_16_);
+  fVar5 = ABS(auVar8._0_4_) * 0.011111111 * fVar6 + (auVar10._0_4_ - fVar6) * 0.5;
   if (DCONST_DVARMPFLT_ladderJumpBackVelocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_ladderJumpBackVelocity);
-  fVar6 = fVar6 * (pdVar2->current).value;
-  pBVar1 = param_1->weaponMap;
-  (param_2->velocity).v[0] = fVar6 * (float)local_f8[0]._0_4_ + (param_2->velocity).v[0];
-  (param_2->velocity).v[1] = fVar6 * (float)local_f8[0]._4_4_ + (param_2->velocity).v[1];
-  (param_2->velocity).v[2] = fVar6 * (float)local_f8[0]._8_4_ + (param_2->velocity).v[2];
-  PM_ClearLadderFlag(pBVar1,param_2);
+  fVar5 = fVar5 * (pdVar1->current).value;
+  weaponMap = pm->weaponMap;
+  (ps->velocity).v[0] = fVar5 * (float)local_f8[0]._0_4_ + (ps->velocity).v[0];
+  (ps->velocity).v[1] = fVar5 * (float)local_f8[0]._4_4_ + (ps->velocity).v[1];
+  (ps->velocity).v[2] = fVar5 * (float)local_f8[0]._8_4_ + (ps->velocity).v[2];
+  PM_ClearLadderFlag(weaponMap,ps);
   return;
 }
 
@@ -2761,32 +2751,32 @@ void __cdecl PM_Jump_PushOffLadder(pmove_t *param_1,playerState_s *param_2,pml_t
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "PlayerAnimScriptMoveType": Some values do not have unique names */
 
-void __cdecl PM_CheckLadderMove(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_CheckLadderMove(pmove_t *pm,pml_t *pml)
 
 {
   float fVar1;
-  playerState_s *ppVar2;
-  Bounds *pBVar3;
-  undefined1 auVar4 [16];
+  playerState_s *ps;
+  Bounds *pBVar2;
+  undefined1 auVar3 [16];
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
+  bool bVar6;
   bool bVar7;
   bool bVar8;
-  bool bVar9;
-  EffectiveStance EVar10;
-  int iVar11;
-  longlong lVar12;
-  Weapon *pWVar13;
-  SuitDef *pSVar14;
+  EffectiveStance EVar9;
+  int iVar10;
+  longlong lVar11;
+  Weapon *r_weapon;
+  SuitDef *pSVar12;
+  float fVar13;
+  float fVar14;
   float fVar15;
-  float fVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [64];
+  float fVar18;
   undefined1 auVar19 [64];
-  float fVar20;
+  uint uVar20;
   undefined1 auVar21 [64];
-  uint uVar22;
-  undefined1 auVar23 [64];
   undefined1 auStackY_208 [32];
   vec3_t local_198;
   undefined1 local_188 [12];
@@ -2800,130 +2790,136 @@ void __cdecl PM_CheckLadderMove(pmove_t *param_1,pml_t *param_2)
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_208;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x61d,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x61d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((((param_1->cmd).buttons & 0x800000000000000) == 0) && (param_1->isBot == false)) {
+  if ((((pm->cmd).buttons & 0x800000000000000) == 0) && (pm->isBot == false)) {
     return;
   }
   Sys_ProfBeginNamedEvent(0xff808080,"PM_CheckLadderMove");
-  fVar20 = s_normalCompare;
-  fVar15 = (ppVar2->velocity).v[2];
-  auVar18 = ZEXT416((uint)SQRT((ppVar2->velocity).v[0] * (ppVar2->velocity).v[0] +
-                               (ppVar2->velocity).v[1] * (ppVar2->velocity).v[1] + fVar15 * fVar15))
-  ;
-  auVar19 = ZEXT464(0x80000000);
-  auVar4 = vcmpss_avx(auVar18,auVar19._0_16_,2);
-  auVar23 = ZEXT464(0x3f800000);
-  auVar4 = vblendvps_avx(auVar18,auVar23._0_16_,auVar4);
-  bVar7 = LADDER_RELATCH_TIME < (param_1->cmd).serverTime - (ppVar2->jumpState).jumpTime;
-  lVar12 = (**(code **)((longlong)*param_1->m_bgHandler + 400))
-                     (param_1->m_bgHandler,ppVar2->clientNum);
-  if ((param_1->ground->walking != false) || ((fVar20 < fVar15 / auVar4._0_4_ && (bVar7)))) {
+  fVar18 = s_normalCompare;
+  fVar13 = (ps->velocity).v[2];
+  auVar16 = ZEXT416((uint)SQRT((ps->velocity).v[0] * (ps->velocity).v[0] +
+                               (ps->velocity).v[1] * (ps->velocity).v[1] + fVar13 * fVar13));
+  auVar17 = ZEXT464(0x80000000);
+  auVar3 = vcmpss_avx(auVar16,auVar17._0_16_,2);
+  auVar21 = ZEXT464(0x3f800000);
+  auVar3 = vblendvps_avx(auVar16,auVar21._0_16_,auVar3);
+  bVar6 = LADDER_RELATCH_TIME < (pm->cmd).serverTime - (ps->jumpState).jumpTime;
+  lVar11 = (**(code **)((longlong)*pm->m_bgHandler + 400))(pm->m_bgHandler,ps->clientNum);
+  if ((pm->ground->walking != false) || ((fVar18 < fVar13 / auVar3._0_4_ && (bVar6)))) {
     GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-    ClearFlagInternal(&ppVar2->pm_flags,ACTIVE,0x12);
+    ClearFlagInternal(&ps->pm_flags,ACTIVE,0x12);
   }
-  bVar7 = BG_IsPlayerZeroG(ppVar2);
-  if (bVar7) {
+  bVar6 = BG_IsPlayerZeroG(ps);
+  if (bVar6) {
     GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-    ClearFlagInternal(&ppVar2->pm_flags,ACTIVE,6);
+    ClearFlagInternal(&ps->pm_flags,ACTIVE,6);
     GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-    ClearFlagInternal(&ppVar2->pm_flags,ACTIVE,0x12);
+    ClearFlagInternal(&ps->pm_flags,ACTIVE,0x12);
   }
   else {
-    if (((ppVar2->pm_time != 0) &&
-        (bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                 ::TestFlagInternal(&ppVar2->pm_flags,ACTIVE,6), !bVar7)) &&
-       ((bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                 ::TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0xc), bVar7 ||
-        (bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                 ::TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0xd), bVar7)))) goto LAB_1402c1f0f;
-    bVar8 = false;
-    auVar4 = vpcmpeqd_avx(ZEXT116(param_1->ground->walking),ZEXT416(0));
-    auVar21 = ZEXT464(0x41000000);
-    auVar4 = vblendvps_avx(auVar21._0_16_,SUB6416(ZEXT464(0x41f00000),0),auVar4);
-    fVar15 = auVar4._0_4_;
-    bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&ppVar2->pm_flags,ACTIVE,6);
-    uVar22 = 0x80000000;
-    fVar20 = 0.0;
-    if ((bVar7) && (ppVar2->groundEntityNum == 0x7ff)) {
-      bVar7 = true;
-      bVar8 = BG_GetLadderInfo(&ppVar2->origin,param_1->m_bgHandler,(LadderInfo *)&local_148._s_1,
-                               (vec3_t *)0x0,false,(uint *)(lVar12 + 8),(uint *)(lVar12 + 0x10));
-      local_198.v[0] = (float)(local_148._0_4_ ^ uVar22);
-      local_198.v[1] = (float)(local_148._4_4_ ^ uVar22);
-      local_198.v[2] = (float)(local_148._8_4_ ^ uVar22);
+    if (((ps->pm_time != 0) &&
+        (bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                 ::TestFlagInternal(&ps->pm_flags,ACTIVE,6), !bVar6)) &&
+       ((bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                 ::TestFlagInternal(&ps->pm_flags,ACTIVE,0xc), bVar6 ||
+        (bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                 ::TestFlagInternal(&ps->pm_flags,ACTIVE,0xd), bVar6)))) goto LAB_1402c1f0f;
+    bVar7 = false;
+    auVar3 = vpcmpeqd_avx(ZEXT116(pm->ground->walking),ZEXT416(0));
+    auVar19 = ZEXT464(0x41000000);
+    auVar3 = vblendvps_avx(auVar19._0_16_,SUB6416(ZEXT464(0x41f00000),0),auVar3);
+    fVar13 = auVar3._0_4_;
+    bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+    uVar20 = 0x80000000;
+    fVar18 = 0.0;
+    if ((bVar6) && (ps->groundEntityNum == 0x7ff)) {
+      bVar6 = true;
+      bVar7 = BG_GetLadderInfo(&ps->origin,pm->m_bgHandler,(LadderInfo *)&local_148._s_1,
+                               (vec3_t *)0x0,false,(uint *)(lVar11 + 8),(uint *)(lVar11 + 0x10));
+      local_198.v[0] = (float)(local_148._0_4_ ^ uVar20);
+      local_198.v[1] = (float)(local_148._4_4_ ^ uVar20);
+      local_198.v[2] = (float)(local_148._8_4_ ^ uVar20);
     }
     else {
-      bVar7 = false;
-      if (((ppVar2->mantleState).flags & 0x800U) == 0) {
-        fVar16 = (param_2->forward).v[0];
-        fVar1 = (param_2->forward).v[1];
-        auVar18 = ZEXT416((uint)SQRT(fVar1 * fVar1 + fVar16 * fVar16));
-        auVar4 = vcmpss_avx(auVar18,auVar19._0_16_,2);
-        auVar4 = vblendvps_avx(auVar18,auVar23._0_16_,auVar4);
-        fVar17 = auVar23._0_4_ / auVar4._0_4_;
-        local_198.v[0] = fVar16 * fVar17;
-        local_198.v[1] = fVar1 * fVar17;
-        local_198.v[2] = fVar20;
+      bVar6 = false;
+      if (((ps->mantleState).flags & 0x800U) == 0) {
+        fVar14 = (pml->forward).v[0];
+        fVar1 = (pml->forward).v[1];
+        auVar16 = ZEXT416((uint)SQRT(fVar1 * fVar1 + fVar14 * fVar14));
+        auVar3 = vcmpss_avx(auVar16,auVar17._0_16_,2);
+        auVar3 = vblendvps_avx(auVar16,auVar21._0_16_,auVar3);
+        fVar15 = auVar21._0_4_ / auVar3._0_4_;
+        local_198.v[0] = fVar14 * fVar15;
+        local_198.v[1] = fVar1 * fVar15;
+        local_198.v[2] = fVar18;
       }
       else {
-        local_160[0]._4_4_ = (ppVar2->mantleState).yaw + 180.0;
+        local_160[0]._4_4_ = (ps->mantleState).yaw + 180.0;
         local_160[0].v[0] = 0.0;
         local_160[0].v[2] = 0.0;
         AngleVectors(local_160,&local_198,(vec3_t *)0x0,(vec3_t *)0x0);
-        local_198.v[2] = fVar20;
+        local_198.v[2] = fVar18;
       }
     }
-    if (ppVar2->pm_type < 7) {
-      bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&ppVar2->pm_flags,ACTIVE,5);
-      if ((!bVar9) &&
-         (bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                  ::TestFlagInternal(&ppVar2->pm_flags,ACTIVE,6), !bVar9)) {
-        (ppVar2->mantleState).flags = 0;
+    if (ps->pm_type < 7) {
+      bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&ps->pm_flags,ACTIVE,5);
+      if ((!bVar8) &&
+         (bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                  ::TestFlagInternal(&ps->pm_flags,ACTIVE,6), !bVar8)) {
+        (ps->mantleState).flags = 0;
       }
-      bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0x12);
-      if (((((((!bVar9) &&
-              (bVar9 = Dvar_GetBool_Internal_DebugName
-                                 (DCONST_DVARMPBOOL_bg_ladder_enabled,"bg_ladder_enabled"), bVar9))
-             && (6 < ppVar2->weapState[0].weaponState - 0x1aU)) &&
-            ((bVar9 = BG_IsUsingOffhandGestureWeapon(ppVar2), !bVar9 &&
-             (bVar9 = BG_CarryObject_IsActive(ppVar2), !bVar9)))) &&
-           ((bVar9 = BG_IsUsingScriptedOffhandWeapon(ppVar2), !bVar9 &&
-            ((bVar9 = BG_NightVisionAnyGestureIsPlaying
-                                (param_1->weaponMap,ppVar2,(param_1->cmd).serverTime), !bVar9 &&
-             (EVar10 = PM_GetEffectiveStance(ppVar2), EVar10 != PM_EFF_STANCE_PRONE)))))) &&
-          (EVar10 != PM_EFF_STANCE_LASTSTANDCRAWL)) &&
-         (299 < (param_1->cmd).serverTime - (ppVar2->jumpState).jumpTime)) {
-        pWVar13 = BG_GetCurrentWeaponForPlayer(param_1->weaponMap,ppVar2);
-        bVar9 = BG_UsingAlternate(ppVar2);
-        iVar11 = BG_IsForceUseWeapon(pWVar13,bVar9);
-        if ((iVar11 == 0) && (bVar9 = BG_GameInterface_LadderDisallowed(ppVar2), !bVar9)) {
-          bVar9 = BG_UsingNewPlayerCollision();
-          if (bVar9) {
-            if ((bVar8 == false) &&
-               (bVar8 = BG_GetLadderInfo(&ppVar2->origin,param_1->m_bgHandler,
-                                         (LadderInfo *)&local_148._s_1,(vec3_t *)0x0,false,
-                                         (uint *)(lVar12 + 8),(uint *)(lVar12 + 0x10)), !bVar8))
-            goto LAB_1402c1f03;
-            bVar8 = true;
+      bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&ps->pm_flags,ACTIVE,0x12);
+      if (((((((!bVar8) &&
+              (bVar8 = Dvar_GetBool_Internal_DebugName
+                                 (DCONST_DVARMPBOOL_bg_ladder_enabled,"bg_ladder_enabled"), bVar8))
+             && (6 < ps->weapState[0].weaponState - 0x1aU)) &&
+            ((bVar8 = BG_IsUsingOffhandGestureWeapon(ps), !bVar8 &&
+             (bVar8 = BG_CarryObject_IsActive(ps), !bVar8)))) &&
+           ((bVar8 = BG_IsUsingScriptedOffhandWeapon(ps), !bVar8 &&
+            ((bVar8 = BG_NightVisionAnyGestureIsPlaying(pm->weaponMap,ps,(pm->cmd).serverTime),
+             !bVar8 && (EVar9 = PM_GetEffectiveStance(ps), EVar9 != PM_EFF_STANCE_PRONE)))))) &&
+          (EVar9 != PM_EFF_STANCE_LASTSTANDCRAWL)) &&
+         (299 < (pm->cmd).serverTime - (ps->jumpState).jumpTime)) {
+        r_weapon = BG_GetCurrentWeaponForPlayer(pm->weaponMap,ps);
+        bVar8 = BG_UsingAlternate(ps);
+        iVar10 = BG_IsForceUseWeapon(r_weapon,bVar8);
+        if ((iVar10 == 0) && (bVar8 = BG_GameInterface_LadderDisallowed(ps), !bVar8)) {
+          bVar8 = BG_UsingNewPlayerCollision();
+          if (bVar8) {
+            if ((bVar7 == false) &&
+               (bVar7 = BG_GetLadderInfo(&ps->origin,pm->m_bgHandler,(LadderInfo *)&local_148._s_1,
+                                         (vec3_t *)0x0,false,(uint *)(lVar11 + 8),
+                                         (uint *)(lVar11 + 0x10)), !bVar7)) goto LAB_1402c1f03;
+            bVar7 = true;
           }
+          pdVar4 = DCONST_DVARMPFLT_ladderPullinBoundsScale;
+          pBVar2 = pm->bounds;
+          local_188._0_8_ = *(undefined8 *)&pBVar2->midPoint;
+          unique0x1000071b = *(undefined8 *)((longlong)&pBVar2->midPoint + 8);
+          unique0x0000d400 = *(undefined8 *)((longlong)&pBVar2->halfSize + 4);
+          if (DCONST_DVARMPFLT_ladderPullinBoundsScale == (dvar_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+            CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
+                               ASSERT_TYPE_ASSERT,"(dvar)",
+                               "%s\n\tDvar %s accessed after deregistration");
+          }
+          Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_ladderPullinBoundsScale);
           pdVar5 = DCONST_DVARMPFLT_ladderPullinBoundsScale;
-          pBVar3 = param_1->bounds;
-          local_188._0_8_ = *(undefined8 *)&pBVar3->midPoint;
-          unique0x1000071b = *(undefined8 *)((longlong)&pBVar3->midPoint + 8);
-          unique0x0000d400 = *(undefined8 *)((longlong)&pBVar3->halfSize + 4);
+          fVar14 = (float)auStack_17c._0_4_ * (pdVar4->current).value;
+          auStack_17c._0_4_ = fVar14;
           if (DCONST_DVARMPFLT_ladderPullinBoundsScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2931,129 +2927,119 @@ void __cdecl PM_CheckLadderMove(pmove_t *param_1,pml_t *param_2)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_ladderPullinBoundsScale);
-          pdVar6 = DCONST_DVARMPFLT_ladderPullinBoundsScale;
-          fVar16 = (float)auStack_17c._0_4_ * (pdVar5->current).value;
-          auStack_17c._0_4_ = fVar16;
-          if (DCONST_DVARMPFLT_ladderPullinBoundsScale == (dvar_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-            CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
-                               ASSERT_TYPE_ASSERT,"(dvar)",
-                               "%s\n\tDvar %s accessed after deregistration");
-          }
-          Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_ladderPullinBoundsScale);
-          fVar16 = (float)auStack_17c._4_4_ * (pdVar6->current).value;
+          fVar14 = (float)auStack_17c._4_4_ * (pdVar5->current).value;
           local_188._8_4_ = (fStack_174 + (float)local_188._8_4_) * 0.5 + 4.0;
-          fStack_174 = (float)local_188._8_4_ - auVar21._0_4_;
-          if (fStack_174 < fVar20) {
+          fStack_174 = (float)local_188._8_4_ - auVar19._0_4_;
+          if (fStack_174 < fVar18) {
             local_188._8_4_ = (float)local_188._8_4_ - fStack_174;
-            fStack_174 = fVar20;
+            fStack_174 = fVar18;
           }
-          auStack_17c._4_4_ = fVar16;
-          if ((float)auStack_17c._0_4_ < fVar20) {
+          auStack_17c._4_4_ = fVar14;
+          if ((float)auStack_17c._0_4_ < fVar18) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x95,
                                ASSERT_TYPE_ASSERT,"(bounds->halfSize[0] >= 0.0f)","%s");
           }
-          if (fVar16 < fVar20) {
+          if (fVar14 < fVar18) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x96,
                                ASSERT_TYPE_ASSERT,"(bounds->halfSize[1] >= 0.0f)","%s");
           }
-          if (fStack_174 < fVar20) {
+          if (fStack_174 < fVar18) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x97,
                                ASSERT_TYPE_ASSERT,"(bounds->halfSize[2] >= 0.0f)","%s");
           }
-          local_170.v[0] = fVar15 * local_198.v[0] + (ppVar2->origin).v[0];
-          local_170.v[1] = fVar15 * local_198.v[1] + (ppVar2->origin).v[1];
-          local_170.v[2] = fVar15 * local_198.v[2] + (ppVar2->origin).v[2];
+          local_170.v[0] = fVar13 * local_198.v[0] + (ps->origin).v[0];
+          local_170.v[1] = fVar13 * local_198.v[1] + (ps->origin).v[1];
+          local_170.v[2] = fVar13 * local_198.v[2] + (ps->origin).v[2];
           BgTrace::LegacyPlayerTrace
-                    (param_1->m_trace,param_1,&local_f8,&ppVar2->origin,&local_170,
-                     (Bounds *)local_188,ppVar2->clientNum,param_1->tracemask,false);
-          if (((auVar23._0_4_ <= local_f8.fraction) || ((local_f8.surfaceFlags & 8U) == 0)) ||
-             ((param_1->ground->walking != false && ((param_1->cmd).forwardmove < '\x01')))) {
+                    (pm->m_trace,pm,&local_f8,&ps->origin,&local_170,(Bounds *)local_188,
+                     ps->clientNum,pm->tracemask,false);
+          if (((auVar21._0_4_ <= local_f8.fraction) || ((local_f8.surfaceFlags & 8U) == 0)) ||
+             ((pm->ground->walking != false && ((pm->cmd).forwardmove < '\x01')))) {
 LAB_1402c27a0:
-            PM_SetLadderMode(param_1,ppVar2,LADDER_MODE_INVALID);
-            bVar8 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-            if ((bVar8) && (bVar7)) {
-              BG_AnimScriptEvent(param_1->m_bgHandler,ppVar2,ANIM_ET_JUMP,0,1,&param_2->holdrand);
-              BG_AnimScriptAnimation(param_1->m_bgHandler,ppVar2,AISTATE_COMBAT,ANIM_MT_AIR,0,0);
+            PM_SetLadderMode(pm,ps,LADDER_MODE_INVALID);
+            bVar7 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+            if ((bVar7) && (bVar6)) {
+              BG_AnimScriptEvent(pm->m_bgHandler,ps,ANIM_ET_JUMP,0,1,&pml->holdrand);
+              BG_AnimScriptAnimation(pm->m_bgHandler,ps,AISTATE_COMBAT,ANIM_MT_AIR,0,0);
             }
           }
           else {
-            bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                    ::TestFlagInternal(&ppVar2->pm_flags,ACTIVE,6);
-            if ((!bVar9) || (iVar11 = BGMovingPlatforms::IsOnMovingPlatform(ppVar2), iVar11 != 0)) {
-              if (bVar8 == false) {
-                BG_GetLadderInfo(&ppVar2->origin,param_1->m_bgHandler,(LadderInfo *)&local_148._s_1,
-                                 (vec3_t *)0x0,false,(uint *)(lVar12 + 8),(uint *)(lVar12 + 0x10));
+            bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                    ::TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+            if ((!bVar8) || (iVar10 = BGMovingPlatforms::IsOnMovingPlatform(ps), iVar10 != 0)) {
+              if (bVar7 == false) {
+                BG_GetLadderInfo(&ps->origin,pm->m_bgHandler,(LadderInfo *)&local_148._s_1,
+                                 (vec3_t *)0x0,false,(uint *)(lVar11 + 8),(uint *)(lVar11 + 0x10));
               }
-              local_198.v[0] = (float)(local_148._0_4_ ^ uVar22);
-              local_198.v[1] = (float)(local_148._4_4_ ^ uVar22);
-              local_198.v[2] = (float)(local_148._8_4_ ^ uVar22);
-              local_170.v[0] = (ppVar2->origin).v[0] - (float)local_148._0_4_ * fVar15;
-              local_170.v[1] = (ppVar2->origin).v[1] - (float)local_148._4_4_ * fVar15;
-              local_170.v[2] = local_198.v[2] * fVar15 + (ppVar2->origin).v[2];
+              local_198.v[0] = (float)(local_148._0_4_ ^ uVar20);
+              local_198.v[1] = (float)(local_148._4_4_ ^ uVar20);
+              local_198.v[2] = (float)(local_148._8_4_ ^ uVar20);
+              local_170.v[0] = (ps->origin).v[0] - (float)local_148._0_4_ * fVar13;
+              local_170.v[1] = (ps->origin).v[1] - (float)local_148._4_4_ * fVar13;
+              local_170.v[2] = local_198.v[2] * fVar13 + (ps->origin).v[2];
               BgTrace::LegacyPlayerTrace
-                        (param_1->m_trace,param_1,&local_f8,&ppVar2->origin,&local_170,
-                         (Bounds *)local_188,ppVar2->clientNum,param_1->tracemask,false);
-              if ((auVar23._0_4_ <= local_f8.fraction) || ((local_f8.surfaceFlags & 8U) == 0)) {
-                bVar8 = false;
+                        (pm->m_trace,pm,&local_f8,&ps->origin,&local_170,(Bounds *)local_188,
+                         ps->clientNum,pm->tracemask,false);
+              if ((auVar21._0_4_ <= local_f8.fraction) || ((local_f8.surfaceFlags & 8U) == 0)) {
+                bVar7 = false;
               }
               else {
-                bVar8 = true;
+                bVar7 = true;
               }
-              pSVar14 = BG_GetSuitDef(ppVar2->suitIndex);
-              if (pSVar14 == (SuitDef *)0x0) {
+              pSVar12 = BG_GetSuitDef(ps->suitIndex);
+              if (pSVar12 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",
                                    0x77a,ASSERT_TYPE_ASSERT,"(suitDef)","%s");
               }
-              fVar15 = pSVar14->ladder_anchorOffset + (ppVar2->origin).v[2];
-              fVar16 = Dvar_GetFloat_Internal_DebugName
+              fVar13 = pSVar12->ladder_anchorOffset + (ps->origin).v[2];
+              fVar14 = Dvar_GetFloat_Internal_DebugName
                                  (DCONST_DVARMPFLT_ladderVaultOffset,"ladderVaultOffset");
-              if (fVar16 + local_110 <= fVar15) {
-                bVar8 = false;
+              if (fVar14 + local_110 <= fVar13) {
+                bVar7 = false;
               }
-              if (((((param_1->cmd).buttons & 0x10004000c0) != 0) &&
+              if (((((pm->cmd).buttons & 0x10004000c0) != 0) &&
                   (LADDER_MANTLE_SLIDE_ATTACH_TIME <
-                   (param_1->cmd).serverTime - (ppVar2->mantleState).endTime)) || (!bVar8))
+                   (pm->cmd).serverTime - (ps->mantleState).endTime)) || (!bVar7))
               goto LAB_1402c27a0;
             }
-            bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                    ::TestFlagInternal(&ppVar2->pm_flags,ACTIVE,6);
-            if ((bVar7) ||
+            bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                    ::TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+            if ((bVar6) ||
                (GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::ClearFlagInternal(&ppVar2->pm_flags,GameModeFlagValues::ms_mpValue,0x3f),
-               (ppVar2->weapCommon).fWeaponPosFrac <= fVar20)) {
-              if (((uint)(param_1->cmd).buttons >> 9 & 1) == 0) {
+                ::ClearFlagInternal(&ps->pm_flags,GameModeFlagValues::ms_mpValue,0x3f),
+               (ps->weapCommon).fWeaponPosFrac <= fVar18)) {
+              if (((uint)(pm->cmd).buttons >> 9 & 1) == 0) {
                 GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                ::ClearFlagInternal(&(ppVar2->weapCommon).weapFlags,ACTIVE,6);
+                ::ClearFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,6);
               }
             }
             else {
               GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::SetFlagInternal(&(ppVar2->weapCommon).weapFlags,ACTIVE,6);
+              ::SetFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,6);
               GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              ClearFlagInternal(&ppVar2->pm_flags,ACTIVE,9);
-              PM_ExitAimDownSight(param_1);
+              ClearFlagInternal(&ps->pm_flags,ACTIVE,9);
+              PM_ExitAimDownSight(pm);
             }
-            (param_1->ground->trace).surfaceFlags = local_f8.surfaceFlags;
-            (ppVar2->pm_flags).m_flags[0] = (ppVar2->pm_flags).m_flags[0] | 0x40;
+            (pm->ground->trace).surfaceFlags = local_f8.surfaceFlags;
+            (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] | 0x40;
           }
           goto LAB_1402c1f0f;
         }
       }
     }
     else {
-      ppVar2->groundEntityNum = 0x7ff;
-      param_1->ground->groundPlane = false;
-      PM_SetAlmostGroundPlane(param_1,false);
-      param_1->ground->walking = false;
+      ps->groundEntityNum = 0x7ff;
+      pm->ground->groundPlane = false;
+      PM_SetAlmostGroundPlane(pm,false);
+      pm->ground->walking = false;
     }
   }
 LAB_1402c1f03:
-  PM_SetLadderMode(param_1,ppVar2,LADDER_MODE_INVALID);
+  PM_SetLadderMode(pm,ps,LADDER_MODE_INVALID);
 LAB_1402c1f0f:
   Sys_ProfEndNamedEvent();
   return;
@@ -3067,32 +3053,32 @@ LAB_1402c1f0f:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl PM_ClearLadderFlag(BgWeaponMap *param_1,playerState_s *param_2)
+void __cdecl PM_ClearLadderFlag(BgWeaponMap *weaponMap,playerState_s *ps)
 
 {
   bool bVar1;
-  Weapon *pWVar2;
+  Weapon *weapon;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x723,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x724,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,6);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
   if (bVar1) {
-    (param_2->pm_flags).m_flags[0] = (param_2->pm_flags).m_flags[0] | 0x40000;
+    (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] | 0x40000;
     GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-    ClearFlagInternal(&param_2->pm_flags,ACTIVE,6);
+    ClearFlagInternal(&ps->pm_flags,ACTIVE,6);
     GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
-    ClearFlagInternal(&(param_2->weapCommon).weapFlags,ACTIVE,6);
-    pWVar2 = BG_GetCurrentWeaponForPlayer(param_1,param_2);
-    BG_UpdateLastWeaponHand(param_1,param_2,pWVar2);
+    ClearFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,6);
+    weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+    BG_UpdateLastWeaponHand(weaponMap,ps,weapon);
   }
   return;
 }
@@ -3115,27 +3101,27 @@ void __cdecl PM_ClearLadderFlag(BgWeaponMap *param_1,playerState_s *param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl BG_Ladder_HandleAnimTransition(characterInfo_t *param_1,entityState_t *param_2)
+void __cdecl BG_Ladder_HandleAnimTransition(characterInfo_t *ci,entityState_t *es)
 
 {
   bool bVar1;
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x734,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x735,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
   bVar1 = PlayerASM_IsEnabled();
-  if ((bVar1) && (param_1->usingAnimState == 0)) {
-    bVar1 = BG_IsPlayingLadderAnims(param_1);
-    if (param_1->usingLadder != bVar1) {
-      param_1->usingLadder = bVar1;
-      param_1->dobjDirty = 1;
+  if ((bVar1) && (ci->usingAnimState == 0)) {
+    bVar1 = BG_IsPlayingLadderAnims(ci);
+    if (ci->usingLadder != bVar1) {
+      ci->usingLadder = bVar1;
+      ci->dobjDirty = 1;
     }
   }
   return;
@@ -3152,7 +3138,7 @@ void __cdecl BG_Ladder_HandleAnimTransition(characterInfo_t *param_1,entityState
 
 bool __cdecl
 BG_Ladder_ShouldEarlyOutDroppingCurrentNonPrimaryWeapon
-          (playerState_s *param_1,WeaponSlot param_2,Weapon *param_3,Weapon *param_4)
+          (playerState_s *ps,WeaponSlot currentWeaponSlot,Weapon *currentWeapon,Weapon *newWeapon)
 
 {
   dvar_t *pdVar1;
@@ -3160,12 +3146,12 @@ BG_Ladder_ShouldEarlyOutDroppingCurrentNonPrimaryWeapon
   bool bVar3;
   
   pdVar1 = DVARBOOL_ladderEnableKillstreakEarlyoutDropping;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x74d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 < WEAPON_SLOT_NUM) {
+  if (currentWeaponSlot < WEAPON_SLOT_NUM) {
     if (DVARBOOL_ladderEnableKillstreakEarlyoutDropping == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3174,10 +3160,10 @@ BG_Ladder_ShouldEarlyOutDroppingCurrentNonPrimaryWeapon
     Dvar_CheckFrontendServerThread(DVARBOOL_ladderEnableKillstreakEarlyoutDropping);
     if (((pdVar1->current).enabled != false) &&
        (bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&param_1->pm_flags,ACTIVE,6), bVar2)) {
-      bVar2 = BG_IsLadderWeapon(param_4,false);
-      bVar3 = BG_IsLadderWeapon(param_3,false);
-      if ((!bVar2) && ((!bVar3 && (param_2 != WEAPON_SLOT_PRIMARY)))) {
+                ::TestFlagInternal(&ps->pm_flags,ACTIVE,6), bVar2)) {
+      bVar2 = BG_IsLadderWeapon(newWeapon,false);
+      bVar3 = BG_IsLadderWeapon(currentWeapon,false);
+      if ((!bVar2) && ((!bVar3 && (currentWeaponSlot != WEAPON_SLOT_PRIMARY)))) {
         return true;
       }
     }
@@ -3214,17 +3200,17 @@ BG_Ladder_ShouldEarlyOutDroppingCurrentNonPrimaryWeapon
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl BG_Ladder_GetHandAnimDistance(playerState_s *param_1)
+float __cdecl BG_Ladder_GetHandAnimDistance(playerState_s *ps)
 
 {
   SuitDef *pSVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x76c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar1 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar1 = BG_GetSuitDef(ps->suitIndex);
   if (pSVar1 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x76f,
@@ -3255,70 +3241,72 @@ float __cdecl BG_Ladder_GetHandAnimDistance(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-BG_Ladder_GetAnchorWorldPosition(vec3_t *param_1,int param_2,bool param_3,vec3_t *param_4)
+BG_Ladder_GetAnchorWorldPosition
+          (vec3_t *entityOrigin,int suitIndex,bool viewModel,vec3_t *outAnchorPos)
 
 {
   float fVar1;
   float fVar2;
   SuitDef *pSVar3;
   
-  if (param_4 == (vec3_t *)0x0) {
+  if (outAnchorPos == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x777,
                        ASSERT_TYPE_ASSERT,"(outAnchorPos)","%s");
   }
-  pSVar3 = BG_GetSuitDef(param_2);
+  pSVar3 = BG_GetSuitDef(suitIndex);
   if (pSVar3 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x77a,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  param_4->v[0] = param_1->v[0];
-  param_4->v[1] = param_1->v[1];
-  fVar1 = param_1->v[2];
-  param_4->v[2] = fVar1;
-  if (param_3) {
+  outAnchorPos->v[0] = entityOrigin->v[0];
+  outAnchorPos->v[1] = entityOrigin->v[1];
+  fVar1 = entityOrigin->v[2];
+  outAnchorPos->v[2] = fVar1;
+  if (viewModel) {
     fVar2 = pSVar3->ladder_anchorOffset;
   }
   else {
     fVar2 = pSVar3->ladder_anchorOffsetWM;
   }
-  param_4->v[2] = fVar1 + fVar2;
+  outAnchorPos->v[2] = fVar1 + fVar2;
   return;
 }
 
 
 // 1402C14F0  BG_Ladder_GetScrubOffset  (bgame/bg_ladder.cpp:1930)
 
-float __cdecl BG_Ladder_GetScrubOffset(vec3_t *param_1,vec3_t *param_2,float param_3)
+float __cdecl BG_Ladder_GetScrubOffset(vec3_t *ladderBottom,vec3_t *ladderTop,float handDistance)
 
 {
   float fVar1;
   
-  fVar1 = fmodf((param_2->v[1] - param_1->v[1]) * (param_2->v[1] - param_1->v[1]) +
-                (param_2->v[0] - param_1->v[0]) * (param_2->v[0] - param_1->v[0]) +
-                (param_2->v[2] - param_1->v[2]) * (param_2->v[2] - param_1->v[2]),param_3 * param_3)
-  ;
+  fVar1 = fmodf((ladderTop->v[1] - ladderBottom->v[1]) * (ladderTop->v[1] - ladderBottom->v[1]) +
+                (ladderTop->v[0] - ladderBottom->v[0]) * (ladderTop->v[0] - ladderBottom->v[0]) +
+                (ladderTop->v[2] - ladderBottom->v[2]) * (ladderTop->v[2] - ladderBottom->v[2]),
+                handDistance * handDistance);
   if (1.0 < fVar1) {
     return 0.0;
   }
-  return param_3 * 0.5;
+  return handDistance * 0.5;
 }
 
 
 // 1402C1580  BG_Ladder_GetTargetAnimationTime  (bgame/bg_ladder.cpp:1947)
 
 float __cdecl
-BG_Ladder_GetTargetAnimationTime(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4)
+BG_Ladder_GetTargetAnimationTime
+          (vec3_t *playerAnchorPos,vec3_t *ladderBottom,vec3_t *ladderTop,float handDistance)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
   float fVar3;
   
-  fVar3 = param_1->v[2] - param_2->v[2];
-  fVar2 = BG_Ladder_GetScrubOffset(param_2,param_3,param_4);
-  fVar3 = (fVar2 + fVar3) * (0.5 / param_4);
+  fVar3 = playerAnchorPos->v[2] - ladderBottom->v[2];
+  fVar2 = BG_Ladder_GetScrubOffset(ladderBottom,ladderTop,handDistance);
+  fVar3 = (fVar2 + fVar3) * (0.5 / handDistance);
   auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)fVar3),1);
   return fVar3 - auVar1._0_4_;
 }
@@ -3328,15 +3316,15 @@ BG_Ladder_GetTargetAnimationTime(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3
 
 float __cdecl
 BG_Ladder_GetTargetAnimationTimeClamped
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4)
+          (vec3_t *playerAnchorPos,vec3_t *ladderBottom,vec3_t *ladderTop,float handDistance)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
   
-  fVar2 = BG_Ladder_GetScrubOffset(param_2,param_3,param_4);
-  auVar1 = vminss_avx(ZEXT416((uint)param_1->v[2]),ZEXT416((uint)param_3->v[2]));
-  fVar2 = ((auVar1._0_4_ - param_2->v[2]) + fVar2) * (0.5 / param_4);
+  fVar2 = BG_Ladder_GetScrubOffset(ladderBottom,ladderTop,handDistance);
+  auVar1 = vminss_avx(ZEXT416((uint)playerAnchorPos->v[2]),ZEXT416((uint)ladderTop->v[2]));
+  fVar2 = ((auVar1._0_4_ - ladderBottom->v[2]) + fVar2) * (0.5 / handDistance);
   auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)fVar2),1);
   return fVar2 - auVar1._0_4_;
 }
@@ -3350,21 +3338,21 @@ BG_Ladder_GetTargetAnimationTimeClamped
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Ladder_IsDualWieldingAllowed(playerState_s *param_1)
+bool __cdecl BG_Ladder_IsDualWieldingAllowed(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ladder.cpp",0x7c5,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_1->pm_flags,ACTIVE,6);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
   if (bVar1) {
     bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&param_1->pm_flags,GameModeFlagValues::ms_mpValue,0x3f);
+            TestFlagInternal(&ps->pm_flags,GameModeFlagValues::ms_mpValue,0x3f);
     if (bVar1) {
       return false;
     }
@@ -3377,14 +3365,14 @@ bool __cdecl BG_Ladder_IsDualWieldingAllowed(playerState_s *param_1)
 
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 
-bool __cdecl BG_Ladder_IsHandLadderDropping(LadderDrop param_1,PlayerHandIndex param_2)
+bool __cdecl BG_Ladder_IsHandLadderDropping(LadderDrop ladderDrop,PlayerHandIndex hand)
 
 {
   bool bVar1;
   
-  if (param_2 < NUM_WEAPON_HANDS) {
+  if (hand < NUM_WEAPON_HANDS) {
     bVar1 = false;
-    switch(param_1) {
+    switch(ladderDrop) {
     case LADDER_DROP_NONE:
     case LADDER_DROP_RELAXED_PISTOL_DEMEANOR:
       return false;
@@ -3398,13 +3386,13 @@ bool __cdecl BG_Ladder_IsHandLadderDropping(LadderDrop param_1,PlayerHandIndex p
       return true;
     case LADDER_DROP_CLIP_EMPTY:
     case LADDER_DROP_TOP_VIGNETTE:
-      return param_2 == WEAPON_HAND_DEFAULT;
+      return hand == WEAPON_HAND_DEFAULT;
     case LADDER_DROP_VAULT_AIM:
     case LADDER_DROP_INIT_WEAPON:
     case LADDER_DROP_WEAPON_CLIMB:
     case LADDER_DROP_AIM:
     case LADDER_DROP_AIM_CHANGE:
-      bVar1 = param_2 == WEAPON_HAND_LEFT;
+      bVar1 = hand == WEAPON_HAND_LEFT;
     }
     return bVar1;
   }
@@ -3423,10 +3411,10 @@ bool __cdecl BG_Ladder_IsHandLadderDropping(LadderDrop param_1,PlayerHandIndex p
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_Ladder_MantleDropTime(playerState_s *param_1)
+int __cdecl BG_Ladder_MantleDropTime(playerState_s *ps)
 
 {
-  return (int)((float)((param_1->mantleState).endTime - (param_1->mantleState).startTime) *
+  return (int)((float)((ps->mantleState).endTime - (ps->mantleState).startTime) *
               LADDER_MANTLE_WEAPON_DROP_PERCENT);
 }
 
@@ -3438,19 +3426,19 @@ int __cdecl BG_Ladder_MantleDropTime(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_IsPlayerZeroG(playerState_s *param_1)
+bool __cdecl BG_IsPlayerZeroG(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa0b,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_1->pm_flags,ACTIVE,0x2a);
-  if ((bVar1) && ((param_1->groundRefEnt == 0x7ff || (param_1->groundRefEnt == 0)))) {
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x2a);
+  if ((bVar1) && ((ps->groundRefEnt == 0x7ff || (ps->groundRefEnt == 0)))) {
     bVar1 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */

@@ -4,7 +4,7 @@
 
 hkResult __thiscall
 hkReflect::Detail::ScopedPtrImpl::setValue
-          (ScopedPtrImpl *this,void *param_1,PointerType *param_2,Var *param_3)
+          (ScopedPtrImpl *this,void *self,PointerType *type,Var *val)
 
 {
   Type *this_00;
@@ -17,12 +17,12 @@ hkReflect::Detail::ScopedPtrImpl::setValue
   longlong *in_stack_00000028;
   Var local_38;
   
-  hVar2.m_code = (int)param_1;
-  if (*in_stack_00000028 == *(longlong *)param_2) {
-    *(undefined4 *)param_1 = 0;
+  hVar2.m_code = (int)self;
+  if (*in_stack_00000028 == *(longlong *)type) {
+    *(undefined4 *)self = 0;
     return (hkResult)hVar2.m_code;
   }
-  puVar3 = Type::addressDecorator((Type *)param_3,SUBTYPE);
+  puVar3 = Type::addressDecorator((Type *)val,SUBTYPE);
   if (puVar3 == (ulong64 *)0x0) {
     this_01 = (Type *)0x0;
   }
@@ -43,18 +43,18 @@ hkReflect::Detail::ScopedPtrImpl::setValue
   }
   if ((((pTVar4 == (Type *)0x0) && (this_00 != (Type *)0x0)) &&
       (bVar1 = Type::extendsOrEquals(this_00,this_01), !bVar1)) && (*in_stack_00000028 != 0)) {
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)self = 0x80040200;
     return (hkResult)hVar2.m_code;
   }
-  puVar3 = Type::addressDecorator((Type *)param_3,SUBTYPE);
+  puVar3 = Type::addressDecorator((Type *)val,SUBTYPE);
   if (puVar3 == (ulong64 *)0x0) {
     local_38.m_type.m_type = (Type *)0x0;
   }
   else {
     local_38.m_type.m_type = (Type *)*puVar3;
   }
-  local_38.m_addr = *(void **)param_2;
-  *(undefined8 *)param_2 = 0;
+  local_38.m_addr = *(void **)type;
+  *(undefined8 *)type = 0;
   if (local_38.m_type.m_type == (Type *)0x0) {
     local_38.m_impl = (ImplPtr)0x0;
   }
@@ -65,8 +65,8 @@ hkReflect::Detail::ScopedPtrImpl::setValue
     Detail::Impl::addReference((Impl *)((ulonglong)local_38.m_impl & 0xfffffffffffffffe));
   }
   Var::destroy(&local_38,(hkFlags<hkReflect::Var::DestroyFlagsValues,unsigned_char>)0x3,true);
-  *(longlong *)param_2 = *in_stack_00000028;
-  *(undefined4 *)param_1 = 0;
+  *(longlong *)type = *in_stack_00000028;
+  *(undefined4 *)self = 0;
   if (((ulonglong)local_38.m_impl & 1) != 0) {
     Detail::Impl::removeReference((Impl *)((ulonglong)local_38.m_impl & 0xfffffffffffffffe));
   }
@@ -78,7 +78,7 @@ hkReflect::Detail::ScopedPtrImpl::setValue
 
 hkResult __thiscall
 hkReflect::Detail::ScopedPtrImpl::getValue
-          (ScopedPtrImpl *this,void *param_1,PointerType *param_2,Var *param_3)
+          (ScopedPtrImpl *this,void *self,PointerType *type,Var *val)
 
 {
   void *pvVar1;
@@ -89,8 +89,8 @@ hkReflect::Detail::ScopedPtrImpl::getValue
   undefined8 *in_stack_00000028;
   AddrAndType local_18;
   
-  pvVar1 = *(void **)param_2;
-  puVar2 = Type::addressDecorator((Type *)param_3,SUBTYPE);
+  pvVar1 = *(void **)type;
+  puVar2 = Type::addressDecorator((Type *)val,SUBTYPE);
   if (puVar2 == (ulong64 *)0x0) {
     pTVar5 = (Type *)0x0;
   }
@@ -115,8 +115,8 @@ hkReflect::Detail::ScopedPtrImpl::getValue
     Detail::Impl::removeReference((Impl *)(in_stack_00000028[2] & 0xfffffffffffffffe));
   }
   in_stack_00000028[2] = pIVar4;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)self = 0;
+  return (hkResult)(int)self;
 }
 
 

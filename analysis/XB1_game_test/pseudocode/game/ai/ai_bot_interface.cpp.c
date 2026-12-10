@@ -7,10 +7,10 @@
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall AIBotInterface::SetBot(AIBotInterface *this,bot_info_t *param_1)
+void __thiscall AIBotInterface::SetBot(AIBotInterface *this,bot_info_t *pBotInfo)
 
 {
-  this->m_pAI = param_1;
+  this->m_pAI = pBotInfo;
                     /* WARNING: Could not recover jumptable at 0x0001409ebaf7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)(this->_padding_ + 0x68))();
@@ -25,10 +25,10 @@ void __thiscall AIBotInterface::SetBot(AIBotInterface *this,bot_info_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall AIBotInterface::SetBot(AIBotInterface *this,bot_info_t *param_1)
+void __thiscall AIBotInterface::SetBot(AIBotInterface *this,bot_info_t *botInfo)
 
 {
-  this->m_pAI = param_1;
+  this->m_pAI = botInfo;
                     /* WARNING: Could not recover jumptable at 0x0001409ebac7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)(this->_padding_ + 0x68))();
@@ -43,10 +43,10 @@ void __thiscall AIBotInterface::SetBot(AIBotInterface *this,bot_info_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall AIBotInterface::SetBot(AIBotInterface *this,bot_data_t *param_1)
+void __thiscall AIBotInterface::SetBot(AIBotInterface *this,bot_data_t *pBotData)
 
 {
-  this->m_pAI = (bot_info_t *)&param_1->field1_0x8;
+  this->m_pAI = (bot_info_t *)&pBotData->field1_0x8;
                     /* WARNING: Could not recover jumptable at 0x0001409ebadb. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)(this->_padding_ + 0x68))();
@@ -61,13 +61,13 @@ void __thiscall AIBotInterface::SetBot(AIBotInterface *this,bot_data_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall AIBotInterface::SetLateralMoveStuck(AIBotInterface *this,bool param_1,bool param_2)
+void __thiscall AIBotInterface::SetLateralMoveStuck(AIBotInterface *this,bool stuck,bool body)
 
 {
   int *piVar1;
   
-  if (param_1) {
-    if (param_2) {
+  if (stuck) {
+    if (body) {
       piVar1 = &this->m_pAI->flags;
       *piVar1 = *piVar1 | 0x40;
       return;
@@ -100,13 +100,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall AIBotInterface::SetAlmostGroundPlane(AIBotInterface *this,bool param_1)
+void __thiscall AIBotInterface::SetAlmostGroundPlane(AIBotInterface *this,bool newValue)
 
 {
   bot_info_t *pbVar1;
   
   pbVar1 = this->m_pAI;
-  if (param_1) {
+  if (newValue) {
     pbVar1->flags = pbVar1->flags | 0x8000000;
     return;
   }
@@ -133,16 +133,16 @@ void __thiscall AIBotInterface::SetAlmostGroundPlane(AIBotInterface *this,bool p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-AIBotInterface::Grenade_Ping(AIBotInterface *this,gentity_s *param_1,vec3_t *param_2)
+AIBotInterface::Grenade_Ping(AIBotInterface *this,gentity_s *pGrenade,vec3_t *origin)
 
 {
   char cVar1;
-  gentity_s *pgVar2;
+  gentity_s *self;
   
   cVar1 = (**(code **)(this->_padding_ + 0x80))();
   if (cVar1 != '\0') {
-    pgVar2 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
-    SV_BotGrenadePing(pgVar2,param_1,param_2);
+    self = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
+    SV_BotGrenadePing(self,pGrenade,origin);
   }
   return;
 }
@@ -166,7 +166,7 @@ AIBotInterface::Grenade_Ping(AIBotInterface *this,gentity_s *param_1,vec3_t *par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-AIBotInterface::Projectile_Ping(AIBotInterface *this,gentity_s *param_1,vec3_t *param_2)
+AIBotInterface::Projectile_Ping(AIBotInterface *this,gentity_s *pProjectile,vec3_t *origin)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001409eba83. Too many branches */
@@ -200,7 +200,7 @@ ai_goal_t * __thiscall AIBotInterface::GetScriptGoal(AIBotInterface *this)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall AIBotInterface::GetVelocity(AIBotInterface *this,vec3_t *param_1)
+void __thiscall AIBotInterface::GetVelocity(AIBotInterface *this,vec3_t *outVelocity)
 
 {
   longlong lVar1;
@@ -211,9 +211,9 @@ void __thiscall AIBotInterface::GetVelocity(AIBotInterface *this,vec3_t *param_1
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent->client)","%s");
   }
   lVar1 = *(longlong *)(this->m_pAI->_padding_ + 0x150);
-  param_1->v[0] = *(float *)(lVar1 + 0x3c);
-  param_1->v[1] = *(float *)(lVar1 + 0x40);
-  param_1->v[2] = *(float *)(lVar1 + 0x44);
+  outVelocity->v[0] = *(float *)(lVar1 + 0x3c);
+  outVelocity->v[1] = *(float *)(lVar1 + 0x40);
+  outVelocity->v[2] = *(float *)(lVar1 + 0x44);
   return;
 }
 
@@ -225,7 +225,7 @@ void __thiscall AIBotInterface::GetVelocity(AIBotInterface *this,vec3_t *param_1
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall AIBotInterface::GetEyePosition(AIBotInterface *this,vec3_t *param_1)
+void __thiscall AIBotInterface::GetEyePosition(AIBotInterface *this,vec3_t *eyePosition)
 
 {
   if (*(longlong *)(this->m_pAI->_padding_ + 0x150) == 0) {
@@ -233,7 +233,7 @@ void __thiscall AIBotInterface::GetEyePosition(AIBotInterface *this,vec3_t *para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bot_interface.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent->client)","%s");
   }
-  G_Client_GetEyePosition(*(playerState_s **)(this->m_pAI->_padding_ + 0x150),param_1);
+  G_Client_GetEyePosition(*(playerState_s **)(this->m_pAI->_padding_ + 0x150),eyePosition);
   return;
 }
 
@@ -270,10 +270,10 @@ int __thiscall AIBotInterface::GetThreatUpdateInterval(AIBotInterface *this)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __thiscall
-AIBotInterface::StoreSentientThreat(AIBotInterface *this,sentient_s *param_1,int param_2)
+AIBotInterface::StoreSentientThreat(AIBotInterface *this,sentient_s *enemy,int threat)
 
 {
-  SV_BotStoreSentientThreat((sentient_s *)this->m_pAI->_padding_,param_1,param_2);
+  SV_BotStoreSentientThreat((sentient_s *)this->m_pAI->_padding_,enemy,threat);
   return;
 }
 
@@ -301,7 +301,7 @@ AIBotInterface::StoreSentientThreat(AIBotInterface *this,sentient_s *param_1,int
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __thiscall AIBotInterface::CheckIgnore(AIBotInterface *this,sentient_s *param_1)
+int __thiscall AIBotInterface::CheckIgnore(AIBotInterface *this,sentient_s *enemy)
 
 {
   ushort uVar1;
@@ -309,19 +309,19 @@ int __thiscall AIBotInterface::CheckIgnore(AIBotInterface *this,sentient_s *para
   int iVar3;
   longlong lVar4;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bot_interface.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (enemy->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bot_interface.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"(enemy->ent)","%s");
   }
-  iVar3 = EntHandle::isDefined(&(param_1->ent->r).ownerNum);
+  iVar3 = EntHandle::isDefined(&(enemy->ent->r).ownerNum);
   if (iVar3 != 0) {
-    pgVar2 = param_1->ent;
+    pgVar2 = enemy->ent;
     if (0x7fe < (pgVar2->r).ownerNum.number - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xdf,
@@ -359,7 +359,7 @@ int __thiscall AIBotInterface::CheckIgnore(AIBotInterface *this,sentient_s *para
       return 1;
     }
   }
-  iVar3 = AICommonInterface::CheckIgnore((AICommonInterface *)this,param_1);
+  iVar3 = AICommonInterface::CheckIgnore((AICommonInterface *)this,enemy);
   return iVar3;
 }
 
@@ -381,15 +381,15 @@ int __thiscall AIBotInterface::CheckIgnore(AIBotInterface *this,sentient_s *para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AIBotInterface::CheckAvoidTarget(AIBotInterface *this,sentient_s *param_1)
+bool __thiscall AIBotInterface::CheckAvoidTarget(AIBotInterface *this,sentient_s *enemy)
 
 {
   int iVar1;
   int local_res8 [2];
   
-  iVar1 = SV_BotCanTargetSentient((sentient_s *)this->m_pAI->_padding_,param_1,local_res8);
+  iVar1 = SV_BotCanTargetSentient((sentient_s *)this->m_pAI->_padding_,enemy,local_res8);
   if (iVar1 == 0) {
-    SV_BotCheckAvoidSentient(local_res8[0],(sentient_s *)this->m_pAI->_padding_,param_1);
+    SV_BotCheckAvoidSentient(local_res8[0],(sentient_s *)this->m_pAI->_padding_,enemy);
     return true;
   }
   return false;
@@ -403,11 +403,12 @@ bool __thiscall AIBotInterface::CheckAvoidTarget(AIBotInterface *this,sentient_s
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __thiscall AIBotInterface::ShouldContinueTargetingDeadEnemy(AIBotInterface *this,int param_1)
+bool __thiscall
+AIBotInterface::ShouldContinueTargetingDeadEnemy(AIBotInterface *this,int newEnemyThreat)
 
 {
   if (((this->m_pAI->currentAISearch).currentNodeCount != 0) &&
-     (param_1 < (this->m_pAI->enemyTrack).deadEnemyThreat)) {
+     (newEnemyThreat < (this->m_pAI->enemyTrack).deadEnemyThreat)) {
     return true;
   }
   return false;
@@ -433,7 +434,7 @@ bool __thiscall AIBotInterface::ShouldContinueTargetingDeadEnemy(AIBotInterface 
 
 bool __thiscall
 AIBotInterface::EventGunshotTeammate
-          (AIBotInterface *this,sentient_s *param_1,vec3_t *param_2,uchar param_3)
+          (AIBotInterface *this,sentient_s *originator,vec3_t *vOrigin,uchar reason)
 
 {
   if (this->m_pAI == (bot_info_t *)0x0) {
@@ -441,12 +442,12 @@ AIBotInterface::EventGunshotTeammate
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bot_interface.cpp",0x8b,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (originator == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bot_interface.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
   }
-  SV_BotHandleGunshotTeammate((gentity_s *)this->m_pAI->_padding_,param_1->ent,param_2);
+  SV_BotHandleGunshotTeammate((gentity_s *)this->m_pAI->_padding_,originator->ent,vOrigin);
   return true;
 }
 
@@ -458,7 +459,9 @@ AIBotInterface::EventGunshotTeammate
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __thiscall AIBotInterface::GetCombatLine(AIBotInterface *this,vec3_t *param_1,vec3_t *param_2)
+bool __thiscall
+AIBotInterface::GetCombatLine
+          (AIBotInterface *this,vec3_t *outCombatLinePos,vec3_t *outCombatLineAllyDir)
 
 {
   return false;
@@ -494,32 +497,32 @@ bool __thiscall AIBotInterface::IsFlashBanged(AIBotInterface *this)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall AIBotInterface::DissociateNode(AIBotInterface *this,pathnode_t *param_1)
+void __thiscall AIBotInterface::DissociateNode(AIBotInterface *this,pathnode_t *pNode)
 
 {
   bot_info_t *pbVar1;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (pNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bot_interface.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"( pNode )","%s");
   }
   pbVar1 = this->m_pAI;
-  if ((pbVar1->scriptGoal).nearestNode == param_1) {
+  if ((pbVar1->scriptGoal).nearestNode == pNode) {
     (pbVar1->scriptGoal).nearestNode = (pathnode_t *)0x0;
     pbVar1 = this->m_pAI;
   }
-  if ((pathnode_t *)(pbVar1->scriptGoal)._padding_ == param_1) {
-    pathnode_t::GetPos(param_1,(vec3_t *)&pbVar1->scriptGoal);
+  if ((pathnode_t *)(pbVar1->scriptGoal)._padding_ == pNode) {
+    pathnode_t::GetPos(pNode,(vec3_t *)&pbVar1->scriptGoal);
     (this->m_pAI->scriptGoal)._padding_ = 0;
     pbVar1 = this->m_pAI;
   }
-  if ((pbVar1->activeGoal).nearestNode == param_1) {
+  if ((pbVar1->activeGoal).nearestNode == pNode) {
     (pbVar1->activeGoal).nearestNode = (pathnode_t *)0x0;
     pbVar1 = this->m_pAI;
   }
-  if ((pathnode_t *)(pbVar1->activeGoal)._padding_ == param_1) {
-    pathnode_t::GetPos(param_1,(vec3_t *)&pbVar1->activeGoal);
+  if ((pathnode_t *)(pbVar1->activeGoal)._padding_ == pNode) {
+    pathnode_t::GetPos(pNode,(vec3_t *)&pbVar1->activeGoal);
     (this->m_pAI->activeGoal)._padding_ = 0;
   }
   return;
@@ -533,7 +536,7 @@ void __thiscall AIBotInterface::DissociateNode(AIBotInterface *this,pathnode_t *
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall AIBotInterface::SetMayMoveTime(AIBotInterface *this,int param_1)
+void __thiscall AIBotInterface::SetMayMoveTime(AIBotInterface *this,int time)
 
 {
   return;
@@ -604,8 +607,8 @@ void __thiscall AIBotInterface::UpdateEyeInformation(AIBotInterface *this)
 
 bool __thiscall
 AIBotInterface::CanSeeProneEntityTorsoOrFeet
-          (AIBotInterface *this,vec3_t *param_1,float param_2,float param_3,float param_4,
-          vec3_t *param_5,gentity_s *param_6)
+          (AIBotInterface *this,vec3_t *vEntHeadPos,float fovDot,float fovDotZ,float fMaxDistSqrd,
+          vec3_t *vViewPos,gentity_s *pOtherEnt)
 
 {
   bool bVar1;
@@ -617,7 +620,7 @@ AIBotInterface::CanSeeProneEntityTorsoOrFeet
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_d8;
-  ppVar2 = G_GetEntityPlayerStateConst(param_6);
+  ppVar2 = G_GetEntityPlayerStateConst(pOtherEnt);
   if ((ppVar2 == (playerState_s *)0x0) ||
      (bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
               TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0), !bVar1)) {
@@ -625,19 +628,19 @@ AIBotInterface::CanSeeProneEntityTorsoOrFeet
   }
   else {
     YawVectors((ppVar2->viewangles).v[1] - 180.0,&local_98,(vec3_t *)0x0);
-    local_88.v[0] = local_98.v[0] * 25.0 + param_1->v[0];
-    local_88.v[1] = local_98.v[1] * 25.0 + param_1->v[1];
-    local_88.v[2] = local_98.v[2] * 25.0 + param_1->v[2];
+    local_88.v[0] = local_98.v[0] * 25.0 + vEntHeadPos->v[0];
+    local_88.v[1] = local_98.v[1] * 25.0 + vEntHeadPos->v[1];
+    local_88.v[2] = local_98.v[2] * 25.0 + vEntHeadPos->v[2];
     bVar1 = AICommonInterface::CanSeePointExInternal
-                      ((AICommonInterface *)this,&local_88,param_2,param_3,param_4,
-                       (int)(param_6->s).number,param_5,NORMAL_FOLIAGE_CHECKS);
+                      ((AICommonInterface *)this,&local_88,fovDot,fovDotZ,fMaxDistSqrd,
+                       (int)(pOtherEnt->s).number,vViewPos,NORMAL_FOLIAGE_CHECKS);
     if (!bVar1) {
-      local_78.v[0] = local_98.v[0] * 50.0 + param_1->v[0];
-      local_78.v[1] = local_98.v[1] * 50.0 + param_1->v[1];
-      local_78.v[2] = local_98.v[2] * 50.0 + param_1->v[2];
+      local_78.v[0] = local_98.v[0] * 50.0 + vEntHeadPos->v[0];
+      local_78.v[1] = local_98.v[1] * 50.0 + vEntHeadPos->v[1];
+      local_78.v[2] = local_98.v[2] * 50.0 + vEntHeadPos->v[2];
       bVar1 = AICommonInterface::CanSeePointExInternal
-                        ((AICommonInterface *)this,&local_78,param_2,param_3,param_4,
-                         (int)(param_6->s).number,param_5,NORMAL_FOLIAGE_CHECKS);
+                        ((AICommonInterface *)this,&local_78,fovDot,fovDotZ,fMaxDistSqrd,
+                         (int)(pOtherEnt->s).number,vViewPos,NORMAL_FOLIAGE_CHECKS);
     }
   }
   return bVar1;
@@ -661,12 +664,12 @@ AIBotInterface::CanSeeProneEntityTorsoOrFeet
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __thiscall AIBotInterface::FovDot(AIBotInterface *this,gentity_s *param_1)
+float __thiscall AIBotInterface::FovDot(AIBotInterface *this,gentity_s *pOtherEnt)
 
 {
   float fVar1;
   
-  fVar1 = SV_BotFovDot((ai_common_t *)this->m_pAI,param_1);
+  fVar1 = SV_BotFovDot((ai_common_t *)this->m_pAI,pOtherEnt);
   return fVar1;
 }
 
@@ -688,12 +691,12 @@ float __thiscall AIBotInterface::FovDot(AIBotInterface *this,gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __thiscall AIBotInterface::FovDotZ(AIBotInterface *this,gentity_s *param_1)
+float __thiscall AIBotInterface::FovDotZ(AIBotInterface *this,gentity_s *pOtherEnt)
 
 {
   float fVar1;
   
-  fVar1 = SV_BotFovDotZ((ai_common_t *)this->m_pAI,param_1);
+  fVar1 = SV_BotFovDotZ((ai_common_t *)this->m_pAI,pOtherEnt);
   return fVar1;
 }
 
@@ -715,24 +718,23 @@ float __thiscall AIBotInterface::FovDotZ(AIBotInterface *this,gentity_s *param_1
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall
-AIBotInterface::GetPerfectInfo(AIBotInterface *this,sentient_s *param_1,uchar param_2)
+void __thiscall AIBotInterface::GetPerfectInfo(AIBotInterface *this,sentient_s *other,uchar reason)
 
 {
   int iVar1;
   sentient_info_t *psVar2;
   pathnode_t *ppVar3;
   
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (other->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bot_interface.cpp",0x105,
                        ASSERT_TYPE_ASSERT,"(other->ent)","%s");
   }
-  iVar1 = SV_BotGetPerfectInfo((gentity_s *)this->m_pAI->_padding_,param_1,param_2);
+  iVar1 = SV_BotGetPerfectInfo((gentity_s *)this->m_pAI->_padding_,other,reason);
   if (iVar1 != 0) {
-    AICommonInterface::GetPerfectInfo((AICommonInterface *)this,param_1,param_2);
-    psVar2 = Sentient_GetSentientInfo((sentient_s *)this->m_pAI->_padding_,param_1);
-    ppVar3 = Sentient_NearestNode(param_1);
+    AICommonInterface::GetPerfectInfo((AICommonInterface *)this,other,reason);
+    psVar2 = Sentient_GetSentientInfo((sentient_s *)this->m_pAI->_padding_,other);
+    ppVar3 = Sentient_NearestNode(other);
     psVar2->pLastKnownNode = ppVar3;
   }
   return;
@@ -741,7 +743,7 @@ AIBotInterface::GetPerfectInfo(AIBotInterface *this,sentient_s *param_1,uchar pa
 
 // 1409EB680  GetVelocity  (game/ai/ai_bot_interface.cpp:281)
 
-void __thiscall AIBotAgentInterface::GetVelocity(AIBotAgentInterface *this,vec3_t *param_1)
+void __thiscall AIBotAgentInterface::GetVelocity(AIBotAgentInterface *this,vec3_t *outVelocity)
 
 {
   longlong lVar1;
@@ -752,9 +754,9 @@ void __thiscall AIBotAgentInterface::GetVelocity(AIBotAgentInterface *this,vec3_
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent->agent)","%s");
   }
   lVar1 = *(longlong *)(**(longlong **)&this->field_0x10 + 0x168);
-  param_1->v[0] = *(float *)(lVar1 + 0x3c);
-  param_1->v[1] = *(float *)(lVar1 + 0x40);
-  param_1->v[2] = *(float *)(lVar1 + 0x44);
+  outVelocity->v[0] = *(float *)(lVar1 + 0x3c);
+  outVelocity->v[1] = *(float *)(lVar1 + 0x40);
+  outVelocity->v[2] = *(float *)(lVar1 + 0x44);
   return;
 }
 
@@ -785,12 +787,14 @@ int __thiscall AIBotAgentInterface::GetThreatUpdateInterval(AIBotAgentInterface 
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall AIBotAgentInterface::GetEyePosition(AIBotAgentInterface *this,vec3_t *param_1)
+void __thiscall
+AIBotAgentInterface::GetEyePosition(AIBotAgentInterface *this,vec3_t *outEyePosition)
 
 {
   if ((**(longlong **)&this->field_0x10 != 0) &&
      (*(longlong *)(**(longlong **)&this->field_0x10 + 0x168) != 0)) {
-    G_Client_GetEyePosition(*(playerState_s **)(**(longlong **)&this->field_0x10 + 0x168),param_1);
+    G_Client_GetEyePosition
+              (*(playerState_s **)(**(longlong **)&this->field_0x10 + 0x168),outEyePosition);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -884,10 +888,10 @@ TagPair __thiscall AIBotAgentInterface::GetWeaponFlashTagName(AIBotAgentInterfac
 
 // 1409EBB00  SetClothType  (game/ai/ai_bot_interface.cpp:314)
 
-void __thiscall AIBotAgentInterface::SetClothType(AIBotAgentInterface *this,uchar param_1)
+void __thiscall AIBotAgentInterface::SetClothType(AIBotAgentInterface *this,uchar clothType)
 
 {
-  if (0xf < param_1) {
+  if (0xf < clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bot_interface.cpp",0x13b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clothType ) < (unsigned)( ( 1 << 4 ) )",
@@ -898,7 +902,7 @@ void __thiscall AIBotAgentInterface::SetClothType(AIBotAgentInterface *this,ucha
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bot_interface.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent->agent)","%s");
   }
-  *(uchar *)(*(longlong *)(**(longlong **)&this->field_0x10 + 0x168) + 0x2f4f) = param_1;
+  *(uchar *)(*(longlong *)(**(longlong **)&this->field_0x10 + 0x168) + 0x2f4f) = clothType;
   return;
 }
 

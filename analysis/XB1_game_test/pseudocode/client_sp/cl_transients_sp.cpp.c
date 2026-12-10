@@ -16,12 +16,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141B01E50  CL_TransientsSP_SetUnloadRequest  (client_sp/cl_transients_sp.cpp:122)
 
-bool __cdecl CL_TransientsSP_SetUnloadRequest(int param_1)
+bool __cdecl CL_TransientsSP_SetUnloadRequest(int transientIndex)
 
 {
   bool bVar1;
   
-  if (0x1f < (uint)param_1) {
+  if (0x1f < (uint)transientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,
@@ -29,13 +29,13 @@ bool __cdecl CL_TransientsSP_SetUnloadRequest(int param_1)
                        "transientIndex doesn\'t index MAX_TRANSIENT_SP_FASTFILES\n\t%i not in [0, %i)"
                       );
   }
-  if (s_transientZones[param_1].wantsToBeLoaded != false) {
+  if (s_transientZones[transientIndex].wantsToBeLoaded != false) {
     bVar1 = DB_Transients_VerbosePrint();
     if (bVar1) {
-      DB_Transients_GetSPTransientName(param_1);
+      DB_Transients_GetSPTransientName(transientIndex);
       Com_Printf(0x10,"TRANSIENT_CL: Requesting transient \'%s\' for unload.\n");
     }
-    s_transientZones[param_1].wantsToBeLoaded = false;
+    s_transientZones[transientIndex].wantsToBeLoaded = false;
     return true;
   }
   return false;
@@ -54,7 +54,7 @@ bool __cdecl CL_TransientsSP_SetUnloadRequest(int param_1)
 // global DCONST_DVARINT_cl_transient_sp_stream_minimum_time 150ad8c70 HighGlobal dvar_t * (8)
 // global DVARFLT_cl_transient_sp_yield_start_priority 150ad8c88 HighGlobal dvar_t * (8)
 
-void __cdecl CL_TransientsSP_ProcessStreamingPriority(bool param_1)
+void __cdecl CL_TransientsSP_ProcessStreamingPriority(bool forceSync)
 
 {
   dvar_t *pdVar1;
@@ -66,7 +66,7 @@ void __cdecl CL_TransientsSP_ProcessStreamingPriority(bool param_1)
   float fVar7;
   
   bVar3 = SV_IsDemoPlaying();
-  if ((bVar3) || (param_1)) {
+  if ((bVar3) || (forceSync)) {
     s_transientsSP_yieldingToImages = false;
     return;
   }
@@ -174,16 +174,16 @@ void __cdecl CL_TransientsSP_ProcessStreamingPriority(bool param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CL_TransientsSP_ProcessRequests(bool param_1)
+void __cdecl CL_TransientsSP_ProcessRequests(bool forceSync)
 
 {
   bool bVar1;
   uint uVar2;
   char *pcVar3;
-  uint uVar4;
-  XTransientZoneInfo *pXVar5;
+  uint transientIndex;
+  XTransientZoneInfo *pXVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
   undefined1 auStackY_368 [32];
   DB_FastfileInfo local_328 [32];
   ulonglong local_28;
@@ -195,37 +195,37 @@ void __cdecl CL_TransientsSP_ProcessRequests(bool param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x13f
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  CL_TransientsSP_ProcessStreamingPriority(param_1);
-  uVar4 = 0;
-  pXVar5 = s_transientZones;
-  uVar6 = 0;
+  CL_TransientsSP_ProcessStreamingPriority(forceSync);
+  transientIndex = 0;
+  pXVar4 = s_transientZones;
+  uVar5 = 0;
   do {
-    uVar7 = uVar6;
-    switch(pXVar5->mode) {
+    uVar6 = uVar5;
+    switch(pXVar4->mode) {
     case EMPTY:
-      if (pXVar5->wantsToBeLoaded != false) {
+      if (pXVar4->wantsToBeLoaded != false) {
         bVar1 = DB_Transients_VerbosePrint();
         if (bVar1) {
-          DB_Transients_GetSPTransientName(uVar4);
+          DB_Transients_GetSPTransientName(transientIndex);
           Com_Printf(0x10,"TRANSIENT_CL: Queuing transient \'%s\' for load.\n");
         }
-        pXVar5->mode = QUEUED_FOR_LOAD;
+        pXVar4->mode = QUEUED_FOR_LOAD;
       }
       break;
     case QUEUED_FOR_LOAD:
-      if (pXVar5->wantsToBeLoaded == false) {
+      if (pXVar4->wantsToBeLoaded == false) {
         bVar1 = DB_Transients_VerbosePrint();
         if (bVar1) {
-          DB_Transients_GetSPTransientName(uVar4);
+          DB_Transients_GetSPTransientName(transientIndex);
           Com_Printf(0x10,"TRANSIENT_CL: Canceling load for \'%s\'.\n");
         }
-        pXVar5->mode = EMPTY;
+        pXVar4->mode = EMPTY;
       }
       break;
     case LOADING:
     case LOADING_PAUSED:
-      if (pXVar5->wantsToBeLoaded == false) {
-        if (0x1f < uVar4) {
+      if (pXVar4->wantsToBeLoaded == false) {
+        if (0x1f < transientIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp"
                              ,0x98,ASSERT_TYPE_ASSERT,
@@ -234,12 +234,12 @@ void __cdecl CL_TransientsSP_ProcessRequests(bool param_1)
                              "zoneIndex doesn\'t index ARRAY_COUNT( s_transientZones )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar3 = DB_Transients_GetSPTransientName(uVar4);
+        pcVar3 = DB_Transients_GetSPTransientName(transientIndex);
         bVar1 = DB_Transients_VerbosePrint();
         if (bVar1) {
           Com_Printf(0x10,"TRANSIENT_CL: Cancelling load for \'%s\'.\n");
         }
-        if (0x1f < (uint)uVar6) {
+        if (0x1f < (uint)uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp"
                              ,0x9f,ASSERT_TYPE_ASSERT,
@@ -248,14 +248,14 @@ void __cdecl CL_TransientsSP_ProcessRequests(bool param_1)
                              "*numCancelRequests doesn\'t index MAX_TRANSIENT_SP_FASTFILES\n\t%i not in [0, %i)"
                             );
         }
-        local_328[uVar6].name = pcVar3;
-        uVar2 = DB_Transients_GetSPTransientZoneFlags(uVar4);
-        local_328[uVar6].zoneFlags = uVar2;
-        uVar7 = (ulonglong)((uint)uVar6 + 1);
-        local_328[uVar6].failureMode = REQUIRED;
-        local_328[uVar6].priority = 0;
-        pXVar5->mode = CANCELLED_LOAD;
-        if (pXVar5->gameSystemsLoaded != false) {
+        local_328[uVar5].name = pcVar3;
+        uVar2 = DB_Transients_GetSPTransientZoneFlags(transientIndex);
+        local_328[uVar5].zoneFlags = uVar2;
+        uVar6 = (ulonglong)((uint)uVar5 + 1);
+        local_328[uVar5].failureMode = REQUIRED;
+        local_328[uVar5].priority = 0;
+        pXVar4->mode = CANCELLED_LOAD;
+        if (pXVar4->gameSystemsLoaded != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp"
                              ,0xab,ASSERT_TYPE_ASSERT,
@@ -264,47 +264,47 @@ void __cdecl CL_TransientsSP_ProcessRequests(bool param_1)
       }
       break;
     case LOADED:
-      if (pXVar5->wantsToBeLoaded == false) {
-        if ((s_ignoreLevelTransientUnloads == false) || (0x1f < uVar4)) {
+      if (pXVar4->wantsToBeLoaded == false) {
+        if ((s_ignoreLevelTransientUnloads == false) || (0x1f < transientIndex)) {
           bVar1 = DB_Transients_VerbosePrint();
           if (bVar1) {
-            DB_Transients_GetSPTransientName(uVar4);
+            DB_Transients_GetSPTransientName(transientIndex);
             Com_Printf(0x10,"TRANSIENT_CL: Queuing transient \'%s\' for unload.\n");
           }
-          pXVar5->mode = QUEUED_FOR_UNLOAD;
+          pXVar4->mode = QUEUED_FOR_UNLOAD;
         }
         else {
-          DB_Transients_GetSPTransientName(uVar4);
+          DB_Transients_GetSPTransientName(transientIndex);
           Com_Printf(0x10,"TRANSIENT_CL: Keep around \'%s\'\n");
         }
       }
       break;
     case QUEUED_FOR_UNLOAD:
-      if (pXVar5->wantsToBeLoaded != false) {
+      if (pXVar4->wantsToBeLoaded != false) {
         bVar1 = DB_Transients_VerbosePrint();
         if (bVar1) {
-          DB_Transients_GetSPTransientName(uVar4);
+          DB_Transients_GetSPTransientName(transientIndex);
           Com_Printf(0x10,
                      "TRANSIENT_CL: Cancelling queued unload for \'%s\'. We want it loaded again.\n"
                     );
         }
-        pXVar5->mode = LOADED;
+        pXVar4->mode = LOADED;
       }
       break;
     case CANCELLED_LOAD:
-      if (pXVar5->gameSystemsLoaded != false) {
+      if (pXVar4->gameSystemsLoaded != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x18a,ASSERT_TYPE_ASSERT,"(!s_transientZones[i].gameSystemsLoaded)","%s")
         ;
       }
     }
-    uVar4 = uVar4 + 1;
-    pXVar5 = pXVar5 + 1;
-    uVar6 = uVar7;
-    if (0x1f < uVar4) {
-      if ((uint)uVar7 != 0) {
-        DB_CancelLoadFastfiles(local_328,(uint)uVar7);
+    transientIndex = transientIndex + 1;
+    pXVar4 = pXVar4 + 1;
+    uVar5 = uVar6;
+    if (0x1f < transientIndex) {
+      if ((uint)uVar6 != 0) {
+        DB_CancelLoadFastfiles(local_328,(uint)uVar6);
       }
       return;
     }
@@ -320,9 +320,9 @@ bool __cdecl CL_TransientsSP_IsWorkRequired(void)
 {
   bool bVar1;
   bool *pbVar2;
-  uint uVar3;
+  uint transientIndex;
   
-  uVar3 = 0;
+  transientIndex = 0;
   pbVar2 = &s_transientZones[0].wantsToBeLoaded;
   do {
     if (((XTransientZoneInfo *)(pbVar2 + -4))->mode == EMPTY) {
@@ -338,16 +338,16 @@ bool __cdecl CL_TransientsSP_IsWorkRequired(void)
         if (s_ignoreLevelTransientUnloads == false) {
           return true;
         }
-        if (0x1f < uVar3) {
+        if (0x1f < transientIndex) {
           return true;
         }
-        DB_Transients_GetSPTransientName(uVar3);
+        DB_Transients_GetSPTransientName(transientIndex);
         Com_Printf(0x10,"TRANSIENT_CL: Keep around \'%s\'\n");
       }
     }
-    uVar3 = uVar3 + 1;
+    transientIndex = transientIndex + 1;
     pbVar2 = pbVar2 + 8;
-    if (0x1f < uVar3) {
+    if (0x1f < transientIndex) {
       bVar1 = DB_IsTransientSPGameWaitingForPostLoad();
       if (bVar1) {
         return true;
@@ -360,10 +360,10 @@ bool __cdecl CL_TransientsSP_IsWorkRequired(void)
 
 // 141AFF3B0  CL_TransientsSP_IsGameSystemTransientLoaded  (client_sp/cl_transients_sp.cpp:488)
 
-bool __cdecl CL_TransientsSP_IsGameSystemTransientLoaded(uint param_1)
+bool __cdecl CL_TransientsSP_IsGameSystemTransientLoaded(uint transientIndex)
 
 {
-  if (0x1f < param_1) {
+  if (0x1f < transientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x1e9
                        ,ASSERT_TYPE_ASSERT,
@@ -372,9 +372,9 @@ bool __cdecl CL_TransientsSP_IsGameSystemTransientLoaded(uint param_1)
                        "transientIndex doesn\'t index ARRAY_COUNT( s_transientZones )\n\t%i not in [0, %i)"
                       );
   }
-  if ((s_transientZones[param_1].gameSystemsLoaded != false) &&
-     (s_transientZones[param_1].wantsToBeLoaded != false)) {
-    return s_transientZones[param_1].mode == LOADED;
+  if ((s_transientZones[transientIndex].gameSystemsLoaded != false) &&
+     (s_transientZones[transientIndex].wantsToBeLoaded != false)) {
+    return s_transientZones[transientIndex].mode == LOADED;
   }
   return false;
 }
@@ -390,12 +390,12 @@ void __cdecl CL_TransientsSP_GameSystemsLoad(void)
 
 {
   bool bVar1;
-  char *pcVar2;
-  uint uVar3;
+  char *str;
+  uint transientWorldIndex;
+  ulonglong uVar2;
+  longlong lVar3;
   ulonglong uVar4;
-  longlong lVar5;
-  ulonglong uVar6;
-  bool *pbVar7;
+  bool *pbVar5;
   undefined1 auStackY_58 [32];
   ulonglong local_28 [2];
   
@@ -407,66 +407,66 @@ void __cdecl CL_TransientsSP_GameSystemsLoad(void)
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   if (s_gameSystemsInited != false) {
-    uVar4 = 0;
-    pbVar7 = &s_transientZones[0].wantsToBeLoaded;
-    lVar5 = 0x20;
+    uVar2 = 0;
+    pbVar5 = &s_transientZones[0].wantsToBeLoaded;
+    lVar3 = 0x20;
     local_28[0] = 0;
-    uVar6 = uVar4;
+    uVar4 = uVar2;
     do {
-      if (((pbVar7[1] == false) && (*pbVar7 != false)) &&
-         (((XTransientZoneInfo *)(pbVar7 + -4))->mode == LOADED)) {
-        if (0x1f < uVar6) {
+      if (((pbVar5[1] == false) && (*pbVar5 != false)) &&
+         (((XTransientZoneInfo *)(pbVar5 + -4))->mode == LOADED)) {
+        if (0x1f < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",
                              0xb5,ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
         }
-        local_28[uVar6 >> 6] = local_28[uVar6 >> 6] | 0x8000000000000000U >> ((byte)uVar6 & 0x3f);
+        local_28[uVar4 >> 6] = local_28[uVar4 >> 6] | 0x8000000000000000U >> ((byte)uVar4 & 0x3f);
       }
-      uVar6 = uVar6 + 1;
-      pbVar7 = pbVar7 + 8;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+      uVar4 = uVar4 + 1;
+      pbVar5 = pbVar5 + 8;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
     if ((local_28[0] & 0xffffffff00000000) != 0) {
       Com_Printf(0,"TRANSIENTS: Initing game systems for transients\n");
       Sys_ProfBeginNamedEvent(0xffffffff,"Systems Transient Load");
-      pbVar7 = &s_transientZones[0].gameSystemsPartLoaded;
-      uVar6 = uVar4;
+      pbVar5 = &s_transientZones[0].gameSystemsPartLoaded;
+      uVar4 = uVar2;
       do {
-        if (0x1f < uVar6) {
+        if (0x1f < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",
                              0xee,ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
         }
-        uVar3 = (uint)uVar4;
-        if ((local_28[uVar6 >> 6] & 0x8000000000000000U >> ((byte)uVar6 & 0x3f)) != 0) {
-          bVar1 = *pbVar7;
-          *(undefined2 *)(pbVar7 + -1) = 1;
-          if (uVar3 < 0x20) {
-            pcVar2 = DB_Transients_GetWorldTransientName(uVar3);
-            Sys_ProfBeginNamedEvent(0xffffffff,pcVar2);
-            DB_Transients_GetWorldTransientName(uVar3);
+        transientWorldIndex = (uint)uVar2;
+        if ((local_28[uVar4 >> 6] & 0x8000000000000000U >> ((byte)uVar4 & 0x3f)) != 0) {
+          bVar1 = *pbVar5;
+          *(undefined2 *)(pbVar5 + -1) = 1;
+          if (transientWorldIndex < 0x20) {
+            str = DB_Transients_GetWorldTransientName(transientWorldIndex);
+            Sys_ProfBeginNamedEvent(0xffffffff,str);
+            DB_Transients_GetWorldTransientName(transientWorldIndex);
             Com_Printf(0,"TRANSIENTS: Initing game systems for %s\n");
             Sys_ProfBeginNamedEvent(0xffffffff,"Physics Transient Zone Load");
-            Physics_TransientZoneLoaded(uVar3,bVar1 == false);
+            Physics_TransientZoneLoaded(transientWorldIndex,bVar1 == false);
             Sys_ProfEndNamedEvent();
             Sys_ProfBeginNamedEvent(0xffffffff,"StaticModels Transient Zone Load");
-            StaticModels_TransientZoneLoadedMain(uVar3);
+            StaticModels_TransientZoneLoadedMain(transientWorldIndex);
             Sys_ProfEndNamedEvent();
             if (bVar1 == false) {
               Sys_ProfBeginNamedEvent(0xffffffff,"DynEnt Transient Zone Load");
-              DynEnt_TransientsLoaded(uVar3);
+              DynEnt_TransientsLoaded(transientWorldIndex);
               Sys_ProfEndNamedEvent();
             }
             Sys_ProfBeginNamedEvent(0xffffffff,"Mayhem Transient Zone Load");
-            Mayhem_TransientsLoaded(uVar3);
+            Mayhem_TransientsLoaded(transientWorldIndex);
             Sys_ProfEndNamedEvent();
             Sys_ProfEndNamedEvent();
           }
         }
-        uVar4 = (ulonglong)(uVar3 + 1);
-        uVar6 = uVar6 + 1;
-        pbVar7 = pbVar7 + 8;
-      } while (uVar3 + 1 < 0x20);
+        uVar2 = (ulonglong)(transientWorldIndex + 1);
+        uVar4 = uVar4 + 1;
+        pbVar5 = pbVar5 + 8;
+      } while (transientWorldIndex + 1 < 0x20);
       Sys_ProfEndNamedEvent();
     }
   }
@@ -480,16 +480,16 @@ void __cdecl CL_TransientsSP_GameSystemsLoad(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CL_TransientsSP_GameSystemsUnload(bool param_1)
+void __cdecl CL_TransientsSP_GameSystemsUnload(bool forceUnloadAll)
 
 {
   bool bVar1;
-  char *pcVar2;
-  uint uVar3;
-  longlong lVar4;
+  char *str;
+  uint transientWorldIndex;
+  longlong lVar2;
+  ulonglong uVar3;
+  bool *pbVar4;
   ulonglong uVar5;
-  bool *pbVar6;
-  ulonglong uVar7;
   undefined1 auStackY_68 [32];
   ulonglong local_38 [2];
   
@@ -501,66 +501,66 @@ void __cdecl CL_TransientsSP_GameSystemsUnload(bool param_1)
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   if (s_gameSystemsInited != false) {
-    uVar5 = 0;
-    pbVar6 = &s_transientZones[0].wantsToBeLoaded;
-    lVar4 = 0x20;
+    uVar3 = 0;
+    pbVar4 = &s_transientZones[0].wantsToBeLoaded;
+    lVar2 = 0x20;
     local_38[0] = 0;
-    uVar7 = uVar5;
+    uVar5 = uVar3;
     do {
-      if ((pbVar6[1] != false) && ((*pbVar6 == false || (param_1)))) {
-        if (0x1f < uVar7) {
+      if ((pbVar4[1] != false) && ((*pbVar4 == false || (forceUnloadAll)))) {
+        if (0x1f < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",
                              0xb5,ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
         }
-        local_38[uVar7 >> 6] = local_38[uVar7 >> 6] | 0x8000000000000000U >> ((byte)uVar7 & 0x3f);
+        local_38[uVar5 >> 6] = local_38[uVar5 >> 6] | 0x8000000000000000U >> ((byte)uVar5 & 0x3f);
       }
-      uVar7 = uVar7 + 1;
-      pbVar6 = pbVar6 + 8;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      uVar5 = uVar5 + 1;
+      pbVar4 = pbVar4 + 8;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
     if ((local_38[0] & 0xffffffff00000000) != 0) {
       Com_Printf(0,"TRANSIENTS: Releasing game systems for transients\n");
       Sys_ProfBeginNamedEvent(0xffffffff,"Systems Transient Unload");
-      pbVar6 = &s_transientZones[0].gameSystemsLoaded;
-      uVar7 = uVar5;
+      pbVar4 = &s_transientZones[0].gameSystemsLoaded;
+      uVar5 = uVar3;
       do {
-        uVar3 = (uint)uVar5;
-        if (*pbVar6 != false) {
-          if (0x1f < uVar7) {
+        transientWorldIndex = (uint)uVar3;
+        if (*pbVar4 != false) {
+          if (0x1f < uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",
                                0x9f,ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
           }
-          uVar5 = 0x8000000000000000U >> ((byte)uVar7 & 0x3f) & local_38[uVar7 >> 6];
-          *pbVar6 = false;
-          pbVar6[1] = uVar5 == 0;
-          if (uVar3 < 0x20) {
-            DB_Transients_GetWorldTransientName(uVar3);
+          uVar3 = 0x8000000000000000U >> ((byte)uVar5 & 0x3f) & local_38[uVar5 >> 6];
+          *pbVar4 = false;
+          pbVar4[1] = uVar3 == 0;
+          if (transientWorldIndex < 0x20) {
+            DB_Transients_GetWorldTransientName(transientWorldIndex);
             Com_Printf(0,"TRANSIENTS: Releasing game systems for %s\n");
-            pcVar2 = DB_Transients_GetWorldTransientName(uVar3);
-            Sys_ProfBeginNamedEvent(0xffffffff,pcVar2);
+            str = DB_Transients_GetWorldTransientName(transientWorldIndex);
+            Sys_ProfBeginNamedEvent(0xffffffff,str);
             Sys_ProfBeginNamedEvent(0xffffffff,"Mayhem Transient Zone Unload");
-            Mayhem_TransientsUnloading(uVar3);
+            Mayhem_TransientsUnloading(transientWorldIndex);
             Sys_ProfEndNamedEvent();
-            if (uVar5 != 0) {
+            if (uVar3 != 0) {
               Sys_ProfBeginNamedEvent(0xffffffff,"DynEnt Transient Zone Unload");
-              DynEnt_TransientsUnloading(uVar3);
+              DynEnt_TransientsUnloading(transientWorldIndex);
               Sys_ProfEndNamedEvent();
             }
             Sys_ProfBeginNamedEvent(0xffffffff,"StaticModels Transient Zone Unload");
-            StaticModels_TransientZoneUnloadingMain(uVar3,uVar5 != 0);
+            StaticModels_TransientZoneUnloadingMain(transientWorldIndex,uVar3 != 0);
             Sys_ProfEndNamedEvent();
             Sys_ProfBeginNamedEvent(0xffffffff,"Physics Transient Zone Unload");
-            Physics_TransientZoneUnloading(uVar3,uVar5 != 0);
+            Physics_TransientZoneUnloading(transientWorldIndex,uVar3 != 0);
             Sys_ProfEndNamedEvent();
             Sys_ProfEndNamedEvent();
           }
         }
-        uVar5 = (ulonglong)(uVar3 + 1);
-        uVar7 = uVar7 + 1;
-        pbVar6 = pbVar6 + 8;
-      } while (uVar3 + 1 < 0x20);
+        uVar3 = (ulonglong)(transientWorldIndex + 1);
+        uVar5 = uVar5 + 1;
+        pbVar4 = pbVar4 + 8;
+      } while (transientWorldIndex + 1 < 0x20);
       Sys_ProfEndNamedEvent();
     }
   }
@@ -630,17 +630,17 @@ void __cdecl CL_TransientsSP_ClearPauseGame(void)
 void __cdecl CL_TransientsSP_GameSystemsInit(void)
 
 {
-  uint uVar1;
+  uint transientIndex;
   
   s_gameSystemsInited = true;
   Sys_ProfBeginNamedEvent(0xffffffff,"Game System Transient Load");
   CL_TransientsSP_GameSystemsLoad();
   Sys_ProfEndNamedEvent();
-  uVar1 = 0;
+  transientIndex = 0;
   do {
-    CL_TransientsWorld_SetVisibility(LOCAL_CLIENT_0,uVar1,true);
-    uVar1 = uVar1 + 1;
-  } while (uVar1 < 0x600);
+    CL_TransientsWorld_SetVisibility(LOCAL_CLIENT_0,transientIndex,true);
+    transientIndex = transientIndex + 1;
+  } while (transientIndex < 0x600);
   CL_TransientsSP_ClearPauseGame();
   return;
 }
@@ -680,7 +680,7 @@ void __cdecl CL_TransientsSP_GameSystemsShutdown(void)
 // global s_transientWaitForAll 150d4b3f5 HighGlobal bool (1)
 // global s_transientsSP_yieldingToImages register:00000090 HighGlobal bool (1)
 
-void __cdecl CL_TransientsSP_PauseGameWaitFor(int param_1)
+void __cdecl CL_TransientsSP_PauseGameWaitFor(int transientIndex)
 
 {
   bool bVar1;
@@ -701,68 +701,82 @@ void __cdecl CL_TransientsSP_PauseGameWaitFor(int param_1)
   lVar4 = 0;
   lVar5 = 2;
   do {
-    if (((param_1 == -1) || (param_1 == lVar4)) && (*(int *)(pbVar2 + -0xf) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == lVar4)) && (*(int *)(pbVar2 + -0xf) - 1U < 3))
+    {
       pbVar2[-8] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + -1)) &&
+    if (((transientIndex == -1) || (transientIndex == iVar3 + -1)) &&
        (((XTransientZoneInfo *)(pbVar2 + -7))->mode - QUEUED_FOR_LOAD < 3)) {
       *pbVar2 = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3)) && (*(int *)(pbVar2 + 1) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3)) && (*(int *)(pbVar2 + 1) - 1U < 3)) {
       pbVar2[8] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 1)) && (*(int *)(pbVar2 + 9) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 1)) && (*(int *)(pbVar2 + 9) - 1U < 3)
+       ) {
       pbVar2[0x10] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 2)) && (*(int *)(pbVar2 + 0x11) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 2)) &&
+       (*(int *)(pbVar2 + 0x11) - 1U < 3)) {
       pbVar2[0x18] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 3)) && (*(int *)(pbVar2 + 0x19) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 3)) &&
+       (*(int *)(pbVar2 + 0x19) - 1U < 3)) {
       pbVar2[0x20] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 4)) && (*(int *)(pbVar2 + 0x21) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 4)) &&
+       (*(int *)(pbVar2 + 0x21) - 1U < 3)) {
       pbVar2[0x28] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 5)) && (*(int *)(pbVar2 + 0x29) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 5)) &&
+       (*(int *)(pbVar2 + 0x29) - 1U < 3)) {
       pbVar2[0x30] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 6)) && (*(int *)(pbVar2 + 0x31) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 6)) &&
+       (*(int *)(pbVar2 + 0x31) - 1U < 3)) {
       pbVar2[0x38] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 7)) && (*(int *)(pbVar2 + 0x39) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 7)) &&
+       (*(int *)(pbVar2 + 0x39) - 1U < 3)) {
       pbVar2[0x40] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 8)) && (*(int *)(pbVar2 + 0x41) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 8)) &&
+       (*(int *)(pbVar2 + 0x41) - 1U < 3)) {
       pbVar2[0x48] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 9)) && (*(int *)(pbVar2 + 0x49) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 9)) &&
+       (*(int *)(pbVar2 + 0x49) - 1U < 3)) {
       pbVar2[0x50] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 10)) && (*(int *)(pbVar2 + 0x51) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 10)) &&
+       (*(int *)(pbVar2 + 0x51) - 1U < 3)) {
       pbVar2[0x58] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 0xb)) && (*(int *)(pbVar2 + 0x59) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 0xb)) &&
+       (*(int *)(pbVar2 + 0x59) - 1U < 3)) {
       pbVar2[0x60] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 0xc)) && (*(int *)(pbVar2 + 0x61) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 0xc)) &&
+       (*(int *)(pbVar2 + 0x61) - 1U < 3)) {
       pbVar2[0x68] = true;
       bVar1 = true;
     }
-    if (((param_1 == -1) || (param_1 == iVar3 + 0xd)) && (*(int *)(pbVar2 + 0x69) - 1U < 3)) {
+    if (((transientIndex == -1) || (transientIndex == iVar3 + 0xd)) &&
+       (*(int *)(pbVar2 + 0x69) - 1U < 3)) {
       pbVar2[0x70] = true;
       bVar1 = true;
     }
@@ -781,7 +795,7 @@ void __cdecl CL_TransientsSP_PauseGameWaitFor(int param_1)
 
 // 141B01A20  CL_TransientsSP_QueueLoad  (client_sp/cl_transients_sp.cpp:784)
 
-void __cdecl CL_TransientsSP_QueueLoad(int param_1)
+void __cdecl CL_TransientsSP_QueueLoad(int transientIndex)
 
 {
   bool bVar1;
@@ -794,17 +808,17 @@ void __cdecl CL_TransientsSP_QueueLoad(int param_1)
   }
   bVar1 = DB_Transients_VerbosePrint();
   if (bVar1) {
-    DB_Transients_GetSPTransientName(param_1);
+    DB_Transients_GetSPTransientName(transientIndex);
     Com_Printf(0x10,"TRANSIENT_CL: Requesting transient \'%s\' for load.\n");
   }
-  s_transientZones[param_1].wantsToBeLoaded = true;
+  s_transientZones[transientIndex].wantsToBeLoaded = true;
   return;
 }
 
 
 // 141B01B80  CL_TransientsSP_QueueUnload  (client_sp/cl_transients_sp.cpp:795)
 
-void __cdecl CL_TransientsSP_QueueUnload(int param_1)
+void __cdecl CL_TransientsSP_QueueUnload(int transientIndex)
 
 {
   bool bVar1;
@@ -815,7 +829,7 @@ void __cdecl CL_TransientsSP_QueueUnload(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x31c
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  CL_TransientsSP_SetUnloadRequest(param_1);
+  CL_TransientsSP_SetUnloadRequest(transientIndex);
   return;
 }
 
@@ -828,25 +842,25 @@ void __cdecl CL_TransientsSP_QueueUnloadAll(void)
 
 {
   bool bVar1;
-  uint uVar2;
-  bool *pbVar3;
+  uint transientIndex;
+  bool *pbVar2;
   
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
-    uVar2 = 0;
-    pbVar3 = &s_transientZones[0].wantsToBeLoaded;
+    transientIndex = 0;
+    pbVar2 = &s_transientZones[0].wantsToBeLoaded;
     do {
-      if (*pbVar3 != false) {
+      if (*pbVar2 != false) {
         bVar1 = DB_Transients_VerbosePrint();
         if (bVar1) {
-          DB_Transients_GetSPTransientName(uVar2);
+          DB_Transients_GetSPTransientName(transientIndex);
           Com_Printf(0x10,"TRANSIENT_CL: Requesting transient \'%s\' for unload.\n");
         }
-        *pbVar3 = false;
+        *pbVar2 = false;
       }
-      uVar2 = uVar2 + 1;
-      pbVar3 = pbVar3 + 8;
-    } while (uVar2 < 0x20);
+      transientIndex = transientIndex + 1;
+      pbVar2 = pbVar2 + 8;
+    } while (transientIndex < 0x20);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -862,8 +876,8 @@ void __cdecl CL_TransientsSP_QueueUnloadLevel(void)
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
-  bool *pbVar4;
+  uint transientIndex;
+  bool *pbVar3;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -871,13 +885,13 @@ void __cdecl CL_TransientsSP_QueueUnloadLevel(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x333
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  uVar3 = 0;
-  pbVar4 = &s_transientZones[0].wantsToBeLoaded;
+  transientIndex = 0;
+  pbVar3 = &s_transientZones[0].wantsToBeLoaded;
   do {
-    if (*pbVar4 != false) {
-      uVar2 = DB_Transients_GetSPTransientZoneFlags(uVar3);
+    if (*pbVar3 != false) {
+      uVar2 = DB_Transients_GetSPTransientZoneFlags(transientIndex);
       if ((uVar2 >> 0xe & 1) != 0) {
-        if (0x1f < uVar3) {
+        if (0x1f < transientIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp"
                              ,0x7b,ASSERT_TYPE_ASSERT,
@@ -886,19 +900,19 @@ void __cdecl CL_TransientsSP_QueueUnloadLevel(void)
                              "transientIndex doesn\'t index MAX_TRANSIENT_SP_FASTFILES\n\t%i not in [0, %i)"
                             );
         }
-        if (*pbVar4 != false) {
+        if (*pbVar3 != false) {
           bVar1 = DB_Transients_VerbosePrint();
           if (bVar1) {
-            DB_Transients_GetSPTransientName(uVar3);
+            DB_Transients_GetSPTransientName(transientIndex);
             Com_Printf(0x10,"TRANSIENT_CL: Requesting transient \'%s\' for unload.\n");
           }
-          *pbVar4 = false;
+          *pbVar3 = false;
         }
       }
     }
-    uVar3 = uVar3 + 1;
-    pbVar4 = pbVar4 + 8;
-  } while (uVar3 < 0x20);
+    transientIndex = transientIndex + 1;
+    pbVar3 = pbVar3 + 8;
+  } while (transientIndex < 0x20);
   return;
 }
 
@@ -912,8 +926,8 @@ void __cdecl CL_TransientsSP_Poll(void)
   int iVar2;
   DB_FastfileState DVar3;
   char *pcVar4;
-  uint uVar5;
-  XTransientZoneInfo *pXVar6;
+  uint transientIndex;
+  XTransientZoneInfo *pXVar5;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -922,24 +936,24 @@ void __cdecl CL_TransientsSP_Poll(void)
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"CL_PollTransientAsyncCompleted");
-  pXVar6 = s_transientZones;
-  uVar5 = 0;
+  pXVar5 = s_transientZones;
+  transientIndex = 0;
   do {
-    if (pXVar6->mode == LOADING) {
+    if (pXVar5->mode == LOADING) {
       bVar1 = Sys_IsMainThread();
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x345,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
       }
-      if (pXVar6->mode != LOADING) {
+      if (pXVar5->mode != LOADING) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x346,ASSERT_TYPE_ASSERT,
                            "(s_transientZones[transientIndex].mode == TransientSPZoneState::LOADING)"
                            ,"%s");
       }
-      pcVar4 = DB_Transients_GetSPTransientName(uVar5);
+      pcVar4 = DB_Transients_GetSPTransientName(transientIndex);
       if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
@@ -951,8 +965,8 @@ void __cdecl CL_TransientsSP_Poll(void)
         if (bVar1) {
           Com_Printf(0x10,"TRANSIENT_CL: Load complete for \'%s\'.\n");
         }
-        pXVar6->mode = LOADED;
-        if (pXVar6->gameSystemsLoaded != false) {
+        pXVar5->mode = LOADED;
+        if (pXVar5->gameSystemsLoaded != false) {
           iVar2 = 0x352;
 LAB_141affd33:
                     /* WARNING: Subroutine does not return */
@@ -962,21 +976,21 @@ LAB_141affd33:
         }
       }
     }
-    else if (pXVar6->mode == UNLOADING) {
+    else if (pXVar5->mode == UNLOADING) {
       bVar1 = Sys_IsMainThread();
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x359,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
       }
-      if (pXVar6->mode != UNLOADING) {
+      if (pXVar5->mode != UNLOADING) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x35a,ASSERT_TYPE_ASSERT,
                            "(s_transientZones[transientIndex].mode == TransientSPZoneState::UNLOADING)"
                            ,"%s");
       }
-      pcVar4 = DB_Transients_GetSPTransientName(uVar5);
+      pcVar4 = DB_Transients_GetSPTransientName(transientIndex);
       if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
@@ -988,16 +1002,16 @@ LAB_141affd33:
         if (bVar1) {
           Com_Printf(0x10,"TRANSIENT_CL: Unload complete for \'%s\'.\n");
         }
-        pXVar6->mode = EMPTY;
-        if (pXVar6->gameSystemsLoaded != false) {
+        pXVar5->mode = EMPTY;
+        if (pXVar5->gameSystemsLoaded != false) {
           iVar2 = 0x366;
           goto LAB_141affd33;
         }
       }
     }
-    uVar5 = uVar5 + 1;
-    pXVar6 = pXVar6 + 1;
-    if (0x1f < uVar5) {
+    transientIndex = transientIndex + 1;
+    pXVar5 = pXVar5 + 1;
+    if (0x1f < transientIndex) {
       Sys_ProfEndNamedEvent();
       Sys_ProfBeginNamedEvent(0xffffffff,"Game System Transient Load");
       bVar1 = SV_DemoSP_IsInReadTransientStateSync();
@@ -1061,7 +1075,7 @@ bool __cdecl CL_TransientsSP_HasPendingPauses(void)
 
 // 141AFEAF0  CL_TransientsSP_GetUnloadArray  (client_sp/cl_transients_sp.cpp:969)
 
-uint __cdecl CL_TransientsSP_GetUnloadArray(DB_FastfileInfo *param_1,bool param_2)
+uint __cdecl CL_TransientsSP_GetUnloadArray(DB_FastfileInfo *info,bool waitForGPU)
 
 {
   DB_FastfileInfo *pDVar1;
@@ -1070,17 +1084,17 @@ uint __cdecl CL_TransientsSP_GetUnloadArray(DB_FastfileInfo *param_1,bool param_
   char *pcVar4;
   XTransientZoneInfo *pXVar5;
   ulonglong uVar6;
-  uint uVar7;
+  uint transientIndex;
   
   uVar6 = 0;
   pXVar5 = s_transientZones + 0x1f;
-  uVar7 = 0x1f;
+  transientIndex = 0x1f;
   do {
     if ((pXVar5->mode - QUEUED_FOR_UNLOAD & 0xfffffffd) == 0) {
-      pDVar1 = param_1 + uVar6;
-      uVar3 = DB_Transients_GetSPTransientZoneFlags(uVar7);
+      pDVar1 = info + uVar6;
+      uVar3 = DB_Transients_GetSPTransientZoneFlags(transientIndex);
       pDVar1->zoneFlags = uVar3;
-      pcVar4 = DB_Transients_GetSPTransientName(uVar7);
+      pcVar4 = DB_Transients_GetSPTransientName(transientIndex);
       pDVar1->name = pcVar4;
       pDVar1->failureMode = REQUIRED;
       pDVar1->priority = 0;
@@ -1098,8 +1112,8 @@ uint __cdecl CL_TransientsSP_GetUnloadArray(DB_FastfileInfo *param_1,bool param_
       uVar6 = (ulonglong)((int)uVar6 + 1);
     }
     pXVar5 = pXVar5 + -1;
-    uVar7 = uVar7 - 1;
-    if ((int)uVar7 < 0) {
+    transientIndex = transientIndex - 1;
+    if ((int)transientIndex < 0) {
       return (uint)uVar6;
     }
   } while( true );
@@ -1109,7 +1123,7 @@ uint __cdecl CL_TransientsSP_GetUnloadArray(DB_FastfileInfo *param_1,bool param_
 // 141AFE750  CL_TransientsSP_GetLoadArray  (client_sp/cl_transients_sp.cpp:1013)
 // global s_transientsSP_yieldingToImages 150d4b3f4 HighGlobal bool (1)
 
-int __cdecl CL_TransientsSP_GetLoadArray(DB_FastfileInfo *param_1)
+int __cdecl CL_TransientsSP_GetLoadArray(DB_FastfileInfo *load)
 
 {
   bool bVar1;
@@ -1117,8 +1131,8 @@ int __cdecl CL_TransientsSP_GetLoadArray(DB_FastfileInfo *param_1)
   char *pcVar3;
   XTransientZoneInfo *pXVar4;
   int iVar5;
-  uint uVar6;
-  DB_FastFileFailureMode *pDVar7;
+  uint transientIndex;
+  DB_FastFileFailureMode *pDVar6;
   
   if (s_transientsSP_yieldingToImages) {
                     /* WARNING: Subroutine does not return */
@@ -1127,16 +1141,16 @@ int __cdecl CL_TransientsSP_GetLoadArray(DB_FastfileInfo *param_1)
   }
   pXVar4 = s_transientZones;
   iVar5 = 0;
-  uVar6 = 0;
-  pDVar7 = &param_1->failureMode;
+  transientIndex = 0;
+  pDVar6 = &load->failureMode;
   do {
     if (pXVar4->mode == QUEUED_FOR_LOAD) {
-      pcVar3 = DB_Transients_GetSPTransientName(uVar6);
-      ((DB_FastfileInfo *)(pDVar7 + -3))->name = pcVar3;
-      uVar2 = DB_Transients_GetSPTransientZoneFlags(uVar6);
-      pDVar7[-1] = uVar2;
-      *pDVar7 = REQUIRED;
-      pDVar7[1] = 0xfffe;
+      pcVar3 = DB_Transients_GetSPTransientName(transientIndex);
+      ((DB_FastfileInfo *)(pDVar6 + -3))->name = pcVar3;
+      uVar2 = DB_Transients_GetSPTransientZoneFlags(transientIndex);
+      pDVar6[-1] = uVar2;
+      *pDVar6 = REQUIRED;
+      pDVar6[1] = 0xfffe;
       bVar1 = DB_Transients_VerbosePrint();
       if (bVar1) {
         Com_Printf(0x10,"TRANSIENT_CL: Load of transient \'%s\'.\n");
@@ -1149,11 +1163,11 @@ int __cdecl CL_TransientsSP_GetLoadArray(DB_FastfileInfo *param_1)
       }
       iVar5 = iVar5 + 1;
       pXVar4->mode = LOADING;
-      pDVar7 = pDVar7 + 6;
+      pDVar6 = pDVar6 + 6;
     }
-    uVar6 = uVar6 + 1;
+    transientIndex = transientIndex + 1;
     pXVar4 = pXVar4 + 1;
-    if (0x1f < uVar6) {
+    if (0x1f < transientIndex) {
       return iVar5;
     }
   } while( true );
@@ -1163,35 +1177,35 @@ int __cdecl CL_TransientsSP_GetLoadArray(DB_FastfileInfo *param_1)
 // 141AFE8D0  CL_TransientsSP_GetResumeArray  (client_sp/cl_transients_sp.cpp:1093)
 // global s_transientsSP_yieldingToImages 150d4b3f4 HighGlobal bool (1)
 
-uint __cdecl CL_TransientsSP_GetResumeArray(DB_FastfileInfo *param_1)
+uint __cdecl CL_TransientsSP_GetResumeArray(DB_FastfileInfo *resume)
 
 {
   DB_FastfileInfo *pDVar1;
   bool bVar2;
   uint uVar3;
   char *pcVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  XTransientZoneInfo *pXVar7;
-  ulonglong uVar8;
+  uint transientIndex;
+  ulonglong uVar5;
+  XTransientZoneInfo *pXVar6;
+  ulonglong uVar7;
   
-  uVar6 = 0;
+  uVar5 = 0;
   if (s_transientsSP_yieldingToImages) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x44a
                        ,ASSERT_TYPE_ASSERT,"(!s_transientsSP_yieldingToImages)","%s");
   }
-  pXVar7 = s_transientZones;
-  uVar8 = uVar6;
+  pXVar6 = s_transientZones;
+  uVar7 = uVar5;
   do {
-    uVar5 = (uint)uVar6;
-    if (pXVar7->mode == LOADING_PAUSED) {
-      if (param_1 == (DB_FastfileInfo *)0x0) {
+    transientIndex = (uint)uVar5;
+    if (pXVar6->mode == LOADING_PAUSED) {
+      if (resume == (DB_FastfileInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x416,ASSERT_TYPE_ASSERT,"(zoneList)","%s");
       }
-      if (0x1f < (uint)uVar8) {
+      if (0x1f < (uint)uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x418,ASSERT_TYPE_ASSERT,
@@ -1200,31 +1214,31 @@ uint __cdecl CL_TransientsSP_GetResumeArray(DB_FastfileInfo *param_1)
                            "( *zoneCount ) doesn\'t index MAX_TRANSIENT_SP_FASTFILES\n\t%i not in [0, %i)"
                           );
       }
-      pDVar1 = param_1 + uVar8;
-      pcVar4 = DB_Transients_GetSPTransientName(uVar5);
+      pDVar1 = resume + uVar7;
+      pcVar4 = DB_Transients_GetSPTransientName(transientIndex);
       pDVar1->name = pcVar4;
-      uVar3 = DB_Transients_GetSPTransientZoneFlags(uVar5);
+      uVar3 = DB_Transients_GetSPTransientZoneFlags(transientIndex);
       pDVar1->zoneFlags = uVar3;
       pDVar1->failureMode = REQUIRED;
       pDVar1->priority = 0;
-      if (pXVar7->gameSystemsLoaded != false) {
+      if (pXVar6->gameSystemsLoaded != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x41f,ASSERT_TYPE_ASSERT,
                            "(!s_transientZones[zoneIndex].gameSystemsLoaded)","%s");
       }
-      uVar8 = (ulonglong)((uint)uVar8 + 1);
-      pXVar7->mode = LOADING;
+      uVar7 = (ulonglong)((uint)uVar7 + 1);
+      pXVar6->mode = LOADING;
       bVar2 = DB_Transients_VerbosePrint();
       if (bVar2) {
-        DB_Transients_GetSPTransientName(uVar5);
+        DB_Transients_GetSPTransientName(transientIndex);
         Com_Printf(0x10,"TRANSIENT_CL: Resuming of transient \'%s\'.\n");
       }
     }
-    uVar6 = (ulonglong)(uVar5 + 1);
-    pXVar7 = pXVar7 + 1;
-    if (0x1f < uVar5 + 1) {
-      return (uint)uVar8;
+    uVar5 = (ulonglong)(transientIndex + 1);
+    pXVar6 = pXVar6 + 1;
+    if (0x1f < transientIndex + 1) {
+      return (uint)uVar7;
     }
   } while( true );
 }
@@ -1243,11 +1257,11 @@ void __cdecl CL_TransientsSP_SyncBlockClient(void)
 {
   TransientSPZoneState TVar1;
   bool bVar2;
-  int iVar3;
-  bool *pbVar4;
-  XTransientZoneInfo *pXVar5;
-  uint uVar6;
-  longlong lVar7;
+  int remoteScreenUpdateNesting;
+  bool *pbVar3;
+  XTransientZoneInfo *pXVar4;
+  uint uVar5;
+  longlong lVar6;
   undefined1 auStackY_378 [32];
   DB_FastfileInfo local_338 [32];
   ulonglong local_38;
@@ -1291,25 +1305,25 @@ void __cdecl CL_TransientsSP_SyncBlockClient(void)
                        "%s\n\tStill waiting for post-load even though loads are completed");
   }
   do {
-    uVar6 = 0;
-    pbVar4 = &s_transientZones[0].wantsToBeLoaded;
+    uVar5 = 0;
+    pbVar3 = &s_transientZones[0].wantsToBeLoaded;
     do {
-      if (((XTransientZoneInfo *)(pbVar4 + -4))->mode == EMPTY) {
-        if (*pbVar4 == false) goto LAB_141b020f0;
+      if (((XTransientZoneInfo *)(pbVar3 + -4))->mode == EMPTY) {
+        if (*pbVar3 == false) goto LAB_141b020f0;
 LAB_141b02107:
         bVar2 = true;
         goto LAB_141b02109;
       }
-      if (((XTransientZoneInfo *)(pbVar4 + -4))->mode != LOADED) goto LAB_141b02107;
-      if (*pbVar4 == false) {
-        if ((s_ignoreLevelTransientUnloads == false) || (0x1f < uVar6)) goto LAB_141b02107;
-        DB_Transients_GetSPTransientName(uVar6);
+      if (((XTransientZoneInfo *)(pbVar3 + -4))->mode != LOADED) goto LAB_141b02107;
+      if (*pbVar3 == false) {
+        if ((s_ignoreLevelTransientUnloads == false) || (0x1f < uVar5)) goto LAB_141b02107;
+        DB_Transients_GetSPTransientName(uVar5);
         Com_Printf(0x10,"TRANSIENT_CL: Keep around \'%s\'\n");
       }
 LAB_141b020f0:
-      uVar6 = uVar6 + 1;
-      pbVar4 = pbVar4 + 8;
-    } while (uVar6 < 0x20);
+      uVar5 = uVar5 + 1;
+      pbVar3 = pbVar3 + 8;
+    } while (uVar5 < 0x20);
     bVar2 = DB_IsTransientSPGameWaitingForPostLoad();
 LAB_141b02109:
     if (bVar2 == false) {
@@ -1322,39 +1336,39 @@ LAB_141b02109:
       return;
     }
     CL_TransientsSP_GameSystemsUnload(false);
-    uVar6 = CL_TransientsSP_GetUnloadArray(local_338,false);
-    if (uVar6 != 0) {
-      iVar3 = 0;
+    uVar5 = CL_TransientsSP_GetUnloadArray(local_338,false);
+    if (uVar5 != 0) {
+      remoteScreenUpdateNesting = 0;
       bVar2 = DB_IsDoingSPHotLoad();
       if (!bVar2) {
-        iVar3 = R_PopRemoteScreenUpdate();
+        remoteScreenUpdateNesting = R_PopRemoteScreenUpdate();
       }
-      DB_UnloadFastfiles(local_338,uVar6,0);
+      DB_UnloadFastfiles(local_338,uVar5,0);
       bVar2 = DB_IsDoingSPHotLoad();
       if (!bVar2) {
-        R_PushRemoteScreenUpdate(iVar3);
+        R_PushRemoteScreenUpdate(remoteScreenUpdateNesting);
       }
       CL_TransientsSP_Poll();
-      pXVar5 = s_transientZones;
-      lVar7 = 0x20;
+      pXVar4 = s_transientZones;
+      lVar6 = 0x20;
       do {
-        if (pXVar5->mode - QUEUED_FOR_UNLOAD < 3) {
+        if (pXVar4->mode - QUEUED_FOR_UNLOAD < 3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp"
                              ,0x4dd,ASSERT_TYPE_ASSERT,"","Bad transient state!");
         }
-        pXVar5 = pXVar5 + 1;
-        lVar7 = lVar7 + -1;
-      } while (lVar7 != 0);
+        pXVar4 = pXVar4 + 1;
+        lVar6 = lVar6 + -1;
+      } while (lVar6 != 0);
     }
     if (s_transientsSP_yieldingToImages != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                          0x473,ASSERT_TYPE_ASSERT,"(!s_transientsSP_yieldingToImages)","%s");
     }
-    uVar6 = CL_TransientsSP_GetResumeArray(local_338);
-    if (uVar6 != 0) {
-      DB_UnpauseLoadFastfiles(local_338,uVar6);
+    uVar5 = CL_TransientsSP_GetResumeArray(local_338);
+    if (uVar5 != 0) {
+      DB_UnpauseLoadFastfiles(local_338,uVar5);
     }
     DB_SyncXAssetsKeepAlive();
     bVar2 = DB_IsTransientSPGameWaitingForPostLoad();
@@ -1369,27 +1383,27 @@ LAB_141b02109:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                          0x47e,ASSERT_TYPE_ASSERT,"(DB_AreFastfileLoadsCompleted())","%s");
     }
-    uVar6 = 0;
-    pXVar5 = s_transientZones;
+    uVar5 = 0;
+    pXVar4 = s_transientZones;
     do {
-      TVar1 = pXVar5->mode;
+      TVar1 = pXVar4->mode;
       if ((1 < (int)TVar1) && (((int)TVar1 < 4 || (TVar1 - QUEUED_FOR_UNLOAD < 3)))) {
-        DB_Transients_GetSPTransientName(uVar6);
+        DB_Transients_GetSPTransientName(uVar5);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x489,ASSERT_TYPE_ASSERT,"","Bad transient state! %s (%d)");
       }
-      uVar6 = uVar6 + 1;
-      pXVar5 = pXVar5 + 1;
-    } while (uVar6 < 0x20);
+      uVar5 = uVar5 + 1;
+      pXVar4 = pXVar4 + 1;
+    } while (uVar5 < 0x20);
     if (s_transientsSP_yieldingToImages != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                          0x49b,ASSERT_TYPE_ASSERT,"(!s_transientsSP_yieldingToImages)","%s");
     }
-    uVar6 = CL_TransientsSP_GetLoadArray(local_338);
-    if (uVar6 != 0) {
-      DB_LoadFastfiles(local_338,uVar6,2,false);
+    uVar5 = CL_TransientsSP_GetLoadArray(local_338);
+    if (uVar5 != 0) {
+      DB_LoadFastfiles(local_338,uVar5,2,false);
     }
     DB_SyncXAssetsKeepAlive();
     bVar2 = DB_IsTransientSPGameWaitingForPostLoad();
@@ -1404,19 +1418,19 @@ LAB_141b02109:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                          0x4a6,ASSERT_TYPE_ASSERT,"(DB_AreFastfileLoadsCompleted())","%s");
     }
-    uVar6 = 0;
-    pXVar5 = s_transientZones;
+    uVar5 = 0;
+    pXVar4 = s_transientZones;
     do {
-      TVar1 = pXVar5->mode;
+      TVar1 = pXVar4->mode;
       if ((0 < (int)TVar1) && (((int)TVar1 < 4 || (TVar1 - QUEUED_FOR_UNLOAD < 3)))) {
-        DB_Transients_GetSPTransientName(uVar6);
+        DB_Transients_GetSPTransientName(uVar5);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x4b2,ASSERT_TYPE_ASSERT,"","Bad transient state! %s (%d)");
       }
-      uVar6 = uVar6 + 1;
-      pXVar5 = pXVar5 + 1;
-    } while (uVar6 < 0x20);
+      uVar5 = uVar5 + 1;
+      pXVar4 = pXVar4 + 1;
+    } while (uVar5 < 0x20);
     CL_TransientsSP_ProcessRequests(true);
     bVar2 = DB_AreFastfileLoadsCompleted();
     if (!bVar2) {
@@ -1445,7 +1459,7 @@ void __cdecl CL_TransientsSP_HardSyncNow(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int remoteScreenUpdateNesting;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -1472,9 +1486,9 @@ void __cdecl CL_TransientsSP_HardSyncNow(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x515
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  iVar2 = R_PopRemoteScreenUpdate();
+  remoteScreenUpdateNesting = R_PopRemoteScreenUpdate();
   Com_SyncThreads();
-  R_PushRemoteScreenUpdate(iVar2);
+  R_PushRemoteScreenUpdate(remoteScreenUpdateNesting);
   if (s_transientSyncState == 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x534
@@ -1561,8 +1575,8 @@ void __cdecl CL_TransientsSP_OnLevelUnload(void)
   XTransientZoneInfo *pXVar1;
   bool bVar2;
   uint uVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  uint transientIndex;
+  ulonglong uVar4;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -1576,25 +1590,25 @@ void __cdecl CL_TransientsSP_OnLevelUnload(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x570
                        ,ASSERT_TYPE_ASSERT,"(!s_transientsSyncing)","%s");
   }
-  uVar5 = 0;
+  uVar4 = 0;
   do {
-    uVar4 = (uint)uVar5;
-    bVar2 = DB_Transients_IsRegisteredSPTransient(uVar4);
+    transientIndex = (uint)uVar4;
+    bVar2 = DB_Transients_IsRegisteredSPTransient(transientIndex);
     if (bVar2) {
-      uVar3 = DB_Transients_GetSPTransientZoneFlags(uVar4);
+      uVar3 = DB_Transients_GetSPTransientZoneFlags(transientIndex);
       if ((uVar3 >> 0xe & 1) != 0) goto LAB_141aff6bb;
     }
     else {
 LAB_141aff6bb:
-      pXVar1 = s_transientZones + uVar5;
+      pXVar1 = s_transientZones + uVar4;
       pXVar1->mode = EMPTY;
       pXVar1->wantsToBeLoaded = false;
       pXVar1->gameSystemsLoaded = false;
       pXVar1->gameSystemsPartLoaded = false;
       pXVar1->pauseGame = false;
     }
-    uVar5 = (ulonglong)(uVar4 + 1);
-    if (0x1f < uVar4 + 1) {
+    uVar4 = (ulonglong)(transientIndex + 1);
+    if (0x1f < transientIndex + 1) {
       return;
     }
   } while( true );
@@ -1610,8 +1624,8 @@ void __cdecl CL_TransientsSP_OnGameModeUnload(void)
   XTransientZoneInfo *pXVar1;
   bool bVar2;
   uint uVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  uint transientIndex;
+  ulonglong uVar4;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -1625,25 +1639,25 @@ void __cdecl CL_TransientsSP_OnGameModeUnload(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x58b
                        ,ASSERT_TYPE_ASSERT,"(!s_transientsSyncing)","%s");
   }
-  uVar5 = 0;
+  uVar4 = 0;
   do {
-    uVar4 = (uint)uVar5;
-    bVar2 = DB_Transients_IsRegisteredSPTransient(uVar4);
+    transientIndex = (uint)uVar4;
+    bVar2 = DB_Transients_IsRegisteredSPTransient(transientIndex);
     if (bVar2) {
-      uVar3 = DB_Transients_GetSPTransientZoneFlags(uVar4);
+      uVar3 = DB_Transients_GetSPTransientZoneFlags(transientIndex);
       if ((uVar3 >> 0xc & 1) != 0) goto LAB_141aff5bb;
     }
     else {
 LAB_141aff5bb:
-      pXVar1 = s_transientZones + uVar5;
+      pXVar1 = s_transientZones + uVar4;
       pXVar1->mode = EMPTY;
       pXVar1->wantsToBeLoaded = false;
       pXVar1->gameSystemsLoaded = false;
       pXVar1->gameSystemsPartLoaded = false;
       pXVar1->pauseGame = false;
     }
-    uVar5 = (ulonglong)(uVar4 + 1);
-    if (0x1f < uVar4 + 1) {
+    uVar4 = (ulonglong)(transientIndex + 1);
+    if (0x1f < transientIndex + 1) {
       return;
     }
   } while( true );
@@ -2037,12 +2051,12 @@ void __cdecl CL_TransientsSP_PopIgnoreLevelTransientUnloads(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CL_TransientsSP_ProcessUnload(bool param_1)
+void __cdecl CL_TransientsSP_ProcessUnload(bool waitForGPU)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
+  uint transientIndex;
   undefined1 auStackY_358 [32];
   DB_FastfileInfo local_328 [32];
   ulonglong local_28;
@@ -2059,15 +2073,15 @@ void __cdecl CL_TransientsSP_ProcessUnload(bool param_1)
     Sys_ProfBeginNamedEvent(0xffffffff,"Game System Transient Unload");
     CL_TransientsSP_GameSystemsUnload(false);
     Sys_ProfEndNamedEvent();
-    uVar2 = CL_TransientsSP_GetUnloadArray(local_328,param_1);
+    uVar2 = CL_TransientsSP_GetUnloadArray(local_328,waitForGPU);
     if (uVar2 == 0) {
       uVar2 = 0;
-      uVar3 = 0;
+      transientIndex = 0;
       do {
-        DB_Transients_GetSPTransientName(uVar3);
+        DB_Transients_GetSPTransientName(transientIndex);
         Com_Printf(0,"Server state: %s %d\n");
-        uVar3 = uVar3 + 1;
-      } while (uVar3 < 0x20);
+        transientIndex = transientIndex + 1;
+      } while (transientIndex < 0x20);
       do {
         DB_Transients_GetSPTransientName(uVar2);
         Com_Printf(0,"Client state: %s %d %d\n");
@@ -2126,10 +2140,10 @@ void __cdecl CL_TransientsSP_ProcessPause(void)
   bool bVar1;
   uint uVar2;
   char *pcVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  XTransientZoneInfo *pXVar6;
-  ulonglong uVar7;
+  uint transientIndex;
+  ulonglong uVar4;
+  XTransientZoneInfo *pXVar5;
+  ulonglong uVar6;
   undefined1 auStackY_378 [32];
   DB_FastfileInfo local_338 [32];
   ulonglong local_38;
@@ -2141,19 +2155,19 @@ void __cdecl CL_TransientsSP_ProcessPause(void)
                        ,ASSERT_TYPE_ASSERT,
                        "(s_transientSyncState == CL_TRANSIENT_SERVERSYNC_SERVER_HALTED)","%s");
   }
-  uVar5 = 0;
+  uVar4 = 0;
   bVar1 = SV_IsDemoPlaying();
   if ((!bVar1) && (s_transientsSP_yieldingToImages == false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x42f
                        ,ASSERT_TYPE_ASSERT,"(s_transientsSP_yieldingToImages)","%s");
   }
-  pXVar6 = s_transientZones;
-  uVar7 = uVar5;
+  pXVar5 = s_transientZones;
+  uVar6 = uVar4;
   do {
-    uVar4 = (uint)uVar5;
-    if (pXVar6->mode == LOADING) {
-      if (0x1f < (uint)uVar7) {
+    transientIndex = (uint)uVar4;
+    if (pXVar5->mode == LOADING) {
+      if (0x1f < (uint)uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x418,ASSERT_TYPE_ASSERT,
@@ -2162,36 +2176,36 @@ void __cdecl CL_TransientsSP_ProcessPause(void)
                            "( *zoneCount ) doesn\'t index MAX_TRANSIENT_SP_FASTFILES\n\t%i not in [0, %i)"
                           );
       }
-      pcVar3 = DB_Transients_GetSPTransientName(uVar4);
-      local_338[uVar7].name = pcVar3;
-      uVar2 = DB_Transients_GetSPTransientZoneFlags(uVar4);
-      local_338[uVar7].zoneFlags = uVar2;
-      local_338[uVar7].failureMode = REQUIRED;
-      local_338[uVar7].priority = 0;
-      if (pXVar6->gameSystemsLoaded != false) {
+      pcVar3 = DB_Transients_GetSPTransientName(transientIndex);
+      local_338[uVar6].name = pcVar3;
+      uVar2 = DB_Transients_GetSPTransientZoneFlags(transientIndex);
+      local_338[uVar6].zoneFlags = uVar2;
+      local_338[uVar6].failureMode = REQUIRED;
+      local_338[uVar6].priority = 0;
+      if (pXVar5->gameSystemsLoaded != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x41f,ASSERT_TYPE_ASSERT,
                            "(!s_transientZones[zoneIndex].gameSystemsLoaded)","%s");
       }
-      uVar7 = (ulonglong)((uint)uVar7 + 1);
-      pXVar6->mode = LOADING_PAUSED;
+      uVar6 = (ulonglong)((uint)uVar6 + 1);
+      pXVar5->mode = LOADING_PAUSED;
       bVar1 = DB_Transients_VerbosePrint();
       if (bVar1) {
-        DB_Transients_GetSPTransientName(uVar4);
+        DB_Transients_GetSPTransientName(transientIndex);
         Com_Printf(0x10,"TRANSIENT_CL: Pausing of transient \'%s\'.\n");
       }
     }
-    uVar5 = (ulonglong)(uVar4 + 1);
-    pXVar6 = pXVar6 + 1;
-    if (0x1f < uVar4 + 1) {
-      if ((uint)uVar7 == 0) {
+    uVar4 = (ulonglong)(transientIndex + 1);
+    pXVar5 = pXVar5 + 1;
+    if (0x1f < transientIndex + 1) {
+      if ((uint)uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x630,ASSERT_TYPE_ASSERT,"(pauseCount)","%s");
       }
       Sys_ProfBeginNamedEvent(0xffffffff,"DB_LoadXAssets-Pause");
-      DB_PauseLoadFastfiles(local_338,(uint)uVar7);
+      DB_PauseLoadFastfiles(local_338,(uint)uVar6);
       Sys_ProfEndNamedEvent();
       if (s_transientsSyncing != false) {
         R_SyncRenderThread();
@@ -2243,9 +2257,9 @@ TransientDemoSyncType __cdecl CL_TransientsSP_GetWantedSyncType(void)
   int iVar2;
   XTransientZoneInfo *pXVar3;
   uint uVar4;
-  char *pcVar5;
-  XTransientZoneInfo *pXVar6;
-  uint uVar7;
+  char *fmt;
+  XTransientZoneInfo *pXVar5;
+  uint uVar6;
   
   bVar1 = SV_IsDemoPlaying();
   if (bVar1) {
@@ -2256,11 +2270,11 @@ TransientDemoSyncType __cdecl CL_TransientsSP_GetWantedSyncType(void)
   }
   bVar1 = Stream_AlwaysLoaded_IsFinished();
   if (bVar1) {
-    uVar7 = 0;
-    pXVar6 = s_transientZones;
+    uVar6 = 0;
+    pXVar5 = s_transientZones;
     if (s_transientsSP_yieldingToImages != false) {
       pXVar3 = s_transientZones;
-      uVar4 = uVar7;
+      uVar4 = uVar6;
       do {
         if (pXVar3->mode == LOADING) {
           return PAUSE;
@@ -2275,7 +2289,7 @@ TransientDemoSyncType __cdecl CL_TransientsSP_GetWantedSyncType(void)
       if (!bVar1) {
         return NONE;
       }
-      pcVar5 = "TRANSIENT_CL: Waiting for preload fastfiles to complete.\n";
+      fmt = "TRANSIENT_CL: Waiting for preload fastfiles to complete.\n";
     }
     else if ((s_transientsSyncing != false) || (bVar1 = Sys_IsDatabaseReady(), bVar1)) {
       if (SvStaticGlobals::ms_svStaticGlobals.state == SS_GAME) {
@@ -2297,7 +2311,7 @@ TransientDemoSyncType __cdecl CL_TransientsSP_GetWantedSyncType(void)
           if (!bVar1) {
             return NONE;
           }
-          pcVar5 = "TRANSIENT_CL: Waiting for savegame to complete.\n";
+          fmt = "TRANSIENT_CL: Waiting for savegame to complete.\n";
           goto LAB_141afeca2;
         }
       }
@@ -2312,7 +2326,7 @@ TransientDemoSyncType __cdecl CL_TransientsSP_GetWantedSyncType(void)
           return RESUME;
         }
         pXVar3 = s_transientZones;
-        uVar4 = uVar7;
+        uVar4 = uVar6;
         do {
           if (pXVar3->mode == LOADING_PAUSED) {
             return NONE;
@@ -2321,7 +2335,7 @@ TransientDemoSyncType __cdecl CL_TransientsSP_GetWantedSyncType(void)
           pXVar3 = pXVar3 + 1;
         } while (uVar4 < 0x20);
         pXVar3 = s_transientZones;
-        uVar4 = uVar7;
+        uVar4 = uVar6;
         do {
           if ((pXVar3->mode - QUEUED_FOR_UNLOAD & 0xfffffffd) == 0) {
             return UNLOAD;
@@ -2333,12 +2347,12 @@ TransientDemoSyncType __cdecl CL_TransientsSP_GetWantedSyncType(void)
           return NONE;
         }
         do {
-          if (pXVar6->mode == QUEUED_FOR_LOAD) {
+          if (pXVar5->mode == QUEUED_FOR_LOAD) {
             return LOAD;
           }
-          uVar7 = uVar7 + 1;
-          pXVar6 = pXVar6 + 1;
-        } while (uVar7 < 0x20);
+          uVar6 = uVar6 + 1;
+          pXVar5 = pXVar5 + 1;
+        } while (uVar6 < 0x20);
         return NONE;
       }
       bVar1 = DB_CanDoTransientMaterialSort();
@@ -2352,14 +2366,14 @@ TransientDemoSyncType __cdecl CL_TransientsSP_GetWantedSyncType(void)
       if (!bVar1) {
         return NONE;
       }
-      pcVar5 = "TRANSIENT_CL: Waiting for transient dirty sort.\n";
+      fmt = "TRANSIENT_CL: Waiting for transient dirty sort.\n";
     }
     else {
       bVar1 = DB_Transients_VerbosePrint();
       if (!bVar1) {
         return NONE;
       }
-      pcVar5 = "TRANSIENT_CL: Waiting for Database load.\n";
+      fmt = "TRANSIENT_CL: Waiting for Database load.\n";
     }
   }
   else {
@@ -2367,10 +2381,10 @@ TransientDemoSyncType __cdecl CL_TransientsSP_GetWantedSyncType(void)
     if (!bVar1) {
       return NONE;
     }
-    pcVar5 = "TRANSIENT_CL: Waiting for alwaysloaded update to complete.\n";
+    fmt = "TRANSIENT_CL: Waiting for alwaysloaded update to complete.\n";
   }
 LAB_141afeca2:
-  Com_Printf(0x10,pcVar5);
+  Com_Printf(0x10,fmt);
   return NONE;
 }
 
@@ -2380,7 +2394,7 @@ LAB_141afeca2:
 // global s_transientSyncState 150d4b40c HighGlobal long (4)
 // global s_transientPauseRequested 150d4b3f6 HighGlobal bool (1)
 
-void __cdecl CL_TransientsSP_UpdatePauseGame(bool param_1)
+void __cdecl CL_TransientsSP_UpdatePauseGame(bool syncOperationSet)
 
 {
   TransientSPZoneState TVar1;
@@ -2412,7 +2426,7 @@ void __cdecl CL_TransientsSP_UpdatePauseGame(bool param_1)
                             );
         }
         if ((TVar1 != EMPTY) && (3 < TVar1 - LOADED)) {
-          if ((param_1) || (s_transientSyncState == 1)) {
+          if ((syncOperationSet) || (s_transientSyncState == 1)) {
             bVar2 = true;
           }
           else {
@@ -2476,13 +2490,13 @@ bool __cdecl CL_TransientsSP_IsPauseRequested(void)
 /* WARNING: Removing unreachable block (ram,0x000141b0015f) */
 /* WARNING: Removing unreachable block (ram,0x000141b0021d) */
 
-bool __cdecl CL_TransientsSP_ProcessInternal(bool param_1)
+bool __cdecl CL_TransientsSP_ProcessInternal(bool waitForGPU)
 
 {
   bool bVar1;
-  TransientDemoSyncType TVar2;
-  uint uVar3;
-  char cVar4;
+  TransientDemoSyncType syncType;
+  uint uVar2;
+  char cVar3;
   undefined1 auStackY_688 [32];
   DB_FastfileInfo local_638 [32];
   DB_FastfileInfo local_338 [32];
@@ -2490,27 +2504,27 @@ bool __cdecl CL_TransientsSP_ProcessInternal(bool param_1)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_688;
   bVar1 = Sys_IsMainThread();
-  cVar4 = s_transientsSyncing;
+  cVar3 = s_transientsSyncing;
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x734
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   CL_TransientsSP_ProcessRequests(s_transientsSyncing);
-  TVar2 = CL_TransientsSP_GetWantedSyncType();
-  if (TVar2 == NONE) {
+  syncType = CL_TransientsSP_GetWantedSyncType();
+  if (syncType == NONE) {
     return false;
   }
   bVar1 = SV_IsDemoPlaying();
   if (bVar1) {
-    cVar4 = '\x01';
+    cVar3 = '\x01';
     if (s_transientsSP_yieldingToImages != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                          0x757,ASSERT_TYPE_ASSERT,"(!s_transientsSP_yieldingToImages)",
                          "%s\n\tShould not yield to images during demo playback");
     }
-    if (s_transientDemoSyncPlayback != TVar2) {
+    if (s_transientDemoSyncPlayback != syncType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                          0x758,ASSERT_TYPE_ASSERT,
@@ -2529,7 +2543,7 @@ bool __cdecl CL_TransientsSP_ProcessInternal(bool param_1)
                        ,ASSERT_TYPE_ASSERT,"(s_transientSyncState != CL_TRANSIENT_SERVERSYNC_IDLE)",
                        "%s");
   }
-  if (cVar4 == '\0') {
+  if (cVar3 == '\0') {
     if (s_transientSyncState != 2) {
       bVar1 = DB_Transients_VerbosePrint();
       if (!bVar1) {
@@ -2557,12 +2571,12 @@ bool __cdecl CL_TransientsSP_ProcessInternal(bool param_1)
                        ,ASSERT_TYPE_ASSERT,
                        "(s_transientDemoSyncRecord == TransientDemoSyncType::NONE)","%s");
   }
-  s_transientDemoSyncRecord = TVar2;
+  s_transientDemoSyncRecord = syncType;
   bVar1 = SV_IsDemoPlaying();
   if (!bVar1) {
-    SV_DemoSP_RecordTransientState(TVar2);
+    SV_DemoSP_RecordTransientState(syncType);
   }
-  if (TVar2 == LOAD) {
+  if (syncType == LOAD) {
     if (s_transientSyncState != 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
@@ -2581,14 +2595,14 @@ bool __cdecl CL_TransientsSP_ProcessInternal(bool param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                          0x65e,ASSERT_TYPE_ASSERT,"(!s_transientsSP_yieldingToImages)","%s");
     }
-    uVar3 = CL_TransientsSP_GetLoadArray(local_338);
-    if (uVar3 == 0) {
+    uVar2 = CL_TransientsSP_GetLoadArray(local_338);
+    if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                          0x662,ASSERT_TYPE_ASSERT,"(loadCount)","%s");
     }
     Sys_ProfBeginNamedEvent(0xffffffff,"DB_LoadXAssets-Load");
-    DB_LoadFastfiles(local_338,uVar3,2,false);
+    DB_LoadFastfiles(local_338,uVar2,2,false);
 LAB_141b0060c:
     Sys_ProfEndNamedEvent();
     if (s_transientsSyncing == false) goto LAB_141b00691;
@@ -2602,11 +2616,11 @@ LAB_141b0060c:
       ;
     }
   }
-  else if (TVar2 == PAUSE) {
+  else if (syncType == PAUSE) {
     CL_TransientsSP_ProcessPause();
   }
   else {
-    if (TVar2 == RESUME) {
+    if (syncType == RESUME) {
       if (s_transientSyncState != 2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
@@ -2618,7 +2632,7 @@ LAB_141b0060c:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x643,ASSERT_TYPE_ASSERT,"(!s_transientsSP_yieldingToImages)","%s");
       }
-      uVar3 = CL_TransientsSP_GetResumeArray(local_638);
+      uVar2 = CL_TransientsSP_GetResumeArray(local_638);
       bVar1 = DB_IsTransientSPGameWaitingForPostLoad();
       if (bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2626,16 +2640,16 @@ LAB_141b0060c:
                            0x647,ASSERT_TYPE_ASSERT,"(!DB_IsTransientSPGameWaitingForPostLoad())",
                            "%s");
       }
-      if (uVar3 == 0) {
+      if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x648,ASSERT_TYPE_ASSERT,"(resumeCount)","%s");
       }
       Sys_ProfBeginNamedEvent(0xffffffff,"DB_LoadXAssets-Resume");
-      DB_UnpauseLoadFastfiles(local_638,uVar3);
+      DB_UnpauseLoadFastfiles(local_638,uVar2);
       goto LAB_141b0060c;
     }
-    if (TVar2 == POSTLOAD) {
+    if (syncType == POSTLOAD) {
       if (s_transientSyncState != 2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
@@ -2654,12 +2668,12 @@ LAB_141b0060c:
       DB_TransientSPPostLoadEnd();
     }
     else {
-      if (TVar2 != UNLOAD) {
+      if (syncType != UNLOAD) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",
                            0x7a3,ASSERT_TYPE_ASSERT,"","Bad transient sync type");
       }
-      CL_TransientsSP_ProcessUnload(param_1);
+      CL_TransientsSP_ProcessUnload(waitForGPU);
     }
   }
   if (s_transientsSyncing != false) {
@@ -2691,7 +2705,7 @@ LAB_141b00691:
 // global s_transientDemoSyncRecord 150d4b400 HighGlobal TransientDemoSyncType (4)
 // global s_transientDemoSyncPlayback 150d4b404 HighGlobal TransientDemoSyncType (4)
 
-void __cdecl CL_TransientsSP_ProcessWithGpuWait(bool param_1)
+void __cdecl CL_TransientsSP_ProcessWithGpuWait(bool waitForGPU)
 
 {
   bool bVar1;
@@ -2700,7 +2714,7 @@ void __cdecl CL_TransientsSP_ProcessWithGpuWait(bool param_1)
     CL_TransientsSP_UpdatePauseGame(true);
     return;
   }
-  bVar1 = CL_TransientsSP_ProcessInternal(param_1);
+  bVar1 = CL_TransientsSP_ProcessInternal(waitForGPU);
   if (bVar1) {
     if (s_transientDemoSyncRecord == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -2740,17 +2754,17 @@ void __cdecl CL_TransientsSP_Process(void)
 
 // 141AFF040  CL_TransientsSP_GetZoneModeByIndex  (client_sp/cl_transients_sp.cpp:2021)
 
-TransientSPZoneState __cdecl CL_TransientsSP_GetZoneModeByIndex(int param_1)
+TransientSPZoneState __cdecl CL_TransientsSP_GetZoneModeByIndex(int index)
 
 {
-  if (0x1f < (uint)param_1) {
+  if (0x1f < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_transients_sp.cpp",0x7e6
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( MAX_TRANSIENT_SP_FASTFILES )",
                        "index doesn\'t index MAX_TRANSIENT_SP_FASTFILES\n\t%i not in [0, %i)");
   }
-  return s_transientZones[param_1].mode;
+  return s_transientZones[index].mode;
 }
 
 
@@ -2864,7 +2878,7 @@ bool __cdecl CL_TransientsSP_TrySyncClient(void)
 // 141B025E0  CL_TransientsSP_SyncingIsIdle  (client_sp/cl_transients_sp.cpp:2095)
 // global s_transientSyncState 150d4b40c HighGlobal long (4)
 
-bool __cdecl CL_TransientsSP_SyncingIsIdle(void *param_1)
+bool __cdecl CL_TransientsSP_SyncingIsIdle(void *__formal)
 
 {
   return s_transientSyncState == 0;
@@ -2998,10 +3012,10 @@ void __cdecl CL_TransientsSP_ClientCodeSync(void)
 // global s_transientDemoSyncPlayback 150d4b404 HighGlobal TransientDemoSyncType (4)
 // global s_transientDemoSyncRecord 150d4b400 HighGlobal TransientDemoSyncType (4)
 
-void __cdecl CL_TransientsSP_DemoSetSync(TransientDemoSyncType param_1)
+void __cdecl CL_TransientsSP_DemoSetSync(TransientDemoSyncType syncType)
 
 {
-  s_transientDemoSyncPlayback = param_1;
+  s_transientDemoSyncPlayback = syncType;
   s_transientDemoSyncRecord = NONE;
   return;
 }

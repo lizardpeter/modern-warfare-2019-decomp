@@ -8,7 +8,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-bool __thiscall _anon_A9964A77::QuadCollector::emitQuad(QuadCollector *this,Edge param_1)
+bool __thiscall _anon_A9964A77::QuadCollector::emitQuad(QuadCollector *this,Edge edge)
 
 {
   undefined1 *puVar1;
@@ -86,16 +86,16 @@ bool __thiscall _anon_A9964A77::QuadCollector::emitQuad(QuadCollector *this,Edge
   undefined8 uStack_30;
   
   local_98 = __security_cookie ^ (ulonglong)auStack_168;
-  uVar22 = param_1.m_start;
+  uVar22 = edge.m_start;
   uVar23 = (ulonglong)uVar22;
-  if (param_1.m_triangle == 0x3fffffff && param_1.m_start == 3) {
+  if (edge.m_triangle == 0x3fffffff && edge.m_start == 3) {
     uVar21 = 0xffffffff;
     EVar24 = (Edge)0xffffffff;
   }
   else {
     uVar21 = *(uint *)(*(longlong *)&(this->m_connectivity).m_triangles +
-                      (uVar23 + param_1.m_triangle * 4) * 4);
-    EVar24 = (Edge)(((uVar22 + 1) % 3) * 0x40000000 | param_1.m_triangle);
+                      (uVar23 + edge.m_triangle * 4) * 4);
+    EVar24 = (Edge)(((uVar22 + 1) % 3) * 0x40000000 | edge.m_triangle);
   }
   local_140 = uVar23;
   hkConnectivity::getVertexIndices(&this->m_connectivity,this->m_geometry,EVar24,&local_c8);
@@ -132,14 +132,14 @@ bool __thiscall _anon_A9964A77::QuadCollector::emitQuad(QuadCollector *this,Edge
   uVar15 = 1;
   local_38 = unaff_XMM6_Qa;
   uStack_30 = unaff_XMM6_Qb;
-  if (param_1.m_triangle == 0x3fffffff && param_1.m_start == 3) {
+  if (edge.m_triangle == 0x3fffffff && edge.m_start == 3) {
     EVar24 = (Edge)0xffffffff;
     uVar21 = 0xffffffff;
     uVar28 = 0x3fffffff;
     goto LAB_142fb0f94;
   }
   lVar5 = *(longlong *)&(this->m_connectivity).m_triangles;
-  uVar28 = param_1.m_triangle;
+  uVar28 = edge.m_triangle;
   uVar16 = *(uint *)(lVar5 + (uVar23 + uVar28 * 4) * 4);
   if (uVar16 != 0xffffffff) {
     fVar32 = -this->m_maxError;
@@ -159,7 +159,7 @@ bool __thiscall _anon_A9964A77::QuadCollector::emitQuad(QuadCollector *this,Edge
     else {
       local_148 = 9;
       iVar27 = 0;
-      EVar24 = param_1;
+      EVar24 = edge;
       do {
         uVar22 = (uint)local_140;
         if (EVar24.m_triangle == 0x3fffffff && EVar24.m_start == 3) goto LAB_142fb0f59;
@@ -204,7 +204,7 @@ bool __thiscall _anon_A9964A77::QuadCollector::emitQuad(QuadCollector *this,Edge
 LAB_142fb0f6b:
   uVar21 = *(uint *)(lVar5 + (uVar23 + uVar28 * 4) * 4);
   uVar26 = local_138;
-  EVar24 = param_1;
+  EVar24 = edge;
   local_128 = uVar23;
 LAB_142fb0f94:
   lVar5 = *(longlong *)&this->m_planes;
@@ -362,7 +362,7 @@ LAB_142fb0f94:
   }
   pEVar2 = (Edge *)(*(longlong *)&this->m_quadRoots + (longlong)(int)uVar21 * 4);
   if (pEVar2 != (Edge *)0x0) {
-    *pEVar2 = param_1;
+    *pEVar2 = edge;
     uVar21 = *(uint *)&(this->m_quadRoots).field_0x8;
   }
   *(uint *)&(this->m_quadRoots).field_0x8 = uVar21 + 1;
@@ -400,7 +400,7 @@ void __thiscall hkConnectivity::QuadCollector::~QuadCollector(QuadCollector *thi
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall _anon_A9964A77::QuadCollector::emitTriangle(QuadCollector *this,Edge param_1)
+void __thiscall _anon_A9964A77::QuadCollector::emitTriangle(QuadCollector *this,Edge edge)
 
 {
   undefined8 *puVar1;
@@ -425,7 +425,7 @@ void __thiscall _anon_A9964A77::QuadCollector::emitTriangle(QuadCollector *this,
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  hkConnectivity::getVertexIndices(&this->m_connectivity,this->m_geometry,param_1,&local_38);
+  hkConnectivity::getVertexIndices(&this->m_connectivity,this->m_geometry,edge,&local_38);
   phVar4 = this->m_this;
   phVar9 = hkMemHeapAllocator();
   uVar11 = *(uint *)&(phVar4->m_triangles).field_0x8;
@@ -448,7 +448,7 @@ void __thiscall _anon_A9964A77::QuadCollector::emitTriangle(QuadCollector *this,
   uVar6 = puVar1[1];
   puVar15[4] = *puVar1;
   puVar15[5] = uVar6;
-  EVar10 = param_1;
+  EVar10 = edge;
   do {
     if (EVar10.m_triangle == 0x3fffffff && EVar10.m_start == 3) {
 LAB_142fb174f:
@@ -478,8 +478,7 @@ LAB_142fb1754:
     uVar7 = 0xffff;
   }
   else {
-    uVar7 = *(ushort *)
-             (*(longlong *)&this->m_geometry->m_triangles + 0xc + param_1.m_triangle * 0x10);
+    uVar7 = *(ushort *)(*(longlong *)&this->m_geometry->m_triangles + 0xc + edge.m_triangle * 0x10);
   }
   *(uint *)((longlong)puVar15 + 0xc) = uVar7 | 0x3f000000;
   phVar9 = hkMemHeapAllocator();
@@ -490,11 +489,11 @@ LAB_142fb1754:
   }
   pEVar2 = (Edge *)(*(longlong *)&this->m_triRoots + (longlong)(int)uVar11 * 4);
   if (pEVar2 != (Edge *)0x0) {
-    *pEVar2 = param_1;
+    *pEVar2 = edge;
     uVar11 = *(uint *)&(this->m_triRoots).field_0x8;
   }
   *(uint *)&(this->m_triRoots).field_0x8 = uVar11 + 1;
-  *(undefined4 *)(*(longlong *)&this->m_flags + param_1.m_triangle * 4) = uVar12;
+  *(undefined4 *)(*(longlong *)&this->m_flags + edge.m_triangle * 4) = uVar12;
   return;
 }
 
@@ -503,7 +502,8 @@ LAB_142fb1754:
 
 hknpExtendedExternMeshShapeGeometry * __thiscall
 hknpExtendedExternMeshShapeGeometry::hknpExtendedExternMeshShapeGeometry
-          (hknpExtendedExternMeshShapeGeometry *this,hkGeometry *param_1,bool param_2,float param_3)
+          (hknpExtendedExternMeshShapeGeometry *this,hkGeometry *geometry,
+          bool useTriangleMaterialAsShapeTag,float maxClassificationErrorDistance)
 
 {
   this->_padding_ = 0;
@@ -515,7 +515,7 @@ hknpExtendedExternMeshShapeGeometry::hknpExtendedExternMeshShapeGeometry
   *(undefined8 *)&this->m_quads = 0;
   *(undefined4 *)&(this->m_quads).field_0x8 = 0;
   *(undefined4 *)&(this->m_quads).field_0xc = 0x80000000;
-  setFromGeometry(this,param_1,param_2,param_3);
+  setFromGeometry(this,geometry,useTriangleMaterialAsShapeTag,maxClassificationErrorDistance);
   return this;
 }
 
@@ -524,8 +524,8 @@ hknpExtendedExternMeshShapeGeometry::hknpExtendedExternMeshShapeGeometry
 
 hknpExtendedExternMeshShapeGeometry * __thiscall
 hknpExtendedExternMeshShapeGeometry::hknpExtendedExternMeshShapeGeometry
-          (hknpExtendedExternMeshShapeGeometry *this,hknpExternMeshShapeGeometry *param_1,
-          float param_2)
+          (hknpExtendedExternMeshShapeGeometry *this,hknpExternMeshShapeGeometry *other,
+          float maxClassificationErrorDistance)
 
 {
   hkMemoryAllocator *phVar1;
@@ -557,8 +557,8 @@ hknpExtendedExternMeshShapeGeometry::hknpExtendedExternMeshShapeGeometry
   local_30 = (void *)0x0;
   local_28 = 0;
   local_24 = 0x80000000;
-  (**(code **)(*(longlong *)param_1 + 0x88))(param_1,local_58);
-  setFromGeometry(this,(hkGeometry *)local_58,param_2 != 0.0,0.01);
+  (**(code **)(*(longlong *)other + 0x88))(other,local_58);
+  setFromGeometry(this,(hkGeometry *)local_58,maxClassificationErrorDistance != 0.0,0.01);
   local_58._0_8_ = hkGeometry::vftable;
   phVar1 = hkMemHeapAllocator();
   local_28 = 0;
@@ -588,7 +588,8 @@ hknpExtendedExternMeshShapeGeometry::hknpExtendedExternMeshShapeGeometry
 
 void __thiscall
 hknpExtendedExternMeshShapeGeometry::setFromGeometry
-          (hknpExtendedExternMeshShapeGeometry *this,hkGeometry *param_1,bool param_2,float param_3)
+          (hknpExtendedExternMeshShapeGeometry *this,hkGeometry *inputGeometry,
+          bool useTriangleMaterialAsShapeTag,float maxClassificationErrorDistance)
 
 {
   float fVar1;
@@ -614,13 +615,13 @@ hknpExtendedExternMeshShapeGeometry::setFromGeometry
   uint uVar21;
   byte bVar22;
   longlong lVar23;
-  hkArray<hknpExtendedExternMeshShapeGeometry::Triangle,hkContainerHeapAllocator> *phVar24;
+  hkArray<hknpExtendedExternMeshShapeGeometry::Triangle,hkContainerHeapAllocator> *array;
+  undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
   undefined1 auVar27 [16];
   undefined1 auVar28 [16];
   undefined1 auVar29 [16];
-  undefined1 auVar30 [16];
   undefined1 auStackY_1e8 [32];
   float local_1b8 [2];
   longlong local_1b0;
@@ -652,7 +653,7 @@ hknpExtendedExternMeshShapeGeometry::setFromGeometry
   local_170 = 0;
   local_16c = 0x80000000;
   hkGeometry::appendGeometry
-            ((hkGeometry *)local_1a0,(hkGeometry *)local_1b8,(hkMatrix4Impl<float> *)param_1);
+            ((hkGeometry *)local_1a0,(hkGeometry *)local_1b8,(hkMatrix4Impl<float> *)inputGeometry);
   hkGeometryUtils::weldVertices((hkGeometry *)local_1a0,0.0);
   uVar18 = local_170;
   *(undefined4 *)&(this->m_quads).field_0x8 = 0;
@@ -670,9 +671,9 @@ hknpExtendedExternMeshShapeGeometry::setFromGeometry
     hkArrayUtil::_reserve(phVar8,&this->m_quads,uVar18,0x40);
   }
   uVar18 = local_170;
-  phVar24 = &this->m_triangles;
+  array = &this->m_triangles;
   *(undefined4 *)&(this->m_triangles).field_0x8 = 0;
-  local_b8 = phVar24;
+  local_b8 = array;
   phVar8 = hkMemHeapAllocator();
   uVar9 = *(uint *)&(this->m_triangles).field_0xc & 0x3fffffff;
   if ((int)uVar9 < (int)uVar18) {
@@ -683,7 +684,7 @@ hknpExtendedExternMeshShapeGeometry::setFromGeometry
     if ((int)uVar18 < (int)uVar9) {
       uVar18 = uVar9;
     }
-    hkArrayUtil::_reserve(phVar8,phVar24,uVar18,0x30);
+    hkArrayUtil::_reserve(phVar8,array,uVar18,0x30);
   }
   local_168.m_connectivity.m_vertices._0_8_ = 0;
   local_168._padding_ = (longlong)_anon_A9964A77::QuadCollector::vftable;
@@ -701,11 +702,11 @@ hknpExtendedExternMeshShapeGeometry::setFromGeometry
   hkConnectivity::clear(&local_168.m_connectivity);
   uVar18 = local_170;
   local_168.m_geometry = (hkGeometry *)local_1a0;
-  auVar25._4_8_ = SUB128(ZEXT812(0),4);
-  auVar25._0_4_ = param_3;
-  auVar25._12_4_ = 0;
-  auVar25 = vmaxss_avx(SUB6416(ZEXT464(0x34000000),0),auVar25);
-  local_168.m_maxError = auVar25._0_4_;
+  auVar24._4_8_ = SUB128(ZEXT812(0),4);
+  auVar24._0_4_ = maxClassificationErrorDistance;
+  auVar24._12_4_ = 0;
+  auVar24 = vmaxss_avx(SUB6416(ZEXT464(0x34000000),0),auVar24);
+  local_168.m_maxError = auVar24._0_4_;
   local_168.m_planes._0_8_ = 0;
   local_168.m_planes._8_4_ = 0;
   local_168.m_planes._12_4_ = 0x80000000;
@@ -718,7 +719,7 @@ hknpExtendedExternMeshShapeGeometry::setFromGeometry
   local_168.m_flags._0_8_ = 0;
   local_168.m_flags._8_4_ = 0;
   local_168.m_flags._12_4_ = 0x80000000;
-  local_1b8[0] = param_3;
+  local_1b8[0] = maxClassificationErrorDistance;
   local_168.m_this = this;
   phVar8 = hkMemHeapAllocator();
   if ((int)(local_168.m_triRoots._12_4_ & 0x3fffffff) < (int)uVar18) {
@@ -765,7 +766,7 @@ hknpExtendedExternMeshShapeGeometry::setFromGeometry
     }
   }
   local_168.m_flags._8_4_ = uVar18;
-  local_168.m_useTriangleMaterialAsShapeTag = param_2;
+  local_168.m_useTriangleMaterialAsShapeTag = useTriangleMaterialAsShapeTag;
   hkConnectivity::build(&local_168.m_connectivity,(hkGeometry *)local_1a0,0);
   uVar18 = local_170;
   if ((int)(local_168.m_planes._12_4_ & 0x3fffffff) < (int)local_170) {
@@ -783,53 +784,53 @@ hknpExtendedExternMeshShapeGeometry::setFromGeometry
   }
   local_168.m_planes._8_4_ = uVar18;
   if (0 < (int)local_170) {
-    auVar30._0_12_ = ZEXT812(0);
-    auVar30._12_4_ = 0;
+    auVar29._0_12_ = ZEXT812(0);
+    auVar29._12_4_ = 0;
     uVar16 = uVar17;
     do {
       uVar18 = (int)uVar17 + 1;
       uVar17 = (ulonglong)uVar18;
-      auVar25 = *(undefined1 (*) [16])
+      auVar24 = *(undefined1 (*) [16])
                  ((longlong)local_188 + (longlong)*(int *)(uVar16 + (longlong)local_178) * 0x10);
-      auVar6 = vsubps_avx(auVar25,*(undefined1 (*) [16])
+      auVar6 = vsubps_avx(auVar24,*(undefined1 (*) [16])
                                    ((longlong)local_188 +
                                    (longlong)*(int *)(uVar16 + 4 + (longlong)local_178) * 0x10));
       auVar5 = vshufps_avx(auVar6,auVar6,0xc9);
-      auVar26 = vsubps_avx(auVar25,*(undefined1 (*) [16])
+      auVar25 = vsubps_avx(auVar24,*(undefined1 (*) [16])
                                     ((longlong)local_188 +
                                     (longlong)*(int *)(uVar16 + 8 + (longlong)local_178) * 0x10));
-      auVar28._0_4_ = auVar5._0_4_ * auVar26._0_4_;
-      auVar28._4_4_ = auVar5._4_4_ * auVar26._4_4_;
-      auVar28._8_4_ = auVar5._8_4_ * auVar26._8_4_;
-      auVar28._12_4_ = auVar5._12_4_ * auVar26._12_4_;
-      auVar5 = vshufps_avx(auVar26,auVar26,0xc9);
-      auVar26._0_4_ = auVar5._0_4_ * auVar6._0_4_;
-      auVar26._4_4_ = auVar5._4_4_ * auVar6._4_4_;
-      auVar26._8_4_ = auVar5._8_4_ * auVar6._8_4_;
-      auVar26._12_4_ = auVar5._12_4_ * auVar6._12_4_;
-      auVar5 = vsubps_avx(auVar26,auVar28);
-      auVar28 = vshufps_avx(auVar5,auVar5,0xc9);
-      auVar6 = vdpps_avx(auVar28,auVar28,0x7f);
+      auVar27._0_4_ = auVar5._0_4_ * auVar25._0_4_;
+      auVar27._4_4_ = auVar5._4_4_ * auVar25._4_4_;
+      auVar27._8_4_ = auVar5._8_4_ * auVar25._8_4_;
+      auVar27._12_4_ = auVar5._12_4_ * auVar25._12_4_;
+      auVar5 = vshufps_avx(auVar25,auVar25,0xc9);
+      auVar25._0_4_ = auVar5._0_4_ * auVar6._0_4_;
+      auVar25._4_4_ = auVar5._4_4_ * auVar6._4_4_;
+      auVar25._8_4_ = auVar5._8_4_ * auVar6._8_4_;
+      auVar25._12_4_ = auVar5._12_4_ * auVar6._12_4_;
+      auVar5 = vsubps_avx(auVar25,auVar27);
+      auVar27 = vshufps_avx(auVar5,auVar5,0xc9);
+      auVar6 = vdpps_avx(auVar27,auVar27,0x7f);
       auVar5 = vcmpps_avx(auVar6,(undefined1  [16])g_vectorfConstants[0x27],1);
-      auVar26 = vrsqrtps_avx(auVar6);
-      fVar1 = auVar26._0_4_;
-      fVar2 = auVar26._4_4_;
-      fVar3 = auVar26._8_4_;
-      fVar4 = auVar26._12_4_;
-      auVar29._0_4_ = auVar6._0_4_ * fVar1 * fVar1;
-      auVar29._4_4_ = auVar6._4_4_ * fVar2 * fVar2;
-      auVar29._8_4_ = auVar6._8_4_ * fVar3 * fVar3;
-      auVar29._12_4_ = auVar6._12_4_ * fVar4 * fVar4;
-      auVar6 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar29);
-      auVar27._0_4_ = auVar6._0_4_ * fVar1 * (float)0x3f000000 * auVar28._0_4_;
-      auVar27._4_4_ = auVar6._4_4_ * fVar2 * (float)0x3f000000 * auVar28._4_4_;
-      auVar27._8_4_ = auVar6._8_4_ * fVar3 * (float)0x3f000000 * auVar28._8_4_;
-      auVar27._12_4_ = auVar6._12_4_ * fVar4 * (float)0x3f000000 * auVar28._12_4_;
-      auVar5 = vblendvps_avx(auVar27,(undefined1  [16])g_vectorfConstants[0x20],auVar5);
-      auVar25 = vdpps_avx(auVar5,auVar25,0x7f);
-      auVar25 = vsubps_avx(auVar30,auVar25);
-      auVar25 = vblendps_avx(auVar5,auVar25,8);
-      *(undefined1 (*) [16])(uVar16 + local_168.m_planes._0_8_) = auVar25;
+      auVar25 = vrsqrtps_avx(auVar6);
+      fVar1 = auVar25._0_4_;
+      fVar2 = auVar25._4_4_;
+      fVar3 = auVar25._8_4_;
+      fVar4 = auVar25._12_4_;
+      auVar28._0_4_ = auVar6._0_4_ * fVar1 * fVar1;
+      auVar28._4_4_ = auVar6._4_4_ * fVar2 * fVar2;
+      auVar28._8_4_ = auVar6._8_4_ * fVar3 * fVar3;
+      auVar28._12_4_ = auVar6._12_4_ * fVar4 * fVar4;
+      auVar6 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar28);
+      auVar26._0_4_ = auVar6._0_4_ * fVar1 * (float)0x3f000000 * auVar27._0_4_;
+      auVar26._4_4_ = auVar6._4_4_ * fVar2 * (float)0x3f000000 * auVar27._4_4_;
+      auVar26._8_4_ = auVar6._8_4_ * fVar3 * (float)0x3f000000 * auVar27._8_4_;
+      auVar26._12_4_ = auVar6._12_4_ * fVar4 * (float)0x3f000000 * auVar27._12_4_;
+      auVar5 = vblendvps_avx(auVar26,(undefined1  [16])g_vectorfConstants[0x20],auVar5);
+      auVar24 = vdpps_avx(auVar5,auVar24,0x7f);
+      auVar24 = vsubps_avx(auVar29,auVar24);
+      auVar24 = vblendps_avx(auVar5,auVar24,8);
+      *(undefined1 (*) [16])(uVar16 + local_168.m_planes._0_8_) = auVar24;
       uVar16 = uVar16 + 0x10;
     } while ((int)uVar18 < (int)local_170);
   }
@@ -904,8 +905,8 @@ hknpExtendedExternMeshShapeGeometry::setFromGeometry
             uVar18 = *(uint *)(local_168.m_connectivity.m_triangles._0_8_ +
                               ((ulonglong)(uVar18 >> 0x1e) + uVar17 * 4) * 4);
             if (uVar18 != 0xffffffff) {
-              auVar25 = *(undefined1 (*) [16])(uVar17 * 0x10 + local_168.m_planes._0_8_);
-              auVar30 = vdpps_avx(auVar25,*(undefined1 (*) [16])
+              auVar24 = *(undefined1 (*) [16])(uVar17 * 0x10 + local_168.m_planes._0_8_);
+              auVar29 = vdpps_avx(auVar24,*(undefined1 (*) [16])
                                            (*(longlong *)&(local_168.m_geometry)->m_vertices +
                                            (longlong)
                                            *(int *)(*(longlong *)
@@ -913,8 +914,8 @@ hknpExtendedExternMeshShapeGeometry::setFromGeometry
                                                    ((longlong)(int)(((uVar18 >> 0x1e) + 2) % 3) +
                                                    (ulonglong)(uVar18 & 0x3fffffff) * 4) * 4) * 0x10
                                            ),0x7f);
-              auVar25 = vshufps_avx(auVar25,auVar25,0xff);
-              if (-local_168.m_maxError <= auVar30._0_4_ + auVar25._0_4_) {
+              auVar24 = vshufps_avx(auVar24,auVar24,0xff);
+              if (-local_168.m_maxError <= auVar29._0_4_ + auVar24._0_4_) {
                 bVar7 = 1;
                 goto LAB_142fb2057;
               }
@@ -936,7 +937,7 @@ LAB_142fb2057:
       *(uint *)(*(longlong *)local_b0 + 0x1c + local_1b0) = uVar13 | 0x3f000000;
       local_1b0 = local_1b0 + 0x40;
       local_1b8[0] = (float)((int)local_1b8[0] + 1);
-      phVar24 = local_b8;
+      array = local_b8;
     } while ((int)local_1b8[0] < (int)local_168.m_quadRoots._8_4_);
   }
   local_1b8[0] = 0.0;
@@ -989,8 +990,8 @@ LAB_142fb2057:
             uVar18 = *(uint *)(local_168.m_connectivity.m_triangles._0_8_ +
                               ((ulonglong)(uVar18 >> 0x1e) + uVar17 * 4) * 4);
             if (uVar18 != 0xffffffff) {
-              auVar25 = *(undefined1 (*) [16])(uVar17 * 0x10 + local_168.m_planes._0_8_);
-              auVar30 = vdpps_avx(auVar25,*(undefined1 (*) [16])
+              auVar24 = *(undefined1 (*) [16])(uVar17 * 0x10 + local_168.m_planes._0_8_);
+              auVar29 = vdpps_avx(auVar24,*(undefined1 (*) [16])
                                            (*(longlong *)&(local_168.m_geometry)->m_vertices +
                                            (longlong)
                                            *(int *)(*(longlong *)
@@ -998,8 +999,8 @@ LAB_142fb2057:
                                                    ((longlong)(int)(((uVar18 >> 0x1e) + 2) % 3) +
                                                    (ulonglong)(uVar18 & 0x3fffffff) * 4) * 4) * 0x10
                                            ),0x7f);
-              auVar25 = vshufps_avx(auVar25,auVar25,0xff);
-              if (-local_168.m_maxError <= auVar30._0_4_ + auVar25._0_4_) {
+              auVar24 = vshufps_avx(auVar24,auVar24,0xff);
+              if (-local_168.m_maxError <= auVar29._0_4_ + auVar24._0_4_) {
                 bVar7 = 1;
                 goto LAB_142fb2276;
               }
@@ -1020,7 +1021,7 @@ LAB_142fb2276:
       local_1b0 = local_1b0 + 0x30;
       local_1b8[0] = (float)((int)local_1b8[0] + 1);
       local_1a8 = local_1a8 + 4;
-      phVar24 = local_b8;
+      array = local_b8;
     } while ((int)local_1b8[0] < (int)local_168.m_triRoots._8_4_);
   }
   phVar8 = hkMemHeapAllocator();
@@ -1028,8 +1029,8 @@ LAB_142fb2276:
     hkArrayUtil::_reduce(phVar8,local_b0,0x40,(char *)0x0,*(int *)&local_b0->field_0x8);
   }
   phVar8 = hkMemHeapAllocator();
-  if (*(int *)&phVar24->field_0x8 < (int)(*(uint *)&phVar24->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reduce(phVar8,phVar24,0x30,(char *)0x0,*(int *)&phVar24->field_0x8);
+  if (*(int *)&array->field_0x8 < (int)(*(uint *)&array->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reduce(phVar8,array,0x30,(char *)0x0,*(int *)&array->field_0x8);
   }
   _anon_A9964A77::QuadCollector::~QuadCollector(&local_168);
   local_1a0._0_8_ = hkGeometry::vftable;
@@ -1066,22 +1067,22 @@ hknpExtendedExternMeshShapeGeometry::getNumTriangles(hknpExtendedExternMeshShape
 
 void __thiscall
 hknpExtendedExternMeshShapeGeometry::getTriangleVertices
-          (hknpExtendedExternMeshShapeGeometry *this,int param_1,hkVector4f *param_2)
+          (hknpExtendedExternMeshShapeGeometry *this,int index,hkVector4f *verticesOut)
 
 {
   ulong64 uVar1;
   ulong64 *puVar2;
   
-  puVar2 = (ulong64 *)((longlong)param_1 * 0x30 + *(longlong *)&this->m_triangles);
+  puVar2 = (ulong64 *)((longlong)index * 0x30 + *(longlong *)&this->m_triangles);
   uVar1 = puVar2[1];
-  (param_2->m_quad).m128_u64[0] = *puVar2;
-  (param_2->m_quad).m128_u64[1] = uVar1;
+  (verticesOut->m_quad).m128_u64[0] = *puVar2;
+  (verticesOut->m_quad).m128_u64[1] = uVar1;
   uVar1 = puVar2[3];
-  param_2[1].m_quad.m128_u64[0] = puVar2[2];
-  param_2[1].m_quad.m128_u64[1] = uVar1;
+  verticesOut[1].m_quad.m128_u64[0] = puVar2[2];
+  verticesOut[1].m_quad.m128_u64[1] = uVar1;
   uVar1 = puVar2[5];
-  param_2[2].m_quad.m128_u64[0] = puVar2[4];
-  param_2[2].m_quad.m128_u64[1] = uVar1;
+  verticesOut[2].m_quad.m128_u64[0] = puVar2[4];
+  verticesOut[2].m_quad.m128_u64[1] = uVar1;
   return;
 }
 
@@ -1090,10 +1091,10 @@ hknpExtendedExternMeshShapeGeometry::getTriangleVertices
 
 ushort __thiscall
 hknpExtendedExternMeshShapeGeometry::getTriangleShapeTag
-          (hknpExtendedExternMeshShapeGeometry *this,int param_1)
+          (hknpExtendedExternMeshShapeGeometry *this,int index)
 
 {
-  return *(ushort *)(*(longlong *)&this->m_triangles + 0xc + (longlong)param_1 * 0x30);
+  return *(ushort *)(*(longlong *)&this->m_triangles + 0xc + (longlong)index * 0x30);
 }
 
 
@@ -1111,25 +1112,25 @@ hknpExtendedExternMeshShapeGeometry::getNumQuads(hknpExtendedExternMeshShapeGeom
 
 void __thiscall
 hknpExtendedExternMeshShapeGeometry::getQuadVertices
-          (hknpExtendedExternMeshShapeGeometry *this,int param_1,hkVector4f *param_2)
+          (hknpExtendedExternMeshShapeGeometry *this,int index,hkVector4f *verticesOut)
 
 {
   ulong64 uVar1;
   ulong64 *puVar2;
   
-  puVar2 = (ulong64 *)((longlong)param_1 * 0x40 + *(longlong *)&this->m_quads);
+  puVar2 = (ulong64 *)((longlong)index * 0x40 + *(longlong *)&this->m_quads);
   uVar1 = puVar2[1];
-  (param_2->m_quad).m128_u64[0] = *puVar2;
-  (param_2->m_quad).m128_u64[1] = uVar1;
+  (verticesOut->m_quad).m128_u64[0] = *puVar2;
+  (verticesOut->m_quad).m128_u64[1] = uVar1;
   uVar1 = puVar2[3];
-  param_2[1].m_quad.m128_u64[0] = puVar2[2];
-  param_2[1].m_quad.m128_u64[1] = uVar1;
+  verticesOut[1].m_quad.m128_u64[0] = puVar2[2];
+  verticesOut[1].m_quad.m128_u64[1] = uVar1;
   uVar1 = puVar2[5];
-  param_2[2].m_quad.m128_u64[0] = puVar2[4];
-  param_2[2].m_quad.m128_u64[1] = uVar1;
+  verticesOut[2].m_quad.m128_u64[0] = puVar2[4];
+  verticesOut[2].m_quad.m128_u64[1] = uVar1;
   uVar1 = puVar2[7];
-  param_2[3].m_quad.m128_u64[0] = puVar2[6];
-  param_2[3].m_quad.m128_u64[1] = uVar1;
+  verticesOut[3].m_quad.m128_u64[0] = puVar2[6];
+  verticesOut[3].m_quad.m128_u64[1] = uVar1;
   return;
 }
 
@@ -1138,10 +1139,10 @@ hknpExtendedExternMeshShapeGeometry::getQuadVertices
 
 ushort __thiscall
 hknpExtendedExternMeshShapeGeometry::getQuadShapeTag
-          (hknpExtendedExternMeshShapeGeometry *this,int param_1)
+          (hknpExtendedExternMeshShapeGeometry *this,int index)
 
 {
-  return *(ushort *)((longlong)param_1 * 0x40 + 0xc + *(longlong *)&this->m_quads);
+  return *(ushort *)((longlong)index * 0x40 + 0xc + *(longlong *)&this->m_quads);
 }
 
 

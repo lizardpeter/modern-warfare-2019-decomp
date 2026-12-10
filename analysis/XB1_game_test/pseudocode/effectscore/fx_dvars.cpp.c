@@ -84,12 +84,12 @@ void __cdecl FX_RegisterDvars(void)
 
 {
   float fVar1;
-  float fVar2;
-  float fVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
+  float max;
+  float max_00;
+  float max_01;
+  float max_02;
+  float max_03;
+  float min;
   
   fx_enable = Dvar_RegisterBool("MSMKRKOKQP",true,0x44,"Toggles all effects processing");
   fx_draw = Dvar_RegisterBool("LKMRQOTSQS",true,0x44,"Toggles drawing of effects after processing");
@@ -100,14 +100,14 @@ void __cdecl FX_RegisterDvars(void)
   fx_draw_flare = Dvar_RegisterBool("LPQPSLOLPP",true,0x44,"Toggles drawing of flares");
   fx_cull_elem_spawn = Dvar_RegisterBool("ROOPTTNMS",true,0,"Culls effect elems for spawning");
   fx_cull_elem_draw = Dvar_RegisterBool("NQNLLPTLSN",true,0,"Culls effect elems for drawing");
-  fVar6 = 180.0;
-  fVar7 = 0.0;
+  max_03 = 180.0;
+  min = 0.0;
   fx_cull_fovInner =
        Dvar_RegisterFloat("OMPTONMQSK",20.0,0.0,180.0,0,
                           "Culls particles when they are outside specified view cone");
-  fVar4 = 30.0;
+  max_01 = 30.0;
   fx_cull_fovOuter =
-       Dvar_RegisterFloat("NSMRQSNQPL",30.0,0.0,fVar6,0,
+       Dvar_RegisterFloat("NSMRQSNQPL",30.0,0.0,max_03,0,
                           "Culls particles when they are outside specified view cone");
   fx_marks = Dvar_RegisterBool("MOLLKMTMRS",true,0,
                                "Toggles whether marks that don\'t affect gameplay are showed (bullets and spray)"
@@ -126,21 +126,21 @@ void __cdecl FX_RegisterDvars(void)
   fx_marks_dynents_ext_killswitch =
        Dvar_RegisterBool("MQONROQQSR",true,0,
                          "Toggles whether bullet hits leave marks on dynamic entities");
-  fVar5 = 1.0;
+  max_02 = 1.0;
   fx_marks_limit_stacking_distance =
        Dvar_RegisterFloat("LNTRSRPTN",0.2,0.0,1.0,0,"Distance between decals to use anti-stacking");
   fx_marks_limit_stacking_freeold =
        Dvar_RegisterBool("MTORMOTLSP",false,4,"0 = prevent new mark, 1 = free old mark");
   fx_mark_max_life =
        Dvar_RegisterInt("MNMOQQSLNT",-1,-1,10000,4,"Max lifetime for a decal in seconds");
-  fVar3 = 1000.0;
+  max_00 = 1000.0;
   fx_mark_max_thickness =
        Dvar_RegisterFloat("LPNKRNSQRL",32.121,0.0,1000.0,4,"Max thickness for a mark");
   fx_freeze = Dvar_RegisterBool("LTMLSTTQMN",false,4,"Freeze effects");
-  fx_debugBolt = Dvar_RegisterFloat("MOTRNQLNLQ",0.0,0.0,fVar3,4,"Debug effects bolt");
+  fx_debugBolt = Dvar_RegisterFloat("MOTRNQLNLQ",0.0,0.0,max_00,4,"Debug effects bolt");
   fx_count = Dvar_RegisterBool("MNLRNTNLQR",false,4,"Debug effects count");
   fx_visMinTraceDist =
-       Dvar_RegisterFloat("MLSTNTNORR",80.0,0.0,fVar3,4,"Minimum visibility trace size");
+       Dvar_RegisterFloat("MLSTNTNORR",80.0,0.0,max_00,4,"Minimum visibility trace size");
   fx_profileSort =
        Dvar_RegisterEnum("NOTKROKPTR",fx_profileSortStrings,0,4,
                          "Choose sort criteria for FX profiling");
@@ -173,13 +173,13 @@ void __cdecl FX_RegisterDvars(void)
   fx_debug3D = Dvar_RegisterInt("STTNQMNMM",0,0,0x7fffffff,4,
                                 "Turn on effect system debug information, <int> parameter is culling distance"
                                );
-  fVar2 = 10000.0;
+  max = 10000.0;
   fx_overrideLightFrac =
        Dvar_RegisterFloat("LMKKSPNMMS",-1.0,-1.0,10000.0,4,
                           "Overrides every lighting-frac value, 0 is all unlit, to 1 that is 100% lit - the default of -1 restores segment lighting-frac values"
                          );
   fx_biasLightFrac =
-       Dvar_RegisterFloat("LSSOMSNSP",0.0,-10000.0,fVar2,4,"Bias every lighting-frac value");
+       Dvar_RegisterFloat("LSSOMSNSP",0.0,-10000.0,max,4,"Bias every lighting-frac value");
   fx_gpu_lighting =
        Dvar_RegisterBool("MOOKNRNMMN",true,4,"Toggles gpu lighting of appropriate effects");
   fx_gpu_scatter =
@@ -192,27 +192,27 @@ void __cdecl FX_RegisterDvars(void)
        Dvar_RegisterBool("NRTPRQKSRK",true,0x44,"Enables low res ambient lighing of effects");
   fVar1 = 16.0;
   fx_lightmap_pixels_per_texel =
-       Dvar_RegisterFloat("PSTSNKNPR",16.0,fVar5,256.0,0,"Approximate pixels per lightmap texel");
+       Dvar_RegisterFloat("PSTSNKNPR",16.0,max_02,256.0,0,"Approximate pixels per lightmap texel");
   fx_lightmap_max_level = Dvar_RegisterInt("MKNNNONLSK",5,0,5,0x44,"Maximum lightmap level");
   ui_fx_lightmap_max_level =
        Dvar_RegisterInt("MTNMRSTQN",5,0,5,0,"Maximum lightmap level set by the UI");
   fx_lighting_shScale =
-       Dvar_RegisterVec4("LKPMPNMTSM",fVar5,0.5,fVar5,fVar5,fVar7,fVar5,0x44,
+       Dvar_RegisterVec4("LKPMPNMTSM",max_02,0.5,max_02,max_02,min,max_02,0x44,
                          "Scale applied to directional contribution from SH lighting for sprites [primary0, primary1, secondary0, secondary1]"
                         );
   fx_lighting_params =
-       Dvar_RegisterVec4("MNSOQLKMT",2.5,0.001,fVar5,fVar5,fVar7,fVar1,0x44,
+       Dvar_RegisterVec4("MNSOQLKMT",2.5,0.001,max_02,max_02,min,fVar1,0x44,
                          "X - Scale scattering coefficient of volume effects Y - VFX light attenuation clamp"
                         );
   fx_models_shadows_thermal =
        Dvar_RegisterBool("OMNMRRKSRK",false,0,
                          "Enables particle models shadow casting and thermal rendering");
   fx_lights_radius_scale =
-       Dvar_RegisterFloat("TLOLRMSL",fVar5,0.0,fVar2,0x40,"Scale factor for fx light radius");
+       Dvar_RegisterFloat("TLOLRMSL",max_02,0.0,max,0x40,"Scale factor for fx light radius");
   fx_lights_intensity_scale =
-       Dvar_RegisterFloat("NQNQPRLRQM",fVar5,0.0,fVar2,0x40,"Scale factor for fx light intensity");
+       Dvar_RegisterFloat("NQNQPRLRQM",max_02,0.0,max,0x40,"Scale factor for fx light intensity");
   fx_barrelHeatScaleMin =
-       Dvar_RegisterFloat("LSSQKQOMQO",0.0,0.0,fVar5,0x44,
+       Dvar_RegisterFloat("LSSQKQOMQO",0.0,0.0,max_02,0x44,
                           "Minimum alpha value for particles when heat scale is enabled");
   fx_debugAssertQuat =
        Dvar_RegisterBool("OKOOKTMNMM",true,4,
@@ -235,19 +235,19 @@ void __cdecl FX_RegisterDvars(void)
                          "Ratio of piece area to supporting edge length squared.  Below the min, the piece never falls."
                         );
   glass_fall_delay =
-       Dvar_RegisterVec2("NLNOROSKML",0.2,0.9,0.0,fVar4,4,
+       Dvar_RegisterVec2("NLNOROSKML",0.2,0.9,0.0,max_01,4,
                          "Sets how long a heavy piece supported by a single edge waits before falling, based on glass_fall_ratio"
                         );
   glass_fx_chance =
-       Dvar_RegisterFloat("NNTPPOLMTT",0.25,0.0,fVar5,4,
+       Dvar_RegisterFloat("NNTPPOLMTT",0.25,0.0,max_02,4,
                           "Chance to play an effect on a small piece of glass when it hits the ground"
                          );
   glass_hinge_friction =
-       Dvar_RegisterFloat("NLLKLQRQOK",5.0,0.0,fVar2,4,
+       Dvar_RegisterFloat("NLLKLQRQOK",5.0,0.0,max,4,
                           "Friction used by moving glass pieces when joined like a hinge to a frame"
                          );
   glass_piece_mass =
-       Dvar_RegisterFloat("LQOPNROT",0.5,0.0,fVar3,4,"Mass of a piece of broken glass");
+       Dvar_RegisterFloat("LQOPNROT",0.5,0.0,max_00,4,"Mass of a piece of broken glass");
   glass_max_pieces_per_frame =
        Dvar_RegisterInt("LPOOKSNLKO",100,1,0x7fffffff,4,
                         "Maximum number of pieces to create in one frame. This is a guideline and not a hard limit."
@@ -257,22 +257,22 @@ void __cdecl FX_RegisterDvars(void)
                         "Maximum number of shatter effects to play in one frame This is a guideline and not a hard limit."
                        );
   glass_shard_maxsize =
-       Dvar_RegisterFloat("NOSMQTSMQ",300.0,fVar5,fVar1,4,
+       Dvar_RegisterFloat("NOSMQTSMQ",300.0,max_02,fVar1,4,
                           "The maximum area for a flying piece of glass when shattering. Pieces larger than this will be broken into smaller ones"
                          );
   glass_fringe_maxsize =
-       Dvar_RegisterFloat("LRNRNONQLP",150.0,0.0,fVar2,4,
+       Dvar_RegisterFloat("LRNRNONQLP",150.0,0.0,max,4,
                           "The maximum area for an edge piece of glass when shattering. Pieces larger than this will be broken into smaller ones"
                          );
   glass_fringe_maxcoverage =
-       Dvar_RegisterFloat("NLTNNPRMKS",0.2,0.0,fVar5,4,
+       Dvar_RegisterFloat("NLTNNPRMKS",0.2,0.0,max_02,4,
                           "The maximum portion of the original piece of glass that is allowed to remain after the glass shatters"
                          );
   glass_trace_interval =
        Dvar_RegisterInt("OLSLMTSRKT",100,1,0x7fffffff,4,
                         "The length of time, in milliseconds, between glass piece traces");
   glass_physics_chance =
-       Dvar_RegisterFloat("LLTLMSKMQ",0.15,0.0,fVar5,4,
+       Dvar_RegisterFloat("LLTLMSKMQ",0.15,0.0,max_02,4,
                           "The chance for a given shard of glass to use physics");
   glass_physics_maxdist =
        Dvar_RegisterFloat("LKPORKQQQQ",512.0,0.0,fVar1,4,
@@ -281,19 +281,19 @@ void __cdecl FX_RegisterDvars(void)
        Dvar_RegisterFloat("MLMKMTSKKR",24.0,1.1754944e-38,fVar1,4,
                           "The scale of the shattered glass material");
   glass_crack_pattern_scale =
-       Dvar_RegisterFloat("NRMMNOLNMK",fVar5,0.0,fVar1,4,
+       Dvar_RegisterFloat("NRMMNOLNMK",max_02,0.0,fVar1,4,
                           "The scale applied to the radius used for the crack pattern");
   glass_fall_gravity =
        Dvar_RegisterFloat("MNQPOQSPNO",800.0,-3.4028235e+38,fVar1,0x44,
                           "Gravity for falling pieces of glass");
   glass_linear_vel =
-       Dvar_RegisterVec2("LMSQNOSOSP",200.0,400.0,0.0,fVar2,0x44,
+       Dvar_RegisterVec2("LMSQNOSOSP",200.0,400.0,0.0,max,0x44,
                          "Sets the range of linear velocities used by new glass pieces");
   glass_angular_vel =
-       Dvar_RegisterVec2("MPLMRQMQRK",5.0,35.0,0.0,fVar6,0x44,
+       Dvar_RegisterVec2("MPLMRQMQRK",5.0,35.0,0.0,max_03,0x44,
                          "Sets the range of angular velocities used by new glass pieces");
   glass_physics_memory_threshold =
-       Dvar_RegisterFloat("MPRTOLTNQP",0.6,0.0,fVar5,4,
+       Dvar_RegisterFloat("MPRTOLTNQP",0.6,0.0,max_02,4,
                           "Physics memory threshold above which we don\'t create physical glass shards"
                          );
   fx_dismemberment_enabled =
@@ -316,16 +316,16 @@ void __cdecl FX_RegisterGameDvars(void)
 
 {
   GameModeType GVar1;
-  uint uVar2;
+  uint flags;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar2 = 0x400c4;
+  flags = 0x400c4;
   if (GVar1 != SP) {
-    uVar2 = 0x40084;
+    flags = 0x40084;
   }
   Com_GameMode_GetActiveGameMode();
   DCONST_DVARMPINT_glass_simple_duration =
-       Dvar_RegisterInt("OLSTRLLTLT",5000,0,60000,uVar2,
+       Dvar_RegisterInt("OLSTRLLTLT",5000,0,60000,flags,
                         "The time (in ms) that simple (non-physics) glass pieces live for");
   return;
 }

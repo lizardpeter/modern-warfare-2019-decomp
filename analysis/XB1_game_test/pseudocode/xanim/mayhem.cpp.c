@@ -131,12 +131,12 @@ uint __cdecl Mayhem_GetMapEntityCount(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mayhem_IsSpawnedInstanceActive(MayhemInstance *param_1)
+int __cdecl Mayhem_IsSpawnedInstanceActive(MayhemInstance *mayhem)
 
 {
-  if (((MayhemInstance *)0x14ffe4b9f < param_1) &&
-     (param_1 < (MayhemInstance *)((longlong)&s_spawnedMayhems[0xf].initialPose.quat + 1))) {
-    return (int)(param_1->scriptName != 0);
+  if (((MayhemInstance *)0x14ffe4b9f < mayhem) &&
+     (mayhem < (MayhemInstance *)((longlong)&s_spawnedMayhems[0xf].initialPose.quat + 1))) {
+    return (int)(mayhem->scriptName != 0);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x6e,
@@ -169,7 +169,7 @@ int __cdecl Mayhem_IsSpawnedInstanceActive(MayhemInstance *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-MayhemInstance * __cdecl Mayhem_GetInstance(uint param_1)
+MayhemInstance * __cdecl Mayhem_GetInstance(uint entId)
 
 {
   int iVar1;
@@ -181,14 +181,14 @@ MayhemInstance * __cdecl Mayhem_GetInstance(uint param_1)
   }
   else {
     uVar2 = (cm.mapEnts)->numMayhemScenes;
-    if (param_1 < uVar2) {
-      return (cm.mapEnts)->mayhemScenes + param_1;
+    if (entId < uVar2) {
+      return (cm.mapEnts)->mayhemScenes + entId;
     }
   }
-  iVar1 = Mayhem_IsSpawnedInstanceActive(s_spawnedMayhems + (param_1 - uVar2));
+  iVar1 = Mayhem_IsSpawnedInstanceActive(s_spawnedMayhems + (entId - uVar2));
   pMVar3 = (MayhemInstance *)0x0;
   if (iVar1 != 0) {
-    pMVar3 = s_spawnedMayhems + (param_1 - uVar2);
+    pMVar3 = s_spawnedMayhems + (entId - uVar2);
   }
   return pMVar3;
 }
@@ -217,7 +217,7 @@ MayhemInstance * __cdecl Mayhem_GetInstance(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-MayhemInstance * __cdecl Mayhem_GetInstanceByName(scr_string_t param_1)
+MayhemInstance * __cdecl Mayhem_GetInstanceByName(scr_string_t entName)
 
 {
   uint uVar1;
@@ -230,7 +230,7 @@ MayhemInstance * __cdecl Mayhem_GetInstanceByName(scr_string_t param_1)
     psVar3 = &(cm.mapEnts)->mayhemScenes->scriptName;
     uVar2 = uVar4;
     do {
-      if (*psVar3 == param_1) {
+      if (*psVar3 == entName) {
         return (cm.mapEnts)->mayhemScenes + uVar2;
       }
       uVar1 = (int)uVar2 + 1;
@@ -240,7 +240,7 @@ MayhemInstance * __cdecl Mayhem_GetInstanceByName(scr_string_t param_1)
   }
   psVar3 = &s_spawnedMayhems[0].scriptName;
   do {
-    if (*psVar3 == param_1) {
+    if (*psVar3 == entName) {
       return s_spawnedMayhems + uVar4;
     }
     uVar1 = (int)uVar4 + 1;
@@ -513,33 +513,33 @@ uint __cdecl Mayhem_GetFreeClientDObjHandle(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Mayhem_DestroyObj(MayhemObj *param_1)
+void __cdecl Mayhem_DestroyObj(MayhemObj *mayhemObj)
 
 {
   ulonglong uVar1;
   uint uVar2;
   
   uVar1 = 0;
-  if (param_1->numSubObjects != 0) {
+  if (mayhemObj->numSubObjects != 0) {
     do {
-      DObjClearCustomDataChannelRecord(param_1->dobj[uVar1]);
-      Com_SafeClientDObjFree(param_1->dobjHandle[uVar1],LOCAL_CLIENT_0);
-      param_1->dobjHandle[uVar1] = 0;
+      DObjClearCustomDataChannelRecord(mayhemObj->dobj[uVar1]);
+      Com_SafeClientDObjFree(mayhemObj->dobjHandle[uVar1],LOCAL_CLIENT_0);
+      mayhemObj->dobjHandle[uVar1] = 0;
       uVar2 = (int)uVar1 + 1;
-      param_1->dobj[uVar1] = (DObj *)0x0;
+      mayhemObj->dobj[uVar1] = (DObj *)0x0;
       uVar1 = (ulonglong)uVar2;
-    } while (uVar2 < param_1->numSubObjects);
+    } while (uVar2 < mayhemObj->numSubObjects);
   }
-  param_1->numSubObjects = 0;
-  if (param_1->preDobjHandle != 0) {
-    Com_SafeClientDObjFree(param_1->preDobjHandle,LOCAL_CLIENT_0);
-    param_1->preDobjHandle = 0;
-    param_1->preDobj = (DObj *)0x0;
+  mayhemObj->numSubObjects = 0;
+  if (mayhemObj->preDobjHandle != 0) {
+    Com_SafeClientDObjFree(mayhemObj->preDobjHandle,LOCAL_CLIENT_0);
+    mayhemObj->preDobjHandle = 0;
+    mayhemObj->preDobj = (DObj *)0x0;
   }
-  if (param_1->postDobjHandle != 0) {
-    Com_SafeClientDObjFree(param_1->postDobjHandle,LOCAL_CLIENT_0);
-    param_1->postDobjHandle = 0;
-    param_1->postDobj = (DObj *)0x0;
+  if (mayhemObj->postDobjHandle != 0) {
+    Com_SafeClientDObjFree(mayhemObj->postDobjHandle,LOCAL_CLIENT_0);
+    mayhemObj->postDobjHandle = 0;
+    mayhemObj->postDobj = (DObj *)0x0;
   }
   return;
 }
@@ -571,7 +571,7 @@ cpose_t * __thiscall cpose_t::cpose_t(cpose_t *this)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Mayhem_HidePart(int param_1,uint param_2,scr_string_t param_3)
+void __cdecl Mayhem_HidePart(int doHide,uint mayhemEntId,scr_string_t boneName)
 
 {
   uint *puVar1;
@@ -583,28 +583,28 @@ void __cdecl Mayhem_HidePart(int param_1,uint param_2,scr_string_t param_3)
   ushort local_res10 [4];
   int local_res20 [2];
   
-  lVar6 = (ulonglong)param_2 * 0x1440;
+  lVar6 = (ulonglong)mayhemEntId * 0x1440;
   uVar5 = 0;
-  if (s_mayhemObjs[param_2].numSubObjects != 0) {
+  if (s_mayhemObjs[mayhemEntId].numSubObjects != 0) {
     do {
       local_res10[0] = 0xfe;
       iVar2 = DObjGetBoneAndModelIndexClient
-                        (*(DObj **)(lVar6 + 0x14ff94dd8 + uVar5 * 8),param_3,local_res10,local_res20
-                        );
+                        (*(DObj **)(lVar6 + 0x14ff94dd8 + uVar5 * 8),boneName,local_res10,
+                         local_res20);
       if (iVar2 != 0) {
         if (0xff < (local_res10[0] & 0x7fff)) {
-          pMVar3 = Mayhem_GetInstance(param_2);
+          pMVar3 = Mayhem_GetInstance(mayhemEntId);
           if (pMVar3 != (MayhemInstance *)0x0) {
             SL_ConvertToString(pMVar3->scriptName);
           }
-          SL_ConvertToString(param_3);
+          SL_ConvertToString(boneName);
           Com_PrintError(0x13,
                          "Could hide Mayhem bone (%s) on \'%s\' since its index %d (>=%d).  Please make sure this bone is ordered earlier in the Mayhem Export file.\n"
                         );
           return;
         }
         lVar6 = *(longlong *)(lVar6 + 0x14ff94dd8 + uVar5 * 8);
-        if (param_1 != 0) {
+        if (doHide != 0) {
           bitarray_base<bitarray<256>_>::setBit
                     ((bitarray_base<bitarray<256>_> *)(lVar6 + 0xd0),local_res10[0] & 0x7fff);
           return;
@@ -621,13 +621,13 @@ void __cdecl Mayhem_HidePart(int param_1,uint param_2,scr_string_t param_3)
       }
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < s_mayhemObjs[param_2].numSubObjects);
+    } while (uVar4 < s_mayhemObjs[mayhemEntId].numSubObjects);
   }
-  pMVar3 = Mayhem_GetInstance(param_2);
+  pMVar3 = Mayhem_GetInstance(mayhemEntId);
   if (pMVar3 != (MayhemInstance *)0x0) {
     SL_ConvertToString(pMVar3->scriptName);
   }
-  SL_ConvertToString(param_3);
+  SL_ConvertToString(boneName);
   Com_PrintError(0x13,"Could not find Mayhem bone (%s) to hide on \'%s\'.\n");
   return;
 }
@@ -655,7 +655,8 @@ void __cdecl Mayhem_HidePart(int param_1,uint param_2,scr_string_t param_3)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-Mayhem_RefreshEntity(MayhemInstance *param_1,MayhemObj *param_2,LocalClientNum_t param_3)
+Mayhem_RefreshEntity
+          (MayhemInstance *mayhemInst,MayhemObj *curMayhemObj,LocalClientNum_t localClientNum)
 
 {
   MayhemData *pMVar1;
@@ -679,7 +680,7 @@ Mayhem_RefreshEntity(MayhemInstance *param_1,MayhemObj *param_2,LocalClientNum_t
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_5018;
-  pMVar1 = param_1->mayhem;
+  pMVar1 = mayhemInst->mayhem;
   uVar8 = 0;
   uVar12 = 0;
   local_4fc4 = 0;
@@ -766,8 +767,8 @@ Mayhem_RefreshEntity(MayhemInstance *param_1,MayhemObj *param_2,LocalClientNum_t
                            ASSERT_TYPE_ASSERT,"( ( subObjCount ) )","( mayhemData->name ) = %s");
       }
       uVar5 = Mayhem_GetFreeClientDObjHandle();
-      param_2->dobjHandle[uVar8] = uVar5;
-      param_2->partBaseOffset[uVar8] = local_4fc0;
+      curMayhemObj->dobjHandle[uVar8] = uVar5;
+      curMayhemObj->partBaseOffset[uVar8] = local_4fc0;
       local_4fc0 = local_4fc0 + uVar7;
       if (0xffff < uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -775,8 +776,9 @@ Mayhem_RefreshEntity(MayhemInstance *param_1,MayhemObj *param_2,LocalClientNum_t
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
       pDVar6 = Com_ClientDObjCreate
-                         (local_4fa8,(ushort)uVar7,(XAnimTree *)0x0,uVar5,param_3,false,0x7ff);
-      param_2->dobj[uVar8] = pDVar6;
+                         (local_4fa8,(ushort)uVar7,(XAnimTree *)0x0,uVar5,localClientNum,false,0x7ff
+                         );
+      curMayhemObj->dobj[uVar8] = pDVar6;
       uVar7 = local_4fc8 + 1;
       uVar8 = (ulonglong)uVar7;
       local_4fc8 = uVar7;
@@ -784,21 +786,23 @@ Mayhem_RefreshEntity(MayhemInstance *param_1,MayhemObj *param_2,LocalClientNum_t
   }
   if (pMVar1->preModel != (XModel *)0x0) {
     uVar12 = Mayhem_GetFreeClientDObjHandle();
-    param_2->preDobjHandle = uVar12;
+    curMayhemObj->preDobjHandle = uVar12;
     DObjInitModel(pMVar1->preModel,0,false,false,(DObjCamoParams *)0x0,local_4fa8);
     pDVar6 = Com_ClientDObjCreate
-                       (local_4fa8,1,(XAnimTree *)0x0,param_2->preDobjHandle,param_3,false,0x7ff);
-    param_2->preDobj = pDVar6;
+                       (local_4fa8,1,(XAnimTree *)0x0,curMayhemObj->preDobjHandle,localClientNum,
+                        false,0x7ff);
+    curMayhemObj->preDobj = pDVar6;
   }
   if (pMVar1->postModel != (XModel *)0x0) {
     uVar12 = Mayhem_GetFreeClientDObjHandle();
-    param_2->postDobjHandle = uVar12;
+    curMayhemObj->postDobjHandle = uVar12;
     DObjInitModel(pMVar1->postModel,0,false,false,(DObjCamoParams *)0x0,local_4fa8);
     pDVar6 = Com_ClientDObjCreate
-                       (local_4fa8,1,(XAnimTree *)0x0,param_2->postDobjHandle,param_3,false,0x7ff);
-    param_2->postDobj = pDVar6;
+                       (local_4fa8,1,(XAnimTree *)0x0,curMayhemObj->postDobjHandle,localClientNum,
+                        false,0x7ff);
+    curMayhemObj->postDobj = pDVar6;
   }
-  param_2->numSubObjects = uVar7;
+  curMayhemObj->numSubObjects = uVar7;
   return;
 }
 
@@ -822,20 +826,21 @@ Mayhem_RefreshEntity(MayhemInstance *param_1,MayhemObj *param_2,LocalClientNum_t
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Mayhem_InitEntity(MayhemInstance *param_1,int param_2,LocalClientNum_t param_3)
+void __cdecl
+Mayhem_InitEntity(MayhemInstance *mayhemInst,int resetState,LocalClientNum_t localClientNum)
 
 {
   ulonglong uVar1;
   
-  if (param_2 != 0) {
-    if (param_1 == (MayhemInstance *)0x0) {
+  if (resetState != 0) {
+    if (mayhemInst == (MayhemInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x8c,
                          ASSERT_TYPE_ASSERT,"(mayhem)","%s");
     }
-    param_1->curTime = 0.0;
-    param_1->oldTime = 0.0;
-    param_1->flags = param_1->initialFlags;
+    mayhemInst->curTime = 0.0;
+    mayhemInst->oldTime = 0.0;
+    mayhemInst->flags = mayhemInst->initialFlags;
   }
   if (0x3f < s_numMayhemObjs) {
                     /* WARNING: Subroutine does not return */
@@ -845,7 +850,7 @@ void __cdecl Mayhem_InitEntity(MayhemInstance *param_1,int param_2,LocalClientNu
   }
   uVar1 = (ulonglong)s_numMayhemObjs;
   s_numMayhemObjs = s_numMayhemObjs + 1;
-  Mayhem_RefreshEntity(param_1,s_mayhemObjs + uVar1,param_3);
+  Mayhem_RefreshEntity(mayhemInst,s_mayhemObjs + uVar1,localClientNum);
   return;
 }
 
@@ -876,45 +881,45 @@ void __cdecl Mayhem_InitEntity(MayhemInstance *param_1,int param_2,LocalClientNu
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Mayhem_InitEntities(LocalClientNum_t param_1)
+void __cdecl Mayhem_InitEntities(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   uint uVar2;
-  MayhemInstance *pMVar3;
+  MayhemInstance *mayhemInst;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  ulonglong uVar5;
   
   if (cm.mapEnts == (MapEnts *)0x0) {
-    uVar4 = 0;
+    uVar3 = 0;
   }
   else {
-    uVar4 = (cm.mapEnts)->numMayhemScenes;
+    uVar3 = (cm.mapEnts)->numMayhemScenes;
   }
-  uVar6 = 0;
-  if (uVar4 != 0) {
+  uVar5 = 0;
+  if (uVar3 != 0) {
     do {
-      uVar5 = (uint)uVar6;
+      uVar4 = (uint)uVar5;
       if (cm.mapEnts == (MapEnts *)0x0) {
         uVar2 = 0;
 LAB_1418d6ca4:
-        iVar1 = Mayhem_IsSpawnedInstanceActive(s_spawnedMayhems + (uVar5 - uVar2));
-        pMVar3 = (MayhemInstance *)0x0;
+        iVar1 = Mayhem_IsSpawnedInstanceActive(s_spawnedMayhems + (uVar4 - uVar2));
+        mayhemInst = (MayhemInstance *)0x0;
         if (iVar1 != 0) {
-          pMVar3 = s_spawnedMayhems + (uVar5 - uVar2);
+          mayhemInst = s_spawnedMayhems + (uVar4 - uVar2);
         }
       }
       else {
         uVar2 = (cm.mapEnts)->numMayhemScenes;
-        if (uVar2 <= uVar5) goto LAB_1418d6ca4;
-        pMVar3 = (cm.mapEnts)->mayhemScenes + uVar6;
+        if (uVar2 <= uVar4) goto LAB_1418d6ca4;
+        mayhemInst = (cm.mapEnts)->mayhemScenes + uVar5;
       }
-      Mayhem_InitEntity(pMVar3,1,param_1);
-      uVar6 = (ulonglong)(uVar5 + 1);
-    } while (uVar5 + 1 < uVar4);
+      Mayhem_InitEntity(mayhemInst,1,localClientNum);
+      uVar5 = (ulonglong)(uVar4 + 1);
+    } while (uVar4 + 1 < uVar3);
   }
-  if (s_numMayhemObjs == uVar4) {
+  if (s_numMayhemObjs == uVar3) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -954,12 +959,12 @@ void __cdecl Mayhem_Init(void)
   int iVar1;
   uint uVar2;
   uint uVar3;
-  MayhemInstance *pMVar4;
-  MapEnts *pMVar5;
-  LocalClientNum_t LVar6;
+  MayhemInstance *mayhemInst;
+  MapEnts *pMVar4;
+  LocalClientNum_t localClientNum;
+  uint uVar5;
+  ulonglong uVar6;
   uint uVar7;
-  ulonglong uVar8;
-  uint uVar9;
   bdRandom local_res8 [2];
   bdRandom local_res10 [2];
   bdRandom local_res18 [2];
@@ -976,52 +981,52 @@ void __cdecl Mayhem_Init(void)
                        ASSERT_TYPE_ASSERT,
                        "((cl_maxLocalClients) <= MAYHEM_MAX_NUM_SUPPORTED_CLIENTS)","%s");
   }
-  LVar6 = LOCAL_CLIENT_0;
-  pMVar5 = cm.mapEnts;
+  localClientNum = LOCAL_CLIENT_0;
+  pMVar4 = cm.mapEnts;
   if (0 < cl_maxLocalClients) {
     do {
-      if (pMVar5 == (MapEnts *)0x0) {
-        uVar9 = 0;
+      if (pMVar4 == (MapEnts *)0x0) {
+        uVar7 = 0;
       }
       else {
-        uVar9 = pMVar5->numMayhemScenes;
+        uVar7 = pMVar4->numMayhemScenes;
       }
-      uVar8 = 0;
-      if (uVar9 != 0) {
+      uVar6 = 0;
+      if (uVar7 != 0) {
         do {
-          uVar7 = (uint)uVar8;
-          if (pMVar5 == (MapEnts *)0x0) {
+          uVar5 = (uint)uVar6;
+          if (pMVar4 == (MapEnts *)0x0) {
             uVar2 = 0;
 LAB_1418d696f:
-            iVar1 = Mayhem_IsSpawnedInstanceActive(s_spawnedMayhems + (uVar7 - uVar2));
-            pMVar4 = (MayhemInstance *)0x0;
+            iVar1 = Mayhem_IsSpawnedInstanceActive(s_spawnedMayhems + (uVar5 - uVar2));
+            mayhemInst = (MayhemInstance *)0x0;
             if (iVar1 != 0) {
-              pMVar4 = s_spawnedMayhems + (uVar7 - uVar2);
+              mayhemInst = s_spawnedMayhems + (uVar5 - uVar2);
             }
           }
           else {
-            uVar2 = pMVar5->numMayhemScenes;
-            if (uVar2 <= uVar7) goto LAB_1418d696f;
-            pMVar4 = pMVar5->mayhemScenes + uVar8;
+            uVar2 = pMVar4->numMayhemScenes;
+            if (uVar2 <= uVar5) goto LAB_1418d696f;
+            mayhemInst = pMVar4->mayhemScenes + uVar6;
           }
-          Mayhem_InitEntity(pMVar4,1,LVar6);
-          uVar8 = (ulonglong)(uVar7 + 1);
-          pMVar5 = cm.mapEnts;
-        } while (uVar7 + 1 < uVar9);
+          Mayhem_InitEntity(mayhemInst,1,localClientNum);
+          uVar6 = (ulonglong)(uVar5 + 1);
+          pMVar4 = cm.mapEnts;
+        } while (uVar5 + 1 < uVar7);
       }
-      if (s_numMayhemObjs != uVar9) {
+      if (s_numMayhemObjs != uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x21f,
                            ASSERT_TYPE_ASSERT,"(s_numMayhemObjs == mayhemMapEntCount)","%s");
       }
-      LVar6 = LVar6 + LOCAL_CLIENT_1;
-    } while ((int)LVar6 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   memset(s_mayhemSounds,0,0x100);
   Cmd_AddCommandInternal("mayhem_dumpEntInfo",Mayhem_DumpEntInfo,&Mayhem_DumpEntInfo_VAR);
-  uVar9 = 0;
+  uVar7 = 0;
   do {
-    uVar7 = 0;
+    uVar5 = 0;
     do {
       bdRandom::bdRandom(local_res8);
       uVar2 = bdRandom::nextUInt(local_res8);
@@ -1029,18 +1034,18 @@ LAB_1418d696f:
       bdRandom::bdRandom(local_res10);
       uVar3 = bdRandom::nextUInt(local_res10);
       bdRandom::~bdRandom(local_res10);
-      CG_ResetPoseZero(s_mayhemObjs[(int)uVar9].pose + (int)uVar7,uVar3 % 0x22,uVar2 % 0x22);
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 0x10);
+      CG_ResetPoseZero(s_mayhemObjs[(int)uVar7].pose + (int)uVar5,uVar3 % 0x22,uVar2 % 0x22);
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 0x10);
     bdRandom::bdRandom(local_res18);
-    uVar7 = bdRandom::nextUInt(local_res18);
+    uVar5 = bdRandom::nextUInt(local_res18);
     bdRandom::~bdRandom(local_res18);
     bdRandom::bdRandom(local_res20);
     uVar2 = bdRandom::nextUInt(local_res20);
     bdRandom::~bdRandom(local_res20);
-    CG_ResetPoseZero(&s_mayhemObjs[(int)uVar9].prePostPose,uVar2 % 0x22,uVar7 % 0x22);
-    uVar9 = uVar9 + 1;
-  } while (uVar9 < 0x40);
+    CG_ResetPoseZero(&s_mayhemObjs[(int)uVar7].prePostPose,uVar2 % 0x22,uVar5 % 0x22);
+    uVar7 = uVar7 + 1;
+  } while (uVar7 < 0x40);
   s_isInitialized = 1;
   return;
 }
@@ -1099,185 +1104,185 @@ void __cdecl Mayhem_MyChanges(void)
 
 {
   float fVar1;
-  float fVar2;
-  undefined8 *puVar3;
-  float fVar4;
-  int iVar5;
-  uint uVar6;
-  char *pcVar8;
-  XAssetHeader XVar9;
-  scr_string_t *psVar10;
-  float *pfVar11;
-  MayhemInstance *pMVar12;
-  uint uVar13;
-  longlong lVar14;
-  float *pfVar15;
-  MayhemInstance *pMVar16;
+  float stringValue;
+  undefined8 *puVar2;
+  float fVar3;
+  int iVar4;
+  uint uVar5;
+  char *pcVar7;
+  XAssetHeader XVar8;
+  scr_string_t *psVar9;
+  float *pfVar10;
+  MayhemInstance *pMVar11;
+  uint uVar12;
+  longlong lVar13;
+  float *pfVar14;
+  MayhemInstance *pMVar15;
   undefined1 auStackY_3c8 [32];
   undefined1 local_374 [20];
   float local_360 [2];
   scr_string_t local_358 [200];
   ulonglong local_38;
-  MayhemInstance *pMVar7;
+  MayhemInstance *pMVar6;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_3c8;
   memset(local_374,0,0x33c);
-  pfVar11 = s_spawnedMayhems[0].initialPose.origin.v + 2;
-  lVar14 = 0x10;
-  pfVar15 = local_360;
+  pfVar10 = s_spawnedMayhems[0].initialPose.origin.v + 2;
+  lVar13 = 0x10;
+  pfVar14 = local_360;
   do {
-    if (pfVar11[6] != 0.0) {
-      puVar3 = *(undefined8 **)(pfVar11 + 2);
-      pfVar15[-2] = pfVar11[-2];
-      pfVar15[-1] = pfVar11[-1];
-      pcVar8 = (char *)*puVar3;
-      *pfVar15 = *pfVar11;
-      pfVar15[-6] = pfVar11[-6];
-      pfVar15[-5] = pfVar11[-5];
-      pfVar15[-4] = pfVar11[-4];
-      pfVar15[-3] = pfVar11[-3];
-      fVar4 = (float)SL_GetString(pcVar8,0);
-      pfVar15[1] = fVar4;
-      pfVar15[2] = pfVar11[6];
-      pfVar15[3] = pfVar11[7];
-      pfVar15[4] = pfVar11[8];
-      pfVar15[5] = pfVar11[9];
-      pfVar15[6] = pfVar11[10];
+    if (pfVar10[6] != 0.0) {
+      puVar2 = *(undefined8 **)(pfVar10 + 2);
+      pfVar14[-2] = pfVar10[-2];
+      pfVar14[-1] = pfVar10[-1];
+      pcVar7 = (char *)*puVar2;
+      *pfVar14 = *pfVar10;
+      pfVar14[-6] = pfVar10[-6];
+      pfVar14[-5] = pfVar10[-5];
+      pfVar14[-4] = pfVar10[-4];
+      pfVar14[-3] = pfVar10[-3];
+      fVar3 = (float)SL_GetString(pcVar7,0);
+      pfVar14[1] = fVar3;
+      pfVar14[2] = pfVar10[6];
+      pfVar14[3] = pfVar10[7];
+      pfVar14[4] = pfVar10[8];
+      pfVar14[5] = pfVar10[9];
+      pfVar14[6] = pfVar10[10];
     }
-    pfVar15 = pfVar15 + 0xd;
-    pfVar11 = pfVar11 + 0x14;
-    lVar14 = lVar14 + -1;
-  } while (lVar14 != 0);
-  psVar10 = local_358;
-  lVar14 = 0x10;
+    pfVar14 = pfVar14 + 0xd;
+    pfVar10 = pfVar10 + 0x14;
+    lVar13 = lVar13 + -1;
+  } while (lVar13 != 0);
+  psVar9 = local_358;
+  lVar13 = 0x10;
   do {
-    if (*psVar10 != 0) {
-      Mayhem_KillInstance(*psVar10);
+    if (*psVar9 != 0) {
+      Mayhem_KillInstance(*psVar9);
     }
-    psVar10 = psVar10 + 0xd;
-    lVar14 = lVar14 + -1;
-  } while (lVar14 != 0);
-  pMVar16 = (MayhemInstance *)0x0;
-  pMVar7 = pMVar16;
+    psVar9 = psVar9 + 0xd;
+    lVar13 = lVar13 + -1;
+  } while (lVar13 != 0);
+  pMVar15 = (MayhemInstance *)0x0;
+  pMVar6 = pMVar15;
   if (s_numMayhemObjs != 0) {
     do {
-      uVar13 = (uint)pMVar7;
-      Mayhem_DestroyObj(s_mayhemObjs + (longlong)pMVar7);
-      uVar6 = 0;
-      if ((cm.mapEnts == (MapEnts *)0x0) || (uVar6 = (cm.mapEnts)->numMayhemScenes, uVar6 <= uVar13)
+      uVar12 = (uint)pMVar6;
+      Mayhem_DestroyObj(s_mayhemObjs + (longlong)pMVar6);
+      uVar5 = 0;
+      if ((cm.mapEnts == (MapEnts *)0x0) || (uVar5 = (cm.mapEnts)->numMayhemScenes, uVar5 <= uVar12)
          ) {
-        iVar5 = Mayhem_IsSpawnedInstanceActive(s_spawnedMayhems + (uVar13 - uVar6));
-        pMVar7 = pMVar16;
-        if (iVar5 != 0) {
-          pMVar7 = s_spawnedMayhems + (uVar13 - uVar6);
+        iVar4 = Mayhem_IsSpawnedInstanceActive(s_spawnedMayhems + (uVar12 - uVar5));
+        pMVar6 = pMVar15;
+        if (iVar4 != 0) {
+          pMVar6 = s_spawnedMayhems + (uVar12 - uVar5);
         }
-        SL_RemoveRefToString(pMVar7->scriptName);
-        pMVar7->scriptName = 0;
+        SL_RemoveRefToString(pMVar6->scriptName);
+        pMVar6->scriptName = 0;
       }
-      pMVar7 = (MayhemInstance *)(ulonglong)(uVar13 + 1);
-    } while (uVar13 + 1 < s_numMayhemObjs);
+      pMVar6 = (MayhemInstance *)(ulonglong)(uVar12 + 1);
+    } while (uVar12 + 1 < s_numMayhemObjs);
   }
   s_curFreeMayhemDObjID = 0x802;
   s_numMayhemObjs = 0;
   s_isInitialized = 0;
   Mayhem_Init();
-  lVar14 = 0x10;
-  pfVar11 = &s_spawnedMayhems[0].oldTime;
-  pfVar15 = local_360;
-  while (fVar4 = pfVar15[2], fVar4 == 0.0) {
+  lVar13 = 0x10;
+  pfVar10 = &s_spawnedMayhems[0].oldTime;
+  pfVar14 = local_360;
+  while (fVar3 = pfVar14[2], fVar3 == 0.0) {
 LAB_1418d7740:
-    pfVar15 = pfVar15 + 0xd;
-    pfVar11 = pfVar11 + 0x14;
-    lVar14 = lVar14 + -1;
-    if (lVar14 == 0) {
+    pfVar14 = pfVar14 + 0xd;
+    pfVar10 = pfVar10 + 0x14;
+    lVar13 = lVar13 + -1;
+    if (lVar13 == 0) {
       return;
     }
   }
   if ((cm.mapEnts)->numMayhemScenes != 0) {
-    psVar10 = &(cm.mapEnts)->mayhemScenes->scriptName;
-    pMVar7 = pMVar16;
+    psVar9 = &(cm.mapEnts)->mayhemScenes->scriptName;
+    pMVar6 = pMVar15;
     do {
-      if ((float)*psVar10 == fVar4) {
-        pMVar7 = (cm.mapEnts)->mayhemScenes + (longlong)pMVar7;
+      if ((float)*psVar9 == fVar3) {
+        pMVar6 = (cm.mapEnts)->mayhemScenes + (longlong)pMVar6;
         goto LAB_1418d761b;
       }
-      uVar6 = (int)pMVar7 + 1;
-      pMVar7 = (MayhemInstance *)(ulonglong)uVar6;
-      psVar10 = psVar10 + 0x14;
-    } while (uVar6 < (cm.mapEnts)->numMayhemScenes);
+      uVar5 = (int)pMVar6 + 1;
+      pMVar6 = (MayhemInstance *)(ulonglong)uVar5;
+      psVar9 = psVar9 + 0x14;
+    } while (uVar5 < (cm.mapEnts)->numMayhemScenes);
   }
-  psVar10 = &s_spawnedMayhems[0].scriptName;
-  pMVar7 = pMVar16;
+  psVar9 = &s_spawnedMayhems[0].scriptName;
+  pMVar6 = pMVar15;
 LAB_1418d7580:
-  if ((float)*psVar10 != fVar4) goto code_r0x0001418d7588;
-  pMVar7 = s_spawnedMayhems + (longlong)pMVar7;
+  if ((float)*psVar9 != fVar3) goto code_r0x0001418d7588;
+  pMVar6 = s_spawnedMayhems + (longlong)pMVar6;
 LAB_1418d761b:
-  if (pMVar7 == (MayhemInstance *)0x0) {
+  if (pMVar6 == (MayhemInstance *)0x0) {
 LAB_1418d7593:
-    pMVar12 = s_spawnedMayhems;
-    pMVar7 = pMVar16;
+    pMVar11 = s_spawnedMayhems;
+    pMVar6 = pMVar15;
     do {
-      if ((pMVar12 < s_spawnedMayhems) || ((MayhemInstance *)0x14ffe5050 < pMVar12)) {
+      if ((pMVar11 < s_spawnedMayhems) || ((MayhemInstance *)0x14ffe5050 < pMVar11)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x6e,
                            ASSERT_TYPE_ASSERT,
                            "(&s_spawnedMayhems[0]) <= (mayhem) && (mayhem) <= (&s_spawnedMayhems[( sizeof( *array_counter( s_spawnedMayhems ) ) + 0 ) - 1])"
                            ,"%s\n\t0x%p not in [0x%p, 0x%p]");
       }
-      if (pMVar12->scriptName == 0) {
-        pMVar12 = s_spawnedMayhems + (longlong)pMVar7;
-        if (pMVar12 != (MayhemInstance *)0x0) {
-          SL_AddRefToString((scr_string_t)fVar4);
-          fVar1 = pfVar15[-2];
-          fVar2 = pfVar15[1];
-          s_spawnedMayhems[(longlong)pMVar7].scriptName = (scr_string_t)fVar4;
-          s_spawnedMayhems[(longlong)pMVar7].curTime = 0.0;
-          s_spawnedMayhems[(longlong)pMVar7].oldTime = 0.0;
-          s_spawnedMayhems[(longlong)pMVar7].initialFlags = 2;
-          s_spawnedMayhems[(longlong)pMVar7].flags = 0;
-          s_spawnedMayhems[(longlong)pMVar7].linkTo = (ClientEntityLinkToDef *)0x0;
-          s_spawnedMayhems[(longlong)pMVar7].initialPose.origin.v[0] = fVar1;
-          s_spawnedMayhems[(longlong)pMVar7].initialPose.origin.v[1] = pfVar15[-1];
-          s_spawnedMayhems[(longlong)pMVar7].initialPose.origin.v[2] = *pfVar15;
-          (pMVar12->initialPose).quat.v[0] = pfVar15[-6];
-          s_spawnedMayhems[(longlong)pMVar7].initialPose.quat.v[1] = pfVar15[-5];
-          s_spawnedMayhems[(longlong)pMVar7].initialPose.quat.v[2] = pfVar15[-4];
-          s_spawnedMayhems[(longlong)pMVar7].initialPose.quat.v[3] = pfVar15[-3];
-          pcVar8 = SL_ConvertToString((scr_string_t)fVar2);
-          XVar9 = DB_FindXAssetHeader(ASSET_TYPE_MAYHEM,pcVar8,1);
-          if (XVar9.physicsLibrary == (PhysicsLibrary *)0x0) {
+      if (pMVar11->scriptName == 0) {
+        pMVar11 = s_spawnedMayhems + (longlong)pMVar6;
+        if (pMVar11 != (MayhemInstance *)0x0) {
+          SL_AddRefToString((scr_string_t)fVar3);
+          fVar1 = pfVar14[-2];
+          stringValue = pfVar14[1];
+          s_spawnedMayhems[(longlong)pMVar6].scriptName = (scr_string_t)fVar3;
+          s_spawnedMayhems[(longlong)pMVar6].curTime = 0.0;
+          s_spawnedMayhems[(longlong)pMVar6].oldTime = 0.0;
+          s_spawnedMayhems[(longlong)pMVar6].initialFlags = 2;
+          s_spawnedMayhems[(longlong)pMVar6].flags = 0;
+          s_spawnedMayhems[(longlong)pMVar6].linkTo = (ClientEntityLinkToDef *)0x0;
+          s_spawnedMayhems[(longlong)pMVar6].initialPose.origin.v[0] = fVar1;
+          s_spawnedMayhems[(longlong)pMVar6].initialPose.origin.v[1] = pfVar14[-1];
+          s_spawnedMayhems[(longlong)pMVar6].initialPose.origin.v[2] = *pfVar14;
+          (pMVar11->initialPose).quat.v[0] = pfVar14[-6];
+          s_spawnedMayhems[(longlong)pMVar6].initialPose.quat.v[1] = pfVar14[-5];
+          s_spawnedMayhems[(longlong)pMVar6].initialPose.quat.v[2] = pfVar14[-4];
+          s_spawnedMayhems[(longlong)pMVar6].initialPose.quat.v[3] = pfVar14[-3];
+          pcVar7 = SL_ConvertToString((scr_string_t)stringValue);
+          XVar8 = DB_FindXAssetHeader(ASSET_TYPE_MAYHEM,pcVar7,1);
+          if (XVar8.physicsLibrary == (PhysicsLibrary *)0x0) {
             Com_PrintError(0x13,"Failed to find mayhem asset \'%s\'\n");
           }
-          s_spawnedMayhems[(longlong)pMVar7].mayhem = (MayhemData *)XVar9;
-          Mayhem_InitEntity(pMVar12,1,LOCAL_CLIENT_0);
+          s_spawnedMayhems[(longlong)pMVar6].mayhem = (MayhemData *)XVar8;
+          Mayhem_InitEntity(pMVar11,1,LOCAL_CLIENT_0);
           goto LAB_1418d770c;
         }
         break;
       }
-      uVar6 = (int)pMVar7 + 1;
-      pMVar7 = (MayhemInstance *)(ulonglong)uVar6;
-      pMVar12 = pMVar12 + 1;
-    } while (uVar6 < 0x10);
-    SL_ConvertToString((scr_string_t)fVar4);
+      uVar5 = (int)pMVar6 + 1;
+      pMVar6 = (MayhemInstance *)(ulonglong)uVar5;
+      pMVar11 = pMVar11 + 1;
+    } while (uVar5 < 0x10);
+    SL_ConvertToString((scr_string_t)fVar3);
     Com_PrintError(0x13,
                    "Could not find empty slot to spawn Mayhem Entity (name = %s).  Slot count = %zu.\n"
                   );
   }
   else {
-    SL_ConvertToString((scr_string_t)fVar4);
+    SL_ConvertToString((scr_string_t)fVar3);
     Com_PrintError(0x13,"Attempting to spawn a Mayhem entity that already exists (name = %s).\n");
   }
 LAB_1418d770c:
-  pfVar11[-1] = pfVar15[3];
-  *pfVar11 = pfVar15[4];
-  pfVar11[1] = pfVar15[5];
-  pfVar11[2] = pfVar15[6];
+  pfVar10[-1] = pfVar14[3];
+  *pfVar10 = pfVar14[4];
+  pfVar10[1] = pfVar14[5];
+  pfVar10[2] = pfVar14[6];
   goto LAB_1418d7740;
 code_r0x0001418d7588:
-  uVar6 = (int)pMVar7 + 1;
-  pMVar7 = (MayhemInstance *)(ulonglong)uVar6;
-  psVar10 = psVar10 + 0x14;
-  if (0xf < uVar6) goto LAB_1418d7593;
+  uVar5 = (int)pMVar6 + 1;
+  pMVar6 = (MayhemInstance *)(ulonglong)uVar5;
+  psVar9 = psVar9 + 0x14;
+  if (0xf < uVar5) goto LAB_1418d7593;
   goto LAB_1418d7580;
 }
 
@@ -1306,18 +1311,18 @@ code_r0x0001418d7588:
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Mayhem_TransientsLoaded(int param_1)
+void __cdecl Mayhem_TransientsLoaded(int zoneIdx)
 
 {
   uint uVar1;
   int iVar2;
   uint uVar3;
-  MayhemInstance *pMVar4;
-  MapEnts *pMVar5;
-  LocalClientNum_t LVar6;
-  MayhemObj *pMVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  MayhemInstance *mayhemInst;
+  MapEnts *pMVar4;
+  LocalClientNum_t localClientNum;
+  MayhemObj *curMayhemObj;
+  uint uVar5;
+  ulonglong uVar6;
   
   if (s_isInitialized != 0) {
     if (2 < cl_maxLocalClients) {
@@ -1326,41 +1331,42 @@ void __cdecl Mayhem_TransientsLoaded(int param_1)
                          ASSERT_TYPE_ASSERT,
                          "((cl_maxLocalClients) <= MAYHEM_MAX_NUM_SUPPORTED_CLIENTS)","%s");
     }
-    LVar6 = LOCAL_CLIENT_0;
-    pMVar5 = cm.mapEnts;
+    localClientNum = LOCAL_CLIENT_0;
+    pMVar4 = cm.mapEnts;
     if (0 < cl_maxLocalClients) {
       do {
         uVar1 = Mayhem_GetMapEntityCount();
-        uVar9 = 0;
+        uVar6 = 0;
         if (uVar1 != 0) {
-          pMVar7 = s_mayhemObjs;
+          curMayhemObj = s_mayhemObjs;
           do {
-            uVar8 = (uint)uVar9;
-            if (pMVar5 == (MapEnts *)0x0) {
+            uVar5 = (uint)uVar6;
+            if (pMVar4 == (MapEnts *)0x0) {
               uVar3 = 0;
 LAB_1418d9290:
-              iVar2 = Mayhem_IsSpawnedInstanceActive(s_spawnedMayhems + (uVar8 - uVar3));
-              pMVar4 = (MayhemInstance *)0x0;
-              pMVar5 = cm.mapEnts;
+              iVar2 = Mayhem_IsSpawnedInstanceActive(s_spawnedMayhems + (uVar5 - uVar3));
+              mayhemInst = (MayhemInstance *)0x0;
+              pMVar4 = cm.mapEnts;
               if (iVar2 != 0) {
-                pMVar4 = s_spawnedMayhems + (uVar8 - uVar3);
+                mayhemInst = s_spawnedMayhems + (uVar5 - uVar3);
               }
             }
             else {
-              uVar3 = pMVar5->numMayhemScenes;
-              if (uVar3 <= uVar8) goto LAB_1418d9290;
-              pMVar4 = pMVar5->mayhemScenes + uVar9;
+              uVar3 = pMVar4->numMayhemScenes;
+              if (uVar3 <= uVar5) goto LAB_1418d9290;
+              mayhemInst = pMVar4->mayhemScenes + uVar6;
             }
-            if (((uint)pMVar4->transientIndexStored == param_1) && (pMVar7->numSubObjects == 0)) {
-              Mayhem_RefreshEntity(pMVar4,pMVar7,LVar6);
-              pMVar5 = cm.mapEnts;
+            if (((uint)mayhemInst->transientIndexStored == zoneIdx) &&
+               (curMayhemObj->numSubObjects == 0)) {
+              Mayhem_RefreshEntity(mayhemInst,curMayhemObj,localClientNum);
+              pMVar4 = cm.mapEnts;
             }
-            uVar9 = (ulonglong)(uVar8 + 1);
-            pMVar7 = pMVar7 + 1;
-          } while (uVar8 + 1 < uVar1);
+            uVar6 = (ulonglong)(uVar5 + 1);
+            curMayhemObj = curMayhemObj + 1;
+          } while (uVar5 + 1 < uVar1);
         }
-        LVar6 = LVar6 + LOCAL_CLIENT_1;
-      } while ((int)LVar6 < cl_maxLocalClients);
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
+      } while ((int)localClientNum < cl_maxLocalClients);
     }
   }
   return;
@@ -1390,7 +1396,7 @@ LAB_1418d9290:
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Mayhem_TransientsUnloading(int param_1)
+void __cdecl Mayhem_TransientsUnloading(int zoneIdx)
 
 {
   uint uVar1;
@@ -1433,7 +1439,7 @@ LAB_1418d9449:
               if (uVar3 <= uVar5) goto LAB_1418d9449;
               pMVar4 = pMVar7->mayhemScenes + uVar6;
             }
-            if ((uint)pMVar4->transientIndexStored == param_1) {
+            if ((uint)pMVar4->transientIndexStored == zoneIdx) {
               Mayhem_DestroyObj(s_mayhemObjs + uVar6);
               pMVar7 = cm.mapEnts;
             }
@@ -1473,14 +1479,15 @@ LAB_1418d9449:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
 void __cdecl
-Mayhem_UpdateFromLink(LocalClientNum_t param_1,MayhemInstance *param_2,cpose_t *param_3)
+Mayhem_UpdateFromLink
+          (LocalClientNum_t localClientNum,MayhemInstance *mayhemInst,cpose_t *mayhemPose)
 
 {
-  cpose_t *pcVar1;
+  cpose_t *pose;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  longlong lVar4;
-  vec3_t *pvVar5;
+  longlong lVar3;
+  vec3_t *pvVar4;
   undefined1 auStackY_158 [32];
   vec3_t local_118;
   undefined8 local_108;
@@ -1492,17 +1499,17 @@ Mayhem_UpdateFromLink(LocalClientNum_t param_1,MayhemInstance *param_2,cpose_t *
   
   local_108 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_2 == (MayhemInstance *)0x0) {
+  if (mayhemInst == (MayhemInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x2f7,
                        ASSERT_TYPE_ASSERT,"(mayhemInst)","%s");
   }
-  if (param_2->linkTo == (ClientEntityLinkToDef *)0x0) {
+  if (mayhemInst->linkTo == (ClientEntityLinkToDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x2f8,
                        ASSERT_TYPE_ASSERT,"(mayhemInst->linkTo)","%s");
   }
-  if (0xff < (uint)param_2->linkTo->anchorIndex) {
+  if (0xff < (uint)mayhemInst->linkTo->anchorIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x2f9,
                        ASSERT_TYPE_ASSERT,
@@ -1510,14 +1517,14 @@ Mayhem_UpdateFromLink(LocalClientNum_t param_1,MayhemInstance *param_2,cpose_t *
                        "mayhemInst->linkTo->anchorIndex doesn\'t index CLIENTENT_MAX_ANCHORS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3 == (cpose_t *)0x0) {
+  if (mayhemPose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x2fa,
                        ASSERT_TYPE_ASSERT,"(mayhemPose)","%s");
   }
-  uVar3 = param_2->linkTo->anchorIndex;
-  uVar2 = CM_ClientAnchorCount();
-  if (uVar2 <= uVar3) {
+  uVar2 = mayhemInst->linkTo->anchorIndex;
+  uVar1 = CM_ClientAnchorCount();
+  if (uVar1 <= uVar2) {
     CM_ClientAnchorCount();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x2e8,
@@ -1525,8 +1532,8 @@ Mayhem_UpdateFromLink(LocalClientNum_t param_1,MayhemInstance *param_2,cpose_t *
                        "(unsigned)( anchorIndex ) < (unsigned)( CM_ClientAnchorCount() )",
                        "anchorIndex doesn\'t index CM_ClientAnchorCount()\n\t%i not in [0, %i)");
   }
-  uVar3 = CM_GetAnchorEntNum(uVar3);
-  if (0x7ff < uVar3) {
+  uVar2 = CM_GetAnchorEntNum(uVar2);
+  if (0x7ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x2ec,
                        ASSERT_TYPE_ASSERT,"( 0 ) <= ( entIndex ) && ( entIndex ) <= ( ( 2048 )-1 )",
@@ -1539,39 +1546,39 @@ Mayhem_UpdateFromLink(LocalClientNum_t param_1,MayhemInstance *param_2,cpose_t *
                        "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                       );
   }
-  if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+  if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                        ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated entity system for localClientNum %d\n");
   }
-  if (0x7ff < uVar3) {
+  if (0x7ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )"
                        ,"entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = &CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[(int)uVar3].pose;
-  if ((pcVar1 != (cpose_t *)0x0) && ((*(byte *)&pcVar1[2].angles & 1) != 0)) {
-    CG_GetPoseOrigin(pcVar1,&local_118);
-    AnglesAndOriginToMatrix43(&pcVar1->angles,&local_118,&local_c0);
+  pose = &CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[(int)uVar2].pose;
+  if ((pose != (cpose_t *)0x0) && ((*(byte *)&pose[2].angles & 1) != 0)) {
+    CG_GetPoseOrigin(pose,&local_118);
+    AnglesAndOriginToMatrix43(&pose->angles,&local_118,&local_c0);
     AnglesAndOriginToMatrix43
-              (&param_2->linkTo->angleOffset,&param_2->linkTo->originOffset,&local_90);
+              (&mayhemInst->linkTo->angleOffset,&mayhemInst->linkTo->originOffset,&local_90);
     MatrixMultiply43(&local_90,&local_c0,&local_f0);
     Axis43ToQuat(&local_f0,&local_100);
-    CG_GetPoseOrigin(param_3,&local_118);
-    UnitQuatToAngles(&local_100,&param_3->angles);
-    pvVar5 = &local_118;
-    for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
-      *(undefined1 *)pvVar5 = 0;
-      pvVar5 = (vec3_t *)((longlong)pvVar5 + 1);
+    CG_GetPoseOrigin(mayhemPose,&local_118);
+    UnitQuatToAngles(&local_100,&mayhemPose->angles);
+    pvVar4 = &local_118;
+    for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+      *(undefined1 *)pvVar4 = 0;
+      pvVar4 = (vec3_t *)((longlong)pvVar4 + 1);
     }
   }
   return;
@@ -1580,7 +1587,7 @@ Mayhem_UpdateFromLink(LocalClientNum_t param_1,MayhemInstance *param_2,cpose_t *
 
 // 1418D3FB0  Copy_CPose  (cgame/cg_pose.h:766)
 
-void __cdecl Copy_CPose(cpose_t *param_1,cpose_t *param_2)
+void __cdecl Copy_CPose(cpose_t *out,cpose_t *in)
 
 {
   undefined8 uVar1;
@@ -1602,122 +1609,122 @@ void __cdecl Copy_CPose(cpose_t *param_1,cpose_t *param_2)
   cpose_t *pcVar17;
   _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var18;
   _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var19;
-  _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var20;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var21;
-  cpose_t *pcVar22;
-  cpose_t *pcVar23;
-  vec3_t *pvVar24;
-  longlong lVar25;
+  _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *functionPointer;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *functionPointer_00;
+  cpose_t *pcVar20;
+  cpose_t *pcVar21;
+  vec3_t *pvVar22;
+  longlong lVar23;
   vec3_t local_30 [2];
   
-  p_Var18 = ObfuscateSetFunctionPointer_origin((param_1->origin).Set_origin,param_1);
-  p_Var19 = ObfuscateGetFunctionPointer_origin((param_1->origin).Get_origin,param_1);
-  p_Var20 = ObfuscateSetFunctionPointer_prevOrigin((param_1->prevOrigin).Set_prevOrigin,param_1);
-  p_Var21 = ObfuscateGetFunctionPointer_prevOrigin((param_1->prevOrigin).Get_prevOrigin,param_1);
-  lVar25 = 2;
-  pcVar16 = param_2;
-  pcVar17 = param_1;
+  p_Var18 = ObfuscateSetFunctionPointer_origin((out->origin).Set_origin,out);
+  p_Var19 = ObfuscateGetFunctionPointer_origin((out->origin).Get_origin,out);
+  functionPointer = ObfuscateSetFunctionPointer_prevOrigin((out->prevOrigin).Set_prevOrigin,out);
+  functionPointer_00 = ObfuscateGetFunctionPointer_prevOrigin((out->prevOrigin).Get_prevOrigin,out);
+  lVar23 = 2;
+  pcVar16 = in;
+  pcVar17 = out;
   do {
-    pcVar23 = pcVar17;
-    pcVar22 = pcVar16;
-    uVar3 = pcVar22->cullIn;
-    uVar4 = pcVar22->isPosePrecise;
-    uVar5 = pcVar22->entOriginSet;
-    lVar6 = pcVar22->mdaoCullIn;
-    uVar7 = pcVar22->ragdollFlags;
-    uVar8 = pcVar22->isEntityPose;
-    uVar9 = pcVar22->hasStaleEntityPose;
-    uVar10 = pcVar22->mayhemInstanceId;
-    bVar11 = pcVar22->isMayhem;
-    bVar12 = pcVar22->reusePreviousSkelPose;
-    uVar13 = *(undefined2 *)&pcVar22->field_0xe;
-    pcVar23->eType = pcVar22->eType;
-    pcVar23->cullIn = uVar3;
-    pcVar23->isPosePrecise = uVar4;
-    pcVar23->entOriginSet = uVar5;
-    pcVar23->mdaoCullIn = lVar6;
-    pcVar23->ragdollFlags = uVar7;
-    pcVar23->isEntityPose = uVar8;
-    pcVar23->hasStaleEntityPose = uVar9;
-    pcVar23->mayhemInstanceId = uVar10;
-    pcVar23->isMayhem = bVar11;
-    pcVar23->reusePreviousSkelPose = bVar12;
-    *(undefined2 *)&pcVar23->field_0xe = uVar13;
-    iVar14 = pcVar22->killcamRagdollHandle;
-    uVar1 = *(undefined8 *)&pcVar22->physicsId;
-    pcVar23->ragdollHandle = pcVar22->ragdollHandle;
-    pcVar23->killcamRagdollHandle = iVar14;
-    *(undefined8 *)&pcVar23->physicsId = uVar1;
-    p_Var2 = (pcVar22->origin).Set_origin;
-    *(undefined8 *)((longlong)&pcVar23->actualOrigin + 4) =
-         *(undefined8 *)((longlong)&pcVar22->actualOrigin + 4);
-    (pcVar23->origin).Set_origin = p_Var2;
-    uVar1 = *(undefined8 *)&(pcVar22->origin).origin;
-    (pcVar23->origin).Get_origin = (pcVar22->origin).Get_origin;
-    *(undefined8 *)&(pcVar23->origin).origin = uVar1;
-    uVar1 = *(undefined8 *)&pcVar22->angles;
-    *(undefined8 *)((longlong)&(pcVar23->origin).origin + 8) =
-         *(undefined8 *)((longlong)&(pcVar22->origin).origin + 8);
-    *(undefined8 *)&pcVar23->angles = uVar1;
-    p_Var2 = (pcVar22->prevOrigin).Set_prevOrigin;
-    *(undefined8 *)((longlong)&pcVar23->angles + 8) =
-         *(undefined8 *)((longlong)&pcVar22->angles + 8);
-    (pcVar23->prevOrigin).Set_prevOrigin = p_Var2;
-    uVar1 = *(undefined8 *)&(pcVar22->prevOrigin).prevOrigin;
-    (pcVar23->prevOrigin).Get_prevOrigin = (pcVar22->prevOrigin).Get_prevOrigin;
-    *(undefined8 *)&(pcVar23->prevOrigin).prevOrigin = uVar1;
-    pcVar17 = (cpose_t *)((pcVar23->prevAngles).v + 2);
-    uVar1 = *(undefined8 *)&pcVar22->prevAngles;
-    *(undefined8 *)((longlong)&(pcVar23->prevOrigin).prevOrigin + 8) =
-         *(undefined8 *)((longlong)&(pcVar22->prevOrigin).prevOrigin + 8);
-    *(undefined8 *)&pcVar23->prevAngles = uVar1;
-    pcVar16 = (cpose_t *)((pcVar22->prevAngles).v + 2);
-    lVar25 = lVar25 + -1;
-  } while (lVar25 != 0);
+    pcVar21 = pcVar17;
+    pcVar20 = pcVar16;
+    uVar3 = pcVar20->cullIn;
+    uVar4 = pcVar20->isPosePrecise;
+    uVar5 = pcVar20->entOriginSet;
+    lVar6 = pcVar20->mdaoCullIn;
+    uVar7 = pcVar20->ragdollFlags;
+    uVar8 = pcVar20->isEntityPose;
+    uVar9 = pcVar20->hasStaleEntityPose;
+    uVar10 = pcVar20->mayhemInstanceId;
+    bVar11 = pcVar20->isMayhem;
+    bVar12 = pcVar20->reusePreviousSkelPose;
+    uVar13 = *(undefined2 *)&pcVar20->field_0xe;
+    pcVar21->eType = pcVar20->eType;
+    pcVar21->cullIn = uVar3;
+    pcVar21->isPosePrecise = uVar4;
+    pcVar21->entOriginSet = uVar5;
+    pcVar21->mdaoCullIn = lVar6;
+    pcVar21->ragdollFlags = uVar7;
+    pcVar21->isEntityPose = uVar8;
+    pcVar21->hasStaleEntityPose = uVar9;
+    pcVar21->mayhemInstanceId = uVar10;
+    pcVar21->isMayhem = bVar11;
+    pcVar21->reusePreviousSkelPose = bVar12;
+    *(undefined2 *)&pcVar21->field_0xe = uVar13;
+    iVar14 = pcVar20->killcamRagdollHandle;
+    uVar1 = *(undefined8 *)&pcVar20->physicsId;
+    pcVar21->ragdollHandle = pcVar20->ragdollHandle;
+    pcVar21->killcamRagdollHandle = iVar14;
+    *(undefined8 *)&pcVar21->physicsId = uVar1;
+    p_Var2 = (pcVar20->origin).Set_origin;
+    *(undefined8 *)((longlong)&pcVar21->actualOrigin + 4) =
+         *(undefined8 *)((longlong)&pcVar20->actualOrigin + 4);
+    (pcVar21->origin).Set_origin = p_Var2;
+    uVar1 = *(undefined8 *)&(pcVar20->origin).origin;
+    (pcVar21->origin).Get_origin = (pcVar20->origin).Get_origin;
+    *(undefined8 *)&(pcVar21->origin).origin = uVar1;
+    uVar1 = *(undefined8 *)&pcVar20->angles;
+    *(undefined8 *)((longlong)&(pcVar21->origin).origin + 8) =
+         *(undefined8 *)((longlong)&(pcVar20->origin).origin + 8);
+    *(undefined8 *)&pcVar21->angles = uVar1;
+    p_Var2 = (pcVar20->prevOrigin).Set_prevOrigin;
+    *(undefined8 *)((longlong)&pcVar21->angles + 8) =
+         *(undefined8 *)((longlong)&pcVar20->angles + 8);
+    (pcVar21->prevOrigin).Set_prevOrigin = p_Var2;
+    uVar1 = *(undefined8 *)&(pcVar20->prevOrigin).prevOrigin;
+    (pcVar21->prevOrigin).Get_prevOrigin = (pcVar20->prevOrigin).Get_prevOrigin;
+    *(undefined8 *)&(pcVar21->prevOrigin).prevOrigin = uVar1;
+    pcVar17 = (cpose_t *)((pcVar21->prevAngles).v + 2);
+    uVar1 = *(undefined8 *)&pcVar20->prevAngles;
+    *(undefined8 *)((longlong)&(pcVar21->prevOrigin).prevOrigin + 8) =
+         *(undefined8 *)((longlong)&(pcVar20->prevOrigin).prevOrigin + 8);
+    *(undefined8 *)&pcVar21->prevAngles = uVar1;
+    pcVar16 = (cpose_t *)((pcVar20->prevAngles).v + 2);
+    lVar23 = lVar23 + -1;
+  } while (lVar23 != 0);
   uVar3 = pcVar16->cullIn;
   uVar4 = pcVar16->isPosePrecise;
   uVar5 = pcVar16->entOriginSet;
   lVar6 = pcVar16->mdaoCullIn;
-  iVar14 = (pcVar22->skinCacheEntry).skinnedCachedOffset;
-  uVar15 = (pcVar22->skinCacheEntry).numSkinnedVerts;
+  iVar14 = (pcVar20->skinCacheEntry).skinnedCachedOffset;
+  uVar15 = (pcVar20->skinCacheEntry).numSkinnedVerts;
   pcVar17->eType = pcVar16->eType;
   pcVar17->cullIn = uVar3;
   pcVar17->isPosePrecise = uVar4;
   pcVar17->entOriginSet = uVar5;
   pcVar17->mdaoCullIn = lVar6;
-  (pcVar23->skinCacheEntry).skinnedCachedOffset = iVar14;
-  (pcVar23->skinCacheEntry).numSkinnedVerts = uVar15;
-  iVar14 = (pcVar22->skinCacheEntry).subdivCacheOffset;
-  uVar1 = *(undefined8 *)&(pcVar22->skinCacheEntry).subdivCacheFrameCount;
-  (pcVar23->skinCacheEntry).subdivCacheSize = (pcVar22->skinCacheEntry).subdivCacheSize;
-  (pcVar23->skinCacheEntry).subdivCacheOffset = iVar14;
-  *(undefined8 *)&(pcVar23->skinCacheEntry).subdivCacheFrameCount = uVar1;
-  (param_1->origin).Set_origin = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0;
-  (param_1->origin).Get_origin = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0;
-  (param_1->prevOrigin).Set_prevOrigin = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0;
-  (param_1->prevOrigin).Get_prevOrigin = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0;
-  p_Var18 = ObfuscateSetFunctionPointer_origin(p_Var18,param_1);
-  (param_1->origin).Set_origin = p_Var18;
-  p_Var19 = ObfuscateGetFunctionPointer_origin(p_Var19,param_1);
-  (param_1->origin).Get_origin = p_Var19;
-  p_Var18 = ObfuscateSetFunctionPointer_prevOrigin(p_Var20,param_1);
-  (param_1->prevOrigin).Set_prevOrigin = p_Var18;
-  p_Var19 = ObfuscateGetFunctionPointer_prevOrigin(p_Var21,param_1);
-  (param_1->prevOrigin).Get_prevOrigin = p_Var19;
-  CG_GetPoseOrigin(param_2,local_30);
-  CG_SetPoseOrigin(param_1,local_30);
-  if ((param_2->prevOrigin).Get_prevOrigin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+  (pcVar21->skinCacheEntry).skinnedCachedOffset = iVar14;
+  (pcVar21->skinCacheEntry).numSkinnedVerts = uVar15;
+  iVar14 = (pcVar20->skinCacheEntry).subdivCacheOffset;
+  uVar1 = *(undefined8 *)&(pcVar20->skinCacheEntry).subdivCacheFrameCount;
+  (pcVar21->skinCacheEntry).subdivCacheSize = (pcVar20->skinCacheEntry).subdivCacheSize;
+  (pcVar21->skinCacheEntry).subdivCacheOffset = iVar14;
+  *(undefined8 *)&(pcVar21->skinCacheEntry).subdivCacheFrameCount = uVar1;
+  (out->origin).Set_origin = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0;
+  (out->origin).Get_origin = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0;
+  (out->prevOrigin).Set_prevOrigin = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0;
+  (out->prevOrigin).Get_prevOrigin = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0;
+  p_Var18 = ObfuscateSetFunctionPointer_origin(p_Var18,out);
+  (out->origin).Set_origin = p_Var18;
+  p_Var19 = ObfuscateGetFunctionPointer_origin(p_Var19,out);
+  (out->origin).Get_origin = p_Var19;
+  p_Var18 = ObfuscateSetFunctionPointer_prevOrigin(functionPointer,out);
+  (out->prevOrigin).Set_prevOrigin = p_Var18;
+  p_Var19 = ObfuscateGetFunctionPointer_prevOrigin(functionPointer_00,out);
+  (out->prevOrigin).Get_prevOrigin = p_Var19;
+  CG_GetPoseOrigin(in,local_30);
+  CG_SetPoseOrigin(out,local_30);
+  if ((in->prevOrigin).Get_prevOrigin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x238,
                        ASSERT_TYPE_ASSERT,"(pose->prevOrigin.Get_prevOrigin)","%s");
   }
-  p_Var19 = ObfuscateGetFunctionPointer_prevOrigin((param_2->prevOrigin).Get_prevOrigin,param_2);
-  (*p_Var19)(&(param_2->prevOrigin).prevOrigin,local_30);
-  CG_SetPrevPoseOrigin(param_1,local_30);
-  pvVar24 = local_30;
-  for (lVar25 = 0xc; lVar25 != 0; lVar25 = lVar25 + -1) {
-    *(undefined1 *)pvVar24 = 0;
-    pvVar24 = (vec3_t *)((longlong)pvVar24 + 1);
+  p_Var19 = ObfuscateGetFunctionPointer_prevOrigin((in->prevOrigin).Get_prevOrigin,in);
+  (*p_Var19)(&(in->prevOrigin).prevOrigin,local_30);
+  CG_SetPrevPoseOrigin(out,local_30);
+  pvVar22 = local_30;
+  for (lVar23 = 0xc; lVar23 != 0; lVar23 = lVar23 + -1) {
+    *(undefined1 *)pvVar22 = 0;
+    pvVar22 = (vec3_t *)((longlong)pvVar22 + 1);
   }
   return;
 }
@@ -1740,7 +1747,7 @@ void __cdecl Copy_CPose(cpose_t *param_1,cpose_t *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-uint __cdecl Mayhem_GetDObjBasePartOffset(DObj *param_1,MayhemObj *param_2)
+uint __cdecl Mayhem_GetDObjBasePartOffset(DObj *dobj,MayhemObj *mayhemObj)
 
 {
   uint uVar1;
@@ -1748,12 +1755,12 @@ uint __cdecl Mayhem_GetDObjBasePartOffset(DObj *param_1,MayhemObj *param_2)
   uint uVar3;
   ulonglong uVar4;
   
-  uVar1 = param_2->numSubObjects;
+  uVar1 = mayhemObj->numSubObjects;
   uVar4 = 0;
   if (uVar1 != 0) {
-    ppDVar2 = param_2->dobj;
+    ppDVar2 = mayhemObj->dobj;
     do {
-      if (*ppDVar2 == param_1) break;
+      if (*ppDVar2 == dobj) break;
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
       ppDVar2 = ppDVar2 + 1;
@@ -1764,13 +1771,13 @@ uint __cdecl Mayhem_GetDObjBasePartOffset(DObj *param_1,MayhemObj *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x32c,
                        ASSERT_TYPE_ASSERT,"(dobjIdx < mayhemObj->numSubObjects)","%s");
   }
-  return param_2->partBaseOffset[uVar4];
+  return mayhemObj->partBaseOffset[uVar4];
 }
 
 
 // 1418D5040  Mayhem_ClearSoundEntries  (xanim/mayhem.cpp:820)
 
-void __cdecl Mayhem_ClearSoundEntries(uint param_1)
+void __cdecl Mayhem_ClearSoundEntries(uint mayhemEntId)
 
 {
   MayhemSoundInstance *pMVar1;
@@ -1779,52 +1786,52 @@ void __cdecl Mayhem_ClearSoundEntries(uint param_1)
   pMVar1 = s_mayhemSounds + 1;
   uVar2 = 0;
   do {
-    if (pMVar1[-1].mayhemEntId == param_1) {
+    if (pMVar1[-1].mayhemEntId == mayhemEntId) {
       pMVar1[-1].sndId = 0;
     }
-    if (pMVar1->mayhemEntId == param_1) {
+    if (pMVar1->mayhemEntId == mayhemEntId) {
       pMVar1->sndId = 0;
     }
-    if (pMVar1[1].mayhemEntId == param_1) {
+    if (pMVar1[1].mayhemEntId == mayhemEntId) {
       pMVar1[1].sndId = 0;
     }
-    if (pMVar1[2].mayhemEntId == param_1) {
+    if (pMVar1[2].mayhemEntId == mayhemEntId) {
       pMVar1[2].sndId = 0;
     }
-    if (pMVar1[3].mayhemEntId == param_1) {
+    if (pMVar1[3].mayhemEntId == mayhemEntId) {
       pMVar1[3].sndId = 0;
     }
-    if (pMVar1[4].mayhemEntId == param_1) {
+    if (pMVar1[4].mayhemEntId == mayhemEntId) {
       pMVar1[4].sndId = 0;
     }
-    if (pMVar1[5].mayhemEntId == param_1) {
+    if (pMVar1[5].mayhemEntId == mayhemEntId) {
       pMVar1[5].sndId = 0;
     }
-    if (pMVar1[6].mayhemEntId == param_1) {
+    if (pMVar1[6].mayhemEntId == mayhemEntId) {
       pMVar1[6].sndId = 0;
     }
-    if (pMVar1[7].mayhemEntId == param_1) {
+    if (pMVar1[7].mayhemEntId == mayhemEntId) {
       pMVar1[7].sndId = 0;
     }
-    if (pMVar1[8].mayhemEntId == param_1) {
+    if (pMVar1[8].mayhemEntId == mayhemEntId) {
       pMVar1[8].sndId = 0;
     }
-    if (pMVar1[9].mayhemEntId == param_1) {
+    if (pMVar1[9].mayhemEntId == mayhemEntId) {
       pMVar1[9].sndId = 0;
     }
-    if (pMVar1[10].mayhemEntId == param_1) {
+    if (pMVar1[10].mayhemEntId == mayhemEntId) {
       pMVar1[10].sndId = 0;
     }
-    if (pMVar1[0xb].mayhemEntId == param_1) {
+    if (pMVar1[0xb].mayhemEntId == mayhemEntId) {
       pMVar1[0xb].sndId = 0;
     }
-    if (pMVar1[0xc].mayhemEntId == param_1) {
+    if (pMVar1[0xc].mayhemEntId == mayhemEntId) {
       pMVar1[0xc].sndId = 0;
     }
-    if (pMVar1[0xd].mayhemEntId == param_1) {
+    if (pMVar1[0xd].mayhemEntId == mayhemEntId) {
       pMVar1[0xd].sndId = 0;
     }
-    if (pMVar1[0xe].mayhemEntId == param_1) {
+    if (pMVar1[0xe].mayhemEntId == mayhemEntId) {
       pMVar1[0xe].sndId = 0;
     }
     uVar2 = uVar2 + 0x10;
@@ -1836,7 +1843,7 @@ void __cdecl Mayhem_ClearSoundEntries(uint param_1)
 
 // 1418D6050  Mayhem_GetNextNotifyIndex  (xanim/mayhem.cpp:832)
 
-ushort __cdecl Mayhem_GetNextNotifyIndex(MayhemAnim *param_1,float param_2)
+ushort __cdecl Mayhem_GetNextNotifyIndex(MayhemAnim *anim,float time)
 
 {
   float fVar1;
@@ -1847,27 +1854,27 @@ ushort __cdecl Mayhem_GetNextNotifyIndex(MayhemAnim *param_1,float param_2)
   XAnimNotifyInfo *pXVar6;
   float fVar7;
   
-  if (param_1 == (MayhemAnim *)0x0) {
+  if (anim == (MayhemAnim *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x347,
                        ASSERT_TYPE_ASSERT,"(anim)","%s");
   }
-  if (param_2 < 0.0) {
+  if (time < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x349,
                        ASSERT_TYPE_ASSERT,"( ( !( time < 0.0f ) ) )","( time ) = %g");
   }
-  if (1.0 < param_2) {
+  if (1.0 < time) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x34a,
                        ASSERT_TYPE_ASSERT,"( ( time <= 1.0f ) )","( time ) = %g");
   }
-  pXVar6 = param_1->notify;
+  pXVar6 = anim->notify;
   pXVar2 = (XAnimNotifyInfo *)0x0;
   fVar7 = 2.0;
   if (pXVar6 != (XAnimNotifyInfo *)0x0) {
     pXVar5 = pXVar2;
-    if (param_1->notifyCount != 0) {
+    if (anim->notifyCount != 0) {
       do {
         fVar1 = pXVar6->time;
         if (fVar1 < 0.0) {
@@ -1875,23 +1882,23 @@ ushort __cdecl Mayhem_GetNextNotifyIndex(MayhemAnim *param_1,float param_2)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x354,
                              ASSERT_TYPE_ASSERT,"(testTime >= 0)","%s");
         }
-        if ((param_2 <= fVar1) && (fVar1 < fVar7)) {
+        if ((time <= fVar1) && (fVar1 < fVar7)) {
           pXVar2 = pXVar6;
           fVar7 = fVar1;
         }
         uVar4 = (int)pXVar5 + 1;
         pXVar6 = pXVar6 + 1;
         pXVar5 = (XAnimNotifyInfo *)(ulonglong)uVar4;
-      } while (uVar4 < param_1->notifyCount);
+      } while (uVar4 < anim->notifyCount);
       if (pXVar2 != (XAnimNotifyInfo *)0x0) {
-        if ((pXVar2 != param_1->notify) && (pXVar2->time <= pXVar2[-1].time)) {
+        if ((pXVar2 != anim->notify) && (pXVar2->time <= pXVar2[-1].time)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x361,
                              ASSERT_TYPE_ASSERT,
                              "(bestNotifyInfo == anim->notify || bestNotifyInfo->time > ( bestNotifyInfo - 1 )->time)"
                              ,"%s");
         }
-        lVar3 = (longlong)pXVar2 - (longlong)param_1->notify >> 3;
+        lVar3 = (longlong)pXVar2 - (longlong)anim->notify >> 3;
         if (lVar3 + 0x8000U < 0x10000) {
           return (ushort)lVar3;
         }
@@ -1928,7 +1935,8 @@ ushort __cdecl Mayhem_GetNextNotifyIndex(MayhemAnim *param_1,float param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Mayhem_AddClientNotify(scr_string_t param_1,uint param_2,float param_3,ushort param_4)
+void __cdecl
+Mayhem_AddClientNotify(scr_string_t notetrackName,uint subObjIndex,float frac,ushort notifyType)
 
 {
   longlong lVar1;
@@ -1958,12 +1966,12 @@ void __cdecl Mayhem_AddClientNotify(scr_string_t param_1,uint param_2,float para
     if (2 < lVar8) {
       pfVar7 = (float *)(&s_spawnedMayhems[0xf].field_0x1c + lVar8 * 0x20);
       do {
-        if (pfVar7[0x10] <= param_3) goto LAB_1418d48ec;
+        if (pfVar7[0x10] <= frac) goto LAB_1418d48ec;
         *(undefined8 *)(pfVar7 + 0x15) = *(undefined8 *)(pfVar7 + 0xd);
         *(undefined8 *)(pfVar7 + 0x17) = *(undefined8 *)(pfVar7 + 0xf);
         *(undefined8 *)(pfVar7 + 0x19) = *(undefined8 *)(pfVar7 + 0x11);
         *(undefined8 *)(pfVar7 + 0x1b) = *(undefined8 *)(pfVar7 + 0x13);
-        if (pfVar7[8] <= param_3) {
+        if (pfVar7[8] <= frac) {
           iVar9 = iVar9 + -1;
           goto LAB_1418d48ec;
         }
@@ -1971,7 +1979,7 @@ void __cdecl Mayhem_AddClientNotify(scr_string_t param_1,uint param_2,float para
         *(undefined8 *)(pfVar7 + 0xf) = *(undefined8 *)(pfVar7 + 7);
         *(undefined8 *)(pfVar7 + 0x11) = *(undefined8 *)(pfVar7 + 9);
         *(undefined8 *)(pfVar7 + 0x13) = *(undefined8 *)(pfVar7 + 0xb);
-        if (*pfVar7 <= param_3) {
+        if (*pfVar7 <= frac) {
           iVar9 = iVar9 + -2;
           goto LAB_1418d48ec;
         }
@@ -1979,7 +1987,7 @@ void __cdecl Mayhem_AddClientNotify(scr_string_t param_1,uint param_2,float para
         *(undefined8 *)(pfVar7 + 7) = *(undefined8 *)(pfVar7 + -1);
         *(undefined8 *)(pfVar7 + 9) = *(undefined8 *)(pfVar7 + 1);
         *(undefined8 *)(pfVar7 + 0xb) = *(undefined8 *)(pfVar7 + 3);
-        if (pfVar7[-8] <= param_3) {
+        if (pfVar7[-8] <= frac) {
           iVar9 = iVar9 + -3;
           goto LAB_1418d48ec;
         }
@@ -1995,7 +2003,7 @@ void __cdecl Mayhem_AddClientNotify(scr_string_t param_1,uint param_2,float para
     if (-1 < lVar8) {
       pMVar6 = s_notifyList + lVar8 + 1;
       do {
-        if (*(float *)((longlong)&pMVar6[-1]._padding_ + 4) <= param_3) break;
+        if (*(float *)((longlong)&pMVar6[-1]._padding_ + 4) <= frac) break;
         lVar1 = pMVar6[-1]._padding_;
         lVar2 = pMVar6[-1]._padding_;
         uVar3 = pMVar6[-1].subObjIdx;
@@ -2014,11 +2022,11 @@ void __cdecl Mayhem_AddClientNotify(scr_string_t param_1,uint param_2,float para
 LAB_1418d48ec:
   lVar8 = (longlong)iVar9;
   s_notifyListSize = s_notifyListSize + 1;
-  *(float *)((longlong)&s_notifyList[lVar8 + 1]._padding_ + 4) = param_3;
-  *(scr_string_t *)((longlong)&s_notifyList[lVar8 + 1]._padding_ + 4) = param_1;
-  *(ushort *)&s_notifyList[lVar8 + 1]._padding_ = param_4;
+  *(float *)((longlong)&s_notifyList[lVar8 + 1]._padding_ + 4) = frac;
+  *(scr_string_t *)((longlong)&s_notifyList[lVar8 + 1]._padding_ + 4) = notetrackName;
+  *(ushort *)&s_notifyList[lVar8 + 1]._padding_ = notifyType;
   *(undefined4 *)&s_notifyList[lVar8 + 1]._padding_ = 0;
-  s_notifyList[lVar8 + 1].subObjIdx = param_2;
+  s_notifyList[lVar8 + 1].subObjIdx = subObjIndex;
   return;
 }
 
@@ -2042,7 +2050,7 @@ LAB_1418d48ec:
 
 void __cdecl
 Mayhem_ProcessNotetracksForEnt
-          (MayhemInstance *param_1,DObj *param_2,uint param_3,MayhemObj *param_4)
+          (MayhemInstance *mayhemInst,DObj *obj,uint subObjIdx,MayhemObj *curObj)
 
 {
   MayhemData *pMVar1;
@@ -2059,54 +2067,54 @@ Mayhem_ProcessNotetracksForEnt
   undefined1 extraout_var_00 [60];
   float fVar13;
   undefined1 auVar14 [64];
-  float fVar15;
+  float time;
+  undefined1 auVar15 [64];
   undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
   undefined1 auVar11 [16];
   undefined1 extraout_var [60];
   
-  pMVar1 = param_1->mayhem;
-  uVar4 = Mayhem_GetDObjBasePartOffset(param_2,param_4);
+  pMVar1 = mayhemInst->mayhem;
+  uVar4 = Mayhem_GetDObjBasePartOffset(obj,curObj);
   uVar9 = 0;
-  if (param_2->numModels != '\0') {
-    auVar17 = ZEXT464(0x3f800000);
-    auVar16 = ZEXT1264(ZEXT812(0));
+  if (obj->numModels != '\0') {
+    auVar16 = ZEXT464(0x3f800000);
+    auVar15 = ZEXT1264(ZEXT812(0));
     do {
       uVar7 = pMVar1->objects[uVar9 + uVar4].animIndex;
       pMVar2 = pMVar1->anims;
       cVar5 = pMVar2[uVar7].isLooping;
       pMVar2 = pMVar2 + uVar7;
       fVar10 = pMVar2->frequency;
-      fVar13 = fVar10 * param_1->oldTime;
+      fVar13 = fVar10 * mayhemInst->oldTime;
       if ((bool)cVar5 == false) {
-        auVar14._0_4_ = I_fclamp(fVar13,auVar16._0_4_,auVar17._0_4_);
+        auVar14._0_4_ = I_fclamp(fVar13,auVar15._0_4_,auVar16._0_4_);
         auVar14._4_60_ = extraout_var_00;
         auVar11 = auVar14._0_16_;
         cVar5 = pMVar2->isLooping;
         fVar10 = pMVar2->frequency;
       }
       else {
-        auVar12._0_4_ = fmodf(fVar13,auVar17._0_4_);
+        auVar12._0_4_ = fmodf(fVar13,auVar16._0_4_);
         auVar12._4_60_ = extraout_var;
         auVar11 = auVar12._0_16_;
       }
       auVar14 = ZEXT1664(auVar11);
-      fVar10 = fVar10 * param_1->curTime;
+      fVar10 = fVar10 * mayhemInst->curTime;
       if (cVar5 == '\0') {
-        fVar10 = I_fclamp(fVar10,auVar16._0_4_,auVar17._0_4_);
+        fVar10 = I_fclamp(fVar10,auVar15._0_4_,auVar16._0_4_);
       }
       else {
-        fVar10 = fmodf(fVar10,auVar17._0_4_);
+        fVar10 = fmodf(fVar10,auVar16._0_4_);
       }
       fVar13 = auVar14._0_4_;
-      fVar15 = auVar16._0_4_;
-      if ((fVar13 < fVar15) || (auVar17._0_4_ < fVar13)) {
+      time = auVar15._0_4_;
+      if ((fVar13 < time) || (auVar16._0_4_ < fVar13)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x39b,
                            ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t0 ) && ( t0 ) <= ( 1.0f )",
                            "t0 not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
       }
-      if ((fVar10 < fVar15) || (auVar17._0_4_ < fVar10)) {
+      if ((fVar10 < time) || (auVar16._0_4_ < fVar10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x39c,
                            ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t1 ) && ( t1 ) <= ( 1.0f )",
@@ -2118,14 +2126,14 @@ LAB_1418d7eb1:
         uVar8 = (ulonglong)uVar3;
         fVar13 = pMVar2->notify[uVar8].time;
         pXVar6 = pMVar2->notify + uVar8;
-        if ((fVar13 != auVar17._0_4_) && ((auVar14._0_4_ <= fVar13 && (fVar13 <= fVar10)))) {
+        if ((fVar13 != auVar16._0_4_) && ((auVar14._0_4_ <= fVar13 && (fVar13 <= fVar10)))) {
           do {
             if (fVar13 < auVar14._0_4_) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x3c9,
                                  ASSERT_TYPE_ASSERT,"(t0 <= notifyInfo->time)","%s");
             }
-            Mayhem_AddClientNotify(pXVar6->name,param_3,auVar14._0_4_,0);
+            Mayhem_AddClientNotify(pXVar6->name,subObjIdx,auVar14._0_4_,0);
             uVar7 = (int)uVar8 + 1;
             uVar8 = (ulonglong)uVar7;
           } while ((uVar7 < pMVar2->notifyCount) &&
@@ -2138,18 +2146,18 @@ LAB_1418d7eb1:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x3a0,
                              ASSERT_TYPE_ASSERT,"(anim->isLooping)","%s");
         }
-        uVar3 = Mayhem_GetNextNotifyIndex(pMVar2,fVar15);
+        uVar3 = Mayhem_GetNextNotifyIndex(pMVar2,time);
         uVar8 = (ulonglong)uVar3;
         fVar13 = pMVar2->notify[uVar8].time;
         pXVar6 = pMVar2->notify + uVar8;
-        if ((fVar13 != auVar17._0_4_) && (fVar13 <= fVar10)) {
+        if ((fVar13 != auVar16._0_4_) && (fVar13 <= fVar10)) {
           do {
             if (auVar14._0_4_ <= fVar13) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x3b2,
                                  ASSERT_TYPE_ASSERT,"(t0 > notifyInfo->time)","%s");
             }
-            Mayhem_AddClientNotify(pXVar6->name,param_3,auVar16._0_4_,0);
+            Mayhem_AddClientNotify(pXVar6->name,subObjIdx,auVar15._0_4_,0);
             uVar7 = (int)uVar8 + 1;
             uVar8 = (ulonglong)uVar7;
           } while ((uVar7 < pMVar2->notifyCount) &&
@@ -2158,7 +2166,7 @@ LAB_1418d7eb1:
         }
       }
       uVar9 = uVar9 + 1;
-    } while (uVar9 < param_2->numModels);
+    } while (uVar9 < obj->numModels);
   }
   return;
 }
@@ -2188,27 +2196,27 @@ LAB_1418d7eb1:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-Mayhem_AddDobj(LocalClientNum_t param_1,uint param_2,DObj *param_3,cpose_t *param_4,int param_5,
-              bool param_6)
+Mayhem_AddDobj(LocalClientNum_t localClientNum,uint mayhemEntId,DObj *dobj,cpose_t *pose,
+              int dobjHandle,bool isActive)
 
 {
   DObjAnimMat *pDVar1;
   undefined1 auVar2 [16];
-  uint uVar3;
-  dvar_t *pdVar4;
+  uint entnum;
+  dvar_t *pdVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  vec4_t *pvVar7;
-  char *pcVar8;
-  longlong lVar9;
-  vec3_t *pvVar10;
-  undefined1 auVar11 [16];
-  float fVar12;
-  float fVar13;
-  float fVar14;
-  undefined8 uVar15;
-  undefined8 uVar16;
-  undefined8 uVar17;
+  vec4_t *quat;
+  char *text;
+  longlong lVar6;
+  vec3_t *pvVar7;
+  undefined1 auVar8 [16];
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  undefined8 uVar12;
+  undefined8 uVar13;
+  undefined8 uVar14;
   undefined1 auStackY_208 [32];
   bdRandom local_1b8 [2];
   vec3_t local_1b0;
@@ -2222,10 +2230,10 @@ Mayhem_AddDobj(LocalClientNum_t param_1,uint param_2,DObj *param_3,cpose_t *para
   GfxSceneEntityMutableShaderData local_158;
   ulonglong local_a8;
   
-  uVar3 = s_curFreeMayhemClientEntNum;
+  entnum = s_curFreeMayhemClientEntNum;
   local_180 = 0xfffffffffffffffe;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_208;
-  if (param_3 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x402,
                        ASSERT_TYPE_ASSERT,"(dobj)","%s");
@@ -2238,50 +2246,50 @@ Mayhem_AddDobj(LocalClientNum_t param_1,uint param_2,DObj *param_3,cpose_t *para
                        "(id < ( ( 2048 ) + ( 96 + ( 32 ) + CLIENT_MODEL_MAX_COUNT + 0 ) ))","%s");
   }
   s_curFreeMayhemClientEntNum = s_curFreeMayhemClientEntNum + 1;
-  CG_GetPoseOrigin(param_4,&local_1a0);
-  fVar13 = (param_4->angles).v[0];
-  fVar12 = (param_4->angles).v[1];
-  fVar14 = (param_4->angles).v[2];
-  uVar15._0_4_ = (param_4->skinCacheEntry).frameCount;
-  uVar15._4_4_ = (param_4->skinCacheEntry).skinnedCachedOffset;
-  uVar16._0_4_ = (param_4->skinCacheEntry).numSkinnedVerts;
-  uVar16._4_4_ = (param_4->skinCacheEntry).subdivCacheSize;
-  uVar17._0_4_ = (param_4->skinCacheEntry).subdivCacheOffset;
-  uVar17._4_4_ = (param_4->skinCacheEntry).subdivCacheFrameCount;
-  memset(param_4,0,0x120);
+  CG_GetPoseOrigin(pose,&local_1a0);
+  fVar10 = (pose->angles).v[0];
+  fVar9 = (pose->angles).v[1];
+  fVar11 = (pose->angles).v[2];
+  uVar12._0_4_ = (pose->skinCacheEntry).frameCount;
+  uVar12._4_4_ = (pose->skinCacheEntry).skinnedCachedOffset;
+  uVar13._0_4_ = (pose->skinCacheEntry).numSkinnedVerts;
+  uVar13._4_4_ = (pose->skinCacheEntry).subdivCacheSize;
+  uVar14._0_4_ = (pose->skinCacheEntry).subdivCacheOffset;
+  uVar14._4_4_ = (pose->skinCacheEntry).subdivCacheFrameCount;
+  memset(pose,0,0x120);
+  bdRandom::bdRandom(local_1b8);
+  uVar4 = bdRandom::nextUInt(local_1b8);
+  bdRandom::~bdRandom(local_1b8);
   bdRandom::bdRandom(local_1b8);
   uVar5 = bdRandom::nextUInt(local_1b8);
   bdRandom::~bdRandom(local_1b8);
-  bdRandom::bdRandom(local_1b8);
-  uVar6 = bdRandom::nextUInt(local_1b8);
-  bdRandom::~bdRandom(local_1b8);
-  CG_ResetPoseZero(param_4,uVar6 % 0x22,uVar5 % 0x22);
-  param_4->isMayhem = param_6;
-  if (0xff < param_2) {
+  CG_ResetPoseZero(pose,uVar5 % 0x22,uVar4 % 0x22);
+  pose->isMayhem = isActive;
+  if (0xff < mayhemEntId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_4->mayhemInstanceId = (uchar)param_2;
-  CG_SetPrevPoseOrigin(param_4,&local_1a0);
-  (param_4->prevAngles).v[0] = fVar13;
-  (param_4->prevAngles).v[1] = fVar12;
-  (param_4->prevAngles).v[2] = fVar14;
-  (param_4->skinCacheEntry).frameCount = (int)uVar15;
-  (param_4->skinCacheEntry).skinnedCachedOffset = (int)((ulonglong)uVar15 >> 0x20);
-  (param_4->skinCacheEntry).numSkinnedVerts = (int)uVar16;
-  (param_4->skinCacheEntry).subdivCacheSize = (int)((ulonglong)uVar16 >> 0x20);
-  (param_4->skinCacheEntry).subdivCacheOffset = (int)uVar17;
-  (param_4->skinCacheEntry).subdivCacheFrameCount = (int)((ulonglong)uVar17 >> 0x20);
-  pvVar7 = (vec4_t *)Mayhem_GetInstance(param_2);
-  if (*(longlong *)((longlong)pvVar7 + 0x28) == 0) {
-    CG_SetPoseOrigin(param_4,&pvVar7[1].xyz);
-    UnitQuatToAngles(pvVar7,&param_4->angles);
+  pose->mayhemInstanceId = (uchar)mayhemEntId;
+  CG_SetPrevPoseOrigin(pose,&local_1a0);
+  (pose->prevAngles).v[0] = fVar10;
+  (pose->prevAngles).v[1] = fVar9;
+  (pose->prevAngles).v[2] = fVar11;
+  (pose->skinCacheEntry).frameCount = (int)uVar12;
+  (pose->skinCacheEntry).skinnedCachedOffset = (int)((ulonglong)uVar12 >> 0x20);
+  (pose->skinCacheEntry).numSkinnedVerts = (int)uVar13;
+  (pose->skinCacheEntry).subdivCacheSize = (int)((ulonglong)uVar13 >> 0x20);
+  (pose->skinCacheEntry).subdivCacheOffset = (int)uVar14;
+  (pose->skinCacheEntry).subdivCacheFrameCount = (int)((ulonglong)uVar14 >> 0x20);
+  quat = (vec4_t *)Mayhem_GetInstance(mayhemEntId);
+  if (*(longlong *)((longlong)quat + 0x28) == 0) {
+    CG_SetPoseOrigin(pose,&quat[1].xyz);
+    UnitQuatToAngles(quat,&pose->angles);
   }
   else {
-    Mayhem_UpdateFromLink(param_1,(MayhemInstance *)&pvVar7->_s_1,param_4);
+    Mayhem_UpdateFromLink(localClientNum,(MayhemInstance *)&quat->_s_1,pose);
   }
-  CG_GetPoseOrigin(param_4,&local_190);
+  CG_GetPoseOrigin(pose,&local_190);
   local_158.dataCount = '\0';
   local_158._1_7_ = 0;
   local_158.modelShaderData[0].camoAsset = (Camo *)0x0;
@@ -2346,40 +2354,40 @@ Mayhem_AddDobj(LocalClientNum_t param_1,uint param_2,DObj *param_3,cpose_t *para
   local_158.hudOutlineInfo.temperatureScale = 0.0;
   local_158.hudOutlineInfo.characterEVOffset = 0.0;
   local_158.eyeSensorPupilSize = 0.0;
-  local_158.hudOutlineInfo._16_8_ = (ulonglong)*(uint *)((longlong)pvVar7 + 0x44) << 0x20;
-  fVar13 = 0.0;
-  R_AddDObjToScene(param_3,param_4,uVar3,(uint)param_6 << 0xc,&local_158,&local_190,0.0);
-  CG_GetPoseOrigin(param_4,&local_1b0);
-  uVar5 = R_LinkDObjEntity(param_1,uVar3,&local_1b0,param_3->radius);
-  if ((param_3->flags & 4) != 0) {
-    R_EntityHasSkinningAnimation(param_1,uVar3);
+  local_158.hudOutlineInfo._16_8_ = (ulonglong)*(uint *)((longlong)quat + 0x44) << 0x20;
+  fVar10 = 0.0;
+  R_AddDObjToScene(dobj,pose,entnum,(uint)isActive << 0xc,&local_158,&local_190,0.0);
+  CG_GetPoseOrigin(pose,&local_1b0);
+  uVar4 = R_LinkDObjEntity(localClientNum,entnum,&local_1b0,dobj->radius);
+  if ((dobj->flags & 4) != 0) {
+    R_EntityHasSkinningAnimation(localClientNum,entnum);
   }
-  CG_Entity_CheckLightCount(uVar3,param_3,uVar5,&local_1b0,param_3->radius);
-  pdVar4 = DVARBOOL_mayhem_entInfo;
+  CG_Entity_CheckLightCount(entnum,dobj,uVar4,&local_1b0,dobj->radius);
+  pdVar3 = DVARBOOL_mayhem_entInfo;
   if (DVARBOOL_mayhem_entInfo == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_mayhem_entInfo);
-  if ((pdVar4->current).enabled != false) {
-    CG_GetPoseOrigin(param_4,&local_1b0);
-    pDVar1 = (param_3->skel).mat;
+  if ((pdVar3->current).enabled != false) {
+    CG_GetPoseOrigin(pose,&local_1b0);
+    pDVar1 = (dobj->skel).mat;
     if (pDVar1 == (DObjAnimMat *)0x0) {
-      auVar11._0_12_ = ZEXT812(0);
-      auVar11._12_4_ = 0;
-      fVar12 = 0.0;
+      auVar8._0_12_ = ZEXT812(0);
+      auVar8._12_4_ = 0;
+      fVar9 = 0.0;
     }
     else {
-      auVar11._8_8_ = 0;
-      auVar11._0_8_ = *(ulonglong *)&pDVar1->trans;
-      fVar12 = (pDVar1->trans).v[2];
-      auVar2 = vshufps_avx(auVar11,auVar11,0x55);
-      fVar13 = auVar2._0_4_;
+      auVar8._8_8_ = 0;
+      auVar8._0_8_ = *(ulonglong *)&pDVar1->trans;
+      fVar9 = (pDVar1->trans).v[2];
+      auVar2 = vshufps_avx(auVar8,auVar8,0x55);
+      fVar10 = auVar2._0_4_;
     }
-    fStack_174 = fVar13 + local_1b0.v[1];
-    local_178 = auVar11._0_4_ + local_1b0.v[0];
-    local_170 = fVar12 + local_1b0.v[2];
+    fStack_174 = fVar10 + local_1b0.v[1];
+    local_178 = auVar8._0_4_ + local_1b0.v[0];
+    local_170 = fVar9 + local_1b0.v[2];
     local_168._0_8_ = 0x3f0000003f800000;
     local_168._8_8_ = 0x3f8000003f000000;
     if (DVARINT_mayhem_debugEnt == (dvar_t *)0x0) {
@@ -2388,23 +2396,23 @@ Mayhem_AddDobj(LocalClientNum_t param_1,uint param_2,DObj *param_3,cpose_t *para
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_mayhem_debugEnt);
-    pcVar8 = va("%sMayhem %d GfxEnt %d");
-    CL_AddDebugString((vec3_t *)&local_178,&local_168,1.0,pcVar8,0,1);
+    text = va("%sMayhem %d GfxEnt %d");
+    CL_AddDebugString((vec3_t *)&local_178,&local_168,1.0,text,0,1);
   }
-  pvVar10 = &local_1b0;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar10 = 0;
-    pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+  pvVar7 = &local_1b0;
+  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+    *(undefined1 *)pvVar7 = 0;
+    pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
   }
-  pvVar10 = &local_1a0;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar10 = 0;
-    pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
+  pvVar7 = &local_1a0;
+  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+    *(undefined1 *)pvVar7 = 0;
+    pvVar7 = (vec3_t *)((longlong)pvVar7 + 1);
   }
-  pvVar10 = &local_190;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar10 = 0;
-    pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
+  pvVar7 = &local_190;
+  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+    *(undefined1 *)pvVar7 = 0;
+    pvVar7 = (vec3_t *)((longlong)pvVar7 + 1);
   }
   return;
 }
@@ -2431,44 +2439,44 @@ Mayhem_AddDobj(LocalClientNum_t param_1,uint param_2,DObj *param_3,cpose_t *para
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl Mayhem_UpdateEntity(uint param_1,float param_2,LocalClientNum_t param_3)
+void __cdecl Mayhem_UpdateEntity(uint mayhemEntId,float dT,LocalClientNum_t localClientNum)
 
 {
   MayhemData *pMVar1;
   bool bVar2;
-  MayhemInstance *pMVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  MayhemObj *pMVar7;
-  ulonglong uVar8;
-  float fVar9;
+  MayhemInstance *mayhemInst;
+  uint uVar3;
+  ulonglong uVar4;
+  longlong lVar5;
+  MayhemObj *curObj;
+  ulonglong uVar6;
+  float fVar7;
   
-  uVar8 = (ulonglong)param_1;
-  pMVar3 = Mayhem_GetInstance(param_1);
-  if (((pMVar3->flags & 1) == 0) && (pMVar1 = pMVar3->mayhem, pMVar1->numObjects != 0)) {
-    fVar9 = pMVar3->curTime;
-    if ((pMVar3->flags & 2) != 0) {
-      pMVar3->oldTime = fVar9;
-      fVar9 = fVar9 + param_2;
-      pMVar3->curTime = fVar9;
+  uVar6 = (ulonglong)mayhemEntId;
+  mayhemInst = Mayhem_GetInstance(mayhemEntId);
+  if (((mayhemInst->flags & 1) == 0) && (pMVar1 = mayhemInst->mayhem, pMVar1->numObjects != 0)) {
+    fVar7 = mayhemInst->curTime;
+    if ((mayhemInst->flags & 2) != 0) {
+      mayhemInst->oldTime = fVar7;
+      fVar7 = fVar7 + dT;
+      mayhemInst->curTime = fVar7;
     }
-    lVar6 = uVar8 * 0x1440;
-    pMVar7 = s_mayhemObjs + uVar8;
-    if ((fVar9 == 0.0) && (pMVar1->preModel != (XModel *)0x0)) {
-      Mayhem_AddDobj(param_3,param_1,s_mayhemObjs[uVar8].preDobj,&s_mayhemObjs[uVar8].prePostPose,
-                     s_mayhemObjs[uVar8].preDobjHandle,false);
+    lVar5 = uVar6 * 0x1440;
+    curObj = s_mayhemObjs + uVar6;
+    if ((fVar7 == 0.0) && (pMVar1->preModel != (XModel *)0x0)) {
+      Mayhem_AddDobj(localClientNum,mayhemEntId,s_mayhemObjs[uVar6].preDobj,
+                     &s_mayhemObjs[uVar6].prePostPose,s_mayhemObjs[uVar6].preDobjHandle,false);
     }
     else {
-      uVar5 = 0;
-      if ((fVar9 < pMVar1->length) || (bVar2 = true, pMVar1->postModel == (XModel *)0x0)) {
+      uVar4 = 0;
+      if ((fVar7 < pMVar1->length) || (bVar2 = true, pMVar1->postModel == (XModel *)0x0)) {
         bVar2 = false;
       }
       if (bVar2) {
-        if (pMVar7->numSubObjects != 0) {
+        if (curObj->numSubObjects != 0) {
           do {
-            if (pMVar7->pose[uVar5].isMayhem != false) {
-              if (LOCAL_CLIENT_1 < param_3) {
+            if (curObj->pose[uVar4].isMayhem != false) {
+              if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                                    ,0x362,ASSERT_TYPE_ASSERT,
@@ -2476,33 +2484,33 @@ void __cdecl Mayhem_UpdateEntity(uint param_1,float param_2,LocalClientNum_t par
                                    "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                   );
               }
-              if (g_particleManager + (int)param_3 == (ParticleManager *)0x0) {
+              if (g_particleManager + (int)localClientNum == (ParticleManager *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x455,
                                    ASSERT_TYPE_ASSERT,"(particleManager)","%s");
               }
               ParticleManager::KillAllSystemsOnDObjImmediate
-                        (g_particleManager + (int)param_3,*(uint *)(lVar6 + 0x14ff94e58 + uVar5 * 4)
-                         ,true);
-              Mayhem_ClearSoundEntries(param_1);
-              pMVar7->pose[uVar5].isMayhem = false;
+                        (g_particleManager + (int)localClientNum,
+                         *(uint *)(lVar5 + 0x14ff94e58 + uVar4 * 4),true);
+              Mayhem_ClearSoundEntries(mayhemEntId);
+              curObj->pose[uVar4].isMayhem = false;
             }
-            uVar4 = (int)uVar5 + 1;
-            uVar5 = (ulonglong)uVar4;
-          } while (uVar4 < pMVar7->numSubObjects);
+            uVar3 = (int)uVar4 + 1;
+            uVar4 = (ulonglong)uVar3;
+          } while (uVar3 < curObj->numSubObjects);
         }
-        Mayhem_AddDobj(param_3,param_1,s_mayhemObjs[uVar8].postDobj,&s_mayhemObjs[uVar8].prePostPose
-                       ,s_mayhemObjs[uVar8].postDobjHandle,false);
+        Mayhem_AddDobj(localClientNum,mayhemEntId,s_mayhemObjs[uVar6].postDobj,
+                       &s_mayhemObjs[uVar6].prePostPose,s_mayhemObjs[uVar6].postDobjHandle,false);
       }
-      else if (pMVar7->numSubObjects != 0) {
+      else if (curObj->numSubObjects != 0) {
         do {
-          Mayhem_AddDobj(param_3,param_1,*(DObj **)(lVar6 + 0x14ff94dd8 + uVar5 * 8),
-                         pMVar7->pose + uVar5,*(int *)(lVar6 + 0x14ff94e58 + uVar5 * 4),true);
+          Mayhem_AddDobj(localClientNum,mayhemEntId,*(DObj **)(lVar5 + 0x14ff94dd8 + uVar4 * 8),
+                         curObj->pose + uVar4,*(int *)(lVar5 + 0x14ff94e58 + uVar4 * 4),true);
           Mayhem_ProcessNotetracksForEnt
-                    (pMVar3,*(DObj **)(lVar6 + 0x14ff94dd8 + uVar5 * 8),(uint)uVar5,pMVar7);
-          uVar4 = (uint)uVar5 + 1;
-          uVar5 = (ulonglong)uVar4;
-        } while (uVar4 < pMVar7->numSubObjects);
+                    (mayhemInst,*(DObj **)(lVar5 + 0x14ff94dd8 + uVar4 * 8),(uint)uVar4,curObj);
+          uVar3 = (uint)uVar4 + 1;
+          uVar4 = (ulonglong)uVar3;
+        } while (uVar3 < curObj->numSubObjects);
       }
     }
   }
@@ -2527,19 +2535,19 @@ void __cdecl Mayhem_UpdateEntity(uint param_1,float param_2,LocalClientNum_t par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Mayhem_SetAnimationTime(scr_string_t param_1,float param_2)
+void __cdecl Mayhem_SetAnimationTime(scr_string_t mayhemName,float curTime)
 
 {
   MayhemInstance *pMVar1;
   
-  pMVar1 = Mayhem_GetInstanceByName(param_1);
+  pMVar1 = Mayhem_GetInstanceByName(mayhemName);
   if (pMVar1 == (MayhemInstance *)0x0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Could not find spawned Mayhem Entity (name = %s)!\n");
     return;
   }
-  pMVar1->curTime = param_2;
-  pMVar1->oldTime = param_2;
+  pMVar1->curTime = curTime;
+  pMVar1->oldTime = curTime;
   return;
 }
 
@@ -2561,16 +2569,16 @@ void __cdecl Mayhem_SetAnimationTime(scr_string_t param_1,float param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl Mayhem_GetAnimationTime(scr_string_t param_1)
+float __cdecl Mayhem_GetAnimationTime(scr_string_t mayhemName)
 
 {
   MayhemInstance *pMVar1;
   MayhemData *pMVar2;
   float fVar3;
   
-  pMVar1 = Mayhem_GetInstanceByName(param_1);
+  pMVar1 = Mayhem_GetInstanceByName(mayhemName);
   if (pMVar1 == (MayhemInstance *)0x0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Could not find spawned Mayhem Entity (name = %s)!\n");
     return 0.0;
   }
@@ -2604,19 +2612,19 @@ float __cdecl Mayhem_GetAnimationTime(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl Mayhem_GetAnimationNumFrames(scr_string_t param_1)
+uint __cdecl Mayhem_GetAnimationNumFrames(scr_string_t mayhemName)
 
 {
   MayhemInstance *pMVar1;
   
-  pMVar1 = Mayhem_GetInstanceByName(param_1);
+  pMVar1 = Mayhem_GetInstanceByName(mayhemName);
   if (pMVar1 == (MayhemInstance *)0x0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Could not find spawned Mayhem Entity (name = %s)!\n");
     return 0;
   }
   if (pMVar1->mayhem->numAnims == 0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Mayhem Entity (name = %s) doesn\'t have any animations!\n");
     return 0;
   }
@@ -2641,19 +2649,19 @@ uint __cdecl Mayhem_GetAnimationNumFrames(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl Mayhem_GetAnimationFrameRate(scr_string_t param_1)
+float __cdecl Mayhem_GetAnimationFrameRate(scr_string_t mayhemName)
 
 {
   MayhemInstance *pMVar1;
   
-  pMVar1 = Mayhem_GetInstanceByName(param_1);
+  pMVar1 = Mayhem_GetInstanceByName(mayhemName);
   if (pMVar1 == (MayhemInstance *)0x0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Could not find spawned Mayhem Entity (name = %s)!\n");
     return 0.0;
   }
   if (pMVar1->mayhem->numAnims == 0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Mayhem Entity (name = %s) doesn\'t have any animations!\n");
     return 0.0;
   }
@@ -2678,21 +2686,21 @@ float __cdecl Mayhem_GetAnimationFrameRate(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl Mayhem_GetAnimationTimeNormalized(scr_string_t param_1)
+float __cdecl Mayhem_GetAnimationTimeNormalized(scr_string_t mayhemName)
 
 {
   MayhemAnim *pMVar1;
   MayhemInstance *pMVar2;
   float fVar3;
   
-  pMVar2 = Mayhem_GetInstanceByName(param_1);
+  pMVar2 = Mayhem_GetInstanceByName(mayhemName);
   if (pMVar2 == (MayhemInstance *)0x0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Could not find spawned Mayhem Entity (name = %s)!\n");
     return 0.0;
   }
   if (pMVar2->mayhem->numAnims == 0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Mayhem Entity (name = %s) doesn\'t have any animations!\n");
     return 0.0;
   }
@@ -2709,7 +2717,7 @@ float __cdecl Mayhem_GetAnimationTimeNormalized(scr_string_t param_1)
 
 // 1418D8BD0  Mayhem_SetSoundEntry  (xanim/mayhem.cpp:1263)
 
-void __cdecl Mayhem_SetSoundEntry(uint param_1,uint param_2,uint param_3,uchar param_4)
+void __cdecl Mayhem_SetSoundEntry(uint sndId,uint mayhemEntId,uint subObjIdx,uchar boneIdx)
 
 {
   MayhemSoundInstance *pMVar1;
@@ -2719,100 +2727,100 @@ void __cdecl Mayhem_SetSoundEntry(uint param_1,uint param_2,uint param_3,uchar p
   pMVar1 = s_mayhemSounds + 1;
   do {
     if (pMVar1[-1].sndId == 0) {
-      pMVar1[-1].sndId = param_1;
-      pMVar1[-1].mayhemEntId = param_2;
-      pMVar1[-1].boneIndex = param_4;
-      pMVar1[-1].subObjIdx = param_3;
+      pMVar1[-1].sndId = sndId;
+      pMVar1[-1].mayhemEntId = mayhemEntId;
+      pMVar1[-1].boneIndex = boneIdx;
+      pMVar1[-1].subObjIdx = subObjIdx;
     }
     if (pMVar1->sndId == 0) {
-      pMVar1->sndId = param_1;
-      pMVar1->mayhemEntId = param_2;
-      pMVar1->boneIndex = param_4;
-      pMVar1->subObjIdx = param_3;
+      pMVar1->sndId = sndId;
+      pMVar1->mayhemEntId = mayhemEntId;
+      pMVar1->boneIndex = boneIdx;
+      pMVar1->subObjIdx = subObjIdx;
     }
     if (pMVar1[1].sndId == 0) {
-      pMVar1[1].sndId = param_1;
-      pMVar1[1].mayhemEntId = param_2;
-      pMVar1[1].boneIndex = param_4;
-      pMVar1[1].subObjIdx = param_3;
+      pMVar1[1].sndId = sndId;
+      pMVar1[1].mayhemEntId = mayhemEntId;
+      pMVar1[1].boneIndex = boneIdx;
+      pMVar1[1].subObjIdx = subObjIdx;
     }
     if (pMVar1[2].sndId == 0) {
-      pMVar1[2].sndId = param_1;
-      pMVar1[2].mayhemEntId = param_2;
-      pMVar1[2].boneIndex = param_4;
-      pMVar1[2].subObjIdx = param_3;
+      pMVar1[2].sndId = sndId;
+      pMVar1[2].mayhemEntId = mayhemEntId;
+      pMVar1[2].boneIndex = boneIdx;
+      pMVar1[2].subObjIdx = subObjIdx;
     }
     if (pMVar1[3].sndId == 0) {
-      pMVar1[3].sndId = param_1;
-      pMVar1[3].mayhemEntId = param_2;
-      pMVar1[3].boneIndex = param_4;
-      pMVar1[3].subObjIdx = param_3;
+      pMVar1[3].sndId = sndId;
+      pMVar1[3].mayhemEntId = mayhemEntId;
+      pMVar1[3].boneIndex = boneIdx;
+      pMVar1[3].subObjIdx = subObjIdx;
     }
     if (pMVar1[4].sndId == 0) {
-      pMVar1[4].sndId = param_1;
-      pMVar1[4].mayhemEntId = param_2;
-      pMVar1[4].boneIndex = param_4;
-      pMVar1[4].subObjIdx = param_3;
+      pMVar1[4].sndId = sndId;
+      pMVar1[4].mayhemEntId = mayhemEntId;
+      pMVar1[4].boneIndex = boneIdx;
+      pMVar1[4].subObjIdx = subObjIdx;
     }
     if (pMVar1[5].sndId == 0) {
-      pMVar1[5].sndId = param_1;
-      pMVar1[5].mayhemEntId = param_2;
-      pMVar1[5].boneIndex = param_4;
-      pMVar1[5].subObjIdx = param_3;
+      pMVar1[5].sndId = sndId;
+      pMVar1[5].mayhemEntId = mayhemEntId;
+      pMVar1[5].boneIndex = boneIdx;
+      pMVar1[5].subObjIdx = subObjIdx;
     }
     if (pMVar1[6].sndId == 0) {
-      pMVar1[6].sndId = param_1;
-      pMVar1[6].mayhemEntId = param_2;
-      pMVar1[6].boneIndex = param_4;
-      pMVar1[6].subObjIdx = param_3;
+      pMVar1[6].sndId = sndId;
+      pMVar1[6].mayhemEntId = mayhemEntId;
+      pMVar1[6].boneIndex = boneIdx;
+      pMVar1[6].subObjIdx = subObjIdx;
     }
     if (pMVar1[7].sndId == 0) {
-      pMVar1[7].sndId = param_1;
-      pMVar1[7].mayhemEntId = param_2;
-      pMVar1[7].boneIndex = param_4;
-      pMVar1[7].subObjIdx = param_3;
+      pMVar1[7].sndId = sndId;
+      pMVar1[7].mayhemEntId = mayhemEntId;
+      pMVar1[7].boneIndex = boneIdx;
+      pMVar1[7].subObjIdx = subObjIdx;
     }
     if (pMVar1[8].sndId == 0) {
-      pMVar1[8].sndId = param_1;
-      pMVar1[8].mayhemEntId = param_2;
-      pMVar1[8].boneIndex = param_4;
-      pMVar1[8].subObjIdx = param_3;
+      pMVar1[8].sndId = sndId;
+      pMVar1[8].mayhemEntId = mayhemEntId;
+      pMVar1[8].boneIndex = boneIdx;
+      pMVar1[8].subObjIdx = subObjIdx;
     }
     if (pMVar1[9].sndId == 0) {
-      pMVar1[9].sndId = param_1;
-      pMVar1[9].mayhemEntId = param_2;
-      pMVar1[9].boneIndex = param_4;
-      pMVar1[9].subObjIdx = param_3;
+      pMVar1[9].sndId = sndId;
+      pMVar1[9].mayhemEntId = mayhemEntId;
+      pMVar1[9].boneIndex = boneIdx;
+      pMVar1[9].subObjIdx = subObjIdx;
     }
     if (pMVar1[10].sndId == 0) {
-      pMVar1[10].sndId = param_1;
-      pMVar1[10].mayhemEntId = param_2;
-      pMVar1[10].boneIndex = param_4;
-      pMVar1[10].subObjIdx = param_3;
+      pMVar1[10].sndId = sndId;
+      pMVar1[10].mayhemEntId = mayhemEntId;
+      pMVar1[10].boneIndex = boneIdx;
+      pMVar1[10].subObjIdx = subObjIdx;
     }
     if (pMVar1[0xb].sndId == 0) {
-      pMVar1[0xb].sndId = param_1;
-      pMVar1[0xb].mayhemEntId = param_2;
-      pMVar1[0xb].boneIndex = param_4;
-      pMVar1[0xb].subObjIdx = param_3;
+      pMVar1[0xb].sndId = sndId;
+      pMVar1[0xb].mayhemEntId = mayhemEntId;
+      pMVar1[0xb].boneIndex = boneIdx;
+      pMVar1[0xb].subObjIdx = subObjIdx;
     }
     if (pMVar1[0xc].sndId == 0) {
-      pMVar1[0xc].sndId = param_1;
-      pMVar1[0xc].mayhemEntId = param_2;
-      pMVar1[0xc].boneIndex = param_4;
-      pMVar1[0xc].subObjIdx = param_3;
+      pMVar1[0xc].sndId = sndId;
+      pMVar1[0xc].mayhemEntId = mayhemEntId;
+      pMVar1[0xc].boneIndex = boneIdx;
+      pMVar1[0xc].subObjIdx = subObjIdx;
     }
     if (pMVar1[0xd].sndId == 0) {
-      pMVar1[0xd].sndId = param_1;
-      pMVar1[0xd].mayhemEntId = param_2;
-      pMVar1[0xd].boneIndex = param_4;
-      pMVar1[0xd].subObjIdx = param_3;
+      pMVar1[0xd].sndId = sndId;
+      pMVar1[0xd].mayhemEntId = mayhemEntId;
+      pMVar1[0xd].boneIndex = boneIdx;
+      pMVar1[0xd].subObjIdx = subObjIdx;
     }
     if (pMVar1[0xe].sndId == 0) {
-      pMVar1[0xe].sndId = param_1;
-      pMVar1[0xe].mayhemEntId = param_2;
-      pMVar1[0xe].boneIndex = param_4;
-      pMVar1[0xe].subObjIdx = param_3;
+      pMVar1[0xe].sndId = sndId;
+      pMVar1[0xe].mayhemEntId = mayhemEntId;
+      pMVar1[0xe].boneIndex = boneIdx;
+      pMVar1[0xe].subObjIdx = subObjIdx;
     }
     uVar2 = uVar2 + 0x10;
     pMVar1 = pMVar1 + 0x10;
@@ -2841,56 +2849,56 @@ void __cdecl Mayhem_SetSoundEntry(uint param_1,uint param_2,uint param_3,uchar p
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Mayhem_ProcessNotetracks(uint param_1,LocalClientNum_t param_2)
+void __cdecl Mayhem_ProcessNotetracks(uint mayhemEntId,LocalClientNum_t localClientNum)
 
 {
   byte bVar1;
   byte bVar2;
-  scr_string_t sVar3;
-  dvar_t *pdVar4;
-  char *pcVar5;
+  scr_string_t subObjIdx;
+  dvar_t *pdVar3;
+  char *pcVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  byte *pbVar8;
-  int iVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  scr_string_t *psVar12;
+  byte *pbVar7;
+  int iVar8;
+  ulonglong uVar9;
+  longlong lVar10;
+  scr_string_t *psVar11;
   
-  iVar9 = 0;
+  iVar8 = 0;
   if (s_notifyListSize < 1) {
     s_notifyListSize = 0;
     return;
   }
-  psVar12 = (scr_string_t *)((longlong)&s_notifyList[0]._padding_ + 4);
+  psVar11 = (scr_string_t *)((longlong)&s_notifyList[0]._padding_ + 4);
   do {
-    pbVar8 = &s_end;
-    pcVar5 = SL_ConvertToString(*psVar12);
-    pdVar4 = DVARBOOL_mayhem_debugNotetracks;
-    if (pcVar5 == (char *)0x0) {
+    pbVar7 = &s_end;
+    pcVar4 = SL_ConvertToString(*psVar11);
+    pdVar3 = DVARBOOL_mayhem_debugNotetracks;
+    if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    lVar11 = 0x7fffffff;
+    lVar10 = 0x7fffffff;
     do {
-      bVar1 = (pcVar5 + -0x143d085fc)[(longlong)pbVar8];
-      uVar7 = (uint)bVar1;
-      bVar2 = *pbVar8;
-      pbVar8 = pbVar8 + 1;
-      if (lVar11 == 0) break;
+      bVar1 = (pcVar4 + -0x143d085fc)[(longlong)pbVar7];
+      uVar6 = (uint)bVar1;
+      bVar2 = *pbVar7;
+      pbVar7 = pbVar7 + 1;
+      if (lVar10 == 0) break;
       if ((uint)bVar1 != (uint)bVar2) {
-        uVar7 = bVar1 + 0x20;
+        uVar6 = bVar1 + 0x20;
         if (0x19 < bVar1 - 0x41) {
-          uVar7 = (uint)bVar1;
+          uVar6 = (uint)bVar1;
         }
-        uVar6 = bVar2 + 0x20;
+        uVar5 = bVar2 + 0x20;
         if (0x19 < bVar2 - 0x41) {
-          uVar6 = (uint)bVar2;
+          uVar5 = (uint)bVar2;
         }
-        if (uVar7 != uVar6) {
-          sVar3 = psVar12[5];
-          uVar10 = (ulonglong)sVar3;
+        if (uVar6 != uVar5) {
+          subObjIdx = psVar11[5];
+          uVar9 = (ulonglong)subObjIdx;
           if (DVARBOOL_mayhem_debugNotetracks == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2898,24 +2906,24 @@ void __cdecl Mayhem_ProcessNotetracks(uint param_1,LocalClientNum_t param_2)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARBOOL_mayhem_debugNotetracks);
-          if ((pdVar4->current).enabled != false) {
-            SL_ConvertToString(*psVar12);
+          if ((pdVar3->current).enabled != false) {
+            SL_ConvertToString(*psVar11);
             Com_Printf(0xe,"Mayhem note at %.2f - \"%s\" for ent %d, subObj %d\n");
           }
-          lVar11 = (ulonglong)param_1 * 0x1440;
+          lVar10 = (ulonglong)mayhemEntId * 0x1440;
           CG_Utils_ProcessNotetracks
-                    (param_2,s_mayhemObjs[param_1].dobjHandle[uVar10],
-                     *(DObj **)(lVar11 + 0x14ff94dd8 + uVar10 * 8),
-                     (cpose_t *)(uVar10 * 0x120 + lVar11 + 0x14ff93bd8),
-                     (XAnimNotify *)(s_notifyList + iVar9),false,true,param_1,sVar3,true);
+                    (localClientNum,s_mayhemObjs[mayhemEntId].dobjHandle[uVar9],
+                     *(DObj **)(lVar10 + 0x14ff94dd8 + uVar9 * 8),
+                     (cpose_t *)(uVar9 * 0x120 + lVar10 + 0x14ff93bd8),
+                     (XAnimNotify *)(s_notifyList + iVar8),false,true,mayhemEntId,subObjIdx,true);
           break;
         }
       }
-      lVar11 = lVar11 + -1;
-    } while (uVar7 != 0);
-    iVar9 = iVar9 + 1;
-    psVar12 = psVar12 + 8;
-    if (s_notifyListSize <= iVar9) {
+      lVar10 = lVar10 + -1;
+    } while (uVar6 != 0);
+    iVar8 = iVar8 + 1;
+    psVar11 = psVar11 + 8;
+    if (s_notifyListSize <= iVar8) {
       s_notifyListSize = 0;
       return;
     }
@@ -2958,7 +2966,7 @@ void __cdecl Mayhem_ProcessNotetracks(uint param_1,LocalClientNum_t param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mayhem_Update(LocalClientNum_t param_1,MayhemUpdateType param_2)
+void __cdecl Mayhem_Update(LocalClientNum_t localClientNum,MayhemUpdateType updateType)
 
 {
   float fVar1;
@@ -2979,10 +2987,10 @@ void __cdecl Mayhem_Update(LocalClientNum_t param_1,MayhemUpdateType param_2)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if ((param_2 & ~MAYHEM_UPDATE_ALL) == MAYHEM_UPDATE_NORMAL) {
+  if ((updateType & ~MAYHEM_UPDATE_ALL) == MAYHEM_UPDATE_NORMAL) {
     s_curFreeMayhemClientEntNum = 0x802;
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   auVar13 = ZEXT464((uint)((float)pcVar6->frametime * 0.001));
   if (DVARINT_mayhem_debugEnt->modified != false) {
     Dvar_SetFloat_Internal(DVARFLT_mayhem_debugEntTime,-1.0);
@@ -3034,27 +3042,27 @@ LAB_1418d970e:
   if (s_numMayhemObjs != 0) {
     do {
       pMVar7 = Mayhem_GetInstance(uVar8);
-      if (param_2 == MAYHEM_UPDATE_DELAYED) {
+      if (updateType == MAYHEM_UPDATE_DELAYED) {
         if ((pMVar7->flags & 4) != 0) goto LAB_1418d9780;
       }
       else {
-        if (param_2 == MAYHEM_UPDATE_NORMAL) {
+        if (updateType == MAYHEM_UPDATE_NORMAL) {
           if ((pMVar7->flags & 4) != 0) goto LAB_1418d9798;
         }
-        else if (param_2 != MAYHEM_UPDATE_ALL) {
+        else if (updateType != MAYHEM_UPDATE_ALL) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0xdb,
                              ASSERT_TYPE_ASSERT,"(updateType == MAYHEM_UPDATE_ALL)","%s");
         }
 LAB_1418d9780:
-        Mayhem_UpdateEntity(uVar8,auVar13._0_4_,param_1);
-        Mayhem_ProcessNotetracks(uVar8,param_1);
+        Mayhem_UpdateEntity(uVar8,auVar13._0_4_,localClientNum);
+        Mayhem_ProcessNotetracks(uVar8,localClientNum);
       }
 LAB_1418d9798:
       uVar8 = uVar8 + 1;
     } while (uVar8 < s_numMayhemObjs);
   }
-  if (param_2 - MAYHEM_UPDATE_DELAYED < 2) {
+  if (updateType - MAYHEM_UPDATE_DELAYED < 2) {
     uVar8 = 0;
     pMVar9 = s_mayhemSounds;
     do {
@@ -3094,13 +3102,13 @@ LAB_1418d9798:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-ushort __cdecl Mayhem_GetBoneOffset(DObj *param_1,XModel *param_2,uint param_3)
+ushort __cdecl Mayhem_GetBoneOffset(DObj *obj,XModel *curModel,uint subObjectIdx)
 
 {
   ushort local_res10 [12];
   
   local_res10[0] = 0xfe;
-  DObjGetBoneIndexFromStartModelClient(param_1,*param_2->boneNames,param_3,local_res10);
+  DObjGetBoneIndexFromStartModelClient(obj,*curModel->boneNames,subObjectIdx,local_res10);
   if ((ushort)(local_res10[0] - 0xfe) < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x58d,
@@ -3135,81 +3143,81 @@ ushort __cdecl Mayhem_GetBoneOffset(DObj *param_1,XModel *param_2,uint param_3)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Mayhem_UpdatePose(cpose_t *param_1,DObj *param_2,DObjPartBits *param_3,int param_4)
+void __cdecl Mayhem_UpdatePose(cpose_t *pose,DObj *obj,DObjPartBits *partBits,int mayhemInstanceId)
 
 {
   uint uVar1;
   MayhemData *pMVar2;
-  XModel *pXVar3;
-  ushort uVar4;
-  int iVar5;
-  uint uVar6;
-  MayhemInstance *pMVar7;
-  DObjAnimMat *pDVar8;
-  DObjPartBits *pDVar9;
-  uint uVar10;
+  XModel *curModel;
+  ushort uVar3;
+  int iVar4;
+  uint uVar5;
+  MayhemInstance *pMVar6;
+  DObjAnimMat *pDVar7;
+  DObjPartBits *pDVar8;
+  uint subObjectIdx;
   undefined1 auStackY_b8 [32];
   vec3_t local_70;
   vec4_t local_60;
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  iVar5 = DObjNumClientOnlyBones(param_2);
-  if (iVar5 != 0) {
-    if (param_1->isMayhem == false) {
+  iVar4 = DObjNumClientOnlyBones(obj);
+  if (iVar4 != 0) {
+    if (pose->isMayhem == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x5a3,
                          ASSERT_TYPE_ASSERT,"(pose->isMayhem)","%s");
     }
-    pMVar7 = Mayhem_GetInstance(param_4);
-    if (pMVar7 == (MayhemInstance *)0x0) {
+    pMVar6 = Mayhem_GetInstance(mayhemInstanceId);
+    if (pMVar6 == (MayhemInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x5a5,
                          ASSERT_TYPE_ASSERT,"(mayhemInst)","%s");
     }
-    pDVar8 = DObjGetRotTransArray(param_2);
-    if (pDVar8 != (DObjAnimMat *)0x0) {
-      pMVar2 = pMVar7->mayhem;
-      if (pMVar2->numObjects < (uint)param_2->numModels) {
+    pDVar7 = DObjGetRotTransArray(obj);
+    if (pDVar7 != (DObjAnimMat *)0x0) {
+      pMVar2 = pMVar6->mayhem;
+      if (pMVar2->numObjects < (uint)obj->numModels) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x5af,
                            ASSERT_TYPE_ASSERT,"(obj->numModels <= mayhemData->numObjects)","%s");
       }
-      local_70.v[0] = (pDVar8->trans).v[0];
-      local_70.v[1] = (pDVar8->trans).v[1];
-      local_70.v[2] = (pDVar8->trans).v[2];
-      local_60.v[0] = (pDVar8->quat).v[0];
-      local_60.v[1] = (pDVar8->quat).v[1];
-      local_60.v[2] = (pDVar8->quat).v[2];
-      local_60.v[3] = (pDVar8->quat).v[3];
-      uVar6 = Mayhem_GetDObjBasePartOffset(param_2,s_mayhemObjs + param_4);
-      uVar10 = 0;
-      if (param_2->numModels != '\0') {
+      local_70.v[0] = (pDVar7->trans).v[0];
+      local_70.v[1] = (pDVar7->trans).v[1];
+      local_70.v[2] = (pDVar7->trans).v[2];
+      local_60.v[0] = (pDVar7->quat).v[0];
+      local_60.v[1] = (pDVar7->quat).v[1];
+      local_60.v[2] = (pDVar7->quat).v[2];
+      local_60.v[3] = (pDVar7->quat).v[3];
+      uVar5 = Mayhem_GetDObjBasePartOffset(obj,s_mayhemObjs + mayhemInstanceId);
+      subObjectIdx = 0;
+      if (obj->numModels != '\0') {
         do {
-          uVar1 = pMVar2->objects[uVar10 + uVar6].animIndex;
-          pXVar3 = pMVar2->models[pMVar2->objects[uVar10 + uVar6].modelIndex].model;
-          if (param_2->models[uVar10] != pXVar3) {
+          uVar1 = pMVar2->objects[subObjectIdx + uVar5].animIndex;
+          curModel = pMVar2->models[pMVar2->objects[subObjectIdx + uVar5].modelIndex].model;
+          if (obj->models[subObjectIdx] != curModel) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x5c1,
                                ASSERT_TYPE_ASSERT,"(obj->models[subObjectIdx] == curModel)","%s");
           }
-          uVar4 = Mayhem_GetBoneOffset(param_2,pXVar3,uVar10);
+          uVar3 = Mayhem_GetBoneOffset(obj,curModel,subObjectIdx);
           R_Mayhem_ProcessAnim
-                    (pMVar2->anims + uVar1,pMVar7->curTime,pDVar8 + (uint)uVar4,&local_70,&local_60)
+                    (pMVar2->anims + uVar1,pMVar6->curTime,pDVar7 + (uint)uVar3,&local_70,&local_60)
           ;
-          R_Mayhem_RegisterCustomDataChannels
-                    (pMVar2->anims + uVar1,param_2,pMVar7->curTime,(uint)uVar4);
-          uVar10 = uVar10 + 1;
-        } while (uVar10 < param_2->numModels);
+          R_Mayhem_RegisterCustomDataChannels(pMVar2->anims + uVar1,obj,pMVar6->curTime,(uint)uVar3)
+          ;
+          subObjectIdx = subObjectIdx + 1;
+        } while (subObjectIdx < obj->numModels);
       }
-      uVar6 = 0;
-      pDVar9 = &(param_2->skel).partBits.skel;
+      uVar5 = 0;
+      pDVar8 = &(obj->skel).partBits.skel;
       do {
-        *(undefined8 *)pDVar9 = 0xffffffffffffffff;
-        *(undefined8 *)&pDVar9->field_0x8 = 0xffffffffffffffff;
-        pDVar9 = (DObjPartBits *)&pDVar9->field_0x10;
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < 2);
+        *(undefined8 *)pDVar8 = 0xffffffffffffffff;
+        *(undefined8 *)&pDVar8->field_0x8 = 0xffffffffffffffff;
+        pDVar8 = (DObjPartBits *)&pDVar8->field_0x10;
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < 2);
     }
   }
   return;
@@ -3294,7 +3302,7 @@ void __cdecl Mayhem_Shutdown(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-cpose_t * __cdecl Mayhem_GetPose(LocalClientNum_t param_1,int param_2)
+cpose_t * __cdecl Mayhem_GetPose(LocalClientNum_t localClientNum,int dobjHandle)
 
 {
   int *piVar1;
@@ -3312,7 +3320,7 @@ cpose_t * __cdecl Mayhem_GetPose(LocalClientNum_t param_1,int param_2)
       piVar1 = piVar6;
       if (((MayhemObj *)(piVar6 + -0x4b2))->numSubObjects != 0) {
         do {
-          if (*piVar1 == param_2) {
+          if (*piVar1 == dobjHandle) {
             pMVar2 = Mayhem_GetInstance((uint)uVar5);
             if (((pMVar2->curTime != 0.0) || (pMVar2->mayhem->preModel == (XModel *)0x0)) &&
                ((pMVar2->curTime < pMVar2->mayhem->length ||
@@ -3337,10 +3345,10 @@ cpose_t * __cdecl Mayhem_GetPose(LocalClientNum_t param_1,int param_2)
 
 // 1418D6F40  Mayhem_IsMayhem  (xanim/mayhem.cpp:1556)
 
-bool __cdecl Mayhem_IsMayhem(int param_1)
+bool __cdecl Mayhem_IsMayhem(int dobjHandle)
 
 {
-  return param_1 - 0x802U < 0x40;
+  return dobjHandle - 0x802U < 0x40;
 }
 
 
@@ -3363,16 +3371,16 @@ bool __cdecl Mayhem_IsMayhem(int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl Mayhem_IsHidden(LocalClientNum_t param_1,int param_2)
+bool __cdecl Mayhem_IsHidden(LocalClientNum_t localClientNum,int dobjHandle)
 
 {
   int *piVar1;
   MayhemInstance *pMVar2;
   uint uVar3;
   int *piVar4;
-  uint uVar5;
+  uint entId;
   
-  uVar5 = 0;
+  entId = 0;
   if (s_numMayhemObjs != 0) {
     piVar4 = s_mayhemObjs[0].dobjHandle;
     do {
@@ -3380,8 +3388,8 @@ bool __cdecl Mayhem_IsHidden(LocalClientNum_t param_1,int param_2)
       piVar1 = piVar4;
       if (((MayhemObj *)(piVar4 + -0x4b2))->numSubObjects != 0) {
         do {
-          if (*piVar1 == param_2) {
-            pMVar2 = Mayhem_GetInstance(uVar5);
+          if (*piVar1 == dobjHandle) {
+            pMVar2 = Mayhem_GetInstance(entId);
             if (((pMVar2->flags & 1) == 0) && (pMVar2->mayhem->numObjects != 0)) {
               return false;
             }
@@ -3391,9 +3399,9 @@ bool __cdecl Mayhem_IsHidden(LocalClientNum_t param_1,int param_2)
           piVar1 = piVar1 + 1;
         } while (uVar3 < ((MayhemObj *)(piVar4 + -0x4b2))->numSubObjects);
       }
-      uVar5 = uVar5 + 1;
+      entId = entId + 1;
       piVar4 = piVar4 + 0x510;
-    } while (uVar5 < s_numMayhemObjs);
+    } while (entId < s_numMayhemObjs);
   }
   return false;
 }
@@ -3424,7 +3432,7 @@ bool __cdecl Mayhem_IsHidden(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-char * __cdecl Mayhem_DebugName(LocalClientNum_t param_1,int param_2)
+char * __cdecl Mayhem_DebugName(LocalClientNum_t localClientNum,int dobjHandle)
 
 {
   int iVar1;
@@ -3448,7 +3456,7 @@ char * __cdecl Mayhem_DebugName(LocalClientNum_t param_1,int param_2)
       pMVar4 = pMVar6;
       if (((MayhemObj *)(piVar9 + -0x4b2))->numSubObjects != 0) {
         do {
-          if (*piVar2 == param_2) {
+          if (*piVar2 == dobjHandle) {
             if ((cm.mapEnts == (MapEnts *)0x0) ||
                (uVar5 = (cm.mapEnts)->numMayhemScenes, uVar5 <= uVar7)) {
               iVar1 = Mayhem_IsSpawnedInstanceActive(s_spawnedMayhems + (uVar7 - uVar5));
@@ -3494,30 +3502,31 @@ char * __cdecl Mayhem_DebugName(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl Mayhem_GetAnimInfo(int param_1,DObj *param_2,XModel *param_3,MayhemAnimInfo *param_4)
+bool __cdecl
+Mayhem_GetAnimInfo(int mayhemInstanceId,DObj *obj,XModel *model,MayhemAnimInfo *outAnimInfo)
 
 {
   MayhemData *pMVar1;
   ushort uVar2;
   uint uVar3;
   MayhemInstance *pMVar4;
-  uint uVar5;
+  uint subObjectIdx;
   
-  pMVar4 = Mayhem_GetInstance(param_1);
+  pMVar4 = Mayhem_GetInstance(mayhemInstanceId);
   pMVar1 = pMVar4->mayhem;
-  uVar3 = Mayhem_GetDObjBasePartOffset(param_2,s_mayhemObjs + param_1);
-  uVar5 = 0;
-  if (param_2->numModels != 0) {
+  uVar3 = Mayhem_GetDObjBasePartOffset(obj,s_mayhemObjs + mayhemInstanceId);
+  subObjectIdx = 0;
+  if (obj->numModels != 0) {
     do {
-      if (pMVar1->models[pMVar1->objects[uVar5 + uVar3].modelIndex].model == param_3) {
-        param_4->anim = pMVar1->anims + pMVar1->objects[uVar5 + uVar3].animIndex;
-        param_4->curTime = pMVar4->curTime;
-        uVar2 = Mayhem_GetBoneOffset(param_2,param_3,uVar5);
-        param_4->boneOffset = uVar2;
+      if (pMVar1->models[pMVar1->objects[subObjectIdx + uVar3].modelIndex].model == model) {
+        outAnimInfo->anim = pMVar1->anims + pMVar1->objects[subObjectIdx + uVar3].animIndex;
+        outAnimInfo->curTime = pMVar4->curTime;
+        uVar2 = Mayhem_GetBoneOffset(obj,model,subObjectIdx);
+        outAnimInfo->boneOffset = uVar2;
         return true;
       }
-      uVar5 = uVar5 + 1;
-    } while (uVar5 < param_2->numModels);
+      subObjectIdx = subObjectIdx + 1;
+    } while (subObjectIdx < obj->numModels);
   }
   return false;
 }
@@ -3540,12 +3549,12 @@ bool __cdecl Mayhem_GetAnimInfo(int param_1,DObj *param_2,XModel *param_3,Mayhem
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mayhem_DoesInstanceExist(scr_string_t param_1)
+int __cdecl Mayhem_DoesInstanceExist(scr_string_t mayhemName)
 
 {
   MayhemInstance *pMVar1;
   
-  pMVar1 = Mayhem_GetInstanceByName(param_1);
+  pMVar1 = Mayhem_GetInstanceByName(mayhemName);
   return (int)(pMVar1 != (MayhemInstance *)0x0);
 }
 
@@ -3581,22 +3590,23 @@ int __cdecl Mayhem_DoesInstanceExist(scr_string_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 int __cdecl
-Mayhem_SpawnInstance(scr_string_t param_1,scr_string_t param_2,vec3_t *param_3,vec4_t *param_4)
+Mayhem_SpawnInstance
+          (scr_string_t mayhemName,scr_string_t assetName,vec3_t *spawnPos,vec4_t *spawnQuat)
 
 {
   MayhemInstance *pMVar1;
-  char *pcVar2;
-  XAssetHeader XVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  char *givenName;
+  XAssetHeader XVar2;
+  uint uVar3;
+  ulonglong uVar4;
   
-  pMVar1 = Mayhem_GetInstanceByName(param_1);
+  pMVar1 = Mayhem_GetInstanceByName(mayhemName);
   if (pMVar1 != (MayhemInstance *)0x0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Attempting to spawn a Mayhem entity that already exists (name = %s).\n");
     return 0;
   }
-  uVar5 = 0;
+  uVar4 = 0;
   pMVar1 = s_spawnedMayhems;
   while( true ) {
     if ((pMVar1 < s_spawnedMayhems) || ((MayhemInstance *)0x14ffe5050 < pMVar1)) {
@@ -3607,40 +3617,40 @@ Mayhem_SpawnInstance(scr_string_t param_1,scr_string_t param_2,vec3_t *param_3,v
                          ,"%s\n\t0x%p not in [0x%p, 0x%p]");
     }
     if (pMVar1->scriptName == 0) break;
-    uVar4 = (int)uVar5 + 1;
-    uVar5 = (ulonglong)uVar4;
+    uVar3 = (int)uVar4 + 1;
+    uVar4 = (ulonglong)uVar3;
     pMVar1 = pMVar1 + 1;
-    if (0xf < uVar4) {
+    if (0xf < uVar3) {
 LAB_1418d9055:
-      SL_ConvertToString(param_1);
+      SL_ConvertToString(mayhemName);
       Com_PrintError(0x13,
                      "Could not find empty slot to spawn Mayhem Entity (name = %s).  Slot count = %zu.\n"
                     );
       return 0;
     }
   }
-  pMVar1 = s_spawnedMayhems + uVar5;
+  pMVar1 = s_spawnedMayhems + uVar4;
   if (pMVar1 != (MayhemInstance *)0x0) {
-    SL_AddRefToString(param_1);
-    s_spawnedMayhems[uVar5].scriptName = param_1;
-    s_spawnedMayhems[uVar5].curTime = 0.0;
-    s_spawnedMayhems[uVar5].oldTime = 0.0;
-    s_spawnedMayhems[uVar5].linkTo = (ClientEntityLinkToDef *)0x0;
-    s_spawnedMayhems[uVar5].initialFlags = 2;
-    s_spawnedMayhems[uVar5].flags = 0;
-    s_spawnedMayhems[uVar5].initialPose.origin.v[0] = param_3->v[0];
-    s_spawnedMayhems[uVar5].initialPose.origin.v[1] = param_3->v[1];
-    s_spawnedMayhems[uVar5].initialPose.origin.v[2] = param_3->v[2];
-    (pMVar1->initialPose).quat.v[0] = param_4->v[0];
-    s_spawnedMayhems[uVar5].initialPose.quat.v[1] = param_4->v[1];
-    s_spawnedMayhems[uVar5].initialPose.quat.v[2] = param_4->v[2];
-    s_spawnedMayhems[uVar5].initialPose.quat.v[3] = param_4->v[3];
-    pcVar2 = SL_ConvertToString(param_2);
-    XVar3 = DB_FindXAssetHeader(ASSET_TYPE_MAYHEM,pcVar2,1);
-    if (XVar3.physicsLibrary == (PhysicsLibrary *)0x0) {
+    SL_AddRefToString(mayhemName);
+    s_spawnedMayhems[uVar4].scriptName = mayhemName;
+    s_spawnedMayhems[uVar4].curTime = 0.0;
+    s_spawnedMayhems[uVar4].oldTime = 0.0;
+    s_spawnedMayhems[uVar4].linkTo = (ClientEntityLinkToDef *)0x0;
+    s_spawnedMayhems[uVar4].initialFlags = 2;
+    s_spawnedMayhems[uVar4].flags = 0;
+    s_spawnedMayhems[uVar4].initialPose.origin.v[0] = spawnPos->v[0];
+    s_spawnedMayhems[uVar4].initialPose.origin.v[1] = spawnPos->v[1];
+    s_spawnedMayhems[uVar4].initialPose.origin.v[2] = spawnPos->v[2];
+    (pMVar1->initialPose).quat.v[0] = spawnQuat->v[0];
+    s_spawnedMayhems[uVar4].initialPose.quat.v[1] = spawnQuat->v[1];
+    s_spawnedMayhems[uVar4].initialPose.quat.v[2] = spawnQuat->v[2];
+    s_spawnedMayhems[uVar4].initialPose.quat.v[3] = spawnQuat->v[3];
+    givenName = SL_ConvertToString(assetName);
+    XVar2 = DB_FindXAssetHeader(ASSET_TYPE_MAYHEM,givenName,1);
+    if (XVar2.physicsLibrary == (PhysicsLibrary *)0x0) {
       Com_PrintError(0x13,"Failed to find mayhem asset \'%s\'\n");
     }
-    s_spawnedMayhems[uVar5].mayhem = (MayhemData *)XVar3;
+    s_spawnedMayhems[uVar4].mayhem = (MayhemData *)XVar2;
     Mayhem_InitEntity(pMVar1,1,LOCAL_CLIENT_0);
     return 1;
   }
@@ -3665,7 +3675,7 @@ LAB_1418d9055:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Mayhem_FlagForTransfer(scr_string_t param_1,bool param_2)
+void __cdecl Mayhem_FlagForTransfer(scr_string_t mayhemName,bool doEnable)
 
 {
   uint uVar1;
@@ -3675,9 +3685,9 @@ void __cdecl Mayhem_FlagForTransfer(scr_string_t param_1,bool param_2)
   uVar2 = 0;
   psVar3 = &s_spawnedMayhems[0].scriptName;
   do {
-    if (*psVar3 == param_1) {
+    if (*psVar3 == mayhemName) {
       if (uVar2 * 0x50 != -0x14ffe4ba0) {
-        if (!param_2) {
+        if (!doEnable) {
           s_spawnedMayhems[uVar2].flags = s_spawnedMayhems[uVar2].flags & 0xfffffff7;
           return;
         }
@@ -3696,7 +3706,7 @@ void __cdecl Mayhem_FlagForTransfer(scr_string_t param_1,bool param_2)
     uVar2 = (ulonglong)uVar1;
     psVar3 = psVar3 + 0x14;
   } while (uVar1 < 0x10);
-  SL_ConvertToString(param_1);
+  SL_ConvertToString(mayhemName);
   Com_PrintError(0x13,"Could not find spawned Mayhem Entity (name = %s) to add ref.\n");
   return;
 }
@@ -3722,7 +3732,7 @@ void __cdecl Mayhem_FlagForTransfer(scr_string_t param_1,bool param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Copy_MayhemObj(MayhemObj *param_1,MayhemObj *param_2)
+void __cdecl Copy_MayhemObj(MayhemObj *out,MayhemObj *in)
 
 {
   undefined8 uVar1;
@@ -3780,16 +3790,16 @@ void __cdecl Copy_MayhemObj(MayhemObj *param_1,MayhemObj *param_2)
   local_48 = __security_cookie ^ (ulonglong)auStackY_13f8;
   pcVar31 = local_1248;
   lVar28 = 0x10;
-  local_13b8 = param_1;
-  local_1380 = param_2;
+  local_13b8 = out;
+  local_1380 = in;
   do {
     cpose_t::cpose_t(pcVar31);
     pcVar31 = pcVar31 + 1;
     lVar28 = lVar28 + -1;
   } while (lVar28 != 0);
-  pcVar31 = &param_1->prePostPose;
+  pcVar31 = &out->prePostPose;
   local_1378 = pcVar31;
-  Copy_CPose(pcVar31,&param_2->prePostPose);
+  Copy_CPose(pcVar31,&in->prePostPose);
   lVar28 = 2;
   puVar21 = local_1368;
   do {
@@ -3834,10 +3844,10 @@ void __cdecl Copy_MayhemObj(MayhemObj *param_1,MayhemObj *param_2)
   puVar24[0x12] = uVar3;
   puVar24[0x13] = uVar4;
   uVar29 = 0;
-  pp_Var30 = &param_1->pose[0].origin.Get_origin;
-  local_1398 = (longlong)param_2 + (0x30 - (longlong)param_1);
-  local_1390 = (longlong)param_2 + (0x38 - (longlong)param_1);
-  local_1388 = (longlong)param_2 + (-0x30 - (longlong)param_1);
+  pp_Var30 = &out->pose[0].origin.Get_origin;
+  local_1398 = (longlong)in + (0x30 - (longlong)out);
+  local_1390 = (longlong)in + (0x38 - (longlong)out);
+  local_1388 = (longlong)in + (-0x30 - (longlong)out);
   uVar33 = uVar29;
   while( true ) {
     lVar28 = local_1388;
@@ -3915,7 +3925,7 @@ void __cdecl Copy_MayhemObj(MayhemObj *param_1,MayhemObj *param_2)
       pvVar32 = (vec3_t *)((longlong)pvVar32 + 1);
     }
     lVar28 = 2;
-    pcVar26 = param_1->pose + (int)uVar33;
+    pcVar26 = out->pose + (int)uVar33;
     pcVar31 = local_1248 + (int)uVar33;
     do {
       pcVar27 = pcVar31;
@@ -3995,7 +4005,7 @@ void __cdecl Copy_MayhemObj(MayhemObj *param_1,MayhemObj *param_2)
     uVar33 = uVar33 + 1;
     pp_Var30 = pp_Var30 + 0x24;
     if (0xf < uVar33) {
-      memcpy(param_1,local_1380,0x1440);
+      memcpy(out,local_1380,0x1440);
       lVar28 = 2;
       puVar21 = local_1368;
       do {
@@ -4176,7 +4186,7 @@ void __cdecl Copy_MayhemObj(MayhemObj *param_1,MayhemObj *param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Mayhem_KillInstance(scr_string_t param_1)
+void __cdecl Mayhem_KillInstance(scr_string_t mayhemName)
 
 {
   int iVar1;
@@ -4193,7 +4203,7 @@ void __cdecl Mayhem_KillInstance(scr_string_t param_1)
   uVar6 = 0;
   do {
     uVar5 = (uint)uVar6;
-    if (*psVar2 == param_1) {
+    if (*psVar2 == mayhemName) {
       _Dst = s_spawnedMayhems + uVar6;
       if (_Dst != (MayhemInstance *)0x0) {
         if ((s_spawnedMayhems[uVar6].flags & 8) != 0) {
@@ -4269,7 +4279,7 @@ LAB_1418d71aa:
     uVar6 = (ulonglong)(uVar5 + 1);
     psVar2 = psVar2 + 0x14;
   } while (uVar5 + 1 < 0x10);
-  SL_ConvertToString(param_1);
+  SL_ConvertToString(mayhemName);
   Com_PrintError(0x13,"Could not find spawned Mayhem Entity (name = %s) to kill.\n");
   return;
 }
@@ -4297,7 +4307,7 @@ LAB_1418d71aa:
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-MayhemObj * __cdecl Mayhem_GetSpawnedObject(scr_string_t param_1)
+MayhemObj * __cdecl Mayhem_GetSpawnedObject(scr_string_t mayhemName)
 
 {
   scr_string_t *psVar1;
@@ -4308,7 +4318,7 @@ MayhemObj * __cdecl Mayhem_GetSpawnedObject(scr_string_t param_1)
   psVar1 = &s_spawnedMayhems[0].scriptName;
   uVar2 = 0;
   do {
-    if (*psVar1 == param_1) {
+    if (*psVar1 == mayhemName) {
       if ((ulonglong)uVar2 * 5 != 0xfffffffeb001b46) {
         if (cm.mapEnts != (MapEnts *)0x0) {
           uVar3 = (cm.mapEnts)->numMayhemScenes;
@@ -4320,7 +4330,7 @@ MayhemObj * __cdecl Mayhem_GetSpawnedObject(scr_string_t param_1)
     uVar2 = uVar2 + 1;
     psVar1 = psVar1 + 0x14;
   } while (uVar2 < 0x10);
-  SL_ConvertToString(param_1);
+  SL_ConvertToString(mayhemName);
   Com_PrintError(0x13,"Could not find spawned Mayhem Entity (name = %s).\n");
   return (MayhemObj *)0x0;
 }
@@ -4343,14 +4353,14 @@ MayhemObj * __cdecl Mayhem_GetSpawnedObject(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Mayhem_PlayInstance(scr_string_t param_1)
+void __cdecl Mayhem_PlayInstance(scr_string_t mayhemName)
 
 {
   MayhemInstance *pMVar1;
   
-  pMVar1 = Mayhem_GetInstanceByName(param_1);
+  pMVar1 = Mayhem_GetInstanceByName(mayhemName);
   if (pMVar1 == (MayhemInstance *)0x0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Could not find Mayhem Entity (name = %s) to play.\n");
     return;
   }
@@ -4376,14 +4386,14 @@ void __cdecl Mayhem_PlayInstance(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Mayhem_PauseInstance(scr_string_t param_1)
+void __cdecl Mayhem_PauseInstance(scr_string_t mayhemName)
 
 {
   MayhemInstance *pMVar1;
   
-  pMVar1 = Mayhem_GetInstanceByName(param_1);
+  pMVar1 = Mayhem_GetInstanceByName(mayhemName);
   if (pMVar1 == (MayhemInstance *)0x0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Could not find Mayhem Entity (name = %s) to pause.\n");
     return;
   }
@@ -4409,14 +4419,14 @@ void __cdecl Mayhem_PauseInstance(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Mayhem_HideInstance(scr_string_t param_1)
+void __cdecl Mayhem_HideInstance(scr_string_t mayhemName)
 
 {
   MayhemInstance *pMVar1;
   
-  pMVar1 = Mayhem_GetInstanceByName(param_1);
+  pMVar1 = Mayhem_GetInstanceByName(mayhemName);
   if (pMVar1 == (MayhemInstance *)0x0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Could not find Mayhem Entity (name = %s) to hide.\n");
     return;
   }
@@ -4442,14 +4452,14 @@ void __cdecl Mayhem_HideInstance(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Mayhem_ShowInstance(scr_string_t param_1)
+void __cdecl Mayhem_ShowInstance(scr_string_t mayhemName)
 
 {
   MayhemInstance *pMVar1;
   
-  pMVar1 = Mayhem_GetInstanceByName(param_1);
+  pMVar1 = Mayhem_GetInstanceByName(mayhemName);
   if (pMVar1 == (MayhemInstance *)0x0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Could not find Mayhem Entity (name = %s) to show.\n");
     return;
   }
@@ -4475,14 +4485,14 @@ void __cdecl Mayhem_ShowInstance(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Mayhem_SetDelayedUpdate(scr_string_t param_1)
+void __cdecl Mayhem_SetDelayedUpdate(scr_string_t mayhemName)
 
 {
   MayhemInstance *pMVar1;
   
-  pMVar1 = Mayhem_GetInstanceByName(param_1);
+  pMVar1 = Mayhem_GetInstanceByName(mayhemName);
   if (pMVar1 == (MayhemInstance *)0x0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Could not find Mayhem Entity (name = %s) to set delayed update.\n");
     return;
   }
@@ -4508,24 +4518,24 @@ void __cdecl Mayhem_SetDelayedUpdate(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Mayhem_UpdatePlacement(scr_string_t param_1,vec3_t *param_2,vec4_t *param_3)
+void __cdecl Mayhem_UpdatePlacement(scr_string_t mayhemName,vec3_t *newPos,vec4_t *newQuat)
 
 {
   MayhemInstance *pMVar1;
   
-  pMVar1 = Mayhem_GetInstanceByName(param_1);
+  pMVar1 = Mayhem_GetInstanceByName(mayhemName);
   if (pMVar1 == (MayhemInstance *)0x0) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(mayhemName);
     Com_PrintError(0x13,"Could not find Mayhem Entity (name = %s) to update placement.\n");
     return;
   }
-  (pMVar1->initialPose).origin.v[0] = param_2->v[0];
-  (pMVar1->initialPose).origin.v[1] = param_2->v[1];
-  (pMVar1->initialPose).origin.v[2] = param_2->v[2];
-  (pMVar1->initialPose).quat.v[0] = param_3->v[0];
-  (pMVar1->initialPose).quat.v[1] = param_3->v[1];
-  (pMVar1->initialPose).quat.v[2] = param_3->v[2];
-  (pMVar1->initialPose).quat.v[3] = param_3->v[3];
+  (pMVar1->initialPose).origin.v[0] = newPos->v[0];
+  (pMVar1->initialPose).origin.v[1] = newPos->v[1];
+  (pMVar1->initialPose).origin.v[2] = newPos->v[2];
+  (pMVar1->initialPose).quat.v[0] = newQuat->v[0];
+  (pMVar1->initialPose).quat.v[1] = newQuat->v[1];
+  (pMVar1->initialPose).quat.v[2] = newQuat->v[2];
+  (pMVar1->initialPose).quat.v[3] = newQuat->v[3];
   return;
 }
 
@@ -4570,18 +4580,18 @@ void __cdecl Mayhem_UpdatePlacement(scr_string_t param_1,vec3_t *param_2,vec4_t 
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Mayhem_WriteSaveGame(MemoryFile *param_1)
+void __cdecl Mayhem_WriteSaveGame(MemoryFile *memFile)
 
 {
   MayhemInstance *pMVar1;
   bool bVar2;
   char *pcVar3;
-  float *pfVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
+  float *p;
+  uint uVar4;
+  ulonglong uVar5;
+  longlong lVar6;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x7b5,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
@@ -4607,37 +4617,37 @@ void __cdecl Mayhem_WriteSaveGame(MemoryFile *param_1)
                          "%s");
     }
   }
-  MemFile_WriteData(param_1,4,&(cm.mapEnts)->numMayhemScenes);
-  uVar6 = 0;
+  MemFile_WriteData(memFile,4,&(cm.mapEnts)->numMayhemScenes);
+  uVar5 = 0;
   if ((cm.mapEnts)->numMayhemScenes != 0) {
     do {
       pMVar1 = (cm.mapEnts)->mayhemScenes;
-      MemFile_WriteData(param_1,4,&pMVar1[uVar6].curTime);
-      MemFile_WriteData(param_1,4,&pMVar1[uVar6].oldTime);
-      MemFile_WriteData(param_1,4,&pMVar1[uVar6].flags);
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < (cm.mapEnts)->numMayhemScenes);
+      MemFile_WriteData(memFile,4,&pMVar1[uVar5].curTime);
+      MemFile_WriteData(memFile,4,&pMVar1[uVar5].oldTime);
+      MemFile_WriteData(memFile,4,&pMVar1[uVar5].flags);
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while (uVar4 < (cm.mapEnts)->numMayhemScenes);
   }
-  pfVar4 = &s_spawnedMayhems[0].curTime;
-  lVar7 = 0x10;
+  p = &s_spawnedMayhems[0].curTime;
+  lVar6 = 0x10;
   do {
-    MemFile_WriteData(param_1,0x1c,(MayhemInstance *)(pfVar4 + -0xd));
-    pcVar3 = SL_ConvertToString((scr_string_t)pfVar4[-1]);
-    MemFile_WriteCString(param_1,pcVar3);
-    MemFile_WriteData(param_1,4,pfVar4);
-    MemFile_WriteData(param_1,4,pfVar4 + 1);
-    MemFile_WriteData(param_1,4,pfVar4 + 2);
-    MemFile_WriteData(param_1,4,pfVar4 + 3);
+    MemFile_WriteData(memFile,0x1c,(MayhemInstance *)(p + -0xd));
+    pcVar3 = SL_ConvertToString((scr_string_t)p[-1]);
+    MemFile_WriteCString(memFile,pcVar3);
+    MemFile_WriteData(memFile,4,p);
+    MemFile_WriteData(memFile,4,p + 1);
+    MemFile_WriteData(memFile,4,p + 2);
+    MemFile_WriteData(memFile,4,p + 3);
     pcVar3 = (char *)0x0;
-    if (*(MayhemData **)(pfVar4 + -5) != (MayhemData *)0x0) {
-      pcVar3 = (*(MayhemData **)(pfVar4 + -5))->name;
+    if (*(MayhemData **)(p + -5) != (MayhemData *)0x0) {
+      pcVar3 = (*(MayhemData **)(p + -5))->name;
     }
-    MemFile_WriteCString(param_1,pcVar3);
-    pfVar4 = pfVar4 + 0x14;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
-  MemFile_WriteData(param_1,0x100,s_mayhemSounds);
+    MemFile_WriteCString(memFile,pcVar3);
+    p = p + 0x14;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
+  MemFile_WriteData(memFile,0x100,s_mayhemSounds);
   return;
 }
 
@@ -4680,7 +4690,7 @@ void __cdecl Mayhem_WriteSaveGame(MemoryFile *param_1)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Mayhem_ReadSaveGame(MemoryFile *param_1)
+void __cdecl Mayhem_ReadSaveGame(MemoryFile *memFile)
 
 {
   scr_string_t sVar1;
@@ -4690,71 +4700,71 @@ void __cdecl Mayhem_ReadSaveGame(MemoryFile *param_1)
   XAssetHeader XVar5;
   ulonglong uVar6;
   uint uVar7;
-  float *pfVar8;
-  MayhemInstance *pMVar9;
-  uint uVar10;
-  longlong lVar11;
+  float *p;
+  MayhemInstance *pMVar8;
+  uint uVar9;
+  longlong lVar10;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x7e7,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  MemFile_ReadData(param_1,4,&(cm.mapEnts)->numMayhemScenes);
+  MemFile_ReadData(memFile,4,&(cm.mapEnts)->numMayhemScenes);
   uVar6 = 0;
   if ((cm.mapEnts)->numMayhemScenes != 0) {
     do {
-      pMVar9 = (cm.mapEnts)->mayhemScenes;
-      MemFile_ReadData(param_1,4,&pMVar9[uVar6].curTime);
-      MemFile_ReadData(param_1,4,&pMVar9[uVar6].oldTime);
-      MemFile_ReadData(param_1,4,&pMVar9[uVar6].flags);
-      uVar10 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar10;
-    } while (uVar10 < (cm.mapEnts)->numMayhemScenes);
+      pMVar8 = (cm.mapEnts)->mayhemScenes;
+      MemFile_ReadData(memFile,4,&pMVar8[uVar6].curTime);
+      MemFile_ReadData(memFile,4,&pMVar8[uVar6].oldTime);
+      MemFile_ReadData(memFile,4,&pMVar8[uVar6].flags);
+      uVar9 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar9;
+    } while (uVar9 < (cm.mapEnts)->numMayhemScenes);
   }
-  pfVar8 = &s_spawnedMayhems[0].curTime;
-  lVar11 = 0x10;
+  p = &s_spawnedMayhems[0].curTime;
+  lVar10 = 0x10;
   do {
-    MemFile_ReadData(param_1,0x1c,(MayhemInstance *)(pfVar8 + -0xd));
-    pcVar4 = MemFile_ReadCString(param_1);
+    MemFile_ReadData(memFile,0x1c,(MayhemInstance *)(p + -0xd));
+    pcVar4 = MemFile_ReadCString(memFile);
     sVar1 = 0;
     if (pcVar4 != (char *)0x0) {
       sVar1 = SL_GetString(pcVar4,0);
     }
-    pfVar8[-1] = (float)sVar1;
-    MemFile_ReadData(param_1,4,pfVar8);
-    MemFile_ReadData(param_1,4,pfVar8 + 1);
-    MemFile_ReadData(param_1,4,pfVar8 + 2);
-    MemFile_ReadData(param_1,4,pfVar8 + 3);
-    pcVar4 = MemFile_ReadCString(param_1);
+    p[-1] = (float)sVar1;
+    MemFile_ReadData(memFile,4,p);
+    MemFile_ReadData(memFile,4,p + 1);
+    MemFile_ReadData(memFile,4,p + 2);
+    MemFile_ReadData(memFile,4,p + 3);
+    pcVar4 = MemFile_ReadCString(memFile);
     if (pcVar4 != (char *)0x0) {
       XVar5 = DB_FindXAssetHeader(ASSET_TYPE_MAYHEM,pcVar4,1);
       if (XVar5.physicsLibrary == (PhysicsLibrary *)0x0) {
         Com_PrintError(0x13,"Failed to find mayhem asset \'%s\'\n");
       }
-      *(XAssetHeader *)(pfVar8 + -5) = XVar5;
+      *(XAssetHeader *)(p + -5) = XVar5;
     }
-    pfVar8 = pfVar8 + 0x14;
-    lVar11 = lVar11 + -1;
-  } while (lVar11 != 0);
-  uVar10 = 0;
+    p = p + 0x14;
+    lVar10 = lVar10 + -1;
+  } while (lVar10 != 0);
+  uVar9 = 0;
   do {
     uVar2 = Mayhem_GetMapEntityCount();
-    uVar2 = uVar2 + uVar10;
+    uVar2 = uVar2 + uVar9;
     if (cm.mapEnts == (MapEnts *)0x0) {
       uVar7 = 0;
 LAB_1418d82b2:
-      pMVar9 = s_spawnedMayhems + (uVar2 - uVar7);
-      iVar3 = Mayhem_IsSpawnedInstanceActive(pMVar9);
+      pMVar8 = s_spawnedMayhems + (uVar2 - uVar7);
+      iVar3 = Mayhem_IsSpawnedInstanceActive(pMVar8);
       if (iVar3 != 0) goto LAB_1418d82cf;
     }
     else {
       uVar7 = (cm.mapEnts)->numMayhemScenes;
       if (uVar7 <= uVar2) goto LAB_1418d82b2;
-      pMVar9 = (cm.mapEnts)->mayhemScenes + uVar2;
+      pMVar8 = (cm.mapEnts)->mayhemScenes + uVar2;
 LAB_1418d82cf:
-      if (pMVar9 != (MayhemInstance *)0x0) {
-        if (pMVar9->scriptName == 0) {
+      if (pMVar8 != (MayhemInstance *)0x0) {
+        if (pMVar8->scriptName == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\mayhem.cpp",0x81c,
                              ASSERT_TYPE_ASSERT,
@@ -4770,12 +4780,12 @@ LAB_1418d82cf:
         }
         uVar6 = (ulonglong)s_numMayhemObjs;
         s_numMayhemObjs = s_numMayhemObjs + 1;
-        Mayhem_RefreshEntity(pMVar9,s_mayhemObjs + uVar6,LOCAL_CLIENT_0);
+        Mayhem_RefreshEntity(pMVar8,s_mayhemObjs + uVar6,LOCAL_CLIENT_0);
       }
     }
-    uVar10 = uVar10 + 1;
-    if (0xf < uVar10) {
-      MemFile_ReadData(param_1,0x100,s_mayhemSounds);
+    uVar9 = uVar9 + 1;
+    if (0xf < uVar9) {
+      MemFile_ReadData(memFile,0x100,s_mayhemSounds);
       return;
     }
   } while( true );
@@ -4799,10 +4809,10 @@ LAB_1418d82cf:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Mayhem_ReleaseResources(MayhemData *param_1)
+void __cdecl Mayhem_ReleaseResources(MayhemData *mayhem)
 
 {
-  R_Mayhem_ReleaseAnimResources(param_1->anims,param_1->numAnims);
+  R_Mayhem_ReleaseAnimResources(mayhem->anims,mayhem->numAnims);
   return;
 }
 

@@ -2,7 +2,7 @@
 
 // 142C19DE0  strLen  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:68)
 
-int __cdecl hkUtf8::strLen(char *param_1)
+int __cdecl hkUtf8::strLen(char *s)
 
 {
   byte bVar1;
@@ -11,13 +11,13 @@ int __cdecl hkUtf8::strLen(char *param_1)
   byte bVar4;
   
   iVar3 = 0;
-  if (param_1 != (char *)0x0) {
-    bVar1 = *param_1;
+  if (s != (char *)0x0) {
+    bVar1 = *s;
     iVar2 = 0;
     while (iVar3 = iVar2, bVar1 != 0) {
       bVar4 = bVar1 & 0xc0;
-      param_1 = param_1 + 1;
-      bVar1 = *param_1;
+      s = s + 1;
+      bVar1 = *s;
       iVar2 = iVar3 + 1;
       if (bVar4 == 0x80) {
         iVar2 = iVar3;
@@ -30,51 +30,51 @@ int __cdecl hkUtf8::strLen(char *param_1)
 
 // 142C1A8E0  utf8FromCodePoint  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:86)
 
-int __cdecl hkUtf8::utf8FromCodePoint(char *param_1,uint param_2)
+int __cdecl hkUtf8::utf8FromCodePoint(char *buf,uint cp)
 
 {
   byte bVar1;
   byte bVar2;
   
-  bVar2 = (byte)param_2;
-  if (param_2 < 0x80) {
-    *param_1 = bVar2;
+  bVar2 = (byte)cp;
+  if (cp < 0x80) {
+    *buf = bVar2;
     return 1;
   }
-  if (param_2 < 0x800) {
-    *param_1 = (byte)(param_2 >> 6) | 0xc0;
-    param_1[1] = bVar2 & 0x3f | 0x80;
+  if (cp < 0x800) {
+    *buf = (byte)(cp >> 6) | 0xc0;
+    buf[1] = bVar2 & 0x3f | 0x80;
     return 2;
   }
-  if (param_2 < 0x10000) {
-    *param_1 = (byte)(param_2 >> 0xc) | 0xe0;
-    param_1[1] = (byte)(param_2 >> 6) & 0x3f | 0x80;
-    param_1[2] = bVar2 & 0x3f | 0x80;
+  if (cp < 0x10000) {
+    *buf = (byte)(cp >> 0xc) | 0xe0;
+    buf[1] = (byte)(cp >> 6) & 0x3f | 0x80;
+    buf[2] = bVar2 & 0x3f | 0x80;
     return 3;
   }
-  if (param_2 < 0x200000) {
-    *param_1 = (byte)(param_2 >> 0x12) | 0xf0;
-    param_1[1] = (byte)(param_2 >> 0xc) & 0x3f | 0x80;
-    param_1[2] = (byte)(param_2 >> 6) & 0x3f | 0x80;
-    param_1[3] = bVar2 & 0x3f | 0x80;
+  if (cp < 0x200000) {
+    *buf = (byte)(cp >> 0x12) | 0xf0;
+    buf[1] = (byte)(cp >> 0xc) & 0x3f | 0x80;
+    buf[2] = (byte)(cp >> 6) & 0x3f | 0x80;
+    buf[3] = bVar2 & 0x3f | 0x80;
     return 4;
   }
-  bVar1 = (byte)(param_2 >> 0x18);
-  if (param_2 < 0x4000000) {
-    *param_1 = bVar1 | 0xf8;
-    param_1[1] = (byte)(param_2 >> 0x12) & 0x3f | 0x80;
-    param_1[2] = (byte)(param_2 >> 0xc) & 0x3f | 0x80;
-    param_1[3] = (byte)(param_2 >> 6) & 0x3f | 0x80;
-    param_1[4] = bVar2 & 0x3f | 0x80;
+  bVar1 = (byte)(cp >> 0x18);
+  if (cp < 0x4000000) {
+    *buf = bVar1 | 0xf8;
+    buf[1] = (byte)(cp >> 0x12) & 0x3f | 0x80;
+    buf[2] = (byte)(cp >> 0xc) & 0x3f | 0x80;
+    buf[3] = (byte)(cp >> 6) & 0x3f | 0x80;
+    buf[4] = bVar2 & 0x3f | 0x80;
     return 5;
   }
-  if (param_2 < 0x80000000) {
-    *param_1 = bVar1 >> 6 | 0xfc;
-    param_1[1] = bVar1 & 0x3f | 0x80;
-    param_1[2] = (byte)(param_2 >> 0x12) & 0x3f | 0x80;
-    param_1[3] = (byte)(param_2 >> 0xc) & 0x3f | 0x80;
-    param_1[4] = (byte)(param_2 >> 6) & 0x3f | 0x80;
-    param_1[5] = bVar2 & 0x3f | 0x80;
+  if (cp < 0x80000000) {
+    *buf = bVar1 >> 6 | 0xfc;
+    buf[1] = bVar1 & 0x3f | 0x80;
+    buf[2] = (byte)(cp >> 0x12) & 0x3f | 0x80;
+    buf[3] = (byte)(cp >> 0xc) & 0x3f | 0x80;
+    buf[4] = (byte)(cp >> 6) & 0x3f | 0x80;
+    buf[5] = bVar2 & 0x3f | 0x80;
     return 6;
   }
   return 0;
@@ -83,7 +83,7 @@ int __cdecl hkUtf8::utf8FromCodePoint(char *param_1,uint param_2)
 
 // 142C1B070  utf8FromWide  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:140)
 
-int __cdecl hkUtf8::utf8FromWide(char *param_1,int param_2,wchar_t *param_3,int param_4)
+int __cdecl hkUtf8::utf8FromWide(char *dst,int dstCap,wchar_t *src,int srcCount)
 
 {
   wchar_t *pwVar1;
@@ -97,93 +97,93 @@ int __cdecl hkUtf8::utf8FromWide(char *param_1,int param_2,wchar_t *param_3,int 
   ulonglong uVar9;
   ulonglong uVar10;
   
-  if (param_2 == 0) {
-    iVar3 = Detail::utf8LengthForUtf16((ushort *)param_3,param_4);
+  if (dstCap == 0) {
+    iVar3 = Detail::utf8LengthForUtf16((ushort *)src,srcCount);
     return iVar3;
   }
   iVar3 = 0;
   uVar9 = 0;
-  if (param_4 != 0) {
+  if (srcCount != 0) {
     do {
       uVar7 = (int)uVar9 + 1;
       uVar10 = (ulonglong)uVar7;
-      wVar2 = param_3[uVar9];
+      wVar2 = src[uVar9];
       uVar8 = (uint)(ushort)wVar2;
       bVar6 = (byte)wVar2;
       if (wVar2 == L'\0') break;
       if ((ushort)wVar2 < 0x80) {
-        if (param_2 <= iVar3 + 1) {
-          param_1[iVar3] = '\0';
-          iVar4 = Detail::utf8LengthForUtf16((ushort *)(param_3 + uVar10),param_4 - uVar7);
+        if (dstCap <= iVar3 + 1) {
+          dst[iVar3] = '\0';
+          iVar4 = Detail::utf8LengthForUtf16((ushort *)(src + uVar10),srcCount - uVar7);
           return iVar4 + 1 + iVar3;
         }
-        param_1[iVar3] = bVar6;
+        dst[iVar3] = bVar6;
       }
       else {
         if ((ushort)wVar2 < 0x800) {
-          if (param_2 <= iVar3 + 2) {
-            param_1[iVar3] = '\0';
-            iVar4 = Detail::utf8LengthForUtf16((ushort *)(param_3 + uVar10),param_4 - uVar7);
+          if (dstCap <= iVar3 + 2) {
+            dst[iVar3] = '\0';
+            iVar4 = Detail::utf8LengthForUtf16((ushort *)(src + uVar10),srcCount - uVar7);
             return iVar4 + 2 + iVar3;
           }
-          param_1[iVar3] = (byte)((ushort)wVar2 >> 6) | 0xc0;
+          dst[iVar3] = (byte)((ushort)wVar2 >> 6) | 0xc0;
           iVar3 = iVar3 + 1;
         }
         else {
           if ((ushort)(wVar2 + L'⠀') < 0x800) {
-            if (((uint)param_4 <= uVar7) || (pwVar1 = param_3 + uVar10, *pwVar1 == L'\0')) {
-              if (iVar3 + 3 < param_2) {
-                (param_1 + iVar3)[0] = -0x11;
-                (param_1 + iVar3)[1] = -0x41;
-                param_1[(longlong)iVar3 + 2] = -0x43;
-                param_1[(longlong)iVar3 + 3] = '\0';
+            if (((uint)srcCount <= uVar7) || (pwVar1 = src + uVar10, *pwVar1 == L'\0')) {
+              if (iVar3 + 3 < dstCap) {
+                (dst + iVar3)[0] = -0x11;
+                (dst + iVar3)[1] = -0x41;
+                dst[(longlong)iVar3 + 2] = -0x43;
+                dst[(longlong)iVar3 + 3] = '\0';
                 return iVar3 + 4;
               }
-              param_1[iVar3] = '\0';
+              dst[iVar3] = '\0';
               return iVar3 + 4;
             }
             uVar8 = (int)uVar9 + 2;
             uVar10 = (ulonglong)uVar8;
-            if (param_2 <= iVar3 + 4) {
-              param_1[iVar3] = '\0';
-              iVar4 = Detail::utf8LengthForUtf16((ushort *)(param_3 + uVar10),param_4 - uVar8);
+            if (dstCap <= iVar3 + 4) {
+              dst[iVar3] = '\0';
+              iVar4 = Detail::utf8LengthForUtf16((ushort *)(src + uVar10),srcCount - uVar8);
               return iVar4 + 4 + iVar3;
             }
             uVar8 = (uint)(ushort)wVar2 * 0x400 + -0x35fdc00 + (uint)(ushort)*pwVar1;
-            param_1[iVar3] = (byte)(uVar8 >> 0x12) | 0xf0;
+            dst[iVar3] = (byte)(uVar8 >> 0x12) | 0xf0;
             iVar4 = iVar3 + 2;
-            param_1[iVar3 + 1] = (byte)(uVar8 >> 0xc) & 0x3f | 0x80;
+            dst[iVar3 + 1] = (byte)(uVar8 >> 0xc) & 0x3f | 0x80;
             bVar5 = (byte)(uVar8 >> 6);
             iVar3 = iVar3 + 3;
           }
           else {
-            if (param_2 <= iVar3 + 3) {
-              param_1[iVar3] = '\0';
-              iVar4 = Detail::utf8LengthForUtf16((ushort *)(param_3 + uVar10),param_4 - uVar7);
+            if (dstCap <= iVar3 + 3) {
+              dst[iVar3] = '\0';
+              iVar4 = Detail::utf8LengthForUtf16((ushort *)(src + uVar10),srcCount - uVar7);
               return iVar4 + 3 + iVar3;
             }
-            param_1[iVar3] = (byte)((ushort)wVar2 >> 0xc) | 0xe0;
+            dst[iVar3] = (byte)((ushort)wVar2 >> 0xc) | 0xe0;
             iVar4 = iVar3 + 1;
             bVar5 = (byte)((ushort)wVar2 >> 6);
             iVar3 = iVar3 + 2;
           }
           bVar6 = (byte)uVar8;
-          param_1[iVar4] = bVar5 & 0x3f | 0x80;
+          dst[iVar4] = bVar5 & 0x3f | 0x80;
         }
-        param_1[iVar3] = bVar6 & 0x3f | 0x80;
+        dst[iVar3] = bVar6 & 0x3f | 0x80;
       }
       iVar3 = iVar3 + 1;
       uVar9 = uVar10;
-    } while ((uint)uVar10 < (uint)param_4);
+    } while ((uint)uVar10 < (uint)srcCount);
   }
-  param_1[iVar3] = '\0';
+  dst[iVar3] = '\0';
   return iVar3 + 1;
 }
 
 
 // 142C1B210  wideFromUtf8  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:150)
 
-int __cdecl hkUtf8::wideFromUtf8(wchar_t *param_1,int param_2,char *param_3,int param_4)
+int __cdecl hkUtf8::wideFromUtf8(wchar_t *dst,int dstCap,char *src,int srcCount)
 
 {
   byte *pbVar1;
@@ -197,12 +197,12 @@ int __cdecl hkUtf8::wideFromUtf8(wchar_t *param_1,int param_2,char *param_3,int 
   int iVar9;
   int iVar10;
   
-  if (param_2 == 0) {
-    iVar3 = Detail::utf16LengthForUtf8(param_3,param_4);
+  if (dstCap == 0) {
+    iVar3 = Detail::utf16LengthForUtf8(src,srcCount);
     return iVar3;
   }
   iVar3 = 0;
-  if (param_4 != 0) {
+  if (srcCount != 0) {
     lVar8 = 0;
     iVar9 = 2;
     iVar10 = 1;
@@ -210,107 +210,105 @@ int __cdecl hkUtf8::wideFromUtf8(wchar_t *param_1,int param_2,char *param_3,int 
     while( true ) {
       iVar7 = (int)uVar4;
       uVar5 = (ulonglong)(iVar7 + 1U);
-      bVar2 = param_3[uVar4];
+      bVar2 = src[uVar4];
       if (bVar2 == 0) break;
       if (bVar2 < 0xc0) {
-        if (param_2 <= iVar10) {
-          param_1[iVar3] = L'\0';
-          iVar9 = Detail::utf16LengthForUtf8(param_3 + uVar5,param_4 - (iVar7 + 1U));
+        if (dstCap <= iVar10) {
+          dst[iVar3] = L'\0';
+          iVar9 = Detail::utf16LengthForUtf8(src + uVar5,srcCount - (iVar7 + 1U));
           return iVar9 + 1 + iVar3;
         }
         iVar3 = iVar3 + 1;
         iVar10 = iVar10 + 1;
-        param_1[lVar8] = (ushort)bVar2;
+        dst[lVar8] = (ushort)bVar2;
         iVar9 = iVar9 + 1;
         lVar8 = lVar8 + 1;
       }
       else if (bVar2 < 0xe0) {
         uVar6 = iVar7 + 2;
-        if (param_2 <= iVar10) {
-          param_1[iVar3] = L'\0';
-          iVar9 = Detail::utf16LengthForUtf8(param_3 + uVar6,param_4 - uVar6);
+        if (dstCap <= iVar10) {
+          dst[iVar3] = L'\0';
+          iVar9 = Detail::utf16LengthForUtf8(src + uVar6,srcCount - uVar6);
           return iVar9 + 1 + iVar3;
         }
-        if (((uint)param_4 < uVar6) || (pbVar1 = (byte *)(param_3 + uVar5), *pbVar1 == 0)) break;
+        if (((uint)srcCount < uVar6) || (pbVar1 = (byte *)(src + uVar5), *pbVar1 == 0)) break;
         uVar5 = (ulonglong)uVar6;
         iVar3 = iVar3 + 1;
         iVar10 = iVar10 + 1;
         iVar9 = iVar9 + 1;
-        param_1[lVar8] = (ushort)(bVar2 & 0x1f) * 0x40 + (ushort)(*pbVar1 & 0x3f);
+        dst[lVar8] = (ushort)(bVar2 & 0x1f) * 0x40 + (ushort)(*pbVar1 & 0x3f);
         lVar8 = lVar8 + 1;
       }
       else if (bVar2 < 0xf0) {
         uVar6 = iVar7 + 3;
-        if (param_2 <= iVar10) {
-          param_1[iVar3] = L'\0';
-          iVar9 = Detail::utf16LengthForUtf8(param_3 + uVar6,param_4 - uVar6);
+        if (dstCap <= iVar10) {
+          dst[iVar3] = L'\0';
+          iVar9 = Detail::utf16LengthForUtf8(src + uVar6,srcCount - uVar6);
           return iVar9 + 1 + iVar3;
         }
-        if ((((uint)param_4 < uVar6) || (pbVar1 = (byte *)(param_3 + uVar5), *pbVar1 == 0)) ||
-           (param_3[iVar7 + 2] == 0)) break;
+        if ((((uint)srcCount < uVar6) || (pbVar1 = (byte *)(src + uVar5), *pbVar1 == 0)) ||
+           (src[iVar7 + 2] == 0)) break;
         iVar3 = iVar3 + 1;
         iVar10 = iVar10 + 1;
         iVar9 = iVar9 + 1;
         uVar5 = (ulonglong)uVar6;
-        param_1[lVar8] =
-             ((ushort)(*pbVar1 & 0x3f) + (ushort)bVar2 * 0x40) * 0x40 +
-             (ushort)(param_3[iVar7 + 2] & 0x3f);
+        dst[lVar8] = ((ushort)(*pbVar1 & 0x3f) + (ushort)bVar2 * 0x40) * 0x40 +
+                     (ushort)(src[iVar7 + 2] & 0x3f);
         lVar8 = lVar8 + 1;
       }
       else {
         if (bVar2 < 0xf8) {
-          if ((((uint)param_4 < iVar7 + 4U) || (param_3[uVar5] == '\0')) ||
-             (param_3[iVar7 + 2] == '\0')) break;
+          if ((((uint)srcCount < iVar7 + 4U) || (src[uVar5] == '\0')) || (src[iVar7 + 2] == '\0'))
+          break;
           uVar6 = iVar7 + 3;
-          if (param_3[uVar6] == '\0') break;
-          iVar7 = ((((int)param_3[uVar5] & 0x3fU) + (bVar2 & 7) * 0x40) * 0x40 +
-                  ((int)param_3[iVar7 + 2] & 0x3fU)) * 0x40 + ((int)param_3[uVar6] & 0x3fU);
+          if (src[uVar6] == '\0') break;
+          iVar7 = ((((int)src[uVar5] & 0x3fU) + (bVar2 & 7) * 0x40) * 0x40 +
+                  ((int)src[iVar7 + 2] & 0x3fU)) * 0x40 + ((int)src[uVar6] & 0x3fU);
         }
         else if (bVar2 < 0xfc) {
-          if ((((uint)param_4 < iVar7 + 5U) || (param_3[uVar5] == '\0')) ||
-             ((param_3[iVar7 + 2] == '\0' ||
-              ((param_3[iVar7 + 3] == '\0' || (param_3[iVar7 + 4] == '\0')))))) break;
+          if ((((uint)srcCount < iVar7 + 5U) || (src[uVar5] == '\0')) ||
+             ((src[iVar7 + 2] == '\0' || ((src[iVar7 + 3] == '\0' || (src[iVar7 + 4] == '\0'))))))
+          break;
           uVar6 = iVar7 + 4;
-          iVar7 = ((((int)param_3[uVar5] & 0x3fU) + (bVar2 & 3) * 0x40) * 0x40 +
-                  ((int)param_3[iVar7 + 2] & 0x3fU)) * 0x40 + ((int)param_3[uVar6] & 0x3fU) +
-                  ((int)param_3[iVar7 + 3] & 0x3fU);
+          iVar7 = ((((int)src[uVar5] & 0x3fU) + (bVar2 & 3) * 0x40) * 0x40 +
+                  ((int)src[iVar7 + 2] & 0x3fU)) * 0x40 + ((int)src[uVar6] & 0x3fU) +
+                  ((int)src[iVar7 + 3] & 0x3fU);
         }
         else {
-          if ((((((uint)param_4 < iVar7 + 6U) || (param_3[uVar5] == '\0')) ||
-               (param_3[iVar7 + 2] == '\0')) ||
-              ((param_3[iVar7 + 3] == '\0' || (param_3[iVar7 + 4] == '\0')))) ||
-             (param_3[iVar7 + 5] == '\0')) break;
+          if ((((((uint)srcCount < iVar7 + 6U) || (src[uVar5] == '\0')) || (src[iVar7 + 2] == '\0'))
+              || ((src[iVar7 + 3] == '\0' || (src[iVar7 + 4] == '\0')))) || (src[iVar7 + 5] == '\0')
+             ) break;
           uVar6 = iVar7 + 5;
-          iVar7 = (((((int)param_3[iVar7 + 2] & 0x3fU) + param_3[uVar5] * 0x40) * 0x40 +
-                   ((int)param_3[iVar7 + 3] & 0x3fU)) * 0x40 + ((int)param_3[iVar7 + 4] & 0x3fU)) *
-                  0x40 + ((int)param_3[uVar6] & 0x3fU);
+          iVar7 = (((((int)src[iVar7 + 2] & 0x3fU) + src[uVar5] * 0x40) * 0x40 +
+                   ((int)src[iVar7 + 3] & 0x3fU)) * 0x40 + ((int)src[iVar7 + 4] & 0x3fU)) * 0x40 +
+                  ((int)src[uVar6] & 0x3fU);
         }
         uVar6 = uVar6 + 1;
         uVar5 = (ulonglong)uVar6;
-        if (param_2 <= iVar9) {
-          param_1[iVar3] = L'\0';
-          iVar9 = Detail::utf16LengthForUtf8(param_3 + uVar6,param_4 - uVar6);
+        if (dstCap <= iVar9) {
+          dst[iVar3] = L'\0';
+          iVar9 = Detail::utf16LengthForUtf8(src + uVar6,srcCount - uVar6);
           return iVar9 + 2 + iVar3;
         }
         iVar3 = iVar3 + 2;
         iVar10 = iVar10 + 2;
         iVar9 = iVar9 + 2;
-        param_1[lVar8] = (short)(iVar7 - 0x10000U >> 10) + L'\xd800';
-        param_1[lVar8 + 1] = ((ushort)(iVar7 - 0x10000U) & 0x3ff) + L'\xdc00';
+        dst[lVar8] = (short)(iVar7 - 0x10000U >> 10) + L'\xd800';
+        dst[lVar8 + 1] = ((ushort)(iVar7 - 0x10000U) & 0x3ff) + L'\xdc00';
         lVar8 = lVar8 + 2;
       }
       uVar4 = uVar5;
-      if ((uint)param_4 <= (uint)uVar5) break;
+      if ((uint)srcCount <= (uint)uVar5) break;
     }
   }
-  param_1[iVar3] = L'\0';
+  dst[iVar3] = L'\0';
   return iVar3 + 1;
 }
 
 
 // 142C1B220  wideLengthForUtf8  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:160)
 
-int __cdecl hkUtf8::wideLengthForUtf8(char *param_1,int param_2)
+int __cdecl hkUtf8::wideLengthForUtf8(char *str,int srcCount)
 
 {
   byte bVar1;
@@ -323,10 +321,10 @@ int __cdecl hkUtf8::wideLengthForUtf8(char *param_1,int param_2)
   uVar3 = 0;
   iVar2 = 0;
   uVar6 = uVar3;
-  if (param_2 != 0) {
+  if (srcCount != 0) {
     do {
       iVar2 = (int)uVar3;
-      bVar1 = param_1[uVar6];
+      bVar1 = str[uVar6];
       if (bVar1 == 0) break;
       if (bVar1 < 0xc0) {
         uVar3 = (ulonglong)(iVar2 + 1);
@@ -355,7 +353,7 @@ int __cdecl hkUtf8::wideLengthForUtf8(char *param_1,int param_2)
       iVar2 = (int)uVar3;
       uVar5 = (int)uVar6 + iVar4;
       uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < (uint)param_2);
+    } while (uVar5 < (uint)srcCount);
   }
   return iVar2 + 1;
 }
@@ -363,7 +361,7 @@ int __cdecl hkUtf8::wideLengthForUtf8(char *param_1,int param_2)
 
 // 142C1B200  utf8LengthForWide  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:170)
 
-int __cdecl hkUtf8::utf8LengthForWide(wchar_t *param_1,int param_2)
+int __cdecl hkUtf8::utf8LengthForWide(wchar_t *str,int srcCount)
 
 {
   wchar_t wVar1;
@@ -376,14 +374,14 @@ int __cdecl hkUtf8::utf8LengthForWide(wchar_t *param_1,int param_2)
   
   uVar4 = 0;
   uVar7 = uVar4;
-  if (param_2 == 0) {
+  if (srcCount == 0) {
     return 1;
   }
   do {
     uVar6 = (uint)uVar7;
     uVar3 = (int)uVar4 + 1;
     uVar5 = (ulonglong)uVar3;
-    wVar1 = param_1[uVar4];
+    wVar1 = str[uVar4];
     if (wVar1 == L'\0') break;
     if ((ushort)wVar1 < 0x80) {
       iVar2 = 1;
@@ -392,7 +390,7 @@ int __cdecl hkUtf8::utf8LengthForWide(wchar_t *param_1,int param_2)
       iVar2 = 2;
     }
     else if ((ushort)(wVar1 + L'⠀') < 0x800) {
-      if (((uint)param_2 <= uVar3) || (param_1[uVar5] == L'\0')) {
+      if (((uint)srcCount <= uVar3) || (str[uVar5] == L'\0')) {
         return uVar6 + 4;
       }
       uVar5 = (ulonglong)((int)uVar4 + 2);
@@ -404,14 +402,14 @@ int __cdecl hkUtf8::utf8LengthForWide(wchar_t *param_1,int param_2)
     uVar6 = uVar6 + iVar2;
     uVar4 = uVar5;
     uVar7 = (ulonglong)uVar6;
-  } while ((uint)uVar5 < (uint)param_2);
+  } while ((uint)uVar5 < (uint)srcCount);
   return uVar6 + 1;
 }
 
 
 // 142C1AA60  utf8FromUtf16  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:180)
 
-int __cdecl hkUtf8::Detail::utf8FromUtf16(char *param_1,int param_2,ushort *param_3,int param_4)
+int __cdecl hkUtf8::Detail::utf8FromUtf16(char *dst,int dstCap,ushort *src,int srcCount)
 
 {
   ushort *puVar1;
@@ -425,93 +423,93 @@ int __cdecl hkUtf8::Detail::utf8FromUtf16(char *param_1,int param_2,ushort *para
   ulonglong uVar9;
   ulonglong uVar10;
   
-  if (param_2 == 0) {
-    iVar3 = utf8LengthForUtf16(param_3,param_4);
+  if (dstCap == 0) {
+    iVar3 = utf8LengthForUtf16(src,srcCount);
     return iVar3;
   }
   iVar3 = 0;
   uVar9 = 0;
-  if (param_4 != 0) {
+  if (srcCount != 0) {
     do {
       uVar7 = (int)uVar9 + 1;
       uVar10 = (ulonglong)uVar7;
-      uVar2 = param_3[uVar9];
+      uVar2 = src[uVar9];
       uVar8 = (uint)uVar2;
       bVar6 = (byte)uVar2;
       if (uVar2 == 0) break;
       if (uVar2 < 0x80) {
-        if (param_2 <= iVar3 + 1) {
-          param_1[iVar3] = '\0';
-          iVar4 = utf8LengthForUtf16(param_3 + uVar10,param_4 - uVar7);
+        if (dstCap <= iVar3 + 1) {
+          dst[iVar3] = '\0';
+          iVar4 = utf8LengthForUtf16(src + uVar10,srcCount - uVar7);
           return iVar4 + 1 + iVar3;
         }
-        param_1[iVar3] = bVar6;
+        dst[iVar3] = bVar6;
       }
       else {
         if (uVar2 < 0x800) {
-          if (param_2 <= iVar3 + 2) {
-            param_1[iVar3] = '\0';
-            iVar4 = utf8LengthForUtf16(param_3 + uVar10,param_4 - uVar7);
+          if (dstCap <= iVar3 + 2) {
+            dst[iVar3] = '\0';
+            iVar4 = utf8LengthForUtf16(src + uVar10,srcCount - uVar7);
             return iVar4 + 2 + iVar3;
           }
-          param_1[iVar3] = (byte)(uVar2 >> 6) | 0xc0;
+          dst[iVar3] = (byte)(uVar2 >> 6) | 0xc0;
           iVar3 = iVar3 + 1;
         }
         else {
           if ((ushort)(uVar2 + 0x2800) < 0x800) {
-            if (((uint)param_4 <= uVar7) || (puVar1 = param_3 + uVar10, *puVar1 == 0)) {
-              if (iVar3 + 3 < param_2) {
-                (param_1 + iVar3)[0] = -0x11;
-                (param_1 + iVar3)[1] = -0x41;
-                param_1[(longlong)iVar3 + 2] = -0x43;
-                param_1[(longlong)iVar3 + 3] = '\0';
+            if (((uint)srcCount <= uVar7) || (puVar1 = src + uVar10, *puVar1 == 0)) {
+              if (iVar3 + 3 < dstCap) {
+                (dst + iVar3)[0] = -0x11;
+                (dst + iVar3)[1] = -0x41;
+                dst[(longlong)iVar3 + 2] = -0x43;
+                dst[(longlong)iVar3 + 3] = '\0';
                 return iVar3 + 4;
               }
-              param_1[iVar3] = '\0';
+              dst[iVar3] = '\0';
               return iVar3 + 4;
             }
             uVar8 = (int)uVar9 + 2;
             uVar10 = (ulonglong)uVar8;
-            if (param_2 <= iVar3 + 4) {
-              param_1[iVar3] = '\0';
-              iVar4 = utf8LengthForUtf16(param_3 + uVar10,param_4 - uVar8);
+            if (dstCap <= iVar3 + 4) {
+              dst[iVar3] = '\0';
+              iVar4 = utf8LengthForUtf16(src + uVar10,srcCount - uVar8);
               return iVar4 + 4 + iVar3;
             }
             uVar8 = (uint)uVar2 * 0x400 + -0x35fdc00 + (uint)*puVar1;
-            param_1[iVar3] = (byte)(uVar8 >> 0x12) | 0xf0;
+            dst[iVar3] = (byte)(uVar8 >> 0x12) | 0xf0;
             iVar4 = iVar3 + 2;
-            param_1[iVar3 + 1] = (byte)(uVar8 >> 0xc) & 0x3f | 0x80;
+            dst[iVar3 + 1] = (byte)(uVar8 >> 0xc) & 0x3f | 0x80;
             bVar5 = (byte)(uVar8 >> 6);
             iVar3 = iVar3 + 3;
           }
           else {
-            if (param_2 <= iVar3 + 3) {
-              param_1[iVar3] = '\0';
-              iVar4 = utf8LengthForUtf16(param_3 + uVar10,param_4 - uVar7);
+            if (dstCap <= iVar3 + 3) {
+              dst[iVar3] = '\0';
+              iVar4 = utf8LengthForUtf16(src + uVar10,srcCount - uVar7);
               return iVar4 + 3 + iVar3;
             }
-            param_1[iVar3] = (byte)(uVar2 >> 0xc) | 0xe0;
+            dst[iVar3] = (byte)(uVar2 >> 0xc) | 0xe0;
             iVar4 = iVar3 + 1;
             bVar5 = (byte)(uVar2 >> 6);
             iVar3 = iVar3 + 2;
           }
           bVar6 = (byte)uVar8;
-          param_1[iVar4] = bVar5 & 0x3f | 0x80;
+          dst[iVar4] = bVar5 & 0x3f | 0x80;
         }
-        param_1[iVar3] = bVar6 & 0x3f | 0x80;
+        dst[iVar3] = bVar6 & 0x3f | 0x80;
       }
       iVar3 = iVar3 + 1;
       uVar9 = uVar10;
-    } while ((uint)uVar10 < (uint)param_4);
+    } while ((uint)uVar10 < (uint)srcCount);
   }
-  param_1[iVar3] = '\0';
+  dst[iVar3] = '\0';
   return iVar3 + 1;
 }
 
 
 // 142C19E30  utf16FromUtf8  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:310)
 
-int __cdecl hkUtf8::Detail::utf16FromUtf8(ushort *param_1,int param_2,char *param_3,int param_4)
+int __cdecl hkUtf8::Detail::utf16FromUtf8(ushort *dst,int dstCap,char *src,int srcCount)
 
 {
   byte *pbVar1;
@@ -525,12 +523,12 @@ int __cdecl hkUtf8::Detail::utf16FromUtf8(ushort *param_1,int param_2,char *para
   int iVar9;
   int iVar10;
   
-  if (param_2 == 0) {
-    iVar3 = utf16LengthForUtf8(param_3,param_4);
+  if (dstCap == 0) {
+    iVar3 = utf16LengthForUtf8(src,srcCount);
     return iVar3;
   }
   iVar3 = 0;
-  if (param_4 != 0) {
+  if (srcCount != 0) {
     lVar8 = 0;
     iVar9 = 2;
     iVar10 = 1;
@@ -538,107 +536,105 @@ int __cdecl hkUtf8::Detail::utf16FromUtf8(ushort *param_1,int param_2,char *para
     while( true ) {
       iVar7 = (int)uVar4;
       uVar5 = (ulonglong)(iVar7 + 1U);
-      bVar2 = param_3[uVar4];
+      bVar2 = src[uVar4];
       if (bVar2 == 0) break;
       if (bVar2 < 0xc0) {
-        if (param_2 <= iVar10) {
-          param_1[iVar3] = 0;
-          iVar9 = utf16LengthForUtf8(param_3 + uVar5,param_4 - (iVar7 + 1U));
+        if (dstCap <= iVar10) {
+          dst[iVar3] = 0;
+          iVar9 = utf16LengthForUtf8(src + uVar5,srcCount - (iVar7 + 1U));
           return iVar9 + 1 + iVar3;
         }
         iVar3 = iVar3 + 1;
         iVar10 = iVar10 + 1;
-        param_1[lVar8] = (ushort)bVar2;
+        dst[lVar8] = (ushort)bVar2;
         iVar9 = iVar9 + 1;
         lVar8 = lVar8 + 1;
       }
       else if (bVar2 < 0xe0) {
         uVar6 = iVar7 + 2;
-        if (param_2 <= iVar10) {
-          param_1[iVar3] = 0;
-          iVar9 = utf16LengthForUtf8(param_3 + uVar6,param_4 - uVar6);
+        if (dstCap <= iVar10) {
+          dst[iVar3] = 0;
+          iVar9 = utf16LengthForUtf8(src + uVar6,srcCount - uVar6);
           return iVar9 + 1 + iVar3;
         }
-        if (((uint)param_4 < uVar6) || (pbVar1 = (byte *)(param_3 + uVar5), *pbVar1 == 0)) break;
+        if (((uint)srcCount < uVar6) || (pbVar1 = (byte *)(src + uVar5), *pbVar1 == 0)) break;
         uVar5 = (ulonglong)uVar6;
         iVar3 = iVar3 + 1;
         iVar10 = iVar10 + 1;
         iVar9 = iVar9 + 1;
-        param_1[lVar8] = (ushort)(bVar2 & 0x1f) * 0x40 + (ushort)(*pbVar1 & 0x3f);
+        dst[lVar8] = (ushort)(bVar2 & 0x1f) * 0x40 + (ushort)(*pbVar1 & 0x3f);
         lVar8 = lVar8 + 1;
       }
       else if (bVar2 < 0xf0) {
         uVar6 = iVar7 + 3;
-        if (param_2 <= iVar10) {
-          param_1[iVar3] = 0;
-          iVar9 = utf16LengthForUtf8(param_3 + uVar6,param_4 - uVar6);
+        if (dstCap <= iVar10) {
+          dst[iVar3] = 0;
+          iVar9 = utf16LengthForUtf8(src + uVar6,srcCount - uVar6);
           return iVar9 + 1 + iVar3;
         }
-        if ((((uint)param_4 < uVar6) || (pbVar1 = (byte *)(param_3 + uVar5), *pbVar1 == 0)) ||
-           (param_3[iVar7 + 2] == 0)) break;
+        if ((((uint)srcCount < uVar6) || (pbVar1 = (byte *)(src + uVar5), *pbVar1 == 0)) ||
+           (src[iVar7 + 2] == 0)) break;
         iVar3 = iVar3 + 1;
         iVar10 = iVar10 + 1;
         iVar9 = iVar9 + 1;
         uVar5 = (ulonglong)uVar6;
-        param_1[lVar8] =
-             ((ushort)(*pbVar1 & 0x3f) + (ushort)bVar2 * 0x40) * 0x40 +
-             (ushort)(param_3[iVar7 + 2] & 0x3f);
+        dst[lVar8] = ((ushort)(*pbVar1 & 0x3f) + (ushort)bVar2 * 0x40) * 0x40 +
+                     (ushort)(src[iVar7 + 2] & 0x3f);
         lVar8 = lVar8 + 1;
       }
       else {
         if (bVar2 < 0xf8) {
-          if ((((uint)param_4 < iVar7 + 4U) || (param_3[uVar5] == '\0')) ||
-             (param_3[iVar7 + 2] == '\0')) break;
+          if ((((uint)srcCount < iVar7 + 4U) || (src[uVar5] == '\0')) || (src[iVar7 + 2] == '\0'))
+          break;
           uVar6 = iVar7 + 3;
-          if (param_3[uVar6] == '\0') break;
-          iVar7 = ((((int)param_3[uVar5] & 0x3fU) + (bVar2 & 7) * 0x40) * 0x40 +
-                  ((int)param_3[iVar7 + 2] & 0x3fU)) * 0x40 + ((int)param_3[uVar6] & 0x3fU);
+          if (src[uVar6] == '\0') break;
+          iVar7 = ((((int)src[uVar5] & 0x3fU) + (bVar2 & 7) * 0x40) * 0x40 +
+                  ((int)src[iVar7 + 2] & 0x3fU)) * 0x40 + ((int)src[uVar6] & 0x3fU);
         }
         else if (bVar2 < 0xfc) {
-          if ((((uint)param_4 < iVar7 + 5U) || (param_3[uVar5] == '\0')) ||
-             ((param_3[iVar7 + 2] == '\0' ||
-              ((param_3[iVar7 + 3] == '\0' || (param_3[iVar7 + 4] == '\0')))))) break;
+          if ((((uint)srcCount < iVar7 + 5U) || (src[uVar5] == '\0')) ||
+             ((src[iVar7 + 2] == '\0' || ((src[iVar7 + 3] == '\0' || (src[iVar7 + 4] == '\0'))))))
+          break;
           uVar6 = iVar7 + 4;
-          iVar7 = ((((int)param_3[uVar5] & 0x3fU) + (bVar2 & 3) * 0x40) * 0x40 +
-                  ((int)param_3[iVar7 + 2] & 0x3fU)) * 0x40 + ((int)param_3[uVar6] & 0x3fU) +
-                  ((int)param_3[iVar7 + 3] & 0x3fU);
+          iVar7 = ((((int)src[uVar5] & 0x3fU) + (bVar2 & 3) * 0x40) * 0x40 +
+                  ((int)src[iVar7 + 2] & 0x3fU)) * 0x40 + ((int)src[uVar6] & 0x3fU) +
+                  ((int)src[iVar7 + 3] & 0x3fU);
         }
         else {
-          if ((((((uint)param_4 < iVar7 + 6U) || (param_3[uVar5] == '\0')) ||
-               (param_3[iVar7 + 2] == '\0')) ||
-              ((param_3[iVar7 + 3] == '\0' || (param_3[iVar7 + 4] == '\0')))) ||
-             (param_3[iVar7 + 5] == '\0')) break;
+          if ((((((uint)srcCount < iVar7 + 6U) || (src[uVar5] == '\0')) || (src[iVar7 + 2] == '\0'))
+              || ((src[iVar7 + 3] == '\0' || (src[iVar7 + 4] == '\0')))) || (src[iVar7 + 5] == '\0')
+             ) break;
           uVar6 = iVar7 + 5;
-          iVar7 = (((((int)param_3[iVar7 + 2] & 0x3fU) + param_3[uVar5] * 0x40) * 0x40 +
-                   ((int)param_3[iVar7 + 3] & 0x3fU)) * 0x40 + ((int)param_3[iVar7 + 4] & 0x3fU)) *
-                  0x40 + ((int)param_3[uVar6] & 0x3fU);
+          iVar7 = (((((int)src[iVar7 + 2] & 0x3fU) + src[uVar5] * 0x40) * 0x40 +
+                   ((int)src[iVar7 + 3] & 0x3fU)) * 0x40 + ((int)src[iVar7 + 4] & 0x3fU)) * 0x40 +
+                  ((int)src[uVar6] & 0x3fU);
         }
         uVar6 = uVar6 + 1;
         uVar5 = (ulonglong)uVar6;
-        if (param_2 <= iVar9) {
-          param_1[iVar3] = 0;
-          iVar9 = utf16LengthForUtf8(param_3 + uVar6,param_4 - uVar6);
+        if (dstCap <= iVar9) {
+          dst[iVar3] = 0;
+          iVar9 = utf16LengthForUtf8(src + uVar6,srcCount - uVar6);
           return iVar9 + 2 + iVar3;
         }
         iVar3 = iVar3 + 2;
         iVar10 = iVar10 + 2;
         iVar9 = iVar9 + 2;
-        param_1[lVar8] = (short)(iVar7 - 0x10000U >> 10) + 0xd800;
-        param_1[lVar8 + 1] = ((ushort)(iVar7 - 0x10000U) & 0x3ff) + 0xdc00;
+        dst[lVar8] = (short)(iVar7 - 0x10000U >> 10) + 0xd800;
+        dst[lVar8 + 1] = ((ushort)(iVar7 - 0x10000U) & 0x3ff) + 0xdc00;
         lVar8 = lVar8 + 2;
       }
       uVar4 = uVar5;
-      if ((uint)param_4 <= (uint)uVar5) break;
+      if ((uint)srcCount <= (uint)uVar5) break;
     }
   }
-  param_1[iVar3] = 0;
+  dst[iVar3] = 0;
   return iVar3 + 1;
 }
 
 
 // 142C1A350  utf16LengthForUtf8  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:470)
 
-int __cdecl hkUtf8::Detail::utf16LengthForUtf8(char *param_1,int param_2)
+int __cdecl hkUtf8::Detail::utf16LengthForUtf8(char *str,int srcCount)
 
 {
   byte bVar1;
@@ -651,10 +647,10 @@ int __cdecl hkUtf8::Detail::utf16LengthForUtf8(char *param_1,int param_2)
   uVar3 = 0;
   iVar2 = 0;
   uVar6 = uVar3;
-  if (param_2 != 0) {
+  if (srcCount != 0) {
     do {
       iVar2 = (int)uVar3;
-      bVar1 = param_1[uVar6];
+      bVar1 = str[uVar6];
       if (bVar1 == 0) break;
       if (bVar1 < 0xc0) {
         uVar3 = (ulonglong)(iVar2 + 1);
@@ -683,7 +679,7 @@ int __cdecl hkUtf8::Detail::utf16LengthForUtf8(char *param_1,int param_2)
       iVar2 = (int)uVar3;
       uVar5 = (int)uVar6 + iVar4;
       uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < (uint)param_2);
+    } while (uVar5 < (uint)srcCount);
   }
   return iVar2 + 1;
 }
@@ -691,7 +687,7 @@ int __cdecl hkUtf8::Detail::utf16LengthForUtf8(char *param_1,int param_2)
 
 // 142C1B080  utf8LengthForUtf16  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:518)
 
-int __cdecl hkUtf8::Detail::utf8LengthForUtf16(ushort *param_1,int param_2)
+int __cdecl hkUtf8::Detail::utf8LengthForUtf16(ushort *str,int srcCount)
 
 {
   ushort uVar1;
@@ -704,14 +700,14 @@ int __cdecl hkUtf8::Detail::utf8LengthForUtf16(ushort *param_1,int param_2)
   
   uVar4 = 0;
   uVar7 = uVar4;
-  if (param_2 == 0) {
+  if (srcCount == 0) {
     return 1;
   }
   do {
     uVar6 = (uint)uVar7;
     uVar3 = (int)uVar4 + 1;
     uVar5 = (ulonglong)uVar3;
-    uVar1 = param_1[uVar4];
+    uVar1 = str[uVar4];
     if (uVar1 == 0) break;
     if (uVar1 < 0x80) {
       iVar2 = 1;
@@ -720,7 +716,7 @@ int __cdecl hkUtf8::Detail::utf8LengthForUtf16(ushort *param_1,int param_2)
       iVar2 = 2;
     }
     else if ((ushort)(uVar1 + 0x2800) < 0x800) {
-      if (((uint)param_2 <= uVar3) || (param_1[uVar5] == 0)) {
+      if (((uint)srcCount <= uVar3) || (str[uVar5] == 0)) {
         return uVar6 + 4;
       }
       uVar5 = (ulonglong)((int)uVar4 + 2);
@@ -732,14 +728,14 @@ int __cdecl hkUtf8::Detail::utf8LengthForUtf16(ushort *param_1,int param_2)
     uVar6 = uVar6 + iVar2;
     uVar4 = uVar5;
     uVar7 = (ulonglong)uVar6;
-  } while ((uint)uVar5 < (uint)param_2);
+  } while ((uint)uVar5 < (uint)srcCount);
   return uVar6 + 1;
 }
 
 
 // 142C199A0  findFirstInvalidUtf8  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:614)
 
-int __cdecl hkUtf8::Detail::findFirstInvalidUtf8(char *param_1,int param_2)
+int __cdecl hkUtf8::Detail::findFirstInvalidUtf8(char *str,int srcCount)
 
 {
   byte *pbVar1;
@@ -751,9 +747,9 @@ int __cdecl hkUtf8::Detail::findFirstInvalidUtf8(char *param_1,int param_2)
   bool bVar7;
   
   uVar5 = 0;
-  if (param_2 != 0) {
+  if (srcCount != 0) {
     do {
-      bVar3 = param_1[uVar5];
+      bVar3 = str[uVar5];
       iVar4 = (int)uVar5;
       uVar5 = (ulonglong)(iVar4 + 1);
       if (bVar3 == 0) {
@@ -764,12 +760,12 @@ int __cdecl hkUtf8::Detail::findFirstInvalidUtf8(char *param_1,int param_2)
         return iVar4;
       }
       if (bVar3 < 0xe0) {
-        if ((uint)param_2 < iVar4 + 2U) {
+        if ((uint)srcCount < iVar4 + 2U) {
           return iVar4;
         }
         iVar6 = 0;
         do {
-          pbVar1 = (byte *)(param_1 + uVar5);
+          pbVar1 = (byte *)(str + uVar5);
           uVar5 = (ulonglong)((int)uVar5 + 1);
           if ((*pbVar1 & 0xc0) != 0x80) {
             return iVar4;
@@ -783,13 +779,13 @@ LAB_142c19b42:
         }
       }
       else if (bVar3 < 0xf0) {
-        if ((uint)param_2 < iVar4 + 3U) {
+        if ((uint)srcCount < iVar4 + 3U) {
           return iVar4;
         }
-        pbVar1 = (byte *)(param_1 + uVar5);
+        pbVar1 = (byte *)(str + uVar5);
         iVar6 = 0;
         do {
-          pbVar2 = (byte *)(param_1 + uVar5);
+          pbVar2 = (byte *)(str + uVar5);
           uVar5 = (ulonglong)((int)uVar5 + 1);
           if ((*pbVar2 & 0xc0) != 0x80) {
             return iVar4;
@@ -802,13 +798,13 @@ LAB_142c19b42:
         }
       }
       else if (bVar3 < 0xf8) {
-        if ((uint)param_2 < iVar4 + 4U) {
+        if ((uint)srcCount < iVar4 + 4U) {
           return iVar4;
         }
-        pbVar1 = (byte *)(param_1 + uVar5);
+        pbVar1 = (byte *)(str + uVar5);
         iVar6 = 0;
         do {
-          pbVar2 = (byte *)(param_1 + uVar5);
+          pbVar2 = (byte *)(str + uVar5);
           uVar5 = (ulonglong)((int)uVar5 + 1);
           if ((*pbVar2 & 0xc0) != 0x80) {
             return iVar4;
@@ -821,13 +817,13 @@ LAB_142c19b42:
         }
       }
       else if (bVar3 < 0xfc) {
-        if ((uint)param_2 < iVar4 + 5U) {
+        if ((uint)srcCount < iVar4 + 5U) {
           return iVar4;
         }
-        pbVar1 = (byte *)(param_1 + uVar5);
+        pbVar1 = (byte *)(str + uVar5);
         iVar6 = 0;
         do {
-          pbVar2 = (byte *)(param_1 + uVar5);
+          pbVar2 = (byte *)(str + uVar5);
           uVar5 = (ulonglong)((int)uVar5 + 1);
           if ((*pbVar2 & 0xc0) != 0x80) {
             return iVar4;
@@ -840,13 +836,13 @@ LAB_142c19b42:
         }
       }
       else {
-        if ((uint)param_2 < iVar4 + 6U) {
+        if ((uint)srcCount < iVar4 + 6U) {
           return iVar4;
         }
-        pbVar1 = (byte *)(param_1 + uVar5);
+        pbVar1 = (byte *)(str + uVar5);
         iVar6 = 0;
         do {
-          pbVar2 = (byte *)(param_1 + uVar5);
+          pbVar2 = (byte *)(str + uVar5);
           uVar5 = (ulonglong)((int)uVar5 + 1);
           if ((*pbVar2 & 0xc0) != 0x80) {
             return iVar4;
@@ -859,7 +855,7 @@ LAB_142c19b42:
         }
       }
 LAB_142c19b44:
-    } while ((uint)uVar5 < (uint)param_2);
+    } while ((uint)uVar5 < (uint)srcCount);
   }
   return -1;
 }
@@ -867,7 +863,7 @@ LAB_142c19b44:
 
 // 142C198E0  findFirstInvalidUtf16  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:673)
 
-int __cdecl hkUtf8::Detail::findFirstInvalidUtf16(ushort *param_1,int param_2)
+int __cdecl hkUtf8::Detail::findFirstInvalidUtf16(ushort *str,int srcCount)
 
 {
   ushort *puVar1;
@@ -877,11 +873,11 @@ int __cdecl hkUtf8::Detail::findFirstInvalidUtf16(ushort *param_1,int param_2)
   ulonglong uVar5;
   
   uVar4 = 0;
-  if (param_2 != 0) {
+  if (srcCount != 0) {
     do {
       iVar3 = (int)uVar4;
       uVar5 = (ulonglong)(iVar3 + 1);
-      uVar2 = param_1[uVar4];
+      uVar2 = str[uVar4];
       if (uVar2 == 0) {
         return -1;
       }
@@ -889,17 +885,17 @@ int __cdecl hkUtf8::Detail::findFirstInvalidUtf16(ushort *param_1,int param_2)
         if (0xdc00 < uVar2) {
           return iVar3;
         }
-        if ((uint)param_2 < iVar3 + 2U) {
+        if ((uint)srcCount < iVar3 + 2U) {
           return iVar3;
         }
-        puVar1 = param_1 + uVar5;
+        puVar1 = str + uVar5;
         uVar5 = (ulonglong)(iVar3 + 2U);
         if (0x3ff < (ushort)(*puVar1 + 0x2400)) {
           return iVar3;
         }
       }
       uVar4 = uVar5;
-    } while ((uint)uVar5 < (uint)param_2);
+    } while ((uint)uVar5 < (uint)srcCount);
   }
   return -1;
 }
@@ -907,7 +903,7 @@ int __cdecl hkUtf8::Detail::findFirstInvalidUtf16(ushort *param_1,int param_2)
 
 // 142C1AD50  utf8FromUtf32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:715)
 
-int __cdecl hkUtf8::Detail::utf8FromUtf32(char *param_1,int param_2,uint *param_3,int param_4)
+int __cdecl hkUtf8::Detail::utf8FromUtf32(char *dst,int dstCap,uint *src,int srcCount)
 
 {
   uint uVar1;
@@ -919,31 +915,31 @@ int __cdecl hkUtf8::Detail::utf8FromUtf32(char *param_1,int param_2,uint *param_
   uint *puVar7;
   uint uVar8;
   
-  if (param_2 == 0) {
-    iVar3 = utf8LengthForUtf32(param_3,param_4);
+  if (dstCap == 0) {
+    iVar3 = utf8LengthForUtf32(src,srcCount);
     return iVar3;
   }
   iVar3 = 0;
   uVar8 = 0;
-  puVar7 = param_3;
-  if (param_4 != 0) {
+  puVar7 = src;
+  if (srcCount != 0) {
     do {
       uVar1 = *puVar7;
       if (uVar1 == 0) break;
-      pbVar5 = (byte *)(param_1 + iVar3);
+      pbVar5 = (byte *)(dst + iVar3);
       if (uVar1 < 0x80) {
-        if (param_2 <= iVar3 + 1) {
+        if (dstCap <= iVar3 + 1) {
           *pbVar5 = 0;
-          iVar4 = utf8LengthForUtf32(param_3 + (ulonglong)uVar8 + 1,(param_4 - uVar8) + -1);
+          iVar4 = utf8LengthForUtf32(src + (ulonglong)uVar8 + 1,(srcCount - uVar8) + -1);
           return iVar4 + 1 + iVar3;
         }
         *pbVar5 = (byte)uVar1;
       }
       else {
         if (uVar1 < 0x800) {
-          if (param_2 <= iVar3 + 2) {
+          if (dstCap <= iVar3 + 2) {
             *pbVar5 = 0;
-            iVar4 = utf8LengthForUtf32(param_3 + (ulonglong)uVar8 + 1,(param_4 - uVar8) + -1);
+            iVar4 = utf8LengthForUtf32(src + (ulonglong)uVar8 + 1,(srcCount - uVar8) + -1);
             return iVar4 + 2 + iVar3;
           }
           *pbVar5 = (byte)(uVar1 >> 6) | 0xc0;
@@ -953,9 +949,9 @@ LAB_142c1aecd:
         else {
           if (0xffff < uVar1) {
             if (uVar1 < 0x200000) {
-              if (param_2 <= iVar3 + 4) {
+              if (dstCap <= iVar3 + 4) {
                 *pbVar5 = 0;
-                iVar4 = utf8LengthForUtf32(param_3 + (ulonglong)uVar8 + 1,(param_4 - uVar8) + -1);
+                iVar4 = utf8LengthForUtf32(src + (ulonglong)uVar8 + 1,(srcCount - uVar8) + -1);
                 return iVar4 + 4 + iVar3;
               }
               *pbVar5 = (byte)(uVar1 >> 0x12) | 0xf0;
@@ -965,9 +961,9 @@ LAB_142c1aecd:
             else {
               bVar2 = (byte)(uVar1 >> 0x18);
               if (uVar1 < 0x4000000) {
-                if (param_2 <= iVar3 + 5) {
+                if (dstCap <= iVar3 + 5) {
                   *pbVar5 = 0;
-                  iVar4 = utf8LengthForUtf32(param_3 + (ulonglong)uVar8 + 1,(param_4 - uVar8) + -1);
+                  iVar4 = utf8LengthForUtf32(src + (ulonglong)uVar8 + 1,(srcCount - uVar8) + -1);
                   return iVar4 + 5 + iVar3;
                 }
                 *pbVar5 = bVar2 | 0xf8;
@@ -975,47 +971,47 @@ LAB_142c1aecd:
                 iVar4 = iVar3 + 2;
               }
               else {
-                if (param_2 <= iVar3 + 6) {
+                if (dstCap <= iVar3 + 6) {
                   *pbVar5 = 0;
-                  iVar4 = utf8LengthForUtf32(param_3 + (ulonglong)uVar8 + 1,(param_4 - uVar8) + -1);
+                  iVar4 = utf8LengthForUtf32(src + (ulonglong)uVar8 + 1,(srcCount - uVar8) + -1);
                   return iVar4 + 6 + iVar3;
                 }
                 *pbVar5 = bVar2 >> 6 | 0xfc;
                 iVar6 = iVar3 + 2;
-                param_1[iVar3 + 1] = bVar2 & 0x3f | 0x80;
+                dst[iVar3 + 1] = bVar2 & 0x3f | 0x80;
                 iVar4 = iVar3 + 3;
               }
-              param_1[iVar6] = (byte)(uVar1 >> 0x12) & 0x3f | 0x80;
+              dst[iVar6] = (byte)(uVar1 >> 0x12) & 0x3f | 0x80;
               iVar3 = iVar4 + 1;
             }
-            param_1[iVar4] = (byte)(uVar1 >> 0xc) & 0x3f | 0x80;
-            param_1[iVar3] = (byte)(uVar1 >> 6) & 0x3f | 0x80;
+            dst[iVar4] = (byte)(uVar1 >> 0xc) & 0x3f | 0x80;
+            dst[iVar3] = (byte)(uVar1 >> 6) & 0x3f | 0x80;
             goto LAB_142c1aecd;
           }
-          if (param_2 <= iVar3 + 3) {
+          if (dstCap <= iVar3 + 3) {
             *pbVar5 = 0;
-            iVar4 = utf8LengthForUtf32(param_3 + (ulonglong)uVar8 + 1,(param_4 - uVar8) + -1);
+            iVar4 = utf8LengthForUtf32(src + (ulonglong)uVar8 + 1,(srcCount - uVar8) + -1);
             return iVar4 + 3 + iVar3;
           }
           *pbVar5 = (byte)(uVar1 >> 0xc) | 0xe0;
-          param_1[iVar3 + 1] = (byte)(uVar1 >> 6) & 0x3f | 0x80;
+          dst[iVar3 + 1] = (byte)(uVar1 >> 6) & 0x3f | 0x80;
           iVar3 = iVar3 + 2;
         }
-        param_1[iVar3] = (byte)uVar1 & 0x3f | 0x80;
+        dst[iVar3] = (byte)uVar1 & 0x3f | 0x80;
       }
       iVar3 = iVar3 + 1;
       uVar8 = uVar8 + 1;
       puVar7 = puVar7 + 1;
-    } while (uVar8 < (uint)param_4);
+    } while (uVar8 < (uint)srcCount);
   }
-  param_1[iVar3] = '\0';
+  dst[iVar3] = '\0';
   return iVar3 + 1;
 }
 
 
 // 142C1A3E0  utf32FromUtf8  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:837)
 
-int __cdecl hkUtf8::Detail::utf32FromUtf8(uint *param_1,int param_2,char *param_3,int param_4)
+int __cdecl hkUtf8::Detail::utf32FromUtf8(uint *dst,int dstCap,char *src,int srcCount)
 
 {
   char *pcVar1;
@@ -1029,102 +1025,100 @@ int __cdecl hkUtf8::Detail::utf32FromUtf8(uint *param_1,int param_2,char *param_
   uint uVar9;
   longlong lVar10;
   
-  if (param_2 == 0) {
-    iVar3 = utf32LengthForUtf8(param_3,param_4);
+  if (dstCap == 0) {
+    iVar3 = utf32LengthForUtf8(src,srcCount);
     return iVar3;
   }
   iVar3 = 0;
-  if (param_4 != 0) {
+  if (srcCount != 0) {
     lVar10 = 0;
     uVar5 = 0;
     while( true ) {
       iVar4 = (int)uVar5;
       uVar6 = (ulonglong)(iVar4 + 1U);
-      bVar2 = param_3[uVar5];
+      bVar2 = src[uVar5];
       if (bVar2 == 0) break;
       iVar8 = iVar3 + 1;
       if (bVar2 < 0xc0) {
-        if (param_2 <= iVar8) {
-          param_1[iVar3] = 0;
-          iVar4 = utf32LengthForUtf8(param_3 + uVar6,param_4 - (iVar4 + 1U));
+        if (dstCap <= iVar8) {
+          dst[iVar3] = 0;
+          iVar4 = utf32LengthForUtf8(src + uVar6,srcCount - (iVar4 + 1U));
           return iVar4 + 1 + iVar3;
         }
         uVar9 = (uint)bVar2;
       }
       else if (bVar2 < 0xe0) {
         uVar7 = iVar4 + 2;
-        if (param_2 <= iVar8) {
+        if (dstCap <= iVar8) {
 LAB_142c1a735:
-          param_1[iVar3] = 0;
-          iVar4 = utf32LengthForUtf8(param_3 + uVar7,param_4 - uVar7);
+          dst[iVar3] = 0;
+          iVar4 = utf32LengthForUtf8(src + uVar7,srcCount - uVar7);
           return iVar4 + 1 + iVar3;
         }
-        if (((uint)param_4 < uVar7) || (pcVar1 = param_3 + uVar6, *pcVar1 == '\0')) break;
+        if (((uint)srcCount < uVar7) || (pcVar1 = src + uVar6, *pcVar1 == '\0')) break;
         uVar6 = (ulonglong)uVar7;
         uVar9 = ((int)*pcVar1 & 0x3fU) + (bVar2 & 0x1f) * 0x40;
       }
       else if (bVar2 < 0xf0) {
         uVar7 = iVar4 + 3;
-        if (param_2 <= iVar8) goto LAB_142c1a735;
-        if ((((uint)param_4 < uVar7) || (param_3[uVar6] == '\0')) || (param_3[iVar4 + 2] == '\0'))
-        break;
-        uVar9 = (((int)param_3[uVar6] & 0x3fU) + (bVar2 & 0xf) * 0x40) * 0x40 +
-                ((int)param_3[iVar4 + 2] & 0x3fU);
+        if (dstCap <= iVar8) goto LAB_142c1a735;
+        if ((((uint)srcCount < uVar7) || (src[uVar6] == '\0')) || (src[iVar4 + 2] == '\0')) break;
+        uVar9 = (((int)src[uVar6] & 0x3fU) + (bVar2 & 0xf) * 0x40) * 0x40 +
+                ((int)src[iVar4 + 2] & 0x3fU);
         uVar6 = (ulonglong)uVar7;
       }
       else if (bVar2 < 0xf8) {
         uVar5 = (ulonglong)(iVar4 + 4U);
-        if (param_2 <= iVar8) goto LAB_142c1a754;
-        if (((((uint)param_4 < iVar4 + 4U) || (pcVar1 = param_3 + uVar6, *pcVar1 == '\0')) ||
-            (param_3[iVar4 + 2] == '\0')) || (param_3[iVar4 + 3] == '\0')) break;
+        if (dstCap <= iVar8) goto LAB_142c1a754;
+        if (((((uint)srcCount < iVar4 + 4U) || (pcVar1 = src + uVar6, *pcVar1 == '\0')) ||
+            (src[iVar4 + 2] == '\0')) || (src[iVar4 + 3] == '\0')) break;
         uVar6 = (ulonglong)(iVar4 + 4);
         uVar9 = ((((int)*pcVar1 & 0x3fU) + (bVar2 & 7) * 0x40) * 0x40 +
-                ((int)param_3[iVar4 + 2] & 0x3fU)) * 0x40 + ((int)param_3[iVar4 + 3] & 0x3fU);
+                ((int)src[iVar4 + 2] & 0x3fU)) * 0x40 + ((int)src[iVar4 + 3] & 0x3fU);
       }
       else if (bVar2 < 0xfc) {
         uVar5 = (ulonglong)(iVar4 + 5U);
-        if (param_2 <= iVar8) {
+        if (dstCap <= iVar8) {
 LAB_142c1a754:
-          param_1[iVar3] = 0;
-          iVar4 = utf32LengthForUtf8(param_3 + uVar5,param_4 - (int)uVar5);
+          dst[iVar3] = 0;
+          iVar4 = utf32LengthForUtf8(src + uVar5,srcCount - (int)uVar5);
           return iVar4 + 1 + iVar3;
         }
-        if ((((uint)param_4 < iVar4 + 5U) || (pcVar1 = param_3 + uVar6, *pcVar1 == '\0')) ||
-           ((param_3[iVar4 + 2] == '\0' ||
-            ((param_3[iVar4 + 3] == '\0' || (param_3[iVar4 + 4] == '\0')))))) break;
+        if ((((uint)srcCount < iVar4 + 5U) || (pcVar1 = src + uVar6, *pcVar1 == '\0')) ||
+           ((src[iVar4 + 2] == '\0' || ((src[iVar4 + 3] == '\0' || (src[iVar4 + 4] == '\0'))))))
+        break;
         uVar6 = (ulonglong)(iVar4 + 5);
         uVar9 = ((((int)*pcVar1 & 0x3fU) + (bVar2 & 3) * 0x40) * 0x40 +
-                ((int)param_3[iVar4 + 2] & 0x3fU)) * 0x40 + ((int)param_3[iVar4 + 4] & 0x3fU) +
-                ((int)param_3[iVar4 + 3] & 0x3fU);
+                ((int)src[iVar4 + 2] & 0x3fU)) * 0x40 + ((int)src[iVar4 + 4] & 0x3fU) +
+                ((int)src[iVar4 + 3] & 0x3fU);
       }
       else {
         uVar5 = (ulonglong)(iVar4 + 6U);
-        if (param_2 <= iVar8) goto LAB_142c1a754;
-        if ((((((uint)param_4 < iVar4 + 6U) || (pcVar1 = param_3 + uVar6, *pcVar1 == '\0')) ||
-             (param_3[iVar4 + 2] == '\0')) ||
-            ((param_3[iVar4 + 3] == '\0' || (param_3[iVar4 + 4] == '\0')))) ||
-           (param_3[iVar4 + 5] == '\0')) break;
+        if (dstCap <= iVar8) goto LAB_142c1a754;
+        if ((((((uint)srcCount < iVar4 + 6U) || (pcVar1 = src + uVar6, *pcVar1 == '\0')) ||
+             (src[iVar4 + 2] == '\0')) || ((src[iVar4 + 3] == '\0' || (src[iVar4 + 4] == '\0')))) ||
+           (src[iVar4 + 5] == '\0')) break;
         uVar6 = (ulonglong)(iVar4 + 6);
-        uVar9 = ((int)param_3[iVar4 + 5] & 0x3fU) +
+        uVar9 = ((int)src[iVar4 + 5] & 0x3fU) +
                 ((((((int)*pcVar1 & 0x3fU) + (bVar2 & 1) * 0x40) * 0x40 +
-                  ((int)param_3[iVar4 + 2] & 0x3fU)) * 0x40 + ((int)param_3[iVar4 + 3] & 0x3fU)) *
-                 0x40 + ((int)param_3[iVar4 + 4] & 0x3fU)) * 0x40;
+                  ((int)src[iVar4 + 2] & 0x3fU)) * 0x40 + ((int)src[iVar4 + 3] & 0x3fU)) * 0x40 +
+                ((int)src[iVar4 + 4] & 0x3fU)) * 0x40;
       }
-      param_1[lVar10] = uVar9;
+      dst[lVar10] = uVar9;
       lVar10 = lVar10 + 1;
       uVar5 = uVar6;
       iVar3 = iVar8;
-      if ((uint)param_4 <= (uint)uVar6) break;
+      if ((uint)srcCount <= (uint)uVar6) break;
     }
   }
-  param_1[iVar3] = 0;
+  dst[iVar3] = 0;
   return iVar3 + 1;
 }
 
 
 // 142C1A860  utf32LengthForUtf8  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:1014)
 
-int __cdecl hkUtf8::Detail::utf32LengthForUtf8(char *param_1,int param_2)
+int __cdecl hkUtf8::Detail::utf32LengthForUtf8(char *str,int srcCount)
 
 {
   byte bVar1;
@@ -1136,12 +1130,12 @@ int __cdecl hkUtf8::Detail::utf32LengthForUtf8(char *param_1,int param_2)
   
   uVar4 = 0;
   uVar6 = uVar4;
-  if (param_2 == 0) {
+  if (srcCount == 0) {
     return 1;
   }
   do {
     uVar3 = (uint)uVar4;
-    bVar1 = param_1[uVar6];
+    bVar1 = str[uVar6];
     if (bVar1 == 0) break;
     uVar3 = uVar3 + 1;
     uVar4 = (ulonglong)uVar3;
@@ -1162,14 +1156,14 @@ int __cdecl hkUtf8::Detail::utf32LengthForUtf8(char *param_1,int param_2)
     }
     uVar5 = (int)uVar6 + iVar2;
     uVar6 = (ulonglong)uVar5;
-  } while (uVar5 < (uint)param_2);
+  } while (uVar5 < (uint)srcCount);
   return uVar3 + 1;
 }
 
 
 // 142C1B180  utf8LengthForUtf32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:1062)
 
-int __cdecl hkUtf8::Detail::utf8LengthForUtf32(uint *param_1,int param_2)
+int __cdecl hkUtf8::Detail::utf8LengthForUtf32(uint *str,int srcCount)
 
 {
   uint uVar1;
@@ -1179,9 +1173,9 @@ int __cdecl hkUtf8::Detail::utf8LengthForUtf32(uint *param_1,int param_2)
   
   iVar3 = 0;
   uVar4 = 0;
-  if (param_2 != 0) {
+  if (srcCount != 0) {
     do {
-      uVar1 = *param_1;
+      uVar1 = *str;
       if (uVar1 == 0) break;
       if (uVar1 < 0x80) {
         iVar2 = 1;
@@ -1199,9 +1193,9 @@ int __cdecl hkUtf8::Detail::utf8LengthForUtf32(uint *param_1,int param_2)
         iVar2 = 6 - (uint)(uVar1 < 0x4000000);
       }
       uVar4 = uVar4 + 1;
-      param_1 = param_1 + 1;
+      str = str + 1;
       iVar3 = iVar3 + iVar2;
-    } while (uVar4 < (uint)param_2);
+    } while (uVar4 < (uint)srcCount);
   }
   return iVar3 + 1;
 }
@@ -1209,11 +1203,11 @@ int __cdecl hkUtf8::Detail::utf8LengthForUtf32(uint *param_1,int param_2)
 
 // 142C19610  decodeLead<2>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:1100)
 
-bool __cdecl hkUtf8::decodeLead<2>(uchar param_1,uint *param_2)
+bool __cdecl hkUtf8::decodeLead<2>(uchar b,uint *cp)
 
 {
-  if ((param_1 & 0xe0) == 0xc0) {
-    *param_2 = param_1 & 0xffffff1f;
+  if ((b & 0xe0) == 0xc0) {
+    *cp = b & 0xffffff1f;
     return true;
   }
   return false;
@@ -1222,11 +1216,11 @@ bool __cdecl hkUtf8::decodeLead<2>(uchar param_1,uint *param_2)
 
 // 142C19630  decodeLead<3>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:1100)
 
-bool __cdecl hkUtf8::decodeLead<3>(uchar param_1,uint *param_2)
+bool __cdecl hkUtf8::decodeLead<3>(uchar b,uint *cp)
 
 {
-  if ((param_1 & 0xf0) == 0xe0) {
-    *param_2 = param_1 & 0xffffff0f;
+  if ((b & 0xf0) == 0xe0) {
+    *cp = b & 0xffffff0f;
     return true;
   }
   return false;
@@ -1235,11 +1229,11 @@ bool __cdecl hkUtf8::decodeLead<3>(uchar param_1,uint *param_2)
 
 // 142C19650  decodeLead<4>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:1100)
 
-bool __cdecl hkUtf8::decodeLead<4>(uchar param_1,uint *param_2)
+bool __cdecl hkUtf8::decodeLead<4>(uchar b,uint *cp)
 
 {
-  if ((param_1 & 0xf8) == 0xf0) {
-    *param_2 = param_1 & 0xffffff07;
+  if ((b & 0xf8) == 0xf0) {
+    *cp = b & 0xffffff07;
     return true;
   }
   return false;
@@ -1248,11 +1242,11 @@ bool __cdecl hkUtf8::decodeLead<4>(uchar param_1,uint *param_2)
 
 // 142C19670  decodeLead<5>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:1100)
 
-bool __cdecl hkUtf8::decodeLead<5>(uchar param_1,uint *param_2)
+bool __cdecl hkUtf8::decodeLead<5>(uchar b,uint *cp)
 
 {
-  if ((param_1 & 0xfc) == 0xf8) {
-    *param_2 = param_1 & 0xffffff03;
+  if ((b & 0xfc) == 0xf8) {
+    *cp = b & 0xffffff03;
     return true;
   }
   return false;
@@ -1261,11 +1255,11 @@ bool __cdecl hkUtf8::decodeLead<5>(uchar param_1,uint *param_2)
 
 // 142C19690  decodeLead<6>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:1100)
 
-bool __cdecl hkUtf8::decodeLead<6>(uchar param_1,uint *param_2)
+bool __cdecl hkUtf8::decodeLead<6>(uchar b,uint *cp)
 
 {
-  if ((param_1 & 0xfe) == 0xfc) {
-    *param_2 = param_1 & 0xffffff01;
+  if ((b & 0xfe) == 0xfc) {
+    *cp = b & 0xffffff01;
     return true;
   }
   return false;
@@ -1274,138 +1268,138 @@ bool __cdecl hkUtf8::decodeLead<6>(uchar param_1,uint *param_2)
 
 // 142C19730  advance  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:1117)
 
-bool __thiscall hkUtf8::Iterator::advance(Iterator *this,int *param_1)
+bool __thiscall hkUtf8::Iterator::advance(Iterator *this,int *lenOut)
 
 {
   byte *pbVar1;
   bool bVar2;
-  byte bVar3;
-  ulonglong uVar4;
+  byte b;
+  ulonglong uVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
   uint local_res8 [2];
   
   pbVar1 = this->m_utf8;
-  if ((pbVar1 == (byte *)0x0) || (bVar3 = *pbVar1, bVar3 == 0)) {
+  if ((pbVar1 == (byte *)0x0) || (b = *pbVar1, b == 0)) {
     this->m_current = 0xffffffff;
     return false;
   }
-  uVar8 = 1;
   uVar7 = 1;
+  uVar6 = 1;
   local_res8[0] = 0xfffd;
-  if ((~(bVar3 >> 7) & 1) == 0) {
-    uVar5 = 0xfffd;
-    uVar6 = 1;
-    if ((bVar3 & 0xc0) == 0xc0) {
-      bVar2 = decodeLead<2>(bVar3,local_res8);
+  if ((~(b >> 7) & 1) == 0) {
+    uVar4 = 0xfffd;
+    uVar5 = 1;
+    if ((b & 0xc0) == 0xc0) {
+      bVar2 = decodeLead<2>(b,local_res8);
       if (bVar2) {
-        uVar7 = 2;
+        uVar6 = 2;
       }
       else {
-        bVar2 = decodeLead<3>(bVar3,local_res8);
+        bVar2 = decodeLead<3>(b,local_res8);
         if (bVar2) {
-          uVar7 = 3;
+          uVar6 = 3;
         }
         else {
-          bVar2 = decodeLead<4>(bVar3,local_res8);
+          bVar2 = decodeLead<4>(b,local_res8);
           if (bVar2) {
-            uVar7 = 4;
+            uVar6 = 4;
           }
           else {
-            bVar2 = decodeLead<5>(bVar3,local_res8);
+            bVar2 = decodeLead<5>(b,local_res8);
             if (bVar2) {
-              uVar7 = 5;
+              uVar6 = 5;
             }
             else {
-              bVar2 = decodeLead<6>(bVar3,local_res8);
-              uVar7 = uVar7 & 0xffffffff;
+              bVar2 = decodeLead<6>(b,local_res8);
+              uVar6 = uVar6 & 0xffffffff;
               if (bVar2) {
-                uVar7 = 6;
+                uVar6 = 6;
               }
-              uVar6 = (uint)uVar7;
-              uVar5 = local_res8[0];
-              if (uVar6 <= (uint)uVar8) goto LAB_142c1984c;
+              uVar5 = (uint)uVar6;
+              uVar4 = local_res8[0];
+              if (uVar5 <= (uint)uVar7) goto LAB_142c1984c;
             }
           }
         }
       }
-      uVar6 = (uint)uVar7;
-      uVar4 = uVar8 & 0xffffffff;
+      uVar5 = (uint)uVar6;
+      uVar3 = uVar7 & 0xffffffff;
       do {
-        if ((pbVar1[uVar8] & 0xc0) != 0x80) {
-          uVar5 = 0xfffd;
-          uVar6 = (uint)uVar4;
+        if ((pbVar1[uVar7] & 0xc0) != 0x80) {
+          uVar4 = 0xfffd;
+          uVar5 = (uint)uVar3;
           break;
         }
-        uVar4 = (ulonglong)((uint)uVar4 + 1);
-        local_res8[0] = pbVar1[uVar8] & 0x3f | local_res8[0] << 6;
-        uVar8 = uVar8 + 1;
-        uVar5 = local_res8[0];
-      } while ((longlong)uVar8 < (longlong)uVar7);
+        uVar3 = (ulonglong)((uint)uVar3 + 1);
+        local_res8[0] = pbVar1[uVar7] & 0x3f | local_res8[0] << 6;
+        uVar7 = uVar7 + 1;
+        uVar4 = local_res8[0];
+      } while ((longlong)uVar7 < (longlong)uVar6);
     }
   }
   else {
-    uVar5 = (uint)bVar3;
-    uVar6 = 1;
+    uVar4 = (uint)b;
+    uVar5 = 1;
   }
 LAB_142c1984c:
-  if (param_1 != (int *)0x0) {
-    *param_1 = uVar6;
+  if (lenOut != (int *)0x0) {
+    *lenOut = uVar5;
   }
-  this->m_utf8 = this->m_utf8 + (int)uVar6;
-  this->m_current = uVar5;
+  this->m_utf8 = this->m_utf8 + (int)uVar5;
+  this->m_current = uVar4;
   return true;
 }
 
 
 // 142C196B0  Utf8FromWide  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:1197)
 
-Utf8FromWide * __thiscall hkUtf8::Utf8FromWide::Utf8FromWide(Utf8FromWide *this,wchar_t *param_1)
+Utf8FromWide * __thiscall hkUtf8::Utf8FromWide::Utf8FromWide(Utf8FromWide *this,wchar_t *s)
 
 {
   *(undefined4 *)&(this->m_utf8)._padding_ = 0;
   (this->m_utf8)._padding_ = (longlong)&(this->m_utf8).m_storage;
   *(undefined4 *)((longlong)&(this->m_utf8)._padding_ + 4) = 0x80000100;
-  init(this,param_1);
+  init(this,s);
   return this;
 }
 
 
 // 142C19BE0  init  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:1203)
 
-void __thiscall hkUtf8::Utf8FromWide::init(Utf8FromWide *this,wchar_t *param_1)
+void __thiscall hkUtf8::Utf8FromWide::init(Utf8FromWide *this,wchar_t *s)
 
 {
+  uint numElem;
+  uint dstCap;
   uint uVar1;
-  uint uVar2;
-  uint uVar3;
   
-  if (param_1 != (wchar_t *)0x0) {
-    uVar2 = utf8LengthForWide(param_1,-1);
-    uVar3 = *(uint *)((longlong)&(this->m_utf8)._padding_ + 4) & 0x3fffffff;
-    if ((int)uVar3 < (int)uVar2) {
-      uVar3 = uVar3 * 2;
-      if (0x3ffffffe < uVar3) {
-        uVar3 = 0x3ffffffe;
+  if (s != (wchar_t *)0x0) {
+    dstCap = utf8LengthForWide(s,-1);
+    uVar1 = *(uint *)((longlong)&(this->m_utf8)._padding_ + 4) & 0x3fffffff;
+    if ((int)uVar1 < (int)dstCap) {
+      uVar1 = uVar1 * 2;
+      if (0x3ffffffe < uVar1) {
+        uVar1 = 0x3ffffffe;
       }
-      uVar1 = uVar2;
-      if ((int)uVar2 < (int)uVar3) {
-        uVar1 = uVar3;
+      numElem = dstCap;
+      if ((int)dstCap < (int)uVar1) {
+        numElem = uVar1;
       }
-      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,uVar1,1);
+      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,numElem,1);
     }
-    *(uint *)&(this->m_utf8)._padding_ = uVar2;
-    utf8FromWide((char *)(this->m_utf8)._padding_,uVar2,param_1,-1);
+    *(uint *)&(this->m_utf8)._padding_ = dstCap;
+    utf8FromWide((char *)(this->m_utf8)._padding_,dstCap,s,-1);
     return;
   }
-  uVar3 = *(uint *)((longlong)&(this->m_utf8)._padding_ + 4);
+  uVar1 = *(uint *)((longlong)&(this->m_utf8)._padding_ + 4);
   *(undefined4 *)&(this->m_utf8)._padding_ = 0;
-  if (-1 < (int)uVar3) {
+  if (-1 < (int)uVar1) {
     hkMemoryAllocator::bufFree2
               ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,
-               (void *)(this->m_utf8)._padding_,1,uVar3 & 0x3fffffff);
+               (void *)(this->m_utf8)._padding_,1,uVar1 & 0x3fffffff);
   }
   (this->m_utf8)._padding_ = 0;
   *(undefined4 *)((longlong)&(this->m_utf8)._padding_ + 4) = 0x80000000;
@@ -1415,50 +1409,50 @@ void __thiscall hkUtf8::Utf8FromWide::init(Utf8FromWide *this,wchar_t *param_1)
 
 // 142C196F0  WideFromUtf8  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:1219)
 
-WideFromUtf8 * __thiscall hkUtf8::WideFromUtf8::WideFromUtf8(WideFromUtf8 *this,char *param_1)
+WideFromUtf8 * __thiscall hkUtf8::WideFromUtf8::WideFromUtf8(WideFromUtf8 *this,char *s)
 
 {
   *(undefined4 *)&(this->m_wide)._padding_ = 0;
   (this->m_wide)._padding_ = (longlong)&(this->m_wide).m_storage;
   *(undefined4 *)((longlong)&(this->m_wide)._padding_ + 4) = 0x80000100;
-  init(this,param_1);
+  init(this,s);
   return this;
 }
 
 
 // 142C19CE0  init  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkutf8.cpp:1225)
 
-void __thiscall hkUtf8::WideFromUtf8::init(WideFromUtf8 *this,char *param_1)
+void __thiscall hkUtf8::WideFromUtf8::init(WideFromUtf8 *this,char *s)
 
 {
+  uint numElem;
+  uint dstCap;
   uint uVar1;
-  uint uVar2;
-  uint uVar3;
   
-  if (param_1 != (char *)0x0) {
-    uVar2 = wideLengthForUtf8(param_1,-1);
-    uVar3 = *(uint *)((longlong)&(this->m_wide)._padding_ + 4) & 0x3fffffff;
-    if ((int)uVar3 < (int)uVar2) {
-      uVar3 = uVar3 * 2;
-      if (0x3ffffffe < uVar3) {
-        uVar3 = 0x3ffffffe;
+  if (s != (char *)0x0) {
+    dstCap = wideLengthForUtf8(s,-1);
+    uVar1 = *(uint *)((longlong)&(this->m_wide)._padding_ + 4) & 0x3fffffff;
+    if ((int)uVar1 < (int)dstCap) {
+      uVar1 = uVar1 * 2;
+      if (0x3ffffffe < uVar1) {
+        uVar1 = 0x3ffffffe;
       }
-      uVar1 = uVar2;
-      if ((int)uVar2 < (int)uVar3) {
-        uVar1 = uVar3;
+      numElem = dstCap;
+      if ((int)dstCap < (int)uVar1) {
+        numElem = uVar1;
       }
-      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,uVar1,2);
+      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,numElem,2);
     }
-    *(uint *)&(this->m_wide)._padding_ = uVar2;
-    wideFromUtf8((wchar_t *)(this->m_wide)._padding_,uVar2,param_1,-1);
+    *(uint *)&(this->m_wide)._padding_ = dstCap;
+    wideFromUtf8((wchar_t *)(this->m_wide)._padding_,dstCap,s,-1);
     return;
   }
-  uVar3 = *(uint *)((longlong)&(this->m_wide)._padding_ + 4);
+  uVar1 = *(uint *)((longlong)&(this->m_wide)._padding_ + 4);
   *(undefined4 *)&(this->m_wide)._padding_ = 0;
-  if (-1 < (int)uVar3) {
+  if (-1 < (int)uVar1) {
     hkMemoryAllocator::bufFree2
               ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,
-               (void *)(this->m_wide)._padding_,2,uVar3 & 0x3fffffff);
+               (void *)(this->m_wide)._padding_,2,uVar1 & 0x3fffffff);
   }
   (this->m_wide)._padding_ = 0;
   *(undefined4 *)((longlong)&(this->m_wide)._padding_ + 4) = 0x80000000;

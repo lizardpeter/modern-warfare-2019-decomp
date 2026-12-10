@@ -43,7 +43,7 @@ void __thiscall GPlayerEventsSP::~GPlayerEventsSP(GPlayerEventsSP *this)
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
 void __thiscall
-GPlayerEventsSP::HandleEvents(GPlayerEventsSP *this,BgWeaponMap *param_1,gentity_s *param_2)
+GPlayerEventsSP::HandleEvents(GPlayerEventsSP *this,BgWeaponMap *weaponMap,gentity_s *ent)
 
 {
   GCombat *this_00;
@@ -52,17 +52,17 @@ GPlayerEventsSP::HandleEvents(GPlayerEventsSP *this,BgWeaponMap *param_1,gentity
   
   this_01 = GBullet::ms_gBulletSystem;
   this_00 = GCombat::ms_gCombatSystem;
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_player_events_sp.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"( weaponMap != nullptr )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_player_events_sp.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_player_events_sp.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"( ent->client != nullptr )","%s");
@@ -94,7 +94,7 @@ GPlayerEventsSP::HandleEvents(GPlayerEventsSP *this,BgWeaponMap *param_1,gentity
     do {
       uVar1 = (ulonglong)*(uint *)&this->field_0xc;
       G_ActiveSP_HandleClientEvent
-                (param_2,&param_2->client->ps,*(int *)(&this->field_0x10 + uVar1 * 0xc),
+                (ent,&ent->client->ps,*(int *)(&this->field_0x10 + uVar1 * 0xc),
                  *(uint *)(&this->field_0x14 + uVar1 * 0xc),
                  *(int *)(&this->field_0x18 + uVar1 * 0xc));
       *(int *)&this->field_0xc = *(int *)&this->field_0xc + 1;
@@ -105,7 +105,7 @@ GPlayerEventsSP::HandleEvents(GPlayerEventsSP *this,BgWeaponMap *param_1,gentity
   GCombat::ProcessQueuedDamages(this_00);
   G_Bullet_ProcessDeferredNotifyActors();
   GBullet::HandleDeferredImpactEffects(this_01);
-  BgPlayerEvents::ClearEvents((BgPlayerEvents *)this,param_1);
+  BgPlayerEvents::ClearEvents((BgPlayerEvents *)this,weaponMap);
   return;
 }
 

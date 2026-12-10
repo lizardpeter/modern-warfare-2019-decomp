@@ -2,7 +2,7 @@
 
 // 1430FCD10  adler32  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/adler32.c:25)
 
-ulong __cdecl adler32(ulong param_1,uchar *param_2,uint param_3)
+ulong __cdecl adler32(ulong adler,uchar *buf,uint len)
 
 {
   byte *pbVar1;
@@ -27,38 +27,38 @@ ulong __cdecl adler32(ulong param_1,uchar *param_2,uint param_3)
   int iVar20;
   uint uVar21;
   
-  uVar21 = param_1 & 0xffff;
-  uVar3 = param_1 >> 0x10;
-  if (param_2 == (uchar *)0x0) {
+  uVar21 = adler & 0xffff;
+  uVar3 = adler >> 0x10;
+  if (buf == (uchar *)0x0) {
     return 1;
   }
-  while (param_3 != 0) {
+  while (len != 0) {
     uVar4 = 0x15b0;
-    if (param_3 < 0x15b0) {
-      uVar4 = param_3;
+    if (len < 0x15b0) {
+      uVar4 = len;
     }
-    param_3 = param_3 - uVar4;
+    len = len - uVar4;
     if (0xf < (int)uVar4) {
       uVar5 = (ulonglong)(uVar4 >> 4);
       uVar4 = uVar4 + (uVar4 >> 4) * -0x10;
       do {
-        iVar6 = uVar21 + *param_2;
-        iVar7 = iVar6 + (uint)param_2[1];
-        iVar8 = iVar7 + (uint)param_2[2];
-        iVar9 = iVar8 + (uint)param_2[3];
-        iVar10 = iVar9 + (uint)param_2[4];
-        iVar11 = iVar10 + (uint)param_2[5];
-        iVar12 = iVar11 + (uint)param_2[6];
-        iVar13 = iVar12 + (uint)param_2[7];
-        iVar14 = iVar13 + (uint)param_2[8];
-        iVar15 = iVar14 + (uint)param_2[9];
-        iVar16 = iVar15 + (uint)param_2[10];
-        iVar17 = iVar16 + (uint)param_2[0xb];
-        iVar18 = iVar17 + (uint)param_2[0xc];
-        iVar19 = iVar18 + (uint)param_2[0xd];
-        iVar20 = iVar19 + (uint)param_2[0xe];
-        pbVar1 = param_2 + 0xf;
-        param_2 = param_2 + 0x10;
+        iVar6 = uVar21 + *buf;
+        iVar7 = iVar6 + (uint)buf[1];
+        iVar8 = iVar7 + (uint)buf[2];
+        iVar9 = iVar8 + (uint)buf[3];
+        iVar10 = iVar9 + (uint)buf[4];
+        iVar11 = iVar10 + (uint)buf[5];
+        iVar12 = iVar11 + (uint)buf[6];
+        iVar13 = iVar12 + (uint)buf[7];
+        iVar14 = iVar13 + (uint)buf[8];
+        iVar15 = iVar14 + (uint)buf[9];
+        iVar16 = iVar15 + (uint)buf[10];
+        iVar17 = iVar16 + (uint)buf[0xb];
+        iVar18 = iVar17 + (uint)buf[0xc];
+        iVar19 = iVar18 + (uint)buf[0xd];
+        iVar20 = iVar19 + (uint)buf[0xe];
+        pbVar1 = buf + 0xf;
+        buf = buf + 0x10;
         uVar21 = iVar20 + (uint)*pbVar1;
         uVar3 = uVar3 + iVar6 + iVar7 + iVar8 + iVar9 + iVar10 + iVar11 + iVar12 + iVar13 + iVar14 +
                 iVar15 + iVar16 + iVar17 + iVar18 + iVar19 + iVar20 + uVar21;
@@ -66,8 +66,8 @@ ulong __cdecl adler32(ulong param_1,uchar *param_2,uint param_3)
       } while (uVar5 != 0);
     }
     for (; uVar4 != 0; uVar4 = uVar4 - 1) {
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
+      bVar2 = *buf;
+      buf = buf + 1;
       uVar21 = uVar21 + bVar2;
       uVar3 = uVar3 + uVar21;
     }
@@ -80,7 +80,7 @@ ulong __cdecl adler32(ulong param_1,uchar *param_2,uint param_3)
 
 // 1430FFAB0  inflate_flush  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/infutil.c:26)
 
-int __cdecl inflate_flush(inflate_blocks_state *param_1,z_stream_s *param_2,int param_3)
+int __cdecl inflate_flush(inflate_blocks_state *s,z_stream_s *z,int r)
 
 {
   uint uVar1;
@@ -91,76 +91,75 @@ int __cdecl inflate_flush(inflate_blocks_state *param_1,z_stream_s *param_2,int 
   uchar *puVar6;
   uchar *puVar7;
   
-  puVar6 = param_1->read;
-  puVar4 = param_1->write;
-  puVar7 = param_2->next_out;
+  puVar6 = s->read;
+  puVar4 = s->write;
+  puVar7 = z->next_out;
   if (puVar4 < puVar6) {
-    puVar4 = param_1->end;
+    puVar4 = s->end;
   }
-  uVar1 = param_2->avail_out;
+  uVar1 = z->avail_out;
   uVar3 = (int)puVar4 - (int)puVar6;
   if (uVar1 < uVar3) {
     uVar3 = uVar1;
   }
   uVar5 = (ulonglong)uVar3;
-  if ((uVar3 != 0) && (param_3 == -5)) {
-    param_3 = 0;
+  if ((uVar3 != 0) && (r == -5)) {
+    r = 0;
   }
-  param_2->total_out = param_2->total_out + uVar3;
-  param_2->avail_out = uVar1 - uVar3;
-  if (param_1->checkfn != (_func___cdecl_ulong_ulong_uchar_ptr_uint *)0x0) {
-    uVar2 = (*param_1->checkfn)(param_1->check,puVar6,uVar3);
-    param_1->check = uVar2;
-    param_2->adler = uVar2;
+  z->total_out = z->total_out + uVar3;
+  z->avail_out = uVar1 - uVar3;
+  if (s->checkfn != (_func___cdecl_ulong_ulong_uchar_ptr_uint *)0x0) {
+    uVar2 = (*s->checkfn)(s->check,puVar6,uVar3);
+    s->check = uVar2;
+    z->adler = uVar2;
   }
   memcpy(puVar7,puVar6,uVar5);
   puVar7 = puVar7 + uVar5;
   puVar6 = puVar6 + uVar5;
-  if (puVar6 == param_1->end) {
-    puVar6 = param_1->window;
-    if (param_1->write == param_1->end) {
-      param_1->write = puVar6;
+  if (puVar6 == s->end) {
+    puVar6 = s->window;
+    if (s->write == s->end) {
+      s->write = puVar6;
     }
-    uVar1 = param_2->avail_out;
-    uVar3 = *(int *)&param_1->write - (int)puVar6;
+    uVar1 = z->avail_out;
+    uVar3 = *(int *)&s->write - (int)puVar6;
     if (uVar1 < uVar3) {
       uVar3 = uVar1;
     }
     uVar5 = (ulonglong)uVar3;
-    if ((uVar3 != 0) && (param_3 == -5)) {
-      param_3 = 0;
+    if ((uVar3 != 0) && (r == -5)) {
+      r = 0;
     }
-    param_2->total_out = param_2->total_out + uVar3;
-    param_2->avail_out = uVar1 - uVar3;
-    if (param_1->checkfn != (_func___cdecl_ulong_ulong_uchar_ptr_uint *)0x0) {
-      uVar2 = (*param_1->checkfn)(param_1->check,puVar6,uVar3);
-      param_1->check = uVar2;
-      param_2->adler = uVar2;
+    z->total_out = z->total_out + uVar3;
+    z->avail_out = uVar1 - uVar3;
+    if (s->checkfn != (_func___cdecl_ulong_ulong_uchar_ptr_uint *)0x0) {
+      uVar2 = (*s->checkfn)(s->check,puVar6,uVar3);
+      s->check = uVar2;
+      z->adler = uVar2;
     }
     memcpy(puVar7,puVar6,uVar5);
     puVar7 = puVar7 + uVar5;
     puVar6 = puVar6 + uVar5;
   }
-  param_2->next_out = puVar7;
-  param_1->read = puVar6;
-  return param_3;
+  z->next_out = puVar7;
+  s->read = puVar6;
+  return r;
 }
 
 
 // 1430FE470  inflateReset  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/inflate.c:56)
 
-int __cdecl inflateReset(z_stream_s *param_1)
+int __cdecl inflateReset(z_stream_s *z)
 
 {
   internal_state *piVar1;
   
-  if ((param_1 != (z_stream_s *)0x0) && (piVar1 = param_1->state, piVar1 != (internal_state *)0x0))
-  {
-    param_1->total_out = 0;
-    param_1->total_in = 0;
-    param_1->msg = (char *)0x0;
+  if ((z != (z_stream_s *)0x0) && (piVar1 = z->state, piVar1 != (internal_state *)0x0)) {
+    z->total_out = 0;
+    z->total_in = 0;
+    z->msg = (char *)0x0;
     piVar1->dummy = -(uint)(piVar1[3].dummy != 0) & 7;
-    inflate_blocks_reset(*(inflate_blocks_state **)(param_1->state + 6),param_1,(ulong *)0x0);
+    inflate_blocks_reset(*(inflate_blocks_state **)(z->state + 6),z,(ulong *)0x0);
     return 0;
   }
   return -2;
@@ -170,19 +169,18 @@ int __cdecl inflateReset(z_stream_s *param_1)
 // 1430FFA30  inflate_codes_new  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/infcodes.c:63)
 
 inflate_codes_state * __cdecl
-inflate_codes_new(uint param_1,uint param_2,inflate_huft_s *param_3,inflate_huft_s *param_4,
-                 z_stream_s *param_5)
+inflate_codes_new(uint bl,uint bd,inflate_huft_s *tl,inflate_huft_s *td,z_stream_s *z)
 
 {
   inflate_codes_state *piVar1;
   
-  piVar1 = (*param_5->zalloc)(param_5->opaque,1,0x30);
+  piVar1 = (*z->zalloc)(z->opaque,1,0x30);
   if (piVar1 != (inflate_codes_state *)0x0) {
     piVar1->mode = START;
-    piVar1->lbits = (uchar)param_1;
-    piVar1->dbits = (uchar)param_2;
-    piVar1->ltree = param_3;
-    piVar1->dtree = param_4;
+    piVar1->lbits = (uchar)bl;
+    piVar1->dbits = (uchar)bd;
+    piVar1->ltree = tl;
+    piVar1->dtree = td;
   }
   return piVar1;
 }
@@ -190,19 +188,19 @@ inflate_codes_new(uint param_1,uint param_2,inflate_huft_s *param_3,inflate_huft
 
 // 1430FE280  inflateEnd  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/inflate.c:70)
 
-int __cdecl inflateEnd(z_stream_s *param_1)
+int __cdecl inflateEnd(z_stream_s *z)
 
 {
-  inflate_blocks_state *piVar1;
+  inflate_blocks_state *s;
   
-  if (((param_1 != (z_stream_s *)0x0) && (param_1->state != (internal_state *)0x0)) &&
-     (param_1->zfree != (_func___cdecl_void_void_ptr_void_ptr *)0x0)) {
-    piVar1 = *(inflate_blocks_state **)(param_1->state + 6);
-    if (piVar1 != (inflate_blocks_state *)0x0) {
-      inflate_blocks_free(piVar1,param_1);
+  if (((z != (z_stream_s *)0x0) && (z->state != (internal_state *)0x0)) &&
+     (z->zfree != (_func___cdecl_void_void_ptr_void_ptr *)0x0)) {
+    s = *(inflate_blocks_state **)(z->state + 6);
+    if (s != (inflate_blocks_state *)0x0) {
+      inflate_blocks_free(s,z);
     }
-    (*param_1->zfree)(param_1->opaque,param_1->state);
-    param_1->state = (internal_state *)0x0;
+    (*z->zfree)(z->opaque,z->state);
+    z->state = (internal_state *)0x0;
     return 0;
   }
   return -2;
@@ -211,29 +209,29 @@ int __cdecl inflateEnd(z_stream_s *param_1)
 
 // 1430FF2F0  inflate_blocks_reset  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/infblock.c:71)
 
-void __cdecl inflate_blocks_reset(inflate_blocks_state *param_1,z_stream_s *param_2,ulong *param_3)
+void __cdecl inflate_blocks_reset(inflate_blocks_state *s,z_stream_s *z,ulong *c)
 
 {
   ulong uVar1;
   
-  if (param_3 != (ulong *)0x0) {
-    *param_3 = param_1->check;
+  if (c != (ulong *)0x0) {
+    *c = s->check;
   }
-  if (param_1->mode - BTREE < 2) {
-    (*param_2->zfree)(param_2->opaque,(param_1->sub).trees.blens);
+  if (s->mode - BTREE < 2) {
+    (*z->zfree)(z->opaque,(s->sub).trees.blens);
   }
-  if (param_1->mode == CODES) {
-    inflate_codes_free((param_1->sub).decode.codes,param_2);
+  if (s->mode == CODES) {
+    inflate_codes_free((s->sub).decode.codes,z);
   }
-  param_1->mode = TYPE;
-  param_1->bitk = 0;
-  param_1->bitb = 0;
-  param_1->write = param_1->window;
-  param_1->read = param_1->window;
-  if (param_1->checkfn != (_func___cdecl_ulong_ulong_uchar_ptr_uint *)0x0) {
-    uVar1 = (*param_1->checkfn)(0,(uchar *)0x0,0);
-    param_1->check = uVar1;
-    param_2->adler = uVar1;
+  s->mode = TYPE;
+  s->bitk = 0;
+  s->bitb = 0;
+  s->write = s->window;
+  s->read = s->window;
+  if (s->checkfn != (_func___cdecl_ulong_ulong_uchar_ptr_uint *)0x0) {
+    uVar1 = (*s->checkfn)(0,(uchar *)0x0,0);
+    s->check = uVar1;
+    z->adler = uVar1;
   }
   return;
 }
@@ -241,7 +239,7 @@ void __cdecl inflate_blocks_reset(inflate_blocks_state *param_1,z_stream_s *para
 
 // 1430FF390  inflate_codes  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/infcodes.c:84)
 
-int __cdecl inflate_codes(inflate_blocks_state *param_1,z_stream_s *param_2,int param_3)
+int __cdecl inflate_codes(inflate_blocks_state *s,z_stream_s *z,int r)
 
 {
   uint *puVar1;
@@ -260,17 +258,17 @@ int __cdecl inflate_codes(inflate_blocks_state *param_1,z_stream_s *param_2,int 
   uchar *puVar14;
   uint uVar15;
   
-  puVar11 = param_1->write;
-  puVar4 = *(uint **)&param_1->sub;
-  pbVar9 = param_2->next_in;
-  uVar8 = param_2->avail_in;
-  uVar15 = param_1->bitb;
-  uVar10 = param_1->bitk;
-  if (puVar11 < param_1->read) {
-    iVar6 = (*(int *)&param_1->read - (int)puVar11) + -1;
+  puVar11 = s->write;
+  puVar4 = *(uint **)&s->sub;
+  pbVar9 = z->next_in;
+  uVar8 = z->avail_in;
+  uVar15 = s->bitb;
+  uVar10 = s->bitk;
+  if (puVar11 < s->read) {
+    iVar6 = (*(int *)&s->read - (int)puVar11) + -1;
   }
   else {
-    iVar6 = *(int *)&param_1->end - (int)puVar11;
+    iVar6 = *(int *)&s->end - (int)puVar11;
   }
   uVar7 = *puVar4;
   while (uVar7 < 10) {
@@ -282,7 +280,7 @@ int __cdecl inflate_codes(inflate_blocks_state *param_1,z_stream_s *param_2,int 
     case 1:
       for (; uVar10 < puVar4[4]; uVar10 = uVar10 + 8) {
         if (uVar8 == 0) goto LAB_1430ff80b;
-        param_3 = 0;
+        r = 0;
         uVar15 = uVar15 | (uint)*pbVar9 << ((byte)uVar10 & 0x1f);
         uVar8 = uVar8 - 1;
         pbVar9 = pbVar9 + 1;
@@ -308,9 +306,9 @@ LAB_1430ff4a7:
         else {
           if ((bVar2 & 0x20) == 0) {
             *puVar4 = 9;
-            param_2->msg = "invalid literal/length code";
+            z->msg = "invalid literal/length code";
 switchD_1430ff3fe_caseD_9:
-            param_3 = -3;
+            r = -3;
             goto LAB_1430ff7c6;
           }
           *puVar4 = 7;
@@ -328,7 +326,7 @@ LAB_1430ff7b3:
       uVar7 = puVar4[2];
       for (; uVar10 < uVar7; uVar10 = uVar10 + 8) {
         if (uVar8 == 0) goto LAB_1430ff80b;
-        param_3 = 0;
+        r = 0;
         uVar15 = uVar15 | (uint)*pbVar9 << ((byte)uVar10 & 0x1f);
         uVar8 = uVar8 - 1;
         pbVar9 = pbVar9 + 1;
@@ -343,7 +341,7 @@ LAB_1430ff7b3:
     case 3:
       for (; uVar10 < puVar4[4]; uVar10 = uVar10 + 8) {
         if (uVar8 == 0) goto LAB_1430ff80b;
-        param_3 = 0;
+        r = 0;
         uVar15 = uVar15 | (uint)*pbVar9 << ((byte)uVar10 & 0x1f);
         uVar8 = uVar8 - 1;
         pbVar9 = pbVar9 + 1;
@@ -364,14 +362,14 @@ LAB_1430ff7b3:
       }
       if ((bVar2 & 0x40) == 0) goto LAB_1430ff4a7;
       *puVar4 = 9;
-      param_2->msg = "invalid distance code";
-      param_3 = -3;
+      z->msg = "invalid distance code";
+      r = -3;
       goto LAB_1430ff7c6;
     case 4:
       uVar7 = puVar4[2];
       for (; uVar10 < uVar7; uVar10 = uVar10 + 8) {
         if (uVar8 == 0) goto LAB_1430ff80b;
-        param_3 = 0;
+        r = 0;
         uVar15 = uVar15 | (uint)*pbVar9 << ((byte)uVar10 & 0x1f);
         uVar8 = uVar8 - 1;
         pbVar9 = pbVar9 + 1;
@@ -383,59 +381,59 @@ LAB_1430ff7b3:
       uVar10 = uVar10 - uVar7;
     case 5:
       puVar14 = puVar11 + -(ulonglong)puVar4[3];
-      puVar12 = param_1->window;
+      puVar12 = s->window;
       if (puVar14 < puVar12) {
         do {
-          puVar14 = puVar14 + ((longlong)param_1->end - (longlong)puVar12);
+          puVar14 = puVar14 + ((longlong)s->end - (longlong)puVar12);
         } while (puVar14 < puVar12);
       }
       uVar7 = puVar4[1];
       puVar12 = puVar11;
       while (puVar11 = puVar12, uVar7 != 0) {
         if (iVar6 == 0) {
-          if (puVar12 == param_1->end) {
-            puVar5 = param_1->read;
-            puVar11 = param_1->window;
+          if (puVar12 == s->end) {
+            puVar5 = s->read;
+            puVar11 = s->window;
             if (puVar5 != puVar11) {
               if (puVar11 < puVar5) {
                 iVar6 = ((int)puVar5 - (int)puVar11) + -1;
               }
               else {
-                iVar6 = *(int *)&param_1->end - (int)puVar11;
+                iVar6 = *(int *)&s->end - (int)puVar11;
               }
               puVar12 = puVar11;
               if (iVar6 != 0) goto LAB_1430ff6d4;
             }
           }
-          param_1->write = puVar12;
-          param_3 = inflate_flush(param_1,param_2,param_3);
-          puVar11 = param_1->write;
-          puVar12 = param_1->read;
+          s->write = puVar12;
+          r = inflate_flush(s,z,r);
+          puVar11 = s->write;
+          puVar12 = s->read;
           if (puVar11 < puVar12) {
             iVar6 = ((int)puVar12 - (int)puVar11) + -1;
           }
           else {
-            iVar6 = *(int *)&param_1->end - (int)puVar11;
+            iVar6 = *(int *)&s->end - (int)puVar11;
           }
-          if ((puVar11 == param_1->end) && (puVar5 = param_1->window, puVar12 != puVar5)) {
+          if ((puVar11 == s->end) && (puVar5 = s->window, puVar12 != puVar5)) {
             puVar11 = puVar5;
             if (puVar5 < puVar12) {
-              iVar6 = (*(int *)&param_1->read - (int)puVar5) + -1;
+              iVar6 = (*(int *)&s->read - (int)puVar5) + -1;
             }
             else {
-              iVar6 = *(int *)&param_1->end - (int)puVar5;
+              iVar6 = *(int *)&s->end - (int)puVar5;
             }
           }
           if (iVar6 == 0) goto LAB_1430ff7c6;
         }
 LAB_1430ff6d4:
-        param_3 = 0;
+        r = 0;
         *puVar11 = *puVar14;
         puVar14 = puVar14 + 1;
         puVar12 = puVar11 + 1;
         iVar6 = iVar6 + -1;
-        if (puVar14 == param_1->end) {
-          puVar14 = param_1->window;
+        if (puVar14 == s->end) {
+          puVar14 = s->window;
         }
         puVar1 = puVar4 + 1;
         *puVar1 = *puVar1 - 1;
@@ -445,43 +443,43 @@ LAB_1430ff6d4:
       goto LAB_1430ff7b3;
     case 6:
       if (iVar6 == 0) {
-        if (puVar11 == param_1->end) {
-          puVar12 = param_1->read;
-          puVar14 = param_1->window;
+        if (puVar11 == s->end) {
+          puVar12 = s->read;
+          puVar14 = s->window;
           if (puVar12 != puVar14) {
             if (puVar14 < puVar12) {
               iVar6 = ((int)puVar12 - (int)puVar14) + -1;
             }
             else {
-              iVar6 = *(int *)&param_1->end - (int)puVar14;
+              iVar6 = *(int *)&s->end - (int)puVar14;
             }
             puVar11 = puVar14;
             if (iVar6 != 0) goto LAB_1430ff79f;
           }
         }
-        param_1->write = puVar11;
-        param_3 = inflate_flush(param_1,param_2,param_3);
-        puVar11 = param_1->write;
-        puVar12 = param_1->read;
+        s->write = puVar11;
+        r = inflate_flush(s,z,r);
+        puVar11 = s->write;
+        puVar12 = s->read;
         if (puVar11 < puVar12) {
           iVar6 = ((int)puVar12 - (int)puVar11) + -1;
         }
         else {
-          iVar6 = *(int *)&param_1->end - (int)puVar11;
+          iVar6 = *(int *)&s->end - (int)puVar11;
         }
-        if ((puVar11 == param_1->end) && (puVar14 = param_1->window, puVar12 != puVar14)) {
+        if ((puVar11 == s->end) && (puVar14 = s->window, puVar12 != puVar14)) {
           puVar11 = puVar14;
           if (puVar14 < puVar12) {
-            iVar6 = (*(int *)&param_1->read - (int)puVar14) + -1;
+            iVar6 = (*(int *)&s->read - (int)puVar14) + -1;
           }
           else {
-            iVar6 = *(int *)&param_1->end - (int)puVar14;
+            iVar6 = *(int *)&s->end - (int)puVar14;
           }
         }
         if (iVar6 == 0) goto LAB_1430ff7c6;
       }
 LAB_1430ff79f:
-      param_3 = 0;
+      r = 0;
       *puVar11 = (uchar)puVar4[2];
       iVar6 = iVar6 + -1;
       *puVar4 = 0;
@@ -493,94 +491,94 @@ LAB_1430ff79f:
         uVar8 = uVar8 + 1;
         pbVar9 = pbVar9 + -1;
       }
-      param_1->write = puVar11;
-      param_3 = inflate_flush(param_1,param_2,param_3);
-      puVar11 = param_1->write;
-      if (param_1->read == puVar11) {
+      s->write = puVar11;
+      r = inflate_flush(s,z,r);
+      puVar11 = s->write;
+      if (s->read == puVar11) {
         *puVar4 = 8;
         goto switchD_1430ff3fe_caseD_8;
       }
-      param_1->bitb = uVar15;
-      param_1->bitk = uVar10;
-      param_2->total_in = param_2->total_in + ((int)pbVar9 - *(int *)&param_2->next_in);
-      param_2->avail_in = uVar8;
+      s->bitb = uVar15;
+      s->bitk = uVar10;
+      z->total_in = z->total_in + ((int)pbVar9 - *(int *)&z->next_in);
+      z->avail_in = uVar8;
       goto LAB_1430ff7dd;
     case 8:
 switchD_1430ff3fe_caseD_8:
-      param_3 = 1;
+      r = 1;
       goto LAB_1430ff7c6;
     case 9:
       goto switchD_1430ff3fe_caseD_9;
     }
   }
-  param_3 = -2;
+  r = -2;
 LAB_1430ff7c6:
-  param_1->bitb = uVar15;
-  param_1->bitk = uVar10;
-  param_2->avail_in = uVar8;
+  s->bitb = uVar15;
+  s->bitk = uVar10;
+  z->avail_in = uVar8;
 LAB_1430ff7d2:
-  param_2->total_in = param_2->total_in + ((int)pbVar9 - *(int *)&param_2->next_in);
+  z->total_in = z->total_in + ((int)pbVar9 - *(int *)&z->next_in);
 LAB_1430ff7dd:
-  param_2->next_in = pbVar9;
-  param_1->write = puVar11;
-  iVar6 = inflate_flush(param_1,param_2,param_3);
+  z->next_in = pbVar9;
+  s->write = puVar11;
+  iVar6 = inflate_flush(s,z,r);
   return iVar6;
 LAB_1430ff80b:
-  param_1->bitb = uVar15;
-  param_1->bitk = uVar10;
-  param_2->avail_in = 0;
+  s->bitb = uVar15;
+  s->bitk = uVar10;
+  z->avail_in = 0;
   goto LAB_1430ff7d2;
 }
 
 
 // 1430FE2F0  inflateInit2_  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/inflate.c:87)
 
-int __cdecl inflateInit2_(z_stream_s *param_1,int param_2,char *param_3,int param_4)
+int __cdecl inflateInit2_(z_stream_s *z,int w,char *version,int stream_size)
 
 {
   internal_state *piVar1;
   inflate_blocks_state *piVar2;
-  _func___cdecl_ulong_ulong_uchar_ptr_uint *p_Var3;
+  _func___cdecl_ulong_ulong_uchar_ptr_uint *c;
   
-  if (((param_3 == (char *)0x0) || (*param_3 != '1')) || (param_4 != 0x58)) {
+  if (((version == (char *)0x0) || (*version != '1')) || (stream_size != 0x58)) {
     return -6;
   }
-  if (param_1 == (z_stream_s *)0x0) {
+  if (z == (z_stream_s *)0x0) {
     return -2;
   }
-  param_1->msg = (char *)0x0;
-  if (param_1->zalloc == (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0) {
-    param_1->opaque = (void *)0x0;
-    param_1->zalloc = zcalloc;
+  z->msg = (char *)0x0;
+  if (z->zalloc == (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0) {
+    z->opaque = (void *)0x0;
+    z->zalloc = zcalloc;
   }
-  if (param_1->zfree == (_func___cdecl_void_void_ptr_void_ptr *)0x0) {
-    param_1->zfree = zcfree;
+  if (z->zfree == (_func___cdecl_void_void_ptr_void_ptr *)0x0) {
+    z->zfree = zcfree;
   }
-  piVar1 = (*param_1->zalloc)(param_1->opaque,1,0x20);
-  param_1->state = piVar1;
+  piVar1 = (*z->zalloc)(z->opaque,1,0x20);
+  z->state = piVar1;
   if (piVar1 != (internal_state *)0x0) {
     *(undefined8 *)(piVar1 + 6) = 0;
-    param_1->state[3].dummy = 0;
-    if (param_2 < 0) {
-      param_2 = -param_2;
-      param_1->state[3].dummy = 1;
+    z->state[3].dummy = 0;
+    if (w < 0) {
+      w = -w;
+      z->state[3].dummy = 1;
     }
-    if (7 < param_2 - 8U) {
-      inflateEnd(param_1);
+    if (7 < w - 8U) {
+      inflateEnd(z);
       return -2;
     }
-    param_1->state[4].dummy = param_2;
-    p_Var3 = adler32;
-    if (param_1->state[3].dummy != 0) {
-      p_Var3 = (_func___cdecl_ulong_ulong_uchar_ptr_uint *)0x0;
+    z->state[4].dummy = w;
+    c = adler32;
+    if (z->state[3].dummy != 0) {
+      c = (_func___cdecl_ulong_ulong_uchar_ptr_uint *)0x0;
     }
-    piVar2 = inflate_blocks_new(param_1,p_Var3,1 << ((byte)param_2 & 0x1f));
-    *(inflate_blocks_state **)(param_1->state + 6) = piVar2;
+    piVar2 = inflate_blocks_new(z,c,1 << ((byte)w & 0x1f));
+    *(inflate_blocks_state **)(z->state + 6) = piVar2;
     if (piVar2 != (inflate_blocks_state *)0x0) {
-      inflateReset(param_1);
+      inflateReset(z);
       return 0;
     }
-    inflateEnd(param_1);
+    inflateEnd(z);
   }
   return -4;
 }
@@ -589,33 +587,32 @@ int __cdecl inflateInit2_(z_stream_s *param_1,int param_2,char *param_3,int para
 // 1430FF1F0  inflate_blocks_new  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/infblock.c:92)
 
 inflate_blocks_state * __cdecl
-inflate_blocks_new(z_stream_s *param_1,_func___cdecl_ulong_ulong_uchar_ptr_uint *param_2,
-                  uint param_3)
+inflate_blocks_new(z_stream_s *z,_func___cdecl_ulong_ulong_uchar_ptr_uint *c,uint w)
 
 {
-  inflate_blocks_state *piVar1;
-  inflate_huft_s *piVar2;
-  uchar *puVar3;
+  inflate_blocks_state *s;
+  inflate_huft_s *piVar1;
+  uchar *puVar2;
   
-  piVar1 = (*param_1->zalloc)(param_1->opaque,1,0x70);
-  if (piVar1 != (inflate_blocks_state *)0x0) {
-    piVar2 = (*param_1->zalloc)(param_1->opaque,8,0x5a0);
-    piVar1->hufts = piVar2;
-    if (piVar2 != (inflate_huft_s *)0x0) {
-      puVar3 = (*param_1->zalloc)(param_1->opaque,1,param_3);
-      piVar1->window = puVar3;
-      if (puVar3 == (uchar *)0x0) {
-        (*param_1->zfree)(param_1->opaque,piVar1->hufts);
-        (*param_1->zfree)(param_1->opaque,piVar1);
+  s = (*z->zalloc)(z->opaque,1,0x70);
+  if (s != (inflate_blocks_state *)0x0) {
+    piVar1 = (*z->zalloc)(z->opaque,8,0x5a0);
+    s->hufts = piVar1;
+    if (piVar1 != (inflate_huft_s *)0x0) {
+      puVar2 = (*z->zalloc)(z->opaque,1,w);
+      s->window = puVar2;
+      if (puVar2 == (uchar *)0x0) {
+        (*z->zfree)(z->opaque,s->hufts);
+        (*z->zfree)(z->opaque,s);
         return (inflate_blocks_state *)0x0;
       }
-      piVar1->checkfn = param_2;
-      piVar1->end = puVar3 + param_3;
-      piVar1->mode = TYPE;
-      inflate_blocks_reset(piVar1,param_1,(ulong *)0x0);
-      return piVar1;
+      s->checkfn = c;
+      s->end = puVar2 + w;
+      s->mode = TYPE;
+      inflate_blocks_reset(s,z,(ulong *)0x0);
+      return s;
     }
-    (*param_1->zfree)(param_1->opaque,piVar1);
+    (*z->zfree)(z->opaque,s);
   }
   return (inflate_blocks_state *)0x0;
 }
@@ -624,9 +621,8 @@ inflate_blocks_new(z_stream_s *param_1,_func___cdecl_ulong_ulong_uchar_ptr_uint 
 // 1430FD6F0  huft_build  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/inftrees.c:111)
 
 int __cdecl
-huft_build(uint *param_1,uint param_2,uint param_3,uint *param_4,uint *param_5,
-          inflate_huft_s **param_6,uint *param_7,inflate_huft_s *param_8,uint *param_9,
-          uint *param_10)
+huft_build(uint *b,uint n,uint s,uint *d,uint *e,inflate_huft_s **t,uint *m,inflate_huft_s *hp,
+          uint *hn,uint *v)
 
 {
   inflate_huft_s iVar1;
@@ -684,17 +680,17 @@ huft_build(uint *param_1,uint param_2,uint param_3,uint *param_4,uint *param_5,
   local_158[0xd] = 0;
   local_158[0xe] = 0;
   local_158[0xf] = 0;
-  puVar6 = param_1;
-  uVar10 = param_2;
+  puVar6 = b;
+  uVar10 = n;
   do {
     uVar11 = *puVar6;
     puVar6 = puVar6 + 1;
     local_158[uVar11] = local_158[uVar11] + 1;
     uVar10 = uVar10 - 1;
   } while (uVar10 != 0);
-  if (local_158[0] == param_2) {
-    *param_6 = (inflate_huft_s *)0x0;
-    *param_7 = 0;
+  if (local_158[0] == n) {
+    *t = (inflate_huft_s *)0x0;
+    *m = 0;
     return 0;
   }
   uVar7 = 1;
@@ -705,8 +701,8 @@ huft_build(uint *param_1,uint param_2,uint param_3,uint *param_4,uint *param_5,
   } while (uVar10 < 0x10);
   uVar10 = (uint)uVar7;
   uVar14 = 0xf;
-  uVar8 = (ulonglong)*param_7;
-  if (*param_7 < uVar10) {
+  uVar8 = (ulonglong)*m;
+  if (*m < uVar10) {
     uVar8 = uVar7;
   }
   do {
@@ -720,7 +716,7 @@ huft_build(uint *param_1,uint param_2,uint param_3,uint *param_4,uint *param_5,
   if (uVar11 < (uint)uVar8) {
     uVar12 = uVar11;
   }
-  *param_7 = uVar12;
+  *m = uVar12;
   iVar20 = 1 << ((byte)uVar7 & 0x1f);
   uVar8 = uVar7;
   uVar4 = uVar10;
@@ -750,25 +746,25 @@ LAB_1430fd819:
       piVar22 = (inflate_huft_s *)&piVar22->base;
     }
     do {
-      uVar4 = *param_1;
-      param_1 = param_1 + 1;
+      uVar4 = *b;
+      b = b + 1;
       if (uVar4 != 0) {
         uVar5 = local_108[uVar4];
-        param_10[uVar5] = (uint)piVar15;
+        v[uVar5] = (uint)piVar15;
         local_108[uVar4] = uVar5 + 1;
       }
       uVar4 = (uint)piVar15 + 1;
       piVar15 = (inflate_huft_s *)(ulonglong)uVar4;
-    } while (uVar4 < param_2);
+    } while (uVar4 < n);
     iVar25 = -1;
     iVar24 = -uVar12;
-    local_170 = param_10;
+    local_170 = v;
     uVar4 = local_108[(int)uVar11];
     local_108[0] = 0;
     auStack_d0[1] = 0;
     if ((int)uVar10 <= (int)uVar11) {
       lVar18 = -1;
-      puVar6 = param_10;
+      puVar6 = v;
       piVar22 = piVar17;
       piVar9 = piVar17;
       do {
@@ -804,16 +800,16 @@ LAB_1430fd819:
                 }
                 uVar2 = 1 << ((byte)uVar13 & 0x1f);
                 piVar9 = (inflate_huft_s *)(ulonglong)uVar2;
-                uVar21 = *param_9;
+                uVar21 = *hn;
                 uVar2 = uVar21 + uVar2;
                 if (0x5a0 < uVar2) {
                   return -3;
                 }
-                *param_9 = uVar2;
-                piVar22 = param_8 + uVar21;
+                *hn = uVar2;
+                piVar22 = hp + uVar21;
                 auStack_d0[lVar19 + 2] = (ulonglong)piVar22;
                 if (iVar25 == 0) {
-                  *param_6 = piVar22;
+                  *t = piVar22;
                 }
                 else {
                   uVar8 = auStack_d0[lVar18];
@@ -831,17 +827,17 @@ LAB_1430fd819:
             }
             cVar26 = (char)uVar7;
             bVar23 = (byte)iVar24;
-            if (puVar6 < param_10 + uVar4) {
+            if (puVar6 < v + uVar4) {
               uStack_174 = *puVar6;
-              if (uStack_174 < param_3) {
+              if (uStack_174 < s) {
                 local_178 = '`';
                 if (uStack_174 < 0x100) {
                   local_178 = '\0';
                 }
               }
               else {
-                local_178 = (char)param_5[uStack_174 - param_3] + 'P';
-                uStack_174 = param_4[uStack_174 - param_3];
+                local_178 = (char)e[uStack_174 - s] + 'P';
+                uStack_174 = d[uStack_174 - s];
               }
               local_170 = puVar6 + 1;
             }
@@ -893,20 +889,20 @@ LAB_1430fd819:
 
 // 1430FCEE0  ft_gzip_alloc  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:121)
 
-void * __cdecl ft_gzip_alloc(FT_MemoryRec_ *param_1,uint param_2,uint param_3)
+void * __cdecl ft_gzip_alloc(FT_MemoryRec_ *memory,uint items,uint size)
 
 {
   void *pvVar1;
   int local_res10 [6];
   
-  pvVar1 = ft_mem_alloc(param_1,param_2 * param_3,local_res10);
+  pvVar1 = ft_mem_alloc(memory,items * size,local_res10);
   return pvVar1;
 }
 
 
 // 1430FE4E0  inflate_blocks  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/infblock.c:123)
 
-int __cdecl inflate_blocks(inflate_blocks_state *param_1,z_stream_s *param_2,int param_3)
+int __cdecl inflate_blocks(inflate_blocks_state *s,z_stream_s *z,int r)
 
 {
   <unnamed_tag_000F1DDA> *p<Var1;
@@ -939,24 +935,24 @@ int __cdecl inflate_blocks(inflate_blocks_state *param_1,z_stream_s *param_2,int
   inflate_huft_s *piStack_48;
   inflate_huft_s *piStack_40;
   
-  puVar15 = param_1->write;
-  _Src = param_2->next_in;
-  uVar13 = param_2->avail_in;
-  uVar17 = param_1->bitb;
-  uVar12 = param_1->bitk;
-  if (puVar15 < param_1->read) {
-    uVar10 = (*(int *)&param_1->read - (int)puVar15) - 1;
+  puVar15 = s->write;
+  _Src = z->next_in;
+  uVar13 = z->avail_in;
+  uVar17 = s->bitb;
+  uVar12 = s->bitk;
+  if (puVar15 < s->read) {
+    uVar10 = (*(int *)&s->read - (int)puVar15) - 1;
   }
   else {
-    uVar10 = *(int *)&param_1->end - (int)puVar15;
+    uVar10 = *(int *)&s->end - (int)puVar15;
   }
-  iVar3 = param_1->mode;
+  iVar3 = s->mode;
   local_60 = puVar15;
-  local_res10 = param_2;
+  local_res10 = z;
   local_res8[0] = uVar10;
   while (iVar3 < (DONE|STORED)) {
     uVar14 = 0;
-    uVar18 = param_3;
+    uVar18 = r;
     switch(iVar3) {
     case TYPE:
       for (; uVar12 < 3; uVar12 = uVar12 + 8) {
@@ -964,37 +960,37 @@ int __cdecl inflate_blocks(inflate_blocks_state *param_1,z_stream_s *param_2,int
         uVar13 = uVar13 - 1;
         uVar17 = uVar17 | (uint)*_Src << ((byte)uVar12 & 0x1f);
         _Src = _Src + 1;
-        param_3 = uVar14;
+        r = uVar14;
       }
       uVar18 = (uVar17 & 7) >> 1;
-      param_1->last = uVar17 & 1;
+      s->last = uVar17 & 1;
       if (uVar18 == 0) {
-        param_1->mode = LENS;
+        s->mode = LENS;
         uVar18 = uVar12 - 3 & 7;
         uVar17 = (uVar17 >> 3) >> (sbyte)uVar18;
         uVar12 = (uVar12 - 3) - uVar18;
       }
       else if (uVar18 == 1) {
-        inflate_trees_fixed(&uStack_64,&uStack_68,&piStack_50,&piStack_58,param_2);
-        piVar9 = inflate_codes_new(uStack_64,uStack_68,piStack_50,piStack_58,param_2);
-        (param_1->sub).decode.codes = piVar9;
+        inflate_trees_fixed(&uStack_64,&uStack_68,&piStack_50,&piStack_58,z);
+        piVar9 = inflate_codes_new(uStack_64,uStack_68,piStack_50,piStack_58,z);
+        (s->sub).decode.codes = piVar9;
         if (piVar9 == (inflate_codes_state *)0x0) goto LAB_1430fed1c;
         uVar17 = uVar17 >> 3;
         uVar12 = uVar12 - 3;
-        param_1->mode = CODES;
+        s->mode = CODES;
         puVar15 = local_60;
         uVar10 = local_res8[0];
       }
       else if (uVar18 == 2) {
         uVar17 = uVar17 >> 3;
         uVar12 = uVar12 - 3;
-        param_1->mode = TABLE;
+        s->mode = TABLE;
       }
       else if (uVar18 == 3) {
         uVar17 = uVar17 >> 3;
-        param_1->mode = BAD;
+        s->mode = BAD;
         uVar12 = uVar12 - 3;
-        param_2->msg = "invalid block type";
+        z->msg = "invalid block type";
         goto switchD_1430fe55d_caseD_9;
       }
       break;
@@ -1004,43 +1000,43 @@ int __cdecl inflate_blocks(inflate_blocks_state *param_1,z_stream_s *param_2,int
         uVar13 = uVar13 - 1;
         uVar17 = uVar17 | (uint)*_Src << ((byte)uVar12 & 0x1f);
         _Src = _Src + 1;
-        param_3 = uVar14;
+        r = uVar14;
       }
       uVar18 = uVar17 & 0xffff;
       if (~uVar17 >> 0x10 != uVar18) {
-        param_1->mode = BAD;
-        param_2->msg = "invalid stored block lengths";
-        param_3 = 0xfffffffd;
+        s->mode = BAD;
+        z->msg = "invalid stored block lengths";
+        r = 0xfffffffd;
         goto LAB_1430fe83f;
       }
-      (param_1->sub).left = uVar18;
+      (s->sub).left = uVar18;
       uVar17 = uVar14;
       uVar12 = uVar14;
       if (uVar18 == 0) {
-        param_1->mode = -(uint)(param_1->last != 0) & DRY;
+        s->mode = -(uint)(s->last != 0) & DRY;
       }
       else {
-        param_1->mode = STORED;
+        s->mode = STORED;
       }
       break;
     case STORED:
       if (uVar13 == 0) {
 LAB_1430fed07:
-        param_1->bitb = uVar17;
-        param_1->bitk = uVar12;
-        param_2->avail_in = 0;
+        s->bitb = uVar17;
+        s->bitk = uVar12;
+        z->avail_in = 0;
         goto LAB_1430fe84c;
       }
       if (uVar10 == 0) {
-        if (puVar15 == param_1->end) {
-          puVar4 = param_1->read;
-          puVar5 = param_1->window;
+        if (puVar15 == s->end) {
+          puVar4 = s->read;
+          puVar5 = s->window;
           if (puVar4 != puVar5) {
             if (puVar5 < puVar4) {
               local_res8[0] = ((int)puVar4 - (int)puVar5) - 1;
             }
             else {
-              local_res8[0] = *(int *)&param_1->end - (int)puVar5;
+              local_res8[0] = *(int *)&s->end - (int)puVar5;
             }
             puVar15 = puVar5;
             uVar10 = local_res8[0];
@@ -1048,23 +1044,23 @@ LAB_1430fed07:
             if (local_res8[0] != 0) goto LAB_1430fe7c0;
           }
         }
-        param_1->write = puVar15;
-        param_3 = inflate_flush(param_1,param_2,param_3);
-        local_60 = param_1->write;
-        puVar15 = param_1->read;
+        s->write = puVar15;
+        r = inflate_flush(s,z,r);
+        local_60 = s->write;
+        puVar15 = s->read;
         if (local_60 < puVar15) {
           local_res8[0] = ((int)puVar15 - (int)local_60) - 1;
         }
         else {
-          local_res8[0] = *(int *)&param_1->end - (int)local_60;
+          local_res8[0] = *(int *)&s->end - (int)local_60;
         }
-        if ((local_60 == param_1->end) && (puVar4 = param_1->window, puVar15 != puVar4)) {
+        if ((local_60 == s->end) && (puVar4 = s->window, puVar15 != puVar4)) {
           local_60 = puVar4;
           if (puVar4 < puVar15) {
-            local_res8[0] = (*(int *)&param_1->read - (int)puVar4) - 1;
+            local_res8[0] = (*(int *)&s->read - (int)puVar4) - 1;
           }
           else {
-            local_res8[0] = *(int *)&param_1->end - (int)puVar4;
+            local_res8[0] = *(int *)&s->end - (int)puVar4;
           }
         }
         puVar15 = local_60;
@@ -1072,8 +1068,8 @@ LAB_1430fed07:
         if (local_res8[0] == 0) goto LAB_1430fe83f;
       }
 LAB_1430fe7c0:
-      uVar18 = (param_1->sub).left;
-      if (uVar13 < (param_1->sub).left) {
+      uVar18 = (s->sub).left;
+      if (uVar13 < (s->sub).left) {
         uVar18 = uVar13;
       }
       if (uVar10 < uVar18) {
@@ -1084,14 +1080,14 @@ LAB_1430fe7c0:
       puVar15 = local_60 + uVar18;
       uVar10 = local_res8[0] - uVar18;
       uVar13 = uVar13 - uVar18;
-      p<Var1 = &param_1->sub;
+      p<Var1 = &s->sub;
       p<Var1->left = p<Var1->left - uVar18;
-      param_2 = local_res10;
-      param_3 = uVar14;
+      z = local_res10;
+      r = uVar14;
       local_res8[0] = uVar10;
       local_60 = puVar15;
       if (p<Var1->left == 0) {
-        param_1->mode = -(uint)(param_1->last != 0) & DRY;
+        s->mode = -(uint)(s->last != 0) & DRY;
       }
       break;
     case TABLE:
@@ -1100,105 +1096,104 @@ LAB_1430fe7c0:
         uVar13 = uVar13 - 1;
         uVar17 = uVar17 | (uint)*_Src << ((byte)uVar12 & 0x1f);
         _Src = _Src + 1;
-        param_3 = uVar14;
+        r = uVar14;
       }
-      (param_1->sub).left = uVar17 & 0x3fff;
+      (s->sub).left = uVar17 & 0x3fff;
       if (((uVar17 & 0x1f) < 0x1e) && (uVar10 = (uVar17 & 0x3fff) >> 5 & 0x1f, uVar10 < 0x1e)) {
-        puVar8 = (*param_2->zalloc)(param_2->opaque,(uVar17 & 0x1f) + 0x102 + uVar10,4);
-        (param_1->sub).trees.blens = puVar8;
+        puVar8 = (*z->zalloc)(z->opaque,(uVar17 & 0x1f) + 0x102 + uVar10,4);
+        (s->sub).trees.blens = puVar8;
         if (puVar8 != (uint *)0x0) {
           uVar17 = uVar17 >> 0xe;
           uVar12 = uVar12 - 0xe;
-          (param_1->sub).trees.index = 0;
-          param_1->mode = BTREE;
+          (s->sub).trees.index = 0;
+          s->mode = BTREE;
           puVar15 = local_60;
           goto switchD_1430fe55d_caseD_4;
         }
         goto LAB_1430fed1c;
       }
-      param_1->mode = BAD;
-      param_2->msg = "too many length or distance symbols";
-      param_3 = 0xfffffffd;
+      s->mode = BAD;
+      z->msg = "too many length or distance symbols";
+      r = 0xfffffffd;
       goto LAB_1430fe83f;
     case BTREE:
 switchD_1430fe55d_caseD_4:
-      if ((param_1->sub).trees.index < ((param_1->sub).left >> 10) + 4) {
+      if ((s->sub).trees.index < ((s->sub).left >> 10) + 4) {
         do {
           for (; uVar12 < 3; uVar12 = uVar12 + 8) {
             if (uVar13 == 0) goto LAB_1430fed07;
             uVar13 = uVar13 - 1;
             uVar17 = uVar17 | (uint)*_Src << ((byte)uVar12 & 0x1f);
             _Src = _Src + 1;
-            param_3 = uVar14;
+            r = uVar14;
           }
           uVar10 = uVar17 & 7;
           uVar17 = uVar17 >> 3;
           uVar12 = uVar12 - 3;
-          (param_1->sub).trees.blens[border[(param_1->sub).trees.index]] = uVar10;
-          puVar8 = &(param_1->sub).trees.index;
+          (s->sub).trees.blens[border[(s->sub).trees.index]] = uVar10;
+          puVar8 = &(s->sub).trees.index;
           *puVar8 = *puVar8 + 1;
-        } while ((param_1->sub).trees.index < ((param_1->sub).left >> 10) + 4);
+        } while ((s->sub).trees.index < ((s->sub).left >> 10) + 4);
       }
-      uVar10 = (param_1->sub).trees.index;
+      uVar10 = (s->sub).trees.index;
       while (uVar10 < 0x13) {
-        (param_1->sub).trees.blens[border[(param_1->sub).trees.index]] = 0;
-        puVar8 = &(param_1->sub).trees.index;
+        (s->sub).trees.blens[border[(s->sub).trees.index]] = 0;
+        puVar8 = &(s->sub).trees.index;
         *puVar8 = *puVar8 + 1;
-        uVar10 = (param_1->sub).trees.index;
+        uVar10 = (s->sub).trees.index;
       }
-      piVar6 = param_1->hufts;
-      puVar8 = &(param_1->sub).trees.bb;
+      piVar6 = s->hufts;
+      puVar8 = &(s->sub).trees.bb;
       *puVar8 = 7;
-      uVar10 = inflate_trees_bits((param_1->sub).trees.blens,puVar8,&(param_1->sub).trees.tb,piVar6,
-                                  param_2);
+      uVar10 = inflate_trees_bits((s->sub).trees.blens,puVar8,&(s->sub).trees.tb,piVar6,z);
       if (uVar10 == 0) {
-        param_1->mode = DTREE;
-        (param_1->sub).trees.index = 0;
+        s->mode = DTREE;
+        (s->sub).trees.index = 0;
         goto switchD_1430fe55d_caseD_5;
       }
 LAB_1430fed88:
-      param_3 = uVar10;
-      if (param_3 == 0xfffffffd) {
-        (*param_2->zfree)(param_2->opaque,(param_1->sub).trees.blens);
-        param_1->mode = BAD;
+      r = uVar10;
+      if (r == 0xfffffffd) {
+        (*z->zfree)(z->opaque,(s->sub).trees.blens);
+        s->mode = BAD;
       }
-      param_1->bitb = uVar17;
-      param_1->bitk = uVar12;
-      param_2->total_in = param_2->total_in + ((int)_Src - *(int *)&param_2->next_in);
-      param_2->avail_in = uVar13;
-      param_2->next_in = _Src;
-      param_1->write = local_60;
+      s->bitb = uVar17;
+      s->bitk = uVar12;
+      z->total_in = z->total_in + ((int)_Src - *(int *)&z->next_in);
+      z->avail_in = uVar13;
+      z->next_in = _Src;
+      s->write = local_60;
       goto LAB_1430fe85f;
     case DTREE:
 switchD_1430fe55d_caseD_5:
-      uVar10 = (param_1->sub).trees.index;
-      if (uVar10 < ((param_1->sub).left >> 5 & 0x1f) + ((param_1->sub).left & 0x1f) + 0x102) {
+      uVar10 = (s->sub).trees.index;
+      if (uVar10 < ((s->sub).left >> 5 & 0x1f) + ((s->sub).left & 0x1f) + 0x102) {
         do {
           uVar11 = (ulonglong)uVar10;
-          uVar18 = (param_1->sub).trees.bb;
+          uVar18 = (s->sub).trees.bb;
           for (; uVar12 < uVar18; uVar12 = uVar12 + 8) {
             if (uVar13 == 0) {
-              param_1->bitb = uVar17;
-              param_1->bitk = uVar12;
-              param_2->total_in = param_2->total_in + ((int)_Src - *(int *)&param_2->next_in);
-              param_2->avail_in = 0;
-              param_2->next_in = _Src;
-              param_1->write = local_60;
+              s->bitb = uVar17;
+              s->bitk = uVar12;
+              z->total_in = z->total_in + ((int)_Src - *(int *)&z->next_in);
+              z->avail_in = 0;
+              z->next_in = _Src;
+              s->write = local_60;
               goto LAB_1430fe85f;
             }
             uVar13 = uVar13 - 1;
             uVar17 = uVar17 | (uint)*_Src << ((byte)uVar12 & 0x1f);
             _Src = _Src + 1;
-            param_3 = 0;
+            r = 0;
           }
-          piVar6 = (param_1->sub).trees.tb;
+          piVar6 = (s->sub).trees.tb;
           uVar14 = piVar6[inflate_mask[uVar18] & uVar17].base;
           bVar2 = piVar6[inflate_mask[uVar18] & uVar17].word.what.Bits;
           if (uVar14 < 0x10) {
             uVar17 = uVar17 >> (bVar2 & 0x1f);
             uVar12 = uVar12 - bVar2;
-            (param_1->sub).trees.blens[uVar11] = uVar14;
-            puVar8 = &(param_1->sub).trees.index;
+            (s->sub).trees.blens[uVar11] = uVar14;
+            puVar8 = &(s->sub).trees.index;
             *puVar8 = *puVar8 + 1;
           }
           else {
@@ -1212,15 +1207,15 @@ switchD_1430fe55d_caseD_5:
             }
             for (; uVar12 < (int)uVar16 + (uint)bVar2; uVar12 = uVar12 + 8) {
               if (uVar13 == 0) {
-                param_1->bitb = uVar17;
-                param_1->bitk = uVar12;
-                param_2->total_in = param_2->total_in + ((int)_Src - *(int *)&param_2->next_in);
-                param_2->avail_in = 0;
-                param_2->next_in = _Src;
-                param_1->write = local_60;
+                s->bitb = uVar17;
+                s->bitk = uVar12;
+                z->total_in = z->total_in + ((int)_Src - *(int *)&z->next_in);
+                z->avail_in = 0;
+                z->next_in = _Src;
+                s->write = local_60;
                 goto LAB_1430fe85f;
               }
-              param_3 = 0;
+              r = 0;
               uVar17 = uVar17 | (uint)*_Src << ((byte)uVar12 & 0x1f);
               uVar13 = uVar13 - 1;
               _Src = _Src + 1;
@@ -1229,148 +1224,146 @@ switchD_1430fe55d_caseD_5:
             uVar17 = uVar18 >> ((byte)uVar16 & 0x1f);
             iVar7 = iVar7 + (inflate_mask[uVar16] & uVar18);
             uVar12 = uVar12 - ((int)uVar16 + (uint)bVar2);
-            if (((param_1->sub).left & 0x1f) + 0x102 + ((param_1->sub).left >> 5 & 0x1f) <
-                iVar7 + uVar10) {
+            if (((s->sub).left & 0x1f) + 0x102 + ((s->sub).left >> 5 & 0x1f) < iVar7 + uVar10) {
 LAB_1430fee20:
-              (*param_2->zfree)(param_2->opaque,(param_1->sub).trees.blens);
-              param_1->mode = BAD;
-              param_2->msg = "invalid bit length repeat";
-              param_3 = 0xfffffffd;
-              param_1->bitb = uVar17;
-              param_1->bitk = uVar12;
-              param_2->total_in = param_2->total_in + ((int)_Src - *(int *)&param_2->next_in);
-              param_2->avail_in = uVar13;
-              param_2->next_in = _Src;
-              param_1->write = local_60;
+              (*z->zfree)(z->opaque,(s->sub).trees.blens);
+              s->mode = BAD;
+              z->msg = "invalid bit length repeat";
+              r = 0xfffffffd;
+              s->bitb = uVar17;
+              s->bitk = uVar12;
+              z->total_in = z->total_in + ((int)_Src - *(int *)&z->next_in);
+              z->avail_in = uVar13;
+              z->next_in = _Src;
+              s->write = local_60;
               goto LAB_1430fe85f;
             }
             if (uVar14 == 0x10) {
               if (uVar10 == 0) goto LAB_1430fee20;
-              uVar10 = (param_1->sub).trees.blens[uVar10 - 1];
+              uVar10 = (s->sub).trees.blens[uVar10 - 1];
             }
             else {
               uVar10 = 0;
             }
             do {
               uVar18 = (int)uVar11 + 1;
-              (param_1->sub).trees.blens[uVar11] = uVar10;
+              (s->sub).trees.blens[uVar11] = uVar10;
               iVar7 = iVar7 + -1;
               uVar11 = (ulonglong)uVar18;
             } while (iVar7 != 0);
-            (param_1->sub).trees.index = uVar18;
+            (s->sub).trees.index = uVar18;
           }
-          uVar10 = (param_1->sub).trees.index;
-        } while (uVar10 < ((param_1->sub).left >> 5 & 0x1f) + ((param_1->sub).left & 0x1f) + 0x102);
+          uVar10 = (s->sub).trees.index;
+        } while (uVar10 < ((s->sub).left >> 5 & 0x1f) + ((s->sub).left & 0x1f) + 0x102);
       }
-      piVar6 = param_1->hufts;
-      uVar10 = (param_1->sub).left;
-      (param_1->sub).trees.tb = (inflate_huft_s *)0x0;
+      piVar6 = s->hufts;
+      uVar10 = (s->sub).left;
+      (s->sub).trees.tb = (inflate_huft_s *)0x0;
       auStackX_20[0] = 9;
       local_res8[0] = 6;
       uVar10 = inflate_trees_dynamic
-                         ((uVar10 & 0x1f) + 0x101,(uVar10 >> 5 & 0x1f) + 1,
-                          (param_1->sub).trees.blens,auStackX_20,local_res8,&piStack_40,&piStack_48,
-                          piVar6,param_2);
+                         ((uVar10 & 0x1f) + 0x101,(uVar10 >> 5 & 0x1f) + 1,(s->sub).trees.blens,
+                          auStackX_20,local_res8,&piStack_40,&piStack_48,piVar6,z);
       if (uVar10 != 0) goto LAB_1430fed88;
-      piVar9 = inflate_codes_new(auStackX_20[0],local_res8[0],piStack_40,piStack_48,param_2);
+      piVar9 = inflate_codes_new(auStackX_20[0],local_res8[0],piStack_40,piStack_48,z);
       if (piVar9 != (inflate_codes_state *)0x0) {
-        (param_1->sub).decode.codes = piVar9;
-        (*param_2->zfree)(param_2->opaque,(param_1->sub).trees.blens);
-        param_1->mode = CODES;
+        (s->sub).decode.codes = piVar9;
+        (*z->zfree)(z->opaque,(s->sub).trees.blens);
+        s->mode = CODES;
         puVar15 = local_60;
         goto switchD_1430fe55d_caseD_6;
       }
 LAB_1430fed1c:
-      param_1->bitb = uVar17;
-      param_1->bitk = uVar12;
-      param_3 = 0xfffffffc;
-      param_2->total_in = param_2->total_in + ((int)_Src - *(int *)&param_2->next_in);
-      param_2->avail_in = uVar13;
-      param_2->next_in = _Src;
-      param_1->write = local_60;
+      s->bitb = uVar17;
+      s->bitk = uVar12;
+      r = 0xfffffffc;
+      z->total_in = z->total_in + ((int)_Src - *(int *)&z->next_in);
+      z->avail_in = uVar13;
+      z->next_in = _Src;
+      s->write = local_60;
       goto LAB_1430fe85f;
     case CODES:
 switchD_1430fe55d_caseD_6:
       uVar18 = 0;
-      param_1->bitb = uVar17;
-      param_1->bitk = uVar12;
-      param_2->total_in = param_2->total_in + ((int)_Src - *(int *)&param_2->next_in);
-      param_2->avail_in = uVar13;
-      param_2->next_in = _Src;
-      param_1->write = puVar15;
-      param_3 = inflate_codes(param_1,param_2,param_3);
-      if (param_3 != 1) goto LAB_1430fe85f;
-      inflate_codes_free((param_1->sub).decode.codes,param_2);
-      puVar15 = param_1->write;
-      _Src = param_2->next_in;
-      uVar13 = param_2->avail_in;
-      uVar17 = param_1->bitb;
-      uVar12 = param_1->bitk;
-      if (puVar15 < param_1->read) {
-        local_res8[0] = (*(int *)&param_1->read - (int)puVar15) - 1;
+      s->bitb = uVar17;
+      s->bitk = uVar12;
+      z->total_in = z->total_in + ((int)_Src - *(int *)&z->next_in);
+      z->avail_in = uVar13;
+      z->next_in = _Src;
+      s->write = puVar15;
+      r = inflate_codes(s,z,r);
+      if (r != 1) goto LAB_1430fe85f;
+      inflate_codes_free((s->sub).decode.codes,z);
+      puVar15 = s->write;
+      _Src = z->next_in;
+      uVar13 = z->avail_in;
+      uVar17 = s->bitb;
+      uVar12 = s->bitk;
+      if (puVar15 < s->read) {
+        local_res8[0] = (*(int *)&s->read - (int)puVar15) - 1;
       }
       else {
-        local_res8[0] = *(int *)&param_1->end - (int)puVar15;
+        local_res8[0] = *(int *)&s->end - (int)puVar15;
       }
       local_60 = puVar15;
-      if (param_1->last != 0) {
-        param_1->mode = DRY;
+      if (s->last != 0) {
+        s->mode = DRY;
         goto switchD_1430fe55d_caseD_7;
       }
-      param_1->mode = TYPE;
-      param_3 = uVar18;
+      s->mode = TYPE;
+      r = uVar18;
       uVar10 = local_res8[0];
       break;
     case DRY:
 switchD_1430fe55d_caseD_7:
-      param_1->write = puVar15;
-      param_3 = inflate_flush(param_1,param_2,uVar18);
-      puVar15 = param_1->write;
-      if (param_1->read == puVar15) {
-        param_1->mode = DONE;
+      s->write = puVar15;
+      r = inflate_flush(s,z,uVar18);
+      puVar15 = s->write;
+      if (s->read == puVar15) {
+        s->mode = DONE;
         goto switchD_1430fe55d_caseD_8;
       }
-      param_1->bitb = uVar17;
-      param_1->bitk = uVar12;
-      param_2->total_in = param_2->total_in + ((int)_Src - *(int *)&param_2->next_in);
-      param_2->avail_in = uVar13;
+      s->bitb = uVar17;
+      s->bitk = uVar12;
+      z->total_in = z->total_in + ((int)_Src - *(int *)&z->next_in);
+      z->avail_in = uVar13;
       goto LAB_1430fe854;
     case DONE:
 switchD_1430fe55d_caseD_8:
-      param_3 = 1;
+      r = 1;
       goto LAB_1430fe83f;
     case BAD:
 switchD_1430fe55d_caseD_9:
-      param_3 = 0xfffffffd;
+      r = 0xfffffffd;
       goto LAB_1430fe83f;
     }
-    iVar3 = param_1->mode;
+    iVar3 = s->mode;
   }
-  param_3 = 0xfffffffe;
+  r = 0xfffffffe;
 LAB_1430fe83f:
-  param_1->bitb = uVar17;
-  param_1->bitk = uVar12;
-  param_2->avail_in = uVar13;
+  s->bitb = uVar17;
+  s->bitk = uVar12;
+  z->avail_in = uVar13;
 LAB_1430fe84c:
-  param_2->total_in = param_2->total_in + ((int)_Src - *(int *)&param_2->next_in);
+  z->total_in = z->total_in + ((int)_Src - *(int *)&z->next_in);
 LAB_1430fe854:
-  param_2->next_in = _Src;
-  param_1->write = puVar15;
+  z->next_in = _Src;
+  s->write = puVar15;
 LAB_1430fe85f:
-  iVar7 = inflate_flush(param_1,param_2,param_3);
+  iVar7 = inflate_flush(s,z,r);
   return iVar7;
 }
 
 
 // 1430FD5D0  ft_gzip_free  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:135)
 
-void __cdecl ft_gzip_free(FT_MemoryRec_ *param_1,void *param_2)
+void __cdecl ft_gzip_free(FT_MemoryRec_ *memory,void *address)
 
 {
-  if (param_2 != (void *)0x0) {
+  if (address != (void *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001430aa3d5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*param_1->free)(param_1,param_2);
+    (*memory->free)(memory,address);
     return;
   }
   return;
@@ -1379,13 +1372,13 @@ void __cdecl ft_gzip_free(FT_MemoryRec_ *param_1,void *param_2)
 
 // 1430FFF90  zcalloc  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:146)
 
-void * __cdecl zcalloc(void *param_1,uint param_2,uint param_3)
+void * __cdecl zcalloc(void *opaque,uint items,uint size)
 
 {
   void *pvVar1;
   int aiStackX_10 [6];
   
-  pvVar1 = ft_mem_alloc(param_1,param_2 * param_3,aiStackX_10);
+  pvVar1 = ft_mem_alloc(opaque,items * size,aiStackX_10);
   return pvVar1;
 }
 
@@ -1394,7 +1387,7 @@ void * __cdecl zcalloc(void *param_1,uint param_2,uint param_3)
 
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl inflate(z_stream_s *param_1,int param_2)
+int __cdecl inflate(z_stream_s *z,int f)
 
 {
   byte bVar1;
@@ -1403,14 +1396,14 @@ int __cdecl inflate(z_stream_s *param_1,int param_2)
   uint uVar4;
   int iVar5;
   
-  if (((param_1 == (z_stream_s *)0x0) || (param_1->state == (internal_state *)0x0)) ||
-     (param_1->next_in == (uchar *)0x0)) {
+  if (((z == (z_stream_s *)0x0) || (z->state == (internal_state *)0x0)) ||
+     (z->next_in == (uchar *)0x0)) {
     return -2;
   }
-  uVar4 = param_1->state->dummy;
+  uVar4 = z->state->dummy;
   iVar5 = 0;
   iVar3 = -5;
-  if (param_2 == 4) {
+  if (f == 4) {
     iVar5 = -5;
   }
 joined_r0x0001430fdd49:
@@ -1420,47 +1413,47 @@ joined_r0x0001430fdd49:
   switch(switchD_14300e9b1::caseD_2.e_magic +
          (&switchD_1430fdd7e::switchdataD_1430fe124)[(int)uVar4]) {
   case (char *)0x1430fdd80:
-    if (param_1->avail_in == 0) {
+    if (z->avail_in == 0) {
       return iVar3;
     }
-    param_1->total_in = param_1->total_in + 1;
-    param_1->avail_in = param_1->avail_in - 1;
-    bVar1 = *param_1->next_in;
-    param_1->state[1].dummy = (uint)bVar1;
-    param_1->next_in = param_1->next_in + 1;
+    z->total_in = z->total_in + 1;
+    z->avail_in = z->avail_in - 1;
+    bVar1 = *z->next_in;
+    z->state[1].dummy = (uint)bVar1;
+    z->next_in = z->next_in + 1;
     if ((bVar1 & 0xf) == 8) {
-      piVar2 = param_1->state;
+      piVar2 = z->state;
       if (((uint)piVar2[1].dummy >> 4) + 8 <= (uint)piVar2[4].dummy) {
         piVar2->dummy = 1;
         iVar3 = iVar5;
         goto switchD_1430fdd7e_caseD_430fdde7;
       }
       piVar2->dummy = 0xd;
-      param_1->msg = "invalid window size";
+      z->msg = "invalid window size";
     }
     else {
-      param_1->state->dummy = 0xd;
-      param_1->msg = "unknown compression method";
+      z->state->dummy = 0xd;
+      z->msg = "unknown compression method";
     }
     goto LAB_1430fdfba;
   case (char *)0x1430fdde7:
 switchD_1430fdd7e_caseD_430fdde7:
-    if (param_1->avail_in == 0) {
+    if (z->avail_in == 0) {
       return iVar3;
     }
-    param_1->total_in = param_1->total_in + 1;
-    piVar2 = param_1->state;
-    param_1->avail_in = param_1->avail_in - 1;
-    bVar1 = *param_1->next_in;
-    param_1->next_in = param_1->next_in + 1;
+    z->total_in = z->total_in + 1;
+    piVar2 = z->state;
+    z->avail_in = z->avail_in - 1;
+    bVar1 = *z->next_in;
+    z->next_in = z->next_in + 1;
     uVar4 = piVar2[1].dummy * 0x100 + (uint)bVar1;
     if (uVar4 != (uVar4 / 0x1f) * 0x1f) {
       piVar2->dummy = 0xd;
-      param_1->msg = "incorrect header check";
+      z->msg = "incorrect header check";
       goto LAB_1430fdfba;
     }
     if ((bVar1 & 0x20) != 0) {
-      param_1->state->dummy = 2;
+      z->state->dummy = 2;
       iVar3 = iVar5;
       goto switchD_1430fdd7e_caseD_430fdfe8;
     }
@@ -1468,10 +1461,10 @@ switchD_1430fdd7e_caseD_430fdde7:
     iVar3 = iVar5;
     break;
   case (char *)0x1430fde64:
-    iVar3 = inflate_blocks(*(inflate_blocks_state **)(param_1->state + 6),param_1,iVar3);
+    iVar3 = inflate_blocks(*(inflate_blocks_state **)(z->state + 6),z,iVar3);
     if (iVar3 == -3) {
-      param_1->state->dummy = 0xd;
-      param_1->state[1].dummy = 0;
+      z->state->dummy = 0xd;
+      z->state[1].dummy = 0;
       iVar3 = -3;
     }
     else {
@@ -1481,10 +1474,8 @@ switchD_1430fdd7e_caseD_430fdde7:
       if (iVar3 != 1) {
         return iVar3;
       }
-      inflate_blocks_reset
-                (*(inflate_blocks_state **)(param_1->state + 6),param_1,
-                 (ulong *)(param_1->state + 1));
-      piVar2 = param_1->state;
+      inflate_blocks_reset(*(inflate_blocks_state **)(z->state + 6),z,(ulong *)(z->state + 1));
+      piVar2 = z->state;
       if (piVar2[3].dummy == 0) {
         piVar2->dummy = 8;
         iVar3 = iVar5;
@@ -1496,24 +1487,24 @@ switchD_1430fdd7e_caseD_430fdde7:
     break;
   case (char *)0x1430fdee5:
 switchD_1430fdd7e_caseD_430fdee5:
-    if (param_1->avail_in == 0) {
+    if (z->avail_in == 0) {
       return iVar3;
     }
-    param_1->total_in = param_1->total_in + 1;
-    param_1->avail_in = param_1->avail_in - 1;
-    param_1->state[2].dummy = (uint)*param_1->next_in << 0x18;
-    param_1->next_in = param_1->next_in + 1;
-    param_1->state->dummy = 9;
+    z->total_in = z->total_in + 1;
+    z->avail_in = z->avail_in - 1;
+    z->state[2].dummy = (uint)*z->next_in << 0x18;
+    z->next_in = z->next_in + 1;
+    z->state->dummy = 9;
     iVar3 = iVar5;
   case (char *)0x1430fdf17:
-    if (param_1->avail_in == 0) {
+    if (z->avail_in == 0) {
       return iVar3;
     }
-    param_1->total_in = param_1->total_in + 1;
-    param_1->avail_in = param_1->avail_in - 1;
-    param_1->state[2].dummy = param_1->state[2].dummy + (uint)*param_1->next_in * 0x10000;
-    param_1->next_in = param_1->next_in + 1;
-    param_1->state->dummy = 10;
+    z->total_in = z->total_in + 1;
+    z->avail_in = z->avail_in - 1;
+    z->state[2].dummy = z->state[2].dummy + (uint)*z->next_in * 0x10000;
+    z->next_in = z->next_in + 1;
+    z->state->dummy = 10;
     iVar3 = iVar5;
   case (char *)0x1430fdf49:
     goto switchD_1430fdd7e_caseD_430fdf49;
@@ -1521,24 +1512,24 @@ switchD_1430fdd7e_caseD_430fdee5:
     goto switchD_1430fdd7e_caseD_430fdf7b;
   case (char *)0x1430fdfe8:
 switchD_1430fdd7e_caseD_430fdfe8:
-    if (param_1->avail_in == 0) {
+    if (z->avail_in == 0) {
       return iVar3;
     }
-    param_1->total_in = param_1->total_in + 1;
-    param_1->avail_in = param_1->avail_in - 1;
-    param_1->state[2].dummy = (uint)*param_1->next_in << 0x18;
-    param_1->next_in = param_1->next_in + 1;
-    param_1->state->dummy = 3;
+    z->total_in = z->total_in + 1;
+    z->avail_in = z->avail_in - 1;
+    z->state[2].dummy = (uint)*z->next_in << 0x18;
+    z->next_in = z->next_in + 1;
+    z->state->dummy = 3;
     iVar3 = iVar5;
   case (char *)0x1430fe01a:
-    if (param_1->avail_in == 0) {
+    if (z->avail_in == 0) {
       return iVar3;
     }
-    param_1->total_in = param_1->total_in + 1;
-    param_1->avail_in = param_1->avail_in - 1;
-    param_1->state[2].dummy = param_1->state[2].dummy + (uint)*param_1->next_in * 0x10000;
-    param_1->next_in = param_1->next_in + 1;
-    param_1->state->dummy = 4;
+    z->total_in = z->total_in + 1;
+    z->avail_in = z->avail_in - 1;
+    z->state[2].dummy = z->state[2].dummy + (uint)*z->next_in * 0x10000;
+    z->next_in = z->next_in + 1;
+    z->state->dummy = 4;
     iVar3 = iVar5;
   case (char *)0x1430fe048:
     goto switchD_1430fdd7e_caseD_430fe048;
@@ -1547,79 +1538,79 @@ switchD_1430fdd7e_caseD_430fdfe8:
   case (char *)0x1430fe0ad:
     goto LAB_1430fe07f;
   case (char *)0x1430fe0e3:
-    param_1->state->dummy = 0xd;
-    param_1->msg = "need dictionary";
-    param_1->state[1].dummy = 0;
+    z->state->dummy = 0xd;
+    z->msg = "need dictionary";
+    z->state[1].dummy = 0;
     return -2;
   case (char *)0x1430fe10d:
     return -3;
   }
 LAB_1430fdfc5:
-  uVar4 = param_1->state->dummy;
+  uVar4 = z->state->dummy;
   goto joined_r0x0001430fdd49;
 switchD_1430fdd7e_caseD_430fdf49:
-  if (param_1->avail_in == 0) {
+  if (z->avail_in == 0) {
     return iVar3;
   }
-  param_1->total_in = param_1->total_in + 1;
-  param_1->avail_in = param_1->avail_in - 1;
-  param_1->state[2].dummy = param_1->state[2].dummy + (uint)*param_1->next_in * 0x100;
-  param_1->next_in = param_1->next_in + 1;
-  param_1->state->dummy = 0xb;
+  z->total_in = z->total_in + 1;
+  z->avail_in = z->avail_in - 1;
+  z->state[2].dummy = z->state[2].dummy + (uint)*z->next_in * 0x100;
+  z->next_in = z->next_in + 1;
+  z->state->dummy = 0xb;
   iVar3 = iVar5;
 switchD_1430fdd7e_caseD_430fdf7b:
-  if (param_1->avail_in == 0) {
+  if (z->avail_in == 0) {
     return iVar3;
   }
-  param_1->total_in = param_1->total_in + 1;
-  param_1->avail_in = param_1->avail_in - 1;
-  param_1->state[2].dummy = param_1->state[2].dummy + (uint)*param_1->next_in;
-  piVar2 = param_1->state;
-  param_1->next_in = param_1->next_in + 1;
+  z->total_in = z->total_in + 1;
+  z->avail_in = z->avail_in - 1;
+  z->state[2].dummy = z->state[2].dummy + (uint)*z->next_in;
+  piVar2 = z->state;
+  z->next_in = z->next_in + 1;
   if (piVar2[1].dummy == piVar2[2].dummy) {
-    param_1->state->dummy = 0xc;
+    z->state->dummy = 0xc;
 LAB_1430fe07f:
     return 1;
   }
   piVar2->dummy = 0xd;
-  param_1->msg = "incorrect data check";
+  z->msg = "incorrect data check";
 LAB_1430fdfba:
-  param_1->state[1].dummy = 5;
+  z->state[1].dummy = 5;
   iVar3 = iVar5;
   goto LAB_1430fdfc5;
 switchD_1430fdd7e_caseD_430fe048:
-  if (param_1->avail_in == 0) {
+  if (z->avail_in == 0) {
     return iVar3;
   }
-  param_1->total_in = param_1->total_in + 1;
-  param_1->avail_in = param_1->avail_in - 1;
-  param_1->state[2].dummy = param_1->state[2].dummy + (uint)*param_1->next_in * 0x100;
-  param_1->next_in = param_1->next_in + 1;
-  param_1->state->dummy = 5;
+  z->total_in = z->total_in + 1;
+  z->avail_in = z->avail_in - 1;
+  z->state[2].dummy = z->state[2].dummy + (uint)*z->next_in * 0x100;
+  z->next_in = z->next_in + 1;
+  z->state->dummy = 5;
   iVar3 = iVar5;
 switchD_1430fdd7e_caseD_430fe076:
-  if (param_1->avail_in == 0) {
+  if (z->avail_in == 0) {
     return iVar3;
   }
-  param_1->total_in = param_1->total_in + 1;
-  param_1->avail_in = param_1->avail_in - 1;
-  param_1->state[2].dummy = param_1->state[2].dummy + (uint)*param_1->next_in;
-  param_1->next_in = param_1->next_in + 1;
-  param_1->adler = param_1->state[2].dummy;
-  param_1->state->dummy = 6;
+  z->total_in = z->total_in + 1;
+  z->avail_in = z->avail_in - 1;
+  z->state[2].dummy = z->state[2].dummy + (uint)*z->next_in;
+  z->next_in = z->next_in + 1;
+  z->adler = z->state[2].dummy;
+  z->state->dummy = 6;
   return 2;
 }
 
 
 // 1430FFFA0  zcfree  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:153)
 
-void __cdecl zcfree(void *param_1,void *param_2)
+void __cdecl zcfree(void *opaque,void *ptr)
 
 {
-  if (param_2 != (void *)0x0) {
+  if (ptr != (void *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001430aa3d5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)param_1 + 0x10))();
+    (**(code **)((longlong)opaque + 0x10))();
     return;
   }
   return;
@@ -1628,7 +1619,7 @@ void __cdecl zcfree(void *param_1,void *param_2)
 
 // 1430FCF00  ft_gzip_check_header  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:200)
 
-int __cdecl ft_gzip_check_header(FT_StreamRec_ *param_1)
+int __cdecl ft_gzip_check_header(FT_StreamRec_ *stream)
 
 {
   char cVar1;
@@ -1640,41 +1631,41 @@ int __cdecl ft_gzip_check_header(FT_StreamRec_ *param_1)
   char local_res1a;
   byte local_res1b;
   
-  local_res10[0] = FT_Stream_Seek(param_1,0);
+  local_res10[0] = FT_Stream_Seek(stream,0);
   if ((local_res10[0] == 0) &&
-     (local_res10[0] = FT_Stream_Read(param_1,&local_res18,4), local_res10[0] == 0)) {
+     (local_res10[0] = FT_Stream_Read(stream,&local_res18,4), local_res10[0] == 0)) {
     if ((local_res18 == '\x1f') &&
        (((local_res19 == -0x75 && (local_res1a == '\b')) && ((local_res1b & 0xe0) == 0)))) {
-      local_res10[0] = FT_Stream_Skip(param_1,6);
+      local_res10[0] = FT_Stream_Skip(stream,6);
       if (((local_res1b & 4) == 0) ||
-         ((uVar2 = FT_Stream_ReadUShortLE(param_1,local_res10), local_res10[0] == 0 &&
-          (local_res10[0] = FT_Stream_Skip(param_1,(uint)uVar2), local_res10[0] == 0)))) {
+         ((uVar2 = FT_Stream_ReadUShortLE(stream,local_res10), local_res10[0] == 0 &&
+          (local_res10[0] = FT_Stream_Skip(stream,(uint)uVar2), local_res10[0] == 0)))) {
         if ((local_res1b & 8) != 0) {
-          cVar1 = FT_Stream_ReadChar(param_1,local_res10);
+          cVar1 = FT_Stream_ReadChar(stream,local_res10);
           if (local_res10[0] != 0) {
             return local_res10[0];
           }
           while (cVar1 != '\0') {
-            cVar1 = FT_Stream_ReadChar(param_1,local_res10);
+            cVar1 = FT_Stream_ReadChar(stream,local_res10);
             if (local_res10[0] != 0) {
               return local_res10[0];
             }
           }
         }
         if ((local_res1b & 0x10) != 0) {
-          cVar1 = FT_Stream_ReadChar(param_1,local_res10);
+          cVar1 = FT_Stream_ReadChar(stream,local_res10);
           if (local_res10[0] != 0) {
             return local_res10[0];
           }
           while (cVar1 != '\0') {
-            cVar1 = FT_Stream_ReadChar(param_1,local_res10);
+            cVar1 = FT_Stream_ReadChar(stream,local_res10);
             if (local_res10[0] != 0) {
               return local_res10[0];
             }
           }
         }
         if ((local_res1b & 2) != 0) {
-          iVar3 = FT_Stream_Skip(param_1,2);
+          iVar3 = FT_Stream_Skip(stream,2);
           return iVar3;
         }
       }
@@ -1689,20 +1680,19 @@ int __cdecl ft_gzip_check_header(FT_StreamRec_ *param_1)
 
 // 1430FFA10  inflate_codes_free  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/infcodes.c:247)
 
-void __cdecl inflate_codes_free(inflate_codes_state *param_1,z_stream_s *param_2)
+void __cdecl inflate_codes_free(inflate_codes_state *c,z_stream_s *z)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001430ffa1a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_2->zfree)(param_2->opaque,param_1);
+  (*z->zfree)(z->opaque,c);
   return;
 }
 
 
 // 1430FD2C0  ft_gzip_file_init  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:276)
 
-int __cdecl
-ft_gzip_file_init(FT_GZipFileRec_ *param_1,FT_StreamRec_ *param_2,FT_StreamRec_ *param_3)
+int __cdecl ft_gzip_file_init(FT_GZipFileRec_ *zip,FT_StreamRec_ *stream,FT_StreamRec_ *source)
 
 {
   ulong *puVar1;
@@ -1710,24 +1700,24 @@ ft_gzip_file_init(FT_GZipFileRec_ *param_1,FT_StreamRec_ *param_2,FT_StreamRec_ 
   ulong uVar3;
   int iVar4;
   
-  param_1->stream = param_2;
-  param_1->source = param_3;
-  param_1->memory = param_2->memory;
-  puVar1 = &param_1->pos;
-  param_1->limit = (uchar *)puVar1;
-  param_1->cursor = (uchar *)puVar1;
+  zip->stream = stream;
+  zip->source = source;
+  zip->memory = stream->memory;
+  puVar1 = &zip->pos;
+  zip->limit = (uchar *)puVar1;
+  zip->cursor = (uchar *)puVar1;
   *puVar1 = 0;
-  iVar2 = ft_gzip_check_header(param_3);
+  iVar2 = ft_gzip_check_header(source);
   if (iVar2 == 0) {
-    uVar3 = FT_Stream_Pos(param_3);
-    param_1->start = uVar3;
-    (param_1->zstream).zalloc = ft_gzip_alloc;
-    (param_1->zstream).zfree = ft_gzip_free;
-    (param_1->zstream).opaque = param_3->memory;
-    (param_1->zstream).avail_in = 0;
-    (param_1->zstream).next_in = param_1->buffer;
-    iVar4 = inflateInit2_(&param_1->zstream,-0xf,"1.1.4",0x58);
-    if ((iVar4 != 0) || ((param_1->zstream).next_in == (uchar *)0x0)) {
+    uVar3 = FT_Stream_Pos(source);
+    zip->start = uVar3;
+    (zip->zstream).zalloc = ft_gzip_alloc;
+    (zip->zstream).zfree = ft_gzip_free;
+    (zip->zstream).opaque = source->memory;
+    (zip->zstream).avail_in = 0;
+    (zip->zstream).next_in = zip->buffer;
+    iVar4 = inflateInit2_(&zip->zstream,-0xf,"1.1.4",0x58);
+    if ((iVar4 != 0) || ((zip->zstream).next_in == (uchar *)0x0)) {
       iVar2 = 3;
     }
   }
@@ -1738,53 +1728,51 @@ ft_gzip_file_init(FT_GZipFileRec_ *param_1,FT_StreamRec_ *param_2,FT_StreamRec_ 
 // 1430FFC20  inflate_trees_bits  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/inftrees.c:306)
 
 int __cdecl
-inflate_trees_bits(uint *param_1,uint *param_2,inflate_huft_s **param_3,inflate_huft_s *param_4,
-                  z_stream_s *param_5)
+inflate_trees_bits(uint *c,uint *bb,inflate_huft_s **tb,inflate_huft_s *hp,z_stream_s *z)
 
 {
   int iVar1;
-  uint *puVar2;
-  char *pcVar3;
+  uint *v;
+  char *pcVar2;
   uint local_28 [4];
   
   local_28[0] = 0;
-  puVar2 = (*param_5->zalloc)(param_5->opaque,0x13,4);
-  if (puVar2 == (uint *)0x0) {
+  v = (*z->zalloc)(z->opaque,0x13,4);
+  if (v == (uint *)0x0) {
     return -4;
   }
-  iVar1 = huft_build(param_1,0x13,0x13,(uint *)0x0,(uint *)0x0,param_3,param_2,param_4,local_28,
-                     puVar2);
+  iVar1 = huft_build(c,0x13,0x13,(uint *)0x0,(uint *)0x0,tb,bb,hp,local_28,v);
   if (iVar1 == -3) {
-    pcVar3 = "oversubscribed dynamic bit lengths tree";
+    pcVar2 = "oversubscribed dynamic bit lengths tree";
   }
   else {
-    if ((iVar1 != -5) && (*param_2 != 0)) goto LAB_1430ffcd6;
-    pcVar3 = "incomplete dynamic bit lengths tree";
+    if ((iVar1 != -5) && (*bb != 0)) goto LAB_1430ffcd6;
+    pcVar2 = "incomplete dynamic bit lengths tree";
     iVar1 = -3;
   }
-  param_5->msg = pcVar3;
+  z->msg = pcVar2;
 LAB_1430ffcd6:
-  (*param_5->zfree)(param_5->opaque,puVar2);
+  (*z->zfree)(z->opaque,v);
   return iVar1;
 }
 
 
 // 1430FD0C0  ft_gzip_file_done  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:319)
 
-void __cdecl ft_gzip_file_done(FT_GZipFileRec_ *param_1)
+void __cdecl ft_gzip_file_done(FT_GZipFileRec_ *zip)
 
 {
-  inflateEnd(&param_1->zstream);
-  (param_1->zstream).zalloc = (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0;
-  (param_1->zstream).zfree = (_func___cdecl_void_void_ptr_void_ptr *)0x0;
-  (param_1->zstream).opaque = (void *)0x0;
-  (param_1->zstream).next_in = (uchar *)0x0;
-  (param_1->zstream).next_out = (uchar *)0x0;
-  (param_1->zstream).avail_in = 0;
-  (param_1->zstream).avail_out = 0;
-  param_1->memory = (FT_MemoryRec_ *)0x0;
-  param_1->source = (FT_StreamRec_ *)0x0;
-  param_1->stream = (FT_StreamRec_ *)0x0;
+  inflateEnd(&zip->zstream);
+  (zip->zstream).zalloc = (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0;
+  (zip->zstream).zfree = (_func___cdecl_void_void_ptr_void_ptr *)0x0;
+  (zip->zstream).opaque = (void *)0x0;
+  (zip->zstream).next_in = (uchar *)0x0;
+  (zip->zstream).next_out = (uchar *)0x0;
+  (zip->zstream).avail_in = 0;
+  (zip->zstream).avail_out = 0;
+  zip->memory = (FT_MemoryRec_ *)0x0;
+  zip->source = (FT_StreamRec_ *)0x0;
+  zip->stream = (FT_StreamRec_ *)0x0;
   return;
 }
 
@@ -1793,48 +1781,46 @@ void __cdecl ft_gzip_file_done(FT_GZipFileRec_ *param_1)
 
 int __cdecl
 inflate_trees_dynamic
-          (uint param_1,uint param_2,uint *param_3,uint *param_4,uint *param_5,
-          inflate_huft_s **param_6,inflate_huft_s **param_7,inflate_huft_s *param_8,
-          z_stream_s *param_9)
+          (uint nl,uint nd,uint *c,uint *bl,uint *bd,inflate_huft_s **tl,inflate_huft_s **td,
+          inflate_huft_s *hp,z_stream_s *z)
 
 {
   int iVar1;
-  uint *puVar2;
-  char *pcVar3;
+  uint *v;
+  char *pcVar2;
   uint local_38 [4];
   
   local_38[0] = 0;
-  puVar2 = (*param_9->zalloc)(param_9->opaque,0x120,4);
-  if (puVar2 == (uint *)0x0) {
+  v = (*z->zalloc)(z->opaque,0x120,4);
+  if (v == (uint *)0x0) {
     return -4;
   }
-  iVar1 = huft_build(param_3,param_1,0x101,cplens,cplext,param_6,param_4,param_8,local_38,puVar2);
+  iVar1 = huft_build(c,nl,0x101,cplens,cplext,tl,bl,hp,local_38,v);
   if (iVar1 == 0) {
-    if (*param_4 == 0) {
+    if (*bl == 0) {
 LAB_1430ffeb0:
-      pcVar3 = "incomplete literal/length tree";
+      pcVar2 = "incomplete literal/length tree";
     }
     else {
-      iVar1 = huft_build(param_3 + param_1,param_2,0,cpdist,cpdext,param_7,param_5,param_8,local_38,
-                         puVar2);
+      iVar1 = huft_build(c + nl,nd,0,cpdist,cpdext,td,bd,hp,local_38,v);
       if (iVar1 == 0) {
-        if ((*param_5 != 0) || (param_1 < 0x102)) {
-          (*param_9->zfree)(param_9->opaque,puVar2);
+        if ((*bd != 0) || (nl < 0x102)) {
+          (*z->zfree)(z->opaque,v);
           return 0;
         }
 LAB_1430ffe94:
-        pcVar3 = "empty distance tree with lengths";
+        pcVar2 = "empty distance tree with lengths";
       }
       else {
         if (iVar1 == -3) {
-          pcVar3 = "oversubscribed distance tree";
+          pcVar2 = "oversubscribed distance tree";
           goto LAB_1430ffebc;
         }
         if (iVar1 != -5) {
           if (iVar1 == -4) goto LAB_1430ffec0;
           goto LAB_1430ffe94;
         }
-        pcVar3 = "incomplete distance tree";
+        pcVar2 = "incomplete distance tree";
       }
     }
     iVar1 = -3;
@@ -1844,35 +1830,35 @@ LAB_1430ffe94:
       if (iVar1 == -4) goto LAB_1430ffec0;
       goto LAB_1430ffeb0;
     }
-    pcVar3 = "oversubscribed literal/length tree";
+    pcVar2 = "oversubscribed literal/length tree";
   }
 LAB_1430ffebc:
-  param_9->msg = pcVar3;
+  z->msg = pcVar2;
 LAB_1430ffec0:
-  (*param_9->zfree)(param_9->opaque,puVar2);
+  (*z->zfree)(z->opaque,v);
   return iVar1;
 }
 
 
 // 1430FD4C0  ft_gzip_file_reset  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:342)
 
-int __cdecl ft_gzip_file_reset(FT_GZipFileRec_ *param_1)
+int __cdecl ft_gzip_file_reset(FT_GZipFileRec_ *zip)
 
 {
   ulong *puVar1;
   int iVar2;
   
-  iVar2 = FT_Stream_Seek(param_1->source,param_1->start);
+  iVar2 = FT_Stream_Seek(zip->source,zip->start);
   if (iVar2 == 0) {
-    inflateReset(&param_1->zstream);
-    (param_1->zstream).next_in = param_1->input;
-    (param_1->zstream).avail_in = 0;
-    (param_1->zstream).next_out = param_1->buffer;
-    puVar1 = &param_1->pos;
-    (param_1->zstream).avail_out = 0;
+    inflateReset(&zip->zstream);
+    (zip->zstream).next_in = zip->input;
+    (zip->zstream).avail_in = 0;
+    (zip->zstream).next_out = zip->buffer;
+    puVar1 = &zip->pos;
+    (zip->zstream).avail_out = 0;
     *puVar1 = 0;
-    param_1->limit = (uchar *)puVar1;
-    param_1->cursor = (uchar *)puVar1;
+    zip->limit = (uchar *)puVar1;
+    zip->cursor = (uchar *)puVar1;
   }
   return iVar2;
 }
@@ -1880,7 +1866,7 @@ int __cdecl ft_gzip_file_reset(FT_GZipFileRec_ *param_1)
 
 // 1430FD120  ft_gzip_file_fill_input  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:370)
 
-int __cdecl ft_gzip_file_fill_input(FT_GZipFileRec_ *param_1)
+int __cdecl ft_gzip_file_fill_input(FT_GZipFileRec_ *zip)
 
 {
   FT_StreamRec_ *pFVar1;
@@ -1888,7 +1874,7 @@ int __cdecl ft_gzip_file_fill_input(FT_GZipFileRec_ *param_1)
   uint uVar3;
   size_t _Size;
   
-  pFVar1 = param_1->source;
+  pFVar1 = zip->source;
   if (pFVar1->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
     uVar3 = pFVar1->size - pFVar1->pos;
     _Size = (size_t)uVar3;
@@ -1901,64 +1887,63 @@ int __cdecl ft_gzip_file_fill_input(FT_GZipFileRec_ *param_1)
       _Size = 0x1000;
     }
     uVar2 = (ulong)_Size;
-    memcpy(param_1->input,pFVar1->base + pFVar1->pos,_Size);
+    memcpy(zip->input,pFVar1->base + pFVar1->pos,_Size);
   }
   else {
-    uVar2 = (*pFVar1->read)(pFVar1,pFVar1->pos,param_1->input,0x1000);
+    uVar2 = (*pFVar1->read)(pFVar1,pFVar1->pos,zip->input,0x1000);
     if (uVar2 == 0) {
       return 0x55;
     }
   }
   pFVar1->pos = pFVar1->pos + uVar2;
-  (param_1->zstream).next_in = param_1->input;
-  (param_1->zstream).avail_in = uVar2;
+  (zip->zstream).next_in = zip->input;
+  (zip->zstream).avail_in = uVar2;
   return 0;
 }
 
 
 // 1430FF190  inflate_blocks_free  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/infblock.c:378)
 
-int __cdecl inflate_blocks_free(inflate_blocks_state *param_1,z_stream_s *param_2)
+int __cdecl inflate_blocks_free(inflate_blocks_state *s,z_stream_s *z)
 
 {
-  inflate_blocks_reset(param_1,param_2,(ulong *)0x0);
-  (*param_2->zfree)(param_2->opaque,param_1->window);
-  (*param_2->zfree)(param_2->opaque,param_1->hufts);
-  (*param_2->zfree)(param_2->opaque,param_1);
+  inflate_blocks_reset(s,z,(ulong *)0x0);
+  (*z->zfree)(z->opaque,s->window);
+  (*z->zfree)(z->opaque,s->hufts);
+  (*z->zfree)(z->opaque,s);
   return 0;
 }
 
 
 // 1430FD1E0  ft_gzip_file_fill_output  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:405)
 
-int __cdecl ft_gzip_file_fill_output(FT_GZipFileRec_ *param_1)
+int __cdecl ft_gzip_file_fill_output(FT_GZipFileRec_ *zip)
 
 {
   uchar *puVar1;
   int iVar2;
   int iVar3;
   
-  param_1->cursor = param_1->buffer;
+  zip->cursor = zip->buffer;
   iVar2 = 0;
-  (param_1->zstream).next_out = param_1->buffer;
-  (param_1->zstream).avail_out = 0x1000;
+  (zip->zstream).next_out = zip->buffer;
+  (zip->zstream).avail_out = 0x1000;
   while( true ) {
-    if (((param_1->zstream).avail_in == 0) && (iVar2 = ft_gzip_file_fill_input(param_1), iVar2 != 0)
-       ) {
+    if (((zip->zstream).avail_in == 0) && (iVar2 = ft_gzip_file_fill_input(zip), iVar2 != 0)) {
       return iVar2;
     }
-    iVar3 = inflate(&param_1->zstream,0);
+    iVar3 = inflate(&zip->zstream,0);
     if (iVar3 == 1) {
-      puVar1 = (param_1->zstream).next_out;
-      param_1->limit = puVar1;
+      puVar1 = (zip->zstream).next_out;
+      zip->limit = puVar1;
       iVar3 = 0x55;
-      if (puVar1 != param_1->cursor) {
+      if (puVar1 != zip->cursor) {
         iVar3 = iVar2;
       }
       return iVar3;
     }
     if (iVar3 != 0) break;
-    if ((param_1->zstream).avail_out == 0) {
+    if ((zip->zstream).avail_out == 0) {
       return iVar2;
     }
   }
@@ -1969,36 +1954,35 @@ int __cdecl ft_gzip_file_fill_output(FT_GZipFileRec_ *param_1)
 // 1430FFF60  inflate_trees_fixed  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/inftrees.c:416)
 
 int __cdecl
-inflate_trees_fixed(uint *param_1,uint *param_2,inflate_huft_s **param_3,inflate_huft_s **param_4,
-                   z_stream_s *param_5)
+inflate_trees_fixed(uint *bl,uint *bd,inflate_huft_s **tl,inflate_huft_s **td,z_stream_s *z)
 
 {
-  *param_1 = 9;
-  *param_2 = 5;
-  *param_3 = fixed_tl;
-  *param_4 = fixed_td;
+  *bl = 9;
+  *bd = 5;
+  *tl = fixed_tl;
+  *td = fixed_td;
   return 0;
 }
 
 
 // 1430FD550  ft_gzip_file_skip_output  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:450)
 
-int __cdecl ft_gzip_file_skip_output(FT_GZipFileRec_ *param_1,ulong param_2)
+int __cdecl ft_gzip_file_skip_output(FT_GZipFileRec_ *zip,ulong count)
 
 {
   int iVar1;
   uint uVar2;
   
   while( true ) {
-    uVar2 = *(int *)&param_1->limit - *(int *)&param_1->cursor;
-    if (param_2 <= uVar2) {
-      uVar2 = param_2;
+    uVar2 = *(int *)&zip->limit - *(int *)&zip->cursor;
+    if (count <= uVar2) {
+      uVar2 = count;
     }
-    param_1->pos = param_1->pos + uVar2;
-    param_1->cursor = param_1->cursor + uVar2;
-    param_2 = param_2 - uVar2;
-    if (param_2 == 0) break;
-    iVar1 = ft_gzip_file_fill_output(param_1);
+    zip->pos = zip->pos + uVar2;
+    zip->cursor = zip->cursor + uVar2;
+    count = count - uVar2;
+    if (count == 0) break;
+    iVar1 = ft_gzip_file_fill_output(zip);
     if (iVar1 != 0) {
       return iVar1;
     }
@@ -2009,7 +1993,7 @@ int __cdecl ft_gzip_file_skip_output(FT_GZipFileRec_ *param_1,ulong param_2)
 
 // 1430FD3C0  ft_gzip_file_io  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:482)
 
-ulong __cdecl ft_gzip_file_io(FT_GZipFileRec_ *param_1,ulong param_2,uchar *param_3,ulong param_4)
+ulong __cdecl ft_gzip_file_io(FT_GZipFileRec_ *zip,ulong pos,uchar *buffer,ulong count)
 
 {
   int iVar1;
@@ -2018,24 +2002,22 @@ ulong __cdecl ft_gzip_file_io(FT_GZipFileRec_ *param_1,ulong param_2,uchar *para
   uint uVar4;
   
   uVar2 = 0;
-  if ((((param_1->pos <= param_2) ||
-       (iVar1 = ft_gzip_file_reset(param_1), uVar3 = uVar2, iVar1 == 0)) &&
-      ((uVar3 = 0, param_2 <= param_1->pos ||
-       (iVar1 = ft_gzip_file_skip_output(param_1,param_2 - param_1->pos), iVar1 == 0)))) &&
-     (param_4 != 0)) {
+  if ((((zip->pos <= pos) || (iVar1 = ft_gzip_file_reset(zip), uVar3 = uVar2, iVar1 == 0)) &&
+      ((uVar3 = 0, pos <= zip->pos ||
+       (iVar1 = ft_gzip_file_skip_output(zip,pos - zip->pos), iVar1 == 0)))) && (count != 0)) {
     do {
-      uVar4 = *(int *)&param_1->limit - *(int *)&param_1->cursor;
-      if (param_4 <= uVar4) {
-        uVar4 = param_4;
+      uVar4 = *(int *)&zip->limit - *(int *)&zip->cursor;
+      if (count <= uVar4) {
+        uVar4 = count;
       }
-      memcpy(param_3,param_1->cursor,(ulonglong)uVar4);
-      param_1->cursor = param_1->cursor + uVar4;
-      param_3 = param_3 + uVar4;
-      param_1->pos = param_1->pos + uVar4;
+      memcpy(buffer,zip->cursor,(ulonglong)uVar4);
+      zip->cursor = zip->cursor + uVar4;
+      buffer = buffer + uVar4;
+      zip->pos = zip->pos + uVar4;
       uVar2 = uVar2 + uVar4;
-      param_4 = param_4 - uVar4;
+      count = count - uVar4;
       uVar3 = uVar2;
-    } while ((param_4 != 0) && (iVar1 = ft_gzip_file_fill_output(param_1), iVar1 == 0));
+    } while ((count != 0) && (iVar1 = ft_gzip_file_fill_output(zip), iVar1 == 0));
   }
   return uVar3;
 }
@@ -2043,18 +2025,18 @@ ulong __cdecl ft_gzip_file_io(FT_GZipFileRec_ *param_1,ulong param_2,uchar *para
 
 // 1430FD680  ft_gzip_stream_close  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:547)
 
-void __cdecl ft_gzip_stream_close(FT_StreamRec_ *param_1)
+void __cdecl ft_gzip_stream_close(FT_StreamRec_ *stream)
 
 {
-  FT_GZipFileRec_ *pFVar1;
-  FT_MemoryRec_ *pFVar2;
+  FT_GZipFileRec_ *zip;
+  FT_MemoryRec_ *memory;
   
-  pFVar1 = (param_1->descriptor).pointer;
-  pFVar2 = param_1->memory;
-  if (pFVar1 != (FT_GZipFileRec_ *)0x0) {
-    ft_gzip_file_done(pFVar1);
-    ft_mem_free(pFVar2,pFVar1);
-    (param_1->descriptor).pointer = (void *)0x0;
+  zip = (stream->descriptor).pointer;
+  memory = stream->memory;
+  if (zip != (FT_GZipFileRec_ *)0x0) {
+    ft_gzip_file_done(zip);
+    ft_mem_free(memory,zip);
+    (stream->descriptor).pointer = (void *)0x0;
   }
   return;
 }
@@ -2062,35 +2044,35 @@ void __cdecl ft_gzip_stream_close(FT_StreamRec_ *param_1)
 
 // 1430FD6E0  ft_gzip_stream_io  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:569)
 
-ulong __cdecl ft_gzip_stream_io(FT_StreamRec_ *param_1,ulong param_2,uchar *param_3,ulong param_4)
+ulong __cdecl ft_gzip_stream_io(FT_StreamRec_ *stream,ulong pos,uchar *buffer,ulong count)
 
 {
   ulong uVar1;
   
-  uVar1 = ft_gzip_file_io((param_1->descriptor).pointer,param_2,param_3,param_4);
+  uVar1 = ft_gzip_file_io((stream->descriptor).pointer,pos,buffer,count);
   return uVar1;
 }
 
 
 // 1430FD5E0  ft_gzip_get_uncompressed_size  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:579)
 
-ulong __cdecl ft_gzip_get_uncompressed_size(FT_StreamRec_ *param_1)
+ulong __cdecl ft_gzip_get_uncompressed_size(FT_StreamRec_ *stream)
 
 {
-  ulong uVar1;
-  int iVar2;
-  ulong uVar3;
+  ulong pos;
+  int iVar1;
+  ulong uVar2;
   int local_res8 [2];
   
-  uVar1 = param_1->pos;
-  iVar2 = FT_Stream_Seek(param_1,param_1->size - 4);
-  if (iVar2 == 0) {
-    uVar3 = FT_Stream_ReadULong(param_1,local_res8);
+  pos = stream->pos;
+  iVar1 = FT_Stream_Seek(stream,stream->size - 4);
+  if (iVar1 == 0) {
+    uVar2 = FT_Stream_ReadULong(stream,local_res8);
     if (local_res8[0] != 0) {
-      uVar3 = 0;
+      uVar2 = 0;
     }
-    FT_Stream_Seek(param_1,uVar1);
-    return uVar3;
+    FT_Stream_Seek(stream,pos);
+    return uVar2;
   }
   return 0;
 }
@@ -2098,70 +2080,70 @@ ulong __cdecl ft_gzip_get_uncompressed_size(FT_StreamRec_ *param_1)
 
 // 1430FCB30  FT_Stream_OpenGzip  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/gzip/ftgzip.c:602)
 
-int __cdecl FT_Stream_OpenGzip(FT_StreamRec_ *param_1,FT_StreamRec_ *param_2)
+int __cdecl FT_Stream_OpenGzip(FT_StreamRec_ *stream,FT_StreamRec_ *source)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  int iVar2;
-  ulong uVar3;
-  ulong uVar4;
-  FT_GZipFileRec_ *pFVar5;
-  uchar *puVar6;
+  FT_MemoryRec_ *memory;
+  int iVar1;
+  ulong count;
+  ulong uVar2;
+  FT_GZipFileRec_ *zip;
+  uchar *buffer;
   int local_res10 [2];
   
-  pFVar1 = param_2->memory;
-  local_res10[0] = ft_gzip_check_header(param_2);
+  memory = source->memory;
+  local_res10[0] = ft_gzip_check_header(source);
   if (local_res10[0] != 0) {
     return local_res10[0];
   }
-  param_1->base = (uchar *)0x0;
-  param_1->size = 0;
-  param_1->pos = 0;
-  (param_1->descriptor).pointer = (void *)0x0;
-  (param_1->pathname).pointer = (void *)0x0;
-  param_1->read = (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0;
-  param_1->close = (_func___cdecl_void_FT_StreamRec__ptr *)0x0;
-  param_1->cursor = (uchar *)0x0;
-  param_1->limit = (uchar *)0x0;
-  param_1->memory = pFVar1;
-  pFVar5 = ft_mem_qalloc(pFVar1,0x2088,local_res10);
+  stream->base = (uchar *)0x0;
+  stream->size = 0;
+  stream->pos = 0;
+  (stream->descriptor).pointer = (void *)0x0;
+  (stream->pathname).pointer = (void *)0x0;
+  stream->read = (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0;
+  stream->close = (_func___cdecl_void_FT_StreamRec__ptr *)0x0;
+  stream->cursor = (uchar *)0x0;
+  stream->limit = (uchar *)0x0;
+  stream->memory = memory;
+  zip = ft_mem_qalloc(memory,0x2088,local_res10);
   if (local_res10[0] == 0) {
-    local_res10[0] = ft_gzip_file_init(pFVar5,param_1,param_2);
+    local_res10[0] = ft_gzip_file_init(zip,stream,source);
     if (local_res10[0] != 0) {
-      ft_mem_free(pFVar1,pFVar5);
+      ft_mem_free(memory,zip);
       return local_res10[0];
     }
-    (param_1->descriptor).pointer = pFVar5;
+    (stream->descriptor).pointer = zip;
     local_res10[0] = 0;
   }
-  uVar3 = ft_gzip_get_uncompressed_size(param_2);
-  iVar2 = local_res10[0];
-  if (uVar3 - 1 < 0x9fff) {
-    puVar6 = ft_mem_alloc(pFVar1,uVar3,local_res10);
-    iVar2 = 0;
+  count = ft_gzip_get_uncompressed_size(source);
+  iVar1 = local_res10[0];
+  if (count - 1 < 0x9fff) {
+    buffer = ft_mem_alloc(memory,count,local_res10);
+    iVar1 = 0;
     if (local_res10[0] == 0) {
-      uVar4 = ft_gzip_file_io(pFVar5,0,puVar6,uVar3);
-      if (uVar4 == uVar3) {
-        ft_gzip_file_done(pFVar5);
-        ft_mem_free(pFVar1,pFVar5);
-        (param_1->descriptor).pointer = (void *)0x0;
-        param_1->size = uVar3;
-        param_1->pos = 0;
-        param_1->base = puVar6;
-        param_1->read = (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0;
+      uVar2 = ft_gzip_file_io(zip,0,buffer,count);
+      if (uVar2 == count) {
+        ft_gzip_file_done(zip);
+        ft_mem_free(memory,zip);
+        (stream->descriptor).pointer = (void *)0x0;
+        stream->size = count;
+        stream->pos = 0;
+        stream->base = buffer;
+        stream->read = (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0;
         goto LAB_1430fcc82;
       }
-      ft_gzip_file_io(pFVar5,0,(uchar *)0x0,0);
-      ft_mem_free(pFVar1,puVar6);
+      ft_gzip_file_io(zip,0,(uchar *)0x0,0);
+      ft_mem_free(memory,buffer);
     }
   }
-  local_res10[0] = iVar2;
-  param_1->size = 0x7fffffff;
-  param_1->pos = 0;
-  param_1->read = ft_gzip_stream_io;
-  param_1->base = (uchar *)0x0;
+  local_res10[0] = iVar1;
+  stream->size = 0x7fffffff;
+  stream->pos = 0;
+  stream->read = ft_gzip_stream_io;
+  stream->base = (uchar *)0x0;
 LAB_1430fcc82:
-  param_1->close = ft_gzip_stream_close;
+  stream->close = ft_gzip_stream_close;
   return local_res10[0];
 }
 

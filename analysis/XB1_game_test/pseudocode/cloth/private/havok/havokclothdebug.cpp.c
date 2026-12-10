@@ -18,8 +18,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 HavokCloth_Debug_DrawTags
-          (ScreenPlacement *param_1,float *param_2,float *param_3,scr_string_t *param_4,uint param_5
-          ,uint param_6)
+          (ScreenPlacement *scrPlace,float *x,float *y,scr_string_t *tagNames,uint numTags,
+          uint startIdx)
 
 {
   char *pcVar1;
@@ -27,74 +27,74 @@ HavokCloth_Debug_DrawTags
   uint uVar3;
   ulonglong uVar4;
   uint uVar5;
-  float fVar6;
+  float x_00;
   
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0xb8,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0xb9,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0xba,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 != (scr_string_t *)0x0) {
-    uVar4 = (ulonglong)param_6;
-    if (param_6 < param_5) {
-      uVar3 = param_6 + 1;
-      if (uVar3 == param_5) {
-        SL_ConvertToString(param_4[uVar4]);
+  if (tagNames != (scr_string_t *)0x0) {
+    uVar4 = (ulonglong)startIdx;
+    if (startIdx < numTags) {
+      uVar3 = startIdx + 1;
+      if (uVar3 == numTags) {
+        SL_ConvertToString(tagNames[uVar4]);
         pcVar1 = va("%i %s");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-        *param_3 = *param_3 + 8.0;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+        *y = *y + 8.0;
       }
       else {
-        uVar5 = param_6 + 2;
-        if (uVar5 == param_5) {
-          SL_ConvertToString(param_4[uVar3]);
-          SL_ConvertToString(param_4[uVar4]);
+        uVar5 = startIdx + 2;
+        if (uVar5 == numTags) {
+          SL_ConvertToString(tagNames[uVar3]);
+          SL_ConvertToString(tagNames[uVar4]);
           pcVar1 = va("%i %s:%i %s");
-          fVar6 = *param_2;
+          x_00 = *x;
         }
         else {
-          uVar2 = param_6 + 3;
-          if (uVar2 != param_5) {
-            if (param_6 + 4 == param_5) {
-              SL_ConvertToString(param_4[uVar2]);
-              SL_ConvertToString(param_4[uVar5]);
-              SL_ConvertToString(param_4[uVar3]);
-              SL_ConvertToString(param_4[uVar4]);
+          uVar2 = startIdx + 3;
+          if (uVar2 != numTags) {
+            if (startIdx + 4 == numTags) {
+              SL_ConvertToString(tagNames[uVar2]);
+              SL_ConvertToString(tagNames[uVar5]);
+              SL_ConvertToString(tagNames[uVar3]);
+              SL_ConvertToString(tagNames[uVar4]);
               pcVar1 = va("%i %s:%i %s:%i %s:%i %s");
             }
             else {
-              if (param_5 < param_6 + 5) {
+              if (numTags < startIdx + 5) {
                 return;
               }
-              SL_ConvertToString(param_4[param_6 + 4]);
-              SL_ConvertToString(param_4[uVar2]);
-              SL_ConvertToString(param_4[uVar5]);
-              SL_ConvertToString(param_4[uVar3]);
-              SL_ConvertToString(param_4[param_6]);
+              SL_ConvertToString(tagNames[startIdx + 4]);
+              SL_ConvertToString(tagNames[uVar2]);
+              SL_ConvertToString(tagNames[uVar5]);
+              SL_ConvertToString(tagNames[uVar3]);
+              SL_ConvertToString(tagNames[startIdx]);
               pcVar1 = va("%i %s:%i %s:%i %s:%i %s:%i %s");
             }
-            Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-            *param_3 = *param_3 + 8.0;
+            Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+            *y = *y + 8.0;
             return;
           }
-          SL_ConvertToString(param_4[uVar5]);
-          SL_ConvertToString(param_4[uVar3]);
-          SL_ConvertToString(param_4[uVar4]);
+          SL_ConvertToString(tagNames[uVar5]);
+          SL_ConvertToString(tagNames[uVar3]);
+          SL_ConvertToString(tagNames[uVar4]);
           pcVar1 = va("%i %s:%i %s:%i %s");
-          fVar6 = *param_2;
+          x_00 = *x;
         }
-        Cloth_Debug_DrawString(param_1,fVar6,*param_3,pcVar1,&colorWhite);
-        *param_3 = *param_3 + 8.0;
+        Cloth_Debug_DrawString(scrPlace,x_00,*y,pcVar1,&colorWhite);
+        *y = *y + 8.0;
       }
     }
     return;
@@ -110,8 +110,8 @@ HavokCloth_Debug_DrawTags
 
 void __cdecl
 HavokCloth_Debug_DrawShapeDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,ClothAsset *param_4,
-          hclClothContainer *param_5,hclShape *param_6)
+          (ScreenPlacement *scrPlace,float *x,float *y,ClothAsset *asset,
+          hclClothContainer *container,hclShape *shape)
 
 {
   undefined1 auVar1 [16];
@@ -134,32 +134,32 @@ HavokCloth_Debug_DrawShapeDetails
   undefined8 local_60;
   
   local_60 = 0xfffffffffffffffe;
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0xe2,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0xe3,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0xe4,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_6 == (hclShape *)0x0) {
+  if (shape == (hclShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0xe5,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  iVar3 = (param_6->m_type).m_storage;
+  iVar3 = (shape->m_type).m_storage;
   pcVar6 = va("Shape: %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
   fVar10 = 8.0;
-  *param_3 = *param_3 + 8.0;
-  *param_2 = *param_2 + 12.0;
+  *y = *y + 8.0;
+  *x = *x + 12.0;
   switch(iVar3) {
   case 0:
     pcVar6 = va("Pos:(%.2f, %.2f, %.2f) - Radius:%.2f");
@@ -168,11 +168,11 @@ HavokCloth_Debug_DrawShapeDetails
     pcVar6 = va("Plane Equation:(%.2f, %.2f, %.2f, %.2f)");
     break;
   case 2:
-    auVar1._0_8_ = param_6[1]._padding_;
-    auVar1._8_8_ = param_6[1]._padding_;
-    auVar2._0_8_ = param_6[1]._padding_;
-    auVar2._8_4_ = param_6[1].m_type;
-    auVar2._12_4_ = *(undefined4 *)&param_6[1].field_0x1c;
+    auVar1._0_8_ = shape[1]._padding_;
+    auVar1._8_8_ = shape[1]._padding_;
+    auVar2._0_8_ = shape[1]._padding_;
+    auVar2._8_4_ = shape[1].m_type;
+    auVar2._12_4_ = *(undefined4 *)&shape[1].field_0x1c;
     auVar5 = vsubps_avx(auVar1,auVar2);
     auVar5 = vdpps_avx(auVar5,auVar5,0x7f);
     auVar4 = vrsqrtps_avx(auVar5);
@@ -185,11 +185,11 @@ HavokCloth_Debug_DrawShapeDetails
     pcVar6 = va("Length:%.2f - Radius:%.2f");
     break;
   case 3:
-    auVar5._0_8_ = param_6[1]._padding_;
-    auVar5._8_8_ = param_6[1]._padding_;
-    auVar4._0_8_ = param_6[1]._padding_;
-    auVar4._8_4_ = param_6[1].m_type;
-    auVar4._12_4_ = *(undefined4 *)&param_6[1].field_0x1c;
+    auVar5._0_8_ = shape[1]._padding_;
+    auVar5._8_8_ = shape[1]._padding_;
+    auVar4._0_8_ = shape[1]._padding_;
+    auVar4._8_4_ = shape[1].m_type;
+    auVar4._12_4_ = *(undefined4 *)&shape[1].field_0x1c;
     auVar5 = vsubps_avx(auVar5,auVar4);
     auVar5 = vdpps_avx(auVar5,auVar5,0x7f);
     auVar4 = vrsqrtps_avx(auVar5);
@@ -220,10 +220,10 @@ HavokCloth_Debug_DrawShapeDetails
     pvStack_70 = (void *)0x0;
     uStack_68 = 0;
     uStack_64 = 0x80000000;
-    hclConvexGeometryShape::getGeometry((hclConvexGeometryShape *)param_6,(hkGeometry *)auStack_98);
+    hclConvexGeometryShape::getGeometry((hclConvexGeometryShape *)shape,(hkGeometry *)auStack_98);
     pcVar6 = va("Verts:%i - Tris:%i");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-    *param_3 = fVar10 + *param_3;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
+    *y = fVar10 + *y;
     auStack_98._0_8_ = hkGeometry::vftable;
     phVar7 = hkMemHeapAllocator();
     uStack_68 = 0;
@@ -244,10 +244,10 @@ HavokCloth_Debug_DrawShapeDetails
   default:
     pcVar6 = va("Unknown Shape Type: %i");
   }
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-  *param_3 = fVar10 + *param_3;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
+  *y = fVar10 + *y;
 switchD_141f8802e_caseD_4:
-  *param_2 = *param_2 - 12.0;
+  *x = *x - 12.0;
   return;
 }
 
@@ -256,96 +256,96 @@ switchD_141f8802e_caseD_4:
 
 void __cdecl
 HavokCloth_Debug_DrawActiveCollidableDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,uint param_4,ClothAsset *param_5,
-          HavokCloth_ActiveCollidableData *param_6,int param_7)
+          (ScreenPlacement *scrPlace,float *x,float *y,uint instanceId,ClothAsset *clothAsset,
+          HavokCloth_ActiveCollidableData *activeCollidableData,int activeCollidableDataIdx)
 
 {
   char cVar1;
   uint uVar2;
   uint uVar3;
-  scr_string_t sVar4;
-  hclClothData *phVar5;
-  hclCollidable *phVar6;
-  hclShape *phVar7;
-  longlong lVar8;
-  hclClothInstance *phVar9;
-  char *pcVar10;
-  vec4_t *pvVar11;
-  ClothAssetBoneMapping *pCVar12;
-  longlong lVar13;
-  float fVar14;
-  float fVar15;
+  scr_string_t stringValue;
+  hclClothData *phVar4;
+  hclCollidable *phVar5;
+  hclShape *shape;
+  longlong lVar6;
+  hclClothInstance *phVar7;
+  char *pcVar8;
+  vec4_t *pvVar9;
+  ClothAssetBoneMapping *pCVar10;
+  longlong lVar11;
+  float x_00;
+  float fVar12;
   
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x1a1,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x1a2,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x1a3,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x1a4,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_5 == (ClothAsset *)0x0) {
+  if (clothAsset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x1a5,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
   }
-  if (param_6 == (HavokCloth_ActiveCollidableData *)0x0) {
+  if (activeCollidableData == (HavokCloth_ActiveCollidableData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x1a6,ASSERT_TYPE_ASSERT,"(activeCollidableData)","%s");
   }
-  uVar2 = param_6->clothInstanceIdx;
-  phVar9 = HavokCloth_GetClothInstance(0,param_4,uVar2);
-  if (phVar9 == (hclClothInstance *)0x0) {
+  uVar2 = activeCollidableData->clothInstanceIdx;
+  phVar7 = HavokCloth_GetClothInstance(0,instanceId,uVar2);
+  if (phVar7 == (hclClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x1ad,ASSERT_TYPE_ASSERT,"(clothInstance)","%s");
   }
-  phVar5 = phVar9->m_clothData;
-  if (phVar5 == (hclClothData *)0x0) {
+  phVar4 = phVar7->m_clothData;
+  if (phVar4 == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x1b1,ASSERT_TYPE_ASSERT,"(clothData)","%s");
   }
-  phVar6 = param_6->collidable;
-  if (phVar6 == (hclCollidable *)0x0) {
+  phVar5 = activeCollidableData->collidable;
+  if (phVar5 == (hclCollidable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x1b5,ASSERT_TYPE_ASSERT,"(collidable)","%s");
   }
-  phVar7 = phVar6->m_shape;
-  cVar1 = (phVar6->m_enabled).m_bool;
-  uVar3 = param_6->transformSetIdx;
-  lVar13 = (longlong)(int)uVar3;
-  pcVar10 = va("%i: %s %s");
-  pvVar11 = &colorDkGrey;
+  shape = phVar5->m_shape;
+  cVar1 = (phVar5->m_enabled).m_bool;
+  uVar3 = activeCollidableData->transformSetIdx;
+  lVar11 = (longlong)(int)uVar3;
+  pcVar8 = va("%i: %s %s");
+  pvVar9 = &colorDkGrey;
   if (cVar1 != '\0') {
-    pvVar11 = &colorWhite;
+    pvVar9 = &colorWhite;
   }
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar10,pvVar11);
-  fVar15 = 8.0;
-  *param_3 = *param_3 + 8.0;
-  fVar14 = *param_2 + 12.0;
-  *param_2 = fVar14;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar8,pvVar9);
+  fVar12 = 8.0;
+  *y = *y + 8.0;
+  x_00 = *x + 12.0;
+  *x = x_00;
   if ((int)uVar3 < 0) {
-    pvVar11 = &colorYellow;
-    pcVar10 = "Warning: Unbound Collidable";
+    pvVar9 = &colorYellow;
+    pcVar8 = "Warning: Unbound Collidable";
   }
   else {
-    if (*(uint *)&(phVar5->m_transformSetDefinitions).field_0x8 <= uVar3) {
+    if (*(uint *)&(phVar4->m_transformSetDefinitions).field_0x8 <= uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x1cd,ASSERT_TYPE_ASSERT,
@@ -354,12 +354,12 @@ HavokCloth_Debug_DrawActiveCollidableDetails
                          "transformSetIdx doesn\'t index clothData->m_transformSetDefinitions.getSize()\n\t%i not in [0, %i)"
                         );
     }
-    if (*(longlong *)(*(longlong *)&phVar5->m_transformSetDefinitions + lVar13 * 8) == 0) {
+    if (*(longlong *)(*(longlong *)&phVar4->m_transformSetDefinitions + lVar11 * 8) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x1cf,ASSERT_TYPE_ASSERT,"(transformSetDef)","%s");
     }
-    if (*(uint *)&(phVar9->m_transformSets).field_0x8 <= uVar3) {
+    if (*(uint *)&(phVar7->m_transformSets).field_0x8 <= uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x1d2,ASSERT_TYPE_ASSERT,
@@ -368,13 +368,13 @@ HavokCloth_Debug_DrawActiveCollidableDetails
                          "transformSetIdx doesn\'t index clothInstance->m_transformSets.getSize()\n\t%i not in [0, %i)"
                         );
     }
-    lVar8 = *(longlong *)(*(longlong *)&phVar9->m_transformSets + lVar13 * 8);
-    if (lVar8 == 0) {
+    lVar6 = *(longlong *)(*(longlong *)&phVar7->m_transformSets + lVar11 * 8);
+    if (lVar6 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x1d4,ASSERT_TYPE_ASSERT,"(transformSet)","%s");
     }
-    if (param_5->boneMappingSetCount <= uVar2) {
+    if (clothAsset->boneMappingSetCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x1d7,ASSERT_TYPE_ASSERT,
@@ -383,7 +383,7 @@ HavokCloth_Debug_DrawActiveCollidableDetails
                          "clothInstanceIdx doesn\'t index clothAsset->boneMappingSetCount\n\t%i not in [0, %i)"
                         );
     }
-    if (param_5->boneMappingSets[uVar2].boneMappingCount <= uVar3) {
+    if (clothAsset->boneMappingSets[uVar2].boneMappingCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x1db,ASSERT_TYPE_ASSERT,
@@ -392,9 +392,9 @@ HavokCloth_Debug_DrawActiveCollidableDetails
                          "transformSetIdx doesn\'t index boneMappingSet->boneMappingCount\n\t%i not in [0, %i)"
                         );
     }
-    pCVar12 = param_5->boneMappingSets[uVar2].boneMappings + lVar13;
-    uVar2 = param_6->transformIdx;
-    if (*(uint *)(lVar8 + 0x40) <= uVar2) {
+    pCVar10 = clothAsset->boneMappingSets[uVar2].boneMappings + lVar11;
+    uVar2 = activeCollidableData->transformIdx;
+    if (*(uint *)(lVar6 + 0x40) <= uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x1e2,ASSERT_TYPE_ASSERT,
@@ -403,7 +403,7 @@ HavokCloth_Debug_DrawActiveCollidableDetails
                          "transformIdx doesn\'t index transformSet->m_boneIndices.getSize()\n\t%i not in [0, %i)"
                         );
     }
-    if (pCVar12->scrTagCount <= uVar2) {
+    if (pCVar10->scrTagCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x1e8,ASSERT_TYPE_ASSERT,
@@ -411,30 +411,30 @@ HavokCloth_Debug_DrawActiveCollidableDetails
                          "transformIdx doesn\'t index boneMapping->scrTagCount\n\t%i not in [0, %i)"
                         );
     }
-    sVar4 = pCVar12->scrTagNames[uVar2];
-    if (sVar4 == 0) {
+    stringValue = pCVar10->scrTagNames[uVar2];
+    if (stringValue == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x1ea,ASSERT_TYPE_ASSERT,
                          "(scrTagName != ( static_cast< scr_string_t >( 0 ) ))","%s");
     }
-    SL_ConvertToString(sVar4);
-    pcVar10 = va("Binding: TransformSet(%i:%s) Transform:%i (IW %sbone %i:%s)");
-    fVar14 = *param_2;
-    pvVar11 = &colorWhite;
+    SL_ConvertToString(stringValue);
+    pcVar8 = va("Binding: TransformSet(%i:%s) Transform:%i (IW %sbone %i:%s)");
+    x_00 = *x;
+    pvVar9 = &colorWhite;
   }
-  Cloth_Debug_DrawString(param_1,fVar14,*param_3,pcVar10,pvVar11);
-  *param_3 = fVar15 + *param_3;
-  if (phVar7 == (hclShape *)0x0) {
-    pcVar10 = va("Missing Shape");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar10,&colorRed);
-    *param_3 = fVar15 + *param_3;
+  Cloth_Debug_DrawString(scrPlace,x_00,*y,pcVar8,pvVar9);
+  *y = fVar12 + *y;
+  if (shape == (hclShape *)0x0) {
+    pcVar8 = va("Missing Shape");
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar8,&colorRed);
+    *y = fVar12 + *y;
   }
   else {
-    HavokCloth_Debug_DrawShapeDetails
-              (param_1,param_2,param_3,(ClothAsset *)0x0,(hclClothContainer *)0x0,phVar7);
+    HavokCloth_Debug_DrawShapeDetails(scrPlace,x,y,(ClothAsset *)0x0,(hclClothContainer *)0x0,shape)
+    ;
   }
-  *param_2 = *param_2 - 12.0;
+  *x = *x - 12.0;
   return;
 }
 
@@ -443,45 +443,46 @@ HavokCloth_Debug_DrawActiveCollidableDetails
 
 void __cdecl
 HavokCloth_Debug_DrawOperatorIdDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,ClothAsset *param_4,
-          hclClothContainer *param_5,hclClothData *param_6,int param_7,uint param_8,int param_9)
+          (ScreenPlacement *scrPlace,float *x,float *y,ClothAsset *asset,
+          hclClothContainer *container,hclClothData *clothData,int clothDataIdx,uint operatorId,
+          int operatorIdIdx)
 
 {
-  char *pcVar1;
+  char *string;
   
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x22e,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x22f,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x230,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 == (ClothAsset *)0x0) {
+  if (asset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x231,ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
-  if (param_5 == (hclClothContainer *)0x0) {
+  if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x232,ASSERT_TYPE_ASSERT,"(container)","%s");
   }
-  if (param_6 == (hclClothData *)0x0) {
+  if (clothData == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x233,ASSERT_TYPE_ASSERT,"(clothData)","%s");
   }
-  pcVar1 = va("%i: Operator %i %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-  *param_3 = *param_3 + 8.0;
+  string = va("%i: Operator %i %s");
+  Cloth_Debug_DrawString(scrPlace,*x,*y,string,&colorWhite);
+  *y = *y + 8.0;
   return;
 }
 
@@ -490,8 +491,9 @@ HavokCloth_Debug_DrawOperatorIdDetails
 
 void __cdecl
 HavokCloth_Debug_DrawSimClothIdDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,ClothAsset *param_4,
-          hclClothContainer *param_5,hclClothData *param_6,int param_7,uint param_8,int param_9)
+          (ScreenPlacement *scrPlace,float *x,float *y,ClothAsset *asset,
+          hclClothContainer *container,hclClothData *clothData,int clothDataIdx,uint simClothId,
+          int simClothIdIdx)
 
 {
   longlong lVar1;
@@ -500,54 +502,54 @@ HavokCloth_Debug_DrawSimClothIdDetails
   longlong *plVar4;
   float fVar5;
   
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x240,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x241,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x242,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 == (ClothAsset *)0x0) {
+  if (asset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x243,ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
-  if (param_5 == (hclClothContainer *)0x0) {
+  if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x244,ASSERT_TYPE_ASSERT,"(container)","%s");
   }
-  if (param_6 == (hclClothData *)0x0) {
+  if (clothData == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x245,ASSERT_TYPE_ASSERT,"(clothData)","%s");
   }
-  lVar1 = *(longlong *)(*(longlong *)&param_6->m_simClothDatas + (longlong)(int)param_8 * 8);
+  lVar1 = *(longlong *)(*(longlong *)&clothData->m_simClothDatas + (longlong)(int)simClothId * 8);
   pcVar3 = va("%i: Sim Cloth %i %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
   fVar5 = 8.0;
-  *param_3 = *param_3 + 8.0;
-  *param_2 = *param_2 + 12.0;
+  *y = *y + 8.0;
+  *x = *x + 12.0;
   if (*(int *)(lVar1 + 0xd8) < 1) {
-    if (*(int *)&(param_5->m_collidables).field_0x8 == 0) goto LAB_141f88bb4;
+    if (*(int *)&(container->m_collidables).field_0x8 == 0) goto LAB_141f88bb4;
     pcVar3 = va("No Active Collidables");
   }
   else {
     pcVar3 = va("%i Active Collidables");
   }
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  *param_3 = fVar5 + *param_3;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+  *y = fVar5 + *y;
 LAB_141f88bb4:
-  fVar2 = *param_2 + 12.0;
-  *param_2 = fVar2;
+  fVar2 = *x + 12.0;
+  *x = fVar2;
   plVar4 = *(longlong **)(lVar1 + 0xd0);
   if (plVar4 != plVar4 + *(int *)(lVar1 + 0xd8)) {
     do {
@@ -557,14 +559,14 @@ LAB_141f88bb4:
                            ,0x264,ASSERT_TYPE_ASSERT,"(collidable)","%s");
       }
       pcVar3 = va("%i - %s");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-      *param_3 = fVar5 + *param_3;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+      *y = fVar5 + *y;
       plVar4 = plVar4 + 1;
     } while (plVar4 != (longlong *)
                        (*(longlong *)(lVar1 + 0xd0) + (longlong)*(int *)(lVar1 + 0xd8) * 8));
-    fVar2 = *param_2;
+    fVar2 = *x;
   }
-  *param_2 = fVar2 - 24.0;
+  *x = fVar2 - 24.0;
   return;
 }
 
@@ -573,59 +575,59 @@ LAB_141f88bb4:
 
 void __cdecl
 HavokCloth_Debug_DrawBufferDefinitionDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,ClothAsset *param_4,
-          hclClothContainer *param_5,hclClothData *param_6,int param_7,hclBufferDefinition *param_8,
-          int param_9)
+          (ScreenPlacement *scrPlace,float *x,float *y,ClothAsset *asset,
+          hclClothContainer *container,hclClothData *clothData,int clothDataIdx,
+          hclBufferDefinition *bufferDefinition,int bufferDefinitionIdx)
 
 {
   char *pcVar1;
   
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x285,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x286,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x287,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 == (ClothAsset *)0x0) {
+  if (asset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x288,ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
-  if (param_5 == (hclClothContainer *)0x0) {
+  if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x289,ASSERT_TYPE_ASSERT,"(container)","%s");
   }
-  if (param_6 == (hclClothData *)0x0) {
+  if (clothData == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x28a,ASSERT_TYPE_ASSERT,"(clothData)","%s");
   }
-  if (param_8 == (hclBufferDefinition *)0x0) {
+  if (bufferDefinition == (hclBufferDefinition *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x28b,ASSERT_TYPE_ASSERT,"(bufferDefinition)","%s");
   }
   pcVar1 = va("%i: %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-  *param_3 = *param_3 + 8.0;
-  *param_2 = *param_2 + 12.0;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+  *y = *y + 8.0;
+  *x = *x + 12.0;
   pcVar1 = va("Type: %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-  *param_3 = *param_3 + 8.0;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+  *y = *y + 8.0;
   pcVar1 = va("Verts: %i - Tris: %i");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-  *param_3 = *param_3 + 8.0;
-  *param_2 = *param_2 - 12.0;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+  *y = *y + 8.0;
+  *x = *x - 12.0;
   return;
 }
 
@@ -634,82 +636,83 @@ HavokCloth_Debug_DrawBufferDefinitionDetails
 
 void __cdecl
 HavokCloth_Debug_DrawTransformSetDefinitionDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,ClothAsset *param_4,
-          hclClothContainer *param_5,hclClothData *param_6,int param_7,
-          hclTransformSetDefinition *param_8,int param_9)
+          (ScreenPlacement *scrPlace,float *x,float *y,ClothAsset *asset,
+          hclClothContainer *container,hclClothData *clothData,int clothDataIdx,
+          hclTransformSetDefinition *transformSetDefinition,int transformSetDefinitionIdx)
 
 {
   uint uVar1;
   char *pcVar2;
-  uint uVar3;
-  ClothAssetBoneMapping *pCVar4;
+  uint startIdx;
+  ClothAssetBoneMapping *pCVar3;
   
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2a5,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2a6,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2a7,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 == (ClothAsset *)0x0) {
+  if (asset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2a8,ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
-  if (param_5 == (hclClothContainer *)0x0) {
+  if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2a9,ASSERT_TYPE_ASSERT,"(container)","%s");
   }
-  if (param_6 == (hclClothData *)0x0) {
+  if (clothData == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2aa,ASSERT_TYPE_ASSERT,"(clothData)","%s");
   }
-  if (param_8 == (hclTransformSetDefinition *)0x0) {
+  if (transformSetDefinition == (hclTransformSetDefinition *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2ab,ASSERT_TYPE_ASSERT,"(transformSetDefinition)","%s");
   }
   pcVar2 = va("%i: %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar2,&colorWhite);
-  *param_3 = *param_3 + 8.0;
-  *param_2 = *param_2 + 12.0;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorWhite);
+  *y = *y + 8.0;
+  *x = *x + 12.0;
   pcVar2 = va("Type: %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar2,&colorWhite);
-  *param_3 = *param_3 + 8.0;
-  uVar1 = param_8->m_numTransforms;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorWhite);
+  *y = *y + 8.0;
+  uVar1 = transformSetDefinition->m_numTransforms;
   pcVar2 = va("Num Transforms: %i");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar2,&colorWhite);
-  *param_3 = *param_3 + 8.0;
-  *param_2 = *param_2 + 12.0;
-  if ((-1 < param_7) && (param_7 < (int)param_4->boneMappingSetCount)) {
-    if ((-1 < param_9) && (param_9 < (int)param_4->boneMappingSets[param_7].boneMappingCount)) {
-      pCVar4 = param_4->boneMappingSets[param_7].boneMappings + param_9;
-      if (pCVar4->scrTagCount != uVar1) {
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorWhite);
+  *y = *y + 8.0;
+  *x = *x + 12.0;
+  if ((-1 < clothDataIdx) && (clothDataIdx < (int)asset->boneMappingSetCount)) {
+    if ((-1 < transformSetDefinitionIdx) &&
+       (transformSetDefinitionIdx < (int)asset->boneMappingSets[clothDataIdx].boneMappingCount)) {
+      pCVar3 = asset->boneMappingSets[clothDataIdx].boneMappings + transformSetDefinitionIdx;
+      if (pCVar3->scrTagCount != uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x2c9,ASSERT_TYPE_ASSERT,"(boneMapping->scrTagCount == numTransforms)",
                            "%s");
       }
-      uVar1 = pCVar4->scrTagCount;
-      uVar3 = 0;
+      uVar1 = pCVar3->scrTagCount;
+      startIdx = 0;
       if (uVar1 != 0) {
         do {
-          HavokCloth_Debug_DrawTags(param_1,param_2,param_3,pCVar4->scrTagNames,uVar1,uVar3);
-          uVar1 = pCVar4->scrTagCount;
-          uVar3 = uVar3 + 5;
-        } while (uVar3 < uVar1);
+          HavokCloth_Debug_DrawTags(scrPlace,x,y,pCVar3->scrTagNames,uVar1,startIdx);
+          uVar1 = pCVar3->scrTagCount;
+          startIdx = startIdx + 5;
+        } while (startIdx < uVar1);
       }
-      *param_2 = *param_2 - 24.0;
+      *x = *x - 24.0;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -730,9 +733,9 @@ HavokCloth_Debug_DrawTransformSetDefinitionDetails
 
 void __cdecl
 HavokCloth_Debug_DrawOperatorDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,ClothAsset *param_4,
-          hclClothContainer *param_5,hclClothData *param_6,int param_7,hclOperator *param_8,
-          int param_9)
+          (ScreenPlacement *scrPlace,float *x,float *y,ClothAsset *asset,
+          hclClothContainer *container,hclClothData *clothData,int clothDataIdx,hclOperator *op,
+          int opIdx)
 
 {
   char *pcVar1;
@@ -741,130 +744,130 @@ HavokCloth_Debug_DrawOperatorDetails
   float fVar4;
   float fVar5;
   
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2d8,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2d9,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2da,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 == (ClothAsset *)0x0) {
+  if (asset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2db,ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
-  if (param_5 == (hclClothContainer *)0x0) {
+  if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2dc,ASSERT_TYPE_ASSERT,"(container)","%s");
   }
-  if (param_6 == (hclClothData *)0x0) {
+  if (clothData == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2dd,ASSERT_TYPE_ASSERT,"(clothData)","%s");
   }
-  if (param_8 == (hclOperator *)0x0) {
+  if (op == (hclOperator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x2de,ASSERT_TYPE_ASSERT,"(op)","%s");
   }
   pcVar1 = va("%i: %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
   fVar5 = 8.0;
   fVar4 = 12.0;
-  *param_3 = *param_3 + 8.0;
-  *param_2 = *param_2 + 12.0;
+  *y = *y + 8.0;
+  *x = *x + 12.0;
   pcVar1 = va("ID: %i - Type: %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-  *param_3 = fVar5 + *param_3;
-  if (0 < *(int *)&(param_8->m_usedBuffers).field_0x8) {
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+  *y = fVar5 + *y;
+  if (0 < *(int *)&(op->m_usedBuffers).field_0x8) {
     pcVar1 = va("%i UsedBuffers");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-    *param_3 = fVar5 + *param_3;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+    *y = fVar5 + *y;
   }
-  fVar3 = *param_2 + fVar4;
-  *param_2 = fVar3;
-  lVar2 = *(longlong *)&param_8->m_usedBuffers;
-  if (lVar2 != (longlong)*(int *)&(param_8->m_usedBuffers).field_0x8 * 0x10 + lVar2) {
+  fVar3 = *x + fVar4;
+  *x = fVar3;
+  lVar2 = *(longlong *)&op->m_usedBuffers;
+  if (lVar2 != (longlong)*(int *)&(op->m_usedBuffers).field_0x8 * 0x10 + lVar2) {
     do {
-      if (param_1 == (ScreenPlacement *)0x0) {
+      if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x204,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
       }
-      if (param_4 == (ClothAsset *)0x0) {
+      if (asset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x207,ASSERT_TYPE_ASSERT,"(asset)","%s");
       }
-      if (param_5 == (hclClothContainer *)0x0) {
+      if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x208,ASSERT_TYPE_ASSERT,"(container)","%s");
       }
-      if (param_6 == (hclClothData *)0x0) {
+      if (clothData == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x209,ASSERT_TYPE_ASSERT,"(clothData)","%s");
       }
       pcVar1 = va("%i: Buffer %i %s - ShadowBuffer %i %s");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar5 + *param_3;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar5 + *y;
       lVar2 = lVar2 + 0x10;
-    } while (lVar2 != (longlong)*(int *)&(param_8->m_usedBuffers).field_0x8 * 0x10 +
-                      *(longlong *)&param_8->m_usedBuffers);
-    fVar3 = *param_2;
+    } while (lVar2 != (longlong)*(int *)&(op->m_usedBuffers).field_0x8 * 0x10 +
+                      *(longlong *)&op->m_usedBuffers);
+    fVar3 = *x;
   }
   fVar3 = fVar3 - fVar4;
-  *param_2 = fVar3;
-  if (0 < *(int *)&(param_8->m_usedTransformSets).field_0x8) {
+  *x = fVar3;
+  if (0 < *(int *)&(op->m_usedTransformSets).field_0x8) {
     pcVar1 = va("%i UsedTransformSets");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-    *param_3 = fVar5 + *param_3;
-    fVar3 = *param_2;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+    *y = fVar5 + *y;
+    fVar3 = *x;
   }
   fVar3 = fVar3 + fVar4;
-  *param_2 = fVar3;
-  lVar2 = *(longlong *)&param_8->m_usedTransformSets;
-  if (lVar2 != (longlong)*(int *)&(param_8->m_usedTransformSets).field_0x8 * 0x20 + lVar2) {
+  *x = fVar3;
+  lVar2 = *(longlong *)&op->m_usedTransformSets;
+  if (lVar2 != (longlong)*(int *)&(op->m_usedTransformSets).field_0x8 * 0x20 + lVar2) {
     do {
-      if (param_1 == (ScreenPlacement *)0x0) {
+      if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x21a,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
       }
-      if (param_4 == (ClothAsset *)0x0) {
+      if (asset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x21d,ASSERT_TYPE_ASSERT,"(asset)","%s");
       }
-      if (param_5 == (hclClothContainer *)0x0) {
+      if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x21e,ASSERT_TYPE_ASSERT,"(container)","%s");
       }
-      if (param_6 == (hclClothData *)0x0) {
+      if (clothData == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x21f,ASSERT_TYPE_ASSERT,"(clothData)","%s");
       }
       pcVar1 = va("%i: Transform Set %i %s");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar5 + *param_3;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar5 + *y;
       lVar2 = lVar2 + 0x20;
-    } while (lVar2 != (longlong)*(int *)&(param_8->m_usedTransformSets).field_0x8 * 0x20 +
-                      *(longlong *)&param_8->m_usedTransformSets);
-    fVar3 = *param_2;
+    } while (lVar2 != (longlong)*(int *)&(op->m_usedTransformSets).field_0x8 * 0x20 +
+                      *(longlong *)&op->m_usedTransformSets);
+    fVar3 = *x;
   }
-  *param_2 = fVar3 - 24.0;
+  *x = fVar3 - 24.0;
   return;
 }
 
@@ -873,72 +876,72 @@ HavokCloth_Debug_DrawOperatorDetails
 
 void __cdecl
 HavokCloth_Debug_DrawSimClothDataDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,ClothAsset *param_4,
-          hclClothContainer *param_5,hclClothData *param_6,int param_7,hclSimClothData *param_8,
-          int param_9)
+          (ScreenPlacement *scrPlace,float *x,float *y,ClothAsset *asset,
+          hclClothContainer *container,hclClothData *clothData,int clothDataIdx,
+          hclSimClothData *simClothData,int simClothDataIdx)
 
 {
   char *pcVar1;
   uint *puVar2;
-  int iVar3;
-  float fVar4;
+  int operatorIdIdx;
+  float fVar3;
   
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x316,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x317,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x318,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 != (ClothAsset *)0x0) {
-    if (param_5 == (hclClothContainer *)0x0) {
+  if (asset != (ClothAsset *)0x0) {
+    if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x31a,ASSERT_TYPE_ASSERT,"(container)","%s");
     }
-    if (param_6 != (hclClothData *)0x0) {
-      if (param_8 != (hclSimClothData *)0x0) {
+    if (clothData != (hclClothData *)0x0) {
+      if (simClothData != (hclSimClothData *)0x0) {
         pcVar1 = va("%i: %s");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-        fVar4 = 8.0;
-        *param_3 = *param_3 + 8.0;
-        *param_2 = *param_2 + 12.0;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+        fVar3 = 8.0;
+        *y = *y + 8.0;
+        *x = *x + 12.0;
         pcVar1 = va("Gravity: (%.2f %.2f %.2f)");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-        *param_3 = fVar4 + *param_3;
-        if ((param_8->m_simulationInfo).m_computeVelocity.m_bool != '\0') {
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+        *y = fVar3 + *y;
+        if ((simClothData->m_simulationInfo).m_computeVelocity.m_bool != '\0') {
           pcVar1 = va("Requests Velocity be computed");
-          Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-          *param_3 = fVar4 + *param_3;
+          Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+          *y = fVar3 + *y;
         }
-        if (0 < *(int *)&(param_8->m_simOpIds).field_0x8) {
+        if (0 < *(int *)&(simClothData->m_simOpIds).field_0x8) {
           pcVar1 = va("%i Operators");
-          Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-          *param_3 = fVar4 + *param_3;
+          Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+          *y = fVar3 + *y;
         }
-        fVar4 = *param_2 + 12.0;
-        *param_2 = fVar4;
-        puVar2 = *(uint **)&param_8->m_simOpIds;
-        iVar3 = 0;
-        if (puVar2 != puVar2 + *(int *)&(param_8->m_simOpIds).field_0x8) {
+        fVar3 = *x + 12.0;
+        *x = fVar3;
+        puVar2 = *(uint **)&simClothData->m_simOpIds;
+        operatorIdIdx = 0;
+        if (puVar2 != puVar2 + *(int *)&(simClothData->m_simOpIds).field_0x8) {
           do {
             HavokCloth_Debug_DrawOperatorIdDetails
-                      (param_1,param_2,param_3,param_4,param_5,param_6,param_7,*puVar2,iVar3);
+                      (scrPlace,x,y,asset,container,clothData,clothDataIdx,*puVar2,operatorIdIdx);
             puVar2 = puVar2 + 1;
-            iVar3 = iVar3 + 1;
-          } while (puVar2 != (uint *)(*(longlong *)&param_8->m_simOpIds +
-                                     (longlong)*(int *)&(param_8->m_simOpIds).field_0x8 * 4));
-          fVar4 = *param_2;
+            operatorIdIdx = operatorIdIdx + 1;
+          } while (puVar2 != (uint *)(*(longlong *)&simClothData->m_simOpIds +
+                                     (longlong)*(int *)&(simClothData->m_simOpIds).field_0x8 * 4));
+          fVar3 = *x;
         }
-        *param_2 = fVar4 - 24.0;
+        *x = fVar3 - 24.0;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -963,9 +966,9 @@ HavokCloth_Debug_DrawSimClothDataDetails
 
 void __cdecl
 HavokCloth_Debug_DrawClothStateDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,ClothAsset *param_4,
-          hclClothContainer *param_5,hclClothData *param_6,int param_7,hclClothState *param_8,
-          int param_9)
+          (ScreenPlacement *scrPlace,float *x,float *y,ClothAsset *asset,
+          hclClothContainer *container,hclClothData *clothData,int clothDataIdx,
+          hclClothState *clothState,int clothStateIdx)
 
 {
   undefined8 *puVar1;
@@ -991,108 +994,108 @@ HavokCloth_Debug_DrawClothStateDetails
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_8128;
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x34d,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x34e,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x34f,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 != (ClothAsset *)0x0) {
-    if (param_5 == (hclClothContainer *)0x0) {
+  if (asset != (ClothAsset *)0x0) {
+    if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x351,ASSERT_TYPE_ASSERT,"(container)","%s");
     }
-    if (param_6 == (hclClothData *)0x0) {
+    if (clothData == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x352,ASSERT_TYPE_ASSERT,"(clothData)","%s");
     }
-    if (param_8 == (hclClothState *)0x0) {
+    if (clothState == (hclClothState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x353,ASSERT_TYPE_ASSERT,"(clothState)","%s");
     }
     pcVar3 = va("%i: %s");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
     fVar15 = 8.0;
     fVar14 = 12.0;
-    *param_3 = *param_3 + 8.0;
-    fVar12 = *param_2 + 12.0;
-    *param_2 = fVar12;
-    if (0 < *(int *)&(param_8->m_usedSimCloths).field_0x8) {
+    *y = *y + 8.0;
+    fVar12 = *x + 12.0;
+    *x = fVar12;
+    if (0 < *(int *)&(clothState->m_usedSimCloths).field_0x8) {
       pcVar3 = va("%i UsedSimCloths");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-      *param_3 = fVar15 + *param_3;
-      fVar12 = *param_2;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+      *y = fVar15 + *y;
+      fVar12 = *x;
     }
     iVar11 = 0;
     fVar12 = fVar12 + fVar14;
-    *param_2 = fVar12;
-    puVar5 = *(uint **)&param_8->m_usedSimCloths;
-    if (puVar5 != puVar5 + *(int *)&(param_8->m_usedSimCloths).field_0x8) {
+    *x = fVar12;
+    puVar5 = *(uint **)&clothState->m_usedSimCloths;
+    if (puVar5 != puVar5 + *(int *)&(clothState->m_usedSimCloths).field_0x8) {
       do {
         HavokCloth_Debug_DrawSimClothIdDetails
-                  (param_1,param_2,param_3,param_4,param_5,param_6,param_7,*puVar5,iVar11);
+                  (scrPlace,x,y,asset,container,clothData,clothDataIdx,*puVar5,iVar11);
         puVar5 = puVar5 + 1;
         iVar11 = iVar11 + 1;
-      } while (puVar5 != (uint *)(*(longlong *)&param_8->m_usedSimCloths +
-                                 (longlong)*(int *)&(param_8->m_usedSimCloths).field_0x8 * 4));
-      fVar12 = *param_2;
+      } while (puVar5 != (uint *)(*(longlong *)&clothState->m_usedSimCloths +
+                                 (longlong)*(int *)&(clothState->m_usedSimCloths).field_0x8 * 4));
+      fVar12 = *x;
     }
     fVar12 = fVar12 - fVar14;
-    *param_2 = fVar12;
-    if (0 < *(int *)&(param_8->m_operators).field_0x8) {
+    *x = fVar12;
+    if (0 < *(int *)&(clothState->m_operators).field_0x8) {
       pcVar3 = va("%i Operators");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-      *param_3 = fVar15 + *param_3;
-      fVar12 = *param_2;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+      *y = fVar15 + *y;
+      fVar12 = *x;
     }
     fVar12 = fVar12 + fVar14;
-    *param_2 = fVar12;
-    puVar5 = *(uint **)&param_8->m_operators;
+    *x = fVar12;
+    puVar5 = *(uint **)&clothState->m_operators;
     iVar11 = 0;
-    if (puVar5 != puVar5 + *(int *)&(param_8->m_operators).field_0x8) {
+    if (puVar5 != puVar5 + *(int *)&(clothState->m_operators).field_0x8) {
       do {
         HavokCloth_Debug_DrawOperatorIdDetails
-                  (param_1,param_2,param_3,param_4,param_5,param_6,param_7,*puVar5,iVar11);
+                  (scrPlace,x,y,asset,container,clothData,clothDataIdx,*puVar5,iVar11);
         puVar5 = puVar5 + 1;
         iVar11 = iVar11 + 1;
-      } while (puVar5 != (uint *)(*(longlong *)&param_8->m_operators +
-                                 (longlong)*(int *)&(param_8->m_operators).field_0x8 * 4));
-      fVar12 = *param_2;
+      } while (puVar5 != (uint *)(*(longlong *)&clothState->m_operators +
+                                 (longlong)*(int *)&(clothState->m_operators).field_0x8 * 4));
+      fVar12 = *x;
     }
     fVar12 = fVar12 - fVar14;
-    *param_2 = fVar12;
-    if (0 < *(int *)&(param_8->m_usedTransformSets).field_0x8) {
+    *x = fVar12;
+    if (0 < *(int *)&(clothState->m_usedTransformSets).field_0x8) {
       pcVar3 = va("%i Used Transform Sets");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-      *param_3 = fVar15 + *param_3;
-      fVar12 = *param_2;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+      *y = fVar15 + *y;
+      fVar12 = *x;
     }
-    *param_2 = fVar12 + fVar14;
-    puVar5 = *(uint **)&param_8->m_usedTransformSets;
-    if (puVar5 == puVar5 + (longlong)*(int *)&(param_8->m_usedTransformSets).field_0x8 * 8) {
+    *x = fVar12 + fVar14;
+    puVar5 = *(uint **)&clothState->m_usedTransformSets;
+    if (puVar5 == puVar5 + (longlong)*(int *)&(clothState->m_usedTransformSets).field_0x8 * 8) {
       fVar12 = (fVar12 + fVar14) - 24.0;
     }
     else {
       fVar12 = 24.0;
       do {
         puVar1 = *(undefined8 **)(puVar5 + 4);
-        pCVar4 = param_4->boneMappingSets[param_7].boneMappings + *puVar5;
+        pCVar4 = asset->boneMappingSets[clothDataIdx].boneMappings + *puVar5;
         pcVar3 = va("Used Transform Set %i");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-        *param_3 = fVar15 + *param_3;
-        *param_2 = fVar14 + *param_2;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+        *y = fVar15 + *y;
+        *x = fVar14 + *x;
         uVar7 = *(uint *)(puVar1 + 1);
         uVar8 = 0;
         puVar2 = (uint *)*puVar1;
@@ -1156,39 +1159,39 @@ HavokCloth_Debug_DrawClothStateDetails
           uVar6 = puVar2[uVar8];
         }
         pcVar3 = va("%i Read Bones");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-        *param_3 = fVar15 + *param_3;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+        *y = fVar15 + *y;
         uVar7 = 0;
-        fVar13 = *param_2 + fVar14;
-        *param_2 = fVar13;
+        fVar13 = *x + fVar14;
+        *x = fVar13;
         if (local_80d4 != 0) {
           do {
-            HavokCloth_Debug_DrawTags(param_1,param_2,param_3,local_8078,local_80d4,uVar7);
+            HavokCloth_Debug_DrawTags(scrPlace,x,y,local_8078,local_80d4,uVar7);
             uVar7 = uVar7 + 5;
           } while (uVar7 < local_80d4);
-          fVar13 = *param_2;
+          fVar13 = *x;
         }
-        *param_2 = fVar13 - fVar14;
+        *x = fVar13 - fVar14;
         pcVar3 = va("%i Written Bones");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-        *param_3 = fVar15 + *param_3;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+        *y = fVar15 + *y;
         uVar7 = 0;
-        fVar13 = *param_2 + fVar14;
-        *param_2 = fVar13;
+        fVar13 = *x + fVar14;
+        *x = fVar13;
         if (local_80d8 != 0) {
           do {
-            HavokCloth_Debug_DrawTags(param_1,param_2,param_3,local_4078,local_80d8,uVar7);
+            HavokCloth_Debug_DrawTags(scrPlace,x,y,local_4078,local_80d8,uVar7);
             uVar7 = uVar7 + 5;
           } while (uVar7 < local_80d8);
-          fVar13 = *param_2;
+          fVar13 = *x;
         }
         puVar5 = puVar5 + 8;
-        *param_2 = fVar13 - fVar12;
-      } while (puVar5 != (uint *)((longlong)*(int *)&(param_8->m_usedTransformSets).field_0x8 * 0x20
-                                 + *(longlong *)&param_8->m_usedTransformSets));
+        *x = fVar13 - fVar12;
+      } while (puVar5 != (uint *)((longlong)*(int *)&(clothState->m_usedTransformSets).field_0x8 *
+                                  0x20 + *(longlong *)&clothState->m_usedTransformSets));
       fVar12 = (fVar13 - fVar12) - fVar12;
     }
-    *param_2 = fVar12;
+    *x = fVar12;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1201,9 +1204,9 @@ HavokCloth_Debug_DrawClothStateDetails
 
 void __cdecl
 HavokCloth_Debug_DrawStateTransitionDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,ClothAsset *param_4,
-          hclClothContainer *param_5,hclClothData *param_6,int param_7,hclStateTransition *param_8,
-          int param_9)
+          (ScreenPlacement *scrPlace,float *x,float *y,ClothAsset *asset,
+          hclClothContainer *container,hclClothData *clothData,int clothDataIdx,
+          hclStateTransition *stateTransition,int stateTransitionIdx)
 
 {
   char *pcVar1;
@@ -1211,87 +1214,87 @@ HavokCloth_Debug_DrawStateTransitionDetails
   float fVar3;
   float fVar4;
   
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x3d8,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x3d9,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x3da,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 == (ClothAsset *)0x0) {
+  if (asset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x3db,ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
-  if (param_5 == (hclClothContainer *)0x0) {
+  if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x3dc,ASSERT_TYPE_ASSERT,"(container)","%s");
   }
-  if (param_6 == (hclClothData *)0x0) {
+  if (clothData == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x3dd,ASSERT_TYPE_ASSERT,"(clothData)","%s");
   }
-  if (param_8 == (hclStateTransition *)0x0) {
+  if (stateTransition == (hclStateTransition *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x3de,ASSERT_TYPE_ASSERT,"(stateTransition)","%s");
   }
   pcVar1 = va("%i: %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
   fVar4 = 8.0;
-  *param_3 = *param_3 + 8.0;
-  fVar3 = *param_2 + 12.0;
-  *param_2 = fVar3;
-  if (0 < *(int *)&(param_8->m_stateIds).field_0x8) {
+  *y = *y + 8.0;
+  fVar3 = *x + 12.0;
+  *x = fVar3;
+  if (0 < *(int *)&(stateTransition->m_stateIds).field_0x8) {
     pcVar1 = va("%i StateIds");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-    *param_3 = fVar4 + *param_3;
-    fVar3 = *param_2;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+    *y = fVar4 + *y;
+    fVar3 = *x;
   }
   fVar3 = fVar3 + 12.0;
-  *param_2 = fVar3;
-  lVar2 = *(longlong *)&param_8->m_stateIds;
-  if (lVar2 != lVar2 + (longlong)*(int *)&(param_8->m_stateIds).field_0x8 * 4) {
+  *x = fVar3;
+  lVar2 = *(longlong *)&stateTransition->m_stateIds;
+  if (lVar2 != lVar2 + (longlong)*(int *)&(stateTransition->m_stateIds).field_0x8 * 4) {
     do {
-      if (param_1 == (ScreenPlacement *)0x0) {
+      if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x273,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
       }
-      if (param_4 == (ClothAsset *)0x0) {
+      if (asset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x276,ASSERT_TYPE_ASSERT,"(asset)","%s");
       }
-      if (param_5 == (hclClothContainer *)0x0) {
+      if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x277,ASSERT_TYPE_ASSERT,"(container)","%s");
       }
-      if (param_6 == (hclClothData *)0x0) {
+      if (clothData == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x278,ASSERT_TYPE_ASSERT,"(clothData)","%s");
       }
       pcVar1 = va("%i: State %i %s");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar4 + *param_3;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar4 + *y;
       lVar2 = lVar2 + 4;
-    } while (lVar2 != *(longlong *)&param_8->m_stateIds +
-                      (longlong)*(int *)&(param_8->m_stateIds).field_0x8 * 4);
-    fVar3 = *param_2;
+    } while (lVar2 != *(longlong *)&stateTransition->m_stateIds +
+                      (longlong)*(int *)&(stateTransition->m_stateIds).field_0x8 * 4);
+    fVar3 = *x;
   }
-  *param_2 = fVar3 - 24.0;
+  *x = fVar3 - 24.0;
   return;
 }
 
@@ -1300,281 +1303,281 @@ HavokCloth_Debug_DrawStateTransitionDetails
 
 void __cdecl
 HavokCloth_Debug_DrawClothDataDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,ClothAsset *param_4,
-          hclClothContainer *param_5,hclClothData *param_6,int param_7)
+          (ScreenPlacement *scrPlace,float *x,float *y,ClothAsset *asset,
+          hclClothContainer *container,hclClothData *clothData,int clothDataIdx)
 
 {
   char *pcVar1;
-  vec4_t *pvVar2;
-  int iVar3;
-  undefined8 *puVar4;
-  longlong *plVar5;
+  vec4_t *setColor;
+  int iVar2;
+  undefined8 *puVar3;
+  longlong *plVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
   
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x410,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x411,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x412,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 != (ClothAsset *)0x0) {
-    if (param_5 == (hclClothContainer *)0x0) {
+  if (asset != (ClothAsset *)0x0) {
+    if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x414,ASSERT_TYPE_ASSERT,"(container)","%s");
     }
-    if (param_6 == (hclClothData *)0x0) {
+    if (clothData == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                          ,0x415,ASSERT_TYPE_ASSERT,"(clothData)","%s");
     }
     pcVar1 = va("%i: %s");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-    fVar8 = 8.0;
-    fVar7 = 12.0;
-    *param_3 = *param_3 + 8.0;
-    fVar6 = *param_2 + 12.0;
-    *param_2 = fVar6;
-    if (0 < *(int *)&(param_6->m_bufferDefinitions).field_0x8) {
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+    fVar7 = 8.0;
+    fVar6 = 12.0;
+    *y = *y + 8.0;
+    fVar5 = *x + 12.0;
+    *x = fVar5;
+    if (0 < *(int *)&(clothData->m_bufferDefinitions).field_0x8) {
       pcVar1 = va("%i BufferDefinitions");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar8 + *param_3;
-      fVar6 = *param_2;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar7 + *y;
+      fVar5 = *x;
     }
-    fVar6 = fVar6 + fVar7;
-    *param_2 = fVar6;
-    puVar4 = *(undefined8 **)&param_6->m_bufferDefinitions;
-    iVar3 = 0;
-    if (puVar4 != puVar4 + *(int *)&(param_6->m_bufferDefinitions).field_0x8) {
+    fVar5 = fVar5 + fVar6;
+    *x = fVar5;
+    puVar3 = *(undefined8 **)&clothData->m_bufferDefinitions;
+    iVar2 = 0;
+    if (puVar3 != puVar3 + *(int *)&(clothData->m_bufferDefinitions).field_0x8) {
       do {
-        if ((hclBufferDefinition *)*puVar4 == (hclBufferDefinition *)0x0) {
+        if ((hclBufferDefinition *)*puVar3 == (hclBufferDefinition *)0x0) {
           pcVar1 = va("%i Missing BufferDefinition");
-          Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorRed);
-          *param_3 = fVar8 + *param_3;
+          Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorRed);
+          *y = fVar7 + *y;
         }
         else {
           HavokCloth_Debug_DrawBufferDefinitionDetails
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                     (hclBufferDefinition *)*puVar4,iVar3);
+                    (scrPlace,x,y,asset,container,clothData,clothDataIdx,
+                     (hclBufferDefinition *)*puVar3,iVar2);
         }
-        puVar4 = puVar4 + 1;
-        iVar3 = iVar3 + 1;
-      } while (puVar4 != (undefined8 *)
-                         (*(longlong *)&param_6->m_bufferDefinitions +
-                         (longlong)*(int *)&(param_6->m_bufferDefinitions).field_0x8 * 8));
-      fVar6 = *param_2;
+        puVar3 = puVar3 + 1;
+        iVar2 = iVar2 + 1;
+      } while (puVar3 != (undefined8 *)
+                         (*(longlong *)&clothData->m_bufferDefinitions +
+                         (longlong)*(int *)&(clothData->m_bufferDefinitions).field_0x8 * 8));
+      fVar5 = *x;
     }
-    fVar6 = fVar6 - fVar7;
-    *param_2 = fVar6;
-    if (0 < *(int *)&(param_6->m_transformSetDefinitions).field_0x8) {
+    fVar5 = fVar5 - fVar6;
+    *x = fVar5;
+    if (0 < *(int *)&(clothData->m_transformSetDefinitions).field_0x8) {
       pcVar1 = va("%i TransformSetDefinitions");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar8 + *param_3;
-      fVar6 = *param_2;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar7 + *y;
+      fVar5 = *x;
     }
-    fVar6 = fVar6 + fVar7;
-    *param_2 = fVar6;
-    puVar4 = *(undefined8 **)&param_6->m_transformSetDefinitions;
-    iVar3 = 0;
-    if (puVar4 != puVar4 + *(int *)&(param_6->m_transformSetDefinitions).field_0x8) {
+    fVar5 = fVar5 + fVar6;
+    *x = fVar5;
+    puVar3 = *(undefined8 **)&clothData->m_transformSetDefinitions;
+    iVar2 = 0;
+    if (puVar3 != puVar3 + *(int *)&(clothData->m_transformSetDefinitions).field_0x8) {
       do {
-        if ((hclTransformSetDefinition *)*puVar4 == (hclTransformSetDefinition *)0x0) {
+        if ((hclTransformSetDefinition *)*puVar3 == (hclTransformSetDefinition *)0x0) {
           pcVar1 = va("%i Missing TransformSetDefinition");
-          Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorRed);
-          *param_3 = fVar8 + *param_3;
+          Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorRed);
+          *y = fVar7 + *y;
         }
         else {
           HavokCloth_Debug_DrawTransformSetDefinitionDetails
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                     (hclTransformSetDefinition *)*puVar4,iVar3);
+                    (scrPlace,x,y,asset,container,clothData,clothDataIdx,
+                     (hclTransformSetDefinition *)*puVar3,iVar2);
         }
-        puVar4 = puVar4 + 1;
-        iVar3 = iVar3 + 1;
-      } while (puVar4 != (undefined8 *)
-                         (*(longlong *)&param_6->m_transformSetDefinitions +
-                         (longlong)*(int *)&(param_6->m_transformSetDefinitions).field_0x8 * 8));
-      fVar6 = *param_2;
+        puVar3 = puVar3 + 1;
+        iVar2 = iVar2 + 1;
+      } while (puVar3 != (undefined8 *)
+                         (*(longlong *)&clothData->m_transformSetDefinitions +
+                         (longlong)*(int *)&(clothData->m_transformSetDefinitions).field_0x8 * 8));
+      fVar5 = *x;
     }
-    fVar6 = fVar6 - fVar7;
-    *param_2 = fVar6;
-    if (0 < *(int *)&(param_6->m_operators).field_0x8) {
+    fVar5 = fVar5 - fVar6;
+    *x = fVar5;
+    if (0 < *(int *)&(clothData->m_operators).field_0x8) {
       pcVar1 = va("%i Operators");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar8 + *param_3;
-      fVar6 = *param_2;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar7 + *y;
+      fVar5 = *x;
     }
-    fVar6 = fVar6 + fVar7;
-    *param_2 = fVar6;
-    puVar4 = *(undefined8 **)&param_6->m_operators;
-    iVar3 = 0;
-    if (puVar4 != puVar4 + *(int *)&(param_6->m_operators).field_0x8) {
+    fVar5 = fVar5 + fVar6;
+    *x = fVar5;
+    puVar3 = *(undefined8 **)&clothData->m_operators;
+    iVar2 = 0;
+    if (puVar3 != puVar3 + *(int *)&(clothData->m_operators).field_0x8) {
       do {
-        if ((hclOperator *)*puVar4 == (hclOperator *)0x0) {
+        if ((hclOperator *)*puVar3 == (hclOperator *)0x0) {
           pcVar1 = va("%i Missing Operator");
-          Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorRed);
-          *param_3 = fVar8 + *param_3;
+          Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorRed);
+          *y = fVar7 + *y;
         }
         else {
           HavokCloth_Debug_DrawOperatorDetails
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,(hclOperator *)*puVar4,
-                     iVar3);
+                    (scrPlace,x,y,asset,container,clothData,clothDataIdx,(hclOperator *)*puVar3,
+                     iVar2);
         }
-        puVar4 = puVar4 + 1;
-        iVar3 = iVar3 + 1;
-      } while (puVar4 != (undefined8 *)
-                         (*(longlong *)&param_6->m_operators +
-                         (longlong)*(int *)&(param_6->m_operators).field_0x8 * 8));
-      fVar6 = *param_2;
+        puVar3 = puVar3 + 1;
+        iVar2 = iVar2 + 1;
+      } while (puVar3 != (undefined8 *)
+                         (*(longlong *)&clothData->m_operators +
+                         (longlong)*(int *)&(clothData->m_operators).field_0x8 * 8));
+      fVar5 = *x;
     }
-    fVar6 = fVar6 - fVar7;
-    *param_2 = fVar6;
-    if (0 < *(int *)&(param_6->m_simClothDatas).field_0x8) {
+    fVar5 = fVar5 - fVar6;
+    *x = fVar5;
+    if (0 < *(int *)&(clothData->m_simClothDatas).field_0x8) {
       pcVar1 = va("%i SimClothDatas");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar8 + *param_3;
-      fVar6 = *param_2;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar7 + *y;
+      fVar5 = *x;
     }
-    fVar6 = fVar6 + fVar7;
-    *param_2 = fVar6;
-    puVar4 = *(undefined8 **)&param_6->m_simClothDatas;
-    iVar3 = 0;
-    if (puVar4 != puVar4 + *(int *)&(param_6->m_simClothDatas).field_0x8) {
+    fVar5 = fVar5 + fVar6;
+    *x = fVar5;
+    puVar3 = *(undefined8 **)&clothData->m_simClothDatas;
+    iVar2 = 0;
+    if (puVar3 != puVar3 + *(int *)&(clothData->m_simClothDatas).field_0x8) {
       do {
-        if ((hclSimClothData *)*puVar4 == (hclSimClothData *)0x0) {
+        if ((hclSimClothData *)*puVar3 == (hclSimClothData *)0x0) {
           pcVar1 = va("%i Missing SimClothData");
-          Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorRed);
-          *param_3 = fVar8 + *param_3;
+          Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorRed);
+          *y = fVar7 + *y;
         }
         else {
           HavokCloth_Debug_DrawSimClothDataDetails
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                     (hclSimClothData *)*puVar4,iVar3);
+                    (scrPlace,x,y,asset,container,clothData,clothDataIdx,(hclSimClothData *)*puVar3,
+                     iVar2);
         }
-        puVar4 = puVar4 + 1;
-        iVar3 = iVar3 + 1;
-      } while (puVar4 != (undefined8 *)
-                         (*(longlong *)&param_6->m_simClothDatas +
-                         (longlong)*(int *)&(param_6->m_simClothDatas).field_0x8 * 8));
-      fVar6 = *param_2;
+        puVar3 = puVar3 + 1;
+        iVar2 = iVar2 + 1;
+      } while (puVar3 != (undefined8 *)
+                         (*(longlong *)&clothData->m_simClothDatas +
+                         (longlong)*(int *)&(clothData->m_simClothDatas).field_0x8 * 8));
+      fVar5 = *x;
     }
-    fVar6 = fVar6 - fVar7;
-    *param_2 = fVar6;
-    if (0 < *(int *)&(param_6->m_clothStateDatas).field_0x8) {
+    fVar5 = fVar5 - fVar6;
+    *x = fVar5;
+    if (0 < *(int *)&(clothData->m_clothStateDatas).field_0x8) {
       pcVar1 = va("%i ClothStates");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar8 + *param_3;
-      fVar6 = *param_2;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar7 + *y;
+      fVar5 = *x;
     }
-    fVar6 = fVar6 + fVar7;
-    *param_2 = fVar6;
-    puVar4 = *(undefined8 **)&param_6->m_clothStateDatas;
-    iVar3 = 0;
-    if (puVar4 != puVar4 + *(int *)&(param_6->m_clothStateDatas).field_0x8) {
+    fVar5 = fVar5 + fVar6;
+    *x = fVar5;
+    puVar3 = *(undefined8 **)&clothData->m_clothStateDatas;
+    iVar2 = 0;
+    if (puVar3 != puVar3 + *(int *)&(clothData->m_clothStateDatas).field_0x8) {
       do {
-        if ((hclClothState *)*puVar4 == (hclClothState *)0x0) {
+        if ((hclClothState *)*puVar3 == (hclClothState *)0x0) {
           pcVar1 = va("%i Missing ClothState");
-          Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorRed);
-          *param_3 = fVar8 + *param_3;
+          Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorRed);
+          *y = fVar7 + *y;
         }
         else {
           HavokCloth_Debug_DrawClothStateDetails
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                     (hclClothState *)*puVar4,iVar3);
+                    (scrPlace,x,y,asset,container,clothData,clothDataIdx,(hclClothState *)*puVar3,
+                     iVar2);
         }
-        puVar4 = puVar4 + 1;
-        iVar3 = iVar3 + 1;
-      } while (puVar4 != (undefined8 *)
-                         (*(longlong *)&param_6->m_clothStateDatas +
-                         (longlong)*(int *)&(param_6->m_clothStateDatas).field_0x8 * 8));
-      fVar6 = *param_2;
+        puVar3 = puVar3 + 1;
+        iVar2 = iVar2 + 1;
+      } while (puVar3 != (undefined8 *)
+                         (*(longlong *)&clothData->m_clothStateDatas +
+                         (longlong)*(int *)&(clothData->m_clothStateDatas).field_0x8 * 8));
+      fVar5 = *x;
     }
-    fVar6 = fVar6 - fVar7;
-    *param_2 = fVar6;
-    if (0 < *(int *)&(param_6->m_stateTransitions).field_0x8) {
+    fVar5 = fVar5 - fVar6;
+    *x = fVar5;
+    if (0 < *(int *)&(clothData->m_stateTransitions).field_0x8) {
       pcVar1 = va("%i StateTransitions");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar8 + *param_3;
-      fVar6 = *param_2;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar7 + *y;
+      fVar5 = *x;
     }
-    fVar6 = fVar6 + fVar7;
-    *param_2 = fVar6;
-    puVar4 = *(undefined8 **)&param_6->m_stateTransitions;
-    iVar3 = 0;
-    if (puVar4 != puVar4 + *(int *)&(param_6->m_stateTransitions).field_0x8) {
+    fVar5 = fVar5 + fVar6;
+    *x = fVar5;
+    puVar3 = *(undefined8 **)&clothData->m_stateTransitions;
+    iVar2 = 0;
+    if (puVar3 != puVar3 + *(int *)&(clothData->m_stateTransitions).field_0x8) {
       do {
-        if ((hclStateTransition *)*puVar4 == (hclStateTransition *)0x0) {
+        if ((hclStateTransition *)*puVar3 == (hclStateTransition *)0x0) {
           pcVar1 = va("%i Missing StateTransition");
-          Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorRed);
-          *param_3 = fVar8 + *param_3;
+          Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorRed);
+          *y = fVar7 + *y;
         }
         else {
           HavokCloth_Debug_DrawStateTransitionDetails
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                     (hclStateTransition *)*puVar4,iVar3);
+                    (scrPlace,x,y,asset,container,clothData,clothDataIdx,
+                     (hclStateTransition *)*puVar3,iVar2);
         }
-        puVar4 = puVar4 + 1;
-        iVar3 = iVar3 + 1;
-      } while (puVar4 != (undefined8 *)
-                         (*(longlong *)&param_6->m_stateTransitions +
-                         (longlong)*(int *)&(param_6->m_stateTransitions).field_0x8 * 8));
-      fVar6 = *param_2;
+        puVar3 = puVar3 + 1;
+        iVar2 = iVar2 + 1;
+      } while (puVar3 != (undefined8 *)
+                         (*(longlong *)&clothData->m_stateTransitions +
+                         (longlong)*(int *)&(clothData->m_stateTransitions).field_0x8 * 8));
+      fVar5 = *x;
     }
-    fVar6 = fVar6 - fVar7;
-    *param_2 = fVar6;
-    if (0 < *(int *)&(param_6->m_actions).field_0x8) {
+    fVar5 = fVar5 - fVar6;
+    *x = fVar5;
+    if (0 < *(int *)&(clothData->m_actions).field_0x8) {
       pcVar1 = va("%i Actions");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar8 + *param_3;
-      fVar6 = *param_2;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar7 + *y;
+      fVar5 = *x;
     }
-    fVar6 = fVar6 + fVar7;
-    *param_2 = fVar6;
-    plVar5 = *(longlong **)&param_6->m_actions;
-    if (plVar5 != plVar5 + *(int *)&(param_6->m_actions).field_0x8) {
+    fVar5 = fVar5 + fVar6;
+    *x = fVar5;
+    plVar4 = *(longlong **)&clothData->m_actions;
+    if (plVar4 != plVar4 + *(int *)&(clothData->m_actions).field_0x8) {
       do {
-        if (*plVar5 == 0) {
+        if (*plVar4 == 0) {
           pcVar1 = va("%i Missing Action");
-          pvVar2 = &colorRed;
+          setColor = &colorRed;
         }
         else {
-          if (param_1 == (ScreenPlacement *)0x0) {
+          if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                                ,0x3ff,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
           }
-          if (param_4 == (ClothAsset *)0x0) {
+          if (asset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                                ,0x402,ASSERT_TYPE_ASSERT,"(asset)","%s");
           }
-          if (param_5 == (hclClothContainer *)0x0) {
+          if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                                ,0x403,ASSERT_TYPE_ASSERT,"(container)","%s");
           }
           pcVar1 = va("%i: %s");
-          pvVar2 = &colorWhite;
+          setColor = &colorWhite;
         }
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,pvVar2);
-        *param_3 = fVar8 + *param_3;
-        plVar5 = plVar5 + 1;
-      } while (plVar5 != (longlong *)
-                         (*(longlong *)&param_6->m_actions +
-                         (longlong)*(int *)&(param_6->m_actions).field_0x8 * 8));
-      fVar6 = *param_2;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,setColor);
+        *y = fVar7 + *y;
+        plVar4 = plVar4 + 1;
+      } while (plVar4 != (longlong *)
+                         (*(longlong *)&clothData->m_actions +
+                         (longlong)*(int *)&(clothData->m_actions).field_0x8 * 8));
+      fVar5 = *x;
     }
-    *param_2 = fVar6 - 24.0;
+    *x = fVar5 - 24.0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1586,138 +1589,137 @@ HavokCloth_Debug_DrawClothDataDetails
 // 141F840E0  HavokCloth_Debug_DrawAssetDetails  (cloth/private/havok/havokclothdebug.cpp:1234)
 
 void __cdecl
-HavokCloth_Debug_DrawAssetDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,ClothAsset *param_4)
+HavokCloth_Debug_DrawAssetDetails(ScreenPlacement *scrPlace,float *x,float *y,ClothAsset *asset)
 
 {
   char cVar1;
   longlong lVar2;
-  hclShape *phVar3;
-  hclClothContainer *phVar4;
-  char *pcVar5;
-  vec4_t *pvVar6;
-  undefined8 *puVar7;
-  longlong *plVar8;
-  int iVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
+  hclShape *shape;
+  hclClothContainer *container;
+  char *pcVar3;
+  vec4_t *setColor;
+  undefined8 *puVar4;
+  longlong *plVar5;
+  int clothDataIdx;
+  float fVar6;
+  float fVar7;
+  float fVar8;
   
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x4d3,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x4d4,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x4d5,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 == (ClothAsset *)0x0) {
+  if (asset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x4d6,ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
-  phVar4 = HavokCloth_GetAsset(param_4);
-  if (phVar4 == (hclClothContainer *)0x0) {
+  container = HavokCloth_GetAsset(asset);
+  if (container == (hclClothContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x4da,ASSERT_TYPE_ASSERT,"(container)","%s");
   }
-  fVar12 = 8.0;
-  if (0 < *(int *)&(phVar4->m_collidables).field_0x8) {
-    pcVar5 = va("%i Collidables");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,&colorWhite);
-    *param_3 = fVar12 + *param_3;
+  fVar8 = 8.0;
+  if (0 < *(int *)&(container->m_collidables).field_0x8) {
+    pcVar3 = va("%i Collidables");
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+    *y = fVar8 + *y;
   }
-  fVar11 = 12.0;
-  fVar10 = *param_2 + 12.0;
-  *param_2 = fVar10;
-  plVar8 = *(longlong **)&phVar4->m_collidables;
-  if (plVar8 != plVar8 + *(int *)&(phVar4->m_collidables).field_0x8) {
+  fVar7 = 12.0;
+  fVar6 = *x + 12.0;
+  *x = fVar6;
+  plVar5 = *(longlong **)&container->m_collidables;
+  if (plVar5 != plVar5 + *(int *)&(container->m_collidables).field_0x8) {
     do {
-      lVar2 = *plVar8;
+      lVar2 = *plVar5;
       if (lVar2 == 0) {
-        pcVar5 = va("%i Missing Collidable");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,&colorRed);
-        *param_3 = fVar12 + *param_3;
-        fVar10 = *param_2;
+        pcVar3 = va("%i Missing Collidable");
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorRed);
+        *y = fVar8 + *y;
+        fVar6 = *x;
       }
       else {
-        if (param_1 == (ScreenPlacement *)0x0) {
+        if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                              ,0x180,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
         }
-        if (param_3 == (float *)0x0) {
+        if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                              ,0x182,ASSERT_TYPE_ASSERT,"(y)","%s");
         }
-        phVar3 = *(hclShape **)(lVar2 + 0x88);
+        shape = *(hclShape **)(lVar2 + 0x88);
         cVar1 = *(char *)(lVar2 + 0x9f);
-        pcVar5 = va("%i: %s %s");
-        pvVar6 = &colorDkGrey;
+        pcVar3 = va("%i: %s %s");
+        setColor = &colorDkGrey;
         if (cVar1 != '\0') {
-          pvVar6 = &colorWhite;
+          setColor = &colorWhite;
         }
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,pvVar6);
-        *param_3 = fVar12 + *param_3;
-        *param_2 = fVar11 + *param_2;
-        if (phVar3 == (hclShape *)0x0) {
-          pcVar5 = va("Missing Shape");
-          Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,&colorRed);
-          *param_3 = fVar12 + *param_3;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,setColor);
+        *y = fVar8 + *y;
+        *x = fVar7 + *x;
+        if (shape == (hclShape *)0x0) {
+          pcVar3 = va("Missing Shape");
+          Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorRed);
+          *y = fVar8 + *y;
         }
         else {
-          HavokCloth_Debug_DrawShapeDetails(param_1,param_2,param_3,param_4,phVar4,phVar3);
+          HavokCloth_Debug_DrawShapeDetails(scrPlace,x,y,asset,container,shape);
         }
-        fVar10 = *param_2 - fVar11;
-        *param_2 = fVar10;
+        fVar6 = *x - fVar7;
+        *x = fVar6;
       }
-      plVar8 = plVar8 + 1;
-    } while (plVar8 != (longlong *)
-                       (*(longlong *)&phVar4->m_collidables +
-                       (longlong)*(int *)&(phVar4->m_collidables).field_0x8 * 8));
+      plVar5 = plVar5 + 1;
+    } while (plVar5 != (longlong *)
+                       (*(longlong *)&container->m_collidables +
+                       (longlong)*(int *)&(container->m_collidables).field_0x8 * 8));
   }
-  iVar9 = 0;
-  fVar10 = fVar10 - fVar11;
-  *param_2 = fVar10;
-  if (0 < *(int *)&(phVar4->m_clothDatas).field_0x8) {
-    pcVar5 = va("%i Cloth Datas");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,&colorWhite);
-    *param_3 = fVar12 + *param_3;
-    fVar10 = *param_2;
+  clothDataIdx = 0;
+  fVar6 = fVar6 - fVar7;
+  *x = fVar6;
+  if (0 < *(int *)&(container->m_clothDatas).field_0x8) {
+    pcVar3 = va("%i Cloth Datas");
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+    *y = fVar8 + *y;
+    fVar6 = *x;
   }
-  *param_2 = fVar10 + fVar11;
-  puVar7 = *(undefined8 **)&phVar4->m_clothDatas;
-  if (puVar7 == puVar7 + *(int *)&(phVar4->m_clothDatas).field_0x8) {
-    fVar11 = (fVar10 + fVar11) - fVar11;
+  *x = fVar6 + fVar7;
+  puVar4 = *(undefined8 **)&container->m_clothDatas;
+  if (puVar4 == puVar4 + *(int *)&(container->m_clothDatas).field_0x8) {
+    fVar7 = (fVar6 + fVar7) - fVar7;
   }
   else {
     do {
-      if ((hclClothData *)*puVar7 == (hclClothData *)0x0) {
-        pcVar5 = va("%i Missing Cloth Data");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,&colorRed);
-        *param_3 = fVar12 + *param_3;
+      if ((hclClothData *)*puVar4 == (hclClothData *)0x0) {
+        pcVar3 = va("%i Missing Cloth Data");
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorRed);
+        *y = fVar8 + *y;
       }
       else {
         HavokCloth_Debug_DrawClothDataDetails
-                  (param_1,param_2,param_3,param_4,phVar4,(hclClothData *)*puVar7,iVar9);
+                  (scrPlace,x,y,asset,container,(hclClothData *)*puVar4,clothDataIdx);
       }
-      puVar7 = puVar7 + 1;
-      iVar9 = iVar9 + 1;
-    } while (puVar7 != (undefined8 *)
-                       (*(longlong *)&phVar4->m_clothDatas +
-                       (longlong)*(int *)&(phVar4->m_clothDatas).field_0x8 * 8));
-    fVar11 = *param_2 - fVar11;
+      puVar4 = puVar4 + 1;
+      clothDataIdx = clothDataIdx + 1;
+    } while (puVar4 != (undefined8 *)
+                       (*(longlong *)&container->m_clothDatas +
+                       (longlong)*(int *)&(container->m_clothDatas).field_0x8 * 8));
+    fVar7 = *x - fVar7;
   }
-  *param_2 = fVar11;
+  *x = fVar7;
   return;
 }
 
@@ -1726,8 +1728,8 @@ HavokCloth_Debug_DrawAssetDetails
 
 void __cdecl
 HavokCloth_Debug_DrawHavokClothInstanceDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,hclClothInstance *param_4,
-          uint param_5)
+          (ScreenPlacement *scrPlace,float *x,float *y,hclClothInstance *clothInstance,
+          uint clothInstanceIdx)
 
 {
   int iVar1;
@@ -1744,33 +1746,33 @@ HavokCloth_Debug_DrawHavokClothInstanceDetails
   float fVar10;
   float fVar11;
   
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x513,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x514,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x515,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 == (hclClothInstance *)0x0) {
+  if (clothInstance == (hclClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x516,ASSERT_TYPE_ASSERT,"(clothInstance)","%s");
   }
-  phVar2 = param_4->m_clothData;
+  phVar2 = clothInstance->m_clothData;
   if (phVar2 == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x51a,ASSERT_TYPE_ASSERT,"(clothData)","%s");
   }
-  if (*(uint *)&(phVar2->m_clothStateDatas).field_0x8 <= param_4->m_currentState) {
+  if (*(uint *)&(phVar2->m_clothStateDatas).field_0x8 <= clothInstance->m_currentState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x51e,ASSERT_TYPE_ASSERT,
@@ -1780,22 +1782,23 @@ HavokCloth_Debug_DrawHavokClothInstanceDetails
                       );
   }
   lVar3 = *(longlong *)
-           (*(longlong *)&phVar2->m_clothStateDatas + (longlong)(int)param_4->m_currentState * 8);
+           (*(longlong *)&phVar2->m_clothStateDatas +
+           (longlong)(int)clothInstance->m_currentState * 8);
   if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x520,ASSERT_TYPE_ASSERT,"(state)","%s");
   }
   pcVar6 = va("%i: State %i %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
   fVar11 = 8.0;
   fVar10 = 12.0;
-  *param_3 = *param_3 + 8.0;
-  *param_2 = *param_2 + 12.0;
-  if (param_4->m_stateTransitionIndex != 0x7fffffff) {
+  *y = *y + 8.0;
+  *x = *x + 12.0;
+  if (clothInstance->m_stateTransitionIndex != 0x7fffffff) {
     this = *(hclStateTransition **)
             (*(longlong *)&phVar2->m_stateTransitions +
-            (longlong)(int)param_4->m_stateTransitionIndex * 8);
+            (longlong)(int)clothInstance->m_stateTransitionIndex * 8);
     if (this == (hclStateTransition *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
@@ -1832,20 +1835,20 @@ HavokCloth_Debug_DrawHavokClothInstanceDetails
                          ,0x53b,ASSERT_TYPE_ASSERT,"(endState)","%s");
     }
     pcVar6 = va("Transitioning with transition %i %s from state %i %s to %i %s");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-    *param_3 = fVar11 + *param_3;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
+    *y = fVar11 + *y;
   }
   iVar1 = *(int *)(lVar3 + 0x58);
   if (iVar1 < 1) {
-    fVar9 = *param_2;
+    fVar9 = *x;
   }
   else {
     pcVar6 = va("%i Used Sim Cloths");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-    *param_3 = fVar11 + *param_3;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
+    *y = fVar11 + *y;
     lVar8 = 0;
-    fVar9 = *param_2 + fVar10;
-    *param_2 = fVar9;
+    fVar9 = *x + fVar10;
+    *x = fVar9;
     if (0 < iVar1) {
       do {
         uVar4 = *(uint *)(*(longlong *)(lVar3 + 0x50) + lVar8 * 4);
@@ -1864,7 +1867,7 @@ HavokCloth_Debug_DrawHavokClothInstanceDetails
                              ,0x553,ASSERT_TYPE_ASSERT,"(simClothData)","%s");
         }
         this_00 = *(hclSimClothInstance **)
-                   (*(longlong *)&param_4->m_simClothInstances + (longlong)(int)uVar4 * 8);
+                   (*(longlong *)&clothInstance->m_simClothInstances + (longlong)(int)uVar4 * 8);
         if (this_00 == (hclSimClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
@@ -1872,22 +1875,22 @@ HavokCloth_Debug_DrawHavokClothInstanceDetails
         }
         pOVar7 = hclSimClothInstance::getSimulationInfo(this_00);
         pcVar6 = va("%i: Simcloth %i %s");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-        *param_3 = fVar11 + *param_3;
-        *param_2 = fVar10 + *param_2;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
+        *y = fVar11 + *y;
+        *x = fVar10 + *x;
         if ((pOVar7->m_computeVelocity).m_bool != '\0') {
           pcVar6 = va("Computed average velocity of (%.2f, %.2f, %.2f) and speed of %.2f");
-          Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-          *param_3 = fVar11 + *param_3;
+          Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
+          *y = fVar11 + *y;
         }
         lVar8 = lVar8 + 1;
-        fVar9 = *param_2 - fVar10;
-        *param_2 = fVar9;
+        fVar9 = *x - fVar10;
+        *x = fVar9;
       } while (lVar8 < iVar1);
     }
     fVar9 = fVar9 - fVar10;
   }
-  *param_2 = fVar9 - fVar10;
+  *x = fVar9 - fVar10;
   return;
 }
 
@@ -1899,19 +1902,18 @@ HavokCloth_Debug_DrawHavokClothInstanceDetails
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-HavokCloth_Debug_DrawInstanceDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,uint param_4)
+HavokCloth_Debug_DrawInstanceDetails(ScreenPlacement *scrPlace,float *x,float *y,uint instanceId)
 
 {
   bool bVar1;
   uint uVar2;
   HavokCloth_Update_StateId HVar3;
-  ClothAsset *pCVar4;
-  char *pcVar5;
-  hclClothInstance *phVar6;
-  uint uVar7;
-  float fVar8;
-  float fVar9;
+  ClothAsset *clothAsset;
+  char *pcVar4;
+  hclClothInstance *clothInstance;
+  uint clothInstanceIdx;
+  float fVar5;
+  float fVar6;
   undefined1 auStackY_18c8 [32];
   uint local_1888 [2];
   ClothAsset *local_1880;
@@ -1921,113 +1923,113 @@ HavokCloth_Debug_DrawInstanceDetails
   
   uStack_48 = 0x141f869d7;
   local_78 = __security_cookie ^ (ulonglong)auStackY_18c8;
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x57c,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x57d,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x57e,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x57f,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  pCVar4 = HavokCloth_GetClothAsset(0,param_4);
-  local_1880 = pCVar4;
-  if (pCVar4 == (ClothAsset *)0x0) {
+  clothAsset = HavokCloth_GetClothAsset(0,instanceId);
+  local_1880 = clothAsset;
+  if (clothAsset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x583,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
   }
-  uVar2 = HavokCloth_GetInstanceRuntimeMemoryRequirements(0,param_4);
-  fVar8 = 8.0;
+  uVar2 = HavokCloth_GetInstanceRuntimeMemoryRequirements(0,instanceId);
+  fVar5 = 8.0;
   if (uVar2 != 0) {
-    pcVar5 = va("Runtime Memory Requirements: %i bytes");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,&colorWhite);
-    *param_3 = fVar8 + *param_3;
+    pcVar4 = va("Runtime Memory Requirements: %i bytes");
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+    *y = fVar5 + *y;
   }
-  HVar3 = HavokCloth_Update_GetTargetStateId(0,param_4);
+  HVar3 = HavokCloth_Update_GetTargetStateId(0,instanceId);
   if (HVar3 == HAVOK_CLOTH_UPDATE_STATEID_NOT_UPDATED) {
-    pcVar5 = "Not updated last frame - Forcing Animated state until next update";
+    pcVar4 = "Not updated last frame - Forcing Animated state until next update";
   }
   else {
     if (HVar3 != HAVOK_CLOTH_UPDATE_STATEID_ANIMATED) {
-      pcVar5 = va("Targeting Simulation LOD %i");
+      pcVar4 = va("Targeting Simulation LOD %i");
       goto LAB_141f86bb2;
     }
-    pcVar5 = "Too far away for simulation - targeting Animated state";
+    pcVar4 = "Too far away for simulation - targeting Animated state";
   }
-  pcVar5 = va(pcVar5);
+  pcVar4 = va(pcVar4);
 LAB_141f86bb2:
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,&colorWhite);
-  *param_3 = fVar8 + *param_3;
-  uVar2 = HavokCloth_GetNumClothInstances(0,param_4);
-  fVar9 = 12.0;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+  *y = fVar5 + *y;
+  uVar2 = HavokCloth_GetNumClothInstances(0,instanceId);
+  fVar6 = 12.0;
   if (uVar2 != 0) {
-    pcVar5 = va("%i Havok Cloth Instances");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,&colorWhite);
-    *param_3 = fVar8 + *param_3;
-    *param_2 = fVar9 + *param_2;
+    pcVar4 = va("%i Havok Cloth Instances");
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+    *y = fVar5 + *y;
+    *x = fVar6 + *x;
   }
-  uVar7 = 0;
+  clothInstanceIdx = 0;
   if (uVar2 != 0) {
     do {
-      phVar6 = HavokCloth_GetClothInstance(0,param_4,uVar7);
-      if (phVar6 == (hclClothInstance *)0x0) {
+      clothInstance = HavokCloth_GetClothInstance(0,instanceId,clothInstanceIdx);
+      if (clothInstance == (hclClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                            ,0x5b4,ASSERT_TYPE_ASSERT,"(clothInstance)","%s");
       }
-      HavokCloth_Debug_DrawHavokClothInstanceDetails(param_1,param_2,param_3,phVar6,uVar7);
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < uVar2);
-    pCVar4 = local_1880;
+      HavokCloth_Debug_DrawHavokClothInstanceDetails(scrPlace,x,y,clothInstance,clothInstanceIdx);
+      clothInstanceIdx = clothInstanceIdx + 1;
+    } while (clothInstanceIdx < uVar2);
+    clothAsset = local_1880;
     if (uVar2 != 0) {
-      *param_2 = *param_2 - fVar9;
+      *x = *x - fVar6;
     }
   }
   uVar2 = 0;
   local_1888[0] = 0;
-  HavokCloth_GetActiveCollidables(0,param_4,local_1878,0x100,local_1888,true);
+  HavokCloth_GetActiveCollidables(0,instanceId,local_1878,0x100,local_1888,true);
   if (local_1888[0] != 0) {
-    pcVar5 = va("%i Active Collidables");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,&colorWhite);
-    *param_3 = fVar8 + *param_3;
-    *param_2 = fVar9 + *param_2;
+    pcVar4 = va("%i Active Collidables");
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+    *y = fVar5 + *y;
+    *x = fVar6 + *x;
   }
   if (local_1888[0] != 0) {
     do {
       HavokCloth_Debug_DrawActiveCollidableDetails
-                (param_1,param_2,param_3,param_4,pCVar4,local_1878 + uVar2,uVar2);
+                (scrPlace,x,y,instanceId,clothAsset,local_1878 + uVar2,uVar2);
       uVar2 = uVar2 + 1;
     } while (uVar2 < local_1888[0]);
     if (local_1888[0] != 0) {
-      *param_2 = *param_2 - fVar9;
+      *x = *x - fVar6;
     }
   }
-  bVar1 = HavokCloth_Update_GetNeedsSoundUpdate(0,param_4);
+  bVar1 = HavokCloth_Update_GetNeedsSoundUpdate(0,instanceId);
   if (bVar1) {
     local_1880 = (ClothAsset *)((ulonglong)local_1880 & 0xffffffff00000000);
-    bVar1 = HavokCloth_GetSimulatedSpeed(0,param_4,(float *)&local_1880);
+    bVar1 = HavokCloth_GetSimulatedSpeed(0,instanceId,(float *)&local_1880);
     if (bVar1) {
-      pcVar5 = va("Simulated Speed: %.2f");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,&colorWhite);
-      *param_3 = fVar8 + *param_3;
+      pcVar4 = va("Simulated Speed: %.2f");
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+      *y = fVar5 + *y;
     }
-    HavokCloth_GetBlendedSpeed(0,param_4);
-    pcVar5 = va("Blended Speed:   %.2f");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,&colorWhite);
-    *param_3 = fVar8 + *param_3;
+    HavokCloth_GetBlendedSpeed(0,instanceId);
+    pcVar4 = va("Blended Speed:   %.2f");
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+    *y = fVar5 + *y;
   }
   return;
 }
@@ -2040,7 +2042,7 @@ LAB_141f86bb2:
 
 void __cdecl
 HavokCloth_Debug_DrawInstanceVectorField
-          (ScreenPlacement *param_1,float *param_2,float *param_3,uint param_4)
+          (ScreenPlacement *scrPlace,float *x,float *y,uint instanceId)
 
 {
   ClothAsset *pCVar1;
@@ -2053,28 +2055,28 @@ HavokCloth_Debug_DrawInstanceVectorField
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x5eb,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x5ec,ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x5ed,ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x5ee,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  pCVar1 = HavokCloth_GetClothAsset(0,param_4);
+  pCVar1 = HavokCloth_GetClothAsset(0,instanceId);
   if (pCVar1 == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
@@ -2085,18 +2087,21 @@ HavokCloth_Debug_DrawInstanceVectorField
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x5f3,ASSERT_TYPE_ASSERT,"(clothAsset->vectorFieldSupport)","%s");
   }
-  local_98.v[0] = s_HavokCloth_Debug_VectorFieldData[0][param_4].position.v[0];
-  local_98.v[1] = s_HavokCloth_Debug_VectorFieldData[0][param_4].position.v[1];
-  local_98.v[2] = s_HavokCloth_Debug_VectorFieldData[0][param_4].position.v[2];
+  local_98.v[0] = s_HavokCloth_Debug_VectorFieldData[0][instanceId].position.v[0];
+  local_98.v[1] = s_HavokCloth_Debug_VectorFieldData[0][instanceId].position.v[1];
+  local_98.v[2] = s_HavokCloth_Debug_VectorFieldData[0][instanceId].position.v[2];
   local_88.v[0] =
-       s_HavokCloth_Debug_VectorFieldData[0][param_4].velocity.v[0] * 0.01 + local_98.v[0];
+       s_HavokCloth_Debug_VectorFieldData[0][instanceId].velocity.v[0] * 0.01 + local_98.v[0];
   local_88.v[1] =
-       s_HavokCloth_Debug_VectorFieldData[0][param_4].velocity.v[1] * 0.01 + local_98.v[1];
+       s_HavokCloth_Debug_VectorFieldData[0][instanceId].velocity.v[1] * 0.01 + local_98.v[1];
   local_88.v[2] =
-       s_HavokCloth_Debug_VectorFieldData[0][param_4].velocity.v[2] * 0.01 + local_98.v[2];
-  local_78.v[0] = s_HavokCloth_Debug_VectorFieldData[0][param_4].force.v[0] * 0.01 + local_98.v[0];
-  local_78.v[1] = s_HavokCloth_Debug_VectorFieldData[0][param_4].force.v[1] * 0.01 + local_98.v[1];
-  local_78.v[2] = s_HavokCloth_Debug_VectorFieldData[0][param_4].force.v[2] * 0.01 + local_98.v[2];
+       s_HavokCloth_Debug_VectorFieldData[0][instanceId].velocity.v[2] * 0.01 + local_98.v[2];
+  local_78.v[0] =
+       s_HavokCloth_Debug_VectorFieldData[0][instanceId].force.v[0] * 0.01 + local_98.v[0];
+  local_78.v[1] =
+       s_HavokCloth_Debug_VectorFieldData[0][instanceId].force.v[1] * 0.01 + local_98.v[1];
+  local_78.v[2] =
+       s_HavokCloth_Debug_VectorFieldData[0][instanceId].force.v[2] * 0.01 + local_98.v[2];
   CG_DebugSphere(&local_98,1.0,&colorYellow,0,0);
   CL_AddDebugLine(&local_98,&local_88,&colorYellow,0,0,0);
   CL_AddDebugLine(&local_98,&local_78,&colorBlue,0,0,0);
@@ -2115,10 +2120,10 @@ HavokCloth_Debug_DrawInstanceVectorField
 
 void __cdecl
 HavokCloth_Debug_SetVectorFieldBasis
-          (uint param_1,uint param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+          (uint globalWorldId,uint instanceId,vec3_t *position,vec3_t *velocityVec,vec3_t *forceVec)
 
 {
-  if (1 < param_1) {
+  if (1 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x613,ASSERT_TYPE_ASSERT,
@@ -2127,28 +2132,28 @@ HavokCloth_Debug_SetVectorFieldBasis
                        "globalWorldId doesn\'t index s_HavokCloth_Debug_GlobalClothWorldMax\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x614,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x615,ASSERT_TYPE_ASSERT,
                        "(unsigned)( instanceId ) < (unsigned)( s_Cloth_StaticMaxInstances )",
                        "instanceId doesn\'t index s_Cloth_StaticMaxInstances\n\t%i not in [0, %i)");
   }
-  s_HavokCloth_Debug_VectorFieldData[param_1][param_2].position.v[0] = param_3->v[0];
-  s_HavokCloth_Debug_VectorFieldData[param_1][param_2].position.v[1] = param_3->v[1];
-  s_HavokCloth_Debug_VectorFieldData[param_1][param_2].position.v[2] = param_3->v[2];
-  s_HavokCloth_Debug_VectorFieldData[param_1][param_2].velocity.v[0] = param_4->v[0];
-  s_HavokCloth_Debug_VectorFieldData[param_1][param_2].velocity.v[1] = param_4->v[1];
-  s_HavokCloth_Debug_VectorFieldData[param_1][param_2].velocity.v[2] = param_4->v[2];
-  s_HavokCloth_Debug_VectorFieldData[param_1][param_2].force.v[0] = param_5->v[0];
-  s_HavokCloth_Debug_VectorFieldData[param_1][param_2].force.v[1] = param_5->v[1];
-  s_HavokCloth_Debug_VectorFieldData[param_1][param_2].force.v[2] = param_5->v[2];
+  s_HavokCloth_Debug_VectorFieldData[globalWorldId][instanceId].position.v[0] = position->v[0];
+  s_HavokCloth_Debug_VectorFieldData[globalWorldId][instanceId].position.v[1] = position->v[1];
+  s_HavokCloth_Debug_VectorFieldData[globalWorldId][instanceId].position.v[2] = position->v[2];
+  s_HavokCloth_Debug_VectorFieldData[globalWorldId][instanceId].velocity.v[0] = velocityVec->v[0];
+  s_HavokCloth_Debug_VectorFieldData[globalWorldId][instanceId].velocity.v[1] = velocityVec->v[1];
+  s_HavokCloth_Debug_VectorFieldData[globalWorldId][instanceId].velocity.v[2] = velocityVec->v[2];
+  s_HavokCloth_Debug_VectorFieldData[globalWorldId][instanceId].force.v[0] = forceVec->v[0];
+  s_HavokCloth_Debug_VectorFieldData[globalWorldId][instanceId].force.v[1] = forceVec->v[1];
+  s_HavokCloth_Debug_VectorFieldData[globalWorldId][instanceId].force.v[2] = forceVec->v[2];
   return;
 }
 
@@ -2159,8 +2164,7 @@ HavokCloth_Debug_SetVectorFieldBasis
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-HavokCloth_Debug_Speed_DrawSummary(ScreenPlacement *param_1,float *param_2,float *param_3)
+void __cdecl HavokCloth_Debug_Speed_DrawSummary(ScreenPlacement *scrPlace,float *x,float *y)
 
 {
   bool bVar1;
@@ -2172,7 +2176,7 @@ HavokCloth_Debug_Speed_DrawSummary(ScreenPlacement *param_1,float *param_2,float
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
+  float scale;
   undefined1 auStackY_1108 [32];
   uint local_10d8;
   float local_10d4;
@@ -2188,7 +2192,7 @@ HavokCloth_Debug_Speed_DrawSummary(ScreenPlacement *param_1,float *param_2,float
   if (local_10d8 != 0) {
     fVar7 = 32.0;
     fVar9 = 8.0;
-    fVar10 = 0.5;
+    scale = 0.5;
     fVar8 = 0.0;
     do {
       uVar4 = local_10a8[uVar5];
@@ -2214,17 +2218,17 @@ HavokCloth_Debug_Speed_DrawSummary(ScreenPlacement *param_1,float *param_2,float
       if ((bVar1) || (fVar6 != fVar8)) {
         if (bVar1) {
           pcVar3 = va("Instance %i %s: Default: %.2f Simulated:%.2f Blended:%.2f");
-          Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-          *param_3 = fVar9 + *param_3;
+          Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+          *y = fVar9 + *y;
           pcVar3 = va("%i-%.2f-%.2f");
         }
         else {
           pcVar3 = va("Instance %i %s: Default: %.2f Blended:%.2f");
-          Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-          *param_3 = fVar9 + *param_3;
+          Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+          *y = fVar9 + *y;
           pcVar3 = va("%i-%.2f");
         }
-        CL_AddDebugString(local_10d0,&colorWhite,fVar10,pcVar3,0,0);
+        CL_AddDebugString(local_10d0,&colorWhite,scale,pcVar3,0,0);
       }
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
@@ -2241,8 +2245,7 @@ HavokCloth_Debug_Speed_DrawSummary(ScreenPlacement *param_1,float *param_2,float
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-HavokCloth_Debug_Speed_DrawInstance
-          (ScreenPlacement *param_1,float *param_2,float *param_3,uint param_4)
+HavokCloth_Debug_Speed_DrawInstance(ScreenPlacement *scrPlace,float *x,float *y,uint instanceId)
 
 {
   bool bVar1;
@@ -2250,9 +2253,9 @@ HavokCloth_Debug_Speed_DrawInstance
   char *pcVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  float width;
+  float height;
+  float min;
   undefined1 auStackY_128 [32];
   float local_c8 [2];
   vec3_t local_c0 [2];
@@ -2260,38 +2263,38 @@ HavokCloth_Debug_Speed_DrawInstance
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_128;
-  bVar1 = HavokCloth_IsInstanceInUse(0,param_4);
+  bVar1 = HavokCloth_IsInstanceInUse(0,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x65b,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_IsInstanceInUse( LOCAL_CLIENT_0, instanceId ))","%s");
   }
-  pCVar2 = HavokCloth_GetClothAsset(0,param_4);
+  pCVar2 = HavokCloth_GetClothAsset(0,instanceId);
   if (pCVar2 != (ClothAsset *)0x0) {
-    HavokCloth_GetInstancePosition(0,param_4,(hkVector4f *)&local_a8);
+    HavokCloth_GetInstancePosition(0,instanceId,(hkVector4f *)&local_a8);
     local_c0[0]._0_4_ = local_a8.m128_f32[0] * 32.0;
     local_c0[0]._4_4_ = local_a8.m128_f32[1] * 32.0;
     local_c0[0]._8_4_ = local_a8.m128_f32[2] * 32.0;
-    bVar1 = HavokCloth_GetSimulatedSpeed(0,param_4,local_c8);
-    fVar4 = HavokCloth_GetBlendedSpeed(0,param_4);
+    bVar1 = HavokCloth_GetSimulatedSpeed(0,instanceId,local_c8);
+    fVar4 = HavokCloth_GetBlendedSpeed(0,instanceId);
     fVar5 = 8.0;
-    fVar8 = 0.0;
+    min = 0.0;
     if ((!bVar1) && (fVar4 == 0.0)) {
       pcVar3 = va("Speed is 0");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-      *param_3 = fVar5 + *param_3;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+      *y = fVar5 + *y;
     }
     if (bVar1) {
       pcVar3 = va("Default: %.2f Simulated:%.2f Blended:%.2f");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-      *param_3 = fVar5 + *param_3;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+      *y = fVar5 + *y;
       pcVar3 = va("%.2f-%.2f");
     }
     else {
       pcVar3 = va("Default: %.2f Blended:%.2f");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-      *param_3 = fVar5 + *param_3;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+      *y = fVar5 + *y;
       pcVar3 = va("%.2f");
     }
     CL_AddDebugString(local_c0,&colorWhite,0.5,pcVar3,0,0);
@@ -2299,21 +2302,21 @@ HavokCloth_Debug_Speed_DrawInstance
       local_c8[0] = pCVar2->defaultSpeed;
     }
     fVar5 = 250.0;
-    fVar7 = 100.0;
+    height = 100.0;
     s_HavokCloth_TargetSpeedHistory[s_HavokCloth_SpeedHistoryStart] = local_c8[0];
     s_HavokCloth_BlendedSpeedHistory[s_HavokCloth_SpeedHistoryStart] = fVar4;
-    fVar4 = *param_3;
-    fVar6 = 512.0;
+    fVar4 = *y;
+    width = 512.0;
     s_HavokCloth_SpeedHistoryStart = s_HavokCloth_SpeedHistoryStart + 1 & 0x7f;
-    *param_3 = fVar4 + 10.0;
+    *y = fVar4 + 10.0;
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar4 + 10.0,512.0,100.0,fVar8,250.0,s_HavokCloth_TargetSpeedHistory
-               ,0x80,s_HavokCloth_SpeedHistoryStart,&colorRed);
+              (scrPlace,*x,fVar4 + 10.0,512.0,100.0,min,250.0,s_HavokCloth_TargetSpeedHistory,0x80,
+               s_HavokCloth_SpeedHistoryStart,&colorRed);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,*param_3,fVar6,fVar7,fVar8,fVar5,s_HavokCloth_BlendedSpeedHistory,
-               0x80,s_HavokCloth_SpeedHistoryStart,&colorGreen);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar6,fVar7,&colorWhite);
-    *param_3 = *param_3 + 110.0;
+              (scrPlace,*x,*y,width,height,min,fVar5,s_HavokCloth_BlendedSpeedHistory,0x80,
+               s_HavokCloth_SpeedHistoryStart,&colorGreen);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    *y = *y + 110.0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2328,8 +2331,7 @@ HavokCloth_Debug_Speed_DrawInstance
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-HavokCloth_Debug_Sound_DrawSummary(ScreenPlacement *param_1,float *param_2,float *param_3)
+void __cdecl HavokCloth_Debug_Sound_DrawSummary(ScreenPlacement *scrPlace,float *x,float *y)
 
 {
   uint uVar1;
@@ -2340,7 +2342,7 @@ HavokCloth_Debug_Sound_DrawSummary(ScreenPlacement *param_1,float *param_2,float
   ulonglong uVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   vec3_t local_b8;
   __m128 local_a8;
@@ -2349,14 +2351,14 @@ HavokCloth_Debug_Sound_DrawSummary(ScreenPlacement *param_1,float *param_2,float
   uVar1 = s_HavokCloth_Debug_SoundCache_NumEntries[0];
   local_98 = __security_cookie ^ (ulonglong)auStackY_f8;
   pcVar3 = va("%i Sounds Playing");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
   fVar7 = 8.0;
-  *param_3 = *param_3 + 8.0;
+  *y = *y + 8.0;
   if (uVar1 != 0) {
     lVar5 = 0x1515278e4;
     uVar6 = (ulonglong)uVar1;
     fVar8 = 32.0;
-    fVar9 = 0.5;
+    scale = 0.5;
     do {
       uVar1 = *(uint *)(lVar5 + -0x14);
       bVar2 = HavokCloth_IsInstanceInUse(0,uVar1);
@@ -2373,15 +2375,15 @@ HavokCloth_Debug_Sound_DrawSummary(ScreenPlacement *param_1,float *param_2,float
         local_b8.v[2] = fVar8 * local_a8.m128_f32[2];
         HavokCloth_GetCurrentSoundIdx(0,uVar1);
         pcVar3 = va("Instance %i %s: AssetEntry:%i Sound:%s Volume:%.2f Pitch:%.2f");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-        *param_3 = fVar7 + *param_3;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+        *y = fVar7 + *y;
         pcVar3 = va("%s v:%.2f p:%.2f");
-        CL_AddDebugString(&local_b8,&colorWhite,fVar9,pcVar3,0,0);
+        CL_AddDebugString(&local_b8,&colorWhite,scale,pcVar3,0,0);
       }
       else {
         pcVar3 = va("Instance %i was destroyed this frame");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-        *param_3 = fVar7 + *param_3;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+        *y = fVar7 + *y;
       }
       lVar5 = lVar5 + 0x18;
       uVar6 = uVar6 - 1;
@@ -2399,8 +2401,7 @@ HavokCloth_Debug_Sound_DrawSummary(ScreenPlacement *param_1,float *param_2,float
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-HavokCloth_Debug_Sound_DrawInstance
-          (ScreenPlacement *param_1,float *param_2,float *param_3,uint param_4)
+HavokCloth_Debug_Sound_DrawInstance(ScreenPlacement *scrPlace,float *x,float *y,uint instanceId)
 
 {
   uint uVar1;
@@ -2424,14 +2425,14 @@ HavokCloth_Debug_Sound_DrawInstance
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_148;
-  bVar4 = HavokCloth_IsInstanceInUse(0,param_4);
+  bVar4 = HavokCloth_IsInstanceInUse(0,instanceId);
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x6cb,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_IsInstanceInUse( LOCAL_CLIENT_0, instanceId ))","%s");
   }
-  pCVar5 = HavokCloth_GetClothAsset(0,param_4);
+  pCVar5 = HavokCloth_GetClothAsset(0,instanceId);
   if (pCVar5 == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
@@ -2439,26 +2440,26 @@ HavokCloth_Debug_Sound_DrawInstance
   }
   uVar1 = pCVar5->soundCount;
   pcVar6 = va("Asset has %i sound entries");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
   fVar14 = 8.0;
   fVar15 = 12.0;
-  *param_3 = *param_3 + 8.0;
+  *y = *y + 8.0;
   uVar8 = 0;
-  fVar11 = *param_2 + 12.0;
-  *param_2 = fVar11;
+  fVar11 = *x + 12.0;
+  *x = fVar11;
   if (uVar1 != 0) {
     do {
       pcVar6 = va(
                  "%i SpeedRange(%.2f %.2f) SoundAlias %s VolumeRange(%.2f %.2f) PitchRange(%.2f %.2f)"
                  );
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
       uVar8 = uVar8 + 1;
-      *param_3 = fVar14 + *param_3;
+      *y = fVar14 + *y;
     } while (uVar8 < uVar1);
-    fVar11 = *param_2;
+    fVar11 = *x;
   }
-  *param_2 = fVar11 - fVar15;
-  HavokCloth_GetInstancePosition(0,param_4,(hkVector4f *)&local_d8);
+  *x = fVar11 - fVar15;
+  HavokCloth_GetInstancePosition(0,instanceId,(hkVector4f *)&local_d8);
   fVar13 = 32.0;
   local_f0[0]._0_4_ = local_d8.m128_f32[0] * 32.0;
   local_f0[0]._4_4_ = local_d8.m128_f32[1] * 32.0;
@@ -2482,21 +2483,21 @@ HavokCloth_Debug_Sound_DrawInstance
       (float)(~auVar3._0_4_ & (uint)(auVar12._0_4_ * fVar11 * (float)0x3f000000 * auVar2._0_4_)) *
       fVar13) {
     pcVar6 = va("Too far away (%.2f - max %.2f) to play sounds");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-    *param_3 = fVar14 + *param_3;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
+    *y = fVar14 + *y;
     return;
   }
-  HavokCloth_GetCurrentSoundIdx(0,param_4);
+  HavokCloth_GetCurrentSoundIdx(0,instanceId);
   bVar4 = false;
   if (s_HavokCloth_Debug_SoundCache_NumEntries[0] != 0) {
     lVar9 = 0x1515278e4;
     fVar11 = 0.5;
     uVar10 = (ulonglong)s_HavokCloth_Debug_SoundCache_NumEntries[0];
     do {
-      if (param_4 == *(uint *)(lVar9 + -0x14)) {
+      if (instanceId == *(uint *)(lVar9 + -0x14)) {
         pcVar6 = va("AssetEntry:%i Sound:%s Volume:%.2f Pitch:%.2f");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-        *param_3 = fVar14 + *param_3;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
+        *y = fVar14 + *y;
         pcVar6 = va("%s v:%.2f p:%.2f");
         CL_AddDebugString(local_f0,&colorWhite,fVar11,pcVar6,0,0);
         bVar4 = true;
@@ -2507,14 +2508,14 @@ HavokCloth_Debug_Sound_DrawInstance
     if (bVar4) goto LAB_141f8a2df;
   }
   pcVar6 = va("Did not play any sounds this frame");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-  *param_3 = fVar14 + *param_3;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
+  *y = fVar14 + *y;
 LAB_141f8a2df:
-  *param_2 = fVar15 + *param_2;
+  *x = fVar15 + *x;
   pcVar6 = va("Distance %.2f (max %.2f)");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-  *param_3 = fVar14 + *param_3;
-  *param_2 = *param_2 - fVar15;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
+  *y = fVar14 + *y;
+  *x = *x - fVar15;
                     /* WARNING: Read-only address (ram,0x000144575c60) is written */
   return;
 }
@@ -2523,7 +2524,8 @@ LAB_141f8a2df:
 // 141F8A830  HavokCloth_Debug_Sound_SetCache  (cloth/private/havok/havokclothdebug.cpp:1830)
 
 void __cdecl
-HavokCloth_Debug_Sound_SetCache(uint param_1,HavokCloth_Update_QueuedSound *param_2,uint param_3)
+HavokCloth_Debug_Sound_SetCache
+          (uint globalWorldId,HavokCloth_Update_QueuedSound *sounds,uint numSounds)
 
 {
   char *pcVar1;
@@ -2532,7 +2534,7 @@ HavokCloth_Debug_Sound_SetCache(uint param_1,HavokCloth_Update_QueuedSound *para
   uint uVar4;
   float fVar5;
   
-  if (1 < param_1) {
+  if (1 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x727,ASSERT_TYPE_ASSERT,
@@ -2541,153 +2543,157 @@ HavokCloth_Debug_Sound_SetCache(uint param_1,HavokCloth_Update_QueuedSound *para
                        "globalWorldId doesn\'t index s_HavokCloth_Debug_GlobalClothWorldMax\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (HavokCloth_Update_QueuedSound *)0x0) {
+  if (sounds == (HavokCloth_Update_QueuedSound *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x728,ASSERT_TYPE_ASSERT,"(sounds)","%s");
   }
-  if (10 < param_3) {
+  if (10 < numSounds) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothdebug.cpp"
                        ,0x729,ASSERT_TYPE_ASSERT,"(numSounds <= MAX_SIMULTANEOUS_CLOTH_SOUNDS)","%s"
                       );
   }
-  s_HavokCloth_Debug_SoundCache_NumEntries[param_1] = param_3;
-  uVar2 = *(undefined4 *)&param_2->field_0x4;
-  pcVar1 = param_2->soundAlias;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0))->
-  instanceId = param_2->instanceId;
+  s_HavokCloth_Debug_SoundCache_NumEntries[globalWorldId] = numSounds;
+  uVar2 = *(undefined4 *)&sounds->field_0x4;
+  pcVar1 = sounds->soundAlias;
+  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0))
+  ->instanceId = sounds->instanceId;
   *(undefined4 *)
-   &((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0))->
-    field_0x4 = uVar2;
-  s_HavokCloth_Debug_SoundCache[param_1][0].soundAlias = pcVar1;
-  fVar3 = param_2->pitch;
-  uVar4 = param_2[1].instanceId;
-  uVar2 = *(undefined4 *)&param_2[1].field_0x4;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0))->
-  volume = param_2->volume;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0))->
-  pitch = fVar3;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x18))->
-  instanceId = uVar4;
+   &((HavokCloth_Update_QueuedSound *)
+    ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0))->field_0x4 = uVar2;
+  s_HavokCloth_Debug_SoundCache[globalWorldId][0].soundAlias = pcVar1;
+  fVar3 = sounds->pitch;
+  uVar4 = sounds[1].instanceId;
+  uVar2 = *(undefined4 *)&sounds[1].field_0x4;
+  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0))
+  ->volume = sounds->volume;
+  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0))
+  ->pitch = fVar3;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x18))->instanceId = uVar4;
   *(undefined4 *)
-   &((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x18))
-    ->field_0x4 = uVar2;
-  fVar3 = param_2[1].volume;
-  fVar5 = param_2[1].pitch;
-  s_HavokCloth_Debug_SoundCache[param_1][1].soundAlias = param_2[1].soundAlias;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x18))->
-  volume = fVar3;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x18))->
-  pitch = fVar5;
-  uVar2 = *(undefined4 *)&param_2[2].field_0x4;
-  pcVar1 = param_2[2].soundAlias;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x30))->
-  instanceId = param_2[2].instanceId;
+   &((HavokCloth_Update_QueuedSound *)
+    ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x18))->field_0x4 = uVar2;
+  fVar3 = sounds[1].volume;
+  fVar5 = sounds[1].pitch;
+  s_HavokCloth_Debug_SoundCache[globalWorldId][1].soundAlias = sounds[1].soundAlias;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x18))->volume = fVar3;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x18))->pitch = fVar5;
+  uVar2 = *(undefined4 *)&sounds[2].field_0x4;
+  pcVar1 = sounds[2].soundAlias;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x30))->instanceId =
+       sounds[2].instanceId;
   *(undefined4 *)
-   &((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x30))
-    ->field_0x4 = uVar2;
-  s_HavokCloth_Debug_SoundCache[param_1][2].soundAlias = pcVar1;
-  fVar3 = param_2[2].pitch;
-  uVar4 = param_2[3].instanceId;
-  uVar2 = *(undefined4 *)&param_2[3].field_0x4;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x30))->
-  volume = param_2[2].volume;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x30))->
-  pitch = fVar3;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x48))->
-  instanceId = uVar4;
+   &((HavokCloth_Update_QueuedSound *)
+    ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x30))->field_0x4 = uVar2;
+  s_HavokCloth_Debug_SoundCache[globalWorldId][2].soundAlias = pcVar1;
+  fVar3 = sounds[2].pitch;
+  uVar4 = sounds[3].instanceId;
+  uVar2 = *(undefined4 *)&sounds[3].field_0x4;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x30))->volume = sounds[2].volume;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x30))->pitch = fVar3;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x48))->instanceId = uVar4;
   *(undefined4 *)
-   &((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x48))
-    ->field_0x4 = uVar2;
-  fVar3 = param_2[3].volume;
-  fVar5 = param_2[3].pitch;
-  s_HavokCloth_Debug_SoundCache[param_1][3].soundAlias = param_2[3].soundAlias;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x48))->
-  volume = fVar3;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x48))->
-  pitch = fVar5;
-  uVar2 = *(undefined4 *)&param_2[4].field_0x4;
-  pcVar1 = param_2[4].soundAlias;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x60))->
-  instanceId = param_2[4].instanceId;
+   &((HavokCloth_Update_QueuedSound *)
+    ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x48))->field_0x4 = uVar2;
+  fVar3 = sounds[3].volume;
+  fVar5 = sounds[3].pitch;
+  s_HavokCloth_Debug_SoundCache[globalWorldId][3].soundAlias = sounds[3].soundAlias;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x48))->volume = fVar3;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x48))->pitch = fVar5;
+  uVar2 = *(undefined4 *)&sounds[4].field_0x4;
+  pcVar1 = sounds[4].soundAlias;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x60))->instanceId =
+       sounds[4].instanceId;
   *(undefined4 *)
-   &((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x60))
-    ->field_0x4 = uVar2;
-  s_HavokCloth_Debug_SoundCache[param_1][4].soundAlias = pcVar1;
-  fVar3 = param_2[4].pitch;
-  uVar4 = param_2[5].instanceId;
-  uVar2 = *(undefined4 *)&param_2[5].field_0x4;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x60))->
-  volume = param_2[4].volume;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x60))->
-  pitch = fVar3;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x78))->
-  instanceId = uVar4;
+   &((HavokCloth_Update_QueuedSound *)
+    ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x60))->field_0x4 = uVar2;
+  s_HavokCloth_Debug_SoundCache[globalWorldId][4].soundAlias = pcVar1;
+  fVar3 = sounds[4].pitch;
+  uVar4 = sounds[5].instanceId;
+  uVar2 = *(undefined4 *)&sounds[5].field_0x4;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x60))->volume = sounds[4].volume;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x60))->pitch = fVar3;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x78))->instanceId = uVar4;
   *(undefined4 *)
-   &((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x78))
-    ->field_0x4 = uVar2;
-  fVar3 = param_2[5].volume;
-  fVar5 = param_2[5].pitch;
-  s_HavokCloth_Debug_SoundCache[param_1][5].soundAlias = param_2[5].soundAlias;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x78))->
-  volume = fVar3;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x78))->
-  pitch = fVar5;
-  uVar2 = *(undefined4 *)&param_2[6].field_0x4;
-  pcVar1 = param_2[6].soundAlias;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x90))->
-  instanceId = param_2[6].instanceId;
+   &((HavokCloth_Update_QueuedSound *)
+    ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x78))->field_0x4 = uVar2;
+  fVar3 = sounds[5].volume;
+  fVar5 = sounds[5].pitch;
+  s_HavokCloth_Debug_SoundCache[globalWorldId][5].soundAlias = sounds[5].soundAlias;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x78))->volume = fVar3;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x78))->pitch = fVar5;
+  uVar2 = *(undefined4 *)&sounds[6].field_0x4;
+  pcVar1 = sounds[6].soundAlias;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x90))->instanceId =
+       sounds[6].instanceId;
   *(undefined4 *)
-   &((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x90))
-    ->field_0x4 = uVar2;
-  s_HavokCloth_Debug_SoundCache[param_1][6].soundAlias = pcVar1;
-  fVar3 = param_2[6].pitch;
-  uVar4 = param_2[7].instanceId;
-  uVar2 = *(undefined4 *)&param_2[7].field_0x4;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x90))->
-  volume = param_2[6].volume;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0x90))->
-  pitch = fVar3;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0xa8))->
-  instanceId = uVar4;
+   &((HavokCloth_Update_QueuedSound *)
+    ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x90))->field_0x4 = uVar2;
+  s_HavokCloth_Debug_SoundCache[globalWorldId][6].soundAlias = pcVar1;
+  fVar3 = sounds[6].pitch;
+  uVar4 = sounds[7].instanceId;
+  uVar2 = *(undefined4 *)&sounds[7].field_0x4;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x90))->volume = sounds[6].volume;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0x90))->pitch = fVar3;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0xa8))->instanceId = uVar4;
   *(undefined4 *)
-   &((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0xa8))
-    ->field_0x4 = uVar2;
-  fVar3 = param_2[7].volume;
-  fVar5 = param_2[7].pitch;
-  s_HavokCloth_Debug_SoundCache[param_1][7].soundAlias = param_2[7].soundAlias;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0xa8))->
-  volume = fVar3;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0xa8))->
-  pitch = fVar5;
-  uVar2 = *(undefined4 *)&param_2[8].field_0x4;
-  pcVar1 = param_2[8].soundAlias;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0xc0))->
-  instanceId = param_2[8].instanceId;
+   &((HavokCloth_Update_QueuedSound *)
+    ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0xa8))->field_0x4 = uVar2;
+  fVar3 = sounds[7].volume;
+  fVar5 = sounds[7].pitch;
+  s_HavokCloth_Debug_SoundCache[globalWorldId][7].soundAlias = sounds[7].soundAlias;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0xa8))->volume = fVar3;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0xa8))->pitch = fVar5;
+  uVar2 = *(undefined4 *)&sounds[8].field_0x4;
+  pcVar1 = sounds[8].soundAlias;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0xc0))->instanceId =
+       sounds[8].instanceId;
   *(undefined4 *)
-   &((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0xc0))
-    ->field_0x4 = uVar2;
-  s_HavokCloth_Debug_SoundCache[param_1][8].soundAlias = pcVar1;
-  fVar3 = param_2[8].pitch;
-  uVar4 = param_2[9].instanceId;
-  uVar2 = *(undefined4 *)&param_2[9].field_0x4;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0xc0))->
-  volume = param_2[8].volume;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0xc0))->
-  pitch = fVar3;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0xd8))->
-  instanceId = uVar4;
+   &((HavokCloth_Update_QueuedSound *)
+    ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0xc0))->field_0x4 = uVar2;
+  s_HavokCloth_Debug_SoundCache[globalWorldId][8].soundAlias = pcVar1;
+  fVar3 = sounds[8].pitch;
+  uVar4 = sounds[9].instanceId;
+  uVar2 = *(undefined4 *)&sounds[9].field_0x4;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0xc0))->volume = sounds[8].volume;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0xc0))->pitch = fVar3;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0xd8))->instanceId = uVar4;
   *(undefined4 *)
-   &((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0xd8))
-    ->field_0x4 = uVar2;
-  fVar3 = param_2[9].volume;
-  fVar5 = param_2[9].pitch;
-  s_HavokCloth_Debug_SoundCache[param_1][9].soundAlias = param_2[9].soundAlias;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0xd8))->
-  volume = fVar3;
-  ((HavokCloth_Update_QueuedSound *)((longlong)(s_HavokCloth_Debug_SoundCache + param_1) + 0xd8))->
-  pitch = fVar5;
+   &((HavokCloth_Update_QueuedSound *)
+    ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0xd8))->field_0x4 = uVar2;
+  fVar3 = sounds[9].volume;
+  fVar5 = sounds[9].pitch;
+  s_HavokCloth_Debug_SoundCache[globalWorldId][9].soundAlias = sounds[9].soundAlias;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0xd8))->volume = fVar3;
+  ((HavokCloth_Update_QueuedSound *)
+  ((longlong)(s_HavokCloth_Debug_SoundCache + globalWorldId) + 0xd8))->pitch = fVar5;
   return;
 }
 

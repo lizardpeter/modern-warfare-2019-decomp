@@ -6,7 +6,7 @@
 // global s_lineBufferEndPos 14a280814 HighGlobal int (4)
 // global s_lineBufferStartPos 14a280810 HighGlobal int (4)
 
-bool __cdecl Callstack_ReadLine(void *param_1,_OVERLAPPED *param_2)
+bool __cdecl Callstack_ReadLine(void *fp,_OVERLAPPED *overlapped)
 
 {
   bool bVar1;
@@ -37,11 +37,11 @@ LAB_140bfd23b:
     for (uVar6 = 0x7ff - (longlong)iVar5; uVar6 != 0; uVar6 = uVar6 - _Size) {
       if (uVar8 == uVar7) {
         local_res20[0] = 0;
-        BVar2 = ReadFile(param_1,s_readBuffer,0x10000,local_res20,(LPOVERLAPPED)param_2);
+        BVar2 = ReadFile(fp,s_readBuffer,0x10000,local_res20,(LPOVERLAPPED)overlapped);
         if ((BVar2 == 0) && (DVar3 = GetLastError(), DVar3 == 0x3e5)) {
-          GetOverlappedResult(param_1,(LPOVERLAPPED)param_2,local_res20,1);
+          GetOverlappedResult(fp,(LPOVERLAPPED)overlapped,local_res20,1);
         }
-        (param_2->field2_0x10)._s_0.Offset = (param_2->field2_0x10)._s_0.Offset + 0x10000;
+        (overlapped->field2_0x10)._s_0.Offset = (overlapped->field2_0x10)._s_0.Offset + 0x10000;
         uVar7 = (ulong64)local_res20[0];
         uVar8 = 0;
         s_readBufferCursor = 0;
@@ -108,7 +108,7 @@ LAB_140bfd455:
 
 // 140BFD7E0  Callstack_SanitizeTemplates  (callstack/callstack_symbols_msvc.cpp:219)
 
-void __cdecl Callstack_SanitizeTemplates(char *param_1)
+void __cdecl Callstack_SanitizeTemplates(char *str)
 
 {
   char *pcVar1;
@@ -119,12 +119,12 @@ void __cdecl Callstack_SanitizeTemplates(char *param_1)
   char *pcVar6;
   char *pcVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\callstack\\callstack_symbols_msvc.cpp"
                        ,0xdf,ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  pcVar4 = strchr(param_1,0x3c);
+  pcVar4 = strchr(str,0x3c);
   do {
     if (pcVar4 == (char *)0x0) {
       return;
@@ -193,10 +193,10 @@ void __cdecl Callstack_SanitizeTemplates(char *param_1)
 
 // 140BFCB70  Core_strcpy<2048>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<2048>(char (*param_1) [2048],char *param_2)
+void __cdecl Core_strcpy<2048>(char (*dest) [2048],char *src)
 
 {
-  Core_strcpy(*param_1,0x800,param_2);
+  Core_strcpy(*dest,0x800,src);
   return;
 }
 
@@ -210,7 +210,8 @@ void __cdecl Core_strcpy<2048>(char (*param_1) [2048],char *param_2)
 
 bool __cdecl
 Callstack_ParsePdbMapFile
-          (void *param_1,_OVERLAPPED *param_2,ulong64 param_3,ulong64 param_4,char *param_5)
+          (void *mapFile,_OVERLAPPED *mapOverlapped,ulong64 baseAddress,ulong64 baseSize,
+          char *mapName)
 
 {
   ulonglong uVar1;
@@ -229,17 +230,17 @@ Callstack_ParsePdbMapFile
   ulonglong uVar14;
   longlong local_58;
   
-  if (param_1 == (void *)0xffffffffffffffff) {
+  if (mapFile == (void *)0xffffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\callstack\\callstack_symbols_msvc.cpp"
                        ,0x14f,ASSERT_TYPE_ASSERT,"(mapFile != ((HANDLE)(LONG_PTR)-1))","%s");
   }
-  if (param_5 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\callstack\\callstack_symbols_msvc.cpp"
                        ,0x150,ASSERT_TYPE_ASSERT,"(mapName)","%s");
   }
-  bVar3 = Callstack_ReadLine(param_1,param_2);
+  bVar3 = Callstack_ReadLine(mapFile,mapOverlapped);
   if (bVar3) {
     do {
       lVar5 = 0;
@@ -253,24 +254,24 @@ Callstack_ParsePdbMapFile
         lVar13 = lVar13 + -1;
         if (*pcVar6 == '\0') goto LAB_140bfce85;
       }
-      bVar3 = Callstack_ReadLine(param_1,param_2);
+      bVar3 = Callstack_ReadLine(mapFile,mapOverlapped);
     } while (bVar3);
   }
   Com_PrintError(0x10,"%s.map parse error - %s\n");
 LAB_140bfce85:
-  uVar1 = param_4 + 0x1000 + param_3;
+  uVar1 = baseSize + 0x1000 + baseAddress;
   if ((s_resolvingCallstack != (Callstack *)0x0) &&
      (uVar10 = 0, pCVar9 = s_resolvingCallstack, s_resolvingCallstack->count != 0)) {
     do {
       uVar14 = pCVar9->entries[uVar10].address;
-      if ((param_3 <= uVar14) && (uVar14 < uVar1)) {
-        Core_strcpy_truncate(pCVar9->entries[uVar10].moduleName,0x100,param_5);
+      if ((baseAddress <= uVar14) && (uVar14 < uVar1)) {
+        Core_strcpy_truncate(pCVar9->entries[uVar10].moduleName,0x100,mapName);
         pCVar9 = s_resolvingCallstack;
       }
       uVar10 = uVar10 + 1;
     } while (uVar10 < pCVar9->count);
   }
-  bVar3 = Callstack_ReadLine(param_1,param_2);
+  bVar3 = Callstack_ReadLine(mapFile,mapOverlapped);
   if (bVar3) {
     do {
       if (s_lineBuffer[0] != '\0') {
@@ -280,7 +281,7 @@ LAB_140bfce85:
         }
         iVar4 = sscanf(s_lineBuffer,"Function\t: %s [0x%I64x][0x%x:0x%x], len = %x, %[^\n]");
         if (iVar4 == 6) {
-          uVar14 = local_58 + param_3;
+          uVar14 = local_58 + baseAddress;
           if (s_symbolFileCallback != (_func___cdecl_void_ulong64_char_ptr *)0x0) {
             pcVar6 = strchr(function,0x28);
             if (pcVar6 != (char *)0x0) {
@@ -299,7 +300,7 @@ LAB_140bfce85:
             do {
               pCVar11 = pCVar9->entries + uVar12;
               uVar2 = pCVar11->address;
-              if (((param_3 <= uVar2) && ((uVar2 < uVar1 && (uVar14 <= uVar2)))) &&
+              if (((baseAddress <= uVar2) && ((uVar2 < uVar1 && (uVar14 <= uVar2)))) &&
                  ((pCVar11->bestFunction[0] == '\0' || (pCVar11->bestFunctionAddress < uVar14)))) {
                 pCVar11->bestFunctionAddress = uVar14;
                 pcVar6 = strchr(function,0x28);
@@ -327,7 +328,7 @@ LAB_140bfce85:
           }
         }
       }
-      bVar3 = Callstack_ReadLine(param_1,param_2);
+      bVar3 = Callstack_ReadLine(mapFile,mapOverlapped);
     } while (bVar3);
   }
   return false;
@@ -340,7 +341,7 @@ LAB_140bfce85:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Callstack_InitializeModuleAddressesCallback(HINSTANCE__ *param_1,_MODULEINFO *param_2)
+void __cdecl Callstack_InitializeModuleAddressesCallback(HINSTANCE__ *module,_MODULEINFO *r_info)
 
 {
   void *pvVar1;
@@ -361,9 +362,9 @@ void __cdecl Callstack_InitializeModuleAddressesCallback(HINSTANCE__ *param_1,_M
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_158;
-  local_128 = param_2->lpBaseOfDll;
-  uStack_120 = param_2->SizeOfImage;
-  bVar8 = Sys_ModuleInfo_GetFilename(param_1,temp,0x104);
+  local_128 = r_info->lpBaseOfDll;
+  uStack_120 = r_info->SizeOfImage;
+  bVar8 = Sys_ModuleInfo_GetFilename(module,temp,0x104);
   if (!bVar8) {
     Com_PrintError(0,"Sys_ModuleInfo_GetFilename %p failed\n");
   }
@@ -430,61 +431,61 @@ void __cdecl Callstack_ResolveSymbolsInternal(void)
 
 {
   uint uVar1;
-  ulong64 uVar2;
-  int iVar3;
-  longlong lVar4;
-  bool bVar5;
-  void *hObject;
-  longlong lVar6;
-  ulong *puVar7;
-  int iVar8;
+  ulong64 baseAddress;
+  int iVar2;
+  longlong lVar3;
+  bool bVar4;
+  void *mapFile;
+  longlong lVar5;
+  ulong *puVar6;
+  int iVar7;
   _OVERLAPPED local_48;
   
   memset(s_moduleAddresses,0,0x11000);
-  iVar8 = 0;
+  iVar7 = 0;
   s_moduleAddressCount = 0;
-  bVar5 = Sys_ModuleInfo_EnumModules(Callstack_InitializeModuleAddressesCallback);
-  if (!bVar5) {
+  bVar4 = Sys_ModuleInfo_EnumModules(Callstack_InitializeModuleAddressesCallback);
+  if (!bVar4) {
     Com_PrintError(0,"Sys_ModuleInfo_EnumModules failed\n");
   }
   if (0 < s_moduleAddressCount) {
-    puVar7 = &s_moduleAddresses[0].size;
+    puVar6 = &s_moduleAddresses[0].size;
     do {
-      uVar2 = ((AddressRange *)(puVar7 + -2))->base;
-      if (uVar2 != 0) {
-        uVar1 = *puVar7;
-        Core_strcpy(mapFileName,0x800,s_moduleAddresses[iVar8].name);
-        lVar6 = -1;
+      baseAddress = ((AddressRange *)(puVar6 + -2))->base;
+      if (baseAddress != 0) {
+        uVar1 = *puVar6;
+        Core_strcpy(mapFileName,0x800,s_moduleAddresses[iVar7].name);
+        lVar5 = -1;
         do {
-          lVar4 = lVar6 + 1;
-          lVar6 = lVar6 + 1;
-        } while (mapFileName[lVar4] != '\0');
-        iVar3 = (int)lVar6;
-        mapFileName[iVar3 - 3] = 'm';
-        mapFileName[iVar3 - 2] = 'a';
-        mapFileName[iVar3 - 1] = 'p';
-        hObject = CreateFileW(mapFileName,0x80000000,1,(_SECURITY_ATTRIBUTES *)0x0,3,0x68000000,
+          lVar3 = lVar5 + 1;
+          lVar5 = lVar5 + 1;
+        } while (mapFileName[lVar3] != '\0');
+        iVar2 = (int)lVar5;
+        mapFileName[iVar2 - 3] = 'm';
+        mapFileName[iVar2 - 2] = 'a';
+        mapFileName[iVar2 - 1] = 'p';
+        mapFile = CreateFileW(mapFileName,0x80000000,1,(_SECURITY_ATTRIBUTES *)0x0,3,0x68000000,
                               (void *)0x0);
         local_48.Internal = 0;
         local_48.InternalHigh = 0;
         local_48.field2_0x10.Pointer = (void *)0x0;
         local_48.hEvent = (void *)0x0;
-        if (hObject != (void *)0xffffffffffffffff) {
+        if (mapFile != (void *)0xffffffffffffffff) {
           Core_strcpy(mapName,0x800,mapFileName);
-          if (0x7ff < iVar3 - 4U) {
+          if (0x7ff < iVar2 - 4U) {
                     /* WARNING: Subroutine does not return */
             __report_rangecheckfailure();
           }
           s_lineBufferStartPos = 0;
-          mapName[iVar3 - 4U] = '\0';
+          mapName[iVar2 - 4U] = '\0';
           s_lineBufferEndPos = 0;
-          Callstack_ParsePdbMapFile(hObject,&local_48,uVar2,(ulonglong)uVar1,mapName);
-          CloseHandle(hObject);
+          Callstack_ParsePdbMapFile(mapFile,&local_48,baseAddress,(ulonglong)uVar1,mapName);
+          CloseHandle(mapFile);
         }
       }
-      iVar8 = iVar8 + 1;
-      puVar7 = puVar7 + 0x44;
-    } while (iVar8 < s_moduleAddressCount);
+      iVar7 = iVar7 + 1;
+      puVar6 = puVar6 + 0x44;
+    } while (iVar7 < s_moduleAddressCount);
   }
   return;
 }
@@ -496,12 +497,12 @@ void __cdecl Callstack_ResolveSymbolsInternal(void)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Callstack_ResolveSymbols(Callstack *param_1)
+void __cdecl Callstack_ResolveSymbols(Callstack *callstack)
 
 {
   Sys_EnterCriticalSection(CRITSECT_CALLSTACK_SYMBOLS);
   s_symbolFileCallback = (_func___cdecl_void_ulong64_char_ptr *)0x0;
-  s_resolvingCallstack = param_1;
+  s_resolvingCallstack = callstack;
   Callstack_ResolveSymbolsInternal();
   Sys_LeaveCriticalSection(CRITSECT_CALLSTACK_SYMBOLS);
   return;
@@ -514,12 +515,12 @@ void __cdecl Callstack_ResolveSymbols(Callstack *param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Callstack_ForEachSymbol(_func___cdecl_void_ulong64_char_ptr *param_1)
+void __cdecl Callstack_ForEachSymbol(_func___cdecl_void_ulong64_char_ptr *callback)
 
 {
   Sys_EnterCriticalSection(CRITSECT_CALLSTACK_SYMBOLS);
   s_resolvingCallstack = (Callstack *)0x0;
-  s_symbolFileCallback = param_1;
+  s_symbolFileCallback = callback;
   Callstack_ResolveSymbolsInternal();
   Sys_LeaveCriticalSection(CRITSECT_CALLSTACK_SYMBOLS);
   return;

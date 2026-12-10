@@ -8,17 +8,17 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Glass_WriteActivePiece(FxGlassSystem *param_1,MemoryFile *param_2,uint param_3)
+void __cdecl Glass_WriteActivePiece(FxGlassSystem *glassSys,MemoryFile *memFile,uint pieceIndex)
 
 {
-  FxGlassPieceDynamics *pFVar1;
-  FxGlassPieceState *pFVar2;
-  bool bVar3;
-  uint uVar4;
-  hknpBodyId hVar5;
+  FxGlassPieceDynamics *p;
+  FxGlassPieceState *pFVar1;
+  bool bVar2;
+  uint uVar3;
+  hknpBodyId hVar4;
   undefined4 extraout_var;
-  int iVar6;
-  float fVar7;
+  int iVar5;
+  float fVar6;
   undefined1 auStackY_108 [32];
   undefined1 local_c8 [8];
   uint local_c0 [2];
@@ -35,19 +35,18 @@ void __cdecl Glass_WriteActivePiece(FxGlassSystem *param_1,MemoryFile *param_2,u
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_108;
-  pFVar2 = param_1->pieceStates;
-  pFVar1 = param_1->pieceDynamics + param_3;
-  MemFile_WriteData(param_2,0x20,param_1->piecePlaces + param_3);
-  MemFile_WriteData(param_2,0x20,pFVar2 + param_3);
-  MemFile_WriteData(param_2,0x28,pFVar1);
-  if (pFVar1->physicsInstance != 0xffffffff) {
-    uVar4 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,pFVar1->physicsInstance)
-    ;
-    local_c0[0] = uVar4;
-    MemFile_WriteData(param_2,4,local_c0);
-    iVar6 = 0;
-    if (0 < (int)uVar4) {
-      fVar7 = 32.0;
+  pFVar1 = glassSys->pieceStates;
+  p = glassSys->pieceDynamics + pieceIndex;
+  MemFile_WriteData(memFile,0x20,glassSys->piecePlaces + pieceIndex);
+  MemFile_WriteData(memFile,0x20,pFVar1 + pieceIndex);
+  MemFile_WriteData(memFile,0x28,p);
+  if (p->physicsInstance != 0xffffffff) {
+    uVar3 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,p->physicsInstance);
+    local_c0[0] = uVar3;
+    MemFile_WriteData(memFile,4,local_c0);
+    iVar5 = 0;
+    if (0 < (int)uVar3) {
+      fVar6 = 32.0;
       do {
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -56,7 +55,7 @@ void __cdecl Glass_WriteActivePiece(FxGlassSystem *param_1,MemoryFile *param_2,u
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (pFVar1->physicsInstance == 0xffffffff) {
+        if (p->physicsInstance == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -72,16 +71,16 @@ void __cdecl Glass_WriteActivePiece(FxGlassSystem *param_1,MemoryFile *param_2,u
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_c0,3,pFVar1->physicsInstance);
-        hVar5.m_serialAndIndex = *(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex);
-        if ((hVar5.m_serialAndIndex & 0xffffff) == 0xffffff) {
+        hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_c0,3,p->physicsInstance);
+        hVar4.m_serialAndIndex = *(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex);
+        if ((hVar4.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_archive.cpp"
                              ,0x36,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s")
           ;
         }
         Physics_GetRigidBodyTransform
-                  (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,hVar5.m_serialAndIndex,&local_78,&local_68
+                  (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,hVar4.m_serialAndIndex,&local_78,&local_68
                   );
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -90,7 +89,7 @@ void __cdecl Glass_WriteActivePiece(FxGlassSystem *param_1,MemoryFile *param_2,u
                              "%s\n\tPhysics: Trying to Get Rigid Body LinAngVel when system is not initialized"
                             );
         }
-        if ((hVar5.m_serialAndIndex & 0xffffff) == 0xffffff) {
+        if ((hVar4.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x139,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
@@ -98,24 +97,24 @@ void __cdecl Glass_WriteActivePiece(FxGlassSystem *param_1,MemoryFile *param_2,u
                             );
         }
         HavokPhysics_GetRigidBodyLinAngVel
-                  (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,hVar5,(hkVector4f *)&local_98,
+                  (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,hVar4,(hkVector4f *)&local_98,
                    (hkVector4f *)&local_88);
-        local_b4 = fVar7 * local_98.m128_f32[1];
-        local_b8 = fVar7 * local_98.m128_f32[0];
-        local_b0 = fVar7 * local_98.m128_f32[2];
+        local_b4 = fVar6 * local_98.m128_f32[1];
+        local_b8 = fVar6 * local_98.m128_f32[0];
+        local_b0 = fVar6 * local_98.m128_f32[2];
         local_a8 = local_88.m128_f32[0];
         local_a0 = local_88.m128_f32[2];
         local_a4 = local_88.m128_f32[1];
-        bVar3 = Physics_IsRigidBodyActive
-                          (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,hVar5.m_serialAndIndex);
-        MemFile_WriteData(param_2,0xc,&local_78);
-        MemFile_WriteData(param_2,0x10,&local_68);
-        MemFile_WriteData(param_2,0xc,&local_b8);
-        MemFile_WriteData(param_2,0xc,&local_a8);
-        local_c8[0] = bVar3;
-        MemFile_WriteData(param_2,1,local_c8);
-        iVar6 = iVar6 + 1;
-      } while (iVar6 < (int)uVar4);
+        bVar2 = Physics_IsRigidBodyActive
+                          (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,hVar4.m_serialAndIndex);
+        MemFile_WriteData(memFile,0xc,&local_78);
+        MemFile_WriteData(memFile,0x10,&local_68);
+        MemFile_WriteData(memFile,0xc,&local_b8);
+        MemFile_WriteData(memFile,0xc,&local_a8);
+        local_c8[0] = bVar2;
+        MemFile_WriteData(memFile,1,local_c8);
+        iVar5 = iVar5 + 1;
+      } while (iVar5 < (int)uVar3);
     }
   }
   return;
@@ -143,7 +142,7 @@ void __cdecl Glass_WriteActivePiece(FxGlassSystem *param_1,MemoryFile *param_2,u
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_Save(MemoryFile *param_1)
+void __cdecl Glass_Save(MemoryFile *memFile)
 
 {
   uint uVar1;
@@ -160,19 +159,19 @@ void __cdecl Glass_Save(MemoryFile *param_1)
                        0x54,ASSERT_TYPE_ASSERT,"(DB_AssetCount( ASSET_TYPE_FXWORLD ) == 1)","%s");
   }
   local_res10[0]._0_1_ = 0x67;
-  MemFile_WriteData(param_1,1,local_res10);
+  MemFile_WriteData(memFile,1,local_res10);
   local_res10[0] = CONCAT31(local_res10[0]._1_3_,0x67);
-  MemFile_WriteData(param_1,1,local_res10);
+  MemFile_WriteData(memFile,1,local_res10);
   if (fxWorld.glassSys.initPieceCount != 0) {
     Glass_CompactData(&fxWorld.glassSys);
     local_res10[0] = fxWorld.glassSys.geoDataCount;
-    MemFile_WriteData(param_1,4,local_res10);
+    MemFile_WriteData(memFile,4,local_res10);
     if (fxWorld.glassSys.geoDataCount != 0) {
-      MemFile_WriteData(param_1,(ulonglong)fxWorld.glassSys.geoDataCount << 2,
+      MemFile_WriteData(memFile,(ulonglong)fxWorld.glassSys.geoDataCount << 2,
                         fxWorld.glassSys.geoData);
     }
     local_res10[0] = fxWorld.glassSys.activePieceCount;
-    MemFile_WriteData(param_1,4,local_res10);
+    MemFile_WriteData(memFile,4,local_res10);
     uVar1 = fxWorld.glassSys.pieceWordCount;
     uVar3 = 0;
     if (fxWorld.glassSys.pieceWordCount != 0) {
@@ -189,7 +188,7 @@ void __cdecl Glass_Save(MemoryFile *param_1)
                                  "count doesn\'t index 32\n\t%i not in [0, %i)");
             }
             uVar4 = uVar4 & ~(0x80000000U >> ((byte)uVar2 & 0x1f));
-            Glass_WriteActivePiece(&fxWorld.glassSys,param_1,uVar3 << 5 | uVar2);
+            Glass_WriteActivePiece(&fxWorld.glassSys,memFile,uVar3 << 5 | uVar2);
           } while (uVar4 != 0);
         }
         uVar3 = uVar3 + 1;
@@ -244,7 +243,7 @@ void __cdecl Glass_Save(MemoryFile *param_1)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Glass_Restore(MemoryFile *param_1)
+void __cdecl Glass_Restore(MemoryFile *memFile)
 
 {
   undefined1 *puVar1;
@@ -252,45 +251,45 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
   undefined1 auVar3 [16];
   FxGlassPiecePlace *pFVar4;
   uint uVar5;
-  MemoryFile *pMVar6;
+  MemoryFile *memFile_00;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
+  hknpBodyId hVar8;
   hknpBodyId hVar9;
-  hknpBodyId hVar10;
-  HavokPhysicsWorld *pHVar11;
+  HavokPhysicsWorld *pHVar10;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
-  FxGlassPieceState *pFVar12;
-  longlong lVar13;
-  ulonglong uVar14;
-  byte bVar15;
-  int iVar16;
+  FxGlassPieceState *pFVar11;
+  longlong lVar12;
+  ulonglong uVar13;
+  byte bVar14;
+  int iVar15;
+  float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
   undefined1 extraout_var_01 [60];
   undefined1 extraout_var_02 [60];
   undefined1 extraout_var_03 [60];
-  float fVar21;
+  float fVar20;
+  float fVar22;
   float fVar23;
   float fVar24;
-  float fVar25;
-  undefined1 auVar22 [16];
-  undefined1 auVar26 [16];
+  undefined1 auVar21 [16];
+  undefined1 auVar25 [16];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar27 [64];
+  undefined1 auVar26 [64];
+  float fVar27;
   float fVar28;
-  float fVar29;
   undefined1 in_ZMM10 [64];
   undefined1 in_ZMM11 [64];
-  undefined4 uVar30;
+  undefined4 uVar29;
   undefined1 in_ZMM13 [64];
-  undefined1 auVar31 [64];
+  undefined1 auVar30 [64];
   undefined1 in_ZMM14 [64];
-  undefined1 auVar32 [64];
+  undefined1 auVar31 [64];
   undefined1 in_ZMM15 [64];
-  undefined1 auVar33 [64];
+  undefined1 auVar32 [64];
   undefined1 auStackY_1e8 [32];
   byte local_194;
   char local_193 [3];
@@ -344,16 +343,16 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
   local_b8 = in_ZMM14._0_16_;
   auStack_c8 = in_ZMM15._0_16_;
   local_d0 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  local_168 = param_1;
+  local_168 = memFile;
   Sys_ProfBeginNamedEvent(0xffff0000,"Glass_Restore");
-  uVar7 = DB_AssetCount(ASSET_TYPE_FXWORLD);
-  if (uVar7 != 1) {
+  uVar6 = DB_AssetCount(ASSET_TYPE_FXWORLD);
+  if (uVar6 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_archive.cpp",
                        0x78,ASSERT_TYPE_ASSERT,"(DB_AssetCount( ASSET_TYPE_FXWORLD ) == 1)","%s");
   }
-  MemFile_ReadData(param_1,1,local_193);
-  MemFile_ReadData(param_1,1,&local_194);
+  MemFile_ReadData(memFile,1,local_193);
+  MemFile_ReadData(memFile,1,&local_194);
   if ((local_193[0] != 'g') || (local_194 != 0x67)) {
     Com_PrintError(0xe,
                    "Glass_Restore() expected 0x%x and 0x%x to guarantee beginning of glass section, but found 0x%x and 0x%x instead.\n"
@@ -389,66 +388,66 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
     *(undefined8 *)((longlong)&pFVar2->vel + 4) = 0xcfcfcfcfcfcfcfcf;
     *(undefined8 *)&pFVar2->avel = 0xcfcfcfcfcfcfcfcf;
     *(undefined8 *)((longlong)&pFVar2->avel + 8) = 0xcfcfcfcfcfcfcfcf;
-    pFVar12 = fxWorld.glassSys.pieceStates;
+    pFVar11 = fxWorld.glassSys.pieceStates;
     (fxWorld.glassSys.pieceStates)->texCoordOrigin = (vec2_t)0xcfcfcfcfcfcfcfcf;
-    pFVar12->supportMask = 0xcfcfcfcf;
-    pFVar12->geoDataStart = 0xcfcfcfcf;
-    pFVar12->initIndex = 0xcfcf;
-    pFVar12->defIndex = 0xcf;
-    pFVar12->pad[0] = 0xcf;
-    pFVar12->vertCount = 0xcf;
-    pFVar12->holeDataCount = 0xcf;
-    pFVar12->crackDataCount = 0xcf;
-    pFVar12->fanDataCount = 0xcf;
-    pFVar12->flags = 0xcfcf;
+    pFVar11->supportMask = 0xcfcfcfcf;
+    pFVar11->geoDataStart = 0xcfcfcfcf;
+    pFVar11->initIndex = 0xcfcf;
+    pFVar11->defIndex = 0xcf;
+    pFVar11->pad[0] = 0xcf;
+    pFVar11->vertCount = 0xcf;
+    pFVar11->holeDataCount = 0xcf;
+    pFVar11->crackDataCount = 0xcf;
+    pFVar11->fanDataCount = 0xcf;
+    pFVar11->flags = 0xcfcf;
     pFVar4 = fxWorld.glassSys.piecePlaces;
-    *(undefined2 *)&pFVar12->field_0x1a = 0xcfcf;
-    pFVar12->areaX2 = -6.9730053e+09;
+    *(undefined2 *)&pFVar11->field_0x1a = 0xcfcf;
+    pFVar11->areaX2 = -6.9730053e+09;
     *(undefined8 *)fxWorld.glassSys.piecePlaces = 0xcfcfcfcfcfcfcfcf;
     *(undefined8 *)((longlong)&(pFVar4->_s_0).frame.quat + 8) = 0xcfcfcfcfcfcfcfcf;
     *(undefined8 *)&(pFVar4->_s_0).frame.origin = 0xcfcfcfcfcfcfcfcf;
     *(undefined8 *)((longlong)&(pFVar4->_s_0).frame.origin + 8) = 0xcfcfcfcfcfcfcfcf;
-    MemFile_ReadData(param_1,4,&local_188);
+    MemFile_ReadData(memFile,4,&local_188);
     fxWorld.glassSys.geoDataCount = local_188;
     if (local_188 != 0) {
-      MemFile_ReadData(param_1,(ulonglong)local_188 << 2,fxWorld.glassSys.geoData);
+      MemFile_ReadData(memFile,(ulonglong)local_188 << 2,fxWorld.glassSys.geoData);
     }
-    bVar15 = 0;
-    MemFile_ReadData(param_1,4,&local_188);
+    bVar14 = 0;
+    MemFile_ReadData(memFile,4,&local_188);
     if (fxWorld.glassSys.pieceLimit < local_188) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_archive.cpp",
                          0x9f,ASSERT_TYPE_ASSERT,"( activeCount ) <= ( glassSys->pieceLimit )",
                          "%s <= %s\n\t%i, %i");
     }
-    uVar7 = 0;
+    uVar6 = 0;
     local_16c = 0;
     if (local_188 != 0) {
       local_160 = 0;
-      fVar29 = 0.03125;
+      fVar28 = 0.03125;
       do {
-        lVar13 = local_160;
-        uVar7 = local_16c;
-        uVar14 = (ulonglong)local_16c;
-        pFVar12 = fxWorld.glassSys.pieceStates + local_160;
+        lVar12 = local_160;
+        uVar6 = local_16c;
+        uVar13 = (ulonglong)local_16c;
+        pFVar11 = fxWorld.glassSys.pieceStates + local_160;
         pFVar2 = fxWorld.glassSys.pieceDynamics + local_160;
-        local_150 = uVar14;
-        MemFile_ReadData(param_1,0x20,fxWorld.glassSys.piecePlaces + local_16c);
-        MemFile_ReadData(param_1,0x20,pFVar12);
-        MemFile_ReadData(param_1,0x28,pFVar2);
-        fxWorld.glassSys.halfThickness[lVar13] =
-             fxWorld.glassGlob.defs[pFVar12->defIndex].halfThickness;
+        local_150 = uVar13;
+        MemFile_ReadData(memFile,0x20,fxWorld.glassSys.piecePlaces + local_16c);
+        MemFile_ReadData(memFile,0x20,pFVar11);
+        MemFile_ReadData(memFile,0x28,pFVar2);
+        fxWorld.glassSys.halfThickness[lVar12] =
+             fxWorld.glassGlob.defs[pFVar11->defIndex].halfThickness;
         if (pFVar2->physicsInstance == 0xffffffff) {
-          Glass_LinkPiece_Static(&fxWorld.glassSys,uVar7);
+          Glass_LinkPiece_Static(&fxWorld.glassSys,uVar6);
         }
         else {
           pFVar2->physicsInstance = 0xffffffff;
           pFVar2->physicsDetailInstance = 0xffffffff;
           pFVar2->pendingCreation = true;
-          Glass_CreatePhysics(&fxWorld.glassSys,uVar7,true,true);
-          MemFile_ReadData(param_1,4,&local_170);
+          Glass_CreatePhysics(&fxWorld.glassSys,uVar6,true,true);
+          MemFile_ReadData(memFile,4,&local_170);
           uVar5 = local_170;
-          uVar8 = pFVar2->physicsInstance;
+          uVar7 = pFVar2->physicsInstance;
           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -456,7 +455,7 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                "%s\n\tPhysics: Trying to Get Number of Rigid Bodies when system is not initialized"
                               );
           }
-          if (uVar8 == 0xffffffff) {
+          if (uVar7 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x49,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -472,29 +471,29 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                "%s\n\tPhysics: Trying to Get Number of Rigid Bodies in client world %i when client worlds have not been set up"
                               );
           }
-          if (uVar8 == 0xffffffff) {
+          if (uVar7 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                ,0x7c,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                                "%s\n\tHavok Physics: Trying to Get Number of Rigid Bodies with invalid index in world %i"
                               );
           }
-          pHVar11 = HavokPhysics_GetConstWorld(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE);
-          if (pHVar11->world == (hknpWorld *)0x0) {
+          pHVar10 = HavokPhysics_GetConstWorld(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE);
+          if (pHVar10->world == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                ,0x80,ASSERT_TYPE_ASSERT,"(havokPhysicsWorld->world)",
                                "%s\n\tHavokPhysics Get rigid Body count %i: world is NULL");
           }
-          uVar8 = HavokPhysicsInstanceManager_GetBodyCount(&pHVar11->instanceManager,uVar8);
-          if (uVar5 != uVar8) {
+          uVar7 = HavokPhysicsInstanceManager_GetBodyCount(&pHVar10->instanceManager,uVar7);
+          if (uVar5 != uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_archive.cpp"
                                ,0xbb,ASSERT_TYPE_ASSERT,
                                "(numBodies == (int)Physics_GetNumRigidBodys( authWorldId, pieceDynamics->physicsInstance ))"
                                ,"%s");
           }
-          uVar8 = pFVar2->physicsDetailInstance;
+          uVar7 = pFVar2->physicsDetailInstance;
           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -502,7 +501,7 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                "%s\n\tPhysics: Trying to Get Number of Rigid Bodies when system is not initialized"
                               );
           }
-          if (uVar8 == 0xffffffff) {
+          if (uVar7 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x49,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -518,31 +517,31 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                "%s\n\tPhysics: Trying to Get Number of Rigid Bodies in client world %i when client worlds have not been set up"
                               );
           }
-          if (uVar8 == 0xffffffff) {
+          if (uVar7 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                ,0x7c,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                                "%s\n\tHavok Physics: Trying to Get Number of Rigid Bodies with invalid index in world %i"
                               );
           }
-          pHVar11 = HavokPhysics_GetConstWorld(PHYSICS_WORLD_ID_CLIENT0_DETAIL);
-          if (pHVar11->world == (hknpWorld *)0x0) {
+          pHVar10 = HavokPhysics_GetConstWorld(PHYSICS_WORLD_ID_CLIENT0_DETAIL);
+          if (pHVar10->world == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                ,0x80,ASSERT_TYPE_ASSERT,"(havokPhysicsWorld->world)",
                                "%s\n\tHavokPhysics Get rigid Body count %i: world is NULL");
           }
-          uVar8 = HavokPhysicsInstanceManager_GetBodyCount(&pHVar11->instanceManager,uVar8);
-          pMVar6 = local_168;
-          if (uVar5 != uVar8) {
+          uVar7 = HavokPhysicsInstanceManager_GetBodyCount(&pHVar10->instanceManager,uVar7);
+          memFile_00 = local_168;
+          if (uVar5 != uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_archive.cpp"
                                ,0xbc,ASSERT_TYPE_ASSERT,
                                "(numBodies == (int)Physics_GetNumRigidBodys( detailWorldId, pieceDynamics->physicsDetailInstance ))"
                                ,"%s");
           }
-          local_194 = bVar15 | 0 < (int)uVar5;
-          iVar16 = 0;
+          local_194 = bVar14 | 0 < (int)uVar5;
+          iVar15 = 0;
           if (0 < (int)uVar5) {
             do {
               if (g_physicsInitialized == false) {
@@ -568,9 +567,9 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                    "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                                   );
               }
-              hVar9 = HavokPhysics_GetRigidBodyID
+              hVar8 = HavokPhysics_GetRigidBodyID
                                 ((Physics_WorldId)local_158,3,pFVar2->physicsInstance);
-              hVar9.m_serialAndIndex = *(uint *)CONCAT44(extraout_var,hVar9.m_serialAndIndex);
+              hVar8.m_serialAndIndex = *(uint *)CONCAT44(extraout_var,hVar8.m_serialAndIndex);
               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -594,44 +593,44 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                    "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                                   );
               }
-              hVar10 = HavokPhysics_GetRigidBodyID
-                                 ((Physics_WorldId)local_154,4,pFVar2->physicsDetailInstance);
-              hVar10.m_serialAndIndex = *(uint *)CONCAT44(extraout_var_00,hVar10.m_serialAndIndex);
-              uVar7 = hVar9.m_serialAndIndex & 0xffffff;
-              if (uVar7 == 0xffffff) {
+              hVar9 = HavokPhysics_GetRigidBodyID
+                                ((Physics_WorldId)local_154,4,pFVar2->physicsDetailInstance);
+              hVar9.m_serialAndIndex = *(uint *)CONCAT44(extraout_var_00,hVar9.m_serialAndIndex);
+              uVar6 = hVar8.m_serialAndIndex & 0xffffff;
+              if (uVar6 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_archive.cpp"
                                    ,0xc3,ASSERT_TYPE_ASSERT,
                                    "(Physics_IsRigidBodyIdValid( authBodyId ))","%s");
               }
-              uVar8 = hVar10.m_serialAndIndex & 0xffffff;
-              if (uVar8 == 0xffffff) {
+              uVar7 = hVar9.m_serialAndIndex & 0xffffff;
+              if (uVar7 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_archive.cpp"
                                    ,0xc4,ASSERT_TYPE_ASSERT,
                                    "(Physics_IsRigidBodyIdValid( detailBodyId ))","%s");
               }
-              fVar17 = MemFile_ReadFloat(pMVar6);
-              fVar18 = MemFile_ReadFloat(pMVar6);
-              fVar19 = MemFile_ReadFloat(pMVar6);
-              auVar31._0_4_ = MemFile_ReadFloat(pMVar6);
-              auVar31._4_60_ = extraout_var_01;
+              fVar16 = MemFile_ReadFloat(memFile_00);
+              fVar17 = MemFile_ReadFloat(memFile_00);
+              fVar18 = MemFile_ReadFloat(memFile_00);
+              auVar30._0_4_ = MemFile_ReadFloat(memFile_00);
+              auVar30._4_60_ = extraout_var_01;
+              auVar30 = ZEXT1664(auVar30._0_16_);
+              auVar31._0_4_ = MemFile_ReadFloat(memFile_00);
+              auVar31._4_60_ = extraout_var_02;
               auVar31 = ZEXT1664(auVar31._0_16_);
-              auVar32._0_4_ = MemFile_ReadFloat(pMVar6);
-              auVar32._4_60_ = extraout_var_02;
+              auVar32._0_4_ = MemFile_ReadFloat(memFile_00);
+              auVar32._4_60_ = extraout_var_03;
               auVar32 = ZEXT1664(auVar32._0_16_);
-              auVar33._0_4_ = MemFile_ReadFloat(pMVar6);
-              auVar33._4_60_ = extraout_var_03;
-              auVar33 = ZEXT1664(auVar33._0_16_);
-              fVar20 = MemFile_ReadFloat(pMVar6);
-              local_17c = fVar20;
-              local_190 = MemFile_ReadFloat(pMVar6);
-              local_178 = MemFile_ReadFloat(pMVar6);
-              local_184 = MemFile_ReadFloat(pMVar6);
-              local_18c = MemFile_ReadFloat(pMVar6);
-              local_174 = MemFile_ReadFloat(pMVar6);
-              local_180 = MemFile_ReadFloat(pMVar6);
-              MemFile_ReadData(pMVar6,1,local_193);
+              fVar19 = MemFile_ReadFloat(memFile_00);
+              local_17c = fVar19;
+              local_190 = MemFile_ReadFloat(memFile_00);
+              local_178 = MemFile_ReadFloat(memFile_00);
+              local_184 = MemFile_ReadFloat(memFile_00);
+              local_18c = MemFile_ReadFloat(memFile_00);
+              local_174 = MemFile_ReadFloat(memFile_00);
+              local_180 = MemFile_ReadFloat(memFile_00);
+              MemFile_ReadData(memFile_00,1,local_193);
               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -639,7 +638,7 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                    "%s\n\tPhysics: Trying to Warp Rigid Body when system is not initialized"
                                   );
               }
-              if (uVar7 == 0xffffff) {
+              if (uVar6 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x1a8,ASSERT_TYPE_ASSERT,
@@ -647,9 +646,9 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                    "%s\n\tPhysics: Trying to Warp Rigid Body with invalid Body in world %i"
                                   );
               }
-              if (((((uint)fVar17 & 0x7f800000) == 0x7f800000) ||
-                  (((uint)fVar18 & 0x7f800000) == 0x7f800000)) ||
-                 (((uint)fVar19 & 0x7f800000) == 0x7f800000)) {
+              if (((((uint)fVar16 & 0x7f800000) == 0x7f800000) ||
+                  (((uint)fVar17 & 0x7f800000) == 0x7f800000)) ||
+                 (((uint)fVar18 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x1a9,ASSERT_TYPE_ASSERT,
@@ -657,10 +656,10 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                    ,"%s\n\tPhysics: Trying to Warp Rigid Body with invalid position"
                                   );
               }
-              if ((((auVar31._0_4_ & 0x7f800000) == 0x7f800000) ||
-                  ((auVar32._0_4_ & 0x7f800000) == 0x7f800000)) ||
-                 (((auVar33._0_4_ & 0x7f800000) == 0x7f800000 ||
-                  (((uint)fVar20 & 0x7f800000) == 0x7f800000)))) {
+              if ((((auVar30._0_4_ & 0x7f800000) == 0x7f800000) ||
+                  ((auVar31._0_4_ & 0x7f800000) == 0x7f800000)) ||
+                 (((auVar32._0_4_ & 0x7f800000) == 0x7f800000 ||
+                  (((uint)fVar19 & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x1aa,ASSERT_TYPE_ASSERT,
@@ -669,34 +668,34 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                    "%s\n\tPhysics: Trying to Warp Rigid Body with invalid orientation"
                                   );
               }
-              fVar20 = fVar17 * fVar29;
-              fVar28 = fVar18 * fVar29;
-              fVar29 = fVar19 * fVar29;
+              fVar19 = fVar16 * fVar28;
+              fVar27 = fVar17 * fVar28;
+              fVar28 = fVar18 * fVar28;
               local_138.m128_f32[3] = 0.0;
-              auVar3 = vinsertps_avx(auVar31._0_16_,auVar32._0_16_,0x10);
-              auVar3 = vinsertps_avx(auVar3,auVar33._0_16_,0x20);
-              auVar26 = vinsertps_avx(auVar3,ZEXT416((uint)local_17c),0x30);
-              auVar27 = ZEXT1664(auVar26);
-              auVar3 = vdpps_avx(auVar26,auVar26,0xff);
-              auVar22 = vrsqrtps_avx(auVar3);
-              fVar21 = auVar22._0_4_;
-              fVar23 = auVar22._4_4_;
-              fVar24 = auVar22._8_4_;
-              fVar25 = auVar22._12_4_;
-              auVar22._0_4_ = auVar3._0_4_ * fVar21 * fVar21;
-              auVar22._4_4_ = auVar3._4_4_ * fVar23 * fVar23;
-              auVar22._8_4_ = auVar3._8_4_ * fVar24 * fVar24;
-              auVar22._12_4_ = auVar3._12_4_ * fVar25 * fVar25;
-              auVar3 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar22);
-              fStack_f4 = auVar26._4_4_ * auVar3._4_4_ * fVar23 * (float)0x3f000000;
-              local_f8 = auVar26._0_4_ * auVar3._0_4_ * fVar21 * (float)0x3f000000;
-              fStack_f0 = auVar26._8_4_ * auVar3._8_4_ * fVar24 * (float)0x3f000000;
-              fStack_ec = auVar26._12_4_ * auVar3._12_4_ * fVar25 * (float)0x3f000000;
-              local_138.m128_f32[0] = fVar20;
-              local_138.m128_f32[1] = fVar28;
-              local_138.m128_f32[2] = fVar29;
+              auVar3 = vinsertps_avx(auVar30._0_16_,auVar31._0_16_,0x10);
+              auVar3 = vinsertps_avx(auVar3,auVar32._0_16_,0x20);
+              auVar25 = vinsertps_avx(auVar3,ZEXT416((uint)local_17c),0x30);
+              auVar26 = ZEXT1664(auVar25);
+              auVar3 = vdpps_avx(auVar25,auVar25,0xff);
+              auVar21 = vrsqrtps_avx(auVar3);
+              fVar20 = auVar21._0_4_;
+              fVar22 = auVar21._4_4_;
+              fVar23 = auVar21._8_4_;
+              fVar24 = auVar21._12_4_;
+              auVar21._0_4_ = auVar3._0_4_ * fVar20 * fVar20;
+              auVar21._4_4_ = auVar3._4_4_ * fVar22 * fVar22;
+              auVar21._8_4_ = auVar3._8_4_ * fVar23 * fVar23;
+              auVar21._12_4_ = auVar3._12_4_ * fVar24 * fVar24;
+              auVar3 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar21);
+              fStack_f4 = auVar25._4_4_ * auVar3._4_4_ * fVar22 * (float)0x3f000000;
+              local_f8 = auVar25._0_4_ * auVar3._0_4_ * fVar20 * (float)0x3f000000;
+              fStack_f0 = auVar25._8_4_ * auVar3._8_4_ * fVar23 * (float)0x3f000000;
+              fStack_ec = auVar25._12_4_ * auVar3._12_4_ * fVar24 * (float)0x3f000000;
+              local_138.m128_f32[0] = fVar19;
+              local_138.m128_f32[1] = fVar27;
+              local_138.m128_f32[2] = fVar28;
               HavokPhysics_WarpRigidBodyTo
-                        (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,hVar9,(hkVector4f *)&local_138,
+                        (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,hVar8,(hkVector4f *)&local_138,
                          (hkQuaternionf *)&local_f8,false,false);
               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -705,7 +704,7 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                    "%s\n\tPhysics: Trying to Warp Rigid Body when system is not initialized"
                                   );
               }
-              if (uVar8 == 0xffffff) {
+              if (uVar7 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x1a8,ASSERT_TYPE_ASSERT,
@@ -713,9 +712,9 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                    "%s\n\tPhysics: Trying to Warp Rigid Body with invalid Body in world %i"
                                   );
               }
-              if (((((uint)fVar17 & 0x7f800000) == 0x7f800000) ||
-                  (((uint)fVar18 & 0x7f800000) == 0x7f800000)) ||
-                 (((uint)fVar19 & 0x7f800000) == 0x7f800000)) {
+              if (((((uint)fVar16 & 0x7f800000) == 0x7f800000) ||
+                  (((uint)fVar17 & 0x7f800000) == 0x7f800000)) ||
+                 (((uint)fVar18 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x1a9,ASSERT_TYPE_ASSERT,
@@ -723,9 +722,9 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                    ,"%s\n\tPhysics: Trying to Warp Rigid Body with invalid position"
                                   );
               }
-              if (((((auVar31._0_4_ & 0x7f800000) == 0x7f800000) ||
-                   ((auVar32._0_4_ & 0x7f800000) == 0x7f800000)) ||
-                  ((auVar33._0_4_ & 0x7f800000) == 0x7f800000)) ||
+              if (((((auVar30._0_4_ & 0x7f800000) == 0x7f800000) ||
+                   ((auVar31._0_4_ & 0x7f800000) == 0x7f800000)) ||
+                  ((auVar32._0_4_ & 0x7f800000) == 0x7f800000)) ||
                  (((uint)local_17c & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -735,31 +734,31 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                    "%s\n\tPhysics: Trying to Warp Rigid Body with invalid orientation"
                                   );
               }
-              uVar30 = 0;
+              uVar29 = 0;
               local_128.m128_f32[3] = 0.0;
-              auVar3 = vdpps_avx(auVar27._0_16_,auVar27._0_16_,0xff);
-              auVar26 = vrsqrtps_avx(auVar3);
-              fVar17 = auVar26._0_4_;
-              fVar18 = auVar26._4_4_;
-              fVar19 = auVar26._8_4_;
-              fVar21 = auVar26._12_4_;
-              auVar26._0_4_ = fVar17 * auVar3._0_4_ * fVar17;
-              auVar26._4_4_ = fVar18 * auVar3._4_4_ * fVar18;
-              auVar26._8_4_ = fVar19 * auVar3._8_4_ * fVar19;
-              auVar26._12_4_ = fVar21 * auVar3._12_4_ * fVar21;
-              auVar3 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar26);
-              fStack_e4 = auVar27._4_4_ * auVar3._4_4_ * fVar18 * (float)0x3f000000;
-              local_e8 = auVar27._0_4_ * auVar3._0_4_ * fVar17 * (float)0x3f000000;
-              fStack_e0 = auVar27._8_4_ * auVar3._8_4_ * fVar19 * (float)0x3f000000;
-              fStack_dc = auVar27._12_4_ * auVar3._12_4_ * fVar21 * (float)0x3f000000;
-              local_128.m128_f32[0] = fVar20;
-              local_128.m128_f32[1] = fVar28;
-              local_128.m128_f32[2] = fVar29;
+              auVar3 = vdpps_avx(auVar26._0_16_,auVar26._0_16_,0xff);
+              auVar25 = vrsqrtps_avx(auVar3);
+              fVar16 = auVar25._0_4_;
+              fVar17 = auVar25._4_4_;
+              fVar18 = auVar25._8_4_;
+              fVar20 = auVar25._12_4_;
+              auVar25._0_4_ = fVar16 * auVar3._0_4_ * fVar16;
+              auVar25._4_4_ = fVar17 * auVar3._4_4_ * fVar17;
+              auVar25._8_4_ = fVar18 * auVar3._8_4_ * fVar18;
+              auVar25._12_4_ = fVar20 * auVar3._12_4_ * fVar20;
+              auVar3 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar25);
+              fStack_e4 = auVar26._4_4_ * auVar3._4_4_ * fVar17 * (float)0x3f000000;
+              local_e8 = auVar26._0_4_ * auVar3._0_4_ * fVar16 * (float)0x3f000000;
+              fStack_e0 = auVar26._8_4_ * auVar3._8_4_ * fVar18 * (float)0x3f000000;
+              fStack_dc = auVar26._12_4_ * auVar3._12_4_ * fVar20 * (float)0x3f000000;
+              local_128.m128_f32[0] = fVar19;
+              local_128.m128_f32[1] = fVar27;
+              local_128.m128_f32[2] = fVar28;
               HavokPhysics_WarpRigidBodyTo
-                        (PHYSICS_WORLD_ID_CLIENT0_DETAIL,hVar10,(hkVector4f *)&local_128,
+                        (PHYSICS_WORLD_ID_CLIENT0_DETAIL,hVar9,(hkVector4f *)&local_128,
                          (hkQuaternionf *)&local_e8,false,false);
-              fVar17 = local_18c;
-              fVar29 = local_190;
+              fVar16 = local_18c;
+              fVar28 = local_190;
               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -767,7 +766,7 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                    "%s\n\tPhysics: Trying to Set Rigid Body LinAngVel when system is not initialized"
                                   );
               }
-              if (uVar7 == 0xffffff) {
+              if (uVar6 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x172,ASSERT_TYPE_ASSERT,
@@ -797,65 +796,65 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
                                    "%s\n\tPhysics: Trying to Set Rigid Body LinAngVel in world %i with nan angVel"
                                   );
               }
-              local_108 = fVar29 * 0.03125;
+              local_108 = fVar28 * 0.03125;
               local_104 = local_178 * 0.03125;
               local_100 = local_184 * 0.03125;
-              local_118 = fVar17;
+              local_118 = fVar16;
               local_114 = local_174;
               local_110 = local_180;
-              local_10c = uVar30;
-              local_fc = uVar30;
-              if (uVar7 == 0xffffff) {
+              local_10c = uVar29;
+              local_fc = uVar29;
+              if (uVar6 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                    ,0x1e6,ASSERT_TYPE_ASSERT,"(bodyId.isValid())",
                                    "%s\n\tHavok Physics: Trying to Set Rigid Body LinAngVel with invalid body id for world %i"
                                   );
               }
-              pHVar11 = HavokPhysics_GetMutableWorld(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE);
-              if (pHVar11->world == (hknpWorld *)0x0) {
+              pHVar10 = HavokPhysics_GetMutableWorld(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE);
+              if (pHVar10->world == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                    ,0x1ea,ASSERT_TYPE_ASSERT,"(world)",
                                    "%s\n\tHavokPhysics SetRigidBodyLinAngVel %i: world is NULL");
               }
-              puVar1 = &pHVar11->world->field_0x18;
+              puVar1 = &pHVar10->world->field_0x18;
               (**(code **)(*(longlong *)puVar1 + 0x98))
-                        (puVar1,hVar9.m_serialAndIndex,&local_108,&local_118);
+                        (puVar1,hVar8.m_serialAndIndex,&local_108,&local_118);
               if (local_193[0] != '\0') {
-                Physics_ActivateBody(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,hVar9.m_serialAndIndex);
+                Physics_ActivateBody(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,hVar8.m_serialAndIndex);
               }
-              iVar16 = iVar16 + 1;
-              fVar29 = 0.03125;
-              uVar14 = local_150;
-              uVar7 = local_16c;
-            } while (iVar16 < (int)local_170);
+              iVar15 = iVar15 + 1;
+              fVar28 = 0.03125;
+              uVar13 = local_150;
+              uVar6 = local_16c;
+            } while (iVar15 < (int)local_170);
           }
-          Glass_LinkPiece_Dynamic(&fxWorld.glassSys,uVar7);
-          lVar13 = local_160;
-          param_1 = local_168;
-          bVar15 = local_194;
+          Glass_LinkPiece_Dynamic(&fxWorld.glassSys,uVar6);
+          lVar12 = local_160;
+          memFile = local_168;
+          bVar14 = local_194;
         }
-        fxWorld.glassSys.isInUse[uVar14 >> 5] =
-             fxWorld.glassSys.isInUse[uVar14 >> 5] | 0x80000000U >> ((byte)uVar7 & 0x1f);
-        uVar7 = uVar7 + 1;
-        local_160 = lVar13 + 1;
-        local_16c = uVar7;
-      } while (uVar7 < local_188);
-      if (bVar15 != 0) {
+        fxWorld.glassSys.isInUse[uVar13 >> 5] =
+             fxWorld.glassSys.isInUse[uVar13 >> 5] | 0x80000000U >> ((byte)uVar6 & 0x1f);
+        uVar6 = uVar6 + 1;
+        local_160 = lVar12 + 1;
+        local_16c = uVar6;
+      } while (uVar6 < local_188);
+      if (bVar14 != 0) {
         Physics_UpdateBroadphase(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,true);
         Physics_UpdateBroadphase(PHYSICS_WORLD_ID_CLIENT0_DETAIL,true);
       }
     }
-    uVar8 = uVar7;
-    if (uVar7 < fxWorld.glassSys.pieceLimit - 1) {
+    uVar7 = uVar6;
+    if (uVar6 < fxWorld.glassSys.pieceLimit - 1) {
       do {
-        uVar7 = uVar8 + 1;
-        fxWorld.glassSys.piecePlaces[uVar8].nextFree = uVar7;
-        uVar8 = uVar7;
-      } while (uVar7 < fxWorld.glassSys.pieceLimit - 1);
+        uVar6 = uVar7 + 1;
+        fxWorld.glassSys.piecePlaces[uVar7].nextFree = uVar6;
+        uVar7 = uVar6;
+      } while (uVar6 < fxWorld.glassSys.pieceLimit - 1);
     }
-    fxWorld.glassSys.piecePlaces[uVar7].nextFree = 0xffff;
+    fxWorld.glassSys.piecePlaces[uVar6].nextFree = 0xffff;
     fxWorld.glassSys.activePieceCount = local_188;
     fxWorld.glassSys.firstFreePiece = local_188;
   }
@@ -885,7 +884,7 @@ void __cdecl Glass_Restore(MemoryFile *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_Archive(MemoryFile *param_1)
+void __cdecl Glass_Archive(MemoryFile *memFile)
 
 {
   bool bVar1;
@@ -896,27 +895,27 @@ void __cdecl Glass_Archive(MemoryFile *param_1)
   longlong lVar6;
   uint local_res10 [2];
   
-  bVar1 = MemFile_IsWriting(param_1);
+  bVar1 = MemFile_IsWriting(memFile);
   if (!bVar1) {
-    Glass_Restore(param_1);
+    Glass_Restore(memFile);
     return;
   }
   uVar2 = DB_AssetCount(ASSET_TYPE_FXWORLD);
   if (uVar2 == 1) {
     local_res10[0]._0_1_ = 0x67;
-    MemFile_WriteData(param_1,1,local_res10);
+    MemFile_WriteData(memFile,1,local_res10);
     local_res10[0] = CONCAT31(local_res10[0]._1_3_,0x67);
-    MemFile_WriteData(param_1,1,local_res10);
+    MemFile_WriteData(memFile,1,local_res10);
     if (fxWorld.glassSys.initPieceCount != 0) {
       Glass_CompactData(&fxWorld.glassSys);
       local_res10[0] = fxWorld.glassSys.geoDataCount;
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       if (fxWorld.glassSys.geoDataCount != 0) {
-        MemFile_WriteData(param_1,(ulonglong)fxWorld.glassSys.geoDataCount << 2,
+        MemFile_WriteData(memFile,(ulonglong)fxWorld.glassSys.geoDataCount << 2,
                           fxWorld.glassSys.geoData);
       }
       local_res10[0] = fxWorld.glassSys.activePieceCount;
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       uVar2 = fxWorld.glassSys.pieceWordCount;
       uVar4 = 0;
       if (fxWorld.glassSys.pieceWordCount != 0) {
@@ -933,7 +932,7 @@ void __cdecl Glass_Archive(MemoryFile *param_1)
                                    "count doesn\'t index 32\n\t%i not in [0, %i)");
               }
               uVar5 = uVar5 & ~(0x80000000U >> ((byte)uVar3 & 0x1f));
-              Glass_WriteActivePiece(&fxWorld.glassSys,param_1,uVar4 << 5 | uVar3);
+              Glass_WriteActivePiece(&fxWorld.glassSys,memFile,uVar4 << 5 | uVar3);
             } while (uVar5 != 0);
           }
           uVar4 = uVar4 + 1;

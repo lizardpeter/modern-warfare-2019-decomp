@@ -45,7 +45,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-char * __cdecl G_SaveFieldMP_ReadField(saveField_t *param_1,uchar *param_2,SaveGame *param_3)
+char * __cdecl G_SaveFieldMP_ReadField(saveField_t *field,uchar *base,SaveGame *save)
 
 {
   uchar *puVar1;
@@ -53,20 +53,20 @@ char * __cdecl G_SaveFieldMP_ReadField(saveField_t *param_1,uchar *param_2,SaveG
   longlong lVar3;
   char *pcVar4;
   
-  if (param_3 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_savefield_mp.cpp",0x33,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  lVar3 = param_1->ofs;
-  if (param_1->type != 0x11) {
-    pcVar4 = G_SaveField_ReadFieldCommon(param_1,param_2,param_3,G_SaveFieldMP_ReadStruct);
+  lVar3 = field->ofs;
+  if (field->type != 0x11) {
+    pcVar4 = G_SaveField_ReadFieldCommon(field,base,save,G_SaveFieldMP_ReadStruct);
     return pcVar4;
   }
-  iVar2 = *(int *)(param_2 + lVar3);
+  iVar2 = *(int *)(base + lVar3);
   if ((iVar2 <= level.maxagents) && (-1 < iVar2)) {
     if (iVar2 == 0) {
-      puVar1 = param_2 + lVar3;
+      puVar1 = base + lVar3;
       puVar1[0] = '\0';
       puVar1[1] = '\0';
       puVar1[2] = '\0';
@@ -77,7 +77,7 @@ char * __cdecl G_SaveFieldMP_ReadField(saveField_t *param_1,uchar *param_2,SaveG
       puVar1[7] = '\0';
       return (char *)0x0;
     }
-    *(gagent_s **)(param_2 + lVar3) = level.agents + (iVar2 + -1);
+    *(gagent_s **)(base + lVar3) = level.agents + (iVar2 + -1);
     return (char *)0x0;
   }
   pcVar4 = va("agent out of range (%i)");
@@ -117,55 +117,55 @@ char * __cdecl G_SaveFieldMP_ReadField(saveField_t *param_1,uchar *param_2,SaveG
 
 void __cdecl
 G_SaveFieldMP_WriteStruct
-          (saveField_t *param_1,uchar *param_2,uchar *param_3,int param_4,MemoryFile *param_5)
+          (saveField_t *fields,uchar *original,uchar *dest,int destSize,MemoryFile *memFile)
 
 {
   uint uVar1;
   longlong lVar2;
   ulong64 uVar3;
   longlong lVar4;
-  saveField_t *psVar5;
+  saveField_t *field;
   
-  if (param_1 == (saveField_t *)0x0) {
+  if (fields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_savefield_mp.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"( fields )","%s");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (original == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_savefield_mp.cpp",99,
                        ASSERT_TYPE_ASSERT,"( original )","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (dest == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_savefield_mp.cpp",100,
                        ASSERT_TYPE_ASSERT,"( dest )","%s");
   }
-  if (param_5 != (MemoryFile *)0x0) {
-    uVar1 = param_1->type;
-    psVar5 = param_1;
+  if (memFile != (MemoryFile *)0x0) {
+    uVar1 = fields->type;
+    field = fields;
     do {
       if (uVar1 == 0) {
-        uVar3 = MemFile_GetUsedSize(param_5);
+        uVar3 = MemFile_GetUsedSize(memFile);
         ProfMem_Begin("writestruct struct",uVar3);
-        MemFile_WriteData(param_5,(longlong)param_4,param_3);
-        uVar3 = MemFile_GetUsedSize(param_5);
+        MemFile_WriteData(memFile,(longlong)destSize,dest);
+        uVar3 = MemFile_GetUsedSize(memFile);
         ProfMem_End(uVar3);
-        uVar1 = param_1->type;
+        uVar1 = fields->type;
         while (uVar1 != 0) {
-          G_SaveField_WriteFieldCommon(param_1,param_2,param_5,G_SaveFieldMP_WriteStruct);
-          uVar1 = param_1[1].type;
-          param_1 = param_1 + 1;
+          G_SaveField_WriteFieldCommon(fields,original,memFile,G_SaveFieldMP_WriteStruct);
+          uVar1 = fields[1].type;
+          fields = fields + 1;
         }
         return;
       }
-      lVar2 = psVar5->ofs;
+      lVar2 = field->ofs;
       if (uVar1 == 0x11) {
-        if (*(longlong *)(param_3 + lVar2) == 0) {
+        if (*(longlong *)(dest + lVar2) == 0) {
           lVar4 = 0;
         }
         else {
-          lVar4 = *(longlong *)(param_3 + lVar2) - (longlong)level.agents;
+          lVar4 = *(longlong *)(dest + lVar2) - (longlong)level.agents;
           lVar4 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816(lVar4),8) + lVar4;
           lVar4 = ((lVar4 >> 0xf) + 1) - (lVar4 >> 0x3f);
         }
@@ -177,13 +177,13 @@ G_SaveFieldMP_WriteStruct
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        *(int *)(param_3 + lVar2) = (int)lVar4;
+        *(int *)(dest + lVar2) = (int)lVar4;
       }
       else {
-        G_SaveField_WriteFixupFieldCommon(psVar5,param_3,param_2);
+        G_SaveField_WriteFixupFieldCommon(field,dest,original);
       }
-      uVar1 = psVar5[1].type;
-      psVar5 = psVar5 + 1;
+      uVar1 = field[1].type;
+      field = field + 1;
     } while( true );
   }
                     /* WARNING: Subroutine does not return */
@@ -194,8 +194,7 @@ G_SaveFieldMP_WriteStruct
 
 // 140D8A7E0  G_SaveFieldMP_ReadStruct  (game_mp/g_savefield_mp.cpp:118)
 
-void __cdecl
-G_SaveFieldMP_ReadStruct(saveField_t *param_1,uchar *param_2,int param_3,SaveGame *param_4)
+void __cdecl G_SaveFieldMP_ReadStruct(saveField_t *fields,uchar *dest,int tempsize,SaveGame *save)
 
 {
   uchar *puVar1;
@@ -203,39 +202,39 @@ G_SaveFieldMP_ReadStruct(saveField_t *param_1,uchar *param_2,int param_3,SaveGam
   saveField_t *psVar3;
   char *pcVar4;
   
-  if (param_1 == (saveField_t *)0x0) {
+  if (fields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_savefield_mp.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"( fields )","%s");
   }
-  if (param_2 != (uchar *)0x0) {
-    if (param_4 != (SaveGame *)0x0) {
-      SaveMemory_LoadRead(param_2,param_3,param_4);
-      uVar2 = param_1->type;
+  if (dest != (uchar *)0x0) {
+    if (save != (SaveGame *)0x0) {
+      SaveMemory_LoadRead(dest,tempsize,save);
+      uVar2 = fields->type;
       while (uVar2 != 0) {
-        pcVar4 = G_SaveFieldMP_ReadField(param_1,param_2,param_4);
+        pcVar4 = G_SaveFieldMP_ReadField(fields,dest,save);
         if (pcVar4 != (char *)0x0) {
           CrashReport_TriggerNow();
-          uVar2 = param_1->type;
+          uVar2 = fields->type;
           while (uVar2 != 0) {
             if (uVar2 == 0x11) {
-              puVar1 = param_2 + param_1->ofs;
+              puVar1 = dest + fields->ofs;
               puVar1[0] = '\0';
               puVar1[1] = '\0';
               puVar1[2] = '\0';
               puVar1[3] = '\0';
             }
             else {
-              G_SaveField_ClearFieldCommon(param_1,param_2);
+              G_SaveField_ClearFieldCommon(fields,dest);
             }
-            psVar3 = param_1 + 1;
-            param_1 = param_1 + 1;
+            psVar3 = fields + 1;
+            fields = fields + 1;
             uVar2 = psVar3->type;
           }
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e4abb8);
         }
-        uVar2 = param_1[1].type;
-        param_1 = param_1 + 1;
+        uVar2 = fields[1].type;
+        fields = fields + 1;
       }
       return;
     }

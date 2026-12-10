@@ -2,7 +2,7 @@
 
 // 1438BEFF0  intersect  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraintersect.cpp:80)
 
-bool __cdecl Umbra::intersect(Vector4 *param_1,Triangle *param_2)
+bool __cdecl Umbra::intersect(Vector4 *pleq,Triangle *tri)
 
 {
   float fVar1;
@@ -11,15 +11,15 @@ bool __cdecl Umbra::intersect(Vector4 *param_1,Triangle *param_2)
   float fVar4;
   float fVar5;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[0];
-  fVar3 = param_1->v[3];
-  fVar4 = param_1->v[2];
-  fVar5 = fVar1 * (param_2->a).v[1] + fVar2 * (param_2->a).v[0] + fVar4 * (param_2->a).v[2] + fVar3;
-  if (((~((uint)(fVar1 * (param_2->b).v[1] + fVar2 * (param_2->b).v[0] + fVar4 * (param_2->b).v[2] +
-                fVar3) >> 0x1f) ^ ~((uint)fVar5 >> 0x1f)) & 1) == 0) {
-    if (((~((uint)(fVar1 * (param_2->c).v[1] + fVar2 * (param_2->c).v[0] + fVar4 * (param_2->c).v[2]
-                  + fVar3) >> 0x1f) ^ ~((uint)fVar5 >> 0x1f)) & 1) == 0) {
+  fVar1 = pleq->v[1];
+  fVar2 = pleq->v[0];
+  fVar3 = pleq->v[3];
+  fVar4 = pleq->v[2];
+  fVar5 = fVar1 * (tri->a).v[1] + fVar2 * (tri->a).v[0] + fVar4 * (tri->a).v[2] + fVar3;
+  if (((~((uint)(fVar1 * (tri->b).v[1] + fVar2 * (tri->b).v[0] + fVar4 * (tri->b).v[2] + fVar3) >>
+         0x1f) ^ ~((uint)fVar5 >> 0x1f)) & 1) == 0) {
+    if (((~((uint)(fVar1 * (tri->c).v[1] + fVar2 * (tri->c).v[0] + fVar4 * (tri->c).v[2] + fVar3) >>
+           0x1f) ^ ~((uint)fVar5 >> 0x1f)) & 1) == 0) {
       return false;
     }
   }
@@ -29,7 +29,7 @@ bool __cdecl Umbra::intersect(Vector4 *param_1,Triangle *param_2)
 
 // 1438BF110  intersect  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraintersect.cpp:98)
 
-bool __cdecl Umbra::intersect(Vector4 *param_1,AABB *param_2)
+bool __cdecl Umbra::intersect(Vector4 *plane,AABB *box)
 
 {
   ulonglong uVar1;
@@ -42,24 +42,23 @@ bool __cdecl Umbra::intersect(Vector4 *param_1,AABB *param_2)
   float local_30;
   
   uVar1 = 0;
-  local_38 = param_1->v[0];
-  local_34 = param_1->v[1];
-  local_30 = param_1->v[2];
+  local_38 = plane->v[0];
+  local_34 = plane->v[1];
+  local_30 = plane->v[2];
   afStack_64[3] = 0.0;
   afStack_64[4] = 0.0;
   afStack_64[5] = 0.0;
   afStack_64[7] = 0.0;
   local_44 = 0;
   local_40 = 0.0;
-  pVVar2 = &param_2->m_max;
+  pVVar2 = &box->m_max;
   do {
     if (2 < uVar1) {
       _wassert(L"i>=0 && i < 3",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                0xe5);
     }
-    if ((*(uint *)(((longlong)&local_44 - (longlong)param_2) + (longlong)pVVar2) & 0x80000000) == 0)
-    {
+    if ((*(uint *)(((longlong)&local_44 - (longlong)box) + (longlong)pVVar2) & 0x80000000) == 0) {
       if (2 < uVar1) {
         _wassert(L"i>=0 && i < 3",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
@@ -70,7 +69,7 @@ bool __cdecl Umbra::intersect(Vector4 *param_1,AABB *param_2)
                    ,0xe6);
         }
       }
-      *(float *)((longlong)pVVar2 + (longlong)afStack_64 + -(longlong)param_2) =
+      *(float *)((longlong)pVVar2 + (longlong)afStack_64 + -(longlong)box) =
            (((AABB *)(pVVar2 + -1))->m_min).v[0];
       if (2 < uVar1) {
         _wassert(L"i>=0 && i < 3",
@@ -82,8 +81,7 @@ bool __cdecl Umbra::intersect(Vector4 *param_1,AABB *param_2)
                    ,0xe6);
         }
       }
-      *(float *)((longlong)afStack_64 + -(longlong)param_2 + 0x10 + (longlong)pVVar2) = pVVar2->v[0]
-      ;
+      *(float *)((longlong)afStack_64 + -(longlong)box + 0x10 + (longlong)pVVar2) = pVVar2->v[0];
     }
     else {
       if (2 < uVar1) {
@@ -96,7 +94,7 @@ bool __cdecl Umbra::intersect(Vector4 *param_1,AABB *param_2)
                    ,0xe6);
         }
       }
-      *(float *)((longlong)afStack_64 + -(longlong)param_2 + 0x10 + (longlong)pVVar2) =
+      *(float *)((longlong)afStack_64 + -(longlong)box + 0x10 + (longlong)pVVar2) =
            (((AABB *)(pVVar2 + -1))->m_min).v[0];
       if (2 < uVar1) {
         _wassert(L"i>=0 && i < 3",
@@ -108,29 +106,27 @@ bool __cdecl Umbra::intersect(Vector4 *param_1,AABB *param_2)
                    ,0xe6);
         }
       }
-      *(float *)((longlong)pVVar2 + (longlong)afStack_64 + -(longlong)param_2) = pVVar2->v[0];
+      *(float *)((longlong)pVVar2 + (longlong)afStack_64 + -(longlong)box) = pVVar2->v[0];
     }
     uVar1 = uVar1 + 1;
     pVVar2 = (Vector3 *)(pVVar2->v + 1);
   } while ((longlong)uVar1 < 3);
-  return (bool)((byte)((byte)((uint)(param_1->v[1] * (float)local_44 + param_1->v[0] * afStack_64[7]
-                                     + param_1->v[2] * local_40 + param_1->v[3]) >> 0x18) ^
-                      (byte)((uint)(param_1->v[1] * afStack_64[4] + param_1->v[0] * afStack_64[3] +
-                                    param_1->v[2] * afStack_64[5] + param_1->v[3]) >> 0x18)) >> 7);
+  return (bool)((byte)((byte)((uint)(plane->v[1] * (float)local_44 + plane->v[0] * afStack_64[7] +
+                                     plane->v[2] * local_40 + plane->v[3]) >> 0x18) ^
+                      (byte)((uint)(plane->v[1] * afStack_64[4] + plane->v[0] * afStack_64[3] +
+                                    plane->v[2] * afStack_64[5] + plane->v[3]) >> 0x18)) >> 7);
 }
 
 
 // 1438BE1F0  intersect  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraintersect.cpp:112)
 
-bool __cdecl Umbra::intersect(AABB *param_1,AABB *param_2)
+bool __cdecl Umbra::intersect(AABB *a,AABB *b)
 
 {
-  if (((((param_1->m_min).v[0] <= (param_2->m_max).v[0]) &&
-       ((param_1->m_min).v[1] <= (param_2->m_max).v[1])) &&
-      ((param_1->m_min).v[2] <= (param_2->m_max).v[2])) &&
-     ((((param_2->m_min).v[0] <= (param_1->m_max).v[0] &&
-       ((param_2->m_min).v[1] <= (param_1->m_max).v[1])) &&
-      ((param_2->m_min).v[2] <= (param_1->m_max).v[2])))) {
+  if (((((a->m_min).v[0] <= (b->m_max).v[0]) && ((a->m_min).v[1] <= (b->m_max).v[1])) &&
+      ((a->m_min).v[2] <= (b->m_max).v[2])) &&
+     ((((b->m_min).v[0] <= (a->m_max).v[0] && ((b->m_min).v[1] <= (a->m_max).v[1])) &&
+      ((b->m_min).v[2] <= (a->m_max).v[2])))) {
     return true;
   }
   return false;
@@ -139,7 +135,7 @@ bool __cdecl Umbra::intersect(AABB *param_1,AABB *param_2)
 
 // 1438BED90  intersect  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraintersect.cpp:122)
 
-bool __cdecl Umbra::intersect(AABB *param_1,Sphere *param_2)
+bool __cdecl Umbra::intersect(AABB *box,Sphere *sphere)
 
 {
   bool bVar1;
@@ -152,18 +148,18 @@ bool __cdecl Umbra::intersect(AABB *param_1,Sphere *param_2)
   float local_68 [4];
   float local_58 [20];
   
-  fVar5 = (param_2->center).v[0];
-  fVar6 = (param_2->center).v[1];
-  fVar4 = (param_2->center).v[2];
+  fVar5 = (sphere->center).v[0];
+  fVar6 = (sphere->center).v[1];
+  fVar4 = (sphere->center).v[2];
   uVar2 = 0;
-  local_68[0] = fVar5 - (param_1->m_min).v[0];
-  local_68[1] = fVar6 - (param_1->m_min).v[1];
+  local_68[0] = fVar5 - (box->m_min).v[0];
+  local_68[1] = fVar6 - (box->m_min).v[1];
   lVar3 = 0;
-  local_68[2] = fVar4 - (param_1->m_min).v[2];
-  local_58[0] = fVar5 - (param_1->m_max).v[0];
+  local_68[2] = fVar4 - (box->m_min).v[2];
+  local_58[0] = fVar5 - (box->m_max).v[0];
   uVar7 = 0x80000000;
-  local_58[1] = fVar6 - (param_1->m_max).v[1];
-  local_58[2] = fVar4 - (param_1->m_max).v[2];
+  local_58[1] = fVar6 - (box->m_max).v[1];
+  local_58[2] = fVar4 - (box->m_max).v[2];
   fVar6 = 0.0;
   fVar5 = 0.0;
   do {
@@ -186,7 +182,7 @@ bool __cdecl Umbra::intersect(AABB *param_1,Sphere *param_2)
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                    ,0xe6);
         }
-        if (fVar4 <= param_2->radius) goto LAB_1438beefc;
+        if (fVar4 <= sphere->radius) goto LAB_1438beefc;
         goto LAB_1438bee77;
       }
     }
@@ -196,7 +192,7 @@ bool __cdecl Umbra::intersect(AABB *param_1,Sphere *param_2)
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                  0xe6);
       }
-      if (fVar4 < (float)((uint)param_2->radius ^ uVar7)) goto LAB_1438bee77;
+      if (fVar4 < (float)((uint)sphere->radius ^ uVar7)) goto LAB_1438bee77;
 LAB_1438beefc:
       if (2 < uVar2) {
         _wassert(L"i>=0 && i < 3",
@@ -213,7 +209,7 @@ LAB_1438beefc:
     uVar2 = uVar2 + 1;
     lVar3 = lVar3 + 4;
     if (2 < (int)uVar2) {
-      if (param_2->radius * param_2->radius < fVar5) {
+      if (sphere->radius * sphere->radius < fVar5) {
 LAB_1438bee77:
         bVar1 = false;
       }
@@ -228,7 +224,7 @@ LAB_1438bee77:
 
 // 1438BE250  intersect  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraintersect.cpp:154)
 
-bool __cdecl Umbra::intersect(AABB *param_1,LineSegment *param_2)
+bool __cdecl Umbra::intersect(AABB *box,LineSegment *line)
 
 {
   float fVar1;
@@ -245,18 +241,18 @@ bool __cdecl Umbra::intersect(AABB *param_1,LineSegment *param_2)
   float fVar12;
   float fVar13;
   
-  fVar1 = (param_1->m_max).v[0];
-  fVar2 = (param_1->m_min).v[1];
-  fVar3 = (param_1->m_min).v[2];
-  fVar4 = ((param_2->b).v[0] - (param_2->a).v[0]) * 0.5;
-  fVar5 = ((param_2->b).v[1] - (param_2->a).v[1]) * 0.5;
-  fVar6 = ((param_2->b).v[2] - (param_2->a).v[2]) * 0.5;
-  fVar7 = (fVar1 - (param_1->m_min).v[0]) * 0.5;
-  fVar8 = ((param_1->m_max).v[2] - fVar3) * 0.5;
-  fVar9 = ((param_1->m_max).v[1] - fVar2) * 0.5;
-  fVar1 = (fVar4 + (param_2->a).v[0]) - (fVar1 + (param_1->m_min).v[0]) * 0.5;
-  fVar2 = (fVar5 + (param_2->a).v[1]) - (fVar2 + (param_1->m_max).v[1]) * 0.5;
-  fVar3 = (fVar6 + (param_2->a).v[2]) - (fVar3 + (param_1->m_max).v[2]) * 0.5;
+  fVar1 = (box->m_max).v[0];
+  fVar2 = (box->m_min).v[1];
+  fVar3 = (box->m_min).v[2];
+  fVar4 = ((line->b).v[0] - (line->a).v[0]) * 0.5;
+  fVar5 = ((line->b).v[1] - (line->a).v[1]) * 0.5;
+  fVar6 = ((line->b).v[2] - (line->a).v[2]) * 0.5;
+  fVar7 = (fVar1 - (box->m_min).v[0]) * 0.5;
+  fVar8 = ((box->m_max).v[2] - fVar3) * 0.5;
+  fVar9 = ((box->m_max).v[1] - fVar2) * 0.5;
+  fVar1 = (fVar4 + (line->a).v[0]) - (fVar1 + (box->m_min).v[0]) * 0.5;
+  fVar2 = (fVar5 + (line->a).v[1]) - (fVar2 + (box->m_max).v[1]) * 0.5;
+  fVar3 = (fVar6 + (line->a).v[2]) - (fVar3 + (box->m_max).v[2]) * 0.5;
   fVar13 = ABS(fVar4);
   fVar11 = ABS(fVar5);
   fVar12 = ABS(fVar6);
@@ -276,7 +272,7 @@ bool __cdecl Umbra::intersect(AABB *param_1,LineSegment *param_2)
 
 // 1438BE4E0  intersect  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraintersect.cpp:201)
 
-bool __cdecl Umbra::intersect(AABB *param_1,Quad *param_2)
+bool __cdecl Umbra::intersect(AABB *box,Quad *quad)
 
 {
   float fVar1;
@@ -297,24 +293,24 @@ bool __cdecl Umbra::intersect(AABB *param_1,Quad *param_2)
   float local_108;
   LineSegment local_100 [8];
   
-  fVar1 = (param_1->m_min).v[2];
-  fVar2 = (param_2->a).v[0];
-  pVVar11 = &param_1->m_max;
-  fVar3 = (param_2->a).v[1];
-  local_100[0].a.v._0_8_ = *(undefined8 *)(param_2->a).v;
-  local_100[0].a.v[2] = (param_2->a).v[2];
+  fVar1 = (box->m_min).v[2];
+  fVar2 = (quad->a).v[0];
+  pVVar11 = &box->m_max;
+  fVar3 = (quad->a).v[1];
+  local_100[0].a.v._0_8_ = *(undefined8 *)(quad->a).v;
+  local_100[0].a.v[2] = (quad->a).v[2];
   afStack_12c[1] = pVVar11->v[0];
-  afStack_12c[2] = (param_1->m_max).v[1];
-  fVar4 = (param_1->m_max).v[2];
-  fVar5 = (param_1->m_min).v[0];
-  fVar6 = (param_1->m_min).v[1];
+  afStack_12c[2] = (box->m_max).v[1];
+  fVar4 = (box->m_max).v[2];
+  fVar5 = (box->m_min).v[0];
+  fVar6 = (box->m_min).v[1];
   uVar8 = (int)(local_100[0].a.v[2] - fVar1) >> 0x1f & 0x20U | (int)(fVar3 - fVar6) >> 0x1f & 0x10U
           | (int)(fVar2 - fVar5) >> 0x1f & 8U | (int)(fVar4 - local_100[0].a.v[2]) >> 0x1f & 4U |
           (int)(afStack_12c[2] - fVar3) >> 0x1f & 2U | (int)(afStack_12c[1] - fVar2) >> 0x1f & 1U;
   if (uVar8 != 0) {
-    local_100[0].b.v[0] = (param_2->b).v[0];
-    local_100[0].b.v[1] = (param_2->b).v[1];
-    local_100[0].b.v[2] = (param_2->b).v[2];
+    local_100[0].b.v[0] = (quad->b).v[0];
+    local_100[0].b.v[1] = (quad->b).v[1];
+    local_100[0].b.v[2] = (quad->b).v[2];
     uVar12 = (int)(local_100[0].b.v[2] - fVar1) >> 0x1f & 0x20U |
              (int)(local_100[0].b.v[1] - fVar6) >> 0x1f & 0x10U |
              (int)(local_100[0].b.v[0] - fVar5) >> 0x1f & 8U |
@@ -322,17 +318,17 @@ bool __cdecl Umbra::intersect(AABB *param_1,Quad *param_2)
              (int)(afStack_12c[2] - local_100[0].b.v[1]) >> 0x1f & 2U |
              (int)(afStack_12c[1] - local_100[0].b.v[0]) >> 0x1f & 1U;
     if ((uVar12 != 0) &&
-       (fVar1 = (param_2->c).v[0], fVar2 = (param_2->c).v[1], fVar3 = (param_2->c).v[2],
-       uVar13 = (int)(fVar3 - (param_1->m_min).v[2]) >> 0x1f & 0x20U |
+       (fVar1 = (quad->c).v[0], fVar2 = (quad->c).v[1], fVar3 = (quad->c).v[2],
+       uVar13 = (int)(fVar3 - (box->m_min).v[2]) >> 0x1f & 0x20U |
                 (int)(fVar2 - fVar6) >> 0x1f & 0x10U | (int)(fVar1 - fVar5) >> 0x1f & 8U |
                 (int)(fVar4 - fVar3) >> 0x1f & 4U | (int)(afStack_12c[2] - fVar2) >> 0x1f & 2U |
                 (int)(afStack_12c[1] - fVar1) >> 0x1f & 1U, uVar13 != 0)) {
-      fVar1 = (param_2->d).v[0];
-      fVar2 = (param_2->d).v[1];
-      fVar3 = (param_2->d).v[2];
+      fVar1 = (quad->d).v[0];
+      fVar2 = (quad->d).v[1];
+      fVar3 = (quad->d).v[2];
       afStack_12c[1] = afStack_12c[1] - fVar1;
       afStack_12c[2] = afStack_12c[2] - fVar2;
-      uVar9 = (int)(fVar3 - (param_1->m_min).v[2]) >> 0x1f & 0x20U |
+      uVar9 = (int)(fVar3 - (box->m_min).v[2]) >> 0x1f & 0x20U |
               (int)(fVar2 - fVar6) >> 0x1f & 0x10U | (int)(fVar1 - fVar5) >> 0x1f & 8U |
               (int)(fVar4 - fVar3) >> 0x1f & 4U | (int)afStack_12c[2] >> 0x1f & 2U |
               (int)afStack_12c[1] >> 0x1f & 1U;
@@ -340,33 +336,33 @@ bool __cdecl Umbra::intersect(AABB *param_1,Quad *param_2)
         if ((uVar8 & uVar9 & uVar13 & uVar12) != 0) {
           return false;
         }
-        bVar7 = intersect(param_1,local_100);
+        bVar7 = intersect(box,local_100);
         if (!bVar7) {
-          local_100[0].a.v._0_8_ = *(undefined8 *)(param_2->b).v;
-          local_100[0]._8_8_ = *(undefined8 *)((param_2->b).v + 2);
-          local_100[0].b.v[2] = (param_2->c).v[2];
-          local_100[0].b.v[1] = (param_2->c).v[1];
-          bVar7 = intersect(param_1,local_100);
+          local_100[0].a.v._0_8_ = *(undefined8 *)(quad->b).v;
+          local_100[0]._8_8_ = *(undefined8 *)((quad->b).v + 2);
+          local_100[0].b.v[2] = (quad->c).v[2];
+          local_100[0].b.v[1] = (quad->c).v[1];
+          bVar7 = intersect(box,local_100);
           if (!bVar7) {
-            local_100[0].a.v._0_8_ = *(undefined8 *)(param_2->c).v;
-            local_100[0]._8_8_ = *(undefined8 *)((param_2->c).v + 2);
-            local_100[0].b.v[2] = (param_2->d).v[2];
-            local_100[0].b.v[1] = (param_2->d).v[1];
-            bVar7 = intersect(param_1,local_100);
+            local_100[0].a.v._0_8_ = *(undefined8 *)(quad->c).v;
+            local_100[0]._8_8_ = *(undefined8 *)((quad->c).v + 2);
+            local_100[0].b.v[2] = (quad->d).v[2];
+            local_100[0].b.v[1] = (quad->d).v[1];
+            bVar7 = intersect(box,local_100);
             if (!bVar7) {
-              local_100[0].a.v._0_8_ = *(undefined8 *)(param_2->d).v;
-              local_100[0].a.v[2] = (param_2->d).v[2];
-              local_100[0].b.v[0] = (param_2->a).v[0];
-              local_100[0].b.v[1] = (param_2->a).v[1];
-              local_100[0].b.v[2] = (param_2->a).v[2];
-              bVar7 = intersect(param_1,local_100);
+              local_100[0].a.v._0_8_ = *(undefined8 *)(quad->d).v;
+              local_100[0].a.v[2] = (quad->d).v[2];
+              local_100[0].b.v[0] = (quad->a).v[0];
+              local_100[0].b.v[1] = (quad->a).v[1];
+              local_100[0].b.v[2] = (quad->a).v[2];
+              bVar7 = intersect(box,local_100);
               if (!bVar7) {
-                fVar1 = (param_2->c).v[0] - (param_2->a).v[0];
-                fVar2 = (param_2->c).v[1] - (param_2->a).v[1];
-                fVar3 = (param_2->c).v[2] - (param_2->a).v[2];
-                fVar4 = (param_2->b).v[0] - (param_2->a).v[0];
-                fVar5 = (param_2->b).v[1] - (param_2->a).v[1];
-                fVar6 = (param_2->b).v[2] - (param_2->a).v[2];
+                fVar1 = (quad->c).v[0] - (quad->a).v[0];
+                fVar2 = (quad->c).v[1] - (quad->a).v[1];
+                fVar3 = (quad->c).v[2] - (quad->a).v[2];
+                fVar4 = (quad->b).v[0] - (quad->a).v[0];
+                fVar5 = (quad->b).v[1] - (quad->a).v[1];
+                fVar6 = (quad->b).v[2] - (quad->a).v[2];
                 uVar10 = 0;
                 local_100[0].a.v[1] = fVar6 * fVar1 - fVar4 * fVar3;
                 local_100[0].a.v[0] = fVar5 * fVar3 - fVar6 * fVar2;
@@ -383,7 +379,7 @@ bool __cdecl Umbra::intersect(AABB *param_1,Quad *param_2)
                              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                              ,0xe5);
                   }
-                  if ((*(uint *)((longlong)pVVar11 + ((longlong)&local_10c - (longlong)param_1)) &
+                  if ((*(uint *)((longlong)pVVar11 + ((longlong)&local_10c - (longlong)box)) &
                       0x80000000) == 0) {
                     if ((2 < uVar10) &&
                        (_wassert(L"i>=0 && i < 3",
@@ -393,7 +389,7 @@ bool __cdecl Umbra::intersect(AABB *param_1,Quad *param_2)
                                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                                ,0xe6);
                     }
-                    *(float *)((longlong)afStack_12c + -(longlong)param_1 + (longlong)pVVar11) =
+                    *(float *)((longlong)afStack_12c + -(longlong)box + (longlong)pVVar11) =
                          (((AABB *)(pVVar11 + -1))->m_min).v[0];
                     if ((2 < uVar10) &&
                        (_wassert(L"i>=0 && i < 3",
@@ -403,8 +399,8 @@ bool __cdecl Umbra::intersect(AABB *param_1,Quad *param_2)
                                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                                ,0xe6);
                     }
-                    *(float *)((longlong)afStack_12c + -(longlong)param_1 + 0x10 + (longlong)pVVar11
-                              ) = pVVar11->v[0];
+                    *(float *)((longlong)afStack_12c + -(longlong)box + 0x10 + (longlong)pVVar11) =
+                         pVVar11->v[0];
                   }
                   else {
                     if ((2 < uVar10) &&
@@ -415,8 +411,8 @@ bool __cdecl Umbra::intersect(AABB *param_1,Quad *param_2)
                                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                                ,0xe6);
                     }
-                    *(float *)((longlong)afStack_12c + -(longlong)param_1 + 0x10 + (longlong)pVVar11
-                              ) = (((AABB *)(pVVar11 + -1))->m_min).v[0];
+                    *(float *)((longlong)afStack_12c + -(longlong)box + 0x10 + (longlong)pVVar11) =
+                         (((AABB *)(pVVar11 + -1))->m_min).v[0];
                     if ((2 < uVar10) &&
                        (_wassert(L"i>=0 && i < 3",
                                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
@@ -425,7 +421,7 @@ bool __cdecl Umbra::intersect(AABB *param_1,Quad *param_2)
                                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                                ,0xe6);
                     }
-                    *(float *)((longlong)afStack_12c + -(longlong)param_1 + (longlong)pVVar11) =
+                    *(float *)((longlong)afStack_12c + -(longlong)box + (longlong)pVVar11) =
                          pVVar11->v[0];
                   }
                   uVar10 = uVar10 + 1;
@@ -437,7 +433,7 @@ bool __cdecl Umbra::intersect(AABB *param_1,Quad *param_2)
                 local_100[0].a.v[2] = afStack_12c[5];
                 local_100[0].b.v[1] = (float)local_10c;
                 local_100[0].b.v[2] = local_108;
-                bVar7 = intersect(local_100,param_2);
+                bVar7 = intersect(local_100,quad);
                 return bVar7;
               }
             }
@@ -452,7 +448,7 @@ bool __cdecl Umbra::intersect(AABB *param_1,Quad *param_2)
 
 // 1438BDA40  intersect  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraintersect.cpp:249)
 
-bool __cdecl Umbra::intersect(Sphere *param_1,Triangle *param_2)
+bool __cdecl Umbra::intersect(Sphere *sphere,Triangle *triangle)
 
 {
   float fVar1;
@@ -481,19 +477,19 @@ bool __cdecl Umbra::intersect(Sphere *param_1,Triangle *param_2)
   float fVar24;
   float fVar25;
   
-  fVar1 = (param_1->center).v[0];
-  fVar2 = (param_1->center).v[2];
-  fVar3 = (param_1->center).v[1];
-  fVar8 = (param_2->a).v[0] - fVar1;
-  fVar9 = (param_2->a).v[2] - fVar2;
-  fVar10 = (param_2->b).v[0] - fVar1;
-  fVar11 = (param_2->b).v[2] - fVar2;
-  fVar1 = (param_2->c).v[0] - fVar1;
-  fVar2 = (param_2->c).v[2] - fVar2;
-  fVar12 = (param_2->a).v[1] - fVar3;
-  fVar13 = (param_2->b).v[1] - fVar3;
-  fVar3 = (param_2->c).v[1] - fVar3;
-  fVar7 = param_1->radius * param_1->radius;
+  fVar1 = (sphere->center).v[0];
+  fVar2 = (sphere->center).v[2];
+  fVar3 = (sphere->center).v[1];
+  fVar8 = (triangle->a).v[0] - fVar1;
+  fVar9 = (triangle->a).v[2] - fVar2;
+  fVar10 = (triangle->b).v[0] - fVar1;
+  fVar11 = (triangle->b).v[2] - fVar2;
+  fVar1 = (triangle->c).v[0] - fVar1;
+  fVar2 = (triangle->c).v[2] - fVar2;
+  fVar12 = (triangle->a).v[1] - fVar3;
+  fVar13 = (triangle->b).v[1] - fVar3;
+  fVar3 = (triangle->c).v[1] - fVar3;
+  fVar7 = sphere->radius * sphere->radius;
   fVar14 = fVar11 - fVar9;
   fVar15 = fVar10 - fVar8;
   fVar16 = fVar13 - fVar12;
@@ -551,7 +547,7 @@ bool __cdecl Umbra::intersect(Sphere *param_1,Triangle *param_2)
 
 // 1438BD490  intersect  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraintersect.cpp:320)
 
-bool __cdecl Umbra::intersect(LineSegment *param_1,Quad *param_2)
+bool __cdecl Umbra::intersect(LineSegment *line,Quad *quad)
 
 {
   float fVar1;
@@ -580,86 +576,85 @@ bool __cdecl Umbra::intersect(LineSegment *param_1,Quad *param_2)
   float fVar24;
   byte bVar25;
   
-  fVar1 = (param_1->a).v[1];
-  fVar2 = (param_1->a).v[2];
-  fVar3 = (param_2->a).v[1];
-  fVar11 = (param_2->c).v[1] - fVar1;
-  fVar4 = (param_2->a).v[2];
-  fVar5 = (param_2->b).v[1];
+  fVar1 = (line->a).v[1];
+  fVar2 = (line->a).v[2];
+  fVar3 = (quad->a).v[1];
+  fVar11 = (quad->c).v[1] - fVar1;
+  fVar4 = (quad->a).v[2];
+  fVar5 = (quad->b).v[1];
   fVar12 = fVar5 - fVar1;
-  fVar6 = (param_2->b).v[2];
+  fVar6 = (quad->b).v[2];
   fVar13 = fVar6 - fVar2;
   fVar14 = fVar4 - fVar2;
   fVar1 = fVar3 - fVar1;
-  fVar2 = (param_2->c).v[2] - fVar2;
-  fVar7 = (param_1->b).v[1];
-  fVar8 = (param_1->b).v[2];
+  fVar2 = (quad->c).v[2] - fVar2;
+  fVar7 = (line->b).v[1];
+  fVar8 = (line->b).v[2];
   fVar3 = fVar3 - fVar7;
   fVar5 = fVar5 - fVar7;
-  fVar7 = (param_2->c).v[1] - fVar7;
+  fVar7 = (quad->c).v[1] - fVar7;
   fVar4 = fVar4 - fVar8;
-  fVar15 = (param_2->c).v[2] - fVar8;
+  fVar15 = (quad->c).v[2] - fVar8;
   fVar6 = fVar6 - fVar8;
-  fVar8 = (param_1->b).v[0];
-  fVar9 = (param_2->c).v[0];
-  fVar10 = (param_1->a).v[0];
-  if (((~((uint)((fVar7 * fVar4 - fVar15 * fVar3) * ((param_2->b).v[0] - fVar8) +
-                 (fVar15 * fVar5 - fVar7 * fVar6) * ((param_2->a).v[0] - fVar8) +
+  fVar8 = (line->b).v[0];
+  fVar9 = (quad->c).v[0];
+  fVar10 = (line->a).v[0];
+  if (((~((uint)((fVar7 * fVar4 - fVar15 * fVar3) * ((quad->b).v[0] - fVar8) +
+                 (fVar15 * fVar5 - fVar7 * fVar6) * ((quad->a).v[0] - fVar8) +
                 (fVar6 * fVar3 - fVar5 * fVar4) * (fVar9 - fVar8)) >> 0x1f) ^
-       ~((uint)((fVar2 * fVar12 - fVar11 * fVar13) * ((param_2->a).v[0] - (param_1->a).v[0]) +
-                (fVar11 * fVar14 - fVar2 * fVar1) * ((param_2->b).v[0] - (param_1->a).v[0]) +
+       ~((uint)((fVar2 * fVar12 - fVar11 * fVar13) * ((quad->a).v[0] - (line->a).v[0]) +
+                (fVar11 * fVar14 - fVar2 * fVar1) * ((quad->b).v[0] - (line->a).v[0]) +
                (fVar13 * fVar1 - fVar12 * fVar14) * (fVar9 - fVar10)) >> 0x1f)) & 1) != 0) {
-    fVar1 = (param_2->b).v[1];
-    fVar2 = (param_2->b).v[2];
-    fVar3 = (param_1->a).v[1];
-    fVar4 = (param_1->b).v[1];
-    fVar5 = (param_1->a).v[2];
-    fVar6 = (param_1->b).v[2];
-    fVar14 = (param_2->a).v[1] - fVar1;
+    fVar1 = (quad->b).v[1];
+    fVar2 = (quad->b).v[2];
+    fVar3 = (line->a).v[1];
+    fVar4 = (line->b).v[1];
+    fVar5 = (line->a).v[2];
+    fVar6 = (line->b).v[2];
+    fVar14 = (quad->a).v[1] - fVar1;
     fVar15 = fVar4 - fVar1;
     fVar16 = fVar5 - fVar2;
-    fVar17 = (param_2->a).v[2] - fVar2;
+    fVar17 = (quad->a).v[2] - fVar2;
     fVar2 = fVar6 - fVar2;
-    fVar7 = (param_2->c).v[1];
-    fVar9 = (param_2->c).v[2];
+    fVar7 = (quad->c).v[1];
+    fVar9 = (quad->c).v[2];
     fVar5 = fVar5 - fVar9;
-    fVar11 = (param_2->c).v[0];
-    fVar18 = (param_2->b).v[1] - fVar7;
+    fVar11 = (quad->c).v[0];
+    fVar18 = (quad->b).v[1] - fVar7;
     fVar4 = fVar4 - fVar7;
-    fVar12 = (param_2->d).v[2];
-    fVar19 = (param_2->b).v[2] - fVar9;
+    fVar12 = (quad->d).v[2];
+    fVar19 = (quad->b).v[2] - fVar9;
     fVar6 = fVar6 - fVar9;
-    fVar9 = (param_2->d).v[0];
-    fVar13 = (param_2->d).v[1];
-    fVar20 = (param_1->a).v[2] - fVar12;
-    fVar21 = (param_1->b).v[1] - fVar13;
-    bVar25 = ~(byte)((uint)((fVar14 * fVar16 - fVar17 * (fVar3 - fVar1)) *
-                            (fVar8 - (param_2->b).v[0]) +
-                            (fVar17 * fVar15 - fVar14 * fVar2) * (fVar10 - (param_2->b).v[0]) +
+    fVar9 = (quad->d).v[0];
+    fVar13 = (quad->d).v[1];
+    fVar20 = (line->a).v[2] - fVar12;
+    fVar21 = (line->b).v[1] - fVar13;
+    bVar25 = ~(byte)((uint)((fVar14 * fVar16 - fVar17 * (fVar3 - fVar1)) * (fVar8 - (quad->b).v[0])
+                            + (fVar17 * fVar15 - fVar14 * fVar2) * (fVar10 - (quad->b).v[0]) +
                            (fVar2 * (fVar3 - fVar1) - fVar15 * fVar16) *
-                           ((param_2->a).v[0] - (param_2->b).v[0])) >> 0x1f) & 1;
-    fVar15 = (param_1->b).v[2] - fVar12;
-    fVar16 = (param_2->c).v[1] - fVar13;
-    fVar17 = (param_2->c).v[2] - fVar12;
-    fVar1 = (param_2->a).v[0];
-    fVar2 = (param_2->a).v[1];
-    fVar14 = (param_2->a).v[2];
-    fVar22 = (param_1->a).v[2] - fVar14;
-    fVar23 = (param_1->b).v[1] - fVar2;
-    fVar24 = (param_1->b).v[2] - fVar14;
+                           ((quad->a).v[0] - (quad->b).v[0])) >> 0x1f) & 1;
+    fVar15 = (line->b).v[2] - fVar12;
+    fVar16 = (quad->c).v[1] - fVar13;
+    fVar17 = (quad->c).v[2] - fVar12;
+    fVar1 = (quad->a).v[0];
+    fVar2 = (quad->a).v[1];
+    fVar14 = (quad->a).v[2];
+    fVar22 = (line->a).v[2] - fVar14;
+    fVar23 = (line->b).v[1] - fVar2;
+    fVar24 = (line->b).v[2] - fVar14;
     if (((bVar25 == (~(byte)((uint)((fVar18 * fVar5 - fVar19 * (fVar3 - fVar7)) * (fVar8 - fVar11) +
                                     (fVar19 * fVar4 - fVar18 * fVar6) * (fVar10 - fVar11) +
                                    (fVar6 * (fVar3 - fVar7) - fVar4 * fVar5) *
-                                   ((param_2->b).v[0] - fVar11)) >> 0x1f) & 1)) &&
+                                   ((quad->b).v[0] - fVar11)) >> 0x1f) & 1)) &&
         (bVar25 == (~(byte)((uint)((fVar16 * fVar20 - fVar17 * (fVar3 - fVar13)) *
-                                   ((param_1->b).v[0] - fVar9) +
+                                   ((line->b).v[0] - fVar9) +
                                    (fVar17 * fVar21 - fVar16 * fVar15) * (fVar10 - fVar9) +
                                   (fVar15 * (fVar3 - fVar13) - fVar21 * fVar20) *
-                                  ((param_2->c).v[0] - fVar9)) >> 0x1f) & 1))) &&
+                                  ((quad->c).v[0] - fVar9)) >> 0x1f) & 1))) &&
        (bVar25 == (~(byte)((uint)(((fVar12 - fVar14) * fVar23 - (fVar13 - fVar2) * fVar24) *
                                   (fVar10 - fVar1) +
                                   ((fVar13 - fVar2) * fVar22 - (fVar12 - fVar14) * (fVar3 - fVar2))
-                                  * ((param_1->b).v[0] - fVar1) +
+                                  * ((line->b).v[0] - fVar1) +
                                  (fVar24 * (fVar3 - fVar2) - fVar23 * fVar22) * (fVar9 - fVar1)) >>
                           0x1f) & 1))) {
       return true;

@@ -59,7 +59,7 @@ bdGetPendingFriendsRequest::bdGetPendingFriendsRequest(bdGetPendingFriendsReques
 
 bool __thiscall
 bdRESTURI::formatPath<char_const_*,char_[10],unsigned___int64>
-          (bdRESTURI *this,char *param_1,char **param_2,char (*param_3) [10],ulong64 *param_4)
+          (bdRESTURI *this,char *formatString,char **arg0,char (*arg1) [10],ulong64 *arg2)
 
 {
   bool bVar1;
@@ -69,13 +69,13 @@ bdRESTURI::formatPath<char_const_*,char_[10],unsigned___int64>
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_18[0] = param_1;
+  local_18[0] = formatString;
   appendNextBlock(this,local_18);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,local_18);
-  operator<<(this,*param_3);
+  operator<<(this,*arg1);
   appendNextBlock(this,local_18);
-  operator<<(this,*param_4);
+  operator<<(this,*arg2);
   appendNextBlock(this,local_18);
   operator<<(this,local_res8);
   appendNextBlock(this,local_18);
@@ -98,13 +98,13 @@ bdRESTURI::formatPath<char_const_*,char_[10],unsigned___int64>
 
 bdGetPendingFriendsRequest * __thiscall
 bdGetPendingFriendsRequest::bdGetPendingFriendsRequest
-          (bdGetPendingFriendsRequest *this,char *param_1,Direction param_2,char *param_3)
+          (bdGetPendingFriendsRequest *this,char *context,Direction direction,char *pageToken)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
-  this->m_direction = param_2;
-  bdStructFixedSizeString<1024>::copy(&this->m_pageToken,param_3);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
+  this->m_direction = direction;
+  bdStructFixedSizeString<1024>::copy(&this->m_pageToken,pageToken);
   return this;
 }
 
@@ -126,10 +126,10 @@ bdGetPendingFriendsRequest::~bdGetPendingFriendsRequest(bdGetPendingFriendsReque
 // 143673B90  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdgetpendingfriendsrequest.cpp:36)
 
 void __thiscall
-bdGetPendingFriendsRequest::setContext(bdGetPendingFriendsRequest *this,char *param_1)
+bdGetPendingFriendsRequest::setContext(bdGetPendingFriendsRequest *this,char *context)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   return;
 }
 
@@ -139,8 +139,8 @@ bdGetPendingFriendsRequest::setContext(bdGetPendingFriendsRequest *this,char *pa
 bool __thiscall
 bdRESTURI::
 formatPath<char_const_*,char_[10],unsigned___int64,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg>
-          (bdRESTURI *this,char *param_1,char **param_2,char (*param_3) [10],ulong64 *param_4,
-          bdDummyArg *param_5,bdDummyArg *param_6)
+          (bdRESTURI *this,char *formatString,char **arg0,char (*arg1) [10],ulong64 *arg2,
+          bdDummyArg *arg3,bdDummyArg *arg4)
 
 {
   bool bVar1;
@@ -148,17 +148,17 @@ formatPath<char_const_*,char_[10],unsigned___int64,bdRESTURI::bdDummyArg,bdRESTU
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_res10 = param_1;
+  local_res10 = formatString;
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_3);
+  operator<<(this,*arg1);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_4);
+  operator<<(this,*arg2);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_5);
+  operator<<(this,arg3);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_6);
+  operator<<(this,arg4);
   appendNextBlock(this,&local_res10);
   bVar1 = isOK(this);
   if (!bVar1) {
@@ -176,10 +176,10 @@ formatPath<char_const_*,char_[10],unsigned___int64,bdRESTURI::bdDummyArg,bdRESTU
 // 143673BA0  setDirection  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdgetpendingfriendsrequest.cpp:41)
 
 void __thiscall
-bdGetPendingFriendsRequest::setDirection(bdGetPendingFriendsRequest *this,Direction param_1)
+bdGetPendingFriendsRequest::setDirection(bdGetPendingFriendsRequest *this,Direction direction)
 
 {
-  this->m_direction = param_1;
+  this->m_direction = direction;
   return;
 }
 
@@ -187,10 +187,10 @@ bdGetPendingFriendsRequest::setDirection(bdGetPendingFriendsRequest *this,Direct
 // 143673BB0  setPageToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdgetpendingfriendsrequest.cpp:46)
 
 void __thiscall
-bdGetPendingFriendsRequest::setPageToken(bdGetPendingFriendsRequest *this,char *param_1)
+bdGetPendingFriendsRequest::setPageToken(bdGetPendingFriendsRequest *this,char *pageToken)
 
 {
-  bdStructFixedSizeString<1024>::copy(&this->m_pageToken,param_1);
+  bdStructFixedSizeString<1024>::copy(&this->m_pageToken,pageToken);
   return;
 }
 
@@ -198,13 +198,13 @@ bdGetPendingFriendsRequest::setPageToken(bdGetPendingFriendsRequest *this,char *
 // 1436737C0  directionToString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdgetpendingfriendsrequest.cpp:51)
 
 char * __thiscall
-bdGetPendingFriendsRequest::directionToString(bdGetPendingFriendsRequest *this,Direction param_1)
+bdGetPendingFriendsRequest::directionToString(bdGetPendingFriendsRequest *this,Direction direction)
 
 {
-  if (param_1 == INCOMING) {
+  if (direction == INCOMING) {
     return "INCOMING";
   }
-  if (param_1 != OUTGOING) {
+  if (direction != OUTGOING) {
     return "";
   }
   return "OUTGOING";
@@ -218,7 +218,7 @@ bdGetPendingFriendsRequest::directionToString(bdGetPendingFriendsRequest *this,D
 
 bool __thiscall
 bdGetPendingFriendsRequest::restSerializeRequest
-          (bdGetPendingFriendsRequest *this,bdRESTRequestBuilder *param_1)
+          (bdGetPendingFriendsRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -227,20 +227,20 @@ bdGetPendingFriendsRequest::restSerializeRequest
   bdAuthInfo *pbVar2;
   bdRESTURI *pbVar3;
   undefined1 *puVar4;
-  bdStructFixedSizeString<1024> *_Buf;
-  char *pcVar5;
+  bdStructFixedSizeString<1024> *value;
+  char *value_00;
   bdDummyArg local_res8 [8];
   bdDummyArg local_res18 [8];
   char *local_res20;
   
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"social-service");
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"social-service");
   if (bVar1) {
-    bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_GET);
+    bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_GET);
     if (!bVar1) goto LAB_14367385f;
     bVar1 = bdRESTRequestBuilder::setResourceName
-                      (param_1,"Friends","get_pending_friend_requests_v1");
+                      (builder,"Friends","get_pending_friend_requests_v1");
     if (!bVar1) goto LAB_14367385f;
-    this_00 = bdRESTRequestBuilder::headers(param_1);
+    this_00 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldAccept(this_00,BD_MIME_JSON);
     if (!bVar1) goto LAB_14367385f;
     bVar1 = true;
@@ -249,10 +249,10 @@ bdGetPendingFriendsRequest::restSerializeRequest
 LAB_14367385f:
     bVar1 = false;
   }
-  this_01 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_01 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar2 = bdLobbyService::getAuthInfo(this_01);
   if (bVar1) {
-    pbVar3 = bdRESTRequestBuilder::uri(param_1);
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
     local_res20 = "/{api_version}/friends/{account_type}-{user_id}/pending/";
     pbVar3->m_path[0] = '\0';
     pbVar3->m_pathLength = 0;
@@ -278,26 +278,26 @@ LAB_14367385f:
     }
     bVar1 = bdRESTURI::isOK(pbVar3);
     if (bVar1) {
-      pbVar3 = bdRESTRequestBuilder::uri(param_1);
+      pbVar3 = bdRESTRequestBuilder::uri(builder);
       bVar1 = bdRESTURI::addQueryParam(pbVar3,"context",(this->m_context).m_buffer);
       if (bVar1) {
-        pbVar3 = bdRESTRequestBuilder::uri(param_1);
+        pbVar3 = bdRESTRequestBuilder::uri(builder);
         bVar1 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar2->m_clientID);
         if (bVar1) {
-          pbVar3 = bdRESTRequestBuilder::uri(param_1);
+          pbVar3 = bdRESTRequestBuilder::uri(builder);
           bVar1 = bdRESTURI::addQueryParam(pbVar3,"titleID",pbVar2->m_titleID);
           if (bVar1) {
-            pbVar3 = bdRESTRequestBuilder::uri(param_1);
+            pbVar3 = bdRESTRequestBuilder::uri(builder);
             if (this->m_direction == INCOMING) {
-              pcVar5 = "INCOMING";
+              value_00 = "INCOMING";
             }
             else if (this->m_direction == OUTGOING) {
-              pcVar5 = "OUTGOING";
+              value_00 = "OUTGOING";
             }
             else {
-              pcVar5 = "";
+              value_00 = "";
             }
-            bVar1 = bdRESTURI::addQueryParam(pbVar3,"direction",pcVar5);
+            bVar1 = bdRESTURI::addQueryParam(pbVar3,"direction",value_00);
             if (bVar1) {
               bVar1 = true;
               goto LAB_143673a5a;
@@ -309,14 +309,14 @@ LAB_14367385f:
   }
   bVar1 = false;
 LAB_143673a5a:
-  _Buf = &this->m_pageToken;
-  puVar4 = memchr(_Buf,0,0x400);
-  if ((puVar4 != (undefined1 *)0x0) && ((bdStructFixedSizeString<1024> *)puVar4 == _Buf)) {
+  value = &this->m_pageToken;
+  puVar4 = memchr(value,0,0x400);
+  if ((puVar4 != (undefined1 *)0x0) && ((bdStructFixedSizeString<1024> *)puVar4 == value)) {
     return bVar1;
   }
   if (bVar1 != false) {
-    pbVar3 = bdRESTRequestBuilder::uri(param_1);
-    bVar1 = bdRESTURI::addQueryParam(pbVar3,"page",_Buf->m_buffer);
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
+    bVar1 = bdRESTURI::addQueryParam(pbVar3,"page",value->m_buffer);
     if (bVar1) {
       return true;
     }

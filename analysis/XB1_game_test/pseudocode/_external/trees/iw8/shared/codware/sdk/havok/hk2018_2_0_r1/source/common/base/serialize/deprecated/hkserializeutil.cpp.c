@@ -4,25 +4,28 @@
 
 VersioningOptions __cdecl
 `anonymous_namespace'::convertSerializeUtilToSerializeOptions
-          (hkFlags<hkSerializeUtil::LoadOptionBits,unsigned_int> param_1)
+          (hkFlags<hkSerializeUtil::LoadOptionBits,unsigned_int> serializeUtilOptions)
 
 {
   undefined4 in_register_0000000c;
   byte in_DL;
   
   if ((in_DL & 4) != 0) {
-    *(undefined4 *)CONCAT44(in_register_0000000c,param_1.m_storage) = 1;
+    *(undefined4 *)CONCAT44(in_register_0000000c,serializeUtilOptions.m_storage) = 1;
     return (hkFlags<hkSerialize::Load::VersioningOptionsEnum,unsigned_int>)
-           (hkFlags<hkSerialize::Load::VersioningOptionsEnum,unsigned_int>)param_1.m_storage;
+           (hkFlags<hkSerialize::Load::VersioningOptionsEnum,unsigned_int>)
+           serializeUtilOptions.m_storage;
   }
   if ((in_DL & 1) != 0) {
-    *(undefined4 *)CONCAT44(in_register_0000000c,param_1.m_storage) = 2;
+    *(undefined4 *)CONCAT44(in_register_0000000c,serializeUtilOptions.m_storage) = 2;
     return (hkFlags<hkSerialize::Load::VersioningOptionsEnum,unsigned_int>)
-           (hkFlags<hkSerialize::Load::VersioningOptionsEnum,unsigned_int>)param_1.m_storage;
+           (hkFlags<hkSerialize::Load::VersioningOptionsEnum,unsigned_int>)
+           serializeUtilOptions.m_storage;
   }
-  *(undefined4 *)CONCAT44(in_register_0000000c,param_1.m_storage) = 0;
+  *(undefined4 *)CONCAT44(in_register_0000000c,serializeUtilOptions.m_storage) = 0;
   return (hkFlags<hkSerialize::Load::VersioningOptionsEnum,unsigned_int>)
-         (hkFlags<hkSerialize::Load::VersioningOptionsEnum,unsigned_int>)param_1.m_storage;
+         (hkFlags<hkSerialize::Load::VersioningOptionsEnum,unsigned_int>)
+         serializeUtilOptions.m_storage;
 }
 
 
@@ -33,7 +36,7 @@ VersioningOptions __cdecl
 /* WARNING: Type propagation algorithm not settling */
 
 hkResource * __cdecl
-hkSerializeUtil::load(hkStreamReader *param_1,ErrorDetails *param_2,LoadOptions *param_3)
+hkSerializeUtil::load(hkStreamReader *streamIn,ErrorDetails *errorOut,LoadOptions *options)
 
 {
   VersioningOptions VVar1;
@@ -57,10 +60,10 @@ hkSerializeUtil::load(hkStreamReader *param_1,ErrorDetails *param_2,LoadOptions 
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_198;
-  if (param_1 == (hkStreamReader *)0x0) {
-    if ((param_2 != (ErrorDetails *)0x0) && ((param_2->id).m_storage == 0)) {
-      (param_2->id).m_storage = 1;
-      hkStringPtr::operator=(&param_2->defaultMessage,"Stream is not ok");
+  if (streamIn == (hkStreamReader *)0x0) {
+    if ((errorOut != (ErrorDetails *)0x0) && ((errorOut->id).m_storage == 0)) {
+      (errorOut->id).m_storage = 1;
+      hkStringPtr::operator=(&errorOut->defaultMessage,"Stream is not ok");
     }
     this = (hkReferencedObject *)0x0;
   }
@@ -70,7 +73,7 @@ hkSerializeUtil::load(hkStreamReader *param_1,ErrorDetails *param_2,LoadOptions 
     local_120.m_orig = (Output *)0x0;
     hkLog::Raii::ThreadHookOutput::hook(&local_120,(Output *)local_158);
     local_170 = (ReadBufferImpl *)0x0;
-    pRVar2 = hkIo::Detail::createReaderImpl(param_1);
+    pRVar2 = hkIo::Detail::createReaderImpl(streamIn);
     if (local_170 != (ReadBufferImpl *)0x0) {
       (*(code *)**(undefined8 **)local_170)(local_170,1);
     }
@@ -79,7 +82,7 @@ hkSerializeUtil::load(hkStreamReader *param_1,ErrorDetails *param_2,LoadOptions 
     VVar1 = `anonymous_namespace'::convertSerializeUtilToSerializeOptions
                       ((hkFlags<hkSerializeUtil::LoadOptionBits,unsigned_int>)(uint)local_178);
     pLVar3 = hkSerialize::Load::Load((Load *)(local_108 + 8));
-    pLVar3 = hkSerialize::Load::withTypeReg(pLVar3,param_3->m_typeLookup);
+    pLVar3 = hkSerialize::Load::withTypeReg(pLVar3,options->m_typeLookup);
     pLVar3 = hkSerialize::Load::withValidation(pLVar3,false);
     pLVar3 = hkSerialize::Load::withVersioning
                        (pLVar3,(VersioningOptions)
@@ -95,15 +98,15 @@ hkSerializeUtil::load(hkStreamReader *param_1,ErrorDetails *param_2,LoadOptions 
       (**(code **)*local_170)(local_170,1);
     }
     if (this == (hkReferencedObject *)0x0) {
-      if (param_2 != (ErrorDetails *)0x0) {
+      if (errorOut != (ErrorDetails *)0x0) {
         local_c8.m_string._padding_ = (longlong)&local_c8.m_string.m_storage;
         local_c8.m_string._padding_._4_4_ = 0x80000080;
         local_c8.m_string._padding_._0_4_ = 1;
         local_c8.m_string.m_storage.m_storage.m_storage[0] = '\0';
         hkLog::TextOutput::getText((TextOutput *)local_158,&local_c8);
-        if ((param_2->id).m_storage == 0) {
-          (param_2->id).m_storage = 6;
-          hkStringPtr::operator=(&param_2->defaultMessage,(char *)local_c8.m_string._padding_);
+        if ((errorOut->id).m_storage == 0) {
+          (errorOut->id).m_storage = 6;
+          hkStringPtr::operator=(&errorOut->defaultMessage,(char *)local_c8.m_string._padding_);
         }
         local_c8.m_string._padding_._0_4_ = 0;
         if (-1 < (int)local_c8.m_string._padding_._4_4_) {
@@ -151,7 +154,7 @@ hkSerializeUtil::load(hkStreamReader *param_1,ErrorDetails *param_2,LoadOptions 
 /* WARNING: Type propagation algorithm not settling */
 
 hkObjectResource * __cdecl
-hkSerializeUtil::loadOnHeap(hkStreamReader *param_1,ErrorDetails *param_2,LoadOptions *param_3)
+hkSerializeUtil::loadOnHeap(hkStreamReader *streamIn,ErrorDetails *errorOut,LoadOptions *options)
 
 {
   hkObjectResource *this;
@@ -177,22 +180,22 @@ hkSerializeUtil::loadOnHeap(hkStreamReader *param_1,ErrorDetails *param_2,LoadOp
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_198;
-  if (param_1 == (hkStreamReader *)0x0) {
-    if ((param_2 != (ErrorDetails *)0x0) && ((param_2->id).m_storage == 0)) {
-      (param_2->id).m_storage = 1;
-      hkStringPtr::operator=(&param_2->defaultMessage,"Stream pointer is null");
+  if (streamIn == (hkStreamReader *)0x0) {
+    if ((errorOut != (ErrorDetails *)0x0) && ((errorOut->id).m_storage == 0)) {
+      (errorOut->id).m_storage = 1;
+      hkStringPtr::operator=(&errorOut->defaultMessage,"Stream pointer is null");
       return (hkObjectResource *)0x0;
     }
   }
   else {
-    pcVar2 = (char *)(**(code **)(*(longlong *)param_1 + 0x18))(param_1,local_178);
+    pcVar2 = (char *)(**(code **)(*(longlong *)streamIn + 0x18))(streamIn,local_178);
     if (*pcVar2 != '\0') {
       hkLog::TextOutput::TextOutput((TextOutput *)local_158,Warning);
       local_158._0_8_ = hkLog::Raii::CaptureOutput::vftable;
       local_120.m_orig = (Output *)0x0;
       hkLog::Raii::ThreadHookOutput::hook(&local_120,(Output *)local_158);
       local_170 = (ReadBufferImpl *)0x0;
-      pRVar3 = hkIo::Detail::createReaderImpl(param_1);
+      pRVar3 = hkIo::Detail::createReaderImpl(streamIn);
       if (local_170 != (ReadBufferImpl *)0x0) {
         (*(code *)**(undefined8 **)local_170)(local_170,1);
       }
@@ -201,7 +204,7 @@ hkSerializeUtil::loadOnHeap(hkStreamReader *param_1,ErrorDetails *param_2,LoadOp
       VVar1 = `anonymous_namespace'::convertSerializeUtilToSerializeOptions
                         ((hkFlags<hkSerializeUtil::LoadOptionBits,unsigned_int>)(uint)local_174);
       pLVar4 = hkSerialize::Load::Load((Load *)(local_108 + 8));
-      pLVar4 = hkSerialize::Load::withTypeReg(pLVar4,param_3->m_typeLookup);
+      pLVar4 = hkSerialize::Load::withTypeReg(pLVar4,options->m_typeLookup);
       pLVar4 = hkSerialize::Load::withVersioning
                          (pLVar4,(VersioningOptions)
                                  ((hkFlags<hkSerialize::Load::VersioningOptionsEnum,unsigned_int> *)
@@ -216,15 +219,15 @@ hkSerializeUtil::loadOnHeap(hkStreamReader *param_1,ErrorDetails *param_2,LoadOp
         (**(code **)*local_170)(local_170,1);
       }
       if (this == (hkObjectResource *)0x0) {
-        if (param_2 != (ErrorDetails *)0x0) {
+        if (errorOut != (ErrorDetails *)0x0) {
           local_c8.m_string._padding_ = (longlong)&local_c8.m_string.m_storage;
           local_c8.m_string._padding_._4_4_ = 0x80000080;
           local_c8.m_string._padding_._0_4_ = 1;
           local_c8.m_string.m_storage.m_storage.m_storage[0] = '\0';
           hkLog::TextOutput::getText((TextOutput *)local_158,&local_c8);
-          if ((param_2->id).m_storage == 0) {
-            (param_2->id).m_storage = 6;
-            hkStringPtr::operator=(&param_2->defaultMessage,(char *)local_c8.m_string._padding_);
+          if ((errorOut->id).m_storage == 0) {
+            (errorOut->id).m_storage = 6;
+            hkStringPtr::operator=(&errorOut->defaultMessage,(char *)local_c8.m_string._padding_);
           }
           local_c8.m_string._padding_._0_4_ = 0;
           if (-1 < (int)local_c8.m_string._padding_._4_4_) {
@@ -263,9 +266,9 @@ hkSerializeUtil::loadOnHeap(hkStreamReader *param_1,ErrorDetails *param_2,LoadOp
       hkReferencedObject::removeReference((hkReferencedObject *)this);
       return this;
     }
-    if ((param_2 != (ErrorDetails *)0x0) && ((param_2->id).m_storage == 0)) {
-      (param_2->id).m_storage = 1;
-      hkStringPtr::operator=(&param_2->defaultMessage,"Stream is not ok");
+    if ((errorOut != (ErrorDetails *)0x0) && ((errorOut->id).m_storage == 0)) {
+      (errorOut->id).m_storage = 1;
+      hkStringPtr::operator=(&errorOut->defaultMessage,"Stream is not ok");
     }
   }
   return (hkObjectResource *)0x0;
@@ -274,18 +277,19 @@ hkSerializeUtil::loadOnHeap(hkStreamReader *param_1,ErrorDetails *param_2,LoadOp
 
 // 1438D2B90  load  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/deprecated/hkserializeutil.cpp:155)
 
-hkResource * __cdecl hkSerializeUtil::load(char *param_1,ErrorDetails *param_2,LoadOptions *param_3)
+hkResource * __cdecl
+hkSerializeUtil::load(char *filename,ErrorDetails *resultOut,LoadOptions *options)
 
 {
   hkResource *phVar1;
   LoadOptions local_38;
   hkIstream local_28;
   
-  hkIstream::hkIstream(&local_28,param_1);
-  local_38.m_typeLookup = param_3->m_typeLookup;
-  local_38.m_options.m_storage = (param_3->m_options).m_storage;
-  local_38._12_4_ = *(undefined4 *)&param_3->field_0xc;
-  phVar1 = load(local_28.m_streamReader.m_ptr,param_2,&local_38);
+  hkIstream::hkIstream(&local_28,filename);
+  local_38.m_typeLookup = options->m_typeLookup;
+  local_38.m_options.m_storage = (options->m_options).m_storage;
+  local_38._12_4_ = *(undefined4 *)&options->field_0xc;
+  phVar1 = load(local_28.m_streamReader.m_ptr,resultOut,&local_38);
   hkIstream::~hkIstream(&local_28);
   return phVar1;
 }
@@ -294,7 +298,7 @@ hkResource * __cdecl hkSerializeUtil::load(char *param_1,ErrorDetails *param_2,L
 // 1438D2C00  load  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/deprecated/hkserializeutil.cpp:161)
 
 hkResource * __cdecl
-hkSerializeUtil::load(void *param_1,int param_2,ErrorDetails *param_3,LoadOptions *param_4)
+hkSerializeUtil::load(void *buf,int buflen,ErrorDetails *resultOut,LoadOptions *options)
 
 {
   hkIstream *phVar1;
@@ -302,11 +306,11 @@ hkSerializeUtil::load(void *param_1,int param_2,ErrorDetails *param_3,LoadOption
   LoadOptions local_38;
   hkIstream local_28;
   
-  local_38.m_typeLookup = param_4->m_typeLookup;
-  local_38.m_options.m_storage = (param_4->m_options).m_storage;
-  local_38._12_4_ = *(undefined4 *)&param_4->field_0xc;
-  phVar1 = hkIstream::hkIstream(&local_28,param_1,param_2);
-  phVar2 = load((phVar1->m_streamReader).m_ptr,param_3,&local_38);
+  local_38.m_typeLookup = options->m_typeLookup;
+  local_38.m_options.m_storage = (options->m_options).m_storage;
+  local_38._12_4_ = *(undefined4 *)&options->field_0xc;
+  phVar1 = hkIstream::hkIstream(&local_28,buf,buflen);
+  phVar2 = load((phVar1->m_streamReader).m_ptr,resultOut,&local_38);
   hkIstream::~hkIstream(&local_28);
   return phVar2;
 }
@@ -315,7 +319,7 @@ hkSerializeUtil::load(void *param_1,int param_2,ErrorDetails *param_3,LoadOption
 // 1438D2FB0  loadOnHeap  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/deprecated/hkserializeutil.cpp:166)
 
 hkObjectResource * __cdecl
-hkSerializeUtil::loadOnHeap(char *param_1,ErrorDetails *param_2,LoadOptions *param_3)
+hkSerializeUtil::loadOnHeap(char *filename,ErrorDetails *errorOut,LoadOptions *options)
 
 {
   hkIstream *phVar1;
@@ -323,11 +327,11 @@ hkSerializeUtil::loadOnHeap(char *param_1,ErrorDetails *param_2,LoadOptions *par
   LoadOptions local_38;
   hkIstream local_28;
   
-  local_38.m_typeLookup = param_3->m_typeLookup;
-  local_38.m_options.m_storage = (param_3->m_options).m_storage;
-  local_38._12_4_ = *(undefined4 *)&param_3->field_0xc;
-  phVar1 = hkIstream::hkIstream(&local_28,param_1);
-  phVar2 = loadOnHeap((phVar1->m_streamReader).m_ptr,param_2,&local_38);
+  local_38.m_typeLookup = options->m_typeLookup;
+  local_38.m_options.m_storage = (options->m_options).m_storage;
+  local_38._12_4_ = *(undefined4 *)&options->field_0xc;
+  phVar1 = hkIstream::hkIstream(&local_28,filename);
+  phVar2 = loadOnHeap((phVar1->m_streamReader).m_ptr,errorOut,&local_38);
   hkIstream::~hkIstream(&local_28);
   return phVar2;
 }
@@ -336,7 +340,7 @@ hkSerializeUtil::loadOnHeap(char *param_1,ErrorDetails *param_2,LoadOptions *par
 // 1438D3010  loadOnHeap  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/deprecated/hkserializeutil.cpp:171)
 
 hkObjectResource * __cdecl
-hkSerializeUtil::loadOnHeap(void *param_1,int param_2,ErrorDetails *param_3,LoadOptions *param_4)
+hkSerializeUtil::loadOnHeap(void *buf,int buflen,ErrorDetails *errorOut,LoadOptions *options)
 
 {
   hkIstream *phVar1;
@@ -344,11 +348,11 @@ hkSerializeUtil::loadOnHeap(void *param_1,int param_2,ErrorDetails *param_3,Load
   LoadOptions local_38;
   hkIstream local_28;
   
-  local_38.m_typeLookup = param_4->m_typeLookup;
-  local_38.m_options.m_storage = (param_4->m_options).m_storage;
-  local_38._12_4_ = *(undefined4 *)&param_4->field_0xc;
-  phVar1 = hkIstream::hkIstream(&local_28,param_1,param_2);
-  phVar2 = loadOnHeap((phVar1->m_streamReader).m_ptr,param_3,&local_38);
+  local_38.m_typeLookup = options->m_typeLookup;
+  local_38.m_options.m_storage = (options->m_options).m_storage;
+  local_38._12_4_ = *(undefined4 *)&options->field_0xc;
+  phVar1 = hkIstream::hkIstream(&local_28,buf,buflen);
+  phVar2 = loadOnHeap((phVar1->m_streamReader).m_ptr,errorOut,&local_38);
   hkIstream::~hkIstream(&local_28);
   return phVar2;
 }
@@ -358,8 +362,7 @@ hkSerializeUtil::loadOnHeap(void *param_1,int param_2,ErrorDetails *param_3,Load
 // global fileFormatXmlTagfile 1564aeb10 HighGlobal _func___cdecl_hkRefNew<hkSerialize::WriteFormat> * (8)
 
 hkResult __cdecl
-hkSerializeUtil::saveTagfile
-          (void *param_1,Type *param_2,hkStreamWriter *param_3,SaveOptions param_4)
+hkSerializeUtil::saveTagfile(void *object,Type *klass,hkStreamWriter *writer,SaveOptions options)
 
 {
   hkResult hVar1;
@@ -377,10 +380,10 @@ hkSerializeUtil::saveTagfile
   undefined8 local_48;
   Save local_40;
   
-  if (param_3 == (hkStreamWriter *)0x0) {
+  if (writer == (hkStreamWriter *)0x0) {
     return (hkResult)-0x7ffbfe00;
   }
-  pAVar2 = hkReflect::exactObj(&local_88,param_1,param_2);
+  pAVar2 = hkReflect::exactObj(&local_88,object,klass);
   local_78.m_dataSize = 0;
   local_78.m_impl.m_ptr = pAVar2->m_addr;
   local_78.m_data = pAVar2->m_type;
@@ -390,9 +393,9 @@ hkSerializeUtil::saveTagfile
   if ((local_78.m_dataSize & 1U) != 0) {
     hkReflect::Detail::Impl::addReference((Impl *)(local_78.m_dataSize & 0xfffffffffffffffe));
   }
-  if (((uint)param_4 & 1) == 0) {
+  if (((uint)options & 1) == 0) {
     local_78.m_dataUsedSizeOut = (long64 *)0x0;
-    phVar5 = (hkReferencedObject *)hkIo::Detail::createWriterImpl(param_3);
+    phVar5 = (hkReferencedObject *)hkIo::Detail::createWriterImpl(writer);
     if (phVar5 != (hkReferencedObject *)0x0) {
       hkReferencedObject::addReference(phVar5);
     }
@@ -426,7 +429,7 @@ LAB_1438d334f:
     *(undefined8 *)hVar3.m_ptr = 0;
     if (phVar5 == (hkReferencedObject *)0x0) goto LAB_1438d334f;
     local_78.m_dataUsedSizeOut = (long64 *)0x0;
-    this = (hkReferencedObject *)hkIo::Detail::createWriterImpl(param_3);
+    this = (hkReferencedObject *)hkIo::Detail::createWriterImpl(writer);
     if (this != (hkReferencedObject *)0x0) {
       hkReferencedObject::addReference(this);
     }
@@ -460,7 +463,7 @@ LAB_1438d33f5:
 // global fileFormatXmlTagfile 1564aeb10 HighGlobal _func___cdecl_hkRefNew<hkSerialize::WriteFormat> * (8)
 
 hkResult __cdecl
-hkSerializeUtil::save(void *param_1,Type *param_2,hkStreamWriter *param_3,SaveOptions param_4)
+hkSerializeUtil::save(void *object,Type *klass,hkStreamWriter *writer,SaveOptions options)
 
 {
   hkResult hVar1;
@@ -478,10 +481,10 @@ hkSerializeUtil::save(void *param_1,Type *param_2,hkStreamWriter *param_3,SaveOp
   undefined8 uStack_48;
   Save SStack_40;
   
-  if (param_3 == (hkStreamWriter *)0x0) {
+  if (writer == (hkStreamWriter *)0x0) {
     return (hkResult)-0x7ffbfe00;
   }
-  pAVar2 = hkReflect::exactObj(&AStack_88,param_1,param_2);
+  pAVar2 = hkReflect::exactObj(&AStack_88,object,klass);
   WStack_78.m_dataSize = 0;
   WStack_78.m_impl.m_ptr = pAVar2->m_addr;
   WStack_78.m_data = pAVar2->m_type;
@@ -491,9 +494,9 @@ hkSerializeUtil::save(void *param_1,Type *param_2,hkStreamWriter *param_3,SaveOp
   if ((WStack_78.m_dataSize & 1U) != 0) {
     hkReflect::Detail::Impl::addReference((Impl *)(WStack_78.m_dataSize & 0xfffffffffffffffe));
   }
-  if (((uint)param_4 & 1) == 0) {
+  if (((uint)options & 1) == 0) {
     WStack_78.m_dataUsedSizeOut = (long64 *)0x0;
-    phVar5 = (hkReferencedObject *)hkIo::Detail::createWriterImpl(param_3);
+    phVar5 = (hkReferencedObject *)hkIo::Detail::createWriterImpl(writer);
     if (phVar5 != (hkReferencedObject *)0x0) {
       hkReferencedObject::addReference(phVar5);
     }
@@ -527,7 +530,7 @@ LAB_1438d334f:
     *(undefined8 *)hVar3.m_ptr = 0;
     if (phVar5 == (hkReferencedObject *)0x0) goto LAB_1438d334f;
     WStack_78.m_dataUsedSizeOut = (long64 *)0x0;
-    this = (hkReferencedObject *)hkIo::Detail::createWriterImpl(param_3);
+    this = (hkReferencedObject *)hkIo::Detail::createWriterImpl(writer);
     if (this != (hkReferencedObject *)0x0) {
       hkReferencedObject::addReference(this);
     }
@@ -559,7 +562,7 @@ LAB_1438d33f5:
 
 // 1438D2820  isLoadable  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/deprecated/hkserializeutil.cpp:203)
 
-uint __cdecl hkSerializeUtil::isLoadable(hkStreamReader *param_1)
+uint __cdecl hkSerializeUtil::isLoadable(hkStreamReader *sr)
 
 {
   hkEnum<hkSerializeUtil::FormatType,int> hVar1;
@@ -567,10 +570,10 @@ uint __cdecl hkSerializeUtil::isLoadable(hkStreamReader *param_1)
   undefined4 extraout_var;
   hkStreamReader local_res8;
   
-  if (param_1 != (hkStreamReader *)0x0) {
-    pcVar2 = (char *)(**(code **)(*(longlong *)param_1 + 0x18))(param_1,&local_res8);
+  if (sr != (hkStreamReader *)0x0) {
+    pcVar2 = (char *)(**(code **)(*(longlong *)sr + 0x18))(sr,&local_res8);
     if (*pcVar2 != '\0') {
-      hVar1 = detectFormat(&local_res8,(ErrorDetails *)param_1);
+      hVar1 = detectFormat(&local_res8,(ErrorDetails *)sr);
       if (1 < *(int *)CONCAT44(extraout_var,hVar1.m_storage)) {
         return 1;
       }
@@ -583,17 +586,17 @@ uint __cdecl hkSerializeUtil::isLoadable(hkStreamReader *param_1)
 // 1438D2650  detectFormat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/deprecated/hkserializeutil.cpp:218)
 
 hkEnum<hkSerializeUtil::FormatType,int> __cdecl
-hkSerializeUtil::detectFormat(hkStreamReader *param_1,ErrorDetails *param_2)
+hkSerializeUtil::detectFormat(hkStreamReader *reader,ErrorDetails *errorOut)
 
 {
   ErrorDetails *in_R8;
   FormatDetails local_18;
   
   FormatDetails::FormatDetails(&local_18);
-  detectFormat((hkStreamReader *)param_2,&local_18,in_R8);
-  *(int *)param_1 = local_18.m_formatType.m_storage;
+  detectFormat((hkStreamReader *)errorOut,&local_18,in_R8);
+  *(int *)reader = local_18.m_formatType.m_storage;
   hkStringPtr::~hkStringPtr(&local_18.m_version);
-  return (hkEnum<hkSerializeUtil::FormatType,int>)(int)param_1;
+  return (hkEnum<hkSerializeUtil::FormatType,int>)(int)reader;
 }
 
 
@@ -615,7 +618,7 @@ FormatDetails * __thiscall hkSerializeUtil::FormatDetails::FormatDetails(FormatD
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-hkSerializeUtil::detectFormat(hkStreamReader *param_1,FormatDetails *param_2,ErrorDetails *param_3)
+hkSerializeUtil::detectFormat(hkStreamReader *reader,FormatDetails *details,ErrorDetails *errorOut)
 
 {
   bool bVar1;
@@ -631,15 +634,15 @@ hkSerializeUtil::detectFormat(hkStreamReader *param_1,FormatDetails *param_2,Err
   local_38 = __security_cookie ^ (ulonglong)auStack_e8;
   memset(local_c8,0,0x80);
   local_48 = 0;
-  iVar2 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,local_c8,0x81);
+  iVar2 = (**(code **)(*(longlong *)reader + 0x30))(reader,local_c8,0x81);
   if (0 < iVar2) {
     iVar5 = 0;
     pKVar4 = knownDetectFormatEntries;
-    (param_2->m_formatType).m_storage = 1;
+    (details->m_formatType).m_storage = 1;
     do {
       bVar1 = (*pKVar4->m_entry->m_detectFunc)(local_c8,(longlong)iVar2);
       if (bVar1) {
-        (param_2->m_formatType).m_storage = knownDetectFormatEntries[iVar5].m_formatType;
+        (details->m_formatType).m_storage = knownDetectFormatEntries[iVar5].m_formatType;
         return;
       }
       iVar5 = iVar5 + 1;
@@ -647,7 +650,7 @@ hkSerializeUtil::detectFormat(hkStreamReader *param_1,FormatDetails *param_2,Err
     } while ((longlong)pKVar4 < 0x1449e7d90);
     pFVar3 = hkSerialize::Detail::detectFormat(local_c8,(longlong)iVar2);
     if (pFVar3 != (FileFormatRegNode *)0x0) {
-      (param_2->m_formatType).m_storage = 6;
+      (details->m_formatType).m_storage = 6;
     }
   }
   return;
@@ -659,8 +662,7 @@ hkSerializeUtil::detectFormat(hkStreamReader *param_1,FormatDetails *param_2,Err
 /* WARNING: Removing unreachable block (ram,0x0001438d30f6) */
 
 hkResult __cdecl
-hkSerializeUtil::savePackfile
-          (void *param_1,Type *param_2,hkStreamWriter *param_3,SaveOptions param_4)
+hkSerializeUtil::savePackfile(void *object,Type *klass,hkStreamWriter *writer,SaveOptions options)
 
 {
   int iVar1;
@@ -679,14 +681,14 @@ hkSerializeUtil::savePackfile
   hkReflect::TypeCopier::TypeCopier((TypeCopier *)(local_b8 + 0x18),&local_70);
   hkSerialize::TagfileWriteFormat::TagfileWriteFormat(&local_90,(TypeCopier *)(local_b8 + 0x18));
   pIVar3 = (Impl *)0x0;
-  this = (hkReferencedObject *)hkIo::Detail::createWriterImpl(param_3);
+  this = (hkReferencedObject *)hkIo::Detail::createWriterImpl(writer);
   if (this != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(this);
   }
-  local_b8._0_8_ = param_1;
-  local_b8._8_8_ = param_2;
-  if (param_2 != (Type *)0x0) {
-    pIVar3 = hkReflect::Type::getImpl(param_2);
+  local_b8._0_8_ = object;
+  local_b8._8_8_ = klass;
+  if (klass != (Type *)0x0) {
+    pIVar3 = hkReflect::Type::getImpl(klass);
   }
   local_b8._16_8_ = pIVar3;
   if (((ulonglong)pIVar3 & 1) != 0) {
@@ -714,12 +716,12 @@ hkSerializeUtil::savePackfile
 // 1438D2280  typeFromName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/deprecated/hkserializeutil.cpp:293)
 
 Type * __thiscall
-_anon_B0F75271::DefaultTypeCallbackType::typeFromName(DefaultTypeCallbackType *this,char *param_1)
+_anon_B0F75271::DefaultTypeCallbackType::typeFromName(DefaultTypeCallbackType *this,char *n)
 
 {
   Type *pTVar1;
   
-  pTVar1 = hkReflect::typeFromName(param_1);
+  pTVar1 = hkReflect::typeFromName(n);
   return pTVar1;
 }
 
@@ -727,12 +729,12 @@ _anon_B0F75271::DefaultTypeCallbackType::typeFromName(DefaultTypeCallbackType *t
 // 1438D2290  typeFromType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/deprecated/hkserializeutil.cpp:298)
 
 Type * __thiscall
-_anon_B0F75271::DefaultTypeCallbackType::typeFromType(DefaultTypeCallbackType *this,Type *param_1)
+_anon_B0F75271::DefaultTypeCallbackType::typeFromType(DefaultTypeCallbackType *this,Type *tp)
 
 {
   Type *pTVar1;
   
-  pTVar1 = hkReflect::typeFromType(param_1);
+  pTVar1 = hkReflect::typeFromType(tp);
   return pTVar1;
 }
 
@@ -752,17 +754,17 @@ void __cdecl
 // global s_defaultLookupTypeCallback 14888eef0 HighGlobal TypeReg * (8)
 
 LoadOptions * __thiscall
-hkSerializeUtil::LoadOptions::LoadOptions(LoadOptions *this,LoadOptionBits param_1,TypeReg *param_2)
+hkSerializeUtil::LoadOptions::LoadOptions(LoadOptions *this,LoadOptionBits opts,TypeReg *lookup)
 
 {
   MutableTypeReg *pMVar1;
   
-  (this->m_options).m_storage = param_1;
-  if (param_2 != (TypeReg *)0x0) {
-    this->m_typeLookup = param_2;
+  (this->m_options).m_storage = opts;
+  if (lookup != (TypeReg *)0x0) {
+    this->m_typeLookup = lookup;
     return this;
   }
-  if ((param_1 & LOAD_FAIL_IF_DYNAMIC) != LOAD_DEFAULT) {
+  if ((opts & LOAD_FAIL_IF_DYNAMIC) != LOAD_DEFAULT) {
     pMVar1 = hkReflect::getTypeReg();
     this->m_typeLookup = (TypeReg *)pMVar1;
     return this;
@@ -774,7 +776,7 @@ hkSerializeUtil::LoadOptions::LoadOptions(LoadOptions *this,LoadOptionBits param
 
 // 1438D24C0  calcCrc32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/deprecated/hkserializeutil.cpp:339)
 
-uint __cdecl hkSerializeUtil::calcCrc32(Var *param_1,uint param_2)
+uint __cdecl hkSerializeUtil::calcCrc32(Var *var,uint seed)
 
 {
   uint uVar1;
@@ -807,12 +809,12 @@ uint __cdecl hkSerializeUtil::calcCrc32(Var *param_1,uint param_2)
   local_48 = this;
   pSVar2 = hkSerialize::Save::Save(&local_28);
   pSVar2 = hkSerialize::Save::withIgnoreInvalid(pSVar2);
-  hkSerialize::Save::contentsVar(pSVar2,(Var *)&stack0x00000018,(WriteBufferAdapter *)param_1);
+  hkSerialize::Save::contentsVar(pSVar2,(Var *)&stack0x00000018,(WriteBufferAdapter *)var);
   hkSerialize::Save::~Save(&local_28);
   if (local_48 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(local_48);
   }
-  uVar1 = hkHash::appendCrc32(param_2,local_58,(longlong)local_50);
+  uVar1 = hkHash::appendCrc32(seed,local_58,(longlong)local_50);
   this_00 = hkMemHeapAllocator();
   local_50 = 0;
   if (-1 < (int)local_4c) {

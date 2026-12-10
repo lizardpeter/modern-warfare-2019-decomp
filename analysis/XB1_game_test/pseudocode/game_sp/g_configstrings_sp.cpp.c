@@ -31,20 +31,20 @@
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-uint __cdecl G_CStringSP_LocalizedStringIndex(char *param_1)
+uint __cdecl G_CStringSP_LocalizedStringIndex(char *name)
 
 {
   bool bVar1;
   scr_string_t sVar2;
   scr_string_t sVar3;
-  ConfigString CVar4;
-  uchar *puVar5;
+  ConfigString index;
+  uchar *puVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
   
-  sVar2 = SL_FindString(param_1);
-  uVar7 = 1;
-  uVar6 = 0xff4;
+  sVar2 = SL_FindString(name);
+  uVar6 = 1;
+  uVar5 = 0xff4;
   do {
     bVar1 = BgDynamicLimits::IsValidGameMode();
     if (!bVar1) {
@@ -67,35 +67,35 @@ uint __cdecl G_CStringSP_LocalizedStringIndex(char *param_1)
                          ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                          "%s\n\tAccessing BgDynamicLimits during invalid game mode");
     }
-    if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar6) {
+    if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x48,
                          ASSERT_TYPE_ASSERT,
                          "(BG_ConfigStrings_IsConfigStringInCount( newIndex, CS_FIRST, BgDynamicLimits::GetMaxConfigStrings() ))"
                          ,"%s\n\tConfigStringOffset gets invalid ConfigString %u");
     }
-    sVar3 = SV_GetConfigstringConst(uVar6);
+    sVar3 = SV_GetConfigstringConst(uVar5);
     if (sVar3 == scr_const._) break;
     if (sVar3 == sVar2) {
-      return uVar7;
+      return uVar6;
     }
-    uVar7 = uVar7 + 1;
     uVar6 = uVar6 + 1;
-  } while (uVar6 < 0x17f3);
-  uVar6 = 1;
-  puVar5 = level.localizedStringRefCount;
+    uVar5 = uVar5 + 1;
+  } while (uVar5 < 0x17f3);
+  uVar5 = 1;
+  puVar4 = level.localizedStringRefCount;
   do {
-    puVar5 = puVar5 + 1;
-    if (*puVar5 == '\0') break;
-    uVar6 = uVar6 + 1;
-  } while (uVar6 < 0x800);
-  if (uVar6 == 0x800) {
+    puVar4 = puVar4 + 1;
+    if (*puVar4 == '\0') break;
+    uVar5 = uVar5 + 1;
+  } while (uVar5 < 0x800);
+  if (uVar5 == 0x800) {
     G_CString_DumpConfigStrings(0xff3,0x800);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144353040);
   }
-  CVar4 = BG_ConfigStrings_ConfigStringOffset(0xff3,uVar6);
-  SV_SetConfigstring(CVar4,param_1);
-  return uVar6;
+  index = BG_ConfigStrings_ConfigStringOffset(0xff3,uVar5);
+  SV_SetConfigstring(index,name);
+  return uVar5;
 }
 
 
@@ -142,23 +142,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-GConfigStringsSP::SetLocalizedString(GConfigStringsSP *this,char *param_1,uint *param_2)
+GConfigStringsSP::SetLocalizedString(GConfigStringsSP *this,char *string,uint *entry)
 
 {
   uchar *puVar1;
   uint uVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_configstrings_sp.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*string == '\0') {
     uVar2 = 0;
   }
   else {
-    uVar2 = G_CStringSP_LocalizedStringIndex(param_1);
-    puVar1 = level.localizedStringRefCount + uVar2;
+    uVar2 = G_CStringSP_LocalizedStringIndex(string);
+    puVar1 = ::level.localizedStringRefCount + uVar2;
     *puVar1 = *puVar1 + '\x01';
     if (*puVar1 == '\0') {
                     /* WARNING: Subroutine does not return */
@@ -167,16 +167,16 @@ GConfigStringsSP::SetLocalizedString(GConfigStringsSP *this,char *param_1,uint *
                          "(level.localizedStringRefCount[configStringIndex])","%s");
     }
   }
-  if (param_2 != (uint *)0x0) {
-    if (*param_2 != 0) {
-      if (level.localizedStringRefCount[*param_2] == '\0') {
+  if (entry != (uint *)0x0) {
+    if (*entry != 0) {
+      if (::level.localizedStringRefCount[*entry] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_configstrings_sp.cpp",
                            0x51,ASSERT_TYPE_ASSERT,"(level.localizedStringRefCount[*entry])","%s");
       }
-      level.localizedStringRefCount[*param_2] = level.localizedStringRefCount[*param_2] + 0xff;
+      ::level.localizedStringRefCount[*entry] = ::level.localizedStringRefCount[*entry] + 0xff;
     }
-    *param_2 = uVar2;
+    *entry = uVar2;
   }
   return;
 }
@@ -184,22 +184,22 @@ GConfigStringsSP::SetLocalizedString(GConfigStringsSP *this,char *param_1,uint *
 
 // 14203A000  ClearLocalizedString  (game_sp/g_configstrings_sp.cpp:90)
 
-void __thiscall GConfigStringsSP::ClearLocalizedString(GConfigStringsSP *this,uint *param_1)
+void __thiscall GConfigStringsSP::ClearLocalizedString(GConfigStringsSP *this,uint *entry)
 
 {
-  SetLocalizedString(this,"",param_1);
+  SetLocalizedString(this,"",entry);
   return;
 }
 
 
 // 14203AAA0  GetLocalizedStringIndex  (game_sp/g_configstrings_sp.cpp:96)
 
-uint __thiscall GConfigStringsSP::GetLocalizedStringIndex(GConfigStringsSP *this,char *param_1)
+uint __thiscall GConfigStringsSP::GetLocalizedStringIndex(GConfigStringsSP *this,char *name)
 
 {
   uint uVar1;
   
-  uVar1 = G_CStringSP_LocalizedStringIndex(param_1);
+  uVar1 = G_CStringSP_LocalizedStringIndex(name);
   return uVar1;
 }
 
@@ -210,25 +210,25 @@ uint __thiscall GConfigStringsSP::GetLocalizedStringIndex(GConfigStringsSP *this
 
 void __thiscall
 GConfigStringsSP::GetLocalizedStringName
-          (GConfigStringsSP *this,uint param_1,char *param_2,int param_3)
+          (GConfigStringsSP *this,uint index,char *buffer,int bufferSize)
 
 {
-  ConfigString CVar1;
+  ConfigString index_00;
   
-  CVar1 = BG_ConfigStrings_ConfigStringOffset(0xff3,param_1);
-  SV_GetConfigstring(CVar1,param_2,param_3);
+  index_00 = BG_ConfigStrings_ConfigStringOffset(0xff3,index);
+  SV_GetConfigstring(index_00,buffer,bufferSize);
   return;
 }
 
 
 // 14203AA60  GetHintStringIndex  (game_sp/g_configstrings_sp.cpp:111)
 
-uint __thiscall GConfigStringsSP::GetHintStringIndex(GConfigStringsSP *this,char *param_1)
+uint __thiscall GConfigStringsSP::GetHintStringIndex(GConfigStringsSP *this,char *string)
 
 {
   uint uVar1;
   
-  uVar1 = G_CString_FindConfigstringIndex(param_1,0x17f3,0x20,1,"hint string");
+  uVar1 = G_CString_FindConfigstringIndex(string,0x17f3,0x20,1,"hint string");
   return uVar1;
 }
 
@@ -262,12 +262,12 @@ uint __thiscall GConfigStringsSP::GetHintStringIndex(GConfigStringsSP *this,char
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-uint __thiscall GConfigStringsSP::GetModelIndexNoCache(GConfigStringsSP *this,char *param_1)
+uint __thiscall GConfigStringsSP::GetModelIndexNoCache(GConfigStringsSP *this,char *string)
 
 {
   uint uVar1;
   
-  uVar1 = G_CString_FindConfigstringIndex(param_1,0x10,0x800,level.initializing,"model");
+  uVar1 = G_CString_FindConfigstringIndex(string,0x10,0x800,::level.initializing,"model");
   return uVar1;
 }
 
@@ -276,40 +276,40 @@ uint __thiscall GConfigStringsSP::GetModelIndexNoCache(GConfigStringsSP *this,ch
 
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-char * __thiscall GConfigStringsSP::GetModelNameString(GConfigStringsSP *this,uint param_1)
+char * __thiscall GConfigStringsSP::GetModelNameString(GConfigStringsSP *this,uint index)
 
 {
-  ConfigString CVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
+  ConfigString index_00;
+  scr_string_t stringValue;
+  char *pcVar1;
   
-  if (0x7ff < param_1) {
+  if (0x7ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_configstrings_sp.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( BgStaticLimitsSP::CS_MAX_MODELS )",
                        "index doesn\'t index BgStaticLimitsSP::CS_MAX_MODELS\n\t%i not in [0, %i)");
   }
-  CVar1 = BG_ConfigStrings_ConfigStringOffset(0x10,param_1);
-  sVar2 = SV_GetConfigstringConst(CVar1);
-  pcVar3 = SL_ConvertToString(sVar2);
-  return pcVar3;
+  index_00 = BG_ConfigStrings_ConfigStringOffset(0x10,index);
+  stringValue = SV_GetConfigstringConst(index_00);
+  pcVar1 = SL_ConvertToString(stringValue);
+  return pcVar1;
 }
 
 
 // 14203A930  GetClientTagIndex  (game_sp/g_configstrings_sp.cpp:135)
 
-uint __thiscall GConfigStringsSP::GetClientTagIndex(GConfigStringsSP *this,char *param_1)
+uint __thiscall GConfigStringsSP::GetClientTagIndex(GConfigStringsSP *this,char *string)
 
 {
   uint uVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_configstrings_sp.cpp",0x88,
                        ASSERT_TYPE_ASSERT,"( string )","%s");
   }
-  uVar1 = G_CString_FindConfigstringIndex(param_1,0xf6e,0x40,1,"client tag");
+  uVar1 = G_CString_FindConfigstringIndex(string,0xf6e,0x40,1,"client tag");
   return uVar1;
 }
 
@@ -318,15 +318,15 @@ uint __thiscall GConfigStringsSP::GetClientTagIndex(GConfigStringsSP *this,char 
 
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-scr_string_t __thiscall GConfigStringsSP::GetClientTagName(GConfigStringsSP *this,uint param_1)
+scr_string_t __thiscall GConfigStringsSP::GetClientTagName(GConfigStringsSP *this,uint index)
 
 {
-  ConfigString CVar1;
-  scr_string_t sVar2;
+  ConfigString index_00;
+  scr_string_t sVar1;
   
-  CVar1 = BG_ConfigStrings_ConfigStringOffset(0xf6e,param_1);
-  sVar2 = SV_GetConfigstringConst(CVar1);
-  return sVar2;
+  index_00 = BG_ConfigStrings_ConfigStringOffset(0xf6e,index);
+  sVar1 = SV_GetConfigstringConst(index_00);
+  return sVar1;
 }
 
 
@@ -359,12 +359,12 @@ scr_string_t __thiscall GConfigStringsSP::GetClientTagName(GConfigStringsSP *thi
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-uint __thiscall GConfigStringsSP::GetMaterialIndex(GConfigStringsSP *this,char *param_1)
+uint __thiscall GConfigStringsSP::GetMaterialIndex(GConfigStringsSP *this,char *string)
 
 {
   uint uVar1;
   
-  uVar1 = G_CString_FindConfigstringIndex(param_1,0x810,0x15e,level.initializing,"material");
+  uVar1 = G_CString_FindConfigstringIndex(string,0x810,0x15e,::level.initializing,"material");
   return uVar1;
 }
 
@@ -374,20 +374,20 @@ uint __thiscall GConfigStringsSP::GetMaterialIndex(GConfigStringsSP *this,char *
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
 void __thiscall
-GConfigStringsSP::GetMaterialName(GConfigStringsSP *this,uint param_1,char *param_2,int param_3)
+GConfigStringsSP::GetMaterialName(GConfigStringsSP *this,uint index,char *buffer,int bufferSize)
 
 {
-  ConfigString CVar1;
+  ConfigString index_00;
   
-  CVar1 = BG_ConfigStrings_ConfigStringOffset(0x810,param_1);
-  SV_GetConfigstring(CVar1,param_2,param_3);
+  index_00 = BG_ConfigStrings_ConfigStringOffset(0x810,index);
+  SV_GetConfigstring(index_00,buffer,bufferSize);
   return;
 }
 
 
 // 14203AC50  GetStickerMaterialIndex  (game_sp/g_configstrings_sp.cpp:160)
 
-uint __thiscall GConfigStringsSP::GetStickerMaterialIndex(GConfigStringsSP *this,char *param_1)
+uint __thiscall GConfigStringsSP::GetStickerMaterialIndex(GConfigStringsSP *this,char *string)
 
 {
   return 0;
@@ -398,7 +398,7 @@ uint __thiscall GConfigStringsSP::GetStickerMaterialIndex(GConfigStringsSP *this
 
 void __thiscall
 GConfigStringsSP::GetStickerMaterialName
-          (GConfigStringsSP *this,uint param_1,char *param_2,int param_3)
+          (GConfigStringsSP *this,uint index,char *buffer,int bufferSize)
 
 {
   return;
@@ -434,12 +434,12 @@ GConfigStringsSP::GetStickerMaterialName
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-uint __thiscall GConfigStringsSP::GetEffectIndex(GConfigStringsSP *this,char *param_1)
+uint __thiscall GConfigStringsSP::GetEffectIndex(GConfigStringsSP *this,char *string)
 
 {
   uint uVar1;
   
-  uVar1 = G_CString_FindConfigstringIndex(param_1,0xb6e,0x400,level.initializing,"effect");
+  uVar1 = G_CString_FindConfigstringIndex(string,0xb6e,0x400,::level.initializing,"effect");
   return uVar1;
 }
 
@@ -449,13 +449,13 @@ uint __thiscall GConfigStringsSP::GetEffectIndex(GConfigStringsSP *this,char *pa
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
 void __thiscall
-GConfigStringsSP::GetEffectName(GConfigStringsSP *this,uint param_1,char *param_2,int param_3)
+GConfigStringsSP::GetEffectName(GConfigStringsSP *this,uint index,char *buffer,int bufferSize)
 
 {
-  ConfigString CVar1;
+  ConfigString index_00;
   
-  CVar1 = BG_ConfigStrings_ConfigStringOffset(0xb6e,param_1);
-  SV_GetConfigstring(CVar1,param_2,param_3);
+  index_00 = BG_ConfigStrings_ConfigStringOffset(0xb6e,index);
+  SV_GetConfigstring(index_00,buffer,bufferSize);
   return;
 }
 
@@ -488,23 +488,23 @@ GConfigStringsSP::GetEffectName(GConfigStringsSP *this,uint param_1,char *param_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall GConfigStringsSP::SetDevString(GConfigStringsSP *this,char *param_1,uint *param_2)
+void __thiscall GConfigStringsSP::SetDevString(GConfigStringsSP *this,char *string,uint *entry)
 
 {
   uchar *puVar1;
   uint uVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_configstrings_sp.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*string == '\0') {
     uVar2 = 0;
   }
   else {
-    uVar2 = G_CStringSP_LocalizedStringIndex(param_1);
-    puVar1 = level.localizedStringRefCount + uVar2;
+    uVar2 = G_CStringSP_LocalizedStringIndex(string);
+    puVar1 = ::level.localizedStringRefCount + uVar2;
     *puVar1 = *puVar1 + '\x01';
     if (*puVar1 == '\0') {
                     /* WARNING: Subroutine does not return */
@@ -513,16 +513,16 @@ void __thiscall GConfigStringsSP::SetDevString(GConfigStringsSP *this,char *para
                          "(level.localizedStringRefCount[configStringIndex])","%s");
     }
   }
-  if (param_2 != (uint *)0x0) {
-    if (*param_2 != 0) {
-      if (level.localizedStringRefCount[*param_2] == '\0') {
+  if (entry != (uint *)0x0) {
+    if (*entry != 0) {
+      if (::level.localizedStringRefCount[*entry] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_configstrings_sp.cpp",
                            0x51,ASSERT_TYPE_ASSERT,"(level.localizedStringRefCount[*entry])","%s");
       }
-      level.localizedStringRefCount[*param_2] = level.localizedStringRefCount[*param_2] + 0xff;
+      ::level.localizedStringRefCount[*entry] = ::level.localizedStringRefCount[*entry] + 0xff;
     }
-    *param_2 = uVar2;
+    *entry = uVar2;
   }
   return;
 }
@@ -530,7 +530,7 @@ void __thiscall GConfigStringsSP::SetDevString(GConfigStringsSP *this,char *para
 
 // 142039FF0  ClearDevStringAfterIndex  (game_sp/g_configstrings_sp.cpp:192)
 
-void __thiscall GConfigStringsSP::ClearDevStringAfterIndex(GConfigStringsSP *this,int param_1)
+void __thiscall GConfigStringsSP::ClearDevStringAfterIndex(GConfigStringsSP *this,int index)
 
 {
   return;
@@ -539,27 +539,27 @@ void __thiscall GConfigStringsSP::ClearDevStringAfterIndex(GConfigStringsSP *thi
 
 // 14203A7E0  G_SoundAliasIndexTransientAdvance  (game_sp/g_configstrings_sp.cpp:199)
 
-ushort __cdecl G_SoundAliasIndexTransientAdvance(ushort param_1,int param_2)
+ushort __cdecl G_SoundAliasIndexTransientAdvance(ushort aliasIndex,int offset)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  if (0xff < (ushort)(param_1 - 0x100)) {
+  if (0xff < (ushort)(aliasIndex - 0x100)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_configstrings_sp.cpp",200,
                        ASSERT_TYPE_ASSERT,
                        "( ( aliasIndex >= 256 && aliasIndex < BgStaticLimitsSP::CS_MAX_SOUND_ALIASES ) )"
                        ,"( aliasIndex ) = %i");
   }
-  if (0xfe < param_2 - 1U) {
+  if (0xfe < offset - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_configstrings_sp.cpp",0xc9,
                        ASSERT_TYPE_ASSERT,
                        "( ( offset > 0 && offset < BgStaticLimitsSP::CS_MAX_SOUND_ALIASES - 256 ) )"
                        ,"( offset ) = %i");
   }
-  uVar2 = (short)param_2 + param_1;
+  uVar2 = (short)offset + aliasIndex;
   uVar1 = uVar2 - 0x100;
   if (uVar2 < 0x200) {
     uVar1 = uVar2;
@@ -606,7 +606,7 @@ ushort __cdecl G_SoundAliasIndexTransientAdvance(ushort param_1,int param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-ushort __cdecl G_CStringSP_SoundAliasIndexTransient(char *param_1)
+ushort __cdecl G_CStringSP_SoundAliasIndexTransient(char *name)
 
 {
   bool bVar1;
@@ -614,14 +614,14 @@ ushort __cdecl G_CStringSP_SoundAliasIndexTransient(char *param_1)
   ushort uVar3;
   scr_string_t sVar4;
   scr_string_t sVar5;
-  ConfigString CVar6;
+  ConfigString index;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_configstrings_sp.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*name == '\0') {
     return 0;
   }
   if (0xff < (ushort)(level.soundAliasFirst - 0x100)) {
@@ -647,7 +647,7 @@ ushort __cdecl G_CStringSP_SoundAliasIndexTransient(char *param_1)
                        "(level.soundAliasFirst == 256 || level.soundAliasFirst == G_SoundAliasIndexTransientAdvance( level.soundAliasLast, (BgStaticLimitsSP::CS_MAX_SOUND_ALIASES - 256) / 2 ))"
                        ,"%s\n\t%i, %i");
   }
-  sVar4 = SL_FindLowercaseString(param_1);
+  sVar4 = SL_FindLowercaseString(name);
   uVar2 = level.soundAliasFirst;
   if (level.soundAliasFirst != level.soundAliasLast) {
     do {
@@ -697,8 +697,8 @@ ushort __cdecl G_CStringSP_SoundAliasIndexTransient(char *param_1)
   }
   if (uVar2 == level.soundAliasLast) {
     level.soundAliasLast = G_SoundAliasIndexTransientAdvance(level.soundAliasLast,1);
-    CVar6 = BG_ConfigStrings_ConfigStringOffset(0x96e,(uint)uVar2);
-    SV_SetConfigstring(CVar6,param_1);
+    index = BG_ConfigStrings_ConfigStringOffset(0x96e,(uint)uVar2);
+    SV_SetConfigstring(index,name);
     return uVar2;
   }
                     /* WARNING: Subroutine does not return */
@@ -709,41 +709,41 @@ ushort __cdecl G_CStringSP_SoundAliasIndexTransient(char *param_1)
 
 // 14203A280  G_CStringSP_SoundAliasIndexPermanent  (game_sp/g_configstrings_sp.cpp:250)
 
-ushort __cdecl G_CStringSP_SoundAliasIndexPermanent(char *param_1)
+ushort __cdecl G_CStringSP_SoundAliasIndexPermanent(char *name)
 
 {
   uint uVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_configstrings_sp.cpp",0xfc,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  uVar1 = G_CString_FindConfigstringIndex(param_1,0x96e,0x100,1,"sound alias");
+  uVar1 = G_CString_FindConfigstringIndex(name,0x96e,0x100,1,"sound alias");
   return (ushort)uVar1;
 }
 
 
 // 14203AC40  GetSoundAliasIndex  (game_sp/g_configstrings_sp.cpp:258)
 
-ushort __thiscall GConfigStringsSP::GetSoundAliasIndex(GConfigStringsSP *this,char *param_1)
+ushort __thiscall GConfigStringsSP::GetSoundAliasIndex(GConfigStringsSP *this,char *string)
 
 {
   ushort uVar1;
   
-  uVar1 = G_CStringSP_SoundAliasIndexPermanent(param_1);
+  uVar1 = G_CStringSP_SoundAliasIndexPermanent(string);
   return uVar1;
 }
 
 
 // 14203AAF0  GetLoopingSoundAliasIndex  (game_sp/g_configstrings_sp.cpp:264)
 
-ushort __thiscall GConfigStringsSP::GetLoopingSoundAliasIndex(GConfigStringsSP *this,char *param_1)
+ushort __thiscall GConfigStringsSP::GetLoopingSoundAliasIndex(GConfigStringsSP *this,char *string)
 
 {
   ushort uVar1;
   
-  uVar1 = G_CStringSP_SoundAliasIndexPermanent(param_1);
+  uVar1 = G_CStringSP_SoundAliasIndexPermanent(string);
   return uVar1;
 }
 

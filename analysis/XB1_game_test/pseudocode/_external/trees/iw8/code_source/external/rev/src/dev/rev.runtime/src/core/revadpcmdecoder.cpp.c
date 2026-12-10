@@ -70,7 +70,8 @@ void __thiscall CrankcaseAudio::ADPCM::ADPCMDecoder::Init(ADPCMDecoder *this)
 
 // 1434DBA50  DecodeFrame  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revadpcmdecoder.cpp:35)
 
-void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,float *param_2)
+void __cdecl
+CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *inputCompressedData,float *outputRawData)
 
 {
   byte bVar1;
@@ -82,10 +83,11 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
   longlong lVar7;
   float fVar8;
   
-  pbVar6 = param_1 + 2;
+  pbVar6 = inputCompressedData + 2;
   lVar7 = 4;
-  fVar8 = (float)(int)((int)CONCAT11(*param_1,param_1[1]) & 0xffffff80) * 3.051851e-05;
-  uVar4 = (int)CONCAT11(*param_1,param_1[1]) & 0x7f;
+  fVar8 = (float)(int)((int)CONCAT11(*inputCompressedData,inputCompressedData[1]) & 0xffffff80) *
+          3.051851e-05;
+  uVar4 = (int)CONCAT11(*inputCompressedData,inputCompressedData[1]) & 0x7f;
   uVar3 = 0x58;
   do {
     uVar2 = *pbVar6 & 0xf;
@@ -98,7 +100,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
       uVar5 = uVar3;
     }
     bVar1 = *pbVar6 >> 4;
-    *param_2 = fVar8;
+    *outputRawData = fVar8;
     uVar4 = uVar5 + indexTable2[bVar1];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar5] * nibbleToFloat[bVar1];
     if ((int)uVar4 < 0) {
@@ -107,7 +109,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
     else if (0x58 < (int)uVar4) {
       uVar4 = uVar3;
     }
-    param_2[1] = fVar8;
+    outputRawData[1] = fVar8;
     uVar2 = pbVar6[1] & 0xf;
     uVar5 = uVar4 + indexTable2[uVar2];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar4] * nibbleToFloat[uVar2];
@@ -118,7 +120,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
       uVar5 = uVar3;
     }
     bVar1 = pbVar6[1] >> 4;
-    param_2[2] = fVar8;
+    outputRawData[2] = fVar8;
     uVar4 = uVar5 + indexTable2[bVar1];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar5] * nibbleToFloat[bVar1];
     if ((int)uVar4 < 0) {
@@ -127,7 +129,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
     else if (0x58 < (int)uVar4) {
       uVar4 = uVar3;
     }
-    param_2[3] = fVar8;
+    outputRawData[3] = fVar8;
     uVar2 = pbVar6[2] & 0xf;
     uVar5 = uVar4 + indexTable2[uVar2];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar4] * nibbleToFloat[uVar2];
@@ -138,7 +140,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
       uVar5 = uVar3;
     }
     bVar1 = pbVar6[2] >> 4;
-    param_2[4] = fVar8;
+    outputRawData[4] = fVar8;
     uVar4 = uVar5 + indexTable2[bVar1];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar5] * nibbleToFloat[bVar1];
     if ((int)uVar4 < 0) {
@@ -147,7 +149,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
     else if (0x58 < (int)uVar4) {
       uVar4 = uVar3;
     }
-    param_2[5] = fVar8;
+    outputRawData[5] = fVar8;
     uVar2 = pbVar6[3] & 0xf;
     uVar5 = uVar4 + indexTable2[uVar2];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar4] * nibbleToFloat[uVar2];
@@ -158,7 +160,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
       uVar5 = uVar3;
     }
     bVar1 = pbVar6[3] >> 4;
-    param_2[6] = fVar8;
+    outputRawData[6] = fVar8;
     uVar4 = uVar5 + indexTable2[bVar1];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar5] * nibbleToFloat[bVar1];
     if ((int)uVar4 < 0) {
@@ -167,7 +169,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
     else if (0x58 < (int)uVar4) {
       uVar4 = uVar3;
     }
-    param_2[7] = fVar8;
+    outputRawData[7] = fVar8;
     uVar2 = pbVar6[4] & 0xf;
     uVar5 = uVar4 + indexTable2[uVar2];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar4] * nibbleToFloat[uVar2];
@@ -178,7 +180,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
       uVar5 = uVar3;
     }
     bVar1 = pbVar6[4] >> 4;
-    param_2[8] = fVar8;
+    outputRawData[8] = fVar8;
     uVar4 = uVar5 + indexTable2[bVar1];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar5] * nibbleToFloat[bVar1];
     if ((int)uVar4 < 0) {
@@ -187,7 +189,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
     else if (0x58 < (int)uVar4) {
       uVar4 = uVar3;
     }
-    param_2[9] = fVar8;
+    outputRawData[9] = fVar8;
     uVar2 = pbVar6[5] & 0xf;
     uVar5 = uVar4 + indexTable2[uVar2];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar4] * nibbleToFloat[uVar2];
@@ -198,7 +200,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
       uVar5 = uVar3;
     }
     bVar1 = pbVar6[5] >> 4;
-    param_2[10] = fVar8;
+    outputRawData[10] = fVar8;
     uVar4 = uVar5 + indexTable2[bVar1];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar5] * nibbleToFloat[bVar1];
     if ((int)uVar4 < 0) {
@@ -207,7 +209,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
     else if (0x58 < (int)uVar4) {
       uVar4 = uVar3;
     }
-    param_2[0xb] = fVar8;
+    outputRawData[0xb] = fVar8;
     uVar2 = pbVar6[6] & 0xf;
     uVar5 = uVar4 + indexTable2[uVar2];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar4] * nibbleToFloat[uVar2];
@@ -218,7 +220,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
       uVar5 = uVar3;
     }
     bVar1 = pbVar6[6] >> 4;
-    param_2[0xc] = fVar8;
+    outputRawData[0xc] = fVar8;
     uVar4 = uVar5 + indexTable2[bVar1];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar5] * nibbleToFloat[bVar1];
     if ((int)uVar4 < 0) {
@@ -227,7 +229,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
     else if (0x58 < (int)uVar4) {
       uVar4 = uVar3;
     }
-    param_2[0xd] = fVar8;
+    outputRawData[0xd] = fVar8;
     uVar2 = pbVar6[7] & 0xf;
     uVar5 = uVar4 + indexTable2[uVar2];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar4] * nibbleToFloat[uVar2];
@@ -238,7 +240,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
       uVar5 = uVar3;
     }
     bVar1 = pbVar6[7] >> 4;
-    param_2[0xe] = fVar8;
+    outputRawData[0xe] = fVar8;
     uVar4 = uVar5 + indexTable2[bVar1];
     fVar8 = fVar8 + stepsizeTable2[(int)uVar5] * nibbleToFloat[bVar1];
     if ((int)uVar4 < 0) {
@@ -247,8 +249,8 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
     else if (0x58 < (int)uVar4) {
       uVar4 = uVar3;
     }
-    param_2[0xf] = fVar8;
-    param_2 = param_2 + 0x10;
+    outputRawData[0xf] = fVar8;
+    outputRawData = outputRawData + 0x10;
     pbVar6 = pbVar6 + 8;
     lVar7 = lVar7 + -1;
   } while (lVar7 != 0);
@@ -259,7 +261,7 @@ void __cdecl CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeFrame(uchar *param_1,flo
 // 1434DBF80  DecodeSample  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revadpcmdecoder.cpp:130)
 
 short __cdecl
-CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeSample(EncodingStructure *param_1,uchar param_2)
+CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeSample(EncodingStructure *encoder,uchar nibble)
 
 {
   schar sVar1;
@@ -267,39 +269,39 @@ CrankcaseAudio::ADPCM::ADPCMDecoder::DecodeSample(EncodingStructure *param_1,uch
   char cVar3;
   int iVar4;
   
-  iVar4 = stepsizeTable[(byte)param_1->stepIndex];
+  iVar4 = stepsizeTable[(byte)encoder->stepIndex];
   iVar2 = iVar4;
-  if ((param_2 & 4) == 0) {
+  if ((nibble & 4) == 0) {
     iVar2 = 0;
   }
-  if ((param_2 & 2) != 0) {
+  if ((nibble & 2) != 0) {
     iVar2 = (iVar4 >> 1) + iVar2;
   }
-  if ((param_2 & 1) != 0) {
+  if ((nibble & 1) != 0) {
     iVar2 = iVar2 + (iVar4 >> 2);
   }
   iVar2 = iVar2 + (iVar4 >> 3);
   iVar4 = -iVar2;
-  if ((param_2 & 8) == 0) {
+  if ((nibble & 8) == 0) {
     iVar4 = iVar2;
   }
-  iVar4 = iVar4 + param_1->predictedSample;
+  iVar4 = iVar4 + encoder->predictedSample;
   iVar2 = 0x7fff;
   if ((iVar4 < 0x8000) && (iVar2 = iVar4, iVar4 < -0x8000)) {
     iVar2 = -0x8000;
   }
-  param_1->predictedSample = iVar2;
-  cVar3 = indexTable[param_2] + param_1->stepIndex;
-  param_1->stepIndex = cVar3;
+  encoder->predictedSample = iVar2;
+  cVar3 = indexTable[nibble] + encoder->stepIndex;
+  encoder->stepIndex = cVar3;
   if (cVar3 < '\0') {
-    param_1->stepIndex = '\0';
+    encoder->stepIndex = '\0';
     return (short)iVar2;
   }
-  sVar1 = param_1->stepIndex;
+  sVar1 = encoder->stepIndex;
   if ('X' < cVar3) {
     sVar1 = 'X';
   }
-  param_1->stepIndex = sVar1;
+  encoder->stepIndex = sVar1;
   return (short)iVar2;
 }
 

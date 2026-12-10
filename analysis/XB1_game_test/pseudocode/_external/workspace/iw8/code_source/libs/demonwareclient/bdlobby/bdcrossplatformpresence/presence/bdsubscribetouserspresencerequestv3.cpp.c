@@ -44,26 +44,26 @@ bdSubscribeToUsersPresenceRequestV3::bdSubscribeToUsersPresenceRequestV3
 
 bdSubscribeToUsersPresenceRequestV3 * __thiscall
 bdSubscribeToUsersPresenceRequestV3::bdSubscribeToUsersPresenceRequestV3
-          (bdSubscribeToUsersPresenceRequestV3 *this,char *param_1,uint param_2,
-          bdUserAccountID *param_3)
+          (bdSubscribeToUsersPresenceRequestV3 *this,char *context,uint numUsers,
+          bdUserAccountID *users)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
   this->_padding_ = (longlong)&_vftable_;
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   _eh_vector_vbase_constructor_iterator_
             (&this->m_users,0x48,0x19,bdUserAccountID::bdUserAccountID,
              bdUserAccountID::_vbase_destructor_);
   uVar2 = 0;
   (this->m_users).m_size = 0;
-  bdHandleAssert(param_2 < 0x65,"numUsers <= BD_CROSS_PLATFORM_PRESENCE_MAX_NUM_USERS",
+  bdHandleAssert(numUsers < 0x65,"numUsers <= BD_CROSS_PLATFORM_PRESENCE_MAX_NUM_USERS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bdsubscribetouserspresencerequestv3.cpp"
                  ,"bdSubscribeToUsersPresenceRequestV3::setUsers",0x22,
                  "Number of users in the request exceeded the max limit.");
   (this->m_users).m_size = 0;
-  if (param_2 != 0) {
+  if (numUsers != 0) {
     do {
       bdHandleAssert((this->m_users).m_size < 0x19,"canPushBack()",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
@@ -72,11 +72,11 @@ bdSubscribeToUsersPresenceRequestV3::bdSubscribeToUsersPresenceRequestV3
       uVar1 = (this->m_users).m_size;
       if (uVar1 < 0x19) {
         (this->m_users).m_size = uVar1 + 1;
-        bdUserAccountID::operator=((this->m_users).m_elements + uVar1,param_3 + uVar2);
+        bdUserAccountID::operator=((this->m_users).m_elements + uVar1,users + uVar2);
       }
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_2);
+    } while (uVar1 < numUsers);
   }
   return this;
 }
@@ -98,10 +98,10 @@ bdStructFixedSizeArray<bdUserAccountID,25>::~bdStructFixedSizeArray<bdUserAccoun
 
 void __thiscall
 bdSubscribeToUsersPresenceRequestV3::setContext
-          (bdSubscribeToUsersPresenceRequestV3 *this,char *param_1)
+          (bdSubscribeToUsersPresenceRequestV3 *this,char *context)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   return;
 }
 
@@ -110,19 +110,19 @@ bdSubscribeToUsersPresenceRequestV3::setContext
 
 void __thiscall
 bdSubscribeToUsersPresenceRequestV3::setUsers
-          (bdSubscribeToUsersPresenceRequestV3 *this,uint param_1,bdUserAccountID *param_2)
+          (bdSubscribeToUsersPresenceRequestV3 *this,uint numUsers,bdUserAccountID *users)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  bdHandleAssert(param_1 < 0x65,"numUsers <= BD_CROSS_PLATFORM_PRESENCE_MAX_NUM_USERS",
+  bdHandleAssert(numUsers < 0x65,"numUsers <= BD_CROSS_PLATFORM_PRESENCE_MAX_NUM_USERS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bdsubscribetouserspresencerequestv3.cpp"
                  ,"bdSubscribeToUsersPresenceRequestV3::setUsers",0x22,
                  "Number of users in the request exceeded the max limit.");
   uVar2 = 0;
   (this->m_users).m_size = 0;
-  if (param_1 != 0) {
+  if (numUsers != 0) {
     do {
       bdHandleAssert((this->m_users).m_size < 0x19,"canPushBack()",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
@@ -131,11 +131,11 @@ bdSubscribeToUsersPresenceRequestV3::setUsers
       uVar1 = (this->m_users).m_size;
       if (uVar1 < 0x19) {
         (this->m_users).m_size = uVar1 + 1;
-        bdUserAccountID::operator=((this->m_users).m_elements + uVar1,param_2 + uVar2);
+        bdUserAccountID::operator=((this->m_users).m_elements + uVar1,users + uVar2);
       }
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_1);
+    } while (uVar1 < numUsers);
   }
   return;
 }
@@ -148,7 +148,7 @@ bdSubscribeToUsersPresenceRequestV3::setUsers
 
 bool __thiscall
 bdSubscribeToUsersPresenceRequestV3::restSerializeRequest
-          (bdSubscribeToUsersPresenceRequestV3 *this,bdRESTRequestBuilder *param_1)
+          (bdSubscribeToUsersPresenceRequestV3 *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -163,11 +163,11 @@ bdSubscribeToUsersPresenceRequestV3::restSerializeRequest
   bdDummyArg local_28 [8];
   char *local_20;
   
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"presence");
-  if (((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_POST), bVar1)) &&
-     (bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"UsersPresence","subscribe_to_users_v3")
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"presence");
+  if (((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_POST), bVar1)) &&
+     (bVar1 = bdRESTRequestBuilder::setResourceName(builder,"UsersPresence","subscribe_to_users_v3")
      , bVar1)) {
-    this_00 = bdRESTRequestBuilder::headers(param_1);
+    this_00 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldAccept(this_00,BD_MIME_JSON);
     if (bVar1) {
       bVar1 = true;
@@ -176,10 +176,10 @@ bdSubscribeToUsersPresenceRequestV3::restSerializeRequest
   }
   bVar1 = false;
 LAB_143665f00:
-  this_01 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_01 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar2 = bdLobbyService::getAuthInfo(this_01);
   if (bVar1) {
-    pbVar3 = bdRESTRequestBuilder::uri(param_1);
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
     uVar5 = 0;
     local_20 = "/v3/users/{account_type}-{user_id}/subscriptions/presence/";
     pbVar3->m_path[0] = '\0';
@@ -206,17 +206,17 @@ LAB_143665f00:
     }
     bVar1 = bdRESTURI::isOK(pbVar3);
     if (bVar1) {
-      pbVar3 = bdRESTRequestBuilder::uri(param_1);
+      pbVar3 = bdRESTRequestBuilder::uri(builder);
       bVar1 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar2->m_clientID);
       if (bVar1) {
-        pbVar3 = bdRESTRequestBuilder::uri(param_1);
+        pbVar3 = bdRESTRequestBuilder::uri(builder);
         bVar1 = bdRESTURI::addQueryParam(pbVar3,"titleID",pbVar2->m_titleID);
         if (bVar1) {
-          pbVar3 = bdRESTRequestBuilder::uri(param_1);
+          pbVar3 = bdRESTRequestBuilder::uri(builder);
           bVar1 = bdRESTURI::addQueryParam(pbVar3,"context",(this->m_context).m_buffer);
           if (bVar1) {
             local_res18 = (bdJSONSerializer *)0x0;
-            bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(param_1,&local_res18);
+            bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(builder,&local_res18);
             if (((bVar1) && (bVar1 = bdJSONSerializer::writeBeginObject(local_res18), bVar1)) &&
                (bVar1 = bdJSONSerializer::writeBeginArray(local_res18,"users"), bVar1)) {
               bVar1 = true;

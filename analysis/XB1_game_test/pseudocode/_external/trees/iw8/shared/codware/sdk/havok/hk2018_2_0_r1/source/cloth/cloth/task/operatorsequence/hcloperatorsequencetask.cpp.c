@@ -4,8 +4,8 @@
 
 hclOperatorSequenceTask * __thiscall
 hclOperatorSequenceTask::hclOperatorSequenceTask
-          (hclOperatorSequenceTask *this,hclOperatorExecutionData *param_1,
-          hkArray<int,hkContainerHeapAllocator> *param_2)
+          (hclOperatorSequenceTask *this,hclOperatorExecutionData *exeData,
+          hkArray<int,hkContainerHeapAllocator> *stateOperatorIndices)
 
 {
   int iVar1;
@@ -24,14 +24,14 @@ hclOperatorSequenceTask::hclOperatorSequenceTask
   int iVar13;
   int local_res8 [2];
   
-  fVar5 = param_1->m_timeStep;
-  uVar6 = *(undefined4 *)&param_1->field_0x4;
-  phVar2 = param_1->m_world;
-  phVar3 = param_1->m_clothInstance;
-  pvVar4 = param_1->m_runtimeBuffer;
-  hVar7.m_bool = (param_1->m_onTheFlyNotifications).m_bool;
-  uVar8 = *(undefined3 *)&param_1->field_0x21;
-  fVar9 = param_1->m_stateTiming;
+  fVar5 = exeData->m_timeStep;
+  uVar6 = *(undefined4 *)&exeData->field_0x4;
+  phVar2 = exeData->m_world;
+  phVar3 = exeData->m_clothInstance;
+  pvVar4 = exeData->m_runtimeBuffer;
+  hVar7.m_bool = (exeData->m_onTheFlyNotifications).m_bool;
+  uVar8 = *(undefined3 *)&exeData->field_0x21;
+  fVar9 = exeData->m_stateTiming;
   puVar10 = (undefined4 *)0x0;
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
@@ -48,7 +48,7 @@ hclOperatorSequenceTask::hclOperatorSequenceTask
   *(undefined8 *)&this->m_stateOperators = 0;
   *(undefined4 *)&(this->m_stateOperators).field_0x8 = 0;
   *(undefined4 *)&(this->m_stateOperators).field_0xc = 0x80000000;
-  iVar1 = *(int *)&param_2->field_0x8;
+  iVar1 = *(int *)&stateOperatorIndices->field_0x8;
   lVar12 = (longlong)iVar1;
   local_res8[0] = iVar1;
   this_00 = hkMemHeapAllocator();
@@ -64,7 +64,7 @@ hclOperatorSequenceTask::hclOperatorSequenceTask
   }
   *(int *)&(this->m_stateOperators).field_0xc = iVar13;
   if (0 < iVar1) {
-    lVar11 = *(longlong *)param_2 - (longlong)puVar10;
+    lVar11 = *(longlong *)stateOperatorIndices - (longlong)puVar10;
     do {
       *puVar10 = *(undefined4 *)(lVar11 + (longlong)puVar10);
       puVar10 = puVar10 + 1;
@@ -87,7 +87,8 @@ char * __thiscall hclOperatorSequenceTask::getName(hclOperatorSequenceTask *this
 // 142D99800  getDebugAttributes  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/task/operatorsequence/hcloperatorsequencetask.cpp:40)
 
 void __thiscall
-hclOperatorSequenceTask::getDebugAttributes(hclOperatorSequenceTask *this,DebugAttributes *param_1)
+hclOperatorSequenceTask::getDebugAttributes
+          (hclOperatorSequenceTask *this,DebugAttributes *attributesOut)
 
 {
   longlong lVar1;
@@ -105,7 +106,8 @@ hclOperatorSequenceTask::getDebugAttributes(hclOperatorSequenceTask *this,DebugA
   
   lVar1 = *(longlong *)(this->_padding_ + 0x18);
   hkStringBuf::operator=
-            (&param_1->m_extraInfo,(char *)(*(ulonglong *)(lVar1 + 0x18) & 0xfffffffffffffffe));
+            (&attributesOut->m_extraInfo,(char *)(*(ulonglong *)(lVar1 + 0x18) & 0xfffffffffffffffe)
+            );
   lVar5 = this->_padding_;
   uVar7 = 0;
   lVar2 = *(longlong *)(*(longlong *)(lVar1 + 0x60) + (longlong)*(int *)(lVar5 + 0x134) * 8);
@@ -149,7 +151,7 @@ hclOperatorSequenceTask::getDebugAttributes(hclOperatorSequenceTask *this,DebugA
           local_68.m_addr = &local_res20;
           local_58.m_addr = &local_68;
           local_58.m_type = (Type *)&local_58;
-          hkStringBuf::appendFormatV(&param_1->m_extraInfo,"\n- {}",(Vector *)&local_58);
+          hkStringBuf::appendFormatV(&attributesOut->m_extraInfo,"\n- {}",(Vector *)&local_58);
           uVar8 = uVar8 - 1;
         } while (uVar8 != 0);
       }
@@ -168,7 +170,7 @@ hclOperatorSequenceTask::getDebugAttributes(hclOperatorSequenceTask *this,DebugA
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hclOperatorSequenceTask::process(hclOperatorSequenceTask *this,Input *param_1)
+void __thiscall hclOperatorSequenceTask::process(hclOperatorSequenceTask *this,Input *input)
 
 {
   undefined8 uVar1;
@@ -314,7 +316,7 @@ void __thiscall hclOperatorSequenceTask::process(hclOperatorSequenceTask *this,I
 
 hclPreExecuteClothTask * __thiscall
 hclPreExecuteClothTask::hclPreExecuteClothTask
-          (hclPreExecuteClothTask *this,hclOperatorExecutionData *param_1,hkStopwatch *param_2)
+          (hclPreExecuteClothTask *this,hclOperatorExecutionData *exeData,hkStopwatch *timer)
 
 {
   hclWorld *phVar1;
@@ -326,14 +328,14 @@ hclPreExecuteClothTask::hclPreExecuteClothTask
   undefined3 uVar7;
   float fVar8;
   
-  fVar4 = param_1->m_timeStep;
-  uVar5 = *(undefined4 *)&param_1->field_0x4;
-  phVar1 = param_1->m_world;
-  phVar2 = param_1->m_clothInstance;
-  pvVar3 = param_1->m_runtimeBuffer;
-  hVar6.m_bool = (param_1->m_onTheFlyNotifications).m_bool;
-  uVar7 = *(undefined3 *)&param_1->field_0x21;
-  fVar8 = param_1->m_stateTiming;
+  fVar4 = exeData->m_timeStep;
+  uVar5 = *(undefined4 *)&exeData->field_0x4;
+  phVar1 = exeData->m_world;
+  phVar2 = exeData->m_clothInstance;
+  pvVar3 = exeData->m_runtimeBuffer;
+  hVar6.m_bool = (exeData->m_onTheFlyNotifications).m_bool;
+  uVar7 = *(undefined3 *)&exeData->field_0x21;
+  fVar8 = exeData->m_stateTiming;
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkTask_;
@@ -346,7 +348,7 @@ hclPreExecuteClothTask::hclPreExecuteClothTask
   (this->m_executionData).m_onTheFlyNotifications = (hkBool)hVar6.m_bool;
   *(undefined3 *)&(this->m_executionData).field_0x21 = uVar7;
   (this->m_executionData).m_stateTiming = fVar8;
-  this->m_timer = param_2;
+  this->m_timer = timer;
   return this;
 }
 
@@ -363,11 +365,12 @@ char * __thiscall hclPreExecuteClothTask::getName(hclPreExecuteClothTask *this)
 // 142D99A30  getDebugAttributes  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/task/operatorsequence/hcloperatorsequencetask.cpp:130)
 
 void __thiscall
-hclPreExecuteClothTask::getDebugAttributes(hclPreExecuteClothTask *this,DebugAttributes *param_1)
+hclPreExecuteClothTask::getDebugAttributes
+          (hclPreExecuteClothTask *this,DebugAttributes *attributesOut)
 
 {
   hkStringBuf::operator=
-            (&param_1->m_extraInfo,
+            (&attributesOut->m_extraInfo,
              (char *)(*(ulonglong *)(*(longlong *)(this->_padding_ + 0x18) + 0x18) &
                      0xfffffffffffffffe));
   return;
@@ -377,7 +380,7 @@ hclPreExecuteClothTask::getDebugAttributes(hclPreExecuteClothTask *this,DebugAtt
 // 142D9A000  process  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/task/operatorsequence/hcloperatorsequencetask.cpp:136)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
-void __thiscall hclPreExecuteClothTask::process(hclPreExecuteClothTask *this,Input *param_1)
+void __thiscall hclPreExecuteClothTask::process(hclPreExecuteClothTask *this,Input *input)
 
 {
   hclWorld *phVar1;
@@ -433,7 +436,7 @@ void __thiscall hclPreExecuteClothTask::process(hclPreExecuteClothTask *this,Inp
 
 hclPostExecuteClothTask * __thiscall
 hclPostExecuteClothTask::hclPostExecuteClothTask
-          (hclPostExecuteClothTask *this,hclOperatorExecutionData *param_1,hkStopwatch *param_2)
+          (hclPostExecuteClothTask *this,hclOperatorExecutionData *exeData,hkStopwatch *timer)
 
 {
   hclWorld *phVar1;
@@ -445,14 +448,14 @@ hclPostExecuteClothTask::hclPostExecuteClothTask
   undefined3 uVar7;
   float fVar8;
   
-  fVar4 = param_1->m_timeStep;
-  uVar5 = *(undefined4 *)&param_1->field_0x4;
-  phVar1 = param_1->m_world;
-  phVar2 = param_1->m_clothInstance;
-  pvVar3 = param_1->m_runtimeBuffer;
-  hVar6.m_bool = (param_1->m_onTheFlyNotifications).m_bool;
-  uVar7 = *(undefined3 *)&param_1->field_0x21;
-  fVar8 = param_1->m_stateTiming;
+  fVar4 = exeData->m_timeStep;
+  uVar5 = *(undefined4 *)&exeData->field_0x4;
+  phVar1 = exeData->m_world;
+  phVar2 = exeData->m_clothInstance;
+  pvVar3 = exeData->m_runtimeBuffer;
+  hVar6.m_bool = (exeData->m_onTheFlyNotifications).m_bool;
+  uVar7 = *(undefined3 *)&exeData->field_0x21;
+  fVar8 = exeData->m_stateTiming;
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkTask_;
@@ -465,7 +468,7 @@ hclPostExecuteClothTask::hclPostExecuteClothTask
   (this->m_executionData).m_onTheFlyNotifications = (hkBool)hVar6.m_bool;
   *(undefined3 *)&(this->m_executionData).field_0x21 = uVar7;
   (this->m_executionData).m_stateTiming = fVar8;
-  this->m_timer = param_2;
+  this->m_timer = timer;
   return this;
 }
 
@@ -509,11 +512,12 @@ char * __thiscall hclPostExecuteClothTask::getName(hclPostExecuteClothTask *this
 // 142D99A00  getDebugAttributes  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/task/operatorsequence/hcloperatorsequencetask.cpp:184)
 
 void __thiscall
-hclPostExecuteClothTask::getDebugAttributes(hclPostExecuteClothTask *this,DebugAttributes *param_1)
+hclPostExecuteClothTask::getDebugAttributes
+          (hclPostExecuteClothTask *this,DebugAttributes *attributesOut)
 
 {
   hkStringBuf::operator=
-            (&param_1->m_extraInfo,
+            (&attributesOut->m_extraInfo,
              (char *)(*(ulonglong *)(*(longlong *)(this->_padding_ + 0x18) + 0x18) &
                      0xfffffffffffffffe));
   return;
@@ -523,7 +527,7 @@ hclPostExecuteClothTask::getDebugAttributes(hclPostExecuteClothTask *this,DebugA
 // 142D99EC0  process  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/task/operatorsequence/hcloperatorsequencetask.cpp:190)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
-void __thiscall hclPostExecuteClothTask::process(hclPostExecuteClothTask *this,Input *param_1)
+void __thiscall hclPostExecuteClothTask::process(hclPostExecuteClothTask *this,Input *input)
 
 {
   hclWorld *phVar1;

@@ -2,27 +2,27 @@
 
 // 1437B7150  mp_set_int  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_set_int.c:20)
 
-int __cdecl mp_set_int(mp_int *param_1,ulong param_2)
+int __cdecl mp_set_int(mp_int *a,ulong b)
 
 {
   int iVar1;
   uint uVar2;
   int iVar3;
   
-  mp_zero(param_1);
+  mp_zero(a);
   iVar3 = 0;
   do {
-    iVar1 = mp_mul_2d(param_1,4,param_1);
+    iVar1 = mp_mul_2d(a,4,a);
     if (iVar1 != 0) {
       return iVar1;
     }
-    uVar2 = param_2 >> 0x1c;
+    uVar2 = b >> 0x1c;
     iVar3 = iVar3 + 1;
-    param_2 = param_2 << 4;
-    *param_1->dp = *param_1->dp | uVar2;
-    param_1->used = param_1->used + 1;
+    b = b << 4;
+    *a->dp = *a->dp | uVar2;
+    a->used = a->used + 1;
   } while (iVar3 < 8);
-  mp_clamp(param_1);
+  mp_clamp(a);
   return 0;
 }
 

@@ -42,7 +42,7 @@
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CalloutMarkerPings_Update(gentity_s *param_1)
+void __cdecl G_CalloutMarkerPings_Update(gentity_s *player)
 
 {
   uint *puVar1;
@@ -51,23 +51,23 @@ void __cdecl G_CalloutMarkerPings_Update(gentity_s *param_1)
   undefined8 uVar4;
   uint uVar5;
   bool bVar6;
-  ThreadContext TVar7;
-  void *pvVar8;
-  playerState_s *ppVar9;
+  ThreadContext threadContext;
+  void *pvVar7;
+  playerState_s *ppVar8;
   GHandler *this;
-  int iVar10;
-  ulonglong uVar11;
-  gentity_s *pgVar12;
+  int iVar9;
+  ulonglong uVar10;
+  gentity_s *pgVar11;
+  longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
-  uchar *puVar15;
-  longlong lVar16;
-  char cVar17;
-  uint uVar18;
-  ulonglong uVar19;
-  uchar *puVar20;
-  ulonglong uVar21;
-  int iVar22;
+  uchar *puVar14;
+  longlong lVar15;
+  char cVar16;
+  uint uVar17;
+  ulonglong uVar18;
+  uchar *puVar19;
+  ulonglong uVar20;
+  int iVar21;
   undefined1 auStackY_e8 [32];
   uint local_98;
   int local_94;
@@ -81,13 +81,13 @@ void __cdecl G_CalloutMarkerPings_Update(gentity_s *param_1)
   
   local_70 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp",
                        0x19,ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  pvVar8 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar8 + 0x3da0);
+  pvVar7 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar7 + 0x3da0);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -107,8 +107,8 @@ void __cdecl G_CalloutMarkerPings_Update(gentity_s *param_1)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
-  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
+  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -122,31 +122,31 @@ void __cdecl G_CalloutMarkerPings_Update(gentity_s *param_1)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar4 = rdtsc();
-  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x3da8) = (int)uVar4;
+  *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x3da8) = (int)uVar4;
   bVar6 = Sys_HasValidCurrentThreadContext();
   if (bVar6) {
-    TVar7 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar7 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  uVar11 = 0;
+  uVar10 = 0;
   local_80 = 0;
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar7,0x156,(char *)0x0,0);
-  ppVar9 = G_GetEntityPlayerState(param_1);
-  uVar18 = SvClient::ms_clientCount;
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x156,(char *)0x0,0);
+  ppVar8 = G_GetEntityPlayerState(player);
+  uVar17 = SvClient::ms_clientCount;
   local_68[1] = 0xffffffff;
   local_68[2] = 0xffffffff;
   local_68[3] = 0xffffffff;
-  uVar3 = ppVar9->clientNum;
-  local_88 = ppVar9;
+  uVar3 = ppVar8->clientNum;
+  local_88 = ppVar8;
   if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -170,28 +170,28 @@ void __cdecl G_CalloutMarkerPings_Update(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp",
                        0x3a,ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( ps->clientNum ) )","%s");
   }
-  pgVar12 = g_entities + ppVar9->clientNum;
-  if ((pgVar12 == (gentity_s *)0x0) || (pgVar12->client == (gclient_s *)0x0)) {
+  pgVar11 = g_entities + ppVar8->clientNum;
+  if ((pgVar11 == (gentity_s *)0x0) || (pgVar11->client == (gclient_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp",
                        0x3c,ASSERT_TYPE_ASSERT,"( pEnt && pEnt->client )","%s");
   }
-  iVar10 = (pgVar12->client->sess).cs.squadIndex;
-  uVar3 = (pgVar12->client->sess).cs.clientIndex;
-  iVar22 = 1;
-  lVar13 = (longlong)(int)SvClient::ms_clientCount;
+  iVar9 = (pgVar11->client->sess).cs.squadIndex;
+  uVar3 = (pgVar11->client->sess).cs.clientIndex;
+  iVar21 = 1;
+  lVar12 = (longlong)(int)SvClient::ms_clientCount;
   local_68[0] = uVar3;
   this = GHandler::getHandler();
-  GHandler::GetPlayerTeam(this,ppVar9->clientNum,(team_t *)&local_94);
-  if (0 < (int)uVar18) {
-    lVar16 = 1;
-    uVar19 = uVar11;
-    uVar21 = uVar11;
+  GHandler::GetPlayerTeam(this,ppVar8->clientNum,(team_t *)&local_94);
+  if (0 < (int)uVar17) {
+    lVar15 = 1;
+    uVar18 = uVar10;
+    uVar20 = uVar10;
     do {
-      ppVar9 = local_88;
-      if (3 < lVar16) break;
-      uVar18 = (uint)uVar11;
-      if (0x7ff < uVar18) {
+      ppVar8 = local_88;
+      if (3 < lVar15) break;
+      uVar17 = (uint)uVar10;
+      if (0x7ff < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -202,50 +202,50 @@ void __cdecl G_CalloutMarkerPings_Update(gentity_s *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar21] != g_entityIsInUse[uVar19]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar20] != g_entityIsInUse[uVar18]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if ((g_entityIsInUse[uVar19] != '\0') && (uVar18 != local_88->clientNum)) {
-        lVar14 = (longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar21;
-        if ((lVar14 == 0) || (*(longlong *)(lVar14 + 0x150) == 0)) {
+      if ((g_entityIsInUse[uVar18] != '\0') && (uVar17 != local_88->clientNum)) {
+        lVar13 = (longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar20;
+        if ((lVar13 == 0) || (*(longlong *)(lVar13 + 0x150) == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp"
                              ,0x4b,ASSERT_TYPE_ASSERT,"( pEnt && pEnt->client )","%s");
         }
-        lVar14 = *(longlong *)(lVar14 + 0x150);
-        if ((*(int *)(lVar14 + 0x5638) == local_94) && (*(int *)(lVar14 + 0x5760) == iVar10)) {
-          local_68[lVar16] = *(uint *)(lVar14 + 0x5634);
-          iVar22 = iVar22 + 1;
-          lVar16 = lVar16 + 1;
+        lVar13 = *(longlong *)(lVar13 + 0x150);
+        if ((*(int *)(lVar13 + 0x5638) == local_94) && (*(int *)(lVar13 + 0x5760) == iVar9)) {
+          local_68[lVar15] = *(uint *)(lVar13 + 0x5634);
+          iVar21 = iVar21 + 1;
+          lVar15 = lVar15 + 1;
         }
       }
-      uVar11 = (ulonglong)(uVar18 + 1);
-      uVar19 = uVar19 + 1;
-      uVar21 = uVar21 + 0x5b0;
-    } while ((longlong)uVar19 < lVar13);
+      uVar10 = (ulonglong)(uVar17 + 1);
+      uVar18 = uVar18 + 1;
+      uVar20 = uVar20 + 0x5b0;
+    } while ((longlong)uVar18 < lVar12);
   }
-  uVar11 = 0;
-  memset(ppVar9->calloutMarkerPings,0,0x1a0);
-  if (0 < iVar22) {
+  uVar10 = 0;
+  memset(ppVar8->calloutMarkerPings,0,0x1a0);
+  if (0 < iVar21) {
     local_90 = uVar3 & 0x1f;
-    local_78 = (longlong)iVar22;
+    local_78 = (longlong)iVar21;
     local_98 = 0;
-    uVar19 = uVar11;
-    uVar21 = uVar11;
+    uVar18 = uVar10;
+    uVar20 = uVar10;
     do {
-      uVar18 = local_68[uVar21];
-      if (uVar18 == 0xffffffff) break;
-      iVar10 = (int)uVar11;
-      puVar15 = &level.calloutMarkerPings[(int)(uVar18 * 0xd)].inventorySlot;
-      puVar20 = (uchar *)((longlong)ppVar9->calloutMarkerPings + (longlong)iVar10 * 8 + 4);
+      uVar17 = local_68[uVar20];
+      if (uVar17 == 0xffffffff) break;
+      iVar9 = (int)uVar10;
+      puVar14 = &level.calloutMarkerPings[(int)(uVar17 * 0xd)].inventorySlot;
+      puVar19 = (uchar *)((longlong)ppVar8->calloutMarkerPings + (longlong)iVar9 * 8 + 4);
       do {
-        uVar5 = (uint)uVar11;
-        cVar17 = (char)uVar19 + (char)uVar11;
-        if (0xa27 < uVar5 + (uVar18 * 0xd - iVar10)) {
+        uVar5 = (uint)uVar10;
+        cVar16 = (char)uVar18 + (char)uVar10;
+        if (0xa27 < uVar5 + (uVar17 * 0xd - iVar9)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp"
                              ,0x68,ASSERT_TYPE_ASSERT,
@@ -253,14 +253,14 @@ void __cdecl G_CalloutMarkerPings_Update(gentity_s *param_1)
                              "globalIndex doesn\'t index MAX_CALLOUT_MARKER_PINGS\n\t%i not in [0, %i)"
                             );
         }
-        if ((bool)puVar15[-2] != false) {
+        if ((bool)puVar14[-2] != false) {
           if (0xdf < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(puVar15 + (ulonglong)(uVar3 >> 5) * 4 + -0x24) &
+          if ((*(uint *)(puVar14 + (ulonglong)(uVar3 >> 5) * 4 + -0x24) &
               0x80000000U >> (sbyte)local_90) != 0) {
             if (0x33 < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -271,88 +271,88 @@ void __cdecl G_CalloutMarkerPings_Update(gentity_s *param_1)
                                  "localCalloutMarkerPingPSViewIndex doesn\'t index CALLOUT_MARKER_PING_PLAYER_WHOLE_TEAM_POOL_SIZE\n\t%i not in [0, %i)"
                                 );
             }
-            if (cVar17 == '\f') {
-              *puVar20 = *puVar15;
-              if (0xffff < (int)*(float *)(puVar15 + -0x28) + 0x8000U) {
+            if (cVar16 == '\f') {
+              *puVar19 = *puVar14;
+              if (0xffff < (int)*(float *)(puVar14 + -0x28) + 0x8000U) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              *(short *)(puVar20 + -4) = (short)(int)*(float *)(puVar15 + -0x28);
+              *(short *)(puVar19 + -4) = (short)(int)*(float *)(puVar14 + -0x28);
             }
-            else if ((cVar17 == '\b') || ((byte)(cVar17 - 4U) < 3)) {
-              *(short *)(puVar20 + -4) = *(short *)(puVar15 + -4);
-              iVar22 = (int)((((calloutMarkerPing_t *)(puVar15 + -0x30))->origin).v[0] * 0.25);
-              if (0xff < iVar22 + 0x80U) {
+            else if ((cVar16 == '\b') || ((byte)(cVar16 - 4U) < 3)) {
+              *(short *)(puVar19 + -4) = *(short *)(puVar14 + -4);
+              iVar21 = (int)((((calloutMarkerPing_t *)(puVar14 + -0x30))->origin).v[0] * 0.25);
+              if (0xff < iVar21 + 0x80U) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              puVar20[1] = (uchar)iVar22;
-              if (0xff < (int)(*(float *)(puVar15 + -0x2c) * 0.25) + 0x80U) {
+              puVar19[1] = (uchar)iVar21;
+              if (0xff < (int)(*(float *)(puVar14 + -0x2c) * 0.25) + 0x80U) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              *puVar20 = (uchar)(int)(*(float *)(puVar15 + -0x2c) * 0.25);
-              if (0xffff < (int)*(float *)(puVar15 + -0x28) + 0x8000U) {
+              *puVar19 = (uchar)(int)(*(float *)(puVar14 + -0x2c) * 0.25);
+              if (0xffff < (int)*(float *)(puVar14 + -0x28) + 0x8000U) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              *(short *)(puVar20 + -2) = (short)(int)*(float *)(puVar15 + -0x28);
+              *(short *)(puVar19 + -2) = (short)(int)*(float *)(puVar14 + -0x28);
             }
-            else if ((byte)(cVar17 - 9U) < 3) {
-              *(uint *)(puVar20 + -4) = *(uint *)(puVar15 + -8);
+            else if ((byte)(cVar16 - 9U) < 3) {
+              *(uint *)(puVar19 + -4) = *(uint *)(puVar14 + -8);
             }
-            else if (cVar17 == '\a') {
-              *(ushort *)(puVar20 + -4) = (ushort)puVar15[1];
+            else if (cVar16 == '\a') {
+              *(ushort *)(puVar19 + -4) = (ushort)puVar14[1];
             }
             else {
-              iVar22 = (int)((((calloutMarkerPing_t *)(puVar15 + -0x30))->origin).v[0] * 0.5);
-              if (0x7fff < iVar22) {
-                iVar22 = 0x7fff;
+              iVar21 = (int)((((calloutMarkerPing_t *)(puVar14 + -0x30))->origin).v[0] * 0.5);
+              if (0x7fff < iVar21) {
+                iVar21 = 0x7fff;
               }
-              if (iVar22 < -0x8000) {
-                iVar22 = 0x8000;
+              if (iVar21 < -0x8000) {
+                iVar21 = 0x8000;
               }
-              *(short *)(puVar20 + -4) = (short)iVar22;
-              iVar22 = (int)(*(float *)(puVar15 + -0x2c) * 0.5);
-              if (0x7fff < (int)(*(float *)(puVar15 + -0x2c) * 0.5)) {
-                iVar22 = 0x7fff;
+              *(short *)(puVar19 + -4) = (short)iVar21;
+              iVar21 = (int)(*(float *)(puVar14 + -0x2c) * 0.5);
+              if (0x7fff < (int)(*(float *)(puVar14 + -0x2c) * 0.5)) {
+                iVar21 = 0x7fff;
               }
-              if (iVar22 < -0x8000) {
-                iVar22 = 0x8000;
+              if (iVar21 < -0x8000) {
+                iVar21 = 0x8000;
               }
-              *(short *)(puVar20 + -2) = (short)iVar22;
-              iVar22 = (int)*(float *)(puVar15 + -0x28);
-              if (0x7fff < (int)*(float *)(puVar15 + -0x28)) {
-                iVar22 = 0x7fff;
+              *(short *)(puVar19 + -2) = (short)iVar21;
+              iVar21 = (int)*(float *)(puVar14 + -0x28);
+              if (0x7fff < (int)*(float *)(puVar14 + -0x28)) {
+                iVar21 = 0x7fff;
               }
-              if (iVar22 < -0x8000) {
-                iVar22 = 0x8000;
+              if (iVar21 < -0x8000) {
+                iVar21 = 0x8000;
               }
-              *(short *)puVar20 = (short)iVar22;
+              *(short *)puVar19 = (short)iVar21;
             }
-            puVar20[2] = (char)uVar18 + '\x01';
-            puVar20[3] = puVar15[-1];
+            puVar19[2] = (char)uVar17 + '\x01';
+            puVar19[3] = puVar14[-1];
           }
         }
-        puVar15 = puVar15 + 0x3c;
-        uVar11 = (ulonglong)(uVar5 + 1);
-        puVar20 = puVar20 + 8;
-      } while ((int)(uVar5 + 1 + (int)uVar19) < 0xd);
+        puVar14 = puVar14 + 0x3c;
+        uVar10 = (ulonglong)(uVar5 + 1);
+        puVar19 = puVar19 + 8;
+      } while ((int)(uVar5 + 1 + (int)uVar18) < 0xd);
       local_98 = local_98 + 0xd;
-      uVar11 = (ulonglong)local_98;
-      uVar19 = (ulonglong)((int)uVar19 - 0xd);
-      uVar21 = local_80 + 1;
-      ppVar9 = local_88;
-      local_80 = uVar21;
-    } while ((longlong)uVar21 < local_78);
+      uVar10 = (ulonglong)local_98;
+      uVar18 = (ulonglong)((int)uVar18 - 0xd);
+      uVar20 = local_80 + 1;
+      ppVar8 = local_88;
+      local_80 = uVar20;
+    } while ((longlong)uVar20 < local_78);
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -403,22 +403,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 G_CalloutMarkerPing_NotifyScript
-          (int param_1,int param_2,CalloutMarkerPingPool param_3,char *param_4)
+          (int ownerClientNum,int pingingClientNum,CalloutMarkerPingPool pool,char *notifyName)
 
 {
   uint uVar1;
-  scrContext_t *psVar2;
-  gentity_s *pgVar3;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   
-  pgVar3 = g_entities + param_1;
-  psVar2 = ScriptContext_Server();
+  ent = g_entities + ownerClientNum;
+  scrContext = ScriptContext_Server();
   uVar1 = 2;
-  if (param_1 != param_2) {
-    Scr_AddEntityNum(psVar2,param_2,ENTITY_CLASS_GENTITY);
+  if (ownerClientNum != pingingClientNum) {
+    Scr_AddEntityNum(scrContext,pingingClientNum,ENTITY_CLASS_GENTITY);
     uVar1 = 3;
   }
-  Scr_AddInt(psVar2,(uint)param_3);
-  Scr_AddString(psVar2,param_4);
+  Scr_AddInt(scrContext,(uint)pool);
+  Scr_AddString(scrContext,notifyName);
   if (GameScriptData::ms_gScriptData == (GameScriptData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_data.h",0x4e,
@@ -431,8 +431,8 @@ G_CalloutMarkerPing_NotifyScript
                        ASSERT_TYPE_ASSERT,"(ms_allocatedType != GameModeType::NONE)",
                        "%s\n\tAttempting to access game data outside of an active game context");
   }
-  uVar1 = GScr_ExecEntThread(pgVar3,GameScriptData::ms_gScriptData->lui_callback,uVar1);
-  Scr_FreeThread(psVar2,uVar1);
+  uVar1 = GScr_ExecEntThread(ent,GameScriptData::ms_gScriptData->lui_callback,uVar1);
+  Scr_FreeThread(scrContext,uVar1);
   return;
 }
 
@@ -482,7 +482,7 @@ G_CalloutMarkerPing_NotifyScript
 
 void __cdecl
 G_CalloutMarkerPings_ProcessPredictedCommand
-          (int param_1,int param_2,int param_3,int param_4,int param_5,int param_6)
+          (int clientNum,int parm1,int parm2,int parm3,int parm4,int parm5)
 
 {
   ulonglong uVar1;
@@ -492,20 +492,20 @@ G_CalloutMarkerPings_ProcessPredictedCommand
   calloutMarkerPing_t *pcVar5;
   BG_SpawnGroup_Loot_ItemDef *pBVar6;
   BG_SpawnGroup_Loot_Table *pBVar7;
-  GHandler *pGVar8;
-  dvar_t *pdVar9;
-  char *pcVar10;
-  CalloutMarkerPingPool *pCVar11;
-  byte bVar12;
-  short sVar13;
-  uint uVar14;
-  longlong lVar15;
-  char cVar16;
-  CalloutMarkerPingPool CVar17;
-  int iVar18;
-  byte bVar19;
-  float fVar20;
-  float fVar21;
+  GHandler *handler;
+  dvar_t *pdVar8;
+  char *dvarName;
+  CalloutMarkerPingPool *pCVar9;
+  byte bVar10;
+  short sVar11;
+  uint uVar12;
+  longlong lVar13;
+  char cVar14;
+  CalloutMarkerPingPool CVar15;
+  int iVar16;
+  byte bVar17;
+  float fVar18;
+  float fVar19;
   undefined1 auStackY_1f8 [32];
   short local_190;
   float local_18c;
@@ -522,62 +522,63 @@ G_CalloutMarkerPings_ProcessPredictedCommand
   
   pgVar2 = g_entities;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  uVar1 = (ulonglong)(uint)param_3;
-  if (g_entities[param_1].client == (gclient_s *)0x0) {
+  uVar1 = (ulonglong)(uint)parm2;
+  if (g_entities[clientNum].client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp",
                        0xc3,ASSERT_TYPE_ASSERT,"( ent->client )","%s");
   }
-  bVar12 = (byte)param_3;
-  if (param_2 == -1) {
-    if (0x33 < bVar12) {
+  bVar10 = (byte)parm2;
+  if (parm1 == -1) {
+    if (0x33 < bVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp"
                          ,0xc9,ASSERT_TYPE_ASSERT,"(unsigned)( viewIndex ) < (unsigned)( 13 * 4 )",
                          "viewIndex doesn\'t index CALLOUT_MARKER_PING_PLAYER_WHOLE_TEAM_POOL_SIZE\n\t%i not in [0, %i)"
                         );
     }
-    bVar19 = *(byte *)((longlong)((g_entities[param_1].client)->ps).calloutMarkerPings +
+    bVar17 = *(byte *)((longlong)((g_entities[clientNum].client)->ps).calloutMarkerPings +
                       (uVar1 & 0xff) * 8 + 6);
-    if (bVar19 == 0) {
-      iVar18 = -1;
+    if (bVar17 == 0) {
+      iVar16 = -1;
     }
     else {
-      iVar18 = bVar19 - 1;
+      iVar16 = bVar17 - 1;
     }
-    if (0x33 < bVar12) {
+    if (0x33 < bVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_calloutmarkerping_mp.h"
                          ,0xaf,ASSERT_TYPE_ASSERT,"(unsigned)( viewIndex ) < (unsigned)( 13 * 4 )",
                          "viewIndex doesn\'t index CALLOUT_MARKER_PING_PLAYER_WHOLE_TEAM_POOL_SIZE\n\t%i not in [0, %i)"
                         );
     }
-    uVar14 = (uint)((uVar1 & 0xff) / 0xd);
-    if (3 < uVar14) {
+    uVar12 = (uint)((uVar1 & 0xff) / 0xd);
+    if (3 < uVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_calloutmarkerping_mp.h"
                          ,0xb2,ASSERT_TYPE_ASSERT,"(unsigned)( teammateIndex ) < (unsigned)( 4 )",
                          "teammateIndex doesn\'t index CALLOUT_MARKER_PING_MAX_TEAM_SIZE\n\t%i not in [0, %i)"
                         );
     }
-    uVar14 = (int)(uVar1 & 0xff) + uVar14 * -0xd;
-    if (0xc < uVar14) {
+    uVar12 = (int)(uVar1 & 0xff) + uVar12 * -0xd;
+    if (0xc < uVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_calloutmarkerping_mp.h"
                          ,0xb5,ASSERT_TYPE_ASSERT,"(unsigned)( poolIndex ) < (unsigned)( 13 )",
                          "poolIndex doesn\'t index CALLOUT_MARKER_PING_LOCAL_PLAYER_POOL_SIZE\n\t%i not in [0, %i)"
                         );
     }
-    if (iVar18 == -1) {
+    if (iVar16 == -1) {
       return;
     }
-    CVar17 = (CalloutMarkerPingPool)uVar14;
-    if (iVar18 == param_1) {
-      pcVar5 = G_CalloutMarkerPing_Get(param_1,uVar14 & 0xff);
-      if ((((CVar17 == CONST_CALLOUT_POOL_ID_VEHICLE) ||
-           ((byte)(CVar17 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) && (pcVar5->entNum != 0x7ff)) &&
+    CVar15 = (CalloutMarkerPingPool)uVar12;
+    if (iVar16 == clientNum) {
+      pcVar5 = G_CalloutMarkerPing_Get(clientNum,uVar12 & 0xff);
+      if ((((CVar15 == CONST_CALLOUT_POOL_ID_VEHICLE) ||
+           ((byte)(CVar15 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) && (pcVar5->entNum != 0x7ff)) &&
          (g_entities[pcVar5->entNum].client != (gclient_s *)0x0)) {
-        G_CalloutMarkerPing_NotifyScript(iVar18,param_1,CVar17,"calloutmarkerping_enemy_repinged");
+        G_CalloutMarkerPing_NotifyScript(iVar16,clientNum,CVar15,"calloutmarkerping_enemy_repinged")
+        ;
         return;
       }
       *(undefined8 *)&pcVar5->origin = 0;
@@ -594,53 +595,53 @@ G_CalloutMarkerPings_ProcessPredictedCommand
       *(undefined8 *)&(pcVar5->clientMask).field_0x4 = 0;
       *(undefined8 *)&(pcVar5->clientMask).field_0xc = 0;
       *(undefined8 *)&(pcVar5->clientMask).field_0x14 = 0;
-      G_CalloutMarkerPing_NotifyScript(iVar18,param_1,CVar17,"calloutmarkerping_cleared");
+      G_CalloutMarkerPing_NotifyScript(iVar16,clientNum,CVar15,"calloutmarkerping_cleared");
       return;
     }
-    pcVar5 = G_CalloutMarkerPing_Get(iVar18,uVar14 & 0xff);
+    pcVar5 = G_CalloutMarkerPing_Get(iVar16,uVar12 & 0xff);
     if (pcVar5 == (calloutMarkerPing_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp"
                          ,0xae,ASSERT_TYPE_ASSERT,"(calloutMarkerPing)","%s");
     }
-    if (pgVar2[param_1].client != (gclient_s *)0x0) {
-      bVar12 = pcVar5->feedback;
-      bVar19 = (byte)(1 << ((byte)((pgVar2[param_1].client)->sess).cs.game_extrainfo & 7));
-      if ((bVar19 & bVar12) != 0) {
-        pcVar5->feedback = ~bVar19 & bVar12;
+    if (pgVar2[clientNum].client != (gclient_s *)0x0) {
+      bVar10 = pcVar5->feedback;
+      bVar17 = (byte)(1 << ((byte)((pgVar2[clientNum].client)->sess).cs.game_extrainfo & 7));
+      if ((bVar17 & bVar10) != 0) {
+        pcVar5->feedback = ~bVar17 & bVar10;
         G_CalloutMarkerPing_NotifyScript
-                  (iVar18,param_1,CVar17,"calloutmarkerping_acknowledged_cancel");
+                  (iVar16,clientNum,CVar15,"calloutmarkerping_acknowledged_cancel");
         return;
       }
-      pcVar5->feedback = bVar12 | bVar19;
-      G_CalloutMarkerPing_NotifyScript(iVar18,param_1,CVar17,"calloutmarkerping_acknowledged");
+      pcVar5->feedback = bVar10 | bVar17;
+      G_CalloutMarkerPing_NotifyScript(iVar16,clientNum,CVar15,"calloutmarkerping_acknowledged");
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp",
                        0xaf,ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  if (0xc < (uint)param_2) {
+  if (0xc < (uint)parm1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp",
                        0xf2,ASSERT_TYPE_ASSERT,
                        "(poolIndex >= 0 && poolIndex < CalloutMarkerPingPool::CONST_CALLOUT_POOL_INVALID)"
                        ,"%s");
   }
-  uVar14 = 0;
-  cVar16 = (char)param_2;
-  sVar13 = (short)param_3;
-  if ((cVar16 == '\b') || ((byte)(cVar16 - 4U) < 3)) {
-    iVar18 = G_IsEntityInUse((int)sVar13);
-    if (iVar18 == 0) {
+  uVar12 = 0;
+  cVar14 = (char)parm1;
+  sVar11 = (short)parm2;
+  if ((cVar14 == '\b') || ((byte)(cVar14 - 4U) < 3)) {
+    iVar16 = G_IsEntityInUse((int)sVar11);
+    if (iVar16 == 0) {
       return;
     }
   }
-  else if ((byte)(cVar16 - 9U) < 3) {
-    if (param_3 == -1) {
+  else if ((byte)(cVar14 - 9U) < 3) {
+    if (parm2 == -1) {
       return;
     }
-    bVar3 = ScriptableSv_GetInstanceInUse(param_3);
+    bVar3 = ScriptableSv_GetInstanceInUse(parm2);
     if (!bVar3) {
       return;
     }
@@ -650,7 +651,7 @@ G_CalloutMarkerPings_ProcessPredictedCommand
                          ,0x51,ASSERT_TYPE_ASSERT,"( g_scriptableSv_instanceContexts )","%s");
     }
     ScriptableCommon_AssertCountsInitialized();
-    if (g_scriptableWorldCounts.serverInstanceCount <= (uint)param_3) {
+    if (g_scriptableWorldCounts.serverInstanceCount <= (uint)parm2) {
       ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
@@ -660,18 +661,18 @@ G_CalloutMarkerPings_ProcessPredictedCommand
                          "scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                         );
     }
-    lVar15 = *(longlong *)&g_scriptableSv_instanceContexts[uVar1].commonContext;
-    if (lVar15 == 0) {
+    lVar13 = *(longlong *)&g_scriptableSv_instanceContexts[uVar1].commonContext;
+    if (lVar13 == 0) {
       return;
     }
-    pBVar6 = ScriptableSv_GetLootItemDef(param_3);
+    pBVar6 = ScriptableSv_GetLootItemDef(parm2);
     if (pBVar6 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-      if (*(int *)(lVar15 + 0x14) != 0) {
+      if (*(int *)(lVar13 + 0x14) != 0) {
         do {
-          bVar3 = ScriptableSv_GetPartIsUsable(param_3,uVar14);
+          bVar3 = ScriptableSv_GetPartIsUsable(parm2,uVar12);
           if (bVar3) goto LAB_140a8148d;
-          uVar14 = uVar14 + 1;
-        } while (uVar14 < *(uint *)(lVar15 + 0x14));
+          uVar12 = uVar12 + 1;
+        } while (uVar12 < *(uint *)(lVar13 + 0x14));
       }
       pBVar7 = ScriptableSv_GetLootTable();
       if ((pBVar6->type != pBVar7->itemTypeIndexCache) &&
@@ -681,35 +682,35 @@ G_CalloutMarkerPings_ProcessPredictedCommand
     }
   }
 LAB_140a8148d:
-  pdVar9 = DVARINT_calloutmarkerping_maxScriptablePings;
-  if ((byte)(cVar16 - 4U) < 3) {
-    pCVar11 = s_entityPools;
-    pcVar10 = "calloutmarkerping_maxEntityPings";
-    pdVar9 = DVARINT_calloutmarkerping_maxEntityPings;
+  pdVar8 = DVARINT_calloutmarkerping_maxScriptablePings;
+  if ((byte)(cVar14 - 4U) < 3) {
+    pCVar9 = s_entityPools;
+    dvarName = "calloutmarkerping_maxEntityPings";
+    pdVar8 = DVARINT_calloutmarkerping_maxEntityPings;
 LAB_140a81543:
-    iVar4 = Dvar_GetInt_Internal_DebugName(pdVar9,pcVar10);
-    iVar18 = 3;
+    iVar4 = Dvar_GetInt_Internal_DebugName(pdVar8,dvarName);
+    iVar16 = 3;
     if (iVar4 < 3) {
-      iVar18 = iVar4;
+      iVar16 = iVar4;
     }
 LAB_140a81552:
-    lVar15 = (longlong)iVar18;
+    lVar13 = (longlong)iVar16;
     iVar4 = -1;
-    if (0 < iVar18) {
+    if (0 < iVar16) {
       do {
-        pcVar5 = G_CalloutMarkerPing_Get(param_1,(uint)*pCVar11);
+        pcVar5 = G_CalloutMarkerPing_Get(clientNum,(uint)*pCVar9);
         if (((iVar4 == -1) || (pcVar5->active == false)) || (pcVar5->createdTime < iVar4)) {
           iVar4 = pcVar5->createdTime;
-          param_2 = (int)*pCVar11;
+          parm1 = (int)*pCVar9;
         }
-        pCVar11 = pCVar11 + 1;
-        lVar15 = lVar15 + -1;
-      } while (lVar15 != 0);
+        pCVar9 = pCVar9 + 1;
+        lVar13 = lVar13 + -1;
+      } while (lVar13 != 0);
     }
   }
   else {
-    if ((byte)(cVar16 - 9U) < 3) {
-      pCVar11 = s_scriptablePools;
+    if ((byte)(cVar14 - 9U) < 3) {
+      pCVar9 = s_scriptablePools;
       if (DVARINT_calloutmarkerping_maxScriptablePings == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -717,20 +718,20 @@ LAB_140a81552:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_calloutmarkerping_maxScriptablePings);
-      iVar18 = 3;
-      if ((pdVar9->current).integer < 3) {
-        iVar18 = (pdVar9->current).integer;
+      iVar16 = 3;
+      if ((pdVar8->current).integer < 3) {
+        iVar16 = (pdVar8->current).integer;
       }
       goto LAB_140a81552;
     }
-    if ((byte)(cVar16 - 1U) < 3) {
-      pCVar11 = s_dangerPools;
-      pcVar10 = "calloutmarkerping_maxDangerPings";
-      pdVar9 = DVARINT_calloutmarkerping_maxDangerPings;
+    if ((byte)(cVar14 - 1U) < 3) {
+      pCVar9 = s_dangerPools;
+      dvarName = "calloutmarkerping_maxDangerPings";
+      pdVar8 = DVARINT_calloutmarkerping_maxDangerPings;
       goto LAB_140a81543;
     }
   }
-  pcVar5 = G_CalloutMarkerPing_Get(param_1,param_2 & 0xff);
+  pcVar5 = G_CalloutMarkerPing_Get(clientNum,parm1 & 0xff);
   *(undefined8 *)&pcVar5->origin = 0;
   (pcVar5->origin).v[2] = 0.0;
   pcVar5->feedback = '\0';
@@ -747,35 +748,35 @@ LAB_140a81552:
   *(undefined8 *)&(pcVar5->clientMask).field_0x10 = 0xffffffffffffffff;
   pcVar5->active = true;
   pcVar5->createdTime = level.time;
-  CVar17 = (CalloutMarkerPingPool)param_2;
-  if ((CVar17 == CONST_CALLOUT_POOL_ID_VEHICLE) ||
-     ((byte)(CVar17 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) {
-    (pcVar5->origin).v[0] = (float)param_4;
-    (pcVar5->origin).v[2] = (float)param_6;
-    (pcVar5->origin).v[1] = (float)param_5;
-    pcVar5->entNum = sVar13;
+  CVar15 = (CalloutMarkerPingPool)parm1;
+  if ((CVar15 == CONST_CALLOUT_POOL_ID_VEHICLE) ||
+     ((byte)(CVar15 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) {
+    (pcVar5->origin).v[0] = (float)parm3;
+    (pcVar5->origin).v[2] = (float)parm5;
+    (pcVar5->origin).v[1] = (float)parm4;
+    pcVar5->entNum = sVar11;
   }
-  else if ((byte)(CVar17 - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) {
-    pcVar5->scriptableIndex = param_3;
+  else if ((byte)(CVar15 - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) {
+    pcVar5->scriptableIndex = parm2;
   }
-  else if (CVar17 == CONST_CALLOUT_POOL_ID_WORLD) {
-    pcVar5->gscObjectiveIndex = bVar12;
-    iVar18 = G_Objectives_GetObjectiveIndexFromPSIndex(param_1,bVar12);
-    pcVar5->gscGlobalObjectiveIndex = iVar18;
+  else if (CVar15 == CONST_CALLOUT_POOL_ID_WORLD) {
+    pcVar5->gscObjectiveIndex = bVar10;
+    iVar16 = G_Objectives_GetObjectiveIndexFromPSIndex(clientNum,bVar10);
+    pcVar5->gscGlobalObjectiveIndex = iVar16;
   }
   else {
-    fVar21 = 60.0;
-    local_190 = (short)param_4;
-    (pcVar5->origin).v[0] = (float)(int)sVar13 * 2.0;
+    fVar19 = 60.0;
+    local_190 = (short)parm3;
+    (pcVar5->origin).v[0] = (float)(int)sVar11 * 2.0;
     (pcVar5->origin).v[1] = (float)(int)local_190 * 2.0;
-    if ((short)param_5 == -0x3039) {
-      fVar20 = 60.0;
+    if ((short)parm4 == -0x3039) {
+      fVar18 = 60.0;
     }
     else {
-      fVar20 = (float)(int)(short)param_5;
+      fVar18 = (float)(int)(short)parm4;
     }
-    (pcVar5->origin).v[2] = fVar20;
-    if ((short)param_5 == -0x4d2) {
+    (pcVar5->origin).v[2] = fVar18;
+    if ((short)parm4 == -0x4d2) {
       local_168.v[0] = (pcVar5->origin).v[0];
       local_168.v[1] = (pcVar5->origin).v[1];
       local_158.v[2] = 10000.0;
@@ -803,14 +804,14 @@ LAB_140a81887:
         *(undefined8 *)&(pcVar5->clientMask).field_0x14 = 0;
         return;
       }
-      (pcVar5->origin).v[2] = fVar21 + local_b8.position.v[2];
+      (pcVar5->origin).v[2] = fVar19 + local_b8.position.v[2];
     }
-    else if ((short)param_5 == -0x3039) {
-      G_Client_GetViewOrigin(&(pgVar2[param_1].client)->ps,&local_188);
-      pGVar8 = GHandler::getHandler();
+    else if ((short)parm4 == -0x3039) {
+      G_Client_GetViewOrigin(&(pgVar2[clientNum].client)->ps,&local_188);
+      handler = GHandler::getHandler();
       BG_GetPlayerViewDirection
-                (&(pgVar2[param_1].client)->ps,&local_178,(vec3_t *)0x0,(vec3_t *)0x0,
-                 (BgHandler *)pGVar8,false);
+                (&(pgVar2[clientNum].client)->ps,&local_178,(vec3_t *)0x0,(vec3_t *)0x0,
+                 (BgHandler *)handler,false);
       if (4000.0 < local_188.v[2]) {
         local_128._0_8_ = 0;
         local_128._8_8_ = 0x457a0000bf800000;
@@ -828,36 +829,36 @@ LAB_140a81887:
       if (1.0 <= local_118.fraction) goto LAB_140a81887;
       (pcVar5->origin).v[0] = local_118.position.v[0];
       (pcVar5->origin).v[1] = local_118.position.v[1];
-      (pcVar5->origin).v[2] = fVar21 + local_118.position.v[2];
+      (pcVar5->origin).v[2] = fVar19 + local_118.position.v[2];
     }
   }
-  if (pgVar2[param_1].client != (gclient_s *)0x0) {
-    pcVar5->feedback = '\x01' << ((byte)((pgVar2[param_1].client)->sess).cs.game_extrainfo & 7);
+  if (pgVar2[clientNum].client != (gclient_s *)0x0) {
+    pcVar5->feedback = '\x01' << ((byte)((pgVar2[clientNum].client)->sess).cs.game_extrainfo & 7);
   }
-  G_CalloutMarkerPing_NotifyScript(param_1,param_1,CVar17,"calloutmarkerping_added");
+  G_CalloutMarkerPing_NotifyScript(clientNum,clientNum,CVar15,"calloutmarkerping_added");
   return;
 }
 
 
 // 140A80A30  G_CalloutMarkerPing_Clear  (game_mp/g_calloutmarkerping_mp.cpp:459)
 
-void __cdecl G_CalloutMarkerPing_Clear(calloutMarkerPing_t *param_1)
+void __cdecl G_CalloutMarkerPing_Clear(calloutMarkerPing_t *calloutMarkerPing)
 
 {
-  *(undefined8 *)&param_1->origin = 0;
-  *(undefined8 *)((longlong)&param_1->origin + 8) = 0;
-  param_1->active = false;
-  param_1->feedback = '\0';
-  param_1->inventorySlot = '\0';
-  param_1->gscObjectiveIndex = '\0';
-  *(undefined2 *)&param_1->field_0x32 = 0;
-  param_1->createdTime = 0;
-  param_1->entNum = 0x7ff;
-  param_1->gscGlobalObjectiveIndex = -1;
-  param_1->scriptableIndex = 0xffffffff;
-  *(undefined8 *)&(param_1->clientMask).field_0x4 = 0;
-  *(undefined8 *)&(param_1->clientMask).field_0xc = 0;
-  *(undefined8 *)&(param_1->clientMask).field_0x14 = 0;
+  *(undefined8 *)&calloutMarkerPing->origin = 0;
+  *(undefined8 *)((longlong)&calloutMarkerPing->origin + 8) = 0;
+  calloutMarkerPing->active = false;
+  calloutMarkerPing->feedback = '\0';
+  calloutMarkerPing->inventorySlot = '\0';
+  calloutMarkerPing->gscObjectiveIndex = '\0';
+  *(undefined2 *)&calloutMarkerPing->field_0x32 = 0;
+  calloutMarkerPing->createdTime = 0;
+  calloutMarkerPing->entNum = 0x7ff;
+  calloutMarkerPing->gscGlobalObjectiveIndex = -1;
+  calloutMarkerPing->scriptableIndex = 0xffffffff;
+  *(undefined8 *)&(calloutMarkerPing->clientMask).field_0x4 = 0;
+  *(undefined8 *)&(calloutMarkerPing->clientMask).field_0xc = 0;
+  *(undefined8 *)&(calloutMarkerPing->clientMask).field_0x14 = 0;
   return;
 }
 
@@ -946,27 +947,27 @@ void __cdecl G_CalloutMarkerPing_Init(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-calloutMarkerPing_t * __cdecl G_CalloutMarkerPing_Get(int param_1,int param_2)
+calloutMarkerPing_t * __cdecl G_CalloutMarkerPing_Get(int clientNum,int localPoolIndex)
 
 {
-  scrContext_t *psVar1;
-  char *pcVar2;
-  uint uVar3;
+  scrContext_t *scrContext;
+  char *error;
+  uint uVar1;
   
-  if (param_1 == -1) {
+  if (clientNum == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp",
                        0x1e0,ASSERT_TYPE_ASSERT,"( clientNum != -1 )","%s");
   }
-  if (0xc < (uint)param_2) {
-    psVar1 = ScriptContext_Server();
-    pcVar2 = va(
-               "index %i is an illegal callout marker ping local pool index. Valid indices are 0 to %i\n"
-               );
-    Scr_Error(COM_ERR_6135,psVar1,pcVar2);
+  if (0xc < (uint)localPoolIndex) {
+    scrContext = ScriptContext_Server();
+    error = va(
+              "index %i is an illegal callout marker ping local pool index. Valid indices are 0 to %i\n"
+              );
+    Scr_Error(COM_ERR_6135,scrContext,error);
   }
-  uVar3 = param_1 * 0xd + param_2;
-  if (0xa27 < uVar3) {
+  uVar1 = clientNum * 0xd + localPoolIndex;
+  if (0xa27 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp",
                        0x1eb,ASSERT_TYPE_ASSERT,
@@ -974,7 +975,7 @@ calloutMarkerPing_t * __cdecl G_CalloutMarkerPing_Get(int param_1,int param_2)
                        "finalCalloutIndex doesn\'t index MAX_CALLOUT_MARKER_PINGS\n\t%i not in [0, %i)"
                       );
   }
-  return level.calloutMarkerPings + (int)uVar3;
+  return level.calloutMarkerPings + (int)uVar1;
 }
 
 
@@ -1010,38 +1011,38 @@ calloutMarkerPing_t * __cdecl G_CalloutMarkerPing_Get(int param_1,int param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_CalloutMarkerPing_IsScriptablePingedByPlayer(int param_1,uint param_2)
+bool __cdecl G_CalloutMarkerPing_IsScriptablePingedByPlayer(int clientNum,uint scriptableIndex)
 
 {
   uint uVar1;
   byte bVar2;
-  scrContext_t *psVar3;
-  char *pcVar4;
-  longlong lVar5;
-  uint uVar6;
-  byte *pbVar7;
+  scrContext_t *scrContext;
+  char *error;
+  longlong lVar3;
+  uint uVar4;
+  byte *pbVar5;
   byte local_res18 [8];
   
-  uVar6 = 0;
+  uVar4 = 0;
   local_res18[0] = 9;
   local_res18[1] = 10;
-  pbVar7 = local_res18;
+  pbVar5 = local_res18;
   local_res18[2] = 0xb;
   while( true ) {
-    bVar2 = *pbVar7;
-    if (param_1 == -1) {
+    bVar2 = *pbVar5;
+    if (clientNum == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp"
                          ,0x1e0,ASSERT_TYPE_ASSERT,"( clientNum != -1 )","%s");
     }
     if (0xc < bVar2) {
-      psVar3 = ScriptContext_Server();
-      pcVar4 = va(
-                 "index %i is an illegal callout marker ping local pool index. Valid indices are 0 to %i\n"
-                 );
-      Scr_Error(COM_ERR_6135,psVar3,pcVar4);
+      scrContext = ScriptContext_Server();
+      error = va(
+                "index %i is an illegal callout marker ping local pool index. Valid indices are 0 to %i\n"
+                );
+      Scr_Error(COM_ERR_6135,scrContext,error);
     }
-    uVar1 = param_1 * 0xd + (uint)bVar2;
+    uVar1 = clientNum * 0xd + (uint)bVar2;
     if (0xa27 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp"
@@ -1050,17 +1051,17 @@ bool __cdecl G_CalloutMarkerPing_IsScriptablePingedByPlayer(int param_1,uint par
                          "finalCalloutIndex doesn\'t index MAX_CALLOUT_MARKER_PINGS\n\t%i not in [0, %i)"
                         );
     }
-    lVar5 = (longlong)(int)uVar1;
-    if (lVar5 * 0x3c == -0x14a6743f0) {
+    lVar3 = (longlong)(int)uVar1;
+    if (lVar3 * 0x3c == -0x14a6743f0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp"
                          ,0x1fd,ASSERT_TYPE_ASSERT,"(calloutMarkerPing)","%s");
     }
-    if ((level.calloutMarkerPings[lVar5].active != false) &&
-       (level.calloutMarkerPings[lVar5].scriptableIndex == param_2)) break;
-    uVar6 = uVar6 + 1;
-    pbVar7 = pbVar7 + 1;
-    if (2 < uVar6) {
+    if ((level.calloutMarkerPings[lVar3].active != false) &&
+       (level.calloutMarkerPings[lVar3].scriptableIndex == scriptableIndex)) break;
+    uVar4 = uVar4 + 1;
+    pbVar5 = pbVar5 + 1;
+    if (2 < uVar4) {
       return false;
     }
   }
@@ -1085,11 +1086,11 @@ bool __cdecl G_CalloutMarkerPing_IsScriptablePingedByPlayer(int param_1,uint par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CalloutMarkerPing_SetInitialFeedback(gentity_s *param_1,calloutMarkerPing_t *param_2)
+void __cdecl G_CalloutMarkerPing_SetInitialFeedback(gentity_s *player,calloutMarkerPing_t *ping)
 
 {
-  if ((param_2 != (calloutMarkerPing_t *)0x0) && (param_1->client != (gclient_s *)0x0)) {
-    param_2->feedback = '\x01' << ((byte)(param_1->client->sess).cs.game_extrainfo & 7);
+  if ((ping != (calloutMarkerPing_t *)0x0) && (player->client != (gclient_s *)0x0)) {
+    ping->feedback = '\x01' << ((byte)(player->client->sess).cs.game_extrainfo & 7);
   }
   return;
 }
@@ -1131,107 +1132,107 @@ void __cdecl G_CalloutMarkerPing_SetInitialFeedback(gentity_s *param_1,calloutMa
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_Create(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_Create(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uchar uVar1;
   bool bVar2;
-  int iVar3;
-  uint uVar4;
-  int iVar5;
-  gentity_s *pgVar6;
-  calloutMarkerPing_t *pcVar7;
-  char cVar8;
+  int localPoolIndex;
+  uint uVar3;
+  int iVar4;
+  gentity_s *pgVar5;
+  calloutMarkerPing_t *pcVar6;
+  char cVar7;
   undefined1 auStackY_78 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  pgVar6 = GetEntity(param_2);
-  iVar5 = (pgVar6->s).clientNum;
-  iVar3 = Scr_GetInt(param_1,0);
-  pcVar7 = G_CalloutMarkerPing_Get(iVar5,iVar3);
-  *(undefined8 *)&pcVar7->origin = 0;
-  (pcVar7->origin).v[2] = 0.0;
-  pcVar7->active = false;
-  pcVar7->feedback = '\0';
-  pcVar7->inventorySlot = '\0';
-  pcVar7->gscObjectiveIndex = '\0';
-  *(undefined2 *)&pcVar7->field_0x32 = 0;
-  pcVar7->createdTime = 0;
-  pcVar7->entNum = 0x7ff;
-  pcVar7->gscGlobalObjectiveIndex = -1;
-  pcVar7->scriptableIndex = 0xffffffff;
-  *(undefined8 *)&pcVar7->clientMask = 0;
-  *(undefined8 *)&(pcVar7->clientMask).field_0x8 = 0;
-  *(undefined8 *)&(pcVar7->clientMask).field_0x10 = 0;
-  *(undefined4 *)&(pcVar7->clientMask).field_0x18 = 0;
-  Scr_GetVector(param_1,1,&local_38);
-  (pcVar7->origin).v[0] = local_38.v[0];
-  (pcVar7->origin).v[1] = local_38.v[1];
-  (pcVar7->origin).v[2] = local_38.v[2];
-  *(undefined8 *)&pcVar7->clientMask = 0xffffffffffffffff;
-  *(undefined8 *)&(pcVar7->clientMask).field_0x8 = 0xffffffffffffffff;
-  *(undefined8 *)&(pcVar7->clientMask).field_0x10 = 0xffffffffffffffff;
-  *(undefined4 *)&(pcVar7->clientMask).field_0x18 = 0xffffffff;
-  cVar8 = (char)iVar3;
-  if (cVar8 == '\f') {
-    uVar4 = Scr_GetNumParam(param_1);
-    if (uVar4 != 3) {
-      Scr_Error(COM_ERR_6432,param_1,
+  pgVar5 = GetEntity(entref);
+  iVar4 = (pgVar5->s).clientNum;
+  localPoolIndex = Scr_GetInt(scrContext,0);
+  pcVar6 = G_CalloutMarkerPing_Get(iVar4,localPoolIndex);
+  *(undefined8 *)&pcVar6->origin = 0;
+  (pcVar6->origin).v[2] = 0.0;
+  pcVar6->active = false;
+  pcVar6->feedback = '\0';
+  pcVar6->inventorySlot = '\0';
+  pcVar6->gscObjectiveIndex = '\0';
+  *(undefined2 *)&pcVar6->field_0x32 = 0;
+  pcVar6->createdTime = 0;
+  pcVar6->entNum = 0x7ff;
+  pcVar6->gscGlobalObjectiveIndex = -1;
+  pcVar6->scriptableIndex = 0xffffffff;
+  *(undefined8 *)&pcVar6->clientMask = 0;
+  *(undefined8 *)&(pcVar6->clientMask).field_0x8 = 0;
+  *(undefined8 *)&(pcVar6->clientMask).field_0x10 = 0;
+  *(undefined4 *)&(pcVar6->clientMask).field_0x18 = 0;
+  Scr_GetVector(scrContext,1,&local_38);
+  (pcVar6->origin).v[0] = local_38.v[0];
+  (pcVar6->origin).v[1] = local_38.v[1];
+  (pcVar6->origin).v[2] = local_38.v[2];
+  *(undefined8 *)&pcVar6->clientMask = 0xffffffffffffffff;
+  *(undefined8 *)&(pcVar6->clientMask).field_0x8 = 0xffffffffffffffff;
+  *(undefined8 *)&(pcVar6->clientMask).field_0x10 = 0xffffffffffffffff;
+  *(undefined4 *)&(pcVar6->clientMask).field_0x18 = 0xffffffff;
+  cVar7 = (char)localPoolIndex;
+  if (cVar7 == '\f') {
+    uVar3 = Scr_GetNumParam(scrContext);
+    if (uVar3 != 3) {
+      Scr_Error(COM_ERR_6432,scrContext,
                 "An inventory slot is required when adding a ping on any inventory slot");
       return;
     }
-    iVar5 = Scr_GetInt(param_1,2);
-    uVar1 = truncate_cast<unsigned_char,int>(iVar5);
-    pcVar7->inventorySlot = uVar1;
+    iVar4 = Scr_GetInt(scrContext,2);
+    uVar1 = truncate_cast<unsigned_char,int>(iVar4);
+    pcVar6->inventorySlot = uVar1;
   }
-  else if ((byte)(cVar8 - 9U) < 3) {
-    uVar4 = Scr_GetNumParam(param_1);
-    if (uVar4 != 3) {
-      Scr_Error(COM_ERR_6285,param_1,
+  else if ((byte)(cVar7 - 9U) < 3) {
+    uVar3 = Scr_GetNumParam(scrContext);
+    if (uVar3 != 3) {
+      Scr_Error(COM_ERR_6285,scrContext,
                 "A scriptable index is required when adding a ping on any scriptable based marker pool"
                );
       return;
     }
-    uVar4 = Scr_GetInt(param_1,2);
-    bVar2 = ScriptableSv_GetInstanceInUse(uVar4);
+    uVar3 = Scr_GetInt(scrContext,2);
+    bVar2 = ScriptableSv_GetInstanceInUse(uVar3);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp"
                          ,0x248,ASSERT_TYPE_ASSERT,"(ScriptableSv_GetInstanceInUse( linkToParm ))",
                          "%s");
     }
-    pcVar7->scriptableIndex = uVar4;
+    pcVar6->scriptableIndex = uVar3;
     goto LAB_140a800a6;
   }
-  if ((cVar8 == '\b') || ((byte)(cVar8 - 4U) < 3)) {
-    uVar4 = Scr_GetNumParam(param_1);
-    if (uVar4 != 3) {
-      Scr_Error(COM_ERR_6286,param_1,
+  if ((cVar7 == '\b') || ((byte)(cVar7 - 4U) < 3)) {
+    uVar3 = Scr_GetNumParam(scrContext);
+    if (uVar3 != 3) {
+      Scr_Error(COM_ERR_6286,scrContext,
                 "An entity number is required when adding a ping on any entity based marker pool");
       return;
     }
-    uVar4 = Scr_GetInt(param_1,2);
-    if (0x7ff < uVar4) {
+    uVar3 = Scr_GetInt(scrContext,2);
+    if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp"
                          ,0x254,ASSERT_TYPE_ASSERT,
                          "(unsigned)( linkToParm ) < (unsigned)( ( 2048 ) )",
                          "linkToParm doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    pcVar7->entNum = (short)uVar4;
+    pcVar6->entNum = (short)uVar3;
   }
-  else if (cVar8 == '\a') {
-    uVar4 = Scr_GetNumParam(param_1);
-    if (uVar4 != 3) {
-      Scr_Error(COM_ERR_6623,param_1,
+  else if (cVar7 == '\a') {
+    uVar3 = Scr_GetNumParam(scrContext);
+    if (uVar3 != 3) {
+      Scr_Error(COM_ERR_6623,scrContext,
                 "An objective index is required when adding a ping on any gsc objective based marker pool"
                );
       return;
     }
-    uVar4 = Scr_GetInt(param_1,2);
-    if (0x1f < uVar4) {
+    uVar3 = Scr_GetInt(scrContext,2);
+    if (0x1f < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp"
                          ,0x260,ASSERT_TYPE_ASSERT,"(unsigned)( objectiveIndex ) < (unsigned)( 32 )"
@@ -1239,14 +1240,14 @@ void __cdecl Scr_CalloutMarkerPing_Create(scrContext_t *param_1,scr_entref_t par
                          "objectiveIndex doesn\'t index MAX_OBJECTIVES_PER_PLAYER\n\t%i not in [0, %i)"
                         );
     }
-    pcVar7->gscObjectiveIndex = (uchar)uVar4;
+    pcVar6->gscObjectiveIndex = (uchar)uVar3;
   }
 LAB_140a800a6:
-  if (pgVar6->client != (gclient_s *)0x0) {
-    pcVar7->feedback = '\x01' << ((byte)(pgVar6->client->sess).cs.game_extrainfo & 7);
+  if (pgVar5->client != (gclient_s *)0x0) {
+    pcVar6->feedback = '\x01' << ((byte)(pgVar5->client->sess).cs.game_extrainfo & 7);
   }
-  pcVar7->active = true;
-  pcVar7->createdTime = level.time;
+  pcVar6->active = true;
+  pcVar6->createdTime = level.time;
   return;
 }
 
@@ -1273,22 +1274,22 @@ LAB_140a800a6:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl CalloutMarkerPing_SetFeedback(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl CalloutMarkerPing_SetFeedback(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uchar uVar1;
+  int localPoolIndex;
   int iVar2;
-  int iVar3;
-  gentity_s *pgVar4;
-  calloutMarkerPing_t *pcVar5;
+  gentity_s *pgVar3;
+  calloutMarkerPing_t *pcVar4;
   
-  pgVar4 = GetEntity(param_2);
-  iVar3 = (pgVar4->s).clientNum;
-  iVar2 = Scr_GetInt(param_1,0);
-  pcVar5 = G_CalloutMarkerPing_Get(iVar3,iVar2);
-  iVar3 = Scr_GetInt(param_1,1);
-  uVar1 = truncate_cast<unsigned_char,int>(iVar3);
-  pcVar5->feedback = uVar1;
+  pgVar3 = GetEntity(entref);
+  iVar2 = (pgVar3->s).clientNum;
+  localPoolIndex = Scr_GetInt(scrContext,0);
+  pcVar4 = G_CalloutMarkerPing_Get(iVar2,localPoolIndex);
+  iVar2 = Scr_GetInt(scrContext,1);
+  uVar1 = truncate_cast<unsigned_char,int>(iVar2);
+  pcVar4->feedback = uVar1;
   return;
 }
 
@@ -1315,32 +1316,32 @@ void __cdecl CalloutMarkerPing_SetFeedback(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_Delete(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_Delete(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  int iVar1;
-  int iVar2;
-  gentity_s *pgVar3;
-  calloutMarkerPing_t *pcVar4;
+  int clientNum;
+  int localPoolIndex;
+  gentity_s *pgVar1;
+  calloutMarkerPing_t *pcVar2;
   
-  pgVar3 = GetEntity(param_2);
-  iVar1 = (pgVar3->s).clientNum;
-  iVar2 = Scr_GetInt(param_1,0);
-  pcVar4 = G_CalloutMarkerPing_Get(iVar1,iVar2);
-  *(undefined8 *)&pcVar4->origin = 0;
-  *(undefined8 *)((longlong)&pcVar4->origin + 8) = 0;
-  pcVar4->active = false;
-  pcVar4->feedback = '\0';
-  pcVar4->inventorySlot = '\0';
-  pcVar4->gscObjectiveIndex = '\0';
-  *(undefined2 *)&pcVar4->field_0x32 = 0;
-  pcVar4->createdTime = 0;
-  pcVar4->entNum = 0x7ff;
-  pcVar4->gscGlobalObjectiveIndex = -1;
-  pcVar4->scriptableIndex = 0xffffffff;
-  *(undefined8 *)&(pcVar4->clientMask).field_0x4 = 0;
-  *(undefined8 *)&(pcVar4->clientMask).field_0xc = 0;
-  *(undefined8 *)&(pcVar4->clientMask).field_0x14 = 0;
+  pgVar1 = GetEntity(entref);
+  clientNum = (pgVar1->s).clientNum;
+  localPoolIndex = Scr_GetInt(scrContext,0);
+  pcVar2 = G_CalloutMarkerPing_Get(clientNum,localPoolIndex);
+  *(undefined8 *)&pcVar2->origin = 0;
+  *(undefined8 *)((longlong)&pcVar2->origin + 8) = 0;
+  pcVar2->active = false;
+  pcVar2->feedback = '\0';
+  pcVar2->inventorySlot = '\0';
+  pcVar2->gscObjectiveIndex = '\0';
+  *(undefined2 *)&pcVar2->field_0x32 = 0;
+  pcVar2->createdTime = 0;
+  pcVar2->entNum = 0x7ff;
+  pcVar2->gscGlobalObjectiveIndex = -1;
+  pcVar2->scriptableIndex = 0xffffffff;
+  *(undefined8 *)&(pcVar2->clientMask).field_0x4 = 0;
+  *(undefined8 *)&(pcVar2->clientMask).field_0xc = 0;
+  *(undefined8 *)&(pcVar2->clientMask).field_0x14 = 0;
   return;
 }
 
@@ -1367,43 +1368,43 @@ void __cdecl Scr_CalloutMarkerPing_Delete(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_Hide(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_Hide(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
-  int iVar2;
-  int iVar3;
-  uint uVar4;
-  gentity_s *pgVar5;
-  calloutMarkerPing_t *pcVar6;
+  int clientNum;
+  int localPoolIndex;
+  uint uVar2;
+  gentity_s *pgVar3;
+  calloutMarkerPing_t *pcVar4;
   
-  pgVar5 = GetEntity(param_2);
-  iVar2 = (pgVar5->s).clientNum;
-  iVar3 = Scr_GetInt(param_1,0);
-  pcVar6 = G_CalloutMarkerPing_Get(iVar2,iVar3);
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar4 != 2) {
-    *(undefined8 *)&pcVar6->clientMask = 0;
-    *(undefined8 *)&(pcVar6->clientMask).field_0x8 = 0;
-    *(undefined8 *)&(pcVar6->clientMask).field_0x10 = 0;
-    *(undefined4 *)&(pcVar6->clientMask).field_0x18 = 0;
+  pgVar3 = GetEntity(entref);
+  clientNum = (pgVar3->s).clientNum;
+  localPoolIndex = Scr_GetInt(scrContext,0);
+  pcVar4 = G_CalloutMarkerPing_Get(clientNum,localPoolIndex);
+  uVar2 = Scr_GetNumParam(scrContext);
+  if (uVar2 != 2) {
+    *(undefined8 *)&pcVar4->clientMask = 0;
+    *(undefined8 *)&(pcVar4->clientMask).field_0x8 = 0;
+    *(undefined8 *)&(pcVar4->clientMask).field_0x10 = 0;
+    *(undefined4 *)&(pcVar4->clientMask).field_0x18 = 0;
     return;
   }
-  pgVar5 = GScr_GetEntity(1);
-  if (pgVar5 == (gentity_s *)0x0) {
+  pgVar3 = GScr_GetEntity(1);
+  if (pgVar3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp",
                        0x2aa,ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  uVar4 = (pgVar5->s).clientNum;
-  if (0xdf < uVar4) {
+  uVar2 = (pgVar3->s).clientNum;
+  if (0xdf < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  puVar1 = (uint *)(&(pcVar6->clientMask).field_0x0 + (ulonglong)(uVar4 >> 5) * 4);
-  *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)uVar4 & 0x1f));
+  puVar1 = (uint *)(&(pcVar4->clientMask).field_0x0 + (ulonglong)(uVar2 >> 5) * 4);
+  *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)uVar2 & 0x1f));
   return;
 }
 
@@ -1430,43 +1431,43 @@ void __cdecl Scr_CalloutMarkerPing_Hide(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_Show(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_Show(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
-  int iVar2;
-  int iVar3;
-  uint uVar4;
-  gentity_s *pgVar5;
-  calloutMarkerPing_t *pcVar6;
+  int clientNum;
+  int localPoolIndex;
+  uint uVar2;
+  gentity_s *pgVar3;
+  calloutMarkerPing_t *pcVar4;
   
-  pgVar5 = GetEntity(param_2);
-  iVar2 = (pgVar5->s).clientNum;
-  iVar3 = Scr_GetInt(param_1,0);
-  pcVar6 = G_CalloutMarkerPing_Get(iVar2,iVar3);
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar4 != 2) {
-    *(undefined8 *)&pcVar6->clientMask = 0xffffffffffffffff;
-    *(undefined8 *)&(pcVar6->clientMask).field_0x8 = 0xffffffffffffffff;
-    *(undefined8 *)&(pcVar6->clientMask).field_0x10 = 0xffffffffffffffff;
-    *(undefined4 *)&(pcVar6->clientMask).field_0x18 = 0xffffffff;
+  pgVar3 = GetEntity(entref);
+  clientNum = (pgVar3->s).clientNum;
+  localPoolIndex = Scr_GetInt(scrContext,0);
+  pcVar4 = G_CalloutMarkerPing_Get(clientNum,localPoolIndex);
+  uVar2 = Scr_GetNumParam(scrContext);
+  if (uVar2 != 2) {
+    *(undefined8 *)&pcVar4->clientMask = 0xffffffffffffffff;
+    *(undefined8 *)&(pcVar4->clientMask).field_0x8 = 0xffffffffffffffff;
+    *(undefined8 *)&(pcVar4->clientMask).field_0x10 = 0xffffffffffffffff;
+    *(undefined4 *)&(pcVar4->clientMask).field_0x18 = 0xffffffff;
     return;
   }
-  pgVar5 = GScr_GetEntity(1);
-  if (pgVar5 == (gentity_s *)0x0) {
+  pgVar3 = GScr_GetEntity(1);
+  if (pgVar3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_calloutmarkerping_mp.cpp",
                        0x2c9,ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  uVar4 = (pgVar5->s).clientNum;
-  if (0xdf < uVar4) {
+  uVar2 = (pgVar3->s).clientNum;
+  if (0xdf < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  puVar1 = (uint *)(&(pcVar6->clientMask).field_0x0 + (ulonglong)(uVar4 >> 5) * 4);
-  *puVar1 = *puVar1 | 0x80000000U >> ((byte)uVar4 & 0x1f);
+  puVar1 = (uint *)(&(pcVar4->clientMask).field_0x0 + (ulonglong)(uVar2 >> 5) * 4);
+  *puVar1 = *puVar1 | 0x80000000U >> ((byte)uVar2 & 0x1f);
   return;
 }
 
@@ -1481,7 +1482,7 @@ void __cdecl Scr_CalloutMarkerPing_Show(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_OnEntity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_OnEntity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   return;
@@ -1510,7 +1511,7 @@ void __cdecl Scr_CalloutMarkerPing_OnEntity(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_EntityZOffset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_EntityZOffset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
@@ -1518,17 +1519,17 @@ void __cdecl Scr_CalloutMarkerPing_EntityZOffset(scrContext_t *param_1,scr_entre
   int iVar3;
   gentity_s *pgVar4;
   calloutMarkerPing_t *pcVar5;
-  char *pcVar6;
+  char *error;
   
-  pgVar4 = GetEntity(param_2);
+  pgVar4 = GetEntity(entref);
   iVar3 = (pgVar4->s).clientNum;
-  uVar2 = Scr_GetInt(param_1,0);
+  uVar2 = Scr_GetInt(scrContext,0);
   pcVar5 = G_CalloutMarkerPing_Get(iVar3,uVar2 & 0xff);
   if (pcVar5->entNum == 0x7ff) {
-    pcVar6 = va("This ping does not have a required entity set for setting a zOffset.\n");
-    Scr_Error(COM_ERR_6516,param_1,pcVar6);
+    error = va("This ping does not have a required entity set for setting a zOffset.\n");
+    Scr_Error(COM_ERR_6516,scrContext,error);
   }
-  iVar3 = Scr_GetInt(param_1,1);
+  iVar3 = Scr_GetInt(scrContext,1);
   sVar1 = truncate_cast<short,int>(iVar3);
   (pcVar5->origin).v[2] = (float)(int)sVar1;
   return;
@@ -1557,19 +1558,19 @@ void __cdecl Scr_CalloutMarkerPing_EntityZOffset(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_GetActive(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_GetActive(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  int iVar1;
-  uint uVar2;
-  gentity_s *pgVar3;
-  calloutMarkerPing_t *pcVar4;
+  int clientNum;
+  uint uVar1;
+  gentity_s *pgVar2;
+  calloutMarkerPing_t *pcVar3;
   
-  pgVar3 = GetEntity(param_2);
-  iVar1 = (pgVar3->s).clientNum;
-  uVar2 = Scr_GetInt(param_1,0);
-  pcVar4 = G_CalloutMarkerPing_Get(iVar1,uVar2 & 0xff);
-  Scr_AddInt(param_1,(uint)(pcVar4->active != false));
+  pgVar2 = GetEntity(entref);
+  clientNum = (pgVar2->s).clientNum;
+  uVar1 = Scr_GetInt(scrContext,0);
+  pcVar3 = G_CalloutMarkerPing_Get(clientNum,uVar1 & 0xff);
+  Scr_AddInt(scrContext,(uint)(pcVar3->active != false));
   return;
 }
 
@@ -1596,20 +1597,20 @@ void __cdecl Scr_CalloutMarkerPing_GetActive(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_GetOrigin(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_GetOrigin(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  int iVar1;
-  uint uVar2;
-  gentity_s *pgVar3;
-  calloutMarkerPing_t *pcVar4;
+  int clientNum;
+  uint uVar1;
+  gentity_s *pgVar2;
+  calloutMarkerPing_t *value;
   
-  pgVar3 = GetEntity(param_2);
-  iVar1 = (pgVar3->s).clientNum;
-  uVar2 = Scr_GetInt(param_1,0);
-  pcVar4 = G_CalloutMarkerPing_Get(iVar1,uVar2 & 0xff);
-  if (pcVar4->active != false) {
-    Scr_AddVector(param_1,(float *)pcVar4);
+  pgVar2 = GetEntity(entref);
+  clientNum = (pgVar2->s).clientNum;
+  uVar1 = Scr_GetInt(scrContext,0);
+  value = G_CalloutMarkerPing_Get(clientNum,uVar1 & 0xff);
+  if (value->active != false) {
+    Scr_AddVector(scrContext,(float *)value);
   }
   return;
 }
@@ -1637,7 +1638,7 @@ void __cdecl Scr_CalloutMarkerPing_GetOrigin(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_GetEnt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_GetEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
@@ -1646,11 +1647,11 @@ void __cdecl Scr_CalloutMarkerPing_GetEnt(scrContext_t *param_1,scr_entref_t par
   gentity_s *pgVar4;
   calloutMarkerPing_t *pcVar5;
   char cVar6;
-  EntityClass EVar7;
+  EntityClass classnum;
   
-  pgVar4 = GetEntity(param_2);
+  pgVar4 = GetEntity(entref);
   iVar3 = (pgVar4->s).clientNum;
-  uVar2 = Scr_GetInt(param_1,0);
+  uVar2 = Scr_GetInt(scrContext,0);
   pcVar5 = G_CalloutMarkerPing_Get(iVar3,uVar2 & 0xff);
   if (pcVar5->active == false) {
     return;
@@ -1659,7 +1660,7 @@ void __cdecl Scr_CalloutMarkerPing_GetEnt(scrContext_t *param_1,scr_entref_t par
   if ((((cVar6 == '\b') || ((byte)(cVar6 - 4U) < 3)) && (pcVar5->entNum != 0x7ff)) &&
      (iVar3 = G_IsEntityInUse((int)pcVar5->entNum), iVar3 != 0)) {
     uVar2 = (uint)pcVar5->entNum;
-    EVar7 = ENTITY_CLASS_GENTITY;
+    classnum = ENTITY_CLASS_GENTITY;
   }
   else {
     if (2 < (byte)(cVar6 - 9U)) {
@@ -1673,9 +1674,9 @@ void __cdecl Scr_CalloutMarkerPing_GetEnt(scrContext_t *param_1,scr_entref_t par
       return;
     }
     uVar2 = pcVar5->scriptableIndex;
-    EVar7 = ENTITY_CLASS_SCRIPTABLE;
+    classnum = ENTITY_CLASS_SCRIPTABLE;
   }
-  Scr_AddEntityNum(param_1,uVar2,EVar7);
+  Scr_AddEntityNum(scrContext,uVar2,classnum);
   return;
 }
 
@@ -1702,20 +1703,20 @@ void __cdecl Scr_CalloutMarkerPing_GetEnt(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_GetFeedback(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_GetFeedback(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  int iVar1;
-  uint uVar2;
-  gentity_s *pgVar3;
-  calloutMarkerPing_t *pcVar4;
+  int clientNum;
+  uint uVar1;
+  gentity_s *pgVar2;
+  calloutMarkerPing_t *pcVar3;
   
-  pgVar3 = GetEntity(param_2);
-  iVar1 = (pgVar3->s).clientNum;
-  uVar2 = Scr_GetInt(param_1,0);
-  pcVar4 = G_CalloutMarkerPing_Get(iVar1,uVar2 & 0xff);
-  if (pcVar4->active != false) {
-    Scr_AddInt(param_1,(uint)pcVar4->feedback);
+  pgVar2 = GetEntity(entref);
+  clientNum = (pgVar2->s).clientNum;
+  uVar1 = Scr_GetInt(scrContext,0);
+  pcVar3 = G_CalloutMarkerPing_Get(clientNum,uVar1 & 0xff);
+  if (pcVar3->active != false) {
+    Scr_AddInt(scrContext,(uint)pcVar3->feedback);
   }
   return;
 }
@@ -1743,19 +1744,19 @@ void __cdecl Scr_CalloutMarkerPing_GetFeedback(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_GetInventorySlot(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_GetInventorySlot(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  int iVar1;
-  uint uVar2;
-  gentity_s *pgVar3;
-  calloutMarkerPing_t *pcVar4;
+  int clientNum;
+  uint uVar1;
+  gentity_s *pgVar2;
+  calloutMarkerPing_t *pcVar3;
   
-  pgVar3 = GetEntity(param_2);
-  iVar1 = (pgVar3->s).clientNum;
-  uVar2 = Scr_GetInt(param_1,0);
-  pcVar4 = G_CalloutMarkerPing_Get(iVar1,uVar2 & 0xff);
-  Scr_AddInt(param_1,(uint)pcVar4->inventorySlot);
+  pgVar2 = GetEntity(entref);
+  clientNum = (pgVar2->s).clientNum;
+  uVar1 = Scr_GetInt(scrContext,0);
+  pcVar3 = G_CalloutMarkerPing_Get(clientNum,uVar1 & 0xff);
+  Scr_AddInt(scrContext,(uint)pcVar3->inventorySlot);
   return;
 }
 
@@ -1782,19 +1783,20 @@ void __cdecl Scr_CalloutMarkerPing_GetInventorySlot(scrContext_t *param_1,scr_en
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_GetGSCObjectiveIndex(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+Scr_CalloutMarkerPing_GetGSCObjectiveIndex(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  int iVar1;
-  uint uVar2;
-  gentity_s *pgVar3;
-  calloutMarkerPing_t *pcVar4;
+  int clientNum;
+  uint uVar1;
+  gentity_s *pgVar2;
+  calloutMarkerPing_t *pcVar3;
   
-  pgVar3 = GetEntity(param_2);
-  iVar1 = (pgVar3->s).clientNum;
-  uVar2 = Scr_GetInt(param_1,0);
-  pcVar4 = G_CalloutMarkerPing_Get(iVar1,uVar2 & 0xff);
-  Scr_AddInt(param_1,pcVar4->gscGlobalObjectiveIndex);
+  pgVar2 = GetEntity(entref);
+  clientNum = (pgVar2->s).clientNum;
+  uVar1 = Scr_GetInt(scrContext,0);
+  pcVar3 = G_CalloutMarkerPing_Get(clientNum,uVar1 & 0xff);
+  Scr_AddInt(scrContext,pcVar3->gscGlobalObjectiveIndex);
   return;
 }
 
@@ -1821,23 +1823,23 @@ void __cdecl Scr_CalloutMarkerPing_GetGSCObjectiveIndex(scrContext_t *param_1,sc
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_GetCreatedTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_GetCreatedTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  int iVar1;
-  uint uVar2;
-  gentity_s *pgVar3;
-  calloutMarkerPing_t *pcVar4;
+  int clientNum;
+  uint uVar1;
+  gentity_s *pgVar2;
+  calloutMarkerPing_t *pcVar3;
   
-  pgVar3 = GetEntity(param_2);
-  iVar1 = (pgVar3->s).clientNum;
-  uVar2 = Scr_GetInt(param_1,0);
-  pcVar4 = G_CalloutMarkerPing_Get(iVar1,uVar2 & 0xff);
-  if (pcVar4->active == false) {
-    Scr_AddInt(param_1,0);
+  pgVar2 = GetEntity(entref);
+  clientNum = (pgVar2->s).clientNum;
+  uVar1 = Scr_GetInt(scrContext,0);
+  pcVar3 = G_CalloutMarkerPing_Get(clientNum,uVar1 & 0xff);
+  if (pcVar3->active == false) {
+    Scr_AddInt(scrContext,0);
     return;
   }
-  Scr_AddInt(param_1,pcVar4->createdTime);
+  Scr_AddInt(scrContext,pcVar3->createdTime);
   return;
 }
 
@@ -1864,20 +1866,20 @@ void __cdecl Scr_CalloutMarkerPing_GetCreatedTime(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CalloutMarkerPing_GetSavedZOffset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_CalloutMarkerPing_GetSavedZOffset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  int iVar1;
-  uint uVar2;
-  gentity_s *pgVar3;
-  calloutMarkerPing_t *pcVar4;
+  int clientNum;
+  uint uVar1;
+  gentity_s *pgVar2;
+  calloutMarkerPing_t *pcVar3;
   
-  pgVar3 = GetEntity(param_2);
-  iVar1 = (pgVar3->s).clientNum;
-  uVar2 = Scr_GetInt(param_1,0);
-  pcVar4 = G_CalloutMarkerPing_Get(iVar1,uVar2 & 0xff);
-  if (pcVar4->active != false) {
-    Scr_AddFloat(param_1,(pcVar4->origin).v[2]);
+  pgVar2 = GetEntity(entref);
+  clientNum = (pgVar2->s).clientNum;
+  uVar1 = Scr_GetInt(scrContext,0);
+  pcVar3 = G_CalloutMarkerPing_Get(clientNum,uVar1 & 0xff);
+  if (pcVar3->active != false) {
+    Scr_AddFloat(scrContext,(pcVar3->origin).v[2]);
   }
   return;
 }

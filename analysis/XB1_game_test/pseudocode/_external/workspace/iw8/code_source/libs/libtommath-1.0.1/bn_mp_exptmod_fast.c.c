@@ -6,8 +6,7 @@
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl
-mp_exptmod_fast(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *param_4,int param_5)
+int __cdecl mp_exptmod_fast(mp_int *G,mp_int *X,mp_int *P,mp_int *Y,int redmode)
 
 {
   int iVar1;
@@ -37,9 +36,9 @@ mp_exptmod_fast(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *param_4,
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_18c8;
-  local_1878 = param_2;
-  local_1868 = param_4;
-  iVar1 = mp_count_bits(param_2);
+  local_1878 = X;
+  local_1868 = Y;
+  iVar1 = mp_count_bits(X);
   if (iVar1 < 8) {
     uVar13 = 2;
   }
@@ -59,7 +58,7 @@ mp_exptmod_fast(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *param_4,
     uVar13 = (0xdc9 < iVar1) + 7;
   }
   local_18a8 = uVar13;
-  iVar1 = mp_init_size(amStack_1858 + 1,param_3->alloc);
+  iVar1 = mp_init_size(amStack_1858 + 1,P->alloc);
   if (iVar1 != 0) {
     return iVar1;
   }
@@ -67,7 +66,7 @@ mp_exptmod_fast(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *param_4,
   iVar1 = 1 << ((sbyte)uVar13 - 1U & 0x1f);
   local_18a0 = uVar9;
   for (iVar5 = iVar1; iVar5 < (int)uVar9; iVar5 = iVar5 + 1) {
-    iVar2 = mp_init_size(amStack_1858 + iVar5,param_3->alloc);
+    iVar2 = mp_init_size(amStack_1858 + iVar5,P->alloc);
     if (iVar2 != 0) {
       if (iVar1 < iVar5) {
         uVar6 = (ulonglong)(uint)(iVar5 - iVar1);
@@ -82,36 +81,36 @@ mp_exptmod_fast(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *param_4,
       return iVar2;
     }
   }
-  if (param_5 == 0) {
-    iVar5 = mp_montgomery_setup(param_3,&local_18a4);
+  if (redmode == 0) {
+    iVar5 = mp_montgomery_setup(P,&local_18a4);
     if (iVar5 != 0) goto LAB_1437bd905;
-    if ((param_3->used * 2 < 0x1ff) && (param_3->used < 0x100)) {
+    if ((P->used * 2 < 0x1ff) && (P->used < 0x100)) {
       pcVar10 = fast_mp_montgomery_reduce;
     }
     else {
       pcVar10 = mp_montgomery_reduce;
     }
   }
-  else if (param_5 == 1) {
-    mp_dr_setup(param_3,&local_18a4);
+  else if (redmode == 1) {
+    mp_dr_setup(P,&local_18a4);
     pcVar10 = mp_dr_reduce;
   }
   else {
-    iVar5 = mp_reduce_2k_setup(param_3,&local_18a4);
+    iVar5 = mp_reduce_2k_setup(P,&local_18a4);
     if (iVar5 != 0) goto LAB_1437bd905;
     pcVar10 = mp_reduce_2k;
   }
-  iVar5 = mp_init_size(&local_1898,param_3->alloc);
+  iVar5 = mp_init_size(&local_1898,P->alloc);
   uVar9 = local_18a0;
   if (iVar5 != 0) goto LAB_1437bd905;
-  if (param_5 == 0) {
-    iVar5 = mp_montgomery_calc_normalization(&local_1898,param_3);
+  if (redmode == 0) {
+    iVar5 = mp_montgomery_calc_normalization(&local_1898,P);
     if (iVar5 != 0) goto LAB_1437bd8f6;
-    iVar5 = mp_mulmod(param_1,&local_1898,param_3,amStack_1858 + 1);
+    iVar5 = mp_mulmod(G,&local_1898,P,amStack_1858 + 1);
   }
   else {
     mp_set(&local_1898,1);
-    iVar5 = mp_mod(param_1,param_3,amStack_1858 + 1);
+    iVar5 = mp_mod(G,P,amStack_1858 + 1);
   }
   if (iVar5 == 0) {
     pmVar7 = amStack_1858 + iVar1;
@@ -120,7 +119,7 @@ mp_exptmod_fast(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *param_4,
       iVar2 = 0;
       do {
         iVar5 = mp_sqr(pmVar7,pmVar7);
-        if ((iVar5 != 0) || (iVar5 = (*pcVar10)(pmVar7,param_3), iVar5 != 0)) goto LAB_1437bd8f6;
+        if ((iVar5 != 0) || (iVar5 = (*pcVar10)(pmVar7,P), iVar5 != 0)) goto LAB_1437bd8f6;
         iVar2 = iVar2 + 1;
       } while (iVar2 < (int)(uVar13 - 1));
       iVar2 = iVar1 + 1;
@@ -128,7 +127,7 @@ mp_exptmod_fast(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *param_4,
       if (iVar2 < (int)local_18a0) {
         do {
           iVar5 = mp_mul(amStack_1858 + iVar11,amStack_1858 + 1,amStack_1858 + iVar2);
-          if ((iVar5 != 0) || (iVar5 = (*pcVar10)(amStack_1858 + iVar2,param_3), iVar5 != 0))
+          if ((iVar5 != 0) || (iVar5 = (*pcVar10)(amStack_1858 + iVar2,P), iVar5 != 0))
           goto LAB_1437bd8f6;
           iVar2 = iVar2 + 1;
           uVar13 = local_18a8;
@@ -167,7 +166,7 @@ mp_exptmod_fast(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *param_4,
               if ((iVar2 != 1) || (uVar4 != 0)) goto LAB_1437bd71a;
               iVar5 = mp_sqr(&local_1898,&local_1898);
               if ((iVar5 != 0) ||
-                 (iVar5 = (*pcVar10)(&local_1898,param_3,local_18a4), lVar3 = local_1870,
+                 (iVar5 = (*pcVar10)(&local_1898,P,local_18a4), lVar3 = local_1870,
                  uVar8 = local_18a8, uVar9 = local_1880, iVar5 != 0)) goto LAB_1437bd8f6;
             }
           } while (uVar4 == 0);
@@ -181,12 +180,12 @@ LAB_1437bd71a:
         iVar2 = 0;
         do {
           iVar5 = mp_sqr(&local_1898,&local_1898);
-          if ((iVar5 != 0) || (iVar5 = (*pcVar10)(&local_1898,param_3,local_18a4), iVar5 != 0))
+          if ((iVar5 != 0) || (iVar5 = (*pcVar10)(&local_1898,P,local_18a4), iVar5 != 0))
           goto LAB_1437bd8f6;
           iVar2 = iVar2 + 1;
         } while (iVar2 < (int)uVar13);
         iVar5 = mp_mul(&local_1898,amStack_1858 + (int)local_18a8,&local_1898);
-        if ((iVar5 != 0) || (iVar5 = (*pcVar10)(&local_1898,param_3), iVar5 != 0)) break;
+        if ((iVar5 != 0) || (iVar5 = (*pcVar10)(&local_1898,P), iVar5 != 0)) break;
         iVar2 = 1;
         uVar12 = 0;
         local_18a8 = 0;
@@ -200,13 +199,13 @@ LAB_1437bd71a:
   while (iVar2 = iVar2 + 1, iVar2 < (int)uVar12) {
 LAB_1437bd852:
     iVar5 = mp_sqr(&local_1898,&local_1898);
-    if (((iVar5 != 0) || (iVar5 = (*pcVar10)(&local_1898,param_3,local_18a4), iVar5 != 0)) ||
+    if (((iVar5 != 0) || (iVar5 = (*pcVar10)(&local_1898,P,local_18a4), iVar5 != 0)) ||
        ((local_18a8 = local_18a8 * 2, (local_18a8 & uVar4) != 0 &&
         ((iVar5 = mp_mul(&local_1898,amStack_1858 + 1,&local_1898), iVar5 != 0 ||
-         (iVar5 = (*pcVar10)(&local_1898,param_3,local_18a4), iVar5 != 0)))))) goto LAB_1437bd8f6;
+         (iVar5 = (*pcVar10)(&local_1898,P,local_18a4), iVar5 != 0)))))) goto LAB_1437bd8f6;
   }
 LAB_1437bd8c6:
-  if ((param_5 != 0) || (iVar5 = (*pcVar10)(&local_1898,param_3,local_18a4), iVar5 == 0)) {
+  if ((redmode != 0) || (iVar5 = (*pcVar10)(&local_1898,P,local_18a4), iVar5 == 0)) {
     mp_exch(&local_1898,local_1868);
     iVar5 = 0;
   }

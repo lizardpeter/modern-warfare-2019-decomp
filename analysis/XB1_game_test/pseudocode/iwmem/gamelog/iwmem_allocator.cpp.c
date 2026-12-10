@@ -29,8 +29,7 @@ void __cdecl IWMem_Allocator_Init(void)
 
 void __thiscall
 IWMemAllocator::Create
-          (IWMemAllocator *this,char *param_1,IWMemAllocatorType param_2,ulong64 param_3,
-          ulong64 param_4)
+          (IWMemAllocator *this,char *name,IWMemAllocatorType type,ulong64 address,ulong64 size)
 
 {
   ulong64 *puVar1;
@@ -39,20 +38,20 @@ IWMemAllocator::Create
   ulonglong uVar4;
   
   memset(this,0,0xa0);
-  this->m_type = param_2;
-  if (param_4 == 0) {
+  this->m_type = type;
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x54,
                        ASSERT_TYPE_ASSERT,"(GetSize() > 0)","%s");
   }
-  if (param_4 + param_3 <= param_3) {
+  if (size + address <= address) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x55,
                        ASSERT_TYPE_ASSERT,"(GetAddress() < GetExclusiveEndAddress())","%s");
   }
-  (this->m_ownedRange).m_address = param_3;
-  (this->m_ownedRange).m_size = param_4;
-  Core_strcpy(this->m_name,0x40,param_1);
+  (this->m_ownedRange).m_address = address;
+  (this->m_ownedRange).m_size = size;
+  Core_strcpy(this->m_name,0x40,name);
   IWMemAllocatorTable::Init(&this->m_table);
   if (this->m_type == FreeMemory) {
     this->m_maxUsedSize = 0xffffffffffffffff;
@@ -109,11 +108,11 @@ void __thiscall IWMemAllocator::Destroy(IWMemAllocator *this)
 {
   ulong64 *puVar1;
   uint uVar2;
-  ulong64 uVar3;
-  void *pvVar4;
-  bool bVar5;
-  ushort uVar6;
-  IWMemAllocator *pIVar7;
+  ulong64 _Arg2;
+  void *_Arg1;
+  bool bVar3;
+  ushort _Arg0;
+  IWMemAllocator *pIVar4;
   
   if (this->m_childCount != 0) {
                     /* WARNING: Subroutine does not return */
@@ -121,21 +120,21 @@ void __thiscall IWMemAllocator::Destroy(IWMemAllocator *this)
                        0x77,ASSERT_TYPE_ASSERT,"(m_childCount == 0)","%s");
   }
   if (this->m_parentIndex != 0) {
-    pIVar7 = IWMem_AllocatorManager_GetAllocatorByIndex(this->m_parentIndex);
-    if (pIVar7->m_childCount == 0) {
+    pIVar4 = IWMem_AllocatorManager_GetAllocatorByIndex(this->m_parentIndex);
+    if (pIVar4->m_childCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp"
                          ,0x7d,ASSERT_TYPE_ASSERT,"(parent.m_childCount > 0)","%s");
     }
-    pIVar7->m_childCount = pIVar7->m_childCount - 1;
+    pIVar4->m_childCount = pIVar4->m_childCount - 1;
   }
-  bVar5 = IWMem_UsingMATorPIX();
-  if ((bVar5) && (this->m_type == PageCommit)) {
-    uVar3 = (this->m_ownedRange).m_size;
-    pvVar4 = (void *)(this->m_ownedRange).m_address;
-    uVar6 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId);
+  bVar3 = IWMem_UsingMATorPIX();
+  if ((bVar3) && (this->m_type == PageCommit)) {
+    _Arg2 = (this->m_ownedRange).m_size;
+    _Arg1 = (void *)(this->m_ownedRange).m_address;
+    _Arg0 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId);
     if (((byte)Microsoft_Xbox_Tools_PIXEnableBits[0] & 1) != 0) {
-      McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryFree,uVar6,pvVar4,uVar3,0);
+      McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryFree,_Arg0,_Arg1,_Arg2,0);
     }
     uVar2 = this->m_matPixId;
     if (0x7f < uVar2) {
@@ -166,43 +165,43 @@ void __thiscall IWMemAllocator::Destroy(IWMemAllocator *this)
 // 140B2C9A0  LogAllocation  (iwmem/gamelog/iwmem_allocator.cpp:140)
 // global Microsoft_Xbox_Tools_PIXEnableBits 149e88140 HighGlobal byte (1)
 
-void __thiscall IWMemAllocator::LogAllocation(IWMemAllocator *this,ulong64 param_1,ulong64 param_2)
+void __thiscall IWMemAllocator::LogAllocation(IWMemAllocator *this,ulong64 address,ulong64 size)
 
 {
   ulonglong uVar1;
   bool bVar2;
-  ushort uVar3;
-  ulonglong uVar4;
+  ushort _Arg0;
+  ulonglong uVar3;
   
-  if (param_1 == 0) {
+  if (address == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0x8d,ASSERT_TYPE_ASSERT,"(address)","%s");
   }
-  uVar4 = (this->m_ownedRange).m_address;
-  if ((uVar4 <= param_1) && (param_1 < uVar4 + (this->m_ownedRange).m_size)) {
+  uVar3 = (this->m_ownedRange).m_address;
+  if ((uVar3 <= address) && (address < uVar3 + (this->m_ownedRange).m_size)) {
     uVar1 = (this->m_ownedRange).m_address;
-    uVar4 = (param_1 - 1) + param_2;
-    if ((uVar1 <= uVar4) && (uVar4 < uVar1 + (this->m_ownedRange).m_size)) {
-      if (param_2 == 0) {
+    uVar3 = (address - 1) + size;
+    if ((uVar1 <= uVar3) && (uVar3 < uVar1 + (this->m_ownedRange).m_size)) {
+      if (size == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp"
                            ,0x9b,ASSERT_TYPE_ASSERT,"(size)","%s");
       }
-      this->m_simpleUsed = this->m_simpleUsed + param_2;
-      uVar4 = this->m_simpleUsed;
+      this->m_simpleUsed = this->m_simpleUsed + size;
+      uVar3 = this->m_simpleUsed;
       if (this->m_simpleUsed < this->m_maxUsedSize) {
-        uVar4 = this->m_maxUsedSize;
+        uVar3 = this->m_maxUsedSize;
       }
-      this->m_maxUsedSize = uVar4;
+      this->m_maxUsedSize = uVar3;
       if ((this->m_type == Pool) && (this->m_poolItemSize == 0)) {
-        this->m_poolItemSize = param_2;
+        this->m_poolItemSize = size;
       }
       if ((((this->m_flags >> 1 & 1) == 0) &&
           ((((this->m_flags >> 4 & 1) == 0 || (bVar2 = IWMem_UseMaxTracking(), bVar2)) &&
            (this->m_type != Pool)))) && (this->m_type != FreeMemory)) {
         IWMemAllocatorTable::Allocate
-                  (&this->m_table,param_1,param_2,this->m_pushedLeakDetect,
+                  (&this->m_table,address,size,this->m_pushedLeakDetect,
                    (bool)(~(byte)(this->m_flags >> 3) & 1),
                    (bool)((char)this->m_flags & FreeUnknownSize));
         bVar2 = IWMem_HasHadInternalError();
@@ -213,10 +212,10 @@ void __thiscall IWMemAllocator::LogAllocation(IWMemAllocator *this,ulong64 param
       }
       bVar2 = IWMem_UsingMATorPIX();
       if (((bVar2) && (this->m_type == PageCommit)) &&
-         (uVar3 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId),
+         (_Arg0 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId),
          ((byte)Microsoft_Xbox_Tools_PIXEnableBits[0] & 1) != 0)) {
-        McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryAllocation,uVar3,(void *)param_1,
-                         param_2,0);
+        McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryAllocation,_Arg0,(void *)address,
+                         size,0);
       }
       return;
     }
@@ -235,8 +234,8 @@ void __thiscall IWMemAllocator::LogAllocation(IWMemAllocator *this,ulong64 param
 
 void __cdecl
 McGenControlCallbackV2
-          (_GUID *param_1,ulong param_2,uchar param_3,ulong64 param_4,ulong64 param_5,
-          _EVENT_FILTER_DESCRIPTOR *param_6,void *param_7)
+          (_GUID *SourceId,ulong ControlCode,uchar Level,ulong64 MatchAnyKeyword,
+          ulong64 MatchAllKeyword,_EVENT_FILTER_DESCRIPTOR *FilterData,void *CallbackContext)
 
 {
   uint uVar1;
@@ -246,51 +245,54 @@ McGenControlCallbackV2
   uint uVar5;
   uint uVar6;
   
-  if (param_7 != (void *)0x0) {
-    if (param_2 == 0) {
-      *(undefined4 *)((longlong)param_7 + 0x24) = 0;
-      *(undefined1 *)((longlong)param_7 + 0x28) = 0;
-      *(undefined8 *)((longlong)param_7 + 0x10) = 0;
-      *(undefined8 *)((longlong)param_7 + 0x18) = 0;
-      if (*(ushort *)((longlong)param_7 + 0x2a) != 0) {
-        iVar4 = *(ushort *)((longlong)param_7 + 0x2a) - 1;
-        memset(*(void **)((longlong)param_7 + 0x30),0,
+  if (CallbackContext != (void *)0x0) {
+    if (ControlCode == 0) {
+      *(undefined4 *)((longlong)CallbackContext + 0x24) = 0;
+      *(undefined1 *)((longlong)CallbackContext + 0x28) = 0;
+      *(undefined8 *)((longlong)CallbackContext + 0x10) = 0;
+      *(undefined8 *)((longlong)CallbackContext + 0x18) = 0;
+      if (*(ushort *)((longlong)CallbackContext + 0x2a) != 0) {
+        iVar4 = *(ushort *)((longlong)CallbackContext + 0x2a) - 1;
+        memset(*(void **)((longlong)CallbackContext + 0x30),0,
                (longlong)(((int)(iVar4 + (iVar4 >> 0x1f & 0x1fU)) >> 5) + 1) << 2);
         return;
       }
     }
-    else if (param_2 == 1) {
-      *(uchar *)((longlong)param_7 + 0x28) = param_3;
+    else if (ControlCode == 1) {
+      *(uchar *)((longlong)CallbackContext + 0x28) = Level;
       uVar6 = 0;
-      *(ulong64 *)((longlong)param_7 + 0x10) = param_4;
-      *(ulong64 *)((longlong)param_7 + 0x18) = param_5;
-      *(undefined4 *)((longlong)param_7 + 0x24) = 1;
-      if (*(short *)((longlong)param_7 + 0x2a) != 0) {
+      *(ulong64 *)((longlong)CallbackContext + 0x10) = MatchAnyKeyword;
+      *(ulong64 *)((longlong)CallbackContext + 0x18) = MatchAllKeyword;
+      *(undefined4 *)((longlong)CallbackContext + 0x24) = 1;
+      if (*(short *)((longlong)CallbackContext + 0x2a) != 0) {
         do {
-          if (((*(byte *)((longlong)param_7 + 0x28) <
-                *(byte *)((ulonglong)uVar6 + *(longlong *)((longlong)param_7 + 0x40))) &&
-              (*(byte *)((longlong)param_7 + 0x28) != 0)) ||
+          if (((*(byte *)((longlong)CallbackContext + 0x28) <
+                *(byte *)((ulonglong)uVar6 + *(longlong *)((longlong)CallbackContext + 0x40))) &&
+              (*(byte *)((longlong)CallbackContext + 0x28) != 0)) ||
              ((uVar2 = *(ulonglong *)
-                        (*(longlong *)((longlong)param_7 + 0x38) + (ulonglong)uVar6 * 8), uVar2 != 0
-              && (((*(ulonglong *)((longlong)param_7 + 0x10) & uVar2) == 0 ||
-                  ((*(ulonglong *)((longlong)param_7 + 0x18) & uVar2) !=
-                   *(ulonglong *)((longlong)param_7 + 0x18))))))) {
+                        (*(longlong *)((longlong)CallbackContext + 0x38) + (ulonglong)uVar6 * 8),
+              uVar2 != 0 &&
+              (((*(ulonglong *)((longlong)CallbackContext + 0x10) & uVar2) == 0 ||
+               ((*(ulonglong *)((longlong)CallbackContext + 0x18) & uVar2) !=
+                *(ulonglong *)((longlong)CallbackContext + 0x18))))))) {
             bVar3 = false;
           }
           else {
             bVar3 = true;
           }
           uVar5 = 1 << ((byte)uVar6 & 0x1f);
-          uVar1 = *(uint *)(*(longlong *)((longlong)param_7 + 0x30) + (ulonglong)(uVar6 >> 5) * 4);
+          uVar1 = *(uint *)(*(longlong *)((longlong)CallbackContext + 0x30) +
+                           (ulonglong)(uVar6 >> 5) * 4);
           if (bVar3) {
             uVar5 = uVar5 | uVar1;
           }
           else {
             uVar5 = ~uVar5 & uVar1;
           }
-          *(uint *)(*(longlong *)((longlong)param_7 + 0x30) + (ulonglong)(uVar6 >> 5) * 4) = uVar5;
+          *(uint *)(*(longlong *)((longlong)CallbackContext + 0x30) + (ulonglong)(uVar6 >> 5) * 4) =
+               uVar5;
           uVar6 = uVar6 + 1;
-        } while (uVar6 < *(ushort *)((longlong)param_7 + 0x2a));
+        } while (uVar6 < *(ushort *)((longlong)CallbackContext + 0x2a));
         return;
       }
     }
@@ -302,88 +304,87 @@ McGenControlCallbackV2
 // 140B2CCC0  LogFree  (iwmem/gamelog/iwmem_allocator.cpp:193)
 // global Microsoft_Xbox_Tools_PIXEnableBits 149e88140 HighGlobal byte (1)
 
-void __thiscall IWMemAllocator::LogFree(IWMemAllocator *this,ulong64 param_1,ulong64 param_2)
+void __thiscall IWMemAllocator::LogFree(IWMemAllocator *this,ulong64 address,ulong64 size)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   bool bVar3;
-  ushort uVar4;
-  ulong64 uVar5;
-  int iVar6;
-  char *pcVar7;
+  ushort _Arg0;
+  ulong64 uVar4;
+  int line;
+  char *expr;
   
-  if (param_1 == 0) {
+  if (address == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0xc2,ASSERT_TYPE_ASSERT,"(address)","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0xc3,ASSERT_TYPE_ASSERT,"(size)","%s");
   }
   uVar1 = (this->m_ownedRange).m_address;
-  if ((param_1 < uVar1) || (uVar1 + (this->m_ownedRange).m_size <= param_1)) {
+  if ((address < uVar1) || (uVar1 + (this->m_ownedRange).m_size <= address)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0xc4,ASSERT_TYPE_ASSERT,"(m_ownedRange.IsAddressWithin( address ))","%s");
   }
-  if (param_2 == 0xffffffffffffffff) {
+  if (size == 0xffffffffffffffff) {
     if ((this->m_flags & FreeUnknownSize) == Unset) {
-      iVar6 = 200;
-      pcVar7 = "(UseUniqueTableEntries())";
+      line = 200;
+      expr = "(UseUniqueTableEntries())";
 LAB_140b2cde1:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp"
-                         ,iVar6,ASSERT_TYPE_ASSERT,pcVar7,"%s");
+                         ,line,ASSERT_TYPE_ASSERT,expr,"%s");
     }
   }
   else {
     uVar2 = (this->m_ownedRange).m_address;
-    uVar1 = (param_1 - 1) + param_2;
+    uVar1 = (address - 1) + size;
     if ((uVar1 < uVar2) || (uVar2 + (this->m_ownedRange).m_size <= uVar1)) {
-      iVar6 = 0xcc;
-      pcVar7 = "(m_ownedRange.IsAddressWithin( address + size - 1 ))";
+      line = 0xcc;
+      expr = "(m_ownedRange.IsAddressWithin( address + size - 1 ))";
       goto LAB_140b2cde1;
     }
   }
   if ((((this->m_flags >> 1 & 1) == 0) &&
       ((((this->m_flags >> 4 & 1) == 0 || (bVar3 = IWMem_UseMaxTracking(), bVar3)) &&
        (this->m_type != Pool)))) && (this->m_type != FreeMemory)) {
-    uVar5 = IWMemAllocatorTable::Free
-                      (&this->m_table,param_1,param_2,(bool)((char)this->m_flags & FreeUnknownSize))
-    ;
+    uVar4 = IWMemAllocatorTable::Free
+                      (&this->m_table,address,size,(bool)((char)this->m_flags & FreeUnknownSize));
     bVar3 = IWMem_HasHadInternalError();
     if (bVar3) {
       return;
     }
-    if (this->m_simpleUsed < uVar5) {
+    if (this->m_simpleUsed < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp"
                          ,0xd8,ASSERT_TYPE_ASSERT,"(m_simpleUsed >= retSize)","%s");
     }
-    this->m_simpleUsed = this->m_simpleUsed - uVar5;
+    this->m_simpleUsed = this->m_simpleUsed - uVar4;
     ValidateTableSize(this);
   }
   else {
-    if (param_2 == 0xffffffffffffffff) {
+    if (size == 0xffffffffffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp"
                          ,0xe1,ASSERT_TYPE_ASSERT,"(size != IWMEM_UNKNOWN_SIZE)","%s");
     }
-    if (this->m_simpleUsed < param_2) {
+    if (this->m_simpleUsed < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp"
                          ,0xe3,ASSERT_TYPE_ASSERT,"(m_simpleUsed >= size)","%s");
     }
-    this->m_simpleUsed = this->m_simpleUsed - param_2;
+    this->m_simpleUsed = this->m_simpleUsed - size;
   }
   bVar3 = IWMem_UsingMATorPIX();
   if (((bVar3) && (this->m_type == PageCommit)) &&
-     (uVar4 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId),
+     (_Arg0 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId),
      ((byte)Microsoft_Xbox_Tools_PIXEnableBits[0] & 1) != 0)) {
-    McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryFree,uVar4,(void *)param_1,0,0);
+    McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryFree,_Arg0,(void *)address,0,0);
   }
   return;
 }
@@ -392,8 +393,8 @@ LAB_140b2cde1:
 // 140B2DFE0  McGenEventWriteUM  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/um/pix_etw.h:240)
 
 ulong __cdecl
-McGenEventWriteUM(_MCGEN_TRACE_CONTEXT *param_1,_EVENT_DESCRIPTOR *param_2,ulong param_3,
-                 _EVENT_DATA_DESCRIPTOR *param_4)
+McGenEventWriteUM(_MCGEN_TRACE_CONTEXT *Context,_EVENT_DESCRIPTOR *Descriptor,ulong EventDataCount,
+                 _EVENT_DATA_DESCRIPTOR *EventData)
 
 {
   ushort *puVar1;
@@ -408,38 +409,38 @@ McGenEventWriteUM(_MCGEN_TRACE_CONTEXT *param_1,_EVENT_DESCRIPTOR *param_2,ulong
   undefined3 uVar5;
   undefined2 uVar6;
   
-  puVar1 = (ushort *)param_1->Logger;
+  puVar1 = (ushort *)Context->Logger;
   if (puVar1 == (ushort *)0x0) {
-    param_3 = param_3 - 1;
+    EventDataCount = EventDataCount - 1;
     uVar9 = '\f';
     UserData = (_EVENT_DATA_DESCRIPTOR *)(PEVENT_DATA_DESCRIPTOR)0x0;
-    if (param_3 != 0) {
-      UserData = param_4 + 1;
+    if (EventDataCount != 0) {
+      UserData = EventData + 1;
     }
   }
   else {
-    param_4->Ptr = (ulong64)puVar1;
+    EventData->Ptr = (ulong64)puVar1;
     uVar9 = '\0';
-    param_4->Size = (uint)*puVar1;
-    param_4->Reserved = 2;
-    UserData = param_4;
+    EventData->Size = (uint)*puVar1;
+    EventData->Reserved = 2;
+    UserData = EventData;
   }
-  if (param_2->Channel == uVar9) {
-    uVar2._0_2_ = param_2->Id;
-    uVar2._2_1_ = param_2->Version;
-    uVar2._3_1_ = param_2->Channel;
-    uVar3 = param_2->Level;
-    uVar4 = param_2->Opcode;
-    uVar6 = param_2->Task;
+  if (Descriptor->Channel == uVar9) {
+    uVar2._0_2_ = Descriptor->Id;
+    uVar2._2_1_ = Descriptor->Version;
+    uVar2._3_1_ = Descriptor->Channel;
+    uVar3 = Descriptor->Level;
+    uVar4 = Descriptor->Opcode;
+    uVar6 = Descriptor->Task;
     uVar5 = CONCAT21(uVar6,uVar4);
     uVar2._4_4_ = CONCAT31(uVar5,uVar3);
-    local_18.Keyword = param_2->Keyword;
-    param_2 = (_EVENT_DESCRIPTOR *)&local_18;
+    local_18.Keyword = Descriptor->Keyword;
+    Descriptor = (_EVENT_DESCRIPTOR *)&local_18;
     local_18._0_3_ = SUB83(uVar2,0);
     uVar7 = CONCAT44(uVar2._4_4_,CONCAT13(-(puVar1 != (ushort *)0x0),local_18._0_3_));
     local_18._0_8_ = uVar7 & 0xffffffff0cffffff;
   }
-  UVar8 = EventWrite(param_1->RegistrationHandle,(PCEVENT_DESCRIPTOR)param_2,param_3,
+  UVar8 = EventWrite(Context->RegistrationHandle,(PCEVENT_DESCRIPTOR)Descriptor,EventDataCount,
                      (PEVENT_DATA_DESCRIPTOR)UserData);
   return UVar8;
 }
@@ -447,54 +448,54 @@ McGenEventWriteUM(_MCGEN_TRACE_CONTEXT *param_1,_EVENT_DESCRIPTOR *param_2,ulong
 
 // 140B2D030  LogFreeRange  (iwmem/gamelog/iwmem_allocator.cpp:242)
 
-void __thiscall IWMemAllocator::LogFreeRange(IWMemAllocator *this,ulong64 param_1,ulong64 param_2)
+void __thiscall IWMemAllocator::LogFreeRange(IWMemAllocator *this,ulong64 address,ulong64 size)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   bool bVar3;
   
-  if (param_1 == 0) {
+  if (address == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0xf3,ASSERT_TYPE_ASSERT,"(address)","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0xf4,ASSERT_TYPE_ASSERT,"(size)","%s");
   }
   uVar1 = (this->m_ownedRange).m_address;
-  if ((param_1 < uVar1) || (uVar1 + (this->m_ownedRange).m_size <= param_1)) {
+  if ((address < uVar1) || (uVar1 + (this->m_ownedRange).m_size <= address)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0xf5,ASSERT_TYPE_ASSERT,"(m_ownedRange.IsAddressWithin( address ))","%s");
   }
-  if (param_2 == 0xffffffffffffffff) {
+  if (size == 0xffffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0xf6,ASSERT_TYPE_ASSERT,"(size != IWMEM_UNKNOWN_SIZE)","%s");
   }
   uVar2 = (this->m_ownedRange).m_address;
-  uVar1 = (param_1 - 1) + param_2;
+  uVar1 = (address - 1) + size;
   if ((uVar2 <= uVar1) && (uVar1 < uVar2 + (this->m_ownedRange).m_size)) {
-    if (this->m_simpleUsed < param_2) {
+    if (this->m_simpleUsed < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp"
                          ,0xf9,ASSERT_TYPE_ASSERT,"(m_simpleUsed >= size)","%s");
     }
-    this->m_simpleUsed = this->m_simpleUsed - param_2;
+    this->m_simpleUsed = this->m_simpleUsed - size;
     if ((((this->m_flags >> 1 & 1) == 0) &&
         ((((this->m_flags >> 4 & 1) == 0 || (bVar3 = IWMem_UseMaxTracking(), bVar3)) &&
          (this->m_type != Pool)))) && (this->m_type != FreeMemory)) {
-      IWMemAllocatorTable::FreeRange(&this->m_table,param_1,param_2);
+      IWMemAllocatorTable::FreeRange(&this->m_table,address,size);
       bVar3 = IWMem_HasHadInternalError();
       if (bVar3) {
         return;
       }
       ValidateTableSize(this);
     }
-    MatPixFreeRange(this,param_1,param_2);
+    MatPixFreeRange(this,address,size);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -561,23 +562,24 @@ void __thiscall IWMemAllocator::PopLeakDetect(IWMemAllocator *this)
 
 // 140B2BC90  AddChildAllocator  (iwmem/gamelog/iwmem_allocator.cpp:324)
 
-void __thiscall IWMemAllocator::AddChildAllocator(IWMemAllocator *this,IWMemAllocator *param_1)
+void __thiscall
+IWMemAllocator::AddChildAllocator(IWMemAllocator *this,IWMemAllocator *childAllocator)
 
 {
   uint uVar1;
   
-  if ((this->m_type != SystemRoot) && (param_1->m_childCount != 0)) {
+  if ((this->m_type != SystemRoot) && (childAllocator->m_childCount != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0x147,ASSERT_TYPE_ASSERT,"(childAllocator.m_childCount == 0)","%s");
   }
-  if (param_1->m_parentIndex != 0) {
+  if (childAllocator->m_parentIndex != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0x14a,ASSERT_TYPE_ASSERT,"(childAllocator.m_parentIndex == 0)","%s");
   }
   uVar1 = IWMem_AllocatorManager_GetAllocatorIndex(this);
-  param_1->m_parentIndex = uVar1;
+  childAllocator->m_parentIndex = uVar1;
   if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
@@ -590,10 +592,10 @@ void __thiscall IWMemAllocator::AddChildAllocator(IWMemAllocator *this,IWMemAllo
 
 // 140B2DAB0  SetPoolItemSize  (iwmem/gamelog/iwmem_allocator.cpp:343)
 
-void __thiscall IWMemAllocator::SetPoolItemSize(IWMemAllocator *this,ulong64 param_1)
+void __thiscall IWMemAllocator::SetPoolItemSize(IWMemAllocator *this,ulong64 size)
 
 {
-  if (param_1 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0x158,ASSERT_TYPE_ASSERT,"(size)","%s");
@@ -608,14 +610,14 @@ void __thiscall IWMemAllocator::SetPoolItemSize(IWMemAllocator *this,ulong64 par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0x15a,ASSERT_TYPE_ASSERT,"(m_poolItemSize == 0)","%s");
   }
-  this->m_poolItemSize = param_1;
+  this->m_poolItemSize = size;
   return;
 }
 
 
 // 140B2DA20  SetFreeMem  (iwmem/gamelog/iwmem_allocator.cpp:356)
 
-void __thiscall IWMemAllocator::SetFreeMem(IWMemAllocator *this,ulong64 param_1)
+void __thiscall IWMemAllocator::SetFreeMem(IWMemAllocator *this,ulong64 size)
 
 {
   ulonglong uVar1;
@@ -625,10 +627,10 @@ void __thiscall IWMemAllocator::SetFreeMem(IWMemAllocator *this,ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0x165,ASSERT_TYPE_ASSERT,"(m_type == IWMemAllocatorType::FreeMemory)","%s");
   }
-  this->m_simpleUsed = param_1;
+  this->m_simpleUsed = size;
   uVar1 = this->m_maxUsedSize;
-  if (param_1 < this->m_maxUsedSize) {
-    uVar1 = param_1;
+  if (size < this->m_maxUsedSize) {
+    uVar1 = size;
   }
   this->m_maxUsedSize = uVar1;
   return;
@@ -637,16 +639,16 @@ void __thiscall IWMemAllocator::SetFreeMem(IWMemAllocator *this,ulong64 param_1)
 
 // 140B2D990  SetFlag  (iwmem/gamelog/iwmem_allocator.cpp:368)
 
-void __thiscall IWMemAllocator::SetFlag(IWMemAllocator *this,IWMemAllocatorFlag param_1)
+void __thiscall IWMemAllocator::SetFlag(IWMemAllocator *this,IWMemAllocatorFlag flag)
 
 {
-  if ((param_1 & param_1 - FreeUnknownSize) != Unset) {
+  if ((flag & flag - FreeUnknownSize) != Unset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0x171,ASSERT_TYPE_ASSERT,"( ( IsPowerOf2( static_cast<uint>( flag ) ) ) )",
                        "( flag ) = %i");
   }
-  this->m_flags = this->m_flags | param_1;
+  this->m_flags = this->m_flags | flag;
   return;
 }
 
@@ -654,35 +656,36 @@ void __thiscall IWMemAllocator::SetFlag(IWMemAllocator *this,IWMemAllocatorFlag 
 // 140B2DF80  McGenEventRegister  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/um/pix_etw.h:379)
 
 ulong __cdecl
-McGenEventRegister(_GUID *param_1,
+McGenEventRegister(_GUID *ProviderId,
                   _func___cdecl_void__GUID_ptr_ulong_uchar_ulong64_ulong64__EVENT_FILTER_DESCRIPTOR_ptr_void_ptr
-                  *param_2,void *param_3,ulong64 *param_4)
+                  *EnableCallback,void *CallbackContext,ulong64 *RegHandle)
 
 {
   ULONG UVar1;
   
-  if (*param_4 != 0) {
+  if (*RegHandle != 0) {
     return 0;
   }
                     /* WARNING: Could not recover jumptable at 0x000140b2df89. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  UVar1 = EventRegister((LPCGUID)param_1,(PENABLECALLBACK)param_2,param_3,param_4);
+  UVar1 = EventRegister((LPCGUID)ProviderId,(PENABLECALLBACK)EnableCallback,CallbackContext,
+                        RegHandle);
   return UVar1;
 }
 
 
 // 140B2DBC0  TestFlag  (iwmem/gamelog/iwmem_allocator.cpp:380)
 
-bool __thiscall IWMemAllocator::TestFlag(IWMemAllocator *this,IWMemAllocatorFlag param_1)
+bool __thiscall IWMemAllocator::TestFlag(IWMemAllocator *this,IWMemAllocatorFlag flag)
 
 {
-  if ((param_1 & param_1 - FreeUnknownSize) != Unset) {
+  if ((flag & flag - FreeUnknownSize) != Unset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp",
                        0x17d,ASSERT_TYPE_ASSERT,"( ( IsPowerOf2( static_cast<uint>( flag ) ) ) )",
                        "( flag ) = %i");
   }
-  return (this->m_flags & param_1) != Unset;
+  return (this->m_flags & flag) != Unset;
 }
 
 
@@ -707,16 +710,16 @@ bool __thiscall IWMemAllocator::UseTableLogging(IWMemAllocator *this)
 
 // 140B2DFA0  McGenEventUnregister  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/um/pix_etw.h:412)
 
-ulong __cdecl McGenEventUnregister(ulong64 *param_1)
+ulong __cdecl McGenEventUnregister(ulong64 *RegHandle)
 
 {
   ULONG UVar1;
   
-  if (*param_1 == 0) {
+  if (*RegHandle == 0) {
     return 0;
   }
-  UVar1 = EventUnregister(*param_1);
-  *param_1 = 0;
+  UVar1 = EventUnregister(*RegHandle);
+  *RegHandle = 0;
   return UVar1;
 }
 
@@ -861,8 +864,8 @@ ulong64 __thiscall IWMemAllocator::GetMinFreeSize(IWMemAllocator *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ulong __cdecl
-McTemplateU0hpxx(_MCGEN_TRACE_CONTEXT *param_1,_EVENT_DESCRIPTOR *param_2,ushort param_3,
-                void *param_4,ulong64 param_5,ulong64 param_6)
+McTemplateU0hpxx(_MCGEN_TRACE_CONTEXT *Context,_EVENT_DESCRIPTOR *Descriptor,ushort _Arg0,
+                void *_Arg1,ulong64 _Arg2,ulong64 _Arg3)
 
 {
   ulong uVar1;
@@ -885,13 +888,13 @@ McTemplateU0hpxx(_MCGEN_TRACE_CONTEXT *param_1,_EVENT_DESCRIPTOR *param_2,ushort
   local_50 = 2;
   local_48 = &local_res20;
   local_40 = 8;
-  local_38 = &param_5;
+  local_38 = &_Arg2;
   local_30 = 8;
-  local_28 = &param_6;
+  local_28 = &_Arg3;
   local_20 = 8;
-  local_res18[0] = param_3;
-  local_res20 = param_4;
-  uVar1 = McGenEventWriteUM(param_1,param_2,5,&local_68);
+  local_res18[0] = _Arg0;
+  local_res20 = _Arg1;
+  uVar1 = McGenEventWriteUM(Context,Descriptor,5,&local_68);
   return uVar1;
 }
 
@@ -1075,8 +1078,8 @@ void __thiscall IWMemAllocator::ValidateTableSize(IWMemAllocator *this)
 
 {
   bool bVar1;
-  char *pcVar2;
-  int iVar3;
+  char *fmt;
+  int line;
   
   if ((this->m_flags >> 1 & 1) == 0) {
     if (((this->m_flags >> 4 & 1) != 0) && (bVar1 = IWMem_UseMaxTracking(), !bVar1)) {
@@ -1085,17 +1088,17 @@ void __thiscall IWMemAllocator::ValidateTableSize(IWMemAllocator *this)
     if (((this->m_type != Pool) && (this->m_type != FreeMemory)) &&
        (this->m_simpleUsed != (this->m_table).m_usedSize)) {
       if ((this->m_flags >> 5 & 1) == 0) {
-        pcVar2 = 
+        fmt = 
         "ValidateTableSize: %zu != %zu. Allocator \'%s\' likely needs the \'RequiresLock\' flag.";
-        iVar3 = 0x2c2;
+        line = 0x2c2;
       }
       else {
-        pcVar2 = "ValidateTableSize: %zu != %zu. Allocator \'%s\'.";
-        iVar3 = 0x2c6;
+        fmt = "ValidateTableSize: %zu != %zu. Allocator \'%s\'.";
+        line = 0x2c6;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator.cpp"
-                         ,iVar3,ASSERT_TYPE_ASSERT,"",pcVar2);
+                         ,line,ASSERT_TYPE_ASSERT,"",fmt);
     }
   }
   return;
@@ -1179,18 +1182,18 @@ void __thiscall IWMemAllocator::MatPixDestroy(IWMemAllocator *this)
 {
   ulong64 *puVar1;
   uint uVar2;
-  void *pvVar3;
-  ulong64 uVar4;
-  bool bVar5;
-  ushort uVar6;
+  void *_Arg1;
+  ulong64 _Arg2;
+  bool bVar3;
+  ushort _Arg0;
   
-  bVar5 = IWMem_UsingMATorPIX();
-  if ((bVar5) && (this->m_type == PageCommit)) {
-    pvVar3 = (void *)(this->m_ownedRange).m_address;
-    uVar4 = (this->m_ownedRange).m_size;
-    uVar6 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId);
+  bVar3 = IWMem_UsingMATorPIX();
+  if ((bVar3) && (this->m_type == PageCommit)) {
+    _Arg1 = (void *)(this->m_ownedRange).m_address;
+    _Arg2 = (this->m_ownedRange).m_size;
+    _Arg0 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId);
     if (((byte)Microsoft_Xbox_Tools_PIXEnableBits[0] & 1) != 0) {
-      McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryFree,uVar6,pvVar3,uVar4,0);
+      McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryFree,_Arg0,_Arg1,_Arg2,0);
     }
     uVar2 = this->m_matPixId;
     if (0x7f < uVar2) {
@@ -1221,18 +1224,18 @@ void __thiscall IWMemAllocator::MatPixDestroy(IWMemAllocator *this)
 // 140B2D2B0  MatPixAlloc  (iwmem/gamelog/iwmem_allocator.cpp:788)
 // global Microsoft_Xbox_Tools_PIXEnableBits 149e88140 HighGlobal byte (1)
 
-void __thiscall IWMemAllocator::MatPixAlloc(IWMemAllocator *this,ulong64 param_1,ulong64 param_2)
+void __thiscall IWMemAllocator::MatPixAlloc(IWMemAllocator *this,ulong64 address,ulong64 size)
 
 {
   bool bVar1;
-  ushort uVar2;
+  ushort _Arg0;
   
   bVar1 = IWMem_UsingMATorPIX();
   if ((bVar1) && (this->m_type == PageCommit)) {
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId);
+    _Arg0 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId);
     if (((byte)Microsoft_Xbox_Tools_PIXEnableBits[0] & 1) != 0) {
-      McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryAllocation,uVar2,(void *)param_1,
-                       param_2,0);
+      McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryAllocation,_Arg0,(void *)address,
+                       size,0);
     }
   }
   return;
@@ -1242,17 +1245,17 @@ void __thiscall IWMemAllocator::MatPixAlloc(IWMemAllocator *this,ulong64 param_1
 // 140B2D780  MatPixFree  (iwmem/gamelog/iwmem_allocator.cpp:808)
 // global Microsoft_Xbox_Tools_PIXEnableBits 149e88140 HighGlobal byte (1)
 
-void __thiscall IWMemAllocator::MatPixFree(IWMemAllocator *this,ulong64 param_1)
+void __thiscall IWMemAllocator::MatPixFree(IWMemAllocator *this,ulong64 address)
 
 {
   bool bVar1;
-  ushort uVar2;
+  ushort _Arg0;
   
   bVar1 = IWMem_UsingMATorPIX();
   if ((bVar1) && (this->m_type == PageCommit)) {
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId);
+    _Arg0 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId);
     if (((byte)Microsoft_Xbox_Tools_PIXEnableBits[0] & 1) != 0) {
-      McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryFree,uVar2,(void *)param_1,0,0);
+      McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryFree,_Arg0,(void *)address,0,0);
     }
   }
   return;
@@ -1262,19 +1265,17 @@ void __thiscall IWMemAllocator::MatPixFree(IWMemAllocator *this,ulong64 param_1)
 // 140B2D800  MatPixFreeRange  (iwmem/gamelog/iwmem_allocator.cpp:828)
 // global Microsoft_Xbox_Tools_PIXEnableBits 149e88140 HighGlobal byte (1)
 
-void __thiscall
-IWMemAllocator::MatPixFreeRange(IWMemAllocator *this,ulong64 param_1,ulong64 param_2)
+void __thiscall IWMemAllocator::MatPixFreeRange(IWMemAllocator *this,ulong64 address,ulong64 size)
 
 {
   bool bVar1;
-  ushort uVar2;
+  ushort _Arg0;
   
   bVar1 = IWMem_UsingMATorPIX();
   if ((bVar1) && (this->m_type == PageCommit)) {
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId);
+    _Arg0 = truncate_cast<unsigned_short,unsigned_int>(this->m_matPixId);
     if (((byte)Microsoft_Xbox_Tools_PIXEnableBits[0] & 1) != 0) {
-      McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryFree,uVar2,(void *)param_1,param_2,0
-                      );
+      McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryFree,_Arg0,(void *)address,size,0);
     }
   }
   return;

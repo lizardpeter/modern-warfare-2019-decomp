@@ -4,10 +4,11 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ClConnection * __thiscall ClConnection::ClConnection(ClConnection *this,LocalClientNum_t param_1)
+ClConnection * __thiscall
+ClConnection::ClConnection(ClConnection *this,LocalClientNum_t localClientNum)
 
 {
-  this->m_localClientNum = param_1;
+  this->m_localClientNum = localClientNum;
   this->_padding_ = (longlong)&_vftable_;
   this->m_numPacketsReceived = 0;
   return this;
@@ -30,25 +31,25 @@ void __thiscall ClConnection::~ClConnection(ClConnection *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ClConnection::DumpReliableCommands(ClConnection *this,ClConnectionData *param_1)
+void __thiscall ClConnection::DumpReliableCommands(ClConnection *this,ClConnectionData *clcData)
 
 {
   ushort uVar1;
   uint uVar2;
   uint uVar3;
   
-  if (param_1 == (ClConnectionData *)0x0) {
+  if (clcData == (ClConnectionData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,"(clcData)","%s");
   }
   Com_PrintError(1,"ClConnectionMP::DumpReliableCommands. Acknowledge %i, Sequence %i\n");
-  uVar2 = param_1->reliableAcknowledge + 1;
-  if ((int)uVar2 <= param_1->reliableSequence) {
+  uVar2 = clcData->reliableAcknowledge + 1;
+  if ((int)uVar2 <= clcData->reliableSequence) {
     do {
-      uVar3 = (param_1->clientReliableCommands).m_entries[uVar2 & 0x7f].offset;
-      uVar1 = (param_1->clientReliableCommands).m_entries[uVar2 & 0x7f].size;
-      if (((param_1->clientReliableCommands).m_bufferNextIndex - uVar3 < 0x20001) && (uVar1 != 0)) {
+      uVar3 = (clcData->clientReliableCommands).m_entries[uVar2 & 0x7f].offset;
+      uVar1 = (clcData->clientReliableCommands).m_entries[uVar2 & 0x7f].size;
+      if (((clcData->clientReliableCommands).m_bufferNextIndex - uVar3 < 0x20001) && (uVar1 != 0)) {
         uVar3 = uVar3 & 0x1ffff;
         if (0x20000 < uVar1 + uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -57,7 +58,7 @@ void __thiscall ClConnection::DumpReliableCommands(ClConnection *this,ClConnecti
                              "( bufferIndex + m_entries[entryIndex].size ) <= ( sizeof( m_buffer ) )"
                              ,"%s <= %s\n\t%i, %i");
         }
-        if ((param_1->clientReliableCommands).m_buffer[uVar3] == 'Y') {
+        if ((clcData->clientReliableCommands).m_buffer[uVar3] == 'Y') {
           Com_PrintError(1,"cmd %5d: (%i) Binary \'%c\'\n");
         }
         else {
@@ -68,7 +69,7 @@ void __thiscall ClConnection::DumpReliableCommands(ClConnection *this,ClConnecti
         Com_PrintError(1,"cmd %5d: (%i) <overflowed>\n");
       }
       uVar2 = uVar2 + 1;
-    } while ((int)uVar2 <= param_1->reliableSequence);
+    } while ((int)uVar2 <= clcData->reliableSequence);
   }
   return;
 }

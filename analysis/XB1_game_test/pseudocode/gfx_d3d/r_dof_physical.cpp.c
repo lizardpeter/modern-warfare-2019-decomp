@@ -67,21 +67,21 @@ int __cdecl R_DOF_GetBokehPreset(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_DOF_GetEnabled(GfxViewInfo *param_1)
+bool __cdecl R_DOF_GetEnabled(GfxViewInfo *viewInfo)
 
 {
-  if (param_1 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  if (param_1->dofDisabled != false) {
+  if (viewInfo->dofDisabled != false) {
     return false;
   }
-  if (0.01 < (param_1->dofPhysical).cocScale) {
+  if (0.01 < (viewInfo->dofPhysical).cocScale) {
     return true;
   }
-  return 0.0 < (param_1->dualViewScopeState).m_fade;
+  return 0.0 < (viewInfo->dualViewScopeState).m_fade;
 }
 
 
@@ -101,16 +101,16 @@ bool __cdecl R_DOF_GetEnabled(GfxViewInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_UsingDepthOfField(GfxViewInfo *param_1)
+bool __cdecl R_UsingDepthOfField(GfxViewInfo *viewInfo)
 
 {
-  if (param_1 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  if ((param_1->dofDisabled == false) &&
-     ((0.01 < (param_1->dofPhysical).cocScale || (0.0 < (param_1->dualViewScopeState).m_fade)))) {
+  if ((viewInfo->dofDisabled == false) &&
+     ((0.01 < (viewInfo->dofPhysical).cocScale || (0.0 < (viewInfo->dualViewScopeState).m_fade)))) {
     return true;
   }
   return false;
@@ -119,16 +119,17 @@ bool __cdecl R_UsingDepthOfField(GfxViewInfo *param_1)
 
 // 140B0F1A0  R_GetScaledSharpCocDiameter  (gfx_d3d/r_dof_physical.cpp:82)
 
-float __cdecl R_GetScaledSharpCocDiameter(float param_1,float param_2)
+float __cdecl R_GetScaledSharpCocDiameter(float sharpCocDiameter,float filmDiagonalLength)
 
 {
-  return param_2 * 0.023148147 * param_1;
+  return filmDiagonalLength * 0.023148147 * sharpCocDiameter;
 }
 
 
 // 140B0E700  R_GetEffectiveFocalLength  (gfx_d3d/r_dof_physical.cpp:88)
 
-float __cdecl R_GetEffectiveFocalLength(float param_1,float param_2,float param_3)
+float __cdecl
+R_GetEffectiveFocalLength(float focalLength,float focusDistance,float minFocusDistance)
 
 {
   undefined1 auVar1 [16];
@@ -140,81 +141,81 @@ float __cdecl R_GetEffectiveFocalLength(float param_1,float param_2,float param_
   float fVar5;
   
   auVar4._4_60_ = in_register_00001284;
-  auVar4._0_4_ = param_3;
+  auVar4._0_4_ = minFocusDistance;
   auVar3._4_60_ = in_register_00001244;
-  auVar3._0_4_ = param_2;
+  auVar3._0_4_ = focusDistance;
   fVar5 = 0.0;
-  if (param_1 <= 0.0) {
+  if (focalLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,"( ( focalLength > 0.0f ) )","( focalLength ) = %g");
   }
   auVar1 = vmaxss_avx(auVar3._0_16_,auVar4._0_16_);
   fVar2 = auVar1._0_4_;
-  if (param_1 < fVar2) {
-    fVar5 = (param_1 * fVar2) / ((fVar2 - param_1) * fVar2);
+  if (focalLength < fVar2) {
+    fVar5 = (focalLength * fVar2) / ((fVar2 - focalLength) * fVar2);
   }
-  return (fVar5 + 1.0) * param_1;
+  return (fVar5 + 1.0) * focalLength;
 }
 
 
 // 140B0E7E0  R_GetFocalLengthFromFovy  (gfx_d3d/r_dof_physical.cpp:122)
 
-float __cdecl R_GetFocalLengthFromFovy(float param_1,float param_2,float param_3)
+float __cdecl R_GetFocalLengthFromFovy(float tanHalfFovY,float filmDiagonalLength,float aspectRatio)
 
 {
-  if (param_1 <= 0.0) {
+  if (tanHalfFovY <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"( ( tanHalfFovY > 0.0f ) )","( tanHalfFovY ) = %g");
   }
-  return ((param_2 / SQRT(param_3 * param_3 + 1.0)) * 0.5) / param_1;
+  return ((filmDiagonalLength / SQRT(aspectRatio * aspectRatio + 1.0)) * 0.5) / tanHalfFovY;
 }
 
 
 // 140B0EB40  R_GetFovyFromFocalLength  (gfx_d3d/r_dof_physical.cpp:136)
 
-float __cdecl R_GetFovyFromFocalLength(float param_1,float param_2,float param_3)
+float __cdecl R_GetFovyFromFocalLength(float focalLength,float filmDiagonalLength,float aspectRatio)
 
 {
   float fVar1;
   
-  if (param_1 <= 0.0) {
+  if (focalLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"( ( focalLength > 0.0f ) )","( focalLength ) = %g");
   }
-  fVar1 = atanf(((param_2 / SQRT(param_3 * param_3 + 1.0)) * 0.5) / param_1);
+  fVar1 = atanf(((filmDiagonalLength / SQRT(aspectRatio * aspectRatio + 1.0)) * 0.5) / focalLength);
   return fVar1 * 114.59155;
 }
 
 
 // 140B0EC10  R_GetHyperfocalDistance  (gfx_d3d/r_dof_physical.cpp:153)
 
-float __cdecl R_GetHyperfocalDistance(float param_1,float param_2,float param_3)
+float __cdecl R_GetHyperfocalDistance(float focalLength,float fstop,float sharpCoc)
 
 {
-  if (param_2 <= 0.0) {
+  if (fstop <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"( ( fstop > 0.0f ) )","( fstop ) = %g");
   }
-  if (param_3 <= 0.0) {
+  if (sharpCoc <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"( ( sharpCoc > 0.0f ) )","( sharpCoc ) = %g");
   }
-  return (param_1 * param_1) / (param_2 * param_3);
+  return (focalLength * focalLength) / (fstop * sharpCoc);
 }
 
 
 // 140B0ED20  R_GetMaxCocDiameter  (gfx_d3d/r_dof_physical.cpp:163)
 // global vidConfig 152ad51dc HighGlobal uint (4)
 
-float __cdecl R_GetMaxCocDiameter(float param_1)
+float __cdecl R_GetMaxCocDiameter(float maxCocDiameter)
 
 {
-  return (float)vidConfig.sceneHeight * param_1 * 0.0020833334;
+  return (float)vidConfig.sceneHeight * maxCocDiameter * 0.0020833334;
 }
 
 
@@ -222,8 +223,8 @@ float __cdecl R_GetMaxCocDiameter(float param_1)
 
 void __cdecl
 R_GetFocusPlaneAndApertureFromRange
-          (float param_1,float param_2,float param_3,float param_4,float param_5,float param_6,
-          float param_7,float *param_8,float *param_9)
+          (float focalLength,float start,float end,float sharpCoc,float minFstop,float maxFstop,
+          float minFocusDistance,float *focusDistance,float *fstop)
 
 {
   undefined1 auVar1 [16];
@@ -236,36 +237,37 @@ R_GetFocusPlaneAndApertureFromRange
   float fVar6;
   
   auVar5._4_60_ = in_register_00001284;
-  auVar5._0_4_ = param_3;
+  auVar5._0_4_ = end;
   auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_2;
-  if (param_1 <= 0.0) {
+  auVar4._0_4_ = start;
+  if (focalLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0xaa,
                        ASSERT_TYPE_ASSERT,"( ( focalLength > 0.0f ) )","( focalLength ) = %g");
   }
-  if (param_4 <= 0.0) {
+  if (sharpCoc <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"( ( sharpCoc > 0.0f ) )","( sharpCoc ) = %g");
   }
-  auVar1 = vmaxss_avx(auVar4._0_16_,ZEXT416((uint)param_7));
-  auVar2 = vmaxss_avx(auVar5._0_16_,ZEXT416((uint)param_7));
+  auVar1 = vmaxss_avx(auVar4._0_16_,ZEXT416((uint)minFocusDistance));
+  auVar2 = vmaxss_avx(auVar5._0_16_,ZEXT416((uint)minFocusDistance));
   fVar3 = auVar1._0_4_;
   auVar1 = vmaxss_avx(ZEXT416((uint)(fVar3 + auVar2._0_4_)),ZEXT416(0x34000000));
   fVar6 = (fVar3 * 2.0 * auVar2._0_4_) / auVar1._0_4_;
   auVar1 = vmaxss_avx(ZEXT416((uint)(fVar6 - fVar3)),ZEXT416(0x34000000));
-  fVar3 = param_1 / ABS(((fVar6 - param_1) * fVar3 * param_4) / (auVar1._0_4_ * param_1));
-  *param_8 = fVar6;
-  *param_9 = fVar3;
-  fVar3 = I_fclamp(fVar3,param_5,param_6);
-  *param_9 = fVar3;
-  if (((uint)*param_8 & 0x7f800000) == 0x7f800000) {
+  fVar3 = focalLength /
+          ABS(((fVar6 - focalLength) * fVar3 * sharpCoc) / (auVar1._0_4_ * focalLength));
+  *focusDistance = fVar6;
+  *fstop = fVar3;
+  fVar3 = I_fclamp(fVar3,minFstop,maxFstop);
+  *fstop = fVar3;
+  if (((uint)*focusDistance & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(IS_FINITE(*focusDistance))","%s");
   }
-  if (((uint)*param_9 & 0x7f800000) == 0x7f800000) {
+  if (((uint)*fstop & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(IS_FINITE(*fstop))","%s");
@@ -278,49 +280,53 @@ R_GetFocusPlaneAndApertureFromRange
 
 void __cdecl
 R_ConvertScaleAndBiasToPixels
-          (float param_1,float param_2,float param_3,float *param_4,float *param_5)
+          (float screenWidth,float screenHeight,float filmDiagonalLength,float *scale,float *bias)
 
 {
   float fVar1;
   
-  if (param_3 <= 0.0) {
+  if (filmDiagonalLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0xc4,
                        ASSERT_TYPE_ASSERT,"( ( filmDiagonalLength > 0.0f ) )",
                        "( filmDiagonalLength ) = %g");
   }
-  fVar1 = SQRT(param_1 * param_1 + param_2 * param_2) * (1.0 / param_3);
-  *param_4 = fVar1 * *param_4;
-  *param_5 = fVar1 * *param_5;
+  fVar1 = SQRT(screenWidth * screenWidth + screenHeight * screenHeight) * (1.0 / filmDiagonalLength)
+  ;
+  *scale = fVar1 * *scale;
+  *bias = fVar1 * *bias;
   return;
 }
 
 
 // 140B0E5B0  R_GetCocFromObjectDistance  (gfx_d3d/r_dof_physical.cpp:206)
 
-float __cdecl R_GetCocFromObjectDistance(float param_1,float param_2,float param_3,float param_4)
+float __cdecl
+R_GetCocFromObjectDistance(float focalLength,float fstop,float focusDistance,float objectDistance)
 
 {
   undefined1 auVar1 [16];
   
-  if (param_1 <= 0.0) {
+  if (focalLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"( ( focalLength > 0.0f ) )","( focalLength ) = %g");
   }
-  if (param_2 <= 0.0) {
+  if (fstop <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"( ( fstop > 0.0f ) )","( fstop ) = %g");
   }
-  auVar1 = vmaxss_avx(ZEXT416((uint)((param_3 - param_1) * param_4)),ZEXT416(0x34000000));
-  return ABS(((param_4 - param_3) * param_1 * (param_1 / param_2)) / auVar1._0_4_);
+  auVar1 = vmaxss_avx(ZEXT416((uint)((focusDistance - focalLength) * objectDistance)),
+                      ZEXT416(0x34000000));
+  return ABS(((objectDistance - focusDistance) * focalLength * (focalLength / fstop)) / auVar1._0_4_
+            );
 }
 
 
 // 140B0F1B0  R_UpdateAperture  (gfx_d3d/r_dof_physical.cpp:224)
 
-void __cdecl R_UpdateAperture(float param_1,float param_2,float param_3,float *param_4)
+void __cdecl R_UpdateAperture(float targetFstop,float elapsedTime,float speed,float *currentFstop)
 
 {
   undefined1 auVar1 [16];
@@ -330,24 +336,24 @@ void __cdecl R_UpdateAperture(float param_1,float param_2,float param_3,float *p
   undefined1 auVar5 [64];
   
   auVar4 = ZEXT464(0x3f800000);
-  auVar1 = vminss_avx(ZEXT416((uint)(param_2 * param_3)),auVar4._0_16_);
+  auVar1 = vminss_avx(ZEXT416((uint)(elapsedTime * speed)),auVar4._0_16_);
   auVar5 = ZEXT1664(auVar1);
-  fVar2 = I_fclamp(param_1,0.125,30.0);
+  fVar2 = I_fclamp(targetFstop,0.125,30.0);
   if (fVar2 <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"( ( targetFstop > 0.0f ) )","( targetFstop ) = %g");
   }
-  if (*param_4 <= 0.0) {
+  if (*currentFstop <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,"( ( *currentFstop > 0.0f ) )","( *currentFstop ) = %g");
   }
   fVar3 = auVar4._0_4_;
-  fVar3 = fVar3 / ((fVar3 / fVar2 - fVar3 / *param_4) * auVar5._0_4_ + fVar3 / *param_4);
-  *param_4 = fVar3;
+  fVar3 = fVar3 / ((fVar3 / fVar2 - fVar3 / *currentFstop) * auVar5._0_4_ + fVar3 / *currentFstop);
+  *currentFstop = fVar3;
   fVar2 = I_fclamp(fVar3,0.125,30.0);
-  *param_4 = fVar2;
+  *currentFstop = fVar2;
   if (((uint)fVar2 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0xf5,
@@ -360,8 +366,9 @@ void __cdecl R_UpdateAperture(float param_1,float param_2,float param_3,float *p
 // 140B0F3B0  R_UpdateFocus  (gfx_d3d/r_dof_physical.cpp:250)
 
 void __cdecl
-R_UpdateFocus(float param_1,float param_2,float param_3,float param_4,float param_5,float param_6,
-             float param_7,float *param_8,float *param_9)
+R_UpdateFocus(float focalLength,float fstop,float targetFocusDistance,float elapsedTime,
+             float focusSpeed,float stiffness,float minFocusDistance,float *currentFocusDistance,
+             float *currentGradient)
 
 {
   bool bVar1;
@@ -373,73 +380,73 @@ R_UpdateFocus(float param_1,float param_2,float param_3,float param_4,float para
   undefined1 in_register_000012c4 [60];
   undefined1 auVar5 [16];
   float fVar6;
-  float fVar7;
+  float objectDistance;
+  undefined1 auVar7 [64];
   undefined1 auVar8 [64];
   undefined1 auVar9 [64];
-  undefined1 auVar10 [64];
   undefined1 extraout_var_00 [60];
   
-  auVar9._4_60_ = in_register_000012c4;
-  auVar9._0_4_ = param_4;
-  auVar8._4_60_ = in_register_00001284;
-  auVar8._0_4_ = param_3;
-  if (((uint)param_2 & 0x7f800000) == 0x7f800000) {
+  auVar8._4_60_ = in_register_000012c4;
+  auVar8._0_4_ = elapsedTime;
+  auVar7._4_60_ = in_register_00001284;
+  auVar7._0_4_ = targetFocusDistance;
+  if (((uint)fstop & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x103,
                        ASSERT_TYPE_ASSERT,"(IS_FINITE(fstop))","%s");
   }
-  if (((uint)param_5 & 0x7f800000) == 0x7f800000) {
+  if (((uint)focusSpeed & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x104,
                        ASSERT_TYPE_ASSERT,"(IS_FINITE(focusSpeed))","%s");
   }
-  if (((uint)param_6 & 0x7f800000) == 0x7f800000) {
+  if (((uint)stiffness & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x105,
                        ASSERT_TYPE_ASSERT,"(IS_FINITE(stiffness))","%s");
   }
-  if (((uint)*param_9 & 0x7f800000) == 0x7f800000) {
+  if (((uint)*currentGradient & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(IS_FINITE(*currentGradient))","%s");
   }
-  auVar5 = vminss_avx(auVar9._0_16_,ZEXT416(0x42480000));
-  auVar9 = ZEXT1664(auVar5);
-  auVar5 = vmaxss_avx(auVar8._0_16_,ZEXT416((uint)param_7));
+  auVar5 = vminss_avx(auVar8._0_16_,ZEXT416(0x42480000));
   auVar8 = ZEXT1664(auVar5);
-  auVar10._0_4_ = R_GetCocFromObjectDistance(param_1,param_2,*param_8,auVar5._0_4_);
-  auVar10._4_60_ = extraout_var;
-  fVar6 = *param_8;
-  bVar1 = fVar6 <= param_1;
-  auVar10 = ZEXT1664(auVar10._0_16_);
+  auVar5 = vmaxss_avx(auVar7._0_16_,ZEXT416((uint)minFocusDistance));
+  auVar7 = ZEXT1664(auVar5);
+  auVar9._0_4_ = R_GetCocFromObjectDistance(focalLength,fstop,*currentFocusDistance,auVar5._0_4_);
+  auVar9._4_60_ = extraout_var;
+  fVar6 = *currentFocusDistance;
+  bVar1 = fVar6 <= focalLength;
+  auVar9 = ZEXT1664(auVar9._0_16_);
   auVar5 = SUB6416(ZEXT464(0x34000000),0);
   if (bVar1) {
     fVar6 = 10000.0;
   }
   else {
-    auVar2 = vmaxss_avx(ZEXT416((uint)(fVar6 - param_1)),auVar5);
-    fVar6 = (fVar6 * param_1) / auVar2._0_4_;
+    auVar2 = vmaxss_avx(ZEXT416((uint)(fVar6 - focalLength)),auVar5);
+    fVar6 = (fVar6 * focalLength) / auVar2._0_4_;
   }
-  fVar3 = auVar9._0_4_ * *param_9;
-  fVar7 = auVar8._0_4_;
-  if ((param_1 < fVar3) || (fVar3 < -param_1)) {
-    auVar2 = vmaxss_avx(ZEXT416((uint)(fVar7 - param_1)),auVar5);
-    fVar6 = (param_1 * fVar7) / auVar2._0_4_;
+  fVar3 = auVar8._0_4_ * *currentGradient;
+  objectDistance = auVar7._0_4_;
+  if ((focalLength < fVar3) || (fVar3 < -focalLength)) {
+    auVar2 = vmaxss_avx(ZEXT416((uint)(objectDistance - focalLength)),auVar5);
+    fVar6 = (focalLength * objectDistance) / auVar2._0_4_;
     bVar1 = true;
   }
   else {
     fVar6 = fVar6 + fVar3;
   }
   auVar2 = vmaxss_avx(ZEXT416((uint)fVar6),auVar5);
-  auVar5 = vmaxss_avx(ZEXT416((uint)(auVar2._0_4_ - param_1)),auVar5);
-  fVar6 = (auVar2._0_4_ * param_1) / auVar5._0_4_;
-  *param_8 = fVar6;
-  if (0.05 <= param_5) {
-    *param_8 = fVar7;
+  auVar5 = vmaxss_avx(ZEXT416((uint)(auVar2._0_4_ - focalLength)),auVar5);
+  fVar6 = (auVar2._0_4_ * focalLength) / auVar5._0_4_;
+  *currentFocusDistance = fVar6;
+  if (0.05 <= focusSpeed) {
+    *currentFocusDistance = objectDistance;
     bVar1 = true;
-    fVar6 = fVar7;
+    fVar6 = objectDistance;
   }
-  auVar4._0_4_ = R_GetCocFromObjectDistance(param_1,param_2,fVar6,fVar7);
+  auVar4._0_4_ = R_GetCocFromObjectDistance(focalLength,fstop,fVar6,objectDistance);
   auVar4._4_60_ = extraout_var_00;
   if (((uint)auVar4._0_4_ & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
@@ -450,20 +457,20 @@ R_UpdateFocus(float param_1,float param_2,float param_3,float param_4,float para
     fVar6 = 0.0;
   }
   else {
-    auVar5 = vcmpss_avx(auVar10._0_16_,auVar4._0_16_,1);
+    auVar5 = vcmpss_avx(auVar9._0_16_,auVar4._0_16_,1);
     auVar5 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),SUB6416(ZEXT464(0xbf800000),0),auVar5);
-    auVar2 = vcmpss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)*param_9),1);
+    auVar2 = vcmpss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)*currentGradient),1);
     auVar2 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),SUB6416(ZEXT464(0x3f800000),0),auVar2);
-    fVar6 = auVar5._0_4_ * auVar2._0_4_ * (1.0 - param_6) * param_5 * param_2 * auVar4._0_4_ +
-            *param_9 * param_6;
+    fVar6 = auVar5._0_4_ * auVar2._0_4_ * (1.0 - stiffness) * focusSpeed * fstop * auVar4._0_4_ +
+            *currentGradient * stiffness;
   }
-  *param_9 = fVar6;
-  if (((uint)*param_8 & 0x7f800000) == 0x7f800000) {
+  *currentGradient = fVar6;
+  if (((uint)*currentFocusDistance & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,"(IS_FINITE(*currentFocusDistance))","%s");
   }
-  if (((uint)*param_9 & 0x7f800000) == 0x7f800000) {
+  if (((uint)*currentGradient & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x13d,
                        ASSERT_TYPE_ASSERT,"(IS_FINITE(*currentGradient))","%s");
@@ -474,13 +481,14 @@ R_UpdateFocus(float param_1,float param_2,float param_3,float param_4,float para
 
 // 140B0F380  R_UpdateCocScale  (gfx_d3d/r_dof_physical.cpp:322)
 
-void __cdecl R_UpdateCocScale(float param_1,float param_2,float param_3,float *param_4)
+void __cdecl
+R_UpdateCocScale(float targetCocScale,float elapsedTime,float scaleSpeed,float *currentCocScale)
 
 {
   undefined1 auVar1 [16];
   
-  auVar1 = vminss_avx(ZEXT416((uint)(param_2 * param_3)),ZEXT416(0x3f800000));
-  *param_4 = auVar1._0_4_ * (param_1 - *param_4) + *param_4;
+  auVar1 = vminss_avx(ZEXT416((uint)(elapsedTime * scaleSpeed)),ZEXT416(0x3f800000));
+  *currentCocScale = auVar1._0_4_ * (targetCocScale - *currentCocScale) + *currentCocScale;
   return;
 }
 
@@ -489,8 +497,9 @@ void __cdecl R_UpdateCocScale(float param_1,float param_2,float param_3,float *p
 
 void __cdecl
 R_GetPhysicalDepthOfFieldEquationClip
-          (float param_1,float param_2,float param_3,float param_4,float param_5,float param_6,
-          float param_7,float param_8,vec3_t *param_9,float *param_10,float *param_11)
+          (float focalLength,float fstop,float focusDistance,float screenWidth,float screenHeight,
+          float filmDiagonalLength,float minFocusDistance,float znear,vec3_t *clipToZ,float *scale,
+          float *bias)
 
 {
   undefined1 auVar1 [16];
@@ -499,35 +508,35 @@ R_GetPhysicalDepthOfFieldEquationClip
   float fVar3;
   
   auVar2._4_60_ = in_register_00001284;
-  auVar2._0_4_ = param_3;
-  if (param_1 <= 0.0) {
+  auVar2._0_4_ = focusDistance;
+  if (focalLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x16d,
                        ASSERT_TYPE_ASSERT,"( ( focalLength > 0.0f ) )","( focalLength ) = %g");
   }
-  if (param_2 <= 0.0) {
+  if (fstop <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x16e,
                        ASSERT_TYPE_ASSERT,"( ( fstop > 0.0f ) )","( fstop ) = %g");
   }
-  if (param_8 <= 0.0) {
+  if (znear <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x16f,
                        ASSERT_TYPE_ASSERT,"( ( znear > 0.0f ) )","( znear ) = %g");
   }
-  if (param_9->v[0] <= 0.0) {
+  if (clipToZ->v[0] <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"( ( clipToZ[0] > 0.0f ) )","( clipToZ[0] ) = %g");
   }
-  auVar1 = vmaxss_avx(auVar2._0_16_,ZEXT416((uint)param_7));
+  auVar1 = vmaxss_avx(auVar2._0_16_,ZEXT416((uint)minFocusDistance));
   fVar3 = auVar1._0_4_;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(fVar3 - param_1)),ZEXT416(0x34000000));
-  *param_10 = -(((param_1 / param_2) * param_9->v[2] * param_1 * fVar3) /
-               (param_8 * param_9->v[0] * auVar1._0_4_));
-  *param_11 = ((1.0 - (fVar3 / (param_8 * param_9->v[0])) * param_9->v[1]) * (param_1 / param_2) *
-              param_1) / auVar1._0_4_;
-  R_ConvertScaleAndBiasToPixels(param_4,param_5,param_6,param_10,param_11);
+  auVar1 = vmaxss_avx(ZEXT416((uint)(fVar3 - focalLength)),ZEXT416(0x34000000));
+  *scale = -(((focalLength / fstop) * clipToZ->v[2] * focalLength * fVar3) /
+            (znear * clipToZ->v[0] * auVar1._0_4_));
+  *bias = ((1.0 - (fVar3 / (znear * clipToZ->v[0])) * clipToZ->v[1]) * (focalLength / fstop) *
+          focalLength) / auVar1._0_4_;
+  R_ConvertScaleAndBiasToPixels(screenWidth,screenHeight,filmDiagonalLength,scale,bias);
   return;
 }
 
@@ -536,8 +545,8 @@ R_GetPhysicalDepthOfFieldEquationClip
 
 void __cdecl
 R_GetPhysicalDepthOfFieldEquationLinear
-          (float param_1,float param_2,float param_3,float param_4,float param_5,float param_6,
-          float param_7,float *param_8,float *param_9)
+          (float focalLength,float fstop,float focusDistance,float screenWidth,float screenHeight,
+          float filmDiagonalLength,float minFocusDistance,float *scale,float *bias)
 
 {
   undefined1 auVar1 [16];
@@ -548,24 +557,24 @@ R_GetPhysicalDepthOfFieldEquationLinear
   float fVar5;
   
   auVar4._4_60_ = in_register_00001284;
-  auVar4._0_4_ = param_3;
-  if (param_1 <= 0.0) {
+  auVar4._0_4_ = focusDistance;
+  if (focalLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x181,
                        ASSERT_TYPE_ASSERT,"( ( focalLength > 0.0f ) )","( focalLength ) = %g");
   }
-  if (param_2 <= 0.0) {
+  if (fstop <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dof_physical.cpp",0x182,
                        ASSERT_TYPE_ASSERT,"( ( fstop > 0.0f ) )","( fstop ) = %g");
   }
-  auVar1 = vmaxss_avx(auVar4._0_16_,ZEXT416((uint)param_7));
-  fVar3 = (param_1 / param_2) * param_1;
-  auVar2 = vmaxss_avx(ZEXT416((uint)(auVar1._0_4_ - param_1)),ZEXT416(0x34000000));
+  auVar1 = vmaxss_avx(auVar4._0_16_,ZEXT416((uint)minFocusDistance));
+  fVar3 = (focalLength / fstop) * focalLength;
+  auVar2 = vmaxss_avx(ZEXT416((uint)(auVar1._0_4_ - focalLength)),ZEXT416(0x34000000));
   fVar5 = 1.0 / auVar2._0_4_;
-  *param_8 = -(fVar3 * auVar1._0_4_ * fVar5);
-  *param_9 = fVar5 * fVar3;
-  R_ConvertScaleAndBiasToPixels(param_4,param_5,param_6,param_8,param_9);
+  *scale = -(fVar3 * auVar1._0_4_ * fVar5);
+  *bias = fVar5 * fVar3;
+  R_ConvertScaleAndBiasToPixels(screenWidth,screenHeight,filmDiagonalLength,scale,bias);
   return;
 }
 
@@ -587,15 +596,15 @@ R_GetPhysicalDepthOfFieldEquationLinear
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-float __cdecl R_DOF_GetBokehMaxCocDiameter(GfxViewInfo *param_1)
+float __cdecl R_DOF_GetBokehMaxCocDiameter(GfxViewInfo *viewInfo)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
   
-  fVar2 = (float)vidConfig.sceneHeight * (param_1->dofPhysical).maxCocDiameter * 0.0020833334;
-  if (((param_1->dofPhysical).hipEnabled == false) && ((param_1->dofPhysical).adsEnabled == false))
-  {
+  fVar2 = (float)vidConfig.sceneHeight * (viewInfo->dofPhysical).maxCocDiameter * 0.0020833334;
+  if (((viewInfo->dofPhysical).hipEnabled == false) && ((viewInfo->dofPhysical).adsEnabled == false)
+     ) {
     auVar1 = vminss_avx(ZEXT416((uint)fVar2),ZEXT416(0x42000000));
     return auVar1._0_4_;
   }

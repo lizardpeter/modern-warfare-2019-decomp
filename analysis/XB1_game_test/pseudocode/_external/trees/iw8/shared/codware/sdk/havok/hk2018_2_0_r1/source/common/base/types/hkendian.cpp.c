@@ -4,20 +4,20 @@
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,0>_>::setValue
-          (EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,0>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,0>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   char cVar1;
   char *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   cVar1 = -*in_stack_00000028;
   if (in_stack_00000028[8] == '\0') {
     cVar1 = *in_stack_00000028;
   }
-  *(char *)param_2 = cVar1;
-  return (hkResult)(int)param_1;
+  *(char *)__formal = cVar1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -25,20 +25,20 @@ hkReflect::Detail::EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,0
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<short,hkEndian::EndianType<short,1>_>::setValue
-          (EndianIntImplN<short,hkEndian::EndianType<short,1>_> *this,void *param_1,IntType *param_2
-          ,IntValue *param_3)
+          (EndianIntImplN<short,hkEndian::EndianType<short,1>_> *this,void *addr,IntType *__formal,
+          IntValue *val)
 
 {
   short sVar1;
   short *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   sVar1 = -*in_stack_00000028;
   if ((char)in_stack_00000028[4] == '\0') {
     sVar1 = *in_stack_00000028;
   }
-  *(short *)param_2 = sVar1;
-  return (hkResult)(int)param_1;
+  *(short *)__formal = sVar1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -46,20 +46,20 @@ hkReflect::Detail::EndianIntImplN<short,hkEndian::EndianType<short,1>_>::setValu
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<short,hkEndian::EndianType<short,0>_>::setValue
-          (EndianIntImplN<short,hkEndian::EndianType<short,0>_> *this,void *param_1,IntType *param_2
-          ,IntValue *param_3)
+          (EndianIntImplN<short,hkEndian::EndianType<short,0>_> *this,void *addr,IntType *__formal,
+          IntValue *val)
 
 {
   ushort uVar1;
   ushort *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   uVar1 = -*in_stack_00000028;
   if ((char)in_stack_00000028[4] == '\0') {
     uVar1 = *in_stack_00000028;
   }
-  *(ushort *)param_2 = uVar1 >> 8 | uVar1 << 8;
-  return (hkResult)(int)param_1;
+  *(ushort *)__formal = uVar1 >> 8 | uVar1 << 8;
+  return (hkResult)(int)addr;
 }
 
 
@@ -67,20 +67,20 @@ hkReflect::Detail::EndianIntImplN<short,hkEndian::EndianType<short,0>_>::setValu
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<int,hkEndian::EndianType<int,1>_>::setValue
-          (EndianIntImplN<int,hkEndian::EndianType<int,1>_> *this,void *param_1,IntType *param_2,
-          IntValue *param_3)
+          (EndianIntImplN<int,hkEndian::EndianType<int,1>_> *this,void *addr,IntType *__formal,
+          IntValue *val)
 
 {
   int iVar1;
   int *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   iVar1 = -*in_stack_00000028;
   if ((char)in_stack_00000028[2] == '\0') {
     iVar1 = *in_stack_00000028;
   }
-  *(int *)param_2 = iVar1;
-  return (hkResult)(int)param_1;
+  *(int *)__formal = iVar1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -88,21 +88,21 @@ hkReflect::Detail::EndianIntImplN<int,hkEndian::EndianType<int,1>_>::setValue
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<int,hkEndian::EndianType<int,0>_>::setValue
-          (EndianIntImplN<int,hkEndian::EndianType<int,0>_> *this,void *param_1,IntType *param_2,
-          IntValue *param_3)
+          (EndianIntImplN<int,hkEndian::EndianType<int,0>_> *this,void *addr,IntType *__formal,
+          IntValue *val)
 
 {
   uint uVar1;
   uint *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   uVar1 = -*in_stack_00000028;
   if ((char)in_stack_00000028[2] == '\0') {
     uVar1 = *in_stack_00000028;
   }
-  *(uint *)param_2 = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18
-  ;
-  return (hkResult)(int)param_1;
+  *(uint *)__formal =
+       uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
+  return (hkResult)(int)addr;
 }
 
 
@@ -110,20 +110,20 @@ hkReflect::Detail::EndianIntImplN<int,hkEndian::EndianType<int,0>_>::setValue
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<__int64,hkEndian::EndianType<__int64,1>_>::setValue
-          (EndianIntImplN<__int64,hkEndian::EndianType<__int64,1>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<__int64,hkEndian::EndianType<__int64,1>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   longlong lVar1;
   longlong *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   lVar1 = -*in_stack_00000028;
   if ((char)in_stack_00000028[1] == '\0') {
     lVar1 = *in_stack_00000028;
   }
-  *(longlong *)param_2 = lVar1;
-  return (hkResult)(int)param_1;
+  *(longlong *)__formal = lVar1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -131,23 +131,23 @@ hkReflect::Detail::EndianIntImplN<__int64,hkEndian::EndianType<__int64,1>_>::set
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<__int64,hkEndian::EndianType<__int64,0>_>::setValue
-          (EndianIntImplN<__int64,hkEndian::EndianType<__int64,0>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<__int64,hkEndian::EndianType<__int64,0>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   ulonglong uVar1;
   ulonglong *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   uVar1 = -*in_stack_00000028;
   if ((char)in_stack_00000028[1] == '\0') {
     uVar1 = *in_stack_00000028;
   }
-  *(ulonglong *)param_2 =
+  *(ulonglong *)__formal =
        uVar1 >> 0x38 | (uVar1 & 0xff000000000000) >> 0x28 | (uVar1 & 0xff0000000000) >> 0x18 |
        (uVar1 & 0xff00000000) >> 8 | (uVar1 & 0xff000000) << 8 | (uVar1 & 0xff0000) << 0x18 |
        (uVar1 & 0xff00) << 0x28 | uVar1 << 0x38;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -155,15 +155,15 @@ hkReflect::Detail::EndianIntImplN<__int64,hkEndian::EndianType<__int64,0>_>::set
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_char,1>_>::setValue
-          (EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_char,1>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_char,1>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   undefined1 *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
-  *(undefined1 *)param_2 = *in_stack_00000028;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)addr = 0;
+  *(undefined1 *)__formal = *in_stack_00000028;
+  return (hkResult)(int)addr;
 }
 
 
@@ -171,15 +171,15 @@ hkReflect::Detail::EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_ch
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_char,0>_>::setValue
-          (EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_char,0>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_char,0>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   undefined1 *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
-  *(undefined1 *)param_2 = *in_stack_00000028;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)addr = 0;
+  *(undefined1 *)__formal = *in_stack_00000028;
+  return (hkResult)(int)addr;
 }
 
 
@@ -187,15 +187,15 @@ hkReflect::Detail::EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_ch
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_short,1>_>::setValue
-          (EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_short,1>_> *this,
-          void *param_1,IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_short,1>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   undefined2 *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
-  *(undefined2 *)param_2 = *in_stack_00000028;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)addr = 0;
+  *(undefined2 *)__formal = *in_stack_00000028;
+  return (hkResult)(int)addr;
 }
 
 
@@ -203,15 +203,15 @@ hkReflect::Detail::EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_s
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_short,0>_>::setValue
-          (EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_short,0>_> *this,
-          void *param_1,IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_short,0>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   ushort *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
-  *(ushort *)param_2 = *in_stack_00000028 >> 8 | *in_stack_00000028 << 8;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)addr = 0;
+  *(ushort *)__formal = *in_stack_00000028 >> 8 | *in_stack_00000028 << 8;
+  return (hkResult)(int)addr;
 }
 
 
@@ -219,15 +219,15 @@ hkReflect::Detail::EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_s
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int,1>_>::setValue
-          (EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int,1>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int,1>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   undefined4 *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
-  *(undefined4 *)param_2 = *in_stack_00000028;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)addr = 0;
+  *(undefined4 *)__formal = *in_stack_00000028;
+  return (hkResult)(int)addr;
 }
 
 
@@ -235,18 +235,18 @@ hkReflect::Detail::EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int,0>_>::setValue
-          (EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int,0>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int,0>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   uint uVar1;
   uint *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   uVar1 = *in_stack_00000028;
-  *(uint *)param_2 = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18
-  ;
-  return (hkResult)(int)param_1;
+  *(uint *)__formal =
+       uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
+  return (hkResult)(int)addr;
 }
 
 
@@ -254,15 +254,15 @@ hkReflect::Detail::EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,1>_>::
-setValue(EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,1>_> *this,
-        void *param_1,IntType *param_2,IntValue *param_3)
+setValue(EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,1>_> *this,void *addr
+        ,IntType *__formal,IntValue *val)
 
 {
   undefined8 *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
-  *(undefined8 *)param_2 = *in_stack_00000028;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)addr = 0;
+  *(undefined8 *)__formal = *in_stack_00000028;
+  return (hkResult)(int)addr;
 }
 
 
@@ -270,20 +270,20 @@ setValue(EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,1
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,0>_>::
-setValue(EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,0>_> *this,
-        void *param_1,IntType *param_2,IntValue *param_3)
+setValue(EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,0>_> *this,void *addr
+        ,IntType *__formal,IntValue *val)
 
 {
   ulonglong uVar1;
   ulonglong *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   uVar1 = *in_stack_00000028;
-  *(ulonglong *)param_2 =
+  *(ulonglong *)__formal =
        uVar1 >> 0x38 | (uVar1 & 0xff000000000000) >> 0x28 | (uVar1 & 0xff0000000000) >> 0x18 |
        (uVar1 & 0xff00000000) >> 8 | (uVar1 & 0xff000000) << 8 | (uVar1 & 0xff0000) << 0x18 |
        (uVar1 & 0xff00) << 0x28 | uVar1 << 0x38;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -291,20 +291,20 @@ setValue(EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,0
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,1>_>::setValue
-          (EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,1>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,1>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   char cVar1;
   char *in_stack_00000028;
   
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   cVar1 = -*in_stack_00000028;
   if (in_stack_00000028[8] == '\0') {
     cVar1 = *in_stack_00000028;
   }
-  *(char *)param_2 = cVar1;
-  return (hkResult)(int)param_1;
+  *(char *)__formal = cVar1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -312,25 +312,25 @@ hkReflect::Detail::EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,1
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,0>_>::getValue
-          (EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,0>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,0>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   byte bVar1;
   longlong lVar2;
   longlong *in_stack_00000028;
   
-  bVar1 = *(byte *)param_2;
+  bVar1 = *(byte *)__formal;
   if ((char)bVar1 < '\0') {
     lVar2 = (longlong)~(int)(char)bVar1 + 1;
   }
   else {
     lVar2 = (longlong)(char)bVar1;
   }
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = lVar2;
   *(byte *)(in_stack_00000028 + 1) = bVar1 >> 7;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -338,25 +338,25 @@ hkReflect::Detail::EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,0
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<short,hkEndian::EndianType<short,1>_>::getValue
-          (EndianIntImplN<short,hkEndian::EndianType<short,1>_> *this,void *param_1,IntType *param_2
-          ,IntValue *param_3)
+          (EndianIntImplN<short,hkEndian::EndianType<short,1>_> *this,void *addr,IntType *__formal,
+          IntValue *val)
 
 {
   short sVar1;
   longlong lVar2;
   longlong *in_stack_00000028;
   
-  sVar1 = *(short *)param_2;
+  sVar1 = *(short *)__formal;
   if (sVar1 < 0) {
     lVar2 = (longlong)~(int)sVar1 + 1;
   }
   else {
     lVar2 = (longlong)sVar1;
   }
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = lVar2;
   *(byte *)(in_stack_00000028 + 1) = (byte)((ushort)sVar1 >> 0xf);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -364,8 +364,8 @@ hkReflect::Detail::EndianIntImplN<short,hkEndian::EndianType<short,1>_>::getValu
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<short,hkEndian::EndianType<short,0>_>::getValue
-          (EndianIntImplN<short,hkEndian::EndianType<short,0>_> *this,void *param_1,IntType *param_2
-          ,IntValue *param_3)
+          (EndianIntImplN<short,hkEndian::EndianType<short,0>_> *this,void *addr,IntType *__formal,
+          IntValue *val)
 
 {
   ushort uVar1;
@@ -373,7 +373,7 @@ hkReflect::Detail::EndianIntImplN<short,hkEndian::EndianType<short,0>_>::getValu
   longlong lVar3;
   longlong *in_stack_00000028;
   
-  uVar1 = *(ushort *)param_2;
+  uVar1 = *(ushort *)__formal;
   uVar2 = uVar1 >> 8 | uVar1 << 8;
   if ((short)uVar2 < 0) {
     lVar3 = (longlong)~(int)(short)uVar2 + 1;
@@ -381,10 +381,10 @@ hkReflect::Detail::EndianIntImplN<short,hkEndian::EndianType<short,0>_>::getValu
   else {
     lVar3 = (longlong)(short)uVar2;
   }
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = lVar3;
   *(byte *)(in_stack_00000028 + 1) = (byte)uVar1 >> 7;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -392,23 +392,23 @@ hkReflect::Detail::EndianIntImplN<short,hkEndian::EndianType<short,0>_>::getValu
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<int,hkEndian::EndianType<int,1>_>::getValue
-          (EndianIntImplN<int,hkEndian::EndianType<int,1>_> *this,void *param_1,IntType *param_2,
-          IntValue *param_3)
+          (EndianIntImplN<int,hkEndian::EndianType<int,1>_> *this,void *addr,IntType *__formal,
+          IntValue *val)
 
 {
   int iVar1;
   longlong lVar2;
   longlong *in_stack_00000028;
   
-  iVar1 = *(int *)param_2;
+  iVar1 = *(int *)__formal;
   lVar2 = (longlong)iVar1;
   if (iVar1 < 0) {
     lVar2 = (longlong)(-1 - iVar1) + 1;
   }
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = lVar2;
   *(byte *)(in_stack_00000028 + 1) = (byte)((uint)iVar1 >> 0x1f);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -416,8 +416,8 @@ hkReflect::Detail::EndianIntImplN<int,hkEndian::EndianType<int,1>_>::getValue
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<int,hkEndian::EndianType<int,0>_>::getValue
-          (EndianIntImplN<int,hkEndian::EndianType<int,0>_> *this,void *param_1,IntType *param_2,
-          IntValue *param_3)
+          (EndianIntImplN<int,hkEndian::EndianType<int,0>_> *this,void *addr,IntType *__formal,
+          IntValue *val)
 
 {
   uint uVar1;
@@ -425,7 +425,7 @@ hkReflect::Detail::EndianIntImplN<int,hkEndian::EndianType<int,0>_>::getValue
   longlong lVar3;
   longlong *in_stack_00000028;
   
-  uVar1 = *(uint *)param_2;
+  uVar1 = *(uint *)__formal;
   uVar2 = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
   if ((int)uVar2 < 0) {
     lVar3 = (longlong)(int)(-1 - uVar2) + 1;
@@ -433,10 +433,10 @@ hkReflect::Detail::EndianIntImplN<int,hkEndian::EndianType<int,0>_>::getValue
   else {
     lVar3 = (longlong)(int)uVar2;
   }
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = lVar3;
   *(byte *)(in_stack_00000028 + 1) = (byte)uVar1 >> 7;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -444,18 +444,18 @@ hkReflect::Detail::EndianIntImplN<int,hkEndian::EndianType<int,0>_>::getValue
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<__int64,hkEndian::EndianType<__int64,1>_>::getValue
-          (EndianIntImplN<__int64,hkEndian::EndianType<__int64,1>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<__int64,hkEndian::EndianType<__int64,1>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   ulonglong uVar1;
   longlong *in_stack_00000028;
   
-  uVar1 = *(ulonglong *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(ulonglong *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = (uVar1 ^ (longlong)uVar1 >> 0x3f) - ((longlong)uVar1 >> 0x3f);
   *(byte *)(in_stack_00000028 + 1) = (byte)(uVar1 >> 0x3f);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -463,8 +463,8 @@ hkReflect::Detail::EndianIntImplN<__int64,hkEndian::EndianType<__int64,1>_>::get
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<__int64,hkEndian::EndianType<__int64,0>_>::getValue
-          (EndianIntImplN<__int64,hkEndian::EndianType<__int64,0>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<__int64,hkEndian::EndianType<__int64,0>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   ulonglong uVar1;
@@ -472,15 +472,15 @@ hkReflect::Detail::EndianIntImplN<__int64,hkEndian::EndianType<__int64,0>_>::get
   ulonglong uVar3;
   longlong *in_stack_00000028;
   
-  uVar1 = *(ulonglong *)param_2;
+  uVar1 = *(ulonglong *)__formal;
   uVar3 = uVar1 >> 0x38 | (uVar1 & 0xff000000000000) >> 0x28 | (uVar1 & 0xff0000000000) >> 0x18 |
           (uVar1 & 0xff00000000) >> 8 | (uVar1 & 0xff000000) << 8 | (uVar1 & 0xff0000) << 0x18 |
           (uVar1 & 0xff00) << 0x28 | uVar1 << 0x38;
   uVar2 = (longlong)uVar3 >> 0x3f;
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   *(byte *)(in_stack_00000028 + 1) = (byte)uVar1 >> 7;
   *in_stack_00000028 = (uVar3 ^ uVar2) - uVar2;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -488,18 +488,18 @@ hkReflect::Detail::EndianIntImplN<__int64,hkEndian::EndianType<__int64,0>_>::get
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_char,1>_>::getValue
-          (EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_char,1>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_char,1>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   byte bVar1;
   ulonglong *in_stack_00000028;
   
-  bVar1 = *(byte *)param_2;
-  *(undefined4 *)param_1 = 0;
+  bVar1 = *(byte *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = (ulonglong)bVar1;
   *(undefined1 *)(in_stack_00000028 + 1) = 0;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -507,18 +507,18 @@ hkReflect::Detail::EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_ch
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_char,0>_>::getValue
-          (EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_char,0>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_char,0>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   byte bVar1;
   ulonglong *in_stack_00000028;
   
-  bVar1 = *(byte *)param_2;
-  *(undefined4 *)param_1 = 0;
+  bVar1 = *(byte *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = (ulonglong)bVar1;
   *(undefined1 *)(in_stack_00000028 + 1) = 0;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -526,18 +526,18 @@ hkReflect::Detail::EndianIntImplN<unsigned_char,hkEndian::EndianType<unsigned_ch
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_short,1>_>::getValue
-          (EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_short,1>_> *this,
-          void *param_1,IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_short,1>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   ushort uVar1;
   ulonglong *in_stack_00000028;
   
-  uVar1 = *(ushort *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(ushort *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = (ulonglong)uVar1;
   *(undefined1 *)(in_stack_00000028 + 1) = 0;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -545,18 +545,18 @@ hkReflect::Detail::EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_s
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_short,0>_>::getValue
-          (EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_short,0>_> *this,
-          void *param_1,IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_short,0>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   ushort uVar1;
   ulonglong *in_stack_00000028;
   
-  uVar1 = *(ushort *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(ushort *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = (ulonglong)(ushort)(uVar1 >> 8 | uVar1 << 8);
   *(undefined1 *)(in_stack_00000028 + 1) = 0;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -564,18 +564,18 @@ hkReflect::Detail::EndianIntImplN<unsigned_short,hkEndian::EndianType<unsigned_s
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int,1>_>::getValue
-          (EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int,1>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int,1>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   uint uVar1;
   ulonglong *in_stack_00000028;
   
-  uVar1 = *(uint *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(uint *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = (ulonglong)uVar1;
   *(undefined1 *)(in_stack_00000028 + 1) = 0;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -583,19 +583,19 @@ hkReflect::Detail::EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int,0>_>::getValue
-          (EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int,0>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int,0>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   uint uVar1;
   ulonglong *in_stack_00000028;
   
-  uVar1 = *(uint *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(uint *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 =
        (ulonglong)(uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18);
   *(undefined1 *)(in_stack_00000028 + 1) = 0;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -603,18 +603,18 @@ hkReflect::Detail::EndianIntImplN<unsigned_int,hkEndian::EndianType<unsigned_int
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,1>_>::
-getValue(EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,1>_> *this,
-        void *param_1,IntType *param_2,IntValue *param_3)
+getValue(EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,1>_> *this,void *addr
+        ,IntType *__formal,IntValue *val)
 
 {
   undefined8 uVar1;
   undefined8 *in_stack_00000028;
   
-  uVar1 = *(undefined8 *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(undefined8 *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = uVar1;
   *(undefined1 *)(in_stack_00000028 + 1) = 0;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -622,21 +622,21 @@ getValue(EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,1
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,0>_>::
-getValue(EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,0>_> *this,
-        void *param_1,IntType *param_2,IntValue *param_3)
+getValue(EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,0>_> *this,void *addr
+        ,IntType *__formal,IntValue *val)
 
 {
   ulonglong uVar1;
   ulonglong *in_stack_00000028;
   
-  uVar1 = *(ulonglong *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(ulonglong *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 =
        uVar1 >> 0x38 | (uVar1 & 0xff000000000000) >> 0x28 | (uVar1 & 0xff0000000000) >> 0x18 |
        (uVar1 & 0xff00000000) >> 8 | (uVar1 & 0xff000000) << 8 | (uVar1 & 0xff0000) << 0x18 |
        (uVar1 & 0xff00) << 0x28 | uVar1 << 0x38;
   *(undefined1 *)(in_stack_00000028 + 1) = 0;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -644,25 +644,25 @@ getValue(EndianIntImplN<unsigned___int64,hkEndian::EndianType<unsigned___int64,0
 
 hkResult __thiscall
 hkReflect::Detail::EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,1>_>::getValue
-          (EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,1>_> *this,void *param_1,
-          IntType *param_2,IntValue *param_3)
+          (EndianIntImplN<signed_char,hkEndian::EndianType<signed_char,1>_> *this,void *addr,
+          IntType *__formal,IntValue *val)
 
 {
   byte bVar1;
   longlong lVar2;
   longlong *in_stack_00000028;
   
-  bVar1 = *(byte *)param_2;
+  bVar1 = *(byte *)__formal;
   if ((char)bVar1 < '\0') {
     lVar2 = (longlong)~(int)(char)bVar1 + 1;
   }
   else {
     lVar2 = (longlong)(char)bVar1;
   }
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = lVar2;
   *(byte *)(in_stack_00000028 + 1) = bVar1 >> 7;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -1054,8 +1054,8 @@ hkReflect::Detail::EndianFloatImplN<double,hkEndian::EndianType<double,0>_>::
 
 hkResult __thiscall
 hkReflect::Detail::EndianFloatImplN<float,hkEndian::EndianType<float,1>_>::setValue
-          (EndianFloatImplN<float,hkEndian::EndianType<float,1>_> *this,void *param_1,
-          FloatType *param_2,FloatValue param_3)
+          (EndianFloatImplN<float,hkEndian::EndianType<float,1>_> *this,void *addr,
+          FloatType *__formal,FloatValue val)
 
 {
   undefined1 auVar1 [16];
@@ -1064,9 +1064,9 @@ hkReflect::Detail::EndianFloatImplN<float,hkEndian::EndianType<float,1>_>::setVa
   auVar1._8_8_ = 0;
   auVar1._0_8_ = in_stack_00000028;
   auVar1 = vcvtpd2ps_avx(auVar1);
-  *(int *)param_2 = auVar1._0_4_;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(int *)__formal = auVar1._0_4_;
+  *(undefined4 *)addr = 0;
+  return (hkResult)(int)addr;
 }
 
 
@@ -1074,8 +1074,8 @@ hkReflect::Detail::EndianFloatImplN<float,hkEndian::EndianType<float,1>_>::setVa
 
 hkResult __thiscall
 hkReflect::Detail::EndianFloatImplN<float,hkEndian::EndianType<float,0>_>::setValue
-          (EndianFloatImplN<float,hkEndian::EndianType<float,0>_> *this,void *param_1,
-          FloatType *param_2,FloatValue param_3)
+          (EndianFloatImplN<float,hkEndian::EndianType<float,0>_> *this,void *addr,
+          FloatType *__formal,FloatValue val)
 
 {
   uint uVar1;
@@ -1088,10 +1088,10 @@ hkReflect::Detail::EndianFloatImplN<float,hkEndian::EndianType<float,0>_>::setVa
   auVar2._8_8_ = 0;
   auVar2 = vcvtpd2ps_avx(auVar2);
   uVar1 = auVar2._0_4_;
-  *(uint *)param_2 = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18
-  ;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(uint *)__formal =
+       uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
+  *(undefined4 *)addr = 0;
+  return (hkResult)(int)addr;
 }
 
 
@@ -1099,15 +1099,15 @@ hkReflect::Detail::EndianFloatImplN<float,hkEndian::EndianType<float,0>_>::setVa
 
 hkResult __thiscall
 hkReflect::Detail::EndianFloatImplN<double,hkEndian::EndianType<double,1>_>::setValue
-          (EndianFloatImplN<double,hkEndian::EndianType<double,1>_> *this,void *param_1,
-          FloatType *param_2,FloatValue param_3)
+          (EndianFloatImplN<double,hkEndian::EndianType<double,1>_> *this,void *addr,
+          FloatType *__formal,FloatValue val)
 
 {
   undefined8 in_stack_00000028;
   
-  *(undefined8 *)param_2 = in_stack_00000028;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined8 *)__formal = in_stack_00000028;
+  *(undefined4 *)addr = 0;
+  return (hkResult)(int)addr;
 }
 
 
@@ -1115,19 +1115,19 @@ hkReflect::Detail::EndianFloatImplN<double,hkEndian::EndianType<double,1>_>::set
 
 hkResult __thiscall
 hkReflect::Detail::EndianFloatImplN<double,hkEndian::EndianType<double,0>_>::setValue
-          (EndianFloatImplN<double,hkEndian::EndianType<double,0>_> *this,void *param_1,
-          FloatType *param_2,FloatValue param_3)
+          (EndianFloatImplN<double,hkEndian::EndianType<double,0>_> *this,void *addr,
+          FloatType *__formal,FloatValue val)
 
 {
   ulonglong in_stack_00000028;
   
-  *(ulonglong *)param_2 =
+  *(ulonglong *)__formal =
        in_stack_00000028 >> 0x38 | (in_stack_00000028 & 0xff000000000000) >> 0x28 |
        (in_stack_00000028 & 0xff0000000000) >> 0x18 | (in_stack_00000028 & 0xff00000000) >> 8 |
        (in_stack_00000028 & 0xff000000) << 8 | (in_stack_00000028 & 0xff0000) << 0x18 |
        (in_stack_00000028 & 0xff00) << 0x28 | in_stack_00000028 << 0x38;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)addr = 0;
+  return (hkResult)(int)addr;
 }
 
 
@@ -1135,17 +1135,17 @@ hkReflect::Detail::EndianFloatImplN<double,hkEndian::EndianType<double,0>_>::set
 
 hkResult __thiscall
 hkReflect::Detail::EndianFloatImplN<float,hkEndian::EndianType<float,1>_>::getValue
-          (EndianFloatImplN<float,hkEndian::EndianType<float,1>_> *this,void *param_1,
-          FloatType *param_2,FloatValue *param_3)
+          (EndianFloatImplN<float,hkEndian::EndianType<float,1>_> *this,void *addr,
+          FloatType *__formal,FloatValue *val)
 
 {
   float fVar1;
   double *in_stack_00000028;
   
-  fVar1 = *(float *)param_2;
-  *(undefined4 *)param_1 = 0;
+  fVar1 = *(float *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = (double)fVar1;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -1153,19 +1153,19 @@ hkReflect::Detail::EndianFloatImplN<float,hkEndian::EndianType<float,1>_>::getVa
 
 hkResult __thiscall
 hkReflect::Detail::EndianFloatImplN<float,hkEndian::EndianType<float,0>_>::getValue
-          (EndianFloatImplN<float,hkEndian::EndianType<float,0>_> *this,void *param_1,
-          FloatType *param_2,FloatValue *param_3)
+          (EndianFloatImplN<float,hkEndian::EndianType<float,0>_> *this,void *addr,
+          FloatType *__formal,FloatValue *val)
 
 {
   uint uVar1;
   double *in_stack_00000028;
   
-  uVar1 = *(uint *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(uint *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 =
        (double)(float)(uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 |
                       uVar1 << 0x18);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -1173,17 +1173,17 @@ hkReflect::Detail::EndianFloatImplN<float,hkEndian::EndianType<float,0>_>::getVa
 
 hkResult __thiscall
 hkReflect::Detail::EndianFloatImplN<double,hkEndian::EndianType<double,1>_>::getValue
-          (EndianFloatImplN<double,hkEndian::EndianType<double,1>_> *this,void *param_1,
-          FloatType *param_2,FloatValue *param_3)
+          (EndianFloatImplN<double,hkEndian::EndianType<double,1>_> *this,void *addr,
+          FloatType *__formal,FloatValue *val)
 
 {
   undefined8 uVar1;
   undefined8 *in_stack_00000028;
   
-  uVar1 = *(undefined8 *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(undefined8 *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = uVar1;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -1191,20 +1191,20 @@ hkReflect::Detail::EndianFloatImplN<double,hkEndian::EndianType<double,1>_>::get
 
 hkResult __thiscall
 hkReflect::Detail::EndianFloatImplN<double,hkEndian::EndianType<double,0>_>::getValue
-          (EndianFloatImplN<double,hkEndian::EndianType<double,0>_> *this,void *param_1,
-          FloatType *param_2,FloatValue *param_3)
+          (EndianFloatImplN<double,hkEndian::EndianType<double,0>_> *this,void *addr,
+          FloatType *__formal,FloatValue *val)
 
 {
   ulonglong uVar1;
   ulonglong *in_stack_00000028;
   
-  uVar1 = *(ulonglong *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(ulonglong *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 =
        uVar1 >> 0x38 | (uVar1 & 0xff000000000000) >> 0x28 | (uVar1 & 0xff0000000000) >> 0x18 |
        (uVar1 & 0xff00000000) >> 8 | (uVar1 & 0xff000000) << 8 | (uVar1 & 0xff0000) << 0x18 |
        (uVar1 & 0xff00) << 0x28 | uVar1 << 0x38;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -1316,8 +1316,8 @@ hkReflect::Detail::EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,0>_>:
 
 hkResult __thiscall
 hkReflect::Detail::EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,1>_>::setValue
-          (EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,1>_> *this,void *param_1,
-          FloatType *param_2,FloatValue param_3)
+          (EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,1>_> *this,void *addr,
+          FloatType *__formal,FloatValue val)
 
 {
   undefined1 auVar1 [16];
@@ -1328,9 +1328,9 @@ hkReflect::Detail::EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,1>_>:
   auVar1._0_4_ = in_stack_00000028;
   auVar1._8_8_ = 0;
   auVar1 = vcvtpd2ps_avx(auVar1);
-  *(short *)param_2 = auVar1._2_2_;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(short *)__formal = auVar1._2_2_;
+  *(undefined4 *)addr = 0;
+  return (hkResult)(int)addr;
 }
 
 
@@ -1338,8 +1338,8 @@ hkReflect::Detail::EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,1>_>:
 
 hkResult __thiscall
 hkReflect::Detail::EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,0>_>::setValue
-          (EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,0>_> *this,void *param_1,
-          FloatType *param_2,FloatValue param_3)
+          (EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,0>_> *this,void *addr,
+          FloatType *__formal,FloatValue val)
 
 {
   undefined1 auVar1 [16];
@@ -1350,9 +1350,9 @@ hkReflect::Detail::EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,0>_>:
   auVar1._0_4_ = in_stack_00000028;
   auVar1._8_8_ = 0;
   auVar1 = vcvtpd2ps_avx(auVar1);
-  *(ushort *)param_2 = auVar1._2_2_ >> 8 | auVar1._2_2_ << 8;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(ushort *)__formal = auVar1._2_2_ >> 8 | auVar1._2_2_ << 8;
+  *(undefined4 *)addr = 0;
+  return (hkResult)(int)addr;
 }
 
 
@@ -1360,17 +1360,17 @@ hkReflect::Detail::EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,0>_>:
 
 hkResult __thiscall
 hkReflect::Detail::EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,1>_>::getValue
-          (EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,1>_> *this,void *param_1,
-          FloatType *param_2,FloatValue *param_3)
+          (EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,1>_> *this,void *addr,
+          FloatType *__formal,FloatValue *val)
 
 {
   short sVar1;
   double *in_stack_00000028;
   
-  sVar1 = *(short *)param_2;
-  *(undefined4 *)param_1 = 0;
+  sVar1 = *(short *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = (double)(float)((int)sVar1 << 0x10);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -1378,16 +1378,16 @@ hkReflect::Detail::EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,1>_>:
 
 hkResult __thiscall
 hkReflect::Detail::EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,0>_>::getValue
-          (EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,0>_> *this,void *param_1,
-          FloatType *param_2,FloatValue *param_3)
+          (EndianFloatImplN<hkHalf16,hkEndian::EndianType<hkHalf16,0>_> *this,void *addr,
+          FloatType *__formal,FloatValue *val)
 
 {
   double *in_stack_00000028;
   
   *in_stack_00000028 =
-       (double)(float)((int)(short)(*(ushort *)param_2 >> 8 | *(ushort *)param_2 << 8) << 0x10);
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+       (double)(float)((int)(short)(*(ushort *)__formal >> 8 | *(ushort *)__formal << 8) << 0x10);
+  *(undefined4 *)addr = 0;
+  return (hkResult)(int)addr;
 }
 
 

@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -130,12 +130,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgVehicleEventSystem::Init(CgVehicleEventSystem *this,LocalClientNum_t param_1)
+void __thiscall
+CgVehicleEventSystem::Init(CgVehicleEventSystem *this,LocalClientNum_t localClientNum)
 
 {
   RumbleGraph *pRVar1;
   
-  this->m_localClientNum = param_1;
+  this->m_localClientNum = localClientNum;
   pRVar1 = &this->m_rumbleGraphCarContinuous;
   (this->m_rumbleCarContinuous).swapTriggerRumblesOnLefty = false;
   (this->m_rumbleCarContinuous).panTriggerRumbles = false;
@@ -166,20 +167,20 @@ void __thiscall CgVehicleEventSystem::Init(CgVehicleEventSystem *this,LocalClien
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-CgVehicleEventSystem::VehicleReset(CgVehicleEventSystem *this,BgVehiclePhysics *param_1)
+CgVehicleEventSystem::VehicleReset(CgVehicleEventSystem *this,BgVehiclePhysics *vehObj)
 
 {
   char cVar1;
-  uint uVar2;
+  uint vehIndex;
   
-  uVar2 = param_1->m_vehicleId - 1;
-  if ((int)uVar2 < 0) {
-    uVar2 = 0;
+  vehIndex = vehObj->m_vehicleId - 1;
+  if ((int)vehIndex < 0) {
+    vehIndex = 0;
   }
-  StopAllSoundsOnVehicle(this,param_1->m_entityNumber,uVar2);
-  cVar1 = (**(code **)(param_1->_padding_ + 0x48))(param_1,3);
+  StopAllSoundsOnVehicle(this,vehObj->m_entityNumber,vehIndex);
+  cVar1 = (**(code **)(vehObj->_padding_ + 0x48))(vehObj,3);
   if (cVar1 != '\0') {
-    StopAllVfxOnVehicle(this,(BgVehiclePhysicsGround *)param_1);
+    StopAllVfxOnVehicle(this,(BgVehiclePhysicsGround *)vehObj);
   }
   return;
 }
@@ -213,7 +214,7 @@ CgVehicleEventSystem::VehicleReset(CgVehicleEventSystem *this,BgVehiclePhysics *
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgVehicleEventSystem::CarStopPlayer(CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1)
+CgVehicleEventSystem::CarStopPlayer(CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj)
 
 {
   long *plVar1;
@@ -222,8 +223,8 @@ CgVehicleEventSystem::CarStopPlayer(CgVehicleEventSystem *this,BgVehiclePhysicsG
   cg_t *pcVar4;
   uint uVar5;
   
-  iVar3 = (int)param_1->_padding_;
-  uVar5 = *(int *)((longlong)&param_1->_padding_ + 4) - 1;
+  iVar3 = (int)vehObj->_padding_;
+  uVar5 = *(int *)((longlong)&vehObj->_padding_ + 4) - 1;
   if ((int)uVar5 < 0) {
     uVar5 = 0;
   }
@@ -262,7 +263,7 @@ CgVehicleEventSystem::CarStopPlayer(CgVehicleEventSystem *this,BgVehiclePhysicsG
   pcVar4 = CG_GetLocalClientGlobals(this->m_localClientNum);
   this->m_sounds[uVar2].time = pcVar4->time;
   this->m_sounds[uVar2].debug = false;
-  StopAllVfxOnVehicle(this,param_1);
+  StopAllVfxOnVehicle(this,vehObj);
   return;
 }
 
@@ -297,8 +298,8 @@ CgVehicleEventSystem::CarStopPlayer(CgVehicleEventSystem *this,BgVehiclePhysicsG
 
 void __thiscall
 CgVehicleEventSystem::RCPlaneBoost
-          (CgVehicleEventSystem *this,BgVehiclePhysics *param_1,float param_2,int param_3,
-          float param_4,SndAliasList *param_5)
+          (CgVehicleEventSystem *this,BgVehiclePhysics *vehObj,float shakeScale,int shakeDur,
+          float shakeRad,SndAliasList *snd)
 
 {
   bool bVar1;
@@ -309,35 +310,35 @@ CgVehicleEventSystem::RCPlaneBoost
   vec3_t *pvVar6;
   vec3_t local_30 [3];
   
-  if (param_1 == (BgVehiclePhysics *)0x0) {
+  if (vehObj == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x61,ASSERT_TYPE_ASSERT,"(vehObj)","%s");
   }
-  if (param_1->m_pmoveObject == false) {
-    if ((0.001 < param_2) && (0 < param_3)) {
+  if (vehObj->m_pmoveObject == false) {
+    if ((0.001 < shakeScale) && (0 < shakeDur)) {
       pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
       RefdefView_GetOrg(&(pcVar3->refdef).view,local_30);
-      CG_StartShakeCamera(this->m_localClientNum,param_2,param_3,local_30,param_4);
+      CG_StartShakeCamera(this->m_localClientNum,shakeScale,shakeDur,local_30,shakeRad);
       pvVar6 = local_30;
       for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
         *(undefined1 *)pvVar6 = 0;
         pvVar6 = (vec3_t *)((longlong)pvVar6 + 1);
       }
     }
-    if (param_5 != (SndAliasList *)0x0) {
-      uVar2 = param_1->m_vehicleId - 1;
+    if (snd != (SndAliasList *)0x0) {
+      uVar2 = vehObj->m_vehicleId - 1;
       uVar4 = (ulonglong)uVar2;
       if ((int)uVar2 < 0) {
         uVar4 = 0;
       }
       bVar1 = SND_IsPlaybackIdPlaying(this->m_vehiclePlaybackIds[uVar4].ids[0]);
       if (!bVar1) {
-        uVar2 = param_1->m_vehicleId - 1;
+        uVar2 = vehObj->m_vehicleId - 1;
         if ((int)uVar2 < 0) {
           uVar2 = 0;
         }
-        PlaySoundDeferred(this,param_5,param_1->m_entityNumber,uVar2,0,&vec3_origin);
+        PlaySoundDeferred(this,snd,vehObj->m_entityNumber,uVar2,0,&vec3_origin);
       }
     }
   }
@@ -352,63 +353,62 @@ CgVehicleEventSystem::RCPlaneBoost
 
 int __thiscall
 CgVehicleEventSystem::PlaySpeedDependentSurfaceSoundAircraft
-          (CgVehicleEventSystem *this,BgVehiclePhysics *param_1,VehiclePhysicsSoundGroup *param_2,
-          VehiclePhysicsSoundGroup *param_3,SndAliasList *param_4,SndAliasList *param_5,
-          vec3_t *param_6,uint param_7,float param_8,uint param_9)
+          (CgVehicleEventSystem *this,BgVehiclePhysics *vehObj,VehiclePhysicsSoundGroup *sndHard,
+          VehiclePhysicsSoundGroup *sndLight,SndAliasList *sndHardAlias,SndAliasList *sndLightAlias,
+          vec3_t *posWs,uint surfaceData,float mult,uint pbidType)
 
 {
   int iVar1;
-  uint uVar2;
+  uint vehIndex;
+  float fVar2;
   float fVar3;
-  float fVar4;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
-  float fVar9;
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [64];
+  float fVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [64];
   
-  fVar4 = 0.056818184;
-  fVar9 = SQRT((param_1->m_linearVelocityWs).v[0] * (param_1->m_linearVelocityWs).v[0] +
-               (param_1->m_linearVelocityWs).v[1] * (param_1->m_linearVelocityWs).v[1] +
-               (param_1->m_linearVelocityWs).v[2] * (param_1->m_linearVelocityWs).v[2]) *
-          0.056818184;
-  if ((((fVar9 <= param_2->threshold) &&
-       (param_2 = param_3, param_4 = param_5, fVar9 <= param_3->threshold)) ||
-      (param_4 == (SndAliasList *)0x0)) || (param_2 == (VehiclePhysicsSoundGroup *)0x0)) {
+  fVar3 = 0.056818184;
+  fVar8 = SQRT((vehObj->m_linearVelocityWs).v[0] * (vehObj->m_linearVelocityWs).v[0] +
+               (vehObj->m_linearVelocityWs).v[1] * (vehObj->m_linearVelocityWs).v[1] +
+               (vehObj->m_linearVelocityWs).v[2] * (vehObj->m_linearVelocityWs).v[2]) * 0.056818184;
+  if ((((fVar8 <= sndHard->threshold) &&
+       (sndHard = sndLight, sndHardAlias = sndLightAlias, fVar8 <= sndLight->threshold)) ||
+      (sndHardAlias == (SndAliasList *)0x0)) || (sndHard == (VehiclePhysicsSoundGroup *)0x0)) {
     iVar1 = -1;
   }
   else {
-    fVar3 = BgVehiclePhysics::GetTopSpeedForward(param_1);
-    auVar11 = ZEXT464(0x3f800000);
-    fVar4 = I_fclamp((fVar9 - param_3->threshold) / (fVar3 * fVar4 - param_3->threshold),0.0,1.0);
-    auVar7 = ZEXT416((uint)param_2->vmin);
-    fVar9 = param_2->vmax;
-    auVar10 = auVar11._0_16_;
-    auVar6 = ZEXT416((uint)fVar9);
-    if ((ABS(param_2->vmin) < 0.001) && (ABS(fVar9) < 0.001)) {
-      auVar7 = ZEXT816(0);
-      auVar6 = auVar10;
+    fVar2 = BgVehiclePhysics::GetTopSpeedForward(vehObj);
+    auVar10 = ZEXT464(0x3f800000);
+    fVar3 = I_fclamp((fVar8 - sndLight->threshold) / (fVar2 * fVar3 - sndLight->threshold),0.0,1.0);
+    auVar6 = ZEXT416((uint)sndHard->vmin);
+    fVar8 = sndHard->vmax;
+    auVar9 = auVar10._0_16_;
+    auVar5 = ZEXT416((uint)fVar8);
+    if ((ABS(sndHard->vmin) < 0.001) && (ABS(fVar8) < 0.001)) {
+      auVar6 = ZEXT816(0);
+      auVar5 = auVar9;
     }
-    fVar9 = param_2->pmin;
-    auVar6 = vmaxss_avx(auVar7,auVar6);
-    fVar3 = param_2->pmax;
-    auVar5 = ZEXT416((uint)fVar3);
-    auVar8 = ZEXT416((uint)fVar9);
-    if ((ABS(fVar9) < 0.001) && (ABS(fVar3) < 0.001)) {
-      auVar5 = auVar10;
-      auVar8 = auVar10;
+    fVar8 = sndHard->pmin;
+    auVar5 = vmaxss_avx(auVar6,auVar5);
+    fVar2 = sndHard->pmax;
+    auVar4 = ZEXT416((uint)fVar2);
+    auVar7 = ZEXT416((uint)fVar8);
+    if ((ABS(fVar8) < 0.001) && (ABS(fVar2) < 0.001)) {
+      auVar4 = auVar9;
+      auVar7 = auVar9;
     }
-    uVar2 = param_1->m_vehicleId - 1;
-    if ((int)uVar2 < 0) {
-      uVar2 = 0;
+    vehIndex = vehObj->m_vehicleId - 1;
+    if ((int)vehIndex < 0) {
+      vehIndex = 0;
     }
-    auVar10 = vmaxss_avx(auVar8,auVar5);
+    auVar9 = vmaxss_avx(auVar7,auVar4);
     iVar1 = PlaySoundSurfaceDeferred
-                      (this,param_4,param_1->m_entityNumber,param_7,param_6,
-                       ((auVar6._0_4_ - auVar7._0_4_) * fVar4 + auVar7._0_4_) * param_8,
-                       (auVar10._0_4_ - auVar8._0_4_) * fVar4 + auVar8._0_4_,0xfa,uVar2,param_9);
+                      (this,sndHardAlias,vehObj->m_entityNumber,surfaceData,posWs,
+                       ((auVar5._0_4_ - auVar6._0_4_) * fVar3 + auVar6._0_4_) * mult,
+                       (auVar9._0_4_ - auVar7._0_4_) * fVar3 + auVar7._0_4_,0xfa,vehIndex,pbidType);
   }
   return iVar1;
 }
@@ -420,8 +420,8 @@ CgVehicleEventSystem::PlaySpeedDependentSurfaceSoundAircraft
 
 int __thiscall
 CgVehicleEventSystem::PlayFactorDependentSurfaceSound
-          (CgVehicleEventSystem *this,float param_1,VehiclePhysicsSoundGroup *param_2,
-          SndAliasList *param_3,int param_4,vec3_t *param_5,uint param_6,uint param_7)
+          (CgVehicleEventSystem *this,float factor,VehiclePhysicsSoundGroup *sndConfig,
+          SndAliasList *snd,int entNum,vec3_t *posWs,uint surfData,uint vehIndex)
 
 {
   float fVar1;
@@ -435,24 +435,24 @@ CgVehicleEventSystem::PlayFactorDependentSurfaceSound
   undefined1 auVar9 [16];
   undefined1 auVar10 [64];
   
-  fVar1 = param_2->threshold;
-  if (((param_1 <= fVar1) || (auVar10 = ZEXT464(0x3f800000), 1.0 <= fVar1)) ||
-     (param_3 == (SndAliasList *)0x0)) {
+  fVar1 = sndConfig->threshold;
+  if (((factor <= fVar1) || (auVar10 = ZEXT464(0x3f800000), 1.0 <= fVar1)) ||
+     (snd == (SndAliasList *)0x0)) {
     iVar3 = -1;
   }
   else {
-    fVar4 = I_fclamp((param_1 - fVar1) / (1.0 - fVar1),0.0,1.0);
-    auVar6 = ZEXT416((uint)param_2->vmin);
-    fVar1 = param_2->vmax;
+    fVar4 = I_fclamp((factor - fVar1) / (1.0 - fVar1),0.0,1.0);
+    auVar6 = ZEXT416((uint)sndConfig->vmin);
+    fVar1 = sndConfig->vmax;
     auVar9 = auVar10._0_16_;
     auVar5 = ZEXT416((uint)fVar1);
-    if ((ABS(param_2->vmin) < 0.001) && (ABS(fVar1) < 0.001)) {
+    if ((ABS(sndConfig->vmin) < 0.001) && (ABS(fVar1) < 0.001)) {
       auVar6 = ZEXT816(0);
       auVar5 = auVar9;
     }
-    fVar1 = param_2->pmax;
+    fVar1 = sndConfig->pmax;
     auVar5 = vmaxss_avx(auVar6,auVar5);
-    fVar2 = param_2->pmin;
+    fVar2 = sndConfig->pmin;
     auVar7 = ZEXT416((uint)fVar2);
     auVar8 = ZEXT416((uint)fVar1);
     if ((ABS(fVar2) < 0.001) && (ABS(fVar1) < 0.001)) {
@@ -461,9 +461,9 @@ CgVehicleEventSystem::PlayFactorDependentSurfaceSound
     }
     auVar9 = vmaxss_avx(auVar7,auVar8);
     iVar3 = PlaySoundSurfaceDeferred
-                      (this,param_3,param_4,param_6,param_5,
+                      (this,snd,entNum,surfData,posWs,
                        (auVar5._0_4_ - auVar6._0_4_) * fVar4 + auVar6._0_4_,
-                       (auVar9._0_4_ - auVar7._0_4_) * fVar4 + auVar7._0_4_,0xfa,param_7,9);
+                       (auVar9._0_4_ - auVar7._0_4_) * fVar4 + auVar7._0_4_,0xfa,vehIndex,9);
   }
   return iVar3;
 }
@@ -478,9 +478,10 @@ CgVehicleEventSystem::PlayFactorDependentSurfaceSound
 
 int __thiscall
 CgVehicleEventSystem::PlaySpeedDependentSurfaceSound
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,
-          VehiclePhysicsSoundGroup *param_2,VehiclePhysicsSoundGroup *param_3,SndAliasList *param_4,
-          SndAliasList *param_5,vec3_t *param_6,uint param_7,float param_8,uint param_9)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,
+          VehiclePhysicsSoundGroup *sndHard,VehiclePhysicsSoundGroup *sndLight,
+          SndAliasList *sndHardAlias,SndAliasList *sndLightAlias,vec3_t *posWs,uint surfaceData,
+          float mult,uint pbidType)
 
 {
   int iVar1;
@@ -490,11 +491,11 @@ CgVehicleEventSystem::PlaySpeedDependentSurfaceSound
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
   BgVehiclePhysics::ComputeVelocityLocalSpace
-            ((BgVehiclePhysics *)param_1,(vec3_t *)((longlong)&param_1->_padding_ + 4),&local_38);
+            ((BgVehiclePhysics *)vehObj,(vec3_t *)((longlong)&vehObj->_padding_ + 4),&local_38);
   iVar1 = PlaySpeedDependentSurfaceSound
                     (this,SQRT(local_38.v[0] * local_38.v[0] + local_38.v[1] * local_38.v[1]) *
-                          0.056818184,param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                     param_8,param_9);
+                          0.056818184,vehObj,sndHard,sndLight,sndHardAlias,sndLightAlias,posWs,
+                     surfaceData,mult,pbidType);
   return iVar1;
 }
 
@@ -506,59 +507,60 @@ CgVehicleEventSystem::PlaySpeedDependentSurfaceSound
 
 int __thiscall
 CgVehicleEventSystem::PlaySpeedDependentSurfaceSound
-          (CgVehicleEventSystem *this,float param_1,BgVehiclePhysicsGround *param_2,
-          VehiclePhysicsSoundGroup *param_3,VehiclePhysicsSoundGroup *param_4,SndAliasList *param_5,
-          SndAliasList *param_6,vec3_t *param_7,uint param_8,float param_9,uint param_10)
+          (CgVehicleEventSystem *this,float planeMPH,BgVehiclePhysicsGround *vehObj,
+          VehiclePhysicsSoundGroup *sndHard,VehiclePhysicsSoundGroup *sndLight,
+          SndAliasList *sndHardAlias,SndAliasList *sndLightAlias,vec3_t *posWs,uint surfaceData,
+          float mult,uint pbidType)
 
 {
   float fVar1;
   int iVar2;
-  uint uVar3;
+  uint vehIndex;
+  float fVar3;
   float fVar4;
-  float fVar5;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [64];
+  undefined1 auVar10 [64];
   
-  if ((((param_1 <= param_3->threshold) &&
-       (param_3 = param_4, param_5 = param_6, param_1 <= param_4->threshold)) ||
-      (param_5 == (SndAliasList *)0x0)) || (param_3 == (VehiclePhysicsSoundGroup *)0x0)) {
+  if ((((planeMPH <= sndHard->threshold) &&
+       (sndHard = sndLight, sndHardAlias = sndLightAlias, planeMPH <= sndLight->threshold)) ||
+      (sndHardAlias == (SndAliasList *)0x0)) || (sndHard == (VehiclePhysicsSoundGroup *)0x0)) {
     iVar2 = -1;
   }
   else {
-    fVar4 = BgVehiclePhysics::GetTopSpeedForward((BgVehiclePhysics *)param_2);
-    auVar11 = ZEXT464(0x3f800000);
-    fVar5 = I_fclamp((param_1 - param_4->threshold) / (fVar4 * 0.056818184 - param_4->threshold),0.0
-                     ,1.0);
-    auVar8 = ZEXT416((uint)param_3->vmin);
-    fVar4 = param_3->vmax;
-    auVar10 = auVar11._0_16_;
-    auVar7 = ZEXT416((uint)fVar4);
-    if ((ABS(param_3->vmin) < 0.001) && (ABS(fVar4) < 0.001)) {
-      auVar8 = ZEXT816(0);
-      auVar7 = auVar10;
+    fVar3 = BgVehiclePhysics::GetTopSpeedForward((BgVehiclePhysics *)vehObj);
+    auVar10 = ZEXT464(0x3f800000);
+    fVar4 = I_fclamp((planeMPH - sndLight->threshold) / (fVar3 * 0.056818184 - sndLight->threshold),
+                     0.0,1.0);
+    auVar7 = ZEXT416((uint)sndHard->vmin);
+    fVar3 = sndHard->vmax;
+    auVar9 = auVar10._0_16_;
+    auVar6 = ZEXT416((uint)fVar3);
+    if ((ABS(sndHard->vmin) < 0.001) && (ABS(fVar3) < 0.001)) {
+      auVar7 = ZEXT816(0);
+      auVar6 = auVar9;
     }
-    fVar4 = param_3->pmin;
-    auVar7 = vmaxss_avx(auVar8,auVar7);
-    fVar1 = param_3->pmax;
-    auVar6 = ZEXT416((uint)fVar1);
-    auVar9 = ZEXT416((uint)fVar4);
-    if ((ABS(fVar4) < 0.001) && (ABS(fVar1) < 0.001)) {
-      auVar6 = auVar10;
-      auVar9 = auVar10;
+    fVar3 = sndHard->pmin;
+    auVar6 = vmaxss_avx(auVar7,auVar6);
+    fVar1 = sndHard->pmax;
+    auVar5 = ZEXT416((uint)fVar1);
+    auVar8 = ZEXT416((uint)fVar3);
+    if ((ABS(fVar3) < 0.001) && (ABS(fVar1) < 0.001)) {
+      auVar5 = auVar9;
+      auVar8 = auVar9;
     }
-    uVar3 = *(int *)((longlong)&param_2->_padding_ + 4) - 1;
-    if ((int)uVar3 < 0) {
-      uVar3 = 0;
+    vehIndex = *(int *)((longlong)&vehObj->_padding_ + 4) - 1;
+    if ((int)vehIndex < 0) {
+      vehIndex = 0;
     }
-    auVar10 = vmaxss_avx(auVar9,auVar6);
+    auVar9 = vmaxss_avx(auVar8,auVar5);
     iVar2 = PlaySoundSurfaceDeferred
-                      (this,param_5,(int)param_2->_padding_,param_8,param_7,
-                       ((auVar7._0_4_ - auVar8._0_4_) * fVar5 + auVar8._0_4_) * param_9,
-                       (auVar10._0_4_ - auVar9._0_4_) * fVar5 + auVar9._0_4_,0xfa,uVar3,param_10);
+                      (this,sndHardAlias,(int)vehObj->_padding_,surfaceData,posWs,
+                       ((auVar6._0_4_ - auVar7._0_4_) * fVar4 + auVar7._0_4_) * mult,
+                       (auVar9._0_4_ - auVar8._0_4_) * fVar4 + auVar8._0_4_,0xfa,vehIndex,pbidType);
   }
   return iVar2;
 }
@@ -577,60 +579,60 @@ CgVehicleEventSystem::PlaySpeedDependentSurfaceSound
 
 void __cdecl
 GetVehicleAndTurretExtBounds
-          (LocalClientNum_t param_1,BgVehiclePhysics *param_2,ExtentBounds *param_3)
+          (LocalClientNum_t localClientNum,BgVehiclePhysics *vehObj,ExtentBounds *outExtBounds)
 
 {
-  Physics_WorldId PVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  char cVar4;
-  uint uVar5;
-  centity_t *pcVar6;
+  Physics_WorldId worldId;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  char cVar3;
+  uint uVar4;
+  centity_t *pcVar5;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   vec3_t local_3c;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_78;
-  bVar3 = BgVehiclePhysics::IsPhysicsBodyIdValid(param_2);
-  if (!bVar3) {
+  bVar2 = BgVehiclePhysics::IsPhysicsBodyIdValid(vehObj);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0xfb,ASSERT_TYPE_ASSERT,"(vehObj.IsPhysicsBodyIdValid())","%s");
   }
-  PVar1 = param_2->m_worldId;
-  uVar5 = BgVehiclePhysics::GetPhysicsBodyId(param_2);
-  bVar3 = Physics_IsRigidBodyValid(PVar1,uVar5);
-  if (!bVar3) {
+  worldId = vehObj->m_worldId;
+  uVar4 = BgVehiclePhysics::GetPhysicsBodyId(vehObj);
+  bVar2 = Physics_IsRigidBodyValid(worldId,uVar4);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0xfe,ASSERT_TYPE_ASSERT,
                        "(Physics_IsRigidBodyValid( worldId, vehicleBodyId ))","%s");
   }
-  Physics_GetRigidBodyAABB(PVar1,uVar5,&param_3->mins,&param_3->maxs);
-  cVar4 = (**(code **)(param_2->_padding_ + 0x48))(param_2,0x15);
-  if (cVar4 != '\0') {
-    pcVar6 = CG_Turret_GetTurretEnt(param_1);
-    if (pcVar6 == (centity_t *)0x0) {
-      (param_3->maxs).v[2] = (param_3->maxs).v[2] + 20.0;
+  Physics_GetRigidBodyAABB(worldId,uVar4,&outExtBounds->mins,&outExtBounds->maxs);
+  cVar3 = (**(code **)(vehObj->_padding_ + 0x48))(vehObj,0x15);
+  if (cVar3 != '\0') {
+    pcVar5 = CG_Turret_GetTurretEnt(localClientNum);
+    if (pcVar5 == (centity_t *)0x0) {
+      (outExtBounds->maxs).v[2] = (outExtBounds->maxs).v[2] + 20.0;
     }
     else {
-      uVar5 = PhysicsVehicle_GetBodyId(PVar1,(int)(pcVar6->nextState).number);
-      bVar3 = Physics_IsRigidBodyValid(PVar1,uVar5);
-      if (bVar3) {
-        Physics_GetRigidBodyAABB(PVar1,uVar5,&local_48,&local_3c);
-        auVar2 = vminss_avx(ZEXT416((uint)local_48.v[0]),ZEXT416((uint)(param_3->mins).v[0]));
-        (param_3->mins).v[0] = auVar2._0_4_;
-        auVar2 = vmaxss_avx(ZEXT416((uint)(param_3->maxs).v[0]),ZEXT416((uint)local_3c.v[0]));
-        (param_3->maxs).v[0] = auVar2._0_4_;
-        auVar2 = vminss_avx(ZEXT416((uint)(param_3->mins).v[1]),ZEXT416((uint)local_48.v[1]));
-        (param_3->mins).v[1] = auVar2._0_4_;
-        auVar2 = vmaxss_avx(ZEXT416((uint)(param_3->maxs).v[1]),ZEXT416((uint)local_3c.v[1]));
-        (param_3->maxs).v[1] = auVar2._0_4_;
-        auVar2 = vminss_avx(ZEXT416((uint)(param_3->mins).v[2]),ZEXT416((uint)local_48.v[2]));
-        (param_3->mins).v[2] = auVar2._0_4_;
-        auVar2 = vmaxss_avx(ZEXT416((uint)local_3c.v[2]),ZEXT416((uint)(param_3->maxs).v[2]));
-        (param_3->maxs).v[2] = auVar2._0_4_;
+      uVar4 = PhysicsVehicle_GetBodyId(worldId,(int)(pcVar5->nextState).number);
+      bVar2 = Physics_IsRigidBodyValid(worldId,uVar4);
+      if (bVar2) {
+        Physics_GetRigidBodyAABB(worldId,uVar4,&local_48,&local_3c);
+        auVar1 = vminss_avx(ZEXT416((uint)local_48.v[0]),ZEXT416((uint)(outExtBounds->mins).v[0]));
+        (outExtBounds->mins).v[0] = auVar1._0_4_;
+        auVar1 = vmaxss_avx(ZEXT416((uint)(outExtBounds->maxs).v[0]),ZEXT416((uint)local_3c.v[0]));
+        (outExtBounds->maxs).v[0] = auVar1._0_4_;
+        auVar1 = vminss_avx(ZEXT416((uint)(outExtBounds->mins).v[1]),ZEXT416((uint)local_48.v[1]));
+        (outExtBounds->mins).v[1] = auVar1._0_4_;
+        auVar1 = vmaxss_avx(ZEXT416((uint)(outExtBounds->maxs).v[1]),ZEXT416((uint)local_3c.v[1]));
+        (outExtBounds->maxs).v[1] = auVar1._0_4_;
+        auVar1 = vminss_avx(ZEXT416((uint)(outExtBounds->mins).v[2]),ZEXT416((uint)local_48.v[2]));
+        (outExtBounds->mins).v[2] = auVar1._0_4_;
+        auVar1 = vmaxss_avx(ZEXT416((uint)local_3c.v[2]),ZEXT416((uint)(outExtBounds->maxs).v[2]));
+        (outExtBounds->maxs).v[2] = auVar1._0_4_;
       }
     }
   }
@@ -658,16 +660,16 @@ GetVehicleAndTurretExtBounds
 
 VehiclePhysicsSoundGroup * __thiscall
 CgVehicleEventSystem::GetTireSFXFast
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,VehiclePhysicsDef *param_2)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,VehiclePhysicsDef *physDef)
 
 {
   longlong lVar1;
   
   lVar1 = 0x380;
-  if (param_1->m_flatTire == false) {
+  if (vehObj->m_flatTire == false) {
     lVar1 = 0x280;
   }
-  return (VehiclePhysicsSoundGroup *)((longlong)param_2->physics_wheelBones + lVar1 + -0x20);
+  return (VehiclePhysicsSoundGroup *)((longlong)physDef->physics_wheelBones + lVar1 + -0x20);
 }
 
 
@@ -691,16 +693,16 @@ CgVehicleEventSystem::GetTireSFXFast
 
 VehiclePhysicsSoundGroup * __thiscall
 CgVehicleEventSystem::GetTireSFXSlow
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,VehiclePhysicsDef *param_2)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,VehiclePhysicsDef *physDef)
 
 {
   longlong lVar1;
   
   lVar1 = 0x3a0;
-  if (param_1->m_flatTire == false) {
+  if (vehObj->m_flatTire == false) {
     lVar1 = 0x2a0;
   }
-  return (VehiclePhysicsSoundGroup *)((longlong)param_2->physics_wheelBones + lVar1 + -0x20);
+  return (VehiclePhysicsSoundGroup *)((longlong)physDef->physics_wheelBones + lVar1 + -0x20);
 }
 
 
@@ -727,30 +729,30 @@ CgVehicleEventSystem::GetTireSFXSlow
 
 void __thiscall
 CgVehicleEventSystem::CarDriving_Sounds
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,VehicleDef *param_2)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,VehicleDef *vehDef)
 
 {
-  VehiclePhysicsSoundGroup *pVVar1;
-  float fVar2;
+  VehiclePhysicsSoundGroup *sndHard;
+  float fVar1;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
+  SndAliasList *pSVar4;
   SndAliasList *pSVar5;
-  SndAliasList *pSVar6;
-  longlong lVar7;
-  SndAliasList *pSVar8;
-  SndAliasList *pSVar9;
-  longlong lVar10;
-  char cVar11;
-  uint uVar12;
-  uint uVar13;
-  float fVar14;
-  float fVar15;
+  longlong lVar6;
+  SndAliasList *pSVar7;
+  SndAliasList *sndHardAlias;
+  longlong lVar8;
+  char cVar9;
+  uint uVar10;
+  uint uVar11;
+  float fVar12;
+  float fVar13;
+  undefined1 auVar14 [16];
+  float max;
+  undefined1 auVar15 [64];
   undefined1 auVar16 [16];
-  float fVar17;
-  undefined1 auVar18 [64];
-  undefined1 auVar19 [16];
-  undefined1 auVar20 [64];
-  float fVar21;
+  undefined1 auVar17 [64];
+  float fVar18;
   undefined1 auStackY_138 [32];
   uint local_e8;
   float local_e4;
@@ -768,174 +770,173 @@ CgVehicleEventSystem::CarDriving_Sounds
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_138;
   GetVehicleAndTurretExtBounds
-            (this->m_localClientNum,(BgVehiclePhysics *)param_1,(ExtentBounds *)&local_b8._s_1);
-  fVar21 = 0.5;
-  fVar15 = (local_a4 + local_b8.v[2]) * 0.5;
-  auVar19 = vmaxss_avx(ZEXT416((uint)(local_a4 - fVar15)),ZEXT416((uint)(fVar15 - local_b8.v[2])));
-  fVar14 = auVar19._0_4_ + 5.0;
+            (this->m_localClientNum,(BgVehiclePhysics *)vehObj,(ExtentBounds *)&local_b8._s_1);
+  fVar18 = 0.5;
+  fVar13 = (local_a4 + local_b8.v[2]) * 0.5;
+  auVar16 = vmaxss_avx(ZEXT416((uint)(local_a4 - fVar13)),ZEXT416((uint)(fVar13 - local_b8.v[2])));
+  fVar12 = auVar16._0_4_ + 5.0;
   local_c8.v[0] =
-       (local_ac + local_b8.v[0]) * 0.5 + fVar14 * *(float *)((longlong)&param_1->_padding_ + 4);
-  local_c8.v[1] = (local_a8 + local_b8.v[1]) * 0.5 + fVar14 * *(float *)&param_1->_padding_;
-  pSVar9 = (SndAliasList *)0x0;
-  local_c8.v[2] = fVar14 * *(float *)((longlong)&param_1->_padding_ + 4) + fVar15;
+       (local_ac + local_b8.v[0]) * 0.5 + fVar12 * *(float *)((longlong)&vehObj->_padding_ + 4);
+  local_c8.v[1] = (local_a8 + local_b8.v[1]) * 0.5 + fVar12 * *(float *)&vehObj->_padding_;
+  sndHardAlias = (SndAliasList *)0x0;
+  local_c8.v[2] = fVar12 * *(float *)((longlong)&vehObj->_padding_ + 4) + fVar13;
   local_e8 = 0;
-  auVar20 = ZEXT1264(ZEXT812(0));
+  auVar17 = ZEXT1264(ZEXT812(0));
   local_e4 = 0.0;
   local_dc = 0.0;
-  ComputeTireDataForSound(this,param_1,&local_e8,(uint *)&local_e4,&local_dc,&local_a0);
-  uVar13 = local_e8;
-  uVar12 = *(int *)((longlong)&param_1->_padding_ + 4) - 1;
-  auVar18 = ZEXT464(0x3f800000);
-  pSVar8 = (SndAliasList *)(ulonglong)uVar12;
-  if ((int)uVar12 < 0) {
-    pSVar8 = pSVar9;
+  ComputeTireDataForSound(this,vehObj,&local_e8,(uint *)&local_e4,&local_dc,&local_a0);
+  uVar11 = local_e8;
+  uVar10 = *(int *)((longlong)&vehObj->_padding_ + 4) - 1;
+  auVar15 = ZEXT464(0x3f800000);
+  pSVar7 = (SndAliasList *)(ulonglong)uVar10;
+  if ((int)uVar10 < 0) {
+    pSVar7 = sndHardAlias;
   }
   if (local_e8 != 0) {
-    uVar12 = (param_1->m_sound).DrivingSlow;
-    pSVar5 = pSVar9;
-    if (uVar12 != 0) {
-      pSVar5 = SND_FindAliasFromId(uVar12);
+    uVar10 = (vehObj->m_sound).DrivingSlow;
+    pSVar4 = sndHardAlias;
+    if (uVar10 != 0) {
+      pSVar4 = SND_FindAliasFromId(uVar10);
     }
-    uVar12 = (param_1->m_sound).DrivingFast;
-    pSVar6 = pSVar9;
-    if (uVar12 != 0) {
-      pSVar6 = SND_FindAliasFromId(uVar12);
+    uVar10 = (vehObj->m_sound).DrivingFast;
+    pSVar5 = sndHardAlias;
+    if (uVar10 != 0) {
+      pSVar5 = SND_FindAliasFromId(uVar10);
     }
-    if (param_1->m_flatTire == false) {
-      lVar7 = 0x398;
-      lVar10 = 0x378;
+    if (vehObj->m_flatTire == false) {
+      lVar6 = 0x398;
+      lVar8 = 0x378;
     }
     else {
-      lVar7 = 0x498;
-      lVar10 = 0x478;
+      lVar6 = 0x498;
+      lVar8 = 0x478;
     }
     PlaySpeedDependentSurfaceSound
-              (this,param_1,
-               (VehiclePhysicsSoundGroup *)((longlong)param_2->doorBones + lVar10 + -0x34),
-               (VehiclePhysicsSoundGroup *)((longlong)param_2->doorBones + lVar7 + -0x34),pSVar6,
-               pSVar5,&local_c8,uVar13,auVar18._0_4_,1);
-    uVar12 = (param_1->m_sound).Drifting;
-    local_e0 = (int)param_1->_padding_;
-    pSVar5 = pSVar9;
-    if (uVar12 != 0) {
-      pSVar5 = SND_FindAliasFromId(uVar12);
+              (this,vehObj,(VehiclePhysicsSoundGroup *)((longlong)vehDef->doorBones + lVar8 + -0x34)
+               ,(VehiclePhysicsSoundGroup *)((longlong)vehDef->doorBones + lVar6 + -0x34),pSVar5,
+               pSVar4,&local_c8,uVar11,auVar15._0_4_,1);
+    uVar10 = (vehObj->m_sound).Drifting;
+    local_e0 = (int)vehObj->_padding_;
+    pSVar4 = sndHardAlias;
+    if (uVar10 != 0) {
+      pSVar4 = SND_FindAliasFromId(uVar10);
     }
-    fVar14 = 0.0;
-    if (*(char *)((longlong)&param_1->_padding_ + 4) == '\v') {
-      fVar14 = I_fclamp((param_1->m_friction).car.tgtFriction /
-                        (param_1->m_friction).car.baseFriction,0.0,auVar18._0_4_);
-      fVar14 = auVar18._0_4_ - fVar14;
+    fVar12 = 0.0;
+    if (*(char *)((longlong)&vehObj->_padding_ + 4) == '\v') {
+      fVar12 = I_fclamp((vehObj->m_friction).car.tgtFriction / (vehObj->m_friction).car.baseFriction
+                        ,0.0,auVar15._0_4_);
+      fVar12 = auVar15._0_4_ - fVar12;
     }
-    fVar14 = fVar14 * fVar14;
+    fVar12 = fVar12 * fVar12;
     PlayFactorDependentSurfaceSound
-              (this,fVar14 * fVar14 * fVar14 * fVar14,&(param_2->vehiclePhysicsDef).sndDrifting,
-               pSVar5,local_e0,&local_c8,uVar13,(uint)pSVar8);
+              (this,fVar12 * fVar12 * fVar12 * fVar12,&(vehDef->vehiclePhysicsDef).sndDrifting,
+               pSVar4,local_e0,&local_c8,uVar11,(uint)pSVar7);
   }
-  fVar14 = local_e4;
-  auVar19 = auVar20._0_16_;
+  fVar12 = local_e4;
+  auVar16 = auVar17._0_16_;
   if (local_e4 == 0.0) goto LAB_1403f4aef;
-  uVar13 = (param_1->m_sound).Skidding;
-  local_d8 = (int)param_1->_padding_;
-  if (uVar13 == 0) {
+  uVar11 = (vehObj->m_sound).Skidding;
+  local_d8 = (int)vehObj->_padding_;
+  if (uVar11 == 0) {
     local_d0 = (SndAliasList *)0x0;
   }
   else {
-    local_d0 = SND_FindAliasFromId(uVar13);
-    auVar19 = auVar20._0_16_;
+    local_d0 = SND_FindAliasFromId(uVar11);
+    auVar16 = auVar17._0_16_;
   }
-  auVar16 = ZEXT416((uint)(param_1->m_friction).car.skidBaseFactor);
-  auVar19 = vcmpss_avx(auVar19,auVar16,1);
-  auVar19 = vblendvps_avx(auVar18._0_16_,auVar16,auVar19);
-  local_e4 = auVar19._0_4_;
-  bVar3 = Com_BitCheckAssert((uint *)&param_1->_padding_,4,4);
-  bVar4 = Com_BitCheckAssert((uint *)((longlong)&param_1->_padding_ + 4),4,4);
-  fVar15 = *(float *)&param_1->_padding_;
-  fVar2 = *(float *)&param_1->_padding_;
-  auVar20 = ZEXT464((uint)fVar2);
-  uVar13 = 0x7fffffff;
-  cVar11 = bVar4 * '\x03' + bVar3;
-  auVar19 = ZEXT416((uint)fVar15);
-  fVar17 = auVar18._0_4_;
-  if (cVar11 == '\x01') {
-    auVar20 = ZEXT1664(auVar19);
+  auVar14 = ZEXT416((uint)(vehObj->m_friction).car.skidBaseFactor);
+  auVar16 = vcmpss_avx(auVar16,auVar14,1);
+  auVar16 = vblendvps_avx(auVar15._0_16_,auVar14,auVar16);
+  local_e4 = auVar16._0_4_;
+  bVar2 = Com_BitCheckAssert((uint *)&vehObj->_padding_,4,4);
+  bVar3 = Com_BitCheckAssert((uint *)((longlong)&vehObj->_padding_ + 4),4,4);
+  fVar13 = *(float *)&vehObj->_padding_;
+  fVar1 = *(float *)&vehObj->_padding_;
+  auVar17 = ZEXT464((uint)fVar1);
+  uVar11 = 0x7fffffff;
+  cVar9 = bVar3 * '\x03' + bVar2;
+  auVar16 = ZEXT416((uint)fVar13);
+  max = auVar15._0_4_;
+  if (cVar9 == '\x01') {
+    auVar17 = ZEXT1664(auVar16);
   }
-  else if (cVar11 != '\x03') {
-    if (cVar11 == '\x04') {
-      cVar11 = *(char *)((longlong)&param_1->_padding_ + 4);
-      if (cVar11 == '\0') {
-        auVar16 = vcmpss_avx(ZEXT416((uint)ABS(fVar2)),ZEXT416((uint)ABS(fVar15)),1);
-        auVar19 = vblendvps_avx(ZEXT416((uint)fVar2),auVar19,auVar16);
-        auVar20 = ZEXT1664(auVar19);
+  else if (cVar9 != '\x03') {
+    if (cVar9 == '\x04') {
+      cVar9 = *(char *)((longlong)&vehObj->_padding_ + 4);
+      if (cVar9 == '\0') {
+        auVar14 = vcmpss_avx(ZEXT416((uint)ABS(fVar1)),ZEXT416((uint)ABS(fVar13)),1);
+        auVar16 = vblendvps_avx(ZEXT416((uint)fVar1),auVar16,auVar14);
+        auVar17 = ZEXT1664(auVar16);
       }
-      else if (cVar11 == '\x01') {
-        auVar16 = vcmpss_avx(ZEXT416((uint)ABS(fVar15)),ZEXT416((uint)ABS(fVar2)),1);
-        auVar19 = vblendvps_avx(ZEXT416((uint)fVar2),auVar19,auVar16);
-        auVar20 = ZEXT1664(auVar19);
+      else if (cVar9 == '\x01') {
+        auVar14 = vcmpss_avx(ZEXT416((uint)ABS(fVar13)),ZEXT416((uint)ABS(fVar1)),1);
+        auVar16 = vblendvps_avx(ZEXT416((uint)fVar1),auVar16,auVar14);
+        auVar17 = ZEXT1664(auVar16);
       }
-      else if (cVar11 == '\x02') {
-        auVar20 = ZEXT464((uint)((fVar2 + fVar15) * fVar21));
+      else if (cVar9 == '\x02') {
+        auVar17 = ZEXT464((uint)((fVar1 + fVar13) * fVar18));
       }
-      else if (cVar11 == '\x03') {
-        auVar20 = ZEXT464((uint)((fVar17 - *(float *)&param_1->_padding_) * fVar2 +
-                                fVar15 * *(float *)&param_1->_padding_));
+      else if (cVar9 == '\x03') {
+        auVar17 = ZEXT464((uint)((max - *(float *)&vehObj->_padding_) * fVar1 +
+                                fVar13 * *(float *)&vehObj->_padding_));
       }
       else {
-        if (cVar11 != '\x04') goto LAB_1403f4a8b;
-        auVar20 = ZEXT464((uint)((fVar17 - *(float *)&param_1->_padding_) * fVar15 +
-                                fVar2 * *(float *)&param_1->_padding_));
+        if (cVar9 != '\x04') goto LAB_1403f4a8b;
+        auVar17 = ZEXT464((uint)((max - *(float *)&vehObj->_padding_) * fVar13 +
+                                fVar1 * *(float *)&vehObj->_padding_));
       }
     }
     else {
 LAB_1403f4a8b:
-      auVar20 = ZEXT864(0);
+      auVar17 = ZEXT864(0);
     }
   }
-  fVar15 = I_fclamp(param_1->m_avgSkidRatio / local_e4,0.0,fVar17);
+  fVar13 = I_fclamp(vehObj->m_avgSkidRatio / local_e4,0.0,max);
   PlayFactorDependentSurfaceSound
-            (this,fVar15 * (float)(auVar20._0_4_ & uVar13),&(param_2->vehiclePhysicsDef).sndSkidding
-             ,local_d0,local_d8,&local_c8,(uint)fVar14,(uint)pSVar8);
+            (this,fVar13 * (float)(auVar17._0_4_ & uVar11),&(vehDef->vehiclePhysicsDef).sndSkidding,
+             local_d0,local_d8,&local_c8,(uint)fVar12,(uint)pSVar7);
 LAB_1403f4aef:
-  fVar14 = I_fclamp(auVar18._0_4_ - param_1->m_avgBlockRatio,0.0,auVar18._0_4_);
-  uVar13 = local_e8;
-  if ((0.001 < fVar14) &&
-     (bVar3 = SND_IsPlaybackIdPlaying(this->m_vehiclePlaybackIds[(longlong)pSVar8].ids[2]),
-     uVar13 = local_e8, !bVar3)) {
-    uVar13 = (param_1->m_sound).BrakingLight;
-    pSVar5 = pSVar9;
-    if (uVar13 != 0) {
-      pSVar5 = SND_FindAliasFromId(uVar13);
+  fVar12 = I_fclamp(auVar15._0_4_ - vehObj->m_avgBlockRatio,0.0,auVar15._0_4_);
+  uVar11 = local_e8;
+  if ((0.001 < fVar12) &&
+     (bVar2 = SND_IsPlaybackIdPlaying(this->m_vehiclePlaybackIds[(longlong)pSVar7].ids[2]),
+     uVar11 = local_e8, !bVar2)) {
+    uVar11 = (vehObj->m_sound).BrakingLight;
+    pSVar4 = sndHardAlias;
+    if (uVar11 != 0) {
+      pSVar4 = SND_FindAliasFromId(uVar11);
     }
-    fVar14 = auVar18._0_4_;
-    uVar13 = (param_1->m_sound).BrakingHard;
-    pSVar6 = pSVar9;
-    if (uVar13 != 0) {
-      pSVar6 = SND_FindAliasFromId(uVar13);
-      fVar14 = auVar18._0_4_;
+    fVar12 = auVar15._0_4_;
+    uVar11 = (vehObj->m_sound).BrakingHard;
+    pSVar5 = sndHardAlias;
+    if (uVar11 != 0) {
+      pSVar5 = SND_FindAliasFromId(uVar11);
+      fVar12 = auVar15._0_4_;
     }
-    uVar13 = local_e8;
+    uVar11 = local_e8;
     PlaySpeedDependentSurfaceSound
-              (this,param_1,&(param_2->vehiclePhysicsDef).sndBrakingHard,
-               &(param_2->vehiclePhysicsDef).sndBrakingLight,pSVar6,pSVar5,&local_c8,local_e8,fVar14
-               ,2);
+              (this,vehObj,&(vehDef->vehiclePhysicsDef).sndBrakingHard,
+               &(vehDef->vehiclePhysicsDef).sndBrakingLight,pSVar5,pSVar4,&local_c8,local_e8,fVar12,
+               2);
   }
-  if (((param_2->vehiclePhysicsDef).sndSuspension.threshold < local_dc) &&
-     (fVar14 = local_dc,
-     bVar3 = SND_IsPlaybackIdPlaying(this->m_vehiclePlaybackIds[(longlong)pSVar8].ids[3]), !bVar3))
+  if (((vehDef->vehiclePhysicsDef).sndSuspension.threshold < local_dc) &&
+     (fVar12 = local_dc,
+     bVar2 = SND_IsPlaybackIdPlaying(this->m_vehiclePlaybackIds[(longlong)pSVar7].ids[3]), !bVar2))
   {
-    uVar12 = (param_1->m_sound).Suspension;
-    if (uVar12 == 0) {
-      pSVar8 = (SndAliasList *)0x0;
+    uVar10 = (vehObj->m_sound).Suspension;
+    if (uVar10 == 0) {
+      pSVar7 = (SndAliasList *)0x0;
     }
     else {
-      pSVar8 = SND_FindAliasFromId(uVar12);
-      uVar12 = (param_1->m_sound).Suspension;
-      if (uVar12 != 0) {
-        pSVar9 = SND_FindAliasFromId(uVar12);
+      pSVar7 = SND_FindAliasFromId(uVar10);
+      uVar10 = (vehObj->m_sound).Suspension;
+      if (uVar10 != 0) {
+        sndHardAlias = SND_FindAliasFromId(uVar10);
       }
     }
-    pVVar1 = &(param_2->vehiclePhysicsDef).sndSuspension;
+    sndHard = &(vehDef->vehiclePhysicsDef).sndSuspension;
     PlaySpeedDependentSurfaceSound
-              (this,param_1,pVVar1,pVVar1,pSVar9,pSVar8,&local_a0,uVar13,fVar14,3);
+              (this,vehObj,sndHard,sndHard,sndHardAlias,pSVar7,&local_a0,uVar11,fVar12,3);
   }
   return;
 }
@@ -963,8 +964,8 @@ LAB_1403f4aef:
 
 void __thiscall
 CgVehicleEventSystem::AircraftImpact
-          (CgVehicleEventSystem *this,BgVehiclePhysics *param_1,vec3_t *param_2,uint param_3,
-          bool param_4,vec3_t *param_5)
+          (CgVehicleEventSystem *this,BgVehiclePhysics *vehObj,vec3_t *posWs,uint surfaceData,
+          bool isRotorImpact,vec3_t *normal)
 
 {
   uint uVar1;
@@ -976,69 +977,69 @@ CgVehicleEventSystem::AircraftImpact
   SoundData *pSVar7;
   SndAliasList *pSVar8;
   SndAliasList *pSVar9;
-  VfxData *pVVar10;
+  VfxData *slots;
+  longlong lVar10;
   longlong lVar11;
   longlong lVar12;
-  longlong lVar13;
+  float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
+  undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
+  undefined1 auVar21 [64];
   undefined1 auVar22 [64];
-  undefined1 auVar23 [64];
   
-  bVar3 = Physics_IsPredictiveWorld(param_1->m_worldId);
+  bVar3 = Physics_IsPredictiveWorld(vehObj->m_worldId);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x17b,ASSERT_TYPE_ASSERT,"(vehObj.IsClient())","%s");
   }
-  cVar4 = (**(code **)(param_1->_padding_ + 0x48))(param_1,0xb);
+  cVar4 = (**(code **)(vehObj->_padding_ + 0x48))(vehObj,0xb);
   if (cVar4 == '\0') {
     return;
   }
-  cVar4 = (**(code **)(param_1->_padding_ + 0x48))(param_1,10);
+  cVar4 = (**(code **)(vehObj->_padding_ + 0x48))(vehObj,10);
   if (cVar4 == '\0') {
     return;
   }
   CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
-  if (0x7f < param_1->m_vehicleDefIndex) {
+  if (0x7f < vehObj->m_vehicleDefIndex) {
     return;
   }
-  pVVar6 = CgVehicleSystem::GetClientDef(param_1->m_vehicleDefIndex);
+  pVVar6 = CgVehicleSystem::GetClientDef(vehObj->m_vehicleDefIndex);
   if (pVVar6 == (VehicleDef *)0x0) {
     return;
   }
-  auVar22 = ZEXT464(0x3f800000);
+  auVar21 = ZEXT464(0x3f800000);
   uVar5 = 0x7fffffff;
-  fVar16 = 0.001;
-  auVar23 = ZEXT1664(auVar22._0_16_);
+  fVar15 = 0.001;
+  auVar22 = ZEXT1664(auVar21._0_16_);
   if (1.0 <= (pVVar6->vehiclePhysicsDef).sndImpactExp) {
-    fVar14 = I_fclamp(ABS(*(float *)((longlong)&param_1->m_transform + 0x1c) * param_5->v[1] +
-                          param_5->v[0] * *(float *)((longlong)&param_1->m_transform + 0x18) +
-                          *(float *)((longlong)&param_1->m_transform + 0x20) * param_5->v[2]),0.0,
-                      1.0);
-    fVar14 = powf(fVar14,(pVVar6->vehiclePhysicsDef).sndImpactExp);
-    fVar14 = auVar22._0_4_ - fVar14;
-    auVar23 = ZEXT464((uint)fVar14);
-    if (fVar14 <= fVar16) goto LAB_1403f3b49;
+    fVar13 = I_fclamp(ABS(*(float *)((longlong)&vehObj->m_transform + 0x1c) * normal->v[1] +
+                          normal->v[0] * *(float *)((longlong)&vehObj->m_transform + 0x18) +
+                          *(float *)((longlong)&vehObj->m_transform + 0x20) * normal->v[2]),0.0,1.0)
+    ;
+    fVar13 = powf(fVar13,(pVVar6->vehiclePhysicsDef).sndImpactExp);
+    fVar13 = auVar21._0_4_ - fVar13;
+    auVar22 = ZEXT464((uint)fVar13);
+    if (fVar13 <= fVar15) goto LAB_1403f3b49;
   }
-  pSVar7 = FlightDynamics::GetSoundData((FlightDynamics *)param_1);
+  pSVar7 = FlightDynamics::GetSoundData((FlightDynamics *)vehObj);
   pSVar9 = (SndAliasList *)0x0;
   pSVar8 = pSVar9;
-  if (param_4) {
+  if (isRotorImpact) {
     if (pSVar7->RotorImpactHard != 0) {
       pSVar8 = SND_FindAliasFromId(pSVar7->RotorImpactHard);
     }
     if (pSVar7->RotorImpactLight != 0) {
       pSVar9 = SND_FindAliasFromId(pSVar7->RotorImpactLight);
     }
-    lVar11 = 0x3d8;
-    lVar12 = 0x3f8;
+    lVar10 = 0x3d8;
+    lVar11 = 0x3f8;
   }
   else {
     if (pSVar7->ImpactHard != 0) {
@@ -1047,59 +1048,59 @@ CgVehicleEventSystem::AircraftImpact
     if (pSVar7->ImpactLight != 0) {
       pSVar9 = SND_FindAliasFromId(pSVar7->ImpactLight);
     }
-    lVar11 = 0x330;
-    lVar12 = 0x358;
+    lVar10 = 0x330;
+    lVar11 = 0x358;
   }
-  fVar14 = SQRT((param_1->m_linearVelocityWs).v[0] * (param_1->m_linearVelocityWs).v[0] +
-                (param_1->m_linearVelocityWs).v[1] * (param_1->m_linearVelocityWs).v[1] +
-                (param_1->m_linearVelocityWs).v[2] * (param_1->m_linearVelocityWs).v[2]) *
-           0.056818184;
-  lVar12 = (longlong)pVVar6->doorBones + lVar12 + -0x34;
-  lVar13 = (longlong)pVVar6->doorBones + lVar11 + -0x34;
-  if ((((*(float *)((longlong)pVVar6->doorBones + lVar11 + -0x2c) < fVar14) ||
-       (lVar13 = lVar12, pSVar8 = pSVar9, *(float *)(lVar12 + 8) < fVar14)) &&
-      (pSVar8 != (SndAliasList *)0x0)) && (lVar13 != 0)) {
-    fVar15 = BgVehiclePhysics::GetTopSpeedForward(param_1);
-    fVar14 = I_fclamp((fVar14 - *(float *)(lVar12 + 8)) /
-                      (fVar15 * 0.056818184 - *(float *)(lVar12 + 8)),0.0,auVar22._0_4_);
-    auVar19 = ZEXT416(*(uint *)(lVar13 + 0xc));
-    uVar1 = *(uint *)(lVar13 + 0x10);
-    auVar21 = auVar22._0_16_;
-    auVar18 = ZEXT416(uVar1);
-    if (((float)(*(uint *)(lVar13 + 0xc) & uVar5) < fVar16) && ((float)(uVar1 & uVar5) < fVar16)) {
-      auVar19 = ZEXT816(0);
-      auVar18 = auVar21;
+  fVar13 = SQRT((vehObj->m_linearVelocityWs).v[0] * (vehObj->m_linearVelocityWs).v[0] +
+                (vehObj->m_linearVelocityWs).v[1] * (vehObj->m_linearVelocityWs).v[1] +
+                (vehObj->m_linearVelocityWs).v[2] * (vehObj->m_linearVelocityWs).v[2]) * 0.056818184
+  ;
+  lVar11 = (longlong)pVVar6->doorBones + lVar11 + -0x34;
+  lVar12 = (longlong)pVVar6->doorBones + lVar10 + -0x34;
+  if ((((*(float *)((longlong)pVVar6->doorBones + lVar10 + -0x2c) < fVar13) ||
+       (lVar12 = lVar11, pSVar8 = pSVar9, *(float *)(lVar11 + 8) < fVar13)) &&
+      (pSVar8 != (SndAliasList *)0x0)) && (lVar12 != 0)) {
+    fVar14 = BgVehiclePhysics::GetTopSpeedForward(vehObj);
+    fVar13 = I_fclamp((fVar13 - *(float *)(lVar11 + 8)) /
+                      (fVar14 * 0.056818184 - *(float *)(lVar11 + 8)),0.0,auVar21._0_4_);
+    auVar18 = ZEXT416(*(uint *)(lVar12 + 0xc));
+    uVar1 = *(uint *)(lVar12 + 0x10);
+    auVar20 = auVar21._0_16_;
+    auVar17 = ZEXT416(uVar1);
+    if (((float)(*(uint *)(lVar12 + 0xc) & uVar5) < fVar15) && ((float)(uVar1 & uVar5) < fVar15)) {
+      auVar18 = ZEXT816(0);
+      auVar17 = auVar20;
     }
-    uVar1 = *(uint *)(lVar13 + 0x14);
-    auVar18 = vmaxss_avx(auVar19,auVar18);
-    uVar2 = *(uint *)(lVar13 + 0x18);
-    auVar17 = ZEXT416(uVar2);
-    auVar20 = ZEXT416(uVar1);
-    if (((float)(uVar1 & uVar5) < fVar16) && ((float)(uVar2 & uVar5) < fVar16)) {
-      auVar17 = auVar21;
-      auVar20 = auVar21;
+    uVar1 = *(uint *)(lVar12 + 0x14);
+    auVar17 = vmaxss_avx(auVar18,auVar17);
+    uVar2 = *(uint *)(lVar12 + 0x18);
+    auVar16 = ZEXT416(uVar2);
+    auVar19 = ZEXT416(uVar1);
+    if (((float)(uVar1 & uVar5) < fVar15) && ((float)(uVar2 & uVar5) < fVar15)) {
+      auVar16 = auVar20;
+      auVar19 = auVar20;
     }
-    uVar5 = param_1->m_vehicleId - 1;
+    uVar5 = vehObj->m_vehicleId - 1;
     if ((int)uVar5 < 0) {
       uVar5 = 0;
     }
-    auVar21 = vmaxss_avx(auVar20,auVar17);
+    auVar20 = vmaxss_avx(auVar19,auVar16);
     PlaySoundSurfaceDeferred
-              (this,pSVar8,param_1->m_entityNumber,param_3,param_2,
-               ((auVar18._0_4_ - auVar19._0_4_) * fVar14 + auVar19._0_4_) * auVar23._0_4_,
-               (auVar21._0_4_ - auVar20._0_4_) * fVar14 + auVar20._0_4_,0xfa,uVar5,9);
+              (this,pSVar8,vehObj->m_entityNumber,surfaceData,posWs,
+               ((auVar17._0_4_ - auVar18._0_4_) * fVar13 + auVar18._0_4_) * auVar22._0_4_,
+               (auVar20._0_4_ - auVar19._0_4_) * fVar13 + auVar19._0_4_,0xfa,uVar5,9);
   }
 LAB_1403f3b49:
-  if (((param_4) && (param_1->m_vehicleAnimProfile == VEH_ANIMPROFILE_LBRAVO)) &&
+  if (((isRotorImpact) && (vehObj->m_vehicleAnimProfile == VEH_ANIMPROFILE_LBRAVO)) &&
      (((pVVar6->vehiclePhysicsDef).vfxImpactHard.surfaceEffects != (FootstepVFX *)0x0 ||
       ((pVVar6->vehiclePhysicsDef).vfxImpactLight.surfaceEffects != (FootstepVFX *)0x0)))) {
-    pVVar10 = HelicopterDynamics::GetMutableVfxData((HelicopterDynamics *)param_1);
-    uVar5 = FindAvailableVfxSlot(this,pVVar10->Spark,4);
-    fVar16 = BgVehiclePhysics::GetPlaneSpeed(param_1);
+    slots = HelicopterDynamics::GetMutableVfxData((HelicopterDynamics *)vehObj);
+    uVar5 = FindAvailableVfxSlot(this,slots->Spark,4);
+    fVar15 = BgVehiclePhysics::GetPlaneSpeed(vehObj);
     PlayFactorDependentSurfaceVfx
-              (this,fVar16 * 0.056818184,&(pVVar6->vehiclePhysicsDef).vfxImpactHard,
-               &(pVVar6->vehiclePhysicsDef).vfxImpactLight,param_2,param_5,param_3,
-               pVVar10->Spark + uVar5);
+              (this,fVar15 * 0.056818184,&(pVVar6->vehiclePhysicsDef).vfxImpactHard,
+               &(pVVar6->vehiclePhysicsDef).vfxImpactLight,posWs,normal,surfaceData,
+               slots->Spark + uVar5);
   }
   return;
 }
@@ -1133,7 +1134,7 @@ LAB_1403f3b49:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgVehicleEventSystem::CarGamepadRumble(CgVehicleEventSystem *this,float param_1)
+void __thiscall CgVehicleEventSystem::CarGamepadRumble(CgVehicleEventSystem *this,float intensity)
 
 {
   dvar_t *pdVar1;
@@ -1154,7 +1155,7 @@ void __thiscall CgVehicleEventSystem::CarGamepadRumble(CgVehicleEventSystem *thi
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x1d1,ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
-  fVar3 = I_fclamp(fVar3 * param_1,0.0,1.0);
+  fVar3 = I_fclamp(fVar3 * intensity,0.0,1.0);
   CG_Rumble_PlayDeferred
             (this->m_localClientNum,&this->m_rumbleCarContinuous,RUMBLELOOP_ONESHOT,
              RUMBLESOURCE_ENTITY,(pcVar2->predictedPlayerState).clientNum,(vec3_t *)0x0,fVar3,true);
@@ -1168,7 +1169,7 @@ void __thiscall CgVehicleEventSystem::CarGamepadRumble(CgVehicleEventSystem *thi
 
 uint __thiscall
 CgVehicleEventSystem::FindAvailableImpactSoundSlot
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj)
 
 {
   bool bVar1;
@@ -1178,7 +1179,7 @@ CgVehicleEventSystem::FindAvailableImpactSoundSlot
   
   uVar4 = 4;
   while( true ) {
-    uVar2 = *(int *)((longlong)&param_1->_padding_ + 4) - 1;
+    uVar2 = *(int *)((longlong)&vehObj->_padding_ + 4) - 1;
     uVar3 = (ulonglong)uVar2;
     if ((int)uVar2 < 0) {
       uVar3 = 0;
@@ -1219,32 +1220,32 @@ CgVehicleEventSystem::FindAvailableImpactSoundSlot
 
 void __thiscall
 CgVehicleEventSystem::CarImpact
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,vec3_t *param_2,uint param_3,
-          vec3_t *param_4,bool param_5)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,vec3_t *posWs,uint surfaceData,
+          vec3_t *normal,bool playvfx)
 
 {
   bool bVar1;
   uint uVar2;
   VehicleDef *pVVar3;
   SndAliasList *pSVar4;
-  SndAliasList *pSVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  SndAliasList *sndHardAlias;
+  uint pbidType;
+  ulonglong uVar5;
   float _X;
+  float fVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
   
-  bVar1 = Physics_IsPredictiveWorld((Physics_WorldId)param_1->_padding_);
+  bVar1 = Physics_IsPredictiveWorld((Physics_WorldId)vehObj->_padding_);
   if (!bVar1) {
     return;
   }
-  if (*(char *)((longlong)&param_1->_padding_ + 4) == '\0') {
+  if (*(char *)((longlong)&vehObj->_padding_ + 4) == '\0') {
     return;
   }
   CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
-  uVar2 = *(uint *)((longlong)&param_1->_padding_ + 4);
+  uVar2 = *(uint *)((longlong)&vehObj->_padding_ + 4);
   if (0x7f < uVar2) {
     return;
   }
@@ -1252,67 +1253,67 @@ CgVehicleEventSystem::CarImpact
   if (pVVar3 == (VehicleDef *)0x0) {
     return;
   }
-  fVar11 = 1.0;
-  fVar8 = 1.0;
-  fVar10 = 0.0;
-  _X = I_fclamp(ABS(*(float *)&param_1->_padding_ * param_4->v[1] +
-                    *(float *)((longlong)&param_1->_padding_ + 4) * param_4->v[0] +
-                    *(float *)((longlong)&param_1->_padding_ + 4) * param_4->v[2]),0.0,1.0);
-  fVar9 = (pVVar3->vehiclePhysicsDef).sndImpactExp;
-  if ((fVar11 <= fVar9) && ((fVar10 < param_1->m_timeInAir || (param_1->m_timeInAir < -0.2)))) {
-    fVar8 = powf(_X,fVar9);
-    fVar8 = fVar11 - fVar8;
-    if (fVar8 <= 0.001) goto LAB_1403f6382;
+  fVar9 = 1.0;
+  fVar6 = 1.0;
+  fVar8 = 0.0;
+  _X = I_fclamp(ABS(*(float *)&vehObj->_padding_ * normal->v[1] +
+                    *(float *)((longlong)&vehObj->_padding_ + 4) * normal->v[0] +
+                    *(float *)((longlong)&vehObj->_padding_ + 4) * normal->v[2]),0.0,1.0);
+  fVar7 = (pVVar3->vehiclePhysicsDef).sndImpactExp;
+  if ((fVar9 <= fVar7) && ((fVar8 < vehObj->m_timeInAir || (vehObj->m_timeInAir < -0.2)))) {
+    fVar6 = powf(_X,fVar7);
+    fVar6 = fVar9 - fVar6;
+    if (fVar6 <= 0.001) goto LAB_1403f6382;
   }
-  uVar7 = 4;
-  pSVar5 = (SndAliasList *)0x0;
+  uVar5 = 4;
+  sndHardAlias = (SndAliasList *)0x0;
   do {
-    uVar6 = (uint)uVar7;
-    uVar2 = *(int *)((longlong)&param_1->_padding_ + 4) - 1;
+    pbidType = (uint)uVar5;
+    uVar2 = *(int *)((longlong)&vehObj->_padding_ + 4) - 1;
     pSVar4 = (SndAliasList *)(ulonglong)uVar2;
     if ((int)uVar2 < 0) {
-      pSVar4 = pSVar5;
+      pSVar4 = sndHardAlias;
     }
-    bVar1 = SND_IsPlaybackIdPlaying(this->m_vehiclePlaybackIds[(longlong)pSVar4].ids[uVar7]);
+    bVar1 = SND_IsPlaybackIdPlaying(this->m_vehiclePlaybackIds[(longlong)pSVar4].ids[uVar5]);
     if (!bVar1) goto LAB_1403f6301;
-    uVar7 = (ulonglong)(uVar6 + 1);
-  } while (uVar6 + 1 < 8);
+    uVar5 = (ulonglong)(pbidType + 1);
+  } while (pbidType + 1 < 8);
   StopSoundDeferred(this,4);
-  uVar6 = 4;
+  pbidType = 4;
 LAB_1403f6301:
-  uVar2 = (param_1->m_sound).ImpactLight;
-  pSVar4 = pSVar5;
+  uVar2 = (vehObj->m_sound).ImpactLight;
+  pSVar4 = sndHardAlias;
   if (uVar2 != 0) {
     pSVar4 = SND_FindAliasFromId(uVar2);
   }
-  uVar2 = (param_1->m_sound).ImpactHard;
+  uVar2 = (vehObj->m_sound).ImpactHard;
   if (uVar2 != 0) {
-    pSVar5 = SND_FindAliasFromId(uVar2);
+    sndHardAlias = SND_FindAliasFromId(uVar2);
   }
   uVar2 = PlaySpeedDependentSurfaceSound
-                    (this,param_1,&(pVVar3->vehiclePhysicsDef).sndImpactHard,
-                     &(pVVar3->vehiclePhysicsDef).sndImpactLight,pSVar5,pSVar4,param_2,param_3,fVar8
-                     ,uVar6);
+                    (this,vehObj,&(pVVar3->vehiclePhysicsDef).sndImpactHard,
+                     &(pVVar3->vehiclePhysicsDef).sndImpactLight,sndHardAlias,pSVar4,posWs,
+                     surfaceData,fVar6,pbidType);
   if ((-1 < (int)uVar2) && (uVar2 < 0xc0)) {
     this->m_sounds[(int)uVar2].debug = true;
   }
 LAB_1403f6382:
-  if ((param_5) &&
+  if ((playvfx) &&
      (((pVVar3->vehiclePhysicsDef).vfxImpactHard.surfaceEffects != (FootstepVFX *)0x0 ||
       ((pVVar3->vehiclePhysicsDef).vfxImpactLight.surfaceEffects != (FootstepVFX *)0x0)))) {
-    uVar2 = FindAvailableVfxSlot(this,(param_1->m_vfx).Impact,4);
-    fVar9 = BgVehiclePhysics::GetPlaneSpeed((BgVehiclePhysics *)param_1);
+    uVar2 = FindAvailableVfxSlot(this,(vehObj->m_vfx).Impact,4);
+    fVar7 = BgVehiclePhysics::GetPlaneSpeed((BgVehiclePhysics *)vehObj);
     PlayFactorDependentSurfaceVfx
-              (this,fVar9 * 0.056818184,&(pVVar3->vehiclePhysicsDef).vfxImpactHard,
-               &(pVVar3->vehiclePhysicsDef).vfxImpactLight,param_2,param_4,param_3,
-               (param_1->m_vfx).Impact + uVar2);
+              (this,fVar7 * 0.056818184,&(pVVar3->vehiclePhysicsDef).vfxImpactHard,
+               &(pVVar3->vehiclePhysicsDef).vfxImpactLight,posWs,normal,surfaceData,
+               (vehObj->m_vfx).Impact + uVar2);
   }
-  if (2.5 < *(float *)&param_1->_padding_) {
-    fVar9 = Dvar_GetFloat_Internal_DebugName
+  if (2.5 < *(float *)&vehObj->_padding_) {
+    fVar7 = Dvar_GetFloat_Internal_DebugName
                       (DCONST_DVARFLT_bg_vehShakeImpactScale,"bg_vehShakeImpactScale");
-    fVar9 = fVar9 * (fVar11 - _X * _X * _X * _X);
-    fVar8 = BgVehiclePhysics::GetNormalSpeedPlane((BgVehiclePhysics *)param_1);
-    ImpactShakeCamOnSpeed(this,fVar8 * fVar8,fVar9);
+    fVar7 = fVar7 * (fVar9 - _X * _X * _X * _X);
+    fVar6 = BgVehiclePhysics::GetNormalSpeedPlane((BgVehiclePhysics *)vehObj);
+    ImpactShakeCamOnSpeed(this,fVar6 * fVar6,fVar7);
   }
   return;
 }
@@ -1349,15 +1350,16 @@ LAB_1403f6382:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgVehicleEventSystem::ImpactShakeCamOnSpeed(CgVehicleEventSystem *this,float param_1,float param_2)
+CgVehicleEventSystem::ImpactShakeCamOnSpeed
+          (CgVehicleEventSystem *this,float normalSpeed,float shakeScale)
 
 {
   dvar_t *pdVar1;
   cg_t *pcVar2;
   longlong lVar3;
   vec3_t *pvVar4;
-  int iVar5;
-  float fVar6;
+  int duration;
+  float fVar5;
   vec3_t local_40 [4];
   
   pcVar2 = CG_GetLocalClientGlobals(this->m_localClientNum);
@@ -1369,19 +1371,19 @@ CgVehicleEventSystem::ImpactShakeCamOnSpeed(CgVehicleEventSystem *this,float par
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehShakeImpactThreshold);
-  fVar6 = I_fclamp((pdVar1->current).value,0.0,1.0);
+  fVar5 = I_fclamp((pdVar1->current).value,0.0,1.0);
   pdVar1 = DCONST_DVARINT_bg_vehShakeImpactDur;
-  if ((fVar6 < 0.999) && (fVar6 < param_1)) {
-    fVar6 = param_1 * param_1;
+  if ((fVar5 < 0.999) && (fVar5 < normalSpeed)) {
+    fVar5 = normalSpeed * normalSpeed;
     if (DCONST_DVARINT_bg_vehShakeImpactDur == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehShakeImpactDur);
-    iVar5 = (int)((float)(pdVar1->current).integer * fVar6);
-    if ((0 < iVar5) && (0.001 < fVar6 * param_2)) {
-      CG_StartShakeCamera(this->m_localClientNum,fVar6 * param_2,iVar5,local_40,SHAKECAM_RAD);
+    duration = (int)((float)(pdVar1->current).integer * fVar5);
+    if ((0 < duration) && (0.001 < fVar5 * shakeScale)) {
+      CG_StartShakeCamera(this->m_localClientNum,fVar5 * shakeScale,duration,local_40,SHAKECAM_RAD);
     }
   }
   pvVar4 = local_40;
@@ -1417,7 +1419,7 @@ CgVehicleEventSystem::ImpactShakeCamOnSpeed(CgVehicleEventSystem *this,float par
 
 void __thiscall
 CgVehicleEventSystem::CarImpactPlayer
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,vec3_t *param_2)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,vec3_t *playerPos)
 
 {
   VehiclePhysicsVfxGroup *pVVar1;
@@ -1430,13 +1432,13 @@ CgVehicleEventSystem::CarImpactPlayer
   VehicleDef *pVVar8;
   SndAliasList *pSVar9;
   ParticleSystemDef *pPVar10;
-  ParticleSystemDef *pPVar11;
-  uint uVar12;
-  float fVar13;
+  ParticleSystemDef *pDef;
+  uint vehIndex;
+  float fVar11;
+  float fVar12;
+  undefined1 auVar13 [16];
   float fVar14;
-  undefined1 auVar15 [16];
-  float fVar16;
-  undefined1 auVar17 [64];
+  undefined1 auVar15 [64];
   undefined1 auStackY_e8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -1444,75 +1446,74 @@ CgVehicleEventSystem::CarImpactPlayer
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if ((*(char *)((longlong)&param_1->_padding_ + 4) != '\0') &&
-     (bVar6 = Physics_IsPredictiveWorld((Physics_WorldId)param_1->_padding_), bVar6)) {
+  if ((*(char *)((longlong)&vehObj->_padding_ + 4) != '\0') &&
+     (bVar6 = Physics_IsPredictiveWorld((Physics_WorldId)vehObj->_padding_), bVar6)) {
     CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
-    uVar7 = *(uint *)((longlong)&param_1->_padding_ + 4);
+    uVar7 = *(uint *)((longlong)&vehObj->_padding_ + 4);
     if ((uVar7 < 0x80) &&
        (pVVar8 = CgVehicleSystem::GetClientDef(uVar7), pVVar8 != (VehicleDef *)0x0)) {
-      fVar13 = *(float *)&param_1->_padding_ - param_2->v[0];
-      fVar14 = *(float *)((longlong)&param_1->_padding_ + 4) - param_2->v[1];
-      uVar7 = (param_1->m_sound).ImpactHard;
-      pPVar11 = (ParticleSystemDef *)0x0;
-      fVar4 = *(float *)&param_1->_padding_ - param_2->v[2];
-      auVar17 = ZEXT464(0x3f800000);
-      auVar15 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar13 * fVar13 + fVar4 * fVar4));
-      auVar3 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
-      auVar3 = vblendvps_avx(auVar15,auVar17._0_16_,auVar3);
-      fVar16 = 1.0 / auVar3._0_4_;
-      local_98.v[0] = fVar13 * fVar16;
-      local_98.v[2] = fVar4 * fVar16;
-      local_98.v[1] = fVar14 * fVar16;
+      fVar11 = *(float *)&vehObj->_padding_ - playerPos->v[0];
+      fVar12 = *(float *)((longlong)&vehObj->_padding_ + 4) - playerPos->v[1];
+      uVar7 = (vehObj->m_sound).ImpactHard;
+      pDef = (ParticleSystemDef *)0x0;
+      fVar4 = *(float *)&vehObj->_padding_ - playerPos->v[2];
+      auVar15 = ZEXT464(0x3f800000);
+      auVar13 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar11 * fVar11 + fVar4 * fVar4));
+      auVar3 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
+      auVar3 = vblendvps_avx(auVar13,auVar15._0_16_,auVar3);
+      fVar14 = 1.0 / auVar3._0_4_;
+      local_98.v[0] = fVar11 * fVar14;
+      local_98.v[2] = fVar4 * fVar14;
+      local_98.v[1] = fVar12 * fVar14;
       if ((uVar7 != 0) && (pSVar9 = SND_FindAliasFromId(uVar7), pSVar9 != (SndAliasList *)0x0)) {
-        uVar7 = (param_1->m_sound).ImpactHard;
-        uVar12 = *(int *)((longlong)&param_1->_padding_ + 4) - 1;
-        lVar5 = param_1->_padding_;
-        if ((int)uVar12 < 0) {
-          uVar12 = 0;
+        uVar7 = (vehObj->m_sound).ImpactHard;
+        vehIndex = *(int *)((longlong)&vehObj->_padding_ + 4) - 1;
+        lVar5 = vehObj->_padding_;
+        if ((int)vehIndex < 0) {
+          vehIndex = 0;
         }
-        pPVar10 = pPVar11;
+        pPVar10 = pDef;
         if (uVar7 != 0) {
           pPVar10 = (ParticleSystemDef *)SND_FindAliasFromId(uVar7);
         }
         PlaySoundSurfaceDeferred
-                  (this,(SndAliasList *)pPVar10,(int)lVar5,7,param_2,auVar17._0_4_,auVar17._0_4_,0,
-                   uVar12,9);
+                  (this,(SndAliasList *)pPVar10,(int)lVar5,7,playerPos,auVar15._0_4_,auVar15._0_4_,0
+                   ,vehIndex,9);
       }
       pVVar1 = &(pVVar8->vehiclePhysicsDef).vfxImpactHard;
       if ((pVVar1->surfaceEffects != (FootstepVFX *)0x0) ||
          ((pVVar8->vehiclePhysicsDef).vfxImpactLight.surfaceEffects != (FootstepVFX *)0x0)) {
-        uVar7 = FindAvailableVfxSlot(this,(param_1->m_vfx).Impact,4);
-        fVar13 = BgVehiclePhysics::GetPlaneSpeed((BgVehiclePhysics *)param_1);
-        pPVar10 = pPVar11;
+        uVar7 = FindAvailableVfxSlot(this,(vehObj->m_vfx).Impact,4);
+        fVar11 = BgVehiclePhysics::GetPlaneSpeed((BgVehiclePhysics *)vehObj);
+        pPVar10 = pDef;
         if ((pVVar8->vehiclePhysicsDef).vfxImpactHard.threshold <
-            fVar13 * 0.056818184 + (pVVar8->vehiclePhysicsDef).vfxImpactHard.threshold) {
+            fVar11 * 0.056818184 + (pVVar8->vehiclePhysicsDef).vfxImpactHard.threshold) {
           pPVar10 = (ParticleSystemDef *)pVVar1;
         }
         if ((((pPVar10 != (ParticleSystemDef *)0x0) &&
              (pFVar2 = (FootstepVFX *)pPVar10->name, pFVar2 != (FootstepVFX *)0x0)) &&
-            (pPVar11 = pFVar2->footstepVFX[7].particleSystemDef, pPVar11 == (ParticleSystemDef *)0x0
-            )) && (pPVar11 = pFVar2->footstepVFX[0x24].particleSystemDef,
-                  pPVar11 == (ParticleSystemDef *)0x0)) {
-          pPVar11 = (ParticleSystemDef *)0x0;
+            (pDef = pFVar2->footstepVFX[7].particleSystemDef, pDef == (ParticleSystemDef *)0x0)) &&
+           (pDef = pFVar2->footstepVFX[0x24].particleSystemDef, pDef == (ParticleSystemDef *)0x0)) {
+          pDef = (ParticleSystemDef *)0x0;
         }
         PlayFactorDependentVfx
-                  (this,pPVar11,param_2,&local_98,(param_1->m_vfx).Impact + uVar7,(vec3_t *)0x0);
+                  (this,pDef,playerPos,&local_98,(vehObj->m_vfx).Impact + uVar7,(vec3_t *)0x0);
       }
-      fVar13 = BgVehiclePhysics::GetNormalSpeedPlane((BgVehiclePhysics *)param_1);
-      fVar14 = I_fclamp(fVar13 * 1.5,0.0,auVar17._0_4_);
-      ImpactShakeCamOnSpeed(this,fVar14,0.15);
-      fVar13 = fVar13 * 6000.0;
+      fVar11 = BgVehiclePhysics::GetNormalSpeedPlane((BgVehiclePhysics *)vehObj);
+      fVar12 = I_fclamp(fVar11 * 1.5,0.0,auVar15._0_4_);
+      ImpactShakeCamOnSpeed(this,fVar12,0.15);
+      fVar11 = fVar11 * 6000.0;
       local_88.v[0] =
-           *(float *)((longlong)&param_1->_padding_ + 4) * 100.0 +
-           *(float *)((longlong)&param_1->_padding_ + 4);
-      local_78.v[1] = fVar13 * local_98.v[1];
-      local_88.v[1] = *(float *)&param_1->_padding_ * 100.0 + *(float *)&param_1->_padding_;
+           *(float *)((longlong)&vehObj->_padding_ + 4) * 100.0 +
+           *(float *)((longlong)&vehObj->_padding_ + 4);
+      local_78.v[1] = fVar11 * local_98.v[1];
+      local_88.v[1] = *(float *)&vehObj->_padding_ * 100.0 + *(float *)&vehObj->_padding_;
       local_88.v[2] =
-           *(float *)((longlong)&param_1->_padding_ + 4) * 100.0 +
-           *(float *)((longlong)&param_1->_padding_ + 4);
-      local_78.v[0] = fVar13 * local_98.v[0];
-      local_78.v[2] = fVar13 * local_98.v[2];
-      BgVehiclePhysics::ApplyAngularImpulse((BgVehiclePhysics *)param_1,&local_78,&local_88);
+           *(float *)((longlong)&vehObj->_padding_ + 4) * 100.0 +
+           *(float *)((longlong)&vehObj->_padding_ + 4);
+      local_78.v[0] = fVar11 * local_98.v[0];
+      local_78.v[2] = fVar11 * local_98.v[2];
+      BgVehiclePhysics::ApplyAngularImpulse((BgVehiclePhysics *)vehObj,&local_78,&local_88);
     }
   }
   return;
@@ -1554,38 +1555,38 @@ CgVehicleEventSystem::CarImpactPlayer
 
 void __thiscall
 CgVehicleEventSystem::CarLanded
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,float param_2)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,float timeWasInAir)
 
 {
-  VehiclePhysicsSoundGroup *pVVar1;
-  uint uVar2;
-  code *pcVar3;
-  dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  cg_t *pcVar7;
-  VehicleDef *pVVar8;
-  Wheel *pWVar9;
+  VehiclePhysicsSoundGroup *sndHard;
+  uint hash;
+  code *pcVar1;
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  cg_t *pcVar5;
+  VehicleDef *pVVar6;
+  Wheel *pWVar7;
+  SndAliasList *sndHardAlias;
+  longlong lVar8;
+  uint uVar9;
   SndAliasList *pSVar10;
-  longlong lVar11;
-  uint uVar12;
-  SndAliasList *pSVar13;
-  vec3_t *pvVar14;
-  float fVar15;
-  float fVar16;
+  vec3_t *pvVar11;
+  float fVar12;
+  float radius;
   vec3_t local_60 [6];
   
-  bVar6 = Physics_IsPredictiveWorld((Physics_WorldId)param_1->_padding_);
-  pdVar4 = DCONST_DVARFLT_bg_vehShakeMinTimeAir;
-  if ((bVar6) && (*(char *)((longlong)&param_1->_padding_ + 4) != '\0')) {
+  bVar4 = Physics_IsPredictiveWorld((Physics_WorldId)vehObj->_padding_);
+  pdVar2 = DCONST_DVARFLT_bg_vehShakeMinTimeAir;
+  if ((bVar4) && (*(char *)((longlong)&vehObj->_padding_ + 4) != '\0')) {
     if (DCONST_DVARFLT_bg_vehShakeMinTimeAir == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehShakeMinTimeAir);
-    pdVar5 = DCONST_DVARFLT_bg_vehShakeMinTimeAir;
-    if ((pdVar4->current).value <= param_2) {
+    pdVar3 = DCONST_DVARFLT_bg_vehShakeMinTimeAir;
+    if ((pdVar2->current).value <= timeWasInAir) {
       if (DCONST_DVARFLT_bg_vehShakeMinTimeAir == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1593,26 +1594,26 @@ CgVehicleEventSystem::CarLanded
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehShakeMinTimeAir);
-      fVar15 = param_2;
-      if (0.0 < (pdVar5->current).value) {
-        fVar15 = param_2 / (pdVar5->current).value;
+      fVar12 = timeWasInAir;
+      if (0.0 < (pdVar3->current).value) {
+        fVar12 = timeWasInAir / (pdVar3->current).value;
       }
-      fVar15 = I_fclamp(fVar15,0.0,1.0);
-      pcVar7 = CG_GetLocalClientGlobals(this->m_localClientNum);
-      RefdefView_GetOrg(&(pcVar7->refdef).view,local_60);
-      pdVar4 = DCONST_DVARFLT_bg_vehLandedShake;
+      fVar12 = I_fclamp(fVar12,0.0,1.0);
+      pcVar5 = CG_GetLocalClientGlobals(this->m_localClientNum);
+      RefdefView_GetOrg(&(pcVar5->refdef).view,local_60);
+      pdVar2 = DCONST_DVARFLT_bg_vehLandedShake;
       if (DCONST_DVARFLT_bg_vehLandedShake == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
                           );
       }
-      fVar16 = SHAKECAM_RAD;
+      radius = SHAKECAM_RAD;
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehLandedShake);
-      CG_StartShakeCamera(this->m_localClientNum,fVar15 * (pdVar4->current).value,800,local_60,
-                          fVar16);
-      pdVar4 = DCONST_DVARFLT_bg_vehLandedRumble;
-      pcVar3 = *(code **)(this->_padding_ + 8);
+      CG_StartShakeCamera(this->m_localClientNum,fVar12 * (pdVar2->current).value,800,local_60,
+                          radius);
+      pdVar2 = DCONST_DVARFLT_bg_vehLandedRumble;
+      pcVar1 = *(code **)(this->_padding_ + 8);
       if (DCONST_DVARFLT_bg_vehLandedRumble == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1620,41 +1621,42 @@ CgVehicleEventSystem::CarLanded
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehLandedRumble);
-      (*pcVar3)(this,fVar15 * (pdVar4->current).value);
-      fVar15 = 0.2;
-      if ((0.2 < param_2) && (uVar12 = *(uint *)((longlong)&param_1->_padding_ + 4), uVar12 < 0x80))
-      {
+      (*pcVar1)(this,fVar12 * (pdVar2->current).value);
+      fVar12 = 0.2;
+      if ((0.2 < timeWasInAir) &&
+         (uVar9 = *(uint *)((longlong)&vehObj->_padding_ + 4), uVar9 < 0x80)) {
         CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
-        pVVar8 = CgVehicleSystem::GetClientDef(uVar12);
-        if ((pVVar8 != (VehicleDef *)0x0) &&
-           (pSVar10 = (SndAliasList *)0x0, pSVar13 = pSVar10, param_1->m_wheelCount != 0)) {
+        pVVar6 = CgVehicleSystem::GetClientDef(uVar9);
+        if ((pVVar6 != (VehicleDef *)0x0) &&
+           (sndHardAlias = (SndAliasList *)0x0, pSVar10 = sndHardAlias, vehObj->m_wheelCount != 0))
+        {
           do {
-            uVar12 = (uint)pSVar13;
-            pWVar9 = BgVehiclePhysicsGround::GetWheel(param_1,uVar12);
-            if (pWVar9->m_contactBodyId != 0xffffff) {
-              pWVar9 = BgVehiclePhysicsGround::GetWheel(param_1,uVar12);
-              uVar12 = pWVar9->m_surfFlags >> 0x13 & 0x3f;
-              if (uVar12 != 0) {
-                uVar2 = (param_1->m_sound).Suspension;
-                if (uVar2 != 0) {
-                  pSVar10 = SND_FindAliasFromId(uVar2);
+            uVar9 = (uint)pSVar10;
+            pWVar7 = BgVehiclePhysicsGround::GetWheel(vehObj,uVar9);
+            if (pWVar7->m_contactBodyId != 0xffffff) {
+              pWVar7 = BgVehiclePhysicsGround::GetWheel(vehObj,uVar9);
+              uVar9 = pWVar7->m_surfFlags >> 0x13 & 0x3f;
+              if (uVar9 != 0) {
+                hash = (vehObj->m_sound).Suspension;
+                if (hash != 0) {
+                  sndHardAlias = SND_FindAliasFromId(hash);
                 }
-                pVVar1 = &(pVVar8->vehiclePhysicsDef).sndSuspension;
+                sndHard = &(pVVar6->vehiclePhysicsDef).sndSuspension;
                 PlaySpeedDependentSurfaceSound
-                          (this,param_1,pVVar1,pVVar1,pSVar10,pSVar10,
-                           (vec3_t *)((longlong)&param_1->_padding_ + 4),uVar12,
-                           (param_2 - fVar15) * 1.25,3);
+                          (this,vehObj,sndHard,sndHard,sndHardAlias,sndHardAlias,
+                           (vec3_t *)((longlong)&vehObj->_padding_ + 4),uVar9,
+                           (timeWasInAir - fVar12) * 1.25,3);
               }
               break;
             }
-            pSVar13 = (SndAliasList *)(ulonglong)(uVar12 + 1);
-          } while (uVar12 + 1 < param_1->m_wheelCount);
+            pSVar10 = (SndAliasList *)(ulonglong)(uVar9 + 1);
+          } while (uVar9 + 1 < vehObj->m_wheelCount);
         }
       }
-      pvVar14 = local_60;
-      for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-        *(undefined1 *)pvVar14 = 0;
-        pvVar14 = (vec3_t *)((longlong)pvVar14 + 1);
+      pvVar11 = local_60;
+      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+        *(undefined1 *)pvVar11 = 0;
+        pvVar11 = (vec3_t *)((longlong)pvVar11 + 1);
       }
     }
   }
@@ -1700,7 +1702,7 @@ CgVehicleEventSystem::CarLanded
 
 void __thiscall
 CgVehicleEventSystem::Horn
-          (CgVehicleEventSystem *this,BgVehiclePhysics *param_1,uint param_2,bool param_3)
+          (CgVehicleEventSystem *this,BgVehiclePhysics *vehObj,uint sndHash,bool checkForTime)
 
 {
   int iVar1;
@@ -1711,12 +1713,12 @@ CgVehicleEventSystem::Horn
   bool bVar6;
   char cVar7;
   uint uVar8;
-  SndAliasList *pSVar9;
-  cg_t *pcVar10;
-  ulonglong uVar11;
-  CgVehicleSystem *pCVar12;
-  vec4_t *pvVar13;
-  uint uVar14;
+  SndAliasList *snd;
+  cg_t *pcVar9;
+  ulonglong uVar10;
+  CgVehicleSystem *pCVar11;
+  vec4_t *quat;
+  uint vehIndex;
   undefined1 auStackY_e8 [32];
   undefined4 local_a4;
   float local_a0;
@@ -1738,59 +1740,59 @@ CgVehicleEventSystem::Horn
   if ((pdVar5->current).enabled == false) {
     return;
   }
-  bVar6 = Physics_IsPredictiveWorld(param_1->m_worldId);
+  bVar6 = Physics_IsPredictiveWorld(vehObj->m_worldId);
   if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x2c1,ASSERT_TYPE_ASSERT,"(vehObj.IsClient())","%s");
   }
-  cVar7 = (**(code **)(param_1->_padding_ + 0x48))(param_1,0x13);
+  cVar7 = (**(code **)(vehObj->_padding_ + 0x48))(vehObj,0x13);
   if (cVar7 == '\0') {
     return;
   }
-  uVar14 = param_1->m_vehicleId - 1;
-  if ((int)uVar14 < 0) {
-    uVar14 = 0;
+  vehIndex = vehObj->m_vehicleId - 1;
+  if ((int)vehIndex < 0) {
+    vehIndex = 0;
   }
-  if (0x7f < (int)uVar14) {
+  if (0x7f < (int)vehIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x2c7,ASSERT_TYPE_ASSERT,"(vehicleIndex < (1 << 7))","%s");
   }
-  if ((param_2 == 0) || (pSVar9 = SND_FindAliasFromId(param_2), pSVar9 == (SndAliasList *)0x0)) {
-    uVar8 = (**(code **)(param_1->_padding_ + 0xf0))(param_1);
+  if ((sndHash == 0) || (snd = SND_FindAliasFromId(sndHash), snd == (SndAliasList *)0x0)) {
+    uVar8 = (**(code **)(vehObj->_padding_ + 0xf0))(vehObj);
     if (uVar8 == 0) {
-      pSVar9 = (SndAliasList *)0x0;
+      snd = (SndAliasList *)0x0;
     }
     else {
-      pSVar9 = SND_FindAliasFromId(uVar8);
+      snd = SND_FindAliasFromId(uVar8);
     }
   }
-  pcVar10 = CG_GetLocalClientGlobals(this->m_localClientNum);
+  pcVar9 = CG_GetLocalClientGlobals(this->m_localClientNum);
   pdVar5 = DCONST_DVARINT_bg_vehEvHornShortTime;
-  iVar1 = pcVar10->time;
-  iVar2 = *(int *)((longlong)&this->_padding_ + (longlong)(int)uVar14 * 4 + 4);
+  iVar1 = pcVar9->time;
+  iVar2 = *(int *)((longlong)&this->_padding_ + (longlong)(int)vehIndex * 4 + 4);
   if (DCONST_DVARINT_bg_vehEvHornShortTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehEvHornShortTime);
-  if ((param_3) && (iVar1 - iVar2 < (pdVar5->current).integer)) {
+  if ((checkForTime) && (iVar1 - iVar2 < (pdVar5->current).integer)) {
     return;
   }
-  if (pSVar9 == (SndAliasList *)0x0) {
+  if (snd == (SndAliasList *)0x0) {
     return;
   }
   bVar6 = Dvar_GetBool_Internal_DebugName
                     (DVARBOOL_bg_vehicleStopHornBeforePlay,"bg_vehicleStopHornBeforePlay");
   if (bVar6) {
-    uVar8 = param_1->m_vehicleId - 1;
-    uVar11 = (ulonglong)uVar8;
+    uVar8 = vehObj->m_vehicleId - 1;
+    uVar10 = (ulonglong)uVar8;
     if ((int)uVar8 < 0) {
-      uVar11 = 0;
+      uVar10 = 0;
     }
-    uVar8 = this->m_vehiclePlaybackIds[uVar11].ids[8];
+    uVar8 = this->m_vehiclePlaybackIds[uVar10].ids[8];
     bVar6 = SND_IsPlaybackIdPlaying(uVar8);
     if (bVar6) {
       StopSoundDeferred(this,uVar8);
@@ -1806,32 +1808,32 @@ CgVehicleEventSystem::Horn
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_vehicle_horn_heli_tag);
   if (((pdVar5->current).enabled != false) &&
-     (param_1->m_vehicleAnimProfile == VEH_ANIMPROFILE_LBRAVO)) {
-    pCVar12 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
+     (vehObj->m_vehicleAnimProfile == VEH_ANIMPROFILE_LBRAVO)) {
+    pCVar11 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
     local_a4 = 0xfe;
-    pvVar13 = (vec4_t *)
-              (**(code **)(pCVar12->_padding_ + 200))
-                        (pCVar12,param_1->m_entityNumber,scr_const.tag_light_1,&local_a4);
-    if (pvVar13 != (vec4_t *)0x0) {
-      QuatToAxis(pvVar13,&local_68);
-      local_90.v[0] = (float)local_68._0_4_ * 5.0 + pvVar13[1].v[0];
-      local_90.v[1] = (float)local_68._4_4_ * 5.0 + *(float *)((longlong)pvVar13 + 0x14);
-      local_90.v[2] = (float)local_68._8_4_ * 5.0 + *(float *)((longlong)pvVar13 + 0x18);
-      AxisTransformVec3((tmat33_t<vec3_t> *)&param_1->m_transform,&local_90,(vec3_t *)&local_a0);
+    quat = (vec4_t *)
+           (**(code **)(pCVar11->_padding_ + 200))
+                     (pCVar11,vehObj->m_entityNumber,scr_const.tag_light_1,&local_a4);
+    if (quat != (vec4_t *)0x0) {
+      QuatToAxis(quat,&local_68);
+      local_90.v[0] = (float)local_68._0_4_ * 5.0 + quat[1].v[0];
+      local_90.v[1] = (float)local_68._4_4_ * 5.0 + *(float *)((longlong)quat + 0x14);
+      local_90.v[2] = (float)local_68._8_4_ * 5.0 + *(float *)((longlong)quat + 0x18);
+      AxisTransformVec3((tmat33_t<vec3_t> *)&vehObj->m_transform,&local_90,(vec3_t *)&local_a0);
       goto LAB_1403f90a5;
     }
   }
-  GetVehicleAndTurretExtBounds(this->m_localClientNum,param_1,&local_80);
+  GetVehicleAndTurretExtBounds(this->m_localClientNum,vehObj,&local_80);
   fVar4 = (local_80.maxs.v[2] + local_80.mins.v[2]) * 0.5;
   auVar3 = vmaxss_avx(ZEXT416((uint)(fVar4 - local_80.mins.v[2])),
                       ZEXT416((uint)(local_80.maxs.v[2] - fVar4)));
   fVar4 = auVar3._0_4_ * 2.0 + 5.0;
-  local_98 = fVar4 * *(float *)((longlong)&param_1->m_transform + 0x20);
-  fStack_9c = fVar4 * *(float *)((longlong)&param_1->m_transform + 0x1c);
-  local_a0 = fVar4 * *(float *)((longlong)&param_1->m_transform + 0x18);
+  local_98 = fVar4 * *(float *)((longlong)&vehObj->m_transform + 0x20);
+  fStack_9c = fVar4 * *(float *)((longlong)&vehObj->m_transform + 0x1c);
+  local_a0 = fVar4 * *(float *)((longlong)&vehObj->m_transform + 0x18);
 LAB_1403f90a5:
-  PlaySoundDeferred(this,pSVar9,param_1->m_entityNumber,uVar14,8,(vec3_t *)&local_a0);
-  *(int *)((longlong)&this->_padding_ + (longlong)(int)uVar14 * 4 + 4) = iVar1;
+  PlaySoundDeferred(this,snd,vehObj->m_entityNumber,vehIndex,8,(vec3_t *)&local_a0);
+  *(int *)((longlong)&this->_padding_ + (longlong)(int)vehIndex * 4 + 4) = iVar1;
   return;
 }
 
@@ -1848,14 +1850,14 @@ LAB_1403f90a5:
 
 void __thiscall
 CgVehicleEventSystem::GetHornSoundOffset
-          (CgVehicleEventSystem *this,BgVehiclePhysics *param_1,vec3_t *param_2)
+          (CgVehicleEventSystem *this,BgVehiclePhysics *vehObj,vec3_t *outOffset)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
   dvar_t *pdVar3;
   CgVehicleSystem *pCVar4;
-  vec4_t *pvVar5;
+  vec4_t *quat;
   undefined1 auStackY_b8 [32];
   undefined4 local_78 [2];
   vec3_t local_70;
@@ -1872,29 +1874,29 @@ CgVehicleEventSystem::GetHornSoundOffset
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_vehicle_horn_heli_tag);
   if (((pdVar3->current).enabled != false) &&
-     (param_1->m_vehicleAnimProfile == VEH_ANIMPROFILE_LBRAVO)) {
+     (vehObj->m_vehicleAnimProfile == VEH_ANIMPROFILE_LBRAVO)) {
     pCVar4 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
     local_78[0] = 0xfe;
-    pvVar5 = (vec4_t *)
-             (**(code **)(pCVar4->_padding_ + 200))
-                       (pCVar4,param_1->m_entityNumber,scr_const.tag_light_1,local_78);
-    if (pvVar5 != (vec4_t *)0x0) {
-      QuatToAxis(pvVar5,&local_48);
-      local_70.v[0] = (float)local_48._0_4_ * 5.0 + pvVar5[1].v[0];
-      local_70.v[1] = (float)local_48._4_4_ * 5.0 + *(float *)((longlong)pvVar5 + 0x14);
-      local_70.v[2] = (float)local_48._8_4_ * 5.0 + *(float *)((longlong)pvVar5 + 0x18);
-      AxisTransformVec3((tmat33_t<vec3_t> *)&param_1->m_transform,&local_70,param_2);
+    quat = (vec4_t *)
+           (**(code **)(pCVar4->_padding_ + 200))
+                     (pCVar4,vehObj->m_entityNumber,scr_const.tag_light_1,local_78);
+    if (quat != (vec4_t *)0x0) {
+      QuatToAxis(quat,&local_48);
+      local_70.v[0] = (float)local_48._0_4_ * 5.0 + quat[1].v[0];
+      local_70.v[1] = (float)local_48._4_4_ * 5.0 + *(float *)((longlong)quat + 0x14);
+      local_70.v[2] = (float)local_48._8_4_ * 5.0 + *(float *)((longlong)quat + 0x18);
+      AxisTransformVec3((tmat33_t<vec3_t> *)&vehObj->m_transform,&local_70,outOffset);
       return;
     }
   }
-  GetVehicleAndTurretExtBounds(this->m_localClientNum,param_1,&local_60);
+  GetVehicleAndTurretExtBounds(this->m_localClientNum,vehObj,&local_60);
   fVar2 = (local_60.maxs.v[2] + local_60.mins.v[2]) * 0.5;
   auVar1 = vmaxss_avx(ZEXT416((uint)(fVar2 - local_60.mins.v[2])),
                       ZEXT416((uint)(local_60.maxs.v[2] - fVar2)));
   fVar2 = auVar1._0_4_ * 2.0 + 5.0;
-  param_2->v[0] = fVar2 * *(float *)((longlong)&param_1->m_transform + 0x18);
-  param_2->v[1] = fVar2 * *(float *)((longlong)&param_1->m_transform + 0x1c);
-  param_2->v[2] = fVar2 * *(float *)((longlong)&param_1->m_transform + 0x20);
+  outOffset->v[0] = fVar2 * *(float *)((longlong)&vehObj->m_transform + 0x18);
+  outOffset->v[1] = fVar2 * *(float *)((longlong)&vehObj->m_transform + 0x1c);
+  outOffset->v[2] = fVar2 * *(float *)((longlong)&vehObj->m_transform + 0x20);
   return;
 }
 
@@ -1929,7 +1931,7 @@ CgVehicleEventSystem::GetHornSoundOffset
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgVehicleEventSystem::TankFire(CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1)
+CgVehicleEventSystem::TankFire(CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj)
 
 {
   bool bVar1;
@@ -1938,8 +1940,8 @@ CgVehicleEventSystem::TankFire(CgVehicleEventSystem *this,BgVehiclePhysicsGround
   vec3_t *pvVar4;
   vec3_t local_20 [2];
   
-  bVar1 = Physics_IsPredictiveWorld((Physics_WorldId)param_1->_padding_);
-  if ((bVar1) && (*(char *)((longlong)&param_1->_padding_ + 4) != '\0')) {
+  bVar1 = Physics_IsPredictiveWorld((Physics_WorldId)vehObj->_padding_);
+  if ((bVar1) && (*(char *)((longlong)&vehObj->_padding_ + 4) != '\0')) {
     pcVar2 = CG_GetLocalClientGlobals(this->m_localClientNum);
     RefdefView_GetOrg(&(pcVar2->refdef).view,local_20);
     CG_StartShakeCamera(this->m_localClientNum,0.15,800,local_20,SHAKECAM_RAD);
@@ -1974,21 +1976,21 @@ CgVehicleEventSystem::TankFire(CgVehicleEventSystem *this,BgVehiclePhysicsGround
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __thiscall
-CgVehicleEventSystem::CarDriving(CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1)
+CgVehicleEventSystem::CarDriving(CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj)
 
 {
-  uint uVar1;
-  bool bVar2;
-  VehicleDef *pVVar3;
+  uint vehDefIndex;
+  bool bVar1;
+  VehicleDef *vehDef;
   
-  bVar2 = Physics_IsPredictiveWorld((Physics_WorldId)param_1->_padding_);
-  if (bVar2) {
+  bVar1 = Physics_IsPredictiveWorld((Physics_WorldId)vehObj->_padding_);
+  if (bVar1) {
     CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
-    uVar1 = *(uint *)((longlong)&param_1->_padding_ + 4);
-    if ((uVar1 < 0x80) &&
-       (pVVar3 = CgVehicleSystem::GetClientDef(uVar1), pVVar3 != (VehicleDef *)0x0)) {
-      CarDriving_Sounds(this,param_1,pVVar3);
-      CarDriving_Vfx(this,param_1,pVVar3);
+    vehDefIndex = *(uint *)((longlong)&vehObj->_padding_ + 4);
+    if ((vehDefIndex < 0x80) &&
+       (vehDef = CgVehicleSystem::GetClientDef(vehDefIndex), vehDef != (VehicleDef *)0x0)) {
+      CarDriving_Sounds(this,vehObj,vehDef);
+      CarDriving_Vfx(this,vehObj,vehDef);
     }
     return;
   }
@@ -2007,45 +2009,46 @@ CgVehicleEventSystem::CarDriving(CgVehicleEventSystem *this,BgVehiclePhysicsGrou
 
 bool __thiscall
 CgVehicleEventSystem::GetWheelContactPointKeyframed
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,uint param_2,
-          CEntVehicleInfo *param_3,vec3_t *param_4)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,uint windex,
+          CEntVehicleInfo *vinfo,vec3_t *outPointWs)
 
 {
   float fVar1;
   bool bVar2;
   int iVar3;
-  uint uVar4;
-  float fVar5;
+  uint bodyId;
+  float fVar4;
   undefined1 auStackY_c8 [32];
   tmat43_t<vec3_t> local_98;
   vec4_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (0xb < param_2) {
+  if (0xb < windex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x336,ASSERT_TYPE_ASSERT,"(windex < 12)","%s");
   }
-  fVar5 = (float)*(ushort *)(param_3->rotorBladeBoneIndex + (ulonglong)param_2 * 2 + -0x50) *
+  fVar4 = (float)*(ushort *)(vinfo->rotorBladeBoneIndex + (ulonglong)windex * 2 + -0x50) *
           1.5259022e-05;
-  if (fVar5 < 0.999) {
-    if ((param_3->rotorBladeBoneIndex[(ulonglong)param_2 - 0x38] < 0xfe) &&
+  if (fVar4 < 0.999) {
+    if ((vinfo->rotorBladeBoneIndex[(ulonglong)windex - 0x38] < 0xfe) &&
        (iVar3 = CG_Vehicle_GetWorldBoneMatrix
-                          (this->m_localClientNum,(int)param_1->_padding_,
-                           (uint)param_3->rotorBladeBoneIndex[(ulonglong)param_2 - 0x38],&local_98),
+                          (this->m_localClientNum,(int)vehObj->_padding_,
+                           (uint)vinfo->rotorBladeBoneIndex[(ulonglong)windex - 0x38],&local_98),
        iVar3 != 0)) {
-      fVar1 = (param_3->field7_0x10).time * 0.5;
-      fVar5 = -((param_3->field7_0x10).time * fVar5);
-      param_4->v[0] = fVar1 * 0.0 + (float)local_98._36_4_ + fVar5 * 0.0;
-      param_4->v[1] = fVar1 * 0.0 + (float)local_98._40_4_ + fVar5 * 0.0;
-      param_4->v[2] = fVar1 * 1.0 + (float)local_98._44_4_ + fVar5 * 1.0;
+      fVar1 = (vinfo->field7_0x10).time * 0.5;
+      fVar4 = -((vinfo->field7_0x10).time * fVar4);
+      outPointWs->v[0] = fVar1 * 0.0 + (float)local_98._36_4_ + fVar4 * 0.0;
+      outPointWs->v[1] = fVar1 * 0.0 + (float)local_98._40_4_ + fVar4 * 0.0;
+      outPointWs->v[2] = fVar1 * 1.0 + (float)local_98._44_4_ + fVar4 * 1.0;
     }
     else {
-      bVar2 = BgVehiclePhysics::IsPhysicsBodyIdValid((BgVehiclePhysics *)param_1);
+      bVar2 = BgVehiclePhysics::IsPhysicsBodyIdValid((BgVehiclePhysics *)vehObj);
       if (bVar2) {
-        uVar4 = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)param_1);
-        Physics_GetRigidBodyTransform((Physics_WorldId)param_1->_padding_,uVar4,param_4,&local_68);
+        bodyId = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)vehObj);
+        Physics_GetRigidBodyTransform
+                  ((Physics_WorldId)vehObj->_padding_,bodyId,outPointWs,&local_68);
       }
     }
     return true;
@@ -2083,8 +2086,7 @@ CgVehicleEventSystem::GetWheelContactPointKeyframed
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
 void __thiscall
-CgVehicleEventSystem::CarDrivingKeyframed
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1)
+CgVehicleEventSystem::CarDrivingKeyframed(CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj)
 
 {
   byte bVar1;
@@ -2095,24 +2097,24 @@ CgVehicleEventSystem::CarDrivingKeyframed
   int iVar6;
   CgVehicleSystem *this_00;
   VehicleDef *pVVar7;
-  ParticleManager *pPVar8;
-  centity_t *pcVar9;
-  Wheel *pWVar10;
+  ParticleManager *pmgr;
+  centity_t *cent;
+  Wheel *pWVar8;
+  ParticleSystemDef *pPVar9;
+  VehicleClient *pVVar10;
   ParticleSystemDef *pPVar11;
-  VehicleClient *pVVar12;
+  ParticleSystemDef *sndHardAlias;
+  longlong lVar12;
   ParticleSystemDef *pPVar13;
-  ParticleSystemDef *pPVar14;
+  uint uVar14;
   longlong lVar15;
-  ParticleSystemDef *pPVar16;
-  uint uVar17;
-  longlong lVar18;
+  float fVar16;
+  float fVar17;
+  float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
   undefined1 auStackY_1c8 [32];
   char local_168;
   byte local_167;
@@ -2129,200 +2131,199 @@ CgVehicleEventSystem::CarDrivingKeyframed
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  bVar4 = BgVehiclePhysics::IsKeyframed((BgVehiclePhysics *)param_1);
-  if ((bVar4) && (*(char *)((longlong)&param_1->_padding_ + 4) == '\0')) {
-    bVar4 = BgVehiclePhysics::IsPhysicsBodyIdValid((BgVehiclePhysics *)param_1);
+  bVar4 = BgVehiclePhysics::IsKeyframed((BgVehiclePhysics *)vehObj);
+  if ((bVar4) && (*(char *)((longlong)&vehObj->_padding_ + 4) == '\0')) {
+    bVar4 = BgVehiclePhysics::IsPhysicsBodyIdValid((BgVehiclePhysics *)vehObj);
     if (bVar4) {
-      uVar5 = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)param_1);
-      Physics_GetRigidBodyTransform((Physics_WorldId)param_1->_padding_,uVar5,&local_140,&local_100)
-      ;
+      uVar5 = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)vehObj);
+      Physics_GetRigidBodyTransform((Physics_WorldId)vehObj->_padding_,uVar5,&local_140,&local_100);
     }
     bVar4 = IsFarFromPlayer(this,&local_140);
     if (bVar4) {
-      StopAllVfxOnVehicle(this,param_1);
+      StopAllVfxOnVehicle(this,vehObj);
     }
     else {
-      uVar5 = *(uint *)((longlong)&param_1->_padding_ + 4);
+      uVar5 = *(uint *)((longlong)&vehObj->_padding_ + 4);
       if (uVar5 < 0x80) {
         this_00 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
         local_150 = this_00;
         pVVar7 = CgVehicleSystem::GetClientDef(uVar5);
         if (pVVar7 != (VehicleDef *)0x0) {
           local_160 = pVVar7;
-          pPVar8 = ParticleManager::GetParticleManager(this->m_localClientNum);
-          local_148 = pPVar8;
-          pcVar9 = CG_GetEntity(this->m_localClientNum,(int)param_1->_padding_);
-          fVar24 = *(float *)&param_1->_padding_;
-          fVar25 = *(float *)((longlong)&param_1->_padding_ + 4);
-          local_140.v[2] = (float)*(undefined4 *)&param_1->_padding_;
-          fVar20 = 0.056818184;
-          fVar21 = SQRT(fVar24 * fVar24 + fVar25 * fVar25) * 0.056818184;
-          local_140.v[0] = fVar24;
-          local_140.v[1] = fVar25;
-          fVar19 = Dvar_GetFloat_Internal_DebugName
+          pmgr = ParticleManager::GetParticleManager(this->m_localClientNum);
+          local_148 = pmgr;
+          cent = CG_GetEntity(this->m_localClientNum,(int)vehObj->_padding_);
+          fVar21 = *(float *)&vehObj->_padding_;
+          fVar22 = *(float *)((longlong)&vehObj->_padding_ + 4);
+          local_140.v[2] = (float)*(undefined4 *)&vehObj->_padding_;
+          fVar17 = 0.056818184;
+          fVar18 = SQRT(fVar21 * fVar21 + fVar22 * fVar22) * 0.056818184;
+          local_140.v[0] = fVar21;
+          local_140.v[1] = fVar22;
+          fVar16 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_bg_vehFxKFThresholdDriving,"bg_vehFxKFThresholdDriving"
                              );
-          if (fVar19 <= fVar21) {
-            fVar21 = fVar21 + (pVVar7->vehiclePhysicsDef).vfxDrivingFast.threshold;
+          if (fVar16 <= fVar18) {
+            fVar18 = fVar18 + (pVVar7->vehiclePhysicsDef).vfxDrivingFast.threshold;
           }
-          pPVar14 = (ParticleSystemDef *)0x0;
-          fVar22 = 1.5259022e-05;
-          fVar23 = 0.999;
+          sndHardAlias = (ParticleSystemDef *)0x0;
+          fVar19 = 1.5259022e-05;
+          fVar20 = 0.999;
           uVar5 = 0;
-          pPVar16 = pPVar14;
-          if (param_1->m_wheelCount != 0) {
+          pPVar13 = sndHardAlias;
+          if (vehObj->m_wheelCount != 0) {
             do {
-              if (((*(char *)((longlong)&(pcVar9->pose).field20_0xa0 + 0x40) == '\0') ||
-                  (fVar23 <= (float)*(ushort *)
-                                     ((longlong)(&(pcVar9->prevState).eFlags + -0x1a) +
-                                     (longlong)pPVar16 * 2) * fVar22)) || (fVar21 < fVar19)) {
-                StopVfx(this,pPVar8,(param_1->m_vfx).Driving + (longlong)pPVar16);
+              if (((*(char *)((longlong)&(cent->pose).field20_0xa0 + 0x40) == '\0') ||
+                  (fVar20 <= (float)*(ushort *)
+                                     ((longlong)(&(cent->prevState).eFlags + -0x1a) +
+                                     (longlong)pPVar13 * 2) * fVar19)) || (fVar18 < fVar16)) {
+                StopVfx(this,pmgr,(vehObj->m_vfx).Driving + (longlong)pPVar13);
               }
-              uVar5 = param_1->m_wheelCount;
-              uVar17 = (int)pPVar16 + 1;
-              pPVar16 = (ParticleSystemDef *)(ulonglong)uVar17;
-            } while (uVar17 < uVar5);
+              uVar5 = vehObj->m_wheelCount;
+              uVar14 = (int)pPVar13 + 1;
+              pPVar13 = (ParticleSystemDef *)(ulonglong)uVar14;
+            } while (uVar14 < uVar5);
           }
-          if (*(char *)((longlong)&(pcVar9->pose).field20_0xa0 + 0x40) != '\0') {
+          if (*(char *)((longlong)&(cent->pose).field20_0xa0 + 0x40) != '\0') {
             local_164 = 0;
-            pPVar16 = pPVar14;
-            pPVar13 = pPVar14;
+            pPVar13 = sndHardAlias;
+            pPVar11 = sndHardAlias;
             if (uVar5 != 0) {
               do {
-                if (maxWheelsInKeyframedVehicles <= (uint)pPVar16) break;
-                uVar5 = (uint)pPVar13;
+                if (maxWheelsInKeyframedVehicles <= (uint)pPVar13) break;
+                uVar5 = (uint)pPVar11;
                 if (0xb < uVar5) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp"
                                      ,0x336,ASSERT_TYPE_ASSERT,"(windex < 12)","%s");
                 }
-                fVar20 = (float)*(ushort *)
-                                 ((longlong)(&(pcVar9->prevState).eFlags + -0x1a) +
-                                 (longlong)pPVar13 * 2) * fVar22;
-                if (fVar23 <= fVar20) {
-                  StopVfx(this,local_148,(param_1->m_vfx).Driving + (longlong)pPVar13);
+                fVar17 = (float)*(ushort *)
+                                 ((longlong)(&(cent->prevState).eFlags + -0x1a) +
+                                 (longlong)pPVar11 * 2) * fVar19;
+                if (fVar20 <= fVar17) {
+                  StopVfx(this,local_148,(vehObj->m_vfx).Driving + (longlong)pPVar11);
                 }
                 else {
-                  bVar1 = ((undefined1 *)((longlong)&(pcVar9->pose).field20_0xa0 + 0x30))
-                          [(longlong)pPVar13];
+                  bVar1 = ((undefined1 *)((longlong)&(cent->pose).field20_0xa0 + 0x30))
+                          [(longlong)pPVar11];
                   if ((bVar1 < 0xfe) &&
                      (iVar6 = CG_Vehicle_GetWorldBoneMatrix
-                                        (this->m_localClientNum,(int)param_1->_padding_,(uint)bVar1,
+                                        (this->m_localClientNum,(int)vehObj->_padding_,(uint)bVar1,
                                          &local_130), iVar6 != 0)) {
-                    fVar19 = (pcVar9->pose).field20_0xa0.turret.barrelPitch;
-                    fVar3 = fVar19 * 0.5;
-                    fVar20 = -(fVar19 * fVar20);
-                    local_140.v[0] = fVar20 * 0.0 + fVar3 * 0.0 + (float)local_130._36_4_;
-                    local_140.v[1] = fVar20 * 0.0 + fVar3 * 0.0 + (float)local_130._40_4_;
-                    local_140.v[2] = fVar20 * 1.0 + fVar3 * 1.0 + (float)local_130._44_4_;
+                    fVar16 = (cent->pose).field20_0xa0.turret.barrelPitch;
+                    fVar3 = fVar16 * 0.5;
+                    fVar17 = -(fVar16 * fVar17);
+                    local_140.v[0] = fVar17 * 0.0 + fVar3 * 0.0 + (float)local_130._36_4_;
+                    local_140.v[1] = fVar17 * 0.0 + fVar3 * 0.0 + (float)local_130._40_4_;
+                    local_140.v[2] = fVar17 * 1.0 + fVar3 * 1.0 + (float)local_130._44_4_;
                   }
                   else {
-                    bVar4 = BgVehiclePhysics::IsPhysicsBodyIdValid((BgVehiclePhysics *)param_1);
+                    bVar4 = BgVehiclePhysics::IsPhysicsBodyIdValid((BgVehiclePhysics *)vehObj);
                     if (bVar4) {
-                      uVar17 = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)param_1);
+                      uVar14 = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)vehObj);
                       Physics_GetRigidBodyTransform
-                                ((Physics_WorldId)param_1->_padding_,uVar17,&local_140,&local_f0);
+                                ((Physics_WorldId)vehObj->_padding_,uVar14,&local_140,&local_f0);
                     }
                   }
-                  local_167 = *(byte *)((longlong)&(pcVar9->pose).field20_0xa0 + 0x40);
-                  pWVar10 = BgVehiclePhysicsGround::GetWheel(param_1,uVar5);
-                  lVar18 = 0x5b0;
-                  if ((pWVar10->m_state & 1) == 0) {
-                    lVar18 = 0x520;
+                  local_167 = *(byte *)((longlong)&(cent->pose).field20_0xa0 + 0x40);
+                  pWVar8 = BgVehiclePhysicsGround::GetWheel(vehObj,uVar5);
+                  lVar15 = 0x5b0;
+                  if ((pWVar8->m_state & 1) == 0) {
+                    lVar15 = 0x520;
                   }
-                  pPVar16 = (ParticleSystemDef *)((longlong)local_160->doorBones + lVar18 + -0x34);
-                  pWVar10 = BgVehiclePhysicsGround::GetWheel(param_1,uVar5);
-                  lVar18 = 0x598;
-                  if ((pWVar10->m_state & 1) == 0) {
-                    lVar18 = 0x508;
+                  pPVar13 = (ParticleSystemDef *)((longlong)local_160->doorBones + lVar15 + -0x34);
+                  pWVar8 = BgVehiclePhysicsGround::GetWheel(vehObj,uVar5);
+                  lVar15 = 0x598;
+                  if ((pWVar8->m_state & 1) == 0) {
+                    lVar15 = 0x508;
                   }
-                  pPVar11 = (ParticleSystemDef *)((longlong)local_160->doorBones + lVar18 + -0x34);
-                  if ((fVar21 <= *(float *)&pPVar11->emitterDefs) &&
-                     (pPVar11 = pPVar14, *(float *)&pPVar16->emitterDefs < fVar21)) {
-                    pPVar11 = pPVar16;
+                  pPVar9 = (ParticleSystemDef *)((longlong)local_160->doorBones + lVar15 + -0x34);
+                  if ((fVar18 <= *(float *)&pPVar9->emitterDefs) &&
+                     (pPVar9 = sndHardAlias, *(float *)&pPVar13->emitterDefs < fVar18)) {
+                    pPVar9 = pPVar13;
                   }
-                  pPVar16 = pPVar14;
-                  if (((pPVar11 != (ParticleSystemDef *)0x0) &&
-                      (pcVar2 = pPVar11->name, pcVar2 != (char *)0x0)) &&
+                  pPVar13 = sndHardAlias;
+                  if (((pPVar9 != (ParticleSystemDef *)0x0) &&
+                      (pcVar2 = pPVar9->name, pcVar2 != (char *)0x0)) &&
                      ((0x3f < local_167 ||
-                      ((pPVar16 = *(ParticleSystemDef **)(pcVar2 + (ulonglong)local_167 * 8 + 8),
-                       pPVar16 == (ParticleSystemDef *)0x0 &&
-                       (pPVar16 = *(ParticleSystemDef **)(pcVar2 + 0x128),
-                       pPVar16 == (ParticleSystemDef *)0x0)))))) {
-                    pPVar16 = (ParticleSystemDef *)0x0;
+                      ((pPVar13 = *(ParticleSystemDef **)(pcVar2 + (ulonglong)local_167 * 8 + 8),
+                       pPVar13 == (ParticleSystemDef *)0x0 &&
+                       (pPVar13 = *(ParticleSystemDef **)(pcVar2 + 0x128),
+                       pPVar13 == (ParticleSystemDef *)0x0)))))) {
+                    pPVar13 = (ParticleSystemDef *)0x0;
                   }
                   PlayFactorDependentVfx
-                            (this,pPVar16,&local_140,identityMatrix33.m + 2,
-                             (param_1->m_vfx).Driving + (longlong)pPVar13,(vec3_t *)0x0);
+                            (this,pPVar13,&local_140,identityMatrix33.m + 2,
+                             (vehObj->m_vfx).Driving + (longlong)pPVar11,(vec3_t *)0x0);
                   local_164 = local_164 + 1;
                 }
-                pPVar16 = (ParticleSystemDef *)(ulonglong)local_164;
-                pPVar13 = (ParticleSystemDef *)(ulonglong)(uVar5 + 1);
-              } while (uVar5 + 1 < param_1->m_wheelCount);
-              fVar20 = 0.056818184;
+                pPVar13 = (ParticleSystemDef *)(ulonglong)local_164;
+                pPVar11 = (ParticleSystemDef *)(ulonglong)(uVar5 + 1);
+              } while (uVar5 + 1 < vehObj->m_wheelCount);
+              fVar17 = 0.056818184;
               this_00 = local_150;
             }
-            pVVar12 = CgVehicleSystem::GetClient(this_00,pcVar9);
-            if (pVVar12 == (VehicleClient *)0x0) {
+            pVVar10 = CgVehicleSystem::GetClient(this_00,cent);
+            if (pVVar10 == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp"
                                  ,0x3a0,ASSERT_TYPE_ASSERT,"(vehClient)","%s");
             }
-            uVar5 = (param_1->m_sound).DrivingSlow;
-            bVar1 = *(byte *)((longlong)&(pcVar9->pose).field20_0xa0 + 0x40);
-            fVar20 = SQRT(fVar24 * fVar24 + fVar25 * fVar25) * fVar20;
-            pPVar16 = pPVar14;
-            if (uVar5 != 0) {
-              pPVar16 = (ParticleSystemDef *)SND_FindAliasFromId(uVar5);
-            }
-            uVar5 = (param_1->m_sound).DrivingFast;
-            pPVar13 = pPVar14;
+            uVar5 = (vehObj->m_sound).DrivingSlow;
+            bVar1 = *(byte *)((longlong)&(cent->pose).field20_0xa0 + 0x40);
+            fVar17 = SQRT(fVar21 * fVar21 + fVar22 * fVar22) * fVar17;
+            pPVar13 = sndHardAlias;
             if (uVar5 != 0) {
               pPVar13 = (ParticleSystemDef *)SND_FindAliasFromId(uVar5);
             }
-            if (param_1->m_flatTire == false) {
-              lVar18 = 0x398;
-              lVar15 = 0x378;
+            uVar5 = (vehObj->m_sound).DrivingFast;
+            pPVar11 = sndHardAlias;
+            if (uVar5 != 0) {
+              pPVar11 = (ParticleSystemDef *)SND_FindAliasFromId(uVar5);
+            }
+            if (vehObj->m_flatTire == false) {
+              lVar15 = 0x398;
+              lVar12 = 0x378;
             }
             else {
-              lVar18 = 0x498;
-              lVar15 = 0x478;
+              lVar15 = 0x498;
+              lVar12 = 0x478;
             }
-            fVar21 = 1.0;
+            fVar18 = 1.0;
             PlaySpeedDependentSurfaceSound
-                      (this,fVar20,param_1,
-                       (VehiclePhysicsSoundGroup *)((longlong)local_160->doorBones + lVar15 + -0x34)
+                      (this,fVar17,vehObj,
+                       (VehiclePhysicsSoundGroup *)((longlong)local_160->doorBones + lVar12 + -0x34)
                        ,(VehiclePhysicsSoundGroup *)
-                        ((longlong)local_160->doorBones + lVar18 + -0x34),(SndAliasList *)pPVar13,
-                       (SndAliasList *)pPVar16,&(pVVar12->audioState).entOrigin,(uint)bVar1,1.0,1);
+                        ((longlong)local_160->doorBones + lVar15 + -0x34),(SndAliasList *)pPVar11,
+                       (SndAliasList *)pPVar13,&(pVVar10->audioState).entOrigin,(uint)bVar1,1.0,1);
             local_154 = 0;
             local_158 = 0;
             local_168 = '\0';
             (**(code **)(local_150->_padding_ + 0x150))
-                      (local_150,(int)param_1->_padding_,&local_154,&local_168);
+                      (local_150,(int)vehObj->_padding_,&local_154,&local_168);
             if (local_168 != '\0') {
-              uVar5 = *(int *)((longlong)&param_1->_padding_ + 4) - 1;
-              pPVar16 = (ParticleSystemDef *)(ulonglong)uVar5;
+              uVar5 = *(int *)((longlong)&vehObj->_padding_ + 4) - 1;
+              pPVar13 = (ParticleSystemDef *)(ulonglong)uVar5;
               if ((int)uVar5 < 0) {
-                pPVar16 = pPVar14;
+                pPVar13 = sndHardAlias;
               }
-              bVar4 = SND_IsPlaybackIdPlaying(this->m_vehiclePlaybackIds[(longlong)pPVar16].ids[2]);
+              bVar4 = SND_IsPlaybackIdPlaying(this->m_vehiclePlaybackIds[(longlong)pPVar13].ids[2]);
               if (!bVar4) {
-                uVar5 = (param_1->m_sound).BrakingLight;
-                bVar1 = *(byte *)((longlong)&(pcVar9->pose).field20_0xa0 + 0x40);
-                pPVar16 = pPVar14;
+                uVar5 = (vehObj->m_sound).BrakingLight;
+                bVar1 = *(byte *)((longlong)&(cent->pose).field20_0xa0 + 0x40);
+                pPVar13 = sndHardAlias;
                 if (uVar5 != 0) {
-                  pPVar16 = (ParticleSystemDef *)SND_FindAliasFromId(uVar5);
+                  pPVar13 = (ParticleSystemDef *)SND_FindAliasFromId(uVar5);
                 }
-                uVar5 = (param_1->m_sound).BrakingHard;
+                uVar5 = (vehObj->m_sound).BrakingHard;
                 if (uVar5 != 0) {
-                  pPVar14 = (ParticleSystemDef *)SND_FindAliasFromId(uVar5);
+                  sndHardAlias = (ParticleSystemDef *)SND_FindAliasFromId(uVar5);
                 }
                 PlaySpeedDependentSurfaceSound
-                          (this,fVar20,param_1,&(local_160->vehiclePhysicsDef).sndBrakingHard,
-                           &(local_160->vehiclePhysicsDef).sndBrakingLight,(SndAliasList *)pPVar14,
-                           (SndAliasList *)pPVar16,&(pVVar12->audioState).entOrigin,(uint)bVar1,
-                           fVar21,2);
+                          (this,fVar17,vehObj,&(local_160->vehiclePhysicsDef).sndBrakingHard,
+                           &(local_160->vehiclePhysicsDef).sndBrakingLight,
+                           (SndAliasList *)sndHardAlias,(SndAliasList *)pPVar13,
+                           &(pVVar10->audioState).entOrigin,(uint)bVar1,fVar18,2);
               }
             }
           }
@@ -2355,17 +2356,17 @@ CgVehicleEventSystem::CarDrivingKeyframed
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-ParticleManager * __cdecl ParticleManager::GetParticleManager(LocalClientNum_t param_1)
+ParticleManager * __cdecl ParticleManager::GetParticleManager(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return g_particleManager + (int)param_1;
+  return g_particleManager + (int)localClientNum;
 }
 
 
@@ -2393,7 +2394,8 @@ ParticleManager * __cdecl ParticleManager::GetParticleManager(LocalClientNum_t p
 
 void __thiscall
 CgVehicleEventSystem::CarImpactKeyframed
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,vec3_t *param_2,uint param_3)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,vec3_t *impactPosWs,
+          uint surfaceData)
 
 {
   longlong lVar1;
@@ -2404,13 +2406,13 @@ CgVehicleEventSystem::CarImpactKeyframed
   uint uVar6;
   VehicleDef *pVVar7;
   ParticleSystemDef *pPVar8;
-  ParticleSystemDef *pPVar9;
-  ParticleSystemDef *pPVar10;
-  undefined1 auVar11 [16];
+  ParticleSystemDef *sndHardAlias;
+  ParticleSystemDef *pDef;
+  undefined1 auVar9 [16];
+  float fVar10;
+  float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  undefined1 auVar15 [64];
+  undefined1 auVar13 [64];
   undefined1 auStackY_f8 [32];
   vec3_t local_98;
   undefined8 local_88;
@@ -2418,77 +2420,78 @@ CgVehicleEventSystem::CarImpactKeyframed
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_f8;
-  bVar5 = BgVehiclePhysics::IsKeyframed((BgVehiclePhysics *)param_1);
-  if ((bVar5) && (*(char *)((longlong)&param_1->_padding_ + 4) == '\0')) {
-    bVar5 = BgVehiclePhysics::IsPhysicsBodyIdValid((BgVehiclePhysics *)param_1);
+  bVar5 = BgVehiclePhysics::IsKeyframed((BgVehiclePhysics *)vehObj);
+  if ((bVar5) && (*(char *)((longlong)&vehObj->_padding_ + 4) == '\0')) {
+    bVar5 = BgVehiclePhysics::IsPhysicsBodyIdValid((BgVehiclePhysics *)vehObj);
     if (bVar5) {
-      uVar6 = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)param_1);
-      Physics_GetRigidBodyTransform((Physics_WorldId)param_1->_padding_,uVar6,&local_98,&local_78);
+      uVar6 = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)vehObj);
+      Physics_GetRigidBodyTransform((Physics_WorldId)vehObj->_padding_,uVar6,&local_98,&local_78);
     }
     bVar5 = IsFarFromPlayer(this,&local_98);
-    if ((!bVar5) && (uVar6 = *(uint *)((longlong)&param_1->_padding_ + 4), uVar6 < 0x80)) {
+    if ((!bVar5) && (uVar6 = *(uint *)((longlong)&vehObj->_padding_ + 4), uVar6 < 0x80)) {
       CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
       pVVar7 = CgVehicleSystem::GetClientDef(uVar6);
-      if ((pVVar7 != (VehicleDef *)0x0) && (lVar1 = param_1->_padding_, param_3 != 0)) {
-        fVar13 = param_2->v[0] - local_98.v[0];
-        fVar14 = param_2->v[1] - local_98.v[1];
-        pPVar9 = (ParticleSystemDef *)0x0;
+      if ((pVVar7 != (VehicleDef *)0x0) && (lVar1 = vehObj->_padding_, surfaceData != 0)) {
+        fVar11 = impactPosWs->v[0] - local_98.v[0];
+        fVar12 = impactPosWs->v[1] - local_98.v[1];
+        sndHardAlias = (ParticleSystemDef *)0x0;
         pPVar8 = (ParticleSystemDef *)&(pVVar7->vehiclePhysicsDef).vfxImpactHard;
-        fVar4 = param_2->v[2] - local_98.v[2];
-        auVar11 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar13 * fVar13 + fVar4 * fVar4));
-        auVar3 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-        auVar15 = ZEXT464(0x3f800000);
-        auVar3 = vblendvps_avx(auVar11,auVar15._0_16_,auVar3);
-        fVar12 = 1.0 / auVar3._0_4_;
-        local_98.v[0] = fVar13 * fVar12;
-        local_98.v[1] = fVar14 * fVar12;
-        local_98.v[2] = fVar4 * fVar12;
+        fVar4 = impactPosWs->v[2] - local_98.v[2];
+        auVar9 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar11 * fVar11 + fVar4 * fVar4));
+        auVar3 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+        auVar13 = ZEXT464(0x3f800000);
+        auVar3 = vblendvps_avx(auVar9,auVar13._0_16_,auVar3);
+        fVar10 = 1.0 / auVar3._0_4_;
+        local_98.v[0] = fVar11 * fVar10;
+        local_98.v[1] = fVar12 * fVar10;
+        local_98.v[2] = fVar4 * fVar10;
         local_88._0_4_ = (float)lVar1;
         local_88._4_4_ = (float)((ulonglong)lVar1 >> 0x20);
-        fVar13 = SQRT((float)local_88 * (float)local_88 + local_88._4_4_ * local_88._4_4_) *
+        fVar11 = SQRT((float)local_88 * (float)local_88 + local_88._4_4_ * local_88._4_4_) *
                  0.056818184;
         local_88 = lVar1;
         if ((((VehiclePhysicsVfxGroup *)pPVar8)->surfaceEffects != (FootstepVFX *)0x0) ||
            ((pVVar7->vehiclePhysicsDef).vfxImpactLight.surfaceEffects != (FootstepVFX *)0x0)) {
-          uVar6 = FindAvailableVfxSlot(this,(param_1->m_vfx).Impact,4);
-          if ((fVar13 <= (pVVar7->vehiclePhysicsDef).vfxImpactHard.threshold) &&
-             (pPVar8 = pPVar9, (pVVar7->vehiclePhysicsDef).vfxImpactLight.threshold < fVar13)) {
+          uVar6 = FindAvailableVfxSlot(this,(vehObj->m_vfx).Impact,4);
+          if ((fVar11 <= (pVVar7->vehiclePhysicsDef).vfxImpactHard.threshold) &&
+             (pPVar8 = sndHardAlias, (pVVar7->vehiclePhysicsDef).vfxImpactLight.threshold < fVar11))
+          {
             pPVar8 = (ParticleSystemDef *)&(pVVar7->vehiclePhysicsDef).vfxImpactLight;
           }
-          pPVar10 = pPVar9;
+          pDef = sndHardAlias;
           if (((pPVar8 != (ParticleSystemDef *)0x0) &&
               (pFVar2 = (FootstepVFX *)pPVar8->name, pFVar2 != (FootstepVFX *)0x0)) &&
-             ((0x3f < param_3 ||
-              ((pPVar10 = pFVar2->footstepVFX[param_3].particleSystemDef,
-               pPVar10 == (ParticleSystemDef *)0x0 &&
-               (pPVar10 = pFVar2->footstepVFX[0x24].particleSystemDef,
-               pPVar10 == (ParticleSystemDef *)0x0)))))) {
-            pPVar10 = (ParticleSystemDef *)0x0;
+             ((0x3f < surfaceData ||
+              ((pDef = pFVar2->footstepVFX[surfaceData].particleSystemDef,
+               pDef == (ParticleSystemDef *)0x0 &&
+               (pDef = pFVar2->footstepVFX[0x24].particleSystemDef, pDef == (ParticleSystemDef *)0x0
+               )))))) {
+            pDef = (ParticleSystemDef *)0x0;
           }
           PlayFactorDependentVfx
-                    (this,pPVar10,param_2,&local_98,(param_1->m_vfx).Impact + uVar6,(vec3_t *)0x0);
+                    (this,pDef,impactPosWs,&local_98,(vehObj->m_vfx).Impact + uVar6,(vec3_t *)0x0);
         }
-        uVar6 = *(int *)((longlong)&param_1->_padding_ + 4) - 1;
+        uVar6 = *(int *)((longlong)&vehObj->_padding_ + 4) - 1;
         pPVar8 = (ParticleSystemDef *)(ulonglong)uVar6;
         if ((int)uVar6 < 0) {
-          pPVar8 = pPVar9;
+          pPVar8 = sndHardAlias;
         }
         StopSoundDeferred(this,this->m_vehiclePlaybackIds[(longlong)pPVar8].ids[4]);
-        uVar6 = (param_1->m_sound).ImpactLight;
-        pPVar8 = pPVar9;
+        uVar6 = (vehObj->m_sound).ImpactLight;
+        pPVar8 = sndHardAlias;
         if (uVar6 != 0) {
           pPVar8 = (ParticleSystemDef *)SND_FindAliasFromId(uVar6);
         }
-        fVar14 = auVar15._0_4_;
-        uVar6 = (param_1->m_sound).ImpactHard;
+        fVar12 = auVar13._0_4_;
+        uVar6 = (vehObj->m_sound).ImpactHard;
         if (uVar6 != 0) {
-          pPVar9 = (ParticleSystemDef *)SND_FindAliasFromId(uVar6);
-          fVar14 = auVar15._0_4_;
+          sndHardAlias = (ParticleSystemDef *)SND_FindAliasFromId(uVar6);
+          fVar12 = auVar13._0_4_;
         }
         PlaySpeedDependentSurfaceSound
-                  (this,fVar13,param_1,&(pVVar7->vehiclePhysicsDef).sndImpactHard,
-                   &(pVVar7->vehiclePhysicsDef).sndImpactLight,(SndAliasList *)pPVar9,
-                   (SndAliasList *)pPVar8,param_2,param_3,fVar14,4);
+                  (this,fVar11,vehObj,&(pVVar7->vehiclePhysicsDef).sndImpactHard,
+                   &(pVVar7->vehiclePhysicsDef).sndImpactLight,(SndAliasList *)sndHardAlias,
+                   (SndAliasList *)pPVar8,impactPosWs,surfaceData,fVar12,4);
       }
     }
   }
@@ -2524,7 +2527,7 @@ CgVehicleEventSystem::CarImpactKeyframed
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __thiscall CgVehicleEventSystem::IsFarFromPlayer(CgVehicleEventSystem *this,vec3_t *param_1)
+bool __thiscall CgVehicleEventSystem::IsFarFromPlayer(CgVehicleEventSystem *this,vec3_t *posWs)
 
 {
   float fVar1;
@@ -2540,9 +2543,9 @@ bool __thiscall CgVehicleEventSystem::IsFarFromPlayer(CgVehicleEventSystem *this
   pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
   RefdefView_GetOrg(&(pcVar3->refdef).view,&local_38);
   pdVar2 = DCONST_DVARFLT_bg_vehFxKFMaxDist;
-  fVar6 = (param_1->v[1] - local_38.v[1]) * (param_1->v[1] - local_38.v[1]) +
-          (param_1->v[0] - local_38.v[0]) * (param_1->v[0] - local_38.v[0]) +
-          (param_1->v[2] - local_38.v[2]) * (param_1->v[2] - local_38.v[2]);
+  fVar6 = (posWs->v[1] - local_38.v[1]) * (posWs->v[1] - local_38.v[1]) +
+          (posWs->v[0] - local_38.v[0]) * (posWs->v[0] - local_38.v[0]) +
+          (posWs->v[2] - local_38.v[2]) * (posWs->v[2] - local_38.v[2]);
   if (DCONST_DVARFLT_bg_vehFxKFMaxDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2591,29 +2594,29 @@ bool __thiscall CgVehicleEventSystem::IsFarFromPlayer(CgVehicleEventSystem *this
 
 bool __thiscall
 CgVehicleEventSystem::GetPlayerAndVehicleEntities
-          (CgVehicleEventSystem *this,int param_1,centity_t **param_2,centity_t **param_3,
-          animScriptVehicleSeat_t *param_4)
+          (CgVehicleEventSystem *this,int playerEntNum,centity_t **outPlayerEnt,
+          centity_t **outVehEnt,animScriptVehicleSeat_t *outVehSeat)
 
 {
   char cVar1;
-  int iVar2;
+  int entityIndex;
   CgGlobalsSP *this_00;
-  characterInfo_t *pcVar3;
-  centity_t *pcVar4;
-  CgHandler *pCVar5;
+  characterInfo_t *ci;
+  centity_t *pcVar2;
+  CgHandler *handler;
   animScriptVehicleType_t local_res10 [2];
   
-  if (param_1 != 0x7ff) {
+  if (playerEntNum != 0x7ff) {
     this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(this->m_localClientNum);
-    cVar1 = (**(code **)(*(longlong *)this_00 + 0x48))(this_00,param_1);
+    cVar1 = (**(code **)(*(longlong *)this_00 + 0x48))(this_00,playerEntNum);
     if (cVar1 != '\0') {
       cVar1 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
       if (cVar1 == '\0') {
-        pcVar3 = CgGlobalsSP::GetCharacterInfo(this_00,param_1);
+        ci = CgGlobalsSP::GetCharacterInfo(this_00,playerEntNum);
       }
       else {
         if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-            (uint)param_1) {
+            (uint)playerEntNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0x13,ASSERT_TYPE_ASSERT,
@@ -2622,22 +2625,22 @@ CgVehicleEventSystem::GetPlayerAndVehicleEntities
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar3 = (characterInfo_t *)
-                 ((longlong)param_1 * 0x39c8 +
-                 *(longlong *)
-                  (this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+        ci = (characterInfo_t *)
+             ((longlong)playerEntNum * 0x39c8 +
+             *(longlong *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
-      if (pcVar3 != (characterInfo_t *)0x0) {
-        pcVar4 = CG_GetEntity(this->m_localClientNum,param_1);
-        *param_2 = pcVar4;
-        if (pcVar4 != (centity_t *)0x0) {
-          pCVar5 = CgHandler::getHandler(this->m_localClientNum);
-          iVar2 = BG_VehicleOccupancy_GetLinkedVehicle
-                            ((BgHandler *)pCVar5,&pcVar4->nextState,pcVar3,local_res10,param_4);
-          if (iVar2 != 0x7ff) {
-            pcVar4 = CG_GetEntity(this->m_localClientNum,iVar2);
-            *param_3 = pcVar4;
-            return pcVar4 != (centity_t *)0x0;
+      if (ci != (characterInfo_t *)0x0) {
+        pcVar2 = CG_GetEntity(this->m_localClientNum,playerEntNum);
+        *outPlayerEnt = pcVar2;
+        if (pcVar2 != (centity_t *)0x0) {
+          handler = CgHandler::getHandler(this->m_localClientNum);
+          entityIndex = BG_VehicleOccupancy_GetLinkedVehicle
+                                  ((BgHandler *)handler,&pcVar2->nextState,ci,local_res10,outVehSeat
+                                  );
+          if (entityIndex != 0x7ff) {
+            pcVar2 = CG_GetEntity(this->m_localClientNum,entityIndex);
+            *outVehEnt = pcVar2;
+            return pcVar2 != (centity_t *)0x0;
           }
         }
       }
@@ -2682,27 +2685,28 @@ CgVehicleEventSystem::GetPlayerAndVehicleEntities
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall CgVehicleEventSystem::CarPlayDoorSmokeVFX(CgVehicleEventSystem *this,int param_1)
+void __thiscall
+CgVehicleEventSystem::CarPlayDoorSmokeVFX(CgVehicleEventSystem *this,int playerEntNum)
 
 {
   undefined1 auVar1 [16];
   char cVar2;
   bool bVar3;
-  int iVar4;
+  int entityIndex;
   CgGlobalsSP *this_00;
-  characterInfo_t *pcVar5;
-  centity_t *pcVar6;
-  CgHandler *pCVar7;
-  Camo *pCVar8;
+  characterInfo_t *ci;
+  centity_t *pcVar4;
+  CgHandler *handler;
+  Camo *pCVar5;
   CgVehicleSystem *this_01;
-  VehicleClient *pVVar9;
-  VehicleDef *pVVar10;
+  VehicleClient *pVVar6;
+  VehicleDef *pVVar7;
   BgVehiclePhysicsManager *this_02;
-  BgVehiclePhysics *pBVar11;
-  longlong lVar12;
-  uint uVar13;
-  vec3_t *pvVar14;
-  uint uVar15;
+  BgVehiclePhysics *pBVar8;
+  longlong lVar9;
+  uint uVar10;
+  vec3_t *pvVar11;
+  uint uVar12;
   undefined1 auStackY_e8 [32];
   animScriptVehicleSeat_t local_a8 [2];
   vec3_t local_a0;
@@ -2718,17 +2722,17 @@ void __thiscall CgVehicleEventSystem::CarPlayDoorSmokeVFX(CgVehicleEventSystem *
   local_80 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
   local_a8[0] = VEHICLE_SEAT_UNUSED;
-  if (param_1 != 0x7ff) {
+  if (playerEntNum != 0x7ff) {
     this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(this->m_localClientNum);
-    cVar2 = (**(code **)(*(longlong *)this_00 + 0x48))(this_00,param_1);
+    cVar2 = (**(code **)(*(longlong *)this_00 + 0x48))(this_00,playerEntNum);
     if (cVar2 != '\0') {
       cVar2 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
       if (cVar2 == '\0') {
-        pcVar5 = CgGlobalsSP::GetCharacterInfo(this_00,param_1);
+        ci = CgGlobalsSP::GetCharacterInfo(this_00,playerEntNum);
       }
       else {
         if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-            (uint)param_1) {
+            (uint)playerEntNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0x13,ASSERT_TYPE_ASSERT,
@@ -2737,26 +2741,25 @@ void __thiscall CgVehicleEventSystem::CarPlayDoorSmokeVFX(CgVehicleEventSystem *
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar5 = (characterInfo_t *)
-                 ((longlong)param_1 * 0x39c8 +
-                 *(longlong *)
-                  (this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+        ci = (characterInfo_t *)
+             ((longlong)playerEntNum * 0x39c8 +
+             *(longlong *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
-      if ((pcVar5 != (characterInfo_t *)0x0) &&
-         (pcVar6 = CG_GetEntity(this->m_localClientNum,param_1), pcVar6 != (centity_t *)0x0)) {
-        pCVar7 = CgHandler::getHandler(this->m_localClientNum);
-        iVar4 = BG_VehicleOccupancy_GetLinkedVehicle
-                          ((BgHandler *)pCVar7,&pcVar6->nextState,pcVar5,local_90,local_a8);
-        if ((iVar4 != 0x7ff) &&
-           ((pcVar6 = CG_GetEntity(this->m_localClientNum,iVar4), pcVar6 != (centity_t *)0x0 &&
-            (pcVar6 != (centity_t *)0x0)))) {
+      if ((ci != (characterInfo_t *)0x0) &&
+         (pcVar4 = CG_GetEntity(this->m_localClientNum,playerEntNum), pcVar4 != (centity_t *)0x0)) {
+        handler = CgHandler::getHandler(this->m_localClientNum);
+        entityIndex = BG_VehicleOccupancy_GetLinkedVehicle
+                                ((BgHandler *)handler,&pcVar4->nextState,ci,local_90,local_a8);
+        if ((entityIndex != 0x7ff) &&
+           ((pcVar4 = CG_GetEntity(this->m_localClientNum,entityIndex), pcVar4 != (centity_t *)0x0
+            && (pcVar4 != (centity_t *)0x0)))) {
           local_78 = (ulonglong)local_78._5_3_ << 0x28;
           BG_Vehicle_GetStickerCamoMaterialIndices
-                    (&(pcVar6->nextState).lerp.u.vehicle.stickerAndCamo,
+                    (&(pcVar4->nextState).lerp.u.vehicle.stickerAndCamo,
                      (VehicleStickerCamoInfo *)&local_78);
-          pCVar8 = BG_Camo_GetVehicleCamo((uint)local_78._4_1_);
-          if ((pCVar8 != (Camo *)0x0) &&
-             (local_88 = (pCVar8->vehVfxDoorSmoke).particleSystemDef,
+          pCVar5 = BG_Camo_GetVehicleCamo((uint)local_78._4_1_);
+          if ((pCVar5 != (Camo *)0x0) &&
+             (local_88 = (pCVar5->vehVfxDoorSmoke).particleSystemDef,
              local_88 != (ParticleSystemDef *)0x0)) {
             this_01 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
             if (this_01 == (CgVehicleSystem *)0x0) {
@@ -2764,73 +2767,73 @@ void __thiscall CgVehicleEventSystem::CarPlayDoorSmokeVFX(CgVehicleEventSystem *
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp"
                                  ,0x45d,ASSERT_TYPE_ASSERT,"(vehSystem)","%s");
             }
-            pVVar9 = CgVehicleSystem::GetClient(this_01,pcVar6);
-            if ((pVVar9 == (VehicleClient *)0x0) ||
-               (bVar3 = BGVehicles::PhysicsIsValid(pVVar9->physicsId), !bVar3)) {
+            pVVar6 = CgVehicleSystem::GetClient(this_01,pcVar4);
+            if ((pVVar6 == (VehicleClient *)0x0) ||
+               (bVar3 = BGVehicles::PhysicsIsValid(pVVar6->physicsId), !bVar3)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp"
                                  ,0x460,ASSERT_TYPE_ASSERT,
                                  "(vehClient && BGVehicles::PhysicsIsValid( vehClient->physicsId ))"
                                  ,"%s");
             }
-            pVVar10 = CgVehicleSystem::GetClientDef(pVVar9->defIndex);
-            if (pVVar10 == (VehicleDef *)0x0) {
+            pVVar7 = CgVehicleSystem::GetClientDef(pVVar6->defIndex);
+            if (pVVar7 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp"
                                  ,0x463,ASSERT_TYPE_ASSERT,"(vehDef)","%s");
             }
             this_02 = (BgVehiclePhysicsManager *)(**(code **)(this_01->_padding_ + 0x170))(this_01);
-            pBVar11 = BgVehiclePhysicsManager::GetObjectById(this_02,pVVar9->physicsId);
-            if (pBVar11 == (BgVehiclePhysics *)0x0) {
+            pBVar8 = BgVehiclePhysicsManager::GetObjectById(this_02,pVVar6->physicsId);
+            if (pBVar8 == (BgVehiclePhysics *)0x0) {
               return;
             }
-            cVar2 = (**(code **)(pBVar11->_padding_ + 0x48))(pBVar11,3);
+            cVar2 = (**(code **)(pBVar8->_padding_ + 0x48))(pBVar8,3);
             if (cVar2 == '\0') {
               return;
             }
-            uVar15 = local_a8[0] - VEHICLE_SEAT_0;
-            uVar13 = 4;
-            if (pVVar10->numDoors < 4) {
-              uVar13 = pVVar10->numDoors;
+            uVar12 = local_a8[0] - VEHICLE_SEAT_0;
+            uVar10 = 4;
+            if (pVVar7->numDoors < 4) {
+              uVar10 = pVVar7->numDoors;
             }
-            if (uVar13 <= uVar15) {
+            if (uVar10 <= uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp"
                                  ,0x46d,ASSERT_TYPE_ASSERT,
                                  "(doorIndex < static_cast<uint>(I_min( vehDef->numDoors, 4 )))",
                                  "%s");
             }
-            local_78 = (ulonglong)uVar15;
-            if (pVVar10->doorBones[uVar15] == 0) {
+            local_78 = (ulonglong)uVar12;
+            if (pVVar7->doorBones[uVar12] == 0) {
               return;
             }
             local_a8[1] = 0xfe;
-            lVar12 = (**(code **)(this_01->_padding_ + 200))
-                               (this_01,pBVar11->m_entityNumber,pVVar10->doorBones[uVar15],
-                                local_a8 + 1);
-            if (lVar12 == 0) {
+            lVar9 = (**(code **)(this_01->_padding_ + 200))
+                              (this_01,pBVar8->m_entityNumber,pVVar7->doorBones[uVar12],local_a8 + 1
+                              );
+            if (lVar9 == 0) {
               return;
             }
-            AxisTransformVec3((tmat33_t<vec3_t> *)&pBVar11->m_transform,(vec3_t *)(lVar12 + 0x10),
+            AxisTransformVec3((tmat33_t<vec3_t> *)&pBVar8->m_transform,(vec3_t *)(lVar9 + 0x10),
                               &local_70);
-            CG_GetPoseOrigin(&pcVar6->pose,&local_a0);
+            CG_GetPoseOrigin(&pcVar4->pose,&local_a0);
             local_50.v[0] = local_a0.v[0] + local_70.v[0];
             local_50.v[1] = local_a0.v[1] + local_70.v[1];
             local_50.v[2] = local_a0.v[2] + local_70.v[2];
             local_60.v[0] = 1.0;
-            auVar1 = vpcmpeqd_avx(ZEXT416(uVar15 & 1),ZEXT416(0));
+            auVar1 = vpcmpeqd_avx(ZEXT416(uVar12 & 1),ZEXT416(0));
             auVar1 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),SUB6416(ZEXT464(0x3f800000),0),
                                    auVar1);
             local_60.v[1] = (float)auVar1._0_4_;
             local_60.v[2] = 1.0;
             PlayFactorDependentVfx
-                      (this,local_88,&local_50,(pBVar11->m_transform).m,
-                       (ParticleSystemHandle *)(pBVar11[4].m_controls.externalValues + local_78 + 4)
-                       ,&local_60);
-            pvVar14 = &local_a0;
-            for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
-              *(undefined1 *)pvVar14 = 0;
-              pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
+                      (this,local_88,&local_50,(pBVar8->m_transform).m,
+                       (ParticleSystemHandle *)(pBVar8[4].m_controls.externalValues + local_78 + 4),
+                       &local_60);
+            pvVar11 = &local_a0;
+            for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+              *(undefined1 *)pvVar11 = 0;
+              pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
             }
             return;
           }
@@ -2872,7 +2875,7 @@ void __thiscall CgVehicleEventSystem::CarPlayDoorSmokeVFX(CgVehicleEventSystem *
 
 uint __thiscall
 CgVehicleEventSystem::FindAvailableVfxSlot
-          (CgVehicleEventSystem *this,ParticleSystemHandle *param_1,uint param_2)
+          (CgVehicleEventSystem *this,ParticleSystemHandle *slots,uint maxVfxs)
 
 {
   ParticleSystemHandle PVar1;
@@ -2890,12 +2893,12 @@ CgVehicleEventSystem::FindAvailableVfxSlot
   ParticleSystem *pPVar14;
   ParticleSystem *pPVar8;
   
-  if (param_1 == (ParticleSystemHandle *)0x0) {
+  if (slots == (ParticleSystemHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x490,ASSERT_TYPE_ASSERT,"(slots)","%s");
   }
-  if (param_2 == 0) {
+  if (maxVfxs == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x491,ASSERT_TYPE_ASSERT,"(maxVfxs > 0)","%s");
@@ -2921,10 +2924,10 @@ CgVehicleEventSystem::FindAvailableVfxSlot
   pPVar14 = (ParticleSystem *)0x0;
   pPVar8 = pPVar14;
   pPVar10 = pPVar14;
-  pPVar11 = param_1;
-  uVar13 = param_2;
-  uVar12 = param_2;
-  if (param_2 != 0) {
+  pPVar11 = slots;
+  uVar13 = maxVfxs;
+  uVar12 = maxVfxs;
+  if (maxVfxs != 0) {
     do {
       uVar7 = (uint)pPVar8;
       if (pPVar11 == (ParticleSystemHandle *)0x0) {
@@ -2966,14 +2969,14 @@ CgVehicleEventSystem::FindAvailableVfxSlot
       pPVar10 = (ParticleSystem *)(ulonglong)uVar4;
       pPVar11 = pPVar11 + 1;
       uVar12 = uVar13;
-    } while (uVar7 + 1 < param_2);
+    } while (uVar7 + 1 < maxVfxs);
   }
   pPVar8 = pPVar14;
-  if (uVar13 < param_2) {
+  if (uVar13 < maxVfxs) {
     pPVar8 = (ParticleSystem *)(ulonglong)uVar13;
   }
 LAB_1403f8262:
-  StopVfx(this,g_particleManager + (int)this->m_localClientNum,param_1 + (longlong)pPVar8);
+  StopVfx(this,g_particleManager + (int)this->m_localClientNum,slots + (longlong)pPVar8);
   return (uint)pPVar8;
 }
 
@@ -3001,22 +3004,24 @@ LAB_1403f8262:
 
 void __thiscall
 CgVehicleEventSystem::StopVfx
-          (CgVehicleEventSystem *this,ParticleManager *param_1,ParticleSystemHandle *param_2)
+          (CgVehicleEventSystem *this,ParticleManager *pmgr,ParticleSystemHandle *phandle)
 
 {
-  ParticleSystemHandle PVar1;
+  ParticleSystemHandle systemHandle;
   
-  if (param_1 == (ParticleManager *)0x0) {
+  if (pmgr == (ParticleManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x4bf,ASSERT_TYPE_ASSERT,"(pmgr)","%s");
   }
-  if ((((param_2 != (ParticleSystemHandle *)0x0) &&
-       (PVar1 = *param_2, PVar1 != PARTICLE_SYSTEM_INVALID_HANDLE)) &&
-      (g_particleSystemsGeneration[(int)this->m_localClientNum][PVar1 & 0xfff].__all32 == PVar1)) &&
-     ((ParticleSystem *)0xfff < g_particleSystems[(int)this->m_localClientNum][PVar1 & 0xfff])) {
-    ParticleManager::StopSystem(param_1,PVar1);
-    *param_2 = PARTICLE_SYSTEM_INVALID_HANDLE;
+  if ((((phandle != (ParticleSystemHandle *)0x0) &&
+       (systemHandle = *phandle, systemHandle != PARTICLE_SYSTEM_INVALID_HANDLE)) &&
+      (g_particleSystemsGeneration[(int)this->m_localClientNum][systemHandle & 0xfff].__all32 ==
+       systemHandle)) &&
+     ((ParticleSystem *)0xfff < g_particleSystems[(int)this->m_localClientNum][systemHandle & 0xfff]
+     )) {
+    ParticleManager::StopSystem(pmgr,systemHandle);
+    *phandle = PARTICLE_SYSTEM_INVALID_HANDLE;
   }
   return;
 }
@@ -3042,19 +3047,19 @@ CgVehicleEventSystem::StopVfx
 
 VehiclePhysicsVfxGroup * __thiscall
 CgVehicleEventSystem::GetTireVFXFast
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,uint param_2,
-          VehiclePhysicsDef *param_3)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,uint windex,
+          VehiclePhysicsDef *physDef)
 
 {
   Wheel *pWVar1;
   longlong lVar2;
   
-  pWVar1 = BgVehiclePhysicsGround::GetWheel(param_1,param_2);
+  pWVar1 = BgVehiclePhysicsGround::GetWheel(vehObj,windex);
   lVar2 = 0x4a0;
   if ((pWVar1->m_state & 1) == 0) {
     lVar2 = 0x410;
   }
-  return (VehiclePhysicsVfxGroup *)((longlong)param_3->physics_wheelBones + lVar2 + -0x20);
+  return (VehiclePhysicsVfxGroup *)((longlong)physDef->physics_wheelBones + lVar2 + -0x20);
 }
 
 
@@ -3078,19 +3083,19 @@ CgVehicleEventSystem::GetTireVFXFast
 
 VehiclePhysicsVfxGroup * __thiscall
 CgVehicleEventSystem::GetTireVFXSlow
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,uint param_2,
-          VehiclePhysicsDef *param_3)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,uint windex,
+          VehiclePhysicsDef *physDef)
 
 {
   Wheel *pWVar1;
   longlong lVar2;
   
-  pWVar1 = BgVehiclePhysicsGround::GetWheel(param_1,param_2);
+  pWVar1 = BgVehiclePhysicsGround::GetWheel(vehObj,windex);
   lVar2 = 0x4b8;
   if ((pWVar1->m_state & 1) == 0) {
     lVar2 = 0x428;
   }
-  return (VehiclePhysicsVfxGroup *)((longlong)param_3->physics_wheelBones + lVar2 + -0x20);
+  return (VehiclePhysicsVfxGroup *)((longlong)physDef->physics_wheelBones + lVar2 + -0x20);
 }
 
 
@@ -3137,47 +3142,47 @@ CgVehicleEventSystem::GetTireVFXSlow
 
 void __thiscall
 CgVehicleEventSystem::CarDriving_Vfx
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,VehicleDef *param_2)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,VehicleDef *vehDef)
 
 {
-  tmat33_t<vec3_t> *ptVar1;
-  short sVar2;
-  scr_string_t sVar3;
-  FootstepVFX *pFVar4;
-  undefined1 auVar5 [16];
-  dvar_t *pdVar6;
-  bool bVar7;
-  int iVar8;
-  Wheel *pWVar9;
-  longlong *plVar10;
-  VehiclePhysicsVfxGroup *pVVar11;
-  centity_t *pcVar12;
-  CgVehicleSystem *pCVar13;
-  vec4_t *pvVar14;
-  cg_t *pcVar15;
-  ParticleSystemDef *pPVar16;
-  ParticleSystemHandle *pPVar17;
-  float *pfVar18;
-  vec3_t *pvVar19;
-  ParticleManager *pPVar20;
-  longlong lVar21;
-  longlong *plVar22;
-  VehicleDef *pVVar23;
-  uint uVar24;
-  scr_string_t *psVar26;
-  float fVar27;
-  float fVar28;
+  tmat33_t<vec3_t> *axes;
+  short sVar1;
+  scr_string_t name;
+  FootstepVFX *pFVar2;
+  undefined1 auVar3 [16];
+  dvar_t *pdVar4;
+  bool bVar5;
+  int iVar6;
+  Wheel *pWVar7;
+  longlong *plVar8;
+  VehiclePhysicsVfxGroup *pVVar9;
+  centity_t *pose;
+  CgVehicleSystem *pCVar10;
+  vec4_t *quat;
+  cg_t *pcVar11;
+  ParticleSystemDef *pPVar12;
+  ParticleSystemHandle *phandle;
+  float *pfVar13;
+  vec3_t *pvVar14;
+  ParticleManager *pmgr;
+  longlong lVar15;
+  longlong *plVar16;
+  VehicleDef *pVVar17;
+  uint uVar18;
+  scr_string_t *psVar20;
+  float fVar21;
+  float fVar22;
+  float fVar23;
+  float fVar24;
+  undefined1 extraout_var [60];
+  float fVar25;
+  undefined1 auVar26 [64];
+  undefined1 auVar27 [64];
+  undefined1 auVar28 [64];
   float fVar29;
   float fVar30;
-  undefined1 extraout_var [60];
   float fVar31;
   undefined1 auVar32 [64];
-  undefined1 auVar33 [64];
-  undefined1 auVar34 [64];
-  float fVar35;
-  float fVar36;
-  float fVar37;
-  undefined1 auVar38 [64];
   undefined1 auStackY_628 [32];
   ushort local_5e4 [2];
   float local_5e0 [2];
@@ -3201,38 +3206,38 @@ CgVehicleEventSystem::CarDriving_Vfx
   tmat33_t<vec3_t> local_510;
   char local_4e8 [1024];
   ulonglong local_e8;
-  ulonglong uVar25;
+  ulonglong uVar19;
   
   local_5a0 = 0xfffffffffffffffe;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_628;
-  local_5d8 = param_2;
+  local_5d8 = vehDef;
   BgVehiclePhysics::ComputeVelocityLocalSpace
-            ((BgVehiclePhysics *)param_1,(vec3_t *)((longlong)&param_1->_padding_ + 4),&local_570);
-  fVar36 = SQRT(local_570.v[0] * local_570.v[0] + local_570.v[1] * local_570.v[1]) * 0.056818184;
-  auVar33._0_4_ = BgVehiclePhysics::GetNormalSpeed((BgVehiclePhysics *)param_1);
-  auVar33._4_60_ = extraout_var;
-  auVar5 = vminss_avx(auVar33._0_16_,ZEXT416(0x3f4ccccd));
-  local_5c8 = (Camo *)CONCAT44(local_5c8._4_4_,auVar5._0_4_);
-  auVar34 = ZEXT464(0x3f800000);
-  auVar33 = ZEXT1264(ZEXT812(0));
-  if (*(char *)((longlong)&param_1->_padding_ + 4) == '\v') {
-    fVar27 = I_fclamp((param_1->m_friction).car.tgtFriction / (param_1->m_friction).car.baseFriction
-                      ,0.0,1.0);
-    fVar27 = auVar34._0_4_ - fVar27;
+            ((BgVehiclePhysics *)vehObj,(vec3_t *)((longlong)&vehObj->_padding_ + 4),&local_570);
+  fVar30 = SQRT(local_570.v[0] * local_570.v[0] + local_570.v[1] * local_570.v[1]) * 0.056818184;
+  auVar27._0_4_ = BgVehiclePhysics::GetNormalSpeed((BgVehiclePhysics *)vehObj);
+  auVar27._4_60_ = extraout_var;
+  auVar3 = vminss_avx(auVar27._0_16_,ZEXT416(0x3f4ccccd));
+  local_5c8 = (Camo *)CONCAT44(local_5c8._4_4_,auVar3._0_4_);
+  auVar28 = ZEXT464(0x3f800000);
+  auVar27 = ZEXT1264(ZEXT812(0));
+  if (*(char *)((longlong)&vehObj->_padding_ + 4) == '\v') {
+    fVar21 = I_fclamp((vehObj->m_friction).car.tgtFriction / (vehObj->m_friction).car.baseFriction,
+                      0.0,1.0);
+    fVar21 = auVar28._0_4_ - fVar21;
   }
   else {
-    fVar27 = 0.0;
+    fVar21 = 0.0;
   }
-  pdVar6 = DCONST_DVARFLT_bg_vehWheelOffsetForFx;
-  local_5cc = fVar27;
+  pdVar4 = DCONST_DVARFLT_bg_vehWheelOffsetForFx;
+  local_5cc = fVar21;
   if (DCONST_DVARFLT_bg_vehWheelOffsetForFx == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehWheelOffsetForFx);
-  fVar35 = (float)(pdVar6->current).integer;
-  local_5e0[0] = fVar35;
+  fVar29 = (float)(pdVar4->current).integer;
+  local_5e0[0] = fVar29;
   if (LOCAL_CLIENT_1 < this->m_localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
@@ -3240,213 +3245,213 @@ CgVehicleEventSystem::CarDriving_Vfx
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pPVar20 = g_particleManager + (int)this->m_localClientNum;
-  auVar38 = ZEXT1264(ZEXT812(0));
+  pmgr = g_particleManager + (int)this->m_localClientNum;
+  auVar32 = ZEXT1264(ZEXT812(0));
   BgVehiclePhysicsGround::Steering::ComputeAxis
-            (&param_1->m_steering,param_1,0,&local_550,(vec3_t *)0x0,auVar34._0_4_,auVar34._0_4_);
-  pdVar6 = DCONST_DVARFLT_bg_vehContactAheadForFx;
+            (&vehObj->m_steering,vehObj,0,&local_550,(vec3_t *)0x0,auVar28._0_4_,auVar28._0_4_);
+  pdVar4 = DCONST_DVARFLT_bg_vehContactAheadForFx;
   if (DCONST_DVARFLT_bg_vehContactAheadForFx == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehContactAheadForFx);
-  fVar31 = (pdVar6->current).value;
-  fVar28 = BgVehiclePhysics::GetNormalSpeed((BgVehiclePhysics *)param_1);
-  fVar28 = auVar34._0_4_ - fVar28;
-  local_5c0 = (DObj *)CONCAT44(local_5c0._4_4_,(auVar34._0_4_ - fVar28 * fVar28 * fVar28) * fVar31);
-  if ((param_2->vehiclePhysicsDef).vfxDrifting.threshold < fVar27) {
+  fVar25 = (pdVar4->current).value;
+  fVar22 = BgVehiclePhysics::GetNormalSpeed((BgVehiclePhysics *)vehObj);
+  fVar22 = auVar28._0_4_ - fVar22;
+  local_5c0 = (DObj *)CONCAT44(local_5c0._4_4_,(auVar28._0_4_ - fVar22 * fVar22 * fVar22) * fVar25);
+  if ((vehDef->vehiclePhysicsDef).vfxDrifting.threshold < fVar21) {
     BgVehiclePhysics::ComputeVelocityLocalSpace
-              ((BgVehiclePhysics *)param_1,(vec3_t *)&param_1->_padding_,&local_570);
-    if (auVar33._0_4_ < ABS(local_570.v[2])) {
-      auVar5 = vcmpss_avx(auVar33._0_16_,ZEXT416((uint)local_570.v[2]),2);
-      auVar5 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar34._0_16_,auVar5);
-      auVar38 = ZEXT1664(auVar5);
-      local_598.stickerIndices = auVar5._0_4_;
+              ((BgVehiclePhysics *)vehObj,(vec3_t *)&vehObj->_padding_,&local_570);
+    if (auVar27._0_4_ < ABS(local_570.v[2])) {
+      auVar3 = vcmpss_avx(auVar27._0_16_,ZEXT416((uint)local_570.v[2]),2);
+      auVar3 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar28._0_16_,auVar3);
+      auVar32 = ZEXT1664(auVar3);
+      local_598.stickerIndices = auVar3._0_4_;
     }
   }
-  pdVar6 = DCONST_DVARINT_bg_vehMaxWheelCountForFx;
-  auVar32 = ZEXT464(0xbf800000);
+  pdVar4 = DCONST_DVARINT_bg_vehMaxWheelCountForFx;
+  auVar26 = ZEXT464(0xbf800000);
   if (DCONST_DVARINT_bg_vehMaxWheelCountForFx == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehMaxWheelCountForFx);
-  local_598.stickerIndices = (ushort  [2])(pdVar6->current).unsignedInt;
-  if (param_1->m_wheelCount < (pdVar6->current).unsignedInt) {
-    local_598.stickerIndices = (ushort  [2])param_1->m_wheelCount;
+  local_598.stickerIndices = (ushort  [2])(pdVar4->current).unsignedInt;
+  if (vehObj->m_wheelCount < (pdVar4->current).unsignedInt) {
+    local_598.stickerIndices = (ushort  [2])vehObj->m_wheelCount;
   }
   local_5e4[0] = 0;
   local_5e4[1] = 0;
   if (local_598.stickerIndices != (ushort  [2])0x0) {
-    pfVar18 = param_1->m_wheels[0].m_contactPointWs.v + 1;
-    pPVar17 = (param_1->m_vfx).Skidding;
+    pfVar13 = vehObj->m_wheels[0].m_contactPointWs.v + 1;
+    phandle = (vehObj->m_vfx).Skidding;
     do {
-      if (param_1->m_wheelCount <= (uint)local_5e4) {
+      if (vehObj->m_wheelCount <= (uint)local_5e4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_ground.inl"
                            ,0xfc,ASSERT_TYPE_ASSERT,"(wheelNdx < m_wheelCount)","%s");
       }
-      uVar24 = (uint)pfVar18[0x19] >> 0x13 & 0x3f;
-      uVar25 = (ulonglong)uVar24;
-      if ((pfVar18[0x1a] == 2.3509886e-38) || (uVar24 == 0)) {
-        StopVfx(this,pPVar20,(ParticleSystemHandle *)(pPVar17 + -0x24));
-        StopVfx(this,pPVar20,pPVar17 + -0xc);
-        StopVfx(this,pPVar20,pPVar17);
-        StopVfx(this,pPVar20,pPVar17 + -0x18);
+      uVar18 = (uint)pfVar13[0x19] >> 0x13 & 0x3f;
+      uVar19 = (ulonglong)uVar18;
+      if ((pfVar13[0x1a] == 2.3509886e-38) || (uVar18 == 0)) {
+        StopVfx(this,pmgr,(ParticleSystemHandle *)(phandle + -0x24));
+        StopVfx(this,pmgr,phandle + -0xc);
+        StopVfx(this,pmgr,phandle);
+        StopVfx(this,pmgr,phandle + -0x18);
       }
       else {
-        fVar28 = auVar34._0_4_ - (float)((uint)local_5e4 & 1) * 2.0;
-        fVar27 = fVar28 * *(float *)&param_1->_padding_;
-        fVar31 = fVar28 * *(float *)((longlong)&param_1->_padding_ + 4);
-        fVar28 = fVar28 * *(float *)&param_1->_padding_;
-        fVar30 = fVar27 * fVar35;
-        local_590.v[0] = fVar30 + pfVar18[-1];
-        fVar37 = fVar31 * fVar35;
-        local_590.v[1] = fVar37 + *pfVar18;
-        fVar35 = fVar28 * fVar35;
-        local_590.v[2] = fVar35 + pfVar18[1];
-        fVar29 = auVar34._0_4_ - local_5c8._0_4_;
-        local_580.v[0] = fVar29 * pfVar18[2] + fVar27 * local_5c8._0_4_;
-        local_580.v[1] = fVar29 * pfVar18[3] + fVar31 * local_5c8._0_4_;
-        local_580.v[2] = fVar28 * local_5c8._0_4_ + fVar29 * pfVar18[4];
-        pWVar9 = BgVehiclePhysicsGround::GetWheel(param_1,(uint)local_5e4);
-        lVar21 = 0x5b0;
-        if ((pWVar9->m_state & 1) == 0) {
-          lVar21 = 0x520;
+        fVar22 = auVar28._0_4_ - (float)((uint)local_5e4 & 1) * 2.0;
+        fVar21 = fVar22 * *(float *)&vehObj->_padding_;
+        fVar25 = fVar22 * *(float *)((longlong)&vehObj->_padding_ + 4);
+        fVar22 = fVar22 * *(float *)&vehObj->_padding_;
+        fVar24 = fVar21 * fVar29;
+        local_590.v[0] = fVar24 + pfVar13[-1];
+        fVar31 = fVar25 * fVar29;
+        local_590.v[1] = fVar31 + *pfVar13;
+        fVar29 = fVar22 * fVar29;
+        local_590.v[2] = fVar29 + pfVar13[1];
+        fVar23 = auVar28._0_4_ - local_5c8._0_4_;
+        local_580.v[0] = fVar23 * pfVar13[2] + fVar21 * local_5c8._0_4_;
+        local_580.v[1] = fVar23 * pfVar13[3] + fVar25 * local_5c8._0_4_;
+        local_580.v[2] = fVar22 * local_5c8._0_4_ + fVar23 * pfVar13[4];
+        pWVar7 = BgVehiclePhysicsGround::GetWheel(vehObj,(uint)local_5e4);
+        lVar15 = 0x5b0;
+        if ((pWVar7->m_state & 1) == 0) {
+          lVar15 = 0x520;
         }
-        plVar22 = (longlong *)((longlong)local_5d8->doorBones + lVar21 + -0x34);
-        pWVar9 = BgVehiclePhysicsGround::GetWheel(param_1,(uint)local_5e4);
-        lVar21 = 0x598;
-        if ((pWVar9->m_state & 1) == 0) {
-          lVar21 = 0x508;
+        plVar16 = (longlong *)((longlong)local_5d8->doorBones + lVar15 + -0x34);
+        pWVar7 = BgVehiclePhysicsGround::GetWheel(vehObj,(uint)local_5e4);
+        lVar15 = 0x598;
+        if ((pWVar7->m_state & 1) == 0) {
+          lVar15 = 0x508;
         }
-        plVar10 = (longlong *)((longlong)local_5d8->doorBones + lVar21 + -0x34);
-        if ((fVar36 <= *(float *)(plVar10 + 1)) &&
-           (plVar10 = (longlong *)0x0, *(float *)(plVar22 + 1) < fVar36)) {
-          plVar10 = plVar22;
+        plVar8 = (longlong *)((longlong)local_5d8->doorBones + lVar15 + -0x34);
+        if ((fVar30 <= *(float *)(plVar8 + 1)) &&
+           (plVar8 = (longlong *)0x0, *(float *)(plVar16 + 1) < fVar30)) {
+          plVar8 = plVar16;
         }
-        pPVar16 = (ParticleSystemDef *)0x0;
-        if (((plVar10 != (longlong *)0x0) && (lVar21 = *plVar10, lVar21 != 0)) &&
-           (pPVar16 = *(ParticleSystemDef **)(lVar21 + 8 + uVar25 * 8),
-           pPVar16 == (ParticleSystemDef *)0x0)) {
-          pPVar16 = *(ParticleSystemDef **)(lVar21 + 0x128);
+        pPVar12 = (ParticleSystemDef *)0x0;
+        if (((plVar8 != (longlong *)0x0) && (lVar15 = *plVar8, lVar15 != 0)) &&
+           (pPVar12 = *(ParticleSystemDef **)(lVar15 + 8 + uVar19 * 8),
+           pPVar12 == (ParticleSystemDef *)0x0)) {
+          pPVar12 = *(ParticleSystemDef **)(lVar15 + 0x128);
         }
         PlayFactorDependentVfx
-                  (this,pPVar16,&local_590,&local_580,(ParticleSystemHandle *)(pPVar17 + -0x24),
+                  (this,pPVar12,&local_590,&local_580,(ParticleSystemHandle *)(phandle + -0x24),
                    (vec3_t *)0x0);
-        auVar5 = vcmpss_avx(ZEXT416((uint)pfVar18[0x15]),ZEXT416(0x80000000),2);
-        auVar5 = vblendvps_avx(auVar32._0_16_,auVar34._0_16_,auVar5);
-        fVar29 = auVar5._0_4_;
-        fVar28 = fVar29 * local_5c0._0_4_;
-        fVar27 = fVar28 * local_550.v[0] + pfVar18[-1];
-        fVar31 = fVar28 * local_550.v[1] + *pfVar18;
-        fVar28 = fVar28 * local_550.v[2] + pfVar18[1];
-        local_580.v[0] = fVar29 * local_550.v[0];
-        local_580.v[1] = fVar29 * local_550.v[1];
-        local_580.v[2] = fVar29 * local_550.v[2];
-        pVVar23 = local_5d8;
-        if (0.001 < pfVar18[0x12]) {
-          fVar29 = I_fclamp(pfVar18[0x16],auVar33._0_4_,auVar34._0_4_);
-          pVVar23 = local_5d8;
-          if (fVar29 <= auVar33._0_4_) {
-            StopVfx(this,pPVar20,pPVar17);
-            pVVar23 = local_5d8;
+        auVar3 = vcmpss_avx(ZEXT416((uint)pfVar13[0x15]),ZEXT416(0x80000000),2);
+        auVar3 = vblendvps_avx(auVar26._0_16_,auVar28._0_16_,auVar3);
+        fVar23 = auVar3._0_4_;
+        fVar22 = fVar23 * local_5c0._0_4_;
+        fVar21 = fVar22 * local_550.v[0] + pfVar13[-1];
+        fVar25 = fVar22 * local_550.v[1] + *pfVar13;
+        fVar22 = fVar22 * local_550.v[2] + pfVar13[1];
+        local_580.v[0] = fVar23 * local_550.v[0];
+        local_580.v[1] = fVar23 * local_550.v[1];
+        local_580.v[2] = fVar23 * local_550.v[2];
+        pVVar17 = local_5d8;
+        if (0.001 < pfVar13[0x12]) {
+          fVar23 = I_fclamp(pfVar13[0x16],auVar27._0_4_,auVar28._0_4_);
+          pVVar17 = local_5d8;
+          if (fVar23 <= auVar27._0_4_) {
+            StopVfx(this,pmgr,phandle);
+            pVVar17 = local_5d8;
           }
           else {
-            local_590.v[0] = fVar30 + fVar27;
-            local_590.v[1] = fVar37 + fVar31;
-            local_590.v[2] = fVar28 + fVar35;
-            pVVar11 = (VehiclePhysicsVfxGroup *)0x0;
-            if ((local_5d8->vehiclePhysicsDef).vfxSkidding.threshold < fVar29) {
-              pVVar11 = &(local_5d8->vehiclePhysicsDef).vfxSkidding;
+            local_590.v[0] = fVar24 + fVar21;
+            local_590.v[1] = fVar31 + fVar25;
+            local_590.v[2] = fVar22 + fVar29;
+            pVVar9 = (VehiclePhysicsVfxGroup *)0x0;
+            if ((local_5d8->vehiclePhysicsDef).vfxSkidding.threshold < fVar23) {
+              pVVar9 = &(local_5d8->vehiclePhysicsDef).vfxSkidding;
             }
-            pPVar16 = (ParticleSystemDef *)0x0;
-            if (((pVVar11 != (VehiclePhysicsVfxGroup *)0x0) &&
-                (pFVar4 = pVVar11->surfaceEffects, pFVar4 != (FootstepVFX *)0x0)) &&
-               (pPVar16 = pFVar4->footstepVFX[uVar25].particleSystemDef,
-               pPVar16 == (ParticleSystemDef *)0x0)) {
-              pPVar16 = pFVar4->footstepVFX[0x24].particleSystemDef;
+            pPVar12 = (ParticleSystemDef *)0x0;
+            if (((pVVar9 != (VehiclePhysicsVfxGroup *)0x0) &&
+                (pFVar2 = pVVar9->surfaceEffects, pFVar2 != (FootstepVFX *)0x0)) &&
+               (pPVar12 = pFVar2->footstepVFX[uVar19].particleSystemDef,
+               pPVar12 == (ParticleSystemDef *)0x0)) {
+              pPVar12 = pFVar2->footstepVFX[0x24].particleSystemDef;
             }
-            PlayFactorDependentVfx(this,pPVar16,&local_590,&local_580,pPVar17,(vec3_t *)0x0);
+            PlayFactorDependentVfx(this,pPVar12,&local_590,&local_580,phandle,(vec3_t *)0x0);
           }
         }
-        fVar29 = I_fclamp(auVar34._0_4_ - pfVar18[0x17],auVar33._0_4_,auVar34._0_4_);
-        if (fVar29 <= auVar33._0_4_) {
-          StopVfx(this,pPVar20,pPVar17 + -0x18);
+        fVar23 = I_fclamp(auVar28._0_4_ - pfVar13[0x17],auVar27._0_4_,auVar28._0_4_);
+        if (fVar23 <= auVar27._0_4_) {
+          StopVfx(this,pmgr,phandle + -0x18);
         }
         else {
-          local_590.v[0] = fVar27 + fVar30;
-          local_590.v[1] = fVar37 + fVar31;
-          local_590.v[2] = fVar28 + fVar35;
-          pVVar11 = &(pVVar23->vehiclePhysicsDef).vfxBrakingHard;
-          if ((fVar36 <= (pVVar23->vehiclePhysicsDef).vfxBrakingHard.threshold) &&
-             (pVVar11 = (VehiclePhysicsVfxGroup *)0x0,
-             (pVVar23->vehiclePhysicsDef).vfxBrakingLight.threshold < fVar36)) {
-            pVVar11 = &(pVVar23->vehiclePhysicsDef).vfxBrakingLight;
+          local_590.v[0] = fVar21 + fVar24;
+          local_590.v[1] = fVar31 + fVar25;
+          local_590.v[2] = fVar22 + fVar29;
+          pVVar9 = &(pVVar17->vehiclePhysicsDef).vfxBrakingHard;
+          if ((fVar30 <= (pVVar17->vehiclePhysicsDef).vfxBrakingHard.threshold) &&
+             (pVVar9 = (VehiclePhysicsVfxGroup *)0x0,
+             (pVVar17->vehiclePhysicsDef).vfxBrakingLight.threshold < fVar30)) {
+            pVVar9 = &(pVVar17->vehiclePhysicsDef).vfxBrakingLight;
           }
-          pPVar16 = (ParticleSystemDef *)0x0;
-          if (((pVVar11 != (VehiclePhysicsVfxGroup *)0x0) &&
-              (pFVar4 = pVVar11->surfaceEffects, pFVar4 != (FootstepVFX *)0x0)) &&
-             (pPVar16 = pFVar4->footstepVFX[uVar25].particleSystemDef,
-             pPVar16 == (ParticleSystemDef *)0x0)) {
-            pPVar16 = pFVar4->footstepVFX[0x24].particleSystemDef;
+          pPVar12 = (ParticleSystemDef *)0x0;
+          if (((pVVar9 != (VehiclePhysicsVfxGroup *)0x0) &&
+              (pFVar2 = pVVar9->surfaceEffects, pFVar2 != (FootstepVFX *)0x0)) &&
+             (pPVar12 = pFVar2->footstepVFX[uVar19].particleSystemDef,
+             pPVar12 == (ParticleSystemDef *)0x0)) {
+            pPVar12 = pFVar2->footstepVFX[0x24].particleSystemDef;
           }
-          PlayFactorDependentVfx(this,pPVar16,&local_590,&local_580,pPVar17 + -0x18,(vec3_t *)0x0);
+          PlayFactorDependentVfx(this,pPVar12,&local_590,&local_580,phandle + -0x18,(vec3_t *)0x0);
         }
-        if ((local_5cc <= auVar33._0_4_) || (fVar27 = auVar38._0_4_, fVar27 == auVar33._0_4_)) {
-          StopVfx(this,pPVar20,pPVar17 + -0xc);
-          fVar35 = local_5e0[0];
+        if ((local_5cc <= auVar27._0_4_) || (fVar21 = auVar32._0_4_, fVar21 == auVar27._0_4_)) {
+          StopVfx(this,pmgr,phandle + -0xc);
+          fVar29 = local_5e0[0];
         }
         else {
-          local_580.v[0] = fVar27 * *(float *)&param_1->_padding_;
-          local_580.v[1] = fVar27 * *(float *)((longlong)&param_1->_padding_ + 4);
-          local_580.v[2] = fVar27 * *(float *)&param_1->_padding_;
-          local_590.v[0] = local_580.v[0] * local_5e0[0] + pfVar18[-1];
-          local_590.v[1] = local_580.v[1] * local_5e0[0] + *pfVar18;
-          local_590.v[2] = local_580.v[2] * local_5e0[0] + pfVar18[1];
-          pVVar11 = (VehiclePhysicsVfxGroup *)0x0;
-          if ((pVVar23->vehiclePhysicsDef).vfxDrifting.threshold < local_5cc) {
-            pVVar11 = &(pVVar23->vehiclePhysicsDef).vfxDrifting;
+          local_580.v[0] = fVar21 * *(float *)&vehObj->_padding_;
+          local_580.v[1] = fVar21 * *(float *)((longlong)&vehObj->_padding_ + 4);
+          local_580.v[2] = fVar21 * *(float *)&vehObj->_padding_;
+          local_590.v[0] = local_580.v[0] * local_5e0[0] + pfVar13[-1];
+          local_590.v[1] = local_580.v[1] * local_5e0[0] + *pfVar13;
+          local_590.v[2] = local_580.v[2] * local_5e0[0] + pfVar13[1];
+          pVVar9 = (VehiclePhysicsVfxGroup *)0x0;
+          if ((pVVar17->vehiclePhysicsDef).vfxDrifting.threshold < local_5cc) {
+            pVVar9 = &(pVVar17->vehiclePhysicsDef).vfxDrifting;
           }
-          pPVar16 = (ParticleSystemDef *)0x0;
-          if (((pVVar11 != (VehiclePhysicsVfxGroup *)0x0) &&
-              (pFVar4 = pVVar11->surfaceEffects, pFVar4 != (FootstepVFX *)0x0)) &&
-             (pPVar16 = pFVar4->footstepVFX[uVar25].particleSystemDef,
-             pPVar16 == (ParticleSystemDef *)0x0)) {
-            pPVar16 = pFVar4->footstepVFX[0x24].particleSystemDef;
+          pPVar12 = (ParticleSystemDef *)0x0;
+          if (((pVVar9 != (VehiclePhysicsVfxGroup *)0x0) &&
+              (pFVar2 = pVVar9->surfaceEffects, pFVar2 != (FootstepVFX *)0x0)) &&
+             (pPVar12 = pFVar2->footstepVFX[uVar19].particleSystemDef,
+             pPVar12 == (ParticleSystemDef *)0x0)) {
+            pPVar12 = pFVar2->footstepVFX[0x24].particleSystemDef;
           }
-          fVar35 = local_5e0[0];
-          PlayFactorDependentVfx(this,pPVar16,&local_590,&local_580,pPVar17 + -0xc,(vec3_t *)0x0);
+          fVar29 = local_5e0[0];
+          PlayFactorDependentVfx(this,pPVar12,&local_590,&local_580,phandle + -0xc,(vec3_t *)0x0);
         }
       }
       local_5e4 = (ushort  [2])((int)local_5e4 + 1);
-      pPVar17 = pPVar17 + 1;
-      pfVar18 = pfVar18 + 0x26;
-      auVar32 = ZEXT464(0xbf800000);
+      phandle = phandle + 1;
+      pfVar13 = pfVar13 + 0x26;
+      auVar26 = ZEXT464(0xbf800000);
     } while ((uint)local_5e4 < (uint)local_598.stickerIndices);
   }
-  bVar7 = Com_GameMode_SupportsFeature(VEHICLE_CAMO);
-  if ((bVar7) &&
-     (bVar7 = Com_GameMode_SupportsFeature(POST_LAUNCH_VEHICLE_CAMO_STICKER),
-     pdVar6 = DVARBOOL_bg_vehicleEnableCamoVFX, bVar7)) {
+  bVar5 = Com_GameMode_SupportsFeature(VEHICLE_CAMO);
+  if ((bVar5) &&
+     (bVar5 = Com_GameMode_SupportsFeature(POST_LAUNCH_VEHICLE_CAMO_STICKER),
+     pdVar4 = DVARBOOL_bg_vehicleEnableCamoVFX, bVar5)) {
     if (DVARBOOL_bg_vehicleEnableCamoVFX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_vehicleEnableCamoVFX);
-    if ((pdVar6->current).enabled != false) {
-      pcVar12 = CG_GetEntity(this->m_localClientNum,(int)param_1->_padding_);
+    if ((pdVar4->current).enabled != false) {
+      pose = CG_GetEntity(this->m_localClientNum,(int)vehObj->_padding_);
       local_598.stickerIndices[0] = 0;
       local_598.stickerIndices[1] = 0;
       local_598.camoIndex = 0;
       BG_Vehicle_GetStickerCamoMaterialIndices
-                (&(pcVar12->nextState).lerp.u.vehicle.stickerAndCamo,&local_598);
+                (&(pose->nextState).lerp.u.vehicle.stickerAndCamo,&local_598);
       local_5c8 = BG_Camo_GetVehicleCamo((uint)local_598.camoIndex);
-      uVar24 = (uint)(pcVar12->nextState).number;
-      if (0x9e4 < uVar24) {
+      uVar18 = (uint)(pose->nextState).number;
+      if (0x9e4 < uVar18) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                            ASSERT_TYPE_ASSERT,
@@ -3459,120 +3464,118 @@ CgVehicleEventSystem::CarDriving_Vfx
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                            "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
       }
-      uVar24 = uVar24 + this->m_localClientNum * 0x9e5;
-      if (0x13c9 < uVar24) {
+      uVar18 = uVar18 + this->m_localClientNum * 0x9e5;
+      if (0x13c9 < uVar18) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                            ASSERT_TYPE_ASSERT,
                            "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      sVar2 = clientObjMap[(int)uVar24];
-      if (sVar2 != 0) {
-        if (s_objCount <= (uint)(int)sVar2) {
+      sVar1 = clientObjMap[(int)uVar18];
+      if (sVar1 != 0) {
+        if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x40
                              ,ASSERT_TYPE_ASSERT,
                              "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                              "%s\n\t( objIndex ) = %i");
         }
-        local_5c0 = (DObj *)(s_objBuf + (uint)(int)sVar2);
+        local_5c0 = (DObj *)(s_objBuf + (uint)(int)sVar1);
         if (((local_5c0 != (DObj *)0x0) && (local_5c8 != (Camo *)0x0)) &&
            ((local_5c8->vehVfxTailLight).particleSystemDef != (ParticleSystemDef *)0x0)) {
-          CG_GetPoseOrigin(&pcVar12->pose,&local_5b0);
-          pCVar13 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
-          if (pCVar13 == (CgVehicleSystem *)0x0) {
+          CG_GetPoseOrigin(&pose->pose,&local_5b0);
+          pCVar10 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
+          if (pCVar10 == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp"
                                ,0x561,ASSERT_TYPE_ASSERT,"(vehSystem)","%s");
           }
           local_5d8 = (VehicleDef *)
                       CONCAT44(scr_const.tag_light_back_right,scr_const.tag_light_back_left);
-          uVar24 = 0;
-          psVar26 = (scr_string_t *)&local_5d8;
-          fVar36 = 0.01;
-          fVar27 = 10000.0;
-          fVar35 = 0.5;
-          fVar31 = 0.001;
+          uVar18 = 0;
+          psVar20 = (scr_string_t *)&local_5d8;
+          fVar30 = 0.01;
+          fVar21 = 10000.0;
+          fVar29 = 0.5;
+          fVar25 = 0.001;
           do {
-            sVar3 = *psVar26;
-            iVar8 = ::DObjGetBoneIndexInternal(local_5c0,sVar3,local_5d0,local_5b8);
-            if (iVar8 != 0) {
+            name = *psVar20;
+            iVar6 = ::DObjGetBoneIndexInternal(local_5c0,name,local_5d0,local_5b8);
+            if (iVar6 != 0) {
               local_5e0[0] = 3.5593e-43;
-              pvVar14 = (vec4_t *)
-                        (**(code **)(pCVar13->_padding_ + 200))
-                                  (pCVar13,(int)param_1->_padding_,sVar3,local_5e0);
-              if ((pvVar14 != (vec4_t *)0x0) && (local_5e0[0] != 3.5593e-43)) {
-                QuatToAxis(pvVar14,&local_510);
-                local_540.v[0] = fVar36 * (float)local_510._0_4_ + pvVar14[1].v[0];
-                local_540.v[1] =
-                     fVar36 * (float)local_510._4_4_ + *(float *)((longlong)pvVar14 + 0x14);
-                local_540.v[2] =
-                     fVar36 * (float)local_510._8_4_ + *(float *)((longlong)pvVar14 + 0x18);
-                ptVar1 = (tmat33_t<vec3_t> *)((longlong)&param_1->_padding_ + 4);
-                AxisTransformVec3(ptVar1,&local_540,&local_530);
+              quat = (vec4_t *)
+                     (**(code **)(pCVar10->_padding_ + 200))
+                               (pCVar10,(int)vehObj->_padding_,name,local_5e0);
+              if ((quat != (vec4_t *)0x0) && (local_5e0[0] != 3.5593e-43)) {
+                QuatToAxis(quat,&local_510);
+                local_540.v[0] = fVar30 * (float)local_510._0_4_ + quat[1].v[0];
+                local_540.v[1] = fVar30 * (float)local_510._4_4_ + *(float *)((longlong)quat + 0x14)
+                ;
+                local_540.v[2] = fVar30 * (float)local_510._8_4_ + *(float *)((longlong)quat + 0x18)
+                ;
+                axes = (tmat33_t<vec3_t> *)((longlong)&vehObj->_padding_ + 4);
+                AxisTransformVec3(axes,&local_540,&local_530);
                 local_590.v[0] = local_530.v[0] + local_5b0.v[0];
                 local_590.v[1] = local_530.v[1] + local_5b0.v[1];
                 local_590.v[2] = local_530.v[2] + local_5b0.v[2];
                 local_520.v[0] =
-                     (float)local_510._4_4_ * *(float *)&param_1->_padding_ +
-                     (float)local_510._0_4_ * *(float *)ptVar1 +
-                     (float)local_510._8_4_ * *(float *)((longlong)&param_1->_padding_ + 4);
+                     (float)local_510._4_4_ * *(float *)&vehObj->_padding_ +
+                     (float)local_510._0_4_ * *(float *)axes +
+                     (float)local_510._8_4_ * *(float *)((longlong)&vehObj->_padding_ + 4);
                 local_520.v[1] =
-                     (float)local_510._4_4_ * *(float *)((longlong)&param_1->_padding_ + 4) +
-                     (float)local_510._0_4_ * *(float *)&param_1->_padding_ +
-                     (float)local_510._8_4_ * *(float *)&param_1->_padding_;
+                     (float)local_510._4_4_ * *(float *)((longlong)&vehObj->_padding_ + 4) +
+                     (float)local_510._0_4_ * *(float *)&vehObj->_padding_ +
+                     (float)local_510._8_4_ * *(float *)&vehObj->_padding_;
                 local_520.v[2] =
-                     (float)local_510._4_4_ * *(float *)&param_1->_padding_ +
-                     (float)local_510._0_4_ * *(float *)((longlong)&param_1->_padding_ + 4) +
-                     (float)local_510._8_4_ * *(float *)((longlong)&param_1->_padding_ + 4);
+                     (float)local_510._4_4_ * *(float *)&vehObj->_padding_ +
+                     (float)local_510._0_4_ * *(float *)((longlong)&vehObj->_padding_ + 4) +
+                     (float)local_510._8_4_ * *(float *)((longlong)&vehObj->_padding_ + 4);
                 PhysicsVehicle_ComputePointVelocity
-                          ((vec3_t *)((longlong)&param_1->_padding_ + 4),
-                           (vec3_t *)&param_1->_padding_,
-                           (vec3_t *)((longlong)&param_1->_padding_ + 4),&local_590,&local_560);
-                pcVar15 = CG_GetLocalClientGlobals(this->m_localClientNum);
-                fVar28 = (float)pcVar15->frametime * fVar31;
-                local_590.v[0] = fVar28 * local_560.v[0] + local_590.v[0];
-                local_590.v[1] = fVar28 * local_560.v[1] + local_590.v[1];
-                local_590.v[2] = fVar28 * local_560.v[2] + local_590.v[2];
-                fVar28 = SQRT(local_560.v[1] * local_560.v[1] + local_560.v[0] * local_560.v[0] +
+                          ((vec3_t *)((longlong)&vehObj->_padding_ + 4),(vec3_t *)&vehObj->_padding_
+                           ,(vec3_t *)((longlong)&vehObj->_padding_ + 4),&local_590,&local_560);
+                pcVar11 = CG_GetLocalClientGlobals(this->m_localClientNum);
+                fVar22 = (float)pcVar11->frametime * fVar25;
+                local_590.v[0] = fVar22 * local_560.v[0] + local_590.v[0];
+                local_590.v[1] = fVar22 * local_560.v[1] + local_590.v[1];
+                local_590.v[2] = fVar22 * local_560.v[2] + local_590.v[2];
+                fVar22 = SQRT(local_560.v[1] * local_560.v[1] + local_560.v[0] * local_560.v[0] +
                               local_560.v[2] * local_560.v[2]);
-                if ((fVar28 <= auVar33._0_4_) ||
-                   ((fVar30 = Dvar_GetFloat_Internal_DebugName
+                if ((fVar22 <= auVar27._0_4_) ||
+                   ((fVar24 = Dvar_GetFloat_Internal_DebugName
                                         (DVARFLT_bg_vehiclePlayTailLightSpeedThreshold,
                                          "bg_vehiclePlayTailLightSpeedThreshold"),
-                    local_560.v[1] * *(float *)&param_1->_padding_ +
-                    local_560.v[0] * *(float *)ptVar1 +
-                    local_560.v[2] * *(float *)((longlong)&param_1->_padding_ + 4) <=
-                    fVar28 * fVar36 || (fVar28 <= fVar30)))) {
-                  StopVfx(this,pPVar20,(param_1->m_vfx).CamoTailLight + uVar24);
+                    local_560.v[1] * *(float *)&vehObj->_padding_ + local_560.v[0] * *(float *)axes
+                    + local_560.v[2] * *(float *)((longlong)&vehObj->_padding_ + 4) <=
+                    fVar22 * fVar30 || (fVar22 <= fVar24)))) {
+                  StopVfx(this,pmgr,(vehObj->m_vfx).CamoTailLight + uVar18);
                 }
                 else {
                   PlayFactorDependentVfx
                             (this,(local_5c8->vehVfxTailLight).particleSystemDef,&local_590,
-                             &local_520,(param_1->m_vfx).CamoTailLight + uVar24,(vec3_t *)0x0);
+                             &local_520,(vehObj->m_vfx).CamoTailLight + uVar18,(vec3_t *)0x0);
                 }
-                bVar7 = Dvar_GetBool_Internal_DebugName
+                bVar5 = Dvar_GetBool_Internal_DebugName
                                   (DCONST_DVARBOOL_bg_vehicleEnableCamoVFXDebugDraw,
                                    "bg_vehicleEnableCamoVFXDebugDraw");
-                if (bVar7) {
-                  CG_DebugSphere(&local_590,auVar34._0_4_,&colorBlue,0,5);
+                if (bVar5) {
+                  CG_DebugSphere(&local_590,auVar28._0_4_,&colorBlue,0,5);
                   local_570.v[0] = local_590.v[0];
                   local_570.v[1] = local_590.v[1];
-                  local_570.v[2] = fVar27 + local_590.v[2];
+                  local_570.v[2] = fVar21 + local_590.v[2];
                   CG_DebugLine(&local_590,&local_570,&colorBlue,0,5);
                   sprintf(local_4e8,"%s\nSpeed:%6.3f");
-                  CG_DebugString(&local_590,&colorCyan,fVar35,local_4e8,0,1);
+                  CG_DebugString(&local_590,&colorCyan,fVar29,local_4e8,0,1);
                 }
               }
             }
-            uVar24 = uVar24 + 1;
-            psVar26 = psVar26 + 1;
-          } while (uVar24 < 2);
-          pvVar19 = &local_5b0;
-          for (lVar21 = 0xc; lVar21 != 0; lVar21 = lVar21 + -1) {
-            *(undefined1 *)pvVar19 = 0;
-            pvVar19 = (vec3_t *)((longlong)&(pvVar19->_s_1).x + 1);
+            uVar18 = uVar18 + 1;
+            psVar20 = psVar20 + 1;
+          } while (uVar18 < 2);
+          pvVar14 = &local_5b0;
+          for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
+            *(undefined1 *)pvVar14 = 0;
+            pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
           }
         }
       }
@@ -3604,13 +3607,13 @@ CgVehicleEventSystem::CarDriving_Vfx
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 bool __thiscall
-CgVehicleEventSystem::IsVfxHandleValid(CgVehicleEventSystem *this,ParticleSystemHandle *param_1)
+CgVehicleEventSystem::IsVfxHandleValid(CgVehicleEventSystem *this,ParticleSystemHandle *phandle)
 
 {
   ParticleSystemHandle PVar1;
   
-  if ((((param_1 != (ParticleSystemHandle *)0x0) &&
-       (PVar1 = *param_1, PVar1 != PARTICLE_SYSTEM_INVALID_HANDLE)) &&
+  if ((((phandle != (ParticleSystemHandle *)0x0) &&
+       (PVar1 = *phandle, PVar1 != PARTICLE_SYSTEM_INVALID_HANDLE)) &&
       (g_particleSystemsGeneration[(int)this->m_localClientNum][PVar1 & 0xfff].__all32 == PVar1)) &&
      ((ParticleSystem *)0xfff < g_particleSystems[(int)this->m_localClientNum][PVar1 & 0xfff])) {
     return true;
@@ -3641,19 +3644,18 @@ CgVehicleEventSystem::IsVfxHandleValid(CgVehicleEventSystem *this,ParticleSystem
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-CgVehicleEventSystem::StopAllVfxOnVehicle
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1)
+CgVehicleEventSystem::StopAllVfxOnVehicle(CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj)
 
 {
-  ParticleManager *pPVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  longlong lVar4;
-  ParticleSystemHandle *pPVar5;
+  ParticleManager *pmgr;
+  uint uVar1;
+  ulonglong uVar2;
+  longlong lVar3;
+  ParticleSystemHandle *pPVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
   
-  lVar6 = 2;
+  lVar5 = 2;
   if (LOCAL_CLIENT_1 < this->m_localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
@@ -3661,38 +3663,38 @@ CgVehicleEventSystem::StopAllVfxOnVehicle
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar3 = 0;
-  pPVar1 = g_particleManager + (int)this->m_localClientNum;
-  if (param_1->m_wheelCount != 0) {
+  uVar2 = 0;
+  pmgr = g_particleManager + (int)this->m_localClientNum;
+  if (vehObj->m_wheelCount != 0) {
     do {
-      StopVfx(this,pPVar1,(param_1->m_vfx).Driving + uVar3);
-      StopVfx(this,pPVar1,(param_1->m_vfx).Drifting + uVar3);
-      StopVfx(this,pPVar1,(param_1->m_vfx).Skidding + uVar3);
-      StopVfx(this,pPVar1,(param_1->m_vfx).Braking + uVar3);
-      uVar2 = (int)uVar3 + 1;
-      uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_1->m_wheelCount);
+      StopVfx(this,pmgr,(vehObj->m_vfx).Driving + uVar2);
+      StopVfx(this,pmgr,(vehObj->m_vfx).Drifting + uVar2);
+      StopVfx(this,pmgr,(vehObj->m_vfx).Skidding + uVar2);
+      StopVfx(this,pmgr,(vehObj->m_vfx).Braking + uVar2);
+      uVar1 = (int)uVar2 + 1;
+      uVar2 = (ulonglong)uVar1;
+    } while (uVar1 < vehObj->m_wheelCount);
   }
-  lVar4 = 4;
-  pPVar5 = (param_1->m_vfx).Impact;
-  lVar7 = 4;
+  lVar3 = 4;
+  pPVar4 = (vehObj->m_vfx).Impact;
+  lVar6 = 4;
   do {
-    StopVfx(this,pPVar1,pPVar5);
-    pPVar5 = pPVar5 + 1;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
-  pPVar5 = (param_1->m_vfx).CamoTailLight;
-  do {
-    StopVfx(this,pPVar1,pPVar5);
-    pPVar5 = pPVar5 + 1;
+    StopVfx(this,pmgr,pPVar4);
+    pPVar4 = pPVar4 + 1;
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
-  pPVar5 = (param_1->m_vfx).CamoDoorSmoke;
+  pPVar4 = (vehObj->m_vfx).CamoTailLight;
   do {
-    StopVfx(this,pPVar1,pPVar5);
-    pPVar5 = pPVar5 + 1;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+    StopVfx(this,pmgr,pPVar4);
+    pPVar4 = pPVar4 + 1;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
+  pPVar4 = (vehObj->m_vfx).CamoDoorSmoke;
+  do {
+    StopVfx(this,pmgr,pPVar4);
+    pPVar4 = pPVar4 + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   return;
 }
 
@@ -3702,22 +3704,22 @@ CgVehicleEventSystem::StopAllVfxOnVehicle
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-CgVehicleEventSystem::StopAllSoundsOnVehicle(CgVehicleEventSystem *this,int param_1,uint param_2)
+CgVehicleEventSystem::StopAllSoundsOnVehicle(CgVehicleEventSystem *this,int entNum,uint vehIndex)
 
 {
   CgSoundSystem *this_00;
   
   this_00 = CgSoundSystem::GetSoundSystem(this->m_localClientNum);
-  CgSoundSystem::StopSoundsOnEnt(this_00,param_1);
-  this->m_vehiclePlaybackIds[param_2].ids[0] = 0;
-  this->m_vehiclePlaybackIds[param_2].ids[1] = 0;
-  this->m_vehiclePlaybackIds[param_2].ids[2] = 0;
-  this->m_vehiclePlaybackIds[param_2].ids[3] = 0;
-  this->m_vehiclePlaybackIds[param_2].ids[4] = 0;
-  this->m_vehiclePlaybackIds[param_2].ids[5] = 0;
-  this->m_vehiclePlaybackIds[param_2].ids[6] = 0;
-  this->m_vehiclePlaybackIds[param_2].ids[7] = 0;
-  *(undefined8 *)(this->m_vehiclePlaybackIds[param_2].ids + 8) = 0;
+  CgSoundSystem::StopSoundsOnEnt(this_00,entNum);
+  this->m_vehiclePlaybackIds[vehIndex].ids[0] = 0;
+  this->m_vehiclePlaybackIds[vehIndex].ids[1] = 0;
+  this->m_vehiclePlaybackIds[vehIndex].ids[2] = 0;
+  this->m_vehiclePlaybackIds[vehIndex].ids[3] = 0;
+  this->m_vehiclePlaybackIds[vehIndex].ids[4] = 0;
+  this->m_vehiclePlaybackIds[vehIndex].ids[5] = 0;
+  this->m_vehiclePlaybackIds[vehIndex].ids[6] = 0;
+  this->m_vehiclePlaybackIds[vehIndex].ids[7] = 0;
+  *(undefined8 *)(this->m_vehiclePlaybackIds[vehIndex].ids + 8) = 0;
   return;
 }
 
@@ -3754,8 +3756,8 @@ CgVehicleEventSystem::StopAllSoundsOnVehicle(CgVehicleEventSystem *this,int para
 
 void __thiscall
 CgVehicleEventSystem::PlayFactorDependentVfx
-          (CgVehicleEventSystem *this,ParticleSystemDef *param_1,vec3_t *param_2,vec3_t *param_3,
-          ParticleSystemHandle *param_4,vec3_t *param_5)
+          (CgVehicleEventSystem *this,ParticleSystemDef *pDef,vec3_t *posWs,vec3_t *normal,
+          ParticleSystemHandle *phandle,vec3_t *invertAxis)
 
 {
   float fVar1;
@@ -3821,10 +3823,10 @@ CgVehicleEventSystem::PlayFactorDependentVfx
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x5ed,ASSERT_TYPE_ASSERT,"(particleMgr)","%s");
   }
-  if (param_4 == (ParticleSystemHandle *)0x0) {
+  if (phandle == (ParticleSystemHandle *)0x0) {
     return;
   }
-  PVar13 = *param_4;
+  PVar13 = *phandle;
   if (PVar13 != PARTICLE_SYSTEM_INVALID_HANDLE) {
     LVar6 = this->m_localClientNum;
     if ((g_particleSystemsGeneration[(int)LVar6][PVar13 & 0xfff].__all32 == PVar13) &&
@@ -3838,18 +3840,18 @@ CgVehicleEventSystem::PlayFactorDependentVfx
         pPVar16 = g_particleSystems[(int)LVar6][(longlong)pPVar15];
       }
       if (pPVar16 != (ParticleSystem *)0x0) {
-        if ((pPVar16->m_isRunning != false) && (param_1 != (ParticleSystemDef *)0x0)) {
+        if ((pPVar16->m_isRunning != false) && (pDef != (ParticleSystemDef *)0x0)) {
           if (pPVar16->m_pSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h"
                                ,0xc1,ASSERT_TYPE_ASSERT,"(m_pSystemDef)","%s");
           }
-          if (param_1 == pPVar16->m_pSystemDef) {
+          if (pDef == pPVar16->m_pSystemDef) {
             auVar20._4_8_ = local_128._4_8_;
-            auVar20._0_4_ = param_2->v[0];
+            auVar20._0_4_ = posWs->v[0];
             auVar20._12_4_ = 0;
-            auVar21 = vinsertps_avx(auVar20,ZEXT416((uint)param_2->v[1]),0x10);
-            _Var7 = (__m128)vinsertps_avx(auVar21,ZEXT416((uint)param_2->v[2]),0x20);
+            auVar21 = vinsertps_avx(auVar20,ZEXT416((uint)posWs->v[1]),0x10);
+            _Var7 = (__m128)vinsertps_avx(auVar21,ZEXT416((uint)posWs->v[2]),0x20);
             (pPVar16->m_systemTransform).w.v = _Var7;
             auVar9._0_8_ = (pPVar16->m_systemTransform)._padding_;
             auVar9._8_8_ = (pPVar16->m_systemTransform)._padding_;
@@ -3886,23 +3888,23 @@ CgVehicleEventSystem::PlayFactorDependentVfx
             return;
           }
         }
-        StopVfx(this,this_00,param_4);
+        StopVfx(this,this_00,phandle);
         return;
       }
       goto LAB_1403f9e48;
     }
   }
-  if (param_4 == (ParticleSystemHandle *)0x0) {
+  if (phandle == (ParticleSystemHandle *)0x0) {
     return;
   }
-  if (param_1 != (ParticleSystemDef *)0x0) {
+  if (pDef != (ParticleSystemDef *)0x0) {
     auVar21._4_8_ = local_128._4_8_;
-    auVar21._0_4_ = param_2->v[0];
+    auVar21._0_4_ = posWs->v[0];
     auVar21._12_4_ = 0;
-    auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)param_2->v[1]),0x10);
-    _Var7 = (__m128)vinsertps_avx(auVar21,ZEXT416((uint)param_2->v[2]),0x20);
+    auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)posWs->v[1]),0x10);
+    _Var7 = (__m128)vinsertps_avx(auVar21,ZEXT416((uint)posWs->v[2]),0x20);
     local_d8 = _Var7;
-    BG_AxisFromForward(param_3,identityMatrix33.m + 2,(tmat33_t<vec3_t> *)&local_118);
+    BG_AxisFromForward(normal,identityMatrix33.m + 2,(tmat33_t<vec3_t> *)&local_118);
     fVar22 = local_118;
     fVar23 = fStack_10c;
     fVar24 = fStack_100;
@@ -3912,13 +3914,13 @@ CgVehicleEventSystem::PlayFactorDependentVfx
     fVar10 = fStack_114;
     fVar11 = fStack_110;
     fVar12 = fStack_108;
-    if (param_5 != (vec3_t *)0x0) {
-      fVar1 = param_5->v[0];
-      fVar2 = param_5->v[1];
+    if (invertAxis != (vec3_t *)0x0) {
+      fVar1 = invertAxis->v[0];
+      fVar2 = invertAxis->v[1];
       local_118 = local_118 * fVar1;
       fStack_110 = fStack_110 * fVar1;
       fStack_114 = fStack_114 * fVar1;
-      fVar1 = param_5->v[2];
+      fVar1 = invertAxis->v[2];
       fStack_10c = fStack_10c * fVar2;
       fStack_108 = fStack_108 * fVar2;
       fStack_fc = fVar1 * fStack_fc;
@@ -3956,14 +3958,14 @@ CgVehicleEventSystem::PlayFactorDependentVfx
     uStack_8c = g_one.v._12_4_ & g_keepW.v._12_4_;
     pcVar14 = CG_GetLocalClientGlobals(this->m_localClientNum);
     PVar13 = ParticleManager::AddSystem
-                       (this_00,this->m_localClientNum,param_1,(float4 *)&local_d8,
-                        (vector3 *)&local_c8,pcVar14->time,PARTICLE_SYSTEM_FLAG_NONE,(FxCamera *)0x0
-                        ,(FxMarkSpawnData *)0x0);
-    *param_4 = PVar13;
+                       (this_00,this->m_localClientNum,pDef,(float4 *)&local_d8,(vector3 *)&local_c8
+                        ,pcVar14->time,PARTICLE_SYSTEM_FLAG_NONE,(FxCamera *)0x0,
+                        (FxMarkSpawnData *)0x0);
+    *phandle = PVar13;
     return;
   }
 LAB_1403f9e48:
-  *param_4 = PARTICLE_SYSTEM_INVALID_HANDLE;
+  *phandle = PARTICLE_SYSTEM_INVALID_HANDLE;
   return;
 }
 
@@ -3988,28 +3990,28 @@ LAB_1403f9e48:
 
 void __thiscall
 CgVehicleEventSystem::PlayFactorDependentSurfaceVfx
-          (CgVehicleEventSystem *this,float param_1,VehiclePhysicsVfxGroup *param_2,
-          VehiclePhysicsVfxGroup *param_3,vec3_t *param_4,vec3_t *param_5,uint param_6,
-          ParticleSystemHandle *param_7)
+          (CgVehicleEventSystem *this,float factor,VehiclePhysicsVfxGroup *vfxHard,
+          VehiclePhysicsVfxGroup *vfxLight,vec3_t *posWs,vec3_t *normal,uint surfaceData,
+          ParticleSystemHandle *phandle)
 
 {
   FootstepVFX *pFVar1;
-  ParticleSystemDef *pPVar2;
+  ParticleSystemDef *pDef;
   
-  if ((param_1 <= param_2->threshold) &&
-     (param_2 = (VehiclePhysicsVfxGroup *)0x0, param_3->threshold < param_1)) {
-    param_2 = param_3;
+  if ((factor <= vfxHard->threshold) &&
+     (vfxHard = (VehiclePhysicsVfxGroup *)0x0, vfxLight->threshold < factor)) {
+    vfxHard = vfxLight;
   }
-  pPVar2 = (ParticleSystemDef *)0x0;
-  if (((param_2 != (VehiclePhysicsVfxGroup *)0x0) &&
-      (pFVar1 = param_2->surfaceEffects, pFVar1 != (FootstepVFX *)0x0)) &&
-     ((0x3f < param_6 ||
-      ((pPVar2 = pFVar1->footstepVFX[param_6].particleSystemDef, pPVar2 == (ParticleSystemDef *)0x0
-       && (pPVar2 = pFVar1->footstepVFX[0x24].particleSystemDef, pPVar2 == (ParticleSystemDef *)0x0)
-       ))))) {
-    pPVar2 = (ParticleSystemDef *)0x0;
+  pDef = (ParticleSystemDef *)0x0;
+  if (((vfxHard != (VehiclePhysicsVfxGroup *)0x0) &&
+      (pFVar1 = vfxHard->surfaceEffects, pFVar1 != (FootstepVFX *)0x0)) &&
+     ((0x3f < surfaceData ||
+      ((pDef = pFVar1->footstepVFX[surfaceData].particleSystemDef, pDef == (ParticleSystemDef *)0x0
+       && (pDef = pFVar1->footstepVFX[0x24].particleSystemDef, pDef == (ParticleSystemDef *)0x0)))))
+     ) {
+    pDef = (ParticleSystemDef *)0x0;
   }
-  PlayFactorDependentVfx(this,pPVar2,param_4,param_5,param_7,(vec3_t *)0x0);
+  PlayFactorDependentVfx(this,pDef,posWs,normal,phandle,(vec3_t *)0x0);
   return;
 }
 
@@ -4034,19 +4036,19 @@ CgVehicleEventSystem::PlayFactorDependentSurfaceVfx
 
 FxCombinedDef * __thiscall
 CgVehicleEventSystem::LookUpEffectBySurface
-          (CgVehicleEventSystem *this,VehiclePhysicsVfxGroup *param_1,uint param_2)
+          (CgVehicleEventSystem *this,VehiclePhysicsVfxGroup *vfxConfig,uint surfaceData)
 
 {
   FootstepVFX *pFVar1;
   FxCombinedDef *pFVar2;
   FxCombinedDef *pFVar3;
   
-  pFVar1 = param_1->surfaceEffects;
+  pFVar1 = vfxConfig->surfaceEffects;
   pFVar3 = (FxCombinedDef *)0x0;
   pFVar2 = pFVar3;
-  if (((pFVar1 != (FootstepVFX *)0x0) && (param_2 < 0x40)) &&
-     (pFVar2 = pFVar1->footstepVFX + param_2,
-     pFVar1->footstepVFX[param_2].particleSystemDef == (ParticleSystemDef *)0x0)) {
+  if (((pFVar1 != (FootstepVFX *)0x0) && (surfaceData < 0x40)) &&
+     (pFVar2 = pFVar1->footstepVFX + surfaceData,
+     pFVar1->footstepVFX[surfaceData].particleSystemDef == (ParticleSystemDef *)0x0)) {
     pFVar2 = pFVar1->footstepVFX + 0x24;
     if (pFVar1->footstepVFX[0x24].particleSystemDef == (ParticleSystemDef *)0x0) {
       pFVar2 = pFVar3;
@@ -4065,8 +4067,8 @@ CgVehicleEventSystem::LookUpEffectBySurface
 
 void __thiscall
 CgVehicleEventSystem::ComputeTireDataForSound
-          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,uint *param_2,uint *param_3,
-          float *param_4,vec3_t *param_5)
+          (CgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,uint *outSurfData,
+          uint *outSurfDataSkid,float *outMaxSuspDeform,vec3_t *outSuspWs)
 
 {
   float fVar1;
@@ -4083,8 +4085,8 @@ CgVehicleEventSystem::ComputeTireDataForSound
   uint uVar12;
   uint uVar13;
   uint uVar14;
-  uint uVar15;
-  byte bVar16;
+  uint wheelNdx;
+  byte bVar15;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined1 auStackY_e8 [32];
@@ -4094,20 +4096,20 @@ CgVehicleEventSystem::ComputeTireDataForSound
   undefined8 uStack_40;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *param_2 = 0;
-  *param_3 = 0;
-  *param_4 = 0.0;
-  param_5->v[0] = *(float *)((longlong)&param_1->_padding_ + 4);
-  param_5->v[1] = *(float *)&param_1->_padding_;
-  param_5->v[2] = *(float *)((longlong)&param_1->_padding_ + 4);
-  cVar10 = (**(code **)(param_1->_padding_ + 0x40))(param_1);
+  *outSurfData = 0;
+  *outSurfDataSkid = 0;
+  *outMaxSuspDeform = 0.0;
+  outSuspWs->v[0] = *(float *)((longlong)&vehObj->_padding_ + 4);
+  outSuspWs->v[1] = *(float *)&vehObj->_padding_;
+  outSuspWs->v[2] = *(float *)((longlong)&vehObj->_padding_ + 4);
+  cVar10 = (**(code **)(vehObj->_padding_ + 0x40))(vehObj);
   if (cVar10 == '\0') {
-    fVar1 = *(float *)&param_1->_padding_;
-    fVar2 = *(float *)&param_1->_padding_;
-    fVar3 = *(float *)((longlong)&param_1->_padding_ + 4);
-    fVar4 = *(float *)((longlong)&param_1->_padding_ + 4);
-    fVar5 = *(float *)((longlong)&param_1->_padding_ + 4);
-    fVar6 = *(float *)((longlong)&param_1->_padding_ + 4);
+    fVar1 = *(float *)&vehObj->_padding_;
+    fVar2 = *(float *)&vehObj->_padding_;
+    fVar3 = *(float *)((longlong)&vehObj->_padding_ + 4);
+    fVar4 = *(float *)((longlong)&vehObj->_padding_ + 4);
+    fVar5 = *(float *)((longlong)&vehObj->_padding_ + 4);
+    fVar6 = *(float *)((longlong)&vehObj->_padding_ + 4);
     bVar9 = true;
     uVar13 = 0;
     local_98[0] = 0;
@@ -4118,7 +4120,7 @@ CgVehicleEventSystem::ComputeTireDataForSound
     local_98[5] = 0;
     local_98[6] = 0;
     local_98[7] = 0;
-    uVar15 = 0xffffffff;
+    wheelNdx = 0xffffffff;
     local_98[8] = 0;
     local_98[9] = 0;
     local_98[10] = 0;
@@ -4175,8 +4177,8 @@ CgVehicleEventSystem::ComputeTireDataForSound
     local_98[0x3d] = 0;
     local_98[0x3e] = 0;
     local_98[0x3f] = 0;
-    uVar12 = param_1->m_wheelCount;
-    bVar16 = 0;
+    uVar12 = vehObj->m_wheelCount;
+    bVar15 = 0;
     if (uVar12 != 0) {
       local_48 = unaff_XMM6_Qa;
       uStack_40 = unaff_XMM6_Qb;
@@ -4190,38 +4192,38 @@ CgVehicleEventSystem::ComputeTireDataForSound
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_ground.inl"
                              ,0xfc,ASSERT_TYPE_ASSERT,"(wheelNdx < m_wheelCount)","%s");
         }
-        if (param_1->m_wheels[uVar14].m_contactBodyId == 0xffffff) {
-          if (0.001 < param_1->m_wheels[uVar14].m_torqueRatio) {
+        if (vehObj->m_wheels[uVar14].m_contactBodyId == 0xffffff) {
+          if (0.001 < vehObj->m_wheels[uVar14].m_torqueRatio) {
             bVar9 = false;
           }
         }
         else {
-          uVar12 = param_1->m_wheels[uVar14].m_surfFlags >> 0x13 & 0x3f;
+          uVar12 = vehObj->m_wheels[uVar14].m_surfFlags >> 0x13 & 0x3f;
           local_98[uVar12] = local_98[uVar12] + 1;
           bVar8 = local_98[uVar12];
-          if (bVar16 < bVar8) {
-            *param_2 = uVar12;
-            bVar16 = bVar8;
+          if (bVar15 < bVar8) {
+            *outSurfData = uVar12;
+            bVar15 = bVar8;
           }
-          if ((0.001 < param_1->m_wheels[uVar14].m_torqueRatio) && (*param_3 == 0)) {
-            *param_3 = param_1->m_wheels[uVar14].m_surfFlags >> 0x13 & 0x3f;
+          if ((0.001 < vehObj->m_wheels[uVar14].m_torqueRatio) && (*outSurfDataSkid == 0)) {
+            *outSurfDataSkid = vehObj->m_wheels[uVar14].m_surfFlags >> 0x13 & 0x3f;
           }
         }
-        fVar7 = param_1->m_wheels[uVar14].m_suspDeformRatio;
-        if (*param_4 < fVar7) {
-          *param_4 = fVar7;
-          uVar15 = uVar13;
+        fVar7 = vehObj->m_wheels[uVar14].m_suspDeformRatio;
+        if (*outMaxSuspDeform < fVar7) {
+          *outMaxSuspDeform = fVar7;
+          wheelNdx = uVar13;
         }
-        uVar12 = param_1->m_wheelCount;
+        uVar12 = vehObj->m_wheelCount;
         uVar13 = uVar13 + 1;
       } while (uVar13 < uVar12);
-      if (0 < (int)uVar15) {
-        pWVar11 = BgVehiclePhysicsGround::GetWheel(param_1,uVar15);
-        *(undefined8 *)param_5 = *(undefined8 *)&pWVar11->m_hardPointWs;
-        param_5->v[2] = (pWVar11->m_hardPointWs).v[2];
+      if (0 < (int)wheelNdx) {
+        pWVar11 = BgVehiclePhysicsGround::GetWheel(vehObj,wheelNdx);
+        *(undefined8 *)outSuspWs = *(undefined8 *)&pWVar11->m_hardPointWs;
+        outSuspWs->v[2] = (pWVar11->m_hardPointWs).v[2];
       }
       if (!bVar9) {
-        *param_3 = 0;
+        *outSurfDataSkid = 0;
       }
     }
   }
@@ -4233,11 +4235,11 @@ CgVehicleEventSystem::ComputeTireDataForSound
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgVehicleEventSystem::DebugDrawSlot(CgVehicleEventSystem *this,int param_1)
+void __thiscall CgVehicleEventSystem::DebugDrawSlot(CgVehicleEventSystem *this,int slotNdx)
 
 {
-  if ((-1 < param_1) && ((uint)param_1 < 0xc0)) {
-    this->m_sounds[param_1].debug = true;
+  if ((-1 < slotNdx) && ((uint)slotNdx < 0xc0)) {
+    this->m_sounds[slotNdx].debug = true;
   }
   return;
 }
@@ -4253,57 +4255,57 @@ void __thiscall CgVehicleEventSystem::DebugDrawSlot(CgVehicleEventSystem *this,i
 void __thiscall CgVehicleEventSystem::ProcessDeferredEventsInternal(CgVehicleEventSystem *this)
 
 {
-  vec3_t *pvVar1;
-  float fVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
+  vec3_t *origin;
+  float fVar1;
+  dvar_t *pdVar2;
+  bool bVar3;
   CgSoundSystem *this_00;
-  char *pcVar5;
-  vec3_t *pvVar6;
-  int iVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  float fVar10;
-  float fVar11;
-  undefined1 auVar12 [64];
-  float fVar13;
-  float fVar14;
+  char *pcVar4;
+  vec3_t *point;
+  int iVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  float fVar8;
+  float fVar9;
+  undefined1 auVar10 [64];
+  float radius;
+  float scale;
   undefined1 auStackY_f8 [32];
   vec3_t local_b8;
   vec3_t local_a8;
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_f8;
-  bVar4 = Sys_IsMainThread();
-  if (!bVar4) {
+  bVar3 = Sys_IsMainThread();
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x6ab,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   this_00 = CgSoundSystem::GetSoundSystem(this->m_localClientNum);
-  fVar10 = 0.0;
-  uVar9 = 0;
-  iVar7 = 9;
+  fVar8 = 0.0;
+  uVar7 = 0;
+  iVar5 = 9;
   if (this->m_soundsCursor == 0) {
     this->m_soundsCursor = 0;
   }
   else {
-    fVar11 = 10.0;
-    auVar12 = ZEXT464(0x3ecccccd);
-    fVar13 = 3.0;
-    fVar14 = 0.6;
+    fVar9 = 10.0;
+    auVar10 = ZEXT464(0x3ecccccd);
+    radius = 3.0;
+    scale = 0.6;
     do {
-      pvVar1 = &this->m_sounds[uVar9].origin;
-      fVar2 = pvVar1[1].v[0];
-      if (fVar2 == 0.0) {
-        if ((*(SndAliasList **)((longlong)pvVar1 + 0x20) != (SndAliasList *)0x0) &&
-           ((pvVar1[4].v[0] != fVar10 || (*(int *)((longlong)pvVar1 + 0x38) != iVar7)))) {
-          uVar8 = CgSoundSystem::PlaySoundAlias
-                            (this_00,*(int *)((longlong)pvVar1 + 0x28),pvVar1,
-                             *(SndAliasList **)((longlong)pvVar1 + 0x20));
-          pdVar3 = DCONST_DVARINT_bg_vehicleDebug;
-          fVar10 = pvVar1[4].v[0];
-          iVar7 = *(int *)((longlong)pvVar1 + 0x38);
+      origin = &this->m_sounds[uVar7].origin;
+      fVar1 = origin[1].v[0];
+      if (fVar1 == 0.0) {
+        if ((*(SndAliasList **)((longlong)origin + 0x20) != (SndAliasList *)0x0) &&
+           ((origin[4].v[0] != fVar8 || (*(int *)((longlong)origin + 0x38) != iVar5)))) {
+          uVar6 = CgSoundSystem::PlaySoundAlias
+                            (this_00,*(int *)((longlong)origin + 0x28),origin,
+                             *(SndAliasList **)((longlong)origin + 0x20));
+          pdVar2 = DCONST_DVARINT_bg_vehicleDebug;
+          fVar8 = origin[4].v[0];
+          iVar5 = *(int *)((longlong)origin + 0x38);
           if (DCONST_DVARINT_bg_vehicleDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4311,34 +4313,34 @@ void __thiscall CgVehicleEventSystem::ProcessDeferredEventsInternal(CgVehicleEve
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehicleDebug);
-          if (((((pdVar3->current).integer == 2) && (*(char *)(pvVar1 + 5) != '\0')) &&
-              (*(longlong **)((longlong)pvVar1 + 0x20) != (longlong *)0x0)) &&
-             (pcVar5 = (char *)**(longlong **)((longlong)pvVar1 + 0x20), pcVar5 != (char *)0x0)) {
-            local_a8.v[0] = pvVar1->v[0] - fVar11 * 0.0;
-            local_a8.v[1] = pvVar1->v[1] - fVar11 * 0.0;
-            local_a8.v[2] = pvVar1->v[2] - fVar11 * 1.0;
-            pvVar6 = &local_a8;
+          if (((((pdVar2->current).integer == 2) && (*(char *)(origin + 5) != '\0')) &&
+              (*(longlong **)((longlong)origin + 0x20) != (longlong *)0x0)) &&
+             (pcVar4 = (char *)**(longlong **)((longlong)origin + 0x20), pcVar4 != (char *)0x0)) {
+            local_a8.v[0] = origin->v[0] - fVar9 * 0.0;
+            local_a8.v[1] = origin->v[1] - fVar9 * 0.0;
+            local_a8.v[2] = origin->v[2] - fVar9 * 1.0;
+            point = &local_a8;
 LAB_1403faec0:
-            CG_DebugString(pvVar6,&colorBlueHeat,auVar12._0_4_,pcVar5,0,300);
-            CG_DebugSphere(pvVar1,fVar13,&colorMagenta,1,300);
+            CG_DebugString(point,&colorBlueHeat,auVar10._0_4_,pcVar4,0,300);
+            CG_DebugSphere(origin,radius,&colorMagenta,1,300);
           }
 LAB_1403faef3:
-          if ((uVar8 != 0) && (*(int *)((longlong)pvVar1 + 0x38) < 9)) {
-            this->m_vehiclePlaybackIds[*(uint *)((longlong)pvVar1 + 0x34)].ids
-            [*(int *)((longlong)pvVar1 + 0x38)] = uVar8;
-            this->m_vehiclePlaybackIds[*(uint *)((longlong)pvVar1 + 0x34)].surfData =
-                 *(uint *)((longlong)pvVar1 + 0x2c);
+          if ((uVar6 != 0) && (*(int *)((longlong)origin + 0x38) < 9)) {
+            this->m_vehiclePlaybackIds[*(uint *)((longlong)origin + 0x34)].ids
+            [*(int *)((longlong)origin + 0x38)] = uVar6;
+            this->m_vehiclePlaybackIds[*(uint *)((longlong)origin + 0x34)].surfData =
+                 *(uint *)((longlong)origin + 0x2c);
           }
         }
       }
-      else if (fVar2 == 1.4013e-45) {
-        if ((pvVar1[4].v[0] != fVar10) || (*(int *)((longlong)pvVar1 + 0x38) != iVar7)) {
-          uVar8 = (**(code **)(this_00->_padding_ + 0x40))
-                            (this_00,*(undefined4 *)((longlong)pvVar1 + 0x28),pvVar1,
-                             *(undefined8 *)((longlong)pvVar1 + 0x20));
-          pdVar3 = DCONST_DVARINT_bg_vehicleDebug;
-          fVar10 = pvVar1[4].v[0];
-          iVar7 = *(int *)((longlong)pvVar1 + 0x38);
+      else if (fVar1 == 1.4013e-45) {
+        if ((origin[4].v[0] != fVar8) || (*(int *)((longlong)origin + 0x38) != iVar5)) {
+          uVar6 = (**(code **)(this_00->_padding_ + 0x40))
+                            (this_00,*(undefined4 *)((longlong)origin + 0x28),origin,
+                             *(undefined8 *)((longlong)origin + 0x20));
+          pdVar2 = DCONST_DVARINT_bg_vehicleDebug;
+          fVar8 = origin[4].v[0];
+          iVar5 = *(int *)((longlong)origin + 0x38);
           if (DCONST_DVARINT_bg_vehicleDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4346,32 +4348,32 @@ LAB_1403faef3:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehicleDebug);
-          if ((((pdVar3->current).integer == 2) && (*(char *)(pvVar1 + 5) != '\0')) &&
-             ((*(longlong **)((longlong)pvVar1 + 0x20) != (longlong *)0x0 &&
-              (**(longlong **)((longlong)pvVar1 + 0x20) != 0)))) {
-            Com_SurfaceTypeToName(*(int *)((longlong)pvVar1 + 0x2c));
-            pcVar5 = va("%s (v:%.2f / p:%.2f)");
-            CG_DebugString(pvVar1,&colorBlue,fVar14,pcVar5,0,300);
-            pvVar6 = &local_b8;
-            local_b8.v[0] = pvVar1->v[0] - fVar11 * 0.0;
-            local_b8.v[1] = pvVar1->v[1] - fVar11 * 0.0;
-            local_b8.v[2] = pvVar1->v[2] - fVar11 * 1.0;
-            pcVar5 = (char *)**(undefined8 **)((longlong)pvVar1 + 0x20);
+          if ((((pdVar2->current).integer == 2) && (*(char *)(origin + 5) != '\0')) &&
+             ((*(longlong **)((longlong)origin + 0x20) != (longlong *)0x0 &&
+              (**(longlong **)((longlong)origin + 0x20) != 0)))) {
+            Com_SurfaceTypeToName(*(int *)((longlong)origin + 0x2c));
+            pcVar4 = ::va("%s (v:%.2f / p:%.2f)");
+            CG_DebugString(origin,&colorBlue,scale,pcVar4,0,300);
+            point = &local_b8;
+            local_b8.v[0] = origin->v[0] - fVar9 * 0.0;
+            local_b8.v[1] = origin->v[1] - fVar9 * 0.0;
+            local_b8.v[2] = origin->v[2] - fVar9 * 1.0;
+            pcVar4 = (char *)**(undefined8 **)((longlong)origin + 0x20);
             goto LAB_1403faec0;
           }
           goto LAB_1403faef3;
         }
       }
-      else if (fVar2 == 2.8026e-45) {
+      else if (fVar1 == 2.8026e-45) {
         StopAllSoundsOnVehicle
-                  (this,*(int *)((longlong)pvVar1 + 0x28),*(uint *)((longlong)pvVar1 + 0x34));
+                  (this,*(int *)((longlong)origin + 0x28),*(uint *)((longlong)origin + 0x34));
       }
-      else if (fVar2 == 4.2039e-45) {
-        SND_StopSoundAliasById(*(uint *)((longlong)pvVar1 + 0x34));
+      else if (fVar1 == 4.2039e-45) {
+        SND_StopSoundAliasById(*(uint *)((longlong)origin + 0x34));
       }
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-    } while (uVar8 < (uint)this->m_soundsCursor);
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+    } while (uVar6 < (uint)this->m_soundsCursor);
     this->m_soundsCursor = 0;
   }
   return;
@@ -4407,19 +4409,19 @@ LAB_1403faef3:
 
 int __thiscall
 CgVehicleEventSystem::PlaySoundDeferred
-          (CgVehicleEventSystem *this,SndAliasList *param_1,int param_2,uint param_3,uint param_4,
-          vec3_t *param_5)
+          (CgVehicleEventSystem *this,SndAliasList *snd,int entNum,uint vehIndex,uint pbentryId,
+          vec3_t *offset)
 
 {
   long *plVar1;
   uint uVar2;
   cg_t *pcVar3;
-  centity_t *pcVar4;
-  longlong lVar5;
-  vec3_t *pvVar6;
+  centity_t *pose;
+  longlong lVar4;
+  vec3_t *pvVar5;
   vec3_t local_30 [2];
   
-  if (param_1 == (SndAliasList *)0x0) {
+  if (snd == (SndAliasList *)0x0) {
     uVar2 = 0xffffffff;
   }
   else {
@@ -4447,28 +4449,28 @@ CgVehicleEventSystem::PlaySoundDeferred
                          0x6fc,ASSERT_TYPE_ASSERT,"( index < MAX_DEFERRED_SOUNDS )",
                          "Not enough room for a new event. Increase MAX_DEFERRED_SOUNDS ?");
     }
-    if (0x7f < param_3) {
+    if (0x7f < vehIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                          0x6fe,ASSERT_TYPE_ASSERT,"(vehIndex < (1 << 7))","%s");
     }
     this->m_sounds[uVar2].playType = DST_NORMAL;
-    this->m_sounds[uVar2].snd = param_1;
-    this->m_sounds[uVar2].entnum = param_2;
-    this->m_sounds[uVar2].u.vehicleIndex = param_3;
-    this->m_sounds[uVar2].playbackIdType = param_4;
+    this->m_sounds[uVar2].snd = snd;
+    this->m_sounds[uVar2].entnum = entNum;
+    this->m_sounds[uVar2].u.vehicleIndex = vehIndex;
+    this->m_sounds[uVar2].playbackIdType = pbentryId;
     pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
     this->m_sounds[uVar2].time = pcVar3->time;
     this->m_sounds[uVar2].debug = true;
-    pcVar4 = CG_GetEntity(this->m_localClientNum,param_2);
-    CG_GetPoseOrigin(&pcVar4->pose,local_30);
-    this->m_sounds[uVar2].origin.v[0] = (float)local_30[0]._0_4_ + param_5->v[0];
-    this->m_sounds[uVar2].origin.v[1] = (float)local_30[0]._4_4_ + param_5->v[1];
-    this->m_sounds[uVar2].origin.v[2] = (float)local_30[0]._8_4_ + param_5->v[2];
-    pvVar6 = local_30;
-    for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-      *(undefined1 *)pvVar6 = 0;
-      pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
+    pose = CG_GetEntity(this->m_localClientNum,entNum);
+    CG_GetPoseOrigin(&pose->pose,local_30);
+    this->m_sounds[uVar2].origin.v[0] = (float)local_30[0]._0_4_ + offset->v[0];
+    this->m_sounds[uVar2].origin.v[1] = (float)local_30[0]._4_4_ + offset->v[1];
+    this->m_sounds[uVar2].origin.v[2] = (float)local_30[0]._8_4_ + offset->v[2];
+    pvVar5 = local_30;
+    for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+      *(undefined1 *)pvVar5 = 0;
+      pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
     }
   }
   return uVar2;
@@ -4504,8 +4506,8 @@ CgVehicleEventSystem::PlaySoundDeferred
 
 int __thiscall
 CgVehicleEventSystem::PlaySoundSurfaceDeferred
-          (CgVehicleEventSystem *this,SndAliasList *param_1,int param_2,uint param_3,vec3_t *param_4
-          ,float param_5,float param_6,int param_7,uint param_8,uint param_9)
+          (CgVehicleEventSystem *this,SndAliasList *snd,int entNum,uint surfaceData,vec3_t *origin,
+          float vol,float pitch,int fadeTime,uint vehIndex,uint pbEntryId)
 
 {
   long *plVar1;
@@ -4513,7 +4515,7 @@ CgVehicleEventSystem::PlaySoundSurfaceDeferred
   float fVar3;
   cg_t *pcVar4;
   
-  if (param_1 == (SndAliasList *)0x0) {
+  if (snd == (SndAliasList *)0x0) {
     return -1;
   }
   if ((int)this->_padding_ != 0) {
@@ -4540,23 +4542,23 @@ CgVehicleEventSystem::PlaySoundSurfaceDeferred
                        0x71c,ASSERT_TYPE_ASSERT,"( index < MAX_DEFERRED_SOUNDS )",
                        "Not enough room for a new event. Increase MAX_DEFERRED_SOUNDS ?");
   }
-  if (0x7f < param_8) {
+  if (0x7f < vehIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x71e,ASSERT_TYPE_ASSERT,"(vehIndex < (1 << 7))","%s");
   }
   this->m_sounds[uVar2].playType = DST_SURFACE;
-  this->m_sounds[uVar2].entnum = param_2;
-  this->m_sounds[uVar2].snd = param_1;
-  *(undefined8 *)&this->m_sounds[uVar2].origin = *(undefined8 *)param_4;
-  fVar3 = param_4->v[2];
-  this->m_sounds[uVar2].fadeTime = param_7;
-  this->m_sounds[uVar2].playbackIdType = param_9;
-  this->m_sounds[uVar2].vol = param_5;
-  this->m_sounds[uVar2].pitch = param_6;
+  this->m_sounds[uVar2].entnum = entNum;
+  this->m_sounds[uVar2].snd = snd;
+  *(undefined8 *)&this->m_sounds[uVar2].origin = *(undefined8 *)origin;
+  fVar3 = origin->v[2];
+  this->m_sounds[uVar2].fadeTime = fadeTime;
+  this->m_sounds[uVar2].playbackIdType = pbEntryId;
+  this->m_sounds[uVar2].vol = vol;
+  this->m_sounds[uVar2].pitch = pitch;
   this->m_sounds[uVar2].origin.v[2] = fVar3;
-  this->m_sounds[uVar2].surface = param_3;
-  this->m_sounds[uVar2].u.vehicleIndex = param_8;
+  this->m_sounds[uVar2].surface = surfaceData;
+  this->m_sounds[uVar2].u.vehicleIndex = vehIndex;
   pcVar4 = CG_GetLocalClientGlobals(this->m_localClientNum);
   this->m_sounds[uVar2].time = pcVar4->time;
   this->m_sounds[uVar2].debug = false;
@@ -4592,7 +4594,7 @@ CgVehicleEventSystem::PlaySoundSurfaceDeferred
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgVehicleEventSystem::StopSoundsOnEntDeferred(CgVehicleEventSystem *this,int param_1,uint param_2)
+CgVehicleEventSystem::StopSoundsOnEntDeferred(CgVehicleEventSystem *this,int entNum,uint vehIndex)
 
 {
   long *plVar1;
@@ -4623,14 +4625,14 @@ CgVehicleEventSystem::StopSoundsOnEntDeferred(CgVehicleEventSystem *this,int par
                        0x739,ASSERT_TYPE_ASSERT,"( index < MAX_DEFERRED_SOUNDS )",
                        "Not enough room for a new event. Increase MAX_DEFERRED_SOUNDS ?");
   }
-  if (param_1 == 0x7ff) {
+  if (entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_event_system.cpp",
                        0x73b,ASSERT_TYPE_ASSERT,"(entNum != ENTITYNUM_NONE)","%s");
   }
   this->m_sounds[uVar2].playType = DST_STOPENTSOUNDS;
-  this->m_sounds[uVar2].entnum = param_1;
-  this->m_sounds[uVar2].u.vehicleIndex = param_2;
+  this->m_sounds[uVar2].entnum = entNum;
+  this->m_sounds[uVar2].u.vehicleIndex = vehIndex;
   pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
   this->m_sounds[uVar2].time = pcVar3->time;
   this->m_sounds[uVar2].debug = false;
@@ -4665,7 +4667,7 @@ CgVehicleEventSystem::StopSoundsOnEntDeferred(CgVehicleEventSystem *this,int par
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgVehicleEventSystem::StopSoundDeferred(CgVehicleEventSystem *this,uint param_1)
+void __thiscall CgVehicleEventSystem::StopSoundDeferred(CgVehicleEventSystem *this,uint playbackId)
 
 {
   long *plVar1;
@@ -4697,7 +4699,7 @@ void __thiscall CgVehicleEventSystem::StopSoundDeferred(CgVehicleEventSystem *th
                        "Not enough room for a new event. Increase MAX_DEFERRED_SOUNDS ?");
   }
   this->m_sounds[uVar2].playType = DST_STOPSOUND;
-  this->m_sounds[uVar2].u.vehicleIndex = param_1;
+  this->m_sounds[uVar2].u.vehicleIndex = playbackId;
   pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
   this->m_sounds[uVar2].time = pcVar3->time;
   this->m_sounds[uVar2].debug = false;

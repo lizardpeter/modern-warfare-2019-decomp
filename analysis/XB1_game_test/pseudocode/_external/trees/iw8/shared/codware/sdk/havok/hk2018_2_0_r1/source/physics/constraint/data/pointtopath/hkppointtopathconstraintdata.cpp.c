@@ -48,17 +48,16 @@ hkpPointToPathConstraintData::~hkpPointToPathConstraintData(hkpPointToPathConstr
 // 1430921E0  setPath  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/pointtopath/hkppointtopathconstraintdata.cpp:40)
 
 void __thiscall
-hkpPointToPathConstraintData::setPath
-          (hkpPointToPathConstraintData *this,hkpParametricCurve *param_1)
+hkpPointToPathConstraintData::setPath(hkpPointToPathConstraintData *this,hkpParametricCurve *path)
 
 {
-  if (param_1 != (hkpParametricCurve *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (path != (hkpParametricCurve *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)path);
   }
   if ((hkReferencedObject *)this->m_path != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_path);
   }
-  this->m_path = param_1;
+  this->m_path = path;
   return;
 }
 
@@ -67,15 +66,15 @@ hkpPointToPathConstraintData::setPath
 
 void __thiscall
 hkpPointToPathConstraintData::getConstraintInfo
-          (hkpPointToPathConstraintData *this,ConstraintInfo *param_1)
+          (hkpPointToPathConstraintData *this,ConstraintInfo *info)
 
 {
-  param_1->m_sizeOfAllAtoms = 0x20;
-  param_1->m_atoms = (hkpConstraintAtom *)&this->m_atoms;
-  *(undefined4 *)&param_1->_padding_ = 0;
-  *(undefined4 *)((longlong)&param_1->_padding_ + 4) = 400;
-  *(undefined4 *)&param_1->_padding_ = 8;
-  *(undefined4 *)((longlong)&param_1->_padding_ + 4) = 8;
+  info->m_sizeOfAllAtoms = 0x20;
+  info->m_atoms = (hkpConstraintAtom *)&this->m_atoms;
+  *(undefined4 *)&info->_padding_ = 0;
+  *(undefined4 *)((longlong)&info->_padding_ + 4) = 400;
+  *(undefined4 *)&info->_padding_ = 8;
+  *(undefined4 *)((longlong)&info->_padding_ + 4) = 8;
   return;
 }
 
@@ -84,11 +83,11 @@ hkpPointToPathConstraintData::getConstraintInfo
 
 void __thiscall
 hkpPointToPathConstraintData::getRuntimeInfo
-          (hkpPointToPathConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpPointToPathConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = 8;
-  param_2->m_sizeOfExternalRuntime = 0x44;
+  infoOut->m_numSolverResults = 8;
+  infoOut->m_sizeOfExternalRuntime = 0x44;
   return;
 }
 
@@ -97,10 +96,10 @@ hkpPointToPathConstraintData::getRuntimeInfo
 
 void __thiscall
 hkpPointToPathConstraintData::calcPivot
-          (hkpPointToPathConstraintData *this,hkTransformf *param_1,hkVector4f *param_2)
+          (hkpPointToPathConstraintData *this,hkTransformf *transformBodyA,hkVector4f *pivotOut)
 
 {
-  hkVector4f::setTransformedPos(param_2,param_1,&this->m_transform_OS_KS[0].m_translation);
+  hkVector4f::setTransformedPos(pivotOut,transformBodyA,&this->m_transform_OS_KS[0].m_translation);
   return;
 }
 
@@ -113,8 +112,7 @@ hkpPointToPathConstraintData::calcPivot
 
 void __thiscall
 hkpPointToPathConstraintData::buildJacobian
-          (hkpPointToPathConstraintData *this,hkpConstraintQueryIn *param_1,
-          hkpConstraintQueryOut *param_2)
+          (hkpPointToPathConstraintData *this,hkpConstraintQueryIn *in,hkpConstraintQueryOut *out)
 
 {
   hkpConstraintRuntime *phVar1;
@@ -177,11 +175,9 @@ hkpPointToPathConstraintData::buildJacobian
   undefined1 auVar26 [64];
   
   local_98 = __security_cookie ^ (ulonglong)auStack_1c8;
-  (*param_1->m_beginConstraints)(param_1,param_2,(hkpSolverResults *)param_2->m_constraintRuntime,8)
-  ;
-  hkTransformf::setMul((hkTransformf *)&local_148,param_1->m_transformB,this->m_transform_OS_KS + 1)
-  ;
-  hkTransformf::setMul(&local_108,param_1->m_transformA,this->m_transform_OS_KS);
+  (*in->m_beginConstraints)(in,out,(hkpSolverResults *)out->m_constraintRuntime,8);
+  hkTransformf::setMul((hkTransformf *)&local_148,in->m_transformB,this->m_transform_OS_KS + 1);
+  hkTransformf::setMul(&local_108,in->m_transformA,this->m_transform_OS_KS);
   auVar5._4_4_ = local_108.m_translation.m_quad.m128_i32[1];
   auVar5._0_4_ = local_108.m_translation.m_quad.m128_i32[0];
   auVar5._8_4_ = local_108.m_translation.m_quad.m128_i32[2];
@@ -199,7 +195,7 @@ hkpPointToPathConstraintData::buildJacobian
   auVar3._0_4_ = local_138;
   auVar3._8_4_ = fStack_130;
   auVar3._12_4_ = fStack_12c;
-  phVar1 = param_2->m_constraintRuntime;
+  phVar1 = out->m_constraintRuntime;
   auVar9 = vdpps_avx(auVar9,auVar4,0x71);
   auVar16._4_4_ = fStack_124;
   auVar16._0_4_ = local_128;
@@ -307,7 +303,7 @@ hkpPointToPathConstraintData::buildJacobian
     local_188.m128_f32[3] = (float)vextractps_avx(auVar21,3);
     auStack_168._0_4_ = this->m_maxFrictionForce;
     local_178 = auVar24._0_16_;
-    hk1dLinearFrictionBuildJacobian((hkp1dLinearFrictionInfo *)&local_188,param_1,param_2);
+    hk1dLinearFrictionBuildJacobian((hkp1dLinearFrictionInfo *)&local_188,in,out);
     local_a8 = auVar26._0_16_;
     local_b8 = auVar28._0_16_;
   }
@@ -315,15 +311,15 @@ hkpPointToPathConstraintData::buildJacobian
   local_c8.m128_f32[1] = local_108.m_translation.m_quad.m128_f32[1];
   local_c8.m128_f32[2] = local_108.m_translation.m_quad.m128_f32[2];
   local_c8.m128_f32[3] = local_108.m_translation.m_quad.m128_f32[3];
-  hk1dLinearBilateralConstraintBuildJacobian
-            ((hkp1dLinearBilateralConstraintInfo *)&local_c8,param_1,param_2);
+  hk1dLinearBilateralConstraintBuildJacobian((hkp1dLinearBilateralConstraintInfo *)&local_c8,in,out)
+  ;
   local_a8 = auVar29._0_16_;
-  hk1dLinearBilateralConstraintBuildJacobian
-            ((hkp1dLinearBilateralConstraintInfo *)&local_c8,param_1,param_2);
+  hk1dLinearBilateralConstraintBuildJacobian((hkp1dLinearBilateralConstraintInfo *)&local_c8,in,out)
+  ;
   if ('\x01' < (this->m_angularConstrainedDOF).m_storage) {
     local_188 = auVar24._0_16_;
     hk1dAngularBilateralConstraintBuildJacobian
-              ((hkp1dAngularBilateralConstraintInfo *)&local_188,param_1,param_2);
+              ((hkp1dAngularBilateralConstraintInfo *)&local_188,in,out);
     auVar9 = vpshufd_avx(auVar27._0_16_,0);
     auVar26 = ZEXT1664(auVar9);
     local_178._4_4_ = auVar9._4_4_ ^ local_108.m_rotation._36_4_;
@@ -333,7 +329,7 @@ hkpPointToPathConstraintData::buildJacobian
     stack0xfffffffffffffea0 = local_108.m_rotation._24_8_;
     auStack_168._0_8_ = local_108.m_rotation._16_8_;
     hk1dAngularBilateralConstraintBuildJacobian
-              ((hkp1dAngularBilateralConstraintInfo *)&local_188,param_1,param_2);
+              ((hkp1dAngularBilateralConstraintInfo *)&local_188,in,out);
     if ((this->m_angularConstrainedDOF).m_storage == '\x03') {
       (**(code **)(*(longlong *)this->m_path + 0x48))
                 (this->m_path,*(undefined4 *)(phVar1 + 0x40),local_198);
@@ -358,7 +354,7 @@ hkpPointToPathConstraintData::buildJacobian
       local_178._8_8_ = local_108.m_rotation._8_8_;
       local_178._0_8_ = local_108.m_rotation._0_8_;
       hk1dAngularBilateralConstraintBuildJacobian
-                ((hkp1dAngularBilateralConstraintInfo *)&local_188,param_1,param_2);
+                ((hkp1dAngularBilateralConstraintInfo *)&local_188,in,out);
     }
   }
   pcVar6 = (char *)(**(code **)(*(longlong *)this->m_path + 0x50))(this->m_path,local_1a8);
@@ -373,7 +369,7 @@ hkpPointToPathConstraintData::buildJacobian
     uVar8 = (**(code **)(lVar2 + 0x38))();
     local_154 = (**(code **)(lVar2 + 0x40))(this->m_path,uVar8);
     _auStack_168 = auVar24._0_16_;
-    hk1dLinearLimitBuildJacobian((hkp1dLinearLimitInfo *)&local_188,param_1,param_2);
+    hk1dLinearLimitBuildJacobian((hkp1dLinearLimitInfo *)&local_188,in,out);
   }
   return;
 }
@@ -412,8 +408,8 @@ int __thiscall hkpPointToPathConstraintData::getType(hkpPointToPathConstraintDat
 
 void __thiscall
 hkpPointToPathConstraintData::setInWorldSpace
-          (hkpPointToPathConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkVector4f *param_3,hkpParametricCurve *param_4,hkTransformf *param_5)
+          (hkpPointToPathConstraintData *this,hkTransformf *ws_T_Aos,hkTransformf *ws_T_Ros,
+          hkVector4f *pivotWs,hkpParametricCurve *path,hkTransformf *os_T_Rks)
 
 {
   undefined1 auVar1 [16];
@@ -438,28 +434,28 @@ hkpPointToPathConstraintData::setInWorldSpace
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_1a8;
-  hkReferencedObject::addReference((hkReferencedObject *)param_4);
+  hkReferencedObject::addReference((hkReferencedObject *)path);
   if ((hkReferencedObject *)this->m_path != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_path);
   }
-  this->m_path = param_4;
-  uVar3 = *(undefined8 *)&(param_5->m_rotation).field_0x8;
-  *(undefined8 *)&this->m_transform_OS_KS[1].m_rotation = *(undefined8 *)&param_5->m_rotation;
+  this->m_path = path;
+  uVar3 = *(undefined8 *)&(os_T_Rks->m_rotation).field_0x8;
+  *(undefined8 *)&this->m_transform_OS_KS[1].m_rotation = *(undefined8 *)&os_T_Rks->m_rotation;
   *(undefined8 *)&this->m_transform_OS_KS[1].m_rotation.field_0x8 = uVar3;
-  uVar3 = *(undefined8 *)&(param_5->m_rotation).field_0x18;
+  uVar3 = *(undefined8 *)&(os_T_Rks->m_rotation).field_0x18;
   *(undefined8 *)&this->m_transform_OS_KS[1].m_rotation.field_0x10 =
-       *(undefined8 *)&(param_5->m_rotation).field_0x10;
+       *(undefined8 *)&(os_T_Rks->m_rotation).field_0x10;
   *(undefined8 *)&this->m_transform_OS_KS[1].m_rotation.field_0x18 = uVar3;
-  uVar3 = *(undefined8 *)&(param_5->m_rotation).field_0x28;
+  uVar3 = *(undefined8 *)&(os_T_Rks->m_rotation).field_0x28;
   *(undefined8 *)&this->m_transform_OS_KS[1].m_rotation.field_0x20 =
-       *(undefined8 *)&(param_5->m_rotation).field_0x20;
+       *(undefined8 *)&(os_T_Rks->m_rotation).field_0x20;
   *(undefined8 *)&this->m_transform_OS_KS[1].m_rotation.field_0x28 = uVar3;
-  uVar2 = (param_5->m_translation).m_quad.m128_u64[1];
+  uVar2 = (os_T_Rks->m_translation).m_quad.m128_u64[1];
   this->m_transform_OS_KS[1].m_translation.m_quad.m128_u64[0] =
-       (param_5->m_translation).m_quad.m128_u64[0];
+       (os_T_Rks->m_translation).m_quad.m128_u64[0];
   this->m_transform_OS_KS[1].m_translation.m_quad.m128_u64[1] = uVar2;
-  hkTransformf::setMul((hkTransformf *)local_118,param_2,param_5);
-  auVar5 = vsubps_avx((undefined1  [16])param_3->m_quad,(undefined1  [16])local_e8);
+  hkTransformf::setMul((hkTransformf *)local_118,ws_T_Ros,os_T_Rks);
+  auVar5 = vsubps_avx((undefined1  [16])pivotWs->m_quad,(undefined1  [16])local_e8);
   auVar1 = vdpps_avx(local_118,auVar5,0x71);
   auVar4 = vdpps_avx(local_108,auVar5,0x72);
   local_188 = vdpps_avx(local_f8,auVar5,0x74);
@@ -483,9 +479,9 @@ hkpPointToPathConstraintData::setInWorldSpace
   local_148 = local_168;
   local_128.m128_u64[0] = local_188._0_8_;
   local_128.m128_u64[1] = local_188._8_8_;
-  hkTransformf::setMul(&local_98,param_5,(hkTransformf *)local_158);
-  hkTransformf::setMul((hkTransformf *)local_158,param_2,&local_98);
-  hkTransformf::setMulInverseMul(&local_d8,param_1,(hkTransformf *)local_158);
+  hkTransformf::setMul(&local_98,os_T_Rks,(hkTransformf *)local_158);
+  hkTransformf::setMul((hkTransformf *)local_158,ws_T_Ros,&local_98);
+  hkTransformf::setMulInverseMul(&local_d8,ws_T_Aos,(hkTransformf *)local_158);
   *(undefined8 *)&this->m_transform_OS_KS[0].m_rotation = local_d8.m_rotation._0_8_;
   *(undefined8 *)&this->m_transform_OS_KS[0].m_rotation.field_0x8 = local_d8.m_rotation._8_8_;
   *(undefined8 *)&this->m_transform_OS_KS[0].m_rotation.field_0x10 = local_d8.m_rotation._16_8_;
@@ -505,19 +501,19 @@ hkpPointToPathConstraintData::setInWorldSpace
 
 void __thiscall
 hkpPointToPathConstraintData::setInBodySpace
-          (hkpPointToPathConstraintData *this,hkVector4f *param_1,hkVector4f *param_2,
-          hkpParametricCurve *param_3)
+          (hkpPointToPathConstraintData *this,hkVector4f *pivotA,hkVector4f *pivotB,
+          hkpParametricCurve *path)
 
 {
   ulong64 uVar1;
   
-  if (param_3 != (hkpParametricCurve *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_3);
+  if (path != (hkpParametricCurve *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)path);
   }
   if ((hkReferencedObject *)this->m_path != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_path);
   }
-  this->m_path = param_3;
+  this->m_path = path;
   *(__m128 *)&this->m_transform_OS_KS[0].m_rotation = g_vectorfConstants[0x20];
   *(__m128 *)&this->m_transform_OS_KS[0].m_rotation.field_0x10 = g_vectorfConstants[0x21];
   *(__m128 *)&this->m_transform_OS_KS[0].m_rotation.field_0x20 = g_vectorfConstants[0x22];
@@ -526,11 +522,11 @@ hkpPointToPathConstraintData::setInBodySpace
   *(__m128 *)&this->m_transform_OS_KS[1].m_rotation.field_0x10 = g_vectorfConstants[0x21];
   *(__m128 *)&this->m_transform_OS_KS[1].m_rotation.field_0x20 = g_vectorfConstants[0x22];
   this->m_transform_OS_KS[1].m_translation.m_quad = g_vectorfConstants[0x23];
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  this->m_transform_OS_KS[0].m_translation.m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (pivotA->m_quad).m128_u64[1];
+  this->m_transform_OS_KS[0].m_translation.m_quad.m128_u64[0] = (pivotA->m_quad).m128_u64[0];
   this->m_transform_OS_KS[0].m_translation.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  this->m_transform_OS_KS[1].m_translation.m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (pivotB->m_quad).m128_u64[1];
+  this->m_transform_OS_KS[1].m_translation.m_quad.m128_u64[0] = (pivotB->m_quad).m128_u64[0];
   this->m_transform_OS_KS[1].m_translation.m_quad.m128_u64[1] = uVar1;
   return;
 }

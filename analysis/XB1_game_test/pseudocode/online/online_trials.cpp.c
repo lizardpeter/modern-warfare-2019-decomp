@@ -72,7 +72,7 @@ void __thiscall OnlineTrials::OnUnregistered(OnlineTrials *this)
 
 // 140E60DD0  OutputCurrentState  (online/online_trials.cpp:46)
 
-void __thiscall OnlineTrials::OutputCurrentState(OnlineTrials *this,int param_1)
+void __thiscall OnlineTrials::OutputCurrentState(OnlineTrials *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"TRIALS DUMP START controllerIndex %d\n");
@@ -110,7 +110,7 @@ void __thiscall OnlineTrials::Frame(OnlineTrials *this)
 
 // 140E60D50  ControllerFrame  (online/online_trials.cpp:72)
 
-void __thiscall OnlineTrials::ControllerFrame(OnlineTrials *this,int param_1)
+void __thiscall OnlineTrials::ControllerFrame(OnlineTrials *this,int controllerIndex)
 
 {
   return;
@@ -119,7 +119,8 @@ void __thiscall OnlineTrials::ControllerFrame(OnlineTrials *this,int param_1)
 
 // 140E60D60  OnSignedIn  (online/online_trials.cpp:78)
 
-void __thiscall OnlineTrials::OnSignedIn(OnlineTrials *this,int param_1,GenericSignInState param_2)
+void __thiscall
+OnlineTrials::OnSignedIn(OnlineTrials *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -129,7 +130,7 @@ void __thiscall OnlineTrials::OnSignedIn(OnlineTrials *this,int param_1,GenericS
 // 140E60D70  OnSignedOut  (online/online_trials.cpp:84)
 
 void __thiscall
-OnlineTrials::OnSignedOut(OnlineTrials *this,int param_1,GenericSignOutState param_2)
+OnlineTrials::OnSignedOut(OnlineTrials *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -138,7 +139,7 @@ OnlineTrials::OnSignedOut(OnlineTrials *this,int param_1,GenericSignOutState par
 
 // 140E60D80  OnDisconnect  (online/online_trials.cpp:90)
 
-void __thiscall OnlineTrials::OnDisconnect(OnlineTrials *this,ONLINE_DISCONNECT param_1)
+void __thiscall OnlineTrials::OnDisconnect(OnlineTrials *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -152,36 +153,37 @@ void __thiscall OnlineTrials::OnDisconnect(OnlineTrials *this,ONLINE_DISCONNECT 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-OnlineTrials::OnActivateAchievementComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnlineTrials::OnActivateAchievementComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  int iVar1;
-  bool bVar2;
+  int controllerIndex;
+  bool bVar1;
   Online_Loot *this;
   LocalClientNum_t local_res10 [6];
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_trials.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  iVar1 = param_1->m_controllerIndex;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  controllerIndex = pTask->m_controllerIndex;
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_PrintError(0x19,"activateAchievement - Success\n");
     this = Online_Loot::GetInstance();
-    Online_Loot::UpdateItemInInventory(this,iVar1,s_instance.m_currentToken[iVar1],-1,false);
-    bVar2 = CL_Mgr_IsControllerMappedToClient(iVar1,local_res10);
-    if (bVar2) {
-      bVar2 = LUI_BeginEvent(local_res10[0],"trial_activated",LUI_luaVM);
-      if (bVar2) {
+    Online_Loot::UpdateItemInInventory
+              (this,controllerIndex,s_instance.m_currentToken[controllerIndex],-1,false);
+    bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10);
+    if (bVar1) {
+      bVar1 = LUI_BeginEvent(local_res10[0],"trial_activated",LUI_luaVM);
+      if (bVar1) {
         LUI_SetTableBool("immediate",true,LUI_luaVM);
         LUI_EndEvent(LUI_luaVM);
       }
     }
   }
-  else if (param_2 - TASKSTATE_ERROR < 2) {
+  else if (taskState - TASKSTATE_ERROR < 2) {
     Com_PrintError(0x19,"activateAchievement - Error\n");
-    TrialActivationFailed(&s_instance,iVar1);
+    TrialActivationFailed(&s_instance,controllerIndex);
     return;
   }
   return;
@@ -196,7 +198,8 @@ OnlineTrials::OnActivateAchievementComplete(GenericTask *param_1,eTaskManagerTas
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineTrials::StartTrial(OnlineTrials *this,int param_1,int param_2,int param_3)
+void __thiscall
+OnlineTrials::StartTrial(OnlineTrials *this,int controllerIndex,int trialID,int tokenID)
 
 {
   longlong *plVar1;
@@ -206,12 +209,12 @@ void __thiscall OnlineTrials::StartTrial(OnlineTrials *this,int param_1,int para
   bool bVar5;
   uint uVar6;
   DWServicesAccess *pDVar7;
-  char *pcVar8;
+  char *context;
   DWAchievementEngine *this_00;
-  bdReference<bdRemoteTask> bVar9;
+  bdReference<bdRemoteTask> bVar8;
   TaskManager *this_01;
-  void *pvVar10;
-  ulonglong uVar11;
+  void *pvVar9;
+  ulonglong uVar10;
   undefined1 auStackY_188 [32];
   undefined1 local_158 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_130;
@@ -239,18 +242,18 @@ void __thiscall OnlineTrials::StartTrial(OnlineTrials *this,int param_1,int para
   local_128 = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_120 = true;
   local_11c = 0;
-  this->m_currentToken[param_1] = param_3;
+  this->m_currentToken[controllerIndex] = tokenID;
   uVar6 = LiveStorage_GetUTC();
   pDVar7 = DWServicesAccess::GetInstance();
   DWServicesAccess::GetTitleID(pDVar7);
-  pcVar8 = va("%u");
+  context = ::va("%u");
   bdActivateAchievementRequest::bdActivateAchievementRequest
-            ((bdActivateAchievementRequest *)local_e8,pcVar8,(longlong)param_2,(ulonglong)uVar6);
+            ((bdActivateAchievementRequest *)local_e8,context,(longlong)trialID,(ulonglong)uVar6);
   pDVar7 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,param_1);
-  bVar9 = DWAchievementEngine::activateAchievement
+  this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,controllerIndex);
+  bVar8 = DWAchievementEngine::activateAchievement
                     (this_00,(bdActivateAchievementRequest *)&local_118);
-  if (bVar9.m_ptr != (bdRemoteTask *)(local_158 + 0x20)) {
+  if (bVar8.m_ptr != (bdRemoteTask *)(local_158 + 0x20)) {
     if ((bdRemoteTask *)local_158._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_158._32_8_ + 8);
@@ -261,7 +264,7 @@ void __thiscall OnlineTrials::StartTrial(OnlineTrials *this,int param_1,int para
         (**(code **)*(longlong *)local_158._32_8_)(local_158._32_8_,1);
       }
     }
-    local_158._32_8_ = (bVar9.m_ptr)->_padding_;
+    local_158._32_8_ = (bVar8.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_158._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_158._32_8_)->_padding_ =
@@ -281,7 +284,7 @@ void __thiscall OnlineTrials::StartTrial(OnlineTrials *this,int param_1,int para
   }
   if ((bdRemoteTask *)local_158._32_8_ == (bdRemoteTask *)0x0) {
     Com_PrintError(0xe,"%s failed for controllerIndex %d\n");
-    bVar5 = CL_Mgr_IsControllerMappedToClient(param_1,(LocalClientNum_t *)&local_110);
+    bVar5 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)&local_110);
     if ((bVar5) &&
        (bVar5 = LUI_BeginEvent(LOCAL_CLIENT_0,"trial_activation_failed",LUI_luaVM), bVar5)) {
       LUI_SetTableBool("immediate",true,LUI_luaVM);
@@ -291,7 +294,7 @@ void __thiscall OnlineTrials::StartTrial(OnlineTrials *this,int param_1,int para
   else {
     local_108.m_localTaskId = 0;
     local_108.m_task = (GenericTask *)0x0;
-    local_158._0_4_ = param_1;
+    local_158._0_4_ = controllerIndex;
     local_130 = OnActivateAchievementComplete;
     this_01 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_158,&local_108);
@@ -300,28 +303,28 @@ void __thiscall OnlineTrials::StartTrial(OnlineTrials *this,int param_1,int para
     }
     else {
       Com_PrintError(0xe,"%s - CreateTask failed for controllerIndex %d!\n");
-      TrialActivationFailed(&s_instance,param_1);
+      TrialActivationFailed(&s_instance,controllerIndex);
     }
   }
-  pvVar10 = memchr(local_b8,0,0x65);
-  if (pvVar10 == (void *)0x0) {
-    uVar11 = 0x65;
+  pvVar9 = memchr(local_b8,0,0x65);
+  if (pvVar9 == (void *)0x0) {
+    uVar10 = 0x65;
   }
   else {
-    uVar11 = (longlong)pvVar10 - (longlong)local_b8;
+    uVar10 = (longlong)pvVar9 - (longlong)local_b8;
   }
-  bdHandleAssert(uVar11 < 0x65,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+  bdHandleAssert(uVar10 < 0x65,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                  ,"bdStructFixedSizeString<100>::~bdStructFixedSizeString",0x1f,
                  "Buffer overrun detected");
-  pvVar10 = memchr(local_e8 + 0x10,0,0x15);
-  if (pvVar10 == (void *)0x0) {
-    uVar11 = 0x15;
+  pvVar9 = memchr(local_e8 + 0x10,0,0x15);
+  if (pvVar9 == (void *)0x0) {
+    uVar10 = 0x15;
   }
   else {
-    uVar11 = (longlong)pvVar10 - (longlong)(local_e8 + 0x10);
+    uVar10 = (longlong)pvVar9 - (longlong)(local_e8 + 0x10);
   }
-  bdHandleAssert(uVar11 < 0x15,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+  bdHandleAssert(uVar10 < 0x15,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                  ,"bdStructFixedSizeString<20>::~bdStructFixedSizeString",0x1f,
                  "Buffer overrun detected");
@@ -361,13 +364,13 @@ void __thiscall OnlineTrials::StartTrial(OnlineTrials *this,int param_1,int para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineTrials::TrialActivationFailed(OnlineTrials *this,int param_1)
+void __thiscall OnlineTrials::TrialActivationFailed(OnlineTrials *this,int controllerIndex)
 
 {
   bool bVar1;
   LocalClientNum_t local_res18 [4];
   
-  bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18);
   if (bVar1) {
     bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"trial_activation_failed",LUI_luaVM);
     if (bVar1) {
@@ -387,7 +390,7 @@ void __thiscall OnlineTrials::TrialActivationFailed(OnlineTrials *this,int param
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineTrials::HandleCompletion(OnlineTrials *this,XUID param_1,bdJSONDeserializer *param_2)
+OnlineTrials::HandleCompletion(OnlineTrials *this,XUID xuid,bdJSONDeserializer *json)
 
 {
   char *pcVar1;
@@ -395,9 +398,9 @@ OnlineTrials::HandleCompletion(OnlineTrials *this,XUID param_1,bdJSONDeserialize
   bool bVar3;
   int iVar4;
   longlong lVar5;
-  uint uVar6;
-  uint uVar7;
-  longlong lVar8;
+  uint index;
+  uint index_00;
+  longlong lVar6;
   undefined1 auStack_e8 [32];
   int local_c8 [2];
   bdJSONDeserializer local_c0;
@@ -410,44 +413,44 @@ OnlineTrials::HandleCompletion(OnlineTrials *this,XUID param_1,bdJSONDeserialize
   local_80 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_e8;
   bdJSONDeserializer::bdJSONDeserializer(&local_a0);
-  iVar4 = Live_GetPortForLocalXUID(param_1);
+  iVar4 = Live_GetPortForLocalXUID(xuid);
   this->m_totalRewards[iVar4] = 0;
-  bVar3 = bdJSONDeserializer::hasKey(param_2,"triggers");
-  if (((bVar3) && (bVar3 = bdJSONDeserializer::getArray(param_2,"triggers",&local_a0), bVar3)) &&
-     (uVar7 = 0, local_a0.m_count != 0)) {
+  bVar3 = bdJSONDeserializer::hasKey(json,"triggers");
+  if (((bVar3) && (bVar3 = bdJSONDeserializer::getArray(json,"triggers",&local_a0), bVar3)) &&
+     (index_00 = 0, local_a0.m_count != 0)) {
     do {
       bdJSONDeserializer::bdJSONDeserializer(&local_c0);
-      bdJSONDeserializer::getElementByIndex(&local_a0,uVar7,&local_c0);
+      bdJSONDeserializer::getElementByIndex(&local_a0,index_00,&local_c0);
       bdJSONDeserializer::getString(&local_c0,"type",local_58,0x20);
       lVar5 = 0;
-      lVar8 = 0x7fffffff;
+      lVar6 = 0x7fffffff;
       do {
         pcVar2 = local_58 + lVar5;
         pcVar1 = "GRANT_PRODUCT" + lVar5;
         lVar5 = lVar5 + 1;
-        if (lVar8 == 0) break;
+        if (lVar6 == 0) break;
         if (*pcVar2 != *pcVar1) goto LAB_140e6160d;
-        lVar8 = lVar8 + -1;
+        lVar6 = lVar6 + -1;
       } while (*pcVar2 != '\0');
       bdJSONDeserializer::getObject(&local_c0,"inventory",&local_c0);
       bdJSONDeserializer::getArray(&local_c0,"granted_items",&local_c0);
-      uVar6 = 0;
+      index = 0;
       if (local_c0.m_count != 0) {
         do {
-          if (3 < uVar6) break;
+          if (3 < index) break;
           bdJSONDeserializer::bdJSONDeserializer(&local_78);
-          bdJSONDeserializer::getElementByIndex(&local_c0,uVar6,&local_78);
+          bdJSONDeserializer::getElementByIndex(&local_c0,index,&local_78);
           bdJSONDeserializer::getInt32(&local_78,"id",local_c8);
           this->m_rewards[iVar4][this->m_totalRewards[iVar4]] = local_c8[0];
           this->m_totalRewards[iVar4] = this->m_totalRewards[iVar4] + 1;
           bdJSONDeserializer::~bdJSONDeserializer(&local_78);
-          uVar6 = uVar6 + 1;
-        } while (uVar6 < local_c0.m_count);
+          index = index + 1;
+        } while (index < local_c0.m_count);
       }
 LAB_140e6160d:
       bdJSONDeserializer::~bdJSONDeserializer(&local_c0);
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < local_a0.m_count);
+      index_00 = index_00 + 1;
+    } while (index_00 < local_a0.m_count);
   }
   if ((0 < this->m_totalRewards[iVar4]) &&
      (bVar3 = LUI_BeginEvent(LOCAL_CLIENT_0,"receivedTrialReward",LUI_luaVM), bVar3)) {
@@ -463,7 +466,7 @@ LAB_140e6160d:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineTrials::AddProgression(OnlineTrials *this,int param_1,bdAchievementState *param_2)
+OnlineTrials::AddProgression(OnlineTrials *this,int controllerIndex,bdAchievementState *state)
 
 {
   uint *puVar1;
@@ -471,16 +474,16 @@ OnlineTrials::AddProgression(OnlineTrials *this,int param_1,bdAchievementState *
   Enum EVar3;
   ulong64 uVar4;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  uVar4 = bdAchievementState::getId(param_2);
-  bdAchievementState::getName(param_2);
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+  uVar4 = bdAchievementState::getId(state);
+  bdAchievementState::getName(state);
   Com_Printf(0x19,"TRIALS: %d (%s) has been found and added.\n");
   puVar1 = this->m_totalTrials + (int)LVar2;
   this->m_trials[(int)LVar2][*puVar1].id = (uint)uVar4;
-  EVar3 = bdAchievementState::getStatus(param_2);
+  EVar3 = bdAchievementState::getStatus(state);
   this->m_trials[(int)LVar2][*puVar1].status = EVar3;
   this->m_trials[(int)LVar2][*puVar1].active = false;
-  EVar3 = bdAchievementState::getStatus(param_2);
+  EVar3 = bdAchievementState::getStatus(state);
   if (EVar3 == IN_PROGRESS) {
     this->m_trials[(int)LVar2][*puVar1].active = true;
   }
@@ -493,7 +496,7 @@ OnlineTrials::AddProgression(OnlineTrials *this,int param_1,bdAchievementState *
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __thiscall OnlineTrials::GetStatus(OnlineTrials *this,int param_1,uint param_2)
+uint __thiscall OnlineTrials::GetStatus(OnlineTrials *this,int controllerIndex,uint trial_id)
 
 {
   LocalClientNum_t LVar1;
@@ -501,11 +504,11 @@ uint __thiscall OnlineTrials::GetStatus(OnlineTrials *this,int param_1,uint para
   uint uVar3;
   
   uVar3 = 0;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_totalTrials[(int)LVar1] != 0) {
     pTVar2 = this->m_trials[(int)LVar1];
     do {
-      if (((TrialProgression *)&pTVar2->id)->id == param_2) {
+      if (((TrialProgression *)&pTVar2->id)->id == trial_id) {
         return this->m_trials[(int)LVar1][uVar3].status;
       }
       uVar3 = uVar3 + 1;
@@ -518,42 +521,42 @@ uint __thiscall OnlineTrials::GetStatus(OnlineTrials *this,int param_1,uint para
 
 // 140E60E50  LUI_CoD_LuaCall_StartTrial  (online/online_trials.cpp:272)
 
-int __cdecl LUI_CoD_LuaCall_StartTrial(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_StartTrial(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  int iVar3;
+  int trialID;
+  int tokenID;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Trials.StartTrial( <controllerIndex>, <trial_id>, <token_id> )\n");
+    luaL_error(luaVM,"USAGE: Trials.StartTrial( <controllerIndex>, <trial_id>, <token_id> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Trials.StartTrial( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Trials.StartTrial( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Trials.StartTrial( <trial_id> )\n");
+    luaL_error(luaVM,"USAGE: Trials.StartTrial( <trial_id> )\n");
   }
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Trials.StartTrial( <token_id> )\n");
+    luaL_error(luaVM,"USAGE: Trials.StartTrial( <token_id> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  iVar3 = lui_tointeger32(param_1,3);
-  OnlineTrials::StartTrial(&OnlineTrials::s_instance,iVar1,iVar2,iVar3);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lui_tointeger32(luaVM,1);
+  trialID = lui_tointeger32(luaVM,2);
+  tokenID = lui_tointeger32(luaVM,3);
+  OnlineTrials::StartTrial(&OnlineTrials::s_instance,iVar1,trialID,tokenID);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -564,7 +567,7 @@ int __cdecl LUI_CoD_LuaCall_StartTrial(lua_State *param_1)
 // 140E60FA0  LUI_CoD_LuaCall_GetRewards  (online/online_trials.cpp:289)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_GetRewards(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetRewards(lua_State *luaVM)
 
 {
   int iVar1;
@@ -573,28 +576,28 @@ int __cdecl LUI_CoD_LuaCall_GetRewards(lua_State *param_1)
   int iVar4;
   int (*paiVar5) [4];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Trials.GetRewards( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Trials.GetRewards( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Trials.GetRewards( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Trials.GetRewards( <controllerIndex> )\n");
   }
-  iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lui_tointeger32(luaVM,1);
   iVar4 = 1;
   iVar1 = OnlineTrials::s_instance.m_totalRewards[iVar2];
   lVar3 = (longlong)iVar1;
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   LUI_BeginTable("items",LUI_luaVM);
   if (0 < iVar1) {
     paiVar5 = OnlineTrials::s_instance.m_rewards + iVar2;
     do {
       iVar1 = (*paiVar5)[0];
-      LUI_BeginTable((longlong)iVar4,param_1);
-      LUI_SetTableInt("ID",(longlong)iVar1,param_1);
+      LUI_BeginTable((longlong)iVar4,luaVM);
+      LUI_SetTableInt("ID",(longlong)iVar1,luaVM);
       LUI_EndTable(LUI_luaVM);
       iVar4 = iVar4 + 1;
       paiVar5 = (int (*) [4])(*paiVar5 + 1);
@@ -602,11 +605,11 @@ int __cdecl LUI_CoD_LuaCall_GetRewards(lua_State *param_1)
     } while (lVar3 != 0);
   }
   LUI_EndTable(LUI_luaVM);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -618,7 +621,7 @@ int __cdecl LUI_CoD_LuaCall_GetRewards(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_COD_LuaCall_GetStatus(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_GetStatus(lua_State *luaVM)
 
 {
   int iVar1;
@@ -627,13 +630,13 @@ int __cdecl LUI_COD_LuaCall_GetStatus(lua_State *param_1)
   uint uVar4;
   uint uVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Trials.GetStatus( <controllerIndex>, <trial_id> )");
+    luaL_error(luaVM,"USAGE: Trials.GetStatus( <controllerIndex>, <trial_id> )");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  uVar2 = lui_tointeger32(param_1,2);
+  iVar1 = lui_tointeger32(luaVM,1);
+  uVar2 = lui_tointeger32(luaVM,2);
   uVar4 = 0;
   LVar3 = CL_Mgr_GetClientFromController(iVar1);
   uVar5 = 0;
@@ -647,12 +650,12 @@ int __cdecl LUI_COD_LuaCall_GetStatus(lua_State *param_1)
       uVar5 = 0;
     } while (uVar4 < OnlineTrials::s_instance.m_totalTrials[(int)LVar3]);
   }
-  lua_pushinteger(param_1,(ulonglong)uVar5);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(ulonglong)uVar5);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -662,11 +665,11 @@ int __cdecl LUI_COD_LuaCall_GetStatus(lua_State *param_1)
 
 // 140E60D90  RegisterLuaFunctions  (online/online_trials.cpp:346)
 
-void __thiscall OnlineTrials::RegisterLuaFunctions(OnlineTrials *this,lua_State *param_1)
+void __thiscall OnlineTrials::RegisterLuaFunctions(OnlineTrials *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Trials",trials_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Trials",trials_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

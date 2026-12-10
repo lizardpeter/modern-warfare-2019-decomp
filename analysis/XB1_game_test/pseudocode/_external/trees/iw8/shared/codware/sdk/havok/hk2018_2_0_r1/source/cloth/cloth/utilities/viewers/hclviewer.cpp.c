@@ -3,20 +3,19 @@
 // 142DA38F0  hclVdbCloth  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.cpp:18)
 
 hclVdbCloth * __thiscall
-hclVdbCloth::hclVdbCloth
-          (hclVdbCloth *this,hclWorld *param_1,hclClothInstance *param_2,ushort param_3)
+hclVdbCloth::hclVdbCloth(hclVdbCloth *this,hclWorld *world,hclClothInstance *cloth,ushort clothId)
 
 {
   int iVar1;
   
   (this->m_name).m_stringAndFlag = (char *)0x0;
-  this->m_id = param_3;
-  iVar1 = hclWorld::findClothInstance(param_1,param_2);
+  this->m_id = clothId;
+  iVar1 = hclWorld::findClothInstance(world,cloth);
   this->m_index = iVar1;
   hkStringPtr::operator=
             (&this->m_name,
-             (char *)((ulonglong)(param_2->m_clothData->m_name).m_stringAndFlag & 0xfffffffffffffffe
-                     ));
+             (char *)((ulonglong)(cloth->m_clothData->m_name).m_stringAndFlag & 0xfffffffffffffffe))
+  ;
   return this;
 }
 
@@ -24,7 +23,7 @@ hclVdbCloth::hclVdbCloth
 // 142DA3A20  hclVdbSimCloth  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.cpp:25)
 
 hclVdbSimCloth * __thiscall
-hclVdbSimCloth::hclVdbSimCloth(hclVdbSimCloth *this,hclSimClothInstance *param_1,ushort param_2)
+hclVdbSimCloth::hclVdbSimCloth(hclVdbSimCloth *this,hclSimClothInstance *simCloth,ushort simClothId)
 
 {
   int iVar1;
@@ -35,14 +34,14 @@ hclVdbSimCloth::hclVdbSimCloth(hclVdbSimCloth *this,hclSimClothInstance *param_1
   
   uVar3 = 0;
   (this->m_name).m_stringAndFlag = (char *)0x0;
-  this->m_id = param_2;
-  iVar1 = *(int *)&(param_1->m_clothInstance->m_simClothInstances).field_0x8;
+  this->m_id = simClothId;
+  iVar1 = *(int *)&(simCloth->m_clothInstance->m_simClothInstances).field_0x8;
   if (0 < iVar1) {
-    plVar2 = *(longlong **)&param_1->m_clothInstance->m_simClothInstances;
+    plVar2 = *(longlong **)&simCloth->m_clothInstance->m_simClothInstances;
     uVar5 = uVar3;
     do {
       iVar4 = (int)uVar5;
-      if ((hclSimClothInstance *)*plVar2 == param_1) goto LAB_142da3a7a;
+      if ((hclSimClothInstance *)*plVar2 == simCloth) goto LAB_142da3a7a;
       uVar5 = (ulonglong)(iVar4 + 1);
       uVar3 = uVar3 + 1;
       plVar2 = plVar2 + 1;
@@ -53,7 +52,7 @@ LAB_142da3a7a:
   this->m_index = iVar4;
   hkStringPtr::operator=
             (&this->m_name,
-             (char *)((ulonglong)(param_1->m_simClothData->m_name).m_stringAndFlag &
+             (char *)((ulonglong)(simCloth->m_simClothData->m_name).m_stringAndFlag &
                      0xfffffffffffffffe));
   return this;
 }
@@ -75,27 +74,27 @@ void __thiscall hkSignal2<hclClothContext_&,hclWorld_&>::Slot::~Slot(Slot *this)
 
 hclVdbConstraintSet * __thiscall
 hclVdbConstraintSet::hclVdbConstraintSet
-          (hclVdbConstraintSet *this,ushort param_1,hclConstraintSet *param_2)
+          (hclVdbConstraintSet *this,ushort simClothId,hclConstraintSet *constraint)
 
 {
-  Var *pVVar1;
-  char *pcVar2;
+  Var *val;
+  char *string;
   hclConstraintSetType local_res10 [2];
   Var local_28;
   
   (this->m_name).m_stringAndFlag = (char *)0x0;
   (this->m_type).m_stringAndFlag = (char *)0x0;
-  this->m_simClothId = param_1;
-  (this->m_id).m_value = (param_2->m_constraintId).m_value;
+  this->m_simClothId = simClothId;
+  (this->m_id).m_value = (constraint->m_constraintId).m_value;
   hkStringPtr::operator=
             (&this->m_name,
-             (char *)((ulonglong)(param_2->m_name).m_stringAndFlag & 0xfffffffffffffffe));
-  local_res10[0] = (param_2->m_type).m_storage;
-  pVVar1 = hkReflect::Var::Var<enum_hclConstraintSetType>
-                     (&local_28,local_res10,(UnusedType)(undefined1)local_res10[0]);
-  pcVar2 = hk::Presets::getNameByPreset
-                     (&hkReflect::Detail::PresetsOf<enum_hclConstraintSetType>::presets,pVVar1);
-  hkStringPtr::operator=(&this->m_type,pcVar2);
+             (char *)((ulonglong)(constraint->m_name).m_stringAndFlag & 0xfffffffffffffffe));
+  local_res10[0] = (constraint->m_type).m_storage;
+  val = hkReflect::Var::Var<enum_hclConstraintSetType>
+                  (&local_28,local_res10,(UnusedType)(undefined1)local_res10[0]);
+  string = hk::Presets::getNameByPreset
+                     (&hkReflect::Detail::PresetsOf<enum_hclConstraintSetType>::presets,val);
+  hkStringPtr::operator=(&this->m_type,string);
   if (((ulonglong)local_28.m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
               ((Impl *)((ulonglong)local_28.m_impl & 0xfffffffffffffffe));
@@ -107,12 +106,12 @@ hclVdbConstraintSet::hclVdbConstraintSet
 // 142DA41E0  onWorldAdded  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.cpp:47)
 
 void __thiscall
-hclViewerEx::onWorldAdded(hclViewerEx *this,hclClothContext *param_1,hclWorld *param_2)
+hclViewerEx::onWorldAdded(hclViewerEx *this,hclClothContext *context,hclWorld *world)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142da41e6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)this + 0x18))(this,param_2);
+  (**(code **)(*(longlong *)this + 0x18))(this,world);
   return;
 }
 
@@ -120,12 +119,12 @@ hclViewerEx::onWorldAdded(hclViewerEx *this,hclClothContext *param_1,hclWorld *p
 // 142DA41F0  onWorldRemoved  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.cpp:52)
 
 void __thiscall
-hclViewerEx::onWorldRemoved(hclViewerEx *this,hclClothContext *param_1,hclWorld *param_2)
+hclViewerEx::onWorldRemoved(hclViewerEx *this,hclClothContext *context,hclWorld *world)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142da41f6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)this + 0x20))(this,param_2);
+  (**(code **)(*(longlong *)this + 0x20))(this,world);
   return;
 }
 
@@ -133,18 +132,18 @@ hclViewerEx::onWorldRemoved(hclViewerEx *this,hclClothContext *param_1,hclWorld 
 // 142DA3AC0  hclViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.cpp:63)
 
 hclViewer * __thiscall
-hclViewer::hclViewer(hclViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hclViewer::hclViewer(hclViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   int iVar1;
   longlong lVar2;
   int iVar3;
-  char *pcVar4;
+  char *b;
+  hclClothContext *phVar4;
   hclClothContext *phVar5;
   hclClothContext *phVar6;
-  hclClothContext *phVar7;
   
-  phVar7 = (hclClothContext *)0x0;
+  phVar6 = (hclClothContext *)0x0;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = 0;
@@ -158,33 +157,33 @@ hclViewer::hclViewer(hclViewer *this,hkArray<hkProcessContext_*,hkContainerHeapA
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   (this->m_context).m_ptr = (hclClothContext *)0x0;
   this->m_wasObjectInspectorEnabled = false;
-  iVar1 = *(int *)&param_1->field_0x8;
-  phVar5 = phVar7;
-  phVar6 = phVar7;
+  iVar1 = *(int *)&contexts->field_0x8;
+  phVar4 = phVar6;
+  phVar5 = phVar6;
   if (0 < (longlong)iVar1) {
     do {
-      pcVar4 = (char *)(**(code **)(**(longlong **)(*(longlong *)param_1 + (longlong)phVar5 * 8) + 8
-                                   ))();
-      iVar3 = hkString::strCmp("Cloth",pcVar4);
+      b = (char *)(**(code **)(**(longlong **)(*(longlong *)contexts + (longlong)phVar4 * 8) + 8))()
+      ;
+      iVar3 = hkString::strCmp("Cloth",b);
       if (iVar3 == 0) {
-        lVar2 = *(longlong *)(*(longlong *)param_1 + (longlong)(int)phVar6 * 8);
-        phVar5 = (hclClothContext *)(lVar2 + -0x18);
+        lVar2 = *(longlong *)(*(longlong *)contexts + (longlong)(int)phVar5 * 8);
+        phVar4 = (hclClothContext *)(lVar2 + -0x18);
         if (lVar2 == 0) {
-          phVar5 = phVar7;
+          phVar4 = phVar6;
         }
+        if (phVar4 != (hclClothContext *)0x0) {
+          hkReferencedObject::addReference((hkReferencedObject *)phVar4);
+        }
+        phVar5 = (this->m_context).m_ptr;
         if (phVar5 != (hclClothContext *)0x0) {
-          hkReferencedObject::addReference((hkReferencedObject *)phVar5);
+          hkReferencedObject::removeReference((hkReferencedObject *)phVar5);
         }
-        phVar6 = (this->m_context).m_ptr;
-        if (phVar6 != (hclClothContext *)0x0) {
-          hkReferencedObject::removeReference((hkReferencedObject *)phVar6);
-        }
-        (this->m_context).m_ptr = phVar5;
+        (this->m_context).m_ptr = phVar4;
         return this;
       }
-      phVar5 = (hclClothContext *)((longlong)&phVar5->_padding_ + 1);
-      phVar6 = (hclClothContext *)(ulonglong)((int)phVar6 + 1);
-    } while ((longlong)phVar5 < (longlong)iVar1);
+      phVar4 = (hclClothContext *)((longlong)&phVar4->_padding_ + 1);
+      phVar5 = (hclClothContext *)(ulonglong)((int)phVar5 + 1);
+    } while ((longlong)phVar4 < (longlong)iVar1);
   }
   return this;
 }
@@ -196,7 +195,7 @@ void __thiscall
 hkSignal2<hclClothContext_&,hclWorld_&>::
 MemberSlot<hclViewerEx,void_(__cdecl_hclViewerEx::*)(hclClothContext_&,hclWorld_&)>::call
           (MemberSlot<hclViewerEx,void_(__cdecl_hclViewerEx::*)(hclClothContext_&,hclWorld_&)> *this
-          ,hclClothContext *param_1,hclWorld *param_2)
+          ,hclClothContext *p0,hclWorld *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142da3e7b. Too many branches */
@@ -212,20 +211,20 @@ uint __thiscall
 hkSignal2<hclClothContext_&,hclWorld_&>::
 MemberSlot<hclViewerEx,void_(__cdecl_hclViewerEx::*)(hclClothContext_&,hclWorld_&)>::matchMethod
           (MemberSlot<hclViewerEx,void_(__cdecl_hclViewerEx::*)(hclClothContext_&,hclWorld_&)> *this
-          ,void *param_1,int param_2)
+          ,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -262,7 +261,7 @@ void __thiscall
 hkSignal2<hclClothContext_&,hclWorld_&>::
 MemberSlot<hclViewerEx,void_(__cdecl_hclViewerEx::*)(hclClothContext_&,hclWorld_&)>::subscribe
           (MemberSlot<hclViewerEx,void_(__cdecl_hclViewerEx::*)(hclClothContext_&,hclWorld_&)> *this
-          ,hkSignal2<hclClothContext_&,hclWorld_&> *param_1)
+          ,hkSignal2<hclClothContext_&,hclWorld_&> *signal)
 
 {
   pmf_fc02f6e7 local_18;
@@ -270,7 +269,7 @@ MemberSlot<hclViewerEx,void_(__cdecl_hclViewerEx::*)(hclClothContext_&,hclWorld_
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclViewerEx,void_(__cdecl_hclViewerEx::*)(hclClothContext_&,hclWorld_&)>
-            (param_1,(hclViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -281,11 +280,11 @@ void __thiscall
 hkSignal2<hclClothContext_&,hclWorld_&>::
 MemberSlot<hclViewerEx,void_(__cdecl_hclViewerEx::*)(hclClothContext_&,hclWorld_&)>::getMethod
           (MemberSlot<hclViewerEx,void_(__cdecl_hclViewerEx::*)(hclClothContext_&,hclWorld_&)> *this
-          ,void **param_1,int *param_2)
+          ,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -397,31 +396,31 @@ void __thiscall hclViewer::deinit(hclViewer *this)
 
 // 142DA3FD0  getClothId  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.cpp:119)
 
-ushort __thiscall hclViewer::getClothId(hclViewer *this,hclClothInstance *param_1)
+ushort __thiscall hclViewer::getClothId(hclViewer *this,hclClothInstance *cloth)
 
 {
   ushort uVar1;
   
-  uVar1 = hclClothContext::getClothId((this->m_context).m_ptr,param_1);
+  uVar1 = hclClothContext::getClothId((this->m_context).m_ptr,cloth);
   return uVar1;
 }
 
 
 // 142DA4000  getSimClothId  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.cpp:124)
 
-ushort __thiscall hclViewer::getSimClothId(hclViewer *this,hclSimClothInstance *param_1)
+ushort __thiscall hclViewer::getSimClothId(hclViewer *this,hclSimClothInstance *simCloth)
 
 {
   ushort uVar1;
   
-  uVar1 = hclClothContext::getSimClothId((this->m_context).m_ptr,param_1);
+  uVar1 = hclClothContext::getSimClothId((this->m_context).m_ptr,simCloth);
   return uVar1;
 }
 
 
 // 142DA4200  step  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.cpp:129)
 
-void __thiscall hclViewer::step(hclViewer *this,float param_1)
+void __thiscall hclViewer::step(hclViewer *this,float deltaTimeInMs)
 
 {
   return;
@@ -435,8 +434,8 @@ void __thiscall hclViewer::step(hclViewer *this,float param_1)
 Slot * __thiscall
 hkSignal2<hclClothContext_&,hclWorld_&>::
 subscribe<hclViewerEx,void_(__cdecl_hclViewerEx::*)(hclClothContext_&,hclWorld_&)>
-          (hkSignal2<hclClothContext_&,hclWorld_&> *this,hclViewerEx *param_1,pmf_fc02f6e7 *param_2,
-          char *param_3)
+          (hkSignal2<hclClothContext_&,hclWorld_&> *this,hclViewerEx *object,pmf_fc02f6e7 *method,
+          char *name)
 
 {
   undefined8 uVar1;
@@ -450,11 +449,11 @@ subscribe<hclViewerEx,void_(__cdecl_hclViewerEx::*)(hclClothContext_&,hclWorld_&
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hclViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothContext_&,hclWorld_&>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothContext_&,hclWorld_&>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =

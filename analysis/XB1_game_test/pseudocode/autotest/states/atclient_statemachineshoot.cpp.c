@@ -21,7 +21,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineShootEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineShootEnter(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -65,10 +65,10 @@ void __cdecl ATClient_StateMachineShootEnter(LocalClientNum_t param_1)
     local_88._8_4_ = 0x1000;
     local_4c = 0x10000000;
     local_30 = local_88._36_16_;
-    CL_Input_AddAutomatedSequence(param_1,(AutomatedInput_Record *)local_88,2);
+    CL_Input_AddAutomatedSequence(localClientNum,(AutomatedInput_Record *)local_88,2);
     iVar2 = 3000;
   }
-  s_durationMS[(int)param_1] = iVar2;
+  s_durationMS[(int)localClientNum] = iVar2;
   return;
 }
 
@@ -77,10 +77,10 @@ void __cdecl ATClient_StateMachineShootEnter(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineShootUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineShootUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
-  s_durationMS[(int)param_1] = s_durationMS[(int)param_1] - param_2;
+  s_durationMS[(int)localClientNum] = s_durationMS[(int)localClientNum] - msec;
   return;
 }
 
@@ -89,11 +89,11 @@ void __cdecl ATClient_StateMachineShootUpdate(LocalClientNum_t param_1,int param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineShootTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl ATClient_StateMachineShootTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
-  if (s_durationMS[(int)param_1] < 1) {
-    *param_2 = 0;
+  if (s_durationMS[(int)localClientNum] < 1) {
+    *outNewState = 0;
     return true;
   }
   return false;

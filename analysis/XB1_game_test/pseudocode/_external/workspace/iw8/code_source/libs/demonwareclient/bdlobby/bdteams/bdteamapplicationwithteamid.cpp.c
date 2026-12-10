@@ -44,7 +44,7 @@ bdTeamApplicationWithTeamID::~bdTeamApplicationWithTeamID(bdTeamApplicationWithT
 
 bool __thiscall
 bdTeamApplicationWithTeamID::deserialize
-          (bdTeamApplicationWithTeamID *this,bdReference<bdByteBuffer> param_1)
+          (bdTeamApplicationWithTeamID *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -55,19 +55,19 @@ bdTeamApplicationWithTeamID::deserialize
   bdByteBuffer *local_res10;
   longlong local_res18;
   
-  local_res18 = (param_1.m_ptr)->_padding_;
+  local_res18 = (buffer.m_ptr)->_padding_;
   if (local_res18 != 0) {
     LOCK();
     *(int *)(local_res18 + 8) = *(int *)(local_res18 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bVar4 = ContextSerialization::readUserID((bdByteBuffer *)&local_res18,&this->m_userID);
   if (bVar4) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_userName,0x40);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_userName,0x40);
     if (!bVar4) goto LAB_1435cfee1;
-    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_teamID);
+    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_teamID);
     if (!bVar4) goto LAB_1435cfee1;
     bVar4 = true;
   }
@@ -78,11 +78,11 @@ LAB_1435cfee1:
   this->m_attachmentSize = 0x20;
   if (bVar4) {
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_attachment,
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_attachment,
                        &this->m_attachmentSize);
     if (!bVar4) goto LAB_1435cff27;
     local_res8[0] = 0;
-    bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res8);
+    bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res8);
     if (!bVar4) goto LAB_1435cff2d;
     bVar4 = true;
   }
@@ -93,7 +93,7 @@ LAB_1435cff2d:
     bVar4 = false;
   }
   if ((local_res8[0] < 3) && (this->m_state = (uint)local_res8[0], bVar4)) {
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_updatedOn);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_updatedOn);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1435cff55;
@@ -101,18 +101,18 @@ LAB_1435cff2d:
   }
   bVar4 = false;
 LAB_1435cff55:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

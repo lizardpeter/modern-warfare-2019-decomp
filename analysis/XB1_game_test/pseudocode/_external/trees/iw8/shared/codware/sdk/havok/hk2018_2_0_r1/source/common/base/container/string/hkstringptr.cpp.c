@@ -4,27 +4,27 @@
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl assign(char **param_1,char *param_2,int param_3)
+void __cdecl assign(char **ptr,char *src,int len)
 
 {
   char *pcVar1;
   char *pcVar2;
   hkMemoryRouter *phVar3;
   
-  pcVar1 = *param_1;
-  if (((char *)((ulonglong)pcVar1 & 0xfffffffffffffffe) != param_2) || (param_3 != -1)) {
-    if (param_2 == (char *)0x0) {
+  pcVar1 = *ptr;
+  if (((char *)((ulonglong)pcVar1 & 0xfffffffffffffffe) != src) || (len != -1)) {
+    if (src == (char *)0x0) {
       pcVar2 = (char *)0x0;
     }
-    else if (param_3 == -1) {
-      pcVar2 = hkString::strDup(param_2);
+    else if (len == -1) {
+      pcVar2 = hkString::strDup(src);
       pcVar2 = pcVar2 + 1;
     }
     else {
-      pcVar2 = hkString::strNdup(param_2,param_3);
+      pcVar2 = hkString::strNdup(src,len);
       pcVar2 = pcVar2 + 1;
     }
-    *param_1 = pcVar2;
+    *ptr = pcVar2;
     if (((ulonglong)pcVar1 & 1) != 0) {
       phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
       if (phVar3 == (hkMemoryRouter *)0x0) {
@@ -39,64 +39,64 @@ void __cdecl assign(char **param_1,char *param_2,int param_3)
 
 // 142AFED70  hkStringPtr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:47)
 
-hkStringPtr * __thiscall hkStringPtr::hkStringPtr(hkStringPtr *this,char *param_1)
+hkStringPtr * __thiscall hkStringPtr::hkStringPtr(hkStringPtr *this,char *string)
 
 {
   this->m_stringAndFlag = (char *)0x0;
-  ::assign(&this->m_stringAndFlag,param_1,-1);
+  ::assign(&this->m_stringAndFlag,string,-1);
   return this;
 }
 
 
 // 142AFEDA0  hkStringPtr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:53)
 
-hkStringPtr * __thiscall hkStringPtr::hkStringPtr(hkStringPtr *this,char *param_1,int param_2)
+hkStringPtr * __thiscall hkStringPtr::hkStringPtr(hkStringPtr *this,char *s,int len)
 
 {
   this->m_stringAndFlag = (char *)0x0;
-  ::assign(&this->m_stringAndFlag,param_1,param_2);
+  ::assign(&this->m_stringAndFlag,s,len);
   return this;
 }
 
 
 // 142AFECF0  hkStringPtr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:59)
 
-hkStringPtr * __thiscall hkStringPtr::hkStringPtr(hkStringPtr *this,hkStringPtr *param_1)
+hkStringPtr * __thiscall hkStringPtr::hkStringPtr(hkStringPtr *this,hkStringPtr *strRef)
 
 {
   this->m_stringAndFlag = (char *)0x0;
-  ::assign(&this->m_stringAndFlag,(char *)((ulonglong)param_1->m_stringAndFlag & 0xfffffffffffffffe)
-           ,-1);
+  ::assign(&this->m_stringAndFlag,(char *)((ulonglong)strRef->m_stringAndFlag & 0xfffffffffffffffe),
+           -1);
   return this;
 }
 
 
 // 142AFEDD0  hkStringPtr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:65)
 
-hkStringPtr * __thiscall hkStringPtr::hkStringPtr(hkStringPtr *this,hkStringView *param_1)
+hkStringPtr * __thiscall hkStringPtr::hkStringPtr(hkStringPtr *this,hkStringView *strView)
 
 {
   int iVar1;
   int iVar2;
-  char *pcVar3;
+  char *src;
   
-  iVar1 = *(int *)&param_1->m_end;
-  iVar2 = *(int *)&param_1->m_begin;
-  pcVar3 = param_1->m_begin;
+  iVar1 = *(int *)&strView->m_end;
+  iVar2 = *(int *)&strView->m_begin;
+  src = strView->m_begin;
   this->m_stringAndFlag = (char *)0x0;
-  ::assign(&this->m_stringAndFlag,pcVar3,iVar1 - iVar2);
+  ::assign(&this->m_stringAndFlag,src,iVar1 - iVar2);
   return this;
 }
 
 
 // 142AFED30  hkStringPtr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:71)
 
-hkStringPtr * __thiscall hkStringPtr::hkStringPtr(hkStringPtr *this,hkStringBuf *param_1)
+hkStringPtr * __thiscall hkStringPtr::hkStringPtr(hkStringPtr *this,hkStringBuf *strBuf)
 
 {
   this->m_stringAndFlag = (char *)0x0;
-  ::assign(&this->m_stringAndFlag,(char *)(param_1->m_string)._padding_,
-           (int)(param_1->m_string)._padding_ + -1);
+  ::assign(&this->m_stringAndFlag,(char *)(strBuf->m_string)._padding_,
+           (int)(strBuf->m_string)._padding_ + -1);
   return this;
 }
 
@@ -113,43 +113,42 @@ void __thiscall hkStringPtr::~hkStringPtr(hkStringPtr *this)
 
 // 142AFEED0  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:81)
 
-hkStringPtr * __thiscall hkStringPtr::operator=(hkStringPtr *this,char *param_1)
+hkStringPtr * __thiscall hkStringPtr::operator=(hkStringPtr *this,char *string)
 
 {
-  ::assign(&this->m_stringAndFlag,param_1,-1);
+  ::assign(&this->m_stringAndFlag,string,-1);
   return this;
 }
 
 
 // 142AFEF00  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:87)
 
-hkStringPtr * __thiscall hkStringPtr::operator=(hkStringPtr *this,hkStringView *param_1)
+hkStringPtr * __thiscall hkStringPtr::operator=(hkStringPtr *this,hkStringView *s)
 
 {
-  ::assign(&this->m_stringAndFlag,param_1->m_begin,
-           *(int *)&param_1->m_end - *(int *)&param_1->m_begin);
+  ::assign(&this->m_stringAndFlag,s->m_begin,*(int *)&s->m_end - *(int *)&s->m_begin);
   return this;
 }
 
 
 // 142AFEEA0  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:93)
 
-hkStringPtr * __thiscall hkStringPtr::operator=(hkStringPtr *this,hkStringBuf *param_1)
+hkStringPtr * __thiscall hkStringPtr::operator=(hkStringPtr *this,hkStringBuf *s)
 
 {
-  ::assign(&this->m_stringAndFlag,(char *)(param_1->m_string)._padding_,
-           (int)(param_1->m_string)._padding_ + -1);
+  ::assign(&this->m_stringAndFlag,(char *)(s->m_string)._padding_,(int)(s->m_string)._padding_ + -1)
+  ;
   return this;
 }
 
 
 // 142AFEE70  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:99)
 
-hkStringPtr * __thiscall hkStringPtr::operator=(hkStringPtr *this,hkStringPtr *param_1)
+hkStringPtr * __thiscall hkStringPtr::operator=(hkStringPtr *this,hkStringPtr *string)
 
 {
-  ::assign(&this->m_stringAndFlag,(char *)((ulonglong)param_1->m_stringAndFlag & 0xfffffffffffffffe)
-           ,-1);
+  ::assign(&this->m_stringAndFlag,(char *)((ulonglong)string->m_stringAndFlag & 0xfffffffffffffffe),
+           -1);
   return this;
 }
 
@@ -176,12 +175,12 @@ int __thiscall hkStringPtr::getLength(hkStringPtr *this)
 
 // 142AFF110  printf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:111)
 
-void __thiscall hkStringPtr::printf(hkStringPtr *this,char *param_1)
+void __thiscall hkStringPtr::printf(hkStringPtr *this,char *fmt)
 
 {
   char local_res18 [16];
   
-  vprintf(this,param_1,local_res18);
+  vprintf(this,fmt,local_res18);
   return;
 }
 
@@ -191,7 +190,7 @@ void __thiscall hkStringPtr::printf(hkStringPtr *this,char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkStringPtr::vprintf(hkStringPtr *this,char *param_1,char *param_2)
+void __thiscall hkStringPtr::vprintf(hkStringPtr *this,char *fmt,char *args)
 
 {
   undefined1 auStack_c8 [32];
@@ -203,7 +202,7 @@ void __thiscall hkStringPtr::vprintf(hkStringPtr *this,char *param_1,char *param
   local_a8.m_string._padding_ = (longlong)&local_a8.m_string.m_storage;
   local_a8.m_string._padding_._0_4_ = 1;
   local_a8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-  hkStringBuf::vprintf(&local_a8,param_1,param_2);
+  hkStringBuf::vprintf(&local_a8,fmt,args);
   operator=(this,(char *)local_a8.m_string._padding_);
   local_a8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_a8.m_string._padding_._4_4_) {
@@ -220,7 +219,7 @@ void __thiscall hkStringPtr::vprintf(hkStringPtr *this,char *param_1,char *param
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkStringPtr::set(hkStringPtr *this,char *param_1,int param_2)
+void __thiscall hkStringPtr::set(hkStringPtr *this,char *s,int len)
 
 {
   char *pcVar1;
@@ -228,16 +227,16 @@ void __thiscall hkStringPtr::set(hkStringPtr *this,char *param_1,int param_2)
   hkMemoryRouter *phVar3;
   
   pcVar1 = this->m_stringAndFlag;
-  if (((char *)((ulonglong)pcVar1 & 0xfffffffffffffffe) != param_1) || (param_2 != -1)) {
-    if (param_1 == (char *)0x0) {
+  if (((char *)((ulonglong)pcVar1 & 0xfffffffffffffffe) != s) || (len != -1)) {
+    if (s == (char *)0x0) {
       pcVar2 = (char *)0x0;
     }
-    else if (param_2 == -1) {
-      pcVar2 = hkString::strDup(param_1);
+    else if (len == -1) {
+      pcVar2 = hkString::strDup(s);
       pcVar2 = pcVar2 + 1;
     }
     else {
-      pcVar2 = hkString::strNdup(param_1,param_2);
+      pcVar2 = hkString::strNdup(s,len);
       pcVar2 = pcVar2 + 1;
     }
     this->m_stringAndFlag = pcVar2;
@@ -255,12 +254,12 @@ void __thiscall hkStringPtr::set(hkStringPtr *this,char *param_1,int param_2)
 
 // 142AFF150  setPointerAligned  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:131)
 
-void __thiscall hkStringPtr::setPointerAligned(hkStringPtr *this,char *param_1)
+void __thiscall hkStringPtr::setPointerAligned(hkStringPtr *this,char *s)
 
 {
-  if ((char *)((ulonglong)this->m_stringAndFlag & 0xfffffffffffffffe) != param_1) {
+  if ((char *)((ulonglong)this->m_stringAndFlag & 0xfffffffffffffffe) != s) {
     ::assign(&this->m_stringAndFlag,(char *)0x0,-1);
-    this->m_stringAndFlag = param_1;
+    this->m_stringAndFlag = s;
   }
   return;
 }
@@ -268,13 +267,13 @@ void __thiscall hkStringPtr::setPointerAligned(hkStringPtr *this,char *param_1)
 
 // 142AFEE20  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:148)
 
-hkStringPtr * __thiscall hkStringPtr::operator=(hkStringPtr *this,hkStringPtr *param_1)
+hkStringPtr * __thiscall hkStringPtr::operator=(hkStringPtr *this,hkStringPtr *other)
 
 {
-  if (param_1 != this) {
+  if (other != this) {
     ::assign(&this->m_stringAndFlag,(char *)0x0,-1);
-    this->m_stringAndFlag = param_1->m_stringAndFlag;
-    param_1->m_stringAndFlag = (char *)0x0;
+    this->m_stringAndFlag = other->m_stringAndFlag;
+    other->m_stringAndFlag = (char *)0x0;
   }
   return this;
 }
@@ -284,31 +283,30 @@ hkStringPtr * __thiscall hkStringPtr::operator=(hkStringPtr *this,hkStringPtr *p
 
 hkResult __thiscall
 hkStringPtr::StringImpl::setValue
-          (StringImpl *this,void *param_1,StringType *param_2,StringValue param_3)
+          (StringImpl *this,void *addr,StringType *__formal,StringValue newValue)
 
 {
   char *in_stack_00000028;
   
-  hkStringPtr::operator=((hkStringPtr *)param_2,in_stack_00000028);
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  hkStringPtr::operator=((hkStringPtr *)__formal,in_stack_00000028);
+  *(undefined4 *)addr = 0;
+  return (hkResult)(int)addr;
 }
 
 
 // 142AFEC00  getValue  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:183)
 
 hkResult __thiscall
-hkStringPtr::StringImpl::getValue
-          (StringImpl *this,void *param_1,StringType *param_2,StringValue *param_3)
+hkStringPtr::StringImpl::getValue(StringImpl *this,void *addr,StringType *type,StringValue *val)
 
 {
   ulonglong uVar1;
   ulonglong *in_stack_00000028;
   
-  uVar1 = *(ulonglong *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(ulonglong *)type;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = uVar1 & 0xfffffffffffffffe;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 
@@ -316,22 +314,21 @@ hkStringPtr::StringImpl::getValue
 
 hkResult __thiscall
 hkStringPtr::StringImpl::inplaceFixup
-          (StringImpl *this,void *param_1,Type *param_2,void *param_3,Type *param_4,int param_5)
+          (StringImpl *this,void *self,Type *selfType,void *target,Type *targetType,int count)
 
 {
-  param_2->m_optional = (ulong64)param_4;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  selfType->m_optional = (ulong64)targetType;
+  *(undefined4 *)self = 0;
+  return (hkResult)(int)self;
 }
 
 
 // 142AFEC40  clearAllocs  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringptr.cpp:196)
 
-void __thiscall
-hkStringPtr::StringImpl::clearAllocs(StringImpl *this,void *param_1,StringType *param_2)
+void __thiscall hkStringPtr::StringImpl::clearAllocs(StringImpl *this,void *string,StringType *type)
 
 {
-  ~hkStringPtr(param_1);
+  ~hkStringPtr(string);
   return;
 }
 
@@ -353,33 +350,33 @@ void __cdecl `dynamic_initializer_for_'hkStringPtr::s_impl__(void)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hkReflect::Tracker::hkStringPtrHandler(Var *param_1,hkMemoryTrackerSnapshot *param_2)
+void __cdecl hkReflect::Tracker::hkStringPtrHandler(Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   hkMemoryRouter *phVar1;
-  char *pcVar2;
+  char *src;
   Block local_28;
   
-  if ((*(ulonglong *)param_1->m_addr & 1) != 0) {
-    pcVar2 = (char *)(*(ulonglong *)param_1->m_addr & 0xfffffffffffffffe);
-    local_28.m_size = hkString::strLen(pcVar2);
+  if ((*(ulonglong *)var->m_addr & 1) != 0) {
+    src = (char *)(*(ulonglong *)var->m_addr & 0xfffffffffffffffe);
+    local_28.m_size = hkString::strLen(src);
     local_28.m_name = "buffer_hkStringPtr";
     local_28.m_size = local_28.m_size + 1;
     local_28.m_type = (Type *)0x0;
     local_28.m_num = -1;
-    local_28.m_ptr = pcVar2;
-    hkMemoryTrackerSnapshot::addLinkedBlock(param_2,&local_28,true);
+    local_28.m_ptr = src;
+    hkMemoryTrackerSnapshot::addLinkedBlock(snapshot,&local_28,true);
     TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    local_28.m_ptr = hkMemoryRouter::getEasyAllocStartAddress(phVar1->m_heap,pcVar2);
+    local_28.m_ptr = hkMemoryRouter::getEasyAllocStartAddress(phVar1->m_heap,src);
     local_28.m_name = "buffer_easyAlloc";
-    local_28.m_size = (int)pcVar2 - (int)local_28.m_ptr;
+    local_28.m_size = (int)src - (int)local_28.m_ptr;
     local_28.m_type = (Type *)0x0;
     local_28.m_num = -1;
-    hkMemoryTrackerSnapshot::addLinkedBlock(param_2,&local_28,true);
+    hkMemoryTrackerSnapshot::addLinkedBlock(snapshot,&local_28,true);
   }
   return;
 }

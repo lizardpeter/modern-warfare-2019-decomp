@@ -4,8 +4,8 @@
 
 hclAntiPinchConstraintInstanceData * __thiscall
 hclAntiPinchConstraintInstanceData::hclAntiPinchConstraintInstanceData
-          (hclAntiPinchConstraintInstanceData *this,hclSimClothInstance *param_1,
-          hclAntiPinchConstraintSet *param_2)
+          (hclAntiPinchConstraintInstanceData *this,hclSimClothInstance *simClothInstance,
+          hclAntiPinchConstraintSet *owner)
 
 {
   uint uVar1;
@@ -30,8 +30,8 @@ hclAntiPinchConstraintInstanceData::hclAntiPinchConstraintInstanceData
   *(undefined8 *)&this->m_particleStates = 0;
   *(undefined4 *)&(this->m_particleStates).field_0x8 = 0;
   *(undefined4 *)&(this->m_particleStates).field_0xc = 0x80000000;
-  this->m_owner = param_2;
-  uVar1 = *(uint *)&(param_2->m_perParticleData).field_0x8;
+  this->m_owner = owner;
+  uVar1 = *(uint *)&(owner->m_perParticleData).field_0x8;
   phVar4 = hkMemHeapAllocator();
   uVar5 = *(uint *)&(this->m_maxDistance).field_0xc & 0x3fffffff;
   if ((int)uVar5 < (int)uVar1) {
@@ -109,7 +109,7 @@ hclAntiPinchConstraintInstanceData::hclAntiPinchConstraintInstanceData
 // 14395C1D0  step  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/internal/cloth/constraint/antipinch/hclantipinchconstraintsetcpu.cpp:38)
 
 void __thiscall
-hclAntiPinchConstraintInstanceData::step(hclAntiPinchConstraintInstanceData *this,float param_1)
+hclAntiPinchConstraintInstanceData::step(hclAntiPinchConstraintInstanceData *this,float timeStep)
 
 {
   longlong lVar1;
@@ -125,14 +125,14 @@ hclAntiPinchConstraintInstanceData::step(hclAntiPinchConstraintInstanceData *thi
     do {
       lVar1 = *(longlong *)&this->m_particleStates;
       if (*(char *)(lVar1 + lVar3) == '\x02') {
-        fVar2 = param_1 + *(float *)(*(longlong *)&this->m_particleTimes + lVar3 * 4);
+        fVar2 = timeStep + *(float *)(*(longlong *)&this->m_particleTimes + lVar3 * 4);
         *(float *)(*(longlong *)&this->m_particleTimes + lVar3 * 4) = fVar2;
         if (phVar4->m_toAnimPeriod < fVar2) {
           *(undefined1 *)(lVar1 + lVar3) = 1;
         }
       }
       else if ((*(char *)(lVar1 + lVar3) == '\x03') &&
-              (fVar2 = param_1 + *(float *)(*(longlong *)&this->m_particleTimes + lVar3 * 4),
+              (fVar2 = timeStep + *(float *)(*(longlong *)&this->m_particleTimes + lVar3 * 4),
               *(float *)(*(longlong *)&this->m_particleTimes + lVar3 * 4) = fVar2,
               phVar4->m_toSimPeriod < fVar2)) {
         *(undefined1 *)(lVar1 + lVar3) = 0;
@@ -192,7 +192,7 @@ hclAntiPinchConstraintSet::~hclAntiPinchConstraintSet(hclAntiPinchConstraintSet 
 
 hkReferencedObject * __thiscall
 hclAntiPinchConstraintSet::createInstanceData
-          (hclAntiPinchConstraintSet *this,hclSimClothInstance *param_1)
+          (hclAntiPinchConstraintSet *this,hclSimClothInstance *simClothInstance)
 
 {
   hkMemoryRouter *phVar1;
@@ -206,7 +206,7 @@ hclAntiPinchConstraintSet::createInstanceData
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x50);
   if (phVar2 != (hclAntiPinchConstraintInstanceData *)0x0) {
     phVar2 = hclAntiPinchConstraintInstanceData::hclAntiPinchConstraintInstanceData
-                       (phVar2,param_1,this);
+                       (phVar2,simClothInstance,this);
     return (hkReferencedObject *)phVar2;
   }
   return (hkReferencedObject *)0x0;
@@ -217,45 +217,49 @@ hclAntiPinchConstraintSet::createInstanceData
 
 void __thiscall
 hclAntiPinchConstraintSet::apply
-          (hclAntiPinchConstraintSet *this,hclSimClothInstance *param_1,float param_2,bool param_3)
+          (hclAntiPinchConstraintSet *this,hclSimClothInstance *simClothInstance,
+          float constraintStiffness,bool preserveVelocity)
 
 {
   int iVar1;
   longlong lVar2;
-  hclBuffer *phVar3;
-  int *piVar4;
+  hclBuffer *referenceBuffer;
+  int *piVar3;
+  void *pvVar4;
   void *pvVar5;
-  void *pvVar6;
-  void *pvVar7;
+  void *constraintData;
   
-  pvVar7 = (void *)0x0;
-  lVar2 = *(longlong *)&param_1->m_clothInstance->m_buffers;
-  phVar3 = *(hclBuffer **)
-            (lVar2 + (longlong)
-                     *(int *)(*(longlong *)
-                               (lVar2 + (longlong)(int)this->m_referenceMeshBufferIdx * 8) + 0x110)
-                     * 8);
-  iVar1 = *(int *)&(param_1->m_antiPinchConstraintInstanceDatas).field_0x8;
+  constraintData = (void *)0x0;
+  lVar2 = *(longlong *)&simClothInstance->m_clothInstance->m_buffers;
+  referenceBuffer =
+       *(hclBuffer **)
+        (lVar2 + (longlong)
+                 *(int *)(*(longlong *)(lVar2 + (longlong)(int)this->m_referenceMeshBufferIdx * 8) +
+                         0x110) * 8);
+  iVar1 = *(int *)&(simClothInstance->m_antiPinchConstraintInstanceDatas).field_0x8;
   if (0 < iVar1) {
-    piVar4 = *(int **)&param_1->m_antiPinchConstraintInstanceDatas;
-    pvVar5 = pvVar7;
-    pvVar6 = pvVar7;
+    piVar3 = *(int **)&simClothInstance->m_antiPinchConstraintInstanceDatas;
+    pvVar4 = constraintData;
+    pvVar5 = constraintData;
     do {
-      if (*piVar4 == (int)this->_padding_) {
-        pvVar7 = *(void **)(*(int **)&param_1->m_antiPinchConstraintInstanceDatas +
-                           (longlong)(int)pvVar6 * 4 + 2);
+      if (*piVar3 == (int)this->_padding_) {
+        constraintData =
+             *(void **)(*(int **)&simClothInstance->m_antiPinchConstraintInstanceDatas +
+                       (longlong)(int)pvVar5 * 4 + 2);
         break;
       }
-      pvVar6 = (void *)(ulonglong)((int)pvVar6 + 1);
-      pvVar5 = (void *)((longlong)pvVar5 + 1);
-      piVar4 = piVar4 + 4;
-    } while ((longlong)pvVar5 < (longlong)iVar1);
+      pvVar5 = (void *)(ulonglong)((int)pvVar5 + 1);
+      pvVar4 = (void *)((longlong)pvVar4 + 1);
+      piVar3 = piVar3 + 4;
+    } while ((longlong)pvVar4 < (longlong)iVar1);
   }
-  if (((phVar3->m_positions).m_flags & 1) == 0) {
-    applyConstraintSetGeneric<hclFloatVectorAccessor>(this,param_1,phVar3,pvVar7);
+  if (((referenceBuffer->m_positions).m_flags & 1) == 0) {
+    applyConstraintSetGeneric<hclFloatVectorAccessor>
+              (this,simClothInstance,referenceBuffer,constraintData);
     return;
   }
-  applyConstraintSetGeneric<hclSimdVectorAccessor>(this,param_1,phVar3,pvVar7);
+  applyConstraintSetGeneric<hclSimdVectorAccessor>
+            (this,simClothInstance,referenceBuffer,constraintData);
   return;
 }
 
@@ -267,8 +271,8 @@ hclAntiPinchConstraintSet::apply
 
 void __thiscall
 hclAntiPinchConstraintSet::applyConstraintSetGeneric<hclFloatVectorAccessor>
-          (hclAntiPinchConstraintSet *this,hclSimClothInstance *param_1,hclBuffer *param_2,
-          void *param_3)
+          (hclAntiPinchConstraintSet *this,hclSimClothInstance *simClothInstance,
+          hclBuffer *referenceBuffer,void *constraintData)
 
 {
   float *pfVar1;
@@ -338,12 +342,12 @@ hclAntiPinchConstraintSet::applyConstraintSetGeneric<hclFloatVectorAccessor>
   auVar47 = vshufps_avx(auVar47,auVar47,0);
   auVar46 = vshufps_avx(auVar46,auVar46,0);
   if (0 < *(int *)&(this->m_perParticleData).field_0x8) {
-    uVar7 = param_1->m_simClothData->m_minPinchedParticleIndex;
+    uVar7 = simClothInstance->m_simClothData->m_minPinchedParticleIndex;
     uVar15 = uVar16;
     uVar19 = uVar16;
     do {
-      lVar10 = *(longlong *)((longlong)param_3 + 0x38);
-      cVar5 = (param_1->m_contactPointSet).m_particlePinched
+      lVar10 = *(longlong *)((longlong)constraintData + 0x38);
+      cVar5 = (simClothInstance->m_contactPointSet).m_particlePinched
               [(ulonglong)*(ushort *)(*(longlong *)&this->m_perParticleData + uVar15 * 4) -
                (ulonglong)uVar7].m_bool;
       bVar6 = *(byte *)(uVar15 + lVar10);
@@ -351,14 +355,14 @@ hclAntiPinchConstraintSet::applyConstraintSetGeneric<hclFloatVectorAccessor>
 LAB_14395af25:
         if (cVar5 != '\0') {
           *(undefined1 *)(uVar15 + lVar10) = 2;
-          *(undefined4 *)(*(longlong *)((longlong)param_3 + 0x28) + uVar15 * 4) = 0;
-          *(undefined4 *)(*(longlong *)((longlong)param_3 + 0x18) + uVar15 * 4) = 0x7f7fffee;
+          *(undefined4 *)(*(longlong *)((longlong)constraintData + 0x28) + uVar15 * 4) = 0;
+          *(undefined4 *)(*(longlong *)((longlong)constraintData + 0x18) + uVar15 * 4) = 0x7f7fffee;
         }
       }
       else if (bVar6 < 3) {
         if (cVar5 == '\0') {
           *(undefined1 *)(uVar15 + lVar10) = 3;
-          *(undefined4 *)(*(longlong *)((longlong)param_3 + 0x28) + uVar15 * 4) = 0;
+          *(undefined4 *)(*(longlong *)((longlong)constraintData + 0x28) + uVar15 * 4) = 0;
         }
       }
       else if (bVar6 == 3) goto LAB_14395af25;
@@ -372,34 +376,35 @@ LAB_14395af25:
       do {
         uVar7 = *(ushort *)(*(longlong *)&this->m_perParticleData + uVar16 * 4);
         uVar8 = *(ushort *)(*(longlong *)&this->m_perParticleData + 2 + uVar16 * 4);
-        cVar5 = *(char *)(uVar16 + *(longlong *)((longlong)param_3 + 0x38));
+        cVar5 = *(char *)(uVar16 + *(longlong *)((longlong)constraintData + 0x38));
         if (cVar5 != '\0') {
-          fVar36 = *(float *)(*(longlong *)((longlong)param_3 + 0x28) + uVar16 * 4);
+          fVar36 = *(float *)(*(longlong *)((longlong)constraintData + 0x28) + uVar16 * 4);
           if (cVar5 == '\x01') {
             auVar25 = vlddqu_avx(*(undefined1 (*) [16])
-                                  ((ulonglong)(param_2->m_positions).m_stride * (ulonglong)uVar8 +
-                                  (longlong)(param_2->m_positions).m_bufferStart));
+                                  ((ulonglong)(referenceBuffer->m_positions).m_stride *
+                                   (ulonglong)uVar8 +
+                                  (longlong)(referenceBuffer->m_positions).m_bufferStart));
             auVar22 = vshufps_avx(auVar25,auVar25,0);
-            fVar36 = (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[1];
-            fVar28 = (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[2];
-            fVar30 = (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[3];
-            fVar32 = (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[1];
-            fVar34 = (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[2];
-            fVar29 = (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[3];
+            fVar36 = (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[1];
+            fVar28 = (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[2];
+            fVar30 = (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[3];
+            fVar32 = (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[1];
+            fVar34 = (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[2];
+            fVar29 = (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[3];
             auVar11 = vshufps_avx(auVar25,auVar25,0x55);
-            fVar31 = (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[1];
-            fVar33 = (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[2];
-            fVar35 = (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[3];
+            fVar31 = (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[1];
+            fVar33 = (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[2];
+            fVar35 = (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[3];
             auVar25 = vshufps_avx(auVar25,auVar25,0xaa);
-            fVar12 = (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[1];
-            fVar13 = (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[2];
-            fVar14 = (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[3];
-            pfVar1 = (float *)(*(longlong *)&param_1->m_particlePositions + (ulonglong)uVar7 * 0x10)
-            ;
-            *pfVar1 = auVar22._0_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[0] +
-                      (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[0] +
-                      auVar11._0_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[0] +
-                      auVar25._0_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[0];
+            fVar12 = (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[1];
+            fVar13 = (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[2];
+            fVar14 = (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[3];
+            pfVar1 = (float *)(*(longlong *)&simClothInstance->m_particlePositions +
+                              (ulonglong)uVar7 * 0x10);
+            *pfVar1 = auVar22._0_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[0] +
+                      (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[0] +
+                      auVar11._0_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[0] +
+                      auVar25._0_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[0];
             pfVar1[1] = auVar22._4_4_ * fVar36 + fVar32 + auVar11._4_4_ * fVar31 +
                         auVar25._4_4_ * fVar12;
             pfVar1[2] = auVar22._8_4_ * fVar28 + fVar34 + auVar11._8_4_ * fVar33 +
@@ -408,36 +413,37 @@ LAB_14395af25:
                         auVar25._12_4_ * fVar14;
           }
           else if (cVar5 == '\x02') {
-            lVar10 = *(longlong *)&param_1->m_particlePositions;
+            lVar10 = *(longlong *)&simClothInstance->m_particlePositions;
             auVar43._0_12_ = ZEXT812(0);
             auVar43._12_4_ = 0;
             lVar17 = (ulonglong)uVar7 * 0x10;
             auVar25 = vlddqu_avx(*(undefined1 (*) [16])
-                                  ((ulonglong)(param_2->m_positions).m_stride * (ulonglong)uVar8 +
-                                  (longlong)(param_2->m_positions).m_bufferStart));
+                                  ((ulonglong)(referenceBuffer->m_positions).m_stride *
+                                   (ulonglong)uVar8 +
+                                  (longlong)(referenceBuffer->m_positions).m_bufferStart));
             auVar22 = vshufps_avx(auVar25,auVar25,0);
             auVar11 = vshufps_avx(auVar25,auVar25,0x55);
             auVar25 = vshufps_avx(auVar25,auVar25,0xaa);
             auVar41._0_4_ =
-                 auVar22._0_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[0] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[0] +
-                 auVar11._0_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[0] +
-                 auVar25._0_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[0];
+                 auVar22._0_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[0] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[0] +
+                 auVar11._0_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[0] +
+                 auVar25._0_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[0];
             auVar41._4_4_ =
-                 auVar22._4_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[1] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[1] +
-                 auVar11._4_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[1] +
-                 auVar25._4_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[1];
+                 auVar22._4_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[1] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[1] +
+                 auVar11._4_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[1] +
+                 auVar25._4_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[1];
             auVar41._8_4_ =
-                 auVar22._8_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[2] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[2] +
-                 auVar11._8_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[2] +
-                 auVar25._8_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[2];
+                 auVar22._8_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[2] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[2] +
+                 auVar11._8_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[2] +
+                 auVar25._8_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[2];
             auVar41._12_4_ =
-                 auVar22._12_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[3] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[3] +
-                 auVar11._12_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[3] +
-                 auVar25._12_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[3];
+                 auVar22._12_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[3] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[3] +
+                 auVar11._12_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[3] +
+                 auVar25._12_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[3];
             auVar11 = vsubps_avx(*(undefined1 (*) [16])(lVar17 + lVar10),auVar41);
             auVar22 = vdpps_avx(auVar11,auVar11,0x7f);
             auVar25 = vrsqrtps_avx(auVar22);
@@ -474,7 +480,7 @@ LAB_14395af25:
                 auVar22._8_4_ = auVar46._8_4_ * fVar36;
                 auVar22._12_4_ = auVar46._12_4_ * fVar36;
                 auVar25 = vsubps_avx((undefined1  [16])g_vectorfConstants[6],auVar22);
-                fVar36 = *(float *)(*(longlong *)((longlong)param_3 + 0x18) + uVar16 * 4);
+                fVar36 = *(float *)(*(longlong *)((longlong)constraintData + 0x18) + uVar16 * 4);
                 auVar39._0_4_ = auVar25._0_4_ * fVar36;
                 auVar39._4_4_ = auVar25._4_4_ * fVar36;
                 auVar39._8_4_ = auVar25._8_4_ * fVar36;
@@ -517,40 +523,42 @@ LAB_14395af25:
               }
             }
             else {
-              *(float *)(*(longlong *)((longlong)param_3 + 0x18) + uVar16 * 4) = auVar38._0_4_;
+              *(float *)(*(longlong *)((longlong)constraintData + 0x18) + uVar16 * 4) =
+                   auVar38._0_4_;
             }
           }
           else if (cVar5 == '\x03') {
-            lVar10 = *(longlong *)&param_1->m_particlePositions;
+            lVar10 = *(longlong *)&simClothInstance->m_particlePositions;
             auVar44._0_12_ = ZEXT812(0);
             auVar44._12_4_ = 0;
             lVar17 = (ulonglong)uVar7 * 0x10;
             auVar25 = vlddqu_avx(*(undefined1 (*) [16])
-                                  ((ulonglong)(param_2->m_positions).m_stride * (ulonglong)uVar8 +
-                                  (longlong)(param_2->m_positions).m_bufferStart));
+                                  ((ulonglong)(referenceBuffer->m_positions).m_stride *
+                                   (ulonglong)uVar8 +
+                                  (longlong)(referenceBuffer->m_positions).m_bufferStart));
             auVar22 = vshufps_avx(auVar25,auVar25,0);
             auVar11 = vshufps_avx(auVar25,auVar25,0x55);
             auVar25 = vshufps_avx(auVar25,auVar25,0xaa);
             auVar42._0_4_ =
-                 auVar22._0_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[0] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[0] +
-                 auVar11._0_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[0] +
-                 auVar25._0_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[0];
+                 auVar22._0_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[0] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[0] +
+                 auVar11._0_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[0] +
+                 auVar25._0_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[0];
             auVar42._4_4_ =
-                 auVar22._4_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[1] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[1] +
-                 auVar11._4_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[1] +
-                 auVar25._4_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[1];
+                 auVar22._4_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[1] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[1] +
+                 auVar11._4_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[1] +
+                 auVar25._4_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[1];
             auVar42._8_4_ =
-                 auVar22._8_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[2] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[2] +
-                 auVar11._8_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[2] +
-                 auVar25._8_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[2];
+                 auVar22._8_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[2] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[2] +
+                 auVar11._8_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[2] +
+                 auVar25._8_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[2];
             auVar42._12_4_ =
-                 auVar22._12_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[3] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[3] +
-                 auVar11._12_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[3] +
-                 auVar25._12_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[3];
+                 auVar22._12_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[3] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[3] +
+                 auVar11._12_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[3] +
+                 auVar25._12_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[3];
             auVar11 = vsubps_avx(*(undefined1 (*) [16])(lVar17 + lVar10),auVar42);
             auVar22 = vdpps_avx(auVar11,auVar11,0x7f);
             auVar25 = vrsqrtps_avx(auVar22);
@@ -605,7 +613,7 @@ LAB_14395af25:
                 auVar22 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar24);
                 *(undefined1 (*) [16])(lVar17 + lVar10) = auVar42;
                 auVar25 = vcmpps_avx(auVar37,auVar44,2);
-                pfVar1 = (float *)(lVar17 + *(longlong *)&param_1->m_particlePositions);
+                pfVar1 = (float *)(lVar17 + *(longlong *)&simClothInstance->m_particlePositions);
                 auVar21._0_4_ =
                      (float)(~auVar25._0_4_ & (uint)(auVar22._0_4_ * fVar29 * (float)0x3f000000)) *
                      auVar47._0_4_ * fVar36 * fVar28 * auVar11._0_4_ + *pfVar1;
@@ -618,8 +626,8 @@ LAB_14395af25:
                 auVar21._12_4_ =
                      (float)(~auVar25._12_4_ & (uint)(auVar22._12_4_ * fVar35 * (float)0x3f000000))
                      * auVar47._12_4_ * fVar36 * fVar34 * auVar11._12_4_ + pfVar1[3];
-                *(undefined1 (*) [16])(lVar17 + *(longlong *)&param_1->m_particlePositions) =
-                     auVar21;
+                *(undefined1 (*) [16])(lVar17 + *(longlong *)&simClothInstance->m_particlePositions)
+                     = auVar21;
               }
             }
             else {
@@ -648,8 +656,8 @@ LAB_14395af25:
 
 void __thiscall
 hclAntiPinchConstraintSet::applyConstraintSetGeneric<hclSimdVectorAccessor>
-          (hclAntiPinchConstraintSet *this,hclSimClothInstance *param_1,hclBuffer *param_2,
-          void *param_3)
+          (hclAntiPinchConstraintSet *this,hclSimClothInstance *simClothInstance,
+          hclBuffer *referenceBuffer,void *constraintData)
 
 {
   float *pfVar1;
@@ -719,12 +727,12 @@ hclAntiPinchConstraintSet::applyConstraintSetGeneric<hclSimdVectorAccessor>
   auVar47 = vshufps_avx(auVar47,auVar47,0);
   auVar46 = vshufps_avx(auVar46,auVar46,0);
   if (0 < *(int *)&(this->m_perParticleData).field_0x8) {
-    uVar7 = param_1->m_simClothData->m_minPinchedParticleIndex;
+    uVar7 = simClothInstance->m_simClothData->m_minPinchedParticleIndex;
     uVar15 = uVar16;
     uVar19 = uVar16;
     do {
-      lVar10 = *(longlong *)((longlong)param_3 + 0x38);
-      cVar5 = (param_1->m_contactPointSet).m_particlePinched
+      lVar10 = *(longlong *)((longlong)constraintData + 0x38);
+      cVar5 = (simClothInstance->m_contactPointSet).m_particlePinched
               [(ulonglong)*(ushort *)(*(longlong *)&this->m_perParticleData + uVar15 * 4) -
                (ulonglong)uVar7].m_bool;
       bVar6 = *(byte *)(lVar10 + uVar15);
@@ -732,14 +740,14 @@ hclAntiPinchConstraintSet::applyConstraintSetGeneric<hclSimdVectorAccessor>
 LAB_14395b5a5:
         if (cVar5 != '\0') {
           *(undefined1 *)(lVar10 + uVar15) = 2;
-          *(undefined4 *)(*(longlong *)((longlong)param_3 + 0x28) + uVar15 * 4) = 0;
-          *(undefined4 *)(*(longlong *)((longlong)param_3 + 0x18) + uVar15 * 4) = 0x7f7fffee;
+          *(undefined4 *)(*(longlong *)((longlong)constraintData + 0x28) + uVar15 * 4) = 0;
+          *(undefined4 *)(*(longlong *)((longlong)constraintData + 0x18) + uVar15 * 4) = 0x7f7fffee;
         }
       }
       else if (bVar6 < 3) {
         if (cVar5 == '\0') {
           *(undefined1 *)(lVar10 + uVar15) = 3;
-          *(undefined4 *)(*(longlong *)((longlong)param_3 + 0x28) + uVar15 * 4) = 0;
+          *(undefined4 *)(*(longlong *)((longlong)constraintData + 0x28) + uVar15 * 4) = 0;
         }
       }
       else if (bVar6 == 3) goto LAB_14395b5a5;
@@ -753,34 +761,34 @@ LAB_14395b5a5:
       do {
         uVar7 = *(ushort *)(*(longlong *)&this->m_perParticleData + uVar16 * 4);
         uVar8 = *(ushort *)(*(longlong *)&this->m_perParticleData + 2 + uVar16 * 4);
-        cVar5 = *(char *)(*(longlong *)((longlong)param_3 + 0x38) + uVar16);
+        cVar5 = *(char *)(*(longlong *)((longlong)constraintData + 0x38) + uVar16);
         if (cVar5 != '\0') {
-          fVar36 = *(float *)(*(longlong *)((longlong)param_3 + 0x28) + uVar16 * 4);
+          fVar36 = *(float *)(*(longlong *)((longlong)constraintData + 0x28) + uVar16 * 4);
           if (cVar5 == '\x01') {
             auVar25 = *(undefined1 (*) [16])
-                       ((ulonglong)(param_2->m_positions).m_stride * (ulonglong)uVar8 +
-                       (longlong)(param_2->m_positions).m_bufferStart);
+                       ((ulonglong)(referenceBuffer->m_positions).m_stride * (ulonglong)uVar8 +
+                       (longlong)(referenceBuffer->m_positions).m_bufferStart);
             auVar22 = vshufps_avx(auVar25,auVar25,0);
-            fVar36 = (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[1];
-            fVar28 = (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[2];
-            fVar30 = (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[3];
-            fVar32 = (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[1];
-            fVar34 = (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[2];
-            fVar29 = (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[3];
+            fVar36 = (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[1];
+            fVar28 = (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[2];
+            fVar30 = (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[3];
+            fVar32 = (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[1];
+            fVar34 = (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[2];
+            fVar29 = (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[3];
             auVar11 = vshufps_avx(auVar25,auVar25,0x55);
-            fVar31 = (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[1];
-            fVar33 = (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[2];
-            fVar35 = (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[3];
+            fVar31 = (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[1];
+            fVar33 = (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[2];
+            fVar35 = (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[3];
             auVar25 = vshufps_avx(auVar25,auVar25,0xaa);
-            fVar12 = (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[1];
-            fVar13 = (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[2];
-            fVar14 = (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[3];
-            pfVar1 = (float *)(*(longlong *)&param_1->m_particlePositions + (ulonglong)uVar7 * 0x10)
-            ;
-            *pfVar1 = auVar22._0_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[0] +
-                      (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[0] +
-                      auVar11._0_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[0] +
-                      auVar25._0_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[0];
+            fVar12 = (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[1];
+            fVar13 = (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[2];
+            fVar14 = (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[3];
+            pfVar1 = (float *)(*(longlong *)&simClothInstance->m_particlePositions +
+                              (ulonglong)uVar7 * 0x10);
+            *pfVar1 = auVar22._0_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[0] +
+                      (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[0] +
+                      auVar11._0_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[0] +
+                      auVar25._0_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[0];
             pfVar1[1] = auVar22._4_4_ * fVar36 + fVar32 + auVar11._4_4_ * fVar31 +
                         auVar25._4_4_ * fVar12;
             pfVar1[2] = auVar22._8_4_ * fVar28 + fVar34 + auVar11._8_4_ * fVar33 +
@@ -789,36 +797,36 @@ LAB_14395b5a5:
                         auVar25._12_4_ * fVar14;
           }
           else if (cVar5 == '\x02') {
-            lVar10 = *(longlong *)&param_1->m_particlePositions;
+            lVar10 = *(longlong *)&simClothInstance->m_particlePositions;
             auVar43._0_12_ = ZEXT812(0);
             auVar43._12_4_ = 0;
             lVar17 = (ulonglong)uVar7 * 0x10;
             auVar25 = *(undefined1 (*) [16])
-                       ((ulonglong)(param_2->m_positions).m_stride * (ulonglong)uVar8 +
-                       (longlong)(param_2->m_positions).m_bufferStart);
+                       ((ulonglong)(referenceBuffer->m_positions).m_stride * (ulonglong)uVar8 +
+                       (longlong)(referenceBuffer->m_positions).m_bufferStart);
             auVar22 = vshufps_avx(auVar25,auVar25,0);
             auVar11 = vshufps_avx(auVar25,auVar25,0x55);
             auVar25 = vshufps_avx(auVar25,auVar25,0xaa);
             auVar41._0_4_ =
-                 auVar22._0_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[0] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[0] +
-                 auVar11._0_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[0] +
-                 auVar25._0_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[0];
+                 auVar22._0_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[0] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[0] +
+                 auVar11._0_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[0] +
+                 auVar25._0_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[0];
             auVar41._4_4_ =
-                 auVar22._4_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[1] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[1] +
-                 auVar11._4_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[1] +
-                 auVar25._4_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[1];
+                 auVar22._4_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[1] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[1] +
+                 auVar11._4_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[1] +
+                 auVar25._4_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[1];
             auVar41._8_4_ =
-                 auVar22._8_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[2] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[2] +
-                 auVar11._8_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[2] +
-                 auVar25._8_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[2];
+                 auVar22._8_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[2] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[2] +
+                 auVar11._8_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[2] +
+                 auVar25._8_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[2];
             auVar41._12_4_ =
-                 auVar22._12_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[3] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[3] +
-                 auVar11._12_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[3] +
-                 auVar25._12_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[3];
+                 auVar22._12_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[3] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[3] +
+                 auVar11._12_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[3] +
+                 auVar25._12_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[3];
             auVar11 = vsubps_avx(*(undefined1 (*) [16])(lVar17 + lVar10),auVar41);
             auVar22 = vdpps_avx(auVar11,auVar11,0x7f);
             auVar25 = vrsqrtps_avx(auVar22);
@@ -855,7 +863,7 @@ LAB_14395b5a5:
                 auVar22._8_4_ = auVar46._8_4_ * fVar36;
                 auVar22._12_4_ = auVar46._12_4_ * fVar36;
                 auVar25 = vsubps_avx((undefined1  [16])g_vectorfConstants[6],auVar22);
-                fVar36 = *(float *)(*(longlong *)((longlong)param_3 + 0x18) + uVar16 * 4);
+                fVar36 = *(float *)(*(longlong *)((longlong)constraintData + 0x18) + uVar16 * 4);
                 auVar39._0_4_ = auVar25._0_4_ * fVar36;
                 auVar39._4_4_ = auVar25._4_4_ * fVar36;
                 auVar39._8_4_ = auVar25._8_4_ * fVar36;
@@ -898,40 +906,41 @@ LAB_14395b5a5:
               }
             }
             else {
-              *(float *)(*(longlong *)((longlong)param_3 + 0x18) + uVar16 * 4) = auVar38._0_4_;
+              *(float *)(*(longlong *)((longlong)constraintData + 0x18) + uVar16 * 4) =
+                   auVar38._0_4_;
             }
           }
           else if (cVar5 == '\x03') {
-            lVar10 = *(longlong *)&param_1->m_particlePositions;
+            lVar10 = *(longlong *)&simClothInstance->m_particlePositions;
             auVar44._0_12_ = ZEXT812(0);
             auVar44._12_4_ = 0;
             lVar17 = (ulonglong)uVar7 * 0x10;
             auVar25 = *(undefined1 (*) [16])
-                       ((ulonglong)(param_2->m_positions).m_stride * (ulonglong)uVar8 +
-                       (longlong)(param_2->m_positions).m_bufferStart);
+                       ((ulonglong)(referenceBuffer->m_positions).m_stride * (ulonglong)uVar8 +
+                       (longlong)(referenceBuffer->m_positions).m_bufferStart);
             auVar22 = vshufps_avx(auVar25,auVar25,0);
             auVar11 = vshufps_avx(auVar25,auVar25,0x55);
             auVar25 = vshufps_avx(auVar25,auVar25,0xaa);
             auVar42._0_4_ =
-                 auVar22._0_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[0] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[0] +
-                 auVar11._0_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[0] +
-                 auVar25._0_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[0];
+                 auVar22._0_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[0] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[0] +
+                 auVar11._0_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[0] +
+                 auVar25._0_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[0];
             auVar42._4_4_ =
-                 auVar22._4_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[1] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[1] +
-                 auVar11._4_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[1] +
-                 auVar25._4_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[1];
+                 auVar22._4_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[1] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[1] +
+                 auVar11._4_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[1] +
+                 auVar25._4_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[1];
             auVar42._8_4_ =
-                 auVar22._8_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[2] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[2] +
-                 auVar11._8_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[2] +
-                 auVar25._8_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[2];
+                 auVar22._8_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[2] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[2] +
+                 auVar11._8_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[2] +
+                 auVar25._8_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[2];
             auVar42._12_4_ =
-                 auVar22._12_4_ * (param_2->m_worldFromMesh).m_col0.m_quad.m128_f32[3] +
-                 (param_2->m_worldFromMesh).m_col3.m_quad.m128_f32[3] +
-                 auVar11._12_4_ * (param_2->m_worldFromMesh).m_col1.m_quad.m128_f32[3] +
-                 auVar25._12_4_ * (param_2->m_worldFromMesh).m_col2.m_quad.m128_f32[3];
+                 auVar22._12_4_ * (referenceBuffer->m_worldFromMesh).m_col0.m_quad.m128_f32[3] +
+                 (referenceBuffer->m_worldFromMesh).m_col3.m_quad.m128_f32[3] +
+                 auVar11._12_4_ * (referenceBuffer->m_worldFromMesh).m_col1.m_quad.m128_f32[3] +
+                 auVar25._12_4_ * (referenceBuffer->m_worldFromMesh).m_col2.m_quad.m128_f32[3];
             auVar11 = vsubps_avx(*(undefined1 (*) [16])(lVar17 + lVar10),auVar42);
             auVar22 = vdpps_avx(auVar11,auVar11,0x7f);
             auVar25 = vrsqrtps_avx(auVar22);
@@ -986,7 +995,7 @@ LAB_14395b5a5:
                 auVar22 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar24);
                 *(undefined1 (*) [16])(lVar17 + lVar10) = auVar42;
                 auVar25 = vcmpps_avx(auVar37,auVar44,2);
-                pfVar1 = (float *)(lVar17 + *(longlong *)&param_1->m_particlePositions);
+                pfVar1 = (float *)(lVar17 + *(longlong *)&simClothInstance->m_particlePositions);
                 auVar21._0_4_ =
                      (float)(~auVar25._0_4_ & (uint)(auVar22._0_4_ * fVar29 * (float)0x3f000000)) *
                      auVar47._0_4_ * fVar36 * fVar28 * auVar11._0_4_ + *pfVar1;
@@ -999,8 +1008,8 @@ LAB_14395b5a5:
                 auVar21._12_4_ =
                      (float)(~auVar25._12_4_ & (uint)(auVar22._12_4_ * fVar35 * (float)0x3f000000))
                      * auVar47._12_4_ * fVar36 * fVar34 * auVar11._12_4_ + pfVar1[3];
-                *(undefined1 (*) [16])(lVar17 + *(longlong *)&param_1->m_particlePositions) =
-                     auVar21;
+                *(undefined1 (*) [16])(lVar17 + *(longlong *)&simClothInstance->m_particlePositions)
+                     = auVar21;
               }
             }
             else {
@@ -1026,7 +1035,7 @@ LAB_14395b5a5:
 
 void __thiscall
 hclAntiPinchConstraintSet::getBufferUsage
-          (hclAntiPinchConstraintSet *this,hclBufferUsageTracker *param_1)
+          (hclAntiPinchConstraintSet *this,hclBufferUsageTracker *tracker)
 
 {
   longlong lVar1;
@@ -1037,7 +1046,7 @@ hclAntiPinchConstraintSet::getBufferUsage
     lVar1 = 0;
     do {
       hclBufferUsageTracker::flagVertexRead
-                (param_1,this->m_referenceMeshBufferIdx,
+                (tracker,this->m_referenceMeshBufferIdx,
                  (uint)*(ushort *)(*(longlong *)&this->m_perParticleData + 2 + lVar1),
                  COMPONENT_POSITION);
       iVar2 = iVar2 + 1;

@@ -63,7 +63,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_ClientCharacter_Spawn(gentity_s *param_1)
+void __cdecl G_ClientCharacter_Spawn(gentity_s *mSelf)
 
 {
   trajectory_t_secure *ptVar1;
@@ -72,14 +72,14 @@ void __cdecl G_ClientCharacter_Spawn(gentity_s *param_1)
   bool bVar4;
   uint uVar5;
   int iVar6;
-  scrContext_t *psVar7;
-  gentity_s **ppgVar8;
-  XAssetHeader XVar9;
-  uint uVar10;
-  longlong lVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  undefined1 *puVar14;
+  scrContext_t *scrContext;
+  gentity_s **ppgVar7;
+  XAssetHeader XVar8;
+  uint uVar9;
+  longlong lVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  undefined1 *puVar13;
   undefined1 auStackY_178 [32];
   float local_148;
   undefined4 uStack_144;
@@ -90,30 +90,30 @@ void __cdecl G_ClientCharacter_Spawn(gentity_s *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_1 == (gentity_s *)0x0) {
+  if (mSelf == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_character.cpp",0x35,
                        ASSERT_TYPE_ASSERT,"( mSelf )","%s");
   }
-  puVar2 = &(param_1->r).svFlags;
+  puVar2 = &(mSelf->r).svFlags;
   *puVar2 = *puVar2 | 4;
-  ptVar1 = &(param_1->s).lerp.pos;
-  uVar13 = 0;
-  param_1->handler = '\0';
-  (param_1->hint).hintString = 0;
-  (param_1->hint).ownerHintString = 0;
-  (param_1->s).eType = ET_CLIENT_CHARACTER;
+  ptVar1 = &(mSelf->s).lerp.pos;
+  uVar12 = 0;
+  mSelf->handler = '\0';
+  (mSelf->hint).hintString = 0;
+  (mSelf->hint).ownerHintString = 0;
+  (mSelf->s).eType = ET_CLIENT_CHARACTER;
   if (ptVar1 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",0x52,
                        ASSERT_TYPE_ASSERT,"(traj)","%s");
   }
-  fVar3 = (param_1->r).currentOrigin.v[0];
+  fVar3 = (mSelf->r).currentOrigin.v[0];
   if (*(int *)ptVar1 == 4) {
     local_148 = fVar3;
     if (((((uint)fVar3 & 0x7f800000) == 0x7f800000) ||
-        (local_148 = (param_1->r).currentOrigin.v[1], ((uint)local_148 & 0x7f800000) == 0x7f800000))
-       || (local_148 = *(float *)((longlong)&(param_1->r).currentOrigin + 8),
+        (local_148 = (mSelf->r).currentOrigin.v[1], ((uint)local_148 & 0x7f800000) == 0x7f800000))
+       || (local_148 = *(float *)((longlong)&(mSelf->r).currentOrigin + 8),
           ((uint)local_148 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",0x18,
@@ -121,49 +121,49 @@ void __cdecl G_ClientCharacter_Spawn(gentity_s *param_1)
                          "( !IS_NAN( ( from )[0] ) && !IS_NAN( ( from )[1] ) && !IS_NAN( ( from )[2] ) )"
                          ,"%s");
     }
-    uVar12 = ~s_trbase_aab_X ^ (uint)(param_1->r).currentOrigin.v[0];
-    uVar5 = (uint)(param_1->r).currentOrigin.v[2] ^ s_trbase_aab_Z;
-    uVar10 = (uint)(param_1->r).currentOrigin.v[1] ^ s_trbase_aab_Y ^ uVar12;
-    *(uint *)((longlong)&(param_1->s).lerp.pos.trBase + 4) = uVar10;
-    (param_1->s).lerp.pos.trBase.v[2] = (float)(uVar5 ^ uVar10);
-    *(uint *)&(param_1->s).lerp.pos.trBase = uVar12;
-    puVar14 = local_130;
-    for (lVar11 = 8; lVar11 != 0; lVar11 = lVar11 + -1) {
-      *puVar14 = 0;
-      puVar14 = puVar14 + 1;
+    uVar11 = ~s_trbase_aab_X ^ (uint)(mSelf->r).currentOrigin.v[0];
+    uVar5 = (uint)(mSelf->r).currentOrigin.v[2] ^ s_trbase_aab_Z;
+    uVar9 = (uint)(mSelf->r).currentOrigin.v[1] ^ s_trbase_aab_Y ^ uVar11;
+    *(uint *)((longlong)&(mSelf->s).lerp.pos.trBase + 4) = uVar9;
+    (mSelf->s).lerp.pos.trBase.v[2] = (float)(uVar5 ^ uVar9);
+    *(uint *)&(mSelf->s).lerp.pos.trBase = uVar11;
+    puVar13 = local_130;
+    for (lVar10 = 8; lVar10 != 0; lVar10 = lVar10 + -1) {
+      *puVar13 = 0;
+      puVar13 = puVar13 + 1;
     }
   }
   else {
-    (param_1->s).lerp.pos.trBase.v[0] = fVar3;
-    (param_1->s).lerp.pos.trBase.v[1] = (param_1->r).currentOrigin.v[1];
-    (param_1->s).lerp.pos.trBase.v[2] = (param_1->r).currentOrigin.v[2];
+    (mSelf->s).lerp.pos.trBase.v[0] = fVar3;
+    (mSelf->s).lerp.pos.trBase.v[1] = (mSelf->r).currentOrigin.v[1];
+    (mSelf->s).lerp.pos.trBase.v[2] = (mSelf->r).currentOrigin.v[2];
   }
   *(undefined4 *)ptVar1 = 0;
-  *(float *)&(param_1->s).lerp.apos.field_0xc = (param_1->r).currentAngles.v[0];
-  *(float *)&(param_1->s).lerp.apos.field_0x10 = (param_1->r).currentAngles.v[1];
-  *(float *)&(param_1->s).lerp.apos.field_0x14 = (param_1->r).currentAngles.v[2];
-  *(undefined4 *)&(param_1->s).lerp.apos = 0;
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x200;
+  *(float *)&(mSelf->s).lerp.apos.field_0xc = (mSelf->r).currentAngles.v[0];
+  *(float *)&(mSelf->s).lerp.apos.field_0x10 = (mSelf->r).currentAngles.v[1];
+  *(float *)&(mSelf->s).lerp.apos.field_0x14 = (mSelf->r).currentAngles.v[2];
+  *(undefined4 *)&(mSelf->s).lerp.apos = 0;
+  (mSelf->flags).m_flags[0] = (mSelf->flags).m_flags[0] | 0x200;
   local_138 = (char *)0x0;
   if (level.spawnVar.spawnVarsValid == false) {
-    psVar7 = ScriptContext_Server();
-    uVar5 = Scr_GetNumParam(psVar7);
+    scrContext = ScriptContext_Server();
+    uVar5 = Scr_GetNumParam(scrContext);
     if (uVar5 < 6) {
-      Scr_Error(COM_ERR_2971,psVar7,
+      Scr_Error(COM_ERR_2971,scrContext,
                 "USAGE: spawn( \"script_character\", <origin>, <spawnflags>, <forceNoCollision>, <characterId>, <assetname> )"
                );
     }
-    iVar6 = Scr_GetInt(psVar7,4);
-    (param_1->s).clientNum = iVar6;
-    local_138 = Scr_GetString(psVar7,5);
+    iVar6 = Scr_GetInt(scrContext,4);
+    (mSelf->s).clientNum = iVar6;
+    local_138 = Scr_GetString(scrContext,5);
   }
   else {
     iVar6 = G_LevelSpawnString(0xcf,"",(char **)&local_148);
     uVar5 = 0;
-    if ((iVar6 != 0) && (uVar10 = atoi((char *)CONCAT44(uStack_144,local_148)), uVar10 < 0x15)) {
-      uVar5 = uVar10;
+    if ((iVar6 != 0) && (uVar9 = atoi((char *)CONCAT44(uStack_144,local_148)), uVar9 < 0x15)) {
+      uVar5 = uVar9;
     }
-    (param_1->s).clientNum = uVar5;
+    (mSelf->s).clientNum = uVar5;
     G_LevelSpawnString(0x42e,"",&local_138);
   }
   Core_strcpy(local_128,0x100,local_138);
@@ -172,33 +172,33 @@ void __cdecl G_ClientCharacter_Spawn(gentity_s *param_1)
   if (!bVar4) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e1b920);
   }
-  (param_1->s).lerp.u.anonymous.data[1] = local_140[0];
-  ppgVar8 = s_characterEntities;
+  (mSelf->s).lerp.u.anonymous.data[1] = local_140[0];
+  ppgVar7 = s_characterEntities;
   do {
-    iVar6 = (int)uVar13;
-    if (*ppgVar8 == (gentity_s *)0x0) {
-      s_characterEntities[uVar13] = param_1;
+    iVar6 = (int)uVar12;
+    if (*ppgVar7 == (gentity_s *)0x0) {
+      s_characterEntities[uVar12] = mSelf;
       goto LAB_140cbaf27;
     }
-    uVar13 = (ulonglong)(iVar6 + 1U);
-    ppgVar8 = ppgVar8 + 1;
+    uVar12 = (ulonglong)(iVar6 + 1U);
+    ppgVar7 = ppgVar7 + 1;
   } while (iVar6 + 1U < 0x14);
   iVar6 = 0x14;
 LAB_140cbaf27:
-  (param_1->s).lerp.u.anonymous.data[0] = iVar6;
+  (mSelf->s).lerp.u.anonymous.data[0] = iVar6;
   if (iVar6 == 0x14) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e1b980);
   }
-  XVar9 = DB_FindXAssetHeader(ASSET_TYPE_CLIENTCHARACTER,local_128,0);
-  if (XVar9.physicsLibrary == (PhysicsLibrary *)0x0) {
+  XVar8 = DB_FindXAssetHeader(ASSET_TYPE_CLIENTCHARACTER,local_128,0);
+  if (XVar8.physicsLibrary == (PhysicsLibrary *)0x0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e1b9d8);
   }
   bVar4 = Com_GameMode_SupportsFeature(CLIENT_CHARACTER_SCRIPTABLE);
-  if ((bVar4) && ((XVar9.scriptable)->nextScriptableDef != (ScriptableDef *)0x0)) {
+  if ((bVar4) && ((XVar8.scriptable)->nextScriptableDef != (ScriptableDef *)0x0)) {
     ScriptableSv_LinkReservedScriptableEntity
-              (param_1,(XVar9.scriptable)->nextScriptableDef,0xffffffff);
+              (mSelf,(XVar8.scriptable)->nextScriptableDef,0xffffffff);
   }
-  SV_LinkEntity(param_1);
+  SV_LinkEntity(mSelf);
   return;
 }
 
@@ -221,7 +221,7 @@ LAB_140cbaf27:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_ClientCharacter_Free(gentity_s *param_1)
+void __cdecl G_ClientCharacter_Free(gentity_s *mSelf)
 
 {
   uint uVar1;
@@ -229,21 +229,21 @@ void __cdecl G_ClientCharacter_Free(gentity_s *param_1)
   ulonglong uVar3;
   gentity_s **ppgVar4;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (mSelf == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_character.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"( mSelf )","%s");
   }
   ScriptableCommon_AssertCountsInitialized();
   uVar2 = g_scriptableWorldCounts.runtimeInstanceCount;
-  uVar1 = ScriptableSv_GetScriptableIndexForEntity(param_1);
+  uVar1 = ScriptableSv_GetScriptableIndexForEntity(mSelf);
   if (uVar1 < uVar2) {
-    ScriptableSv_UnlinkReservedScriptableEntity(param_1);
+    ScriptableSv_UnlinkReservedScriptableEntity(mSelf);
   }
   uVar3 = 0;
   ppgVar4 = s_characterEntities;
   do {
-    if (*ppgVar4 == param_1) {
+    if (*ppgVar4 == mSelf) {
       s_characterEntities[uVar3] = (gentity_s *)0x0;
       return;
     }

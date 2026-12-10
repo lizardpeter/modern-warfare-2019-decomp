@@ -3,7 +3,7 @@
 // 143A7E850  receive  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdloopbackconnection.cpp:15)
 
 bool __thiscall
-bdLoopbackConnection::receive(bdLoopbackConnection *this,uchar *param_1,uint param_2)
+bdLoopbackConnection::receive(bdLoopbackConnection *this,uchar *__formal,uint __formal_2)
 
 {
   return true;
@@ -13,7 +13,7 @@ bdLoopbackConnection::receive(bdLoopbackConnection *this,uchar *param_1,uint par
 // 143A7E860  send  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdloopbackconnection.cpp:21)
 
 bool __thiscall
-bdLoopbackConnection::send(bdLoopbackConnection *this,bdReference<bdMessage> param_1,bool param_2)
+bdLoopbackConnection::send(bdLoopbackConnection *this,bdReference<bdMessage> message,bool __formal)
 
 {
   uint *puVar1;
@@ -28,7 +28,7 @@ bdLoopbackConnection::send(bdLoopbackConnection *this,bdReference<bdMessage> par
   undefined8 *local_res8;
   undefined8 *local_res20;
   
-  bVar8 = bdMessage::getPayload((bdMessage *)(param_1.m_ptr)->_padding_);
+  bVar8 = bdMessage::getPayload((bdMessage *)(message.m_ptr)->_padding_);
   lVar4 = (bVar8.m_ptr)->_padding_;
   if (local_res8 != (undefined8 *)0x0) {
     LOCK();
@@ -41,7 +41,7 @@ bdLoopbackConnection::send(bdLoopbackConnection *this,bdReference<bdMessage> par
     }
   }
   if (lVar4 != 0) {
-    bVar8 = bdMessage::getPayload((bdMessage *)(param_1.m_ptr)->_padding_);
+    bVar8 = bdMessage::getPayload((bdMessage *)(message.m_ptr)->_padding_);
     *(undefined4 *)((bVar8.m_ptr)->_padding_ + 0x28) = 1;
     if (local_res20 != (undefined8 *)0x0) {
       LOCK();
@@ -60,7 +60,7 @@ bdLoopbackConnection::send(bdLoopbackConnection *this,bdReference<bdMessage> par
     pNVar9 = (Node *)0x0;
   }
   else {
-    pbVar6 = (bdMessage *)(param_1.m_ptr)->_padding_;
+    pbVar6 = (bdMessage *)(message.m_ptr)->_padding_;
     (pNVar9->m_data).m_ptr = pbVar6;
     if (pbVar6 != (bdMessage *)0x0) {
       LOCK();
@@ -98,18 +98,18 @@ bdLoopbackConnection::send(bdLoopbackConnection *this,bdReference<bdMessage> par
   }
   puVar1 = &(this->m_messages).m_list.m_size;
   *puVar1 = *puVar1 + 1;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar7 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar7 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar7 != (undefined8 *)0x0) {
         (**(code **)*puVar7)(puVar7,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return true;
@@ -127,21 +127,21 @@ bdLinkedList<bdReference<bdMessage>_>::~bdLinkedList<bdReference<bdMessage>_>
   Node *pNVar2;
   bdMessage *pbVar3;
   longlong lVar4;
-  Node *pNVar5;
+  Node *p;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pNVar5 = this->m_head;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_head;
   if (this->m_head == (Node *)0x0) {
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
   }
   else {
     do {
-      pNVar2 = pNVar5->m_next;
-      pbVar3 = (pNVar5->m_data).m_ptr;
+      pNVar2 = p->m_next;
+      pbVar3 = (p->m_data).m_ptr;
       if (pbVar3 != (bdMessage *)0x0) {
         LOCK();
         plVar1 = &pbVar3->_padding_;
@@ -149,16 +149,16 @@ bdLinkedList<bdReference<bdMessage>_>::~bdLinkedList<bdReference<bdMessage>_>
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar4 == 1) {
-          pbVar3 = (pNVar5->m_data).m_ptr;
+          pbVar3 = (p->m_data).m_ptr;
           if (pbVar3 != (bdMessage *)0x0) {
-            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar5);
           }
-          (pNVar5->m_data).m_ptr = (bdMessage *)0x0;
+          (p->m_data).m_ptr = (bdMessage *)0x0;
         }
       }
-      bdMemory::deallocate(pNVar5);
+      bdMemory::deallocate(p);
       this->m_head = pNVar2;
-      pNVar5 = pNVar2;
+      p = pNVar2;
     } while (pNVar2 != (Node *)0x0);
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
@@ -171,7 +171,7 @@ bdLinkedList<bdReference<bdMessage>_>::~bdLinkedList<bdReference<bdMessage>_>
 
 bool __thiscall
 bdLoopbackConnection::getMessageToDispatch
-          (bdLoopbackConnection *this,bdReference<bdMessage> *param_1)
+          (bdLoopbackConnection *this,bdReference<bdMessage> *message)
 
 {
   longlong *plVar1;
@@ -194,19 +194,19 @@ bdLoopbackConnection::getMessageToDispatch
                    ,"bdLinkedList<class bdReference<class bdMessage> >::getHead",0x42,
                    "bdLinkedList::GetHead, list is empty so has no head.");
     pNVar3 = (this->m_messages).m_list.m_head;
-    if (pNVar3 != (Node *)param_1) {
-      if (param_1->m_ptr != (bdMessage *)0x0) {
+    if (pNVar3 != (Node *)message) {
+      if (message->m_ptr != (bdMessage *)0x0) {
         LOCK();
-        plVar1 = &param_1->m_ptr->_padding_;
+        plVar1 = &message->m_ptr->_padding_;
         lVar5 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if (((int)lVar5 == 1) && (pbVar4 = param_1->m_ptr, pbVar4 != (bdMessage *)0x0)) {
+        if (((int)lVar5 == 1) && (pbVar4 = message->m_ptr, pbVar4 != (bdMessage *)0x0)) {
           (**(code **)pbVar4->_padding_)(pbVar4,1);
         }
       }
       pbVar4 = (pNVar3->m_data).m_ptr;
-      param_1->m_ptr = pbVar4;
+      message->m_ptr = pbVar4;
       if (pbVar4 != (bdMessage *)0x0) {
         LOCK();
         *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
@@ -255,7 +255,7 @@ bdLoopbackConnection::getMessageToDispatch
 
 bool __thiscall
 bdLoopbackConnection::getOutOfOrderMessageToDispatch
-          (bdLoopbackConnection *this,bdReference<bdMessage> *param_1)
+          (bdLoopbackConnection *this,bdReference<bdMessage> *__formal)
 
 {
   return false;
@@ -265,7 +265,7 @@ bdLoopbackConnection::getOutOfOrderMessageToDispatch
 // 143A7E630  getDataToSend  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdloopbackconnection.cpp:52)
 
 uint __thiscall
-bdLoopbackConnection::getDataToSend(bdLoopbackConnection *this,uchar *param_1,uint param_2)
+bdLoopbackConnection::getDataToSend(bdLoopbackConnection *this,uchar *__formal,uint __formal_2)
 
 {
   return 0;
@@ -342,7 +342,7 @@ void __thiscall bdLoopbackConnection::updateStatus(bdLoopbackConnection *this)
 
 bdLoopbackConnection * __thiscall
 bdLoopbackConnection::bdLoopbackConnection
-          (bdLoopbackConnection *this,bdReference<bdCommonAddr> param_1)
+          (bdLoopbackConnection *this,bdReference<bdCommonAddr> addr)
 
 {
   int *piVar1;
@@ -355,30 +355,30 @@ bdLoopbackConnection::bdLoopbackConnection
   undefined8 uVar4;
   
   uVar4 = 0xfffffffffffffffe;
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (addr.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = addr.m_ptr;
   bdConnection::bdConnection((bdConnection *)this,(bdCommonAddr *)&local_res8);
   this->_padding_ = (longlong)&_vftable_;
   (this->m_messages).m_list.m_head = (Node *)0x0;
   (this->m_messages).m_list.m_tail = (Node *)0x0;
   (this->m_messages).m_list.m_size = 0;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((addr.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((addr.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(addr.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,in_R8,in_R9,uVar4);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addr.m_ptr)->_padding_ = 0;
     }
   }
   return this;

@@ -28,28 +28,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // ptradd PTRSUB 14cdc1a68 40 1
 // ptradd PTRSUB 14cdc1a70 40 1
 
-int __cdecl Live_GetNecessaryBandwidth(int param_1)
+int __cdecl Live_GetNecessaryBandwidth(int playerCount)
 
 {
   dvar_t *pdVar1;
   
-  if (param_1 < 3) {
+  if (playerCount < 3) {
     return (band_2players->current).integer;
   }
-  if (param_1 < 5) {
+  if (playerCount < 5) {
     return (band_4players->current).integer;
   }
-  if (param_1 < 9) {
+  if (playerCount < 9) {
     return (band_8players->current).integer;
   }
-  if (param_1 < 0xd) {
+  if (playerCount < 0xd) {
     return (band_12players->current).integer;
   }
-  if (param_1 < 0x13) {
+  if (playerCount < 0x13) {
     return (band_18players->current).integer;
   }
   pdVar1 = band_24players;
-  if (0x18 < param_1) {
+  if (0x18 < playerCount) {
     pdVar1 = band_lotsplayers;
   }
   return (pdVar1->current).integer;
@@ -66,22 +66,22 @@ int __cdecl Live_GetNecessaryBandwidth(int param_1)
 // ptradd PTRSUB 14cdc1a90 40 1
 // ptradd PTRSUB 14cdc1a98 40 1
 
-float __cdecl Live_GetNecessaryCPUSpeed(int param_1)
+float __cdecl Live_GetNecessaryCPUSpeed(int playerCount)
 
 {
   dvar_t *pdVar1;
   
-  if (param_1 < 9) {
+  if (playerCount < 9) {
     return (cpu_speed_8players->current).value;
   }
-  if (param_1 < 0xd) {
+  if (playerCount < 0xd) {
     return (cpu_speed_12players->current).value;
   }
-  if (param_1 < 0x13) {
+  if (playerCount < 0x13) {
     return (cpu_speed_18players->current).value;
   }
   pdVar1 = cpu_speed_24players;
-  if (0x18 < param_1) {
+  if (0x18 < playerCount) {
     pdVar1 = cpu_speed_lotsplayers;
   }
   return (pdVar1->current).value;

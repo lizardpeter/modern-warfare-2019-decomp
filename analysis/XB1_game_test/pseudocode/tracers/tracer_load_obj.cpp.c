@@ -29,17 +29,17 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-TracerDef * __cdecl Tracer_Register(char *param_1)
+TracerDef * __cdecl Tracer_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer_load_obj.cpp",0x11f,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_TRACER,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_TRACER,name,1);
   return (TracerDef *)XVar1.physicsLibrary;
 }
 

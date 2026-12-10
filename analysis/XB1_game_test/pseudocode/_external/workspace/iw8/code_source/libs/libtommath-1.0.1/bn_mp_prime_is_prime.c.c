@@ -2,7 +2,7 @@
 
 // 1437B8F30  mp_prime_is_prime  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_prime_is_prime.c:26)
 
-int __cdecl mp_prime_is_prime(mp_int *param_1,int param_2,int *param_3)
+int __cdecl mp_prime_is_prime(mp_int *a,int t,int *result)
 
 {
   int iVar1;
@@ -12,20 +12,20 @@ int __cdecl mp_prime_is_prime(mp_int *param_1,int param_2,int *param_3)
   mp_int local_48;
   
   lVar2 = 0;
-  *param_3 = 0;
-  if (0xff < param_2 - 1U) {
+  *result = 0;
+  if (0xff < t - 1U) {
     return -3;
   }
   puVar3 = ltm_prime_tab;
   do {
-    iVar1 = mp_cmp_d(param_1,*puVar3);
+    iVar1 = mp_cmp_d(a,*puVar3);
     if (iVar1 == 0) {
-      *param_3 = 1;
+      *result = 1;
       goto LAB_1437b902b;
     }
     puVar3 = puVar3 + 1;
   } while ((longlong)puVar3 < 0x144734470);
-  iVar1 = mp_prime_is_divisible(param_1,local_res10);
+  iVar1 = mp_prime_is_divisible(a,local_res10);
   if (iVar1 == 0) {
     if (local_res10[0] == 1) {
 LAB_1437b902b:
@@ -34,15 +34,15 @@ LAB_1437b902b:
     else {
       iVar1 = mp_init(&local_48);
       if (iVar1 == 0) {
-        if (0 < (longlong)param_2) {
+        if (0 < (longlong)t) {
           do {
             mp_set(&local_48,ltm_prime_tab[lVar2]);
-            iVar1 = mp_prime_miller_rabin(param_1,&local_48,local_res10);
+            iVar1 = mp_prime_miller_rabin(a,&local_48,local_res10);
             if ((iVar1 != 0) || (local_res10[0] == 0)) goto LAB_1437b8ffc;
             lVar2 = lVar2 + 1;
-          } while (lVar2 < param_2);
+          } while (lVar2 < t);
         }
-        *param_3 = 1;
+        *result = 1;
 LAB_1437b8ffc:
         mp_clear(&local_48);
       }

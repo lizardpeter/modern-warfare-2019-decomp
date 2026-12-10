@@ -152,16 +152,16 @@ bool __cdecl SND_BankUpdate(void)
   SndBankState SVar4;
   SndBankState SVar5;
   longlong lVar6;
-  SndBankInfo *pSVar7;
-  bool bVar8;
+  SndBankInfo *bankInfo;
+  bool bVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  char *pcVar11;
+  char *pcVar10;
+  longlong lVar11;
   longlong lVar12;
-  longlong lVar13;
+  int iVar13;
   int iVar14;
-  int iVar15;
-  longlong *plVar16;
+  longlong *plVar15;
   undefined1 auStackY_1978 [32];
   longlong alStack_1938 [800];
   ulonglong uStack_38;
@@ -172,78 +172,78 @@ bool __cdecl SND_BankUpdate(void)
   }
   if (g_sb.loadGate) {
 LAB_14274c8ac:
-    bVar8 = false;
+    bVar7 = false;
   }
   else {
     Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
     memcpy(alStack_1938,g_sb.bankStack,0x1900);
     Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
-    iVar15 = 0;
-    plVar16 = alStack_1938;
-    lVar13 = 800;
-    bVar8 = true;
     iVar14 = 0;
+    plVar15 = alStack_1938;
+    lVar12 = 800;
+    bVar7 = true;
+    iVar13 = 0;
     do {
-      lVar6 = *(longlong *)*plVar16;
+      lVar6 = *(longlong *)*plVar15;
       if (lVar6 != 0) {
         lVar6 = *(longlong *)(lVar6 + 8);
-        pcVar11 = "code_post_gfx";
+        pcVar10 = "code_post_gfx";
         if (lVar6 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar12 = 0x7fffffff;
+        lVar11 = 0x7fffffff;
         do {
-          bVar1 = pcVar11[lVar6 + -0x143d626c0];
-          uVar9 = (uint)bVar1;
-          bVar2 = *pcVar11;
-          pcVar11 = pcVar11 + 1;
-          if (lVar12 == 0) break;
+          bVar1 = pcVar10[lVar6 + -0x143d626c0];
+          uVar8 = (uint)bVar1;
+          bVar2 = *pcVar10;
+          pcVar10 = pcVar10 + 1;
+          if (lVar11 == 0) break;
           if ((uint)bVar1 != (uint)bVar2) {
-            uVar9 = bVar1 + 0x20;
+            uVar8 = bVar1 + 0x20;
             if (0x19 < bVar1 - 0x41) {
-              uVar9 = (uint)bVar1;
+              uVar8 = (uint)bVar1;
             }
-            uVar10 = bVar2 + 0x20;
+            uVar9 = bVar2 + 0x20;
             if (0x19 < bVar2 - 0x41) {
-              uVar10 = (uint)bVar2;
+              uVar9 = (uint)bVar2;
             }
-            if (uVar9 != uVar10) goto LAB_14274c81f;
+            if (uVar8 != uVar9) goto LAB_14274c81f;
           }
-          lVar12 = lVar12 + -1;
-        } while (uVar9 != 0);
-        cVar3 = *(char *)(*plVar16 + 0x38c);
-        iVar15 = iVar15 + 1;
+          lVar11 = lVar11 + -1;
+        } while (uVar8 != 0);
+        cVar3 = *(char *)(*plVar15 + 0x38c);
+        iVar14 = iVar14 + 1;
         if (cVar3 == '\n' || cVar3 == '\v') {
-          iVar14 = iVar14 + 1;
+          iVar13 = iVar13 + 1;
         }
       }
 LAB_14274c81f:
-      plVar16 = plVar16 + 1;
-      lVar13 = lVar13 + -1;
-    } while (lVar13 != 0);
-    plVar16 = alStack_1938;
-    if (iVar15 == iVar14) {
+      plVar15 = plVar15 + 1;
+      lVar12 = lVar12 + -1;
+    } while (lVar12 != 0);
+    plVar15 = alStack_1938;
+    if (iVar14 == iVar13) {
       g_snd.codePostGfxReady = (bool)1;
     }
-    iVar14 = 0;
+    iVar13 = 0;
     do {
-      pSVar7 = (SndBankInfo *)*plVar16;
-      if (pSVar7->bank != (SndBank *)0x0) {
-        SVar4 = (pSVar7->load).state;
-        SND_BankLoadUpdateState(&pSVar7->load,pSVar7);
-        SVar5 = (pSVar7->load).state;
+      bankInfo = (SndBankInfo *)*plVar15;
+      if (bankInfo->bank != (SndBank *)0x0) {
+        SVar4 = (bankInfo->load).state;
+        SND_BankLoadUpdateState(&bankInfo->load,bankInfo);
+        SVar5 = (bankInfo->load).state;
         if (SVar4 != SVar5) goto LAB_14274c8ac;
         if (2 < (byte)(SVar5 - SND_BANK_STATE_UNLOADED)) {
-          bVar8 = false;
+          bVar7 = false;
         }
       }
-      iVar14 = iVar14 + 1;
-      plVar16 = plVar16 + 1;
-    } while (iVar14 < 800);
+      iVar13 = iVar13 + 1;
+      plVar15 = plVar15 + 1;
+    } while (iVar13 < 800);
   }
-  return bVar8;
+  return bVar7;
 }
 
 
@@ -251,7 +251,7 @@ LAB_14274c81f:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_ShouldPrecacheBank(SndBank *param_1)
+bool __cdecl SND_ShouldPrecacheBank(SndBank *bank)
 
 {
   byte bVar1;
@@ -262,14 +262,14 @@ bool __cdecl SND_ShouldPrecacheBank(SndBank *param_1)
   longlong lVar6;
   
   pcVar5 = "mp_frontend";
-  if (param_1->zone == (char *)0x0) {
+  if (bank->zone == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar6 = 0xb;
   do {
-    bVar1 = (param_1->zone + -0x143dff688)[(longlong)pcVar5];
+    bVar1 = (bank->zone + -0x143dff688)[(longlong)pcVar5];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -301,16 +301,16 @@ bool __cdecl SND_ShouldPrecacheBank(SndBank *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_FindInIndex(uint param_1,SndBank *param_2,SndAliasList **param_3)
+bool __cdecl SND_FindInIndex(uint key,SndBank *bank,SndAliasList **result)
 
 {
   SndIndexEntry *pSVar1;
   SndIndexEntry *pSVar2;
   ulonglong uVar3;
   
-  if ((param_2->aliasCount != 0) &&
-     (uVar3 = (ulonglong)param_1 % (ulonglong)param_2->aliasCount, (int)uVar3 != 0xffff)) {
-    pSVar2 = param_2->aliasIndex;
+  if ((bank->aliasCount != 0) &&
+     (uVar3 = (ulonglong)key % (ulonglong)bank->aliasCount, (int)uVar3 != 0xffff)) {
+    pSVar2 = bank->aliasIndex;
     do {
       if (pSVar2[uVar3].value == 0xffff) {
                     /* WARNING: Subroutine does not return */
@@ -318,9 +318,9 @@ bool __cdecl SND_FindInIndex(uint param_1,SndBank *param_2,SndAliasList **param_
                            ASSERT_TYPE_ASSERT,
                            "(bank->aliasIndex[idx].value != ((unsigned short) 0xFFFF))","%s");
       }
-      pSVar2 = param_2->aliasIndex;
-      if (param_2->alias[pSVar2[uVar3].value].id == param_1) {
-        *param_3 = param_2->alias + pSVar2[uVar3].value;
+      pSVar2 = bank->aliasIndex;
+      if (bank->alias[pSVar2[uVar3].value].id == key) {
+        *result = bank->alias + pSVar2[uVar3].value;
         return true;
       }
       pSVar1 = pSVar2 + uVar3;
@@ -346,10 +346,10 @@ int __cdecl SND_GetTotalBankStreamBytesUsed(void)
 
 // 1416EA450  SND_FindAliasLookup  (snd/snd_bank.cpp:205)
 
-SndAliasLookup __cdecl SND_FindAliasLookup(char *param_1)
+SndAliasLookup __cdecl SND_FindAliasLookup(char *name)
 
 {
-  return (SndAliasLookup)param_1;
+  return (SndAliasLookup)name;
 }
 
 
@@ -357,7 +357,7 @@ SndAliasLookup __cdecl SND_FindAliasLookup(char *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_AssertBankIndexValid(SndBank *param_1)
+void __cdecl SND_AssertBankIndexValid(SndBank *bank)
 
 {
   SndIndexEntry *pSVar1;
@@ -367,38 +367,38 @@ void __cdecl SND_AssertBankIndexValid(SndBank *param_1)
   ulonglong uVar5;
   uint uVar6;
   
-  if (*param_1->name == '\0') {
+  if (*bank->name == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(*(bank->name))","%s");
   }
-  if (*param_1->zone == '\0') {
+  if (*bank->zone == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"(*(bank->zone))","%s");
   }
-  if (*param_1->soundLanguage == '\0') {
+  if (*bank->soundLanguage == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"(*(bank->soundLanguage))","%s");
   }
   uVar5 = 0;
   uVar2 = 0;
-  if (param_1->aliasCount != 0) {
+  if (bank->aliasCount != 0) {
     do {
-      if (param_1->aliasIndex[uVar5].value == 0xffff) {
+      if (bank->aliasIndex[uVar5].value == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xe8,
                            ASSERT_TYPE_ASSERT,
                            "(bank->aliasIndex[i].value != ((unsigned short) 0xFFFF))","%s");
       }
-      if (param_1->aliasCount <= (uint)param_1->aliasIndex[uVar5].value) {
+      if (bank->aliasCount <= (uint)bank->aliasIndex[uVar5].value) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xe9,
                            ASSERT_TYPE_ASSERT,"(bank->aliasIndex[i].value < bank->aliasCount)","%s")
         ;
       }
-      uVar2 = param_1->aliasCount;
+      uVar2 = bank->aliasCount;
       uVar6 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar6;
     } while (uVar6 < uVar2);
@@ -413,10 +413,10 @@ LAB_1416e7d67:
                            ASSERT_TYPE_ASSERT,"(SND_FindInIndex(bank->alias[i].id, bank, &value ))",
                            "%s");
       }
-      uVar6 = param_1->alias[uVar5].id;
+      uVar6 = bank->alias[uVar5].id;
       uVar4 = (ulonglong)uVar6 % (ulonglong)uVar2;
       if ((int)uVar4 == 0xffff) goto LAB_1416e7d67;
-      pSVar3 = param_1->aliasIndex;
+      pSVar3 = bank->aliasIndex;
       while( true ) {
         if (pSVar3[uVar4].value == 0xffff) {
                     /* WARNING: Subroutine does not return */
@@ -424,18 +424,18 @@ LAB_1416e7d67:
                              ASSERT_TYPE_ASSERT,
                              "(bank->aliasIndex[idx].value != ((unsigned short) 0xFFFF))","%s");
         }
-        pSVar3 = param_1->aliasIndex;
-        if (param_1->alias[pSVar3[uVar4].value].id == uVar6) break;
+        pSVar3 = bank->aliasIndex;
+        if (bank->alias[pSVar3[uVar4].value].id == uVar6) break;
         pSVar1 = pSVar3 + uVar4;
         uVar4 = (ulonglong)pSVar1->next;
         if (pSVar1->next == 0xffff) goto LAB_1416e7d67;
       }
-      if (param_1->alias + pSVar3[uVar4].value != param_1->alias + uVar5) {
+      if (bank->alias + pSVar3[uVar4].value != bank->alias + uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xf5,
                            ASSERT_TYPE_ASSERT,"(value == bank->alias+i)","%s");
       }
-      uVar2 = param_1->aliasCount;
+      uVar2 = bank->aliasCount;
       uVar6 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar6;
     } while (uVar6 < uVar2);
@@ -494,7 +494,7 @@ void __cdecl SND_PrintBankAliasStats(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_FixLangOrderRange(uint param_1,uint param_2)
+void __cdecl SND_FixLangOrderRange(uint startIndex,uint endIndex)
 
 {
   char *pcVar1;
@@ -511,10 +511,10 @@ void __cdecl SND_FixLangOrderRange(uint param_1,uint param_2)
   SndBankInfo **ppSVar12;
   SndBankInfo **ppSVar13;
   
-  if (param_1 < param_2) {
-    ppSVar2 = g_sb.bankStack + param_1;
+  if (startIndex < endIndex) {
+    ppSVar2 = g_sb.bankStack + startIndex;
     ppSVar12 = ppSVar2;
-    uVar11 = param_1;
+    uVar11 = startIndex;
     do {
       pSVar4 = *ppSVar12;
       if (pSVar4->bank != (SndBank *)0x0) {
@@ -531,7 +531,7 @@ void __cdecl SND_FixLangOrderRange(uint param_1,uint param_2)
           cVar3 = *pcVar7;
           pcVar7 = pcVar7 + 1;
           ppSVar13 = ppSVar2;
-          uVar8 = param_1;
+          uVar8 = startIndex;
           if (lVar10 == 0) break;
           if (*pcVar1 != cVar3) goto LAB_1416ec25e;
           lVar10 = lVar10 + -1;
@@ -570,12 +570,12 @@ void __cdecl SND_FixLangOrderRange(uint param_1,uint param_2)
 LAB_1416ec203:
           uVar8 = uVar8 + 1;
           ppSVar13 = ppSVar13 + 1;
-        } while (uVar8 < param_2);
+        } while (uVar8 < endIndex);
       }
 LAB_1416ec25e:
       ppSVar12 = ppSVar12 + 1;
       uVar11 = uVar11 + 1;
-    } while (uVar11 < param_2);
+    } while (uVar11 < endIndex);
   }
   return;
 }
@@ -585,7 +585,7 @@ LAB_1416ec25e:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndBankInfo * __cdecl SND_AddBankToStack(SndBank *param_1,bool param_2)
+SndBankInfo * __cdecl SND_AddBankToStack(SndBank *bank,bool isPreloading)
 
 {
   char cVar1;
@@ -605,7 +605,7 @@ SndBankInfo * __cdecl SND_AddBankToStack(SndBank *param_1,bool param_2)
   longlong lVar15;
   bool bVar16;
   
-  bVar16 = (param_1->streamInfo).alwaysLoaded != false;
+  bVar16 = (bank->streamInfo).alwaysLoaded != false;
   uVar12 = 0x20;
   if (bVar16) {
     uVar12 = 0;
@@ -625,7 +625,7 @@ SndBankInfo * __cdecl SND_AddBankToStack(SndBank *param_1,bool param_2)
           do {
             if ((*ppSVar14)->bank != (SndBank *)0x0) {
               pcVar2 = (*ppSVar14)->bank->name;
-              pcVar7 = param_1->name;
+              pcVar7 = bank->name;
               if (pcVar2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
@@ -662,12 +662,12 @@ LAB_1416e783e:
           pSVar3->streamIsActive = false;
           pSVar3->streamInUse = false;
           pSVar3->streamPriority = 0;
-          pSVar3->bank = param_1;
-          pSVar3->bankPreloading = param_2;
+          pSVar3->bank = bank;
+          pSVar3->bankPreloading = isPreloading;
           memset(&pSVar3->load,0,0x380);
           ppSVar14 = g_sb.bankStack;
           uVar9 = 2;
-          (pSVar3->load).bank = param_1;
+          (pSVar3->load).bank = bank;
           (pSVar3->load).loadAssetBank.fileHandle = INVALID;
           (pSVar3->load).streamAssetBank.fileHandle = INVALID;
           lVar15 = 0x1f;
@@ -739,7 +739,7 @@ LAB_1416e783e:
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SNDL_AddBank(SndBank *param_1,bool param_2)
+void __cdecl SNDL_AddBank(SndBank *bank,bool isPreloading)
 
 {
   uint *puVar1;
@@ -767,7 +767,7 @@ void __cdecl SNDL_AddBank(SndBank *param_1,bool param_2)
   g_sb.loadGate = true;
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
   pcVar12 = "SOUND: Preloading Bank %s\n";
-  if (!param_2) {
+  if (!isPreloading) {
     pcVar12 = "SOUND: Adding Bank %s\n";
   }
   Com_Printf(9,pcVar12);
@@ -779,13 +779,13 @@ void __cdecl SNDL_AddBank(SndBank *param_1,bool param_2)
   if (g_sb.bankCount == 0) {
     memset(g_sb.bankInfos,0,0xb5400);
   }
-  SND_AssertBankIndexValid(param_1);
-  if (!param_2) {
+  SND_AssertBankIndexValid(bank);
+  if (!isPreloading) {
     uVar10 = 0;
     ppSVar9 = g_sb.bankStack;
     do {
       local_res8 = *ppSVar9;
-      if (local_res8->bank == param_1) {
+      if (local_res8->bank == bank) {
         SVar2 = (local_res8->load).state;
         local_res8->bankPreloading = false;
         if ((SVar2 == SND_BANK_STATE_READY_TO_USE) &&
@@ -842,22 +842,22 @@ void __cdecl SNDL_AddBank(SndBank *param_1,bool param_2)
     ppSVar9 = ppSVar9 + 1;
     lVar19 = lVar19 + -1;
   } while (lVar19 != 0);
-  local_res8 = SND_AddBankToStack(param_1,param_2);
+  local_res8 = SND_AddBankToStack(bank,isPreloading);
   if (local_res8 == (SndBankInfo *)0x0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14410ac60);
   }
   else {
     g_sb.bankCount = g_sb.bankCount + 1;
   }
-  if (!param_2) {
+  if (!isPreloading) {
 LAB_1416e65f4:
     if (local_res8 == (SndBankInfo *)0x0) goto LAB_1416e68bb;
-    bVar7 = SND_ShouldPrecacheBank(param_1);
+    bVar7 = SND_ShouldPrecacheBank(bank);
     if ((bVar7) && (local_res8->aliasesPrecached == false)) {
       uVar10 = 0;
-      if (param_1->aliasCount != 0) {
+      if (bank->aliasCount != 0) {
         do {
-          pSVar20 = param_1->alias + uVar10;
+          pSVar20 = bank->alias + uVar10;
           uVar11 = pSVar20->head->flags;
           if ((uVar11 >> 0x13 & 1) != 0) {
             uVar3 = pSVar20->id;
@@ -892,7 +892,7 @@ LAB_1416e65f4:
                 g_sb.precacheLookup[(int)(iVar18 + uVar16)].aliasList = pSVar20;
                 pSVar14 = pSVar20;
               }
-              iVar8 = I_strnicmp(param_1->alias[uVar10].aliasName,pSVar14->aliasName,0x7fffffff);
+              iVar8 = I_strnicmp(bank->alias[uVar10].aliasName,pSVar14->aliasName,0x7fffffff);
               if (iVar8 != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x252,
@@ -907,7 +907,7 @@ LAB_1416e65f4:
             else {
 LAB_1416e67b0:
               SND_PrintBankAliasStats();
-              if (((param_1->alias[uVar10].head)->flags & 1) == 0) {
+              if (((bank->alias[uVar10].head)->flags & 1) == 0) {
                 if (iVar8 <= iVar15) {
                   pcVar12 = "%s\n\tToo many precached non-looping sound alias lists loaded at once";
                   iVar8 = 0x260;
@@ -925,14 +925,14 @@ LAB_1416e67e6:
             }
           }
           uVar10 = uVar10 + 1;
-        } while (uVar10 < param_1->aliasCount);
+        } while (uVar10 < bank->aliasCount);
       }
       local_res8->aliasesPrecached = true;
       Com_Printf(9,"***** Added %d precached aliases for sound bank %s\n");
     }
   }
   if (local_res8 != (SndBankInfo *)0x0) {
-    pSVar5 = (param_1->streamInfo).loadedStreamKey;
+    pSVar5 = (bank->streamInfo).loadedStreamKey;
     if (pSVar5 == (StreamKey *)0x0) {
       Com_PrintError(9,
                      "SOUND ERROR: fast file data does not contain a streamKey for sound bank %s\n")
@@ -973,7 +973,7 @@ LAB_1416e68bb:
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SNDL_RemoveBank(SndBank *param_1,bool param_2)
+void __cdecl SNDL_RemoveBank(SndBank *bank,bool waitForSync)
 
 {
   int iVar1;
@@ -985,27 +985,27 @@ void __cdecl SNDL_RemoveBank(SndBank *param_1,bool param_2)
   int iVar7;
   ulonglong uVar8;
   SndMusicState *pSVar9;
-  SndMusicAssetInstance *pSVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  longlong lVar13;
-  SndMusicState **ppSVar14;
-  int iVar15;
-  SndBankInfo **ppSVar16;
-  int iVar17;
-  uint uVar18;
+  SndMusicAssetInstance *instance;
+  uint uVar10;
+  ulonglong uVar11;
+  longlong lVar12;
+  SndMusicState **ppSVar13;
+  int iVar14;
+  SndBankInfo **ppSVar15;
+  int iVar16;
+  uint uVar17;
   uint local_res18;
   
   Sys_EnterCriticalSection(CRITSECT_SOUND_UPDATE);
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
   uVar8 = 0;
-  ppSVar16 = g_sb.bankStack;
+  ppSVar15 = g_sb.bankStack;
   local_res18 = 0;
-  uVar12 = uVar8;
+  uVar11 = uVar8;
   do {
-    uVar18 = (uint)uVar12;
-    if ((*ppSVar16)->bank == param_1) {
-      if (-1 < (int)uVar18) {
+    uVar17 = (uint)uVar11;
+    if ((*ppSVar15)->bank == bank) {
+      if (-1 < (int)uVar17) {
         if (g_sb.bankUnloadInProgress != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x2a0,
@@ -1019,84 +1019,84 @@ void __cdecl SNDL_RemoveBank(SndBank *param_1,bool param_2)
           Com_Printf(9,"SNDL_RemoveBank() waiting on %d bank references\n");
         }
         Com_Printf(9,"SOUND: Removing Bank %d %s\n");
-        if (param_1->musicSetCount != 0) {
+        if (bank->musicSetCount != 0) {
           do {
-            pSVar6 = param_1->musicSets;
-            uVar12 = 0;
+            pSVar6 = bank->musicSets;
+            uVar11 = 0;
             if (pSVar6[uVar8].stateCount != 0) {
               do {
                 pSVar9 = (SndMusicState *)0x0;
                 if ((g_snd.musicCurrentState != (SndMusicState *)0x0) &&
-                   (pSVar6[uVar8].states[uVar12].id == (g_snd.musicCurrentState)->id)) {
+                   (pSVar6[uVar8].states[uVar11].id == (g_snd.musicCurrentState)->id)) {
                   SNDL_ResetMusicState(g_snd.musicCurrentState);
                   g_snd.musicCurrentStateId = 0;
-                  pSVar6 = param_1->musicSets;
+                  pSVar6 = bank->musicSets;
                   g_snd.musicCurrentState = pSVar9;
                 }
                 if ((g_snd.musicRequestedState != (SndMusicState *)0x0) &&
-                   (pSVar6[uVar8].states[uVar12].id == (g_snd.musicRequestedState)->id)) {
+                   (pSVar6[uVar8].states[uVar11].id == (g_snd.musicRequestedState)->id)) {
                   SNDL_ResetMusicState(g_snd.musicRequestedState);
-                  pSVar6 = param_1->musicSets;
+                  pSVar6 = bank->musicSets;
                   g_snd.musicRequestedState = pSVar9;
                 }
                 if ((g_snd.musicPreviousState != (SndMusicState *)0x0) &&
-                   (pSVar6[uVar8].states[uVar12].id == (g_snd.musicPreviousState)->id)) {
+                   (pSVar6[uVar8].states[uVar11].id == (g_snd.musicPreviousState)->id)) {
                   SNDL_ResetMusicState(g_snd.musicPreviousState);
                   g_snd.musicPreviousState = pSVar9;
                 }
-                ppSVar14 = &g_snd.musicPlaybacks[0].state;
-                lVar13 = 0x10;
-                pSVar10 = g_snd.musicPlaybacks;
+                ppSVar13 = &g_snd.musicPlaybacks[0].state;
+                lVar12 = 0x10;
+                instance = g_snd.musicPlaybacks;
                 do {
-                  if ((*ppSVar14 != (SndMusicState *)0x0) &&
-                     (param_1->musicSets[uVar8].states[uVar12].id == (*ppSVar14)->id)) {
-                    SND_ReleaseMusicAssetInstance(pSVar10);
+                  if ((*ppSVar13 != (SndMusicState *)0x0) &&
+                     (bank->musicSets[uVar8].states[uVar11].id == (*ppSVar13)->id)) {
+                    SND_ReleaseMusicAssetInstance(instance);
                   }
-                  pSVar10 = pSVar10 + 1;
-                  ppSVar14 = ppSVar14 + 5;
-                  lVar13 = lVar13 + -1;
-                } while (lVar13 != 0);
-                pSVar6 = param_1->musicSets;
-                uVar11 = (int)uVar12 + 1;
-                uVar12 = (ulonglong)uVar11;
-              } while (uVar11 < pSVar6[uVar8].stateCount);
+                  instance = instance + 1;
+                  ppSVar13 = ppSVar13 + 5;
+                  lVar12 = lVar12 + -1;
+                } while (lVar12 != 0);
+                pSVar6 = bank->musicSets;
+                uVar10 = (int)uVar11 + 1;
+                uVar11 = (ulonglong)uVar10;
+              } while (uVar10 < pSVar6[uVar8].stateCount);
             }
-            uVar11 = (int)uVar8 + 1;
-            uVar8 = (ulonglong)uVar11;
-          } while (uVar11 < param_1->musicSetCount);
+            uVar10 = (int)uVar8 + 1;
+            uVar8 = (ulonglong)uVar10;
+          } while (uVar10 < bank->musicSetCount);
         }
-        if (param_2) {
+        if (waitForSync) {
           SD_Sync();
         }
-        SND_UnloadAssetBank(uVar18);
-        bVar4 = SND_ShouldPrecacheBank(param_1);
-        if ((bVar4) && (g_sb.bankStack[(int)uVar18]->aliasesPrecached != false)) {
-          uVar12 = 0;
-          if (param_1->aliasCount != 0) {
+        SND_UnloadAssetBank(uVar17);
+        bVar4 = SND_ShouldPrecacheBank(bank);
+        if ((bVar4) && (g_sb.bankStack[(int)uVar17]->aliasesPrecached != false)) {
+          uVar11 = 0;
+          if (bank->aliasCount != 0) {
             do {
-              uVar18 = (param_1->alias[uVar12].head)->flags;
-              if ((uVar18 >> 0x13 & 1) != 0) {
-                uVar11 = param_1->alias[uVar12].id;
-                if ((uVar18 & 1) == 0) {
-                  iVar5 = (uVar11 / 0x7e00) * 0x7e00;
+              uVar17 = (bank->alias[uVar11].head)->flags;
+              if ((uVar17 >> 0x13 & 1) != 0) {
+                uVar10 = bank->alias[uVar11].id;
+                if ((uVar17 & 1) == 0) {
+                  iVar5 = (uVar10 / 0x7e00) * 0x7e00;
                 }
                 else {
-                  iVar5 = (uVar11 / 0x1ff) * 0x1ff;
+                  iVar5 = (uVar10 / 0x1ff) * 0x1ff;
                 }
-                iVar5 = uVar11 - iVar5;
-                iVar17 = 0x1ff;
+                iVar5 = uVar10 - iVar5;
+                iVar16 = 0x1ff;
                 iVar7 = 0;
-                if ((uVar18 & 1) == 0) {
+                if ((uVar17 & 1) == 0) {
                   iVar7 = 0x1ff;
-                  iVar17 = 0x7e00;
+                  iVar16 = 0x7e00;
                 }
-                iVar15 = 0;
+                iVar14 = 0;
                 do {
                   iVar1 = iVar7 + iVar5;
                   pSVar3 = g_sb.precacheLookup[iVar1].aliasList;
-                  if ((pSVar3 != (SndAliasList *)0x0) && (pSVar3->id == uVar11)) {
-                    if ((iVar15 < iVar17) &&
-                       ((pSVar3 != (SndAliasList *)0x0 && (pSVar3->id == uVar11)))) {
+                  if ((pSVar3 != (SndAliasList *)0x0) && (pSVar3->id == uVar10)) {
+                    if ((iVar14 < iVar16) &&
+                       ((pSVar3 != (SndAliasList *)0x0 && (pSVar3->id == uVar10)))) {
                       puVar2 = &g_sb.precacheLookup[iVar1].refCount;
                       *puVar2 = *puVar2 - 1;
                       if (*puVar2 == 0) {
@@ -1105,22 +1105,22 @@ void __cdecl SNDL_RemoveBank(SndBank *param_1,bool param_2)
                     }
                     break;
                   }
-                  iVar15 = iVar15 + 1;
-                  iVar5 = (iVar5 + 1) % iVar17;
-                } while (iVar15 < iVar17);
+                  iVar14 = iVar14 + 1;
+                  iVar5 = (iVar5 + 1) % iVar16;
+                } while (iVar14 < iVar16);
               }
-              uVar11 = (int)uVar12 + 1;
-              uVar12 = (ulonglong)uVar11;
-              uVar18 = local_res18;
-            } while (uVar11 < param_1->aliasCount);
+              uVar10 = (int)uVar11 + 1;
+              uVar11 = (ulonglong)uVar10;
+              uVar17 = local_res18;
+            } while (uVar10 < bank->aliasCount);
           }
           Com_Printf(9,"***** Removed %d precached aliases for sound bank %s\n");
         }
-        ppSVar16 = g_sb.bankStack + (int)uVar18;
-        (*ppSVar16)->bank = (SndBank *)0x0;
-        (*ppSVar16)->mixerStopTime = 0;
-        (*ppSVar16)->bankActive = false;
-        (*ppSVar16)->aliasesPrecached = false;
+        ppSVar15 = g_sb.bankStack + (int)uVar17;
+        (*ppSVar15)->bank = (SndBank *)0x0;
+        (*ppSVar15)->mixerStopTime = 0;
+        (*ppSVar15)->bankActive = false;
+        (*ppSVar15)->aliasesPrecached = false;
         g_sb.bankCount = g_sb.bankCount - 1;
         LOCK();
         g_sb.bankUnloadInProgress = g_sb.bankUnloadInProgress + -1;
@@ -1134,9 +1134,9 @@ void __cdecl SNDL_RemoveBank(SndBank *param_1,bool param_2)
       }
       break;
     }
-    local_res18 = uVar18 + 1;
-    uVar12 = (ulonglong)local_res18;
-    ppSVar16 = ppSVar16 + 1;
+    local_res18 = uVar17 + 1;
+    uVar11 = (ulonglong)local_res18;
+    ppSVar15 = ppSVar15 + 1;
   } while (local_res18 < 800);
   Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
   Sys_LeaveCriticalSection(CRITSECT_SOUND_UPDATE);
@@ -1156,7 +1156,7 @@ void __cdecl SNDL_RemoveBank(SndBank *param_1,bool param_2)
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SNDL_SwapBank(SndBank *param_1,SndBank *param_2)
+void __cdecl SNDL_SwapBank(SndBank *fromBank,SndBank *toBank)
 
 {
   SndBankInfo *pSVar1;
@@ -1180,96 +1180,96 @@ void __cdecl SNDL_SwapBank(SndBank *param_1,SndBank *param_2)
   longlong lVar19;
   ulonglong uVar20;
   SndMusicState *pSVar21;
-  SndMusicAssetInstance *pSVar22;
-  uint uVar23;
-  ulonglong uVar24;
-  SndMusicState **ppSVar25;
-  longlong lVar26;
-  uint uVar27;
-  ulonglong uVar28;
+  SndMusicAssetInstance *instance;
+  uint uVar22;
+  ulonglong uVar23;
+  SndMusicState **ppSVar24;
+  longlong lVar25;
+  uint uVar26;
+  ulonglong uVar27;
   undefined8 local_248 [65];
   
   Sys_EnterCriticalSection(CRITSECT_SOUND_UPDATE);
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
-  if (param_1 == (SndBank *)0x0) {
+  if (fromBank == (SndBank *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x321,
                        ASSERT_TYPE_ASSERT,"(fromBank)","%s");
   }
-  if (param_2 == (SndBank *)0x0) {
+  if (toBank == (SndBank *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x322,
                        ASSERT_TYPE_ASSERT,"(toBank)","%s");
   }
-  SND_AssertBankIndexValid(param_1);
-  SND_AssertBankIndexValid(param_2);
+  SND_AssertBankIndexValid(fromBank);
+  SND_AssertBankIndexValid(toBank);
   bVar13 = false;
   ppSVar16 = g_sb.bankStack;
   uVar20 = 0;
-  uVar23 = 0xffffffff;
-  uVar28 = uVar20;
-  while (uVar27 = (uint)uVar28, (*ppSVar16)->bank != param_2) {
-    uVar28 = (ulonglong)(uVar27 + 1);
+  uVar22 = 0xffffffff;
+  uVar27 = uVar20;
+  while (uVar26 = (uint)uVar27, (*ppSVar16)->bank != toBank) {
+    uVar27 = (ulonglong)(uVar26 + 1);
     ppSVar16 = ppSVar16 + 1;
-    if (799 < uVar27 + 1) goto LAB_1416e733a;
+    if (799 < uVar26 + 1) goto LAB_1416e733a;
   }
-  SND_StopBankSounds(param_2);
-  if (param_2->musicSetCount != 0) {
+  SND_StopBankSounds(toBank);
+  if (toBank->musicSetCount != 0) {
     do {
-      pSVar18 = param_2->musicSets;
-      uVar24 = 0;
+      pSVar18 = toBank->musicSets;
+      uVar23 = 0;
       if (pSVar18[uVar20].stateCount != 0) {
         do {
           pSVar21 = (SndMusicState *)0x0;
           if ((g_snd.musicCurrentState != (SndMusicState *)0x0) &&
-             (pSVar18[uVar20].states[uVar24].id == (g_snd.musicCurrentState)->id)) {
+             (pSVar18[uVar20].states[uVar23].id == (g_snd.musicCurrentState)->id)) {
             SNDL_ResetMusicState(g_snd.musicCurrentState);
             g_snd.musicCurrentStateId = 0;
-            pSVar18 = param_2->musicSets;
+            pSVar18 = toBank->musicSets;
             g_snd.musicCurrentState = pSVar21;
           }
           if ((g_snd.musicRequestedState != (SndMusicState *)0x0) &&
-             (pSVar18[uVar20].states[uVar24].id == (g_snd.musicRequestedState)->id)) {
+             (pSVar18[uVar20].states[uVar23].id == (g_snd.musicRequestedState)->id)) {
             SNDL_ResetMusicState(g_snd.musicRequestedState);
-            pSVar18 = param_2->musicSets;
+            pSVar18 = toBank->musicSets;
             g_snd.musicRequestedState = pSVar21;
           }
           if ((g_snd.musicPreviousState != (SndMusicState *)0x0) &&
-             (pSVar18[uVar20].states[uVar24].id == (g_snd.musicPreviousState)->id)) {
+             (pSVar18[uVar20].states[uVar23].id == (g_snd.musicPreviousState)->id)) {
             SNDL_ResetMusicState(g_snd.musicPreviousState);
             g_snd.musicPreviousState = pSVar21;
           }
-          ppSVar25 = &g_snd.musicPlaybacks[0].state;
+          ppSVar24 = &g_snd.musicPlaybacks[0].state;
           lVar19 = 0x10;
-          pSVar22 = g_snd.musicPlaybacks;
+          instance = g_snd.musicPlaybacks;
           do {
-            if ((*ppSVar25 != (SndMusicState *)0x0) &&
-               (param_2->musicSets[uVar20].states[uVar24].id == (*ppSVar25)->id)) {
-              SND_ReleaseMusicAssetInstance(pSVar22);
+            if ((*ppSVar24 != (SndMusicState *)0x0) &&
+               (toBank->musicSets[uVar20].states[uVar23].id == (*ppSVar24)->id)) {
+              SND_ReleaseMusicAssetInstance(instance);
             }
-            pSVar22 = pSVar22 + 1;
-            ppSVar25 = ppSVar25 + 5;
+            instance = instance + 1;
+            ppSVar24 = ppSVar24 + 5;
             lVar19 = lVar19 + -1;
           } while (lVar19 != 0);
-          pSVar18 = param_2->musicSets;
-          uVar23 = (int)uVar24 + 1;
-          uVar24 = (ulonglong)uVar23;
-        } while (uVar23 < pSVar18[uVar20].stateCount);
+          pSVar18 = toBank->musicSets;
+          uVar22 = (int)uVar23 + 1;
+          uVar23 = (ulonglong)uVar22;
+        } while (uVar22 < pSVar18[uVar20].stateCount);
       }
-      uVar23 = (int)uVar20 + 1;
-      uVar20 = (ulonglong)uVar23;
-    } while (uVar23 < param_2->musicSetCount);
+      uVar22 = (int)uVar20 + 1;
+      uVar20 = (ulonglong)uVar22;
+    } while (uVar22 < toBank->musicSetCount);
   }
   bVar13 = true;
   SD_Sync();
-  SND_UnloadAssetBank(uVar27);
-  memset(&g_sb.bankStack[uVar28]->load,0,0x380);
-  (g_sb.bankStack[uVar28]->load).bank = param_2;
-  uVar23 = uVar27;
+  SND_UnloadAssetBank(uVar26);
+  memset(&g_sb.bankStack[uVar27]->load,0,0x380);
+  (g_sb.bankStack[uVar27]->load).bank = toBank;
+  uVar22 = uVar26;
 LAB_1416e733a:
   lVar19 = 4;
-  lVar26 = 4;
-  pSVar15 = param_1;
+  lVar25 = 4;
+  pSVar15 = fromBank;
   puVar17 = local_248;
   do {
     pcVar6 = pSVar15->zone;
@@ -1300,54 +1300,54 @@ LAB_1416e733a:
     puVar17[0xd] = uVar5;
     puVar17[0xe] = pAVar3;
     puVar17[0xf] = uVar4;
-    lVar26 = lVar26 + -1;
+    lVar25 = lVar25 + -1;
     pSVar15 = (SndBank *)&(pSVar15->soundTable).ambientElements;
     puVar17 = puVar17 + 0x10;
-  } while (lVar26 != 0);
-  lVar26 = 4;
-  pSVar15 = param_2;
+  } while (lVar25 != 0);
+  lVar25 = 4;
+  pSVar15 = toBank;
   do {
     pcVar6 = pSVar15->zone;
-    param_1->name = pSVar15->name;
-    param_1->zone = pcVar6;
+    fromBank->name = pSVar15->name;
+    fromBank->zone = pcVar6;
     pcVar6 = pSVar15->soundLanguage;
-    param_1->gameLanguage = pSVar15->gameLanguage;
-    param_1->soundLanguage = pcVar6;
+    fromBank->gameLanguage = pSVar15->gameLanguage;
+    fromBank->soundLanguage = pcVar6;
     uVar14 = *(undefined4 *)&pSVar15->field_0x24;
     pSVar7 = pSVar15->alias;
-    param_1->aliasCount = pSVar15->aliasCount;
-    *(undefined4 *)&param_1->field_0x24 = uVar14;
-    param_1->alias = pSVar7;
-    uVar27 = pSVar15->sendEffectCount;
+    fromBank->aliasCount = pSVar15->aliasCount;
+    *(undefined4 *)&fromBank->field_0x24 = uVar14;
+    fromBank->alias = pSVar7;
+    uVar26 = pSVar15->sendEffectCount;
     uVar14 = *(undefined4 *)&pSVar15->field_0x3c;
-    param_1->aliasIndex = pSVar15->aliasIndex;
-    param_1->sendEffectCount = uVar27;
-    *(undefined4 *)&param_1->field_0x3c = uVar14;
-    uVar27 = (pSVar15->soundTable).id;
+    fromBank->aliasIndex = pSVar15->aliasIndex;
+    fromBank->sendEffectCount = uVar26;
+    *(undefined4 *)&fromBank->field_0x3c = uVar14;
+    uVar26 = (pSVar15->soundTable).id;
     uVar14 = *(undefined4 *)&(pSVar15->soundTable).field_0x4;
-    param_1->sendEffects = pSVar15->sendEffects;
-    (param_1->soundTable).id = uVar27;
-    *(undefined4 *)&(param_1->soundTable).field_0x4 = uVar14;
-    uVar27 = (pSVar15->soundTable).adsrCount;
+    fromBank->sendEffects = pSVar15->sendEffects;
+    (fromBank->soundTable).id = uVar26;
+    *(undefined4 *)&(fromBank->soundTable).field_0x4 = uVar14;
+    uVar26 = (pSVar15->soundTable).adsrCount;
     uVar14 = *(undefined4 *)&(pSVar15->soundTable).field_0x14;
-    (param_1->soundTable).adsrSettings = (pSVar15->soundTable).adsrSettings;
-    (param_1->soundTable).adsrCount = uVar27;
-    *(undefined4 *)&(param_1->soundTable).field_0x14 = uVar14;
-    uVar27 = (pSVar15->soundTable).ambientDefCount;
+    (fromBank->soundTable).adsrSettings = (pSVar15->soundTable).adsrSettings;
+    (fromBank->soundTable).adsrCount = uVar26;
+    *(undefined4 *)&(fromBank->soundTable).field_0x14 = uVar14;
+    uVar26 = (pSVar15->soundTable).ambientDefCount;
     uVar14 = *(undefined4 *)&(pSVar15->soundTable).field_0x24;
-    (param_1->soundTable).ambientDefs = (pSVar15->soundTable).ambientDefs;
-    (param_1->soundTable).ambientDefCount = uVar27;
-    *(undefined4 *)&(param_1->soundTable).field_0x24 = uVar14;
-    uVar27 = (pSVar15->soundTable).ambientEventCount;
+    (fromBank->soundTable).ambientDefs = (pSVar15->soundTable).ambientDefs;
+    (fromBank->soundTable).ambientDefCount = uVar26;
+    *(undefined4 *)&(fromBank->soundTable).field_0x24 = uVar14;
+    uVar26 = (pSVar15->soundTable).ambientEventCount;
     uVar14 = *(undefined4 *)&(pSVar15->soundTable).field_0x34;
-    (param_1->soundTable).ambientEvents = (pSVar15->soundTable).ambientEvents;
-    (param_1->soundTable).ambientEventCount = uVar27;
-    *(undefined4 *)&(param_1->soundTable).field_0x34 = uVar14;
-    lVar26 = lVar26 + -1;
+    (fromBank->soundTable).ambientEvents = (pSVar15->soundTable).ambientEvents;
+    (fromBank->soundTable).ambientEventCount = uVar26;
+    *(undefined4 *)&(fromBank->soundTable).field_0x34 = uVar14;
+    lVar25 = lVar25 + -1;
     pSVar15 = (SndBank *)&(pSVar15->soundTable).ambientElements;
-    param_1 = (SndBank *)&(param_1->soundTable).ambientElements;
-  } while (lVar26 != 0);
-  pSVar15 = param_2;
+    fromBank = (SndBank *)&(fromBank->soundTable).ambientElements;
+  } while (lVar25 != 0);
+  pSVar15 = toBank;
   puVar17 = local_248;
   do {
     pcVar6 = (char *)puVar17[1];
@@ -1383,14 +1383,14 @@ LAB_1416e733a:
     puVar17 = puVar17 + 0x10;
   } while (lVar19 != 0);
   if (bVar13) {
-    if (799 < uVar23) {
+    if (799 < uVar22) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x367,
                          ASSERT_TYPE_ASSERT,"(unsigned)( bankIndex ) < (unsigned)( ( 32 + 768 ) )",
                          "bankIndex doesn\'t index SND_MAX_BANKS\n\t%i not in [0, %i)");
     }
-    pSVar1 = g_sb.bankStack[(int)uVar23];
-    pSVar2 = (param_2->streamInfo).loadedStreamKey;
+    pSVar1 = g_sb.bankStack[(int)uVar22];
+    pSVar2 = (toBank->streamInfo).loadedStreamKey;
     if (pSVar2 == (StreamKey *)0x0) {
       Com_PrintError(9,
                      "SOUND ERROR: fast file data does not contain a streamKey for sound bank %s\n")
@@ -1447,12 +1447,12 @@ uint __cdecl SND_AliasCount(void)
 
 // 1416ECFA0  SND_IsAliasNameLooping  (snd/snd_bank.cpp:922)
 
-bool __cdecl SND_IsAliasNameLooping(char *param_1)
+bool __cdecl SND_IsAliasNameLooping(char *name)
 
 {
   SndAliasList *pSVar1;
   
-  pSVar1 = SND_FindAlias(param_1);
+  pSVar1 = SND_FindAlias(name);
   if (pSVar1 != (SndAliasList *)0x0) {
     return (bool)((byte)pSVar1->head->flags & 1);
   }
@@ -1467,16 +1467,16 @@ bool __cdecl SND_IsAliasNameLooping(char *param_1)
 /* WARNING: Removing unreachable block (ram,0x0001416e7fb4) */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndAliasList * __cdecl SND_BankAndAliasLookup(uint param_1,bool param_2,SndBank **param_3)
+SndAliasList * __cdecl SND_BankAndAliasLookup(uint key,bool findInactiveBanks,SndBank **outBankInfo)
 
 {
-  SndBank *pSVar1;
-  bool bVar2;
+  SndBank *bank;
+  bool bVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
   SndAliasList *local_res18;
   
-  if (param_3 == (SndBank **)0x0) {
+  if (outBankInfo == (SndBank **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x3ae,
                        ASSERT_TYPE_ASSERT,"(outBankInfo)","%s");
@@ -1488,23 +1488,23 @@ SndAliasList * __cdecl SND_BankAndAliasLookup(uint param_1,bool param_2,SndBank 
   LOCK();
   g_sb.banksInUse = g_sb.banksInUse + 1;
   UNLOCK();
-  uVar4 = 0;
+  uVar3 = 0;
   local_res18 = (SndAliasList *)0x0;
   g_sb.bankUnloadInProgress = 0;
   while( true ) {
-    uVar3 = 799 - uVar4;
-    pSVar1 = g_sb.bankInfos[uVar3].bank;
-    if ((g_sb.bankInfos[uVar3].bankActive != false) ||
-       ((param_2 && (g_sb.bankInfos[uVar3].bankPreloading == false)))) {
-      bVar2 = true;
+    uVar2 = 799 - uVar3;
+    bank = g_sb.bankInfos[uVar2].bank;
+    if ((g_sb.bankInfos[uVar2].bankActive != false) ||
+       ((findInactiveBanks && (g_sb.bankInfos[uVar2].bankPreloading == false)))) {
+      bVar1 = true;
     }
     else {
-      bVar2 = false;
+      bVar1 = false;
     }
-    if (((pSVar1 != (SndBank *)0x0) && (bVar2)) &&
-       (bVar2 = SND_FindInIndex(param_1,pSVar1,&local_res18), bVar2)) break;
-    uVar4 = uVar4 + 1;
-    if (799 < uVar4) {
+    if (((bank != (SndBank *)0x0) && (bVar1)) &&
+       (bVar1 = SND_FindInIndex(key,bank,&local_res18), bVar1)) break;
+    uVar3 = uVar3 + 1;
+    if (799 < uVar3) {
 LAB_1416e8051:
       LOCK();
       g_sb.banksInUse = g_sb.banksInUse + -1;
@@ -1512,7 +1512,7 @@ LAB_1416e8051:
       return local_res18;
     }
   }
-  *param_3 = pSVar1;
+  *outBankInfo = bank;
   goto LAB_1416e8051;
 }
 
@@ -1521,20 +1521,20 @@ LAB_1416e8051:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndAliasList * __cdecl SND_BankAliasLookup(uint param_1)
+SndAliasList * __cdecl SND_BankAliasLookup(uint key)
 
 {
   SndAliasList *pSVar1;
   SndBank *local_res10 [3];
   
-  pSVar1 = SND_BankAndAliasLookup(param_1,false,local_res10);
+  pSVar1 = SND_BankAndAliasLookup(key,false,local_res10);
   return pSVar1;
 }
 
 
 // 1416ECFD0  SND_Missing  (snd/snd_bank.cpp:989)
 
-void __cdecl SND_Missing(char *param_1)
+void __cdecl SND_Missing(char *name)
 
 {
   bool bVar1;
@@ -1553,33 +1553,33 @@ void __cdecl SND_Missing(char *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndAliasList * __cdecl SND_FindAlias(char *param_1)
+SndAliasList * __cdecl SND_FindAlias(char *name)
 
 {
   bool bVar1;
-  uint uVar2;
-  int iVar3;
-  SndAliasList *pSVar4;
+  uint key;
+  int iVar2;
+  SndAliasList *pSVar3;
   SndBank *local_res10 [3];
   
   if (g_sb.bankMagic == 0x12233445) {
-    uVar2 = SND_HashName(param_1);
-    if (((uVar2 == 0) ||
-        (pSVar4 = SND_BankAndAliasLookup(uVar2,false,local_res10), pSVar4 == (SndAliasList *)0x0))
-       || (pSVar4->count == 0)) {
-      pSVar4 = (SndAliasList *)0x0;
+    key = SND_HashName(name);
+    if (((key == 0) ||
+        (pSVar3 = SND_BankAndAliasLookup(key,false,local_res10), pSVar3 == (SndAliasList *)0x0)) ||
+       (pSVar3->count == 0)) {
+      pSVar3 = (SndAliasList *)0x0;
     }
     else {
-      iVar3 = I_strnicmp(param_1,pSVar4->aliasName,0x7fffffff);
-      if (iVar3 != 0) {
+      iVar2 = I_strnicmp(name,pSVar3->aliasName,0x7fffffff);
+      if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x408,
                            ASSERT_TYPE_ASSERT,"(!I_stricmp(name,list->aliasName))",
                            "%s\n\tSound alias hash collision.  Consider renaming %s or %s");
       }
     }
-    if (pSVar4 != (SndAliasList *)0x0) {
-      return pSVar4;
+    if (pSVar3 != (SndAliasList *)0x0) {
+      return pSVar3;
     }
   }
   bVar1 = SND_Active();
@@ -1595,24 +1595,24 @@ SndAliasList * __cdecl SND_FindAlias(char *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndAliasList * __cdecl SND_TryFindAlias(char *param_1)
+SndAliasList * __cdecl SND_TryFindAlias(char *name)
 
 {
-  uint uVar1;
-  int iVar2;
-  SndAliasList *pSVar3;
+  uint key;
+  int iVar1;
+  SndAliasList *pSVar2;
   SndBank *local_res10 [3];
   
   if (g_sb.bankMagic != 0x12233445) {
     return (SndAliasList *)0x0;
   }
-  uVar1 = SND_HashName(param_1);
-  if (((uVar1 != 0) &&
-      (pSVar3 = SND_BankAndAliasLookup(uVar1,false,local_res10), pSVar3 != (SndAliasList *)0x0)) &&
-     (pSVar3->count != 0)) {
-    iVar2 = I_strnicmp(param_1,pSVar3->aliasName,0x7fffffff);
-    if (iVar2 == 0) {
-      return pSVar3;
+  key = SND_HashName(name);
+  if (((key != 0) &&
+      (pSVar2 = SND_BankAndAliasLookup(key,false,local_res10), pSVar2 != (SndAliasList *)0x0)) &&
+     (pSVar2->count != 0)) {
+    iVar1 = I_strnicmp(name,pSVar2->aliasName,0x7fffffff);
+    if (iVar1 == 0) {
+      return pSVar2;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x408,
@@ -1628,40 +1628,40 @@ SndAliasList * __cdecl SND_TryFindAlias(char *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_TryFindAliasForCaching(char *param_1,SndAliasList **param_2,bool *param_3)
+bool __cdecl SND_TryFindAliasForCaching(char *name,SndAliasList **outAlias,bool *outIsAlwaysLoaded)
 
 {
   SndBank *pSVar1;
-  uint uVar2;
-  int iVar3;
-  SndAliasList *pSVar4;
+  uint key;
+  int iVar2;
+  SndAliasList *pSVar3;
   SndBank *local_res10;
   
-  if (param_2 == (SndAliasList **)0x0) {
+  if (outAlias == (SndAliasList **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x413,
                        ASSERT_TYPE_ASSERT,"(outAlias)","%s");
   }
-  if (param_3 == (bool *)0x0) {
+  if (outIsAlwaysLoaded == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x414,
                        ASSERT_TYPE_ASSERT,"(outIsAlwaysLoaded)","%s");
   }
-  if ((g_sb.bankMagic == 0x12233445) && (uVar2 = SND_HashName(param_1), uVar2 != 0)) {
+  if ((g_sb.bankMagic == 0x12233445) && (key = SND_HashName(name), key != 0)) {
     local_res10 = (SndBank *)0x0;
-    pSVar4 = SND_BankAndAliasLookup(uVar2,true,&local_res10);
+    pSVar3 = SND_BankAndAliasLookup(key,true,&local_res10);
     pSVar1 = local_res10;
-    if ((pSVar4 != (SndAliasList *)0x0) && (pSVar4->count != 0)) {
-      if (pSVar4->head == (SndAlias *)0x0) {
+    if ((pSVar3 != (SndAliasList *)0x0) && (pSVar3->count != 0)) {
+      if (pSVar3->head == (SndAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x42a,
                            ASSERT_TYPE_ASSERT,"(list->head != nullptr)","%s");
       }
       if (local_res10 != (SndBank *)0x0) {
-        iVar3 = I_strnicmp(param_1,pSVar4->aliasName,0x7fffffff);
-        if (iVar3 == 0) {
-          *param_2 = pSVar4;
-          *param_3 = (pSVar1->streamInfo).alwaysLoaded;
+        iVar2 = I_strnicmp(name,pSVar3->aliasName,0x7fffffff);
+        if (iVar2 == 0) {
+          *outAlias = pSVar3;
+          *outIsAlwaysLoaded = (pSVar1->streamInfo).alwaysLoaded;
           return true;
         }
                     /* WARNING: Subroutine does not return */
@@ -1683,14 +1683,14 @@ bool __cdecl SND_TryFindAliasForCaching(char *param_1,SndAliasList **param_2,boo
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndAliasList * __cdecl SND_FindAliasFromId(uint param_1)
+SndAliasList * __cdecl SND_FindAliasFromId(uint hash)
 
 {
   SndAliasList *pSVar1;
   SndBank *local_res10 [3];
   
-  if ((g_sb.bankMagic == 0x12233445) && (param_1 != 0)) {
-    pSVar1 = SND_BankAndAliasLookup(param_1,false,local_res10);
+  if ((g_sb.bankMagic == 0x12233445) && (hash != 0)) {
+    pSVar1 = SND_BankAndAliasLookup(hash,false,local_res10);
     return pSVar1;
   }
   return (SndAliasList *)0x0;
@@ -1702,46 +1702,46 @@ SndAliasList * __cdecl SND_FindAliasFromId(uint param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-uint __cdecl SND_FindAliasId(char *param_1)
+uint __cdecl SND_FindAliasId(char *name)
 
 {
   byte bVar1;
   int iVar2;
   SndAliasList *pSVar3;
   byte bVar4;
-  uint uVar5;
-  byte *pbVar6;
+  uint key;
+  byte *pbVar5;
   SndBank *local_res8;
   
-  if ((param_1 == (char *)0x0) || (bVar1 = *param_1, bVar1 == 0)) {
+  if ((name == (char *)0x0) || (bVar1 = *name, bVar1 == 0)) {
     return 0;
   }
-  uVar5 = 0x1505;
-  pbVar6 = (byte *)param_1;
+  key = 0x1505;
+  pbVar5 = (byte *)name;
   do {
-    pbVar6 = pbVar6 + 1;
+    pbVar5 = pbVar5 + 1;
     bVar4 = bVar1 | 0x20;
     if (0x19 < (int)(char)bVar1 - 0x41U) {
       bVar4 = bVar1;
     }
-    uVar5 = uVar5 * 0x1003f + (int)(char)bVar4;
-    bVar1 = *pbVar6;
+    key = key * 0x1003f + (int)(char)bVar4;
+    bVar1 = *pbVar5;
   } while (bVar1 != 0);
-  if (uVar5 == 0) {
-    uVar5 = 1;
+  if (key == 0) {
+    key = 1;
   }
-  if (uVar5 != 0) {
+  if (key != 0) {
     if (g_sb.bankMagic != 0x12233445) {
 LAB_1416ea3d0:
-      SND_LogRegisterString(param_1,uVar5);
-      return uVar5;
+      SND_LogRegisterString(name,key);
+      return key;
     }
-    pSVar3 = SND_BankAndAliasLookup(uVar5,false,&local_res8);
+    pSVar3 = SND_BankAndAliasLookup(key,false,&local_res8);
     if (pSVar3 == (SndAliasList *)0x0) {
       if (g_sb.bankMagic != 0x12233445) goto LAB_1416ea3d0;
     }
     else {
-      iVar2 = I_strnicmp(param_1,pSVar3->aliasName,0x7fffffff);
+      iVar2 = I_strnicmp(name,pSVar3->aliasName,0x7fffffff);
       if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x453,
@@ -1750,7 +1750,7 @@ LAB_1416ea3d0:
       }
     }
   }
-  return uVar5;
+  return key;
 }
 
 
@@ -1759,7 +1759,7 @@ LAB_1416ea3d0:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_FindPrecachedLoopedAliasIndex(char *param_1,ushort *param_2)
+bool __cdecl SND_FindPrecachedLoopedAliasIndex(char *name,ushort *outIndex)
 
 {
   SndAliasList *pSVar1;
@@ -1774,23 +1774,23 @@ bool __cdecl SND_FindPrecachedLoopedAliasIndex(char *param_1,ushort *param_2)
   uint uVar10;
   ulonglong uVar11;
   
-  if (param_2 == (ushort *)0x0) {
+  if (outIndex == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x466,
                        ASSERT_TYPE_ASSERT,"(outIndex)","%s");
   }
   uVar11 = 0;
   uVar7 = uVar11;
-  if ((param_1 != (char *)0x0) && (bVar2 = *param_1, bVar2 != 0)) {
+  if ((name != (char *)0x0) && (bVar2 = *name, bVar2 != 0)) {
     uVar6 = 0x1505;
     do {
-      param_1 = param_1 + 1;
+      name = name + 1;
       bVar4 = bVar2 | 0x20;
       if (0x19 < (int)(char)bVar2 - 0x41U) {
         bVar4 = bVar2;
       }
       uVar6 = uVar6 * 0x1003f + (int)(char)bVar4;
-      bVar2 = *param_1;
+      bVar2 = *name;
     } while (bVar2 != 0);
     if (uVar6 == 0) {
       uVar6 = 1;
@@ -1812,10 +1812,10 @@ bool __cdecl SND_FindPrecachedLoopedAliasIndex(char *param_1,ushort *param_2)
   Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
   if (-1 < (int)uVar8) {
     uVar3 = truncate_cast<unsigned_short,int>(uVar8 + 1);
-    *param_2 = uVar3;
+    *outIndex = uVar3;
   }
   else {
-    *param_2 = 0;
+    *outIndex = 0;
   }
   return -1 < (int)uVar8;
 }
@@ -1826,7 +1826,7 @@ bool __cdecl SND_FindPrecachedLoopedAliasIndex(char *param_1,ushort *param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_DevFindPrecachedAliasIndex(char *param_1,ushort *param_2)
+bool __cdecl SND_DevFindPrecachedAliasIndex(char *name,ushort *outIndex)
 
 {
   SndAliasList *pSVar1;
@@ -1841,23 +1841,23 @@ bool __cdecl SND_DevFindPrecachedAliasIndex(char *param_1,ushort *param_2)
   uint uVar10;
   ulonglong uVar11;
   
-  if (param_2 == (ushort *)0x0) {
+  if (outIndex == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x466,
                        ASSERT_TYPE_ASSERT,"(outIndex)","%s");
   }
   uVar11 = 0;
   uVar7 = uVar11;
-  if ((param_1 != (char *)0x0) && (bVar2 = *param_1, bVar2 != 0)) {
+  if ((name != (char *)0x0) && (bVar2 = *name, bVar2 != 0)) {
     uVar6 = 0x1505;
     do {
-      param_1 = param_1 + 1;
+      name = name + 1;
       bVar4 = bVar2 | 0x20;
       if (0x19 < (int)(char)bVar2 - 0x41U) {
         bVar4 = bVar2;
       }
       uVar6 = uVar6 * 0x1003f + (int)(char)bVar4;
-      bVar2 = *param_1;
+      bVar2 = *name;
     } while (bVar2 != 0);
     if (uVar6 == 0) {
       uVar6 = 1;
@@ -1879,10 +1879,10 @@ bool __cdecl SND_DevFindPrecachedAliasIndex(char *param_1,ushort *param_2)
   Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
   if (-1 < (int)uVar8) {
     uVar3 = truncate_cast<unsigned_short,int>(uVar8 + 1);
-    *param_2 = uVar3;
+    *outIndex = uVar3;
   }
   else {
-    *param_2 = 0;
+    *outIndex = 0;
   }
   return -1 < (int)uVar8;
 }
@@ -1893,7 +1893,7 @@ bool __cdecl SND_DevFindPrecachedAliasIndex(char *param_1,ushort *param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_DevAllocatePrecachedAliasIndex(ushort *param_1,char *param_2,int param_3)
+bool __cdecl SND_DevAllocatePrecachedAliasIndex(ushort *outIndex,char *aliasName,int limit)
 
 {
   byte bVar1;
@@ -1904,42 +1904,42 @@ bool __cdecl SND_DevAllocatePrecachedAliasIndex(ushort *param_1,char *param_2,in
   ushort uVar6;
   ushort uVar7;
   SndAliasList *pSVar8;
-  uint uVar9;
-  byte *pbVar10;
+  uint key;
+  byte *pbVar9;
   SndBank *local_res20;
   
-  if (0x1ff < param_3) {
+  if (0x1ff < limit) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x497,
                        ASSERT_TYPE_ASSERT,"( limit ) <= ( ( 512 - 1 ) )","%s <= %s\n\t%i, %i");
   }
   pSVar8 = (SndAliasList *)0x0;
   uVar7 = 0;
-  if ((ushort)param_3 != 0) {
+  if ((ushort)limit != 0) {
     do {
       uVar6 = uVar7 + 1;
       if (g_sb.precacheLookup[uVar7].aliasList == (SndAliasList *)0x0) {
-        *param_1 = uVar6;
+        *outIndex = uVar6;
         if (g_sb.bankMagic != 0x12233445) goto LAB_1416e9eef;
-        if ((param_2 != (char *)0x0) && (bVar1 = *param_2, bVar1 != 0)) {
-          uVar9 = 0x1505;
-          pbVar10 = (byte *)param_2;
+        if ((aliasName != (char *)0x0) && (bVar1 = *aliasName, bVar1 != 0)) {
+          key = 0x1505;
+          pbVar9 = (byte *)aliasName;
           do {
-            pbVar10 = pbVar10 + 1;
+            pbVar9 = pbVar9 + 1;
             bVar5 = bVar1 | 0x20;
             if (0x19 < (int)(char)bVar1 - 0x41U) {
               bVar5 = bVar1;
             }
-            uVar9 = uVar9 * 0x1003f + (int)(char)bVar5;
-            bVar1 = *pbVar10;
+            key = key * 0x1003f + (int)(char)bVar5;
+            bVar1 = *pbVar9;
           } while (bVar1 != 0);
-          if (uVar9 == 0) {
-            uVar9 = 1;
+          if (key == 0) {
+            key = 1;
           }
-          pSVar4 = SND_BankAndAliasLookup(uVar9,false,&local_res20);
+          pSVar4 = SND_BankAndAliasLookup(key,false,&local_res20);
           if (((pSVar4 != (SndAliasList *)0x0) && (pSVar4->count != 0)) &&
-             (iVar3 = I_strnicmp(param_2,pSVar4->aliasName,0x7fffffff), pSVar8 = pSVar4, iVar3 != 0)
-             ) {
+             (iVar3 = I_strnicmp(aliasName,pSVar4->aliasName,0x7fffffff), pSVar8 = pSVar4,
+             iVar3 != 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x408,
                                ASSERT_TYPE_ASSERT,"(!I_stricmp(name,list->aliasName))",
@@ -1958,7 +1958,7 @@ LAB_1416e9eef:
         return true;
       }
       uVar7 = uVar6;
-    } while (uVar6 < (ushort)param_3);
+    } while (uVar6 < (ushort)limit);
   }
   return false;
 }
@@ -1969,7 +1969,7 @@ LAB_1416e9eef:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_FindPrecachedAliasIndex(char *param_1,ushort *param_2)
+bool __cdecl SND_FindPrecachedAliasIndex(char *name,ushort *outIndex)
 
 {
   SndAliasList *pSVar1;
@@ -1984,23 +1984,23 @@ bool __cdecl SND_FindPrecachedAliasIndex(char *param_1,ushort *param_2)
   uint uVar10;
   ulonglong uVar11;
   
-  if (param_2 == (ushort *)0x0) {
+  if (outIndex == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x4b0,
                        ASSERT_TYPE_ASSERT,"(outIndex)","%s");
   }
   uVar11 = 0;
   uVar7 = uVar11;
-  if ((param_1 != (char *)0x0) && (bVar2 = *param_1, bVar2 != 0)) {
+  if ((name != (char *)0x0) && (bVar2 = *name, bVar2 != 0)) {
     uVar6 = 0x1505;
     do {
-      param_1 = param_1 + 1;
+      name = name + 1;
       bVar4 = bVar2 | 0x20;
       if (0x19 < (int)(char)bVar2 - 0x41U) {
         bVar4 = bVar2;
       }
       uVar6 = uVar6 * 0x1003f + (int)(char)bVar4;
-      bVar2 = *param_1;
+      bVar2 = *name;
     } while (bVar2 != 0);
     if (uVar6 == 0) {
       uVar6 = 1;
@@ -2022,10 +2022,10 @@ bool __cdecl SND_FindPrecachedAliasIndex(char *param_1,ushort *param_2)
   Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
   if (-1 < (int)uVar8) {
     uVar3 = truncate_cast<unsigned_short,int>(uVar8 + 1);
-    *param_2 = uVar3;
+    *outIndex = uVar3;
   }
   else {
-    *param_2 = 0;
+    *outIndex = 0;
   }
   return -1 < (int)uVar8;
 }
@@ -2036,20 +2036,20 @@ bool __cdecl SND_FindPrecachedAliasIndex(char *param_1,ushort *param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_FindPrecachedAliasFromIndex(ushort param_1,char **param_2)
+bool __cdecl SND_FindPrecachedAliasFromIndex(ushort index,char **outName)
 
 {
   SndAliasList *pSVar1;
   
-  if (0x7ffe < (ushort)(param_1 - 1)) {
+  if (0x7ffe < (ushort)(index - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x4d9,
                        ASSERT_TYPE_ASSERT,"(realIndex < ( (1 << 15) - 1 ))","%s");
   }
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
-  pSVar1 = g_sb.precacheLookup[(ushort)(param_1 - 1)].aliasList;
+  pSVar1 = g_sb.precacheLookup[(ushort)(index - 1)].aliasList;
   if (pSVar1 != (SndAliasList *)0x0) {
-    *param_2 = pSVar1->aliasName;
+    *outName = pSVar1->aliasName;
   }
   Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
   return pSVar1 != (SndAliasList *)0x0;
@@ -2078,8 +2078,8 @@ void __cdecl SND_BankDevhost(void)
   int iVar11;
   byte *pbVar12;
   int iVar13;
-  char *pcVar14;
-  longlong lVar15;
+  char *dest;
+  longlong lVar14;
   char acStack_200d8 [4];
   int aiStack_200d4 [17];
   char acStack_20090 [131192];
@@ -2089,9 +2089,9 @@ void __cdecl SND_BankDevhost(void)
   memset(acStack_200d8,0,0x200b0);
   ppSVar10 = g_sb.bankStack;
   piVar9 = aiStack_200d4;
-  pcVar14 = acStack_20090;
+  dest = acStack_20090;
   iVar11 = 0;
-  lVar15 = 800;
+  lVar14 = 800;
   do {
     pSVar1 = *ppSVar10;
     if (pSVar1->bank != (SndBank *)0x0) {
@@ -2131,8 +2131,8 @@ void __cdecl SND_BankDevhost(void)
         }
       }
       *piVar9 = iVar13;
-      Core_strcpy(pcVar14 + -0x40,0x40,pSVar1->bank->zone);
-      Core_strcpy(pcVar14,0x40,(*ppSVar10)->bank->soundLanguage);
+      Core_strcpy(dest + -0x40,0x40,pSVar1->bank->zone);
+      Core_strcpy(dest,0x40,(*ppSVar10)->bank->soundLanguage);
       pSVar1 = *ppSVar10;
       piVar9[0x21] = pSVar1->bank->aliasCount;
       piVar9[0x22] = pSVar1->bank->sendEffectCount;
@@ -2164,11 +2164,11 @@ void __cdecl SND_BankDevhost(void)
       }
       *(bool *)(piVar9 + 0x27) = ((*ppSVar10)->bank->streamInfo).alwaysLoaded == false;
     }
-    pcVar14 = pcVar14 + 0xa4;
+    dest = dest + 0xa4;
     ppSVar10 = ppSVar10 + 1;
     piVar9 = piVar9 + 0x29;
-    lVar15 = lVar15 + -1;
-  } while (lVar15 != 0);
+    lVar14 = lVar14 + -1;
+  } while (lVar14 != 0);
   pSVar5 = g_sb.precacheLookup + 0x1ff;
   do {
     pSVar5 = pSVar5 + 1;
@@ -2188,7 +2188,7 @@ void __cdecl SND_BankDevhost(void)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_BankEnumAliasLists(_func___cdecl_void_SndAliasList_ptr *param_1)
+void __cdecl SND_BankEnumAliasLists(_func___cdecl_void_SndAliasList_ptr *func)
 
 {
   SndBank *pSVar1;
@@ -2203,7 +2203,7 @@ void __cdecl SND_BankEnumAliasLists(_func___cdecl_void_SndAliasList_ptr *param_1
     if (((pSVar1 != (SndBank *)0x0) && (g_sb.bankStack[799 - uVar4]->bankActive != false)) &&
        (uVar3 = 0, pSVar1->aliasCount != 0)) {
       do {
-        (*param_1)(pSVar1->alias + uVar3);
+        (*func)(pSVar1->alias + uVar3);
         uVar2 = (int)uVar3 + 1;
         uVar3 = (ulonglong)uVar2;
       } while (uVar2 < pSVar1->aliasCount);
@@ -2220,7 +2220,7 @@ void __cdecl SND_BankEnumAliasLists(_func___cdecl_void_SndAliasList_ptr *param_1
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndDuck * __cdecl SND_GetDuckById(uint param_1)
+SndDuck * __cdecl SND_GetDuckById(uint id)
 
 {
   SndBank *pSVar1;
@@ -2235,7 +2235,7 @@ SndDuck * __cdecl SND_GetDuckById(uint param_1)
       uVar2 = 0;
       if (pSVar1->duckCount != 0) {
         do {
-          if (pSVar1->ducks[uVar2].id == param_1) {
+          if (pSVar1->ducks[uVar2].id == id) {
             Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
             return pSVar1->ducks + uVar2;
           }
@@ -2255,7 +2255,7 @@ SndDuck * __cdecl SND_GetDuckById(uint param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-SoundTable * __cdecl SND_GetSoundTableById(uint param_1)
+SoundTable * __cdecl SND_GetSoundTableById(uint id)
 
 {
   SndBank *pSVar1;
@@ -2264,15 +2264,15 @@ SoundTable * __cdecl SND_GetSoundTableById(uint param_1)
   SoundTable *pSVar3;
   
   pSVar4 = (SoundTable *)0x0;
-  if (param_1 == 0x9c189b95) {
-    param_1 = 0x7f87451d;
+  if (id == 0x9c189b95) {
+    id = 0x7f87451d;
   }
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
   pSVar3 = pSVar4;
   while( true ) {
     pSVar1 = g_sb.bankStack[799 - (int)pSVar3]->bank;
     if (((pSVar1 != (SndBank *)0x0) && (g_sb.bankStack[799 - (int)pSVar3]->bankActive != false)) &&
-       ((pSVar1->soundTable).id == param_1)) break;
+       ((pSVar1->soundTable).id == id)) break;
     uVar2 = (int)pSVar3 + 1;
     pSVar3 = (SoundTable *)(ulonglong)uVar2;
     if (799 < uVar2) {
@@ -2291,7 +2291,7 @@ LAB_1416ecedd:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndMusicState * __cdecl SND_GetMusicState(uint param_1)
+SndMusicState * __cdecl SND_GetMusicState(uint id)
 
 {
   SndBank *pSVar1;
@@ -2301,7 +2301,7 @@ SndMusicState * __cdecl SND_GetMusicState(uint param_1)
   ulonglong uVar5;
   uint uVar6;
   
-  if (param_1 == 0) {
+  if (id == 0) {
     return (SndMusicState *)0x0;
   }
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
@@ -2316,7 +2316,7 @@ SndMusicState * __cdecl SND_GetMusicState(uint param_1)
           uVar4 = pSVar1->musicSets[uVar5].stateCount;
           if (uVar4 != 0) {
             do {
-              if (pSVar1->musicSets[uVar5].states[uVar3].id == param_1) {
+              if (pSVar1->musicSets[uVar5].states[uVar3].id == id) {
                 Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
                 return pSVar1->musicSets[uVar5].states + uVar3;
               }
@@ -2341,7 +2341,7 @@ SndMusicState * __cdecl SND_GetMusicState(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl SND_GetAllMusicStates(uint *param_1,int param_2)
+int __cdecl SND_GetAllMusicStates(uint *states,int maxStates)
 
 {
   SndBank *pSVar1;
@@ -2367,9 +2367,9 @@ int __cdecl SND_GetAllMusicStates(uint *param_1,int param_2)
         if (pSVar6[uVar4].stateCount != 0) {
           do {
             iVar5 = iVar5 + 1;
-            param_1[lVar7] = pSVar6[uVar4].states[uVar3].id;
+            states[lVar7] = pSVar6[uVar4].states[uVar3].id;
             lVar7 = lVar7 + 1;
-            if (lVar7 == param_2) goto LAB_1416ec421;
+            if (lVar7 == maxStates) goto LAB_1416ec421;
             pSVar6 = pSVar1->musicSets;
             uVar2 = (int)uVar3 + 1;
             uVar3 = (ulonglong)uVar2;
@@ -2392,7 +2392,7 @@ LAB_1416ec421:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-WeaponReflectionDef * __cdecl SND_FindWeapReflDefWithClass(uint param_1,uint param_2)
+WeaponReflectionDef * __cdecl SND_FindWeapReflDefWithClass(uint id,uint weaponClass)
 
 {
   uint uVar1;
@@ -2417,7 +2417,7 @@ LAB_1416ebf27:
         do {
           pWVar5 = pSVar2->weapReflections + uVar4;
           uVar3 = (uint)uVar4;
-          if (pWVar5->id == param_1) goto joined_r0x0001416ebf81;
+          if (pWVar5->id == id) goto joined_r0x0001416ebf81;
           uVar4 = (ulonglong)(uVar3 + 1);
         } while (uVar3 + 1 < uVar1);
       }
@@ -2427,8 +2427,8 @@ LAB_1416ebf27:
   goto LAB_1416ebfb4;
 joined_r0x0001416ebf81:
   while (((pWVar7 = pWVar5, uVar3 < uVar1 &&
-          (pWVar6 = pSVar2->weapReflections + uVar4, pWVar6->id == param_1)) &&
-         (pWVar7 = pWVar6, pWVar6->weaponClassId != param_2))) {
+          (pWVar6 = pSVar2->weapReflections + uVar4, pWVar6->id == id)) &&
+         (pWVar7 = pWVar6, pWVar6->weaponClassId != weaponClass))) {
     uVar3 = (int)uVar4 + 1;
     uVar4 = (ulonglong)uVar3;
   }
@@ -2448,14 +2448,14 @@ LAB_1416ebfb4:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowAlias(uint param_1)
+void * __cdecl SND_FindRowAlias(uint id)
 
 {
   SndAliasList *pSVar1;
   SndBank *local_res10 [3];
   
-  if ((g_sb.bankMagic == 0x12233445) && (param_1 != 0)) {
-    pSVar1 = SND_BankAndAliasLookup(param_1,false,local_res10);
+  if ((g_sb.bankMagic == 0x12233445) && (id != 0)) {
+    pSVar1 = SND_BankAndAliasLookup(id,false,local_res10);
     return pSVar1;
   }
   return (void *)0x0;
@@ -2467,7 +2467,7 @@ void * __cdecl SND_FindRowAlias(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowVfCurve(uint param_1)
+void * __cdecl SND_FindRowVfCurve(uint id)
 
 {
   SndBank *pSVar1;
@@ -2488,7 +2488,7 @@ void * __cdecl SND_FindRowVfCurve(uint param_1)
       if (pSVar1->vfCurveCount != 0) {
         do {
           pSVar4 = pSVar1->vfCurves + uVar2;
-          if (pSVar1->vfCurves[uVar2].id == param_1) break;
+          if (pSVar1->vfCurves[uVar2].id == id) break;
           uVar2 = uVar2 + 1;
           pSVar4 = pSVar3;
         } while (uVar2 < pSVar1->vfCurveCount);
@@ -2507,7 +2507,7 @@ void * __cdecl SND_FindRowVfCurve(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowLpfCurve(uint param_1)
+void * __cdecl SND_FindRowLpfCurve(uint id)
 
 {
   SndBank *pSVar1;
@@ -2528,7 +2528,7 @@ void * __cdecl SND_FindRowLpfCurve(uint param_1)
       if (pSVar1->lpfCurveCount != 0) {
         do {
           pSVar4 = pSVar1->lpfCurves + uVar2;
-          if (pSVar1->lpfCurves[uVar2].id == param_1) break;
+          if (pSVar1->lpfCurves[uVar2].id == id) break;
           uVar2 = uVar2 + 1;
           pSVar4 = pSVar3;
         } while (uVar2 < pSVar1->lpfCurveCount);
@@ -2547,7 +2547,7 @@ void * __cdecl SND_FindRowLpfCurve(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowHpfCurve(uint param_1)
+void * __cdecl SND_FindRowHpfCurve(uint id)
 
 {
   SndBank *pSVar1;
@@ -2568,7 +2568,7 @@ void * __cdecl SND_FindRowHpfCurve(uint param_1)
       if (pSVar1->hpfCurveCount != 0) {
         do {
           pSVar4 = pSVar1->hpfCurves + uVar2;
-          if (pSVar1->hpfCurves[uVar2].id == param_1) break;
+          if (pSVar1->hpfCurves[uVar2].id == id) break;
           uVar2 = uVar2 + 1;
           pSVar4 = pSVar3;
         } while (uVar2 < pSVar1->hpfCurveCount);
@@ -2587,7 +2587,7 @@ void * __cdecl SND_FindRowHpfCurve(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowRvbCurve(uint param_1)
+void * __cdecl SND_FindRowRvbCurve(uint id)
 
 {
   SndBank *pSVar1;
@@ -2608,7 +2608,7 @@ void * __cdecl SND_FindRowRvbCurve(uint param_1)
       if (pSVar1->rvbCurveCount != 0) {
         do {
           pSVar4 = pSVar1->rvbCurves + uVar2;
-          if (pSVar1->rvbCurves[uVar2].id == param_1) break;
+          if (pSVar1->rvbCurves[uVar2].id == id) break;
           uVar2 = uVar2 + 1;
           pSVar4 = pSVar3;
         } while (uVar2 < pSVar1->rvbCurveCount);
@@ -2627,7 +2627,7 @@ void * __cdecl SND_FindRowRvbCurve(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowRadverb(uint param_1)
+void * __cdecl SND_FindRowRadverb(uint id)
 
 {
   SndBank *pSVar1;
@@ -2648,7 +2648,7 @@ void * __cdecl SND_FindRowRadverb(uint param_1)
       if (pSVar1->sendEffectCount != 0) {
         do {
           pSVar4 = pSVar1->sendEffects + uVar2;
-          if (pSVar1->sendEffects[uVar2].id == param_1) break;
+          if (pSVar1->sendEffects[uVar2].id == id) break;
           uVar2 = uVar2 + 1;
           pSVar4 = pSVar3;
         } while (uVar2 < pSVar1->sendEffectCount);
@@ -2667,7 +2667,7 @@ void * __cdecl SND_FindRowRadverb(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndSendEffectParams * __cdecl SND_GetRadverb(uint param_1)
+SndSendEffectParams * __cdecl SND_GetRadverb(uint id)
 
 {
   SndBank *pSVar1;
@@ -2688,7 +2688,7 @@ SndSendEffectParams * __cdecl SND_GetRadverb(uint param_1)
       if (pSVar1->sendEffectCount != 0) {
         do {
           pSVar4 = pSVar1->sendEffects + uVar2;
-          if (pSVar1->sendEffects[uVar2].id == param_1) break;
+          if (pSVar1->sendEffects[uVar2].id == id) break;
           uVar2 = uVar2 + 1;
           pSVar4 = pSVar3;
         } while (uVar2 < pSVar1->sendEffectCount);
@@ -2707,7 +2707,7 @@ SndSendEffectParams * __cdecl SND_GetRadverb(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowSpeakerMap(uint param_1)
+void * __cdecl SND_FindRowSpeakerMap(uint id)
 
 {
   SndBank *pSVar1;
@@ -2728,7 +2728,7 @@ void * __cdecl SND_FindRowSpeakerMap(uint param_1)
       if (pSVar1->speakerMapCount != 0) {
         do {
           pSVar4 = pSVar1->speakerMaps + uVar2;
-          if (pSVar1->speakerMaps[uVar2].id == param_1) break;
+          if (pSVar1->speakerMaps[uVar2].id == id) break;
           uVar2 = uVar2 + 1;
           pSVar4 = pSVar3;
         } while (uVar2 < pSVar1->speakerMapCount);
@@ -2747,7 +2747,7 @@ void * __cdecl SND_FindRowSpeakerMap(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowDopplerPreset(uint param_1)
+void * __cdecl SND_FindRowDopplerPreset(uint id)
 
 {
   SndBank *pSVar1;
@@ -2768,7 +2768,7 @@ void * __cdecl SND_FindRowDopplerPreset(uint param_1)
       if (pSVar1->dopplerPresetCount != 0) {
         do {
           pDVar4 = pSVar1->dopplerPresets + uVar2;
-          if (pSVar1->dopplerPresets[uVar2].id == param_1) break;
+          if (pSVar1->dopplerPresets[uVar2].id == id) break;
           uVar2 = uVar2 + 1;
           pDVar4 = pDVar3;
         } while (uVar2 < pSVar1->dopplerPresetCount);
@@ -2791,7 +2791,7 @@ void * __cdecl SND_FindRowDopplerPreset(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowEntChannel(uint param_1)
+void * __cdecl SND_FindRowEntChannel(uint id)
 
 {
   uint uVar1;
@@ -2803,7 +2803,7 @@ void * __cdecl SND_FindRowEntChannel(uint param_1)
     if ((g_snd.globals)->entchannelCount != 0) {
       puVar3 = &(g_snd.globals)->entchannelInfo->id;
       do {
-        if (*puVar3 == param_1) {
+        if (*puVar3 == id) {
           return (g_snd.globals)->entchannelInfo + uVar2;
         }
         uVar1 = (int)uVar2 + 1;
@@ -2821,7 +2821,7 @@ void * __cdecl SND_FindRowEntChannel(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowOcclusionShape(uint param_1)
+void * __cdecl SND_FindRowOcclusionShape(uint id)
 
 {
   SndBank *pSVar1;
@@ -2842,7 +2842,7 @@ void * __cdecl SND_FindRowOcclusionShape(uint param_1)
       if (pSVar1->occlusionShapeCount != 0) {
         do {
           pOVar4 = pSVar1->occlusionShapes + uVar2;
-          if (pSVar1->occlusionShapes[uVar2].id == param_1) break;
+          if (pSVar1->occlusionShapes[uVar2].id == id) break;
           uVar2 = uVar2 + 1;
           pOVar4 = pOVar3;
         } while (uVar2 < pSVar1->occlusionShapeCount);
@@ -2861,7 +2861,7 @@ void * __cdecl SND_FindRowOcclusionShape(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowFocusCone(uint param_1)
+void * __cdecl SND_FindRowFocusCone(uint id)
 
 {
   SndBank *pSVar1;
@@ -2870,7 +2870,7 @@ void * __cdecl SND_FindRowFocusCone(uint param_1)
   FocusCone *pFVar4;
   uint uVar5;
   
-  if (param_1 == 0) {
+  if (id == 0) {
     return (void *)0x0;
   }
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
@@ -2885,7 +2885,7 @@ void * __cdecl SND_FindRowFocusCone(uint param_1)
       if (pSVar1->focusConeCount != 0) {
         do {
           pFVar4 = pSVar1->focusCones + uVar2;
-          if (pSVar1->focusCones[uVar2].id == param_1) break;
+          if (pSVar1->focusCones[uVar2].id == id) break;
           uVar2 = uVar2 + 1;
           pFVar4 = pFVar3;
         } while (uVar2 < pSVar1->focusConeCount);
@@ -2904,7 +2904,7 @@ void * __cdecl SND_FindRowFocusCone(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindSoundTableADSR(uint param_1)
+void * __cdecl SND_FindSoundTableADSR(uint id)
 
 {
   uint uVar1;
@@ -2927,7 +2927,7 @@ void * __cdecl SND_FindSoundTableADSR(uint param_1)
       if (uVar1 != 0) {
         pAVar3 = (pSVar2->soundTable).adsrSettings;
         do {
-          if (pAVar3[uVar5].id == param_1) {
+          if (pAVar3[uVar5].id == id) {
             pAVar6 = pAVar3 + uVar5;
             break;
           }
@@ -2948,7 +2948,7 @@ void * __cdecl SND_FindSoundTableADSR(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindSoundTableAmbientDef(uint param_1)
+void * __cdecl SND_FindSoundTableAmbientDef(uint id)
 
 {
   uint uVar1;
@@ -2971,7 +2971,7 @@ void * __cdecl SND_FindSoundTableAmbientDef(uint param_1)
       if (uVar1 != 0) {
         pAVar3 = (pSVar2->soundTable).ambientDefs;
         do {
-          if (pAVar3[uVar5].id == param_1) {
+          if (pAVar3[uVar5].id == id) {
             pAVar6 = pAVar3 + uVar5;
             break;
           }
@@ -2992,7 +2992,7 @@ void * __cdecl SND_FindSoundTableAmbientDef(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindSoundTableAmbientElement(uint param_1)
+void * __cdecl SND_FindSoundTableAmbientElement(uint id)
 
 {
   uint uVar1;
@@ -3018,7 +3018,7 @@ void * __cdecl SND_FindSoundTableAmbientElement(uint param_1)
         pAVar3 = (pSVar2->soundTable).ambientElements;
         do {
           pAVar7 = pAVar3 + uVar5;
-          if (pAVar3[uVar5].id == param_1) break;
+          if (pAVar3[uVar5].id == id) break;
           uVar4 = (int)uVar5 + 1;
           uVar5 = (ulonglong)uVar4;
           pAVar7 = pAVar6;
@@ -3038,7 +3038,7 @@ void * __cdecl SND_FindSoundTableAmbientElement(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindSoundTableAmbientEvent(uint param_1)
+void * __cdecl SND_FindSoundTableAmbientEvent(uint id)
 
 {
   uint uVar1;
@@ -3064,7 +3064,7 @@ void * __cdecl SND_FindSoundTableAmbientEvent(uint param_1)
         pAVar3 = (pSVar2->soundTable).ambientEvents;
         do {
           pAVar7 = pAVar3 + uVar5;
-          if (pAVar3[uVar5].id == param_1) break;
+          if (pAVar3[uVar5].id == id) break;
           uVar4 = (int)uVar5 + 1;
           uVar5 = (ulonglong)uVar4;
           pAVar7 = pAVar6;
@@ -3084,7 +3084,7 @@ void * __cdecl SND_FindSoundTableAmbientEvent(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindSoundTableFilter(uint param_1)
+void * __cdecl SND_FindSoundTableFilter(uint id)
 
 {
   uint uVar1;
@@ -3110,7 +3110,7 @@ void * __cdecl SND_FindSoundTableFilter(uint param_1)
         pFVar3 = (pSVar2->soundTable).filters;
         do {
           pFVar7 = pFVar3 + uVar5;
-          if (pFVar3[uVar5].id == param_1) break;
+          if (pFVar3[uVar5].id == id) break;
           uVar4 = (int)uVar5 + 1;
           uVar5 = (ulonglong)uVar4;
           pFVar7 = pFVar6;
@@ -3130,7 +3130,7 @@ void * __cdecl SND_FindSoundTableFilter(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindSoundTableMix(uint param_1)
+void * __cdecl SND_FindSoundTableMix(uint id)
 
 {
   uint uVar1;
@@ -3153,7 +3153,7 @@ void * __cdecl SND_FindSoundTableMix(uint param_1)
       if (uVar1 != 0) {
         do {
           pMVar5 = (pSVar2->soundTable).mixes + uVar3;
-          if (pMVar5->id == param_1) break;
+          if (pMVar5->id == id) break;
           uVar3 = uVar3 + 1;
           pMVar5 = pMVar4;
         } while (uVar3 < uVar1);
@@ -3172,7 +3172,7 @@ void * __cdecl SND_FindSoundTableMix(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindSoundTableNPCADSRZone(uint param_1)
+void * __cdecl SND_FindSoundTableNPCADSRZone(uint id)
 
 {
   uint uVar1;
@@ -3194,7 +3194,7 @@ void * __cdecl SND_FindSoundTableNPCADSRZone(uint param_1)
       if (uVar1 != 0) {
         pAVar3 = (pSVar2->soundTable).npcADSRZones;
         do {
-          if (pAVar3[uVar4].id == param_1) {
+          if (pAVar3[uVar4].id == id) {
             pAVar5 = pAVar3 + uVar4;
             break;
           }
@@ -3214,7 +3214,7 @@ void * __cdecl SND_FindSoundTableNPCADSRZone(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindSoundTablePLRADSRZone(uint param_1)
+void * __cdecl SND_FindSoundTablePLRADSRZone(uint id)
 
 {
   uint uVar1;
@@ -3236,7 +3236,7 @@ void * __cdecl SND_FindSoundTablePLRADSRZone(uint param_1)
       if (uVar1 != 0) {
         pAVar3 = (pSVar2->soundTable).playerADSRZones;
         do {
-          if (pAVar3[uVar4].id == param_1) {
+          if (pAVar3[uVar4].id == id) {
             pAVar5 = pAVar3 + uVar4;
             break;
           }
@@ -3256,7 +3256,7 @@ void * __cdecl SND_FindSoundTablePLRADSRZone(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindSoundTableReverb(uint param_1)
+void * __cdecl SND_FindSoundTableReverb(uint id)
 
 {
   uint uVar1;
@@ -3279,7 +3279,7 @@ void * __cdecl SND_FindSoundTableReverb(uint param_1)
       if (uVar1 != 0) {
         do {
           pRVar5 = (pSVar2->soundTable).reverbs + uVar3;
-          if (pRVar5->id == param_1) break;
+          if (pRVar5->id == id) break;
           uVar3 = uVar3 + 1;
           pRVar5 = pRVar4;
         } while (uVar3 < uVar1);
@@ -3298,7 +3298,7 @@ void * __cdecl SND_FindSoundTableReverb(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindSoundTableOcclusion(uint param_1)
+void * __cdecl SND_FindSoundTableOcclusion(uint id)
 
 {
   uint uVar1;
@@ -3324,7 +3324,7 @@ void * __cdecl SND_FindSoundTableOcclusion(uint param_1)
         pOVar3 = (pSVar2->soundTable).occlusionFilters;
         do {
           pOVar7 = pOVar3 + uVar5;
-          if (pOVar3[uVar5].id == param_1) break;
+          if (pOVar3[uVar5].id == id) break;
           uVar4 = (int)uVar5 + 1;
           uVar5 = (ulonglong)uVar4;
           pOVar7 = pOVar6;
@@ -3344,7 +3344,7 @@ void * __cdecl SND_FindSoundTableOcclusion(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindSoundTableTimescale(uint param_1)
+void * __cdecl SND_FindSoundTableTimescale(uint id)
 
 {
   uint uVar1;
@@ -3367,7 +3367,7 @@ void * __cdecl SND_FindSoundTableTimescale(uint param_1)
       if (uVar1 != 0) {
         do {
           pTVar5 = (pSVar2->soundTable).timeScaleSettings + uVar3;
-          if (pTVar5->id == param_1) break;
+          if (pTVar5->id == id) break;
           uVar3 = uVar3 + 1;
           pTVar5 = pTVar4;
         } while (uVar3 < uVar1);
@@ -3386,7 +3386,7 @@ void * __cdecl SND_FindSoundTableTimescale(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindSoundTableZone(uint param_1)
+void * __cdecl SND_FindSoundTableZone(uint id)
 
 {
   uint uVar1;
@@ -3409,7 +3409,7 @@ void * __cdecl SND_FindSoundTableZone(uint param_1)
       if (uVar1 != 0) {
         do {
           pZVar5 = (pSVar2->soundTable).zones + uVar3;
-          if (pZVar5->id == param_1) break;
+          if (pZVar5->id == id) break;
           uVar3 = uVar3 + 1;
           pZVar5 = pZVar4;
         } while (uVar3 < uVar1);
@@ -3425,29 +3425,29 @@ void * __cdecl SND_FindSoundTableZone(uint param_1)
 
 // 1416EC5C0  SND_GetDuckByName  (snd/snd_bank.cpp:2255)
 
-SndDuck * __cdecl SND_GetDuckByName(char *param_1)
+SndDuck * __cdecl SND_GetDuckByName(char *name)
 
 {
   byte bVar1;
   SndDuck *pSVar2;
   byte bVar3;
-  uint uVar4;
+  uint id;
   
-  if ((param_1 != (char *)0x0) && (bVar1 = *param_1, bVar1 != 0)) {
-    uVar4 = 0x1505;
+  if ((name != (char *)0x0) && (bVar1 = *name, bVar1 != 0)) {
+    id = 0x1505;
     do {
-      param_1 = param_1 + 1;
+      name = name + 1;
       bVar3 = bVar1 | 0x20;
       if (0x19 < (int)(char)bVar1 - 0x41U) {
         bVar3 = bVar1;
       }
-      uVar4 = uVar4 * 0x1003f + (int)(char)bVar3;
-      bVar1 = *param_1;
+      id = id * 0x1003f + (int)(char)bVar3;
+      bVar1 = *name;
     } while (bVar1 != 0);
-    if (uVar4 == 0) {
-      uVar4 = 1;
+    if (id == 0) {
+      id = 1;
     }
-    pSVar2 = SND_GetDuckById(uVar4);
+    pSVar2 = SND_GetDuckById(id);
     return pSVar2;
   }
   pSVar2 = SND_GetDuckById(0);
@@ -3460,7 +3460,7 @@ SndDuck * __cdecl SND_GetDuckByName(char *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindDuck(uint param_1)
+void * __cdecl SND_FindDuck(uint id)
 
 {
   SndBank *pSVar1;
@@ -3475,7 +3475,7 @@ void * __cdecl SND_FindDuck(uint param_1)
       uVar2 = 0;
       if (pSVar1->duckCount != 0) {
         do {
-          if (pSVar1->ducks[uVar2].id == param_1) {
+          if (pSVar1->ducks[uVar2].id == id) {
             Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
             return pSVar1->ducks + uVar2;
           }
@@ -3495,7 +3495,7 @@ void * __cdecl SND_FindDuck(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindMusicState(uint param_1)
+void * __cdecl SND_FindMusicState(uint id)
 
 {
   SndBank *pSVar1;
@@ -3505,7 +3505,7 @@ void * __cdecl SND_FindMusicState(uint param_1)
   ulonglong uVar5;
   uint uVar6;
   
-  if (param_1 == 0) {
+  if (id == 0) {
     return (void *)0x0;
   }
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
@@ -3520,7 +3520,7 @@ void * __cdecl SND_FindMusicState(uint param_1)
           uVar4 = pSVar1->musicSets[uVar5].stateCount;
           if (uVar4 != 0) {
             do {
-              if (pSVar1->musicSets[uVar5].states[uVar3].id == param_1) {
+              if (pSVar1->musicSets[uVar5].states[uVar3].id == id) {
                 Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
                 return pSVar1->musicSets[uVar5].states + uVar3;
               }
@@ -3545,7 +3545,7 @@ void * __cdecl SND_FindMusicState(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowFutz(uint param_1)
+void * __cdecl SND_FindRowFutz(uint id)
 
 {
   SndBank *pSVar1;
@@ -3566,7 +3566,7 @@ void * __cdecl SND_FindRowFutz(uint param_1)
       if (pSVar1->futzCount != 0) {
         do {
           pSVar4 = pSVar1->futzs + uVar2;
-          if (pSVar1->futzs[uVar2].id == param_1) break;
+          if (pSVar1->futzs[uVar2].id == id) break;
           uVar2 = uVar2 + 1;
           pSVar4 = pSVar3;
         } while (uVar2 < pSVar1->futzCount);
@@ -3587,22 +3587,22 @@ void * __cdecl SND_FindRowFutz(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndFutz * __cdecl SND_GetFutz(uint param_1)
+SndFutz * __cdecl SND_GetFutz(uint id)
 
 {
-  uint uVar1;
-  SndFutz *pSVar2;
+  uint id_00;
+  SndFutz *pSVar1;
   
-  pSVar2 = SND_FindRowFutz(param_1);
-  uVar1 = g_snd.defaultHash;
-  while ((pSVar2 == (SndFutz *)0x0 && (uVar1 != param_1))) {
-    g_snd.defaultHash = uVar1;
-    pSVar2 = SND_FindRowFutz(uVar1);
-    param_1 = uVar1;
-    uVar1 = g_snd.defaultHash;
+  pSVar1 = SND_FindRowFutz(id);
+  id_00 = g_snd.defaultHash;
+  while ((pSVar1 == (SndFutz *)0x0 && (id_00 != id))) {
+    g_snd.defaultHash = id_00;
+    pSVar1 = SND_FindRowFutz(id_00);
+    id = id_00;
+    id_00 = g_snd.defaultHash;
   }
-  g_snd.defaultHash = uVar1;
-  return pSVar2;
+  g_snd.defaultHash = id_00;
+  return pSVar1;
 }
 
 
@@ -3685,20 +3685,20 @@ SndMaster * __cdecl SND_GetMasterCurrent(void)
 {
   byte bVar1;
   byte bVar2;
-  char *pcVar3;
+  char *name;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  uint uVar6;
-  SndMaster *pSVar7;
+  uint uVar5;
+  SndMaster *pSVar6;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
   undefined1 auStackY_98 [32];
   byte local_58 [64];
   ulonglong local_18;
   
-  pdVar5 = DCONST_DVARSTR_snd_master_override;
+  pdVar4 = DCONST_DVARSTR_snd_master_override;
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
   if (DCONST_DVARSTR_snd_master_override == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3706,18 +3706,18 @@ SndMaster * __cdecl SND_GetMasterCurrent(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARSTR_snd_master_override);
-  pdVar4 = DVARINT_profileMenuOption_presetMix;
-  pcVar3 = (pdVar5->current).string;
-  if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) {
+  pdVar3 = DVARINT_profileMenuOption_presetMix;
+  name = (pdVar4->current).string;
+  if ((name == (char *)0x0) || (*name == '\0')) {
     if (DVARINT_profileMenuOption_presetMix == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_profileMenuOption_presetMix);
-    uVar6 = (pdVar4->current).unsignedInt;
-    lVar10 = 0;
-    if (((int)uVar6 < 0) || (10 < uVar6)) {
+    uVar5 = (pdVar3->current).unsignedInt;
+    lVar9 = 0;
+    if (((int)uVar5 < 0) || (10 < uVar5)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x911,
                          ASSERT_TYPE_ASSERT,
@@ -3726,35 +3726,35 @@ SndMaster * __cdecl SND_GetMasterCurrent(void)
                         );
     }
     R_Cinematic_GetNextFilename((char *)local_58,0x40);
-    lVar11 = 0x7fffffff;
+    lVar10 = 0x7fffffff;
     do {
-      bVar1 = local_58[lVar10];
-      uVar9 = (uint)bVar1;
-      bVar2 = "startup"[lVar10];
-      lVar10 = lVar10 + 1;
-      if (lVar11 == 0) break;
+      bVar1 = local_58[lVar9];
+      uVar8 = (uint)bVar1;
+      bVar2 = "startup"[lVar9];
+      lVar9 = lVar9 + 1;
+      if (lVar10 == 0) break;
       if ((uint)bVar1 != (uint)bVar2) {
-        uVar9 = bVar1 + 0x20;
+        uVar8 = bVar1 + 0x20;
         if (0x19 < bVar1 - 0x41) {
-          uVar9 = (uint)bVar1;
+          uVar8 = (uint)bVar1;
         }
-        uVar8 = bVar2 + 0x20;
+        uVar7 = bVar2 + 0x20;
         if (0x19 < bVar2 - 0x41) {
-          uVar8 = (uint)bVar2;
+          uVar7 = (uint)bVar2;
         }
-        if (uVar9 != uVar8) goto LAB_1416ecb33;
+        if (uVar8 != uVar7) goto LAB_1416ecb33;
       }
-      lVar11 = lVar11 + -1;
-    } while (uVar9 != 0);
-    uVar6 = 1;
+      lVar10 = lVar10 + -1;
+    } while (uVar8 != 0);
+    uVar5 = 1;
 LAB_1416ecb33:
-    uVar6 = g_masterPresetIds[(int)uVar6];
+    uVar5 = g_masterPresetIds[(int)uVar5];
   }
   else {
-    uVar6 = SND_HashName(pcVar3);
+    uVar5 = SND_HashName(name);
   }
-  pSVar7 = SND_GetMaster(uVar6);
-  return pSVar7;
+  pSVar6 = SND_GetMaster(uVar5);
+  return pSVar6;
 }
 
 
@@ -3765,12 +3765,12 @@ LAB_1416ecb33:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SpeakerMap * __cdecl SND_GetSpeakerMapById(uint param_1)
+SpeakerMap * __cdecl SND_GetSpeakerMapById(uint id)
 
 {
   SpeakerMap *pSVar1;
   
-  pSVar1 = SND_FindRowSpeakerMap(param_1);
+  pSVar1 = SND_FindRowSpeakerMap(id);
   if (pSVar1 == (SpeakerMap *)0x0) {
     pSVar1 = SND_FindRowSpeakerMap(g_snd.defaultHash);
     return pSVar1;
@@ -3786,12 +3786,12 @@ SpeakerMap * __cdecl SND_GetSpeakerMapById(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndCurve * __cdecl SND_GetVfCurveById(uint param_1)
+SndCurve * __cdecl SND_GetVfCurveById(uint id)
 
 {
   SndCurve *pSVar1;
   
-  pSVar1 = SND_FindRowVfCurve(param_1);
+  pSVar1 = SND_FindRowVfCurve(id);
   if (pSVar1 == (SndCurve *)0x0) {
     pSVar1 = SND_FindRowVfCurve(g_snd.defaultHash);
     return pSVar1;
@@ -3807,12 +3807,12 @@ SndCurve * __cdecl SND_GetVfCurveById(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndCurve * __cdecl SND_GetLpfCurveById(uint param_1)
+SndCurve * __cdecl SND_GetLpfCurveById(uint id)
 
 {
   SndCurve *pSVar1;
   
-  pSVar1 = SND_FindRowLpfCurve(param_1);
+  pSVar1 = SND_FindRowLpfCurve(id);
   if (pSVar1 == (SndCurve *)0x0) {
     pSVar1 = SND_FindRowLpfCurve(g_snd.defaultHash);
     return pSVar1;
@@ -3828,12 +3828,12 @@ SndCurve * __cdecl SND_GetLpfCurveById(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndCurve * __cdecl SND_GetHpfCurveById(uint param_1)
+SndCurve * __cdecl SND_GetHpfCurveById(uint id)
 
 {
   SndCurve *pSVar1;
   
-  pSVar1 = SND_FindRowHpfCurve(param_1);
+  pSVar1 = SND_FindRowHpfCurve(id);
   if (pSVar1 == (SndCurve *)0x0) {
     pSVar1 = SND_FindRowHpfCurve(g_snd.defaultHash);
     return pSVar1;
@@ -3849,12 +3849,12 @@ SndCurve * __cdecl SND_GetHpfCurveById(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndCurve * __cdecl SND_GetRvbCurveById(uint param_1)
+SndCurve * __cdecl SND_GetRvbCurveById(uint id)
 
 {
   SndCurve *pSVar1;
   
-  pSVar1 = SND_FindRowRvbCurve(param_1);
+  pSVar1 = SND_FindRowRvbCurve(id);
   if (pSVar1 == (SndCurve *)0x0) {
     pSVar1 = SND_FindRowRvbCurve(g_snd.defaultHash);
     return pSVar1;
@@ -3870,12 +3870,12 @@ SndCurve * __cdecl SND_GetRvbCurveById(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-DopplerPreset * __cdecl SND_GetDopplerPresetById(uint param_1)
+DopplerPreset * __cdecl SND_GetDopplerPresetById(uint id)
 
 {
   DopplerPreset *pDVar1;
   
-  pDVar1 = SND_FindRowDopplerPreset(param_1);
+  pDVar1 = SND_FindRowDopplerPreset(id);
   if (pDVar1 == (DopplerPreset *)0x0) {
     pDVar1 = SND_FindRowDopplerPreset(g_snd.defaultHash);
     return pDVar1;
@@ -3891,12 +3891,12 @@ DopplerPreset * __cdecl SND_GetDopplerPresetById(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-OcclusionShape * __cdecl SND_GetOcclusionShapeById(uint param_1)
+OcclusionShape * __cdecl SND_GetOcclusionShapeById(uint id)
 
 {
   OcclusionShape *pOVar1;
   
-  pOVar1 = SND_FindRowOcclusionShape(param_1);
+  pOVar1 = SND_FindRowOcclusionShape(id);
   if (pOVar1 == (OcclusionShape *)0x0) {
     pOVar1 = SND_FindRowOcclusionShape(g_snd.defaultHash);
     return pOVar1;
@@ -3910,7 +3910,7 @@ OcclusionShape * __cdecl SND_GetOcclusionShapeById(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-FocusCone * __cdecl SND_GetFocusConeById(uint param_1)
+FocusCone * __cdecl SND_GetFocusConeById(uint id)
 
 {
   SndBank *pSVar1;
@@ -3919,7 +3919,7 @@ FocusCone * __cdecl SND_GetFocusConeById(uint param_1)
   FocusCone *pFVar4;
   uint uVar5;
   
-  if (param_1 == 0) {
+  if (id == 0) {
     return (FocusCone *)0x0;
   }
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
@@ -3934,7 +3934,7 @@ FocusCone * __cdecl SND_GetFocusConeById(uint param_1)
       if (pSVar1->focusConeCount != 0) {
         do {
           pFVar4 = pSVar1->focusCones + uVar2;
-          if (pSVar1->focusCones[uVar2].id == param_1) break;
+          if (pSVar1->focusCones[uVar2].id == id) break;
           uVar2 = uVar2 + 1;
           pFVar4 = pFVar3;
         } while (uVar2 < pSVar1->focusConeCount);
@@ -3955,12 +3955,12 @@ FocusCone * __cdecl SND_GetFocusConeById(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndFutz * __cdecl SND_GetFutzById(uint param_1)
+SndFutz * __cdecl SND_GetFutzById(uint id)
 
 {
   SndFutz *pSVar1;
   
-  pSVar1 = SND_FindRowFutz(param_1);
+  pSVar1 = SND_FindRowFutz(id);
   if (pSVar1 == (SndFutz *)0x0) {
     pSVar1 = SND_FindRowFutz(g_snd.defaultHash);
     return pSVar1;
@@ -3973,20 +3973,20 @@ SndFutz * __cdecl SND_GetFutzById(uint param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl SND_BankDetailStreaming_BankSizeBytes(SndBankInfo *param_1)
+int __cdecl SND_BankDetailStreaming_BankSizeBytes(SndBankInfo *bankInfo)
 
 {
-  if (param_1 == (SndBankInfo *)0x0) {
+  if (bankInfo == (SndBankInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x9cd,
                        ASSERT_TYPE_ASSERT,"(bankInfo)","%s");
   }
-  if (param_1->bank == (SndBank *)0x0) {
+  if (bankInfo->bank == (SndBank *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x9ce,
                        ASSERT_TYPE_ASSERT,"(bankInfo->bank)","%s");
   }
-  return ((param_1->bank->streamInfo).loadedStreamKey)->dataSize;
+  return ((bankInfo->bank->streamInfo).loadedStreamKey)->dataSize;
 }
 
 
@@ -3998,7 +3998,7 @@ int __cdecl SND_BankDetailStreaming_BankSizeBytes(SndBankInfo *param_1)
 
 void __cdecl
 SND_BankDetailStreaming_AddBankRequest
-          (SndBankTransient *param_1,SndBankStreamCategory param_2,int param_3)
+          (SndBankTransient *detailBank,SndBankStreamCategory category,int priority)
 
 {
   byte bVar1;
@@ -4010,19 +4010,19 @@ SND_BankDetailStreaming_AddBankRequest
   uint uVar7;
   byte *pbVar8;
   
-  if (param_1 == (SndBankTransient *)0x0) {
+  if (detailBank == (SndBankTransient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x9d9,
                        ASSERT_TYPE_ASSERT,"(detailBank)","%s");
   }
-  if (param_2 == SND_BANK_STREAM_CATEGORY_SCRIPTS) {
+  if (category == SND_BANK_STREAM_CATEGORY_SCRIPTS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x9da,
                        ASSERT_TYPE_ASSERT,"(category != SND_BANK_STREAM_CATEGORY_SCRIPTS)",
                        "%s\n\tUse SND_BankDetailStreaming_AddScriptBankRequest() for category SND_BANK_STREAM_CATEGORY_SCRIPTS"
                       );
   }
-  if (param_3 < 1) {
+  if (priority < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0x9db,
                        ASSERT_TYPE_ASSERT,"(priority > 0)","%s");
@@ -4031,15 +4031,15 @@ SND_BankDetailStreaming_AddBankRequest
   if (0 < g_sb.numDetailStreamRequests) {
     pSVar4 = g_sb.detailStreamRequests;
     do {
-      if (pSVar4->detailBank == param_1) {
-        if ((int)param_2 < (int)pSVar4->streamCategory) {
-          param_2 = pSVar4->streamCategory;
+      if (pSVar4->detailBank == detailBank) {
+        if ((int)category < (int)pSVar4->streamCategory) {
+          category = pSVar4->streamCategory;
         }
-        pSVar4->streamCategory = param_2;
-        if (param_3 < pSVar4->streamPriority) {
-          param_3 = pSVar4->streamPriority;
+        pSVar4->streamCategory = category;
+        if (priority < pSVar4->streamPriority) {
+          priority = pSVar4->streamPriority;
         }
-        pSVar4->streamPriority = param_3;
+        pSVar4->streamPriority = priority;
         return;
       }
       iVar5 = iVar5 + 1;
@@ -4057,8 +4057,8 @@ SND_BankDetailStreaming_AddBankRequest
   }
   lVar6 = (longlong)g_sb.numDetailStreamRequests;
   g_sb.numDetailStreamRequests = g_sb.numDetailStreamRequests + 1;
-  g_sb.detailStreamRequests[lVar6].detailBank = param_1;
-  pbVar8 = (byte *)(param_1->bank).name;
+  g_sb.detailStreamRequests[lVar6].detailBank = detailBank;
+  pbVar8 = (byte *)(detailBank->bank).name;
   if ((pbVar8 == (byte *)0x0) || (bVar1 = *pbVar8, bVar1 == 0)) {
     uVar7 = 0;
   }
@@ -4079,12 +4079,12 @@ SND_BankDetailStreaming_AddBankRequest
   }
   g_sb.detailStreamRequests[lVar6].detailBankName = uVar7;
   g_sb.detailStreamRequests[lVar6].bankInfo = (SndBankInfo *)0x0;
-  g_sb.detailStreamRequests[lVar6].streamPriority = param_3;
-  g_sb.detailStreamRequests[lVar6].streamCategory = param_2;
+  g_sb.detailStreamRequests[lVar6].streamPriority = priority;
+  g_sb.detailStreamRequests[lVar6].streamCategory = category;
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
   ppSVar2 = g_sb.bankStack + 0x20;
   do {
-    if ((*ppSVar2)->bank == &param_1->bank) {
+    if ((*ppSVar2)->bank == &detailBank->bank) {
       g_sb.detailStreamRequests[lVar6].bankInfo = *ppSVar2;
       break;
     }
@@ -4105,7 +4105,7 @@ SND_BankDetailStreaming_AddBankRequest
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_BankDetailStreaming_RemoveBankRequest(SndBankTransient *param_1)
+void __cdecl SND_BankDetailStreaming_RemoveBankRequest(SndBankTransient *detailBank)
 
 {
   SndBankInfo *pSVar1;
@@ -4116,7 +4116,7 @@ void __cdecl SND_BankDetailStreaming_RemoveBankRequest(SndBankTransient *param_1
   int iVar6;
   SndBankDetailStreamingRequest *pSVar7;
   
-  if (param_1 == (SndBankTransient *)0x0) {
+  if (detailBank == (SndBankTransient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xa05,
                        ASSERT_TYPE_ASSERT,"(detailBank)","%s");
@@ -4124,7 +4124,7 @@ void __cdecl SND_BankDetailStreaming_RemoveBankRequest(SndBankTransient *param_1
   iVar6 = 0;
   if (0 < g_sb.numDetailStreamRequests) {
     pSVar7 = g_sb.detailStreamRequests;
-    while (pSVar7->detailBank != param_1) {
+    while (pSVar7->detailBank != detailBank) {
       iVar6 = iVar6 + 1;
       pSVar7 = pSVar7 + 1;
       if (g_sb.numDetailStreamRequests <= iVar6) {
@@ -4155,7 +4155,7 @@ void __cdecl SND_BankDetailStreaming_RemoveBankRequest(SndBankTransient *param_1
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SND_BankDetailStreaming_AddScriptBankRequest(uint param_1,int param_2)
+void __cdecl SND_BankDetailStreaming_AddScriptBankRequest(uint detailBankName,int priority)
 
 {
   SndBank *pSVar1;
@@ -4167,7 +4167,7 @@ void __cdecl SND_BankDetailStreaming_AddScriptBankRequest(uint param_1,int param
   byte *pbVar7;
   SndBankInfo **ppSVar8;
   
-  if (param_1 == 0) {
+  if (detailBankName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xa1a,
                        ASSERT_TYPE_ASSERT,"(detailBankName != static_cast< SndStringHash >( 0 ))",
@@ -4177,13 +4177,13 @@ void __cdecl SND_BankDetailStreaming_AddScriptBankRequest(uint param_1,int param
   if (0 < g_sb.numScriptDetailStreamRequests) {
     lVar5 = 0;
     do {
-      if (*(uint *)((longlong)&g_sb.scriptDetailStreamRequests[0].detailBankName + lVar5) == param_1
-         ) {
+      if (*(uint *)((longlong)&g_sb.scriptDetailStreamRequests[0].detailBankName + lVar5) ==
+          detailBankName) {
         iVar2 = *(int *)((longlong)&g_sb.scriptDetailStreamRequests[0].streamPriority + lVar5);
-        if (param_2 < iVar2) {
-          param_2 = iVar2;
+        if (priority < iVar2) {
+          priority = iVar2;
         }
-        *(int *)((longlong)&g_sb.scriptDetailStreamRequests[0].streamPriority + lVar5) = param_2;
+        *(int *)((longlong)&g_sb.scriptDetailStreamRequests[0].streamPriority + lVar5) = priority;
         return;
       }
       iVar2 = iVar2 + 1;
@@ -4202,9 +4202,9 @@ void __cdecl SND_BankDetailStreaming_AddScriptBankRequest(uint param_1,int param
   lVar5 = (longlong)g_sb.numScriptDetailStreamRequests;
   g_sb.numScriptDetailStreamRequests = g_sb.numScriptDetailStreamRequests + 1;
   g_sb.scriptDetailStreamRequests[lVar5].detailBank = (SndBankTransient *)0x0;
-  g_sb.scriptDetailStreamRequests[lVar5].detailBankName = param_1;
+  g_sb.scriptDetailStreamRequests[lVar5].detailBankName = detailBankName;
   g_sb.scriptDetailStreamRequests[lVar5].bankInfo = (SndBankInfo *)0x0;
-  g_sb.scriptDetailStreamRequests[lVar5].streamPriority = param_2;
+  g_sb.scriptDetailStreamRequests[lVar5].streamPriority = priority;
   g_sb.scriptDetailStreamRequests[lVar5].streamCategory = SND_BANK_STREAM_CATEGORY_SCRIPTS;
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
   ppSVar8 = g_sb.bankStack + 0x20;
@@ -4230,7 +4230,7 @@ void __cdecl SND_BankDetailStreaming_AddScriptBankRequest(uint param_1,int param
           uVar3 = 1;
         }
       }
-      if (uVar3 == param_1) {
+      if (uVar3 == detailBankName) {
         g_sb.scriptDetailStreamRequests[lVar5].bankInfo = *ppSVar8;
         goto LAB_1416e8753;
       }
@@ -4255,7 +4255,7 @@ LAB_1416e8753:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_BankDetailStreaming_RemoveScriptBankRequest(uint param_1)
+void __cdecl SND_BankDetailStreaming_RemoveScriptBankRequest(uint detailBankName)
 
 {
   SndBankInfo *pSVar1;
@@ -4266,7 +4266,7 @@ void __cdecl SND_BankDetailStreaming_RemoveScriptBankRequest(uint param_1)
   int iVar6;
   SndBankDetailStreamingRequest *pSVar7;
   
-  if (param_1 == 0) {
+  if (detailBankName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xa44,
                        ASSERT_TYPE_ASSERT,"(detailBankName != static_cast< SndStringHash >( 0 ))",
@@ -4275,7 +4275,7 @@ void __cdecl SND_BankDetailStreaming_RemoveScriptBankRequest(uint param_1)
   iVar6 = 0;
   if (0 < g_sb.numScriptDetailStreamRequests) {
     pSVar7 = g_sb.scriptDetailStreamRequests;
-    while (pSVar7->detailBankName != param_1) {
+    while (pSVar7->detailBankName != detailBankName) {
       iVar6 = iVar6 + 1;
       pSVar7 = pSVar7 + 1;
       if (g_sb.numScriptDetailStreamRequests <= iVar6) {
@@ -4305,13 +4305,13 @@ void __cdecl SND_BankDetailStreaming_RemoveScriptBankRequest(uint param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl SND_BankDetailStreaming_BankIsActive(SndBankTransient *param_1)
+bool __cdecl SND_BankDetailStreaming_BankIsActive(SndBankTransient *detailBank)
 
 {
   SndBankInfo **ppSVar1;
   undefined1 uVar2;
   
-  if (param_1 == (SndBankTransient *)0x0) {
+  if (detailBank == (SndBankTransient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xa56,
                        ASSERT_TYPE_ASSERT,"(detailBank)","%s");
@@ -4320,7 +4320,7 @@ bool __cdecl SND_BankDetailStreaming_BankIsActive(SndBankTransient *param_1)
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
   ppSVar1 = g_sb.bankStack + 0x20;
   do {
-    if ((*ppSVar1)->bank == &param_1->bank) {
+    if ((*ppSVar1)->bank == &detailBank->bank) {
       uVar2 = (*ppSVar1)->streamIsActive;
       break;
     }
@@ -4333,27 +4333,27 @@ bool __cdecl SND_BankDetailStreaming_BankIsActive(SndBankTransient *param_1)
 
 // 1416E8120  SND_BankCompareStreamPriority  (snd/snd_bank.cpp:2673)
 
-int __cdecl SND_BankCompareStreamPriority(void *param_1,void *param_2)
+int __cdecl SND_BankCompareStreamPriority(void *first,void *second)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (first == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xa74,
                        ASSERT_TYPE_ASSERT,"(firstRequest)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (second == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xa75,
                        ASSERT_TYPE_ASSERT,"(secondRequest)","%s");
   }
-  if (*(int *)((longlong)param_1 + 0x1c) < *(int *)((longlong)param_2 + 0x1c)) {
+  if (*(int *)((longlong)first + 0x1c) < *(int *)((longlong)second + 0x1c)) {
     return 1;
   }
-  if (*(int *)((longlong)param_1 + 0x1c) <= *(int *)((longlong)param_2 + 0x1c)) {
-    if (*(int *)((longlong)param_1 + 0x18) < *(int *)((longlong)param_2 + 0x18)) {
+  if (*(int *)((longlong)first + 0x1c) <= *(int *)((longlong)second + 0x1c)) {
+    if (*(int *)((longlong)first + 0x18) < *(int *)((longlong)second + 0x18)) {
       return 1;
     }
-    if (*(int *)((longlong)param_1 + 0x18) <= *(int *)((longlong)param_2 + 0x18)) {
+    if (*(int *)((longlong)first + 0x18) <= *(int *)((longlong)second + 0x18)) {
       return 0;
     }
   }
@@ -4436,7 +4436,8 @@ void __cdecl SND_BankDetailStreaming_Reset(void)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 void __cdecl
-SND_BankDetailStreaming_UpdateInternal(SndBankDetailStreamingRequest *param_1,int param_2)
+SND_BankDetailStreaming_UpdateInternal
+          (SndBankDetailStreamingRequest *detailStreamRequests,int numDetailStreamRequests)
 
 {
   uint uVar1;
@@ -4454,7 +4455,7 @@ SND_BankDetailStreaming_UpdateInternal(SndBankDetailStreamingRequest *param_1,in
   
   pdVar4 = DCONST_DVARINT_snd_transient_bank_budget_weapons;
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  lVar8 = (longlong)param_2;
+  lVar8 = (longlong)numDetailStreamRequests;
   if (DCONST_DVARINT_snd_transient_bank_budget_weapons == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4514,8 +4515,8 @@ SND_BankDetailStreaming_UpdateInternal(SndBankDetailStreamingRequest *param_1,in
   if (DCONST_DVARBOOL_snd_transient_bank_enabled_triggers != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_transient_bank_enabled_triggers);
     local_48[3] = (pdVar5->current).enabled;
-    if (0 < param_2) {
-      ppSVar7 = &param_1->bankInfo;
+    if (0 < numDetailStreamRequests) {
+      ppSVar7 = &detailStreamRequests->bankInfo;
       do {
         if (*(int *)(ppSVar7 + 1) == 0) {
                     /* WARNING: Subroutine does not return */
@@ -4714,12 +4715,12 @@ bool __cdecl SND_BankDetailStreaming_ActiveBanksLoaded(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-SndBankResident * __cdecl SoundBankResident_Register_FastFile(char *param_1)
+SndBankResident * __cdecl SoundBankResident_Register_FastFile(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SOUND_BANK,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SOUND_BANK,name,1);
   return (SndBankResident *)XVar1.physicsLibrary;
 }
 
@@ -4753,12 +4754,12 @@ SndBankResident * __cdecl SoundBankResident_Register_FastFile(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-SndBankTransient * __cdecl SoundBankTransient_Register_FastFile(char *param_1)
+SndBankTransient * __cdecl SoundBankTransient_Register_FastFile(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SOUND_BANK_TRANSIENT,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SOUND_BANK_TRANSIENT,name,1);
   return (SndBankTransient *)XVar1.physicsLibrary;
 }
 
@@ -4792,12 +4793,12 @@ SndBankTransient * __cdecl SoundBankTransient_Register_FastFile(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-SndBankResident * __cdecl SoundBankResident_Register(char *param_1)
+SndBankResident * __cdecl SoundBankResident_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SOUND_BANK,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SOUND_BANK,name,1);
   return (SndBankResident *)XVar1.physicsLibrary;
 }
 
@@ -4831,12 +4832,12 @@ SndBankResident * __cdecl SoundBankResident_Register(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-SndBankTransient * __cdecl SoundBankTransient_Register(char *param_1)
+SndBankTransient * __cdecl SoundBankTransient_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SOUND_BANK_TRANSIENT,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SOUND_BANK_TRANSIENT,name,1);
   return (SndBankTransient *)XVar1.physicsLibrary;
 }
 
@@ -4848,62 +4849,62 @@ SndBankTransient * __cdecl SoundBankTransient_Register(char *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl SND_SV_LookupSoundLength(char *param_1,bool param_2,bool param_3)
+int __cdecl SND_SV_LookupSoundLength(char *name,bool useApproximation,bool findLongest)
 
 {
   bool bVar1;
-  uint uVar2;
-  int iVar3;
-  SndAliasList *pSVar4;
-  SndAlias *pSVar5;
+  uint key;
+  int iVar2;
+  SndAliasList *pSVar3;
+  SndAlias *pSVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  char *pcVar8;
-  longlong lVar9;
+  char *expr;
+  longlong lVar7;
   undefined1 auStackY_118 [32];
   SndBank *local_e8 [2];
   SndStartAliasInfo local_d8;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xb88,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
   if (g_sb.bankMagic == 0x12233445) {
-    uVar2 = SND_HashName(param_1);
-    if ((uVar2 == 0) ||
-       (pSVar4 = SND_BankAndAliasLookup(uVar2,false,local_e8), pSVar4 == (SndAliasList *)0x0)) {
+    key = SND_HashName(name);
+    if ((key == 0) ||
+       (pSVar3 = SND_BankAndAliasLookup(key,false,local_e8), pSVar3 == (SndAliasList *)0x0)) {
       Com_PrintError(9,"SND_SV_LookupSoundLength: alias \"%s\" not found.\n");
-      iVar7 = 0;
+      iVar6 = 0;
     }
     else {
+      iVar5 = 0;
       iVar6 = 0;
-      iVar7 = 0;
-      if (0 < pSVar4->count) {
-        lVar9 = 0;
+      if (0 < pSVar3->count) {
+        lVar7 = 0;
         do {
-          pSVar5 = (SndAlias *)((longlong)&pSVar4->head->aliasName + lVar9);
-          if (pSVar5->assetId != 0) {
-            if (pSVar5 == (SndAlias *)0x0) {
+          pSVar4 = (SndAlias *)((longlong)&pSVar3->head->aliasName + lVar7);
+          if (pSVar4->assetId != 0) {
+            if (pSVar4 == (SndAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xba1,
                                  ASSERT_TYPE_ASSERT,"(soundAlias)","%s");
             }
-            if (param_2) {
-              iVar3 = pSVar5->maxDuration_dsec * 100;
-              if (iVar3 < 0) {
-                pcVar8 = "(maxDurationInMsec >= 0)";
-                iVar7 = 0xb7f;
+            if (useApproximation) {
+              iVar2 = pSVar4->maxDuration_dsec * 100;
+              if (iVar2 < 0) {
+                expr = "(maxDurationInMsec >= 0)";
+                iVar6 = 0xb7f;
 LAB_1416ed49e:
                     /* WARNING: Subroutine does not return */
-                CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",iVar7,
-                                   ASSERT_TYPE_ASSERT,pcVar8,"%s");
+                CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",iVar6,
+                                   ASSERT_TYPE_ASSERT,expr,"%s");
               }
             }
             else {
-              local_d8.alias = pSVar5;
+              local_d8.alias = pSVar4;
               bVar1 = SND_FindAssetsForVoice(&local_d8);
               if (bVar1) {
                 if (local_d8.assetEntry == (SndAssetBankEntry *)0x0) {
@@ -4911,10 +4912,10 @@ LAB_1416ed49e:
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank.cpp",0xb70
                                      ,ASSERT_TYPE_ASSERT,"(info.assetEntry)","%s");
                 }
-                iVar3 = SND_GetSoundFileLengthMS(local_d8.assetEntry);
-                if (iVar3 < 1) {
-                  iVar7 = 0xb72;
-                  pcVar8 = "(assetDurationInMsec > 0)";
+                iVar2 = SND_GetSoundFileLengthMS(local_d8.assetEntry);
+                if (iVar2 < 1) {
+                  iVar6 = 0xb72;
+                  expr = "(assetDurationInMsec > 0)";
                   goto LAB_1416ed49e;
                 }
               }
@@ -4922,26 +4923,26 @@ LAB_1416ed49e:
                 Com_PrintError(9,
                                "SND_SV_LookupSoundLength: alias \"%s\" sound data was not yet loaded when SND_SV_LookupSoundLength was called.\n"
                               );
-                iVar3 = 0;
+                iVar2 = 0;
               }
             }
-            if (iVar7 < iVar3) {
-              iVar7 = iVar3;
+            if (iVar6 < iVar2) {
+              iVar6 = iVar2;
             }
-            if (!param_3) {
-              return iVar7;
+            if (!findLongest) {
+              return iVar6;
             }
           }
-          iVar6 = iVar6 + 1;
-          lVar9 = lVar9 + 0xe8;
-        } while (iVar6 < pSVar4->count);
+          iVar5 = iVar5 + 1;
+          lVar7 = lVar7 + 0xe8;
+        } while (iVar5 < pSVar3->count);
       }
     }
   }
   else {
     Com_PrintError(9,"SND_SV_LookupSoundLength: alias \"%s\" SND_BankActive failed.\n");
-    iVar7 = 0;
+    iVar6 = 0;
   }
-  return iVar7;
+  return iVar6;
 }
 

@@ -2,13 +2,13 @@
 
 // 143A908D0  getCypherFromSuite  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcyphersuites.cpp:14)
 
-bdCypherAlgorithms __cdecl bdCypherSuites::getCypherFromSuite(ushort param_1)
+bdCypherAlgorithms __cdecl bdCypherSuites::getCypherFromSuite(ushort suite)
 
 {
-  if (param_1 == 0xbd01) {
+  if (suite == 0xbd01) {
     return BD_CYPHER_AES128_CBC;
   }
-  if (param_1 != 0xbd02) {
+  if (suite != 0xbd02) {
     bdHandleAssert(false,"\"false\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcyphersuites.cpp"
                    ,"bdCypherSuites::getCypherFromSuite",0x19,
@@ -25,10 +25,10 @@ bdCypherAlgorithms __cdecl bdCypherSuites::getCypherFromSuite(ushort param_1)
 
 // 143A909C0  getHashFromSuite  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcyphersuites.cpp:32)
 
-bdHashAlgorithms __cdecl bdCypherSuites::getHashFromSuite(ushort param_1)
+bdHashAlgorithms __cdecl bdCypherSuites::getHashFromSuite(ushort suite)
 
 {
-  if (param_1 - 0xbd01 < 2) {
+  if (suite - 0xbd01 < 2) {
     return BD_HASH_SHA256;
   }
   bdHandleAssert(false,"\"false\" && false",

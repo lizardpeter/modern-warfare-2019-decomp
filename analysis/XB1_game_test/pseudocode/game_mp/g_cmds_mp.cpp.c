@@ -66,7 +66,7 @@ bitarray<224> * __cdecl Com_Teams_GetAllTeamFlags(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl ClientNumberFromString(gentity_s *param_1,char *param_2)
+int __cdecl ClientNumberFromString(gentity_s *to,char *s)
 
 {
   char cVar1;
@@ -84,12 +84,12 @@ int __cdecl ClientNumberFromString(gentity_s *param_1,char *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_848;
-  if ((byte)(*param_2 - 0x30U) < 10) {
-    iVar5 = atoi(param_2);
+  if ((byte)(*s - 0x30U) < 10) {
+    iVar5 = atoi(s);
     if ((-1 < iVar5) && (iVar5 < level.maxclients)) {
       if (level.clients[iVar5].sess.connected != CON_CONNECTED) {
         pcVar7 = va("%c \"GAME/CLIENTNOTACTIVE\x1f%i\"");
-        sVar4 = G_GetEntityIndex(param_1);
+        sVar4 = G_GetEntityIndex(to);
         SV_Game_SendServerCommand((int)sVar4,SV_CMD_CAN_IGNORE,pcVar7);
         return -1;
       }
@@ -98,7 +98,7 @@ int __cdecl ClientNumberFromString(gentity_s *param_1,char *param_2)
     pcVar7 = va("%c \"GAME/BADCLIENTSLOT\x1f %i\"");
   }
   else {
-    SanitizeString(param_2,local_428);
+    SanitizeString(s,local_428);
     iVar5 = 0;
     if (0 < level.maxclients) {
       pcVar7 = ((level.clients)->sess).cs.name;
@@ -125,7 +125,7 @@ int __cdecl ClientNumberFromString(gentity_s *param_1,char *param_2)
     }
     pcVar7 = va("%c \"GAME/USERNOTONSERVER\x1f%s\"");
   }
-  sVar4 = G_GetEntityIndex(param_1);
+  sVar4 = G_GetEntityIndex(to);
   if ((int)sVar4 == 0xffffffff) {
     SV_Game_BroadcastServerCommand(SV_CMD_CAN_IGNORE,pcVar7);
   }
@@ -229,47 +229,48 @@ void __cdecl GStatic::ClearActiveStatics(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_SetSpectatorPosition(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl G_SetSpectatorPosition(gentity_s *ent,vec3_t *pos,vec3_t *angles)
 
 {
   GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *pGVar1;
-  gclient_s *pgVar2;
-  short sVar3;
-  GHandler *pGVar4;
-  GWeaponMap *pGVar5;
+  gclient_s *client;
+  short sVar2;
+  GHandler *handler;
+  GWeaponMap *weaponMap;
   
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SetSpectatorPosition");
-  pgVar2 = param_1->client;
-  if (pgVar2 == (gclient_s *)0x0) {
+  client = ent->client;
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x82,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  (pgVar2->sess).forceSpectatorClient = -1;
-  (pgVar2->sess).killCamEntity = -1;
-  sVar3 = G_GetEntityIndex(param_1);
-  (pgVar2->sess).killCamLookAtEntity = (int)sVar3;
-  (pgVar2->sess).killCamFlags = 0;
-  pgVar2->spectatorClient = -1;
-  pgVar2->cycleSpectatorClient = -1;
-  sVar3 = G_GetEntityIndex(param_1);
-  BG_InitPlayerState_Spectator(&pgVar2->ps,(int)sVar3);
-  pGVar4 = GHandler::getHandler();
-  pGVar5 = GWeaponMap::GetInstance();
-  BG_SetCurrentWeaponForPlayer((BgWeaponMap *)pGVar5,&pgVar2->ps,&NULL_WEAPON,(BgHandler *)pGVar4);
-  pGVar1 = &(pgVar2->ps).eFlags;
+  (client->sess).forceSpectatorClient = -1;
+  (client->sess).killCamEntity = -1;
+  sVar2 = G_GetEntityIndex(ent);
+  (client->sess).killCamLookAtEntity = (int)sVar2;
+  (client->sess).killCamFlags = 0;
+  client->spectatorClient = -1;
+  client->cycleSpectatorClient = -1;
+  sVar2 = G_GetEntityIndex(ent);
+  BG_InitPlayerState_Spectator(&client->ps,(int)sVar2);
+  handler = GHandler::getHandler();
+  weaponMap = GWeaponMap::GetInstance();
+  BG_SetCurrentWeaponForPlayer
+            ((BgWeaponMap *)weaponMap,&client->ps,&NULL_WEAPON,(BgHandler *)handler);
+  pGVar1 = &(client->ps).eFlags;
   pGVar1->m_flags[0] = pGVar1->m_flags[0] ^ 4;
-  G_SetOrigin(param_1,param_2,true,true);
-  (pgVar2->ps).origin.v[0] = param_2->v[0];
-  (pgVar2->ps).origin.v[1] = param_2->v[1];
-  (pgVar2->ps).origin.v[2] = param_2->v[2];
-  G_ClientMP_SetClientViewAngles(param_1,param_3);
-  if (param_1->tagInfo == (EntityTagInfo *)0x0) {
-    (param_1->r).currentAngles.v[0] = 0.0;
+  G_SetOrigin(ent,pos,true,true);
+  (client->ps).origin.v[0] = pos->v[0];
+  (client->ps).origin.v[1] = pos->v[1];
+  (client->ps).origin.v[2] = pos->v[2];
+  G_ClientMP_SetClientViewAngles(ent,angles);
+  if (ent->tagInfo == (EntityTagInfo *)0x0) {
+    (ent->r).currentAngles.v[0] = 0.0;
   }
-  G_Client_ClearPlayerEvents(pgVar2);
-  G_Client_SetSuit(param_1,&pgVar2->ps,(pgVar2->sess).cs.suitIndex);
-  if ((pgVar2->ps).suitIndex != (pgVar2->sess).cs.suitIndex) {
+  G_Client_ClearPlayerEvents(client);
+  G_Client_SetSuit(ent,&client->ps,(client->sess).cs.suitIndex);
+  if ((client->ps).suitIndex != (client->sess).cs.suitIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,
@@ -301,15 +302,15 @@ void __cdecl G_SetSpectatorPosition(gentity_s *param_1,vec3_t *param_2,vec3_t *p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_StopSpectating(gentity_s *param_1,int param_2,int param_3)
+void __cdecl G_CmdsMP_StopSpectating(gentity_s *ent,int clearCycle,int force)
 
 {
   GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *this;
-  gclient_s *pgVar1;
-  bool bVar2;
-  int iVar3;
-  GHandler *pGVar4;
-  GWeaponMap *pGVar5;
+  gclient_s *client;
+  bool bVar1;
+  int iVar2;
+  GHandler *pGVar3;
+  GWeaponMap *weaponMap;
   undefined1 auStackY_128 [32];
   vec3_t local_f8;
   vec3_t local_e8;
@@ -321,32 +322,32 @@ void __cdecl G_CmdsMP_StopSpectating(gentity_s *param_1,int param_2,int param_3)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_128;
-  pgVar1 = param_1->client;
-  if (pgVar1 == (gclient_s *)0x0) {
+  client = ent->client;
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  if (param_2 != 0) {
-    pgVar1->cycleSpectatorClient = -1;
+  if (clearCycle != 0) {
+    client->cycleSpectatorClient = -1;
   }
-  if (((pgVar1->sess).cs.isMLGSpectator == false) || (param_3 == 0)) {
+  if (((client->sess).cs.isMLGSpectator == false) || (force == 0)) {
     if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0xbe,
                          ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                          "%s\n\tThis function must be used in a MP-only context");
     }
-    bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&(pgVar1->ps).otherFlags,ACTIVE,0x21);
-    if (!bVar2) {
+    bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagInternal(&(client->ps).otherFlags,ACTIVE,0x21);
+    if (!bVar1) {
       return;
     }
   }
-  G_CharacterStreaming_ClearNextSpectateViewModels((int)(param_1->s).number);
-  G_WeaponStreaming_ClearNextSpectateViewWeapons((int)(param_1->s).number);
-  G_WorldStreaming_ClearNextStreamView((int)(param_1->s).number,SERVER_CODE);
-  this = &(pgVar1->ps).eFlags;
+  G_CharacterStreaming_ClearNextSpectateViewModels((int)(ent->s).number);
+  G_WeaponStreaming_ClearNextSpectateViewWeapons((int)(ent->s).number);
+  G_WorldStreaming_ClearNextStreamView((int)(ent->s).number,SERVER_CODE);
+  this = &(client->ps).eFlags;
   if (this == (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
                *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -359,41 +360,41 @@ void __cdecl G_CmdsMP_StopSpectating(gentity_s *param_1,int param_2,int param_3)
   ::ClearFlagInternal(this,ACTIVE,6);
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::ClearFlagInternal(this,ACTIVE,7);
-  BG_InitPlayerstateVehicle(&pgVar1->ps);
-  bVar2 = Com_GameMode_SupportsFeature(ENTITY_GROUND_REF);
-  if (bVar2) {
-    iVar3 = (pgVar1->sess).cmd.commandTime;
-    (pgVar1->ps).groundRefEnt = 0x7ff;
-    (pgVar1->ps).commandTime = iVar3;
-    (pgVar1->ps).commandTimeInterpolated = iVar3;
-    iVar3 = (pgVar1->sess).cmd.inputTime;
-    (pgVar1->ps).inputTime = iVar3;
-    (pgVar1->ps).inputTimeInterpolated = iVar3;
-    bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-    if (!bVar2) {
-      iVar3 = G_ActiveMP_ClientCanSpectateTeam(pgVar1,TEAM_MP_NUM_TEAMS);
-      if (iVar3 == 0) {
-        local_f8.v[0] = (pgVar1->sess).spectateDefaultPos.v[0];
-        local_f8.v[1] = (pgVar1->sess).spectateDefaultPos.v[1];
-        local_f8.v[2] = (pgVar1->sess).spectateDefaultPos.v[2];
-        AngleVectors(&(pgVar1->sess).spectateDefaultAngles,&local_c8,(vec3_t *)0x0,&local_b8);
-        local_d8.v[0] = (pgVar1->sess).spectateDefaultAngles.v[0];
-        local_d8.v[1] = (pgVar1->sess).spectateDefaultAngles.v[1];
-        local_d8.v[2] = (pgVar1->sess).spectateDefaultAngles.v[2];
+  BG_InitPlayerstateVehicle(&client->ps);
+  bVar1 = Com_GameMode_SupportsFeature(ENTITY_GROUND_REF);
+  if (bVar1) {
+    iVar2 = (client->sess).cmd.commandTime;
+    (client->ps).groundRefEnt = 0x7ff;
+    (client->ps).commandTime = iVar2;
+    (client->ps).commandTimeInterpolated = iVar2;
+    iVar2 = (client->sess).cmd.inputTime;
+    (client->ps).inputTime = iVar2;
+    (client->ps).inputTimeInterpolated = iVar2;
+    bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
+    if (!bVar1) {
+      iVar2 = G_ActiveMP_ClientCanSpectateTeam(client,TEAM_MP_NUM_TEAMS);
+      if (iVar2 == 0) {
+        local_f8.v[0] = (client->sess).spectateDefaultPos.v[0];
+        local_f8.v[1] = (client->sess).spectateDefaultPos.v[1];
+        local_f8.v[2] = (client->sess).spectateDefaultPos.v[2];
+        AngleVectors(&(client->sess).spectateDefaultAngles,&local_c8,(vec3_t *)0x0,&local_b8);
+        local_d8.v[0] = (client->sess).spectateDefaultAngles.v[0];
+        local_d8.v[1] = (client->sess).spectateDefaultAngles.v[1];
+        local_d8.v[2] = (client->sess).spectateDefaultAngles.v[2];
       }
       else {
-        pGVar4 = GHandler::getHandler();
-        pGVar5 = GWeaponMap::GetInstance();
-        BG_GetPlayerEyePosition((BgWeaponMap *)pGVar5,&pgVar1->ps,&local_f8,(BgHandler *)pGVar4);
-        pGVar4 = GHandler::getHandler();
+        pGVar3 = GHandler::getHandler();
+        weaponMap = GWeaponMap::GetInstance();
+        BG_GetPlayerEyePosition((BgWeaponMap *)weaponMap,&client->ps,&local_f8,(BgHandler *)pGVar3);
+        pGVar3 = GHandler::getHandler();
         BG_GetPlayerViewDirection
-                  (&pgVar1->ps,&local_c8,(vec3_t *)0x0,&local_b8,(BgHandler *)pGVar4,false);
-        local_d8.v[1] = (pgVar1->ps).viewangles.v[1];
-        local_d8.v[2] = (pgVar1->ps).viewangles.v[2];
-        local_d8.v[0] = (pgVar1->ps).viewangles.v[0] + 15.0;
+                  (&client->ps,&local_c8,(vec3_t *)0x0,&local_b8,(BgHandler *)pGVar3,false);
+        local_d8.v[1] = (client->ps).viewangles.v[1];
+        local_d8.v[2] = (client->ps).viewangles.v[2];
+        local_d8.v[0] = (client->ps).viewangles.v[0] + 15.0;
       }
-      *(undefined8 *)&(pgVar1->ps).velocity = 0;
-      (pgVar1->ps).velocity.v[2] = 0.0;
+      *(undefined8 *)&(client->ps).velocity = 0;
+      (client->ps).velocity.v[2] = 0.0;
       local_e8.v[0] = (local_f8.v[0] - local_c8.v[0] * 40.0) + local_b8.v[0] * 10.0;
       local_e8.v[1] = (local_f8.v[1] - local_c8.v[1] * 40.0) + local_b8.v[1] * 10.0;
       local_e8.v[2] = (local_f8.v[2] - local_c8.v[2] * 40.0) + local_b8.v[2] * 10.0;
@@ -405,7 +406,7 @@ void __cdecl G_CmdsMP_StopSpectating(gentity_s *param_1,int param_2,int param_3)
       local_f8.v[0] = (local_e8.v[0] - local_f8.v[0]) * local_88.fraction + local_f8.v[0];
       local_f8.v[1] = (local_e8.v[1] - local_f8.v[1]) * local_88.fraction + local_f8.v[1];
       local_f8.v[2] = (local_e8.v[2] - local_f8.v[2]) * local_88.fraction + local_f8.v[2];
-      G_SetSpectatorPosition(param_1,&local_f8,&local_d8);
+      G_SetSpectatorPosition(ent,&local_f8,&local_d8);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -439,19 +440,19 @@ void __cdecl G_CmdsMP_StopSpectating(gentity_s *param_1,int param_2,int param_3)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_Game_SendServerCommand(int param_1,svscmd_type param_2,char *param_3)
+void __cdecl SV_Game_SendServerCommand(int clientNum,svscmd_type type,char *text)
 
 {
   SvClient *pSVar1;
   
-  if (param_1 == -1) {
-    SV_Game_BroadcastServerCommand(param_2,param_3);
+  if (clientNum == -1) {
+    SV_Game_BroadcastServerCommand(type,text);
     return;
   }
-  pSVar1 = SvClient::GetCommonClient(param_1);
+  pSVar1 = SvClient::GetCommonClient(clientNum);
                     /* WARNING: Could not recover jumptable at 0x000141284812. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,param_2,param_3);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,type,text);
   return;
 }
 
@@ -490,42 +491,42 @@ void __cdecl SV_Game_SendServerCommand(int param_1,svscmd_type param_2,char *par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_SpectateCycle_f(gclient_s *param_1,int param_2)
+void __cdecl G_CmdsMP_SpectateCycle_f(gclient_s *client,int dir)
 
 {
-  int iVar1;
-  gentity_s *pgVar2;
-  scrContext_t *psVar3;
+  int entityIndex;
+  gentity_s *pgVar1;
+  scrContext_t *scrContext;
   
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,"( ( client != nullptr ) )","%s\n\t( client ) = %p");
   }
-  if ((param_2 + 1U & 0xfffffffd) != 0) {
+  if ((dir + 1U & 0xfffffffd) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"( ( (dir == 1) || (dir == -1) ) )","%s\n\t( dir ) = %i");
   }
-  if (((param_1->sess).sessionState == SESS_STATE_SPECTATOR) &&
-     ((param_1->sess).forceSpectatorClient < 0)) {
-    if (param_1->cycleSpectatorClient < 0) {
-      iVar1 = G_ActiveMP_GetCycleSpectatorClientNum
-                        (param_1,&(param_1->sess).archiveTime,param_1->spectatorClient,param_2);
-      param_1->cycleSpectatorClient = iVar1;
-      param_1->cycleSpectatorTime = level.time;
-      if (iVar1 < 0) {
-        psVar3 = ScriptContext_Server();
-        Scr_AddUndefined(psVar3);
+  if (((client->sess).sessionState == SESS_STATE_SPECTATOR) &&
+     ((client->sess).forceSpectatorClient < 0)) {
+    if (client->cycleSpectatorClient < 0) {
+      entityIndex = G_ActiveMP_GetCycleSpectatorClientNum
+                              (client,&(client->sess).archiveTime,client->spectatorClient,dir);
+      client->cycleSpectatorClient = entityIndex;
+      client->cycleSpectatorTime = level.time;
+      if (entityIndex < 0) {
+        scrContext = ScriptContext_Server();
+        Scr_AddUndefined(scrContext);
       }
       else {
-        pgVar2 = G_GetGEntity(iVar1);
-        GScr_AddEntity(pgVar2);
+        pgVar1 = G_GetGEntity(entityIndex);
+        GScr_AddEntity(pgVar1);
       }
-      pgVar2 = G_GetGEntity((param_1->sess).cs.clientIndex);
-      GScr_Notify(pgVar2,scr_const.spectating_cycle_start,1);
+      pgVar1 = G_GetGEntity((client->sess).cs.clientIndex);
+      GScr_Notify(pgVar1,scr_const.spectating_cycle_start,1);
     }
-    else if (param_1->spectatorClient == param_1->cycleSpectatorClient) {
+    else if (client->spectatorClient == client->cycleSpectatorClient) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x10e,
                          ASSERT_TYPE_ASSERT,
@@ -568,7 +569,7 @@ void __cdecl G_CmdsMP_SpectateCycle_f(gclient_s *param_1,int param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_SpectateClientnum_f(gentity_s *param_1,int param_2)
+void __cdecl G_CmdsMP_SpectateClientnum_f(gentity_s *ent,int spectateClientnum)
 
 {
   gclient_s *pgVar1;
@@ -580,50 +581,50 @@ void __cdecl G_CmdsMP_SpectateClientnum_f(gentity_s *param_1,int param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",299,
                        ASSERT_TYPE_ASSERT,"( ( ent != nullptr ) )","%s\n\t( ent ) = %p");
   }
-  if (param_1->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",300,
                        ASSERT_TYPE_ASSERT,"( ( ent->client != nullptr ) )",
                        "%s\n\t( ent->client ) = %p");
   }
-  pgVar1 = param_1->client;
+  pgVar1 = ent->client;
   if (((((pgVar1->sess).sessionState == SESS_STATE_SPECTATOR) &&
        ((pgVar1->sess).forceSpectatorClient < 0)) && (pgVar1->cycleSpectatorClient < 0)) &&
-     (pgVar1->spectatorClient != param_2)) {
-    if (level.maxclients <= param_2) {
-      param_2 = level.maxclients + -1;
+     (pgVar1->spectatorClient != spectateClientnum)) {
+    if (level.maxclients <= spectateClientnum) {
+      spectateClientnum = level.maxclients + -1;
     }
-    if (param_2 < 0) {
-      param_2 = 0;
+    if (spectateClientnum < 0) {
+      spectateClientnum = 0;
     }
     iVar2 = SV_SnapshotMP_GetArchivedClientInfo
-                      (param_2,false,&(pgVar1->sess).archiveTime,(playerState_s *)0x0,
+                      (spectateClientnum,false,&(pgVar1->sess).archiveTime,(playerState_s *)0x0,
                        (GSnapshotWeaponMap *)0x0,(vec3_t *)0x0,&local_24,&local_20,local_28);
     if (iVar2 != 0) {
       G_ActiveMP_ValidateSpectateOtherFlags(&local_20);
-      iVar2 = G_ActiveMP_ClientCanSpectateTeam(param_1->client,local_28[0]);
+      iVar2 = G_ActiveMP_ClientCanSpectateTeam(ent->client,local_28[0]);
       if (iVar2 != 0) {
-        if ((param_1->client->sess).sessionState != SESS_STATE_SPECTATOR) {
+        if ((ent->client->sess).sessionState != SESS_STATE_SPECTATOR) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x151,
                              ASSERT_TYPE_ASSERT,
                              "( ent->client->sess.sessionState ) == ( SESS_STATE_SPECTATOR )",
                              "ent->client->sess.sessionState == SESS_STATE_SPECTATOR\n\t%i, %i");
         }
-        if (-1 < param_1->client->cycleSpectatorClient) {
+        if (-1 < ent->client->cycleSpectatorClient) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x152,
                              ASSERT_TYPE_ASSERT,"( ent->client->cycleSpectatorClient ) < ( 0 )",
                              "ent->client->cycleSpectatorClient < 0\n\t%i, %i");
         }
-        param_1->client->cycleSpectatorClient = param_2;
-        param_1->client->cycleSpectatorTime = level.time;
-        (param_1->client->sess).mlgCameraSelectedIconIndex = -1;
+        ent->client->cycleSpectatorClient = spectateClientnum;
+        ent->client->cycleSpectatorTime = level.time;
+        (ent->client->sess).mlgCameraSelectedIconIndex = -1;
       }
     }
   }
@@ -633,10 +634,10 @@ void __cdecl G_CmdsMP_SpectateClientnum_f(gentity_s *param_1,int param_2)
 
 // 14127F8F0  Core_strcpy<150>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<150>(char (*param_1) [150],char *param_2)
+void __cdecl Core_strcpy<150>(char (*dest) [150],char *src)
 
 {
-  Core_strcpy(*param_1,0x96,param_2);
+  Core_strcpy(*dest,0x96,src);
   return;
 }
 
@@ -672,27 +673,28 @@ void __cdecl Core_strcpy<150>(char (*param_1) [150],char *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-G_CmdsMP_SpectateClientnum_ReplicateFollow_f(gentity_s *param_1,int param_2,int param_3)
+G_CmdsMP_SpectateClientnum_ReplicateFollow_f
+          (gentity_s *ent,int clientnumSpectator,int spectateClientnum)
 
 {
   gclient_s *pgVar1;
   int iVar2;
-  gentity_s *pgVar3;
-  int iVar4;
+  gentity_s *ent_00;
+  int iVar3;
   
-  if ((*(int *)&(param_1->client->sess).cs.team == 0xc9) &&
-     (iVar4 = 0, pgVar3 = g_entities, iVar2 = level.num_entities, 0 < level.num_entities)) {
+  if ((*(int *)&(ent->client->sess).cs.team == 0xc9) &&
+     (iVar3 = 0, ent_00 = g_entities, iVar2 = level.num_entities, 0 < level.num_entities)) {
     do {
-      pgVar1 = pgVar3->client;
+      pgVar1 = ent_00->client;
       if ((pgVar1 != (gclient_s *)0x0) &&
          ((*(int *)&(pgVar1->sess).cs.team == 0xca &&
-          ((pgVar1->sess).cs.indexMLGFollower == param_2)))) {
-        G_CmdsMP_SpectateClientnum_f(pgVar3,param_3);
+          ((pgVar1->sess).cs.indexMLGFollower == clientnumSpectator)))) {
+        G_CmdsMP_SpectateClientnum_f(ent_00,spectateClientnum);
         iVar2 = level.num_entities;
       }
-      iVar4 = iVar4 + 1;
-      pgVar3 = pgVar3 + 1;
-    } while (iVar4 < iVar2);
+      iVar3 = iVar3 + 1;
+      ent_00 = ent_00 + 1;
+    } while (iVar3 < iVar2);
   }
   return;
 }
@@ -717,18 +719,18 @@ G_CmdsMP_SpectateClientnum_ReplicateFollow_f(gentity_s *param_1,int param_2,int 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_SpectateClientnum_f(int param_1)
+void __cdecl G_CmdsMP_SpectateClientnum_f(int clientnumSpectator)
 
 {
-  int iVar1;
+  int spectateClientnum;
   char *_Str;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
   _Str = ConcatArgs(1);
-  iVar1 = atoi(_Str);
-  pgVar2 = g_entities + param_1;
-  G_CmdsMP_SpectateClientnum_f(pgVar2,iVar1);
-  G_CmdsMP_SpectateClientnum_ReplicateFollow_f(pgVar2,param_1,iVar1);
+  spectateClientnum = atoi(_Str);
+  ent = g_entities + clientnumSpectator;
+  G_CmdsMP_SpectateClientnum_f(ent,spectateClientnum);
+  G_CmdsMP_SpectateClientnum_ReplicateFollow_f(ent,clientnumSpectator,spectateClientnum);
   return;
 }
 
@@ -752,29 +754,29 @@ void __cdecl G_CmdsMP_SpectateClientnum_f(int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Cmd_SetSpectatorViewpos_f(gentity_s *param_1)
+void __cdecl Cmd_SetSpectatorViewpos_f(gentity_s *ent)
 
 {
   int iVar1;
   char *pcVar2;
   uint uVar3;
-  uint uVar4;
-  vec3_t *pvVar5;
-  uint uVar6;
-  double dVar7;
+  uint argIndex;
+  vec3_t *pvVar4;
+  uint uVar5;
+  double dVar6;
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  uVar6 = 0;
-  if (param_1 == (gentity_s *)0x0) {
+  uVar5 = 0;
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_1->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"(ent->client)","%s");
@@ -785,15 +787,15 @@ void __cdecl Cmd_SetSpectatorViewpos_f(gentity_s *param_1)
     return;
   }
   Stream_ImageRecord_Disable("setspectatorviewpos");
-  pvVar5 = &local_48;
+  pvVar4 = &local_48;
   uVar3 = 0;
   do {
-    uVar4 = uVar3 + 1;
-    pcVar2 = SV_Cmd_Argv(uVar4);
+    argIndex = uVar3 + 1;
+    pcVar2 = SV_Cmd_Argv(argIndex);
     if (*pcVar2 == '(') {
       pcVar2 = pcVar2 + 1;
     }
-    dVar7 = atof(pcVar2);
+    dVar6 = atof(pcVar2);
     if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -801,30 +803,30 @@ void __cdecl Cmd_SetSpectatorViewpos_f(gentity_s *param_1)
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    pvVar5->v[0] = (float)dVar7;
-    pvVar5 = (vec3_t *)(pvVar5->v + 1);
-    uVar3 = uVar4;
-  } while ((int)uVar4 < 3);
-  local_48.v[2] = local_48.v[2] - (param_1->client->ps).viewHeightCurrent;
+    pvVar4->v[0] = (float)dVar6;
+    pvVar4 = (vec3_t *)(pvVar4->v + 1);
+    uVar3 = argIndex;
+  } while ((int)argIndex < 3);
+  local_48.v[2] = local_48.v[2] - (ent->client->ps).viewHeightCurrent;
   local_58.v[0] = 0.0;
   local_58.v[1] = 0.0;
   local_58.v[2] = 0.0;
   iVar1 = SV_Cmd_Argc();
   if (iVar1 != 5) {
-    uVar6 = 0;
+    uVar5 = 0;
     if (iVar1 != 6) {
       if (iVar1 != 7) goto LAB_1412803e0;
-      uVar6 = 1;
+      uVar5 = 1;
     }
-    pcVar2 = SV_Cmd_Argv(uVar6 + 5);
-    dVar7 = atof(pcVar2);
-    local_58.v[0] = (float)dVar7;
+    pcVar2 = SV_Cmd_Argv(uVar5 + 5);
+    dVar6 = atof(pcVar2);
+    local_58.v[0] = (float)dVar6;
   }
-  pcVar2 = SV_Cmd_Argv(uVar6 + 4);
-  dVar7 = atof(pcVar2);
-  local_58.v[1] = (float)dVar7;
+  pcVar2 = SV_Cmd_Argv(uVar5 + 4);
+  dVar6 = atof(pcVar2);
+  local_58.v[1] = (float)dVar6;
 LAB_1412803e0:
-  G_SetSpectatorPosition(param_1,&local_48,&local_58);
+  G_SetSpectatorPosition(ent,&local_48,&local_58);
   return;
 }
 
@@ -850,7 +852,7 @@ LAB_1412803e0:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Cmd_SetMLGCamera_f(gentity_s *param_1)
+void __cdecl Cmd_SetMLGCamera_f(gentity_s *ent)
 
 {
   bool bVar1;
@@ -867,17 +869,17 @@ void __cdecl Cmd_SetMLGCamera_f(gentity_s *param_1)
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
   _Str = ConcatArgs(1);
   iVar2 = atoi(_Str);
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x1e7,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (param_1->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x1e8,
                        ASSERT_TYPE_ASSERT,"( ent->client )","%s");
   }
-  pgVar4 = param_1->client;
+  pgVar4 = ent->client;
   if ((((pgVar4->sess).sessionState == SESS_STATE_SPECTATOR) &&
       ((pgVar4->sess).forceSpectatorClient < 0)) && (pgVar4->cycleSpectatorClient < 0)) {
     iVar3 = 7;
@@ -900,11 +902,11 @@ void __cdecl Cmd_SetMLGCamera_f(gentity_s *param_1)
       if (!bVar1) {
         return;
       }
-      pgVar4 = param_1->client;
+      pgVar4 = ent->client;
       bVar1 = true;
     }
     pgVar4->cycleSpectatorClient = -1;
-    if ((param_1->client->sess).sessionState != SESS_STATE_SPECTATOR) {
+    if ((ent->client->sess).sessionState != SESS_STATE_SPECTATOR) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x20b,
                          ASSERT_TYPE_ASSERT,
@@ -912,23 +914,20 @@ void __cdecl Cmd_SetMLGCamera_f(gentity_s *param_1)
                          "ent->client->sess.sessionState == SESS_STATE_SPECTATOR\n\t%i, %i");
     }
     if (!bVar1) {
-      AngleVectors((param_1->client->sess).mlgCameraAngles + lVar5,&local_38,(vec3_t *)0x0,&local_48
-                  );
-      pgVar4 = param_1->client;
+      AngleVectors((ent->client->sess).mlgCameraAngles + lVar5,&local_38,(vec3_t *)0x0,&local_48);
+      pgVar4 = ent->client;
       if ((pgVar4->sess).cs.isMLGSpectator != false) {
         (pgVar4->ps).speed = 0;
-        pgVar4 = param_1->client;
+        pgVar4 = ent->client;
         (pgVar4->sess).cmd.angles.xy = (base_vec2_t<int>)0x0;
         (pgVar4->sess).cmd.angles.v[2] = 0;
-        pgVar4 = param_1->client;
+        pgVar4 = ent->client;
       }
       G_SetSpectatorPosition
-                (param_1,(pgVar4->sess).mlgCameraPos + lVar5,(pgVar4->sess).mlgCameraAngles + lVar5)
-      ;
+                (ent,(pgVar4->sess).mlgCameraPos + lVar5,(pgVar4->sess).mlgCameraAngles + lVar5);
     }
-    (param_1->client->sess).mlgCameraSelectedIconIndex =
-         (param_1->client->sess).mlgCameraIconIndex[lVar5];
-    GScr_Notify(param_1,scr_const.spectating_mlg_camera,0);
+    (ent->client->sess).mlgCameraSelectedIconIndex = (ent->client->sess).mlgCameraIconIndex[lVar5];
+    GScr_Notify(ent,scr_const.spectating_mlg_camera,0);
   }
   return;
 }
@@ -966,28 +965,28 @@ void __cdecl Cmd_SetMLGCamera_f(gentity_s *param_1)
 
 void __cdecl
 G_CmdsMP_StopSpectateClientnum_ReplicateFollow_f
-          (gentity_s *param_1,int param_2,int param_3,int param_4)
+          (gentity_s *ent,int clientnumSpectator,int clearCycle,int force)
 
 {
   gclient_s *pgVar1;
   int iVar2;
-  gentity_s *pgVar3;
-  int iVar4;
+  gentity_s *ent_00;
+  int iVar3;
   
-  if ((*(int *)&(param_1->client->sess).cs.team == 0xc9) &&
-     (iVar4 = 0, pgVar3 = g_entities, iVar2 = level.num_entities, 0 < level.num_entities)) {
+  if ((*(int *)&(ent->client->sess).cs.team == 0xc9) &&
+     (iVar3 = 0, ent_00 = g_entities, iVar2 = level.num_entities, 0 < level.num_entities)) {
     do {
-      pgVar1 = pgVar3->client;
+      pgVar1 = ent_00->client;
       if ((pgVar1 != (gclient_s *)0x0) &&
          ((*(int *)&(pgVar1->sess).cs.team == 0xca &&
-          ((pgVar1->sess).cs.indexMLGFollower == param_2)))) {
+          ((pgVar1->sess).cs.indexMLGFollower == clientnumSpectator)))) {
         pgVar1->cycleSpectatorClient = -1;
-        G_CmdsMP_StopSpectating(pgVar3,param_3,param_4);
+        G_CmdsMP_StopSpectating(ent_00,clearCycle,force);
         iVar2 = level.num_entities;
       }
-      iVar4 = iVar4 + 1;
-      pgVar3 = pgVar3 + 1;
-    } while (iVar4 < iVar2);
+      iVar3 = iVar3 + 1;
+      ent_00 = ent_00 + 1;
+    } while (iVar3 < iVar2);
   }
   return;
 }
@@ -1024,7 +1023,7 @@ G_CmdsMP_StopSpectateClientnum_ReplicateFollow_f
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Cmd_StopSpectate_f(gentity_s *param_1,bool param_2)
+void __cdecl Cmd_StopSpectate_f(gentity_s *ent,bool force)
 
 {
   gclient_s *pgVar1;
@@ -1039,10 +1038,10 @@ void __cdecl Cmd_StopSpectate_f(gentity_s *param_1,bool param_2)
   pgVar4 = g_entities + iVar2;
   pgVar1 = pgVar4->client;
   if (((pgVar1 != (gclient_s *)0x0) && ((pgVar1->sess).sessionState == SESS_STATE_SPECTATOR)) &&
-     ((param_2 || (((pgVar1->sess).forceSpectatorClient < 0 && (pgVar1->cycleSpectatorClient < 0))))
-     )) {
+     ((force || (((pgVar1->sess).forceSpectatorClient < 0 && (pgVar1->cycleSpectatorClient < 0))))))
+  {
     pgVar1->cycleSpectatorClient = -1;
-    G_CmdsMP_StopSpectating(pgVar4,1,(uint)param_2);
+    G_CmdsMP_StopSpectating(pgVar4,1,(uint)force);
     if ((*(int *)&(pgVar4->client->sess).cs.team == 0xc9) &&
        (iVar5 = 0, pgVar4 = g_entities, iVar3 = level.num_entities, 0 < level.num_entities)) {
       do {
@@ -1050,7 +1049,7 @@ void __cdecl Cmd_StopSpectate_f(gentity_s *param_1,bool param_2)
         if (((pgVar1 != (gclient_s *)0x0) && (*(int *)&(pgVar1->sess).cs.team == 0xca)) &&
            ((pgVar1->sess).cs.indexMLGFollower == iVar2)) {
           pgVar1->cycleSpectatorClient = -1;
-          G_CmdsMP_StopSpectating(pgVar4,1,(uint)param_2);
+          G_CmdsMP_StopSpectating(pgVar4,1,(uint)force);
           iVar3 = level.num_entities;
         }
         iVar5 = iVar5 + 1;
@@ -1093,7 +1092,7 @@ void __cdecl Cmd_StopSpectate_f(gentity_s *param_1,bool param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Cmd_SetMLGCameraType_f(gentity_s *param_1)
+void __cdecl Cmd_SetMLGCameraType_f(gentity_s *ent)
 
 {
   gclient_s *pgVar1;
@@ -1104,15 +1103,15 @@ void __cdecl Cmd_SetMLGCameraType_f(gentity_s *param_1)
   uchar uVar6;
   int iVar7;
   
-  if (*(int *)&(param_1->client->sess).cs.team == 0xc9) {
+  if (*(int *)&(ent->client->sess).cs.team == 0xc9) {
     pcVar4 = ConcatArgs(1);
     iVar2 = atoi(pcVar4);
     pcVar4 = ConcatArgs(2);
     iVar3 = atoi(pcVar4);
     uVar6 = (uchar)iVar3;
-    (param_1->client->mlgSpectatorClientInfo).cameraTypeMLGSpectator = uVar6;
+    (ent->client->mlgSpectatorClientInfo).cameraTypeMLGSpectator = uVar6;
     if (uVar6 != '\0') {
-      Cmd_StopSpectate_f(param_1,true);
+      Cmd_StopSpectate_f(ent,true);
     }
     iVar3 = 0;
     if (0 < level.num_entities) {
@@ -1165,7 +1164,7 @@ void __cdecl Cmd_SetMLGCameraType_f(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Cmd_SetMLGCameraFocusedClient_f(gentity_s *param_1)
+void __cdecl Cmd_SetMLGCameraFocusedClient_f(gentity_s *ent)
 
 {
   gclient_s *pgVar1;
@@ -1176,13 +1175,13 @@ void __cdecl Cmd_SetMLGCameraFocusedClient_f(gentity_s *param_1)
   int iVar6;
   int iVar7;
   
-  if (*(int *)&(param_1->client->sess).cs.team == 0xc9) {
+  if (*(int *)&(ent->client->sess).cs.team == 0xc9) {
     pcVar4 = ConcatArgs(1);
     iVar2 = atoi(pcVar4);
     pcVar4 = ConcatArgs(2);
     iVar3 = atoi(pcVar4);
     iVar6 = 0;
-    (param_1->client->mlgSpectatorClientInfo).cameraAerialFocusedClient = iVar3;
+    (ent->client->mlgSpectatorClientInfo).cameraAerialFocusedClient = iVar3;
     if (0 < level.num_entities) {
       ppgVar5 = &g_entities->client;
       iVar7 = level.num_entities;
@@ -1219,16 +1218,16 @@ void __cdecl Cmd_SetMLGCameraFocusedClient_f(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Cmd_FollowDrone_f(gentity_s *param_1)
+void __cdecl Cmd_FollowDrone_f(gentity_s *ent)
 
 {
   int iVar1;
   char *_Str;
   
-  if (param_1->client != (gclient_s *)0x0) {
+  if (ent->client != (gclient_s *)0x0) {
     _Str = ConcatArgs(1);
     iVar1 = atoi(_Str);
-    (param_1->client->mlgSpectatorClientInfo).followDroneActive = iVar1;
+    (ent->client->mlgSpectatorClientInfo).followDroneActive = iVar1;
   }
   return;
 }
@@ -1255,14 +1254,14 @@ void __cdecl Cmd_FollowDrone_f(gentity_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_CmdsMP_SayTo(gentity_s *param_1,gentity_s *param_2,int param_3,int param_4,char *param_5,
-              char *param_6,char *param_7)
+G_CmdsMP_SayTo(gentity_s *ent,gentity_s *other,int mode,int color,char *teamString,char *cleanname,
+              char *message)
 
 {
   bool bVar1;
   short sVar2;
   int iVar3;
-  char *pcVar4;
+  char *text;
   undefined1 auStack_148 [32];
   char *local_128;
   char *local_120;
@@ -1271,47 +1270,47 @@ G_CmdsMP_SayTo(gentity_s *param_1,gentity_s *param_2,int param_3,int param_4,cha
   char local_c8 [128];
   ulonglong local_48;
   
-  if (param_2 != (gentity_s *)0x0) {
+  if (other != (gentity_s *)0x0) {
     local_48 = __security_cookie ^ (ulonglong)auStack_148;
-    sVar2 = G_GetEntityIndex(param_2);
+    sVar2 = G_GetEntityIndex(other);
     iVar3 = G_IsEntityInUse((int)sVar2);
-    if (((((iVar3 != 0) && (param_2->client != (gclient_s *)0x0)) &&
-         ((param_2->client->sess).connected == CON_CONNECTED)) &&
-        ((param_3 != 1 || (iVar3 = G_ClientMP_OnSameTeam(param_1,param_2), iVar3 != 0)))) &&
+    if (((((iVar3 != 0) && (other->client != (gclient_s *)0x0)) &&
+         ((other->client->sess).connected == CON_CONNECTED)) &&
+        ((mode != 1 || (iVar3 = G_ClientMP_OnSameTeam(ent,other), iVar3 != 0)))) &&
        ((bVar1 = Dvar_GetBool_Internal_DebugName(DVARBOOL_g_deadChat,"g_deadChat"), bVar1 ||
-        ((iVar3 = G_ClientMP_IsPlaying(param_1), iVar3 != 0 ||
-         (iVar3 = G_ClientMP_IsPlaying(param_2), iVar3 == 0)))))) {
-      if (*(int *)&(param_1->client->sess).cs.team - 0xc9U < 2) {
+        ((iVar3 = G_ClientMP_IsPlaying(ent), iVar3 != 0 ||
+         (iVar3 = G_ClientMP_IsPlaying(other), iVar3 == 0)))))) {
+      if (*(int *)&(ent->client->sess).cs.team - 0xc9U < 2) {
         Com_sprintf(local_108,0x40,"\x1f(\x1eGAME/SPECTATOR\x1f)");
       }
-      else if ((param_1->client->sess).sessionState == SESS_STATE_PLAYING) {
+      else if ((ent->client->sess).sessionState == SESS_STATE_PLAYING) {
         Com_sprintf(local_108,0x40,"\x1f%s");
       }
       else {
         Com_sprintf(local_108,0x40,"\x1f%s(\x1eGAME/DEAD\x1f)");
       }
-      if (param_3 == 1) {
+      if (mode == 1) {
         local_118 = &s__7;
-        local_120 = param_6;
-        local_128 = param_5;
+        local_120 = cleanname;
+        local_128 = teamString;
         Com_sprintf(local_c8,0x80,"%s(\x1e%s\x1f)%s%s: ");
       }
       else {
         local_120 = "^7";
-        local_128 = param_6;
-        if (param_3 == 2) {
+        local_128 = cleanname;
+        if (mode == 2) {
           Com_sprintf(local_c8,0x80,"%s[%s]%s: ");
         }
         else {
           Com_sprintf(local_c8,0x80,"%s%s%s: ");
         }
       }
-      local_118 = (undefined *)CONCAT44(local_118._4_4_,(int)(param_1->s).number);
-      local_120 = param_7;
-      local_128 = (char *)CONCAT44(local_128._4_4_,param_4);
-      pcVar4 = va("%c \"\x1f%s%c%c%s\" %i");
-      sVar2 = G_GetEntityIndex(param_2);
-      SV_Game_SendServerCommand((int)sVar2,SV_CMD_CAN_IGNORE,pcVar4);
+      local_118 = (undefined *)CONCAT44(local_118._4_4_,(int)(ent->s).number);
+      local_120 = message;
+      local_128 = (char *)CONCAT44(local_128._4_4_,color);
+      text = va("%c \"\x1f%s%c%c%s\" %i");
+      sVar2 = G_GetEntityIndex(other);
+      SV_Game_SendServerCommand((int)sVar2,SV_CMD_CAN_IGNORE,text);
     }
   }
   return;
@@ -1353,67 +1352,67 @@ G_CmdsMP_SayTo(gentity_s *param_1,gentity_s *param_2,int param_3,int param_4,cha
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_Say(gentity_s *param_1,gentity_s *param_2,SayModes param_3,char *param_4)
+void __cdecl G_CmdsMP_Say(gentity_s *ent,gentity_s *target,SayModes mode,char *chatText)
 
 {
-  dvar_t *pdVar1;
-  GameModeType GVar2;
+  dvar_t *dvar;
+  GameModeType GVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  char *pcVar5;
+  char *teamString;
   undefined1 auStackY_168 [32];
   char local_128 [64];
   char local_e8 [160];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  pcVar5 = "";
-  iVar4 = *(int *)&(param_1->client->sess).cs.team;
-  GVar2 = Com_GameMode_GetActiveGameMode();
-  iVar3 = 0;
-  if ((param_3 == SAY_TEAM) && ((1 < iVar4 - 1U || (GVar2 == CP)))) {
-    param_3 = SAY_ALL;
+  teamString = "";
+  iVar3 = *(int *)&(ent->client->sess).cs.team;
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  iVar2 = 0;
+  if ((mode == SAY_TEAM) && ((1 < iVar3 - 1U || (GVar1 == CP)))) {
+    mode = SAY_ALL;
   }
-  Core_strcpy(local_128,0x40,(param_1->client->sess).cs.name);
+  Core_strcpy(local_128,0x40,(ent->client->sess).cs.name);
   I_CleanStr(local_128);
-  if (param_3 == SAY_TEAM) {
-    if (1 < *(int *)&(param_1->client->sess).cs.team - 1U) {
+  if (mode == SAY_TEAM) {
+    if (1 < *(int *)&(ent->client->sess).cs.team - 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x319,
                          ASSERT_TYPE_ASSERT,
                          "((ent->client->sess.cs.team == TEAM_AXIS) || (ent->client->sess.cs.team == TEAM_ALLIES))"
                          ,"%s");
     }
-    pdVar1 = DVARSTR_bg_TeamName_Allies;
-    if (*(int *)&(param_1->client->sess).cs.team == 1) {
-      pdVar1 = DVARSTR_bg_TeamName_Axis;
+    dvar = DVARSTR_bg_TeamName_Allies;
+    if (*(int *)&(ent->client->sess).cs.team == 1) {
+      dvar = DVARSTR_bg_TeamName_Axis;
     }
-    if (pdVar1 == (dvar_t *)0x0) {
+    if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    Dvar_CheckFrontendServerThread(pdVar1);
-    pcVar5 = (pdVar1->current).string;
-    iVar4 = 0x35;
+    Dvar_CheckFrontendServerThread(dvar);
+    teamString = (dvar->current).string;
+    iVar3 = 0x35;
   }
-  else if (param_3 == SAY_TELL) {
-    iVar4 = 0x33;
+  else if (mode == SAY_TELL) {
+    iVar3 = 0x33;
   }
   else {
-    iVar4 = 0x37;
+    iVar3 = 0x37;
   }
-  Core_strcpy(local_e8,0x96,param_4);
-  if (param_2 == (gentity_s *)0x0) {
+  Core_strcpy(local_e8,0x96,chatText);
+  if (target == (gentity_s *)0x0) {
     if (0 < level.maxclients) {
       do {
-        G_CmdsMP_SayTo(param_1,g_entities + iVar3,param_3,iVar4,pcVar5,local_128,local_e8);
-        iVar3 = iVar3 + 1;
-      } while (iVar3 < level.maxclients);
+        G_CmdsMP_SayTo(ent,g_entities + iVar2,mode,iVar3,teamString,local_128,local_e8);
+        iVar2 = iVar2 + 1;
+      } while (iVar2 < level.maxclients);
     }
   }
   else {
-    G_CmdsMP_SayTo(param_1,param_2,param_3,iVar4,pcVar5,local_128,local_e8);
+    G_CmdsMP_SayTo(ent,target,mode,iVar3,teamString,local_128,local_e8);
   }
   return;
 }
@@ -1438,7 +1437,7 @@ void __cdecl G_CmdsMP_Say(gentity_s *param_1,gentity_s *param_2,SayModes param_3
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ReportUnknownClientCommand(int param_1,char *param_2)
+void __cdecl ReportUnknownClientCommand(int clientNum,char *cmd)
 
 {
   SvClient *pSVar1;
@@ -1450,17 +1449,17 @@ void __cdecl ReportUnknownClientCommand(int param_1,char *param_2)
   local_18 = __security_cookie ^ (ulonglong)auStackY_478;
   builtin_strncpy(local_448 + 0x20,"*s\"",4);
   builtin_strncpy(local_448,"%c \"GAME/UNKNOWNCLIENTCOMMAND\x1f%.",0x20);
-  if (param_2 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x362,
                        ASSERT_TYPE_ASSERT,"(cmd != 0)","%s");
   }
   Com_sprintf(local_418,0x400,local_448);
-  if (param_1 == -1) {
+  if (clientNum == -1) {
     SV_Game_BroadcastServerCommand(SV_CMD_CAN_IGNORE,local_418);
   }
   else {
-    pSVar1 = SvClient::GetCommonClient(param_1);
+    pSVar1 = SvClient::GetCommonClient(clientNum);
     (**(code **)(pSVar1->_padding_ + 8))(pSVar1,1,local_418);
   }
   return;
@@ -1485,25 +1484,26 @@ void __cdecl ReportUnknownClientCommand(int param_1,char *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_KillPlayerInternal(gentity_s *param_1)
+void __cdecl G_CmdsMP_KillPlayerInternal(gentity_s *playerEnt)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (playerEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x36f,
                        ASSERT_TYPE_ASSERT,"(playerEnt)","%s");
   }
-  if (param_1->client == (gclient_s *)0x0) {
+  if (playerEnt->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x370,
                        ASSERT_TYPE_ASSERT,"(playerEnt->client)","%s");
   }
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] & 0xfffffffc;
-  param_1->health = 0;
-  (param_1->client->sess).cs.healthRatio = 0;
-  (param_1->client->ps).stats[0] = 0;
+  (playerEnt->flags).m_flags[0] = (playerEnt->flags).m_flags[0] & 0xfffffffc;
+  playerEnt->health = 0;
+  (playerEnt->client->sess).cs.healthRatio = 0;
+  (playerEnt->client->ps).stats[0] = 0;
   G_CombatMP_PlayerDie
-            (param_1,param_1,param_1,100000,0,0xe,&NULL_WEAPON,false,(vec3_t *)0x0,HITLOC_NONE,0);
+            (playerEnt,playerEnt,playerEnt,100000,0,0xe,&NULL_WEAPON,false,(vec3_t *)0x0,HITLOC_NONE
+             ,0);
   return;
 }
 
@@ -1537,35 +1537,35 @@ void __cdecl G_CmdsMP_KillPlayerInternal(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_KillClient_f(gentity_s *param_1)
+void __cdecl G_CmdsMP_KillClient_f(gentity_s *ent)
 
 {
   int iVar1;
   int iVar2;
   char *_Str;
-  gentity_s *pgVar3;
+  gentity_s *playerEnt;
   
-  if (param_1->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x38a,
                        ASSERT_TYPE_ASSERT,"( ent->client )","%s");
   }
-  if ((param_1->client->sess).connected == CON_DISCONNECTED) {
+  if ((ent->client->sess).connected == CON_DISCONNECTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x38b,
                        ASSERT_TYPE_ASSERT,"( ent->client->sess.connected != CON_DISCONNECTED )","%s"
                       );
   }
-  if ((param_1->client->sess).sessionState == SESS_STATE_PLAYING) {
-    iVar1 = G_Cmds_AreCheatsOk(param_1);
+  if ((ent->client->sess).sessionState == SESS_STATE_PLAYING) {
+    iVar1 = G_Cmds_AreCheatsOk(ent);
     if (iVar1 != 0) {
       _Str = ConcatArgs(1);
       iVar1 = atoi(_Str);
       if ((-1 < iVar1) && (iVar1 <= level.maxclients)) {
         iVar2 = G_IsEntityInUse(iVar1);
         if (iVar2 != 0) {
-          pgVar3 = G_GetGEntity(iVar1);
-          G_CmdsMP_KillPlayerInternal(pgVar3);
+          playerEnt = G_GetGEntity(iVar1);
+          G_CmdsMP_KillPlayerInternal(playerEnt);
         }
       }
     }
@@ -1593,27 +1593,26 @@ void __cdecl G_CmdsMP_KillClient_f(gentity_s *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_ForceMispredict_f(gentity_s *param_1)
+void __cdecl G_CmdsMP_ForceMispredict_f(gentity_s *ent)
 
 {
-  uint uVar1;
-  int iVar2;
-  playerState_s *ppVar3;
-  SvClientMP *pSVar4;
+  uint clientIndex;
+  int iVar1;
+  playerState_s *ppVar2;
+  SvClientMP *pSVar3;
   BobCycle local_28;
   
-  if (param_1 != (gentity_s *)0x0) {
-    iVar2 = G_Cmds_AreCheatsOk(param_1);
-    if ((iVar2 != 0) && (ppVar3 = G_GetEntityPlayerState(param_1), ppVar3 != (playerState_s *)0x0))
-    {
-      uVar1 = ppVar3->clientNum;
-      iVar2 = ComCharacterLimits::GetCharacterMaxCount();
-      if ((int)uVar1 < iVar2) {
-        pSVar4 = SV_Client_GetMpClient(uVar1);
-        pSVar4->isForceMispredict = true;
-        BobCycle::UnpackBobCycle(&local_28,&ppVar3->packedBobCycle);
+  if (ent != (gentity_s *)0x0) {
+    iVar1 = G_Cmds_AreCheatsOk(ent);
+    if ((iVar1 != 0) && (ppVar2 = G_GetEntityPlayerState(ent), ppVar2 != (playerState_s *)0x0)) {
+      clientIndex = ppVar2->clientNum;
+      iVar1 = ComCharacterLimits::GetCharacterMaxCount();
+      if ((int)clientIndex < iVar1) {
+        pSVar3 = SV_Client_GetMpClient(clientIndex);
+        pSVar3->isForceMispredict = true;
+        BobCycle::UnpackBobCycle(&local_28,&ppVar2->packedBobCycle);
         local_28.animCycle = 0;
-        BobCycle::PackBobCycle(&local_28,&ppVar3->packedBobCycle);
+        BobCycle::PackBobCycle(&local_28,&ppVar2->packedBobCycle);
       }
     }
     return;
@@ -1646,26 +1645,26 @@ void __cdecl G_CmdsMP_ForceMispredict_f(gentity_s *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_ForceMatchStart_f(gentity_s *param_1)
+void __cdecl G_CmdsMP_ForceMatchStart_f(gentity_s *ent)
 
 {
   int iVar1;
   playerState_s *ppVar2;
-  scrContext_t *psVar3;
+  scrContext_t *scrContext;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x401,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  iVar1 = G_Cmds_AreCheatsOk(param_1);
+  iVar1 = G_Cmds_AreCheatsOk(ent);
   if (iVar1 != 0) {
-    ppVar2 = G_GetEntityPlayerState(param_1);
+    ppVar2 = G_GetEntityPlayerState(ent);
     if (ppVar2 != (playerState_s *)0x0) {
       iVar1 = ComCharacterLimits::GetCharacterMaxCount();
       if (ppVar2->clientNum < iVar1) {
-        psVar3 = ScriptContext_Server();
-        Scr_NotifyLevel(psVar3,scr_const.forcematchstart,0);
+        scrContext = ScriptContext_Server();
+        Scr_NotifyLevel(scrContext,scr_const.forcematchstart,0);
         return;
       }
     }
@@ -1694,17 +1693,17 @@ void __cdecl G_CmdsMP_ForceMatchStart_f(gentity_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_SetStreamPos_f(gentity_s *param_1)
+void __cdecl G_CmdsMP_SetStreamPos_f(gentity_s *ent)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   int iVar3;
   playerState_s *ppVar4;
-  char *pcVar5;
-  float fVar6;
-  undefined1 auVar7 [16];
-  undefined1 auVar8 [64];
+  char *text;
+  float fVar5;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
   undefined1 auStackY_118 [32];
   vec3_t local_b8;
   vec3_t local_a8;
@@ -1712,7 +1711,7 @@ void __cdecl G_CmdsMP_SetStreamPos_f(gentity_s *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x41d,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
@@ -1723,31 +1722,31 @@ void __cdecl G_CmdsMP_SetStreamPos_f(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x41e,
                        ASSERT_TYPE_ASSERT,"( Sys_IsServerThread() )","%s");
   }
-  iVar3 = G_Cmds_AreCheatsOk(param_1);
+  iVar3 = G_Cmds_AreCheatsOk(ent);
   if (iVar3 != 0) {
-    ppVar4 = G_GetEntityPlayerState(param_1);
+    ppVar4 = G_GetEntityPlayerState(ent);
     if (ppVar4 != (playerState_s *)0x0) {
       iVar3 = ComCharacterLimits::GetCharacterMaxCount();
       if (ppVar4->clientNum < iVar3) {
         AngleVectors(&ppVar4->viewangles,&local_b8,(vec3_t *)0x0,(vec3_t *)0x0);
-        auVar8 = ZEXT464(0x3f800000);
-        auVar7 = ZEXT416((uint)SQRT(local_b8.v[1] * local_b8.v[1] + local_b8.v[0] * local_b8.v[0] +
+        auVar7 = ZEXT464(0x3f800000);
+        auVar6 = ZEXT416((uint)SQRT(local_b8.v[1] * local_b8.v[1] + local_b8.v[0] * local_b8.v[0] +
                                     local_b8.v[2] * local_b8.v[2]));
-        auVar1 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
-        auVar1 = vblendvps_avx(auVar7,auVar8._0_16_,auVar1);
-        fVar6 = 1.0 / auVar1._0_4_;
-        local_b8.v[0] = local_b8.v[0] * fVar6;
-        local_b8.v[1] = local_b8.v[1] * fVar6;
-        local_b8.v[2] = local_b8.v[2] * fVar6;
+        auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
+        auVar1 = vblendvps_avx(auVar6,auVar7._0_16_,auVar1);
+        fVar5 = 1.0 / auVar1._0_4_;
+        local_b8.v[0] = local_b8.v[0] * fVar5;
+        local_b8.v[1] = local_b8.v[1] * fVar5;
+        local_b8.v[2] = local_b8.v[2] * fVar5;
         local_a8.v[0] = local_b8.v[0] * 262144.0 + (ppVar4->origin).v[0];
         local_a8.v[1] = local_b8.v[1] * 262144.0 + (ppVar4->origin).v[1];
         local_a8.v[2] = local_b8.v[2] * 262144.0 + (ppVar4->origin).v[2];
         PhysicsQuery_LegacyTrace
                   (PHYSICS_WORLD_ID_FIRST,&local_98,&ppVar4->origin,&local_a8,&bounds_origin,0,1,
                    0x811,1,(uchar *)0x0,All);
-        if (local_98.fraction < auVar8._0_4_) {
-          pcVar5 = va("%c \"setstreampos to [ %.2f, %.2f, %.2f ]\"");
-          SV_Game_SendServerCommand(ppVar4->clientNum,SV_CMD_CAN_IGNORE,pcVar5);
+        if (local_98.fraction < auVar7._0_4_) {
+          text = va("%c \"setstreampos to [ %.2f, %.2f, %.2f ]\"");
+          SV_Game_SendServerCommand(ppVar4->clientNum,SV_CMD_CAN_IGNORE,text);
           G_WorldStreaming_SetNextStreamPosition
                     (ppVar4->clientNum,SERVER_CODE,DEFAULT,&local_98.position,(gentity_s *)0x0,1);
         }
@@ -1775,13 +1774,13 @@ void __cdecl G_CmdsMP_SetStreamPos_f(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_ClearStreamPos_f(gentity_s *param_1)
+void __cdecl G_CmdsMP_ClearStreamPos_f(gentity_s *ent)
 
 {
   bool bVar1;
   playerState_s *ppVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x454,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
@@ -1792,7 +1791,7 @@ void __cdecl G_CmdsMP_ClearStreamPos_f(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x455,
                        ASSERT_TYPE_ASSERT,"( Sys_IsServerThread() )","%s");
   }
-  ppVar2 = G_GetEntityPlayerState(param_1);
+  ppVar2 = G_GetEntityPlayerState(ent);
   G_WorldStreaming_ClearNextStreamView(ppVar2->clientNum,SERVER_CODE);
   return;
 }
@@ -1824,12 +1823,12 @@ void __cdecl G_CmdsMP_ClearStreamPos_f(gentity_s *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_LuiNotifyServer_f(gentity_s *param_1)
+void __cdecl G_CmdsMP_LuiNotifyServer_f(gentity_s *pEnt)
 
 {
   int iVar1;
-  uint uVar2;
-  scrContext_t *psVar3;
+  uint luiStringIndex;
+  scrContext_t *scrContext;
   char *local_res10 [3];
   
   if (SvPersistentGlobals::ms_allocatedType != MP) {
@@ -1845,29 +1844,29 @@ void __cdecl G_CmdsMP_LuiNotifyServer_f(gentity_s *param_1)
                       );
   }
   if (*(char *)((longlong)&SvPersistentGlobals::ms_svPersistent[4].m_skelMemSize + 2) != '\0') {
-    G_Cmds_LuiNotifyServer_StrChannel_f(param_1);
+    G_Cmds_LuiNotifyServer_StrChannel_f(pEnt);
     return;
   }
-  psVar3 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   iVar1 = SV_Cmd_Argc();
   if (iVar1 == 4) {
     iVar1 = SV_Cmd_ArgInt(3);
     if (iVar1 != sv_serverId_value) {
       return;
     }
-    uVar2 = SV_Cmd_ArgInt(1);
-    iVar1 = NetConstStrings_GetLuiStringName(uVar2,local_res10);
+    luiStringIndex = SV_Cmd_ArgInt(1);
+    iVar1 = NetConstStrings_GetLuiStringName(luiStringIndex,local_res10);
     if (iVar1 != 0) {
       iVar1 = SV_Cmd_ArgInt(2);
-      Scr_AddInt(psVar3,iVar1);
+      Scr_AddInt(scrContext,iVar1);
       goto LAB_141282e93;
     }
   }
-  Scr_AddInt(psVar3,-1);
+  Scr_AddInt(scrContext,-1);
   local_res10[0] = "bad";
 LAB_141282e93:
-  Scr_AddString(psVar3,local_res10[0]);
-  G_Cmds_InvokeLuiCallback(param_1,2);
+  Scr_AddString(scrContext,local_res10[0]);
+  G_Cmds_InvokeLuiCallback(pEnt,2);
   return;
 }
 
@@ -1894,7 +1893,7 @@ LAB_141282e93:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_ATClientRemoteDebug(int param_1,bool param_2)
+void __cdecl G_CmdsMP_ATClientRemoteDebug(int requesterClientNum,bool enable)
 
 {
   uint *puVar1;
@@ -1902,27 +1901,27 @@ void __cdecl G_CmdsMP_ATClientRemoteDebug(int param_1,bool param_2)
   bool bVar3;
   SvClientMP *pSVar4;
   SvClient *pSVar5;
-  dvar_t *pdVar6;
-  char *pcVar7;
-  uint uVar8;
+  dvar_t *dvar;
+  char *cmd;
+  uint uVar6;
   uint local_res18 [2];
   
   pSVar4 = SV_GetPlayerByName();
   if (pSVar4 != (SvClientMP *)0x0) {
-    if (param_2) {
+    if (enable) {
       bitarray_base<bitarray<224>_>::setBit
-                ((bitarray_base<bitarray<224>_> *)&pSVar4->debugInfoSubscribers,param_1);
+                ((bitarray_base<bitarray<224>_> *)&pSVar4->debugInfoSubscribers,requesterClientNum);
     }
     else {
-      if (0xdf < (uint)param_1) {
+      if (0xdf < (uint)requesterClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
       puVar1 = (uint *)((longlong)((pSVar4->antiCheatData).recentlySightedClients + -9) +
-                       (ulonglong)((uint)param_1 >> 5) * 4);
-      *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+                       (ulonglong)((uint)requesterClientNum >> 5) * 4);
+      *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)requesterClientNum & 0x1f));
     }
     if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
@@ -1930,8 +1929,8 @@ void __cdecl G_CmdsMP_ATClientRemoteDebug(int param_1,bool param_2)
                          ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
     }
     pSVar5 = SvClient::GetCommonClient(0);
-    uVar8 = (uint)(((longlong)pSVar4 - (longlong)pSVar5) / 0x5ca60);
-    if (199 < uVar8) {
+    uVar6 = (uint)(((longlong)pSVar4 - (longlong)pSVar5) / 0x5ca60);
+    if (199 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x430,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 200 )",
@@ -1950,18 +1949,18 @@ void __cdecl G_CmdsMP_ATClientRemoteDebug(int param_1,bool param_2)
                          ASSERT_TYPE_ASSERT,"( ms_svGameGlobals )","%s");
     }
     pgVar2 = SvGameGlobals::ms_svGameGlobals->gentities;
-    pdVar6 = Dvar_FindVarByName("NRNQRLQKOR");
-    if (pdVar6 != (dvar_t *)0x0) {
-      bVar3 = NetConstStrings_GetNetworkDvarIndex(pdVar6,local_res18);
+    dvar = Dvar_FindVarByName("NRNQRLQKOR");
+    if (dvar != (dvar_t *)0x0) {
+      bVar3 = NetConstStrings_GetNetworkDvarIndex(dvar,local_res18);
       if (bVar3) {
-        pcVar7 = va("%c %i \"%d\"");
-        uVar8 = (uint)pgVar2[(int)uVar8].s.number;
-        if (uVar8 == 0xffffffff) {
-          SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar7);
+        cmd = va("%c %i \"%d\"");
+        uVar6 = (uint)pgVar2[(int)uVar6].s.number;
+        if (uVar6 == 0xffffffff) {
+          SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
           return;
         }
-        pSVar5 = SvClient::GetCommonClient(uVar8);
-        (**(code **)(pSVar5->_padding_ + 8))(pSVar5,2,pcVar7);
+        pSVar5 = SvClient::GetCommonClient(uVar6);
+        (**(code **)(pSVar5->_padding_ + 8))(pSVar5,2,cmd);
       }
     }
   }
@@ -1988,14 +1987,14 @@ void __cdecl G_CmdsMP_ATClientRemoteDebug(int param_1,bool param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_ATClientState(int param_1)
+void __cdecl G_CmdsMP_ATClientState(int fromClientNum)
 
 {
   int iVar1;
   SvClient *pSVar2;
   SvClient *pSVar3;
-  char *pcVar4;
-  uint uVar5;
+  char *cmd;
+  uint clientNum;
   
   iVar1 = SV_Cmd_Argc();
   if (1 < iVar1) {
@@ -2005,31 +2004,31 @@ void __cdecl G_CmdsMP_ATClientState(int param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                          ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
     }
-    pSVar2 = SvClient::GetCommonClient(param_1);
-    if ((pSVar2 != (SvClient *)0x0) && (uVar5 = 0, 0 < (int)SvClient::ms_clientCount)) {
+    pSVar2 = SvClient::GetCommonClient(fromClientNum);
+    if ((pSVar2 != (SvClient *)0x0) && (clientNum = 0, 0 < (int)SvClient::ms_clientCount)) {
       do {
-        pSVar3 = SvClient::GetCommonClient(uVar5);
+        pSVar3 = SvClient::GetCommonClient(clientNum);
         if (CS_RECONNECTING < pSVar3->state) {
-          if (0xdf < uVar5) {
+          if (0xdf < clientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((pSVar2[0x45b].lastUsercmd.sightedClientsMask.data[(ulonglong)(uVar5 >> 5) + 4] &
-              0x80000000U >> ((byte)uVar5 & 0x1f)) != 0) {
-            pcVar4 = va("%c %i \"%s\"");
-            if (uVar5 == 0xffffffff) {
-              SV_Game_BroadcastServerCommand(SV_CMD_CAN_IGNORE,pcVar4);
+          if ((pSVar2[0x45b].lastUsercmd.sightedClientsMask.data[(ulonglong)(clientNum >> 5) + 4] &
+              0x80000000U >> ((byte)clientNum & 0x1f)) != 0) {
+            cmd = va("%c %i \"%s\"");
+            if (clientNum == 0xffffffff) {
+              SV_Game_BroadcastServerCommand(SV_CMD_CAN_IGNORE,cmd);
             }
             else {
-              pSVar3 = SvClient::GetCommonClient(uVar5);
+              pSVar3 = SvClient::GetCommonClient(clientNum);
               (**(code **)(pSVar3->_padding_ + 8))(pSVar3,1);
             }
           }
         }
-        uVar5 = uVar5 + 1;
-      } while ((int)uVar5 < (int)SvClient::ms_clientCount);
+        clientNum = clientNum + 1;
+      } while ((int)clientNum < (int)SvClient::ms_clientCount);
     }
   }
   return;
@@ -2076,7 +2075,7 @@ void __cdecl G_CmdsMP_ATClientState(int param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CmdsMP_ClientCommand(int param_1)
+void __cdecl G_CmdsMP_ClientCommand(int clientNum)
 
 {
   byte *pbVar1;
@@ -2087,526 +2086,526 @@ void __cdecl G_CmdsMP_ClientCommand(int param_1)
   bool bVar6;
   int iVar7;
   int iVar8;
+  int parm2;
+  int parm1;
   int iVar9;
-  int iVar10;
-  int iVar11;
-  char *pcVar12;
-  char *pcVar13;
-  bitarray<224> *pbVar14;
-  uint uVar15;
-  gclient_s **ppgVar16;
-  uchar uVar17;
-  longlong lVar18;
-  gentity_s *pgVar19;
-  longlong lVar20;
-  uint uVar21;
+  char *pcVar10;
+  char *name;
+  bitarray<224> *pbVar11;
+  uint uVar12;
+  gclient_s **ppgVar13;
+  uchar uVar14;
+  longlong lVar15;
+  gentity_s *pgVar16;
+  longlong lVar17;
+  uint uVar18;
   undefined1 auStackY_488 [32];
   bitarray<224> local_458;
   byte local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_488;
-  pgVar19 = g_entities + param_1;
-  if (pgVar19->client == (gclient_s *)0x0) {
+  pgVar16 = g_entities + clientNum;
+  if (pgVar16->client == (gclient_s *)0x0) {
     return;
   }
   SV_Cmd_ArgvBuffer(0,(char *)local_438,0x400);
-  pcVar13 = (char *)0x0;
-  pcVar12 = pcVar13;
-  lVar20 = 0x7fffffff;
+  name = (char *)0x0;
+  pcVar10 = name;
+  lVar17 = 0x7fffffff;
   do {
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143d05a2c];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143d05a2c];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141280d26;
       }
     }
-    lVar20 = lVar20 + -1;
-  } while (uVar21 != 0);
-  Cmd_CheckNetNotify_f(param_1);
+    lVar17 = lVar17 + -1;
+  } while (uVar18 != 0);
+  Cmd_CheckNetNotify_f(clientNum);
   return;
   while( true ) {
     if (*pbVar1 != *pbVar2) goto LAB_141280ed4;
-    lVar20 = lVar20 + -1;
+    lVar17 = lVar17 + -1;
     if (*pbVar1 == 0) break;
 LAB_141280ea1:
-    pbVar1 = local_438 + (longlong)pcVar12;
-    pbVar2 = (byte *)(pcVar12 + 0x143cc6e10);
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    pbVar1 = local_438 + (longlong)pcVar10;
+    pbVar2 = (byte *)(pcVar10 + 0x143cc6e10);
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
   bVar6 = G_GameInterface_PlayingBR();
   if (!bVar6) {
 LAB_141280ed4:
-    pgVar5 = pgVar19->client;
+    pgVar5 = pgVar16->client;
     if ((pgVar5->ps).pm_type == 6) {
       return;
     }
-    pcVar12 = pcVar13;
-    lVar20 = 0x7fffffff;
+    pcVar10 = name;
+    lVar17 = 0x7fffffff;
     do {
-      bVar3 = local_438[(longlong)pcVar12];
-      uVar21 = (uint)bVar3;
-      bVar4 = pcVar12[0x143fb6d48];
-      pcVar12 = pcVar12 + 1;
-      if (lVar20 == 0) break;
+      bVar3 = local_438[(longlong)pcVar10];
+      uVar18 = (uint)bVar3;
+      bVar4 = pcVar10[0x143fb6d48];
+      pcVar10 = pcVar10 + 1;
+      if (lVar17 == 0) break;
       if ((uint)bVar3 != (uint)bVar4) {
-        uVar21 = bVar3 + 0x20;
+        uVar18 = bVar3 + 0x20;
         if (0x19 < bVar3 - 0x41) {
-          uVar21 = (uint)bVar3;
+          uVar18 = (uint)bVar3;
         }
-        uVar15 = bVar4 + 0x20;
+        uVar12 = bVar4 + 0x20;
         if (0x19 < bVar4 - 0x41) {
-          uVar15 = (uint)bVar4;
+          uVar12 = (uint)bVar4;
         }
-        if (uVar21 != uVar15) {
-          pcVar12 = pcVar13;
-          lVar20 = 0x7fffffff;
+        if (uVar18 != uVar12) {
+          pcVar10 = name;
+          lVar17 = 0x7fffffff;
           goto LAB_141280f4c;
         }
       }
-      lVar20 = lVar20 + -1;
-    } while (uVar21 != 0);
+      lVar17 = lVar17 + -1;
+    } while (uVar18 != 0);
     G_CmdsMP_SpectateCycle_f(pgVar5,1);
     return;
   }
   goto LAB_141280fd1;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281c0c;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281bb1:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6eb8];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6eb8];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  G_CmdsMP_ForceMatchStart_f(pgVar19);
+  G_CmdsMP_ForceMatchStart_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_14128188c;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281831:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143f9b314];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143f9b314];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_Noclip_f(pgVar19);
+  Cmd_Noclip_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_1412818e9;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_14128188c:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6084];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6084];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_UFO_f(pgVar19,false);
+  Cmd_UFO_f(pgVar16,false);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_1412819ea;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_1412818e9:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143de3734];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143de3734];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
   if (pgVar5 == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x37b,
                        ASSERT_TYPE_ASSERT,"( ent->client )","%s");
   }
-  if ((pgVar19->client->sess).connected == CON_DISCONNECTED) {
+  if ((pgVar16->client->sess).connected == CON_DISCONNECTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x37c,
                        ASSERT_TYPE_ASSERT,"( ent->client->sess.connected != CON_DISCONNECTED )","%s"
                       );
   }
-  if ((pgVar19->client->sess).sessionState != SESS_STATE_PLAYING) {
+  if ((pgVar16->client->sess).sessionState != SESS_STATE_PLAYING) {
     return;
   }
-  iVar7 = G_Cmds_AreCheatsOk(pgVar19);
+  iVar7 = G_Cmds_AreCheatsOk(pgVar16);
   if (iVar7 == 0) {
     return;
   }
-  G_CmdsMP_KillPlayerInternal(pgVar19);
+  G_CmdsMP_KillPlayerInternal(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281a45;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_1412819ea:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6e80];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6e80];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  G_CmdsMP_KillClient_f(pgVar19);
+  G_CmdsMP_KillClient_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281aa0;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281a45:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6e90];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6e90];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_Where_f(pgVar19);
+  Cmd_Where_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281afb;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281aa0:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6e98];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6e98];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_Dvar_SetSv(pgVar19);
+  Cmd_Dvar_SetSv(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281b56;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281afb:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6160];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6160];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_SetViewpos_f(pgVar19);
+  Cmd_SetViewpos_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281bb1;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281b56:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6ea0];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6ea0];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  G_CmdsMP_ForceMispredict_f(pgVar19);
+  G_CmdsMP_ForceMispredict_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281831;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_1412817d6:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6e70];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6e70];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_Notarget_f(pgVar19);
+  Cmd_Notarget_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281c67;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281c0c:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6ed0];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6ed0];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  G_CmdsMP_SetStreamPos_f(pgVar19);
+  G_CmdsMP_SetStreamPos_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281cc2;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281c67:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6ee0];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6ee0];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  G_CmdsMP_ClearStreamPos_f(pgVar19);
+  G_CmdsMP_ClearStreamPos_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281d1d;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281cc2:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb60c8];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb60c8];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_UFO_Viewmodel_f(pgVar19);
+  Cmd_UFO_Viewmodel_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      lVar18 = 0x7fffffff;
-      if (uVar21 != uVar15) goto LAB_141281d74;
+      lVar15 = 0x7fffffff;
+      if (uVar18 != uVar12) goto LAB_141281d74;
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281d1d:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6ef8];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6ef8];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  G_Debug_PrintEntityDebugInfoToConsole(false,param_1);
+  G_Debug_PrintEntityDebugInfoToConsole(false,clientNum);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
+      if (uVar18 != uVar12) {
         iVar7 = I_stricmp((char *)local_438,"dropabot");
         if (iVar7 == 0) {
-          pbVar14 = Com_Teams_GetAllTeamFlags();
+          pbVar11 = Com_Teams_GetAllTeamFlags();
           GStatic::ClearActiveStatics();
-          SV_ClientMP_DropBots(1,pbVar14);
+          SV_ClientMP_DropBots(1,pbVar11);
           GStatic::SetActiveStatics();
           return;
         }
         iVar7 = I_stricmp((char *)local_438,"dropallbots");
         if (iVar7 == 0) {
-          pbVar14 = Com_Teams_GetAllTeamFlags();
+          pbVar11 = Com_Teams_GetAllTeamFlags();
         }
         else {
           iVar7 = I_stricmp((char *)local_438,"dropallalliesbots");
           if (iVar7 == 0) {
-            pbVar14 = Com_Teams_GetTeamFlag(&local_458,TEAM_ALLIES);
+            pbVar11 = Com_Teams_GetTeamFlag(&local_458,TEAM_ALLIES);
             GStatic::ClearActiveStatics();
-            SV_ClientMP_DropBots(-1,pbVar14);
+            SV_ClientMP_DropBots(-1,pbVar11);
             GStatic::SetActiveStatics();
             return;
           }
@@ -2614,14 +2613,14 @@ LAB_141281d1d:
           if (iVar7 != 0) {
             iVar7 = I_stricmp((char *)local_438,"dropalltestclients");
             if (iVar7 == 0) {
-              pbVar14 = Com_Teams_GetAllTeamFlags();
+              pbVar11 = Com_Teams_GetAllTeamFlags();
             }
             else {
               iVar7 = I_stricmp((char *)local_438,"dropallalliestestclients");
               if (iVar7 == 0) {
-                pbVar14 = Com_Teams_GetTeamFlag(&local_458,TEAM_ALLIES);
+                pbVar11 = Com_Teams_GetTeamFlag(&local_458,TEAM_ALLIES);
                 GStatic::ClearActiveStatics();
-                SV_ClientMP_DropTestClients(-1,pbVar14);
+                SV_ClientMP_DropTestClients(-1,pbVar11);
                 GStatic::SetActiveStatics();
                 return;
               }
@@ -2649,42 +2648,42 @@ LAB_141281d1d:
                 }
                 iVar7 = I_stricmp((char *)local_438,"g_testCmd");
                 if (iVar7 == 0) {
-                  G_Cmds_TestCmd_f(pgVar19);
+                  G_Cmds_TestCmd_f(pgVar16);
                   return;
                 }
                 iVar7 = I_stricmp((char *)local_438,"setspectatorviewpos");
                 if (iVar7 == 0) {
-                  Cmd_SetSpectatorViewpos_f(pgVar19);
+                  Cmd_SetSpectatorViewpos_f(pgVar16);
                   return;
                 }
                 iVar7 = I_stricmp((char *)local_438,"g_enableATClientRemoteDebug");
                 if (iVar7 == 0) {
-                  G_CmdsMP_ATClientRemoteDebug(param_1,true);
+                  G_CmdsMP_ATClientRemoteDebug(clientNum,true);
                   return;
                 }
                 iVar7 = I_stricmp((char *)local_438,"g_disableATClientRemoteDebug");
                 if (iVar7 == 0) {
-                  G_CmdsMP_ATClientRemoteDebug(param_1,false);
+                  G_CmdsMP_ATClientRemoteDebug(clientNum,false);
                   return;
                 }
                 iVar7 = I_stricmp((char *)local_438,"ATClientState");
                 if (iVar7 == 0) {
-                  G_CmdsMP_ATClientState(param_1);
+                  G_CmdsMP_ATClientState(clientNum);
                   return;
                 }
                 iVar7 = I_stricmp((char *)local_438,"mpon");
                 if (iVar7 == 0) {
-                  Cmd_ModelPreviewer_f(pgVar19,1);
+                  Cmd_ModelPreviewer_f(pgVar16,1);
                   return;
                 }
                 iVar7 = I_stricmp((char *)local_438,"mpoff");
                 if (iVar7 == 0) {
-                  Cmd_ModelPreviewer_f(pgVar19,0);
+                  Cmd_ModelPreviewer_f(pgVar16,0);
                   return;
                 }
                 iVar7 = I_stricmp((char *)local_438,"cfx_exploder");
                 if (iVar7 == 0) {
-                  Cmd_CreateFx_Exploder_f(pgVar19);
+                  Cmd_CreateFx_Exploder_f(pgVar16);
                   return;
                 }
                 iVar7 = I_stricmp((char *)local_438,"umbraPortalList");
@@ -2699,7 +2698,7 @@ LAB_141281d1d:
                 }
                 iVar7 = I_stricmp((char *)local_438,"blarg");
                 if (iVar7 == 0) {
-                  Cmd_SetExtraGameRevenueRate(pgVar19);
+                  Cmd_SetExtraGameRevenueRate(pgVar16);
                   return;
                 }
                 iVar7 = I_stricmp((char *)local_438,"validateLootNodes");
@@ -2711,74 +2710,74 @@ LAB_141281d1d:
                 if (iVar7 == 0) {
                   iVar7 = SV_Cmd_ArgInt(5);
                   iVar8 = SV_Cmd_ArgInt(4);
-                  iVar11 = SV_Cmd_ArgInt(3);
-                  iVar9 = SV_Cmd_ArgInt(2);
-                  iVar10 = SV_Cmd_ArgInt(1);
+                  iVar9 = SV_Cmd_ArgInt(3);
+                  parm2 = SV_Cmd_ArgInt(2);
+                  parm1 = SV_Cmd_ArgInt(1);
                   G_CalloutMarkerPings_ProcessPredictedCommand
-                            (param_1,iVar10,iVar9,iVar11,iVar8,iVar7);
+                            (clientNum,parm1,parm2,iVar9,iVar8,iVar7);
                   return;
                 }
-                ReportUnknownClientCommand(param_1,(char *)local_438);
+                ReportUnknownClientCommand(clientNum,(char *)local_438);
                 return;
               }
-              pbVar14 = Com_Teams_GetTeamFlag(&local_458,TEAM_AXIS);
+              pbVar11 = Com_Teams_GetTeamFlag(&local_458,TEAM_AXIS);
             }
             GStatic::ClearActiveStatics();
-            SV_ClientMP_DropTestClients(-1,pbVar14);
+            SV_ClientMP_DropTestClients(-1,pbVar11);
             GStatic::SetActiveStatics();
             return;
           }
-          pbVar14 = Com_Teams_GetTeamFlag(&local_458,TEAM_AXIS);
+          pbVar11 = Com_Teams_GetTeamFlag(&local_458,TEAM_AXIS);
         }
         GStatic::ClearActiveStatics();
-        SV_ClientMP_DropBots(-1,pbVar14);
+        SV_ClientMP_DropBots(-1,pbVar11);
         GStatic::SetActiveStatics();
         return;
       }
     }
-    lVar18 = lVar18 + -1;
-    if (uVar21 == 0) break;
+    lVar15 = lVar15 + -1;
+    if (uVar18 == 0) break;
 LAB_141281d74:
-    bVar3 = local_438[(longlong)pcVar13];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar13[0x143fb6f08];
-    pcVar13 = pcVar13 + 1;
-    if (lVar18 == 0) break;
+    bVar3 = local_438[(longlong)name];
+    uVar18 = (uint)bVar3;
+    bVar4 = name[0x143fb6f08];
+    name = name + 1;
+    if (lVar15 == 0) break;
   }
-  G_Debug_PrintEntityDebugInfoToCSV("",param_1);
+  G_Debug_PrintEntityDebugInfoToCSV("",clientNum);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_1412816c5;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281653:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6e40];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6e40];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
   iVar7 = SV_Cmd_Argc();
   if (iVar7 < 3) {
     Com_PrintError(0xf,"USAGE: GiveCharacter <entity number> <string command>\n");
     return;
   }
-  pcVar12 = SV_Cmd_Argv(1);
-  iVar7 = atoi(pcVar12);
+  pcVar10 = SV_Cmd_Argv(1);
+  iVar7 = atoi(pcVar10);
   if ((iVar7 < 0) || (iVar8 = ComCharacterLimits::GetCharacterMaxCount(), iVar8 <= iVar7)) {
     if (ComCharacterLimits::ms_isGameDataValid != false) {
       Com_PrintError(0xf,
@@ -2790,199 +2789,199 @@ LAB_141281653:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  pgVar19 = g_entities + iVar7;
+  pgVar16 = g_entities + iVar7;
   iVar8 = G_IsEntityInUse(iVar7);
   if (iVar8 == 0) {
     Com_PrintError(0xf,"GiveCharacter: Entity %d is not currently being used.\n");
     return;
   }
-  iVar8 = G_Cmds_AreCheatsOk(pgVar19);
+  iVar8 = G_Cmds_AreCheatsOk(pgVar16);
   if (iVar8 == 0) {
     return;
   }
-  bVar6 = G_Utils_IsClientOrAgent(pgVar19);
+  bVar6 = G_Utils_IsClientOrAgent(pgVar16);
   if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x3c9,
                        ASSERT_TYPE_ASSERT,"(G_Utils_IsClientOrAgent( gentity ))","%s");
   }
-  pcVar12 = ConcatArgs(3);
-  iVar8 = atoi(pcVar12);
-  pcVar12 = ConcatArgs(2);
-  if (pcVar12 == (char *)0x0) {
+  pcVar10 = ConcatArgs(3);
+  iVar8 = atoi(pcVar10);
+  pcVar10 = ConcatArgs(2);
+  if (pcVar10 == (char *)0x0) {
     return;
   }
-  if (*pcVar12 == '\0') {
+  if (*pcVar10 == '\0') {
     return;
   }
   if (level.maxclients <= iVar7) {
-    iVar11 = ComCharacterLimits::GetCharacterMaxCount();
-    uVar21 = (uint)(iVar7 < iVar11);
+    iVar9 = ComCharacterLimits::GetCharacterMaxCount();
+    uVar18 = (uint)(iVar7 < iVar9);
     if (level.maxclients <= iVar7) goto LAB_1412822e8;
   }
-  uVar21 = SV_BotIsBot(iVar7);
+  uVar18 = SV_BotIsBot(iVar7);
 LAB_1412822e8:
-  G_Cmds_GiveInternal(pgVar19,pcVar12,iVar8,uVar21);
+  G_Cmds_GiveInternal(pgVar16,pcVar10,iVar8,uVar18);
   return;
   while( true ) {
     if (*pbVar1 != *pbVar2) {
-      pcVar12 = pcVar13;
-      lVar20 = 0x7fffffff;
+      pcVar10 = name;
+      lVar17 = 0x7fffffff;
       goto LAB_141280fe4;
     }
-    lVar20 = lVar20 + -1;
+    lVar17 = lVar17 + -1;
     if (*pbVar1 == 0) break;
 LAB_141280fab:
-    pbVar1 = local_438 + (longlong)pcVar12;
-    pbVar2 = (byte *)(pcVar12 + 0x143cc6e10);
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    pbVar1 = local_438 + (longlong)pcVar10;
+    pbVar2 = (byte *)(pcVar10 + 0x143cc6e10);
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
 LAB_141280fd1:
-  G_CmdsMP_LuiNotifyServer_f(pgVar19);
+  G_CmdsMP_LuiNotifyServer_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281280;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281180:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6db8];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6db8];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
   if (*(int *)&(pgVar5->sess).cs.team != 0xc9) {
     return;
   }
-  pcVar12 = ConcatArgs(1);
-  iVar7 = atoi(pcVar12);
-  pcVar12 = ConcatArgs(2);
-  iVar8 = atoi(pcVar12);
-  uVar17 = (uchar)iVar8;
-  (pgVar19->client->mlgSpectatorClientInfo).cameraTypeMLGSpectator = uVar17;
-  if (uVar17 != '\0') {
-    Cmd_StopSpectate_f(pgVar19,true);
+  pcVar10 = ConcatArgs(1);
+  iVar7 = atoi(pcVar10);
+  pcVar10 = ConcatArgs(2);
+  iVar8 = atoi(pcVar10);
+  uVar14 = (uchar)iVar8;
+  (pgVar16->client->mlgSpectatorClientInfo).cameraTypeMLGSpectator = uVar14;
+  if (uVar14 != '\0') {
+    Cmd_StopSpectate_f(pgVar16,true);
   }
   if (level.num_entities < 1) {
     return;
   }
-  ppgVar16 = &g_entities->client;
+  ppgVar13 = &g_entities->client;
   iVar8 = level.num_entities;
   do {
-    pgVar5 = *ppgVar16;
+    pgVar5 = *ppgVar13;
     if (((pgVar5 != (gclient_s *)0x0) && (*(int *)&(pgVar5->sess).cs.team == 0xca)) &&
        ((pgVar5->sess).cs.indexMLGFollower == iVar7)) {
-      (pgVar5->mlgSpectatorClientInfo).cameraTypeMLGSpectator = uVar17;
+      (pgVar5->mlgSpectatorClientInfo).cameraTypeMLGSpectator = uVar14;
       iVar8 = level.num_entities;
     }
-    uVar21 = (int)pcVar13 + 1;
-    pcVar13 = (char *)(ulonglong)uVar21;
-    ppgVar16 = ppgVar16 + 0xb6;
-  } while ((int)uVar21 < iVar8);
+    uVar18 = (int)name + 1;
+    name = (char *)(ulonglong)uVar18;
+    ppgVar13 = ppgVar13 + 0xb6;
+  } while ((int)uVar18 < iVar8);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141280da1;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141280d26:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6d20];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6d20];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
   iVar7 = SV_Cmd_Argc();
   if (iVar7 < 2) {
     return;
   }
-  pcVar12 = ConcatArgs(1);
-  G_CmdsMP_Say(pgVar19,(gentity_s *)0x0,SAY_ALL,pcVar12);
+  pcVar10 = ConcatArgs(1);
+  G_CmdsMP_Say(pgVar16,(gentity_s *)0x0,SAY_ALL,pcVar10);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141280e20;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141280da1:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6d28];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6d28];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
   iVar7 = SV_Cmd_Argc();
   if (iVar7 < 2) {
     return;
   }
-  pcVar12 = ConcatArgs(1);
-  G_CmdsMP_Say(pgVar19,(gentity_s *)0x0,SAY_TEAM,pcVar12);
+  pcVar10 = ConcatArgs(1);
+  G_CmdsMP_Say(pgVar16,(gentity_s *)0x0,SAY_TEAM,pcVar10);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141280ea1;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141280e20:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6d38];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6d38];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
   bVar6 = SV_IsDemoPlaying();
   if (bVar6) {
@@ -2990,333 +2989,333 @@ LAB_141280e20:
   }
   iVar7 = SV_Cmd_Argc();
   if (1 < iVar7) {
-    pcVar13 = SV_Cmd_Argv(1);
+    name = SV_Cmd_Argv(1);
   }
-  SV_DemoMP_SaveDemoForClient(param_1,pcVar13);
+  SV_DemoMP_SaveDemoForClient(clientNum,name);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141280fab;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141280f4c:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6d58];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6d58];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
   G_CmdsMP_SpectateCycle_f(pgVar5,-1);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_14128106b;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141280fe4:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6d68];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6d68];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  pcVar12 = ConcatArgs(1);
-  iVar7 = atoi(pcVar12);
-  pgVar19 = g_entities + param_1;
-  G_CmdsMP_SpectateClientnum_f(pgVar19,iVar7);
-  G_CmdsMP_SpectateClientnum_ReplicateFollow_f(pgVar19,param_1,iVar7);
+  pcVar10 = ConcatArgs(1);
+  iVar7 = atoi(pcVar10);
+  pgVar16 = g_entities + clientNum;
+  G_CmdsMP_SpectateClientnum_f(pgVar16,iVar7);
+  G_CmdsMP_SpectateClientnum_ReplicateFollow_f(pgVar16,clientNum,iVar7);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_1412810c6;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_14128106b:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6d80];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6d80];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_SetMLGCamera_f(pgVar19);
+  Cmd_SetMLGCamera_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281123;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_1412810c6:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6d90];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6d90];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_StopSpectate_f(pgVar19,false);
+  Cmd_StopSpectate_f(pgVar16,false);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281180;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281123:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6da0];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6da0];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_StopSpectate_f(pgVar19,true);
+  Cmd_StopSpectate_f(pgVar16,true);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_1412817d6;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_14128177b:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6e60];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6e60];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_DemiGod_f(pgVar19);
+  Cmd_DemiGod_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281374;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281280:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6dd0];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6dd0];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
   if (*(int *)&(pgVar5->sess).cs.team != 0xc9) {
     return;
   }
-  pcVar12 = ConcatArgs(1);
-  iVar7 = atoi(pcVar12);
-  pcVar12 = ConcatArgs(2);
-  iVar8 = atoi(pcVar12);
-  (pgVar19->client->mlgSpectatorClientInfo).cameraAerialFocusedClient = iVar8;
+  pcVar10 = ConcatArgs(1);
+  iVar7 = atoi(pcVar10);
+  pcVar10 = ConcatArgs(2);
+  iVar8 = atoi(pcVar10);
+  (pgVar16->client->mlgSpectatorClientInfo).cameraAerialFocusedClient = iVar8;
   if (level.num_entities < 1) {
     return;
   }
-  ppgVar16 = &g_entities->client;
-  iVar11 = level.num_entities;
+  ppgVar13 = &g_entities->client;
+  iVar9 = level.num_entities;
   do {
-    pgVar5 = *ppgVar16;
+    pgVar5 = *ppgVar13;
     if (((pgVar5 != (gclient_s *)0x0) && (*(int *)&(pgVar5->sess).cs.team == 0xca)) &&
        ((pgVar5->sess).cs.indexMLGFollower == iVar7)) {
       (pgVar5->mlgSpectatorClientInfo).cameraAerialFocusedClient = iVar8;
-      iVar11 = level.num_entities;
+      iVar9 = level.num_entities;
     }
-    uVar21 = (int)pcVar13 + 1;
-    pcVar13 = (char *)(ulonglong)uVar21;
-    ppgVar16 = ppgVar16 + 0xb6;
-  } while ((int)uVar21 < iVar11);
+    uVar18 = (int)name + 1;
+    name = (char *)(ulonglong)uVar18;
+    ppgVar13 = ppgVar13 + 0xb6;
+  } while ((int)uVar18 < iVar9);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_1412813f0;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281374:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6df0];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6df0];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
   if (pgVar5 == (gclient_s *)0x0) {
     return;
   }
-  pcVar12 = ConcatArgs(1);
-  iVar7 = atoi(pcVar12);
-  (pgVar19->client->mlgSpectatorClientInfo).followDroneActive = iVar7;
+  pcVar10 = ConcatArgs(1);
+  iVar7 = atoi(pcVar10);
+  (pgVar16->client->mlgSpectatorClientInfo).followDroneActive = iVar7;
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_1412814a0;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_1412813f0:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6e00];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6e00];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  pcVar12 = ConcatArgs(1);
-  iVar7 = atoi(pcVar12);
-  pgVar19 = g_entities + iVar7;
-  if (pgVar19->client == (gclient_s *)0x0) {
+  pcVar10 = ConcatArgs(1);
+  iVar7 = atoi(pcVar10);
+  pgVar16 = g_entities + iVar7;
+  if (pgVar16->client == (gclient_s *)0x0) {
     return;
   }
-  pcVar12 = ConcatArgs(2);
-  iVar8 = atoi(pcVar12);
-  G_CmdsMP_SpectateClientnum_f(pgVar19,iVar8);
-  G_CmdsMP_SpectateClientnum_ReplicateFollow_f(pgVar19,iVar7,iVar8);
+  pcVar10 = ConcatArgs(2);
+  iVar8 = atoi(pcVar10);
+  G_CmdsMP_SpectateClientnum_f(pgVar16,iVar8);
+  G_CmdsMP_SpectateClientnum_ReplicateFollow_f(pgVar16,iVar7,iVar8);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_1412815f8;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_1412814a0:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6e20];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6e20];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  pcVar12 = ConcatArgs(1);
-  iVar7 = atoi(pcVar12);
-  pgVar19 = g_entities + param_1;
-  if (pgVar19 == (gentity_s *)0x0) {
+  pcVar10 = ConcatArgs(1);
+  iVar7 = atoi(pcVar10);
+  pgVar16 = g_entities + clientNum;
+  if (pgVar16 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x191,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (pgVar19->client == (gclient_s *)0x0) {
+  if (pgVar16->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_cmds_mp.cpp",0x192,
                        ASSERT_TYPE_ASSERT,"( ent->client )","%s");
   }
-  if ((pgVar19->client->sess).sessionState != SESS_STATE_SPECTATOR) {
+  if ((pgVar16->client->sess).sessionState != SESS_STATE_SPECTATOR) {
     return;
   }
   if (level.maxclients <= iVar7) {
@@ -3325,8 +3324,8 @@ LAB_1412814a0:
   if (iVar7 < 0) {
     iVar7 = 0;
   }
-  if ((pgVar19->client->sess).cs.indexMLGFollower < 0) {
-    (pgVar19->client->sess).cs.indexMLGFollower = iVar7;
+  if ((pgVar16->client->sess).cs.indexMLGFollower < 0) {
+    (pgVar16->client->sess).cs.indexMLGFollower = iVar7;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3334,84 +3333,84 @@ LAB_1412814a0:
                      ASSERT_TYPE_ASSERT,"( ent->client->sess.cs.indexMLGFollower < 0 )","%s");
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281653;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_1412815f8:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6e34];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6e34];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_Give_f(pgVar19);
+  Cmd_Give_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_141281720;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_1412816c5:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6e50];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6e50];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_Take_f(pgVar19);
+  Cmd_Take_f(pgVar16);
   return;
   while( true ) {
     if ((uint)bVar3 != (uint)bVar4) {
-      uVar21 = bVar3 + 0x20;
+      uVar18 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar21 = (uint)bVar3;
+        uVar18 = (uint)bVar3;
       }
-      uVar15 = bVar4 + 0x20;
+      uVar12 = bVar4 + 0x20;
       if (0x19 < bVar4 - 0x41) {
-        uVar15 = (uint)bVar4;
+        uVar12 = (uint)bVar4;
       }
-      if (uVar21 != uVar15) {
-        pcVar12 = pcVar13;
-        lVar20 = 0x7fffffff;
+      if (uVar18 != uVar12) {
+        pcVar10 = name;
+        lVar17 = 0x7fffffff;
         goto LAB_14128177b;
       }
     }
-    lVar20 = lVar20 + -1;
-    if (uVar21 == 0) break;
+    lVar17 = lVar17 + -1;
+    if (uVar18 == 0) break;
 LAB_141281720:
-    bVar3 = local_438[(longlong)pcVar12];
-    uVar21 = (uint)bVar3;
-    bVar4 = pcVar12[0x143fb6e58];
-    pcVar12 = pcVar12 + 1;
-    if (lVar20 == 0) break;
+    bVar3 = local_438[(longlong)pcVar10];
+    uVar18 = (uint)bVar3;
+    bVar4 = pcVar10[0x143fb6e58];
+    pcVar10 = pcVar10 + 1;
+    if (lVar17 == 0) break;
   }
-  Cmd_God_f(pgVar19);
+  Cmd_God_f(pgVar16);
   return;
 }
 

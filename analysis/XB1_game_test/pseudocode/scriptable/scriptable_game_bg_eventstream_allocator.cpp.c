@@ -429,7 +429,8 @@ void __cdecl _dynamic_initializer_for__s_cg_scriptableEventBuffer_CharacterAlloc
 // global s_cg_scriptableEventStreamHeapMemory 14d7df338 HighGlobal uchar * (8)
 // ptradd PTRADD 14d7df338 -1 1
 
-void __cdecl Scriptable_Bg_InitClientEventStream(HunkUser *param_1,int param_2,int param_3)
+void __cdecl
+Scriptable_Bg_InitClientEventStream(HunkUser *hunkUser,int maxLocalClients,int maxCharacters)
 
 {
   undefined8 *puVar1;
@@ -442,7 +443,7 @@ void __cdecl Scriptable_Bg_InitClientEventStream(HunkUser *param_1,int param_2,i
   int iVar8;
   ulonglong uVar9;
   
-  iVar8 = param_3 * 0x514;
+  iVar8 = maxCharacters * 0x514;
   if (s_cg_scriptableEventStreamHeapMemory != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_eventstream_allocator.cpp"
@@ -451,14 +452,15 @@ void __cdecl Scriptable_Bg_InitClientEventStream(HunkUser *param_1,int param_2,i
   }
   s_cg_scriptableEventStreamHeapMemory =
        Mem_HunkUser_AllocInternal
-                 (param_1,(longlong)(iVar8 * param_2),8,"Scriptable_Bg_InitClientEventStream");
+                 (hunkUser,(longlong)(iVar8 * maxLocalClients),8,
+                  "Scriptable_Bg_InitClientEventStream");
   if (s_cg_scriptableEventStreamHeapMemory == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_eventstream_allocator.cpp"
                        ,0x9d,ASSERT_TYPE_ASSERT,"(s_cg_scriptableEventStreamHeapMemory)","%s");
   }
   uVar4 = 0;
-  if (0 < param_2) {
+  if (0 < maxLocalClients) {
     puVar6 = (undefined8 *)&s_cg_scriptableEventBuffer_CharacterAllocator[0].field_0x18;
     uVar9 = uVar4;
     do {
@@ -478,7 +480,7 @@ void __cdecl Scriptable_Bg_InitClientEventStream(HunkUser *param_1,int param_2,i
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,0x1ca,ASSERT_TYPE_ASSERT,"( base_type::m_data.begin() == 0 )","%s");
       }
-      uVar2 = (longlong)param_3 * 0x514;
+      uVar2 = (longlong)maxCharacters * 0x514;
       if ((ulonglong)puVar6[1] <= uVar2 && uVar2 - puVar6[1] != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
@@ -486,7 +488,7 @@ void __cdecl Scriptable_Bg_InitClientEventStream(HunkUser *param_1,int param_2,i
         ;
       }
       puVar6[-3] = *puVar6;
-      puVar6[-2] = (longlong)param_3;
+      puVar6[-2] = (longlong)maxCharacters;
       puVar1 = (undefined8 *)puVar6[-3];
       if (puVar6[-2] == 0) {
                     /* WARNING: Subroutine does not return */
@@ -508,12 +510,13 @@ void __cdecl Scriptable_Bg_InitClientEventStream(HunkUser *param_1,int param_2,i
                            "This container was memset to zero");
       }
       *(undefined4 *)((longlong)s_cg_scriptableEventBuffer_CharacterAllocatorUsage + uVar9) = 0;
-      *(int *)((longlong)s_cg_scriptableEventBuffer_CharacterAllocatorCapcity + uVar9) = param_3;
+      *(int *)((longlong)s_cg_scriptableEventBuffer_CharacterAllocatorCapcity + uVar9) =
+           maxCharacters;
       uVar7 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar7;
       uVar9 = uVar9 + 4;
       puVar6 = puVar6 + 5;
-    } while ((int)uVar7 < param_2);
+    } while ((int)uVar7 < maxLocalClients);
   }
   return;
 }
@@ -572,24 +575,24 @@ void __cdecl Scriptable_Bg_ShutdownClientEventStream(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-Scriptable_Bg_IsEventStreamBufferPoolEmpty(bool param_1,LocalClientNum_t param_2,uint param_3)
+Scriptable_Bg_IsEventStreamBufferPoolEmpty(bool server,LocalClientNum_t localClientNum,uint poolId)
 
 {
   int iVar1;
   longlong *plVar2;
   
-  switch(param_3) {
+  switch(poolId) {
   case 0:
-    if (!param_1) {
-      iVar1 = *(int *)&s_cg_scriptableEventBuffer_Allocator0[(int)param_2].field_0x2000;
+    if (!server) {
+      iVar1 = *(int *)&s_cg_scriptableEventBuffer_Allocator0[(int)localClientNum].field_0x2000;
       if (iVar1 == 0) {
-        if (*(int *)(s_cg_scriptableEventBuffer_Allocator0 + (int)param_2) == 0) {
+        if (*(int *)(s_cg_scriptableEventBuffer_Allocator0 + (int)localClientNum) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                              ,0xd5,ASSERT_TYPE_ASSERT,"( head_list->m_offset != 0 )",
                              "This container was memset to zero");
         }
-        iVar1 = *(int *)&s_cg_scriptableEventBuffer_Allocator0[(int)param_2].field_0x2000;
+        iVar1 = *(int *)&s_cg_scriptableEventBuffer_Allocator0[(int)localClientNum].field_0x2000;
       }
       return iVar1 == -1;
     }
@@ -602,7 +605,7 @@ Scriptable_Bg_IsEventStreamBufferPoolEmpty(bool param_1,LocalClientNum_t param_2
     }
     return s_g_scriptableEventBuffer_Allocator0._8192_4_ == -1;
   case 1:
-    if (param_1) {
+    if (server) {
       if (s_g_scriptableEventBuffer_Allocator1._16384_8_ != 0) {
         return s_g_scriptableEventBuffer_Allocator1._16384_8_ == 0x14d7cd310;
       }
@@ -611,10 +614,10 @@ Scriptable_Bg_IsEventStreamBufferPoolEmpty(bool param_1,LocalClientNum_t param_2
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                          "This container was memset to zero");
     }
-    plVar2 = (longlong *)&s_cg_scriptableEventBuffer_Allocator1[(int)param_2].field_0x4000;
+    plVar2 = (longlong *)&s_cg_scriptableEventBuffer_Allocator1[(int)localClientNum].field_0x4000;
     break;
   case 2:
-    if (param_1) {
+    if (server) {
       if (s_g_scriptableEventBuffer_Allocator2._24576_8_ != 0) {
         return s_g_scriptableEventBuffer_Allocator2._24576_8_ == 0x14d7d3320;
       }
@@ -623,10 +626,10 @@ Scriptable_Bg_IsEventStreamBufferPoolEmpty(bool param_1,LocalClientNum_t param_2
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                          "This container was memset to zero");
     }
-    plVar2 = (longlong *)&s_cg_scriptableEventBuffer_Allocator2[(int)param_2].field_0x6000;
+    plVar2 = (longlong *)&s_cg_scriptableEventBuffer_Allocator2[(int)localClientNum].field_0x6000;
     break;
   case 3:
-    if (param_1) {
+    if (server) {
       if (s_g_scriptableEventBuffer_Allocator3._49152_8_ != 0) {
         return s_g_scriptableEventBuffer_Allocator3._49152_8_ == 0x14d7df330;
       }
@@ -635,10 +638,10 @@ Scriptable_Bg_IsEventStreamBufferPoolEmpty(bool param_1,LocalClientNum_t param_2
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                          "This container was memset to zero");
     }
-    plVar2 = (longlong *)&s_cg_scriptableEventBuffer_Allocator3[(int)param_2].field_0xc000;
+    plVar2 = (longlong *)&s_cg_scriptableEventBuffer_Allocator3[(int)localClientNum].field_0xc000;
     break;
   case 4:
-    if (param_1) {
+    if (server) {
       if (s_g_scriptableEventBuffer_Allocator4._65536_8_ != 0) {
         return s_g_scriptableEventBuffer_Allocator4._65536_8_ == 0x14d7ef340;
       }
@@ -647,10 +650,10 @@ Scriptable_Bg_IsEventStreamBufferPoolEmpty(bool param_1,LocalClientNum_t param_2
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                          "This container was memset to zero");
     }
-    plVar2 = (longlong *)&s_cg_scriptableEventBuffer_Allocator4[(int)param_2].field_0x10000;
+    plVar2 = (longlong *)&s_cg_scriptableEventBuffer_Allocator4[(int)localClientNum].field_0x10000;
     break;
   case 5:
-    if (param_1) {
+    if (server) {
       if (s_g_scriptableEventBuffer_Allocator5._32768_8_ != 0) {
         return s_g_scriptableEventBuffer_Allocator5._32768_8_ == 0x14d7f7380;
       }
@@ -659,10 +662,10 @@ Scriptable_Bg_IsEventStreamBufferPoolEmpty(bool param_1,LocalClientNum_t param_2
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                          "This container was memset to zero");
     }
-    plVar2 = (longlong *)&s_cg_scriptableEventBuffer_Allocator5[(int)param_2].field_0x8000;
+    plVar2 = (longlong *)&s_cg_scriptableEventBuffer_Allocator5[(int)localClientNum].field_0x8000;
     break;
   case 6:
-    if (param_1) {
+    if (server) {
       if (s_g_scriptableEventBuffer_Allocator6._36864_8_ != 0) {
         return s_g_scriptableEventBuffer_Allocator6._36864_8_ == 0x14d800390;
       }
@@ -671,7 +674,7 @@ Scriptable_Bg_IsEventStreamBufferPoolEmpty(bool param_1,LocalClientNum_t param_2
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                          "This container was memset to zero");
     }
-    plVar2 = (longlong *)&s_cg_scriptableEventBuffer_Allocator6[(int)param_2].field_0x9000;
+    plVar2 = (longlong *)&s_cg_scriptableEventBuffer_Allocator6[(int)localClientNum].field_0x9000;
     break;
   default:
     return true;
@@ -701,7 +704,7 @@ Scriptable_Bg_IsEventStreamBufferPoolEmpty(bool param_1,LocalClientNum_t param_2
 
 uchar * __cdecl
 Scriptable_Bg_AllocateEventStreamBuffer
-          (bool param_1,bool param_2,LocalClientNum_t param_3,uint param_4)
+          (bool isCharacterEntity,bool server,LocalClientNum_t localClientNum,uint size)
 
 {
   undefined1 *puVar1;
@@ -723,11 +726,11 @@ Scriptable_Bg_AllocateEventStreamBuffer
   undefined8 *puVar17;
   bool bVar18;
   
-  if ((!param_2) && (param_1)) {
-    if (param_4 < 0x515) {
-      s_cg_scriptableEventBuffer_CharacterAllocatorUsage[(int)param_3] =
-           s_cg_scriptableEventBuffer_CharacterAllocatorUsage[(int)param_3] + 1;
-      if (LOCAL_CLIENT_1 < param_3) {
+  if ((!server) && (isCharacterEntity)) {
+    if (size < 0x515) {
+      s_cg_scriptableEventBuffer_CharacterAllocatorUsage[(int)localClientNum] =
+           s_cg_scriptableEventBuffer_CharacterAllocatorUsage[(int)localClientNum] + 1;
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_eventstream_allocator.cpp"
                            ,0x104,ASSERT_TYPE_ASSERT,
@@ -736,10 +739,10 @@ Scriptable_Bg_AllocateEventStreamBuffer
                            "localClientNum doesn\'t index ARRAY_COUNT( s_cg_scriptableEventBuffer_CharacterAllocator )\n\t%i not in [0, %i)"
                           );
       }
-      ppVar3 = s_cg_scriptableEventBuffer_CharacterAllocator + (int)param_3;
+      ppVar3 = s_cg_scriptableEventBuffer_CharacterAllocator + (int)localClientNum;
       puVar1 = &ppVar3->field_0x10;
-      if (*(longlong *)&s_cg_scriptableEventBuffer_CharacterAllocator[(int)param_3].field_0x10 == 0)
-      {
+      if (*(longlong *)
+           &s_cg_scriptableEventBuffer_CharacterAllocator[(int)localClientNum].field_0x10 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
@@ -777,7 +780,7 @@ Scriptable_Bg_AllocateEventStreamBuffer
   puVar13 = s_scriptableEventStreamBufferAllocatorSizes;
   do {
     uVar15 = (uint)uVar16;
-    if (param_4 <= *puVar13) goto joined_r0x0001414c61ef;
+    if (size <= *puVar13) goto joined_r0x0001414c61ef;
     uVar16 = (ulonglong)(uVar15 + 1);
     puVar13 = puVar13 + 1;
   } while (uVar15 + 1 < 7);
@@ -789,7 +792,7 @@ joined_r0x0001414c61ef:
       return (uchar *)0x0;
     }
     uVar15 = (uint)uVar16;
-    bVar11 = Scriptable_Bg_IsEventStreamBufferPoolEmpty(param_2,param_3,uVar15);
+    bVar11 = Scriptable_Bg_IsEventStreamBufferPoolEmpty(server,localClientNum,uVar15);
     if (!bVar11) break;
     uVar15 = uVar15 + 1;
     uVar16 = (ulonglong)uVar15;
@@ -797,19 +800,19 @@ joined_r0x0001414c61ef:
   if (6 < uVar15) {
     return (uchar *)0x0;
   }
-  if (param_2) {
+  if (server) {
     s_g_scriptableEventBufferAllocatorUsage[uVar16] =
          s_g_scriptableEventBufferAllocatorUsage[uVar16] + 1;
   }
   else {
-    s_cg_scriptableEventBufferAllocatorUsage[uVar16][(int)param_3] =
-         s_cg_scriptableEventBufferAllocatorUsage[uVar16][(int)param_3] + 1;
+    s_cg_scriptableEventBufferAllocatorUsage[uVar16][(int)localClientNum] =
+         s_cg_scriptableEventBufferAllocatorUsage[uVar16][(int)localClientNum] + 1;
   }
   switch(uVar16) {
   case 0:
-    if (!param_2) {
-      pfVar2 = s_cg_scriptableEventBuffer_Allocator0 + (int)param_3;
-      iVar12 = *(int *)&s_cg_scriptableEventBuffer_Allocator0[(int)param_3].field_0x2000;
+    if (!server) {
+      pfVar2 = s_cg_scriptableEventBuffer_Allocator0 + (int)localClientNum;
+      iVar12 = *(int *)&s_cg_scriptableEventBuffer_Allocator0[(int)localClientNum].field_0x2000;
       if (iVar12 == 0) {
         if (*(int *)pfVar2 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -817,7 +820,7 @@ joined_r0x0001414c61ef:
                              ,0xd5,ASSERT_TYPE_ASSERT,"( head_list->m_offset != 0 )",
                              "This container was memset to zero");
         }
-        iVar12 = *(int *)&s_cg_scriptableEventBuffer_Allocator0[(int)param_3].field_0x2000;
+        iVar12 = *(int *)&s_cg_scriptableEventBuffer_Allocator0[(int)localClientNum].field_0x2000;
         if (iVar12 == 0) {
           if (*(int *)pfVar2 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -825,7 +828,7 @@ joined_r0x0001414c61ef:
                                ,0xd5,ASSERT_TYPE_ASSERT,"( head_list->m_offset != 0 )",
                                "This container was memset to zero");
           }
-          iVar12 = *(int *)&s_cg_scriptableEventBuffer_Allocator0[(int)param_3].field_0x2000;
+          iVar12 = *(int *)&s_cg_scriptableEventBuffer_Allocator0[(int)localClientNum].field_0x2000;
         }
       }
       if (iVar12 == -1) {
@@ -834,19 +837,19 @@ joined_r0x0001414c61ef:
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      if (4 < param_4) {
+      if (4 < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,299,ASSERT_TYPE_ASSERT,"( size_bytes <= sizeof( value_type ) )","%s");
       }
       puVar14 = (uchar *)((longlong)&pfVar2->field_0x0 +
                          (ulonglong)
-                         *(uint *)&s_cg_scriptableEventBuffer_Allocator0[(int)param_3].field_0x2000)
-      ;
+                         *(uint *)&s_cg_scriptableEventBuffer_Allocator0[(int)localClientNum].
+                                   field_0x2000);
       uVar4 = puVar14[1];
       uVar5 = puVar14[2];
       uVar6 = puVar14[3];
-      pfVar2 = s_cg_scriptableEventBuffer_Allocator0 + (int)param_3;
+      pfVar2 = s_cg_scriptableEventBuffer_Allocator0 + (int)localClientNum;
       pfVar2->field_0x2000 = puVar14[0];
       pfVar2->field_0x2001 = uVar4;
       pfVar2->field_0x2002 = uVar5;
@@ -867,7 +870,7 @@ joined_r0x0001414c61ef:
                          ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                          "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
     }
-    if (4 < param_4) {
+    if (4 < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,299,ASSERT_TYPE_ASSERT,"( size_bytes <= sizeof( value_type ) )","%s");
@@ -880,7 +883,7 @@ joined_r0x0001414c61ef:
     s_g_scriptableEventBuffer_Allocator0._8195_1_ = puVar14[3];
     return puVar14;
   case 1:
-    if (param_2) {
+    if (server) {
       if (s_g_scriptableEventBuffer_Allocator1._16384_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -893,7 +896,7 @@ joined_r0x0001414c61ef:
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      if (0x10 < param_4) {
+      if (0x10 < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,299,ASSERT_TYPE_ASSERT,"( size_bytes <= sizeof( value_type ) )","%s");
@@ -903,8 +906,10 @@ joined_r0x0001414c61ef:
            *(undefined8 *)s_g_scriptableEventBuffer_Allocator1._16384_8_;
       return puVar14;
     }
-    puVar17 = (undefined8 *)&s_cg_scriptableEventBuffer_Allocator1[(int)param_3].field_0x4000;
-    if (*(longlong *)&s_cg_scriptableEventBuffer_Allocator1[(int)param_3].field_0x4000 == 0) {
+    puVar17 = (undefined8 *)&s_cg_scriptableEventBuffer_Allocator1[(int)localClientNum].field_0x4000
+    ;
+    if (*(longlong *)&s_cg_scriptableEventBuffer_Allocator1[(int)localClientNum].field_0x4000 == 0)
+    {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
@@ -916,11 +921,11 @@ joined_r0x0001414c61ef:
                          ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                          "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
     }
-    bVar11 = param_4 < 0x10;
-    bVar18 = param_4 == 0x10;
+    bVar11 = size < 0x10;
+    bVar18 = size == 0x10;
     break;
   case 2:
-    if (param_2) {
+    if (server) {
       if (s_g_scriptableEventBuffer_Allocator2._24576_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -933,7 +938,7 @@ joined_r0x0001414c61ef:
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      if (0x40 < param_4) {
+      if (0x40 < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,299,ASSERT_TYPE_ASSERT,"( size_bytes <= sizeof( value_type ) )","%s");
@@ -943,8 +948,10 @@ joined_r0x0001414c61ef:
            *(undefined8 *)s_g_scriptableEventBuffer_Allocator2._24576_8_;
       return puVar14;
     }
-    puVar17 = (undefined8 *)&s_cg_scriptableEventBuffer_Allocator2[(int)param_3].field_0x6000;
-    if (*(longlong *)&s_cg_scriptableEventBuffer_Allocator2[(int)param_3].field_0x6000 == 0) {
+    puVar17 = (undefined8 *)&s_cg_scriptableEventBuffer_Allocator2[(int)localClientNum].field_0x6000
+    ;
+    if (*(longlong *)&s_cg_scriptableEventBuffer_Allocator2[(int)localClientNum].field_0x6000 == 0)
+    {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
@@ -956,11 +963,11 @@ joined_r0x0001414c61ef:
                          ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                          "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
     }
-    bVar11 = param_4 < 0x40;
-    bVar18 = param_4 == 0x40;
+    bVar11 = size < 0x40;
+    bVar18 = size == 0x40;
     break;
   case 3:
-    if (param_2) {
+    if (server) {
       if (s_g_scriptableEventBuffer_Allocator3._49152_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -973,7 +980,7 @@ joined_r0x0001414c61ef:
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      if (0x80 < param_4) {
+      if (0x80 < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,299,ASSERT_TYPE_ASSERT,"( size_bytes <= sizeof( value_type ) )","%s");
@@ -983,8 +990,10 @@ joined_r0x0001414c61ef:
            *(undefined8 *)s_g_scriptableEventBuffer_Allocator3._49152_8_;
       return puVar14;
     }
-    puVar17 = (undefined8 *)&s_cg_scriptableEventBuffer_Allocator3[(int)param_3].field_0xc000;
-    if (*(longlong *)&s_cg_scriptableEventBuffer_Allocator3[(int)param_3].field_0xc000 == 0) {
+    puVar17 = (undefined8 *)&s_cg_scriptableEventBuffer_Allocator3[(int)localClientNum].field_0xc000
+    ;
+    if (*(longlong *)&s_cg_scriptableEventBuffer_Allocator3[(int)localClientNum].field_0xc000 == 0)
+    {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
@@ -996,11 +1005,11 @@ joined_r0x0001414c61ef:
                          ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                          "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
     }
-    bVar11 = param_4 < 0x80;
-    bVar18 = param_4 == 0x80;
+    bVar11 = size < 0x80;
+    bVar18 = size == 0x80;
     break;
   case 4:
-    if (param_2) {
+    if (server) {
       if (s_g_scriptableEventBuffer_Allocator4._65536_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -1013,7 +1022,7 @@ joined_r0x0001414c61ef:
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      if (0x100 < param_4) {
+      if (0x100 < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,299,ASSERT_TYPE_ASSERT,"( size_bytes <= sizeof( value_type ) )","%s");
@@ -1023,8 +1032,10 @@ joined_r0x0001414c61ef:
            *(undefined8 *)s_g_scriptableEventBuffer_Allocator4._65536_8_;
       return puVar14;
     }
-    puVar17 = (undefined8 *)&s_cg_scriptableEventBuffer_Allocator4[(int)param_3].field_0x10000;
-    if (*(longlong *)&s_cg_scriptableEventBuffer_Allocator4[(int)param_3].field_0x10000 == 0) {
+    puVar17 = (undefined8 *)
+              &s_cg_scriptableEventBuffer_Allocator4[(int)localClientNum].field_0x10000;
+    if (*(longlong *)&s_cg_scriptableEventBuffer_Allocator4[(int)localClientNum].field_0x10000 == 0)
+    {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
@@ -1036,11 +1047,11 @@ joined_r0x0001414c61ef:
                          ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                          "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
     }
-    bVar11 = param_4 < 0x100;
-    bVar18 = param_4 == 0x100;
+    bVar11 = size < 0x100;
+    bVar18 = size == 0x100;
     break;
   case 5:
-    if (param_2) {
+    if (server) {
       if (s_g_scriptableEventBuffer_Allocator5._32768_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -1053,7 +1064,7 @@ joined_r0x0001414c61ef:
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      if (0x200 < param_4) {
+      if (0x200 < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,299,ASSERT_TYPE_ASSERT,"( size_bytes <= sizeof( value_type ) )","%s");
@@ -1063,8 +1074,10 @@ joined_r0x0001414c61ef:
            *(undefined8 *)s_g_scriptableEventBuffer_Allocator5._32768_8_;
       return puVar14;
     }
-    puVar17 = (undefined8 *)&s_cg_scriptableEventBuffer_Allocator5[(int)param_3].field_0x8000;
-    if (*(longlong *)&s_cg_scriptableEventBuffer_Allocator5[(int)param_3].field_0x8000 == 0) {
+    puVar17 = (undefined8 *)&s_cg_scriptableEventBuffer_Allocator5[(int)localClientNum].field_0x8000
+    ;
+    if (*(longlong *)&s_cg_scriptableEventBuffer_Allocator5[(int)localClientNum].field_0x8000 == 0)
+    {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
@@ -1076,11 +1089,11 @@ joined_r0x0001414c61ef:
                          ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                          "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
     }
-    bVar11 = param_4 < 0x200;
-    bVar18 = param_4 == 0x200;
+    bVar11 = size < 0x200;
+    bVar18 = size == 0x200;
     break;
   case 6:
-    if (param_2) {
+    if (server) {
       if (s_g_scriptableEventBuffer_Allocator6._36864_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -1093,7 +1106,7 @@ joined_r0x0001414c61ef:
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      if (0x300 < param_4) {
+      if (0x300 < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,299,ASSERT_TYPE_ASSERT,"( size_bytes <= sizeof( value_type ) )","%s");
@@ -1103,8 +1116,10 @@ joined_r0x0001414c61ef:
            *(undefined8 *)s_g_scriptableEventBuffer_Allocator6._36864_8_;
       return puVar14;
     }
-    puVar17 = (undefined8 *)&s_cg_scriptableEventBuffer_Allocator6[(int)param_3].field_0x9000;
-    if (*(longlong *)&s_cg_scriptableEventBuffer_Allocator6[(int)param_3].field_0x9000 == 0) {
+    puVar17 = (undefined8 *)&s_cg_scriptableEventBuffer_Allocator6[(int)localClientNum].field_0x9000
+    ;
+    if (*(longlong *)&s_cg_scriptableEventBuffer_Allocator6[(int)localClientNum].field_0x9000 == 0)
+    {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
@@ -1116,8 +1131,8 @@ joined_r0x0001414c61ef:
                          ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                          "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
     }
-    bVar11 = param_4 < 0x300;
-    bVar18 = param_4 == 0x300;
+    bVar11 = size < 0x300;
+    bVar18 = size == 0x300;
     break;
   default:
     goto LAB_1414c61cf;
@@ -1139,144 +1154,144 @@ joined_r0x0001414c61ef:
 
 bool __cdecl
 Scriptable_Bg_EventStreamBufferPoolOwns
-          (bool param_1,LocalClientNum_t param_2,uint param_3,uchar *param_4)
+          (bool server,LocalClientNum_t localClientNum,uint poolId,uchar *buffer)
 
 {
   bool bVar1;
   
-  switch(param_3) {
+  switch(poolId) {
   case 0:
-    if (!param_1) {
+    if (!server) {
       bVar1 = ntl::internal::
               pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[4],2048,1>,4>::
               owns_ptr((pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[4],2048,1>,4>
-                        *)(s_cg_scriptableEventBuffer_Allocator0 + (int)param_2),param_4);
+                        *)(s_cg_scriptableEventBuffer_Allocator0 + (int)localClientNum),buffer);
       return bVar1;
     }
-    if (param_4 == (uchar *)0x0) {
+    if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (param_4 <= (uchar *)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4.v + 0xf)) {
+    if (buffer <= (uchar *)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4.v + 0xf)) {
       return false;
     }
-    if (param_4 < &s_g_scriptableEventBuffer_Allocator0.field_0x2000) {
-      return ((ulonglong)(param_4 + -0x14d7c7300) & 3) == 0;
+    if (buffer < &s_g_scriptableEventBuffer_Allocator0.field_0x2000) {
+      return ((ulonglong)(buffer + -0x14d7c7300) & 3) == 0;
     }
     break;
   case 1:
-    if (!param_1) {
+    if (!server) {
       bVar1 = ntl::internal::
               pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[16],1024,1>,16>::
               owns_ptr((pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[16],1024,1>,16>
-                        *)(s_cg_scriptableEventBuffer_Allocator1 + (int)param_2),param_4);
+                        *)(s_cg_scriptableEventBuffer_Allocator1 + (int)localClientNum),buffer);
       return bVar1;
     }
-    if (param_4 == (uchar *)0x0) {
+    if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (param_4 < &s_g_scriptableEventBuffer_Allocator1) {
+    if (buffer < &s_g_scriptableEventBuffer_Allocator1) {
       return false;
     }
-    if (param_4 < &s_g_scriptableEventBuffer_Allocator1.field_0x4000) {
-      return ((ulonglong)(param_4 + -0x14d7c9310) & 0xf) == 0;
+    if (buffer < &s_g_scriptableEventBuffer_Allocator1.field_0x4000) {
+      return ((ulonglong)(buffer + -0x14d7c9310) & 0xf) == 0;
     }
     break;
   case 2:
-    if (!param_1) {
+    if (!server) {
       bVar1 = ntl::internal::
               pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[64],384,1>,64>::
               owns_ptr((pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[64],384,1>,64>
-                        *)(s_cg_scriptableEventBuffer_Allocator2 + (int)param_2),param_4);
+                        *)(s_cg_scriptableEventBuffer_Allocator2 + (int)localClientNum),buffer);
       return bVar1;
     }
-    if (param_4 == (uchar *)0x0) {
+    if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (param_4 <= (uchar *)((longlong)s_cg_scriptableEventBuffer_CharacterAllocatorUsage + 7U)) {
+    if (buffer <= (uchar *)((longlong)s_cg_scriptableEventBuffer_CharacterAllocatorUsage + 7U)) {
       return false;
     }
-    if (param_4 < &s_g_scriptableEventBuffer_Allocator2.field_0x6000) {
-      return ((ulonglong)(param_4 + -0x14d7cd320) & 0x3f) == 0;
+    if (buffer < &s_g_scriptableEventBuffer_Allocator2.field_0x6000) {
+      return ((ulonglong)(buffer + -0x14d7cd320) & 0x3f) == 0;
     }
     break;
   case 3:
-    if (!param_1) {
+    if (!server) {
       bVar1 = ntl::internal::
               pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[128],384,1>,128>
               ::owns_ptr((pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[128],384,1>,128>
-                          *)(s_cg_scriptableEventBuffer_Allocator3 + (int)param_2),param_4);
+                          *)(s_cg_scriptableEventBuffer_Allocator3 + (int)localClientNum),buffer);
       return bVar1;
     }
-    if (param_4 == (uchar *)0x0) {
+    if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (param_4 <= (uchar *)((longlong)s_cg_scriptableEventBuffer_CharacterAllocatorCapcity + 7U)) {
+    if (buffer <= (uchar *)((longlong)s_cg_scriptableEventBuffer_CharacterAllocatorCapcity + 7U)) {
       return false;
     }
-    if (param_4 < &s_g_scriptableEventBuffer_Allocator3.field_0xc000) {
-      return ((ulonglong)(param_4 + -0x14d7d3330) & 0x7f) == 0;
+    if (buffer < &s_g_scriptableEventBuffer_Allocator3.field_0xc000) {
+      return ((ulonglong)(buffer + -0x14d7d3330) & 0x7f) == 0;
     }
     break;
   case 4:
-    if (!param_1) {
+    if (!server) {
       bVar1 = ntl::internal::
               pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[256],256,1>,256>
               ::owns_ptr((pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[256],256,1>,256>
-                          *)(s_cg_scriptableEventBuffer_Allocator4 + (int)param_2),param_4);
+                          *)(s_cg_scriptableEventBuffer_Allocator4 + (int)localClientNum),buffer);
       return bVar1;
     }
-    if (param_4 == (uchar *)0x0) {
+    if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (param_4 <= (uchar *)((longlong)&s_cg_scriptableEventStreamHeapMemory + 7U)) {
+    if (buffer <= (uchar *)((longlong)&s_cg_scriptableEventStreamHeapMemory + 7U)) {
       return false;
     }
-    if (param_4 < &s_g_scriptableEventBuffer_Allocator4.field_0x10000) {
-      return (char)param_4 == '@';
+    if (buffer < &s_g_scriptableEventBuffer_Allocator4.field_0x10000) {
+      return (char)buffer == '@';
     }
     break;
   case 5:
-    if (!param_1) {
+    if (!server) {
       bVar1 = ntl::internal::
               pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[512],64,1>,512>::
               owns_ptr((pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[512],64,1>,512>
-                        *)(s_cg_scriptableEventBuffer_Allocator5 + (int)param_2),param_4);
+                        *)(s_cg_scriptableEventBuffer_Allocator5 + (int)localClientNum),buffer);
       return bVar1;
     }
-    if (param_4 == (uchar *)0x0) {
+    if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (param_4 <= (uchar *)((longlong)s_cg_scriptableEventBufferAllocatorUsage[6] + 7)) {
+    if (buffer <= (uchar *)((longlong)s_cg_scriptableEventBufferAllocatorUsage[6] + 7)) {
       return false;
     }
-    if (param_4 < &s_g_scriptableEventBuffer_Allocator5.field_0x8000) {
-      return ((ulonglong)(param_4 + -0x14d7ef380) & 0x1ff) == 0;
+    if (buffer < &s_g_scriptableEventBuffer_Allocator5.field_0x8000) {
+      return ((ulonglong)(buffer + -0x14d7ef380) & 0x1ff) == 0;
     }
     break;
   case 6:
-    if (param_1) {
+    if (server) {
       bVar1 = ntl::internal::
               pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[768],48,1>,768>::
               owns_ptr((pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[768],48,1>,768>
-                        *)&s_g_scriptableEventBuffer_Allocator6,param_4);
+                        *)&s_g_scriptableEventBuffer_Allocator6,buffer);
       return bVar1;
     }
     bVar1 = ntl::internal::
             pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[768],48,1>,768>::
             owns_ptr((pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[768],48,1>,768>
-                      *)(s_cg_scriptableEventBuffer_Allocator6 + (int)param_2),param_4);
+                      *)(s_cg_scriptableEventBuffer_Allocator6 + (int)localClientNum),buffer);
     return bVar1;
   }
   return false;
@@ -1288,10 +1303,10 @@ Scriptable_Bg_EventStreamBufferPoolOwns
 bool __thiscall
 ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[4],2048,1>,4>::
 owns_ptr(pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[4],2048,1>,4> *this,
-        void *param_1)
+        void *p_ptr)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (p_ptr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
@@ -1302,8 +1317,8 @@ owns_ptr(pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[4]
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x145,ASSERT_TYPE_ASSERT,"( m_data.begin() )","%s");
   }
-  if ((this <= param_1) && (param_1 < &this->m_freelist)) {
-    return ((char)param_1 - (char)this & 3U) == 0;
+  if ((this <= p_ptr) && (p_ptr < &this->m_freelist)) {
+    return ((char)p_ptr - (char)this & 3U) == 0;
   }
   return false;
 }
@@ -1314,10 +1329,10 @@ owns_ptr(pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[4]
 bool __thiscall
 ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[16],1024,1>,16>
 ::owns_ptr(pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[16],1024,1>,16>
-           *this,void *param_1)
+           *this,void *p_ptr)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (p_ptr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
@@ -1328,8 +1343,8 @@ ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_ch
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x145,ASSERT_TYPE_ASSERT,"( m_data.begin() )","%s");
   }
-  if ((this <= param_1) && (param_1 < &this->m_freelist)) {
-    return ((char)param_1 - (char)this & 0xfU) == 0;
+  if ((this <= p_ptr) && (p_ptr < &this->m_freelist)) {
+    return ((char)p_ptr - (char)this & 0xfU) == 0;
   }
   return false;
 }
@@ -1340,10 +1355,10 @@ ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_ch
 bool __thiscall
 ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[256],256,1>,256>
 ::owns_ptr(pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[256],256,1>,256>
-           *this,void *param_1)
+           *this,void *p_ptr)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (p_ptr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
@@ -1354,8 +1369,8 @@ ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_ch
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x145,ASSERT_TYPE_ASSERT,"( m_data.begin() )","%s");
   }
-  if ((this <= param_1) && (param_1 < &this->m_freelist)) {
-    return (char)param_1 == (char)this;
+  if ((this <= p_ptr) && (p_ptr < &this->m_freelist)) {
+    return (char)p_ptr == (char)this;
   }
   return false;
 }
@@ -1366,10 +1381,10 @@ ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_ch
 bool __thiscall
 ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[512],64,1>,512>
 ::owns_ptr(pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[512],64,1>,512>
-           *this,void *param_1)
+           *this,void *p_ptr)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (p_ptr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
@@ -1380,8 +1395,8 @@ ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_ch
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x145,ASSERT_TYPE_ASSERT,"( m_data.begin() )","%s");
   }
-  if ((this <= param_1) && (param_1 < &this->m_freelist)) {
-    return ((longlong)param_1 - (longlong)this & 0x1ffU) == 0;
+  if ((this <= p_ptr) && (p_ptr < &this->m_freelist)) {
+    return ((longlong)p_ptr - (longlong)this & 0x1ffU) == 0;
   }
   return false;
 }
@@ -1392,10 +1407,10 @@ ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_ch
 bool __thiscall
 ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[768],48,1>,768>
 ::owns_ptr(pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[768],48,1>,768>
-           *this,void *param_1)
+           *this,void *p_ptr)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (p_ptr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
@@ -1406,9 +1421,9 @@ ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_ch
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x145,ASSERT_TYPE_ASSERT,"( m_data.begin() )","%s");
   }
-  if ((this <= param_1) && (param_1 < &this->m_freelist)) {
-    return (longlong)param_1 - (longlong)this ==
-           ((ulonglong)((longlong)param_1 - (longlong)this) / 0x300) * 0x300;
+  if ((this <= p_ptr) && (p_ptr < &this->m_freelist)) {
+    return (longlong)p_ptr - (longlong)this ==
+           ((ulonglong)((longlong)p_ptr - (longlong)this) / 0x300) * 0x300;
   }
   return false;
 }
@@ -1419,10 +1434,10 @@ ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_ch
 bool __thiscall
 ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[64],384,1>,64>::
 owns_ptr(pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[64],384,1>,64> *this,
-        void *param_1)
+        void *p_ptr)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (p_ptr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
@@ -1433,8 +1448,8 @@ owns_ptr(pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[64
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x145,ASSERT_TYPE_ASSERT,"( m_data.begin() )","%s");
   }
-  if ((this <= param_1) && (param_1 < &this->m_freelist)) {
-    return ((char)param_1 - (char)this & 0x3fU) == 0;
+  if ((this <= p_ptr) && (p_ptr < &this->m_freelist)) {
+    return ((char)p_ptr - (char)this & 0x3fU) == 0;
   }
   return false;
 }
@@ -1445,10 +1460,10 @@ owns_ptr(pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[64
 bool __thiscall
 ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[128],384,1>,128>
 ::owns_ptr(pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_char_[128],384,1>,128>
-           *this,void *param_1)
+           *this,void *p_ptr)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (p_ptr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
@@ -1459,8 +1474,8 @@ ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_ch
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x145,ASSERT_TYPE_ASSERT,"( m_data.begin() )","%s");
   }
-  if ((this <= param_1) && (param_1 < &this->m_freelist)) {
-    return ((char)param_1 - (char)this & 0x7fU) == 0;
+  if ((this <= p_ptr) && (p_ptr < &this->m_freelist)) {
+    return ((char)p_ptr - (char)this & 0x7fU) == 0;
   }
   return false;
 }
@@ -1486,7 +1501,7 @@ ntl::internal::pool_allocator_impl<ntl::internal::fixed_memory_block<unsigned_ch
 
 void __cdecl
 Scriptable_Bg_ReleaseEventStreamBuffer
-          (bool param_1,bool param_2,LocalClientNum_t param_3,uchar *param_4)
+          (bool isCharacterEntity,bool server,LocalClientNum_t localClientNum,uchar *buffer)
 
 {
   fixed_pool_allocator<unsigned_char_[4],2048,1> *pfVar1;
@@ -1508,35 +1523,36 @@ Scriptable_Bg_ReleaseEventStreamBuffer
   bool bVar17;
   uchar *puVar18;
   ulonglong uVar19;
-  uint uVar20;
+  uint poolId;
   
-  if ((!param_2) && (param_1)) {
-    if (param_4 == (uchar *)0x0) {
+  if ((!server) && (isCharacterEntity)) {
+    if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x144,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (*(longlong *)(s_cg_scriptableEventBuffer_CharacterAllocator + (int)param_3) == 0) {
+    if (*(longlong *)(s_cg_scriptableEventBuffer_CharacterAllocator + (int)localClientNum) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x145,ASSERT_TYPE_ASSERT,"( m_data.begin() )","%s");
     }
-    if (*(longlong *)&s_cg_scriptableEventBuffer_CharacterAllocator[(int)param_3].field_0x8 == 0) {
+    if (*(longlong *)&s_cg_scriptableEventBuffer_CharacterAllocator[(int)localClientNum].field_0x8
+        == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x146,ASSERT_TYPE_ASSERT,"( m_data.size() )","%s");
     }
-    puVar18 = *(uchar **)(s_cg_scriptableEventBuffer_CharacterAllocator + (int)param_3);
-    if (((puVar18 <= param_4) &&
-        (param_4 < puVar18 + *(longlong *)
-                              &s_cg_scriptableEventBuffer_CharacterAllocator[(int)param_3].field_0x8
-                             * 0x514)) &&
-       ((longlong)param_4 - (longlong)puVar18 ==
-        ((ulonglong)((longlong)param_4 - (longlong)puVar18) / 0x514) * 0x514)) {
-      s_cg_scriptableEventBuffer_CharacterAllocatorUsage[(int)param_3] =
-           s_cg_scriptableEventBuffer_CharacterAllocatorUsage[(int)param_3] - 1;
-      if (param_4 != (uchar *)0x0) {
-        ppVar2 = s_cg_scriptableEventBuffer_CharacterAllocator + (int)param_3;
+    puVar18 = *(uchar **)(s_cg_scriptableEventBuffer_CharacterAllocator + (int)localClientNum);
+    if (((puVar18 <= buffer) &&
+        (buffer < puVar18 + *(longlong *)
+                             &s_cg_scriptableEventBuffer_CharacterAllocator[(int)localClientNum].
+                              field_0x8 * 0x514)) &&
+       ((longlong)buffer - (longlong)puVar18 ==
+        ((ulonglong)((longlong)buffer - (longlong)puVar18) / 0x514) * 0x514)) {
+      s_cg_scriptableEventBuffer_CharacterAllocatorUsage[(int)localClientNum] =
+           s_cg_scriptableEventBuffer_CharacterAllocatorUsage[(int)localClientNum] - 1;
+      if (buffer != (uchar *)0x0) {
+        ppVar2 = s_cg_scriptableEventBuffer_CharacterAllocator + (int)localClientNum;
         uVar10 = ppVar2->field_0x11;
         uVar11 = ppVar2->field_0x12;
         uVar12 = ppVar2->field_0x13;
@@ -1544,16 +1560,16 @@ Scriptable_Bg_ReleaseEventStreamBuffer
         uVar14 = ppVar2->field_0x15;
         uVar15 = ppVar2->field_0x16;
         uVar16 = ppVar2->field_0x17;
-        param_4[0] = ppVar2->field_0x10;
-        param_4[1] = uVar10;
-        param_4[2] = uVar11;
-        param_4[3] = uVar12;
-        param_4[4] = uVar13;
-        param_4[5] = uVar14;
-        param_4[6] = uVar15;
-        param_4[7] = uVar16;
-        *(uchar **)&s_cg_scriptableEventBuffer_CharacterAllocator[(int)param_3].field_0x10 = param_4
-        ;
+        buffer[0] = ppVar2->field_0x10;
+        buffer[1] = uVar10;
+        buffer[2] = uVar11;
+        buffer[3] = uVar12;
+        buffer[4] = uVar13;
+        buffer[5] = uVar14;
+        buffer[6] = uVar15;
+        buffer[7] = uVar16;
+        *(uchar **)&s_cg_scriptableEventBuffer_CharacterAllocator[(int)localClientNum].field_0x10 =
+             buffer;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1566,32 +1582,32 @@ Scriptable_Bg_ReleaseEventStreamBuffer
   }
   uVar19 = 0;
   while( true ) {
-    uVar20 = (uint)uVar19;
-    bVar17 = Scriptable_Bg_EventStreamBufferPoolOwns(param_2,param_3,uVar20,param_4);
+    poolId = (uint)uVar19;
+    bVar17 = Scriptable_Bg_EventStreamBufferPoolOwns(server,localClientNum,poolId,buffer);
     if (bVar17) break;
-    uVar19 = (ulonglong)(uVar20 + 1);
-    if (6 < uVar20 + 1) {
+    uVar19 = (ulonglong)(poolId + 1);
+    if (6 < poolId + 1) {
       return;
     }
   }
-  if (6 < uVar20) {
+  if (6 < poolId) {
     return;
   }
-  if (param_2) {
+  if (server) {
     s_g_scriptableEventBufferAllocatorUsage[uVar19] =
          s_g_scriptableEventBufferAllocatorUsage[uVar19] - 1;
   }
   else {
-    s_cg_scriptableEventBufferAllocatorUsage[uVar19][(int)param_3] =
-         s_cg_scriptableEventBufferAllocatorUsage[uVar19][(int)param_3] - 1;
+    s_cg_scriptableEventBufferAllocatorUsage[uVar19][(int)localClientNum] =
+         s_cg_scriptableEventBufferAllocatorUsage[uVar19][(int)localClientNum] - 1;
   }
   switch(uVar19) {
   case 0:
     break;
   case 1:
-    if (!param_2) {
-      if (param_4 != (uchar *)0x0) {
-        pfVar4 = s_cg_scriptableEventBuffer_Allocator1 + (int)param_3;
+    if (!server) {
+      if (buffer != (uchar *)0x0) {
+        pfVar4 = s_cg_scriptableEventBuffer_Allocator1 + (int)localClientNum;
         uVar10 = pfVar4->field_0x4001;
         uVar11 = pfVar4->field_0x4002;
         uVar12 = pfVar4->field_0x4003;
@@ -1599,40 +1615,41 @@ Scriptable_Bg_ReleaseEventStreamBuffer
         uVar14 = pfVar4->field_0x4005;
         uVar15 = pfVar4->field_0x4006;
         uVar16 = pfVar4->field_0x4007;
-        param_4[0] = pfVar4->field_0x4000;
-        param_4[1] = uVar10;
-        param_4[2] = uVar11;
-        param_4[3] = uVar12;
-        param_4[4] = uVar13;
-        param_4[5] = uVar14;
-        param_4[6] = uVar15;
-        param_4[7] = uVar16;
-        *(uchar **)&s_cg_scriptableEventBuffer_Allocator1[(int)param_3].field_0x4000 = param_4;
+        buffer[0] = pfVar4->field_0x4000;
+        buffer[1] = uVar10;
+        buffer[2] = uVar11;
+        buffer[3] = uVar12;
+        buffer[4] = uVar13;
+        buffer[5] = uVar14;
+        buffer[6] = uVar15;
+        buffer[7] = uVar16;
+        *(uchar **)&s_cg_scriptableEventBuffer_Allocator1[(int)localClientNum].field_0x4000 = buffer
+        ;
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (param_4 != (uchar *)0x0) {
-      param_4[0] = s_g_scriptableEventBuffer_Allocator1._16384_1_;
-      param_4[1] = s_g_scriptableEventBuffer_Allocator1._16385_1_;
-      param_4[2] = s_g_scriptableEventBuffer_Allocator1._16386_1_;
-      param_4[3] = s_g_scriptableEventBuffer_Allocator1._16387_1_;
-      param_4[4] = s_g_scriptableEventBuffer_Allocator1._16388_1_;
-      param_4[5] = s_g_scriptableEventBuffer_Allocator1._16389_1_;
-      param_4[6] = s_g_scriptableEventBuffer_Allocator1._16390_1_;
-      param_4[7] = s_g_scriptableEventBuffer_Allocator1._16391_1_;
-      s_g_scriptableEventBuffer_Allocator1._16384_8_ = param_4;
+    if (buffer != (uchar *)0x0) {
+      buffer[0] = s_g_scriptableEventBuffer_Allocator1._16384_1_;
+      buffer[1] = s_g_scriptableEventBuffer_Allocator1._16385_1_;
+      buffer[2] = s_g_scriptableEventBuffer_Allocator1._16386_1_;
+      buffer[3] = s_g_scriptableEventBuffer_Allocator1._16387_1_;
+      buffer[4] = s_g_scriptableEventBuffer_Allocator1._16388_1_;
+      buffer[5] = s_g_scriptableEventBuffer_Allocator1._16389_1_;
+      buffer[6] = s_g_scriptableEventBuffer_Allocator1._16390_1_;
+      buffer[7] = s_g_scriptableEventBuffer_Allocator1._16391_1_;
+      s_g_scriptableEventBuffer_Allocator1._16384_8_ = buffer;
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
   case 2:
-    if (!param_2) {
-      if (param_4 != (uchar *)0x0) {
-        pfVar5 = s_cg_scriptableEventBuffer_Allocator2 + (int)param_3;
+    if (!server) {
+      if (buffer != (uchar *)0x0) {
+        pfVar5 = s_cg_scriptableEventBuffer_Allocator2 + (int)localClientNum;
         uVar10 = pfVar5->field_0x6001;
         uVar11 = pfVar5->field_0x6002;
         uVar12 = pfVar5->field_0x6003;
@@ -1640,40 +1657,41 @@ Scriptable_Bg_ReleaseEventStreamBuffer
         uVar14 = pfVar5->field_0x6005;
         uVar15 = pfVar5->field_0x6006;
         uVar16 = pfVar5->field_0x6007;
-        param_4[0] = pfVar5->field_0x6000;
-        param_4[1] = uVar10;
-        param_4[2] = uVar11;
-        param_4[3] = uVar12;
-        param_4[4] = uVar13;
-        param_4[5] = uVar14;
-        param_4[6] = uVar15;
-        param_4[7] = uVar16;
-        *(uchar **)&s_cg_scriptableEventBuffer_Allocator2[(int)param_3].field_0x6000 = param_4;
+        buffer[0] = pfVar5->field_0x6000;
+        buffer[1] = uVar10;
+        buffer[2] = uVar11;
+        buffer[3] = uVar12;
+        buffer[4] = uVar13;
+        buffer[5] = uVar14;
+        buffer[6] = uVar15;
+        buffer[7] = uVar16;
+        *(uchar **)&s_cg_scriptableEventBuffer_Allocator2[(int)localClientNum].field_0x6000 = buffer
+        ;
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (param_4 != (uchar *)0x0) {
-      param_4[0] = s_g_scriptableEventBuffer_Allocator2._24576_1_;
-      param_4[1] = s_g_scriptableEventBuffer_Allocator2._24577_1_;
-      param_4[2] = s_g_scriptableEventBuffer_Allocator2._24578_1_;
-      param_4[3] = s_g_scriptableEventBuffer_Allocator2._24579_1_;
-      param_4[4] = s_g_scriptableEventBuffer_Allocator2._24580_1_;
-      param_4[5] = s_g_scriptableEventBuffer_Allocator2._24581_1_;
-      param_4[6] = s_g_scriptableEventBuffer_Allocator2._24582_1_;
-      param_4[7] = s_g_scriptableEventBuffer_Allocator2._24583_1_;
-      s_g_scriptableEventBuffer_Allocator2._24576_8_ = param_4;
+    if (buffer != (uchar *)0x0) {
+      buffer[0] = s_g_scriptableEventBuffer_Allocator2._24576_1_;
+      buffer[1] = s_g_scriptableEventBuffer_Allocator2._24577_1_;
+      buffer[2] = s_g_scriptableEventBuffer_Allocator2._24578_1_;
+      buffer[3] = s_g_scriptableEventBuffer_Allocator2._24579_1_;
+      buffer[4] = s_g_scriptableEventBuffer_Allocator2._24580_1_;
+      buffer[5] = s_g_scriptableEventBuffer_Allocator2._24581_1_;
+      buffer[6] = s_g_scriptableEventBuffer_Allocator2._24582_1_;
+      buffer[7] = s_g_scriptableEventBuffer_Allocator2._24583_1_;
+      s_g_scriptableEventBuffer_Allocator2._24576_8_ = buffer;
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
   case 3:
-    if (!param_2) {
-      if (param_4 != (uchar *)0x0) {
-        pfVar6 = s_cg_scriptableEventBuffer_Allocator3 + (int)param_3;
+    if (!server) {
+      if (buffer != (uchar *)0x0) {
+        pfVar6 = s_cg_scriptableEventBuffer_Allocator3 + (int)localClientNum;
         uVar10 = pfVar6->field_0xc001;
         uVar11 = pfVar6->field_0xc002;
         uVar12 = pfVar6->field_0xc003;
@@ -1681,40 +1699,41 @@ Scriptable_Bg_ReleaseEventStreamBuffer
         uVar14 = pfVar6->field_0xc005;
         uVar15 = pfVar6->field_0xc006;
         uVar16 = pfVar6->field_0xc007;
-        param_4[0] = pfVar6->field_0xc000;
-        param_4[1] = uVar10;
-        param_4[2] = uVar11;
-        param_4[3] = uVar12;
-        param_4[4] = uVar13;
-        param_4[5] = uVar14;
-        param_4[6] = uVar15;
-        param_4[7] = uVar16;
-        *(uchar **)&s_cg_scriptableEventBuffer_Allocator3[(int)param_3].field_0xc000 = param_4;
+        buffer[0] = pfVar6->field_0xc000;
+        buffer[1] = uVar10;
+        buffer[2] = uVar11;
+        buffer[3] = uVar12;
+        buffer[4] = uVar13;
+        buffer[5] = uVar14;
+        buffer[6] = uVar15;
+        buffer[7] = uVar16;
+        *(uchar **)&s_cg_scriptableEventBuffer_Allocator3[(int)localClientNum].field_0xc000 = buffer
+        ;
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (param_4 != (uchar *)0x0) {
-      param_4[0] = s_g_scriptableEventBuffer_Allocator3._49152_1_;
-      param_4[1] = s_g_scriptableEventBuffer_Allocator3._49153_1_;
-      param_4[2] = s_g_scriptableEventBuffer_Allocator3._49154_1_;
-      param_4[3] = s_g_scriptableEventBuffer_Allocator3._49155_1_;
-      param_4[4] = s_g_scriptableEventBuffer_Allocator3._49156_1_;
-      param_4[5] = s_g_scriptableEventBuffer_Allocator3._49157_1_;
-      param_4[6] = s_g_scriptableEventBuffer_Allocator3._49158_1_;
-      param_4[7] = s_g_scriptableEventBuffer_Allocator3._49159_1_;
-      s_g_scriptableEventBuffer_Allocator3._49152_8_ = param_4;
+    if (buffer != (uchar *)0x0) {
+      buffer[0] = s_g_scriptableEventBuffer_Allocator3._49152_1_;
+      buffer[1] = s_g_scriptableEventBuffer_Allocator3._49153_1_;
+      buffer[2] = s_g_scriptableEventBuffer_Allocator3._49154_1_;
+      buffer[3] = s_g_scriptableEventBuffer_Allocator3._49155_1_;
+      buffer[4] = s_g_scriptableEventBuffer_Allocator3._49156_1_;
+      buffer[5] = s_g_scriptableEventBuffer_Allocator3._49157_1_;
+      buffer[6] = s_g_scriptableEventBuffer_Allocator3._49158_1_;
+      buffer[7] = s_g_scriptableEventBuffer_Allocator3._49159_1_;
+      s_g_scriptableEventBuffer_Allocator3._49152_8_ = buffer;
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
   case 4:
-    if (!param_2) {
-      if (param_4 != (uchar *)0x0) {
-        pfVar7 = s_cg_scriptableEventBuffer_Allocator4 + (int)param_3;
+    if (!server) {
+      if (buffer != (uchar *)0x0) {
+        pfVar7 = s_cg_scriptableEventBuffer_Allocator4 + (int)localClientNum;
         uVar10 = pfVar7->field_0x10001;
         uVar11 = pfVar7->field_0x10002;
         uVar12 = pfVar7->field_0x10003;
@@ -1722,40 +1741,41 @@ Scriptable_Bg_ReleaseEventStreamBuffer
         uVar14 = pfVar7->field_0x10005;
         uVar15 = pfVar7->field_0x10006;
         uVar16 = pfVar7->field_0x10007;
-        param_4[0] = pfVar7->field_0x10000;
-        param_4[1] = uVar10;
-        param_4[2] = uVar11;
-        param_4[3] = uVar12;
-        param_4[4] = uVar13;
-        param_4[5] = uVar14;
-        param_4[6] = uVar15;
-        param_4[7] = uVar16;
-        *(uchar **)&s_cg_scriptableEventBuffer_Allocator4[(int)param_3].field_0x10000 = param_4;
+        buffer[0] = pfVar7->field_0x10000;
+        buffer[1] = uVar10;
+        buffer[2] = uVar11;
+        buffer[3] = uVar12;
+        buffer[4] = uVar13;
+        buffer[5] = uVar14;
+        buffer[6] = uVar15;
+        buffer[7] = uVar16;
+        *(uchar **)&s_cg_scriptableEventBuffer_Allocator4[(int)localClientNum].field_0x10000 =
+             buffer;
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (param_4 != (uchar *)0x0) {
-      param_4[0] = s_g_scriptableEventBuffer_Allocator4._65536_1_;
-      param_4[1] = s_g_scriptableEventBuffer_Allocator4._65537_1_;
-      param_4[2] = s_g_scriptableEventBuffer_Allocator4._65538_1_;
-      param_4[3] = s_g_scriptableEventBuffer_Allocator4._65539_1_;
-      param_4[4] = s_g_scriptableEventBuffer_Allocator4._65540_1_;
-      param_4[5] = s_g_scriptableEventBuffer_Allocator4._65541_1_;
-      param_4[6] = s_g_scriptableEventBuffer_Allocator4._65542_1_;
-      param_4[7] = s_g_scriptableEventBuffer_Allocator4._65543_1_;
-      s_g_scriptableEventBuffer_Allocator4._65536_8_ = param_4;
+    if (buffer != (uchar *)0x0) {
+      buffer[0] = s_g_scriptableEventBuffer_Allocator4._65536_1_;
+      buffer[1] = s_g_scriptableEventBuffer_Allocator4._65537_1_;
+      buffer[2] = s_g_scriptableEventBuffer_Allocator4._65538_1_;
+      buffer[3] = s_g_scriptableEventBuffer_Allocator4._65539_1_;
+      buffer[4] = s_g_scriptableEventBuffer_Allocator4._65540_1_;
+      buffer[5] = s_g_scriptableEventBuffer_Allocator4._65541_1_;
+      buffer[6] = s_g_scriptableEventBuffer_Allocator4._65542_1_;
+      buffer[7] = s_g_scriptableEventBuffer_Allocator4._65543_1_;
+      s_g_scriptableEventBuffer_Allocator4._65536_8_ = buffer;
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
   case 5:
-    if (!param_2) {
-      if (param_4 != (uchar *)0x0) {
-        pfVar8 = s_cg_scriptableEventBuffer_Allocator5 + (int)param_3;
+    if (!server) {
+      if (buffer != (uchar *)0x0) {
+        pfVar8 = s_cg_scriptableEventBuffer_Allocator5 + (int)localClientNum;
         uVar10 = pfVar8->field_0x8001;
         uVar11 = pfVar8->field_0x8002;
         uVar12 = pfVar8->field_0x8003;
@@ -1763,40 +1783,41 @@ Scriptable_Bg_ReleaseEventStreamBuffer
         uVar14 = pfVar8->field_0x8005;
         uVar15 = pfVar8->field_0x8006;
         uVar16 = pfVar8->field_0x8007;
-        param_4[0] = pfVar8->field_0x8000;
-        param_4[1] = uVar10;
-        param_4[2] = uVar11;
-        param_4[3] = uVar12;
-        param_4[4] = uVar13;
-        param_4[5] = uVar14;
-        param_4[6] = uVar15;
-        param_4[7] = uVar16;
-        *(uchar **)&s_cg_scriptableEventBuffer_Allocator5[(int)param_3].field_0x8000 = param_4;
+        buffer[0] = pfVar8->field_0x8000;
+        buffer[1] = uVar10;
+        buffer[2] = uVar11;
+        buffer[3] = uVar12;
+        buffer[4] = uVar13;
+        buffer[5] = uVar14;
+        buffer[6] = uVar15;
+        buffer[7] = uVar16;
+        *(uchar **)&s_cg_scriptableEventBuffer_Allocator5[(int)localClientNum].field_0x8000 = buffer
+        ;
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (param_4 != (uchar *)0x0) {
-      param_4[0] = s_g_scriptableEventBuffer_Allocator5._32768_1_;
-      param_4[1] = s_g_scriptableEventBuffer_Allocator5._32769_1_;
-      param_4[2] = s_g_scriptableEventBuffer_Allocator5._32770_1_;
-      param_4[3] = s_g_scriptableEventBuffer_Allocator5._32771_1_;
-      param_4[4] = s_g_scriptableEventBuffer_Allocator5._32772_1_;
-      param_4[5] = s_g_scriptableEventBuffer_Allocator5._32773_1_;
-      param_4[6] = s_g_scriptableEventBuffer_Allocator5._32774_1_;
-      param_4[7] = s_g_scriptableEventBuffer_Allocator5._32775_1_;
-      s_g_scriptableEventBuffer_Allocator5._32768_8_ = param_4;
+    if (buffer != (uchar *)0x0) {
+      buffer[0] = s_g_scriptableEventBuffer_Allocator5._32768_1_;
+      buffer[1] = s_g_scriptableEventBuffer_Allocator5._32769_1_;
+      buffer[2] = s_g_scriptableEventBuffer_Allocator5._32770_1_;
+      buffer[3] = s_g_scriptableEventBuffer_Allocator5._32771_1_;
+      buffer[4] = s_g_scriptableEventBuffer_Allocator5._32772_1_;
+      buffer[5] = s_g_scriptableEventBuffer_Allocator5._32773_1_;
+      buffer[6] = s_g_scriptableEventBuffer_Allocator5._32774_1_;
+      buffer[7] = s_g_scriptableEventBuffer_Allocator5._32775_1_;
+      s_g_scriptableEventBuffer_Allocator5._32768_8_ = buffer;
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
   case 6:
-    if (!param_2) {
-      if (param_4 != (uchar *)0x0) {
-        pfVar9 = s_cg_scriptableEventBuffer_Allocator6 + (int)param_3;
+    if (!server) {
+      if (buffer != (uchar *)0x0) {
+        pfVar9 = s_cg_scriptableEventBuffer_Allocator6 + (int)localClientNum;
         uVar10 = pfVar9->field_0x9001;
         uVar11 = pfVar9->field_0x9002;
         uVar12 = pfVar9->field_0x9003;
@@ -1804,31 +1825,32 @@ Scriptable_Bg_ReleaseEventStreamBuffer
         uVar14 = pfVar9->field_0x9005;
         uVar15 = pfVar9->field_0x9006;
         uVar16 = pfVar9->field_0x9007;
-        param_4[0] = pfVar9->field_0x9000;
-        param_4[1] = uVar10;
-        param_4[2] = uVar11;
-        param_4[3] = uVar12;
-        param_4[4] = uVar13;
-        param_4[5] = uVar14;
-        param_4[6] = uVar15;
-        param_4[7] = uVar16;
-        *(uchar **)&s_cg_scriptableEventBuffer_Allocator6[(int)param_3].field_0x9000 = param_4;
+        buffer[0] = pfVar9->field_0x9000;
+        buffer[1] = uVar10;
+        buffer[2] = uVar11;
+        buffer[3] = uVar12;
+        buffer[4] = uVar13;
+        buffer[5] = uVar14;
+        buffer[6] = uVar15;
+        buffer[7] = uVar16;
+        *(uchar **)&s_cg_scriptableEventBuffer_Allocator6[(int)localClientNum].field_0x9000 = buffer
+        ;
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    if (param_4 != (uchar *)0x0) {
-      param_4[0] = s_g_scriptableEventBuffer_Allocator6._36864_1_;
-      param_4[1] = s_g_scriptableEventBuffer_Allocator6._36865_1_;
-      param_4[2] = s_g_scriptableEventBuffer_Allocator6._36866_1_;
-      param_4[3] = s_g_scriptableEventBuffer_Allocator6._36867_1_;
-      param_4[4] = s_g_scriptableEventBuffer_Allocator6._36868_1_;
-      param_4[5] = s_g_scriptableEventBuffer_Allocator6._36869_1_;
-      param_4[6] = s_g_scriptableEventBuffer_Allocator6._36870_1_;
-      param_4[7] = s_g_scriptableEventBuffer_Allocator6._36871_1_;
-      s_g_scriptableEventBuffer_Allocator6._36864_8_ = param_4;
+    if (buffer != (uchar *)0x0) {
+      buffer[0] = s_g_scriptableEventBuffer_Allocator6._36864_1_;
+      buffer[1] = s_g_scriptableEventBuffer_Allocator6._36865_1_;
+      buffer[2] = s_g_scriptableEventBuffer_Allocator6._36866_1_;
+      buffer[3] = s_g_scriptableEventBuffer_Allocator6._36867_1_;
+      buffer[4] = s_g_scriptableEventBuffer_Allocator6._36868_1_;
+      buffer[5] = s_g_scriptableEventBuffer_Allocator6._36869_1_;
+      buffer[6] = s_g_scriptableEventBuffer_Allocator6._36870_1_;
+      buffer[7] = s_g_scriptableEventBuffer_Allocator6._36871_1_;
+      s_g_scriptableEventBuffer_Allocator6._36864_8_ = buffer;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1837,9 +1859,9 @@ Scriptable_Bg_ReleaseEventStreamBuffer
   default:
     return;
   }
-  if (!param_2) {
-    pfVar1 = s_cg_scriptableEventBuffer_Allocator0 + (int)param_3;
-    if (param_4 == (uchar *)0x0) {
+  if (!server) {
+    pfVar1 = s_cg_scriptableEventBuffer_Allocator0 + (int)localClientNum;
+    if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
@@ -1849,23 +1871,24 @@ Scriptable_Bg_ReleaseEventStreamBuffer
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0xb8,ASSERT_TYPE_ASSERT,"( p_buffer_start )","%s");
     }
-    pfVar3 = s_cg_scriptableEventBuffer_Allocator0 + (int)param_3;
+    pfVar3 = s_cg_scriptableEventBuffer_Allocator0 + (int)localClientNum;
     uVar10 = pfVar3->field_0x2001;
     uVar11 = pfVar3->field_0x2002;
     uVar12 = pfVar3->field_0x2003;
-    param_4[0] = pfVar3->field_0x2000;
-    param_4[1] = uVar10;
-    param_4[2] = uVar11;
-    param_4[3] = uVar12;
-    if (param_4 < pfVar1) {
+    buffer[0] = pfVar3->field_0x2000;
+    buffer[1] = uVar10;
+    buffer[2] = uVar11;
+    buffer[3] = uVar12;
+    if (buffer < pfVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x89,ASSERT_TYPE_ASSERT,"( p_ptr >= p_buffer_start )","%s");
     }
-    uVar19 = (longlong)param_4 - (longlong)pfVar1;
+    uVar19 = (longlong)buffer - (longlong)pfVar1;
     if (uVar19 < 0xffffffff) {
       if ((uVar19 & 3) == 0) {
-        *(int *)&s_cg_scriptableEventBuffer_Allocator0[(int)param_3].field_0x2000 = (int)uVar19;
+        *(int *)&s_cg_scriptableEventBuffer_Allocator0[(int)localClientNum].field_0x2000 =
+             (int)uVar19;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1878,7 +1901,7 @@ Scriptable_Bg_ReleaseEventStreamBuffer
                        "( offset < ( ( ( ( T_OFFSET_TYPE ) ( -1 ) ) < 0 ) ? ( ( ( 0x1ULL << ( ( sizeof( T_OFFSET_TYPE ) * 8ULL ) - 1ULL ) ) - 1ULL ) | ( 0x7ULL << ( ( sizeof( T_OFFSET_TYPE ) * 8ULL ) - 4ULL ) ) ) : ( ( ( 0x1ULL << ( ( sizeof( T_OFFSET_TYPE ) * 8ULL ) - 1ULL ) ) - 1ULL ) | ( 0xFULL << ( ( sizeof( T_OFFSET_TYPE ) * 8ULL ) - 4ULL ) ) ) ) )"
                        ,"%s");
   }
-  if (param_4 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
@@ -1886,16 +1909,16 @@ Scriptable_Bg_ReleaseEventStreamBuffer
   uVar10 = s_g_scriptableEventBuffer_Allocator0._8193_1_;
   uVar11 = s_g_scriptableEventBuffer_Allocator0._8194_1_;
   uVar12 = s_g_scriptableEventBuffer_Allocator0._8195_1_;
-  param_4[0] = s_g_scriptableEventBuffer_Allocator0._8192_1_;
-  param_4[1] = uVar10;
-  param_4[2] = uVar11;
-  param_4[3] = uVar12;
-  if (param_4 < &s_g_scriptableEventBuffer_Allocator0) {
+  buffer[0] = s_g_scriptableEventBuffer_Allocator0._8192_1_;
+  buffer[1] = uVar10;
+  buffer[2] = uVar11;
+  buffer[3] = uVar12;
+  if (buffer < &s_g_scriptableEventBuffer_Allocator0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x89,ASSERT_TYPE_ASSERT,"( p_ptr >= p_buffer_start )","%s");
   }
-  puVar18 = param_4 + -0x14d7c7300;
+  puVar18 = buffer + -0x14d7c7300;
   if ((uchar *)0xfffffffe < puVar18) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -2139,20 +2162,20 @@ uint __cdecl Scriptable_Bg_EventStreamBuffer_GetNumPools(void)
 
 void __cdecl
 Scriptable_Bg_EventStreamBuffer_GetPoolSizes
-          (bool param_1,LocalClientNum_t param_2,uint param_3,uint *param_4,uint *param_5,
-          uint *param_6)
+          (bool server,LocalClientNum_t localClientNum,uint poolId,uint *elementSize,uint *capacity,
+          uint *used)
 
 {
   uint uVar1;
   
-  uVar1 = s_scriptableEventStreamBufferAllocatorCapacities[param_3];
-  *param_4 = s_scriptableEventStreamBufferAllocatorSizes[param_3];
-  *param_5 = uVar1;
-  if (param_1) {
-    *param_6 = s_g_scriptableEventBufferAllocatorUsage[param_3];
+  uVar1 = s_scriptableEventStreamBufferAllocatorCapacities[poolId];
+  *elementSize = s_scriptableEventStreamBufferAllocatorSizes[poolId];
+  *capacity = uVar1;
+  if (server) {
+    *used = s_g_scriptableEventBufferAllocatorUsage[poolId];
     return;
   }
-  *param_6 = s_cg_scriptableEventBufferAllocatorUsage[param_3][(int)param_2];
+  *used = s_cg_scriptableEventBufferAllocatorUsage[poolId][(int)localClientNum];
   return;
 }
 
@@ -2163,27 +2186,27 @@ Scriptable_Bg_EventStreamBuffer_GetPoolSizes
 
 void __cdecl
 Scriptable_BG_EventStreamBuffer_GetCharacterPoolSize
-          (LocalClientNum_t param_1,uint *param_2,uint *param_3,uint *param_4)
+          (LocalClientNum_t localClientNum,uint *elementSize,uint *capacity,uint *used)
 
 {
   uint uVar1;
   
-  if (param_2 == (uint *)0x0) {
+  if (elementSize == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_eventstream_allocator.cpp"
                        ,0x1ab,ASSERT_TYPE_ASSERT,"(elementSize)","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (capacity == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_eventstream_allocator.cpp"
                        ,0x1ac,ASSERT_TYPE_ASSERT,"(capacity)","%s");
   }
-  if (param_4 == (uint *)0x0) {
+  if (used == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_eventstream_allocator.cpp"
                        ,0x1ad,ASSERT_TYPE_ASSERT,"(used)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_eventstream_allocator.cpp"
                        ,0x1ae,ASSERT_TYPE_ASSERT,
@@ -2192,10 +2215,10 @@ Scriptable_BG_EventStreamBuffer_GetCharacterPoolSize
                        "localClientNum doesn\'t index ARRAY_COUNT( s_cg_scriptableEventBuffer_CharacterAllocatorUsage )\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = s_cg_scriptableEventBuffer_CharacterAllocatorCapcity[(int)param_1];
-  *param_2 = 0x514;
-  *param_3 = uVar1;
-  *param_4 = s_cg_scriptableEventBuffer_CharacterAllocatorUsage[(int)param_1];
+  uVar1 = s_cg_scriptableEventBuffer_CharacterAllocatorCapcity[(int)localClientNum];
+  *elementSize = 0x514;
+  *capacity = uVar1;
+  *used = s_cg_scriptableEventBuffer_CharacterAllocatorUsage[(int)localClientNum];
   return;
 }
 

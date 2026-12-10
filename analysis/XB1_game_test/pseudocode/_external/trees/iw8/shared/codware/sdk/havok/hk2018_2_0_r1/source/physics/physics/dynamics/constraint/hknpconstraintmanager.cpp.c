@@ -6,11 +6,11 @@
 
 hknpConstraintManager * __thiscall
 hknpConstraintManager::hknpConstraintManager
-          (hknpConstraintManager *this,hknpWorld *param_1,hknpConstraint *param_2,uint param_3,
-          hknpConstraintGroup *param_4,uint param_5)
+          (hknpConstraintManager *this,hknpWorld *world,hknpConstraint *userConstraintBuffer,
+          uint constraintCapacity,hknpConstraintGroup *userConstraintGroupBuffer,uint groupCapacity)
 
 {
-  this->m_world = param_1;
+  this->m_world = world;
   hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>::
   hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>
             (&this->m_constraints,0);
@@ -24,8 +24,8 @@ hknpConstraintManager::hknpConstraintManager
   *(undefined4 *)&(this->m_propertyManager).m_propertyMap.field_0x8 = 0;
   *(undefined4 *)&(this->m_propertyManager).m_propertyMap.field_0xc = 0xffffffff;
   hknpBodyToConstraintsMap::hknpBodyToConstraintsMap(&this->m_bodyIdToConstraintIdsMap);
-  relocateConstraintBuffer(this,(hknpConstraint *)&stack0x00000008,(uint)param_2);
-  relocateGroupBuffer(this,(hknpConstraintGroup *)&stack0x00000008,(uint)param_4);
+  relocateConstraintBuffer(this,(hknpConstraint *)&stack0x00000008,(uint)userConstraintBuffer);
+  relocateGroupBuffer(this,(hknpConstraintGroup *)&stack0x00000008,(uint)userConstraintGroupBuffer);
   return this;
 }
 
@@ -93,8 +93,8 @@ void __thiscall hknpConstraintManager::~hknpConstraintManager(hknpConstraintMana
 
 hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> __thiscall
 hknpConstraintManager::allocateConstraintGroup
-          (hknpConstraintManager *this,uchar param_1,
-          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> param_2)
+          (hknpConstraintManager *this,uchar microStepMultiplier,
+          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> desiredId)
 
 {
   FreeListHead *pFVar1;
@@ -112,7 +112,7 @@ hknpConstraintManager::allocateConstraintGroup
   uint in_R9D;
   bool bVar12;
   
-  puVar10 = (uint *)CONCAT71(in_register_00000011,param_1);
+  puVar10 = (uint *)CONCAT71(in_register_00000011,microStepMultiplier);
   hVar6.m_value = (uint)puVar10;
   if (in_R9D == 0x7fffffff) {
     uVar3 = (this->m_constraintGroups).m_freeListHead.m_serialAndIndex;
@@ -194,7 +194,7 @@ LAB_142ec8888:
       lVar7 = (longlong)(int)in_R9D;
       *puVar10 = in_R9D;
       lVar4 = *(longlong *)&(this->m_constraintGroups).m_objects;
-      *(char *)(lVar4 + lVar7 * 0x18) = (char)param_2.m_value;
+      *(char *)(lVar4 + lVar7 * 0x18) = (char)desiredId.m_value;
       *(undefined4 *)(lVar4 + 0xc + lVar7 * 0x18) = 0;
       *(undefined8 *)(lVar4 + 0x10 + lVar7 * 0x18) = 0;
       *(uint *)(lVar4 + 4 + lVar7 * 0x18) = in_R9D;
@@ -213,7 +213,7 @@ LAB_142ec8888:
 void __thiscall
 hknpConstraintManager::destroyConstraintGroup
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> param_1)
+          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> groupId)
 
 {
   FreeListHead *pFVar1;
@@ -225,7 +225,7 @@ hknpConstraintManager::destroyConstraintGroup
   uint uVar7;
   bool bVar8;
   
-  phVar5 = accessGroup(this,param_1);
+  phVar5 = accessGroup(this,groupId);
   uVar7 = 0;
   uVar6 = (phVar5->m_firstConstraintId).m_value;
   if (phVar5->m_numConstraintIds != 0) {
@@ -239,9 +239,9 @@ hknpConstraintManager::destroyConstraintGroup
       *(undefined4 *)(lVar3 + 0x1c) = *(undefined4 *)(lVar3 + 0x10);
     } while (uVar7 < phVar5->m_numConstraintIds);
   }
-  if ((int)param_1.m_value < *(int *)&(this->m_constraintGroups).m_objects.field_0x8) {
+  if ((int)groupId.m_value < *(int *)&(this->m_constraintGroups).m_objects.field_0x8) {
     lVar4 = *(longlong *)&(this->m_constraintGroups).m_objects;
-    lVar3 = (longlong)(int)param_1.m_value * 0x18;
+    lVar3 = (longlong)(int)groupId.m_value * 0x18;
     if (*(int *)(lVar4 + 4 + lVar3) != 0x7fffffff) {
       *(undefined4 *)(lVar4 + 4 + lVar3) = 0x7fffffff;
       do {
@@ -255,7 +255,7 @@ hknpConstraintManager::destroyConstraintGroup
         LOCK();
         bVar8 = uVar6 == pFVar1->m_serialAndIndex;
         if (bVar8) {
-          pFVar1->m_serialAndIndex = uVar6 & 0xff000000 | param_1.m_value & 0xffffff;
+          pFVar1->m_serialAndIndex = uVar6 & 0xff000000 | groupId.m_value & 0xffffff;
         }
         UNLOCK();
       } while (!bVar8);
@@ -276,8 +276,8 @@ hknpConstraintManager::destroyConstraintGroup
 void __thiscall
 hknpConstraintManager::addToGroup
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> param_1,
-          hknpConstraint *param_2)
+          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> groupId,
+          hknpConstraint *constraint)
 
 {
   longlong lVar1;
@@ -286,33 +286,33 @@ hknpConstraintManager::addToGroup
   longlong lVar4;
   longlong lVar5;
   
-  if ((~((param_2->m_flags).m_storage >> 2) & 1) != 0) {
-    (param_2->m_desiredGroupId).m_value = param_1.m_value;
+  if ((~((constraint->m_flags).m_storage >> 2) & 1) != 0) {
+    (constraint->m_desiredGroupId).m_value = groupId.m_value;
     return;
   }
-  uVar2 = (param_2->m_groupId).m_value;
+  uVar2 = (constraint->m_groupId).m_value;
   if (uVar2 != 0x7fffffff) {
-    if (param_1.m_value == uVar2) {
+    if (groupId.m_value == uVar2) {
       return;
     }
-    removeFromGroup(this,param_2);
+    removeFromGroup(this,constraint);
   }
   lVar4 = *(longlong *)&(this->m_constraintGroups).m_objects;
-  (param_2->m_groupId).m_value = param_1.m_value;
-  lVar1 = lVar4 + (longlong)(int)param_1.m_value * 0x18;
-  iVar3 = *(int *)(lVar4 + 0xc + (longlong)(int)param_1.m_value * 0x18);
+  (constraint->m_groupId).m_value = groupId.m_value;
+  lVar1 = lVar4 + (longlong)(int)groupId.m_value * 0x18;
+  iVar3 = *(int *)(lVar4 + 0xc + (longlong)(int)groupId.m_value * 0x18);
   *(int *)(lVar1 + 0xc) = iVar3 + 1;
   if (iVar3 != 0) {
     lVar4 = *(longlong *)&(this->m_constraints).m_objects;
     lVar5 = (longlong)*(int *)(lVar4 + 0x18 + (longlong)*(int *)(lVar1 + 8) * 0x48);
     lVar1 = lVar4 + (longlong)*(int *)(lVar1 + 8) * 0x48;
-    *(uint *)(lVar4 + 0x1c + lVar5 * 0x48) = (param_2->m_id).m_value;
-    *(uint *)(lVar1 + 0x18) = (param_2->m_id).m_value;
-    (param_2->m_nextInGroup).m_value = *(uint *)(lVar4 + 0x10 + lVar5 * 0x48);
-    (param_2->m_prevInGroup).m_value = *(uint *)(lVar1 + 0x10);
+    *(uint *)(lVar4 + 0x1c + lVar5 * 0x48) = (constraint->m_id).m_value;
+    *(uint *)(lVar1 + 0x18) = (constraint->m_id).m_value;
+    (constraint->m_nextInGroup).m_value = *(uint *)(lVar4 + 0x10 + lVar5 * 0x48);
+    (constraint->m_prevInGroup).m_value = *(uint *)(lVar1 + 0x10);
     return;
   }
-  *(uint *)(lVar1 + 8) = (param_2->m_id).m_value;
+  *(uint *)(lVar1 + 8) = (constraint->m_id).m_value;
   return;
 }
 
@@ -323,7 +323,7 @@ hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations> * __
 hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>::
 hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>
           (hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations> *this,
-          uint param_1)
+          uint initialCapacity)
 
 {
   *(undefined8 *)&this->m_objects = 0;
@@ -333,7 +333,7 @@ hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>
   (this->m_freeListHead).m_serialAndIndex = 0xffffffff;
   this->m_numAllocated = 0;
   this->m_peakIndex = 0xffffffff;
-  if (param_1 != 0) {
+  if (initialCapacity != 0) {
     relocateBuffer(this,(hknpConstraint *)&stack0x00000010,0);
   }
   return this;
@@ -346,7 +346,7 @@ hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperat
 hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperations>::
 hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperations>
           (hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperations>
-           *this,uint param_1)
+           *this,uint initialCapacity)
 
 {
   hknpConstraintGroup local_res10;
@@ -358,7 +358,7 @@ hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperat
   (this->m_freeListHead).m_serialAndIndex = 0xffffffff;
   this->m_numAllocated = 0;
   this->m_peakIndex = 0xffffffff;
-  if (param_1 != 0) {
+  if (initialCapacity != 0) {
     relocateBuffer(this,&local_res10,0);
   }
   return this;
@@ -430,20 +430,20 @@ hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>::
 bool __thiscall
 hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>::canRelocateBuffer
           (hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations> *this,
-          uint param_1)
+          uint capacity)
 
 {
   uint uVar1;
   
-  if ((param_1 <= this->m_peakIndex) &&
-     (uVar1 = *(uint *)&(this->m_objects).field_0x8, param_1 < uVar1)) {
+  if ((capacity <= this->m_peakIndex) &&
+     (uVar1 = *(uint *)&(this->m_objects).field_0x8, capacity < uVar1)) {
     do {
-      if (*(int *)(*(longlong *)&this->m_objects + 0x10 + (longlong)(int)param_1 * 0x48) !=
+      if (*(int *)(*(longlong *)&this->m_objects + 0x10 + (longlong)(int)capacity * 0x48) !=
           0x7fffffff) {
         return false;
       }
-      param_1 = param_1 + 1;
-    } while (param_1 < uVar1);
+      capacity = capacity + 1;
+    } while (capacity < uVar1);
   }
   return true;
 }
@@ -454,20 +454,20 @@ hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>::can
 bool __thiscall
 hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperations>::
 canRelocateBuffer(hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperations>
-                  *this,uint param_1)
+                  *this,uint capacity)
 
 {
   uint uVar1;
   
-  if ((param_1 <= this->m_peakIndex) &&
-     (uVar1 = *(uint *)&(this->m_objects).field_0x8, param_1 < uVar1)) {
+  if ((capacity <= this->m_peakIndex) &&
+     (uVar1 = *(uint *)&(this->m_objects).field_0x8, capacity < uVar1)) {
     do {
-      if (*(int *)(*(longlong *)&this->m_objects + 4 + (longlong)(int)param_1 * 0x18) != 0x7fffffff)
-      {
+      if (*(int *)(*(longlong *)&this->m_objects + 4 + (longlong)(int)capacity * 0x18) != 0x7fffffff
+         ) {
         return false;
       }
-      param_1 = param_1 + 1;
-    } while (param_1 < uVar1);
+      capacity = capacity + 1;
+    } while (capacity < uVar1);
   }
   return true;
 }
@@ -478,62 +478,62 @@ canRelocateBuffer(hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGro
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpConstraintManager::removeFromGroup(hknpConstraintManager *this,hknpConstraint *param_1)
+hknpConstraintManager::removeFromGroup(hknpConstraintManager *this,hknpConstraint *constraint)
 
 {
   FreeListHead *pFVar1;
   uint *puVar2;
   longlong lVar3;
-  hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> hVar4;
-  int iVar5;
-  longlong lVar6;
-  hknpConstraintGroup *phVar7;
-  longlong lVar8;
+  hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> id;
+  int iVar4;
+  longlong lVar5;
+  hknpConstraintGroup *phVar6;
+  longlong lVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  bool bVar11;
+  bool bVar10;
   
-  (param_1->m_desiredGroupId).m_value = 0x7fffffff;
-  hVar4.m_value = (param_1->m_groupId).m_value;
-  if (hVar4.m_value != 0x7fffffff) {
-    lVar6 = *(longlong *)&(this->m_constraintGroups).m_objects;
-    lVar3 = lVar6 + (longlong)(int)hVar4.m_value * 0x18;
-    iVar5 = *(int *)(lVar6 + 0xc + (longlong)(int)hVar4.m_value * 0x18);
-    if (iVar5 == 1) {
-      phVar7 = accessGroup(this,hVar4);
-      uVar10 = 0;
-      uVar9 = (phVar7->m_firstConstraintId).m_value;
-      if (phVar7->m_numConstraintIds != 0) {
+  (constraint->m_desiredGroupId).m_value = 0x7fffffff;
+  id.m_value = (constraint->m_groupId).m_value;
+  if (id.m_value != 0x7fffffff) {
+    lVar5 = *(longlong *)&(this->m_constraintGroups).m_objects;
+    lVar3 = lVar5 + (longlong)(int)id.m_value * 0x18;
+    iVar4 = *(int *)(lVar5 + 0xc + (longlong)(int)id.m_value * 0x18);
+    if (iVar4 == 1) {
+      phVar6 = accessGroup(this,id);
+      uVar9 = 0;
+      uVar8 = (phVar6->m_firstConstraintId).m_value;
+      if (phVar6->m_numConstraintIds != 0) {
         do {
-          uVar10 = uVar10 + 1;
-          lVar6 = *(longlong *)&(this->m_constraints).m_objects;
-          lVar3 = lVar6 + (longlong)(int)uVar9 * 0x48;
-          uVar9 = *(uint *)(lVar6 + 0x18 + (longlong)(int)uVar9 * 0x48);
+          uVar9 = uVar9 + 1;
+          lVar5 = *(longlong *)&(this->m_constraints).m_objects;
+          lVar3 = lVar5 + (longlong)(int)uVar8 * 0x48;
+          uVar8 = *(uint *)(lVar5 + 0x18 + (longlong)(int)uVar8 * 0x48);
           *(undefined4 *)(lVar3 + 0x14) = 0x7fffffff;
           *(undefined4 *)(lVar3 + 0x18) = *(undefined4 *)(lVar3 + 0x10);
           *(undefined4 *)(lVar3 + 0x1c) = *(undefined4 *)(lVar3 + 0x10);
-        } while (uVar10 < phVar7->m_numConstraintIds);
+        } while (uVar9 < phVar6->m_numConstraintIds);
       }
-      if ((int)hVar4.m_value < *(int *)&(this->m_constraintGroups).m_objects.field_0x8) {
-        lVar6 = *(longlong *)&(this->m_constraintGroups).m_objects;
-        lVar3 = (longlong)(int)hVar4.m_value * 0x18;
-        if (*(int *)(lVar6 + 4 + lVar3) != 0x7fffffff) {
-          *(undefined4 *)(lVar6 + 4 + lVar3) = 0x7fffffff;
+      if ((int)id.m_value < *(int *)&(this->m_constraintGroups).m_objects.field_0x8) {
+        lVar5 = *(longlong *)&(this->m_constraintGroups).m_objects;
+        lVar3 = (longlong)(int)id.m_value * 0x18;
+        if (*(int *)(lVar5 + 4 + lVar3) != 0x7fffffff) {
+          *(undefined4 *)(lVar5 + 4 + lVar3) = 0x7fffffff;
           do {
-            uVar9 = (this->m_constraintGroups).m_freeListHead.m_serialAndIndex;
-            uVar10 = 0xffffffff;
-            if ((uVar9 & 0xffffff) != 0xffffff) {
-              uVar10 = uVar9 & 0xffffff;
+            uVar8 = (this->m_constraintGroups).m_freeListHead.m_serialAndIndex;
+            uVar9 = 0xffffffff;
+            if ((uVar8 & 0xffffff) != 0xffffff) {
+              uVar9 = uVar8 & 0xffffff;
             }
-            *(uint *)(*(longlong *)&(this->m_constraintGroups).m_objects + 8 + lVar3) = uVar10;
+            *(uint *)(*(longlong *)&(this->m_constraintGroups).m_objects + 8 + lVar3) = uVar9;
             pFVar1 = &(this->m_constraintGroups).m_freeListHead;
             LOCK();
-            bVar11 = uVar9 == pFVar1->m_serialAndIndex;
-            if (bVar11) {
-              pFVar1->m_serialAndIndex = uVar9 & 0xff000000 | hVar4.m_value & 0xffffff;
+            bVar10 = uVar8 == pFVar1->m_serialAndIndex;
+            if (bVar10) {
+              pFVar1->m_serialAndIndex = uVar8 & 0xff000000 | id.m_value & 0xffffff;
             }
             UNLOCK();
-          } while (!bVar11);
+          } while (!bVar10);
           LOCK();
           puVar2 = &(this->m_constraintGroups).m_numAllocated;
           *puVar2 = *puVar2 - 1;
@@ -542,18 +542,18 @@ hknpConstraintManager::removeFromGroup(hknpConstraintManager *this,hknpConstrain
       }
       return;
     }
-    if (*(uint *)(lVar3 + 8) == (param_1->m_id).m_value) {
-      *(uint *)(lVar3 + 8) = (param_1->m_nextInGroup).m_value;
+    if (*(uint *)(lVar3 + 8) == (constraint->m_id).m_value) {
+      *(uint *)(lVar3 + 8) = (constraint->m_nextInGroup).m_value;
     }
-    *(int *)(lVar3 + 0xc) = iVar5 + -1;
-    lVar6 = *(longlong *)&(this->m_constraints).m_objects;
-    lVar8 = (longlong)(int)(param_1->m_prevInGroup).m_value;
-    lVar3 = lVar6 + (longlong)(int)(param_1->m_nextInGroup).m_value * 0x48;
-    *(undefined4 *)(lVar3 + 0x1c) = *(undefined4 *)(lVar6 + 0x10 + lVar8 * 0x48);
-    *(undefined4 *)(lVar6 + 0x18 + lVar8 * 0x48) = *(undefined4 *)(lVar3 + 0x10);
-    (param_1->m_nextInGroup).m_value = (param_1->m_id).m_value;
-    (param_1->m_prevInGroup).m_value = (param_1->m_id).m_value;
-    (param_1->m_groupId).m_value = 0x7fffffff;
+    *(int *)(lVar3 + 0xc) = iVar4 + -1;
+    lVar5 = *(longlong *)&(this->m_constraints).m_objects;
+    lVar7 = (longlong)(int)(constraint->m_prevInGroup).m_value;
+    lVar3 = lVar5 + (longlong)(int)(constraint->m_nextInGroup).m_value * 0x48;
+    *(undefined4 *)(lVar3 + 0x1c) = *(undefined4 *)(lVar5 + 0x10 + lVar7 * 0x48);
+    *(undefined4 *)(lVar5 + 0x18 + lVar7 * 0x48) = *(undefined4 *)(lVar3 + 0x10);
+    (constraint->m_nextInGroup).m_value = (constraint->m_id).m_value;
+    (constraint->m_prevInGroup).m_value = (constraint->m_id).m_value;
+    (constraint->m_groupId).m_value = 0x7fffffff;
   }
   return;
 }
@@ -662,7 +662,7 @@ rebuildFreeList(hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup
 void __thiscall
 hknpConstraintManager::onGroupAdded
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> param_1)
+          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> groupId)
 
 {
   return;
@@ -676,7 +676,7 @@ hknpConstraintManager::onGroupAdded
 void __thiscall
 hknpConstraintManager::onGroupRemoved
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> param_1)
+          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> groupId)
 
 {
   return;
@@ -731,7 +731,7 @@ LAB_142ec95e0:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __cdecl
-hknpConstraintManager::forceGroupMotionCells(hknpWorld *param_1,hknpConstraintGroup *param_2)
+hknpConstraintManager::forceGroupMotionCells(hknpWorld *world,hknpConstraintGroup *group)
 
 {
   uint uVar1;
@@ -745,41 +745,41 @@ hknpConstraintManager::forceGroupMotionCells(hknpWorld *param_1,hknpConstraintGr
   hknpMotion *phVar9;
   uint uVar10;
   
-  uVar7 = (param_2->m_firstConstraintId).m_value;
+  uVar7 = (group->m_firstConstraintId).m_value;
   uVar10 = 0;
   uVar8 = 0xff;
-  if (param_2->m_numConstraintIds != 0) {
+  if (group->m_numConstraintIds != 0) {
     do {
-      lVar6 = *(longlong *)&(param_1->m_constraintManager->m_constraints).m_objects;
+      lVar6 = *(longlong *)&(world->m_constraintManager->m_constraints).m_objects;
       uVar1 = *(uint *)(lVar6 + (longlong)(int)uVar7 * 0x48);
       lVar6 = lVar6 + (longlong)(int)uVar7 * 0x48;
       uVar7 = *(uint *)(lVar6 + 0x18);
       if (((uVar1 & 0xffffff) != 0xffffff) &&
          (lVar5 = (ulonglong)(uVar1 & 0xffffff) * 0xb0 +
-                  *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects,
+                  *(longlong *)&(world->m_bodyManager).m_bodies.m_objects,
          ((byte)*(undefined4 *)(lVar5 + 0x44) & 10) == 10)) {
         if (uVar8 == 0xff) {
-          lVar5 = (**(code **)(*(longlong *)&param_1->field_0x20 + 200))
-                            (&param_1->field_0x20,*(undefined4 *)(lVar5 + 0x40));
+          lVar5 = (**(code **)(*(longlong *)&world->field_0x20 + 200))
+                            (&world->field_0x20,*(undefined4 *)(lVar5 + 0x40));
           uVar8 = *(uchar *)(lVar5 + 0x3e);
         }
         else {
           hVar2 = *(hknpMotionId *)(lVar5 + 0x40);
           phVar9 = (hknpMotion *)
                    ((ulonglong)(uint)hVar2 * 0x80 +
-                   *(longlong *)&(param_1->m_motionManager).m_motions.m_objects);
+                   *(longlong *)&(world->m_motionManager).m_motions.m_objects);
           if (uVar8 != phVar9->m_cellIndex) {
             uVar1 = (phVar9->m_solverId).m_value;
             if ((uVar1 == 0) || (uVar1 == 0x7fffffff)) {
               phVar9->m_cellIndex = uVar8;
             }
             else {
-              hknpMotionManager::deactivateMotion(&param_1->m_motionManager,phVar9,hVar2);
+              hknpMotionManager::deactivateMotion(&world->m_motionManager,phVar9,hVar2);
               phVar9->m_cellIndex = uVar8;
-              hknpMotionManager::activateMotion(&param_1->m_motionManager,phVar9,hVar2);
+              hknpMotionManager::activateMotion(&world->m_motionManager,phVar9,hVar2);
             }
             uVar1 = (phVar9->m_firstAttachedBodyId).m_serialAndIndex;
-            phVar3 = (param_1->m_motionManager).m_bodyManager;
+            phVar3 = (world->m_motionManager).m_bodyManager;
             uVar4 = uVar1;
             do {
               lVar5 = (ulonglong)(uVar4 & 0xffffff) * 0xb0 +
@@ -797,30 +797,30 @@ hknpConstraintManager::forceGroupMotionCells(hknpWorld *param_1,hknpConstraintGr
       uVar1 = *(uint *)(lVar6 + 4);
       if (((uVar1 & 0xffffff) != 0xffffff) &&
          (lVar6 = (ulonglong)(uVar1 & 0xffffff) * 0xb0 +
-                  *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects,
+                  *(longlong *)&(world->m_bodyManager).m_bodies.m_objects,
          ((byte)*(undefined4 *)(lVar6 + 0x44) & 10) == 10)) {
         if (uVar8 == 0xff) {
-          lVar6 = (**(code **)(*(longlong *)&param_1->field_0x20 + 200))
-                            (&param_1->field_0x20,*(undefined4 *)(lVar6 + 0x40));
+          lVar6 = (**(code **)(*(longlong *)&world->field_0x20 + 200))
+                            (&world->field_0x20,*(undefined4 *)(lVar6 + 0x40));
           uVar8 = *(uchar *)(lVar6 + 0x3e);
         }
         else {
           hVar2 = *(hknpMotionId *)(lVar6 + 0x40);
           phVar9 = (hknpMotion *)
                    ((ulonglong)(uint)hVar2 * 0x80 +
-                   *(longlong *)&(param_1->m_motionManager).m_motions.m_objects);
+                   *(longlong *)&(world->m_motionManager).m_motions.m_objects);
           if (uVar8 != phVar9->m_cellIndex) {
             uVar1 = (phVar9->m_solverId).m_value;
             if ((uVar1 == 0) || (uVar1 == 0x7fffffff)) {
               phVar9->m_cellIndex = uVar8;
             }
             else {
-              hknpMotionManager::deactivateMotion(&param_1->m_motionManager,phVar9,hVar2);
+              hknpMotionManager::deactivateMotion(&world->m_motionManager,phVar9,hVar2);
               phVar9->m_cellIndex = uVar8;
-              hknpMotionManager::activateMotion(&param_1->m_motionManager,phVar9,hVar2);
+              hknpMotionManager::activateMotion(&world->m_motionManager,phVar9,hVar2);
             }
             uVar1 = (phVar9->m_firstAttachedBodyId).m_serialAndIndex;
-            phVar3 = (param_1->m_motionManager).m_bodyManager;
+            phVar3 = (world->m_motionManager).m_bodyManager;
             uVar4 = uVar1;
             do {
               lVar6 = (ulonglong)(uVar4 & 0xffffff) * 0xb0 +
@@ -836,7 +836,7 @@ hknpConstraintManager::forceGroupMotionCells(hknpWorld *param_1,hknpConstraintGr
         }
       }
       uVar10 = uVar10 + 1;
-    } while (uVar10 < param_2->m_numConstraintIds);
+    } while (uVar10 < group->m_numConstraintIds);
   }
   return;
 }
@@ -894,7 +894,7 @@ LAB_142ec8bf6:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 bool __cdecl
-hknpConstraintManager::checkGroupMotionCells(hknpWorld *param_1,hknpConstraintGroup *param_2)
+hknpConstraintManager::checkGroupMotionCells(hknpWorld *world,hknpConstraintGroup *group)
 
 {
   uint uVar1;
@@ -904,21 +904,21 @@ hknpConstraintManager::checkGroupMotionCells(hknpWorld *param_1,hknpConstraintGr
   uint uVar5;
   char cVar6;
   
-  uVar4 = (param_2->m_firstConstraintId).m_value;
+  uVar4 = (group->m_firstConstraintId).m_value;
   uVar5 = 0;
   cVar6 = -1;
-  if (param_2->m_numConstraintIds != 0) {
+  if (group->m_numConstraintIds != 0) {
     do {
-      lVar3 = *(longlong *)&(param_1->m_constraintManager->m_constraints).m_objects;
+      lVar3 = *(longlong *)&(world->m_constraintManager->m_constraints).m_objects;
       uVar1 = *(uint *)(lVar3 + (longlong)(int)uVar4 * 0x48);
       lVar3 = lVar3 + (longlong)(int)uVar4 * 0x48;
       uVar4 = *(uint *)(lVar3 + 0x18);
       if (((uVar1 & 0xffffff) != 0xffffff) &&
          (lVar2 = (ulonglong)(uVar1 & 0xffffff) * 0xb0 +
-                  *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects,
+                  *(longlong *)&(world->m_bodyManager).m_bodies.m_objects,
          ((byte)*(undefined4 *)(lVar2 + 0x44) & 10) == 10)) {
-        lVar2 = (**(code **)(*(longlong *)&param_1->field_0x20 + 200))
-                          (&param_1->field_0x20,*(undefined4 *)(lVar2 + 0x40));
+        lVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 200))
+                          (&world->field_0x20,*(undefined4 *)(lVar2 + 0x40));
         if (cVar6 == -1) {
           cVar6 = *(char *)(lVar2 + 0x3e);
         }
@@ -929,10 +929,10 @@ hknpConstraintManager::checkGroupMotionCells(hknpWorld *param_1,hknpConstraintGr
       uVar1 = *(uint *)(lVar3 + 4);
       if (((uVar1 & 0xffffff) != 0xffffff) &&
          (lVar3 = (ulonglong)(uVar1 & 0xffffff) * 0xb0 +
-                  *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects,
+                  *(longlong *)&(world->m_bodyManager).m_bodies.m_objects,
          ((byte)*(undefined4 *)(lVar3 + 0x44) & 10) == 10)) {
-        lVar3 = (**(code **)(*(longlong *)&param_1->field_0x20 + 200))
-                          (&param_1->field_0x20,*(undefined4 *)(lVar3 + 0x40));
+        lVar3 = (**(code **)(*(longlong *)&world->field_0x20 + 200))
+                          (&world->field_0x20,*(undefined4 *)(lVar3 + 0x40));
         if (cVar6 == -1) {
           cVar6 = *(char *)(lVar3 + 0x3e);
         }
@@ -941,7 +941,7 @@ hknpConstraintManager::checkGroupMotionCells(hknpWorld *param_1,hknpConstraintGr
         }
       }
       uVar5 = uVar5 + 1;
-    } while (uVar5 < param_2->m_numConstraintIds);
+    } while (uVar5 < group->m_numConstraintIds);
   }
   return true;
 }
@@ -953,12 +953,12 @@ hknpConstraintManager::checkGroupMotionCells(hknpWorld *param_1,hknpConstraintGr
 
 hkResult __thiscall
 hknpConstraintManager::relocateGroupBuffer
-          (hknpConstraintManager *this,hknpConstraintGroup *param_1,uint param_2)
+          (hknpConstraintManager *this,hknpConstraintGroup *buffer,uint capacity)
 
 {
   hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperations>::
-  relocateBuffer(&this->m_constraintGroups,param_1,param_2);
-  return (hkResult)(int)param_1;
+  relocateBuffer(&this->m_constraintGroups,buffer,capacity);
+  return (hkResult)(int)buffer;
 }
 
 
@@ -968,7 +968,7 @@ hknpConstraintManager::relocateGroupBuffer
 
 hkResult __thiscall
 hknpConstraintManager::relocateConstraintBuffer
-          (hknpConstraintManager *this,hknpConstraint *param_1,uint param_2)
+          (hknpConstraintManager *this,hknpConstraint *buffer,uint capacity)
 
 {
   hknpWorld *phVar1;
@@ -991,8 +991,8 @@ hknpConstraintManager::relocateConstraintBuffer
                &(phVar1->m_signals).m_constraintBufferWillChange,phVar1,this);
   }
   hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>::relocateBuffer
-            (&this->m_constraints,param_1,param_2);
-  if (-1 < (int)(param_1->m_bodyIdA).m_serialAndIndex) {
+            (&this->m_constraints,buffer,capacity);
+  if (-1 < (int)(buffer->m_bodyIdA).m_serialAndIndex) {
     if (*(uint *)&(this->m_bodyIdToConstraintIdsMap).m_constraintLinks.field_0x8 < in_R9D) {
       phVar3 = hkMemHeapAllocator();
       uVar4 = *(uint *)&(this->m_bodyIdToConstraintIdsMap).m_constraintLinks.field_0xc & 0x3fffffff;
@@ -1073,7 +1073,7 @@ hknpConstraintManager::relocateConstraintBuffer
                  &(phVar1->m_signals).m_constraintBufferChanged,phVar1,this);
     }
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)buffer;
 }
 
 
@@ -1097,7 +1097,7 @@ void __thiscall hknpConstraintManager::rebuildFreeList(hknpConstraintManager *th
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> __thiscall
-hknpConstraintManager::allocateConstraint(hknpConstraintManager *this,hknpConstraintCinfo *param_1)
+hknpConstraintManager::allocateConstraint(hknpConstraintManager *this,hknpConstraintCinfo *cInfo)
 
 {
   FreeListHead *pFVar1;
@@ -1105,145 +1105,145 @@ hknpConstraintManager::allocateConstraint(hknpConstraintManager *this,hknpConstr
   hknpConstraint *this_00;
   uint uVar3;
   hknpBodyId hVar4;
-  hknpConstraint *phVar5;
-  undefined1 auVar6 [16];
-  uint uVar7;
-  int iVar8;
-  longlong lVar9;
-  uint uVar10;
-  hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> hVar11;
-  ulonglong uVar12;
-  uint uVar13;
+  hknpConstraint *constraintBuffer;
+  undefined1 auVar5 [16];
+  uint uVar6;
+  int iVar7;
+  longlong lVar8;
+  uint uVar9;
+  hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> id;
+  ulonglong uVar10;
+  uint uVar11;
   undefined8 *in_R8;
-  bool bVar14;
+  bool bVar12;
   
   uVar3 = *(uint *)(in_R8 + 4);
   if (uVar3 == 0x7fffffff) {
     uVar3 = (this->m_constraints).m_freeListHead.m_serialAndIndex;
-    while (uVar10 = uVar3 & 0xffffff, uVar10 != 0xffffff) {
-      uVar12 = (ulonglong)uVar10;
+    while (uVar9 = uVar3 & 0xffffff, uVar9 != 0xffffff) {
+      uVar10 = (ulonglong)uVar9;
       pFVar1 = &(this->m_constraints).m_freeListHead;
       LOCK();
-      bVar14 = uVar3 == pFVar1->m_serialAndIndex;
-      if (bVar14) {
+      bVar12 = uVar3 == pFVar1->m_serialAndIndex;
+      if (bVar12) {
         pFVar1->m_serialAndIndex =
-             (*(uint *)(*(longlong *)&(this->m_constraints).m_objects + 0x14 + uVar12 * 0x48) ^
+             (*(uint *)(*(longlong *)&(this->m_constraints).m_objects + 0x14 + uVar10 * 0x48) ^
              uVar3) & 0xffffff ^ uVar3 + 0x1000000;
       }
       UNLOCK();
-      if (bVar14) {
+      if (bVar12) {
         LOCK();
         puVar2 = &(this->m_constraints).m_numAllocated;
         *puVar2 = *puVar2 + 1;
         UNLOCK();
-        uVar13 = (this->m_constraints).m_peakIndex;
-        uVar10 = uVar10 + 1;
-        uVar3 = uVar13 + 1;
-        if (uVar3 < uVar10) {
-          auVar6 = vpmaxud_avx(ZEXT416(uVar3),ZEXT416(uVar10));
+        uVar11 = (this->m_constraints).m_peakIndex;
+        uVar9 = uVar9 + 1;
+        uVar3 = uVar11 + 1;
+        if (uVar3 < uVar9) {
+          auVar5 = vpmaxud_avx(ZEXT416(uVar3),ZEXT416(uVar9));
           puVar2 = &(this->m_constraints).m_peakIndex;
           LOCK();
-          bVar14 = uVar13 == *puVar2;
-          if (bVar14) {
-            *puVar2 = auVar6._0_4_ - 1;
+          bVar12 = uVar11 == *puVar2;
+          if (bVar12) {
+            *puVar2 = auVar5._0_4_ - 1;
           }
           UNLOCK();
-          while (!bVar14) {
+          while (!bVar12) {
             uVar3 = (this->m_constraints).m_peakIndex;
-            auVar6 = vpmaxud_avx(ZEXT416(uVar3 + 1),ZEXT416(uVar10));
+            auVar5 = vpmaxud_avx(ZEXT416(uVar3 + 1),ZEXT416(uVar9));
             puVar2 = &(this->m_constraints).m_peakIndex;
             LOCK();
-            bVar14 = uVar3 == *puVar2;
-            if (bVar14) {
-              *puVar2 = auVar6._0_4_ - 1;
+            bVar12 = uVar3 == *puVar2;
+            if (bVar12) {
+              *puVar2 = auVar5._0_4_ - 1;
             }
             UNLOCK();
           }
         }
-        lVar9 = *(longlong *)&(this->m_constraints).m_objects + uVar12 * 0x48;
-        if (lVar9 != 0) {
-          *(undefined8 *)(lVar9 + 8) = 0;
-          *(undefined2 *)(lVar9 + 0x36) = 0;
-          *(undefined8 *)(lVar9 + 0x38) = 0;
-          *(undefined8 *)(lVar9 + 0x40) = 0;
+        lVar8 = *(longlong *)&(this->m_constraints).m_objects + uVar10 * 0x48;
+        if (lVar8 != 0) {
+          *(undefined8 *)(lVar8 + 8) = 0;
+          *(undefined2 *)(lVar8 + 0x36) = 0;
+          *(undefined8 *)(lVar8 + 0x38) = 0;
+          *(undefined8 *)(lVar8 + 0x40) = 0;
         }
 LAB_142ec8533:
-        hVar11.m_value = (uint)uVar12;
+        id.m_value = (uint)uVar10;
         this_00 = (hknpConstraint *)
-                  (*(longlong *)&(this->m_constraints).m_objects +
-                  (longlong)(int)hVar11.m_value * 0x48);
+                  (*(longlong *)&(this->m_constraints).m_objects + (longlong)(int)id.m_value * 0x48)
+        ;
         hknpConstraint::init
                   (this_00,(hknpBodyId)*(uint *)(in_R8 + 1),
-                   (hknpBodyId)*(uint *)((longlong)in_R8 + 0xc),(hkpConstraintData *)*in_R8,hVar11,
+                   (hknpBodyId)*(uint *)((longlong)in_R8 + 0xc),(hkpConstraintData *)*in_R8,id,
                    (hkFlags<hknpConstraint::FlagsEnum,unsigned_short>)*(ushort *)(in_R8 + 2));
         (this_00->m_desiredGroupId).m_value = *(uint *)((longlong)in_R8 + 0x24);
         hkStringPtr::operator=
                   ((hkStringPtr *)
-                   (*(longlong *)&this->m_constraintNames + (longlong)(int)hVar11.m_value * 8),
+                   (*(longlong *)&this->m_constraintNames + (longlong)(int)id.m_value * 8),
                    (hkStringPtr *)(in_R8 + 3));
-        hknpPropertyManager::clearAllPropertiesFromItem(&this->m_propertyManager,hVar11.m_value);
-        phVar5 = *(hknpConstraint **)&(this->m_constraints).m_objects;
-        hVar4.m_serialAndIndex = phVar5[uVar12].m_bodyIdA.m_serialAndIndex;
+        hknpPropertyManager::clearAllPropertiesFromItem(&this->m_propertyManager,id.m_value);
+        constraintBuffer = *(hknpConstraint **)&(this->m_constraints).m_objects;
+        hVar4.m_serialAndIndex = constraintBuffer[uVar10].m_bodyIdA.m_serialAndIndex;
         if ((hVar4.m_serialAndIndex & 0xffffff) != 0xffffff) {
           hknpBodyToConstraintsMap::attachConstraintToBody
-                    (&this->m_bodyIdToConstraintIdsMap,hVar11,phVar5,hVar4);
+                    (&this->m_bodyIdToConstraintIdsMap,id,constraintBuffer,hVar4);
         }
-        hVar4.m_serialAndIndex = phVar5[uVar12].m_bodyIdB.m_serialAndIndex;
+        hVar4.m_serialAndIndex = constraintBuffer[uVar10].m_bodyIdB.m_serialAndIndex;
         if ((hVar4.m_serialAndIndex & 0xffffff) != 0xffffff) {
           hknpBodyToConstraintsMap::attachConstraintToBody
-                    (&this->m_bodyIdToConstraintIdsMap,hVar11,phVar5,hVar4);
+                    (&this->m_bodyIdToConstraintIdsMap,id,constraintBuffer,hVar4);
         }
-        (this_00->m_id).m_value = hVar11.m_value;
-        *(uint *)&(param_1->m_constraintData).m_ptr = hVar11.m_value;
-        return (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)(uint)param_1;
+        (this_00->m_id).m_value = id.m_value;
+        *(uint *)&(cInfo->m_constraintData).m_ptr = id.m_value;
+        return (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)(uint)cInfo;
       }
       uVar3 = (this->m_constraints).m_freeListHead.m_serialAndIndex;
     }
   }
   else if ((int)uVar3 < *(int *)&(this->m_constraints).m_objects.field_0x8) {
-    lVar9 = *(longlong *)&(this->m_constraints).m_objects;
-    if (*(int *)((longlong)(int)uVar3 * 0x48 + 0x10 + lVar9) == 0x7fffffff) {
-      uVar10 = (this->m_constraints).m_freeListHead.m_serialAndIndex & 0xffffff;
-      uVar13 = 0xffffffff;
+    lVar8 = *(longlong *)&(this->m_constraints).m_objects;
+    if (*(int *)((longlong)(int)uVar3 * 0x48 + 0x10 + lVar8) == 0x7fffffff) {
+      uVar9 = (this->m_constraints).m_freeListHead.m_serialAndIndex & 0xffffff;
+      uVar11 = 0xffffffff;
       do {
-        uVar7 = uVar10;
-        if (uVar7 == uVar3) {
-          if (uVar7 != 0xffffffff) {
-            uVar10 = *(uint *)(lVar9 + 0x14 + (longlong)(int)uVar7 * 0x48);
-            if (uVar13 == 0xffffffff) {
+        uVar6 = uVar9;
+        if (uVar6 == uVar3) {
+          if (uVar6 != 0xffffffff) {
+            uVar9 = *(uint *)(lVar8 + 0x14 + (longlong)(int)uVar6 * 0x48);
+            if (uVar11 == 0xffffffff) {
               (this->m_constraints).m_freeListHead.m_serialAndIndex =
                    ((this->m_constraints).m_freeListHead.m_serialAndIndex & 0xff000000) + 0x1000000
-                   ^ uVar10 & 0xffffff;
+                   ^ uVar9 & 0xffffff;
             }
             else {
-              *(uint *)(lVar9 + 0x14 + (longlong)(int)uVar13 * 0x48) = uVar10;
+              *(uint *)(lVar8 + 0x14 + (longlong)(int)uVar11 * 0x48) = uVar9;
             }
-            iVar8 = (this->m_constraints).m_peakIndex + 1;
-            if (iVar8 < (int)(uVar3 + 1)) {
-              iVar8 = uVar3 + 1;
+            iVar7 = (this->m_constraints).m_peakIndex + 1;
+            if (iVar7 < (int)(uVar3 + 1)) {
+              iVar7 = uVar3 + 1;
             }
             puVar2 = &(this->m_constraints).m_numAllocated;
             *puVar2 = *puVar2 + 1;
-            (this->m_constraints).m_peakIndex = iVar8 - 1;
-            lVar9 = *(longlong *)&(this->m_constraints).m_objects + (longlong)(int)uVar3 * 0x48;
-            if (lVar9 != 0) {
-              *(undefined8 *)(lVar9 + 8) = 0;
-              *(undefined2 *)(lVar9 + 0x36) = 0;
-              *(undefined8 *)(lVar9 + 0x38) = 0;
-              *(undefined8 *)(lVar9 + 0x40) = 0;
+            (this->m_constraints).m_peakIndex = iVar7 - 1;
+            lVar8 = *(longlong *)&(this->m_constraints).m_objects + (longlong)(int)uVar3 * 0x48;
+            if (lVar8 != 0) {
+              *(undefined8 *)(lVar8 + 8) = 0;
+              *(undefined2 *)(lVar8 + 0x36) = 0;
+              *(undefined8 *)(lVar8 + 0x38) = 0;
+              *(undefined8 *)(lVar8 + 0x40) = 0;
             }
-            uVar12 = (ulonglong)*(uint *)(in_R8 + 4);
+            uVar10 = (ulonglong)*(uint *)(in_R8 + 4);
             goto LAB_142ec8533;
           }
           break;
         }
-        uVar10 = *(uint *)(lVar9 + 0x14 + (longlong)(int)uVar7 * 0x48);
-        uVar13 = uVar7;
-      } while (uVar10 != 0xffffffff);
+        uVar9 = *(uint *)(lVar8 + 0x14 + (longlong)(int)uVar6 * 0x48);
+        uVar11 = uVar6;
+      } while (uVar9 != 0xffffffff);
     }
   }
-  *(undefined4 *)&(param_1->m_constraintData).m_ptr = 0x7fffffff;
-  return (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)(uint)param_1;
+  *(undefined4 *)&(cInfo->m_constraintData).m_ptr = 0x7fffffff;
+  return (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)(uint)cInfo;
 }
 
 
@@ -1254,20 +1254,20 @@ LAB_142ec8533:
 void __thiscall
 hknpConstraintManager::addConstraint
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1)
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> id)
 
 {
-  hknpConstraint *phVar1;
-  ushort *puVar2;
-  longlong lVar3;
+  hknpConstraint *constraint;
+  ushort *puVar1;
+  longlong lVar2;
   
-  lVar3 = *(longlong *)&(this->m_constraints).m_objects;
-  puVar2 = (ushort *)(lVar3 + 0x22 + (longlong)(int)param_1.m_value * 0x48);
-  *puVar2 = *puVar2 | 4;
-  phVar1 = (hknpConstraint *)(lVar3 + (longlong)(int)param_1.m_value * 0x48);
-  if ((phVar1->m_desiredGroupId).m_value != 0x7fffffff) {
+  lVar2 = *(longlong *)&(this->m_constraints).m_objects;
+  puVar1 = (ushort *)(lVar2 + 0x22 + (longlong)(int)id.m_value * 0x48);
+  *puVar1 = *puVar1 | 4;
+  constraint = (hknpConstraint *)(lVar2 + (longlong)(int)id.m_value * 0x48);
+  if ((constraint->m_desiredGroupId).m_value != 0x7fffffff) {
     addToGroup(this,(hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant>)
-                    (phVar1->m_desiredGroupId).m_value,phVar1);
+                    (constraint->m_desiredGroupId).m_value,constraint);
     return;
   }
   return;
@@ -1279,105 +1279,105 @@ hknpConstraintManager::addConstraint
 hkResult __thiscall
 hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>::relocateBuffer
           (hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations> *this,
-          hknpConstraint *param_1,uint param_2)
+          hknpConstraint *buffer,uint capacity)
 
 {
   ushort *puVar1;
   uint uVar2;
-  void *pvVar3;
-  longlong lVar4;
-  undefined1 auVar5 [16];
-  bool bVar6;
-  hkResult hVar7;
-  hkMemoryAllocator *phVar8;
-  void *pvVar9;
-  longlong lVar10;
-  uint uVar11;
-  uint uVar12;
+  void *src;
+  longlong lVar3;
+  undefined1 auVar4 [16];
+  bool bVar5;
+  hkResult hVar6;
+  hkMemoryAllocator *phVar7;
+  void *dst;
+  longlong lVar8;
+  uint uVar9;
+  uint uVar10;
   undefined4 in_register_00000084;
-  void *pvVar13;
+  void *pvVar11;
   uint in_R9D;
   
-  pvVar13 = (void *)CONCAT44(in_register_00000084,param_2);
-  hVar7.m_code = (int)param_1;
-  if ((in_R9D == 0) || (bVar6 = canRelocateBuffer(this,in_R9D), !bVar6)) {
-    (param_1->m_bodyIdA).m_serialAndIndex = 0x80040200;
-    return (hkResult)hVar7.m_code;
+  pvVar11 = (void *)CONCAT44(in_register_00000084,capacity);
+  hVar6.m_code = (int)buffer;
+  if ((in_R9D == 0) || (bVar5 = canRelocateBuffer(this,in_R9D), !bVar5)) {
+    (buffer->m_bodyIdA).m_serialAndIndex = 0x80040200;
+    return (hkResult)hVar6.m_code;
   }
   uVar2 = *(uint *)&(this->m_objects).field_0x8;
-  pvVar3 = *(void **)&this->m_objects;
-  auVar5 = vpminud_avx(ZEXT416(uVar2),ZEXT416(in_R9D));
-  pvVar9 = pvVar13;
-  if (pvVar13 == (void *)0x0) {
-    phVar8 = hkMemHeapAllocator();
-    pvVar9 = (void *)(**(code **)((longlong)*phVar8 + 8))(phVar8,in_R9D * 0x48);
+  src = *(void **)&this->m_objects;
+  auVar4 = vpminud_avx(ZEXT416(uVar2),ZEXT416(in_R9D));
+  dst = pvVar11;
+  if (pvVar11 == (void *)0x0) {
+    phVar7 = hkMemHeapAllocator();
+    dst = (void *)(**(code **)((longlong)*phVar7 + 8))(phVar7,in_R9D * 0x48);
   }
-  if (pvVar3 != (void *)0x0) {
+  if (src != (void *)0x0) {
     if (*(int *)&(this->m_objects).field_0xc < 0) {
-      if (pvVar9 != pvVar3) {
-        hkString::memMove(pvVar9,pvVar3,auVar5._0_4_ * 0x48);
+      if (dst != src) {
+        hkString::memMove(dst,src,auVar4._0_4_ * 0x48);
       }
     }
     else {
-      hkString::memCpy(pvVar9,pvVar3,auVar5._0_4_ * 0x48);
-      phVar8 = hkMemHeapAllocator();
-      uVar11 = *(uint *)&(this->m_objects).field_0xc;
+      hkString::memCpy(dst,src,auVar4._0_4_ * 0x48);
+      phVar7 = hkMemHeapAllocator();
+      uVar9 = *(uint *)&(this->m_objects).field_0xc;
       *(undefined4 *)&(this->m_objects).field_0x8 = 0;
-      if (-1 < (int)uVar11) {
-        hkMemoryAllocator::bufFree2(phVar8,*(void **)&this->m_objects,0x48,uVar11 & 0x3fffffff);
+      if (-1 < (int)uVar9) {
+        hkMemoryAllocator::bufFree2(phVar7,*(void **)&this->m_objects,0x48,uVar9 & 0x3fffffff);
       }
     }
   }
-  *(void **)&this->m_objects = pvVar9;
+  *(void **)&this->m_objects = dst;
   *(uint *)&(this->m_objects).field_0x8 = in_R9D;
-  *(uint *)&(this->m_objects).field_0xc = -(uint)(pvVar13 != (void *)0x0) & 0x80000000 | in_R9D;
-  uVar11 = uVar2;
+  *(uint *)&(this->m_objects).field_0xc = -(uint)(pvVar11 != (void *)0x0) & 0x80000000 | in_R9D;
+  uVar9 = uVar2;
   if (uVar2 < in_R9D) {
     do {
-      lVar10 = (longlong)(int)uVar11;
-      uVar11 = uVar11 + 1;
-      lVar4 = *(longlong *)&this->m_objects;
-      *(undefined4 *)(lVar4 + 0x10 + lVar10 * 0x48) = 0x7fffffff;
-      puVar1 = (ushort *)(lVar4 + 0x22 + lVar10 * 0x48);
+      lVar8 = (longlong)(int)uVar9;
+      uVar9 = uVar9 + 1;
+      lVar3 = *(longlong *)&this->m_objects;
+      *(undefined4 *)(lVar3 + 0x10 + lVar8 * 0x48) = 0x7fffffff;
+      puVar1 = (ushort *)(lVar3 + 0x22 + lVar8 * 0x48);
       *puVar1 = *puVar1 | 4;
-      *(undefined4 *)(lVar4 + lVar10 * 0x48) = 0xffffff;
-      *(undefined4 *)(lVar4 + 4 + lVar10 * 0x48) = 0xffffff;
-    } while (uVar11 < in_R9D);
-    uVar11 = uVar2;
+      *(undefined4 *)(lVar3 + lVar8 * 0x48) = 0xffffff;
+      *(undefined4 *)(lVar3 + 4 + lVar8 * 0x48) = 0xffffff;
+    } while (uVar9 < in_R9D);
+    uVar9 = uVar2;
     if (uVar2 < in_R9D) {
       do {
-        uVar12 = uVar11 + 1;
-        *(uint *)(*(longlong *)&this->m_objects + 0x14 + (longlong)(int)uVar11 * 0x48) = uVar12;
-        uVar11 = uVar12;
-      } while (uVar12 < in_R9D);
+        uVar10 = uVar9 + 1;
+        *(uint *)(*(longlong *)&this->m_objects + 0x14 + (longlong)(int)uVar9 * 0x48) = uVar10;
+        uVar9 = uVar10;
+      } while (uVar10 < in_R9D);
       *(undefined4 *)(*(longlong *)&this->m_objects + -0x34 + (longlong)(int)in_R9D * 0x48) =
            0xffffffff;
       if (uVar2 != 0) {
-        uVar11 = (this->m_freeListHead).m_serialAndIndex;
-        uVar12 = uVar11 & 0xffffff;
-        if (uVar12 == 0xffffff) {
-          (param_1->m_bodyIdA).m_serialAndIndex = 0;
-          (this->m_freeListHead).m_serialAndIndex = (uVar11 ^ uVar2) & 0xffffff ^ uVar11;
-          return (hkResult)hVar7.m_code;
+        uVar9 = (this->m_freeListHead).m_serialAndIndex;
+        uVar10 = uVar9 & 0xffffff;
+        if (uVar10 == 0xffffff) {
+          (buffer->m_bodyIdA).m_serialAndIndex = 0;
+          (this->m_freeListHead).m_serialAndIndex = (uVar9 ^ uVar2) & 0xffffff ^ uVar9;
+          return (hkResult)hVar6.m_code;
         }
-        lVar4 = *(longlong *)&this->m_objects;
-        for (uVar11 = *(uint *)(lVar4 + 0x14 + (ulonglong)uVar12 * 0x48); uVar11 != 0xffffffff;
-            uVar11 = *(uint *)(lVar4 + 0x14 + (longlong)(int)uVar11 * 0x48)) {
-          uVar12 = uVar11;
+        lVar3 = *(longlong *)&this->m_objects;
+        for (uVar9 = *(uint *)(lVar3 + 0x14 + (ulonglong)uVar10 * 0x48); uVar9 != 0xffffffff;
+            uVar9 = *(uint *)(lVar3 + 0x14 + (longlong)(int)uVar9 * 0x48)) {
+          uVar10 = uVar9;
         }
-        (param_1->m_bodyIdA).m_serialAndIndex = 0;
-        *(uint *)(lVar4 + 0x14 + (longlong)(int)uVar12 * 0x48) = uVar2;
-        return (hkResult)hVar7.m_code;
+        (buffer->m_bodyIdA).m_serialAndIndex = 0;
+        *(uint *)(lVar3 + 0x14 + (longlong)(int)uVar10 * 0x48) = uVar2;
+        return (hkResult)hVar6.m_code;
       }
       (this->m_freeListHead).m_serialAndIndex = (this->m_freeListHead).m_serialAndIndex & 0xff000000
       ;
-      (param_1->m_bodyIdA).m_serialAndIndex = 0;
-      return (hkResult)hVar7.m_code;
+      (buffer->m_bodyIdA).m_serialAndIndex = 0;
+      return (hkResult)hVar6.m_code;
     }
   }
   rebuildFreeList(this);
-  (param_1->m_bodyIdA).m_serialAndIndex = 0;
-  return (hkResult)hVar7.m_code;
+  (buffer->m_bodyIdA).m_serialAndIndex = 0;
+  return (hkResult)hVar6.m_code;
 }
 
 
@@ -1386,98 +1386,98 @@ hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>::rel
 hkResult __thiscall
 hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperations>::
 relocateBuffer(hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperations>
-               *this,hknpConstraintGroup *param_1,uint param_2)
+               *this,hknpConstraintGroup *buffer,uint capacity)
 
 {
   uint uVar1;
-  void *pvVar2;
-  longlong lVar3;
-  undefined1 auVar4 [16];
-  bool bVar5;
-  hkResult hVar6;
-  hkMemoryAllocator *phVar7;
-  void *pvVar8;
-  uint uVar9;
-  uint uVar10;
+  void *src;
+  longlong lVar2;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  hkResult hVar5;
+  hkMemoryAllocator *phVar6;
+  void *dst;
+  uint uVar7;
+  uint uVar8;
   undefined4 in_register_00000084;
-  void *pvVar11;
+  void *pvVar9;
   uint in_R9D;
   
-  pvVar11 = (void *)CONCAT44(in_register_00000084,param_2);
-  hVar6.m_code = (int)param_1;
-  if ((in_R9D == 0) || (bVar5 = canRelocateBuffer(this,in_R9D), !bVar5)) {
-    *(undefined4 *)param_1 = 0x80040200;
-    return (hkResult)hVar6.m_code;
+  pvVar9 = (void *)CONCAT44(in_register_00000084,capacity);
+  hVar5.m_code = (int)buffer;
+  if ((in_R9D == 0) || (bVar4 = canRelocateBuffer(this,in_R9D), !bVar4)) {
+    *(undefined4 *)buffer = 0x80040200;
+    return (hkResult)hVar5.m_code;
   }
   uVar1 = *(uint *)&(this->m_objects).field_0x8;
-  pvVar2 = *(void **)&this->m_objects;
-  auVar4 = vpminud_avx(ZEXT416(uVar1),ZEXT416(in_R9D));
-  pvVar8 = pvVar11;
-  if (pvVar11 == (void *)0x0) {
-    phVar7 = hkMemHeapAllocator();
-    pvVar8 = (void *)(**(code **)((longlong)*phVar7 + 8))(phVar7,in_R9D * 0x18);
+  src = *(void **)&this->m_objects;
+  auVar3 = vpminud_avx(ZEXT416(uVar1),ZEXT416(in_R9D));
+  dst = pvVar9;
+  if (pvVar9 == (void *)0x0) {
+    phVar6 = hkMemHeapAllocator();
+    dst = (void *)(**(code **)((longlong)*phVar6 + 8))(phVar6,in_R9D * 0x18);
   }
-  if (pvVar2 != (void *)0x0) {
+  if (src != (void *)0x0) {
     if (*(int *)&(this->m_objects).field_0xc < 0) {
-      if (pvVar8 != pvVar2) {
-        hkString::memMove(pvVar8,pvVar2,auVar4._0_4_ * 0x18);
+      if (dst != src) {
+        hkString::memMove(dst,src,auVar3._0_4_ * 0x18);
       }
     }
     else {
-      hkString::memCpy(pvVar8,pvVar2,auVar4._0_4_ * 0x18);
-      phVar7 = hkMemHeapAllocator();
-      uVar9 = *(uint *)&(this->m_objects).field_0xc;
+      hkString::memCpy(dst,src,auVar3._0_4_ * 0x18);
+      phVar6 = hkMemHeapAllocator();
+      uVar7 = *(uint *)&(this->m_objects).field_0xc;
       *(undefined4 *)&(this->m_objects).field_0x8 = 0;
-      if (-1 < (int)uVar9) {
-        hkMemoryAllocator::bufFree2(phVar7,*(void **)&this->m_objects,0x18,uVar9 & 0x3fffffff);
+      if (-1 < (int)uVar7) {
+        hkMemoryAllocator::bufFree2(phVar6,*(void **)&this->m_objects,0x18,uVar7 & 0x3fffffff);
       }
     }
   }
-  *(void **)&this->m_objects = pvVar8;
+  *(void **)&this->m_objects = dst;
   *(uint *)&(this->m_objects).field_0x8 = in_R9D;
-  *(uint *)&(this->m_objects).field_0xc = -(uint)(pvVar11 != (void *)0x0) & 0x80000000 | in_R9D;
-  uVar9 = uVar1;
+  *(uint *)&(this->m_objects).field_0xc = -(uint)(pvVar9 != (void *)0x0) & 0x80000000 | in_R9D;
+  uVar7 = uVar1;
   if (uVar1 < in_R9D) {
     do {
-      uVar10 = uVar9 + 1;
-      *(undefined4 *)(*(longlong *)&this->m_objects + 4 + (longlong)(int)uVar9 * 0x18) = 0x7fffffff;
-      uVar9 = uVar10;
-    } while (uVar10 < in_R9D);
-    uVar9 = uVar1;
+      uVar8 = uVar7 + 1;
+      *(undefined4 *)(*(longlong *)&this->m_objects + 4 + (longlong)(int)uVar7 * 0x18) = 0x7fffffff;
+      uVar7 = uVar8;
+    } while (uVar8 < in_R9D);
+    uVar7 = uVar1;
     if (uVar1 < in_R9D) {
       do {
-        uVar10 = uVar9 + 1;
-        *(uint *)(*(longlong *)&this->m_objects + 8 + (longlong)(int)uVar9 * 0x18) = uVar10;
-        uVar9 = uVar10;
-      } while (uVar10 < in_R9D);
+        uVar8 = uVar7 + 1;
+        *(uint *)(*(longlong *)&this->m_objects + 8 + (longlong)(int)uVar7 * 0x18) = uVar8;
+        uVar7 = uVar8;
+      } while (uVar8 < in_R9D);
       *(undefined4 *)(*(longlong *)&this->m_objects + -0x10 + (longlong)(int)in_R9D * 0x18) =
            0xffffffff;
       if (uVar1 != 0) {
-        uVar9 = (this->m_freeListHead).m_serialAndIndex;
-        uVar10 = uVar9 & 0xffffff;
-        if (uVar10 == 0xffffff) {
-          *(undefined4 *)param_1 = 0;
-          (this->m_freeListHead).m_serialAndIndex = (uVar9 ^ uVar1) & 0xffffff ^ uVar9;
-          return (hkResult)hVar6.m_code;
+        uVar7 = (this->m_freeListHead).m_serialAndIndex;
+        uVar8 = uVar7 & 0xffffff;
+        if (uVar8 == 0xffffff) {
+          *(undefined4 *)buffer = 0;
+          (this->m_freeListHead).m_serialAndIndex = (uVar7 ^ uVar1) & 0xffffff ^ uVar7;
+          return (hkResult)hVar5.m_code;
         }
-        lVar3 = *(longlong *)&this->m_objects;
-        for (uVar9 = *(uint *)(lVar3 + 8 + (ulonglong)uVar10 * 0x18); uVar9 != 0xffffffff;
-            uVar9 = *(uint *)(lVar3 + 8 + (longlong)(int)uVar9 * 0x18)) {
-          uVar10 = uVar9;
+        lVar2 = *(longlong *)&this->m_objects;
+        for (uVar7 = *(uint *)(lVar2 + 8 + (ulonglong)uVar8 * 0x18); uVar7 != 0xffffffff;
+            uVar7 = *(uint *)(lVar2 + 8 + (longlong)(int)uVar7 * 0x18)) {
+          uVar8 = uVar7;
         }
-        *(undefined4 *)param_1 = 0;
-        *(uint *)(lVar3 + 8 + (longlong)(int)uVar10 * 0x18) = uVar1;
-        return (hkResult)hVar6.m_code;
+        *(undefined4 *)buffer = 0;
+        *(uint *)(lVar2 + 8 + (longlong)(int)uVar8 * 0x18) = uVar1;
+        return (hkResult)hVar5.m_code;
       }
       (this->m_freeListHead).m_serialAndIndex = (this->m_freeListHead).m_serialAndIndex & 0xff000000
       ;
-      *(undefined4 *)param_1 = 0;
-      return (hkResult)hVar6.m_code;
+      *(undefined4 *)buffer = 0;
+      return (hkResult)hVar5.m_code;
     }
   }
   rebuildFreeList(this);
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)hVar6.m_code;
+  *(undefined4 *)buffer = 0;
+  return (hkResult)hVar5.m_code;
 }
 
 
@@ -1488,19 +1488,19 @@ relocateBuffer(hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup:
 void __thiscall
 hknpConstraintManager::removeConstraint
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1)
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> id)
 
 {
   hkFlags<hknpConstraint::FlagsEnum,unsigned_short> *phVar1;
-  hknpConstraint *phVar2;
-  longlong lVar3;
+  hknpConstraint *constraint;
+  longlong lVar2;
   
-  lVar3 = *(longlong *)&(this->m_constraints).m_objects;
-  phVar2 = (hknpConstraint *)(lVar3 + (longlong)(int)param_1.m_value * 0x48);
-  if (*(int *)(lVar3 + 0x14 + (longlong)(int)param_1.m_value * 0x48) != 0x7fffffff) {
-    removeFromGroup(this,phVar2);
+  lVar2 = *(longlong *)&(this->m_constraints).m_objects;
+  constraint = (hknpConstraint *)(lVar2 + (longlong)(int)id.m_value * 0x48);
+  if (*(int *)(lVar2 + 0x14 + (longlong)(int)id.m_value * 0x48) != 0x7fffffff) {
+    removeFromGroup(this,constraint);
   }
-  phVar1 = &phVar2->m_flags;
+  phVar1 = &constraint->m_flags;
   phVar1->m_storage = phVar1->m_storage & 0xfffb;
   return;
 }
@@ -1513,7 +1513,7 @@ hknpConstraintManager::removeConstraint
 void __thiscall
 hknpConstraintManager::destroyConstraint
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1)
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> id)
 
 {
   FreeListHead *pFVar1;
@@ -1529,23 +1529,23 @@ hknpConstraintManager::destroyConstraint
   
   if (this->m_world != (hknpWorld *)0x0) {
     phVar9 = *(hknpConstraint **)&(this->m_constraints).m_objects;
-    hVar5.m_serialAndIndex = phVar9[param_1.m_value].m_bodyIdA.m_serialAndIndex;
+    hVar5.m_serialAndIndex = phVar9[id.m_value].m_bodyIdA.m_serialAndIndex;
     if ((hVar5.m_serialAndIndex & 0xffffff) != 0xffffff) {
       hknpBodyToConstraintsMap::detachConstraintFromBody
-                (&this->m_bodyIdToConstraintIdsMap,param_1,phVar9,hVar5);
+                (&this->m_bodyIdToConstraintIdsMap,id,phVar9,hVar5);
     }
-    hVar5.m_serialAndIndex = phVar9[param_1.m_value].m_bodyIdB.m_serialAndIndex;
+    hVar5.m_serialAndIndex = phVar9[id.m_value].m_bodyIdB.m_serialAndIndex;
     if ((hVar5.m_serialAndIndex & 0xffffff) != 0xffffff) {
       hknpBodyToConstraintsMap::detachConstraintFromBody
-                (&this->m_bodyIdToConstraintIdsMap,param_1,phVar9,hVar5);
+                (&this->m_bodyIdToConstraintIdsMap,id,phVar9,hVar5);
     }
   }
-  lVar3 = (longlong)(int)param_1.m_value * 0x48;
+  lVar3 = (longlong)(int)id.m_value * 0x48;
   phVar9 = (hknpConstraint *)(*(longlong *)&(this->m_constraints).m_objects + lVar3);
   if ((phVar9->m_groupId).m_value != 0x7fffffff) {
     removeFromGroup(this,phVar9);
   }
-  if (((int)param_1.m_value < *(int *)&(this->m_constraints).m_objects.field_0x8) &&
+  if (((int)id.m_value < *(int *)&(this->m_constraints).m_objects.field_0x8) &&
      (phVar9 = (hknpConstraint *)(*(longlong *)&(this->m_constraints).m_objects + lVar3),
      (phVar9->m_id).m_value != 0x7fffffff)) {
     hknpConstraint::_scalar_deleting_destructor_(phVar9,0);
@@ -1566,7 +1566,7 @@ hknpConstraintManager::destroyConstraint
       LOCK();
       bVar10 = uVar6 == pFVar1->m_serialAndIndex;
       if (bVar10) {
-        pFVar1->m_serialAndIndex = uVar6 & 0xff000000 | param_1.m_value & 0xffffff;
+        pFVar1->m_serialAndIndex = uVar6 & 0xff000000 | id.m_value & 0xffffff;
       }
       UNLOCK();
     } while (!bVar10);
@@ -1586,22 +1586,22 @@ hknpConstraintManager::destroyConstraint
 void __thiscall
 hknpConstraintManager::setConstraintBodyIdA
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1,hknpBodyId param_2)
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> id,hknpBodyId bodyIdA)
 
 {
-  hknpConstraint *phVar1;
+  hknpConstraint *constraintBuffer;
   
-  phVar1 = *(hknpConstraint **)&(this->m_constraints).m_objects;
-  if ((phVar1[(int)param_1.m_value].m_bodyIdA.m_serialAndIndex & 0xffffff) != 0xffffff) {
+  constraintBuffer = *(hknpConstraint **)&(this->m_constraints).m_objects;
+  if ((constraintBuffer[(int)id.m_value].m_bodyIdA.m_serialAndIndex & 0xffffff) != 0xffffff) {
     hknpBodyToConstraintsMap::detachConstraintFromBody
-              (&this->m_bodyIdToConstraintIdsMap,param_1,phVar1,
-               (hknpBodyId)phVar1[(int)param_1.m_value].m_bodyIdA.m_serialAndIndex);
+              (&this->m_bodyIdToConstraintIdsMap,id,constraintBuffer,
+               (hknpBodyId)constraintBuffer[(int)id.m_value].m_bodyIdA.m_serialAndIndex);
   }
-  phVar1[(int)param_1.m_value].m_bodyIdA.m_serialAndIndex = param_2.m_serialAndIndex;
-  if ((param_2.m_serialAndIndex & 0xffffff) != 0xffffff) {
+  constraintBuffer[(int)id.m_value].m_bodyIdA.m_serialAndIndex = bodyIdA.m_serialAndIndex;
+  if ((bodyIdA.m_serialAndIndex & 0xffffff) != 0xffffff) {
     hknpBodyToConstraintsMap::attachConstraintToBody
-              (&this->m_bodyIdToConstraintIdsMap,param_1,
-               *(hknpConstraint **)&(this->m_constraints).m_objects,param_2);
+              (&this->m_bodyIdToConstraintIdsMap,id,
+               *(hknpConstraint **)&(this->m_constraints).m_objects,bodyIdA);
   }
   return;
 }
@@ -1614,22 +1614,22 @@ hknpConstraintManager::setConstraintBodyIdA
 void __thiscall
 hknpConstraintManager::setConstraintBodyIdB
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1,hknpBodyId param_2)
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> id,hknpBodyId bodyIdB)
 
 {
-  hknpConstraint *phVar1;
+  hknpConstraint *constraintBuffer;
   
-  phVar1 = *(hknpConstraint **)&(this->m_constraints).m_objects;
-  if ((phVar1[(int)param_1.m_value].m_bodyIdB.m_serialAndIndex & 0xffffff) != 0xffffff) {
+  constraintBuffer = *(hknpConstraint **)&(this->m_constraints).m_objects;
+  if ((constraintBuffer[(int)id.m_value].m_bodyIdB.m_serialAndIndex & 0xffffff) != 0xffffff) {
     hknpBodyToConstraintsMap::detachConstraintFromBody
-              (&this->m_bodyIdToConstraintIdsMap,param_1,phVar1,
-               (hknpBodyId)phVar1[(int)param_1.m_value].m_bodyIdB.m_serialAndIndex);
+              (&this->m_bodyIdToConstraintIdsMap,id,constraintBuffer,
+               (hknpBodyId)constraintBuffer[(int)id.m_value].m_bodyIdB.m_serialAndIndex);
   }
-  phVar1[(int)param_1.m_value].m_bodyIdB.m_serialAndIndex = param_2.m_serialAndIndex;
-  if ((param_2.m_serialAndIndex & 0xffffff) != 0xffffff) {
+  constraintBuffer[(int)id.m_value].m_bodyIdB.m_serialAndIndex = bodyIdB.m_serialAndIndex;
+  if ((bodyIdB.m_serialAndIndex & 0xffffff) != 0xffffff) {
     hknpBodyToConstraintsMap::attachConstraintToBody
-              (&this->m_bodyIdToConstraintIdsMap,param_1,
-               *(hknpConstraint **)&(this->m_constraints).m_objects,param_2);
+              (&this->m_bodyIdToConstraintIdsMap,id,
+               *(hknpConstraint **)&(this->m_constraints).m_objects,bodyIdB);
   }
   return;
 }
@@ -1642,12 +1642,13 @@ hknpConstraintManager::setConstraintBodyIdB
 void __thiscall
 hknpConstraintManager::setConstraintName
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1,char *param_2)
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId,char *name)
 
 {
   hkStringPtr::operator=
             ((hkStringPtr *)
-             (*(longlong *)&this->m_constraintNames + (longlong)(int)param_1.m_value * 8),param_2);
+             (*(longlong *)&this->m_constraintNames + (longlong)(int)constraintId.m_value * 8),name)
+  ;
   return;
 }
 
@@ -1657,71 +1658,71 @@ hknpConstraintManager::setConstraintName
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> __thiscall
-hknpConstraintManager::findConstraintByName(hknpConstraintManager *this,char *param_1)
+hknpConstraintManager::findConstraintByName(hknpConstraintManager *this,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   longlong lVar3;
   int iVar4;
-  char *pcVar5;
+  char *a;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
   char *in_R8;
   
   uVar1 = *(uint *)&(this->m_constraintNames).field_0x8;
   if (*(uint *)&(this->m_constraints).m_objects.field_0x8 < uVar1) {
     uVar1 = *(uint *)&(this->m_constraints).m_objects.field_0x8;
   }
-  uVar7 = (this->m_constraints).m_peakIndex + 1;
+  uVar6 = (this->m_constraints).m_peakIndex + 1;
   lVar3 = *(longlong *)&(this->m_constraints).m_objects;
-  uVar6 = 0;
+  uVar5 = 0;
   if ((this->m_constraints).m_numAllocated != 0) {
     if (*(int *)(lVar3 + 0x10) != 0x7fffffff) {
 LAB_142ec9485:
       do {
-        uVar2 = *(uint *)(lVar3 + 0x10 + (ulonglong)uVar6 * 0x48);
+        uVar2 = *(uint *)(lVar3 + 0x10 + (ulonglong)uVar5 * 0x48);
         if (uVar1 <= uVar2) goto LAB_142ec9459;
-        pcVar5 = (char *)(*(ulonglong *)
-                           (*(longlong *)&this->m_constraintNames + (longlong)(int)uVar2 * 8) &
-                         0xfffffffffffffffe);
-        if (pcVar5 == (char *)0x0) {
+        a = (char *)(*(ulonglong *)
+                      (*(longlong *)&this->m_constraintNames + (longlong)(int)uVar2 * 8) &
+                    0xfffffffffffffffe);
+        if (a == (char *)0x0) {
           iVar4 = -(uint)(in_R8 != (char *)0x0);
 LAB_142ec94bb:
           if (iVar4 == 0) {
-            *(undefined4 *)param_1 = *(undefined4 *)(lVar3 + 0x10 + (ulonglong)uVar6 * 0x48);
+            *(undefined4 *)name = *(undefined4 *)(lVar3 + 0x10 + (ulonglong)uVar5 * 0x48);
             goto LAB_142ec9460;
           }
         }
         else if (in_R8 != (char *)0x0) {
-          iVar4 = hkString::strCmp(pcVar5,in_R8);
+          iVar4 = hkString::strCmp(a,in_R8);
           goto LAB_142ec94bb;
         }
         do {
-          uVar6 = uVar6 + 1;
-          if (uVar7 <= uVar6) goto LAB_142ec9459;
-        } while (*(int *)(lVar3 + 0x10 + (ulonglong)uVar6 * 0x48) == 0x7fffffff);
-        if (uVar6 == 0xffffffff) goto LAB_142ec9459;
+          uVar5 = uVar5 + 1;
+          if (uVar6 <= uVar5) goto LAB_142ec9459;
+        } while (*(int *)(lVar3 + 0x10 + (ulonglong)uVar5 * 0x48) == 0x7fffffff);
+        if (uVar5 == 0xffffffff) goto LAB_142ec9459;
       } while( true );
     }
-    uVar6 = 1;
-    if (1 < uVar7) {
+    uVar5 = 1;
+    if (1 < uVar6) {
       do {
-        if (*(int *)(lVar3 + 0x10 + (ulonglong)uVar6 * 0x48) != 0x7fffffff) {
-          if (uVar6 != 0xffffffff) goto LAB_142ec9485;
+        if (*(int *)(lVar3 + 0x10 + (ulonglong)uVar5 * 0x48) != 0x7fffffff) {
+          if (uVar5 != 0xffffffff) goto LAB_142ec9485;
           break;
         }
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < uVar7);
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < uVar6);
     }
   }
 LAB_142ec9459:
-  param_1[0] = -1;
-  param_1[1] = -1;
-  param_1[2] = -1;
-  param_1[3] = '\x7f';
+  name[0] = -1;
+  name[1] = -1;
+  name[2] = -1;
+  name[3] = '\x7f';
 LAB_142ec9460:
-  return (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)(uint)param_1;
+  return (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)(uint)name;
 }
 
 
@@ -1741,70 +1742,69 @@ void __thiscall hknpConstraintManager::checkConsistency(hknpConstraintManager *t
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpConstraintManager::copyFrom(hknpConstraintManager *this,hknpConstraintManager *param_1)
+hknpConstraintManager::copyFrom(hknpConstraintManager *this,hknpConstraintManager *other)
 
 {
+  int numElem;
+  hkStringPtr *src;
   int iVar1;
-  hkStringPtr *phVar2;
+  hkMemoryAllocator *mem;
+  longlong lVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  longlong lVar5;
-  int iVar6;
-  hkStringPtr *phVar7;
-  ulonglong uVar8;
+  hkStringPtr *phVar4;
+  ulonglong uVar5;
   
   hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>::copyFrom
-            (&this->m_constraints,&param_1->m_constraints);
+            (&this->m_constraints,&other->m_constraints);
   hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperations>::copyFrom
-            (&this->m_constraintGroups,&param_1->m_constraintGroups);
-  iVar1 = *(int *)&(param_1->m_constraintNames).field_0x8;
-  phVar2 = *(hkStringPtr **)&param_1->m_constraintNames;
-  phVar4 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_constraintNames).field_0xc & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar4,&this->m_constraintNames,iVar1,8);
+            (&this->m_constraintGroups,&other->m_constraintGroups);
+  numElem = *(int *)&(other->m_constraintNames).field_0x8;
+  src = *(hkStringPtr **)&other->m_constraintNames;
+  mem = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_constraintNames).field_0xc & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve(mem,&this->m_constraintNames,numElem,8);
   }
-  iVar3 = *(int *)&(this->m_constraintNames).field_0x8;
-  phVar7 = *(hkStringPtr **)&this->m_constraintNames;
-  iVar6 = (iVar3 - iVar1) + -1;
-  if (-1 < iVar6) {
-    phVar7 = phVar7 + (longlong)iVar6 + (longlong)iVar1;
+  iVar1 = *(int *)&(this->m_constraintNames).field_0x8;
+  phVar4 = *(hkStringPtr **)&this->m_constraintNames;
+  iVar3 = (iVar1 - numElem) + -1;
+  if (-1 < iVar3) {
+    phVar4 = phVar4 + (longlong)iVar3 + (longlong)numElem;
     do {
-      hkStringPtr::~hkStringPtr(phVar7);
-      phVar7 = phVar7 + -1;
-      iVar6 = iVar6 + -1;
-    } while (-1 < iVar6);
-    iVar3 = *(int *)&(this->m_constraintNames).field_0x8;
-    phVar7 = *(hkStringPtr **)&this->m_constraintNames;
+      hkStringPtr::~hkStringPtr(phVar4);
+      phVar4 = phVar4 + -1;
+      iVar3 = iVar3 + -1;
+    } while (-1 < iVar3);
+    iVar1 = *(int *)&(this->m_constraintNames).field_0x8;
+    phVar4 = *(hkStringPtr **)&this->m_constraintNames;
   }
-  iVar6 = iVar1;
-  if (iVar3 < iVar1) {
-    iVar6 = iVar3;
+  iVar3 = numElem;
+  if (iVar1 < numElem) {
+    iVar3 = iVar1;
   }
-  hkArrayBase<hkStringPtr>::copy<hkStringPtr>(phVar7,phVar2,iVar6);
-  phVar7 = (hkStringPtr *)(*(longlong *)&this->m_constraintNames + (longlong)iVar6 * 8);
-  if (0 < iVar1 - iVar6) {
-    lVar5 = (longlong)iVar6 * 8 - (longlong)phVar7;
-    uVar8 = (ulonglong)(uint)(iVar1 - iVar6);
+  hkArrayBase<hkStringPtr>::copy<hkStringPtr>(phVar4,src,iVar3);
+  phVar4 = (hkStringPtr *)(*(longlong *)&this->m_constraintNames + (longlong)iVar3 * 8);
+  if (0 < numElem - iVar3) {
+    lVar2 = (longlong)iVar3 * 8 - (longlong)phVar4;
+    uVar5 = (ulonglong)(uint)(numElem - iVar3);
     do {
-      if (phVar7 != (hkStringPtr *)0x0) {
-        hkStringPtr::hkStringPtr
-                  (phVar7,(hkStringPtr *)((longlong)phVar2 + lVar5 + (longlong)phVar7));
+      if (phVar4 != (hkStringPtr *)0x0) {
+        hkStringPtr::hkStringPtr(phVar4,(hkStringPtr *)((longlong)src + lVar2 + (longlong)phVar4));
       }
-      phVar7 = phVar7 + 1;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      phVar4 = phVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
-  *(int *)&(this->m_constraintNames).field_0x8 = iVar1;
-  hknpPropertyManager::copyFrom(&this->m_propertyManager,&param_1->m_propertyManager);
+  *(int *)&(this->m_constraintNames).field_0x8 = numElem;
+  hknpPropertyManager::copyFrom(&this->m_propertyManager,&other->m_propertyManager);
   hknpBodyToConstraintsMap::copyFrom
-            (&this->m_bodyIdToConstraintIdsMap,&param_1->m_bodyIdToConstraintIdsMap);
+            (&this->m_bodyIdToConstraintIdsMap,&other->m_bodyIdToConstraintIdsMap);
   return;
 }
 
 
 // 142ECA730  trackerHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/constraint/hknpconstraintmanager.cpp:543)
 
-void __cdecl hknpConstraintManager::trackerHandler(Var *param_1,hkMemoryTrackerSnapshot *param_2)
+void __cdecl hknpConstraintManager::trackerHandler(Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -1818,7 +1818,7 @@ void __cdecl hknpConstraintManager::trackerHandler(Var *param_1,hkMemoryTrackerS
 void __thiscall
 hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>::copyFrom
           (hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations> *this,
-          hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations> *param_1)
+          hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations> *other)
 
 {
   longlong lVar1;
@@ -1834,14 +1834,14 @@ hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>::cop
   longlong lVar11;
   
   relocateBuffer(this,(hknpConstraint *)&stack0x00000008,0);
-  uVar6 = *(uint *)&(param_1->m_objects).field_0x8;
+  uVar6 = *(uint *)&(other->m_objects).field_0x8;
   uVar9 = 0;
   if (uVar6 != 0) {
     do {
       iVar8 = (int)uVar9;
       lVar11 = (longlong)iVar8;
       if (iVar8 < (int)uVar6) {
-        lVar10 = *(longlong *)&param_1->m_objects;
+        lVar10 = *(longlong *)&other->m_objects;
         lVar2 = lVar11 * 0x48;
         if (*(int *)(lVar2 + 0x10 + lVar10) == 0x7fffffff) goto LAB_142ec8d30;
         lVar11 = *(longlong *)&this->m_objects;
@@ -1853,7 +1853,7 @@ hknpThreadSafeObjectPool<hknpConstraint,hknpConstraint::FreeListOperations>::cop
           *(undefined8 *)(lVar1 + 0x38) = 0;
           *(undefined8 *)(lVar1 + 0x40) = 0;
           lVar11 = *(longlong *)&this->m_objects;
-          lVar10 = *(longlong *)&param_1->m_objects;
+          lVar10 = *(longlong *)&other->m_objects;
         }
         hknpConstraint::operator=
                   ((hknpConstraint *)(lVar2 + lVar11),(hknpConstraint *)(lVar10 + lVar2));
@@ -1887,15 +1887,15 @@ LAB_142ec8d30:
           }
         }
         *(undefined4 *)(lVar11 * 0x48 + 0x14 + *(longlong *)&this->m_objects) =
-             *(undefined4 *)(*(longlong *)&param_1->m_objects + 0x14 + uVar9 * 0x48);
+             *(undefined4 *)(*(longlong *)&other->m_objects + 0x14 + uVar9 * 0x48);
       }
-      uVar6 = *(uint *)&(param_1->m_objects).field_0x8;
+      uVar6 = *(uint *)&(other->m_objects).field_0x8;
       uVar9 = (ulonglong)(iVar8 + 1U);
     } while (iVar8 + 1U < uVar6);
   }
-  this->m_peakIndex = param_1->m_peakIndex;
-  (this->m_freeListHead).m_serialAndIndex = (param_1->m_freeListHead).m_serialAndIndex;
-  this->m_numAllocated = param_1->m_numAllocated;
+  this->m_peakIndex = other->m_peakIndex;
+  (this->m_freeListHead).m_serialAndIndex = (other->m_freeListHead).m_serialAndIndex;
+  this->m_numAllocated = other->m_numAllocated;
   return;
 }
 
@@ -1906,7 +1906,7 @@ void __thiscall
 hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperations>::copyFrom
           (hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperations>
            *this,hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperations>
-                 *param_1)
+                 *other)
 
 {
   uint uVar1;
@@ -1914,19 +1914,19 @@ hknpThreadSafeObjectPool<hknpConstraintGroup,hknpConstraintGroup::FreeListOperat
   int iVar3;
   ulonglong uVar4;
   longlong lVar5;
-  void *pvVar6;
+  void *src;
   
   relocateBuffer(this,(hknpConstraintGroup *)&stack0x00000008,0);
-  uVar1 = *(uint *)&(param_1->m_objects).field_0x8;
+  uVar1 = *(uint *)&(other->m_objects).field_0x8;
   uVar4 = 0;
   if (uVar1 != 0) {
     do {
       iVar3 = (int)uVar4;
       lVar2 = (longlong)iVar3;
       if (iVar3 < (int)uVar1) {
-        pvVar6 = (void *)(*(longlong *)&param_1->m_objects + lVar2 * 0x18);
-        if (*(int *)((longlong)pvVar6 + 4) == 0x7fffffff) goto LAB_142ec8f0d;
-        hkString::memCpy((void *)(lVar2 * 0x18 + *(longlong *)&this->m_objects),pvVar6,0x18);
+        src = (void *)(*(longlong *)&other->m_objects + lVar2 * 0x18);
+        if (*(int *)((longlong)src + 4) == 0x7fffffff) goto LAB_142ec8f0d;
+        hkString::memCpy((void *)(lVar2 * 0x18 + *(longlong *)&this->m_objects),src,0x18);
       }
       else {
 LAB_142ec8f0d:
@@ -1937,15 +1937,15 @@ LAB_142ec8f0d:
           lVar5 = *(longlong *)&this->m_objects;
         }
         *(undefined4 *)(lVar2 * 0x18 + 8 + lVar5) =
-             *(undefined4 *)(*(longlong *)&param_1->m_objects + 8 + uVar4 * 0x18);
+             *(undefined4 *)(*(longlong *)&other->m_objects + 8 + uVar4 * 0x18);
       }
-      uVar1 = *(uint *)&(param_1->m_objects).field_0x8;
+      uVar1 = *(uint *)&(other->m_objects).field_0x8;
       uVar4 = (ulonglong)(iVar3 + 1U);
     } while (iVar3 + 1U < uVar1);
   }
-  this->m_peakIndex = param_1->m_peakIndex;
-  (this->m_freeListHead).m_serialAndIndex = (param_1->m_freeListHead).m_serialAndIndex;
-  this->m_numAllocated = param_1->m_numAllocated;
+  this->m_peakIndex = other->m_peakIndex;
+  (this->m_freeListHead).m_serialAndIndex = (other->m_freeListHead).m_serialAndIndex;
+  this->m_numAllocated = other->m_numAllocated;
   return;
 }
 
@@ -1954,48 +1954,48 @@ LAB_142ec8f0d:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpConstraintManager::setBodyCapacity(hknpConstraintManager *this,int param_1)
+void __thiscall hknpConstraintManager::setBodyCapacity(hknpConstraintManager *this,int numBodies)
 
 {
   int iVar1;
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  longlong lVar5;
-  int iVar6;
-  undefined4 *puVar7;
+  longlong lVar3;
+  int iVar4;
+  undefined4 *puVar5;
   
   if (*(uint *)&(this->m_bodyIdToConstraintIdsMap).m_bodyIndexToFirstAttachedConstraintId.field_0x8
-      < (uint)param_1) {
-    phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&(this->m_bodyIdToConstraintIdsMap).m_bodyIndexToFirstAttachedConstraintId.
+      < (uint)numBodies) {
+    mem = hkMemHeapAllocator();
+    uVar2 = *(uint *)&(this->m_bodyIdToConstraintIdsMap).m_bodyIndexToFirstAttachedConstraintId.
                       field_0xc & 0x3fffffff;
-    if ((int)uVar4 < param_1) {
-      uVar4 = uVar4 * 2;
-      if (0x3ffffffe < uVar4) {
-        uVar4 = 0x3ffffffe;
+    if ((int)uVar2 < numBodies) {
+      uVar2 = uVar2 * 2;
+      if (0x3ffffffe < uVar2) {
+        uVar2 = 0x3ffffffe;
       }
-      uVar2 = param_1;
-      if (param_1 < (int)uVar4) {
-        uVar2 = uVar4;
+      numElem = numBodies;
+      if (numBodies < (int)uVar2) {
+        numElem = uVar2;
       }
-      hkArrayUtil::_reserve(phVar3,&this->m_bodyIdToConstraintIdsMap,uVar2,4);
+      hkArrayUtil::_reserve(mem,&this->m_bodyIdToConstraintIdsMap,numElem,4);
     }
     iVar1 = *(int *)&(this->m_bodyIdToConstraintIdsMap).m_bodyIndexToFirstAttachedConstraintId.
                      field_0x8;
-    iVar6 = param_1 - iVar1;
-    if (0 < iVar6) {
-      puVar7 = (undefined4 *)
+    iVar4 = numBodies - iVar1;
+    if (0 < iVar4) {
+      puVar5 = (undefined4 *)
                (*(longlong *)
                  &(this->m_bodyIdToConstraintIdsMap).m_bodyIndexToFirstAttachedConstraintId +
                (longlong)iVar1 * 4);
-      for (lVar5 = (longlong)iVar6; lVar5 != 0; lVar5 = lVar5 + -1) {
-        *puVar7 = 0xffffffff;
-        puVar7 = puVar7 + 1;
+      for (lVar3 = (longlong)iVar4; lVar3 != 0; lVar3 = lVar3 + -1) {
+        *puVar5 = 0xffffffff;
+        puVar5 = puVar5 + 1;
       }
     }
     *(int *)&(this->m_bodyIdToConstraintIdsMap).m_bodyIndexToFirstAttachedConstraintId.field_0x8 =
-         param_1;
+         numBodies;
   }
   return;
 }
@@ -2008,12 +2008,11 @@ void __thiscall hknpConstraintManager::setBodyCapacity(hknpConstraintManager *th
 hknpConstraintGroup * __thiscall
 hknpConstraintManager::getConstraintGroup
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> param_1)
+          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> id)
 
 {
   return (hknpConstraintGroup *)
-         (*(longlong *)&(this->m_constraintGroups).m_objects + (longlong)(int)param_1.m_value * 0x18
-         );
+         (*(longlong *)&(this->m_constraintGroups).m_objects + (longlong)(int)id.m_value * 0x18);
 }
 
 
@@ -2024,12 +2023,11 @@ hknpConstraintManager::getConstraintGroup
 hknpConstraintGroup * __thiscall
 hknpConstraintManager::accessGroup
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> param_1)
+          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> id)
 
 {
   return (hknpConstraintGroup *)
-         (*(longlong *)&(this->m_constraintGroups).m_objects + (longlong)(int)param_1.m_value * 0x18
-         );
+         (*(longlong *)&(this->m_constraintGroups).m_objects + (longlong)(int)id.m_value * 0x18);
 }
 
 
@@ -2040,13 +2038,13 @@ hknpConstraintManager::accessGroup
 bool __thiscall
 hknpConstraintManager::isGroupValid
           (hknpConstraintManager *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> param_1)
+          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> id)
 
 {
-  if (((param_1.m_value != 0x7fffffff) &&
-      (param_1.m_value < *(uint *)&(this->m_constraintGroups).m_objects.field_0x8)) &&
+  if (((id.m_value != 0x7fffffff) &&
+      (id.m_value < *(uint *)&(this->m_constraintGroups).m_objects.field_0x8)) &&
      (*(int *)(*(longlong *)&(this->m_constraintGroups).m_objects + 4 +
-              (longlong)(int)param_1.m_value * 0x18) != 0x7fffffff)) {
+              (longlong)(int)id.m_value * 0x18) != 0x7fffffff)) {
     return true;
   }
   return false;

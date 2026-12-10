@@ -4,11 +4,11 @@
 
 multiplayer_event * __thiscall
 xbox::services::multiplayer::manager::multiplayer_event::multiplayer_event
-          (multiplayer_event *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2,
-          multiplayer_event_type param_3,
-          shared_ptr<xbox::services::multiplayer::manager::multiplayer_event_args> *param_4,
-          multiplayer_session_type param_5,void *param_6)
+          (multiplayer_event *this,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage,
+          multiplayer_event_type eventType,
+          shared_ptr<xbox::services::multiplayer::manager::multiplayer_event_args> *eventArgs,
+          multiplayer_session_type sessionType,void *context)
 
 {
   longlong *plVar1;
@@ -23,55 +23,55 @@ xbox::services::multiplayer::manager::multiplayer_event::multiplayer_event
   undefined8 uVar10;
   undefined4 uVar11;
   longlong lVar12;
-  void *pvVar13;
-  ulong64 uVar14;
+  void *ptr;
+  ulong64 size;
   
-  iVar3 = param_1->_Myval;
-  uVar11 = *(undefined4 *)&param_1->field_0x4;
-  peVar7 = param_1->_Mycat;
-  this->m_pContext = param_6;
+  iVar3 = errorCode->_Myval;
+  uVar11 = *(undefined4 *)&errorCode->field_0x4;
+  peVar7 = errorCode->_Mycat;
+  this->m_pContext = context;
   (this->m_errorCode)._Myval = iVar3;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar11;
   (this->m_errorCode)._Mycat = peVar7;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar8 = *(undefined8 *)&param_2->field_0x8;
-  uVar9 = *(undefined8 *)&param_2->field_0x10;
-  uVar10 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar8 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar9 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar10 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar8;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar9;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar10;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  this->m_eventType = param_3;
-  this->m_sessionType = param_5;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  this->m_eventType = eventType;
+  this->m_sessionType = sessionType;
   *(undefined8 *)&this->m_eventArgs = 0;
   *(undefined8 *)&(this->m_eventArgs).field_0x8 = 0;
-  *(undefined8 *)&this->m_eventArgs = *(undefined8 *)param_4;
-  *(undefined8 *)&(this->m_eventArgs).field_0x8 = *(undefined8 *)&param_4->field_0x8;
-  *(undefined8 *)param_4 = 0;
-  *(undefined8 *)&param_4->field_0x8 = 0;
-  uVar4 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&this->m_eventArgs = *(undefined8 *)eventArgs;
+  *(undefined8 *)&(this->m_eventArgs).field_0x8 = *(undefined8 *)&eventArgs->field_0x8;
+  *(undefined8 *)eventArgs = 0;
+  *(undefined8 *)&eventArgs->field_0x8 = 0;
+  uVar4 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar4) {
-    pvVar5 = *(void **)param_2;
-    uVar14 = uVar4 + 1;
-    pvVar13 = pvVar5;
-    if (0xfff < uVar14) {
-      pvVar13 = *(void **)((longlong)pvVar5 + -8);
-      uVar14 = uVar4 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar13))) {
+    pvVar5 = *(void **)errorMessage;
+    size = uVar4 + 1;
+    ptr = pvVar5;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar5 + -8);
+      size = uVar4 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar13,uVar14);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  plVar6 = *(longlong **)&param_4->field_0x8;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  plVar6 = *(longlong **)&eventArgs->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;

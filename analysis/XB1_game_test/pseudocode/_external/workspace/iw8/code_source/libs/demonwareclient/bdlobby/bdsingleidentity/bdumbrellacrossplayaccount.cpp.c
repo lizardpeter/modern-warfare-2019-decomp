@@ -36,7 +36,7 @@ bdUmbrellaCrossplayAccount::~bdUmbrellaCrossplayAccount(bdUmbrellaCrossplayAccou
 
 bool __thiscall
 bdUmbrellaCrossplayAccount::deserializeFromJSON
-          (bdUmbrellaCrossplayAccount *this,bdJSONDeserializer *param_1)
+          (bdUmbrellaCrossplayAccount *this,bdJSONDeserializer *json)
 
 {
   char cVar1;
@@ -48,11 +48,11 @@ bdUmbrellaCrossplayAccount::deserializeFromJSON
   bdJSONDeserializer local_30;
   
   bVar5 = false;
-  if (param_1->m_type == BD_JSON_OBJECT) {
+  if (json->m_type == BD_JSON_OBJECT) {
     cVar1 = (**(code **)((this->m_crossplayInfo)._padding_ + 8))();
     bVar5 = cVar1 != '\0';
     bdJSONDeserializer::bdJSONDeserializer(&local_50);
-    bVar2 = bdJSONDeserializer::getArray(param_1,"accounts",&local_50);
+    bVar2 = bdJSONDeserializer::getArray(json,"accounts",&local_50);
     bVar3 = bdJSONDeserializer::isArray(&local_50);
     if (bVar2) {
       if (bVar3) {

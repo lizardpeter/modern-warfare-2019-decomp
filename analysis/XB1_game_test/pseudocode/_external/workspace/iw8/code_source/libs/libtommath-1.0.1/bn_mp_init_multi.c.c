@@ -2,31 +2,31 @@
 
 // 1437BCB10  mp_init_multi  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_init_multi.c:20)
 
-int __cdecl mp_init_multi(mp_int *param_1)
+int __cdecl mp_init_multi(mp_int *mp)
 
 {
-  mp_int *pmVar1;
-  undefined1 *puVar2;
+  mp_int *a;
+  undefined1 *puVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
   undefined8 local_res10 [3];
   
-  iVar4 = 0;
-  pmVar1 = param_1;
-  puVar2 = (undefined1 *)register0x00000020;
+  iVar3 = 0;
+  a = mp;
+  puVar1 = (undefined1 *)register0x00000020;
   while( true ) {
-    if (pmVar1 == (mp_int *)0x0) {
+    if (a == (mp_int *)0x0) {
       return 0;
     }
-    iVar3 = mp_init(pmVar1);
-    if (iVar3 != 0) break;
-    pmVar1 = *(mp_int **)(puVar2 + 0x10);
-    iVar4 = iVar4 + 1;
-    puVar2 = puVar2 + 8;
+    iVar2 = mp_init(a);
+    if (iVar2 != 0) break;
+    a = *(mp_int **)(puVar1 + 0x10);
+    iVar3 = iVar3 + 1;
+    puVar1 = puVar1 + 8;
   }
-  for (; iVar4 != 0; iVar4 = iVar4 + -1) {
-    mp_clear(param_1);
-    param_1 = *(mp_int **)((longlong)register0x00000020 + 0x10);
+  for (; iVar3 != 0; iVar3 = iVar3 + -1) {
+    mp_clear(mp);
+    mp = *(mp_int **)((longlong)register0x00000020 + 0x10);
     register0x00000020 = (BADSPACEBASE *)((longlong)register0x00000020 + 8);
   }
   return -2;

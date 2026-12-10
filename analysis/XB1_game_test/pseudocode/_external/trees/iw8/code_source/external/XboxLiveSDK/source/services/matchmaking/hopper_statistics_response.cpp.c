@@ -20,8 +20,8 @@ xbox::services::matchmaking::hopper_statistics_response::hopper_statistics_respo
 hopper_statistics_response * __thiscall
 xbox::services::matchmaking::hopper_statistics_response::hopper_statistics_response
           (hopper_statistics_response *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          duration<__int64,std::ratio<1,1>_> param_2,uint param_3)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *hopperName,
+          duration<__int64,std::ratio<1,1>_> estimatedWaitTime,uint playersWaitingToMatch)
 
 {
   void *pvVar1;
@@ -29,41 +29,41 @@ xbox::services::matchmaking::hopper_statistics_response::hopper_statistics_respo
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   
   *(undefined8 *)&(this->m_hopperName).field_0x10 = 0;
   *(undefined8 *)&(this->m_hopperName).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_hopperName = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&hopperName->field_0x8;
+  uVar4 = *(undefined8 *)&hopperName->field_0x10;
+  uVar5 = *(undefined8 *)&hopperName->field_0x18;
+  *(undefined8 *)&this->m_hopperName = *(undefined8 *)hopperName;
   *(undefined8 *)&(this->m_hopperName).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_hopperName).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_hopperName).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  (this->m_estimatedWaitTime)._MyRep = param_2._MyRep;
-  this->m_playersWaitingToMatch = param_3;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar7 = lVar2 + 2;
-    pvVar6 = pvVar1;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar1 + -8);
-      uVar7 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+  *(undefined8 *)&hopperName->field_0x10 = 0;
+  *(undefined8 *)&hopperName->field_0x18 = 7;
+  *(undefined2 *)hopperName = 0;
+  (this->m_estimatedWaitTime)._MyRep = estimatedWaitTime._MyRep;
+  this->m_playersWaitingToMatch = playersWaitingToMatch;
+  if (7 < *(ulonglong *)&hopperName->field_0x18) {
+    pvVar1 = *(void **)hopperName;
+    lVar2 = *(ulonglong *)&hopperName->field_0x18 * 2;
+    size = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&hopperName->field_0x10 = 0;
+  *(undefined8 *)&hopperName->field_0x18 = 7;
+  *(undefined2 *)hopperName = 0;
   return this;
 }
 
@@ -305,7 +305,7 @@ xbox_live_result<xbox::services::matchmaking::hopper_statistics_response> * __th
 xbox::services::xbox_live_result<xbox::services::matchmaking::hopper_statistics_response>::
 xbox_live_result<xbox::services::matchmaking::hopper_statistics_response>
           (xbox_live_result<xbox::services::matchmaking::hopper_statistics_response> *this,
-          hopper_statistics_response *param_1)
+          hopper_statistics_response *payload)
 
 {
   void *pvVar1;
@@ -314,52 +314,52 @@ xbox_live_result<xbox::services::matchmaking::hopper_statistics_response>
   undefined8 uVar4;
   undefined8 uVar5;
   error_category *peVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong uVar7;
   ulonglong local_20;
   
   *(undefined8 *)&(this->m_payload).m_hopperName.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_hopperName.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_1->m_hopperName).field_0x8;
-  uVar4 = *(undefined8 *)&(param_1->m_hopperName).field_0x10;
-  uVar5 = *(undefined8 *)&(param_1->m_hopperName).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_hopperName = *(undefined8 *)&param_1->m_hopperName;
+  uVar3 = *(undefined8 *)&(payload->m_hopperName).field_0x8;
+  uVar4 = *(undefined8 *)&(payload->m_hopperName).field_0x10;
+  uVar5 = *(undefined8 *)&(payload->m_hopperName).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_hopperName = *(undefined8 *)&payload->m_hopperName;
   *(undefined8 *)&(this->m_payload).m_hopperName.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_payload).m_hopperName.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_payload).m_hopperName.field_0x18 = uVar5;
-  *(undefined8 *)&(param_1->m_hopperName).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_hopperName).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_hopperName = 0;
-  (this->m_payload).m_estimatedWaitTime._MyRep = (param_1->m_estimatedWaitTime)._MyRep;
-  (this->m_payload).m_playersWaitingToMatch = param_1->m_playersWaitingToMatch;
+  *(undefined8 *)&(payload->m_hopperName).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_hopperName).field_0x18 = 7;
+  *(undefined2 *)&payload->m_hopperName = 0;
+  (this->m_payload).m_estimatedWaitTime._MyRep = (payload->m_estimatedWaitTime)._MyRep;
+  (this->m_payload).m_playersWaitingToMatch = payload->m_playersWaitingToMatch;
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar6 = (error_category *)xbox_services_error_code_category();
-  local_20 = (ulonglong)param_1 & 0xffffffff00000000;
+  local_20 = (ulonglong)payload & 0xffffffff00000000;
   *(ulonglong *)&this->m_errorCode = local_20;
   (this->m_errorCode)._Mycat = peVar6;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  uVar8 = *(ulonglong *)&(param_1->m_hopperName).field_0x18;
-  if (7 < uVar8) {
-    lVar2 = uVar8 * 2;
-    uVar8 = lVar2 + 2;
-    pvVar1 = *(void **)&param_1->m_hopperName;
-    pvVar7 = pvVar1;
-    if (0xfff < uVar8) {
-      uVar8 = lVar2 + 0x29;
-      pvVar7 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
+  uVar7 = *(ulonglong *)&(payload->m_hopperName).field_0x18;
+  if (7 < uVar7) {
+    lVar2 = uVar7 * 2;
+    uVar7 = lVar2 + 2;
+    pvVar1 = *(void **)&payload->m_hopperName;
+    ptr = pvVar1;
+    if (0xfff < uVar7) {
+      uVar7 = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,uVar7);
   }
-  *(undefined8 *)&(param_1->m_hopperName).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_hopperName).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_hopperName = 0;
+  *(undefined8 *)&(payload->m_hopperName).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_hopperName).field_0x18 = 7;
+  *(undefined2 *)&payload->m_hopperName = 0;
   return this;
 }
 

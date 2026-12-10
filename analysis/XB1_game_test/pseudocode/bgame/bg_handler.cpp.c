@@ -9,8 +9,8 @@
 
 void __thiscall
 BgHandler::BotStuckCheck
-          (BgHandler *this,vec3_t *param_1,vec3_t *param_2,playerState_s *param_3,float param_4,
-          bool param_5)
+          (BgHandler *this,vec3_t *startVel,vec3_t *startOrigin,playerState_s *ps,float frametime,
+          bool body)
 
 {
   return;
@@ -24,8 +24,7 @@ BgHandler::BotStuckCheck
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall
-BgHandler::BotSetAlmostGroundPlane(BgHandler *this,playerState_s *param_1,bool param_2)
+void __thiscall BgHandler::BotSetAlmostGroundPlane(BgHandler *this,playerState_s *ps,bool newValue)
 
 {
   return;
@@ -36,7 +35,7 @@ BgHandler::BotSetAlmostGroundPlane(BgHandler *this,playerState_s *param_1,bool p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall BgHandler::EntUnlink(BgHandler *this,LocalClientNum_t param_1,int param_2)
+void __thiscall BgHandler::EntUnlink(BgHandler *this,LocalClientNum_t localClientNum,int entIndex)
 
 {
   return;
@@ -59,7 +58,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1402BBDC0  IsPointInVolume  (bgame/bg_handler.cpp:36)
 
-int __thiscall BgHandler::IsPointInVolume(BgHandler *this,vec3_t *param_1,int param_2)
+int __thiscall BgHandler::IsPointInVolume(BgHandler *this,vec3_t *point,int entNum)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -75,9 +74,9 @@ int __thiscall BgHandler::IsPointInVolume(BgHandler *this,vec3_t *param_1,int pa
 
 bool __thiscall
 BgHandler::FindBestConeTarget
-          (BgHandler *this,LocalClientNum_t param_1,int param_2,vec3_t *param_3,vec3_t *param_4,
-          float param_5,float param_6,uint param_7,int param_8,int *param_9,
-          ConeTargetHitInfo *param_10)
+          (BgHandler *this,LocalClientNum_t localClientNum,int attackerentIndex,vec3_t *origin,
+          vec3_t *dir,float range,float angle,uint hitMask,int time,int *outentIndex,
+          ConeTargetHitInfo *outHitInfo)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -90,7 +89,7 @@ BgHandler::FindBestConeTarget
 
 void __thiscall
 BgHandler::GetOmnvarDataAtPmoveTime
-          (BgHandler *this,uint param_1,uint param_2,int param_3,OmnvarData *param_4)
+          (BgHandler *this,uint clientEntNum,uint omnInx,int pmoveTime,OmnvarData *outData)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -103,7 +102,7 @@ BgHandler::GetOmnvarDataAtPmoveTime
 
 void __thiscall
 BgHandler::DebugLine
-          (BgHandler *this,vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int param_4,int param_5)
+          (BgHandler *this,vec3_t *start,vec3_t *end,vec4_t *color,int depthTest,int duration)
 
 {
   return;
@@ -114,8 +113,8 @@ BgHandler::DebugLine
 
 void __thiscall
 BgHandler::DebugLineAll
-          (BgHandler *this,vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,vec4_t *param_4,
-          int param_5,int param_6)
+          (BgHandler *this,vec3_t *start,vec3_t *end,vec4_t *colorServer,vec4_t *colorClient,
+          int depthTest,int duration)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -128,7 +127,7 @@ BgHandler::DebugLineAll
 
 void __thiscall
 BgHandler::DebugString
-          (BgHandler *this,vec3_t *param_1,vec4_t *param_2,float param_3,char *param_4,int param_5)
+          (BgHandler *this,vec3_t *point,vec4_t *color,float scale,char *text,int duration)
 
 {
   return;
@@ -138,8 +137,8 @@ BgHandler::DebugString
 // 1402BBBC0  DebugBox  (bgame/bg_handler.cpp:79)
 
 void __thiscall
-BgHandler::DebugBox(BgHandler *this,vec3_t *param_1,Bounds *param_2,float param_3,vec4_t *param_4,
-                   int param_5,int param_6)
+BgHandler::DebugBox(BgHandler *this,vec3_t *origin,Bounds *bounds,float yaw,vec4_t *color,
+                   int depthTest,int duration)
 
 {
   return;
@@ -150,8 +149,8 @@ BgHandler::DebugBox(BgHandler *this,vec3_t *param_1,Bounds *param_2,float param_
 
 void __thiscall
 BgHandler::DebugBoxOriented
-          (BgHandler *this,vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,vec4_t *param_4
-          ,int param_5,int param_6)
+          (BgHandler *this,vec3_t *origin,Bounds *bounds,tmat33_t<vec3_t> *axis,vec4_t *color,
+          int depthTest,int duration)
 
 {
   return;
@@ -160,7 +159,7 @@ BgHandler::DebugBoxOriented
 
 // 1402BBCA0  DebugStar  (bgame/bg_handler.cpp:91)
 
-void __thiscall BgHandler::DebugStar(BgHandler *this,vec3_t *param_1,vec4_t *param_2,int param_3)
+void __thiscall BgHandler::DebugStar(BgHandler *this,vec3_t *point,vec4_t *color,int duration)
 
 {
   return;
@@ -171,8 +170,8 @@ void __thiscall BgHandler::DebugStar(BgHandler *this,vec3_t *param_1,vec4_t *par
 
 void __thiscall
 BgHandler::DebugCapsule
-          (BgHandler *this,vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,int param_5
-          ,int param_6)
+          (BgHandler *this,vec3_t *start,vec3_t *end,float radius,vec4_t *color,int depthTest,
+          int duration)
 
 {
   return;
@@ -183,8 +182,8 @@ BgHandler::DebugCapsule
 
 void __thiscall
 BgHandler::DebugCylinder
-          (BgHandler *this,vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,int param_5
-          ,int param_6)
+          (BgHandler *this,vec3_t *start,vec3_t *end,float radius,vec4_t *color,int depthTest,
+          int duration)
 
 {
   return;
@@ -195,7 +194,7 @@ BgHandler::DebugCylinder
 
 void __thiscall
 BgHandler::DebugSphere
-          (BgHandler *this,vec3_t *param_1,float param_2,vec4_t *param_3,int param_4,int param_5)
+          (BgHandler *this,vec3_t *center,float radius,vec4_t *color,int depthTest,int duration)
 
 {
   return;
@@ -206,8 +205,8 @@ BgHandler::DebugSphere
 
 void __thiscall
 BgHandler::DebugSphereAll
-          (BgHandler *this,vec3_t *param_1,float param_2,vec4_t *param_3,vec4_t *param_4,int param_5
-          ,int param_6)
+          (BgHandler *this,vec3_t *center,float radius,vec4_t *colorServer,vec4_t *colorClient,
+          int depthTest,int duration)
 
 {
   return;
@@ -218,8 +217,8 @@ BgHandler::DebugSphereAll
 
 void __thiscall
 BgHandler::DebugCone
-          (BgHandler *this,vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,
-          vec4_t *param_5,int param_6,int param_7)
+          (BgHandler *this,vec3_t *origin,vec3_t *direction,float radius,float length,vec4_t *color,
+          int depthTest,int duration)
 
 {
   return;
@@ -230,8 +229,8 @@ BgHandler::DebugCone
 
 void __thiscall
 BgHandler::DebugEdgeQueryResults
-          (BgHandler *this,ulong64 param_1,EdgeId *param_2,float *param_3,float *param_4,
-          float param_5,int param_6)
+          (BgHandler *this,ulong64 edgeCount,EdgeId *edgeIdPool,float *edgeFractionPool,
+          float *edgeDistPool,float maxQueryDistance,int edgeFlagIndex)
 
 {
   return;
@@ -242,8 +241,8 @@ BgHandler::DebugEdgeQueryResults
 
 void __thiscall
 BgHandler::OnMountCancel
-          (BgHandler *this,int param_1,int param_2,int param_3,int param_4,vec3_t *param_5,
-          vec3_t *param_6)
+          (BgHandler *this,int clientIndex,int startTime,int endTime,int type,vec3_t *pos,
+          vec3_t *angles)
 
 {
   return;
@@ -256,23 +255,23 @@ BgHandler::OnMountCancel
 
 Physics_RelationshipSystem __thiscall
 BgHandler::GetPhysicsRelationshipSystemFlag
-          (BgHandler *this,Physics_RefSystem param_1,entityType_s param_2,entityType_s param_3)
+          (BgHandler *this,Physics_RefSystem refSystem,entityType_s entType,entityType_s parentType)
 
 {
   bool bVar1;
   
-  if ((param_1 - Physics_RefSystem_GEntities & 0xfffffffd) == 0) {
-    if (param_2 == ET_TURRET) {
-      if (param_3 == ET_VEHICLE) {
+  if ((refSystem - Physics_RefSystem_GEntities & 0xfffffffd) == 0) {
+    if (entType == ET_TURRET) {
+      if (parentType == ET_VEHICLE) {
         return Physics_RelationshipSystem_TopLevel;
       }
-      if (param_1 != Physics_RefSystem_CEntities) {
+      if (refSystem != Physics_RefSystem_CEntities) {
         return Physics_RelationshipSystem_None;
       }
-      bVar1 = param_3 == ET_FIRST;
+      bVar1 = parentType == ET_FIRST;
     }
     else {
-      bVar1 = param_2 == ET_VEHICLE;
+      bVar1 = entType == ET_VEHICLE;
     }
     if (bVar1) {
       return Physics_RelationshipSystem_TopLevel;

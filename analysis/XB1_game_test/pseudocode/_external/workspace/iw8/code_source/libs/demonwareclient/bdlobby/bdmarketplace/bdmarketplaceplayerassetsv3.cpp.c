@@ -77,10 +77,10 @@ bdMarketplacePlayerAssetsV3::bdMarketplacePlayerAssetsV3(bdMarketplacePlayerAsse
 
 bdMarketplacePlayerAssetsV3 * __thiscall
 bdMarketplacePlayerAssetsV3::bdMarketplacePlayerAssetsV3
-          (bdMarketplacePlayerAssetsV3 *this,bdUserAccountID *param_1,
-          bdFastArray<bdMarketplacePlayerCurrency> *param_2,
-          bdFastArray<bdMarketplaceInventoryV3> *param_3,bdMarketplaceEntitlement *param_4,
-          bdFastArray<bdMarketplaceCouponInventoryV4> *param_5)
+          (bdMarketplacePlayerAssetsV3 *this,bdUserAccountID *playerId,
+          bdFastArray<bdMarketplacePlayerCurrency> *balances,
+          bdFastArray<bdMarketplaceInventoryV3> *inventory,bdMarketplaceEntitlement *entitlements,
+          bdFastArray<bdMarketplaceCouponInventoryV4> *coupons)
 
 {
   bdMarketplaceEntitlement *this_00;
@@ -103,7 +103,7 @@ bdMarketplacePlayerAssetsV3::bdMarketplacePlayerAssetsV3
   
   local_80 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_60 = param_5;
+  local_60 = coupons;
   _Dst = (bdMarketplaceCouponInventoryV4 *)0x0;
   if (in_stack_00000038 != 0) {
     *(undefined1 **)&this->field_0x8 = &_vbtable__for__bdTaskResult__;
@@ -113,9 +113,9 @@ bdMarketplacePlayerAssetsV3::bdMarketplacePlayerAssetsV3
   }
   local_88 = (uint)(in_stack_00000038 != 0);
   local_78 = this;
-  local_70 = param_2;
-  local_68 = param_3;
-  local_58 = param_1;
+  local_70 = balances;
+  local_68 = inventory;
+  local_58 = playerId;
   bdTaskResult::bdTaskResult((bdTaskResult *)this);
   bdSerializable::bdSerializable((bdSerializable *)&this->field_0x10);
   *(undefined ***)this = &_vftable__for__bdTaskResult__;
@@ -123,59 +123,59 @@ bdMarketplacePlayerAssetsV3::bdMarketplacePlayerAssetsV3
   *(undefined ***)
    ((this->m_playerId).m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x38
    ) = &_vftable__for__bdReferencable__;
-  bdUserAccountID::bdUserAccountID(&this->m_playerId,param_1);
-  (this->m_playerBalances).m_capacity = param_2->m_capacity;
-  (this->m_playerBalances).m_size = param_2->m_size;
+  bdUserAccountID::bdUserAccountID(&this->m_playerId,playerId);
+  (this->m_playerBalances).m_capacity = balances->m_capacity;
+  (this->m_playerBalances).m_size = balances->m_size;
   pbVar1 = _Dst;
-  if (param_2->m_capacity != 0) {
-    pbVar1 = bdMemory::allocate((ulonglong)param_2->m_capacity << 7);
-    if (param_2->m_size != 0) {
-      memcpy(pbVar1,param_2->m_data,(ulonglong)param_2->m_size << 7);
+  if (balances->m_capacity != 0) {
+    pbVar1 = bdMemory::allocate((ulonglong)balances->m_capacity << 7);
+    if (balances->m_size != 0) {
+      memcpy(pbVar1,balances->m_data,(ulonglong)balances->m_size << 7);
     }
   }
   (this->m_playerBalances).m_data = (bdMarketplacePlayerCurrency *)pbVar1;
-  (this->m_playerInventoryItems).m_capacity = param_3->m_capacity;
-  (this->m_playerInventoryItems).m_size = param_3->m_size;
+  (this->m_playerInventoryItems).m_capacity = inventory->m_capacity;
+  (this->m_playerInventoryItems).m_size = inventory->m_size;
   pbVar1 = _Dst;
-  if (param_3->m_capacity != 0) {
-    pbVar1 = bdMemory::allocate((ulonglong)param_3->m_capacity * 0xe8);
-    if (param_3->m_size != 0) {
-      memcpy(pbVar1,param_3->m_data,(ulonglong)param_3->m_size * 0xe8);
+  if (inventory->m_capacity != 0) {
+    pbVar1 = bdMemory::allocate((ulonglong)inventory->m_capacity * 0xe8);
+    if (inventory->m_size != 0) {
+      memcpy(pbVar1,inventory->m_data,(ulonglong)inventory->m_size * 0xe8);
     }
   }
   (this->m_playerInventoryItems).m_data = (bdMarketplaceInventoryV3 *)pbVar1;
   this_00 = &this->m_playerEntitlements;
   bdMarketplaceEntitlement::bdMarketplaceEntitlement(this_00);
-  (this->m_coupons).m_capacity = param_5->m_capacity;
-  (this->m_coupons).m_size = param_5->m_size;
-  if (param_5->m_capacity != 0) {
-    _Dst = bdMemory::allocate((ulonglong)param_5->m_capacity * 0x150);
-    if (param_5->m_size != 0) {
-      memcpy(_Dst,param_5->m_data,(ulonglong)param_5->m_size * 0x150);
+  (this->m_coupons).m_capacity = coupons->m_capacity;
+  (this->m_coupons).m_size = coupons->m_size;
+  if (coupons->m_capacity != 0) {
+    _Dst = bdMemory::allocate((ulonglong)coupons->m_capacity * 0x150);
+    if (coupons->m_size != 0) {
+      memcpy(_Dst,coupons->m_data,(ulonglong)coupons->m_size * 0x150);
     }
   }
   (this->m_coupons).m_data = _Dst;
-  this->m_numPlayerBalances = param_2->m_size;
-  this->m_numPlayerInventoryItems = param_3->m_size;
-  this->m_numCoupons = param_5->m_size;
+  this->m_numPlayerBalances = balances->m_size;
+  this->m_numPlayerInventoryItems = inventory->m_size;
+  this->m_numCoupons = coupons->m_size;
   bdReferencable::operator=
             ((bdReferencable *)
              ((this_00->m_playerId).m_accountType +
              (longlong)*(int *)(*(longlong *)&(this->m_playerEntitlements).field_0x8 + 4) + -0x38),
              (bdReferencable *)
-             ((param_4->m_playerId).m_accountType +
-             (longlong)*(int *)(*(longlong *)&param_4->field_0x8 + 4) + -0x38));
+             ((entitlements->m_playerId).m_accountType +
+             (longlong)*(int *)(*(longlong *)&entitlements->field_0x8 + 4) + -0x38));
   bdReferencable::operator=
             ((bdReferencable *)
              ((this_00->m_playerId).m_accountType +
              (longlong)*(int *)(*(longlong *)&(this->m_playerEntitlements).field_0x18 + 4) + -0x28),
              (bdReferencable *)
-             ((param_4->m_playerId).m_accountType +
-             (longlong)*(int *)(*(longlong *)&param_4->field_0x18 + 4) + -0x28));
-  bdUserAccountID::operator=(&(this->m_playerEntitlements).m_playerId,&param_4->m_playerId);
-  (this->m_playerEntitlements).m_numPlayerEntitlements = param_4->m_numPlayerEntitlements;
+             ((entitlements->m_playerId).m_accountType +
+             (longlong)*(int *)(*(longlong *)&entitlements->field_0x18 + 4) + -0x28));
+  bdUserAccountID::operator=(&(this->m_playerEntitlements).m_playerId,&entitlements->m_playerId);
+  (this->m_playerEntitlements).m_numPlayerEntitlements = entitlements->m_numPlayerEntitlements;
   puVar2 = (this->m_playerEntitlements).m_playerEntitlements;
-  lVar5 = (longlong)param_4 - (longlong)this_00;
+  lVar5 = (longlong)entitlements - (longlong)this_00;
   lVar3 = 500;
   lVar4 = 500;
   do {
@@ -191,20 +191,20 @@ bdMarketplacePlayerAssetsV3::bdMarketplacePlayerAssetsV3
     puVar2 = puVar2 + 2;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
-  bdMemory::deallocate(param_2->m_data);
-  param_2->m_data = (bdMarketplacePlayerCurrency *)0x0;
-  param_2->m_capacity = 0;
-  param_2->m_size = 0;
-  bdMemory::deallocate(param_3->m_data);
-  param_3->m_data = (bdMarketplaceInventoryV3 *)0x0;
-  param_3->m_capacity = 0;
-  param_3->m_size = 0;
-  bdMemory::deallocate(param_5->m_data);
-  param_5->m_data = (bdMarketplaceCouponInventoryV4 *)0x0;
-  param_5->m_capacity = 0;
-  param_5->m_size = 0;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&playerId->field_0x38);
+  bdMemory::deallocate(balances->m_data);
+  balances->m_data = (bdMarketplacePlayerCurrency *)0x0;
+  balances->m_capacity = 0;
+  balances->m_size = 0;
+  bdMemory::deallocate(inventory->m_data);
+  inventory->m_data = (bdMarketplaceInventoryV3 *)0x0;
+  inventory->m_capacity = 0;
+  inventory->m_size = 0;
+  bdMemory::deallocate(coupons->m_data);
+  coupons->m_data = (bdMarketplaceCouponInventoryV4 *)0x0;
+  coupons->m_capacity = 0;
+  coupons->m_size = 0;
   return this;
 }
 
@@ -212,7 +212,7 @@ bdMarketplacePlayerAssetsV3::bdMarketplacePlayerAssetsV3
 // 1436F4210  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplaceplayerassetsv3.cpp:39)
 
 bool __thiscall
-bdMarketplacePlayerAssetsV3::serialize(bdMarketplacePlayerAssetsV3 *this,bdByteBuffer *param_1)
+bdMarketplacePlayerAssetsV3::serialize(bdMarketplacePlayerAssetsV3 *this,bdByteBuffer *buffer)
 
 {
   undefined8 *puVar1;
@@ -222,16 +222,16 @@ bdMarketplacePlayerAssetsV3::serialize(bdMarketplacePlayerAssetsV3 *this,bdByteB
   uint uVar5;
   bdByteBuffer *local_res8;
   
-  if (param_1 != (bdByteBuffer *)0x0) {
+  if (buffer != (bdByteBuffer *)0x0) {
     LOCK();
-    *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+    *(int *)&buffer->_padding_ = (int)buffer->_padding_ + 1;
     UNLOCK();
   }
-  local_res8 = param_1;
+  local_res8 = buffer;
   bVar2 = ContextSerialization::writeUserID
                     ((bdByteBuffer *)&local_res8,(bdUserAccountID *)&this->field_0x10);
   if (bVar2) {
-    bVar2 = bdByteBuffer::writeUInt32(param_1,*(uint *)&(this->m_playerId).field_0x38);
+    bVar2 = bdByteBuffer::writeUInt32(buffer,*(uint *)&(this->m_playerId).field_0x38);
     if (!bVar2) goto LAB_1436f4261;
     bVar2 = true;
   }
@@ -250,7 +250,7 @@ LAB_1436f4261:
                        "bdFastArray<T>::operator[], rangecheck failed");
         puVar1 = (undefined8 *)
                  ((ulonglong)uVar5 * 0x80 + 0x10 + *(longlong *)&(this->m_playerId).field_0x40);
-        cVar3 = (**(code **)*puVar1)(puVar1,param_1);
+        cVar3 = (**(code **)*puVar1)(puVar1,buffer);
         if (cVar3 == '\0') goto LAB_1436f42c6;
         bVar2 = true;
       }
@@ -262,7 +262,7 @@ LAB_1436f42c6:
     } while (uVar5 < *(uint *)&(this->m_playerId).field_0x38);
   }
   if (bVar2) {
-    bVar2 = bdByteBuffer::writeUInt32(param_1,*(uint *)&(this->m_playerBalances).m_data);
+    bVar2 = bdByteBuffer::writeUInt32(buffer,*(uint *)&(this->m_playerBalances).m_data);
     if (!bVar2) goto LAB_1436f42e6;
     bVar2 = true;
   }
@@ -281,7 +281,7 @@ LAB_1436f42e6:
         puVar1 = (undefined8 *)
                  ((ulonglong)uVar5 * 0xe8 + 0x10 + *(longlong *)&(this->m_playerBalances).m_capacity
                  );
-        cVar3 = (**(code **)*puVar1)(puVar1,param_1);
+        cVar3 = (**(code **)*puVar1)(puVar1,buffer);
         if (cVar3 == '\0') goto LAB_1436f4348;
         bVar2 = true;
       }
@@ -294,10 +294,9 @@ LAB_1436f4348:
   }
   if (bVar2) {
     cVar3 = (*(code *)**(undefined8 **)&this->m_playerEntitlements)
-                      (&this->m_playerEntitlements,param_1);
+                      (&this->m_playerEntitlements,buffer);
     if (cVar3 != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32(param_1,*(uint *)&(this->m_playerEntitlements).field_0x1fb0)
-      ;
+      bVar2 = bdByteBuffer::writeUInt32(buffer,*(uint *)&(this->m_playerEntitlements).field_0x1fb0);
       if (bVar2) {
         bVar2 = true;
         goto LAB_1436f4380;
@@ -320,7 +319,7 @@ LAB_1436f43e4:
         puVar1 = (undefined8 *)
                  ((ulonglong)uVar4 * 0x150 + 0x10 +
                  *(longlong *)&(this->m_playerEntitlements).field_0x1fb8);
-        cVar3 = (**(code **)*puVar1)(puVar1,param_1);
+        cVar3 = (**(code **)*puVar1)(puVar1,buffer);
         if (cVar3 == '\0') goto LAB_1436f43e4;
         bVar2 = true;
       }
@@ -369,7 +368,7 @@ bdFastArray<bdMarketplacePlayerCurrency>::~bdFastArray<bdMarketplacePlayerCurren
 
 bool __thiscall
 bdMarketplacePlayerAssetsV3::deserialize
-          (bdMarketplacePlayerAssetsV3 *this,bdReference<bdByteBuffer> param_1)
+          (bdMarketplacePlayerAssetsV3 *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -428,17 +427,17 @@ bdMarketplacePlayerAssetsV3::deserialize
   local_3f8[1] = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_478;
   uVar16 = 0;
-  local_410 = (param_1.m_ptr)->_padding_;
+  local_410 = (buffer.m_ptr)->_padding_;
   if (local_410 != 0) {
     LOCK();
     *(int *)(local_410 + 8) = *(int *)(local_410 + 8) + 1;
     UNLOCK();
   }
-  local_3e8 = param_1.m_ptr;
+  local_3e8 = buffer.m_ptr;
   bVar7 = ContextSerialization::readUserID((bdByteBuffer *)&local_410,&this->m_playerId);
   if ((bVar7) &&
      (bVar7 = bdByteBuffer::readUInt32
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_numPlayerBalances),
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_numPlayerBalances),
      bVar7)) {
     bVar7 = true;
   }
@@ -451,18 +450,18 @@ bdMarketplacePlayerAssetsV3::deserialize
                  ,"bdMarketplacePlayerAssetsV3::deserialize",0x51,
                  "numPlayerBalances %u exceeded maximum size %u");
     (**(code **)(*(longlong *)this + 0x10))(this);
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((buffer.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
         if (puVar4 != (undefined8 *)0x0) {
           (**(code **)*puVar4)(puVar4,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (buffer.m_ptr)->_padding_ = 0;
       }
     }
     return false;
@@ -480,7 +479,7 @@ bdMarketplacePlayerAssetsV3::deserialize
                 ((bdMarketplacePlayerCurrency *)local_308);
       if (bVar7) {
         pbVar9 = bdUserAccountID::bdUserAccountID(&local_3e0,&this->m_playerId);
-        local_408 = (param_1.m_ptr)->_padding_;
+        local_408 = (buffer.m_ptr)->_padding_;
         if (local_408 != 0) {
           LOCK();
           *(int *)(local_408 + 8) = *(int *)(local_408 + 8) + 1;
@@ -553,8 +552,8 @@ LAB_1436f3559:
   }
   if ((bVar7) &&
      (bVar7 = bdByteBuffer::readUInt32
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_numPlayerInventoryItems
-                        ), bVar7)) {
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_numPlayerInventoryItems)
+     , bVar7)) {
     bVar7 = true;
   }
   else {
@@ -566,18 +565,18 @@ LAB_1436f3559:
                  ,"bdMarketplacePlayerAssetsV3::deserialize",0x67,
                  "numPlayerInventoryItems %u exceeded maximum size %u");
     (**(code **)(*(longlong *)this + 0x10))(this);
-    if ((param_1.m_ptr)->_padding_ == 0) {
+    if ((buffer.m_ptr)->_padding_ == 0) {
       return false;
     }
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar3 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar3 != 1) {
       return false;
     }
-    puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+    puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
     if (puVar4 != (undefined8 *)0x0) {
       (**(code **)*puVar4)(puVar4,1);
     }
@@ -607,7 +606,7 @@ LAB_1436f3559:
            &bdMarketplaceInventoryV3::_vftable__for__bdReferencable__;
       if (bVar7) {
         pbVar9 = bdUserAccountID::bdUserAccountID(&local_398,&this->m_playerId);
-        local_400 = (param_1.m_ptr)->_padding_;
+        local_400 = (buffer.m_ptr)->_padding_;
         if (local_400 != 0) {
           LOCK();
           *(int *)(local_400 + 8) = *(int *)(local_400 + 8) + 1;
@@ -726,7 +725,7 @@ LAB_1436f3813:
   if (bVar7) {
     pcVar5 = *(code **)(*(longlong *)&this->m_playerEntitlements + 0x10);
     pbVar9 = bdUserAccountID::bdUserAccountID(&local_350,&this->m_playerId);
-    local_3f8[0] = (param_1.m_ptr)->_padding_;
+    local_3f8[0] = (buffer.m_ptr)->_padding_;
     if (local_3f8[0] != 0) {
       LOCK();
       *(int *)(local_3f8[0] + 8) = *(int *)(local_3f8[0] + 8) + 1;
@@ -735,7 +734,7 @@ LAB_1436f3813:
     cVar8 = (*pcVar5)(&this->m_playerEntitlements,local_3f8,pbVar9);
     if ((cVar8 == '\0') ||
        (bVar7 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_numCoupons), !bVar7))
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_numCoupons), !bVar7))
     goto LAB_1436f3a2d;
     bVar7 = true;
   }
@@ -764,7 +763,7 @@ LAB_1436f3b66:
           bVar7 = false;
         }
         else {
-          local_418 = (param_1.m_ptr)->_padding_;
+          local_418 = (buffer.m_ptr)->_padding_;
           if (local_418 != 0) {
             LOCK();
             *(int *)(local_418 + 8) = *(int *)(local_418 + 8) + 1;
@@ -858,20 +857,20 @@ LAB_1436f3b66:
         uVar17 = uVar17 + 1;
       } while (uVar17 < this->m_numCoupons);
     }
-    if ((param_1.m_ptr)->_padding_ == 0) {
+    if ((buffer.m_ptr)->_padding_ == 0) {
       return bVar7;
     }
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar3 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
       return bVar7;
     }
     return bVar7;
@@ -881,25 +880,25 @@ LAB_1436f3b66:
                ,"bdMarketplacePlayerAssetsV3::deserialize",0x80,
                "numCoupons %u exceeded maximum size %u");
   (**(code **)(*(longlong *)this + 0x10))(this);
-  if ((param_1.m_ptr)->_padding_ == 0) {
+  if ((buffer.m_ptr)->_padding_ == 0) {
     return false;
   }
   LOCK();
-  piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+  piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
   iVar3 = *piVar1;
   *piVar1 = *piVar1 + -1;
   UNLOCK();
   if (iVar3 != 1) {
     return false;
   }
-  puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+  puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
   if (puVar4 != (undefined8 *)0x0) {
     (**(code **)*puVar4)(puVar4,1);
-    (param_1.m_ptr)->_padding_ = 0;
+    (buffer.m_ptr)->_padding_ = 0;
     return false;
   }
 LAB_1436f36f3:
-  (param_1.m_ptr)->_padding_ = 0;
+  (buffer.m_ptr)->_padding_ = 0;
   return false;
 }
 
@@ -908,7 +907,7 @@ LAB_1436f36f3:
 
 void __thiscall
 bdFastArray<bdMarketplaceInventoryV3>::increaseCapacity
-          (bdFastArray<bdMarketplaceInventoryV3> *this,uint param_1)
+          (bdFastArray<bdMarketplaceInventoryV3> *this,uint increase)
 
 {
   uint uVar1;
@@ -917,8 +916,8 @@ bdFastArray<bdMarketplaceInventoryV3>::increaseCapacity
   
   uVar1 = this->m_capacity;
   uVar2 = uVar1;
-  if (uVar1 < param_1) {
-    uVar2 = param_1;
+  if (uVar1 < increase) {
+    uVar2 = increase;
   }
   _Dst = (bdMarketplaceInventoryV3 *)0x0;
   uVar2 = uVar2 + uVar1;
@@ -939,7 +938,7 @@ bdFastArray<bdMarketplaceInventoryV3>::increaseCapacity
 
 void __thiscall
 bdFastArray<bdMarketplacePlayerCurrency>::increaseCapacity
-          (bdFastArray<bdMarketplacePlayerCurrency> *this,uint param_1)
+          (bdFastArray<bdMarketplacePlayerCurrency> *this,uint increase)
 
 {
   uint uVar1;
@@ -948,8 +947,8 @@ bdFastArray<bdMarketplacePlayerCurrency>::increaseCapacity
   
   uVar1 = this->m_capacity;
   uVar2 = uVar1;
-  if (uVar1 < param_1) {
-    uVar2 = param_1;
+  if (uVar1 < increase) {
+    uVar2 = increase;
   }
   _Dst = (bdMarketplacePlayerCurrency *)0x0;
   uVar2 = uVar2 + uVar1;

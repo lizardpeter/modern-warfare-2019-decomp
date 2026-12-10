@@ -69,26 +69,26 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_Latency__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_Latency(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_Latency(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (clientUIActives[(int)param_1].connectionState == CA_ACTIVE) {
-      if ((uint)cg_t::ms_allocatedCount <= param_1) {
+    if (clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) {
+      if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                            ASSERT_TYPE_ASSERT,
@@ -96,7 +96,7 @@ int __cdecl s_LUI_DataBinding_Get_Latency(LocalClientNum_t param_1)
                            "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                           );
       }
-      if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+      if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                            ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -111,9 +111,9 @@ int __cdecl s_LUI_DataBinding_Get_Latency(LocalClientNum_t param_1)
                            "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                           );
       }
-      if (cg_t::ms_cgArray[(int)param_1] != (cg_t *)0xfffffffffffffff8) {
-        return (int)((float)(cg_t::ms_cgArray[(int)param_1]->predictedPlayerState).netPerf.pingMs *
-                    3.9215686);
+      if (cg_t::ms_cgArray[(int)localClientNum] != (cg_t *)0xfffffffffffffff8) {
+        return (int)((float)(cg_t::ms_cgArray[(int)localClientNum]->predictedPlayerState).netPerf.
+                            pingMs * 3.9215686);
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding_telemetry.cpp",
@@ -267,7 +267,7 @@ bool __cdecl s_LUI_DataBinding_Get_voice_mute(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_Telemetry_FrameUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_Telemetry_FrameUpdate(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -295,7 +295,7 @@ void __cdecl LUI_DataBinding_Telemetry_FrameUpdate(LocalClientNum_t param_1)
   Dvar_CheckFrontendServerThread(DVARINT_lui_refreshRate_Telemetry_Latency);
   if ((longlong)(pdVar1->current).integer + bindingTelemetry.lastTimeLatency <= uVar2) {
     bindingTelemetry.lastTimeLatency = uVar2;
-    LUIBinding::PushInt(&s_LUI_DataBinding_Latency,param_1);
+    LUIBinding::PushInt(&s_LUI_DataBinding_Latency,localClientNum);
   }
   pdVar1 = DVARINT_lui_refreshRate_Telemetry_GPUTime;
   if (DVARINT_lui_refreshRate_Telemetry_GPUTime == (dvar_t *)0x0) {

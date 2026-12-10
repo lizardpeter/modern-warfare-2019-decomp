@@ -6,7 +6,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineInGameLoadoutSelectEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineInGameLoadoutSelectEnter(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -15,7 +15,7 @@ void __cdecl ATClient_StateMachineInGameLoadoutSelectEnter(LocalClientNum_t para
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
-  iVar1 = LUI_IsMenuOpenAndVisible(param_1,"LoadoutSelect");
+  iVar1 = LUI_IsMenuOpenAndVisible(localClientNum,"LoadoutSelect");
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineingameloadoutselect.cpp"
@@ -34,7 +34,7 @@ void __cdecl ATClient_StateMachineInGameLoadoutSelectEnter(LocalClientNum_t para
   local_48._32_4_ = 0;
   local_48._0_4_ = 0.0;
   local_48._4_4_ = 0.0;
-  CL_Input_AddAutomatedSequence(param_1,(AutomatedInput_Record *)local_48,1);
+  CL_Input_AddAutomatedSequence(localClientNum,(AutomatedInput_Record *)local_48,1);
   return;
 }
 
@@ -44,10 +44,11 @@ void __cdecl ATClient_StateMachineInGameLoadoutSelectEnter(LocalClientNum_t para
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-ATClient_StateMachineInGameLoadoutSelectTransition(LocalClientNum_t param_1,uint *param_2)
+ATClient_StateMachineInGameLoadoutSelectTransition
+          (LocalClientNum_t localClientNum,uint *outNewState)
 
 {
-  *param_2 = 0;
+  *outNewState = 0;
   return true;
 }
 

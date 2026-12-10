@@ -43,17 +43,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-SuitDef * __cdecl Suit_Register(char *param_1)
+SuitDef * __cdecl Suit_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit_load_obj.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SUIT,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SUIT,name,1);
   return (SuitDef *)XVar1.physicsLibrary;
 }
 
@@ -80,7 +80,7 @@ SuitDef * __cdecl Suit_Register(char *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl Suit_Validate_ViewHeights(char *param_1,SuitDef *param_2)
+int __cdecl Suit_Validate_ViewHeights(char *name,SuitDef *suitDef)
 
 {
   char cVar1;
@@ -130,18 +130,18 @@ int __cdecl Suit_Validate_ViewHeights(char *param_1,SuitDef *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_128;
-  local_b8 = BG_Suit_GetProneViewHeight(param_2);
-  local_e8[0] = param_2->viewheight_stand;
-  local_d0 = param_2->viewheight_crouch;
-  lVar11 = (longlong)&s_void - (longlong)param_1;
-  local_a0 = param_2->viewheight_dead;
-  local_70 = param_2->viewheight_slide;
-  local_58 = param_2->viewheight_sprint;
+  local_b8 = BG_Suit_GetProneViewHeight(suitDef);
+  local_e8[0] = suitDef->viewheight_stand;
+  local_d0 = suitDef->viewheight_crouch;
+  lVar11 = (longlong)&s_void - (longlong)name;
+  local_a0 = suitDef->viewheight_dead;
+  local_70 = suitDef->viewheight_slide;
+  local_58 = suitDef->viewheight_sprint;
   local_e0 = "stand";
   local_c8 = "crouch";
   local_b0 = "prone";
   local_98 = "dead";
-  local_88 = param_2->viewheight_laststand;
+  local_88 = suitDef->viewheight_laststand;
   local_80 = "laststand";
   local_68 = "slide";
   local_50 = "sprint";
@@ -160,10 +160,10 @@ int __cdecl Suit_Validate_ViewHeights(char *param_1,SuitDef *param_2)
   local_60 = 0x20;
   local_48 = 0x32;
   do {
-    cVar1 = *param_1;
-    cVar2 = param_1[lVar11];
+    cVar1 = *name;
+    cVar2 = name[lVar11];
     if (cVar1 != cVar2) break;
-    param_1 = param_1 + 1;
+    name = name + 1;
   } while (cVar2 != '\0');
   uVar9 = 0;
   if (cVar1 == cVar2) {
@@ -197,13 +197,13 @@ int __cdecl Suit_Validate_ViewHeights(char *param_1,SuitDef *param_2)
       if (local_a0 < local_d0) {
         if (local_70 < local_d0) {
           if (local_58 < local_e8[0]) {
-            iVar3 = param_2->bounds_height_stand;
+            iVar3 = suitDef->bounds_height_stand;
             if (local_e8[0] < iVar3) {
-              iVar4 = param_2->bounds_height_crouch;
+              iVar4 = suitDef->bounds_height_crouch;
               if (local_d0 < iVar4) {
-                iVar5 = param_2->bounds_height_prone;
+                iVar5 = suitDef->bounds_height_prone;
                 if (local_b8 < iVar5) {
-                  iVar6 = param_2->bounds_radius;
+                  iVar6 = suitDef->bounds_radius;
                   fVar12 = (float)iVar6;
                   if (fVar12 <= (float)iVar3 * 0.5) {
                     if (fVar12 <= (float)iVar4 * 0.5) {

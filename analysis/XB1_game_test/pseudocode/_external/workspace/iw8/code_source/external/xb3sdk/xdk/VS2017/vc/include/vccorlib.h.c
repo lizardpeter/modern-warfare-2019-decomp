@@ -19,25 +19,26 @@ void __thiscall Microsoft::WRL::ComPtr<IUnknown>::~ComPtr<IUnknown>(ComPtr<IUnkn
 // 140E7B0B0  __abi_winrt_cast_use_helper  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:589)
 
 Object * __cdecl
-__abi_winrt_cast_use_helper(bool param_1,void *param_2,_GUID *param_3,__abi_IUnknown *param_4)
+__abi_winrt_cast_use_helper
+          (bool __isDynamicArg,void *__fromArg,_GUID *__guidArg,__abi_IUnknown *__useresultArg)
 
 {
-  int iVar1;
-  Object *pOVar2;
+  int __hrArg;
+  Object *pOVar1;
   Object *local_res20;
   
-  if (param_4 != (__abi_IUnknown *)0x0) {
-    return (Object *)param_4;
+  if (__useresultArg != (__abi_IUnknown *)0x0) {
+    return (Object *)__useresultArg;
   }
   local_res20 = (Object *)0x0;
-  pOVar2 = (Object *)0x0;
-  if ((param_2 != (void *)0x0) &&
-     (((iVar1 = (*(code *)**(undefined8 **)param_2)(param_2,param_3,&local_res20), !param_1 ||
-       (iVar1 == 0)) && (pOVar2 = local_res20, iVar1 < 0)))) {
+  pOVar1 = (Object *)0x0;
+  if ((__fromArg != (void *)0x0) &&
+     (((__hrArg = (*(code *)**(undefined8 **)__fromArg)(__fromArg,__guidArg,&local_res20),
+       !__isDynamicArg || (__hrArg == 0)) && (pOVar1 = local_res20, __hrArg < 0)))) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
-  return pOVar2;
+  return pOVar1;
 }
 
 

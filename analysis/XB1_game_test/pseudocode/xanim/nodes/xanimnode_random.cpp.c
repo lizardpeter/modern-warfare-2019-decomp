@@ -49,39 +49,41 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-void __cdecl XAnimRandom_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimRandom_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  XAnimTypeFields *pXVar1;
-  XAnimParameterBinding *pXVar2;
+  XAnimTypeFields *typeFields;
+  XAnimParameterBinding *pXVar1;
   
-  pXVar1 = XAnimGetTypeFieldsForNodeType(param_2->entries[param_3].nodeType);
-  if (pXVar1 == (XAnimTypeFields *)0x0) {
+  typeFields = XAnimGetTypeFieldsForNodeType(anims->entries[animIndex].nodeType);
+  if (typeFields == (XAnimTypeFields *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
                        0x26,ASSERT_TYPE_ASSERT,"(typeFields)","%s");
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.blendtime,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(undefined4 *)param_1 = 0x3e4ccccd;
+  pXVar1 = XAnimFindConstantBindParameterByFieldName(anims,animIndex,scr_const.blendtime,typeFields)
+  ;
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(undefined4 *)nodeData = 0x3e4ccccd;
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.restart,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(undefined1 *)((longlong)param_1 + 4) = 1;
+  pXVar1 = XAnimFindConstantBindParameterByFieldName(anims,animIndex,scr_const.restart,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(undefined1 *)((longlong)nodeData + 4) = 1;
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.blendcurve,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(scr_string_t *)((longlong)param_1 + 8) = scr_const.xanimcurve_linear;
+  pXVar1 = XAnimFindConstantBindParameterByFieldName
+                     (anims,animIndex,scr_const.blendcurve,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(scr_string_t *)((longlong)nodeData + 8) = scr_const.xanimcurve_linear;
   }
-  *(undefined4 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined1 *)((longlong)param_1 + 0x14) = 0;
+  *(undefined4 *)((longlong)nodeData + 0x10) = 0;
+  *(undefined1 *)((longlong)nodeData + 0x14) = 0;
   return;
 }
 
 
 // 1418F81A0  XAnimRandom_Destroy  (xanim/nodes/xanimnode_random.cpp:57)
 
-void __cdecl XAnimRandom_Destroy(void *param_1)
+void __cdecl XAnimRandom_Destroy(void *nodeData)
 
 {
   return;
@@ -107,54 +109,54 @@ void __cdecl XAnimRandom_Destroy(void *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimRandom_Update(void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,
-                  bool param_6,XModelNameMap *param_7)
+XAnimRandom_Update(void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+                  bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
-  XAnimCurveID XVar1;
-  uint uVar2;
-  int iVar3;
-  uint uVar4;
-  XAnim_s *pXVar5;
+  XAnimCurveID curveID;
+  uint graftAnimIndex;
+  int max;
+  uint uVar1;
+  XAnim_s *anims;
   uint local_res8 [2];
   
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
                        0x3e,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
                        0x3f,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
                        0x40,ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  XVar1 = XAnimCurve_GetID(*(scr_string_t *)((longlong)param_1 + 8));
-  if ((param_3->state).goalWeight == 0.0) {
-    *(undefined1 *)((longlong)param_1 + 0x14) = 0;
-    XAnimClearTreeGoalWeightsNode(param_2->tree,param_4,(param_3->state).goalTime,0,XVar1);
+  curveID = XAnimCurve_GetID(*(scr_string_t *)((longlong)nodeData + 8));
+  if ((animInfo->state).goalWeight == 0.0) {
+    *(undefined1 *)((longlong)nodeData + 0x14) = 0;
+    XAnimClearTreeGoalWeightsNode(obj->tree,animInfoIndex,(animInfo->state).goalTime,0,curveID);
   }
-  else if ((*(char *)((longlong)param_1 + 0x14) == '\0') ||
-          (*(int *)((longlong)param_1 + 0x10) != *(int *)((longlong)param_1 + 0xc))) {
-    pXVar5 = XAnimGetSubTreeAnims(param_2->tree,param_3->subTreeID);
-    uVar2 = XAnimGetGraftAnimIndex(param_4);
-    *(int *)((longlong)param_1 + 0x10) = *(int *)((longlong)param_1 + 0xc);
-    local_res8[0] = (uint)param_2->entnum + *(int *)((longlong)param_1 + 0xc) + -1 + uVar2;
+  else if ((*(char *)((longlong)nodeData + 0x14) == '\0') ||
+          (*(int *)((longlong)nodeData + 0x10) != *(int *)((longlong)nodeData + 0xc))) {
+    anims = XAnimGetSubTreeAnims(obj->tree,animInfo->subTreeID);
+    graftAnimIndex = XAnimGetGraftAnimIndex(animInfoIndex);
+    *(int *)((longlong)nodeData + 0x10) = *(int *)((longlong)nodeData + 0xc);
+    local_res8[0] = (uint)obj->entnum + *(int *)((longlong)nodeData + 0xc) + -1 + graftAnimIndex;
     BG_srand(local_res8);
-    iVar3 = XAnimGetNumChildren(pXVar5,(uint)param_3->animIndex);
-    uVar4 = BG_irand(0,iVar3,local_res8);
-    uVar4 = XAnimGetChildAt(pXVar5,(uint)param_3->animIndex,uVar4);
+    max = XAnimGetNumChildren(anims,(uint)animInfo->animIndex);
+    uVar1 = BG_irand(0,max,local_res8);
+    uVar1 = XAnimGetChildAt(anims,(uint)animInfo->animIndex,uVar1);
     XAnimClearChildGoalWeights
-              (param_2->tree,uVar2,param_3->subTreeID,(uint)param_3->animIndex,*(float *)param_1,
-               XVar1);
-    XAnimSetGoalWeight(param_2,uVar2,param_3->subTreeID,uVar4,1.0,*(float *)param_1,1.0,
-                       param_3->notifyName,(uint)param_3->notifyType,
-                       (uint)*(byte *)((longlong)param_1 + 4),XVar1,param_7);
-    *(undefined1 *)((longlong)param_1 + 0x14) = 1;
+              (obj->tree,graftAnimIndex,animInfo->subTreeID,(uint)animInfo->animIndex,
+               *(float *)nodeData,curveID);
+    XAnimSetGoalWeight(obj,graftAnimIndex,animInfo->subTreeID,uVar1,1.0,*(float *)nodeData,1.0,
+                       animInfo->notifyName,(uint)animInfo->notifyType,
+                       (uint)*(byte *)((longlong)nodeData + 4),curveID,modelNameMap);
+    *(undefined1 *)((longlong)nodeData + 0x14) = 1;
   }
   return;
 }
@@ -162,34 +164,34 @@ XAnimRandom_Update(void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4
 
 // 1418F8450  XAnimRandom_Read  (xanim/nodes/xanimnode_random.cpp:101)
 
-void __cdecl XAnimRandom_Read(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimRandom_Read(void *nodeData,MemoryFile *memFile)
 
 {
   undefined4 local_res8 [2];
   
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 0x14) = (undefined1)local_res8[0];
-  MemFile_ReadData(param_2,4,local_res8);
-  *(undefined4 *)((longlong)param_1 + 0xc) = local_res8[0];
-  MemFile_ReadData(param_2,4,local_res8);
-  *(undefined4 *)((longlong)param_1 + 0x10) = local_res8[0];
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 0x14) = (undefined1)local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  *(undefined4 *)((longlong)nodeData + 0xc) = local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  *(undefined4 *)((longlong)nodeData + 0x10) = local_res8[0];
   return;
 }
 
 
 // 1418F84D0  XAnimRandom_Write  (xanim/nodes/xanimnode_random.cpp:109)
 
-void __cdecl XAnimRandom_Write(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimRandom_Write(void *nodeData,MemoryFile *memFile)
 
 {
   undefined4 local_res8 [2];
   
-  local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)param_1 + 0x14));
-  MemFile_WriteData(param_2,1,local_res8);
-  local_res8[0] = *(undefined4 *)((longlong)param_1 + 0xc);
-  MemFile_WriteData(param_2,4,local_res8);
-  local_res8[0] = *(undefined4 *)((longlong)param_1 + 0x10);
-  MemFile_WriteData(param_2,4,local_res8);
+  local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)nodeData + 0x14));
+  MemFile_WriteData(memFile,1,local_res8);
+  local_res8[0] = *(undefined4 *)((longlong)nodeData + 0xc);
+  MemFile_WriteData(memFile,4,local_res8);
+  local_res8[0] = *(undefined4 *)((longlong)nodeData + 0x10);
+  MemFile_WriteData(memFile,4,local_res8);
   return;
 }
 
@@ -201,43 +203,43 @@ void __cdecl XAnimRandom_Write(void *param_1,MemoryFile *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-bool __cdecl XAnimRandom_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimRandom_PostParse(XAnim_s *anims,uint animIndex)
 
 {
-  XAnimTypeFields *pXVar1;
-  XAnimParameterBinding *pXVar2;
-  char *pcVar3;
-  int iVar4;
+  XAnimTypeFields *typeFields;
+  XAnimParameterBinding *pXVar1;
+  char *fmt;
+  int line;
   
-  pXVar1 = XAnimGetTypeFieldsForNodeType(param_1->entries[param_2].nodeType);
-  if (pXVar1 == (XAnimTypeFields *)0x0) {
+  typeFields = XAnimGetTypeFieldsForNodeType(anims->entries[animIndex].nodeType);
+  if (typeFields == (XAnimTypeFields *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
                        0x77,ASSERT_TYPE_ASSERT,"(typeFields)","%s");
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldNameAllBindings
-                     (param_1,param_2,scr_const.blendtime,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
+  pXVar1 = XAnimFindConstantBindParameterByFieldNameAllBindings
+                     (anims,animIndex,scr_const.blendtime,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
     return true;
   }
-  if (0.0 <= *(float *)&pXVar2->field4_0x8) {
-    if (*(float *)&pXVar2->field4_0x8 <= 50.0) {
+  if (0.0 <= *(float *)&pXVar1->field4_0x8) {
+    if (*(float *)&pXVar1->field4_0x8 <= 50.0) {
       return true;
     }
-    XAnimGetAnimDebugName(param_1,param_2);
-    iVar4 = 0x81;
-    pcVar3 = 
+    XAnimGetAnimDebugName(anims,animIndex);
+    line = 0x81;
+    fmt = 
     "blendtime is in seconds, not milliseconds.  are you sure you want a blendtime of %.4f seconds for %s?"
     ;
   }
   else {
-    XAnimGetAnimDebugName(param_1,param_2);
-    iVar4 = 0x7c;
-    pcVar3 = "invalid blendtime value %.f specified in %s";
+    XAnimGetAnimDebugName(anims,animIndex);
+    line = 0x7c;
+    fmt = "invalid blendtime value %.f specified in %s";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
-                     iVar4,ASSERT_TYPE_ASSERT,"",pcVar3);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",line
+                     ,ASSERT_TYPE_ASSERT,"",fmt);
 }
 
 
@@ -336,47 +338,49 @@ void __cdecl XAnimRandomLoop_Register(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-void __cdecl XAnimRandomLoop_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimRandomLoop_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
   int iVar1;
-  XAnimTypeFields *pXVar2;
-  XAnimParameterBinding *pXVar3;
+  XAnimTypeFields *typeFields;
+  XAnimParameterBinding *pXVar2;
   
-  pXVar2 = XAnimGetTypeFieldsForNodeType(param_2->entries[param_3].nodeType);
-  if (pXVar2 == (XAnimTypeFields *)0x0) {
+  typeFields = XAnimGetTypeFieldsForNodeType(anims->entries[animIndex].nodeType);
+  if (typeFields == (XAnimTypeFields *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
                        0xaa,ASSERT_TYPE_ASSERT,"(typeFields)","%s");
   }
-  pXVar3 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.blendtime,pXVar2);
-  if (pXVar3 == (XAnimParameterBinding *)0x0) {
-    *(undefined4 *)param_1 = 0x3e4ccccd;
+  pXVar2 = XAnimFindConstantBindParameterByFieldName(anims,animIndex,scr_const.blendtime,typeFields)
+  ;
+  if (pXVar2 == (XAnimParameterBinding *)0x0) {
+    *(undefined4 *)nodeData = 0x3e4ccccd;
   }
-  pXVar3 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.restart,pXVar2);
-  if (pXVar3 == (XAnimParameterBinding *)0x0) {
-    *(undefined1 *)((longlong)param_1 + 4) = 1;
+  pXVar2 = XAnimFindConstantBindParameterByFieldName(anims,animIndex,scr_const.restart,typeFields);
+  if (pXVar2 == (XAnimParameterBinding *)0x0) {
+    *(undefined1 *)((longlong)nodeData + 4) = 1;
   }
-  pXVar3 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.norepeat,pXVar2);
-  if (pXVar3 == (XAnimParameterBinding *)0x0) {
-    *(undefined1 *)((longlong)param_1 + 5) = 0;
+  pXVar2 = XAnimFindConstantBindParameterByFieldName(anims,animIndex,scr_const.norepeat,typeFields);
+  if (pXVar2 == (XAnimParameterBinding *)0x0) {
+    *(undefined1 *)((longlong)nodeData + 5) = 0;
   }
-  pXVar3 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.blendcurve,pXVar2);
-  if (pXVar3 == (XAnimParameterBinding *)0x0) {
-    *(scr_string_t *)((longlong)param_1 + 8) = scr_const.xanimcurve_linear;
+  pXVar2 = XAnimFindConstantBindParameterByFieldName
+                     (anims,animIndex,scr_const.blendcurve,typeFields);
+  if (pXVar2 == (XAnimParameterBinding *)0x0) {
+    *(scr_string_t *)((longlong)nodeData + 8) = scr_const.xanimcurve_linear;
   }
-  iVar1 = XAnimGetNumChildren(param_2,param_3);
-  *(int *)((longlong)param_1 + 0x10) = iVar1;
-  *(undefined8 *)((longlong)param_1 + 0x1c) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x14) = 0;
-  *(undefined1 *)((longlong)param_1 + 0x24) = 0;
+  iVar1 = XAnimGetNumChildren(anims,animIndex);
+  *(int *)((longlong)nodeData + 0x10) = iVar1;
+  *(undefined8 *)((longlong)nodeData + 0x1c) = 0;
+  *(undefined8 *)((longlong)nodeData + 0x14) = 0;
+  *(undefined1 *)((longlong)nodeData + 0x24) = 0;
   return;
 }
 
 
 // 1418F8830  XAnimRandomLoop_Destroy  (xanim/nodes/xanimnode_random.cpp:197)
 
-void __cdecl XAnimRandomLoop_Destroy(void *param_1)
+void __cdecl XAnimRandomLoop_Destroy(void *nodeData)
 
 {
   return;
@@ -403,92 +407,92 @@ void __cdecl XAnimRandomLoop_Destroy(void *param_1)
 
 void __cdecl
 XAnimRandomLoop_Update
-          (void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,bool param_6,
-          XModelNameMap *param_7)
+          (void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+          bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
-  uint *puVar1;
-  ushort uVar2;
-  uint uVar3;
-  XAnimCurveID XVar4;
-  uint uVar5;
-  int iVar6;
-  uint uVar7;
-  XAnim_s *pXVar8;
-  bool bVar9;
-  float fVar10;
-  float fVar11;
+  uint *pHoldrand;
+  ushort uVar1;
+  uint uVar2;
+  XAnimCurveID curveID;
+  uint graftIndex;
+  int iVar3;
+  uint uVar4;
+  XAnim_s *anims;
+  bool initialized;
+  float fVar5;
+  float goalWeight;
   
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
                        0xd0,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_2 != (DObj *)0x0) {
-    if (param_3 == (XAnimInfo *)0x0) {
+  if (obj != (DObj *)0x0) {
+    if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
                          0xd2,ASSERT_TYPE_ASSERT,"(animInfo)","%s");
     }
-    XVar4 = XAnimCurve_GetID(*(scr_string_t *)((longlong)param_1 + 8));
-    if ((param_3->state).goalWeight == 0.0) {
-      *(undefined1 *)((longlong)param_1 + 0x24) = 0;
-      XAnimClearTreeGoalWeightsNode(param_2->tree,param_4,(param_3->state).goalTime,0,XVar4);
+    curveID = XAnimCurve_GetID(*(scr_string_t *)((longlong)nodeData + 8));
+    if ((animInfo->state).goalWeight == 0.0) {
+      *(undefined1 *)((longlong)nodeData + 0x24) = 0;
+      XAnimClearTreeGoalWeightsNode(obj->tree,animInfoIndex,(animInfo->state).goalTime,0,curveID);
     }
     else {
-      pXVar8 = XAnimGetSubTreeAnims(param_2->tree,param_3->subTreeID);
-      uVar5 = XAnimGetGraftAnimIndex(param_4);
-      bVar9 = false;
-      uVar7 = pXVar8->entries[param_3->animIndex].field5_0x8.animParent.flags;
-      if ((*(char *)((longlong)param_1 + 0x24) == '\0') ||
-         (*(int *)((longlong)param_1 + 0x18) != *(int *)((longlong)param_1 + 0xc))) {
-        uVar3 = *(uint *)((longlong)param_1 + 0xc);
-        puVar1 = (uint *)((longlong)param_1 + 0x14);
-        *puVar1 = uVar3;
-        *(uint *)((longlong)param_1 + 0x18) = uVar3;
-        *puVar1 = param_2->entnum + uVar3 + -1 + uVar5;
-        BG_srand(puVar1);
-        *(undefined1 *)((longlong)param_1 + 0x24) = 1;
-        *(undefined8 *)((longlong)param_1 + 0x1c) = 0;
-        bVar9 = true;
+      anims = XAnimGetSubTreeAnims(obj->tree,animInfo->subTreeID);
+      graftIndex = XAnimGetGraftAnimIndex(animInfoIndex);
+      initialized = false;
+      uVar4 = anims->entries[animInfo->animIndex].field5_0x8.animParent.flags;
+      if ((*(char *)((longlong)nodeData + 0x24) == '\0') ||
+         (*(int *)((longlong)nodeData + 0x18) != *(int *)((longlong)nodeData + 0xc))) {
+        uVar2 = *(uint *)((longlong)nodeData + 0xc);
+        pHoldrand = (uint *)((longlong)nodeData + 0x14);
+        *pHoldrand = uVar2;
+        *(uint *)((longlong)nodeData + 0x18) = uVar2;
+        *pHoldrand = obj->entnum + uVar2 + -1 + graftIndex;
+        BG_srand(pHoldrand);
+        *(undefined1 *)((longlong)nodeData + 0x24) = 1;
+        *(undefined8 *)((longlong)nodeData + 0x1c) = 0;
+        initialized = true;
       }
-      if ((uVar7 & 3) == 0) {
+      if ((uVar4 & 3) == 0) {
         XAnimRandomLoop_UpdateNotSynced
-                  (param_2,param_3,param_4,pXVar8,param_1,XVar4,uVar5,param_5,bVar9);
+                  (obj,animInfo,animInfoIndex,anims,nodeData,curveID,graftIndex,dtime,initialized);
       }
       else {
-        fVar11 = 1.0;
-        if (((bVar9 != false) || (fVar10 = (param_3->state).currentAnimTime, 1.0 <= fVar10)) ||
-           (fVar10 < *(float *)((longlong)param_1 + 0x20))) {
-          uVar2 = param_3->animIndex;
-          iVar6 = XAnimGetNumChildren(pXVar8,(uint)uVar2);
-          if (*(char *)((longlong)param_1 + 5) != '\0') {
-            iVar6 = iVar6 + -1;
+        goalWeight = 1.0;
+        if (((initialized != false) || (fVar5 = (animInfo->state).currentAnimTime, 1.0 <= fVar5)) ||
+           (fVar5 < *(float *)((longlong)nodeData + 0x20))) {
+          uVar1 = animInfo->animIndex;
+          iVar3 = XAnimGetNumChildren(anims,(uint)uVar1);
+          if (*(char *)((longlong)nodeData + 5) != '\0') {
+            iVar3 = iVar3 + -1;
           }
-          uVar7 = BG_irand(0,iVar6,(uint *)((longlong)param_1 + 0x14));
-          if ((*(char *)((longlong)param_1 + 5) != '\0') &&
-             (*(uint *)((longlong)param_1 + 0x10) <= uVar7)) {
-            uVar7 = uVar7 + 1;
+          uVar4 = BG_irand(0,iVar3,(uint *)((longlong)nodeData + 0x14));
+          if ((*(char *)((longlong)nodeData + 5) != '\0') &&
+             (*(uint *)((longlong)nodeData + 0x10) <= uVar4)) {
+            uVar4 = uVar4 + 1;
           }
-          *(uint *)((longlong)param_1 + 0x10) = uVar7;
-          uVar7 = XAnimGetChildAt(pXVar8,(uint)uVar2,uVar7);
-          iVar6 = XAnimIsLeafNode(pXVar8,uVar7);
-          if (iVar6 == 0) {
-            XAnimGetAnimDebugName(pXVar8,uVar7);
+          *(uint *)((longlong)nodeData + 0x10) = uVar4;
+          uVar4 = XAnimGetChildAt(anims,(uint)uVar1,uVar4);
+          iVar3 = XAnimIsLeafNode(anims,uVar4);
+          if (iVar3 == 0) {
+            XAnimGetAnimDebugName(anims,uVar4);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp"
                                ,0x117,ASSERT_TYPE_ASSERT,"( XAnimIsLeafNode( anims, childIndex ) )",
                                "Child of random node must be a leaf. \'%s\'");
           }
           XAnimClearChildGoalWeights
-                    (param_2->tree,uVar5,param_3->subTreeID,(uint)param_3->animIndex,
-                     *(float *)param_1,XVar4);
-          XAnimSetGoalWeight(param_2,uVar5,param_3->subTreeID,uVar7,fVar11,*(float *)param_1,fVar11,
-                             param_3->notifyName,(uint)param_3->notifyType,
-                             (uint)*(byte *)((longlong)param_1 + 4),XVar4,(XModelNameMap *)0x0);
-          fVar10 = 0.0;
+                    (obj->tree,graftIndex,animInfo->subTreeID,(uint)animInfo->animIndex,
+                     *(float *)nodeData,curveID);
+          XAnimSetGoalWeight(obj,graftIndex,animInfo->subTreeID,uVar4,goalWeight,*(float *)nodeData,
+                             goalWeight,animInfo->notifyName,(uint)animInfo->notifyType,
+                             (uint)*(byte *)((longlong)nodeData + 4),curveID,(XModelNameMap *)0x0);
+          fVar5 = 0.0;
         }
-        *(float *)((longlong)param_1 + 0x20) = fVar10;
+        *(float *)((longlong)nodeData + 0x20) = fVar5;
       }
     }
     return;
@@ -519,69 +523,69 @@ XAnimRandomLoop_Update
 
 void __cdecl
 XAnimRandomLoop_UpdateNotSynced
-          (DObj *param_1,XAnimInfo *param_2,ushort param_3,XAnim_s *param_4,XAnimRandomLoop *param_5
-          ,XAnimCurveID param_6,uint param_7,float param_8,bool param_9)
+          (DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,XAnim_s *anims,XAnimRandomLoop *pNode,
+          XAnimCurveID curveID,uint graftIndex,float dtime,bool initialized)
 
 {
   ushort uVar1;
   uint uVar2;
   uint uVar3;
   int iVar4;
-  float fVar5;
-  float fVar6;
+  float time;
+  float goalWeight;
   
-  iVar4 = param_5->m_remainingTime;
-  if (!param_9) {
-    iVar4 = iVar4 - (int)(param_8 * 1000.0);
-    param_5->m_remainingTime = iVar4;
+  iVar4 = pNode->m_remainingTime;
+  if (!initialized) {
+    iVar4 = iVar4 - (int)(dtime * 1000.0);
+    pNode->m_remainingTime = iVar4;
   }
   if (iVar4 < 1) {
     do {
-      uVar1 = param_2->animIndex;
-      iVar4 = XAnimGetNumChildren(param_4,(uint)uVar1);
-      if (param_5->m_bNoRepeat != false) {
+      uVar1 = animInfo->animIndex;
+      iVar4 = XAnimGetNumChildren(anims,(uint)uVar1);
+      if (pNode->m_bNoRepeat != false) {
         iVar4 = iVar4 + -1;
       }
-      uVar3 = BG_irand(0,iVar4,&param_5->m_nextSeed);
-      if ((param_5->m_bNoRepeat != false) && (param_5->m_previousChildIndex <= uVar3)) {
+      uVar3 = BG_irand(0,iVar4,&pNode->m_nextSeed);
+      if ((pNode->m_bNoRepeat != false) && (pNode->m_previousChildIndex <= uVar3)) {
         uVar3 = uVar3 + 1;
       }
-      param_5->m_previousChildIndex = uVar3;
-      uVar3 = XAnimGetChildAt(param_4,(uint)uVar1,uVar3);
-      iVar4 = XAnimGetLengthMsec(param_4,uVar3);
+      pNode->m_previousChildIndex = uVar3;
+      uVar3 = XAnimGetChildAt(anims,(uint)uVar1,uVar3);
+      iVar4 = XAnimGetLengthMsec(anims,uVar3);
       if (iVar4 < 1) {
-        XAnimGetAnimDebugName(param_4,uVar3);
+        XAnimGetAnimDebugName(anims,uVar3);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp"
                            ,0x13c,ASSERT_TYPE_ASSERT,"( animLength > 0 )",
                            "Animation length is 0, is the animation missing? \'%s\'");
       }
-      uVar2 = param_5->m_remainingTime;
-      param_5->m_remainingTime = uVar2 + iVar4;
-      fVar5 = (float)(int)((uVar2 ^ (int)uVar2 >> 0x1f) - ((int)uVar2 >> 0x1f)) / (float)iVar4;
+      uVar2 = pNode->m_remainingTime;
+      pNode->m_remainingTime = uVar2 + iVar4;
+      time = (float)(int)((uVar2 ^ (int)uVar2 >> 0x1f) - ((int)uVar2 >> 0x1f)) / (float)iVar4;
     } while ((int)(uVar2 + iVar4) < 1);
-    fVar6 = 1.0;
-    if ((fVar5 < 0.0) || (1.0 < fVar5)) {
+    goalWeight = 1.0;
+    if ((time < 0.0) || (1.0 < time)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
                          0x141,ASSERT_TYPE_ASSERT,"( startTime >= 0.f && startTime <= 1.f )",
                          "time %.2f must be between 0 and 1 for looping anims.");
     }
-    iVar4 = XAnimIsLeafNode(param_4,uVar3);
+    iVar4 = XAnimIsLeafNode(anims,uVar3);
     if (iVar4 == 0) {
-      XAnimGetAnimDebugName(param_4,uVar3);
+      XAnimGetAnimDebugName(anims,uVar3);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
                          0x142,ASSERT_TYPE_ASSERT,"( XAnimIsLeafNode( anims, childIndex ) )",
                          "Child of random node must be a leaf. \'%s\'");
     }
     XAnimClearChildGoalWeights
-              (param_1->tree,param_7,param_2->subTreeID,(uint)param_2->animIndex,
-               param_5->m_blendTime,param_6);
-    XAnimSetGoalWeight(param_1,param_7,param_2->subTreeID,uVar3,fVar6,param_5->m_blendTime,fVar6,
-                       param_2->notifyName,(uint)param_2->notifyType,(uint)param_5->m_bRestart,
-                       param_6,(XModelNameMap *)0x0);
-    XAnimSetTime(param_1->tree,param_7,param_2->subTreeID,uVar3,fVar5);
+              (obj->tree,graftIndex,animInfo->subTreeID,(uint)animInfo->animIndex,pNode->m_blendTime
+               ,curveID);
+    XAnimSetGoalWeight(obj,graftIndex,animInfo->subTreeID,uVar3,goalWeight,pNode->m_blendTime,
+                       goalWeight,animInfo->notifyName,(uint)animInfo->notifyType,
+                       (uint)pNode->m_bRestart,curveID,(XModelNameMap *)0x0);
+    XAnimSetTime(obj->tree,graftIndex,animInfo->subTreeID,uVar3,time);
   }
   return;
 }
@@ -589,50 +593,50 @@ XAnimRandomLoop_UpdateNotSynced
 
 // 1418F8C30  XAnimRandomLoop_Read  (xanim/nodes/xanimnode_random.cpp:331)
 
-void __cdecl XAnimRandomLoop_Read(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimRandomLoop_Read(void *nodeData,MemoryFile *memFile)
 
 {
   float fVar1;
   undefined4 local_res8 [2];
   
-  MemFile_ReadData(param_2,4,local_res8);
-  *(undefined4 *)((longlong)param_1 + 0xc) = local_res8[0];
-  MemFile_ReadData(param_2,4,local_res8);
-  *(undefined4 *)((longlong)param_1 + 0x10) = local_res8[0];
-  MemFile_ReadData(param_2,4,local_res8);
-  *(undefined4 *)((longlong)param_1 + 0x14) = local_res8[0];
-  MemFile_ReadData(param_2,4,local_res8);
-  *(undefined4 *)((longlong)param_1 + 0x18) = local_res8[0];
-  MemFile_ReadData(param_2,4,local_res8);
-  *(undefined4 *)((longlong)param_1 + 0x1c) = local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x20) = fVar1;
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 0x24) = (undefined1)local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  *(undefined4 *)((longlong)nodeData + 0xc) = local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  *(undefined4 *)((longlong)nodeData + 0x10) = local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  *(undefined4 *)((longlong)nodeData + 0x14) = local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  *(undefined4 *)((longlong)nodeData + 0x18) = local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  *(undefined4 *)((longlong)nodeData + 0x1c) = local_res8[0];
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x20) = fVar1;
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 0x24) = (undefined1)local_res8[0];
   return;
 }
 
 
 // 1418F8D20  XAnimRandomLoop_Write  (xanim/nodes/xanimnode_random.cpp:343)
 
-void __cdecl XAnimRandomLoop_Write(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimRandomLoop_Write(void *nodeData,MemoryFile *memFile)
 
 {
   undefined4 local_res8 [2];
   
-  local_res8[0] = *(undefined4 *)((longlong)param_1 + 0xc);
-  MemFile_WriteData(param_2,4,local_res8);
-  local_res8[0] = *(undefined4 *)((longlong)param_1 + 0x10);
-  MemFile_WriteData(param_2,4,local_res8);
-  local_res8[0] = *(undefined4 *)((longlong)param_1 + 0x14);
-  MemFile_WriteData(param_2,4,local_res8);
-  local_res8[0] = *(undefined4 *)((longlong)param_1 + 0x18);
-  MemFile_WriteData(param_2,4,local_res8);
-  local_res8[0] = *(undefined4 *)((longlong)param_1 + 0x1c);
-  MemFile_WriteData(param_2,4,local_res8);
-  MemFile_WriteFloat(param_2,*(float *)((longlong)param_1 + 0x20));
-  local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)param_1 + 0x24));
-  MemFile_WriteData(param_2,1,local_res8);
+  local_res8[0] = *(undefined4 *)((longlong)nodeData + 0xc);
+  MemFile_WriteData(memFile,4,local_res8);
+  local_res8[0] = *(undefined4 *)((longlong)nodeData + 0x10);
+  MemFile_WriteData(memFile,4,local_res8);
+  local_res8[0] = *(undefined4 *)((longlong)nodeData + 0x14);
+  MemFile_WriteData(memFile,4,local_res8);
+  local_res8[0] = *(undefined4 *)((longlong)nodeData + 0x18);
+  MemFile_WriteData(memFile,4,local_res8);
+  local_res8[0] = *(undefined4 *)((longlong)nodeData + 0x1c);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)nodeData + 0x20));
+  local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)nodeData + 0x24));
+  MemFile_WriteData(memFile,1,local_res8);
   return;
 }
 
@@ -644,42 +648,42 @@ void __cdecl XAnimRandomLoop_Write(void *param_1,MemoryFile *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-bool __cdecl XAnimRandomLoop_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimRandomLoop_PostParse(XAnim_s *anims,uint animIndex)
 
 {
-  XAnimTypeFields *pXVar1;
-  XAnimParameterBinding *pXVar2;
-  char *pcVar3;
-  int iVar4;
+  XAnimTypeFields *typeFields;
+  XAnimParameterBinding *pXVar1;
+  char *fmt;
+  int line;
   
-  pXVar1 = XAnimGetTypeFieldsForNodeType(param_1->entries[param_2].nodeType);
-  if (pXVar1 == (XAnimTypeFields *)0x0) {
+  typeFields = XAnimGetTypeFieldsForNodeType(anims->entries[animIndex].nodeType);
+  if (typeFields == (XAnimTypeFields *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
                        0x165,ASSERT_TYPE_ASSERT,"(typeFields)","%s");
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldNameAllBindings
-                     (param_1,param_2,scr_const.blendtime,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
+  pXVar1 = XAnimFindConstantBindParameterByFieldNameAllBindings
+                     (anims,animIndex,scr_const.blendtime,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
     return true;
   }
-  if (0.0 <= *(float *)&pXVar2->field4_0x8) {
-    if (*(float *)&pXVar2->field4_0x8 <= 50.0) {
+  if (0.0 <= *(float *)&pXVar1->field4_0x8) {
+    if (*(float *)&pXVar1->field4_0x8 <= 50.0) {
       return true;
     }
-    XAnimGetAnimDebugName(param_1,param_2);
-    iVar4 = 0x16f;
-    pcVar3 = 
+    XAnimGetAnimDebugName(anims,animIndex);
+    line = 0x16f;
+    fmt = 
     "blendtime is in seconds, not milliseconds.  are you sure you want a blendtime of %.4f seconds for %s?"
     ;
   }
   else {
-    XAnimGetAnimDebugName(param_1,param_2);
-    iVar4 = 0x16a;
-    pcVar3 = "invalid blendtime value %.f specified in %s";
+    XAnimGetAnimDebugName(anims,animIndex);
+    line = 0x16a;
+    fmt = "invalid blendtime value %.f specified in %s";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",
-                     iVar4,ASSERT_TYPE_ASSERT,"",pcVar3);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_random.cpp",line
+                     ,ASSERT_TYPE_ASSERT,"",fmt);
 }
 

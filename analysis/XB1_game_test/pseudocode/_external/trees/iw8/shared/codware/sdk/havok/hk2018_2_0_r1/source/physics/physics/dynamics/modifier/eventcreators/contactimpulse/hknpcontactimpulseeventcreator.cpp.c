@@ -7,8 +7,8 @@
 
 void __thiscall
 hknpContactImpulseEventCreator::postContactSolve
-          (hknpContactImpulseEventCreator *this,hknpSimulationThreadContext *param_1,
-          ContactSolverCallbackInput *param_2,hkVector4f *param_3,float param_4)
+          (hknpContactImpulseEventCreator *this,hknpSimulationThreadContext *tl,
+          ContactSolverCallbackInput *input,hkVector4f *contactImpulses,float frictionFactor)
 
 {
   hkFlags<hknpManifoldSolverInfo::FlagsEnum,unsigned_short> *phVar1;
@@ -31,13 +31,13 @@ hknpContactImpulseEventCreator::postContactSolve
   hkPackedUnitVector<4> local_38;
   
   local_38.m_vec = (ushort  [4])(__security_cookie ^ (ulonglong)auStack_98);
-  EVar3 = hknpContactJacobianUtil::getManifoldType(param_2->m_contactJacobian);
+  EVar3 = hknpContactJacobianUtil::getManifoldType(input->m_contactJacobian);
   if (EVar3 == NORMAL) {
-    phVar2 = param_2->m_collisionCache;
-    iVar4 = hknpContactJacobianUtil::getNumContactPoints(param_2->m_contactJacobian);
+    phVar2 = input->m_collisionCache;
+    iVar4 = hknpContactJacobianUtil::getNumContactPoints(input->m_contactJacobian);
     hknpContactJacobianUtil::getBodyIdA((hknpStreamContactJacobian *)&local_78);
     hknpContactJacobianUtil::getBodyIdB((hknpStreamContactJacobian *)&local_74[0].m_data);
-    local_48 = param_3->m_quad;
+    local_48 = contactImpulses->m_quad;
     auVar8._0_12_ = ZEXT812(0);
     auVar8._12_4_ = 0;
     auVar8 = vcmpps_avx(auVar8,(undefined1  [16])local_48,1);
@@ -65,29 +65,29 @@ hknpContactImpulseEventCreator::postContactSolve
         if ((uVar6 & 2) == 0) {
           return;
         }
-        local_48 = param_3->m_quad;
+        local_48 = contactImpulses->m_quad;
       }
       else if (uVar5 == 2) {
         if ((uVar6 & 4) == 0) {
           return;
         }
-        local_48 = param_3->m_quad;
+        local_48 = contactImpulses->m_quad;
       }
       else {
         if (uVar5 == 1) {
           phVar1 = &(phVar2->m_manifoldSolverInfo).m_flags;
           phVar1->m_storage = phVar1->m_storage & 0xfff9;
         }
-        local_48 = param_3->m_quad;
+        local_48 = contactImpulses->m_quad;
       }
     }
     local_66 = 0x20400;
     local_68 = 0x30;
     local_60 = local_78;
     local_5c = local_74[0];
-    local_58.m128_u64[0] = (ulong64)param_2->m_contactJacobian;
-    local_58.m128_f32[3] = param_4;
-    (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_68);
+    local_58.m128_u64[0] = (ulong64)input->m_contactJacobian;
+    local_58.m128_f32[3] = frictionFactor;
+    (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_68);
   }
   return;
 }
@@ -101,11 +101,11 @@ hknpContactImpulseEventCreator::postContactSolve
 
 void __thiscall
 hknpContactImpulseEventCreator::manifoldDestroyedCallback
-          (hknpContactImpulseEventCreator *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpBodyId *param_3,hknpBodyId *param_4,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_5,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_6,
-          hknpManifoldCollisionCache *param_7)
+          (hknpContactImpulseEventCreator *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpBodyId *bodyIdA,hknpBodyId *bodyIdB,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *__formal,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *__formal_2,
+          hknpManifoldCollisionCache *cache)
 
 {
   undefined1 auStack_68 [32];
@@ -120,16 +120,16 @@ hknpContactImpulseEventCreator::manifoldDestroyedCallback
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  if (((param_7->m_manifoldSolverInfo).m_flags.m_storage & 5) == 5) {
+  if (((cache->m_manifoldSolverInfo).m_flags.m_storage & 5) == 5) {
     local_2c = 0;
-    local_3c = param_4->m_serialAndIndex;
-    local_40 = param_3->m_serialAndIndex;
+    local_3c = bodyIdB->m_serialAndIndex;
+    local_40 = bodyIdA->m_serialAndIndex;
     local_48 = 0x30;
     local_46 = 0x20400;
     local_38 = 0;
     local_30 = 2;
     local_28 = g_vectorfConstants[5];
-    (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_48);
+    (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_48);
   }
   return;
 }

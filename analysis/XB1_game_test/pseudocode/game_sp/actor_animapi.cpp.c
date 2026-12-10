@@ -75,13 +75,13 @@ int __thiscall AIScriptedInterface::IsAnimScriptAlive(AIScriptedInterface *this)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
   if (this->m_pAI->AnimScriptHandle == 0) {
     return 0;
   }
-  psVar2 = ScriptContext_Server();
-  iVar1 = Scr_IsThreadAlive(psVar2,this->m_pAI->AnimScriptHandle);
+  scrContext = ScriptContext_Server();
+  iVar1 = Scr_IsThreadAlive(scrContext,this->m_pAI->AnimScriptHandle);
   return iVar1;
 }
 
@@ -131,10 +131,10 @@ void __thiscall AIScriptedInterface::KillAnimScript(AIScriptedInterface *this)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
-  psVar2 = ScriptContext_Server();
-  iVar1 = Scr_IsSystemActive(psVar2,'\x01');
+  scrContext = ScriptContext_Server();
+  iVar1 = Scr_IsSystemActive(scrContext,'\x01');
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_animapi.cpp",0x33,
@@ -143,7 +143,7 @@ void __thiscall AIScriptedInterface::KillAnimScript(AIScriptedInterface *this)
   this->m_pAI->pAnimScriptFunc = (GScrAnimScriptFunc *)0x0;
   if (this->m_pAI->AnimScriptHandle != 0) {
     GScr_Notify((gentity_s *)this->m_pAI->_padding_,scr_const.killanimscript,0);
-    Scr_FreeThread(psVar2,this->m_pAI->AnimScriptHandle);
+    Scr_FreeThread(scrContext,this->m_pAI->AnimScriptHandle);
     this->m_pAI->AnimScriptHandle = 0;
   }
   return;
@@ -180,16 +180,16 @@ void __thiscall AIScriptedInterface::KillAnimScript(AIScriptedInterface *this)
 
 void __thiscall
 AIScriptedInterface::SetAnimScript
-          (AIScriptedInterface *this,GScrAnimScriptFunc *param_1,uchar param_2,ai_animmode_t param_3
-          )
+          (AIScriptedInterface *this,GScrAnimScriptFunc *pAnimScriptFunc,uchar moveMode,
+          ai_animmode_t animMode)
 
 {
   uint *puVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
   uint uVar4;
-  scrContext_t *psVar5;
-  ai_scripted_t *paVar6;
+  scrContext_t *scrContext;
+  ai_scripted_t *paVar5;
   
   pdVar3 = DVARBOOL_ai_animscript;
   if (this->m_pAI == (ai_scripted_t *)0x0) {
@@ -197,7 +197,7 @@ AIScriptedInterface::SetAnimScript
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_animapi.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (GScrAnimScriptFunc *)0x0) {
+  if (pAnimScriptFunc == (GScrAnimScriptFunc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_animapi.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(pAnimScriptFunc)","%s");
@@ -213,9 +213,9 @@ AIScriptedInterface::SetAnimScript
     KillAnimScript(this);
   }
   else {
-    paVar6 = this->m_pAI;
-    if (paVar6->pAnimScriptFunc == param_1) {
-      if (paVar6->eScriptSetAnimMode == AI_ANIM_UNKNOWN) {
+    paVar5 = this->m_pAI;
+    if (paVar5->pAnimScriptFunc == pAnimScriptFunc) {
+      if (paVar5->eScriptSetAnimMode == AI_ANIM_UNKNOWN) {
         if (DVARBOOL_ai_iw7 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -224,18 +224,18 @@ AIScriptedInterface::SetAnimScript
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_ai_iw7);
         if (((pdVar2->current).enabled == false) || (this->m_pAI->eAnimMode == AI_ANIM_UNKNOWN)) {
-          this->m_pAI->eAnimMode = param_3;
+          this->m_pAI->eAnimMode = animMode;
         }
       }
       else {
-        paVar6->eAnimMode = paVar6->eScriptSetAnimMode;
+        paVar5->eAnimMode = paVar5->eScriptSetAnimMode;
       }
     }
     else {
-      psVar5 = ScriptContext_Server();
-      Scr_DecTime(psVar5);
+      scrContext = ScriptContext_Server();
+      Scr_DecTime(scrContext);
       KillAnimScript(this);
-      Scr_RunCurrentThreads(psVar5);
+      Scr_RunCurrentThreads(scrContext);
       ClearScriptOrient(this);
       (this->m_pAI->grenade).bGrenadeTossValid = false;
       this->m_pAI->safeToChangeScript = true;
@@ -257,7 +257,7 @@ AIScriptedInterface::SetAnimScript
       }
       puVar1 = (uint *)(this->m_pAI->_padding_ + 0x1a0);
       *puVar1 = *puVar1 & 0xfffff7ff;
-      this->m_pAI->pAnimScriptFunc = param_1;
+      this->m_pAI->pAnimScriptFunc = pAnimScriptFunc;
       pdVar3 = DVARBOOL_ai_iw7;
       if (DVARBOOL_ai_iw7 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -267,15 +267,15 @@ AIScriptedInterface::SetAnimScript
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_ai_iw7);
       if ((((pdVar3->current).enabled == false) ||
-          (paVar6 = this->m_pAI, paVar6->eAnimMode == AI_ANIM_UNKNOWN)) ||
-         (param_3 == paVar6->eScriptSetAnimMode)) {
-        this->m_pAI->eAnimMode = param_3;
-        paVar6 = this->m_pAI;
+          (paVar5 = this->m_pAI, paVar5->eAnimMode == AI_ANIM_UNKNOWN)) ||
+         (animMode == paVar5->eScriptSetAnimMode)) {
+        this->m_pAI->eAnimMode = animMode;
+        paVar5 = this->m_pAI;
       }
-      paVar6->moveMode = param_2;
+      paVar5->moveMode = moveMode;
       this->m_pAI->pushable = true;
       (**(code **)(this->_padding_ + 0x1b0))(this);
-      uVar4 = GScr_ExecEntThread((gentity_s *)this->m_pAI->_padding_,param_1->func,0);
+      uVar4 = GScr_ExecEntThread((gentity_s *)this->m_pAI->_padding_,pAnimScriptFunc->func,0);
       this->m_pAI->AnimScriptHandle = uVar4;
       if (this->m_pAI->AnimScriptHandle == 0) {
                     /* WARNING: Subroutine does not return */
@@ -283,7 +283,7 @@ AIScriptedInterface::SetAnimScript
                            ASSERT_TYPE_ASSERT,"(m_pAI->AnimScriptHandle)","%s");
       }
       (**(code **)(this->_padding_ + 0x2a8))(this);
-      Scr_IncTime(psVar5);
+      Scr_IncTime(scrContext);
     }
   }
   return;
@@ -310,10 +310,10 @@ AIScriptedInterface::SetAnimScript
 void __thiscall AIActorInterface::DoXAnimUpdate(AIActorInterface *this)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *ent;
   
-  pgVar1 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
-  G_MainSP_XAnimUpdateEnt(pgVar1);
+  ent = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
+  G_MainSP_XAnimUpdateEnt(ent);
   return;
 }
 
@@ -376,14 +376,14 @@ void __thiscall AIScriptedInterface::AnimDeath(AIScriptedInterface *this)
 
 {
   ai_animmode_t aVar1;
-  ai_animmode_t aVar2;
+  ai_animmode_t animMode;
   
   aVar1 = this->m_pAI->eScriptSetAnimMode;
-  aVar2 = AI_ANIM_USE_BOTH_DELTAS;
+  animMode = AI_ANIM_USE_BOTH_DELTAS;
   if (aVar1 != AI_ANIM_UNKNOWN) {
-    aVar2 = aVar1;
+    animMode = aVar1;
   }
-  SetAnimScript(this,&g_animScriptTable[(int)this->m_pAI->species]->death,'\0',aVar2);
+  SetAnimScript(this,&g_animScriptTable[(int)this->m_pAI->species]->death,'\0',animMode);
   this->m_pAI->bUseGoalWeight = false;
   return;
 }
@@ -413,22 +413,23 @@ void __thiscall AIScriptedInterface::AnimDeath(AIScriptedInterface *this)
 
 void __thiscall
 AIScriptedInterface::AnimSpecific
-          (AIScriptedInterface *this,GScrAnimScriptFunc *param_1,ai_animmode_t param_2,bool param_3)
+          (AIScriptedInterface *this,GScrAnimScriptFunc *func,ai_animmode_t eAnimMode,
+          bool bUseGoalWeight)
 
 {
   ai_animmode_t aVar1;
   
-  if (param_1 == (GScrAnimScriptFunc *)0x0) {
+  if (func == (GScrAnimScriptFunc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_animapi.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"(func)","%s");
   }
   aVar1 = this->m_pAI->eScriptSetAnimMode;
   if (aVar1 != AI_ANIM_UNKNOWN) {
-    param_2 = aVar1;
+    eAnimMode = aVar1;
   }
-  SetAnimScript(this,param_1,'\0',param_2);
-  this->m_pAI->bUseGoalWeight = param_3;
+  SetAnimScript(this,func,'\0',eAnimMode);
+  this->m_pAI->bUseGoalWeight = bUseGoalWeight;
   return;
 }
 

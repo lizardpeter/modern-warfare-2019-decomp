@@ -44,28 +44,28 @@ bdUnsubscribeFromUsersPresenceRequest::bdUnsubscribeFromUsersPresenceRequest
 
 bdUnsubscribeFromUsersPresenceRequest * __thiscall
 bdUnsubscribeFromUsersPresenceRequest::bdUnsubscribeFromUsersPresenceRequest
-          (bdUnsubscribeFromUsersPresenceRequest *this,char *param_1,uint param_2,
-          bdUserAccountID *param_3)
+          (bdUnsubscribeFromUsersPresenceRequest *this,char *context,uint numUsers,
+          bdUserAccountID *users)
 
 {
   bdUserAccountID *this_00;
   longlong lVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)param_2;
+  uVar2 = (ulonglong)numUsers;
   this->_padding_ = (longlong)&_vftable_;
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   this_00 = this->m_users;
   _eh_vector_vbase_constructor_iterator_
             (this_00,0x48,100,bdUserAccountID::bdUserAccountID,bdUserAccountID::_vbase_destructor_);
-  this->m_numUsers = param_2;
-  bdHandleAssert(param_2 < 0x65,"numUsers <= BD_CROSS_PLATFORM_PRESENCE_MAX_NUM_USERS",
+  this->m_numUsers = numUsers;
+  bdHandleAssert(numUsers < 0x65,"numUsers <= BD_CROSS_PLATFORM_PRESENCE_MAX_NUM_USERS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bdunsubscribefromuserspresencerequest.cpp"
                  ,"bdUnsubscribeFromUsersPresenceRequest::setUsers",0x28,
                  "Number of users in the request exceeded the max limit.");
-  this->m_numUsers = param_2;
-  if (param_2 != 0) {
-    lVar1 = (longlong)param_3 - (longlong)this_00;
+  this->m_numUsers = numUsers;
+  if (numUsers != 0) {
+    lVar1 = (longlong)users - (longlong)this_00;
     do {
       bdUserAccountID::operator=(this_00,(bdUserAccountID *)(lVar1 + (longlong)this_00));
       this_00 = this_00 + 1;
@@ -80,7 +80,7 @@ bdUnsubscribeFromUsersPresenceRequest::bdUnsubscribeFromUsersPresenceRequest
 
 bool __thiscall
 bdRESTURI::formatPath<char_[3],char_[10],unsigned___int64>
-          (bdRESTURI *this,char *param_1,char (*param_2) [3],char (*param_3) [10],ulong64 *param_4)
+          (bdRESTURI *this,char *formatString,char (*arg0) [3],char (*arg1) [10],ulong64 *arg2)
 
 {
   bool bVar1;
@@ -90,13 +90,13 @@ bdRESTURI::formatPath<char_[3],char_[10],unsigned___int64>
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_18[0] = param_1;
+  local_18[0] = formatString;
   appendNextBlock(this,local_18);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,local_18);
-  operator<<(this,*param_3);
+  operator<<(this,*arg1);
   appendNextBlock(this,local_18);
-  operator<<(this,*param_4);
+  operator<<(this,*arg2);
   appendNextBlock(this,local_18);
   operator<<(this,local_res8);
   appendNextBlock(this,local_18);
@@ -134,10 +134,10 @@ bdUnsubscribeFromUsersPresenceRequest::~bdUnsubscribeFromUsersPresenceRequest
 
 void __thiscall
 bdUnsubscribeFromUsersPresenceRequest::setContext
-          (bdUnsubscribeFromUsersPresenceRequest *this,char *param_1)
+          (bdUnsubscribeFromUsersPresenceRequest *this,char *context)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   return;
 }
 
@@ -147,8 +147,8 @@ bdUnsubscribeFromUsersPresenceRequest::setContext
 bool __thiscall
 bdRESTURI::
 formatPath<char_[3],char_[10],unsigned___int64,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg>
-          (bdRESTURI *this,char *param_1,char (*param_2) [3],char (*param_3) [10],ulong64 *param_4,
-          bdDummyArg *param_5,bdDummyArg *param_6)
+          (bdRESTURI *this,char *formatString,char (*arg0) [3],char (*arg1) [10],ulong64 *arg2,
+          bdDummyArg *arg3,bdDummyArg *arg4)
 
 {
   bool bVar1;
@@ -156,17 +156,17 @@ formatPath<char_[3],char_[10],unsigned___int64,bdRESTURI::bdDummyArg,bdRESTURI::
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_res10 = param_1;
+  local_res10 = formatString;
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_3);
+  operator<<(this,*arg1);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_4);
+  operator<<(this,*arg2);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_5);
+  operator<<(this,arg3);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_6);
+  operator<<(this,arg4);
   appendNextBlock(this,&local_res10);
   bVar1 = isOK(this);
   if (!bVar1) {
@@ -185,22 +185,22 @@ formatPath<char_[3],char_[10],unsigned___int64,bdRESTURI::bdDummyArg,bdRESTURI::
 
 void __thiscall
 bdUnsubscribeFromUsersPresenceRequest::setUsers
-          (bdUnsubscribeFromUsersPresenceRequest *this,uint param_1,bdUserAccountID *param_2)
+          (bdUnsubscribeFromUsersPresenceRequest *this,uint numUsers,bdUserAccountID *users)
 
 {
   bdUserAccountID *this_00;
   longlong lVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)param_1;
-  bdHandleAssert(param_1 < 0x65,"numUsers <= BD_CROSS_PLATFORM_PRESENCE_MAX_NUM_USERS",
+  uVar2 = (ulonglong)numUsers;
+  bdHandleAssert(numUsers < 0x65,"numUsers <= BD_CROSS_PLATFORM_PRESENCE_MAX_NUM_USERS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bdunsubscribefromuserspresencerequest.cpp"
                  ,"bdUnsubscribeFromUsersPresenceRequest::setUsers",0x28,
                  "Number of users in the request exceeded the max limit.");
-  this->m_numUsers = param_1;
-  if (param_1 != 0) {
+  this->m_numUsers = numUsers;
+  if (numUsers != 0) {
     this_00 = this->m_users;
-    lVar1 = (longlong)param_2 - (longlong)this_00;
+    lVar1 = (longlong)users - (longlong)this_00;
     do {
       bdUserAccountID::operator=(this_00,(bdUserAccountID *)(lVar1 + (longlong)this_00));
       this_00 = this_00 + 1;
@@ -221,7 +221,7 @@ bdUnsubscribeFromUsersPresenceRequest::setUsers
 
 bool __thiscall
 bdUnsubscribeFromUsersPresenceRequest::restSerializeRequest
-          (bdUnsubscribeFromUsersPresenceRequest *this,bdRESTRequestBuilder *param_1)
+          (bdUnsubscribeFromUsersPresenceRequest *this,bdRESTRequestBuilder *builder)
 
 {
   uint uVar1;
@@ -242,11 +242,11 @@ bdUnsubscribeFromUsersPresenceRequest::restSerializeRequest
   
   uStack_20 = 0x143666b03;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1078;
-  bVar2 = bdRESTRequestBuilder::setServiceName(param_1,"presence");
-  if (((bVar2) && (bVar2 = bdRESTRequestBuilder::setMethod(param_1,BD_DELETE), bVar2)) &&
+  bVar2 = bdRESTRequestBuilder::setServiceName(builder,"presence");
+  if (((bVar2) && (bVar2 = bdRESTRequestBuilder::setMethod(builder,BD_DELETE), bVar2)) &&
      (bVar2 = bdRESTRequestBuilder::setResourceName
-                        (param_1,"UsersPresence","unsubscribe_from_users"), bVar2)) {
-    this_00 = bdRESTRequestBuilder::headers(param_1);
+                        (builder,"UsersPresence","unsubscribe_from_users"), bVar2)) {
+    this_00 = bdRESTRequestBuilder::headers(builder);
     bVar2 = bdRESTHeaders::setFieldAccept(this_00,BD_MIME_JSON);
     if (bVar2) {
       bVar2 = true;
@@ -255,10 +255,10 @@ bdUnsubscribeFromUsersPresenceRequest::restSerializeRequest
   }
   bVar2 = false;
 LAB_143666b7b:
-  this_01 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_01 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar3 = bdLobbyService::getAuthInfo(this_01);
   if (bVar2) {
-    pbVar4 = bdRESTRequestBuilder::uri(param_1);
+    pbVar4 = bdRESTRequestBuilder::uri(builder);
     uVar6 = 0;
     local_1038 = "/{api_version}/users/{account_type}-{user_id}/subscriptions/presence/";
     pbVar4->m_path[0] = '\0';
@@ -285,16 +285,16 @@ LAB_143666b7b:
     }
     bVar2 = bdRESTURI::isOK(pbVar4);
     if (bVar2) {
-      pbVar4 = bdRESTRequestBuilder::uri(param_1);
+      pbVar4 = bdRESTRequestBuilder::uri(builder);
       bVar2 = bdRESTURI::addQueryParam(pbVar4,"client",pbVar3->m_clientID);
       if (bVar2) {
-        pbVar4 = bdRESTRequestBuilder::uri(param_1);
+        pbVar4 = bdRESTRequestBuilder::uri(builder);
         bVar2 = bdRESTURI::addQueryParam(pbVar4,"titleID",pbVar3->m_titleID);
         if (bVar2) {
-          pbVar4 = bdRESTRequestBuilder::uri(param_1);
+          pbVar4 = bdRESTRequestBuilder::uri(builder);
           bVar2 = bdRESTURI::addQueryParam(pbVar4,"context",(this->m_context).m_buffer);
           if ((bVar2) && (this->m_numUsers != 0)) {
-            pbVar4 = bdRESTRequestBuilder::uri(param_1);
+            pbVar4 = bdRESTRequestBuilder::uri(builder);
             uVar1 = this->m_numUsers;
             local_1038 = (char *)((ulonglong)local_1038 & 0xffffffff00000000);
             bVar2 = true;

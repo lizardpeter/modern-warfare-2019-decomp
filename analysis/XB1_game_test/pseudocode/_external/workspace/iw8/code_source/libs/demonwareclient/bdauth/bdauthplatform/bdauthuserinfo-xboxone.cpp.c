@@ -3,13 +3,13 @@
 // 1435862E0  initForXboxOne  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdauthplatform/bdauthuserinfo-xboxone.cpp:14)
 
 void __thiscall
-bdAuthUserInfo::initForXboxOne(bdAuthUserInfo *this,uint param_1,ulong64 param_2,uint param_3)
+bdAuthUserInfo::initForXboxOne(bdAuthUserInfo *this,uint userIndex,ulong64 userId,uint version)
 
 {
   this->m_initializedFor = BD_XB1;
-  (this->field1_0x8).m_xboxOne.m_userId = param_2;
-  (this->field1_0x8).m_steam.m_version = param_1;
-  (this->field1_0x8).m_xboxOne.m_version = param_3;
+  (this->field1_0x8).m_xboxOne.m_userId = userId;
+  (this->field1_0x8).m_steam.m_version = userIndex;
+  (this->field1_0x8).m_xboxOne.m_version = version;
   return;
 }
 

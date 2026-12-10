@@ -108,8 +108,8 @@ void __thiscall hknpModifierManager::~hknpModifierManager(hknpModifierManager *t
 
 void __thiscall
 hknpModifierManager::addModifier
-          (hknpModifierManager *this,hknpCollisionFlags param_1,hknpModifier *param_2,
-          Priority param_3)
+          (hknpModifierManager *this,hknpCollisionFlags enablingFlags,hknpModifier *modifier,
+          Priority priority)
 
 {
   code *pcVar1;
@@ -119,15 +119,15 @@ hknpModifierManager::addModifier
   hkOstream *this_00;
   ModifierEntry *pMVar5;
   longlong lVar6;
-  int iVar7;
+  int i;
   undefined1 auStack_278 [32];
   hkOstream local_258;
   char local_238 [512];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_278;
-  uVar3 = (**(code **)((longlong)*param_2 + 8))(param_2);
-  iVar7 = 0;
+  uVar3 = (**(code **)((longlong)*modifier + 8))(modifier);
+  i = 0;
   do {
     if (uVar3 == 0) {
       return;
@@ -137,7 +137,7 @@ hknpModifierManager::addModifier
       if (0xf < iVar4) {
         hkErrStream::hkErrStream((hkErrStream *)&local_258,local_238,0x200);
         this_00 = hkOstream::operator<<(&local_258,"Too many modifiers registered to callback ");
-        hkOstream::operator<<(this_00,iVar7);
+        hkOstream::operator<<(this_00,i);
         iVar4 = hkErrorFwd::messageError
                           (-0xf91201f,local_238,
                            "Dynamics\\World\\ModifierManager\\hknpModifierManager.cpp",0x40);
@@ -150,7 +150,7 @@ hknpModifierManager::addModifier
         iVar4 = this->m_modifiersPerFunction[0].m_numModifiers;
       }
       this->m_modifiersPerFunction[0].m_numModifiers = iVar4 + 1;
-      if ((param_3 == PRIORITY_HIGHER) && (lVar6 = (longlong)iVar4, 0 < iVar4)) {
+      if ((priority == PRIORITY_HIGHER) && (lVar6 = (longlong)iVar4, 0 < iVar4)) {
         iVar4 = 0;
         pMVar5 = this->m_modifiersPerFunction[0].m_entries + lVar6;
         do {
@@ -162,11 +162,11 @@ hknpModifierManager::addModifier
         } while (0 < lVar6);
       }
       this->m_modifiersPerFunction[0].m_allEnablingFlags =
-           this->m_modifiersPerFunction[0].m_allEnablingFlags | (uint)param_1;
-      this->m_modifiersPerFunction[0].m_entries[iVar4].m_enablingFlags = param_1;
-      this->m_modifiersPerFunction[0].m_entries[iVar4].m_modifier = param_2;
+           this->m_modifiersPerFunction[0].m_allEnablingFlags | (uint)enablingFlags;
+      this->m_modifiersPerFunction[0].m_entries[iVar4].m_enablingFlags = enablingFlags;
+      this->m_modifiersPerFunction[0].m_entries[iVar4].m_modifier = modifier;
     }
-    iVar7 = iVar7 + 1;
+    i = i + 1;
     this = (hknpModifierManager *)(this->m_modifiersPerFunction + 1);
     uVar3 = uVar3 >> 1;
   } while( true );
@@ -175,7 +175,8 @@ hknpModifierManager::addModifier
 
 // 142ECE4C0  removeModifier  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/modifiermanager/hknpmodifiermanager.cpp:88)
 
-void __thiscall hknpModifierManager::removeModifier(hknpModifierManager *this,hknpModifier *param_1)
+void __thiscall
+hknpModifierManager::removeModifier(hknpModifierManager *this,hknpModifier *modifier)
 
 {
   hknpModifier *phVar1;
@@ -189,7 +190,7 @@ void __thiscall hknpModifierManager::removeModifier(hknpModifierManager *this,hk
   ModifierEntry *pMVar9;
   int iVar10;
   
-  uVar4 = (**(code **)((longlong)*param_1 + 8))(param_1);
+  uVar4 = (**(code **)((longlong)*modifier + 8))(modifier);
   if (uVar4 != 0) {
     pMVar2 = this->m_modifiersPerFunction;
     do {
@@ -202,7 +203,7 @@ void __thiscall hknpModifierManager::removeModifier(hknpModifierManager *this,hk
         pMVar9 = pMVar8;
         if (0 < *(int *)((longlong)(pMVar8 + -1) + 0xc)) {
           do {
-            if (pMVar6->m_modifier != param_1) {
+            if (pMVar6->m_modifier != modifier) {
               uVar5 = uVar5 | (uint)pMVar6->m_enablingFlags;
               iVar10 = iVar10 + 1;
               uVar3 = *(undefined4 *)&pMVar6->field_0x4;
@@ -230,17 +231,18 @@ void __thiscall hknpModifierManager::removeModifier(hknpModifierManager *this,hk
 // 142ECE590  setSolver  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/modifiermanager/hknpmodifiermanager.cpp:118)
 
 void __thiscall
-hknpModifierManager::setSolver(hknpModifierManager *this,Enum param_1,hknpConstraintSolver *param_2)
+hknpModifierManager::setSolver
+          (hknpModifierManager *this,Enum solverType,hknpConstraintSolver *solver)
 
 {
   code *pcVar1;
   
-  if (USER_6 < param_1) {
+  if (USER_6 < solverType) {
     pcVar1 = (code *)swi(3);
     (*pcVar1)();
     return;
   }
-  this->m_constraintSolvers[(int)param_1] = param_2;
+  this->m_constraintSolvers[(int)solverType] = solver;
   return;
 }
 
@@ -251,17 +253,17 @@ hknpModifierManager::setSolver(hknpModifierManager *this,Enum param_1,hknpConstr
 
 void __thiscall
 hknpModifierManager::setCollisionDetector
-          (hknpModifierManager *this,Enum param_1,hknpCollisionDetector *param_2)
+          (hknpModifierManager *this,Enum collisionType,hknpCollisionDetector *detector)
 
 {
   code *pcVar1;
   
-  if (USER_7 < param_1) {
+  if (USER_7 < collisionType) {
     pcVar1 = (code *)swi(3);
     (*pcVar1)();
     return;
   }
-  this->m_collisionDetectors[(int)param_1] = param_2;
+  this->m_collisionDetectors[(int)collisionType] = detector;
   return;
 }
 
@@ -270,22 +272,22 @@ hknpModifierManager::setCollisionDetector
 
 void __thiscall
 hknpModifierManager::addManifoldProcessListener
-          (hknpModifierManager *this,ManifoldProcessListener *param_1)
+          (hknpModifierManager *this,ManifoldProcessListener *listener)
 
 {
   longlong *plVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = (uint)(this->m_manifoldProcessListeners)._padding_;
-  if (uVar3 == (*(uint *)((longlong)&(this->m_manifoldProcessListeners)._padding_ + 4) & 0x3fffffff)
+  mem = hkMemHeapAllocator();
+  uVar2 = (uint)(this->m_manifoldProcessListeners)._padding_;
+  if (uVar2 == (*(uint *)((longlong)&(this->m_manifoldProcessListeners)._padding_ + 4) & 0x3fffffff)
      ) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_manifoldProcessListeners,8);
-    uVar3 = (uint)(this->m_manifoldProcessListeners)._padding_;
+    hkArrayUtil::_reserveMore(mem,&this->m_manifoldProcessListeners,8);
+    uVar2 = (uint)(this->m_manifoldProcessListeners)._padding_;
   }
   *(ManifoldProcessListener **)
-   ((this->m_manifoldProcessListeners)._padding_ + (longlong)(int)uVar3 * 8) = param_1;
+   ((this->m_manifoldProcessListeners)._padding_ + (longlong)(int)uVar2 * 8) = listener;
   plVar1 = &(this->m_manifoldProcessListeners)._padding_;
   *(int *)plVar1 = (int)*plVar1 + 1;
   return;
@@ -296,7 +298,7 @@ hknpModifierManager::addManifoldProcessListener
 
 void __thiscall
 hknpModifierManager::removeManifoldProcessListener
-          (hknpModifierManager *this,ManifoldProcessListener *param_1)
+          (hknpModifierManager *this,ManifoldProcessListener *listener)
 
 {
   int iVar1;
@@ -309,7 +311,7 @@ hknpModifierManager::removeManifoldProcessListener
   if (0 < iVar1) {
     plVar2 = (longlong *)(this->m_manifoldProcessListeners)._padding_;
     lVar4 = 0;
-    while ((ManifoldProcessListener *)*plVar2 != param_1) {
+    while ((ManifoldProcessListener *)*plVar2 != listener) {
       iVar3 = iVar3 + 1;
       lVar4 = lVar4 + 1;
       plVar2 = plVar2 + 1;

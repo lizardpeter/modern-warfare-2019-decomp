@@ -3,25 +3,26 @@
 // 1437D1C10  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_user.cpp:24)
 // global AD_InvalidUser 148742b60 HighGlobal AD_UserInfo (16)
 
-void __cdecl AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(AD_Array<AD_UserInfo,2,16> *param_1)
+void __cdecl
+AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(AD_Array<AD_UserInfo,2,16> *userInfoArray)
 
 {
   uint uVar1;
   
-  if (param_1 == (AD_Array<AD_UserInfo,2,16> *)0x0) {
+  if (userInfoArray == (AD_Array<AD_UserInfo,2,16> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"userInfoArray != nullptr","userInfoArray != nullptr");
   }
   uVar1 = 0;
   do {
-    param_1 = (AD_Array<AD_UserInfo,2,16> *)param_1->m_elements;
+    userInfoArray = (AD_Array<AD_UserInfo,2,16> *)userInfoArray->m_elements;
     if (1 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    *(AD_UserInfo *)param_1 = AD_InvalidUser;
+    *(AD_UserInfo *)userInfoArray = AD_InvalidUser;
     uVar1 = uVar1 + 1;
   } while (uVar1 < 2);
   return;
@@ -30,10 +31,10 @@ void __cdecl AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(AD_Array<AD_UserInfo
 
 // 1437D1CE0  AD_UserHandleIsValid  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_user.cpp:36)
 
-bool __cdecl AD_UserHandleIsValid(AD_UserManager *param_1,uint param_2)
+bool __cdecl AD_UserHandleIsValid(AD_UserManager *userManager,uint handle)
 
 {
-  if ((param_1 != (AD_UserManager *)0x0) && (param_2 < 2)) {
+  if ((userManager != (AD_UserManager *)0x0) && (handle < 2)) {
     return true;
   }
   return false;
@@ -43,33 +44,33 @@ bool __cdecl AD_UserHandleIsValid(AD_UserManager *param_1,uint param_2)
 // 1437D2A90  AD_UserManagerInit  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_user.cpp:43)
 // global AD_InvalidUser 148742b60 HighGlobal AD_UserInfo (16)
 
-void __cdecl AD_UserManagerInit(AD_UserManager *param_1)
+void __cdecl AD_UserManagerInit(AD_UserManager *userManager)
 
 {
-  if (param_1 == (AD_UserManager *)0x0) {
+  if (userManager == (AD_UserManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"userManager != nullptr","userManager != nullptr");
   }
-  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(&param_1->currentUserInfo);
-  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(&param_1->pendingUserInfo);
-  param_1->iteratorInfo = AD_InvalidUser;
+  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(&userManager->currentUserInfo);
+  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(&userManager->pendingUserInfo);
+  userManager->iteratorInfo = AD_InvalidUser;
   return;
 }
 
 
 // 1437D2330  AD_UserManagerDestroy  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_user.cpp:53)
 
-void __cdecl AD_UserManagerDestroy(AD_UserManager *param_1)
+void __cdecl AD_UserManagerDestroy(AD_UserManager *userManager)
 
 {
-  if (param_1 == (AD_UserManager *)0x0) {
+  if (userManager == (AD_UserManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"userManager != nullptr","userManager != nullptr");
   }
-  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(&param_1->currentUserInfo);
-  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(&param_1->pendingUserInfo);
+  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(&userManager->currentUserInfo);
+  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(&userManager->pendingUserInfo);
   return;
 }
 
@@ -77,31 +78,31 @@ void __cdecl AD_UserManagerDestroy(AD_UserManager *param_1)
 // 1437D22D0  AD_UserManagerConnect  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_user.cpp:62)
 // global AD_InvalidUser 148742b60 HighGlobal AD_UserInfo (16)
 
-void __cdecl AD_UserManagerConnect(AD_UserManager *param_1)
+void __cdecl AD_UserManagerConnect(AD_UserManager *userManager)
 
 {
-  if (param_1 == (AD_UserManager *)0x0) {
+  if (userManager == (AD_UserManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"userManager != nullptr","userManager != nullptr");
   }
-  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(&param_1->currentUserInfo);
-  param_1->iteratorInfo = AD_InvalidUser;
+  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(&userManager->currentUserInfo);
+  userManager->iteratorInfo = AD_InvalidUser;
   return;
 }
 
 
 // 1437D2390  AD_UserManagerDisconnect  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_user.cpp:71)
 
-void __cdecl AD_UserManagerDisconnect(AD_UserManager *param_1)
+void __cdecl AD_UserManagerDisconnect(AD_UserManager *userManager)
 
 {
-  if (param_1 == (AD_UserManager *)0x0) {
+  if (userManager == (AD_UserManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"userManager != nullptr","userManager != nullptr");
   }
-  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(&param_1->currentUserInfo);
+  AD_UserArrayClear<AD_Array<AD_UserInfo,2,16>_>(&userManager->currentUserInfo);
   return;
 }
 
@@ -112,7 +113,7 @@ void __cdecl AD_UserManagerDisconnect(AD_UserManager *param_1)
 
 /* WARNING: Removing unreachable block (ram,0x0001437d3313) */
 
-uint __cdecl AD_UserManagerUpdateBegin(AD_UserManager *param_1)
+uint __cdecl AD_UserManagerUpdateBegin(AD_UserManager *userManager)
 
 {
   AD_UserManager *pAVar1;
@@ -123,19 +124,19 @@ uint __cdecl AD_UserManagerUpdateBegin(AD_UserManager *param_1)
   uint uVar6;
   uint uVar7;
   
-  if (param_1 == (AD_UserManager *)0x0) {
+  if (userManager == (AD_UserManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"userManager != nullptr","userManager != nullptr");
   }
-  iVar4 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,1,0);
+  iVar4 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,1,0);
   while (iVar4 != 0) {
     AD_Sleep(0);
-    iVar4 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,1,0);
+    iVar4 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,1,0);
   }
   uVar6 = 2;
   uVar7 = 0;
-  pAVar1 = param_1;
+  pAVar1 = userManager;
   while ((pAVar5 = (pAVar1->currentUserInfo).m_elements,
          (pAVar1->pendingUserInfo).m_elements[0].userId == pAVar5->userId &&
          ((pAVar1->pendingUserInfo).m_elements[0].platformId ==
@@ -144,7 +145,7 @@ uint __cdecl AD_UserManagerUpdateBegin(AD_UserManager *param_1)
     pAVar1 = (AD_UserManager *)pAVar5;
     if (1 < uVar7) {
 LAB_1437d33e7:
-      iVar4 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,0,1);
+      iVar4 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,0,1);
       if (iVar4 == 1) {
         return uVar6;
       }
@@ -155,8 +156,8 @@ LAB_1437d33e7:
                          "( AD_InterlockedCompareExchange( spinLock, 0, 1 ) ) == ( 1 )");
     }
   }
-  if (((param_1->iteratorInfo).userId != AD_InvalidUser.userId) ||
-     ((param_1->iteratorInfo).platformId != AD_InvalidUser.platformId)) {
+  if (((userManager->iteratorInfo).userId != AD_InvalidUser.userId) ||
+     ((userManager->iteratorInfo).platformId != AD_InvalidUser.platformId)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"userManager->iteratorInfo == AD_InvalidUser",
@@ -167,12 +168,12 @@ LAB_1437d33e7:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
-  pAVar5 = (param_1->pendingUserInfo).m_elements + uVar7;
+  pAVar5 = (userManager->pendingUserInfo).m_elements + uVar7;
   uVar3 = *(undefined4 *)&pAVar5->field_0x4;
   uVar2 = pAVar5->platformId;
-  (param_1->iteratorInfo).userId = pAVar5->userId;
-  *(undefined4 *)&(param_1->iteratorInfo).field_0x4 = uVar3;
-  (param_1->iteratorInfo).platformId = uVar2;
+  (userManager->iteratorInfo).userId = pAVar5->userId;
+  *(undefined4 *)&(userManager->iteratorInfo).field_0x4 = uVar3;
+  (userManager->iteratorInfo).platformId = uVar2;
   uVar6 = uVar7;
   goto LAB_1437d33e7;
 }
@@ -183,7 +184,7 @@ LAB_1437d33e7:
 // global AD_InvalidUser 148742b60 HighGlobal int (4)
 // global AD_InvalidUser 148742b68 HighGlobal ulong64 (8)
 
-uint __cdecl AD_UserManagerUpdateAdvance(AD_UserManager *param_1,uint param_2)
+uint __cdecl AD_UserManagerUpdateAdvance(AD_UserManager *userManager,uint handle)
 
 {
   ulong64 uVar1;
@@ -195,42 +196,42 @@ uint __cdecl AD_UserManagerUpdateAdvance(AD_UserManager *param_1,uint param_2)
   uint uVar7;
   uint uVar8;
   
-  if (param_1 == (AD_UserManager *)0x0) {
+  if (userManager == (AD_UserManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"userManager != nullptr","userManager != nullptr");
   }
-  bVar4 = AD_UserHandleIsValid(param_1,param_2);
+  bVar4 = AD_UserHandleIsValid(userManager,handle);
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,"AD_UserHandleIsValid( userManager, handle )",
                        "AD_UserHandleIsValid( userManager, handle )");
   }
-  iVar5 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,1,0);
+  iVar5 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,1,0);
   while (iVar5 != 0) {
     AD_Sleep(0);
-    iVar5 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,1,0);
+    iVar5 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,1,0);
   }
-  uVar3 = *(undefined4 *)&(param_1->iteratorInfo).field_0x4;
-  uVar1 = (param_1->iteratorInfo).platformId;
-  if (1 < param_2) {
+  uVar3 = *(undefined4 *)&(userManager->iteratorInfo).field_0x4;
+  uVar1 = (userManager->iteratorInfo).platformId;
+  if (1 < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
-  pAVar6 = (param_1->currentUserInfo).m_elements + param_2;
-  pAVar6->userId = (param_1->iteratorInfo).userId;
+  pAVar6 = (userManager->currentUserInfo).m_elements + handle;
+  pAVar6->userId = (userManager->iteratorInfo).userId;
   *(undefined4 *)&pAVar6->field_0x4 = uVar3;
   pAVar6->platformId = uVar1;
   AVar2._4_4_ = AD_InvalidUser._4_4_;
   AVar2.userId = AD_InvalidUser.userId;
   AVar2.platformId = AD_InvalidUser.platformId;
-  param_1->iteratorInfo = AVar2;
-  uVar8 = param_2 + 1;
+  userManager->iteratorInfo = AVar2;
+  uVar8 = handle + 1;
   uVar7 = 2;
   if (uVar8 < 2) {
-    pAVar6 = (param_1->currentUserInfo).m_elements + uVar8;
+    pAVar6 = (userManager->currentUserInfo).m_elements + uVar8;
     if (1 < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
@@ -239,8 +240,8 @@ uint __cdecl AD_UserManagerUpdateAdvance(AD_UserManager *param_1,uint param_2)
     do {
       if ((pAVar6[3].userId != pAVar6->userId) ||
          (*(ulong64 *)((longlong)(pAVar6 + 3) + 8) != pAVar6->platformId)) {
-        if (((param_1->iteratorInfo).userId != AD_InvalidUser.userId) ||
-           ((param_1->iteratorInfo).platformId != AD_InvalidUser.platformId)) {
+        if (((userManager->iteratorInfo).userId != AD_InvalidUser.userId) ||
+           ((userManager->iteratorInfo).platformId != AD_InvalidUser.platformId)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x78,
                              ASSERT_TYPE_ASSERT,"userManager->iteratorInfo == AD_InvalidUser",
@@ -251,12 +252,12 @@ uint __cdecl AD_UserManagerUpdateAdvance(AD_UserManager *param_1,uint param_2)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                              ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
         }
-        pAVar6 = (param_1->pendingUserInfo).m_elements + uVar8;
+        pAVar6 = (userManager->pendingUserInfo).m_elements + uVar8;
         uVar3 = *(undefined4 *)&pAVar6->field_0x4;
         uVar1 = pAVar6->platformId;
-        (param_1->iteratorInfo).userId = pAVar6->userId;
-        *(undefined4 *)&(param_1->iteratorInfo).field_0x4 = uVar3;
-        (param_1->iteratorInfo).platformId = uVar1;
+        (userManager->iteratorInfo).userId = pAVar6->userId;
+        *(undefined4 *)&(userManager->iteratorInfo).field_0x4 = uVar3;
+        (userManager->iteratorInfo).platformId = uVar1;
         uVar7 = uVar8;
         break;
       }
@@ -265,7 +266,7 @@ uint __cdecl AD_UserManagerUpdateAdvance(AD_UserManager *param_1,uint param_2)
       uVar7 = 2;
     } while (uVar8 < 2);
   }
-  iVar5 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,0,1);
+  iVar5 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,0,1);
   if (iVar5 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_interlocked.h",0x2c,
@@ -279,10 +280,10 @@ uint __cdecl AD_UserManagerUpdateAdvance(AD_UserManager *param_1,uint param_2)
 
 // 1437D34B0  AD_UserManagerUpdateDone  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_user.cpp:134)
 
-bool __cdecl AD_UserManagerUpdateDone(uint param_1)
+bool __cdecl AD_UserManagerUpdateDone(uint handle)
 
 {
-  return 1 < param_1;
+  return 1 < handle;
 }
 
 
@@ -290,45 +291,45 @@ bool __cdecl AD_UserManagerUpdateDone(uint param_1)
 // global AD_InvalidUser 148742b60 HighGlobal int (4)
 // global AD_InvalidUser 148742b68 HighGlobal ulong64 (8)
 
-AD_UserStateChange __cdecl AD_UserManagerGetStateChange(AD_UserManager *param_1,uint param_2)
+AD_UserStateChange __cdecl AD_UserManagerGetStateChange(AD_UserManager *userManager,uint handle)
 
 {
   bool bVar1;
   AD_UserStateChange AVar2;
   AD_UserInfo *pAVar3;
   
-  if (param_1 == (AD_UserManager *)0x0) {
+  if (userManager == (AD_UserManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"userManager != nullptr","userManager != nullptr");
   }
-  bVar1 = AD_UserHandleIsValid(param_1,param_2);
+  bVar1 = AD_UserHandleIsValid(userManager,handle);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"AD_UserHandleIsValid( userManager, handle )",
                        "AD_UserHandleIsValid( userManager, handle )");
   }
-  if (1 < param_2) {
+  if (1 < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0xa1,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
-  pAVar3 = (param_1->currentUserInfo).m_elements + param_2;
-  if (((param_1->iteratorInfo).userId == pAVar3->userId) &&
-     ((param_1->iteratorInfo).platformId == pAVar3->platformId)) {
+  pAVar3 = (userManager->currentUserInfo).m_elements + handle;
+  if (((userManager->iteratorInfo).userId == pAVar3->userId) &&
+     ((userManager->iteratorInfo).platformId == pAVar3->platformId)) {
     AVar2 = None;
   }
   else {
-    if (1 < param_2) {
+    if (1 < handle) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0xa1,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
     if ((pAVar3->userId == AD_InvalidUser.userId) &&
        (pAVar3->platformId == AD_InvalidUser.platformId)) {
-      if (((param_1->iteratorInfo).userId == AD_InvalidUser.userId) &&
-         ((param_1->iteratorInfo).platformId == AD_InvalidUser.platformId)) {
+      if (((userManager->iteratorInfo).userId == AD_InvalidUser.userId) &&
+         ((userManager->iteratorInfo).platformId == AD_InvalidUser.platformId)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x9a,
                            ASSERT_TYPE_ASSERT,"userManager->iteratorInfo != AD_InvalidUser",
@@ -337,8 +338,8 @@ AD_UserStateChange __cdecl AD_UserManagerGetStateChange(AD_UserManager *param_1,
       AVar2 = Connected;
     }
     else {
-      if (((param_1->iteratorInfo).userId != AD_InvalidUser.userId) ||
-         ((param_1->iteratorInfo).platformId != AD_InvalidUser.platformId)) {
+      if (((userManager->iteratorInfo).userId != AD_InvalidUser.userId) ||
+         ((userManager->iteratorInfo).platformId != AD_InvalidUser.platformId)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x95,
                            ASSERT_TYPE_ASSERT,"userManager->iteratorInfo == AD_InvalidUser",
@@ -355,62 +356,63 @@ AD_UserStateChange __cdecl AD_UserManagerGetStateChange(AD_UserManager *param_1,
 // global AD_InvalidUser unique:100001ad HighGlobal int (4)
 // global AD_InvalidUser unique:100001b1 HighGlobal ulong64 (8)
 
-AD_UserInfo * __cdecl AD_UserManagerGetInfo(AD_UserManager *param_1,uint param_2)
+AD_UserInfo * __cdecl AD_UserManagerGetInfo(AD_UserManager *userManager,uint handle)
 
 {
-  AD_SpinLock *pAVar1;
-  bool bVar2;
-  int iVar3;
-  AD_UserInfo *pAVar4;
+  AD_SpinLock *destination;
+  bool bVar1;
+  int iVar2;
+  AD_UserInfo *pAVar3;
   
-  if (param_1 == (AD_UserManager *)0x0) {
+  if (userManager == (AD_UserManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"userManager != nullptr","userManager != nullptr");
   }
-  bVar2 = AD_UserHandleIsValid(param_1,param_2);
-  if (!bVar2) {
+  bVar1 = AD_UserHandleIsValid(userManager,handle);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"AD_UserHandleIsValid( userManager, handle )",
                        "AD_UserHandleIsValid( userManager, handle )");
   }
-  pAVar1 = &param_1->spinLock;
-  iVar3 = AD_InterlockedCompareExchange(&pAVar1->spinLock,1,0);
-  while (iVar3 != 0) {
+  destination = &userManager->spinLock;
+  iVar2 = AD_InterlockedCompareExchange(&destination->spinLock,1,0);
+  while (iVar2 != 0) {
     AD_Sleep(0);
-    iVar3 = AD_InterlockedCompareExchange(&pAVar1->spinLock,1,0);
+    iVar2 = AD_InterlockedCompareExchange(&destination->spinLock,1,0);
   }
-  if (1 < param_2) {
+  if (1 < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
-  pAVar4 = (param_1->currentUserInfo).m_elements + param_2;
-  if (((param_1->currentUserInfo).m_elements[param_2].userId == AD_InvalidUser.userId) &&
-     ((param_1->currentUserInfo).m_elements[param_2].platformId == AD_InvalidUser.platformId)) {
-    if (1 < param_2) {
+  pAVar3 = (userManager->currentUserInfo).m_elements + handle;
+  if (((userManager->currentUserInfo).m_elements[handle].userId == AD_InvalidUser.userId) &&
+     ((userManager->currentUserInfo).m_elements[handle].platformId == AD_InvalidUser.platformId)) {
+    if (1 < handle) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    pAVar4 = (param_1->pendingUserInfo).m_elements + param_2;
-    if ((pAVar4->userId == AD_InvalidUser.userId) &&
-       ((param_1->pendingUserInfo).m_elements[param_2].platformId == AD_InvalidUser.platformId)) {
+    pAVar3 = (userManager->pendingUserInfo).m_elements + handle;
+    if ((pAVar3->userId == AD_InvalidUser.userId) &&
+       ((userManager->pendingUserInfo).m_elements[handle].platformId == AD_InvalidUser.platformId))
+    {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0xb3,
                          ASSERT_TYPE_ASSERT,"userManager->pendingUserInfo[handle] != AD_InvalidUser"
                          ,"userManager->pendingUserInfo[handle] != AD_InvalidUser");
     }
   }
-  if (1 < param_2) {
+  if (1 < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
-  iVar3 = AD_InterlockedCompareExchange(&pAVar1->spinLock,0,1);
-  if (iVar3 == 1) {
-    return pAVar4;
+  iVar2 = AD_InterlockedCompareExchange(&destination->spinLock,0,1);
+  if (iVar2 == 1) {
+    return pAVar3;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_interlocked.h",0x2c,
@@ -426,33 +428,33 @@ AD_UserInfo * __cdecl AD_UserManagerGetInfo(AD_UserManager *param_1,uint param_2
 
 /* WARNING: Removing unreachable block (ram,0x0001437d2473) */
 
-uint __cdecl AD_UserManagerGetHandle(AD_UserManager *param_1,ulong64 param_2)
+uint __cdecl AD_UserManagerGetHandle(AD_UserManager *userManager,ulong64 userPlatformId)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  longlong lVar4;
-  uint uVar5;
+  uint handle;
+  longlong lVar3;
+  uint uVar4;
   
-  if (param_1 == (AD_UserManager *)0x0) {
+  if (userManager == (AD_UserManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"userManager != nullptr","userManager != nullptr");
   }
-  uVar5 = 2;
-  iVar2 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,1,0);
+  uVar4 = 2;
+  iVar2 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,1,0);
   while (iVar2 != 0) {
     AD_Sleep(0);
-    iVar2 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,1,0);
+    iVar2 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,1,0);
   }
-  uVar3 = 0;
-  lVar4 = 0;
+  handle = 0;
+  lVar3 = 0;
   do {
-    if (*(ulong64 *)((longlong)&(param_1->currentUserInfo).m_elements[0].platformId + lVar4) ==
-        param_2) {
-      bVar1 = AD_UserHandleIsValid(param_1,uVar3);
-      uVar5 = uVar3;
+    if (*(ulong64 *)((longlong)&(userManager->currentUserInfo).m_elements[0].platformId + lVar3) ==
+        userPlatformId) {
+      bVar1 = AD_UserHandleIsValid(userManager,handle);
+      uVar4 = handle;
       if (!bVar1) {
         iVar2 = 0xcb;
 LAB_1437d2545:
@@ -463,24 +465,24 @@ LAB_1437d2545:
       }
       goto LAB_1437d2568;
     }
-    if (1 < uVar3) {
+    if (1 < handle) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    if ((*(int *)((longlong)&(param_1->pendingUserInfo).m_elements[0].userId + lVar4) !=
+    if ((*(int *)((longlong)&(userManager->pendingUserInfo).m_elements[0].userId + lVar3) !=
          AD_InvalidUser.userId) ||
-       (*(ulong64 *)((longlong)&(param_1->pendingUserInfo).m_elements[0].platformId + lVar4) !=
+       (*(ulong64 *)((longlong)&(userManager->pendingUserInfo).m_elements[0].platformId + lVar3) !=
         AD_InvalidUser.platformId)) {
-      if (1 < uVar3) {
+      if (1 < handle) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                            ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
       }
-      if (*(ulong64 *)((longlong)&(param_1->pendingUserInfo).m_elements[0].platformId + lVar4) ==
-          param_2) {
-        bVar1 = AD_UserHandleIsValid(param_1,uVar3);
-        uVar5 = uVar3;
+      if (*(ulong64 *)((longlong)&(userManager->pendingUserInfo).m_elements[0].platformId + lVar3)
+          == userPlatformId) {
+        bVar1 = AD_UserHandleIsValid(userManager,handle);
+        uVar4 = handle;
         if (!bVar1) {
           iVar2 = 0xd1;
           goto LAB_1437d2545;
@@ -488,13 +490,13 @@ LAB_1437d2545:
         goto LAB_1437d2568;
       }
     }
-    uVar3 = uVar3 + 1;
-    lVar4 = lVar4 + 0x10;
-    if (1 < uVar3) {
+    handle = handle + 1;
+    lVar3 = lVar3 + 0x10;
+    if (1 < handle) {
 LAB_1437d2568:
-      iVar2 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,0,1);
+      iVar2 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,0,1);
       if (iVar2 == 1) {
-        return uVar5;
+        return uVar4;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_interlocked.h",0x2c,
@@ -512,23 +514,23 @@ LAB_1437d2568:
 
 /* WARNING: Removing unreachable block (ram,0x0001437d2236) */
 
-bool __cdecl AD_UserManagerAnyPendingUsers(AD_UserManager *param_1)
+bool __cdecl AD_UserManagerAnyPendingUsers(AD_UserManager *userManager)
 
 {
   AD_UserInfo *pAVar1;
   AD_UserInfo *pAVar2;
   uint uVar3;
   
-  if (param_1 == (AD_UserManager *)0x0) {
+  if (userManager == (AD_UserManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"userManager != nullptr","userManager != nullptr");
   }
-  pAVar1 = (param_1->pendingUserInfo).m_elements;
+  pAVar1 = (userManager->pendingUserInfo).m_elements;
   uVar3 = 0;
   pAVar2 = pAVar1;
   while ((pAVar2->userId == AD_InvalidUser.userId &&
-         (*(ulong64 *)((longlong)param_1 + (0x48 - (longlong)pAVar1) + (longlong)pAVar2) ==
+         (*(ulong64 *)((longlong)userManager + (0x48 - (longlong)pAVar1) + (longlong)pAVar2) ==
           AD_InvalidUser.platformId))) {
     uVar3 = uVar3 + 1;
     pAVar2 = pAVar2 + 1;
@@ -547,7 +549,7 @@ bool __cdecl AD_UserManagerAnyPendingUsers(AD_UserManager *param_1)
 /* WARNING: Removing unreachable block (ram,0x0001437d1e6a) */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-uint __cdecl AD_UserManagerAddUser(AD_UserManager *param_1,AD_UserInfo *param_2)
+uint __cdecl AD_UserManagerAddUser(AD_UserManager *userManager,AD_UserInfo *userInfo)
 
 {
   AD_UserInfo *pAVar1;
@@ -563,22 +565,22 @@ uint __cdecl AD_UserManagerAddUser(AD_UserManager *param_1,AD_UserInfo *param_2)
   uint uVar11;
   AD_UserInfo *pAVar12;
   
-  if (param_1 == (AD_UserManager *)0x0) {
+  if (userManager == (AD_UserManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0xf0,
                        ASSERT_TYPE_ASSERT,"userManager != nullptr","userManager != nullptr");
   }
-  if (param_2 == (AD_UserInfo *)0x0) {
+  if (userInfo == (AD_UserInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0xf1,
                        ASSERT_TYPE_ASSERT,"userInfo != nullptr","userInfo != nullptr");
   }
-  iVar7 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,1,0);
+  iVar7 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,1,0);
   while (iVar7 != 0) {
     AD_Sleep(0);
-    iVar7 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,1,0);
+    iVar7 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,1,0);
   }
-  pAVar1 = (param_1->pendingUserInfo).m_elements;
+  pAVar1 = (userManager->pendingUserInfo).m_elements;
   uVar11 = 0;
   uVar10 = 0;
   uVar9 = 2;
@@ -591,7 +593,7 @@ uint __cdecl AD_UserManagerAddUser(AD_UserManager *param_1,AD_UserInfo *param_2)
                            ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
       }
       if ((pAVar12->userId == AD_InvalidUser.userId) &&
-         (*(ulong64 *)((longlong)param_1 + (0x48 - (longlong)pAVar1) + (longlong)pAVar12) ==
+         (*(ulong64 *)((longlong)userManager + (0x48 - (longlong)pAVar1) + (longlong)pAVar12) ==
           AD_InvalidUser.platformId)) {
         uVar9 = uVar10;
       }
@@ -601,10 +603,10 @@ uint __cdecl AD_UserManagerAddUser(AD_UserManager *param_1,AD_UserInfo *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    if ((pAVar12->userId == param_2->userId) &&
-       (*(ulong64 *)((longlong)param_1 + (0x48 - (longlong)pAVar1) + (longlong)pAVar12) ==
-        param_2->platformId)) {
-      iVar7 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,0,1);
+    if ((pAVar12->userId == userInfo->userId) &&
+       (*(ulong64 *)((longlong)userManager + (0x48 - (longlong)pAVar1) + (longlong)pAVar12) ==
+        userInfo->platformId)) {
+      iVar7 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,0,1);
       if (iVar7 == 1) {
         AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp","256",Info,
                     "Duplicate user initilization for user %d");
@@ -618,12 +620,12 @@ uint __cdecl AD_UserManagerAddUser(AD_UserManager *param_1,AD_UserInfo *param_2)
     }
     uVar10 = uVar10 + 1;
     pAVar12 = pAVar12 + 1;
-    pAVar3 = param_1;
+    pAVar3 = userManager;
   } while (uVar10 < 2);
   do {
     pAVar12 = (pAVar3->currentUserInfo).m_elements;
-    if ((pAVar12->userId == param_2->userId) &&
-       ((pAVar3->currentUserInfo).m_elements[0].platformId == param_2->platformId)) {
+    if ((pAVar12->userId == userInfo->userId) &&
+       ((pAVar3->currentUserInfo).m_elements[0].platformId == userInfo->platformId)) {
       bVar5 = true;
     }
     else {
@@ -644,11 +646,11 @@ uint __cdecl AD_UserManagerAddUser(AD_UserManager *param_1,AD_UserInfo *param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                            ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
       }
-      if (((param_1->pendingUserInfo).m_elements[uVar9].userId ==
-           (param_1->currentUserInfo).m_elements[uVar9].userId) &&
-         ((param_1->pendingUserInfo).m_elements[uVar9].platformId ==
-          (param_1->currentUserInfo).m_elements[uVar9].platformId)) break;
-      iVar7 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,0,1);
+      if (((userManager->pendingUserInfo).m_elements[uVar9].userId ==
+           (userManager->currentUserInfo).m_elements[uVar9].userId) &&
+         ((userManager->pendingUserInfo).m_elements[uVar9].platformId ==
+          (userManager->currentUserInfo).m_elements[uVar9].platformId)) break;
+      iVar7 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,0,1);
       if (iVar7 != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_interlocked.h",0x2c,
@@ -665,25 +667,25 @@ uint __cdecl AD_UserManagerAddUser(AD_UserManager *param_1,AD_UserInfo *param_2)
         return uVar9;
       }
       AD_Sleep(1);
-      iVar7 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,1,0);
+      iVar7 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,1,0);
       while (iVar7 != 0) {
         AD_Sleep(0);
-        iVar7 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,1,0);
+        iVar7 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,1,0);
       }
     }
-    uVar6 = *(undefined4 *)&param_2->field_0x4;
-    uVar4 = param_2->platformId;
+    uVar6 = *(undefined4 *)&userInfo->field_0x4;
+    uVar4 = userInfo->platformId;
     if (1 < uVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
     pAVar1 = pAVar1 + uVar9;
-    pAVar1->userId = param_2->userId;
+    pAVar1->userId = userInfo->userId;
     *(undefined4 *)&pAVar1->field_0x4 = uVar6;
     pAVar1->platformId = uVar4;
   }
-  iVar7 = AD_InterlockedCompareExchange(&(param_1->spinLock).spinLock,0,1);
+  iVar7 = AD_InterlockedCompareExchange(&(userManager->spinLock).spinLock,0,1);
   if (iVar7 == 1) {
     return uVar9;
   }
@@ -703,91 +705,91 @@ uint __cdecl AD_UserManagerAddUser(AD_UserManager *param_1,AD_UserInfo *param_2)
 /* WARNING: Removing unreachable block (ram,0x0001437d2c2f) */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-uint __cdecl AD_UserManagerRemoveUser(AD_UserManager *param_1,AD_UserInfo *param_2)
+uint __cdecl AD_UserManagerRemoveUser(AD_UserManager *userManager,AD_UserInfo *userInfo)
 
 {
-  AD_SpinLock *pAVar1;
-  AD_UserInfo *pAVar2;
-  code *pcVar3;
-  AD_UserInfo AVar4;
-  AD_LogCategory AVar5;
-  uint uVar6;
-  int iVar7;
-  AD_UserInfo *pAVar8;
-  uint uVar9;
+  AD_SpinLock *destination;
+  AD_UserInfo *pAVar1;
+  code *pcVar2;
+  AD_UserInfo AVar3;
+  AD_LogCategory AVar4;
+  uint uVar5;
+  int iVar6;
+  AD_UserInfo *pAVar7;
+  uint uVar8;
   
-  if (param_1 == (AD_UserManager *)0x0) {
+  if (userManager == (AD_UserManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x124,
                        ASSERT_TYPE_ASSERT,"userManager != nullptr","userManager != nullptr");
   }
-  if (param_2 == (AD_UserInfo *)0x0) {
+  if (userInfo == (AD_UserInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp",0x125,
                        ASSERT_TYPE_ASSERT,"userInfo != nullptr","userInfo != nullptr");
   }
-  if ((param_2->userId == AD_InvalidUser.userId) &&
-     (param_2->platformId == AD_InvalidUser.platformId)) {
+  if ((userInfo->userId == AD_InvalidUser.userId) &&
+     (userInfo->platformId == AD_InvalidUser.platformId)) {
     AD_LogFunc("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp","297",Warn,
                "Tried to deactivate an invalid user");
-    AVar5 = AD_GetLogBreakLevel();
-    if (AVar5 < Error) {
-      pcVar3 = (code *)swi(3);
-      uVar6 = (*pcVar3)();
-      return uVar6;
+    AVar4 = AD_GetLogBreakLevel();
+    if (AVar4 < Error) {
+      pcVar2 = (code *)swi(3);
+      uVar5 = (*pcVar2)();
+      return uVar5;
     }
     return 2;
   }
-  pAVar1 = &param_1->spinLock;
-  iVar7 = AD_InterlockedCompareExchange(&pAVar1->spinLock,1,0);
-  while (iVar7 != 0) {
+  destination = &userManager->spinLock;
+  iVar6 = AD_InterlockedCompareExchange(&destination->spinLock,1,0);
+  while (iVar6 != 0) {
     AD_Sleep(0);
-    iVar7 = AD_InterlockedCompareExchange(&pAVar1->spinLock,1,0);
+    iVar6 = AD_InterlockedCompareExchange(&destination->spinLock,1,0);
   }
-  pAVar2 = (param_1->pendingUserInfo).m_elements;
-  pAVar8 = pAVar2;
-  uVar6 = 0;
-  while ((uVar9 = uVar6, pAVar8->userId != param_2->userId ||
-         (*(ulong64 *)((longlong)param_1 + (0x48 - (longlong)pAVar2) + (longlong)pAVar8) !=
-          param_2->platformId))) {
-    uVar6 = uVar9 + 1;
-    pAVar8 = pAVar8 + 1;
-    uVar9 = 2;
-    if (1 < uVar6) {
+  pAVar1 = (userManager->pendingUserInfo).m_elements;
+  pAVar7 = pAVar1;
+  uVar5 = 0;
+  while ((uVar8 = uVar5, pAVar7->userId != userInfo->userId ||
+         (*(ulong64 *)((longlong)userManager + (0x48 - (longlong)pAVar1) + (longlong)pAVar7) !=
+          userInfo->platformId))) {
+    uVar5 = uVar8 + 1;
+    pAVar7 = pAVar7 + 1;
+    uVar8 = 2;
+    if (1 < uVar5) {
 LAB_1437d2c77:
       AD_LogFunc("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp","328",Warn,
                  "Tried to deactivate an unknown user");
-      AVar5 = AD_GetLogBreakLevel();
-      if (AVar5 < Error) {
-        pcVar3 = (code *)swi(3);
-        uVar6 = (*pcVar3)();
-        return uVar6;
+      AVar4 = AD_GetLogBreakLevel();
+      if (AVar4 < Error) {
+        pcVar2 = (code *)swi(3);
+        uVar5 = (*pcVar2)();
+        return uVar5;
       }
 LAB_1437d2ca2:
-      iVar7 = AD_InterlockedCompareExchange(&pAVar1->spinLock,0,1);
-      if (iVar7 != 1) {
+      iVar6 = AD_InterlockedCompareExchange(&destination->spinLock,0,1);
+      if (iVar6 != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_interlocked.h",0x2c,
                            ASSERT_TYPE_ASSERT,
                            "( AD_InterlockedCompareExchange( spinLock, 0, 1 ) ) == ( 1 )",
                            "( AD_InterlockedCompareExchange( spinLock, 0, 1 ) ) == ( 1 )");
       }
-      return uVar9;
+      return uVar8;
     }
   }
-  if (uVar9 != 2) {
+  if (uVar8 != 2) {
     while( true ) {
-      if (1 < uVar9) {
+      if (1 < uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                            ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
       }
-      if (((param_1->pendingUserInfo).m_elements[uVar9].userId ==
-           (param_1->currentUserInfo).m_elements[uVar9].userId) &&
-         ((param_1->pendingUserInfo).m_elements[uVar9].platformId ==
-          (param_1->currentUserInfo).m_elements[uVar9].platformId)) break;
-      iVar7 = AD_InterlockedCompareExchange(&pAVar1->spinLock,0,1);
-      if (iVar7 != 1) {
+      if (((userManager->pendingUserInfo).m_elements[uVar8].userId ==
+           (userManager->currentUserInfo).m_elements[uVar8].userId) &&
+         ((userManager->pendingUserInfo).m_elements[uVar8].platformId ==
+          (userManager->currentUserInfo).m_elements[uVar8].platformId)) break;
+      iVar6 = AD_InterlockedCompareExchange(&destination->spinLock,0,1);
+      if (iVar6 != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_interlocked.h",0x2c,
                            ASSERT_TYPE_ASSERT,
@@ -796,28 +798,28 @@ LAB_1437d2ca2:
       }
       AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_user.cpp","318",Trace,
                   "Waiting for interface to process previous user info for user handle %d");
-      AVar5 = AD_GetLogBreakLevel();
-      if (AVar5 == Trace) {
-        pcVar3 = (code *)swi(3);
-        uVar6 = (*pcVar3)();
-        return uVar6;
+      AVar4 = AD_GetLogBreakLevel();
+      if (AVar4 == Trace) {
+        pcVar2 = (code *)swi(3);
+        uVar5 = (*pcVar2)();
+        return uVar5;
       }
       AD_Sleep(1);
-      iVar7 = AD_InterlockedCompareExchange(&pAVar1->spinLock,1,0);
-      while (iVar7 != 0) {
+      iVar6 = AD_InterlockedCompareExchange(&destination->spinLock,1,0);
+      while (iVar6 != 0) {
         AD_Sleep(0);
-        iVar7 = AD_InterlockedCompareExchange(&pAVar1->spinLock,1,0);
+        iVar6 = AD_InterlockedCompareExchange(&destination->spinLock,1,0);
       }
     }
-    AVar4._4_4_ = AD_InvalidUser._4_4_;
-    AVar4.userId = AD_InvalidUser.userId;
-    AVar4.platformId = AD_InvalidUser.platformId;
-    if (1 < uVar9) {
+    AVar3._4_4_ = AD_InvalidUser._4_4_;
+    AVar3.userId = AD_InvalidUser.userId;
+    AVar3.platformId = AD_InvalidUser.platformId;
+    if (1 < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x9a,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    pAVar2[uVar9] = AVar4;
+    pAVar1[uVar8] = AVar3;
     goto LAB_1437d2ca2;
   }
   goto LAB_1437d2c77;

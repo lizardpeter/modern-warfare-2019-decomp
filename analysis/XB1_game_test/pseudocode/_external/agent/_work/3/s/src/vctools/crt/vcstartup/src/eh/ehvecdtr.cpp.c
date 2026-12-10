@@ -2,10 +2,10 @@
 
 // 1438AE348  ArrayUnwindFilter  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/eh/ehvecdtr.cpp:90)
 
-int __cdecl ArrayUnwindFilter(_EXCEPTION_POINTERS *param_1)
+int __cdecl ArrayUnwindFilter(_EXCEPTION_POINTERS *pExPtrs)
 
 {
-  if (param_1->ExceptionRecord->ExceptionCode != 0xe06d7363) {
+  if (pExPtrs->ExceptionRecord->ExceptionCode != 0xe06d7363) {
     return 0;
   }
                     /* WARNING: Subroutine does not return */
@@ -16,12 +16,12 @@ int __cdecl ArrayUnwindFilter(_EXCEPTION_POINTERS *param_1)
 // 1438AE36C  __ArrayUnwind  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/eh/ehvecdtr.cpp:114)
 
 void __cdecl
-__ArrayUnwind(void *param_1,ulong64 param_2,ulong64 param_3,_func___cdecl_void_void_ptr *param_4)
+__ArrayUnwind(void *ptr,ulong64 size,ulong64 count,_func___cdecl_void_void_ptr *destructor)
 
 {
   ulong64 uVar1;
   
-  for (uVar1 = 0; uVar1 != param_3; uVar1 = uVar1 + 1) {
+  for (uVar1 = 0; uVar1 != count; uVar1 = uVar1 + 1) {
     _guard_dispatch_icall_nop();
   }
   return;
@@ -49,10 +49,10 @@ undefined4 `__ArrayUnwind'::__l1::filt_0(undefined8 param_1,longlong param_2)
 
 void __cdecl
 _eh_vector_destructor_iterator_
-          (void *param_1,ulong64 param_2,int param_3,_func___cdecl_void_void_ptr *param_4)
+          (void *ptr,ulong64 size,int count,_func___cdecl_void_void_ptr *destructor)
 
 {
-  _eh_vector_destructor_iterator_(param_1,param_2,(longlong)param_3,param_4);
+  _eh_vector_destructor_iterator_(ptr,size,(longlong)count,destructor);
   return;
 }
 
@@ -61,13 +61,13 @@ _eh_vector_destructor_iterator_
 
 void __cdecl
 _eh_vector_destructor_iterator_
-          (void *param_1,ulong64 param_2,ulong64 param_3,_func___cdecl_void_void_ptr *param_4)
+          (void *ptr,ulong64 size,ulong64 count,_func___cdecl_void_void_ptr *destructor)
 
 {
   while( true ) {
-    if (param_3 == 0) break;
+    if (count == 0) break;
     _guard_dispatch_icall_nop();
-    param_3 = param_3 - 1;
+    count = count - 1;
   }
   return;
 }

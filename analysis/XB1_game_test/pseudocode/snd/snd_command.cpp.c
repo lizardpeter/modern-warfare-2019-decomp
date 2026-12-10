@@ -2,30 +2,30 @@
 
 // 142755F60  SND_CommandSize  (snd/snd_command.cpp:31)
 
-uint __cdecl SND_CommandSize(SndCommandType param_1)
+uint __cdecl SND_CommandSize(SndCommandType type)
 
 {
-  if (SND_COMMAND_BANK_FREE < param_1) {
+  if (SND_COMMAND_BANK_FREE < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_command.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( SND_COMMAND_COUNT )",
                        "type doesn\'t index SND_COMMAND_COUNT\n\t%i not in [0, %i)");
   }
-  return SND_COMMAND_SIZES[(int)param_1];
+  return SND_COMMAND_SIZES[(int)type];
 }
 
 
 // 142755EF0  SND_CommandName  (snd/snd_command.cpp:37)
 
-char * __cdecl SND_CommandName(SndCommandType param_1)
+char * __cdecl SND_CommandName(SndCommandType type)
 
 {
-  if (SND_COMMAND_BANK_FREE < param_1) {
+  if (SND_COMMAND_BANK_FREE < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_command.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( SND_COMMAND_COUNT )",
                        "type doesn\'t index SND_COMMAND_COUNT\n\t%i not in [0, %i)");
   }
-  return SND_COMMAND_NAMES[(int)param_1];
+  return SND_COMMAND_NAMES[(int)type];
 }
 

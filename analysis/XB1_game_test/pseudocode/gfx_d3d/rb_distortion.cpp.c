@@ -16,19 +16,19 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_Distortion_UsingAnalogDistort(GfxViewInfo *param_1)
+bool __cdecl R_Distortion_UsingAnalogDistort(GfxViewInfo *viewInfo)
 
 {
-  if (param_1 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_distortion.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  if (((((param_1->analogEffects).analogCrtEffectAmount <= 0.0) &&
-       ((param_1->analogEffects).analogInterferenceAmount <= 0.0)) &&
-      ((param_1->analogEffects).analogRewindAmount <= 0.0)) &&
-     (((param_1->analogEffects).analogRollEffectAmount <= 0.0 &&
-      ((param_1->analogEffects).analogChromaSeparationEffectAmount <= 0.0)))) {
+  if (((((viewInfo->analogEffects).analogCrtEffectAmount <= 0.0) &&
+       ((viewInfo->analogEffects).analogInterferenceAmount <= 0.0)) &&
+      ((viewInfo->analogEffects).analogRewindAmount <= 0.0)) &&
+     (((viewInfo->analogEffects).analogRollEffectAmount <= 0.0 &&
+      ((viewInfo->analogEffects).analogChromaSeparationEffectAmount <= 0.0)))) {
     return false;
   }
   return true;
@@ -51,19 +51,19 @@ bool __cdecl R_Distortion_UsingAnalogDistort(GfxViewInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_UsingDistortion(GfxViewInfo *param_1)
+bool __cdecl R_UsingDistortion(GfxViewInfo *viewInfo)
 
 {
   bool bVar1;
   
-  if (param_1 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_distortion.cpp",0x21,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  if ((param_1->digitalDistort).intensity <= 0.0) {
-    bVar1 = R_Distortion_UsingAnalogDistort(param_1);
-    if ((!bVar1) && ((param_1->waterSheetingFx).enabled == false)) {
+  if ((viewInfo->digitalDistort).intensity <= 0.0) {
+    bVar1 = R_Distortion_UsingAnalogDistort(viewInfo);
+    if ((!bVar1) && ((viewInfo->waterSheetingFx).enabled == false)) {
       return false;
     }
   }
@@ -88,16 +88,16 @@ bool __cdecl R_UsingDistortion(GfxViewInfo *param_1)
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-DistortionEffectType __cdecl R_Distortion_GetEffectType(GfxViewInfo *param_1)
+DistortionEffectType __cdecl R_Distortion_GetEffectType(GfxViewInfo *viewInfo)
 
 {
   bool bVar1;
   bool bVar2;
   bool bVar3;
   
-  bVar1 = (param_1->waterSheetingFx).enabled;
-  bVar3 = R_Distortion_UsingAnalogDistort(param_1);
-  bVar2 = 0.0 < (param_1->digitalDistort).intensity;
+  bVar1 = (viewInfo->waterSheetingFx).enabled;
+  bVar3 = R_Distortion_UsingAnalogDistort(viewInfo);
+  bVar2 = 0.0 < (viewInfo->digitalDistort).intensity;
   if (bVar1 != false) {
     if ((bVar3) || (bVar2)) {
       R_WarnOncePerFrame(R_WARN_DISTORTION_CONFLICT);
@@ -130,7 +130,8 @@ DistortionEffectType __cdecl R_Distortion_GetEffectType(GfxViewInfo *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_Distortion_UpdateWaterSheetingParams(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl
+R_Distortion_UpdateWaterSheetingParams(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   float fVar1;
@@ -140,22 +141,22 @@ void __cdecl R_Distortion_UpdateWaterSheetingParams(GfxCmdBufContext *param_1,Gf
   float fVar5;
   float fVar6;
   
-  iVar3 = (param_2->waterSheetingFx).duration;
+  iVar3 = (viewInfo->waterSheetingFx).duration;
   fVar5 = 0.0;
   if (iVar3 == 0) {
     fVar6 = 0.0;
   }
   else {
-    fVar6 = 1.0 - (float)(((param_2->waterSheetingFx).startMSec -
-                          (param_2->waterSheetingFx).currentTime) + iVar3) / (float)iVar3;
+    fVar6 = 1.0 - (float)(((viewInfo->waterSheetingFx).startMSec -
+                          (viewInfo->waterSheetingFx).currentTime) + iVar3) / (float)iVar3;
   }
-  fVar1 = (param_2->waterSheetingFx).distortionScale.v[1];
-  fVar2 = (param_2->waterSheetingFx).distortionMagnitude;
+  fVar1 = (viewInfo->waterSheetingFx).distortionScale.v[1];
+  fVar2 = (viewInfo->waterSheetingFx).distortionMagnitude;
   if (0.0 < fVar1) {
     fVar5 = 1.0 / fVar1;
   }
-  pGVar4 = param_1->source;
-  fVar1 = (param_2->waterSheetingFx).distortionScale.v[0];
+  pGVar4 = gfxContext->source;
+  fVar1 = (viewInfo->waterSheetingFx).distortionScale.v[0];
   if ((((fVar1 != (pGVar4->input).consts[0x85].v[0]) ||
        (fVar5 != *(float *)((longlong)(pGVar4->input).consts + 0x854))) ||
       (fVar2 != *(float *)((longlong)(pGVar4->input).consts + 0x858))) ||
@@ -187,24 +188,24 @@ void __cdecl R_Distortion_UpdateWaterSheetingParams(GfxCmdBufContext *param_1,Gf
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-R_Distortion_UpdateAnalogDistortionParams(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+R_Distortion_UpdateAnalogDistortionParams(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   float fVar1;
   float fVar2;
   GfxCmdBufSourceState *pGVar3;
   
-  pGVar3 = param_1->source;
-  fVar1 = (param_2->analogEffects).analogRewindAmount;
+  pGVar3 = gfxContext->source;
+  fVar1 = (viewInfo->analogEffects).analogRewindAmount;
   *(float *)((longlong)(pGVar3->input).consts + 0x854) =
-       (param_2->analogEffects).analogInterferenceAmount;
+       (viewInfo->analogEffects).analogInterferenceAmount;
   (pGVar3->input).consts[0x85].v[0] = fVar1;
   *(undefined8 *)((longlong)(pGVar3->input).consts + 0x858) = 0;
   pGVar3->constVersions[0x85] = pGVar3->constVersions[0x85] + 1;
-  fVar1 = (param_2->analogEffects).analogCrtEffectAmount;
-  fVar2 = (param_2->analogEffects).analogRollEffectAmount;
+  fVar1 = (viewInfo->analogEffects).analogCrtEffectAmount;
+  fVar2 = (viewInfo->analogEffects).analogRollEffectAmount;
   *(float *)((longlong)(pGVar3->input).consts + 0x864) =
-       (param_2->analogEffects).analogChromaSeparationEffectAmount;
+       (viewInfo->analogEffects).analogChromaSeparationEffectAmount;
   *(float *)((longlong)(pGVar3->input).consts + 0x868) = fVar1;
   (pGVar3->input).consts[0x86].v[0] = fVar2;
   *(undefined4 *)((longlong)(pGVar3->input).consts + 0x86c) = 0;
@@ -230,15 +231,15 @@ R_Distortion_UpdateAnalogDistortionParams(GfxCmdBufContext *param_1,GfxViewInfo 
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-R_Distortion_UpdateDigitalDistortionParams(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+R_Distortion_UpdateDigitalDistortionParams(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   float fVar1;
   GfxCmdBufSourceState *pGVar2;
   
-  pGVar2 = param_1->source;
-  fVar1 = (param_2->digitalDistort).timeScale;
-  (pGVar2->input).consts[0x85].v[0] = (param_2->digitalDistort).intensity;
+  pGVar2 = gfxContext->source;
+  fVar1 = (viewInfo->digitalDistort).timeScale;
+  (pGVar2->input).consts[0x85].v[0] = (viewInfo->digitalDistort).intensity;
   *(undefined8 *)((longlong)(pGVar2->input).consts + 0x858) = 0;
   *(float *)((longlong)(pGVar2->input).consts + 0x854) = fVar1;
   pGVar2->constVersions[0x85] = pGVar2->constVersions[0x85] + 1;
@@ -275,7 +276,7 @@ R_Distortion_UpdateDigitalDistortionParams(GfxCmdBufContext *param_1,GfxViewInfo
 
 Material * __cdecl
 R_Distortion_GetMaterialAndUpdateParams
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,DistortionEffectType param_3)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,DistortionEffectType distortionType)
 
 {
   float fVar1;
@@ -286,26 +287,26 @@ R_Distortion_GetMaterialAndUpdateParams
   float fVar6;
   float fVar7;
   
-  if (param_3 == DISTORTION_EFFECT_TYPE_NONE) {
+  if (distortionType == DISTORTION_EFFECT_TYPE_NONE) {
     return (Material *)0x0;
   }
-  if (param_3 == DISTORTION_EFFECT_TYPE_WATER) {
-    pGVar4 = param_1->source;
-    iVar3 = (param_2->waterSheetingFx).duration;
+  if (distortionType == DISTORTION_EFFECT_TYPE_WATER) {
+    pGVar4 = gfxContext->source;
+    iVar3 = (viewInfo->waterSheetingFx).duration;
     fVar6 = 0.0;
     if (iVar3 == 0) {
       fVar7 = 0.0;
     }
     else {
-      fVar7 = 1.0 - (float)(((param_2->waterSheetingFx).startMSec -
-                            (param_2->waterSheetingFx).currentTime) + iVar3) / (float)iVar3;
+      fVar7 = 1.0 - (float)(((viewInfo->waterSheetingFx).startMSec -
+                            (viewInfo->waterSheetingFx).currentTime) + iVar3) / (float)iVar3;
     }
-    fVar1 = (param_2->waterSheetingFx).distortionScale.v[1];
-    fVar2 = (param_2->waterSheetingFx).distortionMagnitude;
+    fVar1 = (viewInfo->waterSheetingFx).distortionScale.v[1];
+    fVar2 = (viewInfo->waterSheetingFx).distortionMagnitude;
     if (0.0 < fVar1) {
       fVar6 = 1.0 / fVar1;
     }
-    fVar1 = (param_2->waterSheetingFx).distortionScale.v[0];
+    fVar1 = (viewInfo->waterSheetingFx).distortionScale.v[0];
     if ((((fVar1 != (pGVar4->input).consts[0x85].v[0]) ||
          (fVar6 != *(float *)((longlong)(pGVar4->input).consts + 0x854))) ||
         (fVar2 != *(float *)((longlong)(pGVar4->input).consts + 0x858))) ||
@@ -318,39 +319,39 @@ R_Distortion_GetMaterialAndUpdateParams
     }
     return rgp.watersheetingMaterial;
   }
-  if (param_3 == DISTORTION_EFFECT_TYPE_DIGITAL) {
-    fVar6 = (param_2->digitalDistort).intensity;
-    pGVar4 = param_1->source;
-    *(float *)((longlong)(pGVar4->input).consts + 0x854) = (param_2->digitalDistort).timeScale;
+  if (distortionType == DISTORTION_EFFECT_TYPE_DIGITAL) {
+    fVar6 = (viewInfo->digitalDistort).intensity;
+    pGVar4 = gfxContext->source;
+    *(float *)((longlong)(pGVar4->input).consts + 0x854) = (viewInfo->digitalDistort).timeScale;
     (pGVar4->input).consts[0x85].v[0] = fVar6;
     *(undefined8 *)((longlong)(pGVar4->input).consts + 0x858) = 0;
     pGVar4->constVersions[0x85] = pGVar4->constVersions[0x85] + 1;
     return rgp.digitalDistortionMaterial;
   }
-  if (param_3 != DISTORTION_EFFECT_TYPE_ANALOG) {
+  if (distortionType != DISTORTION_EFFECT_TYPE_ANALOG) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_distortion.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"",
                        "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_distortion.cpp(151): unhandled case %d in switch statement"
                       );
   }
-  fVar6 = (param_2->analogEffects).analogRewindAmount;
-  pGVar4 = param_1->source;
+  fVar6 = (viewInfo->analogEffects).analogRewindAmount;
+  pGVar4 = gfxContext->source;
   *(float *)((longlong)(pGVar4->input).consts + 0x854) =
-       (param_2->analogEffects).analogInterferenceAmount;
+       (viewInfo->analogEffects).analogInterferenceAmount;
   (pGVar4->input).consts[0x85].v[0] = fVar6;
   *(undefined8 *)((longlong)(pGVar4->input).consts + 0x858) = 0;
   pGVar4->constVersions[0x85] = pGVar4->constVersions[0x85] + 1;
-  fVar7 = (param_2->analogEffects).analogRollEffectAmount;
-  fVar6 = (param_2->analogEffects).analogCrtEffectAmount;
+  fVar7 = (viewInfo->analogEffects).analogRollEffectAmount;
+  fVar6 = (viewInfo->analogEffects).analogCrtEffectAmount;
   *(float *)((longlong)(pGVar4->input).consts + 0x864) =
-       (param_2->analogEffects).analogChromaSeparationEffectAmount;
+       (viewInfo->analogEffects).analogChromaSeparationEffectAmount;
   *(float *)((longlong)(pGVar4->input).consts + 0x868) = fVar6;
   (pGVar4->input).consts[0x86].v[0] = fVar7;
   *(undefined4 *)((longlong)(pGVar4->input).consts + 0x86c) = 0;
   pGVar4->constVersions[0x86] = pGVar4->constVersions[0x86] + 1;
   pMVar5 = rgp.analogUVColorDistortionMaterial;
-  if ((param_2->thermalParams).useScopedNVG != false) {
+  if ((viewInfo->thermalParams).useScopedNVG != false) {
     pMVar5 = rgp.analogUVColorDistortionScopedMaterial;
   }
   return pMVar5;
@@ -388,8 +389,8 @@ R_Distortion_GetMaterialAndUpdateParams
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_Distortion_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-                  R_RT_ColorHandle *param_4)
+R_Distortion_Apply(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *srcColor,
+                  R_RT_ColorHandle *packedStencil)
 
 {
   float fVar1;
@@ -400,11 +401,11 @@ R_Distortion_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHand
   DistortionEffectType DVar6;
   R_RT_Surface *pRVar7;
   ulonglong uVar8;
-  Material *pMVar9;
+  Material *material;
+  float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
+  float x0;
+  float s1;
   undefined1 auStackY_108 [32];
   GfxCmdBufContext local_98;
   GfxCmdBufSourceState *local_88;
@@ -412,51 +413,51 @@ R_Distortion_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHand
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_108;
-  DVar6 = R_Distortion_GetEffectType(param_2);
-  fVar13 = 1.0;
-  fVar12 = 0.0;
+  DVar6 = R_Distortion_GetEffectType(viewInfo);
+  s1 = 1.0;
+  x0 = 0.0;
   if (DVar6 != DISTORTION_EFFECT_TYPE_NONE) {
     if (DVar6 == DISTORTION_EFFECT_TYPE_WATER) {
-      local_88 = param_1->source;
-      pGStack_80 = param_1->state;
-      iVar4 = (param_2->waterSheetingFx).duration;
+      local_88 = gfxContext->source;
+      pGStack_80 = gfxContext->state;
+      iVar4 = (viewInfo->waterSheetingFx).duration;
       if (iVar4 == 0) {
-        fVar11 = 0.0;
-      }
-      else {
-        fVar11 = 1.0 - (float)(((param_2->waterSheetingFx).startMSec -
-                               (param_2->waterSheetingFx).currentTime) + iVar4) / (float)iVar4;
-      }
-      fVar10 = (param_2->waterSheetingFx).distortionScale.v[1];
-      fVar1 = (param_2->waterSheetingFx).distortionMagnitude;
-      if (fVar10 <= 0.0) {
         fVar10 = 0.0;
       }
       else {
-        fVar10 = 1.0 / fVar10;
+        fVar10 = 1.0 - (float)(((viewInfo->waterSheetingFx).startMSec -
+                               (viewInfo->waterSheetingFx).currentTime) + iVar4) / (float)iVar4;
       }
-      fVar2 = (param_2->waterSheetingFx).distortionScale.v[0];
+      fVar9 = (viewInfo->waterSheetingFx).distortionScale.v[1];
+      fVar1 = (viewInfo->waterSheetingFx).distortionMagnitude;
+      if (fVar9 <= 0.0) {
+        fVar9 = 0.0;
+      }
+      else {
+        fVar9 = 1.0 / fVar9;
+      }
+      fVar2 = (viewInfo->waterSheetingFx).distortionScale.v[0];
       if ((((fVar2 != (local_88->input).consts[0x85].v[0]) ||
-           (fVar10 != *(float *)((longlong)(local_88->input).consts + 0x854))) ||
+           (fVar9 != *(float *)((longlong)(local_88->input).consts + 0x854))) ||
           (fVar1 != *(float *)((longlong)(local_88->input).consts + 0x858))) ||
-         (pMVar9 = rgp.watersheetingMaterial,
-         fVar11 != *(float *)((longlong)(local_88->input).consts + 0x85c))) {
+         (material = rgp.watersheetingMaterial,
+         fVar10 != *(float *)((longlong)(local_88->input).consts + 0x85c))) {
         (local_88->input).consts[0x85].v[0] = fVar2;
-        *(float *)((longlong)(local_88->input).consts + 0x854) = fVar10;
+        *(float *)((longlong)(local_88->input).consts + 0x854) = fVar9;
         *(float *)((longlong)(local_88->input).consts + 0x858) = fVar1;
-        *(float *)((longlong)(local_88->input).consts + 0x85c) = fVar11;
+        *(float *)((longlong)(local_88->input).consts + 0x85c) = fVar10;
         local_88->constVersions[0x85] = local_88->constVersions[0x85] + 1;
-        pMVar9 = rgp.watersheetingMaterial;
+        material = rgp.watersheetingMaterial;
       }
     }
     else if (DVar6 == DISTORTION_EFFECT_TYPE_DIGITAL) {
-      pGVar5 = param_1->source;
-      fVar11 = (param_2->digitalDistort).intensity;
-      *(float *)((longlong)(pGVar5->input).consts + 0x854) = (param_2->digitalDistort).timeScale;
-      (pGVar5->input).consts[0x85].v[0] = fVar11;
+      pGVar5 = gfxContext->source;
+      fVar10 = (viewInfo->digitalDistort).intensity;
+      *(float *)((longlong)(pGVar5->input).consts + 0x854) = (viewInfo->digitalDistort).timeScale;
+      (pGVar5->input).consts[0x85].v[0] = fVar10;
       *(undefined8 *)((longlong)(pGVar5->input).consts + 0x858) = 0;
       pGVar5->constVersions[0x85] = pGVar5->constVersions[0x85] + 1;
-      pMVar9 = rgp.digitalDistortionMaterial;
+      material = rgp.digitalDistortionMaterial;
     }
     else {
       if (DVar6 != DISTORTION_EFFECT_TYPE_ANALOG) {
@@ -466,29 +467,29 @@ R_Distortion_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHand
                            "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_distortion.cpp(151): unhandled case %d in switch statement"
                           );
       }
-      fVar11 = (param_2->analogEffects).analogRewindAmount;
-      pGVar5 = param_1->source;
+      fVar10 = (viewInfo->analogEffects).analogRewindAmount;
+      pGVar5 = gfxContext->source;
       *(float *)((longlong)(pGVar5->input).consts + 0x854) =
-           (param_2->analogEffects).analogInterferenceAmount;
-      (pGVar5->input).consts[0x85].v[0] = fVar11;
+           (viewInfo->analogEffects).analogInterferenceAmount;
+      (pGVar5->input).consts[0x85].v[0] = fVar10;
       *(undefined8 *)((longlong)(pGVar5->input).consts + 0x858) = 0;
       pGVar5->constVersions[0x85] = pGVar5->constVersions[0x85] + 1;
-      fVar11 = (param_2->analogEffects).analogCrtEffectAmount;
-      fVar10 = (param_2->analogEffects).analogRollEffectAmount;
+      fVar10 = (viewInfo->analogEffects).analogCrtEffectAmount;
+      fVar9 = (viewInfo->analogEffects).analogRollEffectAmount;
       *(float *)((longlong)(pGVar5->input).consts + 0x864) =
-           (param_2->analogEffects).analogChromaSeparationEffectAmount;
-      *(float *)((longlong)(pGVar5->input).consts + 0x868) = fVar11;
-      (pGVar5->input).consts[0x86].v[0] = fVar10;
+           (viewInfo->analogEffects).analogChromaSeparationEffectAmount;
+      *(float *)((longlong)(pGVar5->input).consts + 0x868) = fVar10;
+      (pGVar5->input).consts[0x86].v[0] = fVar9;
       *(undefined4 *)((longlong)(pGVar5->input).consts + 0x86c) = 0;
       pGVar5->constVersions[0x86] = pGVar5->constVersions[0x86] + 1;
-      pMVar9 = rgp.analogUVColorDistortionMaterial;
-      if ((param_2->thermalParams).useScopedNVG != false) {
-        pMVar9 = rgp.analogUVColorDistortionScopedMaterial;
+      material = rgp.analogUVColorDistortionMaterial;
+      if ((viewInfo->thermalParams).useScopedNVG != false) {
+        material = rgp.analogUVColorDistortionScopedMaterial;
       }
     }
-    if (pMVar9 != (Material *)0x0) {
-      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-      pGVar5 = param_1->source;
+    if (material != (Material *)0x0) {
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColor);
+      pGVar5 = gfxContext->source;
       if (pGVar5 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -500,8 +501,8 @@ R_Distortion_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHand
                            ASSERT_TYPE_ASSERT,"(input)","%s");
       }
       (pGVar5->input).codeImages[4] = &(pRVar7->m_image).m_base;
-      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
-      pGVar5 = param_1->source;
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)packedStencil);
+      pGVar5 = gfxContext->source;
       if (pGVar5 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -509,28 +510,28 @@ R_Distortion_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHand
       }
       if (pGVar5 != (GfxCmdBufSourceState *)0xfffffffffffff900) {
         (pGVar5->input).codeImages[0x4f] = &(pRVar7->m_image).m_base;
-        DVar6 = R_Distortion_GetEffectType(param_2);
-        if (((param_2->thermalParams).useScopedNVG == false) ||
+        DVar6 = R_Distortion_GetEffectType(viewInfo);
+        if (((viewInfo->thermalParams).useScopedNVG == false) ||
            (DVar6 != DISTORTION_EFFECT_TYPE_ANALOG)) {
           local_88 = (GfxCmdBufSourceState *)0x0;
-          pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+          pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColor);
           pGStack_80 = (GfxCmdBufState *)
                        CONCAT44(pGStack_80._4_4_,(uint)(pRVar7->m_image).m_base.width);
-          pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-          local_98.source = param_1->source;
-          local_98.state = param_1->state;
+          pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColor);
+          local_98.source = gfxContext->source;
+          local_98.state = gfxContext->state;
           uVar3 = (pRVar7->m_image).m_base.height;
           uVar8 = (ulonglong)pGStack_80 & 0xffffffff;
           pGStack_80 = (GfxCmdBufState *)(ulonglong)CONCAT24(uVar3,(uint)pGStack_80);
           RB_ViewportFilterDirectInternal
-                    (&local_98,pMVar9,0xffffffff,(GfxViewport *)&local_88,fVar12,fVar12,(float)uVar8
-                     ,(float)uVar3,fVar12,fVar12,fVar13,fVar13,
+                    (&local_98,material,0xffffffff,(GfxViewport *)&local_88,x0,x0,(float)uVar8,
+                     (float)uVar3,x0,x0,s1,s1,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_distortion.cpp(175)");
         }
         else {
-          local_88 = param_1->source;
-          pGStack_80 = param_1->state;
-          RB_ScopeSizeScreenFilter((GfxCmdBufContext *)&local_88,param_2,pMVar9,(vec2_t *)0x0);
+          local_88 = gfxContext->source;
+          pGStack_80 = gfxContext->state;
+          RB_ScopeSizeScreenFilter((GfxCmdBufContext *)&local_88,viewInfo,material,(vec2_t *)0x0);
         }
         return;
       }
@@ -571,23 +572,23 @@ R_Distortion_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHand
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-RB_Distortion_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group *param_3,
-                   R_RT_ColorHandle *param_4)
+RB_Distortion_Apply(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_Group *activeGroup,
+                   R_RT_ColorHandle *packedStencil)
 
 {
   ushort uVar1;
   uint uVar2;
   uint uVar3;
-  GfxCmdBufState *pGVar4;
-  R_RT_Tracking_HandleInfo *pRVar5;
-  char **ppcVar6;
+  GfxCmdBufState *state;
+  R_RT_Tracking_HandleInfo *pRVar4;
+  char **ppcVar5;
+  dvar_t *pdVar6;
   dvar_t *pdVar7;
-  dvar_t *pdVar8;
-  DistortionEffectType DVar9;
-  R_RT_Surface *pRVar10;
-  R_RT_Handle *pRVar11;
+  DistortionEffectType DVar8;
+  R_RT_Surface *pRVar9;
+  R_RT_Handle *pRVar10;
+  R_RT_Flags RVar11;
   R_RT_Flags RVar12;
-  R_RT_Flags RVar13;
   undefined1 auStackY_348 [32];
   undefined1 local_2a8 [16];
   undefined4 uStack_298;
@@ -604,25 +605,25 @@ RB_Distortion_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group *p
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_348;
-  local_248 = param_4;
-  DVar9 = R_Distortion_GetEffectType(param_2);
-  if (DVar9 == DISTORTION_EFFECT_TYPE_NONE) {
+  local_248 = packedStencil;
+  DVar8 = R_Distortion_GetEffectType(viewInfo);
+  if (DVar8 == DISTORTION_EFFECT_TYPE_NONE) {
     return;
   }
-  R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"RB_ApplyUVDistortion");
+  R_ProfBeginNamedEvent((CmdBufState *)gfxContext->state,"RB_ApplyUVDistortion");
   R_GPU_BeginTimer(GPU_TIMER_MERGED_POSTFX);
-  pdVar7 = DCONST_DVARINT_r_dccPostFX;
-  if (param_3->m_colorRtCount != '\x01') {
+  pdVar6 = DCONST_DVARINT_r_dccPostFX;
+  if (activeGroup->m_colorRtCount != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x22f,
                        ASSERT_TYPE_ASSERT,"(this->m_colorRtCount == 1)","%s");
   }
-  local_288.m_surfaceID = *(ushort *)&param_3->m_colorRts[0].field_0x0;
-  local_288._2_6_ = *(undefined6 *)&param_3->m_colorRts[0].field_0x2;
-  local_288.m_tracking.m_allocCounter = *(uint *)&param_3->m_colorRts[0].field_0x8;
-  local_288.m_tracking._4_4_ = *(undefined4 *)&param_3->m_colorRts[0].field_0xc;
-  local_288.m_tracking.m_name = *(char **)&param_3->m_colorRts[0].field_0x10;
-  local_288.m_tracking.m_location = *(char **)&param_3->m_colorRts[0].field_0x18;
+  local_288.m_surfaceID = *(ushort *)&activeGroup->m_colorRts[0].field_0x0;
+  local_288._2_6_ = *(undefined6 *)&activeGroup->m_colorRts[0].field_0x2;
+  local_288.m_tracking.m_allocCounter = *(uint *)&activeGroup->m_colorRts[0].field_0x8;
+  local_288.m_tracking._4_4_ = *(undefined4 *)&activeGroup->m_colorRts[0].field_0xc;
+  local_288.m_tracking.m_name = *(char **)&activeGroup->m_colorRts[0].field_0x10;
+  local_288.m_tracking.m_location = *(char **)&activeGroup->m_colorRts[0].field_0x18;
   local_218._0_8_ = local_288._0_8_;
   local_218.m_tracking._0_8_ = local_288.m_tracking._0_8_;
   local_218.m_tracking.m_name = local_288.m_tracking.m_name;
@@ -633,12 +634,12 @@ RB_Distortion_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group *p
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_r_dccPostFX);
-  pdVar8 = r_deviceDebug;
-  if ((pdVar7->current).integer == 1) {
-    RVar12 = R_RT_Flag_Dcc;
+  pdVar7 = r_deviceDebug;
+  if ((pdVar6->current).integer == 1) {
+    RVar11 = R_RT_Flag_Dcc;
   }
   else {
-    RVar12 = R_RT_Flag_MaskBaseOnly;
+    RVar11 = R_RT_Flag_MaskBaseOnly;
   }
   if (r_deviceDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -646,28 +647,28 @@ RB_Distortion_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group *p
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(r_deviceDebug);
-  pdVar7 = DCONST_DVARBOOL_r_esramPostFX;
-  if ((pdVar8->current).enabled == false) {
+  pdVar6 = DCONST_DVARBOOL_r_esramPostFX;
+  if ((pdVar7->current).enabled == false) {
     if (DCONST_DVARBOOL_r_esramPostFX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_r_esramPostFX);
-    RVar13 = R_RT_Flag_RTView|R_RT_Flag_PreferESRAM;
-    if ((pdVar7->current).enabled != false) goto LAB_1423d136c;
+    RVar12 = R_RT_Flag_RTView|R_RT_Flag_PreferESRAM;
+    if ((pdVar6->current).enabled != false) goto LAB_1423d136c;
   }
-  RVar13 = R_RT_Flag_RTView;
+  RVar12 = R_RT_Flag_RTView;
 LAB_1423d136c:
-  pRVar10 = R_RT_Handle::GetSurface(&local_288);
-  uVar2 = pRVar10->m_allocHeight;
-  pRVar10 = R_RT_Handle::GetSurface(&local_288);
-  uVar3 = pRVar10->m_allocWidth;
-  pRVar10 = R_RT_Handle::GetSurface(&local_288);
-  uVar1 = (pRVar10->m_image).m_base.height;
-  pRVar10 = R_RT_Handle::GetSurface(&local_288);
-  pRVar11 = R_RT_CreateInternal(&local_268,(uint)(pRVar10->m_image).m_base.width,(uint)uVar1,uVar3,
-                                uVar2,1,1,1,DAT_148003a24,RVar13 | RVar12,R_RT_FlagInternal_None,
+  pRVar9 = R_RT_Handle::GetSurface(&local_288);
+  uVar2 = pRVar9->m_allocHeight;
+  pRVar9 = R_RT_Handle::GetSurface(&local_288);
+  uVar3 = pRVar9->m_allocWidth;
+  pRVar9 = R_RT_Handle::GetSurface(&local_288);
+  uVar1 = (pRVar9->m_image).m_base.height;
+  pRVar9 = R_RT_Handle::GetSurface(&local_288);
+  pRVar10 = R_RT_CreateInternal(&local_268,(uint)(pRVar9->m_image).m_base.width,(uint)uVar1,uVar3,
+                                uVar2,1,1,1,DAT_148003a24,RVar12 | RVar11,R_RT_FlagInternal_None,
                                 &colorBlack,
                                 D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                                 D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,"uv distort color",0,
@@ -675,23 +676,23 @@ LAB_1423d136c:
                                 (R_RT_DisplayContext *)0x0,
                                 "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_distortion.cpp(191)"
                                );
-  local_2a8._0_4_ = *(undefined4 *)pRVar11;
-  local_2a8._4_4_ = *(undefined4 *)&pRVar11->field_0x4;
-  local_288.m_surfaceID = pRVar11->m_surfaceID;
-  local_288._2_6_ = *(undefined6 *)&pRVar11->field_0x2;
-  pRVar5 = &pRVar11->m_tracking;
-  local_2a8._8_4_ = pRVar5->m_allocCounter;
-  local_2a8._12_4_ = *(undefined4 *)&(pRVar11->m_tracking).field_0x4;
-  local_288.m_tracking.m_allocCounter = pRVar5->m_allocCounter;
-  local_288.m_tracking._4_4_ = *(undefined4 *)&pRVar5->field_0x4;
-  ppcVar6 = &(pRVar11->m_tracking).m_name;
-  uStack_298 = *(undefined4 *)ppcVar6;
-  uStack_294 = *(undefined4 *)((longlong)&(pRVar11->m_tracking).m_name + 4);
-  local_288.m_tracking.m_name = *ppcVar6;
-  ppcVar6 = &(pRVar11->m_tracking).m_location;
-  uStack_290 = *(undefined4 *)ppcVar6;
-  uStack_28c = *(undefined4 *)((longlong)&(pRVar11->m_tracking).m_location + 4);
-  local_288.m_tracking.m_location = *ppcVar6;
+  local_2a8._0_4_ = *(undefined4 *)pRVar10;
+  local_2a8._4_4_ = *(undefined4 *)&pRVar10->field_0x4;
+  local_288.m_surfaceID = pRVar10->m_surfaceID;
+  local_288._2_6_ = *(undefined6 *)&pRVar10->field_0x2;
+  pRVar4 = &pRVar10->m_tracking;
+  local_2a8._8_4_ = pRVar4->m_allocCounter;
+  local_2a8._12_4_ = *(undefined4 *)&(pRVar10->m_tracking).field_0x4;
+  local_288.m_tracking.m_allocCounter = pRVar4->m_allocCounter;
+  local_288.m_tracking._4_4_ = *(undefined4 *)&pRVar4->field_0x4;
+  ppcVar5 = &(pRVar10->m_tracking).m_name;
+  uStack_298 = *(undefined4 *)ppcVar5;
+  uStack_294 = *(undefined4 *)((longlong)&(pRVar10->m_tracking).m_name + 4);
+  local_288.m_tracking.m_name = *ppcVar5;
+  ppcVar5 = &(pRVar10->m_tracking).m_location;
+  uStack_290 = *(undefined4 *)ppcVar5;
+  uStack_28c = *(undefined4 *)((longlong)&(pRVar10->m_tracking).m_location + 4);
+  local_288.m_tracking.m_location = *ppcVar5;
   if ((local_2a8._0_4_ & 0xffff) == 0) {
     if (local_2a8._8_4_ != 0) {
                     /* WARNING: Subroutine does not return */
@@ -701,8 +702,8 @@ LAB_1423d136c:
   }
   else {
     R_RT_Handle::GetSurface((R_RT_Handle *)local_2a8);
-    pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)local_2a8);
-    if ((pRVar10->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
+    pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)local_2a8);
+    if ((pRVar9->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
         R_RT_FlagInternal_None) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0xd9,
@@ -716,7 +717,7 @@ LAB_1423d136c:
     local_288.m_tracking.m_name = (char *)CONCAT44(uStack_294,uStack_298);
     local_288.m_tracking.m_location = (char *)CONCAT44(uStack_28c,uStack_290);
   }
-  pGVar4 = param_1->state;
+  state = gfxContext->state;
   local_238._4_4_ = local_2a8._4_4_;
   local_238._0_4_ = local_2a8._0_4_;
   local_238.m_tracking._4_4_ = local_2a8._12_4_;
@@ -724,14 +725,14 @@ LAB_1423d136c:
   local_238.m_tracking.m_name = (char *)CONCAT44(uStack_294,uStack_298);
   local_238.m_tracking.m_location = (char *)CONCAT44(uStack_28c,uStack_290);
   R_AddRenderTargetTransition
-            (pGVar4,(R_RT_ColorHandle *)&local_238,RENDERTARGET_TRANSITION_MODE_WRITE,
+            (state,(R_RT_ColorHandle *)&local_238,RENDERTARGET_TRANSITION_MODE_WRITE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)pGVar4);
-  pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)local_2a8);
-  uVar1 = (pRVar10->m_image).m_base.height;
-  pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)local_2a8);
+  R_FlushResourceTransitions((CmdBufState *)state);
+  pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)local_2a8);
+  uVar1 = (pRVar9->m_image).m_base.height;
+  pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)local_2a8);
   R_SetRenderTargetSize
-            (param_1->source,(uint)(pRVar10->m_image).m_base.width,(uint)uVar1,
+            (gfxContext->source,(uint)(pRVar9->m_image).m_base.width,(uint)uVar1,
              GFX_USE_VIEWPORT_FOR_VIEW);
   local_238.m_surfaceID = local_288.m_surfaceID;
   local_238._2_6_ = local_288._2_6_;
@@ -758,8 +759,8 @@ LAB_1423d136c:
   local_128.m_colorRts[3]._0_8_ = local_1f8.m_colorRts[3]._0_8_;
   local_128.m_colorRts[3]._8_8_ = local_1f8.m_colorRts[3]._8_8_;
   local_128.m_colorRts[3]._16_8_ = local_1f8.m_colorRts[3]._16_8_;
-  local_2a8._0_8_ = param_1->source;
-  local_2a8._8_8_ = param_1->state;
+  local_2a8._0_8_ = gfxContext->source;
+  local_2a8._8_8_ = gfxContext->state;
   local_128.m_colorRts[3]._24_8_ = local_1f8.m_colorRts[3]._24_8_;
   local_128.m_depthRt._0_8_ = local_1f8.m_depthRt._0_8_;
   local_128.m_depthRt._8_8_ = local_1f8.m_depthRt._8_8_;
@@ -778,15 +779,15 @@ LAB_1423d136c:
   local_238.m_tracking._4_4_ = *(undefined4 *)&local_248->field_0xc;
   local_238.m_tracking.m_name = *(char **)&local_248->field_0x10;
   local_238.m_tracking.m_location = *(char **)&local_248->field_0x18;
-  local_2a8._0_8_ = param_1->source;
-  local_2a8._8_8_ = param_1->state;
+  local_2a8._0_8_ = gfxContext->source;
+  local_2a8._8_8_ = gfxContext->state;
   local_268.m_surfaceID = local_218.m_surfaceID;
   local_268._2_6_ = local_218._2_6_;
   local_268.m_tracking.m_allocCounter = local_218.m_tracking.m_allocCounter;
   local_268.m_tracking._4_4_ = local_218.m_tracking._4_4_;
   local_268.m_tracking.m_name = local_218.m_tracking.m_name;
   local_268.m_tracking.m_location = local_218.m_tracking.m_location;
-  R_Distortion_Apply((GfxCmdBufContext *)local_2a8,param_2,(R_RT_ColorHandle *)&local_268,
+  R_Distortion_Apply((GfxCmdBufContext *)local_2a8,viewInfo,(R_RT_ColorHandle *)&local_268,
                      (R_RT_ColorHandle *)&local_238);
   local_268.m_surfaceID = local_288.m_surfaceID;
   local_268._2_6_ = local_288._2_6_;
@@ -795,17 +796,17 @@ LAB_1423d136c:
   local_268.m_tracking.m_name = local_288.m_tracking.m_name;
   local_268.m_tracking.m_location = local_288.m_tracking.m_location;
   R_AddRenderTargetTransition
-            (pGVar4,(R_RT_ColorHandle *)&local_268,RENDERTARGET_TRANSITION_MODE_READ,
+            (state,(R_RT_ColorHandle *)&local_268,RENDERTARGET_TRANSITION_MODE_READ,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)pGVar4);
+  R_FlushResourceTransitions((CmdBufState *)state);
   local_268.m_surfaceID = local_218.m_surfaceID;
   local_268._2_6_ = local_218._2_6_;
   local_268.m_tracking.m_allocCounter = local_218.m_tracking.m_allocCounter;
   local_268.m_tracking._4_4_ = local_218.m_tracking._4_4_;
   local_268.m_tracking.m_name = local_218.m_tracking.m_name;
   local_268.m_tracking.m_location = local_218.m_tracking.m_location;
-  local_2a8._0_8_ = param_1->source;
-  local_2a8._8_8_ = param_1->state;
+  local_2a8._0_8_ = gfxContext->source;
+  local_2a8._8_8_ = gfxContext->state;
   R_RT_Destroy((GfxCmdBufContext *)local_2a8,(R_RT_ColorHandle *)&local_268);
   local_268.m_surfaceID = local_288.m_surfaceID;
   local_268._2_6_ = local_288._2_6_;
@@ -813,9 +814,9 @@ LAB_1423d136c:
   local_268.m_tracking._4_4_ = local_288.m_tracking._4_4_;
   local_268.m_tracking.m_name = local_288.m_tracking.m_name;
   local_268.m_tracking.m_location = local_288.m_tracking.m_location;
-  R_RT_Group::AssignColor(param_3,(R_RT_ColorHandle *)&local_268);
+  R_RT_Group::AssignColor(activeGroup,(R_RT_ColorHandle *)&local_268);
   R_GPU_EndTimer();
-  R_ProfEndNamedEvent((CmdBufState *)pGVar4);
+  R_ProfEndNamedEvent((CmdBufState *)state);
   return;
 }
 
@@ -836,12 +837,12 @@ LAB_1423d136c:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_Distortion_Enabled(GfxViewInfo *param_1)
+bool __cdecl R_Distortion_Enabled(GfxViewInfo *viewInfo)
 
 {
   DistortionEffectType DVar1;
   
-  DVar1 = R_Distortion_GetEffectType(param_1);
+  DVar1 = R_Distortion_GetEffectType(viewInfo);
   return DVar1 != DISTORTION_EFFECT_TYPE_NONE;
 }
 
@@ -862,13 +863,13 @@ bool __cdecl R_Distortion_Enabled(GfxViewInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_Distortion_Scoped(GfxViewInfo *param_1)
+bool __cdecl R_Distortion_Scoped(GfxViewInfo *viewInfo)
 
 {
   DistortionEffectType DVar1;
   
-  DVar1 = R_Distortion_GetEffectType(param_1);
-  if (((param_1->thermalParams).useScopedNVG != false) && (DVar1 == DISTORTION_EFFECT_TYPE_ANALOG))
+  DVar1 = R_Distortion_GetEffectType(viewInfo);
+  if (((viewInfo->thermalParams).useScopedNVG != false) && (DVar1 == DISTORTION_EFFECT_TYPE_ANALOG))
   {
     return true;
   }

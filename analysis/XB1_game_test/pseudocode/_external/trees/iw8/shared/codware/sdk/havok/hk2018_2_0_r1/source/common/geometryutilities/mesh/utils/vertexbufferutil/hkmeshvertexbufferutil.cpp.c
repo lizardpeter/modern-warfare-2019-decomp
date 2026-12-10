@@ -3,12 +3,14 @@
 // 142E00F70  getElementVectorArray  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:17)
 
 hkResult __cdecl
-hkMeshVertexBufferUtil::getElementVectorArray(LockedVertices *param_1,int param_2,float *param_3)
+hkMeshVertexBufferUtil::getElementVectorArray
+          (LockedVertices *lockedVertices,int bufferIndex,float *out)
 
 {
   hkResult hVar1;
   
-  hVar1 = getElementVectorArray(param_1->m_buffers + param_2,param_3,param_1->m_numVertices);
+  hVar1 = getElementVectorArray
+                    (lockedVertices->m_buffers + bufferIndex,out,lockedVertices->m_numVertices);
   return (hkResult)hVar1.m_code;
 }
 
@@ -20,7 +22,7 @@ hkMeshVertexBufferUtil::getElementVectorArray(LockedVertices *param_1,int param_
 
 hkResult __cdecl
 hkMeshVertexBufferUtil::getElementVectorArray
-          (LockedVertices *param_1,int param_2,hkBitField *param_3,float *param_4)
+          (LockedVertices *lockedVertices,int bufferIndex,hkBitField *verticesToRetrieve,float *dst)
 
 {
   void *pvVar1;
@@ -35,27 +37,27 @@ hkMeshVertexBufferUtil::getElementVectorArray
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
   iVar4 = 0;
   iVar5 = 0;
-  pBVar2 = param_1->m_buffers + param_2;
+  pBVar2 = lockedVertices->m_buffers + bufferIndex;
   local_48.m_stride = pBVar2->m_stride;
   local_48.m_element.m_dataType.m_storage = (pBVar2->m_element).m_dataType.m_storage;
   local_48.m_element.m_numValues = (pBVar2->m_element).m_numValues;
   local_48.m_element.m_usage.m_storage = (pBVar2->m_element).m_usage.m_storage;
   local_48.m_element.m_subUsage = (pBVar2->m_element).m_subUsage;
-  local_48._16_8_ = *(undefined8 *)&param_1->m_buffers[param_2].m_element.m_flags;
-  pvVar1 = param_1->m_buffers[param_2].m_start;
-  if (0 < *(int *)&param_3->field_0x10) {
+  local_48._16_8_ = *(undefined8 *)&lockedVertices->m_buffers[bufferIndex].m_element.m_flags;
+  pvVar1 = lockedVertices->m_buffers[bufferIndex].m_start;
+  if (0 < *(int *)&verticesToRetrieve->field_0x10) {
     do {
-      if ((*(uint *)(*(longlong *)param_3 + ((longlong)iVar4 >> 5) * 4) >> ((byte)iVar4 & 0x1f) & 1)
-          != 0) {
+      if ((*(uint *)(*(longlong *)verticesToRetrieve + ((longlong)iVar4 >> 5) * 4) >>
+           ((byte)iVar4 & 0x1f) & 1) != 0) {
         local_48.m_start = (void *)((longlong)(local_48.m_stride * iVar4) + (longlong)pvVar1);
-        hVar3 = getElementVectorArray(&local_48,param_4 + iVar5 * 4,1);
+        hVar3 = getElementVectorArray(&local_48,dst + iVar5 * 4,1);
         if (hVar3.m_code < 0) {
           return (hkResult)-0x7ffbfe00;
         }
         iVar5 = iVar5 + 1;
       }
       iVar4 = iVar4 + 1;
-    } while (iVar4 < *(int *)&param_3->field_0x10);
+    } while (iVar4 < *(int *)&verticesToRetrieve->field_0x10);
   }
   return (hkResult)0;
 }
@@ -65,7 +67,7 @@ hkMeshVertexBufferUtil::getElementVectorArray
 
 hkResult __cdecl
 hkMeshVertexBufferUtil::getIndexedElementVectorArray
-          (Buffer *param_1,int *param_2,float *param_3,int param_4)
+          (Buffer *buffer,int *indices,float *out,int numVertices)
 
 {
   int iVar1;
@@ -87,7 +89,7 @@ hkMeshVertexBufferUtil::getIndexedElementVectorArray
   longlong lVar17;
   
   lVar16 = 0;
-  EVar2 = param_1->m_element;
+  EVar2 = buffer->m_element;
   uVar10 = EVar2._1_4_;
   hVar7 = EVar2.m_dataType.m_storage;
   iVar12 = 0;
@@ -95,28 +97,28 @@ hkMeshVertexBufferUtil::getIndexedElementVectorArray
   if ((((EVar2.m_usage.m_storage.m_storage == '\x03') &&
        (uVar8 = uVar10 & 0xff, EVar2.m_numValues == '\x04')) &&
       (uVar8 = uVar10 & 0xff, hVar7.m_storage == '\x02')) || (hVar7.m_storage == '\b')) {
-    if (0 < param_4) {
-      uVar14 = (ulonglong)(uint)param_4;
+    if (0 < numVertices) {
+      uVar14 = (ulonglong)(uint)numVertices;
       do {
-        iVar1 = *param_2;
-        param_2 = param_2 + 1;
-        auVar3 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)(param_1->m_stride * iVar1) +
-                                                (longlong)param_1->m_start) & 0xff));
+        iVar1 = *indices;
+        indices = indices + 1;
+        auVar3 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)(buffer->m_stride * iVar1) +
+                                                (longlong)buffer->m_start) & 0xff));
         fVar4 = g_vectorfConstants[0x1f].m128_f32[1];
         fVar5 = g_vectorfConstants[0x1f].m128_f32[2];
         fVar6 = g_vectorfConstants[0x1f].m128_f32[3];
-        *param_3 = auVar3._0_4_ * g_vectorfConstants[0x1f].m128_f32[0];
-        param_3[1] = auVar3._4_4_ * fVar4;
-        param_3[2] = auVar3._8_4_ * fVar5;
-        param_3[3] = auVar3._12_4_ * fVar6;
+        *out = auVar3._0_4_ * g_vectorfConstants[0x1f].m128_f32[0];
+        out[1] = auVar3._4_4_ * fVar4;
+        out[2] = auVar3._8_4_ * fVar5;
+        out[3] = auVar3._12_4_ * fVar6;
         uVar14 = uVar14 - 1;
-        param_3 = param_3 + 4;
+        out = out + 4;
       } while (uVar14 != 0);
     }
   }
   else if (hVar7.m_storage == '\n') {
     uVar8 = uVar8 & 0xff;
-    lVar15 = (longlong)param_4;
+    lVar15 = (longlong)numVertices;
     if (4 < uVar8) {
       uVar8 = 4;
     }
@@ -124,26 +126,26 @@ hkMeshVertexBufferUtil::getIndexedElementVectorArray
       if (3 < lVar15) {
         lVar17 = (lVar15 - 4U >> 2) + 1;
         lVar16 = lVar17 * 4;
-        pfVar11 = param_3 + 2;
-        piVar13 = param_2 + 2;
+        pfVar11 = out + 2;
+        piVar13 = indices + 2;
         do {
-          pfVar11[-2] = *(float *)((longlong)(piVar13[-2] * param_1->m_stride) +
-                                  (longlong)param_1->m_start);
+          pfVar11[-2] = *(float *)((longlong)(piVar13[-2] * buffer->m_stride) +
+                                  (longlong)buffer->m_start);
           pfVar11[-1] = 0.0;
           pfVar11[0] = 0.0;
           pfVar11[1] = 0.0;
-          pfVar11[2] = *(float *)((longlong)(piVar13[-1] * param_1->m_stride) +
-                                 (longlong)param_1->m_start);
+          pfVar11[2] = *(float *)((longlong)(piVar13[-1] * buffer->m_stride) +
+                                 (longlong)buffer->m_start);
           pfVar11[3] = 0.0;
           pfVar11[4] = 0.0;
           pfVar11[5] = 0.0;
-          pfVar11[6] = *(float *)((longlong)(param_1->m_stride * *piVar13) +
-                                 (longlong)param_1->m_start);
+          pfVar11[6] = *(float *)((longlong)(buffer->m_stride * *piVar13) +
+                                 (longlong)buffer->m_start);
           pfVar11[7] = 0.0;
           pfVar11[8] = 0.0;
           pfVar11[9] = 0.0;
-          pfVar11[10] = *(float *)((longlong)(piVar13[1] * param_1->m_stride) +
-                                  (longlong)param_1->m_start);
+          pfVar11[10] = *(float *)((longlong)(piVar13[1] * buffer->m_stride) +
+                                  (longlong)buffer->m_start);
           pfVar11[0xb] = 0.0;
           pfVar11[0xc] = 0.0;
           pfVar11[0xd] = 0.0;
@@ -153,12 +155,12 @@ hkMeshVertexBufferUtil::getIndexedElementVectorArray
         } while (lVar17 != 0);
       }
       if (lVar16 < lVar15) {
-        pfVar11 = param_3 + lVar16 * 4 + 2;
+        pfVar11 = out + lVar16 * 4 + 2;
         do {
-          piVar13 = param_2 + lVar16;
+          piVar13 = indices + lVar16;
           lVar16 = lVar16 + 1;
-          pfVar11[-2] = *(float *)((longlong)(*piVar13 * param_1->m_stride) +
-                                  (longlong)param_1->m_start);
+          pfVar11[-2] = *(float *)((longlong)(*piVar13 * buffer->m_stride) +
+                                  (longlong)buffer->m_start);
           pfVar11[-1] = 0.0;
           pfVar11[0] = 0.0;
           pfVar11[1] = 0.0;
@@ -170,28 +172,27 @@ hkMeshVertexBufferUtil::getIndexedElementVectorArray
       if (3 < lVar15) {
         lVar17 = (lVar15 - 4U >> 2) + 1;
         lVar16 = lVar17 * 4;
-        pfVar11 = param_3 + 2;
-        piVar13 = param_2 + 2;
+        pfVar11 = out + 2;
+        piVar13 = indices + 2;
         do {
-          pfVar9 = (float *)((longlong)(piVar13[-2] * param_1->m_stride) +
-                            (longlong)param_1->m_start);
+          pfVar9 = (float *)((longlong)(piVar13[-2] * buffer->m_stride) + (longlong)buffer->m_start)
+          ;
           pfVar11[-2] = *pfVar9;
           pfVar11[-1] = pfVar9[1];
           pfVar11[0] = 0.0;
           pfVar11[1] = 0.0;
-          pfVar9 = (float *)((longlong)(piVar13[-1] * param_1->m_stride) +
-                            (longlong)param_1->m_start);
+          pfVar9 = (float *)((longlong)(piVar13[-1] * buffer->m_stride) + (longlong)buffer->m_start)
+          ;
           pfVar11[2] = *pfVar9;
           pfVar11[3] = pfVar9[1];
           pfVar11[4] = 0.0;
           pfVar11[5] = 0.0;
-          pfVar9 = (float *)((longlong)(param_1->m_stride * *piVar13) + (longlong)param_1->m_start);
+          pfVar9 = (float *)((longlong)(buffer->m_stride * *piVar13) + (longlong)buffer->m_start);
           pfVar11[6] = *pfVar9;
           pfVar11[7] = pfVar9[1];
           pfVar11[8] = 0.0;
           pfVar11[9] = 0.0;
-          pfVar9 = (float *)((longlong)(piVar13[1] * param_1->m_stride) + (longlong)param_1->m_start
-                            );
+          pfVar9 = (float *)((longlong)(piVar13[1] * buffer->m_stride) + (longlong)buffer->m_start);
           pfVar11[10] = *pfVar9;
           pfVar11[0xb] = pfVar9[1];
           pfVar11[0xc] = 0.0;
@@ -202,11 +203,11 @@ hkMeshVertexBufferUtil::getIndexedElementVectorArray
         } while (lVar17 != 0);
       }
       if (lVar16 < lVar15) {
-        pfVar11 = param_3 + lVar16 * 4 + 2;
+        pfVar11 = out + lVar16 * 4 + 2;
         do {
-          piVar13 = param_2 + lVar16;
+          piVar13 = indices + lVar16;
           lVar16 = lVar16 + 1;
-          pfVar9 = (float *)((longlong)(*piVar13 * param_1->m_stride) + (longlong)param_1->m_start);
+          pfVar9 = (float *)((longlong)(*piVar13 * buffer->m_stride) + (longlong)buffer->m_start);
           pfVar11[-2] = *pfVar9;
           pfVar11[-1] = pfVar9[1];
           pfVar11[0] = 0.0;
@@ -219,28 +220,27 @@ hkMeshVertexBufferUtil::getIndexedElementVectorArray
       if (3 < lVar15) {
         lVar17 = (lVar15 - 4U >> 2) + 1;
         lVar16 = lVar17 * 4;
-        pfVar11 = param_3 + 2;
-        piVar13 = param_2 + 2;
+        pfVar11 = out + 2;
+        piVar13 = indices + 2;
         do {
-          pfVar9 = (float *)((longlong)(piVar13[-2] * param_1->m_stride) +
-                            (longlong)param_1->m_start);
+          pfVar9 = (float *)((longlong)(piVar13[-2] * buffer->m_stride) + (longlong)buffer->m_start)
+          ;
           pfVar11[-2] = *pfVar9;
           pfVar11[-1] = pfVar9[1];
           *pfVar11 = pfVar9[2];
           pfVar11[1] = 0.0;
-          pfVar9 = (float *)((longlong)(piVar13[-1] * param_1->m_stride) +
-                            (longlong)param_1->m_start);
+          pfVar9 = (float *)((longlong)(piVar13[-1] * buffer->m_stride) + (longlong)buffer->m_start)
+          ;
           pfVar11[2] = *pfVar9;
           pfVar11[3] = pfVar9[1];
           pfVar11[4] = pfVar9[2];
           pfVar11[5] = 0.0;
-          pfVar9 = (float *)((longlong)(param_1->m_stride * *piVar13) + (longlong)param_1->m_start);
+          pfVar9 = (float *)((longlong)(buffer->m_stride * *piVar13) + (longlong)buffer->m_start);
           pfVar11[6] = *pfVar9;
           pfVar11[7] = pfVar9[1];
           pfVar11[8] = pfVar9[2];
           pfVar11[9] = 0.0;
-          pfVar9 = (float *)((longlong)(piVar13[1] * param_1->m_stride) + (longlong)param_1->m_start
-                            );
+          pfVar9 = (float *)((longlong)(piVar13[1] * buffer->m_stride) + (longlong)buffer->m_start);
           pfVar11[10] = *pfVar9;
           pfVar11[0xb] = pfVar9[1];
           pfVar11[0xc] = pfVar9[2];
@@ -251,11 +251,11 @@ hkMeshVertexBufferUtil::getIndexedElementVectorArray
         } while (lVar17 != 0);
       }
       if (lVar16 < lVar15) {
-        pfVar11 = param_3 + lVar16 * 4 + 2;
+        pfVar11 = out + lVar16 * 4 + 2;
         do {
-          piVar13 = param_2 + lVar16;
+          piVar13 = indices + lVar16;
           lVar16 = lVar16 + 1;
-          pfVar9 = (float *)((longlong)(*piVar13 * param_1->m_stride) + (longlong)param_1->m_start);
+          pfVar9 = (float *)((longlong)(*piVar13 * buffer->m_stride) + (longlong)buffer->m_start);
           pfVar11[-2] = *pfVar9;
           pfVar11[-1] = pfVar9[1];
           *pfVar11 = pfVar9[2];
@@ -268,28 +268,27 @@ hkMeshVertexBufferUtil::getIndexedElementVectorArray
       if (3 < lVar15) {
         lVar17 = (lVar15 - 4U >> 2) + 1;
         lVar16 = lVar17 * 4;
-        pfVar11 = param_3 + 2;
-        piVar13 = param_2 + 2;
+        pfVar11 = out + 2;
+        piVar13 = indices + 2;
         do {
-          pfVar9 = (float *)((longlong)(piVar13[-2] * param_1->m_stride) +
-                            (longlong)param_1->m_start);
+          pfVar9 = (float *)((longlong)(piVar13[-2] * buffer->m_stride) + (longlong)buffer->m_start)
+          ;
           pfVar11[-2] = *pfVar9;
           pfVar11[-1] = pfVar9[1];
           *pfVar11 = pfVar9[2];
           pfVar11[1] = pfVar9[3];
-          pfVar9 = (float *)((longlong)(piVar13[-1] * param_1->m_stride) +
-                            (longlong)param_1->m_start);
+          pfVar9 = (float *)((longlong)(piVar13[-1] * buffer->m_stride) + (longlong)buffer->m_start)
+          ;
           pfVar11[2] = *pfVar9;
           pfVar11[3] = pfVar9[1];
           pfVar11[4] = pfVar9[2];
           pfVar11[5] = pfVar9[3];
-          pfVar9 = (float *)((longlong)(*piVar13 * param_1->m_stride) + (longlong)param_1->m_start);
+          pfVar9 = (float *)((longlong)(*piVar13 * buffer->m_stride) + (longlong)buffer->m_start);
           pfVar11[6] = *pfVar9;
           pfVar11[7] = pfVar9[1];
           pfVar11[8] = pfVar9[2];
           pfVar11[9] = pfVar9[3];
-          pfVar9 = (float *)((longlong)(piVar13[1] * param_1->m_stride) + (longlong)param_1->m_start
-                            );
+          pfVar9 = (float *)((longlong)(piVar13[1] * buffer->m_stride) + (longlong)buffer->m_start);
           pfVar11[10] = *pfVar9;
           pfVar11[0xb] = pfVar9[1];
           pfVar11[0xc] = pfVar9[2];
@@ -300,11 +299,11 @@ hkMeshVertexBufferUtil::getIndexedElementVectorArray
         } while (lVar17 != 0);
       }
       if (lVar16 < lVar15) {
-        pfVar11 = param_3 + lVar16 * 4 + 2;
+        pfVar11 = out + lVar16 * 4 + 2;
         do {
-          piVar13 = param_2 + lVar16;
+          piVar13 = indices + lVar16;
           lVar16 = lVar16 + 1;
-          pfVar9 = (float *)((longlong)(*piVar13 * param_1->m_stride) + (longlong)param_1->m_start);
+          pfVar9 = (float *)((longlong)(*piVar13 * buffer->m_stride) + (longlong)buffer->m_start);
           pfVar11[-2] = *pfVar9;
           pfVar11[-1] = pfVar9[1];
           *pfVar11 = pfVar9[2];
@@ -329,119 +328,118 @@ hkMeshVertexBufferUtil::getIndexedElementVectorArray
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<hkMeshVertexBuffer::LockedVertices::Buffer,bool_(__cdecl*)(hkMeshVertexBuffer::LockedVertices::Buffer_const_&,hkMeshVertexBuffer::LockedVertices::Buffer_const_&)>
-          (Buffer *param_1,int param_2,int param_3,_func___cdecl_bool_Buffer_ptr_Buffer_ptr *param_4
-          )
+          (Buffer *pArr,int d,int h,_func___cdecl_bool_Buffer_ptr_Buffer_ptr *cmpLess)
 
 {
   Buffer *pBVar1;
   Buffer *pBVar2;
   undefined8 uVar3;
-  int iVar4;
-  void *pvVar5;
-  int iVar6;
-  hkEnum<hkVertexFormat::ComponentType,unsigned_char> hVar7;
-  uchar uVar8;
-  hkEnum<hkVertexFormat::ComponentUsage,unsigned_char> hVar9;
-  uchar uVar10;
-  int iVar11;
-  hkEnum<hkVertexFormat::ComponentType,unsigned_char> hVar12;
-  uchar uVar13;
-  hkEnum<hkVertexFormat::ComponentUsage,unsigned_char> hVar14;
-  uchar uVar15;
-  bool bVar16;
-  longlong lVar17;
-  uint uVar18;
+  int d_00;
+  void *pvVar4;
+  int iVar5;
+  hkEnum<hkVertexFormat::ComponentType,unsigned_char> hVar6;
+  uchar uVar7;
+  hkEnum<hkVertexFormat::ComponentUsage,unsigned_char> hVar8;
+  uchar uVar9;
+  int iVar10;
+  hkEnum<hkVertexFormat::ComponentType,unsigned_char> hVar11;
+  uchar uVar12;
+  hkEnum<hkVertexFormat::ComponentUsage,unsigned_char> hVar13;
+  uchar uVar14;
+  bool bVar15;
+  longlong lVar16;
+  uint uVar17;
+  ulonglong uVar18;
+  uint h_00;
   ulonglong uVar19;
-  uint uVar20;
-  ulonglong uVar21;
   undefined1 auStack_98 [32];
   Buffer local_78;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_98;
-  uVar21 = (ulonglong)param_2;
-  uVar19 = uVar21;
+  uVar19 = (ulonglong)d;
+  uVar18 = uVar19;
   do {
-    iVar4 = (int)uVar19;
-    uVar19 = uVar19 & 0xffffffff;
-    lVar17 = (longlong)(iVar4 + param_3) >> 1;
-    pBVar1 = param_1 + lVar17;
+    d_00 = (int)uVar18;
+    uVar18 = uVar18 & 0xffffffff;
+    lVar16 = (longlong)(d_00 + h) >> 1;
+    pBVar1 = pArr + lVar16;
     local_78.m_start = pBVar1->m_start;
     local_78.m_stride = pBVar1->m_stride;
     local_78.m_element.m_dataType.m_storage = (pBVar1->m_element).m_dataType.m_storage;
     local_78.m_element.m_numValues = (pBVar1->m_element).m_numValues;
     local_78.m_element.m_usage.m_storage = (pBVar1->m_element).m_usage.m_storage;
     local_78.m_element.m_subUsage = (pBVar1->m_element).m_subUsage;
-    local_78._16_8_ = *(undefined8 *)&param_1[lVar17].m_element.m_flags;
-    lVar17 = (longlong)param_3;
-    uVar20 = param_3;
+    local_78._16_8_ = *(undefined8 *)&pArr[lVar16].m_element.m_flags;
+    lVar16 = (longlong)h;
+    h_00 = h;
     do {
-      uVar18 = (uint)uVar19;
-      bVar16 = (*param_4)(param_1 + (int)uVar18,&local_78);
-      while (bVar16 != false) {
-        uVar18 = (int)uVar19 + 1;
-        uVar19 = (ulonglong)uVar18;
-        uVar21 = uVar21 + 1;
-        bVar16 = (*param_4)(param_1 + (int)uVar18,&local_78);
+      uVar17 = (uint)uVar18;
+      bVar15 = (*cmpLess)(pArr + (int)uVar17,&local_78);
+      while (bVar15 != false) {
+        uVar17 = (int)uVar18 + 1;
+        uVar18 = (ulonglong)uVar17;
+        uVar19 = uVar19 + 1;
+        bVar15 = (*cmpLess)(pArr + (int)uVar17,&local_78);
       }
-      bVar16 = (*param_4)(&local_78,param_1 + (int)uVar20);
-      while (bVar16 != false) {
-        uVar20 = uVar20 - 1;
-        lVar17 = lVar17 + -1;
-        bVar16 = (*param_4)(&local_78,param_1 + (int)uVar20);
+      bVar15 = (*cmpLess)(&local_78,pArr + (int)h_00);
+      while (bVar15 != false) {
+        h_00 = h_00 - 1;
+        lVar16 = lVar16 + -1;
+        bVar15 = (*cmpLess)(&local_78,pArr + (int)h_00);
       }
-      if ((int)uVar20 < (int)uVar18) break;
-      if (uVar20 != uVar18) {
-        pBVar1 = param_1 + lVar17;
-        pvVar5 = pBVar1->m_start;
-        iVar11 = pBVar1->m_stride;
-        hVar12.m_storage = (pBVar1->m_element).m_dataType.m_storage;
-        uVar13 = (pBVar1->m_element).m_numValues;
-        hVar14.m_storage = (pBVar1->m_element).m_usage.m_storage;
-        uVar15 = (pBVar1->m_element).m_subUsage;
-        uVar3 = *(undefined8 *)&param_1[lVar17].m_element.m_flags;
-        pBVar1 = param_1 + lVar17;
-        pBVar2 = param_1 + uVar21;
-        iVar6 = pBVar2->m_stride;
-        hVar7.m_storage = (pBVar2->m_element).m_dataType.m_storage;
-        uVar8 = (pBVar2->m_element).m_numValues;
-        hVar9.m_storage = (pBVar2->m_element).m_usage.m_storage;
-        uVar10 = (pBVar2->m_element).m_subUsage;
+      if ((int)h_00 < (int)uVar17) break;
+      if (h_00 != uVar17) {
+        pBVar1 = pArr + lVar16;
+        pvVar4 = pBVar1->m_start;
+        iVar10 = pBVar1->m_stride;
+        hVar11.m_storage = (pBVar1->m_element).m_dataType.m_storage;
+        uVar12 = (pBVar1->m_element).m_numValues;
+        hVar13.m_storage = (pBVar1->m_element).m_usage.m_storage;
+        uVar14 = (pBVar1->m_element).m_subUsage;
+        uVar3 = *(undefined8 *)&pArr[lVar16].m_element.m_flags;
+        pBVar1 = pArr + lVar16;
+        pBVar2 = pArr + uVar19;
+        iVar5 = pBVar2->m_stride;
+        hVar6.m_storage = (pBVar2->m_element).m_dataType.m_storage;
+        uVar7 = (pBVar2->m_element).m_numValues;
+        hVar8.m_storage = (pBVar2->m_element).m_usage.m_storage;
+        uVar9 = (pBVar2->m_element).m_subUsage;
         pBVar1->m_start = pBVar2->m_start;
-        pBVar1->m_stride = iVar6;
+        pBVar1->m_stride = iVar5;
         (pBVar1->m_element).m_dataType =
-             (hkEnum<hkVertexFormat::ComponentType,unsigned_char>)hVar7.m_storage;
-        (pBVar1->m_element).m_numValues = uVar8;
+             (hkEnum<hkVertexFormat::ComponentType,unsigned_char>)hVar6.m_storage;
+        (pBVar1->m_element).m_numValues = uVar7;
         (pBVar1->m_element).m_usage =
-             (hkEnum<hkVertexFormat::ComponentUsage,unsigned_char>)hVar9.m_storage;
-        (pBVar1->m_element).m_subUsage = uVar10;
-        *(undefined8 *)&(pBVar1->m_element).m_flags =
-             *(undefined8 *)&param_1[uVar21].m_element.m_flags;
-        pBVar1 = param_1 + uVar21;
-        pBVar1->m_start = pvVar5;
-        pBVar1->m_stride = iVar11;
+             (hkEnum<hkVertexFormat::ComponentUsage,unsigned_char>)hVar8.m_storage;
+        (pBVar1->m_element).m_subUsage = uVar9;
+        *(undefined8 *)&(pBVar1->m_element).m_flags = *(undefined8 *)&pArr[uVar19].m_element.m_flags
+        ;
+        pBVar1 = pArr + uVar19;
+        pBVar1->m_start = pvVar4;
+        pBVar1->m_stride = iVar10;
         (pBVar1->m_element).m_dataType =
-             (hkEnum<hkVertexFormat::ComponentType,unsigned_char>)hVar12.m_storage;
-        (pBVar1->m_element).m_numValues = uVar13;
+             (hkEnum<hkVertexFormat::ComponentType,unsigned_char>)hVar11.m_storage;
+        (pBVar1->m_element).m_numValues = uVar12;
         (pBVar1->m_element).m_usage =
-             (hkEnum<hkVertexFormat::ComponentUsage,unsigned_char>)hVar14.m_storage;
-        (pBVar1->m_element).m_subUsage = uVar15;
-        *(undefined8 *)&param_1[uVar21].m_element.m_flags = uVar3;
+             (hkEnum<hkVertexFormat::ComponentUsage,unsigned_char>)hVar13.m_storage;
+        (pBVar1->m_element).m_subUsage = uVar14;
+        *(undefined8 *)&pArr[uVar19].m_element.m_flags = uVar3;
       }
-      uVar20 = uVar20 - 1;
-      lVar17 = lVar17 + -1;
-      uVar18 = uVar18 + 1;
-      uVar19 = (ulonglong)uVar18;
-      uVar21 = uVar21 + 1;
-    } while ((int)uVar18 <= (int)uVar20);
-    if (iVar4 < (int)uVar20) {
+      h_00 = h_00 - 1;
+      lVar16 = lVar16 + -1;
+      uVar17 = uVar17 + 1;
+      uVar18 = (ulonglong)uVar17;
+      uVar19 = uVar19 + 1;
+    } while ((int)uVar17 <= (int)h_00);
+    if (d_00 < (int)h_00) {
       quickSortRecursive<hkMeshVertexBuffer::LockedVertices::Buffer,bool_(__cdecl*)(hkMeshVertexBuffer::LockedVertices::Buffer_const_&,hkMeshVertexBuffer::LockedVertices::Buffer_const_&)>
-                (param_1,iVar4,uVar20,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar18) {
+    if (h <= (int)uVar17) {
       return;
     }
-    uVar19 = (ulonglong)uVar18;
+    uVar18 = (ulonglong)uVar17;
   } while( true );
 }
 
@@ -450,7 +448,7 @@ quickSortRecursive<hkMeshVertexBuffer::LockedVertices::Buffer,bool_(__cdecl*)(hk
 // global g_vectorfConstants 1486eced0 HighGlobal __m128 (16)
 
 hkResult __cdecl
-hkMeshVertexBufferUtil::getElementVectorArray(Buffer *param_1,float *param_2,int param_3)
+hkMeshVertexBufferUtil::getElementVectorArray(Buffer *buffer,float *out,int numVertices)
 
 {
   int iVar1;
@@ -477,11 +475,11 @@ hkMeshVertexBufferUtil::getElementVectorArray(Buffer *param_1,float *param_2,int
   undefined1 auVar22 [16];
   
   _Var10 = g_vectorfConstants[5];
-  uVar3 = (param_1->m_element).m_dataType.m_storage;
+  uVar3 = (buffer->m_element).m_dataType.m_storage;
   if (uVar3 == '\x02') {
-    bVar4 = (param_1->m_element).m_numValues;
-    p_Var9 = (__m128 *)param_2;
-    iVar13 = param_3;
+    bVar4 = (buffer->m_element).m_numValues;
+    p_Var9 = (__m128 *)out;
+    iVar13 = numVertices;
     if (bVar4 < 4) {
       while (-1 < iVar13 + -1) {
         *p_Var9 = _Var10;
@@ -489,17 +487,17 @@ hkMeshVertexBufferUtil::getElementVectorArray(Buffer *param_1,float *param_2,int
         iVar13 = iVar13 + -1;
       }
     }
-    pvVar19 = param_1->m_start;
+    pvVar19 = buffer->m_start;
     uVar17 = (uint)bVar4;
     if (4 < bVar4) {
       uVar17 = 4;
     }
     uVar15 = (ulonglong)uVar17;
-    if (0 < param_3) {
+    if (0 < numVertices) {
       lVar12 = (longlong)pvVar19 + 2;
-      iVar13 = param_1->m_stride;
+      iVar13 = buffer->m_stride;
       lVar20 = 0;
-      pfVar16 = param_2;
+      pfVar16 = out;
       do {
         lVar11 = 0;
         if (3 < uVar15) {
@@ -515,7 +513,7 @@ hkMeshVertexBufferUtil::getElementVectorArray(Buffer *param_1,float *param_2,int
           } while (lVar11 < (longlong)(uVar15 - 3));
         }
         if (lVar11 < (longlong)uVar15) {
-          pfVar14 = param_2 + lVar11 + lVar20 * 4;
+          pfVar14 = out + lVar11 + lVar20 * 4;
           do {
             pbVar2 = (byte *)(lVar11 + (longlong)pvVar19);
             lVar11 = lVar11 + 1;
@@ -527,15 +525,15 @@ hkMeshVertexBufferUtil::getElementVectorArray(Buffer *param_1,float *param_2,int
         pfVar16 = pfVar16 + 4;
         pvVar19 = (void *)((longlong)pvVar19 + (longlong)iVar13);
         lVar12 = lVar12 + iVar13;
-      } while (lVar20 < param_3);
+      } while (lVar20 < numVertices);
     }
   }
   else if (uVar3 == '\b') {
-    puVar18 = param_1->m_start;
-    if (0 < param_3) {
-      iVar13 = param_1->m_stride;
-      uVar15 = (ulonglong)(uint)param_3;
-      pfVar16 = param_2;
+    puVar18 = buffer->m_start;
+    if (0 < numVertices) {
+      iVar13 = buffer->m_stride;
+      uVar15 = (ulonglong)(uint)numVertices;
+      pfVar16 = out;
       do {
         uVar17 = *puVar18;
         puVar18 = (uint *)((longlong)puVar18 + (longlong)iVar13);
@@ -556,9 +554,9 @@ hkMeshVertexBufferUtil::getElementVectorArray(Buffer *param_1,float *param_2,int
     if (uVar3 != '\n') {
       return (hkResult)-0x7ffbfe00;
     }
-    bVar4 = (param_1->m_element).m_numValues;
-    p_Var9 = (__m128 *)param_2;
-    iVar13 = param_3;
+    bVar4 = (buffer->m_element).m_numValues;
+    p_Var9 = (__m128 *)out;
+    iVar13 = numVertices;
     if (bVar4 < 4) {
       while (-1 < iVar13 + -1) {
         *p_Var9 = _Var10;
@@ -570,9 +568,9 @@ hkMeshVertexBufferUtil::getElementVectorArray(Buffer *param_1,float *param_2,int
     if (4 < bVar4) {
       uVar17 = 4;
     }
-    stridedCopy(param_1->m_start,param_1->m_stride,param_2,0x10,uVar17 * 4,param_3);
+    stridedCopy(buffer->m_start,buffer->m_stride,out,0x10,uVar17 * 4,numVertices);
   }
-  if (((param_1->m_element).m_usage.m_storage == '\b') && (iVar13 = param_3 + -1, -1 < iVar13)) {
+  if (((buffer->m_element).m_usage.m_storage == '\b') && (iVar13 = numVertices + -1, -1 < iVar13)) {
     auVar22._0_12_ = ZEXT812(0);
     auVar22._12_4_ = 0;
     do {
@@ -580,13 +578,13 @@ hkMeshVertexBufferUtil::getElementVectorArray(Buffer *param_1,float *param_2,int
       iVar13 = iVar13 + -1;
       lVar12 = (longlong)iVar1;
       auVar21._8_8_ = 0;
-      auVar21._0_8_ = *(ulonglong *)(param_2 + lVar12);
-      auVar5 = vmovlhps_avx(auVar21,ZEXT416((uint)param_2[lVar12 + 2]));
+      auVar21._0_8_ = *(ulonglong *)(out + lVar12);
+      auVar5 = vmovlhps_avx(auVar21,ZEXT416((uint)out[lVar12 + 2]));
       auVar21 = vdpps_avx(auVar5,(undefined1  [16])g_vectorfConstants[6],0x7f);
       auVar21 = vsubps_avx((undefined1  [16])g_vectorfConstants[6],auVar21);
       auVar21 = vmaxps_avx(auVar21,auVar22);
       auVar21 = vblendps_avx(auVar5,auVar21,8);
-      *(undefined1 (*) [16])(param_2 + lVar12) = auVar21;
+      *(undefined1 (*) [16])(out + lVar12) = auVar21;
     } while (-1 < iVar13);
   }
   return (hkResult)0;
@@ -596,12 +594,14 @@ hkMeshVertexBufferUtil::getElementVectorArray(Buffer *param_1,float *param_2,int
 // 142E046E0  setElementVectorArray  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:232)
 
 hkResult __cdecl
-hkMeshVertexBufferUtil::setElementVectorArray(LockedVertices *param_1,int param_2,float *param_3)
+hkMeshVertexBufferUtil::setElementVectorArray
+          (LockedVertices *lockedVertices,int bufferIndex,float *src)
 
 {
   hkResult hVar1;
   
-  hVar1 = setElementVectorArray(param_1->m_buffers + param_2,param_3,param_1->m_numVertices);
+  hVar1 = setElementVectorArray
+                    (lockedVertices->m_buffers + bufferIndex,src,lockedVertices->m_numVertices);
   return (hkResult)hVar1.m_code;
 }
 
@@ -613,7 +613,8 @@ hkMeshVertexBufferUtil::setElementVectorArray(LockedVertices *param_1,int param_
 
 hkResult __cdecl
 hkMeshVertexBufferUtil::setElementVectorArray
-          (LockedVertices *param_1,int param_2,int param_3,float *param_4,int param_5)
+          (LockedVertices *srcLockedVertices,int bufferIndex,int dstStartVertex,float *src,
+          int numVertices)
 
 {
   Buffer *pBVar1;
@@ -623,15 +624,16 @@ hkMeshVertexBufferUtil::setElementVectorArray
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  pBVar1 = param_1->m_buffers + param_2;
+  pBVar1 = srcLockedVertices->m_buffers + bufferIndex;
   local_28.m_stride = pBVar1->m_stride;
   local_28.m_element.m_dataType.m_storage = (pBVar1->m_element).m_dataType.m_storage;
   local_28.m_element.m_numValues = (pBVar1->m_element).m_numValues;
   local_28.m_element.m_usage.m_storage = (pBVar1->m_element).m_usage.m_storage;
   local_28.m_element.m_subUsage = (pBVar1->m_element).m_subUsage;
-  local_28._16_8_ = *(undefined8 *)&param_1->m_buffers[param_2].m_element.m_flags;
-  local_28.m_start = (void *)((longlong)pBVar1->m_start + (longlong)(param_3 * local_28.m_stride));
-  hVar2 = setElementVectorArray(&local_28,param_4,param_5);
+  local_28._16_8_ = *(undefined8 *)&srcLockedVertices->m_buffers[bufferIndex].m_element.m_flags;
+  local_28.m_start =
+       (void *)((longlong)pBVar1->m_start + (longlong)(dstStartVertex * local_28.m_stride));
+  hVar2 = setElementVectorArray(&local_28,src,numVertices);
   return (hkResult)hVar2.m_code;
 }
 
@@ -643,7 +645,7 @@ hkMeshVertexBufferUtil::setElementVectorArray
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 hkResult __cdecl
-hkMeshVertexBufferUtil::setElementVectorArray(Buffer *param_1,float *param_2,int param_3)
+hkMeshVertexBufferUtil::setElementVectorArray(Buffer *buffer,float *src,int numVertices)
 
 {
   uchar uVar1;
@@ -658,16 +660,16 @@ hkMeshVertexBufferUtil::setElementVectorArray(Buffer *param_1,float *param_2,int
   undefined1 auVar10 [16];
   
   _Var4.m128_f32 = g_vectorfConstants[0x10].m128_f32;
-  uVar1 = (param_1->m_element).m_dataType.m_storage;
-  uVar7 = (ulonglong)(uint)param_3;
+  uVar1 = (buffer->m_element).m_dataType.m_storage;
+  uVar7 = (ulonglong)(uint)numVertices;
   if (uVar1 == '\b') {
-    puVar5 = param_1->m_start;
+    puVar5 = buffer->m_start;
     auVar10._0_12_ = ZEXT812(0);
     auVar10._12_4_ = 0;
-    if (0 < param_3) {
-      iVar6 = param_1->m_stride;
+    if (0 < numVertices) {
+      iVar6 = buffer->m_stride;
       do {
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])param_2);
+        auVar3 = vlddqu_avx(*(undefined1 (*) [16])src);
         auVar8._0_4_ = auVar3._0_4_ * _Var4.m128_f32[0];
         auVar8._4_4_ = auVar3._4_4_ * _Var4.m128_f32[1];
         auVar8._8_4_ = auVar3._8_4_ * _Var4.m128_f32[2];
@@ -681,7 +683,7 @@ hkMeshVertexBufferUtil::setElementVectorArray(Buffer *param_1,float *param_2,int
         auVar9._8_4_ = (int)auVar8._8_4_;
         auVar9._12_4_ = (int)auVar8._12_4_;
         auVar9 = auVar9 ^ auVar3;
-        param_2 = (float *)((longlong)param_2 + 0x10);
+        src = (float *)((longlong)src + 0x10);
         *puVar5 = ((auVar9._12_4_ << 8 | auVar9._8_4_) << 8 | auVar9._4_4_) << 8 | auVar9._0_4_;
         puVar5 = (uint *)((longlong)puVar5 + (longlong)iVar6);
         uVar7 = uVar7 - 1;
@@ -692,13 +694,13 @@ hkMeshVertexBufferUtil::setElementVectorArray(Buffer *param_1,float *param_2,int
   if (uVar1 != '\n') {
     return (hkResult)-0x7ffbfe00;
   }
-  bVar2 = (param_1->m_element).m_numValues;
+  bVar2 = (buffer->m_element).m_numValues;
   iVar6 = (uint)bVar2 * 4;
   if (4 < bVar2) {
-    stridedZero((void *)((longlong)param_1->m_start + 0x10),param_1->m_stride,iVar6 + -0x10,param_3)
-    ;
+    stridedZero((void *)((longlong)buffer->m_start + 0x10),buffer->m_stride,iVar6 + -0x10,
+                numVertices);
   }
-  stridedCopy(param_2,0x10,param_1->m_start,param_1->m_stride,iVar6,param_3);
+  stridedCopy(src,0x10,buffer->m_start,buffer->m_stride,iVar6,numVertices);
   return (hkResult)0;
 }
 
@@ -706,7 +708,7 @@ hkMeshVertexBufferUtil::setElementVectorArray(Buffer *param_1,float *param_2,int
 // 142E00360  getElementIntArray  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:295)
 
 hkResult __cdecl
-hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *param_1,int param_2,int *param_3)
+hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *lockedVertices,int bufferIndex,int *dst)
 
 {
   byte *pbVar1;
@@ -737,13 +739,13 @@ hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *param_1,int param_2,i
   undefined1 auVar26 [16];
   undefined1 auVar27 [16];
   
-  uVar6 = param_1->m_numVertices;
+  uVar6 = lockedVertices->m_numVertices;
   uVar15 = (ulonglong)uVar6;
-  bVar4 = param_1->m_buffers[param_2].m_element.m_dataType.m_storage;
-  bVar5 = param_1->m_buffers[param_2].m_element.m_numValues;
+  bVar4 = lockedVertices->m_buffers[bufferIndex].m_element.m_dataType.m_storage;
+  bVar5 = lockedVertices->m_buffers[bufferIndex].m_element.m_numValues;
   uVar14 = (ulonglong)bVar5;
-  puVar16 = param_1->m_buffers[param_2].m_start;
-  lVar17 = (longlong)param_1->m_buffers[param_2].m_stride;
+  puVar16 = lockedVertices->m_buffers[bufferIndex].m_start;
+  lVar17 = (longlong)lockedVertices->m_buffers[bufferIndex].m_stride;
   if (bVar4 - 1 < 10) {
     uVar13 = (ulonglong)bVar5;
     switch(bVar4) {
@@ -752,28 +754,27 @@ hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *param_1,int param_2,i
         do {
           lVar12 = 0;
           if (((bVar5 != 0) && (0xf < bVar5)) &&
-             (((undefined1 (*) [16])((uVar14 - 1) + (longlong)puVar16) < param_3 ||
-              (*(undefined1 (*) [16])((longlong)param_3 + -0x10) + uVar14 * 4 + 0xc < puVar16)))) {
+             (((undefined1 (*) [16])((uVar14 - 1) + (longlong)puVar16) < dst ||
+              (*(undefined1 (*) [16])((longlong)dst + -0x10) + uVar14 * 4 + 0xc < puVar16)))) {
             do {
               auVar27 = vpmovsxbd_avx(ZEXT416(*(uint *)((longlong)puVar16 + lVar12)));
               uVar6 = *(uint *)((longlong)puVar16 + lVar12 + 4);
-              *(undefined1 (*) [16])param_3 = auVar27;
+              *(undefined1 (*) [16])dst = auVar27;
               auVar27 = vpmovsxbd_avx(ZEXT416(uVar6));
               uVar6 = *(uint *)((longlong)puVar16 + lVar12 + 8);
-              *(undefined1 (*) [16])((longlong)param_3 + 0x10) = auVar27;
+              *(undefined1 (*) [16])((longlong)dst + 0x10) = auVar27;
               auVar27 = vpmovsxbd_avx(ZEXT416(uVar6));
               uVar6 = *(uint *)((longlong)puVar16 + lVar12 + 0xc);
-              *(undefined1 (*) [16])((longlong)param_3 + 0x20) = auVar27;
+              *(undefined1 (*) [16])((longlong)dst + 0x20) = auVar27;
               auVar27 = vpmovsxbd_avx(ZEXT416(uVar6));
-              *(undefined1 (*) [16])((longlong)param_3 + 0x30) = auVar27;
-              param_3 = (int *)((longlong)param_3 + 0x40);
+              *(undefined1 (*) [16])((longlong)dst + 0x30) = auVar27;
+              dst = (int *)((longlong)dst + 0x40);
               lVar12 = lVar12 + 0x10;
             } while (lVar12 < (longlong)(uVar14 & 0xfffffff0));
           }
           for (; lVar12 < (longlong)uVar13; lVar12 = lVar12 + 1) {
-            *(int *)*(undefined1 (*) [16])param_3 = (int)(char)*(byte *)(lVar12 + (longlong)puVar16)
-            ;
-            param_3 = (int *)(*(undefined1 (*) [16])param_3 + 4);
+            *(int *)*(undefined1 (*) [16])dst = (int)(char)*(byte *)(lVar12 + (longlong)puVar16);
+            dst = (int *)(*(undefined1 (*) [16])dst + 4);
           }
           puVar16 = (uint *)((longlong)puVar16 + lVar17);
           uVar15 = uVar15 - 1;
@@ -786,27 +787,27 @@ hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *param_1,int param_2,i
         do {
           lVar12 = 0;
           if (((bVar5 != 0) && (0xf < bVar5)) &&
-             (((undefined1 (*) [16])((uVar14 - 1) + (longlong)puVar16) < param_3 ||
-              (*(undefined1 (*) [16])((longlong)param_3 + -0x10) + uVar14 * 4 + 0xc < puVar16)))) {
+             (((undefined1 (*) [16])((uVar14 - 1) + (longlong)puVar16) < dst ||
+              (*(undefined1 (*) [16])((longlong)dst + -0x10) + uVar14 * 4 + 0xc < puVar16)))) {
             do {
               auVar27 = vpmovzxbd_avx(ZEXT416(*(uint *)((longlong)puVar16 + lVar12)));
               uVar6 = *(uint *)((longlong)puVar16 + lVar12 + 4);
-              *(undefined1 (*) [16])param_3 = auVar27;
+              *(undefined1 (*) [16])dst = auVar27;
               auVar27 = vpmovzxbd_avx(ZEXT416(uVar6));
               uVar6 = *(uint *)((longlong)puVar16 + lVar12 + 8);
-              *(undefined1 (*) [16])((longlong)param_3 + 0x10) = auVar27;
+              *(undefined1 (*) [16])((longlong)dst + 0x10) = auVar27;
               auVar27 = vpmovzxbd_avx(ZEXT416(uVar6));
               uVar6 = *(uint *)((longlong)puVar16 + lVar12 + 0xc);
-              *(undefined1 (*) [16])((longlong)param_3 + 0x20) = auVar27;
+              *(undefined1 (*) [16])((longlong)dst + 0x20) = auVar27;
               auVar27 = vpmovzxbd_avx(ZEXT416(uVar6));
-              *(undefined1 (*) [16])((longlong)param_3 + 0x30) = auVar27;
-              param_3 = (int *)((longlong)param_3 + 0x40);
+              *(undefined1 (*) [16])((longlong)dst + 0x30) = auVar27;
+              dst = (int *)((longlong)dst + 0x40);
               lVar12 = lVar12 + 0x10;
             } while (lVar12 < (longlong)(uVar14 & 0xfffffff0));
           }
           for (; lVar12 < (longlong)uVar13; lVar12 = lVar12 + 1) {
-            *(uint *)*(undefined1 (*) [16])param_3 = (uint)*(byte *)(lVar12 + (longlong)puVar16);
-            param_3 = (int *)(*(undefined1 (*) [16])param_3 + 4);
+            *(uint *)*(undefined1 (*) [16])dst = (uint)*(byte *)(lVar12 + (longlong)puVar16);
+            dst = (int *)(*(undefined1 (*) [16])dst + 4);
           }
           puVar16 = (uint *)((longlong)puVar16 + lVar17);
           uVar15 = uVar15 - 1;
@@ -819,37 +820,37 @@ hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *param_1,int param_2,i
         do {
           lVar12 = 0;
           if (((bVar5 != 0) && (0xf < bVar5)) &&
-             (((undefined1 (*) [16])((longlong)puVar16 + uVar14 * 2 + -2) < param_3 ||
-              (*(undefined1 (*) [16])((longlong)param_3 + -0x10) + uVar14 * 4 + 0xc < puVar16)))) {
+             (((undefined1 (*) [16])((longlong)puVar16 + uVar14 * 2 + -2) < dst ||
+              (*(undefined1 (*) [16])((longlong)dst + -0x10) + uVar14 * 4 + 0xc < puVar16)))) {
             puVar10 = (ulonglong *)(puVar16 + 4);
             do {
               auVar19._8_8_ = 0;
               auVar19._0_8_ = puVar10[-2];
               auVar27 = vpmovsxwd_avx(auVar19);
               uVar3 = puVar10[-1];
-              *(undefined1 (*) [16])param_3 = auVar27;
+              *(undefined1 (*) [16])dst = auVar27;
               auVar20._8_8_ = 0;
               auVar20._0_8_ = uVar3;
               auVar27 = vpmovsxwd_avx(auVar20);
               uVar3 = *puVar10;
-              *(undefined1 (*) [16])((longlong)param_3 + 0x10) = auVar27;
+              *(undefined1 (*) [16])((longlong)dst + 0x10) = auVar27;
               auVar21._8_8_ = 0;
               auVar21._0_8_ = uVar3;
               auVar27 = vpmovsxwd_avx(auVar21);
               uVar3 = puVar10[1];
-              *(undefined1 (*) [16])((longlong)param_3 + 0x20) = auVar27;
+              *(undefined1 (*) [16])((longlong)dst + 0x20) = auVar27;
               auVar22._8_8_ = 0;
               auVar22._0_8_ = uVar3;
               auVar27 = vpmovsxwd_avx(auVar22);
-              *(undefined1 (*) [16])((longlong)param_3 + 0x30) = auVar27;
-              param_3 = (int *)((longlong)param_3 + 0x40);
+              *(undefined1 (*) [16])((longlong)dst + 0x30) = auVar27;
+              dst = (int *)((longlong)dst + 0x40);
               puVar10 = puVar10 + 4;
               lVar12 = lVar12 + 0x10;
             } while (lVar12 < (longlong)(uVar14 & 0xfffffff0));
           }
           for (; lVar12 < (longlong)uVar13; lVar12 = lVar12 + 1) {
-            *(int *)*(undefined1 (*) [16])param_3 = (int)*(short *)((longlong)puVar16 + lVar12 * 2);
-            param_3 = (int *)(*(undefined1 (*) [16])param_3 + 4);
+            *(int *)*(undefined1 (*) [16])dst = (int)*(short *)((longlong)puVar16 + lVar12 * 2);
+            dst = (int *)(*(undefined1 (*) [16])dst + 4);
           }
           puVar16 = (uint *)((longlong)puVar16 + lVar17);
           uVar15 = uVar15 - 1;
@@ -862,38 +863,37 @@ hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *param_1,int param_2,i
         do {
           lVar12 = 0;
           if (((bVar5 != 0) && (0xf < bVar5)) &&
-             (((undefined1 (*) [16])((longlong)puVar16 + uVar14 * 2 + -2) < param_3 ||
-              (*(undefined1 (*) [16])((longlong)param_3 + -0x10) + uVar14 * 4 + 0xc < puVar16)))) {
+             (((undefined1 (*) [16])((longlong)puVar16 + uVar14 * 2 + -2) < dst ||
+              (*(undefined1 (*) [16])((longlong)dst + -0x10) + uVar14 * 4 + 0xc < puVar16)))) {
             puVar10 = (ulonglong *)(puVar16 + 4);
             do {
               auVar23._8_8_ = 0;
               auVar23._0_8_ = puVar10[-2];
               auVar27 = vpmovzxwd_avx(auVar23);
               uVar3 = puVar10[-1];
-              *(undefined1 (*) [16])param_3 = auVar27;
+              *(undefined1 (*) [16])dst = auVar27;
               auVar24._8_8_ = 0;
               auVar24._0_8_ = uVar3;
               auVar27 = vpmovzxwd_avx(auVar24);
               uVar3 = *puVar10;
-              *(undefined1 (*) [16])((longlong)param_3 + 0x10) = auVar27;
+              *(undefined1 (*) [16])((longlong)dst + 0x10) = auVar27;
               auVar25._8_8_ = 0;
               auVar25._0_8_ = uVar3;
               auVar27 = vpmovzxwd_avx(auVar25);
               uVar3 = puVar10[1];
-              *(undefined1 (*) [16])((longlong)param_3 + 0x20) = auVar27;
+              *(undefined1 (*) [16])((longlong)dst + 0x20) = auVar27;
               auVar26._8_8_ = 0;
               auVar26._0_8_ = uVar3;
               auVar27 = vpmovzxwd_avx(auVar26);
-              *(undefined1 (*) [16])((longlong)param_3 + 0x30) = auVar27;
-              param_3 = (int *)((longlong)param_3 + 0x40);
+              *(undefined1 (*) [16])((longlong)dst + 0x30) = auVar27;
+              dst = (int *)((longlong)dst + 0x40);
               puVar10 = puVar10 + 4;
               lVar12 = lVar12 + 0x10;
             } while (lVar12 < (longlong)(uVar14 & 0xfffffff0));
           }
           for (; lVar12 < (longlong)uVar13; lVar12 = lVar12 + 1) {
-            *(uint *)*(undefined1 (*) [16])param_3 =
-                 (uint)*(ushort *)((longlong)puVar16 + lVar12 * 2);
-            param_3 = (int *)(*(undefined1 (*) [16])param_3 + 4);
+            *(uint *)*(undefined1 (*) [16])dst = (uint)*(ushort *)((longlong)puVar16 + lVar12 * 2);
+            dst = (int *)(*(undefined1 (*) [16])dst + 4);
           }
           puVar16 = (uint *)((longlong)puVar16 + lVar17);
           uVar15 = uVar15 - 1;
@@ -909,8 +909,8 @@ hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *param_1,int param_2,i
             do {
               puVar2 = puVar16 + lVar12;
               lVar12 = lVar12 + 1;
-              *param_3 = *puVar2;
-              param_3 = param_3 + 1;
+              *dst = *puVar2;
+              dst = dst + 1;
             } while (lVar12 < (longlong)uVar13);
           }
           puVar16 = (uint *)((longlong)puVar16 + lVar17);
@@ -927,8 +927,8 @@ hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *param_1,int param_2,i
             do {
               puVar2 = puVar16 + lVar12;
               lVar12 = lVar12 + 1;
-              *param_3 = *puVar2;
-              param_3 = param_3 + 1;
+              *dst = *puVar2;
+              dst = dst + 1;
             } while (lVar12 < (longlong)uVar13);
           }
           puVar16 = (uint *)((longlong)puVar16 + lVar17);
@@ -942,12 +942,12 @@ hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *param_1,int param_2,i
         do {
           uVar6 = *puVar16;
           puVar16 = (uint *)((longlong)puVar16 + lVar17);
-          *param_3 = uVar6 & 0xff;
-          param_3[1] = uVar6 >> 8 & 0xff;
-          param_3[2] = uVar6 >> 0x10 & 0xff;
-          param_3[3] = uVar6 >> 0x18;
+          *dst = uVar6 & 0xff;
+          dst[1] = uVar6 >> 8 & 0xff;
+          dst[2] = uVar6 >> 0x10 & 0xff;
+          dst[3] = uVar6 >> 0x18;
           uVar15 = uVar15 - 1;
-          param_3 = param_3 + 4;
+          dst = dst + 4;
         } while (uVar15 != 0);
         return (hkResult)0;
       }
@@ -955,14 +955,14 @@ hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *param_1,int param_2,i
     case 8:
       if (0 < (int)uVar6) {
         do {
-          *param_3 = (uint)(byte)*puVar16;
-          param_3[1] = (uint)*(byte *)((longlong)puVar16 + 1);
-          param_3[2] = (uint)*(byte *)((longlong)puVar16 + 2);
+          *dst = (uint)(byte)*puVar16;
+          dst[1] = (uint)*(byte *)((longlong)puVar16 + 1);
+          dst[2] = (uint)*(byte *)((longlong)puVar16 + 2);
           pbVar1 = (byte *)((longlong)puVar16 + 3);
           puVar16 = (uint *)((longlong)puVar16 + lVar17);
-          param_3[3] = (uint)*pbVar1;
+          dst[3] = (uint)*pbVar1;
           uVar15 = uVar15 - 1;
-          param_3 = param_3 + 4;
+          dst = dst + 4;
         } while (uVar15 != 0);
       }
       break;
@@ -973,36 +973,36 @@ hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *param_1,int param_2,i
         do {
           lVar12 = 0;
           if (((bVar5 != 0) && (0xf < bVar5)) &&
-             ((puVar16 + (uVar14 - 1) < param_3 || (param_3 + (uVar14 - 1) < puVar16)))) {
+             ((puVar16 + (uVar14 - 1) < dst || (dst + (uVar14 - 1) < puVar16)))) {
             pfVar11 = (float *)(puVar16 + 8);
             do {
               fVar7 = pfVar11[-7];
               fVar8 = pfVar11[-6];
               fVar9 = pfVar11[-5];
-              *param_3 = (int)pfVar11[-8];
-              param_3[1] = (int)fVar7;
-              param_3[2] = (int)fVar8;
-              param_3[3] = (int)fVar9;
+              *dst = (int)pfVar11[-8];
+              dst[1] = (int)fVar7;
+              dst[2] = (int)fVar8;
+              dst[3] = (int)fVar9;
               fVar7 = pfVar11[-3];
               fVar8 = pfVar11[-2];
               fVar9 = pfVar11[-1];
-              param_3[4] = (int)pfVar11[-4];
-              param_3[5] = (int)fVar7;
-              param_3[6] = (int)fVar8;
-              param_3[7] = (int)fVar9;
+              dst[4] = (int)pfVar11[-4];
+              dst[5] = (int)fVar7;
+              dst[6] = (int)fVar8;
+              dst[7] = (int)fVar9;
               fVar7 = pfVar11[1];
               fVar8 = pfVar11[2];
               fVar9 = pfVar11[3];
-              param_3[8] = (int)*pfVar11;
-              param_3[9] = (int)fVar7;
-              param_3[10] = (int)fVar8;
-              param_3[0xb] = (int)fVar9;
+              dst[8] = (int)*pfVar11;
+              dst[9] = (int)fVar7;
+              dst[10] = (int)fVar8;
+              dst[0xb] = (int)fVar9;
               auVar27._0_4_ = (int)pfVar11[4];
               auVar27._4_4_ = (int)pfVar11[5];
               auVar27._8_4_ = (int)pfVar11[6];
               auVar27._12_4_ = (int)pfVar11[7];
-              *(undefined1 (*) [16])(param_3 + 0xc) = auVar27;
-              param_3 = param_3 + 0x10;
+              *(undefined1 (*) [16])(dst + 0xc) = auVar27;
+              dst = dst + 0x10;
               pfVar11 = pfVar11 + 0x10;
               lVar12 = lVar12 + 0x10;
             } while (lVar12 < (longlong)(uVar14 & 0xfffffff0));
@@ -1013,18 +1013,18 @@ hkMeshVertexBufferUtil::getElementIntArray(LockedVertices *param_1,int param_2,i
               lVar18 = ((uVar13 - lVar12) - 4 >> 2) + 1;
               lVar12 = lVar12 + lVar18 * 4;
               do {
-                *param_3 = (int)pfVar11[-2];
-                param_3[1] = (int)pfVar11[-1];
-                param_3[2] = (int)*pfVar11;
-                param_3[3] = (int)pfVar11[1];
+                *dst = (int)pfVar11[-2];
+                dst[1] = (int)pfVar11[-1];
+                dst[2] = (int)*pfVar11;
+                dst[3] = (int)pfVar11[1];
                 pfVar11 = pfVar11 + 4;
-                param_3 = param_3 + 4;
+                dst = dst + 4;
                 lVar18 = lVar18 + -1;
               } while (lVar18 != 0);
             }
             for (; lVar12 < (longlong)uVar13; lVar12 = lVar12 + 1) {
-              *param_3 = (int)(float)puVar16[lVar12];
-              param_3 = param_3 + 1;
+              *dst = (int)(float)puVar16[lVar12];
+              dst = dst + 1;
             }
           }
           puVar16 = (uint *)((longlong)puVar16 + lVar17);
@@ -1047,7 +1047,8 @@ switchD_142e003b4_caseD_9:
 
 hkResult __cdecl
 hkMeshVertexBufferUtil::getElementIntArray
-          (LockedVertices *param_1,int param_2,hkBitField *param_3,int *param_4,int param_5)
+          (LockedVertices *lockedVertices,int bufferIndex,hkBitField *verticesToRetrieve,int *dst,
+          int dstMaxSize)
 
 {
   void *pvVar1;
@@ -1076,7 +1077,7 @@ hkMeshVertexBufferUtil::getElementIntArray
   
   local_48 = __security_cookie ^ (ulonglong)auStack_378;
   lVar19 = 6;
-  pLVar13 = param_1;
+  pLVar13 = lockedVertices;
   pLVar14 = &local_358;
   do {
     pLVar20 = pLVar14;
@@ -1170,7 +1171,7 @@ hkMeshVertexBufferUtil::getElementIntArray
   uVar8 = pLVar16->m_buffers[5].m_element.m_subUsage;
   uVar2 = *(undefined8 *)&pLVar16->m_buffers[5].m_element.m_flags;
   iVar17 = 0;
-  pvVar1 = param_1->m_buffers[param_2].m_start;
+  pvVar1 = lockedVertices->m_buffers[bufferIndex].m_start;
   iVar18 = 0;
   pLVar20->m_buffers[5].m_stride = pLVar16->m_buffers[5].m_stride;
   pLVar20->m_buffers[5].m_element.m_dataType =
@@ -1181,21 +1182,21 @@ hkMeshVertexBufferUtil::getElementIntArray
   pLVar20->m_buffers[5].m_element.m_subUsage = uVar8;
   *(undefined8 *)&pLVar20->m_buffers[5].m_element.m_flags = uVar2;
   local_358.m_numVertices = 1;
-  if (0 < *(int *)&param_3->field_0x10) {
+  if (0 < *(int *)&verticesToRetrieve->field_0x10) {
     do {
-      if ((*(uint *)(*(longlong *)param_3 + ((longlong)iVar17 >> 5) * 4) >> ((byte)iVar17 & 0x1f) &
-          1) != 0) {
-        local_358.m_buffers[param_2].m_start =
-             (void *)((longlong)(local_358.m_buffers[param_2].m_stride * iVar17) + (longlong)pvVar1)
-        ;
-        hVar15 = getElementIntArray(&local_358,param_2,param_4 + iVar18);
+      if ((*(uint *)(*(longlong *)verticesToRetrieve + ((longlong)iVar17 >> 5) * 4) >>
+           ((byte)iVar17 & 0x1f) & 1) != 0) {
+        local_358.m_buffers[bufferIndex].m_start =
+             (void *)((longlong)(local_358.m_buffers[bufferIndex].m_stride * iVar17) +
+                     (longlong)pvVar1);
+        hVar15 = getElementIntArray(&local_358,bufferIndex,dst + iVar18);
         if (hVar15.m_code < 0) {
           return (hkResult)-0x7ffbfe00;
         }
-        iVar18 = iVar18 + (uint)local_358.m_buffers[param_2].m_element.m_numValues;
+        iVar18 = iVar18 + (uint)local_358.m_buffers[bufferIndex].m_element.m_numValues;
       }
       iVar17 = iVar17 + 1;
-    } while (iVar17 < *(int *)&param_3->field_0x10);
+    } while (iVar17 < *(int *)&verticesToRetrieve->field_0x10);
   }
   return (hkResult)0;
 }
@@ -1204,7 +1205,7 @@ hkMeshVertexBufferUtil::getElementIntArray
 // 142E04000  setElementIntArray  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:461)
 
 hkResult __cdecl
-hkMeshVertexBufferUtil::setElementIntArray(LockedVertices *param_1,int param_2,int *param_3)
+hkMeshVertexBufferUtil::setElementIntArray(LockedVertices *lockedVertices,int bufferIndex,int *src)
 
 {
   byte bVar1;
@@ -1223,12 +1224,12 @@ hkMeshVertexBufferUtil::setElementIntArray(LockedVertices *param_1,int param_2,i
   longlong lVar14;
   ulonglong uVar15;
   
-  uVar3 = param_1->m_numVertices;
+  uVar3 = lockedVertices->m_numVertices;
   uVar15 = (ulonglong)uVar3;
-  bVar1 = param_1->m_buffers[param_2].m_element.m_dataType.m_storage;
-  bVar2 = param_1->m_buffers[param_2].m_element.m_numValues;
-  puVar12 = param_1->m_buffers[param_2].m_start;
-  lVar14 = (longlong)param_1->m_buffers[param_2].m_stride;
+  bVar1 = lockedVertices->m_buffers[bufferIndex].m_element.m_dataType.m_storage;
+  bVar2 = lockedVertices->m_buffers[bufferIndex].m_element.m_numValues;
+  puVar12 = lockedVertices->m_buffers[bufferIndex].m_start;
+  lVar14 = (longlong)lockedVertices->m_buffers[bufferIndex].m_stride;
   if (bVar1 - 1 < 10) {
     uVar10 = (ulonglong)(uint)bVar2;
     switch(bVar1) {
@@ -1238,8 +1239,8 @@ hkMeshVertexBufferUtil::setElementIntArray(LockedVertices *param_1,int param_2,i
           lVar9 = 0;
           if (uVar10 != 0) {
             do {
-              iVar6 = *param_3;
-              param_3 = param_3 + 1;
+              iVar6 = *src;
+              src = src + 1;
               *(char *)(lVar9 + (longlong)puVar12) = (char)iVar6;
               lVar9 = lVar9 + 1;
             } while (lVar9 < (longlong)uVar10);
@@ -1256,8 +1257,8 @@ hkMeshVertexBufferUtil::setElementIntArray(LockedVertices *param_1,int param_2,i
           lVar9 = 0;
           if (uVar10 != 0) {
             do {
-              iVar6 = *param_3;
-              param_3 = param_3 + 1;
+              iVar6 = *src;
+              src = src + 1;
               *(char *)(lVar9 + (longlong)puVar12) = (char)iVar6;
               lVar9 = lVar9 + 1;
             } while (lVar9 < (longlong)uVar10);
@@ -1274,8 +1275,8 @@ hkMeshVertexBufferUtil::setElementIntArray(LockedVertices *param_1,int param_2,i
           lVar9 = 0;
           if (uVar10 != 0) {
             do {
-              iVar6 = *param_3;
-              param_3 = param_3 + 1;
+              iVar6 = *src;
+              src = src + 1;
               *(short *)((longlong)puVar12 + lVar9 * 2) = (short)iVar6;
               lVar9 = lVar9 + 1;
             } while (lVar9 < (longlong)uVar10);
@@ -1292,8 +1293,8 @@ hkMeshVertexBufferUtil::setElementIntArray(LockedVertices *param_1,int param_2,i
           lVar9 = 0;
           if (uVar10 != 0) {
             do {
-              iVar6 = *param_3;
-              param_3 = param_3 + 1;
+              iVar6 = *src;
+              src = src + 1;
               *(short *)((longlong)puVar12 + lVar9 * 2) = (short)iVar6;
               lVar9 = lVar9 + 1;
             } while (lVar9 < (longlong)uVar10);
@@ -1310,8 +1311,8 @@ hkMeshVertexBufferUtil::setElementIntArray(LockedVertices *param_1,int param_2,i
           lVar9 = 0;
           if (uVar10 != 0) {
             do {
-              uVar3 = *param_3;
-              param_3 = param_3 + 1;
+              uVar3 = *src;
+              src = src + 1;
               puVar12[lVar9] = uVar3;
               lVar9 = lVar9 + 1;
             } while (lVar9 < (longlong)uVar10);
@@ -1328,8 +1329,8 @@ hkMeshVertexBufferUtil::setElementIntArray(LockedVertices *param_1,int param_2,i
           lVar9 = 0;
           if (uVar10 != 0) {
             do {
-              uVar3 = *param_3;
-              param_3 = param_3 + 1;
+              uVar3 = *src;
+              src = src + 1;
               puVar12[lVar9] = uVar3;
               lVar9 = lVar9 + 1;
             } while (lVar9 < (longlong)uVar10);
@@ -1343,19 +1344,18 @@ hkMeshVertexBufferUtil::setElementIntArray(LockedVertices *param_1,int param_2,i
     case 7:
       if (0 < (int)uVar3) {
         do {
-          *puVar12 = (uint)*(byte *)(param_3 + 3) |
-                     ((uint)*(byte *)(param_3 + 2) |
-                     ((uint)*(byte *)(param_3 + 1) | *param_3 << 8) << 8) << 8;
+          *puVar12 = (uint)*(byte *)(src + 3) |
+                     ((uint)*(byte *)(src + 2) | ((uint)*(byte *)(src + 1) | *src << 8) << 8) << 8;
           puVar12 = (uint *)((longlong)puVar12 + lVar14);
           uVar15 = uVar15 - 1;
-          param_3 = param_3 + 4;
+          src = src + 4;
         } while (uVar15 != 0);
         return (hkResult)0;
       }
       break;
     case 8:
       if (0 < (int)uVar3) {
-        piVar11 = param_3 + 2;
+        piVar11 = src + 2;
         do {
           *(char *)puVar12 = (char)piVar11[-2];
           *(char *)((longlong)puVar12 + 1) = (char)piVar11[-1];
@@ -1374,18 +1374,18 @@ hkMeshVertexBufferUtil::setElementIntArray(LockedVertices *param_1,int param_2,i
         do {
           lVar9 = 0;
           if (((bVar2 != 0) && (0xf < bVar2)) &&
-             ((*(undefined1 (*) [16])((longlong)param_3 + -0x10) + (ulonglong)bVar2 * 4 + 0xc <
-               puVar12 || ((undefined1 (*) [16])(puVar12 + ((ulonglong)bVar2 - 1)) < param_3)))) {
+             ((*(undefined1 (*) [16])((longlong)src + -0x10) + (ulonglong)bVar2 * 4 + 0xc < puVar12
+              || ((undefined1 (*) [16])(puVar12 + ((ulonglong)bVar2 - 1)) < src)))) {
             pauVar7 = (undefined1 (*) [16])(puVar12 + 8);
             do {
-              auVar4 = vcvtdq2ps_avx(*(undefined1 (*) [16])param_3);
+              auVar4 = vcvtdq2ps_avx(*(undefined1 (*) [16])src);
               pauVar7[-2] = auVar4;
-              auVar4 = vcvtdq2ps_avx(*(undefined1 (*) [16])((longlong)param_3 + 0x10));
+              auVar4 = vcvtdq2ps_avx(*(undefined1 (*) [16])((longlong)src + 0x10));
               pauVar7[-1] = auVar4;
-              auVar4 = vcvtdq2ps_avx(*(undefined1 (*) [16])((longlong)param_3 + 0x20));
+              auVar4 = vcvtdq2ps_avx(*(undefined1 (*) [16])((longlong)src + 0x20));
               *pauVar7 = auVar4;
-              auVar4 = vcvtdq2ps_avx(*(undefined1 (*) [16])((longlong)param_3 + 0x30));
-              param_3 = (int *)((longlong)param_3 + 0x40);
+              auVar4 = vcvtdq2ps_avx(*(undefined1 (*) [16])((longlong)src + 0x30));
+              src = (int *)((longlong)src + 0x40);
               lVar9 = lVar9 + 0x10;
               pauVar7[1] = auVar4;
               pauVar7 = pauVar7 + 4;
@@ -1397,19 +1397,19 @@ hkMeshVertexBufferUtil::setElementIntArray(LockedVertices *param_1,int param_2,i
               lVar13 = ((uVar10 - lVar9) - 4 >> 2) + 1;
               lVar9 = lVar9 + lVar13 * 4;
               do {
-                pfVar8[-2] = (float)*(int *)*(undefined1 (*) [16])param_3;
-                pfVar8[-1] = (float)*(int *)(*(undefined1 (*) [16])param_3 + 4);
-                *pfVar8 = (float)*(int *)(*(undefined1 (*) [16])param_3 + 8);
-                puVar5 = *(undefined1 (*) [16])param_3;
-                param_3 = (int *)((longlong)param_3 + 0x10);
+                pfVar8[-2] = (float)*(int *)*(undefined1 (*) [16])src;
+                pfVar8[-1] = (float)*(int *)(*(undefined1 (*) [16])src + 4);
+                *pfVar8 = (float)*(int *)(*(undefined1 (*) [16])src + 8);
+                puVar5 = *(undefined1 (*) [16])src;
+                src = (int *)((longlong)src + 0x10);
                 pfVar8[1] = (float)*(int *)(puVar5 + 0xc);
                 pfVar8 = pfVar8 + 4;
                 lVar13 = lVar13 + -1;
               } while (lVar13 != 0);
             }
             for (; lVar9 < (longlong)uVar10; lVar9 = lVar9 + 1) {
-              puVar12[lVar9] = (uint)(float)*(int *)*(undefined1 (*) [16])param_3;
-              param_3 = (int *)(*(undefined1 (*) [16])param_3 + 4);
+              puVar12[lVar9] = (uint)(float)*(int *)*(undefined1 (*) [16])src;
+              src = (int *)(*(undefined1 (*) [16])src + 4);
             }
           }
           puVar12 = (uint *)((longlong)puVar12 + lVar14);
@@ -1432,7 +1432,8 @@ switchD_142e0404e_caseD_9:
 
 hkResult __cdecl
 hkMeshVertexBufferUtil::setElementIntArray
-          (LockedVertices *param_1,int param_2,int param_3,int *param_4,int param_5)
+          (LockedVertices *srcLockedVertices,int bufferIndex,int dstStartVertex,int *src,
+          int numVertices)
 
 {
   undefined8 uVar1;
@@ -1461,7 +1462,7 @@ hkMeshVertexBufferUtil::setElementIntArray
   lVar18 = 6;
   pLVar14 = &local_328;
   do {
-    pLVar17 = param_1;
+    pLVar17 = srcLockedVertices;
     pLVar16 = pLVar14;
     iVar5 = pLVar17->m_buffers[0].m_stride;
     hVar6.m_storage = pLVar17->m_buffers[0].m_element.m_dataType.m_storage;
@@ -1544,7 +1545,7 @@ hkMeshVertexBufferUtil::setElementIntArray
     pLVar16->m_buffers[5].m_start = pvVar2;
     lVar18 = lVar18 + -1;
     pLVar14 = (LockedVertices *)&pLVar16->m_buffers[5].m_stride;
-    param_1 = (LockedVertices *)&pLVar17->m_buffers[5].m_stride;
+    srcLockedVertices = (LockedVertices *)&pLVar17->m_buffers[5].m_stride;
   } while (lVar18 != 0);
   hVar6.m_storage = pLVar17->m_buffers[5].m_element.m_dataType.m_storage;
   uVar7 = pLVar17->m_buffers[5].m_element.m_numValues;
@@ -1559,83 +1560,84 @@ hkMeshVertexBufferUtil::setElementIntArray
        (hkEnum<hkVertexFormat::ComponentUsage,unsigned_char>)hVar8.m_storage;
   pLVar16->m_buffers[5].m_element.m_subUsage = uVar9;
   *(undefined8 *)&pLVar16->m_buffers[5].m_element.m_flags = uVar1;
-  local_328.m_numVertices = param_5;
-  local_328.m_buffers[param_2].m_start =
-       (void *)((longlong)local_328.m_buffers[param_2].m_start +
-               (longlong)(local_328.m_buffers[param_2].m_stride * param_3));
-  hVar15 = setElementIntArray(&local_328,param_2,param_4);
+  local_328.m_numVertices = numVertices;
+  local_328.m_buffers[bufferIndex].m_start =
+       (void *)((longlong)local_328.m_buffers[bufferIndex].m_start +
+               (longlong)(local_328.m_buffers[bufferIndex].m_stride * dstStartVertex));
+  hVar15 = setElementIntArray(&local_328,bufferIndex,src);
   return (hkResult)hVar15.m_code;
 }
 
 
 // 142E04940  stridedZero  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:610)
 
-void __cdecl hkMeshVertexBufferUtil::stridedZero(void *param_1,int param_2,int param_3,int param_4)
+void __cdecl
+hkMeshVertexBufferUtil::stridedZero(void *dstIn,int dstStride,int elementSize,int numVertices)
 
 {
   int iVar1;
   undefined8 *puVar2;
   undefined8 *puVar3;
   
-  if (param_3 == 0) {
+  if (elementSize == 0) {
     return;
   }
-  if (param_2 == param_3) {
-    hkString::memSet(param_1,0,param_3 * param_4);
+  if (dstStride == elementSize) {
+    hkString::memSet(dstIn,0,elementSize * numVertices);
     return;
   }
-  puVar3 = (undefined8 *)((longlong)(param_3 * param_4) + (longlong)param_1);
-  if ((param_3 & 3U) == 0) {
-    iVar1 = param_3 >> 2;
+  puVar3 = (undefined8 *)((longlong)(elementSize * numVertices) + (longlong)dstIn);
+  if ((elementSize & 3U) == 0) {
+    iVar1 = elementSize >> 2;
     if (iVar1 == 1) {
-      if (param_1 == puVar3) {
+      if (dstIn == puVar3) {
         return;
       }
       do {
-        *(undefined4 *)param_1 = 0;
-        param_1 = (void *)((longlong)param_1 + (longlong)param_2);
-      } while (param_1 != puVar3);
+        *(undefined4 *)dstIn = 0;
+        dstIn = (void *)((longlong)dstIn + (longlong)dstStride);
+      } while (dstIn != puVar3);
       return;
     }
     if (iVar1 == 2) {
-      if (param_1 == puVar3) {
+      if (dstIn == puVar3) {
         return;
       }
       do {
-        *(undefined8 *)param_1 = 0;
-        param_1 = (void *)((longlong)param_1 + (longlong)param_2);
-      } while (param_1 != puVar3);
+        *(undefined8 *)dstIn = 0;
+        dstIn = (void *)((longlong)dstIn + (longlong)dstStride);
+      } while (dstIn != puVar3);
       return;
     }
     if (iVar1 == 3) {
-      if (param_1 == puVar3) {
+      if (dstIn == puVar3) {
         return;
       }
       do {
-        *(undefined8 *)param_1 = 0;
-        *(undefined4 *)((longlong)param_1 + 8) = 0;
-        param_1 = (void *)((longlong)param_1 + (longlong)param_2);
-      } while (param_1 != puVar3);
+        *(undefined8 *)dstIn = 0;
+        *(undefined4 *)((longlong)dstIn + 8) = 0;
+        dstIn = (void *)((longlong)dstIn + (longlong)dstStride);
+      } while (dstIn != puVar3);
       return;
     }
     if (iVar1 == 4) {
-      if (param_1 == puVar3) {
+      if (dstIn == puVar3) {
         return;
       }
-      puVar2 = (undefined8 *)((longlong)param_1 + 8);
+      puVar2 = (undefined8 *)((longlong)dstIn + 8);
       do {
         puVar2[-1] = 0;
         *puVar2 = 0;
-        puVar2 = (undefined8 *)((longlong)puVar2 + (longlong)param_2);
+        puVar2 = (undefined8 *)((longlong)puVar2 + (longlong)dstStride);
       } while (puVar2 + -1 != puVar3);
       return;
     }
   }
-  if (param_1 != puVar3) {
+  if (dstIn != puVar3) {
     do {
-      hkString::memSet(param_1,0,param_3);
-      param_1 = (void *)((longlong)param_1 + (longlong)param_2);
-    } while (param_1 != puVar3);
+      hkString::memSet(dstIn,0,elementSize);
+      dstIn = (void *)((longlong)dstIn + (longlong)dstStride);
+    } while (dstIn != puVar3);
   }
   return;
 }
@@ -1645,7 +1647,7 @@ void __cdecl hkMeshVertexBufferUtil::stridedZero(void *param_1,int param_2,int p
 
 void __cdecl
 hkMeshVertexBufferUtil::stridedCopy
-          (void *param_1,int param_2,void *param_3,int param_4,int param_5,int param_6)
+          (void *srcIn,int srcStride,void *dstIn,int dstStride,int elementSize,int numVertices)
 
 {
   undefined4 *puVar1;
@@ -1657,63 +1659,63 @@ hkMeshVertexBufferUtil::stridedCopy
   undefined4 *puVar7;
   longlong lVar8;
   
-  lVar8 = (longlong)param_2;
-  if (param_5 == 0) {
+  lVar8 = (longlong)srcStride;
+  if (elementSize == 0) {
     return;
   }
-  if ((param_2 == param_4) && (param_2 == param_5)) {
-    hkString::memCpy(param_3,param_1,param_5 * param_6);
+  if ((srcStride == dstStride) && (srcStride == elementSize)) {
+    hkString::memCpy(dstIn,srcIn,elementSize * numVertices);
     return;
   }
-  if ((param_5 & 3U) == 0) {
-    puVar4 = (undefined4 *)((longlong)param_1 + (longlong)(param_6 * param_2));
-    iVar5 = param_5 >> 2;
+  if ((elementSize & 3U) == 0) {
+    puVar4 = (undefined4 *)((longlong)srcIn + (longlong)(numVertices * srcStride));
+    iVar5 = elementSize >> 2;
     if (iVar5 == 1) {
-      if (param_1 == puVar4) {
+      if (srcIn == puVar4) {
         return;
       }
       do {
-        uVar3 = *(undefined4 *)param_1;
-        param_1 = (void *)((longlong)param_1 + lVar8);
-        *(undefined4 *)param_3 = uVar3;
-        param_3 = (void *)((longlong)param_3 + (longlong)param_4);
-      } while (param_1 != puVar4);
+        uVar3 = *(undefined4 *)srcIn;
+        srcIn = (void *)((longlong)srcIn + lVar8);
+        *(undefined4 *)dstIn = uVar3;
+        dstIn = (void *)((longlong)dstIn + (longlong)dstStride);
+      } while (srcIn != puVar4);
       return;
     }
     if (iVar5 == 2) {
-      if (param_1 == puVar4) {
+      if (srcIn == puVar4) {
         return;
       }
       do {
-        *(undefined4 *)param_3 = *(undefined4 *)param_1;
-        puVar6 = (undefined4 *)((longlong)param_1 + 4);
-        param_1 = (void *)((longlong)param_1 + lVar8);
-        *(undefined4 *)((longlong)param_3 + 4) = *puVar6;
-        param_3 = (void *)((longlong)param_3 + (longlong)param_4);
-      } while (param_1 != puVar4);
+        *(undefined4 *)dstIn = *(undefined4 *)srcIn;
+        puVar6 = (undefined4 *)((longlong)srcIn + 4);
+        srcIn = (void *)((longlong)srcIn + lVar8);
+        *(undefined4 *)((longlong)dstIn + 4) = *puVar6;
+        dstIn = (void *)((longlong)dstIn + (longlong)dstStride);
+      } while (srcIn != puVar4);
       return;
     }
     if (iVar5 == 3) {
-      if (param_1 == puVar4) {
+      if (srcIn == puVar4) {
         return;
       }
-      puVar6 = (undefined4 *)((longlong)param_3 + 8);
+      puVar6 = (undefined4 *)((longlong)dstIn + 8);
       do {
-        puVar6[-2] = *(undefined4 *)param_1;
-        puVar6[-1] = *(undefined4 *)((longlong)param_1 + 4);
-        puVar7 = (undefined4 *)((longlong)param_1 + 8);
-        param_1 = (void *)((longlong)param_1 + lVar8);
+        puVar6[-2] = *(undefined4 *)srcIn;
+        puVar6[-1] = *(undefined4 *)((longlong)srcIn + 4);
+        puVar7 = (undefined4 *)((longlong)srcIn + 8);
+        srcIn = (void *)((longlong)srcIn + lVar8);
         *puVar6 = *puVar7;
-        puVar6 = (undefined4 *)((longlong)puVar6 + (longlong)param_4);
-      } while (param_1 != puVar4);
+        puVar6 = (undefined4 *)((longlong)puVar6 + (longlong)dstStride);
+      } while (srcIn != puVar4);
       return;
     }
     if (iVar5 == 4) {
-      if (param_1 == puVar4) {
+      if (srcIn == puVar4) {
         return;
       }
-      puVar6 = (undefined4 *)((longlong)param_1 + 8);
-      puVar7 = (undefined4 *)((longlong)param_3 + 8);
+      puVar6 = (undefined4 *)((longlong)srcIn + 8);
+      puVar7 = (undefined4 *)((longlong)dstIn + 8);
       do {
         puVar7[-2] = puVar6[-2];
         puVar7[-1] = puVar6[-1];
@@ -1721,18 +1723,18 @@ hkMeshVertexBufferUtil::stridedCopy
         puVar1 = puVar6 + 1;
         puVar6 = (undefined4 *)((longlong)puVar6 + lVar8);
         puVar7[1] = *puVar1;
-        puVar7 = (undefined4 *)((longlong)puVar7 + (longlong)param_4);
+        puVar7 = (undefined4 *)((longlong)puVar7 + (longlong)dstStride);
       } while (puVar6 + -2 != puVar4);
       return;
     }
   }
-  pvVar2 = (void *)((longlong)(param_6 * param_2) + (longlong)param_1);
-  if (param_1 != pvVar2) {
+  pvVar2 = (void *)((longlong)(numVertices * srcStride) + (longlong)srcIn);
+  if (srcIn != pvVar2) {
     do {
-      hkString::memCpy(param_3,param_1,param_5);
-      param_1 = (void *)((longlong)param_1 + lVar8);
-      param_3 = (void *)((longlong)param_3 + (longlong)param_4);
-    } while (param_1 != pvVar2);
+      hkString::memCpy(dstIn,srcIn,elementSize);
+      srcIn = (void *)((longlong)srcIn + lVar8);
+      dstIn = (void *)((longlong)dstIn + (longlong)dstStride);
+    } while (srcIn != pvVar2);
   }
   return;
 }
@@ -1740,24 +1742,25 @@ hkMeshVertexBufferUtil::stridedCopy
 
 // 142E00140  copy  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:761)
 
-void __cdecl hkMeshVertexBufferUtil::copy(LockedVertices *param_1,LockedVertices *param_2)
+void __cdecl hkMeshVertexBufferUtil::copy(LockedVertices *srcVertices,LockedVertices *dstVertices)
 
 {
-  int iVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  longlong lVar4;
+  int numVertices;
+  uint uVar1;
+  ulonglong uVar2;
+  longlong lVar3;
   
-  iVar1 = param_1->m_numVertices;
-  uVar2 = param_1->m_numBuffers;
-  uVar3 = (ulonglong)uVar2;
-  if (((param_2->m_numVertices == iVar1) || (uVar2 != param_2->m_numBuffers)) && (0 < (int)uVar2)) {
-    lVar4 = (longlong)param_2 - (longlong)param_1;
+  numVertices = srcVertices->m_numVertices;
+  uVar1 = srcVertices->m_numBuffers;
+  uVar2 = (ulonglong)uVar1;
+  if (((dstVertices->m_numVertices == numVertices) || (uVar1 != dstVertices->m_numBuffers)) &&
+     (0 < (int)uVar1)) {
+    lVar3 = (longlong)dstVertices - (longlong)srcVertices;
     do {
-      copy(param_1->m_buffers,(Buffer *)(lVar4 + (longlong)param_1),iVar1);
-      param_1 = (LockedVertices *)(param_1->m_buffers + 1);
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      copy(srcVertices->m_buffers,(Buffer *)(lVar3 + (longlong)srcVertices),numVertices);
+      srcVertices = (LockedVertices *)(srcVertices->m_buffers + 1);
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -1765,46 +1768,48 @@ void __cdecl hkMeshVertexBufferUtil::copy(LockedVertices *param_1,LockedVertices
 
 // 142E000D0  copy  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:777)
 
-void __cdecl hkMeshVertexBufferUtil::copy(Buffer *param_1,Buffer *param_2,int param_3)
+void __cdecl hkMeshVertexBufferUtil::copy(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   byte bVar1;
   int iVar2;
   
-  bVar1 = (param_1->m_element).m_dataType.m_storage;
+  bVar1 = (srcBuffer->m_element).m_dataType.m_storage;
   if (bVar1 == 8) {
     iVar2 = 4;
   }
   else {
     iVar2 = (uint)(byte)(&hkVertexFormat::s_dataTypeToSize)[bVar1] *
-            (uint)(param_1->m_element).m_numValues;
+            (uint)(srcBuffer->m_element).m_numValues;
   }
-  stridedCopy(param_1->m_start,param_1->m_stride,param_2->m_start,param_2->m_stride,
-              iVar2 + 3U & 0xfffffffc,param_3);
+  stridedCopy(srcBuffer->m_start,srcBuffer->m_stride,dstBuffer->m_start,dstBuffer->m_stride,
+              iVar2 + 3U & 0xfffffffc,numVertices);
   return;
 }
 
 
 // 142DFFDE0  convert  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:787)
 
-void __cdecl hkMeshVertexBufferUtil::convert(LockedVertices *param_1,LockedVertices *param_2)
+void __cdecl
+hkMeshVertexBufferUtil::convert(LockedVertices *srcVertices,LockedVertices *dstVertices)
 
 {
-  int iVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  longlong lVar4;
+  int numVertices;
+  uint uVar1;
+  ulonglong uVar2;
+  longlong lVar3;
   
-  iVar1 = param_1->m_numVertices;
-  uVar2 = param_1->m_numBuffers;
-  uVar3 = (ulonglong)uVar2;
-  if (((param_2->m_numVertices == iVar1) || (uVar2 != param_2->m_numBuffers)) && (0 < (int)uVar2)) {
-    lVar4 = (longlong)param_2 - (longlong)param_1;
+  numVertices = srcVertices->m_numVertices;
+  uVar1 = srcVertices->m_numBuffers;
+  uVar2 = (ulonglong)uVar1;
+  if (((dstVertices->m_numVertices == numVertices) || (uVar1 != dstVertices->m_numBuffers)) &&
+     (0 < (int)uVar1)) {
+    lVar3 = (longlong)dstVertices - (longlong)srcVertices;
     do {
-      convert(param_1->m_buffers,(Buffer *)(lVar4 + (longlong)param_1),iVar1);
-      param_1 = (LockedVertices *)(param_1->m_buffers + 1);
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      convert(srcVertices->m_buffers,(Buffer *)(lVar3 + (longlong)srcVertices),numVertices);
+      srcVertices = (LockedVertices *)(srcVertices->m_buffers + 1);
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -1813,7 +1818,7 @@ void __cdecl hkMeshVertexBufferUtil::convert(LockedVertices *param_1,LockedVerti
 // 142E022C0  hkMeshVertexBufferUtil_convertUint8DwordToUint8  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:803)
 
 void __cdecl
-hkMeshVertexBufferUtil_convertUint8DwordToUint8(Buffer *param_1,Buffer *param_2,int param_3)
+hkMeshVertexBufferUtil_convertUint8DwordToUint8(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   byte bVar1;
@@ -1829,17 +1834,17 @@ hkMeshVertexBufferUtil_convertUint8DwordToUint8(Buffer *param_1,Buffer *param_2,
   undefined4 *puVar11;
   ulonglong uVar12;
   
-  bVar1 = (param_1->m_element).m_numValues;
-  if (((bVar1 == (param_2->m_element).m_numValues) &&
-      ((byte)((param_1->m_element).m_dataType.m_storage - 7) < 2)) &&
-     ((param_2->m_element).m_dataType.m_storage == '\x02')) {
-    puVar5 = param_2->m_start;
-    puVar9 = param_1->m_start;
-    lVar10 = (longlong)param_1->m_stride;
-    iVar3 = param_2->m_stride;
+  bVar1 = (srcBuffer->m_element).m_numValues;
+  if (((bVar1 == (dstBuffer->m_element).m_numValues) &&
+      ((byte)((srcBuffer->m_element).m_dataType.m_storage - 7) < 2)) &&
+     ((dstBuffer->m_element).m_dataType.m_storage == '\x02')) {
+    puVar5 = dstBuffer->m_start;
+    puVar9 = srcBuffer->m_start;
+    lVar10 = (longlong)srcBuffer->m_stride;
+    iVar3 = dstBuffer->m_stride;
     if (bVar1 == 1) {
-      if (0 < param_3) {
-        uVar6 = (ulonglong)(uint)param_3;
+      if (0 < numVertices) {
+        uVar6 = (ulonglong)(uint)numVertices;
         do {
           uVar2 = *(undefined1 *)puVar9;
           puVar9 = (undefined4 *)((longlong)puVar9 + lVar10);
@@ -1850,8 +1855,8 @@ hkMeshVertexBufferUtil_convertUint8DwordToUint8(Buffer *param_1,Buffer *param_2,
       }
     }
     else if (bVar1 == 2) {
-      if (0 < param_3) {
-        uVar6 = (ulonglong)(uint)param_3;
+      if (0 < numVertices) {
+        uVar6 = (ulonglong)(uint)numVertices;
         do {
           uVar4 = *puVar9;
           puVar9 = (undefined4 *)((longlong)puVar9 + lVar10);
@@ -1864,8 +1869,8 @@ hkMeshVertexBufferUtil_convertUint8DwordToUint8(Buffer *param_1,Buffer *param_2,
       }
     }
     else if (bVar1 == 3) {
-      if (0 < param_3) {
-        uVar6 = (ulonglong)(uint)param_3;
+      if (0 < numVertices) {
+        uVar6 = (ulonglong)(uint)numVertices;
         do {
           uVar4 = *puVar9;
           *puVar5 = (char)uVar4;
@@ -1879,8 +1884,8 @@ hkMeshVertexBufferUtil_convertUint8DwordToUint8(Buffer *param_1,Buffer *param_2,
       }
     }
     else if (bVar1 == 4) {
-      if (0 < param_3) {
-        uVar6 = (ulonglong)(uint)param_3;
+      if (0 < numVertices) {
+        uVar6 = (ulonglong)(uint)numVertices;
         do {
           uVar4 = *puVar9;
           puVar9 = (undefined4 *)((longlong)puVar9 + lVar10);
@@ -1896,8 +1901,8 @@ hkMeshVertexBufferUtil_convertUint8DwordToUint8(Buffer *param_1,Buffer *param_2,
     }
     else {
       bVar7 = bVar1 & 3;
-      if (0 < param_3) {
-        uVar6 = (ulonglong)(uint)param_3;
+      if (0 < numVertices) {
+        uVar6 = (ulonglong)(uint)numVertices;
         do {
           puVar8 = puVar5;
           puVar11 = puVar9;
@@ -1941,7 +1946,7 @@ hkMeshVertexBufferUtil_convertUint8DwordToUint8(Buffer *param_1,Buffer *param_2,
 // 142E02220  hkMeshVertexBufferUtil_convertUint8DwordToInt16  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:928)
 
 void __cdecl
-hkMeshVertexBufferUtil_convertUint8DwordToInt16(Buffer *param_1,Buffer *param_2,int param_3)
+hkMeshVertexBufferUtil_convertUint8DwordToInt16(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   int iVar1;
@@ -1951,15 +1956,16 @@ hkMeshVertexBufferUtil_convertUint8DwordToInt16(Buffer *param_1,Buffer *param_2,
   undefined4 *puVar5;
   ulonglong uVar6;
   
-  uVar6 = (ulonglong)(uint)param_3;
-  if (((((param_1->m_element).m_numValues == '\x04') && ((param_2->m_element).m_numValues == '\x04')
-       ) && ((param_1->m_element).m_dataType.m_storage == '\a')) &&
-     ((param_2->m_element).m_dataType.m_storage == '\x03')) {
-    puVar5 = param_1->m_start;
-    iVar1 = param_1->m_stride;
-    iVar2 = param_2->m_stride;
-    puVar4 = param_2->m_start;
-    if (0 < param_3) {
+  uVar6 = (ulonglong)(uint)numVertices;
+  if (((((srcBuffer->m_element).m_numValues == '\x04') &&
+       ((dstBuffer->m_element).m_numValues == '\x04')) &&
+      ((srcBuffer->m_element).m_dataType.m_storage == '\a')) &&
+     ((dstBuffer->m_element).m_dataType.m_storage == '\x03')) {
+    puVar5 = srcBuffer->m_start;
+    iVar1 = srcBuffer->m_stride;
+    iVar2 = dstBuffer->m_stride;
+    puVar4 = dstBuffer->m_start;
+    if (0 < numVertices) {
       do {
         uVar3 = *puVar5;
         puVar5 = (undefined4 *)((longlong)puVar5 + (longlong)iVar1);
@@ -1979,7 +1985,7 @@ hkMeshVertexBufferUtil_convertUint8DwordToInt16(Buffer *param_1,Buffer *param_2,
 // 142E02020  hkMeshVertexBufferUtil_convertInt16ToUint8Dword  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:960)
 
 void __cdecl
-hkMeshVertexBufferUtil_convertInt16ToUint8Dword(Buffer *param_1,Buffer *param_2,int param_3)
+hkMeshVertexBufferUtil_convertInt16ToUint8Dword(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   short *psVar1;
@@ -1992,15 +1998,16 @@ hkMeshVertexBufferUtil_convertInt16ToUint8Dword(Buffer *param_1,Buffer *param_2,
   uint *puVar8;
   ulonglong uVar9;
   
-  uVar9 = (ulonglong)(uint)param_3;
-  if (((((param_1->m_element).m_numValues == '\x04') && ((param_2->m_element).m_numValues == '\x04')
-       ) && ((param_1->m_element).m_dataType.m_storage == '\x03')) &&
-     ((byte)((param_2->m_element).m_dataType.m_storage - 7) < 2)) {
-    iVar5 = param_2->m_stride;
-    psVar7 = param_1->m_start;
-    puVar8 = param_2->m_start;
-    if (0 < param_3) {
-      iVar6 = param_1->m_stride;
+  uVar9 = (ulonglong)(uint)numVertices;
+  if (((((srcBuffer->m_element).m_numValues == '\x04') &&
+       ((dstBuffer->m_element).m_numValues == '\x04')) &&
+      ((srcBuffer->m_element).m_dataType.m_storage == '\x03')) &&
+     ((byte)((dstBuffer->m_element).m_dataType.m_storage - 7) < 2)) {
+    iVar5 = dstBuffer->m_stride;
+    psVar7 = srcBuffer->m_start;
+    puVar8 = dstBuffer->m_start;
+    if (0 < numVertices) {
+      iVar6 = srcBuffer->m_stride;
       do {
         psVar1 = psVar7 + 2;
         psVar2 = psVar7 + 3;
@@ -2021,7 +2028,8 @@ hkMeshVertexBufferUtil_convertInt16ToUint8Dword(Buffer *param_1,Buffer *param_2,
 // 142E020D0  hkMeshVertexBufferUtil_convertUint8DwordToArgb32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:995)
 
 void __cdecl
-hkMeshVertexBufferUtil_convertUint8DwordToArgb32(Buffer *param_1,Buffer *param_2,int param_3)
+hkMeshVertexBufferUtil_convertUint8DwordToArgb32
+          (Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   undefined1 *puVar1;
@@ -2032,16 +2040,16 @@ hkMeshVertexBufferUtil_convertUint8DwordToArgb32(Buffer *param_1,Buffer *param_2
   undefined1 *puVar6;
   ulonglong uVar7;
   
-  uVar2 = (param_1->m_element).m_numValues;
-  if (((uVar2 == (param_2->m_element).m_numValues) &&
-      ((param_1->m_element).m_dataType.m_storage == '\a')) &&
-     ((param_2->m_element).m_dataType.m_storage == '\b')) {
-    puVar6 = param_2->m_start;
-    puVar5 = param_1->m_start;
-    if ((uVar2 == '\x04') && (0 < param_3)) {
-      iVar3 = param_1->m_stride;
-      iVar4 = param_2->m_stride;
-      uVar7 = (ulonglong)(uint)param_3;
+  uVar2 = (srcBuffer->m_element).m_numValues;
+  if (((uVar2 == (dstBuffer->m_element).m_numValues) &&
+      ((srcBuffer->m_element).m_dataType.m_storage == '\a')) &&
+     ((dstBuffer->m_element).m_dataType.m_storage == '\b')) {
+    puVar6 = dstBuffer->m_start;
+    puVar5 = srcBuffer->m_start;
+    if ((uVar2 == '\x04') && (0 < numVertices)) {
+      iVar3 = srcBuffer->m_stride;
+      iVar4 = dstBuffer->m_stride;
+      uVar7 = (ulonglong)(uint)numVertices;
       do {
         *puVar6 = *puVar5;
         puVar6[1] = puVar5[1];
@@ -2061,7 +2069,7 @@ hkMeshVertexBufferUtil_convertUint8DwordToArgb32(Buffer *param_1,Buffer *param_2
 // 142E01890  hkMeshVertexBufferUtil_convertArgb32ToToFloat32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:1034)
 
 void __cdecl
-hkMeshVertexBufferUtil_convertArgb32ToToFloat32(Buffer *param_1,Buffer *param_2,int param_3)
+hkMeshVertexBufferUtil_convertArgb32ToToFloat32(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   int iVar1;
@@ -2075,15 +2083,16 @@ hkMeshVertexBufferUtil_convertArgb32ToToFloat32(Buffer *param_1,Buffer *param_2,
   uint *puVar9;
   float *pfVar10;
   
-  if (((((param_1->m_element).m_numValues == '\x01') || ((param_2->m_element).m_numValues == '\x04')
-       ) && ((param_1->m_element).m_dataType.m_storage == '\b')) &&
-     ((param_2->m_element).m_dataType.m_storage == '\n')) {
-    iVar1 = param_1->m_stride;
-    puVar9 = param_1->m_start;
-    iVar2 = param_2->m_stride;
-    pfVar10 = param_2->m_start;
-    if (0 < param_3) {
-      uVar8 = (ulonglong)(uint)param_3;
+  if (((((srcBuffer->m_element).m_numValues == '\x01') ||
+       ((dstBuffer->m_element).m_numValues == '\x04')) &&
+      ((srcBuffer->m_element).m_dataType.m_storage == '\b')) &&
+     ((dstBuffer->m_element).m_dataType.m_storage == '\n')) {
+    iVar1 = srcBuffer->m_stride;
+    puVar9 = srcBuffer->m_start;
+    iVar2 = dstBuffer->m_stride;
+    pfVar10 = dstBuffer->m_start;
+    if (0 < numVertices) {
+      uVar8 = (ulonglong)(uint)numVertices;
       do {
         uVar3 = *puVar9;
         puVar9 = puVar9 + (int)((ulonglong)(longlong)iVar1 >> 2);
@@ -2107,7 +2116,8 @@ hkMeshVertexBufferUtil_convertArgb32ToToFloat32(Buffer *param_1,Buffer *param_2,
 // 142E02150  hkMeshVertexBufferUtil_convertUint8DwordToFloat32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:1069)
 
 void __cdecl
-hkMeshVertexBufferUtil_convertUint8DwordToFloat32(Buffer *param_1,Buffer *param_2,int param_3)
+hkMeshVertexBufferUtil_convertUint8DwordToFloat32
+          (Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   uchar uVar1;
@@ -2119,16 +2129,16 @@ hkMeshVertexBufferUtil_convertUint8DwordToFloat32(Buffer *param_1,Buffer *param_
   byte *pbVar7;
   undefined1 (*pauVar8) [16];
   
-  uVar1 = (param_1->m_element).m_numValues;
-  if (((uVar1 == (param_2->m_element).m_numValues) &&
-      ((param_1->m_element).m_dataType.m_storage == '\a')) &&
-     ((param_2->m_element).m_dataType.m_storage == '\n')) {
-    iVar3 = param_2->m_stride;
-    pauVar8 = param_2->m_start;
-    pbVar7 = param_1->m_start;
-    if ((uVar1 == '\x04') && (0 < param_3)) {
-      iVar4 = param_1->m_stride;
-      uVar6 = (ulonglong)(uint)param_3;
+  uVar1 = (srcBuffer->m_element).m_numValues;
+  if (((uVar1 == (dstBuffer->m_element).m_numValues) &&
+      ((srcBuffer->m_element).m_dataType.m_storage == '\a')) &&
+     ((dstBuffer->m_element).m_dataType.m_storage == '\n')) {
+    iVar3 = dstBuffer->m_stride;
+    pauVar8 = dstBuffer->m_start;
+    pbVar7 = srcBuffer->m_start;
+    if ((uVar1 == '\x04') && (0 < numVertices)) {
+      iVar4 = srcBuffer->m_stride;
+      uVar6 = (ulonglong)(uint)numVertices;
       do {
         bVar2 = *pbVar7;
         pbVar7 = pbVar7 + iVar4;
@@ -2147,7 +2157,7 @@ hkMeshVertexBufferUtil_convertUint8DwordToFloat32(Buffer *param_1,Buffer *param_
 // 142E02A80  hkMeshVertexBufferUtil_convertUint8ToUint8Dword  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:1108)
 
 void __cdecl
-hkMeshVertexBufferUtil_convertUint8ToUint8Dword(Buffer *param_1,Buffer *param_2,int param_3)
+hkMeshVertexBufferUtil_convertUint8ToUint8Dword(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   byte bVar1;
@@ -2162,17 +2172,17 @@ hkMeshVertexBufferUtil_convertUint8ToUint8Dword(Buffer *param_1,Buffer *param_2,
   uint *puVar10;
   ulonglong uVar11;
   
-  bVar1 = (param_1->m_element).m_numValues;
-  if (((bVar1 == (param_2->m_element).m_numValues) &&
-      ((param_1->m_element).m_dataType.m_storage == '\x02')) &&
-     ((byte)((param_2->m_element).m_dataType.m_storage - 7) < 2)) {
-    puVar8 = param_2->m_start;
-    puVar3 = param_1->m_start;
-    lVar9 = (longlong)param_1->m_stride;
-    lVar6 = (longlong)param_2->m_stride;
+  bVar1 = (srcBuffer->m_element).m_numValues;
+  if (((bVar1 == (dstBuffer->m_element).m_numValues) &&
+      ((srcBuffer->m_element).m_dataType.m_storage == '\x02')) &&
+     ((byte)((dstBuffer->m_element).m_dataType.m_storage - 7) < 2)) {
+    puVar8 = dstBuffer->m_start;
+    puVar3 = srcBuffer->m_start;
+    lVar9 = (longlong)srcBuffer->m_stride;
+    lVar6 = (longlong)dstBuffer->m_stride;
     if (bVar1 == 1) {
-      if (0 < param_3) {
-        uVar5 = (ulonglong)(uint)param_3;
+      if (0 < numVertices) {
+        uVar5 = (ulonglong)(uint)numVertices;
         do {
           uVar2 = *puVar3;
           puVar3 = (uint *)((longlong)puVar3 + lVar9);
@@ -2183,8 +2193,8 @@ hkMeshVertexBufferUtil_convertUint8ToUint8Dword(Buffer *param_1,Buffer *param_2,
       }
     }
     else if (bVar1 == 2) {
-      if (0 < param_3) {
-        uVar5 = (ulonglong)(uint)param_3;
+      if (0 < numVertices) {
+        uVar5 = (ulonglong)(uint)numVertices;
         do {
           uVar2 = *puVar3;
           puVar3 = (uint *)((longlong)puVar3 + lVar9);
@@ -2196,8 +2206,8 @@ hkMeshVertexBufferUtil_convertUint8ToUint8Dword(Buffer *param_1,Buffer *param_2,
       }
     }
     else if (bVar1 == 3) {
-      if (0 < param_3) {
-        uVar5 = (ulonglong)(uint)param_3;
+      if (0 < numVertices) {
+        uVar5 = (ulonglong)(uint)numVertices;
         do {
           uVar2 = *puVar3;
           puVar3 = (uint *)((longlong)puVar3 + lVar9);
@@ -2209,8 +2219,8 @@ hkMeshVertexBufferUtil_convertUint8ToUint8Dword(Buffer *param_1,Buffer *param_2,
       }
     }
     else if (bVar1 == 4) {
-      if (0 < param_3) {
-        uVar5 = (ulonglong)(uint)param_3;
+      if (0 < numVertices) {
+        uVar5 = (ulonglong)(uint)numVertices;
         do {
           uVar2 = *puVar3;
           puVar3 = (uint *)((longlong)puVar3 + lVar9);
@@ -2223,8 +2233,8 @@ hkMeshVertexBufferUtil_convertUint8ToUint8Dword(Buffer *param_1,Buffer *param_2,
     }
     else {
       bVar4 = bVar1 & 3;
-      if (0 < param_3) {
-        uVar5 = (ulonglong)(uint)param_3;
+      if (0 < numVertices) {
+        uVar5 = (ulonglong)(uint)numVertices;
         do {
           puVar7 = puVar3;
           puVar10 = puVar8;
@@ -2261,7 +2271,7 @@ hkMeshVertexBufferUtil_convertUint8ToUint8Dword(Buffer *param_1,Buffer *param_2,
 // global g_vectorfConstants 1486ecf80 HighGlobal __m128 (16)
 
 void __cdecl
-hkMeshVertexBufferUtil_convertUint8ToFloat32(Buffer *param_1,Buffer *param_2,int param_3)
+hkMeshVertexBufferUtil_convertUint8ToFloat32(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   byte bVar1;
@@ -2285,17 +2295,17 @@ hkMeshVertexBufferUtil_convertUint8ToFloat32(Buffer *param_1,Buffer *param_2,int
   undefined1 auVar19 [64];
   undefined1 auVar20 [12];
   
-  bVar1 = (param_1->m_element).m_numValues;
-  bVar2 = (param_2->m_element).m_numValues;
-  iVar4 = param_1->m_stride;
-  lVar9 = (longlong)param_2->m_stride;
-  pbVar12 = param_1->m_start;
-  pfVar5 = param_2->m_start;
+  bVar1 = (srcBuffer->m_element).m_numValues;
+  bVar2 = (dstBuffer->m_element).m_numValues;
+  iVar4 = srcBuffer->m_stride;
+  lVar9 = (longlong)dstBuffer->m_stride;
+  pbVar12 = srcBuffer->m_start;
+  pfVar5 = dstBuffer->m_start;
   if (bVar1 == bVar2) {
-    if (param_3 < 1) {
+    if (numVertices < 1) {
       return;
     }
-    uVar14 = (ulonglong)(uint)param_3;
+    uVar14 = (ulonglong)(uint)numVertices;
     do {
       iVar10 = 0;
       lVar7 = 0;
@@ -2318,16 +2328,16 @@ hkMeshVertexBufferUtil_convertUint8ToFloat32(Buffer *param_1,Buffer *param_2,int
     } while (uVar14 != 0);
     return;
   }
-  uVar3 = (param_1->m_element).m_usage.m_storage;
+  uVar3 = (srcBuffer->m_element).m_usage.m_storage;
   if (uVar3 == '\a') {
-    if ((param_2->m_element).m_usage.m_storage == '\b') {
+    if ((dstBuffer->m_element).m_usage.m_storage == '\b') {
       if ((uint)bVar1 != bVar2 - 1) {
         return;
       }
-      if (param_3 < 1) {
+      if (numVertices < 1) {
         return;
       }
-      uVar14 = (ulonglong)(uint)param_3;
+      uVar14 = (ulonglong)(uint)numVertices;
       do {
         iVar10 = 0;
         lVar7 = 0;
@@ -2352,13 +2362,13 @@ hkMeshVertexBufferUtil_convertUint8ToFloat32(Buffer *param_1,Buffer *param_2,int
     }
   }
   else if (uVar3 == '\b') goto LAB_142e02638;
-  if ((param_2->m_element).m_usage.m_storage != '\a') {
+  if ((dstBuffer->m_element).m_usage.m_storage != '\a') {
     return;
   }
 LAB_142e02638:
-  if (((uint)bVar2 == bVar1 - 1) && (0 < param_3)) {
+  if (((uint)bVar2 == bVar1 - 1) && (0 < numVertices)) {
     auVar20 = ZEXT812(0);
-    uVar14 = (ulonglong)(uint)param_3;
+    uVar14 = (ulonglong)(uint)numVertices;
     do {
       auVar19 = ZEXT1264(auVar20);
       auVar18._12_4_ = 0.0;
@@ -2397,7 +2407,8 @@ LAB_142e02638:
 
 // 142E02780  hkMeshVertexBufferUtil_convertUint8ToInt16  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:1289)
 
-void __cdecl hkMeshVertexBufferUtil_convertUint8ToInt16(Buffer *param_1,Buffer *param_2,int param_3)
+void __cdecl
+hkMeshVertexBufferUtil_convertUint8ToInt16(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   ulonglong uVar1;
@@ -2415,15 +2426,15 @@ void __cdecl hkMeshVertexBufferUtil_convertUint8ToInt16(Buffer *param_1,Buffer *
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   
-  bVar2 = (param_1->m_element).m_numValues;
-  iVar3 = param_2->m_stride;
-  pvVar8 = param_1->m_start;
-  pvVar9 = param_2->m_start;
-  if (bVar2 == (param_2->m_element).m_numValues) {
+  bVar2 = (srcBuffer->m_element).m_numValues;
+  iVar3 = dstBuffer->m_stride;
+  pvVar8 = srcBuffer->m_start;
+  pvVar9 = dstBuffer->m_start;
+  if (bVar2 == (dstBuffer->m_element).m_numValues) {
     uVar7 = (ulonglong)bVar2;
-    if (0 < param_3) {
-      iVar4 = param_1->m_stride;
-      uVar10 = (ulonglong)(uint)param_3;
+    if (0 < numVertices) {
+      iVar4 = srcBuffer->m_stride;
+      uVar10 = (ulonglong)(uint)numVertices;
       do {
         lVar5 = 0;
         if (((bVar2 != 0) && (0x1f < bVar2)) &&
@@ -2470,7 +2481,7 @@ void __cdecl hkMeshVertexBufferUtil_convertUint8ToInt16(Buffer *param_1,Buffer *
 // 142E02900  hkMeshVertexBufferUtil_convertUint8ToUint16  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:1317)
 
 void __cdecl
-hkMeshVertexBufferUtil_convertUint8ToUint16(Buffer *param_1,Buffer *param_2,int param_3)
+hkMeshVertexBufferUtil_convertUint8ToUint16(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   byte bVar1;
@@ -2491,18 +2502,18 @@ hkMeshVertexBufferUtil_convertUint8ToUint16(Buffer *param_1,Buffer *param_2,int 
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   
-  bVar1 = (param_1->m_element).m_numValues;
+  bVar1 = (srcBuffer->m_element).m_numValues;
   uVar11 = (ulonglong)bVar1;
   uVar10 = (uint)bVar1;
-  iVar2 = param_2->m_stride;
-  pvVar13 = param_1->m_start;
-  pvVar12 = param_2->m_start;
-  uVar4 = (uint)(param_2->m_element).m_numValues;
+  iVar2 = dstBuffer->m_stride;
+  pvVar13 = srcBuffer->m_start;
+  pvVar12 = dstBuffer->m_start;
+  uVar4 = (uint)(dstBuffer->m_element).m_numValues;
   if (uVar10 < uVar4 || bVar1 == uVar4) {
     uVar8 = (ulonglong)(uint)bVar1;
-    if (0 < param_3) {
-      iVar3 = param_1->m_stride;
-      uVar9 = (ulonglong)(uint)param_3;
+    if (0 < numVertices) {
+      iVar3 = srcBuffer->m_stride;
+      uVar9 = (ulonglong)(uint)numVertices;
       do {
         lVar5 = 0;
         if (((uVar10 != 0) && (0x1f < bVar1)) &&
@@ -2558,7 +2569,7 @@ hkMeshVertexBufferUtil_convertUint8ToUint16(Buffer *param_1,Buffer *param_2,int 
 // global g_vectorfConstants 1486ecf80 HighGlobal __m128 (16)
 
 void __cdecl
-hkMeshVertexBufferUtil_convertFloat32ToUint8(Buffer *param_1,Buffer *param_2,int param_3)
+hkMeshVertexBufferUtil_convertFloat32ToUint8(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   float fVar1;
@@ -2581,17 +2592,17 @@ hkMeshVertexBufferUtil_convertFloat32ToUint8(Buffer *param_1,Buffer *param_2,int
   undefined1 auVar18 [16];
   undefined1 auVar19 [64];
   
-  bVar2 = (param_1->m_element).m_numValues;
-  bVar3 = (param_2->m_element).m_numValues;
-  lVar11 = (longlong)param_1->m_stride;
-  lVar12 = (longlong)param_2->m_stride;
-  pvVar14 = param_1->m_start;
-  pvVar8 = param_2->m_start;
+  bVar2 = (srcBuffer->m_element).m_numValues;
+  bVar3 = (dstBuffer->m_element).m_numValues;
+  lVar11 = (longlong)srcBuffer->m_stride;
+  lVar12 = (longlong)dstBuffer->m_stride;
+  pvVar14 = srcBuffer->m_start;
+  pvVar8 = dstBuffer->m_start;
   if (bVar2 == bVar3) {
-    if (param_3 < 1) {
+    if (numVertices < 1) {
       return;
     }
-    uVar15 = (ulonglong)(uint)param_3;
+    uVar15 = (ulonglong)(uint)numVertices;
     do {
       iVar13 = 0;
       lVar10 = 0;
@@ -2611,16 +2622,16 @@ hkMeshVertexBufferUtil_convertFloat32ToUint8(Buffer *param_1,Buffer *param_2,int
     } while (uVar15 != 0);
     return;
   }
-  uVar4 = (param_1->m_element).m_usage.m_storage;
+  uVar4 = (srcBuffer->m_element).m_usage.m_storage;
   if (uVar4 == '\a') {
-    if ((param_2->m_element).m_usage.m_storage == '\b') {
+    if ((dstBuffer->m_element).m_usage.m_storage == '\b') {
       if ((uint)bVar2 != bVar3 - 1) {
         return;
       }
-      if (param_3 < 1) {
+      if (numVertices < 1) {
         return;
       }
-      uVar15 = (ulonglong)(uint)param_3;
+      uVar15 = (ulonglong)(uint)numVertices;
       do {
         iVar13 = 0;
         lVar10 = 0;
@@ -2642,12 +2653,12 @@ hkMeshVertexBufferUtil_convertFloat32ToUint8(Buffer *param_1,Buffer *param_2,int
     }
   }
   else if (uVar4 == '\b') goto LAB_142e01d04;
-  if ((param_2->m_element).m_usage.m_storage != '\a') {
+  if ((dstBuffer->m_element).m_usage.m_storage != '\a') {
     return;
   }
 LAB_142e01d04:
-  if (((uint)bVar3 == bVar2 - 1) && (uVar15 = (ulonglong)(uint)bVar3, 0 < param_3)) {
-    uVar16 = (ulonglong)(uint)param_3;
+  if (((uint)bVar3 == bVar2 - 1) && (uVar15 = (ulonglong)(uint)bVar3, 0 < numVertices)) {
+    uVar16 = (ulonglong)(uint)numVertices;
     do {
       iVar13 = 0;
       lVar10 = 0;
@@ -2685,7 +2696,8 @@ LAB_142e01d04:
 
 // 142E01FA0  hkMeshVertexBufferUtil_convertInt16ToUint8  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:1435)
 
-void __cdecl hkMeshVertexBufferUtil_convertInt16ToUint8(Buffer *param_1,Buffer *param_2,int param_3)
+void __cdecl
+hkMeshVertexBufferUtil_convertInt16ToUint8(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   byte bVar1;
@@ -2696,13 +2708,13 @@ void __cdecl hkMeshVertexBufferUtil_convertInt16ToUint8(Buffer *param_1,Buffer *
   void *pvVar6;
   void *pvVar7;
   
-  bVar1 = (param_1->m_element).m_numValues;
-  iVar2 = param_2->m_stride;
-  pvVar6 = param_1->m_start;
-  pvVar7 = param_2->m_start;
-  if ((bVar1 == (param_2->m_element).m_numValues) && (0 < param_3)) {
-    iVar3 = param_1->m_stride;
-    uVar5 = (ulonglong)(uint)param_3;
+  bVar1 = (srcBuffer->m_element).m_numValues;
+  iVar2 = dstBuffer->m_stride;
+  pvVar6 = srcBuffer->m_start;
+  pvVar7 = dstBuffer->m_start;
+  if ((bVar1 == (dstBuffer->m_element).m_numValues) && (0 < numVertices)) {
+    iVar3 = srcBuffer->m_stride;
+    uVar5 = (ulonglong)(uint)numVertices;
     do {
       lVar4 = 0;
       if ((ulonglong)bVar1 != 0) {
@@ -2724,7 +2736,7 @@ void __cdecl hkMeshVertexBufferUtil_convertInt16ToUint8(Buffer *param_1,Buffer *
 
 void __cdecl
 hkMeshVertexBufferUtil_convertFloat323FloatsToFloat324Floats
-          (Buffer *param_1,Buffer *param_2,int param_3)
+          (Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   byte bVar1;
@@ -2740,17 +2752,17 @@ hkMeshVertexBufferUtil_convertFloat323FloatsToFloat324Floats
   void *pvVar11;
   void *pvVar12;
   
-  bVar1 = (param_1->m_element).m_numValues;
+  bVar1 = (srcBuffer->m_element).m_numValues;
   uVar8 = (ulonglong)bVar1;
-  bVar2 = (param_2->m_element).m_numValues;
-  uVar9 = (ulonglong)(uint)param_3;
-  if (((bVar1 <= bVar2) && ((param_1->m_element).m_dataType.m_storage == '\n')) &&
-     ((param_2->m_element).m_dataType.m_storage == '\n')) {
-    iVar3 = param_1->m_stride;
-    pvVar12 = param_1->m_start;
-    iVar4 = param_2->m_stride;
-    pvVar11 = param_2->m_start;
-    if (0 < param_3) {
+  bVar2 = (dstBuffer->m_element).m_numValues;
+  uVar9 = (ulonglong)(uint)numVertices;
+  if (((bVar1 <= bVar2) && ((srcBuffer->m_element).m_dataType.m_storage == '\n')) &&
+     ((dstBuffer->m_element).m_dataType.m_storage == '\n')) {
+    iVar3 = srcBuffer->m_stride;
+    pvVar12 = srcBuffer->m_start;
+    iVar4 = dstBuffer->m_stride;
+    pvVar11 = dstBuffer->m_start;
+    if (0 < numVertices) {
       do {
         lVar7 = 0;
         if (3 < uVar8) {
@@ -2798,7 +2810,7 @@ hkMeshVertexBufferUtil_convertFloat323FloatsToFloat324Floats
 // 142E01DF0  hkMeshVertexBufferUtil_convertFloat32ToVector4  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:1501)
 
 void __cdecl
-hkMeshVertexBufferUtil_convertFloat32ToVector4(Buffer *param_1,Buffer *param_2,int param_3)
+hkMeshVertexBufferUtil_convertFloat32ToVector4(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   uint uVar1;
@@ -2810,16 +2822,17 @@ hkMeshVertexBufferUtil_convertFloat32ToVector4(Buffer *param_1,Buffer *param_2,i
   ulonglong uVar7;
   int iVar8;
   
-  if (((((param_1->m_element).m_numValues == '\x03') && ((param_2->m_element).m_numValues == '\x01')
-       ) && ((param_1->m_element).m_dataType.m_storage == '\n')) &&
-     ((param_2->m_element).m_dataType.m_storage == '\v')) {
-    puVar2 = param_2->m_start;
-    puVar4 = param_1->m_start;
+  if (((((srcBuffer->m_element).m_numValues == '\x03') &&
+       ((dstBuffer->m_element).m_numValues == '\x01')) &&
+      ((srcBuffer->m_element).m_dataType.m_storage == '\n')) &&
+     ((dstBuffer->m_element).m_dataType.m_storage == '\v')) {
+    puVar2 = dstBuffer->m_start;
+    puVar4 = srcBuffer->m_start;
     iVar6 = 0;
-    iVar8 = (int)((ulonglong)(longlong)param_1->m_stride >> 2);
-    iVar5 = (int)((ulonglong)(longlong)param_2->m_stride >> 2);
-    if (3 < param_3) {
-      uVar1 = (param_3 - 4U >> 2) + 1;
+    iVar8 = (int)((ulonglong)(longlong)srcBuffer->m_stride >> 2);
+    iVar5 = (int)((ulonglong)(longlong)dstBuffer->m_stride >> 2);
+    if (3 < numVertices) {
+      uVar1 = (numVertices - 4U >> 2) + 1;
       uVar7 = (ulonglong)uVar1;
       iVar6 = uVar1 * 4;
       do {
@@ -2850,8 +2863,8 @@ hkMeshVertexBufferUtil_convertFloat32ToVector4(Buffer *param_1,Buffer *param_2,i
         uVar7 = uVar7 - 1;
       } while (uVar7 != 0);
     }
-    if (iVar6 < param_3) {
-      uVar7 = (ulonglong)(uint)(param_3 - iVar6);
+    if (iVar6 < numVertices) {
+      uVar7 = (ulonglong)(uint)(numVertices - iVar6);
       do {
         *puVar2 = *puVar4;
         puVar2[1] = puVar4[1];
@@ -2872,7 +2885,7 @@ hkMeshVertexBufferUtil_convertFloat32ToVector4(Buffer *param_1,Buffer *param_2,i
 
 void __cdecl
 hkMeshVertexBufferUtil_convertVector4ToFloat32Floats
-          (Buffer *param_1,Buffer *param_2,int param_3,int param_4)
+          (Buffer *srcBuffer,Buffer *dstBuffer,int numDstValues,int numVertices)
 
 {
   int iVar1;
@@ -2886,17 +2899,17 @@ hkMeshVertexBufferUtil_convertVector4ToFloat32Floats
   void *pvVar9;
   void *pvVar10;
   
-  if (((((param_1->m_element).m_numValues == '\x01') &&
-       ((uint)(param_2->m_element).m_numValues == param_3)) &&
-      ((param_1->m_element).m_dataType.m_storage == '\v')) &&
-     ((param_2->m_element).m_dataType.m_storage == '\n')) {
-    iVar1 = param_1->m_stride;
-    pvVar10 = param_1->m_start;
-    iVar2 = param_2->m_stride;
-    pvVar9 = param_2->m_start;
-    lVar6 = (longlong)param_3;
-    if (0 < param_4) {
-      uVar7 = (ulonglong)(uint)param_4;
+  if (((((srcBuffer->m_element).m_numValues == '\x01') &&
+       ((uint)(dstBuffer->m_element).m_numValues == numDstValues)) &&
+      ((srcBuffer->m_element).m_dataType.m_storage == '\v')) &&
+     ((dstBuffer->m_element).m_dataType.m_storage == '\n')) {
+    iVar1 = srcBuffer->m_stride;
+    pvVar10 = srcBuffer->m_start;
+    iVar2 = dstBuffer->m_stride;
+    pvVar9 = dstBuffer->m_start;
+    lVar6 = (longlong)numDstValues;
+    if (0 < numVertices) {
+      uVar7 = (ulonglong)(uint)numVertices;
       do {
         lVar5 = 0;
         if (3 < lVar6) {
@@ -2937,7 +2950,7 @@ hkMeshVertexBufferUtil_convertVector4ToFloat32Floats
 // global g_vectorfConstants 1486ecf80 HighGlobal __m128 (16)
 
 void __cdecl
-hkMeshVertexBufferUtil_convertFloat32ToArgb32(Buffer *param_1,Buffer *param_2,int param_3)
+hkMeshVertexBufferUtil_convertFloat32ToArgb32(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   int iVar1;
@@ -2951,17 +2964,18 @@ hkMeshVertexBufferUtil_convertFloat32ToArgb32(Buffer *param_1,Buffer *param_2,in
   undefined1 auVar9 [16];
   
   _Var4.m128_f32 = g_vectorfConstants[0x10].m128_f32;
-  uVar5 = (ulonglong)(uint)param_3;
-  if (((((param_1->m_element).m_numValues == '\x04') && ((param_2->m_element).m_numValues == '\x01')
-       ) && ((param_1->m_element).m_dataType.m_storage == '\n')) &&
-     ((param_2->m_element).m_dataType.m_storage == '\b')) {
-    iVar1 = param_1->m_stride;
-    pauVar7 = param_1->m_start;
-    iVar2 = param_2->m_stride;
-    puVar6 = param_2->m_start;
+  uVar5 = (ulonglong)(uint)numVertices;
+  if (((((srcBuffer->m_element).m_numValues == '\x04') &&
+       ((dstBuffer->m_element).m_numValues == '\x01')) &&
+      ((srcBuffer->m_element).m_dataType.m_storage == '\n')) &&
+     ((dstBuffer->m_element).m_dataType.m_storage == '\b')) {
+    iVar1 = srcBuffer->m_stride;
+    pauVar7 = srcBuffer->m_start;
+    iVar2 = dstBuffer->m_stride;
+    puVar6 = dstBuffer->m_start;
     auVar9._0_12_ = ZEXT812(0);
     auVar9._12_4_ = 0;
-    if (0 < param_3) {
+    if (0 < numVertices) {
       do {
         auVar3 = vlddqu_avx(*pauVar7);
         auVar8._0_4_ = auVar3._0_4_ * _Var4.m128_f32[0];
@@ -2989,7 +3003,7 @@ hkMeshVertexBufferUtil_convertFloat32ToArgb32(Buffer *param_1,Buffer *param_2,in
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkMeshVertexBufferUtil::convert(Buffer *param_1,Buffer *param_2,int param_3)
+void __cdecl hkMeshVertexBufferUtil::convert(Buffer *srcBuffer,Buffer *dstBuffer,int numVertices)
 
 {
   byte bVar1;
@@ -2999,10 +3013,10 @@ void __cdecl hkMeshVertexBufferUtil::convert(Buffer *param_1,Buffer *param_2,int
   undefined1 uVar5;
   undefined1 uVar6;
   undefined1 uVar7;
-  uint uVar8;
-  hkOstream *phVar9;
-  int iVar10;
-  byte bVar11;
+  uint elementSize;
+  hkOstream *phVar8;
+  int iVar9;
+  byte bVar10;
   undefined1 auStackY_268 [32];
   undefined1 local_238 [16];
   longlong local_228;
@@ -3010,54 +3024,55 @@ void __cdecl hkMeshVertexBufferUtil::convert(Buffer *param_1,Buffer *param_2,int
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_268;
-  bVar1 = (param_1->m_element).m_dataType.m_storage;
-  bVar2 = (param_2->m_element).m_dataType.m_storage;
+  bVar1 = (srcBuffer->m_element).m_dataType.m_storage;
+  bVar2 = (dstBuffer->m_element).m_dataType.m_storage;
   if ((bVar1 == bVar2) &&
-     (bVar11 = (param_1->m_element).m_numValues, bVar11 == (param_2->m_element).m_numValues)) {
+     (bVar10 = (srcBuffer->m_element).m_numValues, bVar10 == (dstBuffer->m_element).m_numValues)) {
     if (bVar1 == 8) goto LAB_142dff994;
 LAB_142dff99e:
     bVar2 = (&hkVertexFormat::s_dataTypeToSize)[bVar1];
 LAB_142dff9ad:
-    iVar10 = (uint)bVar2 * (uint)bVar11;
+    iVar9 = (uint)bVar2 * (uint)bVar10;
   }
   else {
     if (((byte)(bVar1 - 3) < 2) && ((byte)(bVar2 - 3) < 2)) {
       if (bVar1 != 8) {
         bVar2 = (&hkVertexFormat::s_dataTypeToSize)[bVar1];
-        bVar11 = (param_1->m_element).m_numValues;
+        bVar10 = (srcBuffer->m_element).m_numValues;
         goto LAB_142dff9ad;
       }
     }
     else {
       if ((bVar1 != bVar2) ||
-         (bVar11 = (param_2->m_element).m_numValues, (param_1->m_element).m_numValues < bVar11)) {
+         (bVar10 = (dstBuffer->m_element).m_numValues, (srcBuffer->m_element).m_numValues < bVar10))
+      {
         if (bVar1 == 7) {
           if (bVar2 != 2) {
             if (bVar2 == 3) {
-              hkMeshVertexBufferUtil_convertUint8DwordToInt16(param_1,param_2,param_3);
+              hkMeshVertexBufferUtil_convertUint8DwordToInt16(srcBuffer,dstBuffer,numVertices);
               return;
             }
             if (bVar2 != 8) {
               if (bVar2 != 10) {
                 return;
               }
-              hkMeshVertexBufferUtil_convertUint8DwordToFloat32(param_1,param_2,param_3);
+              hkMeshVertexBufferUtil_convertUint8DwordToFloat32(srcBuffer,dstBuffer,numVertices);
               return;
             }
-            hkMeshVertexBufferUtil_convertUint8DwordToArgb32(param_1,param_2,param_3);
+            hkMeshVertexBufferUtil_convertUint8DwordToArgb32(srcBuffer,dstBuffer,numVertices);
             return;
           }
 LAB_142dffc1d:
-          hkMeshVertexBufferUtil_convertUint8DwordToUint8(param_1,param_2,param_3);
+          hkMeshVertexBufferUtil_convertUint8DwordToUint8(srcBuffer,dstBuffer,numVertices);
           return;
         }
         if (bVar1 == 2) {
           if (bVar2 == 3) {
-            hkMeshVertexBufferUtil_convertUint8ToInt16(param_1,param_2,param_3);
+            hkMeshVertexBufferUtil_convertUint8ToInt16(srcBuffer,dstBuffer,numVertices);
             return;
           }
           if (bVar2 == 4) {
-            hkMeshVertexBufferUtil_convertUint8ToUint16(param_1,param_2,param_3);
+            hkMeshVertexBufferUtil_convertUint8ToUint16(srcBuffer,dstBuffer,numVertices);
             return;
           }
           if (bVar2 < 7) {
@@ -3067,15 +3082,15 @@ LAB_142dffc1d:
             if (bVar2 != 10) {
               return;
             }
-            hkMeshVertexBufferUtil_convertUint8ToFloat32(param_1,param_2,param_3);
+            hkMeshVertexBufferUtil_convertUint8ToFloat32(srcBuffer,dstBuffer,numVertices);
             return;
           }
-          hkMeshVertexBufferUtil_convertUint8ToUint8Dword(param_1,param_2,param_3);
+          hkMeshVertexBufferUtil_convertUint8ToUint8Dword(srcBuffer,dstBuffer,numVertices);
           return;
         }
         if ((byte)(bVar1 - 3) < 2) {
           if (bVar2 == 2) {
-            hkMeshVertexBufferUtil_convertInt16ToUint8(param_1,param_2,param_3);
+            hkMeshVertexBufferUtil_convertInt16ToUint8(srcBuffer,dstBuffer,numVertices);
             return;
           }
           if (bVar2 < 7) {
@@ -3084,47 +3099,48 @@ LAB_142dffc1d:
           if (8 < bVar2) {
             return;
           }
-          hkMeshVertexBufferUtil_convertInt16ToUint8Dword(param_1,param_2,param_3);
+          hkMeshVertexBufferUtil_convertInt16ToUint8Dword(srcBuffer,dstBuffer,numVertices);
           return;
         }
         if (bVar1 == 10) {
           if (bVar2 == 2) {
-            hkMeshVertexBufferUtil_convertFloat32ToUint8(param_1,param_2,param_3);
+            hkMeshVertexBufferUtil_convertFloat32ToUint8(srcBuffer,dstBuffer,numVertices);
             return;
           }
           if (bVar2 == 8) {
-            hkMeshVertexBufferUtil_convertFloat32ToArgb32(param_1,param_2,param_3);
+            hkMeshVertexBufferUtil_convertFloat32ToArgb32(srcBuffer,dstBuffer,numVertices);
             return;
           }
           if (bVar2 == 10) {
-            hkMeshVertexBufferUtil_convertFloat323FloatsToFloat324Floats(param_1,param_2,param_3);
+            hkMeshVertexBufferUtil_convertFloat323FloatsToFloat324Floats
+                      (srcBuffer,dstBuffer,numVertices);
             return;
           }
           if (bVar2 != 0xb) {
             return;
           }
-          hkMeshVertexBufferUtil_convertFloat32ToVector4(param_1,param_2,param_3);
+          hkMeshVertexBufferUtil_convertFloat32ToVector4(srcBuffer,dstBuffer,numVertices);
           return;
         }
         if (bVar1 == 0xb) {
-          if ((bVar2 == 10) && ((param_1->m_element).m_numValues == '\x01')) {
+          if ((bVar2 == 10) && ((srcBuffer->m_element).m_numValues == '\x01')) {
             hkMeshVertexBufferUtil_convertVector4ToFloat32Floats
-                      (param_1,param_2,(uint)(param_2->m_element).m_numValues,param_3);
+                      (srcBuffer,dstBuffer,(uint)(dstBuffer->m_element).m_numValues,numVertices);
             return;
           }
           goto LAB_142dffc30;
         }
         if (bVar1 == 6) {
-          if ((param_1->m_element).m_numValues != '\x01') {
+          if ((srcBuffer->m_element).m_numValues != '\x01') {
 LAB_142dffc30:
             hkErrStream::hkErrStream((hkErrStream *)local_238,local_218,0x200);
-            bVar2 = (param_2->m_element).m_dataType.m_storage;
-            bVar1 = (param_1->m_element).m_dataType.m_storage;
-            phVar9 = hkOstream::operator<<
+            bVar2 = (dstBuffer->m_element).m_dataType.m_storage;
+            bVar1 = (srcBuffer->m_element).m_dataType.m_storage;
+            phVar8 = hkOstream::operator<<
                                ((hkOstream *)local_238,"Cannot convert vertex format from ");
-            phVar9 = hkOstream::operator<<(phVar9,(uint)bVar1);
-            phVar9 = hkOstream::operator<<(phVar9," to ");
-            hkOstream::operator<<(phVar9,(uint)bVar2);
+            phVar8 = hkOstream::operator<<(phVar8,(uint)bVar1);
+            phVar8 = hkOstream::operator<<(phVar8," to ");
+            hkOstream::operator<<(phVar8,(uint)bVar2);
             hkErrorFwd::messageWarning
                       (-0x5445badd,local_218,
                        "Mesh\\Utils\\VertexBufferUtil\\hkMeshVertexBufferUtil.cpp",0x70f);
@@ -3132,19 +3148,20 @@ LAB_142dffc30:
             return;
           }
           if (bVar2 != 8) {
-            if (((param_1->m_element).m_usage.m_storage == '\x03') && (bVar2 == 10)) {
-              local_238._0_8_ = param_1->m_start;
-              uVar4 = param_1->m_stride;
-              uVar5 = (param_1->m_element).m_numValues;
-              uVar6 = (param_1->m_element).m_usage;
-              uVar7 = (param_1->m_element).m_subUsage;
+            if (((srcBuffer->m_element).m_usage.m_storage == '\x03') && (bVar2 == 10)) {
+              local_238._0_8_ = srcBuffer->m_start;
+              uVar4 = srcBuffer->m_stride;
+              uVar5 = (srcBuffer->m_element).m_numValues;
+              uVar6 = (srcBuffer->m_element).m_usage;
+              uVar7 = (srcBuffer->m_element).m_subUsage;
               local_238[0xf] = uVar7;
               local_238[0xe] = uVar6;
               local_238[0xd] = uVar5;
-              local_228 = *(longlong *)&(param_1->m_element).m_flags;
+              local_228 = *(longlong *)&(srcBuffer->m_element).m_flags;
               local_238[0xc] = '\b';
               local_238._8_4_ = uVar4;
-              hkMeshVertexBufferUtil_convertArgb32ToToFloat32((Buffer *)local_238,param_2,param_3);
+              hkMeshVertexBufferUtil_convertArgb32ToToFloat32
+                        ((Buffer *)local_238,dstBuffer,numVertices);
               return;
             }
             goto LAB_142dffc30;
@@ -3152,41 +3169,42 @@ LAB_142dffc30:
         }
         else {
           if (bVar1 != 8) goto LAB_142dffc30;
-          uVar3 = (param_1->m_element).m_numValues;
+          uVar3 = (srcBuffer->m_element).m_numValues;
           if (uVar3 != '\x01') {
             if ((uVar3 == '\x04') && (bVar2 == 2)) goto LAB_142dffc1d;
             goto LAB_142dffc30;
           }
           if (bVar2 != 6) {
             if (bVar2 == 10) {
-              hkMeshVertexBufferUtil_convertArgb32ToToFloat32(param_1,param_2,param_3);
+              hkMeshVertexBufferUtil_convertArgb32ToToFloat32(srcBuffer,dstBuffer,numVertices);
               return;
             }
             goto LAB_142dffc30;
           }
         }
-        uVar8 = 4;
+        elementSize = 4;
         goto LAB_142dff9bf;
       }
       bVar1 = bVar2;
       if (bVar2 != 8) goto LAB_142dff99e;
     }
 LAB_142dff994:
-    iVar10 = 4;
+    iVar9 = 4;
   }
-  uVar8 = iVar10 + 3U & 0xfffffffc;
+  elementSize = iVar9 + 3U & 0xfffffffc;
 LAB_142dff9bf:
-  stridedCopy(param_1->m_start,param_1->m_stride,param_2->m_start,param_2->m_stride,uVar8,param_3);
+  stridedCopy(srcBuffer->m_start,srcBuffer->m_stride,dstBuffer->m_start,dstBuffer->m_stride,
+              elementSize,numVertices);
   return;
 }
 
 
 // 142E035C0  hkMeshVertexBufferUtil_orderBuffers  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:1812)
 
-bool __cdecl hkMeshVertexBufferUtil_orderBuffers(Buffer *param_1,Buffer *param_2)
+bool __cdecl hkMeshVertexBufferUtil_orderBuffers(Buffer *a,Buffer *b)
 
 {
-  return param_1->m_start < param_2->m_start;
+  return a->m_start < b->m_start;
 }
 
 
@@ -3195,7 +3213,7 @@ bool __cdecl hkMeshVertexBufferUtil_orderBuffers(Buffer *param_1,Buffer *param_2
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkBool __cdecl
-hkMeshVertexBufferUtil::isContiguous(LockedVertices *param_1,void **param_2,int *param_3)
+hkMeshVertexBufferUtil::isContiguous(LockedVertices *lockedVertices,void **startOut,int *dataSize)
 
 {
   byte bVar1;
@@ -3204,30 +3222,30 @@ hkMeshVertexBufferUtil::isContiguous(LockedVertices *param_1,void **param_2,int 
   hkBool hVar4;
   hkMemoryRouter *phVar5;
   uchar *puVar6;
-  Buffer *pBVar7;
-  byte *pbVar8;
-  longlong lVar9;
-  uint uVar10;
-  void *pvVar11;
+  Buffer *pArr;
+  byte *pbVar7;
+  longlong lVar8;
+  uint numBytes;
+  void *pvVar9;
   uint *in_R9;
-  longlong lVar12;
+  longlong lVar10;
   
-  iVar2 = *(int *)(param_2 + 0x60);
-  hVar4.m_bool = (char)param_1;
+  iVar2 = *(int *)(startOut + 0x60);
+  hVar4.m_bool = (char)lockedVertices;
   if (iVar2 < 1) {
-    *(undefined1 *)&param_1->m_buffers[0].m_start = 0;
+    *(undefined1 *)&lockedVertices->m_buffers[0].m_start = 0;
     return (hkBool)hVar4.m_bool;
   }
   if (iVar2 == 1) {
-    *(void **)param_3 = *param_2;
-    bVar1 = *(byte *)((longlong)param_2 + 0xc);
+    *(void **)dataSize = *startOut;
+    bVar1 = *(byte *)((longlong)startOut + 0xc);
     if (bVar1 != 8) {
-      *(undefined1 *)&param_1->m_buffers[0].m_start = 1;
+      *(undefined1 *)&lockedVertices->m_buffers[0].m_start = 1;
       *in_R9 = (uint)(byte)(&hkVertexFormat::s_dataTypeToSize)[bVar1] *
-               (uint)*(byte *)((longlong)param_2 + 0xd) + 3 & 0xfffffffc;
+               (uint)*(byte *)((longlong)startOut + 0xd) + 3 & 0xfffffffc;
       return (hkBool)hVar4.m_bool;
     }
-    *(undefined1 *)&param_1->m_buffers[0].m_start = 1;
+    *(undefined1 *)&lockedVertices->m_buffers[0].m_start = 1;
     *in_R9 = 4;
     return (hkBool)hVar4.m_bool;
   }
@@ -3235,56 +3253,56 @@ hkMeshVertexBufferUtil::isContiguous(LockedVertices *param_1,void **param_2,int 
   if (phVar5 == (hkMemoryRouter *)0x0) {
     phVar5 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar10 = iVar2 * 0x18 + 0x7fU & 0xffffff80;
-  pBVar7 = (phVar5->m_stack).m_cur;
-  puVar6 = (pBVar7->m_element).m_pad + (longlong)(int)uVar10 + -0x11;
-  if (((phVar5->m_stack).m_slabSize < (int)uVar10) || ((phVar5->m_stack).m_end < puVar6)) {
-    pBVar7 = hkLifoAllocator::allocateFromNewSlab(&phVar5->m_stack,uVar10);
+  numBytes = iVar2 * 0x18 + 0x7fU & 0xffffff80;
+  pArr = (phVar5->m_stack).m_cur;
+  puVar6 = (pArr->m_element).m_pad + (longlong)(int)numBytes + -0x11;
+  if (((phVar5->m_stack).m_slabSize < (int)numBytes) || ((phVar5->m_stack).m_end < puVar6)) {
+    pArr = hkLifoAllocator::allocateFromNewSlab(&phVar5->m_stack,numBytes);
   }
   else {
     (phVar5->m_stack).m_cur = puVar6;
   }
-  hkString::memCpy(pBVar7,param_2,iVar2 * 0x18);
+  hkString::memCpy(pArr,startOut,iVar2 * 0x18);
   if (1 < iVar2) {
     hkAlgorithm::
     quickSortRecursive<hkMeshVertexBuffer::LockedVertices::Buffer,bool_(__cdecl*)(hkMeshVertexBuffer::LockedVertices::Buffer_const_&,hkMeshVertexBuffer::LockedVertices::Buffer_const_&)>
-              (pBVar7,0,iVar2 + -1,hkMeshVertexBufferUtil_orderBuffers);
+              (pArr,0,iVar2 + -1,hkMeshVertexBufferUtil_orderBuffers);
   }
-  pvVar3 = pBVar7->m_start;
-  pvVar11 = pvVar3;
+  pvVar3 = pArr->m_start;
+  pvVar9 = pvVar3;
   if (0 < (longlong)iVar2) {
-    lVar12 = 0;
-    pbVar8 = (byte *)((longlong)param_2 + 0xc);
+    lVar10 = 0;
+    pbVar7 = (byte *)((longlong)startOut + 0xc);
     do {
-      if (*(void **)(pbVar8 + -0xc) != pvVar11) {
-        *(undefined1 *)&param_1->m_buffers[0].m_start = 0;
+      if (*(void **)(pbVar7 + -0xc) != pvVar9) {
+        *(undefined1 *)&lockedVertices->m_buffers[0].m_start = 0;
         goto LAB_142e03cce;
       }
-      lVar9 = 4;
-      if (*pbVar8 != 8) {
-        lVar9 = (ulonglong)(byte)(&hkVertexFormat::s_dataTypeToSize)[*pbVar8] * (ulonglong)pbVar8[1]
+      lVar8 = 4;
+      if (*pbVar7 != 8) {
+        lVar8 = (ulonglong)(byte)(&hkVertexFormat::s_dataTypeToSize)[*pbVar7] * (ulonglong)pbVar7[1]
         ;
       }
-      lVar12 = lVar12 + 1;
-      pbVar8 = pbVar8 + 0x18;
-      pvVar11 = (void *)((longlong)pvVar11 + (lVar9 + 3U & 0xfffffffffffffffc));
-    } while (lVar12 < iVar2);
+      lVar10 = lVar10 + 1;
+      pbVar7 = pbVar7 + 0x18;
+      pvVar9 = (void *)((longlong)pvVar9 + (lVar8 + 3U & 0xfffffffffffffffc));
+    } while (lVar10 < iVar2);
   }
-  *(undefined1 *)&param_1->m_buffers[0].m_start = 1;
-  *in_R9 = (int)pvVar11 - (int)pvVar3;
-  *(void **)param_3 = pvVar3;
+  *(undefined1 *)&lockedVertices->m_buffers[0].m_start = 1;
+  *in_R9 = (int)pvVar9 - (int)pvVar3;
+  *(void **)dataSize = pvVar3;
 LAB_142e03cce:
   phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar5 == (hkMemoryRouter *)0x0) {
     phVar5 = hkMemoryRouter::s_fallbackRouter;
   }
-  if ((((phVar5->m_stack).m_slabSize < (int)uVar10) ||
-      ((pBVar7->m_element).m_pad + (longlong)(int)uVar10 + -0x11 != (phVar5->m_stack).m_cur)) ||
-     ((phVar5->m_stack).m_firstNonLifoEnd == pBVar7)) {
-    hkLifoAllocator::slowBlockFree(&phVar5->m_stack,pBVar7,uVar10);
+  if ((((phVar5->m_stack).m_slabSize < (int)numBytes) ||
+      ((pArr->m_element).m_pad + (longlong)(int)numBytes + -0x11 != (phVar5->m_stack).m_cur)) ||
+     ((phVar5->m_stack).m_firstNonLifoEnd == pArr)) {
+    hkLifoAllocator::slowBlockFree(&phVar5->m_stack,pArr,numBytes);
   }
   else {
-    (phVar5->m_stack).m_cur = pBVar7;
+    (phVar5->m_stack).m_cur = pArr;
   }
   hkMemHeapAllocator();
   return (hkBool)hVar4.m_bool;
@@ -3295,23 +3313,23 @@ LAB_142e03cce:
 
 void __cdecl
 hkMeshVertexBufferUtil::partitionVertexFormat
-          (hkVertexFormat *param_1,hkVertexFormat *param_2,hkVertexFormat *param_3)
+          (hkVertexFormat *format,hkVertexFormat *sharedFormat,hkVertexFormat *instanceFormat)
 
 {
   hkVertexFormat *this;
   longlong lVar1;
   
-  param_2->m_numElements = 0;
-  param_3->m_numElements = 0;
-  lVar1 = (longlong)param_1->m_numElements;
+  sharedFormat->m_numElements = 0;
+  instanceFormat->m_numElements = 0;
+  lVar1 = (longlong)format->m_numElements;
   if (0 < lVar1) {
     do {
-      this = param_3;
-      if ((param_1->m_elements[0].m_flags.m_storage & 8) == 0) {
-        this = param_2;
+      this = instanceFormat;
+      if ((format->m_elements[0].m_flags.m_storage & 8) == 0) {
+        this = sharedFormat;
       }
-      hkVertexFormat::addElement(this,param_1->m_elements);
-      param_1 = (hkVertexFormat *)(param_1->m_elements + 1);
+      hkVertexFormat::addElement(this,format->m_elements);
+      format = (hkVertexFormat *)(format->m_elements + 1);
       lVar1 = lVar1 + -1;
     } while (lVar1 != 0);
   }
@@ -3324,8 +3342,7 @@ hkMeshVertexBufferUtil::partitionVertexFormat
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-hkMeshVertexBufferUtil::convert(hkMeshVertexBuffer *param_1,hkMeshVertexBuffer *param_2)
+void __cdecl hkMeshVertexBufferUtil::convert(hkMeshVertexBuffer *src,hkMeshVertexBuffer *dst)
 
 {
   bool bVar1;
@@ -3350,17 +3367,16 @@ hkMeshVertexBufferUtil::convert(hkMeshVertexBuffer *param_1,hkMeshVertexBuffer *
   local_874 = 0xffffffff;
   local_870 = 0;
   local_86c = 3;
-  iVar2 = (**(code **)(*(longlong *)param_1 + 0x30))();
-  iVar3 = (**(code **)(*(longlong *)param_2 + 0x30))(param_2);
+  iVar2 = (**(code **)(*(longlong *)src + 0x30))();
+  iVar3 = (**(code **)(*(longlong *)dst + 0x30))(dst);
   if ((iVar2 == iVar3) &&
-     (iVar2 = (**(code **)(*(longlong *)param_1 + 0x38))(param_1,&local_878,&local_648), iVar2 == 1)
-     ) {
-    iVar2 = (**(code **)(*(longlong *)param_2 + 0x38))(param_2,&local_878,&local_338);
+     (iVar2 = (**(code **)(*(longlong *)src + 0x38))(src,&local_878,&local_648), iVar2 == 1)) {
+    iVar2 = (**(code **)(*(longlong *)dst + 0x38))(dst,&local_878,&local_338);
     if (iVar2 == 1) {
       hkVertexFormat::hkVertexFormat(&local_868);
       hkVertexFormat::hkVertexFormat(&local_758);
-      (**(code **)(*(longlong *)param_1 + 0x28))(param_1,&local_868);
-      (**(code **)(*(longlong *)param_2 + 0x28))(param_2,&local_758);
+      (**(code **)(*(longlong *)src + 0x28))(src,&local_868);
+      (**(code **)(*(longlong *)dst + 0x28))(dst,&local_758);
       bVar1 = hkVertexFormat::operator==(&local_868,&local_758);
       if (bVar1) {
         copy(&local_648,&local_338);
@@ -3395,16 +3411,16 @@ LAB_142dfffcd:
           } while (iVar2 < local_868.m_numElements);
         }
       }
-      (**(code **)(*(longlong *)param_1 + 0x68))(param_1,&local_648);
-      lVar4 = *(longlong *)param_2;
+      (**(code **)(*(longlong *)src + 0x68))(src,&local_648);
+      lVar4 = *(longlong *)dst;
       pLVar5 = &local_338;
-      param_1 = param_2;
+      src = dst;
     }
     else {
-      lVar4 = *(longlong *)param_1;
+      lVar4 = *(longlong *)src;
       pLVar5 = &local_648;
     }
-    (**(code **)(lVar4 + 0x68))(param_1,pLVar5);
+    (**(code **)(lVar4 + 0x68))(src,pLVar5);
   }
   return;
 }
@@ -3417,18 +3433,18 @@ LAB_142dfffcd:
 
 hkResult __cdecl
 hkMeshVertexBufferUtil::getElementVectorArray
-          (hkMeshVertexBuffer *param_1,ComponentUsage param_2,int param_3,
-          hkArray<hkVector4f,hkContainerHeapAllocator> *param_4)
+          (hkMeshVertexBuffer *vertexBuffer,ComponentUsage usage,int subUsage,
+          hkArray<hkVector4f,hkContainerHeapAllocator> *vectorsOut)
 
 {
   undefined1 auVar1 [16];
+  uint numElem;
+  int numElem_00;
   uint uVar2;
   int iVar3;
+  hkMemoryAllocator *mem;
   uint uVar4;
   int iVar5;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
-  int iVar8;
   undefined1 auStack_548 [32];
   void *local_528;
   int local_520;
@@ -3444,63 +3460,64 @@ hkMeshVertexBufferUtil::getElementVectorArray
   undefined1 local_348 [772];
   uint local_44;
   ulonglong local_38;
-  longlong lVar9;
+  longlong lVar6;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_548;
   hkVertexFormat::hkVertexFormat(&local_458);
-  (**(code **)(*(longlong *)param_1 + 0x28))(param_1,&local_458);
-  local_504 = hkVertexFormat::findElementIndex(&local_458,param_2,param_3);
+  (**(code **)(*(longlong *)vertexBuffer + 0x28))(vertexBuffer,&local_458);
+  local_504 = hkVertexFormat::findElementIndex(&local_458,usage,subUsage);
   if (-1 < local_504) {
-    iVar8 = 0;
-    lVar9 = 0;
+    iVar5 = 0;
+    lVar6 = 0;
     local_514 = 0xffffffff;
     local_518 = 0;
     local_510 = 0;
     local_50c = 3;
     local_508 = 1;
     local_484 = 9;
-    iVar5 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_518,&local_508,local_348);
-    uVar4 = local_44;
-    if (iVar5 == 1) {
-      phVar6 = hkMemHeapAllocator();
-      uVar7 = *(uint *)&param_4->field_0xc & 0x3fffffff;
-      if ((int)uVar7 < (int)uVar4) {
-        uVar7 = uVar7 * 2;
-        if (0x3ffffffe < uVar7) {
-          uVar7 = 0x3ffffffe;
+    iVar3 = (**(code **)(*(longlong *)vertexBuffer + 0x40))
+                      (vertexBuffer,&local_518,&local_508,local_348);
+    uVar2 = local_44;
+    if (iVar3 == 1) {
+      mem = hkMemHeapAllocator();
+      uVar4 = *(uint *)&vectorsOut->field_0xc & 0x3fffffff;
+      if ((int)uVar4 < (int)uVar2) {
+        uVar4 = uVar4 * 2;
+        if (0x3ffffffe < uVar4) {
+          uVar4 = 0x3ffffffe;
         }
-        uVar2 = uVar4;
-        if ((int)uVar4 < (int)uVar7) {
-          uVar2 = uVar7;
+        numElem = uVar2;
+        if ((int)uVar2 < (int)uVar4) {
+          numElem = uVar4;
         }
-        hkArrayUtil::_reserve(phVar6,param_4,uVar2,0x10);
+        hkArrayUtil::_reserve(mem,vectorsOut,numElem,0x10);
       }
-      *(uint *)&param_4->field_0x8 = uVar4;
+      *(uint *)&vectorsOut->field_0x8 = uVar2;
       local_528 = (void *)0x0;
       local_520 = 0;
-      iVar5 = local_44 * 4;
+      iVar3 = local_44 * 4;
       local_51c = 0x80000000;
-      if (0 < iVar5) {
-        iVar3 = iVar5;
-        if (iVar5 < 0) {
-          iVar3 = iVar8;
+      if (0 < iVar3) {
+        numElem_00 = iVar3;
+        if (iVar3 < 0) {
+          numElem_00 = iVar5;
         }
         hkArrayUtil::_reserve
-                  ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_528,iVar3,4);
+                  ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_528,numElem_00,4);
       }
-      local_520 = iVar5;
-      (**(code **)(*(longlong *)param_1 + 0x48))(param_1,local_348,0,local_528);
-      iVar5 = iVar8;
+      local_520 = iVar3;
+      (**(code **)(*(longlong *)vertexBuffer + 0x48))(vertexBuffer,local_348,0,local_528);
+      iVar3 = iVar5;
       if (0 < (int)local_44) {
         do {
-          iVar8 = iVar8 + 1;
-          auVar1 = vlddqu_avx(*(undefined1 (*) [16])((longlong)local_528 + (longlong)iVar5 * 4));
-          *(undefined1 (*) [16])(lVar9 + *(longlong *)param_4) = auVar1;
-          lVar9 = lVar9 + 0x10;
-          iVar5 = iVar5 + 4;
-        } while (iVar8 < (int)local_44);
+          iVar5 = iVar5 + 1;
+          auVar1 = vlddqu_avx(*(undefined1 (*) [16])((longlong)local_528 + (longlong)iVar3 * 4));
+          *(undefined1 (*) [16])(lVar6 + *(longlong *)vectorsOut) = auVar1;
+          lVar6 = lVar6 + 0x10;
+          iVar3 = iVar3 + 4;
+        } while (iVar5 < (int)local_44);
       }
-      (**(code **)(*(longlong *)param_1 + 0x68))(param_1,local_348);
+      (**(code **)(*(longlong *)vertexBuffer + 0x68))(vertexBuffer,local_348);
       local_520 = 0;
       if ((int)local_51c < 0) {
         return (hkResult)0;
@@ -3520,7 +3537,7 @@ hkMeshVertexBufferUtil::getElementVectorArray
 
 void __cdecl
 hkMeshVertexBufferUtil::transform
-          (Buffer *param_1,hkMatrix4Impl<float> *param_2,int param_3,int param_4)
+          (Buffer *srcBuffer,hkMatrix4Impl<float> *transform,int transformFlags,int numVertices)
 
 {
   ulonglong uVar1;
@@ -3545,14 +3562,14 @@ hkMeshVertexBufferUtil::transform
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   
-  uVar2 = (param_1->m_element).m_usage.m_storage;
-  puVar4 = param_1->m_start;
-  lVar6 = (longlong)param_1->m_stride;
+  uVar2 = (srcBuffer->m_element).m_usage.m_storage;
+  puVar4 = srcBuffer->m_start;
+  lVar6 = (longlong)srcBuffer->m_stride;
   if (uVar2 == '\x01') {
-    if (param_4 < 1) {
+    if (numVertices < 1) {
       return;
     }
-    uVar5 = (ulonglong)(uint)param_4;
+    uVar5 = (ulonglong)(uint)numVertices;
     do {
       auVar13._8_8_ = 0;
       auVar13._0_8_ = *puVar4;
@@ -3560,23 +3577,23 @@ hkMeshVertexBufferUtil::transform
       auVar21 = vshufps_avx(auVar13,auVar13,0);
       auVar12 = vshufps_avx(auVar13,auVar13,0x55);
       auVar13 = vshufps_avx(auVar13,auVar13,0xaa);
-      auVar7._0_4_ = auVar21._0_4_ * (param_2->m_col0).m_quad.m128_f32[0] +
-                     (param_2->m_col3).m_quad.m128_f32[0] +
-                     auVar12._0_4_ * (param_2->m_col1).m_quad.m128_f32[0] +
-                     auVar13._0_4_ * (param_2->m_col2).m_quad.m128_f32[0];
-      auVar7._4_4_ = auVar21._4_4_ * (param_2->m_col0).m_quad.m128_f32[1] +
-                     (param_2->m_col3).m_quad.m128_f32[1] +
-                     auVar12._4_4_ * (param_2->m_col1).m_quad.m128_f32[1] +
-                     auVar13._4_4_ * (param_2->m_col2).m_quad.m128_f32[1];
-      auVar7._8_4_ = auVar21._8_4_ * (param_2->m_col0).m_quad.m128_f32[2] +
-                     (param_2->m_col3).m_quad.m128_f32[2] +
-                     auVar12._8_4_ * (param_2->m_col1).m_quad.m128_f32[2] +
-                     auVar13._8_4_ * (param_2->m_col2).m_quad.m128_f32[2];
+      auVar7._0_4_ = auVar21._0_4_ * (transform->m_col0).m_quad.m128_f32[0] +
+                     (transform->m_col3).m_quad.m128_f32[0] +
+                     auVar12._0_4_ * (transform->m_col1).m_quad.m128_f32[0] +
+                     auVar13._0_4_ * (transform->m_col2).m_quad.m128_f32[0];
+      auVar7._4_4_ = auVar21._4_4_ * (transform->m_col0).m_quad.m128_f32[1] +
+                     (transform->m_col3).m_quad.m128_f32[1] +
+                     auVar12._4_4_ * (transform->m_col1).m_quad.m128_f32[1] +
+                     auVar13._4_4_ * (transform->m_col2).m_quad.m128_f32[1];
+      auVar7._8_4_ = auVar21._8_4_ * (transform->m_col0).m_quad.m128_f32[2] +
+                     (transform->m_col3).m_quad.m128_f32[2] +
+                     auVar12._8_4_ * (transform->m_col1).m_quad.m128_f32[2] +
+                     auVar13._8_4_ * (transform->m_col2).m_quad.m128_f32[2];
       auVar7._12_4_ =
-           auVar21._12_4_ * (param_2->m_col0).m_quad.m128_f32[3] +
-           (param_2->m_col3).m_quad.m128_f32[3] +
-           auVar12._12_4_ * (param_2->m_col1).m_quad.m128_f32[3] +
-           auVar13._12_4_ * (param_2->m_col2).m_quad.m128_f32[3];
+           auVar21._12_4_ * (transform->m_col0).m_quad.m128_f32[3] +
+           (transform->m_col3).m_quad.m128_f32[3] +
+           auVar12._12_4_ * (transform->m_col1).m_quad.m128_f32[3] +
+           auVar13._12_4_ * (transform->m_col2).m_quad.m128_f32[3];
       uVar1 = vmovlps_avx(auVar7);
       *puVar4 = uVar1;
       uVar3 = vextractps_avx(auVar7,2);
@@ -3588,10 +3605,10 @@ hkMeshVertexBufferUtil::transform
   }
   if (uVar2 != '\x02') {
     if (uVar2 == '\x04') {
-      if (param_4 < 1) {
+      if (numVertices < 1) {
         return;
       }
-      uVar5 = (ulonglong)(uint)param_4;
+      uVar5 = (ulonglong)(uint)numVertices;
       do {
         auVar12._8_8_ = 0;
         auVar12._0_8_ = *puVar4;
@@ -3600,22 +3617,22 @@ hkMeshVertexBufferUtil::transform
         auVar7 = vshufps_avx(auVar13,auVar13,0);
         auVar13 = vshufps_avx(auVar13,auVar13,0xaa);
         auVar21._0_4_ =
-             auVar12._0_4_ * (param_2->m_col1).m_quad.m128_f32[0] +
-             auVar7._0_4_ * (param_2->m_col0).m_quad.m128_f32[0] +
-             auVar13._0_4_ * (param_2->m_col2).m_quad.m128_f32[0];
+             auVar12._0_4_ * (transform->m_col1).m_quad.m128_f32[0] +
+             auVar7._0_4_ * (transform->m_col0).m_quad.m128_f32[0] +
+             auVar13._0_4_ * (transform->m_col2).m_quad.m128_f32[0];
         auVar21._4_4_ =
-             auVar12._4_4_ * (param_2->m_col1).m_quad.m128_f32[1] +
-             auVar7._4_4_ * (param_2->m_col0).m_quad.m128_f32[1] +
-             auVar13._4_4_ * (param_2->m_col2).m_quad.m128_f32[1];
+             auVar12._4_4_ * (transform->m_col1).m_quad.m128_f32[1] +
+             auVar7._4_4_ * (transform->m_col0).m_quad.m128_f32[1] +
+             auVar13._4_4_ * (transform->m_col2).m_quad.m128_f32[1];
         auVar21._8_4_ =
-             auVar12._8_4_ * (param_2->m_col1).m_quad.m128_f32[2] +
-             auVar7._8_4_ * (param_2->m_col0).m_quad.m128_f32[2] +
-             auVar13._8_4_ * (param_2->m_col2).m_quad.m128_f32[2];
+             auVar12._8_4_ * (transform->m_col1).m_quad.m128_f32[2] +
+             auVar7._8_4_ * (transform->m_col0).m_quad.m128_f32[2] +
+             auVar13._8_4_ * (transform->m_col2).m_quad.m128_f32[2];
         auVar21._12_4_ =
-             auVar12._12_4_ * (param_2->m_col1).m_quad.m128_f32[3] +
-             auVar7._12_4_ * (param_2->m_col0).m_quad.m128_f32[3] +
-             auVar13._12_4_ * (param_2->m_col2).m_quad.m128_f32[3];
-        if ((param_3 & 1U) != 0) {
+             auVar12._12_4_ * (transform->m_col1).m_quad.m128_f32[3] +
+             auVar7._12_4_ * (transform->m_col0).m_quad.m128_f32[3] +
+             auVar13._12_4_ * (transform->m_col2).m_quad.m128_f32[3];
+        if ((transformFlags & 1U) != 0) {
           auVar7 = vdpps_avx(auVar21,auVar21,0x7f);
           auVar9 = ZEXT416(0) << 0x20;
           auVar12 = vsubps_avx(auVar9,auVar7);
@@ -3655,17 +3672,17 @@ hkMeshVertexBufferUtil::transform
       return;
     }
   }
-  if (param_4 < 1) {
+  if (numVertices < 1) {
                     /* WARNING: Read-only address (ram,0x000144575c60) is written */
     return;
   }
-  uVar5 = (ulonglong)(uint)param_4;
+  uVar5 = (ulonglong)(uint)numVertices;
   do {
     auVar10._8_8_ = 0;
     auVar10._0_8_ = *puVar4;
     auVar13 = vmovlhps_avx(auVar10,ZEXT416((uint)puVar4[1]));
     auVar14 = auVar13;
-    if ((param_3 & 2U) != 0) {
+    if ((transformFlags & 2U) != 0) {
       auVar21 = vpinsrw_avx(ZEXT816(0),0x8000,1);
       auVar21 = vpshufd_avx(auVar21,0);
       auVar14._0_4_ = auVar13._0_4_ ^ auVar21._0_4_;
@@ -3677,22 +3694,22 @@ hkMeshVertexBufferUtil::transform
     auVar21 = vshufps_avx(auVar14,auVar14,0);
     auVar12 = vshufps_avx(auVar14,auVar14,0xaa);
     auVar20._0_4_ =
-         auVar13._0_4_ * (param_2->m_col1).m_quad.m128_f32[0] +
-         auVar21._0_4_ * (param_2->m_col0).m_quad.m128_f32[0] +
-         auVar12._0_4_ * (param_2->m_col2).m_quad.m128_f32[0];
+         auVar13._0_4_ * (transform->m_col1).m_quad.m128_f32[0] +
+         auVar21._0_4_ * (transform->m_col0).m_quad.m128_f32[0] +
+         auVar12._0_4_ * (transform->m_col2).m_quad.m128_f32[0];
     auVar20._4_4_ =
-         auVar13._4_4_ * (param_2->m_col1).m_quad.m128_f32[1] +
-         auVar21._4_4_ * (param_2->m_col0).m_quad.m128_f32[1] +
-         auVar12._4_4_ * (param_2->m_col2).m_quad.m128_f32[1];
+         auVar13._4_4_ * (transform->m_col1).m_quad.m128_f32[1] +
+         auVar21._4_4_ * (transform->m_col0).m_quad.m128_f32[1] +
+         auVar12._4_4_ * (transform->m_col2).m_quad.m128_f32[1];
     auVar20._8_4_ =
-         auVar13._8_4_ * (param_2->m_col1).m_quad.m128_f32[2] +
-         auVar21._8_4_ * (param_2->m_col0).m_quad.m128_f32[2] +
-         auVar12._8_4_ * (param_2->m_col2).m_quad.m128_f32[2];
+         auVar13._8_4_ * (transform->m_col1).m_quad.m128_f32[2] +
+         auVar21._8_4_ * (transform->m_col0).m_quad.m128_f32[2] +
+         auVar12._8_4_ * (transform->m_col2).m_quad.m128_f32[2];
     auVar20._12_4_ =
-         auVar13._12_4_ * (param_2->m_col1).m_quad.m128_f32[3] +
-         auVar21._12_4_ * (param_2->m_col0).m_quad.m128_f32[3] +
-         auVar12._12_4_ * (param_2->m_col2).m_quad.m128_f32[3];
-    if ((param_3 & 4U) != 0) {
+         auVar13._12_4_ * (transform->m_col1).m_quad.m128_f32[3] +
+         auVar21._12_4_ * (transform->m_col0).m_quad.m128_f32[3] +
+         auVar12._12_4_ * (transform->m_col2).m_quad.m128_f32[3];
+    if ((transformFlags & 4U) != 0) {
       auVar13 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
       auVar13 = vpshufd_avx(auVar13,0);
       auVar20._0_4_ = (float)((uint)auVar20._0_4_ ^ auVar13._0_4_);
@@ -3700,7 +3717,7 @@ hkMeshVertexBufferUtil::transform
       auVar20._8_4_ = (float)((uint)auVar20._8_4_ ^ auVar13._8_4_);
       auVar20._12_4_ = (float)((uint)auVar20._12_4_ ^ auVar13._12_4_);
     }
-    if ((param_3 & 1U) != 0) {
+    if ((transformFlags & 1U) != 0) {
       auVar12 = vdpps_avx(auVar20,auVar20,0x7f);
       auVar8 = ZEXT816(0) << 0x20;
       auVar21 = vsubps_avx(auVar8,auVar12);
@@ -3745,37 +3762,37 @@ hkMeshVertexBufferUtil::transform
 
 void __cdecl
 hkMeshVertexBufferUtil_interpolateCopy
-          (Element *param_1,void *param_2,void *param_3,hkSimdFloat32 *param_4,void *param_5)
+          (Element *element,void *a,void *b,hkSimdFloat32 *interp,void *dst)
 
 {
   byte bVar1;
   ulonglong uVar2;
   longlong lVar3;
   int iVar4;
-  uint uVar5;
+  uint n;
   
-  bVar1 = (param_1->m_dataType).m_storage;
+  bVar1 = (element->m_dataType).m_storage;
   if (bVar1 == 8) {
     iVar4 = 4;
   }
   else {
-    iVar4 = (uint)(byte)(&hkVertexFormat::s_dataTypeToSize)[bVar1] * (uint)param_1->m_numValues;
+    iVar4 = (uint)(byte)(&hkVertexFormat::s_dataTypeToSize)[bVar1] * (uint)element->m_numValues;
   }
-  uVar5 = iVar4 + 3U >> 2;
-  if ((param_4->m_real).m128_f32[0] < g_vectorfConstants[0x15].m128_f32[0]) {
+  n = iVar4 + 3U >> 2;
+  if ((interp->m_real).m128_f32[0] < g_vectorfConstants[0x15].m128_f32[0]) {
     if (iVar4 + 3U >> 2 != 0) {
-      lVar3 = (longlong)param_5 - (longlong)param_2;
-      uVar2 = (ulonglong)uVar5;
+      lVar3 = (longlong)dst - (longlong)a;
+      uVar2 = (ulonglong)n;
       do {
-        *(undefined4 *)(lVar3 + (longlong)param_2) = *(undefined4 *)param_2;
-        param_2 = (void *)((longlong)param_2 + 4);
+        *(undefined4 *)(lVar3 + (longlong)a) = *(undefined4 *)a;
+        a = (void *)((longlong)a + 4);
         uVar2 = uVar2 - 1;
       } while (uVar2 != 0);
       return;
     }
     return;
   }
-  hkString::memCpy(param_5,param_3,uVar5);
+  hkString::memCpy(dst,b,n);
   return;
 }
 
@@ -3784,7 +3801,7 @@ hkMeshVertexBufferUtil_interpolateCopy
 
 void __cdecl
 hkMeshVertexBufferUtil_interpolate
-          (Element *param_1,void *param_2,void *param_3,hkSimdFloat32 *param_4,void *param_5)
+          (Element *element,void *aIn,void *bIn,hkSimdFloat32 *interp,void *dstIn)
 
 {
   float fVar1;
@@ -3800,25 +3817,24 @@ hkMeshVertexBufferUtil_interpolate
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   
-  uVar3 = (param_1->m_dataType).m_storage;
-  bVar4 = param_1->m_numValues;
+  uVar3 = (element->m_dataType).m_storage;
+  bVar4 = element->m_numValues;
   if (uVar3 == '\b') {
     uVar7 = (ulonglong)bVar4;
     if (bVar4 != 0) {
-      puVar10 = param_3;
+      puVar10 = bIn;
       do {
         auVar11 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)puVar10 +
-                                                 ((longlong)param_2 - (longlong)param_3)) >> 0x18));
+                                                 ((longlong)aIn - (longlong)bIn)) >> 0x18));
         auVar12 = vcvtdq2ps_avx(ZEXT416(*puVar10 >> 0x18));
         auVar12 = vsubps_avx(auVar12,auVar11);
-        *(uint *)((longlong)puVar10 + ((longlong)param_5 - (longlong)param_3)) =
-             (((uint)(auVar12._4_4_ * (param_4->m_real).m128_f32[1] + auVar11._4_4_ + 8388608.0) &
-               0xff | (int)(auVar12._0_4_ * (param_4->m_real).m128_f32[0] + auVar11._0_4_ +
-                           8388608.0) << 8) << 8 |
-             (uint)(auVar12._8_4_ * (param_4->m_real).m128_f32[2] + auVar11._8_4_ + 8388608.0) &
-             0xff) << 8 |
-             (uint)(auVar12._12_4_ * (param_4->m_real).m128_f32[3] + auVar11._12_4_ + 8388608.0) &
-             0xff;
+        *(uint *)((longlong)puVar10 + ((longlong)dstIn - (longlong)bIn)) =
+             (((uint)(auVar12._4_4_ * (interp->m_real).m128_f32[1] + auVar11._4_4_ + 8388608.0) &
+               0xff | (int)(auVar12._0_4_ * (interp->m_real).m128_f32[0] + auVar11._0_4_ + 8388608.0
+                           ) << 8) << 8 |
+             (uint)(auVar12._8_4_ * (interp->m_real).m128_f32[2] + auVar11._8_4_ + 8388608.0) & 0xff
+             ) << 8 | (uint)(auVar12._12_4_ * (interp->m_real).m128_f32[3] + auVar11._12_4_ +
+                            8388608.0) & 0xff;
         uVar7 = uVar7 - 1;
         puVar10 = puVar10 + 1;
       } while (uVar7 != 0);
@@ -3827,20 +3843,20 @@ hkMeshVertexBufferUtil_interpolate
   else if (uVar3 == '\n') {
     if (bVar4 != 0) {
       uVar7 = (ulonglong)bVar4;
-      pfVar8 = param_5;
+      pfVar8 = dstIn;
       do {
-        fVar1 = *(float *)(((longlong)param_2 - (longlong)param_5) + (longlong)pfVar8);
+        fVar1 = *(float *)(((longlong)aIn - (longlong)dstIn) + (longlong)pfVar8);
         auVar12._4_4_ = fVar1;
         auVar12._0_4_ = fVar1;
         auVar12._8_4_ = fVar1;
         auVar12._12_4_ = fVar1;
-        uVar2 = *(undefined4 *)(((longlong)param_3 - (longlong)param_5) + (longlong)pfVar8);
+        uVar2 = *(undefined4 *)(((longlong)bIn - (longlong)dstIn) + (longlong)pfVar8);
         auVar11._4_4_ = uVar2;
         auVar11._0_4_ = uVar2;
         auVar11._8_4_ = uVar2;
         auVar11._12_4_ = uVar2;
         auVar11 = vsubps_avx(auVar11,auVar12);
-        *pfVar8 = auVar11._0_4_ * (param_4->m_real).m128_f32[0] + fVar1;
+        *pfVar8 = auVar11._0_4_ * (interp->m_real).m128_f32[0] + fVar1;
         uVar7 = uVar7 - 1;
         pfVar8 = pfVar8 + 1;
       } while (uVar7 != 0);
@@ -3849,23 +3865,23 @@ hkMeshVertexBufferUtil_interpolate
   }
   else {
     if (uVar3 != '\v') {
-      hkMeshVertexBufferUtil_interpolateCopy(param_1,param_2,param_3,param_4,param_5);
+      hkMeshVertexBufferUtil_interpolateCopy(element,aIn,bIn,interp,dstIn);
       return;
     }
     if (bVar4 != 0) {
       uVar7 = (ulonglong)bVar4;
-      pauVar9 = param_3;
+      pauVar9 = bIn;
       do {
         auVar11 = vlddqu_avx(*(undefined1 (*) [16])
-                              (((longlong)param_2 - (longlong)param_3) + (longlong)pauVar9));
+                              (((longlong)aIn - (longlong)bIn) + (longlong)pauVar9));
         auVar12 = vlddqu_avx(*pauVar9);
         pauVar9 = pauVar9 + 1;
         auVar12 = vsubps_avx(auVar12,auVar11);
-        fVar1 = (param_4->m_real).m128_f32[1];
-        fVar5 = (param_4->m_real).m128_f32[2];
-        fVar6 = (param_4->m_real).m128_f32[3];
-        pfVar8 = (float *)((longlong)param_5 + (-0x10 - (longlong)param_3) + (longlong)pauVar9);
-        *pfVar8 = auVar12._0_4_ * (param_4->m_real).m128_f32[0] + auVar11._0_4_;
+        fVar1 = (interp->m_real).m128_f32[1];
+        fVar5 = (interp->m_real).m128_f32[2];
+        fVar6 = (interp->m_real).m128_f32[3];
+        pfVar8 = (float *)((longlong)dstIn + (-0x10 - (longlong)bIn) + (longlong)pauVar9);
+        *pfVar8 = auVar12._0_4_ * (interp->m_real).m128_f32[0] + auVar11._0_4_;
         pfVar8[1] = auVar12._4_4_ * fVar1 + auVar11._4_4_;
         pfVar8[2] = auVar12._8_4_ * fVar5 + auVar11._8_4_;
         pfVar8[3] = auVar12._12_4_ * fVar6 + auVar11._12_4_;
@@ -3883,7 +3899,7 @@ hkMeshVertexBufferUtil_interpolate
 
 void __cdecl
 hkMeshVertexBufferUtil_interpolateNormalize
-          (Element *param_1,void *param_2,void *param_3,hkSimdFloat32 *param_4,void *param_5)
+          (Element *element,void *aIn,void *bIn,hkSimdFloat32 *interp,void *dstIn)
 
 {
   undefined8 uVar1;
@@ -3913,21 +3929,21 @@ hkMeshVertexBufferUtil_interpolateNormalize
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
   
-  uVar2 = (param_1->m_dataType).m_storage;
-  bVar3 = param_1->m_numValues;
+  uVar2 = (element->m_dataType).m_storage;
+  bVar3 = element->m_numValues;
   uVar5 = (ulonglong)bVar3;
   if (uVar2 == '\b') {
     if (bVar3 != 0) {
-      lVar6 = (longlong)param_2 - (longlong)param_3;
-      lVar7 = (longlong)param_5 - (longlong)param_3;
+      lVar6 = (longlong)aIn - (longlong)bIn;
+      lVar7 = (longlong)dstIn - (longlong)bIn;
       do {
-        auVar14 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)param_3 + lVar6) & 0xff));
-        auVar9 = vcvtdq2ps_avx(ZEXT416(*(uint *)param_3 & 0xff));
+        auVar14 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)bIn + lVar6) & 0xff));
+        auVar9 = vcvtdq2ps_avx(ZEXT416(*(uint *)bIn & 0xff));
         auVar9 = vsubps_avx(auVar9,auVar14);
-        auVar24._0_4_ = auVar9._0_4_ * (param_4->m_real).m128_f32[0] + auVar14._0_4_;
-        auVar24._4_4_ = auVar9._4_4_ * (param_4->m_real).m128_f32[1] + auVar14._4_4_;
-        auVar24._8_4_ = auVar9._8_4_ * (param_4->m_real).m128_f32[2] + auVar14._8_4_;
-        auVar24._12_4_ = auVar9._12_4_ * (param_4->m_real).m128_f32[3] + auVar14._12_4_;
+        auVar24._0_4_ = auVar9._0_4_ * (interp->m_real).m128_f32[0] + auVar14._0_4_;
+        auVar24._4_4_ = auVar9._4_4_ * (interp->m_real).m128_f32[1] + auVar14._4_4_;
+        auVar24._8_4_ = auVar9._8_4_ * (interp->m_real).m128_f32[2] + auVar14._8_4_;
+        auVar24._12_4_ = auVar9._12_4_ * (interp->m_real).m128_f32[3] + auVar14._12_4_;
         auVar14 = vdpps_avx(auVar24,auVar24,0x7f);
         auVar9 = auVar24;
         if (1e-12 < auVar14._0_4_) {
@@ -3953,11 +3969,11 @@ hkMeshVertexBufferUtil_interpolateNormalize
                g_vectorfConstants[0x10].m128_f32[3] * auVar24._12_4_;
         }
         auVar14 = vblendps_avx(auVar9,auVar24,8);
-        *(uint *)((longlong)param_3 + lVar7) =
+        *(uint *)((longlong)bIn + lVar7) =
              (((uint)(auVar14._8_4_ + 8388608.0) & 0xff | (int)(auVar14._12_4_ + 8388608.0) << 8) <<
               8 | (uint)(auVar14._4_4_ + 8388608.0) & 0xff) << 8 |
              (uint)(auVar14._0_4_ + 8388608.0) & 0xff;
-        param_3 = (void *)((longlong)param_3 + 4);
+        bIn = (void *)((longlong)bIn + 4);
         uVar5 = uVar5 - 1;
       } while (uVar5 != 0);
     }
@@ -3966,16 +3982,16 @@ hkMeshVertexBufferUtil_interpolateNormalize
     if (uVar2 == '\n') {
       if (bVar3 == 3) {
         auVar14._8_8_ = 0;
-        auVar14._0_8_ = *(ulonglong *)param_2;
-        auVar14 = vmovlhps_avx(auVar14,ZEXT416(*(uint *)((longlong)param_2 + 8)));
+        auVar14._0_8_ = *(ulonglong *)aIn;
+        auVar14 = vmovlhps_avx(auVar14,ZEXT416(*(uint *)((longlong)aIn + 8)));
         auVar15._8_8_ = 0;
-        auVar15._0_8_ = *(ulonglong *)param_3;
-        auVar9 = vmovlhps_avx(auVar15,ZEXT416(*(uint *)((longlong)param_3 + 8)));
+        auVar15._0_8_ = *(ulonglong *)bIn;
+        auVar9 = vmovlhps_avx(auVar15,ZEXT416(*(uint *)((longlong)bIn + 8)));
         auVar9 = vsubps_avx(auVar9,auVar14);
-        auVar23._0_4_ = auVar9._0_4_ * (param_4->m_real).m128_f32[0] + auVar14._0_4_;
-        auVar23._4_4_ = auVar9._4_4_ * (param_4->m_real).m128_f32[1] + auVar14._4_4_;
-        auVar23._8_4_ = auVar9._8_4_ * (param_4->m_real).m128_f32[2] + auVar14._8_4_;
-        auVar23._12_4_ = auVar9._12_4_ * (param_4->m_real).m128_f32[3] + auVar14._12_4_;
+        auVar23._0_4_ = auVar9._0_4_ * (interp->m_real).m128_f32[0] + auVar14._0_4_;
+        auVar23._4_4_ = auVar9._4_4_ * (interp->m_real).m128_f32[1] + auVar14._4_4_;
+        auVar23._8_4_ = auVar9._8_4_ * (interp->m_real).m128_f32[2] + auVar14._8_4_;
+        auVar23._12_4_ = auVar9._12_4_ * (interp->m_real).m128_f32[3] + auVar14._12_4_;
         auVar9 = vdpps_avx(auVar23,auVar23,0x7f);
         auVar14 = vrsqrtps_avx(auVar9);
         fVar16 = auVar14._0_4_;
@@ -4001,19 +4017,19 @@ hkMeshVertexBufferUtil_interpolateNormalize
              (float)(~auVar14._12_4_ & (uint)(auVar9._12_4_ * fVar21 * (float)0x3f000000)) *
              auVar23._12_4_;
         uVar1 = vmovlps_avx(auVar18);
-        *(undefined8 *)param_5 = uVar1;
+        *(undefined8 *)dstIn = uVar1;
         uVar4 = vextractps_avx(auVar18,2);
-        *(undefined4 *)((longlong)param_5 + 8) = uVar4;
+        *(undefined4 *)((longlong)dstIn + 8) = uVar4;
         return;
       }
       if (bVar3 == 4) {
-        auVar14 = vlddqu_avx(*(undefined1 (*) [16])param_2);
-        auVar9 = vlddqu_avx(*(undefined1 (*) [16])param_3);
+        auVar14 = vlddqu_avx(*(undefined1 (*) [16])aIn);
+        auVar9 = vlddqu_avx(*(undefined1 (*) [16])bIn);
         auVar9 = vsubps_avx(auVar9,auVar14);
-        auVar22._0_4_ = auVar9._0_4_ * (param_4->m_real).m128_f32[0] + auVar14._0_4_;
-        auVar22._4_4_ = auVar9._4_4_ * (param_4->m_real).m128_f32[1] + auVar14._4_4_;
-        auVar22._8_4_ = auVar9._8_4_ * (param_4->m_real).m128_f32[2] + auVar14._8_4_;
-        auVar22._12_4_ = auVar9._12_4_ * (param_4->m_real).m128_f32[3] + auVar14._12_4_;
+        auVar22._0_4_ = auVar9._0_4_ * (interp->m_real).m128_f32[0] + auVar14._0_4_;
+        auVar22._4_4_ = auVar9._4_4_ * (interp->m_real).m128_f32[1] + auVar14._4_4_;
+        auVar22._8_4_ = auVar9._8_4_ * (interp->m_real).m128_f32[2] + auVar14._8_4_;
+        auVar22._12_4_ = auVar9._12_4_ * (interp->m_real).m128_f32[3] + auVar14._12_4_;
         auVar9 = vdpps_avx(auVar22,auVar22,0xff);
         auVar24 = vrsqrtps_avx(auVar9);
         auVar14 = vcmpps_avx(auVar9,ZEXT816(0) << 0x20,2);
@@ -4026,16 +4042,16 @@ hkMeshVertexBufferUtil_interpolateNormalize
         auVar10._8_4_ = fVar20 * auVar9._8_4_ * fVar20;
         auVar10._12_4_ = fVar21 * auVar9._12_4_ * fVar21;
         auVar9 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar10);
-        *(float *)param_5 =
+        *(float *)dstIn =
              (float)(~auVar14._0_4_ & (uint)(auVar9._0_4_ * fVar16 * (float)0x3f000000)) *
              auVar22._0_4_;
-        *(float *)((longlong)param_5 + 4) =
+        *(float *)((longlong)dstIn + 4) =
              (float)(~auVar14._4_4_ & (uint)(auVar9._4_4_ * fVar19 * (float)0x3f000000)) *
              auVar22._4_4_;
-        *(float *)((longlong)param_5 + 8) =
+        *(float *)((longlong)dstIn + 8) =
              (float)(~auVar14._8_4_ & (uint)(auVar9._8_4_ * fVar20 * (float)0x3f000000)) *
              auVar22._8_4_;
-        *(float *)((longlong)param_5 + 0xc) =
+        *(float *)((longlong)dstIn + 0xc) =
              (float)(~auVar14._12_4_ & (uint)(auVar9._12_4_ * fVar21 * (float)0x3f000000)) *
              auVar22._12_4_;
       }
@@ -4046,17 +4062,17 @@ hkMeshVertexBufferUtil_interpolateNormalize
       }
       auVar26._0_12_ = ZEXT812(0);
       auVar26._12_4_ = 0;
-      pauVar8 = param_3;
+      pauVar8 = bIn;
       do {
         auVar14 = vlddqu_avx(*(undefined1 (*) [16])
-                              (((longlong)param_2 - (longlong)param_3) + (longlong)pauVar8));
+                              (((longlong)aIn - (longlong)bIn) + (longlong)pauVar8));
         auVar9 = vlddqu_avx(*pauVar8);
         pauVar8 = pauVar8 + 1;
         auVar9 = vsubps_avx(auVar9,auVar14);
-        auVar25._0_4_ = auVar9._0_4_ * (param_4->m_real).m128_f32[0] + auVar14._0_4_;
-        auVar25._4_4_ = auVar9._4_4_ * (param_4->m_real).m128_f32[1] + auVar14._4_4_;
-        auVar25._8_4_ = auVar9._8_4_ * (param_4->m_real).m128_f32[2] + auVar14._8_4_;
-        auVar25._12_4_ = auVar9._12_4_ * (param_4->m_real).m128_f32[3] + auVar14._12_4_;
+        auVar25._0_4_ = auVar9._0_4_ * (interp->m_real).m128_f32[0] + auVar14._0_4_;
+        auVar25._4_4_ = auVar9._4_4_ * (interp->m_real).m128_f32[1] + auVar14._4_4_;
+        auVar25._8_4_ = auVar9._8_4_ * (interp->m_real).m128_f32[2] + auVar14._8_4_;
+        auVar25._12_4_ = auVar9._12_4_ * (interp->m_real).m128_f32[3] + auVar14._12_4_;
         auVar9 = vdpps_avx(auVar25,auVar25,0x7f);
         auVar24 = vrsqrtps_avx(auVar9);
         auVar14 = vcmpps_avx(auVar9,auVar26,2);
@@ -4084,13 +4100,13 @@ hkMeshVertexBufferUtil_interpolateNormalize
              auVar25._12_4_;
         auVar14 = vcmpps_avx(auVar24,auVar26,1);
         auVar14 = vblendvps_avx(auVar25,auVar17,auVar14);
-        *(undefined1 (*) [16])((longlong)param_5 + (-0x10 - (longlong)param_3) + (longlong)pauVar8)
-             = auVar14;
+        *(undefined1 (*) [16])((longlong)dstIn + (-0x10 - (longlong)bIn) + (longlong)pauVar8) =
+             auVar14;
         uVar5 = uVar5 - 1;
       } while (uVar5 != 0);
       return;
     }
-    hkMeshVertexBufferUtil_interpolate(param_1,param_2,param_3,param_4,param_5);
+    hkMeshVertexBufferUtil_interpolate(element,aIn,bIn,interp,dstIn);
   }
                     /* WARNING: Read-only address (ram,0x000144575c60) is written */
   return;
@@ -4101,25 +4117,25 @@ hkMeshVertexBufferUtil_interpolateNormalize
 
 void __cdecl
 hkMeshVertexBufferUtil::interpolate
-          (Element *param_1,void *param_2,void *param_3,hkSimdFloat32 *param_4,void *param_5)
+          (Element *element,void *a,void *b,hkSimdFloat32 *interp,void *dst)
 
 {
-  switch((param_1->m_usage).m_storage) {
+  switch((element->m_usage).m_storage) {
   case '\x01':
   case '\x03':
   case '\t':
   case '\n':
-    hkMeshVertexBufferUtil_interpolate(param_1,param_2,param_3,param_4,param_5);
+    hkMeshVertexBufferUtil_interpolate(element,a,b,interp,dst);
     return;
   case '\x02':
   case '\x04':
   case '\x05':
-    hkMeshVertexBufferUtil_interpolateNormalize(param_1,param_2,param_3,param_4,param_5);
+    hkMeshVertexBufferUtil_interpolateNormalize(element,a,b,interp,dst);
     return;
   case '\x06':
   case '\a':
   case '\b':
-    hkMeshVertexBufferUtil_interpolateCopy(param_1,param_2,param_3,param_4,param_5);
+    hkMeshVertexBufferUtil_interpolateCopy(element,a,b,interp,dst);
     return;
   default:
     return;
@@ -4134,12 +4150,12 @@ hkMeshVertexBufferUtil::interpolate
 
 hkResult __cdecl
 hkMeshVertexBufferUtil::transform
-          (hkMeshVertexBuffer *param_1,hkMatrix4Impl<float> *param_2,int param_3)
+          (hkMeshVertexBuffer *buffer,hkMatrix4Impl<float> *transformIn,int transformFlags)
 
 {
   int iVar1;
-  Buffer *pBVar2;
-  ulonglong uVar3;
+  Buffer *srcBuffer;
+  ulonglong uVar2;
   undefined1 auStack_368 [32];
   undefined4 local_348;
   undefined4 local_344;
@@ -4155,18 +4171,18 @@ hkMeshVertexBufferUtil::transform
   local_344 = 0xffffffff;
   local_340 = 0;
   local_33c = 3;
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x38))(param_1,&local_348,local_338);
+  iVar1 = (**(code **)(*(longlong *)buffer + 0x38))(buffer,&local_348,local_338);
   if (iVar1 == 1) {
     if (0 < (int)local_38) {
-      pBVar2 = local_338;
-      uVar3 = (ulonglong)local_38;
+      srcBuffer = local_338;
+      uVar2 = (ulonglong)local_38;
       do {
-        transform(pBVar2,param_2,param_3,local_34);
-        pBVar2 = pBVar2 + 1;
-        uVar3 = uVar3 - 1;
-      } while (uVar3 != 0);
+        transform(srcBuffer,transformIn,transformFlags,local_34);
+        srcBuffer = srcBuffer + 1;
+        uVar2 = uVar2 - 1;
+      } while (uVar2 != 0);
     }
-    (**(code **)(*(longlong *)param_1 + 0x68))(param_1,local_338);
+    (**(code **)(*(longlong *)buffer + 0x68))(buffer,local_338);
     iVar1 = 0;
   }
   else {
@@ -4184,7 +4200,7 @@ hkMeshVertexBufferUtil::transform
 
 hkMeshVertexBuffer * __cdecl
 hkMeshVertexBufferUtil::concatVertexBuffers
-          (hkMeshSystem *param_1,hkMeshVertexBuffer **param_2,int param_3)
+          (hkMeshSystem *system,hkMeshVertexBuffer **buffers,int numBuffers)
 
 {
   hkMeshVertexBuffer *phVar1;
@@ -4220,24 +4236,24 @@ hkMeshVertexBufferUtil::concatVertexBuffers
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_ab8;
-  lVar17 = (longlong)param_3;
-  if (param_3 == 0) {
+  lVar17 = (longlong)numBuffers;
+  if (numBuffers == 0) {
     phVar13 = (hkReferencedObject *)0x0;
   }
-  else if (param_3 == 1) {
-    hkReferencedObject::addReference((hkReferencedObject *)*param_2);
-    phVar13 = (hkReferencedObject *)*param_2;
+  else if (numBuffers == 1) {
+    hkReferencedObject::addReference((hkReferencedObject *)*buffers);
+    phVar13 = (hkReferencedObject *)*buffers;
   }
   else {
     hkVertexFormat::hkVertexFormat(&local_a88);
-    (**(code **)(*(longlong *)*param_2 + 0x28))(*param_2,&local_a88);
+    (**(code **)(*(longlong *)*buffers + 0x28))(*buffers,&local_a88);
     phVar13 = (hkReferencedObject *)0x0;
     uVar19 = 0;
     phVar12 = phVar13;
     phVar20 = phVar13;
-    if (0 < param_3) {
+    if (0 < numBuffers) {
       do {
-        phVar1 = param_2[(longlong)phVar20];
+        phVar1 = buffers[(longlong)phVar20];
         hkVertexFormat::hkVertexFormat((hkVertexFormat *)&local_978);
         (**(code **)(*(longlong *)phVar1 + 0x28))(phVar1,&local_978);
         bVar9 = hkVertexFormat::operator==((hkVertexFormat *)&local_978,&local_a88);
@@ -4251,7 +4267,7 @@ hkMeshVertexBufferUtil::concatVertexBuffers
       } while ((longlong)phVar20 < lVar17);
     }
     phVar12 = (hkReferencedObject *)
-              (**(code **)(*(longlong *)param_1 + 0x48))(param_1,&local_a88,uVar19);
+              (**(code **)(*(longlong *)system + 0x48))(system,&local_a88,uVar19);
     if (phVar12 != (hkReferencedObject *)0x0) {
       lVar18 = 6;
       local_a98 = 0;
@@ -4352,7 +4368,7 @@ hkMeshVertexBufferUtil::concatVertexBuffers
         iVar10 = local_978.m_numBuffers;
         if (0 < lVar17) {
           do {
-            phVar1 = param_2[(longlong)phVar20];
+            phVar1 = buffers[(longlong)phVar20];
             local_a98 = 0;
             local_a94 = 0xffffffff;
             local_a90 = 0;
@@ -4397,7 +4413,7 @@ LAB_142dff729:
 
 uint __cdecl
 hkMeshVertexBufferUtil::isBufferNormalDataEqual
-          (Buffer *param_1,Buffer *param_2,hkSimdFloat32 *param_3)
+          (Buffer *bufferA,Buffer *bufferB,hkSimdFloat32 *threshold)
 
 {
   undefined4 uVar1;
@@ -4425,34 +4441,34 @@ hkMeshVertexBufferUtil::isBufferNormalDataEqual
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   
-  uVar4 = (param_1->m_element).m_dataType.m_storage;
-  if ((uVar4 != (param_2->m_element).m_dataType.m_storage) ||
-     (uVar5 = (param_1->m_element).m_numValues, uVar5 != (param_2->m_element).m_numValues)) {
+  uVar4 = (bufferA->m_element).m_dataType.m_storage;
+  if ((uVar4 != (bufferB->m_element).m_dataType.m_storage) ||
+     (uVar5 = (bufferA->m_element).m_numValues, uVar5 != (bufferB->m_element).m_numValues)) {
     return 0;
   }
   if ((uVar4 == '\n') || (uVar5 == '\x03')) {
     auVar23._8_8_ = 0;
-    auVar23._0_8_ = *(ulonglong *)param_1->m_start;
-    auVar23 = vmovlhps_avx(auVar23,ZEXT416((uint)*(ulonglong *)((longlong)param_1->m_start + 8)));
+    auVar23._0_8_ = *(ulonglong *)bufferA->m_start;
+    auVar23 = vmovlhps_avx(auVar23,ZEXT416((uint)*(ulonglong *)((longlong)bufferA->m_start + 8)));
     auVar24._8_8_ = 0;
-    auVar24._0_8_ = *(ulonglong *)param_2->m_start;
-    auVar24 = vmovlhps_avx(auVar24,ZEXT416((uint)*(ulonglong *)((longlong)param_2->m_start + 8)));
+    auVar24._0_8_ = *(ulonglong *)bufferB->m_start;
+    auVar24 = vmovlhps_avx(auVar24,ZEXT416((uint)*(ulonglong *)((longlong)bufferB->m_start + 8)));
     auVar23 = vdpps_avx(auVar23,auVar24,0x7f);
     auVar23 = vsubps_avx((undefined1  [16])g_vectorfConstants[6],auVar23);
-    return (uint)(ABS(auVar23._0_4_) < (param_3->m_real).m128_f32[0]);
+    return (uint)(ABS(auVar23._0_4_) < (threshold->m_real).m128_f32[0]);
   }
-  bVar2 = (param_1->m_element).m_dataType.m_storage;
-  if (((bVar2 == (param_2->m_element).m_dataType.m_storage) &&
-      (bVar3 = (param_1->m_element).m_numValues, bVar3 == (param_2->m_element).m_numValues)) &&
+  bVar2 = (bufferA->m_element).m_dataType.m_storage;
+  if (((bVar2 == (bufferB->m_element).m_dataType.m_storage) &&
+      (bVar3 = (bufferA->m_element).m_numValues, bVar3 == (bufferB->m_element).m_numValues)) &&
      (bVar2 - 1 < 10)) {
     uVar12 = (ulonglong)bVar3;
     switch(bVar2) {
     case 1:
     case 2:
-      pcVar6 = param_1->m_start;
+      pcVar6 = bufferA->m_start;
       if (uVar12 != 0) {
         pcVar8 = pcVar6;
-        while (*pcVar8 == pcVar8[(longlong)param_2->m_start - (longlong)pcVar6]) {
+        while (*pcVar8 == pcVar8[(longlong)bufferB->m_start - (longlong)pcVar6]) {
           pcVar8 = pcVar8 + 1;
           if ((longlong)uVar12 <= (longlong)pcVar8 - (longlong)pcVar6) {
             return 1;
@@ -4463,10 +4479,10 @@ hkMeshVertexBufferUtil::isBufferNormalDataEqual
       break;
     case 3:
     case 4:
-      psVar11 = param_1->m_start;
+      psVar11 = bufferA->m_start;
       if (uVar12 != 0) {
         lVar19 = 0;
-        lVar15 = (longlong)param_2->m_start - (longlong)psVar11;
+        lVar15 = (longlong)bufferB->m_start - (longlong)psVar11;
         do {
           if (*psVar11 != *(short *)(lVar15 + (longlong)psVar11)) goto switchD_142e036c1_caseD_9;
           lVar19 = lVar19 + 1;
@@ -4475,10 +4491,10 @@ hkMeshVertexBufferUtil::isBufferNormalDataEqual
       }
       break;
     default:
-      piVar10 = param_1->m_start;
+      piVar10 = bufferA->m_start;
       if (uVar12 != 0) {
         lVar19 = 0;
-        lVar15 = (longlong)param_2->m_start - (longlong)piVar10;
+        lVar15 = (longlong)bufferB->m_start - (longlong)piVar10;
         while (*piVar10 == *(int *)(lVar15 + (longlong)piVar10)) {
           lVar19 = lVar19 + 1;
           piVar10 = piVar10 + 1;
@@ -4490,9 +4506,9 @@ hkMeshVertexBufferUtil::isBufferNormalDataEqual
       }
       break;
     case 8:
-      puVar14 = param_2->m_start;
+      puVar14 = bufferB->m_start;
       if (bVar3 != 0) {
-        lVar19 = (longlong)param_1->m_start - (longlong)puVar14;
+        lVar19 = (longlong)bufferA->m_start - (longlong)puVar14;
         uVar13 = 0;
         do {
           uVar17 = *(uint *)(lVar19 + (longlong)puVar14);
@@ -4500,13 +4516,13 @@ hkMeshVertexBufferUtil::isBufferNormalDataEqual
           if (uVar17 != uVar18) {
             auVar21._0_12_ = ZEXT812(0);
             auVar21._12_4_ = 0;
-            auVar23 = vcmpss_avx(*(undefined1 (*) [16])(param_3->m_real).m128_f32,auVar21,0);
+            auVar23 = vcmpss_avx(*(undefined1 (*) [16])(threshold->m_real).m128_f32,auVar21,0);
             uVar16 = 0;
             if ((auVar23._0_4_ & 1) != 0) goto switchD_142e036c1_caseD_9;
             do {
               iVar7 = (uVar17 & 0xff) - (uVar18 & 0xff);
               uVar9 = iVar7 >> 0x1f;
-              if ((int)(SUB164(*(undefined1 (*) [16])(param_3->m_real).m128_f32,0) *
+              if ((int)(SUB164(*(undefined1 (*) [16])(threshold->m_real).m128_f32,0) *
                        g_vectorfConstants[0x10].m128_f32[0]) < (int)(uVar9 + iVar7 ^ uVar9))
               goto switchD_142e036c1_caseD_9;
               uVar17 = uVar17 >> 8;
@@ -4529,18 +4545,18 @@ hkMeshVertexBufferUtil::isBufferNormalDataEqual
       iVar7 = 0;
       if (bVar3 != 0) {
         while( true ) {
-          uVar1 = *(undefined4 *)((longlong)param_2->m_start + (longlong)iVar7 * 4);
+          uVar1 = *(undefined4 *)((longlong)bufferB->m_start + (longlong)iVar7 * 4);
           auVar22._4_4_ = uVar1;
           auVar22._0_4_ = uVar1;
           auVar22._8_4_ = uVar1;
           auVar22._12_4_ = uVar1;
-          uVar1 = *(undefined4 *)((longlong)param_1->m_start + (longlong)iVar7 * 4);
+          uVar1 = *(undefined4 *)((longlong)bufferA->m_start + (longlong)iVar7 * 4);
           auVar20._4_4_ = uVar1;
           auVar20._0_4_ = uVar1;
           auVar20._8_4_ = uVar1;
           auVar20._12_4_ = uVar1;
           auVar23 = vsubps_avx(auVar20,auVar22);
-          if ((param_3->m_real).m128_f32[0] <= ABS(auVar23._0_4_)) break;
+          if ((threshold->m_real).m128_f32[0] <= ABS(auVar23._0_4_)) break;
           iVar7 = iVar7 + 1;
           if ((int)(uint)bVar3 <= iVar7) {
             return 1;
@@ -4562,7 +4578,7 @@ switchD_142e036c1_caseD_9:
 // 142E03660  isBufferDataEqual  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:2443)
 
 uint __cdecl
-hkMeshVertexBufferUtil::isBufferDataEqual(Buffer *param_1,Buffer *param_2,hkSimdFloat32 *param_3)
+hkMeshVertexBufferUtil::isBufferDataEqual(Buffer *bufferA,Buffer *bufferB,hkSimdFloat32 *threshold)
 
 {
   undefined4 uVar1;
@@ -4586,18 +4602,18 @@ hkMeshVertexBufferUtil::isBufferDataEqual(Buffer *param_1,Buffer *param_2,hkSimd
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   
-  bVar2 = (param_1->m_element).m_dataType.m_storage;
-  if (((bVar2 == (param_2->m_element).m_dataType.m_storage) &&
-      (bVar3 = (param_1->m_element).m_numValues, bVar3 == (param_2->m_element).m_numValues)) &&
+  bVar2 = (bufferA->m_element).m_dataType.m_storage;
+  if (((bVar2 == (bufferB->m_element).m_dataType.m_storage) &&
+      (bVar3 = (bufferA->m_element).m_numValues, bVar3 == (bufferB->m_element).m_numValues)) &&
      (bVar2 - 1 < 10)) {
     uVar10 = (ulonglong)bVar3;
     switch(bVar2) {
     case 1:
     case 2:
-      pcVar4 = param_1->m_start;
+      pcVar4 = bufferA->m_start;
       if (uVar10 != 0) {
         pcVar6 = pcVar4;
-        while (*pcVar6 == pcVar6[(longlong)param_2->m_start - (longlong)pcVar4]) {
+        while (*pcVar6 == pcVar6[(longlong)bufferB->m_start - (longlong)pcVar4]) {
           pcVar6 = pcVar6 + 1;
           if ((longlong)uVar10 <= (longlong)pcVar6 - (longlong)pcVar4) {
             return 1;
@@ -4608,10 +4624,10 @@ hkMeshVertexBufferUtil::isBufferDataEqual(Buffer *param_1,Buffer *param_2,hkSimd
       break;
     case 3:
     case 4:
-      psVar9 = param_1->m_start;
+      psVar9 = bufferA->m_start;
       if (uVar10 != 0) {
         lVar17 = 0;
-        lVar13 = (longlong)param_2->m_start - (longlong)psVar9;
+        lVar13 = (longlong)bufferB->m_start - (longlong)psVar9;
         do {
           if (*psVar9 != *(short *)(lVar13 + (longlong)psVar9)) goto switchD_142e036c1_caseD_9;
           lVar17 = lVar17 + 1;
@@ -4620,10 +4636,10 @@ hkMeshVertexBufferUtil::isBufferDataEqual(Buffer *param_1,Buffer *param_2,hkSimd
       }
       break;
     default:
-      piVar8 = param_1->m_start;
+      piVar8 = bufferA->m_start;
       if (uVar10 != 0) {
         lVar17 = 0;
-        lVar13 = (longlong)param_2->m_start - (longlong)piVar8;
+        lVar13 = (longlong)bufferB->m_start - (longlong)piVar8;
         while (*piVar8 == *(int *)(lVar13 + (longlong)piVar8)) {
           lVar17 = lVar17 + 1;
           piVar8 = piVar8 + 1;
@@ -4635,9 +4651,9 @@ hkMeshVertexBufferUtil::isBufferDataEqual(Buffer *param_1,Buffer *param_2,hkSimd
       }
       break;
     case 8:
-      puVar12 = param_2->m_start;
+      puVar12 = bufferB->m_start;
       if (bVar3 != 0) {
-        lVar17 = (longlong)param_1->m_start - (longlong)puVar12;
+        lVar17 = (longlong)bufferA->m_start - (longlong)puVar12;
         uVar11 = 0;
         do {
           uVar15 = *(uint *)(lVar17 + (longlong)puVar12);
@@ -4645,13 +4661,13 @@ hkMeshVertexBufferUtil::isBufferDataEqual(Buffer *param_1,Buffer *param_2,hkSimd
           if (uVar15 != uVar16) {
             auVar19._0_12_ = ZEXT812(0);
             auVar19._12_4_ = 0;
-            auVar18 = vcmpss_avx(*(undefined1 (*) [16])(param_3->m_real).m128_f32,auVar19,0);
+            auVar18 = vcmpss_avx(*(undefined1 (*) [16])(threshold->m_real).m128_f32,auVar19,0);
             uVar14 = 0;
             if ((auVar18._0_4_ & 1) != 0) goto switchD_142e036c1_caseD_9;
             do {
               iVar5 = (uVar15 & 0xff) - (uVar16 & 0xff);
               uVar7 = iVar5 >> 0x1f;
-              if ((int)(SUB164(*(undefined1 (*) [16])(param_3->m_real).m128_f32,0) *
+              if ((int)(SUB164(*(undefined1 (*) [16])(threshold->m_real).m128_f32,0) *
                        g_vectorfConstants[0x10].m128_f32[0]) < (int)(uVar7 + iVar5 ^ uVar7))
               goto switchD_142e036c1_caseD_9;
               uVar15 = uVar15 >> 8;
@@ -4674,18 +4690,18 @@ hkMeshVertexBufferUtil::isBufferDataEqual(Buffer *param_1,Buffer *param_2,hkSimd
       iVar5 = 0;
       if (bVar3 != 0) {
         while( true ) {
-          uVar1 = *(undefined4 *)((longlong)param_2->m_start + (longlong)iVar5 * 4);
+          uVar1 = *(undefined4 *)((longlong)bufferB->m_start + (longlong)iVar5 * 4);
           auVar20._4_4_ = uVar1;
           auVar20._0_4_ = uVar1;
           auVar20._8_4_ = uVar1;
           auVar20._12_4_ = uVar1;
-          uVar1 = *(undefined4 *)((longlong)param_1->m_start + (longlong)iVar5 * 4);
+          uVar1 = *(undefined4 *)((longlong)bufferA->m_start + (longlong)iVar5 * 4);
           auVar18._4_4_ = uVar1;
           auVar18._0_4_ = uVar1;
           auVar18._8_4_ = uVar1;
           auVar18._12_4_ = uVar1;
           auVar18 = vsubps_avx(auVar18,auVar20);
-          if ((param_3->m_real).m128_f32[0] <= ABS(auVar18._0_4_)) break;
+          if ((threshold->m_real).m128_f32[0] <= ABS(auVar18._0_4_)) break;
           iVar5 = iVar5 + 1;
           if ((int)(uint)bVar3 <= iVar5) {
             return 1;
@@ -4708,7 +4724,7 @@ switchD_142e036c1_caseD_9:
 
 uint __cdecl
 hkMeshVertexBufferUtil::isBufferDataEqual
-          (Buffer *param_1,Buffer *param_2,int param_3,Thresholds *param_4)
+          (Buffer *buffersA,Buffer *buffersB,int numBuffers,Thresholds *thresholds)
 
 {
   char *pcVar1;
@@ -4719,12 +4735,12 @@ hkMeshVertexBufferUtil::isBufferDataEqual
   longlong lVar6;
   __m128 local_28;
   
-  if (0 < param_3) {
-    lVar6 = (longlong)param_1 - (longlong)param_2;
+  if (0 < numBuffers) {
+    lVar6 = (longlong)buffersA - (longlong)buffersB;
     lVar5 = 0;
-    lVar4 = (longlong)param_2 - (longlong)param_1;
+    lVar4 = (longlong)buffersB - (longlong)buffersA;
     do {
-      pcVar1 = (char *)(lVar4 + 0xe + (longlong)param_1);
+      pcVar1 = (char *)(lVar4 + 0xe + (longlong)buffersA);
       cVar2 = pcVar1[lVar6];
       if (cVar2 != *pcVar1) {
         return 0;
@@ -4732,40 +4748,40 @@ hkMeshVertexBufferUtil::isBufferDataEqual
       switch(cVar2) {
       case '\x01':
       case '\n':
-        local_28.m128_f32[0] = param_4->m_positionThreshold;
+        local_28.m128_f32[0] = thresholds->m_positionThreshold;
         break;
       case '\x02':
       case '\x04':
       case '\x05':
-        local_28.m128_f32[0] = param_4->m_normalThreshold;
+        local_28.m128_f32[0] = thresholds->m_normalThreshold;
         local_28.m128_f32[1] = local_28.m128_f32[0];
         local_28.m128_f32[2] = local_28.m128_f32[0];
         local_28.m128_f32[3] = local_28.m128_f32[0];
         uVar3 = isBufferNormalDataEqual
-                          (param_1,(Buffer *)(lVar4 + (longlong)param_1),(hkSimdFloat32 *)&local_28)
-        ;
+                          (buffersA,(Buffer *)(lVar4 + (longlong)buffersA),
+                           (hkSimdFloat32 *)&local_28);
         goto LAB_142e039f3;
       case '\x03':
-        local_28.m128_f32[0] = param_4->m_colorThreshold;
+        local_28.m128_f32[0] = thresholds->m_colorThreshold;
         break;
       default:
-        local_28.m128_f32[0] = param_4->m_otherThreshold;
+        local_28.m128_f32[0] = thresholds->m_otherThreshold;
         break;
       case '\t':
-        local_28.m128_f32[0] = param_4->m_texCoordThreshold;
+        local_28.m128_f32[0] = thresholds->m_texCoordThreshold;
       }
       local_28.m128_f32[1] = local_28.m128_f32[0];
       local_28.m128_f32[2] = local_28.m128_f32[0];
       local_28.m128_f32[3] = local_28.m128_f32[0];
-      uVar3 = isBufferDataEqual(param_1,(Buffer *)(lVar4 + (longlong)param_1),
+      uVar3 = isBufferDataEqual(buffersA,(Buffer *)(lVar4 + (longlong)buffersA),
                                 (hkSimdFloat32 *)&local_28);
 LAB_142e039f3:
       if (uVar3 == 0) {
         return 0;
       }
       lVar5 = lVar5 + 1;
-      param_1 = param_1 + 1;
-    } while (lVar5 < param_3);
+      buffersA = buffersA + 1;
+    } while (lVar5 < numBuffers);
   }
   return 1;
 }
@@ -4776,7 +4792,7 @@ LAB_142e039f3:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl hkMeshVertexBufferUtil::bufferIsSkinnable(hkMeshVertexBuffer *param_1)
+bool __cdecl hkMeshVertexBufferUtil::bufferIsSkinnable(hkMeshVertexBuffer *vertexBuffer)
 
 {
   int iVar1;
@@ -4786,7 +4802,7 @@ bool __cdecl hkMeshVertexBufferUtil::bufferIsSkinnable(hkMeshVertexBuffer *param
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   hkVertexFormat::hkVertexFormat(&local_128);
-  (**(code **)(*(longlong *)param_1 + 0x28))(param_1,&local_128);
+  (**(code **)(*(longlong *)vertexBuffer + 0x28))(vertexBuffer,&local_128);
   iVar1 = hkVertexFormat::findElementIndex(&local_128,USAGE_POSITION,0);
   if ((((iVar1 < 0) &&
        (iVar1 = hkVertexFormat::findElementIndex(&local_128,USAGE_NORMAL,0), iVar1 < 0)) &&
@@ -4803,7 +4819,7 @@ bool __cdecl hkMeshVertexBufferUtil::bufferIsSkinnable(hkMeshVertexBuffer *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl hkMeshVertexBufferUtil::bufferHasWeights(hkMeshVertexBuffer *param_1)
+bool __cdecl hkMeshVertexBufferUtil::bufferHasWeights(hkMeshVertexBuffer *vertexBuffer)
 
 {
   bool bVar1;
@@ -4815,7 +4831,7 @@ bool __cdecl hkMeshVertexBufferUtil::bufferHasWeights(hkMeshVertexBuffer *param_
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   hkVertexFormat::hkVertexFormat(&local_128);
-  (**(code **)(*(longlong *)param_1 + 0x28))(param_1,&local_128);
+  (**(code **)(*(longlong *)vertexBuffer + 0x28))(vertexBuffer,&local_128);
   iVar2 = hkVertexFormat::findElementIndex(&local_128,USAGE_BLEND_WEIGHTS,0);
   iVar3 = hkVertexFormat::findElementIndex(&local_128,USAGE_BLEND_MATRIX_INDEX,0);
   if (iVar3 < 0) {
@@ -4834,7 +4850,7 @@ bool __cdecl hkMeshVertexBufferUtil::bufferHasWeights(hkMeshVertexBuffer *param_
 // 142E03DC0  mergeVertexFormat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/vertexbufferutil/hkmeshvertexbufferutil.cpp:2671)
 
 void __cdecl
-hkMeshVertexBufferUtil::mergeVertexFormat(hkVertexFormat *param_1,hkVertexFormat *param_2)
+hkMeshVertexBufferUtil::mergeVertexFormat(hkVertexFormat *dstFmt,hkVertexFormat *srcFmt)
 
 {
   byte bVar1;
@@ -4844,31 +4860,31 @@ hkMeshVertexBufferUtil::mergeVertexFormat(hkVertexFormat *param_1,hkVertexFormat
   uchar *puVar5;
   longlong lVar6;
   
-  lVar6 = (longlong)param_2->m_numElements;
+  lVar6 = (longlong)srcFmt->m_numElements;
   if (0 < lVar6) {
-    puVar5 = &param_2->m_elements[0].m_subUsage;
+    puVar5 = &srcFmt->m_elements[0].m_subUsage;
     do {
       iVar3 = hkVertexFormat::findElementIndex
-                        (param_1,(uint)((hkEnum<hkVertexFormat::ComponentUsage,unsigned_char> *)
-                                       (puVar5 + -1))->m_storage,(uint)*puVar5);
+                        (dstFmt,(uint)((hkEnum<hkVertexFormat::ComponentUsage,unsigned_char> *)
+                                      (puVar5 + -1))->m_storage,(uint)*puVar5);
       if (iVar3 < 0) {
-        iVar3 = param_1->m_numElements;
-        param_1->m_numElements = iVar3 + 1;
-        param_1->m_elements[iVar3] = *(Element *)(puVar5 + -3);
+        iVar3 = dstFmt->m_numElements;
+        dstFmt->m_numElements = iVar3 + 1;
+        dstFmt->m_elements[iVar3] = *(Element *)(puVar5 + -3);
       }
       else {
-        bVar1 = param_1->m_elements[iVar3].m_numValues;
-        bVar2 = param_1->m_elements[iVar3].m_dataType.m_storage;
+        bVar1 = dstFmt->m_elements[iVar3].m_numValues;
+        bVar2 = dstFmt->m_elements[iVar3].m_dataType.m_storage;
         bVar4 = puVar5[-2];
         if (puVar5[-2] < bVar1) {
           bVar4 = bVar1;
         }
-        param_1->m_elements[iVar3].m_numValues = bVar4;
+        dstFmt->m_elements[iVar3].m_numValues = bVar4;
         bVar1 = (((Element *)(puVar5 + -3))->m_dataType).m_storage;
         if (bVar2 <= bVar1) {
           bVar2 = bVar1;
         }
-        param_1->m_elements[iVar3].m_dataType.m_storage = bVar2;
+        dstFmt->m_elements[iVar3].m_dataType.m_storage = bVar2;
       }
       puVar5 = puVar5 + 8;
       lVar6 = lVar6 + -1;
@@ -4882,17 +4898,17 @@ hkMeshVertexBufferUtil::mergeVertexFormat(hkVertexFormat *param_1,hkVertexFormat
 
 void __cdecl
 hkMeshVertexBufferUtil::computeMostFittingVertexFormat
-          (hkVertexFormat *param_1,hkVertexFormat *param_2,int param_3)
+          (hkVertexFormat *dstFormat,hkVertexFormat *srcFormats,int numSourceFormats)
 
 {
   ulonglong uVar1;
   
-  param_1->m_numElements = 0;
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  dstFormat->m_numElements = 0;
+  if (0 < numSourceFormats) {
+    uVar1 = (ulonglong)(uint)numSourceFormats;
     do {
-      mergeVertexFormat(param_1,param_2);
-      param_2 = param_2 + 1;
+      mergeVertexFormat(dstFormat,srcFormats);
+      srcFormats = srcFormats + 1;
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -4906,22 +4922,22 @@ hkMeshVertexBufferUtil::computeMostFittingVertexFormat
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkMeshVertexBuffer * __cdecl
-hkMeshVertexBufferUtil::cloneBuffer(hkMeshSystem *param_1,hkMeshVertexBuffer *param_2)
+hkMeshVertexBufferUtil::cloneBuffer(hkMeshSystem *meshSystem,hkMeshVertexBuffer *srcVb)
 
 {
   undefined4 uVar1;
-  hkMeshVertexBuffer *phVar2;
+  hkMeshVertexBuffer *dst;
   undefined1 auStack_148 [32];
   hkVertexFormat local_128;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   hkVertexFormat::hkVertexFormat(&local_128);
-  (**(code **)(*(longlong *)param_2 + 0x28))(param_2,&local_128);
-  uVar1 = (**(code **)(*(longlong *)param_2 + 0x30))(param_2);
-  phVar2 = (hkMeshVertexBuffer *)
-           (**(code **)(*(longlong *)param_1 + 0x48))(param_1,&local_128,uVar1);
-  convert(param_2,phVar2);
-  return phVar2;
+  (**(code **)(*(longlong *)srcVb + 0x28))(srcVb,&local_128);
+  uVar1 = (**(code **)(*(longlong *)srcVb + 0x30))(srcVb);
+  dst = (hkMeshVertexBuffer *)
+        (**(code **)(*(longlong *)meshSystem + 0x48))(meshSystem,&local_128,uVar1);
+  convert(srcVb,dst);
+  return dst;
 }
 

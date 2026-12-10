@@ -25,7 +25,7 @@ bdSanitizeStringBase::bdSanitizeStringBase(bdSanitizeStringBase *this)
 // 14367FDC0  bdSanitizeStringBase  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtitleutilities/bdsanitizestringbase.cpp:19)
 
 bdSanitizeStringBase * __thiscall
-bdSanitizeStringBase::bdSanitizeStringBase(bdSanitizeStringBase *this,char *param_1)
+bdSanitizeStringBase::bdSanitizeStringBase(bdSanitizeStringBase *this,char *m_string)
 
 {
   int in_R8D;
@@ -40,10 +40,10 @@ bdSanitizeStringBase::bdSanitizeStringBase(bdSanitizeStringBase *this,char *para
   *(undefined ***)(this->m_string + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
   memset(this->m_string,0,0x400);
-  bdHandleAssert(param_1 != (char *)0x0,"string != BD_NULL",
+  bdHandleAssert(m_string != (char *)0x0,"string != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtitleutilities\\bdsanitizestringbase.cpp"
                  ,"bdSanitizeStringBase::setString",0x30,"The string must not be null.");
-  bdStrlcpy(this->m_string,param_1,0x400);
+  bdStrlcpy(this->m_string,m_string,0x400);
   return this;
 }
 
@@ -51,14 +51,14 @@ bdSanitizeStringBase::bdSanitizeStringBase(bdSanitizeStringBase *this,char *para
 // 143680090  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtitleutilities/bdsanitizestringbase.cpp:25)
 
 bool __thiscall
-bdSanitizeStringBase::serialize(bdSanitizeStringBase *this,bdStructBufferSerializer *param_1)
+bdSanitizeStringBase::serialize(bdSanitizeStringBase *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   bdString local_res8 [4];
   
   bdString::bdString(local_res8,this->m_string);
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,local_res8);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,local_res8);
   bdString::~bdString(local_res8);
   return bVar1;
 }
@@ -67,12 +67,13 @@ bdSanitizeStringBase::serialize(bdSanitizeStringBase *this,bdStructBufferSeriali
 // 143680040  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtitleutilities/bdsanitizestringbase.cpp:31)
 
 bool __thiscall
-bdSanitizeStringBase::deserialize(bdSanitizeStringBase *this,bdStructBufferDeserializer *param_1)
+bdSanitizeStringBase::deserialize
+          (bdSanitizeStringBase *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,1,this->m_string,0x400);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,1,this->m_string,0x400);
   return bVar1;
 }
 
@@ -98,13 +99,13 @@ char * __thiscall bdSanitizeStringBase::getString(bdSanitizeStringBase *this)
 
 // 1436800F0  setString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtitleutilities/bdsanitizestringbase.cpp:47)
 
-void __thiscall bdSanitizeStringBase::setString(bdSanitizeStringBase *this,char *param_1)
+void __thiscall bdSanitizeStringBase::setString(bdSanitizeStringBase *this,char *string)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"string != BD_NULL",
+  bdHandleAssert(string != (char *)0x0,"string != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtitleutilities\\bdsanitizestringbase.cpp"
                  ,"bdSanitizeStringBase::setString",0x30,"The string must not be null.");
-  bdStrlcpy(this->m_string,param_1,0x400);
+  bdStrlcpy(this->m_string,string,0x400);
   return;
 }
 

@@ -16,13 +16,13 @@ long64 __cdecl `anonymous_namespace'::getSystemTime(void)
 
 // 142B24860  writeModuleInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/tracker/hkmemorytrackerreportutil.cpp:32)
 
-void __cdecl `anonymous_namespace'::writeModuleInfo(char *param_1,void *param_2)
+void __cdecl `anonymous_namespace'::writeModuleInfo(char *text,void *stream)
 
 {
   hkOstream *phVar1;
   
-  phVar1 = hkOstream::operator<<(param_2,"Module( str=r\'\'\'");
-  phVar1 = hkOstream::operator<<(phVar1,param_1);
+  phVar1 = hkOstream::operator<<(stream,"Module( str=r\'\'\'");
+  phVar1 = hkOstream::operator<<(phVar1,text);
   hkOstream::operator<<(phVar1,"\'\'\' )\n");
   return;
 }
@@ -31,21 +31,21 @@ void __cdecl `anonymous_namespace'::writeModuleInfo(char *param_1,void *param_2)
 // 142B247B0  writeMemorySystemStats  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/tracker/hkmemorytrackerreportutil.cpp:37)
 
 void __cdecl
-`anonymous_namespace'::writeMemorySystemStats(hkMemorySnapshot *param_1,hkOstream *param_2)
+`anonymous_namespace'::writeMemorySystemStats(hkMemorySnapshot *snapshot,hkOstream *stream)
 
 {
+  char *haystack;
   char *pcVar1;
-  char *pcVar2;
   
-  pcVar1 = (param_1->m_memSysStatistics).m_data;
-  if (pcVar1 != (char *)0x0) {
-    pcVar2 = hkString::strChr(pcVar1,10);
-    while (pcVar2 != (char *)0x0) {
-      hkOstream::operator<<(param_2,"Statistics( str=\'");
-      hkOstream::write(param_2,pcVar1,(int)pcVar2 - (int)pcVar1);
-      hkOstream::operator<<(param_2,"\' )\n");
-      pcVar1 = pcVar2 + 1;
-      pcVar2 = hkString::strChr(pcVar1,10);
+  haystack = (snapshot->m_memSysStatistics).m_data;
+  if (haystack != (char *)0x0) {
+    pcVar1 = hkString::strChr(haystack,10);
+    while (pcVar1 != (char *)0x0) {
+      hkOstream::operator<<(stream,"Statistics( str=\'");
+      hkOstream::write(stream,haystack,(int)pcVar1 - (int)haystack);
+      hkOstream::operator<<(stream,"\' )\n");
+      haystack = pcVar1 + 1;
+      pcVar1 = hkString::strChr(haystack,10);
     }
   }
   return;
@@ -54,37 +54,37 @@ void __cdecl
 
 // 142B248B0  writeStackTrace  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/tracker/hkmemorytrackerreportutil.cpp:61)
 
-void __cdecl `anonymous_namespace'::writeStackTrace(char *param_1,void *param_2)
+void __cdecl `anonymous_namespace'::writeStackTrace(char *text,void *context)
 
 {
-  ulong64 uVar1;
-  int iVar2;
-  hkOstream *phVar3;
+  ulong64 u;
+  int iVar1;
+  hkOstream *phVar2;
   hkStringView local_18;
   
-  if (*(int *)((longlong)param_2 + 0x10) < (int)(*(longlong **)((longlong)param_2 + 8))[1]) {
-    uVar1 = *(ulong64 *)
-             (**(longlong **)((longlong)param_2 + 8) +
-             (longlong)*(int *)((longlong)param_2 + 0x10) * 8);
-    iVar2 = hkString::lastIndexOf(param_1,'\n');
-    if (iVar2 < 0) {
-      iVar2 = hkString::strLen(param_1);
+  if (*(int *)((longlong)context + 0x10) < (int)(*(longlong **)((longlong)context + 8))[1]) {
+    u = *(ulong64 *)
+         (**(longlong **)((longlong)context + 8) + (longlong)*(int *)((longlong)context + 0x10) * 8)
+    ;
+    iVar1 = hkString::lastIndexOf(text,'\n');
+    if (iVar1 < 0) {
+      iVar1 = hkString::strLen(text);
     }
-    local_18.m_end = param_1 + iVar2;
-    local_18.m_begin = param_1;
-    phVar3 = hkOstream::operator<<(*(hkOstream **)param_2,"Location( loc=");
-    phVar3 = hkOstream::operator<<(phVar3,uVar1);
-    phVar3 = hkOstream::operator<<(phVar3,", str=r\"\"\"");
-    phVar3 = hkOstream::operator<<(phVar3,&local_18);
+    local_18.m_end = text + iVar1;
+    local_18.m_begin = text;
+    phVar2 = hkOstream::operator<<(*(hkOstream **)context,"Location( loc=");
+    phVar2 = hkOstream::operator<<(phVar2,u);
+    phVar2 = hkOstream::operator<<(phVar2,", str=r\"\"\"");
+    phVar2 = hkOstream::operator<<(phVar2,&local_18);
   }
   else {
-    phVar3 = hkOstream::operator<<(*(hkOstream **)param_2,"Location( loc=");
-    phVar3 = hkOstream::operator<<(phVar3,"0x00000000");
-    phVar3 = hkOstream::operator<<(phVar3,", str=r\"\"\"");
-    phVar3 = hkOstream::operator<<(phVar3,"No Stacktrace available");
+    phVar2 = hkOstream::operator<<(*(hkOstream **)context,"Location( loc=");
+    phVar2 = hkOstream::operator<<(phVar2,"0x00000000");
+    phVar2 = hkOstream::operator<<(phVar2,", str=r\"\"\"");
+    phVar2 = hkOstream::operator<<(phVar2,"No Stacktrace available");
   }
-  hkOstream::operator<<(phVar3,"\"\"\" )\n");
-  *(int *)((longlong)param_2 + 0x10) = *(int *)((longlong)param_2 + 0x10) + 1;
+  hkOstream::operator<<(phVar2,"\"\"\" )\n");
+  *(int *)((longlong)context + 0x10) = *(int *)((longlong)context + 0x10) + 1;
   return;
 }
 
@@ -95,7 +95,8 @@ void __cdecl `anonymous_namespace'::writeStackTrace(char *param_1,void *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-hkMemoryTrackerReportUtil::takeSnapshotsAndGenerateReport(hkMemoryTracker *param_1,char *param_2)
+hkMemoryTrackerReportUtil::takeSnapshotsAndGenerateReport
+          (hkMemoryTracker *memoryTracker,char *filename)
 
 {
   undefined1 auStack_158 [32];
@@ -113,8 +114,8 @@ hkMemoryTrackerReportUtil::takeSnapshotsAndGenerateReport(hkMemoryTracker *param
   local_a8 = 0;
   hkMemorySnapshot::hkMemorySnapshot(&local_98,&local_b8);
   hkMemoryTrackerSnapshot::hkMemoryTrackerSnapshot(&local_118,&local_b8);
-  takeSnapshots(param_1,&local_98,&local_118);
-  hkOstream::hkOstream(&local_138,param_2);
+  takeSnapshots(memoryTracker,&local_98,&local_118);
+  hkOstream::hkOstream(&local_138,filename);
   generateReport(&local_98,&local_118,&local_138);
   hkOstream::~hkOstream(&local_138);
   hkMemoryTrackerSnapshot::~hkMemoryTrackerSnapshot(&local_118);
@@ -128,17 +129,18 @@ hkMemoryTrackerReportUtil::takeSnapshotsAndGenerateReport(hkMemoryTracker *param
 
 void __cdecl
 hkMemoryTrackerReportUtil::takeSnapshots
-          (hkMemoryTracker *param_1,hkMemorySnapshot *param_2,hkMemoryTrackerSnapshot *param_3)
+          (hkMemoryTracker *memoryTracker,hkMemorySnapshot *memorySnapshot,
+          hkMemoryTrackerSnapshot *trackerSnapshot)
 
 {
   hkMemorySystem *phVar1;
   undefined1 local_res8 [8];
   
   phVar1 = hkMemorySystem::getInstance();
-  (**(code **)((longlong)*phVar1 + 0x80))(phVar1,local_res8,param_2);
-  hkMemorySnapshot::sort(param_2);
-  if (param_1 != (hkMemoryTracker *)0x0) {
-    (**(code **)((longlong)*param_1 + 0x18))(param_1,local_res8,param_3);
+  (**(code **)((longlong)*phVar1 + 0x80))(phVar1,local_res8,memorySnapshot);
+  hkMemorySnapshot::sort(memorySnapshot);
+  if (memoryTracker != (hkMemoryTracker *)0x0) {
+    (**(code **)((longlong)*memoryTracker + 0x18))(memoryTracker,local_res8,trackerSnapshot);
   }
   return;
 }
@@ -148,34 +150,35 @@ hkMemoryTrackerReportUtil::takeSnapshots
 
 void __cdecl
 hkMemoryTrackerReportUtil::generateReport
-          (hkMemorySnapshot *param_1,hkMemoryTrackerSnapshot *param_2,hkOstream *param_3)
+          (hkMemorySnapshot *memorySnapshot,hkMemoryTrackerSnapshot *trackerSnapshot,
+          hkOstream *stream)
 
 {
   int iVar1;
   Provider *pPVar2;
   Allocation *pAVar3;
   Pair *pPVar4;
-  uint uVar5;
-  hkMemoryTrackerSnapshot *phVar6;
-  hkStringMapOperations hVar7;
-  hkBool hVar8;
-  hkResult hVar9;
+  uint numElem;
+  hkMemoryTrackerSnapshot *phVar5;
+  hkStringMapOperations ops;
+  hkBool hVar6;
+  hkResult hVar7;
   undefined7 extraout_var;
-  ulong64 uVar10;
-  hkOstream *phVar11;
-  ulong64 *puVar12;
-  hkMemoryAllocator *phVar13;
+  ulong64 uVar8;
+  hkOstream *phVar9;
+  ulong64 *puVar10;
+  hkMemoryAllocator *phVar11;
   undefined4 extraout_var_00;
+  Pair *pPVar12;
+  Dummy *pDVar13;
   Pair *pPVar14;
-  Dummy *pDVar15;
-  Pair *pPVar16;
-  uint uVar17;
-  int iVar18;
-  int iVar19;
-  longlong lVar20;
-  ulonglong uVar21;
-  ulonglong uVar22;
-  uint uVar23;
+  uint uVar15;
+  int iVar16;
+  int iVar17;
+  longlong lVar18;
+  ulonglong uVar19;
+  ulonglong uVar20;
+  uint uVar21;
   ulong64 local_res8;
   hkMemoryTrackerSnapshot *local_res10;
   hkStackTracer local_res20;
@@ -190,11 +193,11 @@ hkMemoryTrackerReportUtil::generateReport
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> local_60;
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> local_50;
   
-  local_res10._0_1_ = SUB81(param_2,0);
-  hVar7 = local_res10._0_1_;
-  local_res10 = param_2;
+  local_res10._0_1_ = SUB81(trackerSnapshot,0);
+  ops = local_res10._0_1_;
+  local_res10 = trackerSnapshot;
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::
-  hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>(&local_50,hVar7);
+  hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>(&local_50,ops);
   local_80.m_hashMod = -1;
   local_80.m_elem = (Pair *)0x0;
   local_80.m_numElems = 0;
@@ -205,340 +208,340 @@ hkMemoryTrackerReportUtil::generateReport
   local_60.m_hashMod = -1;
   local_70.m_hashMod = -1;
   hkStackTracer::hkStackTracer(&local_res20);
-  if ((*(int *)&(param_2->m_blocks).field_0x8 != 0) &&
-     (hVar8 = hkStackTracer::CallTree::isEmpty(&param_1->m_callTree),
-     *(char *)CONCAT71(extraout_var,hVar8.m_bool) != '\0')) {
+  if ((*(int *)&(trackerSnapshot->m_blocks).field_0x8 != 0) &&
+     (hVar6 = hkStackTracer::CallTree::isEmpty(&memorySnapshot->m_callTree),
+     *(char *)CONCAT71(extraout_var,hVar6.m_bool) != '\0')) {
     hkOstream::operator<<
-              (param_3,
+              (stream,
                "#NOTE: Could not retrieve stack information. Are you using the hkCheckingMemorySystem?\n#\n"
               );
   }
-  hkOstream::operator<<(param_3,"#V <integer> - Version number\n");
-  hkOstream::operator<<(param_3,"#Date(ts=<timestamp>) - Date of capture\n");
+  hkOstream::operator<<(stream,"#V <integer> - Version number\n");
+  hkOstream::operator<<(stream,"#Date(ts=<timestamp>) - Date of capture\n");
   hkOstream::operator<<
-            (param_3,
+            (stream,
              "#Module(mod=<platform-dependent module/symbol identifier string>) - Module information\n"
             );
-  hkOstream::operator<<(param_3,"#Statistics(str=<string>) - Raw memory system Statistics\n");
+  hkOstream::operator<<(stream,"#Statistics(str=<string>) - Raw memory system Statistics\n");
   hkOstream::operator<<
-            (param_3,
+            (stream,
              "#Provider(id=<provider id>, name=<name>, parIds=[<parent>*]) - Hierarchy of providers (allocators)\n"
             );
   hkOstream::operator<<
-            (param_3,
+            (stream,
              "#Router(temp=<provider id>, stack=<provider id>, heap=<provider id>, debug=<provider id>, solver=<provider id>) - Memory router wiring\n"
             );
   hkOstream::operator<<
-            (param_3,
+            (stream,
              "#Allocation(addr=<address>, size=<size>, provId=<provider id>, status=<status>, callstackId=<callstack id>) - Allocation report\n"
             );
-  hkOstream::operator<<(param_3,"#Type(id=<type id>, name=<type name>) - Block type definition\n");
+  hkOstream::operator<<(stream,"#Type(id=<type id>, name=<type name>) - Block type definition\n");
   hkOstream::operator<<
-            (param_3,
+            (stream,
              "#Block(id=<block id>, typeId=<type id>, addr=<address>, size=<size>) - Tracker block report\n"
             );
   hkOstream::operator<<
-            (param_3,
+            (stream,
              "#References(blockId=<block id>, refIds=[<owned block id>+]) - Blocks referenced by a given block\n"
             );
   hkOstream::operator<<
-            (param_3,
+            (stream,
              "#Callstack(id=<callstack id>, locations=[<location>+]) - Callstack declaration for a specific address\n"
             );
-  hkOstream::operator<<(param_3,"#Location(loc=<location>, str=<string name>) - Program location\n")
-  ;
-  hkOstream::operator<<(param_3,"V 1\n");
-  uVar10 = `anonymous_namespace'::getSystemTime();
-  phVar11 = hkOstream::operator<<(param_3,"Date( ts=");
-  phVar11 = hkOstream::operator<<(phVar11,uVar10);
-  hkOstream::operator<<(phVar11," )\n");
-  hkStackTracer::getModuleInfo(&local_res20,`anonymous_namespace'::writeModuleInfo,param_3);
-  `anonymous_namespace'::writeMemorySystemStats(param_1,param_3);
-  uVar22 = 0;
-  uVar21 = uVar22;
-  if (0 < (param_1->m_providers).m_size) {
+  hkOstream::operator<<(stream,"#Location(loc=<location>, str=<string name>) - Program location\n");
+  hkOstream::operator<<(stream,"V 1\n");
+  uVar8 = `anonymous_namespace'::getSystemTime();
+  phVar9 = hkOstream::operator<<(stream,"Date( ts=");
+  phVar9 = hkOstream::operator<<(phVar9,uVar8);
+  hkOstream::operator<<(phVar9," )\n");
+  hkStackTracer::getModuleInfo(&local_res20,`anonymous_namespace'::writeModuleInfo,stream);
+  `anonymous_namespace'::writeMemorySystemStats(memorySnapshot,stream);
+  uVar20 = 0;
+  uVar19 = uVar20;
+  if (0 < (memorySnapshot->m_providers).m_size) {
     do {
-      iVar19 = 0;
-      pPVar2 = (param_1->m_providers).m_data;
-      hkOstream::printf(param_3,"Provider( id=%i, name=\'%s\', parIds=[");
-      if (0 < *(int *)(pPVar2->m_name + uVar22 + 0x28)) {
+      iVar17 = 0;
+      pPVar2 = (memorySnapshot->m_providers).m_data;
+      hkOstream::printf(stream,"Provider( id=%i, name=\'%s\', parIds=[");
+      if (0 < *(int *)(pPVar2->m_name + uVar20 + 0x28)) {
         do {
-          hkOstream::printf(param_3,"%i");
-          iVar18 = *(int *)(pPVar2->m_name + uVar22 + 0x28);
-          if (iVar19 != iVar18 + -1) {
-            hkOstream::operator<<(param_3,',');
-            iVar18 = *(int *)(pPVar2->m_name + uVar22 + 0x28);
+          hkOstream::printf(stream,"%i");
+          iVar16 = *(int *)(pPVar2->m_name + uVar20 + 0x28);
+          if (iVar17 != iVar16 + -1) {
+            hkOstream::operator<<(stream,',');
+            iVar16 = *(int *)(pPVar2->m_name + uVar20 + 0x28);
           }
-          iVar19 = iVar19 + 1;
-        } while (iVar19 < iVar18);
+          iVar17 = iVar17 + 1;
+        } while (iVar17 < iVar16);
       }
-      hkOstream::printf(param_3,"] )\n");
-      uVar23 = (int)uVar21 + 1;
-      uVar22 = uVar22 + 0x30;
-      uVar21 = (ulonglong)uVar23;
-    } while ((int)uVar23 < (param_1->m_providers).m_size);
+      hkOstream::printf(stream,"] )\n");
+      uVar21 = (int)uVar19 + 1;
+      uVar20 = uVar20 + 0x30;
+      uVar19 = (ulonglong)uVar21;
+    } while ((int)uVar21 < (memorySnapshot->m_providers).m_size);
   }
-  uVar22 = 0;
-  hkOstream::printf(param_3,"Router( temp=%i, stack=%i, heap=%i, debug=%i, solver=%i )\n");
-  uVar21 = uVar22;
-  if (0 < (param_1->m_allocations).m_size) {
+  uVar20 = 0;
+  hkOstream::printf(stream,"Router( temp=%i, stack=%i, heap=%i, debug=%i, solver=%i )\n");
+  uVar19 = uVar20;
+  if (0 < (memorySnapshot->m_allocations).m_size) {
     do {
-      pAVar3 = (param_1->m_allocations).m_data;
-      iVar19 = *(int *)((longlong)&pAVar3->m_traceId + uVar21);
-      if (iVar19 != -1) {
+      pAVar3 = (memorySnapshot->m_allocations).m_data;
+      iVar17 = *(int *)((longlong)&pAVar3->m_traceId + uVar19);
+      if (iVar17 != -1) {
         local_res8 = 0;
-        local_a8 = (ulong64 *)(longlong)iVar19;
-        puVar12 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+        local_a8 = (ulong64 *)(longlong)iVar17;
+        puVar10 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
                   getWithDefault(&local_70,(ulong64 *)&local_a8,&local_res8);
-        if ((int)*puVar12 == 0) {
+        if ((int)*puVar10 == 0) {
           local_98 = (hkOstream *)0x0;
           local_90._0_4_ = 0;
           local_90._4_4_ = 0x80000000;
-          uVar23 = hkStackTracer::CallTree::getCallStackSize
-                             (&param_1->m_callTree,*(int *)((longlong)&pAVar3->m_traceId + uVar21));
-          phVar13 = hkMemHeapAllocator();
-          if ((int)(local_90._4_4_ & 0x3fffffff) < (int)uVar23) {
-            uVar17 = (local_90._4_4_ & 0x3fffffff) * 2;
-            if (0x3ffffffe < uVar17) {
-              uVar17 = 0x3ffffffe;
+          uVar21 = hkStackTracer::CallTree::getCallStackSize
+                             (&memorySnapshot->m_callTree,
+                              *(int *)((longlong)&pAVar3->m_traceId + uVar19));
+          phVar11 = hkMemHeapAllocator();
+          if ((int)(local_90._4_4_ & 0x3fffffff) < (int)uVar21) {
+            uVar15 = (local_90._4_4_ & 0x3fffffff) * 2;
+            if (0x3ffffffe < uVar15) {
+              uVar15 = 0x3ffffffe;
             }
-            uVar5 = uVar23;
-            if ((int)uVar23 < (int)uVar17) {
-              uVar5 = uVar17;
+            numElem = uVar21;
+            if ((int)uVar21 < (int)uVar15) {
+              numElem = uVar15;
             }
-            hkArrayUtil::_reserve(phVar13,&local_98,uVar5,8);
+            hkArrayUtil::_reserve(phVar11,&local_98,numElem,8);
           }
-          local_90 = (ulong64 **)CONCAT44(local_90._4_4_,uVar23);
+          local_90 = (ulong64 **)CONCAT44(local_90._4_4_,uVar21);
           hkStackTracer::CallTree::getCallStack
-                    (&param_1->m_callTree,*(int *)((longlong)&pAVar3->m_traceId + uVar21),
-                     (ulong64 *)local_98,uVar23);
-          phVar11 = hkOstream::operator<<(param_3,"Callstack( id=");
-          phVar11 = hkOstream::operator<<(phVar11,*(int *)((longlong)&pAVar3->m_traceId + uVar21));
-          hkOstream::operator<<(phVar11,", locations=[");
-          iVar19 = 0;
-          lVar20 = 0;
+                    (&memorySnapshot->m_callTree,*(int *)((longlong)&pAVar3->m_traceId + uVar19),
+                     (ulong64 *)local_98,uVar21);
+          phVar9 = hkOstream::operator<<(stream,"Callstack( id=");
+          phVar9 = hkOstream::operator<<(phVar9,*(int *)((longlong)&pAVar3->m_traceId + uVar19));
+          hkOstream::operator<<(phVar9,", locations=[");
+          iVar17 = 0;
+          lVar18 = 0;
           if (0 < (int)local_90) {
             do {
-              hkOstream::operator<<(param_3,*(ulong64 *)((longlong)&local_98->_padding_ + lVar20));
-              if (iVar19 != (int)local_90 + -1) {
-                hkOstream::operator<<(param_3,',');
+              hkOstream::operator<<(stream,*(ulong64 *)((longlong)&local_98->_padding_ + lVar18));
+              if (iVar17 != (int)local_90 + -1) {
+                hkOstream::operator<<(stream,',');
               }
               local_res8 = 0;
-              local_a8 = *(ulong64 **)((longlong)&local_98->_padding_ + lVar20);
-              phVar13 = hkMemHeapAllocator();
+              local_a8 = *(ulong64 **)((longlong)&local_98->_padding_ + lVar18);
+              phVar11 = hkMemHeapAllocator();
               hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
-              insert(&local_80,phVar13,(ulong64 *)&local_a8,&local_res8);
-              iVar19 = iVar19 + 1;
-              lVar20 = lVar20 + 8;
-            } while (iVar19 < (int)local_90);
+              insert(&local_80,phVar11,(ulong64 *)&local_a8,&local_res8);
+              iVar17 = iVar17 + 1;
+              lVar18 = lVar18 + 8;
+            } while (iVar17 < (int)local_90);
           }
-          hkOstream::operator<<(param_3,"] )\n");
-          local_a8 = (ulong64 *)(longlong)*(int *)((longlong)&pAVar3->m_traceId + uVar21);
+          hkOstream::operator<<(stream,"] )\n");
+          local_a8 = (ulong64 *)(longlong)*(int *)((longlong)&pAVar3->m_traceId + uVar19);
           local_res8 = 1;
-          phVar13 = hkMemHeapAllocator();
+          phVar11 = hkMemHeapAllocator();
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
-                    (&local_70,phVar13,(ulong64 *)&local_a8,&local_res8);
-          phVar13 = hkMemHeapAllocator();
-          lVar20 = (longlong)local_90;
-          uVar23 = local_90._4_4_;
+                    (&local_70,phVar11,(ulong64 *)&local_a8,&local_res8);
+          phVar11 = hkMemHeapAllocator();
+          lVar18 = (longlong)local_90;
+          uVar21 = local_90._4_4_;
           local_90 = (ulong64 **)((ulonglong)local_90._4_4_ << 0x20);
-          if (-1 < lVar20) {
-            hkMemoryAllocator::bufFree2(phVar13,local_98,8,uVar23 & 0x3fffffff);
+          if (-1 < lVar18) {
+            hkMemoryAllocator::bufFree2(phVar11,local_98,8,uVar21 & 0x3fffffff);
           }
           local_98 = (hkOstream *)0x0;
           local_90 = (ulong64 **)CONCAT44(0x80000000,(int)local_90);
         }
       }
-      hkOstream::printf(param_3,"Allocation( addr=0x%p, size=%i, provId=%i, status=%i");
-      if (*(int *)((longlong)&pAVar3->m_traceId + uVar21) != -1) {
-        hkOstream::printf(param_3,", callstackId=%i");
+      hkOstream::printf(stream,"Allocation( addr=0x%p, size=%i, provId=%i, status=%i");
+      if (*(int *)((longlong)&pAVar3->m_traceId + uVar19) != -1) {
+        hkOstream::printf(stream,", callstackId=%i");
       }
-      hkOstream::operator<<(param_3," )\n");
-      uVar23 = (int)uVar22 + 1;
-      uVar22 = (ulonglong)uVar23;
-      uVar21 = uVar21 + 0x20;
-    } while ((int)uVar23 < (param_1->m_allocations).m_size);
+      hkOstream::operator<<(stream," )\n");
+      uVar21 = (int)uVar20 + 1;
+      uVar20 = (ulonglong)uVar21;
+      uVar19 = uVar19 + 0x20;
+    } while ((int)uVar21 < (memorySnapshot->m_allocations).m_size);
   }
-  phVar6 = local_res10;
-  uVar22 = 0;
-  uVar21 = uVar22;
+  phVar5 = local_res10;
+  uVar20 = 0;
+  uVar19 = uVar20;
   if (*(int *)&(local_res10->m_blocks).field_0x8 != 0) {
     do {
-      lVar20 = *(longlong *)&phVar6->m_blocks;
-      puVar12 = (ulong64 *)"<unnamed>";
-      if (*(ulong64 **)(lVar20 + uVar21) != (ulong64 *)0x0) {
-        puVar12 = *(ulong64 **)(lVar20 + uVar21);
+      lVar18 = *(longlong *)&phVar5->m_blocks;
+      puVar10 = (ulong64 *)"<unnamed>";
+      if (*(ulong64 **)(lVar18 + uVar19) != (ulong64 *)0x0) {
+        puVar10 = *(ulong64 **)(lVar18 + uVar19);
       }
-      hVar9 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::get
-                        (&local_50,(ulong64)&local_res10,puVar12);
-      iVar19 = local_50.m_numElems;
-      if (*(int *)CONCAT44(extraout_var_00,hVar9.m_code) < 0) {
+      hVar7 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::get
+                        (&local_50,(ulong64)&local_res10,puVar10);
+      iVar17 = local_50.m_numElems;
+      if (*(int *)CONCAT44(extraout_var_00,hVar7.m_code) < 0) {
         hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert
-                  (&local_50,(ulong64)puVar12,(longlong)local_50.m_numElems);
-        phVar11 = hkOstream::operator<<(param_3,"Type( id=");
-        phVar11 = hkOstream::operator<<(phVar11,iVar19);
-        hkOstream::operator<<(phVar11,", name=\'");
-        hkOstream::operator<<(param_3,(char *)puVar12);
-        hkOstream::operator<<(param_3,"\' )\n");
+                  (&local_50,(ulong64)puVar10,(longlong)local_50.m_numElems);
+        phVar9 = hkOstream::operator<<(stream,"Type( id=");
+        phVar9 = hkOstream::operator<<(phVar9,iVar17);
+        hkOstream::operator<<(phVar9,", name=\'");
+        hkOstream::operator<<(stream,(char *)puVar10);
+        hkOstream::operator<<(stream,"\' )\n");
       }
       else {
-        iVar19 = (int)local_res8;
+        iVar17 = (int)local_res8;
       }
-      phVar11 = hkOstream::operator<<(param_3,"Block( id=");
-      phVar11 = hkOstream::operator<<(phVar11,(int)uVar22);
-      phVar11 = hkOstream::operator<<(phVar11,", typeId=");
-      phVar11 = hkOstream::operator<<(phVar11,iVar19);
-      phVar11 = hkOstream::operator<<(phVar11,", addr=0x");
-      phVar11 = hkOstream::operator<<(phVar11,*(void **)(lVar20 + 8 + uVar21));
-      phVar11 = hkOstream::operator<<(phVar11,", size=");
-      phVar11 = hkOstream::operator<<(phVar11,*(uint *)(lVar20 + 0x18 + uVar21));
-      hkOstream::operator<<(phVar11," )\n");
-      uVar23 = (int)uVar22 + 1;
-      uVar22 = (ulonglong)uVar23;
-      uVar21 = uVar21 + 0x20;
-    } while (uVar23 != *(uint *)&(phVar6->m_blocks).field_0x8);
+      phVar9 = hkOstream::operator<<(stream,"Block( id=");
+      phVar9 = hkOstream::operator<<(phVar9,(int)uVar20);
+      phVar9 = hkOstream::operator<<(phVar9,", typeId=");
+      phVar9 = hkOstream::operator<<(phVar9,iVar17);
+      phVar9 = hkOstream::operator<<(phVar9,", addr=0x");
+      phVar9 = hkOstream::operator<<(phVar9,*(void **)(lVar18 + 8 + uVar19));
+      phVar9 = hkOstream::operator<<(phVar9,", size=");
+      phVar9 = hkOstream::operator<<(phVar9,*(uint *)(lVar18 + 0x18 + uVar19));
+      hkOstream::operator<<(phVar9," )\n");
+      uVar21 = (int)uVar20 + 1;
+      uVar20 = (ulonglong)uVar21;
+      uVar19 = uVar19 + 0x20;
+    } while (uVar21 != *(uint *)&(phVar5->m_blocks).field_0x8);
   }
-  uVar23 = local_80.m_numElems & 0x7fffffff;
-  if (uVar23 != 0) {
-    iVar19 = 0;
+  uVar21 = local_80.m_numElems & 0x7fffffff;
+  if (uVar21 != 0) {
+    iVar17 = 0;
     local_9c = 0x80000000;
     local_a8 = (ulong64 *)0x0;
     local_a0 = 0;
-    phVar13 = hkMemHeapAllocator();
-    if ((local_9c & 0x3fffffff) < uVar23) {
-      uVar17 = (local_9c & 0x3fffffff) * 2;
-      if (0x3ffffffe < uVar17) {
-        uVar17 = 0x3ffffffe;
+    phVar11 = hkMemHeapAllocator();
+    if ((local_9c & 0x3fffffff) < uVar21) {
+      uVar15 = (local_9c & 0x3fffffff) * 2;
+      if (0x3ffffffe < uVar15) {
+        uVar15 = 0x3ffffffe;
       }
-      if (uVar23 < uVar17) {
-        uVar23 = uVar17;
+      if (uVar21 < uVar15) {
+        uVar21 = uVar15;
       }
-      hkArrayUtil::_reserve(phVar13,&local_a8,uVar23,8);
+      hkArrayUtil::_reserve(phVar11,&local_a8,uVar21,8);
     }
-    pPVar14 = local_80.m_elem;
+    pPVar12 = local_80.m_elem;
     if (-1 < local_80.m_hashMod) {
       do {
-        if (pPVar14->key != 0xffffffffffffffff) break;
-        iVar19 = iVar19 + 1;
-        pPVar14 = pPVar14 + 1;
-      } while (iVar19 <= local_80.m_hashMod);
+        if (pPVar12->key != 0xffffffffffffffff) break;
+        iVar17 = iVar17 + 1;
+        pPVar12 = pPVar12 + 1;
+      } while (iVar17 <= local_80.m_hashMod);
     }
-    if (iVar19 <= local_80.m_hashMod) {
+    if (iVar17 <= local_80.m_hashMod) {
       do {
-        uVar10 = local_80.m_elem[iVar19].key;
-        phVar13 = hkMemHeapAllocator();
+        uVar8 = local_80.m_elem[iVar17].key;
+        phVar11 = hkMemHeapAllocator();
         if (local_a0 == (local_9c & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar13,&local_a8,8);
+          hkArrayUtil::_reserveMore(phVar11,&local_a8,8);
         }
-        local_a8[(int)local_a0] = uVar10;
+        local_a8[(int)local_a0] = uVar8;
         local_a0 = local_a0 + 1;
-        iVar19 = iVar19 + 1;
-        if (local_80.m_hashMod < iVar19) break;
-        lVar20 = (longlong)iVar19;
-        pPVar14 = local_80.m_elem + lVar20;
+        iVar17 = iVar17 + 1;
+        if (local_80.m_hashMod < iVar17) break;
+        lVar18 = (longlong)iVar17;
+        pPVar12 = local_80.m_elem + lVar18;
         do {
-          if (pPVar14->key != 0xffffffffffffffff) break;
-          iVar19 = iVar19 + 1;
-          lVar20 = lVar20 + 1;
-          pPVar14 = pPVar14 + 1;
-        } while (lVar20 <= local_80.m_hashMod);
-      } while (iVar19 <= local_80.m_hashMod);
+          if (pPVar12->key != 0xffffffffffffffff) break;
+          iVar17 = iVar17 + 1;
+          lVar18 = lVar18 + 1;
+          pPVar12 = pPVar12 + 1;
+        } while (lVar18 <= local_80.m_hashMod);
+      } while (iVar17 <= local_80.m_hashMod);
     }
     local_90 = &local_a8;
     local_88 = 0;
-    local_98 = param_3;
+    local_98 = stream;
     hkStackTracer::dumpStackTrace
               (&local_res20,local_a8,local_a0,`anonymous_namespace'::writeStackTrace,&local_98);
-    phVar13 = hkMemHeapAllocator();
+    phVar11 = hkMemHeapAllocator();
     local_a0 = 0;
     if (-1 < (int)local_9c) {
-      hkMemoryAllocator::bufFree2(phVar13,local_a8,8,local_9c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar11,local_a8,8,local_9c & 0x3fffffff);
     }
   }
-  iVar19 = 0;
-  if (*(int *)&(phVar6->m_blocks).field_0x8 != 0) {
+  iVar17 = 0;
+  if (*(int *)&(phVar5->m_blocks).field_0x8 != 0) {
     do {
       local_a8 = (ulong64 *)0x0;
       local_a0 = 0;
       local_9c = 0x80000000;
-      pDVar15 = hkMultiMap<unsigned___int64,unsigned___int64,hkMultiMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-                ::findKey(&(phVar6->m_linksFromBlock).m_map,(longlong)iVar19);
+      pDVar13 = hkMultiMap<unsigned___int64,unsigned___int64,hkMultiMapOperations<unsigned___int64>,hkContainerHeapAllocator>
+                ::findKey(&(phVar5->m_linksFromBlock).m_map,(longlong)iVar17);
 LAB_142b241b2:
-      iVar1 = (phVar6->m_linksFromBlock).m_map.m_hashMod;
-      iVar18 = (int)pDVar15;
-      if (iVar18 <= iVar1) {
-        pPVar4 = (phVar6->m_linksFromBlock).m_map.m_elem;
-        uVar10 = pPVar4[iVar18].val;
-        iVar18 = iVar18 + 1;
-        lVar20 = (longlong)iVar18;
+      iVar1 = (phVar5->m_linksFromBlock).m_map.m_hashMod;
+      iVar16 = (int)pDVar13;
+      if (iVar16 <= iVar1) {
+        pPVar4 = (phVar5->m_linksFromBlock).m_map.m_elem;
+        uVar8 = pPVar4[iVar16].val;
+        iVar16 = iVar16 + 1;
+        lVar18 = (longlong)iVar16;
         do {
-          if (iVar18 <= iVar1) {
-            pPVar16 = pPVar4 + lVar20;
+          if (iVar16 <= iVar1) {
+            pPVar14 = pPVar4 + lVar18;
             do {
-              if (pPVar16->key == 0xffffffffffffffff) {
-                iVar18 = iVar1 + 1;
+              if (pPVar14->key == 0xffffffffffffffff) {
+                iVar16 = iVar1 + 1;
 LAB_142b2420b:
-                pDVar15 = (Dummy *)(longlong)iVar18;
-                phVar13 = hkMemHeapAllocator();
+                pDVar13 = (Dummy *)(longlong)iVar16;
+                phVar11 = hkMemHeapAllocator();
                 if (local_a0 == (local_9c & 0x3fffffff)) {
-                  hkArrayUtil::_reserveMore(phVar13,&local_a8,4);
+                  hkArrayUtil::_reserveMore(phVar11,&local_a8,4);
                 }
-                *(int *)((longlong)local_a8 + (longlong)(int)local_a0 * 4) = (int)uVar10;
+                *(int *)((longlong)local_a8 + (longlong)(int)local_a0 * 4) = (int)uVar8;
                 local_a0 = local_a0 + 1;
                 goto LAB_142b241b2;
               }
-              if (pPVar16->key == (longlong)iVar19) goto LAB_142b2420b;
-              iVar18 = iVar18 + 1;
-              pPVar16 = pPVar16 + 1;
-            } while (iVar18 <= iVar1);
+              if (pPVar14->key == (longlong)iVar17) goto LAB_142b2420b;
+              iVar16 = iVar16 + 1;
+              pPVar14 = pPVar14 + 1;
+            } while (iVar16 <= iVar1);
           }
-          iVar18 = 0;
-          lVar20 = 0;
+          iVar16 = 0;
+          lVar18 = 0;
         } while( true );
       }
       if (local_a0 != 0) {
-        phVar11 = hkOstream::operator<<(param_3,"References( blockId=");
-        phVar11 = hkOstream::operator<<(phVar11,iVar19);
-        hkOstream::operator<<(phVar11,", refIds=[");
-        uVar22 = 0;
-        uVar21 = uVar22;
+        phVar9 = hkOstream::operator<<(stream,"References( blockId=");
+        phVar9 = hkOstream::operator<<(phVar9,iVar17);
+        hkOstream::operator<<(phVar9,", refIds=[");
+        uVar20 = 0;
+        uVar19 = uVar20;
         if (0 < (int)local_a0) {
           do {
-            hkOstream::operator<<(param_3,*(int *)((longlong)local_a8 + uVar21));
-            if ((int)uVar22 != local_a0 - 1) {
-              hkOstream::operator<<(param_3,',');
+            hkOstream::operator<<(stream,*(int *)((longlong)local_a8 + uVar19));
+            if ((int)uVar20 != local_a0 - 1) {
+              hkOstream::operator<<(stream,',');
             }
-            uVar23 = (int)uVar22 + 1;
-            uVar22 = (ulonglong)uVar23;
-            uVar21 = uVar21 + 4;
-          } while ((int)uVar23 < (int)local_a0);
+            uVar21 = (int)uVar20 + 1;
+            uVar20 = (ulonglong)uVar21;
+            uVar19 = uVar19 + 4;
+          } while ((int)uVar21 < (int)local_a0);
         }
-        hkOstream::operator<<(param_3,"] )\n");
+        hkOstream::operator<<(stream,"] )\n");
       }
-      phVar13 = hkMemHeapAllocator();
+      phVar11 = hkMemHeapAllocator();
       local_a0 = 0;
       if (-1 < (int)local_9c) {
-        hkMemoryAllocator::bufFree2(phVar13,local_a8,4,local_9c & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar11,local_a8,4,local_9c & 0x3fffffff);
       }
-      iVar19 = iVar19 + 1;
+      iVar17 = iVar17 + 1;
       local_a8 = (ulong64 *)0x0;
       local_9c = 0x80000000;
-    } while (iVar19 != *(int *)&(phVar6->m_blocks).field_0x8);
+    } while (iVar17 != *(int *)&(phVar5->m_blocks).field_0x8);
   }
   hkStackTracer::~hkStackTracer(&local_res20);
-  phVar13 = hkMemHeapAllocator();
+  phVar11 = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
-  clearAndDeallocate(&local_70,phVar13);
+  clearAndDeallocate(&local_70,phVar11);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>(&local_70);
-  phVar13 = hkMemHeapAllocator();
+  phVar11 = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
-  clearAndDeallocate(&local_60,phVar13);
+  clearAndDeallocate(&local_60,phVar11);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>(&local_60);
-  phVar13 = hkMemHeapAllocator();
+  phVar11 = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
-  clearAndDeallocate(&local_80,phVar13);
+  clearAndDeallocate(&local_80,phVar11);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>(&local_80);
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::

@@ -2,25 +2,25 @@
 
 // 143A91570  bound  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bddeflate.inl:22)
 
-bool __thiscall bdDeflate::bound(bdDeflate *this,int param_1)
+bool __thiscall bdDeflate::bound(bdDeflate *this,int srcLen)
 
 {
-  return (uint)param_1 < (uint)(this->m_capacity - ((this->m_state).m_ptr)->size);
+  return (uint)srcLen < (uint)(this->m_capacity - ((this->m_state).m_ptr)->size);
 }
 
 
 // 143A917C0  getBound  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bddeflate.inl:28)
 
-ulong __thiscall bdDeflate::getBound(bdDeflate *this,ulong param_1)
+ulong __thiscall bdDeflate::getBound(bdDeflate *this,ulong srcLen)
 
 {
-  return param_1;
+  return srcLen;
 }
 
 
 // 143A916E0  deflate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bddeflate.inl:35)
 
-int __thiscall bdDeflate::deflate(bdDeflate *this,uchar *param_1,int *param_2,bdFlush param_3)
+int __thiscall bdDeflate::deflate(bdDeflate *this,uchar *src,int *srcLen,bdFlush __formal)
 
 {
   int *piVar1;
@@ -31,22 +31,22 @@ int __thiscall bdDeflate::deflate(bdDeflate *this,uchar *param_1,int *param_2,bd
   int iVar6;
   
   pbVar3 = (this->m_state).m_ptr;
-  if ((pbVar3 != (bdInternalState *)0x0) && (param_2 != (int *)0x0)) {
+  if ((pbVar3 != (bdInternalState *)0x0) && (srcLen != (int *)0x0)) {
     iVar2 = pbVar3->size;
-    iVar6 = *param_2;
+    iVar6 = *srcLen;
     iVar5 = this->m_capacity - iVar2;
     iVar4 = iVar6;
     if (iVar5 < iVar6) {
       iVar4 = iVar5;
     }
-    if ((param_1 != (uchar *)0x0) && (iVar4 != 0)) {
-      memcpy(this->m_compressed + iVar2,param_1,(longlong)iVar4);
+    if ((src != (uchar *)0x0) && (iVar4 != 0)) {
+      memcpy(this->m_compressed + iVar2,src,(longlong)iVar4);
       piVar1 = &((this->m_state).m_ptr)->size;
       *piVar1 = *piVar1 + iVar4;
       piVar1 = &((this->m_state).m_ptr)->consumed;
       *piVar1 = *piVar1 + iVar4;
-      *param_2 = *param_2 - iVar4;
-      iVar6 = *param_2;
+      *srcLen = *srcLen - iVar4;
+      iVar6 = *srcLen;
     }
     return (int)(iVar6 == 0);
   }
@@ -56,7 +56,7 @@ int __thiscall bdDeflate::deflate(bdDeflate *this,uchar *param_1,int *param_2,bd
 
 // 143A91790  flush  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bddeflate.inl:70)
 
-int __thiscall bdDeflate::flush(bdDeflate *this,bdFlush param_1)
+int __thiscall bdDeflate::flush(bdDeflate *this,bdFlush mode)
 
 {
   int iVar1;
@@ -82,14 +82,14 @@ int __thiscall bdDeflate::reset(bdDeflate *this)
 
 // 143A915A0  clear  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bddeflate.inl:84)
 
-int __thiscall bdDeflate::clear(bdDeflate *this,uchar *param_1,int param_2)
+int __thiscall bdDeflate::clear(bdDeflate *this,uchar *destination,int capacity)
 
 {
   bdInternalState *pbVar1;
   
-  if (param_1 != (uchar *)0x0) {
-    this->m_compressed = param_1;
-    this->m_capacity = param_2;
+  if (destination != (uchar *)0x0) {
+    this->m_compressed = destination;
+    this->m_capacity = capacity;
   }
   pbVar1 = (this->m_state).m_ptr;
   if (pbVar1 != (bdInternalState *)0x0) {
@@ -101,7 +101,8 @@ int __thiscall bdDeflate::clear(bdDeflate *this,uchar *param_1,int param_2)
 
 // 143A912F0  bdDeflate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bddeflate.inl:104)
 
-bdDeflate * __thiscall bdDeflate::bdDeflate(bdDeflate *this,uchar *param_1,int param_2,int param_3)
+bdDeflate * __thiscall
+bdDeflate::bdDeflate(bdDeflate *this,uchar *destination,int capacity,int windowBits)
 
 {
   bdInternalState *pbVar1;
@@ -122,13 +123,13 @@ bdDeflate * __thiscall bdDeflate::bdDeflate(bdDeflate *this,uchar *param_1,int p
     *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
     UNLOCK();
   }
-  this->m_compressed = param_1;
-  this->m_capacity = param_2;
+  this->m_compressed = destination;
+  this->m_capacity = capacity;
   ((this->m_state).m_ptr)->size = 0;
   ((this->m_state).m_ptr)->consumed = 0;
-  if (param_1 != (uchar *)0x0) {
-    this->m_compressed = param_1;
-    this->m_capacity = param_2;
+  if (destination != (uchar *)0x0) {
+    this->m_compressed = destination;
+    this->m_capacity = capacity;
   }
   pbVar2 = (this->m_state).m_ptr;
   if (pbVar2 != (bdInternalState *)0x0) {
@@ -251,7 +252,7 @@ int __thiscall bdDeflate::consumed(bdDeflate *this)
 
 // 143A917D0  reserve  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bddeflate.inl:138)
 
-int __thiscall bdDeflate::reserve(bdDeflate *this,int param_1)
+int __thiscall bdDeflate::reserve(bdDeflate *this,int size)
 
 {
   bdInternalState *pbVar1;
@@ -259,7 +260,7 @@ int __thiscall bdDeflate::reserve(bdDeflate *this,int param_1)
   
   pbVar1 = (this->m_state).m_ptr;
   if (pbVar1 != (bdInternalState *)0x0) {
-    iVar2 = param_1 + pbVar1->size;
+    iVar2 = size + pbVar1->size;
     if (this->m_capacity <= iVar2) {
       iVar2 = this->m_capacity;
     }

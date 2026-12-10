@@ -38,10 +38,10 @@ CrankcaseAudio::VehiclePhysicsControlData::VehiclePhysicsControlData
 
 void __thiscall
 CrankcaseAudio::VehiclePhysicsControlData::SetGearRatio
-          (VehiclePhysicsControlData *this,int param_1,float param_2)
+          (VehiclePhysicsControlData *this,int i,float value)
 
 {
-  this->GearRatios[param_1] = param_2;
+  this->GearRatios[i] = value;
   return;
 }
 
@@ -49,10 +49,10 @@ CrankcaseAudio::VehiclePhysicsControlData::SetGearRatio
 // 1434D50E0  GetGearRatio  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/inc/revphysicssimulator.h:38)
 
 float __thiscall
-CrankcaseAudio::VehiclePhysicsControlData::GetGearRatio(VehiclePhysicsControlData *this,int param_1)
+CrankcaseAudio::VehiclePhysicsControlData::GetGearRatio(VehiclePhysicsControlData *this,int i)
 
 {
-  return this->GearRatios[param_1];
+  return this->GearRatios[i];
 }
 
 
@@ -109,7 +109,7 @@ CrankcaseAudio::VehiclePhysicsControlData::GetDataSize(VehiclePhysicsControlData
 
 void __thiscall
 CrankcaseAudio::PhysicsSimulator::Initialize
-          (PhysicsSimulator *this,VehiclePhysicsControlData *param_1)
+          (PhysicsSimulator *this,VehiclePhysicsControlData *params)
 
 {
   undefined8 uVar1;
@@ -119,20 +119,20 @@ CrankcaseAudio::PhysicsSimulator::Initialize
   float fVar5;
   float fVar6;
   
-  uVar3 = param_1->SizeOf;
-  fVar4 = param_1->Weight;
-  fVar5 = param_1->EngineTorque;
-  fVar6 = param_1->BreakingHorsePower;
-  uVar1 = *(undefined8 *)param_1->GearRatios;
-  uVar2 = *(undefined8 *)(param_1->GearRatios + 2);
-  (this->mVehiclePhysicsControlData).EndianStatus = param_1->EndianStatus;
+  uVar3 = params->SizeOf;
+  fVar4 = params->Weight;
+  fVar5 = params->EngineTorque;
+  fVar6 = params->BreakingHorsePower;
+  uVar1 = *(undefined8 *)params->GearRatios;
+  uVar2 = *(undefined8 *)(params->GearRatios + 2);
+  (this->mVehiclePhysicsControlData).EndianStatus = params->EndianStatus;
   (this->mVehiclePhysicsControlData).SizeOf = uVar3;
   (this->mVehiclePhysicsControlData).Weight = fVar4;
   (this->mVehiclePhysicsControlData).EngineTorque = fVar5;
   (this->mVehiclePhysicsControlData).BreakingHorsePower = fVar6;
   *(undefined8 *)(this->mVehiclePhysicsControlData).GearRatios = uVar1;
   *(undefined8 *)((this->mVehiclePhysicsControlData).GearRatios + 2) = uVar2;
-  (this->mVehiclePhysicsControlData).GearRatios[4] = param_1->GearRatios[4];
+  (this->mVehiclePhysicsControlData).GearRatios[4] = params->GearRatios[4];
   return;
 }
 
@@ -140,10 +140,10 @@ CrankcaseAudio::PhysicsSimulator::Initialize
 // 1434D5190  SmoothInputs  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revphysicssimulator.cpp:57)
 
 void __thiscall
-CrankcaseAudio::PhysicsSimulator::SmoothInputs(PhysicsSimulator *this,PhysicsUpdateParams *param_1)
+CrankcaseAudio::PhysicsSimulator::SmoothInputs(PhysicsSimulator *this,PhysicsUpdateParams *params)
 
 {
-  this->mUpdateParams = *param_1;
+  this->mUpdateParams = *params;
   return;
 }
 
@@ -204,11 +204,11 @@ CrankcaseAudio::PhysicsOutputParameters::PhysicsOutputParameters(PhysicsOutputPa
 // global KEngineGearRatio 148738a64 HighGlobal float (4)
 
 float __thiscall
-CrankcaseAudio::PhysicsSimulator::GetDownShiftRPM(PhysicsSimulator *this,float param_1,int param_2)
+CrankcaseAudio::PhysicsSimulator::GetDownShiftRPM(PhysicsSimulator *this,float velocity,int gear)
 
 {
   if (1 < (this->mPhysicsParams).Gear) {
-    return (param_1 * (this->mVehiclePhysicsControlData).GearRatios[(longlong)param_2 + -2]) /
+    return (velocity * (this->mVehiclePhysicsControlData).GearRatios[(longlong)gear + -2]) /
            KEngineGearRatio;
   }
   return 0.0;
@@ -249,7 +249,8 @@ void __thiscall CrankcaseAudio::PhysicsSimulator::Reset(PhysicsSimulator *this)
 // global KUpShiftingRPM 148738a70 HighGlobal float (4)
 // global KDownShiftRPM 148738a74 HighGlobal float (4)
 
-void __thiscall CrankcaseAudio::PhysicsSimulator::ApplyForces(PhysicsSimulator *this,float param_1)
+void __thiscall
+CrankcaseAudio::PhysicsSimulator::ApplyForces(PhysicsSimulator *this,float deltaTime)
 
 {
   float fVar1;
@@ -276,7 +277,7 @@ void __thiscall CrankcaseAudio::PhysicsSimulator::ApplyForces(PhysicsSimulator *
                                          (this->mVehiclePhysicsControlData).GearRatios
                                          [(longlong)iVar6 + -1] - fVar9 * fVar2) -
                                        fVar10 * kWindResistancePerVelocity * fVar10) -
-                                      fVar1 * kFrictionResistance) / fVar1) * param_1 + fVar10)),
+                                      fVar1 * kFrictionResistance) / fVar1) * deltaTime + fVar10)),
                       ZEXT816(0));
   fVar10 = auVar4._0_4_;
   fVar9 = fVar10 * (this->mVehiclePhysicsControlData).GearRatios[(longlong)iVar6 + -1] * fVar8;
@@ -318,7 +319,7 @@ CrankcaseAudio::PhysicsSimulator::GetControlDataPtr(PhysicsSimulator *this)
 
 void __thiscall
 CrankcaseAudio::PhysicsSimulator::SetControlData
-          (PhysicsSimulator *this,VehiclePhysicsControlData *param_1)
+          (PhysicsSimulator *this,VehiclePhysicsControlData *pData)
 
 {
   undefined8 uVar1;
@@ -328,20 +329,20 @@ CrankcaseAudio::PhysicsSimulator::SetControlData
   float fVar5;
   float fVar6;
   
-  uVar3 = param_1->SizeOf;
-  fVar4 = param_1->Weight;
-  fVar5 = param_1->EngineTorque;
-  fVar6 = param_1->BreakingHorsePower;
-  uVar1 = *(undefined8 *)param_1->GearRatios;
-  uVar2 = *(undefined8 *)(param_1->GearRatios + 2);
-  (this->mVehiclePhysicsControlData).EndianStatus = param_1->EndianStatus;
+  uVar3 = pData->SizeOf;
+  fVar4 = pData->Weight;
+  fVar5 = pData->EngineTorque;
+  fVar6 = pData->BreakingHorsePower;
+  uVar1 = *(undefined8 *)pData->GearRatios;
+  uVar2 = *(undefined8 *)(pData->GearRatios + 2);
+  (this->mVehiclePhysicsControlData).EndianStatus = pData->EndianStatus;
   (this->mVehiclePhysicsControlData).SizeOf = uVar3;
   (this->mVehiclePhysicsControlData).Weight = fVar4;
   (this->mVehiclePhysicsControlData).EngineTorque = fVar5;
   (this->mVehiclePhysicsControlData).BreakingHorsePower = fVar6;
   *(undefined8 *)(this->mVehiclePhysicsControlData).GearRatios = uVar1;
   *(undefined8 *)((this->mVehiclePhysicsControlData).GearRatios + 2) = uVar2;
-  (this->mVehiclePhysicsControlData).GearRatios[4] = param_1->GearRatios[4];
+  (this->mVehiclePhysicsControlData).GearRatios[4] = pData->GearRatios[4];
   return;
 }
 
@@ -350,13 +351,13 @@ CrankcaseAudio::PhysicsSimulator::SetControlData
 
 PhysicsOutputParameters * __thiscall
 CrankcaseAudio::PhysicsOutputParameters::operator=
-          (PhysicsOutputParameters *this,PhysicsOutputParameters *param_1)
+          (PhysicsOutputParameters *this,PhysicsOutputParameters *__that)
 
 {
-  this->Rpm = param_1->Rpm;
-  this->Throttle = param_1->Throttle;
-  this->Gear = param_1->Gear;
-  this->Velocity = param_1->Velocity;
+  this->Rpm = __that->Rpm;
+  this->Throttle = __that->Throttle;
+  this->Gear = __that->Gear;
+  this->Velocity = __that->Velocity;
   return this;
 }
 
@@ -365,17 +366,17 @@ CrankcaseAudio::PhysicsOutputParameters::operator=
 
 PhysicsOutputParameters * __thiscall
 CrankcaseAudio::PhysicsOutputParameters::operator=
-          (PhysicsOutputParameters *this,PhysicsOutputParameters *param_1)
+          (PhysicsOutputParameters *this,PhysicsOutputParameters *__that)
 
 {
   float fVar1;
   int iVar2;
   float fVar3;
   
-  fVar1 = param_1->Throttle;
-  iVar2 = param_1->Gear;
-  fVar3 = param_1->Velocity;
-  this->Rpm = param_1->Rpm;
+  fVar1 = __that->Throttle;
+  iVar2 = __that->Gear;
+  fVar3 = __that->Velocity;
+  this->Rpm = __that->Rpm;
   this->Throttle = fVar1;
   this->Gear = iVar2;
   this->Velocity = fVar3;
@@ -386,7 +387,7 @@ CrankcaseAudio::PhysicsOutputParameters::operator=
 // 1434D4DE0  operator=  (line unknown)
 
 PhysicsSimulator * __thiscall
-CrankcaseAudio::PhysicsSimulator::operator=(PhysicsSimulator *this,PhysicsSimulator *param_1)
+CrankcaseAudio::PhysicsSimulator::operator=(PhysicsSimulator *this,PhysicsSimulator *__that)
 
 {
   undefined8 uVar1;
@@ -397,15 +398,15 @@ CrankcaseAudio::PhysicsSimulator::operator=(PhysicsSimulator *this,PhysicsSimula
   float fVar6;
   int iVar7;
   
-  this->mUpdateParams = param_1->mUpdateParams;
-  uVar3 = (param_1->mVehiclePhysicsControlData).SizeOf;
-  fVar4 = (param_1->mVehiclePhysicsControlData).Weight;
-  fVar5 = (param_1->mVehiclePhysicsControlData).EngineTorque;
-  fVar6 = (param_1->mVehiclePhysicsControlData).BreakingHorsePower;
-  uVar1 = *(undefined8 *)(param_1->mVehiclePhysicsControlData).GearRatios;
-  uVar2 = *(undefined8 *)((param_1->mVehiclePhysicsControlData).GearRatios + 2);
+  this->mUpdateParams = __that->mUpdateParams;
+  uVar3 = (__that->mVehiclePhysicsControlData).SizeOf;
+  fVar4 = (__that->mVehiclePhysicsControlData).Weight;
+  fVar5 = (__that->mVehiclePhysicsControlData).EngineTorque;
+  fVar6 = (__that->mVehiclePhysicsControlData).BreakingHorsePower;
+  uVar1 = *(undefined8 *)(__that->mVehiclePhysicsControlData).GearRatios;
+  uVar2 = *(undefined8 *)((__that->mVehiclePhysicsControlData).GearRatios + 2);
   (this->mVehiclePhysicsControlData).EndianStatus =
-       (param_1->mVehiclePhysicsControlData).EndianStatus;
+       (__that->mVehiclePhysicsControlData).EndianStatus;
   (this->mVehiclePhysicsControlData).SizeOf = uVar3;
   (this->mVehiclePhysicsControlData).Weight = fVar4;
   (this->mVehiclePhysicsControlData).EngineTorque = fVar5;
@@ -413,12 +414,12 @@ CrankcaseAudio::PhysicsSimulator::operator=(PhysicsSimulator *this,PhysicsSimula
   *(undefined8 *)(this->mVehiclePhysicsControlData).GearRatios = uVar1;
   *(undefined8 *)((this->mVehiclePhysicsControlData).GearRatios + 2) = uVar2;
   (this->mVehiclePhysicsControlData).GearRatios[4] =
-       (param_1->mVehiclePhysicsControlData).GearRatios[4];
-  this->mElapsedTime = param_1->mElapsedTime;
-  fVar4 = (param_1->mPhysicsParams).Throttle;
-  iVar7 = (param_1->mPhysicsParams).Gear;
-  fVar5 = (param_1->mPhysicsParams).Velocity;
-  (this->mPhysicsParams).Rpm = (param_1->mPhysicsParams).Rpm;
+       (__that->mVehiclePhysicsControlData).GearRatios[4];
+  this->mElapsedTime = __that->mElapsedTime;
+  fVar4 = (__that->mPhysicsParams).Throttle;
+  iVar7 = (__that->mPhysicsParams).Gear;
+  fVar5 = (__that->mPhysicsParams).Velocity;
+  (this->mPhysicsParams).Rpm = (__that->mPhysicsParams).Rpm;
   (this->mPhysicsParams).Throttle = fVar4;
   (this->mPhysicsParams).Gear = iVar7;
   (this->mPhysicsParams).Velocity = fVar5;
@@ -429,7 +430,7 @@ CrankcaseAudio::PhysicsSimulator::operator=(PhysicsSimulator *this,PhysicsSimula
 // 1434D4E20  operator=  (line unknown)
 
 PhysicsSimulator * __thiscall
-CrankcaseAudio::PhysicsSimulator::operator=(PhysicsSimulator *this,PhysicsSimulator *param_1)
+CrankcaseAudio::PhysicsSimulator::operator=(PhysicsSimulator *this,PhysicsSimulator *__that)
 
 {
   undefined8 uVar1;
@@ -440,26 +441,26 @@ CrankcaseAudio::PhysicsSimulator::operator=(PhysicsSimulator *this,PhysicsSimula
   float fVar6;
   int iVar7;
   
-  uVar2 = (param_1->mVehiclePhysicsControlData).EndianStatus;
-  uVar3 = (param_1->mVehiclePhysicsControlData).SizeOf;
-  fVar4 = (param_1->mVehiclePhysicsControlData).Weight;
-  fVar5 = (param_1->mVehiclePhysicsControlData).EngineTorque;
-  fVar6 = (param_1->mVehiclePhysicsControlData).BreakingHorsePower;
-  uVar1 = *(undefined8 *)(param_1->mVehiclePhysicsControlData).GearRatios;
-  this->mUpdateParams = param_1->mUpdateParams;
+  uVar2 = (__that->mVehiclePhysicsControlData).EndianStatus;
+  uVar3 = (__that->mVehiclePhysicsControlData).SizeOf;
+  fVar4 = (__that->mVehiclePhysicsControlData).Weight;
+  fVar5 = (__that->mVehiclePhysicsControlData).EngineTorque;
+  fVar6 = (__that->mVehiclePhysicsControlData).BreakingHorsePower;
+  uVar1 = *(undefined8 *)(__that->mVehiclePhysicsControlData).GearRatios;
+  this->mUpdateParams = __that->mUpdateParams;
   (this->mVehiclePhysicsControlData).EndianStatus = uVar2;
   (this->mVehiclePhysicsControlData).SizeOf = uVar3;
   (this->mVehiclePhysicsControlData).Weight = fVar4;
   (this->mVehiclePhysicsControlData).EngineTorque = fVar5;
   (this->mVehiclePhysicsControlData).BreakingHorsePower = fVar6;
   *(undefined8 *)(this->mVehiclePhysicsControlData).GearRatios = uVar1;
-  uVar1 = *(undefined8 *)((param_1->mVehiclePhysicsControlData).GearRatios + 4);
-  fVar4 = (param_1->mPhysicsParams).Rpm;
-  fVar5 = (param_1->mPhysicsParams).Throttle;
-  iVar7 = (param_1->mPhysicsParams).Gear;
-  fVar6 = (param_1->mPhysicsParams).Velocity;
+  uVar1 = *(undefined8 *)((__that->mVehiclePhysicsControlData).GearRatios + 4);
+  fVar4 = (__that->mPhysicsParams).Rpm;
+  fVar5 = (__that->mPhysicsParams).Throttle;
+  iVar7 = (__that->mPhysicsParams).Gear;
+  fVar6 = (__that->mPhysicsParams).Velocity;
   *(undefined8 *)((this->mVehiclePhysicsControlData).GearRatios + 2) =
-       *(undefined8 *)((param_1->mVehiclePhysicsControlData).GearRatios + 2);
+       *(undefined8 *)((__that->mVehiclePhysicsControlData).GearRatios + 2);
   *(undefined8 *)((this->mVehiclePhysicsControlData).GearRatios + 4) = uVar1;
   (this->mPhysicsParams).Rpm = fVar4;
   (this->mPhysicsParams).Throttle = fVar5;
@@ -473,11 +474,11 @@ CrankcaseAudio::PhysicsSimulator::operator=(PhysicsSimulator *this,PhysicsSimula
 
 PhysicsUpdateParams * __thiscall
 CrankcaseAudio::PhysicsUpdateParams::operator=
-          (PhysicsUpdateParams *this,PhysicsUpdateParams *param_1)
+          (PhysicsUpdateParams *this,PhysicsUpdateParams *__that)
 
 {
-  this->Throttle = param_1->Throttle;
-  this->Break = param_1->Break;
+  this->Throttle = __that->Throttle;
+  this->Break = __that->Break;
   return this;
 }
 
@@ -486,10 +487,10 @@ CrankcaseAudio::PhysicsUpdateParams::operator=
 
 PhysicsUpdateParams * __thiscall
 CrankcaseAudio::PhysicsUpdateParams::operator=
-          (PhysicsUpdateParams *this,PhysicsUpdateParams *param_1)
+          (PhysicsUpdateParams *this,PhysicsUpdateParams *__that)
 
 {
-  *this = *param_1;
+  *this = *__that;
   return this;
 }
 
@@ -498,19 +499,19 @@ CrankcaseAudio::PhysicsUpdateParams::operator=
 
 VehiclePhysicsControlData * __thiscall
 CrankcaseAudio::VehiclePhysicsControlData::operator=
-          (VehiclePhysicsControlData *this,VehiclePhysicsControlData *param_1)
+          (VehiclePhysicsControlData *this,VehiclePhysicsControlData *__that)
 
 {
-  this->EndianStatus = param_1->EndianStatus;
-  this->SizeOf = param_1->SizeOf;
-  this->Weight = param_1->Weight;
-  this->EngineTorque = param_1->EngineTorque;
-  this->BreakingHorsePower = param_1->BreakingHorsePower;
-  this->GearRatios[0] = param_1->GearRatios[0];
-  this->GearRatios[1] = param_1->GearRatios[1];
-  this->GearRatios[2] = param_1->GearRatios[2];
-  this->GearRatios[3] = param_1->GearRatios[3];
-  this->GearRatios[4] = param_1->GearRatios[4];
+  this->EndianStatus = __that->EndianStatus;
+  this->SizeOf = __that->SizeOf;
+  this->Weight = __that->Weight;
+  this->EngineTorque = __that->EngineTorque;
+  this->BreakingHorsePower = __that->BreakingHorsePower;
+  this->GearRatios[0] = __that->GearRatios[0];
+  this->GearRatios[1] = __that->GearRatios[1];
+  this->GearRatios[2] = __that->GearRatios[2];
+  this->GearRatios[3] = __that->GearRatios[3];
+  this->GearRatios[4] = __that->GearRatios[4];
   return this;
 }
 
@@ -519,7 +520,7 @@ CrankcaseAudio::VehiclePhysicsControlData::operator=
 
 VehiclePhysicsControlData * __thiscall
 CrankcaseAudio::VehiclePhysicsControlData::operator=
-          (VehiclePhysicsControlData *this,VehiclePhysicsControlData *param_1)
+          (VehiclePhysicsControlData *this,VehiclePhysicsControlData *__that)
 
 {
   undefined8 uVar1;
@@ -529,20 +530,20 @@ CrankcaseAudio::VehiclePhysicsControlData::operator=
   float fVar5;
   float fVar6;
   
-  uVar3 = param_1->SizeOf;
-  fVar4 = param_1->Weight;
-  fVar5 = param_1->EngineTorque;
-  fVar6 = param_1->BreakingHorsePower;
-  uVar1 = *(undefined8 *)param_1->GearRatios;
-  uVar2 = *(undefined8 *)(param_1->GearRatios + 2);
-  this->EndianStatus = param_1->EndianStatus;
+  uVar3 = __that->SizeOf;
+  fVar4 = __that->Weight;
+  fVar5 = __that->EngineTorque;
+  fVar6 = __that->BreakingHorsePower;
+  uVar1 = *(undefined8 *)__that->GearRatios;
+  uVar2 = *(undefined8 *)(__that->GearRatios + 2);
+  this->EndianStatus = __that->EndianStatus;
   this->SizeOf = uVar3;
   this->Weight = fVar4;
   this->EngineTorque = fVar5;
   this->BreakingHorsePower = fVar6;
   *(undefined8 *)this->GearRatios = uVar1;
   *(undefined8 *)(this->GearRatios + 2) = uVar2;
-  this->GearRatios[4] = param_1->GearRatios[4];
+  this->GearRatios[4] = __that->GearRatios[4];
   return this;
 }
 

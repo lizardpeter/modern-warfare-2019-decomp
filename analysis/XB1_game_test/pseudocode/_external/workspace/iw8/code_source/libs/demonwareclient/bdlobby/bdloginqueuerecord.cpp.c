@@ -17,13 +17,14 @@ bdLoginQueueRecord * __thiscall bdLoginQueueRecord::bdLoginQueueRecord(bdLoginQu
 
 bdLoginQueueRecord * __thiscall
 bdLoginQueueRecord::bdLoginQueueRecord
-          (bdLoginQueueRecord *this,uint param_1,uint param_2,uint param_3)
+          (bdLoginQueueRecord *this,uint memberPosition,uint estimatedWaitTimeSec,
+          uint nextPollAfterSec)
 
 {
-  this->m_position = param_1;
+  this->m_position = memberPosition;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_estimatedWaitTimeSec = param_2;
-  this->m_nextPollAfterSec = param_3;
+  this->m_estimatedWaitTimeSec = estimatedWaitTimeSec;
+  this->m_nextPollAfterSec = nextPollAfterSec;
   return this;
 }
 
@@ -41,7 +42,7 @@ void __thiscall bdLoginQueueRecord::~bdLoginQueueRecord(bdLoginQueueRecord *this
 // 1436E7590  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdloginqueuerecord.cpp:34)
 
 bool __thiscall
-bdLoginQueueRecord::deserialize(bdLoginQueueRecord *this,bdJSONDeserializer *param_1)
+bdLoginQueueRecord::deserialize(bdLoginQueueRecord *this,bdJSONDeserializer *responseJSON)
 
 {
   bool bVar1;
@@ -57,30 +58,31 @@ bdLoginQueueRecord::deserialize(bdLoginQueueRecord *this,bdJSONDeserializer *par
   local_38 = 0;
   local_30 = 0;
   local_28[0] = 0;
-  bVar1 = bdJSONDeserializer::getUInt64(param_1,"member_position",&local_res18);
+  bVar1 = bdJSONDeserializer::getUInt64(responseJSON,"member_position",&local_res18);
   if (((bVar1) &&
-      (bVar1 = bdJSONDeserializer::getUInt64(param_1,"estimated_wait_time",&local_res20), bVar1)) &&
-     (bVar1 = bdJSONDeserializer::getUInt64(param_1,"next_poll_after",&local_30), bVar1)) {
+      (bVar1 = bdJSONDeserializer::getUInt64(responseJSON,"estimated_wait_time",&local_res20), bVar1
+      )) && (bVar1 = bdJSONDeserializer::getUInt64(responseJSON,"next_poll_after",&local_30), bVar1)
+     ) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  bVar2 = bdJSONDeserializer::hasKey(param_1,"estimated_wait_time_ms");
+  bVar2 = bdJSONDeserializer::hasKey(responseJSON,"estimated_wait_time_ms");
   if (bVar2) {
     if ((bVar1 == false) ||
-       (bVar1 = bdJSONDeserializer::getUInt64(param_1,"estimated_wait_time_ms",&local_38), !bVar1))
-    {
+       (bVar1 = bdJSONDeserializer::getUInt64(responseJSON,"estimated_wait_time_ms",&local_38),
+       !bVar1)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
   }
-  bVar2 = bdJSONDeserializer::hasKey(param_1,"next_poll_after_ms");
+  bVar2 = bdJSONDeserializer::hasKey(responseJSON,"next_poll_after_ms");
   if (bVar2) {
     if ((bVar1 != false) &&
-       (bVar1 = bdJSONDeserializer::getUInt64(param_1,"next_poll_after_ms",local_28), bVar1)) {
+       (bVar1 = bdJSONDeserializer::getUInt64(responseJSON,"next_poll_after_ms",local_28), bVar1)) {
       bVar1 = true;
 LAB_1436e76ca:
       this->m_position = (uint)local_res18;

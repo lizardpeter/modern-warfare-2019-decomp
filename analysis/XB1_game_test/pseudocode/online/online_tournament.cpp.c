@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140E4F9B0  NOWARN_UNUSED_VARIABLE<LobbyHostTaskData_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<LobbyHostTaskData_*>(LobbyHostTaskData **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<LobbyHostTaskData_*>(LobbyHostTaskData **__formal)
 
 {
   return;
@@ -27,27 +27,27 @@ void __cdecl NOWARN_UNUSED_VARIABLE<LobbyHostTaskData_*>(LobbyHostTaskData **par
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_IsLocalClientConnectedToGameServer(LocalClientNum_t param_1)
+bool __cdecl CL_IsLocalClientConnectedToGameServer(LocalClientNum_t localClientNum)
 
 {
   connstate_t cVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    cVar1 = clientUIActives[(int)param_1].connectionState;
+    cVar1 = clientUIActives[(int)localClientNum].connectionState;
   }
   else {
     cVar1 = CA_DISCONNECTED;
@@ -191,8 +191,8 @@ void __cdecl _dynamic_initializer_for__s_currentMatchStatus__(void)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,signed_char,char_const_*,unsigned_char>
-          (ulong64 param_1,char *param_2,char *param_3,uchar param_4,char *param_5,schar param_6,
-          char *param_7,uchar param_8)
+          (ulong64 userId,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,schar <args_3>,
+          char *<args_4>,uchar <args_5>)
 
 {
   bool bVar1;
@@ -205,13 +205,13 @@ DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,signed_char,char_c
   uStack_38 = 0x140e4f4e3;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt8(&local_11a8,param_3,param_4), bVar1)) &&
-       ((bVar1 = DLog_Int8(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_UInt8(&local_11a8,param_7,param_8), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt8(&local_11a8,<args_0>,<args_1>), bVar1)) &&
+       ((bVar1 = DLog_Int8(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_UInt8(&local_11a8,<args_4>,<args_5>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -228,7 +228,7 @@ DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,signed_char,char_c
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_*,char_const_*,int>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,int param_6)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,int <args_3>)
 
 {
   bool bVar1;
@@ -241,12 +241,12 @@ DLog_RecordEvent<4096,char_const_*,char_*,char_const_*,int>
   uStack_30 = 0x140e4f631;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,param_1,local_1038,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_1198,param_2);
+    bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,param_3,param_4,false), bVar1)) &&
-       ((bVar1 = DLog_Int32(&local_1198,param_5,param_6), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
+       ((bVar1 = DLog_Int32(&local_1198,<args_2>,<args_3>), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -277,8 +277,8 @@ void __cdecl _dynamic_initializer_for__s_randSeed__(void)
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned_char,char_const_*,signed_char,char_const_*,unsigned_char>
-          (ulong64 param_1,char *param_2,char *param_3,uchar param_4,char *param_5,schar param_6,
-          char *param_7,uchar param_8)
+          (ulong64 userId,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,schar <args_3>,
+          char *<args_4>,uchar <args_5>)
 
 {
   bool bVar1;
@@ -291,13 +291,13 @@ DLog_RecordEvent<char_const_*,unsigned_char,char_const_*,signed_char,char_const_
   uStack_38 = 0x140e4f753;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt8(&local_11a8,param_3,param_4), bVar1)) &&
-       ((bVar1 = DLog_Int8(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_UInt8(&local_11a8,param_7,param_8), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt8(&local_11a8,<args_0>,<args_1>), bVar1)) &&
+       ((bVar1 = DLog_Int8(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_UInt8(&local_11a8,<args_4>,<args_5>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -314,7 +314,7 @@ DLog_RecordEvent<char_const_*,unsigned_char,char_const_*,signed_char,char_const_
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_*,char_const_*,int>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,int param_6)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,int <args_3>)
 
 {
   bool bVar1;
@@ -327,12 +327,12 @@ DLog_RecordEvent<char_const_*,char_*,char_const_*,int>
   uStack_30 = 0x140e4f8a1;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,param_1,local_1038,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_1198,param_2);
+    bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,param_3,param_4,false), bVar1)) &&
-       ((bVar1 = DLog_Int32(&local_1198,param_5,param_6), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
+       ((bVar1 = DLog_Int32(&local_1198,<args_2>,<args_3>), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -344,16 +344,17 @@ DLog_RecordEvent<char_const_*,char_*,char_const_*,int>
 // 140E5E6F0  ParseListAndStoreNames  (online/online_tournament.cpp:375)
 
 void __thiscall
-PossibleTournamentMapNames::ParseListAndStoreNames(PossibleTournamentMapNames *this,char *param_1)
+PossibleTournamentMapNames::ParseListAndStoreNames
+          (PossibleTournamentMapNames *this,char *delimitedList)
 
 {
   char (*pacVar1) [32];
   int iVar2;
-  char *pcVar3;
-  longlong lVar4;
+  char *src;
+  longlong lVar3;
   
   this->m_numPossibleMaps = 0;
-  lVar4 = 8;
+  lVar3 = 8;
   do {
     iVar2 = this->m_numPossibleMaps;
     pacVar1 = this->m_possibleMapnamesList + iVar2;
@@ -392,20 +393,20 @@ PossibleTournamentMapNames::ParseListAndStoreNames(PossibleTournamentMapNames *t
     *(char *)((longlong)pacVar1 + 0x1d) = '\0';
     *(char *)((longlong)pacVar1 + 0x1e) = '\0';
     *(char *)((longlong)pacVar1 + 0x1f) = '\0';
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
-  pcVar3 = strtok(param_1,",");
-  if (pcVar3 != (char *)0x0) {
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  src = strtok(delimitedList,",");
+  if (src != (char *)0x0) {
     do {
-      Core_strncpy(this->m_possibleMapnamesList[this->m_numPossibleMaps],0x20,pcVar3,0x20);
+      Core_strncpy(this->m_possibleMapnamesList[this->m_numPossibleMaps],0x20,src,0x20);
       this->m_numPossibleMaps = this->m_numPossibleMaps + 1;
       if (7 < this->m_numPossibleMaps) {
         Com_PrintWarning(0x19,"Tournament: map pool exceeded our MAX_TOURNAMENT_MAPS_FOR_ROUND (%d)"
                         );
         return;
       }
-      pcVar3 = strtok((char *)0x0,",");
-    } while (pcVar3 != (char *)0x0);
+      src = strtok((char *)0x0,",");
+    } while (src != (char *)0x0);
     return;
   }
   return;
@@ -414,15 +415,15 @@ PossibleTournamentMapNames::ParseListAndStoreNames(PossibleTournamentMapNames *t
 
 // 140E4F9C0  truncate_cast<signed_char,int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-schar __cdecl truncate_cast<signed_char,int>(int param_1)
+schar __cdecl truncate_cast<signed_char,int>(int val)
 
 {
-  if (0xff < param_1 + 0x80U) {
+  if (0xff < val + 0x80U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (schar)param_1;
+  return (schar)val;
 }
 
 
@@ -433,7 +434,8 @@ schar __cdecl truncate_cast<signed_char,int>(int param_1)
 
 int __thiscall
 PossibleTournamentMapNames::GetListOfMapsAvailableToChooseFrom
-          (PossibleTournamentMapNames *this,int param_1,int *param_2,int param_3)
+          (PossibleTournamentMapNames *this,int roundIndexToStartOmittingMapsFrom,
+          int *mapIndicesAvailableForCurrentSelection,int sizeOfMapIndicesArray)
 
 {
   char cVar1;
@@ -455,18 +457,19 @@ PossibleTournamentMapNames::GetListOfMapsAvailableToChooseFrom
   uVar6 = 0;
   local_50[2] = 0;
   local_50[3] = 0;
-  if (param_1 < this->m_roundIndex) {
+  if (roundIndexToStartOmittingMapsFrom < this->m_roundIndex) {
     piVar8 = local_50;
     do {
       iVar5 = 0;
       if (0 < this->m_numPossibleMaps) {
         do {
-          pcVar3 = s_mapsChosenForCurrentTournament[param_1];
+          pcVar3 = s_mapsChosenForCurrentTournament[roundIndexToStartOmittingMapsFrom];
           do {
             cVar1 = *pcVar3;
             cVar2 = pcVar3[(longlong)this +
                            (((longlong)iVar5 * 0x20 + 4) -
-                           (longlong)(s_mapsChosenForCurrentTournament + param_1))];
+                           (longlong)
+                           (s_mapsChosenForCurrentTournament + roundIndexToStartOmittingMapsFrom))];
             if (cVar1 != cVar2) break;
             pcVar3 = pcVar3 + 1;
           } while (cVar2 != '\0');
@@ -488,8 +491,8 @@ PossibleTournamentMapNames::GetListOfMapsAvailableToChooseFrom
           iVar5 = iVar5 + 1;
         } while (iVar5 < this->m_numPossibleMaps);
       }
-      param_1 = param_1 + 1;
-    } while (param_1 < this->m_roundIndex);
+      roundIndexToStartOmittingMapsFrom = roundIndexToStartOmittingMapsFrom + 1;
+    } while (roundIndexToStartOmittingMapsFrom < this->m_roundIndex);
   }
   iVar5 = 0;
   if (0 < this->m_numPossibleMaps) {
@@ -501,7 +504,7 @@ PossibleTournamentMapNames::GetListOfMapsAvailableToChooseFrom
           lVar4 = lVar4 + 1;
         } while (lVar4 < (int)uVar7);
       }
-      if ((uint)param_3 <= uVar6) {
+      if ((uint)sizeOfMapIndicesArray <= uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                            0x1ba,ASSERT_TYPE_ASSERT,
@@ -511,8 +514,8 @@ PossibleTournamentMapNames::GetListOfMapsAvailableToChooseFrom
                           );
       }
       uVar6 = uVar6 + 1;
-      *param_2 = iVar5;
-      param_2 = param_2 + 1;
+      *mapIndicesAvailableForCurrentSelection = iVar5;
+      mapIndicesAvailableForCurrentSelection = mapIndicesAvailableForCurrentSelection + 1;
 LAB_140e5058d:
       iVar5 = iVar5 + 1;
     } while (iVar5 < this->m_numPossibleMaps);
@@ -528,7 +531,7 @@ LAB_140e5058d:
 
 int __thiscall
 PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
-          (PossibleTournamentMapNames *this,ulong64 param_1)
+          (PossibleTournamentMapNames *this,ulong64 tournamentID)
 
 {
   int iVar1;
@@ -579,7 +582,7 @@ LAB_140e507a5:
       }
     }
     bVar2 = (byte)(this->m_roundIndex << 4);
-    iVar1 = local_38[((0xffffL << (bVar2 & 0x3f) & param_1) >> (bVar2 & 0x3f)) %
+    iVar1 = local_38[((0xffffL << (bVar2 & 0x3f) & tournamentID) >> (bVar2 & 0x3f)) %
                      (ulonglong)(longlong)iVar1];
     if (this->m_possibleMapnamesList[iVar1][0] == '\0') {
                     /* WARNING: Subroutine does not return */
@@ -603,69 +606,69 @@ LAB_140e507a5:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_OnStateEnter(TournamentState param_1)
+void __cdecl OnlineTournament_OnStateEnter(TournamentState newState)
 
 {
-  ulong64 uVar1;
-  int iVar2;
-  PartyData *pPVar3;
-  char *pcVar4;
-  char *pcVar5;
+  ulong64 tournamentID;
+  int iVar1;
+  PartyData *party;
+  char *src;
+  char *pcVar2;
   
-  pPVar3 = Party_GetActiveParty();
-  iVar2 = Party_AreWeHost(pPVar3);
-  if (iVar2 != 0) {
-    PartyHost_GamestateChanged(pPVar3);
+  party = Party_GetActiveParty();
+  iVar1 = Party_AreWeHost(party);
+  if (iVar1 != 0) {
+    PartyHost_GamestateChanged(party);
   }
-  uVar1 = s_currentBracket.tournamentID;
-  if (param_1 == BRACKET) {
+  tournamentID = s_currentBracket.tournamentID;
+  if (newState == BRACKET) {
     if (s_currentBracket.tournamentID == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x222
                          ,ASSERT_TYPE_ASSERT,"(s_currentBracket.tournamentID)","%s");
     }
-    iVar2 = PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
+    iVar1 = PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
                       (s_possibleTournamentMapnames,s_currentBracket.tournamentID);
-    pcVar4 = "";
-    if ((iVar2 < 0) || (s_possibleTournamentMapnames[0].m_numPossibleMaps <= iVar2)) {
-      pcVar5 = "";
+    src = "";
+    if ((iVar1 < 0) || (s_possibleTournamentMapnames[0].m_numPossibleMaps <= iVar1)) {
+      pcVar2 = "";
     }
     else {
-      pcVar5 = s_possibleTournamentMapnames[0].m_possibleMapnamesList[iVar2];
+      pcVar2 = s_possibleTournamentMapnames[0].m_possibleMapnamesList[iVar1];
     }
-    Core_strcpy(s_mapsChosenForCurrentTournament[0],0x20,pcVar5);
-    iVar2 = PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
-                      (s_possibleTournamentMapnames + 1,uVar1);
-    if ((iVar2 < 0) || (s_possibleTournamentMapnames[1].m_numPossibleMaps <= iVar2)) {
-      pcVar5 = "";
-    }
-    else {
-      pcVar5 = s_possibleTournamentMapnames[1].m_possibleMapnamesList[iVar2];
-    }
-    Core_strcpy(s_mapsChosenForCurrentTournament[1],0x20,pcVar5);
-    iVar2 = PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
-                      (s_possibleTournamentMapnames + 2,uVar1);
-    if ((iVar2 < 0) || (s_possibleTournamentMapnames[2].m_numPossibleMaps <= iVar2)) {
-      pcVar5 = "";
+    Core_strcpy(s_mapsChosenForCurrentTournament[0],0x20,pcVar2);
+    iVar1 = PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
+                      (s_possibleTournamentMapnames + 1,tournamentID);
+    if ((iVar1 < 0) || (s_possibleTournamentMapnames[1].m_numPossibleMaps <= iVar1)) {
+      pcVar2 = "";
     }
     else {
-      pcVar5 = s_possibleTournamentMapnames[2].m_possibleMapnamesList[iVar2];
+      pcVar2 = s_possibleTournamentMapnames[1].m_possibleMapnamesList[iVar1];
     }
-    Core_strcpy(s_mapsChosenForCurrentTournament[2],0x20,pcVar5);
-    iVar2 = PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
-                      (s_possibleTournamentMapnames + 3,uVar1);
-    if ((-1 < iVar2) && (iVar2 < s_possibleTournamentMapnames[3].m_numPossibleMaps)) {
-      pcVar4 = s_possibleTournamentMapnames[3].m_possibleMapnamesList[iVar2];
+    Core_strcpy(s_mapsChosenForCurrentTournament[1],0x20,pcVar2);
+    iVar1 = PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
+                      (s_possibleTournamentMapnames + 2,tournamentID);
+    if ((iVar1 < 0) || (s_possibleTournamentMapnames[2].m_numPossibleMaps <= iVar1)) {
+      pcVar2 = "";
     }
-    Core_strcpy(s_mapsChosenForCurrentTournament[3],0x20,pcVar4);
+    else {
+      pcVar2 = s_possibleTournamentMapnames[2].m_possibleMapnamesList[iVar1];
+    }
+    Core_strcpy(s_mapsChosenForCurrentTournament[2],0x20,pcVar2);
+    iVar1 = PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
+                      (s_possibleTournamentMapnames + 3,tournamentID);
+    if ((-1 < iVar1) && (iVar1 < s_possibleTournamentMapnames[3].m_numPossibleMaps)) {
+      src = s_possibleTournamentMapnames[3].m_possibleMapnamesList[iVar1];
+    }
+    Core_strcpy(s_mapsChosenForCurrentTournament[3],0x20,src);
     Com_Printf(0x19,
                "Tournament: OnlineTournament_PrepareAndStoreMapsForTournament chosen maps for tournament id %llu are\n"
               );
-    iVar2 = 0;
+    iVar1 = 0;
     do {
       Com_Printf(0x19,"Tournament: Map for Round %d: %s\n");
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 4);
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < 4);
     s_bracketStateNotReadyTime = Sys_Milliseconds();
   }
   return;
@@ -676,17 +679,17 @@ void __cdecl OnlineTournament_OnStateEnter(TournamentState param_1)
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,signed_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,schar param_5,
-          char *param_6,uchar param_7)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          uchar <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt8(param_1,param_6,param_7);
+      bVar1 = DLog_UInt8(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -700,14 +703,14 @@ DLog_Columns<unsigned_char,char_const_*,signed_char,char_const_*,unsigned_char>
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,int param_5)
+          (DLogContext *context,char *name,char *value,char *<args_0>,int <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -720,24 +723,24 @@ DLog_Columns<char_*,char_const_*,int>
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned_char,char_const_*,signed_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,char *param_3,uchar param_4,char *param_5,
-          schar param_6,char *param_7,uchar param_8)
+          (DLogContext *context,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,uchar <args_5>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_UInt8(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_Int8(param_1,param_5,param_6), bVar1)) &&
-       (bVar1 = DLog_UInt8(param_1,param_7,param_8), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_UInt8(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_Int8(context,<args_2>,<args_3>), bVar1)) &&
+       (bVar1 = DLog_UInt8(context,<args_4>,<args_5>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -747,22 +750,23 @@ DLog_Event<char_const_*,unsigned_char,char_const_*,signed_char,char_const_*,unsi
 
 bool __cdecl
 DLog_Event<char_const_*,char_*,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,int param_6)
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,int <args_3>
+          )
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-       (bVar1 = DLog_Int32(param_1,param_5,param_6), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if (((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+       (bVar1 = DLog_Int32(context,<args_2>,<args_3>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -772,13 +776,13 @@ DLog_Event<char_const_*,char_*,char_const_*,int>
 // global s_enteredStateTime register:00000000 HighGlobal int (4)
 // global s_tournamentState unique:10000043 HighGlobal TournamentState (1)
 
-void __cdecl OnlineTournament_SetTournamentState(TournamentState param_1)
+void __cdecl OnlineTournament_SetTournamentState(TournamentState newState)
 
 {
   s_enteredStateTime = Sys_Milliseconds();
   Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
-  s_tournamentState = param_1;
-  OnlineTournament_OnStateEnter(param_1);
+  s_tournamentState = newState;
+  OnlineTournament_OnStateEnter(newState);
   return;
 }
 
@@ -788,7 +792,7 @@ void __cdecl OnlineTournament_SetTournamentState(TournamentState param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl OnlineTournament_GetMatchStorageIndex(ushort param_1,ushort param_2)
+int __cdecl OnlineTournament_GetMatchStorageIndex(ushort roundIndex,ushort matchIndex)
 
 {
   uint uVar1;
@@ -800,7 +804,7 @@ int __cdecl OnlineTournament_GetMatchStorageIndex(ushort param_1,ushort param_2)
                        "(s_currentBracket.participantCount / s_currentBracket.teamSize == s_currentBracket.teamCount)"
                        ,"%s");
   }
-  if ((uint)s_currentBracket.totalRounds <= (uint)param_1) {
+  if ((uint)s_currentBracket.totalRounds <= (uint)roundIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x25b,
                        ASSERT_TYPE_ASSERT,
@@ -808,14 +812,14 @@ int __cdecl OnlineTournament_GetMatchStorageIndex(ushort param_1,ushort param_2)
                        "roundIndex doesn\'t index s_currentBracket.totalRounds\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = 1 << (((char)s_currentBracket.totalRounds - (char)param_1) - 1U & 0x1f);
-  if (uVar1 <= param_2) {
+  uVar1 = 1 << (((char)s_currentBracket.totalRounds - (char)roundIndex) - 1U & 0x1f);
+  if (uVar1 <= matchIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x25f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( matchIndex ) < (unsigned)( roundSize )",
                        "matchIndex doesn\'t index roundSize\n\t%i not in [0, %i)");
   }
-  uVar1 = (param_2 - 1) + uVar1;
+  uVar1 = (matchIndex - 1) + uVar1;
   if (0xe < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x263,
@@ -834,7 +838,7 @@ int __cdecl OnlineTournament_GetMatchStorageIndex(ushort param_1,ushort param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl OnlineTournament_FenceDCQoSUpdated(int param_1,bool param_2)
+void __cdecl OnlineTournament_FenceDCQoSUpdated(int controllerIndex,bool value)
 
 {
   bool bVar1;
@@ -842,7 +846,7 @@ void __cdecl OnlineTournament_FenceDCQoSUpdated(int param_1,bool param_2)
   char local_58 [64];
   ulonglong local_18;
   
-  if (param_2) {
+  if (value) {
     local_18 = __security_cookie ^ (ulonglong)auStack_78;
     bVar1 = Online_DcQos_GetBestDatacenterName(local_58,0x40);
     if (bVar1) {
@@ -950,47 +954,47 @@ void __cdecl OnlineTournament_ParseAndStorePossibleMapnames(void)
 // 140E58570  OnlineTournament_PrepareAndStoreMapsForTournament  (online/online_tournament.cpp:781)
 // global s_possibleTournamentMapnames 14b6a83f0 HighGlobal int (4)
 
-void __cdecl OnlineTournament_PrepareAndStoreMapsForTournament(ulong64 param_1)
+void __cdecl OnlineTournament_PrepareAndStoreMapsForTournament(ulong64 tournamentID)
 
 {
   int iVar1;
+  char *src;
   char *pcVar2;
-  char *pcVar3;
   
   iVar1 = PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
-                    (s_possibleTournamentMapnames,param_1);
-  pcVar2 = "";
+                    (s_possibleTournamentMapnames,tournamentID);
+  src = "";
   if ((iVar1 < 0) || (s_possibleTournamentMapnames[0].m_numPossibleMaps <= iVar1)) {
-    pcVar3 = "";
+    pcVar2 = "";
   }
   else {
-    pcVar3 = s_possibleTournamentMapnames[0].m_possibleMapnamesList[iVar1];
+    pcVar2 = s_possibleTournamentMapnames[0].m_possibleMapnamesList[iVar1];
   }
-  Core_strcpy(s_mapsChosenForCurrentTournament[0],0x20,pcVar3);
+  Core_strcpy(s_mapsChosenForCurrentTournament[0],0x20,pcVar2);
   iVar1 = PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
-                    (s_possibleTournamentMapnames + 1,param_1);
+                    (s_possibleTournamentMapnames + 1,tournamentID);
   if ((iVar1 < 0) || (s_possibleTournamentMapnames[1].m_numPossibleMaps <= iVar1)) {
-    pcVar3 = "";
+    pcVar2 = "";
   }
   else {
-    pcVar3 = s_possibleTournamentMapnames[1].m_possibleMapnamesList[iVar1];
+    pcVar2 = s_possibleTournamentMapnames[1].m_possibleMapnamesList[iVar1];
   }
-  Core_strcpy(s_mapsChosenForCurrentTournament[1],0x20,pcVar3);
+  Core_strcpy(s_mapsChosenForCurrentTournament[1],0x20,pcVar2);
   iVar1 = PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
-                    (s_possibleTournamentMapnames + 2,param_1);
+                    (s_possibleTournamentMapnames + 2,tournamentID);
   if ((iVar1 < 0) || (s_possibleTournamentMapnames[2].m_numPossibleMaps <= iVar1)) {
-    pcVar3 = "";
+    pcVar2 = "";
   }
   else {
-    pcVar3 = s_possibleTournamentMapnames[2].m_possibleMapnamesList[iVar1];
+    pcVar2 = s_possibleTournamentMapnames[2].m_possibleMapnamesList[iVar1];
   }
-  Core_strcpy(s_mapsChosenForCurrentTournament[2],0x20,pcVar3);
+  Core_strcpy(s_mapsChosenForCurrentTournament[2],0x20,pcVar2);
   iVar1 = PossibleTournamentMapNames::GetRandomMapIndexForTournamentID
-                    (s_possibleTournamentMapnames + 3,param_1);
+                    (s_possibleTournamentMapnames + 3,tournamentID);
   if ((-1 < iVar1) && (iVar1 < s_possibleTournamentMapnames[3].m_numPossibleMaps)) {
-    pcVar2 = s_possibleTournamentMapnames[3].m_possibleMapnamesList[iVar1];
+    src = s_possibleTournamentMapnames[3].m_possibleMapnamesList[iVar1];
   }
-  Core_strcpy(s_mapsChosenForCurrentTournament[3],0x20,pcVar2);
+  Core_strcpy(s_mapsChosenForCurrentTournament[3],0x20,src);
   Com_Printf(0x19,
              "Tournament: OnlineTournament_PrepareAndStoreMapsForTournament chosen maps for tournament id %llu are\n"
             );
@@ -1070,7 +1074,7 @@ void __cdecl OnlineTournament_PublisherVariablesFetched(void)
 // 140E581F0  OnlineTournament_OnUserSignedIntoDemonware  (online/online_tournament.cpp:814)
 // global DVARBOOL_online_tournament_cleanup_leave_calls_enabled 150a51580 HighGlobal dvar_t * (8)
 
-void __cdecl OnlineTournament_OnUserSignedIntoDemonware(int param_1)
+void __cdecl OnlineTournament_OnUserSignedIntoDemonware(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -1083,7 +1087,7 @@ void __cdecl OnlineTournament_OnUserSignedIntoDemonware(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_tournament_cleanup_leave_calls_enabled);
   if ((pdVar1->current).enabled != false) {
-    OnlineTournament_DoLeaveAllTournaments(param_1);
+    OnlineTournament_DoLeaveAllTournaments(controllerIndex);
   }
   return;
 }
@@ -1094,7 +1098,7 @@ void __cdecl OnlineTournament_OnUserSignedIntoDemonware(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl OnlineTournament_OnUserBecameActiveClient(int param_1)
+void __cdecl OnlineTournament_OnUserBecameActiveClient(int controllerIndex)
 
 {
   undefined1 auStack_4b8 [32];
@@ -1108,7 +1112,7 @@ void __cdecl OnlineTournament_OnUserBecameActiveClient(int param_1)
   bdFileData::bdFileData((bdFileData *)(auStack_488 + 0x20));
   XUID::XUID((XUID *)(auStack_488 + 0x50));
   auStack_488[0] = MATCHMAKING_REQUEST_TOURNAMENT_STATE;
-  auStack_488._4_4_ = param_1;
+  auStack_488._4_4_ = controllerIndex;
   OnlineTournament_EnqueueTask((LobbyQueuedTask *)auStack_488);
   bdFileData::~bdFileData((bdFileData *)(auStack_488 + 0x40));
   bdReferencable::~bdReferencable((bdReferencable *)(auStack_488 + 0x40));
@@ -1148,43 +1152,43 @@ void __cdecl OnlineTournament_OnUserBecameActiveClient(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_OnComErrorCleanup(errorParm_t param_1)
+void __cdecl OnlineTournament_OnComErrorCleanup(errorParm_t errorCode)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   int iVar3;
-  XUID XVar4;
-  LobbyQueuedTask *pLVar5;
-  PartyData *pPVar6;
-  longlong lVar7;
-  uint uVar8;
-  uint uVar9;
+  XUID xuid;
+  LobbyQueuedTask *pLVar4;
+  PartyData *party;
+  longlong lVar5;
+  uint uVar6;
+  uint uVar7;
   
-  if (param_1 != ERR_DROP) {
+  if (errorCode != ERR_DROP) {
     return;
   }
   if (((s_tournamentState - BRACKET_MATCHMAKING & 0xfd) != 0) &&
      (s_lobbyCommunicationState != AVAILABLE)) {
     s_lobbyTaskData.queuedTask.messageType = NONE;
-    XVar4 = XUID::NullXUID();
-    XUID::operator=(&s_lobbyTaskData.queuedTask.recipient,(XUID *)XVar4.m_id);
-    uVar9 = 0;
+    xuid = XUID::NullXUID();
+    XUID::operator=(&s_lobbyTaskData.queuedTask.recipient,(XUID *)xuid.m_id);
+    uVar7 = 0;
     s_lobbyTaskData.queuedTask.taskType = NONE;
-    pLVar5 = s_lobbyTaskQueue + 1;
-    uVar8 = uVar9;
+    pLVar4 = s_lobbyTaskQueue + 1;
+    uVar6 = uVar7;
     do {
-      uVar8 = uVar8 + 8;
-      pLVar5[-1].taskType = NONE;
-      pLVar5->taskType = NONE;
-      pLVar5[1].taskType = NONE;
-      pLVar5[2].taskType = NONE;
-      pLVar5[3].taskType = NONE;
-      pLVar5[4].taskType = NONE;
-      pLVar5[5].taskType = NONE;
-      pLVar5[6].taskType = NONE;
-      pLVar5 = pLVar5 + 8;
-    } while (uVar8 < 8);
+      uVar6 = uVar6 + 8;
+      pLVar4[-1].taskType = NONE;
+      pLVar4->taskType = NONE;
+      pLVar4[1].taskType = NONE;
+      pLVar4[2].taskType = NONE;
+      pLVar4[3].taskType = NONE;
+      pLVar4[4].taskType = NONE;
+      pLVar4[5].taskType = NONE;
+      pLVar4[6].taskType = NONE;
+      pLVar4 = pLVar4 + 8;
+    } while (uVar6 < 8);
     s_lobbyTaskQueueNextSend = 0;
     s_chatLobbyID = 0;
     s_lobbyController = -1;
@@ -1192,10 +1196,10 @@ void __cdecl OnlineTournament_OnComErrorCleanup(errorParm_t param_1)
     s_enteredStateTime = Sys_Milliseconds();
     Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
     s_tournamentState = INACTIVE;
-    pPVar6 = Party_GetActiveParty();
-    iVar2 = Party_AreWeHost(pPVar6);
+    party = Party_GetActiveParty();
+    iVar2 = Party_AreWeHost(party);
     if (iVar2 != 0) {
-      PartyHost_GamestateChanged(pPVar6);
+      PartyHost_GamestateChanged(party);
     }
     s_currentBracket.tournamentID = 0;
     s_currentBracket.participantCount = 0;
@@ -1227,16 +1231,16 @@ void __cdecl OnlineTournament_OnComErrorCleanup(errorParm_t param_1)
     s_myCurrentMatch = 0;
     s_myMatchReadyTimer = 0;
     memset(&s_currentMatchStatus,0,0x180);
-    lVar7 = 0x14b6b3ae9;
+    lVar5 = 0x14b6b3ae9;
     do {
-      uVar9 = uVar9 + 0x20;
-      *(undefined8 *)(lVar7 + -1) = 0xffffffffffffffff;
-      *(undefined8 *)(lVar7 + 7) = 0xffffffffffffffff;
-      *(undefined8 *)(lVar7 + 0xf) = 0xffffffffffffffff;
-      *(undefined8 *)(lVar7 + 0x17) = 0xffffffffffffffff;
+      uVar7 = uVar7 + 0x20;
+      *(undefined8 *)(lVar5 + -1) = 0xffffffffffffffff;
+      *(undefined8 *)(lVar5 + 7) = 0xffffffffffffffff;
+      *(undefined8 *)(lVar5 + 0xf) = 0xffffffffffffffff;
+      *(undefined8 *)(lVar5 + 0x17) = 0xffffffffffffffff;
       pdVar1 = DVARINT_online_tournament_match_status_delay;
-      lVar7 = lVar7 + 0x20;
-    } while (uVar9 < 0x20);
+      lVar5 = lVar5 + 0x20;
+    } while (uVar7 < 0x20);
     if (DVARINT_online_tournament_match_status_delay == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1309,32 +1313,32 @@ void __cdecl OnlineTournament_Reset(void)
   dvar_t *pdVar1;
   int iVar2;
   int iVar3;
-  XUID XVar4;
-  LobbyQueuedTask *pLVar5;
-  PartyData *pPVar6;
-  longlong lVar7;
-  uint uVar8;
-  uint uVar9;
+  XUID xuid;
+  LobbyQueuedTask *pLVar4;
+  PartyData *party;
+  longlong lVar5;
+  uint uVar6;
+  uint uVar7;
   
   s_lobbyTaskData.queuedTask.messageType = NONE;
-  XVar4 = XUID::NullXUID();
-  XUID::operator=(&s_lobbyTaskData.queuedTask.recipient,(XUID *)XVar4.m_id);
-  uVar9 = 0;
+  xuid = XUID::NullXUID();
+  XUID::operator=(&s_lobbyTaskData.queuedTask.recipient,(XUID *)xuid.m_id);
+  uVar7 = 0;
   s_lobbyTaskData.queuedTask.taskType = NONE;
-  pLVar5 = s_lobbyTaskQueue + 1;
-  uVar8 = uVar9;
+  pLVar4 = s_lobbyTaskQueue + 1;
+  uVar6 = uVar7;
   do {
-    uVar8 = uVar8 + 8;
-    pLVar5[-1].taskType = NONE;
-    pLVar5->taskType = NONE;
-    pLVar5[1].taskType = NONE;
-    pLVar5[2].taskType = NONE;
-    pLVar5[3].taskType = NONE;
-    pLVar5[4].taskType = NONE;
-    pLVar5[5].taskType = NONE;
-    pLVar5[6].taskType = NONE;
-    pLVar5 = pLVar5 + 8;
-  } while (uVar8 < 8);
+    uVar6 = uVar6 + 8;
+    pLVar4[-1].taskType = NONE;
+    pLVar4->taskType = NONE;
+    pLVar4[1].taskType = NONE;
+    pLVar4[2].taskType = NONE;
+    pLVar4[3].taskType = NONE;
+    pLVar4[4].taskType = NONE;
+    pLVar4[5].taskType = NONE;
+    pLVar4[6].taskType = NONE;
+    pLVar4 = pLVar4 + 8;
+  } while (uVar6 < 8);
   s_lobbyTaskQueueNextSend = 0;
   s_chatLobbyID = 0;
   s_lobbyController = -1;
@@ -1342,10 +1346,10 @@ void __cdecl OnlineTournament_Reset(void)
   s_enteredStateTime = Sys_Milliseconds();
   Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
   s_tournamentState = INACTIVE;
-  pPVar6 = Party_GetActiveParty();
-  iVar2 = Party_AreWeHost(pPVar6);
+  party = Party_GetActiveParty();
+  iVar2 = Party_AreWeHost(party);
   if (iVar2 != 0) {
-    PartyHost_GamestateChanged(pPVar6);
+    PartyHost_GamestateChanged(party);
   }
   s_currentBracket.tournamentID = 0;
   s_currentBracket.participantCount = 0;
@@ -1377,16 +1381,16 @@ void __cdecl OnlineTournament_Reset(void)
   s_myCurrentMatch = 0;
   s_myMatchReadyTimer = 0;
   memset(&s_currentMatchStatus,0,0x180);
-  lVar7 = 0x14b6b3ae9;
+  lVar5 = 0x14b6b3ae9;
   do {
-    uVar9 = uVar9 + 0x20;
-    *(undefined8 *)(lVar7 + -1) = 0xffffffffffffffff;
-    *(undefined8 *)(lVar7 + 7) = 0xffffffffffffffff;
-    *(undefined8 *)(lVar7 + 0xf) = 0xffffffffffffffff;
-    *(undefined8 *)(lVar7 + 0x17) = 0xffffffffffffffff;
+    uVar7 = uVar7 + 0x20;
+    *(undefined8 *)(lVar5 + -1) = 0xffffffffffffffff;
+    *(undefined8 *)(lVar5 + 7) = 0xffffffffffffffff;
+    *(undefined8 *)(lVar5 + 0xf) = 0xffffffffffffffff;
+    *(undefined8 *)(lVar5 + 0x17) = 0xffffffffffffffff;
     pdVar1 = DVARINT_online_tournament_match_status_delay;
-    lVar7 = lVar7 + 0x20;
-  } while (uVar9 < 0x20);
+    lVar5 = lVar5 + 0x20;
+  } while (uVar7 < 0x20);
   if (DVARINT_online_tournament_match_status_delay == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1427,7 +1431,7 @@ void __cdecl OnlineTournament_Leave_Offline(void)
 // 140E53230  OnlineTournament_EnqueueTask  (online/online_tournament.cpp:928)
 // global s_lobbyTaskQueueNextSend 14b6b7c08 HighGlobal int (4)
 
-void __cdecl OnlineTournament_EnqueueTask(LobbyQueuedTask *param_1)
+void __cdecl OnlineTournament_EnqueueTask(LobbyQueuedTask *task)
 
 {
   ulong64 uVar1;
@@ -1456,13 +1460,13 @@ void __cdecl OnlineTournament_EnqueueTask(LobbyQueuedTask *param_1)
       lVar17 = 8;
       pLVar13 = s_lobbyTaskQueue + uVar18;
       do {
-        pLVar15 = param_1;
+        pLVar15 = task;
         pLVar14 = pLVar13;
         pLVar13 = (LobbyQueuedTask *)(pLVar14->message + 0x18);
         uVar4 = *(undefined3 *)&pLVar15->field_0x1;
         iVar5 = pLVar15->controllerIndex;
         uVar1 = pLVar15->mmLobbyID;
-        param_1 = (LobbyQueuedTask *)(pLVar15->message + 0x18);
+        task = (LobbyQueuedTask *)(pLVar15->message + 0x18);
         pLVar14->taskType = pLVar15->taskType;
         *(undefined3 *)&pLVar14->field_0x1 = uVar4;
         pLVar14->controllerIndex = iVar5;
@@ -1503,10 +1507,10 @@ void __cdecl OnlineTournament_EnqueueTask(LobbyQueuedTask *param_1)
         *(undefined8 *)(pLVar14->message + 0x10) = uVar3;
         lVar17 = lVar17 + -1;
       } while (lVar17 != 0);
-      uVar4 = *(undefined3 *)&param_1->field_0x1;
-      iVar5 = param_1->controllerIndex;
+      uVar4 = *(undefined3 *)&task->field_0x1;
+      iVar5 = task->controllerIndex;
       uVar3 = *(undefined8 *)(pLVar15->message + 0x20);
-      pLVar13->taskType = param_1->taskType;
+      pLVar13->taskType = task->taskType;
       *(undefined3 *)&pLVar13->field_0x1 = uVar4;
       pLVar13->controllerIndex = iVar5;
       *(undefined8 *)(pLVar14->message + 0x20) = uVar3;
@@ -1545,7 +1549,7 @@ void __cdecl OnlineTournament_EnqueueTask(LobbyQueuedTask *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl JoinCommunicationChannelComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl JoinCommunicationChannelComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   int *piVar1;
@@ -1555,13 +1559,13 @@ void __cdecl JoinCommunicationChannelComplete(GenericTask *param_1,eTaskManagerT
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  piVar1 = param_1->m_appData;
-  if (s_lobbyTaskID != param_1->m_localTaskId) {
+  piVar1 = task->m_appData;
+  if (s_lobbyTaskID != task->m_localTaskId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x3d8,
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == task->m_localTaskId)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     s_lobbyCommunicationState = AVAILABLE;
     s_enteredStateTime = Sys_Milliseconds();
     Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
@@ -1571,8 +1575,8 @@ void __cdecl JoinCommunicationChannelComplete(GenericTask *param_1,eTaskManagerT
     Com_Printf(0x19,"Tournament: Joined communication channel id %llu\n");
   }
   else {
-    if (param_2 == TASKSTATE_ERROR) {
-      bVar2 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    if (taskState == TASKSTATE_ERROR) {
+      bVar2 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       if (bVar2 == BD_CHANNEL_ALREADY_SUBSCRIBED) {
         s_lobbyCommunicationState = AVAILABLE;
         OnlineTournament_SetTournamentState(BRACKET);
@@ -1585,14 +1589,14 @@ void __cdecl JoinCommunicationChannelComplete(GenericTask *param_1,eTaskManagerT
       }
     }
     else {
-      if ((int)param_2 < 2) {
+      if ((int)taskState < 2) {
 LAB_140e50902:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                            0x400,ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
       }
-      if (5 < (int)param_2) {
-        if (param_2 == TASKSTATE_PENDING) {
+      if (5 < (int)taskState) {
+        if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                              0x3fc,ASSERT_TYPE_ASSERT,"",
@@ -1602,13 +1606,13 @@ LAB_140e50902:
       }
     }
     Com_Printf(0x19,"Tournament: Failed to join communication channel id %llu\n");
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"Tournament: Transaction id: %llu\n");
     piVar1[1] = 2000 << ((byte)*piVar1 & 0x1f);
     *piVar1 = *piVar1 + 1;
     Com_Printf(0x19,"Tournament: Retrying in %d ms\n");
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     Com_sprintf(local_118,0x100,"%d,%llu");
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,JOIN_COMMUNICATION_CHANNEL_FAILED,local_118);
@@ -1630,7 +1634,7 @@ LAB_140e50902:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineTournament_JoinCommunicationChannel_Internal(int param_1)
+void __cdecl OnlineTournament_JoinCommunicationChannel_Internal(int prevAttempts)
 
 {
   longlong *plVar1;
@@ -1642,7 +1646,7 @@ void __cdecl OnlineTournament_JoinCommunicationChannel_Internal(int param_1)
   TaskManager *pTVar7;
   DWMessaging *this;
   bdReference<bdRemoteTask> bVar8;
-  char *pcVar9;
+  char *fmt;
   undefined8 *local_res10;
   TaskCreateResult local_70;
   undefined1 local_58 [40];
@@ -1669,7 +1673,7 @@ void __cdecl OnlineTournament_JoinCommunicationChannel_Internal(int param_1)
                        ASSERT_TYPE_ASSERT,
                        "(s_lobbyCommunicationState != LobbyCommunicationState::AVAILABLE)","%s");
   }
-  if ((s_chatLobbyID != 0) && (param_1 < 1)) {
+  if ((s_chatLobbyID != 0) && (prevAttempts < 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x40e,
                        ASSERT_TYPE_ASSERT,"(s_chatLobbyID == 0 || prevAttempts > 0)","%s");
@@ -1691,7 +1695,7 @@ void __cdecl OnlineTournament_JoinCommunicationChannel_Internal(int param_1)
   local_30 = JoinCommunicationChannelComplete;
   s_lobbyTaskData.queuedTask.taskType = JOIN;
   local_58._8_8_ = &s_lobbyTaskData;
-  s_lobbyTaskData.prevAttempts = param_1;
+  s_lobbyTaskData.prevAttempts = prevAttempts;
   pDVar6 = DWServicesAccess::GetInstance();
   bVar5 = DWServicesAccess::isReady(pDVar6,s_lobbyController);
   if (!bVar5) {
@@ -1745,16 +1749,16 @@ void __cdecl OnlineTournament_JoinCommunicationChannel_Internal(int param_1)
     }
     if ((bdRemoteTask *)local_58._32_8_ == (bdRemoteTask *)0x0) {
       local_70.m_resultType = TASK_LOGIC_FAIL;
-      pcVar9 = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
+      fmt = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
 LAB_140e5606b:
-      Com_PrintError(0x10,pcVar9);
+      Com_PrintError(0x10,fmt);
     }
     else {
       pTVar7 = TaskManager::GetInstance();
       bVar5 = TaskManager::CreateTask(pTVar7,(TaskCreateRequest *)local_58,&local_70);
       if (!bVar5) {
         local_70.m_resultType = TASK_CREATE_FAIL;
-        pcVar9 = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
+        fmt = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
         goto LAB_140e5606b;
       }
       local_70.m_resultType = SUCCESS;
@@ -1810,7 +1814,7 @@ LAB_140e560d4:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LeaveCommunicationChannelComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl LeaveCommunicationChannelComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   int *piVar1;
@@ -1820,8 +1824,8 @@ void __cdecl LeaveCommunicationChannelComplete(GenericTask *param_1,eTaskManager
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_158;
-  piVar1 = param_1->m_appData;
-  if (s_lobbyTaskID != param_1->m_localTaskId) {
+  piVar1 = task->m_appData;
+  if (s_lobbyTaskID != task->m_localTaskId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x442,
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == task->m_localTaskId)","%s");
@@ -1833,18 +1837,18 @@ void __cdecl LeaveCommunicationChannelComplete(GenericTask *param_1,eTaskManager
                        "(s_lobbyCommunicationState == LobbyCommunicationState::LEAVING || s_lobbyCommunicationState == LobbyCommunicationState::NONE)"
                        ,"%s");
   }
-  if (param_2 == TASKSTATE_ERROR) {
-    bVar2 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  if (taskState == TASKSTATE_ERROR) {
+    bVar2 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     if (bVar2 != BD_CHANNEL_NOT_SUBSCRIBED) {
 LAB_140e50f1d:
       Com_Printf(0x19,"Tournament: Failed to leave communication channel id %llu\n");
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
       Com_Printf(0x19,"Tournament: Transaction id: %llu\n");
       piVar1[1] = 2000 << ((byte)*piVar1 & 0x1f);
       *piVar1 = *piVar1 + 1;
       Com_Printf(0x19,"Tournament: Retrying in %d ms\n");
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       Com_sprintf(local_128,0x100,"%d,%llu");
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,LEAVE_COMMUNICATION_CHANNEL_FAILED,local_128);
@@ -1852,10 +1856,10 @@ LAB_140e50f1d:
       return;
     }
   }
-  else if (param_2 != TASKSTATE_SUCCESS) {
-    if (0 < (int)param_2) {
-      if ((int)param_2 < 6) goto LAB_140e50f1d;
-      if (param_2 == TASKSTATE_PENDING) {
+  else if (taskState != TASKSTATE_SUCCESS) {
+    if (0 < (int)taskState) {
+      if ((int)taskState < 6) goto LAB_140e50f1d;
+      if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                            0x464,ASSERT_TYPE_ASSERT,"",
@@ -1884,7 +1888,7 @@ LAB_140e50f1d:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineTournament_LeaveCommunicationChannel_Internal(int param_1)
+void __cdecl OnlineTournament_LeaveCommunicationChannel_Internal(int prevAttempts)
 
 {
   longlong *plVar1;
@@ -1896,7 +1900,7 @@ void __cdecl OnlineTournament_LeaveCommunicationChannel_Internal(int param_1)
   DWServicesAccess *this;
   DWMessaging *this_00;
   bdReference<bdRemoteTask> bVar7;
-  char *pcVar8;
+  char *fmt;
   undefined8 *local_res10;
   TaskCreateResult local_70;
   undefined1 local_58 [40];
@@ -1938,7 +1942,7 @@ void __cdecl OnlineTournament_LeaveCommunicationChannel_Internal(int param_1)
   local_30 = LeaveCommunicationChannelComplete;
   s_lobbyTaskData.queuedTask.taskType = LEAVE;
   local_58._8_8_ = &s_lobbyTaskData;
-  s_lobbyTaskData.prevAttempts = param_1;
+  s_lobbyTaskData.prevAttempts = prevAttempts;
   pTVar6 = TaskManager::GetInstance();
   bVar5 = TaskManager::ShouldRunTaskBreaker(pTVar6,TOURNAMENT_CHAT);
   if (bVar5) {
@@ -1981,16 +1985,16 @@ void __cdecl OnlineTournament_LeaveCommunicationChannel_Internal(int param_1)
     }
     if ((bdRemoteTask *)local_58._32_8_ == (bdRemoteTask *)0x0) {
       local_70.m_resultType = TASK_LOGIC_FAIL;
-      pcVar8 = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
+      fmt = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
 LAB_140e56ce1:
-      Com_PrintError(0x10,pcVar8);
+      Com_PrintError(0x10,fmt);
     }
     else {
       pTVar6 = TaskManager::GetInstance();
       bVar5 = TaskManager::CreateTask(pTVar6,(TaskCreateRequest *)local_58,&local_70);
       if (!bVar5) {
         local_70.m_resultType = TASK_CREATE_FAIL;
-        pcVar8 = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
+        fmt = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
         goto LAB_140e56ce1;
       }
       local_70.m_resultType = SUCCESS;
@@ -2051,7 +2055,7 @@ LAB_140e56d4a:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl RequestTournamentStateComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl RequestTournamentStateComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   int *piVar1;
@@ -2064,14 +2068,14 @@ void __cdecl RequestTournamentStateComplete(GenericTask *param_1,eTaskManagerTas
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_198;
-  piVar1 = param_1->m_appData;
-  if (s_lobbyTaskID != param_1->m_localTaskId) {
+  piVar1 = task->m_appData;
+  if (s_lobbyTaskID != task->m_localTaskId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x49b,
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == task->m_localTaskId)","%s");
   }
   s_rejoinTournamentID = 0;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"Tournament: Received tournament state\n");
     Com_Printf(0x19,"%s\n");
     bdJSONDeserializer::bdJSONDeserializer(&local_150,s_tournamentStateResult.m_result);
@@ -2094,7 +2098,7 @@ void __cdecl RequestTournamentStateComplete(GenericTask *param_1,eTaskManagerTas
        (bVar3 = LUI_BeginEvent(LOCAL_CLIENT_0,"send_toast_notification",LUI_luaVM), bVar3)) {
       LUI_BeginTable("options",0,2,LUI_luaVM);
       LUI_SetTableString("genEventName","genRejoinTournamentCallback",LUI_luaVM);
-      LUI_SetTableInt("controllerIndex",(longlong)param_1->m_controllerIndex,LUI_luaVM);
+      LUI_SetTableInt("controllerIndex",(longlong)task->m_controllerIndex,LUI_luaVM);
       LUI_EndTable(LUI_luaVM);
       LUI_EndEvent(LUI_luaVM);
     }
@@ -2103,8 +2107,8 @@ void __cdecl RequestTournamentStateComplete(GenericTask *param_1,eTaskManagerTas
     bdJSONDeserializer::~bdJSONDeserializer(&local_150);
   }
   else {
-    if (param_2 == TASKSTATE_ERROR) {
-      bVar4 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    if (taskState == TASKSTATE_ERROR) {
+      bVar4 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       if (bVar4 == BD_AMM_TOURNAMENT_PLAYER_NOT_IN_TOURNAMENT) {
         Com_Printf(0x19,"Tournament: Received tournament state - player not in tournament\n");
         s_lastTimeTournamentStateFetched = Sys_Milliseconds();
@@ -2114,14 +2118,14 @@ void __cdecl RequestTournamentStateComplete(GenericTask *param_1,eTaskManagerTas
       }
     }
     else {
-      if ((int)param_2 < 2) {
+      if ((int)taskState < 2) {
 LAB_140e5e8a8:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                            0x4dc,ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
       }
-      if (5 < (int)param_2) {
-        if (param_2 == TASKSTATE_PENDING) {
+      if (5 < (int)taskState) {
+        if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                              0x4d8,ASSERT_TYPE_ASSERT,"",
@@ -2131,14 +2135,14 @@ LAB_140e5e8a8:
       }
     }
     Com_Printf(0x19,"Tournament: Failed to get tournament state\n");
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"Tournament: Transaction id: %llu\n");
     piVar1[1] = 2000 << ((byte)*piVar1 & 0x1f);
     *piVar1 = *piVar1 + 1;
     Com_Printf(0x19,"Tournament: Retrying in %d ms\n");
     if (s_tournamentState != INACTIVE) {
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       Com_sprintf(local_128,0x100,"%d, %llu");
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,REQUEST_TOURNAMENT_STATE_FAILED,local_128);
@@ -2159,7 +2163,7 @@ LAB_140e5e8a8:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineTournament_RequestTournamentState(int param_1,int param_2)
+void __cdecl OnlineTournament_RequestTournamentState(int controllerIndex,int prevAttempts)
 
 {
   longlong *plVar1;
@@ -2171,7 +2175,7 @@ void __cdecl OnlineTournament_RequestTournamentState(int param_1,int param_2)
   DWServicesAccess *this;
   DWAsyncMatchMaking *this_00;
   bdReference<bdRemoteTask> bVar7;
-  char *pcVar8;
+  char *fmt;
   undefined8 *local_res18;
   TaskCreateResult local_70;
   undefined1 local_58 [40];
@@ -2192,7 +2196,7 @@ void __cdecl OnlineTournament_RequestTournamentState(int param_1,int param_2)
   local_1c = 0;
   local_70.m_localTaskId = 0;
   local_70.m_task = (GenericTask *)0x0;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x4e9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2204,13 +2208,13 @@ void __cdecl OnlineTournament_RequestTournamentState(int param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == 0)","%s");
   }
   local_58._4_4_ = -1;
-  local_58._0_4_ = param_1;
+  local_58._0_4_ = controllerIndex;
   local_30 = RequestTournamentStateComplete;
   s_lobbyTaskData.queuedTask.taskType = MATCHMAKING_REQUEST_TOURNAMENT_STATE;
   local_58._8_8_ = &s_lobbyTaskData;
   s_tournamentStateResult.m_result = s_tournamentDocData;
   s_tournamentStateResult.m_length = 0x4000;
-  s_lobbyTaskData.prevAttempts = param_2;
+  s_lobbyTaskData.prevAttempts = prevAttempts;
   pTVar6 = TaskManager::GetInstance();
   bVar5 = TaskManager::ShouldRunTaskBreaker(pTVar6,TOURNAMENT_CHAT);
   if (bVar5) {
@@ -2220,7 +2224,7 @@ void __cdecl OnlineTournament_RequestTournamentState(int param_1,int param_2)
   }
   else {
     this = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetAsyncMatchmaking(this,param_1);
+    this_00 = DWServicesAccess::GetAsyncMatchmaking(this,controllerIndex);
     bVar7 = DWAsyncMatchMaking::getTournamentState(this_00,(bdStringResult *)&local_res18);
     if (bVar7.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
       if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
@@ -2253,16 +2257,16 @@ void __cdecl OnlineTournament_RequestTournamentState(int param_1,int param_2)
     }
     if ((bdRemoteTask *)local_58._32_8_ == (bdRemoteTask *)0x0) {
       local_70.m_resultType = TASK_LOGIC_FAIL;
-      pcVar8 = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
+      fmt = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
 LAB_140e5b487:
-      Com_PrintError(0x10,pcVar8);
+      Com_PrintError(0x10,fmt);
     }
     else {
       pTVar6 = TaskManager::GetInstance();
       bVar5 = TaskManager::CreateTask(pTVar6,(TaskCreateRequest *)local_58,&local_70);
       if (!bVar5) {
         local_70.m_resultType = TASK_CREATE_FAIL;
-        pcVar8 = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
+        fmt = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
         goto LAB_140e5b487;
       }
       local_70.m_resultType = SUCCESS;
@@ -2323,7 +2327,7 @@ LAB_140e5b4fe:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LeaveAllTournamentsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl LeaveAllTournamentsComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   int *piVar1;
@@ -2332,22 +2336,22 @@ void __cdecl LeaveAllTournamentsComplete(GenericTask *param_1,eTaskManagerTaskSt
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  piVar1 = param_1->m_appData;
-  if (s_lobbyTaskID != param_1->m_localTaskId) {
+  piVar1 = task->m_appData;
+  if (s_lobbyTaskID != task->m_localTaskId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x516,
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == task->m_localTaskId)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"Tournament: Left all tournaments\n");
     *(undefined1 *)(piVar1 + 2) = 0;
     s_lobbyTaskID = 0;
     return;
   }
-  if (0 < (int)param_2) {
-    if ((int)param_2 < 6) {
+  if (0 < (int)taskState) {
+    if ((int)taskState < 6) {
       Com_Printf(0x19,"Tournament: Failed to leave all tournaments\n");
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
       Com_Printf(0x19,"Tournament: Transaction id: %llu\n");
       piVar1[1] = 2000 << ((byte)*piVar1 & 0x1f);
       *piVar1 = *piVar1 + 1;
@@ -2356,15 +2360,15 @@ void __cdecl LeaveAllTournamentsComplete(GenericTask *param_1,eTaskManagerTaskSt
         s_lobbyTaskID = 0;
         return;
       }
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       Com_sprintf(local_118,0x100,"%d,%llu");
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,LEAVE_ALL_TOURNAMENTS_FAILED,local_118);
       s_lobbyTaskID = 0;
       return;
     }
-    if (param_2 == TASKSTATE_PENDING) {
+    if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x532
                          ,ASSERT_TYPE_ASSERT,"",
@@ -2385,7 +2389,7 @@ void __cdecl LeaveAllTournamentsComplete(GenericTask *param_1,eTaskManagerTaskSt
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineTournament_LeaveAllTournaments(int param_1,int param_2)
+void __cdecl OnlineTournament_LeaveAllTournaments(int controllerIndex,int prevAttempts)
 
 {
   longlong *plVar1;
@@ -2397,7 +2401,7 @@ void __cdecl OnlineTournament_LeaveAllTournaments(int param_1,int param_2)
   DWServicesAccess *this;
   DWAsyncMatchMaking *this_00;
   bdReference<bdRemoteTask> bVar7;
-  char *pcVar8;
+  char *fmt;
   undefined8 *local_res18;
   TaskCreateResult local_70;
   undefined1 local_58 [40];
@@ -2418,7 +2422,7 @@ void __cdecl OnlineTournament_LeaveAllTournaments(int param_1,int param_2)
   local_1c = 0;
   local_70.m_localTaskId = 0;
   local_70.m_task = (GenericTask *)0x0;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x543,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2430,11 +2434,11 @@ void __cdecl OnlineTournament_LeaveAllTournaments(int param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == 0)","%s");
   }
   local_58._4_4_ = -1;
-  local_58._0_4_ = param_1;
+  local_58._0_4_ = controllerIndex;
   local_30 = LeaveAllTournamentsComplete;
   s_lobbyTaskData.queuedTask.taskType = MATCHMAKING_LEAVE_ALL_TOURNAMENTS;
   local_58._8_8_ = &s_lobbyTaskData;
-  s_lobbyTaskData.prevAttempts = param_2;
+  s_lobbyTaskData.prevAttempts = prevAttempts;
   pTVar6 = TaskManager::GetInstance();
   bVar5 = TaskManager::ShouldRunTaskBreaker(pTVar6,TOURNAMENT_CHAT);
   if (bVar5) {
@@ -2444,7 +2448,7 @@ void __cdecl OnlineTournament_LeaveAllTournaments(int param_1,int param_2)
   }
   else {
     this = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetAsyncMatchmaking(this,param_1);
+    this_00 = DWServicesAccess::GetAsyncMatchmaking(this,controllerIndex);
     bVar7 = DWAsyncMatchMaking::leaveAllTournaments(this_00);
     if (bVar7.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
       if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
@@ -2477,16 +2481,16 @@ void __cdecl OnlineTournament_LeaveAllTournaments(int param_1,int param_2)
     }
     if ((bdRemoteTask *)local_58._32_8_ == (bdRemoteTask *)0x0) {
       local_70.m_resultType = TASK_LOGIC_FAIL;
-      pcVar8 = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
+      fmt = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
 LAB_140e567e8:
-      Com_PrintError(0x10,pcVar8);
+      Com_PrintError(0x10,fmt);
     }
     else {
       pTVar6 = TaskManager::GetInstance();
       bVar5 = TaskManager::CreateTask(pTVar6,(TaskCreateRequest *)local_58,&local_70);
       if (!bVar5) {
         local_70.m_resultType = TASK_CREATE_FAIL;
-        pcVar8 = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
+        fmt = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
         goto LAB_140e567e8;
       }
       local_70.m_resultType = SUCCESS;
@@ -2545,7 +2549,7 @@ LAB_140e5685f:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl AckJoinTournamentComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl AckJoinTournamentComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   int *piVar1;
@@ -2555,24 +2559,24 @@ void __cdecl AckJoinTournamentComplete(GenericTask *param_1,eTaskManagerTaskStat
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  piVar1 = param_1->m_appData;
-  if (s_lobbyTaskID != param_1->m_localTaskId) {
+  piVar1 = task->m_appData;
+  if (s_lobbyTaskID != task->m_localTaskId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x56d,
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == task->m_localTaskId)","%s");
   }
-  if (param_2 == TASKSTATE_ERROR) {
-    bVar2 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  if (taskState == TASKSTATE_ERROR) {
+    bVar2 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     if (bVar2 != BD_AMM_TOURNAMENT_DUPLICATE_ACK_JOIN) {
 LAB_140e4fd12:
       Com_Printf(0x19,"Tournament: Failed to ack tournament join\n");
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
       Com_Printf(0x19,"Tournament: Transaction id: %llu\n");
       piVar1[1] = 2000 << ((byte)*piVar1 & 0x1f);
       *piVar1 = *piVar1 + 1;
       Com_Printf(0x19,"Tournament: Retrying in %d ms\n");
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       Com_sprintf(local_118,0x100,"%d,%llu");
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,ACK_JOIN_TOURNAMENT_FAILED,local_118);
@@ -2581,10 +2585,10 @@ LAB_140e4fd12:
     }
     Com_Printf(0x19,"Tournament: Treating BD_AMM_TOURNAMENT_DUPLICATE_ACK_JOIN as a success.\n");
   }
-  else if (param_2 != TASKSTATE_SUCCESS) {
-    if (0 < (int)param_2) {
-      if ((int)param_2 < 6) goto LAB_140e4fd12;
-      if (param_2 == TASKSTATE_PENDING) {
+  else if (taskState != TASKSTATE_SUCCESS) {
+    if (0 < (int)taskState) {
+      if ((int)taskState < 6) goto LAB_140e4fd12;
+      if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                            0x590,ASSERT_TYPE_ASSERT,"",
@@ -2612,7 +2616,7 @@ LAB_140e4fd12:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineTournament_AckJoinTournament(int param_1)
+void __cdecl OnlineTournament_AckJoinTournament(int prevAttempts)
 
 {
   longlong *plVar1;
@@ -2624,7 +2628,7 @@ void __cdecl OnlineTournament_AckJoinTournament(int param_1)
   DWServicesAccess *this;
   DWAsyncMatchMaking *this_00;
   bdReference<bdRemoteTask> bVar7;
-  char *pcVar8;
+  char *fmt;
   undefined8 *local_res10;
   TaskCreateResult local_70;
   undefined1 local_58 [40];
@@ -2666,7 +2670,7 @@ void __cdecl OnlineTournament_AckJoinTournament(int param_1)
   local_30 = AckJoinTournamentComplete;
   s_lobbyTaskData.queuedTask.taskType = MATCHMAKING_ACK_JOIN_TOURNAMENT;
   local_58._8_8_ = &s_lobbyTaskData;
-  s_lobbyTaskData.prevAttempts = param_1;
+  s_lobbyTaskData.prevAttempts = prevAttempts;
   pTVar6 = TaskManager::GetInstance();
   bVar5 = TaskManager::ShouldRunTaskBreaker(pTVar6,TOURNAMENT_CHAT);
   if (bVar5) {
@@ -2710,16 +2714,16 @@ void __cdecl OnlineTournament_AckJoinTournament(int param_1)
     }
     if ((bdRemoteTask *)local_58._32_8_ == (bdRemoteTask *)0x0) {
       local_70.m_resultType = TASK_LOGIC_FAIL;
-      pcVar8 = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
+      fmt = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
 LAB_140e51e0c:
-      Com_PrintError(0x10,pcVar8);
+      Com_PrintError(0x10,fmt);
     }
     else {
       pTVar6 = TaskManager::GetInstance();
       bVar5 = TaskManager::CreateTask(pTVar6,(TaskCreateRequest *)local_58,&local_70);
       if (!bVar5) {
         local_70.m_resultType = TASK_CREATE_FAIL;
-        pcVar8 = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
+        fmt = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
         goto LAB_140e51e0c;
       }
       local_70.m_resultType = SUCCESS;
@@ -2772,7 +2776,7 @@ LAB_140e51e6f:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl MatchmakingReadyUpComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl MatchmakingReadyUpComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   int *piVar1;
@@ -2782,19 +2786,19 @@ void __cdecl MatchmakingReadyUpComplete(GenericTask *param_1,eTaskManagerTaskSta
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  piVar1 = param_1->m_appData;
-  if (s_lobbyTaskID != param_1->m_localTaskId) {
+  piVar1 = task->m_appData;
+  if (s_lobbyTaskID != task->m_localTaskId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x5c9,
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == task->m_localTaskId)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"Tournament: sent matchmaking ready up\n");
     *(undefined1 *)(piVar1 + 2) = 0;
   }
   else {
-    if (param_2 == TASKSTATE_ERROR) {
-      bVar2 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    if (taskState == TASKSTATE_ERROR) {
+      bVar2 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       if (bVar2 == BD_AMM_TOURNAMENT_MATCH_IN_PROGRESS) {
         *(undefined1 *)(piVar1 + 2) = 0;
         Com_PrintWarning(0x19,
@@ -2805,14 +2809,14 @@ void __cdecl MatchmakingReadyUpComplete(GenericTask *param_1,eTaskManagerTaskSta
       }
     }
     else {
-      if ((int)param_2 < 2) {
+      if ((int)taskState < 2) {
 LAB_140e51162:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                            0x5ed,ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
       }
-      if (5 < (int)param_2) {
-        if (param_2 == TASKSTATE_PENDING) {
+      if (5 < (int)taskState) {
+        if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                              0x5e9,ASSERT_TYPE_ASSERT,"",
@@ -2822,13 +2826,13 @@ LAB_140e51162:
       }
     }
     Com_Printf(0x19,"Tournament: Failed send matchmaking ready up\n");
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"Tournament: Transaction id: %llu\n");
     piVar1[1] = 2000 << ((byte)*piVar1 & 0x1f);
     *piVar1 = *piVar1 + 1;
     Com_Printf(0x19,"Tournament: Retrying in %d ms\n");
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     Com_sprintf(local_118,0x100,"%d,%llu");
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,MATCHMAKING_READY_UP_FAILED,local_118);
@@ -2848,7 +2852,7 @@ LAB_140e51162:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineTournament_MatchmakingReadyUp(int param_1)
+void __cdecl OnlineTournament_MatchmakingReadyUp(int prevAttempts)
 
 {
   longlong *plVar1;
@@ -2860,7 +2864,7 @@ void __cdecl OnlineTournament_MatchmakingReadyUp(int param_1)
   DWServicesAccess *this;
   DWAsyncMatchMaking *this_00;
   bdReference<bdRemoteTask> bVar7;
-  char *pcVar8;
+  char *fmt;
   undefined8 *local_res10;
   TaskCreateResult local_70;
   undefined1 local_58 [40];
@@ -2896,7 +2900,7 @@ void __cdecl OnlineTournament_MatchmakingReadyUp(int param_1)
   local_30 = MatchmakingReadyUpComplete;
   s_lobbyTaskData.queuedTask.taskType = MATCHMAKING_READY_UP;
   local_58._8_8_ = &s_lobbyTaskData;
-  s_lobbyTaskData.prevAttempts = param_1;
+  s_lobbyTaskData.prevAttempts = prevAttempts;
   pTVar6 = TaskManager::GetInstance();
   bVar5 = TaskManager::ShouldRunTaskBreaker(pTVar6,TOURNAMENT_CHAT);
   if (bVar5) {
@@ -2939,16 +2943,16 @@ void __cdecl OnlineTournament_MatchmakingReadyUp(int param_1)
     }
     if ((bdRemoteTask *)local_58._32_8_ == (bdRemoteTask *)0x0) {
       local_70.m_resultType = TASK_LOGIC_FAIL;
-      pcVar8 = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
+      fmt = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
 LAB_140e572bf:
-      Com_PrintError(0x10,pcVar8);
+      Com_PrintError(0x10,fmt);
     }
     else {
       pTVar6 = TaskManager::GetInstance();
       bVar5 = TaskManager::CreateTask(pTVar6,(TaskCreateRequest *)local_58,&local_70);
       if (!bVar5) {
         local_70.m_resultType = TASK_CREATE_FAIL;
-        pcVar8 = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
+        fmt = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
         goto LAB_140e572bf;
       }
       local_70.m_resultType = SUCCESS;
@@ -3001,8 +3005,7 @@ LAB_140e5731a:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl
-SubmitTournamentMatchResultsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl SubmitTournamentMatchResultsComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   int *piVar1;
@@ -3013,23 +3016,23 @@ SubmitTournamentMatchResultsComplete(GenericTask *param_1,eTaskManagerTaskState 
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_158;
-  piVar1 = param_1->m_appData;
-  if (s_lobbyTaskID != param_1->m_localTaskId) {
+  piVar1 = task->m_appData;
+  if (s_lobbyTaskID != task->m_localTaskId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x61d,
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == task->m_localTaskId)","%s");
   }
   bVar2 = true;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x20019,"Tournament: submitted match results to matchmaker\n");
     *(undefined1 *)(piVar1 + 2) = 0;
     s_lobbyTaskID = 0;
     return;
   }
-  if (param_2 != TASKSTATE_ERROR) {
-    if (1 < (int)param_2) {
-      if ((int)param_2 < 6) goto LAB_140e5f96e;
-      if (param_2 == TASKSTATE_PENDING) {
+  if (taskState != TASKSTATE_ERROR) {
+    if (1 < (int)taskState) {
+      if ((int)taskState < 6) goto LAB_140e5f96e;
+      if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                            0x646,ASSERT_TYPE_ASSERT,"",
@@ -3040,15 +3043,15 @@ SubmitTournamentMatchResultsComplete(GenericTask *param_1,eTaskManagerTaskState 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x64a,
                        ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
   }
-  bVar3 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  bVar3 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
   if ((bVar3 == BD_AMM_TOURNAMENT_MATCH_ALREADY_HAS_RESULT) ||
-     (bVar3 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr),
+     (bVar3 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr),
      bVar3 == BD_AMM_TOURNAMENT_INVALID_TOURNAMENT_ID)) {
     bVar2 = false;
   }
 LAB_140e5f96e:
   Com_Printf(0x20019,"Tournament: Failed to submit match results to matchmaker\n");
-  bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
   Com_Printf(0x20019,"Tournament: Transaction id: %llu\n");
   if (bVar2) {
     piVar1[1] = 2000 << ((byte)*piVar1 & 0x1f);
@@ -3056,12 +3059,12 @@ LAB_140e5f96e:
     Com_Printf(0x20019,"Tournament: Retrying in %d ms\n");
   }
   else {
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x20019,"Tournament: no retry due to error code %d\n");
     *(undefined1 *)(piVar1 + 2) = 0;
   }
-  bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-  bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
   Com_sprintf(local_128,0x100,"%d,%llu");
   OnlineErrorManager::SetLastRecordedErrorCode
             (&g_onlineMgr.m_errorManager,SUBMIT_TOURNAMENT_MATCH_RESULTS_FAILED,local_128);
@@ -3087,7 +3090,7 @@ LAB_140e5f96e:
 
 void __cdecl
 OnlineTournament_SubmitTournamentMatchResults
-          (int param_1,ulong64 param_2,ulong64 param_3,ushort *param_4)
+          (int prevAttempts,ulong64 mmLobbyID,ulong64 winningTeamID,ushort *scores)
 
 {
   longlong *plVar1;
@@ -3100,7 +3103,7 @@ OnlineTournament_SubmitTournamentMatchResults
   DWAsyncMatchMaking *this_00;
   bdReference<bdRemoteTask> bVar7;
   longlong lVar8;
-  char *pcVar9;
+  char *fmt;
   undefined1 auStackY_208 [32];
   undefined1 local_1c8 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_1a0;
@@ -3141,11 +3144,12 @@ OnlineTournament_SubmitTournamentMatchResults
   local_1c8._0_4_ = s_lobbyController;
   local_1a0 = SubmitTournamentMatchResultsComplete;
   s_lobbyTaskData.queuedTask.taskType = MATCHMAKING_SUBMIT_MATCH_RESULTS;
-  s_lobbyTaskData.prevAttempts = param_1;
-  s_lobbyTaskData.queuedTask.mmLobbyID = param_2;
-  s_lobbyTaskData.queuedTask.winningTeamID = truncate_cast<unsigned_char,unsigned___int64>(param_3);
-  s_lobbyTaskData.queuedTask.scores[0] = *param_4;
-  s_lobbyTaskData.queuedTask.scores[1] = param_4[1];
+  s_lobbyTaskData.prevAttempts = prevAttempts;
+  s_lobbyTaskData.queuedTask.mmLobbyID = mmLobbyID;
+  s_lobbyTaskData.queuedTask.winningTeamID =
+       truncate_cast<unsigned_char,unsigned___int64>(winningTeamID);
+  s_lobbyTaskData.queuedTask.scores[0] = *scores;
+  s_lobbyTaskData.queuedTask.scores[1] = scores[1];
   local_1c8._8_8_ = &s_lobbyTaskData;
   bdSnprintf(local_158,0x100,
              "{\"tournamentID\": %llu, \"lobbyID\" : %llu, \"winningTeamID\" : %llu, \"matchResultPayload\" : { \"scores\" : [ %d, %d ] } }"
@@ -3199,16 +3203,16 @@ OnlineTournament_SubmitTournamentMatchResults
     }
     if ((bdRemoteTask *)local_1c8._32_8_ == (bdRemoteTask *)0x0) {
       local_188.m_resultType = TASK_LOGIC_FAIL;
-      pcVar9 = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
+      fmt = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
 LAB_140e5cc48:
-      Com_PrintError(0x10,pcVar9);
+      Com_PrintError(0x10,fmt);
     }
     else {
       pTVar6 = TaskManager::GetInstance();
       bVar5 = TaskManager::CreateTask(pTVar6,(TaskCreateRequest *)local_1c8,&local_188);
       if (!bVar5) {
         local_188.m_resultType = TASK_CREATE_FAIL;
-        pcVar9 = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
+        fmt = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
         goto LAB_140e5cc48;
       }
       local_188.m_resultType = SUCCESS;
@@ -3262,7 +3266,7 @@ LAB_140e5cca4:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl MatchmakingRejoinComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl MatchmakingRejoinComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   int *piVar1;
@@ -3271,13 +3275,13 @@ void __cdecl MatchmakingRejoinComplete(GenericTask *param_1,eTaskManagerTaskStat
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  piVar1 = param_1->m_appData;
-  if (s_lobbyTaskID != param_1->m_localTaskId) {
+  piVar1 = task->m_appData;
+  if (s_lobbyTaskID != task->m_localTaskId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x690,
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == task->m_localTaskId)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"Tournament: rejoined tournament.\n");
     *(undefined1 *)(piVar1 + 2) = 0;
     OnlineMatchmakerOmniscient::SetTournamentID
@@ -3285,23 +3289,23 @@ void __cdecl MatchmakingRejoinComplete(GenericTask *param_1,eTaskManagerTaskStat
     s_lobbyTaskID = 0;
     return;
   }
-  if (0 < (int)param_2) {
-    if ((int)param_2 < 6) {
+  if (0 < (int)taskState) {
+    if ((int)taskState < 6) {
       Com_Printf(0x19,"Tournament: Failed to rejoin tournament\n");
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
       Com_Printf(0x19,"Tournament: Transaction id: %llu\n");
       piVar1[1] = 2000 << ((byte)*piVar1 & 0x1f);
       *piVar1 = *piVar1 + 1;
       Com_Printf(0x19,"Tournament: Retrying in %d ms\n");
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       Com_sprintf(local_118,0x100,"%d,%llu");
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MATCHMAKING_REJOIN_FAILED,local_118);
       s_lobbyTaskID = 0;
       return;
     }
-    if (param_2 == TASKSTATE_PENDING) {
+    if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x6aa
                          ,ASSERT_TYPE_ASSERT,"",
@@ -3325,7 +3329,7 @@ void __cdecl MatchmakingRejoinComplete(GenericTask *param_1,eTaskManagerTaskStat
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineTournament_Rejoin(int param_1)
+void __cdecl OnlineTournament_Rejoin(int prevAttempts)
 
 {
   longlong *plVar1;
@@ -3337,7 +3341,7 @@ void __cdecl OnlineTournament_Rejoin(int param_1)
   DWServicesAccess *this;
   DWAsyncMatchMaking *this_00;
   bdReference<bdRemoteTask> bVar7;
-  char *pcVar8;
+  char *fmt;
   undefined8 *local_res10;
   TaskCreateResult local_70;
   undefined1 local_58 [40];
@@ -3379,7 +3383,7 @@ void __cdecl OnlineTournament_Rejoin(int param_1)
   local_30 = MatchmakingRejoinComplete;
   s_lobbyTaskData.queuedTask.taskType = MATCHMAKING_REJOIN;
   local_58._8_8_ = &s_lobbyTaskData;
-  s_lobbyTaskData.prevAttempts = param_1;
+  s_lobbyTaskData.prevAttempts = prevAttempts;
   pTVar6 = TaskManager::GetInstance();
   bVar5 = TaskManager::ShouldRunTaskBreaker(pTVar6,TOURNAMENT_CHAT);
   if (bVar5) {
@@ -3422,16 +3426,16 @@ void __cdecl OnlineTournament_Rejoin(int param_1)
     }
     if ((bdRemoteTask *)local_58._32_8_ == (bdRemoteTask *)0x0) {
       local_70.m_resultType = TASK_LOGIC_FAIL;
-      pcVar8 = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
+      fmt = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
 LAB_140e5b001:
-      Com_PrintError(0x10,pcVar8);
+      Com_PrintError(0x10,fmt);
     }
     else {
       pTVar6 = TaskManager::GetInstance();
       bVar5 = TaskManager::CreateTask(pTVar6,(TaskCreateRequest *)local_58,&local_70);
       if (!bVar5) {
         local_70.m_resultType = TASK_CREATE_FAIL;
-        pcVar8 = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
+        fmt = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
         goto LAB_140e5b001;
       }
       local_70.m_resultType = SUCCESS;
@@ -3496,7 +3500,7 @@ LAB_140e5b063:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl MatchmakingRegisterComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl MatchmakingRegisterComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   int *piVar1;
@@ -3505,8 +3509,8 @@ void __cdecl MatchmakingRegisterComplete(GenericTask *param_1,eTaskManagerTaskSt
   bool bVar4;
   bdLobbyErrorCode bVar5;
   int iVar6;
-  ulong64 uVar7;
-  PartyData *pPVar8;
+  ulong64 userId;
+  PartyData *party;
   undefined1 auStackY_12f8 [32];
   float local_12b8 [2];
   undefined8 local_12b0;
@@ -3520,17 +3524,17 @@ void __cdecl MatchmakingRegisterComplete(GenericTask *param_1,eTaskManagerTaskSt
   local_20 = 0x140e5133f;
   local_12b0 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_12f8;
-  piVar1 = param_1->m_appData;
-  if (s_lobbyTaskID != param_1->m_localTaskId) {
+  piVar1 = task->m_appData;
+  if (s_lobbyTaskID != task->m_localTaskId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x6e4,
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == task->m_localTaskId)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
-    uVar7 = DLog_GetUserId(param_1->m_controllerIndex);
+  if (taskState == TASKSTATE_SUCCESS) {
+    userId = DLog_GetUserId(task->m_controllerIndex);
     iVar6 = s_myTournamentTime;
     bVar4 = DLog_IsActive();
-    if ((bVar4) && (bVar4 = DLog_CreateContext(&local_1288,uVar7,local_1028,0x1000), bVar4)) {
+    if ((bVar4) && (bVar4 = DLog_CreateContext(&local_1288,userId,local_1028,0x1000), bVar4)) {
       bVar4 = DLog_IsActive();
       if (bVar4) {
         bVar4 = DLog_BeginEvent(&local_1288,"dlog_event_tournament_sign_up");
@@ -3561,17 +3565,17 @@ void __cdecl MatchmakingRegisterComplete(GenericTask *param_1,eTaskManagerTaskSt
     s_enteredStateTime = Sys_Milliseconds();
     Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
     s_tournamentState = QUEUED;
-    pPVar8 = Party_GetActiveParty();
-    iVar6 = Party_AreWeHost(pPVar8);
+    party = Party_GetActiveParty();
+    iVar6 = Party_AreWeHost(party);
     if (iVar6 != 0) {
-      PartyHost_GamestateChanged(pPVar8);
+      PartyHost_GamestateChanged(party);
     }
     s_myTournamentTime = s_myTournamentTime + s_matchmakingStartOffset;
     bdJSONDeserializer::~bdJSONDeserializer(&local_12a8);
   }
   else {
-    if (param_2 == TASKSTATE_ERROR) {
-      bVar5 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    if (taskState == TASKSTATE_ERROR) {
+      bVar5 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       if (bVar5 == BD_AMM_TOURNAMENT_FULL) {
         OnlineTournament_GetNextTournamentTime(s_nextTournamentFullCount + 1);
         OnlineTournament_GetNextTournamentTime(s_nextTournamentFullCount);
@@ -3609,14 +3613,14 @@ void __cdecl MatchmakingRegisterComplete(GenericTask *param_1,eTaskManagerTaskSt
       }
     }
     else {
-      if ((int)param_2 < 2) {
+      if ((int)taskState < 2) {
 LAB_140e5140e:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                            0x735,ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
       }
-      if (5 < (int)param_2) {
-        if (param_2 == TASKSTATE_PENDING) {
+      if (5 < (int)taskState) {
+        if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                              0x731,ASSERT_TYPE_ASSERT,"",
@@ -3626,14 +3630,14 @@ LAB_140e5140e:
       }
     }
     Com_Printf(0x19,"Tournament: Failed to register for tournament\n");
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"Tournament: Transaction id: %llu\n");
     piVar1[1] = 2000 << ((byte)*piVar1 & 0x1f);
     *piVar1 = *piVar1 + 1;
     Com_Printf(0x19,"Tournament: Retrying in %d ms\n");
     s_myTournamentTime = 0;
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     Com_sprintf(local_1128,0x100,"%d,%llu");
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,MATCHMAKING_REGISTER_FAILED,local_1128);
@@ -3688,7 +3692,7 @@ void __cdecl OnlineTournament_UpdateBestDatacenter(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineTournament_RegisterForTournament(int param_1)
+void __cdecl OnlineTournament_RegisterForTournament(int prevAttempts)
 
 {
   longlong *plVar1;
@@ -3698,12 +3702,12 @@ void __cdecl OnlineTournament_RegisterForTournament(int param_1)
   bool bVar5;
   int iVar6;
   uint uVar7;
-  PartyData *pPVar8;
-  TaskManager *pTVar9;
+  PartyData *party;
+  TaskManager *pTVar8;
   DWServicesAccess *this;
   DWAsyncMatchMaking *this_00;
-  bdReference<bdRemoteTask> bVar10;
-  char *pcVar11;
+  bdReference<bdRemoteTask> bVar9;
+  char *fmt;
   undefined1 auStackY_358 [32];
   undefined1 local_318 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_2f0;
@@ -3758,14 +3762,14 @@ void __cdecl OnlineTournament_RegisterForTournament(int param_1)
   s_enteredStateTime = Sys_Milliseconds();
   Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
   s_tournamentState = REGISTERING;
-  pPVar8 = Party_GetActiveParty();
-  iVar6 = Party_AreWeHost(pPVar8);
+  party = Party_GetActiveParty();
+  iVar6 = Party_AreWeHost(party);
   if (iVar6 != 0) {
-    PartyHost_GamestateChanged(pPVar8);
+    PartyHost_GamestateChanged(party);
   }
   s_myTournamentTime = OnlineTournament_GetNextTournamentTime(s_nextTournamentFullCount);
   s_lobbyTaskData.queuedTask.taskType = MATCHMAKING_REGISTER;
-  s_lobbyTaskData.prevAttempts = param_1;
+  s_lobbyTaskData.prevAttempts = prevAttempts;
   bVar5 = Online_DcQos_GetBestDatacenterName(local_2a8,0x40);
   if (bVar5) {
     Core_strcpy(s_bestDatacenterName,0x40,local_2a8);
@@ -3792,20 +3796,20 @@ void __cdecl OnlineTournament_RegisterForTournament(int param_1)
   local_318._8_8_ = &s_lobbyTaskData;
   s_tournamentRegistrationResult.m_result = s_tournamentDocData;
   s_tournamentRegistrationResult.m_length = 0x4000;
-  pTVar9 = TaskManager::GetInstance();
-  bVar5 = TaskManager::ShouldRunTaskBreaker(pTVar9,TOURNAMENT_CHAT);
+  pTVar8 = TaskManager::GetInstance();
+  bVar5 = TaskManager::ShouldRunTaskBreaker(pTVar8,TOURNAMENT_CHAT);
   if (bVar5) {
-    pTVar9 = TaskManager::GetInstance();
-    TaskManager::CreateBreakerTask(pTVar9,TOURNAMENT_CHAT,(TaskCreateRequest *)local_318,&local_2d8)
+    pTVar8 = TaskManager::GetInstance();
+    TaskManager::CreateBreakerTask(pTVar8,TOURNAMENT_CHAT,(TaskCreateRequest *)local_318,&local_2d8)
     ;
     local_2d8.m_resultType = SUCCESS;
   }
   else {
     this = DWServicesAccess::GetInstance();
     this_00 = DWServicesAccess::GetAsyncMatchmaking(this,s_lobbyController);
-    bVar10 = DWAsyncMatchMaking::registerForTournament
-                       (this_00,(char *)&local_2c0,(uint)local_128,(bdStringResult *)&DAT_00000100);
-    if (bVar10.m_ptr != (bdRemoteTask *)(local_318 + 0x20)) {
+    bVar9 = DWAsyncMatchMaking::registerForTournament
+                      (this_00,(char *)&local_2c0,(uint)local_128,(bdStringResult *)&DAT_00000100);
+    if (bVar9.m_ptr != (bdRemoteTask *)(local_318 + 0x20)) {
       if ((bdRemoteTask *)local_318._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = (longlong *)(local_318._32_8_ + 8);
@@ -3816,7 +3820,7 @@ void __cdecl OnlineTournament_RegisterForTournament(int param_1)
           (**(code **)*(longlong *)local_318._32_8_)(local_318._32_8_,1);
         }
       }
-      local_318._32_8_ = (bVar10.m_ptr)->_padding_;
+      local_318._32_8_ = (bVar9.m_ptr)->_padding_;
       if ((bdRemoteTask *)local_318._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         *(int *)&((bdRemoteTask *)local_318._32_8_)->_padding_ =
@@ -3836,16 +3840,16 @@ void __cdecl OnlineTournament_RegisterForTournament(int param_1)
     }
     if ((bdRemoteTask *)local_318._32_8_ == (bdRemoteTask *)0x0) {
       local_2d8.m_resultType = TASK_LOGIC_FAIL;
-      pcVar11 = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
+      fmt = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
 LAB_140e5ab48:
-      Com_PrintError(0x10,pcVar11);
+      Com_PrintError(0x10,fmt);
     }
     else {
-      pTVar9 = TaskManager::GetInstance();
-      bVar5 = TaskManager::CreateTask(pTVar9,(TaskCreateRequest *)local_318,&local_2d8);
+      pTVar8 = TaskManager::GetInstance();
+      bVar5 = TaskManager::CreateTask(pTVar8,(TaskCreateRequest *)local_318,&local_2d8);
       if (!bVar5) {
         local_2d8.m_resultType = TASK_CREATE_FAIL;
-        pcVar11 = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
+        fmt = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
         goto LAB_140e5ab48;
       }
       local_2d8.m_resultType = SUCCESS;
@@ -3905,19 +3909,19 @@ void __cdecl OnlineTournament_CreateTemporaryLobby(void)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  PartyData *pPVar3;
+  LocalClientNum_t localClientNum;
+  PartyData *party;
   
   if ((g_partyData.inParty != 0) && (iVar1 = Party_AreWeHost(&g_partyData), iVar1 != 0)) {
-    LVar2 = CL_Mgr_GetClientFromController(s_lobbyController);
-    Cbuf_ExecuteBufferInternal(LVar2,s_lobbyController,"xstartlobby",false,false);
+    localClientNum = CL_Mgr_GetClientFromController(s_lobbyController);
+    Cbuf_ExecuteBufferInternal(localClientNum,s_lobbyController,"xstartlobby",false,false);
     s_enteredStateTime = Sys_Milliseconds();
     Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
     s_tournamentState = CREATING_TEMPORARY_LOBBY;
-    pPVar3 = Party_GetActiveParty();
-    iVar1 = Party_AreWeHost(pPVar3);
+    party = Party_GetActiveParty();
+    iVar1 = Party_AreWeHost(party);
     if (iVar1 != 0) {
-      PartyHost_GamestateChanged(pPVar3);
+      PartyHost_GamestateChanged(party);
       return;
     }
   }
@@ -3980,29 +3984,29 @@ char * __cdecl OnlineTournament_GetLoadingScreenLobby(void)
 void __cdecl OnlineTournament_UpdateStateFrame(void)
 
 {
-  ulong64 uVar1;
+  ulong64 lobbyId;
+  ushort uVar1;
   ushort uVar2;
-  ushort uVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
+  dvar_t *pdVar3;
+  bool bVar4;
+  int iVar5;
   int iVar6;
   int iVar7;
   int iVar8;
-  int iVar9;
-  LocalClientNum_t LVar10;
-  char *pcVar11;
-  PartyData *pPVar12;
-  PartyActiveClient PVar13;
-  TournamentState TVar14;
-  uint uVar15;
-  byte bVar16;
+  LocalClientNum_t LVar9;
+  char *menuName;
+  PartyData *pPVar10;
+  PartyActiveClient PVar11;
+  TournamentState newState;
+  uint uVar12;
+  byte bVar13;
   undefined1 auStackY_4d8 [32];
   int iStack_494;
   undefined1 auStack_488 [64];
   bdFileData abStack_448 [22];
   ulonglong local_18;
   
-  pdVar4 = DVARBOOL_online_tournament_ignore_rollover;
+  pdVar3 = DVARBOOL_online_tournament_ignore_rollover;
   local_18 = __security_cookie ^ (ulonglong)auStackY_4d8;
   switch(s_tournamentState) {
   case INACTIVE:
@@ -4010,8 +4014,8 @@ void __cdecl OnlineTournament_UpdateStateFrame(void)
     if (s_currentBracket.teamCount < 1) {
       return;
     }
-    bVar5 = OnlineTournament_IsPrivatePartyClient();
-    if (!bVar5) {
+    bVar4 = OnlineTournament_IsPrivatePartyClient();
+    if (!bVar4) {
       return;
     }
     if (s_partyHostIsInTournament == false) {
@@ -4024,8 +4028,8 @@ void __cdecl OnlineTournament_UpdateStateFrame(void)
   default:
     goto switchD_140e5dc93_caseD_1;
   case QUEUED:
-    bVar5 = OnlineTournament_UpdateNextTournamentTime();
-    if (!bVar5) {
+    bVar4 = OnlineTournament_UpdateNextTournamentTime();
+    if (!bVar4) {
       return;
     }
     goto LAB_140e5dcf7;
@@ -4033,9 +4037,9 @@ void __cdecl OnlineTournament_UpdateStateFrame(void)
     if (s_uiNavigationDestination != 0) {
       return;
     }
-    bVar5 = OnlineMatchmakerOmniscient::IsInited(&OnlineMatchmakerOmniscient::ms_instance);
+    bVar4 = OnlineMatchmakerOmniscient::IsInited(&OnlineMatchmakerOmniscient::ms_instance);
     auStack_488._4_4_ = s_lobbyController;
-    if (!bVar5) {
+    if (!bVar4) {
       return;
     }
     bdFileData::bdFileData((bdFileData *)(auStack_488 + 0x20));
@@ -4045,10 +4049,10 @@ void __cdecl OnlineTournament_UpdateStateFrame(void)
     s_enteredStateTime = Sys_Milliseconds();
     Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
     s_tournamentState = WAITING_FOR_BRACKET;
-    pPVar12 = Party_GetActiveParty();
-    iVar9 = Party_AreWeHost(pPVar12);
-    if (iVar9 != 0) {
-      PartyHost_GamestateChanged(pPVar12);
+    pPVar10 = Party_GetActiveParty();
+    iVar8 = Party_AreWeHost(pPVar10);
+    if (iVar8 != 0) {
+      PartyHost_GamestateChanged(pPVar10);
     }
     OnlineTournament_EnqueueTask((LobbyQueuedTask *)auStack_488);
     bdFileData::~bdFileData((bdFileData *)(auStack_488 + 0x40));
@@ -4059,15 +4063,15 @@ void __cdecl OnlineTournament_UpdateStateFrame(void)
       return;
     }
 LAB_140e5dcf7:
-    pPVar12 = Party_GetActiveParty();
-    PVar13 = Party_GetMainActiveClient(pPVar12,s_lobbyController);
-    pcVar11 = OnlineTournament_GetLoadingScreenLobby();
-    iVar9 = LUI_IsMenuInStack(PVar13.localClientNum,pcVar11);
-    if (iVar9 != 0) {
+    pPVar10 = Party_GetActiveParty();
+    PVar11 = Party_GetMainActiveClient(pPVar10,s_lobbyController);
+    menuName = OnlineTournament_GetLoadingScreenLobby();
+    iVar8 = LUI_IsMenuInStack(PVar11.localClientNum,menuName);
+    if (iVar8 != 0) {
       OnlineTournament_Enter(s_lobbyController);
       return;
     }
-    TVar14 = INACTIVE;
+    newState = INACTIVE;
     break;
   case BRACKET_MATCHMAKING:
   case WAITING_FOR_BRACKET:
@@ -4075,56 +4079,56 @@ LAB_140e5dcf7:
     if (s_currentBracket.mmStatus != PLAYING) {
       return;
     }
-    bVar5 = OnlineTournament_IsPrivatePartyHost();
-    if (!bVar5) {
+    bVar4 = OnlineTournament_IsPrivatePartyHost();
+    if (!bVar4) {
       return;
     }
     Com_Printf(0x19,"Tournament: party host joining tournament id: %llu\n");
     OnlineTournament_JoinCommunicationChannel();
     return;
   case BRACKET:
-    iVar9 = Sys_Milliseconds();
-    LVar10 = CL_Mgr_GetClientFromController(s_lobbyController);
-    bVar5 = CL_IsLocalClientConnectedToGameServer(LVar10);
-    uVar3 = s_myCurrentMatch;
-    uVar2 = s_myCurrentRound;
-    if (bVar5) {
-      TVar14 = PLAYING;
-      s_bracketStateNotReadyTime = iVar9;
+    iVar8 = Sys_Milliseconds();
+    LVar9 = CL_Mgr_GetClientFromController(s_lobbyController);
+    bVar4 = CL_IsLocalClientConnectedToGameServer(LVar9);
+    uVar2 = s_myCurrentMatch;
+    uVar1 = s_myCurrentRound;
+    if (bVar4) {
+      newState = PLAYING;
+      s_bracketStateNotReadyTime = iVar8;
     }
     else {
-      iVar8 = iVar9;
+      iVar7 = iVar8;
       if ((((s_tournamentState - BRACKET & 0xfa) == 0) && (s_tournamentState != JOINING_TO_SPECTATE)
-          ) && (iVar6 = OnlineTournament_GetMatchStorageIndex(s_myCurrentRound,s_myCurrentMatch),
+          ) && (iVar5 = OnlineTournament_GetMatchStorageIndex(s_myCurrentRound,s_myCurrentMatch),
                s_myParticipationStatus == ACTIVE)) {
-        bVar16 = ('\x01' << ((byte)s_currentBracket.teamSize & 0x1f)) - 1;
-        if ((((s_currentBracket.matchStatus[iVar6].readyStatus[0] & bVar16) == bVar16) &&
-            ((s_currentBracket.matchStatus[iVar6].readyStatus[1] & bVar16) == bVar16)) &&
-           (bVar5 = OnlineTournament_AreMatchPrereqsComplete(uVar2,uVar3), bVar5)) {
-          iVar6 = Dvar_GetInt_Internal_DebugName
+        bVar13 = ('\x01' << ((byte)s_currentBracket.teamSize & 0x1f)) - 1;
+        if ((((s_currentBracket.matchStatus[iVar5].readyStatus[0] & bVar13) == bVar13) &&
+            ((s_currentBracket.matchStatus[iVar5].readyStatus[1] & bVar13) == bVar13)) &&
+           (bVar4 = OnlineTournament_AreMatchPrereqsComplete(uVar1,uVar2), bVar4)) {
+          iVar5 = Dvar_GetInt_Internal_DebugName
                             (DVARINT_online_tournament_force_start_time,
                              "online_tournament_force_start_time");
-          iVar7 = Dvar_GetInt_Internal_DebugName
+          iVar6 = Dvar_GetInt_Internal_DebugName
                             (DVARINT_online_tournament_lobby_connect_timeout,
                              "online_tournament_lobby_connect_timeout");
-          iVar8 = s_bracketStateNotReadyTime;
-          if (iVar6 + iVar7 < iVar9 - s_bracketStateNotReadyTime) {
+          iVar7 = s_bracketStateNotReadyTime;
+          if (iVar5 + iVar6 < iVar8 - s_bracketStateNotReadyTime) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e87e68);
-            iVar8 = s_bracketStateNotReadyTime;
+            iVar7 = s_bracketStateNotReadyTime;
           }
         }
       }
-      s_bracketStateNotReadyTime = iVar8;
-      uVar3 = s_myCurrentMatch;
-      uVar2 = s_myCurrentRound;
+      s_bracketStateNotReadyTime = iVar7;
+      uVar2 = s_myCurrentMatch;
+      uVar1 = s_myCurrentRound;
       if (s_rejoinTournamentID == 0) {
         return;
       }
       if (s_myParticipationStatus != ACTIVE) {
         return;
       }
-      uVar15 = OnlineTournament_GetMatchStorageIndex(s_myCurrentRound,s_myCurrentMatch);
-      if (0xe < uVar15) {
+      uVar12 = OnlineTournament_GetMatchStorageIndex(s_myCurrentRound,s_myCurrentMatch);
+      if (0xe < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                            0x1003,ASSERT_TYPE_ASSERT,
@@ -4133,109 +4137,109 @@ LAB_140e5dcf7:
                            "matchStorageIndex doesn\'t index ARRAY_COUNT( s_currentBracket.matchStatus )\n\t%i not in [0, %i)"
                           );
       }
-      uVar1 = s_currentBracket.matchStatus[(int)uVar15].lobbyID;
-      bVar5 = OnlineTournament_IsMatchInProgress(uVar2,uVar3);
-      if (uVar1 == 0) {
+      lobbyId = s_currentBracket.matchStatus[(int)uVar12].lobbyID;
+      bVar4 = OnlineTournament_IsMatchInProgress(uVar1,uVar2);
+      if (lobbyId == 0) {
         return;
       }
-      if (!bVar5) {
+      if (!bVar4) {
         return;
       }
       Com_Printf(0x19,
                  "Tournament: we\'re still in the bracket state but our round is in progress.  We need to join our match that is in progress!\n"
                 );
-      bVar5 = InviteJoinHSM::StartJoiningLobby
-                        ((InviteJoinHSM *)&g_invitationHSM,s_lobbyController,uVar1);
-      if (!bVar5) {
+      bVar4 = InviteJoinHSM::StartJoiningLobby
+                        ((InviteJoinHSM *)&g_invitationHSM,s_lobbyController,lobbyId);
+      if (!bVar4) {
         return;
       }
       s_rejoinTournamentID = 0;
-      TVar14 = JOINING_MATCH_IN_PROGRESS;
+      newState = JOINING_MATCH_IN_PROGRESS;
     }
     break;
   case JOINING_TO_SPECTATE:
-    bVar5 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM);
-    if (bVar5) {
+    bVar4 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM);
+    if (bVar4) {
       return;
     }
-    bVar5 = InviteJoinHSM::DidInvitationFail((InviteJoinHSM *)&g_invitationHSM);
-    if (bVar5) {
+    bVar4 = InviteJoinHSM::DidInvitationFail((InviteJoinHSM *)&g_invitationHSM);
+    if (bVar4) {
       s_spectateRound = -1;
       s_spectateMatch = -1;
       OnlineTournament_SetTournamentState(BRACKET);
       Com_Printf(0x19,"Tournament: Invitation HSM errored. Going back to bracket state.\n");
       return;
     }
-    bVar5 = Lobby_IsInLobby();
-    if (bVar5) {
-      LVar10 = CL_Mgr_GetClientFromController(s_lobbyController);
-      bVar5 = CL_IsLocalClientConnectedToGameServer(LVar10);
-      if (!bVar5) {
+    bVar4 = Lobby_IsInLobby();
+    if (bVar4) {
+      LVar9 = CL_Mgr_GetClientFromController(s_lobbyController);
+      bVar4 = CL_IsLocalClientConnectedToGameServer(LVar9);
+      if (!bVar4) {
         return;
       }
       Com_Printf(0x19,"Tournament: Successfully started spectating match!\n");
-      TVar14 = SPECTATING;
+      newState = SPECTATING;
     }
     else {
       Com_PrintWarning(0x19,
                        "Tournament: not handling an invitation, but not in a lobby? Going back to bracket.\n"
                       );
-      TVar14 = BRACKET;
+      newState = BRACKET;
     }
     break;
   case JOINING_MATCH_IN_PROGRESS:
   case CONNECTING_TO_LOBBY:
-    iVar9 = Sys_Milliseconds();
-    iVar8 = Dvar_GetInt_Internal_DebugName
+    iVar8 = Sys_Milliseconds();
+    iVar7 = Dvar_GetInt_Internal_DebugName
                       (DVARINT_online_tournament_lobby_connect_timeout,
                        "online_tournament_lobby_connect_timeout");
-    if (iVar8 < iVar9 - s_enteredStateTime) {
+    if (iVar7 < iVar8 - s_enteredStateTime) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e87e68);
     }
-    LVar10 = CL_Mgr_GetClientFromController(s_lobbyController);
-    bVar5 = CL_IsLocalClientConnectedToGameServer(LVar10);
-    if (!bVar5) {
+    LVar9 = CL_Mgr_GetClientFromController(s_lobbyController);
+    bVar4 = CL_IsLocalClientConnectedToGameServer(LVar9);
+    if (!bVar4) {
       return;
     }
-    TVar14 = PLAYING;
+    newState = PLAYING;
     break;
   case SPECTATING:
-    LVar10 = CL_Mgr_GetClientFromController(s_lobbyController);
-    bVar5 = CL_IsLocalClientConnectedToGameServer(LVar10);
-    if (bVar5) {
+    LVar9 = CL_Mgr_GetClientFromController(s_lobbyController);
+    bVar4 = CL_IsLocalClientConnectedToGameServer(LVar9);
+    if (bVar4) {
       return;
     }
     Com_Printf(0x19,"Tournament: SPECTATING but not connected to game server, so bailing\n");
-    TVar14 = BREAK_LOBBY;
+    newState = BREAK_LOBBY;
     break;
   case CREATING_TEMPORARY_LOBBY:
-    pPVar12 = Lobby_GetPartyData();
-    if ((g_partyData.inParty == 0) || (iVar9 = Party_AreWeHost(&g_partyData), iVar9 == 0)) {
+    pPVar10 = Lobby_GetPartyData();
+    if ((g_partyData.inParty == 0) || (iVar8 = Party_AreWeHost(&g_partyData), iVar8 == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x8eb
                          ,ASSERT_TYPE_ASSERT,"(OnlineTournament_IsPrivatePartyHost())","%s");
     }
-    iVar9 = Party_CountRegisteredMembers(pPVar12);
-    iVar8 = Party_CountMembersWithDataAvailable(&g_partyData);
-    if (iVar9 != iVar8) {
+    iVar8 = Party_CountRegisteredMembers(pPVar10);
+    iVar7 = Party_CountMembersWithDataAvailable(&g_partyData);
+    if (iVar8 != iVar7) {
       return;
     }
-    uVar15 = 0;
+    uVar12 = 0;
     do {
-      iVar9 = Party_IsMemberIndexCommitted(pPVar12,uVar15);
-      if (iVar9 != 0) {
+      iVar8 = Party_IsMemberIndexCommitted(pPVar10,uVar12);
+      if (iVar8 != 0) {
         return;
       }
-      uVar15 = uVar15 + 1;
-    } while (uVar15 < 200);
+      uVar12 = uVar12 + 1;
+    } while (uVar12 < 200);
     Party_CountMembersWithDataAvailable(&g_partyData);
     Com_Printf(0x19,
                "Tournament: all %d private party members present in lobby! Connecting to the dedi.")
     ;
-    LVar10 = CL_Mgr_GetClientFromController(s_lobbyController);
-    Playlist_RunRules(LVar10,0);
+    LVar9 = CL_Mgr_GetClientFromController(s_lobbyController);
+    Playlist_RunRules(LVar9,0);
     OnlineMatchmakerOmniscient::EnqueueJoinLobbyCallback(&OnlineMatchmakerOmniscient::ms_instance);
-    TVar14 = CONNECTING_TO_LOBBY;
+    newState = CONNECTING_TO_LOBBY;
     break;
   case BREAK_LOBBY:
     if (DVARBOOL_online_tournament_ignore_rollover == (dvar_t *)0x0) {
@@ -4244,76 +4248,76 @@ LAB_140e5dcf7:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_tournament_ignore_rollover);
-    if (((pdVar4->current).enabled != false) && (bVar5 = Lobby_IsInLobby(), bVar5)) {
+    if (((pdVar3->current).enabled != false) && (bVar4 = Lobby_IsInLobby(), bVar4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x851
                          ,ASSERT_TYPE_ASSERT,
                          "(!Dvar_GetBool_Internal_DebugName( DVARBOOL_online_tournament_ignore_rollover, \"online_tournament_ignore_rollover\" ) || !Lobby_IsInLobby())"
                          ,"%s");
     }
-    bVar5 = Lobby_IsInLobby();
-    if (bVar5) {
-      pPVar12 = Lobby_GetPartyData();
-      bVar5 = Lobby_AreWeHost();
-      if (bVar5) {
-        iVar9 = Party_CountLocalMembers(pPVar12);
-        iVar8 = Party_CountRegisteredMembers(pPVar12);
-        if (iVar9 < iVar8) {
+    bVar4 = Lobby_IsInLobby();
+    if (bVar4) {
+      pPVar10 = Lobby_GetPartyData();
+      bVar4 = Lobby_AreWeHost();
+      if (bVar4) {
+        iVar8 = Party_CountLocalMembers(pPVar10);
+        iVar7 = Party_CountRegisteredMembers(pPVar10);
+        if (iVar8 < iVar7) {
           return;
         }
       }
       CL_Mgr_GetClientFromController(s_lobbyController);
-      bVar5 = Com_FrontEnd_IsInFrontEnd();
-      if (!bVar5) {
+      bVar4 = Com_FrontEnd_IsInFrontEnd();
+      if (!bVar4) {
         return;
       }
-      PVar13 = Party_GetMainActiveClient(pPVar12,s_lobbyController);
-      bVar5 = OnlineTournament_IsPrivatePartyHost();
-      if (!bVar5) {
+      PVar11 = Party_GetMainActiveClient(pPVar10,s_lobbyController);
+      bVar4 = OnlineTournament_IsPrivatePartyHost();
+      if (!bVar4) {
         return;
       }
       Com_Printf(0x19,"Tournament: stopping lobby\n");
-      iStack_494 = PVar13.localControllerIndex;
-      Cbuf_ExecuteBufferInternal(PVar13.localClientNum,iStack_494,"xstoplobbybackout",false,false);
-      TVar14 = WAIT_FOR_PRIVATE_PARTY;
+      iStack_494 = PVar11.localControllerIndex;
+      Cbuf_ExecuteBufferInternal(PVar11.localClientNum,iStack_494,"xstoplobbybackout",false,false);
+      newState = WAIT_FOR_PRIVATE_PARTY;
     }
     else {
       Com_Printf(0x19,"Tournament: no lobby, so moving on to private party\n");
       Party_Awake(&g_partyData,s_lobbyController,0);
-      TVar14 = WAIT_FOR_PRIVATE_PARTY;
+      newState = WAIT_FOR_PRIVATE_PARTY;
     }
     break;
   case WAIT_FOR_PRIVATE_PARTY:
-    bVar5 = OnlineTournament_IsPrivatePartyHost();
-    if (bVar5) {
-      uVar15 = 0;
+    bVar4 = OnlineTournament_IsPrivatePartyHost();
+    if (bVar4) {
+      uVar12 = 0;
       do {
-        iVar9 = Party_IsMemberIndexCommitted(&g_partyData,uVar15);
-        if (iVar9 != 0) {
+        iVar8 = Party_IsMemberIndexCommitted(&g_partyData,uVar12);
+        if (iVar8 != 0) {
           Com_Printf(0x19,"Tournament: waiting for everyone to ack party state.\n");
           return;
         }
-        uVar15 = uVar15 + 1;
-      } while (uVar15 < 200);
+        uVar12 = uVar12 + 1;
+      } while (uVar12 < 200);
       Com_Printf(0x19,
                  "Tournament: everyone in our private party is not committed, so we seem ready.\n ")
       ;
-      TVar14 = WAIT_FOR_NON_READY;
+      newState = WAIT_FOR_NON_READY;
     }
     else {
       Com_Printf(0x19,"Tournament: Private party client going to wait to join my host\'s lobby.\n");
-      TVar14 = WAIT_FOR_NON_READY;
+      newState = WAIT_FOR_NON_READY;
     }
     break;
   case WAIT_FOR_NON_READY:
-    iVar9 = OnlineTournament_GetMatchStorageIndex(s_myCurrentRound,s_myCurrentMatch);
+    iVar8 = OnlineTournament_GetMatchStorageIndex(s_myCurrentRound,s_myCurrentMatch);
     if ((s_myParticipationStatus == ACTIVE) &&
-       (bVar5 = OnlineTournament_IsEveryoneReadyToStart(iVar9), bVar5)) {
+       (bVar4 = OnlineTournament_IsEveryoneReadyToStart(iVar8), bVar4)) {
       return;
     }
-    TVar14 = BRACKET;
+    newState = BRACKET;
   }
-  OnlineTournament_SetTournamentState(TVar14);
+  OnlineTournament_SetTournamentState(newState);
 switchD_140e5dc93_caseD_1:
   return;
 }
@@ -4327,7 +4331,7 @@ switchD_140e5dc93_caseD_1:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl OnlineTournament_CanDoRejoin(int param_1)
+bool __cdecl OnlineTournament_CanDoRejoin(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -4343,7 +4347,7 @@ bool __cdecl OnlineTournament_CanDoRejoin(int param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
     if ((pdVar1->current).enabled != false) {
-      bVar2 = CL_Mgr_IsControllerMappedToClient(param_1,local_res10);
+      bVar2 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10);
       return bVar2;
     }
   }
@@ -4363,7 +4367,7 @@ bool __cdecl OnlineTournament_CanDoRejoin(int param_1)
 // global s_lobbyTaskData 14b6b11b8 HighGlobal ulong64 (8)
 // global s_lobbyTaskData 14b6b1168 HighGlobal uchar (1)
 
-void __cdecl OnlineTournament_UpdateSendFrame(int param_1)
+void __cdecl OnlineTournament_UpdateSendFrame(int frameTime)
 
 {
   bool bVar1;
@@ -4390,7 +4394,7 @@ void __cdecl OnlineTournament_UpdateSendFrame(int param_1)
         Live_ThrowError(ERR_DROP,"XBOXLIVE/LIVEERROR");
       }
     }
-    s_lobbyTaskData.retryDelay = s_lobbyTaskData.retryDelay - param_1;
+    s_lobbyTaskData.retryDelay = s_lobbyTaskData.retryDelay - frameTime;
     if (s_lobbyTaskID == 0) {
       if (s_lobbyTaskData.queuedTask.taskType == NONE) {
         lVar2 = (longlong)s_lobbyTaskQueueNextSend;
@@ -4524,14 +4528,14 @@ void __cdecl OnlineTournament_Frame(void)
   dvar_t *pdVar4;
   bool bVar5;
   int iVar6;
-  XUID XVar7;
-  ulong64 *puVar8;
-  PartyData *pPVar9;
-  LobbyMessageMatchUpdate *pLVar10;
-  longlong lVar11;
-  int iVar12;
-  bool *pbVar13;
-  int iVar14;
+  XUID xuid;
+  ulong64 *puVar7;
+  PartyData *pPVar8;
+  LobbyMessageMatchUpdate *pLVar9;
+  longlong lVar10;
+  int iVar11;
+  bool *pbVar12;
+  int frameTime;
   undefined1 auStackY_4d8 [32];
   undefined1 local_488 [64];
   bdFileData local_448 [22];
@@ -4539,19 +4543,19 @@ void __cdecl OnlineTournament_Frame(void)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_4d8;
   iVar6 = Sys_Milliseconds();
-  iVar14 = iVar6 - s_lastFrameTime;
-  iVar12 = 0;
-  pbVar13 = s_wasControllerActive;
+  frameTime = iVar6 - s_lastFrameTime;
+  iVar11 = 0;
+  pbVar12 = s_wasControllerActive;
   do {
-    bVar5 = OnlineTournament_CanDoRejoin(iVar12);
-    if ((*pbVar13 == false) && (bVar5)) {
-      OnlineTournament_DoRequestTournamentState(iVar12);
+    bVar5 = OnlineTournament_CanDoRejoin(iVar11);
+    if ((*pbVar12 == false) && (bVar5)) {
+      OnlineTournament_DoRequestTournamentState(iVar11);
     }
-    *pbVar13 = bVar5;
-    iVar12 = iVar12 + 1;
-    pbVar13 = pbVar13 + 1;
-  } while (iVar12 < 8);
-  iVar12 = Sys_Milliseconds();
+    *pbVar12 = bVar5;
+    iVar11 = iVar11 + 1;
+    pbVar12 = pbVar12 + 1;
+  } while (iVar11 < 8);
+  iVar11 = Sys_Milliseconds();
   pdVar4 = DVARINT_online_tournament_match_status_delay;
   if (s_currentMatchStatusDirty != false) {
     if (DVARINT_online_tournament_match_status_delay == (dvar_t *)0x0) {
@@ -4560,64 +4564,64 @@ void __cdecl OnlineTournament_Frame(void)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_online_tournament_match_status_delay);
-    if ((pdVar4->current).integer < iVar12 - s_lastMatchStatusSent) {
+    if ((pdVar4->current).integer < iVar11 - s_lastMatchStatusSent) {
       bdFileData::bdFileData((bdFileData *)(local_488 + 0x20));
       XUID::XUID((XUID *)(local_488 + 0x50));
       local_488[0] = SEND_MESSAGE;
-      XVar7 = XUID::NullXUID();
-      XUID::operator=((XUID *)(local_488 + 0x50),(XUID *)XVar7.m_id);
-      pLVar10 = &s_currentMatchStatus;
-      lVar11 = 3;
-      puVar8 = (ulong64 *)(local_488 + 0x68);
+      xuid = XUID::NullXUID();
+      XUID::operator=((XUID *)(local_488 + 0x50),(XUID *)xuid.m_id);
+      pLVar9 = &s_currentMatchStatus;
+      lVar10 = 3;
+      puVar7 = (ulong64 *)(local_488 + 0x68);
       do {
-        uVar1 = *(ulong64 *)(pLVar10->statusUpdate).teamStatus;
-        uVar2 = (pLVar10->statusUpdate).teamStatus[0].playerStatus[0].xuid.m_id;
-        uVar3 = *(ulong64 *)&(pLVar10->statusUpdate).teamStatus[0].playerStatus[0].health;
-        *puVar8 = pLVar10->mmLobbyID;
-        puVar8[1] = uVar1;
-        puVar8[2] = uVar2;
-        puVar8[3] = uVar3;
-        uVar1 = *(ulong64 *)&(pLVar10->statusUpdate).teamStatus[0].playerStatus[0].killerWeapon;
-        uVar2 = (pLVar10->statusUpdate).teamStatus[0].playerStatus[1].xuid.m_id;
-        uVar3 = *(ulong64 *)&(pLVar10->statusUpdate).teamStatus[0].playerStatus[1].health;
-        puVar8[4] = (pLVar10->statusUpdate).teamStatus[0].playerStatus[0].killer.m_id;
-        puVar8[5] = uVar1;
-        puVar8[6] = uVar2;
-        puVar8[7] = uVar3;
-        uVar1 = *(ulong64 *)&(pLVar10->statusUpdate).teamStatus[0].playerStatus[1].killerWeapon;
-        uVar2 = (pLVar10->statusUpdate).teamStatus[0].playerStatus[2].xuid.m_id;
-        uVar3 = *(ulong64 *)&(pLVar10->statusUpdate).teamStatus[0].playerStatus[2].health;
-        puVar8[8] = (pLVar10->statusUpdate).teamStatus[0].playerStatus[1].killer.m_id;
-        puVar8[9] = uVar1;
-        puVar8[10] = uVar2;
-        puVar8[0xb] = uVar3;
-        uVar1 = *(ulong64 *)&(pLVar10->statusUpdate).teamStatus[0].playerStatus[2].killerWeapon;
-        puVar8[0xc] = (pLVar10->statusUpdate).teamStatus[0].playerStatus[2].killer.m_id;
-        puVar8[0xd] = uVar1;
-        uVar1 = *(ulong64 *)&(pLVar10->statusUpdate).teamStatus[0].playerStatus[3].health;
-        puVar8[0xe] = (pLVar10->statusUpdate).teamStatus[0].playerStatus[3].xuid.m_id;
-        puVar8[0xf] = uVar1;
-        pLVar10 = (LobbyMessageMatchUpdate *)
-                  &(pLVar10->statusUpdate).teamStatus[0].playerStatus[3].killer;
-        lVar11 = lVar11 + -1;
-        puVar8 = puVar8 + 0x10;
-      } while (lVar11 != 0);
+        uVar1 = *(ulong64 *)(pLVar9->statusUpdate).teamStatus;
+        uVar2 = (pLVar9->statusUpdate).teamStatus[0].playerStatus[0].xuid.m_id;
+        uVar3 = *(ulong64 *)&(pLVar9->statusUpdate).teamStatus[0].playerStatus[0].health;
+        *puVar7 = pLVar9->mmLobbyID;
+        puVar7[1] = uVar1;
+        puVar7[2] = uVar2;
+        puVar7[3] = uVar3;
+        uVar1 = *(ulong64 *)&(pLVar9->statusUpdate).teamStatus[0].playerStatus[0].killerWeapon;
+        uVar2 = (pLVar9->statusUpdate).teamStatus[0].playerStatus[1].xuid.m_id;
+        uVar3 = *(ulong64 *)&(pLVar9->statusUpdate).teamStatus[0].playerStatus[1].health;
+        puVar7[4] = (pLVar9->statusUpdate).teamStatus[0].playerStatus[0].killer.m_id;
+        puVar7[5] = uVar1;
+        puVar7[6] = uVar2;
+        puVar7[7] = uVar3;
+        uVar1 = *(ulong64 *)&(pLVar9->statusUpdate).teamStatus[0].playerStatus[1].killerWeapon;
+        uVar2 = (pLVar9->statusUpdate).teamStatus[0].playerStatus[2].xuid.m_id;
+        uVar3 = *(ulong64 *)&(pLVar9->statusUpdate).teamStatus[0].playerStatus[2].health;
+        puVar7[8] = (pLVar9->statusUpdate).teamStatus[0].playerStatus[1].killer.m_id;
+        puVar7[9] = uVar1;
+        puVar7[10] = uVar2;
+        puVar7[0xb] = uVar3;
+        uVar1 = *(ulong64 *)&(pLVar9->statusUpdate).teamStatus[0].playerStatus[2].killerWeapon;
+        puVar7[0xc] = (pLVar9->statusUpdate).teamStatus[0].playerStatus[2].killer.m_id;
+        puVar7[0xd] = uVar1;
+        uVar1 = *(ulong64 *)&(pLVar9->statusUpdate).teamStatus[0].playerStatus[3].health;
+        puVar7[0xe] = (pLVar9->statusUpdate).teamStatus[0].playerStatus[3].xuid.m_id;
+        puVar7[0xf] = uVar1;
+        pLVar9 = (LobbyMessageMatchUpdate *)
+                 &(pLVar9->statusUpdate).teamStatus[0].playerStatus[3].killer;
+        lVar10 = lVar10 + -1;
+        puVar7 = puVar7 + 0x10;
+      } while (lVar10 != 0);
       local_448[0]._32_8_ = 0x180;
       local_448[0].m_fileSize._0_1_ = MATCH_UPDATE;
       OnlineTournament_EnqueueTask((LobbyQueuedTask *)local_488);
       s_currentMatchStatusDirty = false;
-      s_lastMatchStatusSent = iVar12;
+      s_lastMatchStatusSent = iVar11;
       bdFileData::~bdFileData((bdFileData *)(local_488 + 0x40));
       bdReferencable::~bdReferencable((bdReferencable *)(local_488 + 0x40));
     }
   }
-  OnlineTournament_UpdateSendFrame(iVar14);
+  OnlineTournament_UpdateSendFrame(frameTime);
   OnlineTournament_UpdateStateFrame();
   OnlineTournament_UIFrame();
   if (s_lobbyCommunicationState == AVAILABLE) {
     bVar5 = OnlineTournament_AreMatchPrereqsComplete(s_myCurrentRound,s_myCurrentMatch);
     if (bVar5) {
-      s_myMatchReadyTimer = s_myMatchReadyTimer + iVar14;
+      s_myMatchReadyTimer = s_myMatchReadyTimer + frameTime;
     }
     else {
       s_myMatchReadyTimer = 0;
@@ -4628,14 +4632,14 @@ void __cdecl OnlineTournament_Frame(void)
       s_lastFrameTime = iVar6;
       return;
     }
-    if ((g_partyData.inParty != 0) && (iVar12 = Party_AreWeHost(&g_partyData), iVar12 == 0)) {
-      pPVar9 = Lobby_GetPartyData();
+    if ((g_partyData.inParty != 0) && (iVar11 = Party_AreWeHost(&g_partyData), iVar11 == 0)) {
+      pPVar8 = Lobby_GetPartyData();
       if ((g_partyData.inParty == 0) && (bVar5 = Lobby_IsInLobby(), !bVar5)) {
         s_lastFrameTime = iVar6;
         return;
       }
       bVar5 = Lobby_IsInLobby();
-      if ((bVar5) && (pPVar9->lastPartyStateTime == 0)) {
+      if ((bVar5) && (pPVar8->lastPartyStateTime == 0)) {
         s_lastFrameTime = iVar6;
         return;
       }
@@ -4681,65 +4685,65 @@ void __cdecl OnlineTournament_UIFrame(void)
 {
   bool bVar1;
   uint uVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
+  int iVar3;
   int iVar4;
   int iVar5;
   int iVar6;
-  int iVar7;
   
   bVar1 = LiveStorage_IsTimeSynced();
-  iVar7 = s_lastTimeUntilMyTournamentStart;
+  iVar6 = s_lastTimeUntilMyTournamentStart;
   if (bVar1) {
     if (s_lobbyCommunicationState == AVAILABLE) {
       LUI_DataBindingLobby_PushTournamentDataToModel();
     }
-    iVar4 = s_myTournamentTime;
-    iVar7 = s_lastTimeUntilMyTournamentStart;
+    iVar3 = s_myTournamentTime;
+    iVar6 = s_lastTimeUntilMyTournamentStart;
     if (s_myTournamentTime != 0) {
       uVar2 = LiveStorage_GetUTC();
-      iVar7 = (iVar4 - uVar2) * 1000;
+      iVar6 = (iVar3 - uVar2) * 1000;
       if (s_tournamentState == QUEUED) {
         if (s_lobbyController < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                              0xa32,ASSERT_TYPE_ASSERT,"(s_lobbyController >= 0)","%s");
         }
-        LVar3 = CL_Mgr_GetClientFromController(s_lobbyController);
-        iVar4 = Sys_Milliseconds();
+        localClientNum = CL_Mgr_GetClientFromController(s_lobbyController);
+        iVar3 = Sys_Milliseconds();
         bVar1 = LUI_CoD_InFrontend();
         if (!bVar1) {
-          iVar4 = Game_GetServerTime(LVar3);
+          iVar3 = Game_GetServerTime(localClientNum);
         }
         bVar1 = OnlineTournament_CanDoRejoin(s_lobbyController);
         if ((bVar1) &&
            (bVar1 = Dvar_GetBool_Internal_DebugName
                               (DVARBOOL_online_tournament_reminders_enabled,
                                "online_tournament_reminders_enabled"), bVar1)) {
-          iVar5 = Dvar_GetInt_Internal_DebugName
+          iVar4 = Dvar_GetInt_Internal_DebugName
                             (DVARINT_online_tournament_reminder_toast_notify_time,
                              "online_tournament_reminder_toast_notify_time");
-          if ((iVar7 <= iVar5 * 1000) &&
-             ((iVar5 * 1000 < s_lastTimeUntilMyTournamentStart &&
+          if ((iVar6 <= iVar4 * 1000) &&
+             ((iVar4 * 1000 < s_lastTimeUntilMyTournamentStart &&
               (bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"send_toast_notification",LUI_luaVM), bVar1))))
           {
             LUI_BeginTable("options",0,2,LUI_luaVM);
             LUI_SetTableString("genEventName","genTournamentReminder",LUI_luaVM);
-            LUI_SetTableInt("timerEndTime",(longlong)(iVar4 + iVar7),LUI_luaVM);
+            LUI_SetTableInt("timerEndTime",(longlong)(iVar3 + iVar6),LUI_luaVM);
             LUI_SetTableInt("controllerIndex",(longlong)s_lobbyController,LUI_luaVM);
             LUI_EndTable(LUI_luaVM);
             LUI_EndEvent(LUI_luaVM);
           }
-          iVar5 = Dvar_GetInt_Internal_DebugName
+          iVar4 = Dvar_GetInt_Internal_DebugName
                             (DVARINT_online_tournament_callback_toast_notify_time,
                              "online_tournament_callback_toast_notify_time");
-          iVar6 = Dvar_GetInt_Internal_DebugName
+          iVar5 = Dvar_GetInt_Internal_DebugName
                             (DVARINT_online_tournament_callback_toast_notify_duration,
                              "online_tournament_callback_toast_notify_duration");
-          if (((iVar7 <= iVar5 * 1000) && (iVar5 * 1000 < s_lastTimeUntilMyTournamentStart)) &&
+          if (((iVar6 <= iVar4 * 1000) && (iVar4 * 1000 < s_lastTimeUntilMyTournamentStart)) &&
              (bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"send_toast_notification",LUI_luaVM), bVar1)) {
             LUI_BeginTable("options",0,2,LUI_luaVM);
             LUI_SetTableString("genEventName","genJoinTournamentCallback",LUI_luaVM);
-            LUI_SetTableInt("timerEndTime",(longlong)(iVar6 * 1000 + iVar4),LUI_luaVM);
+            LUI_SetTableInt("timerEndTime",(longlong)(iVar5 * 1000 + iVar3),LUI_luaVM);
             LUI_SetTableInt("controllerIndex",(longlong)s_lobbyController,LUI_luaVM);
             LUI_EndTable(LUI_luaVM);
             LUI_EndEvent(LUI_luaVM);
@@ -4748,7 +4752,7 @@ void __cdecl OnlineTournament_UIFrame(void)
       }
     }
   }
-  s_lastTimeUntilMyTournamentStart = iVar7;
+  s_lastTimeUntilMyTournamentStart = iVar6;
   return;
 }
 
@@ -4765,15 +4769,15 @@ void __cdecl OnlineTournament_RequestMatchmakingBracket(void)
 
 {
   int iVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
   s_enteredStateTime = Sys_Milliseconds();
   Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
   s_tournamentState = BRACKET_MATCHMAKING;
-  pPVar2 = Party_GetActiveParty();
-  iVar1 = Party_AreWeHost(pPVar2);
+  party = Party_GetActiveParty();
+  iVar1 = Party_AreWeHost(party);
   if (iVar1 != 0) {
-    PartyHost_GamestateChanged(pPVar2);
+    PartyHost_GamestateChanged(party);
     return;
   }
   return;
@@ -4790,20 +4794,20 @@ void __cdecl OnlineTournament_RequestMatchmakingBracket(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_Enter(int param_1)
+void __cdecl OnlineTournament_Enter(int controllerIndex)
 
 {
   int iVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
-  s_lobbyController = param_1;
+  s_lobbyController = controllerIndex;
   s_enteredStateTime = Sys_Milliseconds();
   Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
   s_tournamentState = BRACKET_MATCHMAKING;
-  pPVar2 = Party_GetActiveParty();
-  iVar1 = Party_AreWeHost(pPVar2);
+  party = Party_GetActiveParty();
+  iVar1 = Party_AreWeHost(party);
   if (iVar1 != 0) {
-    PartyHost_GamestateChanged(pPVar2);
+    PartyHost_GamestateChanged(party);
   }
   s_lastFrameTime = Sys_Milliseconds();
   return;
@@ -4824,11 +4828,11 @@ void __cdecl OnlineTournament_Enter(int param_1)
 void __cdecl OnlineTournament_Leave(void)
 
 {
-  TournamentState TVar1;
-  ParticipationStatus PVar2;
-  bool bVar3;
-  ulong64 uVar4;
-  schar sVar5;
+  TournamentState value;
+  ParticipationStatus value_00;
+  bool bVar1;
+  ulong64 userId;
+  schar value_01;
   undefined1 auStackY_11c8 [32];
   DLogContext local_1178;
   undefined1 local_1018 [4096];
@@ -4837,30 +4841,30 @@ void __cdecl OnlineTournament_Leave(void)
   local_18 = __security_cookie ^ (ulonglong)auStackY_11c8;
   if (-1 < s_lobbyController) {
     Com_Printf(0x19,"Tournament: Leaving all tournament related things.\n");
-    uVar4 = DLog_GetUserId(s_lobbyController);
-    PVar2 = s_myParticipationStatus;
-    TVar1 = s_tournamentState;
-    sVar5 = (schar)s_myCurrentRound;
+    userId = DLog_GetUserId(s_lobbyController);
+    value_00 = s_myParticipationStatus;
+    value = s_tournamentState;
+    value_01 = (schar)s_myCurrentRound;
     if ((0x7fff < s_myCurrentRound) || (0xff < (ushort)(s_myCurrentRound + 0x80))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    bVar3 = DLog_IsActive();
-    if (bVar3) {
-      bVar3 = DLog_CreateContext(&local_1178,uVar4,local_1018,0x1000);
-      if (bVar3) {
-        bVar3 = DLog_IsActive();
-        if (bVar3) {
-          bVar3 = DLog_BeginEvent(&local_1178,"dlog_event_tournament_back_out");
+    bVar1 = DLog_IsActive();
+    if (bVar1) {
+      bVar1 = DLog_CreateContext(&local_1178,userId,local_1018,0x1000);
+      if (bVar1) {
+        bVar1 = DLog_IsActive();
+        if (bVar1) {
+          bVar1 = DLog_BeginEvent(&local_1178,"dlog_event_tournament_back_out");
           local_1178.autoEndEvent = true;
-          if (bVar3) {
-            bVar3 = DLog_UInt8(&local_1178,"state",TVar1);
-            if (bVar3) {
-              bVar3 = DLog_Int8(&local_1178,"round",sVar5);
-              if (bVar3) {
-                bVar3 = DLog_UInt8(&local_1178,"participation_state",PVar2);
-                if (bVar3) {
+          if (bVar1) {
+            bVar1 = DLog_UInt8(&local_1178,"state",value);
+            if (bVar1) {
+              bVar1 = DLog_Int8(&local_1178,"round",value_01);
+              if (bVar1) {
+                bVar1 = DLog_UInt8(&local_1178,"participation_state",value_00);
+                if (bVar1) {
                   DLog_RecordContext(&local_1178);
                 }
               }
@@ -4913,17 +4917,17 @@ void __cdecl OnlineTournament_HandleCancelMatchmakingForBracket(void)
 // global s_chatLobbyID 14b6b3b98 HighGlobal ulong64 (8)
 
 void __cdecl
-OnlineTournament_OnChatChannelUpdate(bdChannelInfo *param_1,bdChannelMember *param_2,uchar param_3)
+OnlineTournament_OnChatChannelUpdate(bdChannelInfo *channel,bdChannelMember *member,uchar status)
 
 {
   XUID this;
-  char *pcVar1;
+  char *fmt;
   XUID local_res8;
   undefined1 local_res20 [8];
   
-  if (param_1->m_channelID == s_chatLobbyID) {
-    if (param_3 != '\0') {
-      if (param_3 != '\x01') {
+  if (channel->m_channelID == s_chatLobbyID) {
+    if (status != '\0') {
+      if (status != '\x01') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                            0xac6,ASSERT_TYPE_ASSERT,"",
@@ -4935,14 +4939,14 @@ OnlineTournament_OnChatChannelUpdate(bdChannelInfo *param_1,bdChannelMember *par
       XUID::operator==((XUID *)this.m_id,&local_res8);
       return;
     }
-    pcVar1 = "Tournament: %s (%llu) has left our chat channel\n";
+    fmt = "Tournament: %s (%llu) has left our chat channel\n";
   }
   else {
-    pcVar1 = 
+    fmt = 
     "Tournament: Ignoring chat channel update because it isn\'t for our chat channel (%llu != %llu)\n"
     ;
   }
-  Com_Printf(0x19,pcVar1);
+  Com_Printf(0x19,fmt);
   return;
 }
 
@@ -4957,7 +4961,8 @@ OnlineTournament_OnChatChannelUpdate(bdChannelInfo *param_1,bdChannelMember *par
 
 void __cdecl
 OnlineTournament_OnChatChannelMessage
-          (ulong64 param_1,ulong64 param_2,char *param_3,uint param_4,void *param_5,uint param_6)
+          (ulong64 channelID,ulong64 senderID,char *senderName,uint chatMessageType,void *message,
+          uint messageSize)
 
 {
   ulong64 uVar1;
@@ -4978,27 +4983,27 @@ OnlineTournament_OnChatChannelMessage
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == s_chatLobbyID) {
-    if ((char)param_4 == '\0') {
+  if (channelID == s_chatLobbyID) {
+    if ((char)chatMessageType == '\0') {
       Com_sprintf_truncate(local_b8,0x80,"Match Update: mmLobbyID %llu, team 0 %d, team 1 %d");
     }
-    else if ((param_4 & 0xff) == 1) {
-      Core_strcpy_truncate(local_b8,0x80,param_5);
+    else if ((chatMessageType & 0xff) == 1) {
+      Core_strcpy_truncate(local_b8,0x80,message);
     }
     else {
       Core_strcpy_truncate(local_b8,0x80,"Unable to convert message to string!");
     }
     Com_Printf(0x19,"Tournament: Received Chat: %s:%s\n");
-    if (0xff < param_4) {
+    if (0xff < chatMessageType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if ((char)param_4 == '\0') {
+    if ((char)chatMessageType == '\0') {
       puVar11 = &s_currentBracket.matchStatus[0].lobbyID;
       uVar7 = 0;
       do {
-        if (*puVar11 == *(ulong64 *)param_5) {
+        if (*puVar11 == *(ulong64 *)message) {
           if (-1 < (int)uVar7) {
             iVar8 = s_statusUpdateIndex[(int)uVar7];
             if (0xe < uVar7) {
@@ -5017,7 +5022,7 @@ OnlineTournament_OnChatChannelMessage
                                 (int)(((longlong)iVar10 / 6 + ((longlong)iVar10 >> 0x3f) &
                                       0xffffffffU) >> 0x1f)) * -6;
               s_statusUpdateIndex[(int)uVar7] = iVar10;
-              puVar5 = (undefined8 *)((longlong)param_5 + 8);
+              puVar5 = (undefined8 *)((longlong)message + 8);
               pMVar6 = s_statusUpdates[(int)uVar7] + iVar10;
               do {
                 pMVar12 = pMVar6;
@@ -5300,7 +5305,7 @@ void __cdecl OnlineTournament_StartSim(void)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_SetBracket(OnlineTournamentBracket *param_1)
+void __cdecl OnlineTournament_SetBracket(OnlineTournamentBracket *fakeBracket)
 
 {
   ulong64 uVar1;
@@ -5310,33 +5315,33 @@ void __cdecl OnlineTournament_SetBracket(OnlineTournamentBracket *param_1)
   lVar3 = 9;
   pOVar2 = &s_currentBracket;
   do {
-    uVar1 = param_1->participants[0].m_id;
-    pOVar2->tournamentID = param_1->tournamentID;
+    uVar1 = fakeBracket->participants[0].m_id;
+    pOVar2->tournamentID = fakeBracket->tournamentID;
     pOVar2->participants[0].m_id = uVar1;
-    uVar1 = param_1->participants[2].m_id;
-    pOVar2->participants[1].m_id = param_1->participants[1].m_id;
+    uVar1 = fakeBracket->participants[2].m_id;
+    pOVar2->participants[1].m_id = fakeBracket->participants[1].m_id;
     pOVar2->participants[2].m_id = uVar1;
-    uVar1 = param_1->participants[4].m_id;
-    pOVar2->participants[3].m_id = param_1->participants[3].m_id;
+    uVar1 = fakeBracket->participants[4].m_id;
+    pOVar2->participants[3].m_id = fakeBracket->participants[3].m_id;
     pOVar2->participants[4].m_id = uVar1;
-    uVar1 = param_1->participants[6].m_id;
-    pOVar2->participants[5].m_id = param_1->participants[5].m_id;
+    uVar1 = fakeBracket->participants[6].m_id;
+    pOVar2->participants[5].m_id = fakeBracket->participants[5].m_id;
     pOVar2->participants[6].m_id = uVar1;
-    uVar1 = param_1->participants[8].m_id;
-    pOVar2->participants[7].m_id = param_1->participants[7].m_id;
+    uVar1 = fakeBracket->participants[8].m_id;
+    pOVar2->participants[7].m_id = fakeBracket->participants[7].m_id;
     pOVar2->participants[8].m_id = uVar1;
-    uVar1 = param_1->participants[10].m_id;
-    pOVar2->participants[9].m_id = param_1->participants[9].m_id;
+    uVar1 = fakeBracket->participants[10].m_id;
+    pOVar2->participants[9].m_id = fakeBracket->participants[9].m_id;
     pOVar2->participants[10].m_id = uVar1;
-    uVar1 = param_1->participants[0xc].m_id;
-    pOVar2->participants[0xb].m_id = param_1->participants[0xb].m_id;
+    uVar1 = fakeBracket->participants[0xc].m_id;
+    pOVar2->participants[0xb].m_id = fakeBracket->participants[0xb].m_id;
     pOVar2->participants[0xc].m_id = uVar1;
-    uVar1 = param_1->participants[0xe].m_id;
-    pOVar2->participants[0xd].m_id = param_1->participants[0xd].m_id;
+    uVar1 = fakeBracket->participants[0xe].m_id;
+    pOVar2->participants[0xd].m_id = fakeBracket->participants[0xd].m_id;
     pOVar2->participants[0xe].m_id = uVar1;
     lVar3 = lVar3 + -1;
     pOVar2 = (OnlineTournamentBracket *)(pOVar2->participants + 0xf);
-    param_1 = (OnlineTournamentBracket *)(param_1->participants + 0xf);
+    fakeBracket = (OnlineTournamentBracket *)(fakeBracket->participants + 0xf);
   } while (lVar3 != 0);
   return;
 }
@@ -5346,7 +5351,7 @@ void __cdecl OnlineTournament_SetBracket(OnlineTournamentBracket *param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_GetBracket(OnlineTournamentBracket *param_1)
+void __cdecl OnlineTournament_GetBracket(OnlineTournamentBracket *bracket)
 
 {
   ulong64 uVar1;
@@ -5357,32 +5362,32 @@ void __cdecl OnlineTournament_GetBracket(OnlineTournamentBracket *param_1)
   pOVar2 = &s_currentBracket;
   do {
     uVar1 = pOVar2->participants[0].m_id;
-    param_1->tournamentID = pOVar2->tournamentID;
-    param_1->participants[0].m_id = uVar1;
+    bracket->tournamentID = pOVar2->tournamentID;
+    bracket->participants[0].m_id = uVar1;
     uVar1 = pOVar2->participants[2].m_id;
-    param_1->participants[1].m_id = pOVar2->participants[1].m_id;
-    param_1->participants[2].m_id = uVar1;
+    bracket->participants[1].m_id = pOVar2->participants[1].m_id;
+    bracket->participants[2].m_id = uVar1;
     uVar1 = pOVar2->participants[4].m_id;
-    param_1->participants[3].m_id = pOVar2->participants[3].m_id;
-    param_1->participants[4].m_id = uVar1;
+    bracket->participants[3].m_id = pOVar2->participants[3].m_id;
+    bracket->participants[4].m_id = uVar1;
     uVar1 = pOVar2->participants[6].m_id;
-    param_1->participants[5].m_id = pOVar2->participants[5].m_id;
-    param_1->participants[6].m_id = uVar1;
+    bracket->participants[5].m_id = pOVar2->participants[5].m_id;
+    bracket->participants[6].m_id = uVar1;
     uVar1 = pOVar2->participants[8].m_id;
-    param_1->participants[7].m_id = pOVar2->participants[7].m_id;
-    param_1->participants[8].m_id = uVar1;
+    bracket->participants[7].m_id = pOVar2->participants[7].m_id;
+    bracket->participants[8].m_id = uVar1;
     uVar1 = pOVar2->participants[10].m_id;
-    param_1->participants[9].m_id = pOVar2->participants[9].m_id;
-    param_1->participants[10].m_id = uVar1;
+    bracket->participants[9].m_id = pOVar2->participants[9].m_id;
+    bracket->participants[10].m_id = uVar1;
     uVar1 = pOVar2->participants[0xc].m_id;
-    param_1->participants[0xb].m_id = pOVar2->participants[0xb].m_id;
-    param_1->participants[0xc].m_id = uVar1;
+    bracket->participants[0xb].m_id = pOVar2->participants[0xb].m_id;
+    bracket->participants[0xc].m_id = uVar1;
     uVar1 = pOVar2->participants[0xe].m_id;
-    param_1->participants[0xd].m_id = pOVar2->participants[0xd].m_id;
-    param_1->participants[0xe].m_id = uVar1;
+    bracket->participants[0xd].m_id = pOVar2->participants[0xd].m_id;
+    bracket->participants[0xe].m_id = uVar1;
     lVar3 = lVar3 + -1;
     pOVar2 = (OnlineTournamentBracket *)(pOVar2->participants + 0xf);
-    param_1 = (OnlineTournamentBracket *)(param_1->participants + 0xf);
+    bracket = (OnlineTournamentBracket *)(bracket->participants + 0xf);
   } while (lVar3 != 0);
   return;
 }
@@ -5390,10 +5395,10 @@ void __cdecl OnlineTournament_GetBracket(OnlineTournamentBracket *param_1)
 
 // 140E54810  OnlineTournament_GetStatusUpdate  (online/online_tournament.cpp:2877)
 
-void __cdecl OnlineTournament_GetStatusUpdate(MatchStatusUpdate *param_1)
+void __cdecl OnlineTournament_GetStatusUpdate(MatchStatusUpdate *statusUpdate)
 
 {
-  memcpy(param_1,s_statusUpdates,0x8430);
+  memcpy(statusUpdate,s_statusUpdates,0x8430);
   return;
 }
 
@@ -5402,7 +5407,7 @@ void __cdecl OnlineTournament_GetStatusUpdate(MatchStatusUpdate *param_1)
 // global s_statusUpdateIndex 14b6b3b70 HighGlobal undefined8 (8)
 // global s_statusUpdateIndex 14b6b3b90 HighGlobal int (4)
 
-void __cdecl OnlineTournament_GetStatusUpdateIndex(int *param_1)
+void __cdecl OnlineTournament_GetStatusUpdateIndex(int *statusUpdateIndex)
 
 {
   undefined8 uVar1;
@@ -5412,15 +5417,15 @@ void __cdecl OnlineTournament_GetStatusUpdateIndex(int *param_1)
   uVar3 = s_statusUpdateIndex._24_8_;
   uVar2 = s_statusUpdateIndex._16_8_;
   uVar1 = s_statusUpdateIndex._8_8_;
-  *(undefined8 *)param_1 = s_statusUpdateIndex._0_8_;
-  *(undefined8 *)(param_1 + 2) = uVar1;
-  *(undefined8 *)(param_1 + 4) = uVar2;
-  *(undefined8 *)(param_1 + 6) = uVar3;
+  *(undefined8 *)statusUpdateIndex = s_statusUpdateIndex._0_8_;
+  *(undefined8 *)(statusUpdateIndex + 2) = uVar1;
+  *(undefined8 *)(statusUpdateIndex + 4) = uVar2;
+  *(undefined8 *)(statusUpdateIndex + 6) = uVar3;
   uVar1 = s_statusUpdateIndex._40_8_;
-  *(undefined8 *)(param_1 + 8) = s_statusUpdateIndex._32_8_;
-  *(undefined8 *)(param_1 + 10) = uVar1;
-  *(undefined8 *)(param_1 + 0xc) = s_statusUpdateIndex._48_8_;
-  param_1[0xe] = s_statusUpdateIndex[0xe];
+  *(undefined8 *)(statusUpdateIndex + 8) = s_statusUpdateIndex._32_8_;
+  *(undefined8 *)(statusUpdateIndex + 10) = uVar1;
+  *(undefined8 *)(statusUpdateIndex + 0xc) = s_statusUpdateIndex._48_8_;
+  statusUpdateIndex[0xe] = s_statusUpdateIndex[0xe];
   return;
 }
 
@@ -5446,10 +5451,10 @@ bool __cdecl OnlineTournament_IsScreenDebugEnabled(void)
 
 // 140E54C20  OnlineTournament_GetTournamentStateStringForState  (online/online_tournament.cpp:2899)
 
-char * __cdecl OnlineTournament_GetTournamentStateStringForState(TournamentState param_1)
+char * __cdecl OnlineTournament_GetTournamentStateStringForState(TournamentState state)
 
 {
-  return s_tournamentStateNames[param_1];
+  return s_tournamentStateNames[state];
 }
 
 
@@ -5465,10 +5470,10 @@ char * __cdecl OnlineTournament_GetCurrentTournamentStateString(void)
 
 // 140E54C00  OnlineTournament_GetTournamentLobbyTaskStringForTaskType  (online/online_tournament.cpp:2911)
 
-char * __cdecl OnlineTournament_GetTournamentLobbyTaskStringForTaskType(LobbyTaskType param_1)
+char * __cdecl OnlineTournament_GetTournamentLobbyTaskStringForTaskType(LobbyTaskType taskType)
 
 {
-  return s_tournamentTaskTypeNames[param_1];
+  return s_tournamentTaskTypeNames[taskType];
 }
 
 
@@ -5486,10 +5491,10 @@ char * __cdecl OnlineTournament_GetCurrentTournamentLobbyTaskString(void)
 
 char * __cdecl
 OnlineTournament_GetTournamentChatChannelCommunicationStateStringForState
-          (LobbyCommunicationState param_1)
+          (LobbyCommunicationState lobbyCommunicationState)
 
 {
-  return s_tournamentChatChannelCommunicationStateNames[param_1];
+  return s_tournamentChatChannelCommunicationStateNames[lobbyCommunicationState];
 }
 
 
@@ -5529,21 +5534,21 @@ char * __cdecl OnlineTournament_GetMyTourneyDataString(void)
 {
   int iVar1;
   MatchStatus *pMVar2;
-  ushort uVar3;
-  ushort uVar4;
-  bool bVar5;
-  ulong64 uVar6;
-  char *pcVar7;
-  uint uVar8;
+  ushort roundIndex;
+  ushort matchIndex;
+  bool bVar3;
+  ulong64 uVar4;
+  char *pcVar5;
+  uint uVar6;
   
-  uVar4 = s_myCurrentMatch;
-  uVar3 = s_myCurrentRound;
-  uVar8 = (uint)s_myCurrentRound;
-  uVar6 = OnlineMatchmakerOmniscient::GetTournamentID(&OnlineMatchmakerOmniscient::ms_instance);
-  if ((s_currentBracket.tournamentID == uVar6) && (JOINING_BRACKET < s_tournamentState)) {
-    if ((int)uVar8 < s_currentBracket.totalRounds) {
-      uVar8 = OnlineTournament_GetMatchStorageIndex(uVar3,uVar4);
-      if (0xe < uVar8) {
+  matchIndex = s_myCurrentMatch;
+  roundIndex = s_myCurrentRound;
+  uVar6 = (uint)s_myCurrentRound;
+  uVar4 = OnlineMatchmakerOmniscient::GetTournamentID(&OnlineMatchmakerOmniscient::ms_instance);
+  if ((s_currentBracket.tournamentID == uVar4) && (JOINING_BRACKET < s_tournamentState)) {
+    if ((int)uVar6 < s_currentBracket.totalRounds) {
+      uVar6 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
+      if (0xe < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                            0x1106,ASSERT_TYPE_ASSERT,
@@ -5552,21 +5557,21 @@ char * __cdecl OnlineTournament_GetMyTourneyDataString(void)
                            "matchStorageIndex doesn\'t index ARRAY_COUNT( s_currentBracket.matchStatus )\n\t%i not in [0, %i)"
                           );
       }
-      pMVar2 = s_currentBracket.matchStatus + (int)uVar8;
+      pMVar2 = s_currentBracket.matchStatus + (int)uVar6;
       iVar1._0_1_ = pMVar2->winner;
       iVar1._1_1_ = pMVar2->field_0xd;
       iVar1._2_2_ = pMVar2->_padding_;
-      if ((iVar1 != 0) || (s_currentBracket.matchStatus[(int)uVar8].expired != false))
+      if ((iVar1 != 0) || (s_currentBracket.matchStatus[(int)uVar6].expired != false))
       goto LAB_140e540cc;
     }
-    bVar5 = OnlineTournament_IsMatchInProgress(uVar3,uVar4);
-    if (!bVar5) {
-      OnlineTournament_AreMatchPrereqsComplete(uVar3,uVar4);
+    bVar3 = OnlineTournament_IsMatchInProgress(roundIndex,matchIndex);
+    if (!bVar3) {
+      OnlineTournament_AreMatchPrereqsComplete(roundIndex,matchIndex);
     }
   }
 LAB_140e540cc:
-  pcVar7 = va("Round: %d, Match: %d, Match Status: %s");
-  return pcVar7;
+  pcVar5 = va("Round: %d, Match: %d, Match Status: %s");
+  return pcVar5;
 }
 
 
@@ -5603,38 +5608,39 @@ LAB_140e540cc:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineTournament_ProcessDoc_MMTournamentState(char *param_1,int param_2)
+void __cdecl
+OnlineTournament_ProcessDoc_MMTournamentState(char *tournamentState,int tournamentStateLength)
 
 {
   char *pcVar1;
   CmdText *pCVar2;
-  bool *pbVar3;
-  MatchStatus *pMVar4;
+  bool *value;
+  MatchStatus *pMVar3;
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  team_t tVar8;
-  int iVar9;
-  LocalClientNum_t LVar10;
-  XUID XVar11;
-  scrContext_t *psVar12;
+  bool bVar6;
+  team_t tVar7;
+  int iVar8;
+  LocalClientNum_t LVar9;
+  XUID XVar10;
+  scrContext_t *psVar11;
   undefined7 extraout_var;
-  PartyData *pPVar13;
-  ulong64 uVar14;
-  char *pcVar15;
+  PartyData *pPVar12;
+  ulong64 uVar13;
+  char *pcVar14;
   undefined7 extraout_var_00;
+  ulonglong uVar15;
   ulonglong uVar16;
-  ulonglong uVar17;
-  longlong lVar18;
-  ushort uVar19;
-  int iVar20;
+  longlong lVar17;
+  ushort uVar18;
+  int iVar19;
   XUID *this;
-  team_t *ptVar21;
-  ulonglong uVar22;
-  uint uVar23;
-  int iVar24;
-  longlong lVar25;
-  uint uVar26;
+  team_t *ptVar20;
+  ulonglong uVar21;
+  uint uVar22;
+  int iVar23;
+  longlong lVar24;
+  uint uVar25;
   undefined1 auStackY_508 [32];
   ushort local_4c8;
   int local_4c4;
@@ -5675,109 +5681,109 @@ void __cdecl OnlineTournament_ProcessDoc_MMTournamentState(char *param_1,int par
   bdJSONDeserializer::bdJSONDeserializer(&local_450);
   Com_Printf(0x19,"%s\n");
   s_tournamentStateUpdateCount = s_tournamentStateUpdateCount + 1;
-  bVar7 = bdJSONDeserializer::parse(&local_450,param_1);
-  if (!bVar7) goto LAB_140e59b3d;
+  bVar6 = bdJSONDeserializer::parse(&local_450,tournamentState);
+  if (!bVar6) goto LAB_140e59b3d;
   bdJSONDeserializer::bdJSONDeserializer(&local_3e8);
   bdJSONDeserializer::bdJSONDeserializer(&local_3a8);
   bdJSONDeserializer::bdJSONDeserializer(&local_408);
   bdJSONDeserializer::bdJSONDeserializer(&local_428);
-  bVar7 = bdJSONDeserializer::getUInt64(&local_450,"tournamentID",&s_currentBracket.tournamentID);
-  if (!bVar7) {
+  bVar6 = bdJSONDeserializer::getUInt64(&local_450,"tournamentID",&s_currentBracket.tournamentID);
+  if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xba8,
                        ASSERT_TYPE_ASSERT,
                        "(jsonDeserializer.getUInt64( \"tournamentID\", s_currentBracket.tournamentID ))"
                        ,"%s");
   }
-  bVar7 = bdJSONDeserializer::getString(&local_450,"tournamentStatus",local_78,0x40);
-  if (!bVar7) {
+  bVar6 = bdJSONDeserializer::getString(&local_450,"tournamentStatus",local_78,0x40);
+  if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xba9,
                        ASSERT_TYPE_ASSERT,
                        "(jsonDeserializer.getString( \"tournamentStatus\", tournamentStatus, ( sizeof( *array_counter( tournamentStatus ) ) + 0 ) ))"
                        ,"%s");
   }
-  lVar18 = 7;
+  lVar17 = 7;
+  uVar21 = 0;
   uVar22 = 0;
-  uVar23 = 0;
-  uVar17 = uVar22;
-  lVar25 = 7;
+  uVar16 = uVar21;
+  lVar24 = 7;
   do {
-    pcVar15 = local_78 + uVar17;
-    pcVar1 = "FORMING" + uVar17;
-    uVar17 = uVar17 + 1;
-    if (lVar25 == 0) break;
-    uVar16 = uVar22;
-    if (*pcVar15 != *pcVar1) goto LAB_140e58adc;
-    lVar25 = lVar25 + -1;
-  } while (*pcVar15 != '\0');
+    pcVar14 = local_78 + uVar16;
+    pcVar1 = "FORMING" + uVar16;
+    uVar16 = uVar16 + 1;
+    if (lVar24 == 0) break;
+    uVar15 = uVar21;
+    if (*pcVar14 != *pcVar1) goto LAB_140e58adc;
+    lVar24 = lVar24 + -1;
+  } while (*pcVar14 != '\0');
   s_currentBracket.mmStatus = FORMING;
   goto LAB_140e588f6;
   while( true ) {
-    if (*pcVar15 != "PLAYING"[uVar16]) {
-      uVar17 = uVar22;
-      lVar18 = 4;
+    if (*pcVar14 != "PLAYING"[uVar15]) {
+      uVar16 = uVar21;
+      lVar17 = 4;
       goto LAB_140e58b1b;
     }
-    uVar16 = uVar16 + 1;
-    lVar18 = lVar18 + -1;
-    if (*pcVar15 == '\0') break;
+    uVar15 = uVar15 + 1;
+    lVar17 = lVar17 + -1;
+    if (*pcVar14 == '\0') break;
 LAB_140e58adc:
-    pcVar15 = local_78 + uVar16;
-    if (lVar18 == 0) break;
+    pcVar14 = local_78 + uVar15;
+    if (lVar17 == 0) break;
   }
   s_currentBracket.mmStatus = PLAYING;
   goto LAB_140e588f6;
   while( true ) {
-    if (*pcVar15 != *pcVar1) {
+    if (*pcVar14 != *pcVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xbb9
                          ,ASSERT_TYPE_ASSERT,"",
                          "Tournament: unknown tournament status received from tournament status doc: %s"
                         );
     }
-    lVar18 = lVar18 + -1;
-    if (*pcVar15 == '\0') break;
+    lVar17 = lVar17 + -1;
+    if (*pcVar14 == '\0') break;
 LAB_140e58b1b:
-    pcVar15 = local_78 + uVar17;
-    pcVar1 = &s_DONE + uVar17;
-    uVar17 = uVar17 + 1;
-    if (lVar18 == 0) break;
+    pcVar14 = local_78 + uVar16;
+    pcVar1 = &s_DONE + uVar16;
+    uVar16 = uVar16 + 1;
+    if (lVar17 == 0) break;
   }
   s_currentBracket.mmStatus = DONE;
 LAB_140e588f6:
-  bVar7 = bdJSONDeserializer::getArray(&local_450,"players",&local_408);
-  if (bVar7) {
+  bVar6 = bdJSONDeserializer::getArray(&local_450,"players",&local_408);
+  if (bVar6) {
     bdJSONDeserializer::bdJSONDeserializer(&local_478);
     this = local_2f8;
-    lVar18 = 0x50;
+    lVar17 = 0x50;
     do {
       XUID::XUID(this);
       this = this + 1;
-      lVar18 = lVar18 + -1;
-    } while (lVar18 != 0);
+      lVar17 = lVar17 + -1;
+    } while (lVar17 != 0);
     memset(local_2f8,0,0x280);
-    uVar19 = 0;
-    bVar7 = bdJSONDeserializer::getObject(&local_408,0,&local_478);
-    if (bVar7) {
+    uVar18 = 0;
+    bVar6 = bdJSONDeserializer::getObject(&local_408,0,&local_478);
+    if (bVar6) {
       do {
-        bVar7 = bdJSONDeserializer::getUInt64(&local_478,"playerID",(ulong64 *)local_4b8);
-        if (!bVar7) {
+        bVar6 = bdJSONDeserializer::getUInt64(&local_478,"playerID",(ulong64 *)local_4b8);
+        if (!bVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                              0xbc9,ASSERT_TYPE_ASSERT,
                              "(playerObject.getUInt64( \"playerID\", xuidTemp ))","%s");
         }
-        XVar11 = XUID::FromUInt64((ulong64)&local_4b0);
-        XUID::operator=(local_2f8 + uVar19,(XUID *)XVar11.m_id);
-        uVar23 = (int)uVar22 + 1;
-        uVar22 = (ulonglong)uVar23;
-        uVar19 = uVar19 + 1;
-        bVar7 = bdJSONDeserializer::getObject(&local_408,(uint)uVar19,&local_478);
-      } while (bVar7);
+        XVar10 = XUID::FromUInt64((ulong64)&local_4b0);
+        XUID::operator=(local_2f8 + uVar18,(XUID *)XVar10.m_id);
+        uVar22 = (int)uVar21 + 1;
+        uVar21 = (ulonglong)uVar22;
+        uVar18 = uVar18 + 1;
+        bVar6 = bdJSONDeserializer::getObject(&local_408,(uint)uVar18,&local_478);
+      } while (bVar6);
     }
-    pdVar5 = DVARINT_online_tournament_state_update_count_to_start_checking_party_togetherness;
-    uVar26 = 0;
+    pdVar4 = DVARINT_online_tournament_state_update_count_to_start_checking_party_togetherness;
+    uVar25 = 0;
     if (DVARINT_online_tournament_state_update_count_to_start_checking_party_togetherness ==
         (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5786,18 +5792,18 @@ LAB_140e588f6:
     }
     Dvar_CheckFrontendServerThread
               (DVARINT_online_tournament_state_update_count_to_start_checking_party_togetherness);
-    if ((pdVar5->current).integer <= s_tournamentStateUpdateCount) {
+    if ((pdVar4->current).integer <= s_tournamentStateUpdateCount) {
       do {
-        iVar20 = 0;
-        iVar9 = Party_IsMemberIndexDataAvailable(&g_partyData,uVar26);
-        if (iVar9 != 0) {
+        iVar19 = 0;
+        iVar8 = Party_IsMemberIndexDataAvailable(&g_partyData,uVar25);
+        if (iVar8 != 0) {
           Party_GetXuid((PartyData *)local_4b8,0x4bc2bee0);
-          if (0 < (int)uVar23) {
+          if (0 < (int)uVar22) {
             do {
-              bVar7 = XUID::operator==((XUID *)local_4b8,local_2f8 + iVar20);
-              if (bVar7) goto LAB_140e58d09;
-              iVar20 = iVar20 + 1;
-            } while (iVar20 < (int)uVar23);
+              bVar6 = XUID::operator==((XUID *)local_4b8,local_2f8 + iVar19);
+              if (bVar6) goto LAB_140e58d09;
+              iVar19 = iVar19 + 1;
+            } while (iVar19 < (int)uVar22);
           }
           if (s_currentBracket.mmStatus == FORMING) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e88cf8);
@@ -5806,22 +5812,21 @@ LAB_140e588f6:
             Com_PrintWarning(0x19,
                              "Tournament: leaving private party and forming a new one because the bracket is no longer FORMING but my party isn\'t intact.  This actually shouldn\'t happen under normal circumstances!\n"
                             );
-            LVar10 = CL_Mgr_GetClientFromController(s_lobbyController);
-            pCVar2 = s_cmd_textArray + (int)LVar10;
+            LVar9 = CL_Mgr_GetClientFromController(s_lobbyController);
+            pCVar2 = s_cmd_textArray + (int)LVar9;
             if (pCVar2 == (CmdText *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x149,
                                  ASSERT_TYPE_ASSERT,"(cmd_text)","%s");
             }
             Sys_EnterCriticalSection(CRITSECT_CBUF);
-            iVar9 = strlen_noncrt("xstopprivateparty\n");
-            if (s_cmd_textArray[(int)LVar10].cmdsize + iVar9 < s_cmd_textArray[(int)LVar10].maxsize)
-            {
-              memcpy_noncrt(pCVar2->data + s_cmd_textArray[(int)LVar10].cmdsize,
-                            "xstopprivateparty\n",(longlong)(iVar9 + 1));
-              s_cmd_textArray[(int)LVar10].cmdsize = s_cmd_textArray[(int)LVar10].cmdsize + iVar9;
-              psVar12 = ScriptContext_Server();
-              Scr_MonitorCommand(psVar12,"xstopprivateparty\n");
+            iVar8 = strlen_noncrt("xstopprivateparty\n");
+            if (s_cmd_textArray[(int)LVar9].cmdsize + iVar8 < s_cmd_textArray[(int)LVar9].maxsize) {
+              memcpy_noncrt(pCVar2->data + s_cmd_textArray[(int)LVar9].cmdsize,"xstopprivateparty\n"
+                            ,(longlong)(iVar8 + 1));
+              s_cmd_textArray[(int)LVar9].cmdsize = s_cmd_textArray[(int)LVar9].cmdsize + iVar8;
+              psVar11 = ScriptContext_Server();
+              Scr_MonitorCommand(psVar11,"xstopprivateparty\n");
             }
             else {
               Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
@@ -5833,14 +5838,13 @@ LAB_140e588f6:
                                  ASSERT_TYPE_ASSERT,"(cmd_text)","%s");
             }
             Sys_EnterCriticalSection(CRITSECT_CBUF);
-            iVar9 = strlen_noncrt("xstartprivateparty\n");
-            if (s_cmd_textArray[(int)LVar10].cmdsize + iVar9 < s_cmd_textArray[(int)LVar10].maxsize)
-            {
-              memcpy_noncrt(pCVar2->data + s_cmd_textArray[(int)LVar10].cmdsize,
-                            "xstartprivateparty\n",(longlong)(iVar9 + 1));
-              s_cmd_textArray[(int)LVar10].cmdsize = s_cmd_textArray[(int)LVar10].cmdsize + iVar9;
-              psVar12 = ScriptContext_Server();
-              Scr_MonitorCommand(psVar12,"xstartprivateparty\n");
+            iVar8 = strlen_noncrt("xstartprivateparty\n");
+            if (s_cmd_textArray[(int)LVar9].cmdsize + iVar8 < s_cmd_textArray[(int)LVar9].maxsize) {
+              memcpy_noncrt(pCVar2->data + s_cmd_textArray[(int)LVar9].cmdsize,
+                            "xstartprivateparty\n",(longlong)(iVar8 + 1));
+              s_cmd_textArray[(int)LVar9].cmdsize = s_cmd_textArray[(int)LVar9].cmdsize + iVar8;
+              psVar11 = ScriptContext_Server();
+              Scr_MonitorCommand(psVar11,"xstartprivateparty\n");
             }
             else {
               Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
@@ -5849,54 +5853,54 @@ LAB_140e588f6:
           }
         }
 LAB_140e58d09:
-        uVar26 = uVar26 + 1;
-      } while ((int)uVar26 < 200);
+        uVar25 = uVar25 + 1;
+      } while ((int)uVar25 < 200);
     }
     bdJSONDeserializer::~bdJSONDeserializer(&local_478);
   }
   if (s_currentBracket.mmStatus != FORMING) {
-    bVar7 = bdJSONDeserializer::getObject(&local_450,"tournamentDefinition",&local_428);
-    if (!bVar7) {
+    bVar6 = bdJSONDeserializer::getObject(&local_450,"tournamentDefinition",&local_428);
+    if (!bVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xc2c
                          ,ASSERT_TYPE_ASSERT,"",
                          "Tournament: received tournament state without a tournament definition");
     }
-    bVar7 = bdJSONDeserializer::getInt32(&local_428,"teamSize",&s_currentBracket.teamSize);
-    if (!bVar7) {
+    bVar6 = bdJSONDeserializer::getInt32(&local_428,"teamSize",&s_currentBracket.teamSize);
+    if (!bVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xc04
                          ,ASSERT_TYPE_ASSERT,
                          "(tournamentDefinitionObject.getInt32( \"teamSize\", s_currentBracket.teamSize ))"
                          ,"%s");
     }
-    bVar7 = bdJSONDeserializer::getInt32(&local_428,"numTeams",&s_currentBracket.teamCount);
-    if (!bVar7) {
+    bVar6 = bdJSONDeserializer::getInt32(&local_428,"numTeams",&s_currentBracket.teamCount);
+    if (!bVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xc05
                          ,ASSERT_TYPE_ASSERT,
                          "(tournamentDefinitionObject.getInt32( \"numTeams\", s_currentBracket.teamCount ))"
                          ,"%s");
     }
-    bVar7 = bdJSONDeserializer::getInt32(&local_428,"numPlayers",&s_currentBracket.participantCount)
+    bVar6 = bdJSONDeserializer::getInt32(&local_428,"numPlayers",&s_currentBracket.participantCount)
     ;
-    pdVar5 = DVARINT_online_tournament_min_bracket_team_count;
-    if (!bVar7) {
+    pdVar4 = DVARINT_online_tournament_min_bracket_team_count;
+    if (!bVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xc06
                          ,ASSERT_TYPE_ASSERT,
                          "(tournamentDefinitionObject.getInt32( \"numPlayers\", s_currentBracket.participantCount ))"
                          ,"%s");
     }
-    iVar9 = 8;
+    iVar8 = 8;
     if (DVARINT_online_tournament_min_bracket_team_count == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_online_tournament_min_bracket_team_count);
-    pdVar6 = DVARINT_online_tournament_min_bracket_team_count;
-    if (8 < (pdVar5->current).integer) {
+    pdVar5 = DVARINT_online_tournament_min_bracket_team_count;
+    if (8 < (pdVar4->current).integer) {
       if (DVARINT_online_tournament_min_bracket_team_count == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5904,7 +5908,7 @@ LAB_140e58d09:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_online_tournament_min_bracket_team_count);
-      iVar9 = (pdVar6->current).integer;
+      iVar8 = (pdVar5->current).integer;
     }
     if (0x10 < s_currentBracket.teamCount) {
                     /* WARNING: Subroutine does not return */
@@ -5913,9 +5917,9 @@ LAB_140e58d09:
                          "%s\n\tTournament: Unexpectedly large team count (%d), we only support up to (%d) teams!"
                         );
     }
-    if (s_currentBracket.teamCount < iVar9) {
+    if (s_currentBracket.teamCount < iVar8) {
       Com_Printf(0x19,"Tournament: Faking tournament teamCount from %d to 8\n");
-      s_currentBracket.teamCount = iVar9;
+      s_currentBracket.teamCount = iVar8;
     }
     if (8 < s_currentBracket.teamCount) {
       Com_Printf(0x19,"Tournament: Too many teams for small bracket, so using big bracket (%d).\n");
@@ -5951,94 +5955,94 @@ LAB_140e58d09:
                          "(s_currentBracket.participantCount == s_currentBracket.teamSize * s_currentBracket.teamCount)"
                          ,"%s");
     }
-    uVar26 = 0;
-    uVar23 = 0;
+    uVar25 = 0;
+    uVar22 = 0;
     do {
-      XVar11 = XUID::NullXUID();
-      XUID::operator=(s_currentBracket.participants + (int)uVar23,(XUID *)XVar11.m_id);
-      uVar23 = uVar23 + 1;
-    } while (uVar23 < 0x50);
-    bVar7 = bdJSONDeserializer::getArray(&local_450,"teams",&local_3a8);
-    if (bVar7) {
+      XVar10 = XUID::NullXUID();
+      XUID::operator=(s_currentBracket.participants + (int)uVar22,(XUID *)XVar10.m_id);
+      uVar22 = uVar22 + 1;
+    } while (uVar22 < 0x50);
+    bVar6 = bdJSONDeserializer::getArray(&local_450,"teams",&local_3a8);
+    if (bVar6) {
       bdJSONDeserializer::bdJSONDeserializer(&local_498);
       if (0 < s_currentBracket.teamCount) {
         do {
-          uVar23 = 0;
-          bVar7 = bdJSONDeserializer::getObject(&local_3a8,uVar26,&local_498);
-          if (!bVar7) break;
+          uVar22 = 0;
+          bVar6 = bdJSONDeserializer::getObject(&local_3a8,uVar25,&local_498);
+          if (!bVar6) break;
           bdJSONDeserializer::bdJSONDeserializer(&local_478);
-          bVar7 = bdJSONDeserializer::getInt32(&local_498,"teamID",&local_4c4);
-          if (!bVar7) {
+          bVar6 = bdJSONDeserializer::getInt32(&local_498,"teamID",&local_4c4);
+          if (!bVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp"
                                ,0xc3e,ASSERT_TYPE_ASSERT,
                                "(teamObject.getInt32( \"teamID\", teamID ))","%s");
           }
-          bVar7 = bdJSONDeserializer::getArray(&local_498,"playerIDs",&local_478);
-          if ((bVar7) &&
-             (bVar7 = bdJSONDeserializer::getUInt64(&local_478,0,(ulong64 *)local_4a8), bVar7)) {
+          bVar6 = bdJSONDeserializer::getArray(&local_498,"playerIDs",&local_478);
+          if ((bVar6) &&
+             (bVar6 = bdJSONDeserializer::getUInt64(&local_478,0,(ulong64 *)local_4a8), bVar6)) {
             do {
-              iVar9 = s_currentBracket.teamSize * local_4c4;
-              XVar11 = XUID::FromUInt64((ulong64)&local_4b0);
-              XUID::operator=(s_currentBracket.participants + (int)(iVar9 + uVar23),
-                              (XUID *)XVar11.m_id);
-              uVar23 = uVar23 + 1;
-              bVar7 = bdJSONDeserializer::getUInt64(&local_478,uVar23,(ulong64 *)local_4a8);
-            } while (bVar7);
+              iVar8 = s_currentBracket.teamSize * local_4c4;
+              XVar10 = XUID::FromUInt64((ulong64)&local_4b0);
+              XUID::operator=(s_currentBracket.participants + (int)(iVar8 + uVar22),
+                              (XUID *)XVar10.m_id);
+              uVar22 = uVar22 + 1;
+              bVar6 = bdJSONDeserializer::getUInt64(&local_478,uVar22,(ulong64 *)local_4a8);
+            } while (bVar6);
           }
           bdJSONDeserializer::~bdJSONDeserializer(&local_478);
-          uVar26 = uVar26 + 1;
-        } while ((int)uVar26 < s_currentBracket.teamCount);
+          uVar25 = uVar25 + 1;
+        } while ((int)uVar25 < s_currentBracket.teamCount);
       }
-      uVar23 = 0;
+      uVar22 = 0;
       bdJSONDeserializer::~bdJSONDeserializer(&local_498);
-      bVar7 = bdJSONDeserializer::getArray(&local_450,"rounds",&local_3e8);
-      if (bVar7) {
+      bVar6 = bdJSONDeserializer::getArray(&local_450,"rounds",&local_3e8);
+      if (bVar6) {
         bdJSONDeserializer::bdJSONDeserializer(&local_478);
         s_currentBracket.totalRounds = 0;
-        for (iVar9 = s_currentBracket.teamCount; 1 < iVar9; iVar9 = iVar9 >> 1) {
+        for (iVar8 = s_currentBracket.teamCount; 1 < iVar8; iVar8 = iVar8 >> 1) {
           s_currentBracket.totalRounds = s_currentBracket.totalRounds + 1;
         }
         s_currentBracket.bracketSize = s_currentBracket.teamCount / 2;
         local_4c8 = 0;
-        bVar7 = bdJSONDeserializer::getObject(&local_3e8,0,&local_478);
-        if (bVar7) {
+        bVar6 = bdJSONDeserializer::getObject(&local_3e8,0,&local_478);
+        if (bVar6) {
           do {
-            uVar26 = 0;
+            uVar25 = 0;
             bdJSONDeserializer::bdJSONDeserializer(&local_3c8);
-            bVar7 = bdJSONDeserializer::getInt32(&local_478,"roundID",(int *)&local_4a0);
-            if (!bVar7) {
+            bVar6 = bdJSONDeserializer::getInt32(&local_478,"roundID",(int *)&local_4a0);
+            if (!bVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp"
                                  ,0xc67,ASSERT_TYPE_ASSERT,
                                  "(roundObject.getInt32( \"roundID\", roundID ))","%s");
             }
-            if (uVar23 != local_4a0) {
+            if (uVar22 != local_4a0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp"
                                  ,0xc68,ASSERT_TYPE_SANITY,"( round == roundID )","%s");
             }
-            bVar7 = bdJSONDeserializer::getArray(&local_478,"matches",&local_3c8);
-            if (bVar7) {
+            bVar6 = bdJSONDeserializer::getArray(&local_478,"matches",&local_3c8);
+            if (bVar6) {
               bdJSONDeserializer::bdJSONDeserializer(&local_498);
-              uVar19 = 0;
-              bVar7 = bdJSONDeserializer::getObject(&local_3c8,0,&local_498);
-              if (bVar7) {
+              uVar18 = 0;
+              bVar6 = bdJSONDeserializer::getObject(&local_3c8,0,&local_498);
+              if (bVar6) {
                 do {
                   bdJSONDeserializer::bdJSONDeserializer(&local_318);
                   bdJSONDeserializer::bdJSONDeserializer(&local_338);
                   bdJSONDeserializer::bdJSONDeserializer(&local_358);
-                  iVar9 = OnlineTournament_GetMatchStorageIndex(local_4c8,uVar19);
-                  bVar7 = bdJSONDeserializer::getInt32(&local_498,"winningTeamID",(int *)&local_49c)
+                  iVar8 = OnlineTournament_GetMatchStorageIndex(local_4c8,uVar18);
+                  bVar6 = bdJSONDeserializer::getInt32(&local_498,"winningTeamID",(int *)&local_49c)
                   ;
-                  if (bVar7) {
-                    tVar8 = OnlineMatchmakerOmniscient::ConvertDWTeamtoGameTeam(local_49c);
-                    pMVar4 = s_currentBracket.matchStatus + iVar9;
-                    iVar20._0_1_ = pMVar4->winner;
-                    iVar20._1_1_ = pMVar4->field_0xd;
-                    iVar20._2_2_ = pMVar4->_padding_;
-                    iVar24 = (int)CONCAT71(extraout_var,tVar8);
-                    if ((iVar20 != 0) && (iVar20 != iVar24)) {
+                  if (bVar6) {
+                    tVar7 = OnlineMatchmakerOmniscient::ConvertDWTeamtoGameTeam(local_49c);
+                    pMVar3 = s_currentBracket.matchStatus + iVar8;
+                    iVar19._0_1_ = pMVar3->winner;
+                    iVar19._1_1_ = pMVar3->field_0xd;
+                    iVar19._2_2_ = pMVar3->_padding_;
+                    iVar23 = (int)CONCAT71(extraout_var,tVar7);
+                    if ((iVar19 != 0) && (iVar19 != iVar23)) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp"
                                          ,0xc7f,ASSERT_TYPE_ASSERT,
@@ -6047,20 +6051,20 @@ LAB_140e58d09:
                                          "%s\n\tTournament: received a different winner than we had previously recorded for a match?"
                                         );
                     }
-                    pMVar4->winner = (char)iVar24;
-                    pMVar4->field_0xd = (char)((uint)iVar24 >> 8);
-                    pMVar4->_padding_ = (short)((uint)iVar24 >> 0x10);
-                    if ((local_4c8 == s_myCurrentRound) && (uVar19 == s_myCurrentMatch)) {
+                    pMVar3->winner = (char)iVar23;
+                    pMVar3->field_0xd = (char)((uint)iVar23 >> 8);
+                    pMVar3->_padding_ = (short)((uint)iVar23 >> 0x10);
+                    if ((local_4c8 == s_myCurrentRound) && (uVar18 == s_myCurrentMatch)) {
                       if (s_tournamentState == PLAYING) {
                         s_myMatchReadyTimer = 0;
                         Com_Printf(0x19,"Tournament: beginning to break lobby\n");
                         s_enteredStateTime = Sys_Milliseconds();
                         Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
                         s_tournamentState = BREAK_LOBBY;
-                        pPVar13 = Party_GetActiveParty();
-                        iVar20 = Party_AreWeHost(pPVar13);
-                        if (iVar20 != 0) {
-                          PartyHost_GamestateChanged(pPVar13);
+                        pPVar12 = Party_GetActiveParty();
+                        iVar19 = Party_AreWeHost(pPVar12);
+                        if (iVar19 != 0) {
+                          PartyHost_GamestateChanged(pPVar12);
                         }
                       }
                       else {
@@ -6069,54 +6073,54 @@ LAB_140e58d09:
                                         );
                       }
                     }
-                    if (((s_tournamentState == SPECTATING) && (uVar23 == s_spectateRound)) &&
-                       (uVar26 == s_spectateMatch)) {
+                    if (((s_tournamentState == SPECTATING) && (uVar22 == s_spectateRound)) &&
+                       (uVar25 == s_spectateMatch)) {
                       s_enteredStateTime = Sys_Milliseconds();
                       Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
                       s_tournamentState = BREAK_LOBBY;
-                      pPVar13 = Party_GetActiveParty();
-                      iVar20 = Party_AreWeHost(pPVar13);
-                      if (iVar20 != 0) {
-                        PartyHost_GamestateChanged(pPVar13);
+                      pPVar12 = Party_GetActiveParty();
+                      iVar19 = Party_AreWeHost(pPVar12);
+                      if (iVar19 != 0) {
+                        PartyHost_GamestateChanged(pPVar12);
                       }
                     }
                   }
                   else {
-                    pMVar4 = s_currentBracket.matchStatus + iVar9;
-                    pMVar4->winner = TEAM_BAD;
-                    pMVar4->field_0xd = 0;
-                    pMVar4->_padding_ = 0;
+                    pMVar3 = s_currentBracket.matchStatus + iVar8;
+                    pMVar3->winner = TEAM_BAD;
+                    pMVar3->field_0xd = 0;
+                    pMVar3->_padding_ = 0;
                   }
-                  uVar17 = 0;
-                  bVar7 = bdJSONDeserializer::getObject(&local_498,"matchResultPayload",&local_358);
-                  if (bVar7) {
+                  uVar16 = 0;
+                  bVar6 = bdJSONDeserializer::getObject(&local_498,"matchResultPayload",&local_358);
+                  if (bVar6) {
                     bdJSONDeserializer::bdJSONDeserializer(&local_378);
-                    bVar7 = bdJSONDeserializer::getArray(&local_358,"scores",&local_378);
-                    uVar22 = uVar17;
-                    if (bVar7) {
+                    bVar6 = bdJSONDeserializer::getArray(&local_358,"scores",&local_378);
+                    uVar21 = uVar16;
+                    if (bVar6) {
                       do {
-                        bVar7 = bdJSONDeserializer::getUInt16(&local_378,(uint)uVar17,local_4c0);
-                        if (bVar7) {
-                          s_currentBracket.matchStatus[iVar9].scores[uVar22] = local_4c0[0];
+                        bVar6 = bdJSONDeserializer::getUInt16(&local_378,(uint)uVar16,local_4c0);
+                        if (bVar6) {
+                          s_currentBracket.matchStatus[iVar8].scores[uVar21] = local_4c0[0];
                         }
-                        uVar26 = (uint)uVar17 + 1;
-                        uVar17 = (ulonglong)uVar26;
-                        uVar22 = uVar22 + 1;
-                      } while (uVar26 < 2);
+                        uVar25 = (uint)uVar16 + 1;
+                        uVar16 = (ulonglong)uVar25;
+                        uVar21 = uVar21 + 1;
+                      } while (uVar25 < 2);
                     }
                     bdJSONDeserializer::~bdJSONDeserializer(&local_378);
                   }
-                  pbVar3 = &s_currentBracket.matchStatus[iVar9].expired;
-                  bVar7 = bdJSONDeserializer::getBoolean(&local_498,"expired",pbVar3);
-                  if (bVar7) {
-                    if ((local_4c8 == s_myCurrentRound) && (uVar19 == s_myCurrentMatch)) {
-                      bVar7 = bdJSONDeserializer::getInt32(&local_498,"expireReason",&local_4c4);
-                      if (bVar7) {
+                  value = &s_currentBracket.matchStatus[iVar8].expired;
+                  bVar6 = bdJSONDeserializer::getBoolean(&local_498,"expired",value);
+                  if (bVar6) {
+                    if ((local_4c8 == s_myCurrentRound) && (uVar18 == s_myCurrentMatch)) {
+                      bVar6 = bdJSONDeserializer::getInt32(&local_498,"expireReason",&local_4c4);
+                      if (bVar6) {
                         Com_Printf(0x19,"Tournament: my match expired with reason %d\n");
-                        uVar14 = OnlineMatchmakerOmniscient::GetTournamentID
+                        uVar13 = OnlineMatchmakerOmniscient::GetTournamentID
                                            (&OnlineMatchmakerOmniscient::ms_instance);
-                        pdVar5 = DVARBOOL_online_tournament_com_error_on_expire_disabled;
-                        if ((s_currentBracket.tournamentID == uVar14) &&
+                        pdVar4 = DVARBOOL_online_tournament_com_error_on_expire_disabled;
+                        if ((s_currentBracket.tournamentID == uVar13) &&
                            (JOINING_BRACKET < s_tournamentState)) {
                           if (DVARBOOL_online_tournament_com_error_on_expire_disabled ==
                               (dvar_t *)0x0) {
@@ -6127,10 +6131,10 @@ LAB_140e58d09:
                           }
                           Dvar_CheckFrontendServerThread
                                     (DVARBOOL_online_tournament_com_error_on_expire_disabled);
-                          if ((pdVar5->current).enabled == false) {
-                            pcVar15 = va("%d");
+                          if ((pdVar4->current).enabled == false) {
+                            pcVar14 = va("%d");
                             OnlineErrorManager::SetLastRecordedErrorCode
-                                      (&g_onlineMgr.m_errorManager,TOURNAMENT_MATCH_EXPIRED,pcVar15)
+                                      (&g_onlineMgr.m_errorManager,TOURNAMENT_MATCH_EXPIRED,pcVar14)
                             ;
                             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e87e68);
                           }
@@ -6142,94 +6146,94 @@ LAB_140e58d09:
                     }
                   }
                   else {
-                    *pbVar3 = false;
+                    *value = false;
                   }
                   bdJSONDeserializer::getUInt64
-                            (&local_498,"lobbyID",&s_currentBracket.matchStatus[iVar9].lobbyID);
-                  bVar7 = bdJSONDeserializer::getArray(&local_498,"teamIDs",&local_318);
-                  if (bVar7) {
-                    uVar26 = 0;
-                    ptVar21 = s_currentBracket.matchStatus[iVar9].teams;
+                            (&local_498,"lobbyID",&s_currentBracket.matchStatus[iVar8].lobbyID);
+                  bVar6 = bdJSONDeserializer::getArray(&local_498,"teamIDs",&local_318);
+                  if (bVar6) {
+                    uVar25 = 0;
+                    ptVar20 = s_currentBracket.matchStatus[iVar8].teams;
                     do {
-                      bVar7 = bdJSONDeserializer::getUInt32(&local_318,uVar26,local_4a8);
-                      if (bVar7) {
-                        tVar8 = OnlineMatchmakerOmniscient::ConvertDWTeamtoGameTeam(local_4a8[0]);
-                        *(int *)ptVar21 = (int)CONCAT71(extraout_var_00,tVar8);
+                      bVar6 = bdJSONDeserializer::getUInt32(&local_318,uVar25,local_4a8);
+                      if (bVar6) {
+                        tVar7 = OnlineMatchmakerOmniscient::ConvertDWTeamtoGameTeam(local_4a8[0]);
+                        *(int *)ptVar20 = (int)CONCAT71(extraout_var_00,tVar7);
                       }
                       else {
-                        ptVar21[0] = TEAM_BAD;
-                        ptVar21[1] = TEAM_BAD;
-                        ptVar21[2] = TEAM_BAD;
-                        ptVar21[3] = TEAM_BAD;
+                        ptVar20[0] = TEAM_BAD;
+                        ptVar20[1] = TEAM_BAD;
+                        ptVar20[2] = TEAM_BAD;
+                        ptVar20[3] = TEAM_BAD;
                       }
-                      uVar26 = uVar26 + 1;
-                      ptVar21 = ptVar21 + 4;
-                    } while ((int)uVar26 < 2);
+                      uVar25 = uVar25 + 1;
+                      ptVar20 = ptVar20 + 4;
+                    } while ((int)uVar25 < 2);
                   }
-                  bVar7 = bdJSONDeserializer::getArray(&local_498,"readyPlayerIDs",&local_338);
-                  if ((bVar7) && (uVar26 = 0, 0 < s_currentBracket.teamSize * 2)) {
+                  bVar6 = bdJSONDeserializer::getArray(&local_498,"readyPlayerIDs",&local_338);
+                  if ((bVar6) && (uVar25 = 0, 0 < s_currentBracket.teamSize * 2)) {
                     do {
-                      bVar7 = bdJSONDeserializer::getUInt64(&local_338,uVar26,&local_430);
-                      if (bVar7) {
+                      bVar6 = bdJSONDeserializer::getUInt64(&local_338,uVar25,&local_430);
+                      if (bVar6) {
                         XUID::XUID(&local_458);
-                        XVar11 = XUID::FromUInt64((ulong64)(local_388 + 8));
-                        XUID::operator=(&local_458,(XUID *)XVar11.m_id);
+                        XVar10 = XUID::FromUInt64((ulong64)(local_388 + 8));
+                        XUID::operator=(&local_458,(XUID *)XVar10.m_id);
                         local_4b0.m_id = local_458.m_id;
-                        iVar20 = 0;
+                        iVar19 = 0;
                         if (0 < s_currentBracket.participantCount) {
                           do {
-                            bVar7 = XUID::operator==(s_currentBracket.participants + iVar20,
+                            bVar6 = XUID::operator==(s_currentBracket.participants + iVar19,
                                                      &local_4b0);
-                            if (bVar7) {
-                              if (-1 < iVar20 / s_currentBracket.teamSize) {
-                                bVar7 = ((uint)(iVar20 / s_currentBracket.teamSize) >>
-                                         (uVar23 & 0x1f) & 1) != 0;
-                                s_currentBracket.matchStatus[iVar9].readyStatus[bVar7] =
-                                     s_currentBracket.matchStatus[iVar9].readyStatus[bVar7] |
-                                     (byte)(1 << (iVar20 % s_currentBracket.teamSize & 0x1fU));
+                            if (bVar6) {
+                              if (-1 < iVar19 / s_currentBracket.teamSize) {
+                                bVar6 = ((uint)(iVar19 / s_currentBracket.teamSize) >>
+                                         (uVar22 & 0x1f) & 1) != 0;
+                                s_currentBracket.matchStatus[iVar8].readyStatus[bVar6] =
+                                     s_currentBracket.matchStatus[iVar8].readyStatus[bVar6] |
+                                     (byte)(1 << (iVar19 % s_currentBracket.teamSize & 0x1fU));
                                 goto LAB_140e59862;
                               }
                               break;
                             }
-                            iVar20 = iVar20 + 1;
-                          } while (iVar20 < s_currentBracket.participantCount);
+                            iVar19 = iVar19 + 1;
+                          } while (iVar19 < s_currentBracket.participantCount);
                         }
                         Com_PrintWarning(0x19,
                                          "Tournament: Could not mark user ready to start because he\'s not in the tournament.\n"
                                         );
                       }
 LAB_140e59862:
-                      uVar26 = uVar26 + 1;
-                    } while ((int)uVar26 < s_currentBracket.teamSize * 2);
+                      uVar25 = uVar25 + 1;
+                    } while ((int)uVar25 < s_currentBracket.teamSize * 2);
                   }
                   bdJSONDeserializer::~bdJSONDeserializer(&local_358);
                   bdJSONDeserializer::~bdJSONDeserializer(&local_338);
                   bdJSONDeserializer::~bdJSONDeserializer(&local_318);
-                  uVar19 = uVar19 + 1;
-                  uVar26 = (uint)uVar19;
-                  bVar7 = bdJSONDeserializer::getObject(&local_3c8,(uint)uVar19,&local_498);
-                } while (bVar7);
+                  uVar18 = uVar18 + 1;
+                  uVar25 = (uint)uVar18;
+                  bVar6 = bdJSONDeserializer::getObject(&local_3c8,(uint)uVar18,&local_498);
+                } while (bVar6);
               }
               bdJSONDeserializer::~bdJSONDeserializer(&local_498);
             }
             bdJSONDeserializer::~bdJSONDeserializer(&local_3c8);
             local_4c8 = local_4c8 + 1;
-            uVar23 = (uint)local_4c8;
-            bVar7 = bdJSONDeserializer::getObject(&local_3e8,(uint)local_4c8,&local_478);
-          } while (bVar7);
+            uVar22 = (uint)local_4c8;
+            bVar6 = bdJSONDeserializer::getObject(&local_3e8,(uint)local_4c8,&local_478);
+          } while (bVar6);
         }
-        iVar9 = 0;
+        iVar8 = 0;
         Live_GetXuid((int)local_4b8);
         local_4b0.m_id = (ulong64)local_4b8;
         if (0 < s_currentBracket.participantCount) {
           do {
-            bVar7 = XUID::operator==(s_currentBracket.participants + iVar9,&local_4b0);
-            if (bVar7) {
-              s_myTeamID = iVar9 / s_currentBracket.teamSize;
+            bVar6 = XUID::operator==(s_currentBracket.participants + iVar8,&local_4b0);
+            if (bVar6) {
+              s_myTeamID = iVar8 / s_currentBracket.teamSize;
               goto LAB_140e59962;
             }
-            iVar9 = iVar9 + 1;
-          } while (iVar9 < s_currentBracket.participantCount);
+            iVar8 = iVar8 + 1;
+          } while (iVar8 < s_currentBracket.participantCount);
         }
         s_myTeamID = 0xffffffff;
 LAB_140e59962:
@@ -6252,13 +6256,13 @@ LAB_140e59962:
         s_myCurrentRound = 0;
         s_myCurrentMatch = truncate_cast<unsigned_short,int>(s_myTeamID / 2);
         do {
-          iVar9 = OnlineTournament_GetMatchStorageIndex(s_myCurrentRound,s_myCurrentMatch);
-          pMVar4 = s_currentBracket.matchStatus + iVar9;
-          iVar9._0_1_ = pMVar4->winner;
-          iVar9._1_1_ = pMVar4->field_0xd;
-          iVar9._2_2_ = pMVar4->_padding_;
-          uVar23 = OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam((undefined1)iVar9);
-          if (uVar23 == s_myTeamID) {
+          iVar8 = OnlineTournament_GetMatchStorageIndex(s_myCurrentRound,s_myCurrentMatch);
+          pMVar3 = s_currentBracket.matchStatus + iVar8;
+          iVar8._0_1_ = pMVar3->winner;
+          iVar8._1_1_ = pMVar3->field_0xd;
+          iVar8._2_2_ = pMVar3->_padding_;
+          uVar22 = OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam((undefined1)iVar8);
+          if (uVar22 == s_myTeamID) {
             if ((uint)s_myCurrentRound == s_currentBracket.totalRounds - 1U) {
               s_myParticipationStatus = VICTORIOUS;
               break;
@@ -6266,11 +6270,11 @@ LAB_140e59962:
             s_myCurrentRound = s_myCurrentRound + 1;
             s_myCurrentMatch = s_myCurrentMatch >> 1;
           }
-          else if (iVar9 != 0) {
+          else if (iVar8 != 0) {
             s_myParticipationStatus = ELIMINATED;
             break;
           }
-        } while (uVar23 == s_myTeamID);
+        } while (uVar22 == s_myTeamID);
         Com_Printf(0x19,"Tournament: bracket updated from matchmaking tournament state doc.\n");
         bdJSONDeserializer::~bdJSONDeserializer(&local_478);
       }
@@ -6297,18 +6301,20 @@ LAB_140e59b3d:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_OnJoinTournament(ulong64 param_1,char *param_2,int param_3)
+void __cdecl
+OnlineTournament_OnJoinTournament
+          (ulong64 matchmakingID,char *tournamentState,int tournamentStateLength)
 
 {
   int iVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  XUID XVar5;
-  char *pcVar6;
-  uint uVar7;
+  XUID xuid;
+  char *fmt;
+  uint uVar5;
   XUID *this;
-  longlong lVar8;
+  longlong lVar6;
   undefined1 auStack_358 [32];
   LocalClientNum_t local_338 [2];
   XUID local_330;
@@ -6323,40 +6329,40 @@ void __cdecl OnlineTournament_OnJoinTournament(ulong64 param_1,char *param_2,int
   local_28 = __security_cookie ^ (ulonglong)auStack_358;
   bdJSONDeserializer::bdJSONDeserializer(&local_2d0);
   this = local_2a8;
-  lVar8 = 0x50;
+  lVar6 = 0x50;
   do {
     XUID::XUID(this);
     this = this + 1;
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   if (((s_tournamentState == INACTIVE) && (g_partyData.inParty != 0)) &&
      (iVar3 = Party_AreWeHost(&g_partyData), iVar3 != 0)) {
-    pcVar6 = 
+    fmt = 
     "Tournament: Received a join tournament message after we decided to cancel.  Sucks, but we can\'t accept the tournament now.\n"
     ;
   }
   else {
-    bVar2 = bdJSONDeserializer::parse(&local_2d0,param_2);
+    bVar2 = bdJSONDeserializer::parse(&local_2d0,tournamentState);
     if (bVar2) {
       bdJSONDeserializer::bdJSONDeserializer(&local_2f0);
       bVar2 = bdJSONDeserializer::getArray(&local_2d0,"players",&local_2f0);
       if (bVar2) {
-        uVar7 = 0;
+        uVar5 = 0;
         do {
           bdJSONDeserializer::bdJSONDeserializer(&local_310);
-          bVar2 = bdJSONDeserializer::getObject(&local_2f0,uVar7,&local_310);
+          bVar2 = bdJSONDeserializer::getObject(&local_2f0,uVar5,&local_310);
           if ((bVar2) &&
              (bVar2 = bdJSONDeserializer::getUInt64(&local_310,"playerID",(ulong64 *)local_338),
              bVar2)) {
-            XVar5 = XUID::FromUInt64((ulong64)&local_330);
+            xuid = XUID::FromUInt64((ulong64)&local_330);
           }
           else {
-            XVar5 = XUID::NullXUID();
+            xuid = XUID::NullXUID();
           }
-          XUID::operator=(local_2a8 + (int)uVar7,(XUID *)XVar5.m_id);
+          XUID::operator=(local_2a8 + (int)uVar5,(XUID *)xuid.m_id);
           bdJSONDeserializer::~bdJSONDeserializer(&local_310);
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < 0x50);
+          uVar5 = uVar5 + 1;
+        } while (uVar5 < 0x50);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_2f0);
     }
@@ -6365,9 +6371,9 @@ void __cdecl OnlineTournament_OnJoinTournament(ulong64 param_1,char *param_2,int
       bVar2 = Live_IsUserSignedInToDemonware(iVar3);
       if (bVar2) {
         Live_GetXuid((int)&local_330);
-        uVar7 = 0;
+        uVar5 = 0;
         do {
-          bVar2 = XUID::operator==(&local_330,local_2a8 + (int)uVar7);
+          bVar2 = XUID::operator==(&local_330,local_2a8 + (int)uVar5);
           if (bVar2) {
             bVar2 = CL_Mgr_IsControllerMappedToClient(iVar3,local_338);
             if (bVar2) {
@@ -6380,7 +6386,7 @@ void __cdecl OnlineTournament_OnJoinTournament(ulong64 param_1,char *param_2,int
                 iVar1 = s_lobbyController;
               }
               s_lobbyController = iVar1;
-              OnlineTournament_ProcessDoc_MMTournamentState(param_2,param_3);
+              OnlineTournament_ProcessDoc_MMTournamentState(tournamentState,tournamentStateLength);
               OnlineTournament_AckJoinTournament(0);
               goto LAB_140e57cec;
             }
@@ -6389,16 +6395,16 @@ void __cdecl OnlineTournament_OnJoinTournament(ulong64 param_1,char *param_2,int
                             );
             break;
           }
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < 0x50);
+          uVar5 = uVar5 + 1;
+        } while (uVar5 < 0x50);
       }
       iVar3 = iVar3 + 1;
     } while (iVar3 < 8);
-    pcVar6 = 
+    fmt = 
     "Tournament: received a tournament doc, but none of our active local clients are in it.  Ignoring it.\n"
     ;
   }
-  Com_PrintWarning(0x19,pcVar6);
+  Com_PrintWarning(0x19,fmt);
 LAB_140e57cec:
   bdJSONDeserializer::~bdJSONDeserializer(&local_2d0);
   return;
@@ -6413,7 +6419,7 @@ LAB_140e57cec:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_OnUpdateTournament(char *param_1,int param_2)
+void __cdecl OnlineTournament_OnUpdateTournament(char *tournamentState,int tournamentStateLength)
 
 {
   int iVar1;
@@ -6422,7 +6428,7 @@ void __cdecl OnlineTournament_OnUpdateTournament(char *param_1,int param_2)
      (iVar1 = Party_AreWeHost(&g_partyData), iVar1 != 0)) {
     return;
   }
-  OnlineTournament_ProcessDoc_MMTournamentState(param_1,param_2);
+  OnlineTournament_ProcessDoc_MMTournamentState(tournamentState,tournamentStateLength);
   return;
 }
 
@@ -6434,10 +6440,10 @@ void __cdecl OnlineTournament_OnUpdateTournament(char *param_1,int param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineTournament_OnBracketDisbanded(ulong64 param_1)
+void __cdecl OnlineTournament_OnBracketDisbanded(ulong64 tournamentID)
 
 {
-  if (s_currentBracket.tournamentID != param_1) {
+  if (s_currentBracket.tournamentID != tournamentID) {
     Com_PrintWarning(0x19,
                      "Tournament: received bracket disband for tournament id %llu but our bracket id is %llu so ignoring it.\n"
                     );
@@ -6462,10 +6468,10 @@ void __cdecl OnlineTournament_OnBracketDisbanded(ulong64 param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineTournament_OnTournamentDisbanded(ulong64 param_1,int param_2,char *param_3)
+void __cdecl OnlineTournament_OnTournamentDisbanded(ulong64 tournamentID,int reason,char *message)
 
 {
-  if (s_currentBracket.tournamentID == param_1) {
+  if (s_currentBracket.tournamentID == tournamentID) {
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,TOURNAMENT_DISBANDED,(char *)0x0);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e89e10);
@@ -6492,22 +6498,22 @@ void __cdecl OnlineTournament_OnCreateNewLobby(void)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  PartyData *pPVar3;
+  LocalClientNum_t localClientNum;
+  PartyData *party;
   
   if (s_tournamentState == JOINING_MATCH_IN_PROGRESS) {
     return;
   }
   if ((g_partyData.inParty != 0) && (iVar1 = Party_AreWeHost(&g_partyData), iVar1 != 0)) {
-    LVar2 = CL_Mgr_GetClientFromController(s_lobbyController);
-    Cbuf_ExecuteBufferInternal(LVar2,s_lobbyController,"xstartlobby",false,false);
+    localClientNum = CL_Mgr_GetClientFromController(s_lobbyController);
+    Cbuf_ExecuteBufferInternal(localClientNum,s_lobbyController,"xstartlobby",false,false);
     s_enteredStateTime = Sys_Milliseconds();
     Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
     s_tournamentState = CREATING_TEMPORARY_LOBBY;
-    pPVar3 = Party_GetActiveParty();
-    iVar1 = Party_AreWeHost(pPVar3);
+    party = Party_GetActiveParty();
+    iVar1 = Party_AreWeHost(party);
     if (iVar1 != 0) {
-      PartyHost_GamestateChanged(pPVar3);
+      PartyHost_GamestateChanged(party);
       return;
     }
   }
@@ -6529,22 +6535,22 @@ void __cdecl OnlineTournament_OnJoinLobby(void)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  PartyData *pPVar3;
+  LocalClientNum_t localClientNum;
+  PartyData *party;
   
   if (s_tournamentState == JOINING_MATCH_IN_PROGRESS) {
     return;
   }
   if ((g_partyData.inParty != 0) && (iVar1 = Party_AreWeHost(&g_partyData), iVar1 != 0)) {
-    LVar2 = CL_Mgr_GetClientFromController(s_lobbyController);
-    Cbuf_ExecuteBufferInternal(LVar2,s_lobbyController,"xstartlobby",false,false);
+    localClientNum = CL_Mgr_GetClientFromController(s_lobbyController);
+    Cbuf_ExecuteBufferInternal(localClientNum,s_lobbyController,"xstartlobby",false,false);
     s_enteredStateTime = Sys_Milliseconds();
     Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
     s_tournamentState = CREATING_TEMPORARY_LOBBY;
-    pPVar3 = Party_GetActiveParty();
-    iVar1 = Party_AreWeHost(pPVar3);
+    party = Party_GetActiveParty();
+    iVar1 = Party_AreWeHost(party);
     if (iVar1 != 0) {
-      PartyHost_GamestateChanged(pPVar3);
+      PartyHost_GamestateChanged(party);
       return;
     }
   }
@@ -6586,7 +6592,7 @@ void __cdecl OnlineTournament_JoinCommunicationChannel(void)
 
 {
   int iVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   undefined1 auStack_4b8 [32];
   undefined8 local_498;
   undefined1 local_488 [64];
@@ -6602,10 +6608,10 @@ void __cdecl OnlineTournament_JoinCommunicationChannel(void)
   s_enteredStateTime = Sys_Milliseconds();
   Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
   s_tournamentState = JOINING_BRACKET;
-  pPVar2 = Party_GetActiveParty();
-  iVar1 = Party_AreWeHost(pPVar2);
+  party = Party_GetActiveParty();
+  iVar1 = Party_AreWeHost(party);
   if (iVar1 != 0) {
-    PartyHost_GamestateChanged(pPVar2);
+    PartyHost_GamestateChanged(party);
   }
   bdFileData::~bdFileData((bdFileData *)(local_488 + 0x40));
   bdReferencable::~bdReferencable((bdReferencable *)(local_488 + 0x40));
@@ -6646,7 +6652,8 @@ void __cdecl OnlineTournament_LeaveCommunicationChannel(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl OnlineTournament_SubmitMatchResults(ulong64 param_1,ulong64 param_2,ushort *param_3)
+void __cdecl
+OnlineTournament_SubmitMatchResults(ulong64 lobbyID,ulong64 winningTeamID,ushort *scores)
 
 {
   undefined1 auStack_4b8 [32];
@@ -6660,10 +6667,10 @@ void __cdecl OnlineTournament_SubmitMatchResults(ulong64 param_1,ulong64 param_2
   bdFileData::bdFileData((bdFileData *)(local_488 + 0x20));
   XUID::XUID((XUID *)(local_488 + 0x50));
   local_488[0] = MATCHMAKING_SUBMIT_MATCH_RESULTS;
-  local_488._8_8_ = param_1;
-  local_488[0x10] = truncate_cast<unsigned_char,unsigned___int64>(param_2);
-  local_488._18_2_ = *param_3;
-  local_488._20_2_ = param_3[1];
+  local_488._8_8_ = lobbyID;
+  local_488[0x10] = truncate_cast<unsigned_char,unsigned___int64>(winningTeamID);
+  local_488._18_2_ = *scores;
+  local_488._20_2_ = scores[1];
   OnlineTournament_EnqueueTask((LobbyQueuedTask *)local_488);
   bdFileData::~bdFileData((bdFileData *)(local_488 + 0x40));
   bdReferencable::~bdReferencable((bdReferencable *)(local_488 + 0x40));
@@ -6678,7 +6685,7 @@ void __cdecl OnlineTournament_SubmitMatchResults(ulong64 param_1,ulong64 param_2
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl SendMessageComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl SendMessageComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   int *piVar1;
@@ -6687,36 +6694,36 @@ void __cdecl SendMessageComplete(GenericTask *param_1,eTaskManagerTaskState para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  piVar1 = param_1->m_appData;
-  if (s_lobbyTaskID != param_1->m_localTaskId) {
+  piVar1 = task->m_appData;
+  if (s_lobbyTaskID != task->m_localTaskId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xdd4,
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == task->m_localTaskId)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"Tournament: Sent message successfully to lobby id %llu\n");
     *(undefined1 *)(piVar1 + 0x18) = 2;
     *(undefined1 *)(piVar1 + 2) = 0;
     s_lobbyTaskID = 0;
     return;
   }
-  if (0 < (int)param_2) {
-    if ((int)param_2 < 6) {
+  if (0 < (int)taskState) {
+    if ((int)taskState < 6) {
       Com_Printf(0x19,"Tournament: Failed to send message lobby id %llu\n");
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
       Com_Printf(0x19,"Tournament: Transaction id: %llu\n");
       piVar1[1] = 2000 << ((byte)*piVar1 & 0x1f);
       *piVar1 = *piVar1 + 1;
       Com_Printf(0x19,"Tournament: Retrying in %d ms\n");
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       Com_sprintf(local_118,0x100,"%d,%llu");
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,SEND_MESSAGE_FAILED,local_118);
       s_lobbyTaskID = 0;
       return;
     }
-    if (param_2 == TASKSTATE_PENDING) {
+    if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xdee
                          ,ASSERT_TYPE_ASSERT,"",
@@ -6745,7 +6752,8 @@ void __cdecl SendMessageComplete(GenericTask *param_1,eTaskManagerTaskState para
 
 void __cdecl
 OnlineTournament_SendMessage
-          (XUID param_1,void *param_2,ulong64 param_3,LobbyMessageType param_4,int param_5)
+          (XUID recipient,void *message,ulong64 messageSize,LobbyMessageType messageType,
+          int prevAttempts)
 
 {
   int *piVar1;
@@ -6757,9 +6765,9 @@ OnlineTournament_SendMessage
   TaskManager *pTVar7;
   DWServicesAccess *pDVar8;
   DWMessaging *pDVar9;
-  void *pvVar10;
-  bdReference<bdRemoteTask> bVar11;
-  char *pcVar12;
+  void *message_00;
+  bdReference<bdRemoteTask> bVar10;
+  char *fmt;
   XUID local_res8 [4];
   undefined1 auStackY_1a8 [32];
   TaskCreateResult local_158;
@@ -6786,7 +6794,7 @@ OnlineTournament_SendMessage
   local_138.m_timeoutInSeconds = 0;
   local_158.m_localTaskId = 0;
   local_158.m_task = (GenericTask *)0x0;
-  local_res8[0].m_id = param_1.m_id;
+  local_res8[0].m_id = recipient.m_id;
   if (s_lobbyCommunicationState != AVAILABLE) {
     Com_PrintWarning(0x19,
                      "Tournament: being asked to send message of type %d, but can\'t send messages.  Ignoring.\n"
@@ -6798,8 +6806,8 @@ OnlineTournament_SendMessage
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xe05,
                        ASSERT_TYPE_ASSERT,"(s_lobbyTaskID == 0)","%s");
   }
-  if (0x400 < param_3) {
-    if ((param_3 < 0x8000000000000000) && (param_3 + 0x80000000 < 0x100000000)) {
+  if (0x400 < messageSize) {
+    if ((messageSize < 0x8000000000000000) && (messageSize + 0x80000000 < 0x100000000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xe09
                          ,ASSERT_TYPE_ASSERT,"",
@@ -6815,10 +6823,10 @@ OnlineTournament_SendMessage
   local_138.m_onCompletionCallback = SendMessageComplete;
   s_lobbyTaskData.queuedTask.taskType = SEND_MESSAGE;
   XUID::operator=(&s_lobbyTaskData.queuedTask.recipient,local_res8);
-  s_lobbyTaskData.prevAttempts = param_5;
-  s_lobbyTaskData.queuedTask.messageType = param_4;
-  s_lobbyTaskData.queuedTask.messageSize = param_3;
-  memcpy(s_lobbyTaskData.queuedTask.message,param_2,param_3);
+  s_lobbyTaskData.prevAttempts = prevAttempts;
+  s_lobbyTaskData.queuedTask.messageType = messageType;
+  s_lobbyTaskData.queuedTask.messageSize = messageSize;
+  memcpy(s_lobbyTaskData.queuedTask.message,message,messageSize);
   local_138.m_appData = &s_lobbyTaskData;
   bVar5 = XUID::IsValid(local_res8);
   if (bVar5) {
@@ -6827,13 +6835,13 @@ OnlineTournament_SendMessage
     if (bVar5) goto LAB_140e5bbe8;
     pDVar8 = DWServicesAccess::GetInstance();
     pDVar9 = DWServicesAccess::GetMessaging(pDVar8,s_lobbyController);
-    uVar6 = truncate_cast<unsigned_int,unsigned___int64>(param_3);
-    pvVar10 = (void *)XUID::GetUniversalId(local_res8);
-    bVar11 = DWMessaging::whisperToChannelMember
-                       (pDVar9,(char *)&local_f8,0x143dd5318,s_chatLobbyID,pvVar10,(uint)param_2,
+    uVar6 = truncate_cast<unsigned_int,unsigned___int64>(messageSize);
+    message_00 = (void *)XUID::GetUniversalId(local_res8);
+    bVar10 = DWMessaging::whisperToChannelMember
+                       (pDVar9,(char *)&local_f8,0x143dd5318,s_chatLobbyID,message_00,(uint)message,
                         uVar6);
     bdReference<bdRemoteTask>::operator=
-              (&local_138.m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar11.m_ptr);
+              (&local_138.m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar10.m_ptr);
     if (local_f8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_f8 + 1);
@@ -6848,17 +6856,17 @@ joined_r0x000140e5bd71:
     }
 LAB_140e5bca1:
     if (local_138.m_remoteDemonwareTask.m_ptr == (bdRemoteTask *)0x0) {
-      pcVar12 = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
+      fmt = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
       local_158.m_resultType = TASK_LOGIC_FAIL;
 LAB_140e5bdba:
-      Com_PrintError(0x10,pcVar12);
+      Com_PrintError(0x10,fmt);
     }
     else {
       pTVar7 = TaskManager::GetInstance();
       bVar5 = TaskManager::CreateTask(pTVar7,&local_138,&local_158);
       if (!bVar5) {
         local_158.m_resultType = TASK_CREATE_FAIL;
-        pcVar12 = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
+        fmt = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
         goto LAB_140e5bdba;
       }
       local_158.m_resultType = SUCCESS;
@@ -6879,12 +6887,12 @@ LAB_140e5bdba:
     if (!bVar5) {
       pDVar8 = DWServicesAccess::GetInstance();
       pDVar9 = DWServicesAccess::GetMessaging(pDVar8,s_lobbyController);
-      uVar6 = truncate_cast<unsigned_int,unsigned___int64>(param_3);
-      bVar11 = DWMessaging::sendToChannel
-                         (pDVar9,(char *)&local_f0,0x143dd5318,(void *)s_chatLobbyID,(uint)param_2,
+      uVar6 = truncate_cast<unsigned_int,unsigned___int64>(messageSize);
+      bVar10 = DWMessaging::sendToChannel
+                         (pDVar9,(char *)&local_f0,0x143dd5318,(void *)s_chatLobbyID,(uint)message,
                           uVar6);
       bdReference<bdRemoteTask>::operator=
-                (&local_138.m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar11.m_ptr);
+                (&local_138.m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar10.m_ptr);
       if (local_f0 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_f0 + 1);
@@ -6901,11 +6909,11 @@ LAB_140e5bbe8:
     local_158.m_resultType = SUCCESS;
   }
   s_lobbyTaskID = local_158.m_localTaskId;
-  if (param_4 == MATCH_UPDATE) {
+  if (messageType == MATCH_UPDATE) {
     Com_sprintf_truncate(local_d8,0x80,"Match Update: mmLobbyID %llu, team 0 %d, team 1 %d");
   }
-  else if (param_4 == DEBUG_STRING) {
-    Core_strcpy_truncate(local_d8,0x80,param_2);
+  else if (messageType == DEBUG_STRING) {
+    Core_strcpy_truncate(local_d8,0x80,message);
   }
   else {
     Core_strcpy_truncate(local_d8,0x80,"Unable to convert message to string!");
@@ -6950,7 +6958,7 @@ LAB_140e5be74:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl SendDirectMessageComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl SendDirectMessageComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   undefined1 auStackY_148 [32];
@@ -6958,32 +6966,32 @@ void __cdecl SendDirectMessageComplete(GenericTask *param_1,eTaskManagerTaskStat
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (s_lobbyHostTaskID != param_1->m_localTaskId) {
+  if (s_lobbyHostTaskID != task->m_localTaskId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xe3e,
                        ASSERT_TYPE_ASSERT,"(s_lobbyHostTaskID == task->m_localTaskId)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
-    XUID::ToDevString(param_1->m_appData);
+  if (taskState == TASKSTATE_SUCCESS) {
+    XUID::ToDevString(task->m_appData);
     Com_Printf(0x19,"Tournament: Sent direct message successfully to user id %s\n");
     s_lobbyHostTaskID = 0;
     return;
   }
-  if (0 < (int)param_2) {
-    if ((int)param_2 < 6) {
-      XUID::ToDevString(param_1->m_appData);
+  if (0 < (int)taskState) {
+    if ((int)taskState < 6) {
+      XUID::ToDevString(task->m_appData);
       Com_Printf(0x19,"Tournament: Failed to send direct message to %s\n");
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
       Com_Printf(0x19,"Tournament: Transaction id: %llu\n");
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       Com_sprintf(local_118,0x100,"%d,%llu");
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,SEND_DIRECT_MESSAGE_FAILED,local_118);
       s_lobbyHostTaskID = 0;
       return;
     }
-    if (param_2 == TASKSTATE_PENDING) {
+    if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xe52
                          ,ASSERT_TYPE_ASSERT,"",
@@ -7008,7 +7016,7 @@ void __cdecl SendDirectMessageComplete(GenericTask *param_1,eTaskManagerTaskStat
 
 void __cdecl
 OnlineTournament_HostSendDirectMessage
-          (XUID param_1,void *param_2,ulong64 param_3,LobbyMessageType param_4)
+          (XUID recipient,void *message,ulong64 messageSize,LobbyMessageType messageType)
 
 {
   longlong *plVar1;
@@ -7016,13 +7024,13 @@ OnlineTournament_HostSendDirectMessage
   int iVar3;
   longlong lVar4;
   bool bVar5;
-  uint uVar6;
-  TaskManager *pTVar7;
+  uint messageType_00;
+  TaskManager *pTVar6;
   DWServicesAccess *this;
   DWMessaging *this_00;
-  void *pvVar8;
-  bdReference<bdRemoteTask> bVar9;
-  char *pcVar10;
+  void *message_00;
+  bdReference<bdRemoteTask> bVar7;
+  char *fmt;
   XUID local_res8 [4];
   undefined1 auStackY_178 [32];
   undefined1 local_138 [40];
@@ -7050,7 +7058,7 @@ OnlineTournament_HostSendDirectMessage
   local_fc = 0;
   local_f8.m_localTaskId = 0;
   local_f8.m_task = (GenericTask *)0x0;
-  local_res8[0].m_id = param_1.m_id;
+  local_res8[0].m_id = recipient.m_id;
   if (s_lobbyCommunicationState != AVAILABLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xe64,
@@ -7066,22 +7074,22 @@ OnlineTournament_HostSendDirectMessage
   local_110 = SendDirectMessageComplete;
   XUID::operator=(&s_lobbyHostTaskData.recipient,local_res8);
   local_138._8_8_ = &s_lobbyHostTaskData;
-  pTVar7 = TaskManager::GetInstance();
-  bVar5 = TaskManager::ShouldRunTaskBreaker(pTVar7,TOURNAMENT_CHAT);
+  pTVar6 = TaskManager::GetInstance();
+  bVar5 = TaskManager::ShouldRunTaskBreaker(pTVar6,TOURNAMENT_CHAT);
   if (bVar5) {
-    pTVar7 = TaskManager::GetInstance();
-    TaskManager::CreateBreakerTask(pTVar7,TOURNAMENT_CHAT,(TaskCreateRequest *)local_138,&local_f8);
+    pTVar6 = TaskManager::GetInstance();
+    TaskManager::CreateBreakerTask(pTVar6,TOURNAMENT_CHAT,(TaskCreateRequest *)local_138,&local_f8);
     local_f8.m_resultType = SUCCESS;
   }
   else {
     this = DWServicesAccess::GetInstance();
     this_00 = DWServicesAccess::GetMessaging(this,s_lobbyController);
-    uVar6 = truncate_cast<unsigned_int,unsigned___int64>(param_3);
-    pvVar8 = (void *)XUID::GetUniversalId(local_res8);
-    bVar9 = DWMessaging::whisperToChannelMember
-                      (this_00,(char *)&local_e0,0x143dd5318,s_chatLobbyID,pvVar8,(uint)param_2,
-                       uVar6);
-    if (bVar9.m_ptr != (bdRemoteTask *)(local_138 + 0x20)) {
+    messageType_00 = truncate_cast<unsigned_int,unsigned___int64>(messageSize);
+    message_00 = (void *)XUID::GetUniversalId(local_res8);
+    bVar7 = DWMessaging::whisperToChannelMember
+                      (this_00,(char *)&local_e0,0x143dd5318,s_chatLobbyID,message_00,(uint)message,
+                       messageType_00);
+    if (bVar7.m_ptr != (bdRemoteTask *)(local_138 + 0x20)) {
       if ((bdRemoteTask *)local_138._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = (longlong *)(local_138._32_8_ + 8);
@@ -7092,7 +7100,7 @@ OnlineTournament_HostSendDirectMessage
           (**(code **)*(longlong *)local_138._32_8_)(local_138._32_8_,1);
         }
       }
-      local_138._32_8_ = (bVar9.m_ptr)->_padding_;
+      local_138._32_8_ = (bVar7.m_ptr)->_padding_;
       if ((bdRemoteTask *)local_138._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         *(int *)&((bdRemoteTask *)local_138._32_8_)->_padding_ =
@@ -7112,16 +7120,16 @@ OnlineTournament_HostSendDirectMessage
     }
     if ((bdRemoteTask *)local_138._32_8_ == (bdRemoteTask *)0x0) {
       local_f8.m_resultType = TASK_LOGIC_FAIL;
-      pcVar10 = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
+      fmt = "Unable to create bdRemoteTaskRef for controllerIndex %d in %s\n";
 LAB_140e551b8:
-      Com_PrintError(0x10,pcVar10);
+      Com_PrintError(0x10,fmt);
     }
     else {
-      pTVar7 = TaskManager::GetInstance();
-      bVar5 = TaskManager::CreateTask(pTVar7,(TaskCreateRequest *)local_138,&local_f8);
+      pTVar6 = TaskManager::GetInstance();
+      bVar5 = TaskManager::CreateTask(pTVar6,(TaskCreateRequest *)local_138,&local_f8);
       if (!bVar5) {
         local_f8.m_resultType = TASK_CREATE_FAIL;
-        pcVar10 = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
+        fmt = "Task Manager unable to create DW task for controllerIndex %d in %s\n";
         goto LAB_140e551b8;
       }
       local_f8.m_resultType = SUCCESS;
@@ -7133,11 +7141,11 @@ LAB_140e551b8:
     }
   }
   s_lobbyHostTaskID = local_f8.m_localTaskId;
-  if (param_4 == MATCH_UPDATE) {
+  if (messageType == MATCH_UPDATE) {
     Com_sprintf_truncate(local_c8,0x80,"Match Update: mmLobbyID %llu, team 0 %d, team 1 %d");
   }
-  else if (param_4 == DEBUG_STRING) {
-    Core_strcpy_truncate(local_c8,0x80,param_2);
+  else if (messageType == DEBUG_STRING) {
+    Core_strcpy_truncate(local_c8,0x80,message);
   }
   else {
     Core_strcpy_truncate(local_c8,0x80,"Unable to convert message to string!");
@@ -7177,7 +7185,7 @@ LAB_140e55251:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl OnlineTournament_CheckForExistingTournamentsAndHandle(int param_1)
+void __cdecl OnlineTournament_CheckForExistingTournamentsAndHandle(int controllerIndex)
 
 {
   undefined1 auStack_4b8 [32];
@@ -7191,7 +7199,7 @@ void __cdecl OnlineTournament_CheckForExistingTournamentsAndHandle(int param_1)
   bdFileData::bdFileData((bdFileData *)(auStack_488 + 0x20));
   XUID::XUID((XUID *)(auStack_488 + 0x50));
   auStack_488[0] = MATCHMAKING_REQUEST_TOURNAMENT_STATE;
-  auStack_488._4_4_ = param_1;
+  auStack_488._4_4_ = controllerIndex;
   OnlineTournament_EnqueueTask((LobbyQueuedTask *)auStack_488);
   bdFileData::~bdFileData((bdFileData *)(auStack_488 + 0x40));
   bdReferencable::~bdReferencable((bdReferencable *)(auStack_488 + 0x40));
@@ -7204,7 +7212,7 @@ void __cdecl OnlineTournament_CheckForExistingTournamentsAndHandle(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl OnlineTournament_DoRequestTournamentState(int param_1)
+void __cdecl OnlineTournament_DoRequestTournamentState(int controllerIndex)
 
 {
   undefined1 auStack_4b8 [32];
@@ -7218,7 +7226,7 @@ void __cdecl OnlineTournament_DoRequestTournamentState(int param_1)
   bdFileData::bdFileData((bdFileData *)(local_488 + 0x20));
   XUID::XUID((XUID *)(local_488 + 0x50));
   local_488[0] = MATCHMAKING_REQUEST_TOURNAMENT_STATE;
-  local_488._4_4_ = param_1;
+  local_488._4_4_ = controllerIndex;
   OnlineTournament_EnqueueTask((LobbyQueuedTask *)local_488);
   bdFileData::~bdFileData((bdFileData *)(local_488 + 0x40));
   bdReferencable::~bdReferencable((bdReferencable *)(local_488 + 0x40));
@@ -7231,7 +7239,7 @@ void __cdecl OnlineTournament_DoRequestTournamentState(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl OnlineTournament_DoLeaveAllTournaments(int param_1)
+void __cdecl OnlineTournament_DoLeaveAllTournaments(int controllerIndex)
 
 {
   undefined1 auStack_4b8 [32];
@@ -7245,7 +7253,7 @@ void __cdecl OnlineTournament_DoLeaveAllTournaments(int param_1)
   bdFileData::bdFileData((bdFileData *)(local_488 + 0x20));
   XUID::XUID((XUID *)(local_488 + 0x50));
   local_488[0] = MATCHMAKING_LEAVE_ALL_TOURNAMENTS;
-  local_488._4_4_ = param_1;
+  local_488._4_4_ = controllerIndex;
   OnlineTournament_EnqueueTask((LobbyQueuedTask *)local_488);
   bdFileData::~bdFileData((bdFileData *)(local_488 + 0x40));
   bdReferencable::~bdReferencable((bdReferencable *)(local_488 + 0x40));
@@ -7319,13 +7327,13 @@ bool __cdecl OnlineTournament_DoMatchmakingReadyUp(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_DoReminderProcess(int param_1)
+void __cdecl OnlineTournament_DoReminderProcess(int controllerIndex)
 
 {
   int iVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
-  if (param_1 != s_lobbyController) {
+  if (controllerIndex != s_lobbyController) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xebc,
                        ASSERT_TYPE_ASSERT,"(controllerIndex == s_lobbyController)","%s");
@@ -7340,10 +7348,10 @@ void __cdecl OnlineTournament_DoReminderProcess(int param_1)
   s_enteredStateTime = Sys_Milliseconds();
   Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
   s_tournamentState = REMINDER_NAVIGATION;
-  pPVar2 = Party_GetActiveParty();
-  iVar1 = Party_AreWeHost(pPVar2);
+  party = Party_GetActiveParty();
+  iVar1 = Party_AreWeHost(party);
   if (iVar1 != 0) {
-    PartyHost_GamestateChanged(pPVar2);
+    PartyHost_GamestateChanged(party);
     return;
   }
   return;
@@ -7360,12 +7368,12 @@ void __cdecl OnlineTournament_DoReminderProcess(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_DoRejoinProcess(int param_1)
+void __cdecl OnlineTournament_DoRejoinProcess(int controllerIndex)
 
 {
   bool bVar1;
   int iVar2;
-  PartyData *pPVar3;
+  PartyData *party;
   
   if (s_uiNavigationDestination != 0) {
                     /* WARNING: Subroutine does not return */
@@ -7373,17 +7381,17 @@ void __cdecl OnlineTournament_DoRejoinProcess(int param_1)
                        ASSERT_TYPE_ASSERT,
                        "(s_uiNavigationDestination == static_cast<int>(PartyUIRoot::FREE))","%s");
   }
-  bVar1 = OnlineTournament_CanDoRejoin(param_1);
+  bVar1 = OnlineTournament_CanDoRejoin(controllerIndex);
   if (bVar1) {
     s_uiNavigationDestination = 0xe;
-    s_lobbyController = param_1;
+    s_lobbyController = controllerIndex;
     s_enteredStateTime = Sys_Milliseconds();
     Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
     s_tournamentState = REJOIN_NAVIGATION;
-    pPVar3 = Party_GetActiveParty();
-    iVar2 = Party_AreWeHost(pPVar3);
+    party = Party_GetActiveParty();
+    iVar2 = Party_AreWeHost(party);
     if (iVar2 != 0) {
-      PartyHost_GamestateChanged(pPVar3);
+      PartyHost_GamestateChanged(party);
       return;
     }
     return;
@@ -7404,11 +7412,11 @@ void __cdecl OnlineTournament_DoRejoinProcess(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_DoRejoin(int param_1)
+void __cdecl OnlineTournament_DoRejoin(int controllerIndex)
 
 {
   int iVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   undefined1 auStack_4b8 [32];
   undefined8 local_498;
   undefined1 local_488 [64];
@@ -7420,15 +7428,15 @@ void __cdecl OnlineTournament_DoRejoin(int param_1)
   bdFileData::bdFileData((bdFileData *)(local_488 + 0x20));
   XUID::XUID((XUID *)(local_488 + 0x50));
   local_488[0] = MATCHMAKING_REJOIN;
-  s_lobbyController = param_1;
-  local_488._4_4_ = param_1;
+  s_lobbyController = controllerIndex;
+  local_488._4_4_ = controllerIndex;
   s_enteredStateTime = Sys_Milliseconds();
   Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
   s_tournamentState = WAITING_FOR_BRACKET;
-  pPVar2 = Party_GetActiveParty();
-  iVar1 = Party_AreWeHost(pPVar2);
+  party = Party_GetActiveParty();
+  iVar1 = Party_AreWeHost(party);
   if (iVar1 != 0) {
-    PartyHost_GamestateChanged(pPVar2);
+    PartyHost_GamestateChanged(party);
   }
   OnlineTournament_EnqueueTask((LobbyQueuedTask *)local_488);
   bdFileData::~bdFileData((bdFileData *)(local_488 + 0x40));
@@ -7445,7 +7453,7 @@ void __cdecl OnlineTournament_DoRejoin(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl OnlineTournament_DoRegisterForTournament(int param_1)
+void __cdecl OnlineTournament_DoRegisterForTournament(int controllerIndex)
 
 {
   undefined1 auStack_4b8 [32];
@@ -7461,8 +7469,8 @@ void __cdecl OnlineTournament_DoRegisterForTournament(int param_1)
   s_nextTournamentFullCount = 0;
   s_rejoinTournamentID = 0;
   local_488[0] = MATCHMAKING_REGISTER;
-  s_lobbyController = param_1;
-  local_488._4_4_ = param_1;
+  s_lobbyController = controllerIndex;
+  local_488._4_4_ = controllerIndex;
   OnlineTournament_EnqueueTask((LobbyQueuedTask *)local_488);
   bdFileData::~bdFileData((bdFileData *)(local_488 + 0x40));
   bdReferencable::~bdReferencable((bdReferencable *)(local_488 + 0x40));
@@ -7523,7 +7531,7 @@ bool __cdecl OnlineTournament_ShouldSessionBeClosed(void)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl OnlineTournament_CheckIfXuidInOurTournamentTeamIfHasBracket(XUID param_1)
+bool __cdecl OnlineTournament_CheckIfXuidInOurTournamentTeamIfHasBracket(XUID xuid)
 
 {
   bool bVar1;
@@ -7534,7 +7542,7 @@ bool __cdecl OnlineTournament_CheckIfXuidInOurTournamentTeamIfHasBracket(XUID pa
   uVar2 = OnlineMatchmakerOmniscient::GetTournamentID(&OnlineMatchmakerOmniscient::ms_instance);
   if ((s_currentBracket.tournamentID == uVar2) && (JOINING_BRACKET < s_tournamentState)) {
     iVar3 = 0;
-    local_res10[0].m_id = param_1.m_id;
+    local_res10[0].m_id = xuid.m_id;
     if (0 < s_currentBracket.participantCount) {
       do {
         bVar1 = XUID::operator==(s_currentBracket.participants + iVar3,local_res10);
@@ -7642,7 +7650,7 @@ bool __cdecl OnlineTournament_IsDoingPostGameCleanup(void)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl OnlineTournament_FindTeamForUser(XUID param_1,int *param_2)
+int __cdecl OnlineTournament_FindTeamForUser(XUID xuid,int *out_memberIndex)
 
 {
   bool bVar1;
@@ -7650,13 +7658,13 @@ int __cdecl OnlineTournament_FindTeamForUser(XUID param_1,int *param_2)
   XUID local_res8;
   
   iVar2 = 0;
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = xuid.m_id;
   if (0 < s_currentBracket.participantCount) {
     do {
       bVar1 = XUID::operator==(s_currentBracket.participants + iVar2,&local_res8);
       if (bVar1) {
-        if (param_2 != (int *)0x0) {
-          *param_2 = iVar2 % s_currentBracket.teamSize;
+        if (out_memberIndex != (int *)0x0) {
+          *out_memberIndex = iVar2 % s_currentBracket.teamSize;
         }
         return iVar2 / s_currentBracket.teamSize;
       }
@@ -7669,14 +7677,14 @@ int __cdecl OnlineTournament_FindTeamForUser(XUID param_1,int *param_2)
 
 // 140E54B20  OnlineTournament_GetTeamName  (online/online_tournament.cpp:3944)
 
-void __cdecl OnlineTournament_GetTeamName(int param_1,char *param_2,int param_3)
+void __cdecl OnlineTournament_GetTeamName(int teamIndex,char *out_NameBuff,int nameBuffLength)
 
 {
-  if (param_1 < 0) {
-    snprintf(param_2,(longlong)param_3,"");
+  if (teamIndex < 0) {
+    snprintf(out_NameBuff,(longlong)nameBuffLength,"");
     return;
   }
-  snprintf(param_2,(longlong)param_3,"MPUI/TOURNAMENT_TEAM_NAME_%d");
+  snprintf(out_NameBuff,(longlong)nameBuffLength,"MPUI/TOURNAMENT_TEAM_NAME_%d");
   return;
 }
 
@@ -7863,14 +7871,14 @@ int __cdecl OnlineTournament_GetTeamCount(void)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-XUID __cdecl OnlineTournament_GetParticipantByTeam(int param_1,int param_2)
+XUID __cdecl OnlineTournament_GetParticipantByTeam(int teamIndex,int memberIndex)
 
 {
   undefined4 in_register_0000000c;
   uint uVar1;
   uint in_R8D;
   
-  if ((uint)s_currentBracket.teamCount <= (uint)param_2) {
+  if ((uint)s_currentBracket.teamCount <= (uint)memberIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xfe4,
                        ASSERT_TYPE_ASSERT,
@@ -7884,7 +7892,7 @@ XUID __cdecl OnlineTournament_GetParticipantByTeam(int param_1,int param_2)
                        "(unsigned)( memberIndex ) < (unsigned)( s_currentBracket.teamSize )",
                        "memberIndex doesn\'t index s_currentBracket.teamSize\n\t%i not in [0, %i)");
   }
-  uVar1 = s_currentBracket.teamSize * param_2 + in_R8D;
+  uVar1 = s_currentBracket.teamSize * memberIndex + in_R8D;
   if ((uint)s_currentBracket.participantCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xfef,
@@ -7893,9 +7901,9 @@ XUID __cdecl OnlineTournament_GetParticipantByTeam(int param_1,int param_2)
                        "index doesn\'t index s_currentBracket.participantCount\n\t%i not in [0, %i)"
                       );
   }
-  *(ulong64 *)CONCAT44(in_register_0000000c,param_1) =
+  *(ulong64 *)CONCAT44(in_register_0000000c,teamIndex) =
        s_currentBracket.participants[(int)uVar1].m_id;
-  return (XUID)(ulong64)CONCAT44(in_register_0000000c,param_1);
+  return (XUID)(ulong64)CONCAT44(in_register_0000000c,teamIndex);
 }
 
 
@@ -7904,7 +7912,7 @@ XUID __cdecl OnlineTournament_GetParticipantByTeam(int param_1,int param_2)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-XUID __cdecl OnlineTournament_GetParticipant(int param_1)
+XUID __cdecl OnlineTournament_GetParticipant(int index)
 
 {
   undefined4 in_register_0000000c;
@@ -7918,9 +7926,9 @@ XUID __cdecl OnlineTournament_GetParticipant(int param_1)
                        "index doesn\'t index s_currentBracket.participantCount\n\t%i not in [0, %i)"
                       );
   }
-  *(ulong64 *)CONCAT44(in_register_0000000c,param_1) =
-       s_currentBracket.participants[(int)in_EDX].m_id;
-  return (XUID)(ulong64)CONCAT44(in_register_0000000c,param_1);
+  *(ulong64 *)CONCAT44(in_register_0000000c,index) = s_currentBracket.participants[(int)in_EDX].m_id
+  ;
+  return (XUID)(ulong64)CONCAT44(in_register_0000000c,index);
 }
 
 
@@ -7928,13 +7936,13 @@ XUID __cdecl OnlineTournament_GetParticipant(int param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-team_t __cdecl OnlineTournament_GetWinner(ushort param_1,ushort param_2)
+team_t __cdecl OnlineTournament_GetWinner(ushort roundIndex,ushort matchIndex)
 
 {
   undefined1 uVar1;
   uint uVar2;
   
-  uVar2 = OnlineTournament_GetMatchStorageIndex(param_1,param_2);
+  uVar2 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
   if (0xe < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0xff9,
@@ -7953,12 +7961,12 @@ team_t __cdecl OnlineTournament_GetWinner(ushort param_1,ushort param_2)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-ulong64 __cdecl OnlineTournament_GetLobbyId(ushort param_1,ushort param_2)
+ulong64 __cdecl OnlineTournament_GetLobbyId(ushort roundIndex,ushort matchIndex)
 
 {
   uint uVar1;
   
-  uVar1 = OnlineTournament_GetMatchStorageIndex(param_1,param_2);
+  uVar1 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
   if (0xe < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x1003,
@@ -7977,7 +7985,7 @@ ulong64 __cdecl OnlineTournament_GetLobbyId(ushort param_1,ushort param_2)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl OnlineTournament_AreMatchPrereqsComplete(ushort param_1,ushort param_2)
+bool __cdecl OnlineTournament_AreMatchPrereqsComplete(ushort roundIndex,ushort matchIndex)
 
 {
   MatchStatus *pMVar1;
@@ -7991,7 +7999,7 @@ bool __cdecl OnlineTournament_AreMatchPrereqsComplete(ushort param_1,ushort para
                        "(s_currentBracket.participantCount / s_currentBracket.teamSize == s_currentBracket.teamCount)"
                        ,"%s");
   }
-  if ((uint)s_currentBracket.totalRounds <= (uint)param_1) {
+  if ((uint)s_currentBracket.totalRounds <= (uint)roundIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x100c,
                        ASSERT_TYPE_ASSERT,
@@ -7999,9 +8007,9 @@ bool __cdecl OnlineTournament_AreMatchPrereqsComplete(ushort param_1,ushort para
                        "roundIndex doesn\'t index s_currentBracket.totalRounds\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1 != 0) {
-    iVar2 = OnlineTournament_GetMatchStorageIndex(param_1 - 1,param_2 * 2);
-    iVar3 = OnlineTournament_GetMatchStorageIndex(param_1 - 1,param_2 * 2 + 1);
+  if (roundIndex != 0) {
+    iVar2 = OnlineTournament_GetMatchStorageIndex(roundIndex - 1,matchIndex * 2);
+    iVar3 = OnlineTournament_GetMatchStorageIndex(roundIndex - 1,matchIndex * 2 + 1);
     pMVar1 = s_currentBracket.matchStatus + iVar2;
     iVar2._0_1_ = pMVar1->winner;
     iVar2._1_1_ = pMVar1->field_0xd;
@@ -8033,14 +8041,14 @@ MMTournamentStatus __cdecl OnlineTournament_GetMMTournamentStatus(void)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl OnlineTournament_IsEveryoneReadyToStart(int param_1)
+bool __cdecl OnlineTournament_IsEveryoneReadyToStart(int matchStorageIndex)
 
 {
   byte bVar1;
   
   bVar1 = ('\x01' << ((byte)s_currentBracket.teamSize & 0x1f)) - 1;
-  if (((s_currentBracket.matchStatus[param_1].readyStatus[0] & bVar1) == bVar1) &&
-     ((s_currentBracket.matchStatus[param_1].readyStatus[1] & bVar1) == bVar1)) {
+  if (((s_currentBracket.matchStatus[matchStorageIndex].readyStatus[0] & bVar1) == bVar1) &&
+     ((s_currentBracket.matchStatus[matchStorageIndex].readyStatus[1] & bVar1) == bVar1)) {
     return true;
   }
   return false;
@@ -8052,7 +8060,7 @@ bool __cdecl OnlineTournament_IsEveryoneReadyToStart(int param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl OnlineTournament_IsUserReadyToStart(XUID param_1,ushort param_2,ushort param_3)
+bool __cdecl OnlineTournament_IsUserReadyToStart(XUID xuid,ushort roundIndex,ushort matchIndex)
 
 {
   int iVar1;
@@ -8062,7 +8070,7 @@ bool __cdecl OnlineTournament_IsUserReadyToStart(XUID param_1,ushort param_2,ush
   XUID local_res8;
   
   iVar4 = 0;
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = xuid.m_id;
   if (0 < s_currentBracket.participantCount) {
     do {
       bVar2 = XUID::operator==(s_currentBracket.participants + iVar4,&local_res8);
@@ -8070,10 +8078,10 @@ bool __cdecl OnlineTournament_IsUserReadyToStart(XUID param_1,ushort param_2,ush
         iVar1 = iVar4 % s_currentBracket.teamSize;
         uVar3 = iVar4 / s_currentBracket.teamSize;
         if (-1 < (int)uVar3) {
-          iVar4 = OnlineTournament_GetMatchStorageIndex(param_2,param_3);
+          iVar4 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
           return (s_currentBracket.matchStatus[iVar4].readyStatus
-                  [(uVar3 >> ((byte)param_2 & 0x1f) & 1) != 0] & (byte)(1 << ((byte)iVar1 & 0x1f)))
-                 != 0;
+                  [(uVar3 >> ((byte)roundIndex & 0x1f) & 1) != 0] &
+                 (byte)(1 << ((byte)iVar1 & 0x1f))) != 0;
         }
         break;
       }
@@ -8098,22 +8106,22 @@ bool __cdecl OnlineTournament_IsUserReadyToStart(XUID param_1,ushort param_2,ush
 bool __cdecl OnlineTournament_IsMyMatchReadyToStart(void)
 
 {
-  ushort uVar1;
-  ushort uVar2;
-  bool bVar3;
-  int iVar4;
-  byte bVar5;
+  ushort roundIndex;
+  ushort matchIndex;
+  bool bVar1;
+  int iVar2;
+  byte bVar3;
   
-  uVar2 = s_myCurrentMatch;
-  uVar1 = s_myCurrentRound;
+  matchIndex = s_myCurrentMatch;
+  roundIndex = s_myCurrentRound;
   if (((s_tournamentState - BRACKET & 0xfa) == 0) && (s_tournamentState != JOINING_TO_SPECTATE)) {
-    iVar4 = OnlineTournament_GetMatchStorageIndex(s_myCurrentRound,s_myCurrentMatch);
+    iVar2 = OnlineTournament_GetMatchStorageIndex(s_myCurrentRound,s_myCurrentMatch);
     if (s_myParticipationStatus == ACTIVE) {
-      bVar5 = ('\x01' << ((byte)s_currentBracket.teamSize & 0x1f)) - 1;
-      if (((s_currentBracket.matchStatus[iVar4].readyStatus[0] & bVar5) == bVar5) &&
-         ((s_currentBracket.matchStatus[iVar4].readyStatus[1] & bVar5) == bVar5)) {
-        bVar3 = OnlineTournament_AreMatchPrereqsComplete(uVar1,uVar2);
-        if (bVar3) {
+      bVar3 = ('\x01' << ((byte)s_currentBracket.teamSize & 0x1f)) - 1;
+      if (((s_currentBracket.matchStatus[iVar2].readyStatus[0] & bVar3) == bVar3) &&
+         ((s_currentBracket.matchStatus[iVar2].readyStatus[1] & bVar3) == bVar3)) {
+        bVar1 = OnlineTournament_AreMatchPrereqsComplete(roundIndex,matchIndex);
+        if (bVar1) {
           return true;
         }
       }
@@ -8129,7 +8137,7 @@ bool __cdecl OnlineTournament_IsMyMatchReadyToStart(void)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl OnlineTournament_GetTeamForMatch(XUID param_1,ushort param_2,ushort param_3)
+int __cdecl OnlineTournament_GetTeamForMatch(XUID xuid,ushort roundIndex,ushort matchIndex)
 
 {
   bool bVar1;
@@ -8138,7 +8146,7 @@ int __cdecl OnlineTournament_GetTeamForMatch(XUID param_1,ushort param_2,ushort 
   XUID local_res8;
   
   iVar3 = 0;
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = xuid.m_id;
   if (0 < s_currentBracket.participantCount) {
     do {
       bVar1 = XUID::operator==(s_currentBracket.participants + iVar3,&local_res8);
@@ -8147,7 +8155,7 @@ int __cdecl OnlineTournament_GetTeamForMatch(XUID param_1,ushort param_2,ushort 
         if (iVar3 < 0) {
           return -1;
         }
-        if (s_currentBracket.totalRounds + 1U <= (uint)param_2) {
+        if (s_currentBracket.totalRounds + 1U <= (uint)roundIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                              0x1091,ASSERT_TYPE_ASSERT,
@@ -8156,12 +8164,12 @@ int __cdecl OnlineTournament_GetTeamForMatch(XUID param_1,ushort param_2,ushort 
                              "roundIndex doesn\'t index s_currentBracket.totalRounds + 1\n\t%i not in [0, %i)"
                             );
         }
-        iVar2 = OnlineTournament_GetMatchStorageIndex(param_2,param_3);
+        iVar2 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
         if (iVar3 == *(int *)s_currentBracket.matchStatus[iVar2].teams) {
           return 0;
         }
-        if ((uint)param_2 < s_currentBracket.totalRounds + 1U) {
-          iVar2 = OnlineTournament_GetMatchStorageIndex(param_2,param_3);
+        if ((uint)roundIndex < s_currentBracket.totalRounds + 1U) {
+          iVar2 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
           if (iVar3 != *(int *)(s_currentBracket.matchStatus[iVar2].teams + 4)) {
             return -1;
           }
@@ -8193,7 +8201,7 @@ int __cdecl OnlineTournament_GetTeamForMatch(XUID param_1,ushort param_2,ushort 
 // global DVARINT_party_minplayers 14cdca138 HighGlobal dvar_t * (8)
 // global DVARINT_party_maxplayers 14cdca140 HighGlobal dvar_t * (8)
 
-void __cdecl OnlineTournament_SetupMatchmakingParams(OmniscientMatchmakingParams *param_1)
+void __cdecl OnlineTournament_SetupMatchmakingParams(OmniscientMatchmakingParams *outParams)
 
 {
   int iVar1;
@@ -8201,9 +8209,9 @@ void __cdecl OnlineTournament_SetupMatchmakingParams(OmniscientMatchmakingParams
   dvar_t *pdVar3;
   int iVar4;
   uint uVar5;
-  int iVar6;
+  int value;
   
-  param_1->m_localControllerIndex = s_lobbyController;
+  outParams->m_localControllerIndex = s_lobbyController;
   pdVar3 = DVARINT_online_tournament_playlist_id;
   if (DVARINT_online_tournament_playlist_id == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8214,12 +8222,12 @@ void __cdecl OnlineTournament_SetupMatchmakingParams(OmniscientMatchmakingParams
   iVar4 = Playlist_GetPlaylistNumForId((pdVar3->current).integer);
   Live_SetPlaylistNum(s_lobbyController,iVar4);
   iVar4 = Playlist_GetPlaylistIdForNum(selectedPlaylist);
-  param_1->m_playlistId = iVar4;
-  param_1->m_playlistCategory = -1;
+  outParams->m_playlistId = iVar4;
+  outParams->m_playlistCategory = -1;
   uVar5 = GetProtocolVersion();
-  param_1->m_netcodeVersion = uVar5;
+  outParams->m_netcodeVersion = uVar5;
   uVar5 = Playlist_GetVersionNumber();
-  param_1->m_playlistVersion = uVar5;
+  outParams->m_playlistVersion = uVar5;
   pdVar3 = DVARINT_online_tournament_matchmaking_game_type;
   if (DVARINT_online_tournament_matchmaking_game_type == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8227,7 +8235,7 @@ void __cdecl OnlineTournament_SetupMatchmakingParams(OmniscientMatchmakingParams
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_tournament_matchmaking_game_type);
-  param_1->m_gameType = (pdVar3->current).integer;
+  outParams->m_gameType = (pdVar3->current).integer;
   pdVar3 = DVARINT_online_tournament_definition_teamcount;
   if (DVARINT_online_tournament_definition_teamcount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8251,7 +8259,7 @@ void __cdecl OnlineTournament_SetupMatchmakingParams(OmniscientMatchmakingParams
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_tournament_definition_partysize);
-  param_1->m_tournamentTeamSize = (pdVar3->current).integer;
+  outParams->m_tournamentTeamSize = (pdVar3->current).integer;
   pdVar3 = DVARINT_online_tournament_definition_min_teams;
   if (DVARINT_online_tournament_definition_min_teams == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8259,11 +8267,11 @@ void __cdecl OnlineTournament_SetupMatchmakingParams(OmniscientMatchmakingParams
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_tournament_definition_min_teams);
-  iVar6 = (pdVar3->current).integer * param_1->m_tournamentTeamSize;
-  param_1->m_maxPlayers = iVar1 * iVar4;
-  param_1->m_minPlayerNeeded = iVar6;
-  Dvar_SetInt_Internal(DVARINT_party_minplayers,iVar6);
-  Dvar_SetInt_Internal(DVARINT_party_maxplayers,param_1->m_maxPlayers);
+  value = (pdVar3->current).integer * outParams->m_tournamentTeamSize;
+  outParams->m_maxPlayers = iVar1 * iVar4;
+  outParams->m_minPlayerNeeded = value;
+  Dvar_SetInt_Internal(DVARINT_party_minplayers,value);
+  Dvar_SetInt_Internal(DVARINT_party_maxplayers,outParams->m_maxPlayers);
   return;
 }
 
@@ -8284,18 +8292,18 @@ int __cdecl OnlineTournament_GetNavigationDestination(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 team_t __cdecl
-OnlineTournament_GetTeamIdForBracket(ushort param_1,ushort param_2,TournamentTeam param_3)
+OnlineTournament_GetTeamIdForBracket(ushort roundIndex,ushort matchIndex,TournamentTeam team)
 
 {
   int iVar1;
   
-  if (TEAM_1 < param_3) {
+  if (TEAM_1 < team) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x1090,
                        ASSERT_TYPE_ASSERT,"(unsigned)( teamByte ) < (unsigned)( 2 )",
                        "teamByte doesn\'t index 2\n\t%i not in [0, %i)");
   }
-  if (s_currentBracket.totalRounds + 1U <= (uint)param_1) {
+  if (s_currentBracket.totalRounds + 1U <= (uint)roundIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x1091,
                        ASSERT_TYPE_ASSERT,
@@ -8303,9 +8311,8 @@ OnlineTournament_GetTeamIdForBracket(ushort param_1,ushort param_2,TournamentTea
                        "roundIndex doesn\'t index s_currentBracket.totalRounds + 1\n\t%i not in [0, %i)"
                       );
   }
-  iVar1 = OnlineTournament_GetMatchStorageIndex(param_1,param_2);
-  return (team_t)*(undefined4 *)(s_currentBracket.matchStatus[iVar1].teams + (ulonglong)param_3 * 4)
-  ;
+  iVar1 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
+  return (team_t)*(undefined4 *)(s_currentBracket.matchStatus[iVar1].teams + (ulonglong)team * 4);
 }
 
 
@@ -8315,23 +8322,23 @@ OnlineTournament_GetTeamIdForBracket(ushort param_1,ushort param_2,TournamentTea
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 ushort __cdecl
-OnlineTournament_GetScoreForBracket(ushort param_1,ushort param_2,TournamentTeam param_3)
+OnlineTournament_GetScoreForBracket(ushort roundIndex,ushort matchIndex,TournamentTeam team)
 
 {
   int iVar1;
   MatchStatus *pMVar2;
   uint uVar3;
   
-  if (TEAM_1 < param_3) {
+  if (TEAM_1 < team) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x109d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( teamByte ) < (unsigned)( 2 )",
                        "teamByte doesn\'t index 2\n\t%i not in [0, %i)");
   }
-  if (s_currentBracket.totalRounds <= (int)(uint)param_1) {
+  if (s_currentBracket.totalRounds <= (int)(uint)roundIndex) {
     return 0;
   }
-  uVar3 = OnlineTournament_GetMatchStorageIndex(param_1,param_2);
+  uVar3 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
   if (0xe < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x10a6,
@@ -8346,9 +8353,9 @@ OnlineTournament_GetScoreForBracket(ushort param_1,ushort param_2,TournamentTeam
   iVar1._1_1_ = pMVar2->field_0xd;
   iVar1._2_2_ = pMVar2->_padding_;
   if (iVar1 != 0) {
-    return s_currentBracket.matchStatus[(int)uVar3].scores[param_3];
+    return s_currentBracket.matchStatus[(int)uVar3].scores[team];
   }
-  return s_statusUpdates[(int)uVar3][s_statusUpdateIndex[(int)uVar3]].teamStatus[param_3].score;
+  return s_statusUpdates[(int)uVar3][s_statusUpdateIndex[(int)uVar3]].teamStatus[team].score;
 }
 
 
@@ -8358,15 +8365,15 @@ OnlineTournament_GetScoreForBracket(ushort param_1,ushort param_2,TournamentTeam
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 int __cdecl
-OnlineTournament_GetScoreHistoryEntryForBracket(ushort param_1,ushort param_2,int param_3)
+OnlineTournament_GetScoreHistoryEntryForBracket(ushort roundIndex,ushort matchIndex,int subMatch)
 
 {
   uint uVar1;
   
-  if (s_currentBracket.totalRounds <= (int)(uint)param_1) {
+  if (s_currentBracket.totalRounds <= (int)(uint)roundIndex) {
     return -1;
   }
-  uVar1 = OnlineTournament_GetMatchStorageIndex(param_1,param_2);
+  uVar1 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
   if (0xe < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x10bc,
@@ -8376,7 +8383,7 @@ OnlineTournament_GetScoreHistoryEntryForBracket(ushort param_1,ushort param_2,in
                        "matchStorageIndex doesn\'t index ARRAY_COUNT( s_currentBracket.matchStatus )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x1f < (uint)param_3) {
+  if (0x1f < (uint)subMatch) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x10be,
                        ASSERT_TYPE_ASSERT,
@@ -8385,7 +8392,7 @@ OnlineTournament_GetScoreHistoryEntryForBracket(ushort param_1,ushort param_2,in
                        "subMatch doesn\'t index ARRAY_COUNT( s_statusUpdates[matchStorageIndex][s_statusUpdateIndex[matchStorageIndex]].scoreHistory )\n\t%i not in [0, %i)"
                       );
   }
-  return (int)s_statusUpdates[(int)uVar1][s_statusUpdateIndex[(int)uVar1]].scoreHistory[param_3];
+  return (int)s_statusUpdates[(int)uVar1][s_statusUpdateIndex[(int)uVar1]].scoreHistory[subMatch];
 }
 
 
@@ -8394,15 +8401,15 @@ OnlineTournament_GetScoreHistoryEntryForBracket(ushort param_1,ushort param_2,in
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl OnlineTournament_GetCurrentSubMatchIndex(ushort param_1,ushort param_2)
+int __cdecl OnlineTournament_GetCurrentSubMatchIndex(ushort roundIndex,ushort matchIndex)
 
 {
   uint uVar1;
   
-  if (s_currentBracket.totalRounds <= (int)(uint)param_1) {
+  if (s_currentBracket.totalRounds <= (int)(uint)roundIndex) {
     return 0;
   }
-  uVar1 = OnlineTournament_GetMatchStorageIndex(param_1,param_2);
+  uVar1 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
   if (0xe < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x10cc,
@@ -8421,14 +8428,14 @@ int __cdecl OnlineTournament_GetCurrentSubMatchIndex(ushort param_1,ushort param
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl OnlineTournament_AreTeamsFlippedForBracket(ushort param_1,ushort param_2)
+bool __cdecl OnlineTournament_AreTeamsFlippedForBracket(ushort roundIndex,ushort matchIndex)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
   
-  if (s_currentBracket.totalRounds + 1U <= (uint)param_1) {
+  if (s_currentBracket.totalRounds + 1U <= (uint)roundIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x10d4,
                        ASSERT_TYPE_ASSERT,
@@ -8436,16 +8443,16 @@ bool __cdecl OnlineTournament_AreTeamsFlippedForBracket(ushort param_1,ushort pa
                        "roundIndex doesn\'t index s_currentBracket.totalRounds + 1\n\t%i not in [0, %i)"
                       );
   }
-  iVar2 = OnlineTournament_GetMatchStorageIndex(param_1,param_2);
+  iVar2 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
   iVar1 = *(int *)s_currentBracket.matchStatus[iVar2].teams;
   if (iVar1 != 0) {
     uVar3 = OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam((team_t)iVar1);
-    return (uVar3 >> (param_1 & 0x1f) & 1) != 0;
+    return (uVar3 >> (roundIndex & 0x1f) & 1) != 0;
   }
   iVar1 = *(int *)(s_currentBracket.matchStatus[iVar2].teams + 4);
   if (iVar1 != 0) {
     uVar3 = OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam((team_t)iVar1);
-    return (uVar3 >> (param_1 & 0x1f) & 1) == 0;
+    return (uVar3 >> (roundIndex & 0x1f) & 1) == 0;
   }
   return false;
 }
@@ -8458,19 +8465,19 @@ bool __cdecl OnlineTournament_AreTeamsFlippedForBracket(ushort param_1,ushort pa
 
 int __cdecl
 OnlineTournament_GetParticipantHealthByTeam
-          (ushort param_1,ushort param_2,TournamentTeam param_3,int param_4)
+          (ushort roundIndex,ushort matchIndex,TournamentTeam team,int memberIndex)
 
 {
   uint uVar1;
   
-  if (TEAM_1 < param_3) {
+  if (TEAM_1 < team) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x10ee,
                        ASSERT_TYPE_ASSERT,"(unsigned)( teamByte ) < (unsigned)( 2 )",
                        "teamByte doesn\'t index 2\n\t%i not in [0, %i)");
   }
-  if ((int)(uint)param_1 < s_currentBracket.totalRounds) {
-    uVar1 = OnlineTournament_GetMatchStorageIndex(param_1,param_2);
+  if ((int)(uint)roundIndex < s_currentBracket.totalRounds) {
+    uVar1 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
     if (0xe < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
@@ -8480,8 +8487,8 @@ OnlineTournament_GetParticipantHealthByTeam
                          "matchStorageIndex doesn\'t index ARRAY_COUNT( s_currentBracket.matchStatus )\n\t%i not in [0, %i)"
                         );
     }
-    uVar1 = (uint)s_statusUpdates[(int)uVar1][s_statusUpdateIndex[(int)uVar1]].teamStatus[param_3].
-                  playerStatus[param_4].health;
+    uVar1 = (uint)s_statusUpdates[(int)uVar1][s_statusUpdateIndex[(int)uVar1]].teamStatus[team].
+                  playerStatus[memberIndex].health;
   }
   else {
     uVar1 = 0;
@@ -8495,17 +8502,17 @@ OnlineTournament_GetParticipantHealthByTeam
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl OnlineTournament_IsMatchComplete(ushort param_1,ushort param_2)
+bool __cdecl OnlineTournament_IsMatchComplete(ushort roundIndex,ushort matchIndex)
 
 {
   int iVar1;
   MatchStatus *pMVar2;
   uint uVar3;
   
-  if (s_currentBracket.totalRounds <= (int)(uint)param_1) {
+  if (s_currentBracket.totalRounds <= (int)(uint)roundIndex) {
     return false;
   }
-  uVar3 = OnlineTournament_GetMatchStorageIndex(param_1,param_2);
+  uVar3 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
   if (0xe < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x1106,
@@ -8531,15 +8538,15 @@ bool __cdecl OnlineTournament_IsMatchComplete(ushort param_1,ushort param_2)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl OnlineTournament_IsMatchInProgress(ushort param_1,ushort param_2)
+bool __cdecl OnlineTournament_IsMatchInProgress(ushort roundIndex,ushort matchIndex)
 
 {
   int iVar1;
   MatchStatus *pMVar2;
   uint uVar3;
   
-  if ((int)(uint)param_1 < s_currentBracket.totalRounds) {
-    uVar3 = OnlineTournament_GetMatchStorageIndex(param_1,param_2);
+  if ((int)(uint)roundIndex < s_currentBracket.totalRounds) {
+    uVar3 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
     if (0xe < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
@@ -8562,16 +8569,16 @@ bool __cdecl OnlineTournament_IsMatchInProgress(ushort param_1,ushort param_2)
 
 // 140E53D30  OnlineTournament_GetMapNameForRound  (online/online_tournament.cpp:4385)
 
-char * __cdecl OnlineTournament_GetMapNameForRound(ushort param_1)
+char * __cdecl OnlineTournament_GetMapNameForRound(ushort roundIndex)
 
 {
-  if (3 < param_1) {
+  if (3 < roundIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x1123,
                        ASSERT_TYPE_ASSERT,"(unsigned)( roundIndex ) < (unsigned)( 4 )",
                        "roundIndex doesn\'t index MAX_TOURNAMENT_ROUNDS\n\t%i not in [0, %i)");
   }
-  return s_mapsChosenForCurrentTournament[param_1];
+  return s_mapsChosenForCurrentTournament[roundIndex];
 }
 
 
@@ -8580,7 +8587,7 @@ char * __cdecl OnlineTournament_GetMapNameForRound(ushort param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl OnlineTournament_GetCurrentMatchTime(ushort param_1,ushort param_2)
+int __cdecl OnlineTournament_GetCurrentMatchTime(ushort roundIndex,ushort matchIndex)
 
 {
   MatchTimeMode MVar1;
@@ -8588,8 +8595,8 @@ int __cdecl OnlineTournament_GetCurrentMatchTime(ushort param_1,ushort param_2)
   uint uVar3;
   int iVar4;
   
-  if ((int)(uint)param_1 < s_currentBracket.totalRounds) {
-    uVar3 = OnlineTournament_GetMatchStorageIndex(param_1,param_2);
+  if ((int)(uint)roundIndex < s_currentBracket.totalRounds) {
+    uVar3 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
     if (0xe < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
@@ -8618,12 +8625,12 @@ int __cdecl OnlineTournament_GetCurrentMatchTime(ushort param_1,ushort param_2)
 // global s_spectateRound 14b6b7c30 HighGlobal int (4)
 // global s_spectateMatch 14b6b7c34 HighGlobal int (4)
 
-void __cdecl OnlineTournament_JoinMatchToSpectate(ushort param_1,ushort param_2)
+void __cdecl OnlineTournament_JoinMatchToSpectate(ushort roundIndex,ushort matchIndex)
 
 {
   bool bVar1;
   
-  bVar1 = OnlineTournament_IsMatchInProgress(param_1,param_2);
+  bVar1 = OnlineTournament_IsMatchInProgress(roundIndex,matchIndex);
   if (!bVar1) {
     Com_PrintWarning(0x19,"Tournament: Attempting to spectate a match that can\'t be spectated.\n");
     return;
@@ -8634,8 +8641,8 @@ void __cdecl OnlineTournament_JoinMatchToSpectate(ushort param_1,ushort param_2)
                     );
     return;
   }
-  s_spectateRound = (uint)param_1;
-  s_spectateMatch = (uint)param_2;
+  s_spectateRound = (uint)roundIndex;
+  s_spectateMatch = (uint)matchIndex;
   return;
 }
 
@@ -8722,10 +8729,10 @@ int __cdecl OnlineTournament_GetMyTournamentTime(void)
 // 140E5C0E0  OnlineTournament_SetMyTournamentTime  (online/online_tournament.cpp:4489)
 // global s_myTournamentTime 14b6b7c1c HighGlobal int (4)
 
-void __cdecl OnlineTournament_SetMyTournamentTime(int param_1)
+void __cdecl OnlineTournament_SetMyTournamentTime(int time)
 
 {
-  s_myTournamentTime = param_1;
+  s_myTournamentTime = time;
   return;
 }
 
@@ -8759,7 +8766,7 @@ int __cdecl Onlinetournament_GetFullTournamentCount(void)
 // global DVARINT_online_tournament_time_interval 150a51518 HighGlobal dvar_t * (8)
 // global s_nextTournamentTime 14b6b7ba0 HighGlobal int (4)
 
-int __cdecl OnlineTournament_GetNextTournamentTime(int param_1)
+int __cdecl OnlineTournament_GetNextTournamentTime(int aheadCount)
 
 {
   dvar_t *pdVar1;
@@ -8771,19 +8778,19 @@ int __cdecl OnlineTournament_GetNextTournamentTime(int param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_tournament_time_interval);
-  return (pdVar1->current).integer * param_1 + s_nextTournamentTime;
+  return (pdVar1->current).integer * aheadCount + s_nextTournamentTime;
 }
 
 
 // 140E54BA0  OnlineTournament_GetTimeUntilNextTournament  (online/online_tournament.cpp:4515)
 
-int __cdecl OnlineTournament_GetTimeUntilNextTournament(int param_1)
+int __cdecl OnlineTournament_GetTimeUntilNextTournament(int aheadCount)
 
 {
   int iVar1;
   uint uVar2;
   
-  iVar1 = OnlineTournament_GetNextTournamentTime(param_1);
+  iVar1 = OnlineTournament_GetNextTournamentTime(aheadCount);
   uVar2 = LiveStorage_GetUTC();
   return iVar1 - uVar2;
 }
@@ -8803,13 +8810,13 @@ int __cdecl OnlineTournament_GetTimeUntilNextTournament(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_SetQueuedUpForNextTournament(int param_1,bool param_2)
+void __cdecl OnlineTournament_SetQueuedUpForNextTournament(int controllerIndex,bool queuedUp)
 
 {
   dvar_t *pdVar1;
   int iVar2;
-  PartyData *pPVar3;
-  char *pcVar4;
+  PartyData *party;
+  char *fmt;
   undefined1 auStackY_4d8 [32];
   undefined1 local_488 [64];
   bdFileData local_448 [22];
@@ -8817,21 +8824,21 @@ void __cdecl OnlineTournament_SetQueuedUpForNextTournament(int param_1,bool para
   
   pdVar1 = DVARBOOL_online_tournament_cleanup_leave_calls_enabled;
   local_18 = __security_cookie ^ (ulonglong)auStackY_4d8;
-  if (param_2) {
+  if (queuedUp) {
     if (s_tournamentState == INACTIVE) {
-      s_lobbyController = param_1;
+      s_lobbyController = controllerIndex;
       if (DVARBOOL_online_tournament_cleanup_leave_calls_enabled != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread(DVARBOOL_online_tournament_cleanup_leave_calls_enabled);
         if ((pdVar1->current).enabled != false) {
-          OnlineTournament_DoLeaveAllTournaments(param_1);
+          OnlineTournament_DoLeaveAllTournaments(controllerIndex);
         }
         bdFileData::bdFileData((bdFileData *)(local_488 + 0x20));
         XUID::XUID((XUID *)(local_488 + 0x50));
         s_nextTournamentFullCount = 0;
         s_rejoinTournamentID = 0;
         local_488[0] = MATCHMAKING_REGISTER;
-        s_lobbyController = param_1;
-        local_488._4_4_ = param_1;
+        s_lobbyController = controllerIndex;
+        local_488._4_4_ = controllerIndex;
         OnlineTournament_EnqueueTask((LobbyQueuedTask *)local_488);
         bdFileData::~bdFileData((bdFileData *)(local_488 + 0x40));
         bdReferencable::~bdReferencable((bdReferencable *)(local_488 + 0x40));
@@ -8841,24 +8848,24 @@ void __cdecl OnlineTournament_SetQueuedUpForNextTournament(int param_1,bool para
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    pcVar4 = "Tournament: cannot queue up for tournament when in state %d\n";
+    fmt = "Tournament: cannot queue up for tournament when in state %d\n";
   }
   else {
     if (s_tournamentState == QUEUED) {
       s_enteredStateTime = Sys_Milliseconds();
       Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
       s_tournamentState = INACTIVE;
-      pPVar3 = Party_GetActiveParty();
-      iVar2 = Party_AreWeHost(pPVar3);
+      party = Party_GetActiveParty();
+      iVar2 = Party_AreWeHost(party);
       if (iVar2 == 0) {
         return;
       }
-      PartyHost_GamestateChanged(pPVar3);
+      PartyHost_GamestateChanged(party);
       return;
     }
-    pcVar4 = "Tournament: cannot un queue for tournament when in state %d\n";
+    fmt = "Tournament: cannot un queue for tournament when in state %d\n";
   }
-  Com_PrintWarning(0x19,pcVar4);
+  Com_PrintWarning(0x19,fmt);
   return;
 }
 
@@ -8904,8 +8911,8 @@ bool __cdecl OnlineTournament_HasValidDatacenter(void)
 
 void __cdecl
 OnlineTournament_PushDetectedMatchStatusEventsToLUI
-          (lua_State *param_1,ushort param_2,ushort param_3,MatchStatusUpdate *param_4,
-          MatchStatusUpdate *param_5,uint *param_6)
+          (lua_State *luaVM,ushort roundIndex,ushort matchIndex,MatchStatusUpdate *prevStatus,
+          MatchStatusUpdate *newStatus,uint *tableIndex)
 
 {
   bool bVar1;
@@ -8925,7 +8932,7 @@ OnlineTournament_PushDetectedMatchStatusEventsToLUI
   longlong local_68;
   longlong local_60;
   
-  local_84 = (uint)param_2;
+  local_84 = (uint)roundIndex;
   local_68 = 0;
   local_78 = 0;
   local_60 = 2;
@@ -8941,27 +8948,27 @@ OnlineTournament_PushDetectedMatchStatusEventsToLUI
           lVar9 = 0;
           do {
             bVar1 = XUID::operator!=((XUID *)((longlong)
-                                              &param_4->teamStatus[0].playerStatus[local_7c].xuid.
-                                               m_id + local_78),
+                                              &prevStatus->teamStatus[0].playerStatus[local_7c].xuid
+                                               .m_id + local_78),
                                      (XUID *)((longlong)
-                                              &param_5->teamStatus[0].playerStatus[iVar6].xuid.m_id
-                                             + local_78));
+                                              &newStatus->teamStatus[0].playerStatus[iVar6].xuid.
+                                               m_id + local_78));
             if (!bVar1) {
               XVar2 = XUID::NullXUID();
               bVar1 = XUID::operator==((XUID *)((longlong)
-                                                &param_4->teamStatus[0].playerStatus[local_7c].
+                                                &prevStatus->teamStatus[0].playerStatus[local_7c].
                                                  killer.m_id + local_78),(XUID *)XVar2.m_id);
               if (bVar1) {
                 XVar2 = XUID::NullXUID();
                 bVar1 = XUID::operator!=((XUID *)((longlong)
-                                                  &param_5->teamStatus[0].playerStatus[iVar6].killer
-                                                   .m_id + local_78),(XUID *)XVar2.m_id);
+                                                  &newStatus->teamStatus[0].playerStatus[iVar6].
+                                                   killer.m_id + local_78),(XUID *)XVar2.m_id);
                 if (bVar1) {
                   lVar8 = lVar8 + lVar9;
                   iVar3 = 0;
                   local_70.m_id =
                        *(ulong64 *)
-                        ((longlong)&param_5->teamStatus[0].playerStatus[0].killer.m_id + lVar8);
+                        ((longlong)&newStatus->teamStatus[0].playerStatus[0].killer.m_id + lVar8);
                   if (0 < s_currentBracket.participantCount) {
                     do {
                       bVar1 = XUID::operator==(s_currentBracket.participants + iVar3,&local_70);
@@ -8977,7 +8984,7 @@ OnlineTournament_PushDetectedMatchStatusEventsToLUI
 LAB_140e5a1c9:
                   local_70.m_id =
                        *(ulong64 *)
-                        ((longlong)&param_5->teamStatus[0].playerStatus[0].xuid.m_id + lVar8);
+                        ((longlong)&newStatus->teamStatus[0].playerStatus[0].xuid.m_id + lVar8);
                   iVar3 = 0;
                   if (0 < s_currentBracket.participantCount) {
                     do {
@@ -8992,24 +8999,24 @@ LAB_140e5a1c9:
                   }
                   uVar7 = 0xffffffff;
 LAB_140e5a208:
-                  LUI_BeginTable((ulonglong)*param_6,param_1);
-                  LUI_SetTableInt("round",(ulonglong)param_2,LUI_luaVM);
-                  LUI_SetTableInt("match",(ulonglong)param_3,LUI_luaVM);
+                  LUI_BeginTable((ulonglong)*tableIndex,luaVM);
+                  LUI_SetTableInt("round",(ulonglong)roundIndex,LUI_luaVM);
+                  LUI_SetTableInt("match",(ulonglong)matchIndex,LUI_luaVM);
                   LUI_SetTableInt("victim",(longlong)(int)local_84,LUI_luaVM);
-                  uVar4 = 1 << ((byte)param_2 & 0x1f);
+                  uVar4 = 1 << ((byte)roundIndex & 0x1f);
                   LUI_SetTableInt("victimTeam",(ulonglong)((uVar7 & uVar4) != 0),LUI_luaVM);
                   LUI_SetTableInt("killer",(longlong)(int)local_80,LUI_luaVM);
                   LUI_SetTableInt("killerTeam",(ulonglong)((uVar5 & uVar4) != 0),LUI_luaVM);
                   LUI_SetTableInt("killerWeapon",
                                   (ulonglong)
                                   *(ushort *)
-                                   ((longlong)&param_5->teamStatus[0].playerStatus[0].killerWeapon +
-                                   lVar8),LUI_luaVM);
+                                   ((longlong)&newStatus->teamStatus[0].playerStatus[0].killerWeapon
+                                   + lVar8),LUI_luaVM);
                   LUI_SetTableBool("killerHeadshot",
-                                   (&param_5->teamStatus[0].playerStatus[0].killerHeadshot)[lVar8],
-                                   LUI_luaVM);
-                  LUI_EndTable(param_1);
-                  *param_6 = *param_6 + 1;
+                                   (&newStatus->teamStatus[0].playerStatus[0].killerHeadshot)[lVar8]
+                                   ,LUI_luaVM);
+                  LUI_EndTable(luaVM);
+                  *tableIndex = *tableIndex + 1;
                   lVar8 = local_68;
                 }
               }
@@ -9035,7 +9042,7 @@ LAB_140e5a208:
 // 140E5A490  OnlineTournament_PushRecentEventsForMatchToLUI  (online/online_tournament.cpp:4618)
 
 void __cdecl
-OnlineTournament_PushRecentEventsForMatchToLUI(lua_State *param_1,ushort param_2,ushort param_3)
+OnlineTournament_PushRecentEventsForMatchToLUI(lua_State *luaVM,ushort roundIndex,ushort matchIndex)
 
 {
   int iVar1;
@@ -9044,15 +9051,15 @@ OnlineTournament_PushRecentEventsForMatchToLUI(lua_State *param_1,ushort param_2
   int iVar4;
   uint local_res20 [2];
   
-  iVar2 = OnlineTournament_GetMatchStorageIndex(param_2,param_3);
-  lua_createtable(param_1,0,0);
+  iVar2 = OnlineTournament_GetMatchStorageIndex(roundIndex,matchIndex);
+  lua_createtable(luaVM,0,0);
   local_res20[0] = 1;
   iVar3 = 6;
   do {
     iVar4 = s_statusUpdateIndex[iVar2] + iVar3;
     iVar1 = iVar4 + -1;
     OnlineTournament_PushDetectedMatchStatusEventsToLUI
-              (param_1,param_2,param_3,
+              (luaVM,roundIndex,matchIndex,
                s_statusUpdates[iVar2] +
                (iVar1 + (iVar1 / 6 + (iVar1 >> 0x1f) +
                         (int)(((longlong)iVar1 / 6 + ((longlong)iVar1 >> 0x3f) & 0xffffffffU) >>
@@ -9140,10 +9147,10 @@ bool __cdecl OnlineTournament_IsPresentInAllParties(void)
 // 140E5C0F0  OnlineTournament_SetPartyHostIsInTournament  (online/online_tournament.cpp:4672)
 // global s_partyHostIsInTournament 14b6b7c16 HighGlobal bool (1)
 
-void __cdecl OnlineTournament_SetPartyHostIsInTournament(bool param_1)
+void __cdecl OnlineTournament_SetPartyHostIsInTournament(bool isInTournament)
 
 {
-  s_partyHostIsInTournament = param_1;
+  s_partyHostIsInTournament = isInTournament;
   return;
 }
 
@@ -9151,10 +9158,10 @@ void __cdecl OnlineTournament_SetPartyHostIsInTournament(bool param_1)
 // 140E5C100  OnlineTournament_SetPartyHostIsQueuedForTournament  (online/online_tournament.cpp:4679)
 // global s_partyHostIsQueuedForTournament 14b6b7c17 HighGlobal bool (1)
 
-void __cdecl OnlineTournament_SetPartyHostIsQueuedForTournament(bool param_1)
+void __cdecl OnlineTournament_SetPartyHostIsQueuedForTournament(bool isQueued)
 
 {
-  s_partyHostIsQueuedForTournament = param_1;
+  s_partyHostIsQueuedForTournament = isQueued;
   return;
 }
 
@@ -9173,8 +9180,7 @@ bool __cdecl OnlineTournament_GetPartyHostIsQueuedForTournament(void)
 // global s_tournamentState 14b6b15ce HighGlobal TournamentState (1)
 
 void __cdecl
-OnlineTournament_InviteJoinStartedWithUniveralID
-          (InviteHSMApplicationSpecificPreJoinCheckData *param_1)
+OnlineTournament_InviteJoinStartedWithUniveralID(InviteHSMApplicationSpecificPreJoinCheckData *data)
 
 {
   if (s_tournamentState != INACTIVE) {
@@ -9191,7 +9197,7 @@ OnlineTournament_InviteJoinStartedWithUniveralID
 // 140E555E0  OnlineTournament_InviteJoinStartedWithLobbyID  (online/online_tournament.cpp:4703)
 
 void __cdecl
-OnlineTournament_InviteJoinStartedWithLobbyID(InviteHSMApplicationSpecificPreJoinCheckData *param_1)
+OnlineTournament_InviteJoinStartedWithLobbyID(InviteHSMApplicationSpecificPreJoinCheckData *data)
 
 {
   return;
@@ -9202,16 +9208,15 @@ OnlineTournament_InviteJoinStartedWithLobbyID(InviteHSMApplicationSpecificPreJoi
 // global s_haveRequestedTournamentStateForCurrentInvite 14b6b15cc HighGlobal bool (1)
 // global s_tournamentState 14b6b15ce HighGlobal TournamentState (1)
 
-void __cdecl
-OnlineTournament_InviteJoinStarted(InviteHSMApplicationSpecificPreJoinCheckData *param_1)
+void __cdecl OnlineTournament_InviteJoinStarted(InviteHSMApplicationSpecificPreJoinCheckData *data)
 
 {
-  if (param_1->m_initialDataTypeForJoining == LOBBY_ID) {
+  if (data->m_initialDataTypeForJoining == LOBBY_ID) {
     Com_Printf(0x19,"Tournament: OnlineTournament_InviteJoinStarted with type LOBBY_ID\n");
     s_haveRequestedTournamentStateForCurrentInvite = false;
     return;
   }
-  if (param_1->m_initialDataTypeForJoining == UNIVERSAL_ID) {
+  if (data->m_initialDataTypeForJoining == UNIVERSAL_ID) {
     Com_Printf(0x19,"Tournament: OnlineTournament_InviteJoinStarted with type UNIVERSAL_ID\n");
     if (s_tournamentState != INACTIVE) {
       Com_Printf(0x19,
@@ -9246,18 +9251,18 @@ OnlineTournament_InviteJoinStarted(InviteHSMApplicationSpecificPreJoinCheckData 
 
 InviteHSMApplicationSpecificPreJoinCheckReturnValue __cdecl
 OnlineTournament_CanContinueInviteJoinWithUniversalId
-          (InviteHSMApplicationSpecificPreJoinCheckData *param_1)
+          (InviteHSMApplicationSpecificPreJoinCheckData *data)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   
   iVar3 = Sys_Milliseconds();
   pdVar1 = DVARINT_online_tournament_invite_join_refresh_time_to_wait_for_tournament_state;
   if (s_tournamentState == INACTIVE) {
-    if (param_1->m_tournamentId == 0) {
+    if (data->m_tournamentId == 0) {
       Com_Printf(0x19,
                  "Tournament: OnlineTournament_CanContinueInviteJoinWithUniversalId The invite has no tournament id set and we are not active, so let the invite join continue\n"
                 );
@@ -9281,7 +9286,7 @@ OnlineTournament_CanContinueInviteJoinWithUniversalId
       Com_Printf(0x19,
                  "Tournament: OnlineTournament_CanContinueInviteJoinWithUniversalId There is a rejoin id, so starting rejoin process and cancelling the invite\n"
                 );
-      iVar3 = param_1->m_controllerIndex;
+      iVar3 = data->m_controllerIndex;
       if (s_uiNavigationDestination != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
@@ -9296,10 +9301,10 @@ OnlineTournament_CanContinueInviteJoinWithUniversalId
         s_enteredStateTime = Sys_Milliseconds();
         Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
         s_tournamentState = REJOIN_NAVIGATION;
-        pPVar4 = Party_GetActiveParty();
-        iVar3 = Party_AreWeHost(pPVar4);
+        party = Party_GetActiveParty();
+        iVar3 = Party_AreWeHost(party);
         if (iVar3 != 0) {
-          PartyHost_GamestateChanged(pPVar4);
+          PartyHost_GamestateChanged(party);
           return CANCEL;
         }
       }
@@ -9314,7 +9319,7 @@ OnlineTournament_CanContinueInviteJoinWithUniversalId
                  "Tournament: OnlineTournament_CanContinueInviteJoinWithUniversalId Requesting tournament state\n"
                 );
       s_haveRequestedTournamentStateForCurrentInvite = true;
-      OnlineTournament_DoRequestTournamentState(param_1->m_controllerIndex);
+      OnlineTournament_DoRequestTournamentState(data->m_controllerIndex);
     }
   }
   return PENDING;
@@ -9327,22 +9332,22 @@ OnlineTournament_CanContinueInviteJoinWithUniversalId
 
 InviteHSMApplicationSpecificPreJoinCheckReturnValue __cdecl
 OnlineTournament_CanContinueInviteJoinWithLobbyId
-          (InviteHSMApplicationSpecificPreJoinCheckData *param_1)
+          (InviteHSMApplicationSpecificPreJoinCheckData *data)
 
 {
-  char *pcVar1;
+  char *fmt;
   
   if (s_lobbyCommunicationState == AVAILABLE) {
     Com_Printf(0x19,"Tournament: OnlineTournament_CanContinueInviteJoinWithLobbyId In Tournament\n")
     ;
     return SUCCESS;
   }
-  pcVar1 = 
+  fmt = 
   "Tournament: OnlineTournament_CanContinueInviteJoinWithLobbyId Not in tournament but active\n";
   if (s_tournamentState == INACTIVE) {
-    pcVar1 = "Tournament: OnlineTournament_CanContinueInviteJoinWithLobbyId Inactive\n";
+    fmt = "Tournament: OnlineTournament_CanContinueInviteJoinWithLobbyId Inactive\n";
   }
-  Com_Printf(0x19,pcVar1);
+  Com_Printf(0x19,fmt);
   return SUCCESS;
 }
 
@@ -9363,7 +9368,7 @@ OnlineTournament_CanContinueInviteJoinWithLobbyId
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 InviteHSMApplicationSpecificPreJoinCheckReturnValue __cdecl
-OnlineTournament_CanContinueInviteJoin(InviteHSMApplicationSpecificPreJoinCheckData *param_1)
+OnlineTournament_CanContinueInviteJoin(InviteHSMApplicationSpecificPreJoinCheckData *data)
 
 {
   undefined8 uVar1;
@@ -9371,39 +9376,39 @@ OnlineTournament_CanContinueInviteJoin(InviteHSMApplicationSpecificPreJoinCheckD
   dvar_t *pdVar3;
   bool bVar4;
   int iVar5;
-  PartyData *pPVar6;
-  char *pcVar7;
+  PartyData *party;
+  char *pcVar6;
   int local_28;
   
-  if (param_1->m_initialDataTypeForJoining == LOBBY_ID) {
+  if (data->m_initialDataTypeForJoining == LOBBY_ID) {
     if (s_lobbyCommunicationState != AVAILABLE) {
-      pcVar7 = 
+      pcVar6 = 
       "Tournament: OnlineTournament_CanContinueInviteJoinWithLobbyId Not in tournament but active\n"
       ;
       if (s_tournamentState == INACTIVE) {
-        pcVar7 = "Tournament: OnlineTournament_CanContinueInviteJoinWithLobbyId Inactive\n";
+        pcVar6 = "Tournament: OnlineTournament_CanContinueInviteJoinWithLobbyId Inactive\n";
       }
-      Com_Printf(0x19,pcVar7);
+      Com_Printf(0x19,pcVar6);
       return SUCCESS;
     }
     Com_Printf(0x19,"Tournament: OnlineTournament_CanContinueInviteJoinWithLobbyId In Tournament\n")
     ;
     return SUCCESS;
   }
-  if (param_1->m_initialDataTypeForJoining != UNIVERSAL_ID) {
+  if (data->m_initialDataTypeForJoining != UNIVERSAL_ID) {
     Com_PrintError(0x19,"Tournament: OnlineTournament_CanContinueInviteJoin Unsupported join type\n"
                   );
     return FAILURE;
   }
-  uVar1 = *(undefined8 *)param_1;
-  uVar2 = param_1->m_tournamentId;
+  uVar1 = *(undefined8 *)data;
+  uVar2 = data->m_tournamentId;
   iVar5 = Sys_Milliseconds();
   pdVar3 = DVARINT_online_tournament_invite_join_refresh_time_to_wait_for_tournament_state;
   if (s_tournamentState != INACTIVE) {
     return PENDING;
   }
   if (uVar2 == 0) {
-    pcVar7 = 
+    pcVar6 = 
     "Tournament: OnlineTournament_CanContinueInviteJoinWithUniversalId The invite has no tournament id set and we are not active, so let the invite join continue\n"
     ;
   }
@@ -9446,23 +9451,23 @@ OnlineTournament_CanContinueInviteJoin(InviteHSMApplicationSpecificPreJoinCheckD
         s_enteredStateTime = Sys_Milliseconds();
         Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
         s_tournamentState = REJOIN_NAVIGATION;
-        pPVar6 = Party_GetActiveParty();
-        iVar5 = Party_AreWeHost(pPVar6);
+        party = Party_GetActiveParty();
+        iVar5 = Party_AreWeHost(party);
         if (iVar5 == 0) {
           return CANCEL;
         }
-        PartyHost_GamestateChanged(pPVar6);
+        PartyHost_GamestateChanged(party);
         return CANCEL;
       }
       Com_PrintError(0x19,
                      "Tournament: not doing rejoin because the target controller is not active.");
       return CANCEL;
     }
-    pcVar7 = 
+    pcVar6 = 
     "Tournament: OnlineTournament_CanContinueInviteJoinWithUniversalId There is no rejoin id, so letting the invite join process continuing as usual\n"
     ;
   }
-  Com_Printf(0x19,pcVar7);
+  Com_Printf(0x19,pcVar6);
   return SUCCESS;
 }
 
@@ -9473,7 +9478,7 @@ OnlineTournament_CanContinueInviteJoin(InviteHSMApplicationSpecificPreJoinCheckD
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-OnlineTournament_MarkUserReadyToStart(XUID param_1,ushort param_2,int param_3,bool param_4)
+OnlineTournament_MarkUserReadyToStart(XUID xuid,ushort roundIndex,int matchStorageIndex,bool ready)
 
 {
   byte bVar1;
@@ -9482,20 +9487,20 @@ OnlineTournament_MarkUserReadyToStart(XUID param_1,ushort param_2,int param_3,bo
   XUID local_res8;
   
   iVar3 = 0;
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = xuid.m_id;
   if (0 < s_currentBracket.participantCount) {
     do {
       bVar2 = XUID::operator==(s_currentBracket.participants + iVar3,&local_res8);
       if (bVar2) {
         if (-1 < iVar3 / s_currentBracket.teamSize) {
-          bVar2 = ((uint)(iVar3 / s_currentBracket.teamSize) >> ((byte)param_2 & 0x1f) & 1) != 0;
-          bVar1 = s_currentBracket.matchStatus[param_3].readyStatus[bVar2];
-          if (param_4) {
-            s_currentBracket.matchStatus[param_3].readyStatus[bVar2] =
+          bVar2 = ((uint)(iVar3 / s_currentBracket.teamSize) >> ((byte)roundIndex & 0x1f) & 1) != 0;
+          bVar1 = s_currentBracket.matchStatus[matchStorageIndex].readyStatus[bVar2];
+          if (ready) {
+            s_currentBracket.matchStatus[matchStorageIndex].readyStatus[bVar2] =
                  bVar1 | (byte)(1 << (iVar3 % s_currentBracket.teamSize & 0x1fU));
             return;
           }
-          s_currentBracket.matchStatus[param_3].readyStatus[bVar2] =
+          s_currentBracket.matchStatus[matchStorageIndex].readyStatus[bVar2] =
                bVar1 & ~(byte)(1 << (iVar3 % s_currentBracket.teamSize & 0x1fU));
           return;
         }
@@ -9516,13 +9521,13 @@ OnlineTournament_MarkUserReadyToStart(XUID param_1,ushort param_2,int param_3,bo
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_MarkMatchReadyToStart(ushort param_1,ushort param_2)
+void __cdecl OnlineTournament_MarkMatchReadyToStart(ushort round,ushort match)
 
 {
   int iVar1;
   uchar uVar2;
   
-  iVar1 = OnlineTournament_GetMatchStorageIndex(param_1,param_2);
+  iVar1 = OnlineTournament_GetMatchStorageIndex(round,match);
   uVar2 = ('\x01' << ((byte)s_currentBracket.teamSize & 0x1f)) + 0xff;
   s_currentBracket.matchStatus[iVar1].readyStatus[0] = uVar2;
   s_currentBracket.matchStatus[iVar1].readyStatus[1] = uVar2;
@@ -9535,7 +9540,8 @@ void __cdecl OnlineTournament_MarkMatchReadyToStart(ushort param_1,ushort param_
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl OnlineTournament_UpdateMatchStatus(int param_1,MatchStatusUpdate *param_2)
+void __cdecl
+OnlineTournament_UpdateMatchStatus(int matchStorageIndex,MatchStatusUpdate *matchStatus)
 
 {
   ulong64 uVar1;
@@ -9553,8 +9559,8 @@ void __cdecl OnlineTournament_UpdateMatchStatus(int param_1,MatchStatusUpdate *p
   MatchStatusUpdate *pMVar13;
   MatchStatusUpdate *pMVar14;
   
-  iVar10 = s_statusUpdateIndex[param_1];
-  if (0xe < (uint)param_1) {
+  iVar10 = s_statusUpdateIndex[matchStorageIndex];
+  if (0xe < (uint)matchStorageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",0x12f3,
                        ASSERT_TYPE_ASSERT,
@@ -9572,11 +9578,11 @@ void __cdecl OnlineTournament_UpdateMatchStatus(int param_1,MatchStatusUpdate *p
   iVar12 = iVar12 + (iVar12 / 6 + (iVar12 >> 0x1f) +
                     (int)(((longlong)iVar12 / 6 + ((longlong)iVar12 >> 0x3f) & 0xffffffffU) >> 0x1f)
                     ) * -6;
-  s_statusUpdateIndex[param_1] = iVar12;
+  s_statusUpdateIndex[matchStorageIndex] = iVar12;
   lVar11 = 2;
-  pMVar9 = s_statusUpdates[param_1] + iVar12;
+  pMVar9 = s_statusUpdates[matchStorageIndex] + iVar12;
   do {
-    pMVar14 = param_2;
+    pMVar14 = matchStatus;
     pMVar13 = pMVar9;
     uVar3 = *(undefined6 *)&pMVar14->teamStatus[0].field_0x2;
     uVar1 = pMVar14->teamStatus[0].playerStatus[0].xuid.m_id;
@@ -9629,7 +9635,7 @@ void __cdecl OnlineTournament_UpdateMatchStatus(int param_1,MatchStatusUpdate *p
     pMVar13->teamStatus[0].playerStatus[3].killer.m_id = uVar1;
     lVar11 = lVar11 + -1;
     pMVar9 = (MatchStatusUpdate *)&pMVar13->teamStatus[0].playerStatus[3].killerWeapon;
-    param_2 = (MatchStatusUpdate *)&pMVar14->teamStatus[0].playerStatus[3].killerWeapon;
+    matchStatus = (MatchStatusUpdate *)&pMVar14->teamStatus[0].playerStatus[3].killerWeapon;
   } while (lVar11 != 0);
   bVar5 = pMVar14->teamStatus[0].playerStatus[3].killerHeadshot;
   uVar6 = *(undefined5 *)&pMVar14->teamStatus[0].playerStatus[3].field_0x1b;
@@ -9686,14 +9692,16 @@ void __cdecl OnlineTournament_UpdateMatchStatus(int param_1,MatchStatusUpdate *p
   *(undefined5 *)&pTVar2[1].playerStatus[1].field_0x1b = uVar6;
   pMVar13->teamStatus[1].playerStatus[2].xuid.m_id =
        pMVar14->teamStatus[1].playerStatus[2].xuid.m_id;
-  if (((s_statusUpdates[param_1][iVar12].roundTime != s_statusUpdates[param_1][iVar10].roundTime) ||
-      (s_statusUpdates[param_1][iVar12].timeMode != s_statusUpdates[param_1][iVar10].timeMode)) ||
-     (s_statusUpdates[param_1][iVar12].roundNumber != s_statusUpdates[param_1][iVar10].roundNumber))
-  {
+  if (((s_statusUpdates[matchStorageIndex][iVar12].roundTime !=
+        s_statusUpdates[matchStorageIndex][iVar10].roundTime) ||
+      (s_statusUpdates[matchStorageIndex][iVar12].timeMode !=
+       s_statusUpdates[matchStorageIndex][iVar10].timeMode)) ||
+     (s_statusUpdates[matchStorageIndex][iVar12].roundNumber !=
+      s_statusUpdates[matchStorageIndex][iVar10].roundNumber)) {
     iVar10 = Sys_Milliseconds();
-    s_statusTimeUpdates[param_1] = iVar10;
+    s_statusTimeUpdates[matchStorageIndex] = iVar10;
   }
-  s_currentBracket.matchStatus[param_1].hasStarted = true;
+  s_currentBracket.matchStatus[matchStorageIndex].hasStarted = true;
   return;
 }
 
@@ -9711,16 +9719,16 @@ void __cdecl OnlineTournament_OnPlayerQuit(void)
 
 {
   int iVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
   if (s_lobbyCommunicationState == AVAILABLE) {
     s_enteredStateTime = Sys_Milliseconds();
     Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
     s_tournamentState = BREAK_LOBBY;
-    pPVar2 = Party_GetActiveParty();
-    iVar1 = Party_AreWeHost(pPVar2);
+    party = Party_GetActiveParty();
+    iVar1 = Party_AreWeHost(party);
     if (iVar1 != 0) {
-      PartyHost_GamestateChanged(pPVar2);
+      PartyHost_GamestateChanged(party);
       return;
     }
   }
@@ -9742,7 +9750,7 @@ void __cdecl JoinLobby_f(void)
 
 {
   int iVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   undefined1 auStack_4b8 [32];
   undefined8 uStack_498;
   undefined1 auStack_488 [64];
@@ -9758,10 +9766,10 @@ void __cdecl JoinLobby_f(void)
   s_enteredStateTime = Sys_Milliseconds();
   Com_Printf(0x19,"Tournament: changing state from %d to %d\n");
   s_tournamentState = JOINING_BRACKET;
-  pPVar2 = Party_GetActiveParty();
-  iVar1 = Party_AreWeHost(pPVar2);
+  party = Party_GetActiveParty();
+  iVar1 = Party_AreWeHost(party);
   if (iVar1 != 0) {
-    PartyHost_GamestateChanged(pPVar2);
+    PartyHost_GamestateChanged(party);
   }
   bdFileData::~bdFileData((bdFileData *)(auStack_488 + 0x40));
   bdReferencable::~bdReferencable((bdReferencable *)(auStack_488 + 0x40));
@@ -9803,19 +9811,19 @@ void __cdecl LeaveLobby_f(void)
 void __cdecl SendMessage_f(void)
 
 {
-  char *pcVar1;
-  XUID XVar2;
-  ulonglong uVar3;
+  char *message;
+  XUID XVar1;
+  ulonglong uVar2;
   
   if (-1 < s_lobbyController) {
-    pcVar1 = Cmd_Argv(1);
-    uVar3 = 0xffffffffffffffff;
+    message = Cmd_Argv(1);
+    uVar2 = 0xffffffffffffffff;
     do {
-      uVar3 = uVar3 + 1;
-    } while (pcVar1[uVar3] != '\0');
-    XVar2 = XUID::NullXUID();
+      uVar2 = uVar2 + 1;
+    } while (message[uVar2] != '\0');
+    XVar1 = XUID::NullXUID();
                     /* WARNING: Load size is inaccurate */
-    OnlineTournament_SendMessage((XUID)*XVar2.m_id,pcVar1,uVar3 & 0xffffffff,DEBUG_STRING,0);
+    OnlineTournament_SendMessage((XUID)*XVar1.m_id,message,uVar2 & 0xffffffff,DEBUG_STRING,0);
   }
   return;
 }
@@ -9835,34 +9843,34 @@ void __cdecl SendHealthUpdate_f(void)
 {
   PlayerStatusUpdate *this;
   bool bVar1;
+  uint memberIndex;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
-  int iVar5;
-  char *pcVar6;
-  ulong64 uVar7;
-  PartyData *pPVar8;
+  int iVar4;
+  char *str;
+  ulong64 uVar5;
+  PartyData *pPVar6;
   XUID local_res8;
   
   if (-1 < s_lobbyController) {
-    pcVar6 = Cmd_Argv(1);
-    uVar7 = I_atoui64_hex(pcVar6);
-    uVar2 = Cmd_ArgInt(2);
-    uVar3 = Cmd_ArgInt(3);
-    uVar4 = Cmd_ArgInt(4);
-    if (((int)uVar4 < 0) || (0xff < uVar4)) {
+    str = Cmd_Argv(1);
+    uVar5 = I_atoui64_hex(str);
+    memberIndex = Cmd_ArgInt(2);
+    uVar2 = Cmd_ArgInt(3);
+    uVar3 = Cmd_ArgInt(4);
+    if (((int)uVar3 < 0) || (0xff < uVar3)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    s_currentMatchStatus.mmLobbyID = uVar7;
-    pPVar8 = Lobby_GetPartyData();
-    if (pPVar8->inParty != 0) {
-      pPVar8 = Lobby_GetPartyData();
-      iVar5 = Party_IsMemberUIVisible(pPVar8,uVar2);
-      if (iVar5 != 0) {
-        pPVar8 = Lobby_GetPartyData();
-        Party_GetXuid((PartyData *)&local_res8,(int)pPVar8);
+    s_currentMatchStatus.mmLobbyID = uVar5;
+    pPVar6 = Lobby_GetPartyData();
+    if (pPVar6->inParty != 0) {
+      pPVar6 = Lobby_GetPartyData();
+      iVar4 = Party_IsMemberUIVisible(pPVar6,memberIndex);
+      if (iVar4 != 0) {
+        pPVar6 = Lobby_GetPartyData();
+        Party_GetXuid((PartyData *)&local_res8,(int)pPVar6);
         bVar1 = XUID::IsValid(&local_res8);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -9870,19 +9878,19 @@ void __cdecl SendHealthUpdate_f(void)
                              0x1370,ASSERT_TYPE_ASSERT,"(playerXuid.IsValid())",
                              "%s\n\tTournament: Lobby client id %d has no xuid");
         }
-        if (1 < uVar3) {
+        if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                              0x1372,ASSERT_TYPE_ASSERT,"(unsigned)( playerTeam ) < (unsigned)( 2 )",
                              "playerTeam doesn\'t index 2\n\t%i not in [0, %i)");
         }
-        iVar5 = 0;
+        iVar4 = 0;
         while( true ) {
-          this = s_currentMatchStatus.statusUpdate.teamStatus[(int)uVar3].playerStatus + iVar5;
+          this = s_currentMatchStatus.statusUpdate.teamStatus[(int)uVar2].playerStatus + iVar4;
           bVar1 = XUID::operator==(&this->xuid,&local_res8);
           if ((bVar1) || (bVar1 = XUID::IsNull(&this->xuid), bVar1)) break;
-          iVar5 = iVar5 + 1;
-          if (4 < iVar5) {
+          iVar4 = iVar4 + 1;
+          if (4 < iVar4) {
 LAB_140e5f0a7:
             XUID::ToString(&local_res8);
                     /* WARNING: Subroutine does not return */
@@ -9893,16 +9901,16 @@ LAB_140e5f0a7:
           }
         }
         XUID::operator=(&this->xuid,&local_res8);
-        if (-1 < iVar5) {
-          if (s_currentMatchStatus.statusUpdate.teamStatus[(int)uVar3].playerStatus[iVar5].health ==
-              (uchar)uVar4) {
+        if (-1 < iVar4) {
+          if (s_currentMatchStatus.statusUpdate.teamStatus[(int)uVar2].playerStatus[iVar4].health ==
+              (uchar)uVar3) {
             return;
           }
           Com_Printf(0x19,
                      "Tournament: Sending player health update for match %llu team %d member %d health %d\n"
                     );
-          s_currentMatchStatus.statusUpdate.teamStatus[(int)uVar3].playerStatus[iVar5].health =
-               (uchar)uVar4;
+          s_currentMatchStatus.statusUpdate.teamStatus[(int)uVar2].playerStatus[iVar4].health =
+               (uchar)uVar3;
           s_currentMatchStatusDirty = true;
           return;
         }
@@ -9927,13 +9935,13 @@ void __cdecl SendTimeUpdate_f(void)
 {
   int iVar1;
   uint uVar2;
-  int iVar3;
-  char *pcVar4;
-  ulong64 uVar5;
+  int val;
+  char *str;
+  ulong64 uVar3;
   
   if (-1 < s_lobbyController) {
-    pcVar4 = Cmd_Argv(1);
-    uVar5 = I_atoui64_hex(pcVar4);
+    str = Cmd_Argv(1);
+    uVar3 = I_atoui64_hex(str);
     iVar1 = Cmd_ArgInt(2);
     uVar2 = Cmd_ArgInt(3);
     if (((int)uVar2 < 0) || (0xff < uVar2)) {
@@ -9941,11 +9949,11 @@ void __cdecl SendTimeUpdate_f(void)
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    iVar3 = Cmd_ArgInt(4);
-    s_currentMatchStatus.statusUpdate.roundNumber = truncate_cast<signed_char,int>(iVar3);
+    val = Cmd_ArgInt(4);
+    s_currentMatchStatus.statusUpdate.roundNumber = truncate_cast<signed_char,int>(val);
     s_currentMatchStatus.statusUpdate.timeMode = (MatchTimeMode)uVar2;
     s_currentMatchStatusDirty = true;
-    s_currentMatchStatus.mmLobbyID = uVar5;
+    s_currentMatchStatus.mmLobbyID = uVar3;
     s_currentMatchStatus.statusUpdate.roundTime = iVar1;
   }
   return;
@@ -9965,10 +9973,10 @@ void __cdecl SendResult_f(void)
 {
   int iVar1;
   uint uVar2;
-  char *pcVar3;
-  ulong64 uVar4;
+  char *str;
+  ulong64 uVar3;
+  ushort uVar4;
   ushort uVar5;
-  ushort uVar6;
   undefined1 auStackY_938 [32];
   undefined1 local_8f8 [64];
   bdFileData local_8b8 [23];
@@ -9980,24 +9988,24 @@ void __cdecl SendResult_f(void)
   bdFileData::bdFileData((bdFileData *)local_468);
   XUID::XUID((XUID *)&local_448[0].m_fileData);
   if (-1 < s_lobbyController) {
-    pcVar3 = Cmd_Argv(1);
-    uVar4 = I_atoui64_hex(pcVar3);
+    str = Cmd_Argv(1);
+    uVar3 = I_atoui64_hex(str);
     iVar1 = Cmd_ArgInt(2);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                          0x13c6,ASSERT_TYPE_ASSERT,"(winner != TEAM_FREE)","%s");
     }
-    uVar6 = s_currentMatchStatus.statusUpdate.teamStatus[0].score;
-    uVar5 = s_currentMatchStatus.statusUpdate.teamStatus[1].score;
+    uVar5 = s_currentMatchStatus.statusUpdate.teamStatus[0].score;
+    uVar4 = s_currentMatchStatus.statusUpdate.teamStatus[1].score;
     uVar2 = OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam((team_t)iVar1);
     bdFileData::bdFileData((bdFileData *)(local_8f8 + 0x20));
     XUID::XUID((XUID *)(local_8f8 + 0x50));
     local_8f8[0] = MATCHMAKING_SUBMIT_MATCH_RESULTS;
-    local_8f8._8_8_ = uVar4;
+    local_8f8._8_8_ = uVar3;
     local_8f8[0x10] = truncate_cast<unsigned_char,unsigned___int64>((ulonglong)uVar2);
-    local_8f8._18_2_ = uVar6;
-    local_8f8._20_2_ = uVar5;
+    local_8f8._18_2_ = uVar5;
+    local_8f8._20_2_ = uVar4;
     OnlineTournament_EnqueueTask((LobbyQueuedTask *)local_8f8);
     bdFileData::~bdFileData((bdFileData *)(local_8f8 + 0x40));
     bdReferencable::~bdReferencable((bdReferencable *)(local_8f8 + 0x40));
@@ -10022,54 +10030,54 @@ void __cdecl DoScoreUpdate_f(void)
 {
   schar sVar1;
   ushort uVar2;
-  uint uVar3;
-  int iVar4;
-  uint uVar5;
-  int iVar6;
-  char *pcVar7;
-  ulong64 uVar8;
-  XUID XVar9;
-  uint uVar10;
-  longlong lVar11;
+  uint val;
+  int iVar3;
+  uint uVar4;
+  int iVar5;
+  char *str;
+  ulong64 uVar6;
+  XUID xuid;
+  uint uVar7;
+  longlong lVar8;
   
   if (-1 < s_lobbyController) {
-    pcVar7 = Cmd_Argv(1);
-    uVar8 = I_atoui64_hex(pcVar7);
-    lVar11 = 2;
-    uVar3 = Cmd_ArgInt(2);
-    iVar4 = Cmd_ArgInt(3);
-    if (1 < uVar3) {
+    str = Cmd_Argv(1);
+    uVar6 = I_atoui64_hex(str);
+    lVar8 = 2;
+    val = Cmd_ArgInt(2);
+    iVar3 = Cmd_ArgInt(3);
+    if (1 < val) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
                          0x13e0,ASSERT_TYPE_ASSERT,"(unsigned)( team ) < (unsigned)( 2 )",
                          "team doesn\'t index 2\n\t%i not in [0, %i)");
     }
-    uVar10 = (uint)s_currentMatchStatus.statusUpdate.teamStatus[0].score;
-    uVar5 = (uint)s_currentMatchStatus.statusUpdate.teamStatus[1].score;
-    uVar2 = truncate_cast<unsigned_short,int>(iVar4);
-    iVar6 = s_currentBracket.teamSize;
-    if (s_currentMatchStatus.statusUpdate.teamStatus[(int)uVar3].score < uVar2) {
-      sVar1 = truncate_cast<signed_char,int>(uVar3);
-      s_currentMatchStatus.statusUpdate.scoreHistory[uVar10 + uVar5] = sVar1;
-      uVar2 = truncate_cast<unsigned_short,int>(iVar4);
-      s_currentMatchStatus.statusUpdate.teamStatus[(int)uVar3].score = uVar2;
-      iVar6 = s_currentBracket.teamSize;
+    uVar7 = (uint)s_currentMatchStatus.statusUpdate.teamStatus[0].score;
+    uVar4 = (uint)s_currentMatchStatus.statusUpdate.teamStatus[1].score;
+    uVar2 = truncate_cast<unsigned_short,int>(iVar3);
+    iVar5 = s_currentBracket.teamSize;
+    if (s_currentMatchStatus.statusUpdate.teamStatus[(int)val].score < uVar2) {
+      sVar1 = truncate_cast<signed_char,int>(val);
+      s_currentMatchStatus.statusUpdate.scoreHistory[uVar7 + uVar4] = sVar1;
+      uVar2 = truncate_cast<unsigned_short,int>(iVar3);
+      s_currentMatchStatus.statusUpdate.teamStatus[(int)val].score = uVar2;
+      iVar5 = s_currentBracket.teamSize;
     }
     do {
-      s_currentMatchStatus.mmLobbyID = uVar8;
-      iVar4 = 0;
-      if (0 < iVar6) {
+      s_currentMatchStatus.mmLobbyID = uVar6;
+      iVar3 = 0;
+      if (0 < iVar5) {
         do {
-          XVar9 = XUID::NullXUID();
-          XUID::operator=(&s_currentMatchStatus.statusUpdate.teamStatus[(int)uVar3].playerStatus
-                           [iVar4].killer,(XUID *)XVar9.m_id);
-          iVar4 = iVar4 + 1;
-          iVar6 = s_currentBracket.teamSize;
-        } while (iVar4 < s_currentBracket.teamSize);
+          xuid = XUID::NullXUID();
+          XUID::operator=(&s_currentMatchStatus.statusUpdate.teamStatus[(int)val].playerStatus
+                           [iVar3].killer,(XUID *)xuid.m_id);
+          iVar3 = iVar3 + 1;
+          iVar5 = s_currentBracket.teamSize;
+        } while (iVar3 < s_currentBracket.teamSize);
       }
-      lVar11 = lVar11 + -1;
-      uVar8 = s_currentMatchStatus.mmLobbyID;
-    } while (lVar11 != 0);
+      lVar8 = lVar8 + -1;
+      uVar6 = s_currentMatchStatus.mmLobbyID;
+    } while (lVar8 != 0);
     s_currentMatchStatusDirty = true;
   }
   return;
@@ -10088,12 +10096,12 @@ void __cdecl DoKillUpdate_f(void)
   bool bVar1;
   ushort uVar2;
   int iVar3;
-  char *pcVar4;
-  ulong64 uVar5;
-  XUID XVar6;
-  int iVar7;
+  char *str;
+  ulong64 uVar4;
+  XUID XVar5;
+  int iVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
   int local_res8 [2];
   XUID local_res10;
   XUID local_res18;
@@ -10103,27 +10111,27 @@ void __cdecl DoKillUpdate_f(void)
   if (s_lobbyController < 0) {
     return;
   }
-  pcVar4 = Cmd_Argv(1);
-  uVar5 = I_atoui64_hex(pcVar4);
+  str = Cmd_Argv(1);
+  uVar4 = I_atoui64_hex(str);
   iVar3 = Cmd_ArgInt(2);
-  lVar9 = (longlong)iVar3;
+  lVar8 = (longlong)iVar3;
   Cmd_Argv(3);
   Cmd_Argv(4);
-  XVar6 = XUID::FromHexString((char *)local_res8);
-  XUID::operator=(&local_res10,(XUID *)XVar6.m_id);
-  XVar6 = XUID::FromHexString((char *)local_res8);
-  XUID::operator=(&local_res18,(XUID *)XVar6.m_id);
+  XVar5 = XUID::FromHexString((char *)local_res8);
+  XUID::operator=(&local_res10,(XUID *)XVar5.m_id);
+  XVar5 = XUID::FromHexString((char *)local_res8);
+  XUID::operator=(&local_res18,(XUID *)XVar5.m_id);
   iVar3 = Cmd_ArgInt(5);
   local_res8[0] = Cmd_ArgInt(6);
   Com_Printf(0x19,"Tournament: reporting that %s killed %s with weapon %d.\n");
-  iVar7 = 0;
+  iVar6 = 0;
   while( true ) {
-    lVar8 = (longlong)iVar7;
-    this = s_currentMatchStatus.statusUpdate.teamStatus[lVar9].playerStatus + lVar8;
+    lVar7 = (longlong)iVar6;
+    this = s_currentMatchStatus.statusUpdate.teamStatus[lVar8].playerStatus + lVar7;
     bVar1 = XUID::operator==(&this->xuid,&local_res10);
     if ((bVar1) || (bVar1 = XUID::IsNull(&this->xuid), bVar1)) break;
-    iVar7 = iVar7 + 1;
-    if (4 < iVar7) {
+    iVar6 = iVar6 + 1;
+    if (4 < iVar6) {
 LAB_140e50100:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament.cpp",
@@ -10133,14 +10141,14 @@ LAB_140e50100:
     }
   }
   XUID::operator=(&this->xuid,&local_res10);
-  if (-1 < iVar7) {
-    s_currentMatchStatus.mmLobbyID = uVar5;
-    XUID::operator=(&s_currentMatchStatus.statusUpdate.teamStatus[lVar9].playerStatus[lVar8].killer,
+  if (-1 < iVar6) {
+    s_currentMatchStatus.mmLobbyID = uVar4;
+    XUID::operator=(&s_currentMatchStatus.statusUpdate.teamStatus[lVar8].playerStatus[lVar7].killer,
                     &local_res18);
     uVar2 = truncate_cast<unsigned_short,int>(iVar3);
-    s_currentMatchStatus.statusUpdate.teamStatus[lVar9].playerStatus[lVar8].killerWeapon = uVar2;
+    s_currentMatchStatus.statusUpdate.teamStatus[lVar8].playerStatus[lVar7].killerWeapon = uVar2;
     s_currentMatchStatusDirty = true;
-    *(bool *)(lVar8 * 0x20 + lVar9 * 0xa8 + 0x14b6b39ba) = local_res8[0] != 0;
+    *(bool *)(lVar7 * 0x20 + lVar8 * 0xa8 + 0x14b6b39ba) = local_res8[0] != 0;
     return;
   }
   goto LAB_140e50100;

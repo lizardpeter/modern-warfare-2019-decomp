@@ -2,23 +2,23 @@
 
 // 1423A85E0  R_HashAssetName  (gfx_d3d/r_utils.cpp:27)
 
-uint __cdecl R_HashAssetName(char *param_1)
+uint __cdecl R_HashAssetName(char *name)
 
 {
   char cVar1;
   uint uVar2;
   
-  cVar1 = *param_1;
+  cVar1 = *name;
   uVar2 = 0;
   while( true ) {
     if (cVar1 == '\0') {
       return uVar2;
     }
     if (cVar1 == '\\') break;
-    cVar1 = *param_1;
-    param_1 = param_1 + 1;
+    cVar1 = *name;
+    name = name + 1;
     uVar2 = (int)(char)((-((int)cVar1 - 0x41U < 0x1a) & 0x20U) + cVar1) ^ uVar2 * 0x21;
-    cVar1 = *param_1;
+    cVar1 = *name;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_utils.cpp",0x23,
@@ -31,16 +31,16 @@ uint __cdecl R_HashAssetName(char *param_1)
 
 /* WARNING: Enum "MaterialTechniqueType": Some values do not have unique names */
 
-char * __cdecl R_GetTechniqueNameFromType(MaterialTechniqueType param_1)
+char * __cdecl R_GetTechniqueNameFromType(MaterialTechniqueType techType)
 
 {
-  if (TECHNIQUE_TERRAIN_TESS_LAST < param_1) {
+  if (TECHNIQUE_TERRAIN_TESS_LAST < techType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_utils.cpp",0x12e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( techType ) < (unsigned)( TECHNIQUE_COUNT )",
                        "techType doesn\'t index TECHNIQUE_COUNT\n\t%i not in [0, %i)");
   }
-  return s_techniqueNames[(int)param_1];
+  return s_techniqueNames[(int)techType];
 }
 
 
@@ -55,19 +55,19 @@ char ** __cdecl R_GetTechniqueNames(void)
 
 // 1423A8220  R_AllocGlobalVariable  (gfx_d3d/r_utils.cpp:313)
 
-void * __cdecl R_AllocGlobalVariable(ulong64 param_1,char *param_2)
+void * __cdecl R_AllocGlobalVariable(ulong64 bytes,char *name)
 
 {
   void *pvVar1;
   
-  pvVar1 = PMem_Alloc(param_1,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,param_2);
+  pvVar1 = PMem_Alloc(bytes,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,name);
   return pvVar1;
 }
 
 
 // 1423A8250  R_CullPointAndRadius  (gfx_d3d/r_utils.cpp:349)
 
-bool __cdecl R_CullPointAndRadius(vec3_t *param_1,float param_2,DpvsPlane *param_3,uint param_4)
+bool __cdecl R_CullPointAndRadius(vec3_t *pt,float radius,DpvsPlane *clipPlanes,uint clipPlaneCount)
 
 {
   DpvsPlane *pDVar1;
@@ -75,16 +75,16 @@ bool __cdecl R_CullPointAndRadius(vec3_t *param_1,float param_2,DpvsPlane *param
   ulonglong uVar3;
   
   uVar3 = 0;
-  if (param_4 != 0) {
+  if (clipPlaneCount != 0) {
     do {
-      pDVar1 = param_3 + uVar3;
-      if (param_1->v[1] * (pDVar1->coeffs).v[1] + param_1->v[0] * (pDVar1->coeffs).v[0] +
-          param_1->v[2] * (pDVar1->coeffs).v[2] + (pDVar1->coeffs).v[3] < -param_2) {
+      pDVar1 = clipPlanes + uVar3;
+      if (pt->v[1] * (pDVar1->coeffs).v[1] + pt->v[0] * (pDVar1->coeffs).v[0] +
+          pt->v[2] * (pDVar1->coeffs).v[2] + (pDVar1->coeffs).v[3] < -radius) {
         return true;
       }
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_4);
+    } while (uVar2 < clipPlaneCount);
   }
   return false;
 }
@@ -92,7 +92,7 @@ bool __cdecl R_CullPointAndRadius(vec3_t *param_1,float param_2,DpvsPlane *param
 
 // 1423A7F70  FresnelTerm  (gfx_d3d/r_utils.cpp:365)
 
-float __cdecl FresnelTerm(float param_1,float param_2,float param_3)
+float __cdecl FresnelTerm(float n0,float n1,float cosIncidentAngle)
 
 {
   float fVar1;
@@ -105,24 +105,24 @@ float __cdecl FresnelTerm(float param_1,float param_2,float param_3)
   double dVar8;
   double dVar9;
   
-  if (param_3 < -1.0) {
+  if (cosIncidentAngle < -1.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_utils.cpp",0x179,
                        ASSERT_TYPE_SANITY,"( ( cosIncidentAngle >= -1 ) )",
                        "( cosIncidentAngle ) = %g");
   }
   auVar7 = ZEXT464(0x3f800000);
-  if (1.0 < param_3) {
+  if (1.0 < cosIncidentAngle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_utils.cpp",0x17a,
                        ASSERT_TYPE_SANITY,"( ( cosIncidentAngle <= 1 ) )",
                        "( cosIncidentAngle ) = %g");
   }
-  fVar1 = acosf(ABS(param_3));
+  fVar1 = acosf(ABS(cosIncidentAngle));
   dVar8 = (double)fVar1;
   dVar2 = sin(dVar8);
   auVar5._8_8_ = 0;
-  auVar5._0_8_ = dVar2 * (double)(param_1 / param_2);
+  auVar5._0_8_ = dVar2 * (double)(n0 / n1);
   auVar5 = vmaxsd_avx(auVar5,ZEXT816(0xbff0000000000000));
   auVar5 = vminsd_avx(auVar5,ZEXT816(0x3ff0000000000000));
   dVar3 = asin(auVar5._0_8_);
@@ -183,7 +183,7 @@ float __cdecl FresnelTerm(float param_1,float param_2,float param_3)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_GetClearColor(GfxViewInfo *param_1,vec4_t *param_2)
+bool __cdecl R_GetClearColor(GfxViewInfo *viewInfo,vec4_t *unpackedRgba)
 
 {
   dvar_t *pdVar1;
@@ -191,11 +191,11 @@ bool __cdecl R_GetClearColor(GfxViewInfo *param_1,vec4_t *param_2)
   uint uVar3;
   
   pdVar1 = DCONST_DVARINT_developer;
-  if ((param_1->viewportFeatures).m_useOverrideClearColor != 0) {
-    param_2->v[0] = (param_1->viewportFeatures).m_overrideClearColor.v[0];
-    param_2->v[1] = (param_1->viewportFeatures).m_overrideClearColor.v[1];
-    param_2->v[2] = (param_1->viewportFeatures).m_overrideClearColor.v[2];
-    param_2->v[3] = (param_1->viewportFeatures).m_overrideClearColor.v[3];
+  if ((viewInfo->viewportFeatures).m_useOverrideClearColor != 0) {
+    unpackedRgba->v[0] = (viewInfo->viewportFeatures).m_overrideClearColor.v[0];
+    unpackedRgba->v[1] = (viewInfo->viewportFeatures).m_overrideClearColor.v[1];
+    unpackedRgba->v[2] = (viewInfo->viewportFeatures).m_overrideClearColor.v[2];
+    unpackedRgba->v[3] = (viewInfo->viewportFeatures).m_overrideClearColor.v[3];
     return true;
   }
   if ((r_clear->current).integer != 0) {
@@ -225,24 +225,24 @@ bool __cdecl R_GetClearColor(GfxViewInfo *param_1,vec4_t *param_2)
       uVar3 = Sys_Milliseconds();
       pdVar1 = r_clearColor2;
       if ((uVar3 >> 9 & 1) != 0) {
-        param_2->v[0] = (float)(r_clearColor2->current).color[0] * 0.003921569;
-        param_2->v[1] = (float)(pdVar1->current).color[1] * 0.003921569;
-        param_2->v[2] = (float)(pdVar1->current).color[2] * 0.003921569;
-        param_2->v[3] = 1.0;
+        unpackedRgba->v[0] = (float)(r_clearColor2->current).color[0] * 0.003921569;
+        unpackedRgba->v[1] = (float)(pdVar1->current).color[1] * 0.003921569;
+        unpackedRgba->v[2] = (float)(pdVar1->current).color[2] * 0.003921569;
+        unpackedRgba->v[3] = 1.0;
         return true;
       }
     }
     pdVar1 = r_clearColor;
-    param_2->v[0] = (float)(r_clearColor->current).color[0] * 0.003921569;
-    param_2->v[1] = (float)(pdVar1->current).color[1] * 0.003921569;
-    param_2->v[2] = (float)(pdVar1->current).color[2] * 0.003921569;
-    param_2->v[3] = 1.0;
+    unpackedRgba->v[0] = (float)(r_clearColor->current).color[0] * 0.003921569;
+    unpackedRgba->v[1] = (float)(pdVar1->current).color[1] * 0.003921569;
+    unpackedRgba->v[2] = (float)(pdVar1->current).color[2] * 0.003921569;
+    unpackedRgba->v[3] = 1.0;
     return true;
   }
 LAB_1423a84d1:
-  *(undefined8 *)param_2 = 0;
-  *(float *)((longlong)param_2 + 8) = 0.0;
-  *(float *)((longlong)param_2 + 0xc) = 0.0;
+  *(undefined8 *)unpackedRgba = 0;
+  *(float *)((longlong)unpackedRgba + 8) = 0.0;
+  *(float *)((longlong)unpackedRgba + 0xc) = 0.0;
   return false;
 }
 

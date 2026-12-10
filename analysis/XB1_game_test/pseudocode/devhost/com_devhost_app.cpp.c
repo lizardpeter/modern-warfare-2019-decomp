@@ -16,26 +16,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140978A30  Com_sprintf<4096>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<4096>(char (*param_1) [4096],char *param_2)
+int __cdecl Com_sprintf<4096>(char (*dest) [4096],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,0x1000,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,0x1000,fmt,local_res18);
   return iVar1;
 }
 
 
 // 140978A70  Com_sprintf<16384>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<16384>(char (*param_1) [16384],char *param_2)
+int __cdecl Com_sprintf<16384>(char (*dest) [16384],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,0x4000,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,0x4000,fmt,local_res18);
   return iVar1;
 }
 
@@ -43,7 +43,7 @@ int __cdecl Com_sprintf<16384>(char (*param_1) [16384],char *param_2)
 // 140979E70  Com_DevhostRescThread  (devhost/com_devhost_app.cpp:59)
 // global g_devhostPollingStarted 148db7458 HighGlobal bool (1)
 
-void __cdecl Com_DevhostRescThread(uint param_1)
+void __cdecl Com_DevhostRescThread(uint threadContext)
 
 {
   bool bVar1;
@@ -149,52 +149,52 @@ void __cdecl LeaveCriticalSection(void)
 
 // 1409788A0  WaitForEvent  (devhost/com_devhost_app.cpp:124)
 
-void __cdecl WaitForEvent(int param_1)
+void __cdecl WaitForEvent(int evi)
 
 {
-  if (1 < (uint)param_1) {
+  if (1 < (uint)evi) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_app.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( evi ) < (unsigned)( NUM_DEVHOST_SIGNALS )",
                        "evi doesn\'t index NUM_DEVHOST_SIGNALS\n\t%i not in [0, %i)");
   }
-  Sys_WaitForSingleObject(DevHostSignals + param_1);
+  Sys_WaitForSingleObject(DevHostSignals + evi);
   return;
 }
 
 
 // 140978910  SignalEvent  (devhost/com_devhost_app.cpp:130)
 
-void __cdecl SignalEvent(int param_1)
+void __cdecl SignalEvent(int evi)
 
 {
-  if (1 < (uint)param_1) {
+  if (1 < (uint)evi) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_app.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(unsigned)( evi ) < (unsigned)( NUM_DEVHOST_SIGNALS )",
                        "evi doesn\'t index NUM_DEVHOST_SIGNALS\n\t%i not in [0, %i)");
   }
-  Sys_SetEvent(DevHostSignals + param_1);
+  Sys_SetEvent(DevHostSignals + evi);
   return;
 }
 
 
 // 140978990  SocketSocketTcp  (devhost/com_devhost_app.cpp:137)
 
-bool __cdecl SocketSocketTcp(ulong64 *param_1)
+bool __cdecl SocketSocketTcp(ulong64 *s)
 
 {
   ulong64 uVar1;
   
   uVar1 = Ordinal_23(2,1,6);
-  *param_1 = uVar1;
+  *s = uVar1;
   return uVar1 != 0xffffffffffffffff;
 }
 
 
 // 1409789A0  SocketClose  (devhost/com_devhost_app.cpp:142)
 
-void __cdecl SocketClose(ulong64 param_1)
+void __cdecl SocketClose(ulong64 s)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000140c29520. Too many branches */
@@ -209,7 +209,7 @@ void __cdecl SocketClose(ulong64 param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl SocketBind(ulong64 param_1,ushort param_2)
+bool __cdecl SocketBind(ulong64 s,ushort m_port)
 
 {
   undefined2 uVar1;
@@ -224,24 +224,24 @@ bool __cdecl SocketBind(ulong64 param_1,ushort param_2)
   uStack_18 = __security_cookie ^ (ulonglong)auStack_48;
   uStack_28 = 0;
   uStack_20 = 0;
-  uVar2 = Ordinal_8(0,CONCAT62(in_register_00000012,param_2));
+  uVar2 = Ordinal_8(0,CONCAT62(in_register_00000012,m_port));
   uStack_28 = CONCAT44(uVar2,(undefined4)uStack_28);
   uStack_28 = CONCAT62(uStack_28._2_6_,2);
-  uVar1 = Ordinal_9(param_2);
+  uVar1 = Ordinal_9(m_port);
   uStack_28._0_4_ = CONCAT22(uVar1,(undefined2)uStack_28);
-  iVar3 = Ordinal_2(param_1,&uStack_28,0x10);
+  iVar3 = Ordinal_2(s,&uStack_28,0x10);
   return -1 < iVar3;
 }
 
 
 // 1409789C0  SocketListen  (devhost/com_devhost_app.cpp:150)
 
-bool __cdecl SocketListen(ulong64 param_1)
+bool __cdecl SocketListen(ulong64 s)
 
 {
   int iVar1;
   
-  iVar1 = Ordinal_13(param_1,1);
+  iVar1 = Ordinal_13(s,1);
   return -1 < iVar1;
 }
 
@@ -251,7 +251,7 @@ bool __cdecl SocketListen(ulong64 param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl SocketSelect(ulong64 param_1)
+bool __cdecl SocketSelect(ulong64 s)
 
 {
   int iVar1;
@@ -267,14 +267,14 @@ bool __cdecl SocketSelect(ulong64 param_1)
   auStack_238[0] = 0;
   puStack_248 = auStack_238;
   auStack_228[0] = 1;
-  uStack_220 = param_1;
-  iVar1 = Ordinal_18((int)param_1 + 1,auStack_228,0,0);
+  uStack_220 = s;
+  iVar1 = Ordinal_18((int)s + 1,auStack_228,0,0);
   if (iVar1 < 0) {
     Com_PrintError(1,"Com_SocketSelect select failed\n");
     bVar2 = false;
   }
   else {
-    iVar1 = __WSAFDIsSet(param_1,auStack_228);
+    iVar1 = __WSAFDIsSet(s,auStack_228);
     bVar2 = iVar1 != 0;
   }
   return bVar2;
@@ -283,27 +283,27 @@ bool __cdecl SocketSelect(ulong64 param_1)
 
 // 1409789E0  SocketAccept  (devhost/com_devhost_app.cpp:158)
 
-void __cdecl SocketAccept(ulong64 param_1,ulong64 *param_2)
+void __cdecl SocketAccept(ulong64 s,ulong64 *ds)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Ordinal_1(param_1,0,0);
-  *param_2 = uVar1;
+  uVar1 = Ordinal_1(s,0,0);
+  *ds = uVar1;
   return;
 }
 
 
 // 1409789F0  SocketNoDelay  (devhost/com_devhost_app.cpp:162)
 
-bool __cdecl SocketNoDelay(ulong64 param_1)
+bool __cdecl SocketNoDelay(ulong64 s)
 
 {
   int iVar1;
   undefined4 auStackX_10 [6];
   
   auStackX_10[0] = 1;
-  iVar1 = Ordinal_21(param_1,6,1,auStackX_10,4);
+  iVar1 = Ordinal_21(s,6,1,auStackX_10,4);
   return -1 < iVar1;
 }
 
@@ -313,7 +313,7 @@ bool __cdecl SocketNoDelay(ulong64 param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl SocketPoll(ulong64 param_1)
+bool __cdecl SocketPoll(ulong64 s)
 
 {
   int iVar1;
@@ -328,7 +328,7 @@ bool __cdecl SocketPoll(ulong64 param_1)
   auStack_238[0] = 0;
   puStack_248 = auStack_238;
   auStack_228[0] = 1;
-  uStack_220 = param_1;
+  uStack_220 = s;
   iVar1 = Ordinal_18(0,auStack_228,0,0);
   return iVar1 == 1;
 }
@@ -336,7 +336,7 @@ bool __cdecl SocketPoll(ulong64 param_1)
 
 // 140978A10  SocketSend  (devhost/com_devhost_app.cpp:170)
 
-int __cdecl SocketSend(ulong64 param_1,void *param_2,uint param_3)
+int __cdecl SocketSend(ulong64 s,void *data,uint len)
 
 {
   int iVar1;
@@ -350,7 +350,7 @@ int __cdecl SocketSend(ulong64 param_1,void *param_2,uint param_3)
 
 // 140978A20  SocketRecv  (devhost/com_devhost_app.cpp:174)
 
-int __cdecl SocketRecv(ulong64 param_1,void *param_2,uint param_3)
+int __cdecl SocketRecv(ulong64 s,void *data,uint len)
 
 {
   int iVar1;
@@ -364,7 +364,7 @@ int __cdecl SocketRecv(ulong64 param_1,void *param_2,uint param_3)
 
 // 1409798A0  Com_DevhostNextToken  (devhost/com_devhost_app.cpp:204)
 
-char * __cdecl Com_DevhostNextToken(char *param_1,char *param_2,uint param_3)
+char * __cdecl Com_DevhostNextToken(char *src,char *dst,uint len)
 
 {
   char cVar1;
@@ -374,194 +374,194 @@ char * __cdecl Com_DevhostNextToken(char *param_1,char *param_2,uint param_3)
   char *pcVar5;
   uint uVar6;
   
-  if (param_2 == (char *)0x0) {
+  if (dst == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_app.cpp",0xcd,
                        ASSERT_TYPE_ASSERT,"(dst)","%s");
   }
-  *param_2 = '\0';
-  if (param_1 == (char *)0x0) {
+  *dst = '\0';
+  if (src == (char *)0x0) {
     return (char *)0x0;
   }
-  if (*param_1 == '\0') {
+  if (*src == '\0') {
     return (char *)0x0;
   }
   uVar6 = 0;
   uVar3 = 0;
-  pcVar5 = param_1;
-  if (param_3 != 0) {
+  pcVar5 = src;
+  if (len != 0) {
     do {
       iVar2 = isspace((int)*pcVar5);
       if (iVar2 == 0) break;
       uVar6 = uVar6 + 1;
       uVar3 = uVar3 + 1;
       pcVar5 = pcVar5 + 1;
-    } while (uVar3 < param_3);
+    } while (uVar3 < len);
   }
-  pcVar5 = param_1 + uVar6;
+  pcVar5 = src + uVar6;
   uVar3 = uVar6;
   if (*pcVar5 == '\0') {
     return (char *)0x0;
   }
-  for (; uVar4 = (ulonglong)uVar3, uVar3 < param_3; uVar3 = uVar3 + 1) {
+  for (; uVar4 = (ulonglong)uVar3, uVar3 < len; uVar3 = uVar3 + 1) {
     iVar2 = isspace((int)*pcVar5);
     if ((iVar2 != 0) || (cVar1 = *pcVar5, cVar1 == '\0')) {
-      param_2[uVar3 - uVar6] = '\0';
-      if (uVar3 < param_3) {
-        pcVar5 = param_1 + uVar4;
+      dst[uVar3 - uVar6] = '\0';
+      if (uVar3 < len) {
+        pcVar5 = src + uVar4;
         goto LAB_140979982;
       }
       break;
     }
     pcVar5 = pcVar5 + 1;
-    param_2[uVar3 - uVar6] = cVar1;
+    dst[uVar3 - uVar6] = cVar1;
   }
   goto LAB_140979998;
   while( true ) {
     uVar3 = (int)uVar4 + 1;
     uVar4 = (ulonglong)uVar3;
     pcVar5 = pcVar5 + 1;
-    if (param_3 <= uVar3) break;
+    if (len <= uVar3) break;
 LAB_140979982:
     iVar2 = isspace((int)*pcVar5);
     if (iVar2 == 0) break;
   }
 LAB_140979998:
-  if (param_1[uVar4] == '\0') {
+  if (src[uVar4] == '\0') {
     return (char *)0x0;
   }
-  return param_1 + uVar4;
+  return src + uVar4;
 }
 
 
 // 140979010  Com_DevhostGetDVarInfo  (devhost/com_devhost_app.cpp:253)
 
-void __cdecl Com_DevhostGetDVarInfo(char *param_1,char *param_2,int param_3,int *param_4)
+void __cdecl Com_DevhostGetDVarInfo(char *dvarName,char *buf,int maxLen,int *outLength)
 
 {
   int iVar1;
-  dvar_t *pdVar2;
-  longlong lVar3;
-  int iVar4;
-  longlong lVar5;
+  dvar_t *dvar;
+  longlong lVar2;
+  int iVar3;
+  longlong lVar4;
   DvarValue local_28;
   
-  pdVar2 = Dvar_FindVarByName(param_1);
-  lVar5 = 0;
-  iVar4 = 0;
-  if (pdVar2 == (dvar_t *)0x0) {
-    Com_sprintf(param_2,(longlong)param_3,"%d%c");
+  dvar = Dvar_FindVarByName(dvarName);
+  lVar4 = 0;
+  iVar3 = 0;
+  if (dvar == (dvar_t *)0x0) {
+    Com_sprintf(buf,(longlong)maxLen,"%d%c");
     goto switchD_140979123_default;
   }
-  iVar1 = Com_sprintf(param_2,(longlong)param_3,"%s%c");
-  if (param_3 < iVar1) {
+  iVar1 = Com_sprintf(buf,(longlong)maxLen,"%s%c");
+  if (maxLen < iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_app.cpp",0x108,
                        ASSERT_TYPE_ASSERT,"( p ) <= ( maxLen )","%s <= %s\n\t%i, %i");
   }
-  local_28.integer64 = (pdVar2->current).integer64;
-  local_28._8_8_ = *(undefined8 *)((longlong)&pdVar2->current + 8);
-  Dvar_ValueToStringBuffer(pdVar2,&local_28,param_2 + iVar1,(longlong)(param_3 - iVar1));
-  lVar3 = -1;
+  local_28.integer64 = (dvar->current).integer64;
+  local_28._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+  Dvar_ValueToStringBuffer(dvar,&local_28,buf + iVar1,(longlong)(maxLen - iVar1));
+  lVar2 = -1;
   do {
-    lVar3 = lVar3 + 1;
-  } while ((param_2 + iVar1)[lVar3] != '\0');
-  iVar1 = iVar1 + (int)lVar3;
-  iVar4 = iVar1 + 1;
-  param_2[iVar1] = '\f';
-  switch(pdVar2->type) {
+    lVar2 = lVar2 + 1;
+  } while ((buf + iVar1)[lVar2] != '\0');
+  iVar1 = iVar1 + (int)lVar2;
+  iVar3 = iVar1 + 1;
+  buf[iVar1] = '\f';
+  switch(dvar->type) {
   case '\0':
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%c%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%d%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%s%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%s%c");
-    iVar4 = iVar4 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%c%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%d%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%s%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%s%c");
+    iVar3 = iVar3 + iVar1;
     break;
   case '\x01':
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%c%c");
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%c%c");
     goto LAB_1409795ef;
   case '\x02':
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%c%c");
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%c%c");
     goto LAB_1409795ef;
   case '\x03':
   case '\v':
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%c%c");
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%c%c");
     goto LAB_1409795ef;
   case '\x04':
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%c%c");
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%c%c");
 LAB_1409795ef:
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%d%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%f%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%d%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%f%c");
 LAB_14097964e:
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%f%c");
-    iVar4 = iVar4 + iVar1;
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%f%c");
+    iVar3 = iVar3 + iVar1;
     break;
   case '\x05':
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%c%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%d%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%d%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%d%c");
-    iVar4 = iVar4 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%c%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%d%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%d%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%d%c");
+    iVar3 = iVar3 + iVar1;
     break;
   case '\x06':
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%c%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%d%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%lli%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%lli%c");
-    iVar4 = iVar4 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%c%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%d%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%lli%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%lli%c");
+    iVar3 = iVar3 + iVar1;
     break;
   case '\a':
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%c%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%d%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%llu%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%llu%c");
-    iVar4 = iVar4 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%c%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%d%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%llu%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%llu%c");
+    iVar3 = iVar3 + iVar1;
     break;
   case '\b':
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%c%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%d%c");
-    lVar3 = (longlong)(pdVar2->domain).enumeration.stringCount;
-    iVar4 = iVar4 + iVar1;
-    if (0 < lVar3) {
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%c%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%d%c");
+    lVar2 = (longlong)(dvar->domain).enumeration.stringCount;
+    iVar3 = iVar3 + iVar1;
+    if (0 < lVar2) {
       do {
-        iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%s%c");
-        iVar4 = iVar4 + iVar1;
-        lVar5 = lVar5 + 1;
-      } while (lVar5 < lVar3);
+        iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%s%c");
+        iVar3 = iVar3 + iVar1;
+        lVar4 = lVar4 + 1;
+      } while (lVar4 < lVar2);
     }
     break;
   case '\t':
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%c%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%d%c");
-    iVar4 = iVar4 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%c%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%d%c");
+    iVar3 = iVar3 + iVar1;
     break;
   case '\n':
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%c%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%d%c");
-    iVar4 = iVar4 + iVar1;
-    iVar1 = Com_sprintf(param_2 + iVar4,(longlong)(param_3 - iVar4),"%f%c");
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%c%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%d%c");
+    iVar3 = iVar3 + iVar1;
+    iVar1 = Com_sprintf(buf + iVar3,(longlong)(maxLen - iVar3),"%f%c");
     goto LAB_14097964e;
   }
 switchD_140979123_default:
-  *param_4 = iVar4;
+  *outLength = iVar3;
   return;
 }
 
@@ -575,15 +575,15 @@ switchD_140979123_default:
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_DevhostDvarCallback(ComDevhostReadHandle *param_1)
+bool __cdecl Com_DevhostDvarCallback(ComDevhostReadHandle *handle)
 
 {
   longlong lVar1;
   uint uVar2;
-  char *pcVar3;
-  dvar_t *pdVar4;
-  int iVar5;
-  longlong lVar6;
+  char *src;
+  dvar_t *dvar;
+  int iVar3;
+  longlong lVar4;
   undefined1 auStackY_1158 [32];
   int local_1128 [4];
   char local_1118 [128];
@@ -591,45 +591,45 @@ bool __cdecl Com_DevhostDvarCallback(ComDevhostReadHandle *param_1)
   char local_1018 [4096];
   ulonglong local_18;
   undefined8 uStack_10;
-  longlong lVar7;
+  longlong lVar5;
   
   uStack_10 = 0x140978dac;
   local_18 = __security_cookie ^ (ulonglong)auStackY_1158;
-  if (0xff < param_1->m_size - param_1->m_bytesRead) {
+  if (0xff < handle->m_size - handle->m_bytesRead) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_app.cpp",0x16e,
                        ASSERT_TYPE_SANITY,"( handle.BytesLeft() < max_msg_size )","%s");
   }
-  uVar2 = param_1->m_size - param_1->m_bytesRead;
+  uVar2 = handle->m_size - handle->m_bytesRead;
   if (uVar2 < 0x100) {
     bytes[uVar2] = '\0';
-    ComDevhostReadHandle::Read(param_1,bytes,param_1->m_size - param_1->m_bytesRead);
-    if (param_1->m_command == 0) {
-      pcVar3 = Com_DevhostNextToken((char *)bytes,local_1098,0x80);
-      Com_DevhostNextToken(pcVar3,local_1118,0x80);
-      pdVar4 = Dvar_FindVarByName(local_1098);
-      if (pdVar4 != (dvar_t *)0x0) {
-        Dvar_SetFromString(pdVar4,local_1118);
+    ComDevhostReadHandle::Read(handle,bytes,handle->m_size - handle->m_bytesRead);
+    if (handle->m_command == 0) {
+      src = Com_DevhostNextToken((char *)bytes,local_1098,0x80);
+      Com_DevhostNextToken(src,local_1118,0x80);
+      dvar = Dvar_FindVarByName(local_1098);
+      if (dvar != (dvar_t *)0x0) {
+        Dvar_SetFromString(dvar,local_1118);
         if ((com_unattendedMode->current).enabled != false) {
           Sys_Printf("COM_DEVHOST_DVAR_SET %s:%s\n");
         }
       }
     }
-    else if (param_1->m_command == 1) {
+    else if (handle->m_command == 1) {
       local_1128[0] = 0;
       Com_sprintf<4096>(&local_1018,"%s:");
-      lVar7 = -1;
+      lVar5 = -1;
       do {
-        lVar6 = lVar7 + 1;
-        lVar1 = lVar7 + 1;
-        lVar7 = lVar6;
+        lVar4 = lVar5 + 1;
+        lVar1 = lVar5 + 1;
+        lVar5 = lVar4;
       } while (local_1018[lVar1] != '\0');
-      iVar5 = (int)lVar6;
-      Com_DevhostGetDVarInfo((char *)bytes,local_1018 + iVar5,0x1000 - iVar5,local_1128);
+      iVar3 = (int)lVar4;
+      Com_DevhostGetDVarInfo((char *)bytes,local_1018 + iVar3,0x1000 - iVar3,local_1128);
       if ((com_unattendedMode->current).enabled != false) {
         Sys_Printf("COM_DEVHOST_DVAR_REQUEST_GET %s\n");
       }
-      Com_DevhostSendMessage(2,2,iVar5 + local_1128[0],local_1018);
+      Com_DevhostSendMessage(2,2,iVar3 + local_1128[0],local_1018);
     }
     return true;
   }
@@ -652,14 +652,14 @@ void __cdecl Com_DevhostConsoleCommandComplete_f(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Com_DevhostCmdCallback(ComDevhostReadHandle *param_1)
+bool __cdecl Com_DevhostCmdCallback(ComDevhostReadHandle *handle)
 
 {
   short sVar1;
   bool bVar2;
   uint uVar3;
   int iVar4;
-  LocalClientNum_t LVar5;
+  LocalClientNum_t clientNum;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -667,19 +667,19 @@ bool __cdecl Com_DevhostCmdCallback(ComDevhostReadHandle *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_app.cpp",0x1ad,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (0x3fff < param_1->m_size - param_1->m_bytesRead) {
+  if (0x3fff < handle->m_size - handle->m_bytesRead) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_app.cpp",0x1b2,
                        ASSERT_TYPE_SANITY,"( handle.BytesLeft() < max_msg_size )","%s");
   }
-  uVar3 = param_1->m_size - param_1->m_bytesRead;
+  uVar3 = handle->m_size - handle->m_bytesRead;
   if (0x3fff < uVar3) {
                     /* WARNING: Subroutine does not return */
     __report_rangecheckfailure();
   }
   bytes[uVar3] = '\0';
-  ComDevhostReadHandle::Read(param_1,bytes,param_1->m_size - param_1->m_bytesRead);
-  sVar1 = param_1->m_command;
+  ComDevhostReadHandle::Read(handle,bytes,handle->m_size - handle->m_bytesRead);
+  sVar1 = handle->m_command;
   if (sVar1 != 0) {
     if (sVar1 == 2) {
                     /* WARNING: Subroutine does not return */
@@ -692,9 +692,9 @@ bool __cdecl Com_DevhostCmdCallback(ComDevhostReadHandle *param_1)
   }
   iVar4 = CL_GetLocalClientActiveCount();
   if (0 < iVar4) {
-    LVar5 = CL_GetFirstActiveLocalClient();
-    iVar4 = CL_Mgr_GetControllerFromClient(LVar5);
-    Cmd_ExecuteSingleCommand_Internal(LVar5,iVar4,(char *)bytes,false);
+    clientNum = CL_GetFirstActiveLocalClient();
+    iVar4 = CL_Mgr_GetControllerFromClient(clientNum);
+    Cmd_ExecuteSingleCommand_Internal(clientNum,iVar4,(char *)bytes,false);
   }
   return true;
 }
@@ -706,7 +706,7 @@ bool __cdecl Com_DevhostCmdCallback(ComDevhostReadHandle *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Com_DevhostWriteToLog(int param_1,char *param_2)
+void __cdecl Com_DevhostWriteToLog(int channel,char *text)
 
 {
   longlong lVar1;
@@ -725,10 +725,10 @@ void __cdecl Com_DevhostWriteToLog(int param_1,char *param_2)
     do {
       lVar2 = lVar1;
       lVar1 = lVar2 + 1;
-    } while (param_2[lVar1] != '\0');
+    } while (text[lVar1] != '\0');
     ScopedDevHostMessage::ScopedDevHostMessage(local_28,1,1,(int)lVar2 + 5);
     Com_DevhostSendBody(1,4,local_18);
-    Com_DevhostSendBody(1,(uint)lVar1,param_2);
+    Com_DevhostSendBody(1,(uint)lVar1,text);
     ScopedDevHostMessage::~ScopedDevHostMessage(local_28);
   }
   return;
@@ -779,7 +779,7 @@ void __cdecl Com_Devhost_RegisterDvars(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Com_DevhostQueryCallback(ComDevhostReadHandle *param_1)
+bool __cdecl Com_DevhostQueryCallback(ComDevhostReadHandle *handle)
 
 {
   char *pcVar1;
@@ -798,19 +798,19 @@ bool __cdecl Com_DevhostQueryCallback(ComDevhostReadHandle *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_app.cpp",0x1fb,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (0x3fff < param_1->m_size - param_1->m_bytesRead) {
+  if (0x3fff < handle->m_size - handle->m_bytesRead) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_app.cpp",0x1ff,
                        ASSERT_TYPE_SANITY,"( handle.BytesLeft() < max_msg_size )","%s");
   }
-  uVar5 = param_1->m_size - param_1->m_bytesRead;
+  uVar5 = handle->m_size - handle->m_bytesRead;
   if (0x3fff < uVar5) {
                     /* WARNING: Subroutine does not return */
     __report_rangecheckfailure();
   }
   bytes[uVar5] = '\0';
-  ComDevhostReadHandle::Read(param_1,(uchar *)bytes,param_1->m_size - param_1->m_bytesRead);
-  if (param_1->m_command == 0) {
+  ComDevhostReadHandle::Read(handle,(uchar *)bytes,handle->m_size - handle->m_bytesRead);
+  if (handle->m_command == 0) {
     lVar7 = 0;
     lVar8 = 0x7fffffff;
     do {
@@ -879,7 +879,7 @@ bool __cdecl Com_DevhostQueryCallback(ComDevhostReadHandle *param_1)
 // 140978AB0  Com_DevhostATClientCallback  (devhost/com_devhost_app.cpp:545)
 // global bytes 148dc0f5c HighGlobal uchar (1)
 
-bool __cdecl Com_DevhostATClientCallback(ComDevhostReadHandle *param_1)
+bool __cdecl Com_DevhostATClientCallback(ComDevhostReadHandle *handle)
 
 {
   bool bVar1;
@@ -891,19 +891,19 @@ bool __cdecl Com_DevhostATClientCallback(ComDevhostReadHandle *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_app.cpp",0x222,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (1 < param_1->m_size - param_1->m_bytesRead) {
+  if (1 < handle->m_size - handle->m_bytesRead) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_app.cpp",0x226,
                        ASSERT_TYPE_SANITY,"( handle.BytesLeft() < max_msg_size )","%s");
   }
-  uVar2 = param_1->m_size - param_1->m_bytesRead;
+  uVar2 = handle->m_size - handle->m_bytesRead;
   if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
     __report_rangecheckfailure();
   }
   bytes[uVar2] = '\0';
-  ComDevhostReadHandle::Read(param_1,bytes,param_1->m_size - param_1->m_bytesRead);
-  if (param_1->m_command == 0) {
+  ComDevhostReadHandle::Read(handle,bytes,handle->m_size - handle->m_bytesRead);
+  if (handle->m_command == 0) {
     if (bytes[0] == '1') {
       ATClient_DevHost_SubscribeToStates();
       return true;
@@ -922,22 +922,22 @@ bool __cdecl Com_DevhostATClientCallback(ComDevhostReadHandle *param_1)
 void __cdecl Com_Devhost_Init_App(void)
 
 {
-  void **ppvVar1;
-  longlong lVar2;
+  void **event;
+  longlong lVar1;
   ComDevhostConfig local_28;
   
   if (!s_devhostAppInitialized) {
-    ppvVar1 = DevHostSignals;
+    event = DevHostSignals;
     local_28.m_allocMemPool = _Com_DEVHOST_BUFFERMEM;
-    lVar2 = 2;
+    lVar1 = 2;
     local_28.m_port = 0x1473;
     local_28.m_allocMemPoolSize = 0xd000;
     local_28.m_channelNum = 0xd;
     do {
-      Sys_CreateEvent(0,0,ppvVar1);
-      ppvVar1 = ppvVar1 + 1;
-      lVar2 = lVar2 + -1;
-    } while (lVar2 != 0);
+      Sys_CreateEvent(0,0,event);
+      event = event + 1;
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
     if ((devhost_port != (dvar_t *)0x0) && ((devhost_port->current).integer != local_28.m_port)) {
       local_28.m_port = (devhost_port->current).integer;
     }
@@ -963,8 +963,8 @@ void __cdecl Com_Devhost_Init_App(void)
 void __cdecl Com_Devhost_Shutdown_App(void)
 
 {
-  void **ppvVar1;
-  longlong lVar2;
+  void **event;
+  longlong lVar1;
   
   if (s_devhostAppInitialized) {
     s_devhostAppInitialized = false;
@@ -973,13 +973,13 @@ void __cdecl Com_Devhost_Shutdown_App(void)
       Sys_Sleep(1);
     }
     (*Com_Devhost_Int.EnterCriticalSection)();
-    ppvVar1 = DevHostSignals;
-    lVar2 = 2;
+    event = DevHostSignals;
+    lVar1 = 2;
     do {
-      Sys_CloseEvent(ppvVar1);
-      ppvVar1 = ppvVar1 + 1;
-      lVar2 = lVar2 + -1;
-    } while (lVar2 != 0);
+      Sys_CloseEvent(event);
+      event = event + 1;
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
     (*Com_Devhost_Int.LeaveCriticalSection)();
   }
   return;

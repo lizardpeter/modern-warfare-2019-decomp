@@ -5,7 +5,8 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdPerformance * __thiscall
-bdPerformance::bdPerformance(bdPerformance *this,bdRemoteTaskManager *param_1,char *param_2)
+bdPerformance::bdPerformance
+          (bdPerformance *this,bdRemoteTaskManager *remoteTaskManager,char *context)
 
 {
   char *_Dst;
@@ -15,8 +16,8 @@ bdPerformance::bdPerformance(bdPerformance *this,bdRemoteTaskManager *param_1,ch
   ulonglong uVar3;
   
   this->_padding_ = (longlong)&_vftable_;
-  this->m_remoteTaskManager = param_1;
-  if (param_2 == (char *)0x0) {
+  this->m_remoteTaskManager = remoteTaskManager;
+  if (context == (char *)0x0) {
     _Dst = this->m_context;
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
@@ -37,7 +38,7 @@ bdPerformance::bdPerformance(bdPerformance *this,bdRemoteTaskManager *param_1,ch
     }
   }
   else {
-    bdStrlcpy(this->m_context,param_2,0x10);
+    bdStrlcpy(this->m_context,context,0x10);
   }
   return this;
 }
@@ -62,16 +63,16 @@ void __thiscall bdPerformance::~bdPerformance(bdPerformance *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdPerformance::submitPerformance
-          (bdPerformance *this,uint param_1,bdPerformanceValue *param_2,uint param_3)
+          (bdPerformance *this,uint gameType,bdPerformanceValue *performanceValues,uint numValues)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  bdSerializable *pbVar5;
-  ulonglong uVar6;
+  bdRemoteTask *newTask;
+  bdSerializable *param;
+  ulonglong uVar4;
   undefined4 in_register_0000008c;
   uint in_stack_00000028;
   undefined1 local_58 [16];
@@ -80,8 +81,8 @@ bdPerformance::submitPerformance
   bool local_38;
   int local_34;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,gameType);
+  newTask->_padding_ = 0;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,0x98,'\x01',0x400,0xffff);
   bdBufferParams::addString((bdBufferParams *)local_58,this->m_context,0x10);
   cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,1);
@@ -90,7 +91,7 @@ bdPerformance::submitPerformance
       local_34 = local_34 + -1;
     }
     if (local_48 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_40.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_40.m_ptr,(uint)performanceValues);
       local_48 = true;
       if (bVar2) goto LAB_143649ee6;
     }
@@ -98,16 +99,16 @@ bdPerformance::submitPerformance
   }
 LAB_143649ee6:
   if (in_stack_00000028 != 0) {
-    pbVar5 = (bdSerializable *)(CONCAT44(in_register_0000008c,param_3) + 0x10);
-    uVar6 = (ulonglong)in_stack_00000028;
+    param = (bdSerializable *)(CONCAT44(in_register_0000008c,numValues) + 0x10);
+    uVar4 = (ulonglong)in_stack_00000028;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_58,pbVar5);
-      pbVar5 = pbVar5 + 2;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_58,param);
+      param = param + 2;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_58);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","performance",
@@ -115,7 +116,7 @@ LAB_143649ee6:
                  ,"bdPerformance::submitPerformance",0x3e,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -125,16 +126,16 @@ LAB_143649ee6:
 
 bdReference<bdRemoteTask> __thiscall
 bdPerformance::submitPerformance
-          (bdPerformance *this,uint param_1,bdPerformanceValue **param_2,uint param_3)
+          (bdPerformance *this,uint gameType,bdPerformanceValue **performanceValues,uint numValues)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  longlong *plVar5;
-  ulonglong uVar6;
+  bdRemoteTask *newTask;
+  longlong *plVar4;
+  ulonglong uVar5;
   undefined4 in_register_0000008c;
   uint in_stack_00000028;
   undefined1 local_58 [16];
@@ -143,9 +144,9 @@ bdPerformance::submitPerformance
   bool local_38;
   int local_34;
   
-  plVar5 = (longlong *)CONCAT44(in_register_0000008c,param_3);
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
+  plVar4 = (longlong *)CONCAT44(in_register_0000008c,numValues);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,gameType);
+  newTask->_padding_ = 0;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,0x98,'\x01',0x400,0xffff);
   bdBufferParams::addString((bdBufferParams *)local_58,this->m_context,0x10);
   cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,1);
@@ -154,7 +155,7 @@ bdPerformance::submitPerformance
       local_34 = local_34 + -1;
     }
     if (local_48 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_40.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_40.m_ptr,(uint)performanceValues);
       local_48 = true;
       if (bVar2) goto LAB_14364a0a6;
     }
@@ -162,16 +163,16 @@ bdPerformance::submitPerformance
   }
 LAB_14364a0a6:
   if (in_stack_00000028 != 0) {
-    uVar6 = (ulonglong)in_stack_00000028;
+    uVar5 = (ulonglong)in_stack_00000028;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_58,(bdSerializable *)(*plVar5 + 0x10))
+      bdBufferParams::addSerializable((bdBufferParams *)local_58,(bdSerializable *)(*plVar4 + 0x10))
       ;
-      plVar5 = plVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      plVar4 = plVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_58);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","performance",
@@ -179,7 +180,7 @@ LAB_14364a0a6:
                  ,"bdPerformance::submitPerformance",0x5c,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -189,8 +190,8 @@ LAB_14364a0a6:
 
 bdReference<bdRemoteTask> __thiscall
 bdPerformance::getPerformanceValues
-          (bdPerformance *this,ulong64 *param_1,uint param_2,uint param_3,
-          bdStoredPerformanceValue *param_4)
+          (bdPerformance *this,ulong64 *entityIDs,uint numEntityIDs,uint gameType,
+          bdStoredPerformanceValue *results)
 
 {
   uint uVar1;
@@ -209,9 +210,9 @@ bdPerformance::getPerformanceValues
   bdTaskResult **local_30;
   uint local_28;
   
-  puVar5 = (ulong64 *)CONCAT44(in_register_00000084,param_2);
-  uVar6 = (ulonglong)param_3;
-  *param_1 = 0;
+  puVar5 = (ulong64 *)CONCAT44(in_register_00000084,numEntityIDs);
+  uVar6 = (ulonglong)gameType;
+  *entityIDs = 0;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,0x98,'\x02',0x400,0xffff);
   bdBufferParams::addString((bdBufferParams *)local_68,this->m_context,0x10);
   cVar2 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
@@ -220,14 +221,14 @@ bdPerformance::getPerformanceValues
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar3 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_4);
+      bVar3 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)results);
       local_58 = true;
       if (bVar3) goto LAB_143649724;
     }
     local_58 = false;
   }
 LAB_143649724:
-  if (param_3 != 0) {
+  if (gameType != 0) {
     do {
       cVar2 = (**(code **)(local_68._0_8_ + 8))(local_68,8,1);
       if (cVar2 != '\0') {
@@ -246,7 +247,7 @@ LAB_143649769:
       uVar6 = uVar6 - 1;
     } while (uVar6 != 0);
   }
-  if ((local_38 != (bdTaskResult *)0x0) || (uVar1 = param_3, local_30 != (bdTaskResult **)0x0)) {
+  if ((local_38 != (bdTaskResult *)0x0) || (uVar1 = gameType, local_30 != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
@@ -256,7 +257,7 @@ LAB_143649769:
   }
   local_28 = uVar1;
   bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)entityIDs,
                      (bdTaskParams *)local_68);
   if (bVar4 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","performance",
@@ -264,7 +265,7 @@ LAB_143649769:
                  ,"bdPerformance::getPerformanceValues",0x7e,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityIDs;
 }
 
 
@@ -274,8 +275,8 @@ LAB_143649769:
 
 bdReference<bdRemoteTask> __thiscall
 bdPerformance::submitAndGetPerformance
-          (bdPerformance *this,uint param_1,bdPerformanceValue *param_2,uint param_3,
-          bdStoredPerformanceValue *param_4)
+          (bdPerformance *this,uint gameType,bdPerformanceValue *performanceValues,uint numValues,
+          bdStoredPerformanceValue *results)
 
 {
   undefined4 in_register_00000014;
@@ -283,7 +284,7 @@ bdPerformance::submitAndGetPerformance
   longlong in_stack_00000030;
   undefined4 uVar1;
   
-  bdHandleAssert((bdPerformanceValue **)CONCAT44(in_register_0000008c,param_3) !=
+  bdHandleAssert((bdPerformanceValue **)CONCAT44(in_register_0000008c,numValues) !=
                  (bdPerformanceValue **)0x0,"performanceValues != NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmatchmaking\\bdperformance.cpp"
                  ,"bdPerformance::submitAndGetPerformance",0x89,"performanceValues must not be NULL"
@@ -293,10 +294,10 @@ bdPerformance::submitAndGetPerformance
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmatchmaking\\bdperformance.cpp"
                  ,"bdPerformance::submitAndGetPerformance",0x8a,"results must not be NULL");
   submitAndGetPerformance
-            (this,param_1,(bdPerformanceValue *)((ulonglong)param_2 & 0xffffffff),
-             (bdPerformanceValue **)CONCAT44(in_register_0000008c,param_3),0,
-             (bdStoredPerformanceValue *)CONCAT44(uVar1,param_4._0_4_));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+            (this,gameType,(bdPerformanceValue *)((ulonglong)performanceValues & 0xffffffff),
+             (bdPerformanceValue **)CONCAT44(in_register_0000008c,numValues),0,
+             (bdStoredPerformanceValue *)CONCAT44(uVar1,results._0_4_));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,gameType);
 }
 
 
@@ -306,8 +307,8 @@ bdPerformance::submitAndGetPerformance
 
 bdReference<bdRemoteTask> __thiscall
 bdPerformance::submitAndGetPerformance
-          (bdPerformance *this,uint param_1,bdPerformanceValue **param_2,uint param_3,
-          bdStoredPerformanceValue *param_4)
+          (bdPerformance *this,uint gameType,bdPerformanceValue **performanceValuePtrs,
+          uint numValues,bdStoredPerformanceValue *results)
 
 {
   undefined4 in_register_00000014;
@@ -315,7 +316,7 @@ bdPerformance::submitAndGetPerformance
   longlong in_stack_00000030;
   undefined4 uVar1;
   
-  bdHandleAssert(CONCAT44(in_register_0000008c,param_3) != 0,"performanceValuePtrs != NULL",
+  bdHandleAssert(CONCAT44(in_register_0000008c,numValues) != 0,"performanceValuePtrs != NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmatchmaking\\bdperformance.cpp"
                  ,"bdPerformance::submitAndGetPerformance",0x94,"performanceValues must not be NULL"
                 );
@@ -324,10 +325,10 @@ bdPerformance::submitAndGetPerformance
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmatchmaking\\bdperformance.cpp"
                  ,"bdPerformance::submitAndGetPerformance",0x95,"results must not be NULL");
   submitAndGetPerformance
-            (this,param_1,(bdPerformanceValue *)((ulonglong)param_2 & 0xffffffff),
-             (bdPerformanceValue **)0x0,param_3,
-             (bdStoredPerformanceValue *)CONCAT44(uVar1,param_4._0_4_));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+            (this,gameType,(bdPerformanceValue *)((ulonglong)performanceValuePtrs & 0xffffffff),
+             (bdPerformanceValue **)0x0,numValues,
+             (bdStoredPerformanceValue *)CONCAT44(uVar1,results._0_4_));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,gameType);
 }
 
 
@@ -337,18 +338,19 @@ bdPerformance::submitAndGetPerformance
 
 bdReference<bdRemoteTask> __thiscall
 bdPerformance::submitAndGetPerformance
-          (bdPerformance *this,uint param_1,bdPerformanceValue *param_2,bdPerformanceValue **param_3
-          ,uint param_4,bdStoredPerformanceValue *param_5)
+          (bdPerformance *this,uint gameType,bdPerformanceValue *performanceValues,
+          bdPerformanceValue **performanceValuePtrs,uint numValues,bdStoredPerformanceValue *results
+          )
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  bdSerializable *pbVar5;
-  longlong *plVar6;
-  ulonglong uVar7;
+  bdRemoteTask *newTask;
+  bdSerializable *param;
+  longlong *plVar4;
+  ulonglong uVar5;
   undefined4 in_stack_0000002c;
   undefined1 local_78 [16];
   bool local_68;
@@ -359,7 +361,7 @@ bdPerformance::submitAndGetPerformance
   bdTaskResult **local_40;
   uint local_38;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,gameType);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_78,0x98,'\x03',0x400,0xffff);
   bdBufferParams::addString((bdBufferParams *)local_78,this->m_context,0x10);
   cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,1);
@@ -368,43 +370,43 @@ bdPerformance::submitAndGetPerformance
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_60.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_60.m_ptr,(uint)performanceValues);
       local_68 = true;
       if (bVar2) goto LAB_143649985;
     }
     local_68 = false;
   }
 LAB_143649985:
-  if ((uint)param_5 != 0) {
-    uVar7 = (ulonglong)param_5 & 0xffffffff;
-    if (param_3 == (bdPerformanceValue **)0x0) {
-      plVar6 = (longlong *)CONCAT44(in_stack_0000002c,param_4);
+  if ((uint)results != 0) {
+    uVar5 = (ulonglong)results & 0xffffffff;
+    if (performanceValuePtrs == (bdPerformanceValue **)0x0) {
+      plVar4 = (longlong *)CONCAT44(in_stack_0000002c,numValues);
       do {
-        bdHandleAssert(*plVar6 != 0,"performanceValuePtrs[i] != BD_NULL",
+        bdHandleAssert(*plVar4 != 0,"performanceValuePtrs[i] != BD_NULL",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmatchmaking\\bdperformance.cpp"
                        ,"bdPerformance::submitAndGetPerformance",0xac,
                        "performanceValuePtrs[i] must not be NULL");
         bdBufferParams::addSerializable
-                  ((bdBufferParams *)local_78,(bdSerializable *)(*plVar6 + 0x10));
-        plVar6 = plVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+                  ((bdBufferParams *)local_78,(bdSerializable *)(*plVar4 + 0x10));
+        plVar4 = plVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
     else {
-      pbVar5 = (bdSerializable *)(param_3 + 2);
+      param = (bdSerializable *)(performanceValuePtrs + 2);
       do {
-        bdHandleAssert(CONCAT44(in_stack_0000002c,param_4) == 0,"performanceValuePtrs == BD_NULL",
+        bdHandleAssert(CONCAT44(in_stack_0000002c,numValues) == 0,"performanceValuePtrs == BD_NULL",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmatchmaking\\bdperformance.cpp"
                        ,"bdPerformance::submitAndGetPerformance",0xa7,
                        "performanceValuePtrs must be NULL");
-        bdBufferParams::addSerializable((bdBufferParams *)local_78,pbVar5);
-        pbVar5 = pbVar5 + 2;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        bdBufferParams::addSerializable((bdBufferParams *)local_78,param);
+        param = param + 2;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
   }
   if ((local_48 == (bdTaskResult *)0x0) && (local_40 == (bdTaskResult **)0x0)) {
-    local_38 = (uint)param_5;
+    local_38 = (uint)results;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -413,9 +415,9 @@ LAB_143649985:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_68 = false;
   }
-  pbVar4->_padding_ = 0;
+  newTask->_padding_ = 0;
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_78);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","performance",
@@ -424,7 +426,7 @@ LAB_143649985:
                  "Failed to start task BD_PERFORMANCE_SUBMIT_AND_GET_PERFORMANCE: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 

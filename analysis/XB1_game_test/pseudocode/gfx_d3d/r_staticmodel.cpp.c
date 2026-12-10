@@ -17,18 +17,18 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl R_IsStaticModelProbeLit(GfxStaticModel *param_1)
+bool __cdecl R_IsStaticModelProbeLit(GfxStaticModel *smodel)
 
 {
   bool bVar1;
   
-  if (param_1 == (GfxStaticModel *)0x0) {
+  if (smodel == (GfxStaticModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_staticmodel.cpp",0xd,
                        ASSERT_TYPE_ASSERT,"(smodel)","%s");
   }
-  bVar1 = (bool)(param_1->flags & STATIC_MODEL_FLAG_LIGHTPROBE_LIGHTING);
-  if ((bVar1 != false) && ((param_1->flags & STATIC_MODEL_FLAG_LIGHTMAP_LIGHTING) != 0)) {
+  bVar1 = (bool)(smodel->flags & STATIC_MODEL_FLAG_LIGHTPROBE_LIGHTING);
+  if ((bVar1 != false) && ((smodel->flags & STATIC_MODEL_FLAG_LIGHTMAP_LIGHTING) != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_staticmodel.cpp",0x10,
                        ASSERT_TYPE_ASSERT,
@@ -64,7 +64,8 @@ bool __cdecl R_IsStaticModelProbeLit(GfxStaticModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_StaticModelInstance_GetPlacement(uint param_1,GfxPlacement *param_2,float *param_3)
+void __cdecl
+R_StaticModelInstance_GetPlacement(uint instanceIndex,GfxPlacement *outPlacement,float *outScale)
 
 {
   GfxSModelInstanceData *pGVar1;
@@ -79,7 +80,7 @@ void __cdecl R_StaticModelInstance_GetPlacement(uint param_1,GfxPlacement *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_staticmodel.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"(rgp.world->smodels.smodelInstanceData)","%s");
   }
-  if (((rgp.world)->smodels).instanceCount <= param_1) {
+  if (((rgp.world)->smodels).instanceCount <= instanceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_staticmodel.cpp",0x19,
                        ASSERT_TYPE_ASSERT,
@@ -88,7 +89,7 @@ void __cdecl R_StaticModelInstance_GetPlacement(uint param_1,GfxPlacement *param
                        "instanceIndex doesn\'t index rgp.world->smodels.instanceCount\n\t%i not in [0, %i)"
                       );
   }
-  if ((char)((rgp.world)->smodels).instanceFlags[param_1] < '\0') {
+  if ((char)((rgp.world)->smodels).instanceFlags[instanceIndex] < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_staticmodel.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,
@@ -96,13 +97,13 @@ void __cdecl R_StaticModelInstance_GetPlacement(uint param_1,GfxPlacement *param
                        ,"%s");
   }
   pGVar1 = ((rgp.world)->smodels).smodelInstanceData;
-  (param_2->origin).v[0] = (float)*(int *)&pGVar1[param_1].translation * 0.00024414062;
-  (param_2->origin).v[1] =
-       (float)*(int *)((longlong)&pGVar1[param_1].translation + 4) * 0.00024414062;
-  (param_2->origin).v[2] =
-       (float)*(int *)((longlong)&pGVar1[param_1].translation + 8) * 0.00024414062;
-  Vec4UnpackUnitVecFromUint2(pGVar1[param_1].orientation,&param_2->quat);
-  *param_3 = pGVar1[param_1].scale;
+  (outPlacement->origin).v[0] = (float)*(int *)&pGVar1[instanceIndex].translation * 0.00024414062;
+  (outPlacement->origin).v[1] =
+       (float)*(int *)((longlong)&pGVar1[instanceIndex].translation + 4) * 0.00024414062;
+  (outPlacement->origin).v[2] =
+       (float)*(int *)((longlong)&pGVar1[instanceIndex].translation + 8) * 0.00024414062;
+  Vec4UnpackUnitVecFromUint2(pGVar1[instanceIndex].orientation,&outPlacement->quat);
+  *outScale = pGVar1[instanceIndex].scale;
   return;
 }
 
@@ -130,7 +131,7 @@ void __cdecl R_StaticModelInstance_GetPlacement(uint param_1,GfxPlacement *param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl R_StaticModelInstance_GetScale(uint param_1)
+float __cdecl R_StaticModelInstance_GetScale(uint instanceIndex)
 
 {
   if (rgp.world == (GfxWorld *)0x0) {
@@ -143,7 +144,7 @@ float __cdecl R_StaticModelInstance_GetScale(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_staticmodel.cpp",0x29,
                        ASSERT_TYPE_ASSERT,"(rgp.world->smodels.smodelInstanceData)","%s");
   }
-  if (((rgp.world)->smodels).instanceCount <= param_1) {
+  if (((rgp.world)->smodels).instanceCount <= instanceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_staticmodel.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,
@@ -152,13 +153,13 @@ float __cdecl R_StaticModelInstance_GetScale(uint param_1)
                        "instanceIndex doesn\'t index rgp.world->smodels.instanceCount\n\t%i not in [0, %i)"
                       );
   }
-  if ((char)((rgp.world)->smodels).instanceFlags[param_1] < '\0') {
+  if ((char)((rgp.world)->smodels).instanceFlags[instanceIndex] < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_staticmodel.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,
                        "(!(rgp.world->smodels.instanceFlags[instanceIndex] & STATIC_MODEL_INSTANCE_FLAG_GENERATED))"
                        ,"%s");
   }
-  return ((rgp.world)->smodels).smodelInstanceData[param_1].scale;
+  return ((rgp.world)->smodels).smodelInstanceData[instanceIndex].scale;
 }
 

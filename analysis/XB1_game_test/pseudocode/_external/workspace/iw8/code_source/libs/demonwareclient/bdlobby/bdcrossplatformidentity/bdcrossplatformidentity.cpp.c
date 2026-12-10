@@ -6,11 +6,12 @@
 
 bdCrossPlatformIdentity * __thiscall
 bdCrossPlatformIdentity::bdCrossPlatformIdentity
-          (bdCrossPlatformIdentity *this,bdRemoteTaskManager *param_1,bdLobbyService *param_2)
+          (bdCrossPlatformIdentity *this,bdRemoteTaskManager *remoteTaskManager,
+          bdLobbyService *lobbyService)
 
 {
-  this->m_remoteTaskManager = param_1;
-  this->m_lobbyService = param_2;
+  this->m_remoteTaskManager = remoteTaskManager;
+  this->m_lobbyService = lobbyService;
   return this;
 }
 
@@ -21,14 +22,14 @@ bdCrossPlatformIdentity::bdCrossPlatformIdentity
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformIdentity::getCrossPlatformUserIDs
-          (bdCrossPlatformIdentity *this,bdGetCrossPlatformUserIDsRequest *param_1,
-          bdGetCrossPlatformUserIDsResponse *param_2)
+          (bdCrossPlatformIdentity *this,bdGetCrossPlatformUserIDsRequest *request,
+          bdGetCrossPlatformUserIDsResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),10),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),10),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -38,14 +39,14 @@ bdCrossPlatformIdentity::getCrossPlatformUserIDs
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformIdentity::getPlatformUserIDs
-          (bdCrossPlatformIdentity *this,bdGetPlatformUserIDsRequest *param_1,
-          bdGetPlatformUserIDsResponse *param_2)
+          (bdCrossPlatformIdentity *this,bdGetPlatformUserIDsRequest *request,
+          bdGetPlatformUserIDsResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0xb),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0xb),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -55,15 +56,15 @@ bdCrossPlatformIdentity::getPlatformUserIDs
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformIdentity::usernameSearch
-          (bdCrossPlatformIdentity *this,bdGetCrossPlatformUserSearchRequest *param_1,
-          bdGetCrossPlatformUserSearchResponse *param_2)
+          (bdCrossPlatformIdentity *this,bdGetCrossPlatformUserSearchRequest *request,
+          bdGetCrossPlatformUserSearchResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -73,15 +74,15 @@ bdCrossPlatformIdentity::usernameSearch
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformIdentity::renameUser
-          (bdCrossPlatformIdentity *this,bdRenameCrossPlatformUserRequest *param_1,
-          bdRenameCrossPlatformUserResponse *param_2)
+          (bdCrossPlatformIdentity *this,bdRenameCrossPlatformUserRequest *request,
+          bdRenameCrossPlatformUserResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -91,15 +92,15 @@ bdCrossPlatformIdentity::renameUser
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformIdentity::upgradeAnonAccToFull
-          (bdCrossPlatformIdentity *this,bdUpgradeAnonUnoAccRequest *param_1,
-          bdUpgradeAnonUnoAccResponse *param_2)
+          (bdCrossPlatformIdentity *this,bdUpgradeAnonUnoAccRequest *request,
+          bdUpgradeAnonUnoAccResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -109,15 +110,15 @@ bdCrossPlatformIdentity::upgradeAnonAccToFull
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformIdentity::authenticateUser
-          (bdCrossPlatformIdentity *this,bdAuthenticateCrossPlatformUserRequest *param_1,
-          bdAuthenticateCrossPlatformUserResponse *param_2)
+          (bdCrossPlatformIdentity *this,bdAuthenticateCrossPlatformUserRequest *request,
+          bdAuthenticateCrossPlatformUserResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -127,15 +128,15 @@ bdCrossPlatformIdentity::authenticateUser
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformIdentity::linkUser
-          (bdCrossPlatformIdentity *this,bdCrossPlatformLinkUserRequest *param_1,
-          bdCrossPlatformLinkUserResponse *param_2)
+          (bdCrossPlatformIdentity *this,bdCrossPlatformLinkUserRequest *request,
+          bdCrossPlatformLinkUserResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -145,15 +146,15 @@ bdCrossPlatformIdentity::linkUser
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformIdentity::upgradeUmbrellaAccount
-          (bdCrossPlatformIdentity *this,bdUpgradeUmbrellaRequest *param_1,
-          bdUpgradeUmbrellaResponse *param_2)
+          (bdCrossPlatformIdentity *this,bdUpgradeUmbrellaRequest *request,
+          bdUpgradeUmbrellaResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -163,15 +164,15 @@ bdCrossPlatformIdentity::upgradeUmbrellaAccount
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformIdentity::getCrossPlatformUsernames
-          (bdCrossPlatformIdentity *this,bdGetCrossPlatformUsernamesRequest *param_1,
-          bdGetCrossPlatformUsernamesResponse *param_2)
+          (bdCrossPlatformIdentity *this,bdGetCrossPlatformUsernamesRequest *request,
+          bdGetCrossPlatformUsernamesResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -181,18 +182,18 @@ bdCrossPlatformIdentity::getCrossPlatformUsernames
 
 bool __thiscall
 bdCrossPlatformIdentity::registerPushMessageHandler
-          (bdCrossPlatformIdentity *this,bdCrossPlatformIdentityPushMessageHandler *param_1)
+          (bdCrossPlatformIdentity *this,bdCrossPlatformIdentityPushMessageHandler *handler)
 
 {
   bdLobbyService *this_00;
   bool bVar1;
-  bdString bVar2;
+  bdString sender;
   bdString local_res8;
   
   this_00 = this->m_lobbyService;
-  bVar2.m_string = (char *)bdString::bdString(&local_res8,"crossPlatformIdentity");
+  sender.m_string = (char *)bdString::bdString(&local_res8,"crossPlatformIdentity");
   bVar1 = bdLobbyService::registerPushMessageHandler
-                    (this_00,bVar2,(bdDemonataPushMessageHandler *)param_1);
+                    (this_00,sender,(bdDemonataPushMessageHandler *)handler);
   return bVar1;
 }
 
@@ -203,17 +204,17 @@ bdCrossPlatformIdentity::registerPushMessageHandler
 
 bool __thiscall
 bdCrossPlatformIdentity::unregisterPushMessageHandler
-          (bdCrossPlatformIdentity *this,bdCrossPlatformIdentityPushMessageHandler *param_1)
+          (bdCrossPlatformIdentity *this,bdCrossPlatformIdentityPushMessageHandler *__formal)
 
 {
   bdLobbyService *this_00;
   bool bVar1;
-  bdString bVar2;
+  bdString sender;
   bdString local_res8 [4];
   
   this_00 = this->m_lobbyService;
-  bVar2.m_string = (char *)bdString::bdString(local_res8,"crossPlatformIdentity");
-  bVar1 = bdLobbyService::unregisterPushMessageHandler(this_00,bVar2);
+  sender.m_string = (char *)bdString::bdString(local_res8,"crossPlatformIdentity");
+  bVar1 = bdLobbyService::unregisterPushMessageHandler(this_00,sender);
   return bVar1;
 }
 
@@ -224,8 +225,8 @@ bdCrossPlatformIdentity::unregisterPushMessageHandler
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformIdentity::startTask
-          (bdCrossPlatformIdentity *this,uchar param_1,bdStructBufferSerializable *param_2,
-          bdStructBufferSerializable *param_3)
+          (bdCrossPlatformIdentity *this,uchar taskID,bdStructBufferSerializable *request,
+          bdStructBufferSerializable *response)
 
 {
   longlong *plVar1;
@@ -237,7 +238,7 @@ bdCrossPlatformIdentity::startTask
   
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,local_res10,0xc5,(uchar)param_2,param_3,
+                    (this->m_remoteTaskManager,local_res10,0xc5,(uchar)request,response,
                      in_stack_00000028,this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformIdentity",
@@ -245,7 +246,7 @@ bdCrossPlatformIdentity::startTask
                  ,"bdCrossPlatformIdentity::startTask",0x75,
                  "Failed to start bdCrossPlatformIdentity task: %d: Error %i");
   }
-  ((bdRemoteTask *)CONCAT71(in_register_00000011,param_1))->_padding_ =
+  ((bdRemoteTask *)CONCAT71(in_register_00000011,taskID))->_padding_ =
        (longlong)local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
@@ -260,7 +261,7 @@ bdCrossPlatformIdentity::startTask
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT71(in_register_00000011,param_1);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT71(in_register_00000011,taskID);
 }
 
 

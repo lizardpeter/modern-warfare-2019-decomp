@@ -20,7 +20,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_DrawDebugInput_Update(LocalClientNum_t param_1)
+void __cdecl CG_DrawDebugInput_Update(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -32,7 +32,7 @@ void __cdecl CG_DrawDebugInput_Update(LocalClientNum_t param_1)
   
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
-    if (param_1 == LOCAL_CLIENT_0) {
+    if (localClientNum == LOCAL_CLIENT_0) {
       s_drawDebugInputState.gamePadIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
       if ((s_drawDebugInputState.gamePadIndex < 0) ||
          (bVar1 = GPad_IsActive(s_drawDebugInputState.gamePadIndex), !bVar1)) {
@@ -81,7 +81,7 @@ void __cdecl CG_DrawDebugInput_Update(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_DrawDebugInput_Reset(LocalClientNum_t param_1)
+void __cdecl CG_DrawDebugInput_Reset(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -92,7 +92,7 @@ void __cdecl CG_DrawDebugInput_Reset(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_debug_input.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == LOCAL_CLIENT_0) {
+  if (localClientNum == LOCAL_CLIENT_0) {
     s_drawDebugInputState.gamePadIndex = 0;
     s_drawDebugInputState.buttonDown[0] = false;
     s_drawDebugInputState.buttonDown[1] = false;
@@ -109,7 +109,7 @@ void __cdecl CG_DrawDebugInput_Reset(LocalClientNum_t param_1)
 
 // 1403E52A0  CG_DrawDebugInput_IsButtonDown  (cgame/cg_draw_debug_input.cpp:140)
 
-bool __cdecl CG_DrawDebugInput_IsButtonDown(DrawDebugInputButton param_1)
+bool __cdecl CG_DrawDebugInput_IsButtonDown(DrawDebugInputButton button)
 
 {
   bool bVar1;
@@ -120,20 +120,20 @@ bool __cdecl CG_DrawDebugInput_IsButtonDown(DrawDebugInputButton param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_debug_input.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (DRAW_DEBUG_INPUT_BUTTON_RIGHT < param_1) {
+  if (DRAW_DEBUG_INPUT_BUTTON_RIGHT < button) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_debug_input.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( button ) < (unsigned)( DRAW_DEBUG_INPUT_BUTTON_COUNT )",
                        "button doesn\'t index DRAW_DEBUG_INPUT_BUTTON_COUNT\n\t%i not in [0, %i)");
   }
-  return s_drawDebugInputState.buttonDown[(int)param_1];
+  return s_drawDebugInputState.buttonDown[(int)button];
 }
 
 
 // 1403E5360  CG_DrawDebugInput_IsButtonPressed  (cgame/cg_draw_debug_input.cpp:148)
 
-bool __cdecl CG_DrawDebugInput_IsButtonPressed(DrawDebugInputButton param_1)
+bool __cdecl CG_DrawDebugInput_IsButtonPressed(DrawDebugInputButton button)
 
 {
   bool bVar1;
@@ -144,15 +144,15 @@ bool __cdecl CG_DrawDebugInput_IsButtonPressed(DrawDebugInputButton param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_debug_input.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (DRAW_DEBUG_INPUT_BUTTON_RIGHT < param_1) {
+  if (DRAW_DEBUG_INPUT_BUTTON_RIGHT < button) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_debug_input.cpp",0x96,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( button ) < (unsigned)( DRAW_DEBUG_INPUT_BUTTON_COUNT )",
                        "button doesn\'t index DRAW_DEBUG_INPUT_BUTTON_COUNT\n\t%i not in [0, %i)");
   }
-  if ((s_drawDebugInputState.buttonDown[(int)param_1] != false) &&
-     (s_drawDebugInputState.prevButtonDown[(int)param_1] == false)) {
+  if ((s_drawDebugInputState.buttonDown[(int)button] != false) &&
+     (s_drawDebugInputState.prevButtonDown[(int)button] == false)) {
     return true;
   }
   return false;
@@ -161,7 +161,7 @@ bool __cdecl CG_DrawDebugInput_IsButtonPressed(DrawDebugInputButton param_1)
 
 // 1403E5440  CG_DrawDebugInput_IsButtonReleased  (cgame/cg_draw_debug_input.cpp:156)
 
-bool __cdecl CG_DrawDebugInput_IsButtonReleased(DrawDebugInputButton param_1)
+bool __cdecl CG_DrawDebugInput_IsButtonReleased(DrawDebugInputButton button)
 
 {
   bool bVar1;
@@ -172,15 +172,15 @@ bool __cdecl CG_DrawDebugInput_IsButtonReleased(DrawDebugInputButton param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_debug_input.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (DRAW_DEBUG_INPUT_BUTTON_RIGHT < param_1) {
+  if (DRAW_DEBUG_INPUT_BUTTON_RIGHT < button) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_debug_input.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( button ) < (unsigned)( DRAW_DEBUG_INPUT_BUTTON_COUNT )",
                        "button doesn\'t index DRAW_DEBUG_INPUT_BUTTON_COUNT\n\t%i not in [0, %i)");
   }
-  if ((s_drawDebugInputState.buttonDown[(int)param_1] == false) &&
-     (s_drawDebugInputState.prevButtonDown[(int)param_1] != false)) {
+  if ((s_drawDebugInputState.buttonDown[(int)button] == false) &&
+     (s_drawDebugInputState.prevButtonDown[(int)button] != false)) {
     return true;
   }
   return false;
@@ -189,7 +189,7 @@ bool __cdecl CG_DrawDebugInput_IsButtonReleased(DrawDebugInputButton param_1)
 
 // 1403E51E0  CG_DrawDebugInput_GetAxis  (cgame/cg_draw_debug_input.cpp:164)
 
-float __cdecl CG_DrawDebugInput_GetAxis(DrawDebugInputAxis param_1)
+float __cdecl CG_DrawDebugInput_GetAxis(DrawDebugInputAxis axis)
 
 {
   bool bVar1;
@@ -200,13 +200,13 @@ float __cdecl CG_DrawDebugInput_GetAxis(DrawDebugInputAxis param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_debug_input.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (DRAW_DEBUG_INPUT_AXIS_RIGHT_Y < param_1) {
+  if (DRAW_DEBUG_INPUT_AXIS_RIGHT_Y < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_debug_input.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( axis ) < (unsigned)( DRAW_DEBUG_INPUT_AXIS_COUNT )",
                        "axis doesn\'t index DRAW_DEBUG_INPUT_AXIS_COUNT\n\t%i not in [0, %i)");
   }
-  return s_drawDebugInputState.axis[(int)param_1];
+  return s_drawDebugInputState.axis[(int)axis];
 }
 

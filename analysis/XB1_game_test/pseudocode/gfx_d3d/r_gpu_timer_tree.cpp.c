@@ -67,8 +67,8 @@ void __cdecl GPUTimerQuery::InitQueries(void)
 
 void __cdecl
 Algo_Merge<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
-          (int *param_1,int (*param_2) [304],int param_3,int param_4,int param_5,
-          _func___cdecl_AlgoCompareVal_int_ptr_int_ptr *param_6)
+          (int *pArray,int (*scratchBuffer) [304],int low,int pivot,int high,
+          _func___cdecl_AlgoCompareVal_int_ptr_int_ptr *compareFunc)
 
 {
   AlgoCompareVal AVar1;
@@ -82,8 +82,8 @@ Algo_Merge<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
   int *piVar9;
   int *piVar10;
   
-  uVar7 = (ulonglong)param_3;
-  uVar6 = param_4 - param_3;
+  uVar7 = (ulonglong)low;
+  uVar6 = pivot - low;
   if (0x12f < uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\algo.h",0x16,
@@ -91,28 +91,28 @@ Algo_Merge<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
   }
   if (-1 < (int)uVar6) {
     lVar4 = (longlong)(int)uVar6 + 1;
-    piVar3 = *param_2;
+    piVar3 = *scratchBuffer;
     do {
       *piVar3 = *(undefined4 *)
-                 ((uVar7 * 4 - (longlong)param_2) + (longlong)param_1 + (longlong)piVar3);
+                 ((uVar7 * 4 - (longlong)scratchBuffer) + (longlong)pArray + (longlong)piVar3);
       piVar3 = piVar3 + 1;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
   }
   uVar5 = 0;
-  uVar8 = param_4 + 1;
+  uVar8 = pivot + 1;
   if (-1 < (int)uVar6) {
-    piVar3 = param_1 + uVar7;
-    piVar9 = param_1 + (int)uVar8;
-    piVar10 = *param_2;
+    piVar3 = pArray + uVar7;
+    piVar9 = pArray + (int)uVar8;
+    piVar10 = *scratchBuffer;
     do {
-      param_3 = (int)uVar7;
-      if (param_5 < (int)uVar8) {
+      low = (int)uVar7;
+      if (high < (int)uVar8) {
         if ((int)uVar5 <= (int)uVar6) {
-          piVar3 = param_1 + param_3;
-          piVar9 = *param_2 + (int)uVar5;
+          piVar3 = pArray + low;
+          piVar9 = *scratchBuffer + (int)uVar5;
           do {
-            if (param_5 < (int)uVar7) {
+            if (high < (int)uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\algo.h",0x31,
                                  ASSERT_TYPE_ASSERT,"( arrayIndex ) <= ( high )",
@@ -129,13 +129,13 @@ Algo_Merge<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
             piVar3 = piVar3 + 1;
             uVar5 = uVar5 + 1;
             piVar9 = piVar9 + 1;
-            param_3 = (int)uVar7 + 1;
-            uVar7 = (ulonglong)(uint)param_3;
+            low = (int)uVar7 + 1;
+            uVar7 = (ulonglong)(uint)low;
           } while ((int)uVar5 <= (int)uVar6);
         }
         break;
       }
-      if (param_5 < param_3) {
+      if (high < low) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\algo.h",0x23,
                            ASSERT_TYPE_ASSERT,"( arrayIndex ) <= ( high )","%s <= %s\n\t%i, %i");
@@ -147,7 +147,7 @@ Algo_Merge<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
                            "(unsigned)( scratchIndex ) < (unsigned)( ( sizeof( *array_counter( scratchBuffer ) ) + 0 ) )"
                            ,"scratchIndex doesn\'t index scratchBuffer\n\t%i not in [0, %i)");
       }
-      AVar1 = (*param_6)(*param_2 + (int)uVar5,param_1 + (int)uVar8);
+      AVar1 = (*compareFunc)(*scratchBuffer + (int)uVar5,pArray + (int)uVar8);
       if (AVar1 == ALGO_GREAT) {
         iVar2 = *piVar9;
         uVar8 = uVar8 + 1;
@@ -160,11 +160,11 @@ Algo_Merge<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
       }
       *piVar3 = iVar2;
       piVar3 = piVar3 + 1;
-      param_3 = param_3 + 1;
-      uVar7 = (ulonglong)(uint)param_3;
+      low = low + 1;
+      uVar7 = (ulonglong)(uint)low;
     } while ((int)uVar5 <= (int)uVar6);
   }
-  if (param_3 == uVar8) {
+  if (low == uVar8) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -280,20 +280,20 @@ void __cdecl GPUTimerTree::Init(void)
 
 void __cdecl
 Algo_MergeSort<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
-          (int *param_1,int (*param_2) [304],int param_3,int param_4,
-          _func___cdecl_AlgoCompareVal_int_ptr_int_ptr *param_5)
+          (int *pArray,int (*scratchBuffer) [304],int low,int high,
+          _func___cdecl_AlgoCompareVal_int_ptr_int_ptr *compareFunc)
 
 {
-  int iVar1;
+  int high_00;
   
-  if (param_3 < param_4) {
-    iVar1 = (param_3 + param_4) / 2;
+  if (low < high) {
+    high_00 = (low + high) / 2;
     Algo_MergeSort<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
-              (param_1,param_2,param_3,iVar1,param_5);
+              (pArray,scratchBuffer,low,high_00,compareFunc);
     Algo_MergeSort<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
-              (param_1,param_2,iVar1 + 1,param_4,param_5);
+              (pArray,scratchBuffer,high_00 + 1,high,compareFunc);
     Algo_Merge<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
-              (param_1,param_2,param_3,iVar1,param_4,param_5);
+              (pArray,scratchBuffer,low,high_00,high,compareFunc);
   }
   return;
 }
@@ -319,8 +319,8 @@ void __cdecl GPUTimerTree::Shutdown(void)
 
 void __cdecl
 Algo_MergeIndices<GPUTimeStampNode>
-          (GPUTimeStampNode *param_1,int *param_2,int *param_3,int param_4,int param_5,int param_6,
-          _func___cdecl_AlgoCompareVal_GPUTimeStampNode_ptr_GPUTimeStampNode_ptr *param_7)
+          (GPUTimeStampNode *pArray,int *indices,int *scratchIndices,int low,int pivot,int high,
+          _func___cdecl_AlgoCompareVal_GPUTimeStampNode_ptr_GPUTimeStampNode_ptr *pCompare)
 
 {
   int *piVar1;
@@ -336,22 +336,22 @@ Algo_MergeIndices<GPUTimeStampNode>
   ulonglong uVar11;
   ulonglong uVar12;
   
-  lVar6 = (longlong)param_6;
-  lVar5 = (longlong)param_5;
-  iVar9 = param_5 + 1;
-  uVar11 = (ulonglong)param_4;
-  iVar10 = param_4;
+  lVar6 = (longlong)high;
+  lVar5 = (longlong)pivot;
+  iVar9 = pivot + 1;
+  uVar11 = (ulonglong)low;
+  iVar10 = low;
   if ((longlong)uVar11 <= lVar5) {
-    piVar4 = param_3 + uVar11;
+    piVar4 = scratchIndices + uVar11;
     lVar8 = (longlong)iVar9;
     uVar7 = uVar11;
     uVar12 = uVar11;
     do {
       iVar10 = (int)uVar12;
       if (lVar6 < lVar8) break;
-      piVar1 = param_2 + lVar8;
-      piVar3 = param_2 + uVar7;
-      AVar2 = (*param_7)(param_1 + *piVar3,param_1 + *piVar1);
+      piVar1 = indices + lVar8;
+      piVar3 = indices + uVar7;
+      AVar2 = (*pCompare)(pArray + *piVar3,pArray + *piVar1);
       if (AVar2 == ALGO_GREAT) {
         iVar9 = iVar9 + 1;
         lVar8 = lVar8 + 1;
@@ -364,17 +364,17 @@ Algo_MergeIndices<GPUTimeStampNode>
       iVar10 = (int)uVar12;
       *piVar4 = *piVar3;
       piVar4 = piVar4 + 1;
-      param_4 = param_4 + 1;
+      low = low + 1;
     } while ((longlong)uVar7 <= lVar5);
   }
-  if (param_5 < iVar10) {
+  if (pivot < iVar10) {
     lVar5 = (longlong)iVar9;
     if (lVar5 <= lVar6) {
-      piVar4 = param_2 + lVar5;
+      piVar4 = indices + lVar5;
       lVar8 = (lVar6 - lVar5) + 1;
       do {
-        *(int *)(((param_4 - lVar5) * 4 - (longlong)param_2) + (longlong)param_3 + (longlong)piVar4)
-             = *piVar4;
+        *(int *)(((low - lVar5) * 4 - (longlong)indices) + (longlong)scratchIndices +
+                (longlong)piVar4) = *piVar4;
         piVar4 = piVar4 + 1;
         lVar8 = lVar8 + -1;
       } while (lVar8 != 0);
@@ -383,21 +383,21 @@ Algo_MergeIndices<GPUTimeStampNode>
   else {
     lVar8 = (longlong)iVar10;
     if (lVar8 <= lVar5) {
-      piVar4 = param_2 + lVar8;
+      piVar4 = indices + lVar8;
       lVar5 = (lVar5 - lVar8) + 1;
       do {
-        *(int *)(((param_4 - lVar8) * 4 - (longlong)param_2) + (longlong)param_3 + (longlong)piVar4)
-             = *piVar4;
+        *(int *)(((low - lVar8) * 4 - (longlong)indices) + (longlong)scratchIndices +
+                (longlong)piVar4) = *piVar4;
         piVar4 = piVar4 + 1;
         lVar5 = lVar5 + -1;
       } while (lVar5 != 0);
     }
   }
   if ((longlong)uVar11 <= lVar6) {
-    piVar4 = param_2 + uVar11;
+    piVar4 = indices + uVar11;
     lVar5 = (lVar6 - uVar11) + 1;
     do {
-      *piVar4 = *(int *)(((longlong)param_3 - (longlong)param_2) + (longlong)piVar4);
+      *piVar4 = *(int *)(((longlong)scratchIndices - (longlong)indices) + (longlong)piVar4);
       piVar4 = piVar4 + 1;
       lVar5 = lVar5 + -1;
     } while (lVar5 != 0);
@@ -411,7 +411,7 @@ Algo_MergeIndices<GPUTimeStampNode>
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl GPUTimerTree::RegisterSystemOverheadTimerId(GPUTimerId param_1)
+void __cdecl GPUTimerTree::RegisterSystemOverheadTimerId(GPUTimerId id)
 
 {
   ulonglong uVar1;
@@ -429,7 +429,7 @@ void __cdecl GPUTimerTree::RegisterSystemOverheadTimerId(GPUTimerId param_1)
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
   ms_numSysOverhead = ms_numSysOverhead + 1;
-  ms_sysOverheadId.m_data[uVar1] = param_1;
+  ms_sysOverheadId.m_data[uVar1] = id;
   return;
 }
 
@@ -513,8 +513,9 @@ void __cdecl GPUTimerTree::ClearSystemOverheadTimerId(void)
 
 bool __cdecl
 TimerTree::WalkSubTree<GPUTimerTree::WalkData_*>
-          (_func___cdecl_bool_GfxCmdBufContext_GPUTimeStampNode_ptr_uint_WalkData_ptr *param_1,
-          GfxCmdBufContext *param_2,GPUTimeStampNode *param_3,WalkData *param_4,uint param_5)
+          (_func___cdecl_bool_GfxCmdBufContext_GPUTimeStampNode_ptr_uint_WalkData_ptr *pNodeFunc,
+          GfxCmdBufContext *gfxContext,GPUTimeStampNode *pSubtree,WalkData *userdata,
+          uint currentDepth)
 
 {
   bool bVar1;
@@ -522,16 +523,16 @@ TimerTree::WalkSubTree<GPUTimerTree::WalkData_*>
   list_head_base<ntl::internal::list_node<GPUTimeStampNode_*>_> *plVar3;
   GfxCmdBufContext local_38;
   
-  local_38.source = param_2->source;
-  local_38.state = param_2->state;
-  bVar1 = (*param_1)(&local_38,param_3,param_5,param_4);
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
+  bVar1 = (*pNodeFunc)(&local_38,pSubtree,currentDepth,userdata);
   if (bVar1) {
 LAB_14210f499:
     bVar1 = true;
   }
   else {
-    plVar2 = (param_3->m_children).m_listHead.m_sentinel.mp_next;
-    plVar3 = &(param_3->m_children).m_listHead;
+    plVar2 = (pSubtree->m_children).m_listHead.m_sentinel.mp_next;
+    plVar3 = &(pSubtree->m_children).m_listHead;
     if (plVar2 != &plVar3->m_sentinel) {
       do {
         if (plVar2 == (list_node_base *)0x0) {
@@ -539,11 +540,11 @@ LAB_14210f499:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        local_38.source = param_2->source;
-        local_38.state = param_2->state;
+        local_38.source = gfxContext->source;
+        local_38.state = gfxContext->state;
         bVar1 = WalkSubTree<GPUTimerTree::WalkData_*>
-                          (param_1,&local_38,(GPUTimeStampNode *)plVar2[1].mp_prev,param_4,
-                           param_5 + 1);
+                          (pNodeFunc,&local_38,(GPUTimeStampNode *)plVar2[1].mp_prev,userdata,
+                           currentDepth + 1);
         if (bVar1) goto LAB_14210f499;
         plVar2 = plVar2->mp_next;
       } while (plVar2 != &plVar3->m_sentinel);
@@ -559,7 +560,7 @@ LAB_14210f499:
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-bool __cdecl GPUTimerTree::IsSystemOverheadTimerId(GPUTimerId param_1)
+bool __cdecl GPUTimerTree::IsSystemOverheadTimerId(GPUTimerId id)
 
 {
   ulonglong uVar1;
@@ -574,7 +575,7 @@ bool __cdecl GPUTimerTree::IsSystemOverheadTimerId(GPUTimerId param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      if (ms_sysOverheadId.m_data[uVar1] == param_1) {
+      if (ms_sysOverheadId.m_data[uVar1] == id) {
         return true;
       }
       iVar2 = iVar2 + 1;
@@ -619,11 +620,11 @@ GPUTimerQuery * __cdecl GPUTimerQuery::AllocateQuery(void)
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-void __cdecl GPUTimerTree::BeginFrame(int param_1,bool param_2)
+void __cdecl GPUTimerTree::BeginFrame(int frameCount,bool flush)
 
 {
   ms_pWriteTree = ms_trees + ms_writeTreeIndex;
-  TimerTree::ResetForFrameStart(ms_pWriteTree,param_1,param_2);
+  TimerTree::ResetForFrameStart(ms_pWriteTree,frameCount,flush);
   GPUTimerQuery::ResetQueries();
   return;
 }
@@ -649,7 +650,7 @@ void __cdecl GPUTimerTree::EndFrame(void)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl GPUTimerTree::EndFrameCallback(ulong64 param_1)
+void __cdecl GPUTimerTree::EndFrameCallback(ulong64 callbackGpuTime)
 
 {
   char *pcVar1;
@@ -726,93 +727,93 @@ void __cdecl GPUTimerTree::EndFrameCallback(ulong64 param_1)
 
 void __cdecl
 Algo_MergeSortIndices<GPUTimeStampNode>
-          (GPUTimeStampNode *param_1,int *param_2,int *param_3,int param_4,int param_5,
-          _func___cdecl_AlgoCompareVal_GPUTimeStampNode_ptr_GPUTimeStampNode_ptr *param_6)
+          (GPUTimeStampNode *pArray,int *indices,int *scratchIndices,int low,int high,
+          _func___cdecl_AlgoCompareVal_GPUTimeStampNode_ptr_GPUTimeStampNode_ptr *pCompare)
 
 {
   int *piVar1;
-  int iVar2;
-  AlgoCompareVal AVar3;
+  int high_00;
+  AlgoCompareVal AVar2;
+  int *piVar3;
   int *piVar4;
-  int *piVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  int iVar8;
-  longlong lVar9;
-  longlong lVar10;
-  int iVar11;
-  ulonglong uVar12;
-  ulonglong uVar13;
+  longlong lVar5;
+  ulonglong uVar6;
+  int low_00;
+  longlong lVar7;
+  longlong lVar8;
+  int iVar9;
+  ulonglong uVar10;
+  ulonglong uVar11;
   
-  lVar6 = (longlong)param_5;
-  uVar12 = (ulonglong)param_4;
-  if (param_4 < param_5) {
-    iVar2 = (param_4 + param_5) / 2;
-    lVar10 = (longlong)iVar2;
-    Algo_MergeSortIndices<GPUTimeStampNode>(param_1,param_2,param_3,param_4,iVar2,param_6);
-    iVar8 = iVar2 + 1;
-    Algo_MergeSortIndices<GPUTimeStampNode>(param_1,param_2,param_3,iVar8,param_5,param_6);
-    iVar11 = param_4;
-    if ((longlong)uVar12 <= lVar10) {
-      piVar5 = param_3 + uVar12;
-      lVar9 = (longlong)iVar8;
-      uVar7 = uVar12;
-      uVar13 = uVar12;
+  lVar5 = (longlong)high;
+  uVar10 = (ulonglong)low;
+  if (low < high) {
+    high_00 = (low + high) / 2;
+    lVar8 = (longlong)high_00;
+    Algo_MergeSortIndices<GPUTimeStampNode>(pArray,indices,scratchIndices,low,high_00,pCompare);
+    low_00 = high_00 + 1;
+    Algo_MergeSortIndices<GPUTimeStampNode>(pArray,indices,scratchIndices,low_00,high,pCompare);
+    iVar9 = low;
+    if ((longlong)uVar10 <= lVar8) {
+      piVar4 = scratchIndices + uVar10;
+      lVar7 = (longlong)low_00;
+      uVar6 = uVar10;
+      uVar11 = uVar10;
       do {
-        iVar11 = (int)uVar13;
-        if (lVar6 < lVar9) break;
-        piVar1 = param_2 + lVar9;
-        piVar4 = param_2 + uVar7;
-        AVar3 = (*param_6)(param_1 + *piVar4,param_1 + *piVar1);
-        if (AVar3 == ALGO_GREAT) {
-          iVar8 = iVar8 + 1;
-          lVar9 = lVar9 + 1;
-          piVar4 = piVar1;
+        iVar9 = (int)uVar11;
+        if (lVar5 < lVar7) break;
+        piVar1 = indices + lVar7;
+        piVar3 = indices + uVar6;
+        AVar2 = (*pCompare)(pArray + *piVar3,pArray + *piVar1);
+        if (AVar2 == ALGO_GREAT) {
+          low_00 = low_00 + 1;
+          lVar7 = lVar7 + 1;
+          piVar3 = piVar1;
         }
         else {
-          uVar13 = (ulonglong)(iVar11 + 1);
-          uVar7 = uVar7 + 1;
+          uVar11 = (ulonglong)(iVar9 + 1);
+          uVar6 = uVar6 + 1;
         }
-        iVar11 = (int)uVar13;
-        *piVar5 = *piVar4;
-        piVar5 = piVar5 + 1;
-        param_4 = param_4 + 1;
-      } while ((longlong)uVar7 <= lVar10);
+        iVar9 = (int)uVar11;
+        *piVar4 = *piVar3;
+        piVar4 = piVar4 + 1;
+        low = low + 1;
+      } while ((longlong)uVar6 <= lVar8);
     }
-    if (iVar2 < iVar11) {
-      lVar10 = (longlong)iVar8;
-      if (lVar10 <= lVar6) {
-        piVar5 = param_2 + lVar10;
-        lVar9 = (lVar6 - lVar10) + 1;
+    if (high_00 < iVar9) {
+      lVar8 = (longlong)low_00;
+      if (lVar8 <= lVar5) {
+        piVar4 = indices + lVar8;
+        lVar7 = (lVar5 - lVar8) + 1;
         do {
-          *(int *)(((param_4 - lVar10) * 4 - (longlong)param_2) + (longlong)param_3 +
-                  (longlong)piVar5) = *piVar5;
-          piVar5 = piVar5 + 1;
-          lVar9 = lVar9 + -1;
-        } while (lVar9 != 0);
+          *(int *)(((low - lVar8) * 4 - (longlong)indices) + (longlong)scratchIndices +
+                  (longlong)piVar4) = *piVar4;
+          piVar4 = piVar4 + 1;
+          lVar7 = lVar7 + -1;
+        } while (lVar7 != 0);
       }
     }
     else {
-      lVar9 = (longlong)iVar11;
-      if (lVar9 <= lVar10) {
-        piVar5 = param_2 + lVar9;
-        lVar10 = (lVar10 - lVar9) + 1;
+      lVar7 = (longlong)iVar9;
+      if (lVar7 <= lVar8) {
+        piVar4 = indices + lVar7;
+        lVar8 = (lVar8 - lVar7) + 1;
         do {
-          *(int *)(((param_4 - lVar9) * 4 - (longlong)param_2) + (longlong)param_3 +
-                  (longlong)piVar5) = *piVar5;
-          piVar5 = piVar5 + 1;
-          lVar10 = lVar10 + -1;
-        } while (lVar10 != 0);
+          *(int *)(((low - lVar7) * 4 - (longlong)indices) + (longlong)scratchIndices +
+                  (longlong)piVar4) = *piVar4;
+          piVar4 = piVar4 + 1;
+          lVar8 = lVar8 + -1;
+        } while (lVar8 != 0);
       }
     }
-    if ((longlong)uVar12 <= lVar6) {
-      piVar5 = param_2 + uVar12;
-      lVar6 = (lVar6 - uVar12) + 1;
+    if ((longlong)uVar10 <= lVar5) {
+      piVar4 = indices + uVar10;
+      lVar5 = (lVar5 - uVar10) + 1;
       do {
-        *piVar5 = *(int *)(((longlong)param_3 - (longlong)param_2) + (longlong)piVar5);
-        piVar5 = piVar5 + 1;
-        lVar6 = lVar6 + -1;
-      } while (lVar6 != 0);
+        *piVar4 = *(int *)(((longlong)scratchIndices - (longlong)indices) + (longlong)piVar4);
+        piVar4 = piVar4 + 1;
+        lVar5 = lVar5 + -1;
+      } while (lVar5 != 0);
     }
   }
   return;
@@ -825,10 +826,10 @@ Algo_MergeSortIndices<GPUTimeStampNode>
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-void __cdecl GPUTimerTree::BeginTimer(GPUTimerId param_1,GfxDrawListType param_2,int param_3)
+void __cdecl GPUTimerTree::BeginTimer(GPUTimerId id,GfxDrawListType drawListType,int framecount)
 
 {
-  TimerTree::BeginTimer(ms_pWriteTree,param_1,param_2,param_3);
+  TimerTree::BeginTimer(ms_pWriteTree,id,drawListType,framecount);
   return;
 }
 
@@ -849,7 +850,7 @@ void __cdecl GPUTimerTree::BeginTimer(GPUTimerId param_1,GfxDrawListType param_2
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl GPUTimerTree::EndTimer(int param_1)
+void __cdecl GPUTimerTree::EndTimer(int framecount)
 
 {
   undefined1 *puVar1;
@@ -881,7 +882,7 @@ void __cdecl GPUTimerTree::EndTimer(int param_1)
                        "%s\n\tEndTimer (frame: %d) node is null. EndTimer called too many times. Look for a mismatched BeginTimer/EndTimer pair."
                       );
   }
-  if (param_1 != ms_pWriteTree->m_frameNumber) {
+  if (framecount != ms_pWriteTree->m_frameNumber) {
     R_GPU_TimerGetName(*(GPUTimerId *)((longlong)puVar3 + 0x1c));
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_tree.cpp",0x158,
@@ -942,15 +943,15 @@ void __cdecl GPUTimerTree::LogTimerTree(void)
 
 {
   longlong lVar1;
-  GPUTimeStampNode *pGVar2;
-  list_node_base *plVar3;
-  fixed_vector<GPUTimeStampNode_*,8,0> *pfVar4;
-  bool bVar5;
-  longlong lVar6;
+  GPUTimeStampNode *pNode;
+  list_node_base *plVar2;
+  fixed_vector<GPUTimeStampNode_*,8,0> *pfVar3;
+  bool bVar4;
+  longlong lVar5;
   TimerTree *this;
-  ulonglong uVar7;
-  GfxCmdBufSourceState *pGVar8;
-  GfxCmdBufState *pGVar9;
+  ulonglong uVar6;
+  GfxCmdBufSourceState *pGVar7;
+  GfxCmdBufState *pGVar8;
   undefined1 auStackY_2c8 [32];
   GfxCmdBufContext local_278;
   fixed_vector<GPUTimeStampNode_*,8,0> *local_268;
@@ -971,70 +972,70 @@ void __cdecl GPUTimerTree::LogTimerTree(void)
       TimerTree::UpdateTimeStamps(this);
       TimerTree::CreateGraph(this);
       local_268 = &this->m_sysover_nodes;
-      lVar6 = *(longlong *)&(this->m_sysover_nodes).field_0x40;
-      pfVar4 = local_268;
-      if (local_268 != (fixed_vector<GPUTimeStampNode_*,8,0> *)(&local_268->field_0x0 + lVar6 * 8))
+      lVar5 = *(longlong *)&(this->m_sysover_nodes).field_0x40;
+      pfVar3 = local_268;
+      if (local_268 != (fixed_vector<GPUTimeStampNode_*,8,0> *)(&local_268->field_0x0 + lVar5 * 8))
       {
         do {
-          local_260 = pfVar4;
-          lVar6 = *(longlong *)local_268;
-          uVar7 = *(longlong *)(lVar6 + 0x10) - *(longlong *)(lVar6 + 8);
-          if (uVar7 != 0) {
-            for (lVar1 = *(longlong *)(lVar6 + 0x20); lVar1 != 0;
+          local_260 = pfVar3;
+          lVar5 = *(longlong *)local_268;
+          uVar6 = *(longlong *)(lVar5 + 0x10) - *(longlong *)(lVar5 + 8);
+          if (uVar6 != 0) {
+            for (lVar1 = *(longlong *)(lVar5 + 0x20); lVar1 != 0;
                 lVar1 = *(longlong *)(lVar1 + 0x20)) {
-              if (*(ulonglong *)(lVar1 + 0x10) < uVar7) {
+              if (*(ulonglong *)(lVar1 + 0x10) < uVar6) {
                 R_GPU_TimerGetName(*(GPUTimerId *)(lVar1 + 0x1c));
-                R_GPU_TimerGetName(*(GPUTimerId *)(lVar6 + 0x1c));
+                R_GPU_TimerGetName(*(GPUTimerId *)(lVar5 + 0x1c));
                 Com_Printf(8,
                            "Overhead time (%s | %zu) exceeds the parent end time (%s | %zu). CalcErr = %d, Node Err = %s Parent Err = %s\n"
                           );
               }
               else {
-                *(ulonglong *)(lVar1 + 0x10) = *(ulonglong *)(lVar1 + 0x10) - uVar7;
+                *(ulonglong *)(lVar1 + 0x10) = *(ulonglong *)(lVar1 + 0x10) - uVar6;
               }
             }
           }
-          lVar6 = *(longlong *)&local_260->field_0x40;
+          lVar5 = *(longlong *)&local_260->field_0x40;
           local_268 = (fixed_vector<GPUTimeStampNode_*,8,0> *)&local_268->field_0x8;
           this = (TimerTree *)local_278.source;
-          pfVar4 = local_260;
+          pfVar3 = local_260;
         } while (local_268 !=
-                 (fixed_vector<GPUTimeStampNode_*,8,0> *)(&local_260->field_0x0 + lVar6 * 8));
+                 (fixed_vector<GPUTimeStampNode_*,8,0> *)(&local_260->field_0x0 + lVar5 * 8));
       }
-      uVar7 = 0;
-      if (lVar6 != 0) {
+      uVar6 = 0;
+      if (lVar5 != 0) {
         do {
-          if (7 < uVar7) {
+          if (7 < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
           }
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < *(ulonglong *)&(this->m_sysover_nodes).field_0x40);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < *(ulonglong *)&(this->m_sysover_nodes).field_0x40);
       }
       *(undefined8 *)&(this->m_sysover_nodes).field_0x40 = 0;
       TimerTree::CalcTimes(this);
       this->m_isCalculated = true;
     }
-    pGVar2 = this->m_pRoot;
-    pGVar8 = (GfxCmdBufSourceState *)0x0;
-    pGVar9 = (GfxCmdBufState *)0x0;
+    pNode = this->m_pRoot;
+    pGVar7 = (GfxCmdBufSourceState *)0x0;
+    pGVar8 = (GfxCmdBufState *)0x0;
     local_278.source = (GfxCmdBufSourceState *)0x0;
     local_278.state = (GfxCmdBufState *)0x0;
-    bVar5 = LogNode(&local_278,pGVar2,0,&local_258);
-    if (!bVar5) {
-      for (plVar3 = (pGVar2->m_children).m_listHead.m_sentinel.mp_next;
-          plVar3 != &(pGVar2->m_children).m_listHead.m_sentinel; plVar3 = plVar3->mp_next) {
-        if (plVar3 == (list_node_base *)0x0) {
+    bVar4 = LogNode(&local_278,pNode,0,&local_258);
+    if (!bVar4) {
+      for (plVar2 = (pNode->m_children).m_listHead.m_sentinel.mp_next;
+          plVar2 != &(pNode->m_children).m_listHead.m_sentinel; plVar2 = plVar2->mp_next) {
+        if (plVar2 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        local_278.source = pGVar8;
-        local_278.state = pGVar9;
-        bVar5 = TimerTree::WalkSubTree<GPUTimerTree::WalkData_*>
-                          (LogNode,&local_278,(GPUTimeStampNode *)plVar3[1].mp_prev,&local_258,1);
-        if (bVar5) {
+        local_278.source = pGVar7;
+        local_278.state = pGVar8;
+        bVar4 = TimerTree::WalkSubTree<GPUTimerTree::WalkData_*>
+                          (LogNode,&local_278,(GPUTimeStampNode *)plVar2[1].mp_prev,&local_258,1);
+        if (bVar4) {
           return;
         }
       }
@@ -1052,38 +1053,38 @@ void __cdecl GPUTimerTree::LogTimerTree(void)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<GPUTimeStampNode_*>_>::insert_before
           (list_head_base<ntl::internal::list_node<GPUTimeStampNode_*>_> *this,
-          list_node<GPUTimeStampNode_*> *param_1,list_node<GPUTimeStampNode_*> *param_2)
+          list_node<GPUTimeStampNode_*> *p_posNode,list_node<GPUTimeStampNode_*> *p_newNode)
 
 {
-  if (param_2 == (list_node<GPUTimeStampNode_*> *)0x0) {
+  if (p_newNode == (list_node<GPUTimeStampNode_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<GPUTimeStampNode_*> *)0x0) {
+  if (p_posNode == (list_node<GPUTimeStampNode_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<GPUTimeStampNode_*> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<GPUTimeStampNode_*> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -1107,45 +1108,45 @@ ntl::internal::list_head_base<ntl::internal::list_node<GPUTimeStampNode_*>_>::in
 
 bool __cdecl
 GPUTimerTree::LogNode
-          (GfxCmdBufContext *param_1,GPUTimeStampNode *param_2,uint param_3,WalkData *param_4)
+          (GfxCmdBufContext *__formal,GPUTimeStampNode *pNode,uint depth,WalkData *pWalkData)
 
 {
   uint uVar1;
-  char *pcVar2;
-  longlong lVar3;
-  double dVar4;
+  char *src;
+  longlong lVar2;
+  double dVar3;
   
-  if (7 < param_3) {
+  if (7 < depth) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_tree.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"(depth < MAX_CHILD_DEPTH)",
                        "%s\n\tRequested depth (%d) exceeds max allowed depth (%d)");
   }
-  pcVar2 = R_GPU_TimerGetName(param_2->m_id);
-  uVar1 = param_3 * 3;
-  lVar3 = -1;
+  src = R_GPU_TimerGetName(pNode->m_id);
+  uVar1 = depth * 3;
+  lVar2 = -1;
   do {
-    lVar3 = lVar3 + 1;
-  } while (pcVar2[lVar3] != '\0');
-  if (0x1ff < (ulonglong)(uVar1 + 4) + lVar3) {
+    lVar2 = lVar2 + 1;
+  } while (src[lVar2] != '\0');
+  if (0x1ff < (ulonglong)(uVar1 + 4) + lVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_tree.cpp",199,
                        ASSERT_TYPE_ASSERT,"(4 + offset + name_len < 512)",
                        "%s\n\tname buffer for logging timer nodes is short by %zu characters.\nTimer name is %s, depth is %u.\n"
                       );
   }
-  memset(param_4->name + 4,0x20,(ulonglong)uVar1);
-  Core_strcpy(param_4->name + (ulonglong)uVar1 + 4,(ulonglong)(param_3 * -3 + 0x1fc),pcVar2);
-  lVar3 = param_2->m_endTimeUs - param_2->m_beginTimeUs;
-  dVar4 = (double)lVar3;
-  if (lVar3 < 0) {
-    dVar4 = dVar4 + 1.8446744073709552e+19;
+  memset(pWalkData->name + 4,0x20,(ulonglong)uVar1);
+  Core_strcpy(pWalkData->name + (ulonglong)uVar1 + 4,(ulonglong)(depth * -3 + 0x1fc),src);
+  lVar2 = pNode->m_endTimeUs - pNode->m_beginTimeUs;
+  dVar3 = (double)lVar2;
+  if (lVar2 < 0) {
+    dVar3 = dVar3 + 1.8446744073709552e+19;
   }
-  if (param_4->outputCsv == false) {
+  if (pWalkData->outputCsv == false) {
     Com_Printf(8,"%-30s, %11zu, %11zu, %5.6f\n");
   }
   else {
-    Com_CSVWriteMetric(param_4->name,dVar4 * 1e-06);
+    Com_CSVWriteMetric(pWalkData->name,dVar3 * 1e-06);
   }
   return false;
 }
@@ -1244,7 +1245,7 @@ void __thiscall TimerTree::RemoveSysOverhead(TimerTree *this)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 void __thiscall
-TimerTree::BeginTimer(TimerTree *this,GPUTimerId param_1,GfxDrawListType param_2,int param_3)
+TimerTree::BeginTimer(TimerTree *this,GPUTimerId id,GfxDrawListType drawListType,int frameCount)
 
 {
   undefined8 *puVar1;
@@ -1253,15 +1254,15 @@ TimerTree::BeginTimer(TimerTree *this,GPUTimerId param_1,GfxDrawListType param_2
   longlong lVar4;
   bool bVar5;
   GPUTimerQuery *pGVar6;
-  char *pcVar7;
-  int iVar8;
-  char *pcVar9;
+  char *filename;
+  int line;
+  char *expr;
   undefined8 in_stack_ffffffffffffffb8;
-  undefined4 uVar10;
+  undefined4 uVar7;
   
-  uVar10 = (undefined4)((ulonglong)in_stack_ffffffffffffffb8 >> 0x20);
-  if (param_3 != this->m_frameNumber) {
-    R_GPU_TimerGetName(param_1);
+  uVar7 = (undefined4)((ulonglong)in_stack_ffffffffffffffb8 >> 0x20);
+  if (frameCount != this->m_frameNumber) {
+    R_GPU_TimerGetName(id);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_tree.cpp",0x128,
                        ASSERT_TYPE_ASSERT,"(frameCount == m_frameNumber)",
@@ -1295,10 +1296,10 @@ TimerTree::BeginTimer(TimerTree *this,GPUTimerId param_1,GfxDrawListType param_2
   R_LockGfxImmediateContext();
   (**(code **)(*(longlong *)g_dx.immediateContext + 0x230))
             (g_dx.immediateContext,g_dx.gpuTimerLables + pGVar6->m_queryIndex * 2,0,0,
-             CONCAT44(uVar10,1));
+             CONCAT44(uVar7,1));
   R_UnlockGfxImmediateContext();
-  *(GPUTimerId *)((longlong)puVar3 + 0x1c) = param_1;
-  *(GfxDrawListType *)((longlong)puVar3 + 0x2c) = param_2;
+  *(GPUTimerId *)((longlong)puVar3 + 0x1c) = id;
+  *(GfxDrawListType *)((longlong)puVar3 + 0x2c) = drawListType;
   puVar3[4] = 0;
   if ((undefined8 *)puVar3[8] == puVar3 + 7) {
     if ((undefined8 *)puVar3[8] == (undefined8 *)puVar3[7]) {
@@ -1310,7 +1311,7 @@ TimerTree::BeginTimer(TimerTree *this,GPUTimerId param_1,GfxDrawListType param_2
                              ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
         }
         if (*(int *)(*(longlong *)((this->m_exclTimes).m_data + lVar4 * 2 + 0x7f) + 0x1c) == 100) {
-          R_GPU_TimerGetName(param_1);
+          R_GPU_TimerGetName(id);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_tree.cpp",
                              0x142,ASSERT_TYPE_ASSERT,
@@ -1345,17 +1346,17 @@ TimerTree::BeginTimer(TimerTree *this,GPUTimerId param_1,GfxDrawListType param_2
       *(longlong *)puVar2 = *(longlong *)puVar2 + 1;
       return;
     }
-    iVar8 = 0x5f;
-    pcVar9 = "( m_sentinel.mp_next == m_sentinel.mp_prev )";
-    pcVar7 = "c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h";
+    line = 0x5f;
+    expr = "( m_sentinel.mp_next == m_sentinel.mp_prev )";
+    filename = "c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h";
   }
   else {
-    iVar8 = 0x138;
-    pcVar9 = "(pNode->m_children.empty())";
-    pcVar7 = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_tree.cpp";
+    line = 0x138;
+    expr = "(pNode->m_children.empty())";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_tree.cpp";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar7,iVar8,ASSERT_TYPE_ASSERT,pcVar9,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -1370,7 +1371,7 @@ TimerTree::BeginTimer(TimerTree *this,GPUTimerId param_1,GfxDrawListType param_2
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __thiscall TimerTree::EndTimer(TimerTree *this,int param_1)
+void __thiscall TimerTree::EndTimer(TimerTree *this,int frameCount)
 
 {
   undefined1 *puVar1;
@@ -1400,7 +1401,7 @@ void __thiscall TimerTree::EndTimer(TimerTree *this,int param_1)
                        "%s\n\tEndTimer (frame: %d) node is null. EndTimer called too many times. Look for a mismatched BeginTimer/EndTimer pair."
                       );
   }
-  if (param_1 != this->m_frameNumber) {
+  if (frameCount != this->m_frameNumber) {
     R_GPU_TimerGetName(*(GPUTimerId *)((longlong)puVar3 + 0x1c));
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_tree.cpp",0x158,
@@ -1516,13 +1517,13 @@ void __thiscall TimerTree::UpdateTimeStamps(TimerTree *this)
 
 // 142111470  IdSortCallback  (gfx_d3d/r_gpu_timer_tree.cpp:365)
 
-AlgoCompareVal __cdecl IdSortCallback(int *param_1,int *param_2)
+AlgoCompareVal __cdecl IdSortCallback(int *rLeft,int *rRight)
 
 {
-  if (*param_1 < *param_2) {
+  if (*rLeft < *rRight) {
     return ALGO_LESS;
   }
-  return (AlgoCompareVal)(*param_2 < *param_1);
+  return (AlgoCompareVal)(*rRight < *rLeft);
 }
 
 
@@ -1533,139 +1534,138 @@ AlgoCompareVal __cdecl IdSortCallback(int *param_1,int *param_2)
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-void __thiscall TimerTree::SortIdArray(TimerTree *this,GPUTimerId *param_1,int param_2)
+void __thiscall TimerTree::SortIdArray(TimerTree *this,GPUTimerId *pId,int numId)
 
 {
-  int iVar1;
+  int high;
+  ulonglong uVar1;
   ulonglong uVar2;
-  ulonglong uVar3;
-  uint uVar4;
-  GPUTimerId *pGVar6;
-  int iVar7;
-  uint *puVar8;
+  uint uVar3;
+  GPUTimerId *pGVar5;
+  int high_00;
+  uint *puVar6;
+  ulonglong uVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
-  ulonglong uVar11;
-  int iVar12;
+  int iVar10;
   undefined1 auStackY_ed8 [32];
   int local_ea8;
   int local_e88 [304];
   int local_9c8 [304];
   GPUTimerId aGStack_508 [304];
   ulonglong local_48;
-  ulonglong uVar5;
+  ulonglong uVar4;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_ed8;
-  uVar9 = 0;
-  iVar12 = 0;
+  uVar7 = 0;
+  iVar10 = 0;
   local_ea8 = 0;
-  uVar3 = uVar9;
-  uVar10 = uVar9;
-  uVar11 = uVar9;
-  if (0 < param_2) {
+  uVar2 = uVar7;
+  uVar8 = uVar7;
+  uVar9 = uVar7;
+  if (0 < numId) {
     do {
-      if (0x12f < uVar3) {
+      if (0x12f < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      local_e88[uVar3] = 0x130;
+      local_e88[uVar2] = 0x130;
       if (*(longlong *)&(this->m_flatNodes).field_0x5580 != 0) {
-        puVar8 = s_nodeSortIndices;
-        uVar5 = uVar9;
+        puVar6 = s_nodeSortIndices;
+        uVar4 = uVar7;
         do {
-          uVar2 = (ulonglong)*puVar8;
-          if (*(ulonglong *)&(this->m_flatNodes).field_0x5580 <= uVar2) {
+          uVar1 = (ulonglong)*puVar6;
+          if (*(ulonglong *)&(this->m_flatNodes).field_0x5580 <= uVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0xf3,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
-          if (0x12f < uVar2) {
+          if (0x12f < uVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
           }
-          if (*(GPUTimerId *)(&(this->m_flatNodes).field_0x1c + uVar2 * 0x48) == param_1[uVar3]) {
-            if (0x12f < uVar3) {
+          if (*(GPUTimerId *)(&(this->m_flatNodes).field_0x1c + uVar1 * 0x48) == pId[uVar2]) {
+            if (0x12f < uVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                                  ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
             }
-            local_e88[uVar3] = (int)uVar5;
-            uVar10 = (ulonglong)((int)uVar10 + 1);
+            local_e88[uVar2] = (int)uVar4;
+            uVar8 = (ulonglong)((int)uVar8 + 1);
             break;
           }
-          uVar4 = (int)uVar5 + 1;
-          uVar5 = (ulonglong)uVar4;
-          puVar8 = puVar8 + 1;
-        } while ((ulonglong)(longlong)(int)uVar4 < *(ulonglong *)&(this->m_flatNodes).field_0x5580);
+          uVar3 = (int)uVar4 + 1;
+          uVar4 = (ulonglong)uVar3;
+          puVar6 = puVar6 + 1;
+        } while ((ulonglong)(longlong)(int)uVar3 < *(ulonglong *)&(this->m_flatNodes).field_0x5580);
       }
-      iVar12 = (int)uVar10;
-      if (0x12f < uVar3) {
+      iVar10 = (int)uVar8;
+      if (0x12f < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      if (local_e88[uVar3] == 0x130) {
-        if (0x12f < uVar11) {
+      if (local_e88[uVar2] == 0x130) {
+        if (0x12f < uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                              ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
         local_ea8 = local_ea8 + 1;
-        aGStack_508[uVar11] = param_1[uVar3];
-        uVar11 = uVar11 + 1;
+        aGStack_508[uVar9] = pId[uVar2];
+        uVar9 = uVar9 + 1;
       }
-      uVar3 = uVar3 + 1;
-    } while ((longlong)uVar3 < (longlong)param_2);
+      uVar2 = uVar2 + 1;
+    } while ((longlong)uVar2 < (longlong)numId);
   }
-  iVar7 = param_2 + -1;
-  if (0 < iVar7) {
-    iVar1 = iVar7 / 2;
+  high_00 = numId + -1;
+  if (0 < high_00) {
+    high = high_00 / 2;
     Algo_MergeSort<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
-              (local_e88,&local_9c8,0,iVar1,IdSortCallback);
+              (local_e88,&local_9c8,0,high,IdSortCallback);
     Algo_MergeSort<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
-              (local_e88,&local_9c8,iVar1 + 1,iVar7,IdSortCallback);
+              (local_e88,&local_9c8,high + 1,high_00,IdSortCallback);
     Algo_Merge<int,304,enum_AlgoCompareVal_(__cdecl*)(int_const_&,int_const_&)>
-              (local_e88,&local_9c8,0,iVar1,iVar7,IdSortCallback);
+              (local_e88,&local_9c8,0,high,high_00,IdSortCallback);
   }
-  if (0 < iVar12) {
-    pGVar6 = param_1;
+  if (0 < iVar10) {
+    pGVar5 = pId;
     do {
-      if (0x12f < uVar9) {
+      if (0x12f < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      uVar3 = (ulonglong)
-              s_nodeSortIndices
-              [*(int *)(((longlong)local_e88 - (longlong)param_1) + (longlong)pGVar6)];
-      if (*(ulonglong *)&(this->m_flatNodes).field_0x5580 <= uVar3) {
+      uVar2 = (ulonglong)
+              s_nodeSortIndices[*(int *)(((longlong)local_e88 - (longlong)pId) + (longlong)pGVar5)];
+      if (*(ulonglong *)&(this->m_flatNodes).field_0x5580 <= uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xf3,
                            ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      if (0x12f < uVar3) {
+      if (0x12f < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
-      uVar9 = uVar9 + 1;
-      *pGVar6 = *(GPUTimerId *)(&(this->m_flatNodes).field_0x1c + uVar3 * 0x48);
-      pGVar6 = pGVar6 + 1;
-    } while ((longlong)uVar9 < (longlong)iVar12);
+      uVar7 = uVar7 + 1;
+      *pGVar5 = *(GPUTimerId *)(&(this->m_flatNodes).field_0x1c + uVar2 * 0x48);
+      pGVar5 = pGVar5 + 1;
+    } while ((longlong)uVar7 < (longlong)iVar10);
   }
-  uVar3 = 0;
+  uVar2 = 0;
   if (0 < (longlong)local_ea8) {
     do {
-      if (0x12f < uVar3) {
+      if (0x12f < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      param_1[(longlong)iVar12 + uVar3] = aGStack_508[uVar3];
-      uVar3 = uVar3 + 1;
-    } while ((longlong)uVar3 < (longlong)local_ea8);
+      pId[(longlong)iVar10 + uVar2] = aGStack_508[uVar2];
+      uVar2 = uVar2 + 1;
+    } while ((longlong)uVar2 < (longlong)local_ea8);
   }
   return;
 }
@@ -1676,15 +1676,15 @@ void __thiscall TimerTree::SortIdArray(TimerTree *this,GPUTimerId *param_1,int p
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-AlgoCompareVal __cdecl NodeSortCallback(GPUTimeStampNode *param_1,GPUTimeStampNode *param_2)
+AlgoCompareVal __cdecl NodeSortCallback(GPUTimeStampNode *rLeft,GPUTimeStampNode *rRight)
 
 {
-  if (param_1->m_beginTimeUs < param_2->m_beginTimeUs) {
+  if (rLeft->m_beginTimeUs < rRight->m_beginTimeUs) {
     return ALGO_LESS;
   }
-  if ((param_1->m_beginTimeUs == param_2->m_beginTimeUs) &&
-     (param_2->m_endTimeUs <= param_1->m_endTimeUs)) {
-    if (param_1->m_endTimeUs != param_2->m_endTimeUs) {
+  if ((rLeft->m_beginTimeUs == rRight->m_beginTimeUs) && (rRight->m_endTimeUs <= rLeft->m_endTimeUs)
+     ) {
+    if (rLeft->m_endTimeUs != rRight->m_endTimeUs) {
       return ALGO_LESS;
     }
     return ALGO_EQUAL;
@@ -1702,92 +1702,92 @@ AlgoCompareVal __cdecl NodeSortCallback(GPUTimeStampNode *param_1,GPUTimeStampNo
 void __thiscall TimerTree::CreateGraph(TimerTree *this)
 
 {
-  list_head_base<ntl::internal::list_node<GPUTimeStampNode_*>_> *this_00;
+  list_head_base<ntl::internal::list_node<GPUTimeStampNode_*>_> *p_posNode;
   GPUTimeStampNode *pGVar1;
   GPUTimeStampNode *pGVar2;
-  list_node<GPUTimeStampNode_*> *plVar3;
-  uint uVar4;
+  list_node<GPUTimeStampNode_*> *p_newNode;
+  uint uVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
-  uint *puVar8;
-  int iVar9;
-  longlong lVar10;
+  longlong lVar6;
+  uint *puVar7;
+  int iVar8;
+  longlong lVar9;
   
-  uVar4 = 0;
-  uVar6 = 0;
+  uVar3 = 0;
+  uVar5 = 0;
   if (*(longlong *)&(this->m_flatNodes).field_0x5580 != 0) {
-    uVar5 = 0;
+    uVar4 = 0;
     do {
-      s_nodeSortIndices[uVar5] = uVar4;
-      uVar4 = uVar4 + 1;
-      uVar6 = *(ulonglong *)&(this->m_flatNodes).field_0x5580;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar5 < uVar6);
+      s_nodeSortIndices[uVar4] = uVar3;
+      uVar3 = uVar3 + 1;
+      uVar5 = *(ulonglong *)&(this->m_flatNodes).field_0x5580;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar4 < uVar5);
   }
-  if ((0x7fffffffffffffff < uVar6) || (0xffffffff < uVar6 + 0x80000000)) {
+  if ((0x7fffffffffffffff < uVar5) || (0xffffffff < uVar5 + 0x80000000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   Algo_MergeSortIndices<GPUTimeStampNode>
             ((GPUTimeStampNode *)&this->m_flatNodes,(int *)s_nodeSortIndices,
-             (int *)s_nodeScratchIndices,0,(int)uVar6 + -1,NodeSortCallback);
+             (int *)s_nodeScratchIndices,0,(int)uVar5 + -1,NodeSortCallback);
   if (this->m_pRoot != (GPUTimeStampNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_tree.cpp",0x1d8,
                        ASSERT_TYPE_ASSERT,"(m_pRoot == nullptr)",
                        "%s\n\tCreateGraph called before ResetForFrameStart");
   }
-  uVar6 = (ulonglong)s_nodeSortIndices[0];
-  if (*(ulonglong *)&(this->m_flatNodes).field_0x5580 <= uVar6) {
+  uVar5 = (ulonglong)s_nodeSortIndices[0];
+  if (*(ulonglong *)&(this->m_flatNodes).field_0x5580 <= uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xf3,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  if (0x12f < uVar6) {
+  if (0x12f < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                        ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
   }
-  iVar9 = 1;
-  pGVar1 = (GPUTimeStampNode *)(&(this->m_flatNodes).field_0x0 + uVar6 * 0x48);
+  iVar8 = 1;
+  pGVar1 = (GPUTimeStampNode *)(&(this->m_flatNodes).field_0x0 + uVar5 * 0x48);
   this->m_pRoot = pGVar1;
   pGVar1->m_pParent = (GPUTimeStampNode *)0x0;
   if (1 < *(ulonglong *)&(this->m_flatNodes).field_0x5580) {
-    puVar8 = s_nodeSortIndices;
-    lVar10 = 0;
+    puVar7 = s_nodeSortIndices;
+    lVar9 = 0;
     do {
-      puVar8 = puVar8 + 1;
-      uVar6 = (ulonglong)*puVar8;
-      if (*(ulonglong *)&(this->m_flatNodes).field_0x5580 <= uVar6) {
+      puVar7 = puVar7 + 1;
+      uVar5 = (ulonglong)*puVar7;
+      if (*(ulonglong *)&(this->m_flatNodes).field_0x5580 <= uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xf3,
                            ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      if (0x12f < uVar6) {
+      if (0x12f < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
-      pGVar1 = (GPUTimeStampNode *)(&(this->m_flatNodes).field_0x0 + uVar6 * 0x48);
-      for (lVar7 = lVar10; -1 < lVar7; lVar7 = lVar7 + -1) {
-        uVar6 = (ulonglong)s_nodeSortIndices[lVar7];
-        if (*(ulonglong *)&(this->m_flatNodes).field_0x5580 <= uVar6) {
+      pGVar1 = (GPUTimeStampNode *)(&(this->m_flatNodes).field_0x0 + uVar5 * 0x48);
+      for (lVar6 = lVar9; -1 < lVar6; lVar6 = lVar6 + -1) {
+        uVar5 = (ulonglong)s_nodeSortIndices[lVar6];
+        if (*(ulonglong *)&(this->m_flatNodes).field_0x5580 <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0xf3,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        if (0x12f < uVar6) {
+        if (0x12f < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                              ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
         }
-        uVar5 = pGVar1->m_endTimeUs;
-        pGVar2 = (GPUTimeStampNode *)(&(this->m_flatNodes).field_0x0 + uVar6 * 0x48);
-        uVar6 = pGVar2->m_endTimeUs;
-        if (uVar6 == uVar5) {
-          if (pGVar1->m_beginTimeUs < uVar6) {
+        uVar4 = pGVar1->m_endTimeUs;
+        pGVar2 = (GPUTimeStampNode *)(&(this->m_flatNodes).field_0x0 + uVar5 * 0x48);
+        uVar5 = pGVar2->m_endTimeUs;
+        if (uVar5 == uVar4) {
+          if (pGVar1->m_beginTimeUs < uVar5) {
 LAB_142110743:
             if (pGVar2->m_id == GPU_TIMER_WAIT_FLIP) {
               if ((pGVar1->m_calcErr == false) && (pGVar2->m_calcErr == false)) {
@@ -1809,30 +1809,30 @@ LAB_142110743:
                                  ,0x59,ASSERT_TYPE_ASSERT,"( mp_allocator )",
                                  "Shared allocator is not set");
             }
-            lVar7 = (pGVar2->m_children)._padding_;
-            if (*(longlong *)(lVar7 + 0x1c80) == 0) {
+            lVar6 = (pGVar2->m_children)._padding_;
+            if (*(longlong *)(lVar6 + 0x1c80) == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\arena_allocator.h"
                                  ,0x35,ASSERT_TYPE_ASSERT,"( mp_bottom_up )","%s");
             }
-            if (*(ulonglong *)(lVar7 + 0x1c88) < *(ulonglong *)(lVar7 + 0x1c80)) {
+            if (*(ulonglong *)(lVar6 + 0x1c88) < *(ulonglong *)(lVar6 + 0x1c80)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\arena_allocator.h"
                                  ,0x5c,ASSERT_TYPE_ASSERT,"( mp_top_down >= mp_bottom_up )","%s");
             }
-            if ((ulonglong)(*(longlong *)(lVar7 + 0x1c88) - *(longlong *)(lVar7 + 0x1c80)) < 0x18) {
+            if ((ulonglong)(*(longlong *)(lVar6 + 0x1c88) - *(longlong *)(lVar6 + 0x1c80)) < 0x18) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\arena_allocator.h"
                                  ,0x36,ASSERT_TYPE_ASSERT,"( available() >= size_bytes )","%s");
             }
-            plVar3 = *(list_node<GPUTimeStampNode_*> **)(lVar7 + 0x1c80);
-            this_00 = &(pGVar2->m_children).m_listHead;
-            *(list_node<GPUTimeStampNode_*> **)(lVar7 + 0x1c80) = plVar3 + 1;
-            plVar3->_padding_ = 0;
-            plVar3->_padding_ = 0;
-            plVar3->m_data = pGVar1;
+            p_newNode = *(list_node<GPUTimeStampNode_*> **)(lVar6 + 0x1c80);
+            p_posNode = &(pGVar2->m_children).m_listHead;
+            *(list_node<GPUTimeStampNode_*> **)(lVar6 + 0x1c80) = p_newNode + 1;
+            p_newNode->_padding_ = 0;
+            p_newNode->_padding_ = 0;
+            p_newNode->m_data = pGVar1;
             ntl::internal::list_head_base<ntl::internal::list_node<GPUTimeStampNode_*>_>::
-            insert_before(this_00,(list_node<GPUTimeStampNode_*> *)this_00,plVar3);
+            insert_before(p_posNode,(list_node<GPUTimeStampNode_*> *)p_posNode,p_newNode);
             if (pGVar1->m_pParent != (GPUTimeStampNode *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer_tree.cpp"
@@ -1843,11 +1843,11 @@ LAB_142110743:
             break;
           }
         }
-        else if ((uVar5 < uVar6) && (pGVar2->m_beginTimeUs != uVar5)) goto LAB_142110743;
+        else if ((uVar4 < uVar5) && (pGVar2->m_beginTimeUs != uVar4)) goto LAB_142110743;
       }
-      iVar9 = iVar9 + 1;
-      lVar10 = lVar10 + 1;
-    } while ((ulonglong)(longlong)iVar9 < *(ulonglong *)&(this->m_flatNodes).field_0x5580);
+      iVar8 = iVar8 + 1;
+      lVar9 = lVar9 + 1;
+    } while ((ulonglong)(longlong)iVar8 < *(ulonglong *)&(this->m_flatNodes).field_0x5580);
   }
   return;
 }
@@ -2011,7 +2011,7 @@ void __thiscall TimerTree::CalcTimerTree(TimerTree *this)
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-void __thiscall TimerTree::ResetForFrameStart(TimerTree *this,int param_1,bool param_2)
+void __thiscall TimerTree::ResetForFrameStart(TimerTree *this,int frameCount,bool flush)
 
 {
   undefined1 *puVar1;
@@ -2022,10 +2022,10 @@ void __thiscall TimerTree::ResetForFrameStart(TimerTree *this,int param_1,bool p
   
   if (*(longlong *)&(this->m_nodeStack).field_0x40 == 0) {
     uVar4 = 0;
-    this->m_flushGpu = param_2;
+    this->m_flushGpu = flush;
     this->m_pRoot = (GPUTimeStampNode *)0x0;
     this->m_isCalculated = false;
-    this->m_frameNumber = param_1;
+    this->m_frameNumber = frameCount;
     memset(this,0,0x408);
     this_00 = (GPUTimeStampNode *)&this->m_flatNodes;
     puVar1 = &(this->m_flatNodes).field_0x5580;
@@ -2103,15 +2103,15 @@ bool __thiscall TimerTree::IsEmpty(TimerTree *this)
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-uint __thiscall TimerTree::GetTotalTimeForTimerId(TimerTree *this,GPUTimerId param_1)
+uint __thiscall TimerTree::GetTotalTimeForTimerId(TimerTree *this,GPUTimerId id)
 
 {
-  if (0x80 < (ulonglong)param_1) {
+  if (0x80 < (ulonglong)id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x50,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  return (this->m_totalTimes).m_data[param_1];
+  return (this->m_totalTimes).m_data[id];
 }
 
 
@@ -2120,15 +2120,15 @@ uint __thiscall TimerTree::GetTotalTimeForTimerId(TimerTree *this,GPUTimerId par
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-uint __thiscall TimerTree::GetExclusiveTimeForTimerId(TimerTree *this,GPUTimerId param_1)
+uint __thiscall TimerTree::GetExclusiveTimeForTimerId(TimerTree *this,GPUTimerId id)
 
 {
-  if (0x80 < (ulonglong)param_1) {
+  if (0x80 < (ulonglong)id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x50,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  return (this->m_exclTimes).m_data[param_1];
+  return (this->m_exclTimes).m_data[id];
 }
 
 
@@ -2231,7 +2231,7 @@ void __cdecl GPUFrameTimer::Shutdown(void)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl GPUFrameTimer::BeginFrame(bool param_1)
+void __cdecl GPUFrameTimer::BeginFrame(bool flush)
 
 {
   GPUTimerQuery *pGVar1;
@@ -2246,7 +2246,7 @@ void __cdecl GPUFrameTimer::BeginFrame(bool param_1)
   }
   GPUTimerQuery::ResetQueries();
   ms_pWriteFrameTimer = ms_frameTimers + ms_writeFrameTimerIndex;
-  ms_flushGpu = param_1;
+  ms_flushGpu = flush;
   ms_frameTimers[ms_writeFrameTimerIndex].m_isRunning = true;
   pGVar1 = GPUTimerQuery::AllocateQuery();
   ms_pWriteFrameTimer->m_pQuery = pGVar1;

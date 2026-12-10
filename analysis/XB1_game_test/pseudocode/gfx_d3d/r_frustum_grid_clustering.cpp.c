@@ -3,7 +3,7 @@
 // 1420C5400  R_FrustumGridClustering_AccumulateProjectedBounds  (gfx_d3d/r_frustum_grid_clustering.cpp:42)
 
 bool __cdecl
-R_FrustumGridClustering_AccumulateProjectedBounds(vec4_t *param_1,vec3_t *param_2,vec3_t *param_3)
+R_FrustumGridClustering_AccumulateProjectedBounds(vec4_t *projPosition,vec3_t *mins,vec3_t *maxs)
 
 {
   float fVar1;
@@ -12,22 +12,22 @@ R_FrustumGridClustering_AccumulateProjectedBounds(vec4_t *param_1,vec3_t *param_
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  fVar1 = param_1->v[3];
-  fVar2 = param_1->v[1];
-  auVar4 = ZEXT416((uint)((1.0 / fVar1) * param_1->v[0]));
-  auVar3 = vminss_avx(auVar4,ZEXT416((uint)param_2->v[0]));
-  param_2->v[0] = auVar3._0_4_;
+  fVar1 = projPosition->v[3];
+  fVar2 = projPosition->v[1];
+  auVar4 = ZEXT416((uint)((1.0 / fVar1) * projPosition->v[0]));
+  auVar3 = vminss_avx(auVar4,ZEXT416((uint)mins->v[0]));
+  mins->v[0] = auVar3._0_4_;
   auVar5 = ZEXT416((uint)((1.0 / fVar1) * fVar2));
-  auVar3 = vminss_avx(ZEXT416((uint)param_2->v[1]),auVar5);
-  param_2->v[1] = auVar3._0_4_;
-  auVar3 = vminss_avx(ZEXT416((uint)param_2->v[2]),ZEXT416((uint)fVar1));
-  param_2->v[2] = auVar3._0_4_;
-  auVar3 = vmaxss_avx(auVar4,ZEXT416((uint)param_3->v[0]));
-  param_3->v[0] = auVar3._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_3->v[1]),auVar5);
-  auVar4 = vmaxss_avx(ZEXT416((uint)fVar1),ZEXT416((uint)param_3->v[2]));
-  param_3->v[1] = auVar3._0_4_;
-  param_3->v[2] = auVar4._0_4_;
+  auVar3 = vminss_avx(ZEXT416((uint)mins->v[1]),auVar5);
+  mins->v[1] = auVar3._0_4_;
+  auVar3 = vminss_avx(ZEXT416((uint)mins->v[2]),ZEXT416((uint)fVar1));
+  mins->v[2] = auVar3._0_4_;
+  auVar3 = vmaxss_avx(auVar4,ZEXT416((uint)maxs->v[0]));
+  maxs->v[0] = auVar3._0_4_;
+  auVar3 = vmaxss_avx(ZEXT416((uint)maxs->v[1]),auVar5);
+  auVar4 = vmaxss_avx(ZEXT416((uint)fVar1),ZEXT416((uint)maxs->v[2]));
+  maxs->v[1] = auVar3._0_4_;
+  maxs->v[2] = auVar4._0_4_;
   return fVar1 < 0.0;
 }
 
@@ -39,33 +39,33 @@ R_FrustumGridClustering_AccumulateProjectedBounds(vec4_t *param_1,vec3_t *param_
 
 bool __cdecl
 R_FrustumGridClustering_GetProjectedBoundsNDC
-          (GfxViewParms *param_1,GfxOrientedBoundingBox *param_2,vec3_t *param_3,vec3_t *param_4)
+          (GfxViewParms *viewParms,GfxOrientedBoundingBox *obb,vec3_t *mins,vec3_t *maxs)
 
 {
-  GfxMatrix *pGVar1;
+  GfxMatrix *mat;
+  undefined1 auVar1 [16];
   undefined1 auVar2 [16];
-  undefined1 auVar3 [16];
-  bool bVar4;
+  bool bVar3;
+  byte bVar4;
   byte bVar5;
   byte bVar6;
-  byte bVar7;
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
-  float fVar12;
+  float fVar11;
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
+  float fVar14;
   float fVar15;
-  float fVar16;
-  undefined1 auVar17 [64];
-  float fVar18;
-  undefined1 auVar19 [64];
-  float fVar20;
+  undefined1 auVar16 [64];
+  float fVar17;
+  undefined1 auVar18 [64];
+  float fVar19;
+  undefined1 auVar20 [64];
   undefined1 auVar21 [64];
   undefined1 auVar22 [64];
   undefined1 auVar23 [64];
-  undefined1 auVar24 [64];
   undefined1 auStack_168 [32];
   undefined1 local_148 [8];
   undefined4 uStack_140;
@@ -80,211 +80,211 @@ R_FrustumGridClustering_GetProjectedBoundsNDC
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStack_168;
-  auVar23 = ZEXT464(0x3f800000);
-  auVar24 = ZEXT464(0x7f7fffff);
-  auVar21 = ZEXT464(0xbf800000);
-  auVar22 = ZEXT464(0xff7fffff);
-  auVar3 = vunpcklps_avx(auVar23._0_16_,auVar23._0_16_);
-  *(longlong *)param_3 = auVar3._0_8_;
-  pGVar1 = &param_1->viewProjectionMatrix;
-  param_3->v[2] = 3.4028235e+38;
-  auVar3 = vunpcklps_avx(auVar21._0_16_,auVar21._0_16_);
-  *(longlong *)param_4 = auVar3._0_8_;
+  auVar22 = ZEXT464(0x3f800000);
+  auVar23 = ZEXT464(0x7f7fffff);
+  auVar20 = ZEXT464(0xbf800000);
+  auVar21 = ZEXT464(0xff7fffff);
+  auVar2 = vunpcklps_avx(auVar22._0_16_,auVar22._0_16_);
+  *(longlong *)mins = auVar2._0_8_;
+  mat = &viewParms->viewProjectionMatrix;
+  mins->v[2] = 3.4028235e+38;
+  auVar2 = vunpcklps_avx(auVar20._0_16_,auVar20._0_16_);
+  *(longlong *)maxs = auVar2._0_8_;
   uStack_140 = 0xff7fffff;
-  param_4->v[2] = -3.4028235e+38;
-  fVar15 = -(param_2->halfSize).v[0];
-  fVar16 = -(param_2->halfSize).v[2];
-  fVar12 = -(param_2->halfSize).v[1];
+  maxs->v[2] = -3.4028235e+38;
+  fVar14 = -(obb->halfSize).v[0];
+  fVar15 = -(obb->halfSize).v[2];
+  fVar11 = -(obb->halfSize).v[1];
   local_130.v[0] =
-       fVar15 * (param_2->xAxis).v[0] + ((param_2->center).v[0] - (param_1->camera).origin.v[0]) +
-       fVar12 * (param_2->yAxis).v[0] + fVar16 * (param_2->zAxis).v[0];
+       fVar14 * (obb->xAxis).v[0] + ((obb->center).v[0] - (viewParms->camera).origin.v[0]) +
+       fVar11 * (obb->yAxis).v[0] + fVar15 * (obb->zAxis).v[0];
   local_130.v[1] =
-       ((param_2->center).v[1] - (param_1->camera).origin.v[1]) + fVar15 * (param_2->xAxis).v[1] +
-       fVar12 * (param_2->yAxis).v[1] + fVar16 * (param_2->zAxis).v[1];
+       ((obb->center).v[1] - (viewParms->camera).origin.v[1]) + fVar14 * (obb->xAxis).v[1] +
+       fVar11 * (obb->yAxis).v[1] + fVar15 * (obb->zAxis).v[1];
   local_130.v[2] =
-       ((param_2->center).v[2] - (param_1->camera).origin.v[2]) + fVar15 * (param_2->xAxis).v[2] +
-       fVar12 * (param_2->yAxis).v[2] + fVar16 * (param_2->zAxis).v[2];
-  MatrixTransformPos44(&local_130,&pGVar1->m,(vec4_t *)local_148);
-  fVar12 = (param_2->halfSize).v[0] * 2.0;
-  local_120.v[0] = fVar12 * (param_2->xAxis).v[0];
-  local_120.v[1] = fVar12 * (param_2->xAxis).v[1];
-  local_120.v[2] = fVar12 * (param_2->xAxis).v[2];
-  fVar12 = (param_2->halfSize).v[1] * 2.0;
-  local_114.v[0] = fVar12 * (param_2->yAxis).v[0];
-  local_114.v[2] = fVar12 * (param_2->yAxis).v[2];
-  local_114.v[1] = fVar12 * (param_2->yAxis).v[1];
-  fVar12 = (param_2->halfSize).v[2] * 2.0;
-  local_108.v[0] = fVar12 * (param_2->zAxis).v[0];
-  local_108.v[2] = fVar12 * (param_2->zAxis).v[2];
-  local_108.v[1] = fVar12 * (param_2->zAxis).v[1];
-  MatrixTransformDir44(&local_120,&pGVar1->m,&local_f8);
-  MatrixTransformDir44(&local_114,&pGVar1->m,&local_e8);
-  MatrixTransformDir44(&local_108,&pGVar1->m,&local_d8);
-  auVar13._0_4_ = local_f8.v[0] + (float)local_148._0_4_;
-  auVar13._4_4_ = local_f8.v[1] + (float)local_148._4_4_;
-  auVar13._8_4_ = local_f8.v[2] + (float)uStack_140;
-  auVar13._12_4_ = local_f8.v[3] + fStack_13c;
-  auVar2 = vshufps_avx(auVar13,auVar13,0xff);
-  fVar16 = auVar23._0_4_;
-  auVar8 = ZEXT416((uint)((fVar16 / fStack_13c) * (float)local_148._0_4_));
-  auVar3 = vminss_avx(auVar8,ZEXT416((uint)param_3->v[0]));
-  auVar9 = ZEXT416((uint)((fVar16 / fStack_13c) * (float)local_148._4_4_));
-  auVar10 = vminss_avx(auVar9,ZEXT416((uint)param_3->v[1]));
-  param_3->v[0] = auVar3._0_4_;
-  param_3->v[1] = auVar10._0_4_;
-  auVar3 = vminss_avx(ZEXT416((uint)param_3->v[2]),ZEXT416((uint)fStack_13c));
-  param_3->v[2] = auVar3._0_4_;
-  auVar3 = vmaxss_avx(auVar8,ZEXT416((uint)param_4->v[0]));
-  auVar10 = vmaxss_avx(auVar9,ZEXT416((uint)param_4->v[1]));
-  param_4->v[0] = auVar3._0_4_;
-  param_4->v[1] = auVar10._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_4->v[2]),ZEXT416((uint)fStack_13c));
-  param_4->v[2] = auVar3._0_4_;
-  fVar12 = fVar16 / auVar2._0_4_;
-  auVar10 = vshufps_avx(auVar13,auVar13,0x55);
-  fVar20 = 0.0;
-  bVar4 = fStack_13c < 0.0;
-  auVar9 = ZEXT416((uint)(fVar12 * auVar13._0_4_));
-  auVar3 = vminss_avx(auVar9,ZEXT416((uint)param_3->v[0]));
-  auVar8 = ZEXT416((uint)(fVar12 * auVar10._0_4_));
-  auVar10 = vminss_avx(auVar8,ZEXT416((uint)param_3->v[1]));
-  auVar14._0_4_ = auVar13._0_4_ + local_e8.v[0];
-  auVar14._4_4_ = auVar13._4_4_ + local_e8.v[1];
-  auVar14._8_4_ = auVar13._8_4_ + local_e8.v[2];
-  auVar14._12_4_ = auVar13._12_4_ + local_e8.v[3];
-  param_3->v[0] = auVar3._0_4_;
-  param_3->v[1] = auVar10._0_4_;
-  auVar3 = vminss_avx(ZEXT416((uint)param_3->v[2]),auVar2);
-  param_3->v[2] = auVar3._0_4_;
-  auVar3 = vmaxss_avx(auVar9,ZEXT416((uint)param_4->v[0]));
-  auVar10 = vmaxss_avx(auVar8,ZEXT416((uint)param_4->v[1]));
-  param_4->v[0] = auVar3._0_4_;
-  param_4->v[1] = auVar10._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_4->v[2]),auVar2);
-  param_4->v[2] = auVar3._0_4_;
-  bVar7 = 1;
-  auVar8 = vshufps_avx(auVar14,auVar14,0xff);
-  fVar12 = fVar16 / auVar8._0_4_;
-  auVar10 = vshufps_avx(auVar14,auVar14,0x55);
-  auVar13 = ZEXT416((uint)(fVar12 * auVar14._0_4_));
-  auVar3 = vminss_avx(auVar13,ZEXT416((uint)param_3->v[0]));
-  auVar9 = ZEXT416((uint)(fVar12 * auVar10._0_4_));
-  auVar10 = vminss_avx(auVar9,ZEXT416((uint)param_3->v[1]));
-  param_3->v[0] = auVar3._0_4_;
-  param_3->v[1] = auVar10._0_4_;
-  auVar3 = vminss_avx(ZEXT416((uint)param_3->v[2]),auVar8);
-  param_3->v[2] = auVar3._0_4_;
-  auVar3 = vmaxss_avx(auVar13,ZEXT416((uint)param_4->v[0]));
-  auVar10 = vmaxss_avx(auVar9,ZEXT416((uint)param_4->v[1]));
-  auVar11 = vsubps_avx(auVar14,(undefined1  [16])local_f8);
-  param_4->v[0] = auVar3._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_4->v[2]),auVar8);
-  param_4->v[2] = auVar3._0_4_;
-  param_4->v[1] = auVar10._0_4_;
-  auVar9 = vshufps_avx(auVar11,auVar11,0xff);
-  auVar13 = vshufps_avx(auVar11,auVar11,0x55);
-  fVar18 = auVar9._0_4_;
-  auVar10 = ZEXT416((uint)((fVar16 / fVar18) * auVar13._0_4_));
-  auVar3 = vminss_avx(auVar10,ZEXT416((uint)param_3->v[1]));
-  param_3->v[1] = auVar3._0_4_;
-  auVar14 = ZEXT416((uint)((fVar16 / fVar18) * auVar11._0_4_));
-  auVar3 = vminss_avx(auVar14,ZEXT416((uint)param_3->v[0]));
-  param_3->v[0] = auVar3._0_4_;
-  auVar3 = vminss_avx(ZEXT416((uint)param_3->v[2]),auVar9);
-  param_3->v[2] = auVar3._0_4_;
-  auVar3 = vmaxss_avx(auVar14,ZEXT416((uint)param_4->v[0]));
-  auVar10 = vmaxss_avx(auVar10,ZEXT416((uint)param_4->v[1]));
-  param_4->v[0] = auVar3._0_4_;
-  param_4->v[1] = auVar10._0_4_;
-  uStack_140 = auVar11._8_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_4->v[2]),auVar9);
-  local_148._4_4_ = auVar13._0_4_ + local_d8.v[1];
-  fVar12 = fVar18 + local_d8.v[3];
-  param_4->v[2] = auVar3._0_4_;
-  local_148._0_4_ = auVar11._0_4_ + local_d8.v[0];
-  fVar15 = (float)uStack_140 + local_d8.v[2];
-  _uStack_140 = auVar11._8_8_;
-  auVar9 = ZEXT416((uint)((fVar16 / fVar12) * (float)local_148._4_4_));
-  auVar3 = vminss_avx(auVar9,ZEXT416((uint)param_3->v[1]));
-  param_3->v[1] = auVar3._0_4_;
-  auVar10 = ZEXT416((uint)((fVar16 / fVar12) * (float)local_148._0_4_));
-  auVar3 = vminss_avx(auVar10,ZEXT416((uint)param_3->v[0]));
-  param_3->v[0] = auVar3._0_4_;
-  auVar3 = vminss_avx(ZEXT416((uint)param_3->v[2]),ZEXT416((uint)fVar12));
-  param_3->v[2] = auVar3._0_4_;
-  auVar3 = vmaxss_avx(auVar9,ZEXT416((uint)param_4->v[1]));
-  auVar10 = vmaxss_avx(auVar10,ZEXT416((uint)param_4->v[0]));
-  param_4->v[1] = auVar3._0_4_;
-  param_4->v[0] = auVar10._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_4->v[2]),ZEXT416((uint)fVar12));
-  param_4->v[2] = auVar3._0_4_;
-  fStack_13c = fVar12;
-  auVar3 = vinsertps_avx((undefined1  [16])_local_148,ZEXT416((uint)fVar15),0x20);
-  auVar11._0_4_ = auVar3._0_4_ + local_f8.v[0];
-  auVar11._4_4_ = auVar3._4_4_ + local_f8.v[1];
-  auVar11._8_4_ = auVar3._8_4_ + local_f8.v[2];
-  auVar11._12_4_ = auVar3._12_4_ + local_f8.v[3];
-  auVar9 = vshufps_avx(auVar11,auVar11,0xff);
-  auVar19 = ZEXT1664(auVar9);
-  fVar15 = fVar16 / auVar9._0_4_;
-  auVar10 = vshufps_avx(auVar11,auVar11,0x55);
-  auVar3._4_4_ = local_e8.v[1];
-  auVar3._0_4_ = local_e8.v[0];
-  auVar3._8_4_ = local_e8.v[2];
-  auVar3._12_4_ = local_e8.v[3];
-  auVar13 = vsubps_avx(auVar11,auVar3);
-  auVar14 = ZEXT416((uint)(fVar15 * auVar11._0_4_));
-  auVar3 = vminss_avx(auVar14,ZEXT416((uint)param_3->v[0]));
-  auVar11 = ZEXT416((uint)(fVar15 * auVar10._0_4_));
-  auVar10 = vminss_avx(auVar11,ZEXT416((uint)param_3->v[1]));
-  param_3->v[0] = auVar3._0_4_;
-  param_3->v[1] = auVar10._0_4_;
-  auVar3 = vminss_avx(ZEXT416((uint)param_3->v[2]),auVar9);
-  param_3->v[2] = auVar3._0_4_;
-  auVar3 = vmaxss_avx(auVar14,ZEXT416((uint)param_4->v[0]));
-  auVar10 = vmaxss_avx(auVar11,ZEXT416((uint)param_4->v[1]));
-  param_4->v[0] = auVar3._0_4_;
-  param_4->v[1] = auVar10._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_4->v[2]),auVar9);
-  param_4->v[2] = auVar3._0_4_;
-  auVar10 = vshufps_avx(auVar13,auVar13,0x55);
-  auVar9 = vshufps_avx(auVar13,auVar13,0xff);
-  auVar17 = ZEXT1664(auVar9);
-  fVar16 = fVar16 / auVar9._0_4_;
-  auVar14 = ZEXT416((uint)(fVar16 * auVar13._0_4_));
-  auVar3 = vminss_avx(auVar14,ZEXT416((uint)param_3->v[0]));
-  auVar11 = ZEXT416((uint)(fVar16 * auVar10._0_4_));
-  auVar10 = vminss_avx(auVar11,ZEXT416((uint)param_3->v[1]));
-  param_3->v[0] = auVar3._0_4_;
-  param_3->v[1] = auVar10._0_4_;
-  bVar6 = fVar12 < 0.0 || (fVar18 < 0.0 || (auVar8._0_4_ < 0.0 || (auVar2._0_4_ < 0.0 || bVar4)));
-  auVar3 = vminss_avx(ZEXT416((uint)param_3->v[2]),auVar9);
-  param_3->v[2] = auVar3._0_4_;
-  auVar3 = vmaxss_avx(auVar14,ZEXT416((uint)param_4->v[0]));
-  auVar10 = vmaxss_avx(auVar11,ZEXT416((uint)param_4->v[1]));
-  param_4->v[0] = auVar3._0_4_;
-  param_4->v[1] = auVar10._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_4->v[2]),auVar9);
-  _local_148 = (float  [4])vsubps_avx(auVar13,local_f8.v);
-  param_4->v[2] = auVar3._0_4_;
-  bVar4 = R_FrustumGridClustering_AccumulateProjectedBounds((vec4_t *)local_148,param_3,param_4);
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_3->v[0]),auVar21._0_16_);
-  param_3->v[0] = auVar3._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_3->v[1]),auVar21._0_16_);
-  param_3->v[1] = auVar3._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_3->v[2]),auVar22._0_16_);
-  param_3->v[2] = auVar3._0_4_;
-  auVar3 = vminss_avx(ZEXT416((uint)param_4->v[0]),auVar23._0_16_);
-  auVar10 = vminss_avx(ZEXT416((uint)param_4->v[1]),auVar23._0_16_);
-  param_4->v[0] = auVar3._0_4_;
-  auVar3 = vminss_avx(ZEXT416((uint)param_4->v[2]),auVar24._0_16_);
-  bVar5 = bVar4 || auVar17._0_4_ < fVar20;
-  if (auVar19._0_4_ < fVar20) {
-    bVar5 = bVar7;
+       ((obb->center).v[2] - (viewParms->camera).origin.v[2]) + fVar14 * (obb->xAxis).v[2] +
+       fVar11 * (obb->yAxis).v[2] + fVar15 * (obb->zAxis).v[2];
+  MatrixTransformPos44(&local_130,&mat->m,(vec4_t *)local_148);
+  fVar11 = (obb->halfSize).v[0] * 2.0;
+  local_120.v[0] = fVar11 * (obb->xAxis).v[0];
+  local_120.v[1] = fVar11 * (obb->xAxis).v[1];
+  local_120.v[2] = fVar11 * (obb->xAxis).v[2];
+  fVar11 = (obb->halfSize).v[1] * 2.0;
+  local_114.v[0] = fVar11 * (obb->yAxis).v[0];
+  local_114.v[2] = fVar11 * (obb->yAxis).v[2];
+  local_114.v[1] = fVar11 * (obb->yAxis).v[1];
+  fVar11 = (obb->halfSize).v[2] * 2.0;
+  local_108.v[0] = fVar11 * (obb->zAxis).v[0];
+  local_108.v[2] = fVar11 * (obb->zAxis).v[2];
+  local_108.v[1] = fVar11 * (obb->zAxis).v[1];
+  MatrixTransformDir44(&local_120,&mat->m,&local_f8);
+  MatrixTransformDir44(&local_114,&mat->m,&local_e8);
+  MatrixTransformDir44(&local_108,&mat->m,&local_d8);
+  auVar12._0_4_ = local_f8.v[0] + (float)local_148._0_4_;
+  auVar12._4_4_ = local_f8.v[1] + (float)local_148._4_4_;
+  auVar12._8_4_ = local_f8.v[2] + (float)uStack_140;
+  auVar12._12_4_ = local_f8.v[3] + fStack_13c;
+  auVar1 = vshufps_avx(auVar12,auVar12,0xff);
+  fVar15 = auVar22._0_4_;
+  auVar7 = ZEXT416((uint)((fVar15 / fStack_13c) * (float)local_148._0_4_));
+  auVar2 = vminss_avx(auVar7,ZEXT416((uint)mins->v[0]));
+  auVar8 = ZEXT416((uint)((fVar15 / fStack_13c) * (float)local_148._4_4_));
+  auVar9 = vminss_avx(auVar8,ZEXT416((uint)mins->v[1]));
+  mins->v[0] = auVar2._0_4_;
+  mins->v[1] = auVar9._0_4_;
+  auVar2 = vminss_avx(ZEXT416((uint)mins->v[2]),ZEXT416((uint)fStack_13c));
+  mins->v[2] = auVar2._0_4_;
+  auVar2 = vmaxss_avx(auVar7,ZEXT416((uint)maxs->v[0]));
+  auVar9 = vmaxss_avx(auVar8,ZEXT416((uint)maxs->v[1]));
+  maxs->v[0] = auVar2._0_4_;
+  maxs->v[1] = auVar9._0_4_;
+  auVar2 = vmaxss_avx(ZEXT416((uint)maxs->v[2]),ZEXT416((uint)fStack_13c));
+  maxs->v[2] = auVar2._0_4_;
+  fVar11 = fVar15 / auVar1._0_4_;
+  auVar9 = vshufps_avx(auVar12,auVar12,0x55);
+  fVar19 = 0.0;
+  bVar3 = fStack_13c < 0.0;
+  auVar8 = ZEXT416((uint)(fVar11 * auVar12._0_4_));
+  auVar2 = vminss_avx(auVar8,ZEXT416((uint)mins->v[0]));
+  auVar7 = ZEXT416((uint)(fVar11 * auVar9._0_4_));
+  auVar9 = vminss_avx(auVar7,ZEXT416((uint)mins->v[1]));
+  auVar13._0_4_ = auVar12._0_4_ + local_e8.v[0];
+  auVar13._4_4_ = auVar12._4_4_ + local_e8.v[1];
+  auVar13._8_4_ = auVar12._8_4_ + local_e8.v[2];
+  auVar13._12_4_ = auVar12._12_4_ + local_e8.v[3];
+  mins->v[0] = auVar2._0_4_;
+  mins->v[1] = auVar9._0_4_;
+  auVar2 = vminss_avx(ZEXT416((uint)mins->v[2]),auVar1);
+  mins->v[2] = auVar2._0_4_;
+  auVar2 = vmaxss_avx(auVar8,ZEXT416((uint)maxs->v[0]));
+  auVar9 = vmaxss_avx(auVar7,ZEXT416((uint)maxs->v[1]));
+  maxs->v[0] = auVar2._0_4_;
+  maxs->v[1] = auVar9._0_4_;
+  auVar2 = vmaxss_avx(ZEXT416((uint)maxs->v[2]),auVar1);
+  maxs->v[2] = auVar2._0_4_;
+  bVar6 = 1;
+  auVar7 = vshufps_avx(auVar13,auVar13,0xff);
+  fVar11 = fVar15 / auVar7._0_4_;
+  auVar9 = vshufps_avx(auVar13,auVar13,0x55);
+  auVar12 = ZEXT416((uint)(fVar11 * auVar13._0_4_));
+  auVar2 = vminss_avx(auVar12,ZEXT416((uint)mins->v[0]));
+  auVar8 = ZEXT416((uint)(fVar11 * auVar9._0_4_));
+  auVar9 = vminss_avx(auVar8,ZEXT416((uint)mins->v[1]));
+  mins->v[0] = auVar2._0_4_;
+  mins->v[1] = auVar9._0_4_;
+  auVar2 = vminss_avx(ZEXT416((uint)mins->v[2]),auVar7);
+  mins->v[2] = auVar2._0_4_;
+  auVar2 = vmaxss_avx(auVar12,ZEXT416((uint)maxs->v[0]));
+  auVar9 = vmaxss_avx(auVar8,ZEXT416((uint)maxs->v[1]));
+  auVar10 = vsubps_avx(auVar13,(undefined1  [16])local_f8);
+  maxs->v[0] = auVar2._0_4_;
+  auVar2 = vmaxss_avx(ZEXT416((uint)maxs->v[2]),auVar7);
+  maxs->v[2] = auVar2._0_4_;
+  maxs->v[1] = auVar9._0_4_;
+  auVar8 = vshufps_avx(auVar10,auVar10,0xff);
+  auVar12 = vshufps_avx(auVar10,auVar10,0x55);
+  fVar17 = auVar8._0_4_;
+  auVar9 = ZEXT416((uint)((fVar15 / fVar17) * auVar12._0_4_));
+  auVar2 = vminss_avx(auVar9,ZEXT416((uint)mins->v[1]));
+  mins->v[1] = auVar2._0_4_;
+  auVar13 = ZEXT416((uint)((fVar15 / fVar17) * auVar10._0_4_));
+  auVar2 = vminss_avx(auVar13,ZEXT416((uint)mins->v[0]));
+  mins->v[0] = auVar2._0_4_;
+  auVar2 = vminss_avx(ZEXT416((uint)mins->v[2]),auVar8);
+  mins->v[2] = auVar2._0_4_;
+  auVar2 = vmaxss_avx(auVar13,ZEXT416((uint)maxs->v[0]));
+  auVar9 = vmaxss_avx(auVar9,ZEXT416((uint)maxs->v[1]));
+  maxs->v[0] = auVar2._0_4_;
+  maxs->v[1] = auVar9._0_4_;
+  uStack_140 = auVar10._8_4_;
+  auVar2 = vmaxss_avx(ZEXT416((uint)maxs->v[2]),auVar8);
+  local_148._4_4_ = auVar12._0_4_ + local_d8.v[1];
+  fVar11 = fVar17 + local_d8.v[3];
+  maxs->v[2] = auVar2._0_4_;
+  local_148._0_4_ = auVar10._0_4_ + local_d8.v[0];
+  fVar14 = (float)uStack_140 + local_d8.v[2];
+  _uStack_140 = auVar10._8_8_;
+  auVar8 = ZEXT416((uint)((fVar15 / fVar11) * (float)local_148._4_4_));
+  auVar2 = vminss_avx(auVar8,ZEXT416((uint)mins->v[1]));
+  mins->v[1] = auVar2._0_4_;
+  auVar9 = ZEXT416((uint)((fVar15 / fVar11) * (float)local_148._0_4_));
+  auVar2 = vminss_avx(auVar9,ZEXT416((uint)mins->v[0]));
+  mins->v[0] = auVar2._0_4_;
+  auVar2 = vminss_avx(ZEXT416((uint)mins->v[2]),ZEXT416((uint)fVar11));
+  mins->v[2] = auVar2._0_4_;
+  auVar2 = vmaxss_avx(auVar8,ZEXT416((uint)maxs->v[1]));
+  auVar9 = vmaxss_avx(auVar9,ZEXT416((uint)maxs->v[0]));
+  maxs->v[1] = auVar2._0_4_;
+  maxs->v[0] = auVar9._0_4_;
+  auVar2 = vmaxss_avx(ZEXT416((uint)maxs->v[2]),ZEXT416((uint)fVar11));
+  maxs->v[2] = auVar2._0_4_;
+  fStack_13c = fVar11;
+  auVar2 = vinsertps_avx((undefined1  [16])_local_148,ZEXT416((uint)fVar14),0x20);
+  auVar10._0_4_ = auVar2._0_4_ + local_f8.v[0];
+  auVar10._4_4_ = auVar2._4_4_ + local_f8.v[1];
+  auVar10._8_4_ = auVar2._8_4_ + local_f8.v[2];
+  auVar10._12_4_ = auVar2._12_4_ + local_f8.v[3];
+  auVar8 = vshufps_avx(auVar10,auVar10,0xff);
+  auVar18 = ZEXT1664(auVar8);
+  fVar14 = fVar15 / auVar8._0_4_;
+  auVar9 = vshufps_avx(auVar10,auVar10,0x55);
+  auVar2._4_4_ = local_e8.v[1];
+  auVar2._0_4_ = local_e8.v[0];
+  auVar2._8_4_ = local_e8.v[2];
+  auVar2._12_4_ = local_e8.v[3];
+  auVar12 = vsubps_avx(auVar10,auVar2);
+  auVar13 = ZEXT416((uint)(fVar14 * auVar10._0_4_));
+  auVar2 = vminss_avx(auVar13,ZEXT416((uint)mins->v[0]));
+  auVar10 = ZEXT416((uint)(fVar14 * auVar9._0_4_));
+  auVar9 = vminss_avx(auVar10,ZEXT416((uint)mins->v[1]));
+  mins->v[0] = auVar2._0_4_;
+  mins->v[1] = auVar9._0_4_;
+  auVar2 = vminss_avx(ZEXT416((uint)mins->v[2]),auVar8);
+  mins->v[2] = auVar2._0_4_;
+  auVar2 = vmaxss_avx(auVar13,ZEXT416((uint)maxs->v[0]));
+  auVar9 = vmaxss_avx(auVar10,ZEXT416((uint)maxs->v[1]));
+  maxs->v[0] = auVar2._0_4_;
+  maxs->v[1] = auVar9._0_4_;
+  auVar2 = vmaxss_avx(ZEXT416((uint)maxs->v[2]),auVar8);
+  maxs->v[2] = auVar2._0_4_;
+  auVar9 = vshufps_avx(auVar12,auVar12,0x55);
+  auVar8 = vshufps_avx(auVar12,auVar12,0xff);
+  auVar16 = ZEXT1664(auVar8);
+  fVar15 = fVar15 / auVar8._0_4_;
+  auVar13 = ZEXT416((uint)(fVar15 * auVar12._0_4_));
+  auVar2 = vminss_avx(auVar13,ZEXT416((uint)mins->v[0]));
+  auVar10 = ZEXT416((uint)(fVar15 * auVar9._0_4_));
+  auVar9 = vminss_avx(auVar10,ZEXT416((uint)mins->v[1]));
+  mins->v[0] = auVar2._0_4_;
+  mins->v[1] = auVar9._0_4_;
+  bVar5 = fVar11 < 0.0 || (fVar17 < 0.0 || (auVar7._0_4_ < 0.0 || (auVar1._0_4_ < 0.0 || bVar3)));
+  auVar2 = vminss_avx(ZEXT416((uint)mins->v[2]),auVar8);
+  mins->v[2] = auVar2._0_4_;
+  auVar2 = vmaxss_avx(auVar13,ZEXT416((uint)maxs->v[0]));
+  auVar9 = vmaxss_avx(auVar10,ZEXT416((uint)maxs->v[1]));
+  maxs->v[0] = auVar2._0_4_;
+  maxs->v[1] = auVar9._0_4_;
+  auVar2 = vmaxss_avx(ZEXT416((uint)maxs->v[2]),auVar8);
+  _local_148 = (float  [4])vsubps_avx(auVar12,local_f8.v);
+  maxs->v[2] = auVar2._0_4_;
+  bVar3 = R_FrustumGridClustering_AccumulateProjectedBounds((vec4_t *)local_148,mins,maxs);
+  auVar2 = vmaxss_avx(ZEXT416((uint)mins->v[0]),auVar20._0_16_);
+  mins->v[0] = auVar2._0_4_;
+  auVar2 = vmaxss_avx(ZEXT416((uint)mins->v[1]),auVar20._0_16_);
+  mins->v[1] = auVar2._0_4_;
+  auVar2 = vmaxss_avx(ZEXT416((uint)mins->v[2]),auVar21._0_16_);
+  mins->v[2] = auVar2._0_4_;
+  auVar2 = vminss_avx(ZEXT416((uint)maxs->v[0]),auVar22._0_16_);
+  auVar9 = vminss_avx(ZEXT416((uint)maxs->v[1]),auVar22._0_16_);
+  maxs->v[0] = auVar2._0_4_;
+  auVar2 = vminss_avx(ZEXT416((uint)maxs->v[2]),auVar23._0_16_);
+  bVar4 = bVar3 || auVar16._0_4_ < fVar19;
+  if (auVar18._0_4_ < fVar19) {
+    bVar4 = bVar6;
   }
-  param_4->v[2] = auVar3._0_4_;
-  param_4->v[1] = auVar10._0_4_;
-  return (bool)(bVar5 | bVar6);
+  maxs->v[2] = auVar2._0_4_;
+  maxs->v[1] = auVar9._0_4_;
+  return (bool)(bVar4 | bVar5);
 }
 
 
@@ -308,8 +308,8 @@ R_FrustumGridClustering_GetProjectedBoundsNDC
 
 void __cdecl
 R_FrustumGridClustering_PrebinOBBs
-          (GfxViewInfo *param_1,GfxOrientedBoundingBox *param_2,uint param_3,uint *param_4,
-          uint *param_5)
+          (GfxViewInfo *viewInfo,GfxOrientedBoundingBox *obbs,uint obbCount,uint *binMask,uint *zBin
+          )
 
 {
   uint uVar1;
@@ -343,7 +343,7 @@ R_FrustumGridClustering_PrebinOBBs
   float fVar30;
   undefined1 auVar31 [64];
   undefined1 auVar32 [64];
-  float fVar33;
+  float max;
   undefined1 auStackY_1a8 [32];
   int local_138;
   vec3_t local_110;
@@ -352,32 +352,32 @@ R_FrustumGridClustering_PrebinOBBs
   ulonglong uVar17;
   
   local_f0 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  auVar4 = vpshufd_avx(ZEXT416(param_3),0);
+  auVar4 = vpshufd_avx(ZEXT416(obbCount),0);
   auVar28 = ZEXT1664(auVar4);
-  if (param_4 == (uint *)0x0) {
+  if (binMask == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_grid_clustering.cpp"
                        ,0x7d,ASSERT_TYPE_ASSERT,"(binMask)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (zBin == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_grid_clustering.cpp"
                        ,0x7e,ASSERT_TYPE_ASSERT,"(zBin)","%s");
   }
-  if (0xffff < param_3) {
+  if (0xffff < obbCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_grid_clustering.cpp"
                        ,0x7f,ASSERT_TYPE_ASSERT,"( obbCount ) < ( 65536 )","%s < %s\n\t%i, %i");
   }
-  uVar1 = (param_1->frustumGrid).clusterCountY;
-  uVar2 = (param_1->frustumGrid).clusterCountX;
-  uVar12 = (uint)((ulonglong)param_3 + 0x1f >> 5);
-  memset(param_4,0,(ulonglong)((uVar1 + uVar2 + 0x20) * uVar12) << 2);
+  uVar1 = (viewInfo->frustumGrid).clusterCountY;
+  uVar2 = (viewInfo->frustumGrid).clusterCountX;
+  uVar12 = (uint)((ulonglong)obbCount + 0x1f >> 5);
+  memset(binMask,0,(ulonglong)((uVar1 + uVar2 + 0x20) * uVar12) << 2);
   lVar8 = 0x200;
   auVar4 = vpslld_avx(auVar28._0_16_,ZEXT416(0x10));
   auVar27._16_16_ = auVar4;
   auVar27._0_16_ = auVar4;
-  pauVar6 = (undefined1 (*) [32])(param_5 + 8);
+  pauVar6 = (undefined1 (*) [32])(zBin + 8);
   do {
     pauVar6[-1] = auVar27;
     *pauVar6 = auVar27;
@@ -387,17 +387,17 @@ R_FrustumGridClustering_PrebinOBBs
   uVar19 = 0;
   if (uVar12 != 0) {
     fVar30 = 0.5;
-    fVar33 = 1.0;
+    max = 1.0;
     auVar28 = ZEXT1264(ZEXT812(0));
     local_138 = 0;
     do {
       uVar14 = uVar19 << 5;
       do {
-        if (param_3 <= uVar14) {
+        if (obbCount <= uVar14) {
           return;
         }
         bVar5 = R_FrustumGridClustering_GetProjectedBoundsNDC
-                          ((GfxViewParms *)param_1,param_2 + uVar14,&local_110,&local_100);
+                          ((GfxViewParms *)viewInfo,obbs + uVar14,&local_110,&local_100);
         auVar31 = ZEXT464((uint)local_100.v[2]);
         auVar32 = ZEXT464((uint)local_110.v[2]);
         bVar5 = !bVar5;
@@ -416,9 +416,9 @@ LAB_1420c62fa:
         }
         else {
           if (!bVar5) goto LAB_1420c62fa;
-          iVar15 = (int)((local_110.v[0] + fVar33) * fVar30 *
-                         (param_1->input).sceneConstants.sceneRenderTargetSize.v[0] *
-                        (param_1->input).sceneConstants.frustumGridClusterSize.v[2]);
+          iVar15 = (int)((local_110.v[0] + max) * fVar30 *
+                         (viewInfo->input).sceneConstants.sceneRenderTargetSize.v[0] *
+                        (viewInfo->input).sceneConstants.frustumGridClusterSize.v[2]);
           if ((int)(uVar2 - 1) < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
@@ -434,9 +434,9 @@ LAB_1420c62fa:
         iVar13 = uVar2 - 1;
         iVar7 = 0;
         if (bVar5) {
-          iVar18 = (int)((local_100.v[0] + fVar33) * fVar30 *
-                         (param_1->input).sceneConstants.sceneRenderTargetSize.v[0] *
-                        (param_1->input).sceneConstants.frustumGridClusterSize.v[2]);
+          iVar18 = (int)((local_100.v[0] + max) * fVar30 *
+                         (viewInfo->input).sceneConstants.sceneRenderTargetSize.v[0] *
+                        (viewInfo->input).sceneConstants.frustumGridClusterSize.v[2]);
           if (iVar13 < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
@@ -459,8 +459,8 @@ LAB_1420c62fa:
         iVar18 = iVar7;
         if (bVar5) {
           iVar18 = (int)((fVar30 - local_100.v[1] * fVar30) *
-                         (param_1->input).sceneConstants.sceneRenderTargetSize.v[1] *
-                        (param_1->input).sceneConstants.frustumGridClusterSize.v[3]);
+                         (viewInfo->input).sceneConstants.sceneRenderTargetSize.v[1] *
+                        (viewInfo->input).sceneConstants.frustumGridClusterSize.v[3]);
           if (iVar20 < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
@@ -475,8 +475,8 @@ LAB_1420c62fa:
         }
         if (bVar5) {
           iVar22 = (int)((fVar30 - local_110.v[1] * fVar30) *
-                         (param_1->input).sceneConstants.sceneRenderTargetSize.v[1] *
-                        (param_1->input).sceneConstants.frustumGridClusterSize.v[3]);
+                         (viewInfo->input).sceneConstants.sceneRenderTargetSize.v[1] *
+                        (viewInfo->input).sceneConstants.frustumGridClusterSize.v[3]);
           if (iVar20 < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
@@ -497,17 +497,17 @@ LAB_1420c62fa:
         }
         auVar4 = vmaxss_avx(ZEXT416((uint)local_110.v[2]),auVar28._0_16_);
         fVar24 = auVar4._0_4_ - 4.0;
-        fVar23 = (param_1->input).sceneConstants.volumetricDepth.v[0];
-        fVar26 = (param_1->input).sceneConstants.volumetricDepth.v[2];
+        fVar23 = (viewInfo->input).sceneConstants.volumetricDepth.v[0];
+        fVar26 = (viewInfo->input).sceneConstants.volumetricDepth.v[2];
         fVar25 = fVar24 - fVar23;
-        fVar29 = fVar25 - (param_1->input).sceneConstants.volumetricDepth.v[1];
-        fVar23 = I_fclamp(fVar24 / fVar23,auVar28._0_4_,fVar33);
-        fVar24 = I_fclamp(fVar25 / (param_1->input).sceneConstants.volumetricDepth.v[1],
-                          auVar28._0_4_,fVar33);
-        fVar25 = I_fclamp(fVar29 / (param_1->input).sceneConstants.volumetricDepth.v[2],
-                          auVar28._0_4_,fVar33);
-        fVar26 = I_fclamp((fVar29 - fVar26) / (param_1->input).sceneConstants.volumetricDepth.v[3],
-                          auVar28._0_4_,fVar33);
+        fVar29 = fVar25 - (viewInfo->input).sceneConstants.volumetricDepth.v[1];
+        fVar23 = I_fclamp(fVar24 / fVar23,auVar28._0_4_,max);
+        fVar24 = I_fclamp(fVar25 / (viewInfo->input).sceneConstants.volumetricDepth.v[1],
+                          auVar28._0_4_,max);
+        fVar25 = I_fclamp(fVar29 / (viewInfo->input).sceneConstants.volumetricDepth.v[2],
+                          auVar28._0_4_,max);
+        fVar26 = I_fclamp((fVar29 - fVar26) / (viewInfo->input).sceneConstants.volumetricDepth.v[3],
+                          auVar28._0_4_,max);
         uVar16 = (uint)(longlong)((fVar26 + fVar24 + fVar23 + fVar25) * 0.25 * 32.0);
         auVar4 = vmaxss_avx(auVar31._0_16_,auVar28._0_16_);
         fVar23 = auVar4._0_4_ - 4.0;
@@ -515,17 +515,17 @@ LAB_1420c62fa:
         if (uVar16 < 0x1f) {
           uVar21 = uVar16;
         }
-        fVar26 = (param_1->input).sceneConstants.volumetricDepth.v[0];
-        fVar24 = (param_1->input).sceneConstants.volumetricDepth.v[2];
+        fVar26 = (viewInfo->input).sceneConstants.volumetricDepth.v[0];
+        fVar24 = (viewInfo->input).sceneConstants.volumetricDepth.v[2];
         fVar25 = fVar23 - fVar26;
-        fVar29 = fVar25 - (param_1->input).sceneConstants.volumetricDepth.v[1];
-        fVar23 = I_fclamp(fVar23 / fVar26,auVar28._0_4_,fVar33);
-        fVar26 = I_fclamp(fVar25 / (param_1->input).sceneConstants.volumetricDepth.v[1],
-                          auVar28._0_4_,fVar33);
-        fVar25 = I_fclamp(fVar29 / (param_1->input).sceneConstants.volumetricDepth.v[2],
-                          auVar28._0_4_,fVar33);
-        fVar24 = I_fclamp((fVar29 - fVar24) / (param_1->input).sceneConstants.volumetricDepth.v[3],
-                          auVar28._0_4_,fVar33);
+        fVar29 = fVar25 - (viewInfo->input).sceneConstants.volumetricDepth.v[1];
+        fVar23 = I_fclamp(fVar23 / fVar26,auVar28._0_4_,max);
+        fVar26 = I_fclamp(fVar25 / (viewInfo->input).sceneConstants.volumetricDepth.v[1],
+                          auVar28._0_4_,max);
+        fVar25 = I_fclamp(fVar29 / (viewInfo->input).sceneConstants.volumetricDepth.v[2],
+                          auVar28._0_4_,max);
+        fVar24 = I_fclamp((fVar29 - fVar24) / (viewInfo->input).sceneConstants.volumetricDepth.v[3],
+                          auVar28._0_4_,max);
         uVar10 = (uint)(longlong)((fVar24 + fVar26 + fVar23 + fVar25) * 0.25 * 32.0);
         uVar16 = 0x1f;
         if (uVar10 < 0x1f) {
@@ -539,15 +539,15 @@ LAB_1420c62fa:
         bVar3 = (byte)uVar14 & 0x1f;
         uVar10 = 1 << bVar3 | 1U >> 0x20 - bVar3;
         for (; iVar15 <= iVar13; iVar15 = iVar15 + 1) {
-          param_4[iVar15 * uVar12 + uVar19] = param_4[iVar15 * uVar12 + uVar19] | uVar10;
+          binMask[iVar15 * uVar12 + uVar19] = binMask[iVar15 * uVar12 + uVar19] | uVar10;
         }
         for (; iVar18 <= iVar20; iVar18 = iVar18 + 1) {
-          param_4[(iVar18 + uVar2) * uVar12 + uVar19] =
-               param_4[(iVar18 + uVar2) * uVar12 + uVar19] | uVar10;
+          binMask[(iVar18 + uVar2) * uVar12 + uVar19] =
+               binMask[(iVar18 + uVar2) * uVar12 + uVar19] | uVar10;
         }
         for (; uVar21 <= uVar16; uVar21 = uVar21 + 1) {
-          param_4[(uVar1 + uVar2 + uVar21) * uVar12 + uVar19] =
-               param_4[(uVar1 + uVar2 + uVar21) * uVar12 + uVar19] | uVar10;
+          binMask[(uVar1 + uVar2 + uVar21) * uVar12 + uVar19] =
+               binMask[(uVar1 + uVar2 + uVar21) * uVar12 + uVar19] | uVar10;
         }
         auVar4 = vmaxss_avx(auVar32._0_16_,auVar28._0_16_);
         uVar9 = (ulonglong)(longlong)auVar4._0_4_ >> 5 & 0x7ffffff;
@@ -563,8 +563,8 @@ LAB_1420c62fa:
         }
         uVar16 = (uint)uVar17;
         while (uVar16 <= uVar21) {
-          uVar11 = param_5[uVar17] & 0xffff;
-          uVar10 = param_5[uVar17] >> 0x10;
+          uVar11 = zBin[uVar17] & 0xffff;
+          uVar10 = zBin[uVar17] >> 0x10;
           uVar16 = uVar14;
           if (uVar10 < uVar14) {
             uVar16 = uVar10;
@@ -573,7 +573,7 @@ LAB_1420c62fa:
           if (uVar14 < uVar11) {
             uVar10 = uVar11;
           }
-          param_5[uVar17] = uVar16 << 0x10 | uVar10;
+          zBin[uVar17] = uVar16 << 0x10 | uVar10;
           uVar16 = (int)uVar17 + 1;
           uVar17 = (ulonglong)uVar16;
         }
@@ -618,8 +618,9 @@ LAB_1420c62fa:
 
 void __cdecl
 R_FrustumGridClustering_ClusterOBBs
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          GfxWrappedBuffer *param_4,GfxWrappedRWBuffer *param_5,uint param_6,bool param_7)
+          (ComputeCmdBufState *state,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          GfxWrappedBuffer *obbBuffer,GfxWrappedRWBuffer *maskClusterBuffer,uint obbCount,
+          bool farClip)
 
 {
   undefined1 auStackY_88 [32];
@@ -630,19 +631,19 @@ R_FrustumGridClustering_ClusterOBBs
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  local_58[0] = (GfxShaderBufferRWView *)param_3->globalSceneConstantBuffer->_padding_;
-  R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)local_58);
-  local_48 = param_6;
-  local_44 = (undefined4)((ulonglong)param_6 + 0x1f >> 5);
-  local_40 = (uint)param_7;
-  R_UploadAndSetComputeConstants(param_1,0,&local_48,0x10,(void *)0x0);
-  R_SetComputeShader(param_1,rgp.frustumGridClusteringComputeShader);
-  local_58[0] = (GfxShaderBufferRWView *)&param_4->_padding_;
-  R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)local_58);
-  local_58[0] = &param_5->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,local_58,(uint *)0x0);
-  R_Dispatch(param_1,(uint)((ulonglong)(param_2->frustumGrid).clusterCountX + 3 >> 2),
-             (uint)((ulonglong)(param_2->frustumGrid).clusterCountY + 3 >> 2),8);
+  local_58[0] = (GfxShaderBufferRWView *)data->globalSceneConstantBuffer->_padding_;
+  R_SetComputeConstantBuffers(state,7,1,(ID3D12Resource **)local_58);
+  local_48 = obbCount;
+  local_44 = (undefined4)((ulonglong)obbCount + 0x1f >> 5);
+  local_40 = (uint)farClip;
+  R_UploadAndSetComputeConstants(state,0,&local_48,0x10,(void *)0x0);
+  R_SetComputeShader(state,rgp.frustumGridClusteringComputeShader);
+  local_58[0] = (GfxShaderBufferRWView *)&obbBuffer->_padding_;
+  R_SetComputeViews(state,0,1,(GfxShaderBufferView **)local_58);
+  local_58[0] = &maskClusterBuffer->rwView;
+  R_SetComputeRWViewsWithCounters(state,0,1,local_58,(uint *)0x0);
+  R_Dispatch(state,(uint)((ulonglong)(viewInfo->frustumGrid).clusterCountX + 3 >> 2),
+             (uint)((ulonglong)(viewInfo->frustumGrid).clusterCountY + 3 >> 2),8);
   return;
 }
 
@@ -678,9 +679,9 @@ R_FrustumGridClustering_ClusterOBBs
 
 void __cdecl
 R_FrustumGridClustering_ClusterOBBs_Prebinned
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          GfxWrappedBuffer *param_4,GfxWrappedBuffer *param_5,GfxWrappedRWBuffer *param_6,
-          uint param_7,bool param_8)
+          (ComputeCmdBufState *state,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          GfxWrappedBuffer *obbBuffer,GfxWrappedBuffer *prebinBuffer,
+          GfxWrappedRWBuffer *maskClusterBuffer,uint obbCount,bool farClip)
 
 {
   undefined1 auStackY_88 [32];
@@ -691,21 +692,21 @@ R_FrustumGridClustering_ClusterOBBs_Prebinned
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  local_58[0] = (GfxShaderBufferRWView *)param_3->globalSceneConstantBuffer->_padding_;
-  R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)local_58);
-  local_48 = param_7;
-  local_44 = (int)((ulonglong)param_7 + 0x1f >> 5);
-  local_40 = (uint)param_8;
-  R_UploadAndSetComputeConstants(param_1,0,&local_48,0x10,(void *)0x0);
-  R_SetComputeShader(param_1,rgp.frustumGridClusteringPrebinnedComputeShader);
-  local_58[0] = (GfxShaderBufferRWView *)&param_4->_padding_;
-  R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)local_58);
-  local_58[0] = (GfxShaderBufferRWView *)&param_5->_padding_;
-  R_SetComputeViews(param_1,1,1,(GfxShaderBufferView **)local_58);
-  local_58[0] = &param_6->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,local_58,(uint *)0x0);
-  R_Dispatch(param_1,(uint)((ulonglong)(param_2->frustumGrid).clusterCountX + 3 >> 2),
-             (uint)((ulonglong)(param_2->frustumGrid).clusterCountY + 3 >> 2),local_44 * 8);
+  local_58[0] = (GfxShaderBufferRWView *)data->globalSceneConstantBuffer->_padding_;
+  R_SetComputeConstantBuffers(state,7,1,(ID3D12Resource **)local_58);
+  local_48 = obbCount;
+  local_44 = (int)((ulonglong)obbCount + 0x1f >> 5);
+  local_40 = (uint)farClip;
+  R_UploadAndSetComputeConstants(state,0,&local_48,0x10,(void *)0x0);
+  R_SetComputeShader(state,rgp.frustumGridClusteringPrebinnedComputeShader);
+  local_58[0] = (GfxShaderBufferRWView *)&obbBuffer->_padding_;
+  R_SetComputeViews(state,0,1,(GfxShaderBufferView **)local_58);
+  local_58[0] = (GfxShaderBufferRWView *)&prebinBuffer->_padding_;
+  R_SetComputeViews(state,1,1,(GfxShaderBufferView **)local_58);
+  local_58[0] = &maskClusterBuffer->rwView;
+  R_SetComputeRWViewsWithCounters(state,0,1,local_58,(uint *)0x0);
+  R_Dispatch(state,(uint)((ulonglong)(viewInfo->frustumGrid).clusterCountX + 3 >> 2),
+             (uint)((ulonglong)(viewInfo->frustumGrid).clusterCountY + 3 >> 2),local_44 * 8);
   return;
 }
 

@@ -29,27 +29,27 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-CameraDef * __cdecl Camera_Register(char *param_1)
+CameraDef * __cdecl Camera_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera_load_obj.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_CAMERA,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_CAMERA,name,1);
   return (CameraDef *)XVar1.physicsLibrary;
 }
 
 
 // 140266460  BG_Camera_Validate_VMAttachCam  (bgame/bg_camera_load_obj.cpp:251)
 
-bool __cdecl BG_Camera_Validate_VMAttachCam(char *param_1,char *param_2,CameraDef *param_3)
+bool __cdecl BG_Camera_Validate_VMAttachCam(char *assetName,char *fieldName,CameraDef *camDef)
 
 {
-  if ((param_3 != (CameraDef *)0x0) && (param_3->profile != CAMERAPROFILE_FIRST_PERSON_VIEW)) {
+  if ((camDef != (CameraDef *)0x0) && (camDef->profile != CAMERAPROFILE_FIRST_PERSON_VIEW)) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ca0580);
     return false;
   }

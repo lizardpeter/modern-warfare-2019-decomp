@@ -3,111 +3,108 @@
 // 142E679D0  accessPointEffectiveMass  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:18)
 
 float * __cdecl
-hknpContactJacobianUtil::accessPointEffectiveMass(hknpStreamContactJacobian *param_1,int param_2)
+hknpContactJacobianUtil::accessPointEffectiveMass(hknpStreamContactJacobian *jac,int point)
 
 {
-  return (float *)((longlong)(param_1->m_referenceOrientation).m_vec +
-                  (longlong)(param_2 * 0x20 + 0x50) + -0x34);
+  return (float *)((longlong)(jac->m_referenceOrientation).m_vec +
+                  (longlong)(point * 0x20 + 0x50) + -0x34);
 }
 
 
 // 142E679E0  accessPointRhs  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:24)
 
-float * __cdecl
-hknpContactJacobianUtil::accessPointRhs(hknpStreamContactJacobian *param_1,int param_2)
+float * __cdecl hknpContactJacobianUtil::accessPointRhs(hknpStreamContactJacobian *jac,int point)
 
 {
-  return (float *)((longlong)(param_1->m_referenceOrientation).m_vec +
-                  (longlong)(param_2 * 0x20 + 0x50) + -0x24);
+  return (float *)((longlong)(jac->m_referenceOrientation).m_vec +
+                  (longlong)(point * 0x20 + 0x50) + -0x24);
 }
 
 
 // 142E67A30  getBodyIdA  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:29)
 
-hknpBodyId __cdecl hknpContactJacobianUtil::getBodyIdA(hknpStreamContactJacobian *param_1)
+hknpBodyId __cdecl hknpContactJacobianUtil::getBodyIdA(hknpStreamContactJacobian *jac)
 
 {
   undefined4 uVar1;
   longlong in_RDX;
   
   uVar1 = *(undefined4 *)(in_RDX + 0x30);
-  param_1->m_type = (char)uVar1;
-  param_1->m_sizeDiv16 = (char)((uint)uVar1 >> 8);
-  param_1->m_manifoldType =
-       (hkEnum<hknpManifoldType::Enum,unsigned_char>)(char)((uint)uVar1 >> 0x10);
-  param_1->m_dimB = (char)((uint)uVar1 >> 0x18);
-  return (hknpBodyId)(uint)param_1;
+  jac->m_type = (char)uVar1;
+  jac->m_sizeDiv16 = (char)((uint)uVar1 >> 8);
+  jac->m_manifoldType = (hkEnum<hknpManifoldType::Enum,unsigned_char>)(char)((uint)uVar1 >> 0x10);
+  jac->m_dimB = (char)((uint)uVar1 >> 0x18);
+  return (hknpBodyId)(uint)jac;
 }
 
 
 // 142E67A40  getBodyIdB  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:34)
 
-hknpBodyId __cdecl hknpContactJacobianUtil::getBodyIdB(hknpStreamContactJacobian *param_1)
+hknpBodyId __cdecl hknpContactJacobianUtil::getBodyIdB(hknpStreamContactJacobian *jac)
 
 {
   undefined4 uVar1;
   longlong in_RDX;
   
   uVar1 = *(undefined4 *)(in_RDX + 0x34);
-  param_1->m_type = (char)uVar1;
-  param_1->m_sizeDiv16 = (char)((uint)uVar1 >> 8);
-  param_1->m_manifoldType =
-       (hkEnum<hknpManifoldType::Enum,unsigned_char>)(char)((uint)uVar1 >> 0x10);
-  param_1->m_dimB = (char)((uint)uVar1 >> 0x18);
-  return (hknpBodyId)(uint)param_1;
+  jac->m_type = (char)uVar1;
+  jac->m_sizeDiv16 = (char)((uint)uVar1 >> 8);
+  jac->m_manifoldType = (hkEnum<hknpManifoldType::Enum,unsigned_char>)(char)((uint)uVar1 >> 0x10);
+  jac->m_dimB = (char)((uint)uVar1 >> 0x18);
+  return (hknpBodyId)(uint)jac;
 }
 
 
 // 142E67AC0  getShapeKeyA  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:39)
 
 hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> __cdecl
-hknpContactJacobianUtil::getShapeKeyA(hknpStreamContactJacobian *param_1)
+hknpContactJacobianUtil::getShapeKeyA(hknpStreamContactJacobian *jac)
 
 {
   uint uVar1;
-  JacModHdr *pJVar2;
-  JacModMfoldData *pJVar3;
+  JacModHdr *jmh;
+  JacModMfoldData *pJVar2;
   hknpStreamContactJacobian *in_RDX;
   
-  pJVar2 = hknpStreamContactJacobianUtil::getJacModHdr(in_RDX);
-  pJVar3 = hknpStreamContactJacobianUtil::getJacModMfoldData(pJVar2);
-  uVar1 = (pJVar3->m_shapeKeyA).m_value;
-  param_1->m_type = (char)uVar1;
-  param_1->m_sizeDiv16 = (char)(uVar1 >> 8);
-  param_1->m_manifoldType = (hkEnum<hknpManifoldType::Enum,unsigned_char>)(char)(uVar1 >> 0x10);
-  param_1->m_dimB = (char)(uVar1 >> 0x18);
-  return (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)(uint)param_1;
+  jmh = hknpStreamContactJacobianUtil::getJacModHdr(in_RDX);
+  pJVar2 = hknpStreamContactJacobianUtil::getJacModMfoldData(jmh);
+  uVar1 = (pJVar2->m_shapeKeyA).m_value;
+  jac->m_type = (char)uVar1;
+  jac->m_sizeDiv16 = (char)(uVar1 >> 8);
+  jac->m_manifoldType = (hkEnum<hknpManifoldType::Enum,unsigned_char>)(char)(uVar1 >> 0x10);
+  jac->m_dimB = (char)(uVar1 >> 0x18);
+  return (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)(uint)jac;
 }
 
 
 // 142E67AF0  getShapeKeyB  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:46)
 
 hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> __cdecl
-hknpContactJacobianUtil::getShapeKeyB(hknpStreamContactJacobian *param_1)
+hknpContactJacobianUtil::getShapeKeyB(hknpStreamContactJacobian *jac)
 
 {
   uint uVar1;
-  JacModHdr *pJVar2;
-  JacModMfoldData *pJVar3;
+  JacModHdr *jmh;
+  JacModMfoldData *pJVar2;
   hknpStreamContactJacobian *in_RDX;
   
-  pJVar2 = hknpStreamContactJacobianUtil::getJacModHdr(in_RDX);
-  pJVar3 = hknpStreamContactJacobianUtil::getJacModMfoldData(pJVar2);
-  uVar1 = (pJVar3->m_shapeKeyB).m_value;
-  param_1->m_type = (char)uVar1;
-  param_1->m_sizeDiv16 = (char)(uVar1 >> 8);
-  param_1->m_manifoldType = (hkEnum<hknpManifoldType::Enum,unsigned_char>)(char)(uVar1 >> 0x10);
-  param_1->m_dimB = (char)(uVar1 >> 0x18);
-  return (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)(uint)param_1;
+  jmh = hknpStreamContactJacobianUtil::getJacModHdr(in_RDX);
+  pJVar2 = hknpStreamContactJacobianUtil::getJacModMfoldData(jmh);
+  uVar1 = (pJVar2->m_shapeKeyB).m_value;
+  jac->m_type = (char)uVar1;
+  jac->m_sizeDiv16 = (char)(uVar1 >> 8);
+  jac->m_manifoldType = (hkEnum<hknpManifoldType::Enum,unsigned_char>)(char)(uVar1 >> 0x10);
+  jac->m_dimB = (char)(uVar1 >> 0x18);
+  return (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)(uint)jac;
 }
 
 
 // 142E67A80  getManifoldType  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:53)
 
-Enum __cdecl hknpContactJacobianUtil::getManifoldType(hknpStreamContactJacobian *param_1)
+Enum __cdecl hknpContactJacobianUtil::getManifoldType(hknpStreamContactJacobian *jac)
 
 {
-  return (Enum)(param_1->m_manifoldType).m_storage;
+  return (Enum)(jac->m_manifoldType).m_storage;
 }
 
 
@@ -115,31 +112,30 @@ Enum __cdecl hknpContactJacobianUtil::getManifoldType(hknpStreamContactJacobian 
 
 void __cdecl
 hknpContactJacobianUtil::getProjVelDiff
-          (hknpStreamContactJacobian *param_1,hknpMotion *param_2,hknpMotion *param_3,
-          hkVector4f *param_4,hkSimdFloat32 *param_5)
+          (hknpStreamContactJacobian *jac,hknpMotion *motionA,hknpMotion *motionB,hkVector4f *normal
+          ,hkSimdFloat32 *velocities)
 
 {
   hknpStreamContactJacobianUtil::getProjVelDiff
-            (param_1,(uint)(param_1->m_info).m_data.m_numPoints,param_2,param_3,param_5);
+            (jac,(uint)(jac->m_info).m_data.m_numPoints,motionA,motionB,velocities);
   return;
 }
 
 
 // 142E67A20  enableStickiness  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:67)
 
-void __cdecl
-hknpContactJacobianUtil::enableStickiness(hknpStreamContactJacobian *param_1,bool param_2)
+void __cdecl hknpContactJacobianUtil::enableStickiness(hknpStreamContactJacobian *jac,bool enable)
 
 {
   byte bVar1;
   byte bVar2;
   
-  bVar1 = (param_1->m_info).m_data.m_flags;
+  bVar1 = (jac->m_info).m_data.m_flags;
   bVar2 = bVar1 | 4;
-  if (!param_2) {
+  if (!enable) {
     bVar2 = bVar1 & 0xfb;
   }
-  (param_1->m_info).m_data.m_flags = bVar2;
+  (jac->m_info).m_data.m_flags = bVar2;
   return;
 }
 
@@ -148,11 +144,11 @@ hknpContactJacobianUtil::enableStickiness(hknpStreamContactJacobian *param_1,boo
 
 void __cdecl
 hknpContactJacobianUtil::setSurfaceVelocity
-          (hknpStreamContactJacobian *param_1,hknpSolverInfo *param_2,hkVector4f *param_3,
-          hkVector4f *param_4)
+          (hknpStreamContactJacobian *jac,hknpSolverInfo *solverInfo,hkVector4f *linVel,
+          hkVector4f *angVel)
 
 {
-  hknpStreamContactJacobianUtil::setSurfaceVelocity(param_2,param_1,param_3,param_4);
+  hknpStreamContactJacobianUtil::setSurfaceVelocity(solverInfo,jac,linVel,angVel);
   return;
 }
 
@@ -161,26 +157,26 @@ hknpContactJacobianUtil::setSurfaceVelocity
 
 void __cdecl
 hknpContactJacobianUtil::scaleFriction
-          (hknpStreamContactJacobian *param_1,float param_2,float param_3)
+          (hknpStreamContactJacobian *jac,float effMassFactor,float rhsFactor)
 
 {
   float fVar1;
   ulonglong uVar2;
   
-  if (2 < (param_1->m_info).m_data.m_frictionType) {
-    uVar2 = (ulonglong)(param_1->m_info).m_data.m_numPoints;
-    *(float *)((&param_1[1].m_referenceOrientation)[uVar2 * 4 + -5].m_vec + 2) =
-         param_2 * *(float *)((&param_1[1].m_referenceOrientation)[uVar2 * 4 + -5].m_vec + 2);
-    fVar1 = *(float *)((&param_1[2].m_referenceOrientation)[uVar2 * 4 + -5].m_vec + 2);
-    *(float *)(param_1[1].m_normalDotArm + uVar2 * 0x10 + 2) =
-         param_2 * *(float *)(param_1[1].m_normalDotArm + uVar2 * 0x10 + 2);
-    *(float *)((&param_1[2].m_referenceOrientation)[uVar2 * 4 + -5].m_vec + 2) = param_2 * fVar1;
-    *(float *)((&param_1[1].m_referenceOrientation)[uVar2 * 4 + -7].m_vec + 2) =
-         param_3 * *(float *)((&param_1[1].m_referenceOrientation)[uVar2 * 4 + -7].m_vec + 2);
-    *(float *)((&param_1[1].m_referenceOrientation)[uVar2 * 4 + -1].m_vec + 2) =
-         param_3 * *(float *)((&param_1[1].m_referenceOrientation)[uVar2 * 4 + -1].m_vec + 2);
-    *(float *)((&param_1[2].m_referenceOrientation)[uVar2 * 4 + -3].m_vec + 2) =
-         param_3 * *(float *)((&param_1[2].m_referenceOrientation)[uVar2 * 4 + -3].m_vec + 2);
+  if (2 < (jac->m_info).m_data.m_frictionType) {
+    uVar2 = (ulonglong)(jac->m_info).m_data.m_numPoints;
+    *(float *)((&jac[1].m_referenceOrientation)[uVar2 * 4 + -5].m_vec + 2) =
+         effMassFactor * *(float *)((&jac[1].m_referenceOrientation)[uVar2 * 4 + -5].m_vec + 2);
+    fVar1 = *(float *)((&jac[2].m_referenceOrientation)[uVar2 * 4 + -5].m_vec + 2);
+    *(float *)(jac[1].m_normalDotArm + uVar2 * 0x10 + 2) =
+         effMassFactor * *(float *)(jac[1].m_normalDotArm + uVar2 * 0x10 + 2);
+    *(float *)((&jac[2].m_referenceOrientation)[uVar2 * 4 + -5].m_vec + 2) = effMassFactor * fVar1;
+    *(float *)((&jac[1].m_referenceOrientation)[uVar2 * 4 + -7].m_vec + 2) =
+         rhsFactor * *(float *)((&jac[1].m_referenceOrientation)[uVar2 * 4 + -7].m_vec + 2);
+    *(float *)((&jac[1].m_referenceOrientation)[uVar2 * 4 + -1].m_vec + 2) =
+         rhsFactor * *(float *)((&jac[1].m_referenceOrientation)[uVar2 * 4 + -1].m_vec + 2);
+    *(float *)((&jac[2].m_referenceOrientation)[uVar2 * 4 + -3].m_vec + 2) =
+         rhsFactor * *(float *)((&jac[2].m_referenceOrientation)[uVar2 * 4 + -3].m_vec + 2);
   }
   return;
 }
@@ -189,20 +185,20 @@ hknpContactJacobianUtil::scaleFriction
 // 142E67B40  scaleEffectiveMass  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:85)
 
 void __cdecl
-hknpContactJacobianUtil::scaleEffectiveMass(hknpStreamContactJacobian *param_1,float param_2)
+hknpContactJacobianUtil::scaleEffectiveMass(hknpStreamContactJacobian *jac,float massScale)
 
 {
   uint *puVar1;
   int iVar2;
   
   iVar2 = 0;
-  if ((param_1->m_info).m_data.m_numPoints != '\0') {
-    puVar1 = &param_1[1].m_solverVelIdB;
+  if ((jac->m_info).m_data.m_numPoints != '\0') {
+    puVar1 = &jac[1].m_solverVelIdB;
     do {
-      *puVar1 = (uint)(param_2 * (float)*puVar1);
+      *puVar1 = (uint)(massScale * (float)*puVar1);
       puVar1 = puVar1 + 8;
       iVar2 = iVar2 + 1;
-    } while (iVar2 < (int)(uint)(param_1->m_info).m_data.m_numPoints);
+    } while (iVar2 < (int)(uint)(jac->m_info).m_data.m_numPoints);
   }
   return;
 }
@@ -211,22 +207,22 @@ hknpContactJacobianUtil::scaleEffectiveMass(hknpStreamContactJacobian *param_1,f
 // 142E67B60  scalePenetrations  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:90)
 
 void __cdecl
-hknpContactJacobianUtil::scalePenetrations(hknpStreamContactJacobian *param_1,float param_2)
+hknpContactJacobianUtil::scalePenetrations(hknpStreamContactJacobian *jac,float rhsScale)
 
 {
   uchar *puVar1;
   int iVar2;
   
   iVar2 = 0;
-  if ((param_1->m_info).m_data.m_numPoints != '\0') {
-    puVar1 = &param_1[1].m_clipImpulseFraction;
+  if ((jac->m_info).m_data.m_numPoints != '\0') {
+    puVar1 = &jac[1].m_clipImpulseFraction;
     do {
       if (0.0 < *(float *)puVar1) {
-        *(float *)puVar1 = *(float *)puVar1 * param_2;
+        *(float *)puVar1 = *(float *)puVar1 * rhsScale;
       }
       iVar2 = iVar2 + 1;
       puVar1 = puVar1 + 0x20;
-    } while (iVar2 < (int)(uint)(param_1->m_info).m_data.m_numPoints);
+    } while (iVar2 < (int)(uint)(jac->m_info).m_data.m_numPoints);
   }
   return;
 }
@@ -236,31 +232,32 @@ hknpContactJacobianUtil::scalePenetrations(hknpStreamContactJacobian *param_1,fl
 
 void __cdecl
 hknpContactJacobianUtil::calculateManifold
-          (hknpStreamContactJacobian *param_1,hknpSolverInfo *param_2,hknpMotion *param_3,
-          hknpMotion *param_4,BackstepMode param_5,hkcdManifold4 *param_6)
+          (hknpStreamContactJacobian *jac,hknpSolverInfo *solverInfo,hknpMotion *motionA,
+          hknpMotion *motionB,BackstepMode backstepMode,hkcdManifold4 *manifoldOut)
 
 {
-  hknpStreamContactJacobianUtil::calculateManifold(param_2,param_1,param_3,param_4,param_5,param_6);
+  hknpStreamContactJacobianUtil::calculateManifold
+            (solverInfo,jac,motionA,motionB,backstepMode,manifoldOut);
   return;
 }
 
 
 // 142E67A90  getNumContactPoints  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:102)
 
-int __cdecl hknpContactJacobianUtil::getNumContactPoints(hknpStreamContactJacobian *param_1)
+int __cdecl hknpContactJacobianUtil::getNumContactPoints(hknpStreamContactJacobian *jac)
 
 {
-  return (int)(param_1->m_info).m_data.m_numPoints;
+  return (int)(jac->m_info).m_data.m_numPoints;
 }
 
 
 // 142E67A10  disableContacts  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:107)
 
-void __cdecl hknpContactJacobianUtil::disableContacts(hknpStreamContactJacobian *param_1)
+void __cdecl hknpContactJacobianUtil::disableContacts(hknpStreamContactJacobian *jac)
 
 {
-  param_1->m_type = param_1->m_type | 8;
-  (param_1->m_manifoldType).m_storage = '\x03';
+  jac->m_type = jac->m_type | 8;
+  (jac->m_manifoldType).m_storage = '\x03';
   return;
 }
 
@@ -268,10 +265,10 @@ void __cdecl hknpContactJacobianUtil::disableContacts(hknpStreamContactJacobian 
 // 142E67A70  getManifoldCollisionCache  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:113)
 
 hknpManifoldCollisionCache * __cdecl
-hknpContactJacobianUtil::getManifoldCollisionCache(hknpStreamContactJacobian *param_1)
+hknpContactJacobianUtil::getManifoldCollisionCache(hknpStreamContactJacobian *jac)
 
 {
-  return param_1->m_manifoldCache;
+  return jac->m_manifoldCache;
 }
 
 
@@ -279,10 +276,10 @@ hknpContactJacobianUtil::getManifoldCollisionCache(hknpStreamContactJacobian *pa
 
 void __cdecl
 hknpContactJacobianUtil::setManifoldCollisionCache
-          (hknpStreamContactJacobian *param_1,hknpManifoldCollisionCache *param_2)
+          (hknpStreamContactJacobian *jac,hknpManifoldCollisionCache *cache)
 
 {
-  param_1->m_manifoldCache = param_2;
+  jac->m_manifoldCache = cache;
   return;
 }
 
@@ -290,23 +287,22 @@ hknpContactJacobianUtil::setManifoldCollisionCache
 // 142E67B80  setMaxImpulse  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:123)
 
 void __cdecl
-hknpContactJacobianUtil::setMaxImpulse
-          (hknpStreamContactJacobian *param_1,float param_2,Enum param_3)
+hknpContactJacobianUtil::setMaxImpulse(hknpStreamContactJacobian *jac,float impulse,Enum clipMode)
 
 {
-  if (((param_1->m_solverVelIdA != 0) && (param_1->m_solverVelIdB != 0)) &&
-     (param_3 != CLIP_BOTH_IMPULSES)) {
-    param_1->m_type = param_1->m_type & 0xfd;
-    param_1->m_type = param_1->m_type | 4;
-    param_1->m_clipMaxImpulse = param_2;
-    (param_1->m_clipMode).m_storage = (uchar)param_3;
-    param_1->m_clipImpulseFraction = 0xff;
+  if (((jac->m_solverVelIdA != 0) && (jac->m_solverVelIdB != 0)) && (clipMode != CLIP_BOTH_IMPULSES)
+     ) {
+    jac->m_type = jac->m_type & 0xfd;
+    jac->m_type = jac->m_type | 4;
+    jac->m_clipMaxImpulse = impulse;
+    (jac->m_clipMode).m_storage = (uchar)clipMode;
+    jac->m_clipImpulseFraction = 0xff;
     return;
   }
-  param_1->m_type = param_1->m_type | 2;
-  param_1->m_clipMaxImpulse = param_2;
-  (param_1->m_clipMode).m_storage = (uchar)param_3;
-  param_1->m_clipImpulseFraction = 0xff;
+  jac->m_type = jac->m_type | 2;
+  jac->m_clipMaxImpulse = impulse;
+  (jac->m_clipMode).m_storage = (uchar)clipMode;
+  jac->m_clipImpulseFraction = 0xff;
   return;
 }
 
@@ -317,7 +313,8 @@ hknpContactJacobianUtil::setMaxImpulse
 
 void __cdecl
 hknpContactJacobianUtil::scaleAngularPart
-          (hknpStreamContactJacobian *param_1,hknpBodyId param_2,float param_3,float param_4)
+          (hknpStreamContactJacobian *jac,hknpBodyId bodyId,float effMassFactor,float frictionFactor
+          )
 
 {
   hkPackedUnitVector<4> *phVar1;
@@ -344,24 +341,24 @@ hknpContactJacobianUtil::scaleAngularPart
   undefined1 in_register_000012c4 [12];
   
   auVar20._4_60_ = in_register_00001284;
-  auVar20._0_4_ = param_3;
-  uVar4 = (param_1->m_bodyA).m_serialAndIndex;
+  auVar20._0_4_ = effMassFactor;
+  uVar4 = (jac->m_bodyA).m_serialAndIndex;
   auVar19 = auVar20._0_16_;
   iVar12 = 0;
   auVar5 = vinsertps_avx(auVar19,auVar19,0x10);
   auVar5 = vinsertps_avx(auVar5,auVar19,0x20);
   auVar19._4_12_ = in_register_000012c4;
-  auVar19._0_4_ = param_4;
+  auVar19._0_4_ = frictionFactor;
   auVar5 = vinsertps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),0x30);
   bVar3 = 0;
-  if ((param_1->m_info).m_data.m_numPoints != '\0') {
+  if ((jac->m_info).m_data.m_numPoints != '\0') {
     lVar10 = 0x50;
-    if (param_2.m_serialAndIndex != uVar4) {
+    if (bodyId.m_serialAndIndex != uVar4) {
       lVar10 = 0x60;
     }
     phVar11 = (hkVector4f *)
-              (&((hknpStreamContactJacobian *)(&param_1->m_referenceOrientation + -8))->m_type +
-              lVar10);
+              (&((hknpStreamContactJacobian *)(&jac->m_referenceOrientation + -8))->m_type + lVar10)
+    ;
     do {
       IVar6 = *(Info *)((longlong)&phVar11->m_quad + 4);
       fVar7 = *(float *)((longlong)&phVar11->m_quad + 8);
@@ -370,7 +367,7 @@ hknpContactJacobianUtil::scaleAngularPart
       *(float *)((longlong)&phVar11->m_quad + 4) = auVar5._4_4_ * IVar6.m_data;
       *(float *)((longlong)&phVar11->m_quad + 8) = auVar5._8_4_ * fVar7;
       *(float *)((longlong)&phVar11->m_quad + 0xc) = auVar5._12_4_ * fVar8;
-      bVar3 = (param_1->m_info).m_data.m_numPoints;
+      bVar3 = (jac->m_info).m_data.m_numPoints;
       phVar11 = phVar11 + 2;
       iVar12 = iVar12 + 1;
     } while (iVar12 < (int)(uint)bVar3);
@@ -379,9 +376,9 @@ hknpContactJacobianUtil::scaleAngularPart
   auVar5 = vinsertps_avx(auVar19,auVar19,0x10);
   auVar5 = vinsertps_avx(auVar5,auVar19,0x20);
   auVar5 = vinsertps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),0x30);
-  if (2 < (param_1->m_info).m_data.m_frictionType) {
-    uVar14 = (ulonglong)(param_2.m_serialAndIndex != uVar4);
-    phVar1 = &param_1[1].m_referenceOrientation + uVar13 * 4 + uVar14 * 2 + -6;
+  if (2 < (jac->m_info).m_data.m_frictionType) {
+    uVar14 = (ulonglong)(bodyId.m_serialAndIndex != uVar4);
+    phVar1 = &jac[1].m_referenceOrientation + uVar13 * 4 + uVar14 * 2 + -6;
     fVar7 = *(float *)(phVar1->m_vec + 2);
     fVar8 = *(float *)(phVar1 + 1);
     fVar9 = *(float *)((hkHalf16 *)(phVar1 + 1) + 2);
@@ -389,25 +386,25 @@ hknpContactJacobianUtil::scaleAngularPart
     fVar16 = auVar5._4_4_;
     fVar17 = auVar5._8_4_;
     fVar18 = auVar5._12_4_;
-    phVar2 = &param_1[1].m_referenceOrientation + uVar13 * 4 + uVar14 * 2 + -6;
+    phVar2 = &jac[1].m_referenceOrientation + uVar13 * 4 + uVar14 * 2 + -6;
     *(float *)phVar2->m_vec = fVar15 * *(float *)phVar1->m_vec;
     *(float *)(phVar2->m_vec + 2) = fVar16 * fVar7;
     *(float *)(phVar2 + 1) = fVar17 * fVar8;
     *(float *)((hkHalf16 *)(phVar2 + 1) + 2) = fVar18 * fVar9;
-    phVar1 = &param_1[1].m_referenceOrientation + uVar13 * 4 + uVar14 * 2;
+    phVar1 = &jac[1].m_referenceOrientation + uVar13 * 4 + uVar14 * 2;
     fVar7 = *(float *)(phVar1->m_vec + 2);
     fVar8 = *(float *)(phVar1 + 1);
     fVar9 = *(float *)((hkHalf16 *)(phVar1 + 1) + 2);
-    phVar2 = &param_1[1].m_referenceOrientation + uVar13 * 4 + uVar14 * 2;
+    phVar2 = &jac[1].m_referenceOrientation + uVar13 * 4 + uVar14 * 2;
     *(float *)phVar2->m_vec = fVar15 * *(float *)phVar1->m_vec;
     *(float *)(phVar2->m_vec + 2) = fVar16 * fVar7;
     *(float *)(phVar2 + 1) = fVar17 * fVar8;
     *(float *)((hkHalf16 *)(phVar2 + 1) + 2) = fVar18 * fVar9;
-    phVar1 = &param_1[2].m_referenceOrientation + uVar13 * 4 + uVar14 * 2 + -6;
+    phVar1 = &jac[2].m_referenceOrientation + uVar13 * 4 + uVar14 * 2 + -6;
     fVar7 = *(float *)(phVar1->m_vec + 2);
     fVar8 = *(float *)(phVar1 + 1);
     fVar9 = *(float *)((hkHalf16 *)(phVar1 + 1) + 2);
-    phVar2 = &param_1[2].m_referenceOrientation + uVar13 * 4 + uVar14 * 2 + -6;
+    phVar2 = &jac[2].m_referenceOrientation + uVar13 * 4 + uVar14 * 2 + -6;
     *(float *)phVar2->m_vec = fVar15 * *(float *)phVar1->m_vec;
     *(float *)(phVar2->m_vec + 2) = fVar16 * fVar7;
     *(float *)(phVar2 + 1) = fVar17 * fVar8;
@@ -422,11 +419,11 @@ hknpContactJacobianUtil::scaleAngularPart
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 uchar __cdecl
-hknpContactJacobianUtil::getCellIndexA(hknpWorld *param_1,hknpStreamContactJacobian *param_2)
+hknpContactJacobianUtil::getCellIndexA(hknpWorld *world,hknpStreamContactJacobian *jac)
 
 {
-  return *(uchar *)((ulonglong)((param_2->m_bodyA).m_serialAndIndex & 0xffffff) +
-                   *(longlong *)&(param_1->m_bodyManager).m_bodyIndexToCellIndexMap);
+  return *(uchar *)((ulonglong)((jac->m_bodyA).m_serialAndIndex & 0xffffff) +
+                   *(longlong *)&(world->m_bodyManager).m_bodyIndexToCellIndexMap);
 }
 
 
@@ -435,19 +432,19 @@ hknpContactJacobianUtil::getCellIndexA(hknpWorld *param_1,hknpStreamContactJacob
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 uchar __cdecl
-hknpContactJacobianUtil::getCellIndexB(hknpWorld *param_1,hknpStreamContactJacobian *param_2)
+hknpContactJacobianUtil::getCellIndexB(hknpWorld *world,hknpStreamContactJacobian *jac)
 
 {
-  return *(uchar *)((ulonglong)((param_2->m_bodyB).m_serialAndIndex & 0xffffff) +
-                   *(longlong *)&(param_1->m_bodyManager).m_bodyIndexToCellIndexMap);
+  return *(uchar *)((ulonglong)((jac->m_bodyB).m_serialAndIndex & 0xffffff) +
+                   *(longlong *)&(world->m_bodyManager).m_bodyIndexToCellIndexMap);
 }
 
 
 // 142E67B20  getTotalSize  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/contact/hknpcontactjacobianutil.cpp:145)
 
-int __cdecl hknpContactJacobianUtil::getTotalSize(hknpStreamContactJacobian *param_1)
+int __cdecl hknpContactJacobianUtil::getTotalSize(hknpStreamContactJacobian *jac)
 
 {
-  return (uint)param_1->m_sizeDiv16 << 4;
+  return (uint)jac->m_sizeDiv16 << 4;
 }
 

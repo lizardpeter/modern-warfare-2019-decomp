@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141479E50  SV_UserMoveWorkersMP_GetMemorySize  (server_mp/sv_usermove_workers_mp.cpp:91)
 
-uint __cdecl SV_UserMoveWorkersMP_GetMemorySize(uint param_1)
+uint __cdecl SV_UserMoveWorkersMP_GetMemorySize(uint clientCount)
 
 {
-  return param_1 * 0x640 + 0x7f & 0xffffff80;
+  return clientCount * 0x640 + 0x7f & 0xffffff80;
 }
 
 
@@ -27,7 +27,7 @@ uint __cdecl SV_UserMoveWorkersMP_GetMemorySize(uint param_1)
 // global s_userMoveWorkersMp_data 14d63e024 HighGlobal uint (4)
 // global s_userMoveWorkersMp_data 14d63e028 HighGlobal SvUserMoveWorkersThinkQueue * (8)
 
-void __cdecl SV_UserMoveWorkersMP_AllocateMemory(HunkUser *param_1,uint param_2)
+void __cdecl SV_UserMoveWorkersMP_AllocateMemory(HunkUser *hunkUser,uint clientCount)
 
 {
   if (s_userMoveWorkersMp_data.userCmdThinkCount != 0) {
@@ -42,11 +42,12 @@ void __cdecl SV_UserMoveWorkersMP_AllocateMemory(HunkUser *param_1,uint param_2)
                        ,99,ASSERT_TYPE_ASSERT,
                        "( s_userMoveWorkersMp_data.userCmdThinkQueue == nullptr )","%s");
   }
-  s_userMoveWorkersMp_data.userCmdThinkCount = param_2;
+  s_userMoveWorkersMp_data.userCmdThinkCount = clientCount;
   s_userMoveWorkersMp_data.userCmdThinkQueue =
        Mem_HunkUser_AllocInternal
-                 (param_1,(ulonglong)(param_2 * 0x640),0x80,"SV_UserMoveWorkersMP_AllocateMemory");
-  memset(s_userMoveWorkersMp_data.userCmdThinkQueue,0,(ulonglong)(param_2 * 0x640));
+                 (hunkUser,(ulonglong)(clientCount * 0x640),0x80,
+                  "SV_UserMoveWorkersMP_AllocateMemory");
+  memset(s_userMoveWorkersMp_data.userCmdThinkQueue,0,(ulonglong)(clientCount * 0x640));
   return;
 }
 
@@ -76,10 +77,10 @@ void __cdecl SV_UserMoveWorkersMP_ShutdownMemory(void)
 // global s_userMoveWorkersMp_data 14d63e028 HighGlobal SvUserMoveWorkersThinkQueue * (8)
 // ptradd PTRADD 14d63e028 -1 1600
 
-SvUserMoveWorkersThinkQueue * __cdecl SV_UserMoveWorkersMP_GetCmdQueue(uint param_1)
+SvUserMoveWorkersThinkQueue * __cdecl SV_UserMoveWorkersMP_GetCmdQueue(uint clientNum)
 
 {
-  if (s_userMoveWorkersMp_data.userCmdThinkCount <= param_1) {
+  if (s_userMoveWorkersMp_data.userCmdThinkCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                        ,0x7a,ASSERT_TYPE_ASSERT,
@@ -88,7 +89,7 @@ SvUserMoveWorkersThinkQueue * __cdecl SV_UserMoveWorkersMP_GetCmdQueue(uint para
                        "clientNum doesn\'t index s_userMoveWorkersMp_data.userCmdThinkCount\n\t%i not in [0, %i)"
                       );
   }
-  return s_userMoveWorkersMp_data.userCmdThinkQueue + param_1;
+  return s_userMoveWorkersMp_data.userCmdThinkQueue + clientNum;
 }
 
 
@@ -231,7 +232,7 @@ bool __cdecl SV_UserMoveWorkersMP_IsInWorkerContext(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl SV_UserMoveWorkersMP_TryQueueClientThinkCmd(uint param_1,usercmd_s *param_2)
+bool __cdecl SV_UserMoveWorkersMP_TryQueueClientThinkCmd(uint clientNum,usercmd_s *cmd)
 
 {
   usercmd_s *puVar1;
@@ -251,11 +252,11 @@ bool __cdecl SV_UserMoveWorkersMP_TryQueueClientThinkCmd(uint param_1,usercmd_s 
   ushort uVar15;
   bool bVar16;
   int iVar17;
-  SvClientMP *pSVar18;
-  SvUserMoveWorkersThinkQueue *pSVar19;
-  longlong lVar20;
-  usercmd_s *puVar21;
-  uint uVar22;
+  SvClientMP *cl;
+  SvUserMoveWorkersThinkQueue *pSVar18;
+  longlong lVar19;
+  usercmd_s *puVar20;
+  uint uVar21;
   uint local_res18 [2];
   
   bVar16 = Sys_IsServerThread();
@@ -274,19 +275,19 @@ bool __cdecl SV_UserMoveWorkersMP_TryQueueClientThinkCmd(uint param_1,usercmd_s 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar18 = (SvClientMP *)SvClient::GetCommonClient(param_1);
-  bVar16 = SV_ClientMP_PreThink(pSVar18,param_2);
+  cl = (SvClientMP *)SvClient::GetCommonClient(clientNum);
+  bVar16 = SV_ClientMP_PreThink(cl,cmd);
   if (bVar16) {
-    pSVar19 = SV_UserMoveWorkersMP_GetCmdQueue(param_1);
+    pSVar18 = SV_UserMoveWorkersMP_GetCmdQueue(clientNum);
     iVar17 = 0;
     while( true ) {
-      if (((ulonglong)&pSVar19->pendingCount & 3) != 0) {
+      if (((ulonglong)&pSVar18->pendingCount & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x8d,ASSERT_TYPE_ASSERT,
                            "( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )","( addr ) = %p");
       }
-      if ((uint)pSVar19->pendingCount < 6) break;
+      if ((uint)pSVar18->pendingCount < 6) break;
       if (iVar17 != 0) {
         iVar17 = Sys_Milliseconds();
       }
@@ -295,74 +296,73 @@ bool __cdecl SV_UserMoveWorkersMP_TryQueueClientThinkCmd(uint param_1,usercmd_s 
     if (iVar17 != 0) {
       Com_PrintError(0xf,"SV_UserMoveWorkersMP_TryQueueClientThinkCmd Blocked for %i ms\n");
     }
-    lVar20 = 2;
-    puVar21 = pSVar19->cmds + pSVar19->writeIndex;
+    lVar19 = 2;
+    puVar20 = pSVar18->cmds + pSVar18->writeIndex;
     do {
-      puVar1 = (usercmd_s *)((puVar21->offHand).attachmentVariationIndices + 5);
-      UVar6 = param_2->stateFlags;
-      iVar17 = param_2->serverTime;
-      puVar2 = (usercmd_s *)((param_2->offHand).attachmentVariationIndices + 5);
-      puVar21->buttons = param_2->buttons;
-      puVar21->stateFlags = UVar6;
-      puVar21->serverTime = iVar17;
-      iVar17 = param_2->inputTime;
-      bVar4 = (param_2->angles).xy;
-      puVar21->commandTime = param_2->commandTime;
-      puVar21->inputTime = iVar17;
-      (puVar21->angles).xy = bVar4;
-      uVar5 = *(undefined8 *)((param_2->weapon).stickerIndices + 1);
-      *(undefined8 *)((longlong)&puVar21->angles + 8) =
-           *(undefined8 *)((longlong)&param_2->angles + 8);
-      *(undefined8 *)((puVar21->weapon).stickerIndices + 1) = uVar5;
-      uVar7 = (param_2->weapon).weaponAttachments[0];
-      uVar8 = (param_2->weapon).weaponAttachments[1];
-      uVar9 = (param_2->weapon).weaponAttachments[2];
-      uVar10 = (param_2->weapon).weaponAttachments[3];
-      uVar11 = (param_2->weapon).weaponAttachments[4];
-      uVar12 = (param_2->weapon).weaponAttachments[5];
-      uVar5 = *(undefined8 *)((param_2->weapon).weaponAttachments + 6);
-      (puVar21->weapon).weaponOthers = (param_2->weapon).weaponOthers;
-      (puVar21->weapon).weaponAttachments[0] = uVar7;
-      (puVar21->weapon).weaponAttachments[1] = uVar8;
-      (puVar21->weapon).weaponAttachments[2] = uVar9;
-      (puVar21->weapon).weaponAttachments[3] = uVar10;
-      (puVar21->weapon).weaponAttachments[4] = uVar11;
-      (puVar21->weapon).weaponAttachments[5] = uVar12;
-      *(undefined8 *)((puVar21->weapon).weaponAttachments + 6) = uVar5;
-      uVar5 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 9);
-      *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 1) =
-           *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 1);
-      *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 9) = uVar5;
-      uVar5 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x19);
-      *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 0x11) =
-           *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x11);
-      *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 0x19) = uVar5;
-      uVar13 = (param_2->offHand).stickerIndices[0];
-      uVar14 = (param_2->offHand).stickerIndices[1];
-      uVar15 = (param_2->offHand).stickerIndices[2];
-      uVar5 = *(undefined8 *)((param_2->offHand).stickerIndices + 3);
-      (puVar21->offHand).weaponIdx = (param_2->offHand).weaponIdx;
-      (puVar21->offHand).stickerIndices[0] = uVar13;
-      (puVar21->offHand).stickerIndices[1] = uVar14;
-      (puVar21->offHand).stickerIndices[2] = uVar15;
-      *(undefined8 *)((puVar21->offHand).stickerIndices + 3) = uVar5;
-      uVar5 = *(undefined8 *)((param_2->offHand).weaponAttachments + 10);
-      *(undefined8 *)((puVar21->offHand).weaponAttachments + 2) =
-           *(undefined8 *)((param_2->offHand).weaponAttachments + 2);
-      *(undefined8 *)((puVar21->offHand).weaponAttachments + 10) = uVar5;
-      lVar20 = lVar20 + -1;
-      puVar21 = puVar1;
-      param_2 = puVar2;
-    } while (lVar20 != 0);
+      puVar1 = (usercmd_s *)((puVar20->offHand).attachmentVariationIndices + 5);
+      UVar6 = cmd->stateFlags;
+      iVar17 = cmd->serverTime;
+      puVar2 = (usercmd_s *)((cmd->offHand).attachmentVariationIndices + 5);
+      puVar20->buttons = cmd->buttons;
+      puVar20->stateFlags = UVar6;
+      puVar20->serverTime = iVar17;
+      iVar17 = cmd->inputTime;
+      bVar4 = (cmd->angles).xy;
+      puVar20->commandTime = cmd->commandTime;
+      puVar20->inputTime = iVar17;
+      (puVar20->angles).xy = bVar4;
+      uVar5 = *(undefined8 *)((cmd->weapon).stickerIndices + 1);
+      *(undefined8 *)((longlong)&puVar20->angles + 8) = *(undefined8 *)((longlong)&cmd->angles + 8);
+      *(undefined8 *)((puVar20->weapon).stickerIndices + 1) = uVar5;
+      uVar7 = (cmd->weapon).weaponAttachments[0];
+      uVar8 = (cmd->weapon).weaponAttachments[1];
+      uVar9 = (cmd->weapon).weaponAttachments[2];
+      uVar10 = (cmd->weapon).weaponAttachments[3];
+      uVar11 = (cmd->weapon).weaponAttachments[4];
+      uVar12 = (cmd->weapon).weaponAttachments[5];
+      uVar5 = *(undefined8 *)((cmd->weapon).weaponAttachments + 6);
+      (puVar20->weapon).weaponOthers = (cmd->weapon).weaponOthers;
+      (puVar20->weapon).weaponAttachments[0] = uVar7;
+      (puVar20->weapon).weaponAttachments[1] = uVar8;
+      (puVar20->weapon).weaponAttachments[2] = uVar9;
+      (puVar20->weapon).weaponAttachments[3] = uVar10;
+      (puVar20->weapon).weaponAttachments[4] = uVar11;
+      (puVar20->weapon).weaponAttachments[5] = uVar12;
+      *(undefined8 *)((puVar20->weapon).weaponAttachments + 6) = uVar5;
+      uVar5 = *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 9);
+      *(undefined8 *)((puVar20->weapon).attachmentVariationIndices + 1) =
+           *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 1);
+      *(undefined8 *)((puVar20->weapon).attachmentVariationIndices + 9) = uVar5;
+      uVar5 = *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x19);
+      *(undefined8 *)((puVar20->weapon).attachmentVariationIndices + 0x11) =
+           *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x11);
+      *(undefined8 *)((puVar20->weapon).attachmentVariationIndices + 0x19) = uVar5;
+      uVar13 = (cmd->offHand).stickerIndices[0];
+      uVar14 = (cmd->offHand).stickerIndices[1];
+      uVar15 = (cmd->offHand).stickerIndices[2];
+      uVar5 = *(undefined8 *)((cmd->offHand).stickerIndices + 3);
+      (puVar20->offHand).weaponIdx = (cmd->offHand).weaponIdx;
+      (puVar20->offHand).stickerIndices[0] = uVar13;
+      (puVar20->offHand).stickerIndices[1] = uVar14;
+      (puVar20->offHand).stickerIndices[2] = uVar15;
+      *(undefined8 *)((puVar20->offHand).stickerIndices + 3) = uVar5;
+      uVar5 = *(undefined8 *)((cmd->offHand).weaponAttachments + 10);
+      *(undefined8 *)((puVar20->offHand).weaponAttachments + 2) =
+           *(undefined8 *)((cmd->offHand).weaponAttachments + 2);
+      *(undefined8 *)((puVar20->offHand).weaponAttachments + 10) = uVar5;
+      lVar19 = lVar19 + -1;
+      puVar20 = puVar1;
+      cmd = puVar2;
+    } while (lVar19 != 0);
     puVar1->buttons = puVar2->buttons;
-    pSVar19->writeIndex = (pSVar19->writeIndex + 1) % 6;
+    pSVar18->writeIndex = (pSVar18->writeIndex + 1) % 6;
     bVar16 = Sys_IsServerThread();
     if (!bVar16) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                          ,200,ASSERT_TYPE_ASSERT,"( Sys_IsServerThread() )","%s");
     }
-    if (s_userMoveWorkersMp_data.userCmdThinkCount <= param_1) {
+    if (s_userMoveWorkersMp_data.userCmdThinkCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                          ,0x7a,ASSERT_TYPE_ASSERT,
@@ -371,7 +371,7 @@ bool __cdecl SV_UserMoveWorkersMP_TryQueueClientThinkCmd(uint param_1,usercmd_s 
                          "clientNum doesn\'t index s_userMoveWorkersMp_data.userCmdThinkCount\n\t%i not in [0, %i)"
                         );
     }
-    plVar3 = &s_userMoveWorkersMp_data.userCmdThinkQueue[param_1].pendingCount;
+    plVar3 = &s_userMoveWorkersMp_data.userCmdThinkQueue[clientNum].pendingCount;
     if (((ulonglong)plVar3 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -382,8 +382,8 @@ bool __cdecl SV_UserMoveWorkersMP_TryQueueClientThinkCmd(uint param_1,usercmd_s 
     iVar17 = *plVar3;
     *plVar3 = *plVar3 + 1;
     UNLOCK();
-    uVar22 = iVar17 + 1;
-    if (((int)uVar22 < 1) || (6 < uVar22)) {
+    uVar21 = iVar17 + 1;
+    if (((int)uVar21 < 1) || (6 < uVar21)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                          ,0xd0,ASSERT_TYPE_ASSERT,
@@ -392,8 +392,8 @@ bool __cdecl SV_UserMoveWorkersMP_TryQueueClientThinkCmd(uint param_1,usercmd_s 
                          "pendingCount not in [1, SV_USERMOVE_WORKERS_MAX_THINK_PER_FRAME]\n\t%i not in [%i, %i]"
                         );
     }
-    if (uVar22 == 1) {
-      local_res18[0] = param_1;
+    if (uVar21 == 1) {
+      local_res18[0] = clientNum;
       Sys_AddWorkerCmd(WRKCMD_SV_CLIENT_THINK,local_res18);
     }
   }
@@ -433,7 +433,7 @@ bool __cdecl SV_UserMoveWorkersMP_TryQueueClientThinkCmd(uint param_1,usercmd_s 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl SV_UserMoveWorkersMP_ExecuteClientThinkCmd(void *param_1)
+void __cdecl SV_UserMoveWorkersMP_ExecuteClientThinkCmd(void *cmdInfo)
 
 {
   usercmd_s *puVar1;
@@ -442,36 +442,36 @@ void __cdecl SV_UserMoveWorkersMP_ExecuteClientThinkCmd(void *param_1)
   long *plVar4;
   int iVar5;
   uint uVar6;
-  BgStatic *pBVar7;
-  base_vec2_t<int> bVar8;
-  undefined8 uVar9;
-  UserCommandStateFlags UVar10;
+  BgStatic *activeBgs;
+  base_vec2_t<int> bVar7;
+  undefined8 uVar8;
+  UserCommandStateFlags UVar9;
+  uchar uVar10;
   uchar uVar11;
   uchar uVar12;
   uchar uVar13;
   uchar uVar14;
   uchar uVar15;
-  uchar uVar16;
+  ushort uVar16;
   ushort uVar17;
   ushort uVar18;
-  ushort uVar19;
-  SvUserMoveWorkersThinkQueue *pSVar20;
-  void *pvVar21;
-  ThreadContext TVar22;
-  usercmd_s *puVar23;
-  ulonglong uVar24;
-  SvClientMP *pSVar25;
-  usercmd_s *puVar26;
-  longlong lVar27;
-  uint uVar28;
-  bool bVar29;
+  SvUserMoveWorkersThinkQueue *pSVar19;
+  void *pvVar20;
+  ThreadContext TVar21;
+  usercmd_s *puVar22;
+  ulonglong uVar23;
+  SvClientMP *cl;
+  usercmd_s *puVar24;
+  longlong lVar25;
+  uint uVar26;
+  bool bVar27;
   undefined1 auStackY_198 [32];
   uint local_158 [4];
   usercmd_s local_148;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_1 == (void *)0x0) {
+  if (cmdInfo == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                        ,0x146,ASSERT_TYPE_ASSERT,"( cmdInfo )","%s");
@@ -483,8 +483,8 @@ void __cdecl SV_UserMoveWorkersMP_ExecuteClientThinkCmd(void *param_1)
                       );
   }
   SV_Timing_StartWorkerContext();
-  pSVar20 = s_userMoveWorkersMp_data.userCmdThinkQueue;
-  uVar6 = *(uint *)param_1;
+  pSVar19 = s_userMoveWorkersMp_data.userCmdThinkQueue;
+  uVar6 = *(uint *)cmdInfo;
   if (s_userMoveWorkersMp_data.userCmdThinkCount <= uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
@@ -494,107 +494,107 @@ void __cdecl SV_UserMoveWorkersMP_ExecuteClientThinkCmd(void *param_1)
                        "clientNum doesn\'t index s_userMoveWorkersMp_data.userCmdThinkCount\n\t%i not in [0, %i)"
                       );
   }
-  lVar27 = 2;
-  puVar23 = s_userMoveWorkersMp_data.userCmdThinkQueue[uVar6].cmds +
+  lVar25 = 2;
+  puVar22 = s_userMoveWorkersMp_data.userCmdThinkQueue[uVar6].cmds +
             s_userMoveWorkersMp_data.userCmdThinkQueue[uVar6].readIndex;
-  puVar26 = &local_148;
+  puVar24 = &local_148;
   do {
-    puVar1 = (usercmd_s *)((puVar26->offHand).attachmentVariationIndices + 5);
-    UVar10 = puVar23->stateFlags;
-    iVar5 = puVar23->serverTime;
-    puVar2 = (usercmd_s *)((puVar23->offHand).attachmentVariationIndices + 5);
-    puVar26->buttons = puVar23->buttons;
-    puVar26->stateFlags = UVar10;
-    puVar26->serverTime = iVar5;
-    iVar5 = puVar23->inputTime;
-    bVar8 = (puVar23->angles).xy;
-    puVar26->commandTime = puVar23->commandTime;
-    puVar26->inputTime = iVar5;
-    (puVar26->angles).xy = bVar8;
-    uVar9 = *(undefined8 *)((puVar23->weapon).stickerIndices + 1);
-    *(undefined8 *)((longlong)&puVar26->angles + 8) =
-         *(undefined8 *)((longlong)&puVar23->angles + 8);
-    *(undefined8 *)((puVar26->weapon).stickerIndices + 1) = uVar9;
-    uVar11 = (puVar23->weapon).weaponAttachments[0];
-    uVar12 = (puVar23->weapon).weaponAttachments[1];
-    uVar13 = (puVar23->weapon).weaponAttachments[2];
-    uVar14 = (puVar23->weapon).weaponAttachments[3];
-    uVar15 = (puVar23->weapon).weaponAttachments[4];
-    uVar16 = (puVar23->weapon).weaponAttachments[5];
-    uVar9 = *(undefined8 *)((puVar23->weapon).weaponAttachments + 6);
-    (puVar26->weapon).weaponOthers = (puVar23->weapon).weaponOthers;
-    (puVar26->weapon).weaponAttachments[0] = uVar11;
-    (puVar26->weapon).weaponAttachments[1] = uVar12;
-    (puVar26->weapon).weaponAttachments[2] = uVar13;
-    (puVar26->weapon).weaponAttachments[3] = uVar14;
-    (puVar26->weapon).weaponAttachments[4] = uVar15;
-    (puVar26->weapon).weaponAttachments[5] = uVar16;
-    *(undefined8 *)((puVar26->weapon).weaponAttachments + 6) = uVar9;
-    uVar9 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 9);
-    *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 1) =
-         *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 1);
-    *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 9) = uVar9;
-    uVar9 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 0x19);
-    *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 0x11) =
-         *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 0x11);
-    *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 0x19) = uVar9;
-    uVar17 = (puVar23->offHand).stickerIndices[0];
-    uVar18 = (puVar23->offHand).stickerIndices[1];
-    uVar19 = (puVar23->offHand).stickerIndices[2];
-    uVar9 = *(undefined8 *)((puVar23->offHand).stickerIndices + 3);
-    (puVar26->offHand).weaponIdx = (puVar23->offHand).weaponIdx;
-    (puVar26->offHand).stickerIndices[0] = uVar17;
-    (puVar26->offHand).stickerIndices[1] = uVar18;
-    (puVar26->offHand).stickerIndices[2] = uVar19;
-    *(undefined8 *)((puVar26->offHand).stickerIndices + 3) = uVar9;
-    uVar9 = *(undefined8 *)((puVar23->offHand).weaponAttachments + 10);
-    *(undefined8 *)((puVar26->offHand).weaponAttachments + 2) =
-         *(undefined8 *)((puVar23->offHand).weaponAttachments + 2);
-    *(undefined8 *)((puVar26->offHand).weaponAttachments + 10) = uVar9;
-    lVar27 = lVar27 + -1;
-    puVar23 = puVar2;
-    puVar26 = puVar1;
-  } while (lVar27 != 0);
+    puVar1 = (usercmd_s *)((puVar24->offHand).attachmentVariationIndices + 5);
+    UVar9 = puVar22->stateFlags;
+    iVar5 = puVar22->serverTime;
+    puVar2 = (usercmd_s *)((puVar22->offHand).attachmentVariationIndices + 5);
+    puVar24->buttons = puVar22->buttons;
+    puVar24->stateFlags = UVar9;
+    puVar24->serverTime = iVar5;
+    iVar5 = puVar22->inputTime;
+    bVar7 = (puVar22->angles).xy;
+    puVar24->commandTime = puVar22->commandTime;
+    puVar24->inputTime = iVar5;
+    (puVar24->angles).xy = bVar7;
+    uVar8 = *(undefined8 *)((puVar22->weapon).stickerIndices + 1);
+    *(undefined8 *)((longlong)&puVar24->angles + 8) =
+         *(undefined8 *)((longlong)&puVar22->angles + 8);
+    *(undefined8 *)((puVar24->weapon).stickerIndices + 1) = uVar8;
+    uVar10 = (puVar22->weapon).weaponAttachments[0];
+    uVar11 = (puVar22->weapon).weaponAttachments[1];
+    uVar12 = (puVar22->weapon).weaponAttachments[2];
+    uVar13 = (puVar22->weapon).weaponAttachments[3];
+    uVar14 = (puVar22->weapon).weaponAttachments[4];
+    uVar15 = (puVar22->weapon).weaponAttachments[5];
+    uVar8 = *(undefined8 *)((puVar22->weapon).weaponAttachments + 6);
+    (puVar24->weapon).weaponOthers = (puVar22->weapon).weaponOthers;
+    (puVar24->weapon).weaponAttachments[0] = uVar10;
+    (puVar24->weapon).weaponAttachments[1] = uVar11;
+    (puVar24->weapon).weaponAttachments[2] = uVar12;
+    (puVar24->weapon).weaponAttachments[3] = uVar13;
+    (puVar24->weapon).weaponAttachments[4] = uVar14;
+    (puVar24->weapon).weaponAttachments[5] = uVar15;
+    *(undefined8 *)((puVar24->weapon).weaponAttachments + 6) = uVar8;
+    uVar8 = *(undefined8 *)((puVar22->weapon).attachmentVariationIndices + 9);
+    *(undefined8 *)((puVar24->weapon).attachmentVariationIndices + 1) =
+         *(undefined8 *)((puVar22->weapon).attachmentVariationIndices + 1);
+    *(undefined8 *)((puVar24->weapon).attachmentVariationIndices + 9) = uVar8;
+    uVar8 = *(undefined8 *)((puVar22->weapon).attachmentVariationIndices + 0x19);
+    *(undefined8 *)((puVar24->weapon).attachmentVariationIndices + 0x11) =
+         *(undefined8 *)((puVar22->weapon).attachmentVariationIndices + 0x11);
+    *(undefined8 *)((puVar24->weapon).attachmentVariationIndices + 0x19) = uVar8;
+    uVar16 = (puVar22->offHand).stickerIndices[0];
+    uVar17 = (puVar22->offHand).stickerIndices[1];
+    uVar18 = (puVar22->offHand).stickerIndices[2];
+    uVar8 = *(undefined8 *)((puVar22->offHand).stickerIndices + 3);
+    (puVar24->offHand).weaponIdx = (puVar22->offHand).weaponIdx;
+    (puVar24->offHand).stickerIndices[0] = uVar16;
+    (puVar24->offHand).stickerIndices[1] = uVar17;
+    (puVar24->offHand).stickerIndices[2] = uVar18;
+    *(undefined8 *)((puVar24->offHand).stickerIndices + 3) = uVar8;
+    uVar8 = *(undefined8 *)((puVar22->offHand).weaponAttachments + 10);
+    *(undefined8 *)((puVar24->offHand).weaponAttachments + 2) =
+         *(undefined8 *)((puVar22->offHand).weaponAttachments + 2);
+    *(undefined8 *)((puVar24->offHand).weaponAttachments + 10) = uVar8;
+    lVar25 = lVar25 + -1;
+    puVar22 = puVar2;
+    puVar24 = puVar1;
+  } while (lVar25 != 0);
   puVar1->buttons = puVar2->buttons;
-  TVar22 = Sys_GetCurrentThreadContext();
-  pvVar21 = ThreadLocalStoragePointer;
-  if (THREAD_CONTEXT_IMAGE_RECORD < TVar22) {
+  TVar21 = Sys_GetCurrentThreadContext();
+  pvVar20 = ThreadLocalStoragePointer;
+  if (THREAD_CONTEXT_IMAGE_RECORD < TVar21) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                        ,0x3b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadIndex ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadIndex doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  puVar3 = s_userMoveWorkersMp_data.inWorkerContext.m_workerActive + TVar22;
-  if (s_userMoveWorkersMp_data.inWorkerContext.m_workerActive[TVar22] != 0) {
+  puVar3 = s_userMoveWorkersMp_data.inWorkerContext.m_workerActive + TVar21;
+  if (s_userMoveWorkersMp_data.inWorkerContext.m_workerActive[TVar21] != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                        ,0x154,ASSERT_TYPE_ASSERT,
                        "( !s_userMoveWorkersMp_data.inWorkerContext.Test( context ) )","%s");
   }
-  if (THREAD_CONTEXT_IMAGE_RECORD < TVar22) {
+  if (THREAD_CONTEXT_IMAGE_RECORD < TVar21) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                        ,0x2f,ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadIndex ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadIndex doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  bVar29 = SvClient::ms_allocatedType != MP;
-  uVar24 = (ulonglong)_tls_index;
+  bVar27 = SvClient::ms_allocatedType != MP;
+  uVar23 = (ulonglong)_tls_index;
   *puVar3 = 1;
-  uVar28 = *(uint *)param_1;
-  lVar27 = *(longlong *)((longlong)pvVar21 + uVar24 * 8);
-  pBVar7 = *(BgStatic **)(lVar27 + 0x110);
-  *(undefined8 *)(lVar27 + 0x110) = 0;
-  if (bVar29) {
+  uVar26 = *(uint *)cmdInfo;
+  lVar25 = *(longlong *)((longlong)pvVar20 + uVar23 * 8);
+  activeBgs = *(BgStatic **)(lVar25 + 0x110);
+  *(undefined8 *)(lVar25 + 0x110) = 0;
+  if (bVar27) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar25 = (SvClientMP *)SvClient::GetCommonClient(uVar28);
-  SV_ClientMP_ThinkInternal(pSVar25,&local_148);
-  BgStatic::RestoreActiveStatics(pBVar7);
-  if (THREAD_CONTEXT_IMAGE_RECORD < TVar22) {
+  cl = (SvClientMP *)SvClient::GetCommonClient(uVar26);
+  SV_ClientMP_ThinkInternal(cl,&local_148);
+  BgStatic::RestoreActiveStatics(activeBgs);
+  if (THREAD_CONTEXT_IMAGE_RECORD < TVar21) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                        ,0x35,ASSERT_TYPE_ASSERT,
@@ -602,10 +602,10 @@ void __cdecl SV_UserMoveWorkersMP_ExecuteClientThinkCmd(void *param_1)
                        "threadIndex doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
   *puVar3 = 0;
-  pSVar20[uVar6].readIndex = (pSVar20[uVar6].readIndex + 1) % 6;
-  uVar6 = *(uint *)param_1;
-  bVar29 = Sys_IsServerUserMoveWorker();
-  if (!bVar29) {
+  pSVar19[uVar6].readIndex = (pSVar19[uVar6].readIndex + 1) % 6;
+  uVar6 = *(uint *)cmdInfo;
+  bVar27 = Sys_IsServerUserMoveWorker();
+  if (!bVar27) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                        ,0xdd,ASSERT_TYPE_ASSERT,"( Sys_IsServerUserMoveWorker() )","%s");
@@ -630,9 +630,9 @@ void __cdecl SV_UserMoveWorkersMP_ExecuteClientThinkCmd(void *param_1)
   iVar5 = *plVar4;
   *plVar4 = *plVar4 + -1;
   UNLOCK();
-  uVar28 = iVar5 - 1;
-  if ((-1 < (int)uVar28) && (uVar28 < 6)) {
-    if (0 < (int)uVar28) {
+  uVar26 = iVar5 - 1;
+  if ((-1 < (int)uVar26) && (uVar26 < 6)) {
+    if (0 < (int)uVar26) {
       local_158[0] = uVar6;
       Sys_AddWorkerCmd(WRKCMD_SV_CLIENT_THINK,local_158);
     }
@@ -701,14 +701,14 @@ void __cdecl SV_UserMoveWorkersMP_CheckNoWorkInProgress(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl SV_UserMoveWorkersMP_TryStartClientExtrapCmd(uint param_1)
+bool __cdecl SV_UserMoveWorkersMP_TryStartClientExtrapCmd(uint clientNum)
 
 {
   uint local_res10 [6];
   
   if (s_userMoveWorkersMp_data.workersEnabled) {
     s_userMoveWorkersMp_data.workInProgress = true;
-    local_res10[0] = param_1;
+    local_res10[0] = clientNum;
     G_Main_UserMoveWorkersBegin();
     Sys_AddWorkerCmd(WRKCMD_SV_CLIENT_EXTRAP,local_res10);
     return true;
@@ -723,34 +723,34 @@ bool __cdecl SV_UserMoveWorkersMP_TryStartClientExtrapCmd(uint param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl SV_UserMoveWorkersMP_ExecuteClientExtrapCmd(void *param_1)
+void __cdecl SV_UserMoveWorkersMP_ExecuteClientExtrapCmd(void *cmdInfo)
 
 {
   uint *puVar1;
   longlong lVar2;
-  BgStatic *pBVar3;
-  ThreadContext TVar4;
+  BgStatic *activeBgs;
+  ThreadContext TVar3;
   
   SV_Timing_StartWorkerContext();
   lVar2 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
-  pBVar3 = *(BgStatic **)(lVar2 + 0x110);
+  activeBgs = *(BgStatic **)(lVar2 + 0x110);
   *(undefined8 *)(lVar2 + 0x110) = 0;
-  TVar4 = Sys_GetCurrentThreadContext();
-  if (THREAD_CONTEXT_IMAGE_RECORD < TVar4) {
+  TVar3 = Sys_GetCurrentThreadContext();
+  if (THREAD_CONTEXT_IMAGE_RECORD < TVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                        ,0x3b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadIndex ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadIndex doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  puVar1 = s_userMoveWorkersMp_data.inWorkerContext.m_workerActive + TVar4;
-  if (s_userMoveWorkersMp_data.inWorkerContext.m_workerActive[TVar4] != 0) {
+  puVar1 = s_userMoveWorkersMp_data.inWorkerContext.m_workerActive + TVar3;
+  if (s_userMoveWorkersMp_data.inWorkerContext.m_workerActive[TVar3] != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                        ,0x1ad,ASSERT_TYPE_ASSERT,
                        "( !s_userMoveWorkersMp_data.inWorkerContext.Test( context ) )","%s");
   }
-  if (THREAD_CONTEXT_IMAGE_RECORD < TVar4) {
+  if (THREAD_CONTEXT_IMAGE_RECORD < TVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                        ,0x2f,ASSERT_TYPE_ASSERT,
@@ -758,8 +758,8 @@ void __cdecl SV_UserMoveWorkersMP_ExecuteClientExtrapCmd(void *param_1)
                        "threadIndex doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
   *puVar1 = 1;
-  SV_ClientMP_Extrapolate(*(int *)param_1);
-  if (THREAD_CONTEXT_IMAGE_RECORD < TVar4) {
+  SV_ClientMP_Extrapolate(*(int *)cmdInfo);
+  if (THREAD_CONTEXT_IMAGE_RECORD < TVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_usermove_workers_mp.cpp"
                        ,0x35,ASSERT_TYPE_ASSERT,
@@ -767,7 +767,7 @@ void __cdecl SV_UserMoveWorkersMP_ExecuteClientExtrapCmd(void *param_1)
                        "threadIndex doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
   *puVar1 = 0;
-  BgStatic::RestoreActiveStatics(pBVar3);
+  BgStatic::RestoreActiveStatics(activeBgs);
   SV_Timing_EndWorkerContext();
   return;
 }

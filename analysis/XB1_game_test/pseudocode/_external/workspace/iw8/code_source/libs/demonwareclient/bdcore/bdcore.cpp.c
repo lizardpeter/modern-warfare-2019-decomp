@@ -3,11 +3,11 @@
 // 14358D5A0  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcore.cpp:18)
 // global m_initialized 1564c4e0a HighGlobal bool (1)
 
-void __cdecl bdCore::init(bool param_1)
+void __cdecl bdCore::init(bool defaultMemoryFunctions)
 
 {
   if (!m_initialized) {
-    if (param_1) {
+    if (defaultMemoryFunctions) {
       bdMemory::setAllocateFunc(bdMallocMemory::allocate);
       bdMemory::setAlignedAllocateFunc(bdMallocMemory::alignedAllocate);
       bdMemory::setDeallocateFunc(bdMallocMemory::deallocate);

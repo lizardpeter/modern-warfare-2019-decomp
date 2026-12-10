@@ -12,46 +12,45 @@ int __thiscall hknpDefaultBroadPhaseConfig::getNumLayers(hknpDefaultBroadPhaseCo
 // 142F70370  getLayer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/broadphase/hknpbroadphaseconfig.cpp:18)
 
 void __thiscall
-hknpDefaultBroadPhaseConfig::getLayer
-          (hknpDefaultBroadPhaseConfig *this,uchar param_1,Layer *param_2)
+hknpDefaultBroadPhaseConfig::getLayer(hknpDefaultBroadPhaseConfig *this,uchar index,Layer *layerOut)
 
 {
-  switch(param_1) {
+  switch(index) {
   case '\0':
-    param_2->m_filterMask = '\x02';
-    param_2->m_collideWithLayerMask = 0x1d;
-    param_2->m_isVolatile = '\x01';
-    param_2->m_recollideOnDirty = '\x01';
+    layerOut->m_filterMask = '\x02';
+    layerOut->m_collideWithLayerMask = 0x1d;
+    layerOut->m_isVolatile = '\x01';
+    layerOut->m_recollideOnDirty = '\x01';
     return;
   case '\x01':
-    param_2->m_filterMask = '\x03';
-    param_2->m_collideWithLayerMask = 0;
-    param_2->m_isVolatile = '\x01';
-    param_2->m_recollideOnDirty = '\0';
+    layerOut->m_filterMask = '\x03';
+    layerOut->m_collideWithLayerMask = 0;
+    layerOut->m_isVolatile = '\x01';
+    layerOut->m_recollideOnDirty = '\0';
     return;
   case '\x02':
-    param_2->m_filterMask = '\x02';
-    param_2->m_collideWithLayerMask = 9;
-    param_2->m_isVolatile = '\0';
-    param_2->m_recollideOnDirty = '\0';
+    layerOut->m_filterMask = '\x02';
+    layerOut->m_collideWithLayerMask = 9;
+    layerOut->m_isVolatile = '\0';
+    layerOut->m_recollideOnDirty = '\0';
     return;
   case '\x03':
-    param_2->m_filterMask = '\x01';
-    param_2->m_collideWithLayerMask = 5;
-    param_2->m_isVolatile = '\0';
-    param_2->m_recollideOnDirty = '\x01';
+    layerOut->m_filterMask = '\x01';
+    layerOut->m_collideWithLayerMask = 5;
+    layerOut->m_isVolatile = '\0';
+    layerOut->m_recollideOnDirty = '\x01';
     return;
   case '\x04':
-    param_2->m_filterMask = '\x01';
-    param_2->m_collideWithLayerMask = 1;
-    param_2->m_isVolatile = '\0';
-    param_2->m_recollideOnDirty = '\0';
+    layerOut->m_filterMask = '\x01';
+    layerOut->m_collideWithLayerMask = 1;
+    layerOut->m_isVolatile = '\0';
+    layerOut->m_recollideOnDirty = '\0';
     return;
   case '\x05':
-    param_2->m_filterMask = '\x04';
-    param_2->m_collideWithLayerMask = 0;
-    param_2->m_isVolatile = '\x01';
-    param_2->m_recollideOnDirty = '\0';
+    layerOut->m_filterMask = '\x04';
+    layerOut->m_collideWithLayerMask = 0;
+    layerOut->m_isVolatile = '\x01';
+    layerOut->m_recollideOnDirty = '\0';
   }
   return;
 }
@@ -61,8 +60,8 @@ hknpDefaultBroadPhaseConfig::getLayer
 
 void __thiscall
 hknpDefaultBroadPhaseConfig::getLayerIndices
-          (hknpDefaultBroadPhaseConfig *this,hknpBodyId *param_1,int param_2,hknpBody *param_3,
-          uchar *param_4)
+          (hknpDefaultBroadPhaseConfig *this,hknpBodyId *bodyIds,int numBodyIds,hknpBody *bodyBuffer
+          ,uchar *layerIndicesOut)
 
 {
   hknpCollisionFlags hVar1;
@@ -71,15 +70,15 @@ hknpDefaultBroadPhaseConfig::getLayerIndices
   ushort uVar4;
   longlong lVar5;
   
-  lVar5 = (longlong)param_2;
-  if (0 < param_2) {
+  lVar5 = (longlong)numBodyIds;
+  if (0 < numBodyIds) {
     do {
-      uVar3 = param_1->m_serialAndIndex & 0xffffff;
-      hVar1 = param_3[uVar3].m_flags;
+      uVar3 = bodyIds->m_serialAndIndex & 0xffffff;
+      hVar1 = bodyBuffer[uVar3].m_flags;
       if (((uint)hVar1 & 0x20) == 0) {
         if (((uint)hVar1 >> 8 & 1) == 0) {
           if (((uint)hVar1 & 8) == 0) {
-            uVar4 = (ushort)param_3[uVar3].m_collisionControl & 0x11;
+            uVar4 = (ushort)bodyBuffer[uVar3].m_collisionControl & 0x11;
             if (((uint)hVar1 & 1) == 0) {
               uVar2 = '\x02';
               if (uVar4 != 0) {
@@ -101,9 +100,9 @@ hknpDefaultBroadPhaseConfig::getLayerIndices
       else {
         uVar2 = '\x05';
       }
-      *param_4 = uVar2;
-      param_1 = param_1 + 1;
-      param_4 = param_4 + 1;
+      *layerIndicesOut = uVar2;
+      bodyIds = bodyIds + 1;
+      layerIndicesOut = layerIndicesOut + 1;
       lVar5 = lVar5 + -1;
     } while (lVar5 != 0);
   }

@@ -66,7 +66,7 @@ float __thiscall Umbra::Random::get(Random *this)
 
 // 1438BF5F0  reset  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrarandom.cpp:85)
 
-void __thiscall Umbra::Random::reset(Random *this,uint param_1)
+void __thiscall Umbra::Random::reset(Random *this,uint seed)
 
 {
   uint uVar1;
@@ -75,8 +75,8 @@ void __thiscall Umbra::Random::reset(Random *this,uint param_1)
   longlong lVar4;
   
   uVar1 = 0xffffffff;
-  if (param_1 != 0) {
-    uVar1 = param_1;
+  if (seed != 0) {
+    uVar1 = seed;
   }
   uVar1 = uVar1 ^ uVar1 << 0xd;
   uVar1 = uVar1 ^ uVar1 >> 0x11;

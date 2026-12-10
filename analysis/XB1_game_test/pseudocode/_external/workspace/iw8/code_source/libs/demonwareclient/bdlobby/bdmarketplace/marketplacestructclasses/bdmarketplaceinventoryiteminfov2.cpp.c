@@ -331,12 +331,12 @@ void __thiscall bdMarketplaceInventoryItemInfoV2::reset(bdMarketplaceInventoryIt
 // 1436F4CE0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:36)
 
 bdStructFixedSizeString<10> * __thiscall
-bdStructFixedSizeString<10>::operator=(bdStructFixedSizeString<10> *this,char *param_1)
+bdStructFixedSizeString<10>::operator=(bdStructFixedSizeString<10> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0xb);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0xb);
   if (10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -354,12 +354,12 @@ bdStructFixedSizeString<10>::operator=(bdStructFixedSizeString<10> *this,char *p
 // 1436F4DB0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:36)
 
 bdStructFixedSizeString<769> * __thiscall
-bdStructFixedSizeString<769>::operator=(bdStructFixedSizeString<769> *this,char *param_1)
+bdStructFixedSizeString<769>::operator=(bdStructFixedSizeString<769> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x302);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x302);
   if (0x301 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -378,7 +378,7 @@ bdStructFixedSizeString<769>::operator=(bdStructFixedSizeString<769> *this,char 
 
 bdMarketplaceInventoryItemInfoV2 * __thiscall
 bdMarketplaceInventoryItemInfoV2::bdMarketplaceInventoryItemInfoV2
-          (bdMarketplaceInventoryItemInfoV2 *this,bdMarketplaceInventoryItemInfoV2 *param_1)
+          (bdMarketplaceInventoryItemInfoV2 *this,bdMarketplaceInventoryItemInfoV2 *other)
 
 {
   undefined8 uVar1;
@@ -399,41 +399,41 @@ bdMarketplaceInventoryItemInfoV2::bdMarketplaceInventoryItemInfoV2
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_data + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x14) =
        &_vftable__for__bdReferencable__;
-  this->m_itemId = param_1->m_itemId;
-  this->m_quantity = param_1->m_quantity;
-  this->m_xp = param_1->m_xp;
-  this->m_dataSize = param_1->m_dataSize;
-  this->m_isRental = param_1->m_isRental;
-  this->m_expiry = param_1->m_expiry;
-  this->m_usageExpiry = param_1->m_usageExpiry;
-  this->m_lastUpdate = param_1->m_lastUpdate;
-  this->m_collisionField = param_1->m_collisionField;
-  this->m_expiryDuration = param_1->m_expiryDuration;
-  this->m_sourceType = param_1->m_sourceType;
+  this->m_itemId = other->m_itemId;
+  this->m_quantity = other->m_quantity;
+  this->m_xp = other->m_xp;
+  this->m_dataSize = other->m_dataSize;
+  this->m_isRental = other->m_isRental;
+  this->m_expiry = other->m_expiry;
+  this->m_usageExpiry = other->m_usageExpiry;
+  this->m_lastUpdate = other->m_lastUpdate;
+  this->m_collisionField = other->m_collisionField;
+  this->m_expiryDuration = other->m_expiryDuration;
+  this->m_sourceType = other->m_sourceType;
   bdStructFixedSizeString<769>::bdStructFixedSizeString<769>(&this->m_itemName);
   bdStructFixedSizeString<10>::bdStructFixedSizeString<10>(&this->m_itemType);
   bdStructFixedSizeString<10>::bdStructFixedSizeString<10>(&this->m_itemSubtype);
-  this->m_isConsumable = param_1->m_isConsumable;
-  this->m_isExpirable = param_1->m_isExpirable;
-  this->m_maxQuantity = param_1->m_maxQuantity;
-  this->m_maxUsageTime = param_1->m_maxUsageTime;
-  this->m_platformSince = param_1->m_platformSince;
-  this->m_platformUntil = param_1->m_platformUntil;
-  uVar1 = *(undefined8 *)(param_1->m_data + 8);
-  uVar2 = *(undefined8 *)(param_1->m_data + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_data + 0x18);
-  *(undefined8 *)this->m_data = *(undefined8 *)param_1->m_data;
+  this->m_isConsumable = other->m_isConsumable;
+  this->m_isExpirable = other->m_isExpirable;
+  this->m_maxQuantity = other->m_maxQuantity;
+  this->m_maxUsageTime = other->m_maxUsageTime;
+  this->m_platformSince = other->m_platformSince;
+  this->m_platformUntil = other->m_platformUntil;
+  uVar1 = *(undefined8 *)(other->m_data + 8);
+  uVar2 = *(undefined8 *)(other->m_data + 0x10);
+  uVar3 = *(undefined8 *)(other->m_data + 0x18);
+  *(undefined8 *)this->m_data = *(undefined8 *)other->m_data;
   *(undefined8 *)(this->m_data + 8) = uVar1;
   *(undefined8 *)(this->m_data + 0x10) = uVar2;
   *(undefined8 *)(this->m_data + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_data + 0x28);
-  uVar2 = *(undefined8 *)(param_1->m_data + 0x30);
-  uVar3 = *(undefined8 *)(param_1->m_data + 0x38);
-  *(undefined8 *)(this->m_data + 0x20) = *(undefined8 *)(param_1->m_data + 0x20);
+  uVar1 = *(undefined8 *)(other->m_data + 0x28);
+  uVar2 = *(undefined8 *)(other->m_data + 0x30);
+  uVar3 = *(undefined8 *)(other->m_data + 0x38);
+  *(undefined8 *)(this->m_data + 0x20) = *(undefined8 *)(other->m_data + 0x20);
   *(undefined8 *)(this->m_data + 0x28) = uVar1;
   *(undefined8 *)(this->m_data + 0x30) = uVar2;
   *(undefined8 *)(this->m_data + 0x38) = uVar3;
-  pbVar5 = &param_1->m_itemName;
+  pbVar5 = &other->m_itemName;
   lVar6 = 6;
   pbVar7 = &this->m_itemName;
   do {
@@ -468,15 +468,15 @@ bdMarketplaceInventoryItemInfoV2::bdMarketplaceInventoryItemInfoV2
   } while (lVar6 != 0);
   *(undefined2 *)((bdStructFixedSizeString<769> *)(pcVar4 + 0x80))->m_buffer =
        *(undefined2 *)pbVar5->m_buffer;
-  *(undefined8 *)(this->m_itemType).m_buffer = *(undefined8 *)(param_1->m_itemType).m_buffer;
+  *(undefined8 *)(this->m_itemType).m_buffer = *(undefined8 *)(other->m_itemType).m_buffer;
   *(undefined2 *)((this->m_itemType).m_buffer + 8) =
-       *(undefined2 *)((param_1->m_itemType).m_buffer + 8);
-  (this->m_itemType).m_buffer[10] = (param_1->m_itemType).m_buffer[10];
-  *(undefined8 *)(this->m_itemSubtype).m_buffer = *(undefined8 *)(param_1->m_itemSubtype).m_buffer;
+       *(undefined2 *)((other->m_itemType).m_buffer + 8);
+  (this->m_itemType).m_buffer[10] = (other->m_itemType).m_buffer[10];
+  *(undefined8 *)(this->m_itemSubtype).m_buffer = *(undefined8 *)(other->m_itemSubtype).m_buffer;
   *(undefined2 *)((this->m_itemSubtype).m_buffer + 8) =
-       *(undefined2 *)((param_1->m_itemSubtype).m_buffer + 8);
-  (this->m_itemSubtype).m_buffer[10] = (param_1->m_itemSubtype).m_buffer[10];
-  bdStrlcpy(this->m_platform,param_1->m_platform,0xb);
+       *(undefined2 *)((other->m_itemSubtype).m_buffer + 8);
+  (this->m_itemSubtype).m_buffer[10] = (other->m_itemSubtype).m_buffer[10];
+  bdStrlcpy(this->m_platform,other->m_platform,0xb);
   return this;
 }
 
@@ -503,64 +503,68 @@ char * __thiscall bdStructFixedSizeString<769>::getBuffer(bdStructFixedSizeStrin
 
 bool __thiscall
 bdMarketplaceInventoryItemInfoV2::deserialize
-          (bdMarketplaceInventoryItemInfoV2 *this,bdStructBufferDeserializer *param_1)
+          (bdMarketplaceInventoryItemInfoV2 *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt32(param_1,1,&this->m_itemId);
+  bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,1,&this->m_itemId);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt32(param_1,2,&this->m_quantity);
+    bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,2,&this->m_quantity);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt32(param_1,3,&this->m_xp);
+      bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,3,&this->m_xp);
       if (bVar1) {
-        bVar1 = bdStructBufferDeserializer::readBlob(param_1,4,this->m_data,0x40,&this->m_dataSize);
+        bVar1 = bdStructBufferDeserializer::readBlob
+                          (deserializer,4,this->m_data,0x40,&this->m_dataSize);
         if (bVar1) {
-          bVar1 = bdStructBufferDeserializer::readBool(param_1,5,&this->m_isRental);
+          bVar1 = bdStructBufferDeserializer::readBool(deserializer,5,&this->m_isRental);
           if (bVar1) {
-            bVar1 = bdStructBufferDeserializer::readUInt32(param_1,6,&this->m_expiry);
+            bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,6,&this->m_expiry);
             if (bVar1) {
-              bVar1 = bdStructBufferDeserializer::readUInt32(param_1,7,&this->m_usageExpiry);
+              bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,7,&this->m_usageExpiry);
               if (bVar1) {
-                bVar1 = bdStructBufferDeserializer::readUInt32(param_1,8,&this->m_lastUpdate);
+                bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,8,&this->m_lastUpdate);
                 if (bVar1) {
-                  bVar1 = bdStructBufferDeserializer::readUInt16(param_1,9,&this->m_collisionField);
+                  bVar1 = bdStructBufferDeserializer::readUInt16
+                                    (deserializer,9,&this->m_collisionField);
                   if (bVar1) {
                     bVar1 = bdStructBufferDeserializer::readInt64
-                                      (param_1,10,&this->m_expiryDuration);
+                                      (deserializer,10,&this->m_expiryDuration);
                     if (bVar1) {
                       bVar1 = bdStructBufferDeserializer::readUInt32
-                                        (param_1,0xb,&this->m_sourceType);
+                                        (deserializer,0xb,&this->m_sourceType);
                       if (bVar1) {
                         bVar1 = bdStructBufferDeserializer::readString
-                                          (param_1,0xd,(this->m_itemName).m_buffer,0x302);
+                                          (deserializer,0xd,(this->m_itemName).m_buffer,0x302);
                         if (bVar1) {
                           bVar1 = bdStructBufferDeserializer::readString
-                                            (param_1,0xe,(this->m_itemType).m_buffer,0xb);
+                                            (deserializer,0xe,(this->m_itemType).m_buffer,0xb);
                           if (bVar1) {
                             bVar1 = bdStructBufferDeserializer::readString
-                                              (param_1,0xf,(this->m_itemSubtype).m_buffer,0xb);
+                                              (deserializer,0xf,(this->m_itemSubtype).m_buffer,0xb);
                             if (bVar1) {
                               bVar1 = bdStructBufferDeserializer::readBool
-                                                (param_1,0x10,&this->m_isConsumable);
+                                                (deserializer,0x10,&this->m_isConsumable);
                               if (bVar1) {
                                 bVar1 = bdStructBufferDeserializer::readBool
-                                                  (param_1,0x11,&this->m_isExpirable);
+                                                  (deserializer,0x11,&this->m_isExpirable);
                                 if (bVar1) {
                                   bVar1 = bdStructBufferDeserializer::readUInt32
-                                                    (param_1,0x12,&this->m_maxQuantity);
+                                                    (deserializer,0x12,&this->m_maxQuantity);
                                   if (bVar1) {
                                     bVar1 = bdStructBufferDeserializer::readUInt32
-                                                      (param_1,0x13,&this->m_maxUsageTime);
+                                                      (deserializer,0x13,&this->m_maxUsageTime);
                                     if (bVar1) {
                                       bVar1 = bdStructBufferDeserializer::readString
-                                                        (param_1,0x14,this->m_platform,0xb);
+                                                        (deserializer,0x14,this->m_platform,0xb);
                                       if (bVar1) {
                                         bVar1 = bdStructBufferDeserializer::readUInt32
-                                                          (param_1,0x15,&this->m_platformSince);
+                                                          (deserializer,0x15,&this->m_platformSince)
+                                        ;
                                         if (bVar1) {
                                           bVar1 = bdStructBufferDeserializer::readUInt32
-                                                            (param_1,0x16,&this->m_platformUntil);
+                                                            (deserializer,0x16,
+                                                             &this->m_platformUntil);
                                           if (bVar1) {
                                             return true;
                                           }
@@ -608,12 +612,12 @@ ulong64 __thiscall bdStructFixedSizeString<769>::getBufferSize(bdStructFixedSize
 
 // 1436F4F40  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall bdStructFixedSizeString<10>::copy(bdStructFixedSizeString<10> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<10>::copy(bdStructFixedSizeString<10> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0xb);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0xb);
   if (10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -630,12 +634,12 @@ void __thiscall bdStructFixedSizeString<10>::copy(bdStructFixedSizeString<10> *t
 
 // 1436F5000  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall bdStructFixedSizeString<769>::copy(bdStructFixedSizeString<769> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<769>::copy(bdStructFixedSizeString<769> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x302);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x302);
   if (0x301 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -654,12 +658,12 @@ void __thiscall bdStructFixedSizeString<769>::copy(bdStructFixedSizeString<769> 
 
 bool __thiscall
 bdStructBufferDeserializer::readString<10>
-          (bdStructBufferDeserializer *this,uint param_1,bdStructFixedSizeString<10> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdStructFixedSizeString<10> *string)
 
 {
   bool bVar1;
   
-  bVar1 = readString(this,param_1,param_2->m_buffer,0xb);
+  bVar1 = readString(this,tag,string->m_buffer,0xb);
   return bVar1;
 }
 
@@ -668,12 +672,12 @@ bdStructBufferDeserializer::readString<10>
 
 bool __thiscall
 bdStructBufferDeserializer::readString<769>
-          (bdStructBufferDeserializer *this,uint param_1,bdStructFixedSizeString<769> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdStructFixedSizeString<769> *string)
 
 {
   bool bVar1;
   
-  bVar1 = readString(this,param_1,param_2->m_buffer,0x302);
+  bVar1 = readString(this,tag,string->m_buffer,0x302);
   return bVar1;
 }
 

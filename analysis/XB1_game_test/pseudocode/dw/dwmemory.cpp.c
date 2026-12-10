@@ -5,18 +5,18 @@
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void * __cdecl DW_AlignedAllocate(ulong64 param_1,ulong64 param_2)
+void * __cdecl DW_AlignedAllocate(ulong64 size,ulong64 align)
 
 {
   void *pvVar1;
   ulong64 uVar2;
   
   uVar2 = 1;
-  if (param_1 != 0) {
-    uVar2 = param_1;
+  if (size != 0) {
+    uVar2 = size;
   }
   Sys_EnterCriticalSection(CRITSECT_DEMONWARE_ALLOC);
-  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_dwHeap,uVar2,param_2,false);
+  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_dwHeap,uVar2,align,false);
   if (pvVar1 == (void *)0x0) {
     Com_Printf(0,"[DW] Out of memory! Dumping heap contents...\n");
     ntl::nxheap::debug_print_blocks((nxheap *)&s_dwHeap);
@@ -40,12 +40,12 @@ void * __cdecl DW_AlignedAllocate(ulong64 param_1,ulong64 param_2)
 
 // 1419A5080  DW_Allocate  (dw/dwmemory.cpp:81)
 
-void * __cdecl DW_Allocate(ulong64 param_1)
+void * __cdecl DW_Allocate(ulong64 size)
 
 {
   void *pvVar1;
   
-  pvVar1 = DW_AlignedAllocate(param_1,8);
+  pvVar1 = DW_AlignedAllocate(size,8);
   return pvVar1;
 }
 
@@ -54,12 +54,12 @@ void * __cdecl DW_Allocate(ulong64 param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl DW_Deallocate(void *param_1)
+void __cdecl DW_Deallocate(void *ptr)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (ptr != (void *)0x0) {
     Sys_EnterCriticalSection(CRITSECT_DEMONWARE_ALLOC);
-    ntl::nxheap::free((nxheap *)&s_dwHeap,param_1);
+    ntl::nxheap::free((nxheap *)&s_dwHeap,ptr);
     Sys_LeaveCriticalSection(CRITSECT_DEMONWARE_ALLOC);
   }
   return;
@@ -71,18 +71,18 @@ void __cdecl DW_Deallocate(void *param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void * __cdecl DW_AlignedReallocate(void *param_1,ulong64 param_2,ulong64 param_3)
+void * __cdecl DW_AlignedReallocate(void *ptr,ulong64 size,ulong64 align)
 
 {
   void *pvVar1;
   ulong64 uVar2;
   
   uVar2 = 1;
-  if (param_2 != 0) {
-    uVar2 = param_2;
+  if (size != 0) {
+    uVar2 = size;
   }
   Sys_EnterCriticalSection(CRITSECT_DEMONWARE_ALLOC);
-  pvVar1 = ntl::nxheap::reallocate((nxheap *)&s_dwHeap,param_1,uVar2,param_3,true);
+  pvVar1 = ntl::nxheap::reallocate((nxheap *)&s_dwHeap,ptr,uVar2,align,true);
   if (pvVar1 == (void *)0x0) {
     Com_Printf(0,"[DW] Out of memory! Dumping heap contents...\n");
     ntl::nxheap::debug_print_blocks((nxheap *)&s_dwHeap);
@@ -108,12 +108,12 @@ void * __cdecl DW_AlignedReallocate(void *param_1,ulong64 param_2,ulong64 param_
 
 // 1419A53B0  DW_Reallocate  (dw/dwmemory.cpp:130)
 
-void * __cdecl DW_Reallocate(void *param_1,ulong64 param_2)
+void * __cdecl DW_Reallocate(void *ptr,ulong64 size)
 
 {
   void *pvVar1;
   
-  pvVar1 = DW_AlignedReallocate(param_1,param_2,8);
+  pvVar1 = DW_AlignedReallocate(ptr,size,8);
   return pvVar1;
 }
 

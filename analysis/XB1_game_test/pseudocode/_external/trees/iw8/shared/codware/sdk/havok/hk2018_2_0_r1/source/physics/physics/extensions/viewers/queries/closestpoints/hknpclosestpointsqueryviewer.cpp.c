@@ -3,19 +3,19 @@
 // 143014640  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/queries/closestpoints/hknpclosestpointsqueryviewer.cpp:22)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpClosestPointsQueryViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpClosestPointsQueryViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   Options local_res10 [3];
   Var local_28;
   
   local_res10[0].m_colorBasedOnTime = false;
   local_res10[0].m_maxTimeMs = 0.1;
-  pVVar1 = hkReflect::Var::Var<hknpWorldQueryViewer::Options>(&local_28,local_res10,(UnusedType)0x0)
-  ;
+  options = hkReflect::Var::Var<hknpWorldQueryViewer::Options>
+                      (&local_28,local_res10,(UnusedType)0x0);
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Queries/Closest Points Queries",create,pVVar1,
+                    (factory,"Physics/Queries/Closest Points Queries",create,options,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -27,67 +27,67 @@ void __cdecl hknpClosestPointsQueryViewer::registerViewer(hkProcessFactory *para
 
 hkProcess * __cdecl
 hknpClosestPointsQueryViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *initialOptions)
 
 {
-  Options *pOVar1;
-  hkMemoryRouter *phVar2;
+  Options *options;
+  hkMemoryRouter *phVar1;
+  hknpClosestPointsQueryViewer *phVar2;
   hknpClosestPointsQueryViewer *phVar3;
-  hknpClosestPointsQueryViewer *phVar4;
+  hknpViewer *phVar4;
   hknpViewer *phVar5;
-  hknpViewer *phVar6;
   uint local_res10;
   hkArrayView<hkProcessContext_*> local_28;
   
-  pOVar1 = hkReflect::upCast<hknpWorldQueryViewer::Options,void>
-                     (param_2->m_addr,(param_2->m_type).m_type);
-  if (pOVar1 == (Options *)0x0) {
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+  options = hkReflect::upCast<hknpWorldQueryViewer::Options,void>
+                      (initialOptions->m_addr,(initialOptions->m_type).m_type);
+  if (options == (Options *)0x0) {
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar5 = (hknpViewer *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x78);
-    phVar6 = (hknpViewer *)0x0;
-    if (phVar5 != (hknpViewer *)0x0) {
-      local_28.m_begin = *(hkProcessContext ***)param_1;
-      local_28.m_end = local_28.m_begin + *(int *)&param_1->field_0x8;
+    phVar4 = (hknpViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x78);
+    phVar5 = (hknpViewer *)0x0;
+    if (phVar4 != (hknpViewer *)0x0) {
+      local_28.m_begin = *(hkProcessContext ***)contexts;
+      local_28.m_end = local_28.m_begin + *(int *)&contexts->field_0x8;
       local_res10 = local_res10 & 0xffffff00;
-      hknpViewer::hknpViewer(phVar5,&local_28);
-      phVar5[1]._padding_ = CONCAT44(0x3dcccccd,local_res10);
-      phVar5->_padding_ = (longlong)vftable_for_hkReferencedObject_;
-      phVar5->_padding_ = (longlong)vftable_for_hkProcess_;
-      phVar5[1]._padding_ = (longlong)vftable;
-      phVar6 = phVar5;
+      hknpViewer::hknpViewer(phVar4,&local_28);
+      phVar4[1]._padding_ = CONCAT44(0x3dcccccd,local_res10);
+      phVar4->_padding_ = (longlong)vftable_for_hkReferencedObject_;
+      phVar4->_padding_ = (longlong)vftable_for_hkProcess_;
+      phVar4[1]._padding_ = (longlong)vftable;
+      phVar5 = phVar4;
     }
-    phVar5 = (hknpViewer *)&phVar6->_padding_;
-    if (phVar6 == (hknpViewer *)0x0) {
-      phVar5 = (hknpViewer *)0x0;
+    phVar4 = (hknpViewer *)&phVar5->_padding_;
+    if (phVar5 == (hknpViewer *)0x0) {
+      phVar4 = (hknpViewer *)0x0;
     }
-    if ((*(byte *)&param_2->m_impl & 1) != 0) {
+    if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
-                ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+                ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
     }
-    return (hkProcess *)phVar5;
+    return (hkProcess *)phVar4;
   }
-  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar2 == (hkMemoryRouter *)0x0) {
-    phVar2 = hkMemoryRouter::s_fallbackRouter;
+  phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar1 == (hkMemoryRouter *)0x0) {
+    phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar3 = (hknpClosestPointsQueryViewer *)
-           (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x78);
-  phVar4 = (hknpClosestPointsQueryViewer *)0x0;
-  if (phVar3 != (hknpClosestPointsQueryViewer *)0x0) {
-    phVar4 = hknpClosestPointsQueryViewer(phVar3,param_1,pOVar1);
+  phVar2 = (hknpClosestPointsQueryViewer *)
+           (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x78);
+  phVar3 = (hknpClosestPointsQueryViewer *)0x0;
+  if (phVar2 != (hknpClosestPointsQueryViewer *)0x0) {
+    phVar3 = hknpClosestPointsQueryViewer(phVar2,contexts,options);
   }
-  phVar3 = (hknpClosestPointsQueryViewer *)&phVar4->field_0x18;
-  if (phVar4 == (hknpClosestPointsQueryViewer *)0x0) {
-    phVar3 = (hknpClosestPointsQueryViewer *)0x0;
+  phVar2 = (hknpClosestPointsQueryViewer *)&phVar3->field_0x18;
+  if (phVar3 == (hknpClosestPointsQueryViewer *)0x0) {
+    phVar2 = (hknpClosestPointsQueryViewer *)0x0;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
   }
-  return (hkProcess *)phVar3;
+  return (hkProcess *)phVar2;
 }
 
 
@@ -106,22 +106,22 @@ int __thiscall hknpClosestPointsQueryViewer::getProcessTag(hknpClosestPointsQuer
 hknpClosestPointsQueryViewer * __thiscall
 hknpClosestPointsQueryViewer::hknpClosestPointsQueryViewer
           (hknpClosestPointsQueryViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Options *param_2)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Options *options)
 
 {
   undefined3 uVar1;
   float fVar2;
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   *(undefined ***)this = hknpWorldQueryViewer::vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = hknpWorldQueryViewer::vftable_for_hkProcess_;
   *(undefined ***)&this->field_0x68 = hknpWorldQueryViewer::vftable;
-  uVar1 = *(undefined3 *)&param_2->field_0x1;
-  fVar2 = param_2->m_maxTimeMs;
-  this->field_0x70 = param_2->m_colorBasedOnTime;
+  uVar1 = *(undefined3 *)&options->field_0x1;
+  fVar2 = options->m_maxTimeMs;
+  this->field_0x70 = options->m_colorBasedOnTime;
   *(undefined3 *)&this->field_0x71 = uVar1;
   *(float *)&this->field_0x74 = fVar2;
   *(undefined ***)this = vftable_for_hkReferencedObject_;
@@ -137,8 +137,8 @@ hknpClosestPointsQueryViewer::hknpClosestPointsQueryViewer
 
 void __thiscall
 hknpClosestPointsQueryViewer::onClosestPointsQuery
-          (hknpClosestPointsQueryViewer *this,hknpClosestPointsQuery *param_1,hkTransformf *param_2,
-          hknpCollisionQueryCollector *param_3,float param_4)
+          (hknpClosestPointsQueryViewer *this,hknpClosestPointsQuery *query,
+          hkTransformf *queryShapeTransform,hknpCollisionQueryCollector *collector,float timeTaken)
 
 {
   longlong lVar1;
@@ -161,16 +161,16 @@ hknpClosestPointsQueryViewer::onClosestPointsQuery
       plVar4 = *(longlong **)
                 (*(longlong *)(lVar1 + 0x48) + -8 + (longlong)*(int *)(lVar1 + 0x50) * 8);
     }
-    cVar3 = (**(code **)(*plVar4 + 0x20))(plVar4,param_1,4,param_4,local_res8);
+    cVar3 = (**(code **)(*plVar4 + 0x20))(plVar4,query,4,timeTaken,local_res8);
     if (cVar3 == '\0') goto LAB_1430145d5;
   }
   else {
-    auVar2 = vminss_avx(ZEXT416((uint)(param_4 * 1000.0)),ZEXT416((uint)*(float *)&this->field_0xc))
-    ;
+    auVar2 = vminss_avx(ZEXT416((uint)(timeTaken * 1000.0)),
+                        ZEXT416((uint)*(float *)&this->field_0xc));
     local_res8[0] =
          hkColor::getSpectrumColor(auVar2._0_4_ / (*(float *)&this->field_0xc + 1.1920929e-07));
   }
-  draw(param_1->m_shape,param_2,param_3,local_res8[0],
+  draw(query->m_shape,queryShapeTransform,collector,local_res8[0],
        *(hkDebugDisplayHandler **)&this[-1].field_0x40,s_tag);
 LAB_1430145d5:
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -188,8 +188,9 @@ LAB_1430145d5:
 
 void __cdecl
 hknpClosestPointsQueryViewer::draw
-          (hknpShape *param_1,hkTransformf *param_2,hknpCollisionQueryCollector *param_3,
-          uint param_4,hkDebugDisplayHandler *param_5,int param_6)
+          (hknpShape *queryShape,hkTransformf *queryShapeTransform,
+          hknpCollisionQueryCollector *collector,uint color,hkDebugDisplayHandler *displayHandler,
+          int tag)
 
 {
   float fVar1;
@@ -215,19 +216,20 @@ hknpClosestPointsQueryViewer::draw
   local_a8._0_8_ = local_98;
   local_a8._8_4_ = 0;
   local_a8._12_4_ = 0x80000001;
-  hknpShapeUtil::buildShapeDisplayGeometries(param_1,CONVEX_RADIUS_DISPLAY_NONE,&local_a8,false);
-  uVar2 = param_3->m_numHits;
+  hknpShapeUtil::buildShapeDisplayGeometries(queryShape,CONVEX_RADIUS_DISPLAY_NONE,&local_a8,false);
+  uVar2 = collector->m_numHits;
   uVar5 = (ulonglong)uVar2;
-  (**(code **)(*(longlong *)param_5 + 0x170))(param_5);
-  local_d8 = param_2;
-  if (((int)uVar2 < 1) || (lVar3 = (**(code **)(*(longlong *)param_3 + 0x18))(param_3), lVar3 != 0))
-  {
-    local_c8 = param_6;
-    local_d0 = param_4 >> 1 & 0x7f000000 | param_4 & 0xffffff;
-    (**(code **)(*(longlong *)param_5 + 0x100))(param_5,local_b8,0,&local_a8);
+  (**(code **)(*(longlong *)displayHandler + 0x170))(displayHandler);
+  local_d8 = queryShapeTransform;
+  if (((int)uVar2 < 1) ||
+     (lVar3 = (**(code **)(*(longlong *)collector + 0x18))(collector), lVar3 != 0)) {
+    local_c8 = tag;
+    local_d0 = color >> 1 & 0x7f000000 | color & 0xffffff;
+    (**(code **)(*(longlong *)displayHandler + 0x100))(displayHandler,local_b8,0,&local_a8);
     if (((0 < (int)uVar2) &&
-        (lVar3 = (**(code **)(*(longlong *)param_3 + 0x18))(param_3), lVar3 != 0)) &&
-       (pfVar4 = (float *)(**(code **)(*(longlong *)param_3 + 0x18))(param_3), 0 < (int)uVar2)) {
+        (lVar3 = (**(code **)(*(longlong *)collector + 0x18))(collector), lVar3 != 0)) &&
+       (pfVar4 = (float *)(**(code **)(*(longlong *)collector + 0x18))(collector), 0 < (int)uVar2))
+    {
       uVar6 = 0x40800000;
       do {
         local_88.m_rotation._16_4_ = pfVar4[0];
@@ -235,37 +237,37 @@ hknpClosestPointsQueryViewer::draw
         local_88.m_rotation._24_4_ = pfVar4[2];
         local_88.m_rotation._28_4_ = pfVar4[3];
         fVar1 = pfVar4[8];
-        local_c0 = param_6;
+        local_c0 = tag;
         local_88.m_rotation._0_4_ = fVar1 * pfVar4[4] + *pfVar4;
         local_88.m_rotation._4_4_ = fVar1 * pfVar4[5] + pfVar4[1];
         local_88.m_rotation._8_4_ = fVar1 * pfVar4[6] + pfVar4[2];
         local_88.m_rotation._12_4_ = fVar1 * pfVar4[7] + pfVar4[3];
         local_d0 = 0;
         local_c8 = uVar6;
-        local_d8._0_4_ = param_4;
-        (**(code **)(*(longlong *)param_5 + 0xa8))
-                  (param_5,local_b8,0,(undefined1 *)((longlong)&local_88 + 0x10));
-        local_c0 = param_6;
+        local_d8._0_4_ = color;
+        (**(code **)(*(longlong *)displayHandler + 0xa8))
+                  (displayHandler,local_b8,0,(undefined1 *)((longlong)&local_88 + 0x10));
+        local_c0 = tag;
         local_d0 = 0;
-        local_d8 = (hkTransformf *)CONCAT44(local_d8._4_4_,param_4);
+        local_d8 = (hkTransformf *)CONCAT44(local_d8._4_4_,color);
         local_c8 = uVar6;
-        (**(code **)(*(longlong *)param_5 + 0xa8))(param_5,local_b4,0,&local_88);
+        (**(code **)(*(longlong *)displayHandler + 0xa8))(displayHandler,local_b4,0,&local_88);
         local_d8 = &local_88;
-        local_c8 = param_6;
-        local_d0 = param_4;
-        (**(code **)(*(longlong *)param_5 + 0xb0))
-                  (param_5,local_b0,0,(undefined1 *)((longlong)&local_88 + 0x10));
+        local_c8 = tag;
+        local_d0 = color;
+        (**(code **)(*(longlong *)displayHandler + 0xb0))
+                  (displayHandler,local_b0,0,(undefined1 *)((longlong)&local_88 + 0x10));
         pfVar4 = pfVar4 + 0x1c;
         uVar5 = uVar5 - 1;
       } while (uVar5 != 0);
     }
   }
   else {
-    local_c8 = param_6;
-    local_d0 = param_4;
-    (**(code **)(*(longlong *)param_5 + 0x100))(param_5,local_b8,0,&local_a8);
+    local_c8 = tag;
+    local_d0 = color;
+    (**(code **)(*(longlong *)displayHandler + 0x100))(displayHandler,local_b8,0,&local_a8);
   }
-  (**(code **)(*(longlong *)param_5 + 0x178))(param_5);
+  (**(code **)(*(longlong *)displayHandler + 0x178))(displayHandler);
   hkReferencedObject::removeReferences((hkReferencedObject **)local_a8._0_8_,local_a8._8_4_,8);
   this = hkMemHeapAllocator();
   local_a8._8_4_ = 0;

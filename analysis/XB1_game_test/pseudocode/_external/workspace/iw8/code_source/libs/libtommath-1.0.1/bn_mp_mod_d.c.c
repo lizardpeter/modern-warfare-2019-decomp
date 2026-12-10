@@ -2,12 +2,12 @@
 
 // 1437B83D0  mp_mod_d  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_mod_d.c:20)
 
-int __cdecl mp_mod_d(mp_int *param_1,uint param_2,uint *param_3)
+int __cdecl mp_mod_d(mp_int *a,uint b,uint *c)
 
 {
   int iVar1;
   
-  iVar1 = mp_div_d(param_1,param_2,(mp_int *)0x0,param_3);
+  iVar1 = mp_div_d(a,b,(mp_int *)0x0,c);
   return iVar1;
 }
 

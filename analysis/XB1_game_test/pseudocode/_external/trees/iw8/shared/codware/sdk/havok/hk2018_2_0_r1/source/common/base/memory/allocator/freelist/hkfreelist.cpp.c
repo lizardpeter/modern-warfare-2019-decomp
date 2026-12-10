@@ -2,7 +2,7 @@
 
 // 142B57560  _sortByAllocationAddress  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.cpp:16)
 
-Block * __cdecl _sortByAllocationAddress(Block *param_1)
+Block * __cdecl _sortByAllocationAddress(Block *headPtr)
 
 {
   uchar *puVar1;
@@ -16,7 +16,7 @@ Block * __cdecl _sortByAllocationAddress(Block *param_1)
   Block *pBVar9;
   Block local_28;
   
-  if (param_1 == (Block *)0x0) {
+  if (headPtr == (Block *)0x0) {
     return (Block *)0x0;
   }
   iVar6 = 1;
@@ -24,9 +24,9 @@ Block * __cdecl _sortByAllocationAddress(Block *param_1)
     local_28.m_next = (Block *)0x0;
     iVar5 = 0;
     pBVar3 = &local_28;
-    while (param_1 != (Block *)0x0) {
+    while (headPtr != (Block *)0x0) {
       iVar5 = iVar5 + 1;
-      pBVar4 = param_1;
+      pBVar4 = headPtr;
       iVar7 = 0;
       if (0 < iVar6) {
         do {
@@ -42,15 +42,15 @@ Block * __cdecl _sortByAllocationAddress(Block *param_1)
           pBVar3 = pBVar9;
           if ((iVar8 < 1) || (pBVar4 == (Block *)0x0)) break;
           puVar1 = pBVar4->m_elementsAlloc;
-          puVar2 = param_1->m_elementsAlloc;
+          puVar2 = headPtr->m_elementsAlloc;
           if (puVar1 < puVar2) {
             pBVar3 = pBVar4;
             pBVar4 = pBVar4->m_next;
           }
           else {
             iVar7 = iVar7 + -1;
-            pBVar3 = param_1;
-            param_1 = param_1->m_next;
+            pBVar3 = headPtr;
+            headPtr = headPtr->m_next;
           }
           pBVar9->m_next = pBVar3;
           if (puVar1 < puVar2) {
@@ -58,17 +58,17 @@ Block * __cdecl _sortByAllocationAddress(Block *param_1)
           }
           pBVar9 = pBVar3;
         } while (0 < iVar7);
-        for (; pBVar9 = param_1, 0 < iVar7; iVar7 = iVar7 + -1) {
+        for (; pBVar9 = headPtr, 0 < iVar7; iVar7 = iVar7 + -1) {
           pBVar3->m_next = pBVar9;
-          param_1 = pBVar9->m_next;
+          headPtr = pBVar9->m_next;
           pBVar3 = pBVar9;
         }
       }
-      while ((param_1 = pBVar4, 0 < iVar8 && (param_1 != (Block *)0x0))) {
-        pBVar3->m_next = param_1;
-        pBVar3 = param_1;
+      while ((headPtr = pBVar4, 0 < iVar8 && (headPtr != (Block *)0x0))) {
+        pBVar3->m_next = headPtr;
+        pBVar3 = headPtr;
         iVar8 = iVar8 + -1;
-        pBVar4 = param_1->m_next;
+        pBVar4 = headPtr->m_next;
       }
     }
     pBVar3->m_next = (Block *)0x0;
@@ -76,44 +76,44 @@ Block * __cdecl _sortByAllocationAddress(Block *param_1)
       return local_28.m_next;
     }
     iVar6 = iVar6 * 2;
-    param_1 = local_28.m_next;
+    headPtr = local_28.m_next;
   } while( true );
 }
 
 
 // 142B58090  less  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.h:47)
 
-bool __cdecl hkFreeList::Element::less(Element *param_1,Element *param_2)
+bool __cdecl hkFreeList::Element::less(Element *eA,Element *eB)
 
 {
-  return param_1 < param_2;
+  return eA < eB;
 }
 
 
 // 142B580B0  next  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.h:48)
 
-Element ** __cdecl hkFreeList::Element::next(Element *param_1)
+Element ** __cdecl hkFreeList::Element::next(Element *e)
 
 {
-  return &param_1->m_next;
+  return &e->m_next;
 }
 
 
 // 142B58080  less  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.h:59)
 
-bool __cdecl hkFreeList::Block::less(Block *param_1,Block *param_2)
+bool __cdecl hkFreeList::Block::less(Block *bA,Block *bB)
 
 {
-  return param_1 < param_2;
+  return bA < bB;
 }
 
 
 // 142B580A0  next  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.h:60)
 
-Block ** __cdecl hkFreeList::Block::next(Block *param_1)
+Block ** __cdecl hkFreeList::Block::next(Block *b)
 
 {
-  return &param_1->m_next;
+  return &b->m_next;
 }
 
 
@@ -122,8 +122,7 @@ Block ** __cdecl hkFreeList::Block::next(Block *param_1)
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<hkFreeList::Element_*,hkBool_(__cdecl*)(hkFreeList::Element_const_*,hkFreeList::Element_const_*)>
-          (Element **param_1,int param_2,int param_3,
-          _func___cdecl_hkBool_Element_ptr_Element_ptr *param_4)
+          (Element **pArr,int d,int h,_func___cdecl_hkBool_Element_ptr_Element_ptr *cmpLess)
 
 {
   char cVar1;
@@ -138,57 +137,57 @@ quickSortRecursive<hkFreeList::Element_*,hkBool_(__cdecl*)(hkFreeList::Element_c
   undefined7 extraout_var_02;
   uint uVar7;
   ulonglong uVar8;
-  int iVar9;
-  ulonglong uVar10;
-  int iVar11;
+  int d_00;
+  ulonglong uVar9;
+  int h_00;
   Element local_res8;
   Element local_res10;
   int local_res18;
   
-  uVar10 = (ulonglong)param_2;
-  uVar8 = uVar10;
-  local_res18 = param_3;
+  uVar9 = (ulonglong)d;
+  uVar8 = uVar9;
+  local_res18 = h;
   do {
     uVar6 = (ulonglong)local_res18;
-    iVar9 = (int)uVar8;
+    d_00 = (int)uVar8;
     uVar8 = uVar8 & 0xffffffff;
-    pEVar2 = param_1[(longlong)(local_res18 + iVar9) >> 1];
-    iVar11 = local_res18;
+    pEVar2 = pArr[(longlong)(local_res18 + d_00) >> 1];
+    h_00 = local_res18;
     do {
       uVar7 = (uint)uVar8;
-      hVar5 = (*param_4)(&local_res10,param_1[uVar10]);
+      hVar5 = (*cmpLess)(&local_res10,pArr[uVar9]);
       cVar1 = *(char *)CONCAT71(extraout_var,hVar5.m_bool);
       while (cVar1 != '\0') {
-        lVar4 = uVar10 + 1;
-        uVar10 = uVar10 + 1;
+        lVar4 = uVar9 + 1;
+        uVar9 = uVar9 + 1;
         uVar7 = (int)uVar8 + 1;
         uVar8 = (ulonglong)uVar7;
-        hVar5 = (*param_4)(&local_res10,param_1[lVar4]);
+        hVar5 = (*cmpLess)(&local_res10,pArr[lVar4]);
         cVar1 = *(char *)CONCAT71(extraout_var_00,hVar5.m_bool);
       }
-      hVar5 = (*param_4)(&local_res8,pEVar2);
+      hVar5 = (*cmpLess)(&local_res8,pEVar2);
       cVar1 = *(char *)CONCAT71(extraout_var_01,hVar5.m_bool);
       while (cVar1 != '\0') {
         uVar6 = uVar6 - 1;
-        iVar11 = iVar11 + -1;
-        hVar5 = (*param_4)(&local_res8,pEVar2);
+        h_00 = h_00 + -1;
+        hVar5 = (*cmpLess)(&local_res8,pEVar2);
         cVar1 = *(char *)CONCAT71(extraout_var_02,hVar5.m_bool);
       }
-      if ((longlong)uVar6 < (longlong)uVar10) break;
-      if (uVar6 != uVar10) {
-        pEVar3 = param_1[uVar6];
-        param_1[uVar6] = param_1[uVar10];
-        param_1[uVar10] = pEVar3;
+      if ((longlong)uVar6 < (longlong)uVar9) break;
+      if (uVar6 != uVar9) {
+        pEVar3 = pArr[uVar6];
+        pArr[uVar6] = pArr[uVar9];
+        pArr[uVar9] = pEVar3;
       }
-      iVar11 = iVar11 + -1;
+      h_00 = h_00 + -1;
       uVar6 = uVar6 - 1;
       uVar7 = uVar7 + 1;
       uVar8 = (ulonglong)uVar7;
-      uVar10 = uVar10 + 1;
-    } while ((longlong)uVar10 <= (longlong)uVar6);
-    if (iVar9 < iVar11) {
+      uVar9 = uVar9 + 1;
+    } while ((longlong)uVar9 <= (longlong)uVar6);
+    if (d_00 < h_00) {
       quickSortRecursive<hkFreeList::Element_*,hkBool_(__cdecl*)(hkFreeList::Element_const_*,hkFreeList::Element_const_*)>
-                (param_1,iVar9,iVar11,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
     if (local_res18 <= (int)uVar7) {
       return;
@@ -202,11 +201,11 @@ quickSortRecursive<hkFreeList::Element_*,hkBool_(__cdecl*)(hkFreeList::Element_c
 
 hkFreeList * __thiscall
 hkFreeList::hkFreeList
-          (hkFreeList *this,ulong64 param_1,ulong64 param_2,ulong64 param_3,
-          hkMemoryAllocator *param_4,hkMemoryAllocator *param_5)
+          (hkFreeList *this,ulong64 elementSize,ulong64 align,ulong64 blockSize,
+          hkMemoryAllocator *elementAllocator,hkMemoryAllocator *blockAllocator)
 
 {
-  _init(this,param_1,param_2,param_3,param_4,param_5);
+  _init(this,elementSize,align,blockSize,elementAllocator,blockAllocator);
   return this;
 }
 
@@ -235,30 +234,30 @@ hkFreeList * __thiscall hkFreeList::hkFreeList(hkFreeList *this)
 // 142B57440  _init  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.cpp:123)
 
 void __thiscall
-hkFreeList::_init(hkFreeList *this,ulong64 param_1,ulong64 param_2,ulong64 param_3,
-                 hkMemoryAllocator *param_4,hkMemoryAllocator *param_5)
+hkFreeList::_init(hkFreeList *this,ulong64 elementSize,ulong64 align,ulong64 blockSize,
+                 hkMemoryAllocator *elementAllocator,hkMemoryAllocator *blockAllocator)
 
 {
-  if (param_4 == (hkMemoryAllocator *)0x0) {
-    param_4 = hkMemHeapAllocator();
+  if (elementAllocator == (hkMemoryAllocator *)0x0) {
+    elementAllocator = hkMemHeapAllocator();
   }
-  this->m_elementAllocator = param_4;
-  this->m_blockAllocator = param_5;
+  this->m_elementAllocator = elementAllocator;
+  this->m_blockAllocator = blockAllocator;
   this->m_free = (Element *)0x0;
   this->m_activeBlocks = (Block *)0x0;
   this->m_freeBlocks = (Block *)0x0;
-  this->m_blockSize = param_3;
-  this->m_align = param_2;
+  this->m_blockSize = blockSize;
+  this->m_align = align;
   this->m_top = (uchar *)0x0;
   this->m_blockEnd = (uchar *)0x0;
   this->m_numFreeElements = 0;
   this->m_totalNumElements = 0;
   this->m_lastIncrementalBlock = (Block *)0x0;
-  if (param_2 <= param_1) {
-    param_2 = ~(param_2 - 1) & (param_1 - 1) + param_2;
+  if (align <= elementSize) {
+    align = ~(align - 1) & (elementSize - 1) + align;
   }
-  this->m_elementSize = param_2;
-  this->m_numBlockElements = param_3 / param_2;
+  this->m_elementSize = align;
+  this->m_numBlockElements = blockSize / align;
   return;
 }
 
@@ -266,25 +265,25 @@ hkFreeList::_init(hkFreeList *this,ulong64 param_1,ulong64 param_2,ulong64 param
 // 142B58020  init  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.cpp:169)
 
 void __thiscall
-hkFreeList::init(hkFreeList *this,ulong64 param_1,ulong64 param_2,ulong64 param_3,
-                hkMemoryAllocator *param_4,hkMemoryAllocator *param_5)
+hkFreeList::init(hkFreeList *this,ulong64 elementSize,ulong64 align,ulong64 blockSize,
+                hkMemoryAllocator *elementAllocator,hkMemoryAllocator *blockAllocator)
 
 {
   freeAllMemory(this);
-  _init(this,param_1,param_2,param_3,param_4,param_5);
+  _init(this,elementSize,align,blockSize,elementAllocator,blockAllocator);
   return;
 }
 
 
 // 142B57BE0  calcNumBlocks  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.cpp:175)
 
-int __cdecl hkFreeList::calcNumBlocks(Block *param_1)
+int __cdecl hkFreeList::calcNumBlocks(Block *blocks)
 
 {
   int iVar1;
   
   iVar1 = 0;
-  for (; param_1 != (Block *)0x0; param_1 = param_1->m_next) {
+  for (; blocks != (Block *)0x0; blocks = blocks->m_next) {
     iVar1 = iVar1 + 1;
   }
   return iVar1;
@@ -335,19 +334,19 @@ LAB_142b5727b:
 
 // 142B572E0  _compareElements  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.h:186)
 
-hkBool __cdecl hkFreeList::_compareElements(Element *param_1,Element *param_2)
+hkBool __cdecl hkFreeList::_compareElements(Element *a,Element *b)
 
 {
   Element *in_R8;
   
-  *(bool *)&param_1->m_next = param_2 < in_R8;
-  return (hkBool)(char)param_1;
+  *(bool *)&a->m_next = b < in_R8;
+  return (hkBool)(char)a;
 }
 
 
 // 142B572F0  _freeBlocks  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.cpp:243)
 
-int __thiscall hkFreeList::_freeBlocks(hkFreeList *this,Block *param_1)
+int __thiscall hkFreeList::_freeBlocks(hkFreeList *this,Block *cur)
 
 {
   hkMemoryAllocator *phVar1;
@@ -355,20 +354,20 @@ int __thiscall hkFreeList::_freeBlocks(hkFreeList *this,Block *param_1)
   int iVar3;
   
   iVar3 = 0;
-  while (param_1 != (Block *)0x0) {
+  while (cur != (Block *)0x0) {
     iVar3 = iVar3 + 1;
-    this->m_totalNumElements = this->m_totalNumElements - param_1->m_numElements;
-    this->m_numFreeElements = this->m_numFreeElements - param_1->m_numElements;
+    this->m_totalNumElements = this->m_totalNumElements - cur->m_numElements;
+    this->m_numFreeElements = this->m_numFreeElements - cur->m_numElements;
     phVar1 = this->m_elementAllocator;
-    pBVar2 = param_1->m_next;
+    pBVar2 = cur->m_next;
     if (this->m_blockAllocator == (hkMemoryAllocator *)0x0) {
-      (**(code **)((longlong)*phVar1 + 0x10))(phVar1,param_1,(int)this->m_blockSize);
-      param_1 = pBVar2;
+      (**(code **)((longlong)*phVar1 + 0x10))(phVar1,cur,(int)this->m_blockSize);
+      cur = pBVar2;
     }
     else {
-      (**(code **)((longlong)*phVar1 + 0x10))(phVar1,param_1->m_elementsAlloc);
-      (**(code **)((longlong)*this->m_blockAllocator + 0x10))(this->m_blockAllocator,param_1,0x20);
-      param_1 = pBVar2;
+      (**(code **)((longlong)*phVar1 + 0x10))(phVar1,cur->m_elementsAlloc);
+      (**(code **)((longlong)*this->m_blockAllocator + 0x10))(this->m_blockAllocator,cur,0x20);
+      cur = pBVar2;
     }
   }
   return iVar3;
@@ -380,8 +379,8 @@ int __thiscall hkFreeList::_freeBlocks(hkFreeList *this,Block *param_1)
 Block * __cdecl
 hkAlgorithm::
 sortList<hkFreeList::Block,hkFreeList::Block_*_&_(__cdecl*)(hkFreeList::Block_*),bool_(__cdecl*)(hkFreeList::Block_const_&,hkFreeList::Block_const_&)>
-          (Block *param_1,_func___cdecl_Block_ptr_ptr_Block_ptr *param_2,
-          _func___cdecl_bool_Block_ptr_Block_ptr *param_3)
+          (Block *headPtr,_func___cdecl_Block_ptr_ptr_Block_ptr *getNext,
+          _func___cdecl_bool_Block_ptr_Block_ptr *cmpLess)
 
 {
   Block *pBVar1;
@@ -396,25 +395,25 @@ sortList<hkFreeList::Block,hkFreeList::Block_*_&_(__cdecl*)(hkFreeList::Block_*)
   Block *pBVar10;
   Block local_58;
   
-  if (param_1 == (Block *)0x0) {
+  if (headPtr == (Block *)0x0) {
     return (Block *)0x0;
   }
   iVar9 = 1;
   do {
     iVar4 = 0;
-    ppBVar3 = (*param_2)(&local_58);
+    ppBVar3 = (*getNext)(&local_58);
     pBVar1 = &local_58;
     *ppBVar3 = (Block *)0x0;
 joined_r0x000142b569ae:
-    if (param_1 != (Block *)0x0) {
+    if (headPtr != (Block *)0x0) {
       iVar4 = iVar4 + 1;
       iVar8 = 0;
-      pBVar5 = param_1;
+      pBVar5 = headPtr;
       iVar7 = iVar9;
       if (0 < iVar9) {
         do {
           if (pBVar5 == (Block *)0x0) break;
-          ppBVar3 = (*param_2)(pBVar5);
+          ppBVar3 = (*getNext)(pBVar5);
           iVar8 = iVar8 + 1;
           pBVar5 = *ppBVar3;
         } while (iVar8 < iVar9);
@@ -422,51 +421,51 @@ joined_r0x000142b569ae:
       do {
         if (iVar8 < 1) goto joined_r0x000142b56a4c;
         if ((iVar7 < 1) || (pBVar5 == (Block *)0x0)) goto joined_r0x000142b56a2f;
-        bVar2 = (*param_3)(pBVar5,param_1);
+        bVar2 = (*cmpLess)(pBVar5,headPtr);
         if (bVar2) {
-          ppBVar3 = (*param_2)(pBVar5);
+          ppBVar3 = (*getNext)(pBVar5);
           iVar7 = iVar7 + -1;
           pBVar6 = *ppBVar3;
-          pBVar10 = param_1;
-          param_1 = pBVar5;
+          pBVar10 = headPtr;
+          headPtr = pBVar5;
         }
         else {
-          ppBVar3 = (*param_2)(param_1);
+          ppBVar3 = (*getNext)(headPtr);
           iVar8 = iVar8 + -1;
           pBVar10 = *ppBVar3;
           pBVar6 = pBVar5;
         }
-        ppBVar3 = (*param_2)(pBVar1);
-        *ppBVar3 = param_1;
+        ppBVar3 = (*getNext)(pBVar1);
+        *ppBVar3 = headPtr;
         pBVar5 = pBVar6;
-        pBVar1 = param_1;
-        param_1 = pBVar10;
+        pBVar1 = headPtr;
+        headPtr = pBVar10;
       } while( true );
     }
-    ppBVar3 = (*param_2)(pBVar1);
+    ppBVar3 = (*getNext)(pBVar1);
     *ppBVar3 = (Block *)0x0;
-    ppBVar3 = (*param_2)(&local_58);
+    ppBVar3 = (*getNext)(&local_58);
     if (iVar4 < 2) {
       return *ppBVar3;
     }
-    param_1 = *ppBVar3;
+    headPtr = *ppBVar3;
     iVar9 = iVar9 * 2;
   } while( true );
 joined_r0x000142b56a2f:
   for (; 0 < iVar8; iVar8 = iVar8 + -1) {
-    ppBVar3 = (*param_2)(pBVar1);
-    *ppBVar3 = param_1;
-    ppBVar3 = (*param_2)(param_1);
-    pBVar1 = param_1;
-    param_1 = *ppBVar3;
+    ppBVar3 = (*getNext)(pBVar1);
+    *ppBVar3 = headPtr;
+    ppBVar3 = (*getNext)(headPtr);
+    pBVar1 = headPtr;
+    headPtr = *ppBVar3;
   }
 joined_r0x000142b56a4c:
-  while ((param_1 = pBVar5, 0 < iVar7 && (param_1 != (Block *)0x0))) {
-    ppBVar3 = (*param_2)(pBVar1);
-    *ppBVar3 = param_1;
-    ppBVar3 = (*param_2)(param_1);
+  while ((headPtr = pBVar5, 0 < iVar7 && (headPtr != (Block *)0x0))) {
+    ppBVar3 = (*getNext)(pBVar1);
+    *ppBVar3 = headPtr;
+    ppBVar3 = (*getNext)(headPtr);
     iVar7 = iVar7 + -1;
-    pBVar1 = param_1;
+    pBVar1 = headPtr;
     pBVar5 = *ppBVar3;
   }
   goto joined_r0x000142b569ae;
@@ -478,8 +477,8 @@ joined_r0x000142b56a4c:
 Element * __cdecl
 hkAlgorithm::
 sortList<hkFreeList::Element,hkFreeList::Element_*_&_(__cdecl*)(hkFreeList::Element_*),bool_(__cdecl*)(hkFreeList::Element_const_&,hkFreeList::Element_const_&)>
-          (Element *param_1,_func___cdecl_Element_ptr_ptr_Element_ptr *param_2,
-          _func___cdecl_bool_Element_ptr_Element_ptr *param_3)
+          (Element *headPtr,_func___cdecl_Element_ptr_ptr_Element_ptr *getNext,
+          _func___cdecl_bool_Element_ptr_Element_ptr *cmpLess)
 
 {
   Element *pEVar1;
@@ -494,25 +493,25 @@ sortList<hkFreeList::Element,hkFreeList::Element_*_&_(__cdecl*)(hkFreeList::Elem
   Element *pEVar10;
   Element local_res20;
   
-  if (param_1 == (Element *)0x0) {
+  if (headPtr == (Element *)0x0) {
     return (Element *)0x0;
   }
   iVar9 = 1;
   do {
     iVar4 = 0;
-    ppEVar3 = (*param_2)(&local_res20);
+    ppEVar3 = (*getNext)(&local_res20);
     pEVar1 = &local_res20;
     *ppEVar3 = (Element *)0x0;
 joined_r0x000142b56b8b:
-    if (param_1 != (Element *)0x0) {
+    if (headPtr != (Element *)0x0) {
       iVar4 = iVar4 + 1;
       iVar8 = 0;
-      pEVar5 = param_1;
+      pEVar5 = headPtr;
       iVar7 = iVar9;
       if (0 < iVar9) {
         do {
           if (pEVar5 == (Element *)0x0) break;
-          ppEVar3 = (*param_2)(pEVar5);
+          ppEVar3 = (*getNext)(pEVar5);
           iVar8 = iVar8 + 1;
           pEVar5 = *ppEVar3;
         } while (iVar8 < iVar9);
@@ -520,51 +519,51 @@ joined_r0x000142b56b8b:
       do {
         if (iVar8 < 1) goto joined_r0x000142b56c23;
         if ((iVar7 < 1) || (pEVar5 == (Element *)0x0)) goto joined_r0x000142b56c06;
-        bVar2 = (*param_3)(pEVar5,param_1);
+        bVar2 = (*cmpLess)(pEVar5,headPtr);
         if (bVar2) {
-          ppEVar3 = (*param_2)(pEVar5);
+          ppEVar3 = (*getNext)(pEVar5);
           iVar7 = iVar7 + -1;
           pEVar6 = *ppEVar3;
-          pEVar10 = param_1;
-          param_1 = pEVar5;
+          pEVar10 = headPtr;
+          headPtr = pEVar5;
         }
         else {
-          ppEVar3 = (*param_2)(param_1);
+          ppEVar3 = (*getNext)(headPtr);
           iVar8 = iVar8 + -1;
           pEVar10 = *ppEVar3;
           pEVar6 = pEVar5;
         }
-        ppEVar3 = (*param_2)(pEVar1);
-        *ppEVar3 = param_1;
+        ppEVar3 = (*getNext)(pEVar1);
+        *ppEVar3 = headPtr;
         pEVar5 = pEVar6;
-        pEVar1 = param_1;
-        param_1 = pEVar10;
+        pEVar1 = headPtr;
+        headPtr = pEVar10;
       } while( true );
     }
-    ppEVar3 = (*param_2)(pEVar1);
+    ppEVar3 = (*getNext)(pEVar1);
     *ppEVar3 = (Element *)0x0;
-    ppEVar3 = (*param_2)(&local_res20);
+    ppEVar3 = (*getNext)(&local_res20);
     if (iVar4 < 2) {
       return *ppEVar3;
     }
-    param_1 = *ppEVar3;
+    headPtr = *ppEVar3;
     iVar9 = iVar9 * 2;
   } while( true );
 joined_r0x000142b56c06:
   for (; 0 < iVar8; iVar8 = iVar8 + -1) {
-    ppEVar3 = (*param_2)(pEVar1);
-    *ppEVar3 = param_1;
-    ppEVar3 = (*param_2)(param_1);
-    pEVar1 = param_1;
-    param_1 = *ppEVar3;
+    ppEVar3 = (*getNext)(pEVar1);
+    *ppEVar3 = headPtr;
+    ppEVar3 = (*getNext)(headPtr);
+    pEVar1 = headPtr;
+    headPtr = *ppEVar3;
   }
 joined_r0x000142b56c23:
-  while ((param_1 = pEVar5, 0 < iVar7 && (param_1 != (Element *)0x0))) {
-    ppEVar3 = (*param_2)(pEVar1);
-    *ppEVar3 = param_1;
-    ppEVar3 = (*param_2)(param_1);
+  while ((headPtr = pEVar5, 0 < iVar7 && (headPtr != (Element *)0x0))) {
+    ppEVar3 = (*getNext)(pEVar1);
+    *ppEVar3 = headPtr;
+    ppEVar3 = (*getNext)(headPtr);
     iVar7 = iVar7 + -1;
-    pEVar1 = param_1;
+    pEVar1 = headPtr;
     pEVar5 = *ppEVar3;
   }
   goto joined_r0x000142b56b8b;
@@ -595,7 +594,7 @@ void __thiscall hkFreeList::freeAllMemory(hkFreeList *this)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-uint __thiscall hkFreeList::_calcBlockFree(hkFreeList *this,Block *param_1)
+uint __thiscall hkFreeList::_calcBlockFree(hkFreeList *this,Block *block)
 
 {
   hkFreeList *phVar1;
@@ -604,98 +603,97 @@ uint __thiscall hkFreeList::_calcBlockFree(hkFreeList *this,Block *param_1)
   hkFreeList *phVar4;
   ulong64 uVar5;
   hkMemoryRouter *phVar6;
-  Element **ppEVar7;
-  Element *pEVar8;
-  Element **ppEVar9;
-  longlong lVar10;
-  int iVar11;
-  uint uVar12;
-  longlong lVar13;
-  uint uVar14;
-  hkFreeList *phVar15;
-  hkFreeList *phVar16;
+  Element **pArr;
+  Element *pEVar7;
+  Element **ppEVar8;
+  longlong lVar9;
+  int iVar10;
+  uint uVar11;
+  longlong lVar12;
+  uint numBytes;
+  hkFreeList *phVar13;
+  hkFreeList *phVar14;
   
-  uVar5 = param_1->m_numElements;
+  uVar5 = block->m_numElements;
   phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar6 == (hkMemoryRouter *)0x0) {
     phVar6 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar14 = (int)uVar5 * 8 + 0x7fU & 0xffffff80;
-  ppEVar7 = (phVar6->m_stack).m_cur;
-  if (((phVar6->m_stack).m_slabSize < (int)uVar14) ||
-     ((phVar6->m_stack).m_end < (void *)((longlong)(int)uVar14 + (longlong)ppEVar7))) {
-    ppEVar7 = hkLifoAllocator::allocateFromNewSlab(&phVar6->m_stack,uVar14);
+  numBytes = (int)uVar5 * 8 + 0x7fU & 0xffffff80;
+  pArr = (phVar6->m_stack).m_cur;
+  if (((phVar6->m_stack).m_slabSize < (int)numBytes) ||
+     ((phVar6->m_stack).m_end < (void *)((longlong)(int)numBytes + (longlong)pArr))) {
+    pArr = hkLifoAllocator::allocateFromNewSlab(&phVar6->m_stack,numBytes);
   }
   else {
-    (phVar6->m_stack).m_cur = (void *)((longlong)(int)uVar14 + (longlong)ppEVar7);
+    (phVar6->m_stack).m_cur = (void *)((longlong)(int)numBytes + (longlong)pArr);
   }
-  iVar11 = 0;
-  phVar1 = (hkFreeList *)param_1->m_elements;
-  phVar15 = (hkFreeList *)((longlong)&phVar1->m_free + this->m_elementSize * param_1->m_numElements)
-  ;
+  iVar10 = 0;
+  phVar1 = (hkFreeList *)block->m_elements;
+  phVar13 = (hkFreeList *)((longlong)&phVar1->m_free + this->m_elementSize * block->m_numElements);
   phVar4 = this;
-  ppEVar9 = ppEVar7;
+  ppEVar8 = pArr;
   for (phVar2 = (hkFreeList *)this->m_free; phVar2 != (hkFreeList *)0x0;
       phVar2 = (hkFreeList *)phVar2->m_free) {
-    phVar16 = phVar2;
-    if ((phVar1 <= phVar2) && (phVar2 < phVar15)) {
-      *ppEVar9 = (Element *)phVar2;
-      iVar11 = iVar11 + 1;
-      ppEVar9 = ppEVar9 + 1;
+    phVar14 = phVar2;
+    if ((phVar1 <= phVar2) && (phVar2 < phVar13)) {
+      *ppEVar8 = (Element *)phVar2;
+      iVar10 = iVar10 + 1;
+      ppEVar8 = ppEVar8 + 1;
       phVar4->m_free = phVar2->m_free;
-      phVar16 = phVar4;
+      phVar14 = phVar4;
     }
-    phVar4 = phVar16;
+    phVar4 = phVar14;
   }
   phVar2 = (hkFreeList *)this->m_top;
-  if ((phVar2 < phVar1) || (phVar15 <= phVar2)) {
-    if (iVar11 == (int)param_1->m_numElements) {
-      uVar12 = 1;
+  if ((phVar2 < phVar1) || (phVar13 <= phVar2)) {
+    if (iVar10 == (int)block->m_numElements) {
+      uVar11 = 1;
       goto LAB_142b56fad;
     }
   }
   else if ((int)((ulonglong)((longlong)this->m_blockEnd - (longlong)phVar2) / this->m_elementSize) +
-           iVar11 == (int)param_1->m_numElements) {
+           iVar10 == (int)block->m_numElements) {
     this->m_top = (uchar *)0x0;
-    uVar12 = 1;
+    uVar11 = 1;
     this->m_blockEnd = (uchar *)0x0;
     goto LAB_142b56fad;
   }
-  if (0 < iVar11) {
-    if (1 < iVar11) {
+  if (0 < iVar10) {
+    if (1 < iVar10) {
       hkAlgorithm::
       quickSortRecursive<hkFreeList::Element_*,hkBool_(__cdecl*)(hkFreeList::Element_const_*,hkFreeList::Element_const_*)>
-                (ppEVar7,0,iVar11 + -1,_compareElements);
+                (pArr,0,iVar10 + -1,_compareElements);
     }
-    lVar10 = (longlong)iVar11;
-    if (1 < lVar10) {
-      lVar13 = 1;
-      pEVar8 = *ppEVar7;
+    lVar9 = (longlong)iVar10;
+    if (1 < lVar9) {
+      lVar12 = 1;
+      pEVar7 = *pArr;
       do {
-        pEVar3 = ppEVar7[lVar13];
-        lVar13 = lVar13 + 1;
-        pEVar8->m_next = pEVar3;
-        pEVar8 = pEVar3;
-      } while (lVar13 < lVar10);
+        pEVar3 = pArr[lVar12];
+        lVar12 = lVar12 + 1;
+        pEVar7->m_next = pEVar3;
+        pEVar7 = pEVar3;
+      } while (lVar12 < lVar9);
     }
-    ppEVar7[lVar10 + -1]->m_next = this->m_free;
-    this->m_free = *ppEVar7;
+    pArr[lVar9 + -1]->m_next = this->m_free;
+    this->m_free = *pArr;
   }
-  uVar12 = 0;
+  uVar11 = 0;
 LAB_142b56fad:
   phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar6 == (hkMemoryRouter *)0x0) {
     phVar6 = hkMemoryRouter::s_fallbackRouter;
   }
-  if ((((phVar6->m_stack).m_slabSize < (int)uVar14) ||
-      ((void *)((longlong)(int)uVar14 + (longlong)ppEVar7) != (phVar6->m_stack).m_cur)) ||
-     ((phVar6->m_stack).m_firstNonLifoEnd == ppEVar7)) {
-    hkLifoAllocator::slowBlockFree(&phVar6->m_stack,ppEVar7,uVar14);
+  if ((((phVar6->m_stack).m_slabSize < (int)numBytes) ||
+      ((void *)((longlong)(int)numBytes + (longlong)pArr) != (phVar6->m_stack).m_cur)) ||
+     ((phVar6->m_stack).m_firstNonLifoEnd == pArr)) {
+    hkLifoAllocator::slowBlockFree(&phVar6->m_stack,pArr,numBytes);
   }
   else {
-    (phVar6->m_stack).m_cur = ppEVar7;
+    (phVar6->m_stack).m_cur = pArr;
   }
-  return uVar12;
+  return uVar11;
 }
 
 
@@ -728,55 +726,56 @@ void __thiscall hkFreeList::_moveTopToFree(hkFreeList *this)
 
 // 142B57F10  incrementalFindGarbage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.cpp:395)
 
-hkBool __thiscall hkFreeList::incrementalFindGarbage(hkFreeList *this,int param_1,int *param_2)
+hkBool __thiscall
+hkFreeList::incrementalFindGarbage(hkFreeList *this,int numBlocks,int *numBlocksOut)
 
 {
   uint uVar1;
   undefined4 in_register_00000014;
   int iVar2;
-  Block *pBVar3;
+  Block *block;
   int *in_R9;
   
   iVar2 = 0;
-  if (0 < (int)param_2) {
+  if (0 < (int)numBlocksOut) {
     do {
       if (this->m_lastIncrementalBlock == (Block *)0x0) {
-        pBVar3 = this->m_activeBlocks;
-        if (pBVar3 == (Block *)0x0) goto LAB_142b57fd6;
-        uVar1 = _calcBlockFree(this,pBVar3);
+        block = this->m_activeBlocks;
+        if (block == (Block *)0x0) goto LAB_142b57fd6;
+        uVar1 = _calcBlockFree(this,block);
         if (uVar1 == 0) goto LAB_142b57fa2;
-        this->m_activeBlocks = pBVar3->m_next;
-        pBVar3->m_next = this->m_freeBlocks;
-        this->m_freeBlocks = pBVar3;
+        this->m_activeBlocks = block->m_next;
+        block->m_next = this->m_freeBlocks;
+        this->m_freeBlocks = block;
       }
       else {
-        pBVar3 = this->m_lastIncrementalBlock->m_next;
-        if (pBVar3 == (Block *)0x0) {
+        block = this->m_lastIncrementalBlock->m_next;
+        if (block == (Block *)0x0) {
 LAB_142b57fd6:
           *in_R9 = iVar2;
           this->m_lastIncrementalBlock = (Block *)0x0;
-          *(undefined1 *)CONCAT44(in_register_00000014,param_1) = 1;
+          *(undefined1 *)CONCAT44(in_register_00000014,numBlocks) = 1;
           goto LAB_142b57fba;
         }
-        uVar1 = _calcBlockFree(this,pBVar3);
+        uVar1 = _calcBlockFree(this,block);
         if (uVar1 == 0) {
 LAB_142b57fa2:
-          this->m_lastIncrementalBlock = pBVar3;
+          this->m_lastIncrementalBlock = block;
         }
         else {
-          this->m_lastIncrementalBlock->m_next = pBVar3->m_next;
-          pBVar3->m_next = this->m_freeBlocks;
-          this->m_freeBlocks = pBVar3;
+          this->m_lastIncrementalBlock->m_next = block->m_next;
+          block->m_next = this->m_freeBlocks;
+          this->m_freeBlocks = block;
         }
       }
       iVar2 = iVar2 + 1;
-    } while (iVar2 < (int)param_2);
+    } while (iVar2 < (int)numBlocksOut);
   }
   *in_R9 = iVar2;
-  *(undefined1 *)CONCAT44(in_register_00000014,param_1) =
+  *(undefined1 *)CONCAT44(in_register_00000014,numBlocks) =
        this->m_lastIncrementalBlock == (Block *)0x0;
 LAB_142b57fba:
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)numBlocks;
 }
 
 
@@ -805,14 +804,14 @@ ulong64 __thiscall hkFreeList::_calcNumFreeElements(hkFreeList *this)
 
 // 142B57120  _calcTotalNumElements  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.cpp:486)
 
-ulong64 __cdecl hkFreeList::_calcTotalNumElements(Block *param_1)
+ulong64 __cdecl hkFreeList::_calcTotalNumElements(Block *cur)
 
 {
   ulong64 uVar1;
   
   uVar1 = 0;
-  for (; param_1 != (Block *)0x0; param_1 = param_1->m_next) {
-    uVar1 = uVar1 + param_1->m_numElements;
+  for (; cur != (Block *)0x0; cur = cur->m_next) {
+    uVar1 = uVar1 + cur->m_numElements;
   }
   return uVar1;
 }
@@ -820,7 +819,7 @@ ulong64 __cdecl hkFreeList::_calcTotalNumElements(Block *param_1)
 
 // 142B57140  _calculateBlockAllocatedSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.cpp:497)
 
-ulong64 __thiscall hkFreeList::_calculateBlockAllocatedSize(hkFreeList *this,Block *param_1)
+ulong64 __thiscall hkFreeList::_calculateBlockAllocatedSize(hkFreeList *this,Block *cur)
 
 {
   int iVar1;
@@ -828,25 +827,24 @@ ulong64 __thiscall hkFreeList::_calculateBlockAllocatedSize(hkFreeList *this,Blo
   ulong64 uVar3;
   
   uVar3 = 0;
-  if (param_1 != (Block *)0x0) {
+  if (cur != (Block *)0x0) {
     if (this->m_blockAllocator != (hkMemoryAllocator *)0x0) {
       do {
         iVar1 = (**(code **)((longlong)*this->m_blockAllocator + 0x48))
-                          (this->m_blockAllocator,param_1,0x20);
+                          (this->m_blockAllocator,cur,0x20);
         iVar2 = (**(code **)((longlong)*this->m_elementAllocator + 0x48))
-                          (this->m_elementAllocator,param_1->m_elementsAlloc,(int)this->m_blockSize)
-        ;
-        param_1 = param_1->m_next;
+                          (this->m_elementAllocator,cur->m_elementsAlloc,(int)this->m_blockSize);
+        cur = cur->m_next;
         uVar3 = uVar3 + (longlong)iVar1 + (longlong)iVar2;
-      } while (param_1 != (Block *)0x0);
+      } while (cur != (Block *)0x0);
       return uVar3;
     }
     do {
       iVar1 = (**(code **)((longlong)*this->m_elementAllocator + 0x48))
-                        (this->m_elementAllocator,param_1,(int)this->m_blockSize);
-      param_1 = param_1->m_next;
+                        (this->m_elementAllocator,cur,(int)this->m_blockSize);
+      cur = cur->m_next;
       uVar3 = uVar3 + (longlong)iVar1;
-    } while (param_1 != (Block *)0x0);
+    } while (cur != (Block *)0x0);
   }
   return uVar3;
 }
@@ -943,25 +941,25 @@ int __thiscall hkFreeList::findGarbage(hkFreeList *this)
 
 void __thiscall
 hkFreeList::_walkMemoryBlockList
-          (hkFreeList *this,Block *param_1,
-          _func___cdecl_void_void_ptr_ulong64_bool_int_void_ptr *param_2,int param_3,void *param_4)
+          (hkFreeList *this,Block *block,
+          _func___cdecl_void_void_ptr_ulong64_bool_int_void_ptr *callback,int pool,void *param)
 
 {
   ulong64 uVar1;
   uchar *puVar2;
   uchar *puVar3;
   
-  if (param_1 != (Block *)0x0) {
+  if (block != (Block *)0x0) {
     uVar1 = this->m_elementSize;
     do {
-      puVar2 = param_1->m_elements;
-      puVar3 = puVar2 + param_1->m_numElements * uVar1;
+      puVar2 = block->m_elements;
+      puVar3 = puVar2 + block->m_numElements * uVar1;
       for (; puVar2 < puVar3; puVar2 = puVar2 + uVar1) {
-        (*param_2)(puVar2,uVar1,false,param_3,param_4);
+        (*callback)(puVar2,uVar1,false,pool,param);
         uVar1 = this->m_elementSize;
       }
-      param_1 = param_1->m_next;
-    } while (param_1 != (Block *)0x0);
+      block = block->m_next;
+    } while (block != (Block *)0x0);
   }
   return;
 }
@@ -971,8 +969,8 @@ hkFreeList::_walkMemoryBlockList
 
 void __thiscall
 hkFreeList::walkMemory
-          (hkFreeList *this,_func___cdecl_void_void_ptr_ulong64_bool_int_void_ptr *param_1,
-          int param_2,void *param_3)
+          (hkFreeList *this,_func___cdecl_void_void_ptr_ulong64_bool_int_void_ptr *callback,int pool
+          ,void *param)
 
 {
   ulong64 uVar1;
@@ -982,7 +980,7 @@ hkFreeList::walkMemory
   Element *pEVar5;
   longlong lVar6;
   
-  _walkMemoryBlockList(this,this->m_freeBlocks,param_1,param_2,param_3);
+  _walkMemoryBlockList(this,this->m_freeBlocks,callback,pool,param);
   if ((this->m_activeBlocks != (Block *)0x0) || (this->m_free != (Element *)0x0)) {
     pBVar3 = _sortByAllocationAddress(this->m_activeBlocks);
     this->m_activeBlocks = pBVar3;
@@ -1000,11 +998,11 @@ hkFreeList::walkMemory
       for (; pEVar5 < (Element **)((longlong)ppEVar2 + lVar6);
           pEVar5 = (Element *)((longlong)&pEVar5->m_next + uVar1)) {
         if (pEVar5 == pEVar4) {
-          (*param_1)(pEVar5,uVar1,false,param_2,param_3);
+          (*callback)(pEVar5,uVar1,false,pool,param);
           pEVar4 = pEVar4->m_next;
         }
         else {
-          (*param_1)(pEVar5,uVar1,true,param_2,param_3);
+          (*callback)(pEVar5,uVar1,true,pool,param);
         }
         uVar1 = this->m_elementSize;
       }
@@ -1017,28 +1015,28 @@ hkFreeList::walkMemory
 // 142B56D90  _addBlockOverhead  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.cpp:688)
 
 void __thiscall
-hkFreeList::_addBlockOverhead(hkFreeList *this,Block *param_1,hkMemorySnapshot *param_2,int param_3)
+hkFreeList::_addBlockOverhead(hkFreeList *this,Block *block,hkMemorySnapshot *snap,int parentId)
 
 {
   longlong lVar1;
   longlong lVar2;
-  Block *pBVar3;
+  Block *address;
   
-  pBVar3 = param_1;
-  if ((Block *)param_1->m_elementsAlloc != (Block *)0x0) {
-    pBVar3 = (Block *)param_1->m_elementsAlloc;
+  address = block;
+  if ((Block *)block->m_elementsAlloc != (Block *)0x0) {
+    address = (Block *)block->m_elementsAlloc;
   }
-  lVar2 = (longlong)param_1->m_elements - (longlong)pBVar3;
+  lVar2 = (longlong)block->m_elements - (longlong)address;
   if (lVar2 != 0) {
     hkMemorySnapshot::addItem
-              (param_2,param_3,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,pBVar3,lVar2);
+              (snap,parentId,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,address,lVar2);
   }
-  lVar1 = param_1->m_numElements * this->m_elementSize;
+  lVar1 = block->m_numElements * this->m_elementSize;
   lVar2 = (this->m_blockSize - lVar1) - lVar2;
   if (lVar2 != 0) {
     hkMemorySnapshot::addItem
-              (param_2,param_3,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,
-               param_1->m_elements + lVar1,lVar2);
+              (snap,parentId,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,
+               block->m_elements + lVar1,lVar2);
   }
   return;
 }
@@ -1048,31 +1046,31 @@ hkFreeList::_addBlockOverhead(hkFreeList *this,Block *param_1,hkMemorySnapshot *
 
 int __thiscall
 hkFreeList::addToSnapshot
-          (hkFreeList *this,hkMemorySnapshot *param_1,
-          hkEnum<hkMemorySnapshot::StatusBits,signed_char> param_2,int param_3)
+          (hkFreeList *this,hkMemorySnapshot *snap,
+          hkEnum<hkMemorySnapshot::StatusBits,signed_char> usage,int parentId)
 
 {
   ulong64 uVar1;
   Element **ppEVar2;
   Block *pBVar3;
   Element *pEVar4;
-  uchar *puVar5;
-  Element *pEVar6;
-  longlong lVar7;
-  hkEnum<hkMemorySnapshot::StatusBits,signed_char> hVar8;
-  uchar *puVar9;
+  uchar *address;
+  Element *address_00;
+  longlong lVar5;
+  hkEnum<hkMemorySnapshot::StatusBits,signed_char> status;
+  uchar *puVar6;
   
   pBVar3 = this->m_freeBlocks;
-  hVar8.m_storage = '\x02';
-  if (param_2.m_storage != '\x01') {
-    hVar8.m_storage = param_2.m_storage;
+  status.m_storage = '\x02';
+  if (usage.m_storage != '\x01') {
+    status.m_storage = usage.m_storage;
   }
   for (; pBVar3 != (Block *)0x0; pBVar3 = pBVar3->m_next) {
-    _addBlockOverhead(this,pBVar3,param_1,param_3);
-    puVar5 = pBVar3->m_elements;
-    puVar9 = puVar5 + pBVar3->m_numElements * this->m_elementSize;
-    for (; puVar5 < puVar9; puVar5 = puVar5 + this->m_elementSize) {
-      hkMemorySnapshot::addItem(param_1,param_3,hVar8,puVar5,(longlong)(int)this->m_elementSize);
+    _addBlockOverhead(this,pBVar3,snap,parentId);
+    address = pBVar3->m_elements;
+    puVar6 = address + pBVar3->m_numElements * this->m_elementSize;
+    for (; address < puVar6; address = address + this->m_elementSize) {
+      hkMemorySnapshot::addItem(snap,parentId,status,address,(longlong)(int)this->m_elementSize);
     }
   }
   if ((this->m_activeBlocks != (Block *)0x0) || (this->m_free != (Element *)0x0)) {
@@ -1085,19 +1083,19 @@ hkFreeList::addToSnapshot
     pBVar3 = this->m_activeBlocks;
     this->m_free = pEVar4;
     for (; pBVar3 != (Block *)0x0; pBVar3 = pBVar3->m_next) {
-      _addBlockOverhead(this,pBVar3,param_1,param_3);
-      pEVar6 = (Element *)pBVar3->m_elements;
+      _addBlockOverhead(this,pBVar3,snap,parentId);
+      address_00 = (Element *)pBVar3->m_elements;
       uVar1 = this->m_elementSize;
-      lVar7 = pBVar3->m_numElements * uVar1;
-      ppEVar2 = &pEVar6->m_next;
-      for (; pEVar6 < (Element **)((longlong)ppEVar2 + lVar7);
-          pEVar6 = (Element *)((longlong)&pEVar6->m_next + uVar1)) {
-        if (pEVar6 == pEVar4) {
-          hkMemorySnapshot::addItem(param_1,param_3,hVar8,pEVar6,(longlong)(int)uVar1);
+      lVar5 = pBVar3->m_numElements * uVar1;
+      ppEVar2 = &address_00->m_next;
+      for (; address_00 < (Element **)((longlong)ppEVar2 + lVar5);
+          address_00 = (Element *)((longlong)&address_00->m_next + uVar1)) {
+        if (address_00 == pEVar4) {
+          hkMemorySnapshot::addItem(snap,parentId,status,address_00,(longlong)(int)uVar1);
           pEVar4 = pEVar4->m_next;
         }
         else {
-          hkMemorySnapshot::addItem(param_1,param_3,param_2,pEVar6,(longlong)(int)uVar1);
+          hkMemorySnapshot::addItem(snap,parentId,usage,address_00,(longlong)(int)uVar1);
         }
         uVar1 = this->m_elementSize;
       }
@@ -1210,14 +1208,14 @@ LAB_142b57909:
 
 // 142B57BC0  bestBlockSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.cpp:938)
 
-ulong64 __cdecl hkFreeList::bestBlockSize(ulong64 param_1,ulong64 param_2)
+ulong64 __cdecl hkFreeList::bestBlockSize(ulong64 elementSpace,ulong64 align)
 
 {
   ulong64 uVar1;
   
-  uVar1 = param_1 + 0x20;
-  if (0x10 < param_2) {
-    uVar1 = param_1 + 0x10 + param_2;
+  uVar1 = elementSpace + 0x20;
+  if (0x10 < align) {
+    uVar1 = elementSpace + 0x10 + align;
   }
   return uVar1;
 }
@@ -1251,7 +1249,7 @@ void __thiscall hkFreeList::freeAll(hkFreeList *this)
 
 // 142B57E80  getMemoryStatistics  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.cpp:981)
 
-void __thiscall hkFreeList::getMemoryStatistics(hkFreeList *this,MemoryStatistics *param_1)
+void __thiscall hkFreeList::getMemoryStatistics(hkFreeList *this,MemoryStatistics *stats)
 
 {
   ulong64 uVar1;
@@ -1260,21 +1258,21 @@ void __thiscall hkFreeList::getMemoryStatistics(hkFreeList *this,MemoryStatistic
   
   uVar1 = _calculateBlockAllocatedSize(this,this->m_freeBlocks);
   uVar2 = _calculateBlockAllocatedSize(this,this->m_activeBlocks);
-  param_1->m_allocated = uVar1 + uVar2;
+  stats->m_allocated = uVar1 + uVar2;
   uVar1 = this->m_numFreeElements;
   uVar2 = this->m_totalNumElements;
   lVar3 = this->m_elementSize * uVar1;
-  param_1->m_available = lVar3;
-  param_1->m_inUse = (uVar2 - uVar1) * this->m_elementSize;
-  param_1->m_largestBlock = this->m_elementSize;
-  param_1->m_totalAvailable = lVar3;
+  stats->m_available = lVar3;
+  stats->m_inUse = (uVar2 - uVar1) * this->m_elementSize;
+  stats->m_largestBlock = this->m_elementSize;
+  stats->m_totalAvailable = lVar3;
   return;
 }
 
 
 // 142B573A0  _getSortedBlockHeads  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelist.cpp:1002)
 
-int __thiscall hkFreeList::_getSortedBlockHeads(hkFreeList *this,Block **param_1,int param_2)
+int __thiscall hkFreeList::_getSortedBlockHeads(hkFreeList *this,Block **heads,int numHeads)
 
 {
   uint uVar1;
@@ -1292,13 +1290,13 @@ int __thiscall hkFreeList::_getSortedBlockHeads(hkFreeList *this,Block **param_1
   pBVar2 = this->m_activeBlocks;
   this->m_freeBlocks = pBVar3;
   if (pBVar2 != (Block *)0x0) {
-    *param_1 = pBVar2;
+    *heads = pBVar2;
   }
   uVar1 = (uint)(pBVar2 != (Block *)0x0);
   if (this->m_freeBlocks != (Block *)0x0) {
     uVar4 = (ulonglong)uVar1;
     uVar1 = uVar1 + 1;
-    param_1[uVar4] = this->m_freeBlocks;
+    heads[uVar4] = this->m_freeBlocks;
   }
   return uVar1;
 }

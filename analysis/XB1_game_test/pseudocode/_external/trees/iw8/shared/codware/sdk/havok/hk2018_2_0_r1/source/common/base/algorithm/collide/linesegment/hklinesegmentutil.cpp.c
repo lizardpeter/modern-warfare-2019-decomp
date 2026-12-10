@@ -6,8 +6,8 @@
 
 int __cdecl
 hkLineSegmentUtil::closestLineSegLineSeg
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkVector4f *param_4,
-          ClosestLineSegLineSegResult *param_5)
+          (hkVector4f *A,hkVector4f *dA,hkVector4f *B,hkVector4f *dB,
+          ClosestLineSegLineSegResult *result)
 
 {
   undefined1 auVar1 [16];
@@ -37,9 +37,9 @@ hkLineSegmentUtil::closestLineSegLineSeg
   undefined1 auVar26 [16];
   undefined1 auVar18 [16];
   
-  _Var15 = param_4->m_quad;
-  auVar9 = vsubps_avx((undefined1  [16])param_3->m_quad,(undefined1  [16])param_1->m_quad);
-  _Var19 = param_2->m_quad;
+  _Var15 = dB->m_quad;
+  auVar9 = vsubps_avx((undefined1  [16])B->m_quad,(undefined1  [16])A->m_quad);
+  _Var19 = dA->m_quad;
   auVar13 = vdpps_avx((undefined1  [16])_Var19,(undefined1  [16])_Var15,0x7f);
   auVar11 = vdpps_avx((undefined1  [16])_Var19,(undefined1  [16])_Var19,0x7f);
   auVar1 = vdpps_avx((undefined1  [16])_Var15,(undefined1  [16])_Var15,0x7f);
@@ -159,27 +159,22 @@ LAB_1438dc525:
   }
 LAB_1438dc5ad:
                     /* WARNING: Store size is inaccurate */
-  *(__m128 *)(param_5->m_t).m_real.m128_f32 = _Var15;
+  *(__m128 *)(result->m_t).m_real.m128_f32 = _Var15;
                     /* WARNING: Store size is inaccurate */
-  *(__m128 *)(param_5->m_u).m_real.m128_f32 = _Var19;
-  _Var16._0_4_ = _Var15.m128_f32[0] * (param_2->m_quad).m128_f32[0] + (param_1->m_quad).m128_f32[0];
-  _Var16._4_4_ = _Var15.m128_f32[1] * (param_2->m_quad).m128_f32[1] + (param_1->m_quad).m128_f32[1];
-  _Var16._8_4_ = _Var15.m128_f32[2] * (param_2->m_quad).m128_f32[2] + (param_1->m_quad).m128_f32[2];
-  _Var16._12_4_ = _Var15.m128_f32[3] * (param_2->m_quad).m128_f32[3] + (param_1->m_quad).m128_f32[3]
-  ;
-  auVar13._0_4_ = _Var19.m128_f32[0] * (param_4->m_quad).m128_f32[0] + (param_3->m_quad).m128_f32[0]
-  ;
-  auVar13._4_4_ = _Var19.m128_f32[1] * (param_4->m_quad).m128_f32[1] + (param_3->m_quad).m128_f32[1]
-  ;
-  auVar13._8_4_ = _Var19.m128_f32[2] * (param_4->m_quad).m128_f32[2] + (param_3->m_quad).m128_f32[2]
-  ;
-  auVar13._12_4_ =
-       _Var19.m128_f32[3] * (param_4->m_quad).m128_f32[3] + (param_3->m_quad).m128_f32[3];
+  *(__m128 *)(result->m_u).m_real.m128_f32 = _Var19;
+  _Var16._0_4_ = _Var15.m128_f32[0] * (dA->m_quad).m128_f32[0] + (A->m_quad).m128_f32[0];
+  _Var16._4_4_ = _Var15.m128_f32[1] * (dA->m_quad).m128_f32[1] + (A->m_quad).m128_f32[1];
+  _Var16._8_4_ = _Var15.m128_f32[2] * (dA->m_quad).m128_f32[2] + (A->m_quad).m128_f32[2];
+  _Var16._12_4_ = _Var15.m128_f32[3] * (dA->m_quad).m128_f32[3] + (A->m_quad).m128_f32[3];
+  auVar13._0_4_ = _Var19.m128_f32[0] * (dB->m_quad).m128_f32[0] + (B->m_quad).m128_f32[0];
+  auVar13._4_4_ = _Var19.m128_f32[1] * (dB->m_quad).m128_f32[1] + (B->m_quad).m128_f32[1];
+  auVar13._8_4_ = _Var19.m128_f32[2] * (dB->m_quad).m128_f32[2] + (B->m_quad).m128_f32[2];
+  auVar13._12_4_ = _Var19.m128_f32[3] * (dB->m_quad).m128_f32[3] + (B->m_quad).m128_f32[3];
   _Var15.m128_f32 = (float  [4])vsubps_avx(_Var16.m128_f32,auVar13);
   auVar13 = vdpps_avx((undefined1  [16])_Var15,(undefined1  [16])_Var15,0x7f);
-  (param_5->m_closestAminusClosestB).m_quad = _Var15;
-  (param_5->m_closestPointA).m_quad = _Var16;
-  param_5->m_distanceSquared = auVar13._0_4_;
+  (result->m_closestAminusClosestB).m_quad = _Var15;
+  (result->m_closestPointA).m_quad = _Var16;
+  result->m_distanceSquared = auVar13._0_4_;
   return uVar6;
 }
 
@@ -193,8 +188,8 @@ LAB_1438dc5ad:
 
 int __cdecl
 hkLineSegmentUtil::capsuleCapsuleManifold
-          (hkVector4f *param_1,float param_2,hkVector4f *param_3,float param_4,
-          hkContactPoint *param_5)
+          (hkVector4f *capsAPointsIn,float capsARadius,hkVector4f *capsBPoints,float capsBRadius,
+          hkContactPoint *points)
 
 {
   int iVar1;
@@ -276,10 +271,11 @@ hkLineSegmentUtil::capsuleCapsuleManifold
   undefined1 auVar49 [16];
   
                     /* WARNING: Load size is inaccurate */
-  local_f8 = *(__m128 *)param_1[1].m_quad.m128_f32;
+  local_f8 = *(__m128 *)capsAPointsIn[1].m_quad.m128_f32;
                     /* WARNING: Load size is inaccurate */
-  _Var50 = *(__m128 *)(param_1->m_quad).m128_f32;
-  auVar64 = vsubps_avx((undefined1  [16])param_3[1].m_quad,(undefined1  [16])param_3->m_quad);
+  _Var50 = *(__m128 *)(capsAPointsIn->m_quad).m128_f32;
+  auVar64 = vsubps_avx((undefined1  [16])capsBPoints[1].m_quad,(undefined1  [16])capsBPoints->m_quad
+                      );
   auVar63 = vsubps_avx((undefined1  [16])local_f8,(undefined1  [16])_Var50);
   auVar2 = vdpps_avx(auVar63,auVar64,0x7f);
   auVar61._0_12_ = ZEXT812(0);
@@ -297,7 +293,7 @@ hkLineSegmentUtil::capsuleCapsuleManifold
     auVar63 = auVar62;
     local_f8 = _Var50;
   }
-  auVar62 = vsubps_avx((undefined1  [16])param_3->m_quad,(undefined1  [16])_Var38);
+  auVar62 = vsubps_avx((undefined1  [16])capsBPoints->m_quad,(undefined1  [16])_Var38);
   auVar26 = vdpps_avx(auVar64,auVar62,0x7f);
   auVar62 = vdpps_avx(auVar63,auVar62,0x7f);
   auVar32 = vdpps_avx(auVar64,auVar64,0x7f);
@@ -423,13 +419,13 @@ LAB_1438dbeb6:
   auVar40._4_4_ = auVar63._4_4_ * _Var50.m128_f32[1] + _Var38.m128_f32[1];
   auVar40._8_4_ = auVar63._8_4_ * _Var50.m128_f32[2] + _Var38.m128_f32[2];
   auVar40._12_4_ = auVar63._12_4_ * _Var50.m128_f32[3] + _Var38.m128_f32[3];
-  auVar22._0_4_ = auVar64._0_4_ * _Var59.m128_f32[0] + (param_3->m_quad).m128_f32[0];
-  auVar22._4_4_ = auVar64._4_4_ * _Var59.m128_f32[1] + (param_3->m_quad).m128_f32[1];
-  auVar22._8_4_ = auVar64._8_4_ * _Var59.m128_f32[2] + (param_3->m_quad).m128_f32[2];
-  auVar22._12_4_ = auVar64._12_4_ * _Var59.m128_f32[3] + (param_3->m_quad).m128_f32[3];
+  auVar22._0_4_ = auVar64._0_4_ * _Var59.m128_f32[0] + (capsBPoints->m_quad).m128_f32[0];
+  auVar22._4_4_ = auVar64._4_4_ * _Var59.m128_f32[1] + (capsBPoints->m_quad).m128_f32[1];
+  auVar22._8_4_ = auVar64._8_4_ * _Var59.m128_f32[2] + (capsBPoints->m_quad).m128_f32[2];
+  auVar22._12_4_ = auVar64._12_4_ * _Var59.m128_f32[3] + (capsBPoints->m_quad).m128_f32[3];
   auVar39 = vsubps_avx(auVar40,auVar22);
-  fVar47 = param_2 + param_4;
-  iVar1 = (param_5->m_separatingNormal).m_quad.m128_i32[3];
+  fVar47 = capsARadius + capsBRadius;
+  iVar1 = (points->m_separatingNormal).m_quad.m128_i32[3];
   auVar28._4_4_ = iVar1;
   auVar28._0_4_ = iVar1;
   auVar28._8_4_ = iVar1;
@@ -465,10 +461,10 @@ LAB_1438dbeb6:
   auVar29._8_4_ = fVar47;
   auVar29._12_4_ = fVar47;
   auVar18 = vsubps_avx(auVar70,auVar29);
-  (param_5->m_separatingNormal).m_quad.m128_f32[0] = local_128;
-  (param_5->m_separatingNormal).m_quad.m128_f32[1] = fStack_124;
-  (param_5->m_separatingNormal).m_quad.m128_f32[2] = fStack_120;
-  (param_5->m_separatingNormal).m_quad.m128_f32[3] = fStack_11c;
+  (points->m_separatingNormal).m_quad.m128_f32[0] = local_128;
+  (points->m_separatingNormal).m_quad.m128_f32[1] = fStack_124;
+  (points->m_separatingNormal).m_quad.m128_f32[2] = fStack_120;
+  (points->m_separatingNormal).m_quad.m128_f32[3] = fStack_11c;
   if (auVar27._0_4_ <= auVar18._0_4_) {
     auVar2 = vrcpps_avx(auVar70);
     auVar32._0_4_ = auVar2._0_4_ * auVar70._0_4_;
@@ -476,13 +472,13 @@ LAB_1438dbeb6:
     auVar32._8_4_ = auVar2._8_4_ * auVar70._8_4_;
     auVar32._12_4_ = auVar2._12_4_ * auVar70._12_4_;
     auVar64 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar32);
-    auVar26._0_4_ = auVar64._0_4_ * auVar2._0_4_ * (param_5->m_separatingNormal).m_quad.m128_f32[0];
-    auVar26._4_4_ = auVar64._4_4_ * auVar2._4_4_ * (param_5->m_separatingNormal).m_quad.m128_f32[1];
-    auVar26._8_4_ = auVar64._8_4_ * auVar2._8_4_ * (param_5->m_separatingNormal).m_quad.m128_f32[2];
+    auVar26._0_4_ = auVar64._0_4_ * auVar2._0_4_ * (points->m_separatingNormal).m_quad.m128_f32[0];
+    auVar26._4_4_ = auVar64._4_4_ * auVar2._4_4_ * (points->m_separatingNormal).m_quad.m128_f32[1];
+    auVar26._8_4_ = auVar64._8_4_ * auVar2._8_4_ * (points->m_separatingNormal).m_quad.m128_f32[2];
     auVar26._12_4_ =
-         auVar64._12_4_ * auVar2._12_4_ * (param_5->m_separatingNormal).m_quad.m128_f32[3];
+         auVar64._12_4_ * auVar2._12_4_ * (points->m_separatingNormal).m_quad.m128_f32[3];
     _Var50 = (__m128)vblendps_avx(auVar26,auVar18,8);
-    (param_5->m_separatingNormal).m_quad = _Var50;
+    (points->m_separatingNormal).m_quad = _Var50;
   }
   else {
     if ((float)g_vectorfConstants[0x26]._0_4_ <= auVar70._0_4_) {
@@ -541,21 +537,21 @@ LAB_1438dbeb6:
            auVar23._12_4_;
       auVar70 = ZEXT416(0) << 0x20;
     }
-    auVar24._4_4_ = param_4;
-    auVar24._0_4_ = param_4;
-    auVar24._8_4_ = param_4;
-    auVar24._12_4_ = param_4;
+    auVar24._4_4_ = capsBRadius;
+    auVar24._0_4_ = capsBRadius;
+    auVar24._8_4_ = capsBRadius;
+    auVar24._12_4_ = capsBRadius;
     auVar23 = vsubps_avx(auVar24,auVar70);
     _Var50 = (__m128)vblendps_avx(auVar56,auVar18,8);
-    (param_5->m_position).m_quad.m128_f32[0] = auVar23._0_4_ * auVar56._0_4_ + auVar40._0_4_;
-    (param_5->m_position).m_quad.m128_f32[1] = auVar23._4_4_ * auVar56._4_4_ + auVar40._4_4_;
-    (param_5->m_position).m_quad.m128_f32[2] = auVar23._8_4_ * auVar56._8_4_ + auVar40._8_4_;
-    (param_5->m_position).m_quad.m128_f32[3] = auVar23._12_4_ * auVar56._12_4_ + auVar40._12_4_;
-    (param_5->m_separatingNormal).m_quad = _Var50;
+    (points->m_position).m_quad.m128_f32[0] = auVar23._0_4_ * auVar56._0_4_ + auVar40._0_4_;
+    (points->m_position).m_quad.m128_f32[1] = auVar23._4_4_ * auVar56._4_4_ + auVar40._4_4_;
+    (points->m_position).m_quad.m128_f32[2] = auVar23._8_4_ * auVar56._8_4_ + auVar40._8_4_;
+    (points->m_position).m_quad.m128_f32[3] = auVar23._12_4_ * auVar56._12_4_ + auVar40._12_4_;
+    (points->m_separatingNormal).m_quad = _Var50;
     local_c8 = (float)auVar49._0_8_;
     if (local_c8 <= fVar65 * g_vectorfConstants[0x18].m128_f32[0] * fVar4) {
                     /* WARNING: Load size is inaccurate */
-      _Var50 = *(__m128 *)(param_3->m_quad).m128_f32;
+      _Var50 = *(__m128 *)(capsBPoints->m_quad).m128_f32;
       auVar27 = vsubps_avx(auVar61,auVar26);
       auVar25._0_4_ = fVar65 * fVar4;
       auVar25._4_4_ = fVar66 * fVar5;
@@ -575,7 +571,7 @@ LAB_1438dbeb6:
       fVar58 = fVar48 * fVar4;
       fVar48 = fVar65 * fVar48;
       uVar15 = 10;
-      phVar14 = param_5;
+      phVar14 = points;
       do {
         fVar6 = auVar63._4_4_;
         fVar9 = auVar63._8_4_;
@@ -638,10 +634,10 @@ LAB_1438dc10c:
             auVar52._8_4_ = ~auVar23._8_4_ & (uint)(fVar35 * auVar26._8_4_);
             auVar52._12_4_ = ~auVar23._12_4_ & (uint)(fVar36 * auVar26._12_4_);
             if (fVar34 <= (float)g_vectorfConstants[0x26]._0_4_) {
-              fVar37 = (param_5->m_separatingNormal).m_quad.m128_f32[0];
-              fVar34 = (param_5->m_separatingNormal).m_quad.m128_f32[1];
-              fVar33 = (param_5->m_separatingNormal).m_quad.m128_f32[2];
-              fVar35 = (param_5->m_separatingNormal).m_quad.m128_f32[3];
+              fVar37 = (points->m_separatingNormal).m_quad.m128_f32[0];
+              fVar34 = (points->m_separatingNormal).m_quad.m128_f32[1];
+              fVar33 = (points->m_separatingNormal).m_quad.m128_f32[2];
+              fVar35 = (points->m_separatingNormal).m_quad.m128_f32[3];
             }
             else {
               fVar37 = (float)(~auVar23._0_4_ & (uint)fVar37) * auVar18._0_4_;
@@ -670,7 +666,7 @@ LAB_1438dc1d5:
           return uVar16;
         }
                     /* WARNING: Load size is inaccurate */
-        _Var50 = *(__m128 *)param_3[1].m_quad.m128_f32;
+        _Var50 = *(__m128 *)capsBPoints[1].m_quad.m128_f32;
         auVar26 = vsubps_avx(auVar32,auVar27);
         auVar27 = vsubps_avx(auVar26,auVar2);
         auVar26 = vsubps_avx(auVar3,auVar62);
@@ -704,8 +700,7 @@ LAB_1438dc1d5:
 
 int __cdecl
 hkLineSegmentUtil::closestPointLineSeg
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          ClosestPointLineSegResult *param_4)
+          (hkVector4f *A,hkVector4f *B,hkVector4f *B2,ClosestPointLineSegResult *result)
 
 {
   __m128 _Var1;
@@ -722,20 +717,20 @@ hkLineSegmentUtil::closestPointLineSeg
   float fVar12;
   float fVar13;
   
-  _Var1 = param_2->m_quad;
-  auVar4 = vsubps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])_Var1);
-  auVar5 = vsubps_avx((undefined1  [16])param_3->m_quad,(undefined1  [16])_Var1);
+  _Var1 = B->m_quad;
+  auVar4 = vsubps_avx((undefined1  [16])A->m_quad,(undefined1  [16])_Var1);
+  auVar5 = vsubps_avx((undefined1  [16])B2->m_quad,(undefined1  [16])_Var1);
   auVar4 = vdpps_avx(auVar5,auVar4,0x7f);
   fVar10 = auVar4._0_4_;
   auVar2 = vdpps_avx(auVar5,auVar5,0x7f);
   if (fVar10 <= 0.0) {
-    (param_4->m_pointOnEdge).m_quad = _Var1;
-    (param_4->m_fraction).m_real = (__m128)(ZEXT816(0) << 0x20);
+    (result->m_pointOnEdge).m_quad = _Var1;
+    (result->m_fraction).m_real = (__m128)(ZEXT816(0) << 0x20);
     return 8;
   }
   if (auVar2._0_4_ <= fVar10) {
-    (param_4->m_pointOnEdge).m_quad = param_3->m_quad;
-    (param_4->m_fraction).m_real = g_vectorfConstants[6];
+    (result->m_pointOnEdge).m_quad = B2->m_quad;
+    (result->m_fraction).m_real = g_vectorfConstants[6];
     return 4;
   }
   auVar3 = vrcpps_avx(auVar2);
@@ -748,18 +743,17 @@ hkLineSegmentUtil::closestPointLineSeg
   fVar11 = auVar2._4_4_ * auVar3._4_4_ * auVar4._4_4_;
   fVar12 = auVar2._8_4_ * auVar3._8_4_ * auVar4._8_4_;
   fVar13 = auVar2._12_4_ * auVar3._12_4_ * auVar4._12_4_;
-  (param_4->m_fraction).m_real.m128_f32[0] = fVar10;
-  (param_4->m_fraction).m_real.m128_f32[1] = fVar11;
-  (param_4->m_fraction).m_real.m128_f32[2] = fVar12;
-  (param_4->m_fraction).m_real.m128_f32[3] = fVar13;
-  fVar6 = (param_2->m_quad).m128_f32[1];
-  fVar7 = (param_2->m_quad).m128_f32[2];
-  fVar8 = (param_2->m_quad).m128_f32[3];
-  (param_4->m_pointOnEdge).m_quad.m128_f32[0] =
-       fVar10 * auVar5._0_4_ + (param_2->m_quad).m128_f32[0];
-  (param_4->m_pointOnEdge).m_quad.m128_f32[1] = fVar11 * auVar5._4_4_ + fVar6;
-  (param_4->m_pointOnEdge).m_quad.m128_f32[2] = fVar12 * auVar5._8_4_ + fVar7;
-  (param_4->m_pointOnEdge).m_quad.m128_f32[3] = fVar13 * auVar5._12_4_ + fVar8;
+  (result->m_fraction).m_real.m128_f32[0] = fVar10;
+  (result->m_fraction).m_real.m128_f32[1] = fVar11;
+  (result->m_fraction).m_real.m128_f32[2] = fVar12;
+  (result->m_fraction).m_real.m128_f32[3] = fVar13;
+  fVar6 = (B->m_quad).m128_f32[1];
+  fVar7 = (B->m_quad).m128_f32[2];
+  fVar8 = (B->m_quad).m128_f32[3];
+  (result->m_pointOnEdge).m_quad.m128_f32[0] = fVar10 * auVar5._0_4_ + (B->m_quad).m128_f32[0];
+  (result->m_pointOnEdge).m_quad.m128_f32[1] = fVar11 * auVar5._4_4_ + fVar6;
+  (result->m_pointOnEdge).m_quad.m128_f32[2] = fVar12 * auVar5._8_4_ + fVar7;
+  (result->m_pointOnEdge).m_quad.m128_f32[3] = fVar13 * auVar5._12_4_ + fVar8;
   return 0;
 }
 
@@ -770,7 +764,7 @@ hkLineSegmentUtil::closestPointLineSeg
 
 int __cdecl
 hkLineSegmentUtil::closestPointLineSeg
-          (hkVector4f *param_1,hkVector4f *param_2,ClosestPointLineSegResult *param_3)
+          (hkVector4f *point,hkVector4f *lineSegmentEnd,ClosestPointLineSegResult *result)
 
 {
   __m128 _Var1;
@@ -787,20 +781,20 @@ hkLineSegmentUtil::closestPointLineSeg
   float fVar12;
   float fVar13;
   
-  _Var1 = param_2->m_quad;
-  auVar2 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])param_1->m_quad,0x7f);
+  _Var1 = lineSegmentEnd->m_quad;
+  auVar2 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])point->m_quad,0x7f);
   _Var9._0_12_ = ZEXT812(0);
   _Var9.m128_f32[3] = 0.0;
   fVar10 = auVar2._0_4_;
   auVar3 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x7f);
   if (fVar10 <= 0.0) {
-    (param_3->m_pointOnEdge).m_quad = g_vectorfConstants[5];
-    (param_3->m_fraction).m_real = _Var9;
+    (result->m_pointOnEdge).m_quad = g_vectorfConstants[5];
+    (result->m_fraction).m_real = _Var9;
     return 8;
   }
   if (auVar3._0_4_ <= fVar10) {
-    (param_3->m_pointOnEdge).m_quad = _Var1;
-    (param_3->m_fraction).m_real = g_vectorfConstants[6];
+    (result->m_pointOnEdge).m_quad = _Var1;
+    (result->m_fraction).m_real = g_vectorfConstants[6];
     return 4;
   }
   auVar4 = vrcpps_avx(auVar3);
@@ -813,17 +807,17 @@ hkLineSegmentUtil::closestPointLineSeg
   fVar11 = auVar3._4_4_ * auVar4._4_4_ * auVar2._4_4_;
   fVar12 = auVar3._8_4_ * auVar4._8_4_ * auVar2._8_4_;
   fVar13 = auVar3._12_4_ * auVar4._12_4_ * auVar2._12_4_;
-  (param_3->m_fraction).m_real.m128_f32[0] = fVar10;
-  (param_3->m_fraction).m_real.m128_f32[1] = fVar11;
-  (param_3->m_fraction).m_real.m128_f32[2] = fVar12;
-  (param_3->m_fraction).m_real.m128_f32[3] = fVar13;
-  fVar5 = (param_2->m_quad).m128_f32[1];
-  fVar6 = (param_2->m_quad).m128_f32[2];
-  fVar7 = (param_2->m_quad).m128_f32[3];
-  (param_3->m_pointOnEdge).m_quad.m128_f32[0] = fVar10 * (param_2->m_quad).m128_f32[0];
-  (param_3->m_pointOnEdge).m_quad.m128_f32[1] = fVar11 * fVar5;
-  (param_3->m_pointOnEdge).m_quad.m128_f32[2] = fVar12 * fVar6;
-  (param_3->m_pointOnEdge).m_quad.m128_f32[3] = fVar13 * fVar7;
+  (result->m_fraction).m_real.m128_f32[0] = fVar10;
+  (result->m_fraction).m_real.m128_f32[1] = fVar11;
+  (result->m_fraction).m_real.m128_f32[2] = fVar12;
+  (result->m_fraction).m_real.m128_f32[3] = fVar13;
+  fVar5 = (lineSegmentEnd->m_quad).m128_f32[1];
+  fVar6 = (lineSegmentEnd->m_quad).m128_f32[2];
+  fVar7 = (lineSegmentEnd->m_quad).m128_f32[3];
+  (result->m_pointOnEdge).m_quad.m128_f32[0] = fVar10 * (lineSegmentEnd->m_quad).m128_f32[0];
+  (result->m_pointOnEdge).m_quad.m128_f32[1] = fVar11 * fVar5;
+  (result->m_pointOnEdge).m_quad.m128_f32[2] = fVar12 * fVar6;
+  (result->m_pointOnEdge).m_quad.m128_f32[3] = fVar13 * fVar7;
   return 0;
 }
 
@@ -833,8 +827,8 @@ hkLineSegmentUtil::closestPointLineSeg
 
 hkResult __cdecl
 hkLineSegmentUtil::closestPointInfLineInfLine
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkVector4f *param_4,
-          ClosestPointInfLineInfLineResult *param_5)
+          (hkVector4f *A,hkVector4f *dA,hkVector4f *B,hkVector4f *dB,
+          ClosestPointInfLineInfLineResult *result)
 
 {
   undefined1 auVar1 [16];
@@ -866,10 +860,10 @@ hkLineSegmentUtil::closestPointInfLineInfLine
   float fVar27;
   float fVar28;
   
-  auVar1 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-  auVar2 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(dA->m_quad).m128_f32;
+  auVar2 = *(undefined1 (*) [16])(dB->m_quad).m128_f32;
   auVar4 = vdpps_avx(auVar1,auVar1,0x7f);
-  auVar3 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar3 = *(undefined1 (*) [16])(A->m_quad).m128_f32;
   auVar5 = vdpps_avx(auVar1,auVar2,0x7f);
   fVar20 = auVar5._0_4_;
   auVar14._0_4_ = fVar20 * fVar20;
@@ -889,7 +883,7 @@ hkLineSegmentUtil::closestPointInfLineInfLine
   fVar28 = auVar5._12_4_;
   auVar15._12_4_ = fVar28 * auVar4._12_4_;
   auVar12 = vsubps_avx(auVar15,auVar14);
-  auVar4 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
+  auVar4 = *(undefined1 (*) [16])(B->m_quad).m128_f32;
   auVar18 = vsubps_avx(auVar4,auVar3);
   auVar6 = vdpps_avx(auVar2,auVar18,0x7f);
   if (ABS(auVar12._0_4_) <=
@@ -944,13 +938,13 @@ hkLineSegmentUtil::closestPointInfLineInfLine
   _Var19._4_4_ = auVar1._4_4_ * fVar22 + auVar3._4_4_;
   _Var19._8_4_ = auVar1._8_4_ * fVar23 + auVar3._8_4_;
   _Var19._12_4_ = auVar1._12_4_ * fVar24 + auVar3._12_4_;
-  (param_5->m_closestPointA).m_quad = _Var19;
-  (param_5->m_closestPointB).m_quad = _Var17;
+  (result->m_closestPointA).m_quad = _Var19;
+  (result->m_closestPointB).m_quad = _Var17;
   auVar1 = vsubps_avx((undefined1  [16])_Var19,(undefined1  [16])_Var17);
   auVar1 = vdpps_avx(auVar1,auVar1,0x7f);
-  param_5->m_distanceSquared = auVar1._0_4_;
-  param_5->m_fractionA = fVar21;
-  param_5->m_fractionB = fVar20;
+  result->m_distanceSquared = auVar1._0_4_;
+  result->m_fractionA = fVar21;
+  result->m_fractionB = fVar20;
   return (hkResult)iVar10;
 }
 
@@ -961,8 +955,8 @@ hkLineSegmentUtil::closestPointInfLineInfLine
 
 hkResult __cdecl
 hkLineSegmentUtil::intersectionInfLinePlane
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          IntersectionInfLinePlaneResult *param_4)
+          (hkVector4f *A,hkVector4f *dA,hkVector4f *planeEquation,
+          IntersectionInfLinePlaneResult *result)
 
 {
   __m128 _Var1;
@@ -979,8 +973,8 @@ hkLineSegmentUtil::intersectionInfLinePlane
   undefined1 auVar12 [16];
   float fVar13;
   
-  _Var1 = param_3->m_quad;
-  auVar2 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
+  _Var1 = planeEquation->m_quad;
+  auVar2 = *(undefined1 (*) [16])(dA->m_quad).m128_f32;
   auVar3 = vdpps_avx(auVar2,(undefined1  [16])_Var1,0x7f);
   auVar10._0_8_ = auVar3._0_8_ & 0x7fffffff7fffffff;
   auVar10._8_4_ = ABS(auVar3._8_4_);
@@ -992,7 +986,7 @@ hkLineSegmentUtil::intersectionInfLinePlane
   auVar11._8_4_ = auVar3._8_4_ * auVar4._8_4_;
   auVar11._12_4_ = auVar3._12_4_ * auVar4._12_4_;
   auVar5 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar11);
-  auVar3 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])param_1->m_quad,0x7f);
+  auVar3 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])A->m_quad,0x7f);
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xff);
   auVar12._0_4_ = auVar3._0_4_ + auVar11._0_4_;
   auVar12._4_4_ = auVar3._4_4_ + auVar11._4_4_;
@@ -1001,21 +995,20 @@ hkLineSegmentUtil::intersectionInfLinePlane
   auVar3 = vsubps_avx(ZEXT816(0) << 0x20,auVar12);
   fVar13 = (float)(~auVar10._0_4_ & (uint)(auVar3._0_4_ * auVar5._0_4_ * auVar4._0_4_));
   iVar9 = vmovmskps_avx(auVar10);
-  fVar6 = (param_1->m_quad).m128_f32[1];
-  fVar7 = (param_1->m_quad).m128_f32[2];
-  fVar8 = (param_1->m_quad).m128_f32[3];
-  (param_4->m_pointOnPlane).m_quad.m128_f32[0] =
-       auVar2._0_4_ * fVar13 + (param_1->m_quad).m128_f32[0];
-  (param_4->m_pointOnPlane).m_quad.m128_f32[1] =
+  fVar6 = (A->m_quad).m128_f32[1];
+  fVar7 = (A->m_quad).m128_f32[2];
+  fVar8 = (A->m_quad).m128_f32[3];
+  (result->m_pointOnPlane).m_quad.m128_f32[0] = auVar2._0_4_ * fVar13 + (A->m_quad).m128_f32[0];
+  (result->m_pointOnPlane).m_quad.m128_f32[1] =
        auVar2._4_4_ * (float)(~auVar10._4_4_ & (uint)(auVar3._4_4_ * auVar5._4_4_ * auVar4._4_4_)) +
        fVar6;
-  (param_4->m_pointOnPlane).m_quad.m128_f32[2] =
+  (result->m_pointOnPlane).m_quad.m128_f32[2] =
        auVar2._8_4_ * (float)(~auVar10._8_4_ & (uint)(auVar3._8_4_ * auVar5._8_4_ * auVar4._8_4_)) +
        fVar7;
-  (param_4->m_pointOnPlane).m_quad.m128_f32[3] =
+  (result->m_pointOnPlane).m_quad.m128_f32[3] =
        auVar2._12_4_ *
        (float)(~auVar10._12_4_ & (uint)(auVar3._12_4_ * auVar5._12_4_ * auVar4._12_4_)) + fVar8;
-  param_4->m_fractionA = fVar13;
+  result->m_fractionA = fVar13;
   return (hkResult)(-(uint)(iVar9 != 0) & 0x80040200);
 }
 

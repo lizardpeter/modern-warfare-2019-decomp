@@ -37,8 +37,8 @@ bdObjectStoreGetPublisherObjectsResponse::bdObjectStoreGetPublisherObjectsRespon
 
 bdObjectStoreGetPublisherObjectsResponse * __thiscall
 bdObjectStoreGetPublisherObjectsResponse::bdObjectStoreGetPublisherObjectsResponse
-          (bdObjectStoreGetPublisherObjectsResponse *this,bdObjectStoreErrorWrappedObject *param_1,
-          uint param_2)
+          (bdObjectStoreGetPublisherObjectsResponse *this,
+          bdObjectStoreErrorWrappedObject *objectList,uint objectListSize)
 
 {
   int in_R9D;
@@ -60,14 +60,14 @@ bdObjectStoreGetPublisherObjectsResponse::bdObjectStoreGetPublisherObjectsRespon
   bdObjectStoreGetPublisherObjectResponse::bdObjectStoreGetPublisherObjectResponse
             (&this->m_response);
   memset(this->m_authorizationHeaderValue,0,0x1000);
-  bdHandleAssert(param_2 - 1 < 0x32,
+  bdHandleAssert(objectListSize - 1 < 0x32,
                  "objectListSize > 0 && objectListSize <= BD_OBJECTSTORE_MAX_OBJECT_IDS_PER_REQUEST"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoregetpublisherobjectsresponse.cpp"
                  ,"bdObjectStoreGetPublisherObjectsResponse::setObjectList",0x48,
                  "Length of objectList should be > 0 or <= %d");
-  this->m_objectList = param_1;
-  this->m_objectListSize = param_2;
+  this->m_objectList = objectList;
+  this->m_objectListSize = objectListSize;
   return this;
 }
 
@@ -112,10 +112,10 @@ bdObjectStoreGetPublisherObjectsResponse::getObjectListSize
 
 bool __thiscall
 bdObjectStoreGetPublisherObjectsResponse::hasMoreObjects
-          (bdObjectStoreGetPublisherObjectsResponse *this,uint param_1)
+          (bdObjectStoreGetPublisherObjectsResponse *this,uint objectListIndex)
 
 {
-  return param_1 < this->m_objectListSize;
+  return objectListIndex < this->m_objectListSize;
 }
 
 
@@ -123,12 +123,12 @@ bdObjectStoreGetPublisherObjectsResponse::hasMoreObjects
 
 bdObjectStoreObject * __thiscall
 bdObjectStoreGetPublisherObjectsResponse::getObjectAtIndex
-          (bdObjectStoreGetPublisherObjectsResponse *this,uint param_1)
+          (bdObjectStoreGetPublisherObjectsResponse *this,uint objectListIndex)
 
 {
   bdObjectStoreObject *pbVar1;
   
-  if (this->m_objectListSize <= param_1) {
+  if (this->m_objectListSize <= objectListIndex) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreGetPublisherObjectsResponse",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoregetpublisherobjectsresponse.cpp"
                  ,"bdObjectStoreGetPublisherObjectsResponse::getObjectAtIndex",0x36,
@@ -137,7 +137,7 @@ bdObjectStoreGetPublisherObjectsResponse::getObjectAtIndex
     pbVar1 = bdObjectStoreErrorWrappedObject::getObject(this->m_objectList);
     return pbVar1;
   }
-  pbVar1 = bdObjectStoreErrorWrappedObject::getObject(this->m_objectList + param_1);
+  pbVar1 = bdObjectStoreErrorWrappedObject::getObject(this->m_objectList + objectListIndex);
   return pbVar1;
 }
 
@@ -146,13 +146,13 @@ bdObjectStoreGetPublisherObjectsResponse::getObjectAtIndex
 
 void __thiscall
 bdObjectStoreGetPublisherObjectsResponse::setObjectForResponse
-          (bdObjectStoreGetPublisherObjectsResponse *this,uint param_1)
+          (bdObjectStoreGetPublisherObjectsResponse *this,uint objectListIndex)
 
 {
-  bdObjectStoreObject *pbVar1;
+  bdObjectStoreObject *object;
   
-  pbVar1 = bdObjectStoreErrorWrappedObject::getObject(this->m_objectList + param_1);
-  bdObjectStoreGetPublisherObjectResponse::setObject(&this->m_response,pbVar1);
+  object = bdObjectStoreErrorWrappedObject::getObject(this->m_objectList + objectListIndex);
+  bdObjectStoreGetPublisherObjectResponse::setObject(&this->m_response,object);
   return;
 }
 
@@ -161,18 +161,18 @@ bdObjectStoreGetPublisherObjectsResponse::setObjectForResponse
 
 void __thiscall
 bdObjectStoreGetPublisherObjectsResponse::setObjectList
-          (bdObjectStoreGetPublisherObjectsResponse *this,bdObjectStoreErrorWrappedObject *param_1,
-          uint param_2)
+          (bdObjectStoreGetPublisherObjectsResponse *this,
+          bdObjectStoreErrorWrappedObject *objectList,uint objectListSize)
 
 {
-  bdHandleAssert(param_2 - 1 < 0x32,
+  bdHandleAssert(objectListSize - 1 < 0x32,
                  "objectListSize > 0 && objectListSize <= BD_OBJECTSTORE_MAX_OBJECT_IDS_PER_REQUEST"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoregetpublisherobjectsresponse.cpp"
                  ,"bdObjectStoreGetPublisherObjectsResponse::setObjectList",0x48,
                  "Length of objectList should be > 0 or <= %d");
-  this->m_objectList = param_1;
-  this->m_objectListSize = param_2;
+  this->m_objectList = objectList;
+  this->m_objectListSize = objectListSize;
   return;
 }
 
@@ -181,13 +181,13 @@ bdObjectStoreGetPublisherObjectsResponse::setObjectList
 
 bool __thiscall
 bdObjectStoreGetPublisherObjectsResponse::deserialize
-          (bdObjectStoreGetPublisherObjectsResponse *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreGetPublisherObjectsResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdObjectStoreJSONResponseBase::deserializeVectorizedMetadataResponse
-                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x2060,param_1,
+                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x2060,deserializer,
                      &(this->m_response).field_0x1028,
                      *(bdObjectStoreErrorWrappedObject **)&this->field_0x10,
                      *(uint *)&this->m_objectList,PUBLISHER_OWNER_TYPE);
@@ -199,7 +199,7 @@ bdObjectStoreGetPublisherObjectsResponse::deserialize
 
 bool __thiscall
 bdObjectStoreGetPublisherObjectsResponse::serialize
-          (bdObjectStoreGetPublisherObjectsResponse *this,bdStructBufferSerializer *param_1)
+          (bdObjectStoreGetPublisherObjectsResponse *this,bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",

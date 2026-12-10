@@ -2,28 +2,28 @@
 
 // 140CCBC70  Com_BitSetValueAssert  (universal/com_bitops.h:20)
 
-void __cdecl Com_BitSetValueAssert(uint *param_1,int param_2,bool param_3,int param_4)
+void __cdecl Com_BitSetValueAssert(uint *array,int bitNum,bool value,int size)
 
 {
   uint uVar1;
   
-  if (param_1 == (uint *)0x0) {
+  if (array == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x15,
                        ASSERT_TYPE_ASSERT,"(array)","%s");
   }
-  if ((uint)(param_4 * 8) <= (uint)param_2) {
+  if ((uint)(size * 8) <= (uint)bitNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x16,
                        ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                        "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
   }
-  uVar1 = 1 << ((byte)param_2 & 0x1f);
-  if (param_3) {
-    param_1[(longlong)param_2 >> 5] = param_1[(longlong)param_2 >> 5] | uVar1;
+  uVar1 = 1 << ((byte)bitNum & 0x1f);
+  if (value) {
+    array[(longlong)bitNum >> 5] = array[(longlong)bitNum >> 5] | uVar1;
   }
   else {
-    param_1[(longlong)param_2 >> 5] = ~uVar1 & param_1[(longlong)param_2 >> 5];
+    array[(longlong)bitNum >> 5] = ~uVar1 & array[(longlong)bitNum >> 5];
   }
   return;
 }
@@ -71,21 +71,21 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl G_HudOutline_GetRefCount(uint param_1)
+int __cdecl G_HudOutline_GetRefCount(uint outlineIndex)
 
 {
-  if (param_1 == 0) {
+  if (outlineIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(outlineIndex != 0)","%s");
   }
-  if (0x3f < param_1) {
+  if (0x3f < outlineIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"( outlineIndex ) <= ( (( 1 << 6 )-1) )",
                        "outlineIndex not in [0, MAX_CLIENT_OUTLINES]\n\t%u not in [0, %u]");
   }
-  return level.outlineData[param_1 - 1].refCount;
+  return level.outlineData[outlineIndex - 1].refCount;
 }
 
 
@@ -117,29 +117,29 @@ int __cdecl G_HudOutline_GetRefCount(uint param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_HudOutline_SetEntOutlineIndex(gentity_s *param_1,uint param_2)
+void __cdecl G_HudOutline_SetEntOutlineIndex(gentity_s *ent,uint outlineIndex)
 
 {
   int *piVar1;
   HudData *pHVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_2 == 0) {
+  if (outlineIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(outlineIndex != 0)","%s");
   }
-  if (0x3f < param_2) {
+  if (0x3f < outlineIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"( outlineIndex ) <= ( (( 1 << 6 )-1) )",
                        "outlineIndex not in [0, MAX_CLIENT_OUTLINES]\n\t%u not in [0, %u]");
   }
-  pHVar2 = G_HudOutline_GetHudData(param_1);
+  pHVar2 = G_HudOutline_GetHudData(ent);
   if ((pHVar2->data & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x5b,
@@ -147,19 +147,19 @@ void __cdecl G_HudOutline_SetEntOutlineIndex(gentity_s *param_1,uint param_2)
                        "%s == %s\n\t%i, %i");
   }
   pHVar2->data = pHVar2->data & 0xffffffc0;
-  pHVar2->data = pHVar2->data | param_2 & 0x3f;
-  if (param_2 == 0) {
+  pHVar2->data = pHVar2->data | outlineIndex & 0x3f;
+  if (outlineIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x42,
                        ASSERT_TYPE_ASSERT,"(outlineIndex != 0)","%s");
   }
-  if (0x3f < param_2) {
+  if (0x3f < outlineIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"( outlineIndex ) <= ( (( 1 << 6 )-1) )",
                        "outlineIndex not in [0, MAX_CLIENT_OUTLINES]\n\t%u not in [0, %u]");
   }
-  piVar1 = &level.outlineData[param_2 - 1].refCount;
+  piVar1 = &level.outlineData[outlineIndex - 1].refCount;
   *piVar1 = *piVar1 + 1;
   return;
 }
@@ -194,14 +194,14 @@ void __cdecl G_HudOutline_SetEntOutlineIndex(gentity_s *param_1,uint param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_HudOutline_RemoveEntOutlineIndex(gentity_s *param_1)
+void __cdecl G_HudOutline_RemoveEntOutlineIndex(gentity_s *ent)
 
 {
   int iVar1;
   HudData *pHVar2;
   uint uVar3;
   
-  pHVar2 = G_HudOutline_GetHudData(param_1);
+  pHVar2 = G_HudOutline_GetHudData(ent);
   uVar3 = pHVar2->data & 0x3f;
   if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -251,12 +251,12 @@ void __cdecl G_HudOutline_RemoveEntOutlineIndex(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_HudOutline_IsEntHudOutlineEnabled(gentity_s *param_1)
+bool __cdecl G_HudOutline_IsEntHudOutlineEnabled(gentity_s *ent)
 
 {
   uint uVar1;
   
-  uVar1 = G_HudOutline_GetEntHudOutlineIndex(param_1);
+  uVar1 = G_HudOutline_GetEntHudOutlineIndex(ent);
   return uVar1 != 0;
 }
 
@@ -278,18 +278,18 @@ bool __cdecl G_HudOutline_IsEntHudOutlineEnabled(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-HudData * __cdecl G_HudOutline_GetHudData(gentity_s *param_1)
+HudData * __cdecl G_HudOutline_GetHudData(gentity_s *ent)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"( ent ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_1->client != (gclient_s *)0x0) {
-    return &(param_1->client->sess).hudData;
+  if (ent->client != (gclient_s *)0x0) {
+    return &(ent->client->sess).hudData;
   }
-  return &(param_1->s).hudData;
+  return &(ent->s).hudData;
 }
 
 
@@ -310,18 +310,18 @@ HudData * __cdecl G_HudOutline_GetHudData(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-HudData * __cdecl G_HudOutline_GetHudDataConst(gentity_s *param_1)
+HudData * __cdecl G_HudOutline_GetHudDataConst(gentity_s *ent)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"( ent ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_1->client != (gclient_s *)0x0) {
-    return &(param_1->client->sess).hudData;
+  if (ent->client != (gclient_s *)0x0) {
+    return &(ent->client->sess).hudData;
   }
-  return &(param_1->s).hudData;
+  return &(ent->s).hudData;
 }
 
 
@@ -342,19 +342,19 @@ HudData * __cdecl G_HudOutline_GetHudDataConst(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl G_HudOutline_GetEntHudOutlineIndex(gentity_s *param_1)
+uint __cdecl G_HudOutline_GetEntHudOutlineIndex(gentity_s *ent)
 
 {
   HudData *pHVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"( ent ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  pHVar1 = &(param_1->client->sess).hudData;
-  if (param_1->client == (gclient_s *)0x0) {
-    pHVar1 = &(param_1->s).hudData;
+  pHVar1 = &(ent->client->sess).hudData;
+  if (ent->client == (gclient_s *)0x0) {
+    pHVar1 = &(ent->s).hudData;
   }
   if (pHVar1 == (HudData *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -394,36 +394,37 @@ uint __cdecl G_HudOutline_GetEntHudOutlineIndex(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_HudOutline_CopyData(outline_data_t *param_1,outline_data_t *param_2)
+void __cdecl G_HudOutline_CopyData(outline_data_t *sourceData,outline_data_t *destData)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_1 == (outline_data_t *)0x0) {
+  if (sourceData == (outline_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0xc3,
                        ASSERT_TYPE_ASSERT,"(sourceData)","%s");
   }
-  if (param_2 != (outline_data_t *)0x0) {
+  if (destData != (outline_data_t *)0x0) {
     uVar2 = 0;
-    param_2->refCount = param_1->refCount;
-    *(undefined4 *)&param_2->enabledForClientMask = *(undefined4 *)&param_1->enabledForClientMask;
-    *(undefined4 *)&(param_2->enabledForClientMask).field_0x4 =
-         *(undefined4 *)&(param_1->enabledForClientMask).field_0x4;
-    *(undefined4 *)&(param_2->enabledForClientMask).field_0x8 =
-         *(undefined4 *)&(param_1->enabledForClientMask).field_0x8;
-    *(undefined4 *)&(param_2->enabledForClientMask).field_0xc =
-         *(undefined4 *)&(param_1->enabledForClientMask).field_0xc;
-    *(undefined4 *)&(param_2->enabledForClientMask).field_0x10 =
-         *(undefined4 *)&(param_1->enabledForClientMask).field_0x10;
-    *(undefined4 *)&(param_2->enabledForClientMask).field_0x14 =
-         *(undefined4 *)&(param_1->enabledForClientMask).field_0x14;
-    *(undefined4 *)&(param_2->enabledForClientMask).field_0x18 =
-         *(undefined4 *)&(param_1->enabledForClientMask).field_0x18;
+    destData->refCount = sourceData->refCount;
+    *(undefined4 *)&destData->enabledForClientMask =
+         *(undefined4 *)&sourceData->enabledForClientMask;
+    *(undefined4 *)&(destData->enabledForClientMask).field_0x4 =
+         *(undefined4 *)&(sourceData->enabledForClientMask).field_0x4;
+    *(undefined4 *)&(destData->enabledForClientMask).field_0x8 =
+         *(undefined4 *)&(sourceData->enabledForClientMask).field_0x8;
+    *(undefined4 *)&(destData->enabledForClientMask).field_0xc =
+         *(undefined4 *)&(sourceData->enabledForClientMask).field_0xc;
+    *(undefined4 *)&(destData->enabledForClientMask).field_0x10 =
+         *(undefined4 *)&(sourceData->enabledForClientMask).field_0x10;
+    *(undefined4 *)&(destData->enabledForClientMask).field_0x14 =
+         *(undefined4 *)&(sourceData->enabledForClientMask).field_0x14;
+    *(undefined4 *)&(destData->enabledForClientMask).field_0x18 =
+         *(undefined4 *)&(sourceData->enabledForClientMask).field_0x18;
     if (level.maxclients != 0) {
       do {
-        param_2->clientData[uVar2] = param_1->clientData[uVar2];
+        destData->clientData[uVar2] = sourceData->clientData[uVar2];
         uVar1 = (int)uVar2 + 1;
         uVar2 = (ulonglong)uVar1;
       } while (uVar1 < (uint)level.maxclients);
@@ -464,13 +465,13 @@ void __cdecl G_HudOutline_CopyData(outline_data_t *param_1,outline_data_t *param
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_HudOutline_GetPerformanceData(uchar *param_1)
+void __cdecl G_HudOutline_GetPerformanceData(uchar *outInUseCount)
 
 {
   longlong lVar1;
   
   lVar1 = 0;
-  *param_1 = '\0';
+  *outInUseCount = '\0';
   do {
     if (*(int *)((longlong)(level.outlineData[0].clientData + 200) + lVar1) < 0) {
                     /* WARNING: Subroutine does not return */
@@ -479,7 +480,7 @@ void __cdecl G_HudOutline_GetPerformanceData(uchar *param_1)
                         );
     }
     if (0 < *(int *)((longlong)(level.outlineData[0].clientData + 200) + lVar1)) {
-      *param_1 = *param_1 + '\x01';
+      *outInUseCount = *outInUseCount + '\x01';
     }
     lVar1 = lVar1 + 0x344;
   } while (lVar1 < 0xcdbc);
@@ -516,69 +517,69 @@ void __cdecl G_HudOutline_GetPerformanceData(uchar *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_HudOutline_UpdateSingleClientBits(int param_1,gclient_s *param_2)
+void __cdecl G_HudOutline_UpdateSingleClientBits(int clientIndex,gclient_s *client)
 
 {
   uint uVar1;
-  uint uVar2;
-  longlong lVar3;
+  uint bitNum;
+  longlong lVar2;
   
-  if ((uint)level.maxclients <= (uint)param_1) {
+  if ((uint)level.maxclients <= (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x167,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( level.maxclients )",
                        "clientIndex doesn\'t index level.maxclients\n\t%i not in [0, %i)");
   }
-  if (param_2 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x168,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  (param_2->ps).outlineData.bits[0] = 0;
-  (param_2->ps).outlineData.bits[1] = 0;
-  lVar3 = 0x14a62cac0;
-  (param_2->ps).outlineData.bits[2] = 0;
-  (param_2->ps).outlineData.bits[3] = 0;
-  (param_2->ps).outlineData.bits[4] = 0;
-  (param_2->ps).outlineData.bits[5] = 0;
-  (param_2->ps).outlineData.bits[6] = 0;
-  (param_2->ps).outlineData.bits[7] = 0;
-  uVar2 = 7;
-  (param_2->ps).outlineData.bits[8] = 0;
-  (param_2->ps).outlineData.bits[9] = 0;
-  (param_2->ps).outlineData.bits[10] = 0;
-  (param_2->ps).outlineData.bits[0xb] = 0;
+  (client->ps).outlineData.bits[0] = 0;
+  (client->ps).outlineData.bits[1] = 0;
+  lVar2 = 0x14a62cac0;
+  (client->ps).outlineData.bits[2] = 0;
+  (client->ps).outlineData.bits[3] = 0;
+  (client->ps).outlineData.bits[4] = 0;
+  (client->ps).outlineData.bits[5] = 0;
+  (client->ps).outlineData.bits[6] = 0;
+  (client->ps).outlineData.bits[7] = 0;
+  bitNum = 7;
+  (client->ps).outlineData.bits[8] = 0;
+  (client->ps).outlineData.bits[9] = 0;
+  (client->ps).outlineData.bits[10] = 0;
+  (client->ps).outlineData.bits[0xb] = 0;
   do {
-    if (0xdf < (uint)param_1) {
+    if (0xdf < (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    if ((*(uint *)(lVar3 + (ulonglong)((uint)param_1 >> 5) * 4 + 0x324) &
-        0x80000000U >> ((byte)param_1 & 0x1f)) != 0) {
-      uVar1 = *(uint *)(lVar3 + (longlong)param_1 * 4);
-      if (param_2 == (gclient_s *)0x0) {
+    if ((*(uint *)(lVar2 + (ulonglong)((uint)clientIndex >> 5) * 4 + 0x324) &
+        0x80000000U >> ((byte)clientIndex & 0x1f)) != 0) {
+      uVar1 = *(uint *)(lVar2 + (longlong)clientIndex * 4);
+      if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x152,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      Com_BitSetValueAssert((param_2->ps).outlineData.bits,uVar2 - 1,(bool)((byte)uVar1 & 1),0x30);
+      Com_BitSetValueAssert((client->ps).outlineData.bits,bitNum - 1,(bool)((byte)uVar1 & 1),0x30);
       Com_BitSetValueAssert
-                ((param_2->ps).outlineData.bits,uVar2,(bool)((byte)(uVar1 >> 1) & 1),0x30);
+                ((client->ps).outlineData.bits,bitNum,(bool)((byte)(uVar1 >> 1) & 1),0x30);
       Com_BitSetValueAssert
-                ((param_2->ps).outlineData.bits,uVar2 + 1,(bool)((byte)(uVar1 >> 2) & 1),0x30);
+                ((client->ps).outlineData.bits,bitNum + 1,(bool)((byte)(uVar1 >> 2) & 1),0x30);
       Com_BitSetValueAssert
-                ((param_2->ps).outlineData.bits,uVar2 + 2,(bool)((byte)(uVar1 >> 3) & 1),0x30);
+                ((client->ps).outlineData.bits,bitNum + 2,(bool)((byte)(uVar1 >> 3) & 1),0x30);
       Com_BitSetValueAssert
-                ((param_2->ps).outlineData.bits,uVar2 + 3,(bool)((byte)(uVar1 >> 4) & 1),0x30);
+                ((client->ps).outlineData.bits,bitNum + 3,(bool)((byte)(uVar1 >> 4) & 1),0x30);
       Com_BitSetValueAssert
-                ((param_2->ps).outlineData.bits,uVar2 + 4,(bool)((byte)(uVar1 >> 5) & 1),0x30);
+                ((client->ps).outlineData.bits,bitNum + 4,(bool)((byte)(uVar1 >> 5) & 1),0x30);
     }
-    lVar3 = lVar3 + 0x344;
-    uVar2 = uVar2 + 6;
-  } while (uVar2 < 0x181);
+    lVar2 = lVar2 + 0x344;
+    bitNum = bitNum + 6;
+  } while (bitNum < 0x181);
   return;
 }
 
@@ -617,23 +618,23 @@ void __cdecl G_HudOutline_UpdateSingleClientBits(int param_1,gclient_s *param_2)
 void __cdecl G_HudOutline_UpdateClientBits(void)
 
 {
-  uint uVar1;
-  gclient_s *pgVar2;
+  uint clientIndex;
+  gclient_s *client;
   
-  uVar1 = 0;
+  clientIndex = 0;
   if (level.maxclients != 0) {
     do {
-      pgVar2 = level.clients + uVar1;
-      if (pgVar2 == (gclient_s *)0x0) {
+      client = level.clients + clientIndex;
+      if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x178,
                            ASSERT_TYPE_ASSERT,"( client )","%s");
       }
-      if ((pgVar2->sess).connected == CON_CONNECTED) {
-        G_HudOutline_UpdateSingleClientBits(uVar1,pgVar2);
+      if ((client->sess).connected == CON_CONNECTED) {
+        G_HudOutline_UpdateSingleClientBits(clientIndex,client);
       }
-      uVar1 = uVar1 + 1;
-    } while (uVar1 < (uint)level.maxclients);
+      clientIndex = clientIndex + 1;
+    } while (clientIndex < (uint)level.maxclients);
   }
   return;
 }
@@ -656,23 +657,23 @@ void __cdecl G_HudOutline_UpdateClientBits(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_HudOutline_FreeForEnt(gentity_s *param_1)
+void __cdecl G_HudOutline_FreeForEnt(gentity_s *ent)
 
 {
   uint uVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",400,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  uVar1 = G_HudOutline_GetEntHudOutlineIndex(param_1);
+  uVar1 = G_HudOutline_GetEntHudOutlineIndex(ent);
   if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x191,
                        ASSERT_TYPE_ASSERT,"(G_HudOutline_IsEntHudOutlineEnabled( ent ))","%s");
   }
-  G_HudOutline_RemoveEntOutlineIndex(param_1);
+  G_HudOutline_RemoveEntOutlineIndex(ent);
   G_HudOutline_UpdateClientBits();
   return;
 }
@@ -715,7 +716,7 @@ void __cdecl G_HudOutline_FreeForEnt(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_HudOutline_FreeForClient(gentity_s *param_1)
+void __cdecl G_HudOutline_FreeForClient(gentity_s *clientEnt)
 
 {
   short sVar1;
@@ -723,20 +724,20 @@ void __cdecl G_HudOutline_FreeForClient(gentity_s *param_1)
   uint uVar3;
   ulonglong uVar4;
   ulonglong uVar5;
-  gentity_s *pgVar6;
-  ulonglong uVar7;
+  gentity_s *subjectEnt;
+  ulonglong uVar6;
   undefined1 auStackY_c8 [32];
   ClientBits local_78;
   ClientBits local_58;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (clientEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x19e,
                        ASSERT_TYPE_ASSERT,"(clientEnt)","%s");
   }
-  sVar1 = (param_1->s).number;
+  sVar1 = (clientEnt->s).number;
   uVar4 = 0;
   local_58._0_8_ = 0;
   local_58._8_8_ = 0;
@@ -753,8 +754,8 @@ void __cdecl G_HudOutline_FreeForClient(gentity_s *param_1)
        0x80000000U >> ((byte)sVar1 & 0x1f);
   uVar2 = local_58._24_4_;
   uVar5 = uVar4;
-  pgVar6 = level.gentities;
-  uVar7 = uVar4;
+  subjectEnt = level.gentities;
+  uVar6 = uVar4;
   if (0 < level.num_entities) {
     do {
       if (0x7ff < (uint)uVar4) {
@@ -768,25 +769,25 @@ void __cdecl G_HudOutline_FreeForClient(gentity_s *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar5] != g_entityIsInUse[uVar7]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar5] != g_entityIsInUse[uVar6]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[uVar7] != '\0') {
+      if (g_entityIsInUse[uVar6] != '\0') {
         local_78._0_8_ = local_58._0_8_;
         local_78._8_8_ = local_58._8_8_;
         local_78._24_4_ = uVar2;
         local_78._16_8_ = local_58._16_8_;
-        G_HudOutline_DisableForClientMask(pgVar6,&local_78);
+        G_HudOutline_DisableForClientMask(subjectEnt,&local_78);
       }
       uVar3 = (uint)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
       uVar5 = uVar5 + 0x5b0;
-      pgVar6 = pgVar6 + 1;
-      uVar7 = uVar7 + 1;
+      subjectEnt = subjectEnt + 1;
+      uVar6 = uVar6 + 1;
     } while ((int)uVar3 < level.num_entities);
   }
   return;
@@ -810,20 +811,20 @@ void __cdecl G_HudOutline_FreeForClient(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_HudOutline_AddForNewClient(gentity_s *param_1)
+void __cdecl G_HudOutline_AddForNewClient(gentity_s *clientEnt)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (clientEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x1bd,
                        ASSERT_TYPE_ASSERT,"(clientEnt)","%s");
   }
-  if (param_1->client == (gclient_s *)0x0) {
+  if (clientEnt->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x1be,
                        ASSERT_TYPE_ASSERT,"(clientEnt->client)","%s");
   }
-  G_HudOutline_UpdateSingleClientBits((int)(param_1->s).number,param_1->client);
+  G_HudOutline_UpdateSingleClientBits((int)(clientEnt->s).number,clientEnt->client);
   return;
 }
 
@@ -863,7 +864,7 @@ void __cdecl G_HudOutline_AddForNewClient(gentity_s *param_1)
 
 bool __cdecl
 G_HudOutline_EnableForClientMask
-          (gentity_s *param_1,ClientBits *param_2,outline_client_data_t *param_3)
+          (gentity_s *subjectEnt,ClientBits *addClientMask,outline_client_data_t *clientData)
 
 {
   outline_client_data_t oVar1;
@@ -891,17 +892,17 @@ G_HudOutline_EnableForClientMask
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_418;
-  if (param_1 == (gentity_s *)0x0) {
+  if (subjectEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x1cd,
                        ASSERT_TYPE_ASSERT,"(subjectEnt)","%s");
   }
-  if (param_3 == (outline_client_data_t *)0x0) {
+  if (clientData == (outline_client_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x1ce,
                        ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  uVar5 = G_HudOutline_GetEntHudOutlineIndex(param_1);
+  uVar5 = G_HudOutline_GetEntHudOutlineIndex(subjectEnt);
   uVar9 = 0;
   bVar4 = false;
   if (uVar5 == 0) {
@@ -915,7 +916,7 @@ G_HudOutline_EnableForClientMask
     memset(&local_398,0,800);
   }
   else {
-    uVar6 = G_HudOutline_GetEntHudOutlineIndex(param_1);
+    uVar6 = G_HudOutline_GetEntHudOutlineIndex(subjectEnt);
     if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0xea,
@@ -942,14 +943,14 @@ G_HudOutline_EnableForClientMask
       }
       uVar14 = 0x80000000 >> ((byte)uVar9 & 0x1f);
       bVar4 = bVar3;
-      if ((*(uint *)(&param_2->field_0x0 + (uVar9 >> 5) * 4) & uVar14) != 0) {
+      if ((*(uint *)(&addClientMask->field_0x0 + (uVar9 >> 5) * 4) & uVar14) != 0) {
         if (pgVar13 == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x178,
                              ASSERT_TYPE_ASSERT,"( client )","%s");
         }
         if ((pgVar13->sess).connected == CON_CONNECTED) {
-          oVar2 = *param_3;
+          oVar2 = *clientData;
           oVar1 = local_398.clientData[uVar9];
           local_398.clientData[uVar9] = oVar2;
           bVar4 = (bool)(bVar3 | oVar2 != oVar1);
@@ -961,8 +962,8 @@ G_HudOutline_EnableForClientMask
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          *(uint *)(&param_2->field_0x0 + (uVar9 >> 5) * 4) =
-               *(uint *)(&param_2->field_0x0 + (uVar9 >> 5) * 4) & ~uVar14;
+          *(uint *)(&addClientMask->field_0x0 + (uVar9 >> 5) * 4) =
+               *(uint *)(&addClientMask->field_0x0 + (uVar9 >> 5) * 4) & ~uVar14;
         }
       }
       uVar9 = (ulonglong)(uVar6 + 1);
@@ -970,16 +971,16 @@ G_HudOutline_EnableForClientMask
       bVar3 = bVar4;
     } while (uVar6 + 1 < (uint)level.maxclients);
   }
-  local_3a0 = local_398.enabledForClientMask._24_4_ | *(uint *)&param_2->field_0x18;
-  local_3b8[1] = local_398.enabledForClientMask._4_4_ | *(uint *)&param_2->field_0x4;
-  local_3b8[2] = local_398.enabledForClientMask._8_4_ | *(uint *)&param_2->field_0x8;
-  local_3b8[3] = local_398.enabledForClientMask._12_4_ | *(uint *)&param_2->field_0xc;
+  local_3a0 = local_398.enabledForClientMask._24_4_ | *(uint *)&addClientMask->field_0x18;
+  local_3b8[1] = local_398.enabledForClientMask._4_4_ | *(uint *)&addClientMask->field_0x4;
+  local_3b8[2] = local_398.enabledForClientMask._8_4_ | *(uint *)&addClientMask->field_0x8;
+  local_3b8[3] = local_398.enabledForClientMask._12_4_ | *(uint *)&addClientMask->field_0xc;
   local_398.enabledForClientMask._16_4_ =
-       local_398.enabledForClientMask._16_4_ | *(uint *)&param_2->field_0x10;
+       local_398.enabledForClientMask._16_4_ | *(uint *)&addClientMask->field_0x10;
   local_398.enabledForClientMask._20_4_ =
-       local_398.enabledForClientMask._20_4_ | *(uint *)&param_2->field_0x14;
+       local_398.enabledForClientMask._20_4_ | *(uint *)&addClientMask->field_0x14;
   uVar16 = 0;
-  local_3b8[0] = *(uint *)param_2 | local_398.enabledForClientMask._0_4_;
+  local_3b8[0] = *(uint *)addClientMask | local_398.enabledForClientMask._0_4_;
   bVar3 = false;
   _local_3a8 = CONCAT44(local_398.enabledForClientMask._20_4_,local_398.enabledForClientMask._16_4_)
   ;
@@ -996,13 +997,14 @@ G_HudOutline_EnableForClientMask
     uVar9 = uVar9 + 4;
   } while (uVar6 < 7);
   if (bVar3 || bVar4) {
-    local_398.enabledForClientMask._0_4_ = *(uint *)param_2 | local_398.enabledForClientMask._0_4_;
+    local_398.enabledForClientMask._0_4_ =
+         *(uint *)addClientMask | local_398.enabledForClientMask._0_4_;
     local_398.enabledForClientMask._8_4_ = local_3b8[2];
     local_398.enabledForClientMask._4_4_ = local_3b8[1];
     local_398.enabledForClientMask._12_4_ = local_3b8[3];
     local_398.enabledForClientMask._24_4_ = local_3a0;
     if (uVar5 != 0) {
-      G_HudOutline_RemoveEntOutlineIndex(param_1);
+      G_HudOutline_RemoveEntOutlineIndex(subjectEnt);
     }
     puVar15 = &stack0xfffffffeb59d31a8;
     pCVar11 = &level.outlineData[0].enabledForClientMask;
@@ -1080,7 +1082,7 @@ LAB_140ccce04:
                          "%s == %s\n\t%i, %i");
     }
 LAB_140cccf2f:
-    G_HudOutline_SetEntOutlineIndex(param_1,uVar5);
+    G_HudOutline_SetEntOutlineIndex(subjectEnt,uVar5);
     G_HudOutline_UpdateClientBits();
   }
   return true;
@@ -1120,7 +1122,7 @@ LAB_140cccf2f:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_HudOutline_DisableForClientMask(gentity_s *param_1,ClientBits *param_2)
+bool __cdecl G_HudOutline_DisableForClientMask(gentity_s *subjectEnt,ClientBits *subtractClientMask)
 
 {
   bool bVar1;
@@ -1142,17 +1144,17 @@ bool __cdecl G_HudOutline_DisableForClientMask(gentity_s *param_1,ClientBits *pa
   ulonglong uVar10;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_418;
-  if (param_1 == (gentity_s *)0x0) {
+  if (subjectEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x224,
                        ASSERT_TYPE_ASSERT,"(subjectEnt)","%s");
   }
-  uVar2 = G_HudOutline_GetEntHudOutlineIndex(param_1);
+  uVar2 = G_HudOutline_GetEntHudOutlineIndex(subjectEnt);
   if (uVar2 == 0) {
     return true;
   }
   uVar10 = 0;
-  uVar2 = G_HudOutline_GetEntHudOutlineIndex(param_1);
+  uVar2 = G_HudOutline_GetEntHudOutlineIndex(subjectEnt);
   if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0xea,
@@ -1178,8 +1180,8 @@ bool __cdecl G_HudOutline_DisableForClientMask(gentity_s *param_1,ClientBits *pa
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((*(uint *)(&param_2->field_0x0 + (uVar6 >> 5) * 4) & 0x80000000U >> ((byte)uVar6 & 0x1f))
-          != 0) {
+      if ((*(uint *)(&subtractClientMask->field_0x0 + (uVar6 >> 5) * 4) &
+          0x80000000U >> ((byte)uVar6 & 0x1f)) != 0) {
         if (pgVar9 == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_hudoutlines.cpp",0x178,
@@ -1191,7 +1193,8 @@ bool __cdecl G_HudOutline_DisableForClientMask(gentity_s *param_1,ClientBits *pa
           local_398.clientData[uVar6] = (outline_client_data_t)0x0;
         }
         else {
-          bitarray_base<bitarray<224>_>::resetBit((bitarray_base<bitarray<224>_> *)param_2,uVar2);
+          bitarray_base<bitarray<224>_>::resetBit
+                    ((bitarray_base<bitarray<224>_> *)subtractClientMask,uVar2);
         }
       }
       iVar3 = (int)uVar5;
@@ -1199,25 +1202,26 @@ bool __cdecl G_HudOutline_DisableForClientMask(gentity_s *param_1,ClientBits *pa
       pgVar9 = pgVar9 + 1;
     } while (uVar2 + 1 < (uint)level.maxclients);
   }
-  local_398.enabledForClientMask._0_4_ = ~*(uint *)param_2 & local_398.enabledForClientMask._0_4_;
+  local_398.enabledForClientMask._0_4_ =
+       ~*(uint *)subtractClientMask & local_398.enabledForClientMask._0_4_;
   local_3c0[0] = local_398.enabledForClientMask._0_4_;
   local_398.enabledForClientMask._4_4_ =
-       local_398.enabledForClientMask._4_4_ & ~*(uint *)&param_2->field_0x4;
+       local_398.enabledForClientMask._4_4_ & ~*(uint *)&subtractClientMask->field_0x4;
   local_3c0[1] = local_398.enabledForClientMask._4_4_;
   local_398.enabledForClientMask._8_4_ =
-       local_398.enabledForClientMask._8_4_ & ~*(uint *)&param_2->field_0x8;
+       local_398.enabledForClientMask._8_4_ & ~*(uint *)&subtractClientMask->field_0x8;
   local_3c0[2] = local_398.enabledForClientMask._8_4_;
   local_398.enabledForClientMask._12_4_ =
-       local_398.enabledForClientMask._12_4_ & ~*(uint *)&param_2->field_0xc;
+       local_398.enabledForClientMask._12_4_ & ~*(uint *)&subtractClientMask->field_0xc;
   local_3c0[3] = local_398.enabledForClientMask._12_4_;
   local_398.enabledForClientMask._16_4_ =
-       local_398.enabledForClientMask._16_4_ & ~*(uint *)&param_2->field_0x10;
+       local_398.enabledForClientMask._16_4_ & ~*(uint *)&subtractClientMask->field_0x10;
   local_398.enabledForClientMask._20_4_ =
-       local_398.enabledForClientMask._20_4_ & ~*(uint *)&param_2->field_0x14;
+       local_398.enabledForClientMask._20_4_ & ~*(uint *)&subtractClientMask->field_0x14;
   _local_3b0 = CONCAT44(local_398.enabledForClientMask._20_4_,local_398.enabledForClientMask._16_4_)
   ;
   local_398.enabledForClientMask._24_4_ =
-       local_398.enabledForClientMask._24_4_ & ~*(uint *)&param_2->field_0x18;
+       local_398.enabledForClientMask._24_4_ & ~*(uint *)&subtractClientMask->field_0x18;
   local_3a8 = local_398.enabledForClientMask._24_4_;
   uVar6 = uVar10;
   uVar5 = uVar10;
@@ -1236,7 +1240,7 @@ LAB_140ccc2c2:
   if (!bVar1 && iVar3 == 0) {
     return true;
   }
-  G_HudOutline_RemoveEntOutlineIndex(param_1);
+  G_HudOutline_RemoveEntOutlineIndex(subjectEnt);
   pCVar4 = &local_398.enabledForClientMask;
   uVar6 = uVar10;
   do {
@@ -1270,7 +1274,7 @@ LAB_140ccc381:
     uVar5 = uVar10;
     if (level.maxclients == 0) {
 LAB_140ccc41f:
-      G_HudOutline_SetEntOutlineIndex(param_1,(int)uVar6 + 1);
+      G_HudOutline_SetEntOutlineIndex(subjectEnt,(int)uVar6 + 1);
       goto LAB_140ccc317;
     }
     while (*(outline_client_data_t *)(piVar7 + (uVar5 - 200)) == local_398.clientData[uVar5]) {
@@ -1322,7 +1326,7 @@ LAB_140ccc431:
                        ASSERT_TYPE_ASSERT,"( G_HudOutline_GetRefCount( outlineIndex ) ) == ( 0 )",
                        "%s == %s\n\t%i, %i");
   }
-  G_HudOutline_SetEntOutlineIndex(param_1,uVar2);
+  G_HudOutline_SetEntOutlineIndex(subjectEnt,uVar2);
 LAB_140ccc317:
   G_HudOutline_UpdateClientBits();
   return true;
@@ -1372,7 +1376,7 @@ void __cdecl G_HudOutline_DumpOutlinedEntities(void)
   char cVar6;
   int iVar7;
   longlong lVar8;
-  gentity_s *pgVar9;
+  gentity_s *ent;
   undefined1 auStack_468 [32];
   int local_448;
   char *local_440;
@@ -1385,10 +1389,10 @@ void __cdecl G_HudOutline_DumpOutlinedEntities(void)
              "DumpOutlinedEntities: Entity Number, HudOutlineInfoIndex, Ref Count, Client Mask(hex)\n"
             );
   iVar7 = 0;
-  pgVar9 = g_entities;
+  ent = g_entities;
   if (0 < level.num_entities) {
     do {
-      pHVar2 = G_HudOutline_GetHudData(pgVar9);
+      pHVar2 = G_HudOutline_GetHudData(ent);
       uVar1 = pHVar2->data;
       if ((uVar1 & 0x3f) != 0) {
         pcVar5 = local_438;
@@ -1412,7 +1416,7 @@ void __cdecl G_HudOutline_DumpOutlinedEntities(void)
         Com_Printf(0xf,"DumpOutlinedEntities: %d, %d, %d, %s\n");
       }
       iVar7 = iVar7 + 1;
-      pgVar9 = pgVar9 + 1;
+      ent = ent + 1;
     } while (iVar7 < level.num_entities);
   }
   Com_Printf(0xf,"\n -- End HUD Outlined Entity Dump -- \n");

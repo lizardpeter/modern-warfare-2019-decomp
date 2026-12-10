@@ -2,10 +2,10 @@
 
 // 1437AB580  cipher_is_valid  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/crypt/crypt_cipher_is_valid.c:22)
 
-int __cdecl cipher_is_valid(int param_1)
+int __cdecl cipher_is_valid(int idx)
 
 {
-  if (((uint)param_1 < 0x20) && (cipher_descriptor[param_1].name != (char *)0x0)) {
+  if (((uint)idx < 0x20) && (cipher_descriptor[idx].name != (char *)0x0)) {
     return 0;
   }
   return 10;

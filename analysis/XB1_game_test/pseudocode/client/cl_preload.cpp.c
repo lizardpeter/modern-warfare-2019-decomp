@@ -21,14 +21,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl CL_PreloadSP_LoadFastfiles(bool param_1)
+bool __cdecl CL_PreloadSP_LoadFastfiles(bool savegame)
 
 {
   bool bVar1;
-  int iVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  CL_PreloadSP_State *pCVar5;
+  int zoneIndex;
+  uint uVar2;
+  ulonglong uVar3;
+  CL_PreloadSP_State *name;
   undefined1 auStackY_148 [32];
   uint local_108;
   DB_FastfileInfo local_f8 [8];
@@ -56,34 +56,34 @@ bool __cdecl CL_PreloadSP_LoadFastfiles(bool param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_preload.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,"(!s_clPreloadState.loadCompleted)","%s");
   }
-  uVar4 = 0;
-  pCVar5 = &s_clPreloadState;
+  uVar3 = 0;
+  name = &s_clPreloadState;
   local_108 = 0;
   do {
-    if (pCVar5->fileList[0][0] != '\0') {
-      if (7 < (uint)uVar4) {
+    if (name->fileList[0][0] != '\0') {
+      if (7 < (uint)uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_preload.cpp",0x3e,
                            ASSERT_TYPE_ASSERT,"(unsigned)( nextIndex ) < (unsigned)( zoneInfoSize )"
                            ,"nextIndex doesn\'t index zoneInfoSize\n\t%i not in [0, %i)");
       }
-      iVar2 = DB_Zones_GetZoneIndexFromName((char *)pCVar5);
-      if (iVar2 == 0xffff) {
-        local_f8[uVar4].name = (char *)pCVar5;
-        bVar1 = DB_Zones_IsTransientZoneName((char *)pCVar5);
-        uVar3 = 0x200000;
+      zoneIndex = DB_Zones_GetZoneIndexFromName((char *)name);
+      if (zoneIndex == 0xffff) {
+        local_f8[uVar3].name = (char *)name;
+        bVar1 = DB_Zones_IsTransientZoneName((char *)name);
+        uVar2 = 0x200000;
         if (bVar1) {
-          uVar3 = 0x400000;
+          uVar2 = 0x400000;
         }
-        local_f8[uVar4].zoneFlags = uVar3;
-        local_f8[uVar4].failureMode = ALLOW_MISSING;
-        local_f8[uVar4].priority = 0xfffd;
+        local_f8[uVar3].zoneFlags = uVar2;
+        local_f8[uVar3].failureMode = ALLOW_MISSING;
+        local_f8[uVar3].priority = 0xfffd;
         local_108 = local_108 + 1;
-        uVar4 = (ulonglong)local_108;
+        uVar3 = (ulonglong)local_108;
       }
       else {
-        uVar3 = DB_Zones_GetZoneFlagsFromIndex(iVar2);
-        if ((uVar3 & 0x600000) == 0) {
+        uVar2 = DB_Zones_GetZoneFlagsFromIndex(zoneIndex);
+        if ((uVar2 & 0x600000) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_preload.cpp",0x45,
                              ASSERT_TYPE_ASSERT,"",
@@ -92,22 +92,22 @@ bool __cdecl CL_PreloadSP_LoadFastfiles(bool param_1)
         }
       }
     }
-    pCVar5 = (CL_PreloadSP_State *)(pCVar5->fileList + 1);
-  } while ((longlong)pCVar5 < 0x150b02070);
-  uVar3 = (uint)uVar4;
-  if (param_1) {
-    if (uVar3 == 0) goto LAB_141a3c08b;
+    name = (CL_PreloadSP_State *)(name->fileList + 1);
+  } while ((longlong)name < 0x150b02070);
+  uVar2 = (uint)uVar3;
+  if (savegame) {
+    if (uVar2 == 0) goto LAB_141a3c08b;
   }
-  else if (uVar3 == 0) {
+  else if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_preload.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(insertIndex > 0)","%s");
   }
   Com_Printf(0,"PRELOADSP: Kicking off load...\n");
-  DB_LoadFastfiles(local_f8,uVar3,2,true);
+  DB_LoadFastfiles(local_f8,uVar2,2,true);
 LAB_141a3c08b:
   s_clPreloadState.loadStarted = true;
-  return uVar3 != 0;
+  return uVar2 != 0;
 }
 
 
@@ -152,7 +152,7 @@ void __cdecl CL_PreloadSP_CheckIsCleared(void)
 // global DVARINT_cl_preload_sp_stream_minimum_time 150ad8d70 HighGlobal dvar_t * (8)
 // global DVARFLT_cl_preload_sp_yield_start_priority 150ad8d80 HighGlobal dvar_t * (8)
 
-bool __cdecl CL_PreloadSP_ShouldYieldToStreamer(int param_1)
+bool __cdecl CL_PreloadSP_ShouldYieldToStreamer(int now)
 
 {
   dvar_t *pdVar1;
@@ -200,7 +200,7 @@ bool __cdecl CL_PreloadSP_ShouldYieldToStreamer(int param_1)
             (iVar4 = Dvar_GetInt_Internal_DebugName
                                (DVARINT_cl_preload_sp_yield_delay_time,
                                 "cl_preload_sp_yield_delay_time"),
-            param_1 < iVar4 + s_clPreloadState.lastYieldDelayTime)))) {
+            now < iVar4 + s_clPreloadState.lastYieldDelayTime)))) {
           return false;
         }
       }
@@ -212,7 +212,7 @@ bool __cdecl CL_PreloadSP_ShouldYieldToStreamer(int param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_cl_preload_sp_stream_minimum_time);
-    if ((pdVar1->current).integer + s_clPreloadState.lastYieldEndTime <= param_1) {
+    if ((pdVar1->current).integer + s_clPreloadState.lastYieldEndTime <= now) {
       fVar5 = Stream_LoadQuality_Image();
       fVar6 = Dvar_GetFloat_Internal_DebugName
                         (DVARFLT_cl_preload_sp_yield_start_priority,
@@ -477,12 +477,12 @@ void __cdecl CL_PreloadSP_UnloadInternal(void)
 // global s_clPreloadState 150b02070 HighGlobal bool (1)
 // global s_clPreloadState 150b01e70 HighGlobal char (1)
 
-void __cdecl CL_PreloadSP_Clear(bool param_1)
+void __cdecl CL_PreloadSP_Clear(bool unload)
 
 {
   bool bVar1;
-  int iVar2;
-  uint uVar3;
+  int remoteScreenUpdateNesting;
+  uint uVar2;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -490,7 +490,7 @@ void __cdecl CL_PreloadSP_Clear(bool param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_preload.cpp",0x19d,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  iVar2 = R_PopRemoteScreenUpdate();
+  remoteScreenUpdateNesting = R_PopRemoteScreenUpdate();
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -499,15 +499,15 @@ void __cdecl CL_PreloadSP_Clear(bool param_1)
   }
   if (((s_clPreloadState.loadStarted != false) && (s_clPreloadState.loadCompleted == false)) &&
      (s_clPreloadState.fileList[0][0] != '\0')) {
-    uVar3 = DB_Zones_GetInUseFlags();
-    if ((uVar3 & 0x600000) != 0) {
+    uVar2 = DB_Zones_GetInUseFlags();
+    if ((uVar2 & 0x600000) != 0) {
       Com_Printf(0,"CL_PRELOADSP: CL_PreloadSP_TryCancel...\n");
       DB_CancelLoadFastfilesByZoneFlags(0x600000);
       CL_PreloadSP_InternalSync();
       CL_PreloadSP_UnloadInternal();
     }
   }
-  if (param_1) {
+  if (unload) {
     CL_PreloadSP_UnloadInternal();
   }
   bVar1 = Sys_IsMainThread();
@@ -517,7 +517,7 @@ void __cdecl CL_PreloadSP_Clear(bool param_1)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   memset(&s_clPreloadState,0,0x210);
-  R_PushRemoteScreenUpdate(iVar2);
+  R_PushRemoteScreenUpdate(remoteScreenUpdateNesting);
   return;
 }
 
@@ -558,7 +558,7 @@ bool __cdecl CL_PreloadSP_HaveFastfilesFinishedLoading(void)
 
 // 141A3CE30  CL_PreloadSP_ServerAskedForLoad  (client/cl_preload.cpp:456)
 
-void __cdecl CL_PreloadSP_ServerAskedForLoad(char (*param_1) [8] [64])
+void __cdecl CL_PreloadSP_ServerAskedForLoad(char (*r_fileList) [8] [64])
 
 {
   undefined8 uVar1;
@@ -573,7 +573,7 @@ void __cdecl CL_PreloadSP_ServerAskedForLoad(char (*param_1) [8] [64])
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   CL_PreloadSP_CheckIsCleared();
-  if ((*param_1)[0][0] == '\0') {
+  if ((*r_fileList)[0][0] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_preload.cpp",0x1cd,
                        ASSERT_TYPE_ASSERT,"(r_fileList[0][0] != \'\\0\')",
@@ -582,36 +582,37 @@ void __cdecl CL_PreloadSP_ServerAskedForLoad(char (*param_1) [8] [64])
   lVar4 = 4;
   pCVar3 = &s_clPreloadState;
   do {
-    uVar1 = *(undefined8 *)(*(char (*) [64])(*param_1)[0] + 8);
-    *(undefined8 *)pCVar3->fileList[0] = *(undefined8 *)*(char (*) [64])(*param_1)[0];
+    uVar1 = *(undefined8 *)(*(char (*) [64])(*r_fileList)[0] + 8);
+    *(undefined8 *)pCVar3->fileList[0] = *(undefined8 *)*(char (*) [64])(*r_fileList)[0];
     *(undefined8 *)(pCVar3->fileList[0] + 8) = uVar1;
-    uVar1 = *(undefined8 *)((*param_1)[0] + 0x18);
-    *(undefined8 *)(pCVar3->fileList[0] + 0x10) = *(undefined8 *)((*param_1)[0] + 0x10);
+    uVar1 = *(undefined8 *)((*r_fileList)[0] + 0x18);
+    *(undefined8 *)(pCVar3->fileList[0] + 0x10) = *(undefined8 *)((*r_fileList)[0] + 0x10);
     *(undefined8 *)(pCVar3->fileList[0] + 0x18) = uVar1;
-    uVar1 = *(undefined8 *)((*param_1)[0] + 0x28);
-    *(undefined8 *)(pCVar3->fileList[0] + 0x20) = *(undefined8 *)((*param_1)[0] + 0x20);
+    uVar1 = *(undefined8 *)((*r_fileList)[0] + 0x28);
+    *(undefined8 *)(pCVar3->fileList[0] + 0x20) = *(undefined8 *)((*r_fileList)[0] + 0x20);
     *(undefined8 *)(pCVar3->fileList[0] + 0x28) = uVar1;
-    uVar1 = *(undefined8 *)((*param_1)[0] + 0x38);
-    *(undefined8 *)(pCVar3->fileList[0] + 0x30) = *(undefined8 *)((*param_1)[0] + 0x30);
+    uVar1 = *(undefined8 *)((*r_fileList)[0] + 0x38);
+    *(undefined8 *)(pCVar3->fileList[0] + 0x30) = *(undefined8 *)((*r_fileList)[0] + 0x30);
     *(undefined8 *)(pCVar3->fileList[0] + 0x38) = uVar1;
-    uVar1 = *(undefined8 *)(*(char (*) [64])((longlong)param_1 + 0x40) + 8);
-    *(undefined8 *)pCVar3->fileList[1] = *(undefined8 *)*(char (*) [64])((longlong)param_1 + 0x40);
+    uVar1 = *(undefined8 *)(*(char (*) [64])((longlong)r_fileList + 0x40) + 8);
+    *(undefined8 *)pCVar3->fileList[1] =
+         *(undefined8 *)*(char (*) [64])((longlong)r_fileList + 0x40);
     *(undefined8 *)(pCVar3->fileList[1] + 8) = uVar1;
-    uVar1 = *(undefined8 *)(*(char (*) [64])((longlong)param_1 + 0x40) + 0x18);
+    uVar1 = *(undefined8 *)(*(char (*) [64])((longlong)r_fileList + 0x40) + 0x18);
     *(undefined8 *)(pCVar3->fileList[1] + 0x10) =
-         *(undefined8 *)(*(char (*) [64])((longlong)param_1 + 0x40) + 0x10);
+         *(undefined8 *)(*(char (*) [64])((longlong)r_fileList + 0x40) + 0x10);
     *(undefined8 *)(pCVar3->fileList[1] + 0x18) = uVar1;
-    uVar1 = *(undefined8 *)(*(char (*) [64])((longlong)param_1 + 0x40) + 0x28);
+    uVar1 = *(undefined8 *)(*(char (*) [64])((longlong)r_fileList + 0x40) + 0x28);
     *(undefined8 *)(pCVar3->fileList[1] + 0x20) =
-         *(undefined8 *)(*(char (*) [64])((longlong)param_1 + 0x40) + 0x20);
+         *(undefined8 *)(*(char (*) [64])((longlong)r_fileList + 0x40) + 0x20);
     *(undefined8 *)(pCVar3->fileList[1] + 0x28) = uVar1;
-    uVar1 = *(undefined8 *)(*(char (*) [64])((longlong)param_1 + 0x40) + 0x38);
+    uVar1 = *(undefined8 *)(*(char (*) [64])((longlong)r_fileList + 0x40) + 0x38);
     *(undefined8 *)(pCVar3->fileList[1] + 0x30) =
-         *(undefined8 *)(*(char (*) [64])((longlong)param_1 + 0x40) + 0x30);
+         *(undefined8 *)(*(char (*) [64])((longlong)r_fileList + 0x40) + 0x30);
     *(undefined8 *)(pCVar3->fileList[1] + 0x38) = uVar1;
     lVar4 = lVar4 + -1;
     pCVar3 = (CL_PreloadSP_State *)(pCVar3->fileList + 2);
-    param_1 = (char (*) [8] [64])((longlong)param_1 + 0x80);
+    r_fileList = (char (*) [8] [64])((longlong)r_fileList + 0x80);
   } while (lVar4 != 0);
   Com_Printf(0,"CL_PRELOADSP: Queued loads...\n");
   return;
@@ -621,7 +622,7 @@ void __cdecl CL_PreloadSP_ServerAskedForLoad(char (*param_1) [8] [64])
 // 141A3CB50  CL_PreloadSP_SavegameLoad  (client/cl_preload.cpp:471)
 // global s_clPreloadState 150b02070 HighGlobal bool (1)
 
-void __cdecl CL_PreloadSP_SavegameLoad(char (*param_1) [8] [64])
+void __cdecl CL_PreloadSP_SavegameLoad(char (*r_fileList) [8] [64])
 
 {
   undefined8 uVar1;
@@ -640,7 +641,7 @@ void __cdecl CL_PreloadSP_SavegameLoad(char (*param_1) [8] [64])
   CL_PreloadSP_CheckIsCleared();
   lVar6 = 4;
   pCVar4 = &s_clPreloadState;
-  pacVar5 = *param_1;
+  pacVar5 = *r_fileList;
   do {
     uVar1 = *(undefined8 *)(*(char (*) [64])*pacVar5 + 8);
     *(undefined8 *)pCVar4->fileList[0] = *(undefined8 *)*(char (*) [64])*pacVar5;
@@ -670,7 +671,7 @@ void __cdecl CL_PreloadSP_SavegameLoad(char (*param_1) [8] [64])
     pCVar4 = (CL_PreloadSP_State *)(pCVar4->fileList + 2);
     pacVar5 = pacVar5 + 2;
   } while (lVar6 != 0);
-  if ((*param_1)[0][0] == '\0') {
+  if ((*r_fileList)[0][0] == '\0') {
     CL_PreloadSP_Clear(true);
     return;
   }
@@ -886,7 +887,7 @@ void __cdecl CL_PreloadSP_NewMapLoad(void)
 
 // 141A3BB20  CL_PreloadSP_InitGame  (client/cl_preload.cpp:622)
 
-void __cdecl CL_PreloadSP_InitGame(bool param_1)
+void __cdecl CL_PreloadSP_InitGame(bool savegame)
 
 {
   bool bVar1;
@@ -900,7 +901,7 @@ void __cdecl CL_PreloadSP_InitGame(bool param_1)
   }
   Com_Printf(0,"CL_PRELOADSP: CL_PreloadSP_InitGame...\n");
   CL_PreloadSP_CheckIsCleared();
-  if (!param_1) {
+  if (!savegame) {
     bVar1 = DB_IsDoingSPHotLoad();
     if (bVar1) {
       uVar2 = DB_Zones_GetInUseFlags();
@@ -921,7 +922,7 @@ void __cdecl CL_PreloadSP_InitGame(bool param_1)
 
 // 141A3C180  CL_PreloadSP_LoadLevelDone  (client/cl_preload.cpp:648)
 
-void __cdecl CL_PreloadSP_LoadLevelDone(bool param_1)
+void __cdecl CL_PreloadSP_LoadLevelDone(bool savegame)
 
 {
   bool bVar1;
@@ -934,7 +935,7 @@ void __cdecl CL_PreloadSP_LoadLevelDone(bool param_1)
   }
   Com_Printf(0,"CL_PRELOADSP: CL_PreloadSP_LoadLevelDone...\n");
   CL_PreloadSP_CheckIsCleared();
-  if (!param_1) {
+  if (!savegame) {
     CL_PreloadSP_Clear(true);
     return;
   }

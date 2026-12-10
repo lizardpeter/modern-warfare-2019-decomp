@@ -17,25 +17,25 @@ ulong64 __cdecl NetPing::Timestamp(void)
 // global msecPerRawTimerTick 14ff831c0 HighGlobal double (8)
 
 void __thiscall
-NetPing::Update(NetPing *this,int param_1,NetPingInfo *param_2,int param_3,NetPingInfo *param_4)
+NetPing::Update(NetPing *this,int sendTime,NetPingInfo *sendInfo,int recvTime,NetPingInfo *recvInfo)
 
 {
   longlong lVar1;
   int iVar2;
   double dVar3;
   
-  this->m_gamePing = param_3 - param_1;
-  if (param_3 - param_1 < 0) {
+  this->m_gamePing = recvTime - sendTime;
+  if (recvTime - sendTime < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_ping.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"(m_gamePing >= 0)","%s");
   }
-  if ((param_2->initialized == false) || (param_4->initialized == false)) {
+  if ((sendInfo->initialized == false) || (recvInfo->initialized == false)) {
     this->m_netPing = this->m_gamePing;
     this->m_sockPing = this->m_gamePing;
   }
   else {
-    lVar1 = param_4->netTicks - param_2->netTicks;
+    lVar1 = recvInfo->netTicks - sendInfo->netTicks;
     dVar3 = (double)lVar1;
     if (lVar1 < 0) {
       dVar3 = dVar3 + 1.8446744073709552e+19;
@@ -50,7 +50,7 @@ NetPing::Update(NetPing *this,int param_1,NetPingInfo *param_2,int param_3,NetPi
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_ping.cpp",0x16,
                          ASSERT_TYPE_ASSERT,"(m_netPing >= 0)","%s");
     }
-    lVar1 = param_4->sockTicks - param_2->sockTicks;
+    lVar1 = recvInfo->sockTicks - sendInfo->sockTicks;
     dVar3 = (double)lVar1;
     if (lVar1 < 0) {
       dVar3 = dVar3 + 1.8446744073709552e+19;

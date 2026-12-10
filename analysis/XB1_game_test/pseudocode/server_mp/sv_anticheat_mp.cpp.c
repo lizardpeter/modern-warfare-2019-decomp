@@ -51,7 +51,7 @@ bool __cdecl SV_AntiCheatMP_CollectionEnabled(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-SvClientAntiCheatData * __cdecl SV_ClientAntiCheatMP_GetDataForPlayer(int param_1)
+SvClientAntiCheatData * __cdecl SV_ClientAntiCheatMP_GetDataForPlayer(int clientNum)
 
 {
   SvClient *pSVar1;
@@ -61,7 +61,7 @@ SvClientAntiCheatData * __cdecl SV_ClientAntiCheatMP_GetDataForPlayer(int param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar1 = SvClient::GetCommonClient(param_1);
+  pSVar1 = SvClient::GetCommonClient(clientNum);
   if (pSVar1 == (SvClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x6b,
@@ -74,20 +74,21 @@ SvClientAntiCheatData * __cdecl SV_ClientAntiCheatMP_GetDataForPlayer(int param_
 // 141463BA0  SV_ClientAntiCheatMP_SerializeTDigest<16>  (server_mp/sv_anticheat_mp.cpp:146)
 
 int __cdecl
-SV_ClientAntiCheatMP_SerializeTDigest<16>(DLogTDigest<16,8> *param_1,uchar *param_2,ulong64 param_3)
+SV_ClientAntiCheatMP_SerializeTDigest<16>
+          (DLogTDigest<16,8> *digest,uchar *buffer,ulong64 bufferSize)
 
 {
   int iVar1;
   
-  if (param_3 < 0x9e) {
+  if (bufferSize < 0x9e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x93,
                        ASSERT_TYPE_ASSERT,
                        "( bufferSize >= DLogTDigest<CENTROID_COUNT>::GetSerializedByteSize() )","%s"
                       );
   }
-  DLogTDigest<16,8>::ProcessBufferedCentroids(param_1);
-  iVar1 = DLogTDigest<16,8>::SerializeToProtobuf(param_1,param_2,param_3);
+  DLogTDigest<16,8>::ProcessBufferedCentroids(digest);
+  iVar1 = DLogTDigest<16,8>::SerializeToProtobuf(digest,buffer,bufferSize);
   return iVar1;
 }
 
@@ -95,20 +96,21 @@ SV_ClientAntiCheatMP_SerializeTDigest<16>(DLogTDigest<16,8> *param_1,uchar *para
 // 141463C40  SV_ClientAntiCheatMP_SerializeTDigest<32>  (server_mp/sv_anticheat_mp.cpp:146)
 
 int __cdecl
-SV_ClientAntiCheatMP_SerializeTDigest<32>(DLogTDigest<32,8> *param_1,uchar *param_2,ulong64 param_3)
+SV_ClientAntiCheatMP_SerializeTDigest<32>
+          (DLogTDigest<32,8> *digest,uchar *buffer,ulong64 bufferSize)
 
 {
   int iVar1;
   
-  if (param_3 < 0x11e) {
+  if (bufferSize < 0x11e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x93,
                        ASSERT_TYPE_ASSERT,
                        "( bufferSize >= DLogTDigest<CENTROID_COUNT>::GetSerializedByteSize() )","%s"
                       );
   }
-  DLogTDigest<32,8>::ProcessBufferedCentroids(param_1);
-  iVar1 = DLogTDigest<32,8>::SerializeToProtobuf(param_1,param_2,param_3);
+  DLogTDigest<32,8>::ProcessBufferedCentroids(digest);
+  iVar1 = DLogTDigest<32,8>::SerializeToProtobuf(digest,buffer,bufferSize);
   return iVar1;
 }
 
@@ -141,7 +143,7 @@ void __thiscall DLogTDigest<16,8>::Reset(DLogTDigest<16,8> *this)
 
 void __cdecl
 SV_ClientAntiCheatMP_LogPlayerKill_RecordAngularSpeed
-          (SvClientAntiCheatData *param_1,SvAntiCheatMP_PlayerKillLogData *param_2)
+          (SvClientAntiCheatData *anticheatData,SvAntiCheatMP_PlayerKillLogData *inOutData)
 
 {
   undefined1 auVar1 [16];
@@ -199,7 +201,7 @@ SV_ClientAntiCheatMP_LogPlayerKill_RecordAngularSpeed
   pdVar10 = DVARINT_sv_anticheat_playerKilled_angle_speed_window;
   uStack_40 = 0x1414664d2;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_25f8;
-  if (param_1 == (SvClientAntiCheatData *)0x0) {
+  if (anticheatData == (SvClientAntiCheatData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"( anticheatData )","%s");
@@ -331,9 +333,9 @@ SV_ClientAntiCheatMP_LogPlayerKill_RecordAngularSpeed
   local_a00 = dVar30;
   dStack_9f8 = dVar32;
   memset(local_9e8,0,0x900);
-  uVar17 = param_1->speedIndex - 1;
+  uVar17 = anticheatData->speedIndex - 1;
   if (-1 < (int)uVar17) {
-    uVar19 = param_1->speedIndex - 2;
+    uVar19 = anticheatData->speedIndex - 2;
     uVar33 = 0x7fffffff;
     fVar34 = 0.5;
     fVar36 = 1000.0;
@@ -343,8 +345,8 @@ SV_ClientAntiCheatMP_LogPlayerKill_RecordAngularSpeed
     do {
       if (0xff < uVar20) break;
       uVar14 = uVar17 & 0xff;
-      dVar30 = (double)param_1->angularVelocityHistory[uVar14].weight;
-      auVar25._0_8_ = (double)param_1->angularVelocityHistory[uVar14].pitchVelocity;
+      dVar30 = (double)anticheatData->angularVelocityHistory[uVar14].weight;
+      auVar25._0_8_ = (double)anticheatData->angularVelocityHistory[uVar14].pitchVelocity;
       auVar25._8_8_ = 0;
       auVar29 = ZEXT1664(auVar25);
       if ((uint)local_25a8.m_unprocessedCentroidBufferIndex < 0x70) {
@@ -373,8 +375,8 @@ LAB_1414668dd:
         }
         DLog_PrintError("Auto merge disabled - centroid buffer overflow\n");
       }
-      dVar30 = (double)param_1->angularVelocityHistory[uVar14].weight;
-      auVar26._0_8_ = (double)param_1->angularVelocityHistory[uVar14].yawVelocity;
+      dVar30 = (double)anticheatData->angularVelocityHistory[uVar14].weight;
+      auVar26._0_8_ = (double)anticheatData->angularVelocityHistory[uVar14].yawVelocity;
       auVar26._8_8_ = 0;
       auVar29 = ZEXT1664(auVar26);
       if ((uint)local_1c78.m_unprocessedCentroidBufferIndex < 0x70) {
@@ -403,27 +405,28 @@ LAB_141466961:
         }
         DLog_PrintError("Auto merge disabled - centroid buffer overflow\n");
       }
-      iVar7 = param_1->angularVelocityHistory[uVar14].weight;
+      iVar7 = anticheatData->angularVelocityHistory[uVar14].weight;
       uVar22 = uVar22 + iVar7;
       if (0 < (int)uVar17) {
         uVar13 = (ulonglong)uVar19 & 0xff;
-        fVar8 = (float)(param_1->angularVelocityHistory[uVar13].weight + iVar7) * fVar34;
+        fVar8 = (float)(anticheatData->angularVelocityHistory[uVar13].weight + iVar7) * fVar34;
         if (fVar8 <= fVar35) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                              0x9e,ASSERT_TYPE_ASSERT,"( dtOut ) > ( 0.0f )","dtOut > 0.0f\n\t%g, %g"
                             );
         }
-        fVar9 = ((float)((uint)param_1->angularVelocityHistory[uVar14].yawVelocity & uVar33) -
-                (float)((uint)param_1->angularVelocityHistory[uVar13].yawVelocity & uVar33)) *
+        fVar9 = ((float)((uint)anticheatData->angularVelocityHistory[uVar14].yawVelocity & uVar33) -
+                (float)((uint)anticheatData->angularVelocityHistory[uVar13].yawVelocity & uVar33)) *
                 fVar36 * (1.0 / fVar8);
         auVar31 = ZEXT464((uint)fVar9);
         auVar25 = ZEXT416((uint)fVar9);
         dVar30 = (double)fVar8;
         auVar27._0_8_ =
-             (double)(((float)((uint)param_1->angularVelocityHistory[uVar14].pitchVelocity & uVar33)
-                      - (float)((uint)param_1->angularVelocityHistory[uVar13].pitchVelocity & uVar33
-                               )) * fVar36 * (1.0 / fVar8));
+             (double)(((float)((uint)anticheatData->angularVelocityHistory[uVar14].pitchVelocity &
+                              uVar33) -
+                      (float)((uint)anticheatData->angularVelocityHistory[uVar13].pitchVelocity &
+                             uVar33)) * fVar36 * (1.0 / fVar8));
         auVar29 = ZEXT864((ulonglong)auVar27._0_8_);
         auVar27._8_8_ = 0;
         if ((uint)local_1348.m_unprocessedCentroidBufferIndex < 0x70) {
@@ -487,26 +490,27 @@ LAB_141466b93:
   }
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xff008080,"SV_ClientAntiCheatMP_LogPlayerKill_RecordAngularSpeed-ser");
-  param_2->recentAngularVelocityWindow = uVar22;
+  inOutData->recentAngularVelocityWindow = uVar22;
   DLogTDigest<16,8>::ProcessBufferedCentroids(&local_25a8);
   iVar12 = DLogTDigest<16,8>::SerializeToProtobuf
-                     (&local_25a8,param_2->serializedRecentPitchVel,0x9e);
+                     (&local_25a8,inOutData->serializedRecentPitchVel,0x9e);
   uVar11 = truncate_cast<unsigned_short,int>(iVar12);
-  param_2->serializedRecentPitchVelSize = uVar11;
+  inOutData->serializedRecentPitchVelSize = uVar11;
   DLogTDigest<16,8>::ProcessBufferedCentroids(&local_1c78);
-  iVar12 = DLogTDigest<16,8>::SerializeToProtobuf(&local_1c78,param_2->serializedRecentYawVel,0x9e);
+  iVar12 = DLogTDigest<16,8>::SerializeToProtobuf
+                     (&local_1c78,inOutData->serializedRecentYawVel,0x9e);
   uVar11 = truncate_cast<unsigned_short,int>(iVar12);
-  param_2->serializedRecentYawVelSize = uVar11;
+  inOutData->serializedRecentYawVelSize = uVar11;
   DLogTDigest<16,8>::ProcessBufferedCentroids(&local_1348);
   iVar12 = DLogTDigest<16,8>::SerializeToProtobuf
-                     (&local_1348,param_2->serializedRecentPitchAccel,0x9e);
+                     (&local_1348,inOutData->serializedRecentPitchAccel,0x9e);
   uVar11 = truncate_cast<unsigned_short,int>(iVar12);
-  param_2->serializedRecentPitchAccelSize = uVar11;
+  inOutData->serializedRecentPitchAccelSize = uVar11;
   DLogTDigest<16,8>::ProcessBufferedCentroids((DLogTDigest<16,8> *)local_a18);
   iVar12 = DLogTDigest<16,8>::SerializeToProtobuf
-                     ((DLogTDigest<16,8> *)local_a18,param_2->serializedRecentYawAccel,0x9e);
+                     ((DLogTDigest<16,8> *)local_a18,inOutData->serializedRecentYawAccel,0x9e);
   uVar11 = truncate_cast<unsigned_short,int>(iVar12);
-  param_2->serializedRecentYawAccelSize = uVar11;
+  inOutData->serializedRecentYawAccelSize = uVar11;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -514,7 +518,7 @@ LAB_141466b93:
 
 // 141463CE0  Add  (dlog/dlog_tdigest.h:179)
 
-void __thiscall DLogTDigest<16,8>::Add(DLogTDigest<16,8> *this,double param_1,double param_2)
+void __thiscall DLogTDigest<16,8>::Add(DLogTDigest<16,8> *this,double value,double weight)
 
 {
   undefined1 auVar1 [16];
@@ -526,7 +530,7 @@ void __thiscall DLogTDigest<16,8>::Add(DLogTDigest<16,8> *this,double param_1,do
   undefined1 auVar6 [64];
   
   auVar6._8_56_ = in_register_00001248;
-  auVar6._0_8_ = param_1;
+  auVar6._0_8_ = value;
   uVar2 = this->m_unprocessedCentroidBufferIndex;
   auVar3 = auVar6._0_16_;
   auVar6 = ZEXT1664(auVar3);
@@ -550,16 +554,16 @@ void __thiscall DLogTDigest<16,8>::Add(DLogTDigest<16,8> *this,double param_1,do
   auVar1 = vblendvpd_avx(auVar5,auVar3,auVar1);
   this->m_max = auVar1._0_8_;
   this->m_unprocessedCentroidBuffer[(int)uVar2].m_mean = auVar3._0_8_;
-  this->m_unprocessedCentroidBuffer[(int)uVar2].m_weight = param_2;
+  this->m_unprocessedCentroidBuffer[(int)uVar2].m_weight = weight;
   this->m_unprocessedCentroidBufferIndex = this->m_unprocessedCentroidBufferIndex + 1;
-  this->m_unprocessedWeightTotal = param_2 + this->m_unprocessedWeightTotal;
+  this->m_unprocessedWeightTotal = weight + this->m_unprocessedWeightTotal;
   return;
 }
 
 
 // 141463DC0  Add  (dlog/dlog_tdigest.h:179)
 
-void __thiscall DLogTDigest<32,8>::Add(DLogTDigest<32,8> *this,double param_1,double param_2)
+void __thiscall DLogTDigest<32,8>::Add(DLogTDigest<32,8> *this,double value,double weight)
 
 {
   undefined1 auVar1 [16];
@@ -571,7 +575,7 @@ void __thiscall DLogTDigest<32,8>::Add(DLogTDigest<32,8> *this,double param_1,do
   undefined1 auVar6 [64];
   
   auVar6._8_56_ = in_register_00001248;
-  auVar6._0_8_ = param_1;
+  auVar6._0_8_ = value;
   uVar2 = this->m_unprocessedCentroidBufferIndex;
   auVar3 = auVar6._0_16_;
   auVar6 = ZEXT1664(auVar3);
@@ -595,9 +599,9 @@ void __thiscall DLogTDigest<32,8>::Add(DLogTDigest<32,8> *this,double param_1,do
   auVar1 = vblendvpd_avx(auVar5,auVar3,auVar1);
   this->m_max = auVar1._0_8_;
   this->m_unprocessedCentroidBuffer[(int)uVar2].m_mean = auVar3._0_8_;
-  this->m_unprocessedCentroidBuffer[(int)uVar2].m_weight = param_2;
+  this->m_unprocessedCentroidBuffer[(int)uVar2].m_weight = weight;
   this->m_unprocessedCentroidBufferIndex = this->m_unprocessedCentroidBufferIndex + 1;
-  this->m_unprocessedWeightTotal = param_2 + this->m_unprocessedWeightTotal;
+  this->m_unprocessedWeightTotal = weight + this->m_unprocessedWeightTotal;
   return;
 }
 
@@ -619,14 +623,14 @@ void __thiscall DLogTDigest<32,8>::Add(DLogTDigest<32,8> *this,double param_1,do
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl SV_ClientAntiCheatMP_ShouldLogPlayerKillOrLastStand(gentity_s **param_1)
+bool __cdecl SV_ClientAntiCheatMP_ShouldLogPlayerKillOrLastStand(gentity_s **attacker)
 
 {
   gclient_s *pgVar1;
   int iVar2;
   gentity_s *pgVar3;
   
-  pgVar3 = *param_1;
+  pgVar3 = *attacker;
   if ((pgVar3->s).eType != ET_TURRET) {
     if (pgVar3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -634,16 +638,16 @@ bool __cdecl SV_ClientAntiCheatMP_ShouldLogPlayerKillOrLastStand(gentity_s **par
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
     if (((pgVar3->s).eType - ET_HELICOPTER & 0xfffd) != 0) goto LAB_14146807b;
-    pgVar3 = *param_1;
+    pgVar3 = *attacker;
   }
   iVar2 = EntHandle::isDefined(&(pgVar3->r).ownerNum);
   if (iVar2 != 0) {
-    pgVar3 = EntHandle::ent(&((*param_1)->r).ownerNum);
-    *param_1 = pgVar3;
+    pgVar3 = EntHandle::ent(&((*attacker)->r).ownerNum);
+    *attacker = pgVar3;
   }
 LAB_14146807b:
-  pgVar1 = (*param_1)->client;
-  if ((pgVar1 != (gclient_s *)0x0) && ((pgVar1->ps).clientNum == ((*param_1)->s).clientNum)) {
+  pgVar1 = (*attacker)->client;
+  if ((pgVar1 != (gclient_s *)0x0) && ((pgVar1->ps).clientNum == ((*attacker)->s).clientNum)) {
     return true;
   }
   return false;
@@ -945,9 +949,10 @@ void __thiscall DLogTDigest<32,8>::ProcessBufferedCentroids(DLogTDigest<32,8> *t
 
 void __cdecl
 SV_ClientAntiCheatMP_GatherPlayerKillOrLastStandData
-          (bool param_1,gentity_s *param_2,gentity_s *param_3,SvClientAntiCheatData *param_4,
-          Weapon *param_5,bool param_6,int param_7,hitLocation_t param_8,int param_9,int param_10,
-          int param_11,SvAntiCheatMP_PlayerKillLogData *param_12)
+          (bool isLastStand,gentity_s *attacker,gentity_s *victim,
+          SvClientAntiCheatData *attackerData,Weapon *attackerWeapon,bool attackerWeaponIsAlternate,
+          int deathMod,hitLocation_t hitloc,int timeOffset,int attackerIndex,
+          int victimLastStandIndex,SvAntiCheatMP_PlayerKillLogData *r_data)
 
 {
   int iVar1;
@@ -961,71 +966,71 @@ SV_ClientAntiCheatMP_GatherPlayerKillOrLastStandData
   uchar uVar9;
   uchar uVar10;
   dvar_t *pdVar11;
-  SvClient *pSVar12;
-  int iVar13;
+  SvClient *client;
+  int iVar12;
   undefined1 auStackY_4d8 [32];
   msg_t local_488;
   uchar local_448 [1024];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4d8;
-  DebugWipe(param_12,0x340);
+  DebugWipe(r_data,0x340);
   DLog_Util_GetPlayerHeaderFieldsFromEntity
-            (param_2,(ulong64 *)param_12,&(param_12->attacker).firstPartyUserId,
-             &(param_12->attacker).firstPartyAccountType,&(param_12->attacker).userSessionId,
-             &(param_12->attacker).platform);
+            (attacker,(ulong64 *)r_data,&(r_data->attacker).firstPartyUserId,
+             &(r_data->attacker).firstPartyAccountType,&(r_data->attacker).userSessionId,
+             &(r_data->attacker).platform);
   DLog_Util_GetPlayerHeaderFieldsFromEntity
-            (param_3,&(param_12->victim).unoId,&(param_12->victim).firstPartyUserId,
-             &(param_12->victim).firstPartyAccountType,&(param_12->victim).userSessionId,
-             &(param_12->victim).platform);
-  param_12->isLastStand = param_1;
-  param_12->serverTime = level.time;
-  param_12->attackerClientNum = (param_2->s).clientNum;
-  param_12->attackerEventIndex = param_10;
-  (param_12->attackerOrigin).v[0] = (param_2->r).currentOrigin.v[0];
-  (param_12->attackerOrigin).v[1] = (param_2->r).currentOrigin.v[1];
-  (param_12->attackerOrigin).v[2] = (param_2->r).currentOrigin.v[2];
-  param_12->attackerPitch = (param_2->client->ps).viewangles.v[0];
-  param_12->attackerYaw = (param_2->client->ps).viewangles.v[1];
-  uVar5 = param_5->stickerIndices[0];
-  uVar6 = param_5->stickerIndices[1];
-  uVar7 = param_5->stickerIndices[2];
-  uVar2 = *(undefined8 *)(param_5->stickerIndices + 3);
-  uVar3 = *(undefined8 *)(param_5->weaponAttachments + 2);
-  uVar4 = *(undefined8 *)(param_5->weaponAttachments + 10);
-  (param_12->attackerWeapon).weaponIdx = param_5->weaponIdx;
-  (param_12->attackerWeapon).stickerIndices[0] = uVar5;
-  (param_12->attackerWeapon).stickerIndices[1] = uVar6;
-  (param_12->attackerWeapon).stickerIndices[2] = uVar7;
-  *(undefined8 *)((param_12->attackerWeapon).stickerIndices + 3) = uVar2;
-  *(undefined8 *)((param_12->attackerWeapon).weaponAttachments + 2) = uVar3;
-  *(undefined8 *)((param_12->attackerWeapon).weaponAttachments + 10) = uVar4;
-  uVar2 = *(undefined8 *)(param_5->attachmentVariationIndices + 0xd);
-  *(undefined8 *)((param_12->attackerWeapon).attachmentVariationIndices + 5) =
-       *(undefined8 *)(param_5->attachmentVariationIndices + 5);
-  *(undefined8 *)((param_12->attackerWeapon).attachmentVariationIndices + 0xd) = uVar2;
-  *(undefined8 *)((param_12->attackerWeapon).attachmentVariationIndices + 0x15) =
-       *(undefined8 *)(param_5->attachmentVariationIndices + 0x15);
-  uVar8 = param_5->weaponLootId;
-  uVar9 = param_5->scopeVariation;
-  uVar10 = param_5->visualAttachmentHighAddr;
-  (param_12->attackerWeapon).weaponCamo = param_5->weaponCamo;
-  (param_12->attackerWeapon).weaponLootId = uVar8;
-  (param_12->attackerWeapon).scopeVariation = uVar9;
-  (param_12->attackerWeapon).visualAttachmentHighAddr = uVar10;
-  param_12->attackerWeaponIsAlternate = param_6;
-  if (0x18 < (uint)param_7) {
+            (victim,&(r_data->victim).unoId,&(r_data->victim).firstPartyUserId,
+             &(r_data->victim).firstPartyAccountType,&(r_data->victim).userSessionId,
+             &(r_data->victim).platform);
+  r_data->isLastStand = isLastStand;
+  r_data->serverTime = level.time;
+  r_data->attackerClientNum = (attacker->s).clientNum;
+  r_data->attackerEventIndex = attackerIndex;
+  (r_data->attackerOrigin).v[0] = (attacker->r).currentOrigin.v[0];
+  (r_data->attackerOrigin).v[1] = (attacker->r).currentOrigin.v[1];
+  (r_data->attackerOrigin).v[2] = (attacker->r).currentOrigin.v[2];
+  r_data->attackerPitch = (attacker->client->ps).viewangles.v[0];
+  r_data->attackerYaw = (attacker->client->ps).viewangles.v[1];
+  uVar5 = attackerWeapon->stickerIndices[0];
+  uVar6 = attackerWeapon->stickerIndices[1];
+  uVar7 = attackerWeapon->stickerIndices[2];
+  uVar2 = *(undefined8 *)(attackerWeapon->stickerIndices + 3);
+  uVar3 = *(undefined8 *)(attackerWeapon->weaponAttachments + 2);
+  uVar4 = *(undefined8 *)(attackerWeapon->weaponAttachments + 10);
+  (r_data->attackerWeapon).weaponIdx = attackerWeapon->weaponIdx;
+  (r_data->attackerWeapon).stickerIndices[0] = uVar5;
+  (r_data->attackerWeapon).stickerIndices[1] = uVar6;
+  (r_data->attackerWeapon).stickerIndices[2] = uVar7;
+  *(undefined8 *)((r_data->attackerWeapon).stickerIndices + 3) = uVar2;
+  *(undefined8 *)((r_data->attackerWeapon).weaponAttachments + 2) = uVar3;
+  *(undefined8 *)((r_data->attackerWeapon).weaponAttachments + 10) = uVar4;
+  uVar2 = *(undefined8 *)(attackerWeapon->attachmentVariationIndices + 0xd);
+  *(undefined8 *)((r_data->attackerWeapon).attachmentVariationIndices + 5) =
+       *(undefined8 *)(attackerWeapon->attachmentVariationIndices + 5);
+  *(undefined8 *)((r_data->attackerWeapon).attachmentVariationIndices + 0xd) = uVar2;
+  *(undefined8 *)((r_data->attackerWeapon).attachmentVariationIndices + 0x15) =
+       *(undefined8 *)(attackerWeapon->attachmentVariationIndices + 0x15);
+  uVar8 = attackerWeapon->weaponLootId;
+  uVar9 = attackerWeapon->scopeVariation;
+  uVar10 = attackerWeapon->visualAttachmentHighAddr;
+  (r_data->attackerWeapon).weaponCamo = attackerWeapon->weaponCamo;
+  (r_data->attackerWeapon).weaponLootId = uVar8;
+  (r_data->attackerWeapon).scopeVariation = uVar9;
+  (r_data->attackerWeapon).visualAttachmentHighAddr = uVar10;
+  r_data->attackerWeaponIsAlternate = attackerWeaponIsAlternate;
+  if (0x18 < (uint)deathMod) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x45a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( mod ) < (unsigned)( MOD_NUM )",
                        "mod doesn\'t index MOD_NUM\n\t%i not in [0, %i)");
   }
-  if ((((uint)param_7 < 0x15) && ((0x10020eU >> (param_7 & 0x1fU) & 1) != 0)) &&
-     (param_8 - HITLOC_HELMET < 2)) {
-    param_7 = 9;
+  if ((((uint)deathMod < 0x15) && ((0x10020eU >> (deathMod & 0x1fU) & 1) != 0)) &&
+     (hitloc - HITLOC_HELMET < 2)) {
+    deathMod = 9;
   }
-  param_12->mod = param_7;
-  SV_ClientAntiCheatMP_LogPlayerKill_RecordAngularSpeed(param_4,param_12);
+  r_data->mod = deathMod;
+  SV_ClientAntiCheatMP_LogPlayerKill_RecordAngularSpeed(attackerData,r_data);
   pdVar11 = DVARINT_sv_anticheat_playerRecentlySighted_resetTime;
   if (DVARINT_sv_anticheat_playerRecentlySighted_resetTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1033,7 +1038,7 @@ SV_ClientAntiCheatMP_GatherPlayerKillOrLastStandData
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_sv_anticheat_playerRecentlySighted_resetTime);
-  if (199 < (uint)(param_3->s).clientNum) {
+  if (199 < (uint)(victim->s).clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x120,
                        ASSERT_TYPE_ASSERT,
@@ -1042,38 +1047,38 @@ SV_ClientAntiCheatMP_GatherPlayerKillOrLastStandData
                        "victim->s.clientNum doesn\'t index ARRAY_COUNT( attackerData->recentlySightedClients )\n\t%i not in [0, %i)"
                       );
   }
-  iVar13 = (param_3->s).clientNum;
-  iVar1 = param_4->recentlySightedClients[iVar13].lastTime;
+  iVar12 = (victim->s).clientNum;
+  iVar1 = attackerData->recentlySightedClients[iVar12].lastTime;
   if ((iVar1 < 0) || ((pdVar11->current).integer < level.time - iVar1)) {
-    iVar13 = -1;
+    iVar12 = -1;
   }
   else {
-    iVar13 = level.time - param_4->recentlySightedClients[iVar13].firstTime;
+    iVar12 = level.time - attackerData->recentlySightedClients[iVar12].firstTime;
   }
-  param_12->attacker_sighted_victim_time = iVar13;
-  param_12->victimLastStandIndex = param_11;
-  (param_12->victimOrigin).v[0] = (param_3->r).currentOrigin.v[0];
-  (param_12->victimOrigin).v[1] = (param_3->r).currentOrigin.v[1];
-  (param_12->victimOrigin).v[2] = (param_3->r).currentOrigin.v[2];
-  param_12->inUse = true;
+  r_data->attacker_sighted_victim_time = iVar12;
+  r_data->victimLastStandIndex = victimLastStandIndex;
+  (r_data->victimOrigin).v[0] = (victim->r).currentOrigin.v[0];
+  (r_data->victimOrigin).v[1] = (victim->r).currentOrigin.v[1];
+  (r_data->victimOrigin).v[2] = (victim->r).currentOrigin.v[2];
+  r_data->inUse = true;
   MSG_Init(&local_488,local_448,0x3fc);
   MSG_WriteByte(&local_488,0x26);
-  iVar13 = (param_3->s).clientNum;
-  if (0xffff < iVar13 + 0x8000U) {
+  iVar12 = (victim->s).clientNum;
+  if (0xffff < iVar12 + 0x8000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  MSG_WriteShort(&local_488,(int)(short)iVar13);
-  MSG_WriteLong(&local_488,param_10);
-  MSG_WriteLong(&local_488,level.time - param_9);
-  pSVar12 = SvClient::GetCommonClient((param_2->s).clientNum);
-  if (pSVar12 == (SvClient *)0x0) {
+  MSG_WriteShort(&local_488,(int)(short)iVar12);
+  MSG_WriteLong(&local_488,attackerIndex);
+  MSG_WriteLong(&local_488,level.time - timeOffset);
+  client = SvClient::GetCommonClient((attacker->s).clientNum);
+  if (client == (SvClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,"(attackerCl)","%s");
   }
-  SV_Game_SendServerCommandMsg(pSVar12,SV_CMD_RELIABLE,&local_488);
+  SV_Game_SendServerCommandMsg(client,SV_CMD_RELIABLE,&local_488);
   return;
 }
 
@@ -1112,9 +1117,10 @@ SV_ClientAntiCheatMP_GatherPlayerKillOrLastStandData
 
 void __cdecl
 SV_ClientAntiCheatMP_QueuePlayerKillOrLastStandLog
-          (bool param_1,gentity_s *param_2,gentity_s *param_3,SvClientAntiCheatData *param_4,
-          Weapon *param_5,bool param_6,int param_7,hitLocation_t param_8,int param_9,int param_10,
-          int param_11)
+          (bool isLastStand,gentity_s *attacker,gentity_s *victim,
+          SvClientAntiCheatData *attackerData,Weapon *attackerWeapon,bool attackerWeaponIsAlternate,
+          int deathMod,hitLocation_t hitloc,int timeOffset,int attackerIndex,
+          int victimLastStandIndex)
 
 {
   int iVar1;
@@ -1144,27 +1150,27 @@ SV_ClientAntiCheatMP_QueuePlayerKillOrLastStandLog
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x148,
                        ASSERT_TYPE_ASSERT,"( Sys_IsServerThread() )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (attacker == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x14a,
                        ASSERT_TYPE_ASSERT,"( attacker )","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (attacker->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x14b,
                        ASSERT_TYPE_ASSERT,"( attacker->client )","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (victim == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x14c,
                        ASSERT_TYPE_ASSERT,"( victim )","%s");
   }
-  if (param_3->client == (gclient_s *)0x0) {
+  if (victim->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x14d,
                        ASSERT_TYPE_ASSERT,"( victim->client )","%s");
   }
-  if (param_4 == (SvClientAntiCheatData *)0x0) {
+  if (attackerData == (SvClientAntiCheatData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"( attackerData )","%s");
@@ -1212,8 +1218,9 @@ SV_ClientAntiCheatMP_QueuePlayerKillOrLastStandLog
                          0x15c,ASSERT_TYPE_ASSERT,"( !r_data.inUse )","%s");
     }
     SV_ClientAntiCheatMP_GatherPlayerKillOrLastStandData
-              (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-               param_11,s_killLogQueue->data + s_killLogQueue->writeIndex);
+              (isLastStand,attacker,victim,attackerData,attackerWeapon,attackerWeaponIsAlternate,
+               deathMod,hitloc,timeOffset,attackerIndex,victimLastStandIndex,
+               s_killLogQueue->data + s_killLogQueue->writeIndex);
     s_killLogQueue->writeIndex = s_killLogQueue->writeIndex + 1 & 0x1f;
     plVar4 = &s_killLogQueue->pendingCount;
     if (((ulonglong)plVar4 & 3) != 0) {
@@ -1275,14 +1282,14 @@ SV_ClientAntiCheatMP_QueuePlayerKillOrLastStandLog
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_ClientAntiCheatMP_LogPlayerKillData(SvAntiCheatMP_PlayerKillLogData *param_1)
+void __cdecl SV_ClientAntiCheatMP_LogPlayerKillData(SvAntiCheatMP_PlayerKillLogData *r_data)
 
 {
   bool bVar1;
   char *pcVar2;
-  ulong64 uVar3;
+  ulong64 userId;
+  float fVar3;
   float fVar4;
-  float fVar5;
   undefined1 auStackY_11d8 [32];
   DLogContext local_1198;
   undefined1 local_1038 [4096];
@@ -1291,77 +1298,75 @@ void __cdecl SV_ClientAntiCheatMP_LogPlayerKillData(SvAntiCheatMP_PlayerKillLogD
   
   uStack_10 = 0x141465ff8;
   local_38 = __security_cookie ^ (ulonglong)auStackY_11d8;
-  if (param_1->inUse == false) {
+  if (r_data->inUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x173,
                        ASSERT_TYPE_ASSERT,"( r_data.inUse )","%s");
   }
-  uVar3 = (param_1->attacker).unoId;
-  if (uVar3 == 0) {
-    uVar3 = (param_1->attacker).firstPartyUserId;
+  userId = (r_data->attacker).unoId;
+  if (userId == 0) {
+    userId = (r_data->attacker).firstPartyUserId;
   }
-  bVar1 = DLog_CreateContext(&local_1198,uVar3,local_1038,0x1000);
+  bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000);
   if (bVar1) {
     bVar1 = DLog_BeginEvent(&local_1198,"dlog_event_sv_anticheat_player_killed");
     if (bVar1) {
       DLog_Util_FillPlayerHeader
-                (&local_1198,"player",(param_1->attacker).unoId,(param_1->attacker).firstPartyUserId
-                 ,(param_1->attacker).firstPartyAccountType,(param_1->attacker).userSessionId,
-                 (param_1->attacker).platform);
+                (&local_1198,"player",(r_data->attacker).unoId,(r_data->attacker).firstPartyUserId,
+                 (r_data->attacker).firstPartyAccountType,(r_data->attacker).userSessionId,
+                 (r_data->attacker).platform);
       DLog_Util_FillPlayerHeader
-                (&local_1198,"victim",(param_1->victim).unoId,(param_1->victim).firstPartyUserId,
-                 (param_1->victim).firstPartyAccountType,(param_1->victim).userSessionId,
-                 (param_1->victim).platform);
-      DLog_Bool(&local_1198,"is_last_stand",param_1->isLastStand);
-      DLog_Int32(&local_1198,"server_time",param_1->serverTime);
-      DLog_Int32(&local_1198,"attacker_clientnum",param_1->attackerClientNum);
-      DLog_Int32(&local_1198,"attacker_event_index",param_1->attackerEventIndex);
-      fVar4 = (param_1->attackerOrigin).v[2];
-      fVar5 = (param_1->attackerOrigin).v[1];
-      bVar1 = DLog_Float32(&local_1198,"attacker_x",(param_1->attackerOrigin).v[0]);
+                (&local_1198,"victim",(r_data->victim).unoId,(r_data->victim).firstPartyUserId,
+                 (r_data->victim).firstPartyAccountType,(r_data->victim).userSessionId,
+                 (r_data->victim).platform);
+      DLog_Bool(&local_1198,"is_last_stand",r_data->isLastStand);
+      DLog_Int32(&local_1198,"server_time",r_data->serverTime);
+      DLog_Int32(&local_1198,"attacker_clientnum",r_data->attackerClientNum);
+      DLog_Int32(&local_1198,"attacker_event_index",r_data->attackerEventIndex);
+      fVar3 = (r_data->attackerOrigin).v[2];
+      fVar4 = (r_data->attackerOrigin).v[1];
+      bVar1 = DLog_Float32(&local_1198,"attacker_x",(r_data->attackerOrigin).v[0]);
       if (bVar1) {
-        bVar1 = DLog_Float32(&local_1198,"attacker_y",fVar5);
+        bVar1 = DLog_Float32(&local_1198,"attacker_y",fVar4);
         if (bVar1) {
-          DLog_Float32(&local_1198,"attacker_z",fVar4);
+          DLog_Float32(&local_1198,"attacker_z",fVar3);
         }
       }
-      fVar4 = param_1->attackerYaw;
-      bVar1 = DLog_Float32(&local_1198,"attacker_pitch",param_1->attackerPitch);
+      fVar3 = r_data->attackerYaw;
+      bVar1 = DLog_Float32(&local_1198,"attacker_pitch",r_data->attackerPitch);
       if (bVar1) {
-        DLog_Float32(&local_1198,"attacker_yaw",fVar4);
+        DLog_Float32(&local_1198,"attacker_yaw",fVar3);
       }
-      pcVar2 = BG_GetWeaponBaseName(&param_1->attackerWeapon,param_1->attackerWeaponIsAlternate);
+      pcVar2 = BG_GetWeaponBaseName(&r_data->attackerWeapon,r_data->attackerWeaponIsAlternate);
       DLog_String(&local_1198,"attacker_weapon",pcVar2,false);
-      if ((uint)param_1->mod < 0x19) {
+      if ((uint)r_data->mod < 0x19) {
         pcVar2 = SL_ConvertToString(**(scr_string_t **)
-                                      (&g_combat_modNames + (longlong)param_1->mod * 8));
+                                      (&g_combat_modNames + (longlong)r_data->mod * 8));
       }
       else {
         pcVar2 = "badMOD";
       }
       DLog_String(&local_1198,"death_mod",pcVar2,false);
       DLog_Int32(&local_1198,"attacker_recent_angular_velocity_window",
-                 param_1->recentAngularVelocityWindow);
+                 r_data->recentAngularVelocityWindow);
       DLog_UInt8Array(&local_1198,"attacker_recent_pitch_velocity_tdigest",
-                      param_1->serializedRecentPitchVel,(uint)param_1->serializedRecentPitchVelSize)
-      ;
+                      r_data->serializedRecentPitchVel,(uint)r_data->serializedRecentPitchVelSize);
       DLog_UInt8Array(&local_1198,"attacker_recent_yaw_velocity_tdigest",
-                      param_1->serializedRecentYawVel,(uint)param_1->serializedRecentYawVelSize);
+                      r_data->serializedRecentYawVel,(uint)r_data->serializedRecentYawVelSize);
       DLog_UInt8Array(&local_1198,"attacker_recent_pitch_accel_tdigest",
-                      param_1->serializedRecentPitchAccel,
-                      (uint)param_1->serializedRecentPitchAccelSize);
+                      r_data->serializedRecentPitchAccel,
+                      (uint)r_data->serializedRecentPitchAccelSize);
       DLog_UInt8Array(&local_1198,"attacker_recent_yaw_accel_tdigest",
-                      param_1->serializedRecentYawAccel,(uint)param_1->serializedRecentYawAccelSize)
-      ;
-      DLog_Int32(&local_1198,"attacker_sighted_victim_time",param_1->attacker_sighted_victim_time);
-      DLog_Int32(&local_1198,"victim_last_stand_index",param_1->victimLastStandIndex);
-      fVar4 = (param_1->victimOrigin).v[2];
-      fVar5 = (param_1->victimOrigin).v[1];
-      bVar1 = DLog_Float32(&local_1198,"victim_x",(param_1->victimOrigin).v[0]);
+                      r_data->serializedRecentYawAccel,(uint)r_data->serializedRecentYawAccelSize);
+      DLog_Int32(&local_1198,"attacker_sighted_victim_time",r_data->attacker_sighted_victim_time);
+      DLog_Int32(&local_1198,"victim_last_stand_index",r_data->victimLastStandIndex);
+      fVar3 = (r_data->victimOrigin).v[2];
+      fVar4 = (r_data->victimOrigin).v[1];
+      bVar1 = DLog_Float32(&local_1198,"victim_x",(r_data->victimOrigin).v[0]);
       if (bVar1) {
-        bVar1 = DLog_Float32(&local_1198,"victim_y",fVar5);
+        bVar1 = DLog_Float32(&local_1198,"victim_y",fVar4);
         if (bVar1) {
-          DLog_Float32(&local_1198,"victim_z",fVar4);
+          DLog_Float32(&local_1198,"victim_z",fVar3);
         }
       }
       bVar1 = DLog_EndEvent(&local_1198);
@@ -1377,7 +1382,7 @@ void __cdecl SV_ClientAntiCheatMP_LogPlayerKillData(SvAntiCheatMP_PlayerKillLogD
 // 141468660  SerializeToProtobuf  (dlog/dlog_tdigest.h:397)
 
 int __thiscall
-DLogTDigest<16,8>::SerializeToProtobuf(DLogTDigest<16,8> *this,uchar *param_1,ulong64 param_2)
+DLogTDigest<16,8>::SerializeToProtobuf(DLogTDigest<16,8> *this,uchar *outBuffer,ulong64 bufferSize)
 
 {
   bool bVar1;
@@ -1390,11 +1395,11 @@ DLogTDigest<16,8>::SerializeToProtobuf(DLogTDigest<16,8> *this,uchar *param_1,ul
   undefined1 auVar8 [16];
   ProtobufSerializer local_138;
   
-  DLog_Assert(0x9d < param_2,"GetSerializedByteSize() <= bufferSize",
+  DLog_Assert(0x9d < bufferSize,"GetSerializedByteSize() <= bufferSize",
               "c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_tdigest.h",
               "DLogTDigest<16,8>::SerializeToProtobuf",0x18e);
   ProcessBufferedCentroids(this);
-  ProtobufSerializer::ProtobufSerializer(&local_138,param_1,param_2);
+  ProtobufSerializer::ProtobufSerializer(&local_138,outBuffer,bufferSize);
   bVar1 = ProtobufSerializer::UInt64(&local_138,1,1);
   if ((((bVar1) && (bVar1 = ProtobufSerializer::Float64(&local_138,2,this->m_min), bVar1)) &&
       (bVar1 = ProtobufSerializer::Float64(&local_138,3,this->m_max), bVar1)) &&
@@ -1456,7 +1461,7 @@ LAB_1414687cc:
 // 141468870  SerializeToProtobuf  (dlog/dlog_tdigest.h:397)
 
 int __thiscall
-DLogTDigest<32,8>::SerializeToProtobuf(DLogTDigest<32,8> *this,uchar *param_1,ulong64 param_2)
+DLogTDigest<32,8>::SerializeToProtobuf(DLogTDigest<32,8> *this,uchar *outBuffer,ulong64 bufferSize)
 
 {
   bool bVar1;
@@ -1469,11 +1474,11 @@ DLogTDigest<32,8>::SerializeToProtobuf(DLogTDigest<32,8> *this,uchar *param_1,ul
   undefined1 auVar8 [16];
   ProtobufSerializer local_138;
   
-  DLog_Assert(0x11d < param_2,"GetSerializedByteSize() <= bufferSize",
+  DLog_Assert(0x11d < bufferSize,"GetSerializedByteSize() <= bufferSize",
               "c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_tdigest.h",
               "DLogTDigest<32,8>::SerializeToProtobuf",0x18e);
   ProcessBufferedCentroids(this);
-  ProtobufSerializer::ProtobufSerializer(&local_138,param_1,param_2);
+  ProtobufSerializer::ProtobufSerializer(&local_138,outBuffer,bufferSize);
   bVar1 = ProtobufSerializer::UInt64(&local_138,1,1);
   if ((((bVar1) && (bVar1 = ProtobufSerializer::Float64(&local_138,2,this->m_min), bVar1)) &&
       (bVar1 = ProtobufSerializer::Float64(&local_138,3,this->m_max), bVar1)) &&
@@ -1551,7 +1556,7 @@ LAB_1414689dc:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl SV_ClientAntiCheatMP_LogPlayerKillCmd(void *param_1)
+void __cdecl SV_ClientAntiCheatMP_LogPlayerKillCmd(void *cmdInfo)
 
 {
   int iVar1;
@@ -1684,73 +1689,73 @@ void __cdecl SV_ClientAntiCheatMP_LogPlayerKillCmd(void *param_1)
 
 void __cdecl
 SV_ClientAntiCheatMP_LogPlayerLastStand
-          (gentity_s *param_1,gentity_s *param_2,Weapon *param_3,bool param_4,int param_5,
-          hitLocation_t param_6,int param_7)
+          (gentity_s *attacker,gentity_s *victim,Weapon *attackerWeapon,
+          bool attackerWeaponIsAlternate,int deathMod,hitLocation_t hitLoc,int timeOffset)
 
 {
-  uint uVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
-  gentity_s *pgVar4;
-  bool bVar5;
-  SvClientAntiCheatData *pSVar6;
+  uint victimLastStandIndex;
+  uint attackerIndex;
+  dvar_t *pdVar1;
+  gentity_s *attacker_00;
+  bool bVar2;
+  SvClientAntiCheatData *pSVar3;
   undefined1 auStackY_3f8 [32];
   gentity_s *local_398 [2];
   SvAntiCheatMP_PlayerKillLogData local_388;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_3f8;
-  local_398[0] = param_1;
-  bVar5 = SV_AntiCheatMP_CollectionEnabled();
-  pdVar3 = DVARBOOL_sv_anticheat_perKillEventEnabled;
-  if (bVar5) {
+  local_398[0] = attacker;
+  bVar2 = SV_AntiCheatMP_CollectionEnabled();
+  pdVar1 = DVARBOOL_sv_anticheat_perKillEventEnabled;
+  if (bVar2) {
     if (DVARBOOL_sv_anticheat_perKillEventEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_sv_anticheat_perKillEventEnabled);
-    if ((pdVar3->current).enabled != false) {
-      if (param_2 == (gentity_s *)0x0) {
+    if ((pdVar1->current).enabled != false) {
+      if (victim == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                            0x1ef,ASSERT_TYPE_ASSERT,"( victim )","%s");
       }
-      if (param_2->client == (gclient_s *)0x0) {
+      if (victim->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                            0x1f0,ASSERT_TYPE_ASSERT,"( victim->client )","%s");
       }
-      pSVar6 = SV_ClientAntiCheatMP_GetDataForPlayer((param_2->s).clientNum);
-      if (pSVar6 == (SvClientAntiCheatData *)0x0) {
+      pSVar3 = SV_ClientAntiCheatMP_GetDataForPlayer((victim->s).clientNum);
+      if (pSVar3 == (SvClientAntiCheatData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                            500,ASSERT_TYPE_ASSERT,"( victimData )","%s");
       }
-      uVar1 = pSVar6->victimLastStandCount;
-      Sys_InterlockedIncrement((long *)&pSVar6->victimLastStandCount);
-      bVar5 = SV_ClientAntiCheatMP_ShouldLogPlayerKillOrLastStand(local_398);
-      pgVar4 = local_398[0];
-      if (bVar5) {
-        pSVar6 = SV_ClientAntiCheatMP_GetDataForPlayer((local_398[0]->s).clientNum);
-        if (pSVar6 == (SvClientAntiCheatData *)0x0) {
+      victimLastStandIndex = pSVar3->victimLastStandCount;
+      Sys_InterlockedIncrement((long *)&pSVar3->victimLastStandCount);
+      bVar2 = SV_ClientAntiCheatMP_ShouldLogPlayerKillOrLastStand(local_398);
+      attacker_00 = local_398[0];
+      if (bVar2) {
+        pSVar3 = SV_ClientAntiCheatMP_GetDataForPlayer((local_398[0]->s).clientNum);
+        if (pSVar3 == (SvClientAntiCheatData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                              0x1fe,ASSERT_TYPE_ASSERT,"( attackerData )","%s");
         }
-        uVar2 = pSVar6->playerKnockAndKillsCount;
-        Sys_InterlockedIncrement((long *)pSVar6);
-        bVar5 = Sys_IsServerThread();
-        if (bVar5) {
+        attackerIndex = pSVar3->playerKnockAndKillsCount;
+        Sys_InterlockedIncrement((long *)pSVar3);
+        bVar2 = Sys_IsServerThread();
+        if (bVar2) {
           SV_ClientAntiCheatMP_QueuePlayerKillOrLastStandLog
-                    (true,pgVar4,param_2,pSVar6,param_3,param_4,param_5,param_6,param_7,uVar2,uVar1)
-          ;
+                    (true,attacker_00,victim,pSVar3,attackerWeapon,attackerWeaponIsAlternate,
+                     deathMod,hitLoc,timeOffset,attackerIndex,victimLastStandIndex);
         }
         else {
           local_388.inUse = false;
           SV_ClientAntiCheatMP_GatherPlayerKillOrLastStandData
-                    (true,pgVar4,param_2,pSVar6,param_3,param_4,param_5,param_6,param_7,uVar2,uVar1,
-                     &local_388);
+                    (true,attacker_00,victim,pSVar3,attackerWeapon,attackerWeaponIsAlternate,
+                     deathMod,hitLoc,timeOffset,attackerIndex,victimLastStandIndex,&local_388);
           SV_ClientAntiCheatMP_LogPlayerKillData(&local_388);
         }
       }
@@ -1762,13 +1767,12 @@ SV_ClientAntiCheatMP_LogPlayerLastStand
 
 // 141463A20  DLog_Columns<unsigned_char_*>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:518)
 
-bool __cdecl
-DLog_Columns<unsigned_char_*>(DLogContext *param_1,char *param_2,uchar *param_3,int param_4)
+bool __cdecl DLog_Columns<unsigned_char_*>(DLogContext *context,char *name,uchar *value,int count)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8Array(param_1,param_2,param_3,param_4);
+  bVar1 = DLog_UInt8Array(context,name,value,count);
   return bVar1;
 }
 
@@ -1777,15 +1781,15 @@ DLog_Columns<unsigned_char_*>(DLogContext *param_1,char *param_2,uchar *param_3,
 
 bool __cdecl
 DLog_Columns<unsigned_char_*,char_const_*,unsigned_char_*,int>
-          (DLogContext *param_1,char *param_2,uchar *param_3,int param_4,char *param_5,
-          uchar *param_6,int param_7)
+          (DLogContext *context,char *name,uchar *value,int count,char *<args_0>,uchar *<args_1>,
+          int <args_2>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8Array(param_1,param_2,param_3,param_4);
+  bVar1 = DLog_UInt8Array(context,name,value,count);
   if (bVar1) {
-    bVar1 = DLog_UInt8Array(param_1,param_5,param_6,param_7);
+    bVar1 = DLog_UInt8Array(context,<args_0>,<args_1>,<args_2>);
     if (bVar1) {
       return true;
     }
@@ -1798,17 +1802,17 @@ DLog_Columns<unsigned_char_*,char_const_*,unsigned_char_*,int>
 
 bool __cdecl
 DLog_Columns<unsigned_char_*,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,int>
-          (DLogContext *param_1,char *param_2,uchar *param_3,int param_4,char *param_5,
-          uchar *param_6,int param_7,char *param_8,uchar *param_9,int param_10)
+          (DLogContext *context,char *name,uchar *value,int count,char *<args_0>,uchar *<args_1>,
+          int <args_2>,char *<args_3>,uchar *<args_4>,int <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8Array(param_1,param_2,param_3,param_4);
+  bVar1 = DLog_UInt8Array(context,name,value,count);
   if (bVar1) {
-    bVar1 = DLog_UInt8Array(param_1,param_5,param_6,param_7);
+    bVar1 = DLog_UInt8Array(context,<args_0>,<args_1>,<args_2>);
     if (bVar1) {
-      bVar1 = DLog_UInt8Array(param_1,param_8,param_9,param_10);
+      bVar1 = DLog_UInt8Array(context,<args_3>,<args_4>,<args_5>);
       if (bVar1) {
         return true;
       }
@@ -1822,20 +1826,20 @@ DLog_Columns<unsigned_char_*,char_const_*,unsigned_char_*,int,char_const_*,unsig
 
 bool __cdecl
 DLog_Columns<unsigned_char_*,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,int>
-          (DLogContext *param_1,char *param_2,uchar *param_3,int param_4,char *param_5,
-          uchar *param_6,int param_7,char *param_8,uchar *param_9,int param_10,char *param_11,
-          uchar *param_12,int param_13)
+          (DLogContext *context,char *name,uchar *value,int count,char *<args_0>,uchar *<args_1>,
+          int <args_2>,char *<args_3>,uchar *<args_4>,int <args_5>,char *<args_6>,uchar *<args_7>,
+          int <args_8>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8Array(param_1,param_2,param_3,param_4);
+  bVar1 = DLog_UInt8Array(context,name,value,count);
   if (bVar1) {
-    bVar1 = DLog_UInt8Array(param_1,param_5,param_6,param_7);
+    bVar1 = DLog_UInt8Array(context,<args_0>,<args_1>,<args_2>);
     if (bVar1) {
-      bVar1 = DLog_UInt8Array(param_1,param_8,param_9,param_10);
+      bVar1 = DLog_UInt8Array(context,<args_3>,<args_4>,<args_5>);
       if (bVar1) {
-        bVar1 = DLog_UInt8Array(param_1,param_11,param_12,param_13);
+        bVar1 = DLog_UInt8Array(context,<args_6>,<args_7>,<args_8>);
         if (bVar1) {
           return true;
         }
@@ -1870,67 +1874,67 @@ DLog_Columns<unsigned_char_*,char_const_*,unsigned_char_*,int,char_const_*,unsig
 
 void __cdecl
 SV_ClientAntiCheatMP_LogPlayerKill
-          (gentity_s *param_1,gentity_s *param_2,Weapon *param_3,bool param_4,int param_5,
-          hitLocation_t param_6,int param_7)
+          (gentity_s *attacker,gentity_s *victim,Weapon *attackerWeapon,
+          bool attackerWeaponIsAlternate,int deathMod,hitLocation_t hitLoc,int timeOffset)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  gentity_s *pgVar3;
-  bool bVar4;
-  uint uVar5;
-  SvClientAntiCheatData *pSVar6;
-  SvClientAntiCheatData *pSVar7;
+  uint attackerIndex;
+  dvar_t *pdVar1;
+  gentity_s *attacker_00;
+  bool bVar2;
+  uint uVar3;
+  SvClientAntiCheatData *attackerData;
+  SvClientAntiCheatData *pSVar4;
   undefined1 auStackY_3f8 [32];
   gentity_s *local_398 [2];
   SvAntiCheatMP_PlayerKillLogData local_388;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_3f8;
-  local_398[0] = param_1;
-  bVar4 = SV_AntiCheatMP_CollectionEnabled();
-  pdVar2 = DVARBOOL_sv_anticheat_perKillEventEnabled;
-  if (bVar4) {
+  local_398[0] = attacker;
+  bVar2 = SV_AntiCheatMP_CollectionEnabled();
+  pdVar1 = DVARBOOL_sv_anticheat_perKillEventEnabled;
+  if (bVar2) {
     if (DVARBOOL_sv_anticheat_perKillEventEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_sv_anticheat_perKillEventEnabled);
-    if (((pdVar2->current).enabled != false) &&
-       (bVar4 = SV_ClientAntiCheatMP_ShouldLogPlayerKillOrLastStand(local_398),
-       pgVar3 = local_398[0], bVar4)) {
-      pSVar6 = SV_ClientAntiCheatMP_GetDataForPlayer((local_398[0]->s).clientNum);
-      if (pSVar6 == (SvClientAntiCheatData *)0x0) {
+    if (((pdVar1->current).enabled != false) &&
+       (bVar2 = SV_ClientAntiCheatMP_ShouldLogPlayerKillOrLastStand(local_398),
+       attacker_00 = local_398[0], bVar2)) {
+      attackerData = SV_ClientAntiCheatMP_GetDataForPlayer((local_398[0]->s).clientNum);
+      if (attackerData == (SvClientAntiCheatData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                            0x21f,ASSERT_TYPE_ASSERT,"( attackerData )","%s");
       }
-      uVar1 = pSVar6->playerKnockAndKillsCount;
-      Sys_InterlockedIncrement((long *)pSVar6);
-      pSVar7 = SV_ClientAntiCheatMP_GetDataForPlayer((param_2->s).clientNum);
-      if (pSVar7 == (SvClientAntiCheatData *)0x0) {
+      attackerIndex = attackerData->playerKnockAndKillsCount;
+      Sys_InterlockedIncrement((long *)attackerData);
+      pSVar4 = SV_ClientAntiCheatMP_GetDataForPlayer((victim->s).clientNum);
+      if (pSVar4 == (SvClientAntiCheatData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                            0x224,ASSERT_TYPE_ASSERT,"( victimData )","%s");
       }
-      if (param_2->client->lastStand == 0) {
-        uVar5 = 0;
+      if (victim->client->lastStand == 0) {
+        uVar3 = 0;
       }
       else {
-        uVar5 = pSVar7->victimLastStandCount;
+        uVar3 = pSVar4->victimLastStandCount;
       }
-      bVar4 = Sys_IsServerThread();
-      if (bVar4) {
+      bVar2 = Sys_IsServerThread();
+      if (bVar2) {
         SV_ClientAntiCheatMP_QueuePlayerKillOrLastStandLog
-                  (false,pgVar3,param_2,pSVar6,param_3,param_4,param_5,param_6,param_7,uVar1,
-                   uVar5 - 1);
+                  (false,attacker_00,victim,attackerData,attackerWeapon,attackerWeaponIsAlternate,
+                   deathMod,hitLoc,timeOffset,attackerIndex,uVar3 - 1);
       }
       else {
         local_388.inUse = false;
         SV_ClientAntiCheatMP_GatherPlayerKillOrLastStandData
-                  (false,pgVar3,param_2,pSVar6,param_3,param_4,param_5,param_6,param_7,uVar1,
-                   uVar5 - 1,&local_388);
+                  (false,attacker_00,victim,attackerData,attackerWeapon,attackerWeaponIsAlternate,
+                   deathMod,hitLoc,timeOffset,attackerIndex,uVar3 - 1,&local_388);
         SV_ClientAntiCheatMP_LogPlayerKillData(&local_388);
       }
     }
@@ -1943,22 +1947,22 @@ SV_ClientAntiCheatMP_LogPlayerKill
 
 bool __cdecl
 DLog_Columns<int,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,uchar *param_5,int param_6,
-          char *param_7,uchar *param_8,int param_9,char *param_10,uchar *param_11,int param_12,
-          char *param_13,uchar *param_14,int param_15)
+          (DLogContext *context,char *name,int value,char *<args_0>,uchar *<args_1>,int <args_2>,
+          char *<args_3>,uchar *<args_4>,int <args_5>,char *<args_6>,uchar *<args_7>,int <args_8>,
+          char *<args_9>,uchar *<args_10>,int <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8Array(param_1,param_4,param_5,param_6);
+    bVar1 = DLog_UInt8Array(context,<args_0>,<args_1>,<args_2>);
     if (bVar1) {
-      bVar1 = DLog_UInt8Array(param_1,param_7,param_8,param_9);
+      bVar1 = DLog_UInt8Array(context,<args_3>,<args_4>,<args_5>);
       if (bVar1) {
-        bVar1 = DLog_UInt8Array(param_1,param_10,param_11,param_12);
+        bVar1 = DLog_UInt8Array(context,<args_6>,<args_7>,<args_8>);
         if (bVar1) {
-          bVar1 = DLog_UInt8Array(param_1,param_13,param_14,param_15);
+          bVar1 = DLog_UInt8Array(context,<args_9>,<args_10>,<args_11>);
           if (bVar1) {
             return true;
           }
@@ -1987,7 +1991,7 @@ DLog_Columns<int,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,i
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_ClientAntiCheatMP_LogPlayerAngles(gentity_s *param_1,int param_2)
+void __cdecl SV_ClientAntiCheatMP_LogPlayerAngles(gentity_s *player,int time)
 
 {
   byte bVar1;
@@ -2005,49 +2009,49 @@ void __cdecl SV_ClientAntiCheatMP_LogPlayerAngles(gentity_s *param_1,int param_2
   undefined1 auVar13 [16];
   float fVar14;
   float fVar15;
-  double dVar16;
+  double weight;
+  float fVar16;
   float fVar17;
-  float fVar18;
   
   bVar5 = SV_AntiCheatMP_CollectionEnabled();
   if (bVar5) {
-    if (param_1 == (gentity_s *)0x0) {
+    if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                          0x259,ASSERT_TYPE_ASSERT,"( player )","%s");
     }
-    if (param_1->client == (gclient_s *)0x0) {
+    if (player->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                          0x25a,ASSERT_TYPE_ASSERT,"( player->client )","%s");
     }
-    if ((param_1->s).clientNum != (int)(param_1->s).number) {
+    if ((player->s).clientNum != (int)(player->s).number) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                          0x25b,ASSERT_TYPE_ASSERT,"( player->s.clientNum ) == ( player->s.number )",
                          "player->s.clientNum == player->s.number\n\t%i, %i");
     }
-    if ((param_1->client->ps).clientNum != (param_1->s).clientNum) {
+    if ((player->client->ps).clientNum != (player->s).clientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                          0x25c,ASSERT_TYPE_ASSERT,
                          "( player->client->ps.clientNum ) == ( player->s.clientNum )",
                          "player->client->ps.clientNum == player->s.clientNum\n\t%i, %i");
     }
-    if (param_1->client == (gclient_s *)0x0) {
+    if (player->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                          0x23a,ASSERT_TYPE_ASSERT,"( player->client )","%s");
     }
     bVar5 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&(param_1->client->ps).eFlags,ACTIVE,0xb);
-    if ((((bVar5) && ((param_1->client->ps).vehicleState.entity != 0x7ff)) ||
-        ((iVar6 = EntHandle::isDefined(&(param_1->r).ownerNum), iVar6 != 0 &&
-         (pgVar7 = EntHandle::ent(&(param_1->r).ownerNum), pgVar7->vehicle != (Vehicle *)0x0)))) ||
+            ::TestFlagInternal(&(player->client->ps).eFlags,ACTIVE,0xb);
+    if ((((bVar5) && ((player->client->ps).vehicleState.entity != 0x7ff)) ||
+        ((iVar6 = EntHandle::isDefined(&(player->r).ownerNum), iVar6 != 0 &&
+         (pgVar7 = EntHandle::ent(&(player->r).ownerNum), pgVar7->vehicle != (Vehicle *)0x0)))) ||
        ((bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                 ::TestFlagInternal(&(param_1->client->ps).pm_flags,ACTIVE,0x1c), bVar5 &&
-        ((param_1->client->ps).remoteControlEnt != 0x7ff)))) {
-      iVar6 = (param_1->s).clientNum;
+                 ::TestFlagInternal(&(player->client->ps).pm_flags,ACTIVE,0x1c), bVar5 &&
+        ((player->client->ps).remoteControlEnt != 0x7ff)))) {
+      iVar6 = (player->s).clientNum;
       bVar5 = SV_AntiCheatMP_CollectionEnabled();
       if (bVar5) {
         pSVar8 = SV_ClientAntiCheatMP_GetDataForPlayer(iVar6);
@@ -2061,42 +2065,42 @@ void __cdecl SV_ClientAntiCheatMP_LogPlayerAngles(gentity_s *param_1,int param_2
       }
     }
     else {
-      pgVar2 = param_1->client;
-      pSVar8 = SV_ClientAntiCheatMP_GetDataForPlayer((param_1->s).clientNum);
+      pgVar2 = player->client;
+      pSVar8 = SV_ClientAntiCheatMP_GetDataForPlayer((player->s).clientNum);
       if (pSVar8 == (SvClientAntiCheatData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                            0x268,ASSERT_TYPE_ASSERT,"( anticheatData )","%s");
       }
-      uVar10 = param_2 - pSVar8->lastRecordedAnglesTime;
+      uVar10 = time - pSVar8->lastRecordedAnglesTime;
       if ((pSVar8->lastRecordedAnglesTime < 0) || (199 < uVar10 - 1)) {
         iVar6 = 0;
       }
       else {
-        fVar18 = ((pgVar2->ps).viewangles.v[1] - pSVar8->lastRecordedYaw) * 0.0027777778;
+        fVar17 = ((pgVar2->ps).viewangles.v[1] - pSVar8->lastRecordedYaw) * 0.0027777778;
         fVar14 = 0.5;
         auVar3 = vcvtdq2ps_avx(ZEXT416(uVar10));
         auVar13._0_12_ = ZEXT812(0);
         auVar13._12_4_ = 0;
-        auVar4 = vroundss_avx(auVar13,ZEXT416((uint)(fVar18 + 0.5)),1);
+        auVar4 = vroundss_avx(auVar13,ZEXT416((uint)(fVar17 + 0.5)),1);
         fVar15 = 1.0;
         fVar11 = 1.0 / auVar3._0_4_;
-        fVar17 = ((pgVar2->ps).viewangles.v[0] - pSVar8->lastRecordedPitch) * 0.0027777778;
-        fVar18 = (fVar18 - auVar4._0_4_) * 360000.0 * fVar11;
-        auVar3 = vroundss_avx(auVar13,ZEXT416((uint)(fVar17 + 0.5)),1);
-        fVar11 = (fVar17 - auVar3._0_4_) * 360000.0 * fVar11;
+        fVar16 = ((pgVar2->ps).viewangles.v[0] - pSVar8->lastRecordedPitch) * 0.0027777778;
+        fVar17 = (fVar17 - auVar4._0_4_) * 360000.0 * fVar11;
+        auVar3 = vroundss_avx(auVar13,ZEXT416((uint)(fVar16 + 0.5)),1);
+        fVar11 = (fVar16 - auVar3._0_4_) * 360000.0 * fVar11;
         auVar3 = vcvtdq2pd_avx(ZEXT416(uVar10));
         auVar12 = ZEXT1664(auVar3);
-        DLogTDigest<32,8>::Add(&pSVar8->yawVelocityDigest,(double)fVar18,auVar3._0_8_);
+        DLogTDigest<32,8>::Add(&pSVar8->yawVelocityDigest,(double)fVar17,auVar3._0_8_);
         DLogTDigest<32,8>::Add(&pSVar8->pitchVelocityDigest,(double)fVar11,auVar12._0_8_);
         bVar1 = (byte)pSVar8->speedIndex;
         pSVar8->angularVelocityHistory[bVar1].pitchVelocity = fVar11;
-        pSVar8->angularVelocityHistory[bVar1].yawVelocity = fVar18;
+        pSVar8->angularVelocityHistory[bVar1].yawVelocity = fVar17;
         pSVar8->angularVelocityHistory[bVar1].weight = uVar10;
         iVar6 = pSVar8->speedIndex;
         if (0 < iVar6) {
           uVar9 = iVar6 - 1U & 0xff;
-          fVar17 = pSVar8->angularVelocityHistory[uVar9].yawVelocity;
+          fVar16 = pSVar8->angularVelocityHistory[uVar9].yawVelocity;
           fVar14 = (float)(int)(pSVar8->angularVelocityHistory[uVar9].weight + uVar10) * fVar14;
           if (fVar14 <= 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -2106,16 +2110,16 @@ void __cdecl SV_ClientAntiCheatMP_LogPlayerAngles(gentity_s *param_1,int param_2
           }
           uVar10 = 0x7fffffff;
           fVar15 = fVar15 / fVar14;
-          dVar16 = (double)fVar14;
+          weight = (double)fVar14;
           DLogTDigest<32,8>::Add
                     (&pSVar8->pitchAccelDigest,
                      (double)((ABS(fVar11) -
                               ABS(pSVar8->angularVelocityHistory[uVar9].pitchVelocity)) * 1000.0 *
-                             fVar15),dVar16);
+                             fVar15),weight);
           DLogTDigest<32,8>::Add
                     (&pSVar8->yawAccelDigest,
-                     (double)(((float)((uint)fVar18 & uVar10) - (float)((uint)fVar17 & uVar10)) *
-                              1000.0 * fVar15),dVar16);
+                     (double)(((float)((uint)fVar17 & uVar10) - (float)((uint)fVar16 & uVar10)) *
+                              1000.0 * fVar15),weight);
           iVar6 = pSVar8->speedIndex;
         }
         iVar6 = iVar6 + 1;
@@ -2123,7 +2127,7 @@ void __cdecl SV_ClientAntiCheatMP_LogPlayerAngles(gentity_s *param_1,int param_2
       pSVar8->speedIndex = iVar6;
       pSVar8->lastRecordedYaw = (pgVar2->ps).viewangles.v[1];
       pSVar8->lastRecordedPitch = (pgVar2->ps).viewangles.v[0];
-      pSVar8->lastRecordedAnglesTime = param_2;
+      pSVar8->lastRecordedAnglesTime = time;
     }
   }
   return;
@@ -2132,7 +2136,7 @@ void __cdecl SV_ClientAntiCheatMP_LogPlayerAngles(gentity_s *param_1,int param_2
 
 // 141467A30  SV_ClientAntiCheatMP_ResetLastRecordedPlayerAngles  (server_mp/sv_anticheat_mp.cpp:662)
 
-void __cdecl SV_ClientAntiCheatMP_ResetLastRecordedPlayerAngles(int param_1)
+void __cdecl SV_ClientAntiCheatMP_ResetLastRecordedPlayerAngles(int clientNum)
 
 {
   bool bVar1;
@@ -2140,7 +2144,7 @@ void __cdecl SV_ClientAntiCheatMP_ResetLastRecordedPlayerAngles(int param_1)
   
   bVar1 = SV_AntiCheatMP_CollectionEnabled();
   if (bVar1) {
-    pSVar2 = SV_ClientAntiCheatMP_GetDataForPlayer(param_1);
+    pSVar2 = SV_ClientAntiCheatMP_GetDataForPlayer(clientNum);
     if (pSVar2 == (SvClientAntiCheatData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
@@ -2156,7 +2160,8 @@ void __cdecl SV_ClientAntiCheatMP_ResetLastRecordedPlayerAngles(int param_1)
 // 141464EE0  SV_ClientAntiCheatMP_LogClientSighted  (server_mp/sv_anticheat_mp.cpp:676)
 // global DVARINT_sv_anticheat_playerRecentlySighted_resetTime 14e93e380 HighGlobal dvar_t * (8)
 
-void __cdecl SV_ClientAntiCheatMP_LogClientSighted(int param_1,ClientBits *param_2,int param_3)
+void __cdecl
+SV_ClientAntiCheatMP_LogClientSighted(int clientNum,ClientBits *sightedPlayers,int time)
 
 {
   int iVar1;
@@ -2179,13 +2184,13 @@ void __cdecl SV_ClientAntiCheatMP_LogClientSighted(int param_1,ClientBits *param
     }
     Dvar_CheckFrontendServerThread(DVARINT_sv_anticheat_playerRecentlySighted_resetTime);
     iVar1 = (pdVar3->current).integer;
-    pSVar5 = SV_ClientAntiCheatMP_GetDataForPlayer(param_1);
+    pSVar5 = SV_ClientAntiCheatMP_GetDataForPlayer(clientNum);
     if (pSVar5 == (SvClientAntiCheatData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",
                          0x2ad,ASSERT_TYPE_ASSERT,"( anticheatData )","%s");
     }
-    uVar6 = *(uint *)param_2;
+    uVar6 = *(uint *)sightedPlayers;
     uVar7 = 0;
     while( true ) {
       while (uVar6 != 0) {
@@ -2214,15 +2219,15 @@ void __cdecl SV_ClientAntiCheatMP_LogClientSighted(int param_1,ClientBits *param
                             );
         }
         iVar2 = pSVar5->recentlySightedClients[uVar8].lastTime;
-        if ((iVar2 < 0) || (iVar1 < param_3 - iVar2)) {
-          pSVar5->recentlySightedClients[uVar8].firstTime = param_3;
+        if ((iVar2 < 0) || (iVar1 < time - iVar2)) {
+          pSVar5->recentlySightedClients[uVar8].firstTime = time;
         }
-        pSVar5->recentlySightedClients[uVar8].lastTime = param_3;
+        pSVar5->recentlySightedClients[uVar8].lastTime = time;
       }
       uVar6 = (int)uVar7 + 1;
       uVar7 = (ulonglong)uVar6;
       if (6 < uVar6) break;
-      uVar6 = *(uint *)(&param_2->field_0x0 + uVar7 * 4);
+      uVar6 = *(uint *)(&sightedPlayers->field_0x0 + uVar7 * 4);
     }
   }
   return;
@@ -2252,20 +2257,20 @@ void __cdecl SV_ClientAntiCheatMP_LogClientSighted(int param_1,ClientBits *param
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_ClientAntiCheatMP_SendCollectedAntiCheatData(int param_1)
+void __cdecl SV_ClientAntiCheatMP_SendCollectedAntiCheatData(int clientNum)
 
 {
   bool bVar1;
   bool bVar2;
-  int iVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
-  SvClientAntiCheatData *pSVar7;
-  ulong64 uVar8;
-  byte bVar9;
-  gentity_s *pgVar10;
-  byte bVar11;
+  int valueCount;
+  int valueCount_00;
+  int valueCount_01;
+  int valueCount_02;
+  SvClientAntiCheatData *pSVar3;
+  ulong64 userId;
+  byte bVar4;
+  gentity_s *entity;
+  byte bVar5;
   undefined1 auStackY_1308 [32];
   ClientPlatform local_12c8 [4];
   DLogFirstPartyAccountType local_12c4;
@@ -2286,43 +2291,45 @@ void __cdecl SV_ClientAntiCheatMP_SendCollectedAntiCheatData(int param_1)
   if (!bVar1) {
     return;
   }
-  pSVar7 = SV_ClientAntiCheatMP_GetDataForPlayer(param_1);
-  if (pSVar7 == (SvClientAntiCheatData *)0x0) {
+  pSVar3 = SV_ClientAntiCheatMP_GetDataForPlayer(clientNum);
+  if (pSVar3 == (SvClientAntiCheatData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x2c8,
                        ASSERT_TYPE_ASSERT,"( anticheatData )","%s");
   }
-  if (pSVar7->hasSentPerMatchStats != false) {
+  if (pSVar3->hasSentPerMatchStats != false) {
     Com_Printf(0xf,
                "Trying to send Player AntiCheat Data Payload thats already been sent for clientNum %i\n"
               );
     return;
   }
   Com_Printf(0xf,"Sending Player Player AntiCheat Data Payload for clientNum %i\n");
-  DLogTDigest<32,8>::ProcessBufferedCentroids(&pSVar7->pitchVelocityDigest);
-  iVar3 = DLogTDigest<32,8>::SerializeToProtobuf(&pSVar7->pitchVelocityDigest,local_1138,0x11e);
-  DLogTDigest<32,8>::ProcessBufferedCentroids(&pSVar7->yawVelocityDigest);
-  iVar4 = DLogTDigest<32,8>::SerializeToProtobuf(&pSVar7->yawVelocityDigest,local_1018,0x11e);
-  DLogTDigest<32,8>::ProcessBufferedCentroids(&pSVar7->pitchAccelDigest);
-  iVar5 = DLogTDigest<32,8>::SerializeToProtobuf(&pSVar7->pitchAccelDigest,local_ef8,0x11e);
-  DLogTDigest<32,8>::ProcessBufferedCentroids(&pSVar7->yawAccelDigest);
-  iVar6 = DLogTDigest<32,8>::SerializeToProtobuf(&pSVar7->yawAccelDigest,local_dd8,0x11e);
-  if ((uint)param_1 < 0x800) {
+  DLogTDigest<32,8>::ProcessBufferedCentroids(&pSVar3->pitchVelocityDigest);
+  valueCount = DLogTDigest<32,8>::SerializeToProtobuf(&pSVar3->pitchVelocityDigest,local_1138,0x11e)
+  ;
+  DLogTDigest<32,8>::ProcessBufferedCentroids(&pSVar3->yawVelocityDigest);
+  valueCount_00 =
+       DLogTDigest<32,8>::SerializeToProtobuf(&pSVar3->yawVelocityDigest,local_1018,0x11e);
+  DLogTDigest<32,8>::ProcessBufferedCentroids(&pSVar3->pitchAccelDigest);
+  valueCount_01 = DLogTDigest<32,8>::SerializeToProtobuf(&pSVar3->pitchAccelDigest,local_ef8,0x11e);
+  DLogTDigest<32,8>::ProcessBufferedCentroids(&pSVar3->yawAccelDigest);
+  valueCount_02 = DLogTDigest<32,8>::SerializeToProtobuf(&pSVar3->yawAccelDigest,local_dd8,0x11e);
+  if ((uint)clientNum < 0x800) {
     if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbd,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    pgVar10 = g_entities + param_1;
-    if (pgVar10 != (gentity_s *)0x0) {
+    entity = g_entities + clientNum;
+    if (entity != (gentity_s *)0x0) {
       Sys_ProfBeginNamedEvent(0xff008080,"SV_ClientAntiCheatMP_SetupDLogContextForPlayerEvent");
       DLog_Util_GetPlayerHeaderFieldsFromEntity
-                (pgVar10,&local_12b8,&local_12c0,&local_12c4,local_12b0,local_12c8);
-      uVar8 = local_12b8;
+                (entity,&local_12b8,&local_12c0,&local_12c4,local_12b0,local_12c8);
+      userId = local_12b8;
       if (local_12b8 == 0) {
-        uVar8 = local_12c0;
+        userId = local_12c0;
       }
-      bVar1 = DLog_CreateContext(&local_1298,uVar8,local_cb8,0xc78);
+      bVar1 = DLog_CreateContext(&local_1298,userId,local_cb8,0xc78);
       if (bVar1) {
         bVar1 = DLog_BeginEvent(&local_1298,"dlog_event_sv_anticheat_player_match_stats");
         if (bVar1) {
@@ -2330,34 +2337,37 @@ void __cdecl SV_ClientAntiCheatMP_SendCollectedAntiCheatData(int param_1)
                     (&local_1298,"player",local_12b8,local_12c0,local_12c4,local_12b0[0],
                      local_12c8[0]);
           Sys_ProfEndNamedEvent();
-          bVar9 = 1;
+          bVar4 = 1;
         }
         else {
           Sys_ProfEndNamedEvent();
-          bVar9 = 0;
+          bVar4 = 0;
         }
       }
       else {
         Sys_ProfEndNamedEvent();
-        bVar9 = 0;
+        bVar4 = 0;
       }
-      bVar1 = DLog_Int32(&local_1298,"clientnum",param_1);
+      bVar1 = DLog_Int32(&local_1298,"clientnum",clientNum);
       if ((((bVar1) &&
-           (bVar1 = DLog_UInt8Array(&local_1298,"pitch_velocity_tdigest",local_1138,iVar3), bVar1))
-          && (bVar1 = DLog_UInt8Array(&local_1298,"yaw_velocity_tdigest",local_1018,iVar4), bVar1))
-         && ((bVar1 = DLog_UInt8Array(&local_1298,"pitch_accel_tdigest",local_ef8,iVar5), bVar1 &&
-             (bVar1 = DLog_UInt8Array(&local_1298,"yaw_accel_tdigest",local_dd8,iVar6), bVar1)))) {
-        bVar11 = 1;
+           (bVar1 = DLog_UInt8Array(&local_1298,"pitch_velocity_tdigest",local_1138,valueCount),
+           bVar1)) &&
+          (bVar1 = DLog_UInt8Array(&local_1298,"yaw_velocity_tdigest",local_1018,valueCount_00),
+          bVar1)) &&
+         ((bVar1 = DLog_UInt8Array(&local_1298,"pitch_accel_tdigest",local_ef8,valueCount_01), bVar1
+          && (bVar1 = DLog_UInt8Array(&local_1298,"yaw_accel_tdigest",local_dd8,valueCount_02),
+             bVar1)))) {
+        bVar5 = 1;
       }
       else {
-        bVar11 = 0;
+        bVar5 = 0;
       }
       bVar1 = DLog_EndEvent(&local_1298);
       bVar2 = DLog_RecordContext(&local_1298);
-      if ((bVar9 & bVar1 & bVar11 & bVar2) == 0) {
+      if ((bVar4 & bVar1 & bVar5 & bVar2) == 0) {
         Com_Printf(0x2000f,"Failed to send dlog event %s for client %i\n");
       }
-      pSVar7->hasSentPerMatchStats = true;
+      pSVar3->hasSentPerMatchStats = true;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2376,10 +2386,10 @@ void __cdecl SV_ClientAntiCheatMP_SendCollectedAntiCheatData(int param_1)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_ClientAntiCheatMP_AllocateMemory(HunkUser *param_1)
+void __cdecl SV_ClientAntiCheatMP_AllocateMemory(HunkUser *hunkUser)
 
 {
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_anticheat_mp.cpp",0x2f8,
                        ASSERT_TYPE_ASSERT,"( hunkUser )","%s");
@@ -2390,7 +2400,7 @@ void __cdecl SV_ClientAntiCheatMP_AllocateMemory(HunkUser *param_1)
                        ASSERT_TYPE_ASSERT,"( s_killLogQueue == nullptr )","%s");
   }
   s_killLogQueue =
-       Mem_HunkUser_AllocInternal(param_1,0x6818,8,"SV_ClientAntiCheatMP_AllocateMemory");
+       Mem_HunkUser_AllocInternal(hunkUser,0x6818,8,"SV_ClientAntiCheatMP_AllocateMemory");
   return;
 }
 

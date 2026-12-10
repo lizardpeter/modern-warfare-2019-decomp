@@ -71,7 +71,7 @@ void __cdecl LiveParty_Update(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveParty_Frame(int param_1)
+void __cdecl LiveParty_Frame(int controllerIndex)
 
 {
   int iVar1;
@@ -84,10 +84,10 @@ void __cdecl LiveParty_Frame(int param_1)
   int iVar8;
   taskCompleteResults *ptVar9;
   XUID *this;
-  char *pcVar10;
-  longlong lVar11;
-  LiveParty_PendingInvites *pLVar12;
-  bool bVar13;
+  char *fmt;
+  longlong lVar10;
+  LiveParty_PendingInvites *pLVar11;
+  bool bVar12;
   undefined1 auStackY_178 [32];
   XUID aXStack_128 [32];
   ulonglong uStack_28;
@@ -98,10 +98,10 @@ void __cdecl LiveParty_Frame(int param_1)
     if ((char)ptVar9[3] != '\0') {
       iVar4 = ptVar9[2];
       if (iVar4 == 0) {
-        pcVar10 = "Error getting chat party info.\n";
+        fmt = "Error getting chat party info.\n";
       }
       else if (iVar4 == 1) {
-        pcVar10 = "Error getting chat party profiles.\n";
+        fmt = "Error getting chat party profiles.\n";
       }
       else {
         if (iVar4 != 2) {
@@ -110,22 +110,22 @@ void __cdecl LiveParty_Frame(int param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_liveparty.cpp",0x157,
                              ASSERT_TYPE_ASSERT,"","Unknown session task type %i\n");
         }
-        pcVar10 = "Error getting presence for chat party member.\n";
+        fmt = "Error getting presence for chat party member.\n";
       }
       if (*ptVar9 != TASK_NOTCOMPLETE) {
         if (*ptVar9 != TASK_COMPLETE) {
-          Com_PrintError(0x10,pcVar10);
+          Com_PrintError(0x10,fmt);
         }
         TaskManager_ClearTask((overlappedTask *)(ptVar9 + -4));
       }
     }
     ptVar9 = ptVar9 + 10;
   } while ((longlong)ptVar9 < 0x1564426b8);
-  bVar3 = Live_IsUserSignedInToLive(param_1);
+  bVar3 = Live_IsUserSignedInToLive(controllerIndex);
   if (bVar3) {
     iVar4 = Sys_Milliseconds();
-    CheckForPendingPartyUpdate(param_1);
-    CheckForPendingProfileUpdate(param_1);
+    CheckForPendingPartyUpdate(controllerIndex);
+    CheckForPendingProfileUpdate(controllerIndex);
     if (s_pendingInvites.count != 0) {
       pPVar5 = Live_GetCurrentParty();
       if (pPVar5 == (PartyData *)0x0) {
@@ -137,13 +137,13 @@ void __cdecl LiveParty_Frame(int param_1)
       }
       else {
         this = aXStack_128;
-        lVar11 = 0x20;
+        lVar10 = 0x20;
         do {
           XUID::XUID(this);
           this = this + 1;
-          lVar11 = lVar11 + -1;
-        } while (lVar11 != 0);
-        pUVar6 = GetUserFromControllerIndex(param_1);
+          lVar10 = lVar10 + -1;
+        } while (lVar10 != 0);
+        pUVar6 = GetUserFromControllerIndex(controllerIndex);
         pUVar2 = (User *)0x0;
         if (pUVar6 != (User *)0x0) {
           (**(code **)(*(longlong *)pUVar6 + 8))(pUVar6);
@@ -161,15 +161,15 @@ void __cdecl LiveParty_Frame(int param_1)
           }
           iVar8 = 0;
           if (0 < s_pendingInvites.count) {
-            pLVar12 = &s_pendingInvites;
+            pLVar11 = &s_pendingInvites;
             do {
               XUID::operator=(aXStack_128 + iVar8,
-                              s_partyChatUserList.xuids + pLVar12->memberIndexes[0]);
+                              s_partyChatUserList.xuids + pLVar11->memberIndexes[0]);
               iVar8 = iVar8 + 1;
-              pLVar12 = (LiveParty_PendingInvites *)(pLVar12->memberIndexes + 1);
+              pLVar11 = (LiveParty_PendingInvites *)(pLVar11->memberIndexes + 1);
             } while (iVar8 < s_pendingInvites.count);
           }
-          LiveParty_InviteToSession(param_1,false,aXStack_128,iVar8);
+          LiveParty_InviteToSession(controllerIndex,false,aXStack_128,iVar8);
           s_pendingInvites.count = 0;
           s_pendingInvites.memberIndexes[0] = -1;
           if (pUVar2 != (User *)0x0) {
@@ -183,20 +183,20 @@ void __cdecl LiveParty_Frame(int param_1)
       if (bVar3) {
         iVar7 = iVar4 - s_platformPartyLastRefreshTimer;
         iVar8 = (xb3_liveparty_minimum_platform_party_refresh_delay->current).integer;
-        bVar13 = SBORROW4(iVar7,iVar8);
+        bVar12 = SBORROW4(iVar7,iVar8);
         iVar1 = iVar7 - iVar8;
         bVar3 = iVar7 == iVar8;
       }
       else {
         iVar7 = iVar4 - s_platformPartyLastRefreshTimer;
         iVar8 = (xb3_liveparty_minimum_platform_party_refresh_in_game_delay->current).integer;
-        bVar13 = SBORROW4(iVar7,iVar8);
+        bVar12 = SBORROW4(iVar7,iVar8);
         iVar1 = iVar7 - iVar8;
         bVar3 = iVar7 == iVar8;
       }
-      if (!bVar3 && bVar13 == iVar1 < 0) {
-        CheckForPresenceUpdate(param_1);
-        GetPartyChatInfo(param_1);
+      if (!bVar3 && bVar12 == iVar1 < 0) {
+        CheckForPresenceUpdate(controllerIndex);
+        GetPartyChatInfo(controllerIndex);
         s_refreshPlatformParty = false;
         s_platformPartyLastRefreshTimer = iVar4;
       }
@@ -209,22 +209,22 @@ void __cdecl LiveParty_Frame(int param_1)
 // 14138BA80  LiveParty_FeederSelection  (online/liveparty_common.cpp:55)
 // global s_partyGlobals unique:1000004a HighGlobal int (4)
 
-void __cdecl LiveParty_FeederSelection(int param_1)
+void __cdecl LiveParty_FeederSelection(int row)
 
 {
-  XUID XVar1;
+  XUID xuid;
   undefined1 local_res10 [24];
   
-  s_partyGlobals.currentIndex = param_1;
-  XVar1 = LiveParty_GetXUID((int)local_res10);
-  XUID::operator=(&s_partyGlobals.currentMemberId,(XUID *)XVar1.m_id);
+  s_partyGlobals.currentIndex = row;
+  xuid = LiveParty_GetXUID((int)local_res10);
+  XUID::operator=(&s_partyGlobals.currentMemberId,(XUID *)xuid.m_id);
   return;
 }
 
 
 // 14138C260  LiveParty_StoreXUID  (online/liveparty_common.cpp:62)
 
-void __cdecl LiveParty_StoreXUID(int param_1)
+void __cdecl LiveParty_StoreXUID(int controllerIndex)
 
 {
   XUID::operator=(&s_partyGlobals.storedMemberId,&s_partyGlobals.currentMemberId);
@@ -234,41 +234,41 @@ void __cdecl LiveParty_StoreXUID(int param_1)
 
 // 14138B2C0  LiveParty_ClearXUID  (online/liveparty_common.cpp:68)
 
-void __cdecl LiveParty_ClearXUID(int param_1)
+void __cdecl LiveParty_ClearXUID(int controllerIndex)
 
 {
-  XUID XVar1;
+  XUID xuid;
   
-  XVar1 = XUID::NullXUID();
-  XUID::operator=(&s_partyGlobals.storedMemberId,(XUID *)XVar1.m_id);
+  xuid = XUID::NullXUID();
+  XUID::operator=(&s_partyGlobals.storedMemberId,(XUID *)xuid.m_id);
   return;
 }
 
 
 // 14138BED0  LiveParty_IsMe  (online/liveparty_common.cpp:73)
 
-bool __cdecl LiveParty_IsMe(int param_1)
+bool __cdecl LiveParty_IsMe(int controllerIndex)
 
 {
   bool bVar1;
   int iVar2;
   XUID this;
-  int iVar3;
+  int memberIndex;
   undefined1 local_res10 [8];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   iVar2 = LiveParty_GetCount();
-  iVar3 = 0;
+  memberIndex = 0;
   if (0 < iVar2) {
     do {
-      bVar1 = LiveParty_IsLocalPlayer(iVar3);
+      bVar1 = LiveParty_IsLocalPlayer(memberIndex);
       if (bVar1) {
-        bVar1 = LiveParty_IsLocalControllerIndex(iVar3,param_1);
+        bVar1 = LiveParty_IsLocalControllerIndex(memberIndex,controllerIndex);
         if (bVar1) {
           this = LiveParty_GetXUID((int)local_res10);
           bVar1 = XUID::operator==((XUID *)this.m_id,&s_partyGlobals.storedMemberId);
@@ -277,8 +277,8 @@ bool __cdecl LiveParty_IsMe(int param_1)
           }
         }
       }
-      iVar3 = iVar3 + 1;
-    } while (iVar3 < iVar2);
+      memberIndex = memberIndex + 1;
+    } while (memberIndex < iVar2);
   }
   return false;
 }
@@ -286,37 +286,37 @@ bool __cdecl LiveParty_IsMe(int param_1)
 
 // 14138BE50  LiveParty_IsLocal  (online/liveparty_common.cpp:94)
 
-bool __cdecl LiveParty_IsLocal(int param_1,XUID param_2)
+bool __cdecl LiveParty_IsLocal(int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
-  int iVar2;
+  int memberIndex;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  iVar2 = LiveParty_GetPositionByXuid(param_2);
-  if (iVar2 < 0) {
+  memberIndex = LiveParty_GetPositionByXuid(xuid);
+  if (memberIndex < 0) {
     return false;
   }
-  bVar1 = LiveParty_IsLocalPlayer(iVar2);
+  bVar1 = LiveParty_IsLocalPlayer(memberIndex);
   return bVar1;
 }
 
 
 // 14138B750  LiveParty_FeederOnShowCard  (online/liveparty_common.cpp:108)
 
-void __cdecl LiveParty_FeederOnShowCard(int param_1,XUID param_2)
+void __cdecl LiveParty_FeederOnShowCard(int localControllerIndex,XUID xuid)
 
 {
   bool bVar1;
   
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(localControllerIndex);
   if (bVar1) {
-    LiveParty_FeederOnShowCard_Platform(param_1,param_2);
+    LiveParty_FeederOnShowCard_Platform(localControllerIndex,xuid);
   }
   return;
 }
@@ -327,29 +327,29 @@ void __cdecl LiveParty_FeederOnShowCard(int param_1,XUID param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveParty_FeederOnReportRequest(int param_1,ReportOffense param_2)
+void __cdecl LiveParty_FeederOnReportRequest(int localControllerIndex,ReportOffense offense)
 
 {
   bool bVar1;
   int iVar2;
-  ulong64 uVar3;
+  ulong64 player;
   LocalClientNum_t local_res8 [2];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x79,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localControllerIndex ) < (unsigned)( 8 )",
                        "localControllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(localControllerIndex);
   if (bVar1) {
     iVar2 = LiveParty_GetCount();
     if (iVar2 != 0) {
       iVar2 = LiveParty_GetPositionByXuid(s_partyGlobals.storedMemberId);
       if (-1 < iVar2) {
-        uVar3 = XUID::GetUniversalId(&s_partyGlobals.storedMemberId);
-        LiveAntiCheat_ReportPlayer(param_1,param_2,uVar3);
-        CL_Mgr_IsControllerMappedToClient(param_1,local_res8);
+        player = XUID::GetUniversalId(&s_partyGlobals.storedMemberId);
+        LiveAntiCheat_ReportPlayer(localControllerIndex,offense,player);
+        CL_Mgr_IsControllerMappedToClient(localControllerIndex,local_res8);
       }
     }
   }
@@ -360,14 +360,16 @@ void __cdecl LiveParty_FeederOnReportRequest(int param_1,ReportOffense param_2)
 // 14138BFC0  LiveParty_IsPartyMemberInvitable  (online/liveparty_common.cpp:145)
 
 bool __cdecl
-LiveParty_IsPartyMemberInvitable(int param_1,XUID param_2,char **param_3,char **param_4)
+LiveParty_IsPartyMemberInvitable
+          (int controllerIndex,XUID playerId,char **errorString,char **devErrorString)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite(param_1,param_3,param_4,true);
+  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite
+                    (controllerIndex,errorString,devErrorString,true);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x94,
@@ -375,18 +377,18 @@ LiveParty_IsPartyMemberInvitable(int param_1,XUID param_2,char **param_3,char **
                        "(Live_HasOnlineServicesAndRequirementsToInvite( controllerIndex, errorString, devErrorString, true ))"
                        ,"%s");
   }
-  bVar1 = Live_IsInGamemodeToInvite(param_3,param_4);
+  bVar1 = Live_IsInGamemodeToInvite(errorString,devErrorString);
   if (bVar1) {
     iVar2 = LiveParty_GetCount();
     if (iVar2 == 0) {
-      iVar2 = LiveParty_GetPositionByXuid(param_2);
+      iVar2 = LiveParty_GetPositionByXuid(playerId);
       if ((iVar2 < 0) || (iVar3 = LiveParty_GetCount(), iVar3 <= iVar2)) {
-        *param_3 = "ONLINE/NOT_IN_LIVE_PARTY";
+        *errorString = "ONLINE/NOT_IN_LIVE_PARTY";
         return false;
       }
       bVar1 = LiveParty_IsLocalPlayer(iVar2);
       if (bVar1) {
-        *param_3 = "ONLINE/LOCAL_LIVE_PARTY_MEMBER";
+        *errorString = "ONLINE/LOCAL_LIVE_PARTY_MEMBER";
         return false;
       }
     }
@@ -401,24 +403,24 @@ LiveParty_IsPartyMemberInvitable(int param_1,XUID param_2,char **param_3,char **
 
 // 14138BDE0  LiveParty_InvitePartyMember  (online/liveparty_common.cpp:181)
 
-void __cdecl LiveParty_InvitePartyMember(int param_1,XUID param_2)
+void __cdecl LiveParty_InvitePartyMember(int controllerIndex,XUID playerId)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   if (bVar1) {
     iVar2 = LiveParty_GetCount();
     if (iVar2 != 0) {
-      iVar2 = LiveParty_GetPositionByXuid(param_2);
+      iVar2 = LiveParty_GetPositionByXuid(playerId);
       if (-1 < iVar2) {
         iVar3 = LiveParty_GetCount();
         if (iVar2 < iVar3) {
           bVar1 = LiveParty_IsLocalPlayer(iVar2);
           if (!bVar1) {
-            LiveParty_InvitePartyMember_Platform(param_1,iVar2);
+            LiveParty_InvitePartyMember_Platform(controllerIndex,iVar2);
           }
         }
       }
@@ -430,7 +432,7 @@ void __cdecl LiveParty_InvitePartyMember(int param_1,XUID param_2)
 
 // 14138B2F0  LiveParty_FeederOnInviteRequest  (online/liveparty_common.cpp:207)
 
-void __cdecl LiveParty_FeederOnInviteRequest(int param_1,XUID param_2)
+void __cdecl LiveParty_FeederOnInviteRequest(int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
@@ -443,7 +445,8 @@ void __cdecl LiveParty_FeederOnInviteRequest(int param_1,XUID param_2)
   XUID local_30;
   undefined1 local_28 [16];
   
-  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite(param_1,&local_res20,&local_38,true);
+  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite(controllerIndex,&local_res20,&local_38,true)
+  ;
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0xd5,
@@ -451,7 +454,8 @@ void __cdecl LiveParty_FeederOnInviteRequest(int param_1,XUID param_2)
                        "(Live_HasOnlineServicesAndRequirementsToInvite( controllerIndex, &errorString, &devErrorString, true ))"
                        ,"%s");
   }
-  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite(param_1,&local_res20,&local_38,true);
+  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite(controllerIndex,&local_res20,&local_38,true)
+  ;
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x94,
@@ -469,14 +473,14 @@ void __cdecl LiveParty_FeederOnInviteRequest(int param_1,XUID param_2)
   iVar2 = LiveParty_GetCount();
   if (iVar2 != 0) {
 LAB_14138b48d:
-    bVar1 = Party_IsPlayerInAnyParty(param_2,local_res18);
+    bVar1 = Party_IsPlayerInAnyParty(xuid,local_res18);
     if (!bVar1) {
-      bVar1 = Live_IsUserSignedInToLive(param_1);
+      bVar1 = Live_IsUserSignedInToLive(controllerIndex);
       if ((((bVar1) && (iVar2 = LiveParty_GetCount(), iVar2 != 0)) &&
-          (iVar2 = LiveParty_GetPositionByXuid(param_2), -1 < iVar2)) &&
+          (iVar2 = LiveParty_GetPositionByXuid(xuid), -1 < iVar2)) &&
          ((iVar3 = LiveParty_GetCount(), iVar2 < iVar3 &&
           (bVar1 = LiveParty_IsLocalPlayer(iVar2), !bVar1)))) {
-        LiveParty_InvitePartyMember_Platform(param_1,iVar2);
+        LiveParty_InvitePartyMember_Platform(controllerIndex,iVar2);
       }
       return;
     }
@@ -485,7 +489,7 @@ LAB_14138b48d:
                        ASSERT_TYPE_ASSERT,"(!Party_IsPlayerInAnyParty( xuid, typeOfPartyUserIsIn ))"
                        ,"%s");
   }
-  local_30.m_id = param_2.m_id;
+  local_30.m_id = xuid.m_id;
   bVar1 = XUID::IsNull(&local_30);
   if (!bVar1) {
     iVar2 = LiveParty_GetCount();
@@ -519,39 +523,41 @@ LAB_14138b44a:
 
 // 14138C110  LiveParty_IsPartyMemberJoinable  (online/liveparty_common.cpp:223)
 
-bool __cdecl LiveParty_IsPartyMemberJoinable(int param_1,XUID param_2,char **param_3,char **param_4)
+bool __cdecl
+LiveParty_IsPartyMemberJoinable
+          (int controllerIndex,XUID playerId,char **errorString,char **devErrorString)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   Online_Friends *this;
-  ulong64 uVar4;
+  ulong64 platformId;
   
   iVar2 = LiveParty_GetCount();
   if (iVar2 == 0) {
-    *param_3 = "ONLINE/NOT_IN_LIVE_PARTY";
-    *param_4 = "The party is empty";
+    *errorString = "ONLINE/NOT_IN_LIVE_PARTY";
+    *devErrorString = "The party is empty";
   }
   else {
-    iVar2 = LiveParty_GetPositionByXuid(param_2);
+    iVar2 = LiveParty_GetPositionByXuid(playerId);
     if ((iVar2 < 0) || (iVar3 = LiveParty_GetCount(), iVar3 <= iVar2)) {
-      *param_3 = "ONLINE/NOT_IN_LIVE_PARTY";
-      *param_4 = "The member does not exist in party";
+      *errorString = "ONLINE/NOT_IN_LIVE_PARTY";
+      *devErrorString = "The member does not exist in party";
     }
     else {
       bVar1 = LiveParty_IsLocalPlayer(iVar2);
       if (bVar1) {
-        *param_3 = "ONLINE/LOCAL_LIVE_PARTY_MEMBER";
+        *errorString = "ONLINE/LOCAL_LIVE_PARTY_MEMBER";
       }
       else {
         this = Online_Friends::GetInstance();
-        uVar4 = XUID::GetPlatformIdFromXuid(param_2);
-        bVar1 = Online_Friends::DoesUserHaveValidLobbySession(this,param_1,uVar4);
+        platformId = XUID::GetPlatformIdFromXuid(playerId);
+        bVar1 = Online_Friends::DoesUserHaveValidLobbySession(this,controllerIndex,platformId);
         if (bVar1) {
           return true;
         }
-        *param_3 = "MENU/JOIN_SESSION_INVALID";
+        *errorString = "MENU/JOIN_SESSION_INVALID";
       }
     }
   }
@@ -561,20 +567,20 @@ bool __cdecl LiveParty_IsPartyMemberJoinable(int param_1,XUID param_2,char **par
 
 // 14138B5F0  LiveParty_FeederOnJoinRequest  (online/liveparty_common.cpp:277)
 
-void __cdecl LiveParty_FeederOnJoinRequest(int param_1,XUID param_2)
+void __cdecl LiveParty_FeederOnJoinRequest(int localControllerIndex,XUID xuid)
 
 {
-  int iVar1;
+  int memberIndex;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x116,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localControllerIndex ) < (unsigned)( 8 )",
                        "localControllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  iVar1 = LiveParty_GetPositionByXuid(param_2);
-  if (-1 < iVar1) {
-    LiveParty_JoinOnPartyMember_XB3(param_1,iVar1);
+  memberIndex = LiveParty_GetPositionByXuid(xuid);
+  if (-1 < memberIndex) {
+    LiveParty_JoinOnPartyMember_XB3(localControllerIndex,memberIndex);
   }
   return;
 }
@@ -582,7 +588,7 @@ void __cdecl LiveParty_FeederOnJoinRequest(int param_1,XUID param_2)
 
 // 14138BB10  LiveParty_GetPlayer  (online/liveparty_common.cpp:291)
 
-XUID __cdecl LiveParty_GetPlayer(int param_1)
+XUID __cdecl LiveParty_GetPlayer(int playerIndex)
 
 {
   uint uVar1;
@@ -598,14 +604,14 @@ XUID __cdecl LiveParty_GetPlayer(int param_1)
                        "(unsigned)( playerIndex ) < (unsigned)( LiveParty_GetCount() )",
                        "playerIndex doesn\'t index LiveParty_GetCount()\n\t%i not in [0, %i)");
   }
-  LiveParty_GetXUID(param_1);
-  return (XUID)CONCAT44(in_register_0000000c,param_1);
+  LiveParty_GetXUID(playerIndex);
+  return (XUID)CONCAT44(in_register_0000000c,playerIndex);
 }
 
 
 // 14138BBA0  LiveParty_GetPositionByXuid  (online/liveparty_common.cpp:298)
 
-int __cdecl LiveParty_GetPositionByXuid(XUID param_1)
+int __cdecl LiveParty_GetPositionByXuid(XUID currentPlayerXuid)
 
 {
   bool bVar1;
@@ -615,7 +621,7 @@ int __cdecl LiveParty_GetPositionByXuid(XUID param_1)
   XUID local_res8;
   undefined1 local_res10 [8];
   
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = currentPlayerXuid.m_id;
   bVar1 = XUID::IsNull(&local_res8);
   if (!bVar1) {
     iVar2 = LiveParty_GetCount();
@@ -639,7 +645,7 @@ int __cdecl LiveParty_GetPositionByXuid(XUID param_1)
 // global s_partyGlobals 14c9b7d30 HighGlobal XUID (8)
 // global s_partyGlobals 14c9b7d24 HighGlobal int (4)
 
-void __cdecl LiveParty_FeederOverrideCursorPos(int param_1,int *param_2,int *param_3)
+void __cdecl LiveParty_FeederOverrideCursorPos(int viewmax,int *cursorPos,int *startPos)
 
 {
   int iVar1;
@@ -647,22 +653,22 @@ void __cdecl LiveParty_FeederOverrideCursorPos(int param_1,int *param_2,int *par
   XUID XVar3;
   undefined1 local_res10 [8];
   
-  if (param_2 == (int *)0x0) {
+  if (cursorPos == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x141,
                        ASSERT_TYPE_ASSERT,"(cursorPos)","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (startPos == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x142,
                        ASSERT_TYPE_ASSERT,"(startPos)","%s");
   }
-  if (*param_2 < 0) {
+  if (*cursorPos < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x143,
                        ASSERT_TYPE_ASSERT,"(*cursorPos >= 0)","%s");
   }
-  if (*param_3 < 0) {
+  if (*startPos < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x144,
                        ASSERT_TYPE_ASSERT,"(*startPos >= 0)","%s");
@@ -677,39 +683,39 @@ void __cdecl LiveParty_FeederOverrideCursorPos(int param_1,int *param_2,int *par
   }
   else if (iVar1 < 0) {
     iVar1 = LiveParty_GetCount();
-    s_partyGlobals.currentIndex = I_clamp(*param_2,0,iVar1 + -1);
-    *param_2 = s_partyGlobals.currentIndex;
+    s_partyGlobals.currentIndex = I_clamp(*cursorPos,0,iVar1 + -1);
+    *cursorPos = s_partyGlobals.currentIndex;
     XVar3 = LiveParty_GetXUID((int)local_res10);
     XUID::operator=(&s_partyGlobals.currentMemberId,(XUID *)XVar3.m_id);
   }
   else {
-    *param_2 = iVar1;
+    *cursorPos = iVar1;
   }
-  iVar1 = *param_2;
-  if (*param_3 <= iVar1) {
-    if (iVar1 - param_1 < *param_3) goto LAB_14138b91c;
-    iVar1 = (iVar1 - param_1) + 1;
+  iVar1 = *cursorPos;
+  if (*startPos <= iVar1) {
+    if (iVar1 - viewmax < *startPos) goto LAB_14138b91c;
+    iVar1 = (iVar1 - viewmax) + 1;
   }
-  *param_3 = iVar1;
+  *startPos = iVar1;
 LAB_14138b91c:
-  if (*param_2 < 0) {
+  if (*cursorPos < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x15f,
                        ASSERT_TYPE_SANITY,"( *cursorPos >= 0 )","%s");
   }
-  if (*param_3 < 0) {
+  if (*startPos < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x160,
                        ASSERT_TYPE_SANITY,"( *startPos >= 0 )","%s");
   }
-  if ((uint)param_1 <= (uint)(*param_2 - *param_3)) {
+  if ((uint)viewmax <= (uint)(*cursorPos - *startPos)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\liveparty_common.cpp",0x161,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( (*cursorPos - *startPos) ) < (unsigned)( viewmax )",
                        "(*cursorPos - *startPos) doesn\'t index viewmax\n\t%i not in [0, %i)");
   }
-  s_partyGlobals.currentStartPos = *param_3;
+  s_partyGlobals.currentStartPos = *startPos;
   return;
 }
 
@@ -717,13 +723,13 @@ LAB_14138b91c:
 // 14138C220  LiveParty_IsSlotSelected  (online/liveparty_common.cpp:360)
 // global s_partyGlobals 14c9b7d24 HighGlobal int (4)
 
-bool __cdecl LiveParty_IsSlotSelected(int param_1,int param_2)
+bool __cdecl LiveParty_IsSlotSelected(int controllerIndex,int slot)
 
 {
   int iVar1;
   
   iVar1 = LiveParty_GetCount();
-  if ((iVar1 != 0) && (s_partyGlobals.currentIndex - s_partyGlobals.currentStartPos == param_2)) {
+  if ((iVar1 != 0) && (s_partyGlobals.currentIndex - s_partyGlobals.currentStartPos == slot)) {
     return true;
   }
   return false;
@@ -733,49 +739,49 @@ bool __cdecl LiveParty_IsSlotSelected(int param_1,int param_2)
 // 14138BC30  LiveParty_GetPresenceForSlot  (online/liveparty_common.cpp:372)
 // global s_partyGlobals 14c9b7d28 HighGlobal int (4)
 
-char * __cdecl LiveParty_GetPresenceForSlot(int param_1,int param_2)
+char * __cdecl LiveParty_GetPresenceForSlot(int controllerIndex,int slot)
 
 {
   bool bVar1;
   int iVar2;
-  XUID XVar3;
-  Online_Friends *pOVar4;
-  char *pcVar5;
-  int iVar6;
+  XUID xuid;
+  Online_Friends *pOVar3;
+  char *pcVar4;
+  int memberIndex;
   XUID local_res18;
   undefined1 local_res20 [8];
   
   XUID::XUID(&local_res18);
-  iVar6 = param_2 + s_partyGlobals.currentStartPos;
+  memberIndex = slot + s_partyGlobals.currentStartPos;
   iVar2 = LiveParty_GetCount();
-  if (iVar2 <= iVar6) {
+  if (iVar2 <= memberIndex) {
     return "";
   }
-  XVar3 = LiveParty_GetXUID((int)local_res20);
-  XUID::operator=(&local_res18,(XUID *)XVar3.m_id);
-  bVar1 = LiveParty_GetPresenceString(iVar6,g_partyFeederText,0x80);
+  xuid = LiveParty_GetXUID((int)local_res20);
+  XUID::operator=(&local_res18,(XUID *)xuid.m_id);
+  bVar1 = LiveParty_GetPresenceString(memberIndex,g_partyFeederText,0x80);
   if (bVar1) {
     return g_partyFeederText;
   }
-  pOVar4 = Online_Friends::GetInstance();
-  iVar2 = Online_Friends::FindIndex(pOVar4,param_1,local_res18);
+  pOVar3 = Online_Friends::GetInstance();
+  iVar2 = Online_Friends::FindIndex(pOVar3,controllerIndex,local_res18);
   if (iVar2 != -1) {
-    pOVar4 = Online_Friends::GetInstance();
-    Online_Friends::GetPresence(pOVar4,param_1,iVar2,g_partyFeederText,0x80);
+    pOVar3 = Online_Friends::GetInstance();
+    Online_Friends::GetPresence(pOVar3,controllerIndex,iVar2,g_partyFeederText,0x80);
     return g_partyFeederText;
   }
   bVar1 = Live_XUIDIsLocalPlayer(local_res18);
   if (!bVar1) {
-    bVar1 = LiveParty_IsInThisTitle(iVar6);
+    bVar1 = LiveParty_IsInThisTitle(memberIndex);
     if (!bVar1) {
-      pcVar5 = "XBOXLIVE/AWAY";
+      pcVar4 = "XBOXLIVE/AWAY";
       goto LAB_14138bd17;
     }
   }
-  pcVar5 = "XBOXLIVE/ONLINE";
+  pcVar4 = "XBOXLIVE/ONLINE";
 LAB_14138bd17:
-  pcVar5 = SEH_SafeTranslateString(pcVar5);
-  return pcVar5;
+  pcVar4 = SEH_SafeTranslateString(pcVar4);
+  return pcVar4;
 }
 
 
@@ -783,7 +789,7 @@ LAB_14138bd17:
 // global s_partyChatUserList 1564426c0 HighGlobal IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^> * (8)
 // global s_partyChatUserList 156443150 HighGlobal uint (4)
 
-char * __cdecl LiveParty_GetCurrentIndexName(XUID param_1)
+char * __cdecl LiveParty_GetCurrentIndexName(XUID xuid)
 
 {
   IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *pIVar1;
@@ -792,7 +798,7 @@ char * __cdecl LiveParty_GetCurrentIndexName(XUID param_1)
   int iVar4;
   int iVar5;
   String *pSVar6;
-  char (*pacVar7) [68];
+  char (*pDestBuffer) [68];
   XUID XStackX_8;
   longlong *plStackX_10;
   longlong lStackX_18;
@@ -800,7 +806,7 @@ char * __cdecl LiveParty_GetCurrentIndexName(XUID param_1)
   
   if ((s_partyChatUserList.profiles !=
        (IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *)0x0) &&
-     (pSVar6 = (String *)0x0, XStackX_8.m_id = param_1.m_id, s_partyChatUserList.size != 0)) {
+     (pSVar6 = (String *)0x0, XStackX_8.m_id = xuid.m_id, s_partyChatUserList.size != 0)) {
     do {
       iVar5 = (int)pSVar6;
       bVar3 = XUID::operator==(s_partyChatUserList.xuids + (longlong)pSVar6,&XStackX_8);
@@ -816,8 +822,8 @@ char * __cdecl LiveParty_GetCurrentIndexName(XUID param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_liveparty.cpp",0x2d5,
                              ASSERT_TYPE_ASSERT,"(memberIndex < LiveParty_GetCount())","%s");
         }
-        pacVar7 = s_partyChatUserList.cachedNames + iVar5;
-        if ((*pacVar7)[0] == '\0') {
+        pDestBuffer = s_partyChatUserList.cachedNames + iVar5;
+        if ((*pDestBuffer)[0] == '\0') {
           plStackX_10 = (longlong *)0x0;
           iVar5 = (**(code **)(*(longlong *)pIVar1 + 0x30))(pIVar1,pSVar6,&plStackX_10);
           plVar2 = plStackX_10;
@@ -845,11 +851,11 @@ char * __cdecl LiveParty_GetCurrentIndexName(XUID param_1)
             __abi_WinRTraiseException(iVar5);
           }
           __Platform_WindowsDeleteString(lStackX_18);
-          ConvertStringGamertagToDisplayableBuffer(pSVar6,*pacVar7,0x44);
+          ConvertStringGamertagToDisplayableBuffer(pSVar6,*pDestBuffer,0x44);
           __Platform_WindowsDeleteString(pSVar6);
           (**(code **)(*plVar2 + 0x10))(plVar2);
         }
-        return *pacVar7;
+        return *pDestBuffer;
       }
       pSVar6 = (String *)(ulonglong)(iVar5 + 1U);
     } while (iVar5 + 1U < s_partyChatUserList.size);
@@ -860,25 +866,25 @@ char * __cdecl LiveParty_GetCurrentIndexName(XUID param_1)
 
 // 14138BAE0  LiveParty_GetCurrentIndexXUID  (online/liveparty_common.cpp:428)
 
-XUID __cdecl LiveParty_GetCurrentIndexXUID(int param_1)
+XUID __cdecl LiveParty_GetCurrentIndexXUID(int controllerIndex)
 
 {
   undefined4 in_register_0000000c;
   
-  LiveParty_GetXUID(param_1);
-  return (XUID)CONCAT44(in_register_0000000c,param_1);
+  LiveParty_GetXUID(controllerIndex);
+  return (XUID)CONCAT44(in_register_0000000c,controllerIndex);
 }
 
 
 // 14138BD90  LiveParty_GetStoredXUID  (online/liveparty_common.cpp:434)
 // global s_partyGlobals 14c9b7d38 HighGlobal XUID (8)
 
-XUID __cdecl LiveParty_GetStoredXUID(int param_1)
+XUID __cdecl LiveParty_GetStoredXUID(int controllerIndex)
 
 {
   undefined4 in_register_0000000c;
   
-  *(ulong64 *)CONCAT44(in_register_0000000c,param_1) = s_partyGlobals.storedMemberId.m_id;
-  return (XUID)CONCAT44(in_register_0000000c,param_1);
+  *(ulong64 *)CONCAT44(in_register_0000000c,controllerIndex) = s_partyGlobals.storedMemberId.m_id;
+  return (XUID)CONCAT44(in_register_0000000c,controllerIndex);
 }
 

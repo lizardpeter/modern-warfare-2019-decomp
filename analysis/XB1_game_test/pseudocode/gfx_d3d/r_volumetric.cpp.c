@@ -2,17 +2,17 @@
 
 // 1421B6850  operator[]  (universal/com_vec_types.h:61)
 
-int * __thiscall base_vec4_t<int>::operator[](base_vec4_t<int> *this,int param_1)
+int * __thiscall base_vec4_t<int>::operator[](base_vec4_t<int> *this,int idx)
 
 {
-  if (3 < (uint)param_1) {
+  if (3 < (uint)idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x3d,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  return (int *)(this + (longlong)param_1 * 4);
+  return (int *)(this + (longlong)idx * 4);
 }
 
 
@@ -23,7 +23,7 @@ int * __thiscall base_vec4_t<int>::operator[](base_vec4_t<int> *this,int param_1
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl R_VOL_InitWorld(bool param_1)
+void __cdecl R_VOL_InitWorld(bool isFrontendScene)
 
 {
   int iVar1;
@@ -34,7 +34,7 @@ void __cdecl R_VOL_InitWorld(bool param_1)
                        ASSERT_TYPE_ASSERT,"(!s_volumetricHeightfield)","%s");
   }
   s_volumetricHeightfield = (GfxImage *)0x0;
-  if (!param_1) {
+  if (!isFrontendScene) {
     iVar1 = DB_XAssetExists(ASSET_TYPE_IMAGE,"fog_height_map");
     if (iVar1 != 0) {
       s_volumetricHeightfield = Image_Register("fog_height_map",IMAGE_TRACK_WORLD);
@@ -63,17 +63,17 @@ void __cdecl R_VOL_ShutdownWorld(void)
 void __cdecl R_VOL_Init(void)
 
 {
-  GfxDescriptorTable *pGVar1;
-  longlong lVar2;
+  GfxDescriptorTable *table;
+  longlong lVar1;
   
-  pGVar1 = s_volumetricNoiseTexturesArray;
-  lVar2 = 2;
+  table = s_volumetricNoiseTexturesArray;
+  lVar1 = 2;
   do {
     R_CreateGfxDescriptorTable
-              (pGVar1,GfxDescriptorTableType_Textures,0x40,"volumetricNoiseTexturesArray");
-    pGVar1 = pGVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+              (table,GfxDescriptorTableType_Textures,0x40,"volumetricNoiseTexturesArray");
+    table = table + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 
@@ -95,10 +95,10 @@ uint __cdecl R_VOL_ToggleFrame(void)
 
 // 1421BC9E0  R_VOL_GetFrustumWords  (gfx_d3d/r_volumetric.cpp:263)
 
-uint __cdecl R_VOL_GetFrustumWords(uint param_1)
+uint __cdecl R_VOL_GetFrustumWords(uint frame)
 
 {
-  return s_volumetricGlob.volumeCount[param_1 & 1] + 0x1f >> 5;
+  return s_volumetricGlob.volumeCount[frame & 1] + 0x1f >> 5;
 }
 
 
@@ -130,12 +130,12 @@ GfxWrappedRWBuffer * __cdecl R_VOL_GetClusterMaskView(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-GfxImage * __cdecl R_VOL_GetVisibilityImage(uint param_1)
+GfxImage * __cdecl R_VOL_GetVisibilityImage(uint index)
 
 {
   R_RT_Surface *pRVar1;
   
-  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)(s_volumetricGlob.visibilityImage + param_1));
+  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)(s_volumetricGlob.visibilityImage + index));
   return &(pRVar1->m_image).m_base;
 }
 
@@ -178,14 +178,14 @@ uint __cdecl R_VOL_GetMaxBaseHeight(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl R_VOL_GetFrustumWidth(GfxViewInfo *param_1)
+uint __cdecl R_VOL_GetFrustumWidth(GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
   
   uVar1 = vidConfig.sceneWidth;
-  if (param_1 != (GfxViewInfo *)0x0) {
-    uVar1 = (uint)(param_1->input).resolution.sceneWidthStep0;
+  if (viewInfo != (GfxViewInfo *)0x0) {
+    uVar1 = (uint)(viewInfo->input).resolution.sceneWidthStep0;
   }
   if (s_volumetricGlob.baseMaxWidth < uVar1) {
     uVar1 = s_volumetricGlob.baseMaxWidth;
@@ -212,14 +212,14 @@ uint __cdecl R_VOL_GetFrustumWidth(GfxViewInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl R_VOL_GetFrustumHeight(GfxViewInfo *param_1)
+uint __cdecl R_VOL_GetFrustumHeight(GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
   
   uVar1 = vidConfig.sceneHeight;
-  if (param_1 != (GfxViewInfo *)0x0) {
-    uVar1 = (uint)(param_1->input).resolution.sceneHeightStep0;
+  if (viewInfo != (GfxViewInfo *)0x0) {
+    uVar1 = (uint)(viewInfo->input).resolution.sceneHeightStep0;
   }
   if (s_volumetricGlob.baseMaxHeight < uVar1) {
     uVar1 = s_volumetricGlob.baseMaxHeight;
@@ -255,7 +255,7 @@ uint __cdecl R_VOL_GetFrustumDepth(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl R_VOL_GetVoxelSizeX(GfxViewInfo *param_1)
+uint __cdecl R_VOL_GetVoxelSizeX(GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
@@ -263,9 +263,9 @@ uint __cdecl R_VOL_GetVoxelSizeX(GfxViewInfo *param_1)
   
   uVar2 = vidConfig.sceneWidth;
   uVar1 = vidConfig.sceneWidth;
-  if (param_1 != (GfxViewInfo *)0x0) {
-    uVar2 = (param_1->sceneViewport).width;
-    uVar1 = (uint)(param_1->input).resolution.sceneWidthStep0;
+  if (viewInfo != (GfxViewInfo *)0x0) {
+    uVar2 = (viewInfo->sceneViewport).width;
+    uVar1 = (uint)(viewInfo->input).resolution.sceneWidthStep0;
   }
   if (s_volumetricGlob.baseMaxWidth < uVar1) {
     uVar1 = s_volumetricGlob.baseMaxWidth;
@@ -293,7 +293,7 @@ uint __cdecl R_VOL_GetVoxelSizeX(GfxViewInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl R_VOL_GetVoxelSizeY(GfxViewInfo *param_1)
+uint __cdecl R_VOL_GetVoxelSizeY(GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
@@ -301,9 +301,9 @@ uint __cdecl R_VOL_GetVoxelSizeY(GfxViewInfo *param_1)
   
   uVar2 = vidConfig.sceneHeight;
   uVar1 = vidConfig.sceneHeight;
-  if (param_1 != (GfxViewInfo *)0x0) {
-    uVar2 = (param_1->sceneViewport).height;
-    uVar1 = (uint)(param_1->input).resolution.sceneHeightStep0;
+  if (viewInfo != (GfxViewInfo *)0x0) {
+    uVar2 = (viewInfo->sceneViewport).height;
+    uVar1 = (uint)(viewInfo->input).resolution.sceneHeightStep0;
   }
   if (s_volumetricGlob.baseMaxHeight < uVar1) {
     uVar1 = s_volumetricGlob.baseMaxHeight;
@@ -1067,7 +1067,7 @@ void __cdecl R_VOL_FreeRts(void)
 
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_InitVolumetric(bool param_1)
+void __cdecl R_InitVolumetric(bool reconfigure)
 
 {
   undefined1 auVar1 [12];
@@ -1094,15 +1094,15 @@ void __cdecl R_InitVolumetric(bool param_1)
   uint uVar22;
   VolumetricVolume *pVVar23;
   GfxOrientedBoundingBox *pGVar24;
-  <unnamed_type_s_volumetricGlob> *p<Var25;
-  GfxOrientedBoundingBox **ppGVar26;
-  uint *puVar27;
-  longlong lVar28;
-  GfxWrappedBuffer *pGVar29;
+  <unnamed_type_s_volumetricGlob> *out;
+  GfxOrientedBoundingBox **ppGVar25;
+  uint *puVar26;
+  longlong lVar27;
+  GfxWrappedBuffer *buffer;
+  uint uVar28;
+  uint uVar29;
   uint uVar30;
-  uint uVar31;
-  uint uVar32;
-  longlong lVar33;
+  longlong lVar31;
   uint6 uStack_a6;
   undefined4 uStack_9c;
   uint6 uStack_86;
@@ -1125,29 +1125,29 @@ void __cdecl R_InitVolumetric(bool param_1)
   if (s_volumetricGlob.baseMaxWidth < vidConfig.sceneWidth) {
     uVar22 = s_volumetricGlob.baseMaxWidth;
   }
-  uVar32 = (uVar22 + 0xb) / 0xc;
-  uVar22 = ((vidConfig.sceneWidth - 1) + uVar32) / uVar32;
-  uVar30 = uVar22 * 4;
-  s_volumetricGlob.maxClusterCountX = (uVar32 * uVar22 + -1 + uVar30) / uVar30;
+  uVar30 = (uVar22 + 0xb) / 0xc;
+  uVar22 = ((vidConfig.sceneWidth - 1) + uVar30) / uVar30;
+  uVar28 = uVar22 * 4;
+  s_volumetricGlob.maxClusterCountX = (uVar30 * uVar22 + -1 + uVar28) / uVar28;
   uVar22 = vidConfig.sceneHeight;
   if (s_volumetricGlob.baseMaxHeight < vidConfig.sceneHeight) {
     uVar22 = s_volumetricGlob.baseMaxHeight;
   }
-  uVar31 = (uVar22 + 0xb) / 0xc;
-  uVar22 = ((vidConfig.sceneHeight - 1) + uVar31) / uVar31;
-  uVar30 = uVar22 * 4;
-  s_volumetricGlob.maxClusterCountY = (uVar31 * uVar22 + -1 + uVar30) / uVar30;
+  uVar29 = (uVar22 + 0xb) / 0xc;
+  uVar22 = ((vidConfig.sceneHeight - 1) + uVar29) / uVar29;
+  uVar28 = uVar22 * 4;
+  s_volumetricGlob.maxClusterCountY = (uVar29 * uVar22 + -1 + uVar28) / uVar28;
   uVar22 = s_volumetricGlob.maxClusterCountX * 4;
-  if (uVar32 < s_volumetricGlob.maxClusterCountX * 4) {
-    uVar22 = uVar32;
+  if (uVar30 < s_volumetricGlob.maxClusterCountX * 4) {
+    uVar22 = uVar30;
   }
   s_volumetricGlob.voxelImageWidth = 1;
   if (1 < (int)uVar22) {
     s_volumetricGlob.voxelImageWidth = uVar22;
   }
   uVar22 = s_volumetricGlob.maxClusterCountY * 4;
-  if (uVar31 < s_volumetricGlob.maxClusterCountY * 4) {
-    uVar22 = uVar31;
+  if (uVar29 < s_volumetricGlob.maxClusterCountY * 4) {
+    uVar22 = uVar29;
   }
   s_volumetricGlob.voxelImageHeight = 1;
   if (1 < (int)uVar22) {
@@ -1226,53 +1226,53 @@ void __cdecl R_InitVolumetric(bool param_1)
   auVar18._0_6_ = uStack_46;
   s_volumetricGlob.ambientSceneLumaImage =
        (R_RT_ColorHandle)ZEXT1632(CONCAT412(uStack_3c,auVar18 << 0x10));
-  p<Var25 = &s_volumetricGlob;
-  lVar33 = 2;
+  out = &s_volumetricGlob;
+  lVar31 = 2;
   auVar19._6_6_ = 0;
   auVar19._0_6_ = uStack_46;
   s_volumetricGlob.maxFloatZImage = (R_RT_ColorHandle)ZEXT1632(CONCAT412(uStack_3c,auVar19 << 0x10))
   ;
-  lVar28 = 2;
+  lVar27 = 2;
   auVar20._6_6_ = 0;
   auVar20._0_6_ = uStack_46;
   s_volumetricGlob.maskClusterBuffer =
        (R_RT_BufferHandle)ZEXT1632(CONCAT412(uStack_3c,auVar20 << 0x10));
   s_volumetricGlob.frame = 0;
   do {
-    MatrixIdentity44((tmat44_t<vec4_t> *)p<Var25);
-    p<Var25 = (<unnamed_type_s_volumetricGlob> *)((longlong)p<Var25 + 0x40);
-    lVar28 = lVar28 + -1;
-  } while (lVar28 != 0);
+    MatrixIdentity44((tmat44_t<vec4_t> *)out);
+    out = (<unnamed_type_s_volumetricGlob> *)((longlong)out + 0x40);
+    lVar27 = lVar27 + -1;
+  } while (lVar27 != 0);
   s_volumetricGlob.prevFrameUsedLocalMedia = 0;
   s_volumetricGlob.ambientLightingDensityClearKickedOff = 0;
-  ppGVar26 = s_volumetricGlob.writeVolumetricObbData;
+  ppGVar25 = s_volumetricGlob.writeVolumetricObbData;
   s_volumetricGlob.densityInjectionsKickedOff = 0;
   s_volumetricGlob.ambientBlurKickedOff = 0;
-  puVar27 = s_volumetricGlob.volumeCount;
+  puVar26 = s_volumetricGlob.volumeCount;
   s_volumetricGlob.prevFrameAmbientValid = 0;
   s_volumetricGlob.prevFrameScatteringValid = 0;
-  pGVar29 = s_volumetricGlob.volumetricObbBuffers;
+  buffer = s_volumetricGlob.volumetricObbBuffers;
   do {
-    if (!param_1) {
-      *puVar27 = 0;
+    if (!reconfigure) {
+      *puVar26 = 0;
     }
     pVVar23 = PMem_Alloc(0x9000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"volumetrics volume write");
-    ppGVar26[-2] = (GfxOrientedBoundingBox *)pVVar23;
+    ppGVar25[-2] = (GfxOrientedBoundingBox *)pVVar23;
     pGVar24 = PMem_Alloc(0x3c00,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"volumetrics obb write");
-    *ppGVar26 = pGVar24;
+    *ppGVar25 = pGVar24;
     R_CreateGfxWrappedBuffer
-              (pGVar29 + -2,GfxWrappedBuffer_Structured,0x90,0x100,GFX_DATA_FORMAT_R32_UINT,10,
+              (buffer + -2,GfxWrappedBuffer_Structured,0x90,0x100,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "volumetrics volume buffer");
     R_CreateGfxWrappedBuffer
-              (pGVar29,GfxWrappedBuffer_Structured,0x3c,0x100,GFX_DATA_FORMAT_R32_UINT,10,
+              (buffer,GfxWrappedBuffer_Structured,0x3c,0x100,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,"volumetrics obb buffer")
     ;
-    pGVar29 = pGVar29 + 1;
-    puVar27 = puVar27 + 1;
-    ppGVar26 = ppGVar26 + 1;
-    lVar33 = lVar33 + -1;
-  } while (lVar33 != 0);
+    buffer = buffer + 1;
+    puVar26 = puVar26 + 1;
+    ppGVar25 = ppGVar25 + 1;
+    lVar31 = lVar31 + -1;
+  } while (lVar31 != 0);
   return;
 }
 
@@ -1282,18 +1282,18 @@ void __cdecl R_InitVolumetric(bool param_1)
 void __cdecl R_ShutdownVolumetric(void)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  longlong lVar2;
+  GfxWrappedBuffer *buffer;
+  longlong lVar1;
   
   R_VOL_FreeRts();
-  pGVar1 = s_volumetricGlob.volumetricObbBuffers;
-  lVar2 = 2;
+  buffer = s_volumetricGlob.volumetricObbBuffers;
+  lVar1 = 2;
   do {
-    R_ShutdownGfxWrappedBuffer(pGVar1 + -2);
-    R_ShutdownGfxWrappedBuffer(pGVar1);
-    pGVar1 = pGVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    R_ShutdownGfxWrappedBuffer(buffer + -2);
+    R_ShutdownGfxWrappedBuffer(buffer);
+    buffer = buffer + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 
@@ -1317,8 +1317,9 @@ void __cdecl R_ShutdownVolumetric(void)
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
 uint __cdecl
-R_VOL_AddVolumetric(GfxVolumetric *param_1,GfxBackEndData *param_2,uint param_3,
-                   GfxDescriptorTable *param_4,float param_5,uint param_6,uint param_7,int *param_8)
+R_VOL_AddVolumetric(GfxVolumetric *volumetric,GfxBackEndData *data,uint volumetricFrame,
+                   GfxDescriptorTable *currentVolumetricNoiseTexturesArray,float time,uint count,
+                   uint limit,int *inOutMaskCount)
 
 {
   GfxOrientedBoundingBox *pGVar1;
@@ -1336,113 +1337,113 @@ R_VOL_AddVolumetric(GfxVolumetric *param_1,GfxBackEndData *param_2,uint param_3,
   int iVar13;
   float *pfVar14;
   float *pfVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  VolumetricVolume *pVVar18;
+  uint idx;
+  ulonglong uVar16;
+  VolumetricVolume *pVVar17;
+  float fVar18;
   float fVar19;
   float fVar20;
-  float fVar21;
   
-  uVar17 = (ulonglong)param_6;
-  if (param_6 < 0x100) {
-    if ((param_1->flags & 1) == 0) {
-      uVar6 = *(undefined8 *)((longlong)&(param_1->obb).center + 8);
-      uVar7 = *(undefined8 *)((longlong)&(param_1->obb).xAxis + 4);
-      uVar8 = *(undefined8 *)&(param_1->obb).yAxis;
-      pVVar18 = s_volumetricGlob.writeVolumetricVolumeData[param_3] + uVar17;
-      pGVar3 = s_volumetricGlob.writeVolumetricObbData[param_3];
-      pGVar1 = pGVar3 + uVar17;
-      *(undefined8 *)&pGVar1->center = *(undefined8 *)&(param_1->obb).center;
+  uVar16 = (ulonglong)count;
+  if (count < 0x100) {
+    if ((volumetric->flags & 1) == 0) {
+      uVar6 = *(undefined8 *)((longlong)&(volumetric->obb).center + 8);
+      uVar7 = *(undefined8 *)((longlong)&(volumetric->obb).xAxis + 4);
+      uVar8 = *(undefined8 *)&(volumetric->obb).yAxis;
+      pVVar17 = s_volumetricGlob.writeVolumetricVolumeData[volumetricFrame] + uVar16;
+      pGVar3 = s_volumetricGlob.writeVolumetricObbData[volumetricFrame];
+      pGVar1 = pGVar3 + uVar16;
+      *(undefined8 *)&pGVar1->center = *(undefined8 *)&(volumetric->obb).center;
       *(undefined8 *)((longlong)&pGVar1->center + 8) = uVar6;
       *(undefined8 *)((longlong)&pGVar1->xAxis + 4) = uVar7;
       *(undefined8 *)&pGVar1->yAxis = uVar8;
-      uVar6 = *(undefined8 *)((longlong)&(param_1->obb).zAxis + 4);
-      puVar2 = (undefined8 *)((longlong)&pGVar3[uVar17].yAxis + 8);
-      *puVar2 = *(undefined8 *)((longlong)&(param_1->obb).yAxis + 8);
+      uVar6 = *(undefined8 *)((longlong)&(volumetric->obb).zAxis + 4);
+      puVar2 = (undefined8 *)((longlong)&pGVar3[uVar16].yAxis + 8);
+      *puVar2 = *(undefined8 *)((longlong)&(volumetric->obb).yAxis + 8);
       puVar2[1] = uVar6;
-      *(undefined8 *)&pGVar3[uVar17].halfSize = *(undefined8 *)&(param_1->obb).halfSize;
-      pGVar3[uVar17].halfSize.v[2] = (param_1->obb).halfSize.v[2];
-      pVVar18->density = param_1->density;
-      if (param_1->falloff <= 0.0) {
+      *(undefined8 *)&pGVar3[uVar16].halfSize = *(undefined8 *)&(volumetric->obb).halfSize;
+      pGVar3[uVar16].halfSize.v[2] = (volumetric->obb).halfSize.v[2];
+      pVVar17->density = volumetric->density;
+      if (volumetric->falloff <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x23f,
                            ASSERT_TYPE_ASSERT,"(volumetric->falloff > 0.0f)","%s");
       }
-      fVar21 = 1.0;
-      pVVar18->falloffRcp = 1.0 / param_1->falloff;
-      fVar20 = param_1->falloff;
-      fVar19 = (param_1->obb).halfSize.v[0] - fVar20;
-      (pVVar18->scaledFalloffHalfSize).v[0] = fVar19;
-      fVar5 = (param_1->obb).halfSize.v[1] - fVar20;
-      (pVVar18->scaledFalloffHalfSize).v[1] = fVar5;
-      fVar20 = (param_1->obb).halfSize.v[2] - fVar20;
-      auVar4 = vminss_avx(ZEXT416((uint)fVar19),ZEXT416((uint)fVar5));
-      auVar4 = vminss_avx(auVar4,ZEXT416((uint)fVar20));
-      (pVVar18->scaledFalloffHalfSize).v[2] = fVar20;
+      fVar20 = 1.0;
+      pVVar17->falloffRcp = 1.0 / volumetric->falloff;
+      fVar19 = volumetric->falloff;
+      fVar18 = (volumetric->obb).halfSize.v[0] - fVar19;
+      (pVVar17->scaledFalloffHalfSize).v[0] = fVar18;
+      fVar5 = (volumetric->obb).halfSize.v[1] - fVar19;
+      (pVVar17->scaledFalloffHalfSize).v[1] = fVar5;
+      fVar19 = (volumetric->obb).halfSize.v[2] - fVar19;
+      auVar4 = vminss_avx(ZEXT416((uint)fVar18),ZEXT416((uint)fVar5));
+      auVar4 = vminss_avx(auVar4,ZEXT416((uint)fVar19));
+      (pVVar17->scaledFalloffHalfSize).v[2] = fVar19;
       if (auVar4._0_4_ < 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x242,
                            ASSERT_TYPE_ASSERT,
                            "(Vec3MinTerm( volume->scaledFalloffHalfSize ) >= 0.0f)","%s");
       }
-      fVar20 = -pVVar18->falloffRcp;
-      (pVVar18->scaledFalloffHalfSize).v[0] = fVar20 * (pVVar18->scaledFalloffHalfSize).v[0];
-      (pVVar18->scaledFalloffHalfSize).v[1] = fVar20 * (pVVar18->scaledFalloffHalfSize).v[1];
-      (pVVar18->scaledFalloffHalfSize).v[2] = fVar20 * (pVVar18->scaledFalloffHalfSize).v[2];
-      fVar20 = I_fclamp(param_1->heightFade,0.0,1.0);
-      pVVar18->heightFadeExponent = fVar20 * -0.1;
-      uVar9 = param_1->flags & 2;
+      fVar19 = -pVVar17->falloffRcp;
+      (pVVar17->scaledFalloffHalfSize).v[0] = fVar19 * (pVVar17->scaledFalloffHalfSize).v[0];
+      (pVVar17->scaledFalloffHalfSize).v[1] = fVar19 * (pVVar17->scaledFalloffHalfSize).v[1];
+      (pVVar17->scaledFalloffHalfSize).v[2] = fVar19 * (pVVar17->scaledFalloffHalfSize).v[2];
+      fVar19 = I_fclamp(volumetric->heightFade,0.0,1.0);
+      pVVar17->heightFadeExponent = fVar19 * -0.1;
+      uVar9 = volumetric->flags & 2;
       if (uVar9 == 0) {
-        fVar20 = -NAN;
+        fVar19 = -NAN;
       }
       else {
-        fVar20 = param_1->anisotropy;
+        fVar19 = volumetric->anisotropy;
       }
-      uVar16 = 0;
+      idx = 0;
       auVar4 = vpcmpeqd_avx(ZEXT416(uVar9),ZEXT416(0));
       auVar4 = vblendvps_avx(SUB6416(ZEXT464(0xffffffff),0),SUB6416(ZEXT464(0xffffffff),0),auVar4);
-      fVar19 = auVar4._0_4_;
-      pVVar18->anisotropy = fVar20;
-      fVar20 = fVar19;
-      if ((param_1->flags & 4) != 0) {
-        fVar20 = (param_1->color).v[0];
+      fVar18 = auVar4._0_4_;
+      pVVar17->anisotropy = fVar19;
+      fVar19 = fVar18;
+      if ((volumetric->flags & 4) != 0) {
+        fVar19 = (volumetric->color).v[0];
       }
-      (pVVar18->color).v[0] = fVar20;
-      fVar20 = fVar19;
-      if ((param_1->flags & 4) != 0) {
-        fVar20 = (param_1->color).v[1];
+      (pVVar17->color).v[0] = fVar19;
+      fVar19 = fVar18;
+      if ((volumetric->flags & 4) != 0) {
+        fVar19 = (volumetric->color).v[1];
       }
-      (pVVar18->color).v[1] = fVar20;
-      if ((param_1->flags & 4) != 0) {
-        fVar19 = (param_1->color).v[2];
+      (pVVar17->color).v[1] = fVar19;
+      if ((volumetric->flags & 4) != 0) {
+        fVar18 = (volumetric->color).v[2];
       }
-      pfVar14 = pVVar18->maskScaleAndOffset[0].v + 3;
-      pfVar15 = param_1->masks[0].scroll.v + 1;
-      fVar20 = 0.5;
-      (pVVar18->color).v[2] = fVar19;
+      pfVar14 = pVVar17->maskScaleAndOffset[0].v + 3;
+      pfVar15 = volumetric->masks[0].scroll.v + 1;
+      fVar19 = 0.5;
+      (pVVar17->color).v[2] = fVar18;
       do {
-        *(undefined4 *)((longlong)pVVar18->maskScaleAndOffset + (longlong)(int)uVar16 * 4 + -0x20) =
+        *(undefined4 *)((longlong)pVVar17->maskScaleAndOffset + (longlong)(int)idx * 4 + -0x20) =
              0xffffffff;
         if (((pfVar15[-9] == 2.8026e-45) && (*(longlong **)(pfVar15 + -7) != (longlong *)0x0)) &&
            (**(longlong **)(pfVar15 + -7) != 0)) {
-          if (3 < uVar16) {
+          if (3 < idx) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",
                                0x3d,ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)((longlong)pVVar18->maskScaleAndOffset + (longlong)(int)uVar16 * 4 + -0x10) =
+          *(float *)((longlong)pVVar17->maskScaleAndOffset + (longlong)(int)idx * 4 + -0x10) =
                pfVar15[-8];
-          pfVar14[-3] = fVar21 / pfVar15[-5];
-          pfVar14[-2] = fVar21 / pfVar15[-4];
-          fVar19 = param_5 * pfVar15[-1] + pfVar15[-3];
-          pfVar14[-1] = fVar19;
-          fVar5 = param_5 * *pfVar15 + pfVar15[-2];
+          pfVar14[-3] = fVar20 / pfVar15[-5];
+          pfVar14[-2] = fVar20 / pfVar15[-4];
+          fVar18 = time * pfVar15[-1] + pfVar15[-3];
+          pfVar14[-1] = fVar18;
+          fVar5 = time * *pfVar15 + pfVar15[-2];
           *pfVar14 = fVar5;
-          pfVar14[-1] = fVar19 * pfVar14[-3] + fVar20;
-          *pfVar14 = fVar5 * pfVar14[-2] + fVar20;
-          if (0x3f < (uint)*param_8) {
+          pfVar14[-1] = fVar18 * pfVar14[-3] + fVar19;
+          *pfVar14 = fVar5 * pfVar14[-2] + fVar19;
+          if (0x3f < (uint)*inOutMaskCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",
                                0x264,ASSERT_TYPE_ASSERT,
@@ -1450,9 +1451,9 @@ R_VOL_AddVolumetric(GfxVolumetric *param_1,GfxBackEndData *param_2,uint param_3,
                                "inOutMaskCount doesn\'t index MAX_VOLUMETRIC_MASK_TEXTURES_COUNT\n\t%i not in [0, %i)"
                               );
           }
-          pGVar10 = R_Texture_Get(param_2,*(GfxTextureId *)(*(longlong *)(pfVar15 + -7) + 0x10));
-          uVar9 = *param_8;
-          if (param_4->m_size <= uVar9) {
+          pGVar10 = R_Texture_Get(data,*(GfxTextureId *)(*(longlong *)(pfVar15 + -7) + 0x10));
+          uVar9 = *inOutMaskCount;
+          if (currentVolumetricNoiseTexturesArray->m_size <= uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",
                                0x4bc,ASSERT_TYPE_ASSERT,
@@ -1461,26 +1462,26 @@ R_VOL_AddVolumetric(GfxVolumetric *param_1,GfxBackEndData *param_2,uint param_3,
                                "startApiSlot + apiSlotCount - 1 doesn\'t index table->m_size\n\t%i not in [0, %i)"
                               );
           }
-          param_4->m_descriptors[(int)uVar9] = *(uint *)&(pGVar10->shaderView).field_0x8;
+          currentVolumetricNoiseTexturesArray->m_descriptors[(int)uVar9] =
+               *(uint *)&(pGVar10->shaderView).field_0x8;
           uVar12 = uVar9 + 1;
-          if ((int)(uVar9 + 1) < (int)param_4->m_usedSize) {
-            uVar12 = param_4->m_usedSize;
+          if ((int)(uVar9 + 1) < (int)currentVolumetricNoiseTexturesArray->m_usedSize) {
+            uVar12 = currentVolumetricNoiseTexturesArray->m_usedSize;
           }
-          param_4->m_usedSize = uVar12;
+          currentVolumetricNoiseTexturesArray->m_usedSize = uVar12;
           iVar13 = -1;
-          if (*param_8 < 0x40) {
-            iVar13 = *param_8;
+          if (*inOutMaskCount < 0x40) {
+            iVar13 = *inOutMaskCount;
           }
-          piVar11 = base_vec4_t<int>::operator[]((base_vec4_t<int> *)&(pVVar18->maskID)._s_1,uVar16)
-          ;
+          piVar11 = base_vec4_t<int>::operator[]((base_vec4_t<int> *)&(pVVar17->maskID)._s_1,idx);
           *piVar11 = iVar13;
-          *param_8 = *param_8 + 1;
+          *inOutMaskCount = *inOutMaskCount + 1;
         }
-        uVar16 = uVar16 + 1;
+        idx = idx + 1;
         pfVar15 = pfVar15 + 10;
         pfVar14 = pfVar14 + 4;
-        if (3 < uVar16) {
-          return param_6 + 1;
+        if (3 < idx) {
+          return count + 1;
         }
       } while( true );
     }
@@ -1488,7 +1489,7 @@ R_VOL_AddVolumetric(GfxVolumetric *param_1,GfxBackEndData *param_2,uint param_3,
   else {
     R_WarnOncePerFrame(R_WARN_VOLUMETRIC_VOLUME_LIMIT);
   }
-  return param_6;
+  return count;
 }
 
 
@@ -1512,7 +1513,7 @@ R_VOL_AddVolumetric(GfxVolumetric *param_1,GfxBackEndData *param_2,uint param_3,
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_VOL_CullLightGrids(GfxViewInfo *param_1,GfxBackEndData *param_2)
+void __cdecl R_VOL_CullLightGrids(GfxViewInfo *viewInfo,GfxBackEndData *backendData)
 
 {
   int iVar1;
@@ -1587,15 +1588,15 @@ void __cdecl R_VOL_CullLightGrids(GfxViewInfo *param_1,GfxBackEndData *param_2)
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_1a8;
-  local_158 = param_2;
-  ppGVar2 = R_GetActiveLightGridsList(param_2);
-  iVar1 = R_GetNumActiveLightGrids(param_2);
+  local_158 = backendData;
+  ppGVar2 = R_GetActiveLightGridsList(backendData);
+  iVar1 = R_GetNumActiveLightGrids(backendData);
   uVar8 = 0;
   uVar11 = 0;
   if (0 < iVar1) {
-    fVar13 = *(float *)((longlong)&param_1->field0_0x0 + 0x130);
-    local_180 = fVar13 * *(float *)((longlong)&param_1->field0_0x0 + 0x11c);
-    local_16c = fVar13 * *(float *)((longlong)&param_1->field0_0x0 + 0x120);
+    fVar13 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x130);
+    local_180 = fVar13 * *(float *)((longlong)&viewInfo->field0_0x0 + 0x11c);
+    local_16c = fVar13 * *(float *)((longlong)&viewInfo->field0_0x0 + 0x120);
     pfVar10 = &local_130;
     uVar9 = 0x80000000;
     uVar26 = 0;
@@ -1603,17 +1604,17 @@ void __cdecl R_VOL_CullLightGrids(GfxViewInfo *param_1,GfxBackEndData *param_2)
     uVar28 = 0;
     fVar23 = 4.0;
     fVar25 = 0.25;
-    auVar30 = ZEXT464((uint)(fVar13 * *(float *)((longlong)&param_1->field0_0x0 + 0x118)));
-    fVar13 = *(float *)((longlong)&param_1->field0_0x0 + 0x134);
-    local_17c = fVar13 * *(float *)((longlong)&param_1->field0_0x0 + 0x128);
-    local_188 = *(float *)((longlong)&param_1->field0_0x0 + 0x10c);
-    local_178 = *(float *)((longlong)&param_1->field0_0x0 + 0x110);
-    local_168 = *(float *)((longlong)&param_1->field0_0x0 + 0x114);
-    local_184 = *(float *)((longlong)&param_1->field0_0x0 + 0x100);
-    local_174 = *(float *)((longlong)&param_1->field0_0x0 + 0x104);
-    local_164 = *(float *)((longlong)&param_1->field0_0x0 + 0x108);
-    local_170 = fVar13 * *(float *)((longlong)&param_1->field0_0x0 + 300);
-    auVar31 = ZEXT464((uint)(fVar13 * *(float *)((longlong)&param_1->field0_0x0 + 0x124)));
+    auVar30 = ZEXT464((uint)(fVar13 * *(float *)((longlong)&viewInfo->field0_0x0 + 0x118)));
+    fVar13 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x134);
+    local_17c = fVar13 * *(float *)((longlong)&viewInfo->field0_0x0 + 0x128);
+    local_188 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x10c);
+    local_178 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x110);
+    local_168 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x114);
+    local_184 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x100);
+    local_174 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x104);
+    local_164 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x108);
+    local_170 = fVar13 * *(float *)((longlong)&viewInfo->field0_0x0 + 300);
+    auVar31 = ZEXT464((uint)(fVar13 * *(float *)((longlong)&viewInfo->field0_0x0 + 0x124)));
     auVar29 = ZEXT1264(ZEXT812(0));
     uVar11 = uVar8;
     do {
@@ -1750,10 +1751,10 @@ LAB_1421bb422:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint __cdecl R_VOL_GetActiveLightGridsMask(GfxBackEndData *param_1)
+uint __cdecl R_VOL_GetActiveLightGridsMask(GfxBackEndData *data)
 
 {
-  return s_volumetricGlob.activeLightGridsMask[param_1->volumetricsIndex & 1];
+  return s_volumetricGlob.activeLightGridsMask[data->volumetricsIndex & 1];
 }
 
 
@@ -1787,73 +1788,74 @@ uint __cdecl R_VOL_GetActiveLightGridsMask(GfxBackEndData *param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_VOL_AddVolumetrics(void *param_1)
+void __cdecl R_VOL_AddVolumetrics(void *cmd)
 
 {
-  GfxBackEndData *pGVar1;
-  uint *puVar2;
-  GfxDescriptorTable *pGVar3;
+  GfxBackEndData *data;
+  uint *puVar1;
+  GfxDescriptorTable *currentVolumetricNoiseTexturesArray;
+  uint volumetricFrame;
+  uint uVar2;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  uint uVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  float fVar10;
+  ulonglong uVar6;
+  float time;
   uint local_res10;
   int local_res18 [2];
   GfxDescriptorTable *local_res20;
   
-  pGVar1 = *(GfxBackEndData **)param_1;
+  data = *(GfxBackEndData **)cmd;
   local_res10 = 0;
-  uVar4 = pGVar1->volumetricsIndex & 1;
-  fVar10 = fmodf(pGVar1->viewInfo[pGVar1->viewInfoIndex].sceneDef.floatTime,43200.0);
-  uVar8 = ((rgp.world)->dpvs).volumetricVisDataCount;
-  puVar2 = ((rgp.world)->dpvs).volumetricVisData;
-  if (uVar8 == 0) {
-    uVar5 = 0;
+  volumetricFrame = data->volumetricsIndex & 1;
+  time = fmodf(data->viewInfo[data->viewInfoIndex].sceneDef.floatTime,43200.0);
+  uVar5 = ((rgp.world)->dpvs).volumetricVisDataCount;
+  puVar1 = ((rgp.world)->dpvs).volumetricVisData;
+  if (uVar5 == 0) {
+    uVar2 = 0;
   }
   else {
-    uVar5 = *puVar2;
+    uVar2 = *puVar1;
   }
-  local_res20 = s_volumetricNoiseTexturesArray + pGVar1->smpFrame;
+  local_res20 = s_volumetricNoiseTexturesArray + data->smpFrame;
   R_ResetGfxDescriptorTable(local_res20);
-  pGVar3 = local_res20;
+  currentVolumetricNoiseTexturesArray = local_res20;
   local_res18[0] = 0;
-  uVar9 = 0;
+  uVar6 = 0;
   while( true ) {
-    while (uVar5 == 0) {
-      uVar5 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar5;
-      if (uVar8 <= uVar5) {
-        uVar9 = 0;
-        if (pGVar1->sceneVolumetricCount != 0) {
+    while (uVar2 == 0) {
+      uVar2 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar2;
+      if (uVar5 <= uVar2) {
+        uVar6 = 0;
+        if (data->sceneVolumetricCount != 0) {
           do {
-            local_res10 = R_VOL_AddVolumetric(pGVar1->sceneVolumetrics + uVar9,pGVar1,uVar4,
-                                              local_res20,fVar10,local_res10,0x80,local_res18);
-            uVar8 = (int)uVar9 + 1;
-            uVar9 = (ulonglong)uVar8;
-          } while (uVar8 < pGVar1->sceneVolumetricCount);
+            local_res10 = R_VOL_AddVolumetric(data->sceneVolumetrics + uVar6,data,volumetricFrame,
+                                              local_res20,time,local_res10,0x80,local_res18);
+            uVar5 = (int)uVar6 + 1;
+            uVar6 = (ulonglong)uVar5;
+          } while (uVar5 < data->sceneVolumetricCount);
         }
         R_FlushDescriptorTable(local_res20);
-        R_VOL_CullLightGrids(pGVar1->viewInfo + pGVar1->viewInfoIndex,pGVar1);
-        s_volumetricGlob.volumeCount[uVar4] = local_res10;
+        R_VOL_CullLightGrids(data->viewInfo + data->viewInfoIndex,data);
+        s_volumetricGlob.volumeCount[volumetricFrame] = local_res10;
         return;
       }
-      uVar5 = puVar2[uVar9];
+      uVar2 = puVar1[uVar6];
     }
-    uVar7 = LZCOUNT(uVar5);
-    if (0x1f < uVar7) break;
-    uVar6 = 0x80000000 >> ((byte)uVar7 & 0x1f);
-    if ((uVar5 & uVar6) == 0) {
+    uVar4 = LZCOUNT(uVar2);
+    if (0x1f < uVar4) break;
+    uVar3 = 0x80000000 >> ((byte)uVar4 & 0x1f);
+    if ((uVar2 & uVar3) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_visdata_inline.h",0x35,
                          ASSERT_TYPE_ASSERT,"(visdata & bit)","%s");
     }
-    uVar5 = ~uVar6 & uVar5;
+    uVar2 = ~uVar3 & uVar2;
     local_res10 = R_VOL_AddVolumetric(((rgp.world)->draw).volumetrics.volumetrics +
-                                      ((int)uVar9 * 0x20 + uVar7),pGVar1,uVar4,pGVar3,fVar10,
-                                      local_res10,0x80,local_res18);
+                                      ((int)uVar6 * 0x20 + uVar4),data,volumetricFrame,
+                                      currentVolumetricNoiseTexturesArray,time,local_res10,0x80,
+                                      local_res18);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
@@ -1881,7 +1883,7 @@ void __cdecl R_VOL_AddVolumetrics(void *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_VOL_UseLocalMedia(GfxBackEndData *param_1,GfxViewInfo *param_2)
+bool __cdecl R_VOL_UseLocalMedia(GfxBackEndData *data,GfxViewInfo *viewInfo)
 
 {
   bool bVar1;
@@ -1893,8 +1895,8 @@ bool __cdecl R_VOL_UseLocalMedia(GfxBackEndData *param_1,GfxViewInfo *param_2)
   else {
     bVar1 = true;
   }
-  if (((s_volumetricGlob.volumeCount[param_1->volumetricsIndex & 1] == 0) &&
-      ((param_2->brCircle).volumetricDensity <= 0.0)) && (!bVar1)) {
+  if (((s_volumetricGlob.volumeCount[data->volumetricsIndex & 1] == 0) &&
+      ((viewInfo->brCircle).volumetricDensity <= 0.0)) && (!bVar1)) {
     return false;
   }
   return true;
@@ -1917,17 +1919,17 @@ bool __cdecl R_VOL_UseLocalMedia(GfxBackEndData *param_1,GfxViewInfo *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_VOL_AnyVisible(GfxViewInfo *param_1)
+bool __cdecl R_VOL_AnyVisible(GfxViewInfo *viewInfo)
 
 {
   bool bVar1;
   
   bVar1 = R_UseBakedLighting();
-  if ((bVar1) && ((param_1->volumetrics).enabled != false)) {
-    if (0.0 < (param_1->volumetrics).airDensity) {
+  if ((bVar1) && ((viewInfo->volumetrics).enabled != false)) {
+    if (0.0 < (viewInfo->volumetrics).airDensity) {
       return true;
     }
-    bVar1 = R_VOL_UseLocalMedia((param_1->input).data,param_1);
+    bVar1 = R_VOL_UseLocalMedia((viewInfo->input).data,viewInfo);
     return bVar1;
   }
   return false;
@@ -1963,7 +1965,8 @@ bool __cdecl R_VOL_AnyVisible(GfxViewInfo *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_VOL_GetAccumImages(GfxViewInfo *param_1,GfxImage **param_2,GfxImage **param_3,GfxImage **param_4)
+R_VOL_GetAccumImages
+          (GfxViewInfo *viewInfo,GfxImage **scattering,GfxImage **extinction,GfxImage **visibility)
 
 {
   bool bVar1;
@@ -1971,25 +1974,25 @@ R_VOL_GetAccumImages(GfxViewInfo *param_1,GfxImage **param_2,GfxImage **param_3,
   GfxImage *pGVar3;
   
   bVar1 = R_UseBakedLighting();
-  if ((bVar1) && ((param_1->volumetrics).enabled != false)) {
-    if ((param_1->volumetrics).airDensity <= 0.0) {
-      bVar1 = R_VOL_UseLocalMedia((param_1->input).data,param_1);
+  if ((bVar1) && ((viewInfo->volumetrics).enabled != false)) {
+    if ((viewInfo->volumetrics).airDensity <= 0.0) {
+      bVar1 = R_VOL_UseLocalMedia((viewInfo->input).data,viewInfo);
       if (!bVar1) goto LAB_1421bc7fc;
     }
     pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)(s_volumetricGlob.scatterImage + 2));
-    *param_2 = &(pRVar2->m_image).m_base;
+    *scattering = &(pRVar2->m_image).m_base;
     pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)(s_volumetricGlob.extinctionImage + 2));
-    *param_3 = &(pRVar2->m_image).m_base;
+    *extinction = &(pRVar2->m_image).m_base;
     pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)s_volumetricGlob.ambientVisibilityImage);
     pGVar3 = &(pRVar2->m_image).m_base;
   }
   else {
 LAB_1421bc7fc:
-    *param_2 = rgp.blackImage3D;
-    *param_3 = rgp.whiteImage3D;
+    *scattering = rgp.blackImage3D;
+    *extinction = rgp.whiteImage3D;
     pGVar3 = rgp.whiteImage;
   }
-  *param_4 = pGVar3;
+  *visibility = pGVar3;
   return;
 }
 
@@ -2017,7 +2020,8 @@ LAB_1421bc7fc:
 
 void __cdecl
 R_VOL_SetConstantsCommon
-          (VolumetricConstants *param_1,GfxViewInfo *param_2,VolumetricPass param_3,bool param_4)
+          (VolumetricConstants *consts,GfxViewInfo *viewInfo,VolumetricPass pass,
+          bool temporalBlendExtinction)
 
 {
   LocalClientNum_t LVar1;
@@ -2033,51 +2037,51 @@ R_VOL_SetConstantsCommon
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x339,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  LVar1 = param_2->clientIndex;
+  LVar1 = viewInfo->clientIndex;
   uVar4 = *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 8);
   uVar5 = *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 0x10);
   uVar6 = *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 0x18);
-  *(undefined8 *)&(param_1->viewProjMatrixPrevFrame).m =
+  *(undefined8 *)&(consts->viewProjMatrixPrevFrame).m =
        *(undefined8 *)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m;
-  *(undefined8 *)((longlong)&(param_1->viewProjMatrixPrevFrame).m + 8) = uVar4;
-  *(undefined8 *)((longlong)&(param_1->viewProjMatrixPrevFrame).m + 0x10) = uVar5;
-  *(undefined8 *)((longlong)&(param_1->viewProjMatrixPrevFrame).m + 0x18) = uVar6;
+  *(undefined8 *)((longlong)&(consts->viewProjMatrixPrevFrame).m + 8) = uVar4;
+  *(undefined8 *)((longlong)&(consts->viewProjMatrixPrevFrame).m + 0x10) = uVar5;
+  *(undefined8 *)((longlong)&(consts->viewProjMatrixPrevFrame).m + 0x18) = uVar6;
   uVar4 = *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 0x28);
   uVar5 = *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 0x30);
   uVar6 = *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 0x38);
-  *(undefined8 *)((longlong)&(param_1->viewProjMatrixPrevFrame).m + 0x20) =
+  *(undefined8 *)((longlong)&(consts->viewProjMatrixPrevFrame).m + 0x20) =
        *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 0x20);
-  *(undefined8 *)((longlong)&(param_1->viewProjMatrixPrevFrame).m + 0x28) = uVar4;
-  *(undefined8 *)((longlong)&(param_1->viewProjMatrixPrevFrame).m + 0x30) = uVar5;
-  *(undefined8 *)((longlong)&(param_1->viewProjMatrixPrevFrame).m + 0x38) = uVar6;
+  *(undefined8 *)((longlong)&(consts->viewProjMatrixPrevFrame).m + 0x28) = uVar4;
+  *(undefined8 *)((longlong)&(consts->viewProjMatrixPrevFrame).m + 0x30) = uVar5;
+  *(undefined8 *)((longlong)&(consts->viewProjMatrixPrevFrame).m + 0x38) = uVar6;
   MatrixForViewerOrthogonal
-            ((vec3_t *)((longlong)&param_2->field0_0x0 + 0x100),
-             (tmat33_t<vec3_t> *)((longlong)&param_2->field0_0x0 + 0x10c),&local_68);
+            ((vec3_t *)((longlong)&viewInfo->field0_0x0 + 0x100),
+             (tmat33_t<vec3_t> *)((longlong)&viewInfo->field0_0x0 + 0x10c),&local_68);
   MatrixMultiply44Aligned
-            (&local_68,(tmat44_t<vec4_t> *)((longlong)&param_2->field0_0x0 + 0x40),
-             (tmat44_t<vec4_t> *)param_1);
-  if (param_3 == VOLUMETRIC_PASS_ACCUMULATE) {
-    LVar1 = param_2->clientIndex;
-    uVar4 = *(undefined8 *)((longlong)&(param_1->viewProjMatrix).m + 8);
-    uVar5 = *(undefined8 *)((longlong)&(param_1->viewProjMatrix).m + 0x10);
-    uVar6 = *(undefined8 *)((longlong)&(param_1->viewProjMatrix).m + 0x18);
+            (&local_68,(tmat44_t<vec4_t> *)((longlong)&viewInfo->field0_0x0 + 0x40),
+             (tmat44_t<vec4_t> *)consts);
+  if (pass == VOLUMETRIC_PASS_ACCUMULATE) {
+    LVar1 = viewInfo->clientIndex;
+    uVar4 = *(undefined8 *)((longlong)&(consts->viewProjMatrix).m + 8);
+    uVar5 = *(undefined8 *)((longlong)&(consts->viewProjMatrix).m + 0x10);
+    uVar6 = *(undefined8 *)((longlong)&(consts->viewProjMatrix).m + 0x18);
     *(undefined8 *)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m =
-         *(undefined8 *)&(param_1->viewProjMatrix).m;
+         *(undefined8 *)&(consts->viewProjMatrix).m;
     *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 8) = uVar4;
     *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 0x10) =
          uVar5;
     *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 0x18) =
          uVar6;
-    uVar4 = *(undefined8 *)((longlong)&(param_1->viewProjMatrix).m + 0x28);
-    uVar5 = *(undefined8 *)((longlong)&(param_1->viewProjMatrix).m + 0x30);
-    uVar6 = *(undefined8 *)((longlong)&(param_1->viewProjMatrix).m + 0x38);
+    uVar4 = *(undefined8 *)((longlong)&(consts->viewProjMatrix).m + 0x28);
+    uVar5 = *(undefined8 *)((longlong)&(consts->viewProjMatrix).m + 0x30);
+    uVar6 = *(undefined8 *)((longlong)&(consts->viewProjMatrix).m + 0x38);
     *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 0x20) =
-         *(undefined8 *)((longlong)&(param_1->viewProjMatrix).m + 0x20);
+         *(undefined8 *)((longlong)&(consts->viewProjMatrix).m + 0x20);
     *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 0x28) =
          uVar4;
     *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 0x30) =
@@ -2085,46 +2089,46 @@ R_VOL_SetConstantsCommon
     *(undefined8 *)((longlong)&s_volumetricGlob.viewProjMatrixPrevFrame[(int)LVar1].m + 0x38) =
          uVar6;
   }
-  param_1->airDensity = (param_2->volumetrics).airDensity * 0.01;
-  param_1->absorption = (param_2->volumetrics).absorption;
-  (param_1->albedo).v[0] = (param_2->volumetrics).albedo.v[0];
-  (param_1->albedo).v[1] = (param_2->volumetrics).albedo.v[1];
-  (param_1->albedo).v[2] = (param_2->volumetrics).albedo.v[2];
-  param_1->sunAnisotropy = (param_2->volumetrics).sunAnisotropy;
-  param_1->attenuationClamp = (param_2->volumetrics).attenuationClamp;
-  fVar7 = (param_2->volumetrics).bulbAttenClamp;
-  param_1->bulbAttenClampSq = fVar7 * fVar7;
+  consts->airDensity = (viewInfo->volumetrics).airDensity * 0.01;
+  consts->absorption = (viewInfo->volumetrics).absorption;
+  (consts->albedo).v[0] = (viewInfo->volumetrics).albedo.v[0];
+  (consts->albedo).v[1] = (viewInfo->volumetrics).albedo.v[1];
+  (consts->albedo).v[2] = (viewInfo->volumetrics).albedo.v[2];
+  consts->sunAnisotropy = (viewInfo->volumetrics).sunAnisotropy;
+  consts->attenuationClamp = (viewInfo->volumetrics).attenuationClamp;
+  fVar7 = (viewInfo->volumetrics).bulbAttenClamp;
+  consts->bulbAttenClampSq = fVar7 * fVar7;
   fVar8 = 0.0;
-  param_1->volumeCount = s_volumetricGlob.volumeCount[((param_2->input).data)->volumetricsIndex & 1]
+  consts->volumeCount = s_volumetricGlob.volumeCount[((viewInfo->input).data)->volumetricsIndex & 1]
   ;
-  param_1->heightFogBase = (param_2->volumetrics).heightFogBaseHeight;
-  param_1->heightFogExponent = 0.0;
-  fVar7 = (param_2->volumetrics).heightFogHalfPlaneDistance;
+  consts->heightFogBase = (viewInfo->volumetrics).heightFogBaseHeight;
+  consts->heightFogExponent = 0.0;
+  fVar7 = (viewInfo->volumetrics).heightFogHalfPlaneDistance;
   if (fVar7 != 0.0) {
     auVar3 = vmaxss_avx(ZEXT416((uint)fVar7),ZEXT416(0x3dcccccd));
-    param_1->heightFogExponent = -0.6931472 / auVar3._0_4_;
+    consts->heightFogExponent = -0.6931472 / auVar3._0_4_;
   }
-  fVar7 = (float)(param_2->sceneViewport).width;
-  uVar2 = (param_2->sceneViewport).height;
-  (param_1->renderTargetSize).v[0] = fVar7;
-  (param_1->renderTargetSize).v[2] = 1.0 / fVar7;
+  fVar7 = (float)(viewInfo->sceneViewport).width;
+  uVar2 = (viewInfo->sceneViewport).height;
+  (consts->renderTargetSize).v[0] = fVar7;
+  (consts->renderTargetSize).v[2] = 1.0 / fVar7;
   fVar7 = (float)uVar2;
-  (param_1->renderTargetSize).v[1] = fVar7;
-  (param_1->renderTargetSize).v[3] = 1.0 / fVar7;
-  (param_1->frustumSize).v[0] = (param_2->frustumGrid).voxelCountX;
-  (param_1->frustumSize).v[1] = (param_2->frustumGrid).voxelCountY;
-  (param_1->frustumSize).v[2] = 0x80;
-  (param_1->clusterSize).v[0] = (float)(param_2->frustumGrid).clusterCountX;
-  (param_1->clusterSize).v[1] = (float)(param_2->frustumGrid).clusterCountY;
-  (param_1->temporalBlend).v[0] = (param_2->volumetrics).scatterTemporalFactor;
-  if (param_4) {
-    fVar8 = (param_2->volumetrics).densityTemporalFactor;
+  (consts->renderTargetSize).v[1] = fVar7;
+  (consts->renderTargetSize).v[3] = 1.0 / fVar7;
+  (consts->frustumSize).v[0] = (viewInfo->frustumGrid).voxelCountX;
+  (consts->frustumSize).v[1] = (viewInfo->frustumGrid).voxelCountY;
+  (consts->frustumSize).v[2] = 0x80;
+  (consts->clusterSize).v[0] = (float)(viewInfo->frustumGrid).clusterCountX;
+  (consts->clusterSize).v[1] = (float)(viewInfo->frustumGrid).clusterCountY;
+  (consts->temporalBlend).v[0] = (viewInfo->volumetrics).scatterTemporalFactor;
+  if (temporalBlendExtinction) {
+    fVar8 = (viewInfo->volumetrics).densityTemporalFactor;
   }
-  (param_1->temporalBlend).v[1] = fVar8;
-  (param_1->temporalBlend).v[2] = (float)(r_volumetricsGamma->current).integer;
-  (param_1->temporalBlend).v[3] = (param_2->volumetrics).ambientTemporalFactor;
-  uVar2 = ((param_2->input).data)->volumetricsIndex;
-  param_1->frame = uVar2;
+  (consts->temporalBlend).v[1] = fVar8;
+  (consts->temporalBlend).v[2] = (float)(r_volumetricsGamma->current).integer;
+  (consts->temporalBlend).v[3] = (viewInfo->volumetrics).ambientTemporalFactor;
+  uVar2 = ((viewInfo->input).data)->volumetricsIndex;
+  consts->frame = uVar2;
   if (0x45f < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x36a,
@@ -2152,15 +2156,15 @@ R_VOL_SetConstantsCommon
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxGpuLightGrid * __cdecl R_VOL_GetBestLightGrid(GfxBackEndData *param_1)
+GfxGpuLightGrid * __cdecl R_VOL_GetBestLightGrid(GfxBackEndData *data)
 
 {
   int iVar1;
   GfxGpuLightGrid **ppGVar2;
   
-  iVar1 = R_GetNumActiveLightGrids(param_1);
+  iVar1 = R_GetNumActiveLightGrids(data);
   if (0 < iVar1) {
-    ppGVar2 = R_GetActiveLightGridsList(param_1);
+    ppGVar2 = R_GetActiveLightGridsList(data);
     return *ppGVar2;
   }
   return (GfxGpuLightGrid *)0x0;
@@ -2183,7 +2187,7 @@ GfxGpuLightGrid * __cdecl R_VOL_GetBestLightGrid(GfxBackEndData *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_VOL_SetConstantsMaxFloatZ(VolumetricConstants *param_1,GfxViewInfo *param_2)
+void __cdecl R_VOL_SetConstantsMaxFloatZ(VolumetricConstants *consts,GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
@@ -2196,17 +2200,17 @@ void __cdecl R_VOL_SetConstantsMaxFloatZ(VolumetricConstants *param_1,GfxViewInf
   float fVar8;
   float fVar9;
   
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x3a4,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  uVar1 = (param_2->frustumGrid).voxelCountX;
-  uVar2 = param_2->reProjFloatZHeight;
-  uVar3 = (param_2->frustumGrid).voxelCountY;
-  fVar8 = (float)(int)param_2->reProjFloatZWidth;
-  iVar4 = (int)param_2->reProjFloatZWidth / (int)uVar1;
-  (param_1->floatZVolRcpRes).v[0] = 1.0 / fVar8;
+  uVar1 = (viewInfo->frustumGrid).voxelCountX;
+  uVar2 = viewInfo->reProjFloatZHeight;
+  uVar3 = (viewInfo->frustumGrid).voxelCountY;
+  fVar8 = (float)(int)viewInfo->reProjFloatZWidth;
+  iVar4 = (int)viewInfo->reProjFloatZWidth / (int)uVar1;
+  (consts->floatZVolRcpRes).v[0] = 1.0 / fVar8;
   if (iVar4 < 1) {
     iVar4 = 1;
   }
@@ -2217,36 +2221,36 @@ void __cdecl R_VOL_SetConstantsMaxFloatZ(VolumetricConstants *param_1,GfxViewInf
   }
   iVar6 = (iVar4 + 1) / 2;
   iVar7 = (iVar5 + 1) / 2;
-  (param_1->floatZVolRcpRes).v[1] = 1.0 / fVar9;
-  (param_1->maxVolDepthPixelsSize).v[0] = fVar8 / (float)(int)uVar1;
-  (param_1->maxVolDepthPixelsSize).v[1] = fVar9 / (float)(int)uVar3;
-  (param_1->maxVolDepthOffset).v[0] = -(iVar6 + iVar4);
-  (param_1->maxVolDepthOffset).v[1] = -(iVar7 + iVar5);
-  (param_1->maxVolDepthItrCount).v[0] = iVar4 * 3 + iVar6 * 2;
-  (param_1->maxVolDepthItrCount).v[1] = iVar5 * 3 + iVar7 * 2;
-  uVar1 = (param_2->frustumGrid).clusterCountX;
-  uVar2 = param_2->ambientVisibilityHeight;
-  uVar3 = (param_2->frustumGrid).clusterCountY;
-  fVar8 = (float)(int)param_2->ambientVisibilityWidth;
-  iVar4 = (int)param_2->ambientVisibilityWidth / (int)uVar1;
+  (consts->floatZVolRcpRes).v[1] = 1.0 / fVar9;
+  (consts->maxVolDepthPixelsSize).v[0] = fVar8 / (float)(int)uVar1;
+  (consts->maxVolDepthPixelsSize).v[1] = fVar9 / (float)(int)uVar3;
+  (consts->maxVolDepthOffset).v[0] = -(iVar6 + iVar4);
+  (consts->maxVolDepthOffset).v[1] = -(iVar7 + iVar5);
+  (consts->maxVolDepthItrCount).v[0] = iVar4 * 3 + iVar6 * 2;
+  (consts->maxVolDepthItrCount).v[1] = iVar5 * 3 + iVar7 * 2;
+  uVar1 = (viewInfo->frustumGrid).clusterCountX;
+  uVar2 = viewInfo->ambientVisibilityHeight;
+  uVar3 = (viewInfo->frustumGrid).clusterCountY;
+  fVar8 = (float)(int)viewInfo->ambientVisibilityWidth;
+  iVar4 = (int)viewInfo->ambientVisibilityWidth / (int)uVar1;
   if (iVar4 < 1) {
     iVar4 = 1;
   }
   iVar5 = (int)uVar2 / (int)uVar3;
-  (param_1->floatZAmbientRcpRes).v[0] = 1.0 / fVar8;
+  (consts->floatZAmbientRcpRes).v[0] = 1.0 / fVar8;
   if (iVar5 < 1) {
     iVar5 = 1;
   }
   fVar9 = (float)(int)uVar2;
-  (param_1->floatZAmbientRcpRes).v[1] = 1.0 / fVar9;
+  (consts->floatZAmbientRcpRes).v[1] = 1.0 / fVar9;
   iVar6 = (iVar4 + 1) / 2;
   iVar7 = (iVar5 + 1) / 2;
-  (param_1->maxAmbientDepthPixelsSize).v[0] = fVar8 / (float)(int)uVar1;
-  (param_1->maxAmbientDepthPixelsSize).v[1] = fVar9 / (float)(int)uVar3;
-  (param_1->maxAmbientDepthOffset).v[0] = -(iVar6 + iVar4);
-  (param_1->maxAmbientDepthOffset).v[1] = -(iVar7 + iVar5);
-  (param_1->maxAmbientDepthItrCount).v[0] = iVar4 * 3 + iVar6 * 2;
-  (param_1->maxAmbientDepthItrCount).v[1] = iVar5 * 3 + iVar7 * 2;
+  (consts->maxAmbientDepthPixelsSize).v[0] = fVar8 / (float)(int)uVar1;
+  (consts->maxAmbientDepthPixelsSize).v[1] = fVar9 / (float)(int)uVar3;
+  (consts->maxAmbientDepthOffset).v[0] = -(iVar6 + iVar4);
+  (consts->maxAmbientDepthOffset).v[1] = -(iVar7 + iVar5);
+  (consts->maxAmbientDepthItrCount).v[0] = iVar4 * 3 + iVar6 * 2;
+  (consts->maxAmbientDepthItrCount).v[1] = iVar5 * 3 + iVar7 * 2;
   return;
 }
 
@@ -2272,8 +2276,8 @@ void __cdecl R_VOL_SetConstantsMaxFloatZ(VolumetricConstants *param_1,GfxViewInf
 /* WARNING: Enum "VolumetricPass": Some values do not have unique names */
 
 void __cdecl
-R_VOL_SetConstants(ComputeCmdBufState *param_1,GfxViewInfo *param_2,VolumetricPass param_3,
-                  bool param_4,uint param_5)
+R_VOL_SetConstants(ComputeCmdBufState *state,GfxViewInfo *viewInfo,VolumetricPass pass,
+                  bool temporalBlendExtinction,uint shaderFlag)
 
 {
   dvar_t *pdVar1;
@@ -2282,28 +2286,28 @@ R_VOL_SetConstants(ComputeCmdBufState *param_1,GfxViewInfo *param_2,VolumetricPa
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x3e1,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
   memset(&local_178,0,0x140);
-  R_VOL_SetConstantsCommon(&local_178,param_2,param_3,param_4);
+  R_VOL_SetConstantsCommon(&local_178,viewInfo,pass,temporalBlendExtinction);
   pdVar1 = r_volumetricsAmbientBlur;
-  if (param_3 == VOLUMETRIC_PASS_MAX_FLOATZ) {
-    R_VOL_SetConstantsMaxFloatZ(&local_178,param_2);
+  if (pass == VOLUMETRIC_PASS_MAX_FLOATZ) {
+    R_VOL_SetConstantsMaxFloatZ(&local_178,viewInfo);
   }
-  else if (param_3 == VOLUMETRIC_PASS_LIGHTGRID) {
-    if (param_2 == (GfxViewInfo *)0x0) {
+  else if (pass == VOLUMETRIC_PASS_LIGHTGRID) {
+    if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x37f,
                          ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
     }
-    if ((param_2->volumetrics).teleported != false) {
+    if ((viewInfo->volumetrics).teleported != false) {
       local_178.flags = local_178.flags | 1;
     }
   }
-  else if (param_3 == VOLUMETRIC_PASS_AMBIENT_BLUR) {
+  else if (pass == VOLUMETRIC_PASS_AMBIENT_BLUR) {
     if (r_volumetricsAmbientBlur == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x288,
@@ -2312,19 +2316,19 @@ R_VOL_SetConstants(ComputeCmdBufState *param_1,GfxViewInfo *param_2,VolumetricPa
     Dvar_CheckFrontendServerThread(r_volumetricsAmbientBlur);
     local_178.ambientBlurRadius = (pdVar1->current).value * 0.5;
   }
-  else if (param_3 == VOLUMETRIC_PASS_SCATTER) {
-    if (param_2 == (GfxViewInfo *)0x0) {
+  else if (pass == VOLUMETRIC_PASS_SCATTER) {
+    if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x394,
                          ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
     }
-    local_178.volumetricLightingScale._0_4_ = (param_2->volumetrics).sunBrightness;
-    local_178.volumetricLightingScale._4_4_ = (param_2->volumetrics).spotBrightness;
-    local_178.volumetricLightingScale._8_4_ = (param_2->volumetrics).omniBrightness;
-    local_178.volumetricLightingScale._12_4_ = (param_2->volumetrics).ambientBrightness;
-    local_178.flags = param_5;
+    local_178.volumetricLightingScale._0_4_ = (viewInfo->volumetrics).sunBrightness;
+    local_178.volumetricLightingScale._4_4_ = (viewInfo->volumetrics).spotBrightness;
+    local_178.volumetricLightingScale._8_4_ = (viewInfo->volumetrics).omniBrightness;
+    local_178.volumetricLightingScale._12_4_ = (viewInfo->volumetrics).ambientBrightness;
+    local_178.flags = shaderFlag;
   }
-  R_UploadAndSetComputeConstants(param_1,0,&local_178,0x140,(void *)0x0);
+  R_UploadAndSetComputeConstants(state,0,&local_178,0x140,(void *)0x0);
   return;
 }
 
@@ -2349,8 +2353,9 @@ R_VOL_SetConstants(ComputeCmdBufState *param_1,GfxViewInfo *param_2,VolumetricPa
 
 void __cdecl
 R_VOL_SetLightGridConstants
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxGpuLightGrid *param_3,int param_4,
-          int param_5,int param_6,int param_7,bool param_8)
+          (ComputeCmdBufState *state,GfxViewInfo *viewInfo,GfxGpuLightGrid *gpuLightGrid,
+          int lightGridIndex,int currFrameActiveGpuLightGridsIndex,
+          int prevFrameActiveGpuLightGridIndex,int numActiveLightGrids,bool temporalValid)
 
 {
   uint uVar1;
@@ -2366,26 +2371,26 @@ R_VOL_SetLightGridConstants
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x3f8,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
   local_58 = 0;
   local_50 = 0;
-  if (param_3 != (GfxGpuLightGrid *)0x0) {
-    uVar1 = (param_2->input).voxelTreeZoneIndex;
-    pGVar2 = param_3->zones + uVar1;
+  if (gpuLightGrid != (GfxGpuLightGrid *)0x0) {
+    uVar1 = (viewInfo->input).voxelTreeZoneIndex;
+    pGVar2 = gpuLightGrid->zones + uVar1;
     local_58._0_4_ = pGVar2->firstTetrahedron;
     local_58._4_4_ = pGVar2->firstVoxelTetrahedronIndex;
-    local_50 = param_3->zones[uVar1].voxelTetrahedronInternalNodeShift;
+    local_50 = gpuLightGrid->zones[uVar1].voxelTetrahedronInternalNodeShift;
   }
-  local_48 = param_5;
-  local_44 = param_6;
-  local_40 = param_7;
-  local_3c = (uint)param_8;
-  local_4c = param_4;
-  R_UploadAndSetComputeConstants(param_1,1,&local_58,0x20,(void *)0x0);
+  local_48 = currFrameActiveGpuLightGridsIndex;
+  local_44 = prevFrameActiveGpuLightGridIndex;
+  local_40 = numActiveLightGrids;
+  local_3c = (uint)temporalValid;
+  local_4c = lightGridIndex;
+  R_UploadAndSetComputeConstants(state,1,&local_58,0x20,(void *)0x0);
   return;
 }
 
@@ -2424,8 +2429,8 @@ R_VOL_SetLightGridConstants
 
 void __cdecl
 R_VOL_FrustumGridCluster
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          GfxWrappedRWBuffer *param_4,GfxWrappedRWBuffer *param_5)
+          (ComputeCmdBufState *state,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          GfxWrappedRWBuffer *volumeClusterBuffer,GfxWrappedRWBuffer *featureClusterBuffer)
 
 {
   uint uVar1;
@@ -2437,7 +2442,7 @@ R_VOL_FrustumGridCluster
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  uVar3 = param_3->volumetricsIndex & 1;
+  uVar3 = data->volumetricsIndex & 1;
   uVar1 = s_volumetricGlob.volumeCount[uVar3];
   R_UpdateGfxWrappedBuffer
             (s_volumetricGlob.volumetricVolumeBuffers + uVar3,
@@ -2445,31 +2450,31 @@ R_VOL_FrustumGridCluster
   R_UpdateGfxWrappedBuffer
             (s_volumetricGlob.volumetricObbBuffers + uVar3,
              s_volumetricGlob.writeVolumetricObbData[uVar3],uVar1 * 0x3c);
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x3e1,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
   memset(&local_198,0,0x140);
-  R_VOL_SetConstantsCommon(&local_198,param_2,VOLUMETRIC_PASS_CLUSTERING,false);
-  R_UploadAndSetComputeConstants(param_1,0,&local_198,0x140,(void *)0x0);
-  local_1a8[0] = (GfxTexture *)param_3->globalSceneConstantBuffer->_padding_;
-  R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)local_1a8);
-  R_SetComputeShader(param_1,rgp.frustumGridClusterVolumetricsComputeShader);
+  R_VOL_SetConstantsCommon(&local_198,viewInfo,VOLUMETRIC_PASS_CLUSTERING,false);
+  R_UploadAndSetComputeConstants(state,0,&local_198,0x140,(void *)0x0);
+  local_1a8[0] = (GfxTexture *)data->globalSceneConstantBuffer->_padding_;
+  R_SetComputeConstantBuffers(state,7,1,(ID3D12Resource **)local_1a8);
+  R_SetComputeShader(state,rgp.frustumGridClusterVolumetricsComputeShader);
   pGVar2 = s_volumetricHeightfield;
   if (s_volumetricHeightfield == (GfxImage *)0x0) {
     pGVar2 = rgp.blackImage;
   }
   local_1a8[0] = R_Texture_GetResident(pGVar2->textureId);
-  R_SetComputeTextures(param_1,0x21,1,local_1a8);
+  R_SetComputeTextures(state,0x21,1,local_1a8);
   local_1a8[0] = (GfxTexture *)&s_volumetricGlob.volumetricObbBuffers[uVar3]._padding_;
-  R_SetComputeViews(param_1,0xb,1,(GfxShaderBufferView **)local_1a8);
-  local_1a8[0] = (GfxTexture *)&param_4->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)local_1a8,(uint *)0x0);
-  local_1a8[0] = (GfxTexture *)&param_5->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)local_1a8,(uint *)0x0);
-  R_Dispatch(param_1,(uint)((ulonglong)(param_2->frustumGrid).clusterCountX + 3 >> 2),
-             (uint)((ulonglong)(param_2->frustumGrid).clusterCountY + 3 >> 2),8);
+  R_SetComputeViews(state,0xb,1,(GfxShaderBufferView **)local_1a8);
+  local_1a8[0] = (GfxTexture *)&volumeClusterBuffer->rwView;
+  R_SetComputeRWViewsWithCounters(state,0,1,(GfxShaderBufferRWView **)local_1a8,(uint *)0x0);
+  local_1a8[0] = (GfxTexture *)&featureClusterBuffer->rwView;
+  R_SetComputeRWViewsWithCounters(state,1,1,(GfxShaderBufferRWView **)local_1a8,(uint *)0x0);
+  R_Dispatch(state,(uint)((ulonglong)(viewInfo->frustumGrid).clusterCountX + 3 >> 2),
+             (uint)((ulonglong)(viewInfo->frustumGrid).clusterCountY + 3 >> 2),8);
   return;
 }
 
@@ -2508,9 +2513,10 @@ R_VOL_FrustumGridCluster
 
 void __cdecl
 R_VOL_FillIndirectScattering
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxWrappedBuffer *param_3,
-          GfxWrappedBuffer *param_4,GfxWrappedBuffer *param_5,R_RT_BufferHandle *param_6,
-          R_RT_BufferHandle *param_7,R_RT_ColorHandle *param_8)
+          (ComputeCmdBufState *state,GfxViewInfo *viewInfo,GfxWrappedBuffer *volClusterBuffer,
+          GfxWrappedBuffer *featureClusterBuffer,GfxWrappedBuffer *lightClusterBuffer,
+          R_RT_BufferHandle *froxelIndirectBuffer,R_RT_BufferHandle *froxelIDBuffer,
+          R_RT_ColorHandle *visibilityTexture)
 
 {
   GfxWrappedRWBuffer *pGVar1;
@@ -2521,42 +2527,42 @@ R_VOL_FillIndirectScattering
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x3e1,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
   memset(&local_198,0,0x140);
-  R_VOL_SetConstantsCommon(&local_198,param_2,VOLUMETRIC_PASS_SCATTER,false);
-  if (param_2 == (GfxViewInfo *)0x0) {
+  R_VOL_SetConstantsCommon(&local_198,viewInfo,VOLUMETRIC_PASS_SCATTER,false);
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x394,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  local_198.volumetricLightingScale._0_4_ = (param_2->volumetrics).sunBrightness;
-  local_198.volumetricLightingScale._4_4_ = (param_2->volumetrics).spotBrightness;
-  local_198.volumetricLightingScale._8_4_ = (param_2->volumetrics).omniBrightness;
-  local_198.volumetricLightingScale._12_4_ = (param_2->volumetrics).ambientBrightness;
+  local_198.volumetricLightingScale._0_4_ = (viewInfo->volumetrics).sunBrightness;
+  local_198.volumetricLightingScale._4_4_ = (viewInfo->volumetrics).spotBrightness;
+  local_198.volumetricLightingScale._8_4_ = (viewInfo->volumetrics).omniBrightness;
+  local_198.volumetricLightingScale._12_4_ = (viewInfo->volumetrics).ambientBrightness;
   local_198.flags = 0;
-  R_UploadAndSetComputeConstants(param_1,0,&local_198,0x140,(void *)0x0);
-  R_SetComputeShader(param_1,rgp.fillIndirectScattering);
-  pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_7);
+  R_UploadAndSetComputeConstants(state,0,&local_198,0x140,(void *)0x0);
+  R_SetComputeShader(state,rgp.fillIndirectScattering);
+  pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)froxelIDBuffer);
   local_1a8[0] = (GfxTexture *)&pGVar1->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)local_1a8,(uint *)0x0);
-  pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
+  R_SetComputeRWViewsWithCounters(state,1,1,(GfxShaderBufferRWView **)local_1a8,(uint *)0x0);
+  pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)froxelIndirectBuffer);
   local_1a8[0] = (GfxTexture *)&pGVar1->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)local_1a8,(uint *)0x0);
-  local_1a8[0] = (GfxTexture *)&param_3->_padding_;
-  R_SetComputeViews(param_1,0xd,1,(GfxShaderBufferView **)local_1a8);
-  local_1a8[0] = (GfxTexture *)&param_4->_padding_;
-  R_SetComputeViews(param_1,0x1d,1,(GfxShaderBufferView **)local_1a8);
-  local_1a8[0] = (GfxTexture *)&param_5->_padding_;
-  R_SetComputeViews(param_1,10,1,(GfxShaderBufferView **)local_1a8);
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_8);
+  R_SetComputeRWViewsWithCounters(state,0,1,(GfxShaderBufferRWView **)local_1a8,(uint *)0x0);
+  local_1a8[0] = (GfxTexture *)&volClusterBuffer->_padding_;
+  R_SetComputeViews(state,0xd,1,(GfxShaderBufferView **)local_1a8);
+  local_1a8[0] = (GfxTexture *)&featureClusterBuffer->_padding_;
+  R_SetComputeViews(state,0x1d,1,(GfxShaderBufferView **)local_1a8);
+  local_1a8[0] = (GfxTexture *)&lightClusterBuffer->_padding_;
+  R_SetComputeViews(state,10,1,(GfxShaderBufferView **)local_1a8);
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)visibilityTexture);
   local_1a8[0] = R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0x10,1,local_1a8);
-  R_Dispatch(param_1,(param_2->frustumGrid).clusterCountX + 3 >> 2,
-             (param_2->frustumGrid).clusterCountY + 3 >> 2,
+  R_SetComputeTextures(state,0x10,1,local_1a8);
+  R_Dispatch(state,(viewInfo->frustumGrid).clusterCountX + 3 >> 2,
+             (viewInfo->frustumGrid).clusterCountY + 3 >> 2,
              s_volumetricGlob.clusterImageDepth + 3 >> 2);
   return;
 }
@@ -2594,106 +2600,107 @@ R_VOL_FillIndirectScattering
 
 void __cdecl
 R_VOL_SampleAmbientMultiLightGrid
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_Handle *param_3,
-          R_RT_Handle *param_4,R_RT_Handle *param_5,R_RT_Handle *param_6,R_RT_Handle *param_7,
-          R_RT_Handle *param_8)
+          (ComputeCmdBufState *state,GfxViewInfo *viewInfo,R_RT_Handle *visibilityCurrent,
+          R_RT_Handle *floatZ,R_RT_Handle *sampledLighting,R_RT_Handle *sampledLightingAlpha,
+          R_RT_Handle *tetIndexCurr,R_RT_Handle *tetIndexPrev)
 
 {
   uint uVar1;
   uint uVar2;
-  GfxGpuLightGrid *pGVar3;
-  int iVar4;
-  bool bVar5;
-  uint uVar6;
-  GfxWrappedBuffer *pGVar7;
-  R_RT_Surface *pRVar8;
-  GfxWrappedRWBuffer *pGVar9;
-  GfxGpuLightGrid **ppGVar10;
-  uint *puVar11;
-  ComputeShader *pCVar12;
-  int iVar13;
-  uint uVar14;
-  uint uVar15;
-  int iVar16;
+  GfxGpuLightGrid *gpuLightGrid;
+  int lightGridIndex;
+  bool bVar3;
+  uint uVar4;
+  GfxWrappedBuffer *pGVar5;
+  R_RT_Surface *pRVar6;
+  GfxWrappedRWBuffer *pGVar7;
+  GfxGpuLightGrid **ppGVar8;
+  uint *puVar9;
+  ComputeShader *computeShader;
+  int prevFrameActiveGpuLightGridIndex;
+  uint uVar10;
+  uint uVar11;
+  int currFrameActiveGpuLightGridsIndex;
   GfxTexture *local_res8;
   int local_res10;
   
-  (**(code **)(*(longlong *)param_1->_padding_ + 0x218))
-            ((longlong *)param_1->_padding_,0x8000000,0,0xffffffff00);
+  (**(code **)(*(longlong *)state->_padding_ + 0x218))
+            ((longlong *)state->_padding_,0x8000000,0,0xffffffff00);
   if (s_volumetricGlob.clusterImageDepth != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x456,
                        ASSERT_TYPE_ASSERT,
                        "(s_volumetricGlob.clusterImageDepth == ( ( 128 + 4 - 1 ) / 4 ))","%s");
   }
-  uVar1 = (param_2->frustumGrid).clusterCountX;
-  uVar2 = (param_2->frustumGrid).clusterCountY;
-  pCVar12 = rgp.sampleMultiLightGridVolumetricIso;
-  if ((param_2->volumetrics).sunAnisotropy != 0.0) {
-    pCVar12 = rgp.sampleMultiLightGridVolumetricAniso;
+  uVar1 = (viewInfo->frustumGrid).clusterCountX;
+  uVar2 = (viewInfo->frustumGrid).clusterCountY;
+  computeShader = rgp.sampleMultiLightGridVolumetricIso;
+  if ((viewInfo->volumetrics).sunAnisotropy != 0.0) {
+    computeShader = rgp.sampleMultiLightGridVolumetricAniso;
   }
-  R_SetComputeShader(param_1,pCVar12);
-  pGVar7 = R_GetFallbackProbe();
-  local_res8 = (GfxTexture *)&pGVar7->_padding_;
-  R_SetComputeViews(param_1,9,1,(GfxShaderBufferView **)&local_res8);
-  iVar16 = 0;
-  uVar15 = 0;
-  R_VOL_SetConstants(param_1,param_2,VOLUMETRIC_PASS_LIGHTGRID,false,0);
-  pGVar7 = R_GetActiveLightGrids((param_2->input).data);
-  local_res8 = (GfxTexture *)&pGVar7->_padding_;
-  R_SetComputeViews(param_1,0x1b,1,(GfxShaderBufferView **)&local_res8);
-  pRVar8 = R_RT_Handle::GetSurface(param_3);
-  local_res8 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0x10,1,&local_res8);
-  pRVar8 = R_RT_Handle::GetSurface(param_4);
-  local_res8 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0x13,1,&local_res8);
-  bVar5 = R_RT_Handle::IsValid(param_8);
-  if (bVar5) {
-    pGVar9 = R_RT_Handle::GetWrappedBuffer(param_8);
+  R_SetComputeShader(state,computeShader);
+  pGVar5 = R_GetFallbackProbe();
+  local_res8 = (GfxTexture *)&pGVar5->_padding_;
+  R_SetComputeViews(state,9,1,(GfxShaderBufferView **)&local_res8);
+  currFrameActiveGpuLightGridsIndex = 0;
+  uVar11 = 0;
+  R_VOL_SetConstants(state,viewInfo,VOLUMETRIC_PASS_LIGHTGRID,false,0);
+  pGVar5 = R_GetActiveLightGrids((viewInfo->input).data);
+  local_res8 = (GfxTexture *)&pGVar5->_padding_;
+  R_SetComputeViews(state,0x1b,1,(GfxShaderBufferView **)&local_res8);
+  pRVar6 = R_RT_Handle::GetSurface(visibilityCurrent);
+  local_res8 = R_Texture_GetResident((pRVar6->m_image).m_base.textureId);
+  R_SetComputeTextures(state,0x10,1,&local_res8);
+  pRVar6 = R_RT_Handle::GetSurface(floatZ);
+  local_res8 = R_Texture_GetResident((pRVar6->m_image).m_base.textureId);
+  R_SetComputeTextures(state,0x13,1,&local_res8);
+  bVar3 = R_RT_Handle::IsValid(tetIndexPrev);
+  if (bVar3) {
+    pGVar7 = R_RT_Handle::GetWrappedBuffer(tetIndexPrev);
   }
   else {
-    pGVar9 = (GfxWrappedRWBuffer *)&gfxBuf.dummyBuffer;
+    pGVar7 = (GfxWrappedRWBuffer *)&gfxBuf.dummyBuffer;
   }
-  local_res8 = (GfxTexture *)&pGVar9->_padding_;
-  R_SetComputeViews(param_1,0x1a,1,(GfxShaderBufferView **)&local_res8);
-  pGVar9 = R_RT_Handle::GetWrappedBuffer(param_5);
-  local_res8 = (GfxTexture *)&pGVar9->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,3,1,(GfxShaderBufferRWView **)&local_res8,(uint *)0x0);
-  pGVar9 = R_RT_Handle::GetWrappedBuffer(param_6);
-  local_res8 = (GfxTexture *)&pGVar9->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,4,1,(GfxShaderBufferRWView **)&local_res8,(uint *)0x0);
-  pGVar9 = R_RT_Handle::GetWrappedBuffer(param_7);
-  local_res8 = (GfxTexture *)&pGVar9->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,5,1,(GfxShaderBufferRWView **)&local_res8,(uint *)0x0);
-  bVar5 = R_RT_Handle::IsValid(param_8);
-  local_res8 = (GfxTexture *)CONCAT71(local_res8._1_7_,bVar5);
-  ppGVar10 = R_GetActiveLightGridsList((param_2->input).data);
-  puVar11 = R_GetPrevFrameLightGridIndicesList((param_2->input).data);
-  uVar6 = ((param_2->input).data)->volumetricsIndex;
-  uVar14 = s_volumetricGlob.activeLightGridsMask[uVar6 & 1];
-  if (bVar5) {
-    uVar15 = s_volumetricGlob.activeLightGridsMask[uVar6 - 1 & 1];
+  local_res8 = (GfxTexture *)&pGVar7->_padding_;
+  R_SetComputeViews(state,0x1a,1,(GfxShaderBufferView **)&local_res8);
+  pGVar7 = R_RT_Handle::GetWrappedBuffer(sampledLighting);
+  local_res8 = (GfxTexture *)&pGVar7->rwView;
+  R_SetComputeRWViewsWithCounters(state,3,1,(GfxShaderBufferRWView **)&local_res8,(uint *)0x0);
+  pGVar7 = R_RT_Handle::GetWrappedBuffer(sampledLightingAlpha);
+  local_res8 = (GfxTexture *)&pGVar7->rwView;
+  R_SetComputeRWViewsWithCounters(state,4,1,(GfxShaderBufferRWView **)&local_res8,(uint *)0x0);
+  pGVar7 = R_RT_Handle::GetWrappedBuffer(tetIndexCurr);
+  local_res8 = (GfxTexture *)&pGVar7->rwView;
+  R_SetComputeRWViewsWithCounters(state,5,1,(GfxShaderBufferRWView **)&local_res8,(uint *)0x0);
+  bVar3 = R_RT_Handle::IsValid(tetIndexPrev);
+  local_res8 = (GfxTexture *)CONCAT71(local_res8._1_7_,bVar3);
+  ppGVar8 = R_GetActiveLightGridsList((viewInfo->input).data);
+  puVar9 = R_GetPrevFrameLightGridIndicesList((viewInfo->input).data);
+  uVar4 = ((viewInfo->input).data)->volumetricsIndex;
+  uVar10 = s_volumetricGlob.activeLightGridsMask[uVar4 & 1];
+  if (bVar3) {
+    uVar11 = s_volumetricGlob.activeLightGridsMask[uVar4 - 1 & 1];
   }
-  local_res10 = POPCOUNT(uVar14);
-  for (; uVar14 != 0; uVar14 = uVar14 & uVar14 - 1) {
-    iVar4 = 0;
-    for (uVar6 = uVar14; (uVar6 & 1) == 0; uVar6 = uVar6 >> 1 | 0x80000000) {
-      iVar4 = iVar4 + 1;
+  local_res10 = POPCOUNT(uVar10);
+  for (; uVar10 != 0; uVar10 = uVar10 & uVar10 - 1) {
+    lightGridIndex = 0;
+    for (uVar4 = uVar10; (uVar4 & 1) == 0; uVar4 = uVar4 >> 1 | 0x80000000) {
+      lightGridIndex = lightGridIndex + 1;
     }
-    if (((int)puVar11[iVar4] < 0) ||
-       (uVar6 = 1 << ((byte)puVar11[iVar4] & 0x1f), (uVar15 & uVar6) == 0)) {
-      iVar13 = -1;
+    if (((int)puVar9[lightGridIndex] < 0) ||
+       (uVar4 = 1 << ((byte)puVar9[lightGridIndex] & 0x1f), (uVar11 & uVar4) == 0)) {
+      prevFrameActiveGpuLightGridIndex = -1;
     }
     else {
-      iVar13 = POPCOUNT(uVar6 - 1 & uVar15);
+      prevFrameActiveGpuLightGridIndex = POPCOUNT(uVar4 - 1 & uVar11);
     }
-    pGVar3 = ppGVar10[iVar4];
-    RB_GpuLightGrid_SetResouces(param_1,&param_2->input,pGVar3);
+    gpuLightGrid = ppGVar8[lightGridIndex];
+    RB_GpuLightGrid_SetResouces(state,&viewInfo->input,gpuLightGrid);
     R_VOL_SetLightGridConstants
-              (param_1,param_2,pGVar3,iVar4,iVar16,iVar13,local_res10,local_res8._0_1_);
-    R_Dispatch(param_1,uVar1 + 3 >> 2,uVar2 + 3 >> 2,8);
-    iVar16 = iVar16 + 1;
+              (state,viewInfo,gpuLightGrid,lightGridIndex,currFrameActiveGpuLightGridsIndex,
+               prevFrameActiveGpuLightGridIndex,local_res10,local_res8._0_1_);
+    R_Dispatch(state,uVar1 + 3 >> 2,uVar2 + 3 >> 2,8);
+    currFrameActiveGpuLightGridsIndex = currFrameActiveGpuLightGridsIndex + 1;
   }
   return;
 }
@@ -2744,84 +2751,85 @@ R_VOL_SampleAmbientMultiLightGrid
 
 void __cdecl
 R_VOL_CombineAmbientMultiLightGrid
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_Handle *param_3,
-          R_RT_Handle *param_4,R_RT_Handle *param_5,R_RT_Handle *param_6,R_RT_Handle *param_7,
-          R_RT_Handle *param_8,R_RT_Handle *param_9,R_RT_Handle *param_10)
+          (ComputeCmdBufState *state,GfxViewInfo *viewInfo,R_RT_Handle *ambientCurrent,
+          R_RT_Handle *ambientPrev,R_RT_Handle *visibilityCurrent,R_RT_Handle *visibilityPrev,
+          R_RT_Handle *floatZ,R_RT_Handle *ambientScene,R_RT_Handle *sampledLighting,
+          R_RT_Handle *sampledLightingAlpha)
 
 {
   ushort uVar1;
   ushort uVar2;
   uint uVar3;
-  GfxBackEndData *pGVar4;
+  GfxBackEndData *data;
   R_RT_Handle *this;
-  bool bVar5;
-  int iVar6;
-  GfxImage *pGVar7;
-  GfxGpuLightGrid **ppGVar8;
-  R_RT_Surface *pRVar9;
-  GfxWrappedRWBuffer *pGVar10;
-  GfxTextureId GVar11;
-  ComputeShader *pCVar12;
-  GfxGpuLightGrid *pGVar13;
+  bool bVar4;
+  int iVar5;
+  GfxImage *pGVar6;
+  GfxGpuLightGrid **ppGVar7;
+  R_RT_Surface *pRVar8;
+  GfxWrappedRWBuffer *pGVar9;
+  GfxTextureId GVar10;
+  ComputeShader *pCVar11;
+  GfxGpuLightGrid *gpuLightGrid;
   GfxTexture *local_res8;
   
-  (**(code **)(*(longlong *)param_1->_padding_ + 0x218))
-            ((longlong *)param_1->_padding_,0x8000000,0,0xffffffff00);
+  (**(code **)(*(longlong *)state->_padding_ + 0x218))
+            ((longlong *)state->_padding_,0x8000000,0,0xffffffff00);
   if ((s_world.precomputedSkyIllumination.boxMax.v[0] <=
        s_world.precomputedSkyIllumination.boxMin.v[0]) ||
      ((r_enablePrecomputedSkyIllumination->current).enabled == false)) {
-    pCVar12 = rgp.combineMultiLightGridVolumetricIso;
-    if ((param_2->volumetrics).sunAnisotropy != 0.0) {
-      pCVar12 = rgp.combineMultiLightGridVolumetricAniso;
+    pCVar11 = rgp.combineMultiLightGridVolumetricIso;
+    if ((viewInfo->volumetrics).sunAnisotropy != 0.0) {
+      pCVar11 = rgp.combineMultiLightGridVolumetricAniso;
     }
-    R_SetComputeShader(param_1,pCVar12);
+    R_SetComputeShader(state,pCVar11);
     local_res8 = R_Texture_GetResident((rgp.blackImage)->textureId);
-    R_SetComputeTextures(param_1,0x1d,1,&local_res8);
+    R_SetComputeTextures(state,0x1d,1,&local_res8);
     local_res8 = R_Texture_GetResident((rgp.whiteImage)->textureId);
-    R_SetComputeTextures(param_1,0x1e,1,&local_res8);
+    R_SetComputeTextures(state,0x1e,1,&local_res8);
     local_res8 = R_Texture_GetResident((rgp.blackImage)->textureId);
-    R_SetComputeTextures(param_1,0x1f,1,&local_res8);
-    pGVar7 = rgp.blackImage;
+    R_SetComputeTextures(state,0x1f,1,&local_res8);
+    pGVar6 = rgp.blackImage;
   }
   else {
-    pCVar12 = rgp.combineMultiLightGridVolumetricIsoSkylight;
-    if ((param_2->volumetrics).sunAnisotropy != 0.0) {
-      pCVar12 = rgp.combineMultiLightGridVolumetricAnisoSkylight;
+    pCVar11 = rgp.combineMultiLightGridVolumetricIsoSkylight;
+    if ((viewInfo->volumetrics).sunAnisotropy != 0.0) {
+      pCVar11 = rgp.combineMultiLightGridVolumetricAnisoSkylight;
     }
-    R_SetComputeShader(param_1,pCVar12);
+    R_SetComputeShader(state,pCVar11);
     local_res8 = R_Texture_GetResident((s_world.precomputedSkyIllumination.heightMap)->textureId);
-    R_SetComputeTextures(param_1,0x1d,1,&local_res8);
+    R_SetComputeTextures(state,0x1d,1,&local_res8);
     local_res8 = R_Texture_GetResident((s_world.precomputedSkyIllumination.detailMask)->textureId);
-    R_SetComputeTextures(param_1,0x1e,1,&local_res8);
+    R_SetComputeTextures(state,0x1e,1,&local_res8);
     local_res8 = R_Texture_GetResident
                            ((s_world.precomputedSkyIllumination.SVDCoefficient)->textureId);
-    R_SetComputeTextures(param_1,0x1f,1,&local_res8);
-    pGVar7 = s_world.precomputedSkyIllumination.SVDBasis;
+    R_SetComputeTextures(state,0x1f,1,&local_res8);
+    pGVar6 = s_world.precomputedSkyIllumination.SVDBasis;
   }
-  local_res8 = R_Texture_GetResident(pGVar7->textureId);
-  R_SetComputeTextures(param_1,0x20,1,&local_res8);
-  uVar1 = param_4->m_surfaceID;
+  local_res8 = R_Texture_GetResident(pGVar6->textureId);
+  R_SetComputeTextures(state,0x20,1,&local_res8);
+  uVar1 = ambientPrev->m_surfaceID;
   if (uVar1 == 0) {
-    if ((param_4->m_tracking).m_allocCounter != 0) {
+    if ((ambientPrev->m_tracking).m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                          ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
     }
   }
   else {
-    R_RT_Handle::GetSurface(param_4);
+    R_RT_Handle::GetSurface(ambientPrev);
   }
-  this = param_6;
-  uVar2 = param_6->m_surfaceID;
+  this = visibilityPrev;
+  uVar2 = visibilityPrev->m_surfaceID;
   if (uVar2 == 0) {
-    if ((param_6->m_tracking).m_allocCounter != 0) {
+    if ((visibilityPrev->m_tracking).m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                          ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
     }
   }
   else {
-    R_RT_Handle::GetSurface(param_6);
+    R_RT_Handle::GetSurface(visibilityPrev);
   }
   if ((uVar1 != 0) != (uVar2 != 0)) {
                     /* WARNING: Subroutine does not return */
@@ -2829,82 +2837,82 @@ R_VOL_CombineAmbientMultiLightGrid
                        ASSERT_TYPE_ASSERT,"(ambientPrev.IsValid() == visibilityPrev.IsValid())","%s"
                       );
   }
-  pGVar13 = (GfxGpuLightGrid *)0x0;
-  uVar3 = s_volumetricGlob.activeLightGridsMask[((param_2->input).data)->volumetricsIndex & 1];
-  R_VOL_SetConstants(param_1,param_2,VOLUMETRIC_PASS_LIGHTGRID,false,0);
-  bVar5 = R_RT_Handle::IsValid(param_4);
-  R_VOL_SetLightGridConstants(param_1,param_2,(GfxGpuLightGrid *)0x0,0,-1,-1,POPCOUNT(uVar3),bVar5);
-  pGVar4 = (param_2->input).data;
-  iVar6 = R_GetNumActiveLightGrids(pGVar4);
-  if (0 < iVar6) {
-    ppGVar8 = R_GetActiveLightGridsList(pGVar4);
-    pGVar13 = *ppGVar8;
+  gpuLightGrid = (GfxGpuLightGrid *)0x0;
+  uVar3 = s_volumetricGlob.activeLightGridsMask[((viewInfo->input).data)->volumetricsIndex & 1];
+  R_VOL_SetConstants(state,viewInfo,VOLUMETRIC_PASS_LIGHTGRID,false,0);
+  bVar4 = R_RT_Handle::IsValid(ambientPrev);
+  R_VOL_SetLightGridConstants(state,viewInfo,(GfxGpuLightGrid *)0x0,0,-1,-1,POPCOUNT(uVar3),bVar4);
+  data = (viewInfo->input).data;
+  iVar5 = R_GetNumActiveLightGrids(data);
+  if (0 < iVar5) {
+    ppGVar7 = R_GetActiveLightGridsList(data);
+    gpuLightGrid = *ppGVar7;
   }
-  RB_GpuLightGrid_SetResouces(param_1,&param_2->input,pGVar13);
-  pRVar9 = R_RT_Handle::GetSurface(param_5);
-  param_6 = (R_RT_Handle *)R_Texture_GetResident((pRVar9->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0x10,1,(GfxTexture **)&param_6);
-  bVar5 = R_RT_Handle::IsValid(this);
-  if (bVar5) {
-    pRVar9 = R_RT_Handle::GetSurface(this);
-    GVar11 = (pRVar9->m_image).m_base.textureId;
-  }
-  else {
-    GVar11 = (rgp.blackUintImage)->textureId;
-  }
-  param_6 = (R_RT_Handle *)R_Texture_GetResident(GVar11);
-  R_SetComputeTextures(param_1,0x11,1,(GfxTexture **)&param_6);
-  bVar5 = R_RT_Handle::IsValid(param_4);
-  if (bVar5) {
-    pRVar9 = R_RT_Handle::GetSurface(param_4);
-    GVar11 = (pRVar9->m_image).m_base.textureId;
+  RB_GpuLightGrid_SetResouces(state,&viewInfo->input,gpuLightGrid);
+  pRVar8 = R_RT_Handle::GetSurface(visibilityCurrent);
+  visibilityPrev = (R_RT_Handle *)R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
+  R_SetComputeTextures(state,0x10,1,(GfxTexture **)&visibilityPrev);
+  bVar4 = R_RT_Handle::IsValid(this);
+  if (bVar4) {
+    pRVar8 = R_RT_Handle::GetSurface(this);
+    GVar10 = (pRVar8->m_image).m_base.textureId;
   }
   else {
-    GVar11 = (rgp.blackImage3D)->textureId;
+    GVar10 = (rgp.blackUintImage)->textureId;
   }
-  param_6 = (R_RT_Handle *)R_Texture_GetResident(GVar11);
-  R_SetComputeTextures(param_1,10,1,(GfxTexture **)&param_6);
-  pRVar9 = R_RT_Handle::GetSurface(param_7);
-  param_6 = (R_RT_Handle *)R_Texture_GetResident((pRVar9->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0x13,1,(GfxTexture **)&param_6);
-  pGVar10 = R_RT_Handle::GetWrappedBuffer(param_9);
-  param_6 = (R_RT_Handle *)&pGVar10->_padding_;
-  R_SetComputeViews(param_1,0x18,1,(GfxShaderBufferView **)&param_6);
-  pGVar10 = R_RT_Handle::GetWrappedBuffer(param_10);
-  param_6 = (R_RT_Handle *)&pGVar10->_padding_;
-  R_SetComputeViews(param_1,0x19,1,(GfxShaderBufferView **)&param_6);
-  pRVar9 = R_RT_Handle::GetSurface(param_3);
-  param_6 = (R_RT_Handle *)R_Texture_GetResident((pRVar9->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,0,1,(GfxTexture **)&param_6);
-  pRVar9 = R_RT_Handle::GetSurface(param_8);
-  param_6 = (R_RT_Handle *)R_Texture_GetResident((pRVar9->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,2,1,(GfxTexture **)&param_6);
-  pRVar9 = R_RT_Handle::GetSurface(param_3);
-  if ((param_2->frustumGrid).clusterCountX != (uint)(pRVar9->m_image).m_base.width) {
+  visibilityPrev = (R_RT_Handle *)R_Texture_GetResident(GVar10);
+  R_SetComputeTextures(state,0x11,1,(GfxTexture **)&visibilityPrev);
+  bVar4 = R_RT_Handle::IsValid(ambientPrev);
+  if (bVar4) {
+    pRVar8 = R_RT_Handle::GetSurface(ambientPrev);
+    GVar10 = (pRVar8->m_image).m_base.textureId;
+  }
+  else {
+    GVar10 = (rgp.blackImage3D)->textureId;
+  }
+  visibilityPrev = (R_RT_Handle *)R_Texture_GetResident(GVar10);
+  R_SetComputeTextures(state,10,1,(GfxTexture **)&visibilityPrev);
+  pRVar8 = R_RT_Handle::GetSurface(floatZ);
+  visibilityPrev = (R_RT_Handle *)R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
+  R_SetComputeTextures(state,0x13,1,(GfxTexture **)&visibilityPrev);
+  pGVar9 = R_RT_Handle::GetWrappedBuffer(sampledLighting);
+  visibilityPrev = (R_RT_Handle *)&pGVar9->_padding_;
+  R_SetComputeViews(state,0x18,1,(GfxShaderBufferView **)&visibilityPrev);
+  pGVar9 = R_RT_Handle::GetWrappedBuffer(sampledLightingAlpha);
+  visibilityPrev = (R_RT_Handle *)&pGVar9->_padding_;
+  R_SetComputeViews(state,0x19,1,(GfxShaderBufferView **)&visibilityPrev);
+  pRVar8 = R_RT_Handle::GetSurface(ambientCurrent);
+  visibilityPrev = (R_RT_Handle *)R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
+  R_SetComputeRWTextures(state,0,1,(GfxTexture **)&visibilityPrev);
+  pRVar8 = R_RT_Handle::GetSurface(ambientScene);
+  visibilityPrev = (R_RT_Handle *)R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
+  R_SetComputeRWTextures(state,2,1,(GfxTexture **)&visibilityPrev);
+  pRVar8 = R_RT_Handle::GetSurface(ambientCurrent);
+  if ((viewInfo->frustumGrid).clusterCountX != (uint)(pRVar8->m_image).m_base.width) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x4dc,
                        ASSERT_TYPE_ASSERT,
                        "(viewInfo->frustumGrid.clusterCountX == ambientCurrent.GetImage()->width)",
                        "%s");
   }
-  pRVar9 = R_RT_Handle::GetSurface(param_3);
-  if ((param_2->frustumGrid).clusterCountY != (uint)(pRVar9->m_image).m_base.height) {
+  pRVar8 = R_RT_Handle::GetSurface(ambientCurrent);
+  if ((viewInfo->frustumGrid).clusterCountY != (uint)(pRVar8->m_image).m_base.height) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x4dd,
                        ASSERT_TYPE_ASSERT,
                        "(viewInfo->frustumGrid.clusterCountY == ambientCurrent.GetImage()->height)",
                        "%s");
   }
-  pRVar9 = R_RT_Handle::GetSurface(param_3);
-  if (s_volumetricGlob.clusterImageDepth != (pRVar9->m_image).m_base.depth) {
+  pRVar8 = R_RT_Handle::GetSurface(ambientCurrent);
+  if (s_volumetricGlob.clusterImageDepth != (pRVar8->m_image).m_base.depth) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x4de,
                        ASSERT_TYPE_ASSERT,
                        "(s_volumetricGlob.clusterImageDepth == ambientCurrent.GetImage()->depth)",
                        "%s");
   }
-  R_Dispatch(param_1,(param_2->frustumGrid).clusterCountX + 3 >> 2,
-             (param_2->frustumGrid).clusterCountY + 3 >> 2,
+  R_Dispatch(state,(viewInfo->frustumGrid).clusterCountX + 3 >> 2,
+             (viewInfo->frustumGrid).clusterCountY + 3 >> 2,
              s_volumetricGlob.clusterImageDepth + 3 >> 2);
   return;
 }
@@ -2954,141 +2962,142 @@ R_VOL_CombineAmbientMultiLightGrid
 
 void __cdecl
 R_VOL_SampleLightgridImages
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_Handle *param_3,
-          R_RT_Handle *param_4,R_RT_Handle *param_5,R_RT_Handle *param_6,R_RT_Handle *param_7,
-          R_RT_Handle *param_8,R_RT_Handle *param_9,GfxImage *param_10)
+          (ComputeCmdBufState *state,GfxViewInfo *viewInfo,R_RT_Handle *ambientImageRead,
+          R_RT_Handle *ambientImageWrite,R_RT_Handle *ambientSceneLumaImageWrite,
+          R_RT_Handle *tetIdxImage,R_RT_Handle *maxFloatZ,R_RT_Handle *floatZ,
+          R_RT_Handle *visibilityCurrent,GfxImage *visibilityPrev)
 
 {
-  GfxBackEndData *pGVar1;
+  GfxBackEndData *data;
   R_RT_Handle *this;
-  bool bVar2;
-  int iVar3;
-  R_RT_Surface *pRVar4;
-  GfxImage *pGVar5;
-  GfxGpuLightGrid **ppGVar6;
-  GfxWrappedBuffer *pGVar7;
-  GfxTextureId GVar8;
-  ComputeShader *pCVar9;
-  GfxGpuLightGrid *pGVar10;
+  bool bVar1;
+  int iVar2;
+  R_RT_Surface *pRVar3;
+  GfxImage *pGVar4;
+  GfxGpuLightGrid **ppGVar5;
+  GfxWrappedBuffer *pGVar6;
+  GfxTextureId id;
+  ComputeShader *pCVar7;
+  GfxGpuLightGrid *gpuLightGrid;
   
-  (**(code **)(*(longlong *)param_1->_padding_ + 0x218))((longlong *)param_1->_padding_,0x8000000,0)
-  ;
-  if (param_3->m_surfaceID == 0) {
-    pRVar4 = R_RT_Handle::GetSurface(param_6);
-    R_ClearImage_Uint(param_1,&(pRVar4->m_image).m_base,0xffffffff,PIPE_FLUSH_PARTIAL);
+  (**(code **)(*(longlong *)state->_padding_ + 0x218))((longlong *)state->_padding_,0x8000000,0);
+  if (ambientImageRead->m_surfaceID == 0) {
+    pRVar3 = R_RT_Handle::GetSurface(tetIdxImage);
+    R_ClearImage_Uint(state,&(pRVar3->m_image).m_base,0xffffffff,PIPE_FLUSH_PARTIAL);
   }
-  this = param_7;
-  if (param_7->m_surfaceID == 0) {
-    pRVar4 = R_RT_Handle::GetSurface(param_7);
-    R_ClearImage_Float(param_1,&(pRVar4->m_image).m_base,3.4028235e+38,PIPE_FLUSH_PARTIAL);
+  this = maxFloatZ;
+  if (maxFloatZ->m_surfaceID == 0) {
+    pRVar3 = R_RT_Handle::GetSurface(maxFloatZ);
+    R_ClearImage_Float(state,&(pRVar3->m_image).m_base,3.4028235e+38,PIPE_FLUSH_PARTIAL);
   }
-  R_VOL_SetConstants(param_1,param_2,VOLUMETRIC_PASS_LIGHTGRID,false,0);
+  R_VOL_SetConstants(state,viewInfo,VOLUMETRIC_PASS_LIGHTGRID,false,0);
   if ((s_world.precomputedSkyIllumination.boxMax.v[0] <=
        s_world.precomputedSkyIllumination.boxMin.v[0]) ||
      ((r_enablePrecomputedSkyIllumination->current).enabled == false)) {
-    pCVar9 = rgp.sampleLightGridVolumetricIso;
-    if ((param_2->volumetrics).sunAnisotropy != 0.0) {
-      pCVar9 = rgp.sampleLightGridVolumetricAniso;
+    pCVar7 = rgp.sampleLightGridVolumetricIso;
+    if ((viewInfo->volumetrics).sunAnisotropy != 0.0) {
+      pCVar7 = rgp.sampleLightGridVolumetricAniso;
     }
-    R_SetComputeShader(param_1,pCVar9);
-    param_7 = (R_RT_Handle *)R_Texture_GetResident((rgp.blackImage)->textureId);
-    R_SetComputeTextures(param_1,0x1d,1,(GfxTexture **)&param_7);
-    param_7 = (R_RT_Handle *)R_Texture_GetResident((rgp.whiteImage)->textureId);
-    R_SetComputeTextures(param_1,0x1e,1,(GfxTexture **)&param_7);
-    param_7 = (R_RT_Handle *)R_Texture_GetResident((rgp.blackImage)->textureId);
-    R_SetComputeTextures(param_1,0x1f,1,(GfxTexture **)&param_7);
-    pGVar5 = rgp.blackImage;
+    R_SetComputeShader(state,pCVar7);
+    maxFloatZ = (R_RT_Handle *)R_Texture_GetResident((rgp.blackImage)->textureId);
+    R_SetComputeTextures(state,0x1d,1,(GfxTexture **)&maxFloatZ);
+    maxFloatZ = (R_RT_Handle *)R_Texture_GetResident((rgp.whiteImage)->textureId);
+    R_SetComputeTextures(state,0x1e,1,(GfxTexture **)&maxFloatZ);
+    maxFloatZ = (R_RT_Handle *)R_Texture_GetResident((rgp.blackImage)->textureId);
+    R_SetComputeTextures(state,0x1f,1,(GfxTexture **)&maxFloatZ);
+    pGVar4 = rgp.blackImage;
   }
   else {
-    pCVar9 = rgp.sampleLightGridVolumetricIsoSkylight;
-    if ((param_2->volumetrics).sunAnisotropy != 0.0) {
-      pCVar9 = rgp.sampleLightGridVolumetricAnisoSkylight;
+    pCVar7 = rgp.sampleLightGridVolumetricIsoSkylight;
+    if ((viewInfo->volumetrics).sunAnisotropy != 0.0) {
+      pCVar7 = rgp.sampleLightGridVolumetricAnisoSkylight;
     }
-    R_SetComputeShader(param_1,pCVar9);
-    param_7 = (R_RT_Handle *)
-              R_Texture_GetResident((s_world.precomputedSkyIllumination.heightMap)->textureId);
-    R_SetComputeTextures(param_1,0x1d,1,(GfxTexture **)&param_7);
-    param_7 = (R_RT_Handle *)
-              R_Texture_GetResident((s_world.precomputedSkyIllumination.detailMask)->textureId);
-    R_SetComputeTextures(param_1,0x1e,1,(GfxTexture **)&param_7);
-    param_7 = (R_RT_Handle *)
-              R_Texture_GetResident((s_world.precomputedSkyIllumination.SVDCoefficient)->textureId);
-    R_SetComputeTextures(param_1,0x1f,1,(GfxTexture **)&param_7);
-    pGVar5 = s_world.precomputedSkyIllumination.SVDBasis;
+    R_SetComputeShader(state,pCVar7);
+    maxFloatZ = (R_RT_Handle *)
+                R_Texture_GetResident((s_world.precomputedSkyIllumination.heightMap)->textureId);
+    R_SetComputeTextures(state,0x1d,1,(GfxTexture **)&maxFloatZ);
+    maxFloatZ = (R_RT_Handle *)
+                R_Texture_GetResident((s_world.precomputedSkyIllumination.detailMask)->textureId);
+    R_SetComputeTextures(state,0x1e,1,(GfxTexture **)&maxFloatZ);
+    maxFloatZ = (R_RT_Handle *)
+                R_Texture_GetResident
+                          ((s_world.precomputedSkyIllumination.SVDCoefficient)->textureId);
+    R_SetComputeTextures(state,0x1f,1,(GfxTexture **)&maxFloatZ);
+    pGVar4 = s_world.precomputedSkyIllumination.SVDBasis;
   }
-  param_7 = (R_RT_Handle *)R_Texture_GetResident(pGVar5->textureId);
-  R_SetComputeTextures(param_1,0x20,1,(GfxTexture **)&param_7);
-  pGVar1 = (param_2->input).data;
-  iVar3 = R_GetNumActiveLightGrids(pGVar1);
-  if (iVar3 < 1) {
-    pGVar10 = (GfxGpuLightGrid *)0x0;
-  }
-  else {
-    ppGVar6 = R_GetActiveLightGridsList(pGVar1);
-    pGVar10 = *ppGVar6;
-  }
-  RB_GpuLightGrid_SetResouces(param_1,&param_2->input,pGVar10);
-  bVar2 = R_RT_Handle::IsValid(param_3);
-  R_VOL_SetLightGridConstants(param_1,param_2,pGVar10,0,0,0,1,bVar2);
-  pGVar7 = R_GetFallbackProbe();
-  param_7 = (R_RT_Handle *)&pGVar7->_padding_;
-  R_SetComputeViews(param_1,9,1,(GfxShaderBufferView **)&param_7);
-  bVar2 = R_RT_Handle::IsValid(param_3);
-  if (bVar2) {
-    pRVar4 = R_RT_Handle::GetSurface(param_3);
-    GVar8 = (pRVar4->m_image).m_base.textureId;
+  maxFloatZ = (R_RT_Handle *)R_Texture_GetResident(pGVar4->textureId);
+  R_SetComputeTextures(state,0x20,1,(GfxTexture **)&maxFloatZ);
+  data = (viewInfo->input).data;
+  iVar2 = R_GetNumActiveLightGrids(data);
+  if (iVar2 < 1) {
+    gpuLightGrid = (GfxGpuLightGrid *)0x0;
   }
   else {
-    GVar8 = (rgp.blackImage3D)->textureId;
+    ppGVar5 = R_GetActiveLightGridsList(data);
+    gpuLightGrid = *ppGVar5;
   }
-  param_7 = (R_RT_Handle *)R_Texture_GetResident(GVar8);
-  R_SetComputeTextures(param_1,10,1,(GfxTexture **)&param_7);
-  pRVar4 = R_RT_Handle::GetSurface(this);
-  param_7 = (R_RT_Handle *)R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0x12,1,(GfxTexture **)&param_7);
-  pRVar4 = R_RT_Handle::GetSurface(param_8);
-  param_7 = (R_RT_Handle *)R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0x13,1,(GfxTexture **)&param_7);
-  pRVar4 = R_RT_Handle::GetSurface(param_9);
-  param_7 = (R_RT_Handle *)R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0x10,1,(GfxTexture **)&param_7);
-  param_7 = (R_RT_Handle *)R_Texture_GetResident(param_10->textureId);
-  R_SetComputeTextures(param_1,0x11,1,(GfxTexture **)&param_7);
-  pRVar4 = R_RT_Handle::GetSurface(param_4);
-  param_7 = (R_RT_Handle *)R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,0,1,(GfxTexture **)&param_7);
-  pRVar4 = R_RT_Handle::GetSurface(param_6);
-  param_7 = (R_RT_Handle *)R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,1,1,(GfxTexture **)&param_7);
-  pRVar4 = R_RT_Handle::GetSurface(param_5);
-  param_7 = (R_RT_Handle *)R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,2,1,(GfxTexture **)&param_7);
-  pRVar4 = R_RT_Handle::GetSurface(param_4);
-  if ((param_2->frustumGrid).clusterCountX != (uint)(pRVar4->m_image).m_base.width) {
+  RB_GpuLightGrid_SetResouces(state,&viewInfo->input,gpuLightGrid);
+  bVar1 = R_RT_Handle::IsValid(ambientImageRead);
+  R_VOL_SetLightGridConstants(state,viewInfo,gpuLightGrid,0,0,0,1,bVar1);
+  pGVar6 = R_GetFallbackProbe();
+  maxFloatZ = (R_RT_Handle *)&pGVar6->_padding_;
+  R_SetComputeViews(state,9,1,(GfxShaderBufferView **)&maxFloatZ);
+  bVar1 = R_RT_Handle::IsValid(ambientImageRead);
+  if (bVar1) {
+    pRVar3 = R_RT_Handle::GetSurface(ambientImageRead);
+    id = (pRVar3->m_image).m_base.textureId;
+  }
+  else {
+    id = (rgp.blackImage3D)->textureId;
+  }
+  maxFloatZ = (R_RT_Handle *)R_Texture_GetResident(id);
+  R_SetComputeTextures(state,10,1,(GfxTexture **)&maxFloatZ);
+  pRVar3 = R_RT_Handle::GetSurface(this);
+  maxFloatZ = (R_RT_Handle *)R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
+  R_SetComputeTextures(state,0x12,1,(GfxTexture **)&maxFloatZ);
+  pRVar3 = R_RT_Handle::GetSurface(floatZ);
+  maxFloatZ = (R_RT_Handle *)R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
+  R_SetComputeTextures(state,0x13,1,(GfxTexture **)&maxFloatZ);
+  pRVar3 = R_RT_Handle::GetSurface(visibilityCurrent);
+  maxFloatZ = (R_RT_Handle *)R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
+  R_SetComputeTextures(state,0x10,1,(GfxTexture **)&maxFloatZ);
+  maxFloatZ = (R_RT_Handle *)R_Texture_GetResident(visibilityPrev->textureId);
+  R_SetComputeTextures(state,0x11,1,(GfxTexture **)&maxFloatZ);
+  pRVar3 = R_RT_Handle::GetSurface(ambientImageWrite);
+  maxFloatZ = (R_RT_Handle *)R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
+  R_SetComputeRWTextures(state,0,1,(GfxTexture **)&maxFloatZ);
+  pRVar3 = R_RT_Handle::GetSurface(tetIdxImage);
+  maxFloatZ = (R_RT_Handle *)R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
+  R_SetComputeRWTextures(state,1,1,(GfxTexture **)&maxFloatZ);
+  pRVar3 = R_RT_Handle::GetSurface(ambientSceneLumaImageWrite);
+  maxFloatZ = (R_RT_Handle *)R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
+  R_SetComputeRWTextures(state,2,1,(GfxTexture **)&maxFloatZ);
+  pRVar3 = R_RT_Handle::GetSurface(ambientImageWrite);
+  if ((viewInfo->frustumGrid).clusterCountX != (uint)(pRVar3->m_image).m_base.width) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x538,
                        ASSERT_TYPE_ASSERT,
                        "(viewInfo->frustumGrid.clusterCountX == ambientImageWrite.GetImage()->width)"
                        ,"%s");
   }
-  pRVar4 = R_RT_Handle::GetSurface(param_4);
-  if ((param_2->frustumGrid).clusterCountY != (uint)(pRVar4->m_image).m_base.height) {
+  pRVar3 = R_RT_Handle::GetSurface(ambientImageWrite);
+  if ((viewInfo->frustumGrid).clusterCountY != (uint)(pRVar3->m_image).m_base.height) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x539,
                        ASSERT_TYPE_ASSERT,
                        "(viewInfo->frustumGrid.clusterCountY == ambientImageWrite.GetImage()->height)"
                        ,"%s");
   }
-  pRVar4 = R_RT_Handle::GetSurface(param_4);
-  if (s_volumetricGlob.clusterImageDepth != (pRVar4->m_image).m_base.depth) {
+  pRVar3 = R_RT_Handle::GetSurface(ambientImageWrite);
+  if (s_volumetricGlob.clusterImageDepth != (pRVar3->m_image).m_base.depth) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x53a,
                        ASSERT_TYPE_ASSERT,
                        "(s_volumetricGlob.clusterImageDepth == ambientImageWrite.GetImage()->depth)"
                        ,"%s");
   }
-  R_Dispatch(param_1,(param_2->frustumGrid).clusterCountX + 3 >> 2,
-             (param_2->frustumGrid).clusterCountY + 3 >> 2,
+  R_Dispatch(state,(viewInfo->frustumGrid).clusterCountX + 3 >> 2,
+             (viewInfo->frustumGrid).clusterCountY + 3 >> 2,
              s_volumetricGlob.clusterImageDepth + 3 >> 2);
   return;
 }
@@ -3124,26 +3133,26 @@ R_VOL_SampleLightgridImages
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_VOL_SampleLightgrid(VolumetricDrawStream *param_1)
+void __cdecl RB_VOL_SampleLightgrid(VolumetricDrawStream *drawStream)
 
 {
   R_RT_Handle *this;
   uint uVar1;
-  ComputeCmdBufState *pCVar2;
-  GfxViewInfo *pGVar3;
-  longlong lVar4;
-  R_RT_Surface *pRVar5;
-  GfxTexture *pGVar6;
-  longlong lVar7;
-  GfxImage *pGVar8;
+  ComputeCmdBufState *state;
+  GfxViewInfo *viewInfo;
+  longlong lVar2;
+  R_RT_Surface *pRVar3;
+  GfxTexture *pGVar4;
+  longlong lVar5;
+  GfxImage *visibilityPrev;
   R_RT_Handle local_48;
   
-  pCVar2 = param_1->state;
-  pGVar3 = param_1->viewInfo;
-  R_LockIfGfxImmediateContext((GfxDevice *)pCVar2->_padding_);
-  R_ProfBeginNamedEvent((CmdBufState *)pCVar2,"Sample Light Grid");
-  uVar1 = param_1->toggle;
-  lVar7 = 0;
+  state = drawStream->state;
+  viewInfo = drawStream->viewInfo;
+  R_LockIfGfxImmediateContext((GfxDevice *)state->_padding_);
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Sample Light Grid");
+  uVar1 = drawStream->toggle;
+  lVar5 = 0;
   if (s_volumetricGlob.prevFrameAmbientValid == 0) {
     local_48.m_tracking.m_name = (char *)0x0;
     local_48.m_tracking.m_location = (char *)0x0;
@@ -3151,68 +3160,68 @@ void __cdecl RB_VOL_SampleLightgrid(VolumetricDrawStream *param_1)
     local_48.m_tracking._0_8_ = (ulonglong)(uint)local_48.m_tracking._4_4_ << 0x20;
   }
   else {
-    lVar4 = lVar7;
+    lVar2 = lVar5;
     if (uVar1 == 0) {
-      lVar4 = 0x20;
+      lVar2 = 0x20;
     }
-    local_48._0_8_ = *(undefined8 *)(&s_volumetricGlob.ambientImage[0].field_0x0 + lVar4);
-    local_48.m_tracking._0_8_ = *(undefined8 *)(&s_volumetricGlob.ambientImage[0].field_0x8 + lVar4)
+    local_48._0_8_ = *(undefined8 *)(&s_volumetricGlob.ambientImage[0].field_0x0 + lVar2);
+    local_48.m_tracking._0_8_ = *(undefined8 *)(&s_volumetricGlob.ambientImage[0].field_0x8 + lVar2)
     ;
-    local_48.m_tracking.m_name = *(char **)(&s_volumetricGlob.ambientImage[0].field_0x10 + lVar4);
+    local_48.m_tracking.m_name = *(char **)(&s_volumetricGlob.ambientImage[0].field_0x10 + lVar2);
     local_48.m_tracking.m_location =
-         *(char **)(&s_volumetricGlob.ambientImage[0].field_0x18 + lVar4);
+         *(char **)(&s_volumetricGlob.ambientImage[0].field_0x18 + lVar2);
   }
   this = (R_RT_Handle *)(s_volumetricGlob.ambientImage + uVar1);
-  pGVar8 = rgp.blackUintImage;
+  visibilityPrev = rgp.blackUintImage;
   if (s_volumetricGlob.prevFrameScatteringValid != 0) {
     if (uVar1 == 0) {
-      lVar7 = 0x20;
+      lVar5 = 0x20;
     }
-    pRVar5 = R_RT_Handle::GetSurface
+    pRVar3 = R_RT_Handle::GetSurface
                        ((R_RT_Handle *)
-                        (&s_volumetricGlob.ambientVisibilityImage[0].field_0x0 + lVar7));
-    pGVar8 = &(pRVar5->m_image).m_base;
+                        (&s_volumetricGlob.ambientVisibilityImage[0].field_0x0 + lVar5));
+    visibilityPrev = &(pRVar3->m_image).m_base;
   }
-  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.ambientSceneLumaImage);
-  pGVar6 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.ambientSceneLumaImage);
+  pGVar4 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+            ((CmdBufState *)state,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  pRVar5 = R_RT_Handle::GetSurface(this);
-  pGVar6 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
+  pRVar3 = R_RT_Handle::GetSurface(this);
+  pGVar4 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+            ((CmdBufState *)state,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.tetIdxImage);
-  pGVar6 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.tetIdxImage);
+  pGVar4 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+            ((CmdBufState *)state,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)pCVar2);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
   R_VOL_SampleLightgridImages
-            (pCVar2,pGVar3,&local_48,this,(R_RT_Handle *)&s_volumetricGlob.ambientSceneLumaImage,
+            (state,viewInfo,&local_48,this,(R_RT_Handle *)&s_volumetricGlob.ambientSceneLumaImage,
              (R_RT_Handle *)&s_volumetricGlob.tetIdxImage,
              (R_RT_Handle *)&s_volumetricGlob.maxFloatZImage,
              (R_RT_Handle *)&s_volumetricGlob.maxFloatZImage,
-             (R_RT_Handle *)(s_volumetricGlob.ambientVisibilityImage + uVar1),pGVar8);
-  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.ambientSceneLumaImage);
-  pGVar6 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
+             (R_RT_Handle *)(s_volumetricGlob.ambientVisibilityImage + uVar1),visibilityPrev);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.ambientSceneLumaImage);
+  pGVar4 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  pRVar5 = R_RT_Handle::GetSurface(this);
-  pGVar6 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
+  pRVar3 = R_RT_Handle::GetSurface(this);
+  pGVar4 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.tetIdxImage);
-  pGVar6 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.tetIdxImage);
+  pGVar4 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)pCVar2);
-  R_ProfEndNamedEvent((CmdBufState *)pCVar2);
-  R_UnlockIfGfxImmediateContext((GfxDevice *)pCVar2->_padding_);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
+  R_ProfEndNamedEvent((CmdBufState *)state);
+  R_UnlockIfGfxImmediateContext((GfxDevice *)state->_padding_);
   return;
 }
 
@@ -3235,24 +3244,24 @@ void __cdecl RB_VOL_SampleLightgrid(VolumetricDrawStream *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl RB_VOL_SampleMultiLightgrid(VolumetricDrawStream *param_1)
+void __cdecl RB_VOL_SampleMultiLightgrid(VolumetricDrawStream *drawStream)
 
 {
   R_RT_Handle *this;
   R_RT_Handle *this_00;
   R_RT_Handle *this_01;
   uint uVar1;
-  ComputeCmdBufState *pCVar2;
-  GfxViewInfo *pGVar3;
-  longlong lVar4;
-  GfxWrappedRWBuffer *pGVar5;
+  ComputeCmdBufState *state;
+  GfxViewInfo *viewInfo;
+  longlong lVar2;
+  GfxWrappedRWBuffer *pGVar3;
   R_RT_Handle local_38;
   
-  pCVar2 = param_1->state;
-  pGVar3 = param_1->viewInfo;
-  R_LockIfGfxImmediateContext((GfxDevice *)pCVar2->_padding_);
-  R_ProfBeginNamedEvent((CmdBufState *)pCVar2,"Sample Multi Light Grid");
-  uVar1 = param_1->toggle;
+  state = drawStream->state;
+  viewInfo = drawStream->viewInfo;
+  R_LockIfGfxImmediateContext((GfxDevice *)state->_padding_);
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Sample Multi Light Grid");
+  uVar1 = drawStream->toggle;
   this = (R_RT_Handle *)(s_volumetricGlob.ambientLightingData + uVar1);
   this_00 = (R_RT_Handle *)(s_volumetricGlob.ambientLightingAlpha + uVar1);
   this_01 = (R_RT_Handle *)(s_volumetricGlob.ambientLightingTets + uVar1);
@@ -3263,55 +3272,55 @@ void __cdecl RB_VOL_SampleMultiLightgrid(VolumetricDrawStream *param_1)
     local_38.m_tracking._0_8_ = (ulonglong)(uint)local_38.m_tracking._4_4_ << 0x20;
   }
   else {
-    lVar4 = 0;
+    lVar2 = 0;
     if (uVar1 == 0) {
-      lVar4 = 0x20;
+      lVar2 = 0x20;
     }
-    local_38._0_8_ = *(undefined8 *)(&s_volumetricGlob.ambientLightingTets[0].field_0x0 + lVar4);
+    local_38._0_8_ = *(undefined8 *)(&s_volumetricGlob.ambientLightingTets[0].field_0x0 + lVar2);
     local_38.m_tracking._0_8_ =
-         *(undefined8 *)(&s_volumetricGlob.ambientLightingTets[0].field_0x8 + lVar4);
+         *(undefined8 *)(&s_volumetricGlob.ambientLightingTets[0].field_0x8 + lVar2);
     local_38.m_tracking.m_name =
-         *(char **)(&s_volumetricGlob.ambientLightingTets[0].field_0x10 + lVar4);
+         *(char **)(&s_volumetricGlob.ambientLightingTets[0].field_0x10 + lVar2);
     local_38.m_tracking.m_location =
-         *(char **)(&s_volumetricGlob.ambientLightingTets[0].field_0x18 + lVar4);
+         *(char **)(&s_volumetricGlob.ambientLightingTets[0].field_0x18 + lVar2);
   }
-  pGVar5 = R_RT_Handle::GetWrappedBuffer(this);
+  pGVar3 = R_RT_Handle::GetWrappedBuffer(this);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,(GfxWrappedBuffer *)pGVar5,0xffffffff,
+            ((CmdBufState *)state,(GfxWrappedBuffer *)pGVar3,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  pGVar5 = R_RT_Handle::GetWrappedBuffer(this_00);
+  pGVar3 = R_RT_Handle::GetWrappedBuffer(this_00);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,(GfxWrappedBuffer *)pGVar5,0xffffffff,
+            ((CmdBufState *)state,(GfxWrappedBuffer *)pGVar3,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  pGVar5 = R_RT_Handle::GetWrappedBuffer(this_01);
+  pGVar3 = R_RT_Handle::GetWrappedBuffer(this_01);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,(GfxWrappedBuffer *)pGVar5,0xffffffff,
+            ((CmdBufState *)state,(GfxWrappedBuffer *)pGVar3,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)pCVar2);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
   R_VOL_SampleAmbientMultiLightGrid
-            (pCVar2,pGVar3,(R_RT_Handle *)(s_volumetricGlob.ambientVisibilityImage + uVar1),
+            (state,viewInfo,(R_RT_Handle *)(s_volumetricGlob.ambientVisibilityImage + uVar1),
              (R_RT_Handle *)&s_volumetricGlob.maxFloatZImage,this,this_00,this_01,&local_38);
-  pGVar5 = R_RT_Handle::GetWrappedBuffer(this);
+  pGVar3 = R_RT_Handle::GetWrappedBuffer(this);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,(GfxWrappedBuffer *)pGVar5,0xffffffff,
+            ((CmdBufState *)state,(GfxWrappedBuffer *)pGVar3,0xffffffff,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  pGVar5 = R_RT_Handle::GetWrappedBuffer(this_00);
+  pGVar3 = R_RT_Handle::GetWrappedBuffer(this_00);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,(GfxWrappedBuffer *)pGVar5,0xffffffff,
+            ((CmdBufState *)state,(GfxWrappedBuffer *)pGVar3,0xffffffff,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  pGVar5 = R_RT_Handle::GetWrappedBuffer(this_01);
+  pGVar3 = R_RT_Handle::GetWrappedBuffer(this_01);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,(GfxWrappedBuffer *)pGVar5,0xffffffff,
+            ((CmdBufState *)state,(GfxWrappedBuffer *)pGVar3,0xffffffff,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)pCVar2);
-  R_ProfEndNamedEvent((CmdBufState *)pCVar2);
-  R_UnlockIfGfxImmediateContext((GfxDevice *)pCVar2->_padding_);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
+  R_ProfEndNamedEvent((CmdBufState *)state);
+  R_UnlockIfGfxImmediateContext((GfxDevice *)state->_padding_);
   return;
 }
 
@@ -3335,26 +3344,26 @@ void __cdecl RB_VOL_SampleMultiLightgrid(VolumetricDrawStream *param_1)
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl RB_VOL_CombineMultiLightgrid(VolumetricDrawStream *param_1)
+void __cdecl RB_VOL_CombineMultiLightgrid(VolumetricDrawStream *drawStream)
 
 {
   R_RT_Handle *this;
   uint uVar1;
-  ComputeCmdBufState *pCVar2;
-  GfxViewInfo *pGVar3;
-  longlong lVar4;
-  longlong lVar5;
-  R_RT_Surface *pRVar6;
-  GfxTexture *pGVar7;
+  ComputeCmdBufState *state;
+  GfxViewInfo *viewInfo;
+  longlong lVar2;
+  longlong lVar3;
+  R_RT_Surface *pRVar4;
+  GfxTexture *pGVar5;
   R_RT_Handle local_68;
   R_RT_Handle local_48;
   
-  pCVar2 = param_1->state;
-  pGVar3 = param_1->viewInfo;
-  R_LockIfGfxImmediateContext((GfxDevice *)pCVar2->_padding_);
-  R_ProfBeginNamedEvent((CmdBufState *)pCVar2,"Combine Multi Light Grid");
-  uVar1 = param_1->toggle;
-  lVar5 = 0;
+  state = drawStream->state;
+  viewInfo = drawStream->viewInfo;
+  R_LockIfGfxImmediateContext((GfxDevice *)state->_padding_);
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Combine Multi Light Grid");
+  uVar1 = drawStream->toggle;
+  lVar3 = 0;
   if (s_volumetricGlob.prevFrameAmbientValid == 0) {
     local_68.m_tracking.m_name = (char *)0x0;
     local_68.m_tracking.m_location = (char *)0x0;
@@ -3362,16 +3371,16 @@ void __cdecl RB_VOL_CombineMultiLightgrid(VolumetricDrawStream *param_1)
     local_68.m_tracking._0_8_ = (ulonglong)(uint)local_68.m_tracking._4_4_ << 0x20;
   }
   else {
-    lVar4 = lVar5;
+    lVar2 = lVar3;
     if (uVar1 == 0) {
-      lVar4 = 0x20;
+      lVar2 = 0x20;
     }
-    local_68._0_8_ = *(undefined8 *)(&s_volumetricGlob.ambientImage[0].field_0x0 + lVar4);
-    local_68.m_tracking._0_8_ = *(undefined8 *)(&s_volumetricGlob.ambientImage[0].field_0x8 + lVar4)
+    local_68._0_8_ = *(undefined8 *)(&s_volumetricGlob.ambientImage[0].field_0x0 + lVar2);
+    local_68.m_tracking._0_8_ = *(undefined8 *)(&s_volumetricGlob.ambientImage[0].field_0x8 + lVar2)
     ;
-    local_68.m_tracking.m_name = *(char **)(&s_volumetricGlob.ambientImage[0].field_0x10 + lVar4);
+    local_68.m_tracking.m_name = *(char **)(&s_volumetricGlob.ambientImage[0].field_0x10 + lVar2);
     local_68.m_tracking.m_location =
-         *(char **)(&s_volumetricGlob.ambientImage[0].field_0x18 + lVar4);
+         *(char **)(&s_volumetricGlob.ambientImage[0].field_0x18 + lVar2);
   }
   local_48.m_surfaceID = local_68.m_surfaceID;
   local_48._2_6_ = local_68._2_6_;
@@ -3388,47 +3397,47 @@ void __cdecl RB_VOL_CombineMultiLightgrid(VolumetricDrawStream *param_1)
   }
   else {
     if (uVar1 == 0) {
-      lVar5 = 0x20;
+      lVar3 = 0x20;
     }
-    local_68._0_8_ = *(undefined8 *)(&s_volumetricGlob.ambientVisibilityImage[0].field_0x0 + lVar5);
+    local_68._0_8_ = *(undefined8 *)(&s_volumetricGlob.ambientVisibilityImage[0].field_0x0 + lVar3);
     local_68.m_tracking._0_8_ =
-         *(undefined8 *)(&s_volumetricGlob.ambientVisibilityImage[0].field_0x8 + lVar5);
+         *(undefined8 *)(&s_volumetricGlob.ambientVisibilityImage[0].field_0x8 + lVar3);
     local_68.m_tracking.m_name =
-         *(char **)(&s_volumetricGlob.ambientVisibilityImage[0].field_0x10 + lVar5);
+         *(char **)(&s_volumetricGlob.ambientVisibilityImage[0].field_0x10 + lVar3);
     local_68.m_tracking.m_location =
-         *(char **)(&s_volumetricGlob.ambientVisibilityImage[0].field_0x18 + lVar5);
+         *(char **)(&s_volumetricGlob.ambientVisibilityImage[0].field_0x18 + lVar3);
   }
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.ambientSceneLumaImage);
-  pGVar7 = R_Texture_GetResident((pRVar6->m_image).m_base.textureId);
+  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.ambientSceneLumaImage);
+  pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,pGVar7,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+            ((CmdBufState *)state,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  pRVar6 = R_RT_Handle::GetSurface(this);
-  pGVar7 = R_Texture_GetResident((pRVar6->m_image).m_base.textureId);
+  pRVar4 = R_RT_Handle::GetSurface(this);
+  pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,pGVar7,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+            ((CmdBufState *)state,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)pCVar2);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
   R_VOL_CombineAmbientMultiLightGrid
-            (pCVar2,pGVar3,this,&local_48,
+            (state,viewInfo,this,&local_48,
              (R_RT_Handle *)(s_volumetricGlob.ambientVisibilityImage + uVar1),&local_68,
              (R_RT_Handle *)&s_volumetricGlob.maxFloatZImage,
              (R_RT_Handle *)&s_volumetricGlob.ambientSceneLumaImage,
              (R_RT_Handle *)(s_volumetricGlob.ambientLightingData + uVar1),
              (R_RT_Handle *)(s_volumetricGlob.ambientLightingAlpha + uVar1));
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.ambientSceneLumaImage);
-  pGVar7 = R_Texture_GetResident((pRVar6->m_image).m_base.textureId);
+  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.ambientSceneLumaImage);
+  pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,pGVar7,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  pRVar6 = R_RT_Handle::GetSurface(this);
-  pGVar7 = R_Texture_GetResident((pRVar6->m_image).m_base.textureId);
+  pRVar4 = R_RT_Handle::GetSurface(this);
+  pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pCVar2,pGVar7,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)pCVar2);
-  R_ProfEndNamedEvent((CmdBufState *)pCVar2);
-  R_UnlockIfGfxImmediateContext((GfxDevice *)pCVar2->_padding_);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
+  R_ProfEndNamedEvent((CmdBufState *)state);
+  R_UnlockIfGfxImmediateContext((GfxDevice *)state->_padding_);
   return;
 }
 
@@ -3476,17 +3485,18 @@ void __cdecl RB_VOL_CombineMultiLightgrid(VolumetricDrawStream *param_1)
 
 void __cdecl
 R_VOL_EvaluateScattering
-          (VolumetricDrawStream *param_1,VolumetricScatteringResources *param_2,uint param_3)
+          (VolumetricDrawStream *drawStream,VolumetricScatteringResources *resources,uint shaderPass
+          )
 
 {
   int iVar1;
-  GfxViewInfo *pGVar2;
-  ComputeCmdBufState *pCVar3;
-  uint uVar4;
-  uint uVar5;
-  GfxWrappedBuffer *pGVar6;
-  GfxImage *pGVar7;
-  ulonglong uVar8;
+  GfxViewInfo *viewInfo;
+  ComputeCmdBufState *state;
+  uint uVar2;
+  uint uVar3;
+  GfxWrappedBuffer *pGVar4;
+  GfxImage *pGVar5;
+  ulonglong uVar6;
   undefined1 auStackY_1d8 [32];
   GfxTexture *local_1a8;
   GfxBackEndData *local_1a0;
@@ -3495,112 +3505,114 @@ R_VOL_EvaluateScattering
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  local_1a0 = param_1->data;
-  pGVar2 = param_1->viewInfo;
+  local_1a0 = drawStream->data;
+  viewInfo = drawStream->viewInfo;
   local_198[0] = g_worldDraw->iesLookupTexture;
-  pCVar3 = param_1->state;
-  if (((pGVar2->volumetrics).sunBrightness <= 0.0) || (local_1a0->activePrimarySunLight == 0)) {
-    uVar5 = 0;
+  state = drawStream->state;
+  if (((viewInfo->volumetrics).sunBrightness <= 0.0) || (local_1a0->activePrimarySunLight == 0)) {
+    uVar3 = 0;
   }
   else {
-    uVar5 = 4;
+    uVar3 = 4;
   }
-  uVar4 = param_3 & 0xfffffffe;
-  if (param_1->useLocalMedia != 0) {
-    uVar4 = param_3;
+  uVar2 = shaderPass & 0xfffffffe;
+  if (drawStream->useLocalMedia != 0) {
+    uVar2 = shaderPass;
   }
-  uVar8 = (ulonglong)(uVar4 | uVar5);
-  if (((pGVar2->volumetrics).spotBrightness == 0.0) && ((pGVar2->volumetrics).omniBrightness == 0.0)
-     ) {
-    uVar8 = (ulonglong)(uVar4 & 0xfffffffd | uVar5);
+  uVar6 = (ulonglong)(uVar2 | uVar3);
+  if (((viewInfo->volumetrics).spotBrightness == 0.0) &&
+     ((viewInfo->volumetrics).omniBrightness == 0.0)) {
+    uVar6 = (ulonglong)(uVar2 & 0xfffffffd | uVar3);
   }
-  if (pCVar3->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
+  if (state->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
     R_SetComputeLimitsPerCU
-              (pCVar3,COMPUTECMD_SIMD_WALK_DEFAULT,(r_volumetricsWaveLimit->current).unsignedInt,0,0
-              );
+              (state,COMPUTECMD_SIMD_WALK_DEFAULT,(r_volumetricsWaveLimit->current).unsignedInt,0,0)
+    ;
     if ((r_volumetricsUseCUMask->current).integer != 0) {
-      uVar5 = R_GetCUMask(GFX_CU_MASK_MODE_ASYNC_VOLUMETRICS);
-      R_SetComputeCUMask(param_1->state,uVar5);
+      uVar3 = R_GetCUMask(GFX_CU_MASK_MODE_ASYNC_VOLUMETRICS);
+      R_SetComputeCUMask(drawStream->state,uVar3);
     }
   }
-  iVar1 = param_1->useLocalMediaPrev;
+  iVar1 = drawStream->useLocalMediaPrev;
   memset(&local_188,0,0x140);
-  R_VOL_SetConstantsCommon(&local_188,pGVar2,VOLUMETRIC_PASS_SCATTER,iVar1 != 0);
-  local_188.volumetricLightingScale._0_4_ = (pGVar2->volumetrics).sunBrightness;
-  local_188.volumetricLightingScale._4_4_ = (pGVar2->volumetrics).spotBrightness;
-  local_188.volumetricLightingScale._8_4_ = (pGVar2->volumetrics).omniBrightness;
-  local_188.volumetricLightingScale._12_4_ = (pGVar2->volumetrics).ambientBrightness;
-  local_188.flags = param_3;
-  R_UploadAndSetComputeConstants(pCVar3,0,&local_188,0x140,(void *)0x0);
-  R_SetComputeShader(pCVar3,rgp.volumetricScatterComputeShader[uVar8]);
-  pGVar6 = R_GetFrustumLightsReadLightBuffer(param_1->viewInfo);
-  local_1a8 = (GfxTexture *)&pGVar6->_padding_;
-  R_SetComputeViews(pCVar3,0x13,1,(GfxShaderBufferView **)&local_1a8);
-  local_1a8 = (GfxTexture *)&((pGVar2->input).data)->globalShadowConstantBuffer->_padding_;
-  R_SetComputeViews(pCVar3,0x14,1,(GfxShaderBufferView **)&local_1a8);
-  local_1a8 = (GfxTexture *)&param_2->lightsClusterBuffer->_padding_;
-  R_SetComputeViews(pCVar3,10,1,(GfxShaderBufferView **)&local_1a8);
-  local_1a8 = (GfxTexture *)&s_volumetricGlob.volumetricObbBuffers[param_1->toggle]._padding_;
-  R_SetComputeViews(pCVar3,0xb,1,(GfxShaderBufferView **)&local_1a8);
-  local_1a8 = (GfxTexture *)&s_volumetricGlob.volumetricVolumeBuffers[param_1->toggle]._padding_;
-  R_SetComputeViews(pCVar3,0xc,1,(GfxShaderBufferView **)&local_1a8);
-  local_1a8 = (GfxTexture *)&param_2->volumesClusterBuffer->_padding_;
-  R_SetComputeViews(pCVar3,0xd,1,(GfxShaderBufferView **)&local_1a8);
-  local_1a8 = (GfxTexture *)&param_2->featureClusterBuffer->_padding_;
-  R_SetComputeViews(pCVar3,0x1d,1,(GfxShaderBufferView **)&local_1a8);
-  local_1a8 = (GfxTexture *)&param_2->froxelIDBuffer->_padding_;
-  R_SetComputeViews(pCVar3,0x16,1,(GfxShaderBufferView **)&local_1a8);
-  pGVar6 = R_CompressedSunShadow_GetBuffer();
-  local_1a8 = (GfxTexture *)&pGVar6->_padding_;
-  R_SetComputeViews(pCVar3,0x1c,1,(GfxShaderBufferView **)&local_1a8);
-  local_1a8 = R_Texture_GetResident(param_2->sunShadowImage->textureId);
-  R_SetComputeTextures(pCVar3,0,1,&local_1a8);
+  R_VOL_SetConstantsCommon(&local_188,viewInfo,VOLUMETRIC_PASS_SCATTER,iVar1 != 0);
+  local_188.volumetricLightingScale._0_4_ = (viewInfo->volumetrics).sunBrightness;
+  local_188.volumetricLightingScale._4_4_ = (viewInfo->volumetrics).spotBrightness;
+  local_188.volumetricLightingScale._8_4_ = (viewInfo->volumetrics).omniBrightness;
+  local_188.volumetricLightingScale._12_4_ = (viewInfo->volumetrics).ambientBrightness;
+  local_188.flags = shaderPass;
+  R_UploadAndSetComputeConstants(state,0,&local_188,0x140,(void *)0x0);
+  R_SetComputeShader(state,rgp.volumetricScatterComputeShader[uVar6]);
+  pGVar4 = R_GetFrustumLightsReadLightBuffer(drawStream->viewInfo);
+  local_1a8 = (GfxTexture *)&pGVar4->_padding_;
+  R_SetComputeViews(state,0x13,1,(GfxShaderBufferView **)&local_1a8);
+  local_1a8 = (GfxTexture *)&((viewInfo->input).data)->globalShadowConstantBuffer->_padding_;
+  R_SetComputeViews(state,0x14,1,(GfxShaderBufferView **)&local_1a8);
+  local_1a8 = (GfxTexture *)&resources->lightsClusterBuffer->_padding_;
+  R_SetComputeViews(state,10,1,(GfxShaderBufferView **)&local_1a8);
+  local_1a8 = (GfxTexture *)&s_volumetricGlob.volumetricObbBuffers[drawStream->toggle]._padding_;
+  R_SetComputeViews(state,0xb,1,(GfxShaderBufferView **)&local_1a8);
+  local_1a8 = (GfxTexture *)&s_volumetricGlob.volumetricVolumeBuffers[drawStream->toggle]._padding_;
+  R_SetComputeViews(state,0xc,1,(GfxShaderBufferView **)&local_1a8);
+  local_1a8 = (GfxTexture *)&resources->volumesClusterBuffer->_padding_;
+  R_SetComputeViews(state,0xd,1,(GfxShaderBufferView **)&local_1a8);
+  local_1a8 = (GfxTexture *)&resources->featureClusterBuffer->_padding_;
+  R_SetComputeViews(state,0x1d,1,(GfxShaderBufferView **)&local_1a8);
+  local_1a8 = (GfxTexture *)&resources->froxelIDBuffer->_padding_;
+  R_SetComputeViews(state,0x16,1,(GfxShaderBufferView **)&local_1a8);
+  pGVar4 = R_CompressedSunShadow_GetBuffer();
+  local_1a8 = (GfxTexture *)&pGVar4->_padding_;
+  R_SetComputeViews(state,0x1c,1,(GfxShaderBufferView **)&local_1a8);
+  local_1a8 = R_Texture_GetResident(resources->sunShadowImage->textureId);
+  R_SetComputeTextures(state,0,1,&local_1a8);
   local_1a8 = R_Texture_GetResident((rgp.cloudNoiseImage)->textureId);
-  R_SetComputeTextures(pCVar3,2,1,&local_1a8);
-  local_1a8 = R_Texture_GetResident(param_2->translucentSunShadowImage->textureId);
-  R_SetComputeTextures(pCVar3,3,1,&local_1a8);
-  local_1a8 = R_Texture_GetResident(param_2->translucentSunShadowImage->textureId);
-  R_SetComputeTextures(pCVar3,0x17,1,&local_1a8);
-  local_1a8 = R_Texture_GetResident(param_2->spotShadowCacheStale->textureId);
-  R_SetComputeTextures(pCVar3,4,1,&local_1a8);
+  R_SetComputeTextures(state,2,1,&local_1a8);
+  local_1a8 = R_Texture_GetResident(resources->translucentSunShadowImage->textureId);
+  R_SetComputeTextures(state,3,1,&local_1a8);
+  local_1a8 = R_Texture_GetResident(resources->translucentSunShadowImage->textureId);
+  R_SetComputeTextures(state,0x17,1,&local_1a8);
+  local_1a8 = R_Texture_GetResident(resources->spotShadowCacheStale->textureId);
+  R_SetComputeTextures(state,4,1,&local_1a8);
   local_198[0] = (GfxImage *)R_Texture_GetResident(local_198[0]->textureId);
-  R_SetComputeTextures(pCVar3,5,1,(GfxTexture **)local_198);
-  R_SetComputeDescriptorTable(pCVar3,s_volumetricNoiseTexturesArray + local_1a0->smpFrame,0xe);
+  R_SetComputeTextures(state,5,1,(GfxTexture **)local_198);
+  R_SetComputeDescriptorTable(state,s_volumetricNoiseTexturesArray + local_1a0->smpFrame,0xe);
   local_1a0 = (GfxBackEndData *)R_Texture_GetResident((rgp.hgPhaseFunction)->textureId);
-  R_SetComputeTextures(pCVar3,8,1,(GfxTexture **)&local_1a0);
-  local_1a0 = (GfxBackEndData *)R_Texture_GetResident(param_2->maxFloatzImage->textureId);
-  R_SetComputeTextures(pCVar3,9,1,(GfxTexture **)&local_1a0);
+  R_SetComputeTextures(state,8,1,(GfxTexture **)&local_1a0);
+  local_1a0 = (GfxBackEndData *)R_Texture_GetResident(resources->maxFloatzImage->textureId);
+  R_SetComputeTextures(state,9,1,(GfxTexture **)&local_1a0);
   local_1a0 = (GfxBackEndData *)
-              R_Texture_GetResident(param_2->extinctionTemporalReadImage->textureId);
-  R_SetComputeTextures(pCVar3,0xf,1,(GfxTexture **)&local_1a0);
-  local_1a0 = (GfxBackEndData *)R_Texture_GetResident(param_2->ambientImage->textureId);
-  R_SetComputeTextures(pCVar3,6,1,(GfxTexture **)&local_1a0);
-  local_1a0 = (GfxBackEndData *)R_Texture_GetResident(param_2->visibilityPrevFrameImage->textureId);
-  R_SetComputeTextures(pCVar3,0x11,1,(GfxTexture **)&local_1a0);
-  local_1a0 = (GfxBackEndData *)R_Texture_GetResident(param_2->scatterTemporalWriteImage->textureId)
-  ;
-  R_SetComputeRWTextures(pCVar3,0,1,(GfxTexture **)&local_1a0);
-  local_1a0 = (GfxBackEndData *)R_Texture_GetResident(param_2->scatterMomentsWriteImage->textureId);
-  R_SetComputeRWTextures(pCVar3,2,1,(GfxTexture **)&local_1a0);
+              R_Texture_GetResident(resources->extinctionTemporalReadImage->textureId);
+  R_SetComputeTextures(state,0xf,1,(GfxTexture **)&local_1a0);
+  local_1a0 = (GfxBackEndData *)R_Texture_GetResident(resources->ambientImage->textureId);
+  R_SetComputeTextures(state,6,1,(GfxTexture **)&local_1a0);
   local_1a0 = (GfxBackEndData *)
-              R_Texture_GetResident(param_2->extinctionTemporalWriteImage->textureId);
-  R_SetComputeRWTextures(pCVar3,1,1,(GfxTexture **)&local_1a0);
-  pGVar7 = s_volumetricHeightfield;
+              R_Texture_GetResident(resources->visibilityPrevFrameImage->textureId);
+  R_SetComputeTextures(state,0x11,1,(GfxTexture **)&local_1a0);
+  local_1a0 = (GfxBackEndData *)
+              R_Texture_GetResident(resources->scatterTemporalWriteImage->textureId);
+  R_SetComputeRWTextures(state,0,1,(GfxTexture **)&local_1a0);
+  local_1a0 = (GfxBackEndData *)
+              R_Texture_GetResident(resources->scatterMomentsWriteImage->textureId);
+  R_SetComputeRWTextures(state,2,1,(GfxTexture **)&local_1a0);
+  local_1a0 = (GfxBackEndData *)
+              R_Texture_GetResident(resources->extinctionTemporalWriteImage->textureId);
+  R_SetComputeRWTextures(state,1,1,(GfxTexture **)&local_1a0);
+  pGVar5 = s_volumetricHeightfield;
   if (s_volumetricHeightfield == (GfxImage *)0x0) {
-    pGVar7 = rgp.blackImage;
+    pGVar5 = rgp.blackImage;
   }
-  local_1a0 = (GfxBackEndData *)R_Texture_GetResident(pGVar7->textureId);
-  R_SetComputeTextures(pCVar3,0x21,1,(GfxTexture **)&local_1a0);
+  local_1a0 = (GfxBackEndData *)R_Texture_GetResident(pGVar5->textureId);
+  R_SetComputeTextures(state,0x21,1,(GfxTexture **)&local_1a0);
   if (((byte)s_volumetricGlob.voxelImageDepth & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x608,
                        ASSERT_TYPE_ASSERT,"(s_volumetricGlob.voxelImageDepth % 4 == 0)","%s");
   }
-  R_DispatchIndirect(pCVar3,(ID3D12Resource *)param_2->indirectScatteringBuffer->_padding_,
-                     param_3 << 5);
-  R_SetComputeDescriptorTable(pCVar3,(GfxDescriptorTable *)0x0,0xe);
-  if ((param_1->state->_padding_ == 0) && ((r_volumetricsUseCUMask->current).enabled != false)) {
-    R_ResetComputeCUMask(param_1->state);
+  R_DispatchIndirect(state,(ID3D12Resource *)resources->indirectScatteringBuffer->_padding_,
+                     shaderPass << 5);
+  R_SetComputeDescriptorTable(state,(GfxDescriptorTable *)0x0,0xe);
+  if ((drawStream->state->_padding_ == 0) && ((r_volumetricsUseCUMask->current).enabled != false)) {
+    R_ResetComputeCUMask(drawStream->state);
   }
   return;
 }
@@ -3642,71 +3654,72 @@ R_VOL_EvaluateScattering
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_VOL_AccumulateScattering(VolumetricDrawStream *param_1,VolumetricAccumulateResources *param_2)
+R_VOL_AccumulateScattering
+          (VolumetricDrawStream *drawStream,VolumetricAccumulateResources *resources)
 
 {
   int iVar1;
   int iVar2;
-  ComputeCmdBufState *pCVar3;
-  GfxViewInfo *pGVar4;
-  uint uVar5;
+  ComputeCmdBufState *state;
+  GfxViewInfo *viewInfo;
+  uint cuMask;
   undefined1 auStackY_1b8 [32];
   GfxTexture *local_188 [2];
   VolumetricConstants local_178;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  pCVar3 = param_1->state;
-  pGVar4 = param_1->viewInfo;
-  iVar1 = param_1->useLocalMedia;
-  if (pCVar3->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
+  state = drawStream->state;
+  viewInfo = drawStream->viewInfo;
+  iVar1 = drawStream->useLocalMedia;
+  if (state->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
     R_SetComputeLimitsPerCU
-              (pCVar3,COMPUTECMD_SIMD_WALK_DEFAULT,(r_volumetricsWaveLimit->current).unsignedInt,0,0
-              );
+              (state,COMPUTECMD_SIMD_WALK_DEFAULT,(r_volumetricsWaveLimit->current).unsignedInt,0,0)
+    ;
     if ((r_volumetricsUseCUMask->current).integer != 0) {
-      uVar5 = R_GetCUMask(GFX_CU_MASK_MODE_ASYNC_VOLUMETRICS);
-      R_SetComputeCUMask(param_1->state,uVar5);
+      cuMask = R_GetCUMask(GFX_CU_MASK_MODE_ASYNC_VOLUMETRICS);
+      R_SetComputeCUMask(drawStream->state,cuMask);
     }
   }
-  iVar2 = param_1->useLocalMediaPrev;
-  if (pGVar4 == (GfxViewInfo *)0x0) {
+  iVar2 = drawStream->useLocalMediaPrev;
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x3e1,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
   memset(&local_178,0,0x140);
-  R_VOL_SetConstantsCommon(&local_178,pGVar4,VOLUMETRIC_PASS_ACCUMULATE,iVar2 != 0);
-  R_UploadAndSetComputeConstants(pCVar3,0,&local_178,0x140,(void *)0x0);
-  R_SetComputeShader(pCVar3,*(ComputeShader **)
-                             ((longlong)rgp.volumetricAccumulateComputeShader +
-                             (ulonglong)(-(uint)(iVar1 != 0) & 8)));
-  local_188[0] = R_Texture_GetResident(param_2->scatterCurrentTexture->textureId);
-  R_SetComputeTextures(pCVar3,0x14,1,local_188);
-  local_188[0] = R_Texture_GetResident(param_2->scatterCurrentMomentsTexture->textureId);
-  R_SetComputeTextures(pCVar3,0x16,1,local_188);
-  local_188[0] = R_Texture_GetResident(param_2->extinctionTemporalReadImage->textureId);
-  R_SetComputeTextures(pCVar3,0x15,1,local_188);
-  local_188[0] = R_Texture_GetResident(param_2->scatterTemporalReadImage->textureId);
-  R_SetComputeTextures(pCVar3,0xe,1,local_188);
-  local_188[0] = R_Texture_GetResident(param_2->visibilityPrevFrameImage->textureId);
-  R_SetComputeTextures(pCVar3,0x11,1,local_188);
-  local_188[0] = R_Texture_GetResident(param_2->visibilityImage->textureId);
-  R_SetComputeTextures(pCVar3,0x10,1,local_188);
-  local_188[0] = R_Texture_GetResident(param_2->scatterTemporalWriteImage->textureId);
-  R_SetComputeRWTextures(pCVar3,0,1,local_188);
-  local_188[0] = R_Texture_GetResident(param_2->scatterIntegralImage->textureId);
-  R_SetComputeRWTextures(pCVar3,4,1,local_188);
-  local_188[0] = R_Texture_GetResident(param_2->extinctionIntegralImage->textureId);
-  R_SetComputeRWTextures(pCVar3,5,1,local_188);
+  R_VOL_SetConstantsCommon(&local_178,viewInfo,VOLUMETRIC_PASS_ACCUMULATE,iVar2 != 0);
+  R_UploadAndSetComputeConstants(state,0,&local_178,0x140,(void *)0x0);
+  R_SetComputeShader(state,*(ComputeShader **)
+                            ((longlong)rgp.volumetricAccumulateComputeShader +
+                            (ulonglong)(-(uint)(iVar1 != 0) & 8)));
+  local_188[0] = R_Texture_GetResident(resources->scatterCurrentTexture->textureId);
+  R_SetComputeTextures(state,0x14,1,local_188);
+  local_188[0] = R_Texture_GetResident(resources->scatterCurrentMomentsTexture->textureId);
+  R_SetComputeTextures(state,0x16,1,local_188);
+  local_188[0] = R_Texture_GetResident(resources->extinctionTemporalReadImage->textureId);
+  R_SetComputeTextures(state,0x15,1,local_188);
+  local_188[0] = R_Texture_GetResident(resources->scatterTemporalReadImage->textureId);
+  R_SetComputeTextures(state,0xe,1,local_188);
+  local_188[0] = R_Texture_GetResident(resources->visibilityPrevFrameImage->textureId);
+  R_SetComputeTextures(state,0x11,1,local_188);
+  local_188[0] = R_Texture_GetResident(resources->visibilityImage->textureId);
+  R_SetComputeTextures(state,0x10,1,local_188);
+  local_188[0] = R_Texture_GetResident(resources->scatterTemporalWriteImage->textureId);
+  R_SetComputeRWTextures(state,0,1,local_188);
+  local_188[0] = R_Texture_GetResident(resources->scatterIntegralImage->textureId);
+  R_SetComputeRWTextures(state,4,1,local_188);
+  local_188[0] = R_Texture_GetResident(resources->extinctionIntegralImage->textureId);
+  R_SetComputeRWTextures(state,5,1,local_188);
   if (((byte)s_volumetricGlob.voxelImageDepth & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x63f,
                        ASSERT_TYPE_ASSERT,"(s_volumetricGlob.voxelImageDepth % 4 == 0)","%s");
   }
-  R_Dispatch(pCVar3,1,(uint)((ulonglong)(pGVar4->frustumGrid).voxelCountX + 3 >> 2),
-             (uint)((ulonglong)(pGVar4->frustumGrid).voxelCountY + 3 >> 2));
-  if ((param_1->state->_padding_ == 0) && ((r_volumetricsUseCUMask->current).enabled != false)) {
-    R_ResetComputeCUMask(param_1->state);
+  R_Dispatch(state,1,(uint)((ulonglong)(viewInfo->frustumGrid).voxelCountX + 3 >> 2),
+             (uint)((ulonglong)(viewInfo->frustumGrid).voxelCountY + 3 >> 2));
+  if ((drawStream->state->_padding_ == 0) && ((r_volumetricsUseCUMask->current).enabled != false)) {
+    R_ResetComputeCUMask(drawStream->state);
   }
   return;
 }
@@ -3744,8 +3757,10 @@ R_VOL_AccumulateScattering(VolumetricDrawStream *param_1,VolumetricAccumulateRes
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_VOL_MaxFloatZ(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxImage *param_3,GfxImage *param_4
-               ,R_RT_Handle *param_5,R_RT_Handle *param_6,R_RT_Handle *param_7,R_RT_Handle *param_8)
+R_VOL_MaxFloatZ(ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxImage *srcVolFloatZRt,
+               GfxImage *srcAmbientFloatZRt,R_RT_Handle *dstMaxFloatZRt,
+               R_RT_Handle *dstAmbientMaxFloatZRt,R_RT_Handle *dstVolVisibilityRt,
+               R_RT_Handle *dstAmbientVisibilityRt)
 
 {
   R_RT_Surface *pRVar1;
@@ -3757,37 +3772,37 @@ R_VOL_MaxFloatZ(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxImage *param
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  pRVar1 = R_RT_Handle::GetSurface(param_5);
+  pRVar1 = R_RT_Handle::GetSurface(dstMaxFloatZRt);
   local_19c = (uint)(pRVar1->m_image).m_base.width;
-  pRVar1 = R_RT_Handle::GetSurface(param_5);
+  pRVar1 = R_RT_Handle::GetSurface(dstMaxFloatZRt);
   local_1a0 = (uint)(pRVar1->m_image).m_base.height;
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x3e1,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
   memset(&local_198,0,0x140);
-  R_VOL_SetConstantsCommon(&local_198,param_2,VOLUMETRIC_PASS_MAX_FLOATZ,false);
-  R_VOL_SetConstantsMaxFloatZ(&local_198,param_2);
-  R_UploadAndSetComputeConstants(param_1,0,&local_198,0x140,(void *)0x0);
-  R_SetComputeShader(param_1,rgp.maxFloatZComputeShader);
-  local_1a8 = R_Texture_GetResident(param_3->textureId);
-  R_SetComputeTextures(param_1,0xe,1,&local_1a8);
-  local_1a8 = R_Texture_GetResident(param_4->textureId);
-  R_SetComputeTextures(param_1,0xf,1,&local_1a8);
-  pRVar1 = R_RT_Handle::GetSurface(param_5);
+  R_VOL_SetConstantsCommon(&local_198,viewInfo,VOLUMETRIC_PASS_MAX_FLOATZ,false);
+  R_VOL_SetConstantsMaxFloatZ(&local_198,viewInfo);
+  R_UploadAndSetComputeConstants(computeState,0,&local_198,0x140,(void *)0x0);
+  R_SetComputeShader(computeState,rgp.maxFloatZComputeShader);
+  local_1a8 = R_Texture_GetResident(srcVolFloatZRt->textureId);
+  R_SetComputeTextures(computeState,0xe,1,&local_1a8);
+  local_1a8 = R_Texture_GetResident(srcAmbientFloatZRt->textureId);
+  R_SetComputeTextures(computeState,0xf,1,&local_1a8);
+  pRVar1 = R_RT_Handle::GetSurface(dstMaxFloatZRt);
   local_1a8 = R_Texture_GetResident((pRVar1->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,0,1,&local_1a8);
-  pRVar1 = R_RT_Handle::GetSurface(param_6);
+  R_SetComputeRWTextures(computeState,0,1,&local_1a8);
+  pRVar1 = R_RT_Handle::GetSurface(dstAmbientMaxFloatZRt);
   local_1a8 = R_Texture_GetResident((pRVar1->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,1,1,&local_1a8);
-  pRVar1 = R_RT_Handle::GetSurface(param_7);
+  R_SetComputeRWTextures(computeState,1,1,&local_1a8);
+  pRVar1 = R_RT_Handle::GetSurface(dstVolVisibilityRt);
   local_1a8 = R_Texture_GetResident((pRVar1->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,2,1,&local_1a8);
-  pRVar1 = R_RT_Handle::GetSurface(param_8);
+  R_SetComputeRWTextures(computeState,2,1,&local_1a8);
+  pRVar1 = R_RT_Handle::GetSurface(dstAmbientVisibilityRt);
   local_1a8 = R_Texture_GetResident((pRVar1->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,3,1,&local_1a8);
-  R_Dispatch(param_1,local_19c + 7 >> 3,local_1a0 + 7 >> 3,1);
+  R_SetComputeRWTextures(computeState,3,1,&local_1a8);
+  R_Dispatch(computeState,local_19c + 7 >> 3,local_1a0 + 7 >> 3,1);
   return;
 }
 
@@ -3816,7 +3831,7 @@ R_VOL_MaxFloatZ(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxImage *param
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl RB_VOL_MaxFloatZ(VolumetricDrawStream *param_1,R_RT_ColorHandle *param_2)
+void __cdecl RB_VOL_MaxFloatZ(VolumetricDrawStream *drawStream,R_RT_ColorHandle *floatZ)
 
 {
   R_RT_Handle *this;
@@ -3842,8 +3857,8 @@ void __cdecl RB_VOL_MaxFloatZ(VolumetricDrawStream *param_1,R_RT_ColorHandle *pa
   R_RT_Handle local_48;
   
   pdVar2 = r_deviceDebug;
-  this = (R_RT_Handle *)(s_volumetricGlob.visibilityImage + param_1->toggle);
-  this_00 = (R_RT_Handle *)(s_volumetricGlob.ambientVisibilityImage + param_1->toggle);
+  this = (R_RT_Handle *)(s_volumetricGlob.visibilityImage + drawStream->toggle);
+  this_00 = (R_RT_Handle *)(s_volumetricGlob.ambientVisibilityImage + drawStream->toggle);
   if (r_deviceDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x26c,
@@ -3894,35 +3909,35 @@ LAB_1421b85f9:
     }
   }
   s_volumetricGlob.maxAmbientFloatZImage = (R_RT_ColorHandle)local_a8;
-  R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"Max Float Z");
+  R_ProfBeginNamedEvent((CmdBufState *)drawStream->state,"Max Float Z");
   R_GPU_BeginTimer(GPU_TIMER_VOLUMETRIC_MAX_FLOATZ);
   pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.maxFloatZImage);
   pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar5,0xffffffff,
+            ((CmdBufState *)drawStream->state,pGVar5,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.maxAmbientFloatZImage);
   pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar5,0xffffffff,
+            ((CmdBufState *)drawStream->state,pGVar5,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pRVar4 = R_RT_Handle::GetSurface(this);
   pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar5,0xffffffff,
+            ((CmdBufState *)drawStream->state,pGVar5,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pRVar4 = R_RT_Handle::GetSurface(this_00);
   pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar5,0xffffffff,
+            ((CmdBufState *)drawStream->state,pGVar5,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1->state);
-  local_88 = *(R_RT_Handle *)param_2;
-  pRVar3 = R_RT_GetViewInternal(&local_68,&local_88,0,param_1->viewInfo->reProjFloatZMipMap);
+  R_HW_FlushResourceTransitions((CmdBufState *)drawStream->state);
+  local_88 = *(R_RT_Handle *)floatZ;
+  pRVar3 = R_RT_GetViewInternal(&local_68,&local_88,0,drawStream->viewInfo->reProjFloatZMipMap);
   local_a8 = *pRVar3;
   local_88 = *pRVar3;
   if ((*(uint *)pRVar3 & 0xffff) == 0) {
@@ -3968,8 +3983,9 @@ LAB_1421b85f9:
   local_88.m_tracking.m_location._0_4_ = uVar14;
   local_88.m_tracking.m_location._4_4_ = uVar15;
   pRVar4 = R_RT_Handle::GetSurface(&local_88);
-  local_88 = *(R_RT_Handle *)param_2;
-  pRVar3 = R_RT_GetViewInternal(&local_48,&local_88,0,param_1->viewInfo->ambientVisibilityMipMap);
+  local_88 = *(R_RT_Handle *)floatZ;
+  pRVar3 = R_RT_GetViewInternal(&local_48,&local_88,0,drawStream->viewInfo->ambientVisibilityMipMap)
+  ;
   local_a8 = *pRVar3;
   local_88 = *pRVar3;
   if ((*(uint *)pRVar3 & 0xffff) == 0) {
@@ -4015,32 +4031,36 @@ LAB_1421b85f9:
   local_88.m_tracking.m_location._0_4_ = uVar14;
   local_88.m_tracking.m_location._4_4_ = uVar15;
   pRVar6 = R_RT_Handle::GetSurface(&local_88);
-  R_VOL_MaxFloatZ(param_1->state,param_1->viewInfo,&(pRVar4->m_image).m_base,
+  R_VOL_MaxFloatZ(drawStream->state,drawStream->viewInfo,&(pRVar4->m_image).m_base,
                   &(pRVar6->m_image).m_base,(R_RT_Handle *)&s_volumetricGlob.maxFloatZImage,
                   (R_RT_Handle *)&s_volumetricGlob.maxAmbientFloatZImage,this,this_00);
   pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.maxFloatZImage);
   pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-             D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+            ((CmdBufState *)drawStream->state,pGVar5,0xffffffff,
+             D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+             D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.maxAmbientFloatZImage);
   pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-             D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+            ((CmdBufState *)drawStream->state,pGVar5,0xffffffff,
+             D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+             D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pRVar4 = R_RT_Handle::GetSurface(this);
   pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-             D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+            ((CmdBufState *)drawStream->state,pGVar5,0xffffffff,
+             D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+             D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pRVar4 = R_RT_Handle::GetSurface(this_00);
   pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-             D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1->state);
+            ((CmdBufState *)drawStream->state,pGVar5,0xffffffff,
+             D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+             D3D12_RESOURCE_BARRIER_FLAG_NONE);
+  R_HW_FlushResourceTransitions((CmdBufState *)drawStream->state);
   R_GPU_EndTimer();
-  R_ProfEndNamedEvent((CmdBufState *)param_1->state);
+  R_ProfEndNamedEvent((CmdBufState *)drawStream->state);
   return;
 }
 
@@ -4082,31 +4102,31 @@ LAB_1421b85f9:
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl RB_VOL_EvaluateScatteringResources(VolumetricDrawStream *param_1)
+void __cdecl RB_VOL_EvaluateScatteringResources(VolumetricDrawStream *drawStream)
 
 {
   R_RT_ColorHandle *pRVar1;
-  GfxViewInfo *pGVar2;
+  GfxViewInfo *viewInfo;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  R_RT_Handle *pRVar5;
-  longlong lVar6;
-  R_RT_Surface *pRVar7;
+  R_RT_Handle *pRVar4;
+  longlong lVar5;
+  R_RT_Surface *pRVar6;
+  R_RT_Flags RVar7;
   R_RT_Flags RVar8;
-  R_RT_Flags RVar9;
-  bool bVar10;
+  bool bVar9;
   R_RT_Handle local_108;
   R_RT_Handle local_e8;
   VolumetricScatteringResources local_c8;
   R_RT_Handle local_48;
   
-  pdVar4 = r_deviceDebug;
-  if (param_1->data == (GfxBackEndData *)0x0) {
+  pdVar3 = r_deviceDebug;
+  if (drawStream->data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x692,
                        ASSERT_TYPE_ASSERT,"(drawStream->data)","%s");
   }
-  if (param_1->viewInfo == (GfxViewInfo *)0x0) {
+  if (drawStream->viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x693,
                        ASSERT_TYPE_ASSERT,"(drawStream->viewInfo)","%s");
@@ -4117,32 +4137,32 @@ void __cdecl RB_VOL_EvaluateScatteringResources(VolumetricDrawStream *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(r_deviceDebug);
-  pdVar3 = DCONST_DVARBOOL_r_esramPostFX;
-  RVar9 = R_RT_Flag_RWView|R_RT_Flag_RTView|R_RT_Flag_PreferESRAM;
-  if ((pdVar4->current).enabled == false) {
+  pdVar2 = DCONST_DVARBOOL_r_esramPostFX;
+  RVar8 = R_RT_Flag_RWView|R_RT_Flag_RTView|R_RT_Flag_PreferESRAM;
+  if ((pdVar3->current).enabled == false) {
     if (DCONST_DVARBOOL_r_esramPostFX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_r_esramPostFX);
-    RVar8 = R_RT_Flag_RWView|R_RT_Flag_RTView|R_RT_Flag_PreferESRAM;
-    if ((pdVar3->current).enabled == false) goto LAB_1421b7a4e;
+    RVar7 = R_RT_Flag_RWView|R_RT_Flag_RTView|R_RT_Flag_PreferESRAM;
+    if ((pdVar2->current).enabled == false) goto LAB_1421b7a4e;
   }
   else {
 LAB_1421b7a4e:
-    RVar8 = R_RT_Flag_RWView|R_RT_Flag_RTView;
+    RVar7 = R_RT_Flag_RWView|R_RT_Flag_RTView;
   }
-  pRVar5 = R_RT_CreateInternal(&local_48,s_volumetricGlob.voxelImageWidth,
+  pRVar4 = R_RT_CreateInternal(&local_48,s_volumetricGlob.voxelImageWidth,
                                s_volumetricGlob.voxelImageHeight,s_volumetricGlob.voxelImageWidth,
                                s_volumetricGlob.voxelImageHeight,s_volumetricGlob.voxelImageDepth,1,
-                               1,DAT_148003ad0,RVar8,R_RT_FlagInternal_None,&colorBlack,
+                               1,DAT_148003ad0,RVar7,R_RT_FlagInternal_None,&colorBlack,
                                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                                "Volumetric Current Scatter texture",0,(R_RT_Placement *)0x0,
                                (R_RT_TiledPlacement *)0x0,(R_RT_DisplayContext *)0x0,
                                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp(1685)"
                               );
-  local_108 = *pRVar5;
+  local_108 = *pRVar4;
   local_e8 = local_108;
   if (local_108.m_surfaceID == 0) {
     if (local_108.m_tracking.m_allocCounter != 0) {
@@ -4153,8 +4173,8 @@ LAB_1421b7a4e:
   }
   else {
     R_RT_Handle::GetSurface(&local_108);
-    pRVar7 = R_RT_Handle::GetSurface(&local_108);
-    if ((pRVar7->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
+    pRVar6 = R_RT_Handle::GetSurface(&local_108);
+    if ((pRVar6->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
         R_RT_FlagInternal_None) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0xd9,
@@ -4162,7 +4182,7 @@ LAB_1421b7a4e:
                         );
     }
   }
-  pdVar4 = r_deviceDebug;
+  pdVar3 = r_deviceDebug;
   s_volumetricGlob.currentScatterImage = (R_RT_ColorHandle)local_108;
   if (r_deviceDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4170,28 +4190,28 @@ LAB_1421b7a4e:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(r_deviceDebug);
-  pdVar3 = DCONST_DVARBOOL_r_esramPostFX;
-  if ((pdVar4->current).enabled == false) {
+  pdVar2 = DCONST_DVARBOOL_r_esramPostFX;
+  if ((pdVar3->current).enabled == false) {
     if (DCONST_DVARBOOL_r_esramPostFX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_r_esramPostFX);
-    if ((pdVar3->current).enabled != false) goto LAB_1421b7c40;
+    if ((pdVar2->current).enabled != false) goto LAB_1421b7c40;
   }
-  RVar9 = R_RT_Flag_RWView|R_RT_Flag_RTView;
+  RVar8 = R_RT_Flag_RWView|R_RT_Flag_RTView;
 LAB_1421b7c40:
-  pRVar5 = R_RT_CreateInternal(&local_48,s_volumetricGlob.voxelImageWidth,
+  pRVar4 = R_RT_CreateInternal(&local_48,s_volumetricGlob.voxelImageWidth,
                                s_volumetricGlob.voxelImageHeight,s_volumetricGlob.voxelImageWidth,
                                s_volumetricGlob.voxelImageHeight,s_volumetricGlob.voxelImageDepth,1,
-                               1,DAT_148003ad4,RVar9,R_RT_FlagInternal_None,&colorBlack,
+                               1,DAT_148003ad4,RVar8,R_RT_FlagInternal_None,&colorBlack,
                                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                                "Volumetric Current Extinction texture",0,(R_RT_Placement *)0x0,
                                (R_RT_TiledPlacement *)0x0,(R_RT_DisplayContext *)0x0,
                                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp(1686)"
                               );
-  local_108 = *pRVar5;
+  local_108 = *pRVar4;
   local_e8 = local_108;
   if ((local_108._0_4_ & 0xffff) == 0) {
     if (local_108.m_tracking.m_allocCounter != 0) {
@@ -4202,8 +4222,8 @@ LAB_1421b7c40:
   }
   else {
     R_RT_Handle::GetSurface(&local_108);
-    pRVar7 = R_RT_Handle::GetSurface(&local_108);
-    if ((pRVar7->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
+    pRVar6 = R_RT_Handle::GetSurface(&local_108);
+    if ((pRVar6->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
         R_RT_FlagInternal_None) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0xd9,
@@ -4213,17 +4233,17 @@ LAB_1421b7c40:
   }
   s_volumetricGlob.currentExtinctionImage = (R_RT_ColorHandle)local_108;
   local_c8.sunShadowImage = rgp.blackShadowImage;
-  if ((param_1->viewInfo->viewportFeatures).m_useSunShadows != 0) {
-    lVar6 = 0x3280;
-    if (1 < (param_1->data->sunShadow).opaqueCascadeCount) {
-      lVar6 = 0x32a0;
+  if ((drawStream->viewInfo->viewportFeatures).m_useSunShadows != 0) {
+    lVar5 = 0x3280;
+    if (1 < (drawStream->data->sunShadow).opaqueCascadeCount) {
+      lVar5 = 0x32a0;
     }
-    pRVar5 = (R_RT_Handle *)((longlong)&param_1->viewInfo->field0_0x0 + lVar6);
-    local_108 = *pRVar5;
-    if ((*(uint *)pRVar5 & 0xffff) == 0) {
-      local_108.m_tracking.m_allocCounter = SUB284(*(undefined1 (*) [28])pRVar5,8);
-      bVar10 = local_108.m_tracking.m_allocCounter != 0;
-      if (bVar10) {
+    pRVar4 = (R_RT_Handle *)((longlong)&drawStream->viewInfo->field0_0x0 + lVar5);
+    local_108 = *pRVar4;
+    if ((*(uint *)pRVar4 & 0xffff) == 0) {
+      local_108.m_tracking.m_allocCounter = SUB284(*(undefined1 (*) [28])pRVar4,8);
+      bVar9 = local_108.m_tracking.m_allocCounter != 0;
+      if (bVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                            ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
@@ -4231,19 +4251,19 @@ LAB_1421b7c40:
     }
     else {
       R_RT_Handle::GetSurface(&local_108);
-      pRVar7 = R_RT_Handle::GetSurface(&local_108);
-      local_c8.sunShadowImage = &(pRVar7->m_image).m_base;
+      pRVar6 = R_RT_Handle::GetSurface(&local_108);
+      local_c8.sunShadowImage = &(pRVar6->m_image).m_base;
     }
   }
   local_c8.translucentSunShadowImage = rgp.zeroImage;
-  if (((param_1->viewInfo->viewportFeatures).m_useSunShadows != 0) &&
+  if (((drawStream->viewInfo->viewportFeatures).m_useSunShadows != 0) &&
      (rg.useTransSunShadow != false)) {
-    pRVar1 = &(param_1->viewInfo->sceneRtInput).m_translucentShadowRt;
+    pRVar1 = &(drawStream->viewInfo->sceneRtInput).m_translucentShadowRt;
     local_108 = *(R_RT_Handle *)pRVar1;
     if ((*(uint *)pRVar1 & 0xffff) == 0) {
       local_108.m_tracking.m_allocCounter = SUB284(*(undefined1 (*) [28])pRVar1,8);
-      bVar10 = local_108.m_tracking.m_allocCounter != 0;
-      if (bVar10) {
+      bVar9 = local_108.m_tracking.m_allocCounter != 0;
+      if (bVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                            ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
@@ -4251,35 +4271,35 @@ LAB_1421b7c40:
     }
     else {
       R_RT_Handle::GetSurface(&local_108);
-      pRVar7 = R_RT_Handle::GetSurface(&local_108);
-      local_c8.translucentSunShadowImage = &(pRVar7->m_image).m_base;
+      pRVar6 = R_RT_Handle::GetSurface(&local_108);
+      local_c8.translucentSunShadowImage = &(pRVar6->m_image).m_base;
     }
   }
   local_c8.translucentSunShadowMaskImage = rgp.blackImage;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.currentScatterImage);
-  local_c8.scatterTemporalWriteImage = &(pRVar7->m_image).m_base;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.currentExtinctionImage);
-  pGVar2 = param_1->viewInfo;
-  local_c8.extinctionTemporalWriteImage = &(pRVar7->m_image).m_base;
-  bVar10 = RB_GpuLightGrid_DataAvailable(pGVar2);
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.currentScatterImage);
+  local_c8.scatterTemporalWriteImage = &(pRVar6->m_image).m_base;
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.currentExtinctionImage);
+  viewInfo = drawStream->viewInfo;
+  local_c8.extinctionTemporalWriteImage = &(pRVar6->m_image).m_base;
+  bVar9 = RB_GpuLightGrid_DataAvailable(viewInfo);
   local_c8.ambientImage = rgp.blackImage3D;
-  if ((bVar10) && (0.0 < (pGVar2->volumetrics).ambientBrightness)) {
-    pRVar7 = R_RT_Handle::GetSurface
-                       ((R_RT_Handle *)(s_volumetricGlob.ambientImage + param_1->toggle));
-    local_c8.ambientImage = &(pRVar7->m_image).m_base;
+  if ((bVar9) && (0.0 < (viewInfo->volumetrics).ambientBrightness)) {
+    pRVar6 = R_RT_Handle::GetSurface
+                       ((R_RT_Handle *)(s_volumetricGlob.ambientImage + drawStream->toggle));
+    local_c8.ambientImage = &(pRVar6->m_image).m_base;
   }
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.maskClusterBuffer);
-  if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) == 0) {
-    local_c8.volumesClusterBuffer = (GfxWrappedBuffer *)&pRVar7->field19_0x438;
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.maskClusterBuffer);
+  if ((~(byte)(pRVar6->m_rtFlagsInternal >> 3) & 1) == 0) {
+    local_c8.volumesClusterBuffer = (GfxWrappedBuffer *)&pRVar6->field19_0x438;
     local_c8.lightsClusterBuffer = R_GetFrustumLightsClusterBuffer();
-    pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.maxFloatZImage);
-    local_c8.maxFloatzImage = &(pRVar7->m_image).m_base;
+    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.maxFloatZImage);
+    local_c8.maxFloatzImage = &(pRVar6->m_image).m_base;
     local_c8.spotShadowCacheStale = R_GetSpotShadowArrayImageDraw3D();
-    R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"Scattering");
+    R_ProfBeginNamedEvent((CmdBufState *)drawStream->state,"Scattering");
     R_GPU_BeginTimer(GPU_TIMER_VOLUMETRIC_LIGHTING);
-    R_VOL_EvaluateScattering(param_1,&local_c8,0);
+    R_VOL_EvaluateScattering(drawStream,&local_c8,0);
     R_GPU_EndTimer();
-    R_ProfEndNamedEvent((CmdBufState *)param_1->state);
+    R_ProfEndNamedEvent((CmdBufState *)drawStream->state);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -4324,7 +4344,7 @@ LAB_1421b7c40:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_VOL_AccumulateScatteringResources(VolumetricDrawStream *param_1)
+void __cdecl RB_VOL_AccumulateScatteringResources(VolumetricDrawStream *drawStream)
 
 {
   bool bVar1;
@@ -4346,15 +4366,15 @@ void __cdecl RB_VOL_AccumulateScatteringResources(VolumetricDrawStream *param_1)
   local_78.scatterTemporalReadImage = rgp.blackImage3D;
   if (s_volumetricGlob.prevFrameScatteringValid != 0) {
     lVar7 = lVar8;
-    if (param_1->toggle == 0) {
+    if (drawStream->toggle == 0) {
       lVar7 = 0x20;
     }
     pRVar2 = R_RT_Handle::GetSurface
                        ((R_RT_Handle *)(&s_volumetricGlob.scatterImage[0].field_0x0 + lVar7));
     local_78.scatterTemporalReadImage = &(pRVar2->m_image).m_base;
   }
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)(s_volumetricGlob.scatterImage + param_1->toggle))
-  ;
+  pRVar2 = R_RT_Handle::GetSurface
+                     ((R_RT_Handle *)(s_volumetricGlob.scatterImage + drawStream->toggle));
   local_78.scatterTemporalWriteImage = &(pRVar2->m_image).m_base;
   pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)(s_volumetricGlob.scatterImage + 2));
   pGVar11 = &(pRVar3->m_image).m_base;
@@ -4362,7 +4382,7 @@ void __cdecl RB_VOL_AccumulateScatteringResources(VolumetricDrawStream *param_1)
   local_78.scatterIntegralImage = pGVar11;
   if (s_volumetricGlob.prevFrameScatteringValid != 0) {
     lVar7 = lVar8;
-    if (param_1->toggle == 0) {
+    if (drawStream->toggle == 0) {
       lVar7 = 0x20;
     }
     pRVar4 = R_RT_Handle::GetSurface
@@ -4374,7 +4394,7 @@ void __cdecl RB_VOL_AccumulateScatteringResources(VolumetricDrawStream *param_1)
   local_78.visibilityPrevFrameImage = rgp.blackUintImage;
   local_78.extinctionIntegralImage = pGVar10;
   if (s_volumetricGlob.prevFrameScatteringValid != 0) {
-    if (param_1->toggle == 0) {
+    if (drawStream->toggle == 0) {
       lVar8 = 0x20;
     }
     pRVar5 = R_RT_Handle::GetSurface
@@ -4382,37 +4402,38 @@ void __cdecl RB_VOL_AccumulateScatteringResources(VolumetricDrawStream *param_1)
     local_78.visibilityPrevFrameImage = &(pRVar5->m_image).m_base;
   }
   pRVar5 = R_RT_Handle::GetSurface
-                     ((R_RT_Handle *)(s_volumetricGlob.visibilityImage + param_1->toggle));
+                     ((R_RT_Handle *)(s_volumetricGlob.visibilityImage + drawStream->toggle));
   local_78.visibilityImage = &(pRVar5->m_image).m_base;
   pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.currentScatterImage);
   local_78.scatterCurrentTexture = &(pRVar5->m_image).m_base;
-  R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"Accumulate");
+  R_ProfBeginNamedEvent((CmdBufState *)drawStream->state,"Accumulate");
   R_GPU_BeginTimer(GPU_TIMER_VOLUMETRIC_ACCUMULATE);
   pGVar6 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar6,0xffffffff,
+            ((CmdBufState *)drawStream->state,pGVar6,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pGVar6 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar6,0xffffffff,
+            ((CmdBufState *)drawStream->state,pGVar6,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pGVar6 = R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar6,0xffffffff,
+            ((CmdBufState *)drawStream->state,pGVar6,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pGVar6 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-             D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1->state);
+            ((CmdBufState *)drawStream->state,pGVar6,0xffffffff,
+             D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+             D3D12_RESOURCE_BARRIER_FLAG_NONE);
+  R_HW_FlushResourceTransitions((CmdBufState *)drawStream->state);
   bVar1 = R_Screenshot_InterleavedMode();
   pGVar9 = &(pRVar2->m_image).m_base;
   pGVar12 = &(pRVar5->m_image).m_base;
   if (!bVar1) {
-    R_VOL_AccumulateScattering(param_1,&local_78);
+    R_VOL_AccumulateScattering(drawStream,&local_78);
     pGVar9 = local_78.scatterTemporalWriteImage;
     pGVar10 = local_78.extinctionIntegralImage;
     pGVar11 = local_78.scatterIntegralImage;
@@ -4420,24 +4441,27 @@ void __cdecl RB_VOL_AccumulateScatteringResources(VolumetricDrawStream *param_1)
   }
   pGVar6 = R_Texture_GetResident(pGVar9->textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-             D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+            ((CmdBufState *)drawStream->state,pGVar6,0xffffffff,
+             D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+             D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pGVar6 = R_Texture_GetResident(pGVar11->textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-             D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+            ((CmdBufState *)drawStream->state,pGVar6,0xffffffff,
+             D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+             D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pGVar6 = R_Texture_GetResident(pGVar10->textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-             D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+            ((CmdBufState *)drawStream->state,pGVar6,0xffffffff,
+             D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+             D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pGVar6 = R_Texture_GetResident(pGVar12->textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1->state,pGVar6,0xffffffff,
+            ((CmdBufState *)drawStream->state,pGVar6,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1->state);
+  R_HW_FlushResourceTransitions((CmdBufState *)drawStream->state);
   R_GPU_EndTimer();
-  R_ProfEndNamedEvent((CmdBufState *)param_1->state);
+  R_ProfEndNamedEvent((CmdBufState *)drawStream->state);
   local_98.m_tracking.m_allocCounter = s_volumetricGlob.currentScatterImage._8_4_;
   local_98.m_surfaceID = s_volumetricGlob.currentScatterImage._0_2_;
   local_98._2_6_ = s_volumetricGlob.currentScatterImage._2_6_;
@@ -4499,7 +4523,8 @@ void __cdecl RB_VOL_AccumulateScatteringResources(VolumetricDrawStream *param_1)
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
 void __cdecl
-RB_VOL_EvaluateLightgrid(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+RB_VOL_EvaluateLightgrid
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   bool bVar1;
@@ -4507,13 +4532,13 @@ RB_VOL_EvaluateLightgrid(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBac
   VolumetricDrawStream local_48;
   
   bVar1 = R_UseBakedLighting();
-  if ((bVar1) && ((param_2->volumetrics).enabled != false)) {
+  if ((bVar1) && ((viewInfo->volumetrics).enabled != false)) {
     fVar2 = 0.0;
-    if ((param_2->volumetrics).airDensity <= 0.0) {
-      bVar1 = R_VOL_UseLocalMedia((param_2->input).data,param_2);
+    if ((viewInfo->volumetrics).airDensity <= 0.0) {
+      bVar1 = R_VOL_UseLocalMedia((viewInfo->input).data,viewInfo);
       if (!bVar1) goto LAB_1421b7843;
     }
-    if (param_1 == (ComputeCmdBufState *)0x0) {
+    if (computeState == (ComputeCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x6df,
                          ASSERT_TYPE_ASSERT,"(computeState)","%s");
@@ -4525,7 +4550,7 @@ RB_VOL_EvaluateLightgrid(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBac
                          "(!s_volumetricGlob.ambientLightingDensityClearKickedOff)","%s");
     }
     s_volumetricGlob.ambientLightingDensityClearKickedOff = 1;
-    local_48.toggle = param_3->volumetricsIndex & 1;
+    local_48.toggle = data->volumetricsIndex & 1;
     if ((*(float *)((longlong)&r_fogHeightMapScale->current + 8) <= fVar2) ||
        (s_volumetricHeightfield == (GfxImage *)0x0)) {
       bVar1 = false;
@@ -4533,22 +4558,22 @@ RB_VOL_EvaluateLightgrid(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBac
     else {
       bVar1 = true;
     }
-    if (((s_volumetricGlob.volumeCount[param_3->volumetricsIndex & 1] != 0) ||
-        (fVar2 < (param_2->brCircle).volumetricDensity)) || (bVar1)) {
+    if (((s_volumetricGlob.volumeCount[data->volumetricsIndex & 1] != 0) ||
+        (fVar2 < (viewInfo->brCircle).volumetricDensity)) || (bVar1)) {
       local_48.useLocalMedia = 1;
     }
     else {
       local_48.useLocalMedia = 0;
     }
     local_48.useLocalMediaPrev = s_volumetricGlob.prevFrameUsedLocalMedia;
-    local_48.state = param_1;
-    local_48.viewInfo = param_2;
-    local_48.data = param_3;
-    R_LockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
-    R_ProfBeginNamedEvent((CmdBufState *)param_1,"Volumetrics Lightgrid");
+    local_48.state = computeState;
+    local_48.viewInfo = viewInfo;
+    local_48.data = data;
+    R_LockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
+    R_ProfBeginNamedEvent((CmdBufState *)computeState,"Volumetrics Lightgrid");
     R_GPU_BeginTimer(GPU_TIMER_VOLUMETRIC_AMBIENT);
-    bVar1 = RB_GpuLightGrid_DataAvailable(param_2);
-    if ((!bVar1) || ((param_2->volumetrics).ambientBrightness <= fVar2)) {
+    bVar1 = RB_GpuLightGrid_DataAvailable(viewInfo);
+    if ((!bVar1) || ((viewInfo->volumetrics).ambientBrightness <= fVar2)) {
       s_volumetricGlob.prevFrameAmbientValid = 0;
     }
     else {
@@ -4563,12 +4588,12 @@ RB_VOL_EvaluateLightgrid(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBac
         s_volumetricGlob.prevFrameAmbientValid = 1;
       }
     }
-    if (param_1->_padding_ != 0) {
-      R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+    if (computeState->_padding_ != 0) {
+      R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
     }
     R_GPU_EndTimer();
-    R_ProfEndNamedEvent((CmdBufState *)param_1);
-    R_UnlockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+    R_ProfEndNamedEvent((CmdBufState *)computeState);
+    R_UnlockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
   }
   else {
 LAB_1421b7843:
@@ -4602,21 +4627,21 @@ LAB_1421b7843:
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-RB_VOL_Cluster(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+RB_VOL_Cluster(ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   bool bVar1;
   bool bVar2;
   R_RT_Surface *pRVar3;
-  R_RT_Surface_u_1080 *pRVar4;
-  float fVar5;
+  R_RT_Surface_u_1080 *volumeClusterBuffer;
+  float fVar4;
   
   bVar2 = R_UseBakedLighting();
-  if ((bVar2) && ((param_2->volumetrics).enabled != false)) {
-    fVar5 = 0.0;
-    if ((0.0 < (param_2->volumetrics).airDensity) ||
-       (fVar5 = 0.0, bVar2 = R_VOL_UseLocalMedia((param_2->input).data,param_2), bVar2)) {
-      if (param_1 == (ComputeCmdBufState *)0x0) {
+  if ((bVar2) && ((viewInfo->volumetrics).enabled != false)) {
+    fVar4 = 0.0;
+    if ((0.0 < (viewInfo->volumetrics).airDensity) ||
+       (fVar4 = 0.0, bVar2 = R_VOL_UseLocalMedia((viewInfo->input).data,viewInfo), bVar2)) {
+      if (computeState == (ComputeCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x717,
                            ASSERT_TYPE_ASSERT,"(computeState)","%s");
@@ -4629,21 +4654,21 @@ RB_VOL_Cluster(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *
       }
       bVar2 = true;
       s_volumetricGlob.densityInjectionsKickedOff = 1;
-      if ((*(float *)((longlong)&r_fogHeightMapScale->current + 8) <= fVar5) ||
+      if ((*(float *)((longlong)&r_fogHeightMapScale->current + 8) <= fVar4) ||
          (s_volumetricHeightfield == (GfxImage *)0x0)) {
         bVar1 = false;
       }
       else {
         bVar1 = true;
       }
-      if (((s_volumetricGlob.volumeCount[param_3->volumetricsIndex & 1] == 0) &&
-          ((param_2->brCircle).volumetricDensity <= fVar5)) && (!bVar1)) {
+      if (((s_volumetricGlob.volumeCount[data->volumetricsIndex & 1] == 0) &&
+          ((viewInfo->brCircle).volumetricDensity <= fVar4)) && (!bVar1)) {
         bVar2 = false;
       }
-      R_ProfBeginNamedEvent((CmdBufState *)param_1,"Volumetrics Clustering");
+      R_ProfBeginNamedEvent((CmdBufState *)computeState,"Volumetrics Clustering");
       R_GPU_BeginTimer(GPU_TIMER_VOLUMETRIC_DENSITY);
       if (bVar2) {
-        R_ProfBeginNamedEvent((CmdBufState *)param_1,"Frustum Grid Cluster Volumetrics");
+        R_ProfBeginNamedEvent((CmdBufState *)computeState,"Frustum Grid Cluster Volumetrics");
         pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_volumetricGlob.maskClusterBuffer);
         if ((~(byte)(pRVar3->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -4651,27 +4676,27 @@ RB_VOL_Cluster(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *
                              ASSERT_TYPE_ASSERT,
                              "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
         }
-        pRVar4 = &pRVar3->field19_0x438;
+        volumeClusterBuffer = &pRVar3->field19_0x438;
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1,(GfxWrappedBuffer *)&pRVar4->m_color,0xffffffff,
-                   D3D12_RESOURCE_STATE_GENERIC_READ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-                   D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+                  ((CmdBufState *)computeState,(GfxWrappedBuffer *)&volumeClusterBuffer->m_color,
+                   0xffffffff,D3D12_RESOURCE_STATE_GENERIC_READ,
+                   D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+        R_HW_FlushResourceTransitions((CmdBufState *)computeState);
         R_VOL_FrustumGridCluster
-                  (param_1,param_2,param_3,(GfxWrappedRWBuffer *)&pRVar4->m_color,
-                   (GfxWrappedRWBuffer *)&pRVar4->m_color);
+                  (computeState,viewInfo,data,(GfxWrappedRWBuffer *)&volumeClusterBuffer->m_color,
+                   (GfxWrappedRWBuffer *)&volumeClusterBuffer->m_color);
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1,(GfxWrappedBuffer *)&pRVar4->m_color,0xffffffff,
-                   D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_GENERIC_READ,
-                   D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-        R_ProfEndNamedEvent((CmdBufState *)param_1);
+                  ((CmdBufState *)computeState,(GfxWrappedBuffer *)&volumeClusterBuffer->m_color,
+                   0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+                   D3D12_RESOURCE_STATE_GENERIC_READ,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+        R_HW_FlushResourceTransitions((CmdBufState *)computeState);
+        R_ProfEndNamedEvent((CmdBufState *)computeState);
       }
-      if (param_1->_padding_ != 0) {
-        R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+      if (computeState->_padding_ != 0) {
+        R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
       }
       R_GPU_EndTimer();
-      R_ProfEndNamedEvent((CmdBufState *)param_1);
+      R_ProfEndNamedEvent((CmdBufState *)computeState);
     }
   }
   return;
@@ -4704,24 +4729,24 @@ RB_VOL_Cluster(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *
 
 void __cdecl
 RB_VOL_EvaluateVolumetricsScattering
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
-  ComputeCmdBufState *pCVar1;
-  bool bVar2;
-  uint uVar3;
-  float fVar4;
+  ComputeCmdBufState *state;
+  bool bVar1;
+  uint cuMask;
+  float fVar2;
   VolumetricDrawStream local_48;
   
-  bVar2 = R_UseBakedLighting();
-  if ((bVar2) && ((param_2->volumetrics).enabled != false)) {
-    fVar4 = 0.0;
-    if ((param_2->volumetrics).airDensity <= 0.0) {
-      fVar4 = 0.0;
-      bVar2 = R_VOL_UseLocalMedia((param_2->input).data,param_2);
-      if (!bVar2) goto LAB_1421b842b;
+  bVar1 = R_UseBakedLighting();
+  if ((bVar1) && ((viewInfo->volumetrics).enabled != false)) {
+    fVar2 = 0.0;
+    if ((viewInfo->volumetrics).airDensity <= 0.0) {
+      fVar2 = 0.0;
+      bVar1 = R_VOL_UseLocalMedia((viewInfo->input).data,viewInfo);
+      if (!bVar1) goto LAB_1421b842b;
     }
-    if (param_1 == (ComputeCmdBufState *)0x0) {
+    if (computeState == (ComputeCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x750,
                          ASSERT_TYPE_ASSERT,"(computeState)","%s");
@@ -4746,37 +4771,37 @@ RB_VOL_EvaluateVolumetricsScattering
     s_volumetricGlob.densityInjectionsKickedOff = 0;
     local_48.useLocalMedia = 0;
     s_volumetricGlob.ambientBlurKickedOff = 0;
-    local_48.toggle = param_3->volumetricsIndex & 1;
-    if ((*(float *)((longlong)&r_fogHeightMapScale->current + 8) <= fVar4) ||
+    local_48.toggle = data->volumetricsIndex & 1;
+    if ((*(float *)((longlong)&r_fogHeightMapScale->current + 8) <= fVar2) ||
        (s_volumetricHeightfield == (GfxImage *)0x0)) {
-      bVar2 = false;
+      bVar1 = false;
     }
     else {
-      bVar2 = true;
+      bVar1 = true;
     }
-    if (((s_volumetricGlob.volumeCount[param_3->volumetricsIndex & 1] != 0) ||
-        (fVar4 < (param_2->brCircle).volumetricDensity)) || (bVar2)) {
+    if (((s_volumetricGlob.volumeCount[data->volumetricsIndex & 1] != 0) ||
+        (fVar2 < (viewInfo->brCircle).volumetricDensity)) || (bVar1)) {
       local_48.useLocalMedia = 1;
     }
     local_48.useLocalMediaPrev = s_volumetricGlob.prevFrameUsedLocalMedia;
-    local_48.state = param_1;
-    local_48.viewInfo = param_2;
-    local_48.data = param_3;
-    R_ProfBeginNamedEvent((CmdBufState *)param_1,"Volumetrics Evaluate Scattering");
-    if ((param_1->_padding_ == 0) && ((r_volumetricsUseCUMask->current).enabled != false)) {
-      uVar3 = R_GetCUMask(GFX_CU_MASK_MODE_ASYNC_VOLUMETRICS);
-      R_SetComputeCUMask(param_1,uVar3);
+    local_48.state = computeState;
+    local_48.viewInfo = viewInfo;
+    local_48.data = data;
+    R_ProfBeginNamedEvent((CmdBufState *)computeState,"Volumetrics Evaluate Scattering");
+    if ((computeState->_padding_ == 0) && ((r_volumetricsUseCUMask->current).enabled != false)) {
+      cuMask = R_GetCUMask(GFX_CU_MASK_MODE_ASYNC_VOLUMETRICS);
+      R_SetComputeCUMask(computeState,cuMask);
     }
-    RB_VOL_MaxFloatZ(&local_48,&(param_2->sceneRtInput).m_floatZFullRt);
+    RB_VOL_MaxFloatZ(&local_48,&(viewInfo->sceneRtInput).m_floatZFullRt);
     RB_VOL_EvaluateScatteringResources(&local_48);
     RB_VOL_AccumulateScatteringResources(&local_48);
-    pCVar1 = local_48.state;
+    state = local_48.state;
     s_volumetricGlob.prevFrameScatteringValid = 1;
     if (((local_48.state)->_padding_ == 0) && ((r_volumetricsUseCUMask->current).enabled != false))
     {
       R_ResetComputeCUMask(local_48.state);
     }
-    R_ProfEndNamedEvent((CmdBufState *)pCVar1);
+    R_ProfEndNamedEvent((CmdBufState *)state);
     s_volumetricGlob.prevFrameUsedLocalMedia = local_48.useLocalMedia;
   }
   else {
@@ -4816,53 +4841,54 @@ LAB_1421b842b:
 
 void __cdecl
 RB_ShowVolumetricDebug
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,GfxImage *param_4)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          GfxImage *volVisibility)
 
 {
-  GfxCmdBufSourceState *pGVar1;
-  materialCommands_t *pmVar2;
-  float fVar3;
-  float fVar4;
+  GfxCmdBufSourceState *source;
+  materialCommands_t *pmVar1;
+  float w;
+  float h;
   GfxCmdBufContext local_38 [3];
   
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x787,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  pGVar1 = param_1->source;
-  if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
+  source = gfxContext->source;
+  if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp",0x788,
                        ASSERT_TYPE_ASSERT,"(gfxContext.source)","%s");
   }
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
-  fVar3 = (float)pGVar1->renderTargetWidth;
-  fVar4 = (float)pGVar1->renderTargetHeight;
-  pmVar2 = R_GetTess(local_38);
-  if (pmVar2->vertexCount == 0) {
-    if (pmVar2->indexCount != 0) {
+  local_38[0].source = gfxContext->source;
+  local_38[0].state = gfxContext->state;
+  w = (float)source->renderTargetWidth;
+  h = (float)source->renderTargetHeight;
+  pmVar1 = R_GetTess(local_38);
+  if (pmVar1->vertexCount == 0) {
+    if (pmVar1->indexCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h",0xa6,
                          ASSERT_TYPE_ASSERT,"(tess.indexCount == 0)","%s");
     }
-    pmVar2->viewStatsTarget = GFX_VIEW_STATS_INVALID;
-    pmVar2->primStatsTarget = GFX_PRIM_STATS_INVALID;
+    pmVar1->viewStatsTarget = GFX_VIEW_STATS_INVALID;
+    pmVar1->primStatsTarget = GFX_PRIM_STATS_INVALID;
   }
   else {
-    local_38[0].source = param_1->source;
-    local_38[0].state = param_1->state;
+    local_38[0].source = gfxContext->source;
+    local_38[0].state = gfxContext->state;
     RB_EndTessSurfaceInternal
               (local_38,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(162)");
   }
-  R_Set2D(pGVar1);
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
-  RB_DrawStretchPic(local_38,rgp.volumetricDebugMaterial,0.0,0.0,fVar3,fVar4,0.0,0.0,1.0,1.0,
-                    0xffffffff,GFX_PRIM_STATS_CODE);
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
+  R_Set2D(source);
+  local_38[0].source = gfxContext->source;
+  local_38[0].state = gfxContext->state;
+  RB_DrawStretchPic(local_38,rgp.volumetricDebugMaterial,0.0,0.0,w,h,0.0,0.0,1.0,1.0,0xffffffff,
+                    GFX_PRIM_STATS_CODE);
+  local_38[0].source = gfxContext->source;
+  local_38[0].state = gfxContext->state;
   RB_EndTessSurfaceInternal
             (local_38,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_volumetric.cpp(1940)");
   return;

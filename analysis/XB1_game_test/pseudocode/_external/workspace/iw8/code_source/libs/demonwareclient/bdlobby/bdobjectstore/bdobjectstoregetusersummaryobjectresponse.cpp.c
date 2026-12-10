@@ -32,7 +32,7 @@ bdObjectStoreGetUserSummaryObjectResponse::bdObjectStoreGetUserSummaryObjectResp
 
 bdObjectStoreGetUserSummaryObjectResponse * __thiscall
 bdObjectStoreGetUserSummaryObjectResponse::bdObjectStoreGetUserSummaryObjectResponse
-          (bdObjectStoreGetUserSummaryObjectResponse *this,bdObjectStoreObject *param_1)
+          (bdObjectStoreGetUserSummaryObjectResponse *this,bdObjectStoreObject *object)
 
 {
   int in_R8D;
@@ -50,7 +50,7 @@ bdObjectStoreGetUserSummaryObjectResponse::bdObjectStoreGetUserSummaryObjectResp
   *(undefined ***)
    (this->m_authorizationHeaderValue + (longlong)*(int *)(*(longlong *)&this->field_0x10 + 4) + -8)
        = &_vftable__for__bdReferencable__;
-  this->m_object = param_1;
+  this->m_object = object;
   return this;
 }
 
@@ -71,13 +71,13 @@ bdObjectStoreGetUserSummaryObjectResponse::reset(bdObjectStoreGetUserSummaryObje
 
 bool __thiscall
 bdObjectStoreGetUserSummaryObjectResponse::deserialize
-          (bdObjectStoreGetUserSummaryObjectResponse *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreGetUserSummaryObjectResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdObjectStoreJSONResponseBase::deserializeLargeObjectMetadataResponse
-                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x1028,param_1,
+                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x1028,deserializer,
                      USER_SUMMARY_OWNER_TYPE,&this->field_0x10,
                      *(bdObjectStoreObject **)(this->m_authorizationHeaderValue + 0xff8));
   return bVar1;
@@ -88,7 +88,7 @@ bdObjectStoreGetUserSummaryObjectResponse::deserialize
 
 bool __thiscall
 bdObjectStoreGetUserSummaryObjectResponse::serialize
-          (bdObjectStoreGetUserSummaryObjectResponse *this,bdStructBufferSerializer *param_1)
+          (bdObjectStoreGetUserSummaryObjectResponse *this,bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",
@@ -129,10 +129,10 @@ bdObjectStoreGetUserSummaryObjectResponse::getAuthorizationHeaderValue
 
 void __thiscall
 bdObjectStoreGetUserSummaryObjectResponse::setObject
-          (bdObjectStoreGetUserSummaryObjectResponse *this,bdObjectStoreObject *param_1)
+          (bdObjectStoreGetUserSummaryObjectResponse *this,bdObjectStoreObject *object)
 
 {
-  this->m_object = param_1;
+  this->m_object = object;
   return;
 }
 

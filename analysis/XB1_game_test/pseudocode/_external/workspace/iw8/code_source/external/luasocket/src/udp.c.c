@@ -2,72 +2,72 @@
 
 // 1438A8480  udp_open  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:121)
 
-int __cdecl udp_open(lua_State *param_1)
+int __cdecl udp_open(lua_State *L)
 
 {
-  auxiliar_newclass(param_1,"udp{connected}",udp_methods);
-  auxiliar_newclass(param_1,"udp{unconnected}",udp_methods);
-  auxiliar_add2group(param_1,"udp{connected}","udp{any}");
-  auxiliar_add2group(param_1,"udp{unconnected}","udp{any}");
-  auxiliar_add2group(param_1,"udp{connected}","select{able}");
-  auxiliar_add2group(param_1,"udp{unconnected}","select{able}");
-  luaL_setfuncs(param_1,func,0);
-  lua_pushlstring(param_1,"_DATAGRAMSIZE",0xd);
-  lua_pushinteger(param_1,0x2000);
-  lua_rawset(param_1,-3);
+  auxiliar_newclass(L,"udp{connected}",udp_methods);
+  auxiliar_newclass(L,"udp{unconnected}",udp_methods);
+  auxiliar_add2group(L,"udp{connected}","udp{any}");
+  auxiliar_add2group(L,"udp{unconnected}","udp{any}");
+  auxiliar_add2group(L,"udp{connected}","select{able}");
+  auxiliar_add2group(L,"udp{unconnected}","select{able}");
+  luaL_setfuncs(L,func,0);
+  lua_pushlstring(L,"_DATAGRAMSIZE",0xd);
+  lua_pushinteger(L,0x2000);
+  lua_rawset(L,-3);
   return 0;
 }
 
 
 // 1438A7510  meth_send  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:152)
 
-int __cdecl meth_send(lua_State *param_1)
+int __cdecl meth_send(lua_State *L)
 
 {
-  int iVar1;
-  ulong64 *puVar2;
-  char *pcVar3;
-  double dVar4;
+  int err;
+  ulong64 *ps;
+  char *pcVar1;
+  double n;
   ulong64 local_res10;
   ulong64 local_res18 [2];
   
-  puVar2 = auxiliar_checkclass(param_1,"udp{connected}",1);
+  ps = auxiliar_checkclass(L,"udp{connected}",1);
   local_res10 = 0;
-  pcVar3 = luaL_checklstring(param_1,2,local_res18);
-  timeout_markstart((t_timeout_ *)(puVar2 + 1));
-  iVar1 = socket_send(puVar2,pcVar3,local_res18[0],&local_res10,(t_timeout_ *)(puVar2 + 1));
-  if (iVar1 != 0) {
-    lua_pushnil(param_1);
-    if (iVar1 == -2) {
-      pcVar3 = "refused";
+  pcVar1 = luaL_checklstring(L,2,local_res18);
+  timeout_markstart((t_timeout_ *)(ps + 1));
+  err = socket_send(ps,pcVar1,local_res18[0],&local_res10,(t_timeout_ *)(ps + 1));
+  if (err != 0) {
+    lua_pushnil(L);
+    if (err == -2) {
+      pcVar1 = "refused";
     }
     else {
-      pcVar3 = socket_strerror(iVar1);
+      pcVar1 = socket_strerror(err);
     }
-    lua_pushstring(param_1,pcVar3);
+    lua_pushstring(L,pcVar1);
     return 2;
   }
-  dVar4 = (double)(longlong)local_res10;
+  n = (double)(longlong)local_res10;
   if ((longlong)local_res10 < 0) {
-    dVar4 = dVar4 + 1.8446744073709552e+19;
+    n = n + 1.8446744073709552e+19;
   }
-  lua_pushnumber(param_1,dVar4);
+  lua_pushnumber(L,n);
   return 1;
 }
 
 
 // 1438A7630  meth_sendto  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:172)
 
-int __cdecl meth_sendto(lua_State *param_1)
+int __cdecl meth_sendto(lua_State *L)
 
 {
   int iVar1;
-  ulong64 *puVar2;
+  ulong64 *ps;
+  char *pcVar2;
   char *pcVar3;
   char *pcVar4;
-  char *pcVar5;
-  longlong lVar6;
-  double dVar7;
+  longlong lVar5;
+  double n;
   longlong local_res10;
   ulong64 local_res18;
   ulong64 local_res20;
@@ -79,62 +79,62 @@ int __cdecl meth_sendto(lua_State *param_1)
   undefined8 local_38;
   undefined8 local_30;
   
-  puVar2 = auxiliar_checkclass(param_1,"udp{unconnected}",1);
+  ps = auxiliar_checkclass(L,"udp{unconnected}",1);
   local_res18 = 0;
-  pcVar3 = luaL_checklstring(param_1,2,&local_res20);
-  pcVar4 = luaL_checklstring(param_1,3,(ulong64 *)0x0);
-  pcVar5 = luaL_checklstring(param_1,4,(ulong64 *)0x0);
+  pcVar2 = luaL_checklstring(L,2,&local_res20);
+  pcVar3 = luaL_checklstring(L,3,(ulong64 *)0x0);
+  pcVar4 = luaL_checklstring(L,4,(ulong64 *)0x0);
   local_48 = 0;
   local_40 = 0;
   local_38 = 0;
   local_30 = 0;
   local_50 = 2;
-  _local_58 = CONCAT44((int)puVar2[4],0xc);
-  iVar1 = getaddrinfo(pcVar4,pcVar5,&local_58);
+  _local_58 = CONCAT44((int)ps[4],0xc);
+  iVar1 = getaddrinfo(pcVar3,pcVar4,&local_58);
   if (iVar1 != 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"luasocket: meth_sendto error.");
+    lua_pushnil(L);
+    lua_pushstring(L,"luasocket: meth_sendto error.");
     return 2;
   }
-  if ((((int)puVar2[4] == 0) && (*puVar2 == 0xffffffffffffffff)) &&
-     (lVar6 = local_res10, local_res10 != 0)) {
+  if ((((int)ps[4] == 0) && (*ps == 0xffffffffffffffff)) && (lVar5 = local_res10, local_res10 != 0))
+  {
     do {
-      pcVar4 = inet_trycreate(puVar2,*(int *)(lVar6 + 4),2,0);
-      if (pcVar4 == (char *)0x0) {
-        socket_setnonblocking(puVar2);
-        *(undefined4 *)(puVar2 + 4) = *(undefined4 *)(lVar6 + 4);
+      pcVar3 = inet_trycreate(ps,*(int *)(lVar5 + 4),2,0);
+      if (pcVar3 == (char *)0x0) {
+        socket_setnonblocking(ps);
+        *(undefined4 *)(ps + 4) = *(undefined4 *)(lVar5 + 4);
         goto LAB_1438a7794;
       }
-      lVar6 = *(longlong *)(lVar6 + 0x28);
-    } while (lVar6 != 0);
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,pcVar4);
+      lVar5 = *(longlong *)(lVar5 + 0x28);
+    } while (lVar5 != 0);
+    lua_pushnil(L);
+    lua_pushstring(L,pcVar3);
     freeaddrinfo(local_res10);
     iVar1 = 2;
   }
   else {
 LAB_1438a7794:
-    timeout_markstart((t_timeout_ *)(puVar2 + 1));
-    iVar1 = socket_sendto(puVar2,pcVar3,local_res20,&local_res18,*(sockaddr **)(local_res10 + 0x20),
-                          *(int *)(local_res10 + 0x10),(t_timeout_ *)(puVar2 + 1));
+    timeout_markstart((t_timeout_ *)(ps + 1));
+    iVar1 = socket_sendto(ps,pcVar2,local_res20,&local_res18,*(sockaddr **)(local_res10 + 0x20),
+                          *(int *)(local_res10 + 0x10),(t_timeout_ *)(ps + 1));
     freeaddrinfo(local_res10);
     if (iVar1 == 0) {
-      dVar7 = (double)(longlong)local_res18;
+      n = (double)(longlong)local_res18;
       if ((longlong)local_res18 < 0) {
-        dVar7 = dVar7 + 1.8446744073709552e+19;
+        n = n + 1.8446744073709552e+19;
       }
-      lua_pushnumber(param_1,dVar7);
+      lua_pushnumber(L,n);
       iVar1 = 1;
     }
     else {
-      lua_pushnil(param_1);
+      lua_pushnil(L);
       if (iVar1 == -2) {
-        pcVar3 = "refused";
+        pcVar2 = "refused";
       }
       else {
-        pcVar3 = socket_strerror(iVar1);
+        pcVar2 = socket_strerror(iVar1);
       }
-      lua_pushstring(param_1,pcVar3);
+      lua_pushstring(L,pcVar2);
       iVar1 = 2;
     }
   }
@@ -148,16 +148,16 @@ LAB_1438a7794:
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl meth_receive(lua_State *param_1)
+int __cdecl meth_receive(lua_State *L)
 
 {
   int iVar1;
-  ulong64 *puVar2;
-  longlong lVar3;
-  char *_Memory;
-  char *pcVar4;
-  ulonglong _Size;
-  double dVar5;
+  ulong64 *ps;
+  longlong lVar2;
+  char *data;
+  char *str;
+  ulonglong n;
+  double dVar3;
   undefined1 auStackY_2068 [32];
   ulong64 local_2038 [2];
   char local_2028 [8192];
@@ -166,41 +166,41 @@ int __cdecl meth_receive(lua_State *param_1)
   
   local_20 = 0x1438a78f8;
   local_28 = __security_cookie ^ (ulonglong)auStackY_2068;
-  puVar2 = auxiliar_checkgroup(param_1,"udp{any}",1);
-  dVar5 = luaL_optnumber(param_1,2,8192.0);
-  lVar3 = 0;
-  if ((9.223372036854776e+18 <= dVar5) &&
-     (dVar5 = dVar5 - 9.223372036854776e+18, dVar5 < 9.223372036854776e+18)) {
-    lVar3 = -0x8000000000000000;
+  ps = auxiliar_checkgroup(L,"udp{any}",1);
+  dVar3 = luaL_optnumber(L,2,8192.0);
+  lVar2 = 0;
+  if ((9.223372036854776e+18 <= dVar3) &&
+     (dVar3 = dVar3 - 9.223372036854776e+18, dVar3 < 9.223372036854776e+18)) {
+    lVar2 = -0x8000000000000000;
   }
-  _Size = (longlong)dVar5 + lVar3;
-  if (_Size < 0x2001) {
-    _Memory = local_2028;
+  n = (longlong)dVar3 + lVar2;
+  if (n < 0x2001) {
+    data = local_2028;
   }
   else {
-    _Memory = malloc(_Size);
+    data = malloc(n);
   }
-  timeout_markstart((t_timeout_ *)(puVar2 + 1));
-  if (_Memory == (char *)0x0) {
-    lua_pushnil(param_1);
-    lua_pushlstring(param_1,"out of memory",0xd);
+  timeout_markstart((t_timeout_ *)(ps + 1));
+  if (data == (char *)0x0) {
+    lua_pushnil(L);
+    lua_pushlstring(L,"out of memory",0xd);
     iVar1 = 2;
   }
   else {
-    iVar1 = socket_recv(puVar2,_Memory,_Size,local_2038,(t_timeout_ *)(puVar2 + 1));
+    iVar1 = socket_recv(ps,data,n,local_2038,(t_timeout_ *)(ps + 1));
     if ((iVar1 + 2U & 0xfffffffd) == 0) {
-      lua_pushlstring(param_1,_Memory,local_2038[0]);
-      if (0x2000 < _Size) {
-        free(_Memory);
+      lua_pushlstring(L,data,local_2038[0]);
+      if (0x2000 < n) {
+        free(data);
       }
       iVar1 = 1;
     }
     else {
-      lua_pushnil(param_1);
-      pcVar4 = socket_strerror(iVar1);
-      lua_pushstring(param_1,pcVar4);
-      if (0x2000 < _Size) {
-        free(_Memory);
+      lua_pushnil(L);
+      str = socket_strerror(iVar1);
+      lua_pushstring(L,str);
+      if (0x2000 < n) {
+        free(data);
       }
       iVar1 = 2;
     }
@@ -215,17 +215,17 @@ int __cdecl meth_receive(lua_State *param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl meth_receivefrom(lua_State *param_1)
+int __cdecl meth_receivefrom(lua_State *L)
 
 {
   int iVar1;
   long lVar2;
-  ulong64 *puVar3;
-  char *_Memory;
-  char *pcVar4;
-  longlong lVar5;
-  ulonglong _Size;
-  double dVar6;
+  ulong64 *ps;
+  char *data;
+  char *str;
+  longlong lVar3;
+  ulonglong n;
+  double dVar4;
   undefined1 auStackY_2158 [32];
   int local_2118 [2];
   ulong64 local_2110;
@@ -238,51 +238,50 @@ int __cdecl meth_receivefrom(lua_State *param_1)
   
   local_20 = 0x1438a7ad8;
   local_28 = __security_cookie ^ (ulonglong)auStackY_2158;
-  puVar3 = auxiliar_checkclass(param_1,"udp{unconnected}",1);
-  dVar6 = luaL_optnumber(param_1,2,8192.0);
-  lVar5 = 0;
-  if ((9.223372036854776e+18 <= dVar6) &&
-     (dVar6 = dVar6 - 9.223372036854776e+18, dVar6 < 9.223372036854776e+18)) {
-    lVar5 = -0x8000000000000000;
+  ps = auxiliar_checkclass(L,"udp{unconnected}",1);
+  dVar4 = luaL_optnumber(L,2,8192.0);
+  lVar3 = 0;
+  if ((9.223372036854776e+18 <= dVar4) &&
+     (dVar4 = dVar4 - 9.223372036854776e+18, dVar4 < 9.223372036854776e+18)) {
+    lVar3 = -0x8000000000000000;
   }
-  _Size = (longlong)dVar6 + lVar5;
-  if (_Size < 0x2001) {
-    _Memory = local_2028;
+  n = (longlong)dVar4 + lVar3;
+  if (n < 0x2001) {
+    data = local_2028;
   }
   else {
-    _Memory = malloc(_Size);
+    data = malloc(n);
   }
   local_2118[0] = 0x80;
-  timeout_markstart((t_timeout_ *)(puVar3 + 1));
-  if (_Memory == (char *)0x0) {
-    lua_pushnil(param_1);
-    lua_pushlstring(param_1,"out of memory",0xd);
+  timeout_markstart((t_timeout_ *)(ps + 1));
+  if (data == (char *)0x0) {
+    lua_pushnil(L);
+    lua_pushlstring(L,"out of memory",0xd);
   }
   else {
-    iVar1 = socket_recvfrom(puVar3,_Memory,_Size,&local_2110,local_2108,local_2118,
-                            (t_timeout_ *)(puVar3 + 1));
+    iVar1 = socket_recvfrom(ps,data,n,&local_2110,local_2108,local_2118,(t_timeout_ *)(ps + 1));
     if ((iVar1 + 2U & 0xfffffffd) == 0) {
       iVar1 = getnameinfo(local_2108,local_2118[0],local_2078,0x41);
       if (iVar1 == 0) {
-        lua_pushlstring(param_1,_Memory,local_2110);
-        lua_pushstring(param_1,local_2078);
+        lua_pushlstring(L,data,local_2110);
+        lua_pushstring(L,local_2078);
         lVar2 = strtol(local_2088,(char **)0x0,10);
-        lua_pushinteger(param_1,(longlong)lVar2);
-        if (0x2000 < _Size) {
-          free(_Memory);
+        lua_pushinteger(L,(longlong)lVar2);
+        if (0x2000 < n) {
+          free(data);
         }
         return 3;
       }
-      lua_pushnil(param_1);
-      pcVar4 = "luasocket: meth_receivefrom error.";
+      lua_pushnil(L);
+      str = "luasocket: meth_receivefrom error.";
     }
     else {
-      lua_pushnil(param_1);
-      pcVar4 = socket_strerror(iVar1);
+      lua_pushnil(L);
+      str = socket_strerror(iVar1);
     }
-    lua_pushstring(param_1,pcVar4);
-    if (0x2000 < _Size) {
-      free(_Memory);
+    lua_pushstring(L,str);
+    if (0x2000 < n) {
+      free(data);
     }
   }
   return 2;
@@ -291,46 +290,46 @@ int __cdecl meth_receivefrom(lua_State *param_1)
 
 // 1438A7D60  meth_getfamily  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:381)
 
-int __cdecl meth_getfamily(lua_State *param_1)
+int __cdecl meth_getfamily(lua_State *L)
 
 {
   void *pvVar1;
-  char *pcVar2;
+  char *str;
   
-  pvVar1 = auxiliar_checkgroup(param_1,"udp{any}",1);
-  pcVar2 = "inet6";
+  pvVar1 = auxiliar_checkgroup(L,"udp{any}",1);
+  str = "inet6";
   if (*(int *)((longlong)pvVar1 + 0x20) != 0x17) {
-    pcVar2 = "inet4";
+    str = "inet4";
   }
-  lua_pushlstring(param_1,pcVar2,5);
+  lua_pushlstring(L,str,5);
   return 1;
 }
 
 
 // 1438A8270  meth_getfd  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:395)
 
-int __cdecl meth_getfd(lua_State *param_1)
+int __cdecl meth_getfd(lua_State *L)
 
 {
   int *piVar1;
   
-  piVar1 = auxiliar_checkgroup(param_1,"udp{any}",1);
-  lua_pushnumber(param_1,(double)*piVar1);
+  piVar1 = auxiliar_checkgroup(L,"udp{any}",1);
+  lua_pushnumber(L,(double)*piVar1);
   return 1;
 }
 
 
 // 1438A82C0  meth_setfd  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:402)
 
-int __cdecl meth_setfd(lua_State *param_1)
+int __cdecl meth_setfd(lua_State *L)
 
 {
   longlong *plVar1;
   longlong lVar2;
   double dVar3;
   
-  plVar1 = auxiliar_checkgroup(param_1,"udp{any}",1);
-  dVar3 = luaL_checknumber(param_1,2);
+  plVar1 = auxiliar_checkgroup(L,"udp{any}",1);
+  dVar3 = luaL_checknumber(L,2);
   lVar2 = 0;
   if ((9.223372036854776e+18 <= dVar3) &&
      (dVar3 = dVar3 - 9.223372036854776e+18, dVar3 < 9.223372036854776e+18)) {
@@ -343,125 +342,125 @@ int __cdecl meth_setfd(lua_State *param_1)
 
 // 1438A8350  meth_dirty  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:408)
 
-int __cdecl meth_dirty(lua_State *param_1)
+int __cdecl meth_dirty(lua_State *L)
 
 {
-  auxiliar_checkgroup(param_1,"udp{any}",1);
-  lua_pushboolean(param_1,0);
+  auxiliar_checkgroup(L,"udp{any}",1);
+  lua_pushboolean(L,0);
   return 1;
 }
 
 
 // 1438A7E00  meth_getpeername  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:418)
 
-int __cdecl meth_getpeername(lua_State *param_1)
+int __cdecl meth_getpeername(lua_State *L)
 
 {
   int iVar1;
-  ulong64 *puVar2;
+  ulong64 *ps;
   
-  puVar2 = auxiliar_checkclass(param_1,"udp{connected}",1);
-  iVar1 = inet_meth_getpeername(param_1,puVar2,(int)puVar2[4]);
+  ps = auxiliar_checkclass(L,"udp{connected}",1);
+  iVar1 = inet_meth_getpeername(L,ps,(int)ps[4]);
   return iVar1;
 }
 
 
 // 1438A7DC0  meth_getsockname  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:423)
 
-int __cdecl meth_getsockname(lua_State *param_1)
+int __cdecl meth_getsockname(lua_State *L)
 
 {
   int iVar1;
-  ulong64 *puVar2;
+  ulong64 *ps;
   
-  puVar2 = auxiliar_checkgroup(param_1,"udp{any}",1);
-  iVar1 = inet_meth_getsockname(param_1,puVar2,(int)puVar2[4]);
+  ps = auxiliar_checkgroup(L,"udp{any}",1);
+  iVar1 = inet_meth_getsockname(L,ps,(int)ps[4]);
   return iVar1;
 }
 
 
 // 1438A81B0  meth_setoption  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:431)
 
-int __cdecl meth_setoption(lua_State *param_1)
+int __cdecl meth_setoption(lua_State *L)
 
 {
   int iVar1;
-  ulong64 *puVar2;
+  ulong64 *ps;
   
-  puVar2 = auxiliar_checkgroup(param_1,"udp{any}",1);
-  iVar1 = opt_meth_setoption(param_1,optset,puVar2);
+  ps = auxiliar_checkgroup(L,"udp{any}",1);
+  iVar1 = opt_meth_setoption(L,optset,ps);
   return iVar1;
 }
 
 
 // 1438A81F0  meth_getoption  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:439)
 
-int __cdecl meth_getoption(lua_State *param_1)
+int __cdecl meth_getoption(lua_State *L)
 
 {
   int iVar1;
-  ulong64 *puVar2;
+  ulong64 *ps;
   
-  puVar2 = auxiliar_checkgroup(param_1,"udp{any}",1);
-  iVar1 = opt_meth_getoption(param_1,optget,puVar2);
+  ps = auxiliar_checkgroup(L,"udp{any}",1);
+  iVar1 = opt_meth_getoption(L,optget,ps);
   return iVar1;
 }
 
 
 // 1438A8230  meth_settimeout  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:447)
 
-int __cdecl meth_settimeout(lua_State *param_1)
+int __cdecl meth_settimeout(lua_State *L)
 
 {
   int iVar1;
   void *pvVar2;
   
-  pvVar2 = auxiliar_checkgroup(param_1,"udp{any}",1);
-  iVar1 = timeout_meth_settimeout(param_1,(t_timeout_ *)((longlong)pvVar2 + 8));
+  pvVar2 = auxiliar_checkgroup(L,"udp{any}",1);
+  iVar1 = timeout_meth_settimeout(L,(t_timeout_ *)((longlong)pvVar2 + 8));
   return iVar1;
 }
 
 
 // 1438A7E40  meth_gettimeout  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:452)
 
-int __cdecl meth_gettimeout(lua_State *param_1)
+int __cdecl meth_gettimeout(lua_State *L)
 
 {
   int iVar1;
   void *pvVar2;
   
-  pvVar2 = auxiliar_checkgroup(param_1,"udp{any}",1);
-  iVar1 = timeout_meth_gettimeout(param_1,(t_timeout_ *)((longlong)pvVar2 + 8));
+  pvVar2 = auxiliar_checkgroup(L,"udp{any}",1);
+  iVar1 = timeout_meth_gettimeout(L,(t_timeout_ *)((longlong)pvVar2 + 8));
   return iVar1;
 }
 
 
 // 1438A7FB0  meth_setpeername  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:460)
 
-int __cdecl meth_setpeername(lua_State *param_1)
+int __cdecl meth_setpeername(lua_State *L)
 
 {
-  ulong64 *puVar1;
-  byte *pbVar2;
-  char *pcVar3;
-  uint uVar4;
-  bool bVar5;
+  ulong64 *ps;
+  byte *address;
+  char *pcVar1;
+  uint uVar2;
+  bool bVar3;
   addrinfo local_38;
   
-  puVar1 = auxiliar_checkgroup(param_1,"udp{any}",1);
-  pbVar2 = (byte *)luaL_checklstring(param_1,2,(ulong64 *)0x0);
-  bVar5 = *pbVar2 < 0x2a;
-  if ((*pbVar2 == 0x2a) && (bVar5 = false, pbVar2[1] == 0)) {
-    uVar4 = 0;
+  ps = auxiliar_checkgroup(L,"udp{any}",1);
+  address = (byte *)luaL_checklstring(L,2,(ulong64 *)0x0);
+  bVar3 = *address < 0x2a;
+  if ((*address == 0x2a) && (bVar3 = false, address[1] == 0)) {
+    uVar2 = 0;
   }
   else {
-    uVar4 = -(uint)bVar5 | 1;
+    uVar2 = -(uint)bVar3 | 1;
   }
-  if (uVar4 == 0) {
-    pcVar3 = "0";
+  if (uVar2 == 0) {
+    pcVar1 = "0";
   }
   else {
-    pcVar3 = luaL_checklstring(param_1,3,(ulong64 *)0x0);
+    pcVar1 = luaL_checklstring(L,3,(ulong64 *)0x0);
   }
   local_38.ai_socktype = 2;
   local_38.ai_protocol = 0;
@@ -469,94 +468,94 @@ int __cdecl meth_setpeername(lua_State *param_1)
   local_38.ai_canonname = (char *)0x0;
   local_38.ai_addr = (sockaddr *)0x0;
   local_38.ai_next = (addrinfo *)0x0;
-  local_38._0_8_ = (ulonglong)(uint)puVar1[4] << 0x20;
-  if (uVar4 == 0) {
-    inet_trydisconnect(puVar1,(int)puVar1[4],(t_timeout_ *)(puVar1 + 1));
-    pcVar3 = "udp{unconnected}";
+  local_38._0_8_ = (ulonglong)(uint)ps[4] << 0x20;
+  if (uVar2 == 0) {
+    inet_trydisconnect(ps,(int)ps[4],(t_timeout_ *)(ps + 1));
+    pcVar1 = "udp{unconnected}";
   }
   else {
-    pcVar3 = inet_tryconnect(puVar1,(int *)(puVar1 + 4),(char *)pbVar2,pcVar3,
-                             (t_timeout_ *)(puVar1 + 1),&local_38);
-    if (pcVar3 != (char *)0x0) {
-      lua_pushnil(param_1);
-      lua_pushstring(param_1,pcVar3);
+    pcVar1 = inet_tryconnect(ps,(int *)(ps + 4),(char *)address,pcVar1,(t_timeout_ *)(ps + 1),
+                             &local_38);
+    if (pcVar1 != (char *)0x0) {
+      lua_pushnil(L);
+      lua_pushstring(L,pcVar1);
       return 2;
     }
-    pcVar3 = "udp{connected}";
+    pcVar1 = "udp{connected}";
   }
-  auxiliar_setclass(param_1,pcVar3,1);
-  lua_pushnumber(param_1,1.0);
+  auxiliar_setclass(L,pcVar1,1);
+  lua_pushnumber(L,1.0);
   return 1;
 }
 
 
 // 1438A8160  meth_close  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:502)
 
-int __cdecl meth_close(lua_State *param_1)
+int __cdecl meth_close(lua_State *L)
 
 {
-  ulong64 *puVar1;
+  ulong64 *ps;
   
-  puVar1 = auxiliar_checkgroup(param_1,"udp{any}",1);
-  socket_destroy(puVar1);
-  lua_pushnumber(param_1,1.0);
+  ps = auxiliar_checkgroup(L,"udp{any}",1);
+  socket_destroy(ps);
+  lua_pushnumber(L,1.0);
   return 1;
 }
 
 
 // 1438A7E80  meth_setsockname  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:512)
 
-int __cdecl meth_setsockname(lua_State *param_1)
+int __cdecl meth_setsockname(lua_State *L)
 
 {
-  ulong64 *puVar1;
-  char *pcVar2;
-  char *pcVar3;
+  ulong64 *ps;
+  char *pcVar1;
+  char *serv;
   addrinfo local_38;
   
-  puVar1 = auxiliar_checkclass(param_1,"udp{unconnected}",1);
-  pcVar2 = luaL_checklstring(param_1,2,(ulong64 *)0x0);
-  pcVar3 = luaL_checklstring(param_1,3,(ulong64 *)0x0);
+  ps = auxiliar_checkclass(L,"udp{unconnected}",1);
+  pcVar1 = luaL_checklstring(L,2,(ulong64 *)0x0);
+  serv = luaL_checklstring(L,3,(ulong64 *)0x0);
   local_38.ai_addrlen = 0;
   local_38.ai_canonname = (char *)0x0;
   local_38.ai_addr = (sockaddr *)0x0;
   local_38.ai_next = (addrinfo *)0x0;
   local_38.ai_socktype = 2;
   local_38.ai_protocol = 0;
-  local_38.ai_family = (int)puVar1[4];
+  local_38.ai_family = (int)ps[4];
   local_38.ai_flags = 1;
-  pcVar2 = inet_trybind(puVar1,(int *)(puVar1 + 4),pcVar2,pcVar3,&local_38);
-  if (pcVar2 != (char *)0x0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,pcVar2);
+  pcVar1 = inet_trybind(ps,(int *)(ps + 4),pcVar1,serv,&local_38);
+  if (pcVar1 != (char *)0x0) {
+    lua_pushnil(L);
+    lua_pushstring(L,pcVar1);
     return 2;
   }
-  lua_pushnumber(param_1,1.0);
+  lua_pushnumber(L,1.0);
   return 1;
 }
 
 
 // 1438A8390  udp_create  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:544)
 
-int __cdecl udp_create(lua_State *param_1,int param_2)
+int __cdecl udp_create(lua_State *L,int family)
 
 {
-  ulong64 *puVar1;
-  char *pcVar2;
+  ulong64 *ps;
+  char *str;
   
-  puVar1 = lua_newuserdata(param_1,0x28);
-  auxiliar_setclass(param_1,"udp{unconnected}",-1);
-  *puVar1 = 0xffffffffffffffff;
-  timeout_init((t_timeout_ *)(puVar1 + 1),-1.0,-1.0);
-  *(int *)(puVar1 + 4) = param_2;
-  if (param_2 != 0) {
-    pcVar2 = inet_trycreate(puVar1,param_2,2,0);
-    if (pcVar2 != (char *)0x0) {
-      lua_pushnil(param_1);
-      lua_pushstring(param_1,pcVar2);
+  ps = lua_newuserdata(L,0x28);
+  auxiliar_setclass(L,"udp{unconnected}",-1);
+  *ps = 0xffffffffffffffff;
+  timeout_init((t_timeout_ *)(ps + 1),-1.0,-1.0);
+  *(int *)(ps + 4) = family;
+  if (family != 0) {
+    str = inet_trycreate(ps,family,2,0);
+    if (str != (char *)0x0) {
+      lua_pushnil(L);
+      lua_pushstring(L,str);
       return 2;
     }
-    socket_setnonblocking(puVar1);
+    socket_setnonblocking(ps);
   }
   return 1;
 }
@@ -564,13 +563,13 @@ int __cdecl udp_create(lua_State *param_1,int param_2)
 
 // 1438A7470  global_create  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:566)
 
-int __cdecl global_create(lua_State *param_1)
+int __cdecl global_create(lua_State *L)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = lua_newuserdata(param_1,0x28);
-  auxiliar_setclass(param_1,"udp{unconnected}",-1);
+  puVar1 = lua_newuserdata(L,0x28);
+  auxiliar_setclass(L,"udp{unconnected}",-1);
   *puVar1 = 0xffffffffffffffff;
   timeout_init((t_timeout_ *)(puVar1 + 1),-1.0,-1.0);
   *(undefined4 *)(puVar1 + 4) = 0;
@@ -580,24 +579,24 @@ int __cdecl global_create(lua_State *param_1)
 
 // 1438A74F0  global_create4  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:570)
 
-int __cdecl global_create4(lua_State *param_1)
+int __cdecl global_create4(lua_State *L)
 
 {
   int iVar1;
   
-  iVar1 = udp_create(param_1,2);
+  iVar1 = udp_create(L,2);
   return iVar1;
 }
 
 
 // 1438A7500  global_create6  (<external>/workspace/iw8/code_source/external/luasocket/src/udp.c:574)
 
-int __cdecl global_create6(lua_State *param_1)
+int __cdecl global_create6(lua_State *L)
 
 {
   int iVar1;
   
-  iVar1 = udp_create(param_1,0x17);
+  iVar1 = udp_create(L,0x17);
   return iVar1;
 }
 

@@ -67,28 +67,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 void __cdecl CL_InitUI(void)
 
 {
+  bool frontend;
   bool bVar1;
-  bool bVar2;
-  int iVar3;
+  int remoteScreenUpdateNesting;
   PublisherVariableManager *this;
   
   UI_Init();
   LUI_CoD_Shutdown();
-  bVar1 = Com_FrontEnd_IsInFrontEnd();
-  bVar2 = DB_DevFastBoot_DevmapBootSkipUI();
-  if (bVar2) {
+  frontend = Com_FrontEnd_IsInFrontEnd();
+  bVar1 = DB_DevFastBoot_DevmapBootSkipUI();
+  if (bVar1) {
     CL_SetLocalClientActive(LOCAL_CLIENT_0,true);
-    bVar1 = false;
+    frontend = false;
   }
-  LUI_CoD_Init(bVar1,false);
+  LUI_CoD_Init(frontend,false);
   if (s_publisherVariableSubscriptionInitialized == 0) {
     s_publisherVariableSubscriptionInitialized = 1;
     this = PublisherVariableManager::GetInstance();
     PublisherVariableManager::AddRetrievedCallback(this,LUI_CoD_Update_Publisher_Variables);
   }
-  iVar3 = R_PopRemoteScreenUpdate();
+  remoteScreenUpdateNesting = R_PopRemoteScreenUpdate();
   cls.uiStarted = 1;
-  R_PushRemoteScreenUpdate(iVar3);
+  R_PushRemoteScreenUpdate(remoteScreenUpdateNesting);
   return;
 }
 

@@ -95,24 +95,24 @@ void __thiscall XNADDR::Clear(XNADDR *this)
 
 // 140BA6800  operator==  (online/online_addr.cpp:23)
 
-bool __thiscall XNADDR::operator==(XNADDR *this,XNADDR *param_1)
+bool __thiscall XNADDR::operator==(XNADDR *this,XNADDR *other)
 
 {
   int iVar1;
   
-  iVar1 = memcmp(this,param_1,0x54);
+  iVar1 = memcmp(this,other,0x54);
   return iVar1 == 0;
 }
 
 
 // 140BA6820  operator!=  (online/online_addr.cpp:29)
 
-bool __thiscall XNADDR::operator!=(XNADDR *this,XNADDR *param_1)
+bool __thiscall XNADDR::operator!=(XNADDR *this,XNADDR *other)
 
 {
   int iVar1;
   
-  iVar1 = memcmp(this,param_1,0x54);
+  iVar1 = memcmp(this,other,0x54);
   return iVar1 != 0;
 }
 
@@ -133,31 +133,31 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140BA67D0  operator=  (online/online_addr.cpp:35)
 
-XNADDR * __thiscall XNADDR::operator=(XNADDR *this,XNADDR *param_1)
+XNADDR * __thiscall XNADDR::operator=(XNADDR *this,XNADDR *other)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  uVar1 = *(undefined8 *)(param_1->addrBuff + 8);
-  uVar2 = *(undefined8 *)(param_1->addrBuff + 0x10);
-  uVar3 = *(undefined8 *)(param_1->addrBuff + 0x18);
-  *(undefined8 *)this->addrBuff = *(undefined8 *)param_1->addrBuff;
+  uVar1 = *(undefined8 *)(other->addrBuff + 8);
+  uVar2 = *(undefined8 *)(other->addrBuff + 0x10);
+  uVar3 = *(undefined8 *)(other->addrBuff + 0x18);
+  *(undefined8 *)this->addrBuff = *(undefined8 *)other->addrBuff;
   *(undefined8 *)(this->addrBuff + 8) = uVar1;
   *(undefined8 *)(this->addrBuff + 0x10) = uVar2;
   *(undefined8 *)(this->addrBuff + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->addrBuff + 0x28);
-  uVar2 = *(undefined8 *)(param_1->addrBuff + 0x30);
-  uVar3 = *(undefined8 *)(param_1->addrBuff + 0x38);
-  *(undefined8 *)(this->addrBuff + 0x20) = *(undefined8 *)(param_1->addrBuff + 0x20);
+  uVar1 = *(undefined8 *)(other->addrBuff + 0x28);
+  uVar2 = *(undefined8 *)(other->addrBuff + 0x30);
+  uVar3 = *(undefined8 *)(other->addrBuff + 0x38);
+  *(undefined8 *)(this->addrBuff + 0x20) = *(undefined8 *)(other->addrBuff + 0x20);
   *(undefined8 *)(this->addrBuff + 0x28) = uVar1;
   *(undefined8 *)(this->addrBuff + 0x30) = uVar2;
   *(undefined8 *)(this->addrBuff + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->addrBuff + 0x48);
-  *(undefined8 *)(this->addrBuff + 0x40) = *(undefined8 *)(param_1->addrBuff + 0x40);
+  uVar1 = *(undefined8 *)(other->addrBuff + 0x48);
+  *(undefined8 *)(this->addrBuff + 0x40) = *(undefined8 *)(other->addrBuff + 0x40);
   *(undefined8 *)(this->addrBuff + 0x48) = uVar1;
-  *(undefined4 *)(this->addrBuff + 0x50) = *(undefined4 *)(param_1->addrBuff + 0x50);
+  *(undefined4 *)(this->addrBuff + 0x50) = *(undefined4 *)(other->addrBuff + 0x50);
   return this;
 }
 
@@ -234,10 +234,10 @@ int __thiscall XNADDR::GetNatType(XNADDR *this)
 
 // 140BA67B0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddr.h:59)
 
-void __cdecl bdCommonAddr::operator_delete(void *param_1)
+void __cdecl bdCommonAddr::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -286,30 +286,30 @@ bdReference<bdCommonAddr> __thiscall XNADDR::ToCommonAddr(XNADDR *this)
 
 // 140BA6C00  ToString  (online/online_addr.cpp:71)
 
-void __thiscall XNADDR::ToString(XNADDR *this,char *param_1)
+void __thiscall XNADDR::ToString(XNADDR *this,char *buffer)
 
 {
-  bdBinASCII::hexlify(this->addrBuff,0x54,param_1,0xa9);
+  bdBinASCII::hexlify(this->addrBuff,0x54,buffer,0xa9);
   return;
 }
 
 
 // 140BA68A0  FromString  (online/online_addr.cpp:78)
 
-void __thiscall XNADDR::FromString(XNADDR *this,char *param_1)
+void __thiscall XNADDR::FromString(XNADDR *this,char *data)
 
 {
-  bdBinASCII::unhexlify(param_1,0xa8,this->addrBuff,0x54);
+  bdBinASCII::unhexlify(data,0xa8,this->addrBuff,0x54);
   return;
 }
 
 
 // 140BA6880  FromString  (online/online_addr.cpp:84)
 
-void __thiscall XNADDR::FromString(XNADDR *this,char *param_1,int param_2)
+void __thiscall XNADDR::FromString(XNADDR *this,char *data,int length)
 
 {
-  bdBinASCII::unhexlify(param_1,param_2,this->addrBuff,0x54);
+  bdBinASCII::unhexlify(data,length,this->addrBuff,0x54);
   return;
 }
 

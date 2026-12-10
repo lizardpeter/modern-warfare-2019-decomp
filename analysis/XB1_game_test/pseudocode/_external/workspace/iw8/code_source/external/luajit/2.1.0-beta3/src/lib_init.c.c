@@ -2,23 +2,23 @@
 
 // 1437FF9C0  luaL_openlibs  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_init.c:40)
 
-void __cdecl luaL_openlibs(lua_State *param_1)
+void __cdecl luaL_openlibs(lua_State *L)
 
 {
-  code *pcVar1;
-  luaL_Reg *plVar2;
+  code *f;
+  luaL_Reg *plVar1;
   
-  plVar2 = lj_lib_load;
-  pcVar1 = luaopen_base;
+  plVar1 = lj_lib_load;
+  f = luaopen_base;
   do {
-    lua_pushcclosure(param_1,pcVar1,0);
-    lua_pushstring(param_1,plVar2->name);
-    lua_call(param_1,1,0);
-    pcVar1 = plVar2[1].func;
-    plVar2 = plVar2 + 1;
-  } while (pcVar1 != (_func___cdecl_int_lua_State_ptr *)0x0);
-  luaL_findtable(param_1,-10000,"_PRELOAD",0);
-  lua_settop(param_1,-2);
+    lua_pushcclosure(L,f,0);
+    lua_pushstring(L,plVar1->name);
+    lua_call(L,1,0);
+    f = plVar1[1].func;
+    plVar1 = plVar1 + 1;
+  } while (f != (_func___cdecl_int_lua_State_ptr *)0x0);
+  luaL_findtable(L,-10000,"_PRELOAD",0);
+  lua_settop(L,-2);
   return;
 }
 

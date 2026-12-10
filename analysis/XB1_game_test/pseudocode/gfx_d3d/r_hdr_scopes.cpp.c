@@ -96,8 +96,8 @@ void __cdecl R_HDRScopes_DestroyResources(void)
 
 void __cdecl
 R_HDRScopes_AnalyzeScatter
-          (ComputeCmdBufState *param_1,HdrScopesColorimetry param_2,float param_3,GfxImage *param_4,
-          GfxImage *param_5,GfxImage *param_6)
+          (ComputeCmdBufState *computeState,HdrScopesColorimetry srcColorimetry,
+          float radiometricScale,GfxImage *srcImage,GfxImage *waveformImage,GfxImage *ciePlotImage)
 
 {
   ushort uVar1;
@@ -116,76 +116,76 @@ R_HDRScopes_AnalyzeScatter
   local_68 = __security_cookie ^ (ulonglong)auStackY_e8;
   local_a0._0_8_ = 0;
   local_a0._8_8_ = 0x3f80000000000000;
-  if (param_5 != (GfxImage *)0x0) {
-    uVar1 = param_5->height;
-    uVar2 = param_5->width;
-    pGVar3 = R_Texture_GetResident(param_5->textureId);
-    R_SetTextureRect(param_1,pGVar3,&local_a0,0,0,(uint)uVar2,(uint)uVar1);
+  if (waveformImage != (GfxImage *)0x0) {
+    uVar1 = waveformImage->height;
+    uVar2 = waveformImage->width;
+    pGVar3 = R_Texture_GetResident(waveformImage->textureId);
+    R_SetTextureRect(computeState,pGVar3,&local_a0,0,0,(uint)uVar2,(uint)uVar1);
   }
-  if (param_6 != (GfxImage *)0x0) {
-    uVar1 = param_6->height;
-    uVar2 = param_6->width;
-    pGVar3 = R_Texture_GetResident(param_6->textureId);
-    R_SetTextureRect(param_1,pGVar3,&local_a0,0,0,(uint)uVar2,(uint)uVar1);
+  if (ciePlotImage != (GfxImage *)0x0) {
+    uVar1 = ciePlotImage->height;
+    uVar2 = ciePlotImage->width;
+    pGVar3 = R_Texture_GetResident(ciePlotImage->textureId);
+    R_SetTextureRect(computeState,pGVar3,&local_a0,0,0,(uint)uVar2,(uint)uVar1);
   }
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-  R_SetComputeShader(param_1,rgp.hdrScopesScatterShader);
-  if (param_5 != (GfxImage *)0x0) {
-    pGVar3 = R_Texture_GetResident(param_5->textureId);
+  R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
+  R_SetComputeShader(computeState,rgp.hdrScopesScatterShader);
+  if (waveformImage != (GfxImage *)0x0) {
+    pGVar3 = R_Texture_GetResident(waveformImage->textureId);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar3,0xffffffff,
+              ((CmdBufState *)computeState,pGVar3,0xffffffff,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
   }
-  if (param_6 != (GfxImage *)0x0) {
-    pGVar3 = R_Texture_GetResident(param_6->textureId);
+  if (ciePlotImage != (GfxImage *)0x0) {
+    pGVar3 = R_Texture_GetResident(ciePlotImage->textureId);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar3,0xffffffff,
+              ((CmdBufState *)computeState,pGVar3,0xffffffff,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
   }
-  R_FlushResourceTransitions((CmdBufState *)param_1);
-  if (param_5 == (GfxImage *)0x0) {
-    GVar4 = param_6->textureId;
+  R_FlushResourceTransitions((CmdBufState *)computeState);
+  if (waveformImage == (GfxImage *)0x0) {
+    GVar4 = ciePlotImage->textureId;
   }
   else {
-    GVar4 = param_5->textureId;
+    GVar4 = waveformImage->textureId;
   }
   local_a8 = R_Texture_GetResident(GVar4);
-  R_SetComputeRWTextures(param_1,0,1,&local_a8);
-  if (param_6 == (GfxImage *)0x0) {
-    GVar4 = param_5->textureId;
+  R_SetComputeRWTextures(computeState,0,1,&local_a8);
+  if (ciePlotImage == (GfxImage *)0x0) {
+    GVar4 = waveformImage->textureId;
   }
   else {
-    GVar4 = param_6->textureId;
+    GVar4 = ciePlotImage->textureId;
   }
   local_a8 = R_Texture_GetResident(GVar4);
-  R_SetComputeRWTextures(param_1,1,1,&local_a8);
-  local_a8 = R_Texture_GetResident(param_4->textureId);
-  R_SetComputeTextures(param_1,0,1,&local_a8);
-  local_84 = (uint)(param_5 != (GfxImage *)0x0);
-  local_80 = (uint)(param_6 != (GfxImage *)0x0);
-  local_88 = param_2;
-  local_78 = param_3;
-  R_UploadAndSetComputeConstants(param_1,0,&local_88,0x20,(void *)0x0);
-  R_Dispatch(param_1,param_4->width + 7 >> 3,param_4->height + 7 >> 3,1);
-  if (param_5 != (GfxImage *)0x0) {
-    pGVar3 = R_Texture_GetResident(param_5->textureId);
+  R_SetComputeRWTextures(computeState,1,1,&local_a8);
+  local_a8 = R_Texture_GetResident(srcImage->textureId);
+  R_SetComputeTextures(computeState,0,1,&local_a8);
+  local_84 = (uint)(waveformImage != (GfxImage *)0x0);
+  local_80 = (uint)(ciePlotImage != (GfxImage *)0x0);
+  local_88 = srcColorimetry;
+  local_78 = radiometricScale;
+  R_UploadAndSetComputeConstants(computeState,0,&local_88,0x20,(void *)0x0);
+  R_Dispatch(computeState,srcImage->width + 7 >> 3,srcImage->height + 7 >> 3,1);
+  if (waveformImage != (GfxImage *)0x0) {
+    pGVar3 = R_Texture_GetResident(waveformImage->textureId);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar3,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)computeState,pGVar3,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   }
-  if (param_6 != (GfxImage *)0x0) {
-    pGVar3 = R_Texture_GetResident(param_6->textureId);
+  if (ciePlotImage != (GfxImage *)0x0) {
+    pGVar3 = R_Texture_GetResident(ciePlotImage->textureId);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar3,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)computeState,pGVar3,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   }
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   return;
 }
 
@@ -222,8 +222,9 @@ R_HDRScopes_AnalyzeScatter
 
 void __cdecl
 R_HDRScopes_ProcessImage
-          (ComputeCmdBufState *param_1,HdrScopesPanelType param_2,HdrScopesColorimetry param_3,
-          float param_4,HdrScopesColorimetry param_5,GfxImage *param_6,GfxImage *param_7)
+          (ComputeCmdBufState *computeState,HdrScopesPanelType type,
+          HdrScopesColorimetry srcColorimetry,float radiometricScale,
+          HdrScopesColorimetry dstColorimetry,GfxImage *srcImage,GfxImage *outputImage)
 
 {
   ushort uVar1;
@@ -241,35 +242,35 @@ R_HDRScopes_ProcessImage
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  uVar1 = param_7->width;
-  uVar2 = param_7->height;
-  R_SetComputeShader(param_1,rgp.hdrScopesProcessShader);
-  pGVar3 = R_Texture_GetResident(param_7->textureId);
+  uVar1 = outputImage->width;
+  uVar2 = outputImage->height;
+  R_SetComputeShader(computeState,rgp.hdrScopesProcessShader);
+  pGVar3 = R_Texture_GetResident(outputImage->textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,pGVar3,0xffffffff,
+            ((CmdBufState *)computeState,pGVar3,0xffffffff,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
-  local_98[0] = R_Texture_GetResident(param_7->textureId);
-  R_SetComputeRWTextures(param_1,0,1,local_98);
-  local_98[0] = R_Texture_GetResident(param_6->textureId);
-  R_SetComputeTextures(param_1,0,1,local_98);
-  local_80 = param_5;
-  local_78 = (uint)param_7->width;
-  local_74 = (uint)param_7->height;
-  local_88 = param_2;
-  local_84 = param_3;
-  local_68 = param_4;
+  R_FlushResourceTransitions((CmdBufState *)computeState);
+  local_98[0] = R_Texture_GetResident(outputImage->textureId);
+  R_SetComputeRWTextures(computeState,0,1,local_98);
+  local_98[0] = R_Texture_GetResident(srcImage->textureId);
+  R_SetComputeTextures(computeState,0,1,local_98);
+  local_80 = dstColorimetry;
+  local_78 = (uint)outputImage->width;
+  local_74 = (uint)outputImage->height;
+  local_88 = type;
+  local_84 = srcColorimetry;
+  local_68 = radiometricScale;
   local_64 = R_GetDisplayHdrUiMaxLuminance();
-  R_UploadAndSetComputeConstants(param_1,0,&local_88,0x30,(void *)0x0);
-  R_Dispatch(param_1,uVar1 + 7 >> 3,uVar2 + 7 >> 3,1);
-  pGVar3 = R_Texture_GetResident(param_7->textureId);
+  R_UploadAndSetComputeConstants(computeState,0,&local_88,0x30,(void *)0x0);
+  R_Dispatch(computeState,uVar1 + 7 >> 3,uVar2 + 7 >> 3,1);
+  pGVar3 = R_Texture_GetResident(outputImage->textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,pGVar3,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)computeState,pGVar3,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   return;
 }
 
@@ -305,76 +306,76 @@ R_HDRScopes_ProcessImage
 
 void __cdecl
 RB_HDRScopes_RenderPanel
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,HdrScopesPanelType param_3,
-          HdrScopesColorimetry param_4,HdrScopesColorimetry param_5,GfxImage *param_6,
-          HDRScopesRect *param_7)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,HdrScopesPanelType panelType,
+          HdrScopesColorimetry srcColorimetry,HdrScopesColorimetry dstColorimetry,GfxImage *srcImage
+          ,HDRScopesRect *panelRect)
 
 {
   GfxCmdBufSourceState *pGVar1;
   GfxDisplayMappingParams *pGVar2;
-  Material *pMVar3;
-  undefined1 auVar4 [16];
-  float fVar5;
-  undefined4 uVar6;
-  float fVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  undefined1 auVar12 [64];
-  float fVar13;
-  undefined1 auVar14 [64];
+  Material *material;
+  undefined1 auVar3 [16];
+  float fVar4;
+  undefined4 uVar5;
+  float fVar7;
+  float w;
+  float h;
+  float x;
+  undefined1 auVar8 [64];
+  float y;
+  undefined1 auVar9 [64];
   undefined1 local_78 [8];
   GfxCmdBufState *pGStack_70;
-  undefined1 auVar7 [64];
+  undefined1 auVar6 [64];
   
-  local_78 = (undefined1  [8])param_1->source;
-  pGStack_70 = param_1->state;
-  auVar12 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)param_7->x));
-  auVar14 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)param_7->y));
-  fVar9 = (float)param_7->width;
-  fVar10 = (float)param_7->height;
+  local_78 = (undefined1  [8])gfxContext->source;
+  pGStack_70 = gfxContext->state;
+  auVar8 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)panelRect->x));
+  auVar9 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)panelRect->y));
+  w = (float)panelRect->width;
+  h = (float)panelRect->height;
   RB_EndSurfaceIfNeeded((GfxCmdBufContext *)local_78);
-  local_78 = (undefined1  [8])param_1->source;
-  pGStack_70 = param_1->state;
+  local_78 = (undefined1  [8])gfxContext->source;
+  pGStack_70 = gfxContext->state;
   RB_SetUIColorimetryParams((GfxCmdBufContext *)local_78);
-  fVar11 = auVar12._0_4_;
-  fVar13 = auVar14._0_4_;
-  pGVar1 = param_1->source;
-  auVar7 = ZEXT464(0xbf800000);
-  fVar5 = -1.0;
-  *(float *)((longlong)(pGVar1->input).consts + 0x904) = (float)(int)param_5;
-  *(float *)((longlong)(pGVar1->input).consts + 0x908) = fVar9;
-  *(float *)((longlong)(pGVar1->input).consts + 0x90c) = fVar10;
-  (pGVar1->input).consts[0x90].v[0] = (float)(int)param_4;
+  x = auVar8._0_4_;
+  y = auVar9._0_4_;
+  pGVar1 = gfxContext->source;
+  auVar6 = ZEXT464(0xbf800000);
+  fVar4 = -1.0;
+  *(float *)((longlong)(pGVar1->input).consts + 0x904) = (float)(int)dstColorimetry;
+  *(float *)((longlong)(pGVar1->input).consts + 0x908) = w;
+  *(float *)((longlong)(pGVar1->input).consts + 0x90c) = h;
+  (pGVar1->input).consts[0x90].v[0] = (float)(int)srcColorimetry;
   pGVar1->constVersions[0x90] = pGVar1->constVersions[0x90] + 1;
-  uVar6 = 0xbf800000;
-  fVar8 = (float)(r_hdrScopesUserValue->current).integer;
-  if (param_4 == HDR_SCOPES_COLORIMETRY_BT2020_PQ) {
+  uVar5 = 0xbf800000;
+  fVar7 = (float)(r_hdrScopesUserValue->current).integer;
+  if (srcColorimetry == HDR_SCOPES_COLORIMETRY_BT2020_PQ) {
     pGVar2 = R_GetHdrDisplayMappingParams((GfxDisplayMappingParams *)local_78);
-    fVar11 = auVar12._0_4_;
-    fVar13 = auVar14._0_4_;
+    x = auVar8._0_4_;
+    y = auVar9._0_4_;
     local_78 = *(undefined1 (*) [8])pGVar2;
-    fVar5 = pGVar2->maxLuminance;
-    pGStack_70 = (GfxCmdBufState *)CONCAT44(pGStack_70._4_4_,fVar5);
+    fVar4 = pGVar2->maxLuminance;
+    pGStack_70 = (GfxCmdBufState *)CONCAT44(pGStack_70._4_4_,fVar4);
   }
   else {
-    if (param_4 != HDR_SCOPES_COLORIMETRY_BT709_SRGB) goto LAB_140b15778;
+    if (srcColorimetry != HDR_SCOPES_COLORIMETRY_BT709_SRGB) goto LAB_140b15778;
     pGVar2 = R_GetSdrDisplayMappingParams((GfxDisplayMappingParams *)local_78);
-    fVar11 = auVar12._0_4_;
-    fVar13 = auVar14._0_4_;
-    fVar5 = auVar7._0_4_;
+    x = auVar8._0_4_;
+    y = auVar9._0_4_;
+    fVar4 = auVar6._0_4_;
     local_78 = *(undefined1 (*) [8])pGVar2;
     pGStack_70 = (GfxCmdBufState *)CONCAT44(pGStack_70._4_4_,pGVar2->maxLuminance);
   }
-  auVar4._8_8_ = 0;
-  auVar4._0_8_ = local_78;
-  auVar4 = vshufps_avx(auVar4,auVar4,0x55);
-  uVar6 = auVar4._0_4_;
+  auVar3._8_8_ = 0;
+  auVar3._0_8_ = local_78;
+  auVar3 = vshufps_avx(auVar3,auVar3,0x55);
+  uVar5 = auVar3._0_4_;
 LAB_140b15778:
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x91c) = 0;
-  (pGVar1->input).consts[0x91].v[0] = fVar8;
-  *(undefined4 *)((longlong)(pGVar1->input).consts + 0x914) = uVar6;
-  *(float *)((longlong)(pGVar1->input).consts + 0x918) = fVar5;
+  (pGVar1->input).consts[0x91].v[0] = fVar7;
+  *(undefined4 *)((longlong)(pGVar1->input).consts + 0x914) = uVar5;
+  *(float *)((longlong)(pGVar1->input).consts + 0x918) = fVar4;
   pGVar1->constVersions[0x91] = pGVar1->constVersions[0x91] + 1;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -382,21 +383,22 @@ LAB_140b15778:
                        ASSERT_TYPE_ASSERT,"(source)","%s");
   }
   if (pGVar1 != (GfxCmdBufSourceState *)0xfffffffffffff900) {
-    (pGVar1->input).codeImages[4] = param_6;
-    pMVar3 = rgp.hdrScopesRenderImageMaterial;
-    if ((((param_3 != HDR_SCOPES_PANEL_TYPE_IMAGE) &&
-         (pMVar3 = rgp.hdrScopesRenderHeatmapMaterial, param_3 != HDR_SCOPES_PANEL_TYPE_HEATMAP)) &&
-        (pMVar3 = rgp.hdrScopesRenderWaveformMaterial, param_3 != HDR_SCOPES_PANEL_TYPE_WAVEFORM))
-       && (pMVar3 = rgp.hdrScopesRenderCiePlotMaterial, param_3 != HDR_SCOPES_PANEL_TYPE_CIE_PLOT))
+    (pGVar1->input).codeImages[4] = srcImage;
+    material = rgp.hdrScopesRenderImageMaterial;
+    if ((((panelType != HDR_SCOPES_PANEL_TYPE_IMAGE) &&
+         (material = rgp.hdrScopesRenderHeatmapMaterial, panelType != HDR_SCOPES_PANEL_TYPE_HEATMAP)
+         ) && (material = rgp.hdrScopesRenderWaveformMaterial,
+              panelType != HDR_SCOPES_PANEL_TYPE_WAVEFORM)) &&
+       (material = rgp.hdrScopesRenderCiePlotMaterial, panelType != HDR_SCOPES_PANEL_TYPE_CIE_PLOT))
     {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hdr_scopes.cpp",0x13b,
                          ASSERT_TYPE_ASSERT,"","invalid panel type %d");
     }
-    local_78 = (undefined1  [8])param_1->source;
-    pGStack_70 = param_1->state;
-    RB_DrawStretchPic((GfxCmdBufContext *)local_78,pMVar3,fVar11,fVar13,fVar9,fVar10,0.0,0.0,1.0,1.0
-                      ,0xffffffff,GFX_PRIM_STATS_DEBUG);
+    local_78 = (undefined1  [8])gfxContext->source;
+    pGStack_70 = gfxContext->state;
+    RB_DrawStretchPic((GfxCmdBufContext *)local_78,material,x,y,w,h,0.0,0.0,1.0,1.0,0xffffffff,
+                      GFX_PRIM_STATS_DEBUG);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -417,8 +419,8 @@ LAB_140b15778:
 
 void __cdecl
 R_HDRScopes_InitStateAddPanel
-          (HDRScopesState *param_1,HdrScopesPanelType param_2,int param_3,int param_4,int param_5,
-          int param_6,int param_7,int param_8)
+          (HDRScopesState *state,HdrScopesPanelType panelType,int x,int y,int width,int height,
+          int rtWidth,int rtHeight)
 
 {
   HDRScopesPanel *pHVar1;
@@ -438,24 +440,24 @@ R_HDRScopes_InitStateAddPanel
   undefined4 uStack_3c;
   R_RT_Handle local_38;
   
-  if (3 < param_1->panelCount) {
+  if (3 < state->panelCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hdr_scopes.cpp",0x144,
                        ASSERT_TYPE_ASSERT,"(state->panelCount < 4)","%s");
   }
-  pHVar1 = param_1->panels + param_1->panelCount;
-  param_1->panelCount = param_1->panelCount + 1;
-  (pHVar1->rect).width = param_5;
-  (pHVar1->rect).height = param_6;
-  pHVar1->panelType = param_2;
-  (pHVar1->rect).x = param_3;
-  (pHVar1->rect).y = param_4;
+  pHVar1 = state->panels + state->panelCount;
+  state->panelCount = state->panelCount + 1;
+  (pHVar1->rect).width = width;
+  (pHVar1->rect).height = height;
+  pHVar1->panelType = panelType;
+  (pHVar1->rect).x = x;
+  (pHVar1->rect).y = y;
   GVar2 = DAT_148003a24;
-  if (param_2 == HDR_SCOPES_PANEL_TYPE_IMAGE) {
+  if (panelType == HDR_SCOPES_PANEL_TYPE_IMAGE) {
     pcVar6 = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hdr_scopes.cpp(351)";
     pcVar5 = "HdrScopesResize";
 LAB_140b164a0:
-    pRVar3 = R_RT_CreateInternal(&local_38,param_7,param_8,param_7,param_8,1,1,1,GVar2,
+    pRVar3 = R_RT_CreateInternal(&local_38,rtWidth,rtHeight,rtWidth,rtHeight,1,1,1,GVar2,
                                  R_RT_Flag_RWView|R_RT_Flag_RTView,1,&colorBlackBlank,
                                  D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,pcVar5,0,
@@ -492,23 +494,23 @@ LAB_140b164a0:
     }
   }
   else {
-    if (param_2 == HDR_SCOPES_PANEL_TYPE_HEATMAP) {
+    if (panelType == HDR_SCOPES_PANEL_TYPE_HEATMAP) {
       pcVar6 = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hdr_scopes.cpp(347)";
       pcVar5 = "HdrScopesHeatMap";
       goto LAB_140b164a0;
     }
-    if (param_2 == HDR_SCOPES_PANEL_TYPE_WAVEFORM) {
+    if (panelType == HDR_SCOPES_PANEL_TYPE_WAVEFORM) {
       pcVar6 = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hdr_scopes.cpp(339)";
       pcVar5 = "HdrScopesWaveform";
       GVar2 = DAT_148003aa4;
       goto LAB_140b164a0;
     }
-    if (param_2 != HDR_SCOPES_PANEL_TYPE_CIE_PLOT) {
+    if (panelType != HDR_SCOPES_PANEL_TYPE_CIE_PLOT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hdr_scopes.cpp",0x163,
                          ASSERT_TYPE_ASSERT,"","invalid panel type %d");
     }
-    pRVar3 = R_RT_CreateInternal(&local_38,param_7,param_8,param_7,param_8,1,1,1,DAT_148003aa8,
+    pRVar3 = R_RT_CreateInternal(&local_38,rtWidth,rtHeight,rtWidth,rtHeight,1,1,1,DAT_148003aa8,
                                  R_RT_Flag_RWView|R_RT_Flag_RTView,1,&colorBlackBlank,
                                  D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,"HdrScopesCIEPlot",0
@@ -611,127 +613,125 @@ LAB_140b163d4:
 
 void __cdecl
 R_HDRScopes_InitState
-          (HDRScopesState *param_1,GfxViewInfo *param_2,GfxImage *param_3,GfxImage *param_4,
-          HDRScopesStage param_5)
+          (HDRScopesState *state,GfxViewInfo *viewInfo,GfxImage *srcImage,GfxImage *outputImage,
+          HDRScopesStage stage)
 
 {
   ushort uVar1;
   GfxColorimetry GVar2;
   int iVar3;
-  uint uVar4;
-  ushort uVar5;
-  uint uVar6;
-  char cVar7;
-  int iVar8;
-  uint uVar9;
-  uint uVar10;
-  HdrScopesColorimetry HVar11;
-  char cVar12;
-  float fVar13;
+  uint height;
+  ushort uVar4;
+  uint width;
+  char cVar5;
+  int iVar6;
+  uint x;
+  uint y;
+  HdrScopesColorimetry HVar7;
+  char cVar8;
+  float fVar9;
   
   GVar2 = R_GetFramebufferColorimetry();
-  HVar11 = (HdrScopesColorimetry)(GVar2 == GFX_COLORIMETRY_BT2020_PQ);
-  param_1->dstColorimetry = HVar11;
-  if (param_5 == HDR_SCOPES_STAGE_SCENE) {
-    HVar11 = HDR_SCOPES_COLORIMETRY_SCENE;
+  HVar7 = (HdrScopesColorimetry)(GVar2 == GFX_COLORIMETRY_BT2020_PQ);
+  state->dstColorimetry = HVar7;
+  if (stage == HDR_SCOPES_STAGE_SCENE) {
+    HVar7 = HDR_SCOPES_COLORIMETRY_SCENE;
   }
-  param_1->srcColorimetry = HVar11;
-  if (HVar11 == HDR_SCOPES_COLORIMETRY_SCENE) {
-    fVar13 = (param_2->input).sceneConstants.radiometricScale.v[0];
+  state->srcColorimetry = HVar7;
+  if (HVar7 == HDR_SCOPES_COLORIMETRY_SCENE) {
+    fVar9 = (viewInfo->input).sceneConstants.radiometricScale.v[0];
   }
   else {
-    fVar13 = 1.0;
+    fVar9 = 1.0;
   }
-  param_1->radiometricScale = fVar13;
-  param_1->panelCount = 0;
+  state->radiometricScale = fVar9;
+  state->panelCount = 0;
   if ((r_hdrScopesLayout->current).integer == 0) {
-    iVar3 = (int)((float)param_4->height * (r_hdrScopesOverlaySplit->current).value);
-    iVar8 = 0x400;
+    iVar3 = (int)((float)outputImage->height * (r_hdrScopesOverlaySplit->current).value);
+    iVar6 = 0x400;
     if (iVar3 < 0x400) {
-      iVar8 = iVar3;
+      iVar6 = iVar3;
     }
-    cVar12 = '\0';
-    if (iVar8 != 0) {
-      cVar12 = (r_hdrScopesDrawWaveform->current).enabled;
+    cVar8 = '\0';
+    if (iVar6 != 0) {
+      cVar8 = (r_hdrScopesDrawWaveform->current).enabled;
     }
     iVar3 = 0;
-    if (cVar12 != '\0') {
-      iVar3 = iVar8;
+    if (cVar8 != '\0') {
+      iVar3 = iVar6;
     }
-    iVar8 = (uint)param_4->height - iVar3;
-    cVar7 = '\0';
-    if (cVar12 != '\0') {
-      cVar7 = (r_hdrScopesResizeScreen->current).enabled;
+    iVar6 = (uint)outputImage->height - iVar3;
+    cVar5 = '\0';
+    if (cVar8 != '\0') {
+      cVar5 = (r_hdrScopesResizeScreen->current).enabled;
     }
-    if (cVar7 != '\0') {
+    if (cVar5 != '\0') {
       R_HDRScopes_InitStateAddPanel
-                (param_1,HDR_SCOPES_PANEL_TYPE_IMAGE,0,0,(uint)param_4->width,iVar8,
-                 (uint)param_4->width,iVar8);
+                (state,HDR_SCOPES_PANEL_TYPE_IMAGE,0,0,(uint)outputImage->width,iVar6,
+                 (uint)outputImage->width,iVar6);
     }
-    if (cVar12 != '\0') {
-      uVar1 = param_4->width;
-      uVar5 = uVar1;
-      if (param_3->width < uVar1) {
-        uVar5 = param_3->width;
+    if (cVar8 != '\0') {
+      uVar1 = outputImage->width;
+      uVar4 = uVar1;
+      if (srcImage->width < uVar1) {
+        uVar4 = srcImage->width;
       }
       R_HDRScopes_InitStateAddPanel
-                (param_1,HDR_SCOPES_PANEL_TYPE_WAVEFORM,0,iVar8,(uint)uVar1,iVar3,(uint)uVar5,iVar3)
-      ;
+                (state,HDR_SCOPES_PANEL_TYPE_WAVEFORM,0,iVar6,(uint)uVar1,iVar3,(uint)uVar4,iVar3);
     }
-    uVar1 = param_4->height;
+    uVar1 = outputImage->height;
     iVar3 = (int)((float)uVar1 * (r_hdrScopesOverlayPanelSize->current).value);
-    cVar12 = '\0';
+    cVar8 = '\0';
     if (iVar3 != 0) {
-      cVar12 = (r_hdrScopesDrawCiePlot->current).enabled;
+      cVar8 = (r_hdrScopesDrawCiePlot->current).enabled;
     }
-    if (cVar12 != '\0') {
+    if (cVar8 != '\0') {
       R_HDRScopes_InitStateAddPanel
-                (param_1,HDR_SCOPES_PANEL_TYPE_CIE_PLOT,((uint)param_4->width - iVar3) + -0x40,
-                 (iVar8 - iVar3) + -0x40,iVar3,iVar3,iVar3,iVar3);
-      uVar1 = param_4->height;
+                (state,HDR_SCOPES_PANEL_TYPE_CIE_PLOT,((uint)outputImage->width - iVar3) + -0x40,
+                 (iVar6 - iVar3) + -0x40,iVar3,iVar3,iVar3,iVar3);
+      uVar1 = outputImage->height;
     }
-    uVar6 = (uint)((float)param_4->width * (r_hdrScopesOverlayPanelSize->current).value);
-    uVar4 = (uint)((float)uVar1 * (r_hdrScopesOverlayPanelSize->current).value);
-    if (uVar6 == 0) {
+    width = (uint)((float)outputImage->width * (r_hdrScopesOverlayPanelSize->current).value);
+    height = (uint)((float)uVar1 * (r_hdrScopesOverlayPanelSize->current).value);
+    if (width == 0) {
       return;
     }
-    if (uVar4 == 0) {
+    if (height == 0) {
       return;
     }
     if ((r_hdrScopesDrawHeatMap->current).enabled == false) {
       return;
     }
-    uVar9 = 0x40;
-    uVar10 = (iVar8 - uVar4) - 0x40;
+    x = 0x40;
+    y = (iVar6 - height) - 0x40;
   }
   else {
     if ((r_hdrScopesLayout->current).integer != 1) {
       return;
     }
-    uVar6 = (uint)(param_4->width >> 1);
-    uVar4 = (uint)(param_4->height >> 1);
+    width = (uint)(outputImage->width >> 1);
+    height = (uint)(outputImage->height >> 1);
     if ((r_hdrScopesResizeScreen->current).enabled != false) {
-      R_HDRScopes_InitStateAddPanel(param_1,HDR_SCOPES_PANEL_TYPE_IMAGE,0,0,uVar6,uVar4,uVar6,uVar4)
+      R_HDRScopes_InitStateAddPanel(state,HDR_SCOPES_PANEL_TYPE_IMAGE,0,0,width,height,width,height)
       ;
     }
     if ((r_hdrScopesDrawWaveform->current).enabled != false) {
       R_HDRScopes_InitStateAddPanel
-                (param_1,HDR_SCOPES_PANEL_TYPE_WAVEFORM,0,(uint)(param_4->height >> 1),uVar6,uVar4,
-                 uVar6,uVar4);
+                (state,HDR_SCOPES_PANEL_TYPE_WAVEFORM,0,(uint)(outputImage->height >> 1),width,
+                 height,width,height);
     }
     if ((r_hdrScopesDrawCiePlot->current).enabled != false) {
       R_HDRScopes_InitStateAddPanel
-                (param_1,HDR_SCOPES_PANEL_TYPE_CIE_PLOT,(uint)(param_4->width >> 1),0,uVar6,uVar4,
-                 uVar6,uVar4);
+                (state,HDR_SCOPES_PANEL_TYPE_CIE_PLOT,(uint)(outputImage->width >> 1),0,width,height
+                 ,width,height);
     }
     if ((r_hdrScopesDrawHeatMap->current).enabled == false) {
       return;
     }
-    uVar10 = (uint)(param_4->height >> 1);
-    uVar9 = (uint)(param_4->width >> 1);
+    y = (uint)(outputImage->height >> 1);
+    x = (uint)(outputImage->width >> 1);
   }
-  R_HDRScopes_InitStateAddPanel
-            (param_1,HDR_SCOPES_PANEL_TYPE_HEATMAP,uVar9,uVar10,uVar6,uVar4,uVar6,uVar4);
+  R_HDRScopes_InitStateAddPanel(state,HDR_SCOPES_PANEL_TYPE_HEATMAP,x,y,width,height,width,height);
   return;
 }
 
@@ -765,17 +765,17 @@ R_HDRScopes_InitState
 
 void __cdecl
 RB_HDRScopes_Analyze
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Handle *param_3,R_RT_Handle *param_4,
-          HDRScopesStage param_5)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_Handle *srcRt,R_RT_Handle *dstRt,
+          HDRScopesStage currentStage)
 
 {
   uint uVar1;
   R_RT_Surface *pRVar2;
   R_RT_Surface *pRVar3;
-  GfxImage *pGVar4;
+  GfxImage *waveformImage;
   R_RT_Handle *this;
-  GfxImage *pGVar5;
-  longlong lVar6;
+  GfxImage *ciePlotImage;
+  longlong lVar4;
   undefined1 auStackY_b68 [32];
   undefined1 local_b28 [16];
   char *pcStack_b18;
@@ -815,7 +815,7 @@ RB_HDRScopes_Analyze
   if (s_hdrScopes.state.activeStage == HDR_SCOPES_STAGE_NONE) {
     s_hdrScopes.state.activeStage = (r_hdrScopesRenderStage->current).unsignedInt;
   }
-  if (param_5 == s_hdrScopes.state.activeStage) {
+  if (currentStage == s_hdrScopes.state.activeStage) {
     R_LockGfxImmediateContext();
     auStack_a70 = (undefined1  [16])0x0;
     auStack_a50 = (undefined1  [16])0x0;
@@ -842,8 +842,8 @@ RB_HDRScopes_Analyze
     local_a38._padding_ = lStack_aa0;
     local_a38._padding_ = lStack_a98;
     local_a38._padding_ = lStack_a90;
-    local_b28._0_8_ = param_1->source;
-    local_b28._8_8_ = param_1->state;
+    local_b28._0_8_ = gfxContext->source;
+    local_b28._8_8_ = gfxContext->state;
     local_a38._padding_ = local_a88;
     local_a38._padding_ = 0;
     local_a38._padding_ = (ulonglong)uStack_a5e << 0x10;
@@ -854,35 +854,35 @@ RB_HDRScopes_Analyze
     R_SetRenderTargetsInternal
               ((GfxCmdBufContext *)local_b28,(R_RT_Group *)&local_a38,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hdr_scopes.cpp(523)");
-    R_InitGfxComputeCmdBufState(&local_a38,param_1->state);
+    R_InitGfxComputeCmdBufState(&local_a38,gfxContext->state);
     R_ProfBeginNamedEvent((CmdBufState *)&local_a38,"R_HDRScopes_Analyze");
     R_GPU_BeginTimer(GPU_TIMER_HDR_SCOPES);
-    local_b28._0_8_ = *(undefined8 *)param_3;
-    local_b28._8_8_ = *(undefined8 *)&param_3->m_tracking;
-    pcStack_b18 = (param_3->m_tracking).m_name;
-    pcStack_b10 = (param_3->m_tracking).m_location;
+    local_b28._0_8_ = *(undefined8 *)srcRt;
+    local_b28._8_8_ = *(undefined8 *)&srcRt->m_tracking;
+    pcStack_b18 = (srcRt->m_tracking).m_name;
+    pcStack_b10 = (srcRt->m_tracking).m_location;
     R_HW_AddResourceTransition
               ((CmdBufState *)&local_a38,(R_RT_Handle *)local_b28,0xffffffff,
                D3D12_RESOURCE_STATE_RENDER_TARGET,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
     R_FlushResourceTransitions((CmdBufState *)&local_a38);
-    pRVar2 = R_RT_Handle::GetSurface(param_4);
-    pRVar3 = R_RT_Handle::GetSurface(param_3);
+    pRVar2 = R_RT_Handle::GetSurface(dstRt);
+    pRVar3 = R_RT_Handle::GetSurface(srcRt);
     R_HDRScopes_InitState
-              (&s_hdrScopes.state,param_2,&(pRVar3->m_image).m_base,&(pRVar2->m_image).m_base,
-               param_5);
-    pGVar4 = (GfxImage *)0x0;
-    pGVar5 = (GfxImage *)0x0;
-    lVar6 = (longlong)s_hdrScopes.state.panelCount;
-    if (0 < lVar6) {
+              (&s_hdrScopes.state,viewInfo,&(pRVar3->m_image).m_base,&(pRVar2->m_image).m_base,
+               currentStage);
+    waveformImage = (GfxImage *)0x0;
+    ciePlotImage = (GfxImage *)0x0;
+    lVar4 = (longlong)s_hdrScopes.state.panelCount;
+    if (0 < lVar4) {
       this = (R_RT_Handle *)&s_hdrScopes.state.panels[0].rt;
       do {
         uVar1 = this[-1].m_tracking.m_allocCounter;
         if (uVar1 != 0) {
           if (uVar1 == 1) {
             pRVar2 = R_RT_Handle::GetSurface(this);
-            pRVar3 = R_RT_Handle::GetSurface(param_3);
+            pRVar3 = R_RT_Handle::GetSurface(srcRt);
             R_HDRScopes_ProcessImage
                       (&local_a38,HDR_SCOPES_PANEL_TYPE_HEATMAP,s_hdrScopes.state.srcColorimetry,
                        s_hdrScopes.state.radiometricScale,s_hdrScopes.state.dstColorimetry,
@@ -890,7 +890,7 @@ RB_HDRScopes_Analyze
           }
           else if (uVar1 == 2) {
             pRVar2 = R_RT_Handle::GetSurface(this);
-            pGVar4 = &(pRVar2->m_image).m_base;
+            waveformImage = &(pRVar2->m_image).m_base;
           }
           else {
             if (uVar1 != 3) {
@@ -899,23 +899,23 @@ RB_HDRScopes_Analyze
                                  0x237,ASSERT_TYPE_ASSERT,"","invalid panel type %d");
             }
             pRVar2 = R_RT_Handle::GetSurface(this);
-            pGVar5 = &(pRVar2->m_image).m_base;
+            ciePlotImage = &(pRVar2->m_image).m_base;
           }
         }
         this = (R_RT_Handle *)&this[1].m_tracking.m_location;
-        lVar6 = lVar6 + -1;
-      } while (lVar6 != 0);
-      if ((pGVar4 != (GfxImage *)0x0) || (pGVar5 != (GfxImage *)0x0)) {
-        pRVar2 = R_RT_Handle::GetSurface(param_3);
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
+      if ((waveformImage != (GfxImage *)0x0) || (ciePlotImage != (GfxImage *)0x0)) {
+        pRVar2 = R_RT_Handle::GetSurface(srcRt);
         R_HDRScopes_AnalyzeScatter
                   (&local_a38,s_hdrScopes.state.srcColorimetry,s_hdrScopes.state.radiometricScale,
-                   &(pRVar2->m_image).m_base,pGVar4,pGVar5);
+                   &(pRVar2->m_image).m_base,waveformImage,ciePlotImage);
       }
     }
-    local_b28._0_8_ = *(undefined8 *)param_3;
-    local_b28._8_8_ = *(undefined8 *)&param_3->m_tracking;
-    pcStack_b18 = (param_3->m_tracking).m_name;
-    pcStack_b10 = (param_3->m_tracking).m_location;
+    local_b28._0_8_ = *(undefined8 *)srcRt;
+    local_b28._8_8_ = *(undefined8 *)&srcRt->m_tracking;
+    pcStack_b18 = (srcRt->m_tracking).m_name;
+    pcStack_b10 = (srcRt->m_tracking).m_location;
     R_HW_AddResourceTransition
               ((CmdBufState *)&local_a38,(R_RT_Handle *)local_b28,0xffffffff,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
@@ -955,7 +955,7 @@ RB_HDRScopes_Analyze
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-RB_HDRScopes_Render(GfxCmdBufContext *param_1,GfxViewInfo *param_2,HDRScopesStage param_3)
+RB_HDRScopes_Render(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,HDRScopesStage currentStage)
 
 {
   ushort uVar1;
@@ -964,18 +964,18 @@ RB_HDRScopes_Render(GfxCmdBufContext *param_1,GfxViewInfo *param_2,HDRScopesStag
   R_RT_Surface *pRVar4;
   GfxCmdBufContext *pGVar5;
   HDRScopesPanel *pHVar6;
-  HDRScopesRect *pHVar7;
+  HDRScopesRect *panelRect;
   R_RT_Handle *this;
-  GfxImage *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  HdrScopesPanelType HVar10;
-  HdrScopesColorimetry HVar11;
-  longlong lVar12;
-  longlong lVar13;
-  GfxCmdBufSourceState *pGVar14;
-  GfxCmdBufState *pGVar15;
+  GfxImage *pGVar7;
+  GfxCmdBufSourceState *source;
+  HdrScopesPanelType panelType;
+  HdrScopesColorimetry srcColorimetry;
+  longlong lVar8;
+  longlong lVar9;
+  GfxCmdBufSourceState *pGVar10;
+  GfxCmdBufState *pGVar11;
   undefined1 auStackY_bd8 [32];
-  HdrScopesColorimetry HVar16;
+  HdrScopesColorimetry dstColorimetry;
   undefined1 local_b98 [16];
   char *pcStack_b88;
   char *pcStack_b80;
@@ -1019,29 +1019,29 @@ RB_HDRScopes_Render(GfxCmdBufContext *param_1,GfxViewInfo *param_2,HDRScopesStag
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_bd8;
-  if ((param_3 == s_hdrScopes.state.activeStage) && (s_hdrScopes.state.panelCount != 0)) {
+  if ((currentStage == s_hdrScopes.state.activeStage) && (s_hdrScopes.state.panelCount != 0)) {
     R_LockGfxImmediateContext();
     R_RT_GetGlobalColor((R_RT_ColorHandle *)local_b78,R_RENDERTARGET_DISPLAY_BUFFER);
-    pGVar15 = param_1->state;
-    R_ProfBeginNamedEvent((CmdBufState *)pGVar15,"R_HDRScopes_Render");
+    pGVar11 = gfxContext->state;
+    R_ProfBeginNamedEvent((CmdBufState *)pGVar11,"R_HDRScopes_Render");
     R_GPU_BeginTimer(GPU_TIMER_HDR_SCOPES);
-    lVar12 = (longlong)s_hdrScopes.state.panelCount;
-    pGVar8 = (GfxImage *)0x0;
+    lVar8 = (longlong)s_hdrScopes.state.panelCount;
+    pGVar7 = (GfxImage *)0x0;
     pcStack_b48 = (char *)local_b78._16_8_;
     pcStack_b40 = pcStack_b60;
-    if (0 < lVar12) {
+    if (0 < lVar8) {
       pHVar6 = s_hdrScopes.state.panels;
-      lVar13 = lVar12;
+      lVar9 = lVar8;
       do {
         if (pHVar6->panelType == HDR_SCOPES_PANEL_TYPE_IMAGE) {
           pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&pHVar6->rt);
-          pGVar8 = &(pRVar4->m_image).m_base;
+          pGVar7 = &(pRVar4->m_image).m_base;
         }
         pHVar6 = pHVar6 + 1;
-        lVar13 = lVar13 + -1;
-      } while (lVar13 != 0);
-      if (pGVar8 != (GfxImage *)0x0) {
-        R_InitGfxComputeCmdBufState(&local_a48,pGVar15);
+        lVar9 = lVar9 + -1;
+      } while (lVar9 != 0);
+      if (pGVar7 != (GfxImage *)0x0) {
+        R_InitGfxComputeCmdBufState(&local_a48,pGVar11);
         pcStack_b88 = (char *)local_b78._16_8_;
         pcStack_b80 = pcStack_b60;
         R_HW_AddResourceTransition
@@ -1053,7 +1053,7 @@ RB_HDRScopes_Render(GfxCmdBufContext *param_1,GfxViewInfo *param_2,HDRScopesStag
         pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b78);
         R_HDRScopes_ProcessImage
                   (&local_a48,HDR_SCOPES_PANEL_TYPE_IMAGE,HDR_SCOPES_COLORIMETRY_UNKNOWN,1.0,
-                   HDR_SCOPES_COLORIMETRY_UNKNOWN,&(pRVar4->m_image).m_base,pGVar8);
+                   HDR_SCOPES_COLORIMETRY_UNKNOWN,&(pRVar4->m_image).m_base,pGVar7);
         pcStack_b88 = (char *)local_b78._16_8_;
         pcStack_b80 = pcStack_b60;
         R_HW_AddResourceTransition
@@ -1064,32 +1064,32 @@ RB_HDRScopes_Render(GfxCmdBufContext *param_1,GfxViewInfo *param_2,HDRScopesStag
         R_FlushResourceTransitions((CmdBufState *)&local_a48);
       }
     }
-    pGVar14 = param_1->source;
-    R_InitCmdBufSourceState(pGVar14,&param_2->input);
-    if ((pGVar14->input).cmdBufWorker) {
-      R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar15->field_0x550);
-      R_InitCmdBufState(pGVar15);
+    pGVar10 = gfxContext->source;
+    R_InitCmdBufSourceState(pGVar10,&viewInfo->input);
+    if ((pGVar10->input).cmdBufWorker) {
+      R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar11->field_0x550);
+      R_InitCmdBufState(pGVar11);
     }
     else {
       R_LockGfxImmediateContext();
       pGVar5 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_b98);
-      if (pGVar15 != pGVar5->state) {
-        GfxCmdBufState::Copy(pGVar15,pGVar5->state);
+      if (pGVar11 != pGVar5->state) {
+        GfxCmdBufState::Copy(pGVar11,pGVar5->state);
       }
     }
-    memset(pGVar15->perPrimConstantState,0xff,0x140);
-    memset(pGVar15->perObjectConstantState,0xff,0x80);
-    memset(pGVar15->stableConstantState,0xff,0x118);
-    *(GfxBackEndData **)&pGVar15->field_0x9c8 = (pGVar14->input).data;
+    memset(pGVar11->perPrimConstantState,0xff,0x140);
+    memset(pGVar11->perObjectConstantState,0xff,0x80);
+    memset(pGVar11->stableConstantState,0xff,0x118);
+    *(GfxBackEndData **)&pGVar11->field_0x9c8 = (pGVar10->input).data;
     pcStack_b88 = (char *)local_b78._16_8_;
     pcStack_b80 = pcStack_b60;
     pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b98);
     uVar1 = (pRVar4->m_image).m_base.height;
     pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b98);
     R_SetRenderTargetSize
-              (pGVar14,(uint)(pRVar4->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FOR_VIEW);
-    pGVar14 = param_1->source;
-    pGVar15 = param_1->state;
+              (pGVar10,(uint)(pRVar4->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FOR_VIEW);
+    pGVar10 = gfxContext->source;
+    pGVar11 = gfxContext->state;
     local_b98._2_2_ = local_b78._2_2_;
     local_b98._0_2_ = local_b78._0_2_;
     local_b98._4_2_ = local_b78._4_2_;
@@ -1171,33 +1171,33 @@ RB_HDRScopes_Render(GfxCmdBufContext *param_1,GfxViewInfo *param_2,HDRScopesStag
     local_a48._padding_ = lStack_a68;
     local_a48._padding_ = lStack_a60;
     local_a48._padding_ = local_a58;
-    local_b98._0_8_ = pGVar14;
-    local_b98._8_8_ = pGVar15;
+    local_b98._0_8_ = pGVar10;
+    local_b98._8_8_ = pGVar11;
     local_a48._padding_ = local_a90;
     local_a48._padding_ = lStack_a88;
     R_SetRenderTargetsInternal
               ((GfxCmdBufContext *)local_b98,(R_RT_Group *)&local_a48,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hdr_scopes.cpp(642)");
-    pGVar9 = param_1->source;
-    R_SetViewportStruct(pGVar9,&param_2->displayViewport);
-    if (0 < lVar12) {
-      pHVar7 = &s_hdrScopes.state.panels[0].rect;
+    source = gfxContext->source;
+    R_SetViewportStruct(source,&viewInfo->displayViewport);
+    if (0 < lVar8) {
+      panelRect = &s_hdrScopes.state.panels[0].rect;
       do {
-        iVar2 = pHVar7[-1].height;
+        iVar2 = panelRect[-1].height;
         if (iVar2 == 0) {
-          pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&pHVar7[1].y);
-          HVar10 = HDR_SCOPES_PANEL_TYPE_IMAGE;
-          HVar16 = HDR_SCOPES_COLORIMETRY_UNKNOWN;
+          pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&panelRect[1].y);
+          panelType = HDR_SCOPES_PANEL_TYPE_IMAGE;
+          dstColorimetry = HDR_SCOPES_COLORIMETRY_UNKNOWN;
 LAB_140b152ed:
-          pGVar8 = &(pRVar4->m_image).m_base;
-          HVar11 = HDR_SCOPES_COLORIMETRY_UNKNOWN;
+          pGVar7 = &(pRVar4->m_image).m_base;
+          srcColorimetry = HDR_SCOPES_COLORIMETRY_UNKNOWN;
         }
         else if (iVar2 == 1) {
-          pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&pHVar7[1].y);
-          pGVar8 = &(pRVar4->m_image).m_base;
-          HVar10 = HDR_SCOPES_PANEL_TYPE_IMAGE;
-          HVar16 = HDR_SCOPES_COLORIMETRY_UNKNOWN;
-          HVar11 = s_hdrScopes.state.srcColorimetry;
+          pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&panelRect[1].y);
+          pGVar7 = &(pRVar4->m_image).m_base;
+          panelType = HDR_SCOPES_PANEL_TYPE_IMAGE;
+          dstColorimetry = HDR_SCOPES_COLORIMETRY_UNKNOWN;
+          srcColorimetry = s_hdrScopes.state.srcColorimetry;
         }
         else {
           if (iVar2 != 2) {
@@ -1206,32 +1206,33 @@ LAB_140b152ed:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hdr_scopes.cpp",
                                  0x29d,ASSERT_TYPE_ASSERT,"","invalid panel type %d");
             }
-            pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&pHVar7[1].y);
-            HVar10 = HDR_SCOPES_PANEL_TYPE_CIE_PLOT;
-            HVar16 = s_hdrScopes.state.dstColorimetry;
+            pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&panelRect[1].y);
+            panelType = HDR_SCOPES_PANEL_TYPE_CIE_PLOT;
+            dstColorimetry = s_hdrScopes.state.dstColorimetry;
             goto LAB_140b152ed;
           }
-          pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&pHVar7[1].y);
-          pGVar8 = &(pRVar4->m_image).m_base;
-          HVar10 = HDR_SCOPES_PANEL_TYPE_WAVEFORM;
-          HVar11 = s_hdrScopes.state.srcColorimetry;
-          HVar16 = s_hdrScopes.state.dstColorimetry;
+          pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&panelRect[1].y);
+          pGVar7 = &(pRVar4->m_image).m_base;
+          panelType = HDR_SCOPES_PANEL_TYPE_WAVEFORM;
+          srcColorimetry = s_hdrScopes.state.srcColorimetry;
+          dstColorimetry = s_hdrScopes.state.dstColorimetry;
         }
-        local_b98._0_8_ = pGVar14;
-        local_b98._8_8_ = pGVar15;
+        local_b98._0_8_ = pGVar10;
+        local_b98._8_8_ = pGVar11;
         RB_HDRScopes_RenderPanel
-                  ((GfxCmdBufContext *)local_b98,param_2,HVar10,HVar11,HVar16,pGVar8,pHVar7);
-        pHVar7 = (HDRScopesRect *)&pHVar7[3].width;
-        lVar12 = lVar12 + -1;
-      } while (lVar12 != 0);
-      pGVar9 = param_1->source;
+                  ((GfxCmdBufContext *)local_b98,viewInfo,panelType,srcColorimetry,dstColorimetry,
+                   pGVar7,panelRect);
+        panelRect = (HDRScopesRect *)&panelRect[3].width;
+        lVar8 = lVar8 + -1;
+      } while (lVar8 != 0);
+      source = gfxContext->source;
     }
-    local_b98._0_8_ = pGVar14;
-    local_b98._8_8_ = pGVar15;
+    local_b98._0_8_ = pGVar10;
+    local_b98._8_8_ = pGVar11;
     RB_EndSurfaceIfNeeded((GfxCmdBufContext *)local_b98);
-    pGVar3 = param_1->state;
+    pGVar3 = gfxContext->state;
     R_ResetRenderTargets(pGVar3);
-    if ((pGVar9->input).cmdBufWorker) {
+    if ((source->input).cmdBufWorker) {
       R_ShutdownCmdBufState(pGVar3);
       R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar3->field_0x550);
     }
@@ -1245,8 +1246,8 @@ LAB_140b152ed:
     }
     R_GPU_EndTimer();
     R_ProfEndNamedEvent((CmdBufState *)pGVar3);
-    lVar12 = (longlong)s_hdrScopes.state.panelCount;
-    if (0 < lVar12) {
+    lVar8 = (longlong)s_hdrScopes.state.panelCount;
+    if (0 < lVar8) {
       this = (R_RT_Handle *)&s_hdrScopes.state.panels[0].rt;
       do {
         uVar1 = this->m_surfaceID;
@@ -1265,8 +1266,8 @@ LAB_140b152ed:
           pGStack_b30 = *(GfxCmdBufState **)&this->m_tracking;
           pcStack_b28 = (this->m_tracking).m_name;
           pcStack_b20 = (this->m_tracking).m_location;
-          local_b98._0_8_ = pGVar14;
-          local_b98._8_8_ = pGVar15;
+          local_b98._0_8_ = pGVar10;
+          local_b98._8_8_ = pGVar11;
           R_RT_Destroy((GfxCmdBufContext *)local_b98,(R_RT_ColorHandle *)&local_b38);
           this->m_surfaceID = 0;
           (this->m_tracking).m_allocCounter = 0;
@@ -1274,8 +1275,8 @@ LAB_140b152ed:
           (this->m_tracking).m_location = (char *)0x0;
         }
         this = (R_RT_Handle *)&this[1].m_tracking.m_location;
-        lVar12 = lVar12 + -1;
-      } while (lVar12 != 0);
+        lVar8 = lVar8 + -1;
+      } while (lVar8 != 0);
     }
     R_UnlockGfxImmediateContext();
     s_hdrScopes.state.activeStage = HDR_SCOPES_STAGE_NONE;
@@ -1302,45 +1303,45 @@ LAB_140b152ed:
 
 void __cdecl
 RB_HDRScopes_ProcessStage
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Handle *param_3,R_RT_Handle *param_4,
-          HDRScopesStage param_5)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_Handle *srcRt,R_RT_Handle *dstRt,
+          HDRScopesStage currentStage)
 
 {
-  HDRScopesStage HVar1;
+  HDRScopesStage currentStage_00;
   GfxCmdBufContext local_58;
   R_RT_Handle local_48;
   R_RT_Handle local_28;
   
-  local_48.m_surfaceID = param_4->m_surfaceID;
-  local_48._2_6_ = *(undefined6 *)&param_4->field_0x2;
-  local_48.m_tracking.m_allocCounter = (param_4->m_tracking).m_allocCounter;
-  local_48.m_tracking._4_4_ = *(undefined4 *)&(param_4->m_tracking).field_0x4;
-  local_48.m_tracking.m_name = (param_4->m_tracking).m_name;
-  local_48.m_tracking.m_location = (param_4->m_tracking).m_location;
-  local_28.m_surfaceID = param_3->m_surfaceID;
-  local_28._2_6_ = *(undefined6 *)&param_3->field_0x2;
-  local_28.m_tracking.m_allocCounter = (param_3->m_tracking).m_allocCounter;
-  local_28.m_tracking._4_4_ = *(undefined4 *)&(param_3->m_tracking).field_0x4;
-  local_28.m_tracking.m_name = (param_3->m_tracking).m_name;
-  local_28.m_tracking.m_location = (param_3->m_tracking).m_location;
-  local_58.source = param_1->source;
-  local_58.state = param_1->state;
-  RB_HDRScopes_Analyze(&local_58,param_2,&local_28,&local_48,param_5);
-  if (param_5 == HDR_SCOPES_STAGE_PRE_2D) {
-    local_58.source = param_1->source;
-    local_58.state = param_1->state;
-    RB_HDRScopes_Render(&local_58,param_2,HDR_SCOPES_STAGE_PRE_2D);
-    HVar1 = HDR_SCOPES_STAGE_SCENE;
+  local_48.m_surfaceID = dstRt->m_surfaceID;
+  local_48._2_6_ = *(undefined6 *)&dstRt->field_0x2;
+  local_48.m_tracking.m_allocCounter = (dstRt->m_tracking).m_allocCounter;
+  local_48.m_tracking._4_4_ = *(undefined4 *)&(dstRt->m_tracking).field_0x4;
+  local_48.m_tracking.m_name = (dstRt->m_tracking).m_name;
+  local_48.m_tracking.m_location = (dstRt->m_tracking).m_location;
+  local_28.m_surfaceID = srcRt->m_surfaceID;
+  local_28._2_6_ = *(undefined6 *)&srcRt->field_0x2;
+  local_28.m_tracking.m_allocCounter = (srcRt->m_tracking).m_allocCounter;
+  local_28.m_tracking._4_4_ = *(undefined4 *)&(srcRt->m_tracking).field_0x4;
+  local_28.m_tracking.m_name = (srcRt->m_tracking).m_name;
+  local_28.m_tracking.m_location = (srcRt->m_tracking).m_location;
+  local_58.source = gfxContext->source;
+  local_58.state = gfxContext->state;
+  RB_HDRScopes_Analyze(&local_58,viewInfo,&local_28,&local_48,currentStage);
+  if (currentStage == HDR_SCOPES_STAGE_PRE_2D) {
+    local_58.source = gfxContext->source;
+    local_58.state = gfxContext->state;
+    RB_HDRScopes_Render(&local_58,viewInfo,HDR_SCOPES_STAGE_PRE_2D);
+    currentStage_00 = HDR_SCOPES_STAGE_SCENE;
   }
   else {
-    if (param_5 != HDR_SCOPES_STAGE_POST_2D) {
+    if (currentStage != HDR_SCOPES_STAGE_POST_2D) {
       return;
     }
-    HVar1 = HDR_SCOPES_STAGE_POST_2D;
+    currentStage_00 = HDR_SCOPES_STAGE_POST_2D;
   }
-  local_58.source = param_1->source;
-  local_58.state = param_1->state;
-  RB_HDRScopes_Render(&local_58,param_2,HVar1);
+  local_58.source = gfxContext->source;
+  local_58.state = gfxContext->state;
+  RB_HDRScopes_Render(&local_58,viewInfo,currentStage_00);
   return;
 }
 
@@ -1363,48 +1364,48 @@ RB_HDRScopes_ProcessStage
 
 void __cdecl
 RB_HDRScopes_ProcessStageDisplay
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Handle *param_3,
-          HDRScopesStage param_4)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_Handle *srcRt,
+          HDRScopesStage currentStage)
 
 {
   R_RT_ColorHandle *pRVar1;
-  HDRScopesStage HVar2;
+  HDRScopesStage currentStage_00;
   GfxCmdBufContext local_78;
   R_RT_Handle local_68;
   R_RT_Handle local_48;
   R_RT_ColorHandle local_28;
   
   pRVar1 = R_RT_GetGlobalColor(&local_28,R_RENDERTARGET_DISPLAY_BUFFER);
-  local_48.m_surfaceID = param_3->m_surfaceID;
-  local_48._2_6_ = *(undefined6 *)&param_3->field_0x2;
-  local_48.m_tracking.m_allocCounter = (param_3->m_tracking).m_allocCounter;
-  local_48.m_tracking._4_4_ = *(undefined4 *)&(param_3->m_tracking).field_0x4;
-  local_48.m_tracking.m_name = (param_3->m_tracking).m_name;
-  local_48.m_tracking.m_location = (param_3->m_tracking).m_location;
+  local_48.m_surfaceID = srcRt->m_surfaceID;
+  local_48._2_6_ = *(undefined6 *)&srcRt->field_0x2;
+  local_48.m_tracking.m_allocCounter = (srcRt->m_tracking).m_allocCounter;
+  local_48.m_tracking._4_4_ = *(undefined4 *)&(srcRt->m_tracking).field_0x4;
+  local_48.m_tracking.m_name = (srcRt->m_tracking).m_name;
+  local_48.m_tracking.m_location = (srcRt->m_tracking).m_location;
   local_68.m_surfaceID = *(ushort *)&pRVar1->field_0x0;
   local_68._2_6_ = *(undefined6 *)&pRVar1->field_0x2;
   local_68.m_tracking.m_allocCounter = *(uint *)&pRVar1->field_0x8;
   local_68.m_tracking._4_4_ = *(undefined4 *)&pRVar1->field_0xc;
   local_68.m_tracking.m_name = *(char **)&pRVar1->field_0x10;
   local_68.m_tracking.m_location = *(char **)&pRVar1->field_0x18;
-  local_78.source = param_1->source;
-  local_78.state = param_1->state;
-  RB_HDRScopes_Analyze(&local_78,param_2,&local_48,&local_68,param_4);
-  if (param_4 == HDR_SCOPES_STAGE_PRE_2D) {
-    local_78.source = param_1->source;
-    local_78.state = param_1->state;
-    RB_HDRScopes_Render(&local_78,param_2,HDR_SCOPES_STAGE_PRE_2D);
-    HVar2 = HDR_SCOPES_STAGE_SCENE;
+  local_78.source = gfxContext->source;
+  local_78.state = gfxContext->state;
+  RB_HDRScopes_Analyze(&local_78,viewInfo,&local_48,&local_68,currentStage);
+  if (currentStage == HDR_SCOPES_STAGE_PRE_2D) {
+    local_78.source = gfxContext->source;
+    local_78.state = gfxContext->state;
+    RB_HDRScopes_Render(&local_78,viewInfo,HDR_SCOPES_STAGE_PRE_2D);
+    currentStage_00 = HDR_SCOPES_STAGE_SCENE;
   }
   else {
-    if (param_4 != HDR_SCOPES_STAGE_POST_2D) {
+    if (currentStage != HDR_SCOPES_STAGE_POST_2D) {
       return;
     }
-    HVar2 = HDR_SCOPES_STAGE_POST_2D;
+    currentStage_00 = HDR_SCOPES_STAGE_POST_2D;
   }
-  local_78.source = param_1->source;
-  local_78.state = param_1->state;
-  RB_HDRScopes_Render(&local_78,param_2,HVar2);
+  local_78.source = gfxContext->source;
+  local_78.state = gfxContext->state;
+  RB_HDRScopes_Render(&local_78,viewInfo,currentStage_00);
   return;
 }
 

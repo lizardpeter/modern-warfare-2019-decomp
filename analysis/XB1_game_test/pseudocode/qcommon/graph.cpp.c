@@ -2,7 +2,7 @@
 
 // 1413D8B60  GraphFloat_ParseBuffer  (qcommon/graph.cpp:27)
 
-void __cdecl GraphFloat_ParseBuffer(GraphFloat *param_1,char *param_2,char *param_3)
+void __cdecl GraphFloat_ParseBuffer(GraphFloat *graph,char *buffer,char *fileName)
 
 {
   uint uVar1;
@@ -16,31 +16,31 @@ void __cdecl GraphFloat_ParseBuffer(GraphFloat *param_1,char *param_2,char *para
   float fVar9;
   char *local_res10;
   
-  local_res10 = param_2;
-  if (param_1 == (GraphFloat *)0x0) {
+  local_res10 = buffer;
+  if (graph == (GraphFloat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0x21,
                        ASSERT_TYPE_ASSERT,"(graph)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0x22,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (fileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0x23,
                        ASSERT_TYPE_ASSERT,"(fileName)","%s");
   }
-  Core_strcpy(param_1->name,0x40,param_3);
-  Com_BeginParseSession(param_3);
+  Core_strcpy(graph->name,0x40,fileName);
+  Com_BeginParseSession(fileName);
   pcVar2 = Com_Parse(&local_res10);
   uVar1 = atoi(pcVar2);
   uVar5 = 0;
   pcVar2 = Com_Parse(&local_res10);
   cVar3 = *pcVar2;
   if (cVar3 != '\0') {
-    pfVar4 = param_1->knots[0].v + 1;
+    pfVar4 = graph->knots[0].v + 1;
     lVar6 = 0;
     while (cVar3 != '}') {
       dVar7 = atof(pcVar2);
@@ -66,7 +66,7 @@ void __cdecl GraphFloat_ParseBuffer(GraphFloat *param_1,char *param_2,char *para
   if (uVar5 != uVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144014dd0);
   }
-  param_1->knotCount = (ushort)uVar1;
+  graph->knotCount = (ushort)uVar1;
   if ((uVar1 & 0xffff) == uVar1) {
     return;
   }
@@ -82,48 +82,48 @@ void __cdecl GraphFloat_ParseBuffer(GraphFloat *param_1,char *param_2,char *para
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl GraphFloat_Load(GraphFloat *param_1,char *param_2,float param_3)
+void __cdecl GraphFloat_Load(GraphFloat *graph,char *fileName,float scale)
 
 {
-  char *pcVar1;
+  char *buffer;
   undefined1 auStackY_4068 [32];
   char local_4038 [16384];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_4068;
-  if (param_1 == (GraphFloat *)0x0) {
+  if (graph == (GraphFloat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"(graph)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (fileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(fileName)","%s");
   }
-  memset(param_1,0,0x148);
-  pcVar1 = Com_LoadInfoString(param_2,"graph","GRAPH_FLOAT_FILE",local_4038);
-  GraphFloat_ParseBuffer(param_1,pcVar1,param_2);
-  param_1->scale = param_3;
+  memset(graph,0,0x148);
+  buffer = Com_LoadInfoString(fileName,"graph","GRAPH_FLOAT_FILE",local_4038);
+  GraphFloat_ParseBuffer(graph,buffer,fileName);
+  graph->scale = scale;
   return;
 }
 
 
 // 1413D88F0  GraphFloat_GetValue  (qcommon/graph.cpp:103)
 
-float __cdecl GraphFloat_GetValue(GraphFloat *param_1,float param_2)
+float __cdecl GraphFloat_GetValue(GraphFloat *graph,float fraction)
 
 {
   float fVar1;
   
-  if (param_1 == (GraphFloat *)0x0) {
+  if (graph == (GraphFloat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"(graph)","%s");
   }
-  if ((0.0 <= param_2) && (param_2 <= 1.0)) {
-    fVar1 = GraphGetValueFromFraction((uint)param_1->knotCount,param_1->knots,param_2);
-    return fVar1 * param_1->scale;
+  if ((0.0 <= fraction) && (fraction <= 1.0)) {
+    fVar1 = GraphGetValueFromFraction((uint)graph->knotCount,graph->knots,fraction);
+    return fVar1 * graph->scale;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0x6b,
@@ -139,68 +139,68 @@ float __cdecl GraphFloat_GetValue(GraphFloat *param_1,float param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-GraphFloat_DevGuiCB_Event(DevGraph *param_1,DevEventType param_2,LocalClientNum_t param_3)
+GraphFloat_DevGuiCB_Event(DevGraph *graph,DevEventType event,LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
-  char *pcVar2;
-  longlong lVar3;
-  fileHandle_t fVar4;
+  char *filename;
+  longlong lVar2;
+  fileHandle_t h;
+  ulonglong uVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  ulonglong uVar7;
   undefined1 auStackY_448 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_448;
-  if (param_1 == (DevGraph *)0x0) {
+  if (graph == (DevGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(graph)","%s");
   }
-  if (param_1->data != (void *)0x0) {
-    pcVar2 = param_1->data;
-    if (param_2 == EVENT_SAVE) {
-      if (pcVar2 == (char *)0x0) {
+  if (graph->data != (void *)0x0) {
+    filename = graph->data;
+    if (event == EVENT_SAVE) {
+      if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0x80,
                            ASSERT_TYPE_ASSERT,"(graph)","%s");
       }
-      fVar4 = FS_FOpenTextFileWrite(pcVar2);
-      if (fVar4.handle.handle == -1) {
+      h = FS_FOpenTextFileWrite(filename);
+      if (h.handle.handle == -1) {
         Com_PrintError(0,"GraphFloat_SaveToFile: Could not save file [%s].\n");
       }
       else {
-        if (*(short *)(pcVar2 + 0x140) == 0) {
+        if (*(short *)(filename + 0x140) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0x8e,
                              ASSERT_TYPE_ASSERT,"(graph->knotCount)","%s");
         }
-        uVar1 = *(ushort *)(pcVar2 + 0x140);
-        uVar7 = (ulonglong)uVar1;
+        uVar1 = *(ushort *)(filename + 0x140);
+        uVar5 = (ulonglong)uVar1;
         Com_sprintf(local_418,0x400,"%s\n\n%d\n");
-        uVar6 = 0xffffffffffffffff;
+        uVar4 = 0xffffffffffffffff;
         do {
-          uVar5 = uVar6 + 1;
-          lVar3 = uVar6 + 1;
-          uVar6 = uVar5;
-        } while (local_418[lVar3] != '\0');
-        FS_Write(local_418,uVar5 & 0xffffffff,fVar4);
+          uVar3 = uVar4 + 1;
+          lVar2 = uVar4 + 1;
+          uVar4 = uVar3;
+        } while (local_418[lVar2] != '\0');
+        FS_Write(local_418,uVar3 & 0xffffffff,h);
         if (uVar1 != 0) {
           do {
             Com_sprintf(local_418,0x400,"%.4f %.4f\n");
-            uVar6 = 0xffffffffffffffff;
+            uVar4 = 0xffffffffffffffff;
             do {
-              uVar5 = uVar6 + 1;
-              lVar3 = uVar6 + 1;
-              uVar6 = uVar5;
-            } while (local_418[lVar3] != '\0');
-            FS_Write(local_418,uVar5 & 0xffffffff,fVar4);
-            uVar7 = uVar7 - 1;
-          } while (uVar7 != 0);
+              uVar3 = uVar4 + 1;
+              lVar2 = uVar4 + 1;
+              uVar4 = uVar3;
+            } while (local_418[lVar2] != '\0');
+            FS_Write(local_418,uVar3 & 0xffffffff,h);
+            uVar5 = uVar5 - 1;
+          } while (uVar5 != 0);
         }
-        FS_FCloseFile(fVar4);
+        FS_FCloseFile(h);
         Sys_DefaultInstallPath();
         Com_Printf(0x12,"^7GraphFloat_SaveToFile: Successfully saved file [%s\\%s].\n");
       }
@@ -218,10 +218,10 @@ GraphFloat_DevGuiCB_Event(DevGraph *param_1,DevEventType param_2,LocalClientNum_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-GraphFloat_DevGuiCB_Text(DevGraph *param_1,float param_2,float param_3,char *param_4,int param_5)
+GraphFloat_DevGuiCB_Text(DevGraph *devGuiGraph,float inputX,float inputY,char *text,int textLength)
 
 {
-  Com_sprintf(param_4,0x30,"Fraction: %.3f, Value: %.3f");
+  Com_sprintf(text,0x30,"Fraction: %.3f, Value: %.3f");
   return;
 }
 
@@ -230,31 +230,31 @@ GraphFloat_DevGuiCB_Text(DevGraph *param_1,float param_2,float param_3,char *par
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GraphFloat_CreateDevGui(GraphFloat *param_1,DevGraph *param_2,char *param_3)
+void __cdecl GraphFloat_CreateDevGui(GraphFloat *graph,DevGraph *devguiGraph,char *devguiPath)
 
 {
-  if (param_1 == (GraphFloat *)0x0) {
+  if (graph == (GraphFloat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,"(graph)","%s");
   }
-  if (param_2 == (DevGraph *)0x0) {
+  if (devguiGraph == (DevGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0xcd,
                        ASSERT_TYPE_ASSERT,"(devguiGraph)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (devguiPath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\graph.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"(devguiPath)","%s");
   }
-  param_2->data = param_1;
-  param_2->knotCountMax = 0x20;
-  param_2->knots = param_1->knots;
-  param_2->knotCount = &param_1->knotCount;
-  param_2->eventCallback = GraphFloat_DevGuiCB_Event;
-  param_2->textCallback = GraphFloat_DevGuiCB_Text;
-  DevGui_AddGraph(param_3,param_2);
+  devguiGraph->data = graph;
+  devguiGraph->knotCountMax = 0x20;
+  devguiGraph->knots = graph->knots;
+  devguiGraph->knotCount = &graph->knotCount;
+  devguiGraph->eventCallback = GraphFloat_DevGuiCB_Event;
+  devguiGraph->textCallback = GraphFloat_DevGuiCB_Text;
+  DevGui_AddGraph(devguiPath,devguiGraph);
   return;
 }
 

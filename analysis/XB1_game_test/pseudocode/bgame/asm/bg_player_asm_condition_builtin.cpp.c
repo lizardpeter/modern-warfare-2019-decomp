@@ -40,7 +40,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 int __cdecl
 PlayerASM_EvaluateBoolCondition
-          (PlayerASM_Context *param_1,PlayerASM_Parameters *param_2,int param_3)
+          (PlayerASM_Context *context,PlayerASM_Parameters *parameters,int index)
 
 {
   uint uVar1;
@@ -49,7 +49,7 @@ PlayerASM_EvaluateBoolCondition
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_2->ci == (characterInfo_t *)0x0) {
+  if (parameters->ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                        ,0x23,ASSERT_TYPE_ASSERT,"(ci)","%s");
@@ -62,15 +62,15 @@ PlayerASM_EvaluateBoolCondition
   local_48[5] = 0;
   local_48[6] = 0;
   local_48[7] = 0;
-  uVar1 = BG_PlayerASM_EvaluateCondition(param_2->ci,param_3,local_48);
-  if (param_2->numParams == 1) {
-    if (param_2->pParams->m_Type != ParamType_Bool) {
+  uVar1 = BG_PlayerASM_EvaluateCondition(parameters->ci,index,local_48);
+  if (parameters->numParams == 1) {
+    if (parameters->pParams->m_Type != ParamType_Bool) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                          ,0x2f,ASSERT_TYPE_ASSERT,
                          "(parameters->pParams[0].m_Type == ParamType_Bool)","%s");
     }
-    uVar1 = (uint)((param_2->pParams->u).m_Bool == (uVar1 == 1));
+    uVar1 = (uint)((parameters->pParams->u).m_Bool == (uVar1 == 1));
   }
   return uVar1;
 }
@@ -106,21 +106,21 @@ PlayerASM_EvaluateBoolCondition
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-characterInfo_t * __cdecl BG_GetCharacterInfo(BgStatic *param_1,int param_2)
+characterInfo_t * __cdecl BG_GetCharacterInfo(BgStatic *bgStatic,int characterIndex)
 
 {
   char cVar1;
   CgGlobalsSP *this;
   characterInfo_t *pcVar2;
   
-  cVar1 = (**(code **)((longlong)*param_1 + 0xa0))();
+  cVar1 = (**(code **)((longlong)*bgStatic + 0xa0))();
   if (cVar1 == '\0') {
                     /* WARNING: Could not recover jumptable at 0x000140242fe0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    pcVar2 = (characterInfo_t *)(**(code **)((longlong)*param_1 + 0xe0))(param_1,param_2);
+    pcVar2 = (characterInfo_t *)(**(code **)((longlong)*bgStatic + 0xe0))(bgStatic,characterIndex);
     return pcVar2;
   }
-  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(*(LocalClientNum_t *)(param_1 + 1));
+  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(*(LocalClientNum_t *)(bgStatic + 1));
   if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x19,
@@ -128,11 +128,11 @@ characterInfo_t * __cdecl BG_GetCharacterInfo(BgStatic *param_1,int param_2)
   }
   cVar1 = (**(code **)(*(longlong *)this + 0x50))(this);
   if (cVar1 == '\0') {
-    pcVar2 = CgGlobalsSP::GetCharacterInfo(this,param_2);
+    pcVar2 = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
     return pcVar2;
   }
   if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-      (uint)param_2) {
+      (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",0xc,
                        ASSERT_TYPE_ASSERT,
@@ -142,7 +142,7 @@ characterInfo_t * __cdecl BG_GetCharacterInfo(BgStatic *param_1,int param_2)
                       );
   }
   return (characterInfo_t *)
-         ((longlong)param_2 * 0x39c8 +
+         ((longlong)characterIndex * 0x39c8 +
          *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
 }
 
@@ -172,32 +172,32 @@ characterInfo_t * __cdecl BG_GetCharacterInfo(BgStatic *param_1,int param_2)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_EvaluateCondition(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2,int param_3)
+PlayerASM_EvaluateCondition(PlayerASM_Context *context,PlayerASM_Parameters *parameters,int index)
 
 {
   uint uVar1;
-  characterInfo_t *pcVar2;
-  bool bVar3;
-  int iVar4;
-  ASM_Function_Param *pAVar5;
+  characterInfo_t *ci;
+  bool bVar2;
+  int iVar3;
+  ASM_Function_Param *pAVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
   undefined1 auStackY_98 [32];
   uint local_60 [8];
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_98;
-  pcVar2 = param_2->ci;
-  if (pcVar2 == (characterInfo_t *)0x0) {
+  ci = parameters->ci;
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                        ,0x3a,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2->numParams == 8) {
-    pAVar5 = param_2->pParams;
-    lVar6 = 0;
-    bVar3 = true;
-    lVar7 = 8;
+  if (parameters->numParams == 8) {
+    pAVar4 = parameters->pParams;
+    lVar5 = 0;
+    bVar2 = true;
+    lVar6 = 8;
     local_60[0] = 0;
     local_60[1] = 0;
     local_60[2] = 0;
@@ -207,32 +207,32 @@ PlayerASM_EvaluateCondition(PlayerASM_Context *param_1,PlayerASM_Parameters *par
     local_60[6] = 0;
     local_60[7] = 0;
     do {
-      if (pAVar5[lVar6].m_Type != ParamType_Int) {
+      if (pAVar4[lVar5].m_Type != ParamType_Int) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                            ,0x48,ASSERT_TYPE_ASSERT,
                            "(parameters->pParams[condVal].m_Type == ParamType_Int)","%s");
       }
-      pAVar5 = param_2->pParams;
-      uVar1 = pAVar5[lVar6].u.m_Int;
-      local_60[lVar6] = uVar1;
-      if ((uVar1 != 0) || (pcVar2->clientConditions[param_3][lVar6] != 0)) {
-        bVar3 = false;
+      pAVar4 = parameters->pParams;
+      uVar1 = pAVar4[lVar5].u.m_Int;
+      local_60[lVar5] = uVar1;
+      if ((uVar1 != 0) || (ci->clientConditions[index][lVar5] != 0)) {
+        bVar2 = false;
       }
-      lVar6 = lVar6 + 1;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
-    if (bVar3) {
-      iVar4 = 1;
+      lVar5 = lVar5 + 1;
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
+    if (bVar2) {
+      iVar3 = 1;
     }
     else {
-      iVar4 = BG_PlayerASM_EvaluateCondition(pcVar2,param_3,local_60);
+      iVar3 = BG_PlayerASM_EvaluateCondition(ci,index,local_60);
     }
   }
   else {
-    iVar4 = 0;
+    iVar3 = 0;
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -258,12 +258,12 @@ PlayerASM_EvaluateCondition(PlayerASM_Context *param_1,PlayerASM_Parameters *par
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsPlayerAnimType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsPlayerAnimType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0);
   return iVar1;
 }
 
@@ -291,12 +291,12 @@ int __cdecl PlayerASM_IsPlayerAnimType(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsAltModePlayerAnimType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsAltModePlayerAnimType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x34);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x34);
   return iVar1;
 }
 
@@ -323,12 +323,12 @@ PlayerASM_IsAltModePlayerAnimType(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsWeaponClass(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsWeaponClass(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,1);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,1);
   return iVar1;
 }
 
@@ -355,12 +355,12 @@ int __cdecl PlayerASM_IsWeaponClass(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsTurretType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsTurretType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,2);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,2);
   return iVar1;
 }
 
@@ -387,12 +387,12 @@ int __cdecl PlayerASM_IsTurretType(PlayerASM_Context *param_1,PlayerASM_Paramete
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsVehicleType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsVehicleType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x27);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x27);
   return iVar1;
 }
 
@@ -419,12 +419,12 @@ int __cdecl PlayerASM_IsVehicleType(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsVehicleSeat(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsVehicleSeat(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x28);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x28);
   return iVar1;
 }
 
@@ -451,12 +451,12 @@ int __cdecl PlayerASM_IsVehicleSeat(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsInVehicle(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsInVehicle(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x29);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x29);
   return iVar1;
 }
 
@@ -483,12 +483,12 @@ int __cdecl PlayerASM_IsInVehicle(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsVehicleSide(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsVehicleSide(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x2a);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x2a);
   return iVar1;
 }
 
@@ -515,12 +515,13 @@ int __cdecl PlayerASM_IsVehicleSide(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsVehicleScrubFacing(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_IsVehicleScrubFacing(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x2b);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x2b);
   return iVar1;
 }
 
@@ -547,12 +548,12 @@ int __cdecl PlayerASM_IsVehicleScrubFacing(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsParachuteState(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsParachuteState(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x2c);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x2c);
   return iVar1;
 }
 
@@ -579,12 +580,13 @@ int __cdecl PlayerASM_IsParachuteState(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsLastStandReviving(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_IsLastStandReviving(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x3c);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x3c);
   return iVar1;
 }
 
@@ -612,12 +614,12 @@ int __cdecl PlayerASM_IsLastStandReviving(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsLastStandSelfReviving(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsLastStandSelfReviving(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x3d);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x3d);
   return iVar1;
 }
 
@@ -645,12 +647,12 @@ PlayerASM_IsLastStandSelfReviving(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsUsingAltReloadAnims(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsUsingAltReloadAnims(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x3e);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x3e);
   return iVar1;
 }
 
@@ -677,12 +679,12 @@ PlayerASM_IsUsingAltReloadAnims(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsMoveType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsMoveType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,3);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,3);
   return iVar1;
 }
 
@@ -709,12 +711,12 @@ int __cdecl PlayerASM_IsMoveType(PlayerASM_Context *param_1,PlayerASM_Parameters
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsStance(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsStance(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,4);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,4);
   return iVar1;
 }
 
@@ -741,12 +743,12 @@ int __cdecl PlayerASM_IsStance(PlayerASM_Context *param_1,PlayerASM_Parameters *
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsFiring(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsFiring(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,5);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,5);
   return iVar1;
 }
 
@@ -773,12 +775,12 @@ int __cdecl PlayerASM_IsFiring(PlayerASM_Context *param_1,PlayerASM_Parameters *
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsWeaponPosition(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsWeaponPosition(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,6);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,6);
   return iVar1;
 }
 
@@ -805,12 +807,12 @@ int __cdecl PlayerASM_IsWeaponPosition(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsStrafing(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsStrafing(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,7);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,7);
   return iVar1;
 }
 
@@ -837,12 +839,12 @@ int __cdecl PlayerASM_IsStrafing(PlayerASM_Context *param_1,PlayerASM_Parameters
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsDamageType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsDamageType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,8);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,8);
   return iVar1;
 }
 
@@ -869,12 +871,12 @@ int __cdecl PlayerASM_IsDamageType(PlayerASM_Context *param_1,PlayerASM_Paramete
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsHitLocation(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsHitLocation(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,9);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,9);
   return iVar1;
 }
 
@@ -901,12 +903,12 @@ int __cdecl PlayerASM_IsHitLocation(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsMoveDirection(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsMoveDirection(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,10);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,10);
   return iVar1;
 }
 
@@ -933,12 +935,12 @@ int __cdecl PlayerASM_IsMoveDirection(PlayerASM_Context *param_1,PlayerASM_Param
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsHitDirection(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsHitDirection(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0xb);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0xb);
   return iVar1;
 }
 
@@ -965,12 +967,12 @@ int __cdecl PlayerASM_IsHitDirection(PlayerASM_Context *param_1,PlayerASM_Parame
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsAkimbo(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsAkimbo(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0xc);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0xc);
   return iVar1;
 }
 
@@ -997,12 +999,12 @@ int __cdecl PlayerASM_IsAkimbo(PlayerASM_Context *param_1,PlayerASM_Parameters *
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsNextWeapon(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsNextWeapon(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0xd);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0xd);
   return iVar1;
 }
 
@@ -1029,12 +1031,13 @@ int __cdecl PlayerASM_IsNextWeapon(PlayerASM_Context *param_1,PlayerASM_Paramete
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsNextWeaponAkimbo(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_IsNextWeaponAkimbo(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0xe);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0xe);
   return iVar1;
 }
 
@@ -1062,12 +1065,12 @@ int __cdecl PlayerASM_IsNextWeaponAkimbo(PlayerASM_Context *param_1,PlayerASM_Pa
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsPlayerAnimTypePrimary(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsPlayerAnimTypePrimary(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0xf);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0xf);
   return iVar1;
 }
 
@@ -1094,12 +1097,12 @@ PlayerASM_IsPlayerAnimTypePrimary(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsFemale(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsFemale(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x10);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x10);
   return iVar1;
 }
 
@@ -1168,12 +1171,12 @@ void __thiscall bitarray_base<bitarray_dynamic>::setAllBits(bitarray_base<bitarr
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsBlackhole(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsBlackhole(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x11);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x11);
   return iVar1;
 }
 
@@ -1201,12 +1204,12 @@ int __cdecl PlayerASM_IsBlackhole(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsMantleAnimWeaponState(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsMantleAnimWeaponState(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x12);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x12);
   return iVar1;
 }
 
@@ -1233,12 +1236,12 @@ PlayerASM_IsMantleAnimWeaponState(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsMantleAnimType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsMantleAnimType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x13);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x13);
   return iVar1;
 }
 
@@ -1266,12 +1269,12 @@ int __cdecl PlayerASM_IsMantleAnimType(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsMantleAnimDirection(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsMantleAnimDirection(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x14);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x14);
   return iVar1;
 }
 
@@ -1298,12 +1301,13 @@ PlayerASM_IsMantleAnimDirection(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsMantleFromSprint(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_IsMantleFromSprint(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x15);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x15);
   return iVar1;
 }
 
@@ -1330,12 +1334,12 @@ int __cdecl PlayerASM_IsMantleFromSprint(PlayerASM_Context *param_1,PlayerASM_Pa
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsMantleSpeed(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsMantleSpeed(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x3a);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x3a);
   return iVar1;
 }
 
@@ -1362,12 +1366,12 @@ int __cdecl PlayerASM_IsMantleSpeed(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsDoubleJumpLand(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsDoubleJumpLand(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x16);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x16);
   return iVar1;
 }
 
@@ -1394,12 +1398,13 @@ int __cdecl PlayerASM_IsDoubleJumpLand(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsScriptedAnimType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_IsScriptedAnimType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x17);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x17);
   return iVar1;
 }
 
@@ -1427,12 +1432,12 @@ int __cdecl PlayerASM_IsScriptedAnimType(PlayerASM_Context *param_1,PlayerASM_Pa
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsOffhandShieldDeployed(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsOffhandShieldDeployed(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x18);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x18);
   return iVar1;
 }
 
@@ -1459,12 +1464,12 @@ PlayerASM_IsOffhandShieldDeployed(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsPerk(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsPerk(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x19);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x19);
   return iVar1;
 }
 
@@ -1491,12 +1496,12 @@ int __cdecl PlayerASM_IsPerk(PlayerASM_Context *param_1,PlayerASM_Parameters *pa
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsMeleeAttackType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsMeleeAttackType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x1a);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x1a);
   return iVar1;
 }
 
@@ -1524,12 +1529,12 @@ int __cdecl PlayerASM_IsMeleeAttackType(PlayerASM_Context *param_1,PlayerASM_Par
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsMeleeAttackVariantNum(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsMeleeAttackVariantNum(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x1b);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x1b);
   return iVar1;
 }
 
@@ -1556,12 +1561,13 @@ PlayerASM_IsMeleeAttackVariantNum(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsMeleeAttackResult(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_IsMeleeAttackResult(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x1c);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x1c);
   return iVar1;
 }
 
@@ -1589,12 +1595,12 @@ int __cdecl PlayerASM_IsMeleeAttackResult(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsMeleeAttackAlternate(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsMeleeAttackAlternate(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x1d);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x1d);
   return iVar1;
 }
 
@@ -1621,12 +1627,13 @@ PlayerASM_IsMeleeAttackAlternate(PlayerASM_Context *param_1,PlayerASM_Parameters
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsMeleeReactionType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_IsMeleeReactionType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x1e);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x1e);
   return iVar1;
 }
 
@@ -1654,12 +1661,12 @@ int __cdecl PlayerASM_IsMeleeReactionType(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsMeleeReactionVariantNum(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsMeleeReactionVariantNum(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x1f);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x1f);
   return iVar1;
 }
 
@@ -1687,12 +1694,12 @@ PlayerASM_IsMeleeReactionVariantNum(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsMeleeReactionAlternate(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsMeleeReactionAlternate(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x20);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x20);
   return iVar1;
 }
 
@@ -1719,12 +1726,12 @@ PlayerASM_IsMeleeReactionAlternate(PlayerASM_Context *param_1,PlayerASM_Paramete
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsZeroG(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsZeroG(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x21);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x21);
   return iVar1;
 }
 
@@ -1751,12 +1758,12 @@ int __cdecl PlayerASM_IsZeroG(PlayerASM_Context *param_1,PlayerASM_Parameters *p
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsFastADS(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsFastADS(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x22);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x22);
   return iVar1;
 }
 
@@ -1783,12 +1790,12 @@ int __cdecl PlayerASM_IsFastADS(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsLinkedTo(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsLinkedTo(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x23);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x23);
   return iVar1;
 }
 
@@ -1815,12 +1822,12 @@ int __cdecl PlayerASM_IsLinkedTo(PlayerASM_Context *param_1,PlayerASM_Parameters
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsOnWall(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsOnWall(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x24);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x24);
   return iVar1;
 }
 
@@ -1848,12 +1855,12 @@ int __cdecl PlayerASM_IsOnWall(PlayerASM_Context *param_1,PlayerASM_Parameters *
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsScriptedAnimTypeScene(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsScriptedAnimTypeScene(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x25);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x25);
   return iVar1;
 }
 
@@ -1880,12 +1887,13 @@ PlayerASM_IsScriptedAnimTypeScene(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsExecutionAnimType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_IsExecutionAnimType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x31);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x31);
   return iVar1;
 }
 
@@ -1913,12 +1921,12 @@ int __cdecl PlayerASM_IsExecutionAnimType(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsExecutionVictimStance(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsExecutionVictimStance(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x32);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x32);
   return iVar1;
 }
 
@@ -1945,12 +1953,12 @@ PlayerASM_IsExecutionVictimStance(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsExecutionVictim(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsExecutionVictim(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x33);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x33);
   return iVar1;
 }
 
@@ -1977,7 +1985,7 @@ int __cdecl PlayerASM_IsExecutionVictim(PlayerASM_Context *param_1,PlayerASM_Par
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsExecutionActive(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsExecutionActive(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   characterInfo_t *pcVar1;
@@ -1988,7 +1996,7 @@ int __cdecl PlayerASM_IsExecutionActive(PlayerASM_Context *param_1,PlayerASM_Par
   longlong lVar6;
   int iVar7;
   
-  pcVar1 = param_2->ci;
+  pcVar1 = parameters->ci;
   if (pcVar1 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
@@ -2043,12 +2051,12 @@ int __cdecl PlayerASM_IsExecutionActive(PlayerASM_Context *param_1,PlayerASM_Par
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsCarryObjectType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsCarryObjectType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x35);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x35);
   return iVar1;
 }
 
@@ -2075,12 +2083,12 @@ int __cdecl PlayerASM_IsCarryObjectType(PlayerASM_Context *param_1,PlayerASM_Par
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsCarryingObject(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsCarryingObject(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x36);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x36);
   return iVar1;
 }
 
@@ -2107,12 +2115,12 @@ int __cdecl PlayerASM_IsCarryingObject(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsNVG(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsNVG(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x26);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x26);
   return iVar1;
 }
 
@@ -2140,12 +2148,12 @@ int __cdecl PlayerASM_IsNVG(PlayerASM_Context *param_1,PlayerASM_Parameters *par
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_IsPlayerAnimTypeOffhand(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_IsPlayerAnimTypeOffhand(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x37);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x37);
   return iVar1;
 }
 
@@ -2172,12 +2180,12 @@ PlayerASM_IsPlayerAnimTypeOffhand(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsWeaponChargeIn(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsWeaponChargeIn(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x38);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x38);
   return iVar1;
 }
 
@@ -2204,12 +2212,13 @@ int __cdecl PlayerASM_IsWeaponChargeIn(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsSuitBodyAnimType(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_IsSuitBodyAnimType(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x39);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x39);
   return iVar1;
 }
 
@@ -2241,42 +2250,42 @@ int __cdecl PlayerASM_IsSuitBodyAnimType(PlayerASM_Context *param_1,PlayerASM_Pa
 
 bool __cdecl
 PlayerASM_TestAliasConditions
-          (PlayerASM_Context *param_1,PlayerASM_Parameters *param_2,characterInfo_t *param_3,
-          AnimsetAlias *param_4,uint *param_5,uint *param_6,int *param_7)
+          (PlayerASM_Context *context,PlayerASM_Parameters *parameters,characterInfo_t *ci,
+          AnimsetAlias *pAlias,uint *evaluatedFuncs,uint *results,int *numFunctions)
 
 {
   bool bVar1;
   ushort uVar2;
   dvar_t *pdVar3;
   int iVar4;
-  ASM_Function *pAVar5;
+  ASM_Function *pFunc;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  bool bVar8;
-  bool bVar9;
+  bool bVar7;
+  bool result;
   PlayerASM_Parameters local_78;
   
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                        ,0x1db,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  uVar7 = 0;
-  if (param_4->numFuncs != 0) {
+  uVar6 = 0;
+  if (pAlias->numFuncs != 0) {
     do {
       pdVar3 = DVARINT_playerasm_condition_mask_debug;
-      pAVar5 = param_4->funcs + uVar7;
-      if (pAVar5->m_bBuiltin == false) {
+      pFunc = pAlias->funcs + uVar6;
+      if (pFunc->m_bBuiltin == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                            ,0x1e2,ASSERT_TYPE_ASSERT,"(func->m_bBuiltin)","%s");
       }
-      if (0x7fffffff < (uint)pAVar5->m_FuncID) {
+      if (0x7fffffff < (uint)pFunc->m_FuncID) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                            ,0x1e3,ASSERT_TYPE_ASSERT,"(func->m_FuncID > -1)","%s");
       }
-      uVar2 = pAVar5->m_Hash;
+      uVar2 = pFunc->m_Hash;
       if (0xff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
@@ -2284,15 +2293,15 @@ PlayerASM_TestAliasConditions
                            "funcHash doesn\'t index BG_PLAYERASM_MAX_HASH_FUNCS_PER_STATE\n\t%i not in [0, %i)"
                           );
       }
-      bVar1 = (((param_4->u).m_PlayerAnimsetAlias)->patchInfo).isPatchable;
+      bVar1 = (((pAlias->u).m_PlayerAnimsetAlias)->patchInfo).isPatchable;
       if (bVar1 == false) {
-        if (param_5 == (uint *)0x0) {
+        if (evaluatedFuncs == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        uVar6 = 1 << ((byte)uVar2 & 0x1f);
-        if ((param_5[uVar2 >> 5] & uVar6) == 0) goto LAB_1402440b9;
+        uVar5 = 1 << ((byte)uVar2 & 0x1f);
+        if ((evaluatedFuncs[uVar2 >> 5] & uVar5) == 0) goto LAB_1402440b9;
         if (DVARINT_playerasm_condition_mask_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2301,64 +2310,64 @@ PlayerASM_TestAliasConditions
         }
         Dvar_CheckFrontendServerThread(DVARINT_playerasm_condition_mask_debug);
         if ((pdVar3->current).integer == 4) {
-          SL_ConvertToString(param_4->name);
+          SL_ConvertToString(pAlias->name);
           Com_PrintWarning(0x13,"PlayerASM: Testing alias \'%s\' - skipped function \'%s\'.\n");
         }
-        if (param_6 == (uint *)0x0) {
+        if (results == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        bVar8 = (param_6[uVar2 >> 5] & uVar6) != 0;
+        bVar7 = (results[uVar2 >> 5] & uVar5) != 0;
       }
       else {
 LAB_1402440b9:
-        local_78.pAsm = param_2->pAsm;
-        local_78.entNum = param_2->entNum;
-        local_78.asmName = param_2->asmName;
-        local_78.pParams = pAVar5->m_Params;
-        local_78.slot = param_2->slot;
-        local_78.numParams = pAVar5->m_NumParams;
+        local_78.pAsm = parameters->pAsm;
+        local_78.entNum = parameters->entNum;
+        local_78.asmName = parameters->asmName;
+        local_78.pParams = pFunc->m_Params;
+        local_78.slot = parameters->slot;
+        local_78.numParams = pFunc->m_NumParams;
         local_78.stateName = 0;
         local_78.noteName = 0;
-        local_78.ci = param_3;
-        iVar4 = (*s_PlayerASMBuiltinFuncs[pAVar5->m_FuncID].m_Func)(param_1,&local_78);
-        bVar9 = iVar4 != 0;
+        local_78.ci = ci;
+        iVar4 = (*s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_Func)(context,&local_78);
+        result = iVar4 != 0;
         BgPlayer_Asm::DebugRender_FunctionExecution
-                  (param_1->instances + param_2->slot,param_2->slot,*param_7,pAVar5,
-                   param_2->stateName,param_4->name,bVar9,pAVar5->m_bNegate);
-        bVar8 = !bVar9;
-        if (pAVar5->m_bNegate == false) {
-          bVar8 = bVar9;
+                  (context->instances + parameters->slot,parameters->slot,*numFunctions,pFunc,
+                   parameters->stateName,pAlias->name,result,pFunc->m_bNegate);
+        bVar7 = !result;
+        if (pFunc->m_bNegate == false) {
+          bVar7 = result;
         }
         if (bVar1 == false) {
-          if (param_5 == (uint *)0x0) {
+          if (evaluatedFuncs == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
-          uVar6 = 1 << ((byte)uVar2 & 0x1f);
-          param_5[uVar2 >> 5] = param_5[uVar2 >> 5] | uVar6;
-          if (bVar8) {
-            if (param_6 == (uint *)0x0) {
+          uVar5 = 1 << ((byte)uVar2 & 0x1f);
+          evaluatedFuncs[uVar2 >> 5] = evaluatedFuncs[uVar2 >> 5] | uVar5;
+          if (bVar7) {
+            if (results == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                                  ASSERT_TYPE_SANITY,"( array )","%s");
             }
-            param_6[uVar2 >> 5] = param_6[uVar2 >> 5] | uVar6;
+            results[uVar2 >> 5] = results[uVar2 >> 5] | uVar5;
           }
         }
-        *param_7 = *param_7 + 1;
+        *numFunctions = *numFunctions + 1;
       }
-      if (!bVar8) {
+      if (!bVar7) {
         return false;
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < param_4->numFuncs);
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < pAlias->numFuncs);
   }
   BgPlayer_Asm::DebugRender_FunctionExecution
-            (param_1->instances + param_2->slot,param_2->slot,*param_7,(ASM_Function *)0x0,
-             param_2->stateName,param_4->name,false,false);
+            (context->instances + parameters->slot,parameters->slot,*numFunctions,
+             (ASM_Function *)0x0,parameters->stateName,pAlias->name,false,false);
   return true;
 }
 
@@ -2385,12 +2394,12 @@ LAB_1402440b9:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsFootState(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsFootState(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateCondition(param_1,param_2,0x2f);
+  iVar1 = PlayerASM_EvaluateCondition(context,parameters,0x2f);
   return iVar1;
 }
 
@@ -2417,12 +2426,13 @@ int __cdecl PlayerASM_IsFootState(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsUsingLadderWeapon(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_IsUsingLadderWeapon(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x2e);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x2e);
   return iVar1;
 }
 
@@ -2449,12 +2459,12 @@ int __cdecl PlayerASM_IsUsingLadderWeapon(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsMagEmpty(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsMagEmpty(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x30);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x30);
   return iVar1;
 }
 
@@ -2481,12 +2491,13 @@ int __cdecl PlayerASM_IsMagEmpty(PlayerASM_Context *param_1,PlayerASM_Parameters
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsShellShockSlowed(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_IsShellShockSlowed(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_EvaluateBoolCondition(param_1,param_2,0x3b);
+  iVar1 = PlayerASM_EvaluateBoolCondition(context,parameters,0x3b);
   return iVar1;
 }
 
@@ -2517,8 +2528,8 @@ int __cdecl PlayerASM_IsShellShockSlowed(PlayerASM_Context *param_1,PlayerASM_Pa
 
 int __cdecl
 PlayerASM_ShouldWaitUntilAnimIsFinished
-          (PlayerASM_Context *param_1,PlayerASM_Parameters *param_2,uint param_3,
-          AnimsetAlias *param_4,uint *param_5,bool *param_6)
+          (PlayerASM_Context *context,PlayerASM_Parameters *parameters,uint newStateIndex,
+          AnimsetAlias *pAlias,uint *animEntryIndex,bool *outForceRestart)
 
 {
   uint *puVar1;
@@ -2526,59 +2537,59 @@ PlayerASM_ShouldWaitUntilAnimIsFinished
   bool bVar3;
   uint uVar4;
   int iVar5;
-  Animset *pAVar6;
-  PlayerASM_Instance *pPVar7;
+  Animset *pAnimset;
+  PlayerASM_Instance *pPVar6;
   AnimsetAlias *local_res20;
   AnimsetAnim *local_38 [2];
   
-  pbVar2 = param_6;
-  puVar1 = param_5;
-  if (param_4 == (AnimsetAlias *)0x0) {
+  pbVar2 = outForceRestart;
+  puVar1 = animEntryIndex;
+  if (pAlias == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                        ,0x239,ASSERT_TYPE_ASSERT,"(pAlias)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (animEntryIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                        ,0x23a,ASSERT_TYPE_ASSERT,"(animEntryIndex)","%s");
   }
-  *param_6 = false;
-  if (1 < param_4->numAnims) {
-    if (param_2->slot == COUNT) {
+  *outForceRestart = false;
+  if (1 < pAlias->numAnims) {
+    if (parameters->slot == COUNT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                          ,0x244,ASSERT_TYPE_ASSERT,"(animSlot != PlayerASM_AnimSlot::INVALID)","%s")
       ;
     }
     uVar4 = BG_PlayerASM_UnpackAnimFromPs
-                      ((param_1->field1_0x8).const_ps,param_2->slot,(uint *)&param_6,
-                       (uint *)&param_5,param_5);
-    pAVar6 = BG_PlayerASM_GetAnimsetByIndex((uint)param_6);
-    if (pAVar6 == (Animset *)0x0) {
+                      ((context->field1_0x8).const_ps,parameters->slot,(uint *)&outForceRestart,
+                       (uint *)&animEntryIndex,animEntryIndex);
+    pAnimset = BG_PlayerASM_GetAnimsetByIndex((uint)outForceRestart);
+    if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                          ,0x249,ASSERT_TYPE_ASSERT,"(animset)","%s");
     }
-    if (pAVar6->mode != ASM_MODE_PLAYER) {
+    if (pAnimset->mode != ASM_MODE_PLAYER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                          ,0x24a,ASSERT_TYPE_ASSERT,"(animset->mode == ASM_MODE_PLAYER)","%s");
     }
     if (uVar4 != 0) {
-      bVar3 = BG_PlayerASM_IsAnimEntryValid(pAVar6,(uint)param_5,*puVar1);
+      bVar3 = BG_PlayerASM_IsAnimEntryValid(pAnimset,(uint)animEntryIndex,*puVar1);
       if (bVar3) {
         BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                  (pAVar6,(uint)param_5,*puVar1,&local_res20,local_38);
-        if ((param_3 == (uint)param_5) && (local_res20->name == param_4->name)) {
-          if ((((param_4->u).m_PlayerAnimsetAlias)->flags >> 0x27 & 1) != 0) {
-            pPVar7 = BgPlayer_Asm::GetInstanceBySlot(param_2->pAsm,param_1,param_2->slot);
-            if (*(int *)((longlong)&pPVar7->_padding_ + 4) != -1) {
+                  (pAnimset,(uint)animEntryIndex,*puVar1,&local_res20,local_38);
+        if ((newStateIndex == (uint)animEntryIndex) && (local_res20->name == pAlias->name)) {
+          if ((((pAlias->u).m_PlayerAnimsetAlias)->flags >> 0x27 & 1) != 0) {
+            pPVar6 = BgPlayer_Asm::GetInstanceBySlot(parameters->pAsm,context,parameters->slot);
+            if (*(int *)((longlong)&pPVar6->_padding_ + 4) != -1) {
               *pbVar2 = true;
               return 0;
             }
           }
-          iVar5 = PlayerASM_AnimationFinished(param_1,param_2);
+          iVar5 = PlayerASM_AnimationFinished(context,parameters);
           if (iVar5 == 0) {
             return 1;
           }
@@ -2610,7 +2621,7 @@ PlayerASM_ShouldWaitUntilAnimIsFinished
 
 bool __cdecl
 PlayerASM_GetBakedAliasConditionResults
-          (AnimsetState *param_1,characterInfo_t *param_2,bitarray_dynamic *param_3)
+          (AnimsetState *pState,characterInfo_t *ci,bitarray_dynamic *aliasesToTest)
 
 {
   uint *puVar1;
@@ -2632,23 +2643,23 @@ PlayerASM_GetBakedAliasConditionResults
   ulonglong uVar17;
   
   pdVar7 = DCONST_DVARBOOL_playerasm_enableBakedConditionAliases;
-  if (param_1 == (AnimsetState *)0x0) {
+  if (pState == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                        ,0x275,ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                        ,0x276,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_3 == (bitarray_dynamic *)0x0) {
+  if (aliasesToTest == (bitarray_dynamic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                        ,0x277,ASSERT_TYPE_ASSERT,"(aliasesToTest)","%s");
   }
-  bVar2 = ((param_1->u).m_PlayerAnimsetState)->numConditionTypes;
-  pPVar5 = ((param_1->u).m_PlayerAnimsetState)->aliasesPerConditionType;
+  bVar2 = ((pState->u).m_PlayerAnimsetState)->numConditionTypes;
+  pPVar5 = ((pState->u).m_PlayerAnimsetState)->aliasesPerConditionType;
   if (bVar2 != 0) {
     if (DCONST_DVARBOOL_playerasm_enableBakedConditionAliases == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2671,7 +2682,7 @@ PlayerASM_GetBakedAliasConditionResults
                                "conditionType doesn\'t index NUM_ANIM_CONDITIONS\n\t%i not in [0, %i)"
                               );
           }
-          pauVar12 = param_2->clientConditions + uVar3;
+          pauVar12 = ci->clientConditions + uVar3;
           PVar8 = BG_GetAnimConditionType((uint)uVar3);
           if (PVar8 == ANIM_CONDTYPE_BITFLAGS) {
             uVar16 = 0;
@@ -2724,18 +2735,18 @@ LAB_140243867:
                                  ,0x2ba,ASSERT_TYPE_ASSERT,"(bakedAliases)","%s");
             }
             if (bVar6) {
-              if (param_3->wordCount != pbVar13->wordCount) {
+              if (aliasesToTest->wordCount != pbVar13->wordCount) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x57,
                                    ASSERT_TYPE_ASSERT,
                                    "(impl()->getWordCount() == otherBitSet.impl()->getWordCount())",
                                    "%s");
               }
-              if (param_3->wordCount != 0) {
-                uVar15 = (ulonglong)param_3->wordCount;
+              if (aliasesToTest->wordCount != 0) {
+                uVar15 = (ulonglong)aliasesToTest->wordCount;
                 lVar11 = 0;
                 do {
-                  *(undefined4 *)(lVar11 + (longlong)param_3->array) =
+                  *(undefined4 *)(lVar11 + (longlong)aliasesToTest->array) =
                        *(undefined4 *)(lVar11 + (longlong)pbVar13->array);
                   uVar15 = uVar15 - 1;
                   lVar11 = lVar11 + 4;
@@ -2744,18 +2755,18 @@ LAB_140243867:
               bVar6 = false;
             }
             else {
-              if (param_3->wordCount != pbVar13->wordCount) {
+              if (aliasesToTest->wordCount != pbVar13->wordCount) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x74,
                                    ASSERT_TYPE_ASSERT,
                                    "(impl()->getWordCount() == otherBitSet.impl()->getWordCount())",
                                    "%s");
               }
-              if (param_3->wordCount != 0) {
-                uVar15 = (ulonglong)param_3->wordCount;
+              if (aliasesToTest->wordCount != 0) {
+                uVar15 = (ulonglong)aliasesToTest->wordCount;
                 lVar11 = 0;
                 do {
-                  puVar1 = (uint *)((longlong)param_3->array + lVar11);
+                  puVar1 = (uint *)((longlong)aliasesToTest->array + lVar11);
                   *puVar1 = *puVar1 & *(uint *)(lVar11 + (longlong)pbVar13->array);
                   uVar15 = uVar15 - 1;
                   lVar11 = lVar11 + 4;
@@ -2801,21 +2812,21 @@ LAB_140243867:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ChooseAnimByConditions<0>(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ChooseAnimByConditions<0>(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
-  PlayerASM_Context *pPVar1;
-  bool bVar2;
-  int iVar3;
-  BgStatic *pBVar4;
-  characterInfo_t *pcVar5;
-  ulonglong uVar6;
+  PlayerASM_Context *context_00;
+  bool bVar1;
+  int iVar2;
+  BgStatic *bgStatic;
+  characterInfo_t *ci;
+  ulonglong uVar3;
+  uint uVar4;
+  AnimsetAlias *pAlias;
+  ulonglong uVar5;
+  uint uVar6;
   uint uVar7;
-  AnimsetAlias *pAVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  uint uVar11;
-  uint uVar12;
+  uint uVar8;
   undefined1 auStackY_178 [32];
   bool local_128 [4];
   uint local_124;
@@ -2830,11 +2841,11 @@ PlayerASM_ChooseAnimByConditions<0>(PlayerASM_Context *param_1,PlayerASM_Paramet
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_178;
-  uVar6 = 0;
+  uVar3 = 0;
   local_120 = (AnimsetState *)0x0;
-  local_f8 = param_1;
+  local_f8 = context;
   Profile_Begin(0x1ba);
-  local_118 = BG_PlayerASM_GetAnimset(param_1);
+  local_118 = BG_PlayerASM_GetAnimset(context);
   if (3 < local_118) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
@@ -2843,9 +2854,9 @@ PlayerASM_ChooseAnimByConditions<0>(PlayerASM_Context *param_1,PlayerASM_Paramet
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = BG_PlayerASM_GetStateInfoByName(local_118,param_2->stateName,&local_120,(int *)&local_114)
-  ;
-  if (bVar2) {
+  bVar1 = BG_PlayerASM_GetStateInfoByName
+                    (local_118,parameters->stateName,&local_120,(int *)&local_114);
+  if (bVar1) {
     if (local_120 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
@@ -2868,19 +2879,19 @@ PlayerASM_ChooseAnimByConditions<0>(PlayerASM_Context *param_1,PlayerASM_Paramet
     local_f0[5] = 0;
     local_f0[6] = 0;
     local_f0[7] = 0;
-    pBVar4 = BgStatic::GetActiveStatics();
-    pcVar5 = BG_GetCharacterInfo(pBVar4,param_2->entNum);
-    local_100 = pcVar5;
-    if (pcVar5 == (characterInfo_t *)0x0) {
+    bgStatic = BgStatic::GetActiveStatics();
+    ci = BG_GetCharacterInfo(bgStatic,parameters->entNum);
+    local_100 = ci;
+    if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                          ,0x2e6,ASSERT_TYPE_ASSERT,"(ci)","%s");
     }
     memset(local_a8,0,0x58);
-    uVar7 = local_120->numAnimAliases + 0x1f;
-    uVar10 = uVar7 >> 5;
-    if (0x16 < uVar10) {
-      SL_ConvertToString(param_2->stateName);
+    uVar4 = local_120->numAnimAliases + 0x1f;
+    uVar6 = uVar4 >> 5;
+    if (0x16 < uVar6) {
+      SL_ConvertToString(parameters->stateName);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                          ,0x2ee,ASSERT_TYPE_ASSERT,"(aliasWordCount <= (22))",
@@ -2888,7 +2899,7 @@ PlayerASM_ChooseAnimByConditions<0>(PlayerASM_Context *param_1,PlayerASM_Paramet
                         );
     }
     local_110.bitCount = local_120->numAnimAliases;
-    if (local_110.bitCount + 0x1f >> 5 != uVar10) {
+    if (local_110.bitCount + 0x1f >> 5 != uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x4c4,
                          ASSERT_TYPE_ASSERT,
@@ -2896,76 +2907,77 @@ PlayerASM_ChooseAnimByConditions<0>(PlayerASM_Context *param_1,PlayerASM_Paramet
                          "%s == %s\n\t%i, %i");
     }
     local_110.array = local_a8;
-    local_110.wordCount = uVar10;
-    bVar2 = PlayerASM_GetBakedAliasConditionResults(local_120,pcVar5,&local_110);
-    if (!bVar2) {
+    local_110.wordCount = uVar6;
+    bVar1 = PlayerASM_GetBakedAliasConditionResults(local_120,ci,&local_110);
+    if (!bVar1) {
       bitarray_base<bitarray_dynamic>::setAllBits((bitarray_base<bitarray_dynamic> *)&local_110);
     }
-    uVar9 = uVar6;
-    if (0x1f < uVar7) {
-      uVar9 = (ulonglong)local_a8[0];
+    uVar5 = uVar3;
+    if (0x1f < uVar4) {
+      uVar5 = (ulonglong)local_a8[0];
     }
     do {
-      pPVar1 = local_f8;
-      uVar7 = (uint)uVar9;
-      while (uVar7 == 0) {
-        uVar7 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar7;
-        if (uVar10 <= uVar7) goto LAB_140241c2b;
-        uVar7 = local_a8[uVar6];
+      context_00 = local_f8;
+      uVar4 = (uint)uVar5;
+      while (uVar4 == 0) {
+        uVar4 = (int)uVar3 + 1;
+        uVar3 = (ulonglong)uVar4;
+        if (uVar6 <= uVar4) goto LAB_140241c2b;
+        uVar4 = local_a8[uVar3];
       }
-      uVar12 = LZCOUNT(uVar7);
-      uVar11 = (int)uVar6 * 0x20 + uVar12;
-      if (0x1f < uVar12) {
+      uVar8 = LZCOUNT(uVar4);
+      uVar7 = (int)uVar3 * 0x20 + uVar8;
+      if (0x1f < uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                            ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                            "count doesn\'t index 32\n\t%i not in [0, %i)");
       }
-      uVar12 = 0x80000000 >> ((byte)uVar12 & 0x1f);
-      if ((uVar12 & uVar7) == 0) {
+      uVar8 = 0x80000000 >> ((byte)uVar8 & 0x1f);
+      if ((uVar8 & uVar4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                            ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
       }
-      if (local_120->numAnimAliases <= uVar11) {
+      if (local_120->numAnimAliases <= uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                            ,0x2fb,ASSERT_TYPE_ASSERT,
                            "(unsigned)( iAlias ) < (unsigned)( pState->numAnimAliases )",
                            "iAlias doesn\'t index pState->numAnimAliases\n\t%i not in [0, %i)");
       }
-      pAVar8 = local_120->animAliases + uVar11;
-      bVar2 = PlayerASM_TestAliasConditions
-                        (local_f8,param_2,local_100,pAVar8,local_f0 + 8,local_f0,(int *)&local_124);
-      uVar9 = (ulonglong)(uVar7 & ~uVar12);
-      param_1 = pPVar1;
-    } while (!bVar2);
+      pAlias = local_120->animAliases + uVar7;
+      bVar1 = PlayerASM_TestAliasConditions
+                        (local_f8,parameters,local_100,pAlias,local_f0 + 8,local_f0,
+                         (int *)&local_124);
+      uVar5 = (ulonglong)(uVar4 & ~uVar8);
+      context = context_00;
+    } while (!bVar1);
     local_128[0] = false;
     local_124 = 0;
-    iVar3 = PlayerASM_ShouldWaitUntilAnimIsFinished
-                      (pPVar1,param_2,local_114,pAVar8,&local_124,local_128);
-    if (iVar3 != 0) {
+    iVar2 = PlayerASM_ShouldWaitUntilAnimIsFinished
+                      (context_00,parameters,local_114,pAlias,&local_124,local_128);
+    if (iVar2 != 0) {
       Profile_EndInternal((double *)0x0);
       return local_124;
     }
     if (local_128[0] == false) {
-      iVar3 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
-                        (pPVar1->holdrand,param_2->entNum,local_118,param_2->stateName,pAVar8->name,
-                         0);
+      iVar2 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
+                        (context_00->holdrand,parameters->entNum,local_118,parameters->stateName,
+                         pAlias->name,0);
     }
     else {
-      iVar3 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
-                        (pPVar1->holdrand,param_2->entNum,local_118,param_2->stateName,pAVar8->name,
-                         local_124);
+      iVar2 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
+                        (context_00->holdrand,parameters->entNum,local_118,parameters->stateName,
+                         pAlias->name,local_124);
     }
   }
   else {
 LAB_140241c2b:
-    iVar3 = PlayerASM_ChooseAnim(param_1,param_2);
+    iVar2 = PlayerASM_ChooseAnim(context,parameters);
   }
   Profile_EndInternal((double *)0x0);
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -2996,21 +3008,21 @@ LAB_140241c2b:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ChooseAnimByConditions<1>(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ChooseAnimByConditions<1>(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   AnimsetAlias *pAVar1;
   PlayerASM_Context *pPVar2;
   bool bVar3;
   int iVar4;
-  BgStatic *pBVar5;
-  characterInfo_t *pcVar6;
+  BgStatic *bgStatic;
+  characterInfo_t *ci;
+  ulonglong uVar5;
+  uint uVar6;
   ulonglong uVar7;
   uint uVar8;
-  ulonglong uVar9;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  uint uVar12;
   undefined1 auStackY_178 [32];
   AnimsetState *local_128;
   int local_120;
@@ -3024,11 +3036,11 @@ PlayerASM_ChooseAnimByConditions<1>(PlayerASM_Context *param_1,PlayerASM_Paramet
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_178;
-  uVar7 = 0;
+  uVar5 = 0;
   local_128 = (AnimsetState *)0x0;
-  local_f8 = param_1;
+  local_f8 = context;
   Profile_Begin(0x1ba);
-  local_11c = BG_PlayerASM_GetAnimset(param_1);
+  local_11c = BG_PlayerASM_GetAnimset(context);
   if (3 < local_11c) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
@@ -3037,7 +3049,7 @@ PlayerASM_ChooseAnimByConditions<1>(PlayerASM_Context *param_1,PlayerASM_Paramet
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  bVar3 = BG_PlayerASM_GetStateInfoByName(local_11c,param_2->stateName,&local_128,local_108);
+  bVar3 = BG_PlayerASM_GetStateInfoByName(local_11c,parameters->stateName,&local_128,local_108);
   if (bVar3) {
     if (local_128 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3061,19 +3073,19 @@ PlayerASM_ChooseAnimByConditions<1>(PlayerASM_Context *param_1,PlayerASM_Paramet
     local_f0[5] = 0;
     local_f0[6] = 0;
     local_f0[7] = 0;
-    pBVar5 = BgStatic::GetActiveStatics();
-    pcVar6 = BG_GetCharacterInfo(pBVar5,param_2->entNum);
-    local_100 = pcVar6;
-    if (pcVar6 == (characterInfo_t *)0x0) {
+    bgStatic = BgStatic::GetActiveStatics();
+    ci = BG_GetCharacterInfo(bgStatic,parameters->entNum);
+    local_100 = ci;
+    if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                          ,0x2e6,ASSERT_TYPE_ASSERT,"(ci)","%s");
     }
     memset(local_a8,0,0x58);
-    uVar8 = local_128->numAnimAliases + 0x1f;
-    uVar10 = uVar8 >> 5;
-    if (0x16 < uVar10) {
-      SL_ConvertToString(param_2->stateName);
+    uVar6 = local_128->numAnimAliases + 0x1f;
+    uVar8 = uVar6 >> 5;
+    if (0x16 < uVar8) {
+      SL_ConvertToString(parameters->stateName);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                          ,0x2ee,ASSERT_TYPE_ASSERT,"(aliasWordCount <= (22))",
@@ -3081,7 +3093,7 @@ PlayerASM_ChooseAnimByConditions<1>(PlayerASM_Context *param_1,PlayerASM_Paramet
                         );
     }
     local_118.bitCount = local_128->numAnimAliases;
-    if (local_118.bitCount + 0x1f >> 5 != uVar10) {
+    if (local_118.bitCount + 0x1f >> 5 != uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x4c4,
                          ASSERT_TYPE_ASSERT,
@@ -3089,39 +3101,39 @@ PlayerASM_ChooseAnimByConditions<1>(PlayerASM_Context *param_1,PlayerASM_Paramet
                          "%s == %s\n\t%i, %i");
     }
     local_118.array = local_a8;
-    local_118.wordCount = uVar10;
-    bVar3 = PlayerASM_GetBakedAliasConditionResults(local_128,pcVar6,&local_118);
+    local_118.wordCount = uVar8;
+    bVar3 = PlayerASM_GetBakedAliasConditionResults(local_128,ci,&local_118);
     if (!bVar3) {
       bitarray_base<bitarray_dynamic>::setAllBits((bitarray_base<bitarray_dynamic> *)&local_118);
     }
-    uVar9 = uVar7;
-    if (0x1f < uVar8) {
-      uVar9 = (ulonglong)local_a8[0];
+    uVar7 = uVar5;
+    if (0x1f < uVar6) {
+      uVar7 = (ulonglong)local_a8[0];
     }
     do {
       pPVar2 = local_f8;
-      uVar8 = (uint)uVar9;
-      while (uVar8 == 0) {
-        uVar8 = (int)uVar7 + 1;
-        uVar7 = (ulonglong)uVar8;
-        if (uVar10 <= uVar8) goto LAB_140242d98;
-        uVar8 = local_a8[uVar7];
+      uVar6 = (uint)uVar7;
+      while (uVar6 == 0) {
+        uVar6 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar6;
+        if (uVar8 <= uVar6) goto LAB_140242d98;
+        uVar6 = local_a8[uVar5];
       }
-      uVar12 = LZCOUNT(uVar8);
-      uVar11 = (int)uVar7 * 0x20 + uVar12;
-      if (0x1f < uVar12) {
+      uVar10 = LZCOUNT(uVar6);
+      uVar9 = (int)uVar5 * 0x20 + uVar10;
+      if (0x1f < uVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                            ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                            "count doesn\'t index 32\n\t%i not in [0, %i)");
       }
-      uVar12 = 0x80000000 >> ((byte)uVar12 & 0x1f);
-      if ((uVar12 & uVar8) == 0) {
+      uVar10 = 0x80000000 >> ((byte)uVar10 & 0x1f);
+      if ((uVar10 & uVar6) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                            ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
       }
-      if (local_128->numAnimAliases <= uVar11) {
+      if (local_128->numAnimAliases <= uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                            ,0x2fb,ASSERT_TYPE_ASSERT,
@@ -3130,14 +3142,14 @@ PlayerASM_ChooseAnimByConditions<1>(PlayerASM_Context *param_1,PlayerASM_Paramet
       }
       pAVar1 = local_128->animAliases;
       bVar3 = PlayerASM_TestAliasConditions
-                        (local_f8,param_2,local_100,pAVar1 + uVar11,local_f0 + 8,local_f0,&local_120
-                        );
-      uVar9 = (ulonglong)(uVar8 & ~uVar12);
+                        (local_f8,parameters,local_100,pAVar1 + uVar9,local_f0 + 8,local_f0,
+                         &local_120);
+      uVar7 = (ulonglong)(uVar6 & ~uVar10);
     } while (!bVar3);
     local_120 = 0;
     iVar4 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
-                      (pPVar2->holdrand,param_2->entNum,local_11c,param_2->stateName,
-                       pAVar1[uVar11].name,0);
+                      (pPVar2->holdrand,parameters->entNum,local_11c,parameters->stateName,
+                       pAVar1[uVar9].name,0);
     Profile_EndInternal((double *)0x0);
   }
   else {
@@ -3175,33 +3187,34 @@ LAB_140242d98:
 
 int __cdecl
 BG_PlayerASM_GetIndexOfMeleeAnimFromAlias
-          (PlayerASM_Context *param_1,PlayerASM_Parameters *param_2,PlayerAnimCondition param_3,
-          uint param_4,scr_string_t param_5,scr_string_t param_6)
+          (PlayerASM_Context *context,PlayerASM_Parameters *parameters,
+          PlayerAnimCondition conditionType,uint animsetIndex,scr_string_t stateName,
+          scr_string_t aliasName)
 
 {
   AnimsetAlias *pAVar1;
   bool bVar2;
   int iVar3;
-  BgStatic *pBVar4;
-  characterInfo_t *pcVar5;
-  Animset *pAVar6;
-  uint uVar7;
-  ulonglong uVar9;
+  BgStatic *bgStatic;
+  characterInfo_t *ci;
+  Animset *pAVar4;
+  uint uVar5;
+  ulonglong uVar7;
   AnimsetState *local_res10;
   PlayerAnimCondition local_res18;
-  ulonglong uVar8;
+  ulonglong uVar6;
   
-  uVar8 = 0;
+  uVar6 = 0;
   local_res10 = (AnimsetState *)0x0;
-  local_res18 = param_3;
-  pBVar4 = BgStatic::GetActiveStatics();
-  pcVar5 = BG_GetCharacterInfo(pBVar4,param_2->entNum);
-  if (pcVar5 == (characterInfo_t *)0x0) {
+  local_res18 = conditionType;
+  bgStatic = BgStatic::GetActiveStatics();
+  ci = BG_GetCharacterInfo(bgStatic,parameters->entNum);
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                        ,0x336,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  bVar2 = BG_PlayerASM_GetStateInfoByName(param_4,param_5,&local_res10,(int *)0x0);
+  bVar2 = BG_PlayerASM_GetStateInfoByName(animsetIndex,stateName,&local_res10,(int *)0x0);
   if (bVar2) {
     if (local_res10 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3210,40 +3223,40 @@ BG_PlayerASM_GetIndexOfMeleeAnimFromAlias
     }
     if (local_res10->numAnimAliases != 0) {
       pAVar1 = local_res10->animAliases;
-      uVar9 = uVar8;
+      uVar7 = uVar6;
       do {
-        if (pAVar1[uVar8].name == param_6) {
-          uVar7 = pAVar1[uVar8].numAnims;
-          pAVar6 = BG_PlayerASM_GetAnimsetByIndex(param_4);
-          if ((int)uVar7 < 1) {
-            SL_ConvertToString(param_6);
-            SL_ConvertToString(param_5);
-            SL_ConvertToString(pAVar6->constName);
+        if (pAVar1[uVar6].name == aliasName) {
+          uVar5 = pAVar1[uVar6].numAnims;
+          pAVar4 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+          if ((int)uVar5 < 1) {
+            SL_ConvertToString(aliasName);
+            SL_ConvertToString(stateName);
+            SL_ConvertToString(pAVar4->constName);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                                ,0x345,ASSERT_TYPE_ASSERT,"(numAnims > 0)",
                                "%s\n\tanimset %s state %s alias %s has no anims!");
           }
-          iVar3 = BG_GetConditionValue(pcVar5,local_res18);
-          if ((int)uVar7 <= iVar3) {
-            pAVar6 = BG_PlayerASM_GetAnimsetByIndex(param_4);
-            SL_ConvertToString(param_6);
-            SL_ConvertToString(param_5);
-            SL_ConvertToString(pAVar6->constName);
+          iVar3 = BG_GetConditionValue(ci,local_res18);
+          if ((int)uVar5 <= iVar3) {
+            pAVar4 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+            SL_ConvertToString(aliasName);
+            SL_ConvertToString(stateName);
+            SL_ConvertToString(pAVar4->constName);
             Com_PrintError(0x13,
                            "PlayerASM: animset %s state %s alias %s has insufficient anim entries for melee variation %i.\n"
                           );
-            iVar3 = uVar7 - 1;
+            iVar3 = uVar5 - 1;
           }
           if (iVar3 < 0) {
             return -1;
           }
-          return iVar3 + (int)uVar9;
+          return iVar3 + (int)uVar7;
         }
-        uVar9 = (ulonglong)((int)uVar9 + pAVar1[uVar8].numAnims);
-        uVar7 = (int)uVar8 + 1;
-        uVar8 = (ulonglong)uVar7;
-      } while (uVar7 < local_res10->numAnimAliases);
+        uVar7 = (ulonglong)((int)uVar7 + pAVar1[uVar6].numAnims);
+        uVar5 = (int)uVar6 + 1;
+        uVar6 = (ulonglong)uVar5;
+      } while (uVar5 < local_res10->numAnimAliases);
     }
   }
   return -1;
@@ -3277,28 +3290,28 @@ BG_PlayerASM_GetIndexOfMeleeAnimFromAlias
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ChooseAnimByConditionsMelee(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ChooseAnimByConditionsMelee(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   AnimsetAlias *pAVar1;
-  PlayerASM_Context *pPVar2;
-  bool bVar3;
-  PlayerAnimCondition PVar4;
-  int iVar5;
-  <unnamed_type_s_conditionParams> *p<Var6;
-  Animset *pAVar7;
-  BgStatic *pBVar8;
-  characterInfo_t *pcVar9;
-  ulonglong uVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  uint *puVar15;
-  ASM_Function_Param *pAVar16;
-  longlong lVar17;
-  uint uVar18;
-  uint uVar19;
+  PlayerASM_Context *context_00;
+  bool bVar2;
+  PlayerAnimCondition PVar3;
+  int iVar4;
+  <unnamed_type_s_conditionParams> *p<Var5;
+  Animset *pAVar6;
+  BgStatic *bgStatic;
+  characterInfo_t *ci;
+  ulonglong uVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  uint uVar10;
+  ulonglong uVar11;
+  uint *puVar12;
+  ASM_Function_Param *pAVar13;
+  longlong lVar14;
+  uint uVar15;
+  uint uVar16;
   undefined1 auStackY_178 [32];
   PlayerAnimCondition local_128;
   AnimsetState *local_120;
@@ -3312,11 +3325,11 @@ PlayerASM_ChooseAnimByConditionsMelee(PlayerASM_Context *param_1,PlayerASM_Param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_108 = param_1;
+  local_108 = context;
   Profile_Begin(0x1b9);
-  uVar12 = 0;
+  uVar9 = 0;
   local_120 = (AnimsetState *)0x0;
-  local_118 = BG_PlayerASM_GetAnimset(param_1);
+  local_118 = BG_PlayerASM_GetAnimset(context);
   if (3 < local_118) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
@@ -3325,36 +3338,36 @@ PlayerASM_ChooseAnimByConditionsMelee(PlayerASM_Context *param_1,PlayerASM_Param
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  lVar17 = (longlong)param_2->numParams;
-  PVar4 = NUM_ANIM_CONDITIONS;
+  lVar14 = (longlong)parameters->numParams;
+  PVar3 = NUM_ANIM_CONDITIONS;
   local_128 = NUM_ANIM_CONDITIONS;
-  if (0 < lVar17) {
-    pAVar16 = param_2->pParams;
+  if (0 < lVar14) {
+    pAVar13 = parameters->pParams;
     do {
-      if (pAVar16->m_Type == ParamType_String) {
-        p<Var6 = s_conditionParams;
-        uVar10 = uVar12;
-        uVar14 = uVar12;
+      if (pAVar13->m_Type == ParamType_String) {
+        p<Var5 = s_conditionParams;
+        uVar7 = uVar9;
+        uVar11 = uVar9;
         do {
-          if (*p<Var6->name == (pAVar16->u).m_Int) {
-            local_128 = s_conditionParams[uVar14].condition;
-            PVar4 = local_128;
+          if (*p<Var5->name == (pAVar13->u).m_Int) {
+            local_128 = s_conditionParams[uVar11].condition;
+            PVar3 = local_128;
             break;
           }
-          uVar11 = (int)uVar10 + 1;
-          uVar10 = (ulonglong)uVar11;
-          uVar14 = uVar14 + 1;
-          p<Var6 = p<Var6 + 1;
-          PVar4 = local_128;
-        } while (uVar11 < 2);
+          uVar8 = (int)uVar7 + 1;
+          uVar7 = (ulonglong)uVar8;
+          uVar11 = uVar11 + 1;
+          p<Var5 = p<Var5 + 1;
+          PVar3 = local_128;
+        } while (uVar8 < 2);
       }
-      pAVar16 = pAVar16 + 1;
-      lVar17 = lVar17 + -1;
-    } while (lVar17 != 0);
+      pAVar13 = pAVar13 + 1;
+      lVar14 = lVar14 + -1;
+    } while (lVar14 != 0);
   }
-  if ((int)PVar4 < 0x3f) {
-    bVar3 = BG_PlayerASM_GetStateInfoByName(local_118,param_2->stateName,&local_120,(int *)0x0);
-    if (bVar3) {
+  if ((int)PVar3 < 0x3f) {
+    bVar2 = BG_PlayerASM_GetStateInfoByName(local_118,parameters->stateName,&local_120,(int *)0x0);
+    if (bVar2) {
       local_114 = 0;
       local_f0[8] = 0;
       local_f0[9] = 0;
@@ -3372,19 +3385,19 @@ PlayerASM_ChooseAnimByConditionsMelee(PlayerASM_Context *param_1,PlayerASM_Param
       local_f0[5] = 0;
       local_f0[6] = 0;
       local_f0[7] = 0;
-      pBVar8 = BgStatic::GetActiveStatics();
-      pcVar9 = BG_GetCharacterInfo(pBVar8,param_2->entNum);
-      local_110 = pcVar9;
-      if (pcVar9 == (characterInfo_t *)0x0) {
+      bgStatic = BgStatic::GetActiveStatics();
+      ci = BG_GetCharacterInfo(bgStatic,parameters->entNum);
+      local_110 = ci;
+      if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                            ,0x39e,ASSERT_TYPE_ASSERT,"(ci)","%s");
       }
       memset(local_a8,0,0x58);
-      uVar11 = local_120->numAnimAliases + 0x1f;
-      uVar13 = uVar11 >> 5;
-      if (0x16 < uVar13) {
-        SL_ConvertToString(param_2->stateName);
+      uVar8 = local_120->numAnimAliases + 0x1f;
+      uVar10 = uVar8 >> 5;
+      if (0x16 < uVar10) {
+        SL_ConvertToString(parameters->stateName);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                            ,0x3a6,ASSERT_TYPE_ASSERT,"(aliasWordCount <= (22))",
@@ -3392,7 +3405,7 @@ PlayerASM_ChooseAnimByConditionsMelee(PlayerASM_Context *param_1,PlayerASM_Param
                           );
       }
       local_100.bitCount = local_120->numAnimAliases;
-      if (local_100.bitCount + 0x1f >> 5 != uVar13) {
+      if (local_100.bitCount + 0x1f >> 5 != uVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x4c4,
                            ASSERT_TYPE_ASSERT,
@@ -3400,13 +3413,13 @@ PlayerASM_ChooseAnimByConditionsMelee(PlayerASM_Context *param_1,PlayerASM_Param
                            "%s == %s\n\t%i, %i");
       }
       local_100.array = local_a8;
-      local_100.wordCount = uVar13;
-      bVar3 = PlayerASM_GetBakedAliasConditionResults(local_120,pcVar9,&local_100);
-      if ((!bVar3) && (uVar11 >> 5 != 0)) {
-        puVar15 = local_a8;
-        for (uVar10 = (ulonglong)uVar13; uVar10 != 0; uVar10 = uVar10 - 1) {
-          *puVar15 = 0xffffffff;
-          puVar15 = puVar15 + 1;
+      local_100.wordCount = uVar10;
+      bVar2 = PlayerASM_GetBakedAliasConditionResults(local_120,ci,&local_100);
+      if ((!bVar2) && (uVar8 >> 5 != 0)) {
+        puVar12 = local_a8;
+        for (uVar7 = (ulonglong)uVar10; uVar7 != 0; uVar7 = uVar7 - 1) {
+          *puVar12 = 0xffffffff;
+          puVar12 = puVar12 + 1;
         }
       }
       if (local_120 == (AnimsetState *)0x0) {
@@ -3414,32 +3427,32 @@ PlayerASM_ChooseAnimByConditionsMelee(PlayerASM_Context *param_1,PlayerASM_Param
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                            ,0x3af,ASSERT_TYPE_ASSERT,"(pState)","%s");
       }
-      uVar10 = uVar12;
-      if (uVar11 >> 5 != 0) {
-        uVar10 = (ulonglong)local_a8[0];
+      uVar7 = uVar9;
+      if (uVar8 >> 5 != 0) {
+        uVar7 = (ulonglong)local_a8[0];
       }
       do {
-        pPVar2 = local_108;
-        for (uVar11 = (uint)uVar10; uVar11 == 0; uVar11 = local_a8[uVar11]) {
-          uVar11 = (int)uVar12 + 1;
-          uVar12 = (ulonglong)uVar11;
-          if (uVar13 <= uVar11) goto LAB_1402427d7;
+        context_00 = local_108;
+        for (uVar8 = (uint)uVar7; uVar8 == 0; uVar8 = local_a8[uVar8]) {
+          uVar8 = (int)uVar9 + 1;
+          uVar9 = (ulonglong)uVar8;
+          if (uVar10 <= uVar8) goto LAB_1402427d7;
         }
-        uVar18 = LZCOUNT(uVar11);
-        uVar19 = (int)uVar12 * 0x20 + uVar18;
-        if (0x1f < uVar18) {
+        uVar15 = LZCOUNT(uVar8);
+        uVar16 = (int)uVar9 * 0x20 + uVar15;
+        if (0x1f < uVar15) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                              ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                              "count doesn\'t index 32\n\t%i not in [0, %i)");
         }
-        uVar18 = 0x80000000 >> ((byte)uVar18 & 0x1f);
-        if ((uVar18 & uVar11) == 0) {
+        uVar15 = 0x80000000 >> ((byte)uVar15 & 0x1f);
+        if ((uVar15 & uVar8) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",
                              0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
         }
-        if (local_120->numAnimAliases <= uVar19) {
+        if (local_120->numAnimAliases <= uVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_condition_builtin.cpp"
                              ,0x3b4,ASSERT_TYPE_ASSERT,
@@ -3447,31 +3460,32 @@ PlayerASM_ChooseAnimByConditionsMelee(PlayerASM_Context *param_1,PlayerASM_Param
                              "iAlias doesn\'t index pState->numAnimAliases\n\t%i not in [0, %i)");
         }
         pAVar1 = local_120->animAliases;
-        bVar3 = PlayerASM_TestAliasConditions
-                          (local_108,param_2,local_110,pAVar1 + uVar19,local_f0 + 8,local_f0,
+        bVar2 = PlayerASM_TestAliasConditions
+                          (local_108,parameters,local_110,pAVar1 + uVar16,local_f0 + 8,local_f0,
                            &local_114);
-        uVar10 = (ulonglong)(uVar11 & ~uVar18);
-        param_1 = pPVar2;
-      } while (!bVar3);
-      iVar5 = BG_PlayerASM_GetIndexOfMeleeAnimFromAlias
-                        (pPVar2,param_2,local_128,local_118,param_2->stateName,pAVar1[uVar19].name);
+        uVar7 = (ulonglong)(uVar8 & ~uVar15);
+        context = context_00;
+      } while (!bVar2);
+      iVar4 = BG_PlayerASM_GetIndexOfMeleeAnimFromAlias
+                        (context_00,parameters,local_128,local_118,parameters->stateName,
+                         pAVar1[uVar16].name);
     }
     else {
 LAB_1402427d7:
-      iVar5 = PlayerASM_ChooseRandomAnim(param_1,param_2);
+      iVar4 = PlayerASM_ChooseRandomAnim(context,parameters);
     }
     Profile_EndInternal((double *)0x0);
   }
   else {
-    pAVar7 = BG_PlayerASM_GetAnimsetByIndex(local_118);
-    SL_ConvertToString(param_2->stateName);
-    SL_ConvertToString(pAVar7->constName);
+    pAVar6 = BG_PlayerASM_GetAnimsetByIndex(local_118);
+    SL_ConvertToString(parameters->stateName);
+    SL_ConvertToString(pAVar6->constName);
     Com_PrintError(0x13,
                    "PlayerASM: animset %s state %s uses function \"ChooseAnimByConditionsMelee\" but does not supply a valid parameter.  Valid parameters include \"attack\" and \"reaction\".\n"
                   );
-    iVar5 = PlayerASM_ChooseAnim(param_1,param_2);
+    iVar4 = PlayerASM_ChooseAnim(context,parameters);
     Profile_EndInternal((double *)0x0);
   }
-  return iVar5;
+  return iVar4;
 }
 

@@ -74,8 +74,8 @@ void __cdecl DynEnt_DebugStart(void)
 
 void __cdecl
 DynEnt_DrawDebugString
-          (ScreenPlacement *param_1,float param_2,float param_3,char *param_4,vec4_t *param_5,
-          int param_6,int param_7,float param_8,int param_9)
+          (ScreenPlacement *scrPlace,float x,float y,char *string,vec4_t *setColor,int forceColor,
+          int shadow,float charHeight,int adjust)
 
 {
   dvar_t *pdVar1;
@@ -83,7 +83,7 @@ DynEnt_DrawDebugString
   float fVar3;
   float fVar4;
   
-  CG_DrawStringExt(param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9);
+  CG_DrawStringExt(scrPlace,x,y,string,setColor,forceColor,shadow,charHeight,adjust);
   pdVar2 = DVARBOOL_dynEnt_debugDump;
   if (DVARBOOL_dynEnt_debugDump == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -100,12 +100,12 @@ DynEnt_DrawDebugString
     }
     Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugDisplayOffsetX);
     fVar3 = (float)(pdVar1->current).integer + 8.0;
-    if (fVar3 < param_2) {
+    if (fVar3 < x) {
       fVar4 = -12.0;
       do {
         Com_Printf(0xe," ");
-        param_2 = param_2 + fVar4;
-      } while (fVar3 < param_2);
+        x = x + fVar4;
+      } while (fVar3 < x);
     }
     Com_Printf(0xe,"%s");
     Com_Printf(0xe,"\n");
@@ -121,8 +121,8 @@ DynEnt_DrawDebugString
 
 float __cdecl
 DynEnt_DrawDebugLine
-          (ScreenPlacement *param_1,float param_2,float param_3,vec4_t *param_4,int param_5,
-          int param_6,float param_7,int param_8,char *param_9,char *param_10)
+          (ScreenPlacement *scrPlace,float x,float y,vec4_t *setColor,int forceColor,int shadow,
+          float charHeight,int adjust,char *name,char *valuefmt)
 
 {
   longlong lVar1;
@@ -132,17 +132,17 @@ DynEnt_DrawDebugLine
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  if (*param_10 != '\0') {
-    Com_vsprintf_truncate(local_458,0x200,0x200,param_10,&stack0x00000058);
+  if (*valuefmt != '\0') {
+    Com_vsprintf_truncate(local_458,0x200,0x200,valuefmt,&stack0x00000058);
     lVar1 = -1;
     do {
       lVar1 = lVar1 + 1;
-    } while (param_9[lVar1] != '\0');
+    } while (name[lVar1] != '\0');
     Com_sprintf_truncate(local_258,0x200,"%s:%*c %s");
-    param_9 = local_258;
+    name = local_258;
   }
-  DynEnt_DrawDebugString(param_1,param_2,param_3,param_9,param_4,param_5,param_6,param_7,param_8);
-  return param_7;
+  DynEnt_DrawDebugString(scrPlace,x,y,name,setColor,forceColor,shadow,charHeight,adjust);
+  return charHeight;
 }
 
 
@@ -212,7 +212,7 @@ DynEnt_DrawDebugLine
 /* WARNING: Enum "Enum": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl DynEnt_DrawDebug(LocalClientNum_t param_1,ScreenPlacement *param_2)
+void __cdecl DynEnt_DrawDebug(LocalClientNum_t localClientNum,ScreenPlacement *scrPlace)
 
 {
   int iVar1;
@@ -245,29 +245,29 @@ void __cdecl DynEnt_DrawDebug(LocalClientNum_t param_1,ScreenPlacement *param_2)
   int *piVar27;
   uint uVar28;
   longlong lVar29;
-  DynEntitySpatialPopulationType DVar30;
-  ulonglong uVar31;
-  vec3_t *pvVar32;
+  DynEntitySpatialPopulationType populationIndex;
+  ulonglong uVar30;
+  vec3_t *pvVar31;
+  ulonglong uVar32;
   ulonglong uVar33;
-  ulonglong uVar34;
-  int iVar35;
-  undefined8 uVar36;
-  byte bVar37;
-  DynEntityBasis DVar38;
-  uint uVar39;
-  ulonglong uVar40;
-  longlong lVar41;
+  int iVar34;
+  undefined8 uVar35;
+  byte bVar36;
+  DynEntityBasis DVar37;
+  uint uVar38;
+  ulonglong uVar39;
+  longlong lVar40;
+  float fVar41;
   float fVar42;
   float fVar43;
   float fVar44;
-  float fVar45;
+  undefined1 auVar45 [64];
   undefined1 auVar46 [64];
-  undefined1 auVar47 [64];
   undefined1 in_ZMM7 [64];
-  float fVar48;
-  undefined1 auVar49 [64];
-  float fVar50;
-  undefined1 auVar51 [64];
+  float fVar47;
+  undefined1 auVar48 [64];
+  float fVar49;
+  undefined1 auVar50 [64];
   undefined1 auStackY_64e8 [32];
   DynEntityListId local_6478;
   DynEntityListId *local_6468;
@@ -313,8 +313,8 @@ void __cdecl DynEnt_DrawDebug(LocalClientNum_t param_1,ScreenPlacement *param_2)
   local_6448 = 0xfffffffffffffffe;
   local_58 = in_ZMM7._0_16_;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_64e8;
-  local_6450 = param_2;
-  if (param_2 == (ScreenPlacement *)0x0) {
+  local_6450 = scrPlace;
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_debug.cpp",0xca,
                        ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
@@ -329,16 +329,16 @@ void __cdecl DynEnt_DrawDebug(LocalClientNum_t param_1,ScreenPlacement *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugDisplayOffsetX);
   pdVar7 = DVARINT_dynEnt_debugDisplayOffsetY;
-  fVar45 = 8.0;
-  auVar51 = ZEXT464((uint)((float)(pdVar6->current).integer + 8.0));
+  fVar44 = 8.0;
+  auVar50 = ZEXT464((uint)((float)(pdVar6->current).integer + 8.0));
   if (DVARINT_dynEnt_debugDisplayOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugDisplayOffsetY);
-  auVar49 = ZEXT464((uint)((float)(pdVar7->current).integer + fVar45));
-  uVar34 = 0;
+  auVar48 = ZEXT464((uint)((float)(pdVar7->current).integer + fVar44));
+  uVar33 = 0;
   if (cm.mapEnts == (MapEnts *)0x0) {
     local_6478 = 0;
     local_6468 = (DynEntityListId *)0x0;
@@ -352,11 +352,11 @@ void __cdecl DynEnt_DrawDebug(LocalClientNum_t param_1,ScreenPlacement *param_2)
                          ,ASSERT_TYPE_ASSERT,"(listCount == 0 || listIds)","%s");
     }
   }
-  fVar50 = 12.0;
-  fVar48 = -12.0;
+  fVar49 = 12.0;
+  fVar47 = -12.0;
   do {
     pdVar6 = DVARINT_dynEnt_debugSummary;
-    uVar33 = uVar34 & 0xff;
+    uVar32 = uVar33 & 0xff;
     if (DVARINT_dynEnt_debugSummary == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -364,16 +364,16 @@ void __cdecl DynEnt_DrawDebug(LocalClientNum_t param_1,ScreenPlacement *param_2)
     }
     Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugSummary);
     pdVar7 = DVARINT_dynEnt_debugSummary;
-    uVar39 = (int)uVar34 + 1;
-    if ((pdVar6->current).integer == uVar39) {
+    uVar38 = (int)uVar33 + 1;
+    if ((pdVar6->current).integer == uVar38) {
 LAB_141fbd04a:
       local_6420 = "Model";
       local_6418 = "Brush";
-      bVar37 = (byte)uVar34;
+      bVar36 = (byte)uVar33;
       Com_sprintf(local_2c8,0x200,"DynEnt %s Summary:");
-      DynEnt_DrawDebugString(param_2,auVar51._0_4_,auVar49._0_4_,local_2c8,&colorWhite,0,1,fVar45,0)
-      ;
-      fVar43 = auVar49._0_4_ + fVar45;
+      DynEnt_DrawDebugString
+                (scrPlace,auVar50._0_4_,auVar48._0_4_,local_2c8,&colorWhite,0,1,fVar44,0);
+      fVar42 = auVar48._0_4_ + fVar44;
       local_308[0] = 0;
       local_308[1] = 0;
       local_308[2] = 0;
@@ -420,12 +420,12 @@ LAB_141fbd04a:
       memset(local_1b18,0,0x1804);
       memset(local_3328,0,0x1804);
       memset(local_4b38,0,0x1804);
-      fVar44 = auVar51._0_4_;
+      fVar43 = auVar50._0_4_;
       local_6460 = local_6468;
       if (local_6478 != 0) {
         _local_6440 = ZEXT28(local_6478);
         pDVar24 = local_6468;
-        iVar35 = local_308[0xd];
+        iVar34 = local_308[0xd];
         uVar22 = 0;
         do {
           local_6460 = pDVar24;
@@ -437,7 +437,7 @@ LAB_141fbd04a:
                                "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)")
             ;
           }
-          if (1 < bVar37) {
+          if (1 < bVar36) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa2,
                                ASSERT_TYPE_ASSERT,
@@ -445,20 +445,20 @@ LAB_141fbd04a:
                                "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
           }
           pDVar13 = DynEnt_GetDynEntityList(*pDVar24);
-          uVar34 = 0;
+          uVar33 = 0;
           uVar28 = 0;
           if (pDVar13 != (DynEntityList *)0x0) {
-            uVar28 = pDVar13->dynEntCount[uVar33];
+            uVar28 = pDVar13->dynEntCount[uVar32];
           }
           local_6458 = uVar22 + 1;
           if ((int)uVar28 < 1) {
             local_6458 = uVar22;
           }
           local_6430._0_8_ = SEXT48((int)uVar28);
-          uVar40 = uVar34;
+          uVar39 = uVar33;
           if (0 < (int)uVar28) {
             do {
-              if (1 < bVar37) {
+              if (1 < bVar36) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                    0xec,ASSERT_TYPE_ASSERT,
@@ -471,7 +471,7 @@ LAB_141fbd04a:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                    0xee,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
               }
-              if (pDVar13->dynEntCount[uVar33] <= (uint)uVar40) {
+              if (pDVar13->dynEntCount[uVar32] <= (uint)uVar39) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                    0xef,ASSERT_TYPE_ASSERT,
@@ -480,7 +480,7 @@ LAB_141fbd04a:
                                    "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                   );
               }
-              lVar29 = (longlong)pDVar13->dynEntDefList[uVar33]->clientId + (uVar34 - 0x38);
+              lVar29 = (longlong)pDVar13->dynEntDefList[uVar32]->clientId + (uVar33 - 0x38);
               if (lVar29 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_debug.cpp"
@@ -493,7 +493,7 @@ LAB_141fbd3ad:
                 iVar20 = 0;
               }
               else {
-                if (1 < bVar37) {
+                if (1 < bVar36) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                      ,0x143,ASSERT_TYPE_ASSERT,
@@ -501,7 +501,7 @@ LAB_141fbd3ad:
                                      "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)")
                   ;
                 }
-                if (g_dynEntClientEntsAllocCount[0][uVar33] <= uVar5) {
+                if (g_dynEntClientEntsAllocCount[0][uVar32] <= uVar5) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                      ,0x144,ASSERT_TYPE_ASSERT,
@@ -510,13 +510,13 @@ LAB_141fbd3ad:
                                      "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                                     );
                 }
-                if (g_dynEntClientLists[0][uVar33] == (DynEntityClient *)0x0) {
+                if (g_dynEntClientLists[0][uVar32] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                      ,0x145,ASSERT_TYPE_ASSERT,
                                      "(g_dynEntClientLists[localClientNum][basis])","%s");
                 }
-                pDVar16 = g_dynEntClientLists[0][uVar33] + uVar5;
+                pDVar16 = g_dynEntClientLists[0][uVar32] + uVar5;
                 if (pDVar16 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_debug.cpp"
@@ -602,36 +602,36 @@ LAB_141fbd3ad:
                   local_63b8 = CONCAT44(local_63b8._4_4_,(int)local_63b8 + iVar10);
                 }
                 if ((char)uVar5 < '\0') {
-                  iVar35 = iVar35 + 1;
+                  iVar34 = iVar34 + 1;
                   local_6380 = CONCAT44(local_6380._4_4_ + iVar20,(int)local_6380);
                   local_63b8 = CONCAT44(local_63b8._4_4_ + iVar10,(int)local_63b8);
                 }
               }
-              uVar31 = (ulonglong)*(byte *)(lVar29 + 0x32);
-              piVar27 = (int *)((longlong)&local_6410 + uVar31 * 4);
+              uVar30 = (ulonglong)*(byte *)(lVar29 + 0x32);
+              piVar27 = (int *)((longlong)&local_6410 + uVar30 * 4);
               *piVar27 = *piVar27 + 1;
               uVar5 = *(ushort *)(lVar29 + 0x46);
               if (uVar5 < 0x601) {
                 local_4b38[uVar5] = local_4b38[uVar5] + 1;
               }
-              local_6358[uVar31] = local_6358[uVar31] + iVar20;
+              local_6358[uVar30] = local_6358[uVar30] + iVar20;
               if (uVar5 < 0x601) {
                 local_1b18[uVar5] = local_1b18[uVar5] + iVar20;
               }
-              piVar27 = (int *)((longlong)&local_6378 + uVar31 * 4);
+              piVar27 = (int *)((longlong)&local_6378 + uVar30 * 4);
               *piVar27 = *piVar27 + iVar10;
               if (uVar5 < 0x601) {
                 local_3328[uVar5] = local_3328[uVar5] + iVar10;
               }
-              uVar34 = uVar34 + 0x50;
+              uVar33 = uVar33 + 0x50;
               local_6430._0_8_ = local_6430._0_8_ + -1;
               pDVar24 = local_6460;
-              uVar40 = (ulonglong)((uint)uVar40 + 1);
+              uVar39 = (ulonglong)((uint)uVar39 + 1);
             } while (local_6430._0_8_ != 0);
-            local_308[0xd] = iVar35;
+            local_308[0xd] = iVar34;
             local_6430._0_8_ = 0;
           }
-          fVar44 = auVar51._0_4_;
+          fVar43 = auVar50._0_4_;
           pDVar24 = pDVar24 + 1;
           _local_6440 = _local_6440 - 1;
           uVar22 = local_6458;
@@ -639,98 +639,98 @@ LAB_141fbd3ad:
         _local_6440 = (DynEntityListId *)0x0;
         local_6460 = pDVar24;
       }
-      param_2 = local_6450;
-      fVar44 = fVar44 + fVar50;
+      scrPlace = local_6450;
+      fVar43 = fVar43 + fVar49;
       bVar9 = false;
-      fVar42 = DynEnt_DrawDebugLine
-                         (local_6450,fVar44,fVar43,&colorWhite,0,1,fVar45,0,
+      fVar41 = DynEnt_DrawDebugLine
+                         (local_6450,fVar43,fVar42,&colorWhite,0,1,fVar44,0,
                           "Non-empty DynEntityLists","%-5i");
-      fVar43 = fVar43 + fVar42;
-      fVar42 = DynEnt_DrawDebugLine(param_2,fVar44,fVar43,&colorWhite,0,1,fVar45,0,"Flags","");
-      fVar43 = fVar43 + fVar42;
-      fVar44 = fVar44 + fVar50;
+      fVar42 = fVar42 + fVar41;
+      fVar41 = DynEnt_DrawDebugLine(scrPlace,fVar43,fVar42,&colorWhite,0,1,fVar44,0,"Flags","");
+      fVar42 = fVar42 + fVar41;
+      fVar43 = fVar43 + fVar49;
       ppcVar25 = DynEntDebugCatgoryNames;
       lVar29 = 0xe;
       do {
-        fVar42 = DynEnt_DrawDebugLine
-                           (param_2,fVar44,fVar43,&colorWhite,0,1,fVar45,0,*ppcVar25,
+        fVar41 = DynEnt_DrawDebugLine
+                           (scrPlace,fVar43,fVar42,&colorWhite,0,1,fVar44,0,*ppcVar25,
                             "%-5i (active:%i, hidden:%i)");
-        fVar43 = fVar43 + fVar42;
+        fVar42 = fVar42 + fVar41;
         ppcVar25 = ppcVar25 + 1;
         lVar29 = lVar29 + -1;
       } while (lVar29 != 0);
-      fVar44 = fVar44 + fVar48;
-      fVar42 = DynEnt_DrawDebugLine(param_2,fVar44,fVar43,&colorWhite,0,1,fVar45,0,"Types","");
-      auVar49 = ZEXT464((uint)(fVar43 + fVar42));
-      auVar51 = ZEXT464((uint)(fVar44 + fVar50));
+      fVar43 = fVar43 + fVar47;
+      fVar41 = DynEnt_DrawDebugLine(scrPlace,fVar43,fVar42,&colorWhite,0,1,fVar44,0,"Types","");
+      auVar48 = ZEXT464((uint)(fVar42 + fVar41));
+      auVar50 = ZEXT464((uint)(fVar43 + fVar49));
       ppcVar25 = DynEntTypeNames;
       lVar29 = 7;
       do {
-        fVar43 = DynEnt_DrawDebugLine
-                           (param_2,auVar51._0_4_,auVar49._0_4_,&colorWhite,0,1,fVar45,0,*ppcVar25,
+        fVar42 = DynEnt_DrawDebugLine
+                           (scrPlace,auVar50._0_4_,auVar48._0_4_,&colorWhite,0,1,fVar44,0,*ppcVar25,
                             "%-5i (active:%i, hidden:%i)");
-        fVar43 = auVar49._0_4_ + fVar43;
-        auVar49 = ZEXT464((uint)fVar43);
+        fVar42 = auVar48._0_4_ + fVar42;
+        auVar48 = ZEXT464((uint)fVar42);
         ppcVar25 = ppcVar25 + 1;
         lVar29 = lVar29 + -1;
       } while (lVar29 != 0);
-      fVar44 = auVar51._0_4_ + fVar48;
-      auVar51 = ZEXT464((uint)fVar44);
-      if (LOCAL_CLIENT_1 < param_1) {
+      fVar43 = auVar50._0_4_ + fVar47;
+      auVar50 = ZEXT464((uint)fVar43);
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_spatial.h",
                            0x6e,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if ((g_dynEntSpatialSortClientData[(int)param_1][0] !=
+      if ((g_dynEntSpatialSortClientData[(int)localClientNum][0] !=
            (SpatialPartition_PopulationSort_ClientData *)0x0) &&
-         (g_dynEntSpatialSortClientData[(int)param_1][0]->population !=
+         (g_dynEntSpatialSortClientData[(int)localClientNum][0]->population !=
           (SpatialPartition_Population *)0x0)) {
-        fVar44 = DynEnt_DrawDebugLine
-                           (param_2,fVar44,fVar43,&colorWhite,0,1,fVar45,0,"Spatial (common)","");
-        fVar44 = auVar49._0_4_ + fVar44;
-        fVar43 = auVar51._0_4_ + fVar50;
-        auVar51 = ZEXT464((uint)fVar43);
         fVar43 = DynEnt_DrawDebugLine
-                           (param_2,fVar43,fVar44,&colorWhite,0,1,fVar45,0,"Partitions",
+                           (scrPlace,fVar43,fVar42,&colorWhite,0,1,fVar44,0,"Spatial (common)","");
+        fVar43 = auVar48._0_4_ + fVar43;
+        fVar42 = auVar50._0_4_ + fVar49;
+        auVar50 = ZEXT464((uint)fVar42);
+        fVar42 = DynEnt_DrawDebugLine
+                           (scrPlace,fVar42,fVar43,&colorWhite,0,1,fVar44,0,"Partitions",
                             "%-5i (nearby:%i)");
-        fVar44 = fVar44 + fVar43;
-        fVar43 = DynEnt_DrawDebugLine
-                           (param_2,auVar51._0_4_,fVar44,&colorWhite,0,1,fVar45,0,
+        fVar43 = fVar43 + fVar42;
+        fVar42 = DynEnt_DrawDebugLine
+                           (scrPlace,auVar50._0_4_,fVar43,&colorWhite,0,1,fVar44,0,
                             "Low Priority Added","%i");
-        fVar44 = fVar44 + fVar43;
-        fVar43 = DynEnt_DrawDebugLine
-                           (param_2,auVar51._0_4_,fVar44,&colorWhite,0,1,fVar45,0,
+        fVar43 = fVar43 + fVar42;
+        fVar42 = DynEnt_DrawDebugLine
+                           (scrPlace,auVar50._0_4_,fVar43,&colorWhite,0,1,fVar44,0,
                             "High Priority Added","%i");
-        auVar49 = ZEXT464((uint)(fVar44 + fVar43));
-        auVar51 = ZEXT464((uint)(auVar51._0_4_ + fVar48));
+        auVar48 = ZEXT464((uint)(fVar43 + fVar42));
+        auVar50 = ZEXT464((uint)(auVar50._0_4_ + fVar47));
       }
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_spatial.h",
                            0x6e,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if ((g_dynEntSpatialSortClientData[(int)param_1][1] !=
+      if ((g_dynEntSpatialSortClientData[(int)localClientNum][1] !=
            (SpatialPartition_PopulationSort_ClientData *)0x0) &&
-         (g_dynEntSpatialSortClientData[(int)param_1][1]->population !=
+         (g_dynEntSpatialSortClientData[(int)localClientNum][1]->population !=
           (SpatialPartition_Population *)0x0)) {
-        fVar44 = DynEnt_DrawDebugLine
-                           (param_2,auVar51._0_4_,auVar49._0_4_,&colorWhite,0,1,fVar45,0,
+        fVar43 = DynEnt_DrawDebugLine
+                           (scrPlace,auVar50._0_4_,auVar48._0_4_,&colorWhite,0,1,fVar44,0,
                             "Spatial (sparse occluders)","");
-        fVar44 = auVar49._0_4_ + fVar44;
-        fVar43 = auVar51._0_4_ + fVar50;
-        auVar51 = ZEXT464((uint)fVar43);
-        fVar43 = DynEnt_DrawDebugLine
-                           (param_2,fVar43,fVar44,&colorWhite,0,1,fVar45,0,"Partitions",
+        fVar43 = auVar48._0_4_ + fVar43;
+        fVar42 = auVar50._0_4_ + fVar49;
+        auVar50 = ZEXT464((uint)fVar42);
+        fVar42 = DynEnt_DrawDebugLine
+                           (scrPlace,fVar42,fVar43,&colorWhite,0,1,fVar44,0,"Partitions",
                             "%-5i (nearby:%i)");
-        fVar44 = fVar44 + fVar43;
-        fVar43 = DynEnt_DrawDebugLine
-                           (param_2,auVar51._0_4_,fVar44,&colorWhite,0,1,fVar45,0,"Added","%i");
-        auVar49 = ZEXT464((uint)(fVar44 + fVar43));
-        auVar51 = ZEXT464((uint)(auVar51._0_4_ + fVar48));
+        fVar43 = fVar43 + fVar42;
+        fVar42 = DynEnt_DrawDebugLine
+                           (scrPlace,auVar50._0_4_,fVar43,&colorWhite,0,1,fVar44,0,"Added","%i");
+        auVar48 = ZEXT464((uint)(fVar43 + fVar42));
+        auVar50 = ZEXT464((uint)(auVar50._0_4_ + fVar47));
       }
       Com_sprintf(local_2c8,0x200,"Transient zones:               ");
       uVar22 = 1;
@@ -745,16 +745,16 @@ LAB_141fbd3ad:
           Com_sprintf<256>((char (*) [256])local_6338,"%d %s (%d/%d/%d)");
           I_strcat_truncate(local_2c8,0x200,(char *)local_6338);
         }
-        fVar43 = auVar51._0_4_;
+        fVar42 = auVar50._0_4_;
         uVar22 = uVar22 + 1;
         lVar29 = lVar29 + 4;
       } while ((int)uVar22 < 0x600);
       if (bVar9) {
-        DynEnt_DrawDebugString(param_2,fVar43,auVar49._0_4_,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar43 = auVar51._0_4_;
-        auVar49 = ZEXT464((uint)(auVar49._0_4_ + fVar45));
+        DynEnt_DrawDebugString(scrPlace,fVar42,auVar48._0_4_,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar42 = auVar50._0_4_;
+        auVar48 = ZEXT464((uint)(auVar48._0_4_ + fVar44));
       }
-      auVar51 = ZEXT464((uint)(fVar43 + fVar48));
+      auVar50 = ZEXT464((uint)(fVar42 + fVar47));
     }
     else {
       if (DVARINT_dynEnt_debugSummary == (dvar_t *)0x0) {
@@ -767,8 +767,8 @@ LAB_141fbd3ad:
       if ((pdVar7->current).integer == 3) goto LAB_141fbd04a;
     }
     pdVar6 = DVARINT_dynEnt_debugWorld;
-    uVar34 = (ulonglong)uVar39;
-  } while ((int)uVar39 < 2);
+    uVar33 = (ulonglong)uVar38;
+  } while ((int)uVar38 < 2);
   if (DVARINT_dynEnt_debugWorld == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -776,14 +776,14 @@ LAB_141fbd3ad:
   }
   Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugWorld);
   pdVar7 = DVARINT_dynEnt_debugWorld;
-  auVar46 = ZEXT464(0x3f800000);
+  auVar45 = ZEXT464(0x3f800000);
   if ((pdVar6->current).integer == 1) {
 LAB_141fbde1e:
     if (local_6478 != 0) {
       _local_6440 = ZEXT28(local_6478);
       pDVar24 = local_6468;
       do {
-        uVar39 = 0;
+        uVar38 = 0;
         if (0x5ff < *pDVar24) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa1,
@@ -792,13 +792,13 @@ LAB_141fbde1e:
                              "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)");
         }
         pDVar13 = DynEnt_GetDynEntityList(*pDVar24);
-        uVar22 = uVar39;
+        uVar22 = uVar38;
         if (pDVar13 != (DynEntityList *)0x0) {
           uVar22 = pDVar13->dynEntCount[0];
         }
         lVar29 = (longlong)(int)uVar22;
         if (0 < (int)uVar22) {
-          lVar41 = 0;
+          lVar40 = 0;
           do {
             pDVar13 = DynEnt_GetDynEntityList(*pDVar24);
             if (pDVar13 == (DynEntityList *)0x0) {
@@ -806,7 +806,7 @@ LAB_141fbde1e:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee
                                  ,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
             }
-            if (pDVar13->dynEntCount[0] <= uVar39) {
+            if (pDVar13->dynEntCount[0] <= uVar38) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef
                                  ,ASSERT_TYPE_ASSERT,
@@ -815,7 +815,7 @@ LAB_141fbde1e:
                                  "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                 );
             }
-            lVar26 = (longlong)pDVar13->dynEntDefList[0]->clientId + lVar41 + -0x38;
+            lVar26 = (longlong)pDVar13->dynEntDefList[0]->clientId + lVar40 + -0x38;
             if (lVar26 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_debug.cpp"
@@ -866,12 +866,12 @@ LAB_141fbde1e:
               }
               if ((g_dynEntClientLists[0][0][uVar5].flags & 1) != 0) {
                 Com_sprintf((char *)local_308,0x40,"Model %i %s");
-                CL_AddDebugString(&(pDVar18->pose).origin,&colorWhite,auVar46._0_4_,
+                CL_AddDebugString(&(pDVar18->pose).origin,&colorWhite,auVar45._0_4_,
                                   (char *)local_308,0,1);
               }
             }
-            uVar39 = uVar39 + 1;
-            lVar41 = lVar41 + 0x50;
+            uVar38 = uVar38 + 1;
+            lVar40 = lVar40 + 0x50;
             lVar29 = lVar29 + -1;
           } while (lVar29 != 0);
         }
@@ -911,7 +911,7 @@ LAB_141fbde1e:
     _local_6440 = ZEXT28(local_6478);
     pDVar24 = local_6468;
     do {
-      uVar39 = 0;
+      uVar38 = 0;
       if (0x5ff < *pDVar24) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa1,
@@ -920,13 +920,13 @@ LAB_141fbde1e:
                            "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)");
       }
       pDVar13 = DynEnt_GetDynEntityList(*pDVar24);
-      uVar22 = uVar39;
+      uVar22 = uVar38;
       if (pDVar13 != (DynEntityList *)0x0) {
         uVar22 = pDVar13->dynEntCount[1];
       }
       lVar29 = (longlong)(int)uVar22;
       if (0 < (int)uVar22) {
-        lVar41 = 0;
+        lVar40 = 0;
         do {
           pDVar13 = DynEnt_GetDynEntityList(*pDVar24);
           if (pDVar13 == (DynEntityList *)0x0) {
@@ -934,7 +934,7 @@ LAB_141fbde1e:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee,
                                ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
           }
-          if (pDVar13->dynEntCount[1] <= uVar39) {
+          if (pDVar13->dynEntCount[1] <= uVar38) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef,
                                ASSERT_TYPE_ASSERT,
@@ -943,7 +943,7 @@ LAB_141fbde1e:
                                "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                               );
           }
-          lVar26 = (longlong)pDVar13->dynEntDefList[1]->clientId + lVar41 + -0x38;
+          lVar26 = (longlong)pDVar13->dynEntDefList[1]->clientId + lVar40 + -0x38;
           if (lVar26 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_debug.cpp"
@@ -1018,12 +1018,12 @@ LAB_141fbde1e:
             }
             if ((pDVar16->flags & 1) != 0) {
               Com_sprintf((char *)local_308,0x40,"Brush %i %s");
-              CL_AddDebugString(&(pDVar18->pose).origin,&colorWhite,auVar46._0_4_,(char *)local_308,
+              CL_AddDebugString(&(pDVar18->pose).origin,&colorWhite,auVar45._0_4_,(char *)local_308,
                                 0,1);
             }
           }
-          uVar39 = uVar39 + 1;
-          lVar41 = lVar41 + 0x50;
+          uVar38 = uVar38 + 1;
+          lVar40 = lVar40 + 0x50;
           lVar29 = lVar29 + -1;
         } while (lVar29 != 0);
       }
@@ -1040,7 +1040,7 @@ LAB_141fbe6f3:
   }
   Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugModelId);
   pdVar7 = DVARINT_dynEnt_debugModelId;
-  auVar46 = ZEXT1264(ZEXT812(0));
+  auVar45 = ZEXT1264(ZEXT812(0));
   if ((pdVar6->current).integer != -1) {
     if (DVARINT_dynEnt_debugModelId == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1048,10 +1048,10 @@ LAB_141fbe6f3:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugModelId);
-    uVar39 = (pdVar7->current).unsignedInt & 0x7ffff;
+    uVar38 = (pdVar7->current).unsignedInt & 0x7ffff;
     pDVar13 = DynEnt_GetDynEntityList((DynEntityListId)((pdVar7->current).unsignedInt >> 0x13));
-    if ((((pDVar13 != (DynEntityList *)0x0) && (uVar39 < pDVar13->dynEntCount[0])) &&
-        (pDVar14 = pDVar13->dynEntDefList[0] + uVar39, pDVar14 != (DynEntityDef *)0x0)) &&
+    if ((((pDVar13 != (DynEntityList *)0x0) && (uVar38 < pDVar13->dynEntCount[0])) &&
+        (pDVar14 = pDVar13->dynEntDefList[0] + uVar38, pDVar14 != (DynEntityDef *)0x0)) &&
        (uVar5 = pDVar14->clientId[0], uVar5 != 0xffff)) {
       if (g_dynEntClientEntsAllocCount[0][0] <= uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -1099,63 +1099,63 @@ LAB_141fbe6f3:
         Com_sprintf(local_2c8,0x200,"Model %i");
         pSVar8 = local_6450;
         DynEnt_DrawDebugString
-                  (local_6450,auVar51._0_4_,auVar49._0_4_,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = auVar49._0_4_ + fVar45;
-        fVar43 = auVar51._0_4_ + fVar50;
+                  (local_6450,auVar50._0_4_,auVar48._0_4_,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = auVar48._0_4_ + fVar44;
+        fVar42 = auVar50._0_4_ + fVar49;
         Com_sprintf(local_2c8,0x200,"Type: %s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"Spawns %s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"Flags:");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
-        fVar43 = fVar43 + fVar50;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
+        fVar42 = fVar42 + fVar49;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
-        auVar51 = ZEXT464((uint)(fVar43 + fVar48));
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
+        auVar50 = ZEXT464((uint)(fVar42 + fVar47));
         Com_sprintf(local_2c8,0x200,"Model %s");
-        DynEnt_DrawDebugString(pSVar8,auVar51._0_4_,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,auVar50._0_4_,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         if ((byte)(pDVar14->type - DYNENT_TYPE_SCRIPTABLEINST) < 2) {
           Com_sprintf(local_2c8,0x200,"Scriptable Map Index %i");
-          DynEnt_DrawDebugString(pSVar8,auVar51._0_4_,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-          fVar44 = fVar44 + fVar45;
+          DynEnt_DrawDebugString(pSVar8,auVar50._0_4_,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+          fVar43 = fVar43 + fVar44;
         }
         Com_sprintf(local_2c8,0x200,"Physics System Id %i");
-        DynEnt_DrawDebugString(pSVar8,auVar51._0_4_,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,auVar50._0_4_,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"Physics System Detail Id %i");
-        DynEnt_DrawDebugString(pSVar8,auVar51._0_4_,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        auVar49 = ZEXT464((uint)(fVar44 + fVar45));
-        auVar51 = ZEXT464((uint)(auVar51._0_4_ + fVar48));
+        DynEnt_DrawDebugString(pSVar8,auVar50._0_4_,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        auVar48 = ZEXT464((uint)(fVar43 + fVar44));
+        auVar50 = ZEXT464((uint)(auVar50._0_4_ + fVar47));
         QuatToAxis(&(pDVar18->pose).quat,&local_6410);
-        pvVar32 = &(pDVar18->pose).origin;
-        CG_DebugAxis(&local_6410,pvVar32,fVar50,0,1);
-        local_6438 = auVar46._0_4_;
+        pvVar31 = &(pDVar18->pose).origin;
+        CG_DebugAxis(&local_6410,pvVar31,fVar49,0,1);
+        local_6438 = auVar45._0_4_;
         fStack_643c = (float)local_6438;
         local_6440 = (float)local_6438;
         CG_DebugBox((vec3_t *)&local_6440,&pDVar18->bounds,0.0,&colorWhite,0,1);
@@ -1163,11 +1163,11 @@ LAB_141fbe6f3:
             (pcVar15 = DynEnt_GetAnchorEntity(LOCAL_CLIENT_0,pDVar14->linkTo->anchorIndex),
             pcVar15 != (centity_t *)0x0)) && ((pcVar15->flags & 1) != 0)) {
           CG_GetPoseOrigin(&pcVar15->pose,&local_6430);
-          CG_DebugLine(pvVar32,&local_6430,&colorWhite,0,1);
-          pvVar32 = &local_6430;
+          CG_DebugLine(pvVar31,&local_6430,&colorWhite,0,1);
+          pvVar31 = &local_6430;
           for (lVar29 = 0xc; lVar29 != 0; lVar29 = lVar29 + -1) {
-            *(undefined1 *)pvVar32 = 0;
-            pvVar32 = (vec3_t *)((longlong)&(pvVar32->_s_1).x + 1);
+            *(undefined1 *)pvVar31 = 0;
+            pvVar31 = (vec3_t *)((longlong)&(pvVar31->_s_1).x + 1);
           }
         }
       }
@@ -1188,10 +1188,10 @@ LAB_141fbe6f3:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugBrushId);
-    uVar39 = (pdVar7->current).unsignedInt & 0x7ffff;
+    uVar38 = (pdVar7->current).unsignedInt & 0x7ffff;
     pDVar13 = DynEnt_GetDynEntityList((DynEntityListId)((pdVar7->current).unsignedInt >> 0x13));
-    if (((pDVar13 != (DynEntityList *)0x0) && (uVar39 < pDVar13->dynEntCount[1])) &&
-       ((pDVar14 = pDVar13->dynEntDefList[1] + uVar39, pDVar14 != (DynEntityDef *)0x0 &&
+    if (((pDVar13 != (DynEntityList *)0x0) && (uVar38 < pDVar13->dynEntCount[1])) &&
+       ((pDVar14 = pDVar13->dynEntDefList[1] + uVar38, pDVar14 != (DynEntityDef *)0x0 &&
         (uVar5 = pDVar14->clientId[0], uVar5 != 0xffff)))) {
       if (g_dynEntClientEntsAllocCount[0][1] <= uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -1247,66 +1247,66 @@ LAB_141fbe6f3:
         Com_sprintf(local_2c8,0x200,"Brush %i");
         pSVar8 = local_6450;
         DynEnt_DrawDebugString
-                  (local_6450,auVar51._0_4_,auVar49._0_4_,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = auVar49._0_4_ + fVar45;
-        fVar43 = auVar51._0_4_ + fVar50;
+                  (local_6450,auVar50._0_4_,auVar48._0_4_,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = auVar48._0_4_ + fVar44;
+        fVar42 = auVar50._0_4_ + fVar49;
         Com_sprintf(local_2c8,0x200,"Type: %s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"Spawns %s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"Flags:");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
-        fVar43 = fVar43 + fVar50;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
+        fVar42 = fVar42 + fVar49;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"%s");
-        DynEnt_DrawDebugString(pSVar8,fVar43,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
-        auVar51 = ZEXT464((uint)(fVar43 + fVar48));
+        DynEnt_DrawDebugString(pSVar8,fVar42,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
+        auVar50 = ZEXT464((uint)(fVar42 + fVar47));
         Com_sprintf(local_2c8,0x200,"Brush %i");
-        DynEnt_DrawDebugString(pSVar8,auVar51._0_4_,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,auVar50._0_4_,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         if ((byte)(pDVar14->type - DYNENT_TYPE_SCRIPTABLEINST) < 2) {
           Com_sprintf(local_2c8,0x200,"Scriptable Map Index %i");
-          DynEnt_DrawDebugString(pSVar8,auVar51._0_4_,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-          fVar44 = fVar44 + fVar45;
+          DynEnt_DrawDebugString(pSVar8,auVar50._0_4_,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+          fVar43 = fVar43 + fVar44;
         }
         Com_sprintf(local_2c8,0x200,"Physics %s with shape override %i");
-        DynEnt_DrawDebugString(pSVar8,auVar51._0_4_,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,auVar50._0_4_,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"Physics System Id %i");
-        DynEnt_DrawDebugString(pSVar8,auVar51._0_4_,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        fVar44 = fVar44 + fVar45;
+        DynEnt_DrawDebugString(pSVar8,auVar50._0_4_,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        fVar43 = fVar43 + fVar44;
         Com_sprintf(local_2c8,0x200,"Physics System Detail Id %i");
-        DynEnt_DrawDebugString(pSVar8,auVar51._0_4_,fVar44,local_2c8,&colorWhite,0,1,fVar45,0);
-        auVar49 = ZEXT464((uint)(fVar44 + fVar45));
-        auVar51 = ZEXT464((uint)(auVar51._0_4_ + fVar48));
+        DynEnt_DrawDebugString(pSVar8,auVar50._0_4_,fVar43,local_2c8,&colorWhite,0,1,fVar44,0);
+        auVar48 = ZEXT464((uint)(fVar43 + fVar44));
+        auVar50 = ZEXT464((uint)(auVar50._0_4_ + fVar47));
         QuatToAxis(&(pDVar18->pose).quat,&local_6410);
-        pvVar32 = &(pDVar18->pose).origin;
-        CG_DebugAxis(&local_6410,pvVar32,fVar50,0,1);
-        local_6438 = auVar46._0_4_;
+        pvVar31 = &(pDVar18->pose).origin;
+        CG_DebugAxis(&local_6410,pvVar31,fVar49,0,1);
+        local_6438 = auVar45._0_4_;
         fStack_643c = (float)local_6438;
         local_6440 = (float)local_6438;
         CG_DebugBox((vec3_t *)&local_6440,&pDVar18->bounds,0.0,&colorWhite,0,1);
@@ -1314,11 +1314,11 @@ LAB_141fbe6f3:
             (pcVar15 = DynEnt_GetAnchorEntity(LOCAL_CLIENT_0,pDVar14->linkTo->anchorIndex),
             pcVar15 != (centity_t *)0x0)) && ((pcVar15->flags & 1) != 0)) {
           CG_GetPoseOrigin(&pcVar15->pose,&local_6430);
-          CG_DebugLine(pvVar32,&local_6430,&colorWhite,0,1);
-          pvVar32 = &local_6430;
+          CG_DebugLine(pvVar31,&local_6430,&colorWhite,0,1);
+          pvVar31 = &local_6430;
           for (lVar29 = 0xc; lVar29 != 0; lVar29 = lVar29 + -1) {
-            *(undefined1 *)pvVar32 = 0;
-            pvVar32 = (vec3_t *)((longlong)&(pvVar32->_s_1).x + 1);
+            *(undefined1 *)pvVar31 = 0;
+            pvVar31 = (vec3_t *)((longlong)&(pvVar31->_s_1).x + 1);
           }
         }
       }
@@ -1333,13 +1333,13 @@ LAB_141fbe6f3:
   Dvar_CheckFrontendServerThread(DVARBOOL_dynEnt_debugTransients);
   if ((pdVar6->current).enabled != false) {
     memset(local_6338,0,0x1800);
-    bVar37 = 0;
+    bVar36 = 0;
     do {
       if (local_6478 != 0) {
         _local_6440 = ZEXT28(local_6478);
         pDVar24 = local_6468;
         do {
-          uVar34 = 0;
+          uVar33 = 0;
           if (0x5ff < *pDVar24) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa1,
@@ -1348,7 +1348,7 @@ LAB_141fbe6f3:
                                "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)")
             ;
           }
-          if (1 < bVar37) {
+          if (1 < bVar36) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa2,
                                ASSERT_TYPE_ASSERT,
@@ -1357,11 +1357,11 @@ LAB_141fbe6f3:
           }
           pDVar13 = DynEnt_GetDynEntityList(*pDVar24);
           if (pDVar13 != (DynEntityList *)0x0) {
-            uVar39 = pDVar13->dynEntCount[bVar37];
-            uVar33 = uVar34;
-            if (uVar39 != 0) {
+            uVar38 = pDVar13->dynEntCount[bVar36];
+            uVar32 = uVar33;
+            if (uVar38 != 0) {
               do {
-                if (1 < bVar37) {
+                if (1 < bVar36) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0xec,ASSERT_TYPE_ASSERT,
@@ -1375,7 +1375,7 @@ LAB_141fbe6f3:
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0xee,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
                 }
-                if (pDVar13->dynEntCount[bVar37] <= (uint)uVar34) {
+                if (pDVar13->dynEntCount[bVar36] <= (uint)uVar33) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0xef,ASSERT_TYPE_ASSERT,
@@ -1384,9 +1384,9 @@ LAB_141fbe6f3:
                                      "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                     );
                 }
-                pDVar14 = pDVar13->dynEntDefList[bVar37];
-                if ((1 < (byte)(*(char *)((longlong)pDVar14->clientId + (uVar33 - 6)) - 3U)) &&
-                   (uVar5 = *(ushort *)((longlong)pDVar14->clientId + uVar33 + 0xe), uVar5 != 0)) {
+                pDVar14 = pDVar13->dynEntDefList[bVar36];
+                if ((1 < (byte)(*(char *)((longlong)pDVar14->clientId + (uVar32 - 6)) - 3U)) &&
+                   (uVar5 = *(ushort *)((longlong)pDVar14->clientId + uVar32 + 0xe), uVar5 != 0)) {
                   if (0x5ff < uVar5) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_debug.cpp"
@@ -1396,13 +1396,13 @@ LAB_141fbe6f3:
                                        "dynEntDef->transientIndexStored doesn\'t index ARRAY_COUNT( numDynentsPerTransient )\n\t%i not in [0, %i)"
                                       );
                   }
-                  local_6338[*(ushort *)((longlong)pDVar14->clientId + uVar33 + 0xe)] =
-                       local_6338[*(ushort *)((longlong)pDVar14->clientId + uVar33 + 0xe)] + 1;
+                  local_6338[*(ushort *)((longlong)pDVar14->clientId + uVar32 + 0xe)] =
+                       local_6338[*(ushort *)((longlong)pDVar14->clientId + uVar32 + 0xe)] + 1;
                 }
-                uVar22 = (uint)uVar34 + 1;
-                uVar34 = (ulonglong)uVar22;
-                uVar33 = uVar33 + 0x50;
-              } while (uVar22 < uVar39);
+                uVar22 = (uint)uVar33 + 1;
+                uVar33 = (ulonglong)uVar22;
+                uVar32 = uVar32 + 0x50;
+              } while (uVar22 < uVar38);
             }
           }
           pDVar24 = pDVar24 + 1;
@@ -1410,35 +1410,35 @@ LAB_141fbe6f3:
         } while (_local_6440 != 0);
         _local_6440 = (DynEntityListId *)0x0;
       }
-      uVar39 = 0;
-      bVar37 = bVar37 + 1;
-    } while (bVar37 < 2);
+      uVar38 = 0;
+      bVar36 = bVar36 + 1;
+    } while (bVar36 < 2);
     Com_sprintf(local_2c8,0x200,"Dynent Transient Counts");
     pSVar8 = local_6450;
     DynEnt_DrawDebugString
-              (local_6450,auVar51._0_4_,auVar49._0_4_,local_2c8,&colorWhite,0,1,fVar45,0);
-    auVar49 = ZEXT464((uint)(auVar49._0_4_ + fVar45));
-    auVar51 = ZEXT464((uint)(auVar51._0_4_ + fVar50));
+              (local_6450,auVar50._0_4_,auVar48._0_4_,local_2c8,&colorWhite,0,1,fVar44,0);
+    auVar48 = ZEXT464((uint)(auVar48._0_4_ + fVar44));
+    auVar50 = ZEXT464((uint)(auVar50._0_4_ + fVar49));
     Com_sprintf(local_2c8,0x200,"Non Transient: %i");
-    DynEnt_DrawDebugString(pSVar8,auVar51._0_4_,auVar49._0_4_,local_2c8,&colorWhite,0,1,fVar45,0);
-    auVar49 = ZEXT464((uint)(auVar49._0_4_ + fVar45));
+    DynEnt_DrawDebugString(pSVar8,auVar50._0_4_,auVar48._0_4_,local_2c8,&colorWhite,0,1,fVar44,0);
+    auVar48 = ZEXT464((uint)(auVar48._0_4_ + fVar44));
     piVar27 = local_6338;
     do {
       if (*piVar27 != 0) {
-        DB_Transients_GetSPTransientName(uVar39);
+        DB_Transients_GetSPTransientName(uVar38);
         Com_sprintf(local_2c8,0x200,"Transient %s: %i");
-        bVar9 = CL_TransientsSP_IsGameSystemTransientLoaded(uVar39);
+        bVar9 = CL_TransientsSP_IsGameSystemTransientLoaded(uVar38);
         pvVar21 = &colorRed;
         if (bVar9) {
           pvVar21 = &colorWhite;
         }
-        DynEnt_DrawDebugString(pSVar8,auVar51._0_4_,auVar49._0_4_,local_2c8,pvVar21,0,1,fVar45,0);
-        auVar49 = ZEXT464((uint)(auVar49._0_4_ + fVar45));
+        DynEnt_DrawDebugString(pSVar8,auVar50._0_4_,auVar48._0_4_,local_2c8,pvVar21,0,1,fVar44,0);
+        auVar48 = ZEXT464((uint)(auVar48._0_4_ + fVar44));
       }
-      uVar39 = uVar39 + 1;
+      uVar38 = uVar38 + 1;
       piVar27 = piVar27 + 1;
-    } while (uVar39 < 0x600);
-    auVar51 = ZEXT464((uint)(auVar51._0_4_ + fVar48));
+    } while (uVar38 < 0x600);
+    auVar50 = ZEXT464((uint)(auVar50._0_4_ + fVar47));
   }
   pdVar6 = DVARINT_dynEnt_debugDisplayOffsetY;
   if (DVARINT_dynEnt_debugDisplayOffsetY == (dvar_t *)0x0) {
@@ -1448,9 +1448,9 @@ LAB_141fbe6f3:
   }
   Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugDisplayOffsetY);
   pdVar7 = DVARINT_dynEnt_debugDisplayOffsetY;
-  iVar35 = ((pdVar6->current).integer - (int)auVar49._0_4_) + 200;
-  if (0 < iVar35) {
-    iVar35 = 0;
+  iVar34 = ((pdVar6->current).integer - (int)auVar48._0_4_) + 200;
+  if (0 < iVar34) {
+    iVar34 = 0;
   }
   if (DVARINT_dynEnt_debugDisplayOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1459,8 +1459,8 @@ LAB_141fbe6f3:
   }
   Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugDisplayOffsetY);
   pdVar6 = DVARINT_dynEnt_debugDisplayOffsetY;
-  if (iVar35 < (pdVar7->current).integer) {
-    iVar35 = (pdVar7->current).integer;
+  if (iVar34 < (pdVar7->current).integer) {
+    iVar34 = (pdVar7->current).integer;
   }
   if (DVARINT_dynEnt_debugDisplayOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1468,8 +1468,8 @@ LAB_141fbe6f3:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugDisplayOffsetY);
-  if ((pdVar6->current).integer != iVar35) {
-    Dvar_SetInt_Internal(DVARINT_dynEnt_debugDisplayOffsetY,iVar35);
+  if ((pdVar6->current).integer != iVar34) {
+    Dvar_SetInt_Internal(DVARINT_dynEnt_debugDisplayOffsetY,iVar34);
   }
   pdVar6 = DVARBOOL_dynEnt_debugDynentShapes;
   if (DVARBOOL_dynEnt_debugDynentShapes == (dvar_t *)0x0) {
@@ -1478,28 +1478,28 @@ LAB_141fbe6f3:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_dynEnt_debugDynentShapes);
-  auVar47 = ZEXT464(0x3e99999a);
+  auVar46 = ZEXT464(0x3e99999a);
   if (((pdVar6->current).enabled != false) && (_local_6440 = local_6468, local_6478 != 0)) {
     local_6430._0_8_ = ZEXT28(local_6478);
-    uVar36 = local_6468;
+    uVar35 = local_6468;
     do {
-      _local_6440 = uVar36;
-      if (0x5ff < *(DynEntityListId *)uVar36) {
+      _local_6440 = uVar35;
+      if (0x5ff < *(DynEntityListId *)uVar35) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa1,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( listId ) < (unsigned)( MAX_MAP_TRANSIENT_ZONES )",
                            "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)");
       }
-      pDVar13 = DynEnt_GetDynEntityList(*(DynEntityListId *)uVar36);
+      pDVar13 = DynEnt_GetDynEntityList(*(DynEntityListId *)uVar35);
       if (pDVar13 != (DynEntityList *)0x0) {
-        uVar39 = pDVar13->dynEntCount[0];
+        uVar38 = pDVar13->dynEntCount[0];
         local_6458 = 0;
-        if (0 < (int)uVar39) {
+        if (0 < (int)uVar38) {
           do {
             uVar22 = local_6458;
             uVar28 = 0;
-            if (0x5ff < *(DynEntityListId *)uVar36) {
+            if (0x5ff < *(DynEntityListId *)uVar35) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x3a
                                  ,ASSERT_TYPE_ASSERT,
@@ -1515,7 +1515,7 @@ LAB_141fbe6f3:
                                  "localId doesn\'t index DYNENTS_PER_DYNENTITY_LIST_MAX_COUNT\n\t%i not in [0, %i)"
                                 );
             }
-            pDVar14 = DynEnt_GetDef((ushort)((ushort)(((uint)*(DynEntityListId *)uVar36 << 0x13) >>
+            pDVar14 = DynEnt_GetDef((ushort)((ushort)(((uint)*(DynEntityListId *)uVar35 << 0x13) >>
                                                      0x10) | (ushort)(local_6458 >> 0x10)) >> 3,
                                     local_6458 & 0x7ffff,DYNENT_BASIS_MODEL);
             if (pDVar14 == (DynEntityDef *)0x0) {
@@ -1646,34 +1646,34 @@ LAB_141fbe6f3:
                                        0x68))(&(g_havokPhysicsWorlds[3].world)->field_0x20,uVar22);
                   HavokPhysics_GetNumShapes(*(hknpShape **)(lVar29 + 0x60));
                   pcVar17 = va("%i");
-                  CG_DebugString((vec3_t *)&local_6420,&colorWhite,auVar47._0_4_,pcVar17,0,1);
+                  CG_DebugString((vec3_t *)&local_6420,&colorWhite,auVar46._0_4_,pcVar17,0,1);
                   uVar28 = uVar28 + 1;
-                  uVar36 = _local_6440;
+                  uVar35 = _local_6440;
                   uVar22 = local_6458;
                 } while (uVar28 < uVar11);
               }
             }
             local_6458 = uVar22 + 1;
-          } while ((int)local_6458 < (int)uVar39);
+          } while ((int)local_6458 < (int)uVar38);
         }
       }
-      uVar36 = uVar36 + 2;
+      uVar35 = uVar35 + 2;
       local_6430._0_8_ = local_6430._0_8_ - 1;
     } while (local_6430._0_8_ != 0);
     local_6430._0_8_ = 0;
-    _local_6440 = uVar36;
+    _local_6440 = uVar35;
   }
   bVar9 = Dvar_GetBool_Internal_DebugName
                     (DVARBOOL_dynEnt_debugDynentBodyBoneCounts,"dynEnt_debugDynentBodyBoneCounts");
   if (bVar9) {
     Com_sprintf(local_2c8,0x200,"Dynents with >1 bone or body");
     DynEnt_DrawDebugString
-              (local_6450,auVar51._0_4_,auVar49._0_4_,local_2c8,&colorWhite,0,1,fVar45,0);
-    auVar49 = ZEXT464((uint)(auVar49._0_4_ + fVar45));
-    fVar50 = auVar51._0_4_ + fVar50;
+              (local_6450,auVar50._0_4_,auVar48._0_4_,local_2c8,&colorWhite,0,1,fVar44,0);
+    auVar48 = ZEXT464((uint)(auVar48._0_4_ + fVar44));
+    fVar49 = auVar50._0_4_ + fVar49;
     if (local_6478 != 0) {
-      fVar48 = 2.0;
-      fVar43 = 4.0;
+      fVar47 = 2.0;
+      fVar42 = 4.0;
       pDVar24 = local_6468;
       _local_6440 = (DynEntityListId *)(ulonglong)local_6478;
       do {
@@ -1686,9 +1686,9 @@ LAB_141fbe6f3:
         }
         pDVar13 = DynEnt_GetDynEntityList(*pDVar24);
         if (pDVar13 != (DynEntityList *)0x0) {
-          uVar39 = pDVar13->dynEntCount[0];
+          uVar38 = pDVar13->dynEntCount[0];
           uVar22 = 0;
-          if (0 < (int)uVar39) {
+          if (0 < (int)uVar38) {
             do {
               if (0x5ff < *pDVar24) {
                     /* WARNING: Subroutine does not return */
@@ -1779,28 +1779,28 @@ LAB_141fbe6f3:
                 }
                 uVar28 = HavokPhysicsInstanceManager_GetBodyCount
                                    (&g_havokPhysicsWorlds[3].instanceManager,uVar28);
-                bVar37 = pDVar16->activeModel->numBones;
-                if (pDVar18->numParts < bVar37) {
-                  bVar37 = pDVar18->numParts;
+                bVar36 = pDVar16->activeModel->numBones;
+                if (pDVar18->numParts < bVar36) {
+                  bVar36 = pDVar18->numParts;
                 }
-                if ((1 < uVar28) || (1 < bVar37)) {
+                if ((1 < uVar28) || (1 < bVar36)) {
                   Com_sprintf(local_2c8,0x200,"Dynent using model %s has %i bodies and %i bones");
                   pvVar21 = &colorWhite;
-                  if (uVar28 < bVar37) {
+                  if (uVar28 < bVar36) {
                     pvVar21 = &colorRed;
                   }
                   DynEnt_DrawDebugString
-                            (local_6450,fVar50,auVar49._0_4_,local_2c8,pvVar21,0,1,fVar45,0);
-                  auVar49 = ZEXT464((uint)(auVar49._0_4_ + fVar45));
+                            (local_6450,fVar49,auVar48._0_4_,local_2c8,pvVar21,0,1,fVar44,0);
+                  auVar48 = ZEXT464((uint)(auVar48._0_4_ + fVar44));
                   local_6430._0_8_ = *(undefined8 *)&(pDVar18->pose).origin;
                   local_6430.v[2] =
-                       fVar48 * pDVar16->activeModel->radius + (pDVar18->pose).origin.v[2] + fVar43;
+                       fVar47 * pDVar16->activeModel->radius + (pDVar18->pose).origin.v[2] + fVar42;
                   pcVar17 = va("%s:%i:%i");
-                  CG_DebugString(&local_6430,pvVar21,auVar47._0_4_,pcVar17,0,1);
+                  CG_DebugString(&local_6430,pvVar21,auVar46._0_4_,pcVar17,0,1);
                 }
               }
               uVar22 = uVar22 + 1;
-            } while ((int)uVar22 < (int)uVar39);
+            } while ((int)uVar22 < (int)uVar38);
           }
         }
         pDVar24 = pDVar24 + 1;
@@ -1812,12 +1812,12 @@ LAB_141fbe6f3:
                     (DVARBOOL_dynEnt_debugMaxCollisionCacheCount,
                      "dynEnt_debugMaxCollisionCacheCount");
   if (bVar9) {
-    iVar35 = Dvar_GetInt_Internal_DebugName
+    iVar34 = Dvar_GetInt_Internal_DebugName
                        (DVARINT_dynEnt_debugMaxCollisionCacheCountThreshold,
                         "dynEnt_debugMaxCollisionCacheCountThreshold");
-    uVar34 = 0;
+    uVar33 = 0;
     do {
-      DVar38 = (DynEntityBasis)uVar34;
+      DVar37 = (DynEntityBasis)uVar33;
       if (local_6478 != 0) {
         _local_6440 = ZEXT28(local_6478);
         pDVar24 = local_6468;
@@ -1830,7 +1830,7 @@ LAB_141fbe6f3:
                                "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)")
             ;
           }
-          if (DYNENT_BASIS_BRUSH < DVar38) {
+          if (DYNENT_BASIS_BRUSH < DVar37) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa2,
                                ASSERT_TYPE_ASSERT,
@@ -1839,9 +1839,9 @@ LAB_141fbe6f3:
           }
           pDVar13 = DynEnt_GetDynEntityList(*pDVar24);
           if (pDVar13 != (DynEntityList *)0x0) {
-            uVar39 = pDVar13->dynEntCount[uVar34];
+            uVar38 = pDVar13->dynEntCount[uVar33];
             uVar22 = 0;
-            if (uVar39 != 0) {
+            if (uVar38 != 0) {
               do {
                 if (0x5ff < *pDVar24) {
                     /* WARNING: Subroutine does not return */
@@ -1862,7 +1862,7 @@ LAB_141fbe6f3:
                 }
                 DVar19 = (ushort)((ushort)(((uint)*pDVar24 << 0x13) >> 0x10) |
                                  (ushort)(uVar22 >> 0x10)) >> 3;
-                pDVar14 = DynEnt_GetDef(DVar19,uVar22 & 0x7ffff,DVar38);
+                pDVar14 = DynEnt_GetDef(DVar19,uVar22 & 0x7ffff,DVar37);
                 if (pDVar14 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
@@ -1870,10 +1870,10 @@ LAB_141fbe6f3:
                 }
                 if (((pDVar14->clientId[0] != 0xffff) &&
                     (pDVar16 = DynEnt_GetClientFromClientId
-                                         (LOCAL_CLIENT_0,pDVar14->clientId[0],DVar38),
+                                         (LOCAL_CLIENT_0,pDVar14->clientId[0],DVar37),
                     pDVar16 != (DynEntityClient *)0x0)) &&
-                   (iVar35 <= pDVar16->spawnCollisionCacheCount)) {
-                  pDVar14 = DynEnt_GetDef(DVar19,uVar22 & 0x7ffff,DVar38);
+                   (iVar34 <= pDVar16->spawnCollisionCacheCount)) {
+                  pDVar14 = DynEnt_GetDef(DVar19,uVar22 & 0x7ffff,DVar37);
                   if (pDVar14 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
@@ -1885,7 +1885,7 @@ LAB_141fbe6f3:
                                        ,0xc4,ASSERT_TYPE_ASSERT,
                                        "(dynEntDef->clientId[localClientNum] != 0xFFFF)","%s");
                   }
-                  pDVar18 = DynEnt_GetPoseFromClientId(LOCAL_CLIENT_0,pDVar14->clientId[0],DVar38);
+                  pDVar18 = DynEnt_GetPoseFromClientId(LOCAL_CLIENT_0,pDVar14->clientId[0],DVar37);
                   if (pDVar18 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_debug.cpp"
@@ -1899,10 +1899,10 @@ LAB_141fbe6f3:
                   else {
                     pcVar17 = va("%s:%i");
                   }
-                  CG_DebugString(&local_6430,&colorWhite,auVar47._0_4_,pcVar17,0,1);
+                  CG_DebugString(&local_6430,&colorWhite,auVar46._0_4_,pcVar17,0,1);
                 }
                 uVar22 = uVar22 + 1;
-              } while (uVar22 < uVar39);
+              } while (uVar22 < uVar38);
             }
           }
           pDVar24 = pDVar24 + 1;
@@ -1910,14 +1910,14 @@ LAB_141fbe6f3:
         } while (_local_6440 != 0);
         _local_6440 = (DynEntityListId *)0x0;
       }
-      uVar34 = (ulonglong)(byte)(DVar38 + DYNENT_BASIS_BRUSH);
-    } while ((byte)(DVar38 + DYNENT_BASIS_BRUSH) < 2);
+      uVar33 = (ulonglong)(byte)(DVar37 + DYNENT_BASIS_BRUSH);
+    } while ((byte)(DVar37 + DYNENT_BASIS_BRUSH) < 2);
   }
   bVar9 = Dvar_GetBool_Internal_DebugName(DVARBOOL_dynEnt_debugSpawnDepth,"dynEnt_debugSpawnDepth");
   if (bVar9) {
-    fVar45 = Dvar_GetFloat_Internal_DebugName
+    fVar44 = Dvar_GetFloat_Internal_DebugName
                        (DVARFLT_dynEnt_debugSpawnDepthThreshold,"dynEnt_debugSpawnDepthThreshold");
-    DVar38 = DYNENT_BASIS_MODEL;
+    DVar37 = DYNENT_BASIS_MODEL;
     do {
       if (local_6478 != 0) {
         _local_6440 = ZEXT28(local_6478);
@@ -1931,7 +1931,7 @@ LAB_141fbe6f3:
                                "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)")
             ;
           }
-          if (DYNENT_BASIS_BRUSH < DVar38) {
+          if (DYNENT_BASIS_BRUSH < DVar37) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa2,
                                ASSERT_TYPE_ASSERT,
@@ -1940,9 +1940,9 @@ LAB_141fbe6f3:
           }
           pDVar13 = DynEnt_GetDynEntityList(*pDVar24);
           if (pDVar13 != (DynEntityList *)0x0) {
-            uVar39 = pDVar13->dynEntCount[DVar38];
+            uVar38 = pDVar13->dynEntCount[DVar37];
             uVar22 = 0;
-            if (uVar39 != 0) {
+            if (uVar38 != 0) {
               do {
                 if (0x5ff < *pDVar24) {
                     /* WARNING: Subroutine does not return */
@@ -1963,7 +1963,7 @@ LAB_141fbe6f3:
                 }
                 DVar19 = (ushort)((ushort)(((uint)*pDVar24 << 0x13) >> 0x10) |
                                  (ushort)(uVar22 >> 0x10)) >> 3;
-                pDVar14 = DynEnt_GetDef(DVar19,uVar22 & 0x7ffff,DVar38);
+                pDVar14 = DynEnt_GetDef(DVar19,uVar22 & 0x7ffff,DVar37);
                 if (pDVar14 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
@@ -1971,11 +1971,11 @@ LAB_141fbe6f3:
                 }
                 if (((pDVar14->clientId[0] != 0xffff) &&
                     (pDVar16 = DynEnt_GetClientFromClientId
-                                         (LOCAL_CLIENT_0,pDVar14->clientId[0],DVar38),
+                                         (LOCAL_CLIENT_0,pDVar14->clientId[0],DVar37),
                     pDVar16 != (DynEntityClient *)0x0)) &&
-                   ((fVar45 <= pDVar16->spawnPenetrationDepth ||
-                    (pDVar16->spawnPenetrationDepth < auVar46._0_4_)))) {
-                  pDVar14 = DynEnt_GetDef(DVar19,uVar22 & 0x7ffff,DVar38);
+                   ((fVar44 <= pDVar16->spawnPenetrationDepth ||
+                    (pDVar16->spawnPenetrationDepth < auVar45._0_4_)))) {
+                  pDVar14 = DynEnt_GetDef(DVar19,uVar22 & 0x7ffff,DVar37);
                   if (pDVar14 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
@@ -1987,7 +1987,7 @@ LAB_141fbe6f3:
                                        ,0xc4,ASSERT_TYPE_ASSERT,
                                        "(dynEntDef->clientId[localClientNum] != 0xFFFF)","%s");
                   }
-                  pDVar18 = DynEnt_GetPoseFromClientId(LOCAL_CLIENT_0,pDVar14->clientId[0],DVar38);
+                  pDVar18 = DynEnt_GetPoseFromClientId(LOCAL_CLIENT_0,pDVar14->clientId[0],DVar37);
                   if (pDVar18 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_debug.cpp"
@@ -1996,7 +1996,7 @@ LAB_141fbe6f3:
                   local_6430._0_8_ = *(undefined8 *)&(pDVar18->pose).origin;
                   local_6430.v[2] = (pDVar18->pose).origin.v[2];
                   if (pDVar16->activeModel == (XModel *)0x0) {
-                    if (pDVar16->spawnPenetrationDepth < auVar46._0_4_) {
+                    if (pDVar16->spawnPenetrationDepth < auVar45._0_4_) {
                       pcVar17 = "mesh";
                       goto LAB_141fc13eb;
                     }
@@ -2004,20 +2004,20 @@ LAB_141fbe6f3:
                     pvVar21 = &colorWhite;
                   }
                   else {
-                    if (auVar46._0_4_ <= pDVar16->spawnPenetrationDepth) {
+                    if (auVar45._0_4_ <= pDVar16->spawnPenetrationDepth) {
                       pcVar17 = va("%s:%.2f");
-                      CG_DebugString(&local_6430,&colorWhite,auVar47._0_4_,pcVar17,0,1);
+                      CG_DebugString(&local_6430,&colorWhite,auVar46._0_4_,pcVar17,0,1);
                       goto LAB_141fc1435;
                     }
                     pcVar17 = va("%s is a mesh");
 LAB_141fc13eb:
                     pvVar21 = &colorRed;
                   }
-                  CG_DebugString(&local_6430,pvVar21,auVar47._0_4_,pcVar17,0,1);
+                  CG_DebugString(&local_6430,pvVar21,auVar46._0_4_,pcVar17,0,1);
                 }
 LAB_141fc1435:
                 uVar22 = uVar22 + 1;
-              } while (uVar22 < uVar39);
+              } while (uVar22 < uVar38);
             }
           }
           pDVar24 = pDVar24 + 1;
@@ -2025,10 +2025,10 @@ LAB_141fc1435:
         } while (_local_6440 != 0);
         _local_6440 = (DynEntityListId *)0x0;
       }
-      DVar38 = DVar38 + DYNENT_BASIS_BRUSH;
-    } while (DVar38 < DYNENT_BASIS_COUNT);
+      DVar37 = DVar37 + DYNENT_BASIS_BRUSH;
+    } while (DVar37 < DYNENT_BASIS_COUNT);
   }
-  uVar39 = 0;
+  uVar38 = 0;
   do {
     pdVar6 = DVARINT_dynEnt_debugSpatialPopulation;
     if (DVARINT_dynEnt_debugSpatialPopulation == (dvar_t *)0x0) {
@@ -2038,8 +2038,8 @@ LAB_141fc1435:
     }
     Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugSpatialPopulation);
     pdVar7 = DVARINT_dynEnt_debugSpatialPopulation;
-    DVar30 = (DynEntitySpatialPopulationType)uVar39;
-    if ((pdVar6->current).integer == uVar39 + 1) {
+    populationIndex = (DynEntitySpatialPopulationType)uVar38;
+    if ((pdVar6->current).integer == uVar38 + 1) {
 LAB_141fc153a:
       pdVar6 = DVARBOOL_dynEnt_debugDrawSpatialWorld;
       if (DVARBOOL_dynEnt_debugDrawSpatialWorld == (dvar_t *)0x0) {
@@ -2050,7 +2050,7 @@ LAB_141fc153a:
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_dynEnt_debugDrawSpatialWorld);
       if ((pdVar6->current).enabled != false) {
-        DynEntCL_Spatial_DebugDrawWorld(DVar30);
+        DynEntCL_Spatial_DebugDrawWorld(populationIndex);
       }
       pdVar6 = DVARINT_dynEnt_debugDrawSpatialOverlay;
       if (DVARINT_dynEnt_debugDrawSpatialOverlay == (dvar_t *)0x0) {
@@ -2071,7 +2071,7 @@ LAB_141fc153a:
         Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugDrawSpatialOverlay);
         pdVar6 = DVARFLT_dynEnt_debugDrawSpatialOverlayZoom;
         if ((pdVar7->current).integer == 2) {
-          fVar45 = auVar46._0_4_;
+          fVar44 = auVar45._0_4_;
         }
         else {
           if (DVARFLT_dynEnt_debugDrawSpatialOverlayZoom == (dvar_t *)0x0) {
@@ -2081,9 +2081,9 @@ LAB_141fc153a:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_dynEnt_debugDrawSpatialOverlayZoom);
-          fVar45 = (pdVar6->current).value;
+          fVar44 = (pdVar6->current).value;
         }
-        DynEntCL_Spatial_DebugDrawOverlay(DVar30,fVar45);
+        DynEntCL_Spatial_DebugDrawOverlay(populationIndex,fVar44);
       }
     }
     else {
@@ -2096,8 +2096,8 @@ LAB_141fc153a:
       Dvar_CheckFrontendServerThread(DVARINT_dynEnt_debugSpatialPopulation);
       if ((pdVar7->current).integer == 3) goto LAB_141fc153a;
     }
-    uVar39 = (uint)(byte)(DVar30 + DYNENT_SPATIAL_POPULATION_SPARSE_OCCLUDER_TYPE);
-    if (1 < (byte)(DVar30 + DYNENT_SPATIAL_POPULATION_SPARSE_OCCLUDER_TYPE)) {
+    uVar38 = (uint)(byte)(populationIndex + DYNENT_SPATIAL_POPULATION_SPARSE_OCCLUDER_TYPE);
+    if (1 < (byte)(populationIndex + DYNENT_SPATIAL_POPULATION_SPARSE_OCCLUDER_TYPE)) {
       Dvar_SetBool_Internal(DVARBOOL_dynEnt_debugDump,false);
       return;
     }
@@ -2107,7 +2107,7 @@ LAB_141fc153a:
 
 // 141FC2D40  HavokPhysics_GetNumShapes  (physics/private/havok/havokphysicsimplementationinterface.inl:267)
 
-uint __cdecl HavokPhysics_GetNumShapes(hknpShape *param_1)
+uint __cdecl HavokPhysics_GetNumShapes(hknpShape *shape)
 
 {
   uchar uVar1;
@@ -2115,47 +2115,47 @@ uint __cdecl HavokPhysics_GetNumShapes(hknpShape *param_1)
   int iVar3;
   int iVar4;
   uint uVar5;
-  hknpShape *phVar6;
-  ulonglong uVar7;
+  hknpShape *shape_00;
+  ulonglong uVar6;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
-  longlong lVar10;
+  longlong lVar9;
   int local_10;
   
-  uVar1 = (param_1->m_type).m_storage;
+  uVar1 = (shape->m_type).m_storage;
   uVar5 = 0;
-  uVar9 = 0;
+  uVar8 = 0;
   if (uVar1 == '\t') {
-    uVar9 = *(int *)((longlong)&param_1[1].m_properties.m_ptr + 4) +
-            *(int *)&param_1[1].m_properties.m_ptr;
+    uVar8 = *(int *)((longlong)&shape[1].m_properties.m_ptr + 4) +
+            *(int *)&shape[1].m_properties.m_ptr;
   }
   else if (uVar1 == '\f') {
-    iVar3._0_2_ = param_1[1].m_flags;
-    iVar3._2_1_ = param_1[1].m_type;
-    iVar3._3_1_ = param_1[1].m_numShapeKeyBits;
+    iVar3._0_2_ = shape[1].m_flags;
+    iVar3._2_1_ = shape[1].m_type;
+    iVar3._3_1_ = shape[1].m_numShapeKeyBits;
     local_10 = 0;
     if (0 < iVar3) {
-      lVar10 = param_1[1]._padding_;
+      lVar9 = shape[1]._padding_;
       do {
-        uVar7 = (ulonglong)(ushort)local_10;
-        if (*(char *)(uVar7 * 0x70 + 0x5c + lVar10) == '\0') {
+        uVar6 = (ulonglong)(ushort)local_10;
+        if (*(char *)(uVar6 * 0x70 + 0x5c + lVar9) == '\0') {
           if (local_10 == -1) {
             return 0;
           }
           do {
-            uVar9 = HavokPhysics_GetNumShapes(*(hknpShape **)(uVar7 * 0x70 + 0x50 + lVar10));
-            iVar4._0_2_ = param_1[1].m_flags;
-            iVar4._2_1_ = param_1[1].m_type;
-            iVar4._3_1_ = param_1[1].m_numShapeKeyBits;
-            uVar5 = uVar5 + uVar9;
+            uVar8 = HavokPhysics_GetNumShapes(*(hknpShape **)(uVar6 * 0x70 + 0x50 + lVar9));
+            iVar4._0_2_ = shape[1].m_flags;
+            iVar4._2_1_ = shape[1].m_type;
+            iVar4._3_1_ = shape[1].m_numShapeKeyBits;
+            uVar5 = uVar5 + uVar8;
             local_10 = local_10 + 1;
             if (iVar4 <= local_10) {
               return uVar5;
             }
-            lVar10 = param_1[1]._padding_;
+            lVar9 = shape[1]._padding_;
             while( true ) {
-              uVar7 = (ulonglong)(ushort)local_10;
-              if (*(char *)(uVar7 * 0x70 + 0x5c + lVar10) == '\0') break;
+              uVar6 = (ulonglong)(ushort)local_10;
+              if (*(char *)(uVar6 * 0x70 + 0x5c + lVar9) == '\0') break;
               local_10 = local_10 + 1;
               if (iVar4 <= local_10) {
                 return uVar5;
@@ -2171,24 +2171,24 @@ uint __cdecl HavokPhysics_GetNumShapes(hknpShape *param_1)
     }
   }
   else if (uVar1 == '\x16') {
-    lVar10 = param_1[1]._padding_;
-    uVar8 = 0;
-    uVar9 = uVar5;
-    if (0 < (int)param_1[1].m_convexRadius) {
+    lVar9 = shape[1]._padding_;
+    uVar7 = 0;
+    uVar8 = uVar5;
+    if (0 < (int)shape[1].m_convexRadius) {
       do {
-        uVar2 = *(ushort *)(*(longlong *)&param_1[1].m_flags + (ulonglong)(uVar8 & 0xffff) * 4);
-        phVar6 = StaticModels_GetCollisionTileModelShape
-                           ((bool)((byte)(uVar2 >> 0xe) & 1),(uint)lVar10,uVar2 & 0x3fff);
-        uVar5 = HavokPhysics_GetNumShapes(phVar6);
-        uVar9 = uVar9 + uVar5;
-        uVar8 = uVar8 + 1;
-      } while ((int)uVar8 < (int)param_1[1].m_convexRadius);
+        uVar2 = *(ushort *)(*(longlong *)&shape[1].m_flags + (ulonglong)(uVar7 & 0xffff) * 4);
+        shape_00 = StaticModels_GetCollisionTileModelShape
+                             ((bool)((byte)(uVar2 >> 0xe) & 1),(uint)lVar9,uVar2 & 0x3fff);
+        uVar5 = HavokPhysics_GetNumShapes(shape_00);
+        uVar8 = uVar8 + uVar5;
+        uVar7 = uVar7 + 1;
+      } while ((int)uVar7 < (int)shape[1].m_convexRadius);
     }
   }
   else {
-    uVar9 = 1;
+    uVar8 = 1;
   }
-  return uVar9;
+  return uVar8;
 }
 
 

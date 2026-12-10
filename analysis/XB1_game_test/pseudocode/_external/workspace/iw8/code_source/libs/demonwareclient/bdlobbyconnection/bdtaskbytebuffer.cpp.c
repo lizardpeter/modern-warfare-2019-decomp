@@ -3,7 +3,7 @@
 // 143A706E0  bdTaskByteBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdtaskbytebuffer.cpp:54)
 
 bdTaskByteBuffer * __thiscall
-bdTaskByteBuffer::bdTaskByteBuffer(bdTaskByteBuffer *this,uint param_1,bool param_2)
+bdTaskByteBuffer::bdTaskByteBuffer(bdTaskByteBuffer *this,uint size,bool isTypeChecked)
 
 {
   uchar *puVar1;
@@ -12,8 +12,8 @@ bdTaskByteBuffer::bdTaskByteBuffer(bdTaskByteBuffer *this,uint param_1,bool para
   this->_padding_ = (longlong)&bdByteBuffer::_vftable_;
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = 0;
-  *(bool *)&this->_padding_ = param_2;
-  *(bool *)((longlong)&this->_padding_ + 1) = param_2;
+  *(bool *)&this->_padding_ = isTypeChecked;
+  *(bool *)((longlong)&this->_padding_ + 1) = isTypeChecked;
   *(undefined1 *)((longlong)&this->_padding_ + 2) = 0;
   bdHandleAssert(true,"m_data == BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.inl"
@@ -29,15 +29,15 @@ bdTaskByteBuffer::bdTaskByteBuffer(bdTaskByteBuffer *this,uint param_1,bool para
   this->m_taskDataSize = 0;
   this->m_validHeaderSize = 0;
   this->m_paddingSize = 0;
-  if (param_1 != 0) {
+  if (size != 0) {
     this->m_paddingSize = 0x18;
-    this->m_taskDataSize = param_1 + 0x37;
-    puVar1 = bdMemory::allocate((ulonglong)(param_1 + 0x37));
+    this->m_taskDataSize = size + 0x37;
+    puVar1 = bdMemory::allocate((ulonglong)(size + 0x37));
     this->m_taskData = puVar1;
     puVar1 = puVar1 + 0x1f;
     this->_padding_ = (longlong)puVar1;
     this->m_validHeaderSize = 0x1f;
-    *(uint *)&this->_padding_ = param_1;
+    *(uint *)&this->_padding_ = size;
   }
   this->_padding_ = (longlong)puVar1;
   this->_padding_ = (longlong)puVar1;
@@ -48,15 +48,15 @@ bdTaskByteBuffer::bdTaskByteBuffer(bdTaskByteBuffer *this,uint param_1,bool para
 // 143A70800  bdTaskByteBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdtaskbytebuffer.cpp:68)
 
 bdTaskByteBuffer * __thiscall
-bdTaskByteBuffer::bdTaskByteBuffer(bdTaskByteBuffer *this,void *param_1,uint param_2,bool param_3)
+bdTaskByteBuffer::bdTaskByteBuffer(bdTaskByteBuffer *this,void *bytes,uint size,bool isTypeChecked)
 
 {
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&bdByteBuffer::_vftable_;
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = 0;
-  *(bool *)&this->_padding_ = param_3;
-  *(bool *)((longlong)&this->_padding_ + 1) = param_3;
+  *(bool *)&this->_padding_ = isTypeChecked;
+  *(bool *)((longlong)&this->_padding_ + 1) = isTypeChecked;
   *(undefined1 *)((longlong)&this->_padding_ + 2) = 0;
   bdHandleAssert(true,"m_data == BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.inl"
@@ -71,9 +71,9 @@ bdTaskByteBuffer::bdTaskByteBuffer(bdTaskByteBuffer *this,void *param_1,uint par
   this->m_taskDataSize = 0;
   this->m_validHeaderSize = 0;
   this->m_paddingSize = 0;
-  if (param_1 != (void *)0x0) {
-    setupTaskData(this,param_2);
-    memcpy((void *)this->_padding_,param_1,(ulonglong)param_2);
+  if (bytes != (void *)0x0) {
+    setupTaskData(this,size);
+    memcpy((void *)this->_padding_,bytes,(ulonglong)size);
   }
   return this;
 }
@@ -99,32 +99,31 @@ void __thiscall bdTaskByteBuffer::~bdTaskByteBuffer(bdTaskByteBuffer *this)
 
 // 143A70C90  deepCopy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdtaskbytebuffer.cpp:90)
 
-bool __cdecl bdTaskByteBuffer::deepCopy(bdTaskByteBuffer *param_1,bdTaskByteBuffer *param_2)
+bool __cdecl bdTaskByteBuffer::deepCopy(bdTaskByteBuffer *dst,bdTaskByteBuffer *src)
 
 {
   uint uVar1;
   uchar *puVar2;
   uchar *_Dst;
   
-  _Dst = bdMemory::allocate((ulonglong)param_2->m_taskDataSize);
+  _Dst = bdMemory::allocate((ulonglong)src->m_taskDataSize);
   if (_Dst != (uchar *)0x0) {
-    bdMemory::deallocate(param_1->m_taskData);
-    *(int *)&param_1->_padding_ = (int)param_2->_padding_;
-    *(char *)&param_1->_padding_ = (char)param_2->_padding_;
-    *(undefined1 *)((longlong)&param_1->_padding_ + 1) =
-         *(undefined1 *)((longlong)&param_2->_padding_ + 1);
-    uVar1 = param_2->m_taskDataSize;
-    param_1->m_taskDataSize = uVar1;
-    param_1->m_validHeaderSize = param_2->m_validHeaderSize;
-    param_1->m_paddingSize = param_2->m_paddingSize;
-    param_1->m_taskData = _Dst;
-    memcpy(_Dst,param_2->m_taskData,(ulonglong)uVar1);
-    puVar2 = param_1->m_taskData;
-    param_1->_padding_ = (longlong)(puVar2 + (param_2->_padding_ - (longlong)param_2->m_taskData));
-    param_1->_padding_ = (longlong)(puVar2 + (param_2->_padding_ - (longlong)param_2->m_taskData));
-    param_1->_padding_ = (longlong)(puVar2 + (param_2->_padding_ - (longlong)param_2->m_taskData));
-    param_1->m_serviceId = param_2->m_serviceId;
-    param_1->m_taskId = param_2->m_taskId;
+    bdMemory::deallocate(dst->m_taskData);
+    *(int *)&dst->_padding_ = (int)src->_padding_;
+    *(char *)&dst->_padding_ = (char)src->_padding_;
+    *(undefined1 *)((longlong)&dst->_padding_ + 1) = *(undefined1 *)((longlong)&src->_padding_ + 1);
+    uVar1 = src->m_taskDataSize;
+    dst->m_taskDataSize = uVar1;
+    dst->m_validHeaderSize = src->m_validHeaderSize;
+    dst->m_paddingSize = src->m_paddingSize;
+    dst->m_taskData = _Dst;
+    memcpy(_Dst,src->m_taskData,(ulonglong)uVar1);
+    puVar2 = dst->m_taskData;
+    dst->_padding_ = (longlong)(puVar2 + (src->_padding_ - (longlong)src->m_taskData));
+    dst->_padding_ = (longlong)(puVar2 + (src->_padding_ - (longlong)src->m_taskData));
+    dst->_padding_ = (longlong)(puVar2 + (src->_padding_ - (longlong)src->m_taskData));
+    dst->m_serviceId = src->m_serviceId;
+    dst->m_taskId = src->m_taskId;
   }
   return _Dst != (uchar *)0x0;
 }
@@ -157,17 +156,17 @@ uint __thiscall bdTaskByteBuffer::getHeaderSize(bdTaskByteBuffer *this)
 
 // 143A71230  setHeaderSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdtaskbytebuffer.cpp:138)
 
-void __thiscall bdTaskByteBuffer::setHeaderSize(bdTaskByteBuffer *this,uint param_1)
+void __thiscall bdTaskByteBuffer::setHeaderSize(bdTaskByteBuffer *this,uint size)
 
 {
   uint uVar1;
   
-  bdHandleAssert(param_1 < 0x20,"size <= maxHeaderSize",
+  bdHandleAssert(size < 0x20,"size <= maxHeaderSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdtaskbytebuffer.cpp"
                  ,"bdTaskByteBuffer::setHeaderSize",0x8b,"Invalid header size");
   uVar1 = 0x1f;
-  if (param_1 < 0x1f) {
-    uVar1 = param_1;
+  if (size < 0x1f) {
+    uVar1 = size;
   }
   this->m_validHeaderSize = uVar1;
   return;
@@ -212,48 +211,50 @@ uchar * __thiscall bdTaskByteBuffer::getPaddingStart(bdTaskByteBuffer *this)
 
 // 143A70A30  adjustPayload  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdtaskbytebuffer.cpp:160)
 
-void __thiscall bdTaskByteBuffer::adjustPayload(bdTaskByteBuffer *this,void *param_1,uint param_2)
+void __thiscall
+bdTaskByteBuffer::adjustPayload(bdTaskByteBuffer *this,void *payloadStart,uint payloadSize)
 
 {
   uchar *puVar1;
-  bool bVar2;
-  bool bVar3;
+  bool expr;
+  bool expr_00;
   
   puVar1 = this->m_taskData;
   bdHandleAssert(puVar1 != (uchar *)0x0,"hasPayload",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdtaskbytebuffer.cpp"
                  ,"bdTaskByteBuffer::adjustPayload",0xa2,"Adjusting on an instance with no payload."
                 );
-  if ((this->m_taskData < param_1) && (param_1 < this->m_taskData + this->m_taskDataSize)) {
-    bVar2 = true;
+  if ((this->m_taskData < payloadStart) && (payloadStart < this->m_taskData + this->m_taskDataSize))
+  {
+    expr = true;
   }
   else {
-    bVar2 = false;
+    expr = false;
   }
-  bdHandleAssert(bVar2,"payloadStartInBounds",
+  bdHandleAssert(expr,"payloadStartInBounds",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdtaskbytebuffer.cpp"
                  ,"bdTaskByteBuffer::adjustPayload",0xa5,"Payload start not in bounds.");
-  if ((this->m_taskData < (uchar *)((longlong)param_1 + (ulonglong)param_2)) &&
-     ((uchar *)((longlong)param_1 + (ulonglong)param_2) <= this->m_taskData + this->m_taskDataSize))
-  {
-    bVar3 = true;
+  if ((this->m_taskData < (uchar *)((longlong)payloadStart + (ulonglong)payloadSize)) &&
+     ((uchar *)((longlong)payloadStart + (ulonglong)payloadSize) <=
+      this->m_taskData + this->m_taskDataSize)) {
+    expr_00 = true;
   }
   else {
-    bVar3 = false;
+    expr_00 = false;
   }
-  bdHandleAssert(bVar3,"payloadEndInBounds",
+  bdHandleAssert(expr_00,"payloadEndInBounds",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdtaskbytebuffer.cpp"
                  ,"bdTaskByteBuffer::adjustPayload",0xa9,"Payload size puts it outside bounds.");
-  if (((puVar1 == (uchar *)0x0) || (bVar2 == false)) || (bVar3 == false)) {
+  if (((puVar1 == (uchar *)0x0) || (expr == false)) || (expr_00 == false)) {
     bdLogMessage(BD_LOG_ERROR,"err/","core/taskbytebuffer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdtaskbytebuffer.cpp"
                  ,"bdTaskByteBuffer::adjustPayload",0xb4,"Payload start and end out of bounds.");
   }
   else {
-    this->_padding_ = (longlong)param_1;
-    *(uint *)&this->_padding_ = param_2;
-    this->_padding_ = (longlong)param_1;
-    this->_padding_ = (longlong)param_1;
+    this->_padding_ = (longlong)payloadStart;
+    *(uint *)&this->_padding_ = payloadSize;
+    this->_padding_ = (longlong)payloadStart;
+    this->_padding_ = (longlong)payloadStart;
   }
   return;
 }
@@ -261,7 +262,7 @@ void __thiscall bdTaskByteBuffer::adjustPayload(bdTaskByteBuffer *this,void *par
 
 // 143A71150  resizeToFit  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdtaskbytebuffer.cpp:185)
 
-void __thiscall bdTaskByteBuffer::resizeToFit(bdTaskByteBuffer *this,uint param_1)
+void __thiscall bdTaskByteBuffer::resizeToFit(bdTaskByteBuffer *this,uint newDataSize)
 
 {
   int iVar1;
@@ -275,17 +276,17 @@ void __thiscall bdTaskByteBuffer::resizeToFit(bdTaskByteBuffer *this,uint param_
   iVar1 = (int)this->_padding_;
   uVar2 = this->m_taskDataSize;
   uVar6 = (int)this->_padding_ - *(int *)&this->m_taskData;
-  uVar4 = (uVar2 - iVar1) + param_1;
+  uVar4 = (uVar2 - iVar1) + newDataSize;
   _Src = this->m_taskData;
   uVar5 = iVar1 + uVar6;
   puVar3 = bdMemory::allocate((ulonglong)uVar4);
   this->m_taskDataSize = uVar4;
   this->m_taskData = puVar3;
   memcpy(puVar3,_Src,(ulonglong)uVar6);
-  memcpy(this->m_taskData + (ulonglong)uVar6 + (ulonglong)param_1,_Src + uVar5,
+  memcpy(this->m_taskData + (ulonglong)uVar6 + (ulonglong)newDataSize,_Src + uVar5,
          (ulonglong)(uVar2 - uVar5));
   puVar3 = this->m_taskData + uVar6;
-  *(uint *)&this->_padding_ = param_1;
+  *(uint *)&this->_padding_ = newDataSize;
   this->_padding_ = (longlong)puVar3;
   this->_padding_ = (longlong)puVar3;
   this->_padding_ = (longlong)puVar3;
@@ -296,22 +297,22 @@ void __thiscall bdTaskByteBuffer::resizeToFit(bdTaskByteBuffer *this,uint param_
 
 // 143A712B0  setupTaskData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdtaskbytebuffer.cpp:209)
 
-void __thiscall bdTaskByteBuffer::setupTaskData(bdTaskByteBuffer *this,uint param_1)
+void __thiscall bdTaskByteBuffer::setupTaskData(bdTaskByteBuffer *this,uint size)
 
 {
   uchar *puVar1;
   
-  if (param_1 != 0) {
+  if (size != 0) {
     this->m_paddingSize = 0x18;
-    this->m_taskDataSize = param_1 + 0x37;
-    puVar1 = bdMemory::allocate((ulonglong)(param_1 + 0x37));
+    this->m_taskDataSize = size + 0x37;
+    puVar1 = bdMemory::allocate((ulonglong)(size + 0x37));
     this->m_taskData = puVar1;
     puVar1 = puVar1 + 0x1f;
     this->_padding_ = (longlong)puVar1;
     this->_padding_ = (longlong)puVar1;
     this->_padding_ = (longlong)puVar1;
     this->m_validHeaderSize = 0x1f;
-    *(uint *)&this->_padding_ = param_1;
+    *(uint *)&this->_padding_ = size;
     return;
   }
   this->_padding_ = this->_padding_;
@@ -322,7 +323,7 @@ void __thiscall bdTaskByteBuffer::setupTaskData(bdTaskByteBuffer *this,uint para
 
 // 143A70DA0  expand  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdtaskbytebuffer.cpp:228)
 
-bool __thiscall bdTaskByteBuffer::expand(bdTaskByteBuffer *this,uint param_1)
+bool __thiscall bdTaskByteBuffer::expand(bdTaskByteBuffer *this,uint increaseSize)
 
 {
   uint uVar1;
@@ -353,7 +354,7 @@ bool __thiscall bdTaskByteBuffer::expand(bdTaskByteBuffer *this,uint param_1)
       iVar3 = (int)this->_padding_;
       uVar4 = this->m_validHeaderSize;
       this->m_taskData = (uchar *)0x0;
-      *(uint *)&this->_padding_ = iVar3 + param_1;
+      *(uint *)&this->_padding_ = iVar3 + increaseSize;
       (**(code **)(this->_padding_ + 8))();
       bVar8 = this->m_taskData != (uchar *)0x0;
       if (bVar8) {
@@ -388,8 +389,8 @@ bool __thiscall bdTaskByteBuffer::expand(bdTaskByteBuffer *this,uint param_1)
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdtaskbytebuffer.cpp"
                ,"bdTaskByteBuffer::expand",0x13d,
                "Expanding unallocated buffer; allocating with %d Bytes.");
-  *(uint *)&this->_padding_ = param_1;
-  setupTaskData(this,param_1);
+  *(uint *)&this->_padding_ = increaseSize;
+  setupTaskData(this,increaseSize);
   if (this->m_taskData == (uchar *)0x0) {
     bdHandleAssert(false,"false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdtaskbytebuffer.cpp"

@@ -18,8 +18,8 @@ hclClothPickingAction::hclClothPickingAction(hclClothPickingAction *this)
 
 void __thiscall
 hclClothPickingAction::apply
-          (hclClothPickingAction *this,hclSimClothInstance *param_1,float param_2,
-          hkVector4f *param_3)
+          (hclClothPickingAction *this,hclSimClothInstance *simClothInstance,float timestep,
+          hkVector4f *forceAccumulatorInOut)
 
 {
   float fVar1;
@@ -32,7 +32,8 @@ hclClothPickingAction::apply
   if ((this->m_beingDragged).m_bool != '\0') {
     fVar1 = this->m_stiffness;
     pauVar6 = (undefined1 (*) [16])
-              ((longlong)this->m_particleIndex * 0x10 + *(longlong *)&param_1->m_particlePositions);
+              ((longlong)this->m_particleIndex * 0x10 +
+              *(longlong *)&simClothInstance->m_particlePositions);
     auVar2 = vsubps_avx((undefined1  [16])(this->m_currentGoalPos).m_quad,*pauVar6);
     fVar3 = *(float *)(*pauVar6 + 4);
     fVar4 = *(float *)(*pauVar6 + 8);
@@ -60,10 +61,10 @@ hkBool __thiscall hclClothPickingAction::isActive(hclClothPickingAction *this)
 
 // 142DA4500  startDragging  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/clothpickingaction/hclclothpickingaction.cpp:40)
 
-void __thiscall hclClothPickingAction::startDragging(hclClothPickingAction *this,int param_1)
+void __thiscall hclClothPickingAction::startDragging(hclClothPickingAction *this,int particleIndex)
 
 {
-  this->m_particleIndex = param_1;
+  this->m_particleIndex = particleIndex;
   return;
 }
 
@@ -80,14 +81,14 @@ void __thiscall hclClothPickingAction::stopDragging(hclClothPickingAction *this)
 
 // 142DA43A0  dragTo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/clothpickingaction/hclclothpickingaction.cpp:51)
 
-void __thiscall hclClothPickingAction::dragTo(hclClothPickingAction *this,hkVector4f *param_1)
+void __thiscall hclClothPickingAction::dragTo(hclClothPickingAction *this,hkVector4f *goalPos)
 
 {
   ulong64 uVar1;
   
   (this->m_beingDragged).m_bool = '\x01';
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_currentGoalPos).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (goalPos->m_quad).m128_u64[1];
+  (this->m_currentGoalPos).m_quad.m128_u64[0] = (goalPos->m_quad).m128_u64[0];
   (this->m_currentGoalPos).m_quad.m128_u64[1] = uVar1;
   return;
 }
@@ -97,8 +98,8 @@ void __thiscall hclClothPickingAction::dragTo(hclClothPickingAction *this,hkVect
 
 void __cdecl
 hclClothPickingAction::findClosestParticle
-          (float param_1,hclSimClothInstance *param_2,hkVector4f *param_3,int *param_4,
-          float *param_5)
+          (float maxDistance,hclSimClothInstance *cloth,hkVector4f *clothWorldPos,
+          int *particleIndexOut,float *distSqOut)
 
 {
   undefined1 auVar1 [16];
@@ -107,23 +108,22 @@ hclClothPickingAction::findClosestParticle
   undefined1 auVar4 [64];
   
   iVar2 = 0;
-  *param_4 = -1;
-  auVar4 = ZEXT464((uint)(param_1 * param_1));
-  if (0 < *(int *)&(param_2->m_particlePositions).field_0x8) {
+  *particleIndexOut = -1;
+  auVar4 = ZEXT464((uint)(maxDistance * maxDistance));
+  if (0 < *(int *)&(cloth->m_particlePositions).field_0x8) {
     lVar3 = 0;
     do {
-      auVar1 = vsubps_avx((undefined1  [16])param_3->m_quad,
-                          *(undefined1 (*) [16])(*(longlong *)&param_2->m_particlePositions + lVar3)
-                         );
+      auVar1 = vsubps_avx((undefined1  [16])clothWorldPos->m_quad,
+                          *(undefined1 (*) [16])(*(longlong *)&cloth->m_particlePositions + lVar3));
       auVar1 = vdpps_avx(auVar1,auVar1,0x7f);
       if (auVar1._0_4_ < auVar4._0_4_) {
-        *param_5 = auVar1._0_4_;
-        *param_4 = iVar2;
+        *distSqOut = auVar1._0_4_;
+        *particleIndexOut = iVar2;
         auVar4 = ZEXT1664(auVar1);
       }
       iVar2 = iVar2 + 1;
       lVar3 = lVar3 + 0x10;
-    } while (iVar2 < *(int *)&(param_2->m_particlePositions).field_0x8);
+    } while (iVar2 < *(int *)&(cloth->m_particlePositions).field_0x8);
   }
   return;
 }
@@ -133,7 +133,8 @@ hclClothPickingAction::findClosestParticle
 
 void __cdecl
 hclClothPickingAction::findClosestParticle
-          (float param_1,hclClothInstance *param_2,hkVector4f *param_3,int *param_4,int *param_5)
+          (float maxDistance,hclClothInstance *cloth,hkVector4f *clothWorldPos,int *instanceIndexOut
+          ,int *particleIndexOut)
 
 {
   int *piVar1;
@@ -141,25 +142,25 @@ hclClothPickingAction::findClosestParticle
   longlong lVar3;
   float local_res8 [2];
   
-  piVar1 = param_5;
+  piVar1 = particleIndexOut;
   iVar2 = 0;
-  *param_4 = -1;
-  local_res8[0] = param_1 * param_1;
-  *param_5 = -1;
-  if (0 < *(int *)&(param_2->m_simClothInstances).field_0x8) {
+  *instanceIndexOut = -1;
+  local_res8[0] = maxDistance * maxDistance;
+  *particleIndexOut = -1;
+  if (0 < *(int *)&(cloth->m_simClothInstances).field_0x8) {
     lVar3 = 0;
     do {
       findClosestParticle(local_res8[0],
                           *(hclSimClothInstance **)
-                           (lVar3 + *(longlong *)&param_2->m_simClothInstances),param_3,
-                          (int *)&param_5,local_res8);
-      if (-1 < (int)param_5) {
-        *param_4 = iVar2;
-        *piVar1 = (int)param_5;
+                           (lVar3 + *(longlong *)&cloth->m_simClothInstances),clothWorldPos,
+                          (int *)&particleIndexOut,local_res8);
+      if (-1 < (int)particleIndexOut) {
+        *instanceIndexOut = iVar2;
+        *piVar1 = (int)particleIndexOut;
       }
       iVar2 = iVar2 + 1;
       lVar3 = lVar3 + 8;
-    } while (iVar2 < *(int *)&(param_2->m_simClothInstances).field_0x8);
+    } while (iVar2 < *(int *)&(cloth->m_simClothInstances).field_0x8);
   }
   return;
 }

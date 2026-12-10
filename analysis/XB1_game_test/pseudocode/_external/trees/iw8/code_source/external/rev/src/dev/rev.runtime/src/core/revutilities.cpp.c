@@ -2,7 +2,7 @@
 
 // 1434E30E0  Convert  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:16)
 
-float __cdecl CrankcaseAudio::Curve::Convert(float param_1,eCurveType param_2)
+float __cdecl CrankcaseAudio::Curve::Convert(float input,eCurveType curve)
 
 {
   undefined1 auVar1 [16];
@@ -13,16 +13,16 @@ float __cdecl CrankcaseAudio::Curve::Convert(float param_1,eCurveType param_2)
   undefined1 auVar5 [16];
   
   auVar4._4_60_ = in_register_00001204;
-  auVar4._0_4_ = param_1;
+  auVar4._0_4_ = input;
   fVar2 = 1.0;
-  if (param_1 <= 1.0) {
+  if (input <= 1.0) {
     auVar5._0_12_ = ZEXT812(0);
     auVar5._12_4_ = 0;
     auVar1 = vcmpss_avx(auVar4._0_16_,auVar5,1);
     auVar1 = vblendvps_avx(auVar4._0_16_,auVar5,auVar1);
     fVar2 = auVar1._0_4_;
   }
-  switch(param_2) {
+  switch(curve) {
   case CURVE_TYPE_S_CURVE:
     dVar3 = cos((double)fVar2 * 3.141592653589793);
     return (float)(1.0 - dVar3) * 0.5;
@@ -46,8 +46,7 @@ float __cdecl CrankcaseAudio::Curve::Convert(float param_1,eCurveType param_2)
 
 // 1434E3740  Restrict  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:41)
 
-void __cdecl
-CrankcaseAudio::Clamp::Restrict(float *param_1,float param_2,float param_3,float param_4)
+void __cdecl CrankcaseAudio::Clamp::Restrict(float *value,float target,float maxUp,float maxDown)
 
 {
   undefined1 auVar1 [16];
@@ -58,39 +57,39 @@ CrankcaseAudio::Clamp::Restrict(float *param_1,float param_2,float param_3,float
   undefined1 in_register_00001284 [12];
   undefined1 in_register_000012c4 [12];
   
-  fVar3 = param_2 - *param_1;
+  fVar3 = target - *value;
   auVar1._4_12_ = in_register_00001284;
-  auVar1._0_4_ = param_3;
+  auVar1._0_4_ = maxUp;
   auVar1 = vcmpss_avx(auVar1,ZEXT416((uint)fVar3),1);
   auVar2._4_12_ = in_register_00001284;
-  auVar2._0_4_ = param_3;
+  auVar2._0_4_ = maxUp;
   auVar1 = vblendvps_avx(ZEXT416((uint)fVar3),auVar2,auVar1);
   auVar4._4_12_ = in_register_000012c4;
-  auVar4._0_4_ = param_4;
+  auVar4._0_4_ = maxDown;
   auVar2 = vcmpss_avx(ZEXT416((uint)fVar3),auVar4,1);
   auVar5._4_12_ = in_register_000012c4;
-  auVar5._0_4_ = param_4;
+  auVar5._0_4_ = maxDown;
   auVar1 = vblendvps_avx(auVar1,auVar5,auVar2);
-  *param_1 = auVar1._0_4_ + *param_1;
+  *value = auVar1._0_4_ + *value;
   return;
 }
 
 
 // 1434E3700  RandomInt  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:59)
 
-int __cdecl CrankcaseAudio::RandomInt(int param_1,int param_2)
+int __cdecl CrankcaseAudio::RandomInt(int Max,int Min)
 
 {
   int iVar1;
   
   iVar1 = ::rand();
-  return param_2 + iVar1 % (param_1 - param_2);
+  return Min + iVar1 % (Max - Min);
 }
 
 
 // 1434E3690  RandomFloat  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:66)
 
-float __cdecl CrankcaseAudio::RandomFloat(float param_1,float param_2)
+float __cdecl CrankcaseAudio::RandomFloat(float max,float min)
 
 {
   undefined1 auVar1 [16];
@@ -99,11 +98,11 @@ float __cdecl CrankcaseAudio::RandomFloat(float param_1,float param_2)
   undefined1 auVar3 [64];
   
   auVar3._4_60_ = in_register_00001204;
-  auVar3._0_4_ = param_1;
+  auVar3._0_4_ = max;
   auVar3 = ZEXT1664(auVar3._0_16_);
   uVar2 = ::rand();
   auVar1 = vcvtdq2pd_avx(ZEXT416(uVar2));
-  return (float)(auVar1._0_8_ * 3.0517578125e-05) * (auVar3._0_4_ - param_2) + param_2;
+  return (float)(auVar1._0_8_ * 3.0517578125e-05) * (auVar3._0_4_ - min) + min;
 }
 
 
@@ -121,17 +120,17 @@ void __cdecl CrankcaseAudio::ResetRandomGenerator(void)
 
 // 1434E3200  EqualPowerCrossfade  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:80)
 
-void __cdecl CrankcaseAudio::EqualPowerCrossfade(float *param_1,float *param_2,float param_3)
+void __cdecl CrankcaseAudio::EqualPowerCrossfade(float *TOut,float *TIn,float T)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [64];
   
-  auVar2 = ZEXT864((ulonglong)((double)param_3 * 1.5707963267948966));
+  auVar2 = ZEXT864((ulonglong)((double)T * 1.5707963267948966));
   __libm_sse2_sincos_();
   auVar1 = vshufpd_avx(auVar2._0_16_,auVar2._0_16_,1);
-  *param_1 = (float)auVar1._0_8_ * *param_1;
-  *param_2 = (float)auVar2._0_8_ * *param_2;
+  *TOut = (float)auVar1._0_8_ * *TOut;
+  *TIn = (float)auVar2._0_8_ * *TIn;
   return;
 }
 
@@ -154,13 +153,13 @@ Interpolation * __thiscall CrankcaseAudio::Interpolation::Interpolation(Interpol
 
 void __thiscall
 CrankcaseAudio::Interpolation::Init
-          (Interpolation *this,float param_1,float param_2,float param_3,eCurveType param_4)
+          (Interpolation *this,float start,float end,float duration,eCurveType curveType)
 
 {
-  this->mCurveType = param_4;
-  this->mStart = param_1;
-  this->mEnd = param_2;
-  this->mDuration = param_3;
+  this->mCurveType = curveType;
+  this->mStart = start;
+  this->mEnd = end;
+  this->mDuration = duration;
   this->mElapsedTime = 0.0;
   return;
 }
@@ -190,12 +189,12 @@ float __thiscall CrankcaseAudio::Interpolation::GetValue(Interpolation *this)
 
 // 1434E3770  Update  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:136)
 
-float __thiscall CrankcaseAudio::Interpolation::Update(Interpolation *this,float param_1)
+float __thiscall CrankcaseAudio::Interpolation::Update(Interpolation *this,float deltaTime)
 
 {
   float fVar1;
   
-  this->mElapsedTime = param_1 + this->mElapsedTime;
+  this->mElapsedTime = deltaTime + this->mElapsedTime;
   fVar1 = GetValue(this);
   return fVar1;
 }
@@ -204,13 +203,13 @@ float __thiscall CrankcaseAudio::Interpolation::Update(Interpolation *this,float
 // 1434E3790  Update  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:143)
 
 float __thiscall
-CrankcaseAudio::Interpolation::Update(Interpolation *this,float param_1,float param_2)
+CrankcaseAudio::Interpolation::Update(Interpolation *this,float deltaTime,float newTarget)
 
 {
   float fVar1;
   
-  this->mElapsedTime = param_1 + this->mElapsedTime;
-  this->mEnd = param_2;
+  this->mElapsedTime = deltaTime + this->mElapsedTime;
+  this->mEnd = newTarget;
   fVar1 = GetValue(this);
   return fVar1;
 }
@@ -239,13 +238,13 @@ bool __thiscall CrankcaseAudio::Interpolation::IsFinished(Interpolation *this)
 
 // 1434E35B0  Init  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:163)
 
-void __thiscall CrankcaseAudio::Slope::Init(Slope *this,SlopeData *param_1)
+void __thiscall CrankcaseAudio::Slope::Init(Slope *this,SlopeData *_data)
 
 {
   undefined8 uVar1;
   
-  uVar1 = *(undefined8 *)param_1->Max;
-  *(undefined8 *)(this->mData).Min = *(undefined8 *)param_1->Min;
+  uVar1 = *(undefined8 *)_data->Max;
+  *(undefined8 *)(this->mData).Min = *(undefined8 *)_data->Min;
   *(undefined8 *)(this->mData).Max = uVar1;
   return;
 }
@@ -253,27 +252,26 @@ void __thiscall CrankcaseAudio::Slope::Init(Slope *this,SlopeData *param_1)
 
 // 1434E35F0  Init  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:168)
 
-void __thiscall
-CrankcaseAudio::Slope::Init(Slope *this,float param_1,float param_2,float param_3,float param_4)
+void __thiscall CrankcaseAudio::Slope::Init(Slope *this,float MinX,float MinY,float MaxX,float MaxY)
 
 {
-  (this->mData).Max[1] = param_4;
-  (this->mData).Min[0] = param_1;
-  (this->mData).Min[1] = param_2;
-  (this->mData).Max[0] = param_3;
+  (this->mData).Max[1] = MaxY;
+  (this->mData).Min[0] = MinX;
+  (this->mData).Min[1] = MinY;
+  (this->mData).Max[0] = MaxX;
   return;
 }
 
 
 // 1434E35C0  Init  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:177)
 
-void __thiscall CrankcaseAudio::Slope::Init(Slope *this,MinMax *param_1)
+void __thiscall CrankcaseAudio::Slope::Init(Slope *this,MinMax *minMax)
 
 {
   float fVar1;
   
-  fVar1 = param_1->Max;
-  (this->mData).Min[1] = param_1->Min;
+  fVar1 = minMax->Max;
+  (this->mData).Min[1] = minMax->Min;
   (this->mData).Max[1] = fVar1;
   (this->mData).Min[0] = 0.0;
   (this->mData).Max[0] = 1.0;
@@ -283,7 +281,7 @@ void __thiscall CrankcaseAudio::Slope::Init(Slope *this,MinMax *param_1)
 
 // 1434E3340  GetValue  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:183)
 
-float __thiscall CrankcaseAudio::Slope::GetValue(Slope *this,float param_1)
+float __thiscall CrankcaseAudio::Slope::GetValue(Slope *this,float xCoord)
 
 {
   float fVar1;
@@ -292,15 +290,15 @@ float __thiscall CrankcaseAudio::Slope::GetValue(Slope *this,float param_1)
   float fVar4;
   
   fVar3 = (this->mData).Max[0];
-  if (fVar3 < param_1) {
+  if (fVar3 < xCoord) {
     return (this->mData).Max[1];
   }
   fVar1 = (this->mData).Min[0];
-  if (param_1 < fVar1) {
+  if (xCoord < fVar1) {
     return (this->mData).Min[1];
   }
   fVar4 = 1.0;
-  fVar3 = (param_1 - fVar1) / (fVar3 - fVar1);
+  fVar3 = (xCoord - fVar1) / (fVar3 - fVar1);
   if (fVar3 <= 1.0) {
     auVar2 = vcmpss_avx(ZEXT416((uint)fVar3),ZEXT816(0),1);
     auVar2 = vblendvps_avx(ZEXT416((uint)fVar3),ZEXT816(0),auVar2);
@@ -312,7 +310,7 @@ float __thiscall CrankcaseAudio::Slope::GetValue(Slope *this,float param_1)
 
 // 1434E33C0  GetValue  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:188)
 
-float __thiscall CrankcaseAudio::Slope::GetValue(Slope *this,float param_1,eCurveType param_2)
+float __thiscall CrankcaseAudio::Slope::GetValue(Slope *this,float xCoord,eCurveType curveType)
 
 {
   float fVar1;
@@ -325,20 +323,20 @@ float __thiscall CrankcaseAudio::Slope::GetValue(Slope *this,float param_1,eCurv
   undefined1 extraout_var_00 [56];
   
   fVar6 = (this->mData).Max[0];
-  if (fVar6 < param_1) {
+  if (fVar6 < xCoord) {
     return (this->mData).Max[1];
   }
   fVar1 = (this->mData).Min[0];
-  if (fVar1 <= param_1) {
+  if (fVar1 <= xCoord) {
     auVar5 = ZEXT464(0x3f800000);
-    fVar6 = (param_1 - fVar1) / (fVar6 - fVar1);
+    fVar6 = (xCoord - fVar1) / (fVar6 - fVar1);
     if (fVar6 <= 1.0) {
       auVar2 = vcmpss_avx(ZEXT416((uint)fVar6),ZEXT816(0),1);
       auVar2 = vblendvps_avx(ZEXT416((uint)fVar6),ZEXT816(0),auVar2);
       auVar5 = ZEXT1664(auVar2);
     }
     fVar6 = auVar5._0_4_;
-    switch(param_2) {
+    switch(curveType) {
     case CURVE_TYPE_S_CURVE:
       dVar3 = cos((double)fVar6 * 3.141592653589793);
       auVar5 = ZEXT464((uint)((float)(1.0 - dVar3) * 0.5));
@@ -384,7 +382,7 @@ Oscillation * __thiscall CrankcaseAudio::Oscillation::Oscillation(Oscillation *t
 
 // 1434E37B0  Update  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revutilities.cpp:213)
 
-float __thiscall CrankcaseAudio::Oscillation::Update(Oscillation *this,float param_1)
+float __thiscall CrankcaseAudio::Oscillation::Update(Oscillation *this,float deltaTime)
 
 {
   float fVar1;
@@ -393,7 +391,7 @@ float __thiscall CrankcaseAudio::Oscillation::Update(Oscillation *this,float par
   undefined1 auVar4 [64];
   float fVar5;
   
-  fVar1 = param_1 + this->elapsed;
+  fVar1 = deltaTime + this->elapsed;
   fVar3 = this->FadeDuration;
   fVar5 = 0.0;
   this->elapsed = fVar1;
@@ -439,24 +437,25 @@ bool __thiscall CrankcaseAudio::Oscillation::IsFinished(Oscillation *this)
 
 void __thiscall
 CrankcaseAudio::Oscillation::Init
-          (Oscillation *this,float param_1,float param_2,float param_3,float param_4,float param_5)
+          (Oscillation *this,float _Amp,float _Freq,float _Duration,float _Phase,
+          float _ConstantOffset)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined1 in_register_000012c4 [12];
   
-  this->Phase = param_4;
-  this->Freq = param_2;
+  this->Phase = _Phase;
+  this->Freq = _Freq;
   auVar1._4_12_ = in_register_000012c4;
-  auVar1._0_4_ = param_3;
+  auVar1._0_4_ = _Duration;
   auVar1 = vcmpss_avx(auVar1,SUB6416(ZEXT464(0x3c75c28f),0),1);
-  this->Amp = param_1;
+  this->Amp = _Amp;
   auVar2._4_12_ = in_register_000012c4;
-  auVar2._0_4_ = param_3;
+  auVar2._0_4_ = _Duration;
   auVar1 = vblendvps_avx(auVar2,SUB6416(ZEXT464(0x3c75c28f),0),auVar1);
   this->FadeDuration = auVar1._0_4_;
-  this->ConstantOffset = param_5;
+  this->ConstantOffset = _ConstantOffset;
   this->elapsed = 0.0;
   return;
 }

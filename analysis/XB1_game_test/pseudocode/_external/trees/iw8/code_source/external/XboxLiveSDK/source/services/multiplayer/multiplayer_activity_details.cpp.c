@@ -162,7 +162,7 @@ xbox::services::multiplayer::multiplayer_activity_details::_Deserialize
   wchar_t *pwVar11;
   void *pvVar12;
   ulonglong uVar13;
-  wchar_t ******ppppppwVar14;
+  wchar_t ******_Ptr;
   undefined1 auStackY_368 [32];
   error_code local_338;
   value local_328;
@@ -426,13 +426,13 @@ xbox::services::multiplayer::multiplayer_activity_details::_Deserialize
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                 ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  (local_188 + 0x20),pwVar11,local_98);
-      ppppppwVar14 = local_88;
+      _Ptr = local_88;
       if (7 < local_70) {
-        ppppppwVar14 = (wchar_t ******)local_88[0];
+        _Ptr = (wchar_t ******)local_88[0];
       }
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                 ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 (local_188 + 0x40),(wchar_t *)ppppppwVar14,local_78);
+                 (local_188 + 0x40),(wchar_t *)_Ptr,local_78);
       local_248._16_8_ = 0;
       local_248._24_8_ = 7;
       local_248._0_2_ = 0;
@@ -796,7 +796,7 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_activity_details> * __
 xbox::services::xbox_live_result<xbox::services::multiplayer::multiplayer_activity_details>::
 xbox_live_result<xbox::services::multiplayer::multiplayer_activity_details>
           (xbox_live_result<xbox::services::multiplayer::multiplayer_activity_details> *this,
-          multiplayer_activity_details *param_1)
+          multiplayer_activity_details *payload)
 
 {
   undefined8 uVar1;
@@ -807,86 +807,86 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_activity_details>
   
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_serviceConfigurationId.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_sessionReference).m_serviceConfigurationId.field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_sessionReference).m_serviceConfigurationId.field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_sessionReference).m_serviceConfigurationId.field_0x18;
+  uVar1 = *(undefined8 *)&(payload->m_sessionReference).m_serviceConfigurationId.field_0x8;
+  uVar2 = *(undefined8 *)&(payload->m_sessionReference).m_serviceConfigurationId.field_0x10;
+  uVar3 = *(undefined8 *)&(payload->m_sessionReference).m_serviceConfigurationId.field_0x18;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_serviceConfigurationId =
-       *(undefined8 *)&(param_1->m_sessionReference).m_serviceConfigurationId;
+       *(undefined8 *)&(payload->m_sessionReference).m_serviceConfigurationId;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_serviceConfigurationId.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_serviceConfigurationId.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_serviceConfigurationId.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_sessionReference).m_serviceConfigurationId.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_sessionReference).m_serviceConfigurationId.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_sessionReference).m_serviceConfigurationId = 0;
+  *(undefined8 *)&(payload->m_sessionReference).m_serviceConfigurationId.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_sessionReference).m_serviceConfigurationId.field_0x18 = 7;
+  *(undefined2 *)&(payload->m_sessionReference).m_serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_sessionTemplateName.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_sessionTemplateName.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_sessionReference).m_sessionTemplateName.field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_sessionReference).m_sessionTemplateName.field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_sessionReference).m_sessionTemplateName.field_0x18;
+  uVar1 = *(undefined8 *)&(payload->m_sessionReference).m_sessionTemplateName.field_0x8;
+  uVar2 = *(undefined8 *)&(payload->m_sessionReference).m_sessionTemplateName.field_0x10;
+  uVar3 = *(undefined8 *)&(payload->m_sessionReference).m_sessionTemplateName.field_0x18;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_sessionTemplateName =
-       *(undefined8 *)&(param_1->m_sessionReference).m_sessionTemplateName;
+       *(undefined8 *)&(payload->m_sessionReference).m_sessionTemplateName;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_sessionTemplateName.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_sessionTemplateName.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_sessionTemplateName.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_sessionReference).m_sessionTemplateName.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_sessionReference).m_sessionTemplateName.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_sessionReference).m_sessionTemplateName = 0;
+  *(undefined8 *)&(payload->m_sessionReference).m_sessionTemplateName.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_sessionReference).m_sessionTemplateName.field_0x18 = 7;
+  *(undefined2 *)&(payload->m_sessionReference).m_sessionTemplateName = 0;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_sessionName.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_sessionName.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_sessionReference).m_sessionName.field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_sessionReference).m_sessionName.field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_sessionReference).m_sessionName.field_0x18;
+  uVar1 = *(undefined8 *)&(payload->m_sessionReference).m_sessionName.field_0x8;
+  uVar2 = *(undefined8 *)&(payload->m_sessionReference).m_sessionName.field_0x10;
+  uVar3 = *(undefined8 *)&(payload->m_sessionReference).m_sessionName.field_0x18;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_sessionName =
-       *(undefined8 *)&(param_1->m_sessionReference).m_sessionName;
+       *(undefined8 *)&(payload->m_sessionReference).m_sessionName;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_sessionName.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_sessionName.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_payload).m_sessionReference.m_sessionName.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_sessionReference).m_sessionName.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_sessionReference).m_sessionName.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_sessionReference).m_sessionName = 0;
+  *(undefined8 *)&(payload->m_sessionReference).m_sessionName.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_sessionReference).m_sessionName.field_0x18 = 7;
+  *(undefined2 *)&(payload->m_sessionReference).m_sessionName = 0;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_handleId).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_handleId).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_handleId).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_handleId = *(undefined8 *)&param_1->m_handleId;
+  uVar1 = *(undefined8 *)&(payload->m_handleId).field_0x8;
+  uVar2 = *(undefined8 *)&(payload->m_handleId).field_0x10;
+  uVar3 = *(undefined8 *)&(payload->m_handleId).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_handleId = *(undefined8 *)&payload->m_handleId;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_handleId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_handleId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_handleId = 0;
-  (this->m_payload).m_titleId = param_1->m_titleId;
-  (this->m_payload).m_visibility = param_1->m_visibility;
-  (this->m_payload).m_joinRestriction = param_1->m_joinRestriction;
-  (this->m_payload).m_closed = param_1->m_closed;
+  *(undefined8 *)&(payload->m_handleId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_handleId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_handleId = 0;
+  (this->m_payload).m_titleId = payload->m_titleId;
+  (this->m_payload).m_visibility = payload->m_visibility;
+  (this->m_payload).m_joinRestriction = payload->m_joinRestriction;
+  (this->m_payload).m_closed = payload->m_closed;
   *(undefined8 *)&(this->m_payload).m_ownerXboxUserId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_ownerXboxUserId.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_ownerXboxUserId).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_ownerXboxUserId).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_ownerXboxUserId).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_ownerXboxUserId = *(undefined8 *)&param_1->m_ownerXboxUserId;
+  uVar1 = *(undefined8 *)&(payload->m_ownerXboxUserId).field_0x8;
+  uVar2 = *(undefined8 *)&(payload->m_ownerXboxUserId).field_0x10;
+  uVar3 = *(undefined8 *)&(payload->m_ownerXboxUserId).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_ownerXboxUserId = *(undefined8 *)&payload->m_ownerXboxUserId;
   *(undefined8 *)&(this->m_payload).m_ownerXboxUserId.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_ownerXboxUserId.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_payload).m_ownerXboxUserId.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_ownerXboxUserId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_ownerXboxUserId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_ownerXboxUserId = 0;
-  (this->m_payload).m_maxMembersCount = param_1->m_maxMembersCount;
-  (this->m_payload).m_membersCount = param_1->m_membersCount;
+  *(undefined8 *)&(payload->m_ownerXboxUserId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_ownerXboxUserId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_ownerXboxUserId = 0;
+  (this->m_payload).m_maxMembersCount = payload->m_maxMembersCount;
+  (this->m_payload).m_membersCount = payload->m_membersCount;
   web::json::value::value
             (&(this->m_payload).m_customSessionPropertiesJson,
-             &param_1->m_customSessionPropertiesJson);
+             &payload->m_customSessionPropertiesJson);
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar4 = (error_category *)xbox_services_error_code_category();
-  local_20 = (ulonglong)param_1 & 0xffffffff00000000;
+  local_20 = (ulonglong)payload & 0xffffffff00000000;
   *(ulonglong *)&this->m_errorCode = local_20;
   (this->m_errorCode)._Mycat = peVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  multiplayer::multiplayer_activity_details::~multiplayer_activity_details(param_1);
+  multiplayer::multiplayer_activity_details::~multiplayer_activity_details(payload);
   return this;
 }
 
@@ -900,8 +900,8 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_activity_details> * __
 xbox::services::xbox_live_result<xbox::services::multiplayer::multiplayer_activity_details>::
 xbox_live_result<xbox::services::multiplayer::multiplayer_activity_details>
           (xbox_live_result<xbox::services::multiplayer::multiplayer_activity_details> *this,
-          error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+          error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -911,8 +911,8 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_activity_details>
   undefined8 uVar5;
   undefined8 uVar6;
   undefined4 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *local_20;
@@ -920,43 +920,43 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_activity_details>
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_2;
+  local_20 = errorMessage;
   multiplayer::multiplayer_activity_details::multiplayer_activity_details(&this->m_payload);
-  uVar7 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    uVar9 = uVar1 + 1;
-    pvVar2 = *(void **)param_2;
-    pvVar8 = pvVar2;
-    if (0xfff < uVar9) {
-      uVar9 = uVar1 + 0x28;
-      pvVar8 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
+    size = uVar1 + 1;
+    pvVar2 = *(void **)errorMessage;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = uVar1 + 0x28;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

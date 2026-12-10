@@ -23,18 +23,18 @@ bdCrossPlatformUser * __thiscall bdCrossPlatformUser::bdCrossPlatformUser(bdCros
 // 1435A85C0  deserializeFromJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdcrossplatformuser.cpp:18)
 
 bool __thiscall
-bdCrossPlatformUser::deserializeFromJSON(bdCrossPlatformUser *this,bdJSONDeserializer *param_1)
+bdCrossPlatformUser::deserializeFromJSON(bdCrossPlatformUser *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
   bool bVar2;
   uint uVar3;
-  uint uVar4;
+  uint index;
   bdJSONDeserializer local_50;
   bdJSONDeserializer local_30;
   
   bdJSONDeserializer::bdJSONDeserializer(&local_50);
-  bVar1 = bdJSONDeserializer::getArray(param_1,"accounts",&local_50);
+  bVar1 = bdJSONDeserializer::getArray(json,"accounts",&local_50);
   bVar2 = bdJSONDeserializer::isArray(&local_50);
   if (bVar1) {
     if (bVar2) {
@@ -43,24 +43,24 @@ bdCrossPlatformUser::deserializeFromJSON(bdCrossPlatformUser *this,bdJSONDeseria
         uVar3 = 0x10;
       }
       this->m_numAccounts = uVar3;
-      uVar4 = 0;
+      index = 0;
       bVar2 = true;
       if (uVar3 != 0) {
         do {
           bdJSONDeserializer::bdJSONDeserializer(&local_30);
           if (((bVar2 == false) ||
-              (bVar1 = bdJSONDeserializer::getObject(&local_50,uVar4,&local_30), !bVar1)) ||
+              (bVar1 = bdJSONDeserializer::getObject(&local_50,index,&local_30), !bVar1)) ||
              (bVar1 = bdCrossPlatformAccount::deserializeFromJSON
-                                (this->m_linkedAccounts + uVar4,&local_30), !bVar1)) {
+                                (this->m_linkedAccounts + index,&local_30), !bVar1)) {
             bVar1 = false;
           }
           else {
             bVar1 = true;
           }
           bdJSONDeserializer::~bdJSONDeserializer(&local_30);
-          uVar4 = uVar4 + 1;
+          index = index + 1;
           bVar2 = bVar1;
-        } while (uVar4 < this->m_numAccounts);
+        } while (index < this->m_numAccounts);
       }
     }
     else {

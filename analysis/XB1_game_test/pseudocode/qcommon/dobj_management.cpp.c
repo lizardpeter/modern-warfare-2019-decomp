@@ -65,19 +65,19 @@ int __cdecl Com_GetDobjCount(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObj * __cdecl Com_GetServerDObjForEntnum(int param_1)
+DObj * __cdecl Com_GetServerDObjForEntnum(int handle)
 
 {
   short sVar1;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( handle ) < (unsigned)( ( sizeof( *array_counter( serverObjMap ) ) + 0 ) )"
                        ,"handle doesn\'t index ARRAY_COUNT( serverObjMap )\n\t%i not in [0, %i)");
   }
-  sVar1 = serverObjMap[param_1];
+  sVar1 = serverObjMap[handle];
   if (sVar1 != 0) {
     if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
@@ -123,7 +123,7 @@ DObj * __cdecl Com_GetServerDObjForEntnum(int param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-DObj * __cdecl Com_GetServerDObjForEnt(gentity_s *param_1)
+DObj * __cdecl Com_GetServerDObjForEnt(gentity_s *ent)
 
 {
   short sVar1;
@@ -135,7 +135,7 @@ DObj * __cdecl Com_GetServerDObjForEnt(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar2 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+  lVar2 = ((longlong)ent - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
@@ -171,7 +171,7 @@ DObj * __cdecl Com_GetServerDObjForEnt(gentity_s *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Com_ClientDObjClearSubmitted(LocalClientNum_t param_1)
+void __cdecl Com_ClientDObjClearSubmitted(LocalClientNum_t localClientNum)
 
 {
   char *pcVar1;
@@ -180,7 +180,7 @@ void __cdecl Com_ClientDObjClearSubmitted(LocalClientNum_t param_1)
   uint uVar4;
   
   uVar4 = 0;
-  psVar3 = clientObjMap + (longlong)(int)param_1 * 0x9e5;
+  psVar3 = clientObjMap + (longlong)(int)localClientNum * 0x9e5;
   do {
     if (0x9e4 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -189,13 +189,13 @@ void __cdecl Com_ClientDObjClearSubmitted(LocalClientNum_t param_1)
                          "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                          "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
     }
-    if (0x13c9 < param_1 * 0x9e5 + uVar4) {
+    if (0x13c9 < localClientNum * 0x9e5 + uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                          ASSERT_TYPE_ASSERT,
@@ -308,7 +308,7 @@ void __cdecl Com_ClientDObjClearSubmitted(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObj * __cdecl Com_GetClientDObjBuffered(int param_1,LocalClientNum_t param_2)
+DObj * __cdecl Com_GetClientDObjBuffered(int handle,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -321,26 +321,26 @@ DObj * __cdecl Com_GetClientDObjBuffered(int param_1,LocalClientNum_t param_2)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::CLIENT_SERVER_SHARED_MEMORY ))"
                        ,"%s");
   }
-  if (0x9e4 < (uint)param_1) {
+  if (0x9e4 < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x91,
                        ASSERT_TYPE_ASSERT,
                        "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"( handle ) = %i");
   }
-  if (param_2 != LOCAL_CLIENT_0) {
+  if (localClientNum != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"( ( !localClientNum ) )","( localClientNum ) = %i");
   }
-  if (0x9e4 < (uint)param_1) {
+  if (0x9e4 < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x94,
                        ASSERT_TYPE_ASSERT,
                        "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMapBuffered ) ) + 0 ) ) )"
                        ,"( handle ) = %i");
   }
-  if (s_objCount <= (uint)(int)clientObjMapBuffered[param_1]) {
+  if (s_objCount <= (uint)(int)clientObjMapBuffered[handle]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x95,
                        ASSERT_TYPE_ASSERT,
@@ -348,8 +348,8 @@ DObj * __cdecl Com_GetClientDObjBuffered(int param_1,LocalClientNum_t param_2)
                        "clientObjMapBuffered[handle] doesn\'t index s_objCount\n\t%i not in [0, %i)"
                       );
   }
-  if (clientObjMapBuffered[param_1] != 0) {
-    return (DObj *)(s_objBuf + clientObjMapBuffered[param_1]);
+  if (clientObjMapBuffered[handle] != 0) {
+    return (DObj *)(s_objBuf + clientObjMapBuffered[handle]);
   }
   return (DObj *)0x0;
 }
@@ -357,23 +357,23 @@ DObj * __cdecl Com_GetClientDObjBuffered(int param_1,LocalClientNum_t param_2)
 
 // 1413D32D0  Com_SetServerDObjDirty  (qcommon/dobj_management.cpp:155)
 
-void __cdecl Com_SetServerDObjDirty(int param_1)
+void __cdecl Com_SetServerDObjDirty(int handle)
 
 {
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(( unsigned )handle < (( 2048 )))","%s");
   }
-  serverObjDirty[(longlong)param_1 >> 3] =
-       serverObjDirty[(longlong)param_1 >> 3] | (byte)(1 << (param_1 & 7U));
+  serverObjDirty[(longlong)handle >> 3] =
+       serverObjDirty[(longlong)handle >> 3] | (byte)(1 << (handle & 7U));
   return;
 }
 
 
 // 1413D31E0  Com_ServerDObjDirty  (qcommon/dobj_management.cpp:162)
 
-bool __cdecl Com_ServerDObjDirty(int param_1)
+bool __cdecl Com_ServerDObjDirty(int handle)
 
 {
   bool bVar1;
@@ -386,18 +386,18 @@ bool __cdecl Com_ServerDObjDirty(int param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::CLIENT_SERVER_SHARED_MEMORY ))"
                        ,"%s");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"((unsigned)handle < (( 2048 )))","%s");
   }
-  return (serverObjDirty[(longlong)param_1 >> 3] & (byte)(1 << ((byte)param_1 & 7))) != 0;
+  return (serverObjDirty[(longlong)handle >> 3] & (byte)(1 << ((byte)handle & 7))) != 0;
 }
 
 
 // 1413D2EA0  Com_ServerDObjClean  (qcommon/dobj_management.cpp:170)
 
-void __cdecl Com_ServerDObjClean(int param_1)
+void __cdecl Com_ServerDObjClean(int handle)
 
 {
   bool bVar1;
@@ -410,13 +410,13 @@ void __cdecl Com_ServerDObjClean(int param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::CLIENT_SERVER_SHARED_MEMORY ))"
                        ,"%s");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"((unsigned)handle < (( 2048 )))","%s");
   }
-  serverObjDirty[(longlong)param_1 >> 3] =
-       serverObjDirty[(longlong)param_1 >> 3] & ~(byte)(1 << (param_1 & 7U));
+  serverObjDirty[(longlong)handle >> 3] =
+       serverObjDirty[(longlong)handle >> 3] & ~(byte)(1 << (handle & 7U));
   return;
 }
 
@@ -525,7 +525,7 @@ int __cdecl Com_GetFreeDObjIndex(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl Com_BuildDObjModelList(DObjModelInstanceCount *param_1)
+int __cdecl Com_BuildDObjModelList(DObjModelInstanceCount *models)
 
 {
   char cVar1;
@@ -555,7 +555,7 @@ int __cdecl Com_BuildDObjModelList(DObjModelInstanceCount *param_1)
         pcVar3 = DObjGetName((DObj *)(s_objBuf + uVar7));
         iVar11 = 0;
         lVar9 = 0;
-        pDVar10 = param_1;
+        pDVar10 = models;
         if (0 < iVar5) {
           do {
             pcVar4 = pDVar10->modelName;
@@ -567,7 +567,7 @@ int __cdecl Com_BuildDObjModelList(DObjModelInstanceCount *param_1)
               pcVar4 = pcVar4 + 1;
             } while (cVar2 != '\0');
             if (cVar1 == cVar2) {
-              param_1[lVar9].dobjCount = param_1[lVar9].dobjCount + 1;
+              models[lVar9].dobjCount = models[lVar9].dobjCount + 1;
               break;
             }
             iVar11 = iVar11 + 1;
@@ -577,8 +577,8 @@ int __cdecl Com_BuildDObjModelList(DObjModelInstanceCount *param_1)
         }
         if (iVar11 == iVar5) {
           iVar5 = iVar5 + 1;
-          param_1[lVar9].modelName = pcVar3;
-          param_1[lVar9].dobjCount = 1;
+          models[lVar9].modelName = pcVar3;
+          models[lVar9].dobjCount = 1;
         }
       }
       uVar6 = (int)uVar7 + 1;
@@ -586,7 +586,7 @@ int __cdecl Com_BuildDObjModelList(DObjModelInstanceCount *param_1)
     } while (uVar6 < s_objCount);
   }
   std::_Sort_unchecked<_anonymous_namespace_::DObjModelInstanceCount_*,std::less<void>_>
-            (param_1,param_1 + iVar5,(longlong)iVar5,local_res8);
+            (models,models + iVar5,(longlong)iVar5,local_res8);
   Sys_LeaveCriticalSection(CRITSECT_DOBJ_ALLOC);
   return iVar5;
 }
@@ -598,46 +598,46 @@ void __cdecl Com_ListDobjModels(void)
 
 {
   int iVar1;
-  DObjModelInstanceCount *pDVar2;
-  longlong lVar3;
+  DObjModelInstanceCount *models;
+  longlong lVar2;
   
-  pDVar2 = Mem_Virtual_Alloc(0x10000,"Com_ListDobjModels",TRACK_DEBUG);
-  iVar1 = Com_BuildDObjModelList(pDVar2);
-  lVar3 = (longlong)iVar1;
+  models = Mem_Virtual_Alloc(0x10000,"Com_ListDobjModels",TRACK_DEBUG);
+  iVar1 = Com_BuildDObjModelList(models);
+  lVar2 = (longlong)iVar1;
   Com_Printf_NoFilter("Free Dobj count %d:\n");
   Com_Printf_NoFilter("Alloced Dobj Models:\n");
   if (0 < iVar1) {
     do {
       Com_Printf_NoFilter(" %s %d\n");
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
-  Mem_Virtual_Free(pDVar2);
+  Mem_Virtual_Free(models);
   return;
 }
 
 
 // 1413D2420  Com_HandleNoFreeDobjs  (qcommon/dobj_management.cpp:309)
 
-void __cdecl Com_HandleNoFreeDobjs(bool param_1)
+void __cdecl Com_HandleNoFreeDobjs(bool fromServer)
 
 {
   int iVar1;
-  DObjModelInstanceCount *pDVar2;
-  longlong lVar3;
+  DObjModelInstanceCount *models;
+  longlong lVar2;
   
-  pDVar2 = Mem_Virtual_Alloc(0x10000,"Com_HandleNoFreeDobjs",TRACK_DEBUG);
-  iVar1 = Com_BuildDObjModelList(pDVar2);
-  lVar3 = (longlong)iVar1;
+  models = Mem_Virtual_Alloc(0x10000,"Com_HandleNoFreeDobjs",TRACK_DEBUG);
+  iVar1 = Com_BuildDObjModelList(models);
+  lVar2 = (longlong)iVar1;
   Com_Printf_NoFilter("Alloced Dobj Models:\n");
   if (0 < iVar1) {
     do {
       Com_Printf_NoFilter(" %s %d\n");
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
-  Mem_Virtual_Free(pDVar2);
-  if (param_1) {
+  Mem_Virtual_Free(models);
+  if (fromServer) {
     G_DebugBlameForEntCount(false);
   }
   Sys_Error((ObfuscateErrorText)0x144012160);
@@ -671,52 +671,52 @@ void __cdecl Com_HandleNoFreeDobjs(bool param_1)
 
 DObj * __cdecl
 Com_ClientDObjCreate
-          (DObjModel *param_1,ushort param_2,XAnimTree *param_3,int param_4,LocalClientNum_t param_5
-          ,bool param_6,uint param_7)
+          (DObjModel *dobjModels,ushort numModels,XAnimTree *tree,int handle,
+          LocalClientNum_t localClientNum,bool requiresIKPreCache,uint entnum)
 
 {
   short sVar1;
-  uint uVar2;
-  DObj *pDVar3;
-  uint uVar4;
-  int iVar5;
-  bool bVar6;
+  uint key;
+  DObj *obj;
+  uint handle_00;
+  int iVar2;
+  bool bVar3;
   
-  if (param_1 == (DObjModel *)0x0) {
+  if (dobjModels == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x16d,
                        ASSERT_TYPE_ASSERT,"(dobjModels)","%s");
   }
-  if (0x9e4 < (uint)param_4) {
+  if (0x9e4 < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x16e,
                        ASSERT_TYPE_ASSERT,
                        "( ( (unsigned)handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"( handle ) = %i");
   }
-  if (0x9e4 < (uint)param_4) {
+  if (0x9e4 < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                        ASSERT_TYPE_ASSERT,
                        "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  if (LOCAL_CLIENT_1 < param_5) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                        "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
   }
-  iVar5 = param_5 * 0x9e5;
-  uVar4 = iVar5 + param_4;
-  if (0x13c9 < uVar4) {
+  iVar2 = localClientNum * 0x9e5;
+  handle_00 = iVar2 + handle;
+  if (0x13c9 < handle_00) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                        ASSERT_TYPE_ASSERT,
                        "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  sVar1 = clientObjMap[(int)uVar4];
+  sVar1 = clientObjMap[(int)handle_00];
   if (sVar1 != 0) {
     if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
@@ -731,34 +731,34 @@ Com_ClientDObjCreate
                          ASSERT_TYPE_ASSERT,"(!Com_GetClientDObj( handle, localClientNum ))","%s");
     }
   }
-  if (LOCAL_CLIENT_1 < param_5) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( (2) )",
                        "localClientNum doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
   }
-  uVar2 = Com_GetFreeDObjIndex();
-  if (uVar4 < 0x13ca) {
-    if ((int)uVar4 < iVar5) {
+  key = Com_GetFreeDObjIndex();
+  if (handle_00 < 0x13ca) {
+    if ((int)handle_00 < iVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x179,
                          ASSERT_TYPE_ASSERT,
                          "(handle >= localClientNum * ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1))"
                          ,"%s");
     }
-    if ((int)uVar4 < iVar5 + 0x9e5) {
-      if (uVar2 < s_objCount) {
-        DObjCreate(param_1,(uint)param_2,param_3,s_objBuf[(int)uVar2],param_7 + 1,CLIENT);
-        bVar6 = objFreeCount == 0;
-        clientObjMap[(int)uVar4] = (short)uVar2;
-        if (bVar6) {
+    if ((int)handle_00 < iVar2 + 0x9e5) {
+      if (key < s_objCount) {
+        DObjCreate(dobjModels,(uint)numModels,tree,s_objBuf[(int)key],entnum + 1,CLIENT);
+        bVar3 = objFreeCount == 0;
+        clientObjMap[(int)handle_00] = (short)key;
+        if (bVar3) {
           Com_HandleNoFreeDobjs(false);
         }
-        pDVar3 = (DObj *)(s_objBuf + (int)uVar2);
-        if (param_6) {
-          XAnimIKPreCacheDObj(pDVar3,uVar4,uVar2);
+        obj = (DObj *)(s_objBuf + (int)key);
+        if (requiresIKPreCache) {
+          XAnimIKPreCacheDObj(obj,handle_00,key);
         }
-        return pDVar3;
+        return obj;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x17c,
@@ -799,21 +799,21 @@ Com_ClientDObjCreate
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Com_ClientDObjClearAllSkel(LocalClientNum_t param_1)
+void __cdecl Com_ClientDObjClearAllSkel(LocalClientNum_t localClientNum)
 
 {
   short sVar1;
   longlong lVar2;
   short *psVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x19e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( (2) )",
                        "localClientNum doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
   }
   lVar2 = 0x9e5;
-  psVar3 = clientObjMap + (int)(param_1 * 0x9e5);
+  psVar3 = clientObjMap + (int)(localClientNum * 0x9e5);
   do {
     sVar1 = *psVar3;
     if (sVar1 != 0) {
@@ -855,56 +855,58 @@ void __cdecl Com_ClientDObjClearAllSkel(LocalClientNum_t param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 DObj * __cdecl
-Com_ServerDObjCreate(DObjModel *param_1,ushort param_2,XAnimTree *param_3,int param_4,bool param_5)
+Com_ServerDObjCreate
+          (DObjModel *dobjModels,ushort numModels,XAnimTree *tree,int handle,bool requiresIKPreCache
+          )
 
 {
-  uint uVar1;
-  DObj *pDVar2;
-  bool bVar3;
+  uint key;
+  DObj *pDVar1;
+  bool bVar2;
   
-  if (param_1 == (DObjModel *)0x0) {
+  if (dobjModels == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x1b9,
                        ASSERT_TYPE_ASSERT,"(dobjModels)","%s");
   }
-  if (0x7ff < (uint)param_4) {
+  if (0x7ff < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x1ba,
                        ASSERT_TYPE_ASSERT,"( ( (unsigned)handle < (( 2048 )) ) )","( handle ) = %i")
     ;
   }
-  pDVar2 = Com_GetServerDObjForEntnum(param_4);
-  if (pDVar2 != (DObj *)0x0) {
+  pDVar1 = Com_GetServerDObjForEntnum(handle);
+  if (pDVar1 != (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"(!Com_GetServerDObjForEntnum( handle ))","%s");
   }
-  uVar1 = Com_GetFreeDObjIndex();
-  Com_SetServerDObjDirty(param_4);
-  if (0x7ff < (uint)param_4) {
+  key = Com_GetFreeDObjIndex();
+  Com_SetServerDObjDirty(handle);
+  if (0x7ff < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x1c3,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)handle < ( sizeof( *array_counter( serverObjMap ) ) + 0 ))","%s")
     ;
   }
-  if (s_objCount <= uVar1) {
+  if (s_objCount <= key) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x1c4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( s_objCount )",
                        "index doesn\'t index s_objCount\n\t%i not in [0, %i)");
   }
-  DObjCreate(param_1,(uint)param_2,param_3,s_objBuf[(int)uVar1],param_4 + 1U & 0xffff,SERVER);
-  bVar3 = objFreeCount == 0;
-  serverObjMap[param_4] = (short)uVar1;
-  if (bVar3) {
+  DObjCreate(dobjModels,(uint)numModels,tree,s_objBuf[(int)key],handle + 1U & 0xffff,SERVER);
+  bVar2 = objFreeCount == 0;
+  serverObjMap[handle] = (short)key;
+  if (bVar2) {
     Com_HandleNoFreeDobjs(true);
   }
-  pDVar2 = (DObj *)(s_objBuf + (int)uVar1);
-  if (param_5) {
-    XAnimIKPreCacheDObj(pDVar2,param_4,uVar1);
+  pDVar1 = (DObj *)(s_objBuf + (int)key);
+  if (requiresIKPreCache) {
+    XAnimIKPreCacheDObj(pDVar1,handle,key);
   }
-  return pDVar2;
+  return pDVar1;
 }
 
 
@@ -931,13 +933,13 @@ Com_ServerDObjCreate(DObjModel *param_1,ushort param_2,XAnimTree *param_3,int pa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObj * __cdecl Com_DObjCloneToBuffer(int param_1,bool param_2)
+DObj * __cdecl Com_DObjCloneToBuffer(int entnum,bool requiresIKPreCache)
 
 {
   short sVar1;
   bool bVar2;
-  uint uVar3;
-  DObj *pDVar4;
+  uint key;
+  DObj *obj;
   
   bVar2 = Com_GameMode_SupportsFeature(CLIENT_SERVER_SHARED_MEMORY);
   if (!bVar2) {
@@ -947,33 +949,33 @@ DObj * __cdecl Com_DObjCloneToBuffer(int param_1,bool param_2)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::CLIENT_SERVER_SHARED_MEMORY ))"
                        ,"%s");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x1e0,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)entnum < ( sizeof( *array_counter( serverObjMap ) ) + 0 ))","%s")
     ;
   }
-  sVar1 = serverObjMap[param_1];
+  sVar1 = serverObjMap[entnum];
   if (sVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x1e2,
                        ASSERT_TYPE_ASSERT,"(serverDobjIndex)","%s");
   }
-  if (0x9e4 < (uint)param_1) {
+  if (0x9e4 < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x1e4,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)entnum < ( sizeof( *array_counter( clientObjMapBuffered ) ) + 0 ))"
                        ,"%s");
   }
-  if (clientObjMapBuffered[param_1] != 0) {
+  if (clientObjMapBuffered[entnum] != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x1e5,
                        ASSERT_TYPE_ASSERT,"(!clientObjMapBuffered[entnum])","%s");
   }
-  uVar3 = Com_GetFreeDObjIndex();
-  if (0x9e4 < (uint)param_1) {
+  key = Com_GetFreeDObjIndex();
+  if (0x9e4 < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x1e9,
                        ASSERT_TYPE_ASSERT,
@@ -988,35 +990,35 @@ DObj * __cdecl Com_DObjCloneToBuffer(int param_1,bool param_2)
                        ASSERT_TYPE_ASSERT,"(unsigned)( serverDobjIndex ) < (unsigned)( s_objCount )"
                        ,"serverDobjIndex doesn\'t index s_objCount\n\t%i not in [0, %i)");
   }
-  if (s_objCount <= uVar3) {
+  if (s_objCount <= key) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x1ec,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientDobjIndex ) < (unsigned)( s_objCount )"
                        ,"clientDobjIndex doesn\'t index s_objCount\n\t%i not in [0, %i)");
   }
-  DObjCloneWithClientFlag((DObj *)(s_objBuf + sVar1),s_objBuf[(int)uVar3],true);
+  DObjCloneWithClientFlag((DObj *)(s_objBuf + sVar1),s_objBuf[(int)key],true);
   bVar2 = objFreeCount == 0;
-  clientObjMapBuffered[param_1] = (short)uVar3;
+  clientObjMapBuffered[entnum] = (short)key;
   if (bVar2) {
     Com_HandleNoFreeDobjs(true);
   }
-  pDVar4 = (DObj *)(s_objBuf + (int)uVar3);
-  if (param_2) {
-    XAnimIKPreCacheDObj(pDVar4,param_1,uVar3);
+  obj = (DObj *)(s_objBuf + (int)key);
+  if (requiresIKPreCache) {
+    XAnimIKPreCacheDObj(obj,entnum,key);
   }
-  return pDVar4;
+  return obj;
 }
 
 
 // 1413D1280  Com_DObjCloneFromBuffer  (qcommon/dobj_management.cpp:515)
 
-void __cdecl Com_DObjCloneFromBuffer(int param_1)
+void __cdecl Com_DObjCloneFromBuffer(int entnum)
 
 {
   bool bVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_1;
+  lVar2 = (longlong)entnum;
   bVar1 = Com_GameMode_SupportsFeature(CLIENT_SERVER_SHARED_MEMORY);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1025,7 +1027,7 @@ void __cdecl Com_DObjCloneFromBuffer(int param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::CLIENT_SERVER_SHARED_MEMORY ))"
                        ,"%s");
   }
-  if (0x13c9 < (uint)param_1) {
+  if (0x13c9 < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x205,
                        ASSERT_TYPE_ASSERT,
@@ -1072,7 +1074,7 @@ void __cdecl Com_DObjCloneFromBuffer(int param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Com_SafeClientDObjFree(int param_1,LocalClientNum_t param_2)
+void __cdecl Com_SafeClientDObjFree(int handle,LocalClientNum_t localClientNum)
 
 {
   short sVar1;
@@ -1082,20 +1084,20 @@ void __cdecl Com_SafeClientDObjFree(int param_1,LocalClientNum_t param_2)
   uint uVar5;
   ulonglong uVar6;
   
-  if (0x9e4 < (uint)param_1) {
+  if (0x9e4 < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x214,
                        ASSERT_TYPE_ASSERT,
                        "( ( (unsigned)handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"( handle ) = %i");
   }
-  if (LOCAL_CLIENT_1 < param_2) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x215,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( (2) )",
                        "localClientNum doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
   }
-  uVar5 = param_1 + param_2 * 0x9e5;
+  uVar5 = handle + localClientNum * 0x9e5;
   if (0x13c9 < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x21b,
@@ -1103,7 +1105,7 @@ void __cdecl Com_SafeClientDObjFree(int param_1,LocalClientNum_t param_2)
                        "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                        ,"( handle ) = %i");
   }
-  if ((uint)param_1 < 0x9e5) {
+  if ((uint)handle < 0x9e5) {
     lVar4 = (longlong)(int)uVar5;
     sVar1 = clientObjMap[lVar4];
     uVar6 = (ulonglong)sVar1;
@@ -1172,7 +1174,7 @@ void __cdecl Com_SafeClientDObjFree(int param_1,LocalClientNum_t param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Com_SafeServerDObjFree(int param_1)
+void __cdecl Com_SafeServerDObjFree(int handle)
 
 {
   short sVar1;
@@ -1181,8 +1183,8 @@ void __cdecl Com_SafeServerDObjFree(int param_1)
   longlong lVar4;
   ulonglong uVar5;
   
-  lVar4 = (longlong)param_1;
-  if (0x7ff < (uint)param_1) {
+  lVar4 = (longlong)handle;
+  if (0x7ff < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x241,
                        ASSERT_TYPE_ASSERT,"( ( (unsigned)handle < (( 2048 )) ) )","( handle ) = %i")
@@ -1195,7 +1197,7 @@ void __cdecl Com_SafeServerDObjFree(int param_1)
   }
   if ((ulonglong)(lVar4 * 2) < 0x1000) {
     serverObjMap[lVar4] = 0;
-    Com_SetServerDObjDirty(param_1);
+    Com_SetServerDObjDirty(handle);
     if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x24c,
@@ -1228,11 +1230,11 @@ void __cdecl Com_SafeServerDObjFree(int param_1)
 
 // 1413D1CB0  Com_GetDObjBufferSize  (qcommon/dobj_management.cpp:614)
 
-uint __cdecl Com_GetDObjBufferSize(uint param_1)
+uint __cdecl Com_GetDObjBufferSize(uint count)
 
 {
-  return (param_1 * 0x18 + 0x7f & 0xffffff80) +
-         (param_1 * 0x150 + 0x7f & 0xffffff80) + (param_1 * 0xa0 + 0x7f & 0xffffff80);
+  return (count * 0x18 + 0x7f & 0xffffff80) +
+         (count * 0x150 + 0x7f & 0xffffff80) + (count * 0xa0 + 0x7f & 0xffffff80);
 }
 
 
@@ -1242,23 +1244,23 @@ uint __cdecl Com_GetDObjBufferSize(uint param_1)
 // global s_skelRecordBuf register:00000000 HighGlobal char[160] * (8)
 // global s_customDataChannelsBuf register:00000000 HighGlobal char[24] * (8)
 
-void __cdecl Com_InitDObjBuffer(HunkUser *param_1,uint param_2)
+void __cdecl Com_InitDObjBuffer(HunkUser *hunkUser,uint count)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (ulonglong)param_2;
-  if (param_1 == (HunkUser *)0x0) {
+  uVar1 = (ulonglong)count;
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x27d,
                        ASSERT_TYPE_ASSERT,"(hunkUser)","%s");
   }
-  if (param_2 == 0) {
+  if (count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x27e,
                        ASSERT_TYPE_ASSERT,"(count)","%s");
   }
-  if (0x1000 < param_2) {
+  if (0x1000 < count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"( count ) <= ( (2048 * 2) )","%s <= %s\n\t%i, %i");
@@ -1273,11 +1275,11 @@ void __cdecl Com_InitDObjBuffer(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x282,
                        ASSERT_TYPE_ASSERT,"(!s_objBuf)","%s");
   }
-  s_objCount = param_2;
-  s_objBuf = Mem_HunkUser_AllocInternal(param_1,uVar1 * 0x150,0x80,"Com_InitDObjBuffer");
-  s_skelRecordBuf = Mem_HunkUser_AllocInternal(param_1,uVar1 * 0xa0,0x80,"Com_InitDObjBuffer");
+  s_objCount = count;
+  s_objBuf = Mem_HunkUser_AllocInternal(hunkUser,uVar1 * 0x150,0x80,"Com_InitDObjBuffer");
+  s_skelRecordBuf = Mem_HunkUser_AllocInternal(hunkUser,uVar1 * 0xa0,0x80,"Com_InitDObjBuffer");
   s_customDataChannelsBuf =
-       Mem_HunkUser_AllocInternal(param_1,uVar1 * 0x18,0x80,"Com_InitDObjBuffer");
+       Mem_HunkUser_AllocInternal(hunkUser,uVar1 * 0x18,0x80,"Com_InitDObjBuffer");
   memset(s_customDataChannelsBuf,0,uVar1 * 0x18);
   return;
 }
@@ -1478,13 +1480,13 @@ void __cdecl DB_SaveDObjs(void)
   ulonglong uVar7;
   short *psVar8;
   uint uVar9;
-  LocalClientNum_t LVar10;
-  int iVar11;
+  LocalClientNum_t localClientNum;
+  int handle;
   uint *local_res8;
   cg_t **local_res10;
   
   local_res10 = cg_t::ms_cgArray;
-  LVar10 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   local_res8 = s_clientDObjArchived[0].array;
   uVar9 = 0;
   psVar8 = clientObjMap;
@@ -1536,11 +1538,11 @@ void __cdecl DB_SaveDObjs(void)
         pDVar4 = (DObj *)(s_objBuf + (uint)(int)sVar1);
         if (pDVar4 != (DObj *)0x0) {
           if ((int)uVar5 < 0x800) {
-            bVar2 = CG_Entity_CanUseDObj(LVar10,uVar5);
+            bVar2 = CG_Entity_CanUseDObj(localClientNum,uVar5);
             if (!bVar2) goto LAB_1413d3e77;
           }
           if (uVar5 - 0x842 < 2) {
-            if ((uint)cg_t::ms_allocatedCount <= LVar10) {
+            if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                                  ASSERT_TYPE_ASSERT,
@@ -1564,7 +1566,7 @@ void __cdecl DB_SaveDObjs(void)
                                  "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                                 );
             }
-            bVar2 = CG_Entity_CanUseDObj(LVar10,(*local_res10)->clientNum);
+            bVar2 = CG_Entity_CanUseDObj(localClientNum,(*local_res10)->clientNum);
             if (!bVar2) goto LAB_1413d3e77;
           }
           if (0x9ff < uVar5) {
@@ -1596,17 +1598,17 @@ LAB_1413d3e77:
     } while ((int)(uVar5 + 1) < 0x9e5);
     local_res8 = local_res8 + 0x50;
     local_res10 = local_res10 + 1;
-    LVar10 = LVar10 + LOCAL_CLIENT_1;
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
     uVar9 = uVar9 + 0x9e5;
-    iVar11 = 0;
+    handle = 0;
     if (0x13c9 < (int)uVar9) {
       do {
-        pDVar4 = Com_GetServerDObjForEntnum(iVar11);
+        pDVar4 = Com_GetServerDObjForEntnum(handle);
         if (pDVar4 != (DObj *)0x0) {
           DObjArchive(pDVar4);
         }
-        iVar11 = iVar11 + 1;
-      } while (iVar11 < 0x800);
+        handle = handle + 1;
+      } while (handle < 0x800);
       CG_ModPrvSaveDObjs();
       return;
     }
@@ -1645,13 +1647,13 @@ void __cdecl DB_LoadDObjs(void)
   uint uVar6;
   uint uVar7;
   bitarray<2560> *pbVar8;
-  int iVar9;
-  short *psVar10;
+  int handle;
+  short *psVar9;
   
   XAnimIKClearPreCache();
   pbVar8 = s_clientDObjArchived;
   uVar7 = 0;
-  psVar10 = clientObjMap;
+  psVar9 = clientObjMap;
   do {
     uVar5 = 0;
     do {
@@ -1676,7 +1678,7 @@ void __cdecl DB_LoadDObjs(void)
                            "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      sVar1 = *psVar10;
+      sVar1 = *psVar9;
       if (sVar1 != 0) {
         if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1708,9 +1710,9 @@ void __cdecl DB_LoadDObjs(void)
         }
       }
       uVar5 = (ulonglong)(uVar4 + 1);
-      psVar10 = psVar10 + 1;
+      psVar9 = psVar9 + 1;
     } while ((int)(uVar4 + 1) < 0x9e5);
-    iVar9 = 0;
+    handle = 0;
     uVar4 = 0;
     puVar2 = pbVar8->array;
     do {
@@ -1727,12 +1729,12 @@ void __cdecl DB_LoadDObjs(void)
     pbVar8 = (bitarray<2560> *)((longlong)pbVar8 + 0x140);
   } while ((int)uVar7 < 0x13ca);
   do {
-    pDVar3 = Com_GetServerDObjForEntnum(iVar9);
+    pDVar3 = Com_GetServerDObjForEntnum(handle);
     if (pDVar3 != (DObj *)0x0) {
-      DObjUnarchive(pDVar3,iVar9,true,SERVER);
+      DObjUnarchive(pDVar3,handle,true,SERVER);
     }
-    iVar9 = iVar9 + 1;
-  } while (iVar9 < 0x800);
+    handle = handle + 1;
+  } while (handle < 0x800);
   CG_ModPrvLoadDObjs();
   return;
 }
@@ -1764,37 +1766,37 @@ void __cdecl Com_DObjErrorCleanup(void)
   short sVar1;
   DObj *pDVar2;
   char (*pacVar3) [336];
-  int iVar4;
-  short *psVar5;
+  int handle;
+  short *psVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
   
-  psVar5 = clientObjMap;
-  uVar7 = 0;
+  psVar4 = clientObjMap;
+  uVar6 = 0;
   do {
-    uVar6 = 0;
+    uVar5 = 0;
     do {
-      if (0x9e4 < uVar6) {
+      if (0x9e4 < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                            ASSERT_TYPE_ASSERT,
                            "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      if (0x13c9 < uVar7) {
+      if (0x13c9 < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                            "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
       }
-      if (0x13c9 < uVar7 + uVar6) {
+      if (0x13c9 < uVar6 + uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                            ASSERT_TYPE_ASSERT,
                            "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      sVar1 = *psVar5;
+      sVar1 = *psVar4;
       if (sVar1 != 0) {
         if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1811,19 +1813,19 @@ void __cdecl Com_DObjErrorCleanup(void)
           *(char *)((longlong)pacVar3 + 0x37) = '\0';
         }
       }
-      uVar6 = uVar6 + 1;
-      psVar5 = psVar5 + 1;
-    } while ((int)uVar6 < 0x9e5);
-    uVar7 = uVar7 + 0x9e5;
-    if (0x13c9 < (int)uVar7) {
-      iVar4 = 0;
+      uVar5 = uVar5 + 1;
+      psVar4 = psVar4 + 1;
+    } while ((int)uVar5 < 0x9e5);
+    uVar6 = uVar6 + 0x9e5;
+    if (0x13c9 < (int)uVar6) {
+      handle = 0;
       do {
-        pDVar2 = Com_GetServerDObjForEntnum(iVar4);
+        pDVar2 = Com_GetServerDObjForEntnum(handle);
         if (pDVar2 != (DObj *)0x0) {
           pDVar2->locked = 0;
         }
-        iVar4 = iVar4 + 1;
-      } while (iVar4 < 0x800);
+        handle = handle + 1;
+      } while (handle < 0x800);
       return;
     }
   } while( true );
@@ -1850,17 +1852,17 @@ void __cdecl Com_DObjErrorCleanup(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl Com_GetObjBufIndex(DObj *param_1)
+int __cdecl Com_GetObjBufIndex(DObj *obj)
 
 {
   undefined1 auVar1 [16];
   longlong lVar2;
   
-  if ((s_objBuf <= param_1) && (param_1 < (DObj *)(s_objBuf + s_objCount))) {
+  if ((s_objBuf <= obj) && (obj < (DObj *)(s_objBuf + s_objCount))) {
     auVar1._8_8_ = 0;
-    auVar1._0_8_ = (longlong)param_1 - (longlong)s_objBuf;
+    auVar1._0_8_ = (longlong)obj - (longlong)s_objBuf;
     lVar2 = SUB168(ZEXT816(0x8618618618618619) * auVar1,8);
-    return (int)(lVar2 + ((ulonglong)(((longlong)param_1 - (longlong)s_objBuf) - lVar2) >> 1) >> 8);
+    return (int)(lVar2 + ((ulonglong)(((longlong)obj - (longlong)s_objBuf) - lVar2) >> 1) >> 8);
   }
   return -1;
 }
@@ -1888,18 +1890,18 @@ int __cdecl Com_GetObjBufIndex(DObj *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void * __cdecl Com_GetSkelRecord(DObj *param_1)
+void * __cdecl Com_GetSkelRecord(DObj *obj)
 
 {
   undefined1 auVar1 [16];
   longlong lVar2;
   uint uVar3;
   
-  if (((s_objBuf <= param_1) && (param_1 < (DObj *)(s_objBuf + s_objCount))) &&
-     (auVar1._8_8_ = 0, auVar1._0_8_ = (longlong)param_1 - (longlong)s_objBuf,
+  if (((s_objBuf <= obj) && (obj < (DObj *)(s_objBuf + s_objCount))) &&
+     (auVar1._8_8_ = 0, auVar1._0_8_ = (longlong)obj - (longlong)s_objBuf,
      lVar2 = SUB168(ZEXT816(0x8618618618618619) * auVar1,8),
-     uVar3 = (uint)(((ulonglong)(((longlong)param_1 - (longlong)s_objBuf) - lVar2) >> 1) + lVar2 >>
-                   8), -1 < (int)uVar3)) {
+     uVar3 = (uint)(((ulonglong)(((longlong)obj - (longlong)s_objBuf) - lVar2) >> 1) + lVar2 >> 8),
+     -1 < (int)uVar3)) {
     if (s_objCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x38f,
@@ -1917,19 +1919,19 @@ void * __cdecl Com_GetSkelRecord(DObj *param_1)
 // global s_customDataChannelsBuf 14ce9eb40 HighGlobal char[24] * (8)
 // ptradd PTRADD 14ce9eb40 -1 24
 
-void * __cdecl Com_GetCustomDataChannelRecordFromIndex(int param_1)
+void * __cdecl Com_GetCustomDataChannelRecordFromIndex(int objBufIndex)
 
 {
-  if (param_1 < 0) {
+  if (objBufIndex < 0) {
     return (void *)0x0;
   }
-  if (s_objCount <= (uint)param_1) {
+  if (s_objCount <= (uint)objBufIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x39f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( objBufIndex ) < (unsigned)( s_objCount )",
                        "objBufIndex doesn\'t index s_objCount\n\t%i not in [0, %i)");
   }
-  return s_customDataChannelsBuf + param_1;
+  return s_customDataChannelsBuf + objBufIndex;
 }
 
 
@@ -1955,18 +1957,18 @@ void * __cdecl Com_GetCustomDataChannelRecordFromIndex(int param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void * __cdecl Com_GetCustomDataChannelRecord(DObj *param_1)
+void * __cdecl Com_GetCustomDataChannelRecord(DObj *obj)
 
 {
   undefined1 auVar1 [16];
   longlong lVar2;
   uint uVar3;
   
-  if (((s_objBuf <= param_1) && (param_1 < (DObj *)(s_objBuf + s_objCount))) &&
-     (auVar1._8_8_ = 0, auVar1._0_8_ = (longlong)param_1 - (longlong)s_objBuf,
+  if (((s_objBuf <= obj) && (obj < (DObj *)(s_objBuf + s_objCount))) &&
+     (auVar1._8_8_ = 0, auVar1._0_8_ = (longlong)obj - (longlong)s_objBuf,
      lVar2 = SUB168(ZEXT816(0x8618618618618619) * auVar1,8),
-     uVar3 = (uint)(((ulonglong)(((longlong)param_1 - (longlong)s_objBuf) - lVar2) >> 1) + lVar2 >>
-                   8), -1 < (int)uVar3)) {
+     uVar3 = (uint)(((ulonglong)(((longlong)obj - (longlong)s_objBuf) - lVar2) >> 1) + lVar2 >> 8),
+     -1 < (int)uVar3)) {
     if (s_objCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.cpp",0x39f,
@@ -1984,8 +1986,8 @@ void * __cdecl Com_GetCustomDataChannelRecord(DObj *param_1)
 void __cdecl
 std::
 _Pop_heap_hole_by_index<_anonymous_namespace_::DObjModelInstanceCount_*,A0xff0a3df6::DObjModelInstanceCount,std::less<void>_>
-          (DObjModelInstanceCount *param_1,long64 param_2,long64 param_3,
-          DObjModelInstanceCount *param_4,less<void> param_5)
+          (DObjModelInstanceCount *_First,long64 _Hole,long64 _Bottom,DObjModelInstanceCount *_Val,
+          less<void> _Pred)
 
 {
   DObjModelInstanceCount *pDVar1;
@@ -1996,45 +1998,44 @@ _Pop_heap_hole_by_index<_anonymous_namespace_::DObjModelInstanceCount_*,A0xff0a3
   longlong lVar6;
   longlong lVar7;
   
-  lVar7 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar7 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar7) {
-    lVar6 = (2 - (ulonglong)(param_1[lVar3 * 2 + 1].dobjCount < param_1[lVar3 * 2 + 2].dobjCount)) +
+    lVar6 = (2 - (ulonglong)(_First[lVar3 * 2 + 1].dobjCount < _First[lVar3 * 2 + 2].dobjCount)) +
             lVar3 * 2;
-    pDVar1 = param_1 + lVar6;
+    pDVar1 = _First + lVar6;
     uVar4 = pDVar1->dobjCount;
     uVar5 = *(undefined4 *)&pDVar1->field_0xc;
-    pDVar2 = param_1 + lVar3;
+    pDVar2 = _First + lVar3;
     pDVar2->modelName = pDVar1->modelName;
     pDVar2->dobjCount = uVar4;
     *(undefined4 *)&pDVar2->field_0xc = uVar5;
     lVar3 = lVar6;
   }
-  if ((lVar3 == lVar7) && ((param_3 & 1U) == 0)) {
-    pDVar2 = param_1 + param_3 + -1;
+  if ((lVar3 == lVar7) && ((_Bottom & 1U) == 0)) {
+    pDVar2 = _First + _Bottom + -1;
     uVar4 = pDVar2->dobjCount;
     uVar5 = *(undefined4 *)&pDVar2->field_0xc;
-    pDVar1 = param_1 + lVar3;
+    pDVar1 = _First + lVar3;
     pDVar1->modelName = pDVar2->modelName;
     pDVar1->dobjCount = uVar4;
     *(undefined4 *)&pDVar1->field_0xc = uVar5;
-    lVar3 = param_3 + -1;
+    lVar3 = _Bottom + -1;
   }
-  while ((param_2 < lVar3 &&
-         (lVar7 = lVar3 + -1 >> 1, param_4->dobjCount < param_1[lVar7].dobjCount))) {
-    pDVar1 = param_1 + lVar7;
+  while ((_Hole < lVar3 && (lVar7 = lVar3 + -1 >> 1, _Val->dobjCount < _First[lVar7].dobjCount))) {
+    pDVar1 = _First + lVar7;
     uVar4 = pDVar1->dobjCount;
     uVar5 = *(undefined4 *)&pDVar1->field_0xc;
-    pDVar2 = param_1 + lVar3;
+    pDVar2 = _First + lVar3;
     pDVar2->modelName = pDVar1->modelName;
     pDVar2->dobjCount = uVar4;
     *(undefined4 *)&pDVar2->field_0xc = uVar5;
     lVar3 = lVar7;
   }
-  uVar4 = param_4->dobjCount;
-  uVar5 = *(undefined4 *)&param_4->field_0xc;
-  pDVar1 = param_1 + lVar3;
-  pDVar1->modelName = param_4->modelName;
+  uVar4 = _Val->dobjCount;
+  uVar5 = *(undefined4 *)&_Val->field_0xc;
+  pDVar1 = _First + lVar3;
+  pDVar1->modelName = _Val->modelName;
   pDVar1->dobjCount = uVar4;
   *(undefined4 *)&pDVar1->field_0xc = uVar5;
   return;
@@ -2045,8 +2046,8 @@ _Pop_heap_hole_by_index<_anonymous_namespace_::DObjModelInstanceCount_*,A0xff0a3
 
 void __cdecl
 std::_Guess_median_unchecked<_anonymous_namespace_::DObjModelInstanceCount_*,std::less<void>_>
-          (DObjModelInstanceCount *param_1,DObjModelInstanceCount *param_2,
-          DObjModelInstanceCount *param_3,less<void> param_4)
+          (DObjModelInstanceCount *_First,DObjModelInstanceCount *_Mid,DObjModelInstanceCount *_Last
+          ,less<void> _Pred)
 
 {
   DObjModelInstanceCount *pDVar1;
@@ -2060,122 +2061,122 @@ std::_Guess_median_unchecked<_anonymous_namespace_::DObjModelInstanceCount_*,std
   DObjModelInstanceCount *pDVar9;
   DObjModelInstanceCount *pDVar10;
   
-  lVar8 = (longlong)param_3 - (longlong)param_1 >> 4;
+  lVar8 = (longlong)_Last - (longlong)_First >> 4;
   if (lVar8 < 0x29) {
-    uVar7 = param_2->dobjCount;
-    if (param_1->dobjCount < uVar7) {
-      uVar7 = param_1->dobjCount;
-      uVar4 = *(undefined4 *)&param_1->field_0xc;
-      pcVar2 = param_2->modelName;
-      uVar5 = param_2->dobjCount;
-      uVar6 = *(undefined4 *)&param_2->field_0xc;
-      param_2->modelName = param_1->modelName;
-      param_2->dobjCount = uVar7;
-      *(undefined4 *)&param_2->field_0xc = uVar4;
-      param_1->modelName = pcVar2;
-      param_1->dobjCount = uVar5;
-      *(undefined4 *)&param_1->field_0xc = uVar6;
-      uVar7 = param_2->dobjCount;
+    uVar7 = _Mid->dobjCount;
+    if (_First->dobjCount < uVar7) {
+      uVar7 = _First->dobjCount;
+      uVar4 = *(undefined4 *)&_First->field_0xc;
+      pcVar2 = _Mid->modelName;
+      uVar5 = _Mid->dobjCount;
+      uVar6 = *(undefined4 *)&_Mid->field_0xc;
+      _Mid->modelName = _First->modelName;
+      _Mid->dobjCount = uVar7;
+      *(undefined4 *)&_Mid->field_0xc = uVar4;
+      _First->modelName = pcVar2;
+      _First->dobjCount = uVar5;
+      *(undefined4 *)&_First->field_0xc = uVar6;
+      uVar7 = _Mid->dobjCount;
     }
-    if (uVar7 < param_3->dobjCount) {
-      uVar7 = param_2->dobjCount;
-      uVar4 = *(undefined4 *)&param_2->field_0xc;
-      pcVar2 = param_3->modelName;
-      uVar3 = *(undefined8 *)&param_3->dobjCount;
-      param_3->modelName = param_2->modelName;
-      param_3->dobjCount = uVar7;
-      *(undefined4 *)&param_3->field_0xc = uVar4;
-      param_2->modelName = pcVar2;
-      *(undefined8 *)&param_2->dobjCount = uVar3;
-      if (param_1->dobjCount < param_2->dobjCount) {
-        uVar7 = param_1->dobjCount;
-        uVar4 = *(undefined4 *)&param_1->field_0xc;
-        param_2->modelName = param_1->modelName;
-        param_2->dobjCount = uVar7;
-        *(undefined4 *)&param_2->field_0xc = uVar4;
-        param_1->modelName = pcVar2;
-        *(undefined8 *)&param_1->dobjCount = uVar3;
+    if (uVar7 < _Last->dobjCount) {
+      uVar7 = _Mid->dobjCount;
+      uVar4 = *(undefined4 *)&_Mid->field_0xc;
+      pcVar2 = _Last->modelName;
+      uVar3 = *(undefined8 *)&_Last->dobjCount;
+      _Last->modelName = _Mid->modelName;
+      _Last->dobjCount = uVar7;
+      *(undefined4 *)&_Last->field_0xc = uVar4;
+      _Mid->modelName = pcVar2;
+      *(undefined8 *)&_Mid->dobjCount = uVar3;
+      if (_First->dobjCount < _Mid->dobjCount) {
+        uVar7 = _First->dobjCount;
+        uVar4 = *(undefined4 *)&_First->field_0xc;
+        _Mid->modelName = _First->modelName;
+        _Mid->dobjCount = uVar7;
+        *(undefined4 *)&_Mid->field_0xc = uVar4;
+        _First->modelName = pcVar2;
+        *(undefined8 *)&_First->dobjCount = uVar3;
       }
     }
   }
   else {
     lVar8 = lVar8 + 1 >> 3;
-    uVar7 = param_1[lVar8].dobjCount;
-    pDVar1 = param_1 + lVar8;
-    if (param_1->dobjCount < uVar7) {
-      uVar7 = param_1->dobjCount;
-      uVar4 = *(undefined4 *)&param_1->field_0xc;
+    uVar7 = _First[lVar8].dobjCount;
+    pDVar1 = _First + lVar8;
+    if (_First->dobjCount < uVar7) {
+      uVar7 = _First->dobjCount;
+      uVar4 = *(undefined4 *)&_First->field_0xc;
       pcVar2 = pDVar1->modelName;
       uVar5 = pDVar1->dobjCount;
       uVar6 = *(undefined4 *)&pDVar1->field_0xc;
-      pDVar1->modelName = param_1->modelName;
+      pDVar1->modelName = _First->modelName;
       pDVar1->dobjCount = uVar7;
       *(undefined4 *)&pDVar1->field_0xc = uVar4;
-      param_1->modelName = pcVar2;
-      param_1->dobjCount = uVar5;
-      *(undefined4 *)&param_1->field_0xc = uVar6;
+      _First->modelName = pcVar2;
+      _First->dobjCount = uVar5;
+      *(undefined4 *)&_First->field_0xc = uVar6;
       uVar7 = pDVar1->dobjCount;
     }
-    if (uVar7 < param_1[lVar8 * 2].dobjCount) {
+    if (uVar7 < _First[lVar8 * 2].dobjCount) {
       uVar7 = pDVar1->dobjCount;
       uVar4 = *(undefined4 *)&pDVar1->field_0xc;
-      pcVar2 = param_1[lVar8 * 2].modelName;
-      uVar3 = *(undefined8 *)&param_1[lVar8 * 2].dobjCount;
-      pDVar9 = param_1 + lVar8 * 2;
+      pcVar2 = _First[lVar8 * 2].modelName;
+      uVar3 = *(undefined8 *)&_First[lVar8 * 2].dobjCount;
+      pDVar9 = _First + lVar8 * 2;
       pDVar9->modelName = pDVar1->modelName;
       pDVar9->dobjCount = uVar7;
       *(undefined4 *)&pDVar9->field_0xc = uVar4;
       pDVar1->modelName = pcVar2;
       *(undefined8 *)&pDVar1->dobjCount = uVar3;
-      if (param_1->dobjCount < pDVar1->dobjCount) {
-        uVar7 = param_1->dobjCount;
-        uVar4 = *(undefined4 *)&param_1->field_0xc;
-        pDVar1->modelName = param_1->modelName;
+      if (_First->dobjCount < pDVar1->dobjCount) {
+        uVar7 = _First->dobjCount;
+        uVar4 = *(undefined4 *)&_First->field_0xc;
+        pDVar1->modelName = _First->modelName;
         pDVar1->dobjCount = uVar7;
         *(undefined4 *)&pDVar1->field_0xc = uVar4;
-        param_1->modelName = pcVar2;
-        *(undefined8 *)&param_1->dobjCount = uVar3;
+        _First->modelName = pcVar2;
+        *(undefined8 *)&_First->dobjCount = uVar3;
       }
     }
-    uVar7 = param_2->dobjCount;
-    pDVar9 = param_2 + -lVar8;
+    uVar7 = _Mid->dobjCount;
+    pDVar9 = _Mid + -lVar8;
     if (pDVar9->dobjCount < uVar7) {
       uVar7 = pDVar9->dobjCount;
       uVar4 = *(undefined4 *)&pDVar9->field_0xc;
-      pcVar2 = param_2->modelName;
-      uVar5 = param_2->dobjCount;
-      uVar6 = *(undefined4 *)&param_2->field_0xc;
-      param_2->modelName = pDVar9->modelName;
-      param_2->dobjCount = uVar7;
-      *(undefined4 *)&param_2->field_0xc = uVar4;
+      pcVar2 = _Mid->modelName;
+      uVar5 = _Mid->dobjCount;
+      uVar6 = *(undefined4 *)&_Mid->field_0xc;
+      _Mid->modelName = pDVar9->modelName;
+      _Mid->dobjCount = uVar7;
+      *(undefined4 *)&_Mid->field_0xc = uVar4;
       pDVar9->modelName = pcVar2;
       pDVar9->dobjCount = uVar5;
       *(undefined4 *)&pDVar9->field_0xc = uVar6;
-      uVar7 = param_2->dobjCount;
+      uVar7 = _Mid->dobjCount;
     }
-    if (uVar7 < param_2[lVar8].dobjCount) {
-      uVar7 = param_2->dobjCount;
-      uVar4 = *(undefined4 *)&param_2->field_0xc;
-      pcVar2 = param_2[lVar8].modelName;
-      uVar3 = *(undefined8 *)&param_2[lVar8].dobjCount;
-      pDVar10 = param_2 + lVar8;
-      pDVar10->modelName = param_2->modelName;
+    if (uVar7 < _Mid[lVar8].dobjCount) {
+      uVar7 = _Mid->dobjCount;
+      uVar4 = *(undefined4 *)&_Mid->field_0xc;
+      pcVar2 = _Mid[lVar8].modelName;
+      uVar3 = *(undefined8 *)&_Mid[lVar8].dobjCount;
+      pDVar10 = _Mid + lVar8;
+      pDVar10->modelName = _Mid->modelName;
       pDVar10->dobjCount = uVar7;
       *(undefined4 *)&pDVar10->field_0xc = uVar4;
-      param_2->modelName = pcVar2;
-      *(undefined8 *)&param_2->dobjCount = uVar3;
-      if (pDVar9->dobjCount < param_2->dobjCount) {
+      _Mid->modelName = pcVar2;
+      *(undefined8 *)&_Mid->dobjCount = uVar3;
+      if (pDVar9->dobjCount < _Mid->dobjCount) {
         uVar7 = pDVar9->dobjCount;
         uVar4 = *(undefined4 *)&pDVar9->field_0xc;
-        param_2->modelName = pDVar9->modelName;
-        param_2->dobjCount = uVar7;
-        *(undefined4 *)&param_2->field_0xc = uVar4;
+        _Mid->modelName = pDVar9->modelName;
+        _Mid->dobjCount = uVar7;
+        *(undefined4 *)&_Mid->field_0xc = uVar4;
         pDVar9->modelName = pcVar2;
         *(undefined8 *)&pDVar9->dobjCount = uVar3;
       }
     }
-    pDVar9 = param_3 + -lVar8;
-    pDVar10 = param_3 + lVar8 * -2;
+    pDVar9 = _Last + -lVar8;
+    pDVar10 = _Last + lVar8 * -2;
     uVar7 = pDVar9->dobjCount;
     if (pDVar10->dobjCount < uVar7) {
       uVar7 = pDVar10->dobjCount;
@@ -2191,14 +2192,14 @@ std::_Guess_median_unchecked<_anonymous_namespace_::DObjModelInstanceCount_*,std
       *(undefined4 *)&pDVar10->field_0xc = uVar6;
       uVar7 = pDVar9->dobjCount;
     }
-    if (uVar7 < param_3->dobjCount) {
+    if (uVar7 < _Last->dobjCount) {
       uVar7 = pDVar9->dobjCount;
       uVar4 = *(undefined4 *)&pDVar9->field_0xc;
-      pcVar2 = param_3->modelName;
-      uVar3 = *(undefined8 *)&param_3->dobjCount;
-      param_3->modelName = pDVar9->modelName;
-      param_3->dobjCount = uVar7;
-      *(undefined4 *)&param_3->field_0xc = uVar4;
+      pcVar2 = _Last->modelName;
+      uVar3 = *(undefined8 *)&_Last->dobjCount;
+      _Last->modelName = pDVar9->modelName;
+      _Last->dobjCount = uVar7;
+      *(undefined4 *)&_Last->field_0xc = uVar4;
       pDVar9->modelName = pcVar2;
       *(undefined8 *)&pDVar9->dobjCount = uVar3;
       if (pDVar10->dobjCount < pDVar9->dobjCount) {
@@ -2211,37 +2212,37 @@ std::_Guess_median_unchecked<_anonymous_namespace_::DObjModelInstanceCount_*,std
         *(undefined8 *)&pDVar10->dobjCount = uVar3;
       }
     }
-    uVar7 = param_2->dobjCount;
+    uVar7 = _Mid->dobjCount;
     if (pDVar1->dobjCount < uVar7) {
       uVar7 = pDVar1->dobjCount;
       uVar4 = *(undefined4 *)&pDVar1->field_0xc;
-      pcVar2 = param_2->modelName;
-      uVar5 = param_2->dobjCount;
-      uVar6 = *(undefined4 *)&param_2->field_0xc;
-      param_2->modelName = pDVar1->modelName;
-      param_2->dobjCount = uVar7;
-      *(undefined4 *)&param_2->field_0xc = uVar4;
+      pcVar2 = _Mid->modelName;
+      uVar5 = _Mid->dobjCount;
+      uVar6 = *(undefined4 *)&_Mid->field_0xc;
+      _Mid->modelName = pDVar1->modelName;
+      _Mid->dobjCount = uVar7;
+      *(undefined4 *)&_Mid->field_0xc = uVar4;
       pDVar1->modelName = pcVar2;
       pDVar1->dobjCount = uVar5;
       *(undefined4 *)&pDVar1->field_0xc = uVar6;
-      uVar7 = param_2->dobjCount;
+      uVar7 = _Mid->dobjCount;
     }
     if (uVar7 < pDVar9->dobjCount) {
-      uVar7 = param_2->dobjCount;
-      uVar4 = *(undefined4 *)&param_2->field_0xc;
+      uVar7 = _Mid->dobjCount;
+      uVar4 = *(undefined4 *)&_Mid->field_0xc;
       pcVar2 = pDVar9->modelName;
       uVar3 = *(undefined8 *)&pDVar9->dobjCount;
-      pDVar9->modelName = param_2->modelName;
+      pDVar9->modelName = _Mid->modelName;
       pDVar9->dobjCount = uVar7;
       *(undefined4 *)&pDVar9->field_0xc = uVar4;
-      param_2->modelName = pcVar2;
-      *(undefined8 *)&param_2->dobjCount = uVar3;
-      if (pDVar1->dobjCount < param_2->dobjCount) {
+      _Mid->modelName = pcVar2;
+      *(undefined8 *)&_Mid->dobjCount = uVar3;
+      if (pDVar1->dobjCount < _Mid->dobjCount) {
         uVar7 = pDVar1->dobjCount;
         uVar4 = *(undefined4 *)&pDVar1->field_0xc;
-        param_2->modelName = pDVar1->modelName;
-        param_2->dobjCount = uVar7;
-        *(undefined4 *)&param_2->field_0xc = uVar4;
+        _Mid->modelName = pDVar1->modelName;
+        _Mid->dobjCount = uVar7;
+        *(undefined4 *)&_Mid->field_0xc = uVar4;
         pDVar1->modelName = pcVar2;
         *(undefined8 *)&pDVar1->dobjCount = uVar3;
         return;
@@ -2256,8 +2257,8 @@ std::_Guess_median_unchecked<_anonymous_namespace_::DObjModelInstanceCount_*,std
 
 void __cdecl
 std::_Sort_unchecked<_anonymous_namespace_::DObjModelInstanceCount_*,std::less<void>_>
-          (DObjModelInstanceCount *param_1,DObjModelInstanceCount *param_2,long64 param_3,
-          less<void> param_4)
+          (DObjModelInstanceCount *_First,DObjModelInstanceCount *_Last,long64 _Ideal,
+          less<void> _Pred)
 
 {
   uint uVar1;
@@ -2283,12 +2284,12 @@ std::_Sort_unchecked<_anonymous_namespace_::DObjModelInstanceCount_*,std::less<v
   longlong lVar20;
   DObjModelInstanceCount local_28;
   
-  lVar16 = (longlong)param_2 - (longlong)param_1;
+  lVar16 = (longlong)_Last - (longlong)_First;
   do {
     lVar20 = lVar16 >> 4;
     if (lVar20 < 0x21) {
 LAB_1413d03a4:
-      if (((1 < lVar20) && (param_1 != param_2)) && (pDVar14 = param_1 + 1, pDVar14 != param_2)) {
+      if (((1 < lVar20) && (_First != _Last)) && (pDVar14 = _First + 1, pDVar14 != _Last)) {
         _Size = 0x10;
         pDVar13 = pDVar14;
         do {
@@ -2299,15 +2300,15 @@ LAB_1413d03a4:
           uVar5 = *(undefined4 *)&pDVar13->field_0xc;
           local_28.dobjCount = pDVar13->dobjCount;
           local_28._12_4_ = *(undefined4 *)&pDVar13->field_0xc;
-          if (param_1->dobjCount < uVar1) {
-            memmove(pDVar14,param_1,_Size);
-            param_1->modelName = local_28.modelName;
-            param_1->dobjCount = local_28.dobjCount;
-            *(undefined4 *)&param_1->field_0xc = local_28._12_4_;
+          if (_First->dobjCount < uVar1) {
+            memmove(pDVar14,_First,_Size);
+            _First->modelName = local_28.modelName;
+            _First->dobjCount = local_28.dobjCount;
+            *(undefined4 *)&_First->field_0xc = local_28._12_4_;
           }
           else {
-            uVar2 = *(uint *)((longlong)param_1 + (_Size - 8));
-            pDVar11 = (DObjModelInstanceCount *)((longlong)&param_1[-1].modelName + _Size);
+            uVar2 = *(uint *)((longlong)_First + (_Size - 8));
+            pDVar11 = (DObjModelInstanceCount *)((longlong)&_First[-1].modelName + _Size);
             pDVar15 = pDVar13;
             while (pDVar12 = pDVar11, uVar2 < uVar1) {
               uVar2 = pDVar12->dobjCount;
@@ -2326,17 +2327,17 @@ LAB_1413d03a4:
           }
           pDVar13 = pDVar13 + 1;
           _Size = _Size + 0x10;
-        } while (pDVar13 != param_2);
+        } while (pDVar13 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar20) {
-        uVar19 = (longlong)param_2 - (longlong)param_1 >> 4;
-        lVar16 = (longlong)param_2 - (longlong)param_1 >> 5;
+        uVar19 = (longlong)_Last - (longlong)_First >> 4;
+        lVar16 = (longlong)_Last - (longlong)_First >> 5;
         if (0 < lVar16) {
           lVar20 = (longlong)(uVar19 - 1) >> 1;
-          pDVar14 = param_1 + lVar16;
+          pDVar14 = _First + lVar16;
           do {
             lVar16 = lVar16 + -1;
             pcVar6 = pDVar14[-1].modelName;
@@ -2344,22 +2345,22 @@ LAB_1413d03a4:
             lVar18 = lVar16;
             while (lVar18 < lVar20) {
               lVar10 = (2 - (ulonglong)
-                            (param_1[lVar18 * 2 + 1].dobjCount < param_1[lVar18 * 2 + 2].dobjCount))
-                       + lVar18 * 2;
-              pDVar13 = param_1 + lVar10;
+                            (_First[lVar18 * 2 + 1].dobjCount < _First[lVar18 * 2 + 2].dobjCount)) +
+                       lVar18 * 2;
+              pDVar13 = _First + lVar10;
               uVar1 = pDVar13->dobjCount;
               uVar3 = *(undefined4 *)&pDVar13->field_0xc;
-              pDVar15 = param_1 + lVar18;
+              pDVar15 = _First + lVar18;
               pDVar15->modelName = pDVar13->modelName;
               pDVar15->dobjCount = uVar1;
               *(undefined4 *)&pDVar15->field_0xc = uVar3;
               lVar18 = lVar10;
             }
             if ((lVar18 == lVar20) && ((uVar19 & 1) == 0)) {
-              pDVar13 = param_1 + (uVar19 - 1);
+              pDVar13 = _First + (uVar19 - 1);
               uVar1 = pDVar13->dobjCount;
               uVar3 = *(undefined4 *)&pDVar13->field_0xc;
-              pDVar15 = param_1 + lVar18;
+              pDVar15 = _First + lVar18;
               pDVar15->modelName = pDVar13->modelName;
               pDVar15->dobjCount = uVar1;
               *(undefined4 *)&pDVar15->field_0xc = uVar3;
@@ -2369,57 +2370,57 @@ LAB_1413d03a4:
               local_28.dobjCount = (uint)uVar7;
               do {
                 lVar10 = lVar18 + -1 >> 1;
-                if (param_1[lVar10].dobjCount <= local_28.dobjCount) break;
-                pDVar13 = param_1 + lVar10;
+                if (_First[lVar10].dobjCount <= local_28.dobjCount) break;
+                pDVar13 = _First + lVar10;
                 uVar1 = pDVar13->dobjCount;
                 uVar3 = *(undefined4 *)&pDVar13->field_0xc;
-                pDVar15 = param_1 + lVar18;
+                pDVar15 = _First + lVar18;
                 pDVar15->modelName = pDVar13->modelName;
                 pDVar15->dobjCount = uVar1;
                 *(undefined4 *)&pDVar15->field_0xc = uVar3;
                 lVar18 = lVar10;
               } while (lVar16 < lVar10);
             }
-            param_1[lVar18].modelName = pcVar6;
-            *(undefined8 *)&param_1[lVar18].dobjCount = uVar7;
+            _First[lVar18].modelName = pcVar6;
+            *(undefined8 *)&_First[lVar18].dobjCount = uVar7;
             pDVar14 = pDVar14 + -1;
           } while (0 < lVar16);
         }
         if ((longlong)uVar19 < 2) {
           return;
         }
-        pDVar14 = param_2 + -1;
+        pDVar14 = _Last + -1;
         do {
           if (1 < (longlong)uVar19) {
             local_28.modelName = pDVar14->modelName;
             local_28.dobjCount = pDVar14->dobjCount;
             local_28._12_4_ = *(undefined4 *)&pDVar14->field_0xc;
-            uVar1 = param_1->dobjCount;
-            uVar3 = *(undefined4 *)&param_1->field_0xc;
-            pDVar14->modelName = param_1->modelName;
+            uVar1 = _First->dobjCount;
+            uVar3 = *(undefined4 *)&_First->field_0xc;
+            pDVar14->modelName = _First->modelName;
             pDVar14->dobjCount = uVar1;
             *(undefined4 *)&pDVar14->field_0xc = uVar3;
             _Pop_heap_hole_by_index<_anonymous_namespace_::DObjModelInstanceCount_*,A0xff0a3df6::DObjModelInstanceCount,std::less<void>_>
-                      (param_1,0,(longlong)pDVar14 - (longlong)param_1 >> 4,&local_28,param_4);
+                      (_First,0,(longlong)pDVar14 - (longlong)_First >> 4,&local_28,_Pred);
           }
           pDVar14 = pDVar14 + -1;
-          uVar19 = (longlong)pDVar14 + (0x10 - (longlong)param_1) >> 4;
+          uVar19 = (longlong)pDVar14 + (0x10 - (longlong)_First) >> 4;
         } while (1 < (longlong)uVar19);
         return;
       }
       goto LAB_1413d03a4;
     }
-    pDVar13 = param_1 + (lVar16 >> 5);
+    pDVar13 = _First + (lVar16 >> 5);
     _Guess_median_unchecked<_anonymous_namespace_::DObjModelInstanceCount_*,std::less<void>_>
-              (param_1,pDVar13,param_2 + -1,param_4);
+              (_First,pDVar13,_Last + -1,_Pred);
     pDVar14 = pDVar13 + 1;
-    for (; ((param_1 < pDVar13 &&
+    for (; ((_First < pDVar13 &&
             (uVar2 = pDVar13[-1].dobjCount, uVar1 = pDVar13->dobjCount,
             uVar1 > uVar2 || uVar2 == uVar1)) && (uVar1 <= uVar2)); pDVar13 = pDVar13 + -1) {
     }
     pDVar15 = pDVar14;
     pDVar11 = pDVar13;
-    if (pDVar14 < param_2) {
+    if (pDVar14 < _Last) {
       uVar1 = pDVar13->dobjCount;
       do {
         uVar2 = pDVar14->dobjCount;
@@ -2427,11 +2428,11 @@ LAB_1413d03a4:
         if ((uVar2 >= uVar1 && uVar2 != uVar1) || (uVar2 < uVar1)) break;
         pDVar14 = pDVar14 + 1;
         pDVar15 = pDVar14;
-      } while (pDVar14 < param_2);
+      } while (pDVar14 < _Last);
     }
 joined_r0x0001413d0240:
     pDVar12 = pDVar11;
-    if (pDVar14 < param_2) {
+    if (pDVar14 < _Last) {
       if (pDVar13->dobjCount <= pDVar14->dobjCount) {
         if (pDVar13->dobjCount < pDVar14->dobjCount) goto joined_r0x0001413d0271;
         if (pDVar15 != pDVar14) {
@@ -2453,7 +2454,7 @@ joined_r0x0001413d0240:
       goto joined_r0x0001413d0240;
     }
 joined_r0x0001413d0271:
-    for (; param_1 < pDVar11; pDVar11 = pDVar11 + -1) {
+    for (; _First < pDVar11; pDVar11 = pDVar11 + -1) {
       pDVar9 = pDVar12 + -1;
       pDVar17 = pDVar13;
       if (pDVar12[-1].dobjCount <= pDVar13->dobjCount) {
@@ -2476,9 +2477,9 @@ joined_r0x0001413d0271:
       pDVar13 = pDVar17;
       pDVar12 = pDVar9;
     }
-    if (pDVar11 != param_1) {
+    if (pDVar11 != _First) {
       pDVar12 = pDVar11 + -1;
-      if (pDVar14 == param_2) {
+      if (pDVar14 == _Last) {
         pDVar17 = pDVar13 + -1;
         if (pDVar12 != pDVar17) {
           uVar1 = pDVar13[-1].dobjCount;
@@ -2525,7 +2526,7 @@ joined_r0x0001413d0271:
       }
       goto joined_r0x0001413d0240;
     }
-    if (pDVar14 != param_2) {
+    if (pDVar14 != _Last) {
       if (pDVar15 != pDVar14) {
         uVar1 = pDVar15->dobjCount;
         uVar3 = *(undefined4 *)&pDVar15->field_0xc;
@@ -2555,20 +2556,20 @@ joined_r0x0001413d0271:
       pDVar13 = pDVar13 + 1;
       goto joined_r0x0001413d0240;
     }
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)pDVar13 - (longlong)param_1 & 0xfffffffffffffff0U) <
-        (longlong)((longlong)param_2 - (longlong)pDVar15 & 0xfffffffffffffff0U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)pDVar13 - (longlong)_First & 0xfffffffffffffff0U) <
+        (longlong)((longlong)_Last - (longlong)pDVar15 & 0xfffffffffffffff0U)) {
       _Sort_unchecked<_anonymous_namespace_::DObjModelInstanceCount_*,std::less<void>_>
-                (param_1,pDVar13,param_3,param_4);
-      param_1 = pDVar15;
-      pDVar13 = param_2;
+                (_First,pDVar13,_Ideal,_Pred);
+      _First = pDVar15;
+      pDVar13 = _Last;
     }
     else {
       _Sort_unchecked<_anonymous_namespace_::DObjModelInstanceCount_*,std::less<void>_>
-                (pDVar15,param_2,param_3,param_4);
+                (pDVar15,_Last,_Ideal,_Pred);
     }
-    lVar16 = (longlong)pDVar13 - (longlong)param_1;
-    param_2 = pDVar13;
+    lVar16 = (longlong)pDVar13 - (longlong)_First;
+    _Last = pDVar13;
   } while( true );
 }
 

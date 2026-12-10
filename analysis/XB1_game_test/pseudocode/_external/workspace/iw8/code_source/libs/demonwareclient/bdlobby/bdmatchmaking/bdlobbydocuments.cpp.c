@@ -51,7 +51,7 @@ void __thiscall bdLobbyDocuments::~bdLobbyDocuments(bdLobbyDocuments *this)
 // 14368A4C0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdlobbydocuments.cpp:28)
 
 bool __thiscall
-bdLobbyDocuments::deserialize(bdLobbyDocuments *this,bdReference<bdByteBuffer> param_1)
+bdLobbyDocuments::deserialize(bdLobbyDocuments *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -59,29 +59,29 @@ bdLobbyDocuments::deserialize(bdLobbyDocuments *this,bdReference<bdByteBuffer> p
   undefined8 *puVar3;
   bool bVar4;
   char *pcVar5;
-  uint *puVar6;
+  uint *length;
   
   if (this->m_hostDoc != (char *)0x0) {
     bdMemory::deallocate(this->m_hostDoc);
     this->m_hostDoc = (char *)0x0;
     this->m_hostDocLength = 0;
   }
-  puVar6 = &this->m_hostDocLength;
+  length = &this->m_hostDocLength;
   if (this->m_backendDoc != (char *)0x0) {
     bdMemory::deallocate(this->m_backendDoc);
     this->m_backendDoc = (char *)0x0;
     this->m_backendDocLength = 0;
   }
-  bVar4 = bdByteBuffer::getStringLength((bdByteBuffer *)(param_1.m_ptr)->_padding_,puVar6);
-  pcVar5 = bdMemory::allocate((ulonglong)(*puVar6 + 1));
+  bVar4 = bdByteBuffer::getStringLength((bdByteBuffer *)(buffer.m_ptr)->_padding_,length);
+  pcVar5 = bdMemory::allocate((ulonglong)(*length + 1));
   this->m_hostDoc = pcVar5;
   if (((bVar4) &&
       (bVar4 = bdByteBuffer::readString
-                         ((bdByteBuffer *)(param_1.m_ptr)->_padding_,pcVar5,(ulonglong)(*puVar6 + 1)
-                         ), bVar4)) &&
+                         ((bdByteBuffer *)(buffer.m_ptr)->_padding_,pcVar5,(ulonglong)(*length + 1))
+      , bVar4)) &&
      (bVar4 = bdByteBuffer::getStringLength
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_backendDocLength),
-     bVar4)) {
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_backendDocLength), bVar4
+     )) {
     bVar4 = true;
   }
   else {
@@ -91,7 +91,7 @@ bdLobbyDocuments::deserialize(bdLobbyDocuments *this,bdReference<bdByteBuffer> p
   this->m_backendDoc = pcVar5;
   if ((bVar4) &&
      (bVar4 = bdByteBuffer::readString
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,pcVar5,
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,pcVar5,
                          (ulonglong)(this->m_backendDocLength + 1)), bVar4)) {
     bVar4 = true;
   }
@@ -103,7 +103,7 @@ bdLobbyDocuments::deserialize(bdLobbyDocuments *this,bdReference<bdByteBuffer> p
     if (this->m_hostDoc != (char *)0x0) {
       bdMemory::deallocate(this->m_hostDoc);
       this->m_hostDoc = (char *)0x0;
-      *puVar6 = 0;
+      *length = 0;
     }
     if (this->m_backendDoc != (char *)0x0) {
       bdMemory::deallocate(this->m_backendDoc);
@@ -111,18 +111,18 @@ bdLobbyDocuments::deserialize(bdLobbyDocuments *this,bdReference<bdByteBuffer> p
       this->m_backendDocLength = 0;
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

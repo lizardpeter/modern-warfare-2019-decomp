@@ -19,31 +19,31 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_SaveError(SaveErrorType param_1,char *param_2)
+void __cdecl G_SaveError(SaveErrorType errorType,char *fmt)
 
 {
-  errorParm_t eVar1;
+  errorParm_t code;
   char local_res18 [16];
   undefined1 auStack_238 [32];
   char local_218 [512];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_238;
-  Com_vsprintf(local_218,0x200,param_2,local_res18);
+  Com_vsprintf(local_218,0x200,fmt,local_res18);
   Com_PrintError(10,"%s");
-  if (param_1 == SAVE_ERROR_CORRUPT_SAVE) {
+  if (errorType == SAVE_ERROR_CORRUPT_SAVE) {
     SEH_SafeTranslateString("PLATFORM/ERR_SAVEGAME_BAD");
     Sys_Error((ObfuscateErrorText)0x143c190d4);
   }
-  else if (param_1 == SAVE_ERROR_CANNOT_LOAD) {
+  else if (errorType == SAVE_ERROR_CANNOT_LOAD) {
     Com_BootCheck_ForceDelete();
     Com_BootCheck_Reset();
-    eVar1 = ERR_DISCONNECT;
+    code = ERR_DISCONNECT;
     goto LAB_141376dfc;
   }
-  eVar1 = ERR_DROP;
+  code = ERR_DROP;
 LAB_141376dfc:
-  Com_Error_impl(eVar1,(ObfuscateErrorText)0x143c190d4);
+  Com_Error_impl(code,(ObfuscateErrorText)0x143c190d4);
   return;
 }
 
@@ -54,7 +54,8 @@ LAB_141376dfc:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl BuildCleanSavePath(char *param_1,ulong64 param_2,char *param_3,SaveType param_4)
+bool __cdecl
+BuildCleanSavePath(char *cleanSavePath,ulong64 cleanSavePathSize,char *filename,SaveType saveType)
 
 {
   byte bVar1;
@@ -73,22 +74,22 @@ bool __cdecl BuildCleanSavePath(char *param_1,ulong64 param_2,char *param_3,Save
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_3 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savedevice.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (cleanSavePath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savedevice.cpp",0x79,
                        ASSERT_TYPE_ASSERT,"(cleanSavePath)","%s");
   }
   pcVar7 = DEFAULT_SAVE_NAME;
-  if (param_4 == SAVE_TYPE_AUTOSAVE) {
+  if (saveType == SAVE_TYPE_AUTOSAVE) {
     do {
       cVar5 = *pcVar7;
-      *param_1 = cVar5;
-      param_1 = param_1 + 1;
+      *cleanSavePath = cVar5;
+      cleanSavePath = cleanSavePath + 1;
       pcVar7 = pcVar7 + 1;
     } while (cVar5 != '\0');
     bVar11 = true;
@@ -97,28 +98,28 @@ bool __cdecl BuildCleanSavePath(char *param_1,ulong64 param_2,char *param_3,Save
     uVar8 = 0xffffffffffffffff;
     do {
       uVar8 = uVar8 + 1;
-    } while (param_3[uVar8] != '\0');
-    if ((uVar8 < param_2) && (uVar8 < 0x40)) {
+    } while (filename[uVar8] != '\0');
+    if ((uVar8 < cleanSavePathSize) && (uVar8 < 0x40)) {
       uVar9 = 0;
       if (uVar8 != 0) {
         do {
-          cVar5 = param_3[uVar9];
+          cVar5 = filename[uVar9];
           if ((cVar5 == '/') || (cVar5 == '\\')) {
-            if (param_4 != SAVE_TYPE_INTERNAL) {
+            if (saveType != SAVE_TYPE_INTERNAL) {
               if (uVar9 != 8) {
 LAB_141376c4b:
                 cVar5 = '-';
                 goto LAB_141376c2c;
               }
               pcVar7 = "autosave";
-              if (param_3 == (char *)0x0) {
+              if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                    ASSERT_TYPE_SANITY,"( s0 )","%s");
               }
               lVar10 = 8;
               do {
-                bVar1 = (param_3 + -0x143fef2c0)[(longlong)pcVar7];
+                bVar1 = (filename + -0x143fef2c0)[(longlong)pcVar7];
                 uVar3 = (uint)bVar1;
                 bVar2 = *pcVar7;
                 pcVar7 = pcVar7 + 1;
@@ -156,7 +157,7 @@ LAB_141376c2c:
         }
       }
       local_88[uVar9] = '\0';
-      iVar4 = Com_sprintf_truncate(param_1,param_2,"save/%s.svg");
+      iVar4 = Com_sprintf_truncate(cleanSavePath,cleanSavePathSize,"save/%s.svg");
       bVar11 = -1 < iVar4;
     }
     else {
@@ -172,19 +173,19 @@ LAB_141376c2c:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-long64 __cdecl OpenDevice(char *param_1,MemCardFileHandle *param_2)
+long64 __cdecl OpenDevice(char *name,MemCardFileHandle *fileHandle)
 
 {
-  int iVar1;
-  MemCardFileHandle MVar2;
-  long64 lVar3;
+  int controllerIndex;
+  MemCardFileHandle fileHandle_00;
+  long64 lVar1;
   
-  iVar1 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  MVar2 = MemCard_OpenFile(param_1,MEMCARD_READ,MEMCARD_SIZEHINT_LARGE,iVar1);
-  param_2->handle = (long64)MVar2;
-  if (MVar2.handle != 0) {
-    lVar3 = MemCard_FileSize(MVar2);
-    return lVar3;
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  fileHandle_00 = MemCard_OpenFile(name,MEMCARD_READ,MEMCARD_SIZEHINT_LARGE,controllerIndex);
+  fileHandle->handle = (long64)fileHandle_00;
+  if (fileHandle_00.handle != 0) {
+    lVar1 = MemCard_FileSize(fileHandle_00);
+    return lVar1;
   }
   return -1;
 }
@@ -192,11 +193,11 @@ long64 __cdecl OpenDevice(char *param_1,MemCardFileHandle *param_2)
 
 // 141376D50  CloseDevice  (game/savedevice.cpp:176)
 
-void __cdecl CloseDevice(MemCardFileHandle param_1)
+void __cdecl CloseDevice(MemCardFileHandle fileHandle)
 
 {
   R_BeginRemoteScreenUpdate();
-  MemCard_CloseFile(param_1,true);
+  MemCard_CloseFile(fileHandle,true);
   R_EndRemoteScreenUpdate();
   return;
 }
@@ -204,15 +205,15 @@ void __cdecl CloseDevice(MemCardFileHandle param_1)
 
 // 141376EE0  ReadFromDevice  (game/savedevice.cpp:184)
 
-long64 __cdecl ReadFromDevice(void *param_1,ulong64 param_2,MemCardFileHandle param_3)
+long64 __cdecl ReadFromDevice(void *buffer,ulong64 size,MemCardFileHandle fileHandle)
 
 {
   long64 lVar1;
   MemcardError local_18;
   
-  lVar1 = MemCard_ReadFile(param_3,param_1,param_2,&local_18);
+  lVar1 = MemCard_ReadFile(fileHandle,buffer,size,&local_18);
   if (local_18.isError != false) {
-    MemCard_CloseFile(param_3,true);
+    MemCard_CloseFile(fileHandle,true);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c190d4);
   }
   return lVar1;
@@ -221,11 +222,11 @@ long64 __cdecl ReadFromDevice(void *param_1,ulong64 param_2,MemCardFileHandle pa
 
 // 141377590  WriteSaveToDeviceCleanup  (game/savedevice.cpp:201)
 
-void __cdecl WriteSaveToDeviceCleanup(MemCardFileHandle param_1)
+void __cdecl WriteSaveToDeviceCleanup(MemCardFileHandle fileHandle)
 
 {
   Com_Printf(0x10,"Cleaning up save-device infos.\n");
-  MemCard_CloseFile(param_1,true);
+  MemCard_CloseFile(fileHandle,true);
   return;
 }
 
@@ -241,29 +242,29 @@ void __cdecl WriteSaveToDeviceCleanup(MemCardFileHandle param_1)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl WriteSaveToDeviceInternal(SaveGame *param_1)
+int __cdecl WriteSaveToDeviceInternal(SaveGame *saveGame)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
-  uchar *puVar3;
-  undefined8 uVar4;
+  uchar *data;
+  undefined8 uVar3;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  ThreadContext TVar7;
-  int iVar8;
-  uint uVar9;
-  void *pvVar10;
-  MemCardFileHandle MVar11;
-  MemcardError *pMVar12;
-  uchar *puVar13;
-  scrContext_t *psVar14;
-  char cVar15;
+  ThreadContext threadContext;
+  int controllerIndex;
+  uint uVar6;
+  void *pvVar7;
+  MemCardFileHandle file;
+  MemcardError *pMVar8;
+  uchar *data_00;
+  scrContext_t *psVar9;
+  char cVar10;
   SaveImmediate local_70;
   Mem_LargeLocal local_58;
   
-  pvVar10 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar10 + 0x3710);
+  pvVar7 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar7 + 0x3710);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -273,9 +274,9 @@ int __cdecl WriteSaveToDeviceInternal(SaveGame *param_1)
                        "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  uVar9 = *puVar1;
-  *puVar1 = uVar9 + 1;
-  if (2 < uVar9 + 1) {
+  uVar6 = *puVar1;
+  *puVar1 = uVar6 + 1;
+  if (2 < uVar6 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -284,8 +285,8 @@ int __cdecl WriteSaveToDeviceInternal(SaveGame *param_1)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar10 + 0x828);
-  if (*puVar2 < (longlong)pvVar10 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
+  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -299,38 +300,39 @@ int __cdecl WriteSaveToDeviceInternal(SaveGame *param_1)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar10 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar4 = rdtsc();
-  *(int *)((longlong)pvVar10 + (longlong)(int)*puVar1 * 4 + 0x3718) = (int)uVar4;
-  bVar5 = Sys_HasValidCurrentThreadContext();
-  if (bVar5) {
-    TVar7 = Sys_GetCurrentThreadContext();
+  uVar3 = rdtsc();
+  *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x3718) = (int)uVar3;
+  bVar4 = Sys_HasValidCurrentThreadContext();
+  if (bVar4) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar7 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar7,300,(char *)0x0,0);
-  puVar3 = (param_1->memFile).buffer;
-  if (puVar3 == (uchar *)0x0) {
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,300,(char *)0x0,0);
+  data = (saveGame->memFile).buffer;
+  if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savedevice.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  iVar8 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  bVar5 = GamerProfile_IsProfileLoggedIn(iVar8);
-  if ((!bVar5) && (bVar5 = MemCard_IsUsingDevDrive(), !bVar5)) goto LAB_141377e72;
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  bVar4 = GamerProfile_IsProfileLoggedIn(controllerIndex);
+  if ((!bVar4) && (bVar4 = MemCard_IsUsingDevDrive(), !bVar4)) goto LAB_141377e72;
   Sys_Milliseconds();
   ProfLoad_Begin("OpenContextFile");
-  MVar11 = MemCard_OpenFile((param_1->header).filename,MEMCARD_WRITE,MEMCARD_SIZEHINT_LARGE,iVar8);
+  file = MemCard_OpenFile((saveGame->header).filename,MEMCARD_WRITE,MEMCARD_SIZEHINT_LARGE,
+                          controllerIndex);
   ProfLoad_End();
-  pMVar12 = MemCard_GetOpenError();
-  if (pMVar12->isError != false) {
-    if (MVar11.handle == 0) {
+  pMVar8 = MemCard_GetOpenError();
+  if (pMVar8->isError != false) {
+    if (file.handle == 0) {
       Profile_EndInternal((double *)0x0);
       return 1;
     }
@@ -338,70 +340,70 @@ int __cdecl WriteSaveToDeviceInternal(SaveGame *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savedevice.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,"(fileHandle == MEMCARD_INVALID_FILE_HANDLE)","%s");
   }
-  bVar5 = Com_ScreenShotSaveGame_ScreenShotExists();
-  if ((!bVar5) || (bVar5 = MemCard_IsUsingDevDrive(), bVar5)) {
-    (param_1->header).screenShotSize = 0;
+  bVar4 = Com_ScreenShotSaveGame_ScreenShotExists();
+  if ((!bVar4) || (bVar4 = MemCard_IsUsingDevDrive(), bVar4)) {
+    (saveGame->header).screenShotSize = 0;
   }
   else {
-    uVar9 = Com_ScreenShotSaveGame_GetBufferSize();
-    (param_1->header).screenShotSize = uVar9;
+    uVar6 = Com_ScreenShotSaveGame_GetBufferSize();
+    (saveGame->header).screenShotSize = uVar6;
   }
-  if ((param_1->header).saveType == SAVE_TYPE_AUTOSAVE) {
-    bVar6 = MemCard_IsUsingDevDrive();
-    bVar5 = false;
-    if (bVar6) goto LAB_1413778a7;
+  if ((saveGame->header).saveType == SAVE_TYPE_AUTOSAVE) {
+    bVar5 = MemCard_IsUsingDevDrive();
+    bVar4 = false;
+    if (bVar5) goto LAB_1413778a7;
   }
   else {
 LAB_1413778a7:
-    bVar5 = true;
+    bVar4 = true;
   }
-  (param_1->header).hasScriptSource = bVar5;
+  (saveGame->header).hasScriptSource = bVar4;
   Sys_Milliseconds();
   ProfLoad_Begin("Write Header");
-  MemCard_WriteFile(MVar11,param_1,0x380);
+  MemCard_WriteFile(file,saveGame,0x380);
   ProfLoad_End();
-  pMVar12 = MemCard_GetWriteError();
-  if (pMVar12->isError == false) {
-    MemCard_FilePosition(MVar11);
+  pMVar8 = MemCard_GetWriteError();
+  if (pMVar8->isError == false) {
+    MemCard_FilePosition(file);
     Com_Printf(10,"bytes to write header: %i kb\n");
     Sys_Milliseconds();
-    if ((param_1->header).screenShotSize == 0) {
+    if ((saveGame->header).screenShotSize == 0) {
 LAB_1413779da:
-      MemCard_FilePosition(MVar11);
+      MemCard_FilePosition(file);
       Com_Printf(10,"bytes to write screen shot: %i kb\n");
       Sys_Milliseconds();
       ProfLoad_Begin("Write Body");
-      MemCard_WriteFile(MVar11,puVar3,(param_1->header).bodySize);
+      MemCard_WriteFile(file,data,(saveGame->header).bodySize);
       ProfLoad_End();
-      pMVar12 = MemCard_GetWriteError();
-      if (pMVar12->isError != false) goto LAB_1413778e7;
-      MemCard_FilePosition(MVar11);
+      pMVar8 = MemCard_GetWriteError();
+      if (pMVar8->isError != false) goto LAB_1413778e7;
+      MemCard_FilePosition(file);
       Com_Printf(10,"bytes to write body: %i kb\n");
       Sys_Milliseconds();
-      local_70.saveByteCount = (param_1->header).bodySize + 0x380;
-      local_70.f = MVar11;
-      if ((param_1->header).hasScriptSource != false) {
-        cVar15 = '\0';
-        bVar5 = Sys_IsGameSaveThread();
-        if (bVar5) {
+      local_70.saveByteCount = (saveGame->header).bodySize + 0x380;
+      local_70.f = file;
+      if ((saveGame->header).hasScriptSource != false) {
+        cVar10 = '\0';
+        bVar4 = Sys_IsGameSaveThread();
+        if (bVar4) {
           local_70.buf = G_SaveMemorySP_GetScriptWriteBuffer();
           ProfLoad_Begin("Scr_SaveSourceImmediate");
-          if ((param_1->header).gameModeType == SP) {
-            for (psVar14 = ScriptContext_GetFirst(); psVar14 != (scrContext_t *)0x0;
-                psVar14 = ScriptContext_GetNext(psVar14)) {
-              Scr_SaveSourceImmediate(psVar14,&local_70);
-              pMVar12 = MemCard_GetWriteError();
-              cVar15 = pMVar12->isError;
-              if ((bool)cVar15 != false) break;
+          if ((saveGame->header).gameModeType == SP) {
+            for (psVar9 = ScriptContext_GetFirst(); psVar9 != (scrContext_t *)0x0;
+                psVar9 = ScriptContext_GetNext(psVar9)) {
+              Scr_SaveSourceImmediate(psVar9,&local_70);
+              pMVar8 = MemCard_GetWriteError();
+              cVar10 = pMVar8->isError;
+              if ((bool)cVar10 != false) break;
             }
             ProfLoad_End();
             local_70.buf = (uchar *)0x0;
           }
           else {
-            psVar14 = ScriptContext_Server();
-            Scr_SaveSourceImmediate(psVar14,&local_70);
-            pMVar12 = MemCard_GetWriteError();
-            cVar15 = pMVar12->isError;
+            psVar9 = ScriptContext_Server();
+            Scr_SaveSourceImmediate(psVar9,&local_70);
+            pMVar8 = MemCard_GetWriteError();
+            cVar10 = pMVar8->isError;
             ProfLoad_End();
             local_70.buf = (uchar *)0x0;
           }
@@ -410,35 +412,35 @@ LAB_1413779da:
           Mem_LargeLocal::Mem_LargeLocal(&local_58,0x20000,"saveBuf_t saveBuf");
           local_70.buf = local_58.m_ptr;
           ProfLoad_Begin("Scr_SaveSourceImmediate");
-          bVar5 = Com_GameMode_SupportsFeature(CHARACTER_MULTIPLAYER);
-          if (bVar5) {
-            psVar14 = ScriptContext_Server();
-            Scr_SaveSourceImmediate(psVar14,&local_70);
-            pMVar12 = MemCard_GetWriteError();
-            cVar15 = pMVar12->isError;
+          bVar4 = Com_GameMode_SupportsFeature(CHARACTER_MULTIPLAYER);
+          if (bVar4) {
+            psVar9 = ScriptContext_Server();
+            Scr_SaveSourceImmediate(psVar9,&local_70);
+            pMVar8 = MemCard_GetWriteError();
+            cVar10 = pMVar8->isError;
           }
           else {
-            for (psVar14 = ScriptContext_GetFirst(); psVar14 != (scrContext_t *)0x0;
-                psVar14 = ScriptContext_GetNext(psVar14)) {
-              Scr_SaveSourceImmediate(psVar14,&local_70);
-              pMVar12 = MemCard_GetWriteError();
-              cVar15 = pMVar12->isError;
-              if ((bool)cVar15 != false) break;
+            for (psVar9 = ScriptContext_GetFirst(); psVar9 != (scrContext_t *)0x0;
+                psVar9 = ScriptContext_GetNext(psVar9)) {
+              Scr_SaveSourceImmediate(psVar9,&local_70);
+              pMVar8 = MemCard_GetWriteError();
+              cVar10 = pMVar8->isError;
+              if ((bool)cVar10 != false) break;
             }
           }
           ProfLoad_End();
           local_70.buf = (uchar *)0x0;
           Mem_LargeLocal::~Mem_LargeLocal(&local_58);
         }
-        if (cVar15 != '\0') goto LAB_1413778e7;
+        if (cVar10 != '\0') goto LAB_1413778e7;
       }
-      MemCard_FilePosition(MVar11);
+      MemCard_FilePosition(file);
       Com_Printf(10,"bytes to write script: %i kb\n");
       Sys_Milliseconds();
-      if ((param_1->header).demoPlayback != false) {
+      if ((saveGame->header).demoPlayback != false) {
         ProfLoad_Begin("SV_SaveDemoImmediate");
-        bVar5 = Sys_IsGameSaveThread();
-        if (bVar5) {
+        bVar4 = Sys_IsGameSaveThread();
+        if (bVar4) {
           local_70.buf = G_SaveMemorySP_GetScriptWriteBuffer();
           SV_Demo_SaveImmediate(&local_70);
           local_70.buf = (uchar *)0x0;
@@ -451,16 +453,16 @@ LAB_1413779da:
           Mem_LargeLocal::~Mem_LargeLocal(&local_58);
         }
         ProfLoad_End();
-        pMVar12 = MemCard_GetWriteError();
-        if (pMVar12->isError != false) goto LAB_1413779c1;
+        pMVar8 = MemCard_GetWriteError();
+        if (pMVar8->isError != false) goto LAB_1413779c1;
       }
-      MemCard_FilePosition(MVar11);
+      MemCard_FilePosition(file);
       Com_Printf(10,"bytes to write demo: %i kb\n");
       Sys_Milliseconds();
-      MemCard_FilePosition(MVar11);
+      MemCard_FilePosition(file);
       Com_Printf(10,"bytes to write save: %i kb\n");
-      pMVar12 = MemCard_GetWriteError();
-      if (pMVar12->isError == false) {
+      pMVar8 = MemCard_GetWriteError();
+      if (pMVar8->isError == false) {
         Com_Printf(10,"Open Start: %i ms\n");
         Com_Printf(10,"write Header Start: %i ms\n");
         Com_Printf(10,"write ScreenShot Start: %i ms\n");
@@ -473,45 +475,46 @@ LAB_1413779da:
         Com_Printf(10,"time to write body: %i ms\n");
         Com_Printf(10,"time to write script: %i ms\n");
         Com_Printf(10,"time to write demo: %i ms\n");
-        if ((param_1->header).demoPlayback == false) {
+        if ((saveGame->header).demoPlayback == false) {
           if (GSave::ms_gSave == (GSave *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_save.h",0x47,
                                ASSERT_TYPE_ASSERT,"( ms_gSave )","%s");
           }
-          (**(code **)((longlong)*GSave::ms_gSave + 8))(GSave::ms_gSave,(param_1->header).filename);
+          (**(code **)((longlong)*GSave::ms_gSave + 8))(GSave::ms_gSave,(saveGame->header).filename)
+          ;
         }
-        WriteSaveToDeviceCleanup(MVar11);
+        WriteSaveToDeviceCleanup(file);
 LAB_141377e72:
         Profile_EndInternal((double *)0x0);
         return 0;
       }
     }
     else {
-      bVar5 = Com_ScreenShotSaveGame_ScreenShotExists();
-      if (!bVar5) {
+      bVar4 = Com_ScreenShotSaveGame_ScreenShotExists();
+      if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savedevice.cpp",0x131,
                            ASSERT_TYPE_ASSERT,"(Com_ScreenShotSaveGame_ScreenShotExists())","%s");
       }
       ProfLoad_Begin("Write Screen Shot");
-      uVar9 = (param_1->header).screenShotSize;
-      puVar13 = Com_ScreenShotSaveGame_LockBufferForRead();
-      MemCard_WriteFile(MVar11,puVar13,uVar9);
+      uVar6 = (saveGame->header).screenShotSize;
+      data_00 = Com_ScreenShotSaveGame_LockBufferForRead();
+      MemCard_WriteFile(file,data_00,uVar6);
       Com_ScreenShotSaveGame_UnlockBufferForRead();
       ProfLoad_End();
-      pMVar12 = MemCard_GetWriteError();
-      if (pMVar12->isError == false) goto LAB_1413779da;
+      pMVar8 = MemCard_GetWriteError();
+      if (pMVar8->isError == false) goto LAB_1413779da;
     }
 LAB_1413779c1:
     Profile_EndInternal((double *)0x0);
-    WriteSaveToDeviceCleanup(MVar11);
+    WriteSaveToDeviceCleanup(file);
   }
   else {
 LAB_1413778e7:
     Profile_EndInternal((double *)0x0);
     Com_Printf(0x10,"Cleaning up save-device infos.\n");
-    MemCard_CloseFile(MVar11,true);
+    MemCard_CloseFile(file,true);
   }
   return 1;
 }
@@ -519,13 +522,13 @@ LAB_1413778e7:
 
 // 141377550  WriteSaveToDevice  (game/savedevice.cpp:546)
 
-int __cdecl WriteSaveToDevice(SaveGame *param_1)
+int __cdecl WriteSaveToDevice(SaveGame *save)
 
 {
   int iVar1;
   
   ProfLoad_Begin("WriteSaveToDeviceInternal");
-  iVar1 = WriteSaveToDeviceInternal(param_1);
+  iVar1 = WriteSaveToDeviceInternal(save);
   ProfLoad_End();
   return iVar1;
 }
@@ -534,18 +537,18 @@ int __cdecl WriteSaveToDevice(SaveGame *param_1)
 // 141377280  SaveDevice_SetTimeOfLastSave  (game/savedevice.cpp:558)
 // global s_timeOfLastSave 14c9b3680 HighGlobal int (4)
 
-void __cdecl SaveDevice_SetTimeOfLastSave(qtime_s *param_1)
+void __cdecl SaveDevice_SetTimeOfLastSave(qtime_s *time)
 
 {
-  s_timeOfLastSave.tm_sec = param_1->tm_sec;
-  s_timeOfLastSave.tm_min = param_1->tm_min;
-  s_timeOfLastSave.tm_hour = param_1->tm_hour;
-  s_timeOfLastSave.tm_mday = param_1->tm_mday;
-  s_timeOfLastSave.tm_mon = param_1->tm_mon;
-  s_timeOfLastSave.tm_year = param_1->tm_year;
-  s_timeOfLastSave.tm_wday = param_1->tm_wday;
-  s_timeOfLastSave.tm_yday = param_1->tm_yday;
-  s_timeOfLastSave.tm_isdst = param_1->tm_isdst;
+  s_timeOfLastSave.tm_sec = time->tm_sec;
+  s_timeOfLastSave.tm_min = time->tm_min;
+  s_timeOfLastSave.tm_hour = time->tm_hour;
+  s_timeOfLastSave.tm_mday = time->tm_mday;
+  s_timeOfLastSave.tm_mon = time->tm_mon;
+  s_timeOfLastSave.tm_year = time->tm_year;
+  s_timeOfLastSave.tm_wday = time->tm_wday;
+  s_timeOfLastSave.tm_yday = time->tm_yday;
+  s_timeOfLastSave.tm_isdst = time->tm_isdst;
   return;
 }
 
@@ -566,13 +569,13 @@ qtime_s * __cdecl SaveDevice_GetTimeOfLastSave(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl SaveExists(char *param_1)
+bool __cdecl SaveExists(char *savename)
 
 {
   bool bVar1;
-  int iVar2;
-  MemCardFileHandle MVar3;
-  MemcardError *pMVar4;
+  int controllerIndex;
+  MemCardFileHandle file;
+  MemcardError *pMVar2;
   undefined1 auStackY_4d8 [32];
   MemcardError local_480 [8];
   SaveHeader local_400;
@@ -580,25 +583,25 @@ bool __cdecl SaveExists(char *param_1)
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_4d8;
   Sys_Milliseconds();
-  if (param_1 == (char *)0x0) {
+  if (savename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savedevice.cpp",0x242,
                        ASSERT_TYPE_ASSERT,"(savename)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*savename == '\0') {
     Com_Printf(0,"SaveExists(\"%s\"): returning false, !savename[0]\n");
   }
   else {
     R_BeginRemoteScreenUpdate();
-    iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-    MVar3 = MemCard_OpenFile(param_1,MEMCARD_READ,MEMCARD_SIZEHINT_LARGE,iVar2);
+    controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+    file = MemCard_OpenFile(savename,MEMCARD_READ,MEMCARD_SIZEHINT_LARGE,controllerIndex);
     R_EndRemoteScreenUpdate();
-    pMVar4 = MemCard_GetOpenError();
-    if (pMVar4->isError == false) {
+    pMVar2 = MemCard_GetOpenError();
+    if (pMVar2->isError == false) {
       R_BeginRemoteScreenUpdate();
-      MemCard_ReadFile(MVar3,&local_400,0x380,local_480);
+      MemCard_ReadFile(file,&local_400,0x380,local_480);
       R_BeginRemoteScreenUpdate();
-      MemCard_CloseFile(MVar3,true);
+      MemCard_CloseFile(file,true);
       R_EndRemoteScreenUpdate();
       R_EndRemoteScreenUpdate();
       Sys_Milliseconds();
@@ -647,41 +650,41 @@ bool __cdecl SaveExists(char *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl SaveDevice_ReadSaveHeader(char *param_1,SaveHeader *param_2)
+bool __cdecl SaveDevice_ReadSaveHeader(char *filename,SaveHeader *header)
 
 {
-  bool bVar1;
-  int iVar2;
-  MemCardFileHandle MVar3;
-  long64 lVar4;
+  bool useDevDrive;
+  int controllerIndex;
+  MemCardFileHandle fileHandle;
+  long64 lVar1;
   MemcardError local_18;
   
-  bVar1 = MemCard_GetUseDevSaveArea();
-  MemCard_PushUseDevDrive(bVar1);
-  if (param_1 == (char *)0x0) {
+  useDevDrive = MemCard_GetUseDevSaveArea();
+  MemCard_PushUseDevDrive(useDevDrive);
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savedevice.cpp",0x2c4,
                        ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  MVar3 = MemCard_OpenFile(param_1,MEMCARD_READ,MEMCARD_SIZEHINT_LARGE,iVar2);
-  if ((MVar3.handle == 0) || (lVar4 = MemCard_FileSize(MVar3), lVar4 < 0)) {
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  fileHandle = MemCard_OpenFile(filename,MEMCARD_READ,MEMCARD_SIZEHINT_LARGE,controllerIndex);
+  if ((fileHandle.handle == 0) || (lVar1 = MemCard_FileSize(fileHandle), lVar1 < 0)) {
     MemCard_PopUseDevDrive();
     MemCard_GetOpenError();
     Com_PrintError(1,"%s\n");
     Com_Printf(0xf,"Can\'t open savegame %s\n");
   }
   else {
-    lVar4 = MemCard_ReadFile(MVar3,param_2,0x380,&local_18);
+    lVar1 = MemCard_ReadFile(fileHandle,header,0x380,&local_18);
     if (local_18.isError != false) {
-      MemCard_CloseFile(MVar3,true);
+      MemCard_CloseFile(fileHandle,true);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c190d4);
     }
     R_BeginRemoteScreenUpdate();
-    MemCard_CloseFile(MVar3,true);
+    MemCard_CloseFile(fileHandle,true);
     R_EndRemoteScreenUpdate();
     MemCard_PopUseDevDrive();
-    if (lVar4 == 0x380) {
+    if (lVar1 == 0x380) {
       return true;
     }
     Com_Printf(0xf,"Bad save read.\n");
@@ -695,7 +698,7 @@ bool __cdecl SaveDevice_ReadSaveHeader(char *param_1,SaveHeader *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SaveDevice_GetFreeFileName(char *param_1,int param_2,char *param_3)
+void __cdecl SaveDevice_GetFreeFileName(char *baseName,int count,char *testName)
 
 {
   long64 lVar1;
@@ -707,9 +710,9 @@ void __cdecl SaveDevice_GetFreeFileName(char *param_1,int param_2,char *param_3)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_178;
-  for (iVar2 = 1; (param_2 == 0 || (iVar2 < param_2)); iVar2 = iVar2 + 1) {
+  for (iVar2 = 1; (count == 0 || (iVar2 < count)); iVar2 = iVar2 + 1) {
     local_158 = iVar2;
-    Com_sprintf(param_3,0x40,"%s%i");
+    Com_sprintf(testName,0x40,"%s%i");
     Com_BuildPlayerProfilePath(local_138,0x100,"save/%s.svg");
     lVar1 = FS_FOpenFileReadCurrentThread(local_138,local_148);
     FS_FCloseFile(local_148[0]);
@@ -717,13 +720,13 @@ void __cdecl SaveDevice_GetFreeFileName(char *param_1,int param_2,char *param_3)
   }
   iVar2 = 0;
 LAB_141376fe7:
-  if (param_2 != 0) {
-    local_158 = (iVar2 + 1) % param_2;
-    Com_sprintf(param_3,0x40,"%s%i");
+  if (count != 0) {
+    local_158 = (iVar2 + 1) % count;
+    Com_sprintf(testName,0x40,"%s%i");
     Com_BuildPlayerProfilePath(local_138,0x100,"save/%s.svg");
     FS_Delete(local_138);
     local_158 = iVar2;
-    Com_sprintf(param_3,0x40,"%s%i");
+    Com_sprintf(testName,0x40,"%s%i");
   }
   return;
 }

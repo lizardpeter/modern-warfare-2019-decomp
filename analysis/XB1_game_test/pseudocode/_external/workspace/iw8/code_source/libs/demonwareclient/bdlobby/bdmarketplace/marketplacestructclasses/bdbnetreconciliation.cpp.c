@@ -4,19 +4,19 @@
 
 bool __thiscall
 bdStructBufferSerializer::writeString<3>
-          (bdStructBufferSerializer *this,uint param_1,bdStructFixedSizeString<3> *param_2)
+          (bdStructBufferSerializer *this,uint tag,bdStructFixedSizeString<3> *string)
 
 {
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
-  pvVar2 = memchr(param_2,0,3);
-  uVar3 = 3;
+  pvVar2 = memchr(string,0,3);
+  size = 3;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)param_2;
+    size = (int)pvVar2 - (int)string;
   }
-  bVar1 = writeString(this,param_1,param_2->m_buffer,uVar3);
+  bVar1 = writeString(this,tag,string->m_buffer,size);
   return bVar1;
 }
 
@@ -25,19 +25,19 @@ bdStructBufferSerializer::writeString<3>
 
 bool __thiscall
 bdStructBufferSerializer::writeString<112>
-          (bdStructBufferSerializer *this,uint param_1,bdStructFixedSizeString<112> *param_2)
+          (bdStructBufferSerializer *this,uint tag,bdStructFixedSizeString<112> *string)
 
 {
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
-  pvVar2 = memchr(param_2,0,0x70);
-  uVar3 = 0x70;
+  pvVar2 = memchr(string,0,0x70);
+  size = 0x70;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)param_2;
+    size = (int)pvVar2 - (int)string;
   }
-  bVar1 = writeString(this,param_1,param_2->m_buffer,uVar3);
+  bVar1 = writeString(this,tag,string->m_buffer,size);
   return bVar1;
 }
 
@@ -45,13 +45,12 @@ bdStructBufferSerializer::writeString<112>
 // 1436DB9D0  bdStructFixedSizeString<3>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:17)
 
 bdStructFixedSizeString<3> * __thiscall
-bdStructFixedSizeString<3>::bdStructFixedSizeString<3>
-          (bdStructFixedSizeString<3> *this,char *param_1)
+bdStructFixedSizeString<3>::bdStructFixedSizeString<3>(bdStructFixedSizeString<3> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,4);
+  uVar1 = bdStrlcpy(this->m_buffer,s,4);
   if (3 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -70,12 +69,12 @@ bdStructFixedSizeString<3>::bdStructFixedSizeString<3>
 
 bdStructFixedSizeString<112> * __thiscall
 bdStructFixedSizeString<112>::bdStructFixedSizeString<112>
-          (bdStructFixedSizeString<112> *this,char *param_1)
+          (bdStructFixedSizeString<112> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x71);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x71);
   if (0x70 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -94,7 +93,8 @@ bdStructFixedSizeString<112>::bdStructFixedSizeString<112>
 
 bdBnetReconciliationRequest * __thiscall
 bdBnetReconciliationRequest::bdBnetReconciliationRequest
-          (bdBnetReconciliationRequest *this,char *param_1,char *param_2,char *param_3,uint param_4)
+          (bdBnetReconciliationRequest *this,char *ssoToken,char *region,char *bgsAccountToken,
+          uint bgsAccountTokenSize)
 
 {
   bdStructFixedSizeString<16> *_Dst;
@@ -133,7 +133,7 @@ bdBnetReconciliationRequest::bdBnetReconciliationRequest
     memcpy(_Dst,"",_Size);
     _Dst->m_buffer[_Size] = '\0';
   }
-  uVar4 = bdStrlcpy((this->m_ssoToken).m_buffer,param_1,0x71);
+  uVar4 = bdStrlcpy((this->m_ssoToken).m_buffer,ssoToken,0x71);
   if (0x70 < uVar4) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -144,7 +144,7 @@ bdBnetReconciliationRequest::bdBnetReconciliationRequest
                  ,"bdStructFixedSizeString<112>::copy",0x56,
                  "bdStructFixedSizeString buffer is too small");
   }
-  uVar4 = bdStrlcpy((this->m_region).m_buffer,param_2,4);
+  uVar4 = bdStrlcpy((this->m_region).m_buffer,region,4);
   if (3 < uVar4) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -155,8 +155,8 @@ bdBnetReconciliationRequest::bdBnetReconciliationRequest
                  ,"bdStructFixedSizeString<3>::copy",0x56,
                  "bdStructFixedSizeString buffer is too small");
   }
-  this->m_bgsAccountToken = param_3;
-  this->m_bgsAccountTokenSize = param_4;
+  this->m_bgsAccountToken = bgsAccountToken;
+  this->m_bgsAccountTokenSize = bgsAccountTokenSize;
   return this;
 }
 
@@ -165,43 +165,43 @@ bdBnetReconciliationRequest::bdBnetReconciliationRequest
 
 bool __thiscall
 bdBnetReconciliationRequest::serialize
-          (bdBnetReconciliationRequest *this,bdStructBufferSerializer *param_1)
+          (bdBnetReconciliationRequest *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<16> *_Buf;
-  bdStructFixedSizeString<112> *_Buf_00;
-  bdStructFixedSizeString<3> *_Buf_01;
+  bdStructFixedSizeString<16> *value;
+  bdStructFixedSizeString<112> *value_00;
+  bdStructFixedSizeString<3> *value_01;
   bool bVar1;
   void *pvVar2;
   uint uVar3;
   
-  _Buf = &this->m_context;
-  pvVar2 = memchr(_Buf,0,0x10);
+  value = &this->m_context;
+  pvVar2 = memchr(value,0,0x10);
   uVar3 = 0x10;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)_Buf;
+    uVar3 = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar3);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,uVar3);
   if (bVar1) {
-    _Buf_00 = &this->m_ssoToken;
-    pvVar2 = memchr(_Buf_00,0,0x70);
+    value_00 = &this->m_ssoToken;
+    pvVar2 = memchr(value_00,0,0x70);
     uVar3 = 0x70;
     if (pvVar2 != (void *)0x0) {
-      uVar3 = (int)pvVar2 - (int)_Buf_00;
+      uVar3 = (int)pvVar2 - (int)value_00;
     }
-    bVar1 = bdStructBufferSerializer::writeString(param_1,2,_Buf_00->m_buffer,uVar3);
+    bVar1 = bdStructBufferSerializer::writeString(serializer,2,value_00->m_buffer,uVar3);
     if (bVar1) {
-      _Buf_01 = &this->m_region;
-      pvVar2 = memchr(_Buf_01,0,3);
+      value_01 = &this->m_region;
+      pvVar2 = memchr(value_01,0,3);
       uVar3 = 3;
       if (pvVar2 != (void *)0x0) {
-        uVar3 = (int)pvVar2 - (int)_Buf_01;
+        uVar3 = (int)pvVar2 - (int)value_01;
       }
-      bVar1 = bdStructBufferSerializer::writeString(param_1,3,_Buf_01->m_buffer,uVar3);
-      if (((bVar1) && (bVar1 = bdStructBufferSerializer::writeUByte8(param_1,4,'\x19'), bVar1)) &&
-         (bVar1 = bdStructBufferSerializer::writeString
-                            (param_1,5,this->m_bgsAccountToken,this->m_bgsAccountTokenSize), bVar1))
-      {
+      bVar1 = bdStructBufferSerializer::writeString(serializer,3,value_01->m_buffer,uVar3);
+      if (((bVar1) && (bVar1 = bdStructBufferSerializer::writeUByte8(serializer,4,'\x19'), bVar1))
+         && (bVar1 = bdStructBufferSerializer::writeString
+                               (serializer,5,this->m_bgsAccountToken,this->m_bgsAccountTokenSize),
+            bVar1)) {
         return true;
       }
     }
@@ -257,12 +257,12 @@ bdStructFixedSizeString<112>::~bdStructFixedSizeString<112>(bdStructFixedSizeStr
 // 1436DC8C0  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdbnetreconciliation.cpp:33)
 
 void __thiscall
-bdBnetReconciliationRequest::setContext(bdBnetReconciliationRequest *this,char *param_1)
+bdBnetReconciliationRequest::setContext(bdBnetReconciliationRequest *this,char *context)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy((this->m_context).m_buffer,param_1,0x11);
+  uVar1 = bdStrlcpy((this->m_context).m_buffer,context,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -283,35 +283,35 @@ bool __thiscall bdBnetReconciliationRequest::isRequestValid(bdBnetReconciliation
 
 {
   int iVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   
   iVar1 = strncmp((this->m_ssoToken).m_buffer,"",0x70);
   if (iVar1 == 0) {
-    pcVar3 = "Cannot call bnetReconciliation() without providing an SSO token";
-    uVar2 = 0x2b;
+    format = "Cannot call bnetReconciliation() without providing an SSO token";
+    line = 0x2b;
   }
   else {
     iVar1 = strncmp((this->m_region).m_buffer,"",3);
     if (iVar1 == 0) {
-      pcVar3 = "Cannot call bnetReconciliation() without providing a Battle.net region";
-      uVar2 = 0x31;
+      format = "Cannot call bnetReconciliation() without providing a Battle.net region";
+      line = 0x31;
     }
     else if ((this->m_bgsAccountToken == (char *)0x0) || (this->m_bgsAccountTokenSize == 0)) {
-      pcVar3 = "Cannot call bnetReconciliation() without providing a signed BGS token";
-      uVar2 = 0x37;
+      format = "Cannot call bnetReconciliation() without providing a signed BGS token";
+      line = 0x37;
     }
     else {
       if (this->m_bgsAccountTokenSize < 0x4001) {
         return true;
       }
-      pcVar3 = "Signed BGS token provided to bnetReconciliation() is too large";
-      uVar2 = 0x3d;
+      format = "Signed BGS token provided to bnetReconciliation() is too large";
+      line = 0x3d;
     }
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdMarketplace/bdBnetReconciliation",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\marketplacestructclasses\\bdbnetreconciliation.cpp"
-               ,"bdBnetReconciliationRequest::isRequestValid",uVar2,pcVar3);
+               ,"bdBnetReconciliationRequest::isRequestValid",line,format);
   return false;
 }
 
@@ -397,16 +397,17 @@ bdBnetReconciliationResponse::bdBnetReconciliationResponse(bdBnetReconciliationR
 
 bool __thiscall
 bdBnetReconciliationResponse::deserialize
-          (bdBnetReconciliationResponse *this,bdStructBufferDeserializer *param_1)
+          (bdBnetReconciliationResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt32Array<25>(param_1,1,&this->m_grantedFpskuIDs);
+  bVar1 = bdStructBufferDeserializer::readUInt32Array<25>(deserializer,1,&this->m_grantedFpskuIDs);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt32Array<25>(param_1,2,&this->m_revokedFpskuIDs);
+    bVar1 = bdStructBufferDeserializer::readUInt32Array<25>(deserializer,2,&this->m_revokedFpskuIDs)
+    ;
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readBool(param_1,3,&this->m_moreAvailable);
+      bVar1 = bdStructBufferDeserializer::readBool(deserializer,3,&this->m_moreAvailable);
       if (bVar1) {
         return true;
       }
@@ -430,12 +431,12 @@ void __thiscall bdBnetReconciliationResponse::reset(bdBnetReconciliationResponse
 
 // 1436DC190  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall bdStructFixedSizeString<3>::copy(bdStructFixedSizeString<3> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<3>::copy(bdStructFixedSizeString<3> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,4);
+  uVar1 = bdStrlcpy(this->m_buffer,s,4);
   if (3 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -452,12 +453,12 @@ void __thiscall bdStructFixedSizeString<3>::copy(bdStructFixedSizeString<3> *thi
 
 // 1436DC250  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall bdStructFixedSizeString<112>::copy(bdStructFixedSizeString<112> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<112>::copy(bdStructFixedSizeString<112> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x71);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x71);
   if (0x70 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -495,34 +496,34 @@ bdBnetReconciliationResponse::getNumRevokedFpskuIDs(bdBnetReconciliationResponse
 // 1436DC3C0  getGrantedFpskuID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdbnetreconciliation.cpp:98)
 
 uint __thiscall
-bdBnetReconciliationResponse::getGrantedFpskuID(bdBnetReconciliationResponse *this,uint param_1)
+bdBnetReconciliationResponse::getGrantedFpskuID(bdBnetReconciliationResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_grantedFpskuIDs).m_size,"index < m_grantedFpskuIDs.getSize()",
+  bdHandleAssert(index < (this->m_grantedFpskuIDs).m_size,"index < m_grantedFpskuIDs.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\marketplacestructclasses\\bdbnetreconciliation.cpp"
                  ,"bdBnetReconciliationResponse::getGrantedFpskuID",99,
                  "getGrantedFpskuID out of range");
-  bdHandleAssert(param_1 < (this->m_grantedFpskuIDs).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_grantedFpskuIDs).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<unsigned int,25>::operator []",0x54,"i is out of range");
-  return (this->m_grantedFpskuIDs).m_elements[param_1];
+  return (this->m_grantedFpskuIDs).m_elements[index];
 }
 
 
 // 1436DC540  getRevokedFpskuID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdbnetreconciliation.cpp:104)
 
 uint __thiscall
-bdBnetReconciliationResponse::getRevokedFpskuID(bdBnetReconciliationResponse *this,uint param_1)
+bdBnetReconciliationResponse::getRevokedFpskuID(bdBnetReconciliationResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_revokedFpskuIDs).m_size,"index < m_revokedFpskuIDs.getSize()",
+  bdHandleAssert(index < (this->m_revokedFpskuIDs).m_size,"index < m_revokedFpskuIDs.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\marketplacestructclasses\\bdbnetreconciliation.cpp"
                  ,"bdBnetReconciliationResponse::getRevokedFpskuID",0x69,
                  "getRevokedFpskuID out of range");
-  bdHandleAssert(param_1 < (this->m_revokedFpskuIDs).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_revokedFpskuIDs).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<unsigned int,25>::operator []",0x54,"i is out of range");
-  return (this->m_revokedFpskuIDs).m_elements[param_1];
+  return (this->m_revokedFpskuIDs).m_elements[index];
 }
 
 
@@ -539,8 +540,8 @@ bool __thiscall bdBnetReconciliationResponse::getMoreAvailable(bdBnetReconciliat
 
 bool __thiscall
 bdStructBufferDeserializer::readUInt32Array<25>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructFixedSizeArray<unsigned_int,25> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdStructFixedSizeArray<unsigned_int,25> *values
+          )
 
 {
   bool bVar1;
@@ -548,21 +549,21 @@ bdStructBufferDeserializer::readUInt32Array<25>
   bdReadResult bVar3;
   uint local_res18 [2];
   
-  param_2->m_size = 0;
+  values->m_size = 0;
   bVar1 = false;
   while( true ) {
     if (bVar1) {
       return true;
     }
     local_res18[0] = 0;
-    bVar2 = readUInt32(this,param_1,local_res18);
+    bVar2 = readUInt32(this,tag,local_res18);
     if (!bVar2) break;
     bVar3 = getLastReadResult(this);
     if (bVar3 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
       bVar1 = true;
     }
     else {
-      if (0x18 < param_2->m_size) {
+      if (0x18 < values->m_size) {
         bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbufferdeserializer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.inl"
                      ,"bdStructBufferDeserializer::readUInt32Array",0x88,
@@ -573,9 +574,9 @@ bdStructBufferDeserializer::readUInt32Array<25>
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<unsigned int,25>::pushBack",0x40,
                      "No more capacity for pushBack");
-      if (param_2->m_size < 0x19) {
-        param_2->m_elements[param_2->m_size] = local_res18[0];
-        param_2->m_size = param_2->m_size + 1;
+      if (values->m_size < 0x19) {
+        values->m_elements[values->m_size] = local_res18[0];
+        values->m_size = values->m_size + 1;
       }
     }
   }

@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -181,9 +181,9 @@ void __cdecl CL_Cameraman_Dvars(void)
   float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  float min;
+  float max;
+  float min_00;
   
   DVARBOOL_cameraman_enabled =
        Dvar_RegisterBool("cameraman_enabled",false,0,
@@ -197,43 +197,43 @@ void __cdecl CL_Cameraman_Dvars(void)
        Dvar_RegisterFloat("cameraman_fov",65.0,0.1,90.0,0,
                           "Fov used when keyframes are grabbed.  Updated during playback.");
   fVar4 = 4.0;
-  fVar8 = 1.0;
+  min_00 = 1.0;
   DVARFLT_cameraman_demoscale =
        Dvar_RegisterFloat("cameraman_demoscale",1.0,fVar5,4.0,0,
                           "Demoscale used when keyframes are grabbed.  Updated during playback.");
   DVARINT_cameraman_debugDraw =
        Dvar_RegisterEnum("cameraman_debugDraw",s_debugDrawModes,3,0,
                          "Controls the one line status display when cameraman is active");
-  fVar7 = 10000.0;
+  max = 10000.0;
   fVar1 = 120.0;
   cameraman_angle_dist =
        Dvar_RegisterFloat("cameraman_angle_dist",120.0,fVar5,10000.0,0,
                           "In lerp mode, when distance to target is less than this, use target cameras angles for slerp."
                          );
   cameraman_lerp_maxangle =
-       Dvar_RegisterFloat("cameraman_lerp_maxangle",1080.0,fVar8,fVar7,0,
+       Dvar_RegisterFloat("cameraman_lerp_maxangle",1080.0,min_00,max,0,
                           "In lerp mode, the max degrees per second the camera can rotate.");
   fVar2 = 60.0;
   cameraman_lerp_speed =
-       Dvar_RegisterFloat("cameraman_lerp_speed",60.0,fVar8,fVar7,0,
+       Dvar_RegisterFloat("cameraman_lerp_speed",60.0,min_00,max,0,
                           "In lerp mode, the max units per second the camera can translate.");
   fVar3 = 1000.0;
   cameraman_lerp_farspeed =
-       Dvar_RegisterFloat("cameraman_lerp_farspeed",1000.0,fVar8,fVar7,0,
+       Dvar_RegisterFloat("cameraman_lerp_farspeed",1000.0,min_00,max,0,
                           "In lerp mode, the max units per second the camera can translate when doing a far traversal."
                          );
   cameraman_decel_minspeed =
-       Dvar_RegisterFloat("cameraman_decel_minspeed",20.0,fVar8,fVar7,0,
+       Dvar_RegisterFloat("cameraman_decel_minspeed",20.0,min_00,max,0,
                           "In lerp mode, the min units per second the camera can translate while decelerating."
                          );
   cameraman_lerp_accel =
-       Dvar_RegisterFloat("cameraman_lerp_accel",fVar3,fVar8,fVar7,0,
+       Dvar_RegisterFloat("cameraman_lerp_accel",fVar3,min_00,max,0,
                           "In lerp mode, the acceleration in units per second^2.");
   cameraman_decel_dist =
-       Dvar_RegisterFloat("cameraman_decel_dist",fVar1,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_decel_dist",fVar1,fVar5,max,0,
                           "In lerp mode, the distance where we start to decelerate.");
   cameraman_lerp_fov_speed =
-       Dvar_RegisterFloat("cameraman_lerp_fov_speed",fVar8,fVar8,fVar7,0,
+       Dvar_RegisterFloat("cameraman_lerp_fov_speed",min_00,min_00,max,0,
                           "In lerp mode, the max degrees per second the fov can change.");
   cameraman_trans_vel =
        Dvar_RegisterFloat("cameraman_trans_vel",fVar1,fVar5,fVar3,0,
@@ -265,74 +265,73 @@ void __cdecl CL_Cameraman_Dvars(void)
   cameraman_smooth_lookahead =
        Dvar_RegisterFloat("cameraman_smooth_lookahead",0.5,fVar3,fVar1,0,
                           "cameraman lookahead when playing back with smoothing.");
-  fVar6 = 0.0001;
+  min = 0.0001;
   cameraman_dampingHFrac =
-       Dvar_RegisterFloat("cameraman_dampingHFrac",0.05,0.0001,fVar8,0,
+       Dvar_RegisterFloat("cameraman_dampingHFrac",0.05,0.0001,min_00,0,
                           "cameraman steadyCam2 Horiz damping.");
   fVar5 = 0.001;
   cameraman_dampingHMinVel =
-       Dvar_RegisterFloat("cameraman_dampingHMinVel",fVar3,0.001,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingHMinVel",fVar3,0.001,max,0,
                           "cameraman steadyCam2 Horiz minVel.");
   fVar2 = 0.3;
   cameraman_dampingHMinVel2 =
-       Dvar_RegisterFloat("cameraman_dampingHMinVel2",0.3,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingHMinVel2",0.3,fVar5,max,0,
                           "cameraman steadyCam2 Horiz minVel2.");
   fVar4 = 10.0;
   cameraman_dampingHMaxVel2 =
-       Dvar_RegisterFloat("cameraman_dampingHMaxVel2",10.0,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingHMaxVel2",10.0,fVar5,max,0,
                           "cameraman steadyCam2 Horiz maxVel2.");
   fVar1 = 45.0;
   cameraman_dampingHMaxVel =
-       Dvar_RegisterFloat("cameraman_dampingHMaxVel",45.0,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingHMaxVel",45.0,fVar5,max,0,
                           "cameraman steadyCam2 Horiz maxVel.");
   cameraman_dampingVFrac =
-       Dvar_RegisterFloat("cameraman_dampingVFrac",0.02,fVar6,fVar8,0,
+       Dvar_RegisterFloat("cameraman_dampingVFrac",0.02,min,min_00,0,
                           "cameraman steadyCam2 Vert damping.");
   cameraman_dampingVMinVel =
-       Dvar_RegisterFloat("cameraman_dampingVMinVel",fVar3,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingVMinVel",fVar3,fVar5,max,0,
                           "cameraman steadyCam2 Vert minVel.");
   cameraman_dampingVMinVel2 =
-       Dvar_RegisterFloat("cameraman_dampingVMinVel2",fVar2,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingVMinVel2",fVar2,fVar5,max,0,
                           "cameraman steadyCam2 Vert minVel2.");
   cameraman_dampingVMaxVel2 =
-       Dvar_RegisterFloat("cameraman_dampingVMaxVel2",fVar4,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingVMaxVel2",fVar4,fVar5,max,0,
                           "cameraman steadyCam2 Vert maxVel2.");
   cameraman_dampingVMaxVel =
-       Dvar_RegisterFloat("cameraman_dampingVMaxVel",fVar1,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingVMaxVel",fVar1,fVar5,max,0,
                           "cameraman steadyCam2 Vert maxVel.");
   cameraman_dampingFrac =
-       Dvar_RegisterFloat("cameraman_dampingFrac",0.05,fVar6,fVar8,0,"cameraman steadyCam damping.")
-  ;
+       Dvar_RegisterFloat("cameraman_dampingFrac",0.05,min,min_00,0,"cameraman steadyCam damping.");
   cameraman_dampingMinVel =
-       Dvar_RegisterFloat("cameraman_dampingMinVel",fVar3,fVar5,fVar7,0,
-                          "cameraman steadyCam minVel.");
+       Dvar_RegisterFloat("cameraman_dampingMinVel",fVar3,fVar5,max,0,"cameraman steadyCam minVel.")
+  ;
   cameraman_dampingMinVel2 =
-       Dvar_RegisterFloat("cameraman_dampingMinVel2",fVar2,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingMinVel2",fVar2,fVar5,max,0,
                           "cameraman steadyCam minVel2.");
   cameraman_dampingMaxVel2 =
-       Dvar_RegisterFloat("cameraman_dampingMaxVel2",fVar4,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingMaxVel2",fVar4,fVar5,max,0,
                           "cameraman steadyCam maxVel2.");
   cameraman_dampingMaxVel =
-       Dvar_RegisterFloat("cameraman_dampingMaxVel",fVar1,fVar5,fVar7,0,
-                          "cameraman steadyCam maxVel.");
+       Dvar_RegisterFloat("cameraman_dampingMaxVel",fVar1,fVar5,max,0,"cameraman steadyCam maxVel.")
+  ;
   fVar1 = 0.1;
   cameraman_dampingAFrac =
-       Dvar_RegisterFloat("cameraman_dampingAFrac",0.1,fVar6,fVar8,0,
+       Dvar_RegisterFloat("cameraman_dampingAFrac",0.1,min,min_00,0,
                           "cameraman steadyCam angle damping.");
   cameraman_dampingMinAngle =
-       Dvar_RegisterFloat("cameraman_dampingMinAngle",fVar1,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingMinAngle",fVar1,fVar5,max,0,
                           "cameraman steadyCam minAngle.");
   cameraman_dampingMinAngle2 =
-       Dvar_RegisterFloat("cameraman_dampingMinAngle2",0.5,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingMinAngle2",0.5,fVar5,max,0,
                           "cameraman steadyCam minAngle2.");
   cameraman_dampingMaxAngle2 =
-       Dvar_RegisterFloat("cameraman_dampingMaxAngle2",fVar4,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingMaxAngle2",fVar4,fVar5,max,0,
                           "cameraman steadyCam maxAngle2.");
   cameraman_dampingMaxAngle =
-       Dvar_RegisterFloat("cameraman_dampingMaxAngle",15.0,fVar5,fVar7,0,
+       Dvar_RegisterFloat("cameraman_dampingMaxAngle",15.0,fVar5,max,0,
                           "cameraman steadyCam maxAngle.");
   cameraman_rollDamping =
-       Dvar_RegisterFloat("cameraman_rollDamping",fVar1,fVar6,fVar8,0,
+       Dvar_RegisterFloat("cameraman_rollDamping",fVar1,min,min_00,0,
                           "cameraman rollDamping of the orientation from entities.");
   return;
 }
@@ -345,24 +344,24 @@ void __cdecl CL_Cameraman_Dvars(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-entFocus_t * __cdecl CL_Cameraman_GetEntFocus(int param_1)
+entFocus_t * __cdecl CL_Cameraman_GetEntFocus(int focus_idx)
 
 {
-  if (param_1 < 1) {
+  if (focus_idx < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_cameraman.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(focus_idx > 0)","%s");
   }
-  return s_cameraman.entFocus + (param_1 + -1);
+  return s_cameraman.entFocus + (focus_idx + -1);
 }
 
 
 // 140430E60  CL_Cameraman_IsHumanJointSet  (client/cl_cameraman.cpp:407)
 
-bool __cdecl CL_Cameraman_IsHumanJointSet(CameraJoints_e param_1)
+bool __cdecl CL_Cameraman_IsHumanJointSet(CameraJoints_e joint)
 
 {
-  return param_1 < CJ_VEHICLE;
+  return joint < CJ_VEHICLE;
 }
 
 
@@ -390,13 +389,13 @@ bool __cdecl CL_Cameraman_IsHumanJointSet(CameraJoints_e param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_Init(bool param_1)
+void __cdecl CL_Cameraman_Init(bool isFullInit)
 
 {
   Cameraman_t *_Dst;
-  vec3_t *pvVar1;
-  undefined8 uVar2;
-  longlong lVar3;
+  vec3_t *angles;
+  undefined8 uVar1;
+  longlong lVar2;
   undefined1 auStackY_b8 [32];
   float local_88 [2];
   undefined8 local_80;
@@ -406,132 +405,132 @@ void __cdecl CL_Cameraman_Init(bool param_1)
   
   local_80 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1) {
+  if (isFullInit) {
     _Dst = &s_cameraman;
     memset(&s_cameraman,0,0x1bd48);
     s_cameraman.cam = &s_cameraman.main_cam;
     Mem_LargeLocal::Mem_LargeLocal
               ((Mem_LargeLocal *)&local_78._s_1,0x1b800,"KeyframeHeap_t tempHeap");
-    uVar2 = local_78._0_8_;
+    uVar1 = local_78._0_8_;
     if (s_cameraman.keyRecordings[1].Keyframes != (CameramanKeyframe *)0x0) {
       memcpy((void *)local_78._0_8_,s_cameraman.keyRecordings[1].Keyframes,
              (longlong)s_cameraman.keyRecordings[1].maxKeyframe * 0x2c);
-      uVar2 = (longlong)s_cameraman.keyRecordings[1].maxKeyframe * 0x2c + local_78._0_8_;
+      uVar1 = (longlong)s_cameraman.keyRecordings[1].maxKeyframe * 0x2c + local_78._0_8_;
       s_cameraman.keyRecordings[1].kfsAvailable = s_cameraman.keyRecordings[1].maxKeyframe;
     }
     if (s_cameraman.keyRecordings[2].Keyframes != (CameramanKeyframe *)0x0) {
-      memcpy((void *)uVar2,s_cameraman.keyRecordings[2].Keyframes,
+      memcpy((void *)uVar1,s_cameraman.keyRecordings[2].Keyframes,
              (longlong)s_cameraman.keyRecordings[2].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[2].maxKeyframe * 0x2c;
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[2].maxKeyframe * 0x2c;
       s_cameraman.keyRecordings[2].kfsAvailable = s_cameraman.keyRecordings[2].maxKeyframe;
     }
     if (s_cameraman.keyRecordings[3].Keyframes != (CameramanKeyframe *)0x0) {
-      memcpy((void *)uVar2,s_cameraman.keyRecordings[3].Keyframes,
+      memcpy((void *)uVar1,s_cameraman.keyRecordings[3].Keyframes,
              (longlong)s_cameraman.keyRecordings[3].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[3].maxKeyframe * 0x2c;
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[3].maxKeyframe * 0x2c;
       s_cameraman.keyRecordings[3].kfsAvailable = s_cameraman.keyRecordings[3].maxKeyframe;
     }
     if (s_cameraman.keyRecordings[4].Keyframes != (CameramanKeyframe *)0x0) {
-      memcpy((void *)uVar2,s_cameraman.keyRecordings[4].Keyframes,
+      memcpy((void *)uVar1,s_cameraman.keyRecordings[4].Keyframes,
              (longlong)s_cameraman.keyRecordings[4].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[4].maxKeyframe * 0x2c;
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[4].maxKeyframe * 0x2c;
       s_cameraman.keyRecordings[4].kfsAvailable = s_cameraman.keyRecordings[4].maxKeyframe;
     }
     if (s_cameraman.keyRecordings[5].Keyframes != (CameramanKeyframe *)0x0) {
-      memcpy((void *)uVar2,s_cameraman.keyRecordings[5].Keyframes,
+      memcpy((void *)uVar1,s_cameraman.keyRecordings[5].Keyframes,
              (longlong)s_cameraman.keyRecordings[5].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[5].maxKeyframe * 0x2c;
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[5].maxKeyframe * 0x2c;
       s_cameraman.keyRecordings[5].kfsAvailable = s_cameraman.keyRecordings[5].maxKeyframe;
     }
     if (s_cameraman.keyRecordings[6].Keyframes != (CameramanKeyframe *)0x0) {
-      memcpy((void *)uVar2,s_cameraman.keyRecordings[6].Keyframes,
+      memcpy((void *)uVar1,s_cameraman.keyRecordings[6].Keyframes,
              (longlong)s_cameraman.keyRecordings[6].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[6].maxKeyframe * 0x2c;
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[6].maxKeyframe * 0x2c;
       s_cameraman.keyRecordings[6].kfsAvailable = s_cameraman.keyRecordings[6].maxKeyframe;
     }
     if (s_cameraman.keyRecordings[7].Keyframes != (CameramanKeyframe *)0x0) {
-      memcpy((void *)uVar2,s_cameraman.keyRecordings[7].Keyframes,
+      memcpy((void *)uVar1,s_cameraman.keyRecordings[7].Keyframes,
              (longlong)s_cameraman.keyRecordings[7].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[7].maxKeyframe * 0x2c;
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[7].maxKeyframe * 0x2c;
       s_cameraman.keyRecordings[7].kfsAvailable = s_cameraman.keyRecordings[7].maxKeyframe;
     }
     if (s_cameraman.keyRecordings[8].Keyframes != (CameramanKeyframe *)0x0) {
-      memcpy((void *)uVar2,s_cameraman.keyRecordings[8].Keyframes,
+      memcpy((void *)uVar1,s_cameraman.keyRecordings[8].Keyframes,
              (longlong)s_cameraman.keyRecordings[8].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[8].maxKeyframe * 0x2c;
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[8].maxKeyframe * 0x2c;
       s_cameraman.keyRecordings[8].kfsAvailable = s_cameraman.keyRecordings[8].maxKeyframe;
     }
     if (s_cameraman.keyRecordings[9].Keyframes != (CameramanKeyframe *)0x0) {
-      memcpy((void *)uVar2,s_cameraman.keyRecordings[9].Keyframes,
+      memcpy((void *)uVar1,s_cameraman.keyRecordings[9].Keyframes,
              (longlong)s_cameraman.keyRecordings[9].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[9].maxKeyframe * 0x2c;
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[9].maxKeyframe * 0x2c;
       s_cameraman.keyRecordings[9].kfsAvailable = s_cameraman.keyRecordings[9].maxKeyframe;
     }
     if ((s_cameraman.keyRecordings[0].Keyframes != (CameramanKeyframe *)0x0) &&
        (s_cameraman.keyRecordings[0].maxKeyframe != 0)) {
-      memcpy((void *)uVar2,s_cameraman.keyRecordings[0].Keyframes,
+      memcpy((void *)uVar1,s_cameraman.keyRecordings[0].Keyframes,
              (longlong)s_cameraman.keyRecordings[0].maxKeyframe * 0x2c);
     }
-    s_cameraman.keyRecordings[0].kfsAvailable = (int)(((local_78._0_8_ - uVar2) + 0x1b800) / 0x2c);
-    uVar2 = local_78._0_8_;
+    s_cameraman.keyRecordings[0].kfsAvailable = (int)(((local_78._0_8_ - uVar1) + 0x1b800) / 0x2c);
+    uVar1 = local_78._0_8_;
     if (s_cameraman.keyRecordings[1].Keyframes != (CameramanKeyframe *)0x0) {
       s_cameraman.keyRecordings[1].Keyframes = s_cameraman.KeyframeHeap;
       memcpy(&s_cameraman,(void *)local_78._0_8_,
              (longlong)s_cameraman.keyRecordings[1].maxKeyframe * 0x2c);
-      uVar2 = local_78._0_8_ + (longlong)s_cameraman.keyRecordings[1].maxKeyframe * 0x2c;
+      uVar1 = local_78._0_8_ + (longlong)s_cameraman.keyRecordings[1].maxKeyframe * 0x2c;
       _Dst = (Cameraman_t *)(s_cameraman.KeyframeHeap + s_cameraman.keyRecordings[1].maxKeyframe);
     }
     if (s_cameraman.keyRecordings[2].Keyframes != (CameramanKeyframe *)0x0) {
       s_cameraman.keyRecordings[2].Keyframes = _Dst->KeyframeHeap;
-      memcpy(_Dst,(void *)uVar2,(longlong)s_cameraman.keyRecordings[2].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[2].maxKeyframe * 0x2c;
+      memcpy(_Dst,(void *)uVar1,(longlong)s_cameraman.keyRecordings[2].maxKeyframe * 0x2c);
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[2].maxKeyframe * 0x2c;
       _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[2].maxKeyframe);
     }
     if (s_cameraman.keyRecordings[3].Keyframes != (CameramanKeyframe *)0x0) {
       s_cameraman.keyRecordings[3].Keyframes = _Dst->KeyframeHeap;
-      memcpy(_Dst,(void *)uVar2,(longlong)s_cameraman.keyRecordings[3].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[3].maxKeyframe * 0x2c;
+      memcpy(_Dst,(void *)uVar1,(longlong)s_cameraman.keyRecordings[3].maxKeyframe * 0x2c);
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[3].maxKeyframe * 0x2c;
       _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[3].maxKeyframe);
     }
     if (s_cameraman.keyRecordings[4].Keyframes != (CameramanKeyframe *)0x0) {
       s_cameraman.keyRecordings[4].Keyframes = _Dst->KeyframeHeap;
-      memcpy(_Dst,(void *)uVar2,(longlong)s_cameraman.keyRecordings[4].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[4].maxKeyframe * 0x2c;
+      memcpy(_Dst,(void *)uVar1,(longlong)s_cameraman.keyRecordings[4].maxKeyframe * 0x2c);
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[4].maxKeyframe * 0x2c;
       _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[4].maxKeyframe);
     }
     if (s_cameraman.keyRecordings[5].Keyframes != (CameramanKeyframe *)0x0) {
       s_cameraman.keyRecordings[5].Keyframes = _Dst->KeyframeHeap;
-      memcpy(_Dst,(void *)uVar2,(longlong)s_cameraman.keyRecordings[5].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[5].maxKeyframe * 0x2c;
+      memcpy(_Dst,(void *)uVar1,(longlong)s_cameraman.keyRecordings[5].maxKeyframe * 0x2c);
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[5].maxKeyframe * 0x2c;
       _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[5].maxKeyframe);
     }
     if (s_cameraman.keyRecordings[6].Keyframes != (CameramanKeyframe *)0x0) {
       s_cameraman.keyRecordings[6].Keyframes = _Dst->KeyframeHeap;
-      memcpy(_Dst,(void *)uVar2,(longlong)s_cameraman.keyRecordings[6].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[6].maxKeyframe * 0x2c;
+      memcpy(_Dst,(void *)uVar1,(longlong)s_cameraman.keyRecordings[6].maxKeyframe * 0x2c);
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[6].maxKeyframe * 0x2c;
       _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[6].maxKeyframe);
     }
     if (s_cameraman.keyRecordings[7].Keyframes != (CameramanKeyframe *)0x0) {
       s_cameraman.keyRecordings[7].Keyframes = _Dst->KeyframeHeap;
-      memcpy(_Dst,(void *)uVar2,(longlong)s_cameraman.keyRecordings[7].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[7].maxKeyframe * 0x2c;
+      memcpy(_Dst,(void *)uVar1,(longlong)s_cameraman.keyRecordings[7].maxKeyframe * 0x2c);
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[7].maxKeyframe * 0x2c;
       _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[7].maxKeyframe);
     }
     if (s_cameraman.keyRecordings[8].Keyframes != (CameramanKeyframe *)0x0) {
       s_cameraman.keyRecordings[8].Keyframes = _Dst->KeyframeHeap;
-      memcpy(_Dst,(void *)uVar2,(longlong)s_cameraman.keyRecordings[8].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[8].maxKeyframe * 0x2c;
+      memcpy(_Dst,(void *)uVar1,(longlong)s_cameraman.keyRecordings[8].maxKeyframe * 0x2c);
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[8].maxKeyframe * 0x2c;
       _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[8].maxKeyframe);
     }
     if (s_cameraman.keyRecordings[9].Keyframes != (CameramanKeyframe *)0x0) {
       s_cameraman.keyRecordings[9].Keyframes = _Dst->KeyframeHeap;
-      memcpy(_Dst,(void *)uVar2,(longlong)s_cameraman.keyRecordings[9].maxKeyframe * 0x2c);
-      uVar2 = uVar2 + (longlong)s_cameraman.keyRecordings[9].maxKeyframe * 0x2c;
+      memcpy(_Dst,(void *)uVar1,(longlong)s_cameraman.keyRecordings[9].maxKeyframe * 0x2c);
+      uVar1 = uVar1 + (longlong)s_cameraman.keyRecordings[9].maxKeyframe * 0x2c;
       _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[9].maxKeyframe);
     }
     s_cameraman.keyRecordings[0].Keyframes = _Dst->KeyframeHeap;
     if (s_cameraman.keyRecordings[0].maxKeyframe != 0) {
-      memcpy(_Dst,(void *)uVar2,(longlong)s_cameraman.keyRecordings[0].maxKeyframe * 0x2c);
+      memcpy(_Dst,(void *)uVar1,(longlong)s_cameraman.keyRecordings[0].maxKeyframe * 0x2c);
     }
     s_cameraman.currentRecording = 0;
     s_cameraman.kf = s_cameraman.keyRecordings;
@@ -549,15 +548,15 @@ void __cdecl CL_Cameraman_Init(bool param_1)
       Dvar_SetFloat_Internal(DVARFLT_cameraman_time,s_cameraman.currentTime);
     }
     Mem_LargeLocal::~Mem_LargeLocal((Mem_LargeLocal *)&local_78._s_1);
-    pvVar1 = &s_bone2Camera[0].secondAngles;
-    lVar3 = 5;
+    angles = &s_bone2Camera[0].secondAngles;
+    lVar2 = 5;
     do {
-      AnglesToAxis(pvVar1 + -1,&local_78);
-      AnglesToAxis(pvVar1,&local_50);
-      MatrixMultiply(&local_50,&local_78,(tmat33_t<vec3_t> *)(pvVar1 + 2));
-      pvVar1 = (vec3_t *)((longlong)pvVar1 + 0x58);
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
+      AnglesToAxis(angles + -1,&local_78);
+      AnglesToAxis(angles,&local_50);
+      MatrixMultiply(&local_50,&local_78,(tmat33_t<vec3_t> *)(angles + 2));
+      angles = (vec3_t *)((longlong)angles + 0x58);
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
     s_cameraman.cameraman_focus = true;
   }
   s_cameraman.entFocus[0].cent = (centity_t *)0x0;
@@ -576,15 +575,14 @@ void __cdecl CL_Cameraman_Init(bool param_1)
 
 // 14042B500  CL_Cameraman_AngleBetweenQuats  (client/cl_cameraman.cpp:479)
 
-float __cdecl CL_Cameraman_AngleBetweenQuats(vec4_t *param_1,vec4_t *param_2)
+float __cdecl CL_Cameraman_AngleBetweenQuats(vec4_t *q1,vec4_t *q2)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   float fVar3;
   
-  fVar3 = param_1->v[1] * param_2->v[1] + param_1->v[0] * param_2->v[0] +
-          param_1->v[2] * param_2->v[2] + param_1->v[3] * param_2->v[3];
+  fVar3 = q1->v[1] * q2->v[1] + q1->v[0] * q2->v[0] + q1->v[2] * q2->v[2] + q1->v[3] * q2->v[3];
   fVar3 = I_fclamp(fVar3 * 2.0 * fVar3 - 1.0,-1.0,1.0);
   fVar3 = acosf(fVar3);
   fVar3 = fVar3 * 57.295776;
@@ -600,26 +598,27 @@ float __cdecl CL_Cameraman_AngleBetweenQuats(vec4_t *param_1,vec4_t *param_2)
 
 float __cdecl
 CL_Cameraman_DampingFraction
-          (float param_1,float param_2,float param_3,float param_4,float param_5,float param_6)
+          (float dampingFrac,float dampingMin,float dampingMin2,float dampingMax2,float dampingMax,
+          float v)
 
 {
   float fVar1;
   
-  if (param_6 <= param_2) {
+  if (v <= dampingMin) {
     return 1.0;
   }
-  if (param_6 < param_5) {
-    if (param_3 <= param_6) {
-      if (param_6 <= param_4) {
-        return param_1;
+  if (v < dampingMax) {
+    if (dampingMin2 <= v) {
+      if (v <= dampingMax2) {
+        return dampingFrac;
       }
-      fVar1 = param_5 - param_4;
-      param_3 = param_4;
+      fVar1 = dampingMax - dampingMax2;
+      dampingMin2 = dampingMax2;
     }
     else {
-      fVar1 = param_2 - param_3;
+      fVar1 = dampingMin - dampingMin2;
     }
-    return ((param_6 - param_3) / fVar1) * (1.0 - param_1) + param_1;
+    return ((v - dampingMin2) / fVar1) * (1.0 - dampingFrac) + dampingFrac;
   }
   return 1.0;
 }
@@ -675,8 +674,8 @@ CL_Cameraman_DampingFraction
 
 void __cdecl
 CL_Cameraman_SteadyCam
-          (float param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          vec3_t *param_6,vec3_t *param_7)
+          (float dT,vec3_t *startOrigin,vec3_t *startAngles,vec3_t *targetOrigin,
+          vec3_t *targetAngles,vec3_t *outOrigin,vec3_t *outAngles)
 
 {
   undefined1 auVar1 [16];
@@ -701,15 +700,15 @@ CL_Cameraman_SteadyCam
   ulonglong local_98;
   
   auVar6._4_60_ = in_register_00001204;
-  auVar6._0_4_ = param_1;
+  auVar6._0_4_ = dT;
   local_98 = __security_cookie ^ (ulonglong)auStackY_128;
   auVar2 = vmaxss_avx(auVar6._0_16_,ZEXT416(0x3c888889));
   local_f8 = auVar2._0_4_;
   if (s_cameraman.steadyTwoAxis) {
-    fVar5 = param_4->v[0] - param_2->v[0];
+    fVar5 = targetOrigin->v[0] - startOrigin->v[0];
     fVar4 = (cameraman_dampingVMinVel->current).value;
-    fVar7 = param_4->v[2] - param_2->v[2];
-    fVar9 = param_4->v[1] - param_2->v[1];
+    fVar7 = targetOrigin->v[2] - startOrigin->v[2];
+    fVar9 = targetOrigin->v[1] - startOrigin->v[1];
     fVar10 = (cameraman_dampingVMinVel2->current).value * 59.999996;
     fVar11 = (cameraman_dampingVMaxVel2->current).value * 59.999996;
     fVar8 = (cameraman_dampingVMaxVel->current).value * 59.999996;
@@ -731,9 +730,9 @@ CL_Cameraman_SteadyCam
   }
   else {
     fVar11 = 59.999996;
-    fVar3 = param_4->v[1] - param_2->v[1];
-    fVar10 = param_4->v[0] - param_2->v[0];
-    fVar4 = param_4->v[2] - param_2->v[2];
+    fVar3 = targetOrigin->v[1] - startOrigin->v[1];
+    fVar10 = targetOrigin->v[0] - startOrigin->v[0];
+    fVar4 = targetOrigin->v[2] - startOrigin->v[2];
     fVar8 = 1.0;
     fVar5 = CL_Cameraman_DampingFraction
                       ((cameraman_dampingFrac->current).value,
@@ -747,13 +746,13 @@ CL_Cameraman_SteadyCam
     fVar5 = fVar5 * fVar10;
   }
   local_f8 = 1.0 / local_f8;
-  fVar10 = param_2->v[2];
-  fVar7 = param_2->v[1];
-  param_6->v[0] = fVar5 + param_2->v[0];
-  param_6->v[1] = fVar3 + fVar7;
-  param_6->v[2] = fVar4 + fVar10;
-  AnglesToQuat(param_3,&local_e0);
-  AnglesToQuat(param_5,&local_f0);
+  fVar10 = startOrigin->v[2];
+  fVar7 = startOrigin->v[1];
+  outOrigin->v[0] = fVar5 + startOrigin->v[0];
+  outOrigin->v[1] = fVar3 + fVar7;
+  outOrigin->v[2] = fVar4 + fVar10;
+  AnglesToQuat(startAngles,&local_e0);
+  AnglesToQuat(targetAngles,&local_f0);
   fVar4 = local_e0.v[1] * local_f0.v[1] + local_e0.v[0] * local_f0.v[0] +
           local_e0.v[2] * local_f0.v[2] + local_e0.v[3] * local_f0.v[3];
   fVar4 = I_fclamp(fVar4 * 2.0 * fVar4 - fVar8,-1.0,fVar8);
@@ -772,7 +771,7 @@ CL_Cameraman_SteadyCam
                      ABS(auVar2._0_4_) * local_f8);
   QuatSlerp(&local_e0,&local_f0,fVar4,&local_d0);
   QuatToAxis(&local_d0,&local_c0);
-  AxisToAngles(&local_c0,param_7);
+  AxisToAngles(&local_c0,outAngles);
   return;
 }
 
@@ -822,7 +821,7 @@ CL_Cameraman_SteadyCam
 
 bool __cdecl
 CL_Cameraman_GetCamera
-          (LocalClientNum_t param_1,Camera_t *param_2,vec3_t *param_3,bool param_4,float param_5)
+          (LocalClientNum_t localClientNum,Camera_t *cam,vec3_t *focus,bool applyFiltering,float dT)
 
 {
   float fVar1;
@@ -836,8 +835,8 @@ CL_Cameraman_GetCamera
   centity_t *pcVar9;
   int iVar10;
   entFocus_t *peVar11;
-  DObj *pDVar12;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var13;
+  DObj *obj;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var12;
   undefined1 auStackY_198 [32];
   float local_158;
   float local_154 [3];
@@ -859,22 +858,22 @@ CL_Cameraman_GetCamera
   pCVar8 = s_cameraman.cam;
   local_50 = __security_cookie ^ (ulonglong)auStackY_198;
   if (s_cameraman.focus_cent == (centity_t *)0x0) {
-    (param_2->origin).v[0] = ((s_cameraman.cam)->origin).v[0];
-    (param_2->origin).v[1] = (pCVar8->origin).v[1];
-    (param_2->origin).v[2] = (pCVar8->origin).v[2];
+    (cam->origin).v[0] = ((s_cameraman.cam)->origin).v[0];
+    (cam->origin).v[1] = (pCVar8->origin).v[1];
+    (cam->origin).v[2] = (pCVar8->origin).v[2];
     pCVar8 = s_cameraman.cam;
-    (param_2->angles).v[0] = ((s_cameraman.cam)->angles).v[0];
-    (param_2->angles).v[1] = (pCVar8->angles).v[1];
-    (param_2->angles).v[2] = (pCVar8->angles).v[2];
-    param_2->fov = (s_cameraman.cam)->fov;
+    (cam->angles).v[0] = ((s_cameraman.cam)->angles).v[0];
+    (cam->angles).v[1] = (pCVar8->angles).v[1];
+    (cam->angles).v[2] = (pCVar8->angles).v[2];
+    cam->fov = (s_cameraman.cam)->fov;
     return false;
   }
   peVar11 = CL_Cameraman_GetEntFocus(s_cameraman.focus_idx);
   CVar4 = peVar11->camJoint;
-  pDVar12 = Com_GetClientDObj((int)((s_cameraman.focus_cent)->nextState).number,param_1);
-  if (((pDVar12 == (DObj *)0x0) || (s_bone2Camera[(int)CVar4].joint == (scr_string_t *)0x0)) ||
+  obj = Com_GetClientDObj((int)((s_cameraman.focus_cent)->nextState).number,localClientNum);
+  if (((obj == (DObj *)0x0) || (s_bone2Camera[(int)CVar4].joint == (scr_string_t *)0x0)) ||
      (iVar10 = CG_DObjGetWorldTagMatrix
-                         (&(s_cameraman.focus_cent)->pose,pDVar12,*s_bone2Camera[(int)CVar4].joint,
+                         (&(s_cameraman.focus_cent)->pose,obj,*s_bone2Camera[(int)CVar4].joint,
                           &local_c8,(vec3_t *)&local_108), iVar10 == 0)) {
     pcVar9 = s_cameraman.focus_cent;
     if (s_cameraman.focus_cent == (centity_t *)0x0) {
@@ -888,10 +887,10 @@ CL_Cameraman_GetCamera
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                          ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
     }
-    p_Var13 = ObfuscateGetFunctionPointer_origin
+    p_Var12 = ObfuscateGetFunctionPointer_origin
                         (((s_cameraman.focus_cent)->pose).origin.Get_origin,
                          &(s_cameraman.focus_cent)->pose);
-    (*p_Var13)((vec4_t *)&(pcVar9->pose).origin.origin,(vec3_t *)&local_108);
+    (*p_Var12)((vec4_t *)&(pcVar9->pose).origin.origin,(vec3_t *)&local_108);
     if ((pcVar9->pose).isPosePrecise != '\0') {
       auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_108));
       auVar6 = vcvtdq2pd_avx(ZEXT416((uint)fStack_104));
@@ -905,7 +904,7 @@ CL_Cameraman_GetCamera
   else {
     MatrixCopy33(&local_c8,&local_a0);
   }
-  if (param_4) {
+  if (applyFiltering) {
     AxisToAngles(&local_a0,&local_e8);
     if (s_cameraman.filterInited == false) {
       s_cameraman.filterInited = true;
@@ -920,8 +919,7 @@ CL_Cameraman_GetCamera
            CONCAT44(s_cameraman.prev_filt_angles.v[1],s_cameraman.prev_filt_angles.v[0]);
       local_118._0_8_ = CONCAT44(s_cameraman.prev_filt_pos.v[1],s_cameraman.prev_filt_pos.v[0]);
       s_cameraman.steadyCamReady = true;
-      CL_Cameraman_SteadyCam
-                (param_5,&local_118,&local_128,&local_138,&local_148,&local_d8,&local_f8);
+      CL_Cameraman_SteadyCam(dT,&local_118,&local_128,&local_138,&local_148,&local_d8,&local_f8);
       _local_108 = CONCAT44(local_d8.v[1],local_d8.v[0]);
       local_100 = local_d8.v[2];
       AnglesToAxis(&local_f8,&local_a0);
@@ -947,10 +945,10 @@ LAB_14042de58:
     local_f8.v[2] = local_f8.v[2] * (cameraman_rollDamping->current).value;
     AnglesToAxis(&local_f8,&local_c8);
   }
-  if (param_3 != (vec3_t *)0x0) {
-    param_3->v[0] = local_108;
-    param_3->v[1] = fStack_104;
-    param_3->v[2] = (float)local_100;
+  if (focus != (vec3_t *)0x0) {
+    focus->v[0] = local_108;
+    focus->v[1] = fStack_104;
+    focus->v[2] = (float)local_100;
   }
   fVar1 = ((s_cameraman.cam)->origin).v[0];
   fVar2 = ((s_cameraman.cam)->origin).v[1];
@@ -963,22 +961,21 @@ LAB_14042de58:
               fVar2 * (float)local_c8._20_4_ + (float)local_100 + fVar1 * (float)local_c8._8_4_;
   AnglesToAxis(&(s_cameraman.cam)->angles,&local_78);
   MatrixMultiply(&local_78,&local_c8,&local_a0);
-  (param_2->origin).v[0] = local_108;
-  (param_2->origin).v[2] = (float)local_100;
-  (param_2->origin).v[1] = fStack_104;
-  AxisToAngles(&local_a0,&param_2->angles);
-  param_2->fov = (s_cameraman.cam)->fov;
-  if (param_3 != (vec3_t *)0x0) {
+  (cam->origin).v[0] = local_108;
+  (cam->origin).v[2] = (float)local_100;
+  (cam->origin).v[1] = fStack_104;
+  AxisToAngles(&local_a0,&cam->angles);
+  cam->fov = (s_cameraman.cam)->fov;
+  if (focus != (vec3_t *)0x0) {
     local_154[0] = 10000.0;
     local_158 = 10000.0;
     local_f8.v[2] = 1.0;
     local_f8.v[0] = 0.0;
     local_f8.v[1] = 0.0;
-    ClosestApproachOfTwoLines
-              (param_3,&local_f8,(vec3_t *)&local_108,local_a0.m,local_154,&local_158);
-    param_3->v[0] = local_158 * (float)local_a0._0_4_ + local_108;
-    param_3->v[1] = local_158 * (float)local_a0._4_4_ + fStack_104;
-    param_3->v[2] = local_158 * (float)local_a0._8_4_ + (float)local_100;
+    ClosestApproachOfTwoLines(focus,&local_f8,(vec3_t *)&local_108,local_a0.m,local_154,&local_158);
+    focus->v[0] = local_158 * (float)local_a0._0_4_ + local_108;
+    focus->v[1] = local_158 * (float)local_a0._4_4_ + fStack_104;
+    focus->v[2] = local_158 * (float)local_a0._8_4_ + (float)local_100;
   }
   return true;
 }
@@ -1016,15 +1013,15 @@ LAB_14042de58:
 
 void __cdecl
 CL_Cameraman_InitFocusEnt
-          (LocalClientNum_t param_1,centity_t *param_2,int param_3,bool param_4,bool param_5)
+          (LocalClientNum_t localClientNum,centity_t *cent,int focus_idx,bool init,bool notEnt)
 
 {
   entityType_s eVar1;
   CameraJoints_e CVar2;
   DObj *pDVar3;
   longlong lVar4;
-  entFocus_t *peVar5;
-  float fVar6;
+  entFocus_t *cam;
+  float dT;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   float local_68;
@@ -1032,15 +1029,15 @@ CL_Cameraman_InitFocusEnt
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if ((param_2 != (centity_t *)0x0) &&
-     (pDVar3 = Com_GetClientDObj((int)(param_2->nextState).number,param_1), pDVar3 != (DObj *)0x0))
-  {
-    eVar1 = (param_2->nextState).eType;
+  if ((cent != (centity_t *)0x0) &&
+     (pDVar3 = Com_GetClientDObj((int)(cent->nextState).number,localClientNum),
+     pDVar3 != (DObj *)0x0)) {
+    eVar1 = (cent->nextState).eType;
     if (eVar1 == ET_VEHICLE) {
       CVar2 = CJ_VEHICLE;
       goto LAB_140430c28;
     }
-    if ((((param_2->flags & 1) != 0) && (eVar1 < ET_ACTOR_SPAWNER)) &&
+    if ((((cent->flags & 1) != 0) && (eVar1 < ET_ACTOR_SPAWNER)) &&
        ((0xa0026U >> ((int)(short)eVar1 & 0x1fU) & 1) != 0)) {
       CVar2 = CJ_HEAD;
       if (s_cameraman.joint2Set < CJ_VEHICLE) {
@@ -1053,50 +1050,50 @@ CL_Cameraman_InitFocusEnt
 LAB_140430c28:
   s_cameraman.joint2Set = CVar2;
   lVar4 = (longlong)(int)s_cameraman.joint2Set;
-  peVar5 = CL_Cameraman_GetEntFocus(param_3);
-  fVar6 = 0.0;
-  if ((param_4) || (peVar5->initd == false)) {
-    (peVar5->cam).origin.v[0] = s_bone2Camera[lVar4].initOrigin.v[0];
-    (peVar5->cam).origin.v[1] = s_bone2Camera[lVar4].initOrigin.v[1];
-    (peVar5->cam).origin.v[2] = s_bone2Camera[lVar4].initOrigin.v[2];
-    *(undefined8 *)&(peVar5->cam).angles = 0;
-    (peVar5->cam).angles.v[2] = 0.0;
-    (peVar5->cam).fov = s_cameraman.main_cam.fov;
-    peVar5->camJoint = s_cameraman.joint2Set;
-    peVar5->notEnt = param_5;
-    peVar5->initd = true;
-    peVar5->cent = (centity_t *)0x0;
+  cam = CL_Cameraman_GetEntFocus(focus_idx);
+  dT = 0.0;
+  if ((init) || (cam->initd == false)) {
+    (cam->cam).origin.v[0] = s_bone2Camera[lVar4].initOrigin.v[0];
+    (cam->cam).origin.v[1] = s_bone2Camera[lVar4].initOrigin.v[1];
+    (cam->cam).origin.v[2] = s_bone2Camera[lVar4].initOrigin.v[2];
+    *(undefined8 *)&(cam->cam).angles = 0;
+    (cam->cam).angles.v[2] = 0.0;
+    (cam->cam).fov = s_cameraman.main_cam.fov;
+    cam->camJoint = s_cameraman.joint2Set;
+    cam->notEnt = notEnt;
+    cam->initd = true;
+    cam->cent = (centity_t *)0x0;
     s_cameraman.filterInited = false;
-    if (param_5) {
-      CL_Cameraman_GetCamera(param_1,&peVar5->cam,(vec3_t *)0x0,false,0.0);
+    if (notEnt) {
+      CL_Cameraman_GetCamera(localClientNum,&cam->cam,(vec3_t *)0x0,false,0.0);
     }
   }
-  CL_Cameraman_GetCamera(param_1,&s_cameraman.alt_cam,(vec3_t *)0x0,false,fVar6);
-  s_cameraman.focus_cent = param_2;
-  if (param_2 == (centity_t *)0x0) {
-    peVar5->cent = (centity_t *)0x0;
+  CL_Cameraman_GetCamera(localClientNum,&s_cameraman.alt_cam,(vec3_t *)0x0,false,dT);
+  s_cameraman.focus_cent = cent;
+  if (cent == (centity_t *)0x0) {
+    cam->cent = (centity_t *)0x0;
   }
   else {
-    peVar5->cent = param_2;
-    if (((param_4) &&
-        ((((param_2->flags & 1) == 0 || (eVar1 = (param_2->nextState).eType, ET_ACTOR < eVar1)) ||
+    cam->cent = cent;
+    if (((init) &&
+        ((((cent->flags & 1) == 0 || (eVar1 = (cent->nextState).eType, ET_ACTOR < eVar1)) ||
          ((0xa0026U >> ((int)(short)eVar1 & 0x1fU) & 1) == 0)))) &&
        (s_cameraman.joint2Set == CJ_ROOT)) {
-      *(undefined8 *)&(peVar5->cam).origin = 0x43480000;
-      *(undefined8 *)((longlong)&(peVar5->cam).origin + 8) = 0;
-      *(undefined8 *)((longlong)&(peVar5->cam).angles + 4) = 0;
+      *(undefined8 *)&(cam->cam).origin = 0x43480000;
+      *(undefined8 *)((longlong)&(cam->cam).origin + 8) = 0;
+      *(undefined8 *)((longlong)&(cam->cam).angles + 4) = 0;
     }
   }
-  s_cameraman.cam = &peVar5->cam;
-  s_cameraman.focus_idx = param_3;
-  CL_Cameraman_GetCamera(param_1,(Camera_t *)&local_78._s_1,(vec3_t *)0x0,false,fVar6);
+  s_cameraman.cam = &cam->cam;
+  s_cameraman.focus_idx = focus_idx;
+  CL_Cameraman_GetCamera(localClientNum,(Camera_t *)&local_78._s_1,(vec3_t *)0x0,false,dT);
   s_cameraman.prev_cam_pos._0_8_ = local_78._0_8_;
   s_cameraman._113328_8_ = stack0xffffffffffffff90;
   s_cameraman.prev_cam_angles.v[1] = local_68;
   s_cameraman.prev_cam_angles.v[2] = local_64;
   if (s_cameraman.lerpMode != false) {
     s_cameraman.lerpSmooth = true;
-    s_cameraman.lerpSpeed = fVar6;
+    s_cameraman.lerpSpeed = dT;
   }
   return;
 }
@@ -1113,7 +1110,7 @@ LAB_140430c28:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl CL_Cameraman_FindPreviousKF(int param_1)
+int __cdecl CL_Cameraman_FindPreviousKF(int f)
 
 {
   int iVar1;
@@ -1127,7 +1124,7 @@ int __cdecl CL_Cameraman_FindPreviousKF(int param_1)
     pCVar3 = (s_cameraman.kf)->Keyframes;
     lVar4 = 0;
     do {
-      if (param_1 < pCVar3->frame) {
+      if (f < pCVar3->frame) {
         if (iVar2 != 0) {
           return iVar2 + -1;
         }
@@ -1137,7 +1134,7 @@ int __cdecl CL_Cameraman_FindPreviousKF(int param_1)
       lVar4 = lVar4 + 1;
       pCVar3 = pCVar3 + 1;
     } while (lVar4 < iVar1);
-    if ((0 < iVar1) && ((s_cameraman.kf)->Keyframes[(longlong)iVar1 + -1].frame == param_1)) {
+    if ((0 < iVar1) && ((s_cameraman.kf)->Keyframes[(longlong)iVar1 + -1].frame == f)) {
       return iVar1 + -1;
     }
   }
@@ -1158,7 +1155,7 @@ int __cdecl CL_Cameraman_FindPreviousKF(int param_1)
 
 void __cdecl
 CL_Cameraman_GetValuesAtTimeKf
-          (int param_1,float param_2,vec3_t *param_3,vec3_t *param_4,float *param_5,float *param_6)
+          (int k,float t,vec3_t *origin,vec3_t *angles,float *fov,float *demo_scale)
 
 {
   float fVar1;
@@ -1167,42 +1164,42 @@ CL_Cameraman_GetValuesAtTimeKf
   float fVar4;
   
   pCVar3 = (CameramanKeyframe *)0x0;
-  pCVar2 = (s_cameraman.kf)->Keyframes + param_1;
+  pCVar2 = (s_cameraman.kf)->Keyframes + k;
   fVar4 = (float)pCVar2->frame * 0.016666668;
-  if (param_2 < fVar4) {
+  if (t < fVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_cameraman.cpp",0x327,
                        ASSERT_TYPE_ASSERT,"(prevT <= t)","%s");
   }
-  if (param_1 + 1 < (s_cameraman.kf)->maxKeyframe) {
-    pCVar3 = (s_cameraman.kf)->Keyframes + (param_1 + 1);
+  if (k + 1 < (s_cameraman.kf)->maxKeyframe) {
+    pCVar3 = (s_cameraman.kf)->Keyframes + (k + 1);
   }
-  if ((pCVar2->frame == (int)(param_2 * 60.0)) || (pCVar3 == (CameramanKeyframe *)0x0)) {
-    param_3->v[0] = (pCVar2->origin).v[0];
-    param_3->v[1] = (pCVar2->origin).v[1];
-    param_3->v[2] = (pCVar2->origin).v[2];
-    param_4->v[0] = (pCVar2->angles).v[0];
-    param_4->v[1] = (pCVar2->angles).v[1];
-    param_4->v[2] = (pCVar2->angles).v[2];
-    *param_5 = pCVar2->fov;
-    *param_6 = pCVar2->demo_scale;
+  if ((pCVar2->frame == (int)(t * 60.0)) || (pCVar3 == (CameramanKeyframe *)0x0)) {
+    origin->v[0] = (pCVar2->origin).v[0];
+    origin->v[1] = (pCVar2->origin).v[1];
+    origin->v[2] = (pCVar2->origin).v[2];
+    angles->v[0] = (pCVar2->angles).v[0];
+    angles->v[1] = (pCVar2->angles).v[1];
+    angles->v[2] = (pCVar2->angles).v[2];
+    *fov = pCVar2->fov;
+    *demo_scale = pCVar2->demo_scale;
   }
   else {
     fVar1 = (float)pCVar3->frame * 0.016666668;
-    if ((param_2 < fVar4) || (fVar1 < param_2)) {
+    if ((t < fVar4) || (fVar1 < t)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_cameraman.cpp",0x336,
                          ASSERT_TYPE_ASSERT,"(( prevT <= t ) && ( t <= nextT ))","%s");
     }
-    fVar4 = (param_2 - fVar4) / (fVar1 - fVar4);
-    param_3->v[0] = ((pCVar3->origin).v[0] - (pCVar2->origin).v[0]) * fVar4 + (pCVar2->origin).v[0];
-    param_3->v[1] = ((pCVar3->origin).v[1] - (pCVar2->origin).v[1]) * fVar4 + (pCVar2->origin).v[1];
-    param_3->v[2] = ((pCVar3->origin).v[2] - (pCVar2->origin).v[2]) * fVar4 + (pCVar2->origin).v[2];
-    param_4->v[0] = ((pCVar3->angles).v[0] - (pCVar2->angles).v[0]) * fVar4 + (pCVar2->angles).v[0];
-    param_4->v[1] = ((pCVar3->angles).v[1] - (pCVar2->angles).v[1]) * fVar4 + (pCVar2->angles).v[1];
-    param_4->v[2] = ((pCVar3->angles).v[2] - (pCVar2->angles).v[2]) * fVar4 + (pCVar2->angles).v[2];
-    *param_5 = (pCVar3->fov - pCVar2->fov) * fVar4 + pCVar2->fov;
-    *param_6 = (pCVar3->demo_scale - pCVar2->demo_scale) * fVar4 + pCVar2->demo_scale;
+    fVar4 = (t - fVar4) / (fVar1 - fVar4);
+    origin->v[0] = ((pCVar3->origin).v[0] - (pCVar2->origin).v[0]) * fVar4 + (pCVar2->origin).v[0];
+    origin->v[1] = ((pCVar3->origin).v[1] - (pCVar2->origin).v[1]) * fVar4 + (pCVar2->origin).v[1];
+    origin->v[2] = ((pCVar3->origin).v[2] - (pCVar2->origin).v[2]) * fVar4 + (pCVar2->origin).v[2];
+    angles->v[0] = ((pCVar3->angles).v[0] - (pCVar2->angles).v[0]) * fVar4 + (pCVar2->angles).v[0];
+    angles->v[1] = ((pCVar3->angles).v[1] - (pCVar2->angles).v[1]) * fVar4 + (pCVar2->angles).v[1];
+    angles->v[2] = ((pCVar3->angles).v[2] - (pCVar2->angles).v[2]) * fVar4 + (pCVar2->angles).v[2];
+    *fov = (pCVar3->fov - pCVar2->fov) * fVar4 + pCVar2->fov;
+    *demo_scale = (pCVar3->demo_scale - pCVar2->demo_scale) * fVar4 + pCVar2->demo_scale;
   }
   return;
 }
@@ -1228,8 +1225,7 @@ CL_Cameraman_GetValuesAtTimeKf
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CL_Cameraman_SmoothKeyframe
-          (float param_1,vec3_t *param_2,vec3_t *param_3,float *param_4,float *param_5)
+CL_Cameraman_SmoothKeyframe(float t,vec3_t *origin,vec3_t *angles,float *fov,float *demo_scale)
 
 {
   int iVar1;
@@ -1239,14 +1235,14 @@ CL_Cameraman_SmoothKeyframe
   CameramanKeyframe *pCVar5;
   int iVar6;
   ulonglong uVar7;
+  int k;
   int iVar8;
   int iVar9;
-  int iVar10;
-  undefined1 auVar11 [16];
+  undefined1 auVar10 [16];
+  float fVar11;
   float fVar12;
-  float fVar13;
+  undefined1 auVar13 [64];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
   undefined1 auStackY_f8 [32];
   float local_c8;
   float local_c4;
@@ -1260,20 +1256,19 @@ CL_Cameraman_SmoothKeyframe
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_f8;
   uVar3 = 0;
-  iVar8 = 0;
-  fVar12 = 60.0;
-  fVar13 = (cameraman_smooth_lookahead->current).value;
+  k = 0;
+  fVar11 = 60.0;
+  fVar12 = (cameraman_smooth_lookahead->current).value;
   iVar1 = (s_cameraman.kf)->maxKeyframe;
-  iVar10 = 0;
-  auVar11._0_12_ = ZEXT812(0);
-  auVar11._12_4_ = 0;
-  auVar11 = vmaxss_avx(ZEXT416((uint)(param_1 - (cameraman_smooth_lookbehind->current).value)),
-                       auVar11);
-  auVar14 = ZEXT1664(auVar11);
-  iVar9 = (int)(auVar11._0_4_ * 60.0);
+  iVar9 = 0;
+  auVar10._0_12_ = ZEXT812(0);
+  auVar10._12_4_ = 0;
+  auVar10 = vmaxss_avx(ZEXT416((uint)(t - (cameraman_smooth_lookbehind->current).value)),auVar10);
+  auVar13 = ZEXT1664(auVar10);
+  iVar8 = (int)(auVar10._0_4_ * 60.0);
   if (iVar1 < 1) {
 LAB_14043172e:
-    iVar10 = iVar1;
+    iVar9 = iVar1;
   }
   else {
     pCVar2 = (s_cameraman.kf)->Keyframes;
@@ -1281,9 +1276,9 @@ LAB_14043172e:
     uVar7 = uVar3;
     do {
       iVar6 = (int)uVar7;
-      if (iVar9 < pCVar2->frame) {
+      if (iVar8 < pCVar2->frame) {
         if (iVar6 != 0) {
-          iVar10 = iVar6 + -1;
+          iVar9 = iVar6 + -1;
         }
         goto LAB_140431731;
       }
@@ -1292,46 +1287,46 @@ LAB_14043172e:
       pCVar2 = pCVar2 + 1;
     } while ((longlong)uVar4 < (longlong)iVar1);
     if ((iVar1 < 1) ||
-       (iVar10 = iVar1 + -1, (s_cameraman.kf)->Keyframes[(longlong)iVar1 + -1].frame != iVar9))
+       (iVar9 = iVar1 + -1, (s_cameraman.kf)->Keyframes[(longlong)iVar1 + -1].frame != iVar8))
     goto LAB_14043172e;
   }
 LAB_140431731:
-  CL_Cameraman_GetValuesAtTimeKf(iVar10,auVar11._0_4_,&local_b8,&local_98,&local_c8,&local_c0);
+  CL_Cameraman_GetValuesAtTimeKf(iVar9,auVar10._0_4_,&local_b8,&local_98,&local_c8,&local_c0);
   iVar1 = (s_cameraman.kf)->maxKeyframe;
   pCVar5 = (s_cameraman.kf)->Keyframes;
   pCVar2 = pCVar5 + (longlong)iVar1 + -1;
-  auVar11 = vminss_avx(ZEXT416((uint)((float)pCVar2->frame * 0.016666668)),
-                       ZEXT416((uint)(fVar13 + param_1)));
-  auVar15 = ZEXT1664(auVar11);
-  iVar10 = (int)(auVar11._0_4_ * fVar12);
+  auVar10 = vminss_avx(ZEXT416((uint)((float)pCVar2->frame * 0.016666668)),
+                       ZEXT416((uint)(fVar12 + t)));
+  auVar14 = ZEXT1664(auVar10);
+  iVar9 = (int)(auVar10._0_4_ * fVar11);
   uVar4 = uVar3;
   if (0 < iVar1) {
     do {
-      iVar9 = (int)uVar4;
-      if (iVar10 < pCVar5->frame) {
-        if (iVar9 != 0) {
-          iVar8 = iVar9 + -1;
+      iVar8 = (int)uVar4;
+      if (iVar9 < pCVar5->frame) {
+        if (iVar8 != 0) {
+          k = iVar8 + -1;
         }
         goto LAB_1404317c8;
       }
       uVar3 = uVar3 + 1;
       pCVar5 = pCVar5 + 1;
-      uVar4 = (ulonglong)(iVar9 + 1);
+      uVar4 = (ulonglong)(iVar8 + 1);
     } while ((longlong)uVar3 < (longlong)iVar1);
-    if ((0 < iVar1) && (iVar8 = iVar1 + -1, pCVar2->frame == iVar10)) goto LAB_1404317c8;
+    if ((0 < iVar1) && (k = iVar1 + -1, pCVar2->frame == iVar9)) goto LAB_1404317c8;
   }
-  iVar8 = iVar1;
+  k = iVar1;
 LAB_1404317c8:
-  CL_Cameraman_GetValuesAtTimeKf(iVar8,auVar11._0_4_,&local_a8,&local_88,&local_c4,&local_bc);
-  fVar13 = (param_1 - auVar14._0_4_) / (auVar15._0_4_ - auVar14._0_4_);
-  param_2->v[0] = (local_a8.v[0] - local_b8.v[0]) * fVar13 + local_b8.v[0];
-  param_2->v[1] = (local_a8.v[1] - local_b8.v[1]) * fVar13 + local_b8.v[1];
-  param_2->v[2] = (local_a8.v[2] - local_b8.v[2]) * fVar13 + local_b8.v[2];
-  param_3->v[0] = (local_88.v[0] - local_98.v[0]) * fVar13 + local_98.v[0];
-  param_3->v[1] = (local_88.v[1] - local_98.v[1]) * fVar13 + local_98.v[1];
-  param_3->v[2] = (local_88.v[2] - local_98.v[2]) * fVar13 + local_98.v[2];
-  *param_4 = (local_c4 - local_c8) * fVar13 + local_c8;
-  *param_5 = (local_bc - local_c0) * fVar13 + local_c0;
+  CL_Cameraman_GetValuesAtTimeKf(k,auVar10._0_4_,&local_a8,&local_88,&local_c4,&local_bc);
+  fVar12 = (t - auVar13._0_4_) / (auVar14._0_4_ - auVar13._0_4_);
+  origin->v[0] = (local_a8.v[0] - local_b8.v[0]) * fVar12 + local_b8.v[0];
+  origin->v[1] = (local_a8.v[1] - local_b8.v[1]) * fVar12 + local_b8.v[1];
+  origin->v[2] = (local_a8.v[2] - local_b8.v[2]) * fVar12 + local_b8.v[2];
+  angles->v[0] = (local_88.v[0] - local_98.v[0]) * fVar12 + local_98.v[0];
+  angles->v[1] = (local_88.v[1] - local_98.v[1]) * fVar12 + local_98.v[1];
+  angles->v[2] = (local_88.v[2] - local_98.v[2]) * fVar12 + local_98.v[2];
+  *fov = (local_c4 - local_c8) * fVar12 + local_c8;
+  *demo_scale = (local_bc - local_c0) * fVar12 + local_c0;
   return;
 }
 
@@ -1356,23 +1351,23 @@ LAB_1404317c8:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_ApplyKeyframe(int param_1,float param_2,bool param_3)
+void __cdecl CL_Cameraman_ApplyKeyframe(int k,float t,bool useSmooth)
 
 {
   float local_res18 [4];
   
-  if (param_3) {
+  if (useSmooth) {
     CL_Cameraman_SmoothKeyframe
-              (param_2,&(s_cameraman.cam)->origin,&(s_cameraman.cam)->angles,&(s_cameraman.cam)->fov
-               ,local_res18);
+              (t,&(s_cameraman.cam)->origin,&(s_cameraman.cam)->angles,&(s_cameraman.cam)->fov,
+               local_res18);
   }
   else {
     CL_Cameraman_GetValuesAtTimeKf
-              (param_1,param_2,&(s_cameraman.cam)->origin,&(s_cameraman.cam)->angles,
-               &(s_cameraman.cam)->fov,local_res18);
+              (k,t,&(s_cameraman.cam)->origin,&(s_cameraman.cam)->angles,&(s_cameraman.cam)->fov,
+               local_res18);
   }
-  s_cameraman.currentFrame = (int)(param_2 * 60.0);
-  s_cameraman.currentTime = param_2;
+  s_cameraman.currentFrame = (int)(t * 60.0);
+  s_cameraman.currentTime = t;
   Dvar_SetFloat_Internal(DVARFLT_cameraman_fov,(s_cameraman.cam)->fov);
   Dvar_SetFloat_Internal(DVARFLT_cameraman_demoscale,local_res18[0]);
   Dvar_SetFloat_Internal(DVARFLT_cameraman_time,s_cameraman.currentTime);
@@ -1399,7 +1394,7 @@ void __cdecl CL_Cameraman_ApplyKeyframe(int param_1,float param_2,bool param_3)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_Switch_Recordings(int param_1)
+void __cdecl CL_Cameraman_Switch_Recordings(int newRecording)
 
 {
   int iVar1;
@@ -1411,150 +1406,150 @@ void __cdecl CL_Cameraman_Switch_Recordings(int param_1)
   
   Mem_LargeLocal::Mem_LargeLocal(&local_40,0x1b800,"KeyframeHeap_t tempHeap");
   pvVar2 = local_40.m_ptr;
-  if ((param_1 != 0) && (s_cameraman.keyRecordings[0].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 0) && (s_cameraman.keyRecordings[0].Keyframes != (CameramanKeyframe *)0x0)) {
     memcpy(local_40.m_ptr,s_cameraman.keyRecordings[0].Keyframes,
            (longlong)s_cameraman.keyRecordings[0].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)s_cameraman.keyRecordings[0].maxKeyframe * 0x2c +
                      (longlong)local_40.m_ptr);
     s_cameraman.keyRecordings[0].kfsAvailable = s_cameraman.keyRecordings[0].maxKeyframe;
   }
-  if ((param_1 != 1) && (s_cameraman.keyRecordings[1].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 1) && (s_cameraman.keyRecordings[1].Keyframes != (CameramanKeyframe *)0x0)) {
     memcpy(pvVar2,s_cameraman.keyRecordings[1].Keyframes,
            (longlong)s_cameraman.keyRecordings[1].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[1].maxKeyframe * 0x2c);
     s_cameraman.keyRecordings[1].kfsAvailable = s_cameraman.keyRecordings[1].maxKeyframe;
   }
-  if ((param_1 != 2) && (s_cameraman.keyRecordings[2].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 2) && (s_cameraman.keyRecordings[2].Keyframes != (CameramanKeyframe *)0x0)) {
     memcpy(pvVar2,s_cameraman.keyRecordings[2].Keyframes,
            (longlong)s_cameraman.keyRecordings[2].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[2].maxKeyframe * 0x2c);
     s_cameraman.keyRecordings[2].kfsAvailable = s_cameraman.keyRecordings[2].maxKeyframe;
   }
-  if ((param_1 != 3) && (s_cameraman.keyRecordings[3].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 3) && (s_cameraman.keyRecordings[3].Keyframes != (CameramanKeyframe *)0x0)) {
     memcpy(pvVar2,s_cameraman.keyRecordings[3].Keyframes,
            (longlong)s_cameraman.keyRecordings[3].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[3].maxKeyframe * 0x2c);
     s_cameraman.keyRecordings[3].kfsAvailable = s_cameraman.keyRecordings[3].maxKeyframe;
   }
-  if ((param_1 != 4) && (s_cameraman.keyRecordings[4].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 4) && (s_cameraman.keyRecordings[4].Keyframes != (CameramanKeyframe *)0x0)) {
     memcpy(pvVar2,s_cameraman.keyRecordings[4].Keyframes,
            (longlong)s_cameraman.keyRecordings[4].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[4].maxKeyframe * 0x2c);
     s_cameraman.keyRecordings[4].kfsAvailable = s_cameraman.keyRecordings[4].maxKeyframe;
   }
-  if ((param_1 != 5) && (s_cameraman.keyRecordings[5].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 5) && (s_cameraman.keyRecordings[5].Keyframes != (CameramanKeyframe *)0x0)) {
     memcpy(pvVar2,s_cameraman.keyRecordings[5].Keyframes,
            (longlong)s_cameraman.keyRecordings[5].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[5].maxKeyframe * 0x2c);
     s_cameraman.keyRecordings[5].kfsAvailable = s_cameraman.keyRecordings[5].maxKeyframe;
   }
-  if ((param_1 != 6) && (s_cameraman.keyRecordings[6].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 6) && (s_cameraman.keyRecordings[6].Keyframes != (CameramanKeyframe *)0x0)) {
     memcpy(pvVar2,s_cameraman.keyRecordings[6].Keyframes,
            (longlong)s_cameraman.keyRecordings[6].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[6].maxKeyframe * 0x2c);
     s_cameraman.keyRecordings[6].kfsAvailable = s_cameraman.keyRecordings[6].maxKeyframe;
   }
-  if ((param_1 != 7) && (s_cameraman.keyRecordings[7].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 7) && (s_cameraman.keyRecordings[7].Keyframes != (CameramanKeyframe *)0x0)) {
     memcpy(pvVar2,s_cameraman.keyRecordings[7].Keyframes,
            (longlong)s_cameraman.keyRecordings[7].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[7].maxKeyframe * 0x2c);
     s_cameraman.keyRecordings[7].kfsAvailable = s_cameraman.keyRecordings[7].maxKeyframe;
   }
-  if ((param_1 != 8) && (s_cameraman.keyRecordings[8].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 8) && (s_cameraman.keyRecordings[8].Keyframes != (CameramanKeyframe *)0x0)) {
     memcpy(pvVar2,s_cameraman.keyRecordings[8].Keyframes,
            (longlong)s_cameraman.keyRecordings[8].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[8].maxKeyframe * 0x2c);
     s_cameraman.keyRecordings[8].kfsAvailable = s_cameraman.keyRecordings[8].maxKeyframe;
   }
-  if ((param_1 != 9) && (s_cameraman.keyRecordings[9].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 9) && (s_cameraman.keyRecordings[9].Keyframes != (CameramanKeyframe *)0x0)) {
     memcpy(pvVar2,s_cameraman.keyRecordings[9].Keyframes,
            (longlong)s_cameraman.keyRecordings[9].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[9].maxKeyframe * 0x2c);
     s_cameraman.keyRecordings[9].kfsAvailable = s_cameraman.keyRecordings[9].maxKeyframe;
   }
-  _Src = s_cameraman.keyRecordings[param_1].Keyframes;
+  _Src = s_cameraman.keyRecordings[newRecording].Keyframes;
   if ((_Src != (CameramanKeyframe *)0x0) &&
-     (iVar1 = s_cameraman.keyRecordings[param_1].maxKeyframe, iVar1 != 0)) {
+     (iVar1 = s_cameraman.keyRecordings[newRecording].maxKeyframe, iVar1 != 0)) {
     memcpy(pvVar2,_Src,(longlong)iVar1 * 0x2c);
   }
-  s_cameraman.keyRecordings[param_1].kfsAvailable =
+  s_cameraman.keyRecordings[newRecording].kfsAvailable =
        (int)(((longlong)local_40.m_ptr + (0x1b800 - (longlong)pvVar2)) / 0x2c);
   _Dst = &s_cameraman;
   pvVar2 = local_40.m_ptr;
-  if ((param_1 != 0) && (s_cameraman.keyRecordings[0].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 0) && (s_cameraman.keyRecordings[0].Keyframes != (CameramanKeyframe *)0x0)) {
     s_cameraman.keyRecordings[0].Keyframes = s_cameraman.KeyframeHeap;
     memcpy(&s_cameraman,local_40.m_ptr,(longlong)s_cameraman.keyRecordings[0].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)local_40.m_ptr +
                      (longlong)s_cameraman.keyRecordings[0].maxKeyframe * 0x2c);
     _Dst = (Cameraman_t *)(s_cameraman.KeyframeHeap + s_cameraman.keyRecordings[0].maxKeyframe);
   }
-  if ((param_1 != 1) && (s_cameraman.keyRecordings[1].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 1) && (s_cameraman.keyRecordings[1].Keyframes != (CameramanKeyframe *)0x0)) {
     s_cameraman.keyRecordings[1].Keyframes = _Dst->KeyframeHeap;
     memcpy(_Dst,pvVar2,(longlong)s_cameraman.keyRecordings[1].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[1].maxKeyframe * 0x2c);
     _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[1].maxKeyframe);
   }
-  if ((param_1 != 2) && (s_cameraman.keyRecordings[2].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 2) && (s_cameraman.keyRecordings[2].Keyframes != (CameramanKeyframe *)0x0)) {
     s_cameraman.keyRecordings[2].Keyframes = _Dst->KeyframeHeap;
     memcpy(_Dst,pvVar2,(longlong)s_cameraman.keyRecordings[2].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[2].maxKeyframe * 0x2c);
     _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[2].maxKeyframe);
   }
-  if ((param_1 != 3) && (s_cameraman.keyRecordings[3].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 3) && (s_cameraman.keyRecordings[3].Keyframes != (CameramanKeyframe *)0x0)) {
     s_cameraman.keyRecordings[3].Keyframes = _Dst->KeyframeHeap;
     memcpy(_Dst,pvVar2,(longlong)s_cameraman.keyRecordings[3].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[3].maxKeyframe * 0x2c);
     _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[3].maxKeyframe);
   }
-  if ((param_1 != 4) && (s_cameraman.keyRecordings[4].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 4) && (s_cameraman.keyRecordings[4].Keyframes != (CameramanKeyframe *)0x0)) {
     s_cameraman.keyRecordings[4].Keyframes = _Dst->KeyframeHeap;
     memcpy(_Dst,pvVar2,(longlong)s_cameraman.keyRecordings[4].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[4].maxKeyframe * 0x2c);
     _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[4].maxKeyframe);
   }
-  if ((param_1 != 5) && (s_cameraman.keyRecordings[5].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 5) && (s_cameraman.keyRecordings[5].Keyframes != (CameramanKeyframe *)0x0)) {
     s_cameraman.keyRecordings[5].Keyframes = _Dst->KeyframeHeap;
     memcpy(_Dst,pvVar2,(longlong)s_cameraman.keyRecordings[5].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[5].maxKeyframe * 0x2c);
     _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[5].maxKeyframe);
   }
-  if ((param_1 != 6) && (s_cameraman.keyRecordings[6].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 6) && (s_cameraman.keyRecordings[6].Keyframes != (CameramanKeyframe *)0x0)) {
     s_cameraman.keyRecordings[6].Keyframes = _Dst->KeyframeHeap;
     memcpy(_Dst,pvVar2,(longlong)s_cameraman.keyRecordings[6].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[6].maxKeyframe * 0x2c);
     _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[6].maxKeyframe);
   }
-  if ((param_1 != 7) && (s_cameraman.keyRecordings[7].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 7) && (s_cameraman.keyRecordings[7].Keyframes != (CameramanKeyframe *)0x0)) {
     s_cameraman.keyRecordings[7].Keyframes = _Dst->KeyframeHeap;
     memcpy(_Dst,pvVar2,(longlong)s_cameraman.keyRecordings[7].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[7].maxKeyframe * 0x2c);
     _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[7].maxKeyframe);
   }
-  if ((param_1 != 8) && (s_cameraman.keyRecordings[8].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 8) && (s_cameraman.keyRecordings[8].Keyframes != (CameramanKeyframe *)0x0)) {
     s_cameraman.keyRecordings[8].Keyframes = _Dst->KeyframeHeap;
     memcpy(_Dst,pvVar2,(longlong)s_cameraman.keyRecordings[8].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[8].maxKeyframe * 0x2c);
     _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[8].maxKeyframe);
   }
-  if ((param_1 != 9) && (s_cameraman.keyRecordings[9].Keyframes != (CameramanKeyframe *)0x0)) {
+  if ((newRecording != 9) && (s_cameraman.keyRecordings[9].Keyframes != (CameramanKeyframe *)0x0)) {
     s_cameraman.keyRecordings[9].Keyframes = _Dst->KeyframeHeap;
     memcpy(_Dst,pvVar2,(longlong)s_cameraman.keyRecordings[9].maxKeyframe * 0x2c);
     pvVar2 = (void *)((longlong)pvVar2 + (longlong)s_cameraman.keyRecordings[9].maxKeyframe * 0x2c);
     _Dst = (Cameraman_t *)(_Dst->KeyframeHeap + s_cameraman.keyRecordings[9].maxKeyframe);
   }
-  s_cameraman.keyRecordings[param_1].Keyframes = _Dst->KeyframeHeap;
-  iVar1 = s_cameraman.keyRecordings[param_1].maxKeyframe;
+  s_cameraman.keyRecordings[newRecording].Keyframes = _Dst->KeyframeHeap;
+  iVar1 = s_cameraman.keyRecordings[newRecording].maxKeyframe;
   if (iVar1 != 0) {
     memcpy(_Dst,pvVar2,(longlong)iVar1 * 0x2c);
   }
-  s_cameraman.kf = s_cameraman.keyRecordings + param_1;
-  s_cameraman.currentRecording = param_1;
-  if (0 < s_cameraman.keyRecordings[param_1].maxKeyframe) {
+  s_cameraman.kf = s_cameraman.keyRecordings + newRecording;
+  s_cameraman.currentRecording = newRecording;
+  if (0 < s_cameraman.keyRecordings[newRecording].maxKeyframe) {
     s_cameraman.currentFrame =
-         (s_cameraman.kf)->Keyframes[s_cameraman.keyRecordings[param_1].curKeyframe].frame;
+         (s_cameraman.kf)->Keyframes[s_cameraman.keyRecordings[newRecording].curKeyframe].frame;
     s_cameraman.currentTime = (float)s_cameraman.currentFrame * 0.016666668;
     CL_Cameraman_GetValuesAtTimeKf
-              (s_cameraman.keyRecordings[param_1].curKeyframe,s_cameraman.currentTime,
+              (s_cameraman.keyRecordings[newRecording].curKeyframe,s_cameraman.currentTime,
                &(s_cameraman.cam)->origin,&(s_cameraman.cam)->angles,&(s_cameraman.cam)->fov,
                local_res8);
     s_cameraman.currentFrame = (int)(s_cameraman.currentTime * 60.0);
@@ -1694,24 +1689,24 @@ void __cdecl CL_Cameraman_SetToStart(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_Playback(bool param_1,bool param_2)
+void __cdecl CL_Cameraman_Playback(bool play,bool reset)
 
 {
   if (0 < (s_cameraman.kf)->maxKeyframe) {
     CL_Cameraman_fixup();
-    if (param_2) {
+    if (reset) {
       CL_Cameraman_SetToStart();
     }
-    s_cameraman.cameraman_playing = param_1;
+    s_cameraman.cameraman_playing = play;
     if ((s_cameraman.fullPlayback != false) || (s_cameraman.pausedFullPlayback != false)) {
-      if (param_1) {
+      if (play) {
         Dvar_SetFloat_Internal(DVARFLT_replay_speed,1.0);
         s_cameraman.pausedFullPlayback = false;
         return;
       }
       Dvar_SetFloat_Internal(DVARFLT_replay_speed,0.0);
       s_cameraman.pausedFullPlayback = true;
-      if (param_2) {
+      if (reset) {
         s_cameraman.fullPlayback = false;
       }
     }
@@ -1733,13 +1728,13 @@ void __cdecl CL_Cameraman_Playback(bool param_1,bool param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_FullPlayback(bool param_1,bool param_2)
+void __cdecl CL_Cameraman_FullPlayback(bool play,bool reset)
 
 {
-  int iVar1;
-  bool bVar2;
+  int time;
+  bool bVar1;
   
-  if (!param_1) {
+  if (!play) {
     if (0 < (s_cameraman.kf)->maxKeyframe) {
       CL_Cameraman_fixup();
       s_cameraman.cameraman_playing = false;
@@ -1754,16 +1749,16 @@ void __cdecl CL_Cameraman_FullPlayback(bool param_1,bool param_2)
     return;
   }
   CL_Cameraman_fixup();
-  if (param_2 != false) {
+  if (reset != false) {
     CL_Cameraman_SetToStart();
   }
-  iVar1 = s_cameraman.currentDemoTime;
-  bVar2 = Com_GameMode_SupportsFeature(CHARACTER_MULTIPLAYER);
-  if (bVar2) {
-    SV_DemoMP_SetMsecTime(iVar1);
+  time = s_cameraman.currentDemoTime;
+  bVar1 = Com_GameMode_SupportsFeature(CHARACTER_MULTIPLAYER);
+  if (bVar1) {
+    SV_DemoMP_SetMsecTime(time);
   }
   else {
-    SV_DemoSP_SetMsecTime(iVar1);
+    SV_DemoSP_SetMsecTime(time);
   }
   s_cameraman.fullPlayback = true;
   s_cameraman.pausedFullPlayback = false;
@@ -1792,7 +1787,7 @@ void __cdecl CL_Cameraman_FullPlayback(bool param_1,bool param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_ReplaceKeyframe(int param_1)
+void __cdecl CL_Cameraman_ReplaceKeyframe(int k)
 
 {
   CameramanKeyframe *pCVar1;
@@ -1812,16 +1807,16 @@ void __cdecl CL_Cameraman_ReplaceKeyframe(int param_1)
   Dvar_CheckFrontendServerThread(DVARFLT_cameraman_time);
   pCVar1 = (s_cameraman.kf)->Keyframes;
   iVar6 = (int)((pdVar2->current).value * 60.0);
-  pCVar1[param_1].frame = iVar6;
+  pCVar1[k].frame = iVar6;
   pCVar3 = s_cameraman.cam;
-  pCVar1[param_1].origin.v[0] = ((s_cameraman.cam)->origin).v[0];
-  pCVar1[param_1].origin.v[1] = (pCVar3->origin).v[1];
-  pCVar1[param_1].origin.v[2] = (pCVar3->origin).v[2];
+  pCVar1[k].origin.v[0] = ((s_cameraman.cam)->origin).v[0];
+  pCVar1[k].origin.v[1] = (pCVar3->origin).v[1];
+  pCVar1[k].origin.v[2] = (pCVar3->origin).v[2];
   pCVar3 = s_cameraman.cam;
-  pCVar1[param_1].angles.v[0] = ((s_cameraman.cam)->angles).v[0];
-  pCVar1[param_1].angles.v[1] = (pCVar3->angles).v[1];
-  pCVar1[param_1].angles.v[2] = (pCVar3->angles).v[2];
-  pCVar1[param_1].flags = 0;
+  pCVar1[k].angles.v[0] = ((s_cameraman.cam)->angles).v[0];
+  pCVar1[k].angles.v[1] = (pCVar3->angles).v[1];
+  pCVar1[k].angles.v[2] = (pCVar3->angles).v[2];
+  pCVar1[k].flags = 0;
   pdVar2 = DVARFLT_cameraman_fov;
   if (DVARFLT_cameraman_fov == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1829,10 +1824,10 @@ void __cdecl CL_Cameraman_ReplaceKeyframe(int param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cameraman_fov);
-  pCVar1[param_1].fov = (float)(pdVar2->current).integer;
+  pCVar1[k].fov = (float)(pdVar2->current).integer;
   s_cameraman.currentTime = (float)iVar6 * 0.016666668;
   s_cameraman.currentFrame = iVar6;
-  (s_cameraman.kf)->curKeyframe = param_1;
+  (s_cameraman.kf)->curKeyframe = k;
   bVar4 = SV_IsDemoPlaying();
   if (bVar4) {
     bVar4 = SV_IsDemoPlaying();
@@ -1842,18 +1837,18 @@ void __cdecl CL_Cameraman_ReplaceKeyframe(int param_1)
     else {
       fVar7 = SV_Demo_GetTimeScale();
     }
-    pCVar1[param_1].demo_scale = fVar7;
+    pCVar1[k].demo_scale = fVar7;
     iVar6 = 0;
     if ((clientUIActives[0].frontEndSceneState == INACTIVE) &&
        (iVar6 = 0, clientUIActives[0].cgameInitialized != false)) {
       pCVar5 = ClActiveClient::GetClient(LOCAL_CLIENT_0);
       iVar6 = (**(code **)(pCVar5->_padding_ + 0x48))(pCVar5);
     }
-    pCVar1[param_1].demo_time = iVar6;
+    pCVar1[k].demo_time = iVar6;
   }
   else {
-    pCVar1[param_1].demo_scale = 1.0;
-    pCVar1[param_1].demo_time = (int)(s_cameraman.currentTime * 1000.0);
+    pCVar1[k].demo_scale = 1.0;
+    pCVar1[k].demo_time = (int)(s_cameraman.currentTime * 1000.0);
   }
   return;
 }
@@ -1885,7 +1880,7 @@ void __cdecl CL_Cameraman_ReplaceKeyframe(int param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_AddKeyframe(int param_1,int param_2)
+void __cdecl CL_Cameraman_AddKeyframe(int prevKF,int frame)
 
 {
   undefined8 *puVar1;
@@ -1905,8 +1900,8 @@ void __cdecl CL_Cameraman_AddKeyframe(int param_1,int param_2)
   
   lVar9 = (longlong)(s_cameraman.kf)->maxKeyframe;
   if ((s_cameraman.kf)->maxKeyframe < (s_cameraman.kf)->kfsAvailable) {
-    if (param_1 + 2 < lVar9) {
-      lVar13 = lVar9 - (param_1 + 2);
+    if (prevKF + 2 < lVar9) {
+      lVar13 = lVar9 - (prevKF + 2);
       lVar9 = lVar9 * 0x2c;
       do {
         pCVar11 = (s_cameraman.kf)->Keyframes;
@@ -1927,7 +1922,7 @@ void __cdecl CL_Cameraman_AddKeyframe(int param_1,int param_2)
         lVar9 = lVar9 + -0x2c;
       } while (lVar13 != 0);
     }
-    (s_cameraman.kf)->curKeyframe = param_1 + 1;
+    (s_cameraman.kf)->curKeyframe = prevKF + 1;
     (s_cameraman.kf)->maxKeyframe = (s_cameraman.kf)->maxKeyframe + 1;
     pdVar6 = DVARFLT_cameraman_time;
     if (DVARFLT_cameraman_time == (dvar_t *)0x0) {
@@ -1937,7 +1932,7 @@ void __cdecl CL_Cameraman_AddKeyframe(int param_1,int param_2)
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cameraman_time);
     iVar12 = (int)((pdVar6->current).value * 60.0);
-    pCVar11 = (s_cameraman.kf)->Keyframes + (longlong)param_1 + 1;
+    pCVar11 = (s_cameraman.kf)->Keyframes + (longlong)prevKF + 1;
     pCVar11->frame = iVar12;
     pCVar7 = s_cameraman.cam;
     (pCVar11->origin).v[0] = ((s_cameraman.cam)->origin).v[0];
@@ -1958,7 +1953,7 @@ void __cdecl CL_Cameraman_AddKeyframe(int param_1,int param_2)
     pCVar11->fov = (float)(pdVar6->current).integer;
     s_cameraman.currentTime = (float)iVar12 * 0.016666668;
     s_cameraman.currentFrame = iVar12;
-    (s_cameraman.kf)->curKeyframe = param_1 + 1;
+    (s_cameraman.kf)->curKeyframe = prevKF + 1;
     bVar8 = SV_IsDemoPlaying();
     if (bVar8) {
       bVar8 = SV_IsDemoPlaying();
@@ -2018,8 +2013,8 @@ void __cdecl CL_Cameraman_GrabKeyframe(void)
   ulonglong uVar7;
   CameramanKeyframe *pCVar8;
   ulonglong uVar9;
-  int iVar10;
-  float fVar11;
+  int frame;
+  float fVar10;
   
   pdVar2 = DVARFLT_cameraman_time;
   if (DVARFLT_cameraman_time == (dvar_t *)0x0) {
@@ -2037,19 +2032,19 @@ void __cdecl CL_Cameraman_GrabKeyframe(void)
       iVar4 = (**(code **)(pCVar6->_padding_ + 0x48))(pCVar6);
     }
     if ((s_cameraman.kf)->maxKeyframe == 0) {
-      fVar11 = (float)iVar4 * 0.001;
+      fVar10 = (float)iVar4 * 0.001;
     }
     else {
-      fVar11 = SV_Demo_GetTimeScale();
-      if (fVar11 != 1.0) goto LAB_14042e946;
+      fVar10 = SV_Demo_GetTimeScale();
+      if (fVar10 != 1.0) goto LAB_14042e946;
       iVar5 = CL_Cameraman_FindPreviousKF(s_cameraman.currentFrame);
       iVar4 = iVar4 - (s_cameraman.kf)->Keyframes[iVar5].demo_time;
-      fVar11 = (float)(s_cameraman.kf)->Keyframes[iVar5].frame * 0.016666668;
+      fVar10 = (float)(s_cameraman.kf)->Keyframes[iVar5].frame * 0.016666668;
       if (-1 < iVar4) {
-        fVar11 = (float)iVar4 * 0.001 + fVar11;
+        fVar10 = (float)iVar4 * 0.001 + fVar10;
       }
     }
-    Dvar_SetFloat_Internal(DVARFLT_cameraman_time,fVar11);
+    Dvar_SetFloat_Internal(DVARFLT_cameraman_time,fVar10);
   }
 LAB_14042e946:
   pdVar2 = DVARFLT_cameraman_time;
@@ -2059,7 +2054,7 @@ LAB_14042e946:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cameraman_time);
-  iVar10 = (int)((pdVar2->current).value * 60.0);
+  frame = (int)((pdVar2->current).value * 60.0);
   iVar4 = (s_cameraman.kf)->maxKeyframe;
   iVar5 = iVar4;
   if (0 < iVar4) {
@@ -2068,8 +2063,8 @@ LAB_14042e946:
     do {
       iVar1 = pCVar8->frame;
       iVar5 = (int)uVar9;
-      if (iVar1 != iVar10 && iVar10 <= iVar1) break;
-      if (iVar1 == iVar10) {
+      if (iVar1 != frame && frame <= iVar1) break;
+      if (iVar1 == frame) {
         CL_Cameraman_ReplaceKeyframe(iVar5);
         return;
       }
@@ -2079,7 +2074,7 @@ LAB_14042e946:
       iVar5 = iVar4;
     } while ((longlong)uVar7 < (longlong)iVar4);
   }
-  CL_Cameraman_AddKeyframe(iVar5 + -1,iVar10);
+  CL_Cameraman_AddKeyframe(iVar5 + -1,frame);
   return;
 }
 
@@ -2111,19 +2106,19 @@ LAB_14042e946:
 void __cdecl CL_Cameraman_NextKeyframe(void)
 
 {
-  float fVar1;
+  float t;
   float local_res8 [8];
   
   (s_cameraman.kf)->curKeyframe = (s_cameraman.kf)->curKeyframe + 1;
   if ((s_cameraman.kf)->maxKeyframe <= (s_cameraman.kf)->curKeyframe) {
     (s_cameraman.kf)->curKeyframe = (s_cameraman.kf)->maxKeyframe + -1;
   }
-  fVar1 = (float)(s_cameraman.kf)->Keyframes[(s_cameraman.kf)->curKeyframe].frame * 0.016666668;
+  t = (float)(s_cameraman.kf)->Keyframes[(s_cameraman.kf)->curKeyframe].frame * 0.016666668;
   CL_Cameraman_GetValuesAtTimeKf
-            ((s_cameraman.kf)->curKeyframe,fVar1,&(s_cameraman.cam)->origin,
-             &(s_cameraman.cam)->angles,&(s_cameraman.cam)->fov,local_res8);
-  s_cameraman.currentFrame = (int)(fVar1 * 60.0);
-  s_cameraman.currentTime = fVar1;
+            ((s_cameraman.kf)->curKeyframe,t,&(s_cameraman.cam)->origin,&(s_cameraman.cam)->angles,
+             &(s_cameraman.cam)->fov,local_res8);
+  s_cameraman.currentFrame = (int)(t * 60.0);
+  s_cameraman.currentTime = t;
   Dvar_SetFloat_Internal(DVARFLT_cameraman_fov,(s_cameraman.cam)->fov);
   Dvar_SetFloat_Internal(DVARFLT_cameraman_demoscale,local_res8[0]);
   Dvar_SetFloat_Internal(DVARFLT_cameraman_time,s_cameraman.currentTime);
@@ -2157,19 +2152,19 @@ void __cdecl CL_Cameraman_NextKeyframe(void)
 void __cdecl CL_Cameraman_PrevKeyframe(void)
 
 {
-  float fVar1;
+  float t;
   float local_res8 [8];
   
   (s_cameraman.kf)->curKeyframe = (s_cameraman.kf)->curKeyframe + -1;
   if ((s_cameraman.kf)->curKeyframe < 0) {
     (s_cameraman.kf)->curKeyframe = 0;
   }
-  fVar1 = (float)(s_cameraman.kf)->Keyframes[(s_cameraman.kf)->curKeyframe].frame * 0.016666668;
+  t = (float)(s_cameraman.kf)->Keyframes[(s_cameraman.kf)->curKeyframe].frame * 0.016666668;
   CL_Cameraman_GetValuesAtTimeKf
-            ((s_cameraman.kf)->curKeyframe,fVar1,&(s_cameraman.cam)->origin,
-             &(s_cameraman.cam)->angles,&(s_cameraman.cam)->fov,local_res8);
-  s_cameraman.currentFrame = (int)(fVar1 * 60.0);
-  s_cameraman.currentTime = fVar1;
+            ((s_cameraman.kf)->curKeyframe,t,&(s_cameraman.cam)->origin,&(s_cameraman.cam)->angles,
+             &(s_cameraman.cam)->fov,local_res8);
+  s_cameraman.currentFrame = (int)(t * 60.0);
+  s_cameraman.currentTime = t;
   Dvar_SetFloat_Internal(DVARFLT_cameraman_fov,(s_cameraman.cam)->fov);
   Dvar_SetFloat_Internal(DVARFLT_cameraman_demoscale,local_res8[0]);
   Dvar_SetFloat_Internal(DVARFLT_cameraman_time,s_cameraman.currentTime);
@@ -2202,25 +2197,25 @@ void __cdecl CL_Cameraman_PrevKeyframe(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_GotoKeyframe(int param_1)
+void __cdecl CL_Cameraman_GotoKeyframe(int kf)
 
 {
-  float fVar1;
+  float t;
   float local_res8 [8];
   
-  (s_cameraman.kf)->curKeyframe = param_1;
+  (s_cameraman.kf)->curKeyframe = kf;
   if ((s_cameraman.kf)->curKeyframe < 0) {
     (s_cameraman.kf)->curKeyframe = 0;
   }
   else if ((s_cameraman.kf)->maxKeyframe <= (s_cameraman.kf)->curKeyframe) {
     (s_cameraman.kf)->curKeyframe = (s_cameraman.kf)->maxKeyframe + -1;
   }
-  fVar1 = (float)(s_cameraman.kf)->Keyframes[(s_cameraman.kf)->curKeyframe].frame * 0.016666668;
+  t = (float)(s_cameraman.kf)->Keyframes[(s_cameraman.kf)->curKeyframe].frame * 0.016666668;
   CL_Cameraman_GetValuesAtTimeKf
-            ((s_cameraman.kf)->curKeyframe,fVar1,&(s_cameraman.cam)->origin,
-             &(s_cameraman.cam)->angles,&(s_cameraman.cam)->fov,local_res8);
-  s_cameraman.currentFrame = (int)(fVar1 * 60.0);
-  s_cameraman.currentTime = fVar1;
+            ((s_cameraman.kf)->curKeyframe,t,&(s_cameraman.cam)->origin,&(s_cameraman.cam)->angles,
+             &(s_cameraman.cam)->fov,local_res8);
+  s_cameraman.currentFrame = (int)(t * 60.0);
+  s_cameraman.currentTime = t;
   Dvar_SetFloat_Internal(DVARFLT_cameraman_fov,(s_cameraman.cam)->fov);
   Dvar_SetFloat_Internal(DVARFLT_cameraman_demoscale,local_res8[0]);
   Dvar_SetFloat_Internal(DVARFLT_cameraman_time,s_cameraman.currentTime);
@@ -2259,7 +2254,7 @@ void __cdecl CL_Cameraman_GotoKeyframe(int param_1)
 
 centity_t * __cdecl
 CL_Cameraman_FindNextValidClient
-          (LocalClientNum_t param_1,centity_t *param_2,int param_3,bool param_4)
+          (LocalClientNum_t localClientNum,centity_t *cent,int dir,bool includeLocalClient)
 
 {
   centity_t *pcVar1;
@@ -2270,12 +2265,12 @@ CL_Cameraman_FindNextValidClient
   int iVar6;
   int iVar7;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  if (((param_2->flags & 1) == 0) || (((param_2->nextState).eType - ET_PLAYER & 0xffef) != 0)) {
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  if (((cent->flags & 1) == 0) || (((cent->nextState).eType - ET_PLAYER & 0xffef) != 0)) {
     iVar5 = -1;
   }
   else {
-    iVar5 = (param_2->nextState).clientNum;
+    iVar5 = (cent->nextState).clientNum;
   }
   if (0 < cls.maxClients) {
     iVar2 = cls.maxClients;
@@ -2286,20 +2281,20 @@ CL_Cameraman_FindNextValidClient
       iVar6 = iVar5;
     }
     do {
-      iVar6 = iVar6 + param_3;
+      iVar6 = iVar6 + dir;
       if (iVar2 < iVar6) {
         iVar6 = 0;
       }
       else if (iVar6 < 0) {
         iVar6 = iVar6 + iVar2;
       }
-      if ((param_4) || (pcVar3->clientNum != iVar6)) {
+      if ((includeLocalClient) || (pcVar3->clientNum != iVar6)) {
         if (0xffff < iVar6 + 0x8000U) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        pCVar4 = CgEntitySystem::GetEntitySystem(param_1);
+        pCVar4 = CgEntitySystem::GetEntitySystem(localClientNum);
         if (0x7ff < (ushort)iVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
@@ -2340,7 +2335,7 @@ CL_Cameraman_FindNextValidClient
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CL_Cameraman_FindClosestCEntities(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3)
+CL_Cameraman_FindClosestCEntities(LocalClientNum_t localClientNum,vec3_t *origin,vec3_t *angles)
 
 {
   float fVar1;
@@ -2373,13 +2368,13 @@ CL_Cameraman_FindClosestCEntities(LocalClientNum_t param_1,vec3_t *param_2,vec3_
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_118;
   s_cameraman.sortedEntListCount = 0;
-  pCVar8 = CgEntitySystem::GetEntitySystem(param_1);
+  pCVar8 = CgEntitySystem::GetEntitySystem(localClientNum);
   if (pCVar8 == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_cameraman.cpp",0x5f2,
                        ASSERT_TYPE_ASSERT,"(cgEntSystem)","%s");
   }
-  AngleVectors(param_3,&local_c0,(vec3_t *)0x0,(vec3_t *)0x0);
+  AngleVectors(angles,&local_c0,(vec3_t *)0x0,(vec3_t *)0x0);
   pfVar14 = pCVar8->m_entityOrigin[0].v + 2;
   pvVar19 = pCVar8->m_entityOrigin;
   peVar15 = &pCVar8->m_entities[0].nextState.eType;
@@ -2401,13 +2396,13 @@ CL_Cameraman_FindClosestCEntities(LocalClientNum_t param_1,vec3_t *param_2,vec3_
                            "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                            "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
       }
-      uVar16 = (int)((entityState_t *)(peVar15 + -4))->number + param_1 * 0x9e5;
+      uVar16 = (int)((entityState_t *)(peVar15 + -4))->number + localClientNum * 0x9e5;
       if (0x13c9 < uVar16) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
@@ -2471,9 +2466,9 @@ CL_Cameraman_FindClosestCEntities(LocalClientNum_t param_1,vec3_t *param_2,vec3_
                                  ,"%s");
             }
           }
-          fVar1 = local_d0 - param_2->v[0];
-          fVar2 = local_cc - param_2->v[1];
-          fVar3 = local_c8 - param_2->v[2];
+          fVar1 = local_d0 - origin->v[0];
+          fVar2 = local_cc - origin->v[1];
+          fVar3 = local_c8 - origin->v[2];
           fVar17 = fVar2 * local_c0.v[1] + fVar1 * local_c0.v[0] + fVar3 * local_c0.v[2];
           fVar4 = fVar1 - fVar17 * local_c0.v[0];
           fVar5 = fVar2 - fVar17 * local_c0.v[1];
@@ -2546,7 +2541,7 @@ LAB_14042d630:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_DevGuiChange(LocalClientNum_t param_1,bool param_2)
+void __cdecl CL_Cameraman_DevGuiChange(LocalClientNum_t localClientNums,bool turningOn)
 
 {
   s_cameraman.keyDebounce[0xe] = '\x01';
@@ -2636,7 +2631,7 @@ void __cdecl CL_Cameraman_DevGuiChange(LocalClientNum_t param_1,bool param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CL_Cameraman_HandleInput(LocalClientNum_t param_1,int param_2,int param_3)
+bool __cdecl CL_Cameraman_HandleInput(LocalClientNum_t localClientNum,int key,int down)
 
 {
   int *piVar1;
@@ -2679,18 +2674,18 @@ switchD_14042ec6d_caseD_7:
     return false;
   }
   _Dst = &s_cameraman;
-  if (param_3 == 0) {
-    s_cameraman.keyDebounce[param_2] = '\0';
+  if (down == 0) {
+    s_cameraman.keyDebounce[key] = '\0';
     bVar20 = false;
   }
   else {
-    bVar20 = s_cameraman.keyDebounce[param_2] == '\0';
-    s_cameraman.keyDebounce[param_2] = '\x01';
+    bVar20 = s_cameraman.keyDebounce[key] == '\0';
+    s_cameraman.keyDebounce[key] = '\x01';
   }
   iVar10 = s_cameraman.buttonShift;
   iVar16 = s_cameraman.buttonAlt;
-  if (param_2 == 0x14) {
-    if ((param_3 != 0) && (bVar20)) {
+  if (key == 0x14) {
+    if ((down != 0) && (bVar20)) {
       if (s_cameraman.buttonShift == 0) {
         s_cameraman.cameraman_focus = s_cameraman.cameraman_focus == false;
       }
@@ -2703,17 +2698,17 @@ switchD_14042ec6d_caseD_7:
     }
   }
   else {
-    iVar10 = param_3;
-    if ((param_2 != 0x12) && (iVar10 = s_cameraman.buttonShift, iVar16 = param_3, param_2 != 5)) {
-      if (param_2 - 0x8aU < 2) {
-        s_cameraman.ctrlKey = param_3;
+    iVar10 = down;
+    if ((key != 0x12) && (iVar10 = s_cameraman.buttonShift, iVar16 = down, key != 5)) {
+      if (key - 0x8aU < 2) {
+        s_cameraman.ctrlKey = down;
       }
-      if (param_2 - 0x8cU < 2) {
-        s_cameraman.shiftKey = param_3;
+      if (key - 0x8cU < 2) {
+        s_cameraman.shiftKey = down;
       }
       iVar16 = s_cameraman.buttonAlt;
-      if (param_2 - 0x88U < 2) {
-        s_cameraman.altKey = param_3;
+      if (key - 0x88U < 2) {
+        s_cameraman.altKey = down;
       }
     }
   }
@@ -2724,16 +2719,16 @@ switchD_14042ec6d_caseD_7:
   if (s_cameraman.cameraman_focus == false) {
     return false;
   }
-  if (param_2 == 6) {
+  if (key == 6) {
     return true;
   }
-  if (param_2 == 0x13) {
+  if (key == 0x13) {
     return true;
   }
   if (!bVar20) {
     return true;
   }
-  switch(param_2) {
+  switch(key) {
   case 1:
   case 2:
   case 4:
@@ -2933,7 +2928,7 @@ LAB_14042ee0d:
       fVar21 = 0.0;
       if (s_cameraman.ctrlKey != 0) {
         fVar21 = 0.0;
-        CL_Cameraman_GetCamera(param_1,&s_cameraman.main_cam,(vec3_t *)0x0,false,0.0);
+        CL_Cameraman_GetCamera(localClientNum,&s_cameraman.main_cam,(vec3_t *)0x0,false,0.0);
       }
       s_cameraman.focus_cent = (centity_t *)0x0;
       s_cameraman.cam = &s_cameraman.main_cam;
@@ -3097,7 +3092,7 @@ LAB_14042ee0d:
   case 0x37:
   case 0x38:
   case 0x39:
-    iVar10 = param_2 + -0x30;
+    iVar10 = key + -0x30;
     if (s_cameraman.shiftKey != 0) {
       if (s_cameraman.ctrlKey != 0) {
         peVar13 = CL_Cameraman_GetEntFocus(iVar10);
@@ -3108,14 +3103,14 @@ LAB_14042ee0d:
       return true;
     }
     if (s_cameraman.ctrlKey != 0) {
-      CL_Cameraman_InitFocusEnt(param_1,(centity_t *)0x0,iVar10,true,true);
+      CL_Cameraman_InitFocusEnt(localClientNum,(centity_t *)0x0,iVar10,true,true);
       return true;
     }
     peVar13 = CL_Cameraman_GetEntFocus(iVar10);
     if (peVar13->cent != (centity_t *)0x0) {
       peVar13 = CL_Cameraman_GetEntFocus(iVar10);
       if ((peVar13->cent->flags & 1) != 0) {
-        CL_Cameraman_InitFocusEnt(param_1,peVar13->cent,iVar10,false,false);
+        CL_Cameraman_InitFocusEnt(localClientNum,peVar13->cent,iVar10,false,false);
         return true;
       }
       peVar13 = CL_Cameraman_GetEntFocus(iVar10);
@@ -3124,16 +3119,17 @@ LAB_14042ee0d:
     }
     peVar13 = CL_Cameraman_GetEntFocus(iVar10);
     if (peVar13->notEnt != false) {
-      CL_Cameraman_InitFocusEnt(param_1,(centity_t *)0x0,iVar10,false,true);
+      CL_Cameraman_InitFocusEnt(localClientNum,(centity_t *)0x0,iVar10,false,true);
       return true;
     }
-    pcVar11 = CG_GetLocalClientGlobals(param_1);
+    pcVar11 = CG_GetLocalClientGlobals(localClientNum);
     sVar9 = truncate_cast<short,int>(pcVar11->clientNum);
-    pcVar12 = CG_GetEntity(param_1,(int)sVar9);
+    pcVar12 = CG_GetEntity(localClientNum,(int)sVar9);
     iVar16 = 1;
     if (1 < iVar10) {
       do {
-        pcVar12 = CL_Cameraman_FindNextValidClient(param_1,pcVar12,1,s_cameraman.altKey != 0);
+        pcVar12 = CL_Cameraman_FindNextValidClient(localClientNum,pcVar12,1,s_cameraman.altKey != 0)
+        ;
         if (pcVar12 == (centity_t *)0x0) goto LAB_14042f665;
         iVar16 = iVar16 + 1;
       } while (iVar16 < iVar10);
@@ -3141,14 +3137,14 @@ LAB_14042ee0d:
     if (pcVar12 == (centity_t *)0x0) {
 LAB_14042f665:
       if (s_cameraman.focus_cent != (centity_t *)0x0) {
-        CL_Cameraman_InitFocusEnt(param_1,(centity_t *)0x0,iVar10,false,false);
+        CL_Cameraman_InitFocusEnt(localClientNum,(centity_t *)0x0,iVar10,false,false);
         goto LAB_14042f7bc;
       }
-      pcVar12 = CG_GetEntity(param_1,(int)sVar9);
+      pcVar12 = CG_GetEntity(localClientNum,(int)sVar9);
     }
     peVar13 = CL_Cameraman_GetEntFocus(iVar10);
     peVar13->cent = pcVar12;
-    CL_Cameraman_InitFocusEnt(param_1,pcVar12,iVar10,false,false);
+    CL_Cameraman_InitFocusEnt(localClientNum,pcVar12,iVar10,false,false);
     break;
   case 99:
     if (s_cameraman.shiftKey == 0) {
@@ -3200,14 +3196,14 @@ LAB_14042f665:
     vStack_68.v[2] = s_cameraman.prev_cam_angles.v[2];
     avStack_58[0]._0_8_ = s_cameraman.prev_cam_pos._0_8_;
     avStack_58[0].v[2] = s_cameraman.prev_cam_pos.v[2];
-    CL_Cameraman_FindClosestCEntities(param_1,avStack_58,&vStack_68);
+    CL_Cameraman_FindClosestCEntities(localClientNum,avStack_58,&vStack_68);
     pcVar12 = s_cameraman.sortedEntList[0].cent;
     if (s_cameraman.sortedEntListCount < 1) {
       return true;
     }
     s_cameraman.sortedEntListSelect = 0;
     if (s_cameraman.focus_cent == (centity_t *)0x0) {
-      CL_Cameraman_InitFocusEnt(param_1,s_cameraman.sortedEntList[0].cent,1,true,false);
+      CL_Cameraman_InitFocusEnt(localClientNum,s_cameraman.sortedEntList[0].cent,1,true,false);
     }
     goto LAB_14042f8ed;
   case 0x66:
@@ -3220,14 +3216,15 @@ LAB_14042f665:
     s_cameraman.joint2Set = CJ_HEAD;
 LAB_14042fa86:
     if (s_cameraman.focus_cent != (centity_t *)0x0) {
-      pDVar14 = Com_GetClientDObj((int)((s_cameraman.focus_cent)->nextState).number,param_1);
+      pDVar14 = Com_GetClientDObj((int)((s_cameraman.focus_cent)->nextState).number,localClientNum);
       if (pDVar14 == (DObj *)0x0) {
         s_cameraman.joint2Set = CJ_ROOT;
       }
 LAB_14042f8fc:
       bVar20 = true;
 LAB_14042f906:
-      CL_Cameraman_InitFocusEnt(param_1,s_cameraman.focus_cent,s_cameraman.focus_idx,bVar20,false);
+      CL_Cameraman_InitFocusEnt
+                (localClientNum,s_cameraman.focus_cent,s_cameraman.focus_idx,bVar20,false);
     }
     break;
   case 0x6b:
@@ -3293,7 +3290,7 @@ LAB_14042f906:
     peVar13 = CL_Cameraman_GetEntFocus(s_cameraman.focus_idx);
     iVar10 = -1;
 LAB_14042f77d:
-    pcVar12 = CL_Cameraman_FindNextValidClient(param_1,peVar13->cent,iVar10,false);
+    pcVar12 = CL_Cameraman_FindNextValidClient(localClientNum,peVar13->cent,iVar10,false);
     s_cameraman.focus_cent = pcVar12;
     if (pcVar12 == (centity_t *)0x0) {
       peVar13 = CL_Cameraman_GetEntFocus(s_cameraman.focus_idx);
@@ -3389,7 +3386,7 @@ LAB_14042f8ed:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_UpdateLerp(float param_1)
+void __cdecl CL_Cameraman_UpdateLerp(float dT)
 
 {
   undefined4 uVar1;
@@ -3512,7 +3509,7 @@ void __cdecl CL_Cameraman_UpdateLerp(float param_1)
     local_158._0_8_ = local_d8._0_8_;
     local_158._8_8_ = local_d8._8_8_;
     fVar18 = CL_Cameraman_AngleBetweenQuats(&local_158,&local_168);
-    fVar13 = param_1 * (cameraman_lerp_maxangle->current).value;
+    fVar13 = dT * (cameraman_lerp_maxangle->current).value;
     if ((float)((uint)fVar18 & uVar12) <= fVar13) {
       fVar13 = (float)((uint)fVar18 & uVar12) / fVar13;
     }
@@ -3527,8 +3524,7 @@ void __cdecl CL_Cameraman_UpdateLerp(float param_1)
       s_cameraman.lerpSpeed = (cameraman_lerp_speed->current).value;
     }
     else if ((cameraman_decel_dist->current).value <= fVar13) {
-      s_cameraman.lerpSpeed =
-           s_cameraman.lerpSpeed + param_1 * (cameraman_lerp_accel->current).value;
+      s_cameraman.lerpSpeed = s_cameraman.lerpSpeed + dT * (cameraman_lerp_accel->current).value;
       if ((cameraman_lerp_farspeed->current).value < s_cameraman.lerpSpeed) {
         s_cameraman.lerpSpeed = (cameraman_lerp_farspeed->current).value;
       }
@@ -3543,7 +3539,7 @@ void __cdecl CL_Cameraman_UpdateLerp(float param_1)
         s_cameraman.lerpSpeed = (cameraman_decel_minspeed->current).value;
       }
     }
-    auVar10 = vminss_avx(ZEXT416((uint)(param_1 * s_cameraman.lerpSpeed)),auVar20._0_16_);
+    auVar10 = vminss_avx(ZEXT416((uint)(dT * s_cameraman.lerpSpeed)),auVar20._0_16_);
     if (fVar13 < 0.1) {
       s_cameraman.lerpSmooth = (bool)0;
     }
@@ -3552,7 +3548,7 @@ void __cdecl CL_Cameraman_UpdateLerp(float param_1)
     s_cameraman.alt_cam.origin.v[1] = fVar16 * fVar13 + s_cameraman.alt_cam.origin.v[1];
     s_cameraman.alt_cam.origin.v[2] = fVar13 * fVar6 * fVar9 + s_cameraman.alt_cam.origin.v[2];
     local_130 = local_130 - s_cameraman.alt_cam.fov;
-    fVar13 = param_1 * (cameraman_lerp_fov_speed->current).value;
+    fVar13 = dT * (cameraman_lerp_fov_speed->current).value;
     if ((float)((uint)local_130 & uVar12) <= fVar13) {
       s_cameraman.alt_cam.fov = s_cameraman.alt_cam.fov + local_130;
     }
@@ -3576,7 +3572,7 @@ void __cdecl CL_Cameraman_UpdateLerp(float param_1)
     s_cameraman.prev_cam_pos.v[2] = ((s_cameraman.cam)->origin).v[2];
   }
   else if (s_cameraman.steadyCamMode) {
-    CL_Cameraman_GetCamera(LOCAL_CLIENT_0,(Camera_t *)&local_148._s_1,(vec3_t *)0x0,true,param_1);
+    CL_Cameraman_GetCamera(LOCAL_CLIENT_0,(Camera_t *)&local_148._s_1,(vec3_t *)0x0,true,dT);
     s_cameraman.alt_cam.origin.v[1] = local_148.v[1];
     s_cameraman.alt_cam.origin.v[2] = local_148.v[2];
     s_cameraman.alt_cam.angles.v[0] = vStack_13c.v[0];
@@ -3662,7 +3658,7 @@ void __cdecl CL_Cameraman_UpdateLerp(float param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_UpdateDebugFly(float param_1)
+void __cdecl CL_Cameraman_UpdateDebugFly(float dT)
 
 {
   Camera_t *pCVar1;
@@ -3716,7 +3712,7 @@ LAB_14043312b:
   fVar12 = 0.1;
   if ((fVar6 < -0.1) || (0.1 < fVar6)) {
     ((s_cameraman.cam)->angles).v[0] =
-         ((s_cameraman.cam)->angles).v[0] - fVar11 * fVar10 * param_1 * fVar6;
+         ((s_cameraman.cam)->angles).v[0] - fVar11 * fVar10 * dT * fVar6;
     if (((s_cameraman.cam)->angles).v[0] <= 90.0) {
       if (((s_cameraman.cam)->angles).v[0] < -90.0) {
         ((s_cameraman.cam)->angles).v[0] = -90.0;
@@ -3730,7 +3726,7 @@ LAB_14043312b:
   fVar10 = 360.0;
   if ((fVar5 < -0.1) || (0.1 < fVar5)) {
     ((s_cameraman.cam)->angles).v[1] =
-         fVar11 * local_e4 * param_1 * fVar5 + ((s_cameraman.cam)->angles).v[1];
+         fVar11 * local_e4 * dT * fVar5 + ((s_cameraman.cam)->angles).v[1];
     fVar5 = ((s_cameraman.cam)->angles).v[1];
     if (fVar5 <= 360.0) {
       if (-360.0 <= fVar5) goto LAB_140433208;
@@ -3748,10 +3744,10 @@ LAB_140433208:
     if (iVar2 == 0) {
       iVar2 = CL_Keys_IsKeyDown(LOCAL_CLIENT_0,0x11);
       if (iVar2 == 0) goto LAB_1404332b7;
-      fVar9 = fVar11 * fVar9 * param_1 + ((s_cameraman.cam)->angles).v[2];
+      fVar9 = fVar11 * fVar9 * dT + ((s_cameraman.cam)->angles).v[2];
     }
     else {
-      fVar9 = ((s_cameraman.cam)->angles).v[2] - fVar11 * fVar9 * param_1;
+      fVar9 = ((s_cameraman.cam)->angles).v[2] - fVar11 * fVar9 * dT;
     }
     ((s_cameraman.cam)->angles).v[2] = fVar9;
     fVar9 = ((s_cameraman.cam)->angles).v[2];
@@ -3771,7 +3767,7 @@ LAB_1404332b7:
   AnglesToAxis(&(s_cameraman.cam)->angles,&local_d8);
   pCVar1 = s_cameraman.cam;
   if ((fVar7 < fVar14) || (fVar12 < fVar7)) {
-    fVar7 = fVar11 * local_e8 * param_1 * fVar7;
+    fVar7 = fVar11 * local_e8 * dT * fVar7;
     ((s_cameraman.cam)->origin).v[0] =
          fVar7 * (float)local_d8._0_4_ + ((s_cameraman.cam)->origin).v[0];
     (pCVar1->origin).v[1] = fVar7 * (float)local_d8._4_4_ + (pCVar1->origin).v[1];
@@ -3779,13 +3775,13 @@ LAB_1404332b7:
   }
   pCVar1 = s_cameraman.cam;
   if ((fVar8 < fVar14) || (fVar12 < fVar8)) {
-    fVar10 = -(fVar11 * local_e8 * param_1 * fVar8);
+    fVar10 = -(fVar11 * local_e8 * dT * fVar8);
     ((s_cameraman.cam)->origin).v[0] =
          fVar10 * (float)local_d8._12_4_ + ((s_cameraman.cam)->origin).v[0];
     (pCVar1->origin).v[1] = fVar10 * (float)local_d8._16_4_ + (pCVar1->origin).v[1];
     (pCVar1->origin).v[2] = fVar10 * (float)local_d8._20_4_ + (pCVar1->origin).v[2];
   }
-  fVar10 = fVar11 * local_e8 * param_1;
+  fVar10 = fVar11 * local_e8 * dT;
   uVar13 = 0x80000000;
   iVar2 = CL_Keys_IsKeyDown(LOCAL_CLIENT_0,6);
   pCVar1 = s_cameraman.cam;
@@ -3807,7 +3803,7 @@ LAB_1404332b7:
   fVar11 = fVar11 * local_e0;
   iVar2 = CL_Keys_IsKeyDown(LOCAL_CLIENT_0,4);
   if (iVar2 != 0) {
-    (s_cameraman.cam)->fov = (s_cameraman.cam)->fov - fVar11 * param_1;
+    (s_cameraman.cam)->fov = (s_cameraman.cam)->fov - fVar11 * dT;
     if ((s_cameraman.cam)->fov < 10.0) {
       (s_cameraman.cam)->fov = 10.0;
     }
@@ -3815,7 +3811,7 @@ LAB_1404332b7:
   }
   iVar2 = CL_Keys_IsKeyDown(LOCAL_CLIENT_0,1);
   if (iVar2 != 0) {
-    (s_cameraman.cam)->fov = fVar11 * param_1 + (s_cameraman.cam)->fov;
+    (s_cameraman.cam)->fov = fVar11 * dT + (s_cameraman.cam)->fov;
     if (170.0 < (s_cameraman.cam)->fov) {
       (s_cameraman.cam)->fov = 170.0;
     }
@@ -3945,7 +3941,7 @@ void __cdecl CL_Cameraman_UnbindUsedKeys(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_Update(float param_1)
+void __cdecl CL_Cameraman_Update(float dT)
 
 {
   undefined4 uVar1;
@@ -3959,16 +3955,16 @@ void __cdecl CL_Cameraman_Update(float param_1)
   CameramanKeyframe *pCVar9;
   longlong lVar10;
   int iVar11;
-  int iVar12;
-  float fVar13;
+  int k;
+  float dT_00;
   undefined1 in_register_00001204 [60];
-  undefined1 auVar14 [64];
+  undefined1 auVar12 [64];
   ClientFov local_28 [2];
   
   pdVar4 = DVARBOOL_cameraman_enabled;
-  auVar14._4_60_ = in_register_00001204;
-  auVar14._0_4_ = param_1;
-  auVar14 = ZEXT1664(auVar14._0_16_);
+  auVar12._4_60_ = in_register_00001204;
+  auVar12._0_4_ = dT;
+  auVar12 = ZEXT1664(auVar12._0_16_);
   if (DVARBOOL_cameraman_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -4013,23 +4009,23 @@ void __cdecl CL_Cameraman_Update(float param_1)
   if ((pdVar4->current).enabled == false) {
     return;
   }
-  auVar3 = vcmpss_avx(SUB6416(ZEXT464(0x3f000000),0),auVar14._0_16_,1);
-  auVar3 = vblendvps_avx(auVar14._0_16_,SUB6416(ZEXT464(0x3d4ccccd),0),auVar3);
-  fVar13 = auVar3._0_4_;
+  auVar3 = vcmpss_avx(SUB6416(ZEXT464(0x3f000000),0),auVar12._0_16_,1);
+  auVar3 = vblendvps_avx(auVar12._0_16_,SUB6416(ZEXT464(0x3d4ccccd),0),auVar3);
+  dT_00 = auVar3._0_4_;
   if (((s_cameraman.cameraman_playing == false) && (s_cameraman.fullPlayback == false)) &&
      (s_cameraman.pausedFullPlayback == false)) {
     if (s_cameraman.cameraman_focus == false) {
       return;
     }
-    CL_Cameraman_UpdateDebugFly(fVar13);
-    CL_Cameraman_UpdateLerp(fVar13);
+    CL_Cameraman_UpdateDebugFly(dT_00);
+    CL_Cameraman_UpdateLerp(dT_00);
     pdVar4 = DVARFLT_cameraman_time;
     if (s_cameraman.liveRecording == false) {
       return;
     }
     if (DVARFLT_cameraman_time != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARFLT_cameraman_time);
-      Dvar_SetFloat_Internal(DVARFLT_cameraman_time,fVar13 + (pdVar4->current).value);
+      Dvar_SetFloat_Internal(DVARFLT_cameraman_time,dT_00 + (pdVar4->current).value);
       CL_Cameraman_GrabKeyframe();
       return;
     }
@@ -4061,7 +4057,7 @@ LAB_140432dfd:
       return;
     }
   }
-  s_cameraman.currentTime = s_cameraman.currentTime + fVar13;
+  s_cameraman.currentTime = s_cameraman.currentTime + dT_00;
   s_cameraman.currentFrame = (int)(s_cameraman.currentTime * 60.0);
   iVar11 = 0;
   iVar2 = (s_cameraman.kf)->maxKeyframe;
@@ -4089,18 +4085,18 @@ LAB_140432dfd:
   }
   iVar11 = iVar2;
 LAB_140432e8d:
-  iVar12 = 0;
+  k = 0;
   if (-1 < iVar11) {
-    iVar12 = iVar11;
+    k = iVar11;
   }
-  if (iVar2 <= iVar12) {
-    iVar12 = iVar2 + -1;
+  if (iVar2 <= k) {
+    k = iVar2 + -1;
     s_cameraman.cameraman_playing = false;
     s_cameraman.fullPlayback = false;
     s_cameraman.pausedFullPlayback = false;
   }
-  (s_cameraman.kf)->curKeyframe = iVar12;
-  CL_Cameraman_ApplyKeyframe(iVar12,s_cameraman.currentTime,s_cameraman.smoothPlayback);
+  (s_cameraman.kf)->curKeyframe = k;
+  CL_Cameraman_ApplyKeyframe(k,s_cameraman.currentTime,s_cameraman.smoothPlayback);
   return;
 }
 
@@ -4152,7 +4148,7 @@ bool __cdecl CL_Cameraman_Enabled(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_CalcViewValues(LocalClientNum_t param_1,bool param_2)
+void __cdecl CL_Cameraman_CalcViewValues(LocalClientNum_t localClientNum,bool forLod)
 
 {
   cg_t *pcVar1;
@@ -4164,8 +4160,8 @@ void __cdecl CL_Cameraman_CalcViewValues(LocalClientNum_t param_1,bool param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  if (param_2) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if (forLod) {
     RefdefView_SetOrg(&(pcVar1->refdef).view,&s_cameraman.cachedCamera.origin);
     (pcVar1->refdefViewAngles).v[0] = s_cameraman.cachedCamera.angles.v[0];
     (pcVar1->refdefViewAngles).v[1] = s_cameraman.cachedCamera.angles.v[1];
@@ -4174,7 +4170,7 @@ void __cdecl CL_Cameraman_CalcViewValues(LocalClientNum_t param_1,bool param_2)
   else {
     if (((s_cameraman.lerpMode == false) || (s_cameraman.lerpSmooth == false)) &&
        (s_cameraman.steadyCamReady == false)) {
-      CL_Cameraman_GetCamera(param_1,(Camera_t *)&local_38._s_1,(vec3_t *)0x0,false,0.0);
+      CL_Cameraman_GetCamera(localClientNum,(Camera_t *)&local_38._s_1,(vec3_t *)0x0,false,0.0);
     }
     else {
       local_38._0_8_ = s_cameraman.alt_cam.origin._0_8_;
@@ -4209,16 +4205,16 @@ void __cdecl CL_Cameraman_CalcViewValues(LocalClientNum_t param_1,bool param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl CL_Cameraman_GetFov(float param_1)
+float __cdecl CL_Cameraman_GetFov(float fov)
 
 {
   if ((cameraman_disable_fov->current).enabled == false) {
     if (((s_cameraman.lerpMode) && (s_cameraman.lerpSmooth)) || (s_cameraman.steadyCamReady)) {
       return s_cameraman.alt_cam.fov;
     }
-    param_1 = (s_cameraman.cam)->fov;
+    fov = (s_cameraman.cam)->fov;
   }
-  return param_1;
+  return fov;
 }
 
 
@@ -4240,7 +4236,8 @@ float __cdecl CL_Cameraman_GetFov(float param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_Cameraman_DrawDebugInformation(LocalClientNum_t param_1,ScreenPlacement *param_2)
+void __cdecl
+CL_Cameraman_DrawDebugInformation(LocalClientNum_t localClientNum,ScreenPlacement *scrPlace)
 
 {
   centity_t *pcVar1;
@@ -4249,14 +4246,14 @@ void __cdecl CL_Cameraman_DrawDebugInformation(LocalClientNum_t param_1,ScreenPl
   bool bVar4;
   int iVar5;
   entFocus_t *peVar6;
-  vec4_t *pvVar7;
-  int iVar8;
-  longlong lVar9;
-  int iVar10;
-  char *pcVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
+  vec4_t *setColor;
+  int iVar7;
+  longlong lVar8;
+  int iVar9;
+  char *fmt;
+  float x;
+  float charHeight;
+  float fVar10;
   undefined1 auStackY_288 [32];
   char local_208 [16];
   char local_1f8 [64];
@@ -4311,23 +4308,23 @@ void __cdecl CL_Cameraman_DrawDebugInformation(LocalClientNum_t param_1,ScreenPl
           pcVar1 = peVar6->cent;
           if (pcVar1 == (centity_t *)0x0) {
             CL_Cameraman_GetEntFocus(s_cameraman.focus_idx);
-            pcVar11 = "BADCLIENTNUM(%d)->%s";
+            fmt = "BADCLIENTNUM(%d)->%s";
 LAB_14042bcd7:
-            Com_sprintf(local_1f8,0x40,pcVar11);
+            Com_sprintf(local_1f8,0x40,fmt);
           }
           else {
             bVar4 = Com_GameMode_SupportsFeature(CHARACTER_MULTIPLAYER);
             if (bVar4) {
               if ((pcVar1->flags & 1) == 0) {
                 CL_Cameraman_GetEntFocus(s_cameraman.focus_idx);
-                pcVar11 = "ent(%d)->%s";
+                fmt = "ent(%d)->%s";
                 goto LAB_14042bcd7;
               }
               if ((((pcVar1->nextState).eType - ET_PLAYER & 0xffef) == 0) &&
-                 (iVar10 = (pcVar1->nextState).clientNum, iVar10 != -1)) {
-                iVar10 = CL_GetClientNameAndClanTagColorize
-                                   (param_1,iVar10,local_1b8,0x24,local_208,0xc,'\0');
-                if (iVar10 == 0) {
+                 (iVar9 = (pcVar1->nextState).clientNum, iVar9 != -1)) {
+                iVar9 = CL_GetClientNameAndClanTagColorize
+                                  (localClientNum,iVar9,local_1b8,0x24,local_208,0xc,'\0');
+                if (iVar9 == 0) {
                   local_1b8[0] = '\0';
                   local_208[0] = '\0';
                 }
@@ -4361,48 +4358,48 @@ LAB_14042bd63:
   Com_sprintf(local_188,0x100,
               "controls:%s   playback time:%6.2f  edit time:%6.2f  keyframe(%d):%3d/%3d/%d  %s");
 LAB_14042bf91:
-  fVar13 = 12.0;
-  fVar12 = 32.0;
-  CG_DrawStringExt(param_2,32.0,24.0,local_188,&colorGreen,0,1,12.0,0);
+  charHeight = 12.0;
+  x = 32.0;
+  CG_DrawStringExt(scrPlace,32.0,24.0,local_188,&colorGreen,0,1,12.0,0);
   pdVar2 = DVARINT_cameraman_debugDraw;
   if (DVARINT_cameraman_debugDraw != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_cameraman_debugDraw);
     if ((pdVar2->current).integer == 2) {
-      iVar10 = (s_cameraman.kf)->curKeyframe + -3;
-      iVar8 = 6;
-      if (-1 < iVar10) {
-        iVar8 = (s_cameraman.kf)->curKeyframe + 3;
+      iVar9 = (s_cameraman.kf)->curKeyframe + -3;
+      iVar7 = 6;
+      if (-1 < iVar9) {
+        iVar7 = (s_cameraman.kf)->curKeyframe + 3;
       }
       iVar5 = 0;
-      if (-1 < iVar10) {
-        iVar5 = iVar10;
+      if (-1 < iVar9) {
+        iVar5 = iVar9;
       }
-      iVar10 = (s_cameraman.kf)->maxKeyframe;
-      if (iVar10 <= iVar8) {
-        iVar5 = iVar5 - iVar8;
-        iVar8 = iVar10 + -1;
-        iVar5 = iVar5 + -1 + iVar10;
+      iVar9 = (s_cameraman.kf)->maxKeyframe;
+      if (iVar9 <= iVar7) {
+        iVar5 = iVar5 - iVar7;
+        iVar7 = iVar9 + -1;
+        iVar5 = iVar5 + -1 + iVar9;
       }
-      iVar10 = 0;
+      iVar9 = 0;
       if (-1 < iVar5) {
-        iVar10 = iVar5;
+        iVar9 = iVar5;
       }
-      if ((longlong)iVar10 <= (longlong)iVar8) {
-        fVar14 = 10.0;
-        lVar9 = ((longlong)iVar8 - (longlong)iVar10) + 1;
-        iVar8 = 0;
+      if ((longlong)iVar9 <= (longlong)iVar7) {
+        fVar10 = 10.0;
+        lVar8 = ((longlong)iVar7 - (longlong)iVar9) + 1;
+        iVar7 = 0;
         do {
           Com_sprintf(local_188,0x100," kf(%d) t=%.0f dist=%0.f");
-          pvVar7 = &colorRed;
-          if (iVar10 != (s_cameraman.kf)->curKeyframe) {
-            pvVar7 = &colorGreen;
+          setColor = &colorRed;
+          if (iVar9 != (s_cameraman.kf)->curKeyframe) {
+            setColor = &colorGreen;
           }
-          CG_DrawStringExt(param_2,fVar12,(float)iVar8 * fVar14 + fVar12,local_188,pvVar7,0,1,fVar13
-                           ,0);
-          iVar10 = iVar10 + 1;
-          iVar8 = iVar8 + 1;
-          lVar9 = lVar9 + -1;
-        } while (lVar9 != 0);
+          CG_DrawStringExt(scrPlace,x,(float)iVar7 * fVar10 + x,local_188,setColor,0,1,charHeight,0)
+          ;
+          iVar9 = iVar9 + 1;
+          iVar7 = iVar7 + 1;
+          lVar8 = lVar8 + -1;
+        } while (lVar8 != 0);
       }
     }
     return;

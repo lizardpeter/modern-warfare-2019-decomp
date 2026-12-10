@@ -144,7 +144,7 @@ int __cdecl Sys_MillisecondsRaw(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong64 __cdecl Sys_ConvertWindowsTimestampToUnix(ulong64 param_1)
+ulong64 __cdecl Sys_ConvertWindowsTimestampToUnix(ulong64 windowsTime)
 
 {
   undefined1 auStack_48 [32];
@@ -163,8 +163,8 @@ ulong64 __cdecl Sys_ConvertWindowsTimestampToUnix(ulong64 param_1)
   SystemTimeToFileTime(&local_20,&local_28);
   local_20.wDayOfWeek = (WORD)local_28.dwHighDateTime;
   local_20.wDay = (WORD)(local_28.dwHighDateTime >> 0x10);
-  return (param_1 - CONCAT26(local_20.wDay,CONCAT24(local_20.wDayOfWeek,local_28.dwLowDateTime))) /
-         10000000;
+  return (windowsTime - CONCAT26(local_20.wDay,CONCAT24(local_20.wDayOfWeek,local_28.dwLowDateTime))
+         ) / 10000000;
 }
 
 

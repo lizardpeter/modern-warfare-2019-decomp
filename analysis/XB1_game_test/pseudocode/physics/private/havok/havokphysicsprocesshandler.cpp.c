@@ -6,7 +6,8 @@
 
 HavokPhysicsProcessHandler * __thiscall
 HavokPhysicsProcessHandler::HavokPhysicsProcessHandler
-          (HavokPhysicsProcessHandler *this,hclClothContext *param_1,hkDebugDisplayHandler *param_2)
+          (HavokPhysicsProcessHandler *this,hclClothContext *clothContext,
+          hkDebugDisplayHandler *displayHandler)
 
 {
   hkMemoryRouter *phVar1;
@@ -14,8 +15,8 @@ HavokPhysicsProcessHandler::HavokPhysicsProcessHandler
   hkServerObjectSerializer *phVar3;
   
   this->_padding_ = (longlong)&_vftable_;
-  this->m_clothContext = param_1;
-  this->m_displayHandler = param_2;
+  this->m_clothContext = clothContext;
+  this->m_displayHandler = displayHandler;
   phVar3 = (hkServerObjectSerializer *)0x0;
   (this->m_vdbObjectSerializer).m_ptr = (hkServerObjectSerializer *)0x0;
   *(undefined8 *)&this->m_localDebugProcesses = 0;
@@ -95,8 +96,8 @@ HavokPhysicsProcessHandler::~HavokPhysicsProcessHandler(HavokPhysicsProcessHandl
 
 hkResult __thiscall
 HavokPhysicsProcessHandler::registerProcess
-          (HavokPhysicsProcessHandler *this,char *param_1,int param_2,Var *param_3,
-          hkProcessRegisterFlags param_4)
+          (HavokPhysicsProcessHandler *this,char *name,int tag,Var *processDefaultOptions,
+          hkProcessRegisterFlags flagBits)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -119,12 +120,12 @@ void __thiscall hkProcessHandler::~hkProcessHandler(hkProcessHandler *this)
 // global singleton 1564af7e8 HighGlobal RefPtrNoDtor<hkProcessFactory> (8)
 
 int __thiscall
-HavokPhysicsProcessHandler::getProcessTag(HavokPhysicsProcessHandler *this,char *param_1)
+HavokPhysicsProcessHandler::getProcessTag(HavokPhysicsProcessHandler *this,char *name)
 
 {
   int iVar1;
   
-  iVar1 = hkProcessFactory::getProcessTag((hkProcessFactory *)hkProcessFactory::singleton,param_1);
+  iVar1 = hkProcessFactory::getProcessTag((hkProcessFactory *)hkProcessFactory::singleton,name);
   return iVar1;
 }
 
@@ -133,13 +134,12 @@ HavokPhysicsProcessHandler::getProcessTag(HavokPhysicsProcessHandler *this,char 
 // global singleton 1564af7e8 HighGlobal RefPtrNoDtor<hkProcessFactory> (8)
 
 char * __thiscall
-HavokPhysicsProcessHandler::getProcessName(HavokPhysicsProcessHandler *this,int param_1)
+HavokPhysicsProcessHandler::getProcessName(HavokPhysicsProcessHandler *this,int tag)
 
 {
   char *pcVar1;
   
-  pcVar1 = hkProcessFactory::getProcessName((hkProcessFactory *)hkProcessFactory::singleton,param_1)
-  ;
+  pcVar1 = hkProcessFactory::getProcessName((hkProcessFactory *)hkProcessFactory::singleton,tag);
   return pcVar1;
 }
 
@@ -147,7 +147,7 @@ HavokPhysicsProcessHandler::getProcessName(HavokPhysicsProcessHandler *this,int 
 // 141B9CCD0  getProcessByTag  (physics/private/havok/havokphysicsprocesshandler.cpp:49)
 
 hkProcess * __thiscall
-HavokPhysicsProcessHandler::getProcessByTag(HavokPhysicsProcessHandler *this,int param_1)
+HavokPhysicsProcessHandler::getProcessByTag(HavokPhysicsProcessHandler *this,int tag)
 
 {
   int iVar1;
@@ -160,7 +160,7 @@ HavokPhysicsProcessHandler::getProcessByTag(HavokPhysicsProcessHandler *this,int
     do {
       iVar1 = (**(code **)(**(longlong **)(lVar3 + *(longlong *)&this->m_localDebugProcesses) + 0x10
                           ))();
-      if (iVar1 == param_1) {
+      if (iVar1 == tag) {
         return *(hkProcess **)(*(longlong *)&this->m_localDebugProcesses + (longlong)iVar2 * 8);
       }
       iVar2 = iVar2 + 1;
@@ -173,7 +173,7 @@ HavokPhysicsProcessHandler::getProcessByTag(HavokPhysicsProcessHandler *this,int
 
 // 141B9CC90  getProcessByName  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/visualize/hkprocesshandler.h:51)
 
-hkProcess * __thiscall hkProcessHandler::getProcessByName(hkProcessHandler *this,char *param_1)
+hkProcess * __thiscall hkProcessHandler::getProcessByName(hkProcessHandler *this,char *name)
 
 {
   hkProcessHandler hVar1;
@@ -193,8 +193,8 @@ hkProcess * __thiscall hkProcessHandler::getProcessByName(hkProcessHandler *this
 
 void __thiscall
 HavokPhysicsProcessHandler::getProcessesByType
-          (HavokPhysicsProcessHandler *this,int param_1,
-          hkArray<hkProcess_*,hkContainerHeapAllocator> *param_2)
+          (HavokPhysicsProcessHandler *this,int type,
+          hkArray<hkProcess_*,hkContainerHeapAllocator> *processes)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -206,11 +206,11 @@ HavokPhysicsProcessHandler::getProcessesByType
 // 141B9CE50  selectProcess  (physics/private/havok/havokphysicsprocesshandler.cpp:68)
 
 hkResult __thiscall
-HavokPhysicsProcessHandler::selectProcess(HavokPhysicsProcessHandler *this,int param_1)
+HavokPhysicsProcessHandler::selectProcess(HavokPhysicsProcessHandler *this,int id)
 
 {
   (**(code **)(this->_padding_ + 0x40))();
-  return (hkResult)param_1;
+  return (hkResult)id;
 }
 
 
@@ -220,42 +220,44 @@ HavokPhysicsProcessHandler::selectProcess(HavokPhysicsProcessHandler *this,int p
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkResult __thiscall
-HavokPhysicsProcessHandler::createProcess(HavokPhysicsProcessHandler *this,int param_1,Var *param_2)
+HavokPhysicsProcessHandler::createProcess
+          (HavokPhysicsProcessHandler *this,int id,Var *processOptions)
 
 {
   undefined1 *puVar1;
   hkReferencedObject *this_00;
   hkReferencedObject *this_01;
-  hkServerObjectSerializer *phVar2;
+  hkServerObjectSerializer *serializer;
   RefPtrNoDtor<hkProcessFactory> this_02;
-  longlong lVar3;
-  hkMemoryAllocator *phVar4;
-  hkProcess *phVar5;
-  hkMemoryRouter *phVar6;
+  longlong lVar2;
+  hkMemoryAllocator *phVar3;
+  hkProcess *phVar4;
+  hkMemoryRouter *phVar5;
+  hkServerObjectHandler *phVar6;
   hkServerObjectHandler *phVar7;
-  hkServerObjectHandler *phVar8;
-  uint uVar9;
+  uint uVar8;
   undefined4 in_register_00000014;
   undefined8 *in_R9;
   hkArray<hkProcessContext_*,hkContainerHeapAllocator> local_50;
   Var local_40;
   
-  lVar3 = (**(code **)(this->_padding_ + 0x20))
-                    (this,(ulonglong)param_2 & 0xffffffff,param_2,in_R9,0xfffffffffffffffe);
-  if (lVar3 == 0) {
-    phVar8 = (hkServerObjectHandler *)0x0;
+  lVar2 = (**(code **)(this->_padding_ + 0x20))
+                    (this,(ulonglong)processOptions & 0xffffffff,processOptions,in_R9,
+                     0xfffffffffffffffe);
+  if (lVar2 == 0) {
+    phVar7 = (hkServerObjectHandler *)0x0;
     local_50._0_8_ = (void *)0x0;
     local_50._8_4_ = 0;
     local_50._12_4_ = 0x80000000;
-    phVar7 = (hkServerObjectHandler *)&this->m_clothContext->_padding_;
+    phVar6 = (hkServerObjectHandler *)&this->m_clothContext->_padding_;
     if (this->m_clothContext == (hclClothContext *)0x0) {
-      phVar7 = phVar8;
+      phVar6 = phVar7;
     }
-    phVar4 = hkMemHeapAllocator();
+    phVar3 = hkMemHeapAllocator();
     if (local_50._8_4_ == (local_50._12_4_ & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar4,&local_50,8);
+      hkArrayUtil::_reserveMore(phVar3,&local_50,8);
     }
-    *(hkServerObjectHandler **)(local_50._0_8_ + (longlong)(int)local_50._8_4_ * 8) = phVar7;
+    *(hkServerObjectHandler **)(local_50._0_8_ + (longlong)(int)local_50._8_4_ * 8) = phVar6;
     this_02 = hkProcessFactory::singleton;
     local_50._8_4_ = local_50._8_4_ + 1;
     local_40.m_addr = (void *)*in_R9;
@@ -265,51 +267,51 @@ HavokPhysicsProcessHandler::createProcess(HavokPhysicsProcessHandler *this,int p
       hkReflect::Detail::Impl::addReference
                 ((Impl *)((ulonglong)local_40.m_impl & 0xfffffffffffffffe));
     }
-    phVar5 = hkProcessFactory::createProcess
-                       ((hkProcessFactory *)this_02,(int)param_2,&local_50,&local_40);
-    if (phVar5 != (hkProcess *)0x0) {
+    phVar4 = hkProcessFactory::createProcess
+                       ((hkProcessFactory *)this_02,(int)processOptions,&local_50,&local_40);
+    if (phVar4 != (hkProcess *)0x0) {
       this_00 = (hkReferencedObject *)this->m_displayHandler;
       if (this_00 != (hkReferencedObject *)0x0) {
         hkReferencedObject::addReference(this_00);
       }
-      this_01 = (hkReferencedObject *)(phVar5->m_displayHandler).m_ptr;
+      this_01 = (hkReferencedObject *)(phVar4->m_displayHandler).m_ptr;
       if (this_01 != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference(this_01);
       }
-      (phVar5->m_displayHandler).m_ptr = (hkDebugDisplayHandler *)this_00;
-      phVar2 = (this->m_vdbObjectSerializer).m_ptr;
-      phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar6 == (hkMemoryRouter *)0x0) {
-        phVar6 = hkMemoryRouter::s_fallbackRouter;
+      (phVar4->m_displayHandler).m_ptr = (hkDebugDisplayHandler *)this_00;
+      serializer = (this->m_vdbObjectSerializer).m_ptr;
+      phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar5 == (hkMemoryRouter *)0x0) {
+        phVar5 = hkMemoryRouter::s_fallbackRouter;
       }
-      phVar7 = (hkServerObjectHandler *)
-               (**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x70);
-      if (phVar7 != (hkServerObjectHandler *)0x0) {
-        phVar8 = hkServerObjectHandler::hkServerObjectHandler(phVar7,phVar2);
+      phVar6 = (hkServerObjectHandler *)
+               (**(code **)((longlong)*phVar5->m_heap + 8))(phVar5->m_heap,0x70);
+      if (phVar6 != (hkServerObjectHandler *)0x0) {
+        phVar7 = hkServerObjectHandler::hkServerObjectHandler(phVar6,serializer);
       }
-      phVar7 = (phVar5->m_objectHandler).m_ptr;
-      if (phVar7 != (hkServerObjectHandler *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar7);
+      phVar6 = (phVar4->m_objectHandler).m_ptr;
+      if (phVar6 != (hkServerObjectHandler *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar6);
       }
-      (phVar5->m_objectHandler).m_ptr = phVar8;
-      phVar5->m_processHandler = (hkProcessHandler *)this;
-      (**(code **)(phVar5->_padding_ + 0x40))(phVar5);
-      phVar4 = hkMemHeapAllocator();
-      uVar9 = *(uint *)&(this->m_localDebugProcesses).field_0x8;
-      if (uVar9 == (*(uint *)&(this->m_localDebugProcesses).field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar4,&this->m_localDebugProcesses,8);
-        uVar9 = *(uint *)&(this->m_localDebugProcesses).field_0x8;
+      (phVar4->m_objectHandler).m_ptr = phVar7;
+      phVar4->m_processHandler = (hkProcessHandler *)this;
+      (**(code **)(phVar4->_padding_ + 0x40))(phVar4);
+      phVar3 = hkMemHeapAllocator();
+      uVar8 = *(uint *)&(this->m_localDebugProcesses).field_0x8;
+      if (uVar8 == (*(uint *)&(this->m_localDebugProcesses).field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar3,&this->m_localDebugProcesses,8);
+        uVar8 = *(uint *)&(this->m_localDebugProcesses).field_0x8;
       }
-      *(hkProcess **)(*(longlong *)&this->m_localDebugProcesses + (longlong)(int)uVar9 * 8) = phVar5
+      *(hkProcess **)(*(longlong *)&this->m_localDebugProcesses + (longlong)(int)uVar8 * 8) = phVar4
       ;
       puVar1 = &(this->m_localDebugProcesses).field_0x8;
       *(int *)puVar1 = *(int *)puVar1 + 1;
     }
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-    phVar4 = hkMemHeapAllocator();
+    *(undefined4 *)CONCAT44(in_register_00000014,id) = 0;
+    phVar3 = hkMemHeapAllocator();
     local_50._8_4_ = 0;
     if (-1 < (int)local_50._12_4_) {
-      hkMemoryAllocator::bufFree2(phVar4,(void *)local_50._0_8_,8,local_50._12_4_ & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar3,(void *)local_50._0_8_,8,local_50._12_4_ & 0x3fffffff);
     }
     local_50._0_8_ = 0;
     local_50._12_4_ = 0x80000000;
@@ -318,19 +320,19 @@ HavokPhysicsProcessHandler::createProcess(HavokPhysicsProcessHandler *this,int p
     }
   }
   else {
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
+    *(undefined4 *)CONCAT44(in_register_00000014,id) = 0;
     if ((*(byte *)(in_R9 + 2) & 1) != 0) {
       hkReflect::Detail::Impl::removeReference((Impl *)(in_R9[2] & 0xfffffffffffffffe));
     }
   }
-  return (hkResult)param_1;
+  return (hkResult)id;
 }
 
 
 // 141B9CBC0  deleteProcess  (physics/private/havok/havokphysicsprocesshandler.cpp:99)
 
 hkResult __thiscall
-HavokPhysicsProcessHandler::deleteProcess(HavokPhysicsProcessHandler *this,int param_1)
+HavokPhysicsProcessHandler::deleteProcess(HavokPhysicsProcessHandler *this,int id)
 
 {
   undefined8 *puVar1;
@@ -377,8 +379,8 @@ HavokPhysicsProcessHandler::deleteProcess(HavokPhysicsProcessHandler *this,int p
     }
     (**(code **)*puVar2)(puVar2,1);
   }
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,id) = 0;
+  return (hkResult)id;
 }
 
 
@@ -386,8 +388,8 @@ HavokPhysicsProcessHandler::deleteProcess(HavokPhysicsProcessHandler *this,int p
 
 hkResult __thiscall
 HavokPhysicsProcessHandler::tweakProcess
-          (HavokPhysicsProcessHandler *this,int param_1,
-          hkHashMap<hkStringPtr,hkReflect::Var> *param_2)
+          (HavokPhysicsProcessHandler *this,int id,
+          hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -398,7 +400,7 @@ HavokPhysicsProcessHandler::tweakProcess
 
 // 141B9CE90  step  (physics/private/havok/havokphysicsprocesshandler.cpp:118)
 
-void __thiscall HavokPhysicsProcessHandler::step(HavokPhysicsProcessHandler *this,float param_1)
+void __thiscall HavokPhysicsProcessHandler::step(HavokPhysicsProcessHandler *this,float deltaTime)
 
 {
   undefined8 *puVar1;
@@ -406,7 +408,7 @@ void __thiscall HavokPhysicsProcessHandler::step(HavokPhysicsProcessHandler *thi
   undefined1 auVar2 [64];
   
   auVar2._4_60_ = in_register_00001244;
-  auVar2._0_4_ = param_1;
+  auVar2._0_4_ = deltaTime;
   puVar1 = *(undefined8 **)&this->m_localDebugProcesses;
   auVar2 = ZEXT1664(auVar2._0_16_);
   if (puVar1 != puVar1 + *(int *)&(this->m_localDebugProcesses).field_0x8) {
@@ -425,13 +427,13 @@ void __thiscall HavokPhysicsProcessHandler::step(HavokPhysicsProcessHandler *thi
 
 void __thiscall
 hkRefPtr<hkServerObjectHandler>::moveAssign<hkServerObjectHandler>
-          (hkRefPtr<hkServerObjectHandler> *this,hkRefPtr<hkServerObjectHandler> *param_1)
+          (hkRefPtr<hkServerObjectHandler> *this,hkRefPtr<hkServerObjectHandler> *rp)
 
 {
   hkServerObjectHandler *phVar1;
   
-  phVar1 = param_1->m_ptr;
-  param_1->m_ptr = (hkServerObjectHandler *)0x0;
+  phVar1 = rp->m_ptr;
+  rp->m_ptr = (hkServerObjectHandler *)0x0;
   if (this->m_ptr != (hkServerObjectHandler *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_ptr);
   }

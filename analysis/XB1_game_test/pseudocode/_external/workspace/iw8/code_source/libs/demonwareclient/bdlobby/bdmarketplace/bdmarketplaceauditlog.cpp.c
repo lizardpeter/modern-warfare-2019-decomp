@@ -4,7 +4,7 @@
 
 bool __thiscall
 bdMarketplaceAuditLogResult::deserialize
-          (bdMarketplaceAuditLogResult *this,bdReference<bdByteBuffer> param_1)
+          (bdMarketplaceAuditLogResult *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -13,19 +13,19 @@ bdMarketplaceAuditLogResult::deserialize
   bool bVar4;
   
   bVar4 = bdByteBuffer::readString
-                    ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_auditLogId,0x19);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+                    ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_auditLogId,0x19);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

@@ -51,12 +51,12 @@ CgDynamicMedia * __cdecl CgDynamicMedia::GetCgDynamicMedia(void)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 CgDynamicMedia * __thiscall
-CgDynamicMedia::CgDynamicMedia(CgDynamicMedia *this,FXRegisteredDef *param_1,uint param_2)
+CgDynamicMedia::CgDynamicMedia(CgDynamicMedia *this,FXRegisteredDef *inFxs,uint inFxCount)
 
 {
-  this->m_fxsPtr = param_1;
+  this->m_fxsPtr = inFxs;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_fxCount = param_2;
+  this->m_fxCount = inFxCount;
   if (ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_dynamic_media.cpp",0x19,
@@ -69,13 +69,13 @@ CgDynamicMedia::CgDynamicMedia(CgDynamicMedia *this,FXRegisteredDef *param_1,uin
                        ASSERT_TYPE_ASSERT,"(ms_cgDynamicMedia == nullptr)",
                        "%s\n\tCreating CgDynamicMedia when singleton already exists");
   }
-  if (param_1 == (FXRegisteredDef *)0x0) {
+  if (inFxs == (FXRegisteredDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_dynamic_media.cpp",0x1b,
                        ASSERT_TYPE_ASSERT,"(inFxs != nullptr)",
                        "%s\n\tCreating CgDynamicMedia with no FX memory");
   }
-  if (param_2 == 0) {
+  if (inFxCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_dynamic_media.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(inFxCount != 0)",
@@ -150,7 +150,7 @@ void __thiscall CgDynamicMedia::~CgDynamicMedia(CgDynamicMedia *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CgDynamicMedia::AllocateMemory<CgDynamicMediaMP>(HunkUser *param_1)
+void __cdecl CgDynamicMedia::AllocateMemory<CgDynamicMediaMP>(HunkUser *hunkUser)
 
 {
   CgDynamicMediaMP *this;
@@ -167,7 +167,7 @@ void __cdecl CgDynamicMedia::AllocateMemory<CgDynamicMediaMP>(HunkUser *param_1)
                        ASSERT_TYPE_ASSERT,"(ms_allocatedType == GameModeType::NONE)",
                        "%s\n\tCreating CgDynamicMedia when still marked as allocated");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x1018,8,"CgDynamicMedia::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x1018,8,"CgDynamicMedia::AllocateMemory");
   ms_cgDynamicMedia = (CgDynamicMedia *)CgDynamicMediaMP::CgDynamicMediaMP(this);
   ms_allocatedType = MP;
   return;
@@ -193,7 +193,7 @@ void __cdecl CgDynamicMedia::AllocateMemory<CgDynamicMediaMP>(HunkUser *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CgDynamicMedia::AllocateMemory<CgDynamicMediaSP>(HunkUser *param_1)
+void __cdecl CgDynamicMedia::AllocateMemory<CgDynamicMediaSP>(HunkUser *hunkUser)
 
 {
   CgDynamicMediaSP *this;
@@ -210,7 +210,7 @@ void __cdecl CgDynamicMedia::AllocateMemory<CgDynamicMediaSP>(HunkUser *param_1)
                        ASSERT_TYPE_ASSERT,"(ms_allocatedType == GameModeType::NONE)",
                        "%s\n\tCreating CgDynamicMedia when still marked as allocated");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x2018,8,"CgDynamicMedia::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x2018,8,"CgDynamicMedia::AllocateMemory");
   ms_cgDynamicMedia = (CgDynamicMedia *)CgDynamicMediaSP::CgDynamicMediaSP(this);
   ms_allocatedType = SP;
   return;
@@ -342,11 +342,11 @@ void __cdecl CgDynamicMedia::FreeMemory<CgDynamicMediaSP>(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __thiscall CgDynamicMedia::IsValidFx(CgDynamicMedia *this,int param_1)
+bool __thiscall CgDynamicMedia::IsValidFx(CgDynamicMedia *this,int fxId)
 
 {
-  if ((0 < param_1) && ((uint)param_1 < this->m_fxCount)) {
-    return this->m_fxsPtr[param_1].m_particleSystemDef != (ParticleSystemDef *)0x0;
+  if ((0 < fxId) && ((uint)fxId < this->m_fxCount)) {
+    return this->m_fxsPtr[fxId].m_particleSystemDef != (ParticleSystemDef *)0x0;
   }
   return false;
 }
@@ -369,7 +369,7 @@ bool __thiscall CgDynamicMedia::IsValidFx(CgDynamicMedia *this,int param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-FXRegisteredDef * __thiscall CgDynamicMedia::GetFx(CgDynamicMedia *this,int param_1)
+FXRegisteredDef * __thiscall CgDynamicMedia::GetFx(CgDynamicMedia *this,int fxId)
 
 {
   if (this->m_fxsPtr == (FXRegisteredDef *)0x0) {
@@ -377,13 +377,13 @@ FXRegisteredDef * __thiscall CgDynamicMedia::GetFx(CgDynamicMedia *this,int para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_dynamic_media.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"(m_fxsPtr)","%s");
   }
-  if (this->m_fxCount <= (uint)param_1) {
+  if (this->m_fxCount <= (uint)fxId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_dynamic_media.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"(unsigned)( fxId ) < (unsigned)( m_fxCount )",
                        "fxId doesn\'t index m_fxCount\n\t%i not in [0, %i)");
   }
-  return this->m_fxsPtr + param_1;
+  return this->m_fxsPtr + fxId;
 }
 
 
@@ -404,7 +404,7 @@ FXRegisteredDef * __thiscall CgDynamicMedia::GetFx(CgDynamicMedia *this,int para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-uint __thiscall CgDynamicMedia::GetFxId(CgDynamicMedia *this,char *param_1)
+uint __thiscall CgDynamicMedia::GetFxId(CgDynamicMedia *this,char *string)
 
 {
   char cVar1;
@@ -420,7 +420,7 @@ uint __thiscall CgDynamicMedia::GetFxId(CgDynamicMedia *this,char *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000141c87e4d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar2 = (**(code **)((longlong)*pCVar3 + 0x28))(pCVar3,param_1);
+  uVar2 = (**(code **)((longlong)*pCVar3 + 0x28))(pCVar3,string);
   return uVar2;
 }
 

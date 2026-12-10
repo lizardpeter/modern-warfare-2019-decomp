@@ -33,14 +33,14 @@ bdObjectStoreCompleteUploadSessionRequest::bdObjectStoreCompleteUploadSessionReq
 
 void __thiscall
 bdObjectStoreCompleteUploadSessionRequest::setRequestData
-          (bdObjectStoreCompleteUploadSessionRequest *this,char *param_1,char *param_2,
-          ulong64 param_3,bdObjectStoreMetadata *param_4)
+          (bdObjectStoreCompleteUploadSessionRequest *this,char *context,char *sessionID,
+          ulong64 contentSize,bdObjectStoreMetadata *metadata)
 
 {
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
-  this->m_contentSize = param_3;
-  this->m_metadata = param_4;
-  this->m_sessionID = param_2;
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  this->m_contentSize = contentSize;
+  this->m_metadata = metadata;
+  this->m_sessionID = sessionID;
   return;
 }
 
@@ -63,7 +63,7 @@ bdObjectStoreCompleteUploadSessionRequest::reset(bdObjectStoreCompleteUploadSess
 
 bool __thiscall
 bdObjectStoreCompleteUploadSessionRequest::deserialize
-          (bdObjectStoreCompleteUploadSessionRequest *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreCompleteUploadSessionRequest *this,bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -82,24 +82,24 @@ bdObjectStoreCompleteUploadSessionRequest::deserialize
 
 bool __thiscall
 bdObjectStoreCompleteUploadSessionRequest::serializeWithLobbyService
-          (bdObjectStoreCompleteUploadSessionRequest *this,bdStructBufferSerializer *param_1,
-          bdLobbyService *param_2)
+          (bdObjectStoreCompleteUploadSessionRequest *this,bdStructBufferSerializer *serializer,
+          bdLobbyService *lobbyService)
 
 {
   longlong lVar1;
   bool bVar2;
   bool bVar3;
-  uint uVar4;
-  char *pcVar5;
-  ulonglong uVar6;
-  size_t sVar8;
+  uint size;
+  char *client;
+  ulonglong uVar4;
+  size_t sVar6;
   bdJSONSerializer bStack_115e8;
   undefined1 auStack_114c8 [116];
   undefined1 auStack_11454 [4100];
   bdReferencable bStack_10450;
   char acStack_10438 [1024];
   char acStack_10038 [65552];
-  ulonglong uVar7;
+  ulonglong uVar5;
   
   bdHandleAssert(*(longlong *)&this->field_0x20 != 0,"m_metadata != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorecompleteuploadsessionrequest.cpp"
@@ -108,14 +108,14 @@ bdObjectStoreCompleteUploadSessionRequest::serializeWithLobbyService
   bVar2 = bdObjectStoreRequestBase::requiresOrchestration
                     ((bdObjectStoreRequestBase *)&this[-1].m_contentSize,
                      *(bdObjectStoreMetadata **)&this->field_0x20);
-  pcVar5 = bdObjectStoreRequestBase::getClientIDFromAuthInfo
-                     ((bdObjectStoreRequestBase *)&this[-1].m_contentSize,param_2);
+  client = bdObjectStoreRequestBase::getClientIDFromAuthInfo
+                     ((bdObjectStoreRequestBase *)&this[-1].m_contentSize,lobbyService);
   bdObjectStoreRequestBase::buildCompleteUploadSessionURL
             ((bdObjectStoreRequestBase *)&this[-1].m_contentSize,acStack_10438,0x400,
-             *(char **)&this->field_0x10,pcVar5,(char *)((longlong)&this[-1].m_metadata + 4),bVar2);
-  bVar2 = bdStructBufferSerializer::writeString(param_1,1,"POST",0x10);
+             *(char **)&this->field_0x10,client,(char *)((longlong)&this[-1].m_metadata + 4),bVar2);
+  bVar2 = bdStructBufferSerializer::writeString(serializer,1,"POST",0x10);
   if ((bVar2) &&
-     (bVar2 = bdStructBufferSerializer::writeString(param_1,2,acStack_10438,0x400), bVar2)) {
+     (bVar2 = bdStructBufferSerializer::writeString(serializer,2,acStack_10438,0x400), bVar2)) {
     bVar2 = true;
   }
   else {
@@ -143,8 +143,8 @@ bdObjectStoreCompleteUploadSessionRequest::serializeWithLobbyService
   else {
 LAB_1436fef7a:
     if ((bVar2 != false) && (bVar2 = bdJSONSerializer::writeEndObject(&bStack_115e8), bVar2)) {
-      uVar4 = bdJSONSerializer::length(&bStack_115e8);
-      bVar2 = bdStructBufferSerializer::writeBlob(param_1,3,acStack_10038,uVar4);
+      size = bdJSONSerializer::length(&bStack_115e8);
+      bVar2 = bdStructBufferSerializer::writeBlob(serializer,3,acStack_10038,size);
       if (bVar2) {
         bVar2 = true;
         goto LAB_1436fefb8;
@@ -157,36 +157,36 @@ LAB_1436fefb8:
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar7 = 0xffffffffffffffff;
+  uVar5 = 0xffffffffffffffff;
   do {
-    uVar6 = uVar7 + 1;
-    lVar1 = uVar7 + 1;
-    uVar7 = uVar6;
+    uVar4 = uVar5 + 1;
+    lVar1 = uVar5 + 1;
+    uVar5 = uVar4;
   } while ("Content-Type"[lVar1] != '\0');
-  sVar8 = 99;
-  if (uVar6 < 99) {
-    sVar8 = uVar6;
+  sVar6 = 99;
+  if (uVar4 < 99) {
+    sVar6 = uVar4;
   }
-  memcpy(auStack_114c8 + 0x10,"Content-Type",sVar8);
-  auStack_114c8[sVar8 + 0x10] = 0;
+  memcpy(auStack_114c8 + 0x10,"Content-Type",sVar6);
+  auStack_114c8[sVar6 + 0x10] = 0;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar7 = 0xffffffffffffffff;
+  uVar5 = 0xffffffffffffffff;
   do {
-    uVar6 = uVar7 + 1;
-    lVar1 = uVar7 + 1;
-    uVar7 = uVar6;
+    uVar4 = uVar5 + 1;
+    lVar1 = uVar5 + 1;
+    uVar5 = uVar4;
   } while ("application/json"[lVar1] != '\0');
-  sVar8 = 0xfff;
-  if (uVar6 < 0xfff) {
-    sVar8 = uVar6;
+  sVar6 = 0xfff;
+  if (uVar4 < 0xfff) {
+    sVar6 = uVar4;
   }
-  memcpy(auStack_11454,"application/json",sVar8);
-  auStack_11454[sVar8] = 0;
+  memcpy(auStack_11454,"application/json",sVar6);
+  auStack_11454[sVar6] = 0;
   if ((bVar2) &&
      (bVar2 = bdStructBufferSerializer::writeObject
-                        (param_1,4,(bdStructBufferSerializable *)auStack_114c8), bVar2)) {
+                        (serializer,4,(bdStructBufferSerializable *)auStack_114c8), bVar2)) {
     bVar2 = true;
   }
   else {

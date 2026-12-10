@@ -4,9 +4,9 @@
 
 void __cdecl
 Algo_Merge<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats_const_&,DebugXModelStats_const_&)>
-          (DebugXModelStats *param_1,DebugXModelStats (*param_2) [8193],int param_3,int param_4,
-          int param_5,
-          _func___cdecl_AlgoCompareVal_DebugXModelStats_ptr_DebugXModelStats_ptr *param_6)
+          (DebugXModelStats *pArray,DebugXModelStats (*scratchBuffer) [8193],int low,int pivot,
+          int high,_func___cdecl_AlgoCompareVal_DebugXModelStats_ptr_DebugXModelStats_ptr
+                   *compareFunc)
 
 {
   undefined8 *puVar1;
@@ -30,8 +30,8 @@ Algo_Merge<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats
   undefined8 uVar19;
   undefined8 uVar20;
   
-  uVar14 = (ulonglong)param_3;
-  uVar16 = param_4 - param_3;
+  uVar14 = (ulonglong)low;
+  uVar16 = pivot - low;
   if (0x2000 < uVar16) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\algo.h",0x16,
@@ -39,10 +39,10 @@ Algo_Merge<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats
   }
   if (-1 < (int)uVar16) {
     lVar9 = (longlong)(int)uVar16 + 1;
-    pDVar10 = *param_2;
+    pDVar10 = *scratchBuffer;
     do {
       puVar1 = (undefined8 *)
-               ((uVar14 * 0x20 - (longlong)param_2) + (longlong)param_1 + (longlong)pDVar10);
+               ((uVar14 * 0x20 - (longlong)scratchBuffer) + (longlong)pArray + (longlong)pDVar10);
       uVar18 = puVar1[1];
       uVar19 = puVar1[2];
       uVar20 = puVar1[3];
@@ -58,19 +58,19 @@ Algo_Merge<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats
     } while (lVar9 != 0);
   }
   uVar11 = 0;
-  uVar15 = param_4 + 1;
+  uVar15 = pivot + 1;
   if (-1 < (int)uVar16) {
-    pDVar12 = param_1 + (int)uVar15;
-    pDVar13 = param_1 + uVar14;
-    pDVar10 = *param_2;
+    pDVar12 = pArray + (int)uVar15;
+    pDVar13 = pArray + uVar14;
+    pDVar10 = *scratchBuffer;
     do {
-      param_3 = (int)uVar14;
-      if (param_5 < (int)uVar15) {
+      low = (int)uVar14;
+      if (high < (int)uVar15) {
         if ((int)uVar11 <= (int)uVar16) {
-          pDVar10 = param_1 + param_3;
-          pDVar12 = *param_2 + (int)uVar11;
+          pDVar10 = pArray + low;
+          pDVar12 = *scratchBuffer + (int)uVar11;
           do {
-            if (param_5 < (int)uVar14) {
+            if (high < (int)uVar14) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\algo.h",0x31,
                                  ASSERT_TYPE_ASSERT,"( arrayIndex ) <= ( high )",
@@ -99,13 +99,13 @@ Algo_Merge<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats
             pDVar10 = pDVar10 + 1;
             uVar11 = uVar11 + 1;
             pDVar12 = pDVar12 + 1;
-            param_3 = (int)uVar14 + 1;
-            uVar14 = (ulonglong)(uint)param_3;
+            low = (int)uVar14 + 1;
+            uVar14 = (ulonglong)(uint)low;
           } while ((int)uVar11 <= (int)uVar16);
         }
         break;
       }
-      if (param_5 < param_3) {
+      if (high < low) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\algo.h",0x23,
                            ASSERT_TYPE_ASSERT,"( arrayIndex ) <= ( high )","%s <= %s\n\t%i, %i");
@@ -117,7 +117,7 @@ Algo_Merge<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats
                            "(unsigned)( scratchIndex ) < (unsigned)( ( sizeof( *array_counter( scratchBuffer ) ) + 0 ) )"
                            ,"scratchIndex doesn\'t index scratchBuffer\n\t%i not in [0, %i)");
       }
-      AVar8 = (*param_6)(*param_2 + (int)uVar11,param_1 + (int)uVar15);
+      AVar8 = (*compareFunc)(*scratchBuffer + (int)uVar11,pArray + (int)uVar15);
       if (AVar8 == ALGO_GREAT) {
         pcVar17 = pDVar12->name;
         uVar18._0_4_ = pDVar12->type;
@@ -148,11 +148,11 @@ Algo_Merge<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats
       pDVar13->numVerts = (int)uVar20;
       pDVar13->numInstances = (int)((ulonglong)uVar20 >> 0x20);
       pDVar13 = pDVar13 + 1;
-      param_3 = param_3 + 1;
-      uVar14 = (ulonglong)(uint)param_3;
+      low = low + 1;
+      uVar14 = (ulonglong)(uint)low;
     } while ((int)uVar11 <= (int)uVar16);
   }
-  if (param_3 == uVar15) {
+  if (low == uVar15) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -167,38 +167,39 @@ Algo_Merge<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 void __cdecl
-R_AddDebugPolygon(DebugGlobals *param_1,vec4_t *param_2,uint param_3,vec3_t *param_4,bool param_5,
-                 bool param_6,bool param_7)
+R_AddDebugPolygon(DebugGlobals *debugGlobalsEntry,vec4_t *color,uint pointCount,vec3_t *points,
+                 bool drawOutline,bool drawBackFace,bool depthTest)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   undefined8 uVar3;
   bool bVar4;
-  ThreadContext TVar5;
-  void *pvVar6;
-  trDebugPoly_t *ptVar7;
+  ThreadContext threadContext;
+  void *pvVar5;
+  trDebugPoly_t *ptVar6;
   
   Sys_EnterCriticalSection(CRITSECT_DEBUG_LINE);
-  if ((param_1->vertCount + param_3 <= param_1->vertLimit) &&
-     (param_1->polyCount + 1 <= param_1->polyLimit)) {
-    if (param_1->polys == (trDebugPoly_t *)0x0) {
-      param_1->enableDebugPolys = true;
+  if ((debugGlobalsEntry->vertCount + pointCount <= debugGlobalsEntry->vertLimit) &&
+     (debugGlobalsEntry->polyCount + 1 <= debugGlobalsEntry->polyLimit)) {
+    if (debugGlobalsEntry->polys == (trDebugPoly_t *)0x0) {
+      debugGlobalsEntry->enableDebugPolys = true;
     }
-    else if (param_1->verts != (vec3_t *)0x0) {
-      param_1->polys[param_1->polyCount].firstVert = param_1->vertCount;
-      param_1->polys[param_1->polyCount].vertCount = param_3;
-      param_1->polys[param_1->polyCount].outline = param_5;
-      param_1->polys[param_1->polyCount].drawBackFace = param_6;
-      param_1->polys[param_1->polyCount].drawDepthTest = param_7;
-      ptVar7 = param_1->polys + param_1->polyCount;
-      (ptVar7->color).v[0] = param_2->v[0];
-      (ptVar7->color).v[1] = param_2->v[1];
-      (ptVar7->color).v[2] = param_2->v[2];
-      (ptVar7->color).v[3] = param_2->v[3];
-      param_1->polyCount = param_1->polyCount + 1;
-      pvVar6 = Sys_GetValue(0);
-      puVar1 = (uint *)((longlong)pvVar6 + 0x24a0);
+    else if (debugGlobalsEntry->verts != (vec3_t *)0x0) {
+      debugGlobalsEntry->polys[debugGlobalsEntry->polyCount].firstVert =
+           debugGlobalsEntry->vertCount;
+      debugGlobalsEntry->polys[debugGlobalsEntry->polyCount].vertCount = pointCount;
+      debugGlobalsEntry->polys[debugGlobalsEntry->polyCount].outline = drawOutline;
+      debugGlobalsEntry->polys[debugGlobalsEntry->polyCount].drawBackFace = drawBackFace;
+      debugGlobalsEntry->polys[debugGlobalsEntry->polyCount].drawDepthTest = depthTest;
+      ptVar6 = debugGlobalsEntry->polys + debugGlobalsEntry->polyCount;
+      (ptVar6->color).v[0] = color->v[0];
+      (ptVar6->color).v[1] = color->v[1];
+      (ptVar6->color).v[2] = color->v[2];
+      (ptVar6->color).v[3] = color->v[3];
+      debugGlobalsEntry->polyCount = debugGlobalsEntry->polyCount + 1;
+      pvVar5 = Sys_GetValue(0);
+      puVar1 = (uint *)((longlong)pvVar5 + 0x24a0);
       if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -218,8 +219,8 @@ R_AddDebugPolygon(DebugGlobals *param_1,vec4_t *param_2,uint param_3,vec3_t *par
                            "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                           );
       }
-      puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
-      if (*puVar2 < (longlong)pvVar6 + 0x28U) {
+      puVar2 = (ulonglong *)((longlong)pvVar5 + 0x828);
+      if (*puVar2 < (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                            ASSERT_TYPE_ASSERT,
@@ -233,25 +234,26 @@ R_AddDebugPolygon(DebugGlobals *param_1,vec4_t *param_2,uint param_3,vec3_t *par
                            "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
       }
       *(uint **)*puVar2 = puVar1;
-      if (*puVar2 <= (longlong)pvVar6 + 0x28U) {
+      if (*puVar2 <= (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                            ASSERT_TYPE_ASSERT,
                            "( prof_stack->prof_ppStack > prof_stack->prof_pStack )","%s");
       }
       uVar3 = rdtsc();
-      *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x24a8) = (int)uVar3;
+      *(int *)((longlong)pvVar5 + (longlong)(int)*puVar1 * 4 + 0x24a8) = (int)uVar3;
       bVar4 = Sys_HasValidCurrentThreadContext();
       if (bVar4) {
-        TVar5 = Sys_GetCurrentThreadContext();
+        threadContext = Sys_GetCurrentThreadContext();
       }
       else {
-        TVar5 = THREAD_CONTEXT_COUNT;
+        threadContext = THREAD_CONTEXT_COUNT;
       }
-      CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar5,0xb6,(char *)0x0,0);
-      memcpy(param_1->verts + param_1->vertCount,param_4,(ulonglong)param_3 * 0xc);
+      CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0xb6,(char *)0x0,0);
+      memcpy(debugGlobalsEntry->verts + debugGlobalsEntry->vertCount,points,
+             (ulonglong)pointCount * 0xc);
       Profile_EndInternal((double *)0x0);
-      param_1->vertCount = param_1->vertCount + param_3;
+      debugGlobalsEntry->vertCount = debugGlobalsEntry->vertCount + pointCount;
     }
   }
   Sys_LeaveCriticalSection(CRITSECT_DEBUG_LINE);
@@ -263,20 +265,20 @@ R_AddDebugPolygon(DebugGlobals *param_1,vec4_t *param_2,uint param_3,vec3_t *par
 
 void __cdecl
 Algo_MergeSort<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats_const_&,DebugXModelStats_const_&)>
-          (DebugXModelStats *param_1,DebugXModelStats (*param_2) [8193],int param_3,int param_4,
-          _func___cdecl_AlgoCompareVal_DebugXModelStats_ptr_DebugXModelStats_ptr *param_5)
+          (DebugXModelStats *pArray,DebugXModelStats (*scratchBuffer) [8193],int low,int high,
+          _func___cdecl_AlgoCompareVal_DebugXModelStats_ptr_DebugXModelStats_ptr *compareFunc)
 
 {
-  int iVar1;
+  int high_00;
   
-  if (param_3 < param_4) {
-    iVar1 = (param_3 + param_4) / 2;
+  if (low < high) {
+    high_00 = (low + high) / 2;
     Algo_MergeSort<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats_const_&,DebugXModelStats_const_&)>
-              (param_1,param_2,param_3,iVar1,param_5);
+              (pArray,scratchBuffer,low,high_00,compareFunc);
     Algo_MergeSort<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats_const_&,DebugXModelStats_const_&)>
-              (param_1,param_2,iVar1 + 1,param_4,param_5);
+              (pArray,scratchBuffer,high_00 + 1,high,compareFunc);
     Algo_Merge<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats_const_&,DebugXModelStats_const_&)>
-              (param_1,param_2,param_3,iVar1,param_4,param_5);
+              (pArray,scratchBuffer,low,high_00,high,compareFunc);
   }
   return;
 }
@@ -288,27 +290,27 @@ Algo_MergeSort<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelS
 
 void __cdecl
 R_AddDebugLineInternal
-          (DebugGlobals *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *param_4,bool param_5)
+          (DebugGlobals *debugGlobalsEntry,vec3_t *start,vec3_t *end,vec4_t *color,bool depthTest)
 
 {
   trDebugLine_t *ptVar1;
   
   Sys_EnterCriticalSection(CRITSECT_DEBUG_LINE);
-  if (param_1->lineCount < param_1->lineLimit) {
-    if (param_1->lines == (trDebugLine_t *)0x0) {
-      param_1->enableDebugLines = true;
+  if (debugGlobalsEntry->lineCount < debugGlobalsEntry->lineLimit) {
+    if (debugGlobalsEntry->lines == (trDebugLine_t *)0x0) {
+      debugGlobalsEntry->enableDebugLines = true;
     }
     else {
-      ptVar1 = param_1->lines + param_1->lineCount;
-      (ptVar1->start).v[0] = param_2->v[0];
-      (ptVar1->start).v[1] = param_2->v[1];
-      (ptVar1->start).v[2] = param_2->v[2];
-      (ptVar1->end).v[0] = param_3->v[0];
-      (ptVar1->end).v[1] = param_3->v[1];
-      (ptVar1->end).v[2] = param_3->v[2];
-      Byte4PackVertexColor(param_4,(ptVar1->color).array);
-      ptVar1->depthTest = (uint)param_5;
-      param_1->lineCount = param_1->lineCount + 1;
+      ptVar1 = debugGlobalsEntry->lines + debugGlobalsEntry->lineCount;
+      (ptVar1->start).v[0] = start->v[0];
+      (ptVar1->start).v[1] = start->v[1];
+      (ptVar1->start).v[2] = start->v[2];
+      (ptVar1->end).v[0] = end->v[0];
+      (ptVar1->end).v[1] = end->v[1];
+      (ptVar1->end).v[2] = end->v[2];
+      Byte4PackVertexColor(color,(ptVar1->color).array);
+      ptVar1->depthTest = (uint)depthTest;
+      debugGlobalsEntry->lineCount = debugGlobalsEntry->lineCount + 1;
     }
   }
   Sys_LeaveCriticalSection(CRITSECT_DEBUG_LINE);
@@ -318,10 +320,10 @@ R_AddDebugLineInternal
 
 // 1422279F0  R_AddDebugLine  (gfx_d3d/r_debug.cpp:137)
 
-void __cdecl R_AddDebugLine(DebugGlobals *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *param_4)
+void __cdecl R_AddDebugLine(DebugGlobals *debugGlobalsEntry,vec3_t *start,vec3_t *end,vec4_t *color)
 
 {
-  R_AddDebugLineInternal(param_1,param_2,param_3,param_4,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,start,end,color,false);
   return;
 }
 
@@ -329,10 +331,10 @@ void __cdecl R_AddDebugLine(DebugGlobals *param_1,vec3_t *param_2,vec3_t *param_
 // 142227A10  R_AddDebugLineDepthTest  (gfx_d3d/r_debug.cpp:143)
 
 void __cdecl
-R_AddDebugLineDepthTest(DebugGlobals *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *param_4)
+R_AddDebugLineDepthTest(DebugGlobals *debugGlobalsEntry,vec3_t *start,vec3_t *end,vec4_t *color)
 
 {
-  R_AddDebugLineInternal(param_1,param_2,param_3,param_4,true);
+  R_AddDebugLineInternal(debugGlobalsEntry,start,end,color,true);
   return;
 }
 
@@ -344,8 +346,8 @@ R_AddDebugLineDepthTest(DebugGlobals *param_1,vec3_t *param_2,vec3_t *param_3,ve
 
 void __cdecl
 R_AddDebugBoxOrientedInternal
-          (DebugGlobals *param_1,vec3_t *param_2,Bounds *param_3,tmat33_t<vec3_t> *param_4,
-          vec4_t *param_5,bool param_6)
+          (DebugGlobals *debugGlobalsEntry,vec3_t *origin,Bounds *bounds,tmat33_t<vec3_t> *rotation,
+          vec4_t *color,bool depthTest)
 
 {
   float *pfVar1;
@@ -376,17 +378,17 @@ R_AddDebugBoxOrientedInternal
   do {
     pfVar1 = pfVar14 + -2;
     auVar13 = vpcmpeqd_avx(ZEXT416(uVar16 & 1),SUB6416(ZEXT464(0),0));
-    auVar13 = vblendvps_avx(ZEXT416(*(uint *)&param_3->halfSize),
-                            ZEXT416(*(uint *)&param_3->halfSize ^ 0x80000000),auVar13);
-    fVar10 = auVar13._0_4_ + (param_3->midPoint).v[0];
-    uVar2 = *(uint *)((longlong)&param_3->halfSize + 4);
+    auVar13 = vblendvps_avx(ZEXT416(*(uint *)&bounds->halfSize),
+                            ZEXT416(*(uint *)&bounds->halfSize ^ 0x80000000),auVar13);
+    fVar10 = auVar13._0_4_ + (bounds->midPoint).v[0];
+    uVar2 = *(uint *)((longlong)&bounds->halfSize + 4);
     auVar13 = vpcmpeqd_avx(ZEXT416(uVar16 & 2),ZEXT416(0));
     auVar13 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar13);
-    fVar11 = auVar13._0_4_ + (param_3->midPoint).v[1];
-    uVar2 = *(uint *)((longlong)&param_3->halfSize + 8);
+    fVar11 = auVar13._0_4_ + (bounds->midPoint).v[1];
+    uVar2 = *(uint *)((longlong)&bounds->halfSize + 8);
     auVar13 = vpcmpeqd_avx(ZEXT416(uVar16 & 4),ZEXT416(0));
     auVar13 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar13);
-    fVar12 = auVar13._0_4_ + (param_3->midPoint).v[2];
+    fVar12 = auVar13._0_4_ + (bounds->midPoint).v[2];
     *pfVar14 = fVar12;
     *pfVar1 = fVar10;
     pfVar14[-1] = fVar11;
@@ -395,16 +397,16 @@ R_AddDebugBoxOrientedInternal
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                          ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
     }
-    fVar3 = (param_4->_s_1).row0.v[2];
-    fVar4 = (param_4->_s_1).row1.v[1];
-    fVar5 = (param_4->_s_1).row0.v[1];
-    fVar6 = (param_4->_s_1).row2.v[1];
-    fVar7 = (param_4->_s_1).row1.v[2];
-    fVar8 = (param_4->_s_1).row2.v[2];
-    fVar9 = param_2->v[1];
-    *pfVar1 = fVar11 * param_4->m[1].v[0] + fVar10 * *(float *)param_4 + fVar12 * param_4->m[2].v[0]
-              + param_2->v[0];
-    *pfVar14 = fVar10 * fVar3 + fVar11 * fVar7 + fVar12 * fVar8 + param_2->v[2];
+    fVar3 = (rotation->_s_1).row0.v[2];
+    fVar4 = (rotation->_s_1).row1.v[1];
+    fVar5 = (rotation->_s_1).row0.v[1];
+    fVar6 = (rotation->_s_1).row2.v[1];
+    fVar7 = (rotation->_s_1).row1.v[2];
+    fVar8 = (rotation->_s_1).row2.v[2];
+    fVar9 = origin->v[1];
+    *pfVar1 = fVar11 * rotation->m[1].v[0] + fVar10 * *(float *)rotation +
+              fVar12 * rotation->m[2].v[0] + origin->v[0];
+    *pfVar14 = fVar10 * fVar3 + fVar11 * fVar7 + fVar12 * fVar8 + origin->v[2];
     pfVar14[-1] = fVar10 * fVar5 + fVar11 * fVar4 + fVar12 * fVar6 + fVar9;
     pfVar14 = pfVar14 + 3;
     uVar16 = uVar16 + 1;
@@ -413,8 +415,8 @@ R_AddDebugBoxOrientedInternal
   lVar17 = 0xc;
   do {
     R_AddDebugLineInternal
-              (param_1,(vec3_t *)(local_d8 + (longlong)(*paiVar15)[0] * 0xc),
-               (vec3_t *)(local_d8 + (longlong)(*paiVar15)[1] * 0xc),param_5,param_6);
+              (debugGlobalsEntry,(vec3_t *)(local_d8 + (longlong)(*paiVar15)[0] * 0xc),
+               (vec3_t *)(local_d8 + (longlong)(*paiVar15)[1] * 0xc),color,depthTest);
     paiVar15 = paiVar15 + 1;
     lVar17 = lVar17 + -1;
   } while (lVar17 != 0);
@@ -426,11 +428,11 @@ R_AddDebugBoxOrientedInternal
 
 void __cdecl
 R_AddDebugBoxOriented
-          (DebugGlobals *param_1,vec3_t *param_2,Bounds *param_3,tmat33_t<vec3_t> *param_4,
-          vec4_t *param_5)
+          (DebugGlobals *debugGlobalsEntry,vec3_t *origin,Bounds *bounds,tmat33_t<vec3_t> *rotation,
+          vec4_t *color)
 
 {
-  R_AddDebugBoxOrientedInternal(param_1,param_2,param_3,param_4,param_5,false);
+  R_AddDebugBoxOrientedInternal(debugGlobalsEntry,origin,bounds,rotation,color,false);
   return;
 }
 
@@ -439,11 +441,11 @@ R_AddDebugBoxOriented
 
 void __cdecl
 R_AddDebugBoxOrientedDepthTest
-          (DebugGlobals *param_1,vec3_t *param_2,Bounds *param_3,tmat33_t<vec3_t> *param_4,
-          vec4_t *param_5)
+          (DebugGlobals *debugGlobalsEntry,vec3_t *origin,Bounds *bounds,tmat33_t<vec3_t> *rotation,
+          vec4_t *color)
 
 {
-  R_AddDebugBoxOrientedInternal(param_1,param_2,param_3,param_4,param_5,true);
+  R_AddDebugBoxOrientedInternal(debugGlobalsEntry,origin,bounds,rotation,color,true);
   return;
 }
 
@@ -455,8 +457,8 @@ R_AddDebugBoxOrientedDepthTest
 
 void __cdecl
 R_AddDebugPyramidOriented
-          (DebugGlobals *param_1,vec3_t *param_2,float param_3,float param_4,
-          tmat33_t<vec3_t> *param_5,vec4_t *param_6,bool param_7)
+          (DebugGlobals *debugGlobalsEntry,vec3_t *origin,float baseHalfSize,float height,
+          tmat33_t<vec3_t> *rotation,vec4_t *color,bool depthTest)
 
 {
   float fVar1;
@@ -487,16 +489,16 @@ R_AddDebugPyramidOriented
   ulonglong uVar17;
   
   auVar20._4_60_ = in_register_000012c4;
-  auVar20._0_4_ = param_4;
+  auVar20._0_4_ = height;
   auVar19._4_60_ = in_register_00001284;
-  auVar19._0_4_ = param_3;
+  auVar19._0_4_ = baseHalfSize;
   local_c0 = __security_cookie ^ (ulonglong)auStack_138;
   uVar13 = 0;
-  fVar1 = param_5->m[1].v[0];
-  fVar2 = *(float *)param_5;
-  fVar3 = param_5->m[2].v[0];
-  fVar4 = (param_5->_s_1).row1.v[1];
-  fVar5 = (param_5->_s_1).row0.v[1];
+  fVar1 = rotation->m[1].v[0];
+  fVar2 = *(float *)rotation;
+  fVar3 = rotation->m[2].v[0];
+  fVar4 = (rotation->_s_1).row1.v[1];
+  fVar5 = (rotation->_s_1).row0.v[1];
   uVar17 = uVar13;
   do {
     auVar12 = vpcmpeqd_avx(ZEXT416((uint)uVar17),ZEXT416(4));
@@ -505,26 +507,26 @@ R_AddDebugPyramidOriented
     fVar10 = fVar18 * *(float *)((longlong)verts + uVar13);
     fVar11 = fVar18 * *(float *)((longlong)verts + uVar13 + 8);
     fVar18 = fVar18 * *(float *)((longlong)verts + uVar13 + 4);
-    fVar6 = (param_5->_s_1).row2.v[1];
-    fVar7 = (param_5->_s_1).row0.v[2];
-    fVar8 = (param_5->_s_1).row1.v[2];
-    fVar9 = (param_5->_s_1).row2.v[2];
+    fVar6 = (rotation->_s_1).row2.v[1];
+    fVar7 = (rotation->_s_1).row0.v[2];
+    fVar8 = (rotation->_s_1).row1.v[2];
+    fVar9 = (rotation->_s_1).row2.v[2];
     *(float *)(auStack_100 + uVar13) =
-         fVar10 * fVar2 + fVar18 * fVar1 + fVar11 * fVar3 + param_2->v[0];
+         fVar10 * fVar2 + fVar18 * fVar1 + fVar11 * fVar3 + origin->v[0];
     *(float *)(auStack_100 + uVar13 + 4) =
-         fVar10 * fVar5 + fVar18 * fVar4 + fVar11 * fVar6 + param_2->v[1];
+         fVar10 * fVar5 + fVar18 * fVar4 + fVar11 * fVar6 + origin->v[1];
     uVar16 = (uint)uVar17 + 1;
     uVar17 = (ulonglong)uVar16;
     *(float *)((longlong)afStack_f8 + uVar13) =
-         fVar10 * fVar7 + fVar18 * fVar8 + fVar11 * fVar9 + param_2->v[2];
+         fVar10 * fVar7 + fVar18 * fVar8 + fVar11 * fVar9 + origin->v[2];
     uVar13 = uVar13 + 0xc;
   } while (uVar16 < 5);
   paiVar14 = iEdgePairs;
   lVar15 = 8;
   do {
     R_AddDebugLineInternal
-              (param_1,(vec3_t *)(auStack_100 + (longlong)(*paiVar14)[0] * 0xc),
-               (vec3_t *)(auStack_100 + (longlong)(*paiVar14)[1] * 0xc),param_6,param_7);
+              (debugGlobalsEntry,(vec3_t *)(auStack_100 + (longlong)(*paiVar14)[0] * 0xc),
+               (vec3_t *)(auStack_100 + (longlong)(*paiVar14)[1] * 0xc),color,depthTest);
     paiVar14 = paiVar14 + 1;
     lVar15 = lVar15 + -1;
   } while (lVar15 != 0);
@@ -537,7 +539,8 @@ R_AddDebugPyramidOriented
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_AddDebugBox(DebugGlobals *param_1,Bounds *param_2,vec4_t *param_3,bool param_4)
+void __cdecl
+R_AddDebugBox(DebugGlobals *debugGlobalsEntry,Bounds *bounds,vec4_t *color,bool depthTest)
 
 {
   int (*paiVar1) [2];
@@ -570,12 +573,12 @@ void __cdecl R_AddDebugBox(DebugGlobals *param_1,Bounds *param_2,vec4_t *param_3
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_e8;
-  local_b8 = (param_2->midPoint).v[0] - (param_2->halfSize).v[0];
-  local_ac = (param_2->midPoint).v[0] + (param_2->halfSize).v[0];
-  local_b4 = (param_2->midPoint).v[1] - (param_2->halfSize).v[1];
-  local_9c = (param_2->midPoint).v[1] + (param_2->halfSize).v[1];
-  local_80 = (param_2->midPoint).v[2] + (param_2->halfSize).v[2];
-  local_b0 = (param_2->midPoint).v[2] - (param_2->halfSize).v[2];
+  local_b8 = (bounds->midPoint).v[0] - (bounds->halfSize).v[0];
+  local_ac = (bounds->midPoint).v[0] + (bounds->halfSize).v[0];
+  local_b4 = (bounds->midPoint).v[1] - (bounds->halfSize).v[1];
+  local_9c = (bounds->midPoint).v[1] + (bounds->halfSize).v[1];
+  local_80 = (bounds->midPoint).v[2] + (bounds->halfSize).v[2];
+  local_b0 = (bounds->midPoint).v[2] - (bounds->halfSize).v[2];
   paiVar1 = iEdgePairs;
   lVar2 = 0xc;
   local_a8 = local_b4;
@@ -598,8 +601,8 @@ void __cdecl R_AddDebugBox(DebugGlobals *param_1,Bounds *param_2,vec4_t *param_3
   local_5c = local_80;
   do {
     R_AddDebugLineInternal
-              (param_1,(vec3_t *)(&local_b8 + (longlong)(*paiVar1)[0] * 3),
-               (vec3_t *)(&local_b8 + (longlong)(*paiVar1)[1] * 3),param_3,param_4);
+              (debugGlobalsEntry,(vec3_t *)(&local_b8 + (longlong)(*paiVar1)[0] * 3),
+               (vec3_t *)(&local_b8 + (longlong)(*paiVar1)[1] * 3),color,depthTest);
     paiVar1 = paiVar1 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
@@ -612,7 +615,7 @@ void __cdecl R_AddDebugBox(DebugGlobals *param_1,Bounds *param_2,vec4_t *param_3
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_AddDebugBoxDepthTest(DebugGlobals *param_1,Bounds *param_2,vec4_t *param_3)
+void __cdecl R_AddDebugBoxDepthTest(DebugGlobals *debugGlobalsEntry,Bounds *bounds,vec4_t *color)
 
 {
   int (*paiVar1) [2];
@@ -645,12 +648,12 @@ void __cdecl R_AddDebugBoxDepthTest(DebugGlobals *param_1,Bounds *param_2,vec4_t
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_e8;
-  local_b8 = (param_2->midPoint).v[0] - (param_2->halfSize).v[0];
-  local_ac = (param_2->midPoint).v[0] + (param_2->halfSize).v[0];
-  local_b4 = (param_2->midPoint).v[1] - (param_2->halfSize).v[1];
-  local_9c = (param_2->midPoint).v[1] + (param_2->halfSize).v[1];
-  local_80 = (param_2->midPoint).v[2] + (param_2->halfSize).v[2];
-  local_b0 = (param_2->midPoint).v[2] - (param_2->halfSize).v[2];
+  local_b8 = (bounds->midPoint).v[0] - (bounds->halfSize).v[0];
+  local_ac = (bounds->midPoint).v[0] + (bounds->halfSize).v[0];
+  local_b4 = (bounds->midPoint).v[1] - (bounds->halfSize).v[1];
+  local_9c = (bounds->midPoint).v[1] + (bounds->halfSize).v[1];
+  local_80 = (bounds->midPoint).v[2] + (bounds->halfSize).v[2];
+  local_b0 = (bounds->midPoint).v[2] - (bounds->halfSize).v[2];
   paiVar1 = iEdgePairs;
   lVar2 = 0xc;
   local_a8 = local_b4;
@@ -673,8 +676,8 @@ void __cdecl R_AddDebugBoxDepthTest(DebugGlobals *param_1,Bounds *param_2,vec4_t
   local_5c = local_80;
   do {
     R_AddDebugLineInternal
-              (param_1,(vec3_t *)(&local_b8 + (longlong)(*paiVar1)[0] * 3),
-               (vec3_t *)(&local_b8 + (longlong)(*paiVar1)[1] * 3),param_3,true);
+              (debugGlobalsEntry,(vec3_t *)(&local_b8 + (longlong)(*paiVar1)[0] * 3),
+               (vec3_t *)(&local_b8 + (longlong)(*paiVar1)[1] * 3),color,true);
     paiVar1 = paiVar1 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
@@ -689,8 +692,8 @@ void __cdecl R_AddDebugBoxDepthTest(DebugGlobals *param_1,Bounds *param_2,vec4_t
 
 void __cdecl
 R_AddDebugFrustumInternal
-          (DebugGlobals *param_1,tmat44_t<vec4_t> *param_2,vec3_t *param_3,tmat44_t<vec4_t> *param_4
-          ,vec4_t *param_5,vec4_t *param_6)
+          (DebugGlobals *debugGlobalsEntry,tmat44_t<vec4_t> *srcViewMatrix,vec3_t *viewOrigin,
+          tmat44_t<vec4_t> *projMatrix,vec4_t *frustumColor,vec4_t *apexColor)
 
 {
   float fVar1;
@@ -737,21 +740,21 @@ R_AddDebugFrustumInternal
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_368;
-  local_88._0_8_ = *(undefined8 *)param_2;
-  local_88._8_8_ = *(undefined8 *)((longlong)&(param_2->_s_1).row0 + 8);
-  local_88._16_8_ = *(undefined8 *)(param_2->m + 1);
-  local_88._24_8_ = *(undefined8 *)((longlong)&(param_2->_s_1).row1 + 8);
-  local_88._32_8_ = *(undefined8 *)(param_2->m + 2);
-  local_88._40_8_ = *(undefined8 *)((longlong)&(param_2->_s_1).row2 + 8);
-  local_88._48_8_ = *(undefined8 *)(param_2->m + 3);
-  local_88._56_8_ = *(undefined8 *)((longlong)&(param_2->_s_1).row3 + 8);
+  local_88._0_8_ = *(undefined8 *)srcViewMatrix;
+  local_88._8_8_ = *(undefined8 *)((longlong)&(srcViewMatrix->_s_1).row0 + 8);
+  local_88._16_8_ = *(undefined8 *)(srcViewMatrix->m + 1);
+  local_88._24_8_ = *(undefined8 *)((longlong)&(srcViewMatrix->_s_1).row1 + 8);
+  local_88._32_8_ = *(undefined8 *)(srcViewMatrix->m + 2);
+  local_88._40_8_ = *(undefined8 *)((longlong)&(srcViewMatrix->_s_1).row2 + 8);
+  local_88._48_8_ = *(undefined8 *)(srcViewMatrix->m + 3);
+  local_88._56_8_ = *(undefined8 *)((longlong)&(srcViewMatrix->_s_1).row3 + 8);
   fVar2 = 1.0;
-  local_2b8.v[0] = -param_3->v[0];
-  local_2b8.v[1] = -param_3->v[1];
-  local_2b8.v[2] = -param_3->v[2];
+  local_2b8.v[0] = -viewOrigin->v[0];
+  local_2b8.v[1] = -viewOrigin->v[1];
+  local_2b8.v[2] = -viewOrigin->v[2];
   local_2b8.v[3] = 1.0;
-  MatrixTransformVector44Aligned(&local_2b8,param_2,(vec4_t *)(local_88 + 0x30));
-  MatrixInverse44Aligned(param_4,&local_158);
+  MatrixTransformVector44Aligned(&local_2b8,srcViewMatrix,(vec4_t *)(local_88 + 0x30));
+  MatrixInverse44Aligned(projMatrix,&local_158);
   MatrixInverse44Aligned((tmat44_t<vec4_t> *)local_88,&local_198);
   local_118._0_8_ = 0x3f8000003f800000;
   local_118._8_8_ = 0x3f800000358637bd;
@@ -868,34 +871,34 @@ R_AddDebugFrustumInternal
   MatrixTransformVector44Aligned(&local_248,&local_198,&local_1b8);
   MatrixTransformVector44Aligned(&local_238,&local_198,&local_1f8);
   MatrixTransformVector44Aligned(&local_98,&local_198,&local_1e8);
-  R_AddDebugLineInternal(param_1,&local_1c8.xyz,&local_228.xyz,param_5,false);
-  R_AddDebugLineInternal(param_1,&local_228.xyz,&local_218.xyz,param_5,false);
-  R_AddDebugLineInternal(param_1,&local_218.xyz,&local_1a8.xyz,param_5,false);
-  R_AddDebugLineInternal(param_1,&local_1a8.xyz,&local_1c8.xyz,param_5,false);
-  R_AddDebugLineInternal(param_1,&local_1f8.xyz,&local_1b8.xyz,param_5,false);
-  R_AddDebugLineInternal(param_1,&local_1b8.xyz,&local_1d8.xyz,param_5,false);
-  R_AddDebugLineInternal(param_1,&local_1d8.xyz,&local_208.xyz,param_5,false);
-  R_AddDebugLineInternal(param_1,&local_208.xyz,&local_1f8.xyz,param_5,false);
-  R_AddDebugLineInternal(param_1,&local_1c8.xyz,&local_1d8.xyz,param_5,false);
-  R_AddDebugLineInternal(param_1,&local_228.xyz,&local_208.xyz,param_5,false);
-  R_AddDebugLineInternal(param_1,&local_1a8.xyz,&local_1b8.xyz,param_5,false);
-  R_AddDebugLineInternal(param_1,&local_218.xyz,&local_1f8.xyz,param_5,false);
-  R_AddDebugLineInternal(param_1,&local_1e8.xyz,&local_228.xyz,param_6,false);
-  R_AddDebugLineInternal(param_1,&local_1e8.xyz,&local_218.xyz,param_6,false);
-  R_AddDebugLineInternal(param_1,&local_1e8.xyz,&local_208.xyz,param_6,false);
-  R_AddDebugLineInternal(param_1,&local_1e8.xyz,&local_1f8.xyz,param_6,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_1c8.xyz,&local_228.xyz,frustumColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_228.xyz,&local_218.xyz,frustumColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_218.xyz,&local_1a8.xyz,frustumColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_1a8.xyz,&local_1c8.xyz,frustumColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_1f8.xyz,&local_1b8.xyz,frustumColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_1b8.xyz,&local_1d8.xyz,frustumColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_1d8.xyz,&local_208.xyz,frustumColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_208.xyz,&local_1f8.xyz,frustumColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_1c8.xyz,&local_1d8.xyz,frustumColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_228.xyz,&local_208.xyz,frustumColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_1a8.xyz,&local_1b8.xyz,frustumColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_218.xyz,&local_1f8.xyz,frustumColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_1e8.xyz,&local_228.xyz,apexColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_1e8.xyz,&local_218.xyz,apexColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_1e8.xyz,&local_208.xyz,apexColor,false);
+  R_AddDebugLineInternal(debugGlobalsEntry,&local_1e8.xyz,&local_1f8.xyz,apexColor,false);
   return;
 }
 
 
 // 142226E60  R_AddDebugFrustum  (gfx_d3d/r_debug.cpp:389)
 
-void __cdecl R_AddDebugFrustum(DebugGlobals *param_1,GfxViewParms *param_2)
+void __cdecl R_AddDebugFrustum(DebugGlobals *debugGlobalsEntry,GfxViewParms *viewParms)
 
 {
   R_AddDebugFrustumInternal
-            (param_1,(tmat44_t<vec4_t> *)param_2,&(param_2->camera).origin,
-             &(param_2->projectionMatrix).m,&colorMdCyan,&colorMagenta);
+            (debugGlobalsEntry,(tmat44_t<vec4_t> *)viewParms,&(viewParms->camera).origin,
+             &(viewParms->projectionMatrix).m,&colorMdCyan,&colorMagenta);
   return;
 }
 
@@ -903,12 +906,14 @@ void __cdecl R_AddDebugFrustum(DebugGlobals *param_1,GfxViewParms *param_2)
 // 142226EA0  R_AddDebugFrustumColor  (gfx_d3d/r_debug.cpp:395)
 
 void __cdecl
-R_AddDebugFrustumColor(DebugGlobals *param_1,GfxViewParms *param_2,vec4_t *param_3,vec4_t *param_4)
+R_AddDebugFrustumColor
+          (DebugGlobals *debugGlobalsEntry,GfxViewParms *viewParms,vec4_t *frustumColor,
+          vec4_t *apexColor)
 
 {
   R_AddDebugFrustumInternal
-            (param_1,(tmat44_t<vec4_t> *)param_2,&(param_2->camera).origin,
-             &(param_2->projectionMatrix).m,param_3,param_4);
+            (debugGlobalsEntry,(tmat44_t<vec4_t> *)viewParms,&(viewParms->camera).origin,
+             &(viewParms->projectionMatrix).m,frustumColor,apexColor);
   return;
 }
 
@@ -916,7 +921,9 @@ R_AddDebugFrustumColor(DebugGlobals *param_1,GfxViewParms *param_2,vec4_t *param
 // 1422278B0  R_AddDebugLightProxyViewFrustum  (gfx_d3d/r_debug.cpp:401)
 
 void __cdecl
-R_AddDebugLightProxyViewFrustum(DebugGlobals *param_1,GfxLightViewFrustum *param_2,vec4_t *param_3)
+R_AddDebugLightProxyViewFrustum
+          (DebugGlobals *debugGlobalsEntry,GfxLightViewFrustum *lightViewFrustum,
+          vec4_t *frustumColor)
 
 {
   byte bVar1;
@@ -928,19 +935,19 @@ R_AddDebugLightProxyViewFrustum(DebugGlobals *param_1,GfxLightViewFrustum *param
   uint uVar7;
   uint uVar8;
   
-  pvVar4 = param_2->vertices;
+  pvVar4 = lightViewFrustum->vertices;
   uVar8 = 0;
-  uVar7 = param_2->indexCount / 3;
-  puVar5 = param_2->indices;
+  uVar7 = lightViewFrustum->indexCount / 3;
+  puVar5 = lightViewFrustum->indices;
   if (uVar7 != 0) {
     do {
       uVar6 = uVar8 * 3;
       bVar1 = puVar5[uVar6 + 2];
       bVar2 = puVar5[uVar6 + 1];
       bVar3 = puVar5[uVar6];
-      R_AddDebugLineInternal(param_1,pvVar4 + bVar3,pvVar4 + bVar2,param_3,false);
-      R_AddDebugLineInternal(param_1,pvVar4 + bVar2,pvVar4 + bVar1,param_3,false);
-      R_AddDebugLineInternal(param_1,pvVar4 + bVar1,pvVar4 + bVar3,param_3,false);
+      R_AddDebugLineInternal(debugGlobalsEntry,pvVar4 + bVar3,pvVar4 + bVar2,frustumColor,false);
+      R_AddDebugLineInternal(debugGlobalsEntry,pvVar4 + bVar2,pvVar4 + bVar1,frustumColor,false);
+      R_AddDebugLineInternal(debugGlobalsEntry,pvVar4 + bVar1,pvVar4 + bVar3,frustumColor,false);
       uVar8 = uVar8 + 1;
     } while (uVar8 < uVar7);
   }
@@ -951,11 +958,12 @@ R_AddDebugLightProxyViewFrustum(DebugGlobals *param_1,GfxLightViewFrustum *param
 // 142226E30  R_AddDebugFrustum2  (gfx_d3d/r_debug.cpp:418)
 
 void __cdecl
-R_AddDebugFrustum2(DebugGlobals *param_1,tmat44_t<vec4_t> *param_2,vec3_t *param_3,
-                  tmat44_t<vec4_t> *param_4)
+R_AddDebugFrustum2(DebugGlobals *debugGlobalsEntry,tmat44_t<vec4_t> *srcViewMatrix,
+                  vec3_t *viewOrigin,tmat44_t<vec4_t> *projMatrix)
 
 {
-  R_AddDebugFrustumInternal(param_1,param_2,param_3,param_4,&colorMdCyan,&colorMagenta);
+  R_AddDebugFrustumInternal
+            (debugGlobalsEntry,srcViewMatrix,viewOrigin,projMatrix,&colorMdCyan,&colorMagenta);
   return;
 }
 
@@ -966,7 +974,7 @@ R_AddDebugFrustum2(DebugGlobals *param_1,tmat44_t<vec4_t> *param_2,vec3_t *param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl R_AddDebugPoint(DebugGlobals *param_1,vec3_t *param_2,float param_3,vec4_t *param_4)
+void __cdecl R_AddDebugPoint(DebugGlobals *debugGlobalsEntry,vec3_t *pos,float size,vec4_t *color)
 
 {
   trDebugLine_t *ptVar1;
@@ -979,12 +987,12 @@ void __cdecl R_AddDebugPoint(DebugGlobals *param_1,vec3_t *param_2,float param_3
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
   uVar2 = 0;
   while( true ) {
-    local_68[0] = param_2->v[0];
-    local_68[1] = param_2->v[1];
-    local_68[2] = param_2->v[2];
-    local_58[0] = param_2->v[0];
-    local_58[1] = param_2->v[1];
-    local_58[2] = param_2->v[2];
+    local_68[0] = pos->v[0];
+    local_68[1] = pos->v[1];
+    local_68[2] = pos->v[2];
+    local_58[0] = pos->v[0];
+    local_58[1] = pos->v[1];
+    local_58[2] = pos->v[2];
     if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -992,25 +1000,25 @@ void __cdecl R_AddDebugPoint(DebugGlobals *param_1,vec3_t *param_2,float param_3
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    local_68[(int)uVar2] = param_3 + local_68[(int)uVar2];
+    local_68[(int)uVar2] = size + local_68[(int)uVar2];
     if (2 < uVar2) break;
-    local_58[(int)uVar2] = local_58[(int)uVar2] - param_3;
+    local_58[(int)uVar2] = local_58[(int)uVar2] - size;
     Sys_EnterCriticalSection(CRITSECT_DEBUG_LINE);
-    if (param_1->lineCount < param_1->lineLimit) {
-      if (param_1->lines == (trDebugLine_t *)0x0) {
-        param_1->enableDebugLines = true;
+    if (debugGlobalsEntry->lineCount < debugGlobalsEntry->lineLimit) {
+      if (debugGlobalsEntry->lines == (trDebugLine_t *)0x0) {
+        debugGlobalsEntry->enableDebugLines = true;
       }
       else {
-        ptVar1 = param_1->lines + param_1->lineCount;
+        ptVar1 = debugGlobalsEntry->lines + debugGlobalsEntry->lineCount;
         (ptVar1->start).v[0] = local_68[0];
         (ptVar1->start).v[1] = local_68[1];
         (ptVar1->start).v[2] = local_68[2];
         (ptVar1->end).v[0] = local_58[0];
         (ptVar1->end).v[2] = local_58[2];
         (ptVar1->end).v[1] = local_58[1];
-        Byte4PackVertexColor(param_4,(ptVar1->color).array);
+        Byte4PackVertexColor(color,(ptVar1->color).array);
         ptVar1->depthTest = 0;
-        param_1->lineCount = param_1->lineCount + 1;
+        debugGlobalsEntry->lineCount = debugGlobalsEntry->lineCount + 1;
       }
     }
     Sys_LeaveCriticalSection(CRITSECT_DEBUG_LINE);
@@ -1031,7 +1039,7 @@ void __cdecl R_AddDebugPoint(DebugGlobals *param_1,vec3_t *param_2,float param_3
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl R_AddDebugCross(DebugGlobals *param_1,vec3_t *param_2,float param_3,vec4_t *param_4)
+void __cdecl R_AddDebugCross(DebugGlobals *debugGlobalsEntry,vec3_t *pos,float size,vec4_t *color)
 
 {
   undefined1 auVar1 [16];
@@ -1049,11 +1057,11 @@ void __cdecl R_AddDebugCross(DebugGlobals *param_1,vec3_t *param_2,float param_3
   undefined1 auVar12 [64];
   
   auVar11._4_60_ = in_register_00001284;
-  auVar11._0_4_ = param_3;
+  auVar11._0_4_ = size;
   uVar4 = 0;
   auVar12 = ZEXT1664(CONCAT412(in_register_00001284._8_4_ ^ 0x80000000,
                                CONCAT48(in_register_00001284._4_4_ ^ 0x80000000,
-                                        CONCAT44(in_register_00001284._0_4_,param_3) ^
+                                        CONCAT44(in_register_00001284._0_4_,size) ^
                                         0x8000000080000000)));
   auVar11 = ZEXT1664(auVar11._0_16_);
   do {
@@ -1061,28 +1069,28 @@ void __cdecl R_AddDebugCross(DebugGlobals *param_1,vec3_t *param_2,float param_3
     auVar1 = vblendvps_avx(auVar12._0_16_,auVar11._0_16_,auVar1);
     auVar2 = vpcmpeqd_avx(ZEXT116((byte)uVar4 & 2),ZEXT416(0));
     auVar2 = vblendvps_avx(auVar12._0_16_,auVar11._0_16_,auVar2);
-    fVar6 = auVar2._0_4_ + param_2->v[1];
-    fVar9 = param_2->v[1] - auVar2._0_4_;
-    fVar5 = auVar1._0_4_ + param_2->v[0];
-    fVar7 = auVar11._0_4_ + param_2->v[2];
-    fVar8 = param_2->v[0] - auVar1._0_4_;
-    fVar10 = param_2->v[2] - auVar11._0_4_;
+    fVar6 = auVar2._0_4_ + pos->v[1];
+    fVar9 = pos->v[1] - auVar2._0_4_;
+    fVar5 = auVar1._0_4_ + pos->v[0];
+    fVar7 = auVar11._0_4_ + pos->v[2];
+    fVar8 = pos->v[0] - auVar1._0_4_;
+    fVar10 = pos->v[2] - auVar11._0_4_;
     Sys_EnterCriticalSection(CRITSECT_DEBUG_LINE);
-    if (param_1->lineCount + 1 <= param_1->lineLimit) {
-      if (param_1->lines == (trDebugLine_t *)0x0) {
-        param_1->enableDebugLines = true;
+    if (debugGlobalsEntry->lineCount + 1 <= debugGlobalsEntry->lineLimit) {
+      if (debugGlobalsEntry->lines == (trDebugLine_t *)0x0) {
+        debugGlobalsEntry->enableDebugLines = true;
       }
       else {
-        ptVar3 = param_1->lines + param_1->lineCount;
+        ptVar3 = debugGlobalsEntry->lines + debugGlobalsEntry->lineCount;
         (ptVar3->start).v[0] = fVar5;
         (ptVar3->start).v[1] = fVar6;
         (ptVar3->start).v[2] = fVar7;
         (ptVar3->end).v[0] = fVar8;
         (ptVar3->end).v[1] = fVar9;
         (ptVar3->end).v[2] = fVar10;
-        Byte4PackVertexColor(param_4,(ptVar3->color).array);
+        Byte4PackVertexColor(color,(ptVar3->color).array);
         ptVar3->depthTest = 0;
-        param_1->lineCount = param_1->lineCount + 1;
+        debugGlobalsEntry->lineCount = debugGlobalsEntry->lineCount + 1;
       }
     }
     Sys_LeaveCriticalSection(CRITSECT_DEBUG_LINE);
@@ -1098,7 +1106,7 @@ void __cdecl R_AddDebugCross(DebugGlobals *param_1,vec3_t *param_2,float param_3
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl R_AddDebugStar(DebugGlobals *param_1,vec3_t *param_2,float param_3,vec4_t *param_4)
+void __cdecl R_AddDebugStar(DebugGlobals *debugGlobalsEntry,vec3_t *pos,float size,vec4_t *color)
 
 {
   undefined1 auVar1 [16];
@@ -1124,12 +1132,12 @@ void __cdecl R_AddDebugStar(DebugGlobals *param_1,vec3_t *param_2,float param_3,
   local_b0 = __security_cookie ^ (ulonglong)auStackY_118;
   uVar4 = 0;
   while( true ) {
-    local_d0[0] = param_2->v[0];
-    local_d0[1] = param_2->v[1];
-    local_d0[2] = param_2->v[2];
-    local_c0[0] = param_2->v[0];
-    local_c0[1] = param_2->v[1];
-    local_c0[2] = param_2->v[2];
+    local_d0[0] = pos->v[0];
+    local_d0[1] = pos->v[1];
+    local_d0[2] = pos->v[2];
+    local_c0[0] = pos->v[0];
+    local_c0[1] = pos->v[1];
+    local_c0[2] = pos->v[2];
     if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -1137,32 +1145,32 @@ void __cdecl R_AddDebugStar(DebugGlobals *param_1,vec3_t *param_2,float param_3,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    local_d0[(int)uVar4] = param_3 + local_d0[(int)uVar4];
+    local_d0[(int)uVar4] = size + local_d0[(int)uVar4];
     if (2 < uVar4) break;
-    local_c0[(int)uVar4] = local_c0[(int)uVar4] - param_3;
+    local_c0[(int)uVar4] = local_c0[(int)uVar4] - size;
     Sys_EnterCriticalSection(CRITSECT_DEBUG_LINE);
-    if (param_1->lineCount < param_1->lineLimit) {
-      if (param_1->lines == (trDebugLine_t *)0x0) {
-        param_1->enableDebugLines = true;
+    if (debugGlobalsEntry->lineCount < debugGlobalsEntry->lineLimit) {
+      if (debugGlobalsEntry->lines == (trDebugLine_t *)0x0) {
+        debugGlobalsEntry->enableDebugLines = true;
       }
       else {
-        ptVar3 = param_1->lines + param_1->lineCount;
+        ptVar3 = debugGlobalsEntry->lines + debugGlobalsEntry->lineCount;
         (ptVar3->start).v[0] = local_d0[0];
         (ptVar3->start).v[1] = local_d0[1];
         (ptVar3->start).v[2] = local_d0[2];
         (ptVar3->end).v[0] = local_c0[0];
         (ptVar3->end).v[2] = local_c0[2];
         (ptVar3->end).v[1] = local_c0[1];
-        Byte4PackVertexColor(param_4,(ptVar3->color).array);
+        Byte4PackVertexColor(color,(ptVar3->color).array);
         ptVar3->depthTest = 0;
-        param_1->lineCount = param_1->lineCount + 1;
+        debugGlobalsEntry->lineCount = debugGlobalsEntry->lineCount + 1;
       }
     }
     Sys_LeaveCriticalSection(CRITSECT_DEBUG_LINE);
     uVar4 = uVar4 + 1;
     if (2 < uVar4) {
-      auVar12 = ZEXT464((uint)(param_3 * 0.57735));
-      auVar13._0_4_ = -(param_3 * 0.57735);
+      auVar12 = ZEXT464((uint)(size * 0.57735));
+      auVar13._0_4_ = -(size * 0.57735);
       auVar13._4_4_ = 0x80000000;
       auVar13._8_4_ = 0x80000000;
       auVar13._12_4_ = 0x80000000;
@@ -1179,28 +1187,28 @@ void __cdecl R_AddDebugStar(DebugGlobals *param_1,vec3_t *param_2,float param_3,
         auVar2 = vblendvps_avx(auVar13,auVar14,auVar2);
         auVar14 = vpcmpeqd_avx(ZEXT416(uVar4 & 2),ZEXT416(0));
         auVar13 = vblendvps_avx(auVar13,auVar12._0_16_,auVar14);
-        fVar6 = auVar1._0_4_ + param_2->v[0];
-        fVar9 = param_2->v[0] - auVar1._0_4_;
-        fVar7 = auVar13._0_4_ + param_2->v[1];
-        fVar8 = auVar12._0_4_ + param_2->v[2];
-        fVar10 = param_2->v[1] - auVar13._0_4_;
-        fVar11 = param_2->v[2] - auVar12._0_4_;
+        fVar6 = auVar1._0_4_ + pos->v[0];
+        fVar9 = pos->v[0] - auVar1._0_4_;
+        fVar7 = auVar13._0_4_ + pos->v[1];
+        fVar8 = auVar12._0_4_ + pos->v[2];
+        fVar10 = pos->v[1] - auVar13._0_4_;
+        fVar11 = pos->v[2] - auVar12._0_4_;
         Sys_EnterCriticalSection(CRITSECT_DEBUG_LINE);
-        if (param_1->lineCount + 1 <= param_1->lineLimit) {
-          if (param_1->lines == (trDebugLine_t *)0x0) {
-            param_1->enableDebugLines = true;
+        if (debugGlobalsEntry->lineCount + 1 <= debugGlobalsEntry->lineLimit) {
+          if (debugGlobalsEntry->lines == (trDebugLine_t *)0x0) {
+            debugGlobalsEntry->enableDebugLines = true;
           }
           else {
-            ptVar3 = param_1->lines + param_1->lineCount;
+            ptVar3 = debugGlobalsEntry->lines + debugGlobalsEntry->lineCount;
             (ptVar3->start).v[0] = fVar6;
             (ptVar3->start).v[1] = fVar7;
             (ptVar3->start).v[2] = fVar8;
             (ptVar3->end).v[0] = fVar9;
             (ptVar3->end).v[1] = fVar10;
             (ptVar3->end).v[2] = fVar11;
-            Byte4PackVertexColor(param_4,(ptVar3->color).array);
+            Byte4PackVertexColor(color,(ptVar3->color).array);
             ptVar3->depthTest = 0;
-            param_1->lineCount = param_1->lineCount + 1;
+            debugGlobalsEntry->lineCount = debugGlobalsEntry->lineCount + 1;
           }
         }
         Sys_LeaveCriticalSection(CRITSECT_DEBUG_LINE);
@@ -1224,29 +1232,30 @@ void __cdecl R_AddDebugStar(DebugGlobals *param_1,vec3_t *param_2,float param_3,
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
 void __cdecl
-R_AddDebugString(DebugGlobals *param_1,vec3_t *param_2,vec4_t *param_3,float param_4,char *param_5)
+R_AddDebugString(DebugGlobals *debugGlobalsEntry,vec3_t *origin,vec4_t *color,float size,
+                char *string)
 
 {
   trDebugString_t *ptVar1;
   
   Sys_EnterCriticalSection(CRITSECT_DEBUG_LINE);
-  if (param_1->stringLimit < param_1->stringCount + 1) {
+  if (debugGlobalsEntry->stringLimit < debugGlobalsEntry->stringCount + 1) {
     R_WarnOncePerFrame(R_WARN_DEBUG_STRING_LIMIT);
   }
-  else if (param_1->strings == (trDebugString_t *)0x0) {
-    param_1->enableDebugString = true;
+  else if (debugGlobalsEntry->strings == (trDebugString_t *)0x0) {
+    debugGlobalsEntry->enableDebugString = true;
   }
   else {
-    ptVar1 = param_1->strings + param_1->stringCount;
-    (ptVar1->xyz).v[0] = param_2->v[0];
-    (ptVar1->xyz).v[1] = param_2->v[1];
-    (ptVar1->xyz).v[2] = param_2->v[2];
-    Byte4PackVertexColor(param_3,(ptVar1->color).array);
-    ptVar1->font = param_1->font;
-    ptVar1->size = param_4;
-    strncpy(ptVar1->text,param_5,0x4b);
+    ptVar1 = debugGlobalsEntry->strings + debugGlobalsEntry->stringCount;
+    (ptVar1->xyz).v[0] = origin->v[0];
+    (ptVar1->xyz).v[1] = origin->v[1];
+    (ptVar1->xyz).v[2] = origin->v[2];
+    Byte4PackVertexColor(color,(ptVar1->color).array);
+    ptVar1->font = debugGlobalsEntry->font;
+    ptVar1->size = size;
+    strncpy(ptVar1->text,string,0x4b);
     ptVar1->text[0x4b] = '\0';
-    param_1->stringCount = param_1->stringCount + 1;
+    debugGlobalsEntry->stringCount = debugGlobalsEntry->stringCount + 1;
   }
   Sys_LeaveCriticalSection(CRITSECT_DEBUG_LINE);
   return;
@@ -1268,7 +1277,8 @@ R_AddDebugString(DebugGlobals *param_1,vec3_t *param_2,vec4_t *param_3,float par
 
 void __cdecl
 R_AddScaledDebugString
-          (DebugGlobals *param_1,GfxCamera *param_2,vec3_t *param_3,vec4_t *param_4,char *param_5)
+          (DebugGlobals *debugGlobalsEntry,GfxCamera *camera,vec3_t *origin,vec4_t *color,
+          char *string)
 
 {
   undefined1 auVar1 [16];
@@ -1281,9 +1291,9 @@ R_AddScaledDebugString
   float fVar8;
   float fVar9;
   
-  fVar2 = param_3->v[0] - (param_2->origin).v[0];
-  fVar3 = param_3->v[1] - (param_2->origin).v[1];
-  fVar4 = param_3->v[2] - (param_2->origin).v[2];
+  fVar2 = origin->v[0] - (camera->origin).v[0];
+  fVar3 = origin->v[1] - (camera->origin).v[1];
+  fVar4 = origin->v[2] - (camera->origin).v[2];
   fVar9 = (r_debugTextSize->current).value;
   fVar8 = SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4);
   if (((r_minDebugStringDistance->current).value <= fVar8) &&
@@ -1292,32 +1302,32 @@ R_AddScaledDebugString
     auVar1 = vcmpss_avx(ZEXT416((uint)fVar8),ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(ZEXT416((uint)fVar8),SUB6416(ZEXT464(0x3f800000),0),auVar1);
     fVar6 = 1.0 / auVar1._0_4_;
-    auVar1 = vmaxss_avx(ZEXT416((uint)(((fVar3 * fVar6 * *(float *)((longlong)&param_2->axis + 4) +
-                                         fVar2 * fVar6 * *(float *)&param_2->axis +
-                                        fVar4 * fVar6 * *(float *)((longlong)&param_2->axis + 8)) -
+    auVar1 = vmaxss_avx(ZEXT416((uint)(((fVar3 * fVar6 * *(float *)((longlong)&camera->axis + 4) +
+                                         fVar2 * fVar6 * *(float *)&camera->axis +
+                                        fVar4 * fVar6 * *(float *)((longlong)&camera->axis + 8)) -
                                        0.995) * fVar8 * (r_debugTextScaling->current).value)),
                         SUB6416(ZEXT464(0x3f800000),0));
     auVar7 = ZEXT1664(auVar1);
     Sys_EnterCriticalSection(CRITSECT_DEBUG_LINE);
-    if (param_1->stringLimit < param_1->stringCount + 1) {
+    if (debugGlobalsEntry->stringLimit < debugGlobalsEntry->stringCount + 1) {
       R_WarnOncePerFrame(R_WARN_DEBUG_STRING_LIMIT);
       Sys_LeaveCriticalSection(CRITSECT_DEBUG_LINE);
     }
-    else if (param_1->strings == (trDebugString_t *)0x0) {
-      param_1->enableDebugString = true;
+    else if (debugGlobalsEntry->strings == (trDebugString_t *)0x0) {
+      debugGlobalsEntry->enableDebugString = true;
       Sys_LeaveCriticalSection(CRITSECT_DEBUG_LINE);
     }
     else {
-      ptVar5 = param_1->strings + param_1->stringCount;
-      (ptVar5->xyz).v[0] = param_3->v[0];
-      (ptVar5->xyz).v[1] = param_3->v[1];
-      (ptVar5->xyz).v[2] = param_3->v[2];
-      Byte4PackVertexColor(param_4,(ptVar5->color).array);
-      ptVar5->font = param_1->font;
+      ptVar5 = debugGlobalsEntry->strings + debugGlobalsEntry->stringCount;
+      (ptVar5->xyz).v[0] = origin->v[0];
+      (ptVar5->xyz).v[1] = origin->v[1];
+      (ptVar5->xyz).v[2] = origin->v[2];
+      Byte4PackVertexColor(color,(ptVar5->color).array);
+      ptVar5->font = debugGlobalsEntry->font;
       ptVar5->size = auVar7._0_4_ * fVar9;
-      strncpy(ptVar5->text,param_5,0x4b);
+      strncpy(ptVar5->text,string,0x4b);
       ptVar5->text[0x4b] = '\0';
-      param_1->stringCount = param_1->stringCount + 1;
+      debugGlobalsEntry->stringCount = debugGlobalsEntry->stringCount + 1;
       Sys_LeaveCriticalSection(CRITSECT_DEBUG_LINE);
     }
   }
@@ -1327,15 +1337,15 @@ R_AddScaledDebugString
 
 // 142229630  R_InitDebugEntry  (gfx_d3d/r_debug.cpp:547)
 
-void __cdecl R_InitDebugEntry(DebugGlobals *param_1)
+void __cdecl R_InitDebugEntry(DebugGlobals *debugGlobalsEntry)
 
 {
-  memset(param_1,0,0xa8);
-  param_1->vertLimit = 0x8000;
-  param_1->polyLimit = 0x4000;
-  param_1->stringLimit = 0x1000;
-  param_1->lineLimit = 0x4000;
-  param_1->plumeLimit = 0x1000;
+  memset(debugGlobalsEntry,0,0xa8);
+  debugGlobalsEntry->vertLimit = 0x8000;
+  debugGlobalsEntry->polyLimit = 0x4000;
+  debugGlobalsEntry->stringLimit = 0x1000;
+  debugGlobalsEntry->lineLimit = 0x4000;
+  debugGlobalsEntry->plumeLimit = 0x1000;
   return;
 }
 
@@ -1359,18 +1369,18 @@ void __cdecl R_InitDebug(void)
 
 // 142229AE0  R_ShutdownDebugEntry  (gfx_d3d/r_debug.cpp:569)
 
-void __cdecl R_ShutdownDebugEntry(DebugGlobals *param_1)
+void __cdecl R_ShutdownDebugEntry(DebugGlobals *debugGlobalsEntry)
 
 {
-  R_DebugFree(&param_1->polys);
-  R_DebugFree(&param_1->verts);
-  R_DebugFree(&param_1->externPolys);
-  R_DebugFree(&param_1->externVerts);
-  R_DebugFree(&param_1->strings);
-  R_DebugFree(&param_1->externStrings);
-  R_DebugFree(&param_1->lines);
-  R_DebugFree(&param_1->externLines);
-  R_DebugFree(&param_1->plumes);
+  R_DebugFree(&debugGlobalsEntry->polys);
+  R_DebugFree(&debugGlobalsEntry->verts);
+  R_DebugFree(&debugGlobalsEntry->externPolys);
+  R_DebugFree(&debugGlobalsEntry->externVerts);
+  R_DebugFree(&debugGlobalsEntry->strings);
+  R_DebugFree(&debugGlobalsEntry->externStrings);
+  R_DebugFree(&debugGlobalsEntry->lines);
+  R_DebugFree(&debugGlobalsEntry->externLines);
+  R_DebugFree(&debugGlobalsEntry->plumes);
   return;
 }
 
@@ -1396,7 +1406,7 @@ void __cdecl R_ShutdownDebugEntry(DebugGlobals *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_TransferDebugGlobals(DebugGlobals *param_1)
+void __cdecl R_TransferDebugGlobals(DebugGlobals *debugGlobalsEntry)
 
 {
   undefined8 *puVar1;
@@ -1411,9 +1421,9 @@ void __cdecl R_TransferDebugGlobals(DebugGlobals *param_1)
   longlong lVar10;
   GfxDebugPlume *_Src;
   
-  if (param_1->font == (GfxFont *)0x0) {
+  if (debugGlobalsEntry->font == (GfxFont *)0x0) {
     pGVar6 = R_RegisterFont("fonts/fira_mono_bold.ttf",0x10);
-    param_1->font = pGVar6;
+    debugGlobalsEntry->font = pGVar6;
   }
   iVar9 = 0;
   _Src = debugGlobals.plumes;
@@ -1446,10 +1456,11 @@ void __cdecl R_TransferDebugGlobals(DebugGlobals *param_1)
     } while (iVar9 < iVar5);
   }
   if (_Src != (GfxDebugPlume *)0x0) {
-    pGVar8 = param_1->plumes;
+    pGVar8 = debugGlobalsEntry->plumes;
     if (pGVar8 == (GfxDebugPlume *)0x0) {
-      R_DebugAlloc(&param_1->plumes,debugGlobals.plumeLimit * 0x28,"(debugGlobalsEntry->plumes)");
-      pGVar8 = param_1->plumes;
+      R_DebugAlloc(&debugGlobalsEntry->plumes,debugGlobals.plumeLimit * 0x28,
+                   "(debugGlobalsEntry->plumes)");
+      pGVar8 = debugGlobalsEntry->plumes;
       _Src = debugGlobals.plumes;
       iVar5 = debugGlobals.plumeCount;
       if (pGVar8 == (GfxDebugPlume *)0x0) {
@@ -1459,7 +1470,7 @@ void __cdecl R_TransferDebugGlobals(DebugGlobals *param_1)
     memcpy(pGVar8,_Src,(longlong)iVar5 * 0x28);
     iVar5 = debugGlobals.plumeCount;
   }
-  param_1->plumeCount = iVar5;
+  debugGlobalsEntry->plumeCount = iVar5;
   return;
 }
 
@@ -1501,30 +1512,32 @@ void __cdecl R_ShutdownDebug(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_AllocateDebugBuffers(int param_1,int param_2,uint param_3,uint param_4)
+void __cdecl
+R_AllocateDebugBuffers(int maxStringCount,int maxLineCount,uint maxVertCount,uint maxPolyCount)
 
 {
-  trDebugLine_t **pptVar1;
-  vec3_t **ppvVar2;
-  trDebugPoly_t **pptVar3;
-  GfxBackEndData *pGVar4;
+  trDebugLine_t **memPtr;
+  vec3_t **memPtr_00;
+  trDebugPoly_t **memPtr_01;
+  GfxBackEndData *pGVar1;
   
-  pGVar4 = frontEndDataOut;
-  if (((frontEndDataOut->debugGlobals).externStrings == (trDebugString_t *)0x0) && (0 < param_1)) {
-    R_DebugAlloc(&(frontEndDataOut->debugGlobals).externStrings,param_1 * 0x70,"R_CopyDebugStrings")
-    ;
+  pGVar1 = frontEndDataOut;
+  if (((frontEndDataOut->debugGlobals).externStrings == (trDebugString_t *)0x0) &&
+     (0 < maxStringCount)) {
+    R_DebugAlloc(&(frontEndDataOut->debugGlobals).externStrings,maxStringCount * 0x70,
+                 "R_CopyDebugStrings");
   }
-  pptVar1 = &(pGVar4->debugGlobals).externLines;
-  if ((*pptVar1 == (trDebugLine_t *)0x0) && (0 < param_2)) {
-    R_DebugAlloc(pptVar1,param_2 << 5,"R_CopyDebugLines");
+  memPtr = &(pGVar1->debugGlobals).externLines;
+  if ((*memPtr == (trDebugLine_t *)0x0) && (0 < maxLineCount)) {
+    R_DebugAlloc(memPtr,maxLineCount << 5,"R_CopyDebugLines");
   }
-  ppvVar2 = &(pGVar4->debugGlobals).externVerts;
-  if ((*ppvVar2 == (vec3_t *)0x0) && (param_3 != 0)) {
-    R_DebugAlloc(ppvVar2,param_3 * 0xc,"R_CopyDebugPolys");
+  memPtr_00 = &(pGVar1->debugGlobals).externVerts;
+  if ((*memPtr_00 == (vec3_t *)0x0) && (maxVertCount != 0)) {
+    R_DebugAlloc(memPtr_00,maxVertCount * 0xc,"R_CopyDebugPolys");
   }
-  pptVar3 = &(pGVar4->debugGlobals).externPolys;
-  if ((*pptVar3 == (trDebugPoly_t *)0x0) && (param_4 != 0)) {
-    R_DebugAlloc(pptVar3,param_4 * 0x1c,"R_CopyDebugPolys");
+  memPtr_01 = &(pGVar1->debugGlobals).externPolys;
+  if ((*memPtr_01 == (trDebugPoly_t *)0x0) && (maxPolyCount != 0)) {
+    R_DebugAlloc(memPtr_01,maxPolyCount * 0x1c,"R_CopyDebugPolys");
   }
   return;
 }
@@ -1551,13 +1564,17 @@ void __cdecl R_AllocateDebugBuffers(int param_1,int param_2,uint param_3,uint pa
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl R_NeedToAllocateDebugBuffers(int param_1,int param_2,uint param_3,uint param_4)
+bool __cdecl
+R_NeedToAllocateDebugBuffers
+          (int maxStringCount,int maxLineCount,uint maxVertCount,uint maxPolyCount)
 
 {
-  if ((((((frontEndDataOut->debugGlobals).externStrings != (trDebugString_t *)0x0) || (param_1 < 1))
-       && (((frontEndDataOut->debugGlobals).externLines != (trDebugLine_t *)0x0 || (param_2 < 1))))
-      && (((frontEndDataOut->debugGlobals).externVerts != (vec3_t *)0x0 || (param_3 == 0)))) &&
-     (((frontEndDataOut->debugGlobals).externPolys != (trDebugPoly_t *)0x0 || (param_4 == 0)))) {
+  if ((((((frontEndDataOut->debugGlobals).externStrings != (trDebugString_t *)0x0) ||
+        (maxStringCount < 1)) &&
+       (((frontEndDataOut->debugGlobals).externLines != (trDebugLine_t *)0x0 || (maxLineCount < 1)))
+       ) && (((frontEndDataOut->debugGlobals).externVerts != (vec3_t *)0x0 || (maxVertCount == 0))))
+     && (((frontEndDataOut->debugGlobals).externPolys != (trDebugPoly_t *)0x0 || (maxPolyCount == 0)
+         ))) {
     return false;
   }
   return true;
@@ -1583,8 +1600,8 @@ bool __cdecl R_NeedToAllocateDebugBuffers(int param_1,int param_2,uint param_3,u
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_CopyDebugStrings(trDebugString_t *param_1,int param_2,trDebugString_t *param_3,int param_4,
-                  int param_5)
+R_CopyDebugStrings(trDebugString_t *clStrings,int clStringCnt,trDebugString_t *svStrings,
+                  int svStringCnt,int maxStringCount)
 
 {
   GfxBackEndData *pGVar1;
@@ -1593,14 +1610,14 @@ R_CopyDebugStrings(trDebugString_t *param_1,int param_2,trDebugString_t *param_3
   pGVar1 = frontEndDataOut;
   _Dst = (frontEndDataOut->debugGlobals).externStrings;
   if (_Dst != (trDebugString_t *)0x0) {
-    if (param_1 != (trDebugString_t *)0x0) {
-      memcpy(_Dst,param_1,(ulonglong)(uint)(param_2 * 0x70));
-      _Dst = _Dst + param_2;
+    if (clStrings != (trDebugString_t *)0x0) {
+      memcpy(_Dst,clStrings,(ulonglong)(uint)(clStringCnt * 0x70));
+      _Dst = _Dst + clStringCnt;
     }
-    if (param_3 != (trDebugString_t *)0x0) {
-      memcpy(_Dst,param_3,(ulonglong)(uint)(param_4 * 0x70));
+    if (svStrings != (trDebugString_t *)0x0) {
+      memcpy(_Dst,svStrings,(ulonglong)(uint)(svStringCnt * 0x70));
     }
-    (pGVar1->debugGlobals).externStringCount = param_2 + param_4;
+    (pGVar1->debugGlobals).externStringCount = clStringCnt + svStringCnt;
   }
   return;
 }
@@ -1625,7 +1642,8 @@ R_CopyDebugStrings(trDebugString_t *param_1,int param_2,trDebugString_t *param_3
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_CopyDebugLines(trDebugLine_t *param_1,int param_2,trDebugLine_t *param_3,int param_4,int param_5)
+R_CopyDebugLines(trDebugLine_t *clLines,int clLineCnt,trDebugLine_t *svLines,int svLineCnt,
+                int maxLineCount)
 
 {
   GfxBackEndData *pGVar1;
@@ -1634,14 +1652,14 @@ R_CopyDebugLines(trDebugLine_t *param_1,int param_2,trDebugLine_t *param_3,int p
   pGVar1 = frontEndDataOut;
   _Dst = (frontEndDataOut->debugGlobals).externLines;
   if (_Dst != (trDebugLine_t *)0x0) {
-    if (param_1 != (trDebugLine_t *)0x0) {
-      memcpy(_Dst,param_1,(ulonglong)(uint)(param_2 << 5));
-      _Dst = _Dst + param_2;
+    if (clLines != (trDebugLine_t *)0x0) {
+      memcpy(_Dst,clLines,(ulonglong)(uint)(clLineCnt << 5));
+      _Dst = _Dst + clLineCnt;
     }
-    if (param_3 != (trDebugLine_t *)0x0) {
-      memcpy(_Dst,param_3,(ulonglong)(uint)(param_4 << 5));
+    if (svLines != (trDebugLine_t *)0x0) {
+      memcpy(_Dst,svLines,(ulonglong)(uint)(svLineCnt << 5));
     }
-    (pGVar1->debugGlobals).externLineCount = param_2 + param_4;
+    (pGVar1->debugGlobals).externLineCount = clLineCnt + svLineCnt;
   }
   return;
 }
@@ -1667,8 +1685,8 @@ R_CopyDebugLines(trDebugLine_t *param_1,int param_2,trDebugLine_t *param_3,int p
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_CopyDebugPolys(trDebugPoly_t *param_1,uint param_2,vec3_t *param_3,uint param_4,
-                trDebugPoly_t *param_5,uint param_6,vec3_t *param_7,uint param_8)
+R_CopyDebugPolys(trDebugPoly_t *clPolys,uint clPolyCnt,vec3_t *clVerts,uint clVertCnt,
+                trDebugPoly_t *svPolys,uint svPolyCnt,vec3_t *svVerts,uint svVertCnt)
 
 {
   GfxBackEndData *pGVar1;
@@ -1679,23 +1697,23 @@ R_CopyDebugPolys(trDebugPoly_t *param_1,uint param_2,vec3_t *param_3,uint param_
   _Dst_00 = (frontEndDataOut->debugGlobals).externPolys;
   if ((_Dst_00 != (trDebugPoly_t *)0x0) &&
      ((frontEndDataOut->debugGlobals).externVerts != (vec3_t *)0x0)) {
-    if (param_1 != (trDebugPoly_t *)0x0) {
-      memcpy(_Dst_00,param_1,(ulonglong)(param_2 * 0x1c));
-      _Dst_00 = _Dst_00 + param_2;
+    if (clPolys != (trDebugPoly_t *)0x0) {
+      memcpy(_Dst_00,clPolys,(ulonglong)(clPolyCnt * 0x1c));
+      _Dst_00 = _Dst_00 + clPolyCnt;
     }
-    if (param_5 != (trDebugPoly_t *)0x0) {
-      memcpy(_Dst_00,param_5,(ulonglong)(param_6 * 0x1c));
+    if (svPolys != (trDebugPoly_t *)0x0) {
+      memcpy(_Dst_00,svPolys,(ulonglong)(svPolyCnt * 0x1c));
     }
     _Dst = (pGVar1->debugGlobals).externVerts;
-    (pGVar1->debugGlobals).externPolyCount = param_2 + param_6;
-    if (param_3 != (vec3_t *)0x0) {
-      memcpy(_Dst,param_3,(ulonglong)(param_4 * 0xc));
-      _Dst = _Dst + param_4;
+    (pGVar1->debugGlobals).externPolyCount = clPolyCnt + svPolyCnt;
+    if (clVerts != (vec3_t *)0x0) {
+      memcpy(_Dst,clVerts,(ulonglong)(clVertCnt * 0xc));
+      _Dst = _Dst + clVertCnt;
     }
-    if (param_7 != (vec3_t *)0x0) {
-      memcpy(_Dst,param_7,(ulonglong)(param_8 * 0xc));
+    if (svVerts != (vec3_t *)0x0) {
+      memcpy(_Dst,svVerts,(ulonglong)(svVertCnt * 0xc));
     }
-    (pGVar1->debugGlobals).externVertCount = param_4 + param_8;
+    (pGVar1->debugGlobals).externVertCount = clVertCnt + svVertCnt;
   }
   return;
 }
@@ -1728,7 +1746,7 @@ R_CopyDebugPolys(trDebugPoly_t *param_1,uint param_2,vec3_t *param_3,uint param_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_AddPlume(vec3_t *param_1,int param_2,vec3_t *param_3,int param_4)
+void __cdecl R_AddPlume(vec3_t *origin,int score,vec3_t *color,int duration)
 
 {
   GfxDebugPlume *pGVar1;
@@ -1743,17 +1761,17 @@ void __cdecl R_AddPlume(vec3_t *param_1,int param_2,vec3_t *param_3,int param_4)
   pGVar1 = debugGlobals.plumes;
   if (debugGlobals.plumeCount != debugGlobals.plumeLimit) {
     lVar2 = (longlong)debugGlobals.plumeCount;
-    debugGlobals.plumes[lVar2].origin.v[0] = param_1->v[0];
-    pGVar1[lVar2].origin.v[1] = param_1->v[1];
-    pGVar1[lVar2].origin.v[2] = param_1->v[2];
+    debugGlobals.plumes[lVar2].origin.v[0] = origin->v[0];
+    pGVar1[lVar2].origin.v[1] = origin->v[1];
+    pGVar1[lVar2].origin.v[2] = origin->v[2];
     pGVar1 = debugGlobals.plumes;
     lVar2 = (longlong)debugGlobals.plumeCount;
-    debugGlobals.plumes[lVar2].color.v[0] = param_3->v[0];
-    pGVar1[lVar2].color.v[1] = param_3->v[1];
-    pGVar1[lVar2].color.v[2] = param_3->v[2];
-    debugGlobals.plumes[debugGlobals.plumeCount].score = param_2;
+    debugGlobals.plumes[lVar2].color.v[0] = color->v[0];
+    pGVar1[lVar2].color.v[1] = color->v[1];
+    pGVar1[lVar2].color.v[2] = color->v[2];
+    debugGlobals.plumes[debugGlobals.plumeCount].score = score;
     debugGlobals.plumes[debugGlobals.plumeCount].startTime = scene.def.time;
-    debugGlobals.plumes[debugGlobals.plumeCount].duration = param_4;
+    debugGlobals.plumes[debugGlobals.plumeCount].duration = duration;
     debugGlobals.plumeCount = debugGlobals.plumeCount + 1;
   }
 LAB_1422289c1:
@@ -1764,16 +1782,16 @@ LAB_1422289c1:
 
 // 142229470  R_DebugUniqueColorFromIndex  (gfx_d3d/r_debug.cpp:857)
 
-void __cdecl R_DebugUniqueColorFromIndex(int param_1,vec3_t *param_2)
+void __cdecl R_DebugUniqueColorFromIndex(int index,vec3_t *outColor)
 
 {
   float fVar1;
   float fVar2;
   undefined1 auVar3 [16];
-  float fVar4;
+  float max;
   float _Y;
   
-  auVar3 = vcvtdq2ps_avx(ZEXT416((uint)param_1));
+  auVar3 = vcvtdq2ps_avx(ZEXT416((uint)index));
   fVar2 = auVar3._0_4_ * 0.618034;
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
@@ -1781,15 +1799,15 @@ void __cdecl R_DebugUniqueColorFromIndex(int param_1,vec3_t *param_2)
   _Y = 6.0;
   fVar2 = (fVar2 - auVar3._0_4_) * 6.0;
   fVar1 = fmodf(fVar2,6.0);
-  fVar4 = 1.0;
+  max = 1.0;
   fVar1 = I_fclamp(ABS(fVar1 - 3.0) - 1.0,0.0,1.0);
-  param_2->v[0] = fVar1;
+  outColor->v[0] = fVar1;
   fVar1 = fmodf(fVar2 + 4.0,_Y);
-  fVar1 = I_fclamp(ABS(fVar1 - 3.0) - fVar4,0.0,fVar4);
-  param_2->v[1] = fVar1;
+  fVar1 = I_fclamp(ABS(fVar1 - 3.0) - max,0.0,max);
+  outColor->v[1] = fVar1;
   fVar2 = fmodf(fVar2 + 2.0,_Y);
-  fVar2 = I_fclamp(ABS(fVar2 - 3.0) - fVar4,0.0,fVar4);
-  param_2->v[2] = fVar2;
+  fVar2 = I_fclamp(ABS(fVar2 - 3.0) - max,0.0,max);
+  outColor->v[2] = fVar2;
   return;
 }
 
@@ -1851,20 +1869,19 @@ void __cdecl R_ResetXModelStats(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_InitDebugXmodelStats
-          (XModel *param_1,uint param_2,uint param_3,uint param_4,DebugXModelStats *param_5)
+R_InitDebugXmodelStats(XModel *xmodel,uint type,uint lod,uint count,DebugXModelStats *xmodelStats)
 
 {
   char *pcVar1;
   uint uVar2;
   
-  uVar2 = XModelGetSurfCount(param_1,param_3);
-  pcVar1 = param_1->name;
-  param_5->lod = param_3;
-  param_5->numInstances = param_4;
-  param_5->name = pcVar1;
-  param_5->type = param_2;
-  param_5->numSurfs = uVar2;
+  uVar2 = XModelGetSurfCount(xmodel,lod);
+  pcVar1 = xmodel->name;
+  xmodelStats->lod = lod;
+  xmodelStats->numInstances = count;
+  xmodelStats->name = pcVar1;
+  xmodelStats->type = type;
+  xmodelStats->numSurfs = uVar2;
   return;
 }
 
@@ -1889,7 +1906,7 @@ R_InitDebugXmodelStats
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_PrintDebugXModelStats(DebugXModelStats *param_1)
+void __cdecl R_PrintDebugXModelStats(DebugXModelStats *xmodelStats)
 
 {
   int iVar1;
@@ -1920,10 +1937,10 @@ void __cdecl R_PrintDebugXModelStats(DebugXModelStats *param_1)
   }
   do {
   } while (rg.showXModelRemoteConsoleHeader == 0);
-  local_30 = param_1->numVerts;
-  local_38 = param_1->numTris;
-  local_40 = param_1->numSurfs;
-  local_48 = param_1->lod;
+  local_30 = xmodelStats->numVerts;
+  local_38 = xmodelStats->numTris;
+  local_40 = xmodelStats->numSurfs;
+  local_48 = xmodelStats->lod;
   Com_Printf(8,"%s, %s, %d, %d, %d, %d\n");
   return;
 }
@@ -1952,7 +1969,7 @@ void __cdecl R_PrintDebugXModelStats(DebugXModelStats *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-DebugXModelStats * __cdecl R_AddXModelToRankingStats(XModel *param_1,uint param_2,uint param_3)
+DebugXModelStats * __cdecl R_AddXModelToRankingStats(XModel *xmodel,uint lod,uint count)
 
 {
   char cVar1;
@@ -1970,7 +1987,7 @@ DebugXModelStats * __cdecl R_AddXModelToRankingStats(XModel *param_1,uint param_
   if (rg.showXModelRankingStopUpdate) {
     return (DebugXModelStats *)0x0;
   }
-  uVar4 = XModelGetSurfCount(param_1,param_2);
+  uVar4 = XModelGetSurfCount(xmodel,lod);
   pDVar8 = (DebugXModelStats *)0x0;
   do {
     LOCK();
@@ -1983,8 +2000,8 @@ DebugXModelStats * __cdecl R_AddXModelToRankingStats(XModel *param_1,uint param_
   pDVar10 = pDVar8;
   if (s_xmodelStatsCount != 0) {
     do {
-      if (param_2 == s_xmodelStats[(longlong)pDVar8].lod) {
-        pcVar6 = param_1->name;
+      if (lod == s_xmodelStats[(longlong)pDVar8].lod) {
+        pcVar6 = xmodel->name;
         pcVar2 = s_xmodelStats[(longlong)pDVar8].name;
         if (pcVar2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2023,10 +2040,10 @@ LAB_142228ecb:
       s_xmodelStats[lVar5].numTris = 0;
       s_xmodelStats[lVar5].numVerts = 0;
       s_xmodelStats[lVar5].numInstances = 0;
-      pDVar10->name = param_1->name;
-      s_xmodelStats[lVar5].lod = param_2;
+      pDVar10->name = xmodel->name;
+      s_xmodelStats[lVar5].lod = lod;
       s_xmodelStats[lVar5].numSurfs = uVar4;
-      s_xmodelStats[lVar5].numInstances = param_3;
+      s_xmodelStats[lVar5].numInstances = count;
     }
   }
   else {
@@ -2048,7 +2065,7 @@ code_r0x000142228e5a:
   if (*pcVar2 == '\0') {
 LAB_142228e5e:
     s_xmodelStats[(longlong)pDVar8].numInstances =
-         s_xmodelStats[(longlong)pDVar8].numInstances + param_3;
+         s_xmodelStats[(longlong)pDVar8].numInstances + count;
     s_xmodelStats[(longlong)pDVar8].numSurfs = uVar4;
     s_xmodelStats[(longlong)pDVar8].numTris = 0;
     s_xmodelStats[(longlong)pDVar8].numVerts = 0;
@@ -2062,12 +2079,12 @@ LAB_142228e5e:
 // 1422290B0  R_AddXSurfaceToXModelStats  (gfx_d3d/r_debug.cpp:976)
 // global rg 152ad4ef0 HighGlobal bool (1)
 
-void __cdecl R_AddXSurfaceToXModelStats(XSurface *param_1,DebugXModelStats *param_2)
+void __cdecl R_AddXSurfaceToXModelStats(XSurface *xsurf,DebugXModelStats *xmodelStats)
 
 {
   if (!rg.showXModelRankingStopUpdate) {
-    param_2->numTris = param_2->numTris + (uint)param_1->triCount;
-    param_2->numVerts = param_2->numVerts + (uint)param_1->vertCount;
+    xmodelStats->numTris = xmodelStats->numTris + (uint)xsurf->triCount;
+    xmodelStats->numVerts = xmodelStats->numVerts + (uint)xsurf->vertCount;
   }
   return;
 }
@@ -2075,34 +2092,34 @@ void __cdecl R_AddXSurfaceToXModelStats(XSurface *param_1,DebugXModelStats *para
 
 // 142229F80  R_XModelStatsSurfCmpFunc  (gfx_d3d/r_debug.cpp:992)
 
-AlgoCompareVal __cdecl R_XModelStatsSurfCmpFunc(DebugXModelStats *param_1,DebugXModelStats *param_2)
+AlgoCompareVal __cdecl R_XModelStatsSurfCmpFunc(DebugXModelStats *a,DebugXModelStats *b)
 
 {
-  if (param_1->numSurfs < param_2->numSurfs) {
+  if (a->numSurfs < b->numSurfs) {
     return ALGO_GREAT;
   }
-  return -(uint)(param_2->numSurfs != param_1->numSurfs);
+  return -(uint)(b->numSurfs != a->numSurfs);
 }
 
 
 // 142229FF0  R_XModelStatsVertCmpFunc  (gfx_d3d/r_debug.cpp:998)
 // global rg 152ad4ee4 HighGlobal int (4)
 
-AlgoCompareVal __cdecl R_XModelStatsVertCmpFunc(DebugXModelStats *param_1,DebugXModelStats *param_2)
+AlgoCompareVal __cdecl R_XModelStatsVertCmpFunc(DebugXModelStats *a,DebugXModelStats *b)
 
 {
   uint uVar1;
   uint uVar2;
   
   if (rg.showXModelRanking == 6) {
-    uVar1 = param_2->numInstances * param_2->numVerts;
-    uVar2 = param_1->numInstances * param_1->numVerts;
+    uVar1 = b->numInstances * b->numVerts;
+    uVar2 = a->numInstances * a->numVerts;
     if (uVar1 <= uVar2) {
       return -(uint)(uVar1 - uVar2 != 0);
     }
   }
-  else if (param_2->numVerts <= param_1->numVerts) {
-    return -(uint)(param_2->numVerts != param_1->numVerts);
+  else if (b->numVerts <= a->numVerts) {
+    return -(uint)(b->numVerts != a->numVerts);
   }
   return ALGO_GREAT;
 }
@@ -2111,21 +2128,21 @@ AlgoCompareVal __cdecl R_XModelStatsVertCmpFunc(DebugXModelStats *param_1,DebugX
 // 142229FA0  R_XModelStatsTrisCmpFunc  (gfx_d3d/r_debug.cpp:1007)
 // global rg 152ad4ee4 HighGlobal int (4)
 
-AlgoCompareVal __cdecl R_XModelStatsTrisCmpFunc(DebugXModelStats *param_1,DebugXModelStats *param_2)
+AlgoCompareVal __cdecl R_XModelStatsTrisCmpFunc(DebugXModelStats *a,DebugXModelStats *b)
 
 {
   uint uVar1;
   uint uVar2;
   
   if (rg.showXModelRanking == 7) {
-    uVar1 = param_2->numInstances * param_2->numTris;
-    uVar2 = param_1->numInstances * param_1->numTris;
+    uVar1 = b->numInstances * b->numTris;
+    uVar2 = a->numInstances * a->numTris;
     if (uVar1 <= uVar2) {
       return -(uint)(uVar1 - uVar2 != 0);
     }
   }
-  else if (param_2->numTris <= param_1->numTris) {
-    return -(uint)(param_2->numTris != param_1->numTris);
+  else if (b->numTris <= a->numTris) {
+    return -(uint)(b->numTris != a->numTris);
   }
   return ALGO_GREAT;
 }
@@ -2133,26 +2150,25 @@ AlgoCompareVal __cdecl R_XModelStatsTrisCmpFunc(DebugXModelStats *param_1,DebugX
 
 // 142229EE0  R_XModelStatsInstancesCmpFunc  (gfx_d3d/r_debug.cpp:1016)
 
-AlgoCompareVal __cdecl
-R_XModelStatsInstancesCmpFunc(DebugXModelStats *param_1,DebugXModelStats *param_2)
+AlgoCompareVal __cdecl R_XModelStatsInstancesCmpFunc(DebugXModelStats *a,DebugXModelStats *b)
 
 {
-  if (param_1->numInstances < param_2->numInstances) {
+  if (a->numInstances < b->numInstances) {
     return ALGO_GREAT;
   }
-  return -(uint)(param_2->numInstances != param_1->numInstances);
+  return -(uint)(b->numInstances != a->numInstances);
 }
 
 
 // 142229F00  R_XModelStatsNameCmpFunc  (gfx_d3d/r_debug.cpp:1022)
 
-AlgoCompareVal __cdecl R_XModelStatsNameCmpFunc(DebugXModelStats *param_1,DebugXModelStats *param_2)
+AlgoCompareVal __cdecl R_XModelStatsNameCmpFunc(DebugXModelStats *a,DebugXModelStats *b)
 
 {
   int iVar1;
   AlgoCompareVal AVar2;
   
-  iVar1 = I_strcmp(param_1->name,param_2->name);
+  iVar1 = I_strcmp(a->name,b->name);
   if (iVar1 != 0) {
     AVar2 = ALGO_GREAT;
     if (iVar1 < 0) {
@@ -2160,10 +2176,10 @@ AlgoCompareVal __cdecl R_XModelStatsNameCmpFunc(DebugXModelStats *param_1,DebugX
     }
     return AVar2;
   }
-  if (param_2->lod < param_1->lod) {
+  if (b->lod < a->lod) {
     return ALGO_GREAT;
   }
-  return -(uint)(param_1->lod != param_2->lod);
+  return -(uint)(a->lod != b->lod);
 }
 
 
@@ -2178,11 +2194,11 @@ AlgoCompareVal __cdecl R_XModelStatsNameCmpFunc(DebugXModelStats *param_1,DebugX
 void __cdecl R_SortAndPublishXModelStats(void)
 
 {
-  int iVar1;
-  _func___cdecl_AlgoCompareVal_DebugXModelStats_ptr_DebugXModelStats_ptr *p_Var2;
-  int iVar3;
-  uint uVar4;
-  uint uVar5;
+  int high;
+  _func___cdecl_AlgoCompareVal_DebugXModelStats_ptr_DebugXModelStats_ptr *compareFunc;
+  int high_00;
+  uint uVar1;
+  uint uVar2;
   
   if (rg.showXModelRanking == 0) {
                     /* WARNING: Subroutine does not return */
@@ -2192,28 +2208,28 @@ void __cdecl R_SortAndPublishXModelStats(void)
   if ((uint)rg.showXModelRanking < 8) {
     if ((rg.stats != (trStatistics_t *)0x0) && (s_xmodelStatsCount != 0)) {
       if (!rg.showXModelRankingStopUpdate) {
-        iVar1 = s_xmodelStatsCount - 1;
-        p_Var2 = cmpFuncPtrs[rg.showXModelRanking];
-        if (0 < iVar1) {
-          iVar3 = iVar1 / 2;
+        high = s_xmodelStatsCount - 1;
+        compareFunc = cmpFuncPtrs[rg.showXModelRanking];
+        if (0 < high) {
+          high_00 = high / 2;
           Algo_MergeSort<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats_const_&,DebugXModelStats_const_&)>
-                    (s_xmodelStats,&s_xmodelStatsScratch,0,iVar3,p_Var2);
+                    (s_xmodelStats,&s_xmodelStatsScratch,0,high_00,compareFunc);
           Algo_MergeSort<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats_const_&,DebugXModelStats_const_&)>
-                    (s_xmodelStats,&s_xmodelStatsScratch,iVar3 + 1,iVar1,p_Var2);
+                    (s_xmodelStats,&s_xmodelStatsScratch,high_00 + 1,high,compareFunc);
           Algo_Merge<DebugXModelStats,8193,enum_AlgoCompareVal_(__cdecl*)(DebugXModelStats_const_&,DebugXModelStats_const_&)>
-                    (s_xmodelStats,&s_xmodelStatsScratch,0,iVar3,iVar1,p_Var2);
+                    (s_xmodelStats,&s_xmodelStatsScratch,0,high_00,high,compareFunc);
         }
       }
-      uVar5 = s_xmodelStatsCount;
+      uVar2 = s_xmodelStatsCount;
       if ((uint)rg.showXModelRankingOffset < s_xmodelStatsCount) {
-        uVar5 = rg.showXModelRankingOffset;
+        uVar2 = rg.showXModelRankingOffset;
       }
-      uVar4 = 0x28;
-      if (s_xmodelStatsCount - uVar5 < 0x28) {
-        uVar4 = s_xmodelStatsCount - uVar5;
+      uVar1 = 0x28;
+      if (s_xmodelStatsCount - uVar2 < 0x28) {
+        uVar1 = s_xmodelStatsCount - uVar2;
       }
-      (rg.stats)->numXModelStats = uVar4;
-      memcpy((rg.stats)->rankedXModelStats,s_xmodelStats + uVar5,(ulonglong)uVar4 << 5);
+      (rg.stats)->numXModelStats = uVar1;
+      memcpy((rg.stats)->rankedXModelStats,s_xmodelStats + uVar2,(ulonglong)uVar1 << 5);
       return;
     }
     return;

@@ -38,7 +38,7 @@ void __thiscall bdUmbrellaUserAccount::~bdUmbrellaUserAccount(bdUmbrellaUserAcco
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdUmbrellaUserAccount::deserializeFromJSON(bdUmbrellaUserAccount *this,bdJSONDeserializer *param_1)
+bdUmbrellaUserAccount::deserializeFromJSON(bdUmbrellaUserAccount *this,bdJSONDeserializer *json)
 
 {
   char *_Dst;
@@ -66,15 +66,15 @@ bdUmbrellaUserAccount::deserializeFromJSON(bdUmbrellaUserAccount *this,bdJSONDes
   local_1068 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_10d8;
   bVar2 = false;
-  if (param_1->m_type == BD_JSON_OBJECT) {
+  if (json->m_type == BD_JSON_OBJECT) {
     uVar9 = 0;
     local_1098 = 0;
-    bVar2 = bdJSONDeserializer::getUInt64(param_1,"umbrellaID",&local_1098);
+    bVar2 = bdJSONDeserializer::getUInt64(json,"umbrellaID",&local_1098);
     (this->m_accessInfo).m_umbrellaID = local_1098;
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"accessToken");
-    if ((bVar3) && (bVar3 = bdJSONDeserializer::hasKey(param_1,"expires"), bVar3)) {
+    bVar3 = bdJSONDeserializer::hasKey(json,"accessToken");
+    if ((bVar3) && (bVar3 = bdJSONDeserializer::hasKey(json,"expires"), bVar3)) {
       if ((bVar2) &&
-         (bVar2 = bdJSONDeserializer::getString(param_1,"accessToken",local_1038,0x1000), bVar2)) {
+         (bVar2 = bdJSONDeserializer::getString(json,"accessToken",local_1038,0x1000), bVar2)) {
         bVar2 = true;
       }
       else {
@@ -110,8 +110,7 @@ bdUmbrellaUserAccount::deserializeFromJSON(bdUmbrellaUserAccount *this,bdJSONDes
         }
       }
       local_1090 = 0;
-      if ((bVar2) && (bVar2 = bdJSONDeserializer::getUInt64(param_1,"expires",&local_1090), bVar2))
-      {
+      if ((bVar2) && (bVar2 = bdJSONDeserializer::getUInt64(json,"expires",&local_1090), bVar2)) {
         bVar2 = true;
       }
       else {
@@ -120,7 +119,7 @@ bdUmbrellaUserAccount::deserializeFromJSON(bdUmbrellaUserAccount *this,bdJSONDes
       (this->m_accessInfo).m_tokenExpiry = local_1090;
     }
     bdJSONDeserializer::bdJSONDeserializer(&local_1088);
-    bVar3 = bdJSONDeserializer::getArray(param_1,"accounts",&local_1088);
+    bVar3 = bdJSONDeserializer::getArray(json,"accounts",&local_1088);
     bVar4 = bdJSONDeserializer::isArray(&local_1088);
     if (bVar3) {
       if (bVar4) {

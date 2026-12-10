@@ -4,13 +4,13 @@
 
 void __thiscall
 DLogEvent_ScreenView::AddScreenView
-          (DLogEvent_ScreenView *this,char *param_1,uint param_2,bool param_3)
+          (DLogEvent_ScreenView *this,char *name,uint duration,bool isIntermission)
 
 {
   if (this->m_screenViewCount < 0x18) {
-    Core_strcpy(this->screens[this->m_screenViewCount].name,0x40,param_1);
-    this->screens[this->m_screenViewCount].duration_ms = param_2;
-    this->screens[this->m_screenViewCount].is_intermission = param_3;
+    Core_strcpy(this->screens[this->m_screenViewCount].name,0x40,name);
+    this->screens[this->m_screenViewCount].duration_ms = duration;
+    this->screens[this->m_screenViewCount].is_intermission = isIntermission;
     this->m_screenViewCount = this->m_screenViewCount + '\x01';
   }
   return;
@@ -21,13 +21,14 @@ DLogEvent_ScreenView::AddScreenView
 
 void __thiscall
 DLogEvent_ScreenView::AddSurveyData
-          (DLogEvent_ScreenView *this,uint param_1,uint param_2,bool param_3,ulong64 param_4)
+          (DLogEvent_ScreenView *this,uint buttonOrder,uint buttonSelection,bool isQuitter,
+          ulong64 matchId)
 
 {
-  (this->survey).match_id = param_4;
-  (this->survey).button_order = param_1;
-  (this->survey).button_selection = param_2;
-  (this->survey).is_quitter = param_3;
+  (this->survey).match_id = matchId;
+  (this->survey).button_order = buttonOrder;
+  (this->survey).button_selection = buttonSelection;
+  (this->survey).is_quitter = isQuitter;
   return;
 }
 
@@ -43,41 +44,41 @@ bool __thiscall DLogEvent_ScreenView::ReadyToSend(DLogEvent_ScreenView *this)
 
 // 1409970D0  WriteEvent  (dlog/dlog_event_telemetry_screen_view.cpp:37)
 
-bool __thiscall DLogEvent_ScreenView::WriteEvent(DLogEvent_ScreenView *this,DLogContext *param_1)
+bool __thiscall DLogEvent_ScreenView::WriteEvent(DLogEvent_ScreenView *this,DLogContext *context)
 
 {
   uint uVar1;
-  uint uVar2;
-  ulong64 uVar3;
-  bool bVar4;
-  bool bVar5;
-  int iVar6;
-  uint *puVar7;
+  uint value;
+  ulong64 value_00;
+  bool bVar2;
+  bool bVar3;
+  int iVar4;
+  uint *puVar5;
   
-  bVar4 = DLog_IsActive();
-  if (bVar4) {
-    bVar4 = DLog_BeginEvent(param_1,"dlog_event_screen_view");
-    param_1->autoEndEvent = true;
-    if (bVar4) {
-      uVar3 = (this->survey).match_id;
-      bVar4 = (this->survey).is_quitter;
+  bVar2 = DLog_IsActive();
+  if (bVar2) {
+    bVar2 = DLog_BeginEvent(context,"dlog_event_screen_view");
+    context->autoEndEvent = true;
+    if (bVar2) {
+      value_00 = (this->survey).match_id;
+      bVar2 = (this->survey).is_quitter;
       uVar1 = (this->survey).button_selection;
-      uVar2 = (this->survey).button_order;
-      bVar5 = DLog_IsActive();
-      if (!bVar5) goto LAB_1409971b6;
-      bVar5 = DLog_BeginRow(param_1,"survey");
-      if (bVar5) {
-        bVar5 = DLog_UInt32(param_1,"button_order",uVar2);
-        if (bVar5) {
-          bVar5 = DLog_UInt32(param_1,"button_selection",uVar1);
-          if (bVar5) {
-            bVar4 = DLog_Bool(param_1,"is_quitter",bVar4);
-            if (bVar4) {
-              bVar4 = DLog_UInt64(param_1,"match_id",uVar3);
-              if (bVar4) {
-                bVar4 = DLog_EndRow(param_1);
-                if (bVar4) {
-                  bVar4 = true;
+      value = (this->survey).button_order;
+      bVar3 = DLog_IsActive();
+      if (!bVar3) goto LAB_1409971b6;
+      bVar3 = DLog_BeginRow(context,"survey");
+      if (bVar3) {
+        bVar3 = DLog_UInt32(context,"button_order",value);
+        if (bVar3) {
+          bVar3 = DLog_UInt32(context,"button_selection",uVar1);
+          if (bVar3) {
+            bVar2 = DLog_Bool(context,"is_quitter",bVar2);
+            if (bVar2) {
+              bVar2 = DLog_UInt64(context,"match_id",value_00);
+              if (bVar2) {
+                bVar2 = DLog_EndRow(context);
+                if (bVar2) {
+                  bVar2 = true;
                   goto LAB_1409971bf;
                 }
               }
@@ -89,43 +90,43 @@ bool __thiscall DLogEvent_ScreenView::WriteEvent(DLogEvent_ScreenView *this,DLog
   }
   else {
 LAB_1409971b6:
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
-  bVar4 = false;
+  bVar2 = false;
 LAB_1409971bf:
-  iVar6 = 0;
+  iVar4 = 0;
   if (this->m_screenViewCount != '\0') {
-    puVar7 = &this->screens[0].duration_ms;
+    puVar5 = &this->screens[0].duration_ms;
     do {
-      if (bVar4 == false) {
+      if (bVar2 == false) {
 LAB_1409971ea:
-        bVar4 = false;
+        bVar2 = false;
       }
       else {
-        bVar4 = *(bool *)(puVar7 + 1);
-        uVar1 = *puVar7;
-        bVar5 = DLog_IsActive();
-        if (!bVar5) {
-          param_1->error = DLOG_ERROR_NOT_ACTIVE;
+        bVar2 = *(bool *)(puVar5 + 1);
+        uVar1 = *puVar5;
+        bVar3 = DLog_IsActive();
+        if (!bVar3) {
+          context->error = DLOG_ERROR_NOT_ACTIVE;
           goto LAB_1409971ea;
         }
-        bVar5 = DLog_BeginRow(param_1,"screens");
-        if (!bVar5) goto LAB_1409971ea;
-        bVar5 = DLog_String(param_1,"name",this->screens[iVar6].name,false);
-        if (!bVar5) goto LAB_1409971ea;
-        bVar5 = DLog_UInt32(param_1,"duration_ms",uVar1);
-        if (!bVar5) goto LAB_1409971ea;
-        bVar4 = DLog_Bool(param_1,"is_intermission",bVar4);
-        if (!bVar4) goto LAB_1409971ea;
-        bVar4 = DLog_EndRow(param_1);
-        if (!bVar4) goto LAB_1409971ea;
-        bVar4 = true;
+        bVar3 = DLog_BeginRow(context,"screens");
+        if (!bVar3) goto LAB_1409971ea;
+        bVar3 = DLog_String(context,"name",this->screens[iVar4].name,false);
+        if (!bVar3) goto LAB_1409971ea;
+        bVar3 = DLog_UInt32(context,"duration_ms",uVar1);
+        if (!bVar3) goto LAB_1409971ea;
+        bVar2 = DLog_Bool(context,"is_intermission",bVar2);
+        if (!bVar2) goto LAB_1409971ea;
+        bVar2 = DLog_EndRow(context);
+        if (!bVar2) goto LAB_1409971ea;
+        bVar2 = true;
       }
-      iVar6 = iVar6 + 1;
-      puVar7 = puVar7 + 0x12;
-    } while (iVar6 < (int)(uint)this->m_screenViewCount);
+      iVar4 = iVar4 + 1;
+      puVar5 = puVar5 + 0x12;
+    } while (iVar4 < (int)(uint)this->m_screenViewCount);
   }
-  return bVar4;
+  return bVar2;
 }
 
 
@@ -147,19 +148,19 @@ void __thiscall DLogEvent_ScreenView::ResetData(DLogEvent_ScreenView *this)
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,unsigned_int,char_const_*,bool,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,uint param_5,char *param_6,
-          bool param_7,char *param_8,ulong64 param_9)
+          (DLogContext *context,char *name,uint value,char *<args_0>,uint <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,ulong64 <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -174,17 +175,17 @@ DLog_Columns<unsigned_int,char_const_*,unsigned_int,char_const_*,bool,char_const
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,bool,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,bool param_5,char *param_6,
-          ulong64 param_7)
+          (DLogContext *context,char *name,uint value,char *<args_0>,bool <args_1>,char *<args_2>,
+          ulong64 <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -198,17 +199,17 @@ DLog_Columns<unsigned_int,char_const_*,bool,char_const_*,unsigned___int64>
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,unsigned_int,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,uint param_5,char *param_6
-          ,bool param_7)
+          (DLogContext *context,char *name,char *value,char *<args_0>,uint <args_1>,char *<args_2>,
+          bool <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -222,14 +223,14 @@ DLog_Columns<char_*,char_const_*,unsigned_int,char_const_*,bool>
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,ulong64 param_5)
+          (DLogContext *context,char *name,bool value,char *<args_0>,ulong64 <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -242,25 +243,25 @@ DLog_Columns<bool,char_const_*,unsigned___int64>
 
 bool __cdecl
 DLog_Row<char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,bool,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,uint param_4,char *param_5,uint param_6,
-          char *param_7,bool param_8,char *param_9,ulong64 param_10)
+          (DLogContext *context,char *name,char *<args_0>,uint <args_1>,char *<args_2>,uint <args_3>
+          ,char *<args_4>,bool <args_5>,char *<args_6>,ulong64 <args_7>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginRow(param_1,param_2);
-    if ((((bVar1) && (bVar1 = DLog_UInt32(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_UInt32(param_1,param_5,param_6), bVar1)) &&
-       (((bVar1 = DLog_Bool(param_1,param_7,param_8), bVar1 &&
-         (bVar1 = DLog_UInt64(param_1,param_9,param_10), bVar1)) &&
-        (bVar1 = DLog_EndRow(param_1), bVar1)))) {
+    bVar1 = DLog_BeginRow(context,name);
+    if ((((bVar1) && (bVar1 = DLog_UInt32(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_UInt32(context,<args_2>,<args_3>), bVar1)) &&
+       (((bVar1 = DLog_Bool(context,<args_4>,<args_5>), bVar1 &&
+         (bVar1 = DLog_UInt64(context,<args_6>,<args_7>), bVar1)) &&
+        (bVar1 = DLog_EndRow(context), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -270,24 +271,24 @@ DLog_Row<char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,bool,c
 
 bool __cdecl
 DLog_Row<char_const_*,char_*,char_const_*,unsigned_int,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,uint param_6
-          ,char *param_7,bool param_8)
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,bool <args_5>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginRow(param_1,param_2);
-    if ((((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-        (bVar1 = DLog_UInt32(param_1,param_5,param_6), bVar1)) &&
-       ((bVar1 = DLog_Bool(param_1,param_7,param_8), bVar1 && (bVar1 = DLog_EndRow(param_1), bVar1))
-       )) {
+    bVar1 = DLog_BeginRow(context,name);
+    if ((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+        (bVar1 = DLog_UInt32(context,<args_2>,<args_3>), bVar1)) &&
+       ((bVar1 = DLog_Bool(context,<args_4>,<args_5>), bVar1 &&
+        (bVar1 = DLog_EndRow(context), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }

@@ -117,55 +117,56 @@ void __cdecl AI_BT_FreeTreeAssets(void)
 // global s_treeAssetInstances 14a502950 HighGlobal undefined4 (4)
 // global s_treeAssetInstances 14a502940 HighGlobal undefined8 (8)
 
-void __cdecl AI_BT_SaveTreeAssetInstances(MemoryFile *param_1)
+void __cdecl AI_BT_SaveTreeAssetInstances(MemoryFile *memFile)
 
 {
-  undefined1 uVar1;
-  red_black_tree_node_base *prVar2;
-  ai_bt_instance_data *paVar3;
-  longlong lVar4;
+  undefined1 instDataIdx;
+  red_black_tree_node_base *prVar1;
+  ai_bt_instance_data *p;
+  longlong lVar2;
   red_black_tree_node_base *this;
-  uint uVar5;
+  uint uVar3;
   undefined4 local_res10 [2];
   undefined4 local_res18 [4];
   
   local_res10[0] = 0xabababab;
-  MemFile_WriteData(param_1,4,local_res10);
+  MemFile_WriteData(memFile,4,local_res10);
   local_res10[0] = s_treeAssetInstances._3112_4_;
-  MemFile_WriteData(param_1,4,local_res10);
+  MemFile_WriteData(memFile,4,local_res10);
   this = (red_black_tree_node_base *)s_treeAssetInstances._3096_8_;
   if (s_treeAssetInstances._3096_8_ != 0x14a502930) {
     do {
-      uVar5 = 0;
+      uVar3 = 0;
       if (this == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      prVar2 = this[1].mp_parent;
-      MemFile_WriteCString(param_1,(char *)**(undefined8 **)(prVar2 + 0x50));
-      local_res18[0] = *(undefined4 *)&prVar2[0x50].mp_parent;
-      MemFile_WriteData(param_1,4,local_res18);
-      local_res10[0]._0_2_ = *(undefined2 *)(*(longlong *)(prVar2 + 0x50) + 8);
-      MemFile_WriteData(param_1,2,local_res10);
-      if (*(short *)(*(longlong *)(prVar2 + 0x50) + 8) != 0) {
+      prVar1 = this[1].mp_parent;
+      MemFile_WriteCString(memFile,(char *)**(undefined8 **)(prVar1 + 0x50));
+      local_res18[0] = *(undefined4 *)&prVar1[0x50].mp_parent;
+      MemFile_WriteData(memFile,4,local_res18);
+      local_res10[0]._0_2_ = *(undefined2 *)(*(longlong *)(prVar1 + 0x50) + 8);
+      MemFile_WriteData(memFile,2,local_res10);
+      if (*(short *)(*(longlong *)(prVar1 + 0x50) + 8) != 0) {
         do {
-          MemFile_WriteData(param_1,2,&prVar2->m_color + uVar5);
-          lVar4 = *(longlong *)(prVar2 + 0x50);
-          if ((*(char *)((ulonglong)uVar5 * 0x20 + 8 + *(longlong *)(lVar4 + 0x10)) == '\a') &&
-             (uVar1 = (undefined1)(&prVar2->m_color)[uVar5], uVar1 != RB_NODE_COLOR_RED)) {
-            paVar3 = BT_GetInstanceData(uVar1);
-            MemFile_WriteData(param_1,0x10,paVar3);
-            lVar4 = *(longlong *)(prVar2 + 0x50);
+          MemFile_WriteData(memFile,2,&prVar1->m_color + uVar3);
+          lVar2 = *(longlong *)(prVar1 + 0x50);
+          if ((*(char *)((ulonglong)uVar3 * 0x20 + 8 + *(longlong *)(lVar2 + 0x10)) == '\a') &&
+             (instDataIdx = (undefined1)(&prVar1->m_color)[uVar3], instDataIdx != RB_NODE_COLOR_RED)
+             ) {
+            p = BT_GetInstanceData(instDataIdx);
+            MemFile_WriteData(memFile,0x10,p);
+            lVar2 = *(longlong *)(prVar1 + 0x50);
           }
-          uVar5 = uVar5 + 1;
-        } while (uVar5 < *(ushort *)(lVar4 + 8));
+          uVar3 = uVar3 + 1;
+        } while (uVar3 < *(ushort *)(lVar2 + 8));
       }
       this = ntl::red_black_tree_node_base::get_next(this);
     } while (this != (red_black_tree_node_base *)&s_treeAssetInstances.field_0xc08);
   }
   local_res10[0] = 0xabababab;
-  MemFile_WriteData(param_1,4,local_res10);
+  MemFile_WriteData(memFile,4,local_res10);
   return;
 }
 
@@ -173,90 +174,90 @@ void __cdecl AI_BT_SaveTreeAssetInstances(MemoryFile *param_1)
 // 140C55040  AI_BT_LoadTreeAssetInstances  (game/ai/ai_bt_tree_asset.cpp:198)
 // global s_treeAssetInstances 14a502938 HighGlobal undefined8 (8)
 
-void __cdecl AI_BT_LoadTreeAssetInstances(MemoryFile *param_1)
+void __cdecl AI_BT_LoadTreeAssetInstances(MemoryFile *memFile)
 
 {
   longlong *plVar1;
   int iVar2;
-  char *pcVar3;
+  char *name;
+  longlong lVar3;
+  ai_bt_instance_data *p;
   longlong lVar4;
-  ai_bt_instance_data *paVar5;
-  longlong lVar6;
-  uchar *puVar7;
+  uchar *puVar5;
+  ulonglong uVar6;
+  longlong lVar7;
+  uchar *pOutInstDataIdx;
   ulonglong uVar8;
-  longlong lVar9;
-  uchar *puVar10;
-  ulonglong uVar11;
   uint local_res10 [2];
   int local_res18 [4];
   
-  MemFile_ReadData(param_1,4,local_res10);
+  MemFile_ReadData(memFile,4,local_res10);
   if (local_res10[0] != 0xabababab) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",200,
                        ASSERT_TYPE_ASSERT,"(guard == 0xabababab)","%s");
   }
-  MemFile_ReadData(param_1,4,local_res10);
+  MemFile_ReadData(memFile,4,local_res10);
   if (local_res10[0] != 0) {
-    uVar11 = (ulonglong)local_res10[0];
+    uVar8 = (ulonglong)local_res10[0];
     do {
-      pcVar3 = MemFile_ReadCString(param_1);
-      MemFile_ReadData(param_1,4,local_res18);
+      name = MemFile_ReadCString(memFile);
+      MemFile_ReadData(memFile,4,local_res18);
       iVar2 = local_res18[0];
-      AI_BT_CreateBehaviorTreeInstance(pcVar3,local_res18[0],false);
-      lVar6 = 0x14a502930;
-      lVar9 = s_treeAssetInstances._3088_8_;
+      AI_BT_CreateBehaviorTreeInstance(name,local_res18[0],false);
+      lVar4 = 0x14a502930;
+      lVar7 = s_treeAssetInstances._3088_8_;
       if (s_treeAssetInstances._3088_8_ != 0) {
         do {
-          if (*(int *)(lVar9 + 0x20) < iVar2) {
-            lVar4 = *(longlong *)(lVar9 + 0x18);
+          if (*(int *)(lVar7 + 0x20) < iVar2) {
+            lVar3 = *(longlong *)(lVar7 + 0x18);
           }
           else {
-            lVar4 = *(longlong *)(lVar9 + 0x10);
-            lVar6 = lVar9;
+            lVar3 = *(longlong *)(lVar7 + 0x10);
+            lVar4 = lVar7;
           }
-          lVar9 = lVar4;
-        } while (lVar4 != 0);
-        if ((lVar6 == 0x14a502930) || (*(int *)(lVar6 + 0x20) <= iVar2)) {
-          if (lVar6 == 0) {
+          lVar7 = lVar3;
+        } while (lVar3 != 0);
+        if ((lVar4 == 0x14a502930) || (*(int *)(lVar4 + 0x20) <= iVar2)) {
+          if (lVar4 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                0x57,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
         }
         else {
-          lVar6 = 0x14a502930;
+          lVar4 = 0x14a502930;
         }
       }
-      puVar7 = *(uchar **)(lVar6 + 0x28);
-      if (puVar7 == (uchar *)0x0) {
+      puVar5 = *(uchar **)(lVar4 + 0x28);
+      if (puVar5 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0xd2,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
       }
-      MemFile_ReadData(param_1,2,local_res10);
+      MemFile_ReadData(memFile,2,local_res10);
       if ((ushort)local_res10[0] != 0) {
-        plVar1 = (longlong *)(puVar7 + 0xa00);
-        lVar9 = 0;
-        uVar8 = (ulonglong)(ushort)local_res10[0];
-        puVar10 = puVar7;
+        plVar1 = (longlong *)(puVar5 + 0xa00);
+        lVar7 = 0;
+        uVar6 = (ulonglong)(ushort)local_res10[0];
+        pOutInstDataIdx = puVar5;
         do {
-          MemFile_ReadData(param_1,2,puVar10);
-          puVar7[2] = '\0';
-          if ((*(char *)(*(longlong *)(*plVar1 + 0x10) + 8 + lVar9) == '\a') && (*puVar7 != '\0')) {
-            paVar5 = BT_AllocInstanceData(puVar10);
-            MemFile_ReadData(param_1,0x10,paVar5);
+          MemFile_ReadData(memFile,2,pOutInstDataIdx);
+          puVar5[2] = '\0';
+          if ((*(char *)(*(longlong *)(*plVar1 + 0x10) + 8 + lVar7) == '\a') && (*puVar5 != '\0')) {
+            p = BT_AllocInstanceData(pOutInstDataIdx);
+            MemFile_ReadData(memFile,0x10,p);
           }
-          puVar10 = puVar10 + 4;
-          lVar9 = lVar9 + 0x20;
-          puVar7 = puVar7 + 4;
-          uVar8 = uVar8 - 1;
-        } while (uVar8 != 0);
+          pOutInstDataIdx = pOutInstDataIdx + 4;
+          lVar7 = lVar7 + 0x20;
+          puVar5 = puVar5 + 4;
+          uVar6 = uVar6 - 1;
+        } while (uVar6 != 0);
       }
-      uVar11 = uVar11 - 1;
-    } while (uVar11 != 0);
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
-  MemFile_ReadData(param_1,4,local_res10);
+  MemFile_ReadData(memFile,4,local_res10);
   if (local_res10[0] == 0xabababab) {
     return;
   }
@@ -298,7 +299,7 @@ void __cdecl AI_BT_LoadTreeAssetInstances(MemoryFile *param_1)
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-BehaviorTree * __cdecl AI_BT_RegisterBehaviorTree(char *param_1)
+BehaviorTree * __cdecl AI_BT_RegisterBehaviorTree(char *name)
 
 {
   byte bVar1;
@@ -324,15 +325,15 @@ BehaviorTree * __cdecl AI_BT_RegisterBehaviorTree(char *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (param_1 == (char *)0x0) {
+      if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pbVar11 = (byte *)param_1;
+      pbVar11 = (byte *)name;
       lVar10 = 0x7fffffff;
       while( true ) {
-        bVar1 = pbVar11[(longlong)(*ppBVar13)->name - (longlong)param_1];
+        bVar1 = pbVar11[(longlong)(*ppBVar13)->name - (longlong)name];
         uVar8 = (uint)bVar1;
         bVar2 = *pbVar11;
         pbVar11 = pbVar11 + 1;
@@ -387,7 +388,7 @@ LAB_140c55a4c:
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_developer_looseScriptLoadConsole);
       if (((pdVar6->current).enabled != false) &&
-         (XVar9.behaviorTree = AI_BT_Load(param_1),
+         (XVar9.behaviorTree = AI_BT_Load(name),
          (BehaviorTree *)XVar9.physicsLibrary != (BehaviorTree *)0x0)) {
         Core_strcpy(s_treeAssetNames[s_treeAssetCount],0x20,(XVar9.physicsLibrary)->name);
         (XVar9.physicsLibrary)->name = s_treeAssetNames[s_treeAssetCount];
@@ -395,7 +396,7 @@ LAB_140c55a4c:
       }
     }
   }
-  XVar9 = DB_FindXAssetHeader(ASSET_TYPE_BEHAVIOR_TREE,param_1,0);
+  XVar9 = DB_FindXAssetHeader(ASSET_TYPE_BEHAVIOR_TREE,name,0);
   if (XVar9.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x13f,
@@ -417,7 +418,7 @@ LAB_140c55bf3:
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl AI_BT_CreateBehaviorTreeInstance(char *param_1,int param_2,bool param_3)
+void __cdecl AI_BT_CreateBehaviorTreeInstance(char *name,int entnum,bool processRootDecorators)
 
 {
   int iVar1;
@@ -426,25 +427,25 @@ void __cdecl AI_BT_CreateBehaviorTreeInstance(char *param_1,int param_2,bool par
   longlong lVar4;
   red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_>,ntl::pair<int,AI_BT_TreeAssetInstance_*>_*,ntl::pair<int,AI_BT_TreeAssetInstance_*>_&>
   rVar5;
-  char *pcVar6;
-  BehaviorTree *pBVar7;
-  red_black_tree_node_base *prVar8;
-  longlong lVar9;
-  AI_BT_TreeAssetInstance *pAVar10;
-  AI_BT_TreeAssetInstance *pAVar11;
-  AI_BT_TreeAssetInstance *_Dst;
-  bool bVar12;
+  char *name_00;
+  BehaviorTree *pBVar6;
+  red_black_tree_node_base *p_insert;
+  longlong lVar7;
+  AI_BT_TreeAssetInstance *pAVar8;
+  AI_BT_TreeAssetInstance *pAVar9;
+  AI_BT_TreeAssetInstance *treeInstance;
+  bool bVar10;
   int local_48 [2];
   AI_BT_TreeAssetInstance *local_40;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x14c,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  lVar9 = 0x14a502930;
+  lVar7 = 0x14a502930;
   lVar3 = s_treeAssetInstances._3088_8_;
-  lVar4 = lVar9;
+  lVar4 = lVar7;
   if (s_treeAssetInstances._3088_8_ == 0) {
 LAB_140c53979:
     if (lVar4 != 0x14a502930) {
@@ -455,19 +456,19 @@ LAB_140c53979:
   }
   else {
     do {
-      if (*(int *)(lVar3 + 0x20) < param_2) {
+      if (*(int *)(lVar3 + 0x20) < entnum) {
         lVar4 = *(longlong *)(lVar3 + 0x18);
       }
       else {
         lVar4 = *(longlong *)(lVar3 + 0x10);
-        lVar9 = lVar3;
+        lVar7 = lVar3;
       }
       lVar3 = lVar4;
     } while (lVar4 != 0);
-    if (lVar9 != 0x14a502930) {
+    if (lVar7 != 0x14a502930) {
       lVar4 = 0x14a502930;
-      if (*(int *)(lVar9 + 0x20) <= param_2) {
-        lVar4 = lVar9;
+      if (*(int *)(lVar7 + 0x20) <= entnum) {
+        lVar4 = lVar7;
       }
       goto LAB_140c53979;
     }
@@ -480,7 +481,7 @@ LAB_140c53979:
   }
   if (s_btInstanceAssetPool._164864_8_ == 0x14a501d20) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e0c8e8);
-    _Dst = (AI_BT_TreeAssetInstance *)0x0;
+    treeInstance = (AI_BT_TreeAssetInstance *)0x0;
   }
   else {
     if (s_btInstanceAssetPool._164864_8_ == 0) {
@@ -495,29 +496,29 @@ LAB_140c53979:
                          ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                          "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
     }
-    _Dst = (AI_BT_TreeAssetInstance *)s_btInstanceAssetPool._164864_8_;
+    treeInstance = (AI_BT_TreeAssetInstance *)s_btInstanceAssetPool._164864_8_;
     s_btInstanceAssetPool._164864_8_ = *(undefined8 *)s_btInstanceAssetPool._164864_8_;
   }
-  bVar12 = true;
+  bVar10 = true;
   pAVar2 = (AI_BT_TreeAssetInstance *)&s_treeAssetInstances.field_0xc08;
-  pAVar11 = (AI_BT_TreeAssetInstance *)s_treeAssetInstances._3088_8_;
-  while (pAVar11 != (AI_BT_TreeAssetInstance *)0x0) {
-    iVar1._0_2_ = pAVar11->instanceData[8].m_NodeData;
-    iVar1._2_1_ = pAVar11->instanceData[8].m_tickedThisFrame;
-    iVar1._3_1_ = pAVar11->instanceData[8].field_0x3;
-    bVar12 = param_2 < iVar1;
-    pAVar2 = pAVar11;
-    if (param_2 < iVar1) {
-      pAVar11 = *(AI_BT_TreeAssetInstance **)(pAVar11->instanceData + 4);
+  pAVar9 = (AI_BT_TreeAssetInstance *)s_treeAssetInstances._3088_8_;
+  while (pAVar9 != (AI_BT_TreeAssetInstance *)0x0) {
+    iVar1._0_2_ = pAVar9->instanceData[8].m_NodeData;
+    iVar1._2_1_ = pAVar9->instanceData[8].m_tickedThisFrame;
+    iVar1._3_1_ = pAVar9->instanceData[8].field_0x3;
+    bVar10 = entnum < iVar1;
+    pAVar2 = pAVar9;
+    if (entnum < iVar1) {
+      pAVar9 = *(AI_BT_TreeAssetInstance **)(pAVar9->instanceData + 4);
     }
     else {
-      pAVar11 = *(AI_BT_TreeAssetInstance **)(pAVar11->instanceData + 6);
+      pAVar9 = *(AI_BT_TreeAssetInstance **)(pAVar9->instanceData + 6);
     }
   }
-  pAVar11 = pAVar2;
-  local_48[0] = param_2;
-  local_40 = _Dst;
-  if (bVar12) {
+  pAVar9 = pAVar2;
+  local_48[0] = entnum;
+  local_40 = treeInstance;
+  if (bVar10) {
     if (pAVar2 != (AI_BT_TreeAssetInstance *)s_treeAssetInstances._3096_8_) {
       if (pAVar2 == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -528,68 +529,68 @@ LAB_140c53979:
          (*(AI_BT_TreeAssetInstance **)
            ((*(AI_BT_TreeAssetInstance **)(pAVar2->instanceData + 2))->instanceData + 2) == pAVar2))
       {
-        pAVar11 = *(AI_BT_TreeAssetInstance **)(pAVar2->instanceData + 6);
+        pAVar9 = *(AI_BT_TreeAssetInstance **)(pAVar2->instanceData + 6);
       }
       else {
-        pAVar11 = *(AI_BT_TreeAssetInstance **)(pAVar2->instanceData + 4);
-        if (pAVar11 == (AI_BT_TreeAssetInstance *)0x0) {
-          pAVar11 = *(AI_BT_TreeAssetInstance **)(pAVar2->instanceData + 2);
-          pAVar10 = pAVar11;
-          if (pAVar2 == *(AI_BT_TreeAssetInstance **)(pAVar11->instanceData + 4)) {
+        pAVar9 = *(AI_BT_TreeAssetInstance **)(pAVar2->instanceData + 4);
+        if (pAVar9 == (AI_BT_TreeAssetInstance *)0x0) {
+          pAVar9 = *(AI_BT_TreeAssetInstance **)(pAVar2->instanceData + 2);
+          pAVar8 = pAVar9;
+          if (pAVar2 == *(AI_BT_TreeAssetInstance **)(pAVar9->instanceData + 4)) {
             do {
-              pAVar11 = *(AI_BT_TreeAssetInstance **)(pAVar10->instanceData + 2);
-              bVar12 = pAVar10 == *(AI_BT_TreeAssetInstance **)(pAVar11->instanceData + 4);
-              pAVar10 = pAVar11;
-            } while (bVar12);
+              pAVar9 = *(AI_BT_TreeAssetInstance **)(pAVar8->instanceData + 2);
+              bVar10 = pAVar8 == *(AI_BT_TreeAssetInstance **)(pAVar9->instanceData + 4);
+              pAVar8 = pAVar9;
+            } while (bVar10);
           }
         }
         else {
-          for (pAVar10 = *(AI_BT_TreeAssetInstance **)(pAVar11->instanceData + 6);
-              pAVar10 != (AI_BT_TreeAssetInstance *)0x0;
-              pAVar10 = *(AI_BT_TreeAssetInstance **)(pAVar10->instanceData + 6)) {
-            pAVar11 = pAVar10;
+          for (pAVar8 = *(AI_BT_TreeAssetInstance **)(pAVar9->instanceData + 6);
+              pAVar8 != (AI_BT_TreeAssetInstance *)0x0;
+              pAVar8 = *(AI_BT_TreeAssetInstance **)(pAVar8->instanceData + 6)) {
+            pAVar9 = pAVar8;
           }
         }
       }
       goto LAB_140c53bcd;
     }
-    prVar8 = (red_black_tree_node_base *)&stack0x00000008;
-    bVar12 = true;
+    p_insert = (red_black_tree_node_base *)&stack0x00000008;
+    bVar10 = true;
   }
   else {
 LAB_140c53bcd:
-    if (pAVar11 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (pAVar9 == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (param_2 <= (int)pAVar11->instanceData[8]) goto LAB_140c53c28;
-    prVar8 = (red_black_tree_node_base *)&stack0x00000020;
-    bVar12 = false;
+    if (entnum <= (int)pAVar9->instanceData[8]) goto LAB_140c53c28;
+    p_insert = (red_black_tree_node_base *)&stack0x00000020;
+    bVar10 = false;
   }
   rVar5 = ntl::
           red_black_tree<int,ntl::pair<int,AI_BT_TreeAssetInstance_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_>,64,8>,ntl::return_pair_first<int,AI_BT_TreeAssetInstance_*>,ntl::less<int,int>_>
           ::insert_node((red_black_tree<int,ntl::pair<int,AI_BT_TreeAssetInstance_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_>,64,8>,ntl::return_pair_first<int,AI_BT_TreeAssetInstance_*>,ntl::less<int,int>_>
-                         *)&s_treeAssetInstances,prVar8,
-                        (pair<int,AI_BT_TreeAssetInstance_*> *)pAVar2,SUB81(local_48,0),bVar12);
-  pAVar11 = (AI_BT_TreeAssetInstance *)(rVar5.mp_node)->_padding_;
+                         *)&s_treeAssetInstances,p_insert,
+                        (pair<int,AI_BT_TreeAssetInstance_*> *)pAVar2,SUB81(local_48,0),bVar10);
+  pAVar9 = (AI_BT_TreeAssetInstance *)(rVar5.mp_node)->_padding_;
 LAB_140c53c28:
-  _Dst->entnum = -1;
-  _Dst->tree = (BehaviorTree *)0x0;
-  memset(_Dst,0,0xa00);
-  if (pAVar11 == (AI_BT_TreeAssetInstance *)0x0) {
+  treeInstance->entnum = -1;
+  treeInstance->tree = (BehaviorTree *)0x0;
+  memset(treeInstance,0,0xa00);
+  if (pAVar9 == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (*(AI_BT_TreeAssetInstance **)(pAVar11->instanceData + 10) == _Dst) {
-    pcVar6 = Com_GetFilenameSubString(param_1);
-    pBVar7 = AI_BT_RegisterBehaviorTree(pcVar6);
-    _Dst->tree = pBVar7;
-    if (pBVar7 != (BehaviorTree *)0x0) {
-      _Dst->entnum = param_2;
-      if (param_3) {
-        AI_BT_ProcessRootDecorators(_Dst,0);
+  if (*(AI_BT_TreeAssetInstance **)(pAVar9->instanceData + 10) == treeInstance) {
+    name_00 = Com_GetFilenameSubString(name);
+    pBVar6 = AI_BT_RegisterBehaviorTree(name_00);
+    treeInstance->tree = pBVar6;
+    if (pBVar6 != (BehaviorTree *)0x0) {
+      treeInstance->entnum = entnum;
+      if (processRootDecorators) {
+        AI_BT_ProcessRootDecorators(treeInstance,0);
       }
       return;
     }
@@ -609,7 +610,7 @@ LAB_140c53c28:
 // global s_btInstanceAssetPool unique:100003aa HighGlobal undefined8 (8)
 // global s_treeAssetInstances 14a502928 HighGlobal undefined4 (4)
 
-void __cdecl AI_BT_FreeTreeAssetInstance(int param_1)
+void __cdecl AI_BT_FreeTreeAssetInstance(int entnum)
 
 {
   red_black_tree_node_base *prVar1;
@@ -623,7 +624,7 @@ void __cdecl AI_BT_FreeTreeAssetInstance(int param_1)
   prVar1 = (red_black_tree_node_base *)s_treeAssetInstances._3088_8_;
   if (s_treeAssetInstances._3088_8_ != 0) {
     do {
-      if ((int)prVar1[1].m_color < param_1) {
+      if ((int)prVar1[1].m_color < entnum) {
         prVar2 = prVar1->mp_right;
       }
       else {
@@ -633,7 +634,7 @@ void __cdecl AI_BT_FreeTreeAssetInstance(int param_1)
       prVar1 = prVar2;
     } while (prVar2 != (red_black_tree_node_base *)0x0);
     if ((this != (red_black_tree_node_base *)&s_treeAssetInstances.field_0xc08) &&
-       ((int)this[1].m_color <= param_1)) {
+       ((int)this[1].m_color <= entnum)) {
       prVar1 = this[1].mp_parent;
       if (prVar1 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -771,19 +772,19 @@ void __cdecl AI_BT_MyChanges(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AI_BT_ValidateThreadState(BehaviorTreeNode *param_1,uint param_2)
+void __cdecl AI_BT_ValidateThreadState(BehaviorTreeNode *node,uint hThread)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
-  if (param_1 == (BehaviorTreeNode *)0x0) {
+  if (node == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x192,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  psVar2 = ScriptContext_Server();
-  iVar1 = Scr_IsThreadAlive(psVar2,param_2);
+  scrContext = ScriptContext_Server();
+  iVar1 = Scr_IsThreadAlive(scrContext,hThread);
   if (iVar1 != 0) {
     Com_PrintError(0x12,
                    "BT script in action node %s failed to terminate. No waits allowed in main BT thread.\n"
@@ -821,322 +822,322 @@ void __cdecl AI_BT_ValidateThreadState(BehaviorTreeNode *param_1,uint param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-BehaviorTreeResult __cdecl AI_BT_CallTick(AI_BT_TreeAssetInstance *param_1,uint param_2)
+BehaviorTreeResult __cdecl AI_BT_CallTick(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   AI_BT_TreeNodeInstanceData *pAVar1;
   AI_BT_TreeNodeInstDataUnion AVar2;
   ushort uVar3;
   ushort uVar4;
-  BehaviorTree *pBVar5;
-  char cVar6;
-  BehaviorTreeResult BVar7;
+  BehaviorTree *pTree;
+  char cVar5;
+  BehaviorTreeResult BVar6;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
-  byte bVar10;
+  byte bVar9;
+  AI_BT_TreeNodeInstDataUnion AVar10;
   AI_BT_TreeNodeInstDataUnion AVar11;
-  AI_BT_TreeNodeInstDataUnion AVar12;
-  int iVar13;
-  scr_string_t sVar14;
-  scr_string_t sVar15;
-  char *pcVar16;
-  scrContext_t *psVar17;
-  BehaviorTreeResult BVar18;
-  uint uVar19;
-  uint uVar20;
-  BehaviorTreeNode *pBVar21;
-  ulonglong uVar22;
-  gentity_s *pgVar23;
-  BehaviorTreeNode *pBVar24;
-  byte bVar25;
+  int iVar12;
+  scr_string_t sVar13;
+  scr_string_t stringValue;
+  char *pcVar14;
+  scrContext_t *scrContext;
+  BehaviorTreeResult BVar15;
+  uint uVar16;
+  uint uVar17;
+  BehaviorTreeNode *pBVar18;
+  ulonglong uVar19;
+  gentity_s *ent;
+  BehaviorTreeNode *pBVar20;
+  byte bDidTerminate;
   
-  if (0x27f < param_2) {
+  if (0x27f < nodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x19f,
                        ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
   }
-  pBVar21 = param_1->tree->nodes + param_2;
-  if (pBVar21 == (BehaviorTreeNode *)0x0) {
+  pBVar18 = treeInstance->tree->nodes + nodeIndex;
+  if (pBVar18 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x1a1,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
                     /* WARNING (jumptable): Sanity check requires truncation of jumptable */
                     /* WARNING: Could not find normalized switch variable to match jumptable */
-  switch(pBVar21->type) {
+  switch(pBVar18->type) {
   case BT_NODE_TYPE_INVALID:
   case BT_NODE_TYPE_PREFAB:
     Com_PrintError(0x12,"Calling invalid behaviour tick\n");
     return BT_RESULT_INVALID;
   case BT_NODE_TYPE_SELECTOR:
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x203,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree == (BehaviorTree *)0x0) {
+    if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x204,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
     }
-    pBVar21 = param_1->tree->nodes;
-    AVar2 = (AI_BT_TreeNodeInstDataUnion)pBVar21[param_2].data.actionData.processFn;
-    uVar3 = pBVar21[param_2].data.actionData.initFn;
+    pBVar18 = treeInstance->tree->nodes;
+    AVar2 = (AI_BT_TreeNodeInstDataUnion)pBVar18[nodeIndex].data.actionData.processFn;
+    uVar3 = pBVar18[nodeIndex].data.actionData.initFn;
     if (AVar2 == (AI_BT_TreeNodeInstDataUnion)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x20b,ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
     }
-    param_1->instanceData[param_2].m_tickedThisFrame = true;
-    BVar7 = BT_RESULT_FAILURE;
-    AI_BT_InitProcessDecorators(param_1,param_2);
-    AVar11 = param_1->instanceData[param_2].m_NodeData;
-    while ((ushort)AVar11 < (ushort)AVar2) {
-      uVar20 = (uint)(ushort)AVar11 + (uint)uVar3;
-      if (0x27f < uVar20) {
+    treeInstance->instanceData[nodeIndex].m_tickedThisFrame = true;
+    BVar6 = BT_RESULT_FAILURE;
+    AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+    AVar10 = treeInstance->instanceData[nodeIndex].m_NodeData;
+    while ((ushort)AVar10 < (ushort)AVar2) {
+      uVar17 = (uint)(ushort)AVar10 + (uint)uVar3;
+      if (0x27f < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x19f,ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
       }
-      pBVar24 = param_1->tree->nodes + uVar20;
-      if (pBVar24 == (BehaviorTreeNode *)0x0) {
+      pBVar20 = treeInstance->tree->nodes + uVar17;
+      if (pBVar20 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x1a1,ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      BVar7 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar24->type * 8))(param_1,uVar20);
-      if (BVar7 != BT_RESULT_FAILURE) break;
-      AVar11.action = param_1->instanceData[param_2].m_NodeData + 1;
-      param_1->instanceData[param_2].m_NodeData = AVar11;
+      BVar6 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar20->type * 8))(treeInstance,uVar17);
+      if (BVar6 != BT_RESULT_FAILURE) break;
+      AVar10.action = treeInstance->instanceData[nodeIndex].m_NodeData + 1;
+      treeInstance->instanceData[nodeIndex].m_NodeData = AVar10;
     }
-    if (BVar7 != BT_RESULT_RUNNING) {
-      param_1->instanceData[param_2].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+    if (BVar6 != BT_RESULT_RUNNING) {
+      treeInstance->instanceData[nodeIndex].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
     }
-    BVar18 = pBVar21[param_2].resultOverride;
-    if (pBVar21[param_2].resultOverride == BT_RESULT_NO_OVERRIDE) {
-      BVar18 = BVar7;
+    BVar15 = pBVar18[nodeIndex].resultOverride;
+    if (pBVar18[nodeIndex].resultOverride == BT_RESULT_NO_OVERRIDE) {
+      BVar15 = BVar6;
     }
-    BVar7 = AI_BT_PostProcessDecorators(param_1,param_2,BVar18);
-    return BVar7;
+    BVar6 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,BVar15);
+    return BVar6;
   case BT_NODE_TYPE_SEQUENCE:
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x23c,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree == (BehaviorTree *)0x0) {
+    if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x23d,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
     }
-    pBVar21 = param_1->tree->nodes;
-    AVar2 = (AI_BT_TreeNodeInstDataUnion)pBVar21[param_2].data.actionData.processFn;
-    uVar3 = pBVar21[param_2].data.actionData.initFn;
+    pBVar18 = treeInstance->tree->nodes;
+    AVar2 = (AI_BT_TreeNodeInstDataUnion)pBVar18[nodeIndex].data.actionData.processFn;
+    uVar3 = pBVar18[nodeIndex].data.actionData.initFn;
     if (AVar2 == (AI_BT_TreeNodeInstDataUnion)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x244,ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
     }
-    param_1->instanceData[param_2].m_tickedThisFrame = true;
-    BVar7 = BT_RESULT_FAILURE;
-    AI_BT_InitProcessDecorators(param_1,param_2);
-    AVar11 = param_1->instanceData[param_2].m_NodeData;
-    while ((ushort)AVar11 < (ushort)AVar2) {
-      uVar20 = (uint)(ushort)AVar11 + (uint)uVar3;
-      if (0x27f < uVar20) {
+    treeInstance->instanceData[nodeIndex].m_tickedThisFrame = true;
+    BVar6 = BT_RESULT_FAILURE;
+    AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+    AVar10 = treeInstance->instanceData[nodeIndex].m_NodeData;
+    while ((ushort)AVar10 < (ushort)AVar2) {
+      uVar17 = (uint)(ushort)AVar10 + (uint)uVar3;
+      if (0x27f < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x19f,ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
       }
-      pBVar24 = param_1->tree->nodes + uVar20;
-      if (pBVar24 == (BehaviorTreeNode *)0x0) {
+      pBVar20 = treeInstance->tree->nodes + uVar17;
+      if (pBVar20 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x1a1,ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      BVar7 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar24->type * 8))(param_1,uVar20);
-      if (BVar7 != BT_RESULT_SUCCESS) break;
-      AVar11.action = param_1->instanceData[param_2].m_NodeData + 1;
-      param_1->instanceData[param_2].m_NodeData = AVar11;
+      BVar6 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar20->type * 8))(treeInstance,uVar17);
+      if (BVar6 != BT_RESULT_SUCCESS) break;
+      AVar10.action = treeInstance->instanceData[nodeIndex].m_NodeData + 1;
+      treeInstance->instanceData[nodeIndex].m_NodeData = AVar10;
     }
-    if (BVar7 != BT_RESULT_RUNNING) {
-      param_1->instanceData[param_2].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+    if (BVar6 != BT_RESULT_RUNNING) {
+      treeInstance->instanceData[nodeIndex].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
     }
-    BVar18 = pBVar21[param_2].resultOverride;
-    if (pBVar21[param_2].resultOverride == BT_RESULT_NO_OVERRIDE) {
-      BVar18 = BVar7;
+    BVar15 = pBVar18[nodeIndex].resultOverride;
+    if (pBVar18[nodeIndex].resultOverride == BT_RESULT_NO_OVERRIDE) {
+      BVar15 = BVar6;
     }
-    BVar7 = AI_BT_PostProcessDecorators(param_1,param_2,BVar18);
-    return BVar7;
+    BVar6 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,BVar15);
+    return BVar6;
   case BT_NODE_TYPE_ACTIVE_SELECTOR:
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x275,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree == (BehaviorTree *)0x0) {
+    if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x276,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
     }
-    pBVar21 = param_1->tree->nodes + param_2;
-    AVar2 = (AI_BT_TreeNodeInstDataUnion)(pBVar21->data).actionData.processFn;
-    uVar3 = (pBVar21->data).actionData.initFn;
+    pBVar18 = treeInstance->tree->nodes + nodeIndex;
+    AVar2 = (AI_BT_TreeNodeInstDataUnion)(pBVar18->data).actionData.processFn;
+    uVar3 = (pBVar18->data).actionData.initFn;
     if (AVar2 == (AI_BT_TreeNodeInstDataUnion)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x27d,ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
     }
-    AVar11 = param_1->instanceData[param_2].m_NodeData;
-    pAVar1 = param_1->instanceData + param_2;
+    AVar10 = treeInstance->instanceData[nodeIndex].m_NodeData;
+    pAVar1 = treeInstance->instanceData + nodeIndex;
     pAVar1->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
-    BVar7 = BT_RESULT_FAILURE;
+    BVar6 = BT_RESULT_FAILURE;
     pAVar1->m_tickedThisFrame = true;
-    if (((1 < pBVar21->schedule) && (AVar11 != (AI_BT_TreeNodeInstDataUnion)0x0)) &&
-       (bVar9 = AI_BT_IsScheduledTick(param_1,pBVar21,pAVar1), !bVar9)) {
-      pAVar1->m_NodeData = AVar11;
+    if (((1 < pBVar18->schedule) && (AVar10 != (AI_BT_TreeNodeInstDataUnion)0x0)) &&
+       (bVar8 = AI_BT_IsScheduledTick(treeInstance,pBVar18,pAVar1), !bVar8)) {
+      pAVar1->m_NodeData = AVar10;
     }
-    AI_BT_InitProcessDecorators(param_1,param_2);
-    AVar12 = pAVar1->m_NodeData;
-    uVar20 = (uint)uVar3;
-    while ((ushort)AVar12 < (ushort)AVar2) {
-      uVar19 = (ushort)AVar12 + uVar20;
-      if (0x27f < uVar19) {
+    AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+    AVar11 = pAVar1->m_NodeData;
+    uVar17 = (uint)uVar3;
+    while ((ushort)AVar11 < (ushort)AVar2) {
+      uVar16 = (ushort)AVar11 + uVar17;
+      if (0x27f < uVar16) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x19f,ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
       }
-      pBVar24 = param_1->tree->nodes + uVar19;
-      if (pBVar24 == (BehaviorTreeNode *)0x0) {
+      pBVar20 = treeInstance->tree->nodes + uVar16;
+      if (pBVar20 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x1a1,ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      BVar7 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar24->type * 8))(param_1,uVar19);
-      if (BVar7 != BT_RESULT_FAILURE) break;
-      AVar12.action = pAVar1->m_NodeData + 1;
-      pAVar1->m_NodeData = AVar12;
+      BVar6 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar20->type * 8))(treeInstance,uVar16);
+      if (BVar6 != BT_RESULT_FAILURE) break;
+      AVar11.action = pAVar1->m_NodeData + 1;
+      pAVar1->m_NodeData = AVar11;
     }
-    if ((ushort)pAVar1->m_NodeData < (ushort)AVar11) {
-      AI_BT_CallTerminate(param_1,(ushort)AVar11 + uVar20);
+    if ((ushort)pAVar1->m_NodeData < (ushort)AVar10) {
+      AI_BT_CallTerminate(treeInstance,(ushort)AVar10 + uVar17);
     }
-    if (BVar7 != BT_RESULT_RUNNING) {
+    if (BVar6 != BT_RESULT_RUNNING) {
       pAVar1->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
     }
-    BVar18 = pBVar21->resultOverride;
-    if (pBVar21->resultOverride == BT_RESULT_NO_OVERRIDE) {
-      BVar18 = BVar7;
+    BVar15 = pBVar18->resultOverride;
+    if (pBVar18->resultOverride == BT_RESULT_NO_OVERRIDE) {
+      BVar15 = BVar6;
     }
-    BVar7 = AI_BT_PostProcessDecorators(param_1,param_2,BVar18);
-    return BVar7;
+    BVar6 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,BVar15);
+    return BVar6;
   case BT_NODE_TYPE_ACTIVE_SEQUENCE:
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",699,
                          ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree == (BehaviorTree *)0x0) {
+    if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",700,
                          ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
     }
-    pBVar21 = param_1->tree->nodes + param_2;
-    AVar2 = (AI_BT_TreeNodeInstDataUnion)(pBVar21->data).actionData.processFn;
-    uVar3 = (pBVar21->data).actionData.initFn;
+    pBVar18 = treeInstance->tree->nodes + nodeIndex;
+    AVar2 = (AI_BT_TreeNodeInstDataUnion)(pBVar18->data).actionData.processFn;
+    uVar3 = (pBVar18->data).actionData.initFn;
     if (AVar2 == (AI_BT_TreeNodeInstDataUnion)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x2c3,ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
     }
-    AVar11 = param_1->instanceData[param_2].m_NodeData;
-    pAVar1 = param_1->instanceData + param_2;
+    AVar10 = treeInstance->instanceData[nodeIndex].m_NodeData;
+    pAVar1 = treeInstance->instanceData + nodeIndex;
     pAVar1->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
-    BVar7 = BT_RESULT_FAILURE;
+    BVar6 = BT_RESULT_FAILURE;
     pAVar1->m_tickedThisFrame = true;
-    if (((1 < pBVar21->schedule) && (AVar11 != (AI_BT_TreeNodeInstDataUnion)0x0)) &&
-       (bVar9 = AI_BT_IsScheduledTick(param_1,pBVar21,pAVar1), !bVar9)) {
-      pAVar1->m_NodeData = AVar11;
+    if (((1 < pBVar18->schedule) && (AVar10 != (AI_BT_TreeNodeInstDataUnion)0x0)) &&
+       (bVar8 = AI_BT_IsScheduledTick(treeInstance,pBVar18,pAVar1), !bVar8)) {
+      pAVar1->m_NodeData = AVar10;
     }
-    AI_BT_InitProcessDecorators(param_1,param_2);
-    AVar12 = pAVar1->m_NodeData;
-    uVar20 = (uint)uVar3;
-    while ((ushort)AVar12 < (ushort)AVar2) {
-      uVar19 = (ushort)AVar12 + uVar20;
-      if (0x27f < uVar19) {
+    AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+    AVar11 = pAVar1->m_NodeData;
+    uVar17 = (uint)uVar3;
+    while ((ushort)AVar11 < (ushort)AVar2) {
+      uVar16 = (ushort)AVar11 + uVar17;
+      if (0x27f < uVar16) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x19f,ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
       }
-      pBVar24 = param_1->tree->nodes + uVar19;
-      if (pBVar24 == (BehaviorTreeNode *)0x0) {
+      pBVar20 = treeInstance->tree->nodes + uVar16;
+      if (pBVar20 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x1a1,ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      BVar7 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar24->type * 8))(param_1,uVar19);
-      if (BVar7 != BT_RESULT_SUCCESS) break;
-      AVar12.action = pAVar1->m_NodeData + 1;
-      pAVar1->m_NodeData = AVar12;
+      BVar6 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar20->type * 8))(treeInstance,uVar16);
+      if (BVar6 != BT_RESULT_SUCCESS) break;
+      AVar11.action = pAVar1->m_NodeData + 1;
+      pAVar1->m_NodeData = AVar11;
     }
-    if ((ushort)pAVar1->m_NodeData < (ushort)AVar11) {
-      AI_BT_CallTerminate(param_1,(ushort)AVar11 + uVar20);
+    if ((ushort)pAVar1->m_NodeData < (ushort)AVar10) {
+      AI_BT_CallTerminate(treeInstance,(ushort)AVar10 + uVar17);
     }
-    if (BVar7 != BT_RESULT_RUNNING) {
+    if (BVar6 != BT_RESULT_RUNNING) {
       pAVar1->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
     }
-    BVar18 = pBVar21->resultOverride;
-    if (pBVar21->resultOverride == BT_RESULT_NO_OVERRIDE) {
-      BVar18 = BVar7;
+    BVar15 = pBVar18->resultOverride;
+    if (pBVar18->resultOverride == BT_RESULT_NO_OVERRIDE) {
+      BVar15 = BVar6;
     }
-    BVar7 = AI_BT_PostProcessDecorators(param_1,param_2,BVar18);
-    return BVar7;
+    BVar6 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,BVar15);
+    return BVar6;
   case BT_NODE_TYPE_PARALLEL:
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x2ff,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree != (BehaviorTree *)0x0) {
-      pBVar21 = param_1->tree->nodes;
-      AVar2 = (AI_BT_TreeNodeInstDataUnion)pBVar21[param_2].data.actionData.processFn;
-      uVar3 = pBVar21[param_2].data.actionData.initFn;
+    if (treeInstance->tree != (BehaviorTree *)0x0) {
+      pBVar18 = treeInstance->tree->nodes;
+      AVar2 = (AI_BT_TreeNodeInstDataUnion)pBVar18[nodeIndex].data.actionData.processFn;
+      uVar3 = pBVar18[nodeIndex].data.actionData.initFn;
       if (AVar2 == (AI_BT_TreeNodeInstDataUnion)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x307,ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
       }
-      pAVar1 = param_1->instanceData + param_2;
+      pAVar1 = treeInstance->instanceData + nodeIndex;
       pAVar1->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
       pAVar1->m_tickedThisFrame = true;
-      AI_BT_InitProcessDecorators(param_1,param_2);
-      AVar11 = pAVar1->m_NodeData;
-      BVar7 = BT_RESULT_FAILURE;
+      AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+      AVar10 = pAVar1->m_NodeData;
+      BVar6 = BT_RESULT_FAILURE;
       while( true ) {
-        if ((ushort)AVar2 <= (ushort)AVar11) {
-          BVar18 = pBVar21[param_2].resultOverride;
-          if (pBVar21[param_2].resultOverride == BT_RESULT_NO_OVERRIDE) {
-            BVar18 = BVar7;
+        if ((ushort)AVar2 <= (ushort)AVar10) {
+          BVar15 = pBVar18[nodeIndex].resultOverride;
+          if (pBVar18[nodeIndex].resultOverride == BT_RESULT_NO_OVERRIDE) {
+            BVar15 = BVar6;
           }
-          BVar7 = AI_BT_PostProcessDecorators(param_1,param_2,BVar18);
-          return BVar7;
+          BVar6 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,BVar15);
+          return BVar6;
         }
-        uVar20 = (uint)(ushort)AVar11 + (uint)uVar3;
-        if (0x27f < uVar20) break;
-        pBVar24 = param_1->tree->nodes + uVar20;
-        if (pBVar24 == (BehaviorTreeNode *)0x0) {
+        uVar17 = (uint)(ushort)AVar10 + (uint)uVar3;
+        if (0x27f < uVar17) break;
+        pBVar20 = treeInstance->tree->nodes + uVar17;
+        if (pBVar20 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                              0x1a1,ASSERT_TYPE_ASSERT,"(node)","%s");
         }
-        cVar6 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar24->type * 8))(param_1,uVar20);
-        if (cVar6 == '\x02') {
-          BVar7 = BT_RESULT_RUNNING;
+        cVar5 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar20->type * 8))(treeInstance,uVar17);
+        if (cVar5 == '\x02') {
+          BVar6 = BT_RESULT_RUNNING;
         }
-        else if ((BVar7 != BT_RESULT_RUNNING) && (cVar6 == '\x01')) {
-          BVar7 = BT_RESULT_SUCCESS;
+        else if ((BVar6 != BT_RESULT_RUNNING) && (cVar5 == '\x01')) {
+          BVar6 = BT_RESULT_SUCCESS;
         }
-        AVar11.action = pAVar1->m_NodeData + 1;
-        pAVar1->m_NodeData = AVar11;
+        AVar10.action = pAVar1->m_NodeData + 1;
+        pAVar1->m_NodeData = AVar10;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
@@ -1148,26 +1149,26 @@ BehaviorTreeResult __cdecl AI_BT_CallTick(AI_BT_TreeAssetInstance *param_1,uint 
   case BT_NODE_TYPE_BSM:
     break;
   case BT_NODE_TYPE_ACTION:
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x460,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree == (BehaviorTree *)0x0) {
+    if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x461,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
     }
     Profile_Begin(0x120);
-    pBVar21 = param_1->tree->nodes + param_2;
-    if ((pBVar21->data).actionData.processFn == 0xffff) {
-      BVar7 = BT_RESULT_INVALID;
+    pBVar18 = treeInstance->tree->nodes + nodeIndex;
+    if ((pBVar18->data).actionData.processFn == 0xffff) {
+      BVar6 = BT_RESULT_INVALID;
     }
     else {
-      pAVar1 = param_1->instanceData + param_2;
+      pAVar1 = treeInstance->instanceData + nodeIndex;
       pAVar1->m_tickedThisFrame = true;
-      AI_BT_InitProcessDecorators(param_1,param_2);
-      if (((pBVar21->data).actionData.initFn != 0xffff) &&
+      AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+      if (((pBVar18->data).actionData.initFn != 0xffff) &&
          ((pAVar1->m_NodeData).action.m_bRunning == false)) {
         if ((pAVar1->m_NodeData).action.m_poolIdx != '\0') {
                     /* WARNING: Subroutine does not return */
@@ -1176,12 +1177,12 @@ BehaviorTreeResult __cdecl AI_BT_CallTick(AI_BT_TreeAssetInstance *param_1,uint 
                              "(instanceData->m_NodeData.action.m_poolIdx == 0)",
                              "%s\n\taction %s likely leaked its instance data.");
         }
-        AI_BT_CallFunction(param_1->entnum,pBVar21,param_1->tree,param_2,
-                           (uint)(pBVar21->data).actionData.initFn,0xffff,
-                           (pBVar21->data).actionData.bInitBuiltin,(uchar *)pAVar1);
+        AI_BT_CallFunction(treeInstance->entnum,pBVar18,treeInstance->tree,nodeIndex,
+                           (uint)(pBVar18->data).actionData.initFn,0xffff,
+                           (pBVar18->data).actionData.bInitBuiltin,(uchar *)pAVar1);
       }
-      uVar20 = param_1->entnum;
-      if (0x7ff < uVar20) {
+      uVar17 = treeInstance->entnum;
+      if (0x7ff < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -1192,43 +1193,43 @@ BehaviorTreeResult __cdecl AI_BT_CallTick(AI_BT_TreeAssetInstance *param_1,uint 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if (g_entities[(int)uVar20].r.isInUse != g_entityIsInUse[(int)uVar20]) {
+      if (g_entities[(int)uVar17].r.isInUse != g_entityIsInUse[(int)uVar17]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[(int)uVar20] == '\0') {
+      if (g_entityIsInUse[(int)uVar17] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x47d,ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( treeInstance->entnum ))",
                            "%s\n\tPlease don\'t delete the AI from inside its BT tick.");
       }
-      uVar3 = (pBVar21->data).actionData.processArgsFn;
-      uVar4 = (pBVar21->data).actionData.processFn;
-      pBVar5 = param_1->tree;
-      iVar13 = param_1->entnum;
-      if ((pBVar21->data).actionData.bProcessBuiltin == false) {
-        pgVar23 = g_entities + iVar13;
-        iVar13 = AI_BT_GetFunction(pBVar5,(uint)uVar4);
+      uVar3 = (pBVar18->data).actionData.processArgsFn;
+      uVar4 = (pBVar18->data).actionData.processFn;
+      pTree = treeInstance->tree;
+      iVar12 = treeInstance->entnum;
+      if ((pBVar18->data).actionData.bProcessBuiltin == false) {
+        ent = g_entities + iVar12;
+        iVar12 = AI_BT_GetFunction(pTree,(uint)uVar4);
         Profile_Begin(0x121);
-        pcVar16 = va("BT %s %s");
-        Sys_ProfBeginNamedEvent(0xffffffff,pcVar16);
-        psVar17 = ScriptContext_Server();
-        Scr_AddInt(psVar17,param_2);
-        uVar20 = GScr_ExecEntThreadWithReturnValue
-                           (pgVar23,iVar13,1,Scr_ExecThreadCallback_UnsignedWithErrorMsg,
-                            pBVar21->name,&stack0x00000010);
+        pcVar14 = va("BT %s %s");
+        Sys_ProfBeginNamedEvent(0xffffffff,pcVar14);
+        scrContext = ScriptContext_Server();
+        Scr_AddInt(scrContext,nodeIndex);
+        uVar17 = GScr_ExecEntThreadWithReturnValue
+                           (ent,iVar12,1,Scr_ExecThreadCallback_UnsignedWithErrorMsg,pBVar18->name,
+                            &stack0x00000010);
         Sys_ProfEndNamedEvent();
         Profile_EndInternal((double *)0x0);
-        AI_BT_ValidateThreadState(pBVar21,uVar20);
-        Scr_FreeThread(psVar17,uVar20);
-        BVar7 = (BehaviorTreeResult)uVar3;
+        AI_BT_ValidateThreadState(pBVar18,uVar17);
+        Scr_FreeThread(scrContext,uVar17);
+        BVar6 = (BehaviorTreeResult)uVar3;
       }
       else {
-        pcVar16 = va("BTBltin %s");
-        Sys_ProfBeginNamedEvent(0xffffffff,pcVar16);
+        pcVar14 = va("BTBltin %s");
+        Sys_ProfBeginNamedEvent(0xffffffff,pcVar14);
         if (0x3b < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
@@ -1238,233 +1239,234 @@ BehaviorTreeResult __cdecl AI_BT_CallTick(AI_BT_TreeAssetInstance *param_1,uint 
                              "funcID doesn\'t index ARRAY_COUNT( s_BTBuiltinFuncs )\n\t%i not in [0, %i)"
                             );
         }
-        iVar13 = (*s_BTBuiltinFuncs[uVar4].m_Func)(pBVar5,iVar13,param_2,(int)uVar3,(uchar *)pAVar1)
-        ;
-        BVar7 = (BehaviorTreeResult)iVar13;
+        iVar12 = (*s_BTBuiltinFuncs[uVar4].m_Func)
+                           (pTree,iVar12,nodeIndex,(int)uVar3,(uchar *)pAVar1);
+        BVar6 = (BehaviorTreeResult)iVar12;
         Sys_ProfEndNamedEvent();
       }
-      if (BVar7 == BT_RESULT_RUNNING) {
+      if (BVar6 == BT_RESULT_RUNNING) {
         (pAVar1->m_NodeData).action.m_bRunning = true;
       }
       else {
-        uVar3 = (pBVar21->data).actionData.terminateFn;
+        uVar3 = (pBVar18->data).actionData.terminateFn;
         if (uVar3 != 0xffff) {
-          AI_BT_CallFunction(param_1->entnum,pBVar21,param_1->tree,param_2,(uint)uVar3,0xffff,
-                             (pBVar21->data).actionData.bTerminateBuiltin,(uchar *)pAVar1);
+          AI_BT_CallFunction(treeInstance->entnum,pBVar18,treeInstance->tree,nodeIndex,(uint)uVar3,
+                             0xffff,(pBVar18->data).actionData.bTerminateBuiltin,(uchar *)pAVar1);
         }
         (pAVar1->m_NodeData).action.m_bRunning = false;
       }
-      BVar18 = pBVar21->resultOverride;
-      if (pBVar21->resultOverride == BT_RESULT_NO_OVERRIDE) {
-        BVar18 = BVar7;
+      BVar15 = pBVar18->resultOverride;
+      if (pBVar18->resultOverride == BT_RESULT_NO_OVERRIDE) {
+        BVar15 = BVar6;
       }
-      BVar7 = AI_BT_PostProcessDecorators(param_1,param_2,BVar18);
+      BVar6 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,BVar15);
     }
     Profile_EndInternal((double *)0x0);
-    return BVar7;
+    return BVar6;
   case BT_NODE_TYPE_NEGATE:
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x3d6,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree == (BehaviorTree *)0x0) {
+    if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x3d7,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
     }
-    pBVar21 = param_1->tree->nodes;
-    param_1->instanceData[param_2].m_tickedThisFrame = true;
-    if (pBVar21[param_2].data.actionData.processFn != 1) {
+    pBVar18 = treeInstance->tree->nodes;
+    treeInstance->instanceData[nodeIndex].m_tickedThisFrame = true;
+    if (pBVar18[nodeIndex].data.actionData.processFn != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x3e2,ASSERT_TYPE_ASSERT,"(childCount == 1)","%s");
     }
-    BVar7 = AI_BT_CallTick(param_1,(uint)pBVar21[param_2].data.actionData.initFn);
-    if (BVar7 == BT_RESULT_FAILURE) {
+    BVar6 = AI_BT_CallTick(treeInstance,(uint)pBVar18[nodeIndex].data.actionData.initFn);
+    if (BVar6 == BT_RESULT_FAILURE) {
       return BT_RESULT_SUCCESS;
     }
-    if (BVar7 == BT_RESULT_SUCCESS) {
-      BVar7 = BT_RESULT_FAILURE;
+    if (BVar6 == BT_RESULT_SUCCESS) {
+      BVar6 = BT_RESULT_FAILURE;
     }
-    return BVar7;
+    return BVar6;
   case BT_NODE_TYPE_COUNT:
   case 0x13:
     Com_PrintError(0x12,"Calling invalid behaviour terminate\n");
     return BT_RESULT_SUCCESS;
   default:
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x4f7,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree == (BehaviorTree *)0x0) {
+    if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x4f8,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
     }
-    bVar9 = false;
-    pBVar21 = param_1->tree->nodes;
-    param_1->instanceData[param_2].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
-    uVar3 = pBVar21[param_2].data.actionData.processFn;
-    uVar4 = pBVar21[param_2].data.actionData.initFn;
-    uVar20 = (uint)uVar4;
+    bVar8 = false;
+    pBVar18 = treeInstance->tree->nodes;
+    treeInstance->instanceData[nodeIndex].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+    uVar3 = pBVar18[nodeIndex].data.actionData.processFn;
+    uVar4 = pBVar18[nodeIndex].data.actionData.initFn;
+    uVar17 = (uint)uVar4;
     if (uVar3 != 0) {
       do {
-        bVar8 = AI_BT_IsDescendantRunning(param_1,uVar20);
-        if (bVar8) {
-          bVar9 = AI_BT_CallTerminate(param_1,uVar20);
+        bVar7 = AI_BT_IsDescendantRunning(treeInstance,uVar17);
+        if (bVar7) {
+          bVar8 = AI_BT_CallTerminate(treeInstance,uVar17);
           break;
         }
-        uVar20 = uVar20 + 1;
-      } while (uVar20 - uVar4 < (uint)uVar3);
+        uVar17 = uVar17 + 1;
+      } while (uVar17 - uVar4 < (uint)uVar3);
     }
-    AI_BT_TerminateProcessDecorators(param_1,param_2,bVar9);
-    return bVar9;
+    AI_BT_TerminateProcessDecorators(treeInstance,nodeIndex,bVar8);
+    return bVar8;
   case BT_NODE_TYPE_NEGATE|BT_NODE_TYPE_ACTION:
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x515,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree == (BehaviorTree *)0x0) {
+    if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x516,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
     }
-    bVar25 = false;
-    pBVar21 = param_1->tree->nodes;
-    uVar3 = pBVar21[param_2].data.actionData.processFn;
-    uVar20 = (uint)pBVar21[param_2].data.actionData.initFn;
+    bDidTerminate = false;
+    pBVar18 = treeInstance->tree->nodes;
+    uVar3 = pBVar18[nodeIndex].data.actionData.processFn;
+    uVar17 = (uint)pBVar18[nodeIndex].data.actionData.initFn;
     if (uVar3 != 0) {
-      uVar22 = (ulonglong)uVar3;
+      uVar19 = (ulonglong)uVar3;
       do {
-        bVar9 = AI_BT_IsDescendantRunning(param_1,uVar20);
-        if (bVar9) {
-          if (0x27f < uVar20) {
+        bVar8 = AI_BT_IsDescendantRunning(treeInstance,uVar17);
+        if (bVar8) {
+          if (0x27f < uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp"
                                ,0x1a8,ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
           }
-          if (param_1->tree == (BehaviorTree *)0x0) {
+          if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp"
                                ,0x1aa,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
           }
-          pBVar21 = param_1->tree->nodes + uVar20;
-          if (pBVar21 == (BehaviorTreeNode *)0x0) {
+          pBVar18 = treeInstance->tree->nodes + uVar17;
+          if (pBVar18 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp"
                                ,0x1ac,ASSERT_TYPE_ASSERT,"(node)","%s");
           }
-          bVar10 = (*(code *)(&s_terminateFunctions)[pBVar21->type])(param_1,uVar20);
-          bVar25 = bVar25 | bVar10;
+          bVar9 = (*(code *)(&s_terminateFunctions)[pBVar18->type])(treeInstance,uVar17);
+          bDidTerminate = bDidTerminate | bVar9;
         }
-        uVar20 = uVar20 + 1;
-        uVar22 = uVar22 - 1;
-      } while (uVar22 != 0);
+        uVar17 = uVar17 + 1;
+        uVar19 = uVar19 - 1;
+      } while (uVar19 != 0);
     }
-    AI_BT_TerminateProcessDecorators(param_1,param_2,(bool)bVar25);
-    return bVar25;
+    AI_BT_TerminateProcessDecorators(treeInstance,nodeIndex,(bool)bDidTerminate);
+    return bDidTerminate;
   case 0x11:
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x4a8,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree == (BehaviorTree *)0x0) {
+    if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x4a9,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
     }
     Profile_Begin(0x120);
-    pBVar21 = param_1->tree->nodes + param_2;
-    pAVar1 = param_1->instanceData + param_2;
-    BVar7 = BT_RESULT_FAILURE;
+    pBVar18 = treeInstance->tree->nodes + nodeIndex;
+    pAVar1 = treeInstance->instanceData + nodeIndex;
+    BVar6 = BT_RESULT_FAILURE;
     if ((pAVar1->m_NodeData).action.m_bRunning != false) {
-      BVar7 = BT_RESULT_SUCCESS;
-      uVar3 = (pBVar21->data).actionData.terminateFn;
+      BVar6 = BT_RESULT_SUCCESS;
+      uVar3 = (pBVar18->data).actionData.terminateFn;
       if (uVar3 != 0xffff) {
-        AI_BT_CallFunction(param_1->entnum,pBVar21,param_1->tree,param_2,(uint)uVar3,0xffff,
-                           (pBVar21->data).actionData.bTerminateBuiltin,(uchar *)pAVar1);
+        AI_BT_CallFunction(treeInstance->entnum,pBVar18,treeInstance->tree,nodeIndex,(uint)uVar3,
+                           0xffff,(pBVar18->data).actionData.bTerminateBuiltin,(uchar *)pAVar1);
         (pAVar1->m_NodeData).action.m_bRunning = false;
       }
     }
     Profile_EndInternal((double *)0x0);
-    return BVar7;
+    return BVar6;
   }
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x387,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x388,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  pBVar21 = param_1->tree->nodes;
-  AVar2 = (AI_BT_TreeNodeInstDataUnion)pBVar21[param_2].data.actionData.processFn;
-  uVar3 = pBVar21[param_2].data.actionData.initFn;
+  pBVar18 = treeInstance->tree->nodes;
+  AVar2 = (AI_BT_TreeNodeInstDataUnion)pBVar18[nodeIndex].data.actionData.processFn;
+  uVar3 = pBVar18[nodeIndex].data.actionData.initFn;
   if (AVar2 == (AI_BT_TreeNodeInstDataUnion)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x38f,
                        ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
   }
-  param_1->instanceData[param_2].m_tickedThisFrame = true;
-  AI_BT_InitProcessDecorators(param_1,param_2);
-  if (param_1->tree->nodes[uVar3].type != BT_NODE_TYPE_ACTION) {
+  treeInstance->instanceData[nodeIndex].m_tickedThisFrame = true;
+  AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+  if (treeInstance->tree->nodes[uVar3].type != BT_NODE_TYPE_ACTION) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x39b,
                        ASSERT_TYPE_ASSERT,"(pUpdateNode->type == BT_NODE_TYPE_ACTION)","%s");
   }
-  sVar14 = AI_BT_ActionStringTick(param_1,(uint)uVar3);
-  AVar11 = param_1->instanceData[param_2].m_NodeData;
-  if (sVar14 == 0) {
-    if ((AVar11 == (AI_BT_TreeNodeInstDataUnion)0x0) || ((ushort)AVar2 <= (ushort)AVar11)) {
-      BVar7 = BT_RESULT_FAILURE;
+  sVar13 = AI_BT_ActionStringTick(treeInstance,(uint)uVar3);
+  AVar10 = treeInstance->instanceData[nodeIndex].m_NodeData;
+  if (sVar13 == 0) {
+    if ((AVar10 == (AI_BT_TreeNodeInstDataUnion)0x0) || ((ushort)AVar2 <= (ushort)AVar10)) {
+      BVar6 = BT_RESULT_FAILURE;
       goto LAB_140c528f2;
     }
-    AI_BT_CallTerminate(param_1,(uint)(ushort)AVar11 + (uint)uVar3);
+    AI_BT_CallTerminate(treeInstance,(uint)(ushort)AVar10 + (uint)uVar3);
   }
   else {
-    uVar20 = 1;
-    bVar9 = false;
-    param_1->instanceData[param_2].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x1;
+    uVar17 = 1;
+    bVar8 = false;
+    treeInstance->instanceData[nodeIndex].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x1;
     if (1 < (ushort)AVar2) {
       do {
-        sVar15 = SL_GetString(param_1->tree->nodes[uVar20 + uVar3].name,0);
-        SL_RemoveRefToString(sVar15);
-        if (sVar15 == sVar14) {
-          bVar9 = true;
+        stringValue = SL_GetString(treeInstance->tree->nodes[uVar17 + uVar3].name,0);
+        SL_RemoveRefToString(stringValue);
+        if (stringValue == sVar13) {
+          bVar8 = true;
           goto LAB_140c5289f;
         }
-        AVar12.action = param_1->instanceData[param_2].m_NodeData + 1;
-        param_1->instanceData[param_2].m_NodeData = AVar12;
-        uVar20 = (uint)(ushort)AVar12;
-      } while ((ushort)AVar12 < (ushort)AVar2);
-      bVar9 = false;
+        AVar11.action = treeInstance->instanceData[nodeIndex].m_NodeData + 1;
+        treeInstance->instanceData[nodeIndex].m_NodeData = AVar11;
+        uVar17 = (uint)(ushort)AVar11;
+      } while ((ushort)AVar11 < (ushort)AVar2);
+      bVar8 = false;
     }
 LAB_140c5289f:
-    if ((AVar11 != (AI_BT_TreeNodeInstDataUnion)0x0) &&
-       (param_1->instanceData[param_2].m_NodeData != AVar11)) {
-      AI_BT_CallTerminate(param_1,(uint)(ushort)AVar11 + (uint)uVar3);
+    if ((AVar10 != (AI_BT_TreeNodeInstDataUnion)0x0) &&
+       (treeInstance->instanceData[nodeIndex].m_NodeData != AVar10)) {
+      AI_BT_CallTerminate(treeInstance,(uint)(ushort)AVar10 + (uint)uVar3);
     }
-    if (bVar9) {
-      BVar7 = AI_BT_CallTick(param_1,(uint)(ushort)param_1->instanceData[param_2].m_NodeData +
-                                     (uint)uVar3);
+    if (bVar8) {
+      BVar6 = AI_BT_CallTick(treeInstance,
+                             (uint)(ushort)treeInstance->instanceData[nodeIndex].m_NodeData +
+                             (uint)uVar3);
       goto LAB_140c528f2;
     }
   }
-  BVar7 = BT_RESULT_FAILURE;
-  param_1->instanceData[param_2].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+  BVar6 = BT_RESULT_FAILURE;
+  treeInstance->instanceData[nodeIndex].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
 LAB_140c528f2:
-  BVar18 = pBVar21[param_2].resultOverride;
-  if (pBVar21[param_2].resultOverride == BT_RESULT_NO_OVERRIDE) {
-    BVar18 = BVar7;
+  BVar15 = pBVar18[nodeIndex].resultOverride;
+  if (pBVar18[nodeIndex].resultOverride == BT_RESULT_NO_OVERRIDE) {
+    BVar15 = BVar6;
   }
-  BVar7 = AI_BT_PostProcessDecorators(param_1,param_2,BVar18);
-  return BVar7;
+  BVar6 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,BVar15);
+  return BVar6;
 }
 
 
@@ -1472,148 +1474,149 @@ LAB_140c528f2:
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl AI_BT_CallTerminate(AI_BT_TreeAssetInstance *param_1,uint param_2)
+bool __cdecl AI_BT_CallTerminate(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
-  AI_BT_TreeNodeInstanceData *pAVar1;
+  AI_BT_TreeNodeInstanceData *pInOutInstIndex;
+  ushort uVar1;
   ushort uVar2;
-  ushort uVar3;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  byte bVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  BehaviorTreeNode *pBVar9;
-  byte bVar10;
+  byte bVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  BehaviorTreeNode *pBVar8;
+  byte bDidTerminate;
   
-  if (0x27f < param_2) {
+  if (0x27f < nodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x1a8,
                        ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
   }
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x1a9,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  pBVar9 = param_1->tree->nodes + param_2;
-  if (pBVar9 == (BehaviorTreeNode *)0x0) {
+  pBVar8 = treeInstance->tree->nodes + nodeIndex;
+  if (pBVar8 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x1ac,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
                     /* WARNING (jumptable): Sanity check requires truncation of jumptable */
                     /* WARNING: Could not find normalized switch variable to match jumptable */
-  switch(pBVar9->type) {
+  switch(pBVar8->type) {
   case BT_NODE_TYPE_INVALID:
   case BT_NODE_TYPE_PREFAB:
     Com_PrintError(0x12,"Calling invalid behaviour terminate\n");
     return true;
   case BT_NODE_TYPE_PARALLEL:
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x515,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree == (BehaviorTree *)0x0) {
+    if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x516,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
     }
-    bVar10 = false;
-    pBVar9 = param_1->tree->nodes;
-    uVar2 = pBVar9[param_2].data.actionData.processFn;
-    uVar7 = (uint)pBVar9[param_2].data.actionData.initFn;
-    if (uVar2 != 0) {
-      uVar8 = (ulonglong)uVar2;
+    bDidTerminate = false;
+    pBVar8 = treeInstance->tree->nodes;
+    uVar1 = pBVar8[nodeIndex].data.actionData.processFn;
+    uVar6 = (uint)pBVar8[nodeIndex].data.actionData.initFn;
+    if (uVar1 != 0) {
+      uVar7 = (ulonglong)uVar1;
       do {
-        bVar5 = AI_BT_IsDescendantRunning(param_1,uVar7);
-        if (bVar5) {
-          if (0x27f < uVar7) {
+        bVar4 = AI_BT_IsDescendantRunning(treeInstance,uVar6);
+        if (bVar4) {
+          if (0x27f < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp"
                                ,0x1a8,ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
           }
-          if (param_1->tree == (BehaviorTree *)0x0) {
+          if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp"
                                ,0x1aa,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
           }
-          pBVar9 = param_1->tree->nodes + uVar7;
-          if (pBVar9 == (BehaviorTreeNode *)0x0) {
+          pBVar8 = treeInstance->tree->nodes + uVar6;
+          if (pBVar8 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp"
                                ,0x1ac,ASSERT_TYPE_ASSERT,"(node)","%s");
           }
-          bVar6 = (*(code *)(&s_terminateFunctions)[pBVar9->type])(param_1,uVar7);
-          bVar10 = bVar10 | bVar6;
+          bVar5 = (*(code *)(&s_terminateFunctions)[pBVar8->type])(treeInstance,uVar6);
+          bDidTerminate = bDidTerminate | bVar5;
         }
-        uVar7 = uVar7 + 1;
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
+        uVar6 = uVar6 + 1;
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
     }
-    AI_BT_TerminateProcessDecorators(param_1,param_2,(bool)bVar10);
-    return (bool)bVar10;
+    AI_BT_TerminateProcessDecorators(treeInstance,nodeIndex,(bool)bDidTerminate);
+    return (bool)bDidTerminate;
   case BT_NODE_TYPE_ACTION:
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x4a8,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree != (BehaviorTree *)0x0) {
+    if (treeInstance->tree != (BehaviorTree *)0x0) {
       Profile_Begin(0x120);
-      pBVar9 = param_1->tree->nodes + param_2;
-      pAVar1 = param_1->instanceData + param_2;
-      bVar5 = false;
-      if ((pAVar1->m_NodeData).action.m_bRunning != false) {
-        bVar5 = true;
-        uVar2 = (pBVar9->data).actionData.terminateFn;
-        if (uVar2 != 0xffff) {
-          AI_BT_CallFunction(param_1->entnum,pBVar9,param_1->tree,param_2,(uint)uVar2,0xffff,
-                             (pBVar9->data).actionData.bTerminateBuiltin,(uchar *)pAVar1);
-          (pAVar1->m_NodeData).action.m_bRunning = false;
+      pBVar8 = treeInstance->tree->nodes + nodeIndex;
+      pInOutInstIndex = treeInstance->instanceData + nodeIndex;
+      bVar4 = false;
+      if ((pInOutInstIndex->m_NodeData).action.m_bRunning != false) {
+        bVar4 = true;
+        uVar1 = (pBVar8->data).actionData.terminateFn;
+        if (uVar1 != 0xffff) {
+          AI_BT_CallFunction(treeInstance->entnum,pBVar8,treeInstance->tree,nodeIndex,(uint)uVar1,
+                             0xffff,(pBVar8->data).actionData.bTerminateBuiltin,
+                             (uchar *)pInOutInstIndex);
+          (pInOutInstIndex->m_NodeData).action.m_bRunning = false;
         }
       }
       Profile_EndInternal((double *)0x0);
-      return bVar5;
+      return bVar4;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x4a9,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x4f7,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x4f8,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  bVar5 = false;
-  pBVar9 = param_1->tree->nodes;
-  param_1->instanceData[param_2].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
-  uVar2 = pBVar9[param_2].data.actionData.processFn;
-  uVar3 = pBVar9[param_2].data.actionData.initFn;
-  uVar7 = (uint)uVar3;
-  if (uVar2 != 0) {
+  bVar4 = false;
+  pBVar8 = treeInstance->tree->nodes;
+  treeInstance->instanceData[nodeIndex].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+  uVar1 = pBVar8[nodeIndex].data.actionData.processFn;
+  uVar2 = pBVar8[nodeIndex].data.actionData.initFn;
+  uVar6 = (uint)uVar2;
+  if (uVar1 != 0) {
     do {
-      bVar4 = AI_BT_IsDescendantRunning(param_1,uVar7);
-      if (bVar4) {
-        bVar5 = AI_BT_CallTerminate(param_1,uVar7);
+      bVar3 = AI_BT_IsDescendantRunning(treeInstance,uVar6);
+      if (bVar3) {
+        bVar4 = AI_BT_CallTerminate(treeInstance,uVar6);
         break;
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 - uVar3 < (uint)uVar2);
+      uVar6 = uVar6 + 1;
+    } while (uVar6 - uVar2 < (uint)uVar1);
   }
-  AI_BT_TerminateProcessDecorators(param_1,param_2,bVar5);
-  return bVar5;
+  AI_BT_TerminateProcessDecorators(treeInstance,nodeIndex,bVar4);
+  return bVar4;
 }
 
 
@@ -1649,11 +1652,11 @@ bool __cdecl AI_BT_CallTerminate(AI_BT_TreeAssetInstance *param_1,uint param_2)
 
 bool __cdecl
 AI_BT_IsScheduledTick
-          (AI_BT_TreeAssetInstance *param_1,BehaviorTreeNode *param_2,
-          AI_BT_TreeNodeInstanceData *param_3)
+          (AI_BT_TreeAssetInstance *treeInstance,BehaviorTreeNode *node,
+          AI_BT_TreeNodeInstanceData *instanceData)
 
 {
-  if (param_2->schedule < 2) {
+  if (node->schedule < 2) {
     return true;
   }
   if (level.frameDuration == 0) {
@@ -1666,14 +1669,14 @@ AI_BT_IsScheduledTick
                ((ulonglong)
                 (uint)((int)((longlong)level.time / (longlong)level.frameDuration) >> 0x1f) << 0x20
                | (longlong)level.time / (longlong)level.frameDuration & 0xffffffffU) %
-              (longlong)param_2->schedule) == param_1->entnum % param_2->schedule;
+              (longlong)node->schedule) == treeInstance->entnum % node->schedule;
 }
 
 
 // 140C54B40  AI_BT_HasInstance  (game/ai/ai_bt_tree_asset.cpp:448)
 // global s_treeAssetInstances 14a502938 HighGlobal undefined8 (8)
 
-bool __cdecl AI_BT_HasInstance(int param_1)
+bool __cdecl AI_BT_HasInstance(int entnum)
 
 {
   longlong lVar1;
@@ -1686,7 +1689,7 @@ bool __cdecl AI_BT_HasInstance(int param_1)
   lVar2 = lVar3;
   if (s_treeAssetInstances._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar1 + 0x20) < param_1) {
+      if (*(int *)(lVar1 + 0x20) < entnum) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -1698,7 +1701,7 @@ bool __cdecl AI_BT_HasInstance(int param_1)
     bVar4 = true;
     if (lVar3 == 0x14a502930) goto LAB_140c54b8c;
     lVar2 = 0x14a502930;
-    if (*(int *)(lVar3 + 0x20) <= param_1) {
+    if (*(int *)(lVar3 + 0x20) <= entnum) {
       lVar2 = lVar3;
     }
   }
@@ -1713,7 +1716,7 @@ LAB_140c54b8c:
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl AI_BT_Terminate(int param_1)
+void __cdecl AI_BT_Terminate(int entnum)
 
 {
   longlong lVar1;
@@ -1724,7 +1727,7 @@ void __cdecl AI_BT_Terminate(int param_1)
   lVar1 = s_treeAssetInstances._3088_8_;
   if (s_treeAssetInstances._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar1 + 0x20) < param_1) {
+      if (*(int *)(lVar1 + 0x20) < entnum) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -1733,7 +1736,7 @@ void __cdecl AI_BT_Terminate(int param_1)
       }
       lVar1 = lVar2;
     } while (lVar2 != 0);
-    if ((lVar3 != 0x14a502930) && (*(int *)(lVar3 + 0x20) <= param_1)) {
+    if ((lVar3 != 0x14a502930) && (*(int *)(lVar3 + 0x20) <= entnum)) {
       AI_BT_CallTerminate(*(AI_BT_TreeAssetInstance **)(lVar3 + 0x28),0);
       return;
     }
@@ -1757,56 +1760,56 @@ void __thiscall ProfileScopedNoSys::~ProfileScopedNoSys(ProfileScopedNoSys *this
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl AI_BT_Tick(int param_1)
+void __cdecl AI_BT_Tick(int entnum)
 
 {
-  AI_BT_TreeAssetInstance *pAVar1;
-  BehaviorTreeNode *pBVar2;
-  longlong lVar3;
-  bool *pbVar4;
+  AI_BT_TreeAssetInstance *treeInstance;
+  BehaviorTreeNode *pBVar1;
+  longlong lVar2;
+  bool *pbVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
   
-  lVar6 = 0x14a502930;
-  lVar5 = s_treeAssetInstances._3088_8_;
+  lVar5 = 0x14a502930;
+  lVar4 = s_treeAssetInstances._3088_8_;
   if (s_treeAssetInstances._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar5 + 0x20) < param_1) {
-        lVar3 = *(longlong *)(lVar5 + 0x18);
+      if (*(int *)(lVar4 + 0x20) < entnum) {
+        lVar2 = *(longlong *)(lVar4 + 0x18);
       }
       else {
-        lVar3 = *(longlong *)(lVar5 + 0x10);
-        lVar6 = lVar5;
+        lVar2 = *(longlong *)(lVar4 + 0x10);
+        lVar5 = lVar4;
       }
-      lVar5 = lVar3;
-    } while (lVar3 != 0);
-    if ((lVar6 != 0x14a502930) && (*(int *)(lVar6 + 0x20) <= param_1)) {
-      if (lVar6 == 0) {
+      lVar4 = lVar2;
+    } while (lVar2 != 0);
+    if ((lVar5 != 0x14a502930) && (*(int *)(lVar5 + 0x20) <= entnum)) {
+      if (lVar5 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      pAVar1 = *(AI_BT_TreeAssetInstance **)(lVar6 + 0x28);
-      if (pAVar1 != (AI_BT_TreeAssetInstance *)0x0) {
-        pbVar4 = &pAVar1->instanceData[0].m_tickedThisFrame;
-        lVar5 = 0x280;
+      treeInstance = *(AI_BT_TreeAssetInstance **)(lVar5 + 0x28);
+      if (treeInstance != (AI_BT_TreeAssetInstance *)0x0) {
+        pbVar3 = &treeInstance->instanceData[0].m_tickedThisFrame;
+        lVar4 = 0x280;
         do {
-          *pbVar4 = false;
-          pbVar4 = pbVar4 + 4;
-          lVar5 = lVar5 + -1;
-        } while (lVar5 != 0);
+          *pbVar3 = false;
+          pbVar3 = pbVar3 + 4;
+          lVar4 = lVar4 + -1;
+        } while (lVar4 != 0);
         SV_Profile_BeginEvent(SVPROF_AI_BT_TICK);
         Sys_ProfBeginNamedEvent(0xff0f0f0f,"SVPROF_AI_BT_TICK");
-        pBVar2 = pAVar1->tree->nodes;
-        if (pBVar2 == (BehaviorTreeNode *)0x0) {
+        pBVar1 = treeInstance->tree->nodes;
+        if (pBVar1 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                              0x1a1,ASSERT_TYPE_ASSERT,"(node)","%s");
         }
-        (**(code **)(&s_tickFunctions + (ulonglong)pBVar2->type * 8))(pAVar1,0);
+        (**(code **)(&s_tickFunctions + (ulonglong)pBVar1->type * 8))(treeInstance,0);
         SV_Profile_EndEvent(SVPROF_AI_BT_TICK);
         Sys_ProfEndNamedEvent();
-        AI_BT_DebugRender(pAVar1,param_1);
+        AI_BT_DebugRender(treeInstance,entnum);
       }
       return;
     }
@@ -1821,7 +1824,7 @@ void __cdecl AI_BT_Tick(int param_1)
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-BehaviorTreeResult __cdecl AI_BT_InvalidTick(AI_BT_TreeAssetInstance *param_1,uint param_2)
+BehaviorTreeResult __cdecl AI_BT_InvalidTick(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   Com_PrintError(0x12,"Calling invalid behaviour tick\n");
@@ -1833,7 +1836,7 @@ BehaviorTreeResult __cdecl AI_BT_InvalidTick(AI_BT_TreeAssetInstance *param_1,ui
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-BehaviorTreeResult __cdecl AI_BT_SelectorTick(AI_BT_TreeAssetInstance *param_1,uint param_2)
+BehaviorTreeResult __cdecl AI_BT_SelectorTick(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   AI_BT_TreeNodeInstDataUnion AVar1;
@@ -1841,58 +1844,58 @@ BehaviorTreeResult __cdecl AI_BT_SelectorTick(AI_BT_TreeAssetInstance *param_1,u
   BehaviorTreeNode *pBVar3;
   BehaviorTreeResult BVar4;
   AI_BT_TreeNodeInstDataUnion AVar5;
-  BehaviorTreeResult BVar6;
-  uint uVar7;
-  BehaviorTreeNode *pBVar8;
+  BehaviorTreeResult result;
+  uint uVar6;
+  BehaviorTreeNode *pBVar7;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x203,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x204,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  pBVar3 = param_1->tree->nodes;
-  AVar1 = (AI_BT_TreeNodeInstDataUnion)pBVar3[param_2].data.actionData.processFn;
-  uVar2 = pBVar3[param_2].data.actionData.initFn;
+  pBVar3 = treeInstance->tree->nodes;
+  AVar1 = (AI_BT_TreeNodeInstDataUnion)pBVar3[nodeIndex].data.actionData.processFn;
+  uVar2 = pBVar3[nodeIndex].data.actionData.initFn;
   if (AVar1 == (AI_BT_TreeNodeInstDataUnion)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x20b,
                        ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
   }
-  param_1->instanceData[param_2].m_tickedThisFrame = true;
+  treeInstance->instanceData[nodeIndex].m_tickedThisFrame = true;
   BVar4 = BT_RESULT_FAILURE;
-  AI_BT_InitProcessDecorators(param_1,param_2);
-  AVar5 = param_1->instanceData[param_2].m_NodeData;
+  AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+  AVar5 = treeInstance->instanceData[nodeIndex].m_NodeData;
   while ((ushort)AVar5 < (ushort)AVar1) {
-    uVar7 = (uint)(ushort)AVar5 + (uint)uVar2;
-    if (0x27f < uVar7) {
+    uVar6 = (uint)(ushort)AVar5 + (uint)uVar2;
+    if (0x27f < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x19f,ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
     }
-    pBVar8 = param_1->tree->nodes + uVar7;
-    if (pBVar8 == (BehaviorTreeNode *)0x0) {
+    pBVar7 = treeInstance->tree->nodes + uVar6;
+    if (pBVar7 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x1a1,ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    BVar4 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar8->type * 8))(param_1,uVar7);
+    BVar4 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar7->type * 8))(treeInstance,uVar6);
     if (BVar4 != BT_RESULT_FAILURE) break;
-    AVar5.action = param_1->instanceData[param_2].m_NodeData + 1;
-    param_1->instanceData[param_2].m_NodeData = AVar5;
+    AVar5.action = treeInstance->instanceData[nodeIndex].m_NodeData + 1;
+    treeInstance->instanceData[nodeIndex].m_NodeData = AVar5;
   }
   if (BVar4 != BT_RESULT_RUNNING) {
-    param_1->instanceData[param_2].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+    treeInstance->instanceData[nodeIndex].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
   }
-  BVar6 = pBVar3[param_2].resultOverride;
-  if (pBVar3[param_2].resultOverride == BT_RESULT_NO_OVERRIDE) {
-    BVar6 = BVar4;
+  result = pBVar3[nodeIndex].resultOverride;
+  if (pBVar3[nodeIndex].resultOverride == BT_RESULT_NO_OVERRIDE) {
+    result = BVar4;
   }
-  BVar4 = AI_BT_PostProcessDecorators(param_1,param_2,BVar6);
+  BVar4 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,result);
   return BVar4;
 }
 
@@ -1901,7 +1904,7 @@ BehaviorTreeResult __cdecl AI_BT_SelectorTick(AI_BT_TreeAssetInstance *param_1,u
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-BehaviorTreeResult __cdecl AI_BT_SequenceTick(AI_BT_TreeAssetInstance *param_1,uint param_2)
+BehaviorTreeResult __cdecl AI_BT_SequenceTick(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   AI_BT_TreeNodeInstDataUnion AVar1;
@@ -1909,58 +1912,58 @@ BehaviorTreeResult __cdecl AI_BT_SequenceTick(AI_BT_TreeAssetInstance *param_1,u
   BehaviorTreeNode *pBVar3;
   BehaviorTreeResult BVar4;
   AI_BT_TreeNodeInstDataUnion AVar5;
-  BehaviorTreeResult BVar6;
-  uint uVar7;
-  BehaviorTreeNode *pBVar8;
+  BehaviorTreeResult result;
+  uint uVar6;
+  BehaviorTreeNode *pBVar7;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x23c,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x23d,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  pBVar3 = param_1->tree->nodes;
-  AVar1 = (AI_BT_TreeNodeInstDataUnion)pBVar3[param_2].data.actionData.processFn;
-  uVar2 = pBVar3[param_2].data.actionData.initFn;
+  pBVar3 = treeInstance->tree->nodes;
+  AVar1 = (AI_BT_TreeNodeInstDataUnion)pBVar3[nodeIndex].data.actionData.processFn;
+  uVar2 = pBVar3[nodeIndex].data.actionData.initFn;
   if (AVar1 == (AI_BT_TreeNodeInstDataUnion)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x244,
                        ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
   }
-  param_1->instanceData[param_2].m_tickedThisFrame = true;
+  treeInstance->instanceData[nodeIndex].m_tickedThisFrame = true;
   BVar4 = BT_RESULT_FAILURE;
-  AI_BT_InitProcessDecorators(param_1,param_2);
-  AVar5 = param_1->instanceData[param_2].m_NodeData;
+  AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+  AVar5 = treeInstance->instanceData[nodeIndex].m_NodeData;
   while ((ushort)AVar5 < (ushort)AVar1) {
-    uVar7 = (uint)(ushort)AVar5 + (uint)uVar2;
-    if (0x27f < uVar7) {
+    uVar6 = (uint)(ushort)AVar5 + (uint)uVar2;
+    if (0x27f < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x19f,ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
     }
-    pBVar8 = param_1->tree->nodes + uVar7;
-    if (pBVar8 == (BehaviorTreeNode *)0x0) {
+    pBVar7 = treeInstance->tree->nodes + uVar6;
+    if (pBVar7 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x1a1,ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    BVar4 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar8->type * 8))(param_1,uVar7);
+    BVar4 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar7->type * 8))(treeInstance,uVar6);
     if (BVar4 != BT_RESULT_SUCCESS) break;
-    AVar5.action = param_1->instanceData[param_2].m_NodeData + 1;
-    param_1->instanceData[param_2].m_NodeData = AVar5;
+    AVar5.action = treeInstance->instanceData[nodeIndex].m_NodeData + 1;
+    treeInstance->instanceData[nodeIndex].m_NodeData = AVar5;
   }
   if (BVar4 != BT_RESULT_RUNNING) {
-    param_1->instanceData[param_2].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+    treeInstance->instanceData[nodeIndex].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
   }
-  BVar6 = pBVar3[param_2].resultOverride;
-  if (pBVar3[param_2].resultOverride == BT_RESULT_NO_OVERRIDE) {
-    BVar6 = BVar4;
+  result = pBVar3[nodeIndex].resultOverride;
+  if (pBVar3[nodeIndex].resultOverride == BT_RESULT_NO_OVERRIDE) {
+    result = BVar4;
   }
-  BVar4 = AI_BT_PostProcessDecorators(param_1,param_2,BVar6);
+  BVar4 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,result);
   return BVar4;
 }
 
@@ -1969,82 +1972,83 @@ BehaviorTreeResult __cdecl AI_BT_SequenceTick(AI_BT_TreeAssetInstance *param_1,u
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-BehaviorTreeResult __cdecl AI_BT_ActiveSelectorTick(AI_BT_TreeAssetInstance *param_1,uint param_2)
+BehaviorTreeResult __cdecl
+AI_BT_ActiveSelectorTick(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
-  AI_BT_TreeNodeInstanceData *pAVar1;
-  AI_BT_TreeNodeInstDataUnion AVar2;
-  ushort uVar3;
-  AI_BT_TreeNodeInstDataUnion AVar4;
-  bool bVar5;
-  BehaviorTreeResult BVar6;
-  AI_BT_TreeNodeInstDataUnion AVar7;
-  BehaviorTreeResult BVar8;
+  AI_BT_TreeNodeInstanceData *instanceData;
+  AI_BT_TreeNodeInstDataUnion AVar1;
+  ushort uVar2;
+  AI_BT_TreeNodeInstDataUnion AVar3;
+  bool bVar4;
+  BehaviorTreeResult BVar5;
+  AI_BT_TreeNodeInstDataUnion AVar6;
+  BehaviorTreeResult result;
+  uint uVar7;
+  BehaviorTreeNode *node;
+  BehaviorTreeNode *pBVar8;
   uint uVar9;
-  BehaviorTreeNode *pBVar10;
-  BehaviorTreeNode *pBVar11;
-  uint uVar12;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x275,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x276,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  pBVar10 = param_1->tree->nodes + param_2;
-  AVar2 = (AI_BT_TreeNodeInstDataUnion)(pBVar10->data).actionData.processFn;
-  uVar3 = (pBVar10->data).actionData.initFn;
-  if (AVar2 == (AI_BT_TreeNodeInstDataUnion)0x0) {
+  node = treeInstance->tree->nodes + nodeIndex;
+  AVar1 = (AI_BT_TreeNodeInstDataUnion)(node->data).actionData.processFn;
+  uVar2 = (node->data).actionData.initFn;
+  if (AVar1 == (AI_BT_TreeNodeInstDataUnion)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x27d,
                        ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
   }
-  AVar4 = param_1->instanceData[param_2].m_NodeData;
-  pAVar1 = param_1->instanceData + param_2;
-  pAVar1->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
-  BVar6 = BT_RESULT_FAILURE;
-  pAVar1->m_tickedThisFrame = true;
-  if (((1 < pBVar10->schedule) && (AVar4 != (AI_BT_TreeNodeInstDataUnion)0x0)) &&
-     (bVar5 = AI_BT_IsScheduledTick(param_1,pBVar10,pAVar1), !bVar5)) {
-    pAVar1->m_NodeData = AVar4;
+  AVar3 = treeInstance->instanceData[nodeIndex].m_NodeData;
+  instanceData = treeInstance->instanceData + nodeIndex;
+  instanceData->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+  BVar5 = BT_RESULT_FAILURE;
+  instanceData->m_tickedThisFrame = true;
+  if (((1 < node->schedule) && (AVar3 != (AI_BT_TreeNodeInstDataUnion)0x0)) &&
+     (bVar4 = AI_BT_IsScheduledTick(treeInstance,node,instanceData), !bVar4)) {
+    instanceData->m_NodeData = AVar3;
   }
-  AI_BT_InitProcessDecorators(param_1,param_2);
-  AVar7 = pAVar1->m_NodeData;
-  uVar12 = (uint)uVar3;
-  while ((ushort)AVar7 < (ushort)AVar2) {
-    uVar9 = (ushort)AVar7 + uVar12;
-    if (0x27f < uVar9) {
+  AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+  AVar6 = instanceData->m_NodeData;
+  uVar9 = (uint)uVar2;
+  while ((ushort)AVar6 < (ushort)AVar1) {
+    uVar7 = (ushort)AVar6 + uVar9;
+    if (0x27f < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x19f,ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
     }
-    pBVar11 = param_1->tree->nodes + uVar9;
-    if (pBVar11 == (BehaviorTreeNode *)0x0) {
+    pBVar8 = treeInstance->tree->nodes + uVar7;
+    if (pBVar8 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x1a1,ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    BVar6 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar11->type * 8))(param_1,uVar9);
-    if (BVar6 != BT_RESULT_FAILURE) break;
-    AVar7.action = pAVar1->m_NodeData + 1;
-    pAVar1->m_NodeData = AVar7;
+    BVar5 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar8->type * 8))(treeInstance,uVar7);
+    if (BVar5 != BT_RESULT_FAILURE) break;
+    AVar6.action = instanceData->m_NodeData + 1;
+    instanceData->m_NodeData = AVar6;
   }
-  if ((ushort)pAVar1->m_NodeData < (ushort)AVar4) {
-    AI_BT_CallTerminate(param_1,(ushort)AVar4 + uVar12);
+  if ((ushort)instanceData->m_NodeData < (ushort)AVar3) {
+    AI_BT_CallTerminate(treeInstance,(ushort)AVar3 + uVar9);
   }
-  if (BVar6 != BT_RESULT_RUNNING) {
-    pAVar1->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+  if (BVar5 != BT_RESULT_RUNNING) {
+    instanceData->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
   }
-  BVar8 = pBVar10->resultOverride;
-  if (pBVar10->resultOverride == BT_RESULT_NO_OVERRIDE) {
-    BVar8 = BVar6;
+  result = node->resultOverride;
+  if (node->resultOverride == BT_RESULT_NO_OVERRIDE) {
+    result = BVar5;
   }
-  BVar6 = AI_BT_PostProcessDecorators(param_1,param_2,BVar8);
-  return BVar6;
+  BVar5 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,result);
+  return BVar5;
 }
 
 
@@ -2057,21 +2061,22 @@ red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,AI_BT_TreeAss
 ntl::
 red_black_tree<int,ntl::pair<int,AI_BT_TreeAssetInstance_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_>,64,8>,ntl::return_pair_first<int,AI_BT_TreeAssetInstance_*>,ntl::less<int,int>_>
 ::insert_node(red_black_tree<int,ntl::pair<int,AI_BT_TreeAssetInstance_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_>,64,8>,ntl::return_pair_first<int,AI_BT_TreeAssetInstance_*>,ntl::less<int,int>_>
-              *this,red_black_tree_node_base *param_1,pair<int,AI_BT_TreeAssetInstance_*> *param_2,
-             bool param_3,bool param_4)
+              *this,red_black_tree_node_base *p_insert,
+             pair<int,AI_BT_TreeAssetInstance_*> *r_element,bool hintElementLessInsert,
+             bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  AI_BT_TreeAssetInstance *pAVar2;
+  AI_BT_TreeAssetInstance *p_node;
+  undefined8 uVar2;
   undefined8 uVar3;
-  undefined8 uVar4;
   undefined7 in_register_00000089;
-  int *piVar5;
+  int *piVar4;
   char in_stack_00000030;
   uint uStack_44;
   
-  piVar5 = (int *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<int,AI_BT_TreeAssetInstance_*> *)0x0) {
+  piVar4 = (int *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<int,AI_BT_TreeAssetInstance_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -2089,39 +2094,40 @@ red_black_tree<int,ntl::pair<int,AI_BT_TreeAssetInstance_*>,ntl::fixed_pool_allo
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pAVar2 = (AI_BT_TreeAssetInstance *)*plVar1;
-  *plVar1 = *(longlong *)pAVar2->instanceData;
-  uVar3 = *(undefined8 *)piVar5;
-  uVar4 = *(undefined8 *)(piVar5 + 2);
-  *(ulonglong *)pAVar2->instanceData = (ulonglong)uStack_44 << 0x20;
-  *(pair<int,AI_BT_TreeAssetInstance_*> **)(pAVar2->instanceData + 2) = param_2;
-  *(red_black_tree_node_base **)(pAVar2->instanceData + 4) = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)(pAVar2->instanceData + 6) = (red_black_tree_node_base *)0x0;
-  *(undefined8 *)(pAVar2->instanceData + 8) = uVar3;
-  *(undefined8 *)(pAVar2->instanceData + 10) = uVar4;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pAVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)pAVar2;
+  p_node = (AI_BT_TreeAssetInstance *)*plVar1;
+  *plVar1 = *(longlong *)p_node->instanceData;
+  uVar2 = *(undefined8 *)piVar4;
+  uVar3 = *(undefined8 *)(piVar4 + 2);
+  *(ulonglong *)p_node->instanceData = (ulonglong)uStack_44 << 0x20;
+  *(pair<int,AI_BT_TreeAssetInstance_*> **)(p_node->instanceData + 2) = r_element;
+  *(red_black_tree_node_base **)(p_node->instanceData + 4) = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)(p_node->instanceData + 6) = (red_black_tree_node_base *)0x0;
+  *(undefined8 *)(p_node->instanceData + 8) = uVar2;
+  *(undefined8 *)(p_node->instanceData + 10) = uVar3;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*piVar5 < param_2[2].first)))) {
-      *(AI_BT_TreeAssetInstance **)(param_2 + 1) = pAVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pAVar2;
+    if ((in_stack_00000030 == '\0') && ((hintInsertLessElement || (*piVar4 < r_element[2].first))))
+    {
+      *(AI_BT_TreeAssetInstance **)(r_element + 1) = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_140c567b9;
     }
-    param_2[1].second = pAVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_140c567b9;
+    r_element[1].second = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_140c567b9;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)pAVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_140c567b9:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pAVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(AI_BT_TreeAssetInstance **)param_1 = pAVar2;
+  *(AI_BT_TreeAssetInstance **)p_insert = p_node;
   return (red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_>,ntl::pair<int,AI_BT_TreeAssetInstance_*>_*,ntl::pair<int,AI_BT_TreeAssetInstance_*>_&>
-          )(red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_> *)p_insert;
 }
 
 
@@ -2129,82 +2135,83 @@ LAB_140c567b9:
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-BehaviorTreeResult __cdecl AI_BT_ActiveSequenceTick(AI_BT_TreeAssetInstance *param_1,uint param_2)
+BehaviorTreeResult __cdecl
+AI_BT_ActiveSequenceTick(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
-  AI_BT_TreeNodeInstanceData *pAVar1;
-  AI_BT_TreeNodeInstDataUnion AVar2;
-  ushort uVar3;
-  AI_BT_TreeNodeInstDataUnion AVar4;
-  bool bVar5;
-  BehaviorTreeResult BVar6;
-  AI_BT_TreeNodeInstDataUnion AVar7;
-  BehaviorTreeResult BVar8;
+  AI_BT_TreeNodeInstanceData *instanceData;
+  AI_BT_TreeNodeInstDataUnion AVar1;
+  ushort uVar2;
+  AI_BT_TreeNodeInstDataUnion AVar3;
+  bool bVar4;
+  BehaviorTreeResult BVar5;
+  AI_BT_TreeNodeInstDataUnion AVar6;
+  BehaviorTreeResult result;
+  uint uVar7;
+  BehaviorTreeNode *node;
+  BehaviorTreeNode *pBVar8;
   uint uVar9;
-  BehaviorTreeNode *pBVar10;
-  BehaviorTreeNode *pBVar11;
-  uint uVar12;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",699,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",700,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  pBVar10 = param_1->tree->nodes + param_2;
-  AVar2 = (AI_BT_TreeNodeInstDataUnion)(pBVar10->data).actionData.processFn;
-  uVar3 = (pBVar10->data).actionData.initFn;
-  if (AVar2 == (AI_BT_TreeNodeInstDataUnion)0x0) {
+  node = treeInstance->tree->nodes + nodeIndex;
+  AVar1 = (AI_BT_TreeNodeInstDataUnion)(node->data).actionData.processFn;
+  uVar2 = (node->data).actionData.initFn;
+  if (AVar1 == (AI_BT_TreeNodeInstDataUnion)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x2c3,
                        ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
   }
-  AVar4 = param_1->instanceData[param_2].m_NodeData;
-  pAVar1 = param_1->instanceData + param_2;
-  pAVar1->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
-  BVar6 = BT_RESULT_FAILURE;
-  pAVar1->m_tickedThisFrame = true;
-  if (((1 < pBVar10->schedule) && (AVar4 != (AI_BT_TreeNodeInstDataUnion)0x0)) &&
-     (bVar5 = AI_BT_IsScheduledTick(param_1,pBVar10,pAVar1), !bVar5)) {
-    pAVar1->m_NodeData = AVar4;
+  AVar3 = treeInstance->instanceData[nodeIndex].m_NodeData;
+  instanceData = treeInstance->instanceData + nodeIndex;
+  instanceData->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+  BVar5 = BT_RESULT_FAILURE;
+  instanceData->m_tickedThisFrame = true;
+  if (((1 < node->schedule) && (AVar3 != (AI_BT_TreeNodeInstDataUnion)0x0)) &&
+     (bVar4 = AI_BT_IsScheduledTick(treeInstance,node,instanceData), !bVar4)) {
+    instanceData->m_NodeData = AVar3;
   }
-  AI_BT_InitProcessDecorators(param_1,param_2);
-  AVar7 = pAVar1->m_NodeData;
-  uVar12 = (uint)uVar3;
-  while ((ushort)AVar7 < (ushort)AVar2) {
-    uVar9 = (ushort)AVar7 + uVar12;
-    if (0x27f < uVar9) {
+  AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+  AVar6 = instanceData->m_NodeData;
+  uVar9 = (uint)uVar2;
+  while ((ushort)AVar6 < (ushort)AVar1) {
+    uVar7 = (ushort)AVar6 + uVar9;
+    if (0x27f < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x19f,ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
     }
-    pBVar11 = param_1->tree->nodes + uVar9;
-    if (pBVar11 == (BehaviorTreeNode *)0x0) {
+    pBVar8 = treeInstance->tree->nodes + uVar7;
+    if (pBVar8 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x1a1,ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    BVar6 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar11->type * 8))(param_1,uVar9);
-    if (BVar6 != BT_RESULT_SUCCESS) break;
-    AVar7.action = pAVar1->m_NodeData + 1;
-    pAVar1->m_NodeData = AVar7;
+    BVar5 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar8->type * 8))(treeInstance,uVar7);
+    if (BVar5 != BT_RESULT_SUCCESS) break;
+    AVar6.action = instanceData->m_NodeData + 1;
+    instanceData->m_NodeData = AVar6;
   }
-  if ((ushort)pAVar1->m_NodeData < (ushort)AVar4) {
-    AI_BT_CallTerminate(param_1,(ushort)AVar4 + uVar12);
+  if ((ushort)instanceData->m_NodeData < (ushort)AVar3) {
+    AI_BT_CallTerminate(treeInstance,(ushort)AVar3 + uVar9);
   }
-  if (BVar6 != BT_RESULT_RUNNING) {
-    pAVar1->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+  if (BVar5 != BT_RESULT_RUNNING) {
+    instanceData->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
   }
-  BVar8 = pBVar10->resultOverride;
-  if (pBVar10->resultOverride == BT_RESULT_NO_OVERRIDE) {
-    BVar8 = BVar6;
+  result = node->resultOverride;
+  if (node->resultOverride == BT_RESULT_NO_OVERRIDE) {
+    result = BVar5;
   }
-  BVar6 = AI_BT_PostProcessDecorators(param_1,param_2,BVar8);
-  return BVar6;
+  BVar5 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,result);
+  return BVar5;
 }
 
 
@@ -2216,18 +2223,18 @@ void __thiscall
 ntl::
 red_black_tree<int,ntl::pair<int,AI_BT_TreeAssetInstance_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_>,64,8>,ntl::return_pair_first<int,AI_BT_TreeAssetInstance_*>,ntl::less<int,int>_>
 ::erase_tree(red_black_tree<int,ntl::pair<int,AI_BT_TreeAssetInstance_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_>,64,8>,ntl::return_pair_first<int,AI_BT_TreeAssetInstance_*>,ntl::less<int,int>_>
-             *this,red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_> *)0x0) {
+  while (p_node != (red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_> *)0x0) {
     erase_tree(this,(red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_> *)
-                    param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+                    p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<int,AI_BT_TreeAssetInstance_*>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -2237,7 +2244,7 @@ red_black_tree<int,ntl::pair<int,AI_BT_TreeAssetInstance_*>,ntl::fixed_pool_allo
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-BehaviorTreeResult __cdecl AI_BT_ParallelTick(AI_BT_TreeAssetInstance *param_1,uint param_2)
+BehaviorTreeResult __cdecl AI_BT_ParallelTick(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   AI_BT_TreeNodeInstanceData *pAVar1;
@@ -2247,48 +2254,48 @@ BehaviorTreeResult __cdecl AI_BT_ParallelTick(AI_BT_TreeAssetInstance *param_1,u
   char cVar5;
   BehaviorTreeResult BVar6;
   AI_BT_TreeNodeInstDataUnion AVar7;
-  BehaviorTreeResult BVar8;
-  BehaviorTreeNode *pBVar9;
-  uint uVar10;
+  BehaviorTreeResult result;
+  BehaviorTreeNode *pBVar8;
+  uint uVar9;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x2ff,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree != (BehaviorTree *)0x0) {
-    pBVar4 = param_1->tree->nodes;
-    AVar2 = (AI_BT_TreeNodeInstDataUnion)pBVar4[param_2].data.actionData.processFn;
-    uVar3 = pBVar4[param_2].data.actionData.initFn;
+  if (treeInstance->tree != (BehaviorTree *)0x0) {
+    pBVar4 = treeInstance->tree->nodes;
+    AVar2 = (AI_BT_TreeNodeInstDataUnion)pBVar4[nodeIndex].data.actionData.processFn;
+    uVar3 = pBVar4[nodeIndex].data.actionData.initFn;
     if (AVar2 == (AI_BT_TreeNodeInstDataUnion)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x307,ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
     }
-    pAVar1 = param_1->instanceData + param_2;
+    pAVar1 = treeInstance->instanceData + nodeIndex;
     pAVar1->m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
     pAVar1->m_tickedThisFrame = true;
-    AI_BT_InitProcessDecorators(param_1,param_2);
+    AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
     AVar7 = pAVar1->m_NodeData;
     BVar6 = BT_RESULT_FAILURE;
     while( true ) {
       if ((ushort)AVar2 <= (ushort)AVar7) {
-        BVar8 = pBVar4[param_2].resultOverride;
-        if (pBVar4[param_2].resultOverride == BT_RESULT_NO_OVERRIDE) {
-          BVar8 = BVar6;
+        result = pBVar4[nodeIndex].resultOverride;
+        if (pBVar4[nodeIndex].resultOverride == BT_RESULT_NO_OVERRIDE) {
+          result = BVar6;
         }
-        BVar6 = AI_BT_PostProcessDecorators(param_1,param_2,BVar8);
+        BVar6 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,result);
         return BVar6;
       }
-      uVar10 = (uint)(ushort)AVar7 + (uint)uVar3;
-      if (0x27f < uVar10) break;
-      pBVar9 = param_1->tree->nodes + uVar10;
-      if (pBVar9 == (BehaviorTreeNode *)0x0) {
+      uVar9 = (uint)(ushort)AVar7 + (uint)uVar3;
+      if (0x27f < uVar9) break;
+      pBVar8 = treeInstance->tree->nodes + uVar9;
+      if (pBVar8 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x1a1,ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      cVar5 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar9->type * 8))(param_1,uVar10);
+      cVar5 = (**(code **)(&s_tickFunctions + (ulonglong)pBVar8->type * 8))(treeInstance,uVar9);
       if (cVar5 == '\x02') {
         BVar6 = BT_RESULT_RUNNING;
       }
@@ -2332,38 +2339,38 @@ BehaviorTreeResult __cdecl AI_BT_ParallelTick(AI_BT_TreeAssetInstance *param_1,u
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-scr_string_t __cdecl AI_BT_ActionStringTick(AI_BT_TreeAssetInstance *param_1,uint param_2)
+scr_string_t __cdecl AI_BT_ActionStringTick(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
-  int iVar1;
-  uint uVar2;
-  char *pcVar3;
-  scrContext_t *psVar4;
-  gentity_s *pgVar5;
-  BehaviorTreeNode *pBVar6;
+  int handle;
+  uint uVar1;
+  char *str;
+  scrContext_t *scrContext;
+  gentity_s *ent;
+  BehaviorTreeNode *node;
   scr_string_t local_res10 [2];
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x354,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x355,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
   Profile_Begin(0x120);
-  pBVar6 = param_1->tree->nodes + param_2;
-  if ((pBVar6->data).actionData.processFn == 0xffff) {
+  node = treeInstance->tree->nodes + nodeIndex;
+  if ((node->data).actionData.processFn == 0xffff) {
     local_res10[0] = 0;
   }
   else {
-    param_1->instanceData[param_2].m_tickedThisFrame = true;
-    AI_BT_InitProcessDecorators(param_1,param_2);
-    uVar2 = (uint)(pBVar6->data).actionData.processFn;
-    if ((pBVar6->data).actionData.bProcessBuiltin != false) {
-      if (0x3b < uVar2) {
+    treeInstance->instanceData[nodeIndex].m_tickedThisFrame = true;
+    AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+    uVar1 = (uint)(node->data).actionData.processFn;
+    if ((node->data).actionData.bProcessBuiltin != false) {
+      if (0x3b < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x331,ASSERT_TYPE_ASSERT,
@@ -2377,22 +2384,22 @@ scr_string_t __cdecl AI_BT_ActionStringTick(AI_BT_TreeAssetInstance *param_1,uin
                          0x332,ASSERT_TYPE_ASSERT,"",
                          "not currently supporting built-ins that return strings.");
     }
-    pgVar5 = g_entities + param_1->entnum;
-    iVar1 = AI_BT_GetFunction(param_1->tree,uVar2);
+    ent = g_entities + treeInstance->entnum;
+    handle = AI_BT_GetFunction(treeInstance->tree,uVar1);
     Profile_Begin(0x121);
-    pcVar3 = va("BTproc %s %i");
-    Sys_ProfBeginNamedEvent(0xffffffff,pcVar3);
-    psVar4 = ScriptContext_Server();
-    Scr_AddInt(psVar4,param_2);
-    uVar2 = GScr_ExecEntThreadWithReturnValue
-                      (pgVar5,iVar1,1,Scr_ExecThreadCallback_ScrStringWithErrorMsg,pBVar6->name,
+    str = va("BTproc %s %i");
+    Sys_ProfBeginNamedEvent(0xffffffff,str);
+    scrContext = ScriptContext_Server();
+    Scr_AddInt(scrContext,nodeIndex);
+    uVar1 = GScr_ExecEntThreadWithReturnValue
+                      (ent,handle,1,Scr_ExecThreadCallback_ScrStringWithErrorMsg,node->name,
                        local_res10);
     Sys_ProfEndNamedEvent();
     Profile_EndInternal((double *)0x0);
-    AI_BT_ValidateThreadState(pBVar6,uVar2);
-    Scr_FreeThread(psVar4,uVar2);
-    param_1->instanceData[param_2].m_NodeData.action.m_bRunning = false;
-    AI_BT_PostProcessDecorators(param_1,param_2,BT_RESULT_SUCCESS);
+    AI_BT_ValidateThreadState(node,uVar1);
+    Scr_FreeThread(scrContext,uVar1);
+    treeInstance->instanceData[nodeIndex].m_NodeData.action.m_bRunning = false;
+    AI_BT_PostProcessDecorators(treeInstance,nodeIndex,BT_RESULT_SUCCESS);
   }
   Profile_EndInternal((double *)0x0);
   return local_res10[0];
@@ -2403,7 +2410,7 @@ scr_string_t __cdecl AI_BT_ActionStringTick(AI_BT_TreeAssetInstance *param_1,uin
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-BehaviorTreeResult __cdecl AI_BT_BSMTick(AI_BT_TreeAssetInstance *param_1,uint param_2)
+BehaviorTreeResult __cdecl AI_BT_BSMTick(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   AI_BT_TreeNodeInstDataUnion AVar1;
@@ -2414,81 +2421,82 @@ BehaviorTreeResult __cdecl AI_BT_BSMTick(AI_BT_TreeAssetInstance *param_1,uint p
   BehaviorTreeResult BVar6;
   AI_BT_TreeNodeInstDataUnion AVar7;
   scr_string_t sVar8;
-  scr_string_t sVar9;
-  BehaviorTreeResult BVar10;
-  uint uVar11;
+  scr_string_t stringValue;
+  BehaviorTreeResult result;
+  uint uVar9;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x387,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x388,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  pBVar4 = param_1->tree->nodes;
-  AVar1 = (AI_BT_TreeNodeInstDataUnion)pBVar4[param_2].data.actionData.processFn;
-  uVar2 = pBVar4[param_2].data.actionData.initFn;
+  pBVar4 = treeInstance->tree->nodes;
+  AVar1 = (AI_BT_TreeNodeInstDataUnion)pBVar4[nodeIndex].data.actionData.processFn;
+  uVar2 = pBVar4[nodeIndex].data.actionData.initFn;
   if (AVar1 == (AI_BT_TreeNodeInstDataUnion)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x38f,
                        ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
   }
-  param_1->instanceData[param_2].m_tickedThisFrame = true;
-  AI_BT_InitProcessDecorators(param_1,param_2);
-  if (param_1->tree->nodes[uVar2].type != BT_NODE_TYPE_ACTION) {
+  treeInstance->instanceData[nodeIndex].m_tickedThisFrame = true;
+  AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+  if (treeInstance->tree->nodes[uVar2].type != BT_NODE_TYPE_ACTION) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x39b,
                        ASSERT_TYPE_ASSERT,"(pUpdateNode->type == BT_NODE_TYPE_ACTION)","%s");
   }
-  sVar8 = AI_BT_ActionStringTick(param_1,(uint)uVar2);
-  AVar3 = param_1->instanceData[param_2].m_NodeData;
+  sVar8 = AI_BT_ActionStringTick(treeInstance,(uint)uVar2);
+  AVar3 = treeInstance->instanceData[nodeIndex].m_NodeData;
   if (sVar8 == 0) {
     if ((AVar3 == (AI_BT_TreeNodeInstDataUnion)0x0) || ((ushort)AVar1 <= (ushort)AVar3)) {
       BVar6 = BT_RESULT_FAILURE;
       goto LAB_140c528f2;
     }
-    AI_BT_CallTerminate(param_1,(uint)(ushort)AVar3 + (uint)uVar2);
+    AI_BT_CallTerminate(treeInstance,(uint)(ushort)AVar3 + (uint)uVar2);
   }
   else {
-    uVar11 = 1;
+    uVar9 = 1;
     bVar5 = false;
-    param_1->instanceData[param_2].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x1;
+    treeInstance->instanceData[nodeIndex].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x1;
     if (1 < (ushort)AVar1) {
       do {
-        sVar9 = SL_GetString(param_1->tree->nodes[uVar11 + uVar2].name,0);
-        SL_RemoveRefToString(sVar9);
-        if (sVar9 == sVar8) {
+        stringValue = SL_GetString(treeInstance->tree->nodes[uVar9 + uVar2].name,0);
+        SL_RemoveRefToString(stringValue);
+        if (stringValue == sVar8) {
           bVar5 = true;
           goto LAB_140c5289f;
         }
-        AVar7.action = param_1->instanceData[param_2].m_NodeData + 1;
-        param_1->instanceData[param_2].m_NodeData = AVar7;
-        uVar11 = (uint)(ushort)AVar7;
+        AVar7.action = treeInstance->instanceData[nodeIndex].m_NodeData + 1;
+        treeInstance->instanceData[nodeIndex].m_NodeData = AVar7;
+        uVar9 = (uint)(ushort)AVar7;
       } while ((ushort)AVar7 < (ushort)AVar1);
       bVar5 = false;
     }
 LAB_140c5289f:
     if ((AVar3 != (AI_BT_TreeNodeInstDataUnion)0x0) &&
-       (param_1->instanceData[param_2].m_NodeData != AVar3)) {
-      AI_BT_CallTerminate(param_1,(uint)(ushort)AVar3 + (uint)uVar2);
+       (treeInstance->instanceData[nodeIndex].m_NodeData != AVar3)) {
+      AI_BT_CallTerminate(treeInstance,(uint)(ushort)AVar3 + (uint)uVar2);
     }
     if (bVar5) {
-      BVar6 = AI_BT_CallTick(param_1,(uint)(ushort)param_1->instanceData[param_2].m_NodeData +
-                                     (uint)uVar2);
+      BVar6 = AI_BT_CallTick(treeInstance,
+                             (uint)(ushort)treeInstance->instanceData[nodeIndex].m_NodeData +
+                             (uint)uVar2);
       goto LAB_140c528f2;
     }
   }
   BVar6 = BT_RESULT_FAILURE;
-  param_1->instanceData[param_2].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+  treeInstance->instanceData[nodeIndex].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
 LAB_140c528f2:
-  BVar10 = pBVar4[param_2].resultOverride;
-  if (pBVar4[param_2].resultOverride == BT_RESULT_NO_OVERRIDE) {
-    BVar10 = BVar6;
+  result = pBVar4[nodeIndex].resultOverride;
+  if (pBVar4[nodeIndex].resultOverride == BT_RESULT_NO_OVERRIDE) {
+    result = BVar6;
   }
-  BVar6 = AI_BT_PostProcessDecorators(param_1,param_2,BVar10);
+  BVar6 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,result);
   return BVar6;
 }
 
@@ -2497,30 +2505,30 @@ LAB_140c528f2:
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-BehaviorTreeResult __cdecl AI_BT_NegateTick(AI_BT_TreeAssetInstance *param_1,uint param_2)
+BehaviorTreeResult __cdecl AI_BT_NegateTick(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   BehaviorTreeNode *pBVar1;
   BehaviorTreeResult BVar2;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x3d6,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x3d7,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  pBVar1 = param_1->tree->nodes;
-  param_1->instanceData[param_2].m_tickedThisFrame = true;
-  if (pBVar1[param_2].data.actionData.processFn != 1) {
+  pBVar1 = treeInstance->tree->nodes;
+  treeInstance->instanceData[nodeIndex].m_tickedThisFrame = true;
+  if (pBVar1[nodeIndex].data.actionData.processFn != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x3e2,
                        ASSERT_TYPE_ASSERT,"(childCount == 1)","%s");
   }
-  BVar2 = AI_BT_CallTick(param_1,(uint)pBVar1[param_2].data.actionData.initFn);
+  BVar2 = AI_BT_CallTick(treeInstance,(uint)pBVar1[nodeIndex].data.actionData.initFn);
   if (BVar2 == BT_RESULT_FAILURE) {
     return BT_RESULT_SUCCESS;
   }
@@ -2543,28 +2551,28 @@ BehaviorTreeResult __cdecl AI_BT_NegateTick(AI_BT_TreeAssetInstance *param_1,uin
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl AI_BT_GetFunction(BehaviorTree *param_1,int param_2)
+int __cdecl AI_BT_GetFunction(BehaviorTree *pTree,int funcID)
 
 {
   GameScriptData *pGVar1;
-  uint uVar2;
-  int iVar3;
-  scrContext_t *psVar4;
+  uint handle;
+  int iVar2;
+  scrContext_t *scrContext;
   int local_res10 [2];
   
   pGVar1 = GameScriptData::ms_gScriptData;
-  if (param_1 == (BehaviorTree *)0x0) {
+  if (pTree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x401,
                        ASSERT_TYPE_ASSERT,"(pTree)","%s");
   }
-  if ((int)(uint)param_1->numFuncIDs <= param_2) {
+  if ((int)(uint)pTree->numFuncIDs <= funcID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x402,
                        ASSERT_TYPE_ASSERT,"(funcID < pTree->numFuncIDs)","%s");
   }
-  iVar3 = param_1->funcIDs[param_2];
-  if (param_1->funcIDs[param_2] < 1) {
+  iVar2 = pTree->funcIDs[funcID];
+  if (pTree->funcIDs[funcID] < 1) {
     if (GameScriptData::ms_gScriptData == (GameScriptData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_data.h",0x4e,
@@ -2582,22 +2590,22 @@ int __cdecl AI_BT_GetFunction(BehaviorTree *param_1,int param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x407,ASSERT_TYPE_ASSERT,"(gScrData)","%s");
     }
-    psVar4 = ScriptContext_Server();
-    Scr_AddInt(psVar4,param_2);
-    Scr_AddString(psVar4,param_1->name);
-    uVar2 = Scr_ExecThreadWithReturnValue
-                      (psVar4,pGVar1->bt_getfunction,2,Scr_ExecThreadCallback_Func,(void *)0x0,
-                       local_res10);
+    scrContext = ScriptContext_Server();
+    Scr_AddInt(scrContext,funcID);
+    Scr_AddString(scrContext,pTree->name);
+    handle = Scr_ExecThreadWithReturnValue
+                       (scrContext,pGVar1->bt_getfunction,2,Scr_ExecThreadCallback_Func,(void *)0x0,
+                        local_res10);
     if (local_res10[0] < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x410,ASSERT_TYPE_ASSERT,"( fn > 0 )","%s");
     }
-    Scr_FreeThread(psVar4,uVar2);
-    param_1->funcIDs[param_2] = local_res10[0];
-    iVar3 = local_res10[0];
+    Scr_FreeThread(scrContext,handle);
+    pTree->funcIDs[funcID] = local_res10[0];
+    iVar2 = local_res10[0];
   }
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -2626,20 +2634,20 @@ int __cdecl AI_BT_GetFunction(BehaviorTree *param_1,int param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AI_BT_CallFunction(int param_1,BehaviorTreeNode *param_2,BehaviorTree *param_3,int param_4,
-                  int param_5,int param_6,bool param_7,uchar *param_8)
+AI_BT_CallFunction(int entNum,BehaviorTreeNode *pNode,BehaviorTree *pTree,int taskID,int funcID,
+                  int paramsID,bool bBuiltin,uchar *pInOutInstIndex)
 
 {
-  int iVar1;
-  uint uVar2;
-  char *pcVar3;
-  scrContext_t *psVar4;
-  gentity_s *pgVar5;
+  int handle;
+  uint hThread;
+  char *pcVar1;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   
-  if (param_7) {
-    pcVar3 = va("BTBltin %s");
-    Sys_ProfBeginNamedEvent(0xffffffff,pcVar3);
-    if (0x3b < (uint)param_5) {
+  if (bBuiltin) {
+    pcVar1 = va("BTBltin %s");
+    Sys_ProfBeginNamedEvent(0xffffffff,pcVar1);
+    if (0x3b < (uint)funcID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x41d,ASSERT_TYPE_ASSERT,
@@ -2648,22 +2656,22 @@ AI_BT_CallFunction(int param_1,BehaviorTreeNode *param_2,BehaviorTree *param_3,i
                          "funcID doesn\'t index ARRAY_COUNT( s_BTBuiltinFuncs )\n\t%i not in [0, %i)"
                         );
     }
-    (*s_BTBuiltinFuncs[param_5].m_Func)(param_3,param_1,param_4,param_6,param_8);
+    (*s_BTBuiltinFuncs[funcID].m_Func)(pTree,entNum,taskID,paramsID,pInOutInstIndex);
     Sys_ProfEndNamedEvent();
   }
   else {
-    pgVar5 = g_entities + param_1;
-    iVar1 = AI_BT_GetFunction(param_3,param_5);
+    ent = g_entities + entNum;
+    handle = AI_BT_GetFunction(pTree,funcID);
     Profile_Begin(0x121);
-    pcVar3 = va("BT %s %s %i");
-    Sys_ProfBeginNamedEvent(0xffffffff,pcVar3);
-    psVar4 = ScriptContext_Server();
-    Scr_AddInt(psVar4,param_4);
-    uVar2 = GScr_ExecEntThread(pgVar5,iVar1,1);
+    pcVar1 = va("BT %s %s %i");
+    Sys_ProfBeginNamedEvent(0xffffffff,pcVar1);
+    scrContext = ScriptContext_Server();
+    Scr_AddInt(scrContext,taskID);
+    hThread = GScr_ExecEntThread(ent,handle,1);
     Sys_ProfEndNamedEvent();
     Profile_EndInternal((double *)0x0);
-    AI_BT_ValidateThreadState(param_2,uVar2);
-    Scr_FreeThread(psVar4,uVar2);
+    AI_BT_ValidateThreadState(pNode,hThread);
+    Scr_FreeThread(scrContext,hThread);
   }
   return;
 }
@@ -2697,56 +2705,56 @@ AI_BT_CallFunction(int param_1,BehaviorTreeNode *param_2,BehaviorTree *param_3,i
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-BehaviorTreeResult __cdecl AI_BT_ActionTick(AI_BT_TreeAssetInstance *param_1,uint param_2)
+BehaviorTreeResult __cdecl AI_BT_ActionTick(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
-  AI_BT_TreeNodeInstanceData *pAVar1;
-  ushort uVar2;
-  BehaviorTree *pBVar3;
-  BehaviorTreeResult BVar4;
-  int iVar5;
-  uint uVar6;
-  char *pcVar7;
-  scrContext_t *psVar8;
-  BehaviorTreeResult BVar9;
-  gentity_s *pgVar10;
-  BehaviorTreeNode *pBVar11;
+  AI_BT_TreeNodeInstanceData *pInOutInstIndex;
+  ushort uVar1;
+  BehaviorTree *pTree;
+  BehaviorTreeResult BVar2;
+  int iVar3;
+  uint uVar4;
+  char *pcVar5;
+  scrContext_t *scrContext;
+  BehaviorTreeResult result;
+  gentity_s *ent;
+  BehaviorTreeNode *pNode;
   uint local_res10 [2];
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x460,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x461,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
   Profile_Begin(0x120);
-  pBVar11 = param_1->tree->nodes + param_2;
-  if ((pBVar11->data).actionData.processFn == 0xffff) {
-    BVar4 = BT_RESULT_INVALID;
+  pNode = treeInstance->tree->nodes + nodeIndex;
+  if ((pNode->data).actionData.processFn == 0xffff) {
+    BVar2 = BT_RESULT_INVALID;
   }
   else {
-    pAVar1 = param_1->instanceData + param_2;
-    pAVar1->m_tickedThisFrame = true;
-    AI_BT_InitProcessDecorators(param_1,param_2);
-    if (((pBVar11->data).actionData.initFn != 0xffff) &&
-       ((pAVar1->m_NodeData).action.m_bRunning == false)) {
-      if ((pAVar1->m_NodeData).action.m_poolIdx != '\0') {
+    pInOutInstIndex = treeInstance->instanceData + nodeIndex;
+    pInOutInstIndex->m_tickedThisFrame = true;
+    AI_BT_InitProcessDecorators(treeInstance,nodeIndex);
+    if (((pNode->data).actionData.initFn != 0xffff) &&
+       ((pInOutInstIndex->m_NodeData).action.m_bRunning == false)) {
+      if ((pInOutInstIndex->m_NodeData).action.m_poolIdx != '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x479,ASSERT_TYPE_ASSERT,
                            "(instanceData->m_NodeData.action.m_poolIdx == 0)",
                            "%s\n\taction %s likely leaked its instance data.");
       }
-      AI_BT_CallFunction(param_1->entnum,pBVar11,param_1->tree,param_2,
-                         (uint)(pBVar11->data).actionData.initFn,0xffff,
-                         (pBVar11->data).actionData.bInitBuiltin,(uchar *)pAVar1);
+      AI_BT_CallFunction(treeInstance->entnum,pNode,treeInstance->tree,nodeIndex,
+                         (uint)(pNode->data).actionData.initFn,0xffff,
+                         (pNode->data).actionData.bInitBuiltin,(uchar *)pInOutInstIndex);
     }
-    uVar6 = param_1->entnum;
-    if (0x7ff < uVar6) {
+    uVar4 = treeInstance->entnum;
+    if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -2757,44 +2765,44 @@ BehaviorTreeResult __cdecl AI_BT_ActionTick(AI_BT_TreeAssetInstance *param_1,uin
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    if (g_entities[(int)uVar6].r.isInUse != g_entityIsInUse[(int)uVar6]) {
+    if (g_entities[(int)uVar4].r.isInUse != g_entityIsInUse[(int)uVar4]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[(int)uVar6] == '\0') {
+    if (g_entityIsInUse[(int)uVar4] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x47d,ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( treeInstance->entnum ))",
                          "%s\n\tPlease don\'t delete the AI from inside its BT tick.");
     }
-    local_res10[0] = (uint)(pBVar11->data).actionData.processArgsFn;
-    uVar2 = (pBVar11->data).actionData.processFn;
-    pBVar3 = param_1->tree;
-    iVar5 = param_1->entnum;
-    if ((pBVar11->data).actionData.bProcessBuiltin == false) {
-      pgVar10 = g_entities + iVar5;
-      iVar5 = AI_BT_GetFunction(pBVar3,(uint)uVar2);
+    local_res10[0] = (uint)(pNode->data).actionData.processArgsFn;
+    uVar1 = (pNode->data).actionData.processFn;
+    pTree = treeInstance->tree;
+    iVar3 = treeInstance->entnum;
+    if ((pNode->data).actionData.bProcessBuiltin == false) {
+      ent = g_entities + iVar3;
+      iVar3 = AI_BT_GetFunction(pTree,(uint)uVar1);
       Profile_Begin(0x121);
-      pcVar7 = va("BT %s %s");
-      Sys_ProfBeginNamedEvent(0xffffffff,pcVar7);
-      psVar8 = ScriptContext_Server();
-      Scr_AddInt(psVar8,param_2);
-      uVar6 = GScr_ExecEntThreadWithReturnValue
-                        (pgVar10,iVar5,1,Scr_ExecThreadCallback_UnsignedWithErrorMsg,pBVar11->name,
+      pcVar5 = va("BT %s %s");
+      Sys_ProfBeginNamedEvent(0xffffffff,pcVar5);
+      scrContext = ScriptContext_Server();
+      Scr_AddInt(scrContext,nodeIndex);
+      uVar4 = GScr_ExecEntThreadWithReturnValue
+                        (ent,iVar3,1,Scr_ExecThreadCallback_UnsignedWithErrorMsg,pNode->name,
                          local_res10);
       Sys_ProfEndNamedEvent();
       Profile_EndInternal((double *)0x0);
-      AI_BT_ValidateThreadState(pBVar11,uVar6);
-      Scr_FreeThread(psVar8,uVar6);
-      BVar4 = (BehaviorTreeResult)local_res10[0];
+      AI_BT_ValidateThreadState(pNode,uVar4);
+      Scr_FreeThread(scrContext,uVar4);
+      BVar2 = (BehaviorTreeResult)local_res10[0];
     }
     else {
-      pcVar7 = va("BTBltin %s");
-      Sys_ProfBeginNamedEvent(0xffffffff,pcVar7);
-      if (0x3b < uVar2) {
+      pcVar5 = va("BTBltin %s");
+      Sys_ProfBeginNamedEvent(0xffffffff,pcVar5);
+      if (0x3b < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0x43c,ASSERT_TYPE_ASSERT,
@@ -2803,30 +2811,31 @@ BehaviorTreeResult __cdecl AI_BT_ActionTick(AI_BT_TreeAssetInstance *param_1,uin
                            "funcID doesn\'t index ARRAY_COUNT( s_BTBuiltinFuncs )\n\t%i not in [0, %i)"
                           );
       }
-      iVar5 = (*s_BTBuiltinFuncs[uVar2].m_Func)(pBVar3,iVar5,param_2,local_res10[0],(uchar *)pAVar1)
-      ;
-      BVar4 = (BehaviorTreeResult)iVar5;
+      iVar3 = (*s_BTBuiltinFuncs[uVar1].m_Func)
+                        (pTree,iVar3,nodeIndex,local_res10[0],(uchar *)pInOutInstIndex);
+      BVar2 = (BehaviorTreeResult)iVar3;
       Sys_ProfEndNamedEvent();
     }
-    if (BVar4 == BT_RESULT_RUNNING) {
-      (pAVar1->m_NodeData).action.m_bRunning = true;
+    if (BVar2 == BT_RESULT_RUNNING) {
+      (pInOutInstIndex->m_NodeData).action.m_bRunning = true;
     }
     else {
-      uVar2 = (pBVar11->data).actionData.terminateFn;
-      if (uVar2 != 0xffff) {
-        AI_BT_CallFunction(param_1->entnum,pBVar11,param_1->tree,param_2,(uint)uVar2,0xffff,
-                           (pBVar11->data).actionData.bTerminateBuiltin,(uchar *)pAVar1);
+      uVar1 = (pNode->data).actionData.terminateFn;
+      if (uVar1 != 0xffff) {
+        AI_BT_CallFunction(treeInstance->entnum,pNode,treeInstance->tree,nodeIndex,(uint)uVar1,
+                           0xffff,(pNode->data).actionData.bTerminateBuiltin,
+                           (uchar *)pInOutInstIndex);
       }
-      (pAVar1->m_NodeData).action.m_bRunning = false;
+      (pInOutInstIndex->m_NodeData).action.m_bRunning = false;
     }
-    BVar9 = pBVar11->resultOverride;
-    if (pBVar11->resultOverride == BT_RESULT_NO_OVERRIDE) {
-      BVar9 = BVar4;
+    result = pNode->resultOverride;
+    if (pNode->resultOverride == BT_RESULT_NO_OVERRIDE) {
+      result = BVar2;
     }
-    BVar4 = AI_BT_PostProcessDecorators(param_1,param_2,BVar9);
+    BVar2 = AI_BT_PostProcessDecorators(treeInstance,nodeIndex,result);
   }
   Profile_EndInternal((double *)0x0);
-  return BVar4;
+  return BVar2;
 }
 
 
@@ -2834,39 +2843,39 @@ BehaviorTreeResult __cdecl AI_BT_ActionTick(AI_BT_TreeAssetInstance *param_1,uin
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl AI_BT_ActionTerminate(AI_BT_TreeAssetInstance *param_1,uint param_2)
+bool __cdecl AI_BT_ActionTerminate(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
-  AI_BT_TreeNodeInstanceData *pAVar1;
-  ushort uVar2;
-  BehaviorTreeNode *pBVar3;
-  bool bVar4;
+  AI_BT_TreeNodeInstanceData *pInOutInstIndex;
+  ushort uVar1;
+  BehaviorTreeNode *pNode;
+  bool bVar2;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x4a8,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x4a9,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
   Profile_Begin(0x120);
-  pBVar3 = param_1->tree->nodes + param_2;
-  pAVar1 = param_1->instanceData + param_2;
-  bVar4 = false;
-  if ((pAVar1->m_NodeData).action.m_bRunning != false) {
-    bVar4 = true;
-    uVar2 = (pBVar3->data).actionData.terminateFn;
-    if (uVar2 != 0xffff) {
-      AI_BT_CallFunction(param_1->entnum,pBVar3,param_1->tree,param_2,(uint)uVar2,0xffff,
-                         (pBVar3->data).actionData.bTerminateBuiltin,(uchar *)pAVar1);
-      (pAVar1->m_NodeData).action.m_bRunning = false;
+  pNode = treeInstance->tree->nodes + nodeIndex;
+  pInOutInstIndex = treeInstance->instanceData + nodeIndex;
+  bVar2 = false;
+  if ((pInOutInstIndex->m_NodeData).action.m_bRunning != false) {
+    bVar2 = true;
+    uVar1 = (pNode->data).actionData.terminateFn;
+    if (uVar1 != 0xffff) {
+      AI_BT_CallFunction(treeInstance->entnum,pNode,treeInstance->tree,nodeIndex,(uint)uVar1,0xffff,
+                         (pNode->data).actionData.bTerminateBuiltin,(uchar *)pInOutInstIndex);
+      (pInOutInstIndex->m_NodeData).action.m_bRunning = false;
     }
   }
   Profile_EndInternal((double *)0x0);
-  return bVar4;
+  return bVar2;
 }
 
 
@@ -2874,7 +2883,7 @@ bool __cdecl AI_BT_ActionTerminate(AI_BT_TreeAssetInstance *param_1,uint param_2
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl AI_BT_IsDescendantRunning(AI_BT_TreeAssetInstance *param_1,uint param_2)
+bool __cdecl AI_BT_IsDescendantRunning(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   ushort uVar1;
@@ -2883,41 +2892,41 @@ bool __cdecl AI_BT_IsDescendantRunning(AI_BT_TreeAssetInstance *param_1,uint par
   int iVar4;
   
   while( true ) {
-    if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+    if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x4c7,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
     }
-    if (param_1->tree == (BehaviorTree *)0x0) {
+    if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x4c8,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
     }
-    pBVar2 = param_1->tree->nodes;
-    if (pBVar2[param_2].type == BT_NODE_TYPE_ACTION) {
-      return param_1->instanceData[param_2].m_NodeData.action.m_bRunning;
+    pBVar2 = treeInstance->tree->nodes;
+    if (pBVar2[nodeIndex].type == BT_NODE_TYPE_ACTION) {
+      return treeInstance->instanceData[nodeIndex].m_NodeData.action.m_bRunning;
     }
-    if (pBVar2[param_2].resultOverride == BT_RESULT_RUNNING) break;
-    uVar1 = pBVar2[param_2].data.actionData.processFn;
+    if (pBVar2[nodeIndex].resultOverride == BT_RESULT_RUNNING) break;
+    uVar1 = pBVar2[nodeIndex].data.actionData.processFn;
     if (uVar1 == 0) {
       return false;
     }
-    if (pBVar2[param_2].type == BT_NODE_TYPE_PARALLEL) {
+    if (pBVar2[nodeIndex].type == BT_NODE_TYPE_PARALLEL) {
       iVar4 = 0;
       if (uVar1 != 0) {
         do {
           bVar3 = AI_BT_IsDescendantRunning
-                            (param_1,(uint)pBVar2[param_2].data.actionData.initFn + iVar4);
+                            (treeInstance,(uint)pBVar2[nodeIndex].data.actionData.initFn + iVar4);
           if (bVar3) {
             return true;
           }
           iVar4 = iVar4 + 1;
-        } while (iVar4 < (int)(uint)pBVar2[param_2].data.actionData.processFn);
+        } while (iVar4 < (int)(uint)pBVar2[nodeIndex].data.actionData.processFn);
       }
       return false;
     }
-    param_2 = (uint)(ushort)param_1->instanceData[param_2].m_NodeData +
-              (uint)pBVar2[param_2].data.actionData.initFn;
+    nodeIndex = (uint)(ushort)treeInstance->instanceData[nodeIndex].m_NodeData +
+                (uint)pBVar2[nodeIndex].data.actionData.initFn;
   }
   return true;
 }
@@ -2927,44 +2936,44 @@ bool __cdecl AI_BT_IsDescendantRunning(AI_BT_TreeAssetInstance *param_1,uint par
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl AI_BT_NodeTerminate(AI_BT_TreeAssetInstance *param_1,uint param_2)
+bool __cdecl AI_BT_NodeTerminate(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   ushort uVar1;
   ushort uVar2;
   BehaviorTreeNode *pBVar3;
   bool bVar4;
-  bool bVar5;
-  uint uVar6;
+  bool bDidTerminate;
+  uint nodeIndex_00;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x4f7,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x4f8,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  bVar5 = false;
-  pBVar3 = param_1->tree->nodes;
-  param_1->instanceData[param_2].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
-  uVar1 = pBVar3[param_2].data.actionData.processFn;
-  uVar2 = pBVar3[param_2].data.actionData.initFn;
-  uVar6 = (uint)uVar2;
+  bDidTerminate = false;
+  pBVar3 = treeInstance->tree->nodes;
+  treeInstance->instanceData[nodeIndex].m_NodeData = (AI_BT_TreeNodeInstDataUnion)0x0;
+  uVar1 = pBVar3[nodeIndex].data.actionData.processFn;
+  uVar2 = pBVar3[nodeIndex].data.actionData.initFn;
+  nodeIndex_00 = (uint)uVar2;
   if (uVar1 != 0) {
     do {
-      bVar4 = AI_BT_IsDescendantRunning(param_1,uVar6);
+      bVar4 = AI_BT_IsDescendantRunning(treeInstance,nodeIndex_00);
       if (bVar4) {
-        bVar5 = AI_BT_CallTerminate(param_1,uVar6);
+        bDidTerminate = AI_BT_CallTerminate(treeInstance,nodeIndex_00);
         break;
       }
-      uVar6 = uVar6 + 1;
-    } while (uVar6 - uVar2 < (uint)uVar1);
+      nodeIndex_00 = nodeIndex_00 + 1;
+    } while (nodeIndex_00 - uVar2 < (uint)uVar1);
   }
-  AI_BT_TerminateProcessDecorators(param_1,param_2,bVar5);
-  return bVar5;
+  AI_BT_TerminateProcessDecorators(treeInstance,nodeIndex,bDidTerminate);
+  return bDidTerminate;
 }
 
 
@@ -2972,61 +2981,61 @@ bool __cdecl AI_BT_NodeTerminate(AI_BT_TreeAssetInstance *param_1,uint param_2)
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl AI_BT_ParallelTerminate(AI_BT_TreeAssetInstance *param_1,uint param_2)
+bool __cdecl AI_BT_ParallelTerminate(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   ushort uVar1;
   bool bVar2;
   byte bVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  BehaviorTreeNode *pBVar6;
-  byte bVar7;
+  uint nodeIndex_00;
+  ulonglong uVar4;
+  BehaviorTreeNode *pBVar5;
+  byte bDidTerminate;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x515,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x516,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  bVar7 = false;
-  pBVar6 = param_1->tree->nodes;
-  uVar1 = pBVar6[param_2].data.actionData.processFn;
-  uVar4 = (uint)pBVar6[param_2].data.actionData.initFn;
+  bDidTerminate = false;
+  pBVar5 = treeInstance->tree->nodes;
+  uVar1 = pBVar5[nodeIndex].data.actionData.processFn;
+  nodeIndex_00 = (uint)pBVar5[nodeIndex].data.actionData.initFn;
   if (uVar1 != 0) {
-    uVar5 = (ulonglong)uVar1;
+    uVar4 = (ulonglong)uVar1;
     do {
-      bVar2 = AI_BT_IsDescendantRunning(param_1,uVar4);
+      bVar2 = AI_BT_IsDescendantRunning(treeInstance,nodeIndex_00);
       if (bVar2) {
-        if (0x27f < uVar4) {
+        if (0x27f < nodeIndex_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                              0x1a8,ASSERT_TYPE_ASSERT,"(nodeIndex < 640)","%s");
         }
-        if (param_1->tree == (BehaviorTree *)0x0) {
+        if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                              0x1aa,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
         }
-        pBVar6 = param_1->tree->nodes + uVar4;
-        if (pBVar6 == (BehaviorTreeNode *)0x0) {
+        pBVar5 = treeInstance->tree->nodes + nodeIndex_00;
+        if (pBVar5 == (BehaviorTreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                              0x1ac,ASSERT_TYPE_ASSERT,"(node)","%s");
         }
-        bVar3 = (*(code *)(&s_terminateFunctions)[pBVar6->type])(param_1,uVar4);
-        bVar7 = bVar7 | bVar3;
+        bVar3 = (*(code *)(&s_terminateFunctions)[pBVar5->type])(treeInstance,nodeIndex_00);
+        bDidTerminate = bDidTerminate | bVar3;
       }
-      uVar4 = uVar4 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      nodeIndex_00 = nodeIndex_00 + 1;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
-  AI_BT_TerminateProcessDecorators(param_1,param_2,(bool)bVar7);
-  return (bool)bVar7;
+  AI_BT_TerminateProcessDecorators(treeInstance,nodeIndex,(bool)bDidTerminate);
+  return (bool)bDidTerminate;
 }
 
 
@@ -3034,7 +3043,7 @@ bool __cdecl AI_BT_ParallelTerminate(AI_BT_TreeAssetInstance *param_1,uint param
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl AI_BT_InvalidTerminate(AI_BT_TreeAssetInstance *param_1,uint param_2)
+bool __cdecl AI_BT_InvalidTerminate(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   Com_PrintError(0x12,"Calling invalid behaviour terminate\n");
@@ -3048,29 +3057,29 @@ bool __cdecl AI_BT_InvalidTerminate(AI_BT_TreeAssetInstance *param_1,uint param_
 
 BehaviorTreeResult __cdecl
 AI_BT_PostProcessDecorators
-          (AI_BT_TreeAssetInstance *param_1,uint param_2,BehaviorTreeResult param_3)
+          (AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex,BehaviorTreeResult result)
 
 {
   BehaviorTreeDecorator *pBVar1;
   int iVar2;
-  BehaviorTreeNode *pBVar3;
-  int iVar4;
+  BehaviorTreeNode *pNode;
+  int iVar3;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x535,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x536,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  pBVar3 = param_1->tree->nodes + param_2;
-  if ((pBVar3->decorators).decoratorCount == 0) {
-    return param_3;
+  pNode = treeInstance->tree->nodes + nodeIndex;
+  if ((pNode->decorators).decoratorCount == 0) {
+    return result;
   }
-  if (param_1->tree->decoratorCount <= (pBVar3->decorators).firstDecorator) {
+  if (treeInstance->tree->decoratorCount <= (pNode->decorators).firstDecorator) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x53d,
                        ASSERT_TYPE_ASSERT,
@@ -3079,8 +3088,8 @@ AI_BT_PostProcessDecorators
                        "pNode->decorators.firstDecorator doesn\'t index treeInstance->tree->decoratorCount\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)param_1->tree->decoratorCount <=
-      ((uint)(pBVar3->decorators).firstDecorator + (uint)(pBVar3->decorators).decoratorCount) - 1) {
+  if ((uint)treeInstance->tree->decoratorCount <=
+      ((uint)(pNode->decorators).firstDecorator + (uint)(pNode->decorators).decoratorCount) - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x53e,
                        ASSERT_TYPE_ASSERT,
@@ -3089,20 +3098,20 @@ AI_BT_PostProcessDecorators
                        "pNode->decorators.firstDecorator + pNode->decorators.decoratorCount - 1 doesn\'t index treeInstance->tree->decoratorCount\n\t%i not in [0, %i)"
                       );
   }
-  iVar4 = 0;
-  if ((pBVar3->decorators).decoratorCount != 0) {
+  iVar3 = 0;
+  if ((pNode->decorators).decoratorCount != 0) {
     do {
-      iVar2 = (uint)(pBVar3->decorators).firstDecorator + iVar4;
-      pBVar1 = param_1->tree->decorators;
-      if ((pBVar1[iVar2].type == BT_DEC_TYPE_TERMINATE) && (param_3 != BT_RESULT_RUNNING)) {
-        AI_BT_CallFunction(param_1->entnum,pBVar3,param_1->tree,param_2,
+      iVar2 = (uint)(pNode->decorators).firstDecorator + iVar3;
+      pBVar1 = treeInstance->tree->decorators;
+      if ((pBVar1[iVar2].type == BT_DEC_TYPE_TERMINATE) && (result != BT_RESULT_RUNNING)) {
+        AI_BT_CallFunction(treeInstance->entnum,pNode,treeInstance->tree,nodeIndex,
                            (uint)pBVar1[iVar2].data.rootInit.initFn,0xffff,
                            pBVar1[iVar2].data.rootInit.bInitBuiltin,(uchar *)0x0);
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < (int)(uint)(pBVar3->decorators).decoratorCount);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < (int)(uint)(pNode->decorators).decoratorCount);
   }
-  return param_3;
+  return result;
 }
 
 
@@ -3110,27 +3119,27 @@ AI_BT_PostProcessDecorators
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl AI_BT_ProcessRootDecorators(AI_BT_TreeAssetInstance *param_1,uint param_2)
+void __cdecl AI_BT_ProcessRootDecorators(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   BehaviorTreeDecorator *pBVar1;
   int iVar2;
-  BehaviorTreeNode *pBVar3;
-  int iVar4;
+  BehaviorTreeNode *pNode;
+  int iVar3;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x550,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x551,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  pBVar3 = param_1->tree->nodes + param_2;
-  if ((pBVar3->decorators).decoratorCount != 0) {
-    if (param_1->tree->decoratorCount <= (pBVar3->decorators).firstDecorator) {
+  pNode = treeInstance->tree->nodes + nodeIndex;
+  if ((pNode->decorators).decoratorCount != 0) {
+    if (treeInstance->tree->decoratorCount <= (pNode->decorators).firstDecorator) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x558,ASSERT_TYPE_ASSERT,
@@ -3139,9 +3148,8 @@ void __cdecl AI_BT_ProcessRootDecorators(AI_BT_TreeAssetInstance *param_1,uint p
                          "pNode->decorators.firstDecorator doesn\'t index treeInstance->tree->decoratorCount\n\t%i not in [0, %i)"
                         );
     }
-    if ((uint)param_1->tree->decoratorCount <=
-        ((uint)(pBVar3->decorators).firstDecorator + (uint)(pBVar3->decorators).decoratorCount) - 1)
-    {
+    if ((uint)treeInstance->tree->decoratorCount <=
+        ((uint)(pNode->decorators).firstDecorator + (uint)(pNode->decorators).decoratorCount) - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x559,ASSERT_TYPE_ASSERT,
@@ -3150,18 +3158,18 @@ void __cdecl AI_BT_ProcessRootDecorators(AI_BT_TreeAssetInstance *param_1,uint p
                          "pNode->decorators.firstDecorator + pNode->decorators.decoratorCount - 1 doesn\'t index treeInstance->tree->decoratorCount\n\t%i not in [0, %i)"
                         );
     }
-    iVar4 = 0;
-    if ((pBVar3->decorators).decoratorCount != 0) {
+    iVar3 = 0;
+    if ((pNode->decorators).decoratorCount != 0) {
       do {
-        iVar2 = (uint)(pBVar3->decorators).firstDecorator + iVar4;
-        pBVar1 = param_1->tree->decorators;
+        iVar2 = (uint)(pNode->decorators).firstDecorator + iVar3;
+        pBVar1 = treeInstance->tree->decorators;
         if (pBVar1[iVar2].type == BT_DEC_TYPE_ROOT_INIT) {
-          AI_BT_CallFunction(param_1->entnum,pBVar3,param_1->tree,param_2,
+          AI_BT_CallFunction(treeInstance->entnum,pNode,treeInstance->tree,nodeIndex,
                              (uint)pBVar1[iVar2].data.rootInit.initFn,0xffff,
                              pBVar1[iVar2].data.rootInit.bInitBuiltin,(uchar *)0x0);
         }
-        iVar4 = iVar4 + 1;
-      } while (iVar4 < (int)(uint)(pBVar3->decorators).decoratorCount);
+        iVar3 = iVar3 + 1;
+      } while (iVar3 < (int)(uint)(pNode->decorators).decoratorCount);
     }
   }
   return;
@@ -3172,27 +3180,27 @@ void __cdecl AI_BT_ProcessRootDecorators(AI_BT_TreeAssetInstance *param_1,uint p
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl AI_BT_InitProcessDecorators(AI_BT_TreeAssetInstance *param_1,uint param_2)
+void __cdecl AI_BT_InitProcessDecorators(AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex)
 
 {
   BehaviorTreeDecorator *pBVar1;
   int iVar2;
-  BehaviorTreeNode *pBVar3;
-  int iVar4;
+  BehaviorTreeNode *pNode;
+  int iVar3;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x568,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x569,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  pBVar3 = param_1->tree->nodes + param_2;
-  if ((pBVar3->decorators).decoratorCount != 0) {
-    if (param_1->tree->decoratorCount <= (pBVar3->decorators).firstDecorator) {
+  pNode = treeInstance->tree->nodes + nodeIndex;
+  if ((pNode->decorators).decoratorCount != 0) {
+    if (treeInstance->tree->decoratorCount <= (pNode->decorators).firstDecorator) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x570,ASSERT_TYPE_ASSERT,
@@ -3201,9 +3209,8 @@ void __cdecl AI_BT_InitProcessDecorators(AI_BT_TreeAssetInstance *param_1,uint p
                          "pNode->decorators.firstDecorator doesn\'t index treeInstance->tree->decoratorCount\n\t%i not in [0, %i)"
                         );
     }
-    if ((uint)param_1->tree->decoratorCount <=
-        ((uint)(pBVar3->decorators).firstDecorator + (uint)(pBVar3->decorators).decoratorCount) - 1)
-    {
+    if ((uint)treeInstance->tree->decoratorCount <=
+        ((uint)(pNode->decorators).firstDecorator + (uint)(pNode->decorators).decoratorCount) - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x571,ASSERT_TYPE_ASSERT,
@@ -3212,18 +3219,18 @@ void __cdecl AI_BT_InitProcessDecorators(AI_BT_TreeAssetInstance *param_1,uint p
                          "pNode->decorators.firstDecorator + pNode->decorators.decoratorCount - 1 doesn\'t index treeInstance->tree->decoratorCount\n\t%i not in [0, %i)"
                         );
     }
-    iVar4 = 0;
-    if ((pBVar3->decorators).decoratorCount != 0) {
+    iVar3 = 0;
+    if ((pNode->decorators).decoratorCount != 0) {
       do {
-        iVar2 = (uint)(pBVar3->decorators).firstDecorator + iVar4;
-        pBVar1 = param_1->tree->decorators;
+        iVar2 = (uint)(pNode->decorators).firstDecorator + iVar3;
+        pBVar1 = treeInstance->tree->decorators;
         if (pBVar1[iVar2].type == BT_DEC_TYPE_INIT) {
-          AI_BT_CallFunction(param_1->entnum,pBVar3,param_1->tree,param_2,
+          AI_BT_CallFunction(treeInstance->entnum,pNode,treeInstance->tree,nodeIndex,
                              (uint)pBVar1[iVar2].data.rootInit.initFn,0xffff,
                              pBVar1[iVar2].data.rootInit.bInitBuiltin,(uchar *)0x0);
         }
-        iVar4 = iVar4 + 1;
-      } while (iVar4 < (int)(uint)(pBVar3->decorators).decoratorCount);
+        iVar3 = iVar3 + 1;
+      } while (iVar3 < (int)(uint)(pNode->decorators).decoratorCount);
     }
   }
   return;
@@ -3235,33 +3242,34 @@ void __cdecl AI_BT_InitProcessDecorators(AI_BT_TreeAssetInstance *param_1,uint p
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-AI_BT_TerminateProcessDecorators(AI_BT_TreeAssetInstance *param_1,uint param_2,bool param_3)
+AI_BT_TerminateProcessDecorators
+          (AI_BT_TreeAssetInstance *treeInstance,uint nodeIndex,bool bDidTerminate)
 
 {
-  BehaviorTreeNode *pBVar1;
-  ushort uVar2;
-  BehaviorTreeNode *pBVar3;
-  BehaviorTreeDecorator *pBVar4;
+  BehaviorTreeNode *pNode;
+  ushort uVar1;
+  BehaviorTreeNode *pBVar2;
+  BehaviorTreeDecorator *pBVar3;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
+  int iVar6;
   int iVar7;
   int iVar8;
-  int iVar9;
   
-  if (param_1 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x580,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_1->tree == (BehaviorTree *)0x0) {
+  if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x581,
                        ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
   }
-  pBVar3 = param_1->tree->nodes;
-  pBVar1 = pBVar3 + param_2;
-  if (pBVar3[param_2].decorators.decoratorCount != 0) {
-    if (param_1->tree->decoratorCount <= (pBVar1->decorators).firstDecorator) {
+  pBVar2 = treeInstance->tree->nodes;
+  pNode = pBVar2 + nodeIndex;
+  if (pBVar2[nodeIndex].decorators.decoratorCount != 0) {
+    if (treeInstance->tree->decoratorCount <= (pNode->decorators).firstDecorator) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x588,ASSERT_TYPE_ASSERT,
@@ -3270,9 +3278,8 @@ AI_BT_TerminateProcessDecorators(AI_BT_TreeAssetInstance *param_1,uint param_2,b
                          "pNode->decorators.firstDecorator doesn\'t index treeInstance->tree->decoratorCount\n\t%i not in [0, %i)"
                         );
     }
-    if ((uint)param_1->tree->decoratorCount <=
-        ((uint)(pBVar1->decorators).firstDecorator + (uint)(pBVar1->decorators).decoratorCount) - 1)
-    {
+    if ((uint)treeInstance->tree->decoratorCount <=
+        ((uint)(pNode->decorators).firstDecorator + (uint)(pNode->decorators).decoratorCount) - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                          0x589,ASSERT_TYPE_ASSERT,
@@ -3281,41 +3288,41 @@ AI_BT_TerminateProcessDecorators(AI_BT_TreeAssetInstance *param_1,uint param_2,b
                          "pNode->decorators.firstDecorator + pNode->decorators.decoratorCount - 1 doesn\'t index treeInstance->tree->decoratorCount\n\t%i not in [0, %i)"
                         );
     }
-    iVar9 = 0;
-    if ((pBVar1->decorators).decoratorCount != 0) {
+    iVar8 = 0;
+    if ((pNode->decorators).decoratorCount != 0) {
       do {
-        iVar7 = (uint)(pBVar1->decorators).firstDecorator + iVar9;
-        pBVar4 = param_1->tree->decorators;
-        if (pBVar4[iVar7].type == BT_DEC_TYPE_TERMINATE) {
-          if (param_1->tree == (BehaviorTree *)0x0) {
+        iVar6 = (uint)(pNode->decorators).firstDecorator + iVar8;
+        pBVar3 = treeInstance->tree->decorators;
+        if (pBVar3[iVar6].type == BT_DEC_TYPE_TERMINATE) {
+          if (treeInstance->tree == (BehaviorTree *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp"
                                ,0x4e6,ASSERT_TYPE_ASSERT,"(treeInstance->tree)","%s");
           }
-          pBVar3 = param_1->tree->nodes;
-          if ((pBVar3[param_2].type != BT_NODE_TYPE_ACTION) &&
-             (uVar2 = pBVar3[param_2].data.actionData.processFn, uVar2 != 0)) {
-            iVar8 = 0;
+          pBVar2 = treeInstance->tree->nodes;
+          if ((pBVar2[nodeIndex].type != BT_NODE_TYPE_ACTION) &&
+             (uVar1 = pBVar2[nodeIndex].data.actionData.processFn, uVar1 != 0)) {
+            iVar7 = 0;
             do {
-              if (pBVar3[(int)((uint)pBVar3[param_2].data.actionData.initFn + iVar8)].resultOverride
-                  == BT_RESULT_RUNNING) goto LAB_140c561e9;
-              iVar8 = iVar8 + 1;
-            } while (iVar8 < (int)(uint)uVar2);
+              if (pBVar2[(int)((uint)pBVar2[nodeIndex].data.actionData.initFn + iVar7)].
+                  resultOverride == BT_RESULT_RUNNING) goto LAB_140c561e9;
+              iVar7 = iVar7 + 1;
+            } while (iVar7 < (int)(uint)uVar1);
           }
-          bVar5 = AI_BT_IsDescendantRunning(param_1,param_2);
-          bVar6 = false;
-          if (bVar5) {
+          bVar4 = AI_BT_IsDescendantRunning(treeInstance,nodeIndex);
+          bVar5 = false;
+          if (bVar4) {
 LAB_140c561e9:
-            bVar6 = true;
+            bVar5 = true;
           }
-          if ((param_3) || (bVar6)) {
-            AI_BT_CallFunction(param_1->entnum,pBVar1,param_1->tree,param_2,
-                               (uint)pBVar4[iVar7].data.rootInit.initFn,0xffff,
-                               pBVar4[iVar7].data.rootInit.bInitBuiltin,(uchar *)0x0);
+          if ((bDidTerminate) || (bVar5)) {
+            AI_BT_CallFunction(treeInstance->entnum,pNode,treeInstance->tree,nodeIndex,
+                               (uint)pBVar3[iVar6].data.rootInit.initFn,0xffff,
+                               pBVar3[iVar6].data.rootInit.bInitBuiltin,(uchar *)0x0);
           }
         }
-        iVar9 = iVar9 + 1;
-      } while (iVar9 < (int)(uint)(pBVar1->decorators).decoratorCount);
+        iVar8 = iVar8 + 1;
+      } while (iVar8 < (int)(uint)(pNode->decorators).decoratorCount);
     }
   }
   return;
@@ -3328,62 +3335,63 @@ LAB_140c561e9:
 
 void __cdecl
 AI_BT_DebugRenderNode
-          (uint param_1,AI_BT_TreeAssetInstance *param_2,float param_3,float *param_4,float *param_5
-          ,float param_6,int *param_7,float param_8)
+          (uint nodeIndex,AI_BT_TreeAssetInstance *treeInstance,float x,float *y,float *columnX,
+          float columnY,int *lineNumber,float scale)
 
 {
   ushort uVar1;
   float fVar2;
+  uint nodeIndex_00;
   uint uVar3;
-  uint uVar4;
-  BehaviorTreeNode *pBVar5;
-  vec4_t *pvVar6;
-  float fVar7;
+  BehaviorTreeNode *pBVar4;
+  vec4_t *color;
+  float fVar5;
   
-  if (param_2 == (AI_BT_TreeAssetInstance *)0x0) {
+  if (treeInstance == (AI_BT_TreeAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x59b,
                        ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x59c,
                        ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_5 == (float *)0x0) {
+  if (columnX == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",0x59d,
                        ASSERT_TYPE_ASSERT,"(columnX)","%s");
   }
-  if (param_7 != (int *)0x0) {
-    fVar7 = param_8 * 220.0;
-    pBVar5 = param_2->tree->nodes + param_1;
-    if (param_2->instanceData[param_1].m_tickedThisFrame != false) {
-      fVar2 = param_8 * 13.0 + *param_4;
-      *param_4 = fVar2;
-      pvVar6 = &colorLtGrey;
-      if ((pBVar5->type == BT_NODE_TYPE_ACTION) &&
-         (pvVar6 = &colorLtCyan,
-         param_2->instanceData[param_1].m_NodeData.action.m_bRunning == false)) {
-        pvVar6 = &colorLtGrey;
+  if (lineNumber != (int *)0x0) {
+    fVar5 = scale * 220.0;
+    pBVar4 = treeInstance->tree->nodes + nodeIndex;
+    if (treeInstance->instanceData[nodeIndex].m_tickedThisFrame != false) {
+      fVar2 = scale * 13.0 + *y;
+      *y = fVar2;
+      color = &colorLtGrey;
+      if ((pBVar4->type == BT_NODE_TYPE_ACTION) &&
+         (color = &colorLtCyan,
+         treeInstance->instanceData[nodeIndex].m_NodeData.action.m_bRunning == false)) {
+        color = &colorLtGrey;
       }
-      G_Main_AddDebugString2D(param_3 + *param_5,fVar2 + param_6,pvVar6,param_8,pBVar5->name);
-      *param_7 = *param_7 + 1;
-      if (0x23 < *param_7) {
-        *param_5 = fVar7 + *param_5;
-        *param_7 = 0;
-        *param_4 = 0.0;
+      G_Main_AddDebugString2D(x + *columnX,fVar2 + columnY,color,scale,pBVar4->name);
+      *lineNumber = *lineNumber + 1;
+      if (0x23 < *lineNumber) {
+        *columnX = fVar5 + *columnX;
+        *lineNumber = 0;
+        *y = 0.0;
       }
-      if (pBVar5->type != BT_NODE_TYPE_ACTION) {
-        uVar1 = (pBVar5->data).actionData.initFn;
-        uVar3 = (uint)uVar1;
-        uVar4 = (uint)(pBVar5->data).actionData.processFn + (uint)uVar1;
-        if (uVar1 < uVar4) {
-          fVar7 = param_3 + 17.0;
+      if (pBVar4->type != BT_NODE_TYPE_ACTION) {
+        uVar1 = (pBVar4->data).actionData.initFn;
+        nodeIndex_00 = (uint)uVar1;
+        uVar3 = (uint)(pBVar4->data).actionData.processFn + (uint)uVar1;
+        if (uVar1 < uVar3) {
+          fVar5 = x + 17.0;
           do {
-            AI_BT_DebugRenderNode(uVar3,param_2,fVar7,param_4,param_5,param_6,param_7,param_8);
-            uVar3 = uVar3 + 1;
-          } while (uVar3 < uVar4);
+            AI_BT_DebugRenderNode
+                      (nodeIndex_00,treeInstance,fVar5,y,columnX,columnY,lineNumber,scale);
+            nodeIndex_00 = nodeIndex_00 + 1;
+          } while (nodeIndex_00 < uVar3);
         }
       }
     }
@@ -3402,21 +3410,21 @@ AI_BT_DebugRenderNode
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl AI_BT_DebugRender(AI_BT_TreeAssetInstance *param_1,int param_2)
+void __cdecl AI_BT_DebugRender(AI_BT_TreeAssetInstance *treeInstance,int entnum)
 
 {
   ushort uVar1;
   BehaviorTreeNode *pBVar2;
   dvar_t *pdVar3;
   dvar_t *pdVar4;
+  uint nodeIndex;
   uint uVar5;
-  uint uVar6;
-  vec4_t *pvVar7;
+  vec4_t *color;
+  float fVar6;
+  float fVar7;
+  float scale;
+  float columnY;
   float fVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
   int local_res10 [2];
   float local_res18 [2];
   float local_res20 [2];
@@ -3429,7 +3437,7 @@ void __cdecl AI_BT_DebugRender(AI_BT_TreeAssetInstance *param_1,int param_2)
   }
   Dvar_CheckFrontendServerThread(DVARINT_ai_showNativeBT);
   pdVar4 = DVARINT_ai_debugEntIndex;
-  if ((pdVar3->current).integer != param_2) {
+  if ((pdVar3->current).integer != entnum) {
     if ((pdVar3->current).integer != 0) {
       return;
     }
@@ -3439,7 +3447,7 @@ void __cdecl AI_BT_DebugRender(AI_BT_TreeAssetInstance *param_1,int param_2)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-    if (param_2 != (pdVar4->current).integer) {
+    if (entnum != (pdVar4->current).integer) {
       return;
     }
   }
@@ -3450,42 +3458,44 @@ void __cdecl AI_BT_DebugRender(AI_BT_TreeAssetInstance *param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_devguiFontScaleHD);
-  fVar10 = (pdVar3->current).value;
-  fVar8 = 100.0;
-  G_Main_AddDebugString2D(100.0,170.0,&colorRed,fVar10,"BT Asset");
+  scale = (pdVar3->current).value;
+  fVar6 = 100.0;
+  G_Main_AddDebugString2D(100.0,170.0,&colorRed,scale,"BT Asset");
   local_res10[0] = 0;
-  fVar9 = 0.0;
+  fVar7 = 0.0;
   local_res20[0] = 0.0;
-  local_res18[0] = fVar8;
-  if (param_1 != (AI_BT_TreeAssetInstance *)0x0) {
-    fVar12 = fVar10 * 220.0;
-    pBVar2 = param_1->tree->nodes;
-    if (param_1->instanceData[0].m_tickedThisFrame != false) {
-      local_res20[0] = fVar10 * 13.0 + 0.0;
-      pvVar7 = &colorLtGrey;
+  local_res18[0] = fVar6;
+  if (treeInstance != (AI_BT_TreeAssetInstance *)0x0) {
+    fVar8 = scale * 220.0;
+    pBVar2 = treeInstance->tree->nodes;
+    if (treeInstance->instanceData[0].m_tickedThisFrame != false) {
+      local_res20[0] = scale * 13.0 + 0.0;
+      color = &colorLtGrey;
       if ((pBVar2->type == BT_NODE_TYPE_ACTION) &&
-         (pvVar7 = &colorLtCyan, param_1->instanceData[0].m_NodeData.action.m_bRunning == false)) {
-        pvVar7 = &colorLtGrey;
+         (color = &colorLtCyan, treeInstance->instanceData[0].m_NodeData.action.m_bRunning == false)
+         ) {
+        color = &colorLtGrey;
       }
-      fVar11 = 200.0;
-      G_Main_AddDebugString2D(fVar8,local_res20[0] + 200.0,pvVar7,fVar10,pBVar2->name);
+      columnY = 200.0;
+      G_Main_AddDebugString2D(fVar6,local_res20[0] + 200.0,color,scale,pBVar2->name);
       local_res10[0] = local_res10[0] + 1;
       if (0x23 < local_res10[0]) {
-        local_res18[0] = fVar12 + local_res18[0];
+        local_res18[0] = fVar8 + local_res18[0];
         local_res10[0] = 0;
-        local_res20[0] = fVar9;
+        local_res20[0] = fVar7;
       }
       if (pBVar2->type != BT_NODE_TYPE_ACTION) {
         uVar1 = (pBVar2->data).actionData.initFn;
-        uVar5 = (uint)uVar1;
-        uVar6 = (uint)(pBVar2->data).actionData.processFn + (uint)uVar1;
-        if (uVar1 < uVar6) {
-          fVar8 = 17.0;
+        nodeIndex = (uint)uVar1;
+        uVar5 = (uint)(pBVar2->data).actionData.processFn + (uint)uVar1;
+        if (uVar1 < uVar5) {
+          fVar6 = 17.0;
           do {
             AI_BT_DebugRenderNode
-                      (uVar5,param_1,fVar8,local_res20,local_res18,fVar11,local_res10,fVar10);
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < uVar6);
+                      (nodeIndex,treeInstance,fVar6,local_res20,local_res18,columnY,local_res10,
+                       scale);
+            nodeIndex = nodeIndex + 1;
+          } while (nodeIndex < uVar5);
         }
       }
     }

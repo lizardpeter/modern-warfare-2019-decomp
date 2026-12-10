@@ -2,27 +2,27 @@
 
 // 1402B1620  BG_Accessory_LoadCache_Callback  (bgame/bg_accessory.cpp:17)
 
-void __cdecl BG_Accessory_LoadCache_Callback(uint param_1,char *param_2)
+void __cdecl BG_Accessory_LoadCache_Callback(uint accessoryIndex,char *accessoryName)
 
 {
   AccessoryDef *pAVar1;
   
   pAVar1 = (AccessoryDef *)0x0;
-  if (param_2 == (char *)0x0) {
+  if (accessoryName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_accessory.cpp",0x13,
                        ASSERT_TYPE_ASSERT,"(accessoryName)","%s");
   }
-  if (0x7e < param_1) {
+  if (0x7e < accessoryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_accessory.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"( accessoryIndex ) < ( ((1<<7)-1) )","%s < %s\n\t%i, %i")
     ;
   }
-  if (*param_2 != '\0') {
-    pAVar1 = Accessory_Register(param_2);
+  if (*accessoryName != '\0') {
+    pAVar1 = Accessory_Register(accessoryName);
   }
-  s_bgAccessoryDefs[param_1] = pAVar1;
+  s_bgAccessoryDefs[accessoryIndex] = pAVar1;
   return;
 }
 
@@ -43,7 +43,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1402B1780  BG_Accessory_Validate_Callback  (bgame/bg_accessory.cpp:34)
 
-void __cdecl BG_Accessory_Validate_Callback(uint param_1,char *param_2)
+void __cdecl BG_Accessory_Validate_Callback(uint accessoryIndex,char *accessoryName)
 
 {
   byte bVar1;
@@ -53,35 +53,35 @@ void __cdecl BG_Accessory_Validate_Callback(uint param_1,char *param_2)
   longlong lVar5;
   longlong lVar6;
   
-  if (param_2 == (char *)0x0) {
+  if (accessoryName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_accessory.cpp",0x23,
                        ASSERT_TYPE_ASSERT,"(accessoryName)","%s");
   }
-  if (0x7e < param_1) {
+  if (0x7e < accessoryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_accessory.cpp",0x24,
                        ASSERT_TYPE_ASSERT,"(unsigned)( accessoryIndex ) < (unsigned)( ((1<<7)-1) )",
                        "accessoryIndex doesn\'t index INVALID_ACCESSORY_DEF\n\t%i not in [0, %i)");
   }
-  if (s_bgAccessoryDefs[param_1] == (AccessoryDef *)0x0) {
+  if (s_bgAccessoryDefs[accessoryIndex] == (AccessoryDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_accessory.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"(s_bgAccessoryDefs[accessoryIndex])","%s");
   }
-  if (s_bgAccessoryDefs[param_1]->name != (char *)0x0) {
-    if (param_2 == (char *)0x0) {
+  if (s_bgAccessoryDefs[accessoryIndex]->name != (char *)0x0) {
+    if (accessoryName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar5 = (longlong)s_bgAccessoryDefs[param_1]->name - (longlong)param_2;
+    lVar5 = (longlong)s_bgAccessoryDefs[accessoryIndex]->name - (longlong)accessoryName;
     lVar6 = 0x7fffffff;
     do {
-      bVar1 = param_2[lVar5];
+      bVar1 = accessoryName[lVar5];
       uVar4 = (uint)bVar1;
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
+      bVar2 = *accessoryName;
+      accessoryName = accessoryName + 1;
       if (lVar6 == 0) {
         return;
       }
@@ -117,10 +117,10 @@ void __cdecl BG_Accessory_Validate_Callback(uint param_1,char *param_2)
 // 1402B1590  BG_Accessory_InitAssets  (bgame/bg_accessory.cpp:45)
 // global s_bgAccessoryDefsInitialized 148a89170 HighGlobal bool (1)
 
-void __cdecl BG_Accessory_InitAssets(bool param_1)
+void __cdecl BG_Accessory_InitAssets(bool isFullInit)
 
 {
-  if (param_1) {
+  if (isFullInit) {
     NetConstStrings_CallForAllAccessoryStrings(BG_Accessory_LoadCache_Callback);
     s_bgAccessoryDefsInitialized = true;
     return;
@@ -169,21 +169,21 @@ void __cdecl BG_Accessory_MyChanges(void)
 // 1402B10E0  BG_Accessory_GetDef  (bgame/bg_accessory.cpp:88)
 // global s_bgAccessoryDefsInitialized 148a89170 HighGlobal bool (1)
 
-AccessoryDef * __cdecl BG_Accessory_GetDef(uint param_1)
+AccessoryDef * __cdecl BG_Accessory_GetDef(uint index)
 
 {
   bool bVar1;
   
-  if ((!s_bgAccessoryDefsInitialized) || (param_1 == 0x7f)) {
+  if ((!s_bgAccessoryDefsInitialized) || (index == 0x7f)) {
     return (AccessoryDef *)0x0;
   }
   bVar1 = Com_GameMode_SupportsFeature(IW8_SAVEGAME_ACCESSORY_FIXUP);
-  if ((bVar1) && (0x3e < param_1)) {
+  if ((bVar1) && (0x3e < index)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_accessory.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"( index ) < ( (63) )","%s < %s\n\t%u, %u");
   }
-  if (0x7f < param_1) {
+  if (0x7f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_accessory.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,
@@ -191,21 +191,21 @@ AccessoryDef * __cdecl BG_Accessory_GetDef(uint param_1)
                        ,"index doesn\'t index ARRAY_COUNT( s_bgAccessoryDefs )\n\t%i not in [0, %i)"
                       );
   }
-  return s_bgAccessoryDefs[param_1];
+  return s_bgAccessoryDefs[index];
 }
 
 
 // 1402B1340  BG_Accessory_GetIndexForPtr  (bgame/bg_accessory.cpp:113)
 
-uint __cdecl BG_Accessory_GetIndexForPtr(AccessoryDef *param_1)
+uint __cdecl BG_Accessory_GetIndexForPtr(AccessoryDef *def)
 
 {
   ulonglong uVar1;
   
-  if (param_1 != (AccessoryDef *)0x0) {
+  if (def != (AccessoryDef *)0x0) {
     uVar1 = 0;
     do {
-      if (s_bgAccessoryDefs[uVar1] == param_1) goto LAB_1402b1364;
+      if (s_bgAccessoryDefs[uVar1] == def) goto LAB_1402b1364;
       uVar1 = uVar1 + 1;
     } while (uVar1 < 0x80);
   }
@@ -217,7 +217,7 @@ LAB_1402b1364:
 
 // 1402B11F0  BG_Accessory_GetIndexForName  (bgame/bg_accessory.cpp:132)
 
-uint __cdecl BG_Accessory_GetIndexForName(char *param_1)
+uint __cdecl BG_Accessory_GetIndexForName(char *accessoryName)
 
 {
   byte bVar1;
@@ -230,7 +230,7 @@ uint __cdecl BG_Accessory_GetIndexForName(char *param_1)
   longlong lVar8;
   longlong lVar9;
   
-  if (param_1 != (char *)0x0) {
+  if (accessoryName != (char *)0x0) {
     uVar6 = 0;
     uVar7 = 0;
     do {
@@ -241,7 +241,7 @@ uint __cdecl BG_Accessory_GetIndexForName(char *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar9 = (longlong)param_1 - (longlong)pbVar5;
+        lVar9 = (longlong)accessoryName - (longlong)pbVar5;
         lVar8 = 0x7fffffff;
         do {
           bVar1 = pbVar5[lVar9];
@@ -284,7 +284,8 @@ uint __cdecl BG_Accessory_GetIndexForName(char *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_Accessory_GetWeapon(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3)
+void __cdecl
+BG_Accessory_GetWeapon(BgWeaponMap *weaponMap,playerState_s *ps,Weapon *outAccessoryWeapon)
 
 {
   uint uVar1;
@@ -301,49 +302,49 @@ void __cdecl BG_Accessory_GetWeapon(BgWeaponMap *param_1,playerState_s *param_2,
   Weapon *pWVar12;
   
   bVar11 = s_bgAccessoryDefsInitialized;
-  param_3->weaponIdx = 0;
-  param_3->stickerIndices[0] = 0;
-  param_3->stickerIndices[1] = 0;
-  param_3->stickerIndices[2] = 0;
-  *(undefined8 *)(param_3->stickerIndices + 3) = 0;
-  param_3->weaponAttachments[2] = '\0';
-  param_3->weaponAttachments[3] = '\0';
-  param_3->weaponAttachments[4] = '\0';
-  param_3->weaponAttachments[5] = '\0';
-  param_3->weaponAttachments[6] = '\0';
-  param_3->weaponAttachments[7] = '\0';
-  param_3->weaponAttachments[8] = '\0';
-  param_3->weaponAttachments[9] = '\0';
-  *(undefined8 *)(param_3->weaponAttachments + 10) = 0;
-  param_3->attachmentVariationIndices[5] = '\0';
-  param_3->attachmentVariationIndices[6] = '\0';
-  param_3->attachmentVariationIndices[7] = '\0';
-  param_3->attachmentVariationIndices[8] = '\0';
-  param_3->attachmentVariationIndices[9] = '\0';
-  param_3->attachmentVariationIndices[10] = '\0';
-  param_3->attachmentVariationIndices[0xb] = '\0';
-  param_3->attachmentVariationIndices[0xc] = '\0';
-  param_3->attachmentVariationIndices[0xd] = '\0';
-  param_3->attachmentVariationIndices[0xe] = '\0';
-  param_3->attachmentVariationIndices[0xf] = '\0';
-  param_3->attachmentVariationIndices[0x10] = '\0';
-  param_3->attachmentVariationIndices[0x11] = '\0';
-  param_3->attachmentVariationIndices[0x12] = '\0';
-  param_3->attachmentVariationIndices[0x13] = '\0';
-  param_3->attachmentVariationIndices[0x14] = '\0';
-  param_3->attachmentVariationIndices[0x15] = '\0';
-  param_3->attachmentVariationIndices[0x16] = '\0';
-  param_3->attachmentVariationIndices[0x17] = '\0';
-  param_3->attachmentVariationIndices[0x18] = '\0';
-  param_3->attachmentVariationIndices[0x19] = '\0';
-  param_3->attachmentVariationIndices[0x1a] = '\0';
-  param_3->attachmentVariationIndices[0x1b] = '\0';
-  param_3->attachmentVariationIndices[0x1c] = '\0';
-  param_3->weaponCamo = '\0';
-  param_3->weaponLootId = '\0';
-  param_3->scopeVariation = '\0';
-  param_3->visualAttachmentHighAddr = '\0';
-  uVar1 = param_2->accessoryIndex;
+  outAccessoryWeapon->weaponIdx = 0;
+  outAccessoryWeapon->stickerIndices[0] = 0;
+  outAccessoryWeapon->stickerIndices[1] = 0;
+  outAccessoryWeapon->stickerIndices[2] = 0;
+  *(undefined8 *)(outAccessoryWeapon->stickerIndices + 3) = 0;
+  outAccessoryWeapon->weaponAttachments[2] = '\0';
+  outAccessoryWeapon->weaponAttachments[3] = '\0';
+  outAccessoryWeapon->weaponAttachments[4] = '\0';
+  outAccessoryWeapon->weaponAttachments[5] = '\0';
+  outAccessoryWeapon->weaponAttachments[6] = '\0';
+  outAccessoryWeapon->weaponAttachments[7] = '\0';
+  outAccessoryWeapon->weaponAttachments[8] = '\0';
+  outAccessoryWeapon->weaponAttachments[9] = '\0';
+  *(undefined8 *)(outAccessoryWeapon->weaponAttachments + 10) = 0;
+  outAccessoryWeapon->attachmentVariationIndices[5] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[6] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[7] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[8] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[9] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[10] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0xb] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0xc] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0xd] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0xe] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0xf] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x10] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x11] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x12] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x13] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x14] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x15] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x16] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x17] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x18] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x19] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x1a] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x1b] = '\0';
+  outAccessoryWeapon->attachmentVariationIndices[0x1c] = '\0';
+  outAccessoryWeapon->weaponCamo = '\0';
+  outAccessoryWeapon->weaponLootId = '\0';
+  outAccessoryWeapon->scopeVariation = '\0';
+  outAccessoryWeapon->visualAttachmentHighAddr = '\0';
+  uVar1 = ps->accessoryIndex;
   if ((bVar11) && (uVar1 != 0x7f)) {
     bVar11 = Com_GameMode_SupportsFeature(IW8_SAVEGAME_ACCESSORY_FIXUP);
     if ((bVar11) && (0x3e < uVar1)) {
@@ -361,34 +362,34 @@ void __cdecl BG_Accessory_GetWeapon(BgWeaponMap *param_1,playerState_s *param_2,
                         );
     }
     if (s_bgAccessoryDefs[uVar1] != (AccessoryDef *)0x0) {
-      pWVar12 = BG_GetFirstEquippedWeaponBySlot(param_1,param_2,WEAPON_SLOT_ACCESSORY);
+      pWVar12 = BG_GetFirstEquippedWeaponBySlot(weaponMap,ps,WEAPON_SLOT_ACCESSORY);
       uVar5 = pWVar12->stickerIndices[0];
       uVar6 = pWVar12->stickerIndices[1];
       uVar7 = pWVar12->stickerIndices[2];
       uVar2 = *(undefined8 *)(pWVar12->stickerIndices + 3);
       uVar3 = *(undefined8 *)(pWVar12->weaponAttachments + 2);
       uVar4 = *(undefined8 *)(pWVar12->weaponAttachments + 10);
-      param_3->weaponIdx = pWVar12->weaponIdx;
-      param_3->stickerIndices[0] = uVar5;
-      param_3->stickerIndices[1] = uVar6;
-      param_3->stickerIndices[2] = uVar7;
-      *(undefined8 *)(param_3->stickerIndices + 3) = uVar2;
-      *(undefined8 *)(param_3->weaponAttachments + 2) = uVar3;
-      *(undefined8 *)(param_3->weaponAttachments + 10) = uVar4;
+      outAccessoryWeapon->weaponIdx = pWVar12->weaponIdx;
+      outAccessoryWeapon->stickerIndices[0] = uVar5;
+      outAccessoryWeapon->stickerIndices[1] = uVar6;
+      outAccessoryWeapon->stickerIndices[2] = uVar7;
+      *(undefined8 *)(outAccessoryWeapon->stickerIndices + 3) = uVar2;
+      *(undefined8 *)(outAccessoryWeapon->weaponAttachments + 2) = uVar3;
+      *(undefined8 *)(outAccessoryWeapon->weaponAttachments + 10) = uVar4;
       uVar2 = *(undefined8 *)(pWVar12->attachmentVariationIndices + 0xd);
-      *(undefined8 *)(param_3->attachmentVariationIndices + 5) =
+      *(undefined8 *)(outAccessoryWeapon->attachmentVariationIndices + 5) =
            *(undefined8 *)(pWVar12->attachmentVariationIndices + 5);
-      *(undefined8 *)(param_3->attachmentVariationIndices + 0xd) = uVar2;
-      *(undefined8 *)(param_3->attachmentVariationIndices + 0x15) =
+      *(undefined8 *)(outAccessoryWeapon->attachmentVariationIndices + 0xd) = uVar2;
+      *(undefined8 *)(outAccessoryWeapon->attachmentVariationIndices + 0x15) =
            *(undefined8 *)(pWVar12->attachmentVariationIndices + 0x15);
       uVar8 = pWVar12->weaponLootId;
       uVar9 = pWVar12->scopeVariation;
       uVar10 = pWVar12->visualAttachmentHighAddr;
-      param_3->weaponCamo = pWVar12->weaponCamo;
-      param_3->weaponLootId = uVar8;
-      param_3->scopeVariation = uVar9;
-      param_3->visualAttachmentHighAddr = uVar10;
-      if (param_3->weaponIdx == 0) {
+      outAccessoryWeapon->weaponCamo = pWVar12->weaponCamo;
+      outAccessoryWeapon->weaponLootId = uVar8;
+      outAccessoryWeapon->scopeVariation = uVar9;
+      outAccessoryWeapon->visualAttachmentHighAddr = uVar10;
+      if (outAccessoryWeapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_accessory.cpp",0xa8,
                            ASSERT_TYPE_ASSERT,"",

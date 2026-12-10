@@ -29,8 +29,8 @@ void __cdecl IWMem_AllocatorTablePool_Init(void)
 
 void __thiscall
 IWMemInternalPool<IWMemAllocatorTableEntry>::Init
-          (IWMemInternalPool<IWMemAllocatorTableEntry> *this,char *param_1,uint param_2,uint param_3
-          )
+          (IWMemInternalPool<IWMemAllocatorTableEntry> *this,char *p_debugName,
+          uint reserveNumElements,uint initialCommitNumElements)
 
 {
   IWMemAllocatorTableEntry *pIVar1;
@@ -38,9 +38,9 @@ IWMemInternalPool<IWMemAllocatorTableEntry>::Init
   IWMemAllocator *this_00;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)param_2 * 0x20 + 0xffff & 0xffffffffffff0000;
+  uVar3 = (ulonglong)reserveNumElements * 0x20 + 0xffff & 0xffffffffffff0000;
   this->m_poolReserveSize = uVar3;
-  this->m_poolCommitSize = (ulonglong)param_3 * 0x20 + 0xffff & 0xffffffffffff0000;
+  this->m_poolCommitSize = (ulonglong)initialCommitNumElements * 0x20 + 0xffff & 0xffffffffffff0000;
   if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.h"
@@ -64,11 +64,13 @@ IWMemInternalPool<IWMemAllocatorTableEntry>::Init
                        ,0x3e,ASSERT_TYPE_ASSERT,"(mp_poolBaseAddr)","%s");
   }
   IWMem_Allocator_CreateFixed
-            (&this->m_reserveID,param_1,PageReserve,this->mp_poolBaseAddr,this->m_poolReserveSize);
+            (&this->m_reserveID,p_debugName,PageReserve,this->mp_poolBaseAddr,
+             this->m_poolReserveSize);
   IWMem_Allocator_CreateFixed
-            (&this->m_commitID,param_1,PageCommit,this->mp_poolBaseAddr,this->m_poolReserveSize);
+            (&this->m_commitID,p_debugName,PageCommit,this->mp_poolBaseAddr,this->m_poolReserveSize)
+  ;
   IWMem_Allocator_CreateFixed
-            (&this->m_poolID,param_1,Pool,this->mp_poolBaseAddr,this->m_poolReserveSize);
+            (&this->m_poolID,p_debugName,Pool,this->mp_poolBaseAddr,this->m_poolReserveSize);
   IWMem_Allocator_SetPoolItemSize(this->m_poolID,0x20);
   IWMem_Allocator_SetFlag(this->m_reserveID,IWMemInternal);
   IWMem_Allocator_SetFlag(this->m_commitID,IWMemInternal);
@@ -109,17 +111,17 @@ IWMemInternalPool<IWMemAllocatorTableEntry>::Init
 IWMemAllocatorTableEntry * __cdecl IWMem_AllocatorTablePool_Allocate(void)
 
 {
-  FreeItem *pFVar1;
+  FreeItem *address;
   IWMemAllocator *this;
   
   AcquireSRWLockExclusive((PSRWLOCK)&s_iwMemAllocatorTablePoolGlob.lock);
-  pFVar1 = s_iwMemAllocatorTablePoolGlob.pool.mp_poolFreeList;
+  address = s_iwMemAllocatorTablePoolGlob.pool.mp_poolFreeList;
   s_iwMemAllocatorTablePoolGlob.pool.mp_poolFreeList =
        ((s_iwMemAllocatorTablePoolGlob.pool.mp_poolFreeList)->field0_0x0).next;
   this = IWMem_AllocatorManager_GetAllocatorByID(s_iwMemAllocatorTablePoolGlob.pool.m_poolID);
-  IWMemAllocator::LogAllocation(this,(ulong64)pFVar1,0x20);
+  IWMemAllocator::LogAllocation(this,(ulong64)address,0x20);
   ReleaseSRWLockExclusive((PSRWLOCK)&s_iwMemAllocatorTablePoolGlob.lock);
-  return (IWMemAllocatorTableEntry *)pFVar1;
+  return (IWMemAllocatorTableEntry *)address;
 }
 
 
@@ -127,16 +129,16 @@ IWMemAllocatorTableEntry * __cdecl IWMem_AllocatorTablePool_Allocate(void)
 // global s_iwMemAllocatorTablePoolGlob 149e9b060 HighGlobal IWMemID (8)
 // global s_iwMemAllocatorTablePoolGlob 149e9b048 HighGlobal FreeItem * (8)
 
-void __cdecl IWMem_AllocatorTablePool_Deallocate(IWMemAllocatorTableEntry *param_1)
+void __cdecl IWMem_AllocatorTablePool_Deallocate(IWMemAllocatorTableEntry *p_ptr)
 
 {
   IWMemAllocator *this;
   
   AcquireSRWLockExclusive((PSRWLOCK)&s_iwMemAllocatorTablePoolGlob.lock);
   this = IWMem_AllocatorManager_GetAllocatorByID(s_iwMemAllocatorTablePoolGlob.pool.m_poolID);
-  IWMemAllocator::LogFree(this,(ulong64)param_1,0x20);
-  param_1->m_address = (ulong64)s_iwMemAllocatorTablePoolGlob.pool.mp_poolFreeList;
-  s_iwMemAllocatorTablePoolGlob.pool.mp_poolFreeList = (FreeItem *)param_1;
+  IWMemAllocator::LogFree(this,(ulong64)p_ptr,0x20);
+  p_ptr->m_address = (ulong64)s_iwMemAllocatorTablePoolGlob.pool.mp_poolFreeList;
+  s_iwMemAllocatorTablePoolGlob.pool.mp_poolFreeList = (FreeItem *)p_ptr;
                     /* WARNING: Could not recover jumptable at 0x000140b32fc0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   ReleaseSRWLockExclusive((PSRWLOCK)&s_iwMemAllocatorTablePoolGlob.lock);
@@ -166,26 +168,26 @@ bool __cdecl IWMem_AllocatorTablePool_IsExhausted(void)
 // global s_iwMemAllocatorTablePoolGlob 149e9b058 HighGlobal IWMemID (8)
 // ptradd PTRSUB 149e9b030 16 1
 
-void __cdecl IWMem_AllocatorTablePool_ExtendPoolSize(uint param_1)
+void __cdecl IWMem_AllocatorTablePool_ExtendPoolSize(uint numEntries)
 
 {
   FreeItem *pFVar1;
-  ulonglong uVar2;
+  ulonglong addCommit;
   
-  if (param_1 == 0) {
+  if (numEntries == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table_pool.cpp"
                        ,0x74,ASSERT_TYPE_ASSERT,"(numEntries)","%s");
   }
   AcquireSRWLockExclusive((PSRWLOCK)&s_iwMemAllocatorTablePoolGlob.lock);
-  if ((ulonglong)param_1 == 0) {
+  if ((ulonglong)numEntries == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.h"
                        ,100,ASSERT_TYPE_ASSERT,"(additionalByteSize)","%s");
   }
-  uVar2 = (ulonglong)param_1 * 0x20 + 0xffff & 0xffffffffffff0000;
+  addCommit = (ulonglong)numEntries * 0x20 + 0xffff & 0xffffffffffff0000;
   if (s_iwMemAllocatorTablePoolGlob.pool.m_poolReserveSize <
-      s_iwMemAllocatorTablePoolGlob.pool.m_poolCommitSize + uVar2) {
+      s_iwMemAllocatorTablePoolGlob.pool.m_poolCommitSize + addCommit) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.h"
                        ,0x68,ASSERT_TYPE_ASSERT,
@@ -193,7 +195,7 @@ void __cdecl IWMem_AllocatorTablePool_ExtendPoolSize(uint param_1)
   }
   pFVar1 = IWMem_InternalPool_PoolAddToCommit
                      (s_iwMemAllocatorTablePoolGlob.pool.mp_poolBaseAddr,
-                      s_iwMemAllocatorTablePoolGlob.pool.m_poolCommitSize,uVar2,0x20,
+                      s_iwMemAllocatorTablePoolGlob.pool.m_poolCommitSize,addCommit,0x20,
                       s_iwMemAllocatorTablePoolGlob.pool.mp_poolFreeList);
   if (pFVar1 == (FreeItem *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -204,9 +206,9 @@ void __cdecl IWMem_AllocatorTablePool_ExtendPoolSize(uint param_1)
   IWMem_Alloc(s_iwMemAllocatorTablePoolGlob.pool.m_commitID,
               (void *)((longlong)
                        (s_iwMemAllocatorTablePoolGlob.pool.mp_poolBaseAddr)->m_childNodeIndices +
-                      (s_iwMemAllocatorTablePoolGlob.pool.m_poolCommitSize - 0x10)),uVar2);
+                      (s_iwMemAllocatorTablePoolGlob.pool.m_poolCommitSize - 0x10)),addCommit);
   s_iwMemAllocatorTablePoolGlob.pool.m_poolCommitSize =
-       s_iwMemAllocatorTablePoolGlob.pool.m_poolCommitSize + uVar2;
+       s_iwMemAllocatorTablePoolGlob.pool.m_poolCommitSize + addCommit;
                     /* WARNING: Could not recover jumptable at 0x000140b3315f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   ReleaseSRWLockExclusive((PSRWLOCK)&s_iwMemAllocatorTablePoolGlob.lock);

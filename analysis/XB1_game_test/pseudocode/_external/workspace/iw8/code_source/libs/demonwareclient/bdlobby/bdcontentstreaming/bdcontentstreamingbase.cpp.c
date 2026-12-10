@@ -2,20 +2,20 @@
 
 // 143614900  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdcshttpwrapperimpl.h:21)
 
-void __cdecl bdCSHTTPWrapperImpl::operator_delete(void *param_1)
+void __cdecl bdCSHTTPWrapperImpl::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143614920  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdlivestreaminginterceptor.h:42)
 
-void __cdecl bdLiveStreamingInterceptor::operator_delete(void *param_1)
+void __cdecl bdLiveStreamingInterceptor::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -26,7 +26,7 @@ void __cdecl bdLiveStreamingInterceptor::operator_delete(void *param_1)
 
 bdContentStreamingBase * __thiscall
 bdContentStreamingBase::bdContentStreamingBase
-          (bdContentStreamingBase *this,bdRemoteTaskManager *param_1)
+          (bdContentStreamingBase *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
   bdCSHTTPWrapperImpl *this_00;
@@ -64,7 +64,7 @@ bdContentStreamingBase::bdContentStreamingBase
   this->m_http = (bdCSHTTPWrapper *)0x0;
   bdHashMD5::bdHashMD5(&this->m_md5Hash);
   this->m_finalizeOnComplete = true;
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   bdStopwatch::bdStopwatch(&(this->m_streamData).timeSinceStreamInit);
   bdStopwatch::bdStopwatch(&(this->m_throttleData).timeSinceThrottleInit);
   this->m_operation = 0;
@@ -209,10 +209,10 @@ bool __thiscall bdContentStreamingBase::ready(bdContentStreamingBase *this)
 
 bool __thiscall
 bdContentStreamingBase::initUpload
-          (bdContentStreamingBase *this,ushort param_1,void *param_2,bdUploadInterceptor *param_3,
-          uint param_4,char *param_5,ushort param_6,void *param_7,uint param_8,uint param_9,
-          bdTag *param_10,bdFileID *param_11,bdFileMetaData *param_12,uint param_13,bool param_14,
-          bool param_15)
+          (bdContentStreamingBase *this,ushort fileSlot,void *fileData,
+          bdUploadInterceptor *uploadHandler,uint fileSize,char *fileName,ushort category,
+          void *thumbData,uint thumbDataSize,uint numTags,bdTag *tags,bdFileID *fileID,
+          bdFileMetaData *fileMetaData,uint __formal,bool isSummary,bool isMultiPart)
 
 {
   char cVar1;
@@ -224,7 +224,7 @@ bdContentStreamingBase::initUpload
   longlong *plVar7;
   
   uVar2 = (**(code **)(this->_padding_ + 0x40))();
-  if (uVar2 < param_8) {
+  if (uVar2 < thumbDataSize) {
     (**(code **)(this->_padding_ + 0x40))(this);
     bdLogMessage(BD_LOG_ERROR,"err/","lobby/contentStreamingBase",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
@@ -242,68 +242,66 @@ bdContentStreamingBase::initUpload
       this->m_numUrls = 1;
       this->m_uploadedSize = 0;
       this->m_URLs[0].m_url[0] = '\0';
-      if (param_15) {
-        this->m_interceptor->m_clientUploadInterceptor = param_3;
+      if (isMultiPart) {
+        this->m_interceptor->m_clientUploadInterceptor = uploadHandler;
         this->m_interceptor->m_numParts = 0;
         this->m_interceptor->m_totalFileSize = 0;
-        if (param_3 != (bdUploadInterceptor *)0x0) {
-          param_3 = (bdUploadInterceptor *)this->m_interceptor;
+        if (uploadHandler != (bdUploadInterceptor *)0x0) {
+          uploadHandler = (bdUploadInterceptor *)this->m_interceptor;
         }
       }
-      this->m_uploadMetaData = param_12;
-      this->m_isSummary = param_14;
-      this->m_thumbData = param_7;
-      (this->m_fileMetaData).m_fileSize = param_4;
-      this->m_uploadData = param_2;
-      uVar5 = (ulonglong)param_9;
-      (this->m_fileMetaData).m_category = param_6;
-      this->m_uploadHandler = param_3;
-      this->m_uploadFileID = param_11;
-      this->m_isMultiPart = param_15;
+      this->m_uploadMetaData = fileMetaData;
+      this->m_isSummary = isSummary;
+      this->m_thumbData = thumbData;
+      (this->m_fileMetaData).m_fileSize = fileSize;
+      this->m_uploadData = fileData;
+      uVar5 = (ulonglong)numTags;
+      (this->m_fileMetaData).m_category = category;
+      this->m_uploadHandler = uploadHandler;
+      this->m_uploadFileID = fileID;
+      this->m_isMultiPart = isMultiPart;
       this->m_multiPartComplete = false;
-      this->m_thumbDataSize = param_8;
-      (this->m_fileMetaData).m_fileSlot = param_1;
-      (this->m_fileMetaData).m_numTags = param_9;
-      if (param_11 != (bdFileID *)0x0) {
-        uVar4 = param_11->m_fileID;
+      this->m_thumbDataSize = thumbDataSize;
+      (this->m_fileMetaData).m_fileSlot = fileSlot;
+      (this->m_fileMetaData).m_numTags = numTags;
+      if (fileID != (bdFileID *)0x0) {
+        uVar4 = fileID->m_fileID;
       }
       (this->m_fileMetaData).m_fileID = uVar4;
-      if (param_5 == (char *)0x0) {
+      if (fileName == (char *)0x0) {
         (this->m_fileMetaData).m_fileName[0] = '\0';
       }
       else {
-        pvVar3 = memchr(param_5,0,0x80);
+        pvVar3 = memchr(fileName,0,0x80);
         lVar6 = 0x80;
         if (pvVar3 != (void *)0x0) {
-          lVar6 = (longlong)pvVar3 - (longlong)param_5;
+          lVar6 = (longlong)pvVar3 - (longlong)fileName;
         }
-        bdStrlcpy((this->m_fileMetaData).m_fileName,param_5,lVar6 + 1);
+        bdStrlcpy((this->m_fileMetaData).m_fileName,fileName,lVar6 + 1);
       }
-      if (param_9 != 0) {
+      if (numTags != 0) {
         plVar7 = (longlong *)&(this->m_fileMetaData).m_tags[0].field_0x8;
         do {
           bdReferencable::operator=
                     ((bdReferencable *)((longlong)*(int *)(*plVar7 + 4) + (longlong)plVar7),
                      (bdReferencable *)
-                     ((longlong)param_10 +
+                     ((longlong)tags +
                      (longlong)plVar7 +
                      (((longlong)
                        *(int *)(*(longlong *)
-                                 ((longlong)param_10 + (-0x6430 - (longlong)this) + (longlong)plVar7
-                                 ) + 4) + -0x6430) - (longlong)this)));
+                                 ((longlong)tags + (-0x6430 - (longlong)this) + (longlong)plVar7) +
+                               4) + -0x6430) - (longlong)this)));
           bdReferencable::operator=
                     ((bdReferencable *)((longlong)*(int *)(plVar7[2] + 4) + 0x10 + (longlong)plVar7)
                      ,(bdReferencable *)
-                      ((longlong)param_10 +
+                      ((longlong)tags +
                       (longlong)plVar7 +
                       (((longlong)
                         *(int *)(*(longlong *)
-                                  ((longlong)param_10 + (-0x6420 - (longlong)this) +
-                                  (longlong)plVar7) + 4) + -0x6420) - (longlong)this)));
-          plVar7[3] = *(longlong *)
-                       ((longlong)param_10 + (-0x6418 - (longlong)this) + (longlong)plVar7);
-          plVar7[4] = *(longlong *)
-                       ((longlong)param_10 + (-0x6410 - (longlong)this) + (longlong)plVar7);
+                                  ((longlong)tags + (-0x6420 - (longlong)this) + (longlong)plVar7) +
+                                4) + -0x6420) - (longlong)this)));
+          plVar7[3] = *(longlong *)((longlong)tags + (-0x6418 - (longlong)this) + (longlong)plVar7);
+          plVar7[4] = *(longlong *)((longlong)tags + (-0x6410 - (longlong)this) + (longlong)plVar7);
           plVar7 = plVar7 + 8;
           uVar5 = uVar5 - 1;
         } while (uVar5 != 0);
@@ -388,7 +386,7 @@ bdContentStreamingBase::startDelete(bdContentStreamingBase *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdContentStreamingBase::start(bdContentStreamingBase *this,ushort param_1)
+bdContentStreamingBase::start(bdContentStreamingBase *this,ushort operation)
 
 {
   longlong *plVar1;
@@ -440,13 +438,13 @@ bdContentStreamingBase::start(bdContentStreamingBase *this,ushort param_1)
                ,"bdContentStreamingBase::setState",0x49f,"state %s -> %s");
   this->m_state = PRE_HTTP_OPERATION;
   pbVar3 = (this->m_overallTask).m_ptr;
-  ((bdRemoteTask *)CONCAT62(in_register_00000012,param_1))->_padding_ = (longlong)pbVar3;
+  ((bdRemoteTask *)CONCAT62(in_register_00000012,operation))->_padding_ = (longlong)pbVar3;
   if (pbVar3 != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT62(in_register_00000012,param_1);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT62(in_register_00000012,operation);
 }
 
 
@@ -456,9 +454,9 @@ bdContentStreamingBase::start(bdContentStreamingBase *this,ushort param_1)
 
 bool __thiscall
 bdContentStreamingBase::initDownload
-          (bdContentStreamingBase *this,void *param_1,uint param_2,bdDownloadInterceptor *param_3,
-          bdFileMetaData *param_4,uint param_5,uint param_6,bdLiveStreamingFileMetaData *param_7,
-          short param_8)
+          (bdContentStreamingBase *this,void *fileData,uint fileSize,
+          bdDownloadInterceptor *downloadHandler,bdFileMetaData *fileMetaData,uint startByte,
+          uint endByte,bdLiveStreamingFileMetaData *fileMetaDataMultiPart,short partDuration)
 
 {
   char cVar1;
@@ -474,13 +472,13 @@ bdContentStreamingBase::initDownload
     bVar2 = false;
   }
   else {
-    this->m_downloadMetaData = param_4;
-    this->m_startByte = param_5;
-    this->m_endByte = param_6;
-    this->m_partDuration = param_8;
-    this->m_downloadData = param_1;
-    this->m_downloadDataSize = param_2;
-    this->m_downloadMetaDataMultiPart = param_7;
+    this->m_downloadMetaData = fileMetaData;
+    this->m_startByte = startByte;
+    this->m_endByte = endByte;
+    this->m_partDuration = partDuration;
+    this->m_downloadData = fileData;
+    this->m_downloadDataSize = fileSize;
+    this->m_downloadMetaDataMultiPart = fileMetaDataMultiPart;
     this->m_urlIndex = 0;
     (this->m_streamData).nextPage = 0;
     (this->m_streamData).partIndexCurrentPage = 0;
@@ -488,19 +486,19 @@ bdContentStreamingBase::initDownload
     this->m_numUrls = 1;
     this->m_retries = 0;
     (this->m_throttleData).throttling = false;
-    if (param_7 == (bdLiveStreamingFileMetaData *)0x0) {
+    if (fileMetaDataMultiPart == (bdLiveStreamingFileMetaData *)0x0) {
       this->m_isMultiPart = false;
       bVar2 = true;
-      this->m_downloadHandler = param_3;
+      this->m_downloadHandler = downloadHandler;
     }
     else {
       this->m_isMultiPart = true;
-      if (param_3 == (bdDownloadInterceptor *)0x0) {
+      if (downloadHandler == (bdDownloadInterceptor *)0x0) {
         this->m_downloadHandler = (bdDownloadInterceptor *)0x0;
         bVar2 = true;
       }
       else {
-        this->m_interceptor->m_clientDownloadInterceptor = param_3;
+        this->m_interceptor->m_clientDownloadInterceptor = downloadHandler;
         this->m_interceptor->m_numParts = 0;
         this->m_interceptor->m_totalFileSize = 0;
         bVar2 = true;
@@ -649,7 +647,7 @@ LAB_143618436:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdContentStreamingBase::initPreHTTP(bdContentStreamingBase *this,short param_1)
+void __thiscall bdContentStreamingBase::initPreHTTP(bdContentStreamingBase *this,short partOffset)
 
 {
   int *piVar1;
@@ -671,8 +669,8 @@ void __thiscall bdContentStreamingBase::initPreHTTP(bdContentStreamingBase *this
     this->m_state = PRE_HTTP_OPERATION;
     if (this->m_operation == 0x66) {
       this->m_urlIndex = 0;
-      (this->m_streamData).partIndex = param_1;
-      (this->m_streamData).partIndexCurrentPage = param_1;
+      (this->m_streamData).partIndex = partOffset;
+      (this->m_streamData).partIndexCurrentPage = partOffset;
       bdLogMessage(BD_LOG_INFO,"info/","lobby/contentStreamingBase",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
                    ,"bdContentStreamingBase::initPreHTTP",0x18a,
@@ -695,7 +693,7 @@ void __thiscall bdContentStreamingBase::initPreHTTP(bdContentStreamingBase *this
     if (this->m_operation == 0x65) {
       this->m_urlIndex = 0;
       pbVar4 = (bdReference<bdRemoteTask> *)
-               (**(code **)(this->_padding_ + 0x10))(this,local_res18,param_1);
+               (**(code **)(this->_padding_ + 0x10))(this,local_res18,partOffset);
       bdReference<bdRemoteTask>::operator=(&this->m_remoteTask,pbVar4);
       if (local_res18[0] != (undefined8 *)0x0) {
         LOCK();
@@ -800,7 +798,7 @@ void __thiscall bdContentStreamingBase::pumpPreHTTP(bdContentStreamingBase *this
 
 void __thiscall
 bdContentStreamingBase::_extractFileInfo
-          (bdContentStreamingBase *this,char **param_1,ulong64 *param_2,uint *param_3)
+          (bdContentStreamingBase *this,char **URL,ulong64 *fileID,uint *fileSize)
 
 {
   uint uVar1;
@@ -810,10 +808,10 @@ bdContentStreamingBase::_extractFileInfo
   if (this->m_isMultiPart == true) {
     uVar1 = this->m_operation;
     if (uVar1 == 0x65) {
-      *param_1 = (this->m_multiPartURLs).m_urls[this->m_urlIndex];
+      *URL = (this->m_multiPartURLs).m_urls[this->m_urlIndex];
       this->m_numUrls = (this->m_multiPartURLs).m_numUrls;
-      *param_2 = (this->m_multiPartURLs).m_fileID;
-      *param_3 = 0;
+      *fileID = (this->m_multiPartURLs).m_fileID;
+      *fileSize = 0;
       return;
     }
     if (uVar1 != 0x66) {
@@ -828,15 +826,15 @@ bdContentStreamingBase::_extractFileInfo
                      ,"bdContentStreamingBase::_extractFileInfo",0x1e0,"No urls reminaing.");
         sVar3 = this->m_urlIndex;
       }
-      *param_1 = this->m_URLs[sVar3].m_url;
-      *param_2 = this->m_URLs[0].m_fileID;
-      *param_3 = 0;
+      *URL = this->m_URLs[sVar3].m_url;
+      *fileID = this->m_URLs[0].m_fileID;
+      *fileSize = 0;
       return;
     }
-    *param_1 = this->m_downloadMetaDataMultiPart->m_urls[this->m_urlIndex];
+    *URL = this->m_downloadMetaDataMultiPart->m_urls[this->m_urlIndex];
     this->m_numUrls = this->m_downloadMetaDataMultiPart->m_numUrls;
-    *param_2 = this->m_downloadMetaDataMultiPart->m_fileID;
-    *param_3 = this->m_downloadMetaDataMultiPart->m_fileSize;
+    *fileID = this->m_downloadMetaDataMultiPart->m_fileID;
+    *fileSize = this->m_downloadMetaDataMultiPart->m_fileSize;
     return;
   }
   bdLogMessage(BD_LOG_INFO,"info/","lobby/contentStreamingBase",
@@ -865,8 +863,8 @@ bdContentStreamingBase::_extractFileInfo
   }
   if (uVar1 != 0x65) {
     if (uVar1 == 0x66) {
-      *param_1 = this->m_downloadMetaData->m_url;
-      *param_3 = this->m_downloadMetaData->m_fileSize;
+      *URL = this->m_downloadMetaData->m_url;
+      *fileSize = this->m_downloadMetaData->m_fileSize;
       return;
     }
     if (uVar1 != 0x67) {
@@ -885,7 +883,7 @@ bdContentStreamingBase::_extractFileInfo
                      ,"bdContentStreamingBase::_extractFileInfo",0x20e,"Returned FileID: %i");
         sVar3 = this->m_urlIndex;
       }
-      *param_1 = this->m_preCopyResults[sVar3].m_source.m_url;
+      *URL = this->m_preCopyResults[sVar3].m_source.m_url;
       return;
     }
   }
@@ -897,8 +895,8 @@ bdContentStreamingBase::_extractFileInfo
                  ,"bdContentStreamingBase::_extractFileInfo",0x200,"No urls reminaing.");
     sVar3 = this->m_urlIndex;
   }
-  *param_1 = this->m_URLs[sVar3].m_url;
-  *param_2 = this->m_URLs[this->m_urlIndex].m_fileID;
+  *URL = this->m_URLs[sVar3].m_url;
+  *fileID = this->m_URLs[this->m_urlIndex].m_fileID;
   return;
 }
 
@@ -1127,24 +1125,24 @@ void __thiscall bdContentStreamingBase::exitHTTP(bdContentStreamingBase *this)
   short sVar5;
   int iVar6;
   bdReference<bdRemoteTask> bVar7;
-  bdReference<bdRemoteTask> *pbVar8;
-  short sVar9;
-  bdStatus bVar10;
-  uint uVar11;
+  bdReference<bdRemoteTask> *other;
+  short sVar8;
+  bdStatus bVar9;
+  uint uVar10;
   uint local_res8 [2];
   undefined8 *local_res10;
   undefined8 *local_res18;
   undefined8 *local_res20;
-  uint uVar12;
-  char *pcVar13;
+  uint uVar11;
+  char *format;
   ulong64 local_48;
   char *local_40 [3];
   
   local_res8[0] = 0;
   _extractFileInfo(this,local_40,&local_48,local_res8);
-  uVar12 = this->m_operation;
+  uVar11 = this->m_operation;
   this->m_retries = 0;
-  if (uVar12 == 0x65) {
+  if (uVar11 == 0x65) {
     (**(code **)(*(longlong *)this->m_http + 0x60))();
     iVar6 = (**(code **)(*(longlong *)this->m_http + 0x58))();
     this->m_uploadedSize = this->m_uploadedSize + iVar6;
@@ -1157,12 +1155,12 @@ void __thiscall bdContentStreamingBase::exitHTTP(bdContentStreamingBase *this)
         bdLogMessage(BD_LOG_INFO,"info/","lobby/contentStreamingBase",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
                      ,"bdContentStreamingBase::exitHTTP",0x2e7,"incrementing url index");
-        sVar9 = (this->m_streamData).partIndex;
+        sVar8 = (this->m_streamData).partIndex;
         this->m_urlIndex = this->m_urlIndex + 1;
-        sVar9 = sVar9 + 1;
+        sVar8 = sVar8 + 1;
         sVar2 = this->m_urlIndex;
         iVar6 = this->m_numUrls;
-        (this->m_streamData).partIndex = sVar9;
+        (this->m_streamData).partIndex = sVar8;
         if (sVar2 < iVar6) {
           bdLogMessage(BD_LOG_INFO,"info/","lobby/contentStreamingBase",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
@@ -1173,7 +1171,7 @@ void __thiscall bdContentStreamingBase::exitHTTP(bdContentStreamingBase *this)
           return;
         }
 LAB_143615d3c:
-        initPreHTTP(this,sVar9);
+        initPreHTTP(this,sVar8);
         return;
       }
       bdLogMessage(BD_LOG_INFO,"info/","lobby/contentStreamingBase",
@@ -1195,12 +1193,12 @@ LAB_143615d3c:
     else {
       if (this->m_urlIndex + 1 < this->m_numUrls) {
         this->m_urlIndex = this->m_urlIndex + 1;
-        pcVar13 = "Uploading (attempt %d of %d)";
-        uVar12 = 0x2d2;
+        format = "Uploading (attempt %d of %d)";
+        uVar11 = 0x2d2;
 LAB_143615aa7:
         bdLogMessage(BD_LOG_INFO,"info/","lobby/contentStreamingBase",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
-                     ,"bdContentStreamingBase::exitHTTP",uVar12,pcVar13);
+                     ,"bdContentStreamingBase::exitHTTP",uVar11,format);
 LAB_143615ab3:
                     /* WARNING: Could not recover jumptable at 0x000143615ac4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -1226,13 +1224,13 @@ joined_r0x000143615dba:
       }
     }
 LAB_143615886:
-    bVar10 = POST_HTTP_OPERATION;
+    bVar9 = POST_HTTP_OPERATION;
     if ((this->m_remoteTask).m_ptr == (bdRemoteTask *)0x0) {
-      bVar10 = FAILED;
+      bVar9 = FAILED;
     }
   }
   else {
-    if (uVar12 == 0x66) {
+    if (uVar11 == 0x66) {
       (**(code **)(*(longlong *)this->m_http + 0x58))();
       (**(code **)(*(longlong *)this->m_http + 0x60))();
       bdLogMessage(BD_LOG_INFO,"info/","lobby/contentStreamingBase",
@@ -1244,37 +1242,37 @@ LAB_143615886:
           bdLogMessage(BD_LOG_INFO,"info/","lobby/contentStreamingBase",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
                        ,"bdContentStreamingBase::exitHTTP",0x30a,"Completed download of %d files");
-          bVar10 = DONE;
-          uVar12 = (**(code **)(*(longlong *)this->m_http + 0x58))();
-          if (uVar12 != local_res8[0]) {
-            uVar12 = this->m_startByte;
-            if ((uVar12 == 0) && (this->m_endByte == 0)) {
+          bVar9 = DONE;
+          uVar11 = (**(code **)(*(longlong *)this->m_http + 0x58))();
+          if (uVar11 != local_res8[0]) {
+            uVar11 = this->m_startByte;
+            if ((uVar11 == 0) && (this->m_endByte == 0)) {
               (**(code **)(*(longlong *)this->m_http + 0x58))();
-              uVar12 = 0x313;
+              uVar11 = 0x313;
             }
             else {
-              uVar11 = this->m_endByte;
-              if (local_res8[0] <= uVar11) {
-                uVar11 = local_res8[0] - 1;
-                this->m_endByte = uVar11;
+              uVar10 = this->m_endByte;
+              if (local_res8[0] <= uVar10) {
+                uVar10 = local_res8[0] - 1;
+                this->m_endByte = uVar10;
               }
               iVar6 = (**(code **)(*(longlong *)this->m_http + 0x58))();
-              if (iVar6 == (uVar11 - uVar12) + 1) goto LAB_143615bd3;
+              if (iVar6 == (uVar10 - uVar11) + 1) goto LAB_143615bd3;
               (**(code **)(*(longlong *)this->m_http + 0x58))();
-              uVar12 = 0x321;
+              uVar11 = 0x321;
             }
             bdLogMessage(BD_LOG_ERROR,"err/","lobby/contentStreamingBase",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
-                         ,"bdContentStreamingBase::exitHTTP",uVar12,
+                         ,"bdContentStreamingBase::exitHTTP",uVar11,
                          "HTTP GET failed, received %d of %d bytes");
-            bVar10 = FAILED;
+            bVar9 = FAILED;
           }
 LAB_143615bd3:
-          setState(this,bVar10,BD_NO_ERROR);
+          setState(this,bVar9,BD_NO_ERROR);
           return;
         }
-        pcVar13 = "Downloading (file %d of %d)";
-        uVar12 = 0x304;
+        format = "Downloading (file %d of %d)";
+        uVar11 = 0x304;
         goto LAB_143615aa7;
       }
       bdLogMessage(BD_LOG_INFO,"info/","lobby/contentStreamingBase",
@@ -1284,10 +1282,10 @@ LAB_143615bd3:
       pbVar4 = this->m_downloadMetaDataMultiPart;
       sVar5 = this->m_urlIndex + 1;
       this->m_urlIndex = sVar5;
-      sVar9 = sVar2 + 1;
-      (this->m_streamData).partIndex = sVar9;
+      sVar8 = sVar2 + 1;
+      (this->m_streamData).partIndex = sVar8;
       sVar3 = pbVar4->m_numParts;
-      if ((sVar3 == -1) || (sVar9 != sVar3)) {
+      if ((sVar3 == -1) || (sVar8 != sVar3)) {
         if ((int)sVar5 < this->m_numUrls) {
           bdLogMessage(BD_LOG_INFO,"info/","lobby/contentStreamingBase",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
@@ -1302,7 +1300,7 @@ LAB_143615bd3:
           initThrottled(this);
           return;
         }
-        sVar9 = pbVar4->m_partOffset;
+        sVar8 = pbVar4->m_partOffset;
         goto LAB_143615d3c;
       }
       (this->m_streamData).partIndex = sVar2;
@@ -1313,7 +1311,7 @@ LAB_143615bd3:
       ((this->m_overallTask).m_ptr)->m_numResults = 1;
     }
     else {
-      if (uVar12 == 0x68) {
+      if (uVar11 == 0x68) {
         this->m_urlIndex = this->m_urlIndex + 1;
         if ((int)this->m_urlIndex < this->m_numUrls) {
                     /* WARNING: Could not recover jumptable at 0x000143615d7b. Too many branches */
@@ -1321,9 +1319,9 @@ LAB_143615bd3:
           (**(code **)(this->_padding_ + 0x48))();
           return;
         }
-        pbVar8 = (bdReference<bdRemoteTask> *)
-                 (**(code **)(this->_padding_ + 0x38))(this,&local_res20);
-        bdReference<bdRemoteTask>::operator=(&this->m_remoteTask,pbVar8);
+        other = (bdReference<bdRemoteTask> *)
+                (**(code **)(this->_padding_ + 0x38))(this,&local_res20);
+        bdReference<bdRemoteTask>::operator=(&this->m_remoteTask,other);
         if (local_res20 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res20 + 1);
@@ -1335,15 +1333,15 @@ LAB_143615bd3:
         }
         goto LAB_143615886;
       }
-      if (uVar12 != 0x67) {
+      if (uVar11 != 0x67) {
         return;
       }
       this->m_urlIndex = this->m_urlIndex + 1;
       if ((int)this->m_urlIndex < this->m_numUrls) goto LAB_143615ab3;
     }
-    bVar10 = DONE;
+    bVar9 = DONE;
   }
-  setState(this,bVar10,BD_NO_ERROR);
+  setState(this,bVar9,BD_NO_ERROR);
   return;
 }
 
@@ -1371,9 +1369,9 @@ void __thiscall bdContentStreamingBase::exitHTTPFailed(bdContentStreamingBase *t
   int iVar2;
   short sVar3;
   uint uVar4;
-  bdReference<bdRemoteTask> bVar5;
-  bdRemoteTask *pbVar6;
-  bdStatus bVar7;
+  bdReference<bdRemoteTask> other;
+  bdRemoteTask *pbVar5;
+  bdStatus newState;
   uint local_res8 [2];
   char *local_res10;
   undefined8 *local_res18;
@@ -1388,12 +1386,12 @@ void __thiscall bdContentStreamingBase::exitHTTPFailed(bdContentStreamingBase *t
         bdLogMessage(BD_LOG_ERROR,"err/","lobby/contentStreamingBase",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
                      ,"bdContentStreamingBase::exitHTTPFailed",0x3d5,"HTTP GET %s failed");
-        pbVar6 = (this->m_overallTask).m_ptr;
-        if (pbVar6->m_errorCode == BD_NO_ERROR) {
-          pbVar6->m_errorCode = BD_CONTENTSTREAMING_HTTP_ERROR;
-          pbVar6 = (this->m_overallTask).m_ptr;
+        pbVar5 = (this->m_overallTask).m_ptr;
+        if (pbVar5->m_errorCode == BD_NO_ERROR) {
+          pbVar5->m_errorCode = BD_CONTENTSTREAMING_HTTP_ERROR;
+          pbVar5 = (this->m_overallTask).m_ptr;
         }
-        pbVar6->m_status = BD_FAILED;
+        pbVar5->m_status = BD_FAILED;
         if ((this->m_finalizeOnComplete != false) && (1 < this->m_state - DONE)) {
           (**(code **)(*(longlong *)this->m_http + 0x30))();
         }
@@ -1411,12 +1409,12 @@ void __thiscall bdContentStreamingBase::exitHTTPFailed(bdContentStreamingBase *t
         bdLogMessage(BD_LOG_ERROR,"err/","lobby/contentStreamingBase",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
                      ,"bdContentStreamingBase::exitHTTPFailed",0x3e3,"HTTP COPY %s failed");
-        pbVar6 = (this->m_overallTask).m_ptr;
-        if (pbVar6->m_errorCode == BD_NO_ERROR) {
-          pbVar6->m_errorCode = BD_CONTENTSTREAMING_HTTP_ERROR;
-          pbVar6 = (this->m_overallTask).m_ptr;
+        pbVar5 = (this->m_overallTask).m_ptr;
+        if (pbVar5->m_errorCode == BD_NO_ERROR) {
+          pbVar5->m_errorCode = BD_CONTENTSTREAMING_HTTP_ERROR;
+          pbVar5 = (this->m_overallTask).m_ptr;
         }
-        pbVar6->m_status = BD_FAILED;
+        pbVar5->m_status = BD_FAILED;
         if ((this->m_finalizeOnComplete != false) && (1 < this->m_state - DONE)) {
           (**(code **)(*(longlong *)this->m_http + 0x30))();
         }
@@ -1430,12 +1428,12 @@ void __thiscall bdContentStreamingBase::exitHTTPFailed(bdContentStreamingBase *t
       bdLogMessage(BD_LOG_ERROR,"err/","lobby/contentStreamingBase",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
                    ,"bdContentStreamingBase::exitHTTPFailed",0x3dc,"HTTP DELETE %s failed");
-      pbVar6 = (this->m_overallTask).m_ptr;
-      if (pbVar6->m_errorCode == BD_NO_ERROR) {
-        pbVar6->m_errorCode = BD_CONTENTSTREAMING_HTTP_ERROR;
-        pbVar6 = (this->m_overallTask).m_ptr;
+      pbVar5 = (this->m_overallTask).m_ptr;
+      if (pbVar5->m_errorCode == BD_NO_ERROR) {
+        pbVar5->m_errorCode = BD_CONTENTSTREAMING_HTTP_ERROR;
+        pbVar5 = (this->m_overallTask).m_ptr;
       }
-      pbVar6->m_status = BD_FAILED;
+      pbVar5->m_status = BD_FAILED;
       if ((this->m_finalizeOnComplete != false) && (1 < this->m_state - DONE)) {
         (**(code **)(*(longlong *)this->m_http + 0x30))();
       }
@@ -1450,9 +1448,9 @@ void __thiscall bdContentStreamingBase::exitHTTPFailed(bdContentStreamingBase *t
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
                  ,"bdContentStreamingBase::exitHTTPFailed",0x3cf,"HTTP PUT failed for url %s");
 LAB_14361671c:
-    pbVar6 = (this->m_overallTask).m_ptr;
-    if (pbVar6->m_errorCode != BD_NO_ERROR) goto LAB_143616737;
-    pbVar6->m_errorCode = BD_CONTENTSTREAMING_HTTP_ERROR;
+    pbVar5 = (this->m_overallTask).m_ptr;
+    if (pbVar5->m_errorCode != BD_NO_ERROR) goto LAB_143616737;
+    pbVar5->m_errorCode = BD_CONTENTSTREAMING_HTTP_ERROR;
   }
   else {
     if (uVar4 != 0x65) {
@@ -1512,9 +1510,9 @@ LAB_14361671c:
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
                    ,"bdContentStreamingBase::exitHTTPFailed",0x38d,
                    "Partial upload failure : HTTP PUT failed for part %d.ts.");
-      bVar5 = _postUpload(this);
+      other = _postUpload(this);
       bdReference<bdRemoteTask>::operator=
-                (&this->m_remoteTask,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                (&this->m_remoteTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res18 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res18 + 1);
@@ -1525,24 +1523,24 @@ LAB_14361671c:
           (**(code **)*local_res18)(local_res18,1);
         }
       }
-      bVar7 = POST_HTTP_OPERATION;
+      newState = POST_HTTP_OPERATION;
       if ((this->m_remoteTask).m_ptr == (bdRemoteTask *)0x0) {
-        bVar7 = FAILED;
+        newState = FAILED;
       }
-      setState(this,bVar7,BD_CONTENTSTREAMING_HTTP_ERROR);
+      setState(this,newState,BD_CONTENTSTREAMING_HTTP_ERROR);
       return;
     }
     bdLogMessage(BD_LOG_ERROR,"err/","lobby/contentStreamingBase",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
                  ,"bdContentStreamingBase::exitHTTPFailed",0x388,
                  "Complete upload failure : HTTP PUT failed for first part.");
-    pbVar6 = (this->m_overallTask).m_ptr;
-    if (pbVar6->m_errorCode != BD_NO_ERROR) goto LAB_143616737;
-    pbVar6->m_errorCode = BD_CONTENTSTREAMING_FAILED_TO_START_HTTP;
+    pbVar5 = (this->m_overallTask).m_ptr;
+    if (pbVar5->m_errorCode != BD_NO_ERROR) goto LAB_143616737;
+    pbVar5->m_errorCode = BD_CONTENTSTREAMING_FAILED_TO_START_HTTP;
   }
-  pbVar6 = (this->m_overallTask).m_ptr;
+  pbVar5 = (this->m_overallTask).m_ptr;
 LAB_143616737:
-  pbVar6->m_status = BD_FAILED;
+  pbVar5->m_status = BD_FAILED;
   if ((this->m_finalizeOnComplete != false) && (1 < this->m_state - DONE)) {
     (**(code **)(*(longlong *)this->m_http + 0x30))();
   }
@@ -1774,37 +1772,37 @@ bdContentStreamingBase::_postUploadStream(bdContentStreamingBase *this)
 
 void __thiscall
 bdContentStreamingBase::setState
-          (bdContentStreamingBase *this,bdStatus param_1,bdLobbyErrorCode param_2)
+          (bdContentStreamingBase *this,bdStatus newState,bdLobbyErrorCode errorCode)
 
 {
   bdRemoteTask *pbVar1;
   
   pbVar1 = (this->m_overallTask).m_ptr;
   if (pbVar1->m_errorCode == BD_NO_ERROR) {
-    if (param_2 == BD_NO_ERROR) {
+    if (errorCode == BD_NO_ERROR) {
       if ((this->m_state == PRE_HTTP_OPERATION) || (this->m_state == POST_HTTP_OPERATION)) {
         pbVar1->m_errorCode = ((this->m_remoteTask).m_ptr)->m_errorCode;
       }
     }
     else {
-      pbVar1->m_errorCode = param_2;
+      pbVar1->m_errorCode = errorCode;
     }
   }
-  if (param_1 == DONE) {
+  if (newState == DONE) {
     pbVar1 = (this->m_overallTask).m_ptr;
     pbVar1->m_status = (pbVar1->m_errorCode != BD_NO_ERROR) + BD_DONE;
   }
-  else if (param_1 == FAILED) {
+  else if (newState == FAILED) {
     ((this->m_overallTask).m_ptr)->m_status = BD_FAILED;
   }
-  if (((this->m_finalizeOnComplete != false) && (param_1 - DONE < 2)) && (1 < this->m_state - DONE))
-  {
+  if (((this->m_finalizeOnComplete != false) && (newState - DONE < 2)) && (1 < this->m_state - DONE)
+     ) {
     (**(code **)(*(longlong *)this->m_http + 0x30))();
   }
   bdLogMessage(BD_LOG_INFO,"info/","lobby/contentStreamingBase",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
                ,"bdContentStreamingBase::setState",0x49f,"state %s -> %s");
-  this->m_state = param_1;
+  this->m_state = newState;
   return;
 }
 
@@ -1814,7 +1812,7 @@ bdContentStreamingBase::setState
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdContentStreamingBase::abortHTTPOperation(bdContentStreamingBase *this,bool param_1)
+bdContentStreamingBase::abortHTTPOperation(bdContentStreamingBase *this,bool joinThread)
 
 {
   bdRemoteTask *pbVar1;
@@ -1840,7 +1838,7 @@ bdContentStreamingBase::abortHTTPOperation(bdContentStreamingBase *this,bool par
   }
   this->m_state = FAILED;
   this->m_operation = 0;
-  if (param_1) {
+  if (joinThread) {
     (**(code **)(*(longlong *)this->m_http + 0x30))();
   }
   return;
@@ -1852,19 +1850,20 @@ bdContentStreamingBase::abortHTTPOperation(bdContentStreamingBase *this,bool par
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdContentStreamingBase::checkProgress(bdContentStreamingBase *this,uint *param_1,float *param_2)
+bdContentStreamingBase::checkProgress
+          (bdContentStreamingBase *this,uint *bytesTransfered,float *dataRate)
 
 {
   uint uVar1;
   float fVar2;
   
   uVar1 = (**(code **)(*(longlong *)this->m_http + 0x58))();
-  *param_1 = uVar1;
+  *bytesTransfered = uVar1;
   if (this->m_isMultiPart == true) {
-    *param_1 = uVar1 + this->m_interceptor->m_totalFileSize;
+    *bytesTransfered = uVar1 + this->m_interceptor->m_totalFileSize;
   }
   fVar2 = (float)(**(code **)(*(longlong *)this->m_http + 0x60))();
-  *param_2 = fVar2;
+  *dataRate = fVar2;
   return;
 }
 
@@ -1912,7 +1911,7 @@ int __thiscall bdContentStreamingBase::getLastError(bdContentStreamingBase *this
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdContentStreamingBase::enableVerboseOutput(bdContentStreamingBase *this,bool param_1)
+bdContentStreamingBase::enableVerboseOutput(bdContentStreamingBase *this,bool enable)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001436156ba. Too many branches */
@@ -1927,7 +1926,7 @@ bdContentStreamingBase::enableVerboseOutput(bdContentStreamingBase *this,bool pa
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdContentStreamingBase::enableProgressMeter(bdContentStreamingBase *this,bool param_1)
+bdContentStreamingBase::enableProgressMeter(bdContentStreamingBase *this,bool enable)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014361569a. Too many branches */
@@ -1942,11 +1941,11 @@ bdContentStreamingBase::enableProgressMeter(bdContentStreamingBase *this,bool pa
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdContentStreamingBase::enablePersistentThread(bdContentStreamingBase *this,bool param_1)
+bdContentStreamingBase::enablePersistentThread(bdContentStreamingBase *this,bool enable)
 
 {
-  this->m_finalizeOnComplete = !param_1;
-  if ((!param_1) && (this->m_state - DONE < 2)) {
+  this->m_finalizeOnComplete = !enable;
+  if ((!enable) && (this->m_state - DONE < 2)) {
                     /* WARNING: Could not recover jumptable at 0x000143615673. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)(*(longlong *)this->m_http + 0x30))();
@@ -1997,18 +1996,18 @@ bdStatus __thiscall bdContentStreamingBase::getState(bdContentStreamingBase *thi
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdContentStreamingBase::_preUploadPage(bdContentStreamingBase *this,short param_1)
+bdContentStreamingBase::_preUploadPage(bdContentStreamingBase *this,short offset)
 
 {
   undefined6 in_register_00000012;
   
-  ((bdRemoteTask *)CONCAT62(in_register_00000012,param_1))->_padding_ = 0;
+  ((bdRemoteTask *)CONCAT62(in_register_00000012,offset))->_padding_ = 0;
   bdLogMessage(BD_LOG_INFO,"info/","lobby/contentStreamingBase",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
                ,"bdContentStreamingBase::_preUploadPage",0x542,
                "bdContentStreamingBase::initUploadpageage(bdInt16 offset) called with offset %d. This method is not supported."
               );
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT62(in_register_00000012,param_1);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT62(in_register_00000012,offset);
 }
 
 
@@ -2093,8 +2092,8 @@ bool __thiscall bdContentStreamingBase::pauseLiveStream(bdContentStreamingBase *
 
 {
   bdRemoteTask *pbVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   
   if (this->m_operation - 0x65 < 2) {
     if (this->m_isMultiPart != false) {
@@ -2109,16 +2108,16 @@ bool __thiscall bdContentStreamingBase::pauseLiveStream(bdContentStreamingBase *
       this->m_state = PAUSING;
       return true;
     }
-    pcVar3 = "pauseLiveStream only applies to multipart files.";
-    uVar2 = 0x57d;
+    format = "pauseLiveStream only applies to multipart files.";
+    line = 0x57d;
   }
   else {
-    pcVar3 = "pauseLiveStream only applies to uploads and downloads.";
-    uVar2 = 0x578;
+    format = "pauseLiveStream only applies to uploads and downloads.";
+    line = 0x578;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","lobby/contentStreamingBase",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcontentstreaming\\bdcontentstreamingbase.cpp"
-               ,"bdContentStreamingBase::pauseLiveStream",uVar2,pcVar3);
+               ,"bdContentStreamingBase::pauseLiveStream",line,format);
   return false;
 }
 

@@ -49,7 +49,7 @@ SvPersistentGlobals::GetServerPersistentGlobalsMemorySizeCommon<SvPersistentGlob
 
 void __cdecl
 SvPersistentGlobals::AllocateServerPersistentGlobalsMemoryCommon<SvPersistentGlobalsSP>
-          (HunkUser *param_1)
+          (HunkUser *hunkUser)
 
 {
   char *pcVar1;
@@ -66,7 +66,7 @@ SvPersistentGlobals::AllocateServerPersistentGlobalsMemoryCommon<SvPersistentGlo
   }
   ms_svPersistent =
        Mem_HunkUser_AllocInternal
-                 (param_1,0x20,0x80,
+                 (hunkUser,0x20,0x80,
                   "SvPersistentGlobals::AllocateServerPersistentGlobalsMemoryCommon");
   ms_svPersistent->m_skelMemory = (char *)0x0;
   *(undefined8 *)&ms_svPersistent->m_svMemoryInitialized = 0;
@@ -74,7 +74,7 @@ SvPersistentGlobals::AllocateServerPersistentGlobalsMemoryCommon<SvPersistentGlo
   ms_svPersistent->_padding_ = (longlong)&SvPersistentGlobalsSP::_vftable_;
   ms_svPersistent->m_skelMemSize = 0x80000;
   pcVar1 = Mem_HunkUser_AllocInternal
-                     (param_1,(ulonglong)ms_svPersistent->m_skelMemSize,0x80,
+                     (hunkUser,(ulonglong)ms_svPersistent->m_skelMemSize,0x80,
                       "SvPersistentGlobals::AllocateServerPersistentGlobalsMemoryCommon");
   ms_svPersistent->m_skelMemory = pcVar1;
   ms_allocatedType = SP;
@@ -110,7 +110,7 @@ uint __cdecl SvGameGlobals::GetSvGameGlobalsMemorySizeCommon<SvGameGlobalsSP>(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SvGameGlobals::AllocateSvGameGlobalsMemoryCommon<SvGameGlobalsSP>(HunkUser *param_1)
+void __cdecl SvGameGlobals::AllocateSvGameGlobalsMemoryCommon<SvGameGlobalsSP>(HunkUser *hunkUser)
 
 {
   SvGameGlobalsSP *this;
@@ -128,7 +128,7 @@ void __cdecl SvGameGlobals::AllocateSvGameGlobalsMemoryCommon<SvGameGlobalsSP>(H
                        "%s\n\tCreating SvGameGlobals when singleton already exists");
   }
   this = Mem_HunkUser_AllocInternal
-                   (param_1,0x61c8,0x80,"SvGameGlobals::AllocateSvGameGlobalsMemoryCommon");
+                   (hunkUser,0x61c8,0x80,"SvGameGlobals::AllocateSvGameGlobalsMemoryCommon");
   memset(this,0,0x61c8);
   ms_svGameGlobals = (SvGameGlobals *)SvGameGlobalsSP::SvGameGlobalsSP(this);
   ms_allocatedType = SP;
@@ -228,21 +228,21 @@ void __cdecl SvGameGlobals::FreeSvGameGlobalsMemoryCommon<SvGameGlobalsSP>(void)
 
 // 1426D5DF0  GetClientMemorySizeCommon<SvClientSP>  (server/sv_client.h:139)
 
-uint __cdecl SvClient::GetClientMemorySizeCommon<SvClientSP>(uint param_1)
+uint __cdecl SvClient::GetClientMemorySizeCommon<SvClientSP>(uint clientCount)
 
 {
-  return param_1 * 0xdb30;
+  return clientCount * 0xdb30;
 }
 
 
 // 1426D6530  SV_InitSP_InitReliableCommandsForClient  (server_sp/sv_init_sp.cpp:142)
 
-void __cdecl SV_InitSP_InitReliableCommandsForClient(SvClientSP *param_1)
+void __cdecl SV_InitSP_InitReliableCommandsForClient(SvClientSP *cl)
 
 {
-  (param_1->reliableCommands).header.rover = 0;
-  (param_1->reliableCommands).header.sequence = 0;
-  (param_1->reliableCommands).header.sent = 0;
+  (cl->reliableCommands).header.rover = 0;
+  (cl->reliableCommands).header.sequence = 0;
+  (cl->reliableCommands).header.sent = 0;
   return;
 }
 
@@ -266,14 +266,14 @@ void __cdecl SV_InitSP_InitReliableCommandsForClient(SvClientSP *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SvClient::AllocateClientsMemoryCommon<SvClientSP>(uint param_1,HunkUser *param_2)
+void __cdecl SvClient::AllocateClientsMemoryCommon<SvClientSP>(uint clientCount,HunkUser *hunkUser)
 
 {
   SvClient *pSVar1;
   ulonglong uVar2;
   SvClient **ppSVar3;
   
-  uVar2 = (ulonglong)param_1;
+  uVar2 = (ulonglong)clientCount;
   if (ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_client.h",0x93,
@@ -281,9 +281,9 @@ void __cdecl SvClient::AllocateClientsMemoryCommon<SvClientSP>(uint param_1,Hunk
   }
   if (ms_clientCount == 0) {
     pSVar1 = Mem_HunkUser_AllocInternal
-                       (param_2,(ulonglong)(param_1 * 0xdb30),0x80,
+                       (hunkUser,(ulonglong)(clientCount * 0xdb30),0x80,
                         "SvClient::AllocateClientsMemoryCommon");
-    if (param_1 != 0) {
+    if (clientCount != 0) {
       ppSVar3 = ms_clients;
       do {
         if (*ppSVar3 != (SvClient *)0x0) {
@@ -300,7 +300,7 @@ void __cdecl SvClient::AllocateClientsMemoryCommon<SvClientSP>(uint param_1,Hunk
       } while (uVar2 != 0);
     }
     ms_allocatedType = SP;
-    ms_clientCount = param_1;
+    ms_clientCount = clientCount;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -311,12 +311,12 @@ void __cdecl SvClient::AllocateClientsMemoryCommon<SvClientSP>(uint param_1,Hunk
 
 // 1426D6510  SV_InitSP_FreeReliableCommandsForClient  (server_sp/sv_init_sp.cpp:148)
 
-void __cdecl SV_InitSP_FreeReliableCommandsForClient(SvClientSP *param_1)
+void __cdecl SV_InitSP_FreeReliableCommandsForClient(SvClientSP *cl)
 
 {
-  (param_1->reliableCommands).header.rover = 0;
-  (param_1->reliableCommands).header.sequence = 0;
-  (param_1->reliableCommands).header.sent = 0;
+  (cl->reliableCommands).header.rover = 0;
+  (cl->reliableCommands).header.sequence = 0;
+  (cl->reliableCommands).header.sent = 0;
   return;
 }
 
@@ -393,7 +393,7 @@ void __cdecl SvGameGlobals::ClearSvGameGlobalsMemoryCommon<SvGameGlobalsSP>(void
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_MemorySP_InitPreMap(uint param_1)
+void __cdecl SV_MemorySP_InitPreMap(uint clientCount)
 
 {
   code *pcVar1;
@@ -406,7 +406,7 @@ void __cdecl SV_MemorySP_InitPreMap(uint param_1)
   ulonglong uVar6;
   SvClient **ppSVar7;
   
-  uVar6 = (ulonglong)param_1;
+  uVar6 = (ulonglong)clientCount;
   if (g_serverHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_init_sp.cpp",0x9b,
@@ -467,9 +467,9 @@ void __cdecl SV_MemorySP_InitPreMap(uint param_1)
                        ASSERT_TYPE_ASSERT,"( ms_clientCount == 0 )","%s");
   }
   pSVar5 = Mem_HunkUser_AllocInternal
-                     (g_serverHunkUser,(ulonglong)(param_1 * 0xdb30),0x80,
+                     (g_serverHunkUser,(ulonglong)(clientCount * 0xdb30),0x80,
                       "SvClient::AllocateClientsMemoryCommon");
-  if (param_1 != 0) {
+  if (clientCount != 0) {
     ppSVar7 = SvClient::ms_clients;
     do {
       if (*ppSVar7 != (SvClient *)0x0) {
@@ -487,7 +487,7 @@ void __cdecl SV_MemorySP_InitPreMap(uint param_1)
   }
   pHVar2 = g_serverHunkUser;
   SvClient::ms_allocatedType = SP;
-  SvClient::ms_clientCount = param_1;
+  SvClient::ms_clientCount = clientCount;
   if (SvDemo::ms_allocatedType == NONE) {
     if (SvDemo::ms_gServerDemoSystem == (SvDemo *)0x0) {
       uVar3 = SvDemoSP::GetServerDemoMessageSize();
@@ -590,7 +590,7 @@ void __cdecl SvClient::FreeClientsMemoryCommon<SvClientSP>(void)
 // 1426D8760  SV_MemorySP_PrintAllocationSize  (server_sp/sv_init_sp.cpp:204)
 // global DCONST_DVARBOOL_sv_memory_print 14e91b000 HighGlobal dvar_t * (8)
 
-void __cdecl SV_MemorySP_PrintAllocationSize(int param_1)
+void __cdecl SV_MemorySP_PrintAllocationSize(int maxClients)
 
 {
   dvar_t *pdVar1;
@@ -603,7 +603,7 @@ void __cdecl SV_MemorySP_PrintAllocationSize(int param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_memory_print);
   if ((pdVar1->current).enabled != false) {
-    if (param_1 != 1) {
+    if (maxClients != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_init_sp.cpp",0xd5,
                          ASSERT_TYPE_ASSERT,"(maxClients == 1)",
@@ -800,7 +800,7 @@ uint __cdecl SvDemo::GetMemorySize<SvDemoSP>(void)
 // global ms_allocatedType 14e91ae58 HighGlobal GameModeType (1)
 // global ms_gServerDemoSystem 14e91ae50 HighGlobal SvDemo * (8)
 
-void __cdecl SvDemo::AllocateMemory<SvDemoSP>(HunkUser *param_1)
+void __cdecl SvDemo::AllocateMemory<SvDemoSP>(HunkUser *hunkUser)
 
 {
   code *pcVar1;
@@ -819,7 +819,7 @@ void __cdecl SvDemo::AllocateMemory<SvDemoSP>(HunkUser *param_1)
   }
   uVar2 = SvDemoSP::GetServerDemoMessageSize();
   _Dst = Mem_HunkUser_AllocInternal
-                   (param_1,(ulonglong)(uVar2 + 0xc23dc8),0x80,"SvDemo::AllocateMemory");
+                   (hunkUser,(ulonglong)(uVar2 + 0xc23dc8),0x80,"SvDemo::AllocateMemory");
   memset(_Dst,0,(ulonglong)(uVar2 + 0xc23dc8));
   memset(_Dst + 1,0,0xc23dc0);
   *_Dst = (SvDemo)&SvDemoSP::_vftable_;
@@ -881,7 +881,7 @@ void __cdecl SvDemo::FreeMemory<SvDemoSP>(void)
 void __thiscall SvGameModeAppSP::FreeServerMemory(SvGameModeAppSP *this)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
   ScriptableSv_DestroyMemory();
   G_ShutdownTagInfoHeap();
@@ -891,8 +891,8 @@ void __thiscall SvGameModeAppSP::FreeServerMemory(SvGameModeAppSP *this)
     Mem_HunkUser_Destroy(g_serverHunkUser);
     g_serverHunkUser = (HunkUser *)0x0;
   }
-  psVar1 = ScriptContext_Server();
-  ScriptContext_MemoryFree(psVar1);
+  scrContext = ScriptContext_Server();
+  ScriptContext_MemoryFree(scrContext);
   return;
 }
 
@@ -932,7 +932,7 @@ void __cdecl SV_InitSP_ClearServer(void)
   bool bVar2;
   SvGameModeAppSP *this;
   SvClient *pSVar3;
-  uint uVar4;
+  uint clientNum;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -954,7 +954,7 @@ void __cdecl SV_InitSP_ClearServer(void)
   }
   this = (SvGameModeAppSP *)SvGameModeApplication::GetActiveServerApplication();
   SvGameModeAppSP::ResetServerTime(this);
-  uVar4 = 0;
+  clientNum = 0;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
       if (SvClient::ms_allocatedType != SP) {
@@ -962,11 +962,11 @@ void __cdecl SV_InitSP_ClearServer(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.h",0x53,
                            ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
       }
-      pSVar3 = SvClient::GetCommonClient(uVar4);
-      uVar4 = uVar4 + 1;
+      pSVar3 = SvClient::GetCommonClient(clientNum);
+      clientNum = clientNum + 1;
       pSVar3[1]._padding_ = 0;
       *(undefined4 *)&pSVar3[1].state = 0;
-    } while ((int)uVar4 < (int)SvClient::ms_clientCount);
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
   pGVar1 = GSaveMemory::ms_gSaveMemory;
   if (GSaveMemory::ms_allocatedType != NONE) {
@@ -1038,7 +1038,7 @@ void __cdecl SV_InitSP_ClearServer(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_InitSP_StartMap(int param_1)
+void __cdecl SV_InitSP_StartMap(int randomSeed)
 
 {
   bool bVar1;
@@ -1255,23 +1255,24 @@ void __cdecl SV_InitSP_PushRemoteScreenUpdate(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int param_4,bool param_5)
+void __cdecl
+SV_InitSP_SpawnServer(char *server,int savegame,uint mapStart,int isRestart,bool isSPHotLoad)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  GameModeType GVar3;
-  bool bVar4;
-  byte bVar5;
-  int iVar6;
-  FastBootMode FVar7;
-  CLPauseReason CVar8;
-  SvGameModeApplication *pSVar9;
-  scrContext_t *psVar10;
-  char *pcVar11;
-  SvGameGlobals *pSVar12;
-  uint uVar13;
-  ulonglong uVar14;
+  GameModeType gameMode;
+  bool bVar3;
+  byte bVar4;
+  int iVar5;
+  FastBootMode FVar6;
+  CLPauseReason CVar7;
+  SvGameModeApplication *pSVar8;
+  scrContext_t *psVar9;
+  char *pcVar10;
+  SvGameGlobals *pSVar11;
+  uint uVar12;
+  ulonglong uVar13;
   undefined1 auStackY_118 [32];
   int local_c8 [2];
   int local_c0;
@@ -1284,9 +1285,9 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
   
   local_a8 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_c8[0] = param_2;
+  local_c8[0] = savegame;
   Sys_ProfBeginNamedEvent(0xffffffff,"SV_InitSP_SpawnServer");
-  bVar4 = true;
+  bVar3 = true;
   SV_InitSP_PopRemoteScreenUpdate();
   Com_SyncThreads();
   SV_InitSP_PushRemoteScreenUpdate();
@@ -1308,10 +1309,10 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
   }
   g_serverThreadOwnership = g_serverThreadOwnership + 1;
   SV_DemoSP_AutoSaveEndDemo();
-  uVar14 = (ulonglong)_tls_index;
-  *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar14 * 8) + 0x41c) =
+  uVar13 = (ulonglong)_tls_index;
+  *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar13 * 8) + 0x41c) =
        0xffffffff;
-  if (!param_5) {
+  if (!isSPHotLoad) {
     DB_StopSPHotLoadBink();
     R_Cinematic_StopPlayback(false);
   }
@@ -1334,7 +1335,7 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
   }
   CL_MainSP_ShutdownClientBeforeTransientClientSync(LOCAL_CLIENT_0);
   SV_TransientsSP_SyncForSpawnServer();
-  Com_FastFile_SyncLoadComplete(param_1);
+  Com_FastFile_SyncLoadComplete(server);
   DB_SyncXAssets();
   CL_MainSP_GameAllocate();
   pdVar1 = DVARBOOL_lmc;
@@ -1346,17 +1347,17 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
   Dvar_CheckFrontendServerThread(DVARBOOL_lmc);
   if ((pdVar1->current).enabled != false) {
     SV_InitSP_PopRemoteScreenUpdate();
-    iVar6 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-    Cbuf_ExecuteBufferInternal(LOCAL_CLIENT_0,iVar6,"loadzone mychanges\n",false,false);
+    iVar5 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+    Cbuf_ExecuteBufferInternal(LOCAL_CLIENT_0,iVar5,"loadzone mychanges\n",false,false);
     SV_InitSP_PushRemoteScreenUpdate();
   }
   local_bc = Sys_Milliseconds();
   LoadBar_Reset();
   Stream_LoadSync_SetSPWaitType(NO_WAIT_AFTER_LEVEL_LOAD);
-  CL_MainSP_InitLoad(param_1);
+  CL_MainSP_InitLoad(server);
   CL_ShutdownDebugData();
   SV_InitSP_PopRemoteScreenUpdate();
-  CL_MainSP_MapLoading(param_1);
+  CL_MainSP_MapLoading(server);
   SV_InitSP_PushRemoteScreenUpdate();
   LOCK();
   UNLOCK();
@@ -1387,17 +1388,17 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
   ProfLoad_End();
   ProfLoad_Begin("Shutdown systems");
   SV_InitSP_PopRemoteScreenUpdate();
-  CL_Main_ShutdownAll(param_4,param_5 ^ 1);
+  CL_Main_ShutdownAll(isRestart,isSPHotLoad ^ 1);
   SV_InitSP_PushRemoteScreenUpdate();
   DB_PushFullLevelUnload();
-  if (param_5) {
+  if (isSPHotLoad) {
     SV_TransientsSP_ShutdownLevel();
   }
   else {
     SV_TransientsSP_ShutdownAll();
   }
   SV_TransientsSP_SyncForLoadLevel();
-  if (param_5) {
+  if (isSPHotLoad) {
     SV_TransientsSP_InitLevel();
   }
   else {
@@ -1407,7 +1408,7 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
   Com_Printf(0xf,"------ Server Initialization ------\n");
   Com_Printf(0xf,"Server: %s\n");
   Com_Printf(0xf,"Hotload = %i. Savegame = %i. Restart = %i\n");
-  *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar14 * 8) + 0x41c) =
+  *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar13 * 8) + 0x41c) =
        0xffffedff;
   SV_InitSP_ClearServer();
   ProfLoad_End();
@@ -1436,58 +1437,58 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
   SV_InitSP_PushRemoteScreenUpdate();
   ProfLoad_End();
   LOCK();
-  iVar6 = g_serverThreadOwnership + 1;
+  iVar5 = g_serverThreadOwnership + 1;
   UNLOCK();
   if (g_serverThreadOwnership != 0) {
-    g_serverThreadOwnership = iVar6;
+    g_serverThreadOwnership = iVar5;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_init_sp.cpp",0x37c,
                        ASSERT_TYPE_ASSERT,
                        "( ( Sys_InterlockedIncrement( (volatile_int32 *)&g_serverThreadOwnership ) == 1 ) )"
                        ,"( g_serverThreadOwnership ) = %i");
   }
-  if (param_5) {
-    bVar4 = false;
-    g_serverThreadOwnership = iVar6;
+  if (isSPHotLoad) {
+    bVar3 = false;
+    g_serverThreadOwnership = iVar5;
   }
   else {
     if (level.preloadedFiles[0][0] != '\0') {
-      g_serverThreadOwnership = iVar6;
+      g_serverThreadOwnership = iVar5;
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_init_sp.cpp",0x386,
                          ASSERT_TYPE_ASSERT,"( ( level.preloadedFiles[0][0] == \'\\0\' ) )",
                          "( level.preloadedFiles[0] ) = %s");
     }
-    g_serverThreadOwnership = iVar6;
-    uVar13 = DB_Zones_GetInUseFlags();
-    if (uVar13 == 0x600000) {
+    g_serverThreadOwnership = iVar5;
+    uVar12 = DB_Zones_GetInUseFlags();
+    if (uVar12 == 0x600000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_init_sp.cpp",0x387,
                          ASSERT_TYPE_ASSERT,
                          "(DB_Zones_GetInUseFlags() != DB_MASK_PRELOAD_TRANSITIONS_SP)","%s");
     }
   }
-  if (*param_1 != '\0') {
+  if (*server != '\0') {
     ProfLoad_Begin("DB_FreeLevelXAssetsForMap");
-    DB_FreeLevelXAssetsForMap(param_1);
+    DB_FreeLevelXAssetsForMap(server);
     ProfLoad_End();
   }
   ProfLoad_End();
   DB_PopFullLevelUnload();
   ProfLoad_Begin("After file system restart");
-  FVar7 = DB_DevFastBoot_BootTimeCheck();
-  if (FVar7 != FASTBOOT_NONE) {
-    bVar4 = false;
+  FVar6 = DB_DevFastBoot_BootTimeCheck();
+  if (FVar6 != FASTBOOT_NONE) {
+    bVar3 = false;
   }
-  pSVar9 = SvGameModeApplication::GetActiveServerApplication();
-  if (pSVar9->m_frameDuration == 0) {
+  pSVar8 = SvGameModeApplication::GetActiveServerApplication();
+  if (pSVar8->m_frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_gamemode_app.h",0xa2,
                        ASSERT_TYPE_ASSERT,"(m_frameDuration > 0)",
                        "%s\n\tFrame duration has not been initialized");
   }
-  if (pSVar9->m_frameDuration != 0x32) {
-    if (pSVar9->m_frameDuration == 0) {
+  if (pSVar8->m_frameDuration != 0x32) {
+    if (pSVar8->m_frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_gamemode_app.h",0xa2,
                          ASSERT_TYPE_ASSERT,"(m_frameDuration > 0)",
@@ -1501,38 +1502,38 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
                        "svApp->GetFrameDuration() == SvGameModeApplication::DEFAULT_SERVER_FRAME_DURATION\n\t%i, %i"
                       );
   }
-  GVar3 = Com_GameMode_GetActiveGameMode();
-  BG_Omnvar_LoadTables(GVar3,(char *)0x0,param_1);
+  gameMode = Com_GameMode_GetActiveGameMode();
+  BG_Omnvar_LoadTables(gameMode,(char *)0x0,server);
   ProfLoad_Begin("Start loading");
   SV_InitSP_PopRemoteScreenUpdate();
-  if (pSVar9->m_frameDuration == 0) {
+  if (pSVar8->m_frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_gamemode_app.h",0xa2,
                        ASSERT_TYPE_ASSERT,"(m_frameDuration > 0)",
                        "%s\n\tFrame duration has not been initialized");
   }
-  CL_CGameSP_StartLoading(param_1,bVar4,param_5 ^ 1,local_c8[0] != 0,pSVar9->m_frameDuration);
+  CL_CGameSP_StartLoading(server,bVar3,isSPHotLoad ^ 1,local_c8[0] != 0,pSVar8->m_frameDuration);
   SV_InitSP_PushRemoteScreenUpdate();
   ProfLoad_End();
   if (level.forceStreamSyncSP != false) {
-    param_3 = param_3 | 4;
+    mapStart = mapStart | 4;
     level.forceStreamSyncSP = false;
   }
   ProfLoad_Begin("DB_LoadLevelXAssets");
-  if (*param_1 != '\0') {
+  if (*server != '\0') {
     SV_InitSP_PopRemoteScreenUpdate();
-    DB_LoadLevelXAssets(param_1,param_3,true);
+    DB_LoadLevelXAssets(server,mapStart,true);
     SV_InitSP_PushRemoteScreenUpdate();
   }
   ProfLoad_End();
-  bVar4 = Com_IsAnyLocalServerRunning();
-  if (bVar4) {
+  bVar3 = Com_IsAnyLocalServerRunning();
+  if (bVar3) {
     SV_MemorySP_Shutdown();
     if (g_serverHunkUser != (HunkUser *)0x0) {
       Mem_HunkUser_Reset(g_serverHunkUser);
     }
-    psVar10 = ScriptContext_Server();
-    ScriptContext_MemoryClear(psVar10);
+    psVar9 = ScriptContext_Server();
+    ScriptContext_MemoryClear(psVar9);
   }
   else {
     bVar2 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
@@ -1559,21 +1560,21 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
     G_Main_InitXanimHunkUser();
     G_InitTagInfoHeap();
     ScriptableSv_InitMemory();
-    psVar10 = ScriptContext_Server();
-    ScriptContext_MemoryInit(psVar10,(char *)0x0,1);
+    psVar9 = ScriptContext_Server();
+    ScriptContext_MemoryInit(psVar9,(char *)0x0,1);
   }
   SV_MemorySP_InitPreMap(1);
   BgWeaponMap::ms_runtimeSize =
-       BgWeaponMap::ComputeRuntimeSize(1,param_1,0xff,&BgWeaponMap::ms_runtimeIndexBits);
-  uVar13 = 1 << ((byte)BgWeaponMap::ms_runtimeIndexBits & 0x1f);
-  if (((int)uVar13 < 0) || (0xffff < uVar13)) {
+       BgWeaponMap::ComputeRuntimeSize(1,server,0xff,&BgWeaponMap::ms_runtimeIndexBits);
+  uVar12 = 1 << ((byte)BgWeaponMap::ms_runtimeIndexBits & 0x1f);
+  if (((int)uVar12 < 0) || (0xffff < uVar12)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  if ((ushort)uVar13 <= BgWeaponMap::ms_runtimeSize) {
-    uVar13 = 1 << ((byte)BgWeaponMap::ms_runtimeIndexBits & 0x1f);
-    if ((-1 < (int)uVar13) && (uVar13 < 0x10000)) {
+  if ((ushort)uVar12 <= BgWeaponMap::ms_runtimeSize) {
+    uVar12 = 1 << ((byte)BgWeaponMap::ms_runtimeIndexBits & 0x1f);
+    if ((-1 < (int)uVar12) && (uVar12 < 0x10000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xf3,
                          ASSERT_TYPE_ASSERT,
@@ -1589,8 +1590,8 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
   ProfLoad_Begin("REMOTE_SCREEN_UPDATE");
   R_BeginRemoteScreenUpdate();
   ProfLoad_End();
-  pcVar11 = strchr(param_1,0x5c);
-  if (pcVar11 != (char *)0x0) {
+  pcVar10 = strchr(server,0x5c);
+  if (pcVar10 != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_init_sp.cpp",0x26c,
                        ASSERT_TYPE_ASSERT,"( !strchr( server, \'\\\\\' ) )","%s");
@@ -1602,9 +1603,9 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
                        "%s\n\tTrying to access server globals, but the server isn\'t running or its game mode is wrong (ms_allocatedType=%i)"
                       );
   }
-  pSVar12 = SvGameGlobals::GetSvGameGlobalsCommon();
-  Core_strcpy(pSVar12->m_mapname,0x40,param_1);
-  pSVar12->restarting = 0;
+  pSVar11 = SvGameGlobals::GetSvGameGlobalsCommon();
+  Core_strcpy(pSVar11->m_mapname,0x40,server);
+  pSVar11->restarting = 0;
   ProfLoad_End();
   ProfLoad_Begin("Initialize config strings");
   if (SvGameGlobals::ms_allocatedType != SP) {
@@ -1614,8 +1615,8 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
                        "%s\n\tTrying to access server globals, but the server isn\'t running or its game mode is wrong (ms_allocatedType=%i)"
                       );
   }
-  pSVar12 = SvGameGlobals::GetSvGameGlobalsCommon();
-  SvGameGlobals::InitConfigStrings(pSVar12);
+  pSVar11 = SvGameGlobals::GetSvGameGlobalsCommon();
+  SvGameGlobals::InitConfigStrings(pSVar11);
   NetConstStrings_BuildStringMap();
   BgDynamicLimits::UpdateDynamicValues();
   BG_Omnvar_InitializeDefaultValues();
@@ -1626,7 +1627,7 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
                        ASSERT_TYPE_ASSERT,"( NetConstStrings_AreStringsLoaded() )","%s");
   }
   ProfLoad_End();
-  Com_GetBspFilename(local_98,0x40,param_1);
+  Com_GetBspFilename(local_98,0x40,server);
   ProfLoad_Begin("Load collision (server)");
   if (SvGameGlobals::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
@@ -1635,11 +1636,11 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
                        "%s\n\tTrying to access server globals, but the server isn\'t running or its game mode is wrong (ms_allocatedType=%i)"
                       );
   }
-  pSVar12 = SvGameGlobals::GetSvGameGlobalsCommon();
-  CM_LoadMap(local_98,&pSVar12->mapcrc);
+  pSVar11 = SvGameGlobals::GetSvGameGlobalsCommon();
+  CM_LoadMap(local_98,&pSVar11->mapcrc);
   ProfLoad_End();
   ProfLoad_Begin("CM_LoadAddOnMapEnts");
-  CM_LoadAddOnMapEnts(param_1);
+  CM_LoadAddOnMapEnts(server);
   ProfLoad_End();
   ProfLoad_Begin("Com_LoadWorld");
   Com_LoadWorld(local_98);
@@ -1682,19 +1683,19 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
   LOCK();
   SvPersistentGlobals::ms_svPersistent->m_svMemoryInitialized = 1;
   UNLOCK();
-  psVar10 = ScriptContext_Server();
-  ScriptContext_MemoryAllocate(psVar10);
+  psVar9 = ScriptContext_Server();
+  ScriptContext_MemoryAllocate(psVar9);
   SV_MemorySP_PrintAllocationSize(1);
   BgDynamicLimits::UpdateDynamicValues();
-  if (!bVar4) {
+  if (!bVar3) {
     Dvar_SetBool_Internal(com_sv_running,true);
   }
   ProfLoad_Begin("Live_SetCurrentMapname");
-  Live_SetCurrentMapname(param_1);
+  Live_SetCurrentMapname(server);
   ProfLoad_End();
-  bVar5 = (char)sv_serverId_value + 0x10;
-  sv_serverId_value = (int)bVar5;
-  if ((bVar5 & 0xf0) == 0) {
+  bVar4 = (char)sv_serverId_value + 0x10;
+  sv_serverId_value = (int)bVar4;
+  if ((bVar4 & 0xf0) == 0) {
     sv_serverId_value = sv_serverId_value + 0x10;
   }
   ProfLoad_Begin("SaveMemory_InitializeSaveSystem");
@@ -1717,10 +1718,10 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
   SV_ClientSP_SendGameState();
   ProfLoad_End();
   ProfLoad_Begin("Init client");
-  CL_CGameSP_Init(param_1,local_c8[0] != 0);
+  CL_CGameSP_Init(server,local_c8[0] != 0);
   ProfLoad_End();
-  iVar6 = R_IsInRemoteScreenUpdate();
-  if (iVar6 == 0) {
+  iVar5 = R_IsInRemoteScreenUpdate();
+  if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_init_sp.cpp",0x45d,
                        ASSERT_TYPE_ASSERT,"(R_IsInRemoteScreenUpdate() || !IsFastFileLoad())","%s");
@@ -1735,14 +1736,14 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
   ProfLoad_Begin("Event loop");
   Com_EventLoop();
   ProfLoad_End();
-  CVar8 = CL_Pause_GetPauseReason();
-  CL_Pause_SetPauseReason(CVar8 | PAUSE_FOR_SP_INIT);
+  CVar7 = CL_Pause_GetPauseReason();
+  CL_Pause_SetPauseReason(CVar7 | PAUSE_FOR_SP_INIT);
   ProfLoad_Begin("SV_InitSnapshotSP");
   SV_MainSP_InitSnapshot();
   ProfLoad_End();
-  pSVar12[1].gameClientSize = 0;
-  FVar7 = DB_DevFastBoot_BootTimeCheck();
-  if (((FVar7 == FASTBOOT_NONE) && (!param_5)) && (local_c8[0] == 0)) {
+  pSVar11[1].gameClientSize = 0;
+  FVar6 = DB_DevFastBoot_BootTimeCheck();
+  if (((FVar6 == FASTBOOT_NONE) && (!isSPHotLoad)) && (local_c8[0] == 0)) {
     ProfLoad_Begin("Save game");
     if (SvGameGlobals::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
@@ -1751,7 +1752,7 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
                          "%s\n\tTrying to access server globals, but the server isn\'t running or its game mode is wrong (ms_allocatedType=%i)"
                         );
     }
-    pSVar12 = SvGameGlobals::GetSvGameGlobalsCommon();
+    pSVar11 = SvGameGlobals::GetSvGameGlobalsCommon();
     pdVar1 = DVARBOOL_sv_saveOnStartMap;
     if (DVARBOOL_sv_saveOnStartMap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1761,13 +1762,13 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
     Dvar_CheckFrontendServerThread(DVARBOOL_sv_saveOnStartMap);
     if ((pdVar1->current).enabled != false) {
       SV_SaveSP_ClearPendingSaves();
-      SV_SaveSP_AddPendingSave(param_1,"Start Level Save","",SAVE_TYPE_AUTOSAVE,6,true);
+      SV_SaveSP_AddPendingSave(server,"Start Level Save","",SAVE_TYPE_AUTOSAVE,6,true);
       ProfLoad_Begin("GamerProfile_UpdateProfileAndSaveIfNeeded");
-      iVar6 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-      GamerProfile_UpdateProfileAndSaveIfNeeded(iVar6);
+      iVar5 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+      GamerProfile_UpdateProfileAndSaveIfNeeded(iVar5);
       ProfLoad_End();
       SV_SaveSP_ProcessPendingSaves();
-      pSVar12[1].gameClientSize = 1;
+      pSVar11[1].gameClientSize = 1;
     }
     ProfLoad_End();
   }
@@ -1784,35 +1785,35 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
   ProfLoad_Begin("DB_WaitStreamSyncSP");
   Stream_LoadSync_WaitAndEndSP(local_c8[0] != 0,false);
   ProfLoad_End();
-  bVar4 = Com_GameMode_SupportsFeature(TRANSIENT_LEVELZONES);
-  if (!bVar4) {
+  bVar3 = Com_GameMode_SupportsFeature(TRANSIENT_LEVELZONES);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_init_sp.cpp",0x4ac,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRANSIENT_LEVELZONES ))"
                        ,"%s");
   }
-  bVar4 = Com_GameMode_SupportsFeature(TRANSIENT_SERVERCLIENTSYNC);
-  if (!bVar4) {
+  bVar3 = Com_GameMode_SupportsFeature(TRANSIENT_SERVERCLIENTSYNC);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_init_sp.cpp",0x4ad,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRANSIENT_SERVERCLIENTSYNC ))"
                        ,"%s");
   }
-  bVar4 = SV_TransientsSP_IsSafeToSave();
-  if (!bVar4) {
+  bVar3 = SV_TransientsSP_IsSafeToSave();
+  if (!bVar3) {
     SV_TransientsSP_DumpBusyTransients();
     Sys_Error((ObfuscateErrorText)0x1444d6a80);
   }
   ProfLoad_Deactivate();
   CL_CGameSP_SetActive();
-  iVar6 = G_MainSP_IsDemoSaveGame();
-  if (iVar6 != 0) {
+  iVar5 = G_MainSP_IsDemoSaveGame();
+  if (iVar5 != 0) {
     SV_MainSP_RunFrame(SV_FRAME_DO_ALL,0);
   }
-  iVar6 = G_MainSP_IsDemoSaveGame();
-  if (iVar6 != 0) {
+  iVar5 = G_MainSP_IsDemoSaveGame();
+  if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_init_sp.cpp",0x4c1,
                        ASSERT_TYPE_ASSERT,"(!G_MainSP_IsDemoSaveGame())","%s");
@@ -1839,8 +1840,8 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
                        ,"( g_serverThreadOwnership ) = %i");
   }
   g_serverThreadOwnership = g_serverThreadOwnership + -1;
-  Blackbox_SendSession(0,false,param_1,"sp");
-  BB_RecordSystemMemoryFootprint(param_1,0);
+  Blackbox_SendSession(0,false,server,"sp");
+  BB_RecordSystemMemoryFootprint(server,0);
   Sys_Print("SV_SpawnServer: completed\n");
   Compass_Print("Ready for Compass\n");
   rdtsc();
@@ -1855,7 +1856,7 @@ void __cdecl SV_InitSP_SpawnServer(char *param_1,int param_2,uint param_3,int pa
 // global com_timescale 14cdc9e28 HighGlobal dvar_t * (8)
 // global com_cinematicEndInWhite 14cdc1a28 HighGlobal dvar_t * (8)
 
-void __thiscall SvPersistentGlobalsSP::ServerShutdown(SvPersistentGlobalsSP *this,char *param_1)
+void __thiscall SvPersistentGlobalsSP::ServerShutdown(SvPersistentGlobalsSP *this,char *finalMsg)
 
 {
   G_SaveMemorySP_WaitForWritesToComplete(0);
@@ -1965,7 +1966,7 @@ void __thiscall SvGameModeAppSP::ServerShutdown(SvGameModeAppSP *this)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
   bVar1 = Com_IsAnyLocalServerRunning();
   if (bVar1) {
@@ -1981,8 +1982,8 @@ void __thiscall SvGameModeAppSP::ServerShutdown(SvGameModeAppSP *this)
     Mem_HunkUser_Destroy(g_serverHunkUser);
     g_serverHunkUser = (HunkUser *)0x0;
   }
-  psVar2 = ScriptContext_Server();
-  ScriptContext_MemoryFree(psVar2);
+  scrContext = ScriptContext_Server();
+  ScriptContext_MemoryFree(scrContext);
   *(undefined1 *)((longlong)&this->_padding_ + 4) = 1;
   return;
 }

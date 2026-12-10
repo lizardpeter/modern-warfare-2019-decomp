@@ -15,13 +15,13 @@ ulong64 __cdecl hkSystemClock::getTickCounter(void)
 
 // 142BAFF10  secondsFromTicks  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stopwatch/hksystemclock.cpp:44)
 
-float __cdecl hkSystemClock::secondsFromTicks(ulong64 param_1)
+float __cdecl hkSystemClock::secondsFromTicks(ulong64 tickDelta)
 
 {
   ulong64 uVar1;
   double dVar2;
   
-  dVar2 = (double)(longlong)param_1;
+  dVar2 = (double)(longlong)tickDelta;
   uVar1 = getTicksPerSecond();
   return (float)(dVar2 / (double)(longlong)uVar1);
 }
@@ -44,7 +44,7 @@ ulong64 __cdecl hkSystemClock::getTicksPerSecond(void)
   LARGE_INTEGER local_res10;
   LARGE_INTEGER local_res18 [2];
   
-  if (freq == 0) {
+  if (::freq == 0) {
     lVar4 = 100;
     dVar7 = 1.8446744073709552e+19;
     dVar8 = 0.0;
@@ -57,7 +57,7 @@ ulong64 __cdecl hkSystemClock::getTicksPerSecond(void)
       } while (lVar3 != 0);
       uVar2 = getTickCounter();
       QueryPerformanceCounter(&local_res10);
-      QueryPerformanceFrequency((LARGE_INTEGER *)&freq);
+      QueryPerformanceFrequency((LARGE_INTEGER *)&::freq);
       dVar6 = (double)(longlong)(uVar2 - uVar1);
       if ((longlong)(uVar2 - uVar1) < 0) {
         dVar6 = dVar6 + dVar7;
@@ -69,8 +69,8 @@ ulong64 __cdecl hkSystemClock::getTicksPerSecond(void)
       dVar8 = dVar8 + dVar6 / dVar5;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
-    dVar6 = (double)(longlong)freq;
-    if ((longlong)freq < 0) {
+    dVar6 = (double)(longlong)::freq;
+    if ((longlong)::freq < 0) {
       dVar6 = dVar6 + dVar7;
     }
     lVar4 = 0;
@@ -79,8 +79,8 @@ ulong64 __cdecl hkSystemClock::getTicksPerSecond(void)
        (dVar6 = dVar6 - 9.223372036854776e+18, dVar6 < 9.223372036854776e+18)) {
       lVar4 = -0x8000000000000000;
     }
-    freq = (longlong)dVar6 + lVar4;
+    ::freq = (longlong)dVar6 + lVar4;
   }
-  return freq;
+  return ::freq;
 }
 

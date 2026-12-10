@@ -18,27 +18,27 @@ void __cdecl hclParticleNormalViewer::registerViewer(void)
 
 void __thiscall
 hclParticleNormalViewerEx::onClothAdded
-          (hclParticleNormalViewerEx *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclParticleNormalViewerEx *this,hclWorld *world,hclClothInstance *cloth)
 
 {
   code *local_18;
   ulonglong uStack_10;
   
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
     uStack_10 = uStack_10 & 0xffffffff00000000;
     local_18 = onStateChanged;
     hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
     subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
               ((hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&> *)
-               &param_2->m_signals,this,(pmf_c2ddfbd8 *)&local_18,(char *)0x0);
+               &cloth->m_signals,this,(pmf_c2ddfbd8 *)&local_18,(char *)0x0);
     uStack_10 = uStack_10 & 0xffffffff00000000;
     local_18 = onViewersEnabled;
     hkSignal2<hclClothInstance_*,bool>::
     subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,bool)>
-              ((hkSignal2<hclClothInstance_*,bool> *)&(param_2->m_signals).m_viewersEnabled,this,
+              ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_viewersEnabled,this,
                (pmf_5771d12d *)&local_18,(char *)0x0);
-    if (param_2->m_viewersEnabled != false) {
-      addCloth(this,param_2);
+    if (cloth->m_viewersEnabled != false) {
+      addCloth(this,cloth);
     }
   }
   return;
@@ -59,14 +59,14 @@ int __thiscall hclParticleNormalViewer::getProcessTag(hclParticleNormalViewer *t
 
 void __thiscall
 hclParticleNormalViewerEx::onClothRemoved
-          (hclParticleNormalViewerEx *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclParticleNormalViewerEx *this,hclWorld *world,hclClothInstance *cloth)
 
 {
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
-    hkSignal::unsubscribeAll((hkSignal *)&param_2->m_signals,this);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_viewersEnabled,this);
-    if (param_2->m_viewersEnabled != false) {
-      removeCloth(this,param_2,param_2->m_currentState);
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    hkSignal::unsubscribeAll((hkSignal *)&cloth->m_signals,this);
+    hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_viewersEnabled,this);
+    if (cloth->m_viewersEnabled != false) {
+      removeCloth(this,cloth,cloth->m_currentState);
     }
   }
   return;
@@ -82,49 +82,49 @@ hclParticleNormalViewerEx::onClothRemoved
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hclParticleNormalViewerEx::addCloth(hclParticleNormalViewerEx *this,hclClothInstance *param_1)
+hclParticleNormalViewerEx::addCloth(hclParticleNormalViewerEx *this,hclClothInstance *cloth)
 
 {
   int iVar1;
-  hkArray<hkVector4f,hkContainerHeapAllocator> *phVar2;
-  undefined8 *puVar3;
-  float *pfVar4;
-  hkPackInt<14> hVar5;
+  hkArray<hkVector4f,hkContainerHeapAllocator> *array;
+  undefined8 *puVar2;
+  float *pfVar3;
+  hkPackInt<14> hVar4;
   hkServerObjectSerializer *this_00;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
-  undefined8 uVar8;
-  ushort uVar9;
-  hkGeometry *phVar10;
-  bool bVar11;
-  byte bVar12;
+  undefined8 uVar7;
+  ushort uVar8;
+  hkGeometry *phVar9;
+  bool bVar10;
+  byte bVar11;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
-  hkMemoryRouter *phVar15;
-  hkReferencedObject *phVar16;
-  hkMemoryAllocator *phVar17;
-  ulong64 uVar18;
-  longlong lVar19;
+  hkMemoryRouter *phVar14;
+  hkReferencedObject *phVar15;
+  hkMemoryAllocator *phVar16;
+  ulong64 uVar17;
+  longlong lVar18;
   hkDisplayGeometry *this_01;
   hkDisplayGeometry *this_02;
-  uint uVar20;
-  undefined1 *puVar21;
-  longlong lVar22;
+  uint uVar19;
+  undefined1 *puVar20;
+  longlong lVar21;
+  hkPackInt<14> hVar22;
   hkPackInt<14> hVar23;
   hkPackInt<14> hVar24;
-  hkPackInt<14> hVar25;
-  hkDefaultPropertyBag *phVar26;
-  hkReferencedObject *phVar27;
-  float *pfVar28;
-  int iVar29;
-  longlong lVar30;
-  ulonglong uVar31;
+  hkDefaultPropertyBag *phVar25;
+  hkReferencedObject *phVar26;
+  float *pfVar27;
+  int iVar28;
+  longlong lVar29;
+  ulonglong uVar30;
+  undefined1 auVar31 [16];
   undefined1 auVar32 [16];
-  undefined1 auVar33 [16];
   undefined1 in_ZMM6 [64];
+  undefined1 auVar33 [64];
   undefined1 auVar34 [64];
-  undefined1 auVar35 [64];
-  float fVar36;
+  float fVar35;
   undefined1 auStack_138 [32];
   undefined8 local_118;
   undefined4 local_110;
@@ -154,103 +154,103 @@ hclParticleNormalViewerEx::addCloth(hclParticleNormalViewerEx *this,hclClothInst
   undefined1 local_48 [16];
   
   local_78 = __security_cookie ^ (ulonglong)auStack_138;
-  lVar30 = *(longlong *)
-            (*(longlong *)&param_1->m_clothData->m_clothStateDatas +
-            (longlong)(int)param_1->m_currentState * 8);
-  local_b8 = *(int **)(lVar30 + 0x50);
-  local_98 = local_b8 + *(int *)(lVar30 + 0x58);
+  lVar29 = *(longlong *)
+            (*(longlong *)&cloth->m_clothData->m_clothStateDatas +
+            (longlong)(int)cloth->m_currentState * 8);
+  local_b8 = *(int **)(lVar29 + 0x50);
+  local_98 = local_b8 + *(int *)(lVar29 + 0x58);
   if (local_b8 != local_98) {
     local_48 = in_ZMM6._0_16_;
-    auVar35 = ZEXT464(0x3dcccccd);
-    fVar36 = 0.05;
-    hVar23 = local_f0;
-    hVar24 = local_d8;
-    hVar25 = local_f0;
+    auVar34 = ZEXT464(0x3dcccccd);
+    fVar35 = 0.05;
+    hVar22 = local_f0;
+    hVar23 = local_d8;
+    hVar24 = local_f0;
     local_d0 = (hclViewer *)this;
-    local_a0 = param_1;
+    local_a0 = cloth;
     do {
-      phVar27 = (hkReferencedObject *)0x0;
-      hVar5 = *(hkPackInt<14> *)
-               (*(longlong *)&param_1->m_simClothInstances + (longlong)*local_b8 * 8);
-      if (*(int *)((longlong)hVar5 + 0x48) != 0) {
-        uVar14 = *(uint *)((longlong)hVar5 + 0x28);
-        local_d8 = hVar5;
-        local_c8 = uVar14;
-        local_e8 = hclViewer::getSimClothId((hclViewer *)this,(hclSimClothInstance *)hVar5);
-        auVar34 = ZEXT1664(auVar35._0_16_);
-        bVar11 = hkAabb::isValid((hkAabb *)((longlong)hVar5 + 0x60));
-        if (bVar11) {
-          auVar7 = vsubps_avx((undefined1  [16])*(__m128 *)((longlong)hVar5 + 0x70),
-                              (undefined1  [16])(((hkAabb *)((longlong)hVar5 + 0x60))->m_min).m_quad
+      phVar26 = (hkReferencedObject *)0x0;
+      hVar4 = *(hkPackInt<14> *)(*(longlong *)&cloth->m_simClothInstances + (longlong)*local_b8 * 8)
+      ;
+      if (*(int *)((longlong)hVar4 + 0x48) != 0) {
+        uVar13 = *(uint *)((longlong)hVar4 + 0x28);
+        local_d8 = hVar4;
+        local_c8 = uVar13;
+        local_e8 = hclViewer::getSimClothId((hclViewer *)this,(hclSimClothInstance *)hVar4);
+        auVar33 = ZEXT1664(auVar34._0_16_);
+        bVar10 = hkAabb::isValid((hkAabb *)((longlong)hVar4 + 0x60));
+        if (bVar10) {
+          auVar6 = vsubps_avx((undefined1  [16])*(__m128 *)((longlong)hVar4 + 0x70),
+                              (undefined1  [16])(((hkAabb *)((longlong)hVar4 + 0x60))->m_min).m_quad
                              );
-          auVar33._0_8_ = auVar7._0_8_ & 0x7fffffff7fffffff;
-          auVar33._8_4_ = auVar7._8_4_ & 0x7fffffff;
-          auVar33._12_4_ = auVar7._12_4_ & 0x7fffffff;
-          auVar32 = vpshufd_avx(auVar33,0);
-          auVar6 = vpshufd_avx(auVar33,0x55);
-          auVar32 = vpmaxsd_avx(auVar32,auVar6);
-          auVar6 = vpshufd_avx(auVar33,0xaa);
-          auVar32 = vpmaxsd_avx(auVar6,auVar32);
-          auVar32 = vcmpps_avx(auVar32,auVar33,2);
-          uVar13 = vmovmskps_avx(auVar32);
-          auVar32 = vpshufb_avx(auVar7,*(undefined1 (*) [16])
+          auVar32._0_8_ = auVar6._0_8_ & 0x7fffffff7fffffff;
+          auVar32._8_4_ = auVar6._8_4_ & 0x7fffffff;
+          auVar32._12_4_ = auVar6._12_4_ & 0x7fffffff;
+          auVar31 = vpshufd_avx(auVar32,0);
+          auVar5 = vpshufd_avx(auVar32,0x55);
+          auVar31 = vpmaxsd_avx(auVar31,auVar5);
+          auVar5 = vpshufd_avx(auVar32,0xaa);
+          auVar31 = vpmaxsd_avx(auVar5,auVar31);
+          auVar31 = vcmpps_avx(auVar31,auVar32,2);
+          uVar12 = vmovmskps_avx(auVar31);
+          auVar31 = vpshufb_avx(auVar6,*(undefined1 (*) [16])
                                         (hkVector4f_indexToComponent32_SSE3 +
-                                        ((int)""[uVar13 & 7] << 2)));
-          auVar34 = ZEXT464((uint)(auVar32._0_4_ * fVar36));
+                                        ((int)""[uVar12 & 7] << 2)));
+          auVar33 = ZEXT464((uint)(auVar31._0_4_ * fVar35));
         }
-        phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar15 == (hkMemoryRouter *)0x0) {
-          phVar15 = hkMemoryRouter::s_fallbackRouter;
+        phVar14 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar14 == (hkMemoryRouter *)0x0) {
+          phVar14 = hkMemoryRouter::s_fallbackRouter;
         }
-        phVar16 = (hkReferencedObject *)(**(code **)((longlong)*phVar15->m_heap + 8))();
-        if (phVar16 == (hkReferencedObject *)0x0) {
+        phVar15 = (hkReferencedObject *)(**(code **)((longlong)*phVar14->m_heap + 8))();
+        if (phVar15 == (hkReferencedObject *)0x0) {
           local_c0 = (hkReferencedObject *)0x0;
         }
         else {
-          local_c0 = phVar16;
-          memset(phVar16,0,0x98);
-          phVar16->m_memSizeAndFlags = 0xffff;
-          phVar16->m_refCount = 1;
-          phVar16->_padding_ = (longlong)hkGeometryDecorations::vftable;
-          phVar16[1]._padding_ = 0;
-          *(undefined4 *)&phVar16[1].m_propertyBag.m_bag = 0;
-          *(undefined4 *)((longlong)&phVar16[1].m_propertyBag.m_bag + 4) = 0x80000000;
-          phVar16[1].m_memSizeAndFlags = 0;
-          phVar16[1].m_refCount = 0;
-          *(undefined4 *)&phVar16[1].field_0x14 = 0;
-          *(undefined4 *)&phVar16[2]._padding_ = 0;
-          *(undefined4 *)((longlong)&phVar16[2]._padding_ + 4) = 0x80000000;
-          phVar16[2].m_propertyBag.m_bag = (hkDefaultPropertyBag *)0x0;
-          phVar16[2].m_memSizeAndFlags = 0;
-          phVar16[2].m_refCount = 0;
-          *(undefined4 *)&phVar16[2].field_0x14 = 0x80000000;
-          phVar16[3]._padding_ = 0;
-          *(undefined4 *)&phVar16[3].m_propertyBag.m_bag = 0;
-          *(undefined4 *)((longlong)&phVar16[3].m_propertyBag.m_bag + 4) = 0x80000000;
-          phVar16[3].m_memSizeAndFlags = 0;
-          phVar16[3].m_refCount = 0;
-          *(undefined4 *)&phVar16[3].field_0x14 = 0;
-          *(undefined4 *)&phVar16[4]._padding_ = 0;
-          *(undefined4 *)((longlong)&phVar16[4]._padding_ + 4) = 0x80000000;
-          phVar16[4].m_propertyBag.m_bag = (hkDefaultPropertyBag *)0x0;
-          phVar16[4].m_memSizeAndFlags = 0;
-          phVar16[4].m_refCount = 0;
-          *(undefined4 *)&phVar16[4].field_0x14 = 0x80000000;
-          phVar16[5]._padding_ = 0;
-          *(undefined4 *)&phVar16[5].m_propertyBag.m_bag = 0;
-          *(undefined4 *)((longlong)&phVar16[5].m_propertyBag.m_bag + 4) = 0x80000000;
-          phVar16[5].m_memSizeAndFlags = 0;
-          phVar16[5].m_refCount = 0;
-          *(undefined4 *)&phVar16[5].field_0x14 = 0;
-          *(undefined4 *)&phVar16[6]._padding_ = 0;
-          *(undefined4 *)((longlong)&phVar16[6]._padding_ + 4) = 0x80000000;
-          phVar27 = phVar16;
+          local_c0 = phVar15;
+          memset(phVar15,0,0x98);
+          phVar15->m_memSizeAndFlags = 0xffff;
+          phVar15->m_refCount = 1;
+          phVar15->_padding_ = (longlong)hkGeometryDecorations::vftable;
+          phVar15[1]._padding_ = 0;
+          *(undefined4 *)&phVar15[1].m_propertyBag.m_bag = 0;
+          *(undefined4 *)((longlong)&phVar15[1].m_propertyBag.m_bag + 4) = 0x80000000;
+          phVar15[1].m_memSizeAndFlags = 0;
+          phVar15[1].m_refCount = 0;
+          *(undefined4 *)&phVar15[1].field_0x14 = 0;
+          *(undefined4 *)&phVar15[2]._padding_ = 0;
+          *(undefined4 *)((longlong)&phVar15[2]._padding_ + 4) = 0x80000000;
+          phVar15[2].m_propertyBag.m_bag = (hkDefaultPropertyBag *)0x0;
+          phVar15[2].m_memSizeAndFlags = 0;
+          phVar15[2].m_refCount = 0;
+          *(undefined4 *)&phVar15[2].field_0x14 = 0x80000000;
+          phVar15[3]._padding_ = 0;
+          *(undefined4 *)&phVar15[3].m_propertyBag.m_bag = 0;
+          *(undefined4 *)((longlong)&phVar15[3].m_propertyBag.m_bag + 4) = 0x80000000;
+          phVar15[3].m_memSizeAndFlags = 0;
+          phVar15[3].m_refCount = 0;
+          *(undefined4 *)&phVar15[3].field_0x14 = 0;
+          *(undefined4 *)&phVar15[4]._padding_ = 0;
+          *(undefined4 *)((longlong)&phVar15[4]._padding_ + 4) = 0x80000000;
+          phVar15[4].m_propertyBag.m_bag = (hkDefaultPropertyBag *)0x0;
+          phVar15[4].m_memSizeAndFlags = 0;
+          phVar15[4].m_refCount = 0;
+          *(undefined4 *)&phVar15[4].field_0x14 = 0x80000000;
+          phVar15[5]._padding_ = 0;
+          *(undefined4 *)&phVar15[5].m_propertyBag.m_bag = 0;
+          *(undefined4 *)((longlong)&phVar15[5].m_propertyBag.m_bag + 4) = 0x80000000;
+          phVar15[5].m_memSizeAndFlags = 0;
+          phVar15[5].m_refCount = 0;
+          *(undefined4 *)&phVar15[5].field_0x14 = 0;
+          *(undefined4 *)&phVar15[6]._padding_ = 0;
+          *(undefined4 *)((longlong)&phVar15[6]._padding_ + 4) = 0x80000000;
+          phVar26 = phVar15;
         }
-        phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar15 == (hkMemoryRouter *)0x0) {
-          phVar15 = hkMemoryRouter::s_fallbackRouter;
+        phVar14 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar14 == (hkMemoryRouter *)0x0) {
+          phVar14 = hkMemoryRouter::s_fallbackRouter;
         }
-        local_e0 = (hkGeometry *)(**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x38)
+        local_e0 = (hkGeometry *)(**(code **)((longlong)*phVar14->m_heap + 8))(phVar14->m_heap,0x38)
         ;
         if (local_e0 == (hkGeometry *)0x0) {
           local_e0 = (hkGeometry *)0x0;
@@ -266,171 +266,171 @@ hclParticleNormalViewerEx::addCloth(hclParticleNormalViewerEx *this,hclClothInst
           *(undefined4 *)&(local_e0->m_triangles).field_0x8 = 0;
           *(undefined4 *)&(local_e0->m_triangles).field_0xc = 0x80000000;
         }
-        phVar10 = local_e0;
-        uVar13 = uVar14 * 2;
-        phVar2 = &local_e0->m_vertices;
-        phVar17 = hkMemHeapAllocator();
-        auVar32 = auVar34._0_16_;
-        uVar20 = *(uint *)&(phVar10->m_vertices).field_0xc & 0x3fffffff;
-        if ((int)uVar20 < (int)uVar13) {
-          uVar20 = uVar20 * 2;
-          if (0x3ffffffe < uVar20) {
-            uVar20 = 0x3ffffffe;
+        phVar9 = local_e0;
+        uVar12 = uVar13 * 2;
+        array = &local_e0->m_vertices;
+        phVar16 = hkMemHeapAllocator();
+        auVar31 = auVar33._0_16_;
+        uVar19 = *(uint *)&(phVar9->m_vertices).field_0xc & 0x3fffffff;
+        if ((int)uVar19 < (int)uVar12) {
+          uVar19 = uVar19 * 2;
+          if (0x3ffffffe < uVar19) {
+            uVar19 = 0x3ffffffe;
           }
-          if ((int)uVar13 < (int)uVar20) {
-            uVar13 = uVar20;
+          if ((int)uVar12 < (int)uVar19) {
+            uVar12 = uVar19;
           }
-          hkArrayUtil::_reserve(phVar17,phVar2,uVar13,0x10);
-          auVar32 = auVar34._0_16_;
+          hkArrayUtil::_reserve(phVar16,array,uVar12,0x10);
+          auVar31 = auVar33._0_16_;
         }
-        hVar5 = local_d8;
-        local_f0 = (hkPackInt<14>)(longlong)(int)uVar14;
-        if (0 < (int)uVar14) {
-          lVar30 = 0;
-          auVar32 = vshufps_avx(auVar32,auVar32,0);
-          auVar34 = ZEXT1664(auVar32);
+        hVar4 = local_d8;
+        local_f0 = (hkPackInt<14>)(longlong)(int)uVar13;
+        if (0 < (int)uVar13) {
+          lVar29 = 0;
+          auVar31 = vshufps_avx(auVar31,auVar31,0);
+          auVar33 = ZEXT1664(auVar31);
           do {
-            phVar17 = hkMemHeapAllocator();
-            uVar14 = *(uint *)&(phVar10->m_vertices).field_0x8;
-            if (uVar14 == (*(uint *)&(phVar10->m_vertices).field_0xc & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar17,phVar2,0x10);
-              uVar14 = *(uint *)&(phVar10->m_vertices).field_0x8;
+            phVar16 = hkMemHeapAllocator();
+            uVar13 = *(uint *)&(phVar9->m_vertices).field_0x8;
+            if (uVar13 == (*(uint *)&(phVar9->m_vertices).field_0xc & 0x3fffffff)) {
+              hkArrayUtil::_reserveMore(phVar16,array,0x10);
+              uVar13 = *(uint *)&(phVar9->m_vertices).field_0x8;
             }
-            pfVar28 = (float *)((longlong)(int)uVar14 * 0x10 + *(longlong *)phVar2);
-            *(uint *)&(phVar10->m_vertices).field_0x8 = uVar14 + 1;
-            puVar3 = (undefined8 *)(*(longlong *)((longlong)hVar5 + 0x20) + lVar30);
-            uVar8 = puVar3[1];
-            *(undefined8 *)pfVar28 = *puVar3;
-            *(undefined8 *)(pfVar28 + 2) = uVar8;
-            phVar17 = hkMemHeapAllocator();
-            uVar14 = *(uint *)&(phVar10->m_vertices).field_0x8;
-            if (uVar14 == (*(uint *)&(phVar10->m_vertices).field_0xc & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar17,phVar2,0x10);
-              uVar14 = *(uint *)&(phVar10->m_vertices).field_0x8;
+            pfVar27 = (float *)((longlong)(int)uVar13 * 0x10 + *(longlong *)array);
+            *(uint *)&(phVar9->m_vertices).field_0x8 = uVar13 + 1;
+            puVar2 = (undefined8 *)(*(longlong *)((longlong)hVar4 + 0x20) + lVar29);
+            uVar7 = puVar2[1];
+            *(undefined8 *)pfVar27 = *puVar2;
+            *(undefined8 *)(pfVar27 + 2) = uVar7;
+            phVar16 = hkMemHeapAllocator();
+            uVar13 = *(uint *)&(phVar9->m_vertices).field_0x8;
+            if (uVar13 == (*(uint *)&(phVar9->m_vertices).field_0xc & 0x3fffffff)) {
+              hkArrayUtil::_reserveMore(phVar16,array,0x10);
+              uVar13 = *(uint *)&(phVar9->m_vertices).field_0x8;
             }
-            *(uint *)&(phVar10->m_vertices).field_0x8 = uVar14 + 1;
-            pfVar4 = (float *)(*(longlong *)((longlong)hVar5 + 0x40) + lVar30);
-            lVar30 = lVar30 + 0x10;
+            *(uint *)&(phVar9->m_vertices).field_0x8 = uVar13 + 1;
+            pfVar3 = (float *)(*(longlong *)((longlong)hVar4 + 0x40) + lVar29);
+            lVar29 = lVar29 + 0x10;
             local_f0 = (hkPackInt<14>)((longlong)local_f0 + -1);
-            auVar32._0_4_ = auVar34._0_4_ * *pfVar4 + *pfVar28;
-            auVar32._4_4_ = auVar34._4_4_ * pfVar4[1] + pfVar28[1];
-            auVar32._8_4_ = auVar34._8_4_ * pfVar4[2] + pfVar28[2];
-            auVar32._12_4_ = auVar34._12_4_ * pfVar4[3] + pfVar28[3];
-            *(undefined1 (*) [16])(*(longlong *)phVar2 + (longlong)(int)uVar14 * 0x10) = auVar32;
+            auVar31._0_4_ = auVar33._0_4_ * *pfVar3 + *pfVar27;
+            auVar31._4_4_ = auVar33._4_4_ * pfVar3[1] + pfVar27[1];
+            auVar31._8_4_ = auVar33._8_4_ * pfVar3[2] + pfVar27[2];
+            auVar31._12_4_ = auVar33._12_4_ * pfVar3[3] + pfVar27[3];
+            *(undefined1 (*) [16])(*(longlong *)array + (longlong)(int)uVar13 * 0x10) = auVar31;
           } while (local_f0 != (hkPackInt<14>)0x0);
           local_f0 = (hkPackInt<14>)0x0;
-          phVar27 = local_c0;
-          uVar14 = local_c8;
+          phVar26 = local_c0;
+          uVar13 = local_c8;
         }
-        local_e4 = phVar27[4].m_memSizeAndFlags;
-        phVar17 = hkMemHeapAllocator();
-        uVar13._0_2_ = phVar27[4].m_memSizeAndFlags;
-        uVar13._2_2_ = phVar27[4].m_refCount;
-        if (uVar13 == (*(uint *)&phVar27[4].field_0x14 & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar17,&phVar27[4].m_propertyBag,0x10);
-          uVar13._0_2_ = phVar27[4].m_memSizeAndFlags;
-          uVar13._2_2_ = phVar27[4].m_refCount;
+        local_e4 = phVar26[4].m_memSizeAndFlags;
+        phVar16 = hkMemHeapAllocator();
+        uVar12._0_2_ = phVar26[4].m_memSizeAndFlags;
+        uVar12._2_2_ = phVar26[4].m_refCount;
+        if (uVar12 == (*(uint *)&phVar26[4].field_0x14 & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar16,&phVar26[4].m_propertyBag,0x10);
+          uVar12._0_2_ = phVar26[4].m_memSizeAndFlags;
+          uVar12._2_2_ = phVar26[4].m_refCount;
         }
-        phVar26 = phVar27[4].m_propertyBag.m_bag;
-        puVar21 = &(phVar26->m_propertyMap).field_0x0 + (longlong)(int)uVar13 * 0x10;
-        if (puVar21 != (undefined1 *)0x0) {
-          *puVar21 = 0;
-          *(undefined4 *)(puVar21 + 4) = 0xffffff;
-          *(undefined4 *)(puVar21 + 8) = 0;
-          puVar21[0xc] = 0;
-          uVar13._0_2_ = phVar27[4].m_memSizeAndFlags;
-          uVar13._2_2_ = phVar27[4].m_refCount;
-          phVar26 = phVar27[4].m_propertyBag.m_bag;
+        phVar25 = phVar26[4].m_propertyBag.m_bag;
+        puVar20 = &(phVar25->m_propertyMap).field_0x0 + (longlong)(int)uVar12 * 0x10;
+        if (puVar20 != (undefined1 *)0x0) {
+          *puVar20 = 0;
+          *(undefined4 *)(puVar20 + 4) = 0xffffff;
+          *(undefined4 *)(puVar20 + 8) = 0;
+          puVar20[0xc] = 0;
+          uVar12._0_2_ = phVar26[4].m_memSizeAndFlags;
+          uVar12._2_2_ = phVar26[4].m_refCount;
+          phVar25 = phVar26[4].m_propertyBag.m_bag;
         }
-        *(uint *)&phVar27[4].m_memSizeAndFlags = uVar13 + 1;
-        (&(phVar26->m_propertyMap).field_0x0)[(longlong)(int)uVar13 * 0x10] = 1;
-        *(undefined4 *)(&(phVar26->m_propertyMap).field_0x4 + (longlong)(int)uVar13 * 0x10) =
+        *(uint *)&phVar26[4].m_memSizeAndFlags = uVar12 + 1;
+        (&(phVar25->m_propertyMap).field_0x0)[(longlong)(int)uVar12 * 0x10] = 1;
+        *(undefined4 *)(&(phVar25->m_propertyMap).field_0x4 + (longlong)(int)uVar12 * 0x10) =
              0xffff0000;
         local_e6 = 0;
         local_f8[0] = (uchar)hclParticleNormalViewer::s_tag;
         local_d8._0_4_ = local_e8 & 0x3fff;
         local_d8._4_4_ = 0;
-        hVar23 = (hkPackInt<14>)((ulonglong)hVar23 & 0xffffffffffffc000 | (ulonglong)local_d8);
+        hVar22 = (hkPackInt<14>)((ulonglong)hVar22 & 0xffffffffffffc000 | (ulonglong)local_d8);
         this_00 = *(hkServerObjectSerializer **)(local_d0->_padding_ + 0x38);
-        local_f0 = hVar23;
-        local_a8 = hVar23;
-        uVar18 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
+        local_f0 = hVar22;
+        local_a8 = hVar22;
+        uVar17 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                            (local_f8,&local_f0,&local_e6);
-        bVar12 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                            (this_00,(Type *)&hclVdbParticleDecorator::typeData);
-        uVar9 = local_e4;
-        lVar30 = uVar18 + ((ulonglong)bVar12 << 0x26);
-        phVar16 = phVar27;
-        if (0 < (int)uVar14) {
-          uVar31 = (ulonglong)local_c8;
-          iVar29 = 0;
+        uVar8 = local_e4;
+        lVar29 = uVar17 + ((ulonglong)bVar11 << 0x26);
+        phVar15 = phVar26;
+        if (0 < (int)uVar13) {
+          uVar30 = (ulonglong)local_c8;
+          iVar28 = 0;
           do {
-            phVar17 = hkMemHeapAllocator();
-            uVar14 = (uint)phVar27[4]._padding_;
-            if (uVar14 == (*(uint *)((longlong)&phVar27[4]._padding_ + 4) & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar17,&phVar27[3].m_memSizeAndFlags,0x18);
-              uVar14 = (uint)phVar27[4]._padding_;
+            phVar16 = hkMemHeapAllocator();
+            uVar13 = (uint)phVar26[4]._padding_;
+            if (uVar13 == (*(uint *)((longlong)&phVar26[4]._padding_ + 4) & 0x3fffffff)) {
+              hkArrayUtil::_reserveMore(phVar16,&phVar26[3].m_memSizeAndFlags,0x18);
+              uVar13 = (uint)phVar26[4]._padding_;
             }
-            lVar22 = *(longlong *)&phVar27[3].m_memSizeAndFlags;
-            puVar3 = (undefined8 *)(lVar22 + (longlong)(int)uVar14 * 0x18);
-            if (puVar3 != (undefined8 *)0x0) {
-              *puVar3 = 0;
-              uVar14 = (uint)phVar27[4]._padding_;
-              lVar22._0_2_ = phVar27[3].m_memSizeAndFlags;
-              lVar22._2_2_ = phVar27[3].m_refCount;
-              lVar22._4_4_ = *(undefined4 *)&phVar27[3].field_0x14;
+            lVar21 = *(longlong *)&phVar26[3].m_memSizeAndFlags;
+            puVar2 = (undefined8 *)(lVar21 + (longlong)(int)uVar13 * 0x18);
+            if (puVar2 != (undefined8 *)0x0) {
+              *puVar2 = 0;
+              uVar13 = (uint)phVar26[4]._padding_;
+              lVar21._0_2_ = phVar26[3].m_memSizeAndFlags;
+              lVar21._2_2_ = phVar26[3].m_refCount;
+              lVar21._4_4_ = *(undefined4 *)&phVar26[3].field_0x14;
             }
-            lVar19 = (longlong)(int)uVar14;
-            *(uint *)&phVar27[4]._padding_ = uVar14 + 1;
-            iVar1 = iVar29 + 1;
-            *(longlong *)(lVar22 + lVar19 * 0x18) = lVar30;
-            lVar30 = lVar30 + 1;
-            *(int *)(lVar22 + 8 + lVar19 * 0x18) = iVar29;
-            iVar29 = iVar29 + 2;
-            *(int *)(lVar22 + 0xc + lVar19 * 0x18) = iVar1;
-            *(ushort *)(lVar22 + 0x10 + lVar19 * 0x18) = uVar9;
-            uVar31 = uVar31 - 1;
-            hVar23 = local_a8;
-            phVar16 = local_c0;
-          } while (uVar31 != 0);
+            lVar18 = (longlong)(int)uVar13;
+            *(uint *)&phVar26[4]._padding_ = uVar13 + 1;
+            iVar1 = iVar28 + 1;
+            *(longlong *)(lVar21 + lVar18 * 0x18) = lVar29;
+            lVar29 = lVar29 + 1;
+            *(int *)(lVar21 + 8 + lVar18 * 0x18) = iVar28;
+            iVar28 = iVar28 + 2;
+            *(int *)(lVar21 + 0xc + lVar18 * 0x18) = iVar1;
+            *(ushort *)(lVar21 + 0x10 + lVar18 * 0x18) = uVar8;
+            uVar30 = uVar30 - 1;
+            hVar22 = local_a8;
+            phVar15 = local_c0;
+          } while (uVar30 != 0);
         }
-        phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar15 == (hkMemoryRouter *)0x0) {
-          phVar15 = hkMemoryRouter::s_fallbackRouter;
+        phVar14 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar14 == (hkMemoryRouter *)0x0) {
+          phVar14 = hkMemoryRouter::s_fallbackRouter;
         }
         this_01 = (hkDisplayGeometry *)
-                  (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x80);
-        phVar10 = local_e0;
+                  (**(code **)((longlong)*phVar14->m_heap + 8))(phVar14->m_heap,0x80);
+        phVar9 = local_e0;
         this_02 = (hkDisplayGeometry *)0x0;
         if (this_01 != (hkDisplayGeometry *)0x0) {
           this_02 = hkDisplayGeometry::hkDisplayGeometry
                               (this_01,local_e0,(hkGeometryDecorations *)0x0);
         }
         local_f8[0] = (uchar)hclParticleNormalViewer::s_tag;
-        hVar25 = (hkPackInt<14>)((ulonglong)hVar25 & 0xffffffffffffc000 | (ulonglong)local_d8);
-        local_f0 = hVar25;
-        bVar12 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        hVar24 = (hkPackInt<14>)((ulonglong)hVar24 & 0xffffffffffffc000 | (ulonglong)local_d8);
+        local_f0 = hVar24;
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                            (*(hkServerObjectSerializer **)(local_d0->_padding_ + 0x38),
                             (Type *)&hclVdbSimClothGeometryDisplay::typeData);
-        uVar18 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>
+        uVar17 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>
                            (local_f8,&local_f0);
-        lVar30 = ((ulonglong)bVar12 << 0x26) + uVar18;
+        lVar29 = ((ulonglong)bVar11 << 0x26) + uVar17;
         local_f8[0] = (uchar)hclParticleNormalViewer::s_tag;
-        hVar24 = (hkPackInt<14>)((ulonglong)hVar24 & 0xffffffffffffc000 | (ulonglong)local_d8);
-        local_d8 = hVar24;
-        bVar12 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        hVar23 = (hkPackInt<14>)((ulonglong)hVar23 & 0xffffffffffffc000 | (ulonglong)local_d8);
+        local_d8 = hVar23;
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                            (*(hkServerObjectSerializer **)(local_d0->_padding_ + 0x38),
                             (Type *)&hclVdbSimClothDecoratorDisplay::typeData);
-        local_e0 = (hkGeometry *)((ulonglong)bVar12 << 0x26);
-        uVar18 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>
+        local_e0 = (hkGeometry *)((ulonglong)bVar11 << 0x26);
+        uVar17 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>
                            (local_f8,&local_d8);
-        local_e0 = (hkGeometry *)((longlong)local_e0 + uVar18);
+        local_e0 = (hkGeometry *)((longlong)local_e0 + uVar17);
         local_90 = local_80;
         local_88 = 0;
         local_84 = 0x80000001;
-        phVar17 = hkMemHeapAllocator();
+        phVar16 = hkMemHeapAllocator();
         if (local_88 == (local_84 & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar17,&local_90,8);
+          hkArrayUtil::_reserveMore(phVar16,&local_90,8);
         }
         *(hkDisplayGeometry **)(local_90 + (longlong)(int)local_88 * 8) = this_02;
         local_88 = local_88 + 1;
@@ -439,36 +439,36 @@ hclParticleNormalViewerEx::addCloth(hclParticleNormalViewerEx *this,hclClothInst
         local_110 = 0xffffffff;
         local_118 = 0x1486ed080;
         (**(code **)(*(longlong *)local_d0->_padding_ + 0x28))
-                  ((longlong *)local_d0->_padding_,local_b0,lVar30,&local_90);
-        phVar17 = hkMemHeapAllocator();
+                  ((longlong *)local_d0->_padding_,local_b0,lVar29,&local_90);
+        phVar16 = hkMemHeapAllocator();
         local_88 = 0;
         if (-1 < (int)local_84) {
-          hkMemoryAllocator::bufFree2(phVar17,local_90,8,local_84 & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar16,local_90,8,local_84 & 0x3fffffff);
         }
         local_90 = local_80;
         local_84 = 0x80000001;
         local_88 = 0;
-        phVar17 = hkMemHeapAllocator();
+        phVar16 = hkMemHeapAllocator();
         if (local_88 == (local_84 & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar17,&local_90,8);
+          hkArrayUtil::_reserveMore(phVar16,&local_90,8);
         }
-        *(hkReferencedObject **)(local_90 + (longlong)(int)local_88 * 8) = phVar16;
+        *(hkReferencedObject **)(local_90 + (longlong)(int)local_88 * 8) = phVar15;
         local_88 = local_88 + 1;
         local_100 = hclParticleNormalViewer::s_tag;
         local_108 = &local_90;
         local_110 = 0xffffffff;
         local_118 = 0x1486ed080;
         (**(code **)(*(longlong *)local_d0->_padding_ + 0x38))
-                  ((longlong *)local_d0->_padding_,local_ac,local_e0,lVar30);
-        phVar17 = hkMemHeapAllocator();
+                  ((longlong *)local_d0->_padding_,local_ac,local_e0,lVar29);
+        phVar16 = hkMemHeapAllocator();
         local_88 = 0;
         if (-1 < (int)local_84) {
-          hkMemoryAllocator::bufFree2(phVar17,local_90,8,local_84 & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar16,local_90,8,local_84 & 0x3fffffff);
         }
         hkReferencedObject::removeReference((hkReferencedObject *)this_02);
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar10);
-        hkReferencedObject::removeReference(phVar16);
-        param_1 = local_a0;
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar9);
+        hkReferencedObject::removeReference(phVar15);
+        cloth = local_a0;
         this = (hclParticleNormalViewerEx *)local_d0;
       }
       local_b8 = local_b8 + 1;
@@ -484,7 +484,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::call(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-       *this,hclClothInstance *param_1,StateChangedInfo *param_2)
+       *this,hclClothInstance *p0,StateChangedInfo *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d7235b. Too many branches */
@@ -500,7 +500,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,bool)>
 ::call(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,bool)>
-       *this,hclClothInstance *param_1,bool param_2)
+       *this,hclClothInstance *p0,bool p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d7237b. Too many branches */
@@ -516,7 +516,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,float)>
 ::call(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,float)>
-       *this,hclWorld *param_1,float param_2)
+       *this,hclWorld *p0,float p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d7239b. Too many branches */
@@ -532,7 +532,7 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,hclClothInstance_*)>
 ::call(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-       *this,hclWorld *param_1,hclClothInstance *param_2)
+       *this,hclWorld *p0,hclClothInstance *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d723bb. Too many branches */
@@ -548,20 +548,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::matchMethod(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -574,20 +574,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,bool)>
 ::matchMethod(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,bool)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -600,20 +600,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,float)>
 ::matchMethod(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,float)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -626,20 +626,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,hclClothInstance_*)>
 ::matchMethod(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -653,7 +653,7 @@ hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>:
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::subscribe(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
             *this,hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>
-                  *param_1)
+                  *signal)
 
 {
   pmf_c2ddfbd8 local_18;
@@ -661,7 +661,7 @@ MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-            (param_1,(hclParticleNormalViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclParticleNormalViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -672,7 +672,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,bool)>
 ::subscribe(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,bool)>
-            *this,hkSignal2<hclClothInstance_*,bool> *param_1)
+            *this,hkSignal2<hclClothInstance_*,bool> *signal)
 
 {
   pmf_5771d12d local_18;
@@ -680,7 +680,7 @@ MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,bool)>
-            (param_1,(hclParticleNormalViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclParticleNormalViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -691,7 +691,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,float)>
 ::subscribe(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,float)>
-            *this,hkSignal2<hclWorld_*,float> *param_1)
+            *this,hkSignal2<hclWorld_*,float> *signal)
 
 {
   pmf_3b804505 local_18;
@@ -699,7 +699,7 @@ MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,float)>
-            (param_1,(hclParticleNormalViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclParticleNormalViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -710,7 +710,7 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,hclClothInstance_*)>
 ::subscribe(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-            *this,hkSignal2<hclWorld_*,hclClothInstance_*> *param_1)
+            *this,hkSignal2<hclWorld_*,hclClothInstance_*> *signal)
 
 {
   pmf_f531151c local_18;
@@ -718,7 +718,7 @@ MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-            (param_1,(hclParticleNormalViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclParticleNormalViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -729,11 +729,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::getMethod(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -744,11 +744,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,bool)>
 ::getMethod(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,bool)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -759,11 +759,11 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,float)>
 ::getMethod(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,float)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -774,11 +774,11 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,hclClothInstance_*)>
 ::getMethod(MemberSlot<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -791,7 +791,7 @@ Slot * __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
           (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&> *this,
-          hclParticleNormalViewerEx *param_1,pmf_c2ddfbd8 *param_2,char *param_3)
+          hclParticleNormalViewerEx *object,pmf_c2ddfbd8 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -805,11 +805,11 @@ subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclParticleNormalViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hclParticleNormalViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>)
             ((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>)
@@ -834,8 +834,8 @@ subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(
 Slot * __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,bool)>
-          (hkSignal2<hclClothInstance_*,bool> *this,hclParticleNormalViewerEx *param_1,
-          pmf_5771d12d *param_2,char *param_3)
+          (hkSignal2<hclClothInstance_*,bool> *this,hclParticleNormalViewerEx *object,
+          pmf_5771d12d *method,char *name)
 
 {
   undefined8 uVar1;
@@ -849,11 +849,11 @@ subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclParticleNormalViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hclParticleNormalViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -875,8 +875,8 @@ subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(
 Slot * __thiscall
 hkSignal2<hclWorld_*,float>::
 subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,float)>
-          (hkSignal2<hclWorld_*,float> *this,hclParticleNormalViewerEx *param_1,
-          pmf_3b804505 *param_2,char *param_3)
+          (hkSignal2<hclWorld_*,float> *this,hclParticleNormalViewerEx *object,pmf_3b804505 *method,
+          char *name)
 
 {
   undefined8 uVar1;
@@ -890,11 +890,11 @@ subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclParticleNormalViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hclParticleNormalViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -916,8 +916,8 @@ subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(
 Slot * __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-          (hkSignal2<hclWorld_*,hclClothInstance_*> *this,hclParticleNormalViewerEx *param_1,
-          pmf_f531151c *param_2,char *param_3)
+          (hkSignal2<hclWorld_*,hclClothInstance_*> *this,hclParticleNormalViewerEx *object,
+          pmf_f531151c *method,char *name)
 
 {
   undefined8 uVar1;
@@ -931,11 +931,11 @@ subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclParticleNormalViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hclParticleNormalViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,hclClothInstance_*>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,hclClothInstance_*>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -955,7 +955,7 @@ subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(
 
 void __thiscall
 hclParticleNormalViewerEx::removeCloth
-          (hclParticleNormalViewerEx *this,hclClothInstance *param_1,uint param_2)
+          (hclParticleNormalViewerEx *this,hclClothInstance *cloth,uint stateId)
 
 {
   longlong lVar1;
@@ -975,7 +975,7 @@ hclParticleNormalViewerEx::removeCloth
   ulonglong local_58;
   
   lVar1 = *(longlong *)
-           (*(longlong *)&param_1->m_clothData->m_clothStateDatas + (longlong)(int)param_2 * 8);
+           (*(longlong *)&cloth->m_clothData->m_clothStateDatas + (longlong)(int)stateId * 8);
   local_58 = 0;
   piVar10 = *(int **)(lVar1 + 0x50);
   uVar7 = (ulonglong)*(int *)(lVar1 + 0x58);
@@ -990,7 +990,7 @@ hclParticleNormalViewerEx::removeCloth
       uVar4 = hclViewer::getSimClothId
                         ((hclViewer *)this,
                          *(hclSimClothInstance **)
-                          (*(longlong *)&param_1->m_simClothInstances + (longlong)*piVar10 * 8));
+                          (*(longlong *)&cloth->m_simClothInstances + (longlong)*piVar10 * 8));
       local_res18[0] = (uchar)hclParticleNormalViewer::s_tag;
       hVar6 = (hkPackInt<14>)((ulonglong)hVar6 & 0xffffffffffffc000 | (ulonglong)(uVar4 & 0x3fff));
       local_60 = hVar6;
@@ -1025,12 +1025,12 @@ hclParticleNormalViewerEx::removeCloth
 
 void __thiscall
 hclParticleNormalViewerEx::onStateChanged
-          (hclParticleNormalViewerEx *this,hclClothInstance *param_1,StateChangedInfo *param_2)
+          (hclParticleNormalViewerEx *this,hclClothInstance *cloth,StateChangedInfo *info)
 
 {
-  if (param_1->m_viewersEnabled != false) {
-    removeCloth(this,param_1,param_2->m_previousState);
-    addCloth(this,param_1);
+  if (cloth->m_viewersEnabled != false) {
+    removeCloth(this,cloth,info->m_previousState);
+    addCloth(this,cloth);
   }
   return;
 }
@@ -1046,49 +1046,49 @@ hclParticleNormalViewerEx::onStateChanged
 
 void __thiscall
 hclParticleNormalViewerEx::onViewersEnabled
-          (hclParticleNormalViewerEx *this,hclClothInstance *param_1,bool param_2)
+          (hclParticleNormalViewerEx *this,hclClothInstance *cloth,bool enable)
 
 {
   int iVar1;
-  hkArray<hkVector4f,hkContainerHeapAllocator> *phVar2;
-  undefined8 *puVar3;
-  float *pfVar4;
-  hkPackInt<14> hVar5;
+  hkArray<hkVector4f,hkContainerHeapAllocator> *array;
+  undefined8 *puVar2;
+  float *pfVar3;
+  hkPackInt<14> hVar4;
   hkServerObjectSerializer *this_00;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
-  undefined8 uVar8;
-  ushort uVar9;
-  hkGeometry *phVar10;
-  bool bVar11;
-  byte bVar12;
+  undefined8 uVar7;
+  ushort uVar8;
+  hkGeometry *phVar9;
+  bool bVar10;
+  byte bVar11;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
-  hkMemoryRouter *phVar15;
-  hkReferencedObject *phVar16;
-  hkMemoryAllocator *phVar17;
-  ulong64 uVar18;
-  longlong lVar19;
+  hkMemoryRouter *phVar14;
+  hkReferencedObject *phVar15;
+  hkMemoryAllocator *phVar16;
+  ulong64 uVar17;
+  longlong lVar18;
   hkDisplayGeometry *this_01;
   hkDisplayGeometry *this_02;
-  uint uVar20;
-  undefined1 *puVar21;
-  longlong lVar22;
+  uint uVar19;
+  undefined1 *puVar20;
+  longlong lVar21;
+  hkPackInt<14> hVar22;
   hkPackInt<14> hVar23;
   hkPackInt<14> hVar24;
-  hkPackInt<14> hVar25;
-  hkDefaultPropertyBag *phVar26;
-  hkReferencedObject *phVar27;
-  float *pfVar28;
-  int iVar29;
-  longlong lVar30;
-  ulonglong uVar31;
+  hkDefaultPropertyBag *phVar25;
+  hkReferencedObject *phVar26;
+  float *pfVar27;
+  int iVar28;
+  longlong lVar29;
+  ulonglong uVar30;
+  undefined1 auVar31 [16];
   undefined1 auVar32 [16];
-  undefined1 auVar33 [16];
-  undefined1 auVar34 [64];
+  undefined1 auVar33 [64];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar35 [64];
-  float fVar36;
+  undefined1 auVar34 [64];
+  float fVar35;
   undefined1 auStack_138 [32];
   undefined8 uStack_118;
   undefined4 uStack_110;
@@ -1117,106 +1117,106 @@ hclParticleNormalViewerEx::onViewersEnabled
   ulonglong uStack_78;
   undefined1 auStack_48 [16];
   
-  if (param_2) {
+  if (enable) {
     uStack_78 = __security_cookie ^ (ulonglong)auStack_138;
-    lVar30 = *(longlong *)
-              (*(longlong *)&param_1->m_clothData->m_clothStateDatas +
-              (longlong)(int)param_1->m_currentState * 8);
-    piStack_b8 = *(int **)(lVar30 + 0x50);
-    piStack_98 = piStack_b8 + *(int *)(lVar30 + 0x58);
+    lVar29 = *(longlong *)
+              (*(longlong *)&cloth->m_clothData->m_clothStateDatas +
+              (longlong)(int)cloth->m_currentState * 8);
+    piStack_b8 = *(int **)(lVar29 + 0x50);
+    piStack_98 = piStack_b8 + *(int *)(lVar29 + 0x58);
     if (piStack_b8 != piStack_98) {
       auStack_48 = in_ZMM6._0_16_;
-      auVar35 = ZEXT464(0x3dcccccd);
-      fVar36 = 0.05;
-      hVar23 = hStack_f0;
-      hVar24 = hStack_d8;
-      hVar25 = hStack_f0;
+      auVar34 = ZEXT464(0x3dcccccd);
+      fVar35 = 0.05;
+      hVar22 = hStack_f0;
+      hVar23 = hStack_d8;
+      hVar24 = hStack_f0;
       phStack_d0 = (hclViewer *)this;
-      phStack_a0 = param_1;
+      phStack_a0 = cloth;
       do {
-        phVar27 = (hkReferencedObject *)0x0;
-        hVar5 = *(hkPackInt<14> *)
-                 (*(longlong *)&param_1->m_simClothInstances + (longlong)*piStack_b8 * 8);
-        if (*(int *)((longlong)hVar5 + 0x48) != 0) {
-          uVar14 = *(uint *)((longlong)hVar5 + 0x28);
-          hStack_d8 = hVar5;
-          uStack_c8 = uVar14;
-          uStack_e8 = hclViewer::getSimClothId((hclViewer *)this,(hclSimClothInstance *)hVar5);
-          auVar34 = ZEXT1664(auVar35._0_16_);
-          bVar11 = hkAabb::isValid((hkAabb *)((longlong)hVar5 + 0x60));
-          if (bVar11) {
-            auVar7 = vsubps_avx((undefined1  [16])*(__m128 *)((longlong)hVar5 + 0x70),
+        phVar26 = (hkReferencedObject *)0x0;
+        hVar4 = *(hkPackInt<14> *)
+                 (*(longlong *)&cloth->m_simClothInstances + (longlong)*piStack_b8 * 8);
+        if (*(int *)((longlong)hVar4 + 0x48) != 0) {
+          uVar13 = *(uint *)((longlong)hVar4 + 0x28);
+          hStack_d8 = hVar4;
+          uStack_c8 = uVar13;
+          uStack_e8 = hclViewer::getSimClothId((hclViewer *)this,(hclSimClothInstance *)hVar4);
+          auVar33 = ZEXT1664(auVar34._0_16_);
+          bVar10 = hkAabb::isValid((hkAabb *)((longlong)hVar4 + 0x60));
+          if (bVar10) {
+            auVar6 = vsubps_avx((undefined1  [16])*(__m128 *)((longlong)hVar4 + 0x70),
                                 (undefined1  [16])
-                                (((hkAabb *)((longlong)hVar5 + 0x60))->m_min).m_quad);
-            auVar33._0_8_ = auVar7._0_8_ & 0x7fffffff7fffffff;
-            auVar33._8_4_ = auVar7._8_4_ & 0x7fffffff;
-            auVar33._12_4_ = auVar7._12_4_ & 0x7fffffff;
-            auVar32 = vpshufd_avx(auVar33,0);
-            auVar6 = vpshufd_avx(auVar33,0x55);
-            auVar32 = vpmaxsd_avx(auVar32,auVar6);
-            auVar6 = vpshufd_avx(auVar33,0xaa);
-            auVar32 = vpmaxsd_avx(auVar6,auVar32);
-            auVar32 = vcmpps_avx(auVar32,auVar33,2);
-            uVar13 = vmovmskps_avx(auVar32);
-            auVar32 = vpshufb_avx(auVar7,*(undefined1 (*) [16])
+                                (((hkAabb *)((longlong)hVar4 + 0x60))->m_min).m_quad);
+            auVar32._0_8_ = auVar6._0_8_ & 0x7fffffff7fffffff;
+            auVar32._8_4_ = auVar6._8_4_ & 0x7fffffff;
+            auVar32._12_4_ = auVar6._12_4_ & 0x7fffffff;
+            auVar31 = vpshufd_avx(auVar32,0);
+            auVar5 = vpshufd_avx(auVar32,0x55);
+            auVar31 = vpmaxsd_avx(auVar31,auVar5);
+            auVar5 = vpshufd_avx(auVar32,0xaa);
+            auVar31 = vpmaxsd_avx(auVar5,auVar31);
+            auVar31 = vcmpps_avx(auVar31,auVar32,2);
+            uVar12 = vmovmskps_avx(auVar31);
+            auVar31 = vpshufb_avx(auVar6,*(undefined1 (*) [16])
                                           (hkVector4f_indexToComponent32_SSE3 +
-                                          ((int)""[uVar13 & 7] << 2)));
-            auVar34 = ZEXT464((uint)(auVar32._0_4_ * fVar36));
+                                          ((int)""[uVar12 & 7] << 2)));
+            auVar33 = ZEXT464((uint)(auVar31._0_4_ * fVar35));
           }
-          phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-          if (phVar15 == (hkMemoryRouter *)0x0) {
-            phVar15 = hkMemoryRouter::s_fallbackRouter;
+          phVar14 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+          if (phVar14 == (hkMemoryRouter *)0x0) {
+            phVar14 = hkMemoryRouter::s_fallbackRouter;
           }
-          phVar16 = (hkReferencedObject *)(**(code **)((longlong)*phVar15->m_heap + 8))();
-          if (phVar16 == (hkReferencedObject *)0x0) {
+          phVar15 = (hkReferencedObject *)(**(code **)((longlong)*phVar14->m_heap + 8))();
+          if (phVar15 == (hkReferencedObject *)0x0) {
             phStack_c0 = (hkReferencedObject *)0x0;
           }
           else {
-            phStack_c0 = phVar16;
-            memset(phVar16,0,0x98);
-            phVar16->m_memSizeAndFlags = 0xffff;
-            phVar16->m_refCount = 1;
-            phVar16->_padding_ = (longlong)hkGeometryDecorations::vftable;
-            phVar16[1]._padding_ = 0;
-            *(undefined4 *)&phVar16[1].m_propertyBag.m_bag = 0;
-            *(undefined4 *)((longlong)&phVar16[1].m_propertyBag.m_bag + 4) = 0x80000000;
-            phVar16[1].m_memSizeAndFlags = 0;
-            phVar16[1].m_refCount = 0;
-            *(undefined4 *)&phVar16[1].field_0x14 = 0;
-            *(undefined4 *)&phVar16[2]._padding_ = 0;
-            *(undefined4 *)((longlong)&phVar16[2]._padding_ + 4) = 0x80000000;
-            phVar16[2].m_propertyBag.m_bag = (hkDefaultPropertyBag *)0x0;
-            phVar16[2].m_memSizeAndFlags = 0;
-            phVar16[2].m_refCount = 0;
-            *(undefined4 *)&phVar16[2].field_0x14 = 0x80000000;
-            phVar16[3]._padding_ = 0;
-            *(undefined4 *)&phVar16[3].m_propertyBag.m_bag = 0;
-            *(undefined4 *)((longlong)&phVar16[3].m_propertyBag.m_bag + 4) = 0x80000000;
-            phVar16[3].m_memSizeAndFlags = 0;
-            phVar16[3].m_refCount = 0;
-            *(undefined4 *)&phVar16[3].field_0x14 = 0;
-            *(undefined4 *)&phVar16[4]._padding_ = 0;
-            *(undefined4 *)((longlong)&phVar16[4]._padding_ + 4) = 0x80000000;
-            phVar16[4].m_propertyBag.m_bag = (hkDefaultPropertyBag *)0x0;
-            phVar16[4].m_memSizeAndFlags = 0;
-            phVar16[4].m_refCount = 0;
-            *(undefined4 *)&phVar16[4].field_0x14 = 0x80000000;
-            phVar16[5]._padding_ = 0;
-            *(undefined4 *)&phVar16[5].m_propertyBag.m_bag = 0;
-            *(undefined4 *)((longlong)&phVar16[5].m_propertyBag.m_bag + 4) = 0x80000000;
-            phVar16[5].m_memSizeAndFlags = 0;
-            phVar16[5].m_refCount = 0;
-            *(undefined4 *)&phVar16[5].field_0x14 = 0;
-            *(undefined4 *)&phVar16[6]._padding_ = 0;
-            *(undefined4 *)((longlong)&phVar16[6]._padding_ + 4) = 0x80000000;
-            phVar27 = phVar16;
+            phStack_c0 = phVar15;
+            memset(phVar15,0,0x98);
+            phVar15->m_memSizeAndFlags = 0xffff;
+            phVar15->m_refCount = 1;
+            phVar15->_padding_ = (longlong)hkGeometryDecorations::vftable;
+            phVar15[1]._padding_ = 0;
+            *(undefined4 *)&phVar15[1].m_propertyBag.m_bag = 0;
+            *(undefined4 *)((longlong)&phVar15[1].m_propertyBag.m_bag + 4) = 0x80000000;
+            phVar15[1].m_memSizeAndFlags = 0;
+            phVar15[1].m_refCount = 0;
+            *(undefined4 *)&phVar15[1].field_0x14 = 0;
+            *(undefined4 *)&phVar15[2]._padding_ = 0;
+            *(undefined4 *)((longlong)&phVar15[2]._padding_ + 4) = 0x80000000;
+            phVar15[2].m_propertyBag.m_bag = (hkDefaultPropertyBag *)0x0;
+            phVar15[2].m_memSizeAndFlags = 0;
+            phVar15[2].m_refCount = 0;
+            *(undefined4 *)&phVar15[2].field_0x14 = 0x80000000;
+            phVar15[3]._padding_ = 0;
+            *(undefined4 *)&phVar15[3].m_propertyBag.m_bag = 0;
+            *(undefined4 *)((longlong)&phVar15[3].m_propertyBag.m_bag + 4) = 0x80000000;
+            phVar15[3].m_memSizeAndFlags = 0;
+            phVar15[3].m_refCount = 0;
+            *(undefined4 *)&phVar15[3].field_0x14 = 0;
+            *(undefined4 *)&phVar15[4]._padding_ = 0;
+            *(undefined4 *)((longlong)&phVar15[4]._padding_ + 4) = 0x80000000;
+            phVar15[4].m_propertyBag.m_bag = (hkDefaultPropertyBag *)0x0;
+            phVar15[4].m_memSizeAndFlags = 0;
+            phVar15[4].m_refCount = 0;
+            *(undefined4 *)&phVar15[4].field_0x14 = 0x80000000;
+            phVar15[5]._padding_ = 0;
+            *(undefined4 *)&phVar15[5].m_propertyBag.m_bag = 0;
+            *(undefined4 *)((longlong)&phVar15[5].m_propertyBag.m_bag + 4) = 0x80000000;
+            phVar15[5].m_memSizeAndFlags = 0;
+            phVar15[5].m_refCount = 0;
+            *(undefined4 *)&phVar15[5].field_0x14 = 0;
+            *(undefined4 *)&phVar15[6]._padding_ = 0;
+            *(undefined4 *)((longlong)&phVar15[6]._padding_ + 4) = 0x80000000;
+            phVar26 = phVar15;
           }
-          phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-          if (phVar15 == (hkMemoryRouter *)0x0) {
-            phVar15 = hkMemoryRouter::s_fallbackRouter;
+          phVar14 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+          if (phVar14 == (hkMemoryRouter *)0x0) {
+            phVar14 = hkMemoryRouter::s_fallbackRouter;
           }
           phStack_e0 = (hkGeometry *)
-                       (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x38);
+                       (**(code **)((longlong)*phVar14->m_heap + 8))(phVar14->m_heap,0x38);
           if (phStack_e0 == (hkGeometry *)0x0) {
             phStack_e0 = (hkGeometry *)0x0;
           }
@@ -1231,171 +1231,171 @@ hclParticleNormalViewerEx::onViewersEnabled
             *(undefined4 *)&(phStack_e0->m_triangles).field_0x8 = 0;
             *(undefined4 *)&(phStack_e0->m_triangles).field_0xc = 0x80000000;
           }
-          phVar10 = phStack_e0;
-          uVar13 = uVar14 * 2;
-          phVar2 = &phStack_e0->m_vertices;
-          phVar17 = hkMemHeapAllocator();
-          auVar32 = auVar34._0_16_;
-          uVar20 = *(uint *)&(phVar10->m_vertices).field_0xc & 0x3fffffff;
-          if ((int)uVar20 < (int)uVar13) {
-            uVar20 = uVar20 * 2;
-            if (0x3ffffffe < uVar20) {
-              uVar20 = 0x3ffffffe;
+          phVar9 = phStack_e0;
+          uVar12 = uVar13 * 2;
+          array = &phStack_e0->m_vertices;
+          phVar16 = hkMemHeapAllocator();
+          auVar31 = auVar33._0_16_;
+          uVar19 = *(uint *)&(phVar9->m_vertices).field_0xc & 0x3fffffff;
+          if ((int)uVar19 < (int)uVar12) {
+            uVar19 = uVar19 * 2;
+            if (0x3ffffffe < uVar19) {
+              uVar19 = 0x3ffffffe;
             }
-            if ((int)uVar13 < (int)uVar20) {
-              uVar13 = uVar20;
+            if ((int)uVar12 < (int)uVar19) {
+              uVar12 = uVar19;
             }
-            hkArrayUtil::_reserve(phVar17,phVar2,uVar13,0x10);
-            auVar32 = auVar34._0_16_;
+            hkArrayUtil::_reserve(phVar16,array,uVar12,0x10);
+            auVar31 = auVar33._0_16_;
           }
-          hVar5 = hStack_d8;
-          hStack_f0 = (hkPackInt<14>)(longlong)(int)uVar14;
-          if (0 < (int)uVar14) {
-            lVar30 = 0;
-            auVar32 = vshufps_avx(auVar32,auVar32,0);
-            auVar34 = ZEXT1664(auVar32);
+          hVar4 = hStack_d8;
+          hStack_f0 = (hkPackInt<14>)(longlong)(int)uVar13;
+          if (0 < (int)uVar13) {
+            lVar29 = 0;
+            auVar31 = vshufps_avx(auVar31,auVar31,0);
+            auVar33 = ZEXT1664(auVar31);
             do {
-              phVar17 = hkMemHeapAllocator();
-              uVar14 = *(uint *)&(phVar10->m_vertices).field_0x8;
-              if (uVar14 == (*(uint *)&(phVar10->m_vertices).field_0xc & 0x3fffffff)) {
-                hkArrayUtil::_reserveMore(phVar17,phVar2,0x10);
-                uVar14 = *(uint *)&(phVar10->m_vertices).field_0x8;
+              phVar16 = hkMemHeapAllocator();
+              uVar13 = *(uint *)&(phVar9->m_vertices).field_0x8;
+              if (uVar13 == (*(uint *)&(phVar9->m_vertices).field_0xc & 0x3fffffff)) {
+                hkArrayUtil::_reserveMore(phVar16,array,0x10);
+                uVar13 = *(uint *)&(phVar9->m_vertices).field_0x8;
               }
-              pfVar28 = (float *)((longlong)(int)uVar14 * 0x10 + *(longlong *)phVar2);
-              *(uint *)&(phVar10->m_vertices).field_0x8 = uVar14 + 1;
-              puVar3 = (undefined8 *)(*(longlong *)((longlong)hVar5 + 0x20) + lVar30);
-              uVar8 = puVar3[1];
-              *(undefined8 *)pfVar28 = *puVar3;
-              *(undefined8 *)(pfVar28 + 2) = uVar8;
-              phVar17 = hkMemHeapAllocator();
-              uVar14 = *(uint *)&(phVar10->m_vertices).field_0x8;
-              if (uVar14 == (*(uint *)&(phVar10->m_vertices).field_0xc & 0x3fffffff)) {
-                hkArrayUtil::_reserveMore(phVar17,phVar2,0x10);
-                uVar14 = *(uint *)&(phVar10->m_vertices).field_0x8;
+              pfVar27 = (float *)((longlong)(int)uVar13 * 0x10 + *(longlong *)array);
+              *(uint *)&(phVar9->m_vertices).field_0x8 = uVar13 + 1;
+              puVar2 = (undefined8 *)(*(longlong *)((longlong)hVar4 + 0x20) + lVar29);
+              uVar7 = puVar2[1];
+              *(undefined8 *)pfVar27 = *puVar2;
+              *(undefined8 *)(pfVar27 + 2) = uVar7;
+              phVar16 = hkMemHeapAllocator();
+              uVar13 = *(uint *)&(phVar9->m_vertices).field_0x8;
+              if (uVar13 == (*(uint *)&(phVar9->m_vertices).field_0xc & 0x3fffffff)) {
+                hkArrayUtil::_reserveMore(phVar16,array,0x10);
+                uVar13 = *(uint *)&(phVar9->m_vertices).field_0x8;
               }
-              *(uint *)&(phVar10->m_vertices).field_0x8 = uVar14 + 1;
-              pfVar4 = (float *)(*(longlong *)((longlong)hVar5 + 0x40) + lVar30);
-              lVar30 = lVar30 + 0x10;
+              *(uint *)&(phVar9->m_vertices).field_0x8 = uVar13 + 1;
+              pfVar3 = (float *)(*(longlong *)((longlong)hVar4 + 0x40) + lVar29);
+              lVar29 = lVar29 + 0x10;
               hStack_f0 = (hkPackInt<14>)((longlong)hStack_f0 + -1);
-              auVar32._0_4_ = auVar34._0_4_ * *pfVar4 + *pfVar28;
-              auVar32._4_4_ = auVar34._4_4_ * pfVar4[1] + pfVar28[1];
-              auVar32._8_4_ = auVar34._8_4_ * pfVar4[2] + pfVar28[2];
-              auVar32._12_4_ = auVar34._12_4_ * pfVar4[3] + pfVar28[3];
-              *(undefined1 (*) [16])(*(longlong *)phVar2 + (longlong)(int)uVar14 * 0x10) = auVar32;
+              auVar31._0_4_ = auVar33._0_4_ * *pfVar3 + *pfVar27;
+              auVar31._4_4_ = auVar33._4_4_ * pfVar3[1] + pfVar27[1];
+              auVar31._8_4_ = auVar33._8_4_ * pfVar3[2] + pfVar27[2];
+              auVar31._12_4_ = auVar33._12_4_ * pfVar3[3] + pfVar27[3];
+              *(undefined1 (*) [16])(*(longlong *)array + (longlong)(int)uVar13 * 0x10) = auVar31;
             } while (hStack_f0 != (hkPackInt<14>)0x0);
             hStack_f0 = (hkPackInt<14>)0x0;
-            phVar27 = phStack_c0;
-            uVar14 = uStack_c8;
+            phVar26 = phStack_c0;
+            uVar13 = uStack_c8;
           }
-          uStack_e4 = phVar27[4].m_memSizeAndFlags;
-          phVar17 = hkMemHeapAllocator();
-          uVar13._0_2_ = phVar27[4].m_memSizeAndFlags;
-          uVar13._2_2_ = phVar27[4].m_refCount;
-          if (uVar13 == (*(uint *)&phVar27[4].field_0x14 & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar17,&phVar27[4].m_propertyBag,0x10);
-            uVar13._0_2_ = phVar27[4].m_memSizeAndFlags;
-            uVar13._2_2_ = phVar27[4].m_refCount;
+          uStack_e4 = phVar26[4].m_memSizeAndFlags;
+          phVar16 = hkMemHeapAllocator();
+          uVar12._0_2_ = phVar26[4].m_memSizeAndFlags;
+          uVar12._2_2_ = phVar26[4].m_refCount;
+          if (uVar12 == (*(uint *)&phVar26[4].field_0x14 & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar16,&phVar26[4].m_propertyBag,0x10);
+            uVar12._0_2_ = phVar26[4].m_memSizeAndFlags;
+            uVar12._2_2_ = phVar26[4].m_refCount;
           }
-          phVar26 = phVar27[4].m_propertyBag.m_bag;
-          puVar21 = &(phVar26->m_propertyMap).field_0x0 + (longlong)(int)uVar13 * 0x10;
-          if (puVar21 != (undefined1 *)0x0) {
-            *puVar21 = 0;
-            *(undefined4 *)(puVar21 + 4) = 0xffffff;
-            *(undefined4 *)(puVar21 + 8) = 0;
-            puVar21[0xc] = 0;
-            uVar13._0_2_ = phVar27[4].m_memSizeAndFlags;
-            uVar13._2_2_ = phVar27[4].m_refCount;
-            phVar26 = phVar27[4].m_propertyBag.m_bag;
+          phVar25 = phVar26[4].m_propertyBag.m_bag;
+          puVar20 = &(phVar25->m_propertyMap).field_0x0 + (longlong)(int)uVar12 * 0x10;
+          if (puVar20 != (undefined1 *)0x0) {
+            *puVar20 = 0;
+            *(undefined4 *)(puVar20 + 4) = 0xffffff;
+            *(undefined4 *)(puVar20 + 8) = 0;
+            puVar20[0xc] = 0;
+            uVar12._0_2_ = phVar26[4].m_memSizeAndFlags;
+            uVar12._2_2_ = phVar26[4].m_refCount;
+            phVar25 = phVar26[4].m_propertyBag.m_bag;
           }
-          *(uint *)&phVar27[4].m_memSizeAndFlags = uVar13 + 1;
-          (&(phVar26->m_propertyMap).field_0x0)[(longlong)(int)uVar13 * 0x10] = 1;
-          *(undefined4 *)(&(phVar26->m_propertyMap).field_0x4 + (longlong)(int)uVar13 * 0x10) =
+          *(uint *)&phVar26[4].m_memSizeAndFlags = uVar12 + 1;
+          (&(phVar25->m_propertyMap).field_0x0)[(longlong)(int)uVar12 * 0x10] = 1;
+          *(undefined4 *)(&(phVar25->m_propertyMap).field_0x4 + (longlong)(int)uVar12 * 0x10) =
                0xffff0000;
           uStack_e6 = 0;
           auStack_f8[0] = (uchar)hclParticleNormalViewer::s_tag;
           hStack_d8._0_4_ = uStack_e8 & 0x3fff;
           hStack_d8._4_4_ = 0;
-          hVar23 = (hkPackInt<14>)((ulonglong)hVar23 & 0xffffffffffffc000 | (ulonglong)hStack_d8);
+          hVar22 = (hkPackInt<14>)((ulonglong)hVar22 & 0xffffffffffffc000 | (ulonglong)hStack_d8);
           this_00 = *(hkServerObjectSerializer **)(phStack_d0->_padding_ + 0x38);
-          hStack_f0 = hVar23;
-          hStack_a8 = hVar23;
-          uVar18 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
+          hStack_f0 = hVar22;
+          hStack_a8 = hVar22;
+          uVar17 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                              (auStack_f8,&hStack_f0,&uStack_e6);
-          bVar12 = hkServerObjectSerializer::getOrCreateTypeStreamId
+          bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                              (this_00,(Type *)&hclVdbParticleDecorator::typeData);
-          uVar9 = uStack_e4;
-          lVar30 = uVar18 + ((ulonglong)bVar12 << 0x26);
-          phVar16 = phVar27;
-          if (0 < (int)uVar14) {
-            uVar31 = (ulonglong)uStack_c8;
-            iVar29 = 0;
+          uVar8 = uStack_e4;
+          lVar29 = uVar17 + ((ulonglong)bVar11 << 0x26);
+          phVar15 = phVar26;
+          if (0 < (int)uVar13) {
+            uVar30 = (ulonglong)uStack_c8;
+            iVar28 = 0;
             do {
-              phVar17 = hkMemHeapAllocator();
-              uVar14 = (uint)phVar27[4]._padding_;
-              if (uVar14 == (*(uint *)((longlong)&phVar27[4]._padding_ + 4) & 0x3fffffff)) {
-                hkArrayUtil::_reserveMore(phVar17,&phVar27[3].m_memSizeAndFlags,0x18);
-                uVar14 = (uint)phVar27[4]._padding_;
+              phVar16 = hkMemHeapAllocator();
+              uVar13 = (uint)phVar26[4]._padding_;
+              if (uVar13 == (*(uint *)((longlong)&phVar26[4]._padding_ + 4) & 0x3fffffff)) {
+                hkArrayUtil::_reserveMore(phVar16,&phVar26[3].m_memSizeAndFlags,0x18);
+                uVar13 = (uint)phVar26[4]._padding_;
               }
-              lVar22 = *(longlong *)&phVar27[3].m_memSizeAndFlags;
-              puVar3 = (undefined8 *)(lVar22 + (longlong)(int)uVar14 * 0x18);
-              if (puVar3 != (undefined8 *)0x0) {
-                *puVar3 = 0;
-                uVar14 = (uint)phVar27[4]._padding_;
-                lVar22._0_2_ = phVar27[3].m_memSizeAndFlags;
-                lVar22._2_2_ = phVar27[3].m_refCount;
-                lVar22._4_4_ = *(undefined4 *)&phVar27[3].field_0x14;
+              lVar21 = *(longlong *)&phVar26[3].m_memSizeAndFlags;
+              puVar2 = (undefined8 *)(lVar21 + (longlong)(int)uVar13 * 0x18);
+              if (puVar2 != (undefined8 *)0x0) {
+                *puVar2 = 0;
+                uVar13 = (uint)phVar26[4]._padding_;
+                lVar21._0_2_ = phVar26[3].m_memSizeAndFlags;
+                lVar21._2_2_ = phVar26[3].m_refCount;
+                lVar21._4_4_ = *(undefined4 *)&phVar26[3].field_0x14;
               }
-              lVar19 = (longlong)(int)uVar14;
-              *(uint *)&phVar27[4]._padding_ = uVar14 + 1;
-              iVar1 = iVar29 + 1;
-              *(longlong *)(lVar22 + lVar19 * 0x18) = lVar30;
-              lVar30 = lVar30 + 1;
-              *(int *)(lVar22 + 8 + lVar19 * 0x18) = iVar29;
-              iVar29 = iVar29 + 2;
-              *(int *)(lVar22 + 0xc + lVar19 * 0x18) = iVar1;
-              *(ushort *)(lVar22 + 0x10 + lVar19 * 0x18) = uVar9;
-              uVar31 = uVar31 - 1;
-              hVar23 = hStack_a8;
-              phVar16 = phStack_c0;
-            } while (uVar31 != 0);
+              lVar18 = (longlong)(int)uVar13;
+              *(uint *)&phVar26[4]._padding_ = uVar13 + 1;
+              iVar1 = iVar28 + 1;
+              *(longlong *)(lVar21 + lVar18 * 0x18) = lVar29;
+              lVar29 = lVar29 + 1;
+              *(int *)(lVar21 + 8 + lVar18 * 0x18) = iVar28;
+              iVar28 = iVar28 + 2;
+              *(int *)(lVar21 + 0xc + lVar18 * 0x18) = iVar1;
+              *(ushort *)(lVar21 + 0x10 + lVar18 * 0x18) = uVar8;
+              uVar30 = uVar30 - 1;
+              hVar22 = hStack_a8;
+              phVar15 = phStack_c0;
+            } while (uVar30 != 0);
           }
-          phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-          if (phVar15 == (hkMemoryRouter *)0x0) {
-            phVar15 = hkMemoryRouter::s_fallbackRouter;
+          phVar14 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+          if (phVar14 == (hkMemoryRouter *)0x0) {
+            phVar14 = hkMemoryRouter::s_fallbackRouter;
           }
           this_01 = (hkDisplayGeometry *)
-                    (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x80);
-          phVar10 = phStack_e0;
+                    (**(code **)((longlong)*phVar14->m_heap + 8))(phVar14->m_heap,0x80);
+          phVar9 = phStack_e0;
           this_02 = (hkDisplayGeometry *)0x0;
           if (this_01 != (hkDisplayGeometry *)0x0) {
             this_02 = hkDisplayGeometry::hkDisplayGeometry
                                 (this_01,phStack_e0,(hkGeometryDecorations *)0x0);
           }
           auStack_f8[0] = (uchar)hclParticleNormalViewer::s_tag;
-          hVar25 = (hkPackInt<14>)((ulonglong)hVar25 & 0xffffffffffffc000 | (ulonglong)hStack_d8);
-          hStack_f0 = hVar25;
-          bVar12 = hkServerObjectSerializer::getOrCreateTypeStreamId
+          hVar24 = (hkPackInt<14>)((ulonglong)hVar24 & 0xffffffffffffc000 | (ulonglong)hStack_d8);
+          hStack_f0 = hVar24;
+          bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                              (*(hkServerObjectSerializer **)(phStack_d0->_padding_ + 0x38),
                               (Type *)&hclVdbSimClothGeometryDisplay::typeData);
-          uVar18 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>
+          uVar17 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>
                              (auStack_f8,&hStack_f0);
-          lVar30 = ((ulonglong)bVar12 << 0x26) + uVar18;
+          lVar29 = ((ulonglong)bVar11 << 0x26) + uVar17;
           auStack_f8[0] = (uchar)hclParticleNormalViewer::s_tag;
-          hVar24 = (hkPackInt<14>)((ulonglong)hVar24 & 0xffffffffffffc000 | (ulonglong)hStack_d8);
-          hStack_d8 = hVar24;
-          bVar12 = hkServerObjectSerializer::getOrCreateTypeStreamId
+          hVar23 = (hkPackInt<14>)((ulonglong)hVar23 & 0xffffffffffffc000 | (ulonglong)hStack_d8);
+          hStack_d8 = hVar23;
+          bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                              (*(hkServerObjectSerializer **)(phStack_d0->_padding_ + 0x38),
                               (Type *)&hclVdbSimClothDecoratorDisplay::typeData);
-          phStack_e0 = (hkGeometry *)((ulonglong)bVar12 << 0x26);
-          uVar18 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>
+          phStack_e0 = (hkGeometry *)((ulonglong)bVar11 << 0x26);
+          uVar17 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>
                              (auStack_f8,&hStack_d8);
-          phStack_e0 = (hkGeometry *)((longlong)phStack_e0 + uVar18);
+          phStack_e0 = (hkGeometry *)((longlong)phStack_e0 + uVar17);
           puStack_90 = auStack_80;
           uStack_88 = 0;
           uStack_84 = 0x80000001;
-          phVar17 = hkMemHeapAllocator();
+          phVar16 = hkMemHeapAllocator();
           if (uStack_88 == (uStack_84 & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar17,&puStack_90,8);
+            hkArrayUtil::_reserveMore(phVar16,&puStack_90,8);
           }
           *(hkDisplayGeometry **)(puStack_90 + (longlong)(int)uStack_88 * 8) = this_02;
           uStack_88 = uStack_88 + 1;
@@ -1404,36 +1404,36 @@ hclParticleNormalViewerEx::onViewersEnabled
           uStack_110 = 0xffffffff;
           uStack_118 = 0x1486ed080;
           (**(code **)(*(longlong *)phStack_d0->_padding_ + 0x28))
-                    ((longlong *)phStack_d0->_padding_,auStack_b0,lVar30,&puStack_90);
-          phVar17 = hkMemHeapAllocator();
+                    ((longlong *)phStack_d0->_padding_,auStack_b0,lVar29,&puStack_90);
+          phVar16 = hkMemHeapAllocator();
           uStack_88 = 0;
           if (-1 < (int)uStack_84) {
-            hkMemoryAllocator::bufFree2(phVar17,puStack_90,8,uStack_84 & 0x3fffffff);
+            hkMemoryAllocator::bufFree2(phVar16,puStack_90,8,uStack_84 & 0x3fffffff);
           }
           puStack_90 = auStack_80;
           uStack_84 = 0x80000001;
           uStack_88 = 0;
-          phVar17 = hkMemHeapAllocator();
+          phVar16 = hkMemHeapAllocator();
           if (uStack_88 == (uStack_84 & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar17,&puStack_90,8);
+            hkArrayUtil::_reserveMore(phVar16,&puStack_90,8);
           }
-          *(hkReferencedObject **)(puStack_90 + (longlong)(int)uStack_88 * 8) = phVar16;
+          *(hkReferencedObject **)(puStack_90 + (longlong)(int)uStack_88 * 8) = phVar15;
           uStack_88 = uStack_88 + 1;
           iStack_100 = hclParticleNormalViewer::s_tag;
           ppuStack_108 = &puStack_90;
           uStack_110 = 0xffffffff;
           uStack_118 = 0x1486ed080;
           (**(code **)(*(longlong *)phStack_d0->_padding_ + 0x38))
-                    ((longlong *)phStack_d0->_padding_,auStack_ac,phStack_e0,lVar30);
-          phVar17 = hkMemHeapAllocator();
+                    ((longlong *)phStack_d0->_padding_,auStack_ac,phStack_e0,lVar29);
+          phVar16 = hkMemHeapAllocator();
           uStack_88 = 0;
           if (-1 < (int)uStack_84) {
-            hkMemoryAllocator::bufFree2(phVar17,puStack_90,8,uStack_84 & 0x3fffffff);
+            hkMemoryAllocator::bufFree2(phVar16,puStack_90,8,uStack_84 & 0x3fffffff);
           }
           hkReferencedObject::removeReference((hkReferencedObject *)this_02);
-          hkReferencedObject::removeReference((hkReferencedObject *)phVar10);
-          hkReferencedObject::removeReference(phVar16);
-          param_1 = phStack_a0;
+          hkReferencedObject::removeReference((hkReferencedObject *)phVar9);
+          hkReferencedObject::removeReference(phVar15);
+          cloth = phStack_a0;
           this = (hclParticleNormalViewerEx *)phStack_d0;
         }
         piStack_b8 = piStack_b8 + 1;
@@ -1441,7 +1441,7 @@ hclParticleNormalViewerEx::onViewersEnabled
     }
     return;
   }
-  removeCloth(this,param_1,param_1->m_currentState);
+  removeCloth(this,cloth,cloth->m_currentState);
   return;
 }
 
@@ -1454,45 +1454,45 @@ hclParticleNormalViewerEx::onViewersEnabled
 
 void __thiscall
 hclParticleNormalViewerEx::onPostStep
-          (hclParticleNormalViewerEx *this,hclWorld *param_1,float param_2)
+          (hclParticleNormalViewerEx *this,hclWorld *world,float timeStep)
 
 {
   float *pfVar1;
   float *pfVar2;
   longlong lVar3;
-  hclSimClothInstance *phVar4;
-  longlong lVar5;
+  hclSimClothInstance *simCloth;
+  longlong lVar4;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
-  undefined8 uVar8;
-  undefined4 uVar9;
-  hclViewer *phVar10;
-  bool bVar11;
-  byte bVar12;
-  ushort uVar13;
-  uint uVar14;
-  int iVar15;
-  hkMemoryAllocator *phVar16;
-  ulong64 uVar17;
-  undefined8 *puVar18;
+  undefined8 uVar7;
+  undefined4 uVar8;
+  hclViewer *phVar9;
+  bool bVar10;
+  byte bVar11;
+  ushort uVar12;
+  uint uVar13;
+  int iVar14;
+  hkMemoryAllocator *phVar15;
+  ulong64 uVar16;
+  undefined8 *puVar17;
   hkMemoryAllocator *this_00;
-  uint uVar19;
-  int iVar20;
-  hkPackInt<14> hVar21;
+  uint uVar18;
+  int iVar19;
+  hkPackInt<14> hVar20;
+  longlong lVar21;
   longlong lVar22;
-  longlong lVar23;
-  undefined8 *puVar24;
-  uint *puVar25;
-  longlong *plVar26;
-  int *piVar27;
+  undefined8 *puVar23;
+  uint *puVar24;
+  longlong *plVar25;
+  int *piVar26;
+  undefined1 auVar27 [16];
   undefined1 auVar28 [16];
-  undefined1 auVar29 [16];
   undefined1 in_ZMM6 [64];
+  undefined1 auVar29 [64];
   undefined1 auVar30 [64];
-  undefined1 auVar31 [64];
   undefined1 in_ZMM7 [64];
-  undefined1 auVar32 [64];
-  float fVar33;
+  undefined1 auVar31 [64];
+  float fVar32;
   undefined1 auStack_108 [32];
   uchar local_e8 [8];
   undefined8 *local_e0;
@@ -1513,198 +1513,198 @@ hclParticleNormalViewerEx::onPostStep
   undefined1 local_48 [16];
   
   local_80 = __security_cookie ^ (ulonglong)auStack_108;
-  local_c0 = *(longlong **)&param_1->m_clothInstances;
-  plVar26 = local_c0 + *(int *)&(param_1->m_clothInstances).field_0x8;
-  if (local_c0 != plVar26) {
+  local_c0 = *(longlong **)&world->m_clothInstances;
+  plVar25 = local_c0 + *(int *)&(world->m_clothInstances).field_0x8;
+  if (local_c0 != plVar25) {
     local_48 = in_ZMM6._0_16_;
     local_58 = in_ZMM7._0_16_;
-    auVar32 = ZEXT464(0x3dcccccd);
-    fVar33 = 0.05;
-    hVar21 = local_d0;
+    auVar31 = ZEXT464(0x3dcccccd);
+    fVar32 = 0.05;
+    hVar20 = local_d0;
     local_c8 = (hclViewer *)this;
-    local_a8 = plVar26;
+    local_a8 = plVar25;
     do {
       lVar3 = *local_c0;
       if ((*(int *)(lVar3 + 0x48) != 0) && (*(char *)(lVar3 + 0x138) != '\0')) {
-        lVar22 = *(longlong *)
+        lVar21 = *(longlong *)
                   (*(longlong *)(*(longlong *)(lVar3 + 0x18) + 0x60) +
                   (longlong)*(int *)(lVar3 + 0x134) * 8);
-        piVar27 = *(int **)(lVar22 + 0x50);
-        local_b0 = piVar27 + *(int *)(lVar22 + 0x58);
-        if (piVar27 != local_b0) {
+        piVar26 = *(int **)(lVar21 + 0x50);
+        local_b0 = piVar26 + *(int *)(lVar21 + 0x58);
+        if (piVar26 != local_b0) {
           do {
-            phVar4 = *(hclSimClothInstance **)(*(longlong *)(lVar3 + 0x40) + (longlong)*piVar27 * 8)
-            ;
-            if (*(int *)&(phVar4->m_particleNormals).field_0x8 != 0) {
-              iVar20 = *(int *)&(phVar4->m_particlePositions).field_0x8;
-              lVar22 = (longlong)iVar20;
+            simCloth = *(hclSimClothInstance **)
+                        (*(longlong *)(lVar3 + 0x40) + (longlong)*piVar26 * 8);
+            if (*(int *)&(simCloth->m_particleNormals).field_0x8 != 0) {
+              iVar19 = *(int *)&(simCloth->m_particlePositions).field_0x8;
+              lVar21 = (longlong)iVar19;
               local_e0 = (undefined8 *)0x0;
               local_d8 = 0;
               local_d4 = 0x80000000;
-              uVar14 = iVar20 * 2;
-              phVar16 = hkMemHeapAllocator();
-              if ((int)(local_d4 & 0x3fffffff) < (int)uVar14) {
-                uVar19 = (local_d4 & 0x3fffffff) * 2;
-                if (0x3ffffffe < uVar19) {
-                  uVar19 = 0x3ffffffe;
+              uVar13 = iVar19 * 2;
+              phVar15 = hkMemHeapAllocator();
+              if ((int)(local_d4 & 0x3fffffff) < (int)uVar13) {
+                uVar18 = (local_d4 & 0x3fffffff) * 2;
+                if (0x3ffffffe < uVar18) {
+                  uVar18 = 0x3ffffffe;
                 }
-                if ((int)uVar14 < (int)uVar19) {
-                  uVar14 = uVar19;
+                if ((int)uVar13 < (int)uVar18) {
+                  uVar13 = uVar18;
                 }
-                hkArrayUtil::_reserve(phVar16,&local_e0,uVar14,0x10);
+                hkArrayUtil::_reserve(phVar15,&local_e0,uVar13,0x10);
               }
-              auVar30 = ZEXT1664(auVar32._0_16_);
-              bVar11 = hkAabb::isValid(&phVar4->m_particlesAabb);
-              auVar29 = auVar30._0_16_;
-              if (bVar11) {
-                auVar7 = vsubps_avx((undefined1  [16])(phVar4->m_particlesAabb).m_max.m_quad,
-                                    (undefined1  [16])(phVar4->m_particlesAabb).m_min.m_quad);
-                auVar28._0_8_ = auVar7._0_8_ & 0x7fffffff7fffffff;
-                auVar28._8_4_ = auVar7._8_4_ & 0x7fffffff;
-                auVar28._12_4_ = auVar7._12_4_ & 0x7fffffff;
-                auVar29 = vpshufd_avx(auVar28,0);
-                auVar6 = vpshufd_avx(auVar28,0x55);
-                auVar29 = vpmaxsd_avx(auVar29,auVar6);
-                auVar6 = vpshufd_avx(auVar28,0xaa);
-                auVar29 = vpmaxsd_avx(auVar6,auVar29);
-                auVar29 = vcmpps_avx(auVar29,auVar28,2);
-                uVar14 = vmovmskps_avx(auVar29);
-                auVar29 = vpshufb_avx(auVar7,*(undefined1 (*) [16])
+              auVar29 = ZEXT1664(auVar31._0_16_);
+              bVar10 = hkAabb::isValid(&simCloth->m_particlesAabb);
+              auVar28 = auVar29._0_16_;
+              if (bVar10) {
+                auVar6 = vsubps_avx((undefined1  [16])(simCloth->m_particlesAabb).m_max.m_quad,
+                                    (undefined1  [16])(simCloth->m_particlesAabb).m_min.m_quad);
+                auVar27._0_8_ = auVar6._0_8_ & 0x7fffffff7fffffff;
+                auVar27._8_4_ = auVar6._8_4_ & 0x7fffffff;
+                auVar27._12_4_ = auVar6._12_4_ & 0x7fffffff;
+                auVar28 = vpshufd_avx(auVar27,0);
+                auVar5 = vpshufd_avx(auVar27,0x55);
+                auVar28 = vpmaxsd_avx(auVar28,auVar5);
+                auVar5 = vpshufd_avx(auVar27,0xaa);
+                auVar28 = vpmaxsd_avx(auVar5,auVar28);
+                auVar28 = vcmpps_avx(auVar28,auVar27,2);
+                uVar13 = vmovmskps_avx(auVar28);
+                auVar28 = vpshufb_avx(auVar6,*(undefined1 (*) [16])
                                               (hkVector4f_indexToComponent32_SSE3 +
-                                              ((int)""[uVar14 & 7] << 2)));
-                auVar29 = ZEXT416((uint)(auVar29._0_4_ * fVar33));
+                                              ((int)""[uVar13 & 7] << 2)));
+                auVar28 = ZEXT416((uint)(auVar28._0_4_ * fVar32));
               }
-              if (0 < iVar20) {
-                auVar29 = vshufps_avx(auVar29,auVar29,0);
-                auVar30 = ZEXT1664(auVar29);
-                lVar23 = 0;
+              if (0 < iVar19) {
+                auVar28 = vshufps_avx(auVar28,auVar28,0);
+                auVar29 = ZEXT1664(auVar28);
+                lVar22 = 0;
                 do {
-                  lVar5 = *(longlong *)&phVar4->m_particlePositions;
-                  pfVar1 = (float *)(lVar23 + *(longlong *)&phVar4->m_particleNormals);
-                  pfVar2 = (float *)(lVar23 + lVar5);
-                  auVar31 = ZEXT1664(CONCAT412(auVar30._12_4_ * pfVar1[3] + pfVar2[3],
-                                               CONCAT48(auVar30._8_4_ * pfVar1[2] + pfVar2[2],
-                                                        CONCAT44(auVar30._4_4_ * pfVar1[1] +
+                  lVar4 = *(longlong *)&simCloth->m_particlePositions;
+                  pfVar1 = (float *)(lVar22 + *(longlong *)&simCloth->m_particleNormals);
+                  pfVar2 = (float *)(lVar22 + lVar4);
+                  auVar30 = ZEXT1664(CONCAT412(auVar29._12_4_ * pfVar1[3] + pfVar2[3],
+                                               CONCAT48(auVar29._8_4_ * pfVar1[2] + pfVar2[2],
+                                                        CONCAT44(auVar29._4_4_ * pfVar1[1] +
                                                                  pfVar2[1],
-                                                                 auVar30._0_4_ * *pfVar1 + *pfVar2))
+                                                                 auVar29._0_4_ * *pfVar1 + *pfVar2))
                                               ));
-                  phVar16 = hkMemHeapAllocator();
+                  phVar15 = hkMemHeapAllocator();
                   if (local_d8 == (local_d4 & 0x3fffffff)) {
-                    hkArrayUtil::_reserveMore(phVar16,&local_e0,0x10);
+                    hkArrayUtil::_reserveMore(phVar15,&local_e0,0x10);
                   }
-                  puVar24 = (undefined8 *)(lVar23 + lVar5);
-                  uVar8 = puVar24[1];
-                  local_e0[(longlong)(int)local_d8 * 2] = *puVar24;
-                  (local_e0 + (longlong)(int)local_d8 * 2)[1] = uVar8;
+                  puVar23 = (undefined8 *)(lVar22 + lVar4);
+                  uVar7 = puVar23[1];
+                  local_e0[(longlong)(int)local_d8 * 2] = *puVar23;
+                  (local_e0 + (longlong)(int)local_d8 * 2)[1] = uVar7;
                   local_d8 = local_d8 + 1;
-                  phVar16 = hkMemHeapAllocator();
-                  auVar29 = auVar31._0_16_;
+                  phVar15 = hkMemHeapAllocator();
+                  auVar28 = auVar30._0_16_;
                   if (local_d8 == (local_d4 & 0x3fffffff)) {
-                    hkArrayUtil::_reserveMore(phVar16,&local_e0,0x10);
-                    auVar29 = auVar31._0_16_;
+                    hkArrayUtil::_reserveMore(phVar15,&local_e0,0x10);
+                    auVar28 = auVar30._0_16_;
                   }
-                  lVar23 = lVar23 + 0x10;
-                  *(undefined1 (*) [16])(local_e0 + (longlong)(int)local_d8 * 2) = auVar29;
+                  lVar22 = lVar22 + 0x10;
+                  *(undefined1 (*) [16])(local_e0 + (longlong)(int)local_d8 * 2) = auVar28;
                   local_d8 = local_d8 + 1;
-                  lVar22 = lVar22 + -1;
-                } while (lVar22 != 0);
+                  lVar21 = lVar21 + -1;
+                } while (lVar21 != 0);
               }
-              phVar10 = local_c8;
-              uVar13 = hclViewer::getSimClothId(local_c8,phVar4);
+              phVar9 = local_c8;
+              uVar12 = hclViewer::getSimClothId(local_c8,simCloth);
               local_e8[0] = (uchar)hclParticleNormalViewer::s_tag;
-              hVar21 = (hkPackInt<14>)
-                       ((ulonglong)hVar21 ^ (ulonglong)(((uint)uVar13 ^ hVar21.m_value) & 0x3fff));
-              local_d0 = hVar21;
-              bVar12 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                                 (*(hkServerObjectSerializer **)(phVar10->_padding_ + 0x38),
+              hVar20 = (hkPackInt<14>)
+                       ((ulonglong)hVar20 ^ (ulonglong)(((uint)uVar12 ^ hVar20.m_value) & 0x3fff));
+              local_d0 = hVar20;
+              bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                                 (*(hkServerObjectSerializer **)(phVar9->_padding_ + 0x38),
                                   (Type *)&hclVdbSimClothGeometryDisplay::typeData);
-              uVar17 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>
+              uVar16 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>
                                  (local_e8,&local_d0);
               local_94 = 0x80000001;
               local_a0 = local_90;
               local_98 = 0;
-              phVar16 = hkMemHeapAllocator();
+              phVar15 = hkMemHeapAllocator();
               if (local_98 == (local_94 & 0x3fffffff)) {
-                hkArrayUtil::_reserveMore(phVar16,&local_a0,0x10);
+                hkArrayUtil::_reserveMore(phVar15,&local_a0,0x10);
               }
-              uVar14 = local_d8;
-              puVar24 = (undefined8 *)(local_a0 + (longlong)(int)local_98 * 0x10);
-              if (puVar24 != (undefined8 *)0x0) {
-                *puVar24 = 0;
-                *(undefined4 *)(puVar24 + 1) = 0;
-                *(undefined4 *)((longlong)puVar24 + 0xc) = 0x80000000;
-                lVar22 = (longlong)(int)local_d8;
+              uVar13 = local_d8;
+              puVar23 = (undefined8 *)(local_a0 + (longlong)(int)local_98 * 0x10);
+              if (puVar23 != (undefined8 *)0x0) {
+                *puVar23 = 0;
+                *(undefined4 *)(puVar23 + 1) = 0;
+                *(undefined4 *)((longlong)puVar23 + 0xc) = 0x80000000;
+                lVar21 = (longlong)(int)local_d8;
                 local_d0._0_4_ = local_d8;
-                phVar16 = hkMemHeapAllocator();
-                uVar9 = local_d0._0_4_;
+                phVar15 = hkMemHeapAllocator();
+                uVar8 = local_d0._0_4_;
                 if (local_d0._0_4_ == 0) {
-                  puVar18 = (undefined8 *)0x0;
-                  iVar20 = 0;
+                  puVar17 = (undefined8 *)0x0;
+                  iVar19 = 0;
                 }
                 else {
-                  puVar18 = hkMemoryAllocator::bufAlloc2(phVar16,0x10,(int *)&local_d0);
-                  iVar20 = local_d0._0_4_;
+                  puVar17 = hkMemoryAllocator::bufAlloc2(phVar15,0x10,(int *)&local_d0);
+                  iVar19 = local_d0._0_4_;
                 }
-                *puVar24 = puVar18;
-                *(undefined4 *)(puVar24 + 1) = uVar9;
-                iVar15 = -0x80000000;
-                if (iVar20 != 0) {
-                  iVar15 = iVar20;
+                *puVar23 = puVar17;
+                *(undefined4 *)(puVar23 + 1) = uVar8;
+                iVar14 = -0x80000000;
+                if (iVar19 != 0) {
+                  iVar14 = iVar19;
                 }
-                *(int *)((longlong)puVar24 + 0xc) = iVar15;
-                puVar24 = local_e0;
-                if (0 < (int)uVar14) {
+                *(int *)((longlong)puVar23 + 0xc) = iVar14;
+                puVar23 = local_e0;
+                if (0 < (int)uVar13) {
                   do {
-                    uVar8 = puVar24[1];
-                    *puVar18 = *puVar24;
-                    puVar18[1] = uVar8;
-                    lVar22 = lVar22 + -1;
-                    puVar24 = puVar24 + 2;
-                    puVar18 = puVar18 + 2;
-                  } while (lVar22 != 0);
+                    uVar7 = puVar23[1];
+                    *puVar17 = *puVar23;
+                    puVar17[1] = uVar7;
+                    lVar21 = lVar21 + -1;
+                    puVar23 = puVar23 + 2;
+                    puVar17 = puVar17 + 2;
+                  } while (lVar21 != 0);
                 }
               }
               local_98 = local_98 + 1;
               (**(code **)(*(longlong *)local_c8->_padding_ + 0x78))
                         ((longlong *)local_c8->_padding_,local_b8,
-                         ((ulonglong)bVar12 << 0x26) + uVar17,&local_a0);
-              phVar16 = hkMemHeapAllocator();
-              lVar22 = (longlong)(int)(local_98 + -1);
+                         ((ulonglong)bVar11 << 0x26) + uVar16,&local_a0);
+              phVar15 = hkMemHeapAllocator();
+              lVar21 = (longlong)(int)(local_98 + -1);
               if (-1 < (int)(local_98 + -1)) {
-                puVar25 = (uint *)(local_a0 + lVar22 * 0x10 + 0xc);
+                puVar24 = (uint *)(local_a0 + lVar21 * 0x10 + 0xc);
                 do {
                   this_00 = hkMemHeapAllocator();
-                  puVar25[-1] = 0;
-                  if (-1 < (int)*puVar25) {
+                  puVar24[-1] = 0;
+                  if (-1 < (int)*puVar24) {
                     hkMemoryAllocator::bufFree2
-                              (this_00,*(void **)(puVar25 + -3),0x10,*puVar25 & 0x3fffffff);
+                              (this_00,*(void **)(puVar24 + -3),0x10,*puVar24 & 0x3fffffff);
                   }
-                  puVar25[-3] = 0;
-                  puVar25[-2] = 0;
-                  *puVar25 = 0x80000000;
-                  puVar25 = puVar25 + -4;
-                  lVar22 = lVar22 + -1;
-                } while (-1 < lVar22);
+                  puVar24[-3] = 0;
+                  puVar24[-2] = 0;
+                  *puVar24 = 0x80000000;
+                  puVar24 = puVar24 + -4;
+                  lVar21 = lVar21 + -1;
+                } while (-1 < lVar21);
               }
               local_98 = 0;
               if (-1 < (int)local_94) {
-                hkMemoryAllocator::bufFree2(phVar16,local_a0,0x10,local_94 & 0x3fffffff);
+                hkMemoryAllocator::bufFree2(phVar15,local_a0,0x10,local_94 & 0x3fffffff);
               }
               local_a0 = (undefined1 *)0x0;
               local_94 = 0x80000000;
-              phVar16 = hkMemHeapAllocator();
+              phVar15 = hkMemHeapAllocator();
               local_d8 = 0;
               if (-1 < (int)local_d4) {
-                hkMemoryAllocator::bufFree2(phVar16,local_e0,0x10,local_d4 & 0x3fffffff);
+                hkMemoryAllocator::bufFree2(phVar15,local_e0,0x10,local_d4 & 0x3fffffff);
               }
             }
-            piVar27 = piVar27 + 1;
-            plVar26 = local_a8;
-          } while (piVar27 != local_b0);
+            piVar26 = piVar26 + 1;
+            plVar25 = local_a8;
+          } while (piVar26 != local_b0);
         }
       }
       local_c0 = local_c0 + 1;
-    } while (local_c0 != plVar26);
+    } while (local_c0 != plVar25);
   }
   return;
 }
@@ -1715,7 +1715,7 @@ hclParticleNormalViewerEx::onPostStep
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hclParticleNormalViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hclParticleNormalViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -1730,7 +1730,7 @@ hclParticleNormalViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloca
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68);
   phVar3 = (hclParticleNormalViewer *)0x0;
   if (phVar2 != (hclParticleNormalViewer *)0x0) {
-    phVar3 = hclParticleNormalViewer(phVar2,param_1);
+    phVar3 = hclParticleNormalViewer(phVar2,contexts);
   }
   phVar2 = (hclParticleNormalViewer *)&phVar3->field_0x18;
   if (phVar3 == (hclParticleNormalViewer *)0x0) {
@@ -1745,10 +1745,10 @@ hclParticleNormalViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloca
 hclParticleNormalViewer * __thiscall
 hclParticleNormalViewer::hclParticleNormalViewer
           (hclParticleNormalViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
-  hclViewer::hclViewer((hclViewer *)this,param_1);
+  hclViewer::hclViewer((hclViewer *)this,contexts);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
   return this;
@@ -1771,62 +1771,62 @@ void __thiscall hclParticleNormalViewer::~hclParticleNormalViewer(hclParticleNor
 // 142D73170  worldAddedCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/particle/normal/hclparticlenormalviewer.cpp:301)
 
 void __thiscall
-hclParticleNormalViewer::worldAddedCallback(hclParticleNormalViewer *this,hclWorld *param_1)
+hclParticleNormalViewer::worldAddedCallback(hclParticleNormalViewer *this,hclWorld *world)
 
 {
-  hclClothInstance *phVar1;
-  longlong lVar2;
-  int iVar3;
+  hclClothInstance *cloth;
+  longlong lVar1;
+  int iVar2;
   uint uStack_4c;
   uint uStack_3c;
   code *local_38;
   longlong lStack_30;
   
-  if (param_1 != (hclWorld *)0x0) {
-    iVar3 = 0;
-    if (0 < *(int *)&(param_1->m_clothInstances).field_0x8) {
-      lVar2 = 0;
+  if (world != (hclWorld *)0x0) {
+    iVar2 = 0;
+    if (0 < *(int *)&(world->m_clothInstances).field_0x8) {
+      lVar1 = 0;
       do {
-        phVar1 = *(hclClothInstance **)(lVar2 + *(longlong *)&param_1->m_clothInstances);
-        if (*(int *)&(phVar1->m_simClothInstances).field_0x8 != 0) {
+        cloth = *(hclClothInstance **)(lVar1 + *(longlong *)&world->m_clothInstances);
+        if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
           lStack_30 = (ulonglong)uStack_4c << 0x20;
           local_38 = hclParticleNormalViewerEx::onStateChanged;
           hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
           subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
                     ((hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>
-                      *)&phVar1->m_signals,(hclParticleNormalViewerEx *)this,
+                      *)&cloth->m_signals,(hclParticleNormalViewerEx *)this,
                      (pmf_c2ddfbd8 *)&local_38,(char *)0x0);
           lStack_30 = (ulonglong)uStack_3c << 0x20;
           local_38 = hclParticleNormalViewerEx::onViewersEnabled;
           hkSignal2<hclClothInstance_*,bool>::
           subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclClothInstance_*,bool)>
-                    ((hkSignal2<hclClothInstance_*,bool> *)&(phVar1->m_signals).m_viewersEnabled,
+                    ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_viewersEnabled,
                      (hclParticleNormalViewerEx *)this,(pmf_5771d12d *)&local_38,(char *)0x0);
-          if (phVar1->m_viewersEnabled != false) {
-            hclParticleNormalViewerEx::addCloth((hclParticleNormalViewerEx *)this,phVar1);
+          if (cloth->m_viewersEnabled != false) {
+            hclParticleNormalViewerEx::addCloth((hclParticleNormalViewerEx *)this,cloth);
           }
         }
-        iVar3 = iVar3 + 1;
-        lVar2 = lVar2 + 8;
-      } while (iVar3 < *(int *)&(param_1->m_clothInstances).field_0x8);
+        iVar2 = iVar2 + 1;
+        lVar1 = lVar1 + 8;
+      } while (iVar2 < *(int *)&(world->m_clothInstances).field_0x8);
     }
     lStack_30 = (ulonglong)uStack_3c << 0x20;
     local_38 = hclParticleNormalViewerEx::onClothAdded;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&param_1->m_signals,
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&world->m_signals,
                (hclParticleNormalViewerEx *)this,(pmf_f531151c *)&local_38,(char *)0x0);
     lStack_30 = (ulonglong)uStack_3c << 0x20;
     local_38 = hclParticleNormalViewerEx::onClothRemoved;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(param_1->m_signals).m_clothRemoved,
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(world->m_signals).m_clothRemoved,
                (hclParticleNormalViewerEx *)this,(pmf_f531151c *)&local_38,(char *)0x0);
     lStack_30 = (ulonglong)uStack_3c << 0x20;
     local_38 = hclParticleNormalViewerEx::onPostStep;
     hkSignal2<hclWorld_*,float>::
     subscribe<hclParticleNormalViewerEx,void_(__cdecl_hclParticleNormalViewerEx::*)(hclWorld_*,float)>
-              ((hkSignal2<hclWorld_*,float> *)&(param_1->m_signals).m_postStep,
+              ((hkSignal2<hclWorld_*,float> *)&(world->m_signals).m_postStep,
                (hclParticleNormalViewerEx *)this,(pmf_3b804505 *)&local_38,(char *)0x0);
   }
   return;
@@ -1836,33 +1836,33 @@ hclParticleNormalViewer::worldAddedCallback(hclParticleNormalViewer *this,hclWor
 // 142D73370  worldRemovedCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/particle/normal/hclparticlenormalviewer.cpp:320)
 
 void __thiscall
-hclParticleNormalViewer::worldRemovedCallback(hclParticleNormalViewer *this,hclWorld *param_1)
+hclParticleNormalViewer::worldRemovedCallback(hclParticleNormalViewer *this,hclWorld *world)
 
 {
-  hclClothInstance *phVar1;
-  longlong lVar2;
-  int iVar3;
+  hclClothInstance *cloth;
+  longlong lVar1;
+  int iVar2;
   
-  if (param_1 != (hclWorld *)0x0) {
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_postStep,this);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_clothRemoved,this);
-    hkSignal::unsubscribeAll((hkSignal *)&param_1->m_signals,this);
-    iVar3 = 0;
-    if (0 < *(int *)&(param_1->m_clothInstances).field_0x8) {
-      lVar2 = 0;
+  if (world != (hclWorld *)0x0) {
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_postStep,this);
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_clothRemoved,this);
+    hkSignal::unsubscribeAll((hkSignal *)&world->m_signals,this);
+    iVar2 = 0;
+    if (0 < *(int *)&(world->m_clothInstances).field_0x8) {
+      lVar1 = 0;
       do {
-        phVar1 = *(hclClothInstance **)(lVar2 + *(longlong *)&param_1->m_clothInstances);
-        if (*(int *)&(phVar1->m_simClothInstances).field_0x8 != 0) {
-          hkSignal::unsubscribeAll((hkSignal *)&phVar1->m_signals,this);
-          hkSignal::unsubscribeAll((hkSignal *)&(phVar1->m_signals).m_viewersEnabled,this);
-          if (phVar1->m_viewersEnabled != false) {
+        cloth = *(hclClothInstance **)(lVar1 + *(longlong *)&world->m_clothInstances);
+        if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+          hkSignal::unsubscribeAll((hkSignal *)&cloth->m_signals,this);
+          hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_viewersEnabled,this);
+          if (cloth->m_viewersEnabled != false) {
             hclParticleNormalViewerEx::removeCloth
-                      ((hclParticleNormalViewerEx *)this,phVar1,phVar1->m_currentState);
+                      ((hclParticleNormalViewerEx *)this,cloth,cloth->m_currentState);
           }
         }
-        iVar3 = iVar3 + 1;
-        lVar2 = lVar2 + 8;
-      } while (iVar3 < *(int *)&(param_1->m_clothInstances).field_0x8);
+        iVar2 = iVar2 + 1;
+        lVar1 = lVar1 + 8;
+      } while (iVar2 < *(int *)&(world->m_clothInstances).field_0x8);
     }
   }
   return;

@@ -6,18 +6,18 @@
 
 bdLoginAndLink * __thiscall
 bdLoginAndLink::bdLoginAndLink
-          (bdLoginAndLink *this,bdLoginResult *param_1,char *param_2,char *param_3)
+          (bdLoginAndLink *this,bdLoginResult *loginResult,char *email,char *password)
 
 {
   char *_Dst;
   longlong lVar1;
-  bool bVar2;
-  ulonglong uVar3;
+  bool expr;
+  ulonglong uVar2;
   bdLobbyService *this_00;
-  ulong64 uVar5;
-  bdUmbrellaCrossplayAccessInfo *pbVar6;
+  ulong64 uVar4;
+  bdUmbrellaCrossplayAccessInfo *pbVar5;
   size_t _Size;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
   this->m_loginLinkStatus = READY;
   bdCrossPlatformLinkUserResponse::bdCrossPlatformLinkUserResponse(&this->m_linkResponse);
@@ -30,32 +30,32 @@ bdLoginAndLink::bdLoginAndLink
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar4 = 0xffffffffffffffff;
+  uVar3 = 0xffffffffffffffff;
   do {
-    uVar3 = uVar4 + 1;
-    lVar1 = uVar4 + 1;
-    uVar4 = uVar3;
+    uVar2 = uVar3 + 1;
+    lVar1 = uVar3 + 1;
+    uVar3 = uVar2;
   } while ("Setting state to READY"[lVar1] != '\0');
   if (_Dst != (char *)0x0) {
     _Size = 0x3ff;
-    if (uVar3 < 0x3ff) {
-      _Size = uVar3;
+    if (uVar2 < 0x3ff) {
+      _Size = uVar2;
     }
     memcpy(_Dst,"Setting state to READY",_Size);
     _Dst[_Size] = '\0';
   }
-  this_00 = bdLoginResult::getLobbyService(param_1);
+  this_00 = bdLoginResult::getLobbyService(loginResult);
   this->m_lobby = this_00;
-  bVar2 = bdLobbyService::isConnected(this_00);
-  bdHandleAssert(bVar2,"m_lobby->isConnected()",
+  expr = bdLobbyService::isConnected(this_00);
+  bdHandleAssert(expr,"m_lobby->isConnected()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformidentity\\bdloginandlink.cpp"
                  ,"bdLoginAndLink::bdLoginAndLink",0x13,"bdLobbyService is not connected.");
-  uVar5 = bdLoginResult::getUmbrellaID(param_1);
-  this->m_umbrellaID = uVar5;
-  bdStrlcpy(this->m_email,param_2,0x100);
-  bdStrlcpy(this->m_password,param_3,0x65);
-  pbVar6 = bdLoginResult::getCrossplayAccessInfo(param_1);
-  bdStrlcpy(this->m_authToken,pbVar6->m_accessToken,0x1000);
+  uVar4 = bdLoginResult::getUmbrellaID(loginResult);
+  this->m_umbrellaID = uVar4;
+  bdStrlcpy(this->m_email,email,0x100);
+  bdStrlcpy(this->m_password,password,0x65);
+  pbVar5 = bdLoginResult::getCrossplayAccessInfo(loginResult);
+  bdStrlcpy(this->m_authToken,pbVar5->m_accessToken,0x1000);
   return this;
 }
 
@@ -406,10 +406,10 @@ bdLobbyErrorCode __thiscall bdLoginAndLink::getErrorCode(bdLoginAndLink *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdLoginAndLink::setStatusMessage(bdLoginAndLink *this,char *param_1)
+void __thiscall bdLoginAndLink::setStatusMessage(bdLoginAndLink *this,char *message)
 
 {
-  bdStrlcpy(this->m_statusMessage,param_1,0x400);
+  bdStrlcpy(this->m_statusMessage,message,0x400);
   return;
 }
 

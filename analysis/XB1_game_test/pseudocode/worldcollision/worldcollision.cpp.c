@@ -17,13 +17,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 1418B0700  toObject<hknpShape>  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.inl:52)
 
 hknpShape * __thiscall
-hkSerialize::InplaceLoad::toObject<hknpShape>(InplaceLoad *this,void *param_1,ulong64 param_2)
+hkSerialize::InplaceLoad::toObject<hknpShape>(InplaceLoad *this,void *buf,ulong64 bufLen)
 
 {
   bool bVar1;
   Var local_20;
   
-  toVar(this,&local_20,param_1,param_2,(QualifiedType<hkReflect::Type>)0x148710660);
+  toVar(this,&local_20,buf,bufLen,(QualifiedType<hkReflect::Type>)0x148710660);
   if (local_20.m_addr == (hknpShape *)0x0) {
     if (((ulonglong)local_20.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
@@ -191,15 +191,15 @@ hknpShape * __thiscall hkReflect::Var::dynCast<hknpShape>(Var *this)
 
 // 1418B0810  upCast<hknpShape,void>  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-hknpShape * __cdecl hkReflect::upCast<hknpShape,void>(void *param_1,Type *param_2)
+hknpShape * __cdecl hkReflect::upCast<hknpShape,void>(void *object,Type *srcType)
 
 {
   bool bVar1;
   
-  if (param_2 != (Type *)0x0) {
-    bVar1 = Type::extendsOrEquals(param_2,(Type *)&hknpShape::typeData);
+  if (srcType != (Type *)0x0) {
+    bVar1 = Type::extendsOrEquals(srcType,(Type *)&hknpShape::typeData);
     if (bVar1) {
-      return param_1;
+      return object;
     }
   }
   return (hknpShape *)0x0;
@@ -208,15 +208,15 @@ hknpShape * __cdecl hkReflect::upCast<hknpShape,void>(void *param_1,Type *param_
 
 // 1418B0860  upCast<void>  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:103)
 
-void * __cdecl hkReflect::upCast<void>(void *param_1,Type *param_2,Type *param_3)
+void * __cdecl hkReflect::upCast<void>(void *object,Type *srcType,Type *toType)
 
 {
   bool bVar1;
   
-  if (param_2 != (Type *)0x0) {
-    bVar1 = Type::extendsOrEquals(param_2,param_3);
+  if (srcType != (Type *)0x0) {
+    bVar1 = Type::extendsOrEquals(srcType,toType);
     if (bVar1) {
-      return param_1;
+      return object;
     }
   }
   return (void *)0x0;
@@ -367,20 +367,21 @@ void __cdecl WorldCollision_Shutdown(void)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-WorldCollision_InstantiateCollisionForCollisionTile(Physics_WorldId param_1,CollisionTile *param_2)
+WorldCollision_InstantiateCollisionForCollisionTile
+          (Physics_WorldId worldId,CollisionTile *collisionTile)
 
 {
-  hknpShape *phVar1;
-  int iVar2;
-  int iVar3;
-  uint uVar4;
-  ushort uVar5;
+  hknpShape *shape;
+  int ref;
+  int contents;
+  uint uVar1;
+  ushort uVar2;
   undefined1 auStackY_1a8 [32];
   char local_148 [256];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0xe3,ASSERT_TYPE_ASSERT,
@@ -389,13 +390,13 @@ WorldCollision_InstantiateCollisionForCollisionTile(Physics_WorldId param_1,Coll
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_LAST]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_2 == (CollisionTile *)0x0) {
+  if (collisionTile == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0xe4,ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (0x1f < param_2->gridId[0]) {
+  if (0x1f < collisionTile->gridId[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0xe8,ASSERT_TYPE_ASSERT,
@@ -403,11 +404,11 @@ WorldCollision_InstantiateCollisionForCollisionTile(Physics_WorldId param_1,Coll
                        "gridId[0] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2->gridId[1] < 0x20) {
-    if (s_worldCollision_TilePhysicsInstances[param_2->gridId[0]][param_2->gridId[1]][(int)param_1]
-        == 0xffffffff) {
-      uVar5 = (ushort)param_2->gridId[1] * 0x20 + (ushort)param_2->gridId[0];
-      if (g_worldCollision_CollisionTileShapes[uVar5] != (hknpShape *)0x0) {
+  if (collisionTile->gridId[1] < 0x20) {
+    if (s_worldCollision_TilePhysicsInstances[collisionTile->gridId[0]][collisionTile->gridId[1]]
+        [(int)worldId] == 0xffffffff) {
+      uVar2 = (ushort)collisionTile->gridId[1] * 0x20 + (ushort)collisionTile->gridId[0];
+      if (g_worldCollision_CollisionTileShapes[uVar2] != (hknpShape *)0x0) {
         if (g_worldCollision_WorldShapeList == (HavokPhysicsShapeList *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp"
@@ -415,19 +416,20 @@ WorldCollision_InstantiateCollisionForCollisionTile(Physics_WorldId param_1,Coll
                              "( g_worldCollision_WorldShapeList ) != ( nullptr )",
                              "%s != %s\n\t%p, %p");
         }
-        phVar1 = g_worldCollision_CollisionTileShapes[uVar5];
-        iVar2 = Physics_MakeRef(Physics_RefSystem_WorldGeo,Physics_RelationshipSystem_None,'\0',
-                                uVar5 + 1);
+        shape = g_worldCollision_CollisionTileShapes[uVar2];
+        ref = Physics_MakeRef(Physics_RefSystem_WorldGeo,Physics_RelationshipSystem_None,'\0',
+                              uVar2 + 1);
         Com_sprintf(local_148,0x100,"worldcollision-tile%d-grid%d,%d");
-        iVar3 = Physics_GetContentsFromShapeList
-                          (g_worldCollision_WorldShapeList,param_2->worldCollisionShapeIdx);
-        uVar4 = Physics_InstantiateStaticBody
-                          (param_1,phVar1,iVar2,local_148,"PM_Concrete",iVar3,&vec3_origin,
+        contents = Physics_GetContentsFromShapeList
+                             (g_worldCollision_WorldShapeList,collisionTile->worldCollisionShapeIdx)
+        ;
+        uVar1 = Physics_InstantiateStaticBody
+                          (worldId,shape,ref,local_148,"PM_Concrete",contents,&vec3_origin,
                            &quat_identity,true,true,false);
-        s_worldCollision_TilePhysicsInstances[param_2->gridId[0]][param_2->gridId[1]][(int)param_1]
-             = uVar4;
-        if (s_worldCollision_TilePhysicsInstances[param_2->gridId[0]][param_2->gridId[1]]
-            [(int)param_1] == 0xffffffff) {
+        s_worldCollision_TilePhysicsInstances[collisionTile->gridId[0]][collisionTile->gridId[1]]
+        [(int)worldId] = uVar1;
+        if (s_worldCollision_TilePhysicsInstances[collisionTile->gridId[0]]
+            [collisionTile->gridId[1]][(int)worldId] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp"
                              ,0x10e,ASSERT_TYPE_ASSERT,
@@ -451,12 +453,13 @@ WorldCollision_InstantiateCollisionForCollisionTile(Physics_WorldId param_1,Coll
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-WorldCollision_ShutdownCollisionForCollisionTile(Physics_WorldId param_1,CollisionTile *param_2)
+WorldCollision_ShutdownCollisionForCollisionTile
+          (Physics_WorldId worldId,CollisionTile *collisionTile)
 
 {
-  uint uVar1;
+  uint instanceId;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x128,ASSERT_TYPE_ASSERT,
@@ -465,13 +468,13 @@ WorldCollision_ShutdownCollisionForCollisionTile(Physics_WorldId param_1,Collisi
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_LAST]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_2 == (CollisionTile *)0x0) {
+  if (collisionTile == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x12a,ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (0x1f < param_2->gridId[0]) {
+  if (0x1f < collisionTile->gridId[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x12e,ASSERT_TYPE_ASSERT,
@@ -479,7 +482,7 @@ WorldCollision_ShutdownCollisionForCollisionTile(Physics_WorldId param_1,Collisi
                        "gridId[0] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                       );
   }
-  if (0x1f < param_2->gridId[1]) {
+  if (0x1f < collisionTile->gridId[1]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x12f,ASSERT_TYPE_ASSERT,
@@ -487,12 +490,12 @@ WorldCollision_ShutdownCollisionForCollisionTile(Physics_WorldId param_1,Collisi
                        "gridId[1] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = s_worldCollision_TilePhysicsInstances[param_2->gridId[0]][param_2->gridId[1]]
-          [(int)param_1];
-  if (uVar1 != 0xffffffff) {
-    Physics_DestroyInstance(param_1,uVar1,false);
-    s_worldCollision_TilePhysicsInstances[param_2->gridId[0]][param_2->gridId[1]][(int)param_1] =
-         0xffffffff;
+  instanceId = s_worldCollision_TilePhysicsInstances[collisionTile->gridId[0]]
+               [collisionTile->gridId[1]][(int)worldId];
+  if (instanceId != 0xffffffff) {
+    Physics_DestroyInstance(worldId,instanceId,false);
+    s_worldCollision_TilePhysicsInstances[collisionTile->gridId[0]][collisionTile->gridId[1]]
+    [(int)worldId] = 0xffffffff;
   }
   return;
 }
@@ -501,10 +504,10 @@ WorldCollision_ShutdownCollisionForCollisionTile(Physics_WorldId param_1,Collisi
 // 1418B3F00  WorldCollision_SetNumTilesToExpect  (worldcollision/worldcollision.cpp:319)
 // global s_worldCollision_NumTilesToExpect 14ff88eb0 HighGlobal uint (4)
 
-void __cdecl WorldCollision_SetNumTilesToExpect(uint param_1)
+void __cdecl WorldCollision_SetNumTilesToExpect(uint numTiles)
 
 {
-  s_worldCollision_NumTilesToExpect = param_1;
+  s_worldCollision_NumTilesToExpect = numTiles;
   return;
 }
 
@@ -526,24 +529,24 @@ uint __cdecl WorldCollision_GetNumTilesToExpect(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl WorldCollision_InstantiateCollision(Physics_WorldId param_1)
+void __cdecl WorldCollision_InstantiateCollision(Physics_WorldId worldId)
 
 {
   int iVar1;
-  int iVar2;
-  uint uVar3;
-  hknpShape *phVar4;
-  ulonglong uVar5;
-  CollisionTile **ppCVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  int contents;
+  uint uVar2;
+  hknpShape *shape;
+  ulonglong uVar3;
+  CollisionTile **ppCVar4;
+  uint uVar5;
+  ulonglong uVar6;
   undefined1 auStackY_198 [32];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
-  uVar5 = 0;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  uVar3 = 0;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0xb9,ASSERT_TYPE_ASSERT,
@@ -552,7 +555,7 @@ void __cdecl WorldCollision_InstantiateCollision(Physics_WorldId param_1)
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_LAST]\n\t%i not in [%i, %i]"
                       );
   }
-  if ((s_worldCollision_PhysicsInstances[(int)param_1] == 0xffffffff) &&
+  if ((s_worldCollision_PhysicsInstances[(int)worldId] == 0xffffffff) &&
      (g_worldCollision_WorldShapeList != (HavokPhysicsShapeList *)0x0)) {
     iVar1 = Physics_GetNumShapesInShapeList(g_worldCollision_WorldShapeList);
     if (iVar1 != 1) {
@@ -563,49 +566,49 @@ void __cdecl WorldCollision_InstantiateCollision(Physics_WorldId param_1)
                          "( Physics_GetNumShapesInShapeList( g_worldCollision_WorldShapeList ) ) == ( 1 )"
                          ,"%s == %s\n\t%i, %i");
     }
-    phVar4 = Physics_GetShapeFromShapeList(g_worldCollision_WorldShapeList,0);
+    shape = Physics_GetShapeFromShapeList(g_worldCollision_WorldShapeList,0);
     iVar1 = Physics_MakeRef(Physics_RefSystem_WorldGeo,Physics_RelationshipSystem_None,'\0',0);
     Com_sprintf(local_138,0x100,"worldcollision-clipmap");
-    iVar2 = Physics_GetContentsFromShapeList(g_worldCollision_WorldShapeList,0);
-    uVar3 = Physics_InstantiateStaticBody
-                      (param_1,phVar4,iVar1,local_138,"PM_Concrete",iVar2,&vec3_origin,
+    contents = Physics_GetContentsFromShapeList(g_worldCollision_WorldShapeList,0);
+    uVar2 = Physics_InstantiateStaticBody
+                      (worldId,shape,iVar1,local_138,"PM_Concrete",contents,&vec3_origin,
                        &quat_identity,true,true,false);
-    s_worldCollision_PhysicsInstances[(int)param_1] = uVar3;
-    if (uVar3 == 0xffffffff) {
+    s_worldCollision_PhysicsInstances[(int)worldId] = uVar2;
+    if (uVar2 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0xda,ASSERT_TYPE_ASSERT,
                          "(s_worldCollision_PhysicsInstances[worldId] != 0xFFFFFFFF)","%s");
     }
   }
-  ppCVar6 = g_worldCollision_CollisionTiles;
-  uVar8 = uVar5;
+  ppCVar4 = g_worldCollision_CollisionTiles;
+  uVar6 = uVar3;
   do {
-    uVar3 = (uint)uVar5;
-    if (*ppCVar6 != (CollisionTile *)0x0) {
-      if (0x3ff < uVar3) {
+    uVar2 = (uint)uVar3;
+    if (*ppCVar4 != (CollisionTile *)0x0) {
+      if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      uVar7 = 0x80000000 >> ((byte)uVar5 & 0x1f);
-      if ((s_worldCollision_TileSetupRequested.array[uVar8 >> 5] & uVar7) != 0) {
-        WorldCollision_InstantiateCollisionForCollisionTile(param_1,*ppCVar6);
-        if (0x3ff < uVar3) {
+      uVar5 = 0x80000000 >> ((byte)uVar3 & 0x1f);
+      if ((s_worldCollision_TileSetupRequested.array[uVar6 >> 5] & uVar5) != 0) {
+        WorldCollision_InstantiateCollisionForCollisionTile(worldId,*ppCVar4);
+        if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        s_worldCollision_TileSetup[(int)param_1].array[uVar8 >> 5] =
-             s_worldCollision_TileSetup[(int)param_1].array[uVar8 >> 5] | uVar7;
+        s_worldCollision_TileSetup[(int)worldId].array[uVar6 >> 5] =
+             s_worldCollision_TileSetup[(int)worldId].array[uVar6 >> 5] | uVar5;
       }
     }
-    uVar5 = (ulonglong)(uVar3 + 1);
-    uVar8 = uVar8 + 1;
-    ppCVar6 = ppCVar6 + 1;
-  } while (uVar3 + 1 < 0x400);
+    uVar3 = (ulonglong)(uVar2 + 1);
+    uVar6 = uVar6 + 1;
+    ppCVar4 = ppCVar4 + 1;
+  } while (uVar2 + 1 < 0x400);
   return;
 }
 
@@ -614,7 +617,7 @@ void __cdecl WorldCollision_InstantiateCollision(Physics_WorldId param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl WorldCollision_ShutdownCollision(Physics_WorldId param_1)
+void __cdecl WorldCollision_ShutdownCollision(Physics_WorldId worldId)
 
 {
   CollisionTile **ppCVar1;
@@ -624,44 +627,44 @@ void __cdecl WorldCollision_ShutdownCollision(Physics_WorldId param_1)
   lVar2 = 0x400;
   do {
     if (*ppCVar1 != (CollisionTile *)0x0) {
-      WorldCollision_ShutdownCollisionForCollisionTile(param_1,*ppCVar1);
+      WorldCollision_ShutdownCollisionForCollisionTile(worldId,*ppCVar1);
     }
     ppCVar1 = ppCVar1 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  s_worldCollision_TileSetup[(int)param_1].array[0] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[1] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[2] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[3] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[4] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[5] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[6] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[7] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[8] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[9] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[10] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0xb] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0xc] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0xd] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0xe] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0xf] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x10] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x11] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x12] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x13] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x14] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x15] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x16] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x17] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x18] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x19] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x1a] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x1b] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x1c] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x1d] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x1e] = 0;
-  s_worldCollision_TileSetup[(int)param_1].array[0x1f] = 0;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  s_worldCollision_TileSetup[(int)worldId].array[0] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[1] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[2] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[3] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[4] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[5] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[6] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[7] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[8] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[9] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[10] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0xb] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0xc] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0xd] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0xe] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0xf] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x10] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x11] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x12] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x13] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x14] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x15] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x16] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x17] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x18] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x19] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x1a] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x1b] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x1c] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x1d] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x1e] = 0;
+  s_worldCollision_TileSetup[(int)worldId].array[0x1f] = 0;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x117,ASSERT_TYPE_ASSERT,
@@ -670,9 +673,9 @@ void __cdecl WorldCollision_ShutdownCollision(Physics_WorldId param_1)
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_LAST]\n\t%i not in [%i, %i]"
                       );
   }
-  if (s_worldCollision_PhysicsInstances[(int)param_1] != 0xffffffff) {
-    Physics_DestroyInstance(param_1,s_worldCollision_PhysicsInstances[(int)param_1],false);
-    s_worldCollision_PhysicsInstances[(int)param_1] = 0xffffffff;
+  if (s_worldCollision_PhysicsInstances[(int)worldId] != 0xffffffff) {
+    Physics_DestroyInstance(worldId,s_worldCollision_PhysicsInstances[(int)worldId],false);
+    s_worldCollision_PhysicsInstances[(int)worldId] = 0xffffffff;
   }
   return;
 }
@@ -682,17 +685,17 @@ void __cdecl WorldCollision_ShutdownCollision(Physics_WorldId param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl WorldCollision_HasClipmapCollision(Physics_WorldId param_1)
+bool __cdecl WorldCollision_HasClipmapCollision(Physics_WorldId worldId)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x175,ASSERT_TYPE_ASSERT,
                        "(unsigned)( worldId ) < (unsigned)( PHYSICS_WORLD_ID_COUNT )",
                        "worldId doesn\'t index PHYSICS_WORLD_ID_COUNT\n\t%i not in [0, %i)");
   }
-  return s_worldCollision_PhysicsInstances[(int)param_1] != 0xffffffff;
+  return s_worldCollision_PhysicsInstances[(int)worldId] != 0xffffffff;
 }
 
 
@@ -701,17 +704,17 @@ bool __cdecl WorldCollision_HasClipmapCollision(Physics_WorldId param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __cdecl
-WorldCollision_HasCollisionTileCollision(Physics_WorldId param_1,uint param_2,uint param_3)
+WorldCollision_HasCollisionTileCollision(Physics_WorldId worldId,uint tileIndexX,uint tileIndexY)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x17f,ASSERT_TYPE_ASSERT,
                        "(unsigned)( worldId ) < (unsigned)( PHYSICS_WORLD_ID_COUNT )",
                        "worldId doesn\'t index PHYSICS_WORLD_ID_COUNT\n\t%i not in [0, %i)");
   }
-  if (0x1f < param_2) {
+  if (0x1f < tileIndexX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x180,ASSERT_TYPE_ASSERT,
@@ -719,7 +722,7 @@ WorldCollision_HasCollisionTileCollision(Physics_WorldId param_1,uint param_2,ui
                        "tileIndexX doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                       );
   }
-  if (0x1f < param_3) {
+  if (0x1f < tileIndexY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x181,ASSERT_TYPE_ASSERT,
@@ -727,7 +730,7 @@ WorldCollision_HasCollisionTileCollision(Physics_WorldId param_1,uint param_2,ui
                        "tileIndexY doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                       );
   }
-  return s_worldCollision_TilePhysicsInstances[param_2][param_3][(int)param_1] != 0xffffffff;
+  return s_worldCollision_TilePhysicsInstances[tileIndexX][tileIndexY][(int)worldId] != 0xffffffff;
 }
 
 
@@ -737,7 +740,7 @@ WorldCollision_HasCollisionTileCollision(Physics_WorldId param_1,uint param_2,ui
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __cdecl
-WorldCollision_IsCollisionReadyAt(Physics_WorldId param_1,vec2_t *param_2,short *param_3)
+WorldCollision_IsCollisionReadyAt(Physics_WorldId worldId,vec2_t *position,short *gridIdx)
 
 {
   float fVar1;
@@ -746,28 +749,28 @@ WorldCollision_IsCollisionReadyAt(Physics_WorldId param_1,vec2_t *param_2,short 
   uint uVar4;
   uint uVar5;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x18b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( worldId ) < (unsigned)( PHYSICS_WORLD_ID_COUNT )",
                        "worldId doesn\'t index PHYSICS_WORLD_ID_COUNT\n\t%i not in [0, %i)");
   }
-  if ((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-     (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) {
+  if ((((uint)position->v[0] & 0x7f800000) == 0x7f800000) ||
+     (((uint)position->v[1] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x18c,ASSERT_TYPE_ASSERT,"(!IS_NAN( position[0] ) && !IS_NAN( position[1] ))"
                        ,"%s");
   }
   if (s_worldCollision_NumTilesToExpect == 0) {
-    return s_worldCollision_PhysicsInstances[(int)param_1] != 0xffffffff;
+    return s_worldCollision_PhysicsInstances[(int)worldId] != 0xffffffff;
   }
-  fVar1 = param_2->v[1];
-  sVar2 = (short)(int)((param_2->v[0] - -131072.0) * 0.00012207031);
-  *param_3 = sVar2;
+  fVar1 = position->v[1];
+  sVar2 = (short)(int)((position->v[0] - -131072.0) * 0.00012207031);
+  *gridIdx = sVar2;
   uVar3 = (ushort)(int)((fVar1 - -131072.0) * 0.00012207031);
-  param_3[1] = uVar3;
+  gridIdx[1] = uVar3;
   if (((-1 < sVar2) && (sVar2 < 0x20)) && (uVar3 < 0x20)) {
     uVar4 = (uint)sVar2;
     uVar5 = (uint)(short)uVar3;
@@ -775,7 +778,7 @@ WorldCollision_IsCollisionReadyAt(Physics_WorldId param_1,vec2_t *param_2,short 
       if (g_worldCollision_CollisionTiles[uVar5 * 0x20 + uVar4]->havokTileShapeDataSize == 0) {
         return true;
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp"
                            ,0x17f,ASSERT_TYPE_ASSERT,
@@ -791,7 +794,7 @@ WorldCollision_IsCollisionReadyAt(Physics_WorldId param_1,vec2_t *param_2,short 
                           );
       }
       if (uVar5 < 0x20) {
-        return s_worldCollision_TilePhysicsInstances[uVar4][uVar5][(int)param_1] != 0xffffffff;
+        return s_worldCollision_TilePhysicsInstances[uVar4][uVar5][(int)worldId] != 0xffffffff;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
@@ -809,27 +812,27 @@ WorldCollision_IsCollisionReadyAt(Physics_WorldId param_1,vec2_t *param_2,short 
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl WorldCollision_HasCollisionForWorld(Physics_WorldId param_1)
+bool __cdecl WorldCollision_HasCollisionForWorld(Physics_WorldId worldId)
 
 {
   byte bVar1;
   ulonglong uVar2;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x1bd,ASSERT_TYPE_ASSERT,
                        "(unsigned)( worldId ) < (unsigned)( PHYSICS_WORLD_ID_COUNT )",
                        "worldId doesn\'t index PHYSICS_WORLD_ID_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_worldCollision_PhysicsInstances[(int)param_1] != 0xffffffff) {
+  if (s_worldCollision_PhysicsInstances[(int)worldId] != 0xffffffff) {
     return true;
   }
   uVar2 = 0;
   do {
     bVar1 = 0;
     do {
-      if (s_worldCollision_TilePhysicsInstances[uVar2][bVar1][(int)param_1] != 0xffffffff) {
+      if (s_worldCollision_TilePhysicsInstances[uVar2][bVar1][(int)worldId] != 0xffffffff) {
         return true;
       }
       bVar1 = bVar1 + 1;
@@ -908,21 +911,21 @@ bool __cdecl WorldCollision_HasCollision(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl WorldCollision_AddClipMap(clipMap_t *param_1)
+void __cdecl WorldCollision_AddClipMap(clipMap_t *clipMap)
 
 {
-  if (param_1 == (clipMap_t *)0x0) {
+  if (clipMap == (clipMap_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x1e5,ASSERT_TYPE_ASSERT,"( clipMap ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_1->havokWorldShapeDataSize == 0) {
+  if (clipMap->havokWorldShapeDataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x1e8,ASSERT_TYPE_ASSERT,"( clipMap->havokWorldShapeDataSize ) > ( 0 )",
                        "%s > %s\n\t%i, %i");
   }
-  if (param_1->havokWorldShapeData == (char *)0x0) {
+  if (clipMap->havokWorldShapeData == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x1e9,ASSERT_TYPE_ASSERT,"( clipMap->havokWorldShapeData ) != ( nullptr )",
@@ -936,7 +939,7 @@ void __cdecl WorldCollision_AddClipMap(clipMap_t *param_1)
   }
   g_worldCollision_WorldShapeList =
        Physics_AddShapeList
-                 (&param_1->havokWorldShapeData,&param_1->havokWorldShapeDataSize,param_1->name,0x13
+                 (&clipMap->havokWorldShapeData,&clipMap->havokWorldShapeDataSize,clipMap->name,0x13
                  );
   if (g_worldCollision_WorldShapeList == (HavokPhysicsShapeList *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -972,21 +975,21 @@ void __cdecl WorldCollision_AddClipMap(clipMap_t *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl WorldCollision_RemoveClipMap(clipMap_t *param_1)
+void __cdecl WorldCollision_RemoveClipMap(clipMap_t *clipMap)
 
 {
-  if (param_1 == (clipMap_t *)0x0) {
+  if (clipMap == (clipMap_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x1fe,ASSERT_TYPE_ASSERT,"( clipMap ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_1->havokWorldShapeDataSize == 0) {
+  if (clipMap->havokWorldShapeDataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x201,ASSERT_TYPE_ASSERT,"( clipMap->havokWorldShapeDataSize ) > ( 0 )",
                        "%s > %s\n\t%i, %i");
   }
-  if (param_1->havokWorldShapeData == (char *)0x0) {
+  if (clipMap->havokWorldShapeData == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x202,ASSERT_TYPE_ASSERT,"( clipMap->havokWorldShapeData ) != ( nullptr )",
@@ -1000,7 +1003,7 @@ void __cdecl WorldCollision_RemoveClipMap(clipMap_t *param_1)
   }
   Physics_SetMainShapeList((HavokPhysicsShapeList *)0x0);
   g_worldCollision_WorldShapeList = (HavokPhysicsShapeList *)0x0;
-  Physics_RemoveShapeList(param_1->havokWorldShapeData,param_1->havokWorldShapeDataSize);
+  Physics_RemoveShapeList(clipMap->havokWorldShapeData,clipMap->havokWorldShapeDataSize);
   return;
 }
 
@@ -1027,27 +1030,27 @@ void __cdecl WorldCollision_RemoveClipMap(clipMap_t *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl WorldCollision_ActivateMapEnts(MapEnts *param_1)
+void __cdecl WorldCollision_ActivateMapEnts(MapEnts *mapEnts)
 
 {
-  HavokPhysicsShapeList *pHVar1;
-  longlong lVar2;
+  HavokPhysicsShapeList *shapeList;
+  longlong lVar1;
   
-  lVar2 = 0;
-  if (g_worldCollision_MapEnts[0] != param_1) {
-    lVar2 = 8;
+  lVar1 = 0;
+  if (g_worldCollision_MapEnts[0] != mapEnts) {
+    lVar1 = 8;
   }
-  if (*(MapEnts **)((longlong)g_worldCollision_MapEnts + lVar2) != param_1) {
+  if (*(MapEnts **)((longlong)g_worldCollision_MapEnts + lVar1) != mapEnts) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x216,ASSERT_TYPE_ASSERT,
                        "( g_worldCollision_MapEnts[whichAsset] ) == ( mapEnts )",
                        "%s == %s\n\t%p, %p");
   }
-  pHVar1 = *(HavokPhysicsShapeList **)((longlong)s_worldCollision_MapEntsShapeLists + lVar2);
-  if (pHVar1 != (HavokPhysicsShapeList *)0x0) {
-    Physics_SetMainShapeList(pHVar1);
-    g_worldCollision_MapEntsShapeList = pHVar1;
+  shapeList = *(HavokPhysicsShapeList **)((longlong)s_worldCollision_MapEntsShapeLists + lVar1);
+  if (shapeList != (HavokPhysicsShapeList *)0x0) {
+    Physics_SetMainShapeList(shapeList);
+    g_worldCollision_MapEntsShapeList = shapeList;
   }
   return;
 }
@@ -1075,7 +1078,7 @@ void __cdecl WorldCollision_ActivateMapEnts(MapEnts *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl WorldCollision_AddMapEnts(MapEnts *param_1)
+void __cdecl WorldCollision_AddMapEnts(MapEnts *mapEnts)
 
 {
   HavokPhysicsShapeList *pHVar1;
@@ -1089,14 +1092,14 @@ void __cdecl WorldCollision_AddMapEnts(MapEnts *param_1)
                        "( g_worldCollision_MapEnts[whichAsset] ) == ( nullptr )",
                        "%s == %s\n\t%p, %p");
   }
-  *(MapEnts **)((longlong)g_worldCollision_MapEnts + uVar2) = param_1;
+  *(MapEnts **)((longlong)g_worldCollision_MapEnts + uVar2) = mapEnts;
   pHVar1 = Physics_AddShapeList
-                     (&param_1->havokEntsShapeData,&param_1->havokEntsShapeDataSize,param_1->name,
+                     (&mapEnts->havokEntsShapeData,&mapEnts->havokEntsShapeDataSize,mapEnts->name,
                       0x19);
   *(HavokPhysicsShapeList **)((longlong)s_worldCollision_MapEntsShapeLists + uVar2) = pHVar1;
   if ((pHVar1 != (HavokPhysicsShapeList *)0x0) &&
      (g_worldCollision_MapEntsShapeList == (HavokPhysicsShapeList *)0x0)) {
-    WorldCollision_ActivateMapEnts(param_1);
+    WorldCollision_ActivateMapEnts(mapEnts);
   }
   return;
 }
@@ -1125,33 +1128,33 @@ void __cdecl WorldCollision_AddMapEnts(MapEnts *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl WorldCollision_RemoveMapEnts(MapEnts *param_1)
+void __cdecl WorldCollision_RemoveMapEnts(MapEnts *mapEnts)
 
 {
   HavokPhysicsShapeList *pHVar1;
-  HavokPhysicsShapeList *pHVar2;
-  ulonglong uVar3;
+  HavokPhysicsShapeList *shapeList;
+  ulonglong uVar2;
   
-  uVar3 = (ulonglong)(g_worldCollision_MapEnts[0] != param_1);
-  if (g_worldCollision_MapEnts[uVar3] != param_1) {
+  uVar2 = (ulonglong)(g_worldCollision_MapEnts[0] != mapEnts);
+  if (g_worldCollision_MapEnts[uVar2] != mapEnts) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x245,ASSERT_TYPE_ASSERT,
                        "( g_worldCollision_MapEnts[whichAsset] ) == ( mapEnts )",
                        "%s == %s\n\t%p, %p");
   }
-  pHVar1 = s_worldCollision_MapEntsShapeLists[1 - uVar3];
-  pHVar2 = g_worldCollision_WorldShapeList;
+  pHVar1 = s_worldCollision_MapEntsShapeLists[1 - uVar2];
+  shapeList = g_worldCollision_WorldShapeList;
   if (pHVar1 != (HavokPhysicsShapeList *)0x0) {
-    pHVar2 = pHVar1;
+    shapeList = pHVar1;
   }
-  Physics_SetMainShapeList(pHVar2);
-  if (param_1->havokEntsShapeData != (char *)0x0) {
-    Physics_RemoveShapeList(param_1->havokEntsShapeData,param_1->havokEntsShapeDataSize);
-    s_worldCollision_MapEntsShapeLists[uVar3] = (HavokPhysicsShapeList *)0x0;
+  Physics_SetMainShapeList(shapeList);
+  if (mapEnts->havokEntsShapeData != (char *)0x0) {
+    Physics_RemoveShapeList(mapEnts->havokEntsShapeData,mapEnts->havokEntsShapeDataSize);
+    s_worldCollision_MapEntsShapeLists[uVar2] = (HavokPhysicsShapeList *)0x0;
   }
-  g_worldCollision_MapEntsShapeList = s_worldCollision_MapEntsShapeLists[1 - uVar3];
-  g_worldCollision_MapEnts[uVar3] = (MapEnts *)0x0;
+  g_worldCollision_MapEntsShapeList = s_worldCollision_MapEntsShapeLists[1 - uVar2];
+  g_worldCollision_MapEnts[uVar2] = (MapEnts *)0x0;
   return;
 }
 
@@ -1177,7 +1180,7 @@ void __cdecl WorldCollision_RemoveMapEnts(MapEnts *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl WorldCollision_SwapMapEnts(MapEnts *param_1,MapEnts *param_2)
+void __cdecl WorldCollision_SwapMapEnts(MapEnts *from,MapEnts *to)
 
 {
   HavokPhysicsShapeList *pHVar1;
@@ -1185,7 +1188,7 @@ void __cdecl WorldCollision_SwapMapEnts(MapEnts *param_1,MapEnts *param_2)
   pHVar1 = s_worldCollision_MapEntsShapeLists[1];
   s_worldCollision_MapEntsShapeLists[1] = s_worldCollision_MapEntsShapeLists[0];
   s_worldCollision_MapEntsShapeLists[0] = pHVar1;
-  WorldCollision_ActivateMapEnts(param_2);
+  WorldCollision_ActivateMapEnts(to);
   return;
 }
 
@@ -1211,22 +1214,22 @@ void __cdecl WorldCollision_SwapMapEnts(MapEnts *param_1,MapEnts *param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl WorldCollision_MoveMapEnts(MapEnts *param_1,MapEnts *param_2)
+void __cdecl WorldCollision_MoveMapEnts(MapEnts *from,MapEnts *to)
 
 {
   longlong lVar1;
   
   lVar1 = 0;
-  if (g_worldCollision_MapEnts[0] != param_1) {
+  if (g_worldCollision_MapEnts[0] != from) {
     lVar1 = 8;
   }
-  if (*(MapEnts **)((longlong)g_worldCollision_MapEnts + lVar1) != param_1) {
+  if (*(MapEnts **)((longlong)g_worldCollision_MapEnts + lVar1) != from) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x26a,ASSERT_TYPE_ASSERT,
                        "( g_worldCollision_MapEnts[whichAsset] ) == ( from )","%s == %s\n\t%p, %p");
   }
-  *(MapEnts **)((longlong)g_worldCollision_MapEnts + lVar1) = param_2;
+  *(MapEnts **)((longlong)g_worldCollision_MapEnts + lVar1) = to;
   return;
 }
 
@@ -1250,7 +1253,7 @@ int __cdecl WorldCollision_GetMapEntsShapeCount(void)
 // 1418B17E0  WorldCollision_GetMapEntsShape  (worldcollision/worldcollision.cpp:639)
 // global g_worldCollision_MapEntsShapeList 14ff84e88 HighGlobal HavokPhysicsShapeList * (8)
 
-hknpShape * __cdecl WorldCollision_GetMapEntsShape(uint param_1)
+hknpShape * __cdecl WorldCollision_GetMapEntsShape(uint index)
 
 {
   uint uVar1;
@@ -1263,7 +1266,7 @@ hknpShape * __cdecl WorldCollision_GetMapEntsShape(uint param_1)
                        "( g_worldCollision_MapEntsShapeList ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
   uVar1 = Physics_GetNumShapesInShapeList(g_worldCollision_MapEntsShapeList);
-  if (uVar1 <= param_1) {
+  if (uVar1 <= index) {
     if (g_worldCollision_MapEntsShapeList != (HavokPhysicsShapeList *)0x0) {
       Physics_GetNumShapesInShapeList(g_worldCollision_MapEntsShapeList);
     }
@@ -1274,7 +1277,7 @@ hknpShape * __cdecl WorldCollision_GetMapEntsShape(uint param_1)
                        "index doesn\'t index WorldCollision_GetMapEntsShapeCount()\n\t%i not in [0, %i)"
                       );
   }
-  phVar2 = Physics_GetShapeFromShapeList(g_worldCollision_MapEntsShapeList,param_1);
+  phVar2 = Physics_GetShapeFromShapeList(g_worldCollision_MapEntsShapeList,index);
   return phVar2;
 }
 
@@ -1282,7 +1285,7 @@ hknpShape * __cdecl WorldCollision_GetMapEntsShape(uint param_1)
 // 1418B1A20  WorldCollision_GetMapEntsShapeName  (worldcollision/worldcollision.cpp:648)
 // global g_worldCollision_MapEntsShapeList 14ff84e88 HighGlobal HavokPhysicsShapeList * (8)
 
-char * __cdecl WorldCollision_GetMapEntsShapeName(uint param_1)
+char * __cdecl WorldCollision_GetMapEntsShapeName(uint index)
 
 {
   uint uVar1;
@@ -1295,7 +1298,7 @@ char * __cdecl WorldCollision_GetMapEntsShapeName(uint param_1)
                        "( g_worldCollision_MapEntsShapeList ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
   uVar1 = Physics_GetNumShapesInShapeList(g_worldCollision_MapEntsShapeList);
-  if (uVar1 <= param_1) {
+  if (uVar1 <= index) {
     Physics_GetNumShapesInShapeList(g_worldCollision_MapEntsShapeList);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
@@ -1305,7 +1308,7 @@ char * __cdecl WorldCollision_GetMapEntsShapeName(uint param_1)
                        "index doesn\'t index Physics_GetNumShapesInShapeList( g_worldCollision_MapEntsShapeList )\n\t%i not in [0, %i)"
                       );
   }
-  pcVar2 = Physics_GetShapeNameFromShapeList(g_worldCollision_MapEntsShapeList,param_1);
+  pcVar2 = Physics_GetShapeNameFromShapeList(g_worldCollision_MapEntsShapeList,index);
   return pcVar2;
 }
 
@@ -1313,7 +1316,7 @@ char * __cdecl WorldCollision_GetMapEntsShapeName(uint param_1)
 // 1418B1900  WorldCollision_GetMapEntsShapeContents  (worldcollision/worldcollision.cpp:658)
 // global g_worldCollision_MapEntsShapeList 14ff84e88 HighGlobal HavokPhysicsShapeList * (8)
 
-int __cdecl WorldCollision_GetMapEntsShapeContents(uint param_1)
+int __cdecl WorldCollision_GetMapEntsShapeContents(uint index)
 
 {
   uint uVar1;
@@ -1326,7 +1329,7 @@ int __cdecl WorldCollision_GetMapEntsShapeContents(uint param_1)
                        "( g_worldCollision_MapEntsShapeList ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
   uVar1 = Physics_GetNumShapesInShapeList(g_worldCollision_MapEntsShapeList);
-  if (uVar1 <= param_1) {
+  if (uVar1 <= index) {
     Physics_GetNumShapesInShapeList(g_worldCollision_MapEntsShapeList);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
@@ -1336,7 +1339,7 @@ int __cdecl WorldCollision_GetMapEntsShapeContents(uint param_1)
                        "index doesn\'t index Physics_GetNumShapesInShapeList( g_worldCollision_MapEntsShapeList )\n\t%i not in [0, %i)"
                       );
   }
-  iVar2 = Physics_GetContentsFromShapeList(g_worldCollision_MapEntsShapeList,param_1);
+  iVar2 = Physics_GetContentsFromShapeList(g_worldCollision_MapEntsShapeList,index);
   return iVar2;
 }
 
@@ -1346,7 +1349,7 @@ int __cdecl WorldCollision_GetMapEntsShapeContents(uint param_1)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl WorldCollision_AddCollisionTile_Internal(CollisionTile *param_1)
+void __cdecl WorldCollision_AddCollisionTile_Internal(CollisionTile *collisionTile)
 
 {
   byte bVar1;
@@ -1360,14 +1363,14 @@ void __cdecl WorldCollision_AddCollisionTile_Internal(CollisionTile *param_1)
   Var local_30;
   
   phVar5 = (hknpShape *)0x0;
-  if (param_1 == (CollisionTile *)0x0) {
+  if (collisionTile == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x29f,ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (param_1->index != 0x400) {
-    if (0x3ff < param_1->index) {
+  if (collisionTile->index != 0x400) {
+    if (0x3ff < collisionTile->index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2a4,ASSERT_TYPE_ASSERT,
@@ -1376,7 +1379,7 @@ void __cdecl WorldCollision_AddCollisionTile_Internal(CollisionTile *param_1)
                          "collisionTile->index doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)"
                         );
     }
-    if (0x1f < param_1->gridId[0]) {
+    if (0x1f < collisionTile->gridId[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2a5,ASSERT_TYPE_ASSERT,
@@ -1385,7 +1388,7 @@ void __cdecl WorldCollision_AddCollisionTile_Internal(CollisionTile *param_1)
                          "collisionTile->gridId[0] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    if (0x1f < param_1->gridId[1]) {
+    if (0x1f < collisionTile->gridId[1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2a6,ASSERT_TYPE_ASSERT,
@@ -1394,7 +1397,7 @@ void __cdecl WorldCollision_AddCollisionTile_Internal(CollisionTile *param_1)
                          "collisionTile->gridId[1] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    if (0x1f < param_1->gridId[0]) {
+    if (0x1f < collisionTile->gridId[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2ac,ASSERT_TYPE_ASSERT,
@@ -1402,7 +1405,7 @@ void __cdecl WorldCollision_AddCollisionTile_Internal(CollisionTile *param_1)
                          "gridId[0] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    if (0x1f < param_1->gridId[1]) {
+    if (0x1f < collisionTile->gridId[1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2ad,ASSERT_TYPE_ASSERT,
@@ -1410,8 +1413,8 @@ void __cdecl WorldCollision_AddCollisionTile_Internal(CollisionTile *param_1)
                          "gridId[1] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    bVar1 = param_1->gridId[0];
-    bVar2 = param_1->gridId[1];
+    bVar1 = collisionTile->gridId[0];
+    bVar2 = collisionTile->gridId[1];
     if (s_worldCollision_TilePhysicsInstances[bVar1][bVar2][0] != 0xffffffff) {
       _DAT_00000000 = 5;
     }
@@ -1436,23 +1439,23 @@ void __cdecl WorldCollision_AddCollisionTile_Internal(CollisionTile *param_1)
     if (s_worldCollision_TilePhysicsInstances[bVar1][bVar2][7] != 0xffffffff) {
       _DAT_00000000 = 5;
     }
-    if (g_worldCollision_CollisionTiles[param_1->index] != (CollisionTile *)0x0) {
+    if (g_worldCollision_CollisionTiles[collisionTile->index] != (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          700,ASSERT_TYPE_ASSERT,
                          "( g_worldCollision_CollisionTiles[collisionTile->index] ) == ( nullptr )",
                          "%s == %s\n\t%p, %p");
     }
-    g_worldCollision_CollisionTiles[param_1->index] = param_1;
-    if ((param_1->havokTileShapeData != (char *)0x0) &&
-       (uVar4 = (ulonglong)param_1->index,
+    g_worldCollision_CollisionTiles[collisionTile->index] = collisionTile;
+    if ((collisionTile->havokTileShapeData != (char *)0x0) &&
+       (uVar4 = (ulonglong)collisionTile->index,
        g_worldCollision_CollisionTileShapes[uVar4] == (hknpShape *)0x0)) {
-      phVar6 = (hknpShape *)param_1->havokTileShapePointer;
-      if ((hknpShape *)param_1->havokTileShapePointer == (hknpShape *)0x0) {
+      phVar6 = (hknpShape *)collisionTile->havokTileShapePointer;
+      if ((hknpShape *)collisionTile->havokTileShapePointer == (hknpShape *)0x0) {
         this = hkSerialize::InplaceLoad::InplaceLoad(&local_40);
         hkSerialize::InplaceLoad::toVar
-                  (this,&local_30,param_1->havokTileShapeData,
-                   (ulonglong)param_1->havokTileShapeDataSize,
+                  (this,&local_30,collisionTile->havokTileShapeData,
+                   (ulonglong)collisionTile->havokTileShapeDataSize,
                    (QualifiedType<hkReflect::Type>)0x148710660);
         if (local_30.m_addr == (hknpShape *)0x0) {
           if (((ulonglong)local_30.m_impl & 1) != 0) {
@@ -1478,8 +1481,8 @@ void __cdecl WorldCollision_AddCollisionTile_Internal(CollisionTile *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp"
                              ,0x2cd,ASSERT_TYPE_ASSERT,"(shape)","%s");
         }
-        param_1->havokTileShapePointer = (char *)phVar5;
-        uVar4 = (ulonglong)param_1->index;
+        collisionTile->havokTileShapePointer = (char *)phVar5;
+        uVar4 = (ulonglong)collisionTile->index;
         phVar6 = phVar5;
       }
       if (g_worldCollision_CollisionTileShapes[uVar4] != (hknpShape *)0x0) {
@@ -1489,7 +1492,7 @@ void __cdecl WorldCollision_AddCollisionTile_Internal(CollisionTile *param_1)
                            "( g_worldCollision_CollisionTileShapes[collisionTile->index] ) == ( nullptr )"
                            ,"%s == %s\n\t%p, %p");
       }
-      g_worldCollision_CollisionTileShapes[param_1->index] = phVar6;
+      g_worldCollision_CollisionTileShapes[collisionTile->index] = phVar6;
     }
   }
   return;
@@ -1501,27 +1504,27 @@ void __cdecl WorldCollision_AddCollisionTile_Internal(CollisionTile *param_1)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl WorldCollision_RemoveCollisionTile_Internal(CollisionTile *param_1)
+void __cdecl WorldCollision_RemoveCollisionTile_Internal(CollisionTile *collisionTile)
 
 {
   byte bVar1;
   byte bVar2;
   
-  if (param_1 == (CollisionTile *)0x0) {
+  if (collisionTile == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x2e2,ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (param_1->index != 0x400) {
-    if (g_worldCollision_CollisionTiles[param_1->index] != param_1) {
+  if (collisionTile->index != 0x400) {
+    if (g_worldCollision_CollisionTiles[collisionTile->index] != collisionTile) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2e9,ASSERT_TYPE_ASSERT,
                          "( g_worldCollision_CollisionTiles[collisionTile->index] ) == ( collisionTile )"
                          ,"%s == %s\n\t%p, %p");
     }
-    if (0x1f < param_1->gridId[0]) {
+    if (0x1f < collisionTile->gridId[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2f0,ASSERT_TYPE_ASSERT,
@@ -1529,7 +1532,7 @@ void __cdecl WorldCollision_RemoveCollisionTile_Internal(CollisionTile *param_1)
                          "gridId[0] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    if (0x1f < param_1->gridId[1]) {
+    if (0x1f < collisionTile->gridId[1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2f1,ASSERT_TYPE_ASSERT,
@@ -1537,8 +1540,8 @@ void __cdecl WorldCollision_RemoveCollisionTile_Internal(CollisionTile *param_1)
                          "gridId[1] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    bVar1 = param_1->gridId[0];
-    bVar2 = param_1->gridId[1];
+    bVar1 = collisionTile->gridId[0];
+    bVar2 = collisionTile->gridId[1];
     if (s_worldCollision_TilePhysicsInstances[bVar1][bVar2][0] != 0xffffffff) {
       _DAT_00000000 = 5;
     }
@@ -1563,10 +1566,10 @@ void __cdecl WorldCollision_RemoveCollisionTile_Internal(CollisionTile *param_1)
     if (s_worldCollision_TilePhysicsInstances[bVar1][bVar2][7] != 0xffffffff) {
       _DAT_00000000 = 5;
     }
-    if (param_1->havokTileShapeData != (char *)0x0) {
-      g_worldCollision_CollisionTileShapes[param_1->index] = (hknpShape *)0x0;
+    if (collisionTile->havokTileShapeData != (char *)0x0) {
+      g_worldCollision_CollisionTileShapes[collisionTile->index] = (hknpShape *)0x0;
     }
-    g_worldCollision_CollisionTiles[param_1->index] = (CollisionTile *)0x0;
+    g_worldCollision_CollisionTiles[collisionTile->index] = (CollisionTile *)0x0;
   }
   return;
 }
@@ -1577,7 +1580,7 @@ void __cdecl WorldCollision_RemoveCollisionTile_Internal(CollisionTile *param_1)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl WorldCollision_AddCollisionTile(CollisionTile *param_1)
+void __cdecl WorldCollision_AddCollisionTile(CollisionTile *collisionTile)
 
 {
   byte bVar1;
@@ -1591,14 +1594,14 @@ void __cdecl WorldCollision_AddCollisionTile(CollisionTile *param_1)
   Var VStack_30;
   
   phVar5 = (hknpShape *)0x0;
-  if (param_1 == (CollisionTile *)0x0) {
+  if (collisionTile == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x29f,ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (param_1->index != 0x400) {
-    if (0x3ff < param_1->index) {
+  if (collisionTile->index != 0x400) {
+    if (0x3ff < collisionTile->index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2a4,ASSERT_TYPE_ASSERT,
@@ -1607,7 +1610,7 @@ void __cdecl WorldCollision_AddCollisionTile(CollisionTile *param_1)
                          "collisionTile->index doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)"
                         );
     }
-    if (0x1f < param_1->gridId[0]) {
+    if (0x1f < collisionTile->gridId[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2a5,ASSERT_TYPE_ASSERT,
@@ -1616,7 +1619,7 @@ void __cdecl WorldCollision_AddCollisionTile(CollisionTile *param_1)
                          "collisionTile->gridId[0] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    if (0x1f < param_1->gridId[1]) {
+    if (0x1f < collisionTile->gridId[1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2a6,ASSERT_TYPE_ASSERT,
@@ -1625,7 +1628,7 @@ void __cdecl WorldCollision_AddCollisionTile(CollisionTile *param_1)
                          "collisionTile->gridId[1] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    if (0x1f < param_1->gridId[0]) {
+    if (0x1f < collisionTile->gridId[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2ac,ASSERT_TYPE_ASSERT,
@@ -1633,7 +1636,7 @@ void __cdecl WorldCollision_AddCollisionTile(CollisionTile *param_1)
                          "gridId[0] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    if (0x1f < param_1->gridId[1]) {
+    if (0x1f < collisionTile->gridId[1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x2ad,ASSERT_TYPE_ASSERT,
@@ -1641,8 +1644,8 @@ void __cdecl WorldCollision_AddCollisionTile(CollisionTile *param_1)
                          "gridId[1] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    bVar1 = param_1->gridId[0];
-    bVar2 = param_1->gridId[1];
+    bVar1 = collisionTile->gridId[0];
+    bVar2 = collisionTile->gridId[1];
     if (s_worldCollision_TilePhysicsInstances[bVar1][bVar2][0] != 0xffffffff) {
       _DAT_00000000 = 5;
     }
@@ -1667,23 +1670,23 @@ void __cdecl WorldCollision_AddCollisionTile(CollisionTile *param_1)
     if (s_worldCollision_TilePhysicsInstances[bVar1][bVar2][7] != 0xffffffff) {
       _DAT_00000000 = 5;
     }
-    if (g_worldCollision_CollisionTiles[param_1->index] != (CollisionTile *)0x0) {
+    if (g_worldCollision_CollisionTiles[collisionTile->index] != (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          700,ASSERT_TYPE_ASSERT,
                          "( g_worldCollision_CollisionTiles[collisionTile->index] ) == ( nullptr )",
                          "%s == %s\n\t%p, %p");
     }
-    g_worldCollision_CollisionTiles[param_1->index] = param_1;
-    if ((param_1->havokTileShapeData != (char *)0x0) &&
-       (uVar4 = (ulonglong)param_1->index,
+    g_worldCollision_CollisionTiles[collisionTile->index] = collisionTile;
+    if ((collisionTile->havokTileShapeData != (char *)0x0) &&
+       (uVar4 = (ulonglong)collisionTile->index,
        g_worldCollision_CollisionTileShapes[uVar4] == (hknpShape *)0x0)) {
-      phVar6 = (hknpShape *)param_1->havokTileShapePointer;
-      if ((hknpShape *)param_1->havokTileShapePointer == (hknpShape *)0x0) {
+      phVar6 = (hknpShape *)collisionTile->havokTileShapePointer;
+      if ((hknpShape *)collisionTile->havokTileShapePointer == (hknpShape *)0x0) {
         this = hkSerialize::InplaceLoad::InplaceLoad(&IStack_40);
         hkSerialize::InplaceLoad::toVar
-                  (this,&VStack_30,param_1->havokTileShapeData,
-                   (ulonglong)param_1->havokTileShapeDataSize,
+                  (this,&VStack_30,collisionTile->havokTileShapeData,
+                   (ulonglong)collisionTile->havokTileShapeDataSize,
                    (QualifiedType<hkReflect::Type>)0x148710660);
         if (VStack_30.m_addr == (hknpShape *)0x0) {
           if (((ulonglong)VStack_30.m_impl & 1) != 0) {
@@ -1709,8 +1712,8 @@ void __cdecl WorldCollision_AddCollisionTile(CollisionTile *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp"
                              ,0x2cd,ASSERT_TYPE_ASSERT,"(shape)","%s");
         }
-        param_1->havokTileShapePointer = (char *)phVar5;
-        uVar4 = (ulonglong)param_1->index;
+        collisionTile->havokTileShapePointer = (char *)phVar5;
+        uVar4 = (ulonglong)collisionTile->index;
         phVar6 = phVar5;
       }
       if (g_worldCollision_CollisionTileShapes[uVar4] != (hknpShape *)0x0) {
@@ -1720,7 +1723,7 @@ void __cdecl WorldCollision_AddCollisionTile(CollisionTile *param_1)
                            "( g_worldCollision_CollisionTileShapes[collisionTile->index] ) == ( nullptr )"
                            ,"%s == %s\n\t%p, %p");
       }
-      g_worldCollision_CollisionTileShapes[param_1->index] = phVar6;
+      g_worldCollision_CollisionTileShapes[collisionTile->index] = phVar6;
     }
   }
   return;
@@ -1729,17 +1732,17 @@ void __cdecl WorldCollision_AddCollisionTile(CollisionTile *param_1)
 
 // 1418B37D0  WorldCollision_RemoveCollisionTile  (worldcollision/worldcollision.cpp:787)
 
-void __cdecl WorldCollision_RemoveCollisionTile(CollisionTile *param_1)
+void __cdecl WorldCollision_RemoveCollisionTile(CollisionTile *collisionTile)
 
 {
   uint uVar1;
   
-  if (param_1 == (CollisionTile *)0x0) {
+  if (collisionTile == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x315,ASSERT_TYPE_ASSERT,"(collisionTile)","%s");
   }
-  uVar1 = param_1->index;
+  uVar1 = collisionTile->index;
   if (uVar1 != 0x400) {
     if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1756,14 +1759,14 @@ void __cdecl WorldCollision_RemoveCollisionTile(CollisionTile *param_1)
                          ,"%s");
     }
   }
-  WorldCollision_RemoveCollisionTile_Internal(param_1);
+  WorldCollision_RemoveCollisionTile_Internal(collisionTile);
   return;
 }
 
 
 // 1418B4AE0  WorldCollision_SwapCollisionTile  (worldcollision/worldcollision.cpp:798)
 
-void __cdecl WorldCollision_SwapCollisionTile(CollisionTile *param_1,CollisionTile *param_2)
+void __cdecl WorldCollision_SwapCollisionTile(CollisionTile *from,CollisionTile *to)
 
 {
   return;
@@ -1772,28 +1775,28 @@ void __cdecl WorldCollision_SwapCollisionTile(CollisionTile *param_1,CollisionTi
 
 // 1418B35B0  WorldCollision_MovingCollisionTile  (worldcollision/worldcollision.cpp:805)
 
-void __cdecl WorldCollision_MovingCollisionTile(CollisionTile *param_1,CollisionTile *param_2)
+void __cdecl WorldCollision_MovingCollisionTile(CollisionTile *from,CollisionTile *to)
 
 {
-  WorldCollision_RemoveCollisionTile_Internal(param_1);
-  WorldCollision_RemoveCollisionTile_Internal(param_2);
+  WorldCollision_RemoveCollisionTile_Internal(from);
+  WorldCollision_RemoveCollisionTile_Internal(to);
   return;
 }
 
 
 // 1418B35A0  WorldCollision_MovedCollisionTile  (worldcollision/worldcollision.cpp:813)
 
-void __cdecl WorldCollision_MovedCollisionTile(CollisionTile *param_1,CollisionTile *param_2)
+void __cdecl WorldCollision_MovedCollisionTile(CollisionTile *from,CollisionTile *to)
 
 {
-  WorldCollision_AddCollisionTile_Internal(param_2);
+  WorldCollision_AddCollisionTile_Internal(to);
   return;
 }
 
 
 // 1418B1340  WorldCollision_CopyCollisionTile  (worldcollision/worldcollision.cpp:820)
 
-void __cdecl WorldCollision_CopyCollisionTile(CollisionTile *param_1,CollisionTile *param_2)
+void __cdecl WorldCollision_CopyCollisionTile(CollisionTile *from,CollisionTile *to)
 
 {
   return;
@@ -1802,10 +1805,10 @@ void __cdecl WorldCollision_CopyCollisionTile(CollisionTile *param_1,CollisionTi
 
 // 1418B3D00  WorldCollision_RequestSetupTile  (worldcollision/worldcollision.cpp:828)
 
-void __cdecl WorldCollision_RequestSetupTile(uint param_1)
+void __cdecl WorldCollision_RequestSetupTile(uint collisionTileIdx)
 
 {
-  if (0x3ff < param_1) {
+  if (0x3ff < collisionTileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x33d,ASSERT_TYPE_ASSERT,
@@ -1813,19 +1816,19 @@ void __cdecl WorldCollision_RequestSetupTile(uint param_1)
                        "collisionTileIdx doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)"
                       );
   }
-  s_worldCollision_TileSetupRequested.array[param_1 >> 5] =
-       s_worldCollision_TileSetupRequested.array[param_1 >> 5] |
-       0x80000000U >> ((byte)param_1 & 0x1f);
+  s_worldCollision_TileSetupRequested.array[collisionTileIdx >> 5] =
+       s_worldCollision_TileSetupRequested.array[collisionTileIdx >> 5] |
+       0x80000000U >> ((byte)collisionTileIdx & 0x1f);
   return;
 }
 
 
 // 1418B3E00  WorldCollision_RequestShutdownTile  (worldcollision/worldcollision.cpp:838)
 
-void __cdecl WorldCollision_RequestShutdownTile(uint param_1)
+void __cdecl WorldCollision_RequestShutdownTile(uint collisionTileIdx)
 
 {
-  if (0x3ff < param_1) {
+  if (0x3ff < collisionTileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x347,ASSERT_TYPE_ASSERT,
@@ -1833,9 +1836,9 @@ void __cdecl WorldCollision_RequestShutdownTile(uint param_1)
                        "collisionTileIdx doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)"
                       );
   }
-  s_worldCollision_TileSetupRequested.array[param_1 >> 5] =
-       s_worldCollision_TileSetupRequested.array[param_1 >> 5] &
-       ~(0x80000000U >> ((byte)param_1 & 0x1f));
+  s_worldCollision_TileSetupRequested.array[collisionTileIdx >> 5] =
+       s_worldCollision_TileSetupRequested.array[collisionTileIdx >> 5] &
+       ~(0x80000000U >> ((byte)collisionTileIdx & 0x1f));
   return;
 }
 
@@ -1844,7 +1847,7 @@ void __cdecl WorldCollision_RequestShutdownTile(uint param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl WorldCollision_IsTileSetup(uint param_1)
+bool __cdecl WorldCollision_IsTileSetup(uint collisionTileIdx)
 
 {
   uint uVar1;
@@ -1866,17 +1869,17 @@ bool __cdecl WorldCollision_IsTileSetup(uint param_1)
   if (bVar2) {
     local_res10 = 1;
     lVar6 = 2;
-    puVar3 = s_worldCollision_TileSetup[0].array + (param_1 >> 5);
+    puVar3 = s_worldCollision_TileSetup[0].array + (collisionTileIdx >> 5);
     bVar4 = bVar5;
     do {
-      if (0x3ff < param_1) {
+      if (0x3ff < collisionTileIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
       bVar5 = 0;
-      if ((*puVar3 & 0x80000000U >> ((byte)param_1 & 0x1f)) != 0) {
+      if ((*puVar3 & 0x80000000U >> ((byte)collisionTileIdx & 0x1f)) != 0) {
         bVar5 = bVar4;
       }
       puVar3 = puVar3 + 0x20;
@@ -1891,10 +1894,10 @@ bool __cdecl WorldCollision_IsTileSetup(uint param_1)
     bVar2 = Physics_AreClientWorldsCreated(local_res18);
     if ((bVar2) && (local_res10 = 1, lVar8 <= lVar6)) {
       puVar3 = (uint *)((longlong)s_worldCollision_TileSetup[0].array +
-                       local_48 + (ulonglong)(param_1 >> 5) * 4);
+                       local_48 + (ulonglong)(collisionTileIdx >> 5) * 4);
       lVar7 = (lVar6 - lVar8) + 1;
       do {
-        if (0x3ff < param_1) {
+        if (0x3ff < collisionTileIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -1902,7 +1905,7 @@ bool __cdecl WorldCollision_IsTileSetup(uint param_1)
         }
         uVar1 = *puVar3;
         puVar3 = puVar3 + -0x20;
-        bVar5 = bVar5 & (uVar1 & 0x80000000U >> ((byte)param_1 & 0x1f)) != 0;
+        bVar5 = bVar5 & (uVar1 & 0x80000000U >> ((byte)collisionTileIdx & 0x1f)) != 0;
         lVar7 = lVar7 + -1;
       } while (lVar7 != 0);
     }
@@ -1920,7 +1923,7 @@ bool __cdecl WorldCollision_IsTileSetup(uint param_1)
 /* WARNING: Removing unreachable block (ram,0x0001418b3f90) */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl WorldCollision_SetupTileCollision(Physics_WorldId param_1)
+void __cdecl WorldCollision_SetupTileCollision(Physics_WorldId worldId)
 
 {
   uint *puVar1;
@@ -1930,7 +1933,7 @@ void __cdecl WorldCollision_SetupTileCollision(Physics_WorldId param_1)
   ulonglong uVar5;
   CollisionTile **ppCVar6;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x374,ASSERT_TYPE_ASSERT,
@@ -1950,21 +1953,21 @@ void __cdecl WorldCollision_SetupTileCollision(Physics_WorldId param_1)
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((s_worldCollision_TileSetup[(int)param_1].array[uVar2] & uVar4) == 0) goto LAB_1418b4105;
+      if ((s_worldCollision_TileSetup[(int)worldId].array[uVar2] & uVar4) == 0) goto LAB_1418b4105;
       if (*ppCVar6 == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp"
                            ,0x37c,ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )",
                            "%s != %s\n\t%p, %p");
       }
-      WorldCollision_ShutdownCollisionForCollisionTile(param_1,*ppCVar6);
+      WorldCollision_ShutdownCollisionForCollisionTile(worldId,*ppCVar6);
       if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      puVar1 = s_worldCollision_TileSetup[(int)param_1].array + uVar2;
+      puVar1 = s_worldCollision_TileSetup[(int)worldId].array + uVar2;
       *puVar1 = *puVar1 & ~uVar4;
     }
     else {
@@ -1982,16 +1985,16 @@ LAB_1418b4105:
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if (((s_worldCollision_TileSetup[(int)param_1].array[uVar2] & uVar4) == 0) &&
+        if (((s_worldCollision_TileSetup[(int)worldId].array[uVar2] & uVar4) == 0) &&
            (*ppCVar6 != (CollisionTile *)0x0)) {
-          WorldCollision_InstantiateCollisionForCollisionTile(param_1,*ppCVar6);
+          WorldCollision_InstantiateCollisionForCollisionTile(worldId,*ppCVar6);
           if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          puVar1 = s_worldCollision_TileSetup[(int)param_1].array + uVar2;
+          puVar1 = s_worldCollision_TileSetup[(int)worldId].array + uVar2;
           *puVar1 = *puVar1 | uVar4;
         }
       }
@@ -2018,58 +2021,58 @@ void __cdecl WorldCollision_ForceSyncSetupRequests(void)
   bool bVar1;
   ulonglong uVar2;
   uint uVar3;
-  Physics_WorldId PVar4;
+  Physics_WorldId worldId;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  Physics_WorldId PVar8;
-  ulonglong uVar9;
-  bitarray<1024> *pbVar10;
-  CollisionTile **ppCVar11;
+  uint uVar6;
+  Physics_WorldId PVar7;
+  ulonglong uVar8;
+  bitarray<1024> *pbVar9;
+  CollisionTile **ppCVar10;
   
   bVar1 = Physics_AreServerWorldsCreated();
-  uVar6 = 0;
+  uVar5 = 0;
   if (bVar1) {
-    pbVar10 = s_worldCollision_TileSetup;
-    uVar5 = uVar6;
+    pbVar9 = s_worldCollision_TileSetup;
+    uVar4 = uVar5;
     do {
-      PVar8 = (Physics_WorldId)uVar5;
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar8) {
+      PVar7 = (Physics_WorldId)uVar4;
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp"
                            ,0x374,ASSERT_TYPE_ASSERT,
                            "(unsigned)( worldId ) < (unsigned)( PHYSICS_WORLD_ID_COUNT )",
                            "worldId doesn\'t index PHYSICS_WORLD_ID_COUNT\n\t%i not in [0, %i)");
       }
-      ppCVar11 = g_worldCollision_CollisionTiles;
-      uVar5 = uVar6;
-      uVar9 = uVar6;
+      ppCVar10 = g_worldCollision_CollisionTiles;
+      uVar4 = uVar5;
+      uVar8 = uVar5;
       do {
-        uVar3 = (uint)uVar5;
-        uVar2 = uVar9 >> 5;
-        uVar7 = 0x80000000 >> ((byte)uVar5 & 0x1f);
-        if ((s_worldCollision_TileSetupRequested.array[uVar2] & uVar7) == 0) {
+        uVar3 = (uint)uVar4;
+        uVar2 = uVar8 >> 5;
+        uVar6 = 0x80000000 >> ((byte)uVar4 & 0x1f);
+        if ((s_worldCollision_TileSetupRequested.array[uVar2] & uVar6) == 0) {
           if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((pbVar10->array[uVar2] & uVar7) == 0) goto LAB_1418b1559;
-          if (*ppCVar11 == (CollisionTile *)0x0) {
+          if ((pbVar9->array[uVar2] & uVar6) == 0) goto LAB_1418b1559;
+          if (*ppCVar10 == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp"
                                ,0x37c,ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )",
                                "%s != %s\n\t%p, %p");
           }
-          WorldCollision_ShutdownCollisionForCollisionTile(PVar8,*ppCVar11);
+          WorldCollision_ShutdownCollisionForCollisionTile(PVar7,*ppCVar10);
           if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          pbVar10->array[uVar2] = pbVar10->array[uVar2] & ~uVar7;
+          pbVar9->array[uVar2] = pbVar9->array[uVar2] & ~uVar6;
         }
         else {
 LAB_1418b1559:
@@ -2079,45 +2082,45 @@ LAB_1418b1559:
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((s_worldCollision_TileSetupRequested.array[uVar2] & uVar7) != 0) {
+          if ((s_worldCollision_TileSetupRequested.array[uVar2] & uVar6) != 0) {
             if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if (((pbVar10->array[uVar2] & uVar7) == 0) && (*ppCVar11 != (CollisionTile *)0x0)) {
-              WorldCollision_InstantiateCollisionForCollisionTile(PVar8,*ppCVar11);
+            if (((pbVar9->array[uVar2] & uVar6) == 0) && (*ppCVar10 != (CollisionTile *)0x0)) {
+              WorldCollision_InstantiateCollisionForCollisionTile(PVar7,*ppCVar10);
               if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "%s < %s\n\t%u, %u");
               }
-              pbVar10->array[uVar2] = pbVar10->array[uVar2] | uVar7;
+              pbVar9->array[uVar2] = pbVar9->array[uVar2] | uVar6;
             }
           }
         }
-        uVar5 = (ulonglong)(uVar3 + 1);
-        uVar9 = uVar9 + 1;
-        ppCVar11 = ppCVar11 + 1;
+        uVar4 = (ulonglong)(uVar3 + 1);
+        uVar8 = uVar8 + 1;
+        ppCVar10 = ppCVar10 + 1;
       } while (uVar3 + 1 < 0x400);
-      uVar5 = (ulonglong)(PVar8 + PHYSICS_WORLD_ID_SERVER_DETAIL);
-      pbVar10 = pbVar10 + 1;
-    } while ((int)(PVar8 + PHYSICS_WORLD_ID_SERVER_DETAIL) < 2);
+      uVar4 = (ulonglong)(PVar7 + PHYSICS_WORLD_ID_SERVER_DETAIL);
+      pbVar9 = pbVar9 + 1;
+    } while ((int)(PVar7 + PHYSICS_WORLD_ID_SERVER_DETAIL) < 2);
   }
-  PVar8 = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+  PVar7 = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
   do {
-    bVar1 = Physics_AreClientWorldsCreated((LocalClientNum_t)uVar6);
+    bVar1 = Physics_AreClientWorldsCreated((LocalClientNum_t)uVar5);
     if (bVar1) {
-      for (PVar4 = PVar8; (int)(PVar8 - PHYSICS_WORLD_ID_CLIENT0_FIRST) <= (int)PVar4;
-          PVar4 = PVar4 - PHYSICS_WORLD_ID_SERVER_DETAIL) {
-        WorldCollision_SetupTileCollision(PVar4);
+      for (worldId = PVar7; (int)(PVar7 - PHYSICS_WORLD_ID_CLIENT0_FIRST) <= (int)worldId;
+          worldId = worldId - PHYSICS_WORLD_ID_SERVER_DETAIL) {
+        WorldCollision_SetupTileCollision(worldId);
       }
     }
-    uVar6 = (ulonglong)((LocalClientNum_t)uVar6 + LOCAL_CLIENT_1);
-    PVar8 = PVar8 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  } while ((int)PVar8 < 10);
+    uVar5 = (ulonglong)((LocalClientNum_t)uVar5 + LOCAL_CLIENT_1);
+    PVar7 = PVar7 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  } while ((int)PVar7 < 10);
   return;
 }
 
@@ -2128,24 +2131,24 @@ LAB_1418b1559:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl WorldCollision_CheckTransientBudgets(LocalClientNum_t param_1)
+void __cdecl WorldCollision_CheckTransientBudgets(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   ushort uVar2;
-  char *pcVar3;
+  char *description;
   undefined1 auStackY_58 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  CL_GetViewPos(param_1,&local_28);
+  CL_GetViewPos(localClientNum,&local_28);
   uVar2 = CL_TransientCollisionMP_GetTileForPos(&local_28);
   if (((uVar2 < 0x400) && (g_worldCollision_CollisionTiles[uVar2] != (CollisionTile *)0x0)) &&
      (uVar1 = g_worldCollision_CollisionTiles[uVar2]->havokTileShapeDataSize, 0x700000 < uVar1)) {
-    pcVar3 = va("Collision Tile %i has too much Radiant collision - %iKB, budget%iKB");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_COLLISION_WORLDCOLLISION_MEMORY,3000,pcVar3,
-                    uVar1 >> 10);
+    description = va("Collision Tile %i has too much Radiant collision - %iKB, budget%iKB");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_COLLISION_WORLDCOLLISION_MEMORY,3000,
+                    description,uVar1 >> 10);
   }
   return;
 }
@@ -2153,7 +2156,7 @@ void __cdecl WorldCollision_CheckTransientBudgets(LocalClientNum_t param_1)
 
 // 1418B4B20  WorldCollision_Write  (worldcollision/worldcollision.cpp:977)
 
-void __cdecl WorldCollision_Write(MemoryFile *param_1)
+void __cdecl WorldCollision_Write(MemoryFile *memFile)
 
 {
   uint *puVar1;
@@ -2162,7 +2165,7 @@ void __cdecl WorldCollision_Write(MemoryFile *param_1)
   longlong lVar4;
   longlong lVar5;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x3d2,ASSERT_TYPE_ASSERT,"(memFile)","%s");
@@ -2170,7 +2173,7 @@ void __cdecl WorldCollision_Write(MemoryFile *param_1)
   puVar1 = s_worldCollision_PhysicsInstances;
   lVar3 = 2;
   do {
-    MemFile_WriteData(param_1,4,puVar1);
+    MemFile_WriteData(memFile,4,puVar1);
     puVar1 = puVar1 + 1;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
@@ -2182,7 +2185,7 @@ void __cdecl WorldCollision_Write(MemoryFile *param_1)
       lVar4 = 2;
       puVar1 = (uint *)paauVar2;
       do {
-        MemFile_WriteData(param_1,4,puVar1);
+        MemFile_WriteData(memFile,4,puVar1);
         puVar1 = puVar1 + 1;
         lVar4 = lVar4 + -1;
       } while (lVar4 != 0);
@@ -2199,38 +2202,38 @@ void __cdecl WorldCollision_Write(MemoryFile *param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl WorldCollision_Load(SaveGame *param_1)
+void __cdecl WorldCollision_Load(SaveGame *save)
 
 {
   uint *puVar1;
-  Physics_WorldId PVar2;
-  uint (*paauVar3) [32] [8];
-  longlong lVar4;
-  CollisionTile **ppCVar5;
+  Physics_WorldId worldId;
+  uint (*paauVar2) [32] [8];
+  longlong lVar3;
+  CollisionTile **ppCVar4;
+  longlong lVar5;
+  uint *p;
   longlong lVar6;
   uint *puVar7;
-  longlong lVar8;
-  uint *puVar9;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x3ec,ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  PVar2 = PHYSICS_WORLD_ID_FIRST;
-  puVar7 = s_worldCollision_PhysicsInstances;
+  worldId = PHYSICS_WORLD_ID_FIRST;
+  p = s_worldCollision_PhysicsInstances;
   puVar1 = s_worldCollision_TileSetup[0].array + 2;
-  puVar9 = s_worldCollision_PhysicsInstances;
+  puVar7 = s_worldCollision_PhysicsInstances;
   do {
-    ppCVar5 = g_worldCollision_CollisionTiles;
-    lVar4 = 0x400;
+    ppCVar4 = g_worldCollision_CollisionTiles;
+    lVar3 = 0x400;
     do {
-      if (*ppCVar5 != (CollisionTile *)0x0) {
-        WorldCollision_ShutdownCollisionForCollisionTile(PVar2,*ppCVar5);
+      if (*ppCVar4 != (CollisionTile *)0x0) {
+        WorldCollision_ShutdownCollisionForCollisionTile(worldId,*ppCVar4);
       }
-      ppCVar5 = ppCVar5 + 1;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      ppCVar4 = ppCVar4 + 1;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
     puVar1[-2] = 0;
     puVar1[-1] = 0;
     puVar1[0] = 0;
@@ -2263,7 +2266,7 @@ void __cdecl WorldCollision_Load(SaveGame *param_1)
     puVar1[0x1b] = 0;
     puVar1[0x1c] = 0;
     puVar1[0x1d] = 0;
-    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar2) {
+    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                          0x117,ASSERT_TYPE_ASSERT,
@@ -2272,37 +2275,37 @@ void __cdecl WorldCollision_Load(SaveGame *param_1)
                          "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_LAST]\n\t%i not in [%i, %i]"
                         );
     }
-    if (*puVar9 != 0xffffffff) {
-      Physics_DestroyInstance(PVar2,*puVar9,false);
-      *puVar9 = 0xffffffff;
+    if (*puVar7 != 0xffffffff) {
+      Physics_DestroyInstance(worldId,*puVar7,false);
+      *puVar7 = 0xffffffff;
     }
-    PVar2 = PVar2 + PHYSICS_WORLD_ID_SERVER_DETAIL;
+    worldId = worldId + PHYSICS_WORLD_ID_SERVER_DETAIL;
     puVar1 = puVar1 + 0x20;
-    puVar9 = puVar9 + 1;
-  } while ((int)PVar2 < 2);
-  lVar4 = 2;
-  do {
-    MemFile_ReadData(&param_1->memFile,4,puVar7);
     puVar7 = puVar7 + 1;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
-  paauVar3 = s_worldCollision_TilePhysicsInstances;
-  lVar4 = 0x20;
+  } while ((int)worldId < 2);
+  lVar3 = 2;
   do {
-    lVar8 = 0x20;
+    MemFile_ReadData(&save->memFile,4,p);
+    p = p + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  paauVar2 = s_worldCollision_TilePhysicsInstances;
+  lVar3 = 0x20;
+  do {
+    lVar6 = 0x20;
     do {
-      lVar6 = 2;
-      puVar1 = (uint *)paauVar3;
+      lVar5 = 2;
+      puVar1 = (uint *)paauVar2;
       do {
-        MemFile_ReadData(&param_1->memFile,4,puVar1);
+        MemFile_ReadData(&save->memFile,4,puVar1);
         puVar1 = puVar1 + 1;
-        lVar6 = lVar6 + -1;
-      } while (lVar6 != 0);
-      paauVar3 = (uint (*) [32] [8])((longlong)paauVar3 + 0x20);
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+        lVar5 = lVar5 + -1;
+      } while (lVar5 != 0);
+      paauVar2 = (uint (*) [32] [8])((longlong)paauVar2 + 0x20);
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   return;
 }
 
@@ -2312,7 +2315,7 @@ void __cdecl WorldCollision_Load(SaveGame *param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-hknpShape * __cdecl WorldCollision_GetShapeForLoad(Physics_WorldId param_1,uint param_2)
+hknpShape * __cdecl WorldCollision_GetShapeForLoad(Physics_WorldId worldId,uint instanceId)
 
 {
   byte bVar1;
@@ -2322,7 +2325,7 @@ hknpShape * __cdecl WorldCollision_GetShapeForLoad(Physics_WorldId param_1,uint 
   longlong lVar5;
   ulonglong uVar6;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x40d,ASSERT_TYPE_ASSERT,
@@ -2331,17 +2334,17 @@ hknpShape * __cdecl WorldCollision_GetShapeForLoad(Physics_WorldId param_1,uint 
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_LAST]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x40e,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  if (s_worldCollision_PhysicsInstances[(int)param_1] != param_2) {
+  if (s_worldCollision_PhysicsInstances[(int)worldId] != instanceId) {
     uVar6 = 0;
     do {
       uVar4 = 0;
       do {
-        if (s_worldCollision_TilePhysicsInstances[uVar6][uVar4][(int)param_1] == param_2) {
+        if (s_worldCollision_TilePhysicsInstances[uVar6][uVar4][(int)worldId] == instanceId) {
           lVar5 = uVar4 * 0x20 + uVar6;
           if (g_worldCollision_CollisionTileShapes[lVar5] != (hknpShape *)0x0) {
             return g_worldCollision_CollisionTileShapes[lVar5];
@@ -2384,7 +2387,7 @@ hknpShape * __cdecl WorldCollision_GetShapeForLoad(Physics_WorldId param_1,uint 
 
 // 1418B4C30  dummy  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/types/hkbasetypes.h:1039)
 
-void __thiscall hkBoolOperator::dummy(hkBoolOperator *this,void ***param_1)
+void __thiscall hkBoolOperator::dummy(hkBoolOperator *this,void ***__formal)
 
 {
   return;

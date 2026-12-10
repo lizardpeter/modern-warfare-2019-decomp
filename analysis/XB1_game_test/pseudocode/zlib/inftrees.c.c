@@ -6,8 +6,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-inflate_table(codetype param_1,ushort *param_2,uint param_3,code **param_4,uint *param_5,
-             ushort *param_6)
+inflate_table(codetype type,ushort *lens,uint codes,code **table,uint *bits,ushort *work)
 
 {
   ushort uVar1;
@@ -52,23 +51,23 @@ inflate_table(codetype param_1,ushort *param_2,uint param_3,code **param_4,uint 
   
   local_48 = __security_cookie ^ (ulonglong)auStack_f8;
   uVar18 = 0;
-  local_90 = param_5;
-  local_a8 = param_6;
-  uVar8 = (ulonglong)param_3;
+  local_90 = bits;
+  local_a8 = work;
+  uVar8 = (ulonglong)codes;
   do {
     uVar22 = (ulonglong)uVar18;
     if (0x1f < uVar22 * 2) {
-      local_c0 = param_1;
-      local_a0 = param_4;
-      local_98 = param_2;
+      local_c0 = type;
+      local_a0 = table;
+      local_98 = lens;
                     /* WARNING: Subroutine does not return */
       __report_rangecheckfailure();
     }
     uVar18 = uVar18 + 1;
     auStack_88[uVar22] = 0;
   } while (uVar18 < 0x10);
-  puVar6 = param_2;
-  if (param_3 != 0) {
+  puVar6 = lens;
+  if (codes != 0) {
     do {
       auStack_88[*puVar6] = auStack_88[*puVar6] + 1;
       uVar8 = uVar8 - 1;
@@ -103,21 +102,21 @@ inflate_table(codetype param_1,ushort *param_2,uint param_3,code **param_4,uint 
   uVar17 = 0;
 LAB_1437d0dbb:
   uVar18 = uVar17;
-  if (*param_5 <= uVar17) {
-    uVar18 = *param_5;
+  if (*bits <= uVar17) {
+    uVar18 = *bits;
   }
   if (uVar17 == 0) {
-    pcVar23 = *param_4;
+    pcVar23 = *table;
     pcVar23->op = '@';
     pcVar23->bits = '\x01';
     pcVar23->val = 0;
-    *param_4 = *param_4 + 1;
-    pcVar23 = *param_4;
+    *table = *table + 1;
+    pcVar23 = *table;
     pcVar23->op = '@';
     pcVar23->bits = '\x01';
     pcVar23->val = 0;
-    *param_4 = *param_4 + 1;
-    *param_5 = 1;
+    *table = *table + 1;
+    *bits = 1;
 LAB_1437d0def:
     iVar3 = 0;
   }
@@ -143,7 +142,7 @@ LAB_1437d0def:
       uVar18 = (int)uVar8 + 1;
       uVar8 = (ulonglong)uVar18;
     } while (uVar18 < 0x10);
-    if ((iVar3 < 1) || ((param_1 != CODES && (uVar17 == 1)))) {
+    if ((iVar3 < 1) || ((type != CODES && (uVar17 == 1)))) {
       uVar18 = 0;
       auStack_68[1] = 0;
       lVar7 = 0;
@@ -155,24 +154,24 @@ LAB_1437d0def:
         lVar7 = lVar7 + 2;
         lVar9 = lVar9 + -1;
       } while (lVar9 != 0);
-      puVar6 = param_2;
+      puVar6 = lens;
       uVar13 = uVar18;
-      if (param_3 != 0) {
+      if (codes != 0) {
         do {
           if (*puVar6 != 0) {
-            param_6[auStack_68[*puVar6]] = (ushort)uVar13;
+            work[auStack_68[*puVar6]] = (ushort)uVar13;
             auStack_68[*puVar6] = auStack_68[*puVar6] + 1;
           }
           uVar13 = uVar13 + 1;
           puVar6 = puVar6 + 1;
-        } while (uVar13 < param_3);
+        } while (uVar13 < codes);
       }
-      if (param_1 == CODES) {
-        local_b8 = param_6;
+      if (type == CODES) {
+        local_b8 = work;
         iVar3 = 0x13;
-        local_b0 = param_6;
+        local_b0 = work;
       }
-      else if (param_1 == LENS) {
+      else if (type == LENS) {
         iVar3 = 0x100;
         local_b0 = (ushort *)&DAT_14473a3b6;
         local_b8 = (ushort *)&DAT_14473a406;
@@ -182,21 +181,21 @@ LAB_1437d0def:
         local_b0 = dbase;
         local_b8 = dext;
       }
-      pcVar23 = *param_4;
+      pcVar23 = *table;
       uVar12 = 1 << ((byte)uVar11 & 0x1f);
       uVar8 = (ulonglong)uVar12;
       local_cc = 0;
       uVar16 = 0;
       local_d4 = 0;
       uVar13 = uVar12 - 1;
-      if (param_1 == LENS) {
+      if (type == LENS) {
         if (uVar12 < 0x355) {
 LAB_1437d0f9f:
           do {
             cVar2 = (char)uVar21;
             bVar5 = (byte)local_d4;
             local_d8.bits = cVar2 - bVar5;
-            uVar1 = param_6[uVar16];
+            uVar1 = work[uVar16];
             if ((int)(uint)uVar1 < iVar3) {
               local_d8 = (code)((uint)CONCAT21(uVar1,local_d8.bits) << 8);
             }
@@ -239,11 +238,11 @@ LAB_1437d0f9f:
                   local_d8.op = '@';
                   pcVar23[uVar18] = local_d8;
                 }
-                *param_4 = *param_4 + uVar12;
-                *param_5 = uVar11;
+                *table = *table + uVar12;
+                *bits = uVar11;
                 goto LAB_1437d0def;
               }
-              uVar21 = (uint)param_2[param_6[uVar16]];
+              uVar21 = (uint)lens[work[uVar16]];
             }
           } while ((uVar21 <= uVar11) || (uVar14 = uVar13 & uVar18, uVar14 == (uint)uVar22));
           pcVar23 = pcVar23 + uVar8;
@@ -265,26 +264,26 @@ LAB_1437d0f9f:
           uVar15 = 1 << (bVar5 & 0x1f);
           uVar8 = (ulonglong)uVar15;
           uVar12 = uVar12 + uVar15;
-          if (param_1 == LENS) {
+          if (type == LENS) {
             bVar24 = uVar12 < 0x354;
             bVar25 = uVar12 == 0x354;
 LAB_1437d110c:
             if (!bVar24 && !bVar25) goto LAB_1437d0f81;
           }
-          else if (param_1 == DISTS) {
+          else if (type == DISTS) {
             bVar24 = uVar12 < 0x250;
             bVar25 = uVar12 == 0x250;
             goto LAB_1437d110c;
           }
           uVar22 = (ulonglong)uVar14;
-          (*param_4)[uVar22].op = bVar5;
-          (*param_4)[uVar22].bits = (byte)uVar11;
-          (*param_4)[uVar22].val = (ushort)((longlong)pcVar23 - (longlong)*param_4 >> 2);
+          (*table)[uVar22].op = bVar5;
+          (*table)[uVar22].bits = (byte)uVar11;
+          (*table)[uVar22].val = (ushort)((longlong)pcVar23 - (longlong)*table >> 2);
           local_d4 = uVar4;
           goto LAB_1437d0f9f;
         }
       }
-      else if ((param_1 != DISTS) || (uVar12 < 0x251)) goto LAB_1437d0f9f;
+      else if ((type != DISTS) || (uVar12 < 0x251)) goto LAB_1437d0f9f;
 LAB_1437d0f81:
       iVar3 = 1;
     }

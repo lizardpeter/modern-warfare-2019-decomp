@@ -46,44 +46,45 @@ void __cdecl _dynamic_initializer_for__s_profileMapData__(void)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-CG_Particle_DrawDebugText(LocalClientNum_t param_1,char *param_2,vec2_t *param_3,vec4_t *param_4)
+CG_Particle_DrawDebugText
+          (LocalClientNum_t localClientNum,char *text,vec2_t *profilePos,vec4_t *color)
 
 {
-  ScreenPlacement *pSVar1;
-  int iVar2;
-  longlong lVar3;
-  char *pcVar4;
+  ScreenPlacement *scrPlace;
+  int line;
+  longlong lVar1;
+  char *fmt;
   
-  if (param_2 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleprofile.cpp",
                        0x70,ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  lVar3 = -1;
+  lVar1 = -1;
   do {
-    lVar3 = lVar3 + 1;
-  } while (param_2[lVar3] != '\0');
+    lVar1 = lVar1 + 1;
+  } while (text[lVar1] != '\0');
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar1 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        iVar2 = 0x7f;
-        pcVar4 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        line = 0x7f;
+        fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
-        iVar2 = 0x82;
-        pcVar4 = "Unsupported activeScreenPlacementMode";
+        line = 0x82;
+        fmt = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar2,
-                         ASSERT_TYPE_ASSERT,"",pcVar4);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
-    pSVar1 = scrPlaceViewDisplay + (int)param_1;
+    scrPlace = scrPlaceViewDisplay + (int)localClientNum;
   }
-  CL_DrawText(pSVar1,param_2,(int)lVar3,cls.smallDevFont,param_3->v[0],param_3->v[1],1,1,0.5,0.5,
-              param_4,0);
+  CL_DrawText(scrPlace,text,(int)lVar1,cls.smallDevFont,profilePos->v[0],profilePos->v[1],1,1,0.5,
+              0.5,color,0);
   return;
 }
 
@@ -94,19 +95,20 @@ CG_Particle_DrawDebugText(LocalClientNum_t param_1,char *param_2,vec2_t *param_3
 
 void __cdecl
 Particle_WriteOutDebugText
-          (LocalClientNum_t param_1,char *param_2,vec2_t *param_3,vec4_t *param_4,bool param_5)
+          (LocalClientNum_t localClientNum,char *text,vec2_t *profilePos,vec4_t *color,
+          bool outputCSVFormat)
 
 {
-  if (param_2 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleprofile.cpp",
                        0x83,ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  if (param_5) {
+  if (outputCSVFormat) {
     Com_Printf(0x15,"%s,");
   }
   else {
-    CG_Particle_DrawDebugText(param_1,param_2,param_3,param_4);
+    CG_Particle_DrawDebugText(localClientNum,text,profilePos,color);
   }
   return;
 }
@@ -116,12 +118,12 @@ Particle_WriteOutDebugText
 
 bool __cdecl
 Particle_SortProfileData_Cost_Total
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).renderTimeMicroSecs + (param_2->second).updateTimeMicroSecs <
-         (param_1->second).renderTimeMicroSecs + (param_1->second).updateTimeMicroSecs;
+  return (rhs->second).renderTimeMicroSecs + (rhs->second).updateTimeMicroSecs <
+         (lhs->second).renderTimeMicroSecs + (lhs->second).updateTimeMicroSecs;
 }
 
 
@@ -129,11 +131,11 @@ Particle_SortProfileData_Cost_Total
 
 bool __cdecl
 Particle_SortProfileData_Cost_Update
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).updateTimeMicroSecs < (param_1->second).updateTimeMicroSecs;
+  return (rhs->second).updateTimeMicroSecs < (lhs->second).updateTimeMicroSecs;
 }
 
 
@@ -141,11 +143,11 @@ Particle_SortProfileData_Cost_Update
 
 bool __cdecl
 Particle_SortProfileData_Cost_Render
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).renderTimeMicroSecs < (param_1->second).renderTimeMicroSecs;
+  return (rhs->second).renderTimeMicroSecs < (lhs->second).renderTimeMicroSecs;
 }
 
 
@@ -153,13 +155,13 @@ Particle_SortProfileData_Cost_Render
 
 bool __cdecl
 Particle_SortProfileData_Name
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
   int iVar1;
   
-  iVar1 = I_stricmp(param_1->first,param_2->first);
+  iVar1 = I_stricmp(lhs->first,rhs->first);
   return iVar1 < 0;
 }
 
@@ -168,11 +170,11 @@ Particle_SortProfileData_Name
 
 bool __cdecl
 Particle_SortProfileData_Particle_Count_Active
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).numParticlesRunning < (param_1->second).numParticlesRunning;
+  return (rhs->second).numParticlesRunning < (lhs->second).numParticlesRunning;
 }
 
 
@@ -180,11 +182,11 @@ Particle_SortProfileData_Particle_Count_Active
 
 bool __cdecl
 Particle_SortProfileData_Particle_Count_Allocated
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).numParticlesAllocated < (param_1->second).numParticlesAllocated;
+  return (rhs->second).numParticlesAllocated < (lhs->second).numParticlesAllocated;
 }
 
 
@@ -192,11 +194,11 @@ Particle_SortProfileData_Particle_Count_Allocated
 
 bool __cdecl
 Particle_SortProfileData_Bolts
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).numBolts < (param_1->second).numBolts;
+  return (rhs->second).numBolts < (lhs->second).numBolts;
 }
 
 
@@ -204,11 +206,11 @@ Particle_SortProfileData_Bolts
 
 bool __cdecl
 Particle_SortProfileData_OcclusionQueries
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).numOcclusionQueries < (param_1->second).numOcclusionQueries;
+  return (rhs->second).numOcclusionQueries < (lhs->second).numOcclusionQueries;
 }
 
 
@@ -216,11 +218,11 @@ Particle_SortProfileData_OcclusionQueries
 
 bool __cdecl
 Particle_SortProfileData_Trails
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).numTrails < (param_1->second).numTrails;
+  return (rhs->second).numTrails < (lhs->second).numTrails;
 }
 
 
@@ -228,11 +230,11 @@ Particle_SortProfileData_Trails
 
 bool __cdecl
 Particle_SortProfileData_TrailSegments
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).numTrailSegments < (param_1->second).numTrailSegments;
+  return (rhs->second).numTrailSegments < (lhs->second).numTrailSegments;
 }
 
 
@@ -240,11 +242,11 @@ Particle_SortProfileData_TrailSegments
 
 bool __cdecl
 Particle_SortProfileData_Beams
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).numBeams < (param_1->second).numBeams;
+  return (rhs->second).numBeams < (lhs->second).numBeams;
 }
 
 
@@ -252,11 +254,11 @@ Particle_SortProfileData_Beams
 
 bool __cdecl
 Particle_SortProfileData_BeamSegments
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).numBeamSegments < (param_1->second).numBeamSegments;
+  return (rhs->second).numBeamSegments < (lhs->second).numBeamSegments;
 }
 
 
@@ -264,11 +266,11 @@ Particle_SortProfileData_BeamSegments
 
 bool __cdecl
 Particle_SortProfileData_RayCasts
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).numRayCasts < (param_1->second).numRayCasts;
+  return (rhs->second).numRayCasts < (lhs->second).numRayCasts;
 }
 
 
@@ -276,11 +278,11 @@ Particle_SortProfileData_RayCasts
 
 bool __cdecl
 Particle_SortProfileData_PhysicsFX
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).numPhysicsFX < (param_1->second).numPhysicsFX;
+  return (rhs->second).numPhysicsFX < (lhs->second).numPhysicsFX;
 }
 
 
@@ -288,11 +290,11 @@ Particle_SortProfileData_PhysicsFX
 
 bool __cdecl
 Particle_SortProfileData_PhysicsObjects
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).numPhysicsObjects < (param_1->second).numPhysicsObjects;
+  return (rhs->second).numPhysicsObjects < (lhs->second).numPhysicsObjects;
 }
 
 
@@ -300,11 +302,11 @@ Particle_SortProfileData_PhysicsObjects
 
 bool __cdecl
 Particle_SortProfileData_System_Count
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
-  return (param_2->second).numSystems < (param_1->second).numSystems;
+  return (rhs->second).numSystems < (lhs->second).numSystems;
 }
 
 
@@ -312,8 +314,8 @@ Particle_SortProfileData_System_Count
 
 bool __cdecl
 Particle_SortProfileData_Cost_Per_Particle
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2)
+          (pair<char_const_*,ParticleProfileGlobalData> *lhs,
+          pair<char_const_*,ParticleProfileGlobalData> *rhs)
 
 {
   uint uVar1;
@@ -321,19 +323,19 @@ Particle_SortProfileData_Cost_Per_Particle
   float fVar3;
   
   fVar2 = 0.0;
-  uVar1 = (param_1->second).numBeamSegments + (param_1->second).numTrailSegments +
-          (param_1->second).numParticlesRunning;
+  uVar1 = (lhs->second).numBeamSegments + (lhs->second).numTrailSegments +
+          (lhs->second).numParticlesRunning;
   if (uVar1 == 0) {
     fVar3 = 0.0;
   }
   else {
-    fVar3 = (float)((param_1->second).renderTimeMicroSecs + (param_1->second).updateTimeMicroSecs) /
+    fVar3 = (float)((lhs->second).renderTimeMicroSecs + (lhs->second).updateTimeMicroSecs) /
             (float)uVar1;
   }
-  uVar1 = (param_2->second).numBeamSegments + (param_2->second).numTrailSegments +
-          (param_2->second).numParticlesRunning;
+  uVar1 = (rhs->second).numBeamSegments + (rhs->second).numTrailSegments +
+          (rhs->second).numParticlesRunning;
   if (uVar1 != 0) {
-    fVar2 = (float)((param_2->second).renderTimeMicroSecs + (param_2->second).updateTimeMicroSecs) /
+    fVar2 = (float)((rhs->second).renderTimeMicroSecs + (rhs->second).updateTimeMicroSecs) /
             (float)uVar1;
   }
   return fVar2 < fVar3;
@@ -367,11 +369,11 @@ Particle_SortProfileData_Cost_Per_Particle
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl Particle_OutputSystemNames(LocalClientNum_t param_1)
+void __cdecl Particle_OutputSystemNames(LocalClientNum_t localClientNum)
 
 {
   ParticleProfileMapData *pPVar1;
-  char *_SubStr;
+  char *s0;
   uint uVar2;
   dvar_t *pdVar3;
   int iVar4;
@@ -396,17 +398,17 @@ void __cdecl Particle_OutputSystemNames(LocalClientNum_t param_1)
   Dvar_CheckFrontendServerThread(particle_dump);
   if ((pdVar3->current).enabled != false) {
     Com_Printf(0x15,"\nPARTICLE DUMP BEGIN\n");
-    _SubStr = (particle_profile_filter->current).string;
-    iVar4 = I_stricmp(_SubStr,"");
-    this = ParticleManager::GetParticleManager(param_1);
+    s0 = (particle_profile_filter->current).string;
+    iVar4 = I_stricmp(s0,"");
+    this = ParticleManager::GetParticleManager(localClientNum);
     uVar5 = ParticleManager::GetMemoryUsageInBytes(this);
     fVar9 = 9.0;
     local_58.v[0] = -20.0;
-    uVar2 = s_profileMemoryUsageInBytesMax[(int)param_1];
-    if (s_profileMemoryUsageInBytesMax[(int)param_1] < uVar5) {
+    uVar2 = s_profileMemoryUsageInBytesMax[(int)localClientNum];
+    if (s_profileMemoryUsageInBytesMax[(int)localClientNum] < uVar5) {
       uVar2 = uVar5;
     }
-    s_profileMemoryUsageInBytesMax[(int)param_1] = uVar2;
+    s_profileMemoryUsageInBytesMax[(int)localClientNum] = uVar2;
     pcVar6 = va("Memory Used: %.2f MB (Curr)\t %.2f MB (Max)\t %.2f MB (Budget)");
     if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -450,27 +452,29 @@ void __cdecl Particle_OutputSystemNames(LocalClientNum_t param_1)
     }
     Com_Printf(0x15,"\n");
     ParticleProfileGlobalData::DrawData
-              (&s_profileMapData[(int)param_1].m_profileDataTotals,param_1,"Totals",&local_58,true);
+              (&s_profileMapData[(int)localClientNum].m_profileDataTotals,localClientNum,"Totals",
+               &local_58,true);
     Com_Printf(0x15,"\n");
-    pPVar1 = s_profileMapData + (int)param_1;
+    pPVar1 = s_profileMapData + (int)localClientNum;
     pPVar8 = pPVar1;
     if (pPVar1 != (ParticleProfileMapData *)
                   (&(pPVar1->m_profileDataMap).field_0x0 +
-                  *(longlong *)&s_profileMapData[(int)param_1].m_profileDataMap.field_0x50000 * 0x50
-                  )) {
+                  *(longlong *)&s_profileMapData[(int)localClientNum].m_profileDataMap.field_0x50000
+                  * 0x50)) {
       do {
         pcVar6 = *(char **)&pPVar8->m_profileDataMap;
-        if ((iVar4 == 0) || (pcVar7 = strstr(pcVar6,_SubStr), pcVar7 != (char *)0x0)) {
+        if ((iVar4 == 0) || (pcVar7 = strstr(pcVar6,s0), pcVar7 != (char *)0x0)) {
           ParticleProfileGlobalData::DrawData
-                    ((ParticleProfileGlobalData *)&(pPVar8->m_profileDataMap).field_0x8,param_1,
-                     pcVar6,&local_58,true);
+                    ((ParticleProfileGlobalData *)&(pPVar8->m_profileDataMap).field_0x8,
+                     localClientNum,pcVar6,&local_58,true);
           Com_Printf(0x15,"\n");
         }
         pPVar8 = (ParticleProfileMapData *)&(pPVar8->m_profileDataMap).field_0x50;
       } while (pPVar8 != (ParticleProfileMapData *)
                          (&(pPVar1->m_profileDataMap).field_0x0 +
-                         *(longlong *)&s_profileMapData[(int)param_1].m_profileDataMap.field_0x50000
-                         * 0x50));
+                         *(longlong *)
+                          &s_profileMapData[(int)localClientNum].m_profileDataMap.field_0x50000 *
+                         0x50));
     }
     Com_Printf(0x15,"PARTICLE DUMP END\n");
   }
@@ -512,47 +516,47 @@ void __cdecl Particle_OutputSystemNames(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl Particle_DrawProfiler(LocalClientNum_t param_1)
+void __cdecl Particle_DrawProfiler(LocalClientNum_t localClientNum)
 
 {
   FastCriticalSection *pFVar1;
-  ParticleProfileGlobalData *pPVar2;
-  undefined1 *puVar3;
-  uint uVar4;
+  ParticleProfileGlobalData *outProfileGlobalData;
+  undefined1 *puVar2;
+  uint uVar3;
   char *_Str;
+  undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
-  undefined8 uVar7;
   fixed_vector_map<char_const_*,ParticleProfileGlobalData,4096,ntl::less<char_const_*,char_const_*>_>
-  *pfVar8;
-  dvar_t *pdVar9;
-  threadId_t tVar10;
-  uint uVar11;
-  int iVar12;
-  uint uVar13;
+  *pfVar7;
+  dvar_t *pdVar8;
+  threadId_t tVar9;
+  uint uVar10;
+  int iVar11;
+  uint uVar12;
   ParticleManager *this;
-  ParticleSystemDef *pPVar14;
+  ParticleSystemDef *pPVar13;
+  char *pcVar14;
   char *pcVar15;
-  char *pcVar16;
+  longlong lVar16;
   longlong lVar17;
-  longlong lVar18;
+  ParticleProfileMapData *pPVar18;
   ParticleProfileMapData *pPVar19;
-  ParticleProfileMapData *pPVar20;
   fixed_vector_map<char_const_*,ParticleProfileGlobalData,4096,ntl::less<char_const_*,char_const_*>_>
-  *pfVar21;
-  longlong lVar22;
-  undefined8 *puVar23;
-  ParticleProfileMapData *pPVar24;
-  code *pcVar25;
-  ParticleSystem **ppPVar26;
-  longlong lVar27;
-  ulonglong uVar28;
-  uint uVar29;
-  uint uVar30;
-  random_access_iterator_tag rVar31;
-  float fVar32;
-  float fVar33;
-  undefined4 uVar34;
+  *pfVar20;
+  longlong lVar21;
+  undefined8 *puVar22;
+  ParticleProfileMapData *pPVar23;
+  code *compare;
+  ParticleSystem **ppPVar24;
+  longlong lVar25;
+  ulonglong uVar26;
+  uint uVar27;
+  uint uVar28;
+  random_access_iterator_tag __formal;
+  float fVar29;
+  float fVar30;
+  undefined4 uVar31;
   undefined1 auStackY_198 [32];
   ParticleProfileGlobalData local_128;
   longlong local_d8;
@@ -562,12 +566,12 @@ void __cdecl Particle_DrawProfiler(LocalClientNum_t param_1)
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_198;
-  lVar27 = (longlong)(int)param_1;
+  lVar25 = (longlong)(int)localClientNum;
   if ((particle_profile->current).integer != 0) {
-    this = ParticleManager::GetParticleManager(param_1);
+    this = ParticleManager::GetParticleManager(localClientNum);
     pFVar1 = &this->m_handleManagerLock;
-    tVar10 = Sys_GetCurrentThreadId();
-    if ((this->m_handleManagerLock).writeThreadId == tVar10) {
+    tVar9 = Sys_GetCurrentThreadId();
+    if ((this->m_handleManagerLock).writeThreadId == tVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x3e,
                          ASSERT_TYPE_ASSERT,
@@ -584,14 +588,14 @@ void __cdecl Particle_DrawProfiler(LocalClientNum_t param_1)
     LOCK();
     pFVar1->readCount = pFVar1->readCount + 1;
     UNLOCK();
-    iVar12 = (this->m_handleManagerLock).writeCount;
-    while (iVar12 != 0) {
+    iVar11 = (this->m_handleManagerLock).writeCount;
+    while (iVar11 != 0) {
       Sys_Sleep(0);
-      iVar12 = (this->m_handleManagerLock).writeCount;
+      iVar11 = (this->m_handleManagerLock).writeCount;
     }
-    uVar4 = this->m_numSystemsRunning;
-    uVar30 = 0;
-    uVar29 = 0;
+    uVar3 = this->m_numSystemsRunning;
+    uVar28 = 0;
+    uVar27 = 0;
     if (pFVar1->readCount < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a,
@@ -606,67 +610,67 @@ void __cdecl Particle_DrawProfiler(LocalClientNum_t param_1)
     LOCK();
     pFVar1->readCount = pFVar1->readCount + -1;
     UNLOCK();
-    ppPVar26 = this->m_pSystems;
-    uVar11 = CG_GetLocalClientTime(param_1);
+    ppPVar24 = this->m_pSystems;
+    uVar10 = CG_GetLocalClientTime(localClientNum);
     local_d0 = (particle_profile_filter->current).string;
-    iVar12 = I_stricmp(local_d0,"");
-    rVar31 = (random_access_iterator_tag)(iVar12 != 0);
-    lVar22 = lVar27;
-    local_d8 = lVar27;
+    iVar11 = I_stricmp(local_d0,"");
+    __formal = (random_access_iterator_tag)(iVar11 != 0);
+    lVar21 = lVar25;
+    local_d8 = lVar25;
     if ((particle_profile_update_time->current).unsignedInt <
-        uVar11 - s_profileMapData[lVar27].m_lastUpdateTime) {
-      s_profileMapData[lVar27].m_lastUpdateTime = uVar11;
-      Particle_ClearProfiler(param_1);
-      pPVar2 = &s_profileMapData[lVar27].m_profileDataTotals;
-      pPVar2->numSystems = 0;
-      pPVar2->numParticlesAllocated = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numParticlesSpawned = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numParticlesRunning = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numParticlesDelayed = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numParticlesRendered = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numLights = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numRayCasts = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numPhysicsFX = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numPhysicsObjects = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numBolts = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numOcclusionQueries = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numTrails = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numTrailSegments = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numBeams = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.numBeamSegments = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.updateTimeMicroSecs = 0;
-      s_profileMapData[lVar27].m_profileDataTotals.renderTimeMicroSecs = 0;
-      ParticleManager::GetProfileData(this,pPVar2);
-      if (uVar4 != 0) {
-        uVar28 = (ulonglong)uVar4;
+        uVar10 - s_profileMapData[lVar25].m_lastUpdateTime) {
+      s_profileMapData[lVar25].m_lastUpdateTime = uVar10;
+      Particle_ClearProfiler(localClientNum);
+      outProfileGlobalData = &s_profileMapData[lVar25].m_profileDataTotals;
+      outProfileGlobalData->numSystems = 0;
+      outProfileGlobalData->numParticlesAllocated = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numParticlesSpawned = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numParticlesRunning = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numParticlesDelayed = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numParticlesRendered = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numLights = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numRayCasts = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numPhysicsFX = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numPhysicsObjects = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numBolts = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numOcclusionQueries = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numTrails = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numTrailSegments = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numBeams = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.numBeamSegments = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.updateTimeMicroSecs = 0;
+      s_profileMapData[lVar25].m_profileDataTotals.renderTimeMicroSecs = 0;
+      ParticleManager::GetProfileData(this,outProfileGlobalData);
+      if (uVar3 != 0) {
+        uVar26 = (ulonglong)uVar3;
         do {
-          if ((*ppPVar26)->m_isRunning != false) {
-            pPVar14 = ParticleSystem::GetDef(*ppPVar26);
-            pPVar20 = s_profileMapData + lVar27;
-            pcVar15 = pPVar14->name;
-            lVar22 = *(longlong *)&s_profileMapData[lVar27].m_profileDataMap.field_0x50000;
-            lVar18 = (lVar22 * 0x50) / 0x50;
-            lVar17 = lVar22;
-            pPVar24 = pPVar20;
-            if (0 < lVar18) {
+          if ((*ppPVar24)->m_isRunning != false) {
+            pPVar13 = ParticleSystem::GetDef(*ppPVar24);
+            pPVar19 = s_profileMapData + lVar25;
+            pcVar14 = pPVar13->name;
+            lVar21 = *(longlong *)&s_profileMapData[lVar25].m_profileDataMap.field_0x50000;
+            lVar17 = (lVar21 * 0x50) / 0x50;
+            lVar16 = lVar21;
+            pPVar23 = pPVar19;
+            if (0 < lVar17) {
               do {
-                lVar17 = lVar18 >> 1;
-                if (*(char **)(&(pPVar24->m_profileDataMap).field_0x0 + lVar17 * 0x50) < pcVar15) {
-                  pPVar24 = (ParticleProfileMapData *)
-                            (&(pPVar24->m_profileDataMap).field_0x50 + lVar17 * 0x50);
-                  lVar17 = lVar18 + (-1 - lVar17);
+                lVar16 = lVar17 >> 1;
+                if (*(char **)(&(pPVar23->m_profileDataMap).field_0x0 + lVar16 * 0x50) < pcVar14) {
+                  pPVar23 = (ParticleProfileMapData *)
+                            (&(pPVar23->m_profileDataMap).field_0x50 + lVar16 * 0x50);
+                  lVar16 = lVar17 + (-1 - lVar16);
                 }
-                lVar18 = lVar17;
-              } while (0 < lVar17);
-              lVar17 = *(longlong *)&s_profileMapData[lVar27].m_profileDataMap.field_0x50000;
+                lVar17 = lVar16;
+              } while (0 < lVar16);
+              lVar16 = *(longlong *)&s_profileMapData[lVar25].m_profileDataMap.field_0x50000;
             }
-            pPVar19 = (ParticleProfileMapData *)
-                      (&(pPVar20->m_profileDataMap).field_0x0 + lVar17 * 0x50);
-            if ((pPVar24 != pPVar19) && (pcVar15 < *(char **)&pPVar24->m_profileDataMap)) {
-              pPVar24 = (ParticleProfileMapData *)
-                        (&(pPVar20->m_profileDataMap).field_0x0 + lVar22 * 0x50);
+            pPVar18 = (ParticleProfileMapData *)
+                      (&(pPVar19->m_profileDataMap).field_0x0 + lVar16 * 0x50);
+            if ((pPVar23 != pPVar18) && (pcVar14 < *(char **)&pPVar23->m_profileDataMap)) {
+              pPVar23 = (ParticleProfileMapData *)
+                        (&(pPVar19->m_profileDataMap).field_0x0 + lVar21 * 0x50);
             }
-            if (pPVar24 == pPVar19) {
+            if (pPVar23 == pPVar18) {
               local_128.numSystems = 0;
               local_128.numParticlesAllocated = 0;
               local_128.numParticlesSpawned = 0;
@@ -685,8 +689,8 @@ void __cdecl Particle_DrawProfiler(LocalClientNum_t param_1)
               local_128.numBeamSegments = 0;
               local_128.updateTimeMicroSecs = 0;
               local_128.renderTimeMicroSecs = 0;
-              ParticleSystem::GetProfileData(*ppPVar26,&local_128);
-              lVar22 = *(longlong *)&s_profileMapData[lVar27].m_profileDataMap.field_0x50000;
+              ParticleSystem::GetProfileData(*ppPVar24,&local_128);
+              lVar21 = *(longlong *)&s_profileMapData[lVar25].m_profileDataMap.field_0x50000;
               local_c8._8_4_ = local_128.numSystems;
               local_c8._12_4_ = local_128.numParticlesAllocated;
               local_c8._16_4_ = local_128.numParticlesSpawned;
@@ -705,296 +709,296 @@ void __cdecl Particle_DrawProfiler(LocalClientNum_t param_1)
               local_c8._60_4_ = local_128.numTrailSegments;
               local_c8._64_4_ = local_128.numBeams;
               local_c8._68_4_ = local_128.numBeamSegments;
-              pPVar24 = pPVar20;
-              lVar17 = lVar22;
-              while (lVar18 = lVar17, 0 < lVar18) {
-                lVar17 = lVar18 >> 1;
-                if (*(char **)(&(pPVar24->m_profileDataMap).field_0x0 + lVar17 * 0x50) < pcVar15) {
-                  pPVar24 = (ParticleProfileMapData *)
-                            (&(pPVar24->m_profileDataMap).field_0x50 + lVar17 * 0x50);
-                  lVar17 = lVar18 + (-1 - lVar17);
+              pPVar23 = pPVar19;
+              lVar16 = lVar21;
+              while (lVar17 = lVar16, 0 < lVar17) {
+                lVar16 = lVar17 >> 1;
+                if (*(char **)(&(pPVar23->m_profileDataMap).field_0x0 + lVar16 * 0x50) < pcVar14) {
+                  pPVar23 = (ParticleProfileMapData *)
+                            (&(pPVar23->m_profileDataMap).field_0x50 + lVar16 * 0x50);
+                  lVar16 = lVar17 + (-1 - lVar16);
                 }
               }
-              local_c8._0_8_ = pcVar15;
-              if ((pPVar24 ==
+              local_c8._0_8_ = pcVar14;
+              if ((pPVar23 ==
                    (ParticleProfileMapData *)
-                   (&(pPVar20->m_profileDataMap).field_0x0 + lVar22 * 0x50)) ||
-                 (pcVar15 < *(char **)&pPVar24->m_profileDataMap)) {
-                if (lVar22 == 0x1000) {
+                   (&(pPVar19->m_profileDataMap).field_0x0 + lVar21 * 0x50)) ||
+                 (pcVar14 < *(char **)&pPVar23->m_profileDataMap)) {
+                if (lVar21 == 0x1000) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0x11c,ASSERT_TYPE_ASSERT,"( ( capacity() - size()) >= 1 )",
                                      "%s");
                 }
-                if ((pPVar24 < pPVar20) ||
+                if ((pPVar23 < pPVar19) ||
                    ((ParticleProfileMapData *)
-                    (&(pPVar20->m_profileDataMap).field_0x0 +
-                    *(longlong *)&s_profileMapData[lVar27].m_profileDataMap.field_0x50000 * 0x50) <
-                    pPVar24)) {
+                    (&(pPVar19->m_profileDataMap).field_0x0 +
+                    *(longlong *)&s_profileMapData[lVar25].m_profileDataMap.field_0x50000 * 0x50) <
+                    pPVar23)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0x1ee,ASSERT_TYPE_ASSERT,
                                      "( ( iter >= begin()) && ( iter <= end()) )","%s");
                 }
-                if ((longlong)pPVar24 - (longlong)pPVar20 !=
-                    ((ulonglong)((longlong)pPVar24 - (longlong)pPVar20) / 0x50) * 0x50) {
+                if ((longlong)pPVar23 - (longlong)pPVar19 !=
+                    ((ulonglong)((longlong)pPVar23 - (longlong)pPVar19) / 0x50) * 0x50) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0x1ef,ASSERT_TYPE_ASSERT,
                                      "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                                      ,"%s");
                 }
-                if ((pPVar24 <= (ParticleProfileMapData *)local_c8) &&
+                if ((pPVar23 <= (ParticleProfileMapData *)local_c8) &&
                    (local_c8 <
-                    &(pPVar20->m_profileDataMap).field_0x0 +
-                    *(longlong *)&s_profileMapData[lVar27].m_profileDataMap.field_0x50000 * 0x50)) {
+                    &(pPVar19->m_profileDataMap).field_0x0 +
+                    *(longlong *)&s_profileMapData[lVar25].m_profileDataMap.field_0x50000 * 0x50)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0x120,ASSERT_TYPE_ASSERT,
                                      "( !((( &r_value ) >= position ) && (( &r_value ) < end())) )",
                                      "%s");
                 }
-                pPVar20 = (ParticleProfileMapData *)
-                          (&(pPVar20->m_profileDataMap).field_0x0 +
-                          *(longlong *)&s_profileMapData[lVar27].m_profileDataMap.field_0x50000 *
+                pPVar19 = (ParticleProfileMapData *)
+                          (&(pPVar19->m_profileDataMap).field_0x0 +
+                          *(longlong *)&s_profileMapData[lVar25].m_profileDataMap.field_0x50000 *
                           0x50);
-                if (pPVar24 != pPVar20) {
-                  pfVar8 = (fixed_vector_map<char_const_*,ParticleProfileGlobalData,4096,ntl::less<char_const_*,char_const_*>_>
-                            *)&(pPVar20->m_profileDataMap).field_0x50;
-                  if (pPVar24 == (ParticleProfileMapData *)pfVar8) {
+                if (pPVar23 != pPVar19) {
+                  pfVar7 = (fixed_vector_map<char_const_*,ParticleProfileGlobalData,4096,ntl::less<char_const_*,char_const_*>_>
+                            *)&(pPVar19->m_profileDataMap).field_0x50;
+                  if (pPVar23 == (ParticleProfileMapData *)pfVar7) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                        ,0x1dc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
                   }
-                  if (pPVar20 == (ParticleProfileMapData *)pfVar8) {
+                  if (pPVar19 == (ParticleProfileMapData *)pfVar7) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                        ,0x1dd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
                   }
-                  if (pPVar20 < pPVar24) {
+                  if (pPVar19 < pPVar23) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                        ,0x1df,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
                   }
-                  for (; pPVar24 < pPVar20;
-                      pPVar20 = (ParticleProfileMapData *)&pPVar20[-1].m_lastUpdateTime) {
-                    uVar11 = pPVar20[-1].m_profileDataTotals.numSystems;
-                    uVar5 = *(undefined8 *)&pPVar20[-1].m_profileDataTotals.numParticlesAllocated;
-                    uVar6 = *(undefined8 *)&pPVar20[-1].m_profileDataTotals.numParticlesRunning;
-                    uVar7 = *(undefined8 *)&pPVar20[-1].m_profileDataTotals.numParticlesRendered;
-                    pfVar21 = (fixed_vector_map<char_const_*,ParticleProfileGlobalData,4096,ntl::less<char_const_*,char_const_*>_>
-                               *)((longlong)(pfVar8 + 0xffffffffffffffff) + 0x4ffc0);
-                    *(uint *)&pfVar21->field_0x0 = pPVar20[-1].m_lastUpdateTime;
-                    *(uint *)&pfVar21->field_0x4 = uVar11;
-                    *(undefined8 *)((longlong)(pfVar8 + 0xffffffffffffffff) + 0x4ffc8) = uVar5;
-                    *(undefined8 *)((longlong)(pfVar8 + 0xffffffffffffffff) + 0x4ffd0) = uVar6;
-                    *(undefined8 *)((longlong)(pfVar8 + 0xffffffffffffffff) + 0x4ffd8) = uVar7;
-                    uVar5 = *(undefined8 *)&pPVar20[-1].m_profileDataTotals.numPhysicsObjects;
-                    uVar6 = *(undefined8 *)&pPVar20[-1].m_profileDataTotals.numOcclusionQueries;
-                    uVar7 = *(undefined8 *)&pPVar20[-1].m_profileDataTotals.numTrailSegments;
-                    *(undefined8 *)((longlong)(pfVar8 + 0xffffffffffffffff) + 0x4ffe0) =
-                         *(undefined8 *)&pPVar20[-1].m_profileDataTotals.numRayCasts;
-                    *(undefined8 *)((longlong)(pfVar8 + 0xffffffffffffffff) + 0x4ffe8) = uVar5;
-                    *(undefined8 *)((longlong)(pfVar8 + 0xffffffffffffffff) + 0x4fff0) = uVar6;
-                    *(undefined8 *)((longlong)(pfVar8 + 0xffffffffffffffff) + 0x4fff8) = uVar7;
-                    uVar5 = *(undefined8 *)&pPVar20[-1].m_profileDataTotals.renderTimeMicroSecs;
-                    *(undefined8 *)((longlong)(pfVar8 + 0xffffffffffffffff) + 0x50000) =
-                         *(undefined8 *)&pPVar20[-1].m_profileDataTotals.numBeamSegments;
-                    *(undefined8 *)((longlong)(pfVar8 + 0xffffffffffffffff) + 0x50008) = uVar5;
-                    pfVar8 = pfVar21;
+                  for (; pPVar23 < pPVar19;
+                      pPVar19 = (ParticleProfileMapData *)&pPVar19[-1].m_lastUpdateTime) {
+                    uVar10 = pPVar19[-1].m_profileDataTotals.numSystems;
+                    uVar4 = *(undefined8 *)&pPVar19[-1].m_profileDataTotals.numParticlesAllocated;
+                    uVar5 = *(undefined8 *)&pPVar19[-1].m_profileDataTotals.numParticlesRunning;
+                    uVar6 = *(undefined8 *)&pPVar19[-1].m_profileDataTotals.numParticlesRendered;
+                    pfVar20 = (fixed_vector_map<char_const_*,ParticleProfileGlobalData,4096,ntl::less<char_const_*,char_const_*>_>
+                               *)((longlong)(pfVar7 + 0xffffffffffffffff) + 0x4ffc0);
+                    *(uint *)&pfVar20->field_0x0 = pPVar19[-1].m_lastUpdateTime;
+                    *(uint *)&pfVar20->field_0x4 = uVar10;
+                    *(undefined8 *)((longlong)(pfVar7 + 0xffffffffffffffff) + 0x4ffc8) = uVar4;
+                    *(undefined8 *)((longlong)(pfVar7 + 0xffffffffffffffff) + 0x4ffd0) = uVar5;
+                    *(undefined8 *)((longlong)(pfVar7 + 0xffffffffffffffff) + 0x4ffd8) = uVar6;
+                    uVar4 = *(undefined8 *)&pPVar19[-1].m_profileDataTotals.numPhysicsObjects;
+                    uVar5 = *(undefined8 *)&pPVar19[-1].m_profileDataTotals.numOcclusionQueries;
+                    uVar6 = *(undefined8 *)&pPVar19[-1].m_profileDataTotals.numTrailSegments;
+                    *(undefined8 *)((longlong)(pfVar7 + 0xffffffffffffffff) + 0x4ffe0) =
+                         *(undefined8 *)&pPVar19[-1].m_profileDataTotals.numRayCasts;
+                    *(undefined8 *)((longlong)(pfVar7 + 0xffffffffffffffff) + 0x4ffe8) = uVar4;
+                    *(undefined8 *)((longlong)(pfVar7 + 0xffffffffffffffff) + 0x4fff0) = uVar5;
+                    *(undefined8 *)((longlong)(pfVar7 + 0xffffffffffffffff) + 0x4fff8) = uVar6;
+                    uVar4 = *(undefined8 *)&pPVar19[-1].m_profileDataTotals.renderTimeMicroSecs;
+                    *(undefined8 *)((longlong)(pfVar7 + 0xffffffffffffffff) + 0x50000) =
+                         *(undefined8 *)&pPVar19[-1].m_profileDataTotals.numBeamSegments;
+                    *(undefined8 *)((longlong)(pfVar7 + 0xffffffffffffffff) + 0x50008) = uVar4;
+                    pfVar7 = pfVar20;
                   }
                 }
-                puVar3 = &s_profileMapData[lVar27].m_profileDataMap.field_0x50000;
-                *(longlong *)puVar3 = *(longlong *)puVar3 + 1;
-                *(char **)&pPVar24->m_profileDataMap = pcVar15;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x8 = local_128.numSystems;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0xc = local_128.numParticlesAllocated;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x10 = local_128.numParticlesSpawned;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x14 = local_128.numParticlesRunning;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x18 = local_128.numParticlesDelayed;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x1c = local_128.numParticlesRendered;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x20 = local_128.numLights;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x24 = local_128.numRayCasts;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x28 = local_128.numPhysicsFX;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x2c = local_128.numPhysicsObjects;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x30 = local_128.numBolts;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x34 = local_128.numOcclusionQueries;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x38 = local_128.numTrails;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x3c = local_128.numTrailSegments;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x40 = local_128.numBeams;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x44 = local_128.numBeamSegments;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x48 = local_128.updateTimeMicroSecs;
-                *(uint *)&(pPVar24->m_profileDataMap).field_0x4c = local_128.renderTimeMicroSecs;
+                puVar2 = &s_profileMapData[lVar25].m_profileDataMap.field_0x50000;
+                *(longlong *)puVar2 = *(longlong *)puVar2 + 1;
+                *(char **)&pPVar23->m_profileDataMap = pcVar14;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x8 = local_128.numSystems;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0xc = local_128.numParticlesAllocated;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x10 = local_128.numParticlesSpawned;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x14 = local_128.numParticlesRunning;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x18 = local_128.numParticlesDelayed;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x1c = local_128.numParticlesRendered;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x20 = local_128.numLights;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x24 = local_128.numRayCasts;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x28 = local_128.numPhysicsFX;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x2c = local_128.numPhysicsObjects;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x30 = local_128.numBolts;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x34 = local_128.numOcclusionQueries;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x38 = local_128.numTrails;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x3c = local_128.numTrailSegments;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x40 = local_128.numBeams;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x44 = local_128.numBeamSegments;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x48 = local_128.updateTimeMicroSecs;
+                *(uint *)&(pPVar23->m_profileDataMap).field_0x4c = local_128.renderTimeMicroSecs;
               }
             }
             else {
               ParticleSystem::GetProfileData
-                        (*ppPVar26,
-                         (ParticleProfileGlobalData *)&(pPVar24->m_profileDataMap).field_0x8);
+                        (*ppPVar24,
+                         (ParticleProfileGlobalData *)&(pPVar23->m_profileDataMap).field_0x8);
             }
           }
-          ppPVar26 = ppPVar26 + 1;
-          uVar28 = uVar28 - 1;
-          lVar22 = local_d8;
-        } while (uVar28 != 0);
+          ppPVar24 = ppPVar24 + 1;
+          uVar26 = uVar26 - 1;
+          lVar21 = local_d8;
+        } while (uVar26 != 0);
       }
     }
-    uVar13 = ParticleManager::GetMemoryUsageInBytes(this);
-    uVar34 = 0xc1a00000;
-    fVar33 = 9.0;
-    uVar11 = s_profileMemoryUsageInBytesMax[lVar22];
-    if (s_profileMemoryUsageInBytesMax[lVar22] < uVar13) {
-      uVar11 = uVar13;
+    uVar12 = ParticleManager::GetMemoryUsageInBytes(this);
+    uVar31 = 0xc1a00000;
+    fVar30 = 9.0;
+    uVar10 = s_profileMemoryUsageInBytesMax[lVar21];
+    if (s_profileMemoryUsageInBytesMax[lVar21] < uVar12) {
+      uVar10 = uVar12;
     }
-    s_profileMemoryUsageInBytesMax[lVar22] = uVar11;
+    s_profileMemoryUsageInBytesMax[lVar21] = uVar10;
     local_78._0_4_ = 0xc1a00000;
     local_78._4_4_ = 9.0;
     CL_DrawRect(-0x14,1,0x27b,8,&colorBlackFaded);
-    pcVar15 = va("Memory Used: %.2f MB (Curr)\t %.2f MB (Max)\t %.2f MB (Budget)");
-    if (pcVar15 == (char *)0x0) {
+    pcVar14 = va("Memory Used: %.2f MB (Curr)\t %.2f MB (Max)\t %.2f MB (Budget)");
+    if (pcVar14 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleprofile.cpp"
                          ,0x83,ASSERT_TYPE_ASSERT,"(text)","%s");
     }
-    CG_Particle_DrawDebugText(param_1,pcVar15,(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
-    fVar32 = fVar33 + fVar33;
-    local_78._4_4_ = fVar32;
-    CL_DrawRect(-0x14,(int)(fVar32 - fVar33) + 1,0x27b,8,&colorBlackFaded);
-    pdVar9 = particle_profile_memory_only;
+    CG_Particle_DrawDebugText(localClientNum,pcVar14,(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+    fVar29 = fVar30 + fVar30;
+    local_78._4_4_ = fVar29;
+    CL_DrawRect(-0x14,(int)(fVar29 - fVar30) + 1,0x27b,8,&colorBlackFaded);
+    pdVar8 = particle_profile_memory_only;
     if (particle_profile_memory_only == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x26c,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(particle_profile_memory_only);
-    if ((pdVar9->current).enabled == false) {
-      local_78._0_4_ = uVar34;
-      CG_Particle_DrawDebugText(param_1,"Systems",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+    if ((pdVar8->current).enabled == false) {
+      local_78._0_4_ = uVar31;
+      CG_Particle_DrawDebugText(localClientNum,"Systems",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x41200000;
-      CG_Particle_DrawDebugText(param_1,"Alloc",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"Alloc",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x420c0000;
-      CG_Particle_DrawDebugText(param_1,"Spawn",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"Spawn",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x42700000;
-      CG_Particle_DrawDebugText(param_1,"Run",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"Run",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x42aa0000;
-      CG_Particle_DrawDebugText(param_1,"Rndr",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"Rndr",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x42dc0000;
-      CG_Particle_DrawDebugText(param_1,"L",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"L",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x43020000;
-      CG_Particle_DrawDebugText(param_1,"RC",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"RC",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x43160000;
-      CG_Particle_DrawDebugText(param_1,"LWP",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"LWP",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x432a0000;
-      CG_Particle_DrawDebugText(param_1,"HWP",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"HWP",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x433e0000;
-      CG_Particle_DrawDebugText(param_1,"BLT",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"BLT",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x43520000;
-      CG_Particle_DrawDebugText(param_1,"OQ",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"OQ",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x43660000;
-      CG_Particle_DrawDebugText(param_1,"TRL",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"TRL",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x437a0000;
-      CG_Particle_DrawDebugText(param_1,"TSG",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"TSG",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x43870000;
-      CG_Particle_DrawDebugText(param_1,"BEAM",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"BEAM",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x43910000;
-      CG_Particle_DrawDebugText(param_1,"BSG",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"BSG",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x439b0000;
-      CG_Particle_DrawDebugText(param_1,"Update",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"Update",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x43a78000;
-      CG_Particle_DrawDebugText(param_1,"Draw",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"Draw",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x43b40000;
-      CG_Particle_DrawDebugText(param_1,"Total",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"Total",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x43c08000;
-      CG_Particle_DrawDebugText(param_1,"CPP",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      CG_Particle_DrawDebugText(localClientNum,"CPP",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
       local_78._0_4_ = 0x43cf8000;
-      CG_Particle_DrawDebugText(param_1,"Name",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
-      local_78._4_4_ = fVar32 + fVar33;
+      CG_Particle_DrawDebugText(localClientNum,"Name",(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      local_78._4_4_ = fVar29 + fVar30;
     }
-    pdVar9 = particle_profile_memory_only;
+    pdVar8 = particle_profile_memory_only;
     if (particle_profile_memory_only == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x26c,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(particle_profile_memory_only);
-    if ((pdVar9->current).enabled == false) {
+    if ((pdVar8->current).enabled == false) {
       ParticleProfileGlobalData::DrawData
-                (&s_profileMapData[lVar22].m_profileDataTotals,param_1,"",
+                (&s_profileMapData[lVar21].m_profileDataTotals,localClientNum,"",
                  (vec2_t *)(local_c8 + 0x50),false);
-      if (!(bool)rVar31) {
-        uVar29 = *(uint *)&s_profileMapData[lVar22].m_profileDataMap.field_0x50000 / 0x14;
-        uVar11 = (particle_profile->current).integer - 1;
-        if ((int)uVar11 < (int)uVar29) {
-          uVar29 = uVar11;
+      if (!(bool)__formal) {
+        uVar27 = *(uint *)&s_profileMapData[lVar21].m_profileDataMap.field_0x50000 / 0x14;
+        uVar10 = (particle_profile->current).integer - 1;
+        if ((int)uVar10 < (int)uVar27) {
+          uVar27 = uVar10;
         }
       }
-      fVar32 = fVar33 + local_78._4_4_;
-      local_78._0_4_ = uVar34;
-      local_78._4_4_ = fVar32;
-      CL_DrawRect(-0x14,(int)(fVar32 - fVar33) + 1,0x27b,8,&colorBlackFaded);
-      if ((bool)rVar31) {
-        pcVar15 = va("Showing results for first %i filtered systems");
+      fVar29 = fVar30 + local_78._4_4_;
+      local_78._0_4_ = uVar31;
+      local_78._4_4_ = fVar29;
+      CL_DrawRect(-0x14,(int)(fVar29 - fVar30) + 1,0x27b,8,&colorBlackFaded);
+      if ((bool)__formal) {
+        pcVar14 = va("Showing results for first %i filtered systems");
       }
       else {
-        pcVar15 = va("Showing results for %i - %i, out of %i");
+        pcVar14 = va("Showing results for %i - %i, out of %i");
       }
-      CG_Particle_DrawDebugText(param_1,pcVar15,(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
-      local_78._4_4_ = fVar32 + fVar33;
-      if (uVar4 == 0) {
-        Particle_ClearProfiler(param_1);
+      CG_Particle_DrawDebugText(localClientNum,pcVar14,(vec2_t *)(local_c8 + 0x50),&colorLtBlue);
+      local_78._4_4_ = fVar29 + fVar30;
+      if (uVar3 == 0) {
+        Particle_ClearProfiler(localClientNum);
       }
       else {
         switch((particle_profile_sort->current).integer) {
         case 0:
-          pcVar25 = Particle_SortProfileData_Cost_Total;
+          compare = Particle_SortProfileData_Cost_Total;
           break;
         case 1:
-          pcVar25 = Particle_SortProfileData_Cost_Update;
+          compare = Particle_SortProfileData_Cost_Update;
           break;
         case 2:
-          pcVar25 = Particle_SortProfileData_Cost_Render;
+          compare = Particle_SortProfileData_Cost_Render;
           break;
         case 3:
-          pcVar25 = Particle_SortProfileData_Name;
+          compare = Particle_SortProfileData_Name;
           break;
         case 4:
-          pcVar25 = Particle_SortProfileData_Particle_Count_Active;
+          compare = Particle_SortProfileData_Particle_Count_Active;
           break;
         case 5:
-          pcVar25 = Particle_SortProfileData_Particle_Count_Allocated;
+          compare = Particle_SortProfileData_Particle_Count_Allocated;
           break;
         case 6:
-          pcVar25 = Particle_SortProfileData_Bolts;
+          compare = Particle_SortProfileData_Bolts;
           break;
         case 7:
-          pcVar25 = Particle_SortProfileData_OcclusionQueries;
+          compare = Particle_SortProfileData_OcclusionQueries;
           break;
         case 8:
-          pcVar25 = Particle_SortProfileData_Trails;
+          compare = Particle_SortProfileData_Trails;
           break;
         case 9:
-          pcVar25 = Particle_SortProfileData_TrailSegments;
+          compare = Particle_SortProfileData_TrailSegments;
           break;
         case 10:
-          pcVar25 = Particle_SortProfileData_Beams;
+          compare = Particle_SortProfileData_Beams;
           break;
         case 0xb:
-          pcVar25 = Particle_SortProfileData_BeamSegments;
+          compare = Particle_SortProfileData_BeamSegments;
           break;
         case 0xc:
-          pcVar25 = Particle_SortProfileData_RayCasts;
+          compare = Particle_SortProfileData_RayCasts;
           break;
         case 0xd:
-          pcVar25 = Particle_SortProfileData_PhysicsFX;
+          compare = Particle_SortProfileData_PhysicsFX;
           break;
         case 0xe:
-          pcVar25 = Particle_SortProfileData_PhysicsObjects;
+          compare = Particle_SortProfileData_PhysicsObjects;
           break;
         case 0xf:
-          pcVar25 = Particle_SortProfileData_System_Count;
+          compare = Particle_SortProfileData_System_Count;
           break;
         case 0x10:
-          pcVar25 = Particle_SortProfileData_Cost_Per_Particle;
+          compare = Particle_SortProfileData_Cost_Per_Particle;
           break;
         default:
                     /* WARNING: Subroutine does not return */
@@ -1002,39 +1006,39 @@ void __cdecl Particle_DrawProfiler(LocalClientNum_t param_1)
                              ,0x195,ASSERT_TYPE_ASSERT,"",
                              "Impossible particle_profile_sort value %i");
         }
-        pPVar24 = s_profileMapData + lVar22;
+        pPVar23 = s_profileMapData + lVar21;
         ntl::
         sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&,ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&)>
-                  ((pair<char_const_*,ParticleProfileGlobalData> *)pPVar24,
+                  ((pair<char_const_*,ParticleProfileGlobalData> *)pPVar23,
                    (pair<char_const_*,ParticleProfileGlobalData> *)
-                   ((longlong)&(pPVar24->m_profileDataMap).field_0x0 +
-                   *(longlong *)&s_profileMapData[lVar22].m_profileDataMap.field_0x50000 * 10 * 8),
-                   pcVar25,rVar31);
-        pcVar15 = local_d0;
-        puVar23 = (undefined8 *)
-                  (&s_profileMapData[lVar22].m_profileDataMap.field_0x0 +
-                  (ulonglong)(uVar29 * 0x14) * 0x50);
-        if ((char **)puVar23 !=
-            (char **)((longlong)&(pPVar24->m_profileDataMap).field_0x0 +
-                     *(longlong *)&s_profileMapData[lVar22].m_profileDataMap.field_0x50000 * 10 * 8)
+                   ((longlong)&(pPVar23->m_profileDataMap).field_0x0 +
+                   *(longlong *)&s_profileMapData[lVar21].m_profileDataMap.field_0x50000 * 10 * 8),
+                   compare,__formal);
+        pcVar14 = local_d0;
+        puVar22 = (undefined8 *)
+                  (&s_profileMapData[lVar21].m_profileDataMap.field_0x0 +
+                  (ulonglong)(uVar27 * 0x14) * 0x50);
+        if ((char **)puVar22 !=
+            (char **)((longlong)&(pPVar23->m_profileDataMap).field_0x0 +
+                     *(longlong *)&s_profileMapData[lVar21].m_profileDataMap.field_0x50000 * 10 * 8)
            ) {
           do {
-            _Str = (char *)*puVar23;
-            if ((!(bool)rVar31) || (pcVar16 = strstr(_Str,pcVar15), pcVar16 != (char *)0x0)) {
+            _Str = (char *)*puVar22;
+            if ((!(bool)__formal) || (pcVar15 = strstr(_Str,pcVar14), pcVar15 != (char *)0x0)) {
               ParticleProfileGlobalData::DrawData
-                        ((ParticleProfileGlobalData *)(puVar23 + 1),param_1,_Str,
+                        ((ParticleProfileGlobalData *)(puVar22 + 1),localClientNum,_Str,
                          (vec2_t *)(local_c8 + 0x50),false);
-              uVar30 = uVar30 + 1;
+              uVar28 = uVar28 + 1;
             }
-            puVar23 = puVar23 + 10;
-          } while ((uVar30 < 0x14) &&
-                  (puVar23 !=
+            puVar22 = puVar22 + 10;
+          } while ((uVar28 < 0x14) &&
+                  (puVar22 !=
                    (undefined8 *)
-                   (&s_profileMapData[(int)param_1].m_profileDataMap.field_0x0 +
-                   *(longlong *)&s_profileMapData[(int)param_1].m_profileDataMap.field_0x50000 *
-                   0x50)));
+                   (&s_profileMapData[(int)localClientNum].m_profileDataMap.field_0x0 +
+                   *(longlong *)
+                    &s_profileMapData[(int)localClientNum].m_profileDataMap.field_0x50000 * 0x50)));
         }
-        Particle_OutputSystemNames(param_1);
+        Particle_OutputSystemNames(localClientNum);
       }
     }
   }
@@ -1047,10 +1051,10 @@ void __cdecl Particle_DrawProfiler(LocalClientNum_t param_1)
 void __cdecl
 ntl::internal::
 introsort_loop<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&,ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&)>
-          (pair<char_const_*,ParticleProfileGlobalData> **param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2,ulong64 param_3,
+          (pair<char_const_*,ParticleProfileGlobalData> **r_iBegin,
+          pair<char_const_*,ParticleProfileGlobalData> *iEnd,ulong64 depthLimit,
           _func___cdecl_bool_pair<char_const_ptr,ParticleProfileGlobalData>_ptr_pair<char_const_ptr,ParticleProfileGlobalData>_ptr
-          *param_4)
+          *predicate)
 
 {
   undefined8 *puVar1;
@@ -1115,23 +1119,23 @@ introsort_loop<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl
   undefined8 uStack_48;
   undefined8 uStack_40;
   
-  ppVar40 = *param_1;
-  lVar36 = (longlong)param_2 - (longlong)ppVar40;
-  local_res10 = param_2;
+  ppVar40 = *r_iBegin;
+  lVar36 = (longlong)iEnd - (longlong)ppVar40;
+  local_res10 = iEnd;
   while( true ) {
     if (lVar36 < 0x550) {
       return;
     }
-    if (param_3 == 0) break;
+    if (depthLimit == 0) break;
     ppVar45 = local_res10 + -1;
-    param_3 = param_3 - 1;
+    depthLimit = depthLimit - 1;
     ppVar42 = ppVar40 + ((longlong)local_res10 - (longlong)ppVar40) / 0xa0;
-    bVar35 = (*param_4)(ppVar40,ppVar42);
+    bVar35 = (*predicate)(ppVar40,ppVar42);
     if (bVar35) {
-      bVar35 = (*param_4)(ppVar42,ppVar45);
+      bVar35 = (*predicate)(ppVar42,ppVar45);
       ppVar41 = ppVar42;
       if (!bVar35) {
-        bVar35 = (*param_4)(ppVar40,ppVar45);
+        bVar35 = (*predicate)(ppVar40,ppVar45);
         ppVar42 = ppVar40;
 LAB_1427f97cd:
         ppVar41 = ppVar42;
@@ -1141,10 +1145,10 @@ LAB_1427f97cd:
       }
     }
     else {
-      bVar35 = (*param_4)(ppVar40,ppVar45);
+      bVar35 = (*predicate)(ppVar40,ppVar45);
       ppVar41 = ppVar40;
       if (!bVar35) {
-        bVar35 = (*param_4)(ppVar42,ppVar45);
+        bVar35 = (*predicate)(ppVar42,ppVar45);
         goto LAB_1427f97cd;
       }
     }
@@ -1164,26 +1168,26 @@ LAB_1427f97cd:
     local_e8.second.numOcclusionQueries = (ppVar41->second).numOcclusionQueries;
     local_e8.second.numTrails = (ppVar41->second).numTrails;
     local_e8.second.numTrailSegments = (ppVar41->second).numTrailSegments;
-    ppVar40 = *param_1;
+    ppVar40 = *r_iBegin;
     local_e8.second.numBeams = (ppVar41->second).numBeams;
     local_e8.second.numBeamSegments = (ppVar41->second).numBeamSegments;
     local_e8.second.updateTimeMicroSecs = (ppVar41->second).updateTimeMicroSecs;
     local_e8.second.renderTimeMicroSecs = (ppVar41->second).renderTimeMicroSecs;
     ppVar42 = local_res10;
     while( true ) {
-      bVar35 = (*param_4)(ppVar40,&local_e8);
+      bVar35 = (*predicate)(ppVar40,&local_e8);
       if (bVar35) {
         do {
           ppVar40 = ppVar40 + 1;
-          bVar35 = (*param_4)(ppVar40,&local_e8);
+          bVar35 = (*predicate)(ppVar40,&local_e8);
         } while (bVar35);
       }
       ppVar42 = ppVar42 + -1;
-      bVar35 = (*param_4)(&local_e8,ppVar42);
+      bVar35 = (*predicate)(&local_e8,ppVar42);
       if (bVar35) {
         do {
           ppVar42 = ppVar42 + -1;
-          bVar35 = (*param_4)(&local_e8,ppVar42);
+          bVar35 = (*predicate)(&local_e8,ppVar42);
         } while (bVar35);
       }
       if (ppVar42 <= ppVar40) break;
@@ -1264,8 +1268,8 @@ LAB_1427f97cd:
     }
     local_res8 = ppVar40;
     introsort_loop<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&,ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&)>
-              (&local_res8,ppVar45,param_3,param_4);
-    ppVar40 = *param_1;
+              (&local_res8,ppVar45,depthLimit,predicate);
+    ppVar40 = *r_iBegin;
     lVar36 = (longlong)local_res8 - (longlong)ppVar40;
     local_res10 = local_res8;
   }
@@ -1274,14 +1278,14 @@ LAB_1427f97cd:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\utility\\sort.h",0x79,
                        ASSERT_TYPE_ASSERT,"( r_iBegin <= r_iMid )","%s");
   }
-  ppVar40 = *param_1;
+  ppVar40 = *r_iBegin;
   lVar36 = ((longlong)local_res10 - (longlong)ppVar40) / 0x50;
   if (1 < lVar36) {
     lVar37 = (lVar36 + -2) / 2;
     lVar39 = lVar37 * 0x50;
     lVar38 = lVar37 * 2 + 2;
     do {
-      ppVar40 = *param_1;
+      ppVar40 = *r_iBegin;
       puVar1 = (undefined8 *)((longlong)&ppVar40->first + lVar39);
       local_58 = (char *)*puVar1;
       uStack_50 = puVar1[1];
@@ -1300,12 +1304,12 @@ LAB_1427f97cd:
       lVar43 = lVar37;
       if (lVar38 < lVar36) {
         do {
-          bVar35 = (*param_4)(*param_1 + lVar46,*param_1 + lVar46 + -1);
+          bVar35 = (*predicate)(*r_iBegin + lVar46,*r_iBegin + lVar46 + -1);
           lVar43 = lVar46;
           if (bVar35) {
             lVar43 = lVar46 + -1;
           }
-          ppVar42 = *param_1;
+          ppVar42 = *r_iBegin;
           lVar46 = lVar43 * 2 + 2;
           ppVar40 = ppVar42 + lVar43;
           uVar10 = (ppVar40->second).numSystems;
@@ -1344,7 +1348,7 @@ LAB_1427f97cd:
           *(undefined8 *)(&(ppVar42->second).numBeams + 2) = uVar4;
           lVar44 = lVar43;
         } while (lVar46 < lVar36);
-        ppVar40 = *param_1;
+        ppVar40 = *r_iBegin;
       }
       lVar44 = lVar43;
       local_e8.second._56_8_ = local_98;
@@ -1397,9 +1401,9 @@ LAB_1427f97cd:
       }
       while (lVar37 < lVar44) {
         lVar46 = (lVar44 + -1) / 2;
-        bVar35 = (*param_4)(*param_1 + lVar46,&local_e8);
+        bVar35 = (*predicate)(*r_iBegin + lVar46,&local_e8);
         if (!bVar35) break;
-        ppVar42 = *param_1;
+        ppVar42 = *r_iBegin;
         ppVar40 = ppVar42 + lVar46;
         uVar10 = (ppVar40->second).numSystems;
         uVar11 = (ppVar40->second).numParticlesAllocated;
@@ -1436,7 +1440,7 @@ LAB_1427f97cd:
         *(undefined8 *)(&(ppVar42->second).numBeams + 2) = uVar4;
         lVar44 = lVar46;
       }
-      ppVar45 = *param_1;
+      ppVar45 = *r_iBegin;
       ppVar40 = ppVar45 + lVar44;
       ppVar40->first = local_e8.first;
       (ppVar40->second).numSystems = local_e8.second.numSystems;
@@ -1489,12 +1493,12 @@ LAB_1427f9af6:
     uVar4._4_4_ = ppVar45[-1].second.numBeamSegments;
     uVar7._0_4_ = ppVar45[-1].second.updateTimeMicroSecs;
     uVar7._4_4_ = ppVar45[-1].second.renderTimeMicroSecs;
-    if (ppVar42 < *param_1) {
+    if (ppVar42 < *r_iBegin) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\utility\\heap_sort.h",
                          0xce,ASSERT_TYPE_ASSERT,"( r_iEnd >= r_iBegin )","%s");
     }
-    ppVar41 = *param_1;
+    ppVar41 = *r_iBegin;
     lVar37 = 0;
     uVar10 = (ppVar41->second).numSystems;
     uVar11 = (ppVar41->second).numParticlesAllocated;
@@ -1531,19 +1535,19 @@ LAB_1427f9af6:
     ppVar45[-1].second.numBeamSegments = uVar10;
     ppVar45[-1].second.updateTimeMicroSecs = uVar11;
     ppVar45[-1].second.renderTimeMicroSecs = uVar12;
-    ppVar45 = *param_1;
+    ppVar45 = *r_iBegin;
     lVar36 = 2;
     lVar38 = ((longlong)ppVar42 - (longlong)ppVar45) / 0x50;
     bVar35 = lVar38 == 2;
     lVar39 = lVar37;
     if (2 < lVar38) {
       do {
-        bVar35 = (*param_4)(*param_1 + lVar36,*param_1 + lVar36 + -1);
+        bVar35 = (*predicate)(*r_iBegin + lVar36,*r_iBegin + lVar36 + -1);
         lVar37 = lVar36;
         if (bVar35) {
           lVar37 = lVar36 + -1;
         }
-        ppVar41 = *param_1;
+        ppVar41 = *r_iBegin;
         lVar36 = lVar37 * 2 + 2;
         ppVar45 = ppVar41 + lVar37;
         uVar10 = (ppVar45->second).numSystems;
@@ -1583,7 +1587,7 @@ LAB_1427f9af6:
         bVar35 = lVar36 == lVar38;
         lVar39 = lVar37;
       } while (lVar36 < lVar38);
-      ppVar45 = *param_1;
+      ppVar45 = *r_iBegin;
     }
     lVar38 = lVar37;
     local_e8.second._56_8_ = uVar4;
@@ -1636,9 +1640,9 @@ LAB_1427f9af6:
     }
     while (0 < lVar38) {
       lVar36 = (lVar38 + -1) / 2;
-      bVar35 = (*param_4)(*param_1 + lVar36,&local_e8);
+      bVar35 = (*predicate)(*r_iBegin + lVar36,&local_e8);
       if (!bVar35) break;
-      ppVar41 = *param_1;
+      ppVar41 = *r_iBegin;
       ppVar45 = ppVar41 + lVar36;
       uVar10 = (ppVar45->second).numSystems;
       uVar11 = (ppVar45->second).numParticlesAllocated;
@@ -1675,7 +1679,7 @@ LAB_1427f9af6:
       *(undefined8 *)(&(ppVar41->second).numBeams + 2) = uVar4;
       lVar38 = lVar36;
     }
-    ppVar42 = *param_1;
+    ppVar42 = *r_iBegin;
     ppVar45 = ppVar42 + lVar38;
     ppVar45->first = local_e8.first;
     (ppVar45->second).numSystems = local_e8.second.numSystems;
@@ -1698,7 +1702,7 @@ LAB_1427f9af6:
     ppVar45 = local_res10;
   } while( true );
 LAB_1427f9ae8:
-  ppVar40 = *param_1;
+  ppVar40 = *r_iBegin;
   goto LAB_1427f9af6;
 }
 
@@ -1707,14 +1711,14 @@ LAB_1427f9ae8:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Particle_ClearProfiler(LocalClientNum_t param_1)
+void __cdecl Particle_ClearProfiler(LocalClientNum_t localClientNum)
 
 {
   ulonglong uVar1;
   undefined1 *puVar2;
   
   uVar1 = 0;
-  puVar2 = &s_profileMapData[(int)param_1].m_profileDataMap.field_0x50000;
+  puVar2 = &s_profileMapData[(int)localClientNum].m_profileDataMap.field_0x50000;
   if (*(longlong *)puVar2 == 0) {
     *(undefined8 *)puVar2 = 0;
     return;
@@ -1738,87 +1742,108 @@ void __cdecl Particle_ClearProfiler(LocalClientNum_t param_1)
 
 void __thiscall
 ParticleProfileGlobalData::DrawData
-          (ParticleProfileGlobalData *this,LocalClientNum_t param_1,char *param_2,vec2_t *param_3,
-          bool param_4)
+          (ParticleProfileGlobalData *this,LocalClientNum_t localClientNum,char *label,
+          vec2_t *inOutProfilePos,bool outputCSVFormat)
 
 {
   char *pcVar1;
   
-  if (param_2 == (char *)0x0) {
+  if (label == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleprofile.cpp",
                        0x243,ASSERT_TYPE_ASSERT,"(label)","%s");
   }
-  if (param_4) {
-    pcVar1 = va("%s");
-    Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
+  if (outputCSVFormat) {
+    pcVar1 = ::va("%s");
+    Particle_WriteOutDebugText
+              (localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat);
   }
   else {
-    CL_DrawRect(-0x14,(int)(param_3->v[1] - 9.0) + 1,0x27b,8,&colorBlackFaded);
+    CL_DrawRect(-0x14,(int)(inOutProfilePos->v[1] - 9.0) + 1,0x27b,8,&colorBlackFaded);
   }
-  param_3->v[0] = -20.0;
-  pcVar1 = va("%4i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 10.0;
-  pcVar1 = va("%2i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 35.0;
-  pcVar1 = va("%2i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 60.0;
-  pcVar1 = va("%2i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 85.0;
-  pcVar1 = va("%3i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 110.0;
-  pcVar1 = va("%i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 130.0;
-  pcVar1 = va("%i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 150.0;
-  pcVar1 = va("%i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 170.0;
-  pcVar1 = va("%i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 190.0;
-  pcVar1 = va("%i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 210.0;
-  pcVar1 = va("%i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 230.0;
-  pcVar1 = va("%i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 250.0;
-  pcVar1 = va("%i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 270.0;
-  pcVar1 = va("%i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 290.0;
-  pcVar1 = va("%i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 310.0;
-  pcVar1 = va("%4i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 335.0;
-  pcVar1 = va("%3i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 360.0;
-  pcVar1 = va("%3i");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  param_3->v[0] = 385.0;
-  pcVar1 = va("%.2f");
-  Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
-  if (((!param_4) && (param_2 != (char *)0x0)) && (*param_2 != '\0')) {
-    param_3->v[0] = 415.0;
-    pcVar1 = va("%s");
-    Particle_WriteOutDebugText(param_1,pcVar1,param_3,&colorWhiteFaded,param_4);
+  inOutProfilePos->v[0] = -20.0;
+  pcVar1 = ::va("%4i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 10.0;
+  pcVar1 = ::va("%2i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 35.0;
+  pcVar1 = ::va("%2i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 60.0;
+  pcVar1 = ::va("%2i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 85.0;
+  pcVar1 = ::va("%3i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 110.0;
+  pcVar1 = ::va("%i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 130.0;
+  pcVar1 = ::va("%i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 150.0;
+  pcVar1 = ::va("%i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 170.0;
+  pcVar1 = ::va("%i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 190.0;
+  pcVar1 = ::va("%i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 210.0;
+  pcVar1 = ::va("%i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 230.0;
+  pcVar1 = ::va("%i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 250.0;
+  pcVar1 = ::va("%i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 270.0;
+  pcVar1 = ::va("%i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 290.0;
+  pcVar1 = ::va("%i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 310.0;
+  pcVar1 = ::va("%4i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 335.0;
+  pcVar1 = ::va("%3i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 360.0;
+  pcVar1 = ::va("%3i");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  inOutProfilePos->v[0] = 385.0;
+  pcVar1 = ::va("%.2f");
+  Particle_WriteOutDebugText(localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat)
+  ;
+  if (((!outputCSVFormat) && (label != (char *)0x0)) && (*label != '\0')) {
+    inOutProfilePos->v[0] = 415.0;
+    pcVar1 = ::va("%s");
+    Particle_WriteOutDebugText
+              (localClientNum,pcVar1,inOutProfilePos,&colorWhiteFaded,outputCSVFormat);
   }
-  param_3->v[1] = param_3->v[1] + 9.0;
+  inOutProfilePos->v[1] = inOutProfilePos->v[1] + 9.0;
   return;
 }
 
@@ -1828,10 +1853,10 @@ ParticleProfileGlobalData::DrawData
 void __cdecl
 ntl::
 sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&,ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&)>
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2,
+          (pair<char_const_*,ParticleProfileGlobalData> *first,
+          pair<char_const_*,ParticleProfileGlobalData> *last,
           _func___cdecl_bool_pair<char_const_ptr,ParticleProfileGlobalData>_ptr_pair<char_const_ptr,ParticleProfileGlobalData>_ptr
-          *param_3,random_access_iterator_tag param_4)
+          *compare,random_access_iterator_tag __formal)
 
 {
   pair<char_const_*,ParticleProfileGlobalData> *ppVar1;
@@ -1854,24 +1879,24 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
   pair<char_const_*,ParticleProfileGlobalData> local_d8;
   pair<char_const_*,ParticleProfileGlobalData> local_88;
   
-  if (param_1 != param_2) {
-    lVar13 = ((longlong)param_2 - (longlong)param_1) / 0x50;
+  if (first != last) {
+    lVar13 = ((longlong)last - (longlong)first) / 0x50;
     if (lVar13 == 0) {
       lVar13 = 0;
     }
     else {
       lVar13 = 0x3f - LZCOUNT(lVar13);
     }
-    local_res8 = param_1;
-    local_res10 = param_2;
+    local_res8 = first;
+    local_res10 = last;
     internal::
     introsort_loop<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&,ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&)>
-              (&local_res8,param_2,lVar13 * 2,param_3);
+              (&local_res8,last,lVar13 * 2,compare);
     ppVar15 = local_res10;
-    if ((longlong)param_2 - (longlong)param_1 < 0x550) {
-      ppVar12 = param_1 + 1;
-      ppVar14 = param_1;
-      if (ppVar12 != param_2) {
+    if ((longlong)last - (longlong)first < 0x550) {
+      ppVar12 = first + 1;
+      ppVar14 = first;
+      if (ppVar12 != last) {
         do {
           local_88.first = ppVar12->first;
           local_88.second.numSystems = (ppVar12->second).numSystems;
@@ -1892,10 +1917,10 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
           local_88.second.numBeamSegments = (ppVar12->second).numBeamSegments;
           local_88.second.updateTimeMicroSecs = (ppVar12->second).updateTimeMicroSecs;
           local_88.second.renderTimeMicroSecs = (ppVar12->second).renderTimeMicroSecs;
-          bVar11 = (*param_3)(&local_88,param_1);
+          bVar11 = (*compare)(&local_88,first);
           ppVar2 = ppVar12;
           if (bVar11) {
-            for (; ppVar2 != param_1; ppVar2 = ppVar2 + -1) {
+            for (; ppVar2 != first; ppVar2 = ppVar2 + -1) {
               uVar3 = ppVar2[-1].second.numSystems;
               uVar4 = ppVar2[-1].second.numParticlesAllocated;
               uVar5 = ppVar2[-1].second.numParticlesSpawned;
@@ -1932,25 +1957,25 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
               (ppVar2->second).updateTimeMicroSecs = uVar4;
               (ppVar2->second).renderTimeMicroSecs = uVar5;
             }
-            param_1->first = local_88.first;
-            (param_1->second).numSystems = local_88.second.numSystems;
-            (param_1->second).numParticlesAllocated = local_88.second.numParticlesAllocated;
-            (param_1->second).numParticlesSpawned = local_88.second.numParticlesSpawned;
-            (param_1->second).numParticlesRunning = local_88.second.numParticlesRunning;
-            (param_1->second).numParticlesDelayed = local_88.second.numParticlesDelayed;
-            (param_1->second).numParticlesRendered = local_88.second.numParticlesRendered;
-            (param_1->second).numLights = local_88.second.numLights;
-            (param_1->second).numRayCasts = local_88.second.numRayCasts;
-            (param_1->second).numPhysicsFX = local_88.second.numPhysicsFX;
-            (param_1->second).numPhysicsObjects = local_88.second.numPhysicsObjects;
-            (param_1->second).numBolts = local_88.second.numBolts;
-            (param_1->second).numOcclusionQueries = local_88.second.numOcclusionQueries;
-            (param_1->second).numTrails = local_88.second.numTrails;
-            (param_1->second).numTrailSegments = local_88.second.numTrailSegments;
-            (param_1->second).numBeams = local_88.second.numBeams;
-            (param_1->second).numBeamSegments = local_88.second.numBeamSegments;
-            (param_1->second).updateTimeMicroSecs = local_88.second.updateTimeMicroSecs;
-            (param_1->second).renderTimeMicroSecs = local_88.second.renderTimeMicroSecs;
+            first->first = local_88.first;
+            (first->second).numSystems = local_88.second.numSystems;
+            (first->second).numParticlesAllocated = local_88.second.numParticlesAllocated;
+            (first->second).numParticlesSpawned = local_88.second.numParticlesSpawned;
+            (first->second).numParticlesRunning = local_88.second.numParticlesRunning;
+            (first->second).numParticlesDelayed = local_88.second.numParticlesDelayed;
+            (first->second).numParticlesRendered = local_88.second.numParticlesRendered;
+            (first->second).numLights = local_88.second.numLights;
+            (first->second).numRayCasts = local_88.second.numRayCasts;
+            (first->second).numPhysicsFX = local_88.second.numPhysicsFX;
+            (first->second).numPhysicsObjects = local_88.second.numPhysicsObjects;
+            (first->second).numBolts = local_88.second.numBolts;
+            (first->second).numOcclusionQueries = local_88.second.numOcclusionQueries;
+            (first->second).numTrails = local_88.second.numTrails;
+            (first->second).numTrailSegments = local_88.second.numTrailSegments;
+            (first->second).numBeams = local_88.second.numBeams;
+            (first->second).numBeamSegments = local_88.second.numBeamSegments;
+            (first->second).updateTimeMicroSecs = local_88.second.updateTimeMicroSecs;
+            (first->second).renderTimeMicroSecs = local_88.second.renderTimeMicroSecs;
           }
           else {
             local_d8.first = local_88.first;
@@ -1972,7 +1997,7 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
             local_d8.second.numOcclusionQueries = local_88.second.numOcclusionQueries;
             local_d8.second.numTrails = local_88.second.numTrails;
             local_d8.second.numTrailSegments = local_88.second.numTrailSegments;
-            bVar11 = (*param_3)(&local_d8,ppVar14);
+            bVar11 = (*compare)(&local_d8,ppVar14);
             ppVar10 = ppVar14;
             while (ppVar1 = ppVar10, bVar11 != false) {
               uVar3 = (ppVar1->second).numSystems;
@@ -2010,7 +2035,7 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
               (ppVar2->second).numBeamSegments = uVar3;
               (ppVar2->second).updateTimeMicroSecs = uVar4;
               (ppVar2->second).renderTimeMicroSecs = uVar5;
-              bVar11 = (*param_3)(&local_d8,ppVar1 + -1);
+              bVar11 = (*compare)(&local_d8,ppVar1 + -1);
               ppVar10 = ppVar1 + -1;
               ppVar2 = ppVar1;
             }
@@ -2040,10 +2065,10 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
       }
     }
     else {
-      ppVar15 = param_1 + 0x10;
-      ppVar14 = param_1;
-      ppVar12 = param_1;
-      if (param_1 != ppVar15) {
+      ppVar15 = first + 0x10;
+      ppVar14 = first;
+      ppVar12 = first;
+      if (first != ppVar15) {
         while (ppVar12 = ppVar12 + 1, ppVar12 != ppVar15) {
           local_88.first = ppVar12->first;
           local_88.second.numSystems = (ppVar12->second).numSystems;
@@ -2064,10 +2089,10 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
           local_88.second.numBeamSegments = (ppVar12->second).numBeamSegments;
           local_88.second.updateTimeMicroSecs = (ppVar12->second).updateTimeMicroSecs;
           local_88.second.renderTimeMicroSecs = (ppVar12->second).renderTimeMicroSecs;
-          bVar11 = (*param_3)(&local_88,param_1);
+          bVar11 = (*compare)(&local_88,first);
           ppVar2 = ppVar12;
           if (bVar11) {
-            for (; ppVar2 != param_1; ppVar2 = ppVar2 + -1) {
+            for (; ppVar2 != first; ppVar2 = ppVar2 + -1) {
               uVar3 = ppVar2[-1].second.numSystems;
               uVar4 = ppVar2[-1].second.numParticlesAllocated;
               uVar5 = ppVar2[-1].second.numParticlesSpawned;
@@ -2104,25 +2129,25 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
               (ppVar2->second).updateTimeMicroSecs = uVar4;
               (ppVar2->second).renderTimeMicroSecs = uVar5;
             }
-            param_1->first = local_88.first;
-            (param_1->second).numSystems = local_88.second.numSystems;
-            (param_1->second).numParticlesAllocated = local_88.second.numParticlesAllocated;
-            (param_1->second).numParticlesSpawned = local_88.second.numParticlesSpawned;
-            (param_1->second).numParticlesRunning = local_88.second.numParticlesRunning;
-            (param_1->second).numParticlesDelayed = local_88.second.numParticlesDelayed;
-            (param_1->second).numParticlesRendered = local_88.second.numParticlesRendered;
-            (param_1->second).numLights = local_88.second.numLights;
-            (param_1->second).numRayCasts = local_88.second.numRayCasts;
-            (param_1->second).numPhysicsFX = local_88.second.numPhysicsFX;
-            (param_1->second).numPhysicsObjects = local_88.second.numPhysicsObjects;
-            (param_1->second).numBolts = local_88.second.numBolts;
-            (param_1->second).numOcclusionQueries = local_88.second.numOcclusionQueries;
-            (param_1->second).numTrails = local_88.second.numTrails;
-            (param_1->second).numTrailSegments = local_88.second.numTrailSegments;
-            (param_1->second).numBeams = local_88.second.numBeams;
-            (param_1->second).numBeamSegments = local_88.second.numBeamSegments;
-            (param_1->second).updateTimeMicroSecs = local_88.second.updateTimeMicroSecs;
-            (param_1->second).renderTimeMicroSecs = local_88.second.renderTimeMicroSecs;
+            first->first = local_88.first;
+            (first->second).numSystems = local_88.second.numSystems;
+            (first->second).numParticlesAllocated = local_88.second.numParticlesAllocated;
+            (first->second).numParticlesSpawned = local_88.second.numParticlesSpawned;
+            (first->second).numParticlesRunning = local_88.second.numParticlesRunning;
+            (first->second).numParticlesDelayed = local_88.second.numParticlesDelayed;
+            (first->second).numParticlesRendered = local_88.second.numParticlesRendered;
+            (first->second).numLights = local_88.second.numLights;
+            (first->second).numRayCasts = local_88.second.numRayCasts;
+            (first->second).numPhysicsFX = local_88.second.numPhysicsFX;
+            (first->second).numPhysicsObjects = local_88.second.numPhysicsObjects;
+            (first->second).numBolts = local_88.second.numBolts;
+            (first->second).numOcclusionQueries = local_88.second.numOcclusionQueries;
+            (first->second).numTrails = local_88.second.numTrails;
+            (first->second).numTrailSegments = local_88.second.numTrailSegments;
+            (first->second).numBeams = local_88.second.numBeams;
+            (first->second).numBeamSegments = local_88.second.numBeamSegments;
+            (first->second).updateTimeMicroSecs = local_88.second.updateTimeMicroSecs;
+            (first->second).renderTimeMicroSecs = local_88.second.renderTimeMicroSecs;
           }
           else {
             local_d8.first = local_88.first;
@@ -2144,7 +2169,7 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
             local_d8.second.numOcclusionQueries = local_88.second.numOcclusionQueries;
             local_d8.second.numTrails = local_88.second.numTrails;
             local_d8.second.numTrailSegments = local_88.second.numTrailSegments;
-            bVar11 = (*param_3)(&local_d8,ppVar14);
+            bVar11 = (*compare)(&local_d8,ppVar14);
             ppVar10 = ppVar14;
             while (ppVar1 = ppVar10, bVar11 != false) {
               uVar3 = (ppVar1->second).numSystems;
@@ -2182,7 +2207,7 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
               (ppVar2->second).numBeamSegments = uVar3;
               (ppVar2->second).updateTimeMicroSecs = uVar4;
               (ppVar2->second).renderTimeMicroSecs = uVar5;
-              bVar11 = (*param_3)(&local_d8,ppVar1 + -1);
+              bVar11 = (*compare)(&local_d8,ppVar1 + -1);
               ppVar10 = ppVar1 + -1;
               ppVar2 = ppVar1;
             }
@@ -2207,11 +2232,11 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
             (ppVar2->second).renderTimeMicroSecs = local_d8.second.renderTimeMicroSecs;
           }
           ppVar14 = ppVar14 + 1;
-          param_2 = local_res10;
+          last = local_res10;
         }
       }
-      if (ppVar15 != param_2) {
-        ppVar12 = param_1 + 0xf;
+      if (ppVar15 != last) {
+        ppVar12 = first + 0xf;
         do {
           local_d8.first = ppVar15->first;
           local_d8.second.numSystems = (ppVar15->second).numSystems;
@@ -2232,7 +2257,7 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
           local_d8.second.numBeamSegments = (ppVar15->second).numBeamSegments;
           local_d8.second.updateTimeMicroSecs = (ppVar15->second).updateTimeMicroSecs;
           local_d8.second.renderTimeMicroSecs = (ppVar15->second).renderTimeMicroSecs;
-          bVar11 = (*param_3)(&local_d8,ppVar12);
+          bVar11 = (*compare)(&local_d8,ppVar12);
           ppVar2 = ppVar12;
           ppVar14 = ppVar15;
           while (ppVar10 = ppVar2, bVar11 != false) {
@@ -2271,7 +2296,7 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
             (ppVar14->second).numBeamSegments = uVar3;
             (ppVar14->second).updateTimeMicroSecs = uVar4;
             (ppVar14->second).renderTimeMicroSecs = uVar5;
-            bVar11 = (*param_3)(&local_d8,ppVar10 + -1);
+            bVar11 = (*compare)(&local_d8,ppVar10 + -1);
             ppVar2 = ppVar10 + -1;
             ppVar14 = ppVar10;
           }
@@ -2296,7 +2321,7 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
           (ppVar14->second).numBeamSegments = local_d8.second.numBeamSegments;
           (ppVar14->second).updateTimeMicroSecs = local_d8.second.updateTimeMicroSecs;
           (ppVar14->second).renderTimeMicroSecs = local_d8.second.renderTimeMicroSecs;
-        } while (ppVar15 != param_2);
+        } while (ppVar15 != last);
       }
     }
   }
@@ -2309,16 +2334,16 @@ sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pa
 void __cdecl
 ntl::
 sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&,ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&)>
-          (pair<char_const_*,ParticleProfileGlobalData> *param_1,
-          pair<char_const_*,ParticleProfileGlobalData> *param_2,
+          (pair<char_const_*,ParticleProfileGlobalData> *first,
+          pair<char_const_*,ParticleProfileGlobalData> *last,
           _func___cdecl_bool_pair<char_const_ptr,ParticleProfileGlobalData>_ptr_pair<char_const_ptr,ParticleProfileGlobalData>_ptr
-          *param_3)
+          *compare)
 
 {
   undefined1 local_res20;
   
   sort<ntl::pair<char_const_*,ParticleProfileGlobalData>_*,bool_(__cdecl*)(ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&,ntl::pair<char_const_*,ParticleProfileGlobalData>_const_&)>
-            (param_1,param_2,param_3,local_res20);
+            (first,last,compare,local_res20);
   return;
 }
 
@@ -2345,10 +2370,10 @@ float __thiscall ParticleProfileGlobalData::CostPerParticle(ParticleProfileGloba
 // global s_profileMapData 156381fd0 HighGlobal undefined8 (8)
 // ptradd PTRSUB 15618ede0 40 1
 
-void __cdecl Particle_OutputSystemNamesToBuffer(char *param_1,uint param_2,uint param_3)
+void __cdecl Particle_OutputSystemNamesToBuffer(char *buffer,uint bufferSize,uint commandType)
 
 {
-  char *_SubStr;
+  char *s0;
   char *_Str;
   int iVar1;
   uint uVar2;
@@ -2359,22 +2384,22 @@ void __cdecl Particle_OutputSystemNamesToBuffer(char *param_1,uint param_2,uint 
   ParticleProfileMapData *pPVar8;
   ulonglong uVar5;
   
-  if (param_1 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleprofile.cpp",
                        0x29b,ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (2 < param_2) {
-    _SubStr = (particle_profile_filter->current).string;
-    iVar1 = I_stricmp(_SubStr,"");
-    uVar2 = Com_sprintf_truncate(param_1,(ulonglong)(param_2 - 2),"%d,");
-    uVar7 = (param_2 - 2) - uVar2;
-    pcVar6 = param_1 + uVar2;
+  if (2 < bufferSize) {
+    s0 = (particle_profile_filter->current).string;
+    iVar1 = I_stricmp(s0,"");
+    uVar2 = Com_sprintf_truncate(buffer,(ulonglong)(bufferSize - 2),"%d,");
+    uVar7 = (bufferSize - 2) - uVar2;
+    pcVar6 = buffer + uVar2;
     pPVar8 = s_profileMapData;
     if (s_profileMapData[0].m_profileDataMap._327680_8_ * 0x50 != 0) {
       do {
         _Str = *(char **)&pPVar8->m_profileDataMap;
-        if ((iVar1 == 0) || (pcVar3 = strstr(_Str,_SubStr), pcVar3 != (char *)0x0)) {
+        if ((iVar1 == 0) || (pcVar3 = strstr(_Str,s0), pcVar3 != (char *)0x0)) {
           uVar4 = 0xffffffffffffffff;
           do {
             uVar5 = uVar4;
@@ -2409,7 +2434,7 @@ void __cdecl Particle_OutputSystemNamesToBuffer(char *param_1,uint param_2,uint 
                          (&s_profileMapData[0].m_profileDataMap.field_0x0 +
                          s_profileMapData[0].m_profileDataMap._327680_8_ * 0x50));
     }
-    if (param_1 < pcVar6) {
+    if (buffer < pcVar6) {
       if (pcVar6[-1] != ',') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleprofile.cpp"

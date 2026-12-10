@@ -19,8 +19,7 @@ xbox::services::achievements::achievement_title_association::achievement_title_a
 achievement_title_association * __thiscall
 xbox::services::achievements::achievement_title_association::achievement_title_association
           (achievement_title_association *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          uint param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *name,uint id)
 
 {
   void *pvVar1;
@@ -28,40 +27,40 @@ xbox::services::achievements::achievement_title_association::achievement_title_a
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   
   *(undefined8 *)&(this->m_name).field_0x10 = 0;
   *(undefined8 *)&(this->m_name).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_name = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&name->field_0x8;
+  uVar4 = *(undefined8 *)&name->field_0x10;
+  uVar5 = *(undefined8 *)&name->field_0x18;
+  *(undefined8 *)&this->m_name = *(undefined8 *)name;
   *(undefined8 *)&(this->m_name).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_name).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_name).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  this->m_id = param_2;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar7 = lVar2 + 2;
-    pvVar6 = pvVar1;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar1 + -8);
-      uVar7 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+  *(undefined8 *)&name->field_0x10 = 0;
+  *(undefined8 *)&name->field_0x18 = 7;
+  *(undefined2 *)name = 0;
+  this->m_id = id;
+  if (7 < *(ulonglong *)&name->field_0x18) {
+    pvVar1 = *(void **)name;
+    lVar2 = *(ulonglong *)&name->field_0x18 * 2;
+    size = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&name->field_0x10 = 0;
+  *(undefined8 *)&name->field_0x18 = 7;
+  *(undefined2 *)name = 0;
   return this;
 }
 
@@ -340,8 +339,8 @@ xbox_live_result<xbox::services::achievements::achievement_title_association> * 
 xbox::services::xbox_live_result<xbox::services::achievements::achievement_title_association>::
 xbox_live_result<xbox::services::achievements::achievement_title_association>
           (xbox_live_result<xbox::services::achievements::achievement_title_association> *this,
-          achievement_title_association *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          achievement_title_association *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   void *pvVar1;
@@ -354,42 +353,42 @@ xbox_live_result<xbox::services::achievements::achievement_title_association>
   undefined4 uVar8;
   void *pvVar9;
   ulonglong uVar10;
-  ulong64 uVar11;
+  ulong64 size;
   
   *(undefined8 *)&(this->m_payload).m_name.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_name.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_name).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_name).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_name).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_name = *(undefined8 *)&param_1->m_name;
+  uVar4 = *(undefined8 *)&(payload->m_name).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_name).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_name).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_name = *(undefined8 *)&payload->m_name;
   *(undefined8 *)&(this->m_payload).m_name.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_name.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_name.field_0x18 = uVar6;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined8 *)&(param_1->m_name).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_name).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_name = 0;
-  (this->m_payload).m_id = param_1->m_id;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined8 *)&(payload->m_name).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_name).field_0x18 = 7;
+  *(undefined2 *)&payload->m_name = 0;
+  (this->m_payload).m_id = payload->m_id;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  uVar10 = *(ulonglong *)&(param_1->m_name).field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar10 = *(ulonglong *)&(payload->m_name).field_0x18;
   if (7 < uVar10) {
-    pvVar1 = *(void **)&param_1->m_name;
+    pvVar1 = *(void **)&payload->m_name;
     lVar2 = uVar10 * 2;
     uVar10 = lVar2 + 2;
     pvVar9 = pvVar1;
@@ -400,28 +399,28 @@ xbox_live_result<xbox::services::achievements::achievement_title_association>
     }
     ::operator_delete(pvVar9,uVar10);
   }
-  *(undefined8 *)&(param_1->m_name).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_name).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_name = 0;
-  uVar10 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&(payload->m_name).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_name).field_0x18 = 7;
+  *(undefined2 *)&payload->m_name = 0;
+  uVar10 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar10) {
-    pvVar1 = *(void **)param_3;
-    uVar11 = uVar10 + 1;
+    pvVar1 = *(void **)errorMessage;
+    size = uVar10 + 1;
     pvVar9 = pvVar1;
-    if (0xfff < uVar11) {
+    if (0xfff < size) {
       pvVar9 = *(void **)((longlong)pvVar1 + -8);
-      uVar11 = uVar10 + 0x28;
+      size = uVar10 + 0x28;
       if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
 LAB_143488b72:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar9,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -435,24 +434,24 @@ xbox::services::achievements::achievement_title_association::~achievement_title_
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong uVar3;
   
-  uVar4 = *(ulonglong *)&(this->m_name).field_0x18;
-  if (7 < uVar4) {
+  uVar3 = *(ulonglong *)&(this->m_name).field_0x18;
+  if (7 < uVar3) {
     pvVar1 = *(void **)&this->m_name;
-    lVar2 = uVar4 * 2;
-    uVar4 = lVar2 + 2;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      uVar4 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    lVar2 = uVar3 * 2;
+    uVar3 = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < uVar3) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      uVar3 = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,uVar3);
   }
   *(undefined8 *)&(this->m_name).field_0x18 = 7;
   *(undefined8 *)&(this->m_name).field_0x10 = 0;

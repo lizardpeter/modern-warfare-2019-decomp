@@ -17,17 +17,17 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_SetNoDraw(GfxSceneEntity *param_1,GfxSceneEntity *param_2)
+void __cdecl R_SetNoDraw(GfxSceneEntity *sceneEnt,GfxSceneEntity *localSceneEnt)
 
 {
-  if ((param_1->cull).state != 1) {
+  if ((sceneEnt->cull).state != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_pose.cpp",0x3e,
                        ASSERT_TYPE_ASSERT,
                        "( ( sceneEnt->cull.state == CULL_STATE_BOUNDED_PENDING ) )",
                        "( sceneEnt->cull.state ) = %i");
   }
-  (param_1->cull).state = 4;
+  (sceneEnt->cull).state = 4;
   return;
 }
 
@@ -55,7 +55,8 @@ void __cdecl R_SetNoDraw(GfxSceneEntity *param_1,GfxSceneEntity *param_2)
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
 void __cdecl
-R_UpdateSceneEntBounds_CheckEstimate(GfxSceneEntity *param_1,Float4Bounds *param_2,bool param_3)
+R_UpdateSceneEntBounds_CheckEstimate
+          (GfxSceneEntity *localSceneEnt,Float4Bounds *totalBounds,bool warnMultiple)
 
 {
   undefined1 auVar1 [16];
@@ -69,10 +70,11 @@ R_UpdateSceneEntBounds_CheckEstimate(GfxSceneEntity *param_1,Float4Bounds *param
   uint uVar9;
   uint uVar10;
   char *pcVar11;
-  char *pcVar12;
-  longlong lVar13;
-  vec3_t *pvVar14;
-  undefined1 auVar15 [16];
+  char *header;
+  longlong lVar12;
+  vec3_t *pvVar13;
+  undefined1 auVar14 [16];
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
@@ -83,7 +85,6 @@ R_UpdateSceneEntBounds_CheckEstimate(GfxSceneEntity *param_1,Float4Bounds *param
   float fVar23;
   float fVar24;
   float fVar25;
-  float fVar26;
   undefined1 auStackY_568 [32];
   vec3_t local_4e8;
   vec3_t local_4dc;
@@ -91,47 +92,47 @@ R_UpdateSceneEntBounds_CheckEstimate(GfxSceneEntity *param_1,Float4Bounds *param
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_568;
-  pcVar11 = DObjGetName(param_1->obj);
+  pcVar11 = DObjGetName(localSceneEnt->obj);
   iVar8 = strcmp(pcVar11,"tag_origin");
-  if (((iVar8 != 0) && ((param_1->field_0x56c & 1) == 0)) &&
-     (1 < (ushort)(param_1->obj->entnum - 0x801))) {
-    GfxSceneEntity_GetBounds(&param_1->cull,(Bounds *)&local_4e8._s_1);
-    auVar1 = *(undefined1 (*) [16])(param_2->midPoint).v.m128_f32;
+  if (((iVar8 != 0) && ((localSceneEnt->field_0x56c & 1) == 0)) &&
+     (1 < (ushort)(localSceneEnt->obj->entnum - 0x801))) {
+    GfxSceneEntity_GetBounds(&localSceneEnt->cull,(Bounds *)&local_4e8._s_1);
+    auVar1 = *(undefined1 (*) [16])(totalBounds->midPoint).v.m128_f32;
     auVar2 = vshufps_avx(auVar1,auVar1,0x55);
     auVar3 = vshufps_avx(auVar1,auVar1,0xaa);
-    auVar15 = *(undefined1 (*) [16])(param_2->halfSize).v.m128_f32;
-    auVar4 = vshufps_avx(auVar15,auVar15,0x55);
-    auVar5 = vshufps_avx(auVar15,auVar15,0xaa);
-    fVar18 = auVar2._0_4_;
-    fVar16 = auVar3._0_4_;
-    fVar20 = auVar5._0_4_;
-    if (((local_4dc.v[0] * 1.2 - auVar15._0_4_ < ABS(local_4e8.v[0] - auVar1._0_4_)) ||
-        (local_4dc.v[1] * 1.2 - auVar4._0_4_ < ABS(local_4e8.v[1] - fVar18))) ||
-       (local_4dc.v[2] * 1.2 - fVar20 < ABS(local_4e8.v[2] - fVar16))) {
-      fVar25 = local_4e8.v[0] - local_4dc.v[0];
-      fVar22 = local_4e8.v[0] + local_4dc.v[0];
-      fVar24 = local_4e8.v[1] + local_4dc.v[1];
-      fVar26 = local_4e8.v[2] + local_4dc.v[2];
-      auVar15 = *(undefined1 (*) [16])(param_2->halfSize).v.m128_f32;
-      fVar19 = auVar1._0_4_ - auVar15._0_4_;
-      fVar21 = fVar18 - auVar4._0_4_;
-      fVar23 = fVar16 - fVar20;
-      fVar17 = (param_2->midPoint).v.m128_f32[0] + auVar15._0_4_;
-      auVar1 = vshufps_avx(auVar15,auVar15,0x55);
-      fVar18 = fVar18 + auVar1._0_4_;
-      fVar16 = fVar16 + fVar20;
-      pcVar11 = DObjGetName(param_1->obj);
-      auVar1 = vmaxss_avx(ZEXT416((uint)(fVar17 - fVar22)),ZEXT416((uint)(fVar25 - fVar19)));
-      auVar15._0_12_ = ZEXT812(0);
-      auVar15._12_4_ = 0;
-      vmaxss_avx(auVar1,auVar15);
-      auVar1 = vmaxss_avx(ZEXT416((uint)(fVar18 - fVar24)),
-                          ZEXT416((uint)((local_4e8.v[1] - local_4dc.v[1]) - fVar21)));
-      vmaxss_avx(auVar1,auVar15);
-      auVar1 = vmaxss_avx(ZEXT416((uint)(fVar16 - fVar26)),
-                          ZEXT416((uint)((local_4e8.v[2] - local_4dc.v[2]) - fVar23)));
-      vmaxss_avx(auVar1,auVar15);
-      DObjDebugGetCurrentLeafAnims(param_1->obj,local_4c8,0x400);
+    auVar14 = *(undefined1 (*) [16])(totalBounds->halfSize).v.m128_f32;
+    auVar4 = vshufps_avx(auVar14,auVar14,0x55);
+    auVar5 = vshufps_avx(auVar14,auVar14,0xaa);
+    fVar17 = auVar2._0_4_;
+    fVar15 = auVar3._0_4_;
+    fVar19 = auVar5._0_4_;
+    if (((local_4dc.v[0] * 1.2 - auVar14._0_4_ < ABS(local_4e8.v[0] - auVar1._0_4_)) ||
+        (local_4dc.v[1] * 1.2 - auVar4._0_4_ < ABS(local_4e8.v[1] - fVar17))) ||
+       (local_4dc.v[2] * 1.2 - fVar19 < ABS(local_4e8.v[2] - fVar15))) {
+      fVar24 = local_4e8.v[0] - local_4dc.v[0];
+      fVar21 = local_4e8.v[0] + local_4dc.v[0];
+      fVar23 = local_4e8.v[1] + local_4dc.v[1];
+      fVar25 = local_4e8.v[2] + local_4dc.v[2];
+      auVar14 = *(undefined1 (*) [16])(totalBounds->halfSize).v.m128_f32;
+      fVar18 = auVar1._0_4_ - auVar14._0_4_;
+      fVar20 = fVar17 - auVar4._0_4_;
+      fVar22 = fVar15 - fVar19;
+      fVar16 = (totalBounds->midPoint).v.m128_f32[0] + auVar14._0_4_;
+      auVar1 = vshufps_avx(auVar14,auVar14,0x55);
+      fVar17 = fVar17 + auVar1._0_4_;
+      fVar15 = fVar15 + fVar19;
+      pcVar11 = DObjGetName(localSceneEnt->obj);
+      auVar1 = vmaxss_avx(ZEXT416((uint)(fVar16 - fVar21)),ZEXT416((uint)(fVar24 - fVar18)));
+      auVar14._0_12_ = ZEXT812(0);
+      auVar14._12_4_ = 0;
+      vmaxss_avx(auVar1,auVar14);
+      auVar1 = vmaxss_avx(ZEXT416((uint)(fVar17 - fVar23)),
+                          ZEXT416((uint)((local_4e8.v[1] - local_4dc.v[1]) - fVar20)));
+      vmaxss_avx(auVar1,auVar14);
+      auVar1 = vmaxss_avx(ZEXT416((uint)(fVar15 - fVar25)),
+                          ZEXT416((uint)((local_4e8.v[2] - local_4dc.v[2]) - fVar22)));
+      vmaxss_avx(auVar1,auVar14);
+      DObjDebugGetCurrentLeafAnims(localSceneEnt->obj,local_4c8,0x400);
       pdVar6 = DVARBOOL_r_printAnimTreeOnBoundsTooSmall;
       if (DVARBOOL_r_printAnimTreeOnBoundsTooSmall == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -153,10 +154,10 @@ R_UpdateSceneEntBounds_CheckEstimate(GfxSceneEntity *param_1,Float4Bounds *param
         }
       }
       if ((pdVar6->current).enabled != false) {
-        pcVar12 = va("Ent %d Bounds too small:\n");
-        DObjDisplayAnim(param_1->obj,pcVar12);
+        header = va("Ent %d Bounds too small:\n");
+        DObjDisplayAnim(localSceneEnt->obj,header);
       }
-      if (param_3) {
+      if (warnMultiple) {
         uVar9 = R_MessageStringHash(pcVar11);
         uVar10 = R_MessageStringHash(local_4c8);
         R_WarnOncePerFrameUnique
@@ -167,15 +168,15 @@ R_UpdateSceneEntBounds_CheckEstimate(GfxSceneEntity *param_1,Float4Bounds *param
       }
     }
   }
-  pvVar14 = &local_4e8;
-  for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-    *(undefined1 *)pvVar14 = 0;
-    pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
+  pvVar13 = &local_4e8;
+  for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+    *(undefined1 *)pvVar13 = 0;
+    pvVar13 = (vec3_t *)((longlong)&(pvVar13->_s_1).x + 1);
   }
-  pvVar14 = &local_4dc;
-  for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-    *(undefined1 *)pvVar14 = 0;
-    pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
+  pvVar13 = &local_4dc;
+  for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+    *(undefined1 *)pvVar13 = 0;
+    pvVar13 = (vec3_t *)((longlong)&(pvVar13->_s_1).x + 1);
   }
   return;
 }
@@ -185,7 +186,7 @@ R_UpdateSceneEntBounds_CheckEstimate(GfxSceneEntity *param_1,Float4Bounds *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ScaleBounds(Float4Bounds *param_1,float param_2)
+void __cdecl R_ScaleBounds(Float4Bounds *bounds,float scalar)
 
 {
   undefined1 auVar1 [16];
@@ -195,15 +196,15 @@ void __cdecl R_ScaleBounds(Float4Bounds *param_1,float param_2)
   undefined1 in_register_00001244 [12];
   
   auVar1._4_12_ = in_register_00001244;
-  auVar1._0_4_ = param_2;
+  auVar1._0_4_ = scalar;
   auVar1 = vshufps_avx(auVar1,auVar1,0);
-  fVar2 = (param_1->halfSize).v.m128_f32[1];
-  fVar3 = (param_1->halfSize).v.m128_f32[2];
-  fVar4 = (param_1->halfSize).v.m128_f32[3];
-  (param_1->halfSize).v.m128_f32[0] = auVar1._0_4_ * (param_1->halfSize).v.m128_f32[0];
-  (param_1->halfSize).v.m128_f32[1] = auVar1._4_4_ * fVar2;
-  (param_1->halfSize).v.m128_f32[2] = auVar1._8_4_ * fVar3;
-  (param_1->halfSize).v.m128_f32[3] = auVar1._12_4_ * fVar4;
+  fVar2 = (bounds->halfSize).v.m128_f32[1];
+  fVar3 = (bounds->halfSize).v.m128_f32[2];
+  fVar4 = (bounds->halfSize).v.m128_f32[3];
+  (bounds->halfSize).v.m128_f32[0] = auVar1._0_4_ * (bounds->halfSize).v.m128_f32[0];
+  (bounds->halfSize).v.m128_f32[1] = auVar1._4_4_ * fVar2;
+  (bounds->halfSize).v.m128_f32[2] = auVar1._8_4_ * fVar3;
+  (bounds->halfSize).v.m128_f32[3] = auVar1._12_4_ * fVar4;
   return;
 }
 
@@ -239,7 +240,9 @@ void __cdecl R_ScaleBounds(Float4Bounds *param_1,float param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 DObjAnimMat * __cdecl
-R_UpdateSceneEntBounds(GfxSceneEntity *param_1,GfxSceneEntity **param_2,DObj **param_3,int param_4)
+R_UpdateSceneEntBounds
+          (GfxSceneEntity *sceneEnt,GfxSceneEntity **pLocalSceneEnt,DObj **pObj,int waitForCullState
+          )
 
 {
   float fVar1;
@@ -257,12 +260,13 @@ R_UpdateSceneEntBounds(GfxSceneEntity *param_1,GfxSceneEntity **param_2,DObj **p
   int iVar13;
   DObjAnimMat *pDVar14;
   longlong lVar15;
-  char *pcVar16;
-  DObjAnimMat *pDVar17;
-  uint uVar18;
-  vec3_t *pvVar20;
-  GfxSceneEntityCull *pGVar21;
-  bool bVar22;
+  char *str;
+  DObjAnimMat *pDVar16;
+  uint uVar17;
+  vec3_t *pvVar19;
+  GfxSceneEntityCull *pGVar20;
+  bool bVar21;
+  undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
@@ -274,20 +278,19 @@ R_UpdateSceneEntBounds(GfxSceneEntity *param_1,GfxSceneEntity **param_2,DObj **p
   undefined1 auVar31 [16];
   undefined1 auVar32 [16];
   undefined1 auVar33 [16];
-  undefined1 auVar34 [16];
-  undefined1 auVar35 [64];
-  __m128 _Var36;
+  undefined1 auVar34 [64];
+  __m128 _Var35;
   undefined1 in_ZMM7 [64];
+  undefined4 uVar36;
   undefined4 uVar37;
   undefined4 uVar38;
   undefined4 uVar39;
-  undefined4 uVar40;
   undefined1 in_ZMM13 [64];
+  uint uVar40;
   uint uVar41;
   uint uVar42;
   uint uVar43;
-  uint uVar44;
-  undefined1 auVar45 [64];
+  undefined1 auVar44 [64];
   undefined1 auStackY_8208 [32];
   __m128 local_81b8;
   __m128 local_8188;
@@ -303,79 +306,79 @@ R_UpdateSceneEntBounds(GfxSceneEntity *param_1,GfxSceneEntity **param_2,DObj **p
   ulonglong local_e0;
   undefined1 local_b8 [16];
   undefined1 local_58 [16];
-  DObjAnimMat *pDVar19;
+  DObjAnimMat *pDVar18;
   
   local_58 = in_ZMM7._0_16_;
   local_b8 = in_ZMM13._0_16_;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_8208;
-  pGVar21 = &param_1->cull;
-  if (((ulonglong)pGVar21 & 3) != 0) {
+  pGVar20 = &sceneEnt->cull;
+  if (((ulonglong)pGVar20 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  bVar22 = pGVar21->state == 0;
-  if (bVar22) {
-    pGVar21->state = 1;
+  bVar21 = pGVar20->state == 0;
+  if (bVar21) {
+    pGVar20->state = 1;
   }
   UNLOCK();
-  if (bVar22) {
-    if (param_1 == (GfxSceneEntity *)0x0) {
+  if (bVar21) {
+    if (sceneEnt == (GfxSceneEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_pose.cpp",0x112,
                          ASSERT_TYPE_ASSERT,"(localSceneEnt)","%s");
     }
-    *param_2 = param_1;
-    if (param_1->obj == (DObj *)0x0) {
+    *pLocalSceneEnt = sceneEnt;
+    if (sceneEnt->obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_pose.cpp",0x115,
                          ASSERT_TYPE_ASSERT,"(localSceneEnt->obj)","%s");
     }
-    pDVar3 = param_1->obj;
-    *param_3 = pDVar3;
+    pDVar3 = sceneEnt->obj;
+    *pObj = pDVar3;
     if (pDVar3 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_pose.cpp",0x118,
                          ASSERT_TYPE_ASSERT,"(obj)","%s");
     }
-    iVar11 = DObjGetSurfaces(pDVar3,&local_8120,&param_1->lods);
+    iVar11 = DObjGetSurfaces(pDVar3,&local_8120,&sceneEnt->lods);
     if (0 < iVar11) {
       if (pDVar3->numModels == '\0') {
-        pcVar16 = "Unknown DOBJ";
+        str = "Unknown DOBJ";
       }
       else {
-        pcVar16 = (*pDVar3->models)->name;
+        str = (*pDVar3->models)->name;
       }
-      Sys_ProfBeginNamedEvent(0xff808080,pcVar16);
-      pDVar17 = (DObjAnimMat *)0x0;
-      pDVar14 = pDVar17;
-      pDVar19 = pDVar17;
+      Sys_ProfBeginNamedEvent(0xff808080,str);
+      pDVar16 = (DObjAnimMat *)0x0;
+      pDVar14 = pDVar16;
+      pDVar18 = pDVar16;
       do {
-        auVar23 = vlddqu_avx(*(undefined1 (*) [16])
+        auVar22 = vlddqu_avx(*(undefined1 (*) [16])
                               ((longlong)&pDVar14->quat + (longlong)&local_8120.field_0x0));
-        if (1 < (uint)pDVar19) {
+        if (1 < (uint)pDVar18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])((longlong)&pDVar14->quat + (longlong)&local_8100.field_0x0) = auVar23
+        *(undefined1 (*) [16])((longlong)&pDVar14->quat + (longlong)&local_8100.field_0x0) = auVar22
         ;
-        uVar18 = (uint)pDVar19 + 1;
-        pDVar19 = (DObjAnimMat *)(ulonglong)uVar18;
+        uVar17 = (uint)pDVar18 + 1;
+        pDVar18 = (DObjAnimMat *)(ulonglong)uVar17;
         pDVar14 = (DObjAnimMat *)&pDVar14->trans;
-      } while (uVar18 < 2);
+      } while (uVar17 < 2);
       DObjLock(pDVar3);
       Profile_Begin(0x1a8);
-      pDVar14 = CG_Pose_CalcDObjPose((param_1->info).pose,pDVar3,&local_8100);
+      pDVar14 = CG_Pose_CalcDObjPose((sceneEnt->info).pose,pDVar3,&local_8100);
       Profile_EndInternal((double *)0x0);
       DObjUnlock(pDVar3);
       if (pDVar14 == (DObjAnimMat *)0x0) {
-        R_SetNoDraw(param_1,param_1);
-        pDVar14 = pDVar17;
+        R_SetNoDraw(sceneEnt,sceneEnt);
+        pDVar14 = pDVar16;
       }
       else {
         iVar11 = DObjSkelAreBonesUpToDate(pDVar3,&local_8120);
@@ -390,230 +393,230 @@ R_UpdateSceneEntBounds(GfxSceneEntity *param_1,GfxSceneEntity **param_2,DObj **p
         uVar9 = scene.def.viewOffset.v[2];
         uVar8 = scene.def.viewOffset.v[1];
         uVar7 = scene.def.viewOffset.v[0];
-        auVar35 = ZEXT1664((undefined1  [16])g_worldMins.v);
+        auVar34 = ZEXT1664((undefined1  [16])g_worldMins.v);
         local_81b8 = g_worldMins.v;
-        auVar23._0_12_ = ZEXT812(0);
-        auVar23._12_4_ = 0;
-        auVar23 = vsubps_avx(auVar23,(undefined1  [16])g_worldMins.v);
-        auVar45 = ZEXT1664(auVar23);
-        uVar37 = scene.def.viewOffset.v[0];
-        uVar38 = scene.def.viewOffset.v[1];
-        uVar39 = scene.def.viewOffset.v[2];
-        uVar40 = scene.def.viewOffsetPrev.v[0];
+        auVar22._0_12_ = ZEXT812(0);
+        auVar22._12_4_ = 0;
+        auVar22 = vsubps_avx(auVar22,(undefined1  [16])g_worldMins.v);
+        auVar44 = ZEXT1664(auVar22);
+        uVar36 = scene.def.viewOffset.v[0];
+        uVar37 = scene.def.viewOffset.v[1];
+        uVar38 = scene.def.viewOffset.v[2];
+        uVar39 = scene.def.viewOffsetPrev.v[0];
         DObjGetBoneInfoClient(pDVar3,local_80d8);
         iVar12 = DObjNumBones(pDVar3);
         iVar13 = DObjTotalNumBones(pDVar3);
         iVar11 = iVar12;
         if (((((uint)local_8120._28_4_ >> 1 & 1) != 0) &&
             (iVar11 = iVar13, (*(uint *)&(pDVar3->skel).partBits.skel.field_0x1c >> 1 & 1) == 0)) &&
-           (bVar22 = DObjHasClientOnlyBones(pDVar3), bVar22)) {
+           (bVar21 = DObjHasClientOnlyBones(pDVar3), bVar21)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_pose.cpp",0x158
                              ,ASSERT_TYPE_ASSERT,
                              "(obj->skel.partBits.skel.testClientBit() || !DObjHasClientOnlyBones( obj ))"
                              ,"%s");
         }
-        auVar23 = auVar35._0_16_;
-        auVar28 = auVar45._0_16_;
+        auVar22 = auVar34._0_16_;
+        auVar27 = auVar44._0_16_;
         if (0 < iVar11) {
-          pDVar19 = pDVar17;
+          pDVar18 = pDVar16;
           do {
-            uVar18 = (uint)pDVar17;
-            if ((longlong)pDVar19 < (longlong)iVar12) {
-              if (0xff < uVar18) {
+            uVar17 = (uint)pDVar16;
+            if ((longlong)pDVar18 < (longlong)iVar12) {
+              if (0xff < uVar17) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "pos < impl()->getBitCount()\n\t%i, %i");
               }
-              if ((*(uint *)(&local_8120.field_0x0 + ((ulonglong)pDVar17 >> 5) * 4) &
-                  0x80000000U >> ((byte)pDVar17 & 0x1f)) != 0) goto LAB_1422f269f;
+              if ((*(uint *)(&local_8120.field_0x0 + ((ulonglong)pDVar16 >> 5) * 4) &
+                  0x80000000U >> ((byte)pDVar16 & 0x1f)) != 0) goto LAB_1422f269f;
             }
             else {
 LAB_1422f269f:
-              vVar2 = pDVar14[(int)uVar18].quat._s_1;
-              auVar23 = *(undefined1 (*) [16])&local_80d8[(longlong)pDVar19]->bounds;
-              auVar28 = *(undefined1 (*) [16])&(local_80d8[(longlong)pDVar19]->bounds).halfSize;
-              pvVar20 = &pDVar14[(int)uVar18].trans;
+              vVar2 = pDVar14[(int)uVar17].quat._s_1;
+              auVar22 = *(undefined1 (*) [16])&local_80d8[(longlong)pDVar18]->bounds;
+              auVar27 = *(undefined1 (*) [16])&(local_80d8[(longlong)pDVar18]->bounds).halfSize;
+              pvVar19 = &pDVar14[(int)uVar17].trans;
               fVar1 = vVar2.x;
-              auVar30._0_4_ = fVar1 + fVar1;
+              auVar29._0_4_ = fVar1 + fVar1;
               fVar4 = vVar2.y;
-              auVar30._4_4_ = fVar4 + fVar4;
+              auVar29._4_4_ = fVar4 + fVar4;
               fVar5 = vVar2.z;
-              auVar30._8_4_ = fVar5 + fVar5;
+              auVar29._8_4_ = fVar5 + fVar5;
               fVar6 = vVar2.w;
-              auVar30._12_4_ = fVar6 + fVar6;
-              auVar24._0_4_ = fVar1 * auVar30._0_4_;
-              auVar24._4_4_ = fVar4 * auVar30._4_4_;
-              auVar24._8_4_ = fVar5 * auVar30._8_4_;
-              auVar24._12_4_ = fVar6 * auVar30._12_4_;
-              auVar25 = vshufps_avx(auVar24,auVar24,0x1a);
-              auVar24 = vshufps_avx(auVar24,auVar24,1);
-              auVar26._0_4_ = auVar24._0_4_ + auVar25._0_4_;
-              auVar26._4_4_ = auVar24._4_4_ + auVar25._4_4_;
-              auVar26._8_4_ = auVar24._8_4_ + auVar25._8_4_;
-              auVar26._12_4_ = auVar24._12_4_ + auVar25._12_4_;
-              auVar33 = vsubps_avx(___xmm_3f8000003f8000003f8000003f800000,auVar26);
-              auVar25 = vshufps_avx(auVar30,auVar30,1);
-              auVar24 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xff);
-              auVar26 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xda);
-              auVar29._0_4_ = auVar26._0_4_ * auVar25._0_4_;
-              auVar29._4_4_ = auVar26._4_4_ * auVar25._4_4_;
-              auVar29._8_4_ = auVar26._8_4_ * auVar25._8_4_;
-              auVar29._12_4_ = auVar26._12_4_ * auVar25._12_4_;
-              auVar27._0_4_ = auVar24._0_4_ * auVar30._0_4_;
-              auVar27._4_4_ = auVar24._4_4_ * auVar30._4_4_;
-              auVar27._8_4_ = auVar24._8_4_ * auVar30._8_4_;
-              auVar27._12_4_ = auVar24._12_4_ * auVar30._12_4_;
-              auVar31._0_4_ = auVar27._0_4_ + auVar29._0_4_;
-              auVar31._4_4_ = auVar27._4_4_ + auVar29._4_4_;
-              auVar31._8_4_ = auVar27._8_4_ + auVar29._8_4_;
-              auVar31._12_4_ = auVar27._12_4_ + auVar29._12_4_;
-              auVar24 = vsubps_avx(auVar29,auVar27);
-              auVar25 = vshufps_avx(auVar33,auVar31,0xa0);
-              local_8168 = vshufps_avx(auVar25,auVar24,0x58);
-              auVar25 = vshufps_avx(auVar24,auVar33,0x5a);
-              local_8158 = vshufps_avx(auVar25,auVar31,8);
-              auVar25 = vshufps_avx(auVar31,auVar24,5);
-              local_8148 = vshufps_avx(auVar25,auVar33,0xa8);
-              auVar25 = vshufps_avx(auVar23,auVar23,0);
-              auVar24 = vshufps_avx(auVar23,auVar23,0x55);
-              auVar23 = vshufps_avx(auVar23,auVar23,0xaa);
-              auVar26 = vshufps_avx(auVar28,auVar28,0);
-              auVar33 = vshufps_avx(auVar28,auVar28,0x55);
-              auVar28 = vshufps_avx(auVar28,auVar28,0xaa);
-              uVar41 = g_negativeZero.v._0_4_;
-              uVar42 = g_negativeZero.v._4_4_;
-              uVar43 = g_negativeZero.v._8_4_;
-              uVar44 = g_negativeZero.v._12_4_;
-              auVar32._0_4_ =
-                   (float)uVar37 + pvVar20->v[0] + local_8168._0_4_ * auVar25._0_4_ +
-                   local_8158._0_4_ * auVar24._0_4_ + local_8148._0_4_ * auVar23._0_4_;
-              auVar32._4_4_ =
-                   (float)uVar38 + pvVar20->v[1] + local_8168._4_4_ * auVar25._4_4_ +
-                   local_8158._4_4_ * auVar24._4_4_ + local_8148._4_4_ * auVar23._4_4_;
-              auVar32._8_4_ =
-                   (float)uVar39 + pvVar20->v[2] + local_8168._8_4_ * auVar25._8_4_ +
-                   local_8158._8_4_ * auVar24._8_4_ + local_8148._8_4_ * auVar23._8_4_;
-              auVar32._12_4_ =
-                   (float)uVar40 + pvVar20->v[3] + local_8168._12_4_ * auVar25._12_4_ +
-                   local_8158._12_4_ * auVar24._12_4_ + local_8148._12_4_ * auVar23._12_4_;
-              auVar25._0_4_ =
-                   auVar26._0_4_ * (float)(~uVar41 & (uint)local_8168._0_4_) +
-                   auVar33._0_4_ * (float)(~uVar41 & (uint)local_8158._0_4_) +
-                   auVar28._0_4_ * (float)(~uVar41 & (uint)local_8148._0_4_);
-              auVar25._4_4_ =
-                   auVar26._4_4_ * (float)(~uVar42 & (uint)local_8168._4_4_) +
-                   auVar33._4_4_ * (float)(~uVar42 & (uint)local_8158._4_4_) +
-                   auVar28._4_4_ * (float)(~uVar42 & (uint)local_8148._4_4_);
-              auVar25._8_4_ =
-                   auVar26._8_4_ * (float)(~uVar43 & (uint)local_8168._8_4_) +
-                   auVar33._8_4_ * (float)(~uVar43 & (uint)local_8158._8_4_) +
-                   auVar28._8_4_ * (float)(~uVar43 & (uint)local_8148._8_4_);
-              auVar25._12_4_ =
-                   auVar26._12_4_ * (float)(~uVar44 & (uint)local_8168._12_4_) +
-                   auVar33._12_4_ * (float)(~uVar44 & (uint)local_8158._12_4_) +
-                   auVar28._12_4_ * (float)(~uVar44 & (uint)local_8148._12_4_);
-              auVar23 = vsubps_avx(auVar32,auVar25);
-              auVar28._0_4_ = auVar25._0_4_ + auVar32._0_4_;
-              auVar28._4_4_ = auVar25._4_4_ + auVar32._4_4_;
-              auVar28._8_4_ = auVar25._8_4_ + auVar32._8_4_;
-              auVar28._12_4_ = auVar25._12_4_ + auVar32._12_4_;
-              auVar23 = vminps_avx(auVar45._0_16_,auVar23);
-              auVar45 = ZEXT1664(auVar23);
-              local_81b8.m128_f32 = (float  [4])vmaxps_avx(local_81b8.m128_f32,auVar28);
-              auVar35 = ZEXT1664((undefined1  [16])local_81b8);
-              uVar37 = uVar7;
-              uVar38 = uVar8;
-              uVar39 = uVar9;
-              uVar40 = uVar10;
+              auVar29._12_4_ = fVar6 + fVar6;
+              auVar23._0_4_ = fVar1 * auVar29._0_4_;
+              auVar23._4_4_ = fVar4 * auVar29._4_4_;
+              auVar23._8_4_ = fVar5 * auVar29._8_4_;
+              auVar23._12_4_ = fVar6 * auVar29._12_4_;
+              auVar24 = vshufps_avx(auVar23,auVar23,0x1a);
+              auVar23 = vshufps_avx(auVar23,auVar23,1);
+              auVar25._0_4_ = auVar23._0_4_ + auVar24._0_4_;
+              auVar25._4_4_ = auVar23._4_4_ + auVar24._4_4_;
+              auVar25._8_4_ = auVar23._8_4_ + auVar24._8_4_;
+              auVar25._12_4_ = auVar23._12_4_ + auVar24._12_4_;
+              auVar32 = vsubps_avx(___xmm_3f8000003f8000003f8000003f800000,auVar25);
+              auVar24 = vshufps_avx(auVar29,auVar29,1);
+              auVar23 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xff);
+              auVar25 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xda);
+              auVar28._0_4_ = auVar25._0_4_ * auVar24._0_4_;
+              auVar28._4_4_ = auVar25._4_4_ * auVar24._4_4_;
+              auVar28._8_4_ = auVar25._8_4_ * auVar24._8_4_;
+              auVar28._12_4_ = auVar25._12_4_ * auVar24._12_4_;
+              auVar26._0_4_ = auVar23._0_4_ * auVar29._0_4_;
+              auVar26._4_4_ = auVar23._4_4_ * auVar29._4_4_;
+              auVar26._8_4_ = auVar23._8_4_ * auVar29._8_4_;
+              auVar26._12_4_ = auVar23._12_4_ * auVar29._12_4_;
+              auVar30._0_4_ = auVar26._0_4_ + auVar28._0_4_;
+              auVar30._4_4_ = auVar26._4_4_ + auVar28._4_4_;
+              auVar30._8_4_ = auVar26._8_4_ + auVar28._8_4_;
+              auVar30._12_4_ = auVar26._12_4_ + auVar28._12_4_;
+              auVar23 = vsubps_avx(auVar28,auVar26);
+              auVar24 = vshufps_avx(auVar32,auVar30,0xa0);
+              local_8168 = vshufps_avx(auVar24,auVar23,0x58);
+              auVar24 = vshufps_avx(auVar23,auVar32,0x5a);
+              local_8158 = vshufps_avx(auVar24,auVar30,8);
+              auVar24 = vshufps_avx(auVar30,auVar23,5);
+              local_8148 = vshufps_avx(auVar24,auVar32,0xa8);
+              auVar24 = vshufps_avx(auVar22,auVar22,0);
+              auVar23 = vshufps_avx(auVar22,auVar22,0x55);
+              auVar22 = vshufps_avx(auVar22,auVar22,0xaa);
+              auVar25 = vshufps_avx(auVar27,auVar27,0);
+              auVar32 = vshufps_avx(auVar27,auVar27,0x55);
+              auVar27 = vshufps_avx(auVar27,auVar27,0xaa);
+              uVar40 = g_negativeZero.v._0_4_;
+              uVar41 = g_negativeZero.v._4_4_;
+              uVar42 = g_negativeZero.v._8_4_;
+              uVar43 = g_negativeZero.v._12_4_;
+              auVar31._0_4_ =
+                   (float)uVar36 + pvVar19->v[0] + local_8168._0_4_ * auVar24._0_4_ +
+                   local_8158._0_4_ * auVar23._0_4_ + local_8148._0_4_ * auVar22._0_4_;
+              auVar31._4_4_ =
+                   (float)uVar37 + pvVar19->v[1] + local_8168._4_4_ * auVar24._4_4_ +
+                   local_8158._4_4_ * auVar23._4_4_ + local_8148._4_4_ * auVar22._4_4_;
+              auVar31._8_4_ =
+                   (float)uVar38 + pvVar19->v[2] + local_8168._8_4_ * auVar24._8_4_ +
+                   local_8158._8_4_ * auVar23._8_4_ + local_8148._8_4_ * auVar22._8_4_;
+              auVar31._12_4_ =
+                   (float)uVar39 + pvVar19->v[3] + local_8168._12_4_ * auVar24._12_4_ +
+                   local_8158._12_4_ * auVar23._12_4_ + local_8148._12_4_ * auVar22._12_4_;
+              auVar24._0_4_ =
+                   auVar25._0_4_ * (float)(~uVar40 & (uint)local_8168._0_4_) +
+                   auVar32._0_4_ * (float)(~uVar40 & (uint)local_8158._0_4_) +
+                   auVar27._0_4_ * (float)(~uVar40 & (uint)local_8148._0_4_);
+              auVar24._4_4_ =
+                   auVar25._4_4_ * (float)(~uVar41 & (uint)local_8168._4_4_) +
+                   auVar32._4_4_ * (float)(~uVar41 & (uint)local_8158._4_4_) +
+                   auVar27._4_4_ * (float)(~uVar41 & (uint)local_8148._4_4_);
+              auVar24._8_4_ =
+                   auVar25._8_4_ * (float)(~uVar42 & (uint)local_8168._8_4_) +
+                   auVar32._8_4_ * (float)(~uVar42 & (uint)local_8158._8_4_) +
+                   auVar27._8_4_ * (float)(~uVar42 & (uint)local_8148._8_4_);
+              auVar24._12_4_ =
+                   auVar25._12_4_ * (float)(~uVar43 & (uint)local_8168._12_4_) +
+                   auVar32._12_4_ * (float)(~uVar43 & (uint)local_8158._12_4_) +
+                   auVar27._12_4_ * (float)(~uVar43 & (uint)local_8148._12_4_);
+              auVar22 = vsubps_avx(auVar31,auVar24);
+              auVar27._0_4_ = auVar24._0_4_ + auVar31._0_4_;
+              auVar27._4_4_ = auVar24._4_4_ + auVar31._4_4_;
+              auVar27._8_4_ = auVar24._8_4_ + auVar31._8_4_;
+              auVar27._12_4_ = auVar24._12_4_ + auVar31._12_4_;
+              auVar22 = vminps_avx(auVar44._0_16_,auVar22);
+              auVar44 = ZEXT1664(auVar22);
+              local_81b8.m128_f32 = (float  [4])vmaxps_avx(local_81b8.m128_f32,auVar27);
+              auVar34 = ZEXT1664((undefined1  [16])local_81b8);
+              uVar36 = uVar7;
+              uVar37 = uVar8;
+              uVar38 = uVar9;
+              uVar39 = uVar10;
             }
-            auVar23 = auVar35._0_16_;
-            auVar28 = auVar45._0_16_;
-            pDVar17 = (DObjAnimMat *)(ulonglong)(uVar18 + 1);
-            pDVar19 = (DObjAnimMat *)((longlong)&pDVar19->quat + 1);
-          } while ((longlong)pDVar19 < (longlong)iVar11);
+            auVar22 = auVar34._0_16_;
+            auVar27 = auVar44._0_16_;
+            pDVar16 = (DObjAnimMat *)(ulonglong)(uVar17 + 1);
+            pDVar18 = (DObjAnimMat *)((longlong)&pDVar18->quat + 1);
+          } while ((longlong)pDVar18 < (longlong)iVar11);
         }
-        pGVar21 = &param_1->cull;
-        auVar23 = vsubps_avx(auVar23,auVar28);
-        auVar33._0_4_ = auVar23._0_4_ * g_oneHalf.v._0_4_;
-        auVar33._4_4_ = auVar23._4_4_ * g_oneHalf.v._4_4_;
-        auVar33._8_4_ = auVar23._8_4_ * g_oneHalf.v._8_4_;
-        auVar33._12_4_ = auVar23._12_4_ * g_oneHalf.v._12_4_;
-        auVar35 = ZEXT1664(auVar33);
-        _Var36._0_4_ = auVar33._0_4_ + auVar28._0_4_;
-        _Var36._4_4_ = auVar33._4_4_ + auVar28._4_4_;
-        _Var36._8_4_ = auVar33._8_4_ + auVar28._8_4_;
-        _Var36._12_4_ = auVar33._12_4_ + auVar28._12_4_;
-        auVar45 = ZEXT1664((undefined1  [16])_Var36);
-        local_8188 = _Var36;
-        local_8178 = auVar33;
+        pGVar20 = &sceneEnt->cull;
+        auVar22 = vsubps_avx(auVar22,auVar27);
+        auVar32._0_4_ = auVar22._0_4_ * g_oneHalf.v._0_4_;
+        auVar32._4_4_ = auVar22._4_4_ * g_oneHalf.v._4_4_;
+        auVar32._8_4_ = auVar22._8_4_ * g_oneHalf.v._8_4_;
+        auVar32._12_4_ = auVar22._12_4_ * g_oneHalf.v._12_4_;
+        auVar34 = ZEXT1664(auVar32);
+        _Var35._0_4_ = auVar32._0_4_ + auVar27._0_4_;
+        _Var35._4_4_ = auVar32._4_4_ + auVar27._4_4_;
+        _Var35._8_4_ = auVar32._8_4_ + auVar27._8_4_;
+        _Var35._12_4_ = auVar32._12_4_ + auVar27._12_4_;
+        auVar44 = ZEXT1664((undefined1  [16])_Var35);
+        local_8188 = _Var35;
+        local_8178 = auVar32;
         if ((r_animBoundsWarn->current).integer != 0) {
           R_UpdateSceneEntBounds_CheckEstimate
-                    (param_1,(Float4Bounds *)&local_8188,(r_animBoundsWarn->current).integer == 2);
-          auVar33 = auVar35._0_16_;
-          _Var36 = auVar45._0_16_;
+                    (sceneEnt,(Float4Bounds *)&local_8188,(r_animBoundsWarn->current).integer == 2);
+          auVar32 = auVar34._0_16_;
+          _Var35 = auVar44._0_16_;
         }
         fVar1 = (r_animBoundsScale->current).value;
-        auVar34 = auVar33;
+        auVar33 = auVar32;
         if (fVar1 != 1.0) {
-          auVar23 = vshufps_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar1),0);
-          auVar34._0_4_ = auVar33._0_4_ * auVar23._0_4_;
-          auVar34._4_4_ = auVar33._4_4_ * auVar23._4_4_;
-          auVar34._8_4_ = auVar33._8_4_ * auVar23._8_4_;
-          auVar34._12_4_ = auVar33._12_4_ * auVar23._12_4_;
-          local_8178 = auVar34;
+          auVar22 = vshufps_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar1),0);
+          auVar33._0_4_ = auVar32._0_4_ * auVar22._0_4_;
+          auVar33._4_4_ = auVar32._4_4_ * auVar22._4_4_;
+          auVar33._8_4_ = auVar32._8_4_ * auVar22._8_4_;
+          auVar33._12_4_ = auVar32._12_4_ * auVar22._12_4_;
+          local_8178 = auVar33;
         }
-        local_8138.v[0] = (float)_Var36.m128_f32[0];
-        local_8138.v[1] = (float)vextractps_avx((undefined1  [16])_Var36,1);
-        local_8138.v[2] = (float)vextractps_avx((undefined1  [16])_Var36,2);
-        local_812c.v[0] = (float)auVar34._0_4_;
-        local_812c.v[1] = (float)vextractps_avx(auVar34,1);
-        local_812c.v[2] = (float)vextractps_avx(auVar34,2);
-        GfxSceneEntity_SetBounds(pGVar21,(Bounds *)&local_8138._s_1);
-        if (pGVar21->state != 1) {
+        local_8138.v[0] = (float)_Var35.m128_f32[0];
+        local_8138.v[1] = (float)vextractps_avx((undefined1  [16])_Var35,1);
+        local_8138.v[2] = (float)vextractps_avx((undefined1  [16])_Var35,2);
+        local_812c.v[0] = (float)auVar33._0_4_;
+        local_812c.v[1] = (float)vextractps_avx(auVar33,1);
+        local_812c.v[2] = (float)vextractps_avx(auVar33,2);
+        GfxSceneEntity_SetBounds(pGVar20,(Bounds *)&local_8138._s_1);
+        if (pGVar20->state != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_pose.cpp",0x1ae
                              ,ASSERT_TYPE_ASSERT,
                              "( ( localSceneEnt->cull.state == CULL_STATE_BOUNDED_PENDING ) )",
                              "( localSceneEnt->cull.state ) = %i");
         }
-        pGVar21->state = 2;
+        pGVar20->state = 2;
         Profile_EndInternal((double *)0x0);
-        pvVar20 = &local_8138;
+        pvVar19 = &local_8138;
         for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
-          *(undefined1 *)pvVar20 = 0;
-          pvVar20 = (vec3_t *)((longlong)&(pvVar20->_s_1).x + 1);
+          *(undefined1 *)pvVar19 = 0;
+          pvVar19 = (vec3_t *)((longlong)&(pvVar19->_s_1).x + 1);
         }
-        pvVar20 = &local_812c;
+        pvVar19 = &local_812c;
         for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
-          *(undefined1 *)pvVar20 = 0;
-          pvVar20 = (vec3_t *)((longlong)&(pvVar20->_s_1).x + 1);
+          *(undefined1 *)pvVar19 = 0;
+          pvVar19 = (vec3_t *)((longlong)&(pvVar19->_s_1).x + 1);
         }
       }
       Sys_ProfEndNamedEvent();
       return pDVar14;
     }
-    R_SetNoDraw(param_1,param_1);
+    R_SetNoDraw(sceneEnt,sceneEnt);
   }
   else {
-    *param_2 = (GfxSceneEntity *)0x0;
-    if (param_4 != 0) {
+    *pLocalSceneEnt = (GfxSceneEntity *)0x0;
+    if (waitForCullState != 0) {
       while( true ) {
-        uVar18 = pGVar21->state;
-        if (uVar18 == 0) {
+        uVar17 = pGVar20->state;
+        if (uVar17 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_pose.cpp",0xfb,
                              ASSERT_TYPE_ASSERT,"( ( state >= CULL_STATE_BOUNDED_PENDING ) )",
                              "( state ) = %i");
         }
-        if (uVar18 != 1) break;
+        if (uVar17 != 1) break;
         Sys_Sleep(0);
       }
-      if (uVar18 != 4) {
-        *param_2 = param_1;
-        pDVar3 = param_1->obj;
-        *param_3 = pDVar3;
+      if (uVar17 != 4) {
+        *pLocalSceneEnt = sceneEnt;
+        pDVar3 = sceneEnt->obj;
+        *pObj = pDVar3;
         if (pDVar3 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_pose.cpp",0x10a
@@ -651,19 +654,19 @@ LAB_1422f269f:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_UpdateGfxEntityBoundsCmd(void *param_1)
+void __cdecl R_UpdateGfxEntityBoundsCmd(void *data)
 
 {
   DObjAnimMat *pDVar1;
   GfxSceneEntity *local_res8;
   DObj *local_res10;
   
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_pose.cpp",0x1c1,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  pDVar1 = R_UpdateSceneEntBounds(*(GfxSceneEntity **)param_1,&local_res8,&local_res10,0);
+  pDVar1 = R_UpdateSceneEntBounds(*(GfxSceneEntity **)data,&local_res8,&local_res10,0);
   if ((pDVar1 != (DObjAnimMat *)0x0) && (local_res8 == (GfxSceneEntity *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_pose.cpp",0x1c8,

@@ -2,17 +2,19 @@
 
 // 142621180  LUI_AutoScroll_GetAutoScrollAnimationDuration  (lui/lui_text_autoscroll.cpp:11)
 
-ushort __cdecl LUI_AutoScroll_GetAutoScrollAnimationDuration(AutoScrollStyle *param_1,float param_2)
+ushort __cdecl
+LUI_AutoScroll_GetAutoScrollAnimationDuration(AutoScrollStyle *autoScrollStyle,float textWidth)
 
 {
   AutoScrollDirection AVar1;
   ushort uVar2;
   
-  AVar1 = (param_1->options).direction;
+  AVar1 = (autoScrollStyle->options).direction;
   if (AVar1 == HORIZONTAL) {
-    uVar2 = (param_1->options).animationDuration;
+    uVar2 = (autoScrollStyle->options).animationDuration;
     if (uVar2 == 0) {
-      uVar2 = (ushort)((((int)param_2 & 0xffffU) * 1000) / (uint)(param_1->options).animationSpeed);
+      uVar2 = (ushort)((((int)textWidth & 0xffffU) * 1000) /
+                      (uint)(autoScrollStyle->options).animationSpeed);
     }
     return uVar2;
   }
@@ -21,7 +23,7 @@ ushort __cdecl LUI_AutoScroll_GetAutoScrollAnimationDuration(AutoScrollStyle *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_text_autoscroll.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,"","Unexpected scroll direction");
   }
-  return (param_1->options).animationDuration;
+  return (autoScrollStyle->options).animationDuration;
 }
 
 
@@ -41,18 +43,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 142621480  LUI_AutoScroll_GetAutoScrollTransitionDuration  (lui/lui_text_autoscroll.cpp:36)
 
-ushort __cdecl LUI_AutoScroll_GetAutoScrollTransitionDuration(AutoScrollStyle *param_1)
+ushort __cdecl LUI_AutoScroll_GetAutoScrollTransitionDuration(AutoScrollStyle *autoScrollStyle)
 
 {
   AutoScrollDirection AVar1;
   ushort uVar2;
   
-  AVar1 = (param_1->options).direction;
+  AVar1 = (autoScrollStyle->options).direction;
   if (AVar1 == HORIZONTAL) {
-    uVar2 = (param_1->options).loopTransitionCrossDuration;
+    uVar2 = (autoScrollStyle->options).loopTransitionCrossDuration;
     if (uVar2 == 0) {
-      uVar2 = (param_1->options).loopTransitionOutDuration +
-              (param_1->options).loopTransitionInDuration;
+      uVar2 = (autoScrollStyle->options).loopTransitionOutDuration +
+              (autoScrollStyle->options).loopTransitionInDuration;
     }
     return uVar2;
   }
@@ -61,47 +63,49 @@ ushort __cdecl LUI_AutoScroll_GetAutoScrollTransitionDuration(AutoScrollStyle *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_text_autoscroll.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"","Unexpected scroll direction");
   }
-  return (param_1->options).loopTransitionCrossDuration;
+  return (autoScrollStyle->options).loopTransitionCrossDuration;
 }
 
 
 // 142621220  LUI_AutoScroll_GetAutoScrollDuration  (lui/lui_text_autoscroll.cpp:57)
 
-int __cdecl LUI_AutoScroll_GetAutoScrollDuration(AutoScrollStyle *param_1,int param_2,float param_3)
+int __cdecl
+LUI_AutoScroll_GetAutoScrollDuration(AutoScrollStyle *autoScrollStyle,int numLines,float textWidth)
 
 {
   AutoScrollDirection AVar1;
   ushort uVar2;
   ushort uVar3;
   
-  uVar2 = LUI_AutoScroll_GetAutoScrollAnimationDuration(param_1,param_3);
-  uVar3 = LUI_AutoScroll_GetAutoScrollTransitionDuration(param_1);
-  AVar1 = (param_1->options).direction;
+  uVar2 = LUI_AutoScroll_GetAutoScrollAnimationDuration(autoScrollStyle,textWidth);
+  uVar3 = LUI_AutoScroll_GetAutoScrollTransitionDuration(autoScrollStyle);
+  AVar1 = (autoScrollStyle->options).direction;
   if (AVar1 == HORIZONTAL) {
-    return (uint)(param_1->options).endDelay + (uint)(param_1->options).startupDelay + (uint)uVar3 +
-           (uint)uVar2;
+    return (uint)(autoScrollStyle->options).endDelay + (uint)(autoScrollStyle->options).startupDelay
+           + (uint)uVar3 + (uint)uVar2;
   }
   if (AVar1 != VERTICAL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_text_autoscroll.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"","Unexpected scroll direction");
   }
-  if (param_2 <= (int)(uint)(param_1->options).maxVisibleLines) {
+  if (numLines <= (int)(uint)(autoScrollStyle->options).maxVisibleLines) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_text_autoscroll.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(numLines > autoScrollStyle->options.maxVisibleLines)",
                        "%s");
   }
-  return ((uint)(param_1->options).lineHoldTime + (uint)uVar2) *
-         (param_2 - (uint)(param_1->options).maxVisibleLines) +
-         (uint)(param_1->options).endDelay + (uint)(param_1->options).startupDelay + (uint)uVar3;
+  return ((uint)(autoScrollStyle->options).lineHoldTime + (uint)uVar2) *
+         (numLines - (uint)(autoScrollStyle->options).maxVisibleLines) +
+         (uint)(autoScrollStyle->options).endDelay + (uint)(autoScrollStyle->options).startupDelay +
+         (uint)uVar3;
 }
 
 
 // 142621380  LUI_AutoScroll_GetAutoScrollState  (lui/lui_text_autoscroll.cpp:89)
 
 AutoScrollState __cdecl
-LUI_AutoScroll_GetAutoScrollState(AutoScrollStyle *param_1,int param_2,float param_3)
+LUI_AutoScroll_GetAutoScrollState(AutoScrollStyle *autoScrollStyle,int numLines,float textWidth)
 
 {
   ushort uVar1;
@@ -109,19 +113,20 @@ LUI_AutoScroll_GetAutoScrollState(AutoScrollStyle *param_1,int param_2,float par
   AutoScrollState AVar3;
   int iVar4;
   
-  iVar2 = LUI_AutoScroll_GetAutoScrollDuration(param_1,param_2,param_3);
+  iVar2 = LUI_AutoScroll_GetAutoScrollDuration(autoScrollStyle,numLines,textWidth);
   if (iVar2 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_text_autoscroll.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(cycleDuration > 0)","%s");
   }
-  iVar4 = param_1->elapsedTime % iVar2;
-  if ((int)(uint)(param_1->options).startupDelay < iVar4) {
-    uVar1 = LUI_AutoScroll_GetAutoScrollTransitionDuration(param_1);
-    if ((int)((iVar2 - (uint)(param_1->options).endDelay) - (uint)uVar1) < iVar4) {
-      uVar1 = LUI_AutoScroll_GetAutoScrollAnimationDuration(param_1,param_3);
-      AVar3 = ((int)((uint)(param_1->options).endDelay + (uint)(param_1->options).startupDelay +
-                    (uint)uVar1) < iVar4) + END_DELAY;
+  iVar4 = autoScrollStyle->elapsedTime % iVar2;
+  if ((int)(uint)(autoScrollStyle->options).startupDelay < iVar4) {
+    uVar1 = LUI_AutoScroll_GetAutoScrollTransitionDuration(autoScrollStyle);
+    if ((int)((iVar2 - (uint)(autoScrollStyle->options).endDelay) - (uint)uVar1) < iVar4) {
+      uVar1 = LUI_AutoScroll_GetAutoScrollAnimationDuration(autoScrollStyle,textWidth);
+      AVar3 = ((int)((uint)(autoScrollStyle->options).endDelay +
+                     (uint)(autoScrollStyle->options).startupDelay + (uint)uVar1) < iVar4) +
+              END_DELAY;
     }
     else {
       AVar3 = MOTION;
@@ -138,7 +143,8 @@ LUI_AutoScroll_GetAutoScrollState(AutoScrollStyle *param_1,int param_2,float par
 
 void __cdecl
 LUI_AutoScroll_GetLoopTransitionStep
-          (AutoScrollStyle *param_1,int param_2,float param_3,float *param_4,float *param_5)
+          (AutoScrollStyle *autoScrollStyle,int numLines,float textWidth,
+          float *autoScrollTransitionInStep,float *autoScrollTransitionOutStep)
 
 {
   ushort uVar1;
@@ -149,19 +155,20 @@ LUI_AutoScroll_GetLoopTransitionStep
   float fVar6;
   float fVar7;
   
-  if ((param_1 != (AutoScrollStyle *)0x0) && ((param_1->options).direction != NONE)) {
-    AVar2 = LUI_AutoScroll_GetAutoScrollState(param_1,param_2,param_3);
+  if ((autoScrollStyle != (AutoScrollStyle *)0x0) && ((autoScrollStyle->options).direction != NONE))
+  {
+    AVar2 = LUI_AutoScroll_GetAutoScrollState(autoScrollStyle,numLines,textWidth);
     if (AVar2 == LOOP_TRANSITION) {
-      iVar3 = LUI_AutoScroll_GetAutoScrollDuration(param_1,param_2,param_3);
-      uVar1 = LUI_AutoScroll_GetAutoScrollTransitionDuration(param_1);
-      fVar6 = (float)(int)((param_1->elapsedTime % iVar3 - iVar3) + (uint)uVar1);
-      if (((param_1->options).direction == HORIZONTAL) &&
-         ((param_1->options).loopTransitionCrossDuration == 0)) {
-        fVar4 = (float)(param_1->options).loopTransitionOutDuration;
+      iVar3 = LUI_AutoScroll_GetAutoScrollDuration(autoScrollStyle,numLines,textWidth);
+      uVar1 = LUI_AutoScroll_GetAutoScrollTransitionDuration(autoScrollStyle);
+      fVar6 = (float)(int)((autoScrollStyle->elapsedTime % iVar3 - iVar3) + (uint)uVar1);
+      if (((autoScrollStyle->options).direction == HORIZONTAL) &&
+         ((autoScrollStyle->options).loopTransitionCrossDuration == 0)) {
+        fVar4 = (float)(autoScrollStyle->options).loopTransitionOutDuration;
         if (fVar4 < fVar6) {
           fVar7 = 0.0;
-          fVar5 = I_fclamp((fVar6 - fVar4) / (float)(param_1->options).loopTransitionInDuration,0.0,
-                           1.0);
+          fVar5 = I_fclamp((fVar6 - fVar4) /
+                           (float)(autoScrollStyle->options).loopTransitionInDuration,0.0,1.0);
         }
         else {
           fVar7 = 1.0;
@@ -181,8 +188,8 @@ LUI_AutoScroll_GetLoopTransitionStep
   fVar7 = 1.0;
   fVar5 = 0.0;
 LAB_14262161d:
-  *param_4 = fVar5;
-  *param_5 = fVar7;
+  *autoScrollTransitionInStep = fVar5;
+  *autoScrollTransitionOutStep = fVar7;
   return;
 }
 
@@ -191,8 +198,8 @@ LAB_14262161d:
 
 float __cdecl
 LUI_AutoScroll_ComputeLineXPosition
-          (float param_1,float param_2,float param_3,LUIHorizontalAlignment param_4,
-          AutoScrollStyle *param_5)
+          (float x,float textWidth,float boxWidth,LUIHorizontalAlignment alignment,
+          AutoScrollStyle *autoScrollStyle)
 
 {
   undefined1 auVar1 [16];
@@ -206,38 +213,39 @@ LUI_AutoScroll_ComputeLineXPosition
   float fVar8;
   
   auVar6._4_60_ = in_register_00001204;
-  auVar6._0_4_ = param_1;
+  auVar6._0_4_ = x;
   auVar6 = ZEXT1664(auVar6._0_16_);
-  if (param_5 == (AutoScrollStyle *)0x0) {
+  if (autoScrollStyle == (AutoScrollStyle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_text_autoscroll.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(autoScrollStyle)","%s");
   }
-  if (param_4 == CENTER) {
+  if (alignment == CENTER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_text_autoscroll.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(alignment != LUIHorizontalAlignment::CENTER)","%s");
   }
-  auVar7 = ZEXT464((uint)((param_1 + param_3) - param_2));
-  AVar3 = LUI_AutoScroll_GetAutoScrollState(param_5,1,param_2);
+  auVar7 = ZEXT464((uint)((x + boxWidth) - textWidth));
+  AVar3 = LUI_AutoScroll_GetAutoScrollState(autoScrollStyle,1,textWidth);
   if (AVar3 == START_DELAY) {
-    auVar1 = vpcmpeqd_avx(ZEXT416((uint)(int)(char)param_4),ZEXT416(2));
+    auVar1 = vpcmpeqd_avx(ZEXT416((uint)(int)(char)alignment),ZEXT416(2));
     auVar1 = vblendvps_avx(auVar6._0_16_,auVar7._0_16_,auVar1);
     fVar5 = auVar1._0_4_;
   }
   else if (AVar3 == MOTION) {
-    iVar4 = LUI_AutoScroll_GetAutoScrollDuration(param_5,1,param_2);
-    uVar2 = LUI_AutoScroll_GetAutoScrollAnimationDuration(param_5,param_2);
+    iVar4 = LUI_AutoScroll_GetAutoScrollDuration(autoScrollStyle,1,textWidth);
+    uVar2 = LUI_AutoScroll_GetAutoScrollAnimationDuration(autoScrollStyle,textWidth);
     fVar8 = 1.0;
-    fVar5 = I_fclamp((float)(int)(param_5->elapsedTime % iVar4 -
-                                 (uint)(param_5->options).startupDelay) / (float)uVar2,0.0,1.0);
-    if (param_4 == RIGHT) {
+    fVar5 = I_fclamp((float)(int)(autoScrollStyle->elapsedTime % iVar4 -
+                                 (uint)(autoScrollStyle->options).startupDelay) / (float)uVar2,0.0,
+                     1.0);
+    if (alignment == RIGHT) {
       fVar5 = fVar8 - fVar5;
     }
     fVar5 = (fVar8 - fVar5) * auVar6._0_4_ + fVar5 * auVar7._0_4_;
   }
   else if (AVar3 - END_DELAY < 2) {
-    auVar1 = vpcmpeqd_avx(ZEXT416((uint)(int)(char)param_4),ZEXT416(2));
+    auVar1 = vpcmpeqd_avx(ZEXT416((uint)(int)(char)alignment),ZEXT416(2));
     auVar1 = vblendvps_avx(auVar7._0_16_,auVar6._0_16_,auVar1);
     fVar5 = auVar1._0_4_;
   }
@@ -252,7 +260,8 @@ LUI_AutoScroll_ComputeLineXPosition
 
 float __cdecl
 LUI_AutoScroll_ComputeLineYOffset
-          (float param_1,int param_2,AutoScrollStyle *param_3,LUIVerticalAlignment param_4)
+          (float lineHeight,int numLines,AutoScrollStyle *autoScrollStyle,
+          LUIVerticalAlignment verticalAlignment)
 
 {
   byte bVar1;
@@ -263,36 +272,38 @@ LUI_AutoScroll_ComputeLineYOffset
   float fVar6;
   float fVar7;
   
-  if (param_3 == (AutoScrollStyle *)0x0) {
+  if (autoScrollStyle == (AutoScrollStyle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_text_autoscroll.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,"(autoScrollStyle)","%s");
   }
-  if ((param_3->options).direction == VERTICAL) {
-    bVar1 = (param_3->options).maxVisibleLines;
-    if ((int)(uint)bVar1 < param_2) {
+  if ((autoScrollStyle->options).direction == VERTICAL) {
+    bVar1 = (autoScrollStyle->options).maxVisibleLines;
+    if ((int)(uint)bVar1 < numLines) {
       fVar6 = 0.0;
-      if (param_4 == CENTER) {
-        fVar7 = ((float)param_2 * param_1 - (float)bVar1 * param_1) * 0.5;
+      if (verticalAlignment == CENTER) {
+        fVar7 = ((float)numLines * lineHeight - (float)bVar1 * lineHeight) * 0.5;
       }
-      else if (param_4 == BOTTOM) {
-        fVar7 = (float)param_2 * param_1 - (float)bVar1 * param_1;
+      else if (verticalAlignment == BOTTOM) {
+        fVar7 = (float)numLines * lineHeight - (float)bVar1 * lineHeight;
       }
       else {
         fVar7 = 0.0;
       }
-      AVar3 = LUI_AutoScroll_GetAutoScrollState(param_3,param_2,0.0);
+      AVar3 = LUI_AutoScroll_GetAutoScrollState(autoScrollStyle,numLines,0.0);
       if (AVar3 != START_DELAY) {
         if (AVar3 == MOTION) {
-          iVar4 = LUI_AutoScroll_GetAutoScrollDuration(param_3,param_2,0.0);
-          iVar5 = param_3->elapsedTime % iVar4 - (uint)(param_3->options).startupDelay;
-          uVar2 = LUI_AutoScroll_GetAutoScrollAnimationDuration(param_3,0.0);
-          iVar4 = (uint)(param_3->options).lineHoldTime + (uint)uVar2;
+          iVar4 = LUI_AutoScroll_GetAutoScrollDuration(autoScrollStyle,numLines,0.0);
+          iVar5 = autoScrollStyle->elapsedTime % iVar4 -
+                  (uint)(autoScrollStyle->options).startupDelay;
+          uVar2 = LUI_AutoScroll_GetAutoScrollAnimationDuration(autoScrollStyle,0.0);
+          iVar4 = (uint)(autoScrollStyle->options).lineHoldTime + (uint)uVar2;
           fVar6 = I_fclamp((float)(iVar5 % iVar4) / (float)uVar2,0.0,1.0);
-          fVar6 = -((fVar6 + (float)(iVar5 / iVar4)) * param_1);
+          fVar6 = -((fVar6 + (float)(iVar5 / iVar4)) * lineHeight);
         }
         else {
-          fVar6 = (float)(int)((uint)(param_3->options).maxVisibleLines - param_2) * param_1;
+          fVar6 = (float)(int)((uint)(autoScrollStyle->options).maxVisibleLines - numLines) *
+                  lineHeight;
         }
       }
       return fVar6 + fVar7;

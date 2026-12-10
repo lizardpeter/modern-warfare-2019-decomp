@@ -29,7 +29,7 @@ void __cdecl _dynamic_initializer_for__s_jpegGlob__(void)
 
 /* WARNING: Removing unreachable block (ram,0x0001422d64a8) */
 
-void __cdecl R_InitJpeg(ulong64 param_1)
+void __cdecl R_InitJpeg(ulong64 imageSize)
 
 {
   bool bVar1;
@@ -47,7 +47,7 @@ void __cdecl R_InitJpeg(ulong64 param_1)
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InterlockedCompareExchange( &s_jpegGlob.inUse, 1, 0 ) == 0)","%s");
   }
-  local_18.m_size = param_1 + 0x100000;
+  local_18.m_size = imageSize + 0x100000;
   if (s_jpegGlob.heapMem != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_jpeg.cpp",0x32,
@@ -176,12 +176,12 @@ void __cdecl R_ShutdownJpeg(void)
 
 // 1422D7340  init_destination  (gfx_d3d/r_jpeg.cpp:79)
 
-void __cdecl init_destination(jpeg_compress_struct *param_1)
+void __cdecl init_destination(jpeg_compress_struct *cinfo)
 
 {
   jpeg_destination_mgr *pjVar1;
   
-  pjVar1 = param_1->dest;
+  pjVar1 = cinfo->dest;
   pjVar1->next_output_byte = pjVar1[1].next_output_byte;
   pjVar1->free_in_buffer = (longlong)(int)pjVar1[1].free_in_buffer;
   return;
@@ -190,7 +190,7 @@ void __cdecl init_destination(jpeg_compress_struct *param_1)
 
 // 1422D7330  empty_output_buffer  (gfx_d3d/r_jpeg.cpp:111)
 
-uchar __cdecl empty_output_buffer(jpeg_compress_struct *param_1)
+uchar __cdecl empty_output_buffer(jpeg_compress_struct *cinfo)
 
 {
   return '\x01';
@@ -201,12 +201,12 @@ uchar __cdecl empty_output_buffer(jpeg_compress_struct *param_1)
 // global s_jpegGlob 152ae7830 HighGlobal long (4)
 // global s_jpegGlob 152ae7834 HighGlobal int (4)
 
-void __cdecl term_destination(jpeg_compress_struct *param_1)
+void __cdecl term_destination(jpeg_compress_struct *cinfo)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (longlong)(int)param_1->dest[1].free_in_buffer - param_1->dest->free_in_buffer;
+  uVar1 = (longlong)(int)cinfo->dest[1].free_in_buffer - cinfo->dest->free_in_buffer;
   if (s_jpegGlob.inUse == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_jpeg.cpp",0x82,
@@ -225,7 +225,7 @@ void __cdecl term_destination(jpeg_compress_struct *param_1)
 // 1422D7250  Z_MallocJpeg  (gfx_d3d/r_jpeg.cpp:166)
 // global s_jpegGlob 152ae7830 HighGlobal long (4)
 
-void * __cdecl Z_MallocJpeg(ulong64 param_1)
+void * __cdecl Z_MallocJpeg(ulong64 size)
 
 {
   void *pvVar1;
@@ -235,7 +235,7 @@ void * __cdecl Z_MallocJpeg(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_jpeg.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"(s_jpegGlob.inUse)","%s");
   }
-  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_jpegGlob.jpegHeap,param_1,4,true);
+  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_jpegGlob.jpegHeap,size,4,true);
   if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_jpeg.cpp",0xa9,
@@ -248,7 +248,7 @@ void * __cdecl Z_MallocJpeg(ulong64 param_1)
 // 1422D71D0  Z_FreeJpeg  (gfx_d3d/r_jpeg.cpp:175)
 // global s_jpegGlob 152ae7830 HighGlobal long (4)
 
-void __cdecl Z_FreeJpeg(void *param_1,ulong64 param_2)
+void __cdecl Z_FreeJpeg(void *ptr,ulong64 size)
 
 {
   if (s_jpegGlob.inUse == 0) {
@@ -256,7 +256,7 @@ void __cdecl Z_FreeJpeg(void *param_1,ulong64 param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_jpeg.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(s_jpegGlob.inUse)","%s");
   }
-  ntl::nxheap::free((nxheap *)&s_jpegGlob.jpegHeap,param_1);
+  ntl::nxheap::free((nxheap *)&s_jpegGlob.jpegHeap,ptr);
   return;
 }
 
@@ -273,7 +273,7 @@ void __cdecl ExitJpeg(void)
 
 // 1422D6460  PrintfJpeg  (gfx_d3d/r_jpeg.cpp:188)
 
-void __cdecl PrintfJpeg(char *param_1)
+void __cdecl PrintfJpeg(char *message)
 
 {
   Com_Printf(8,"%s\n");
@@ -289,14 +289,14 @@ void __cdecl PrintfJpeg(char *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-R_SaveJpg(char *param_1,int param_2,int param_3,int param_4,int param_5,uchar *param_6,
-         uchar *param_7,int *param_8,char *param_9)
+R_SaveJpg(char *filename,int quality,int useFS,int image_width,int image_height,uchar *image_buffer,
+         uchar *out_buffer,int *out_bytes,char *comments)
 
 {
   int iVar1;
-  uchar *puVar2;
+  uchar *buffer;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
   undefined1 auStackY_378 [32];
   uchar *local_338 [2];
   jpeg_compress_struct local_328;
@@ -304,65 +304,65 @@ R_SaveJpg(char *param_1,int param_2,int param_3,int param_4,int param_5,uchar *p
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_378;
-  iVar1 = param_5 * param_4 * 3;
+  iVar1 = image_height * image_width * 3;
   R_InitJpeg((longlong)iVar1);
   local_328.err = jpeg_std_error(&local_118,ExitJpeg,PrintfJpeg);
   local_328.alloc.malloc = Z_MallocJpeg;
   local_328.alloc.free = Z_FreeJpeg;
   jpeg_CreateCompress(&local_328,0x3e,0x208);
-  puVar2 = param_7;
-  if (param_7 == (uchar *)0x0) {
-    puVar2 = Z_MallocJpeg((longlong)iVar1);
+  buffer = out_buffer;
+  if (out_buffer == (uchar *)0x0) {
+    buffer = Z_MallocJpeg((longlong)iVar1);
   }
   if (local_328.dest == (jpeg_destination_mgr *)0x0) {
     local_328.dest = (*(local_328.mem)->alloc_small)((jpeg_common_struct *)&local_328,0,0x38);
   }
-  local_328.dest[1].next_output_byte = puVar2;
+  local_328.dest[1].next_output_byte = buffer;
   (local_328.dest)->init_destination = init_destination;
   (local_328.dest)->empty_output_buffer = empty_output_buffer;
   (local_328.dest)->term_destination = term_destination;
   *(int *)&local_328.dest[1].free_in_buffer = iVar1;
-  local_328.image_height = param_5;
+  local_328.image_height = image_height;
   local_328.input_components = 3;
   local_328.in_color_space = JCS_RGB;
-  local_328.image_width = param_4;
+  local_328.image_width = image_width;
   jpeg_set_defaults(&local_328);
-  jpeg_set_quality(&local_328,param_2,'\x01');
+  jpeg_set_quality(&local_328,quality,'\x01');
   jpeg_start_compress(&local_328,'\x01');
-  if (param_9 != (char *)0x0) {
+  if (comments != (char *)0x0) {
+    lVar2 = -1;
     lVar3 = -1;
-    lVar4 = -1;
     do {
-      lVar4 = lVar4 + 1;
-    } while (param_9[lVar4] != '\0');
-    if (lVar4 != 0) {
+      lVar3 = lVar3 + 1;
+    } while (comments[lVar3] != '\0');
+    if (lVar3 != 0) {
       do {
-        lVar4 = lVar3 + 1;
-        lVar3 = lVar3 + 1;
-      } while (param_9[lVar4] != '\0');
-      jpeg_write_marker(&local_328,0xfe,(uchar *)param_9,(int)lVar3 + 1);
+        lVar3 = lVar2 + 1;
+        lVar2 = lVar2 + 1;
+      } while (comments[lVar3] != '\0');
+      jpeg_write_marker(&local_328,0xfe,(uchar *)comments,(int)lVar2 + 1);
     }
   }
   if (local_328.next_scanline < local_328.image_height) {
     do {
-      local_338[0] = param_6 + local_328.next_scanline * param_4 * 3;
+      local_338[0] = image_buffer + local_328.next_scanline * image_width * 3;
       jpeg_write_scanlines(&local_328,local_338,1);
     } while (local_328.next_scanline < local_328.image_height);
   }
   jpeg_finish_compress(&local_328);
-  if (param_8 != (int *)0x0) {
-    *param_8 = s_jpegGlob.terminateSize;
+  if (out_bytes != (int *)0x0) {
+    *out_bytes = s_jpegGlob.terminateSize;
   }
-  if (param_1 != (char *)0x0) {
-    R_Screenshot_WriteFile(param_1,param_3,puVar2,(longlong)s_jpegGlob.terminateSize);
+  if (filename != (char *)0x0) {
+    R_Screenshot_WriteFile(filename,useFS,buffer,(longlong)s_jpegGlob.terminateSize);
   }
-  if (param_7 == (uchar *)0x0) {
+  if (out_buffer == (uchar *)0x0) {
     if (s_jpegGlob.inUse == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_jpeg.cpp",0xb0,
                          ASSERT_TYPE_ASSERT,"(s_jpegGlob.inUse)","%s");
     }
-    ntl::nxheap::free((nxheap *)&s_jpegGlob.jpegHeap,puVar2);
+    ntl::nxheap::free((nxheap *)&s_jpegGlob.jpegHeap,buffer);
   }
   jpeg_destroy_compress(&local_328);
   R_ShutdownJpeg();
@@ -376,8 +376,8 @@ R_SaveJpg(char *param_1,int param_2,int param_3,int param_4,int param_5,uchar *p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-R_LoadJpg(char *param_1,uchar **param_2,uchar **param_3,int *param_4,int *param_5,
-         GfxPixelFormat *param_6)
+R_LoadJpg(char *filepath,uchar **file,uchar **pic,int *width,int *height,GfxPixelFormat *imageFormat
+         )
 
 {
   int iVar1;
@@ -395,7 +395,7 @@ R_LoadJpg(char *param_1,uchar **param_2,uchar **param_3,int *param_4,int *param_
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_3e8;
   R_InitJpeg(0);
-  lVar3 = FS_ReadFile(param_1,&local_398);
+  lVar3 = FS_ReadFile(filepath,&local_398);
   if (0xffffffff < lVar3 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -416,14 +416,14 @@ R_LoadJpg(char *param_1,uchar **param_2,uchar **param_3,int *param_4,int *param_
     jpeg_start_decompress(&local_388);
     if ((local_388.output_width < 0x4001) && (local_388.output_height < 0x4001)) {
       if (local_388.output_components == 3) {
-        *param_4 = local_388.output_width;
-        *param_5 = local_388.output_height;
-        *param_6 = GFX_PF_R8G8B8A8;
+        *width = local_388.output_width;
+        *height = local_388.output_height;
+        *imageFormat = GFX_PF_R8G8B8A8;
         puVar4 = Mem_Virtual_Alloc((ulonglong)(local_388.output_width * local_388.output_height * 4)
                                    ,"Image_LoadJpg",TRACK_RENDERER_MISC);
-        *param_3 = puVar4;
+        *pic = puVar4;
         iVar1 = local_388.output_width * 4;
-        *param_2 = local_398;
+        *file = local_398;
         if (local_388.output_scanline < local_388.output_height) {
           do {
             local_390 = puVar4;

@@ -38,8 +38,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 ScriptableCl_EntityBulletHitEvent
-          (LocalClientNum_t param_1,uint param_2,uint param_3,vec3_t *param_4,vec3_t *param_5,
-          int param_6,Weapon *param_7,int param_8,scr_string_t param_9)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,uint inflictorEntNum,vec3_t *start,
+          vec3_t *end,int mod,Weapon *weapon,int isAlternate,scr_string_t partName)
 
 {
   centity_t *pcVar1;
@@ -49,52 +49,52 @@ ScriptableCl_EntityBulletHitEvent
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x53,ASSERT_TYPE_ASSERT,
                        "(localClientNum < SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS)","%s");
   }
-  pcVar1 = CG_GetEntity(param_1,param_3);
-  local_f8.context = ScriptableCl_LocalClientToContext(param_1);
+  pcVar1 = CG_GetEntity(localClientNum,inflictorEntNum);
+  local_f8.context = ScriptableCl_LocalClientToContext(localClientNum);
   local_f8.callbacks = ScriptableCl_GetCallbackTable();
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-  local_f8.start.v[0] = param_4->v[0];
-  local_f8.start.v[1] = param_4->v[1];
+  pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  local_f8.start.v[0] = start->v[0];
+  local_f8.start.v[1] = start->v[1];
   local_f8.def = pSVar2->def;
   local_f8.inflictorEntState = &pcVar1->nextState;
-  local_f8.start.v[2] = param_4->v[2];
-  local_f8.end.v[0] = param_5->v[0];
-  local_f8.end.v[2] = param_5->v[2];
-  local_f8.end.v[1] = param_5->v[1];
-  local_f8.partName = param_9;
+  local_f8.start.v[2] = start->v[2];
+  local_f8.end.v[0] = end->v[0];
+  local_f8.end.v[2] = end->v[2];
+  local_f8.end.v[1] = end->v[1];
+  local_f8.partName = partName;
   local_f8.inflictorScriptableIndex = 500000;
-  local_f8.mod = param_6;
-  local_f8.scriptableIndex = param_2;
-  local_f8.inflictorEntNum = param_3;
-  local_f8.attackerEntNum = param_3;
+  local_f8.mod = mod;
+  local_f8.scriptableIndex = scriptableIndex;
+  local_f8.inflictorEntNum = inflictorEntNum;
+  local_f8.attackerEntNum = inflictorEntNum;
   local_f8.attackerEntState = local_f8.inflictorEntState;
-  local_f8.damage = ScriptableBg_GetDamageForWeapon(param_7,param_8,param_6);
-  local_f8.weapon.weaponIdx = param_7->weaponIdx;
-  local_f8.weapon.stickerIndices[0] = param_7->stickerIndices[0];
-  local_f8.weapon.stickerIndices[1] = param_7->stickerIndices[1];
-  local_f8.weapon.stickerIndices[2] = param_7->stickerIndices[2];
-  local_f8.weapon._8_8_ = *(undefined8 *)(param_7->stickerIndices + 3);
-  local_f8.weapon.weaponAttachments._2_8_ = *(undefined8 *)(param_7->weaponAttachments + 2);
-  local_f8.weapon._24_8_ = *(undefined8 *)(param_7->weaponAttachments + 10);
+  local_f8.damage = ScriptableBg_GetDamageForWeapon(weapon,isAlternate,mod);
+  local_f8.weapon.weaponIdx = weapon->weaponIdx;
+  local_f8.weapon.stickerIndices[0] = weapon->stickerIndices[0];
+  local_f8.weapon.stickerIndices[1] = weapon->stickerIndices[1];
+  local_f8.weapon.stickerIndices[2] = weapon->stickerIndices[2];
+  local_f8.weapon._8_8_ = *(undefined8 *)(weapon->stickerIndices + 3);
+  local_f8.weapon.weaponAttachments._2_8_ = *(undefined8 *)(weapon->weaponAttachments + 2);
+  local_f8.weapon._24_8_ = *(undefined8 *)(weapon->weaponAttachments + 10);
   local_f8.weapon.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(param_7->attachmentVariationIndices + 5);
+       *(undefined8 *)(weapon->attachmentVariationIndices + 5);
   local_f8.weapon.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(param_7->attachmentVariationIndices + 0xd);
-  local_f8.isAlternate = param_8;
+       *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+  local_f8.isAlternate = isAlternate;
   local_f8.weapon.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(param_7->attachmentVariationIndices + 0x15);
+       *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
   local_f8.dFlags = 0;
   local_f8.modelIndex = 0;
-  local_f8.weapon.weaponCamo = param_7->weaponCamo;
-  local_f8.weapon.weaponLootId = param_7->weaponLootId;
-  local_f8.weapon.scopeVariation = param_7->scopeVariation;
-  local_f8.weapon.visualAttachmentHighAddr = param_7->visualAttachmentHighAddr;
+  local_f8.weapon.weaponCamo = weapon->weaponCamo;
+  local_f8.weapon.weaponLootId = weapon->weaponLootId;
+  local_f8.weapon.scopeVariation = weapon->scopeVariation;
+  local_f8.weapon.visualAttachmentHighAddr = weapon->visualAttachmentHighAddr;
   ScriptableBg_ProcessDamageEvent(&local_f8);
   return;
 }
@@ -120,23 +120,25 @@ ScriptableCl_EntityBulletHitEvent
 
 void __cdecl
 ScriptableCl_ExplosionDamageEvent
-          (LocalClientNum_t param_1,uint param_2,uint param_3,Weapon *param_4,int param_5,
-          vec3_t *param_6,float param_7,int param_8,int param_9,int param_10)
+          (LocalClientNum_t localClientNum,uint inflictorEntNum,uint attackerEntNum,Weapon *weapon,
+          int isAlternate,vec3_t *position,float outerRadius,int explosionInnerDamage,
+          int explosionOuterDamage,int runOcclusionTraces)
 
 {
-  ScriptableContext SVar1;
+  ScriptableContext context;
   
   Sys_ProfBeginNamedEvent(0xff808000,"ScriptableCl_ExplosionDamageEvent");
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x83,ASSERT_TYPE_ASSERT,
                        "(localClientNum < SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS)","%s");
   }
-  SVar1 = ScriptableCl_LocalClientToContext(param_1);
+  context = ScriptableCl_LocalClientToContext(localClientNum);
   ScriptableBg_RadiusDamageEvent
-            (SVar1,&s_clRadiusCallbackTable,param_2,param_3,param_4,param_5,param_6,param_7,
-             (float)param_8,(float)param_9,MOD_EXPLOSIVE,param_10);
+            (context,&s_clRadiusCallbackTable,inflictorEntNum,attackerEntNum,weapon,isAlternate,
+             position,outerRadius,(float)explosionInnerDamage,(float)explosionOuterDamage,
+             MOD_EXPLOSIVE,runOcclusionTraces);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -169,8 +171,8 @@ ScriptableCl_ExplosionDamageEvent
 
 int __cdecl
 ScriptableCl_MeleeEventInternal
-          (LocalClientNum_t param_1,int param_2,Weapon *param_3,int param_4,vec3_t *param_5,
-          vec3_t *param_6)
+          (LocalClientNum_t localClientNum,int sourceEntityNum,Weapon *weapon,int isAlternate,
+          vec3_t *start,vec3_t *end)
 
 {
   dvar_t *pdVar1;
@@ -179,10 +181,10 @@ ScriptableCl_MeleeEventInternal
   ushort uVar4;
   centity_t *pcVar5;
   ScriptableInstanceContextSecure *pSVar6;
-  vec4_t *pvVar7;
+  vec4_t *color;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
   undefined1 auStackY_208 [32];
   uint local_1a8;
   int local_1a4;
@@ -191,16 +193,16 @@ ScriptableCl_MeleeEventInternal
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_208;
-  local_1a4 = param_4;
-  if (1 < (int)param_1) {
+  local_1a4 = isAlternate;
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x93,ASSERT_TYPE_ASSERT,
                        "(localClientNum < SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS)","%s");
   }
   PhysicsQuery_LegacyTrace
-            (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_e8,param_5,param_6,&bounds_origin,
-             param_2,0,0x2806191,1,(uchar *)0x0,All);
+            (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_e8,start,end,&bounds_origin,
+             sourceEntityNum,0,0x2806191,1,(uchar *)0x0,All);
   pdVar1 = DCONST_DVARBOOL_scriptable_debug_melee;
   if (DCONST_DVARBOOL_scriptable_debug_melee == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -209,23 +211,23 @@ ScriptableCl_MeleeEventInternal
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_debug_melee);
   if ((pdVar1->current).enabled != false) {
-    pvVar7 = &colorLtBlue;
+    color = &colorLtBlue;
     if (local_e8.hitType != TRACE_HITTYPE_ENTITY) {
-      pvVar7 = &colorRed;
+      color = &colorRed;
     }
-    CG_DebugLine(param_5,param_6,pvVar7,1,300);
+    CG_DebugLine(start,end,color,1,300);
   }
   if ((local_e8.hitType != TRACE_HITTYPE_ENTITY) ||
      (uVar4 = Trace_GetEntityHitId(&local_e8), 0x7fd < uVar4)) {
     return 0;
   }
-  pcVar5 = CG_GetEntity(param_1,(uint)uVar4);
+  pcVar5 = CG_GetEntity(localClientNum,(uint)uVar4);
   if (pcVar5 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0xb2,ASSERT_TYPE_ASSERT,"(hitEnt)","%s");
   }
-  bVar3 = ScriptableCl_GetIndexForEntity(param_1,pcVar5,&local_1a8);
+  bVar3 = ScriptableCl_GetIndexForEntity(localClientNum,pcVar5,&local_1a8);
   pdVar1 = DCONST_DVARBOOL_scriptable_debug_melee;
   if (!bVar3) {
     return 1;
@@ -240,51 +242,51 @@ ScriptableCl_MeleeEventInternal
     SL_ConvertToString(local_e8.partName);
     Com_Printf(0xe,"ScriptableCl_MeleeEventInternal: Hit Instance %i part %s.\n");
   }
-  fVar8 = (param_6->v[0] - param_5->v[0]) * local_e8.fraction + param_5->v[0];
-  fVar9 = (param_6->v[1] - param_5->v[1]) * local_e8.fraction + param_5->v[1];
-  fVar10 = (param_6->v[2] - param_5->v[2]) * local_e8.fraction + param_5->v[2];
-  if ((int)param_1 < 2) {
-    pcVar5 = CG_GetEntity(param_1,param_2);
-    local_198.context = ScriptableCl_LocalClientToContext(param_1);
+  fVar7 = (end->v[0] - start->v[0]) * local_e8.fraction + start->v[0];
+  fVar8 = (end->v[1] - start->v[1]) * local_e8.fraction + start->v[1];
+  fVar9 = (end->v[2] - start->v[2]) * local_e8.fraction + start->v[2];
+  if ((int)localClientNum < 2) {
+    pcVar5 = CG_GetEntity(localClientNum,sourceEntityNum);
+    local_198.context = ScriptableCl_LocalClientToContext(localClientNum);
     local_198.callbacks = ScriptableCl_GetCallbackTable();
-    pSVar6 = ScriptableCl_GetInstanceCommonContext(param_1,local_1a8);
+    pSVar6 = ScriptableCl_GetInstanceCommonContext(localClientNum,local_1a8);
     iVar2 = local_1a4;
-    local_198.start.v[0] = param_5->v[0];
-    local_198.start.v[1] = param_5->v[1];
+    local_198.start.v[0] = start->v[0];
+    local_198.start.v[1] = start->v[1];
     local_198.def = pSVar6->def;
     local_198.inflictorEntState = &pcVar5->nextState;
-    local_198.start.v[2] = param_5->v[2];
+    local_198.start.v[2] = start->v[2];
     local_198.scriptableIndex = local_1a8;
     local_198.inflictorScriptableIndex = 500000;
     local_198.partName = local_e8.partName;
     local_198.mod = 8;
-    local_198.inflictorEntNum = param_2;
-    local_198.attackerEntNum = param_2;
+    local_198.inflictorEntNum = sourceEntityNum;
+    local_198.attackerEntNum = sourceEntityNum;
     local_198.attackerEntState = local_198.inflictorEntState;
-    local_198.end.v[0] = fVar8;
-    local_198.end.v[1] = fVar9;
-    local_198.end.v[2] = fVar10;
-    local_198.damage = ScriptableBg_GetDamageForWeapon(param_3,local_1a4,8);
-    local_198.weapon.weaponIdx = param_3->weaponIdx;
-    local_198.weapon.stickerIndices[0] = param_3->stickerIndices[0];
-    local_198.weapon.stickerIndices[1] = param_3->stickerIndices[1];
-    local_198.weapon.stickerIndices[2] = param_3->stickerIndices[2];
-    local_198.weapon._8_8_ = *(undefined8 *)(param_3->stickerIndices + 3);
-    local_198.weapon.weaponAttachments._2_8_ = *(undefined8 *)(param_3->weaponAttachments + 2);
-    local_198.weapon._24_8_ = *(undefined8 *)(param_3->weaponAttachments + 10);
+    local_198.end.v[0] = fVar7;
+    local_198.end.v[1] = fVar8;
+    local_198.end.v[2] = fVar9;
+    local_198.damage = ScriptableBg_GetDamageForWeapon(weapon,local_1a4,8);
+    local_198.weapon.weaponIdx = weapon->weaponIdx;
+    local_198.weapon.stickerIndices[0] = weapon->stickerIndices[0];
+    local_198.weapon.stickerIndices[1] = weapon->stickerIndices[1];
+    local_198.weapon.stickerIndices[2] = weapon->stickerIndices[2];
+    local_198.weapon._8_8_ = *(undefined8 *)(weapon->stickerIndices + 3);
+    local_198.weapon.weaponAttachments._2_8_ = *(undefined8 *)(weapon->weaponAttachments + 2);
+    local_198.weapon._24_8_ = *(undefined8 *)(weapon->weaponAttachments + 10);
     local_198.weapon.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(param_3->attachmentVariationIndices + 5);
+         *(undefined8 *)(weapon->attachmentVariationIndices + 5);
     local_198.weapon.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(param_3->attachmentVariationIndices + 0xd);
+         *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
     local_198.isAlternate = iVar2;
     local_198.weapon.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(param_3->attachmentVariationIndices + 0x15);
+         *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
     local_198.dFlags = 0;
     local_198.modelIndex = 0;
-    local_198.weapon.weaponCamo = param_3->weaponCamo;
-    local_198.weapon.weaponLootId = param_3->weaponLootId;
-    local_198.weapon.scopeVariation = param_3->scopeVariation;
-    local_198.weapon.visualAttachmentHighAddr = param_3->visualAttachmentHighAddr;
+    local_198.weapon.weaponCamo = weapon->weaponCamo;
+    local_198.weapon.weaponLootId = weapon->weaponLootId;
+    local_198.weapon.scopeVariation = weapon->scopeVariation;
+    local_198.weapon.visualAttachmentHighAddr = weapon->visualAttachmentHighAddr;
     ScriptableBg_ProcessDamageEvent(&local_198);
     return 1;
   }
@@ -329,7 +331,8 @@ ScriptableCl_MeleeEventInternal
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_MeleeEvent(LocalClientNum_t param_1,int param_2,Weapon *param_3,int param_4)
+ScriptableCl_MeleeEvent
+          (LocalClientNum_t localClientNum,int sourceEntityNum,Weapon *weapon,int isAlternate)
 
 {
   entityType_s eVar1;
@@ -337,21 +340,21 @@ ScriptableCl_MeleeEvent(LocalClientNum_t param_1,int param_2,Weapon *param_3,int
   float fVar3;
   bool bVar4;
   char cVar5;
-  bool bVar6;
-  uint uVar7;
-  int iVar8;
-  centity_t *pcVar9;
-  cg_t *pcVar10;
-  CgStatic *pCVar11;
+  bool isSliding;
+  uint uVar6;
+  int iVar7;
+  centity_t *pcVar8;
+  cg_t *pcVar9;
+  CgStatic *pCVar10;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar12;
-  float *pfVar13;
-  uint uVar14;
-  bool bVar15;
-  bool bVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
+  characterInfo_t *pcVar11;
+  float *pfVar12;
+  uint uVar13;
+  bool getChargeRange;
+  bool isAlternate_00;
+  float fVar14;
+  float fVar15;
+  float fVar16;
   undefined1 auStackY_138 [32];
   vec3_t local_f0;
   vec3_t local_e0;
@@ -361,34 +364,34 @@ ScriptableCl_MeleeEvent(LocalClientNum_t param_1,int param_2,Weapon *param_3,int
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0xd2,ASSERT_TYPE_ASSERT,
                        "(localClientNum < SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS)","%s");
   }
-  pcVar9 = CG_GetEntity(param_1,param_2);
-  if ((pcVar9->flags & 1) == 0) {
+  pcVar8 = CG_GetEntity(localClientNum,sourceEntityNum);
+  if ((pcVar8->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0xd6,ASSERT_TYPE_ASSERT,"(CENextValid( attacker ))","%s");
   }
-  if (pcVar9 == (centity_t *)0xfffffffffffffe70) {
+  if (pcVar8 == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  eVar1 = (pcVar9->nextState).eType;
+  eVar1 = (pcVar8->nextState).eType;
   if (((eVar1 - ET_PLAYER & 0xffed) == 0) && (eVar1 != ET_ITEM)) {
-    bVar4 = CG_GetViewDirection(param_1,param_2,&local_e0,&local_d0,&local_c0);
+    bVar4 = CG_GetViewDirection(localClientNum,sourceEntityNum,&local_e0,&local_d0,&local_c0);
     if (bVar4) {
-      CG_CalcEyePoint(param_1,param_2,&local_f0);
+      CG_CalcEyePoint(localClientNum,sourceEntityNum,&local_f0);
       local_f0.v[0] = local_e0.v[0] * -10.0 + local_f0.v[0];
       local_f0.v[1] = local_e0.v[1] * -10.0 + local_f0.v[1];
       local_f0.v[2] = local_e0.v[2] * -10.0 + local_f0.v[2];
-      pcVar10 = CG_GetLocalClientGlobals(param_1);
-      pCVar11 = CgStatic::GetLocalClientStatics(param_1);
-      this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar11->m_localClientNum);
+      pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+      pCVar10 = CgStatic::GetLocalClientStatics(localClientNum);
+      this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar10->m_localClientNum);
       if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
@@ -396,11 +399,11 @@ ScriptableCl_MeleeEvent(LocalClientNum_t param_1,int param_2,Weapon *param_3,int
       }
       cVar5 = (**(code **)(*(longlong *)this + 0x50))(this);
       if (cVar5 == '\0') {
-        pcVar12 = CgGlobalsSP::GetCharacterInfo(this,param_2);
+        pcVar11 = CgGlobalsSP::GetCharacterInfo(this,sourceEntityNum);
       }
       else {
         if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-            (uint)param_2) {
+            (uint)sourceEntityNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0x13,ASSERT_TYPE_ASSERT,
@@ -409,62 +412,64 @@ ScriptableCl_MeleeEvent(LocalClientNum_t param_1,int param_2,Weapon *param_3,int
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar12 = (characterInfo_t *)
-                  ((longlong)param_2 * 0x39c8 +
+        pcVar11 = (characterInfo_t *)
+                  ((longlong)sourceEntityNum * 0x39c8 +
                   *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc))
         ;
       }
-      if (pcVar12 == (characterInfo_t *)0x0) {
-        uVar14 = (uint)(pcVar10->predictedPlayerState).meleeChargeEnt;
+      if (pcVar11 == (characterInfo_t *)0x0) {
+        uVar13 = (uint)(pcVar9->predictedPlayerState).meleeChargeEnt;
       }
       else {
-        uVar14 = pcVar12->meleeChargeEnt;
+        uVar13 = pcVar11->meleeChargeEnt;
       }
-      uVar7 = BG_GetPerkNetworkPriorityIndex(0x14);
-      if ((int)uVar7 < 0) {
+      uVar6 = BG_GetPerkNetworkPriorityIndex(0x14);
+      if ((int)uVar6 < 0) {
         bVar4 = false;
       }
       else {
-        if (0x3f < uVar7) {
+        if (0x3f < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        bVar4 = ((pcVar10->predictedPlayerState).perks.array[uVar7 >> 5] &
-                0x80000000U >> ((byte)uVar7 & 0x1f)) != 0;
+        bVar4 = ((pcVar9->predictedPlayerState).perks.array[uVar6 >> 5] &
+                0x80000000U >> ((byte)uVar6 & 0x1f)) != 0;
       }
-      bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(pcVar9->nextState).lerp,GameModeFlagValues::ms_mpValue,0x1d);
-      if (((int)uVar14 < 0) || (0x7fe < uVar14)) {
-        bVar15 = false;
+      isSliding = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                  ::TestFlagInternal(&(pcVar8->nextState).lerp,GameModeFlagValues::ms_mpValue,0x1d);
+      if (((int)uVar13 < 0) || (0x7fe < uVar13)) {
+        getChargeRange = false;
       }
       else {
-        bVar15 = true;
+        getChargeRange = true;
       }
-      bVar16 = param_4 != 0;
-      uVar14 = 0;
-      fVar17 = BG_GetMeleeRangeByWeapon(param_3,bVar16,bVar15,bVar4,PM_EFF_STANCE_DEFAULT,bVar6);
-      fVar18 = BG_GetMeleeWidth(param_3,bVar16);
-      fVar19 = BG_GetMeleeHeight(param_3,bVar16);
-      pfVar13 = traceOffsets[0].v + 1;
+      isAlternate_00 = isAlternate != 0;
+      uVar13 = 0;
+      fVar14 = BG_GetMeleeRangeByWeapon
+                         (weapon,isAlternate_00,getChargeRange,bVar4,PM_EFF_STANCE_DEFAULT,isSliding
+                         );
+      fVar15 = BG_GetMeleeWidth(weapon,isAlternate_00);
+      fVar16 = BG_GetMeleeHeight(weapon,isAlternate_00);
+      pfVar12 = traceOffsets[0].v + 1;
       do {
-        fVar2 = fVar18 * pfVar13[-1];
-        fVar3 = fVar19 * *pfVar13;
+        fVar2 = fVar15 * pfVar12[-1];
+        fVar3 = fVar16 * *pfVar12;
         local_b0.v[0] =
-             fVar17 * local_e0.v[0] + local_f0.v[0] + fVar2 * local_d0.v[0] + fVar3 * local_c0.v[0];
+             fVar14 * local_e0.v[0] + local_f0.v[0] + fVar2 * local_d0.v[0] + fVar3 * local_c0.v[0];
         local_b0.v[1] =
-             fVar17 * local_e0.v[1] + local_f0.v[1] + fVar2 * local_d0.v[1] + fVar3 * local_c0.v[1];
+             fVar14 * local_e0.v[1] + local_f0.v[1] + fVar2 * local_d0.v[1] + fVar3 * local_c0.v[1];
         local_b0.v[2] =
-             fVar17 * local_e0.v[2] + local_f0.v[2] + fVar2 * local_d0.v[2] + fVar3 * local_c0.v[2];
-        iVar8 = ScriptableCl_MeleeEventInternal(param_1,param_2,param_3,param_4,&local_f0,&local_b0)
-        ;
-        if (iVar8 != 0) {
+             fVar14 * local_e0.v[2] + local_f0.v[2] + fVar2 * local_d0.v[2] + fVar3 * local_c0.v[2];
+        iVar7 = ScriptableCl_MeleeEventInternal
+                          (localClientNum,sourceEntityNum,weapon,isAlternate,&local_f0,&local_b0);
+        if (iVar7 != 0) {
           return;
         }
-        uVar14 = uVar14 + 1;
-        pfVar13 = pfVar13 + 2;
-      } while (uVar14 < 5);
+        uVar13 = uVar13 + 1;
+        pfVar12 = pfVar12 + 2;
+      } while (uVar13 < 5);
     }
     return;
   }
@@ -498,7 +503,8 @@ ScriptableCl_MeleeEvent(LocalClientNum_t param_1,int param_2,Weapon *param_3,int
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_VehicleDamageEvent(LocalClientNum_t param_1,centity_t *param_2,uint param_3)
+ScriptableCl_VehicleDamageEvent
+          (LocalClientNum_t localClientNum,centity_t *vehicleCent,uint scriptableIndex)
 
 {
   bool bVar1;
@@ -508,13 +514,13 @@ ScriptableCl_VehicleDamageEvent(LocalClientNum_t param_1,centity_t *param_2,uint
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x120,ASSERT_TYPE_ASSERT,
                        "(localClientNum < SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS)","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (vehicleCent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x121,ASSERT_TYPE_ASSERT,"(vehicleCent)","%s");
@@ -527,20 +533,20 @@ ScriptableCl_VehicleDamageEvent(LocalClientNum_t param_1,centity_t *param_2,uint
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_SCRIPTABLE_CLIENT ))"
                        ,"%s");
   }
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_3);
+  pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   local_d8.def = pSVar2->def;
   if (local_d8.def != (ScriptableDef *)0x0) {
-    local_d8.context = ScriptableCl_LocalClientToContext(param_1);
+    local_d8.context = ScriptableCl_LocalClientToContext(localClientNum);
     local_d8.callbacks = ScriptableCl_GetCallbackTable();
-    local_d8.inflictorEntState = &param_2->nextState;
+    local_d8.inflictorEntState = &vehicleCent->nextState;
     local_d8.inflictorEntNum = (uint)(local_d8.inflictorEntState)->number;
     local_d8.inflictorScriptableIndex = 500000;
-    local_d8.scriptableIndex = param_3;
+    local_d8.scriptableIndex = scriptableIndex;
     local_d8.attackerEntNum = local_d8.inflictorEntNum;
     local_d8.attackerEntState = local_d8.inflictorEntState;
-    CG_GetPoseOrigin(&param_2->pose,&local_d8.start);
-    pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_3);
-    ScriptableInstanceContextSecure::GetOrigin(pSVar2,param_3,&local_d8.end);
+    CG_GetPoseOrigin(&vehicleCent->pose,&local_d8.start);
+    pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+    ScriptableInstanceContextSecure::GetOrigin(pSVar2,scriptableIndex,&local_d8.end);
     local_d8.partName = 0;
     local_d8.mod = 0xc;
     local_d8.damage = 999999;
@@ -632,35 +638,35 @@ ScriptableCl_VehicleDamageEvent(LocalClientNum_t param_1,centity_t *param_2,uint
 
 void __cdecl
 ScriptableCl_VehicleDamageClientScriptables
-          (LocalClientNum_t param_1,centity_t *param_2,Bounds *param_3)
+          (LocalClientNum_t localClientNum,centity_t *vehicleCent,Bounds *vehicleBounds)
 
 {
   ScriptableDef *pSVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  ScriptableContext SVar4;
-  LocalClientNum_t LVar5;
-  ScriptableInstanceContextSecure *pSVar6;
-  char *pcVar7;
-  ScriptableInstanceContextSecure *this;
-  XModel *pXVar8;
-  longlong lVar9;
-  vec3_t *pvVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  undefined4 uVar13;
-  undefined4 uVar14;
-  undefined4 uVar15;
-  undefined1 auVar16 [16];
+  ScriptableContext context;
+  LocalClientNum_t localClientNum_00;
+  ScriptableInstanceContextSecure *pSVar4;
+  char *text;
+  ScriptableInstanceContextSecure *instanceContext;
+  XModel *pXVar5;
+  longlong lVar6;
+  vec3_t *pvVar7;
+  uint scriptableId;
+  ulonglong uVar8;
+  undefined4 uVar9;
+  undefined4 uVar10;
+  undefined4 uVar11;
+  undefined1 auVar12 [16];
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM7 [64];
-  undefined1 auVar17 [16];
+  undefined1 auVar13 [16];
   undefined1 in_ZMM8 [64];
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
-  uint uVar20;
-  float fVar21;
-  float fVar22;
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [64];
+  uint uVar16;
+  float fVar17;
+  float fVar18;
   undefined1 auStackY_2b8 [32];
   vec3_t local_278;
   vec3_t local_268;
@@ -690,18 +696,18 @@ ScriptableCl_VehicleDamageClientScriptables
   local_58 = in_ZMM7._0_16_;
   local_68 = in_ZMM8._0_16_;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x15a,ASSERT_TYPE_ASSERT,
                        "(localClientNum < SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS)","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (vehicleCent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x15b,ASSERT_TYPE_ASSERT,"(vehicleCent)","%s");
   }
-  if (param_3 == (Bounds *)0x0) {
+  if (vehicleBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x15c,ASSERT_TYPE_ASSERT,"(vehicleBounds)","%s");
@@ -714,30 +720,30 @@ ScriptableCl_VehicleDamageClientScriptables
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_SCRIPTABLE_CLIENT ))"
                        ,"%s");
   }
-  CG_GetPoseOrigin(&param_2->pose,&local_278);
-  local_168.v[0] = local_278.v[0] + (param_3->midPoint).v[0];
-  local_168.v[1] = local_278.v[1] + (param_3->midPoint).v[1];
-  local_168.v[2] = local_278.v[2] + (param_3->midPoint).v[2];
-  local_15c = (param_3->halfSize).v[0];
-  local_158 = (param_3->halfSize).v[1];
-  local_154 = (param_3->halfSize).v[2];
+  CG_GetPoseOrigin(&vehicleCent->pose,&local_278);
+  local_168.v[0] = local_278.v[0] + (vehicleBounds->midPoint).v[0];
+  local_168.v[1] = local_278.v[1] + (vehicleBounds->midPoint).v[1];
+  local_168.v[2] = local_278.v[2] + (vehicleBounds->midPoint).v[2];
+  local_15c = (vehicleBounds->halfSize).v[0];
+  local_158 = (vehicleBounds->halfSize).v[1];
+  local_154 = (vehicleBounds->halfSize).v[2];
   Bounds_ExpandToWidth((Bounds *)&local_168._s_1);
   ScriptableCommon_AssertCountsInitialized();
-  uVar20 = g_scriptableWorldCounts.serverInstanceCount;
-  uVar12 = (ulonglong)g_scriptableWorldCounts.serverInstanceCount;
+  uVar16 = g_scriptableWorldCounts.serverInstanceCount;
+  uVar8 = (ulonglong)g_scriptableWorldCounts.serverInstanceCount;
   ScriptableCommon_AssertCountsInitialized();
   local_248 = g_scriptableWorldCounts.totalInstanceCount;
-  if (uVar20 < g_scriptableWorldCounts.totalInstanceCount) {
-    lVar9 = uVar12 * 0x98;
-    uVar20 = 0x7fffffff;
-    auVar19 = ZEXT464(0x3f800000);
-    fVar21 = 0.0;
-    fVar22 = local_154;
+  if (uVar16 < g_scriptableWorldCounts.totalInstanceCount) {
+    lVar6 = uVar8 * 0x98;
+    uVar16 = 0x7fffffff;
+    auVar15 = ZEXT464(0x3f800000);
+    fVar17 = 0.0;
+    fVar18 = local_154;
     do {
-      uVar11 = (uint)uVar12;
-      local_240 = lVar9;
-      pSVar6 = ScriptableCl_GetInstanceCommonContext(param_1,uVar11);
-      pSVar1 = pSVar6->def;
+      scriptableId = (uint)uVar8;
+      local_240 = lVar6;
+      pSVar4 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableId);
+      pSVar1 = pSVar4->def;
       if (pSVar1 == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
@@ -751,7 +757,7 @@ ScriptableCl_VehicleDamageClientScriptables
       }
       ScriptableCommon_AssertCountsInitialized();
       pdVar2 = DCONST_DVARBOOL_scriptable_debug_vehicle_client;
-      if (g_scriptableWorldCounts.totalInstanceCount <= uVar11) {
+      if (g_scriptableWorldCounts.totalInstanceCount <= scriptableId) {
         ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -761,7 +767,7 @@ ScriptableCl_VehicleDamageClientScriptables
                            "scriptableId doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                           );
       }
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                            ,0x72,ASSERT_TYPE_ASSERT,
@@ -770,15 +776,16 @@ ScriptableCl_VehicleDamageClientScriptables
                            "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                           );
       }
-      if (g_scriptableCl_instanceContexts[(int)param_1] == (ScriptableInstanceClientContext *)0x0) {
+      if (g_scriptableCl_instanceContexts[(int)localClientNum] ==
+          (ScriptableInstanceClientContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                            ,0x73,ASSERT_TYPE_ASSERT,
                            "(g_scriptableCl_instanceContexts[localClientNum])","%s");
       }
-      pSVar6 = (ScriptableInstanceContextSecure *)
-               ((g_scriptableCl_instanceContexts[(int)param_1]->commonContext).padding +
-               lVar9 + -0x61);
+      pSVar4 = (ScriptableInstanceContextSecure *)
+               ((g_scriptableCl_instanceContexts[(int)localClientNum]->commonContext).padding +
+               lVar6 + -0x61);
       if (DCONST_DVARBOOL_scriptable_debug_vehicle_client == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -787,78 +794,78 @@ ScriptableCl_VehicleDamageClientScriptables
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_debug_vehicle_client);
       if ((pdVar2->current).enabled != false) {
-        ScriptableInstanceContextSecure::GetOrigin(pSVar6,uVar11,&local_238);
-        pcVar7 = va("S:%i");
-        CG_DebugString(&local_238,&colorWhite,auVar19._0_4_,pcVar7,0,1);
-        pvVar10 = &local_238;
-        for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-          *(undefined1 *)pvVar10 = 0;
-          pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
+        ScriptableInstanceContextSecure::GetOrigin(pSVar4,scriptableId,&local_238);
+        text = va("S:%i");
+        CG_DebugString(&local_238,&colorWhite,auVar15._0_4_,text,0,1);
+        pvVar7 = &local_238;
+        for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+          *(undefined1 *)pvVar7 = 0;
+          pvVar7 = (vec3_t *)((longlong)pvVar7 + 1);
         }
       }
       if (((uint)pSVar1->flags >> 7 & 1) != 0) {
-        ScriptableInstanceContextSecure::GetOrigin(pSVar6,uVar11,&local_258);
-        SVar4 = ScriptableCl_LocalClientToContext(param_1);
-        LVar5 = ScriptableCl_ContextToLocalClient(SVar4);
-        this = ScriptableCl_GetInstanceCommonContext(LVar5,uVar11);
-        pXVar8 = BG_XCompositeModel_GetScriptableModel(this);
-        ScriptableInstanceContextSecure::GetOrigin(this,uVar11,&local_268);
+        ScriptableInstanceContextSecure::GetOrigin(pSVar4,scriptableId,&local_258);
+        context = ScriptableCl_LocalClientToContext(localClientNum);
+        localClientNum_00 = ScriptableCl_ContextToLocalClient(context);
+        instanceContext = ScriptableCl_GetInstanceCommonContext(localClientNum_00,scriptableId);
+        pXVar5 = BG_XCompositeModel_GetScriptableModel(instanceContext);
+        ScriptableInstanceContextSecure::GetOrigin(instanceContext,scriptableId,&local_268);
         pdVar2 = DCONST_DVARBOOL_scriptable_debug_vehicle_client;
-        if (pXVar8 == (XModel *)0x0) {
-          auVar18 = auVar19._0_16_;
-          local_144 = auVar19._0_4_;
-          uVar13 = local_268.v[0];
-          uVar14 = local_268.v[1];
-          uVar15 = local_268.v[2];
+        if (pXVar5 == (XModel *)0x0) {
+          auVar14 = auVar15._0_16_;
+          local_144 = auVar15._0_4_;
+          uVar9 = local_268.v[0];
+          uVar10 = local_268.v[1];
+          uVar11 = local_268.v[2];
           local_140 = local_144;
-          auVar17 = auVar18;
-          auVar16 = auVar18;
+          auVar13 = auVar14;
+          auVar12 = auVar14;
         }
         else {
-          local_144 = (pXVar8->bounds).halfSize.v[0];
-          local_140 = (pXVar8->bounds).halfSize.v[1];
-          auVar18 = ZEXT416((uint)(pXVar8->bounds).halfSize.v[2]);
-          uVar13 = local_268.v[0] + (pXVar8->bounds).midPoint.v[0];
-          uVar14 = local_268.v[1] + (pXVar8->bounds).midPoint.v[1];
-          uVar15 = local_268.v[2] + (pXVar8->bounds).midPoint.v[2];
-          auVar17 = ZEXT416((uint)local_144);
-          auVar16 = ZEXT416((uint)local_140);
+          local_144 = (pXVar5->bounds).halfSize.v[0];
+          local_140 = (pXVar5->bounds).halfSize.v[1];
+          auVar14 = ZEXT416((uint)(pXVar5->bounds).halfSize.v[2]);
+          uVar9 = local_268.v[0] + (pXVar5->bounds).midPoint.v[0];
+          uVar10 = local_268.v[1] + (pXVar5->bounds).midPoint.v[1];
+          uVar11 = local_268.v[2] + (pXVar5->bounds).midPoint.v[2];
+          auVar13 = ZEXT416((uint)local_144);
+          auVar12 = ZEXT416((uint)local_140);
         }
-        pvVar10 = &local_268;
-        local_150.v[0] = (float)uVar13;
-        local_150.v[1] = (float)uVar14;
-        local_150.v[2] = (float)uVar15;
-        local_13c = auVar18._0_4_;
-        for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-          *(undefined1 *)pvVar10 = 0;
-          pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+        pvVar7 = &local_268;
+        local_150.v[0] = (float)uVar9;
+        local_150.v[1] = (float)uVar10;
+        local_150.v[2] = (float)uVar11;
+        local_13c = auVar14._0_4_;
+        for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+          *(undefined1 *)pvVar7 = 0;
+          pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
         }
-        if (auVar17._0_4_ < fVar21) {
+        if (auVar13._0_4_ < fVar17) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",
                              0x338,ASSERT_TYPE_ASSERT,"(bounds->halfSize[0] >= 0.0f)","%s");
         }
-        if (auVar16._0_4_ < fVar21) {
+        if (auVar12._0_4_ < fVar17) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",
                              0x339,ASSERT_TYPE_ASSERT,"(bounds->halfSize[1] >= 0.0f)","%s");
         }
-        if (auVar18._0_4_ < fVar21) {
+        if (auVar14._0_4_ < fVar17) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",
                              0x33a,ASSERT_TYPE_ASSERT,"(bounds->halfSize[2] >= 0.0f)","%s");
         }
-        auVar17 = vmaxss_avx(auVar16,auVar17);
-        local_138._12_4_ = auVar17._0_4_;
-        auVar17 = vmaxss_avx(auVar17,auVar18);
-        local_138._20_4_ = auVar17._0_4_;
+        auVar13 = vmaxss_avx(auVar12,auVar13);
+        local_138._12_4_ = auVar13._0_4_;
+        auVar13 = vmaxss_avx(auVar13,auVar14);
+        local_138._20_4_ = auVar13._0_4_;
         local_138._16_4_ = local_138._12_4_;
-        if ((((float)((uint)(local_168.v[0] - ((float)uVar13 + local_258.v[0])) & uVar20) <
+        if ((((float)((uint)(local_168.v[0] - ((float)uVar9 + local_258.v[0])) & uVar16) <
               (float)local_138._12_4_ + local_15c) &&
-            ((float)((uint)(local_168.v[1] - ((float)uVar14 + local_258.v[1])) & uVar20) <
+            ((float)((uint)(local_168.v[1] - ((float)uVar10 + local_258.v[1])) & uVar16) <
              (float)local_138._12_4_ + local_158)) &&
-           ((float)((uint)(local_168.v[2] - ((float)uVar15 + local_258.v[2])) & uVar20) <
-            (float)local_138._20_4_ + fVar22)) {
+           ((float)((uint)(local_168.v[2] - ((float)uVar11 + local_258.v[2])) & uVar16) <
+            (float)local_138._20_4_ + fVar18)) {
           if (DCONST_DVARBOOL_scriptable_debug_vehicle_client == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -867,7 +874,7 @@ ScriptableCl_VehicleDamageClientScriptables
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_debug_vehicle_client);
           if ((pdVar2->current).enabled != false) {
-            CG_GetPoseOrigin(&param_2->pose,&local_278);
+            CG_GetPoseOrigin(&vehicleCent->pose,&local_278);
             CG_DebugLine(&local_278,&local_258,&colorYellow,0,1);
           }
           pdVar2 = DCONST_DVARBOOL_scriptable_debug_vehicle_client;
@@ -879,19 +886,19 @@ ScriptableCl_VehicleDamageClientScriptables
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_debug_vehicle_client);
           if ((pdVar2->current).enabled != false) {
-            AnglesToAxis(&(param_2->pose).angles,&local_138);
-            CG_GetPoseOrigin(&param_2->pose,&local_278);
-            CG_DebugBoxOriented(&local_278,param_3,&local_138,&colorGreen,0,1000);
-            AnglesToAxis(&pSVar6->angles,&local_110);
+            AnglesToAxis(&(vehicleCent->pose).angles,&local_138);
+            CG_GetPoseOrigin(&vehicleCent->pose,&local_278);
+            CG_DebugBoxOriented(&local_278,vehicleBounds,&local_138,&colorGreen,0,1000);
+            AnglesToAxis(&pSVar4->angles,&local_110);
             CG_DebugBoxOriented(&local_258,(Bounds *)&local_150._s_1,&local_110,&colorBlue,0,1000);
           }
-          if (1 < (int)param_1) {
+          if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                                ,0x120,ASSERT_TYPE_ASSERT,
                                "(localClientNum < SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS)","%s");
           }
-          if (param_2 == (centity_t *)0x0) {
+          if (vehicleCent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                                ,0x121,ASSERT_TYPE_ASSERT,"(vehicleCent)","%s");
@@ -904,21 +911,21 @@ ScriptableCl_VehicleDamageClientScriptables
                                "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_SCRIPTABLE_CLIENT ))"
                                ,"%s");
           }
-          pSVar6 = ScriptableCl_GetInstanceCommonContext(param_1,uVar11);
-          pSVar1 = pSVar6->def;
+          pSVar4 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableId);
+          pSVar1 = pSVar4->def;
           if (pSVar1 != (ScriptableDef *)0x0) {
-            local_218.context = ScriptableCl_LocalClientToContext(param_1);
+            local_218.context = ScriptableCl_LocalClientToContext(localClientNum);
             local_218.callbacks = ScriptableCl_GetCallbackTable();
-            local_218.inflictorEntState = &param_2->nextState;
+            local_218.inflictorEntState = &vehicleCent->nextState;
             local_218.inflictorEntNum = (uint)(local_218.inflictorEntState)->number;
             local_218.inflictorScriptableIndex = 500000;
-            local_218.scriptableIndex = uVar11;
+            local_218.scriptableIndex = scriptableId;
             local_218.def = pSVar1;
             local_218.attackerEntNum = local_218.inflictorEntNum;
             local_218.attackerEntState = local_218.inflictorEntState;
-            CG_GetPoseOrigin(&param_2->pose,&local_218.start);
-            pSVar6 = ScriptableCl_GetInstanceCommonContext(param_1,uVar11);
-            ScriptableInstanceContextSecure::GetOrigin(pSVar6,uVar11,&local_218.end);
+            CG_GetPoseOrigin(&vehicleCent->pose,&local_218.start);
+            pSVar4 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableId);
+            ScriptableInstanceContextSecure::GetOrigin(pSVar4,scriptableId,&local_218.end);
             local_218.partName = 0;
             local_218.mod = 0xc;
             local_218.damage = 999999;
@@ -981,20 +988,20 @@ ScriptableCl_VehicleDamageClientScriptables
             ScriptableBg_ProcessDamageEvent(&local_218);
           }
         }
-        pvVar10 = &local_258;
-        for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-          *(undefined1 *)pvVar10 = 0;
-          pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+        pvVar7 = &local_258;
+        for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+          *(undefined1 *)pvVar7 = 0;
+          pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
         }
       }
-      uVar12 = (ulonglong)(uVar11 + 1);
-      lVar9 = local_240 + 0x98;
-    } while (uVar11 + 1 < local_248);
+      uVar8 = (ulonglong)(scriptableId + 1);
+      lVar6 = local_240 + 0x98;
+    } while (scriptableId + 1 < local_248);
   }
-  pvVar10 = &local_278;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar10 = 0;
-    pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+  pvVar7 = &local_278;
+  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+    *(undefined1 *)pvVar7 = 0;
+    pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
   }
   return;
 }
@@ -1029,24 +1036,25 @@ ScriptableCl_VehicleDamageClientScriptables
 
 void __cdecl
 ScriptableCl_GetInstanceIndexCallback
-          (ScriptableContext param_1,uint param_2,ScriptableLinkType param_3,uint *param_4)
+          (ScriptableContext context,uint entityNum,ScriptableLinkType type,uint *outScriptableIndex
+          )
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  uint uVar3;
-  centity_t *pcVar4;
-  DynEntityDef *pDVar5;
+  LocalClientNum_t localClientNum;
+  uint uVar2;
+  centity_t *cent;
+  DynEntityDef *pDVar3;
   
-  if (param_4 == (uint *)0x0) {
+  if (outScriptableIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x1b3,ASSERT_TYPE_ASSERT,"(outScriptableIndex)","%s");
   }
-  LVar2 = ScriptableCl_ContextToLocalClient(param_1);
-  if (param_3 == SCRIPTABLE_LINK_ENTITY) {
-    pcVar4 = CG_GetEntity(LVar2,param_2);
-    bVar1 = ScriptableCl_GetIndexForEntity(LVar2,pcVar4,param_4);
+  localClientNum = ScriptableCl_ContextToLocalClient(context);
+  if (type == SCRIPTABLE_LINK_ENTITY) {
+    cent = CG_GetEntity(localClientNum,entityNum);
+    bVar1 = ScriptableCl_GetIndexForEntity(localClientNum,cent,outScriptableIndex);
     bVar1 = !bVar1;
 LAB_1414a6336:
     if (!bVar1) {
@@ -1054,24 +1062,24 @@ LAB_1414a6336:
     }
   }
   else {
-    if (param_3 != SCRIPTABLE_LINK_DYNENT) {
-      bVar1 = param_3 == SCRIPTABLE_LINK_CLIENTMODEL;
+    if (type != SCRIPTABLE_LINK_DYNENT) {
+      bVar1 = type == SCRIPTABLE_LINK_CLIENTMODEL;
       goto LAB_1414a6336;
     }
-    pDVar5 = DynEnt_GetDef(param_2,DYNENT_BASIS_MODEL);
-    if (pDVar5 == (DynEntityDef *)0x0) {
+    pDVar3 = DynEnt_GetDef(entityNum,DYNENT_BASIS_MODEL);
+    if (pDVar3 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                          ,0x1c7,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
     }
     ScriptableCommon_AssertCountsInitialized();
-    if (pDVar5->scriptableMapIndex < g_scriptableWorldCounts.totalInstanceCount) {
+    if (pDVar3->scriptableMapIndex < g_scriptableWorldCounts.totalInstanceCount) {
       if (cm.mapEnts == (MapEnts *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                            ,0x71,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
       }
-      if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= pDVar5->scriptableMapIndex) {
+      if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= pDVar3->scriptableMapIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                            ,0x1d0,ASSERT_TYPE_ASSERT,
@@ -1086,14 +1094,14 @@ LAB_1414a6336:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                            ,0x6a,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
       }
-      uVar3 = ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
-              g_scriptableWorldCounts.runtimeInstanceCount + pDVar5->scriptableMapIndex;
+      uVar2 = ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
+              g_scriptableWorldCounts.runtimeInstanceCount + pDVar3->scriptableMapIndex;
       goto LAB_1414a633d;
     }
   }
-  uVar3 = 0xffffffff;
+  uVar2 = 0xffffffff;
 LAB_1414a633d:
-  *param_4 = uVar3;
+  *outScriptableIndex = uVar2;
   return;
 }
 
@@ -1117,20 +1125,20 @@ LAB_1414a633d:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_GetDefCallback(ScriptableContext param_1,uint param_2,ScriptableDef **param_3)
+ScriptableCl_GetDefCallback(ScriptableContext context,uint scriptableIndex,ScriptableDef **outDef)
 
 {
-  LocalClientNum_t LVar1;
-  ScriptableInstanceContextSecure *pSVar2;
+  LocalClientNum_t localClientNum;
+  ScriptableInstanceContextSecure *pSVar1;
   
-  if (param_3 == (ScriptableDef **)0x0) {
+  if (outDef == (ScriptableDef **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x1e2,ASSERT_TYPE_ASSERT,"(outDef)","%s");
   }
-  LVar1 = ScriptableCl_ContextToLocalClient(param_1);
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(LVar1,param_2);
-  *param_3 = pSVar2->def;
+  localClientNum = ScriptableCl_ContextToLocalClient(context);
+  pSVar1 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  *outDef = pSVar1->def;
   return;
 }
 
@@ -1155,18 +1163,18 @@ ScriptableCl_GetDefCallback(ScriptableContext param_1,uint param_2,ScriptableDef
 
 void __cdecl
 ScriptableCl_GetOriginAnglesCallback
-          (ScriptableContext param_1,uint param_2,vec3_t *param_3,vec3_t *param_4)
+          (ScriptableContext context,uint scriptableIndex,vec3_t *outOrigin,vec3_t *outAngles)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   ScriptableInstanceContextSecure *this;
   
-  LVar1 = ScriptableCl_ContextToLocalClient(param_1);
-  this = ScriptableCl_GetInstanceCommonContext(LVar1,param_2);
-  ScriptableInstanceContextSecure::GetOrigin(this,param_2,param_3);
-  param_4->v[0] = (this->angles).v[0];
-  param_4->v[1] = (this->angles).v[1];
-  param_4->v[2] = (this->angles).v[2];
+  localClientNum = ScriptableCl_ContextToLocalClient(context);
+  this = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  ScriptableInstanceContextSecure::GetOrigin(this,scriptableIndex,outOrigin);
+  outAngles->v[0] = (this->angles).v[0];
+  outAngles->v[1] = (this->angles).v[1];
+  outAngles->v[2] = (this->angles).v[2];
   return;
 }
 
@@ -1190,45 +1198,45 @@ ScriptableCl_GetOriginAnglesCallback
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_GetAbsBoundsCallback(ScriptableContext param_1,uint param_2,Bounds *param_3)
+ScriptableCl_GetAbsBoundsCallback(ScriptableContext context,uint scriptableIndex,Bounds *bounds)
 
 {
-  LocalClientNum_t LVar1;
-  ScriptableInstanceContextSecure *this;
-  XModel *pXVar2;
-  longlong lVar3;
-  vec3_t *pvVar4;
+  LocalClientNum_t localClientNum;
+  ScriptableInstanceContextSecure *instanceContext;
+  XModel *pXVar1;
+  longlong lVar2;
+  vec3_t *pvVar3;
   vec3_t local_20 [2];
   
-  if (param_3 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x1fa,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  LVar1 = ScriptableCl_ContextToLocalClient(param_1);
-  this = ScriptableCl_GetInstanceCommonContext(LVar1,param_2);
-  pXVar2 = BG_XCompositeModel_GetScriptableModel(this);
-  ScriptableInstanceContextSecure::GetOrigin(this,param_2,local_20);
-  if (pXVar2 == (XModel *)0x0) {
-    (param_3->midPoint).v[0] = (float)local_20[0]._0_4_;
-    (param_3->midPoint).v[1] = (float)local_20[0]._4_4_;
-    (param_3->midPoint).v[2] = (float)local_20[0]._8_4_;
-    (param_3->halfSize).v[0] = 1.0;
-    (param_3->halfSize).v[1] = 1.0;
-    (param_3->halfSize).v[2] = 1.0;
+  localClientNum = ScriptableCl_ContextToLocalClient(context);
+  instanceContext = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  pXVar1 = BG_XCompositeModel_GetScriptableModel(instanceContext);
+  ScriptableInstanceContextSecure::GetOrigin(instanceContext,scriptableIndex,local_20);
+  if (pXVar1 == (XModel *)0x0) {
+    (bounds->midPoint).v[0] = (float)local_20[0]._0_4_;
+    (bounds->midPoint).v[1] = (float)local_20[0]._4_4_;
+    (bounds->midPoint).v[2] = (float)local_20[0]._8_4_;
+    (bounds->halfSize).v[0] = 1.0;
+    (bounds->halfSize).v[1] = 1.0;
+    (bounds->halfSize).v[2] = 1.0;
   }
   else {
-    (param_3->midPoint).v[0] = (float)local_20[0]._0_4_ + (pXVar2->bounds).midPoint.v[0];
-    (param_3->midPoint).v[1] = (float)local_20[0]._4_4_ + (pXVar2->bounds).midPoint.v[1];
-    (param_3->midPoint).v[2] = (float)local_20[0]._8_4_ + (pXVar2->bounds).midPoint.v[2];
-    (param_3->halfSize).v[0] = (pXVar2->bounds).halfSize.v[0];
-    (param_3->halfSize).v[1] = (pXVar2->bounds).halfSize.v[1];
-    (param_3->halfSize).v[2] = (pXVar2->bounds).halfSize.v[2];
+    (bounds->midPoint).v[0] = (float)local_20[0]._0_4_ + (pXVar1->bounds).midPoint.v[0];
+    (bounds->midPoint).v[1] = (float)local_20[0]._4_4_ + (pXVar1->bounds).midPoint.v[1];
+    (bounds->midPoint).v[2] = (float)local_20[0]._8_4_ + (pXVar1->bounds).midPoint.v[2];
+    (bounds->halfSize).v[0] = (pXVar1->bounds).halfSize.v[0];
+    (bounds->halfSize).v[1] = (pXVar1->bounds).halfSize.v[1];
+    (bounds->halfSize).v[2] = (pXVar1->bounds).halfSize.v[2];
   }
-  pvVar4 = local_20;
-  for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-    *(undefined1 *)pvVar4 = 0;
-    pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
+  pvVar3 = local_20;
+  for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+    *(undefined1 *)pvVar3 = 0;
+    pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
   }
   return;
 }
@@ -1258,16 +1266,16 @@ ScriptableCl_GetAbsBoundsCallback(ScriptableContext param_1,uint param_2,Bounds 
 
 void __cdecl
 ScriptableCl_RadiusDamageCallback
-          (ScriptableContext param_1,uint param_2,uint param_3,uint param_4,vec3_t *param_5,
-          vec3_t *param_6,int param_7,Weapon *param_8,int param_9,int param_10,float param_11,
-          float param_12,float param_13)
+          (ScriptableContext context,uint scriptableIndex,uint inflictorEntNum,uint attackerEntNum,
+          vec3_t *startPos,vec3_t *hitPos,int mod,Weapon *weapon,int isAlternate,int damagePoints,
+          float explosionOuterDamage,float explosionInnerDamage,float explosionRadius)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  centity_t *pcVar4;
-  ScriptableInstanceContextSecure *pSVar5;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  centity_t *cent;
+  ScriptableInstanceContextSecure *pSVar3;
   undefined1 auStackY_168 [32];
   uint local_128 [2];
   centity_t *local_120;
@@ -1276,63 +1284,64 @@ ScriptableCl_RadiusDamageCallback
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_118 = param_8;
-  if (0x7ff < param_3) {
+  local_118 = weapon;
+  if (0x7ff < inflictorEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x214,ASSERT_TYPE_ASSERT,
                        "(unsigned)( inflictorEntNum ) < (unsigned)( ( 2048 ) )",
                        "inflictorEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < param_4) {
+  if (0x7ff < attackerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x215,ASSERT_TYPE_ASSERT,
                        "(unsigned)( attackerEntNum ) < (unsigned)( ( 2048 ) )",
                        "attackerEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  LVar2 = ScriptableCl_ContextToLocalClient(param_1);
-  pcVar4 = CG_GetEntity(LVar2,param_3);
-  local_120 = CG_GetEntity(LVar2,param_4);
-  if ((((1 < param_3 - 0x7fe) && (iVar3 = ScriptableCl_IsScriptableEntity(LVar2,pcVar4), iVar3 != 0)
-       ) && (iVar3 = ScriptableCl_IsReservedScriptableEntity(LVar2,param_3), iVar3 == 0)) &&
-     (bVar1 = BG_IsCharacterEntity(&pcVar4->nextState), !bVar1)) {
-    bVar1 = ScriptableCl_GetIndexForEntity(LVar2,pcVar4,local_128);
+  localClientNum = ScriptableCl_ContextToLocalClient(context);
+  cent = CG_GetEntity(localClientNum,inflictorEntNum);
+  local_120 = CG_GetEntity(localClientNum,attackerEntNum);
+  if ((((1 < inflictorEntNum - 0x7fe) &&
+       (iVar2 = ScriptableCl_IsScriptableEntity(localClientNum,cent), iVar2 != 0)) &&
+      (iVar2 = ScriptableCl_IsReservedScriptableEntity(localClientNum,inflictorEntNum), iVar2 == 0))
+     && (bVar1 = BG_IsCharacterEntity(&cent->nextState), !bVar1)) {
+    bVar1 = ScriptableCl_GetIndexForEntity(localClientNum,cent,local_128);
     if (!bVar1) {
       Com_PrintError(0x1d,
                      "ScriptableCl_RadiusDamageCallback: Could not find scriptable index for inflictor ent %i\n"
                     );
       return;
     }
-    pSVar5 = ScriptableCl_GetInstanceCommonContext(LVar2,local_128[0]);
-    if (pSVar5->def == (ScriptableDef *)0x0) {
+    pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,local_128[0]);
+    if (pSVar3->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                          ,0x22a,ASSERT_TYPE_ASSERT,"(inflictorDef)","%s");
     }
-    if ((((uint)pSVar5->def->flags >> 0xc & 1) == 0) &&
-       (pSVar5 = ScriptableCl_GetInstanceCommonContext(LVar2,param_2),
-       (pSVar5->def->flags & 0x400U) != 0)) {
+    if ((((uint)pSVar3->def->flags >> 0xc & 1) == 0) &&
+       (pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex),
+       (pSVar3->def->flags & 0x400U) != 0)) {
       return;
     }
   }
-  local_108.context = param_1;
+  local_108.context = context;
   local_108.callbacks = ScriptableCl_GetCallbackTable();
-  pSVar5 = ScriptableCl_GetInstanceCommonContext(LVar2,param_2);
-  local_108.def = pSVar5->def;
-  local_108.inflictorEntState = &pcVar4->nextState;
+  pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  local_108.def = pSVar3->def;
+  local_108.inflictorEntState = &cent->nextState;
   local_108.attackerEntState = &local_120->nextState;
   local_108.partName = 0;
   local_108.dFlags = 0;
   local_108.modelIndex = 0;
-  local_108.start.v[0] = param_5->v[0];
-  local_108.start.v[1] = param_5->v[1];
-  local_108.start.v[2] = param_5->v[2];
-  local_108.end.v[0] = param_6->v[0];
-  local_108.end.v[1] = param_6->v[1];
-  local_108.end.v[2] = param_6->v[2];
-  local_108.mod = param_7;
-  local_108.damage = param_10;
+  local_108.start.v[0] = startPos->v[0];
+  local_108.start.v[1] = startPos->v[1];
+  local_108.start.v[2] = startPos->v[2];
+  local_108.end.v[0] = hitPos->v[0];
+  local_108.end.v[1] = hitPos->v[1];
+  local_108.end.v[2] = hitPos->v[2];
+  local_108.mod = mod;
+  local_108.damage = damagePoints;
   local_108.inflictorScriptableIndex = 500000;
   local_108.weapon.weaponIdx = local_118->weaponIdx;
   local_108.weapon.stickerIndices[0] = local_118->stickerIndices[0];
@@ -1351,13 +1360,13 @@ ScriptableCl_RadiusDamageCallback
   local_108.weapon.weaponLootId = local_118->weaponLootId;
   local_108.weapon.scopeVariation = local_118->scopeVariation;
   local_108.weapon.visualAttachmentHighAddr = local_118->visualAttachmentHighAddr;
-  local_108.explosionOuterDamage = param_11;
-  local_108.explosionRadius = param_13;
-  local_108.explosionInnerDamage = param_12;
-  local_108.isAlternate = param_9;
-  local_108.scriptableIndex = param_2;
-  local_108.inflictorEntNum = param_3;
-  local_108.attackerEntNum = param_4;
+  local_108.explosionOuterDamage = explosionOuterDamage;
+  local_108.explosionRadius = explosionRadius;
+  local_108.explosionInnerDamage = explosionInnerDamage;
+  local_108.isAlternate = isAlternate;
+  local_108.scriptableIndex = scriptableIndex;
+  local_108.inflictorEntNum = inflictorEntNum;
+  local_108.attackerEntNum = attackerEntNum;
   ScriptableBg_ProcessDamageEvent(&local_108);
   return;
 }
@@ -1395,26 +1404,26 @@ ScriptableCl_RadiusDamageCallback
 
 uint __cdecl
 ScriptableCl_AreaScriptables
-          (ScriptableContext param_1,Bounds *param_2,uint *param_3,ScriptableLinkType *param_4,
-          vec3_t *param_5,uint param_6)
+          (ScriptableContext context,Bounds *bounds,uint *entityList,ScriptableLinkType *typeList,
+          vec3_t *closestPoints,uint maxcount)
 
 {
-  Physics_WorldId PVar1;
-  ushort uVar2;
-  LocalClientNum_t LVar3;
-  uint uVar4;
-  int iVar5;
-  Physics_RefSystem PVar6;
-  hknpShape *phVar7;
-  HavokPhysics_CollisionQueryResult *this;
-  centity_t *pcVar8;
-  DynEntityDef *pDVar9;
-  hkMemoryAllocator *phVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  int iVar13;
-  ulonglong uVar14;
-  float fVar15;
+  Physics_WorldId worldId;
+  ushort uVar1;
+  LocalClientNum_t localClientNum;
+  uint uVar2;
+  int iVar3;
+  Physics_RefSystem PVar4;
+  hknpShape *shape;
+  HavokPhysics_CollisionQueryResult *result;
+  centity_t *cent;
+  DynEntityDef *pDVar5;
+  hkMemoryAllocator *phVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  int hitId;
+  ulonglong uVar9;
+  float maxDistance;
   undefined1 auStackY_2e8 [32];
   DynEntityBasis local_2a8 [4];
   uint local_2a4;
@@ -1434,58 +1443,59 @@ ScriptableCl_AreaScriptables
   
   local_228 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_2e8;
-  local_290 = param_5;
-  local_298 = param_4;
-  LVar3 = ScriptableCl_ContextToLocalClient(param_1);
-  phVar7 = Physics_CreateShapeSphere(&vec3_origin,(param_2->halfSize).v[0],local_218,0x1b0);
+  local_290 = closestPoints;
+  local_298 = typeList;
+  localClientNum = ScriptableCl_ContextToLocalClient(context);
+  shape = Physics_CreateShapeSphere(&vec3_origin,(bounds->halfSize).v[0],local_218,0x1b0);
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies((HavokPhysics_IgnoreBodies *)local_288,0,0);
   HavokPhysics_IgnoreBodies::SetIgnoreRefs((HavokPhysics_IgnoreBodies *)local_288,-0x13);
   local_250.contents = -1;
-  fVar15 = 0.0;
+  maxDistance = 0.0;
   local_250.collisionBuffer = 0.0;
-  uVar12 = 0;
-  uVar11 = 0;
+  uVar8 = 0;
+  uVar7 = 0;
   local_250.nonBrushShape = (hknpShape *)0x0;
   local_250.phaseSelection = All;
   local_250.simplify = true;
   local_250.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_288;
-  PVar1 = LVar3 * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  local_2a0 = PVar1;
-  this = Physics_AllocateCollisionQueryResult(PVar1,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ALL);
-  Physics_GetClosestPoints(PVar1,phVar7,&param_2->midPoint,&quat_identity,fVar15,&local_250,this);
-  HavokPhysics_CollisionQueryResult::SortResults(this);
-  uVar4 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-  uVar14 = uVar12;
-  if (uVar4 != 0) {
+  worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  local_2a0 = worldId;
+  result = Physics_AllocateCollisionQueryResult(worldId,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ALL);
+  Physics_GetClosestPoints
+            (worldId,shape,&bounds->midPoint,&quat_identity,maxDistance,&local_250,result);
+  HavokPhysics_CollisionQueryResult::SortResults(result);
+  uVar2 = HavokPhysics_CollisionQueryResult::GetNumHits(result);
+  uVar9 = uVar8;
+  if (uVar2 != 0) {
     do {
-      uVar11 = (uint)uVar12;
-      if (param_6 <= uVar11) break;
-      iVar13 = (int)uVar14;
-      uVar4 = HavokPhysics_CollisionQueryResult::GetClosestPointHitBodyId(this,iVar13);
-      if ((uVar4 & 0xffffff) == 0xffffff) {
+      uVar7 = (uint)uVar8;
+      if (maxcount <= uVar7) break;
+      hitId = (int)uVar9;
+      uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitBodyId(result,hitId);
+      if ((uVar2 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                            ,0x283,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s");
       }
-      iVar5 = Physics_GetRef(PVar1,uVar4);
-      PVar6 = Physics_GetRefSystem(iVar5);
-      uVar2 = Physics_GetRefId(iVar5);
-      if (PVar6 == Physics_RefSystem_DynEnts) {
-        DynEnt_GetBasisAndDynEntId(iVar5,LVar3,local_2a8,&local_2a4);
+      iVar3 = Physics_GetRef(worldId,uVar2);
+      PVar4 = Physics_GetRefSystem(iVar3);
+      uVar1 = Physics_GetRefId(iVar3);
+      if (PVar4 == Physics_RefSystem_DynEnts) {
+        DynEnt_GetBasisAndDynEntId(iVar3,localClientNum,local_2a8,&local_2a4);
         if (local_2a8[0] == DYNENT_BASIS_MODEL) {
-          pDVar9 = DynEnt_GetDef(local_2a4,DYNENT_BASIS_MODEL);
-          if (pDVar9 == (DynEntityDef *)0x0) {
+          pDVar5 = DynEnt_GetDef(local_2a4,DYNENT_BASIS_MODEL);
+          if (pDVar5 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                                ,0x29d,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
           }
-          if (pDVar9->type == DYNENT_TYPE_SCRIPTABLEINST) {
+          if (pDVar5->type == DYNENT_TYPE_SCRIPTABLEINST) {
             if (cm.mapEnts == (MapEnts *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                                  ,0x71,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
             }
-            if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= pDVar9->scriptableMapIndex) {
+            if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= pDVar5->scriptableMapIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                                  ,0x2a4,ASSERT_TYPE_ASSERT,
@@ -1494,49 +1504,49 @@ ScriptableCl_AreaScriptables
                                  "dynEntDef->scriptableMapIndex doesn\'t index ScriptableCommon_GetMapInstanceCount()\n\t%i not in [0, %i)"
                                 );
             }
-            local_298[uVar12] = SCRIPTABLE_LINK_DYNENT;
-            param_3[uVar12] = local_2a4;
+            local_298[uVar8] = SCRIPTABLE_LINK_DYNENT;
+            entityList[uVar8] = local_2a4;
             goto LAB_1414a6dcf;
           }
         }
       }
-      else if (PVar6 == Physics_RefSystem_CEntities) {
-        pcVar8 = CG_GetEntity(LVar3,(uint)uVar2);
-        if (pcVar8 == (centity_t *)0x0) {
+      else if (PVar4 == Physics_RefSystem_CEntities) {
+        cent = CG_GetEntity(localClientNum,(uint)uVar1);
+        if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                              ,0x2b4,ASSERT_TYPE_ASSERT,"(cent)","%s");
         }
-        iVar5 = ScriptableCl_IsScriptableEntity(LVar3,pcVar8);
-        if (iVar5 != 0) {
-          local_298[uVar12] = SCRIPTABLE_LINK_ENTITY;
-          param_3[uVar12] = (uint)uVar2;
+        iVar3 = ScriptableCl_IsScriptableEntity(localClientNum,cent);
+        if (iVar3 != 0) {
+          local_298[uVar8] = SCRIPTABLE_LINK_ENTITY;
+          entityList[uVar8] = (uint)uVar1;
 LAB_1414a6dcf:
           HavokPhysics_CollisionQueryResult::GetClosestPointHitHitPosition
-                    (this,iVar13,local_290 + uVar12);
-          uVar12 = (ulonglong)(uVar11 + 1);
+                    (result,hitId,local_290 + uVar8);
+          uVar8 = (ulonglong)(uVar7 + 1);
         }
       }
-      uVar11 = (uint)uVar12;
-      uVar14 = (ulonglong)(iVar13 + 1U);
-      uVar4 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-      PVar1 = local_2a0;
-    } while (iVar13 + 1U < uVar4);
+      uVar7 = (uint)uVar8;
+      uVar9 = (ulonglong)(hitId + 1U);
+      uVar2 = HavokPhysics_CollisionQueryResult::GetNumHits(result);
+      worldId = local_2a0;
+    } while (hitId + 1U < uVar2);
   }
-  Physics_FreeCollisionQueryResult(this);
-  phVar10 = hkMemHeapAllocator();
+  Physics_FreeCollisionQueryResult(result);
+  phVar6 = hkMemHeapAllocator();
   local_268 = 0;
   if (-1 < (int)local_264) {
-    hkMemoryAllocator::bufFree2(phVar10,local_270,4,local_264 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar6,local_270,4,local_264 & 0x3fffffff);
   }
   local_270 = (void *)0x0;
   local_264 = 0x80000000;
-  phVar10 = hkMemHeapAllocator();
+  phVar6 = hkMemHeapAllocator();
   local_278 = 0;
   if (-1 < (int)local_274) {
-    hkMemoryAllocator::bufFree2(phVar10,(void *)local_288._8_8_,8,local_274 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar6,(void *)local_288._8_8_,8,local_274 & 0x3fffffff);
   }
-  return uVar11;
+  return uVar7;
 }
 
 
@@ -1566,8 +1576,8 @@ LAB_1414a6dcf:
 
 void __cdecl
 ScriptableCl_DamagePart
-          (ScriptableEventParams *param_1,ScriptablePartDef *param_2,ScriptablePartDef *param_3,
-          ScriptablePartDef *param_4,uint param_5,uint param_6)
+          (ScriptableEventParams *eventParams,ScriptablePartDef *def,ScriptablePartDef *parentDef,
+          ScriptablePartDef *childDef,uint damageTypeFlags,uint damage)
 
 {
   ScriptableDamageEvent *pSVar1;
@@ -1579,28 +1589,28 @@ ScriptableCl_DamagePart
   float fVar7;
   float fVar8;
   bool bVar9;
-  LocalClientNum_t LVar10;
-  int iVar11;
-  ScriptablePartRuntime *pSVar12;
-  DObj *pDVar13;
+  LocalClientNum_t localClientNum;
+  int iVar10;
+  ScriptablePartRuntime *pSVar11;
+  DObj *pDVar12;
+  uint uVar13;
+  ScriptablePartDef *def_00;
+  ScriptableStateDef *stateDef;
+  uint newState;
   uint uVar14;
-  ScriptablePartDef *pSVar15;
-  ScriptableStateDef *pSVar16;
-  uint uVar17;
-  uint uVar18;
-  ulonglong uVar19;
+  ulonglong uVar15;
+  float fVar16;
+  float fVar17;
+  float fVar18;
+  undefined1 auVar19 [64];
   float fVar20;
   float fVar21;
-  float fVar22;
-  undefined1 auVar23 [64];
+  undefined1 auVar22 [64];
+  float fVar23;
   float fVar24;
   float fVar25;
-  undefined1 auVar26 [64];
-  float fVar27;
-  float fVar28;
-  float fVar29;
-  float fVar30;
-  undefined1 auVar31 [64];
+  float fVar26;
+  undefined1 auVar27 [64];
   undefined1 auStackY_188 [32];
   uint local_148;
   uint local_144;
@@ -1615,85 +1625,87 @@ ScriptableCl_DamagePart
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_188;
-  local_128 = param_3;
-  local_120 = param_4;
-  LVar10 = ScriptableCl_ContextToLocalClient(param_1->context);
-  uVar18 = param_1->scriptableIndex;
-  pSVar12 = ScriptableCl_GetPartRuntime(LVar10,uVar18,param_2);
-  if (pSVar12 == (ScriptablePartRuntime *)0x0) {
+  local_128 = parentDef;
+  local_120 = childDef;
+  localClientNum = ScriptableCl_ContextToLocalClient(eventParams->context);
+  uVar14 = eventParams->scriptableIndex;
+  pSVar11 = ScriptableCl_GetPartRuntime(localClientNum,uVar14,def);
+  if (pSVar11 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                        ,0x2dc,ASSERT_TYPE_ASSERT,"(partRuntime)","%s");
   }
   local_13c = 0;
-  local_144 = param_6;
-  fVar29 = 0.0;
-  fVar28 = 0.0;
-  if (param_6 != 0) {
-    auVar31 = ZEXT464(0x3f800000);
-    uVar17 = (uint)pSVar12->stateId;
-    local_140 = pSVar12->stateId + 1;
-    while ((uVar17 < param_2->numStates &&
-           (pSVar16 = param_2->states + uVar17, ((pSVar16->base).flags & 0x80) != 0))) {
-      if (pSVar16->type != Scriptable_StateType_Health) {
+  local_144 = damage;
+  fVar25 = 0.0;
+  fVar24 = 0.0;
+  if (damage != 0) {
+    auVar27 = ZEXT464(0x3f800000);
+    newState = (uint)pSVar11->stateId;
+    local_140 = pSVar11->stateId + 1;
+    while ((newState < def->numStates &&
+           (stateDef = def->states + newState, ((stateDef->base).flags & 0x80) != 0))) {
+      if (stateDef->type != Scriptable_StateType_Health) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                            ,0x2eb,ASSERT_TYPE_ASSERT,
                            "(stateDef->type == Scriptable_StateType_Health)","%s");
       }
-      bVar9 = ScriptableBg_IsValidAttacker(param_5,(pSVar16->data).health.validAttackers);
+      bVar9 = ScriptableBg_IsValidAttacker(damageTypeFlags,(stateDef->data).health.validAttackers);
       if (!bVar9) break;
-      if ((pSVar16->data).health.validAttackerTeams != Scriptable_Team_Filter_All) {
-        if (param_1->damageEvent == (ScriptableDamageEvent *)0x0) {
+      if ((stateDef->data).health.validAttackerTeams != Scriptable_Team_Filter_All) {
+        if (eventParams->damageEvent == (ScriptableDamageEvent *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                              ,0x2f4,ASSERT_TYPE_ASSERT,"(eventParams->damageEvent)","%s");
         }
-        ScriptableCl_GetTeam(LVar10,param_1->damageEvent->attackerEntNum,local_130,&local_134);
-        iVar11 = ScriptableCl_GetLinkTypeEquals(LVar10,uVar18,SCRIPTABLE_LINK_ENTITY);
-        if (iVar11 == 0) {
+        ScriptableCl_GetTeam
+                  (localClientNum,eventParams->damageEvent->attackerEntNum,local_130,&local_134);
+        iVar10 = ScriptableCl_GetLinkTypeEquals(localClientNum,uVar14,SCRIPTABLE_LINK_ENTITY);
+        if (iVar10 == 0) {
           bVar9 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
           local_148 = 0x7ff;
           local_138 = -(uint)bVar9 & 4;
         }
         else {
-          uVar14 = ScriptableCl_GetLinkObject(LVar10,uVar18);
-          ScriptableCl_GetTeam(LVar10,uVar14,(team_t *)&local_138,&local_148);
+          uVar13 = ScriptableCl_GetLinkObject(localClientNum,uVar14);
+          ScriptableCl_GetTeam(localClientNum,uVar13,(team_t *)&local_138,&local_148);
         }
         bVar9 = ScriptableBg_IsValidAttackerTeam
-                          ((pSVar16->data).health.validAttackerTeams,(team_t)local_130._0_4_,
+                          ((stateDef->data).health.validAttackerTeams,(team_t)local_130._0_4_,
                            (team_t)local_138,local_134,local_148);
         if (!bVar9) break;
       }
-      bVar9 = ScriptableBg_IsValidDamageCause(param_5,(pSVar16->data).health.validDamageCause);
+      bVar9 = ScriptableBg_IsValidDamageCause
+                        (damageTypeFlags,(stateDef->data).health.validDamageCause);
       if (((!bVar9) ||
-          (((pSVar16->data).health.numWeaponClasses != 0 &&
-           (bVar9 = ScriptableBg_IsValidWeaponClass(param_1,pSVar16), !bVar9)))) ||
-         (((pSVar16->data).health.numWeapons != 0 &&
-          (bVar9 = ScriptableBg_IsValidWeapon(param_1,pSVar16), !bVar9)))) break;
-      auVar23 = ZEXT1664(auVar31._0_16_);
+          (((stateDef->data).health.numWeaponClasses != 0 &&
+           (bVar9 = ScriptableBg_IsValidWeaponClass(eventParams,stateDef), !bVar9)))) ||
+         (((stateDef->data).health.numWeapons != 0 &&
+          (bVar9 = ScriptableBg_IsValidWeapon(eventParams,stateDef), !bVar9)))) break;
+      auVar19 = ZEXT1664(auVar27._0_16_);
       if (local_128 == (ScriptablePartDef *)0x0) {
-        if (param_4 != (ScriptablePartDef *)0x0) {
-          auVar23 = ZEXT464((uint)(pSVar16->data).health.damagePropagationFromChild);
+        if (childDef != (ScriptablePartDef *)0x0) {
+          auVar19 = ZEXT464((uint)(stateDef->data).health.damagePropagationFromChild);
         }
       }
       else {
-        auVar23 = ZEXT464((pSVar16->data).usable.hintHoldDuration);
+        auVar19 = ZEXT464((stateDef->data).usable.hintHoldDuration);
       }
-      fVar22 = auVar23._0_4_;
-      auVar26 = ZEXT1664(auVar31._0_16_);
-      fVar25 = auVar31._0_4_;
-      if (param_1->damageEvent != (ScriptableDamageEvent *)0x0) {
-        iVar11 = ScriptableBg_IsSplashDamage(param_1->damageEvent->mod);
-        fVar25 = auVar26._0_4_;
-        fVar22 = auVar23._0_4_;
-        if ((iVar11 != 0) && ((pSVar16->data).health.localizeSplashDamage != false)) {
-          pSVar1 = param_1->damageEvent;
-          fVar20 = pSVar1->explosionRadius;
-          fVar24 = pSVar1->explosionOuterDamage;
-          fVar27 = pSVar1->explosionInnerDamage;
-          fVar21 = fVar20 * fVar20;
-          bVar9 = ScriptableCl_GetDObjSafe(LVar10,uVar18);
+      fVar18 = auVar19._0_4_;
+      auVar22 = ZEXT1664(auVar27._0_16_);
+      fVar21 = auVar27._0_4_;
+      if (eventParams->damageEvent != (ScriptableDamageEvent *)0x0) {
+        iVar10 = ScriptableBg_IsSplashDamage(eventParams->damageEvent->mod);
+        fVar21 = auVar22._0_4_;
+        fVar18 = auVar19._0_4_;
+        if ((iVar10 != 0) && ((stateDef->data).health.localizeSplashDamage != false)) {
+          pSVar1 = eventParams->damageEvent;
+          fVar16 = pSVar1->explosionRadius;
+          fVar20 = pSVar1->explosionOuterDamage;
+          fVar23 = pSVar1->explosionInnerDamage;
+          fVar17 = fVar16 * fVar16;
+          bVar9 = ScriptableCl_GetDObjSafe(localClientNum,uVar14);
           if (!bVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
@@ -1701,50 +1713,51 @@ ScriptableCl_DamagePart
                                "(ScriptableCl_GetDObjSafe( localClientNum, scriptableIndex ))","%s")
             ;
           }
-          pDVar13 = ScriptableCl_GetDObj(LVar10,uVar18);
-          if (pDVar13 == (DObj *)0x0) {
-            ScriptableCl_GetInstanceCommonContext(LVar10,uVar18);
+          pDVar12 = ScriptableCl_GetDObj(localClientNum,uVar14);
+          if (pDVar12 == (DObj *)0x0) {
+            ScriptableCl_GetInstanceCommonContext(localClientNum,uVar14);
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144073560);
           }
-          bVar9 = ScriptableCl_GetBoneTransform(LVar10,uVar18,param_2->scrTagName,&local_118,false);
-          fVar25 = auVar26._0_4_;
-          fVar22 = auVar23._0_4_;
+          bVar9 = ScriptableCl_GetBoneTransform
+                            (localClientNum,uVar14,def->scrTagName,&local_118,false);
+          fVar21 = auVar22._0_4_;
+          fVar18 = auVar19._0_4_;
           if (!bVar9) {
-            ScriptableCl_GetInstanceCommonContext(LVar10,uVar18);
+            ScriptableCl_GetInstanceCommonContext(localClientNum,uVar14);
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440735e0);
-            fVar25 = auVar26._0_4_;
-            fVar22 = auVar23._0_4_;
+            fVar21 = auVar22._0_4_;
+            fVar18 = auVar19._0_4_;
           }
-          pSVar1 = param_1->damageEvent;
+          pSVar1 = eventParams->damageEvent;
           fVar6 = (pSVar1->start).v[1] - (float)local_118._40_4_;
           fVar7 = (pSVar1->start).v[0] - (float)local_118._36_4_;
           fVar8 = (pSVar1->start).v[2] - (float)local_118._44_4_;
           fVar6 = fVar6 * fVar6 + fVar7 * fVar7 + fVar8 * fVar8;
-          if (fVar21 < fVar6) break;
-          fVar21 = (pSVar1->end).v[0] - (pSVar1->start).v[0];
+          if (fVar17 < fVar6) break;
+          fVar17 = (pSVar1->end).v[0] - (pSVar1->start).v[0];
           fVar7 = (pSVar1->end).v[2] - (pSVar1->start).v[2];
           fVar8 = (pSVar1->end).v[1] - (pSVar1->start).v[1];
-          fVar30 = auVar31._0_4_;
-          uVar14 = (uint)((fVar30 - SQRT(fVar6) * (fVar30 / fVar20)) * (fVar27 - fVar24) + fVar24);
-          if (uVar14 != 0) {
-            auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(int)((fVar30 - SQRT(fVar8 * fVar8 +
-                                                                      fVar21 * fVar21 +
+          fVar26 = auVar27._0_4_;
+          uVar13 = (uint)((fVar26 - SQRT(fVar6) * (fVar26 / fVar16)) * (fVar23 - fVar20) + fVar20);
+          if (uVar13 != 0) {
+            auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(int)((fVar26 - SQRT(fVar8 * fVar8 +
+                                                                      fVar17 * fVar17 +
                                                                       fVar7 * fVar7) *
-                                                                 (fVar30 / fVar20)) *
-                                                       (fVar27 - fVar24) + fVar24)));
-            auVar5 = vcvtdq2ps_avx(ZEXT416(uVar14));
-            fVar25 = auVar4._0_4_ / auVar5._0_4_;
+                                                                 (fVar26 / fVar16)) *
+                                                       (fVar23 - fVar20) + fVar20)));
+            auVar5 = vcvtdq2ps_avx(ZEXT416(uVar13));
+            fVar21 = auVar4._0_4_ / auVar5._0_4_;
           }
         }
       }
-      fVar25 = fVar25 * fVar22;
-      fVar22 = 0.0;
-      if ((fVar25 <= 0.0) ||
-         (auVar23 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)local_144)),
-         (float)local_144 * fVar25 < (float)(pSVar16->data).health.minimumDamage)) break;
+      fVar21 = fVar21 * fVar18;
+      fVar18 = 0.0;
+      if ((fVar21 <= 0.0) ||
+         (auVar19 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)local_144)),
+         (float)local_144 * fVar21 < (float)(stateDef->data).health.minimumDamage)) break;
       ScriptableCommon_AssertCountsInitialized();
-      uVar14 = local_140;
-      if (g_scriptableWorldCounts.totalInstanceCount <= uVar18) {
+      uVar13 = local_140;
+      if (g_scriptableWorldCounts.totalInstanceCount <= uVar14) {
         ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -1754,7 +1767,7 @@ ScriptableCl_DamagePart
                            "scriptableId doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                           );
       }
-      if (LOCAL_CLIENT_1 < LVar10) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                            ,0x72,ASSERT_TYPE_ASSERT,
@@ -1763,88 +1776,91 @@ ScriptableCl_DamagePart
                            "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                           );
       }
-      if (g_scriptableCl_instanceContexts[(int)LVar10] == (ScriptableInstanceClientContext *)0x0) {
+      if (g_scriptableCl_instanceContexts[(int)localClientNum] ==
+          (ScriptableInstanceClientContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                            ,0x73,ASSERT_TYPE_ASSERT,
                            "(g_scriptableCl_instanceContexts[localClientNum])","%s");
       }
-      uVar19 = (ulonglong)param_2->eventStreamBufferOffsetClient;
+      uVar15 = (ulonglong)def->eventStreamBufferOffsetClient;
       if ((ulonglong)
-          g_scriptableCl_instanceContexts[(int)LVar10][uVar18].commonContext.eventStreamBufferSize <
-          uVar19 + 4) {
+          g_scriptableCl_instanceContexts[(int)localClientNum][uVar14].commonContext.
+          eventStreamBufferSize < uVar15 + 4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_damage.cpp"
                            ,0x36b,ASSERT_TYPE_ASSERT,
                            "(eventBufferOffset + sizeof( float ) <= r_context.eventStreamBufferSize)"
                            ,"%s");
       }
-      puVar2 = g_scriptableCl_instanceContexts[(int)LVar10][uVar18].commonContext.eventStreamBuffer;
-      fVar20 = *(float *)(puVar2 + uVar19);
-      auVar4 = vminss_avx(ZEXT416((uint)(fVar20 / fVar25)),auVar23._0_16_);
-      iVar11 = (int)(longlong)auVar4._0_4_;
-      local_13c = local_13c + iVar11;
-      local_144 = local_144 - iVar11;
-      fVar24 = auVar4._0_4_ * fVar25;
-      fVar20 = fVar20 - fVar24;
-      *(float *)(puVar2 + uVar19) = fVar20;
-      if ((fVar22 < fVar20) || (param_2->numStates <= local_140)) {
-        fVar24 = fVar24 * fVar25;
-        fVar27 = fVar24 * (pSVar16->data).health.damagePropagationToParent;
-        fVar24 = fVar24 * (pSVar16->data).health.damagePropagationToChild;
+      puVar2 = g_scriptableCl_instanceContexts[(int)localClientNum][uVar14].commonContext.
+               eventStreamBuffer;
+      fVar16 = *(float *)(puVar2 + uVar15);
+      auVar4 = vminss_avx(ZEXT416((uint)(fVar16 / fVar21)),auVar19._0_16_);
+      iVar10 = (int)(longlong)auVar4._0_4_;
+      local_13c = local_13c + iVar10;
+      local_144 = local_144 - iVar10;
+      fVar20 = auVar4._0_4_ * fVar21;
+      fVar16 = fVar16 - fVar20;
+      *(float *)(puVar2 + uVar15) = fVar16;
+      if ((fVar18 < fVar16) || (def->numStates <= local_140)) {
+        fVar20 = fVar20 * fVar21;
+        fVar23 = fVar20 * (stateDef->data).health.damagePropagationToParent;
+        fVar20 = fVar20 * (stateDef->data).health.damagePropagationToChild;
       }
       else {
-        fVar27 = (float)local_144 * fVar25 * (pSVar16->data).health.damagePropagationToParent;
-        fVar24 = (float)local_144 * fVar25 * (pSVar16->data).health.damagePropagationToChild;
+        fVar23 = (float)local_144 * fVar21 * (stateDef->data).health.damagePropagationToParent;
+        fVar20 = (float)local_144 * fVar21 * (stateDef->data).health.damagePropagationToChild;
       }
-      fVar28 = fVar24 + fVar28;
-      fVar29 = fVar27 + fVar29;
-      if ((((param_2->flags & 4) != 0) || (fVar22 < fVar20)) || (param_2->numStates <= local_140))
-      break;
-      ScriptableCl_InitEventParams(LVar10,(ScriptableEventParams *)&local_118._s_1,uVar18,param_2);
-      local_118._24_8_ = param_1->damageEvent;
-      uVar17 = uVar17 + 1;
-      local_140 = uVar14 + 1;
-      ScriptableBg_ChangePartState((ScriptableEventParams *)&local_118._s_1,uVar17,true);
-      param_4 = local_120;
-      if (param_6 <= local_13c) break;
+      fVar24 = fVar20 + fVar24;
+      fVar25 = fVar23 + fVar25;
+      if ((((def->flags & 4) != 0) || (fVar18 < fVar16)) || (def->numStates <= local_140)) break;
+      ScriptableCl_InitEventParams
+                (localClientNum,(ScriptableEventParams *)&local_118._s_1,uVar14,def);
+      local_118._24_8_ = eventParams->damageEvent;
+      newState = newState + 1;
+      local_140 = uVar13 + 1;
+      ScriptableBg_ChangePartState((ScriptableEventParams *)&local_118._s_1,newState,true);
+      childDef = local_120;
+      if (damage <= local_13c) break;
     }
-    fVar25 = auVar31._0_4_;
-    uVar19 = 0;
-    if (((fVar25 <= fVar29) && (pSVar3 = param_2->parentPart, pSVar3 != (ScriptablePartDef *)0x0))
-       && (local_128 != pSVar3)) {
-      if (((param_2->flags & 2U) == 0) && ((pSVar3->flags & 2) == 0)) {
+    fVar21 = auVar27._0_4_;
+    uVar15 = 0;
+    if (((fVar21 <= fVar25) && (pSVar3 = def->parentPart, pSVar3 != (ScriptablePartDef *)0x0)) &&
+       (local_128 != pSVar3)) {
+      if (((def->flags & 2U) == 0) && ((pSVar3->flags & 2) == 0)) {
         bVar9 = true;
       }
       else {
         bVar9 = false;
       }
-      if (((~(byte)((uint)param_2->flags >> 1) & 1) != 0) || (bVar9)) {
+      if (((~(byte)((uint)def->flags >> 1) & 1) != 0) || (bVar9)) {
         ScriptableCl_DamagePart
-                  (param_1,pSVar3,(ScriptablePartDef *)0x0,param_2,param_5,(uint)(longlong)fVar29);
-        fVar25 = auVar31._0_4_;
+                  (eventParams,pSVar3,(ScriptablePartDef *)0x0,def,damageTypeFlags,
+                   (uint)(longlong)fVar25);
+        fVar21 = auVar27._0_4_;
       }
     }
     pSVar3 = local_120;
-    if ((fVar25 <= fVar28) && (param_2->numChildParts != 0)) {
+    if ((fVar21 <= fVar24) && (def->numChildParts != 0)) {
       do {
-        pSVar15 = param_2->childParts + uVar19;
-        if (pSVar15 != pSVar3) {
-          if (((param_2->flags & 2U) == 0) && ((pSVar15->flags & 2) == 0)) {
+        def_00 = def->childParts + uVar15;
+        if (def_00 != pSVar3) {
+          if (((def->flags & 2U) == 0) && ((def_00->flags & 2) == 0)) {
             bVar9 = true;
           }
           else {
             bVar9 = false;
           }
-          if ((((uint)param_2->flags >> 1 & 1) != 0) || (bVar9)) {
+          if ((((uint)def->flags >> 1 & 1) != 0) || (bVar9)) {
             ScriptableCl_DamagePart
-                      (param_1,pSVar15,param_2,(ScriptablePartDef *)0x0,param_5,
-                       (uint)(longlong)fVar28);
+                      (eventParams,def_00,def,(ScriptablePartDef *)0x0,damageTypeFlags,
+                       (uint)(longlong)fVar24);
           }
         }
-        uVar18 = (int)uVar19 + 1;
-        uVar19 = (ulonglong)uVar18;
-      } while (uVar18 < param_2->numChildParts);
+        uVar14 = (int)uVar15 + 1;
+        uVar15 = (ulonglong)uVar14;
+      } while (uVar14 < def->numChildParts);
     }
   }
   return;

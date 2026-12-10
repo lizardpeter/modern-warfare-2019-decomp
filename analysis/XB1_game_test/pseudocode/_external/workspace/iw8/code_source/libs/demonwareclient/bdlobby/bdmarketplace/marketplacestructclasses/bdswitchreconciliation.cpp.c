@@ -4,19 +4,19 @@
 
 bool __thiscall
 bdStructBufferSerializer::writeString<2048>
-          (bdStructBufferSerializer *this,uint param_1,bdStructFixedSizeString<2048> *param_2)
+          (bdStructBufferSerializer *this,uint tag,bdStructFixedSizeString<2048> *string)
 
 {
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
-  pvVar2 = memchr(param_2,0,0x800);
-  uVar3 = 0x800;
+  pvVar2 = memchr(string,0,0x800);
+  size = 0x800;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)param_2;
+    size = (int)pvVar2 - (int)string;
   }
-  bVar1 = writeString(this,param_1,param_2->m_buffer,uVar3);
+  bVar1 = writeString(this,tag,string->m_buffer,size);
   return bVar1;
 }
 
@@ -25,7 +25,7 @@ bdStructBufferSerializer::writeString<2048>
 
 bdSwitchReconciliationRequest * __thiscall
 bdSwitchReconciliationRequest::bdSwitchReconciliationRequest
-          (bdSwitchReconciliationRequest *this,char *param_1)
+          (bdSwitchReconciliationRequest *this,char *nsaToken)
 
 {
   bdStructFixedSizeString<16> *_Dst;
@@ -63,7 +63,7 @@ bdSwitchReconciliationRequest::bdSwitchReconciliationRequest
     memcpy(_Dst,"",_Size);
     _Dst->m_buffer[_Size] = '\0';
   }
-  bdStructFixedSizeString<2048>::copy(&this->m_nsaToken,param_1);
+  bdStructFixedSizeString<2048>::copy(&this->m_nsaToken,nsaToken);
   return this;
 }
 
@@ -72,10 +72,10 @@ bdSwitchReconciliationRequest::bdSwitchReconciliationRequest
 
 bdStructFixedSizeString<2048> * __thiscall
 bdStructFixedSizeString<2048>::bdStructFixedSizeString<2048>
-          (bdStructFixedSizeString<2048> *this,char *param_1)
+          (bdStructFixedSizeString<2048> *this,char *s)
 
 {
-  copy(this,param_1);
+  copy(this,s);
   return this;
 }
 
@@ -83,12 +83,12 @@ bdStructFixedSizeString<2048>::bdStructFixedSizeString<2048>
 // 1436DD9C0  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdswitchreconciliation.cpp:19)
 
 void __thiscall
-bdSwitchReconciliationRequest::setContext(bdSwitchReconciliationRequest *this,char *param_1)
+bdSwitchReconciliationRequest::setContext(bdSwitchReconciliationRequest *this,char *context)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy((this->m_context).m_buffer,param_1,0x11);
+  uVar1 = bdStrlcpy((this->m_context).m_buffer,context,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -106,10 +106,10 @@ bdSwitchReconciliationRequest::setContext(bdSwitchReconciliationRequest *this,ch
 // 1436DDA80  setNSAToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdswitchreconciliation.cpp:24)
 
 void __thiscall
-bdSwitchReconciliationRequest::setNSAToken(bdSwitchReconciliationRequest *this,char *param_1)
+bdSwitchReconciliationRequest::setNSAToken(bdSwitchReconciliationRequest *this,char *nsaToken)
 
 {
-  bdStructFixedSizeString<2048>::copy(&this->m_nsaToken,param_1);
+  bdStructFixedSizeString<2048>::copy(&this->m_nsaToken,nsaToken);
   return;
 }
 
@@ -118,31 +118,31 @@ bdSwitchReconciliationRequest::setNSAToken(bdSwitchReconciliationRequest *this,c
 
 bool __thiscall
 bdSwitchReconciliationRequest::serialize
-          (bdSwitchReconciliationRequest *this,bdStructBufferSerializer *param_1)
+          (bdSwitchReconciliationRequest *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<16> *_Buf;
-  bdStructFixedSizeString<2048> *_Buf_00;
+  bdStructFixedSizeString<16> *value;
+  bdStructFixedSizeString<2048> *value_00;
   bool bVar1;
   void *pvVar2;
   uint uVar3;
   
-  _Buf = &this->m_context;
-  pvVar2 = memchr(_Buf,0,0x10);
+  value = &this->m_context;
+  pvVar2 = memchr(value,0,0x10);
   uVar3 = 0x10;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)_Buf;
+    uVar3 = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar3);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,uVar3);
   if (bVar1) {
-    _Buf_00 = &this->m_nsaToken;
-    pvVar2 = memchr(_Buf_00,0,0x800);
+    value_00 = &this->m_nsaToken;
+    pvVar2 = memchr(value_00,0,0x800);
     uVar3 = 0x800;
     if (pvVar2 != (void *)0x0) {
-      uVar3 = (int)pvVar2 - (int)_Buf_00;
+      uVar3 = (int)pvVar2 - (int)value_00;
     }
-    bVar1 = bdStructBufferSerializer::writeString(param_1,2,_Buf_00->m_buffer,uVar3);
-    if ((bVar1) && (bVar1 = bdStructBufferSerializer::writeUByte8(param_1,3,'\x19'), bVar1)) {
+    bVar1 = bdStructBufferSerializer::writeString(serializer,2,value_00->m_buffer,uVar3);
+    if ((bVar1) && (bVar1 = bdStructBufferSerializer::writeUByte8(serializer,3,'\x19'), bVar1)) {
       return true;
     }
   }
@@ -175,10 +175,10 @@ bdStructFixedSizeString<2048>::~bdStructFixedSizeString<2048>(bdStructFixedSizeS
 // 1436DD3D0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:36)
 
 bdStructFixedSizeString<2048> * __thiscall
-bdStructFixedSizeString<2048>::operator=(bdStructFixedSizeString<2048> *this,char *param_1)
+bdStructFixedSizeString<2048>::operator=(bdStructFixedSizeString<2048> *this,char *s)
 
 {
-  copy(this,param_1);
+  copy(this,s);
   return this;
 }
 
@@ -212,16 +212,17 @@ bdSwitchReconciliationResponse::bdSwitchReconciliationResponse(bdSwitchReconcili
 
 bool __thiscall
 bdSwitchReconciliationResponse::deserialize
-          (bdSwitchReconciliationResponse *this,bdStructBufferDeserializer *param_1)
+          (bdSwitchReconciliationResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt32Array<25>(param_1,1,&this->m_grantedFpskuIDs);
+  bVar1 = bdStructBufferDeserializer::readUInt32Array<25>(deserializer,1,&this->m_grantedFpskuIDs);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt32Array<25>(param_1,2,&this->m_revokedFpskuIDs);
+    bVar1 = bdStructBufferDeserializer::readUInt32Array<25>(deserializer,2,&this->m_revokedFpskuIDs)
+    ;
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readBool(param_1,3,&this->m_moreAvailable);
+      bVar1 = bdStructBufferDeserializer::readBool(deserializer,3,&this->m_moreAvailable);
       if (bVar1) {
         return true;
       }
@@ -292,34 +293,34 @@ char * __thiscall bdStructFixedSizeString<2048>::getBuffer(bdStructFixedSizeStri
 // 1436DD6C0  getGrantedFpskuID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdswitchreconciliation.cpp:68)
 
 uint __thiscall
-bdSwitchReconciliationResponse::getGrantedFpskuID(bdSwitchReconciliationResponse *this,uint param_1)
+bdSwitchReconciliationResponse::getGrantedFpskuID(bdSwitchReconciliationResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_grantedFpskuIDs).m_size,"index < m_grantedFpskuIDs.getSize()",
+  bdHandleAssert(index < (this->m_grantedFpskuIDs).m_size,"index < m_grantedFpskuIDs.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\marketplacestructclasses\\bdswitchreconciliation.cpp"
                  ,"bdSwitchReconciliationResponse::getGrantedFpskuID",0x45,
                  "getGrantedFpskuID index out of range");
-  bdHandleAssert(param_1 < (this->m_grantedFpskuIDs).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_grantedFpskuIDs).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<unsigned int,25>::operator []",0x54,"i is out of range");
-  return (this->m_grantedFpskuIDs).m_elements[param_1];
+  return (this->m_grantedFpskuIDs).m_elements[index];
 }
 
 
 // 1436DD7F0  getRevokedFpskuID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdswitchreconciliation.cpp:74)
 
 uint __thiscall
-bdSwitchReconciliationResponse::getRevokedFpskuID(bdSwitchReconciliationResponse *this,uint param_1)
+bdSwitchReconciliationResponse::getRevokedFpskuID(bdSwitchReconciliationResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_revokedFpskuIDs).m_size,"index < m_revokedFpskuIDs.getSize()",
+  bdHandleAssert(index < (this->m_revokedFpskuIDs).m_size,"index < m_revokedFpskuIDs.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\marketplacestructclasses\\bdswitchreconciliation.cpp"
                  ,"bdSwitchReconciliationResponse::getRevokedFpskuID",0x4b,
                  "getRevokedFpskuID index out of range");
-  bdHandleAssert(param_1 < (this->m_revokedFpskuIDs).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_revokedFpskuIDs).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<unsigned int,25>::operator []",0x54,"i is out of range");
-  return (this->m_revokedFpskuIDs).m_elements[param_1];
+  return (this->m_revokedFpskuIDs).m_elements[index];
 }
 
 
@@ -335,13 +336,12 @@ bdSwitchReconciliationResponse::getMoreAvailable(bdSwitchReconciliationResponse 
 
 // 1436DD560  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall
-bdStructFixedSizeString<2048>::copy(bdStructFixedSizeString<2048> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<2048>::copy(bdStructFixedSizeString<2048> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x801);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x801);
   if (0x800 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"

@@ -5,14 +5,14 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdStructBufferTask * __thiscall
-bdStructBufferTask::bdStructBufferTask(bdStructBufferTask *this,bdLobbyService *param_1)
+bdStructBufferTask::bdStructBufferTask(bdStructBufferTask *this,bdLobbyService *lobbyService)
 
 {
   bdRemoteTask::bdRemoteTask((bdRemoteTask *)this);
   this->_padding_ = (longlong)&_vftable_;
   this->m_structResult = (bdStructBufferSerializable *)0x0;
   (this->m_taskBuffer).m_ptr = (bdTaskByteBuffer *)0x0;
-  this->m_lobbyService = param_1;
+  this->m_lobbyService = lobbyService;
   return this;
 }
 
@@ -78,17 +78,18 @@ bdReference<bdTaskByteBuffer> __thiscall bdStructBufferTask::getTaskBuffer(bdStr
 
 bool __thiscall
 bdStructBufferTask::setRequest
-          (bdStructBufferTask *this,uchar param_1,uchar param_2,bdStructBufferSerializable *param_3)
+          (bdStructBufferTask *this,uchar serviceID,uchar taskID,bdStructBufferSerializable *request
+          )
 
 {
-  bdReference<bdTaskByteBuffer> *pbVar1;
-  longlong *plVar2;
-  bdTaskByteBuffer *pbVar3;
-  longlong lVar4;
-  char cVar5;
-  bool bVar6;
-  uint uVar7;
-  bdTaskByteBuffer *pbVar8;
+  bdReference<bdTaskByteBuffer> *buffer;
+  longlong *plVar1;
+  bdTaskByteBuffer *pbVar2;
+  longlong lVar3;
+  char cVar4;
+  bool bVar5;
+  uint dataLen;
+  bdTaskByteBuffer *pbVar6;
   undefined1 auStackY_288 [32];
   bdTaskByteBuffer *local_238;
   undefined8 local_230;
@@ -99,74 +100,74 @@ bdStructBufferTask::setRequest
   
   local_228 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_288;
-  pbVar8 = (bdTaskByteBuffer *)0x0;
+  pbVar6 = (bdTaskByteBuffer *)0x0;
   local_230 = 0;
   bdStructBufferSerializer::bdStructBufferSerializer(&local_218,(bdByteBuffer *)&local_230,0xffff,0)
   ;
-  if (param_3 != (bdStructBufferSerializable *)0x0) {
-    cVar5 = (**(code **)(*(longlong *)param_3 + 0x10))(param_3,&local_218,this->m_lobbyService);
-    if (cVar5 == '\0') {
+  if (request != (bdStructBufferSerializable *)0x0) {
+    cVar4 = (**(code **)(*(longlong *)request + 0x10))(request,&local_218,this->m_lobbyService);
+    if (cVar4 == '\0') {
       bdLogMessage(BD_LOG_ERROR,"err/","lobby/structbuffertask",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdstructbuffertask.cpp"
                    ,"bdStructBufferTask::setRequest",0x2e,
                    "Failed to Serialize Request object for Service %d Task %d");
     }
   }
-  uVar7 = bdStructBufferSerializer::getWrittenSize(&local_218);
+  dataLen = bdStructBufferSerializer::getWrittenSize(&local_218);
   local_238 = bdMemory::allocate(0x58);
   if (local_238 != (bdTaskByteBuffer *)0x0) {
-    pbVar8 = bdTaskByteBuffer::bdTaskByteBuffer(local_238,uVar7 + 0x4d,true);
+    pbVar6 = bdTaskByteBuffer::bdTaskByteBuffer(local_238,dataLen + 0x4d,true);
   }
-  pbVar1 = &this->m_taskBuffer;
-  if (pbVar1->m_ptr != (bdTaskByteBuffer *)0x0) {
+  buffer = &this->m_taskBuffer;
+  if (buffer->m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    plVar2 = &pbVar1->m_ptr->_padding_;
-    lVar4 = *plVar2;
-    *(int *)plVar2 = (int)*plVar2 + -1;
+    plVar1 = &buffer->m_ptr->_padding_;
+    lVar3 = *plVar1;
+    *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar4 == 1) && (pbVar3 = pbVar1->m_ptr, pbVar3 != (bdTaskByteBuffer *)0x0)) {
-      (**(code **)pbVar3->_padding_)(pbVar3,1);
+    if (((int)lVar3 == 1) && (pbVar2 = buffer->m_ptr, pbVar2 != (bdTaskByteBuffer *)0x0)) {
+      (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
   }
-  pbVar1->m_ptr = pbVar8;
-  if (pbVar8 != (bdTaskByteBuffer *)0x0) {
+  buffer->m_ptr = pbVar6;
+  if (pbVar6 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
+    *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
     UNLOCK();
   }
-  bdRemoteTaskManager::initTaskBuffer(pbVar1,param_1,param_2);
-  bVar6 = bdByteBuffer::writeStructStart((bdByteBuffer *)pbVar1->m_ptr,uVar7);
-  if (param_3 != (bdStructBufferSerializable *)0x0) {
-    local_238 = pbVar1->m_ptr;
+  bdRemoteTaskManager::initTaskBuffer(buffer,serviceID,taskID);
+  bVar5 = bdByteBuffer::writeStructStart((bdByteBuffer *)buffer->m_ptr,dataLen);
+  if (request != (bdStructBufferSerializable *)0x0) {
+    local_238 = buffer->m_ptr;
     if (local_238 != (bdTaskByteBuffer *)0x0) {
       LOCK();
       *(int *)&local_238->_padding_ = (int)local_238->_padding_ + 1;
       UNLOCK();
     }
     bdStructBufferSerializer::bdStructBufferSerializer
-              (&local_138,(bdByteBuffer *)&local_238,uVar7,0);
-    if (bVar6) {
-      cVar5 = (**(code **)(*(longlong *)param_3 + 0x10))(param_3,&local_138,this->m_lobbyService);
-      if (cVar5 == '\0') goto LAB_1436b9033;
-      bVar6 = true;
+              (&local_138,(bdByteBuffer *)&local_238,dataLen,0);
+    if (bVar5) {
+      cVar4 = (**(code **)(*(longlong *)request + 0x10))(request,&local_138,this->m_lobbyService);
+      if (cVar4 == '\0') goto LAB_1436b9033;
+      bVar5 = true;
     }
     else {
 LAB_1436b9033:
-      bVar6 = false;
+      bVar5 = false;
     }
     bdStructBufferSerializer::~bdStructBufferSerializer(&local_138);
   }
-  if (bVar6 != false) {
-    bVar6 = bdByteBuffer::writeStructEnd((bdByteBuffer *)pbVar1->m_ptr);
-    if (bVar6) {
-      bVar6 = true;
+  if (bVar5 != false) {
+    bVar5 = bdByteBuffer::writeStructEnd((bdByteBuffer *)buffer->m_ptr);
+    if (bVar5) {
+      bVar5 = true;
       goto LAB_1436b905a;
     }
   }
-  bVar6 = false;
+  bVar5 = false;
 LAB_1436b905a:
   bdStructBufferSerializer::~bdStructBufferSerializer(&local_218);
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -175,10 +176,10 @@ LAB_1436b905a:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdStructBufferTask::setResponse(bdStructBufferTask *this,bdStructBufferSerializable *param_1)
+bdStructBufferTask::setResponse(bdStructBufferTask *this,bdStructBufferSerializable *response)
 
 {
-  this->m_structResult = param_1;
+  this->m_structResult = response;
   return true;
 }
 
@@ -190,7 +191,7 @@ bdStructBufferTask::setResponse(bdStructBufferTask *this,bdStructBufferSerializa
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdStructBufferTask::deserializeTaskReply(bdStructBufferTask *this,bdReference<bdByteBuffer> param_1)
+bdStructBufferTask::deserializeTaskReply(bdStructBufferTask *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -209,10 +210,10 @@ bdStructBufferTask::deserializeTaskReply(bdStructBufferTask *this,bdReference<bd
   local_e0[1] = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_108;
   local_e8[0] = 0;
-  local_d0 = param_1.m_ptr;
-  bVar5 = bdByteBuffer::readStructStart((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_e8);
+  local_d0 = buffer.m_ptr;
+  bVar5 = bdByteBuffer::readStructStart((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_e8);
   if (bVar5) {
-    local_e0[0] = (param_1.m_ptr)->_padding_;
+    local_e0[0] = (buffer.m_ptr)->_padding_;
     if (local_e0[0] != 0) {
       LOCK();
       *(int *)(local_e0[0] + 8) = *(int *)(local_e0[0] + 8) + 1;
@@ -228,7 +229,7 @@ bdStructBufferTask::deserializeTaskReply(bdStructBufferTask *this,bdReference<bd
     }
     bdStructBufferDeserializer::~bdStructBufferDeserializer(&local_c8);
     if (bVar5) {
-      bVar5 = bdByteBuffer::readStructEnd((bdByteBuffer *)(param_1.m_ptr)->_padding_);
+      bVar5 = bdByteBuffer::readStructEnd((bdByteBuffer *)(buffer.m_ptr)->_padding_);
       if (bVar5) {
         bVar5 = true;
         goto LAB_1436b8dc1;
@@ -237,18 +238,18 @@ bdStructBufferTask::deserializeTaskReply(bdStructBufferTask *this,bdReference<bd
   }
   bVar5 = false;
 LAB_1436b8dc1:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;

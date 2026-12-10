@@ -14,7 +14,8 @@ void __cdecl _dynamic_initializer_for__s_iwMemProfileTreeGlob__(void)
 
 void __thiscall
 IWMemInternalPool<IWMemProfileNode>::Init
-          (IWMemInternalPool<IWMemProfileNode> *this,char *param_1,uint param_2,uint param_3)
+          (IWMemInternalPool<IWMemProfileNode> *this,char *p_debugName,uint reserveNumElements,
+          uint initialCommitNumElements)
 
 {
   int iVar1;
@@ -24,9 +25,9 @@ IWMemInternalPool<IWMemProfileNode>::Init
   longlong lVar4;
   ulonglong uVar5;
   
-  uVar5 = (ulonglong)param_2 * 0x28 + 0xffff & 0xffffffffffff0000;
+  uVar5 = (ulonglong)reserveNumElements * 0x28 + 0xffff & 0xffffffffffff0000;
   this->m_poolReserveSize = uVar5;
-  this->m_poolCommitSize = (ulonglong)param_3 * 0x28 + 0xffff & 0xffffffffffff0000;
+  this->m_poolCommitSize = (ulonglong)initialCommitNumElements * 0x28 + 0xffff & 0xffffffffffff0000;
   if (uVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.h"
@@ -50,11 +51,13 @@ IWMemInternalPool<IWMemProfileNode>::Init
                        ,0x3e,ASSERT_TYPE_ASSERT,"(mp_poolBaseAddr)","%s");
   }
   IWMem_Allocator_CreateFixed
-            (&this->m_reserveID,param_1,PageReserve,this->mp_poolBaseAddr,this->m_poolReserveSize);
+            (&this->m_reserveID,p_debugName,PageReserve,this->mp_poolBaseAddr,
+             this->m_poolReserveSize);
   IWMem_Allocator_CreateFixed
-            (&this->m_commitID,param_1,PageCommit,this->mp_poolBaseAddr,this->m_poolReserveSize);
+            (&this->m_commitID,p_debugName,PageCommit,this->mp_poolBaseAddr,this->m_poolReserveSize)
+  ;
   IWMem_Allocator_CreateFixed
-            (&this->m_poolID,param_1,Pool,this->mp_poolBaseAddr,this->m_poolReserveSize);
+            (&this->m_poolID,p_debugName,Pool,this->mp_poolBaseAddr,this->m_poolReserveSize);
   IWMem_Allocator_SetPoolItemSize(this->m_poolID,0x28);
   IWMem_Allocator_SetFlag(this->m_reserveID,IWMemInternal);
   IWMem_Allocator_SetFlag(this->m_commitID,IWMemInternal);
@@ -123,7 +126,7 @@ void __cdecl IWMem_ProfileTree_Init(void)
 // global s_iwMemProfileTreeGlob 149e9b1b0 HighGlobal IWMemID (8)
 // ptradd PTRSUB 149e9b198 0 1
 
-void __cdecl IWMem_ProfileTree_Push(char *param_1)
+void __cdecl IWMem_ProfileTree_Push(char *p_name)
 
 {
   undefined8 *puVar1;
@@ -152,7 +155,7 @@ void __cdecl IWMem_ProfileTree_Push(char *param_1)
     this_01 = *(IWMemProfileNode **)(lVar5 + (ulonglong)(iVar3 - 1) * 8 + 0x120);
   }
   AcquireSRWLockExclusive((PSRWLOCK)&s_iwMemProfileTreeGlob.lock);
-  pIVar4 = IWMemProfileNode::FindChild(this_01,param_1);
+  pIVar4 = IWMemProfileNode::FindChild(this_01,p_name);
   this = s_iwMemProfileTreeGlob.nodePool.mp_poolFreeList;
   if (pIVar4 == (IWMemProfileNode *)0x0) {
     if (s_iwMemProfileTreeGlob.nodePool.mp_poolFreeList == (FreeItem *)0x0) {
@@ -164,7 +167,7 @@ void __cdecl IWMem_ProfileTree_Push(char *param_1)
          ((s_iwMemProfileTreeGlob.nodePool.mp_poolFreeList)->field0_0x0).next;
     this_00 = IWMem_AllocatorManager_GetAllocatorByID(s_iwMemProfileTreeGlob.nodePool.m_poolID);
     IWMemAllocator::LogAllocation(this_00,(ulong64)this,0x28);
-    IWMemProfileNode::Init((IWMemProfileNode *)this,param_1);
+    IWMemProfileNode::Init((IWMemProfileNode *)this,p_name);
     if ((this->field0_0x0).next != (FreeItem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\intrusive_tree.h",0x21,
@@ -253,7 +256,7 @@ void __cdecl IWMem_ProfileTree_Pop(void)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global s_iwMemProfileTreeGlob 149e9b1b8 HighGlobal IWMemProfileNode * (8)
 
-void __cdecl IWMem_ProfileTree_CheckedPop(char *param_1)
+void __cdecl IWMem_ProfileTree_CheckedPop(char *p_name)
 
 {
   int iVar1;
@@ -275,7 +278,7 @@ void __cdecl IWMem_ProfileTree_CheckedPop(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_profile_tree.cpp"
                        ,0x96,ASSERT_TYPE_ASSERT,"(curNode)","%s");
   }
-  if (param_1 != pIVar6->mp_name) {
+  if (p_name != pIVar6->mp_name) {
     Com_Printf(0,"Memprofile Pushes:\n");
     uVar3 = 0;
     if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x1a0) != 0) {
@@ -349,21 +352,21 @@ IWMemProfileNode * __cdecl IWMem_ProfileTree_GetCurrentNode(void)
 // global s_iwMemProfileTreeGlob 149e9b180 HighGlobal IWMemProfileNode * (8)
 // ptradd PTRADD 149e9b180 -1 40
 
-IWMemProfileNode * __cdecl IWMem_ProfileTree_GetNodeByIndex(uint param_1)
+IWMemProfileNode * __cdecl IWMem_ProfileTree_GetNodeByIndex(uint index)
 
 {
-  return s_iwMemProfileTreeGlob.nodePool.mp_poolBaseAddr + param_1;
+  return s_iwMemProfileTreeGlob.nodePool.mp_poolBaseAddr + index;
 }
 
 
 // 140B38BA0  IWMem_ProfileTree_GetNodeIndex  (iwmem/gamelog/iwmem_profile_tree.cpp:205)
 // global s_iwMemProfileTreeGlob 149e9b180 HighGlobal IWMemProfileNode * (8)
 
-uint __cdecl IWMem_ProfileTree_GetNodeIndex(IWMemProfileNode *param_1)
+uint __cdecl IWMem_ProfileTree_GetNodeIndex(IWMemProfileNode *node)
 
 {
-  return (uint)(((longlong)param_1 - (longlong)s_iwMemProfileTreeGlob.nodePool.mp_poolBaseAddr) /
-               0x28);
+  return (uint)(((longlong)node - (longlong)s_iwMemProfileTreeGlob.nodePool.mp_poolBaseAddr) / 0x28)
+  ;
 }
 
 
@@ -372,7 +375,7 @@ uint __cdecl IWMem_ProfileTree_GetNodeIndex(IWMemProfileNode *param_1)
 // global s_iwMemProfileTreeGlob 149e9b198 HighGlobal FreeItem * (8)
 // global s_iwMemProfileTreeGlob 149e9b1b8 HighGlobal IWMemProfileNode * (8)
 
-bool __cdecl IWMem_ProfileTree_PruneTreeNode(IWMemProfileNode *param_1)
+bool __cdecl IWMem_ProfileTree_PruneTreeNode(IWMemProfileNode *p_node)
 
 {
   IWMemProfileNode *pIVar1;
@@ -382,69 +385,69 @@ bool __cdecl IWMem_ProfileTree_PruneTreeNode(IWMemProfileNode *param_1)
   IWMemProfileNode *pIVar5;
   bool bVar6;
   IWMemAllocator *this;
-  IWMemProfileNode *pIVar7;
+  IWMemProfileNode *p_node_00;
   
-  if (param_1 == (IWMemProfileNode *)0x0) {
+  if (p_node == (IWMemProfileNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_profile_tree.cpp"
                        ,0xd9,ASSERT_TYPE_ASSERT,"(p_node)","%s");
   }
   bVar3 = true;
-  if ((IWMemProfileNode *)param_1->_padding_ != (IWMemProfileNode *)0x0) {
-    pIVar7 = (IWMemProfileNode *)param_1->_padding_;
+  if ((IWMemProfileNode *)p_node->_padding_ != (IWMemProfileNode *)0x0) {
+    p_node_00 = (IWMemProfileNode *)p_node->_padding_;
     do {
-      pIVar1 = (IWMemProfileNode *)pIVar7->_padding_;
-      bVar6 = IWMem_ProfileTree_PruneTreeNode(pIVar7);
+      pIVar1 = (IWMemProfileNode *)p_node_00->_padding_;
+      bVar6 = IWMem_ProfileTree_PruneTreeNode(p_node_00);
       if (bVar6) {
-        if (pIVar7->_padding_ != 0) {
+        if (p_node_00->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\intrusive_tree.h",
                              0x3c,ASSERT_TYPE_ASSERT,"(p_node->mp_first_child == 0)","%s");
         }
-        if ((IWMemProfileNode *)pIVar7->_padding_ != param_1) {
+        if ((IWMemProfileNode *)p_node_00->_padding_ != p_node) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\intrusive_tree.h",
                              0x3d,ASSERT_TYPE_ASSERT,"(p_node->mp_parent == this)","%s");
         }
-        if (param_1->_padding_ == 0) {
+        if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\intrusive_tree.h",
                              0x3e,ASSERT_TYPE_ASSERT,"(mp_first_child != 0)","%s");
         }
-        pIVar2 = (IWMemProfileNode *)param_1->_padding_;
+        pIVar2 = (IWMemProfileNode *)p_node->_padding_;
         pIVar5 = (IWMemProfileNode *)0x0;
         do {
           pIVar4 = pIVar5;
           pIVar5 = pIVar2;
           if (pIVar5 == (IWMemProfileNode *)0x0) goto LAB_140b39025;
           pIVar2 = (IWMemProfileNode *)pIVar5->_padding_;
-        } while (pIVar5 != pIVar7);
+        } while (pIVar5 != p_node_00);
         if (pIVar4 == (IWMemProfileNode *)0x0) {
-          param_1->_padding_ = (longlong)pIVar2;
+          p_node->_padding_ = (longlong)pIVar2;
         }
         else {
           pIVar4->_padding_ = (longlong)pIVar2;
         }
 LAB_140b39025:
-        pIVar7->_padding_ = 0;
-        pIVar7->_padding_ = 0;
+        p_node_00->_padding_ = 0;
+        p_node_00->_padding_ = 0;
         this = IWMem_AllocatorManager_GetAllocatorByID(s_iwMemProfileTreeGlob.nodePool.m_poolID);
-        IWMemAllocator::LogFree(this,(ulong64)pIVar7,0x28);
-        pIVar7->_padding_ = (longlong)s_iwMemProfileTreeGlob.nodePool.mp_poolFreeList;
-        s_iwMemProfileTreeGlob.nodePool.mp_poolFreeList = (FreeItem *)pIVar7;
+        IWMemAllocator::LogFree(this,(ulong64)p_node_00,0x28);
+        p_node_00->_padding_ = (longlong)s_iwMemProfileTreeGlob.nodePool.mp_poolFreeList;
+        s_iwMemProfileTreeGlob.nodePool.mp_poolFreeList = (FreeItem *)p_node_00;
       }
       else {
         bVar3 = false;
       }
-      pIVar7 = pIVar1;
+      p_node_00 = pIVar1;
     } while (pIVar1 != (IWMemProfileNode *)0x0);
     if (!bVar3) {
       return false;
     }
   }
-  if (((param_1->m_numAllocs < 1) && (param_1->m_threadReferences < 1)) &&
-     (param_1 != s_iwMemProfileTreeGlob.rootNode)) {
-    if (param_1->_padding_ != 0) {
+  if (((p_node->m_numAllocs < 1) && (p_node->m_threadReferences < 1)) &&
+     (p_node != s_iwMemProfileTreeGlob.rootNode)) {
+    if (p_node->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_profile_tree.cpp"
                          ,0xf5,ASSERT_TYPE_ASSERT,"(p_node->GetFirstChild() == 0)","%s");

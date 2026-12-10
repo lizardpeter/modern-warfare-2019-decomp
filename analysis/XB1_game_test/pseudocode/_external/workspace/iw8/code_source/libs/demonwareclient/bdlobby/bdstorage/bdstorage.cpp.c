@@ -2,12 +2,12 @@
 
 // 1435DB980  getString<enum_bdJOSE::bdJWTRegisteredClaim>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdutility/bdjose/bdjosecodes.inl:14)
 
-char * __cdecl bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredClaim>(bdJWTRegisteredClaim *param_1)
+char * __cdecl bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredClaim>(bdJWTRegisteredClaim *value)
 
 {
   bdJWTRegisteredClaim bVar1;
   
-  bVar1 = *param_1;
+  bVar1 = *value;
   if (JWT_ID < bVar1) {
     bdHandleAssert(false,"\"bdJOSE::isValid<bdJOSE::bdJWTRegisteredClaim>(value)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjosecodes.inl"
@@ -15,7 +15,7 @@ char * __cdecl bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredClaim>(bdJWTRegiste
     bdLogMessage(BD_LOG_ERROR,"err/","BD_ASSERT",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjosecodes.inl"
                  ,"bdJOSE::getString",0xe,"bdJOSE: Invalid value for bd##ENUM_NAME [%d]");
-    bVar1 = *param_1;
+    bVar1 = *value;
     if (JWT_ID < bVar1) {
       bdHandleAssert(false,"\"false\" && false",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjosecodes.inl"
@@ -50,12 +50,12 @@ char * __cdecl bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredClaim>(bdJWTRegiste
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdStorage * __thiscall
-bdStorage::bdStorage(bdStorage *this,bdRemoteTaskManager *param_1,char *param_2)
+bdStorage::bdStorage(bdStorage *this,bdRemoteTaskManager *remoteTaskManager,char *context)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  this->m_remoteTaskManager = param_1;
-  bdStrlcpy(this->m_context,param_2,0x10);
+  this->m_remoteTaskManager = remoteTaskManager;
+  bdStrlcpy(this->m_context,context,0x10);
   return this;
 }
 
@@ -79,14 +79,14 @@ void __thiscall bdStorage::~bdStorage(bdStorage *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdStorage::uploadFile
-          (bdStorage *this,char *param_1,void *param_2,uint param_3,bdVisibility param_4,
-          bdUserAccountID *param_5,bdContextUserStorageFileInfo *param_6)
+          (bdStorage *this,char *fileName,void *fileData,uint fileSize,bdVisibility fileVisibility,
+          bdUserAccountID *ownerID,bdContextUserStorageFileInfo *fileInfo)
 
 {
   char cVar1;
   bool bVar2;
-  uint uVar3;
-  bdLobbyErrorCode bVar4;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar3;
   undefined4 in_register_0000008c;
   undefined1 local_68 [16];
   bool local_58;
@@ -97,25 +97,25 @@ bdStorage::uploadFile
   bdTaskResult **local_30;
   uint local_28;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  uVar3 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\n',0x400,uVar3);
+  fileName[0] = '\0';
+  fileName[1] = '\0';
+  fileName[2] = '\0';
+  fileName[3] = '\0';
+  fileName[4] = '\0';
+  fileName[5] = '\0';
+  fileName[6] = '\0';
+  fileName[7] = '\0';
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\n',0x400,maxBufferSize);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_68,param_2,0x80);
+  bdBufferParams::addString((bdBufferParams *)local_68,fileData,0x80);
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,1,1);
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeBool(local_50.m_ptr,(int)param_5 == 1);
+      bVar2 = bdByteBuffer::writeBool(local_50.m_ptr,(int)ownerID == 1);
       local_58 = true;
       if (bVar2) goto LAB_1435ddf99;
     }
@@ -123,8 +123,9 @@ bdStorage::uploadFile
   }
 LAB_1435ddf99:
   bdBufferParams::addBlob
-            ((bdBufferParams *)local_68,(void *)CONCAT44(in_register_0000008c,param_3),param_4);
-  bdTaskParams::addContextUser((bdTaskParams *)local_68,(bdUserAccountID *)param_6);
+            ((bdBufferParams *)local_68,(void *)CONCAT44(in_register_0000008c,fileSize),
+             fileVisibility);
+  bdTaskParams::addContextUser((bdTaskParams *)local_68,(bdUserAccountID *)fileInfo);
   if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
     local_28 = 1;
   }
@@ -135,16 +136,16 @@ LAB_1435ddf99:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
   }
-  bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+  bVar3 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)fileName,
                      (bdTaskParams *)local_68);
-  if (bVar4 != BD_NO_ERROR) {
+  if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::uploadFile",0x62,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileName;
 }
 
 
@@ -154,14 +155,15 @@ LAB_1435ddf99:
 
 bdReference<bdRemoteTask> __thiscall
 bdStorage::uploadFile
-          (bdStorage *this,char *param_1,void *param_2,uint param_3,uint param_4,
-          bdVisibility param_5,bdUserAccountID *param_6,bdContextUserStorageFileInfo *param_7)
+          (bdStorage *this,char *fileName,void *fileData,uint fileSize,uint fileVersion,
+          bdVisibility fileVisibility,bdUserAccountID *ownerID,
+          bdContextUserStorageFileInfo *fileInfo)
 
 {
   char cVar1;
   bool bVar2;
-  uint uVar3;
-  bdLobbyErrorCode bVar4;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar3;
   undefined4 in_register_0000008c;
   undefined1 local_68 [16];
   bool local_58;
@@ -172,25 +174,25 @@ bdStorage::uploadFile
   bdTaskResult **local_30;
   uint local_28;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  uVar3 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\n',0x400,uVar3);
+  fileName[0] = '\0';
+  fileName[1] = '\0';
+  fileName[2] = '\0';
+  fileName[3] = '\0';
+  fileName[4] = '\0';
+  fileName[5] = '\0';
+  fileName[6] = '\0';
+  fileName[7] = '\0';
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\n',0x400,maxBufferSize);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_68,param_2,0x80);
+  bdBufferParams::addString((bdBufferParams *)local_68,fileData,0x80);
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,1,1);
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeBool(local_50.m_ptr,(int)param_6 == 1);
+      bVar2 = bdByteBuffer::writeBool(local_50.m_ptr,(int)ownerID == 1);
       local_58 = true;
       if (bVar2) goto LAB_1435ddd09;
     }
@@ -198,15 +200,16 @@ bdStorage::uploadFile
   }
 LAB_1435ddd09:
   bdBufferParams::addBlob
-            ((bdBufferParams *)local_68,(void *)CONCAT44(in_register_0000008c,param_3),param_4);
-  bdTaskParams::addContextUser((bdTaskParams *)local_68,(bdUserAccountID *)param_7);
+            ((bdBufferParams *)local_68,(void *)CONCAT44(in_register_0000008c,fileSize),fileVersion)
+  ;
+  bdTaskParams::addContextUser((bdTaskParams *)local_68,(bdUserAccountID *)fileInfo);
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,param_5);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,fileVisibility);
       local_58 = true;
       if (bVar2) goto LAB_1435ddd64;
     }
@@ -223,16 +226,16 @@ LAB_1435ddd64:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
   }
-  bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+  bVar3 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)fileName,
                      (bdTaskParams *)local_68);
-  if (bVar4 != BD_NO_ERROR) {
+  if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::uploadFile",0x8a,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileName;
 }
 
 
@@ -242,8 +245,8 @@ LAB_1435ddd64:
 
 bdReference<bdRemoteTask> __thiscall
 bdStorage::uploadFiles
-          (bdStorage *this,bdUploadFilesInfo *param_1,uint param_2,uint param_3,
-          bdUserAccountID *param_4,bdContextUserStorageFileInfo *param_5)
+          (bdStorage *this,bdUploadFilesInfo *files,uint count,uint __formal,
+          bdUserAccountID *ownerID,bdContextUserStorageFileInfo *fileInfo)
 
 {
   int iVar1;
@@ -253,11 +256,11 @@ bdStorage::uploadFiles
   bdLobbyErrorCode bVar5;
   undefined8 *puVar6;
   ulonglong uVar7;
-  char *pcVar8;
+  char *str;
   undefined4 in_register_00000084;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
-  undefined7 uVar11;
+  undefined7 uVar10;
   undefined1 local_78 [16];
   bool local_68;
   bdReference<bdByteBuffer> local_60;
@@ -267,33 +270,33 @@ bdStorage::uploadFiles
   bdTaskResult **local_40;
   uint local_38;
   
-  lVar9 = CONCAT44(in_register_00000084,param_2);
-  uVar7 = (ulonglong)param_3;
-  param_1->_padding_ = 0;
-  lVar10 = lVar9;
+  lVar8 = CONCAT44(in_register_00000084,count);
+  uVar7 = (ulonglong)__formal;
+  files->_padding_ = 0;
+  lVar9 = lVar8;
   uVar4 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  uVar11 = (undefined7)((ulonglong)lVar10 >> 8);
+  uVar10 = (undefined7)((ulonglong)lVar9 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'\n','\x12',0x400,uVar4);
   bdTaskParams::addContext((bdTaskParams *)local_78,this->m_context);
-  bdTaskParams::addContextUser((bdTaskParams *)local_78,(bdUserAccountID *)param_5);
-  cVar2 = (**(code **)(local_78._0_8_ + 8))(local_78,4,CONCAT71(uVar11,1));
+  bdTaskParams::addContextUser((bdTaskParams *)local_78,(bdUserAccountID *)fileInfo);
+  cVar2 = (**(code **)(local_78._0_8_ + 8))(local_78,4,CONCAT71(uVar10,1));
   if (cVar2 != '\0') {
     if (local_58 != false) {
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar3 = bdByteBuffer::writeUInt32(local_60.m_ptr,param_3);
+      bVar3 = bdByteBuffer::writeUInt32(local_60.m_ptr,__formal);
       local_68 = true;
       if (bVar3) goto LAB_1435de1d4;
     }
     local_68 = false;
   }
 LAB_1435de1d4:
-  if (param_3 != 0) {
-    puVar6 = (undefined8 *)(lVar9 + 0x98);
-    pcVar8 = (char *)(lVar9 + 8);
+  if (__formal != 0) {
+    puVar6 = (undefined8 *)(lVar8 + 0x98);
+    str = (char *)(lVar8 + 8);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_78,pcVar8,0x80);
+      bdBufferParams::addString((bdBufferParams *)local_78,str,0x80);
       bdBufferParams::addBlob((bdBufferParams *)local_78,(void *)*puVar6,*(uint *)(puVar6 + 1));
       cVar2 = (**(code **)(local_78._0_8_ + 8))(local_78,4,1);
       if (cVar2 != '\0') {
@@ -322,12 +325,12 @@ LAB_1435de24b:
         local_68 = false;
       }
 LAB_1435de292:
-      pcVar8 = pcVar8 + 0xc0;
+      str = str + 0xc0;
       puVar6 = puVar6 + 0x18;
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
   }
-  if ((local_48 != (bdTaskResult *)0x0) || (uVar4 = param_3, local_40 != (bdTaskResult **)0x0)) {
+  if ((local_48 != (bdTaskResult *)0x0) || (uVar4 = __formal, local_40 != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
@@ -337,7 +340,7 @@ LAB_1435de292:
   }
   local_38 = uVar4;
   bVar5 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)files,
                      (bdTaskParams *)local_78);
   if (bVar5 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
@@ -345,7 +348,7 @@ LAB_1435de292:
                  ,"bdStorage::uploadFiles",0xb5,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)files;
 }
 
 
@@ -355,15 +358,15 @@ LAB_1435de292:
 
 bdReference<bdRemoteTask> __thiscall
 bdStorage::uploadAndValidateFile
-          (bdStorage *this,char *param_1,void *param_2,uint param_3,uint param_4,
-          bdVisibility param_5,bdUserAccountID *param_6,
-          bdValidatedContextUserStorageFileInfo *param_7)
+          (bdStorage *this,char *fileName,void *fileData,uint fileSize,uint fileVersion,
+          bdVisibility fileVisibility,bdUserAccountID *ownerID,
+          bdValidatedContextUserStorageFileInfo *fileInfo)
 
 {
   char cVar1;
   bool bVar2;
-  uint uVar3;
-  bdLobbyErrorCode bVar4;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar3;
   undefined4 in_register_0000008c;
   undefined1 local_68 [16];
   bool local_58;
@@ -374,25 +377,25 @@ bdStorage::uploadAndValidateFile
   bdTaskResult **local_30;
   uint local_28;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  uVar3 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\x17',0x400,uVar3);
+  fileName[0] = '\0';
+  fileName[1] = '\0';
+  fileName[2] = '\0';
+  fileName[3] = '\0';
+  fileName[4] = '\0';
+  fileName[5] = '\0';
+  fileName[6] = '\0';
+  fileName[7] = '\0';
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\x17',0x400,maxBufferSize);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_68,param_2,0x80);
+  bdBufferParams::addString((bdBufferParams *)local_68,fileData,0x80);
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,1,1);
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeBool(local_50.m_ptr,(int)param_6 == 1);
+      bVar2 = bdByteBuffer::writeBool(local_50.m_ptr,(int)ownerID == 1);
       local_58 = true;
       if (bVar2) goto LAB_1435dd757;
     }
@@ -400,15 +403,16 @@ bdStorage::uploadAndValidateFile
   }
 LAB_1435dd757:
   bdBufferParams::addBlob
-            ((bdBufferParams *)local_68,(void *)CONCAT44(in_register_0000008c,param_3),param_4);
-  bdTaskParams::addContextUser((bdTaskParams *)local_68,(bdUserAccountID *)param_7);
+            ((bdBufferParams *)local_68,(void *)CONCAT44(in_register_0000008c,fileSize),fileVersion)
+  ;
+  bdTaskParams::addContextUser((bdTaskParams *)local_68,(bdUserAccountID *)fileInfo);
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,param_5);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,fileVisibility);
       local_58 = true;
       if (bVar2) goto LAB_1435dd7b2;
     }
@@ -425,16 +429,16 @@ LAB_1435dd7b2:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
   }
-  bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+  bVar3 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)fileName,
                      (bdTaskParams *)local_68);
-  if (bVar4 != BD_NO_ERROR) {
+  if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::uploadAndValidateFile",0xdd,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileName;
 }
 
 
@@ -444,8 +448,8 @@ LAB_1435dd7b2:
 
 bdReference<bdRemoteTask> __thiscall
 bdStorage::uploadAndValidateFiles
-          (bdStorage *this,bdUploadFilesInfo *param_1,uint param_2,uint param_3,
-          bdUserAccountID *param_4,bdValidatedContextUserStorageFileInfo *param_5)
+          (bdStorage *this,bdUploadFilesInfo *files,uint count,uint __formal,
+          bdUserAccountID *ownerID,bdValidatedContextUserStorageFileInfo *fileInfo)
 
 {
   int iVar1;
@@ -455,11 +459,11 @@ bdStorage::uploadAndValidateFiles
   bdLobbyErrorCode bVar5;
   undefined8 *puVar6;
   ulonglong uVar7;
-  char *pcVar8;
+  char *str;
   undefined4 in_register_00000084;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
-  undefined7 uVar11;
+  undefined7 uVar10;
   undefined1 local_78 [16];
   bool local_68;
   bdReference<bdByteBuffer> local_60;
@@ -469,33 +473,33 @@ bdStorage::uploadAndValidateFiles
   bdTaskResult **local_40;
   uint local_38;
   
-  lVar9 = CONCAT44(in_register_00000084,param_2);
-  uVar7 = (ulonglong)param_3;
-  param_1->_padding_ = 0;
-  lVar10 = lVar9;
+  lVar8 = CONCAT44(in_register_00000084,count);
+  uVar7 = (ulonglong)__formal;
+  files->_padding_ = 0;
+  lVar9 = lVar8;
   uVar4 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  uVar11 = (undefined7)((ulonglong)lVar10 >> 8);
+  uVar10 = (undefined7)((ulonglong)lVar9 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'\n','\x18',0x400,uVar4);
   bdTaskParams::addContext((bdTaskParams *)local_78,this->m_context);
-  bdTaskParams::addContextUser((bdTaskParams *)local_78,(bdUserAccountID *)param_5);
-  cVar2 = (**(code **)(local_78._0_8_ + 8))(local_78,4,CONCAT71(uVar11,1));
+  bdTaskParams::addContextUser((bdTaskParams *)local_78,(bdUserAccountID *)fileInfo);
+  cVar2 = (**(code **)(local_78._0_8_ + 8))(local_78,4,CONCAT71(uVar10,1));
   if (cVar2 != '\0') {
     if (local_58 != false) {
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar3 = bdByteBuffer::writeUInt32(local_60.m_ptr,param_3);
+      bVar3 = bdByteBuffer::writeUInt32(local_60.m_ptr,__formal);
       local_68 = true;
       if (bVar3) goto LAB_1435dd9e4;
     }
     local_68 = false;
   }
 LAB_1435dd9e4:
-  if (param_3 != 0) {
-    puVar6 = (undefined8 *)(lVar9 + 0x98);
-    pcVar8 = (char *)(lVar9 + 8);
+  if (__formal != 0) {
+    puVar6 = (undefined8 *)(lVar8 + 0x98);
+    str = (char *)(lVar8 + 8);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_78,pcVar8,0x80);
+      bdBufferParams::addString((bdBufferParams *)local_78,str,0x80);
       bdBufferParams::addBlob((bdBufferParams *)local_78,(void *)*puVar6,*(uint *)(puVar6 + 1));
       cVar2 = (**(code **)(local_78._0_8_ + 8))(local_78,4,1);
       if (cVar2 != '\0') {
@@ -524,12 +528,12 @@ LAB_1435dda5b:
         local_68 = false;
       }
 LAB_1435ddaa2:
-      pcVar8 = pcVar8 + 0xc0;
+      str = str + 0xc0;
       puVar6 = puVar6 + 0x18;
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
   }
-  if ((local_48 != (bdTaskResult *)0x0) || (uVar4 = param_3, local_40 != (bdTaskResult **)0x0)) {
+  if ((local_48 != (bdTaskResult *)0x0) || (uVar4 = __formal, local_40 != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
@@ -539,7 +543,7 @@ LAB_1435ddaa2:
   }
   local_38 = uVar4;
   bVar5 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)files,
                      (bdTaskParams *)local_78);
   if (bVar5 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
@@ -547,7 +551,7 @@ LAB_1435ddaa2:
                  ,"bdStorage::uploadAndValidateFiles",0x108,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)files;
 }
 
 
@@ -556,13 +560,13 @@ LAB_1435ddaa2:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStorage::getFileValidationKeyInfo(bdStorage *this,bdStorageFileValidationKeyInfo *param_1)
+bdStorage::getFileValidationKeyInfo(bdStorage *this,bdStorageFileValidationKeyInfo *keyInfo)
 
 {
   bdLobbyErrorCode bVar1;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)keyInfo = 0;
   bdTaskParams::bdTaskParams(&local_58,'\n','\x1a',0x400,0xffff);
   bdTaskParams::addContext(&local_58,this->m_context);
   if ((local_58.m_taskResults == (bdTaskResult *)0x0) &&
@@ -577,14 +581,14 @@ bdStorage::getFileValidationKeyInfo(bdStorage *this,bdStorageFileValidationKeyIn
     local_58._padding_._0_1_ = 0;
   }
   bVar1 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)keyInfo,&local_58);
   if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::getFileValidationKeyInfo",0x121,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)keyInfo;
 }
 
 
@@ -597,8 +601,9 @@ bdStorage::getFileValidationKeyInfo(bdStorage *this,bdStorageFileValidationKeyIn
 
 bool __thiscall
 bdStorage::verifyValidationTokenData
-          (bdStorage *this,bdValidationTokenResult *param_1,char *param_2,uchar *param_3,
-          uint *param_4,bdStorageFileValidationKeyInfo *param_5,char *param_6,bool param_7)
+          (bdStorage *this,bdValidationTokenResult *validationToken,char *payloadFilename,
+          uchar *payload,uint *payloadLen,bdStorageFileValidationKeyInfo *keyInfo,
+          char *expectedSubject,bool verifyTimestamps)
 
 {
   char cVar1;
@@ -607,12 +612,12 @@ bdStorage::verifyValidationTokenData
   bool bVar4;
   uint uVar5;
   int iVar6;
-  uchar *puVar7;
-  ulong64 uVar8;
-  long64 lVar9;
-  char *pcVar10;
+  uchar *src;
+  ulong64 uVar7;
+  long64 lVar8;
+  char *pcVar9;
+  longlong lVar10;
   longlong lVar11;
-  longlong lVar12;
   undefined1 auStackY_aec8 [32];
   bdJWTRegisteredClaim local_ae88;
   uint local_ae84;
@@ -634,28 +639,28 @@ bdStorage::verifyValidationTokenData
   uStack_40 = 0x1435de45e;
   local_ae48 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_aec8;
-  uVar5 = bdValidationTokenResult::getValidationTokenSize(param_1);
+  uVar5 = bdValidationTokenResult::getValidationTokenSize(validationToken);
   bdHandleAssert(uVar5 != 0,"(validationToken.getValidationTokenSize() > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::verifyValidationTokenData",0x12f,
                  "Error validationToken Size cannot be zero");
-  bdHandleAssert(param_2 != (char *)0x0,"(payloadFilename != BD_NULL)",
+  bdHandleAssert(payloadFilename != (char *)0x0,"(payloadFilename != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::verifyValidationTokenData",0x130,
                  "Error payloadFilename cannot be NULL");
-  bdHandleAssert(param_3 != (uchar *)0x0,"(payload != BD_NULL)",
+  bdHandleAssert(payload != (uchar *)0x0,"(payload != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::verifyValidationTokenData",0x131,"Error payload cannot be NULL");
-  bdHandleAssert(*param_4 != 0,"(payloadLen > 0)",
+  bdHandleAssert(*payloadLen != 0,"(payloadLen > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::verifyValidationTokenData",0x132,"Error payloadLen cannot be zero");
-  uVar5 = bdValidationTokenResult::getValidationTokenSize(param_1);
-  if ((((uVar5 == 0) || (param_2 == (char *)0x0)) || (param_3 == (uchar *)0x0)) || (*param_4 == 0))
-  goto LAB_1435de8ae;
-  uVar5 = bdValidationTokenResult::getValidationTokenSize(param_1);
+  uVar5 = bdValidationTokenResult::getValidationTokenSize(validationToken);
+  if ((((uVar5 == 0) || (payloadFilename == (char *)0x0)) || (payload == (uchar *)0x0)) ||
+     (*payloadLen == 0)) goto LAB_1435de8ae;
+  uVar5 = bdValidationTokenResult::getValidationTokenSize(validationToken);
   local_ae84 = 0x4fff;
-  puVar7 = bdValidationTokenResult::getValidationToken(param_1);
-  iVar6 = bdCompression::uncompress(local_5048,(int *)&local_ae84,puVar7,uVar5);
+  src = bdValidationTokenResult::getValidationToken(validationToken);
+  iVar6 = bdCompression::uncompress(local_5048,(int *)&local_ae84,src,uVar5);
   if (iVar6 == 1) {
     bVar4 = true;
     if (0x4fff < (ulonglong)(longlong)(int)local_ae84) {
@@ -667,12 +672,12 @@ bdStorage::verifyValidationTokenData
   else {
     bVar4 = false;
   }
-  local_ae7c = param_5->m_algorithm;
-  uVar8 = bdStrlen((char *)local_5048);
-  if ((bVar4) && ((uint)uVar8 == local_ae84)) {
+  local_ae7c = keyInfo->m_algorithm;
+  uVar7 = bdStrlen((char *)local_5048);
+  if ((bVar4) && ((uint)uVar7 == local_ae84)) {
     local_ae80 = 0x2800;
-    bVar4 = bdJWS::verify((char *)local_5048,(uint)uVar8,local_adb8,&local_ae80,&local_ae7c,1,
-                          param_5->m_publicKey,param_5->m_keySize);
+    bVar4 = bdJWS::verify((char *)local_5048,(uint)uVar7,local_adb8,&local_ae80,&local_ae7c,1,
+                          keyInfo->m_publicKey,keyInfo->m_keySize);
     if (!bVar4) goto LAB_1435de67e;
     bVar4 = true;
     if (0x2800 < (ulonglong)local_ae80) {
@@ -693,13 +698,13 @@ LAB_1435de67e:
   else {
     bVar4 = false;
   }
-  lVar9 = bdPlatformTiming::getPOSIXTimestamp();
-  if (param_7) {
+  lVar8 = bdPlatformTiming::getPOSIXTimestamp();
+  if (verifyTimestamps) {
     local_ae78 = 0;
     local_ae88 = NOT_BEFORE;
-    pcVar10 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredClaim>(&local_ae88);
-    if (((bVar4) && (bVar4 = bdJSONDeserializer::getInt64(&local_ae68,pcVar10,&local_ae78), bVar4))
-       && (local_ae78 + -5 <= lVar9)) {
+    pcVar9 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredClaim>(&local_ae88);
+    if (((bVar4) && (bVar4 = bdJSONDeserializer::getInt64(&local_ae68,pcVar9,&local_ae78), bVar4))
+       && (local_ae78 + -5 <= lVar8)) {
       bVar4 = true;
     }
     else {
@@ -707,27 +712,27 @@ LAB_1435de67e:
     }
     local_ae70 = 0;
     local_ae88 = EXPIRATION;
-    pcVar10 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredClaim>(&local_ae88);
-    if (((bVar4) && (bVar4 = bdJSONDeserializer::getInt64(&local_ae68,pcVar10,&local_ae70), bVar4))
-       && (lVar9 <= local_ae70 + 5)) {
+    pcVar9 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredClaim>(&local_ae88);
+    if (((bVar4) && (bVar4 = bdJSONDeserializer::getInt64(&local_ae68,pcVar9,&local_ae70), bVar4))
+       && (lVar8 <= local_ae70 + 5)) {
       bVar4 = true;
     }
     else {
       bVar4 = false;
     }
   }
-  if (param_6 != (char *)0x0) {
+  if (expectedSubject != (char *)0x0) {
     local_ae88 = SUBJECT;
-    pcVar10 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredClaim>(&local_ae88);
+    pcVar9 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredClaim>(&local_ae88);
     if ((bVar4) &&
-       (bVar4 = bdJSONDeserializer::getString(&local_ae68,pcVar10,local_adf8,0x40), bVar4)) {
-      pcVar10 = local_adf8;
-      lVar12 = (longlong)param_6 - (longlong)pcVar10;
+       (bVar4 = bdJSONDeserializer::getString(&local_ae68,pcVar9,local_adf8,0x40), bVar4)) {
+      pcVar9 = local_adf8;
+      lVar11 = (longlong)expectedSubject - (longlong)pcVar9;
       do {
-        cVar1 = *pcVar10;
-        cVar2 = pcVar10[lVar12];
+        cVar1 = *pcVar9;
+        cVar2 = pcVar9[lVar11];
         if (cVar1 != cVar2) break;
-        pcVar10 = pcVar10 + 1;
+        pcVar9 = pcVar9 + 1;
       } while (cVar2 != '\0');
       if (cVar1 == cVar2) {
         bVar4 = true;
@@ -745,18 +750,19 @@ LAB_1435de7a8:
     bVar4 = false;
   }
   bdJSONDeserializer::bdJSONDeserializer(&local_ae40);
-  if (((bVar4) && (bVar4 = bdJSONDeserializer::getObject(&local_ae20,param_2,&local_ae40), bVar4))
-     && (bVar4 = bdJSONDeserializer::getString(&local_ae40,"data",local_85a8,0x3559), bVar4)) {
+  if (((bVar4) &&
+      (bVar4 = bdJSONDeserializer::getObject(&local_ae20,payloadFilename,&local_ae40), bVar4)) &&
+     (bVar4 = bdJSONDeserializer::getString(&local_ae40,"data",local_85a8,0x3559), bVar4)) {
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    lVar12 = -1;
+    lVar11 = -1;
     do {
-      lVar11 = lVar12 + 1;
-      lVar3 = lVar12 + 1;
-      lVar12 = lVar11;
+      lVar10 = lVar11 + 1;
+      lVar3 = lVar11 + 1;
+      lVar11 = lVar10;
     } while (local_85a8[lVar3] != '\0');
-    bVar4 = bdBase64::base64URLPadAndDecode(local_85a8,(uint)lVar11,param_3,param_4);
+    bVar4 = bdBase64::base64URLPadAndDecode(local_85a8,(uint)lVar10,payload,payloadLen);
     if (!bVar4) goto LAB_1435de886;
     bVar4 = true;
   }
@@ -783,36 +789,36 @@ LAB_1435de8ae:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStorage::removeFile(bdStorage *this,char *param_1,bdUserAccountID *param_2)
+bdStorage::removeFile(bdStorage *this,char *fileName,bdUserAccountID *ownerID)
 
 {
-  uint uVar1;
-  bdLobbyErrorCode bVar2;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar1;
   bdUserAccountID *in_R9;
   bdTaskParams local_58;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  uVar1 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  bdTaskParams::bdTaskParams(&local_58,'\n','\v',0x400,uVar1);
+  fileName[0] = '\0';
+  fileName[1] = '\0';
+  fileName[2] = '\0';
+  fileName[3] = '\0';
+  fileName[4] = '\0';
+  fileName[5] = '\0';
+  fileName[6] = '\0';
+  fileName[7] = '\0';
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  bdTaskParams::bdTaskParams(&local_58,'\n','\v',0x400,maxBufferSize);
   bdTaskParams::addContext(&local_58,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)&local_58,(char *)param_2,0x80);
+  bdBufferParams::addString((bdBufferParams *)&local_58,(char *)ownerID,0x80);
   bdTaskParams::addContextUser(&local_58,in_R9);
-  bVar2 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
-  if (bVar2 != BD_NO_ERROR) {
+  bVar1 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)fileName,&local_58);
+  if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::removeFile",0x1a1,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileName;
 }
 
 
@@ -821,33 +827,33 @@ bdStorage::removeFile(bdStorage *this,char *param_1,bdUserAccountID *param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStorage::getFile(bdStorage *this,char *param_1,bdFileData *param_2,bdUserAccountID *param_3)
+bdStorage::getFile(bdStorage *this,char *fileName,bdFileData *fileData,bdUserAccountID *ownerUID)
 
 {
-  uint uVar1;
-  bdLobbyErrorCode bVar2;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar1;
   bdUserAccountID *in_stack_00000028;
   undefined1 local_58 [48];
   bdUserAccountID *local_28;
   bdTaskResult **local_20;
   uint local_18;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  uVar1 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'\n','\f',0x400,uVar1);
+  fileName[0] = '\0';
+  fileName[1] = '\0';
+  fileName[2] = '\0';
+  fileName[3] = '\0';
+  fileName[4] = '\0';
+  fileName[5] = '\0';
+  fileName[6] = '\0';
+  fileName[7] = '\0';
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'\n','\f',0x400,maxBufferSize);
   bdTaskParams::addContext((bdTaskParams *)local_58,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_58,(char *)param_2,0x80);
+  bdBufferParams::addString((bdBufferParams *)local_58,(char *)fileData,0x80);
   bdTaskParams::addContextUser((bdTaskParams *)local_58,in_stack_00000028);
   if ((local_28 == (bdUserAccountID *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
-    local_28 = param_3;
+    local_28 = ownerUID;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -856,16 +862,16 @@ bdStorage::getFile(bdStorage *this,char *param_1,bdFileData *param_2,bdUserAccou
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58[0x10] = false;
   }
-  bVar2 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+  bVar1 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)fileName,
                      (bdTaskParams *)local_58);
-  if (bVar2 != BD_NO_ERROR) {
+  if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::getFile",0x1c2,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileName;
 }
 
 
@@ -874,18 +880,18 @@ bdStorage::getFile(bdStorage *this,char *param_1,bdFileData *param_2,bdUserAccou
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStorage::getFiles(bdStorage *this,bdUserAccountID **param_1,char **param_2,
-                   bdFileQueryResult *param_3,uint param_4)
+bdStorage::getFiles(bdStorage *this,bdUserAccountID **ownerIDs,char **fileNames,
+                   bdFileQueryResult *files,uint count)
 
 {
   char cVar1;
   bool bVar2;
-  uint uVar3;
-  bdLobbyErrorCode bVar4;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  char **ppcVar7;
-  undefined7 uVar8;
+  char **ppcVar6;
+  undefined7 uVar7;
   undefined4 in_stack_0000002c;
   uint in_stack_00000030;
   undefined1 local_78 [16];
@@ -896,14 +902,14 @@ bdStorage::getFiles(bdStorage *this,bdUserAccountID **param_1,char **param_2,
   bdTaskResult *local_48;
   bdTaskResult **local_40;
   
-  *param_1 = (bdUserAccountID *)0x0;
-  ppcVar7 = param_2;
-  uVar3 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  uVar8 = (undefined7)((ulonglong)ppcVar7 >> 8);
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'\n','\x10',0x400,uVar3);
+  *ownerIDs = (bdUserAccountID *)0x0;
+  ppcVar6 = fileNames;
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  uVar7 = (undefined7)((ulonglong)ppcVar6 >> 8);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'\n','\x10',0x400,maxBufferSize);
   bdTaskParams::addContext((bdTaskParams *)local_78,this->m_context);
-  cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,CONCAT71(uVar8,1));
-  uVar5 = (ulonglong)in_stack_00000030;
+  cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,CONCAT71(uVar7,1));
+  uVar4 = (ulonglong)in_stack_00000030;
   if (cVar1 != '\0') {
     if (local_58 != false) {
       local_54 = local_54 + -1;
@@ -916,13 +922,13 @@ bdStorage::getFiles(bdStorage *this,bdUserAccountID **param_1,char **param_2,
     local_68 = false;
   }
 LAB_1435dc336:
-  uVar6 = uVar5;
+  uVar5 = uVar4;
   if (in_stack_00000030 != 0) {
     do {
-      bdTaskParams::addContextUser((bdTaskParams *)local_78,(bdUserAccountID *)*param_2);
-      param_2 = param_2 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdTaskParams::addContextUser((bdTaskParams *)local_78,(bdUserAccountID *)*fileNames);
+      fileNames = fileNames + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,1);
   if (cVar1 != '\0') {
@@ -939,13 +945,13 @@ LAB_1435dc336:
 LAB_1435dc392:
   if (in_stack_00000030 != 0) {
     do {
-      bdBufferParams::addString((bdBufferParams *)local_78,*(char **)param_3,0x80);
-      param_3 = (bdFileQueryResult *)&param_3->field_0x8;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_78,*(char **)files,0x80);
+      files = (bdFileQueryResult *)&files->field_0x8;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   if ((local_48 == (bdTaskResult *)0x0) && (local_40 == (bdTaskResult **)0x0)) {
-    local_48 = (bdTaskResult *)CONCAT44(in_stack_0000002c,param_4);
+    local_48 = (bdTaskResult *)CONCAT44(in_stack_0000002c,count);
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -954,16 +960,16 @@ LAB_1435dc392:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_68 = false;
   }
-  bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+  bVar3 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)ownerIDs,
                      (bdTaskParams *)local_78);
-  if (bVar4 != BD_NO_ERROR) {
+  if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::getFiles",0x1ef,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)ownerIDs;
 }
 
 
@@ -973,18 +979,18 @@ LAB_1435dc392:
 
 bdReference<bdRemoteTask> __thiscall
 bdStorage::moveFilesToContexts
-          (bdStorage *this,bdUserAccountID *param_1,char **param_2,uint param_3,char **param_4,
-          uint param_5,char *param_6,bdFileQueryResult *param_7)
+          (bdStorage *this,bdUserAccountID *ownerID,char **fileNames,uint numFiles,
+          char **destContexts,uint numContexts,char *returnContext,bdFileQueryResult *files)
 
 {
   char cVar1;
   bool bVar2;
-  uint uVar3;
-  bdLobbyErrorCode bVar4;
-  ulonglong uVar5;
-  undefined8 *puVar6;
-  char **ppcVar7;
-  undefined7 uVar8;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar3;
+  ulonglong uVar4;
+  undefined8 *puVar5;
+  char **ppcVar6;
+  undefined7 uVar7;
   undefined4 in_register_0000008c;
   undefined4 in_stack_00000034;
   longlong in_stack_00000048;
@@ -997,63 +1003,63 @@ bdStorage::moveFilesToContexts
   bdTaskResult **local_30;
   uint local_28;
   
-  puVar6 = (undefined8 *)CONCAT44(in_register_0000008c,param_3);
-  *(undefined8 *)param_1 = 0;
-  ppcVar7 = param_2;
-  uVar3 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  uVar8 = (undefined7)((ulonglong)ppcVar7 >> 8);
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\x13',0x400,uVar3);
-  bdTaskParams::addContextUser((bdTaskParams *)local_68,(bdUserAccountID *)param_2);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar8,1));
-  uVar5 = (ulonglong)param_4 & 0xffffffff;
+  puVar5 = (undefined8 *)CONCAT44(in_register_0000008c,numFiles);
+  *(undefined8 *)ownerID = 0;
+  ppcVar6 = fileNames;
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  uVar7 = (undefined7)((ulonglong)ppcVar6 >> 8);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\x13',0x400,maxBufferSize);
+  bdTaskParams::addContextUser((bdTaskParams *)local_68,(bdUserAccountID *)fileNames);
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  uVar4 = (ulonglong)destContexts & 0xffffffff;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_4);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)destContexts);
       local_58 = true;
       if (bVar2) goto LAB_1435dd1b4;
     }
     local_58 = false;
   }
 LAB_1435dd1b4:
-  if ((uint)param_4 != 0) {
+  if ((uint)destContexts != 0) {
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar6,0x80);
-      puVar6 = puVar6 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar5,0x80);
+      puVar5 = puVar5 + 1;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar5 = (ulonglong)param_6 & 0xffffffff;
+  uVar4 = (ulonglong)returnContext & 0xffffffff;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_6);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)returnContext);
       local_58 = true;
       if (bVar2) goto LAB_1435dd224;
     }
     local_58 = false;
   }
 LAB_1435dd224:
-  if ((uint)param_6 != 0) {
-    puVar6 = (undefined8 *)CONCAT44(in_stack_00000034,param_5);
+  if ((uint)returnContext != 0) {
+    puVar5 = (undefined8 *)CONCAT44(in_stack_00000034,numContexts);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar6,0x10);
-      puVar6 = puVar6 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar5,0x10);
+      puVar5 = puVar5 + 1;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
-  if (param_7 != (bdFileQueryResult *)0x0) {
-    bdTaskParams::addContext((bdTaskParams *)local_68,(char *)param_7);
+  if (files != (bdFileQueryResult *)0x0) {
+    bdTaskParams::addContext((bdTaskParams *)local_68,(char *)files);
   }
   if (in_stack_00000048 != 0) {
     if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-      local_28 = (uint)param_4;
+      local_28 = (uint)destContexts;
     }
     else {
       bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -1063,16 +1069,16 @@ LAB_1435dd224:
       local_58 = false;
     }
   }
-  bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+  bVar3 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)ownerID,
                      (bdTaskParams *)local_68);
-  if (bVar4 != BD_NO_ERROR) {
+  if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::moveFilesToContexts",0x226,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)ownerID;
 }
 
 
@@ -1082,17 +1088,17 @@ LAB_1435dd224:
 
 bdReference<bdRemoteTask> __thiscall
 bdStorage::listFilesByOwner
-          (bdStorage *this,bdUserAccountID *param_1,uint param_2,
-          bdContextUserStorageFileInfo *param_3,ushort param_4,ushort param_5,char *param_6)
+          (bdStorage *this,bdUserAccountID *ownerID,uint startDate,
+          bdContextUserStorageFileInfo *fileList,ushort maxNumResults,ushort offset,char *fileName)
 
 {
   char cVar1;
   bool bVar2;
-  uint uVar3;
-  bdLobbyErrorCode bVar4;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar3;
   undefined4 in_register_00000084;
-  bdUserAccountID *pbVar5;
-  undefined7 uVar6;
+  bdUserAccountID *pbVar4;
+  undefined7 uVar5;
   undefined6 in_stack_0000002a;
   char *in_stack_00000040;
   undefined1 local_68 [16];
@@ -1104,21 +1110,21 @@ bdStorage::listFilesByOwner
   bdTaskResult **local_30;
   uint local_28;
   
-  *(undefined8 *)param_1 = 0;
-  pbVar5 = (bdUserAccountID *)CONCAT44(in_register_00000084,param_2);
-  uVar3 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  uVar6 = (undefined7)((ulonglong)pbVar5 >> 8);
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\r',0x400,uVar3);
+  *(undefined8 *)ownerID = 0;
+  pbVar4 = (bdUserAccountID *)CONCAT44(in_register_00000084,startDate);
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  uVar5 = (undefined7)((ulonglong)pbVar4 >> 8);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\r',0x400,maxBufferSize);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
   bdTaskParams::addContextUser
-            ((bdTaskParams *)local_68,(bdUserAccountID *)CONCAT44(in_register_00000084,param_2));
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
+            ((bdTaskParams *)local_68,(bdUserAccountID *)CONCAT44(in_register_00000084,startDate));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar5,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_3);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)fileList);
       local_58 = true;
       if (bVar2) goto LAB_1435dcef9;
     }
@@ -1131,7 +1137,7 @@ LAB_1435dcef9:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt16(local_50.m_ptr,param_5);
+      bVar2 = bdByteBuffer::writeUInt16(local_50.m_ptr,offset);
       local_58 = true;
       if (bVar2) goto LAB_1435dcf3b;
     }
@@ -1144,7 +1150,7 @@ LAB_1435dcf3b:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt16(local_50.m_ptr,(ushort)param_6);
+      bVar2 = bdByteBuffer::writeUInt16(local_50.m_ptr,(ushort)fileName);
       local_58 = true;
       if (bVar2) goto LAB_1435dcf7a;
     }
@@ -1155,8 +1161,8 @@ LAB_1435dcf7a:
     bdBufferParams::addString((bdBufferParams *)local_68,in_stack_00000040,0x80);
   }
   if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-    local_38 = (bdTaskResult *)CONCAT62(in_stack_0000002a,param_4);
-    local_28 = (uint)param_5;
+    local_38 = (bdTaskResult *)CONCAT62(in_stack_0000002a,maxNumResults);
+    local_28 = (uint)offset;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -1165,16 +1171,16 @@ LAB_1435dcf7a:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
   }
-  bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+  bVar3 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)ownerID,
                      (bdTaskParams *)local_68);
-  if (bVar4 != BD_NO_ERROR) {
+  if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::listFilesByOwner",0x24f,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)ownerID;
 }
 
 
@@ -1184,18 +1190,18 @@ LAB_1435dcf7a:
 
 bdReference<bdRemoteTask> __thiscall
 bdStorage::listAllPublisherFiles
-          (bdStorage *this,uint param_1,bdFileInfo *param_2,ushort param_3,ushort param_4,
-          char *param_5)
+          (bdStorage *this,uint startDate,bdFileInfo *fileList,ushort maxNumResults,ushort offset,
+          char *fileName)
 
 {
   char cVar1;
   bool bVar2;
-  uint uVar3;
-  bdLobbyErrorCode bVar4;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar5;
-  bdFileInfo *pbVar6;
-  undefined7 uVar7;
+  bdRemoteTask *newTask;
+  bdFileInfo *pbVar4;
+  undefined7 uVar5;
   undefined6 in_register_0000008a;
   char *in_stack_00000038;
   undefined1 local_68 [16];
@@ -1207,20 +1213,20 @@ bdStorage::listAllPublisherFiles
   bdTaskResult **local_30;
   uint local_28;
   
-  pbVar5 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar5->_padding_ = 0;
-  pbVar6 = param_2;
-  uVar3 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  uVar7 = (undefined7)((ulonglong)pbVar6 >> 8);
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\x14',0x400,uVar3);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,startDate);
+  newTask->_padding_ = 0;
+  pbVar4 = fileList;
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  uVar5 = (undefined7)((ulonglong)pbVar4 >> 8);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\x14',0x400,maxBufferSize);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar5,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)fileList);
       local_58 = true;
       if (bVar2) goto LAB_1435dcc3d;
     }
@@ -1233,7 +1239,7 @@ LAB_1435dcc3d:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt16(local_50.m_ptr,param_4);
+      bVar2 = bdByteBuffer::writeUInt16(local_50.m_ptr,offset);
       local_58 = true;
       if (bVar2) goto LAB_1435dcc7f;
     }
@@ -1246,7 +1252,7 @@ LAB_1435dcc7f:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt16(local_50.m_ptr,(ushort)param_5);
+      bVar2 = bdByteBuffer::writeUInt16(local_50.m_ptr,(ushort)fileName);
       local_58 = true;
       if (bVar2) goto LAB_1435dccbe;
     }
@@ -1257,8 +1263,8 @@ LAB_1435dccbe:
     bdBufferParams::addString((bdBufferParams *)local_68,in_stack_00000038,0x80);
   }
   if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-    local_28 = (uint)param_4;
-    local_38 = (bdTaskResult *)CONCAT62(in_register_0000008a,param_3);
+    local_28 = (uint)offset;
+    local_38 = (bdTaskResult *)CONCAT62(in_register_0000008a,maxNumResults);
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -1267,16 +1273,16 @@ LAB_1435dccbe:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
   }
-  bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar5,
+  bVar3 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_68);
-  if (bVar4 != BD_NO_ERROR) {
+  if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::listAllPublisherFiles",0x276,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar5;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1285,28 +1291,28 @@ LAB_1435dccbe:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStorage::getPublisherFile(bdStorage *this,char *param_1,bdFileData *param_2)
+bdStorage::getPublisherFile(bdStorage *this,char *fileName,bdFileData *fileData)
 
 {
-  uint uVar1;
-  bdLobbyErrorCode bVar2;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar1;
   undefined1 local_58 [48];
   bdTaskResult *local_28;
   bdTaskResult **local_20;
   uint local_18;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  uVar1 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'\n','\x15',0x400,uVar1);
+  fileName[0] = '\0';
+  fileName[1] = '\0';
+  fileName[2] = '\0';
+  fileName[3] = '\0';
+  fileName[4] = '\0';
+  fileName[5] = '\0';
+  fileName[6] = '\0';
+  fileName[7] = '\0';
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'\n','\x15',0x400,maxBufferSize);
   bdTaskParams::addContext((bdTaskParams *)local_58,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_58,(char *)param_2,0x80);
+  bdBufferParams::addString((bdBufferParams *)local_58,(char *)fileData,0x80);
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
   }
@@ -1317,16 +1323,16 @@ bdStorage::getPublisherFile(bdStorage *this,char *param_1,bdFileData *param_2)
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58[0x10] = false;
   }
-  bVar2 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+  bVar1 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)fileName,
                      (bdTaskParams *)local_58);
-  if (bVar2 != BD_NO_ERROR) {
+  if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::getPublisherFile",0x295,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileName;
 }
 
 
@@ -1335,17 +1341,17 @@ bdStorage::getPublisherFile(bdStorage *this,char *param_1,bdFileData *param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStorage::getPublisherFiles(bdStorage *this,char **param_1,bdPublisherFile *param_2,uint param_3)
+bdStorage::getPublisherFiles(bdStorage *this,char **fileNames,bdPublisherFile *files,uint num_files)
 
 {
   bdTaskResult *pbVar1;
   char cVar2;
   bool bVar3;
-  uint uVar4;
-  bdLobbyErrorCode bVar5;
-  ulonglong uVar6;
-  bdPublisherFile *pbVar7;
-  undefined7 uVar8;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar4;
+  ulonglong uVar5;
+  bdPublisherFile *pbVar6;
+  undefined7 uVar7;
   undefined4 in_register_0000008c;
   uint in_stack_00000028;
   undefined1 local_68 [16];
@@ -1356,14 +1362,14 @@ bdStorage::getPublisherFiles(bdStorage *this,char **param_1,bdPublisherFile *par
   bdTaskResult *local_38;
   bdTaskResult **local_30;
   
-  *param_1 = (char *)0x0;
-  pbVar7 = param_2;
-  uVar4 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  uVar8 = (undefined7)((ulonglong)pbVar7 >> 8);
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\x16',0x400,uVar4);
+  *fileNames = (char *)0x0;
+  pbVar6 = files;
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  uVar7 = (undefined7)((ulonglong)pbVar6 >> 8);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\x16',0x400,maxBufferSize);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  cVar2 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar8,1));
-  uVar6 = (ulonglong)in_stack_00000028;
+  cVar2 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  uVar5 = (ulonglong)in_stack_00000028;
   if (cVar2 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -1378,13 +1384,13 @@ bdStorage::getPublisherFiles(bdStorage *this,char **param_1,bdPublisherFile *par
 LAB_1435dca01:
   if (in_stack_00000028 != 0) {
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,*(char **)param_2,0x80);
-      param_2 = (bdPublisherFile *)&param_2->field_0x8;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,*(char **)files,0x80);
+      files = (bdPublisherFile *)&files->field_0x8;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_38 != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,num_files),
      local_30 != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -1394,16 +1400,16 @@ LAB_1435dca01:
     pbVar1 = local_38;
   }
   local_38 = pbVar1;
-  bVar5 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+  bVar4 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)fileNames,
                      (bdTaskParams *)local_68);
-  if (bVar5 != BD_NO_ERROR) {
+  if (bVar4 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::getPublisherFiles",0x2b9,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileNames;
 }
 
 
@@ -1412,17 +1418,18 @@ LAB_1435dca01:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStorage::getPublisherFiles(bdStorage *this,char **param_1,bdFileQueryResult *param_2,uint param_3)
+bdStorage::getPublisherFiles
+          (bdStorage *this,char **fileNames,bdFileQueryResult *files,uint num_files)
 
 {
   bdTaskResult *pbVar1;
   char cVar2;
   bool bVar3;
-  uint uVar4;
-  bdLobbyErrorCode bVar5;
-  ulonglong uVar6;
-  bdFileQueryResult *pbVar7;
-  undefined7 uVar8;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar4;
+  ulonglong uVar5;
+  bdFileQueryResult *pbVar6;
+  undefined7 uVar7;
   undefined4 in_register_0000008c;
   uint in_stack_00000028;
   undefined1 local_68 [16];
@@ -1433,14 +1440,14 @@ bdStorage::getPublisherFiles(bdStorage *this,char **param_1,bdFileQueryResult *p
   bdTaskResult *local_38;
   bdTaskResult **local_30;
   
-  *param_1 = (char *)0x0;
-  pbVar7 = param_2;
-  uVar4 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  uVar8 = (undefined7)((ulonglong)pbVar7 >> 8);
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\x19',0x400,uVar4);
+  *fileNames = (char *)0x0;
+  pbVar6 = files;
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  uVar7 = (undefined7)((ulonglong)pbVar6 >> 8);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\n','\x19',0x400,maxBufferSize);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  cVar2 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar8,1));
-  uVar6 = (ulonglong)in_stack_00000028;
+  cVar2 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  uVar5 = (ulonglong)in_stack_00000028;
   if (cVar2 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -1455,13 +1462,13 @@ bdStorage::getPublisherFiles(bdStorage *this,char **param_1,bdFileQueryResult *p
 LAB_1435dc7b1:
   if (in_stack_00000028 != 0) {
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,*(char **)param_2,0x80);
-      param_2 = (bdFileQueryResult *)&param_2->field_0x8;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,*(char **)files,0x80);
+      files = (bdFileQueryResult *)&files->field_0x8;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_38 != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,num_files),
      local_30 != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -1471,16 +1478,16 @@ LAB_1435dc7b1:
     pbVar1 = local_38;
   }
   local_38 = pbVar1;
-  bVar5 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+  bVar4 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)fileNames,
                      (bdTaskParams *)local_68);
-  if (bVar5 != BD_NO_ERROR) {
+  if (bVar4 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::getPublisherFiles",0x2de,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileNames;
 }
 
 
@@ -1490,17 +1497,17 @@ LAB_1435dc7b1:
 
 bdReference<bdRemoteTask> __thiscall
 bdStorage::checkFileExistsByTitleId
-          (bdStorage *this,uint param_1,char *param_2,bdBoolResult *param_3)
+          (bdStorage *this,uint externalTitleID,char *fileName,bdBoolResult *foundFile)
 
 {
   char cVar1;
   bool bVar2;
-  uint uVar3;
-  bdLobbyErrorCode bVar4;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar5;
-  char *pcVar6;
-  undefined7 uVar7;
+  bdRemoteTask *newTask;
+  char *pcVar4;
+  undefined7 uVar5;
   undefined1 local_58 [16];
   bool local_48;
   bdReference<bdByteBuffer> local_40;
@@ -1510,27 +1517,27 @@ bdStorage::checkFileExistsByTitleId
   bdTaskResult **local_20;
   uint local_18;
   
-  pbVar5 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar5->_padding_ = 0;
-  pcVar6 = param_2;
-  uVar3 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'\n','\x0e',0x400,uVar3);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,externalTitleID);
+  newTask->_padding_ = 0;
+  pcVar4 = fileName;
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'\n','\x0e',0x400,maxBufferSize);
   bdTaskParams::addContext((bdTaskParams *)local_58,this->m_context);
-  cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,CONCAT71(uVar5,1));
   if (cVar1 != '\0') {
     if (local_38 != false) {
       local_34 = local_34 + -1;
     }
     if (local_48 != false) {
-      bVar2 = bdByteBuffer::writeInt32(local_40.m_ptr,(int)param_2);
+      bVar2 = bdByteBuffer::writeInt32(local_40.m_ptr,(int)fileName);
       local_48 = true;
       if (bVar2) goto LAB_1435dbd66;
     }
     local_48 = false;
   }
 LAB_1435dbd66:
-  bdBufferParams::addString((bdBufferParams *)local_58,(char *)param_3,0x80);
+  bdBufferParams::addString((bdBufferParams *)local_58,(char *)foundFile,0x80);
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
   }
@@ -1541,16 +1548,16 @@ LAB_1435dbd66:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_48 = false;
   }
-  bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar5,
+  bVar3 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_58);
-  if (bVar4 != BD_NO_ERROR) {
+  if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::checkFileExistsByTitleId",0x2ff,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)pbVar5;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1559,36 +1566,36 @@ LAB_1435dbd66:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStorage::triggerManualBackup(bdStorage *this,char *param_1,bdUserAccountID *param_2)
+bdStorage::triggerManualBackup(bdStorage *this,char *fileName,bdUserAccountID *ownerID)
 
 {
-  uint uVar1;
-  bdLobbyErrorCode bVar2;
+  uint maxBufferSize;
+  bdLobbyErrorCode bVar1;
   bdUserAccountID *in_R9;
   bdTaskParams local_58;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  uVar1 = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
-  bdTaskParams::bdTaskParams(&local_58,'\n','\x11',0x400,uVar1);
+  fileName[0] = '\0';
+  fileName[1] = '\0';
+  fileName[2] = '\0';
+  fileName[3] = '\0';
+  fileName[4] = '\0';
+  fileName[5] = '\0';
+  fileName[6] = '\0';
+  fileName[7] = '\0';
+  maxBufferSize = bdRemoteTaskManager::getTaskParamsMaxBufferSize(this->m_remoteTaskManager);
+  bdTaskParams::bdTaskParams(&local_58,'\n','\x11',0x400,maxBufferSize);
   bdTaskParams::addContext(&local_58,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)&local_58,(char *)param_2,0x80);
+  bdBufferParams::addString((bdBufferParams *)&local_58,(char *)ownerID,0x80);
   bdTaskParams::addContextUser(&local_58,in_R9);
-  bVar2 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
-  if (bVar2 != BD_NO_ERROR) {
+  bVar1 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)fileName,&local_58);
+  if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","storage",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstorage\\bdstorage.cpp"
                  ,"bdStorage::triggerManualBackup",0x31b,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileName;
 }
 
 

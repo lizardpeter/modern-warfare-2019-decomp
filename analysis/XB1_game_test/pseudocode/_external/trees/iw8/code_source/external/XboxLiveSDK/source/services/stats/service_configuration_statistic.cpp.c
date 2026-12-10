@@ -25,15 +25,16 @@ xbox::services::user_statistics::service_configuration_statistic::service_config
 service_configuration_statistic * __thiscall
 xbox::services::user_statistics::service_configuration_statistic::service_configuration_statistic
           (service_configuration_statistic *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *serviceConfigurationId,
           vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
-          *param_2)
+          *stats)
 
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_68 [32];
   undefined8 local_48;
   service_configuration_statistic *local_40;
@@ -45,37 +46,37 @@ xbox::services::user_statistics::service_configuration_statistic::service_config
   local_48 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
   local_40 = this;
-  local_38 = param_2;
-  local_30 = param_1;
+  local_38 = stats;
+  local_30 = serviceConfigurationId;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_serviceConfigurationId,param_1);
+            (&this->m_serviceConfigurationId,serviceConfigurationId);
   std::
   vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
   ::
   vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
-            (&this->m_stats,param_2);
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar4 = lVar2 + 2;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      uVar4 = lVar2 + 0x29;
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+            (&this->m_stats,stats);
+  if (7 < *(ulonglong *)&serviceConfigurationId->field_0x18) {
+    pvVar1 = *(void **)serviceConfigurationId;
+    lVar2 = *(ulonglong *)&serviceConfigurationId->field_0x18 * 2;
+    size = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
   std::
   vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
-  ::_Tidy(param_2);
+  ::_Tidy(stats);
   return this;
 }
 
@@ -97,7 +98,7 @@ void __thiscall
 xbox::services::user_statistics::service_configuration_statistic::
 _Set_input_service_configuration_id
           (service_configuration_statistic *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *serviceConfigId)
 
 {
   void *pvVar1;
@@ -105,41 +106,41 @@ _Set_input_service_configuration_id
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   
-  if (this != (service_configuration_statistic *)param_1) {
+  if (this != (service_configuration_statistic *)serviceConfigId) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (&this->m_serviceConfigurationId);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&serviceConfigId->field_0x8;
+    uVar4 = *(undefined8 *)&serviceConfigId->field_0x10;
+    uVar5 = *(undefined8 *)&serviceConfigId->field_0x18;
+    *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)serviceConfigId;
     *(undefined8 *)&(this->m_serviceConfigurationId).field_0x8 = uVar3;
     *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = uVar4;
     *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 7;
-    *(undefined2 *)param_1 = 0;
+    *(undefined8 *)&serviceConfigId->field_0x10 = 0;
+    *(undefined8 *)&serviceConfigId->field_0x18 = 7;
+    *(undefined2 *)serviceConfigId = 0;
   }
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar7 = lVar2 + 2;
-    pvVar6 = pvVar1;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar1 + -8);
-      uVar7 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+  if (7 < *(ulonglong *)&serviceConfigId->field_0x18) {
+    pvVar1 = *(void **)serviceConfigId;
+    lVar2 = *(ulonglong *)&serviceConfigId->field_0x18 * 2;
+    size = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&serviceConfigId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigId = 0;
   return;
 }
 
@@ -171,12 +172,12 @@ xbox::services::user_statistics::service_configuration_statistic::_Deserialize
   value_type vVar2;
   error_category *peVar3;
   vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
-  *this;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
+  *_Right;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Right_00;
+  void *pvVar4;
   void *pvVar5;
-  void *pvVar6;
-  ulonglong uVar7;
-  ulong64 uVar8;
+  ulonglong uVar6;
+  ulong64 size;
   undefined1 auStackY_1b8 [32];
   error_code local_188;
   xbox_live_result<xbox::services::user_statistics::service_configuration_statistic> *local_178;
@@ -242,90 +243,90 @@ xbox::services::user_statistics::service_configuration_statistic::_Deserialize
     local_d0._0_2_ = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               (&local_d0,L"scid",4);
-    this = utils::
-           extract_json_vector<xbox::services::user_statistics::statistic,xbox::services::xbox_live_result<xbox::services::user_statistics::statistic>_(__cdecl*)(web::json::value_const_&)>
-                     (&local_108,statistic::_Deserialize,param_1,&local_90,&local_188,true);
-    local_150 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)this;
-    pbVar4 = utils::extract_json_string(&local_f0,param_1,&local_d0,&local_188,true,&local_b0);
+    _Right = utils::
+             extract_json_vector<xbox::services::user_statistics::statistic,xbox::services::xbox_live_result<xbox::services::user_statistics::statistic>_(__cdecl*)(web::json::value_const_&)>
+                       (&local_108,statistic::_Deserialize,param_1,&local_90,&local_188,true);
+    local_150 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)_Right;
+    _Right_00 = utils::extract_json_string(&local_f0,param_1,&local_d0,&local_188,true,&local_b0);
     local_178 = (xbox_live_result<xbox::services::user_statistics::service_configuration_statistic>
-                 *)pbVar4;
+                 *)_Right_00;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)local_70,
-               pbVar4);
+               _Right_00);
     std::
     vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
     ::
     vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
-              (&local_50,this);
-    if (7 < *(ulonglong *)&pbVar4->field_0x18) {
-      pvVar6 = *(void **)pbVar4;
-      lVar1 = *(ulonglong *)&pbVar4->field_0x18 * 2;
-      uVar7 = lVar1 + 2;
-      pvVar5 = pvVar6;
-      if (0xfff < uVar7) {
-        uVar7 = lVar1 + 0x29;
-        pvVar5 = *(void **)((longlong)pvVar6 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar5))) {
+              (&local_50,_Right);
+    if (7 < *(ulonglong *)&_Right_00->field_0x18) {
+      pvVar5 = *(void **)_Right_00;
+      lVar1 = *(ulonglong *)&_Right_00->field_0x18 * 2;
+      uVar6 = lVar1 + 2;
+      pvVar4 = pvVar5;
+      if (0xfff < uVar6) {
+        uVar6 = lVar1 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar5 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar5,uVar7);
+      ::operator_delete(pvVar4,uVar6);
     }
-    *(undefined8 *)&pbVar4->field_0x10 = 0;
-    *(undefined8 *)&pbVar4->field_0x18 = 7;
-    *(undefined2 *)pbVar4 = 0;
+    *(undefined8 *)&_Right_00->field_0x10 = 0;
+    *(undefined8 *)&_Right_00->field_0x18 = 7;
+    *(undefined2 *)_Right_00 = 0;
     std::
     vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
-    ::_Tidy(this);
+    ::_Tidy(_Right);
     if (7 < (ulonglong)local_d0._24_8_) {
-      uVar7 = local_d0._24_8_ * 2 + 2;
-      pvVar5 = (void *)CONCAT62(local_d0._2_6_,local_d0._0_2_);
-      pvVar6 = pvVar5;
-      if (0xfff < uVar7) {
-        uVar7 = local_d0._24_8_ * 2 + 0x29;
-        pvVar6 = *(void **)((longlong)pvVar5 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar6))) {
+      uVar6 = local_d0._24_8_ * 2 + 2;
+      pvVar4 = (void *)CONCAT62(local_d0._2_6_,local_d0._0_2_);
+      pvVar5 = pvVar4;
+      if (0xfff < uVar6) {
+        uVar6 = local_d0._24_8_ * 2 + 0x29;
+        pvVar5 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(pvVar5,uVar6);
     }
     local_d0._16_8_ = 0;
     local_d0._24_8_ = 7;
     local_d0._0_2_ = 0;
     if (7 < (ulonglong)local_b0._24_8_) {
-      uVar7 = local_b0._24_8_ * 2 + 2;
-      pvVar5 = (void *)CONCAT62(local_b0._2_6_,local_b0._0_2_);
-      pvVar6 = pvVar5;
-      if (0xfff < uVar7) {
-        uVar7 = local_b0._24_8_ * 2 + 0x29;
-        pvVar6 = *(void **)((longlong)pvVar5 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar6))) {
+      uVar6 = local_b0._24_8_ * 2 + 2;
+      pvVar4 = (void *)CONCAT62(local_b0._2_6_,local_b0._0_2_);
+      pvVar5 = pvVar4;
+      if (0xfff < uVar6) {
+        uVar6 = local_b0._24_8_ * 2 + 0x29;
+        pvVar5 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(pvVar5,uVar6);
     }
     local_b0._16_8_ = 0;
     local_b0._24_8_ = 7;
     local_b0._0_2_ = 0;
     if (7 < (ulonglong)local_90._24_8_) {
-      uVar7 = local_90._24_8_ * 2 + 2;
-      pvVar5 = (void *)CONCAT62(local_90._2_6_,local_90._0_2_);
-      pvVar6 = pvVar5;
-      if (0xfff < uVar7) {
-        uVar7 = local_90._24_8_ * 2 + 0x29;
-        pvVar6 = *(void **)((longlong)pvVar5 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar6))) {
+      uVar6 = local_90._24_8_ * 2 + 2;
+      pvVar4 = (void *)CONCAT62(local_90._2_6_,local_90._0_2_);
+      pvVar5 = pvVar4;
+      if (0xfff < uVar6) {
+        uVar6 = local_90._24_8_ * 2 + 0x29;
+        pvVar5 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(pvVar5,uVar6);
     }
     local_90._16_8_ = 0;
     local_90._24_8_ = 7;
@@ -337,7 +338,7 @@ xbox::services::user_statistics::service_configuration_statistic::_Deserialize
     local_170._24_8_ = 0xf;
     local_170._0_1_ = 0;
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign(&local_170,"",0);
-    uVar7 = local_188._0_8_;
+    uVar6 = local_188._0_8_;
     peVar3 = local_188._Mycat;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
@@ -365,7 +366,7 @@ xbox::services::user_statistics::service_configuration_statistic::_Deserialize
     *(undefined8 *)&(__return_storage_ptr__->m_payload).m_stats.field_0x10 = local_128._16_8_;
     local_128._0_16_ = (undefined1  [16])0x0;
     local_128._16_8_ = 0;
-    *(ulonglong *)&__return_storage_ptr__->m_errorCode = uVar7;
+    *(ulonglong *)&__return_storage_ptr__->m_errorCode = uVar6;
     (__return_storage_ptr__->m_errorCode)._Mycat = peVar3;
     *(ulonglong *)&__return_storage_ptr__->m_errorMessage =
          CONCAT71(local_170._1_7_,local_170._0_1_);
@@ -377,18 +378,18 @@ xbox::services::user_statistics::service_configuration_statistic::_Deserialize
     local_170._0_1_ = 0;
     ~service_configuration_statistic((service_configuration_statistic *)local_148);
     if (0xf < (ulonglong)local_170._24_8_) {
-      uVar8 = local_170._24_8_ + 1;
-      pvVar5 = (void *)CONCAT71(local_170._1_7_,local_170._0_1_);
-      pvVar6 = pvVar5;
-      if (0xfff < uVar8) {
-        uVar8 = local_170._24_8_ + 0x28;
-        pvVar6 = *(void **)((longlong)pvVar5 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar6))) {
+      size = local_170._24_8_ + 1;
+      pvVar4 = (void *)CONCAT71(local_170._1_7_,local_170._0_1_);
+      pvVar5 = pvVar4;
+      if (0xfff < size) {
+        size = local_170._24_8_ + 0x28;
+        pvVar5 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar8);
+      ::operator_delete(pvVar5,size);
     }
     local_170._16_8_ = 0;
     local_170._24_8_ = 0xf;
@@ -397,17 +398,17 @@ xbox::services::user_statistics::service_configuration_statistic::_Deserialize
     vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
     ::_Tidy(&local_50);
     if (7 < local_58) {
-      uVar7 = local_58 * 2 + 2;
-      pvVar6 = local_70[0];
-      if (0xfff < uVar7) {
-        uVar7 = local_58 * 2 + 0x29;
-        pvVar6 = *(void **)((longlong)local_70[0] + -8);
-        if (0x1f < (ulonglong)((longlong)local_70[0] + (-8 - (longlong)pvVar6))) {
+      uVar6 = local_58 * 2 + 2;
+      pvVar5 = local_70[0];
+      if (0xfff < uVar6) {
+        uVar6 = local_58 * 2 + 0x29;
+        pvVar5 = *(void **)((longlong)local_70[0] + -8);
+        if (0x1f < (ulonglong)((longlong)local_70[0] + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(pvVar5,uVar6);
     }
   }
   return __return_storage_ptr__;
@@ -449,8 +450,8 @@ xbox_live_result<xbox::services::user_statistics::service_configuration_statisti
 xbox::services::xbox_live_result<xbox::services::user_statistics::service_configuration_statistic>::
 xbox_live_result<xbox::services::user_statistics::service_configuration_statistic>
           (xbox_live_result<xbox::services::user_statistics::service_configuration_statistic> *this,
-          service_configuration_statistic *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          service_configuration_statistic *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -461,70 +462,70 @@ xbox_live_result<xbox::services::user_statistics::service_configuration_statisti
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
   *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_serviceConfigurationId).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_serviceConfigurationId).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_serviceConfigurationId).field_0x18;
   *(undefined8 *)&(this->m_payload).m_serviceConfigurationId =
-       *(undefined8 *)&param_1->m_serviceConfigurationId;
+       *(undefined8 *)&payload->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x18 = uVar6;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_serviceConfigurationId = 0;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined8 *)&(payload->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_payload).m_stats = 0;
   *(undefined8 *)&(this->m_payload).m_stats.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_stats.field_0x10 = 0;
-  *(undefined8 *)&(this->m_payload).m_stats = *(undefined8 *)&param_1->m_stats;
-  *(undefined8 *)&(this->m_payload).m_stats.field_0x8 = *(undefined8 *)&(param_1->m_stats).field_0x8
+  *(undefined8 *)&(this->m_payload).m_stats = *(undefined8 *)&payload->m_stats;
+  *(undefined8 *)&(this->m_payload).m_stats.field_0x8 = *(undefined8 *)&(payload->m_stats).field_0x8
   ;
   *(undefined8 *)&(this->m_payload).m_stats.field_0x10 =
-       *(undefined8 *)&(param_1->m_stats).field_0x10;
-  *(undefined8 *)&param_1->m_stats = 0;
-  *(undefined8 *)&(param_1->m_stats).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_stats).field_0x10 = 0;
+       *(undefined8 *)&(payload->m_stats).field_0x10;
+  *(undefined8 *)&payload->m_stats = 0;
+  *(undefined8 *)&(payload->m_stats).field_0x8 = 0;
+  *(undefined8 *)&(payload->m_stats).field_0x10 = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  user_statistics::service_configuration_statistic::~service_configuration_statistic(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  user_statistics::service_configuration_statistic::~service_configuration_statistic(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

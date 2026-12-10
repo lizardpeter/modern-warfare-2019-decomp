@@ -48,7 +48,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_VehicleUGV_CorrectAllSolid(gentity_s *param_1,trace_t *param_2)
+int __cdecl G_VehicleUGV_CorrectAllSolid(gentity_s *ent,trace_t *trace)
 
 {
   float fVar1;
@@ -60,49 +60,49 @@ int __cdecl G_VehicleUGV_CorrectAllSolid(gentity_s *param_1,trace_t *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  pVVar2 = param_1->vehicle;
+  pVVar2 = ent->vehicle;
   pfVar3 = s_correctSolidDeltas_ugv[0].v + 2;
   uVar4 = 0;
   do {
     local_58.v[0] = pfVar3[-2] + (pVVar2->phys).origin.v[0];
     local_58.v[1] = pfVar3[-1] + (pVVar2->phys).origin.v[1];
     local_58.v[2] = (pVVar2->phys).origin.v[2] + *pfVar3;
-    G_Main_TraceCapsule(param_2,&local_58,&local_58,&(pVVar2->phys).bounds,(int)(param_1->s).number,
-                        param_1->clipmask);
-    if (param_2->startsolid == false) {
+    G_Main_TraceCapsule(trace,&local_58,&local_58,&(pVVar2->phys).bounds,(int)(ent->s).number,
+                        ent->clipmask);
+    if (trace->startsolid == false) {
       (pVVar2->phys).origin.v[0] = local_58.v[0];
       (pVVar2->phys).origin.v[1] = local_58.v[1];
       local_58.v[0] = (pVVar2->phys).origin.v[0];
       (pVVar2->phys).origin.v[2] = local_58.v[2];
       local_58.v[1] = (pVVar2->phys).origin.v[1];
       local_58.v[2] = (pVVar2->phys).origin.v[2] - 1.0;
-      G_Main_TraceCapsule(param_2,&(pVVar2->phys).origin,&local_58,&(pVVar2->phys).bounds,
-                          (int)(param_1->s).number,param_1->clipmask);
-      s_phys_ugv.groundTrace._0_8_ = *(undefined8 *)param_2;
-      s_phys_ugv.groundTrace.position._4_8_ = *(undefined8 *)((longlong)&param_2->position + 4);
-      s_phys_ugv.groundTrace.normal._0_8_ = *(undefined8 *)&param_2->normal;
-      s_phys_ugv.groundTrace._24_8_ = *(undefined8 *)((longlong)&param_2->normal + 8);
-      s_phys_ugv.groundTrace.contents = param_2->contents;
-      s_phys_ugv.groundTrace.hitType = param_2->hitType;
-      s_phys_ugv.groundTrace.hitSubType = param_2->hitSubType;
-      s_phys_ugv.groundTrace.hitId = param_2->hitId;
-      s_phys_ugv.groundTrace.fractionForHitType = param_2->fractionForHitType;
-      s_phys_ugv.groundTrace.modelIndex = param_2->modelIndex;
-      s_phys_ugv.groundTrace._54_2_ = *(undefined2 *)&param_2->field_0x36;
-      s_phys_ugv.groundTrace.partName = param_2->partName;
-      s_phys_ugv.groundTrace.partGroup = param_2->partGroup;
-      s_phys_ugv.groundTrace.subTypeData = param_2->subTypeData;
-      s_phys_ugv.groundTrace.allsolid = param_2->allsolid;
-      s_phys_ugv.groundTrace.startsolid = param_2->startsolid;
-      s_phys_ugv.groundTrace.walkable = param_2->walkable;
-      s_phys_ugv.groundTrace.getPenetration = param_2->getPenetration;
-      s_phys_ugv.groundTrace.removePitchAndRollRotations = param_2->removePitchAndRollRotations;
-      s_phys_ugv.groundTrace._69_3_ = *(undefined3 *)&param_2->field_0x45;
-      s_phys_ugv.groundTrace.closestPointsPenetration = param_2->closestPointsPenetration;
-      s_phys_ugv.groundTrace.surfaceIndex = param_2->surfaceIndex;
-      s_phys_ugv.groundTrace._77_3_ = *(undefined3 *)&param_2->field_0x4d;
-      s_phys_ugv.groundTrace.debugHitName = param_2->debugHitName;
-      fVar1 = param_2->fraction;
+      G_Main_TraceCapsule(trace,&(pVVar2->phys).origin,&local_58,&(pVVar2->phys).bounds,
+                          (int)(ent->s).number,ent->clipmask);
+      s_phys_ugv.groundTrace._0_8_ = *(undefined8 *)trace;
+      s_phys_ugv.groundTrace.position._4_8_ = *(undefined8 *)((longlong)&trace->position + 4);
+      s_phys_ugv.groundTrace.normal._0_8_ = *(undefined8 *)&trace->normal;
+      s_phys_ugv.groundTrace._24_8_ = *(undefined8 *)((longlong)&trace->normal + 8);
+      s_phys_ugv.groundTrace.contents = trace->contents;
+      s_phys_ugv.groundTrace.hitType = trace->hitType;
+      s_phys_ugv.groundTrace.hitSubType = trace->hitSubType;
+      s_phys_ugv.groundTrace.hitId = trace->hitId;
+      s_phys_ugv.groundTrace.fractionForHitType = trace->fractionForHitType;
+      s_phys_ugv.groundTrace.modelIndex = trace->modelIndex;
+      s_phys_ugv.groundTrace._54_2_ = *(undefined2 *)&trace->field_0x36;
+      s_phys_ugv.groundTrace.partName = trace->partName;
+      s_phys_ugv.groundTrace.partGroup = trace->partGroup;
+      s_phys_ugv.groundTrace.subTypeData = trace->subTypeData;
+      s_phys_ugv.groundTrace.allsolid = trace->allsolid;
+      s_phys_ugv.groundTrace.startsolid = trace->startsolid;
+      s_phys_ugv.groundTrace.walkable = trace->walkable;
+      s_phys_ugv.groundTrace.getPenetration = trace->getPenetration;
+      s_phys_ugv.groundTrace.removePitchAndRollRotations = trace->removePitchAndRollRotations;
+      s_phys_ugv.groundTrace._69_3_ = *(undefined3 *)&trace->field_0x45;
+      s_phys_ugv.groundTrace.closestPointsPenetration = trace->closestPointsPenetration;
+      s_phys_ugv.groundTrace.surfaceIndex = trace->surfaceIndex;
+      s_phys_ugv.groundTrace._77_3_ = *(undefined3 *)&trace->field_0x4d;
+      s_phys_ugv.groundTrace.debugHitName = trace->debugHitName;
+      fVar1 = trace->fraction;
       (pVVar2->phys).origin.v[0] =
            (local_58.v[0] - (pVVar2->phys).origin.v[0]) * fVar1 + (pVVar2->phys).origin.v[0];
       (pVVar2->phys).origin.v[1] =
@@ -152,7 +152,7 @@ int __cdecl G_VehicleUGV_CorrectAllSolid(gentity_s *param_1,trace_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleUGV_GroundTrace(gentity_s *param_1)
+void __cdecl G_VehicleUGV_GroundTrace(gentity_s *ent)
 
 {
   Vehicle *pVVar1;
@@ -168,15 +168,15 @@ void __cdecl G_VehicleUGV_GroundTrace(gentity_s *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  pVVar1 = param_1->vehicle;
+  pVVar1 = ent->vehicle;
   local_b8.v[0] = (pVVar1->phys).origin.v[0];
   local_b8.v[1] = (pVVar1->phys).origin.v[1];
   local_b8.v[2] = (pVVar1->phys).origin.v[2] + 12.0;
   local_c8.v[0] = (pVVar1->phys).origin.v[0];
   local_c8.v[1] = (pVVar1->phys).origin.v[1];
   local_c8.v[2] = (pVVar1->phys).origin.v[2] - 12.0;
-  G_Main_TraceCapsule(&local_a8,&local_b8,&local_c8,&(pVVar1->phys).bounds,(int)(param_1->s).number,
-                      param_1->clipmask);
+  G_Main_TraceCapsule(&local_a8,&local_b8,&local_c8,&(pVVar1->phys).bounds,(int)(ent->s).number,
+                      ent->clipmask);
   pdVar3 = DCONST_DVARINT_bg_vehicleDebug;
   s_phys_ugv.groundTrace.position.v[0] = local_a8.position.v[0];
   s_phys_ugv.groundTrace.fraction = local_a8.fraction;
@@ -233,14 +233,14 @@ LAB_1420a66d3:
     }
   }
   else {
-    pVVar2 = param_1->vehicle;
+    pVVar2 = ent->vehicle;
     pfVar4 = s_correctSolidDeltas_ugv[0].v + 2;
     do {
       local_d8._0_4_ = pfVar4[-2] + (pVVar2->phys).origin.v[0];
       local_d8._4_4_ = pfVar4[-1] + (pVVar2->phys).origin.v[1];
       local_d8._8_4_ = (pVVar2->phys).origin.v[2] + *pfVar4;
       G_Main_TraceCapsule(&local_a8,(vec3_t *)local_d8,(vec3_t *)local_d8,&(pVVar2->phys).bounds,
-                          (int)(param_1->s).number,param_1->clipmask);
+                          (int)(ent->s).number,ent->clipmask);
       if (local_a8.startsolid == false) {
         (pVVar2->phys).origin.v[0] = (float)local_d8._0_4_;
         (pVVar2->phys).origin.v[1] = (float)local_d8._4_4_;
@@ -249,7 +249,7 @@ LAB_1420a66d3:
         local_d8._4_4_ = (pVVar2->phys).origin.v[1];
         local_d8._8_4_ = (pVVar2->phys).origin.v[2] - 1.0;
         G_Main_TraceCapsule(&local_a8,&(pVVar2->phys).origin,(vec3_t *)local_d8,
-                            &(pVVar2->phys).bounds,(int)(param_1->s).number,param_1->clipmask);
+                            &(pVVar2->phys).bounds,(int)(ent->s).number,ent->clipmask);
         s_phys_ugv.groundTrace.startsolid = local_a8.startsolid;
         s_phys_ugv.groundTrace.allsolid = local_a8.allsolid;
         s_phys_ugv.groundTrace.walkable = local_a8.walkable;
@@ -323,7 +323,7 @@ LAB_1420a66d3:
 
 void __cdecl
 G_VehicleUGV_CalcTargetVelocity
-          (Vehicle *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5)
+          (Vehicle *veh,vec3_t *moveInput,float throttle,float topSpeed,vec3_t *outTargetVelocity)
 
 {
   ushort uVar1;
@@ -343,12 +343,12 @@ G_VehicleUGV_CalcTargetVelocity
   undefined1 extraout_var [60];
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (veh->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(veh->ent)","%s");
   }
-  uVar1 = (param_1->ent->r).ownerNum.number;
+  uVar1 = (veh->ent->r).ownerNum.number;
   if (uVar1 != 0) {
     if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -375,8 +375,8 @@ G_VehicleUGV_CalcTargetVelocity
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
-    if ((param_1->ent->r).ownerNum.number != 0) {
-      pgVar2 = EntHandle::ent(&(param_1->ent->r).ownerNum);
+    if ((veh->ent->r).ownerNum.number != 0) {
+      pgVar2 = EntHandle::ent(&(veh->ent->r).ownerNum);
       if (pgVar2 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",
@@ -390,13 +390,13 @@ G_VehicleUGV_CalcTargetVelocity
       fVar11 = 0.0;
       fVar10 = 0.0;
       fVar6 = 0.0;
-      if (param_3 <= 0.0) {
+      if (throttle <= 0.0) {
         fVar4 = 0.0;
       }
       else {
         fVar10 = (pgVar2->client->ps).viewangles.v[1];
-        fVar4 = I_fclamp(param_4 * param_3,0.0,param_4);
-        auVar5._0_4_ = vectosignedyaw((vec2_t *)param_2);
+        fVar4 = I_fclamp(topSpeed * throttle,0.0,topSpeed);
+        auVar5._0_4_ = vectosignedyaw((vec2_t *)moveInput);
         auVar5._4_60_ = extraout_var;
         auVar7 = vcmpss_avx(auVar5._0_16_,ZEXT416(0xc2b40000),1);
         auVar7 = vblendvps_avx(ZEXT416((uint)(auVar5._0_4_ - 90.0)),
@@ -409,23 +409,23 @@ G_VehicleUGV_CalcTargetVelocity
         local_88.v[1] = (fVar10 - auVar7._0_4_) * 360.0;
         local_88.v[0] = fVar11;
         local_88.v[2] = fVar11;
-        AngleVectors(&local_88,param_5,(vec3_t *)0x0,(vec3_t *)0x0);
-        fVar6 = param_5->v[1];
-        fVar10 = param_5->v[2];
-        fVar11 = param_5->v[0];
+        AngleVectors(&local_88,outTargetVelocity,(vec3_t *)0x0,(vec3_t *)0x0);
+        fVar6 = outTargetVelocity->v[1];
+        fVar10 = outTargetVelocity->v[2];
+        fVar11 = outTargetVelocity->v[0];
         auVar8 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar6 * fVar6 + fVar10 * fVar10));
         auVar7 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
         auVar7 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar7);
         fVar9 = 1.0 / auVar7._0_4_;
-        param_5->v[2] = fVar10 * fVar9;
+        outTargetVelocity->v[2] = fVar10 * fVar9;
         fVar10 = fVar10 * fVar9 * fVar4;
-        param_5->v[1] = fVar6 * fVar9;
+        outTargetVelocity->v[1] = fVar6 * fVar9;
         fVar6 = fVar6 * fVar9 * fVar4;
         fVar4 = fVar11 * fVar9 * fVar4;
       }
-      param_5->v[0] = fVar4;
-      param_5->v[1] = fVar6;
-      param_5->v[2] = fVar10;
+      outTargetVelocity->v[0] = fVar4;
+      outTargetVelocity->v[1] = fVar6;
+      outTargetVelocity->v[2] = fVar10;
       return;
     }
   }
@@ -464,7 +464,7 @@ G_VehicleUGV_CalcTargetVelocity
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleUGV_CalcRotAccel(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl G_VehicleUGV_CalcRotAccel(gentity_s *ent,vec3_t *targetVelocity,vec3_t *outRotAccel)
 
 {
   Vehicle *pVVar1;
@@ -474,7 +474,7 @@ void __cdecl G_VehicleUGV_CalcRotAccel(gentity_s *param_1,vec3_t *param_2,vec3_t
   uint uVar5;
   float fVar6;
   
-  pVVar1 = param_1->vehicle;
+  pVVar1 = ent->vehicle;
   if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",0xe0,
@@ -488,15 +488,15 @@ void __cdecl G_VehicleUGV_CalcRotAccel(gentity_s *param_1,vec3_t *param_2,vec3_t
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
   fVar6 = 1000.0 / (float)level.frameDuration;
-  if (param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] + param_2->v[2] * param_2->v[2]
-      <= 0.0) {
+  if (targetVelocity->v[0] * targetVelocity->v[0] + targetVelocity->v[1] * targetVelocity->v[1] +
+      targetVelocity->v[2] * targetVelocity->v[2] <= 0.0) {
     uVar5 = 0x80000000;
     fVar3 = -(fVar6 * (pVVar1->phys).rotVel.v[1]);
-    param_3->v[1] = fVar3;
+    outRotAccel->v[1] = fVar3;
     fVar3 = I_fclamp(fVar3,-pVVar2->rotAccel,pVVar2->rotAccel);
   }
   else {
-    fVar3 = vectosignedyaw((vec2_t *)param_2);
+    fVar3 = vectosignedyaw((vec2_t *)targetVelocity);
     fVar3 = (fVar3 - (pVVar1->phys).prevAngles.v[1]) * 0.0027777778;
     uVar5 = 0x80000000;
     auVar4._4_8_ = SUB128(ZEXT812(0),4);
@@ -507,15 +507,15 @@ void __cdecl G_VehicleUGV_CalcRotAccel(gentity_s *param_1,vec3_t *param_2,vec3_t
                      pVVar1->topSpeedYawRate);
     fVar3 = (fVar3 - (pVVar1->phys).rotVel.v[1]) * fVar6;
   }
-  param_3->v[1] = fVar3;
+  outRotAccel->v[1] = fVar3;
   fVar3 = (float)((uint)(fVar6 * (pVVar1->phys).rotVel.v[0]) ^ uVar5);
-  param_3->v[0] = fVar3;
+  outRotAccel->v[0] = fVar3;
   fVar3 = I_fclamp(fVar3,(float)((uint)pVVar2->rotAccel ^ uVar5),pVVar2->rotAccel);
-  param_3->v[0] = fVar3;
+  outRotAccel->v[0] = fVar3;
   fVar6 = (float)((uint)(fVar6 * (pVVar1->phys).rotVel.v[2]) ^ uVar5);
-  param_3->v[2] = fVar6;
+  outRotAccel->v[2] = fVar6;
   fVar6 = I_fclamp(fVar6,(float)((uint)pVVar2->rotAccel ^ uVar5),pVVar2->rotAccel);
-  param_3->v[2] = fVar6;
+  outRotAccel->v[2] = fVar6;
   return;
 }
 
@@ -549,32 +549,32 @@ void __cdecl G_VehicleUGV_CalcRotAccel(gentity_s *param_1,vec3_t *param_2,vec3_t
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-float __cdecl G_VehicleUGV_CalcAccel(gentity_s *param_1,vec3_t *param_2,float param_3)
+float __cdecl G_VehicleUGV_CalcAccel(gentity_s *ent,vec3_t *moveInput,float throttle)
 
 {
+  float max;
   float fVar1;
   float fVar2;
   float fVar3;
-  float fVar4;
-  Vehicle *pVVar5;
-  undefined1 auVar6 [16];
-  VehicleDef *pVVar7;
-  float fVar8;
+  Vehicle *pVVar4;
+  undefined1 auVar5 [16];
+  VehicleDef *pVVar6;
+  float fVar7;
   
-  pVVar5 = param_1->vehicle;
-  if (pVVar5 == (Vehicle *)0x0) {
+  pVVar4 = ent->vehicle;
+  if (pVVar4 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  pVVar7 = G_Vehicle_GetServerDef(pVVar5->defIndex);
-  if (pVVar5->joltTime <= 0.0) {
-    fVar1 = pVVar7->accel;
-    fVar8 = param_1->vehicle->topSpeedForward;
+  pVVar6 = G_Vehicle_GetServerDef(pVVar4->defIndex);
+  if (pVVar4->joltTime <= 0.0) {
+    max = pVVar6->accel;
+    fVar7 = ent->vehicle->topSpeedForward;
   }
   else {
-    fVar8 = pVVar5->joltSpeed;
-    fVar1 = pVVar5->joltDecel;
+    fVar7 = pVVar4->joltSpeed;
+    max = pVVar4->joltDecel;
   }
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
@@ -582,19 +582,19 @@ float __cdecl G_VehicleUGV_CalcAccel(gentity_s *param_1,vec3_t *param_2,float pa
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  fVar2 = (pVVar5->phys).bodyVel.v[0];
-  fVar3 = (pVVar5->phys).bodyVel.v[1];
-  fVar4 = (pVVar5->phys).bodyVel.v[2];
-  auVar6 = vcvtdq2ps_avx(ZEXT416((uint)level.frameDuration));
-  fVar8 = I_fclamp((fVar8 * param_3 - SQRT(fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4)) *
-                   (1000.0 / auVar6._0_4_),-fVar1,fVar1);
-  return fVar8;
+  fVar1 = (pVVar4->phys).bodyVel.v[0];
+  fVar2 = (pVVar4->phys).bodyVel.v[1];
+  fVar3 = (pVVar4->phys).bodyVel.v[2];
+  auVar5 = vcvtdq2ps_avx(ZEXT416((uint)level.frameDuration));
+  fVar7 = I_fclamp((fVar7 * throttle - SQRT(fVar1 * fVar1 + fVar2 * fVar2 + fVar3 * fVar3)) *
+                   (1000.0 / auVar5._0_4_),-max,max);
+  return fVar7;
 }
 
 
 // 1420A4A90  G_VehicleUGV_ClipVelocity  (game_sp/g_vehicle_ugv_sp.cpp:293)
 
-void __cdecl G_VehicleUGV_ClipVelocity(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl G_VehicleUGV_ClipVelocity(vec3_t *in,vec3_t *normal,vec3_t *out)
 
 {
   float fVar1;
@@ -604,23 +604,22 @@ void __cdecl G_VehicleUGV_ClipVelocity(vec3_t *param_1,vec3_t *param_2,vec3_t *p
   longlong lVar5;
   longlong lVar6;
   
-  if (0.7 <= param_2->v[2]) {
-    fVar1 = param_1->v[1];
-    fVar2 = param_1->v[0];
-    if (param_1->v[2] * param_1->v[2] <= fVar2 * fVar2 + fVar1 * fVar1) {
-      param_3->v[2] = -(fVar2 * param_2->v[0]) - fVar1 * param_2->v[1];
-      param_3->v[0] = param_1->v[0] * param_2->v[2];
-      param_3->v[1] = param_1->v[1] * param_2->v[2];
+  if (0.7 <= normal->v[2]) {
+    fVar1 = in->v[1];
+    fVar2 = in->v[0];
+    if (in->v[2] * in->v[2] <= fVar2 * fVar2 + fVar1 * fVar1) {
+      out->v[2] = -(fVar2 * normal->v[0]) - fVar1 * normal->v[1];
+      out->v[0] = in->v[0] * normal->v[2];
+      out->v[1] = in->v[1] * normal->v[2];
       return;
     }
   }
-  fVar1 = param_1->v[1] * param_2->v[1] + param_1->v[0] * param_2->v[0] +
-          param_2->v[2] * param_1->v[2];
-  lVar6 = (longlong)param_2 - (longlong)param_1;
+  fVar1 = in->v[1] * normal->v[1] + in->v[0] * normal->v[0] + normal->v[2] * in->v[2];
+  lVar6 = (longlong)normal - (longlong)in;
   uVar4 = 0;
   auVar3 = vcmpss_avx(ZEXT416((uint)fVar1),ZEXT816(0),1);
   auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x3f7d7721),0),SUB6416(ZEXT464(0x3f8147ae),0),auVar3);
-  lVar5 = (longlong)param_3 - (longlong)param_1;
+  lVar5 = (longlong)out - (longlong)in;
   do {
     if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -643,9 +642,9 @@ void __cdecl G_VehicleUGV_ClipVelocity(vec3_t *param_1,vec3_t *param_2,vec3_t *p
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)((longlong)param_1 + lVar5) =
-         param_1->v[0] - auVar3._0_4_ * fVar1 * *(float *)(lVar6 + (longlong)param_1);
-    param_1 = (vec3_t *)(param_1->v + 1);
+    *(float *)((longlong)in + lVar5) =
+         in->v[0] - auVar3._0_4_ * fVar1 * *(float *)(lVar6 + (longlong)in);
+    in = (vec3_t *)(in->v + 1);
     uVar4 = uVar4 + 1;
   } while ((int)uVar4 < 3);
   return;
@@ -672,8 +671,7 @@ void __cdecl G_VehicleUGV_ClipVelocity(vec3_t *param_1,vec3_t *param_2,vec3_t *p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl
-G_VehicleUGV_StepSlideMove(gentity_s *param_1,Bounds *param_2,int param_3,float param_4)
+void __cdecl G_VehicleUGV_StepSlideMove(gentity_s *ent,Bounds *bounds,int gravity,float frameTime)
 
 {
   undefined1 auStack_c8 [32];
@@ -696,20 +694,20 @@ G_VehicleUGV_StepSlideMove(gentity_s *param_1,Bounds *param_2,int param_3,float 
   local_a8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
   local_98._0_8_ = &GStepSlideMove::_vftable_;
-  local_88 = &(param_1->vehicle->phys).origin;
-  local_80 = &(param_1->vehicle->phys).vel;
-  local_70 = param_3 != 0;
+  local_88 = &(ent->vehicle->phys).origin;
+  local_80 = &(ent->vehicle->phys).vel;
+  local_70 = gravity != 0;
   local_6f = s_phys_ugv.hasGround != 0;
   local_6e = false;
   local_68 = (bool *)0x0;
   local_60 = &s_phys_ugv.groundTrace.normal;
-  local_58 = (int)(param_1->s).number;
+  local_58 = (int)(ent->s).number;
   local_38 = 1;
-  local_34 = param_1->clipmask;
+  local_34 = ent->clipmask;
   local_28 = VELOCITY_CLIP_VEHICLE_UGV;
-  local_98._8_4_ = param_4;
-  local_78 = param_2;
-  G_Vehicle_SlideMoveIgnoreLinkedChildren(param_1,(GStepSlideMove *)local_98);
+  local_98._8_4_ = frameTime;
+  local_78 = bounds;
+  G_Vehicle_SlideMoveIgnoreLinkedChildren(ent,(GStepSlideMove *)local_98);
   BgStepSlideMove::StepSlideMove((BgStepSlideMove *)local_98);
   BgStepSlideMove::~BgStepSlideMove((BgStepSlideMove *)local_98);
   return;
@@ -751,44 +749,44 @@ G_VehicleUGV_StepSlideMove(gentity_s *param_1,Bounds *param_2,int param_3,float 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleUGV_GroundPlant(gentity_s *param_1,vehicle_physic_t *param_2,int param_3)
+void __cdecl G_VehicleUGV_GroundPlant(gentity_s *ent,vehicle_physic_t *phys,int gravity)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *angles;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  Vehicle *pVVar4;
-  undefined1 auVar5 [16];
-  VehiclePathPos *pVVar6;
-  dvar_t *pdVar7;
-  int iVar8;
-  float fVar9;
-  VehicleDef *pVVar10;
-  DObjAnimMat *pDVar11;
-  float *pfVar12;
+  Vehicle *pVVar3;
+  undefined1 auVar4 [16];
+  VehiclePathPos *pVVar5;
+  dvar_t *pdVar6;
+  int iVar7;
+  float fVar8;
+  VehicleDef *pVVar9;
+  DObjAnimMat *pDVar10;
+  float *pfVar11;
+  longlong lVar12;
+  int boneIndex;
   longlong lVar13;
-  int iVar14;
-  longlong lVar15;
-  scr_string_t **ppsVar16;
+  scr_string_t **ppsVar14;
+  ulonglong uVar15;
+  uint uVar16;
   ulonglong uVar17;
-  uint uVar18;
-  ulonglong uVar19;
+  float fVar18;
+  longlong lVar19;
   float fVar20;
-  longlong lVar21;
+  float fVar21;
   float fVar22;
   float fVar23;
-  float fVar24;
-  float fVar25;
-  undefined1 auVar26 [16];
+  undefined1 auVar24 [16];
+  undefined4 uVar25;
+  undefined1 auVar26 [64];
   undefined4 uVar27;
-  undefined1 auVar28 [64];
+  float fVar28;
   undefined4 uVar29;
   float fVar30;
-  undefined4 uVar31;
+  float fVar31;
   float fVar32;
-  float fVar33;
-  float fVar34;
-  undefined1 auVar35 [64];
+  undefined1 auVar33 [64];
   undefined1 auStackY_4f8 [32];
   int local_4b8;
   longlong local_4a8;
@@ -830,64 +828,64 @@ void __cdecl G_VehicleUGV_GroundPlant(gentity_s *param_1,vehicle_physic_t *param
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_4f8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_2 == (vehicle_physic_t *)0x0) {
+  if (phys == (vehicle_physic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",0x1d7,
                        ASSERT_TYPE_ASSERT,"(phys)","%s");
   }
-  pVVar4 = param_1->vehicle;
-  if (pVVar4 == (Vehicle *)0x0) {
+  pVVar3 = ent->vehicle;
+  if (pVVar3 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",0x1da,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  pVVar10 = G_Vehicle_GetServerDef(pVVar4->defIndex);
-  if (pVVar10->type != VEH_UGV) {
+  pVVar9 = G_Vehicle_GetServerDef(pVVar3->defIndex);
+  if (pVVar9->type != VEH_UGV) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",0x1dd,
                        ASSERT_TYPE_ASSERT,"(vehDef->type == VEH_UGV)","%s");
   }
-  uVar17 = 0;
-  ppsVar16 = s_wheelTags_ugv;
-  fVar20 = 0.0;
-  uVar19 = uVar17;
+  uVar15 = 0;
+  ppsVar14 = s_wheelTags_ugv;
+  fVar18 = 0.0;
+  uVar17 = uVar15;
   do {
-    uVar18 = (uint)uVar19;
-    iVar8 = SV_Game_DObjGetBoneIndex(param_1,**ppsVar16);
-    if (iVar8 < 0) break;
-    uVar18 = uVar18 + 1;
-    uVar19 = (ulonglong)uVar18;
-    ppsVar16 = ppsVar16 + 1;
-  } while ((longlong)ppsVar16 < 0x147fb4da0);
-  iVar8 = 0x10211;
-  if (pVVar4->drivingState != VEH_DRIVE_PLAYER) {
-    iVar8 = 0x211;
+    uVar16 = (uint)uVar17;
+    iVar7 = SV_Game_DObjGetBoneIndex(ent,**ppsVar14);
+    if (iVar7 < 0) break;
+    uVar16 = uVar16 + 1;
+    uVar17 = (ulonglong)uVar16;
+    ppsVar14 = ppsVar14 + 1;
+  } while ((longlong)ppsVar14 < 0x147fb4da0);
+  iVar7 = 0x10211;
+  if (pVVar3->drivingState != VEH_DRIVE_PLAYER) {
+    iVar7 = 0x211;
   }
-  local_440._36_4_ = (param_2->origin).v[0];
-  local_440._40_4_ = (param_2->origin).v[1];
-  local_440._44_4_ = (param_2->prevOrigin).v[2];
-  pvVar1 = &param_2->angles;
-  AnglesToAxis(pvVar1,(tmat33_t<vec3_t> *)local_440);
+  local_440._36_4_ = (phys->origin).v[0];
+  local_440._40_4_ = (phys->origin).v[1];
+  local_440._44_4_ = (phys->prevOrigin).v[2];
+  angles = &phys->angles;
+  AnglesToAxis(angles,(tmat33_t<vec3_t> *)local_440);
   local_4b8 = 0;
-  lVar21 = (longlong)(int)uVar18;
-  fVar30 = 0.001;
-  if (0 < (int)uVar18) {
-    fVar24 = 2.0;
-    fVar23 = 64.0;
-    fVar33 = 256.0;
-    fVar34 = 0.8;
+  lVar19 = (longlong)(int)uVar16;
+  fVar28 = 0.001;
+  if (0 < (int)uVar16) {
+    fVar22 = 2.0;
+    fVar21 = 64.0;
+    fVar31 = 256.0;
+    fVar32 = 0.8;
     local_4a8 = 0;
-    pfVar12 = param_2->wheelZVel;
-    fVar22 = 0.0;
-    uVar19 = uVar17;
+    pfVar11 = phys->wheelZVel;
+    fVar20 = 0.0;
+    uVar17 = uVar15;
     do {
-      pdVar7 = DVARFLT_vehUGVWheelInfluence;
-      fVar25 = 1.0;
+      pdVar6 = DVARFLT_vehUGVWheelInfluence;
+      fVar23 = 1.0;
       if (DVARFLT_vehUGVWheelInfluence == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -895,28 +893,28 @@ void __cdecl G_VehicleUGV_GroundPlant(gentity_s *param_1,vehicle_physic_t *param
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_vehUGVWheelInfluence);
-      pVVar6 = &param_1->vehicle->pathPos;
-      fVar32 = (float)(pdVar7->current).integer;
-      iVar14 = *(int *)((longlong)pfVar12 + (longlong)pVVar6 + -(longlong)param_2 + 0x660);
-      if (iVar14 < 0) {
+      pVVar5 = &ent->vehicle->pathPos;
+      fVar30 = (float)(pdVar6->current).integer;
+      boneIndex = *(int *)((longlong)pfVar11 + (longlong)pVVar5 + -(longlong)phys + 0x660);
+      if (boneIndex < 0) {
         SL_ConvertToString(*s_wheelTags_ugv[local_4a8]);
-        SL_ConvertToString(param_1->targetname);
+        SL_ConvertToString(ent->targetname);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e34918);
-        iVar14 = *(int *)((longlong)pfVar12 + (longlong)pVVar6 + -(longlong)param_2 + 0x660);
+        boneIndex = *(int *)((longlong)pfVar11 + (longlong)pVVar5 + -(longlong)phys + 0x660);
       }
-      pDVar11 = G_Utils_DObjGetLocalBoneIndexMatrix(param_1,iVar14);
-      if (pDVar11 == (DObjAnimMat *)0x0) {
+      pDVar10 = G_Utils_DObjGetLocalBoneIndexMatrix(ent,boneIndex);
+      if (pDVar10 == (DObjAnimMat *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",
                            0x1a6,ASSERT_TYPE_ASSERT,"(mtx)","%s");
       }
-      local_410.v[0] = (pDVar11->trans).v[0];
-      local_410.v[1] = (pDVar11->trans).v[1];
-      local_410.v[2] = (pDVar11->trans).v[2];
+      local_410.v[0] = (pDVar10->trans).v[0];
+      local_410.v[1] = (pDVar10->trans).v[1];
+      local_410.v[2] = (pDVar10->trans).v[2];
       MatrixTransformVector43
                 (&local_410,(tmat43_t<vec3_t> *)local_440,
                  (vec3_t *)(auStack_208 + (longlong)local_4b8 * 0xc));
-      pdVar7 = DCONST_DVARINT_bg_vehicleDebug;
+      pdVar6 = DCONST_DVARINT_bg_vehicleDebug;
       if (DCONST_DVARINT_bg_vehicleDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -924,21 +922,21 @@ void __cdecl G_VehicleUGV_GroundPlant(gentity_s *param_1,vehicle_physic_t *param
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehicleDebug);
-      if ((pdVar7->current).integer != 0) {
+      if ((pdVar6->current).integer != 0) {
         local_320._0_8_ = 0x3f800000;
         local_320._8_8_ = 0x3f80000000000000;
         local_3a0._0_8_ = 0;
         local_3a0._8_8_ = 0x4000000000000000;
-        local_3a0._16_4_ = fVar24;
-        local_3a0._20_4_ = fVar24;
-        G_DebugBox((vec3_t *)(auStack_208 + (longlong)local_4b8 * 0xc),(Bounds *)local_3a0,fVar22,
+        local_3a0._16_4_ = fVar22;
+        local_3a0._20_4_ = fVar22;
+        G_DebugBox((vec3_t *)(auStack_208 + (longlong)local_4b8 * 0xc),(Bounds *)local_3a0,fVar20,
                    &local_320,1,0);
       }
-      pdVar7 = DCONST_DVARINT_bg_vehicleDebug;
-      local_470.v[1] = (float)*(undefined4 *)(auStack_208 + uVar19 + 4);
-      local_470.v[0] = (float)*(undefined4 *)(auStack_208 + uVar19);
-      local_450.v[2] = *(float *)((longlong)afStack_200 + uVar19) + fVar23;
-      local_470.v[2] = *(float *)((longlong)afStack_200 + uVar19) - fVar33;
+      pdVar6 = DCONST_DVARINT_bg_vehicleDebug;
+      local_470.v[1] = (float)*(undefined4 *)(auStack_208 + uVar17 + 4);
+      local_470.v[0] = (float)*(undefined4 *)(auStack_208 + uVar17);
+      local_450.v[2] = *(float *)((longlong)afStack_200 + uVar17) + fVar21;
+      local_470.v[2] = *(float *)((longlong)afStack_200 + uVar17) - fVar31;
       local_450.v[0] = local_470.v[0];
       local_450.v[1] = local_470.v[1];
       if (DCONST_DVARINT_bg_vehicleDebug == (dvar_t *)0x0) {
@@ -948,29 +946,29 @@ void __cdecl G_VehicleUGV_GroundPlant(gentity_s *param_1,vehicle_physic_t *param
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehicleDebug);
-      if ((pdVar7->current).integer != 0) {
+      if ((pdVar6->current).integer != 0) {
         local_310._0_8_ = 0;
         local_310._8_8_ = 0x3f8000003f800000;
         G_DebugLine(&local_450,&local_470,&local_310,1);
       }
-      G_Main_TraceCapsule(&local_2f8,&local_450,&local_470,&bounds_origin,(int)(param_1->s).number,
-                          iVar8);
-      uVar27 = local_470.v[0];
-      uVar29 = local_470.v[1];
-      fVar9 = fVar20;
-      uVar31 = local_470.v[2];
-      if (local_2f8.fraction < fVar25) {
-        uVar27 = (local_470.v[0] - local_450.v[0]) * local_2f8.fraction + local_450.v[0];
-        uVar29 = (local_470.v[1] - local_450.v[1]) * local_2f8.fraction + local_450.v[1];
-        fVar9 = (float)(local_2f8.surfaceFlags >> 0x13 & 0x3f);
-        uVar31 = (local_470.v[2] - local_450.v[2]) * local_2f8.fraction + local_450.v[2];
+      G_Main_TraceCapsule(&local_2f8,&local_450,&local_470,&bounds_origin,(int)(ent->s).number,iVar7
+                         );
+      uVar25 = local_470.v[0];
+      uVar27 = local_470.v[1];
+      fVar8 = fVar18;
+      uVar29 = local_470.v[2];
+      if (local_2f8.fraction < fVar23) {
+        uVar25 = (local_470.v[0] - local_450.v[0]) * local_2f8.fraction + local_450.v[0];
+        uVar27 = (local_470.v[1] - local_450.v[1]) * local_2f8.fraction + local_450.v[1];
+        fVar8 = (float)(local_2f8.surfaceFlags >> 0x13 & 0x3f);
+        uVar29 = (local_470.v[2] - local_450.v[2]) * local_2f8.fraction + local_450.v[2];
       }
-      pfVar12[0x18] = fVar9;
-      if (param_3 == 0) {
+      pfVar11[0x18] = fVar8;
+      if (gravity == 0) {
 LAB_1420a561a:
-        pfVar12[0xc] = (float)uVar31;
-        *pfVar12 = 0.0;
-        fVar25 = (float)uVar31;
+        pfVar11[0xc] = (float)uVar29;
+        *pfVar11 = 0.0;
+        fVar23 = (float)uVar29;
       }
       else {
         if (level.frameDuration == 0) {
@@ -979,21 +977,21 @@ LAB_1420a561a:
                              ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                              "%s\n\tAccessing frame duration before it\'s been set");
         }
-        *pfVar12 = *pfVar12 - (float)level.frameDuration * fVar34;
+        *pfVar11 = *pfVar11 - (float)level.frameDuration * fVar32;
         if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                              "%s\n\tAccessing frame duration before it\'s been set");
         }
-        fVar25 = (float)level.frameDuration * *pfVar12 * fVar30 + pfVar12[0xc];
-        pfVar12[0xc] = fVar25;
-        if (fVar25 < (float)uVar31) goto LAB_1420a561a;
+        fVar23 = (float)level.frameDuration * *pfVar11 * fVar28 + pfVar11[0xc];
+        pfVar11[0xc] = fVar23;
+        if (fVar23 < (float)uVar29) goto LAB_1420a561a;
       }
-      pdVar7 = DCONST_DVARINT_bg_vehicleDebug;
-      *(undefined4 *)(auStack_178 + uVar19) = uVar27;
-      *(undefined4 *)(auStack_178 + uVar19 + 4) = uVar29;
-      *(float *)((longlong)afStack_170 + uVar19) = fVar25;
+      pdVar6 = DCONST_DVARINT_bg_vehicleDebug;
+      *(undefined4 *)(auStack_178 + uVar17) = uVar25;
+      *(undefined4 *)(auStack_178 + uVar17 + 4) = uVar27;
+      *(float *)((longlong)afStack_170 + uVar17) = fVar23;
       if (DCONST_DVARINT_bg_vehicleDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1001,204 +999,204 @@ LAB_1420a561a:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehicleDebug);
-      if ((pdVar7->current).integer != 0) {
+      if ((pdVar6->current).integer != 0) {
         local_370._0_8_ = 0x3f80000000000000;
         local_370._8_8_ = 0x3f80000000000000;
         local_388._0_8_ = 0;
         local_388._8_8_ = 0x4000000000000000;
-        local_388._16_4_ = fVar24;
-        local_388._20_4_ = fVar24;
-        G_DebugBox((vec3_t *)(auStack_178 + (longlong)local_4b8 * 0xc),(Bounds *)local_388,fVar22,
+        local_388._16_4_ = fVar22;
+        local_388._20_4_ = fVar22;
+        G_DebugBox((vec3_t *)(auStack_178 + (longlong)local_4b8 * 0xc),(Bounds *)local_388,fVar20,
                    &local_370,1,0);
       }
-      fVar25 = *(float *)(auStack_208 + uVar19 + 4);
-      fVar9 = *(float *)((longlong)afStack_200 + uVar19);
+      fVar23 = *(float *)(auStack_208 + uVar17 + 4);
+      fVar8 = *(float *)((longlong)afStack_200 + uVar17);
       local_4b8 = local_4b8 + 1;
       local_4a8 = local_4a8 + 1;
-      fVar2 = *(float *)(auStack_178 + uVar19 + 4);
-      fVar3 = *(float *)((longlong)afStack_170 + uVar19);
-      *(float *)((longlong)local_298 + uVar19) =
-           (*(float *)(auStack_178 + uVar19) - *(float *)(auStack_208 + uVar19)) * fVar32 +
-           *(float *)(auStack_208 + uVar19);
-      *(float *)((longlong)local_298 + uVar19 + 4) = (fVar2 - fVar25) * fVar32 + fVar25;
-      *(float *)((longlong)local_298 + uVar19 + 8) = (fVar3 - fVar9) * fVar32 + fVar9;
-      uVar19 = uVar19 + 0xc;
-      pfVar12 = pfVar12 + 1;
-    } while (local_4a8 < lVar21);
+      fVar1 = *(float *)(auStack_178 + uVar17 + 4);
+      fVar2 = *(float *)((longlong)afStack_170 + uVar17);
+      *(float *)((longlong)local_298 + uVar17) =
+           (*(float *)(auStack_178 + uVar17) - *(float *)(auStack_208 + uVar17)) * fVar30 +
+           *(float *)(auStack_208 + uVar17);
+      *(float *)((longlong)local_298 + uVar17 + 4) = (fVar1 - fVar23) * fVar30 + fVar23;
+      *(float *)((longlong)local_298 + uVar17 + 8) = (fVar2 - fVar8) * fVar30 + fVar8;
+      uVar17 = uVar17 + 0xc;
+      pfVar11 = pfVar11 + 1;
+    } while (local_4a8 < lVar19);
   }
-  auVar35 = ZEXT464(0x3f800000);
-  fVar30 = (local_298[3] + local_274) * 0.5 - (local_280 + local_298[0]) * 0.5;
-  fVar24 = (local_298[4] + local_270) * 0.5 - (local_27c + local_298[1]) * 0.5;
-  fVar22 = (local_298[5] + local_26c) * 0.5 - (local_278 + local_298[2]) * 0.5;
-  auVar26 = ZEXT416((uint)SQRT(fVar24 * fVar24 + fVar30 * fVar30 + fVar22 * fVar22));
-  auVar5 = vcmpss_avx(auVar26,ZEXT416(0x80000000),2);
-  auVar5 = vblendvps_avx(auVar26,ZEXT416(0x3f800000),auVar5);
-  fVar23 = 1.0 / auVar5._0_4_;
-  local_3f0.v[0] = fVar23 * fVar30;
-  local_3f0.v[2] = fVar23 * fVar22;
-  local_3f0.v[1] = fVar23 * fVar24;
-  fVar30 = (local_298[3] + local_298[0]) * 0.5 - (local_280 + local_274) * 0.5;
-  fVar24 = (local_298[4] + local_298[1]) * 0.5 - (local_27c + local_270) * 0.5;
-  auVar28 = ZEXT464(0x80000000);
-  fVar22 = (local_298[5] + local_298[2]) * 0.5 - (local_278 + local_26c) * 0.5;
-  auVar26 = ZEXT416((uint)SQRT(fVar24 * fVar24 + fVar30 * fVar30 + fVar22 * fVar22));
-  auVar5 = vcmpss_avx(auVar26,auVar28._0_16_,2);
-  auVar5 = vblendvps_avx(auVar26,ZEXT416(0x3f800000),auVar5);
-  fVar23 = 1.0 / auVar5._0_4_;
-  local_400.v[0] = fVar23 * fVar30;
-  local_400.v[2] = fVar23 * fVar22;
-  local_400.v[1] = fVar23 * fVar24;
+  auVar33 = ZEXT464(0x3f800000);
+  fVar28 = (local_298[3] + local_274) * 0.5 - (local_280 + local_298[0]) * 0.5;
+  fVar22 = (local_298[4] + local_270) * 0.5 - (local_27c + local_298[1]) * 0.5;
+  fVar20 = (local_298[5] + local_26c) * 0.5 - (local_278 + local_298[2]) * 0.5;
+  auVar24 = ZEXT416((uint)SQRT(fVar22 * fVar22 + fVar28 * fVar28 + fVar20 * fVar20));
+  auVar4 = vcmpss_avx(auVar24,ZEXT416(0x80000000),2);
+  auVar4 = vblendvps_avx(auVar24,ZEXT416(0x3f800000),auVar4);
+  fVar21 = 1.0 / auVar4._0_4_;
+  local_3f0.v[0] = fVar21 * fVar28;
+  local_3f0.v[2] = fVar21 * fVar20;
+  local_3f0.v[1] = fVar21 * fVar22;
+  fVar28 = (local_298[3] + local_298[0]) * 0.5 - (local_280 + local_274) * 0.5;
+  fVar22 = (local_298[4] + local_298[1]) * 0.5 - (local_27c + local_270) * 0.5;
+  auVar26 = ZEXT464(0x80000000);
+  fVar20 = (local_298[5] + local_298[2]) * 0.5 - (local_278 + local_26c) * 0.5;
+  auVar24 = ZEXT416((uint)SQRT(fVar22 * fVar22 + fVar28 * fVar28 + fVar20 * fVar20));
+  auVar4 = vcmpss_avx(auVar24,auVar26._0_16_,2);
+  auVar4 = vblendvps_avx(auVar24,ZEXT416(0x3f800000),auVar4);
+  fVar21 = 1.0 / auVar4._0_4_;
+  local_400.v[0] = fVar21 * fVar28;
+  local_400.v[2] = fVar21 * fVar20;
+  local_400.v[1] = fVar21 * fVar22;
   Vec3Cross(&local_3f0,&local_400,&local_460);
-  fVar30 = local_460.v[1] * local_298[1] + local_460.v[0] * local_298[0] +
+  fVar28 = local_460.v[1] * local_298[1] + local_460.v[0] * local_298[0] +
            local_460.v[2] * local_298[2];
-  local_454 = fVar30;
-  if (1 < lVar21) {
-    lVar15 = 1;
-    if (4 < lVar21) {
-      fVar24 = (pVVar10->vehiclePhysicsDef).suspensionTravel;
-      pfVar12 = local_298 + 5;
-      lVar13 = (lVar21 - 5U >> 2) + 1;
-      lVar15 = lVar13 * 4 + 1;
+  local_454 = fVar28;
+  if (1 < lVar19) {
+    lVar13 = 1;
+    if (4 < lVar19) {
+      fVar22 = (pVVar9->vehiclePhysicsDef).suspensionTravel;
+      pfVar11 = local_298 + 5;
+      lVar12 = (lVar19 - 5U >> 2) + 1;
+      lVar13 = lVar12 * 4 + 1;
       do {
-        fVar22 = local_460.v[0] * pfVar12[-2] + local_460.v[1] * pfVar12[-1] +
-                 local_460.v[2] * *pfVar12;
-        if (fVar24 < fVar22 - fVar30) {
-          fVar30 = fVar22 - fVar24;
-          local_454 = fVar30;
+        fVar20 = local_460.v[0] * pfVar11[-2] + local_460.v[1] * pfVar11[-1] +
+                 local_460.v[2] * *pfVar11;
+        if (fVar22 < fVar20 - fVar28) {
+          fVar28 = fVar20 - fVar22;
+          local_454 = fVar28;
         }
-        fVar22 = local_460.v[0] * pfVar12[1] + local_460.v[1] * pfVar12[2] +
-                 local_460.v[2] * pfVar12[3];
-        if (fVar24 < fVar22 - fVar30) {
-          fVar30 = fVar22 - fVar24;
-          local_454 = fVar30;
+        fVar20 = local_460.v[0] * pfVar11[1] + local_460.v[1] * pfVar11[2] +
+                 local_460.v[2] * pfVar11[3];
+        if (fVar22 < fVar20 - fVar28) {
+          fVar28 = fVar20 - fVar22;
+          local_454 = fVar28;
         }
-        fVar22 = local_460.v[0] * pfVar12[4] + local_460.v[1] * pfVar12[5] +
-                 local_460.v[2] * pfVar12[6];
-        if (fVar24 < fVar22 - fVar30) {
-          fVar30 = fVar22 - fVar24;
-          local_454 = fVar30;
+        fVar20 = local_460.v[0] * pfVar11[4] + local_460.v[1] * pfVar11[5] +
+                 local_460.v[2] * pfVar11[6];
+        if (fVar22 < fVar20 - fVar28) {
+          fVar28 = fVar20 - fVar22;
+          local_454 = fVar28;
         }
-        fVar22 = local_460.v[0] * pfVar12[7] + local_460.v[1] * pfVar12[8] +
-                 local_460.v[2] * pfVar12[9];
-        if (fVar24 < fVar22 - fVar30) {
-          fVar30 = fVar22 - fVar24;
-          local_454 = fVar30;
+        fVar20 = local_460.v[0] * pfVar11[7] + local_460.v[1] * pfVar11[8] +
+                 local_460.v[2] * pfVar11[9];
+        if (fVar22 < fVar20 - fVar28) {
+          fVar28 = fVar20 - fVar22;
+          local_454 = fVar28;
         }
-        pfVar12 = pfVar12 + 0xc;
-        lVar13 = lVar13 + -1;
-      } while (lVar13 != 0);
+        pfVar11 = pfVar11 + 0xc;
+        lVar12 = lVar12 + -1;
+      } while (lVar12 != 0);
     }
-    if (lVar15 < lVar21) {
-      fVar24 = (pVVar10->vehiclePhysicsDef).suspensionTravel;
-      lVar21 = lVar21 - lVar15;
-      pfVar12 = local_298 + lVar15 * 3 + 2;
+    if (lVar13 < lVar19) {
+      fVar22 = (pVVar9->vehiclePhysicsDef).suspensionTravel;
+      lVar19 = lVar19 - lVar13;
+      pfVar11 = local_298 + lVar13 * 3 + 2;
       do {
-        fVar22 = local_460.v[0] * pfVar12[-2] + local_460.v[1] * pfVar12[-1] +
-                 local_460.v[2] * *pfVar12;
-        if (fVar24 < fVar22 - fVar30) {
-          fVar30 = fVar22 - fVar24;
+        fVar20 = local_460.v[0] * pfVar11[-2] + local_460.v[1] * pfVar11[-1] +
+                 local_460.v[2] * *pfVar11;
+        if (fVar22 < fVar20 - fVar28) {
+          fVar28 = fVar20 - fVar22;
         }
-        pfVar12 = pfVar12 + 3;
-        lVar21 = lVar21 + -1;
-        local_454 = fVar30;
-      } while (lVar21 != 0);
+        pfVar11 = pfVar11 + 3;
+        lVar19 = lVar19 + -1;
+        local_454 = fVar28;
+      } while (lVar19 != 0);
     }
   }
-  uVar31 = local_460.v[2];
-  uVar27 = local_460.v[1];
-  uVar29 = local_460.v[0];
+  uVar29 = local_460.v[2];
+  uVar25 = local_460.v[1];
+  uVar27 = local_460.v[0];
   Vec3Cross(&local_460,(vec3_t *)local_440,(vec3_t *)(local_440 + 0xc));
-  auVar26 = ZEXT416((uint)SQRT((float)local_440._12_4_ * (float)local_440._12_4_ +
+  auVar24 = ZEXT416((uint)SQRT((float)local_440._12_4_ * (float)local_440._12_4_ +
                                (float)local_440._16_4_ * (float)local_440._16_4_ +
                                (float)local_440._20_4_ * (float)local_440._20_4_));
-  auVar5 = vcmpss_avx(auVar26,auVar28._0_16_,2);
-  auVar5 = vblendvps_avx(auVar26,auVar35._0_16_,auVar5);
-  fVar24 = auVar35._0_4_ / auVar5._0_4_;
-  local_440._12_4_ = (float)local_440._12_4_ * fVar24;
-  local_440._20_4_ = (float)local_440._20_4_ * fVar24;
-  local_440._16_4_ = (float)local_440._16_4_ * fVar24;
+  auVar4 = vcmpss_avx(auVar24,auVar26._0_16_,2);
+  auVar4 = vblendvps_avx(auVar24,auVar33._0_16_,auVar4);
+  fVar22 = auVar33._0_4_ / auVar4._0_4_;
+  local_440._12_4_ = (float)local_440._12_4_ * fVar22;
+  local_440._20_4_ = (float)local_440._20_4_ * fVar22;
+  local_440._16_4_ = (float)local_440._16_4_ * fVar22;
   Vec3Cross((vec3_t *)(local_440 + 0xc),&local_460,(vec3_t *)local_440);
-  auVar26 = ZEXT416((uint)SQRT((float)local_440._0_4_ * (float)local_440._0_4_ +
+  auVar24 = ZEXT416((uint)SQRT((float)local_440._0_4_ * (float)local_440._0_4_ +
                                (float)local_440._4_4_ * (float)local_440._4_4_ +
                                (float)local_440._8_4_ * (float)local_440._8_4_));
-  auVar5 = vcmpss_avx(auVar26,auVar28._0_16_,2);
-  auVar5 = vblendvps_avx(auVar26,auVar35._0_16_,auVar5);
-  fVar24 = auVar35._0_4_ / auVar5._0_4_;
-  local_440._0_4_ = (float)local_440._0_4_ * fVar24;
-  local_440._8_4_ = (float)local_440._8_4_ * fVar24;
-  local_440._4_4_ = (float)local_440._4_4_ * fVar24;
-  fVar24 = G_Vehicle_GetDeltaTime();
-  auVar28 = ZEXT1664(CONCAT124(auVar35._4_12_,auVar35._0_4_ / fVar24));
+  auVar4 = vcmpss_avx(auVar24,auVar26._0_16_,2);
+  auVar4 = vblendvps_avx(auVar24,auVar33._0_16_,auVar4);
+  fVar22 = auVar33._0_4_ / auVar4._0_4_;
+  local_440._0_4_ = (float)local_440._0_4_ * fVar22;
+  local_440._8_4_ = (float)local_440._8_4_ * fVar22;
+  local_440._4_4_ = (float)local_440._4_4_ * fVar22;
+  fVar22 = G_Vehicle_GetDeltaTime();
+  auVar26 = ZEXT1664(CONCAT124(auVar33._4_12_,auVar33._0_4_ / fVar22));
   AxisToAngles((tmat33_t<vec3_t> *)local_440,&local_3b0);
-  fVar22 = Dvar_GetFloat_Internal_DebugName(DVARFLT_vehUGVPitchTrack,"vehUGVPitchTrack");
-  fVar22 = DiffTrackAngle(local_3b0.v[0],(param_2->prevAngles).v[0],fVar22,fVar24);
-  pvVar1->v[0] = fVar22;
-  fVar22 = Dvar_GetFloat_Internal_DebugName(DVARFLT_vehUGVRollTrack,"vehUGVRollTrack");
-  fVar24 = DiffTrackAngle(local_3b0.v[2],(param_2->prevAngles).v[2],fVar22,fVar24);
-  (param_2->angles).v[2] = fVar24;
-  fVar24 = I_fclamp(pvVar1->v[0],-60.0,60.0);
-  pvVar1->v[0] = fVar24;
-  fVar24 = I_fclamp((param_2->angles).v[2],-60.0,60.0);
-  fVar22 = -1.0;
-  (param_2->angles).v[2] = fVar24;
-  if (pVVar4->drivingState != VEH_DRIVE_PLAYER) {
-    if (ABS((float)uVar31) <= 0.001) {
-      fVar24 = (param_2->origin).v[2];
+  fVar20 = Dvar_GetFloat_Internal_DebugName(DVARFLT_vehUGVPitchTrack,"vehUGVPitchTrack");
+  fVar20 = DiffTrackAngle(local_3b0.v[0],(phys->prevAngles).v[0],fVar20,fVar22);
+  angles->v[0] = fVar20;
+  fVar20 = Dvar_GetFloat_Internal_DebugName(DVARFLT_vehUGVRollTrack,"vehUGVRollTrack");
+  fVar22 = DiffTrackAngle(local_3b0.v[2],(phys->prevAngles).v[2],fVar20,fVar22);
+  (phys->angles).v[2] = fVar22;
+  fVar22 = I_fclamp(angles->v[0],-60.0,60.0);
+  angles->v[0] = fVar22;
+  fVar22 = I_fclamp((phys->angles).v[2],-60.0,60.0);
+  fVar20 = -1.0;
+  (phys->angles).v[2] = fVar22;
+  if (pVVar3->drivingState != VEH_DRIVE_PLAYER) {
+    if (ABS((float)uVar29) <= 0.001) {
+      fVar22 = (phys->origin).v[2];
     }
     else {
-      fVar24 = (((float)uVar29 * (param_2->origin).v[0] + (float)uVar27 * (param_2->origin).v[1]) -
-               fVar30) * (-1.0 / (float)uVar31);
-      (param_2->origin).v[2] = fVar24;
+      fVar22 = (((float)uVar27 * (phys->origin).v[0] + (float)uVar25 * (phys->origin).v[1]) - fVar28
+               ) * (-1.0 / (float)uVar29);
+      (phys->origin).v[2] = fVar22;
     }
-    if (((uint)fVar24 & 0x7f800000) == 0x7f800000) {
+    if (((uint)fVar22 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",0x264
                          ,ASSERT_TYPE_SANITY,"( !IS_NAN( phys->origin[2] ) )","%s");
     }
   }
-  AnglesSubtract(&param_2->angles,&param_2->prevAngles,&param_2->rotVel);
-  fVar24 = auVar28._0_4_;
-  (param_2->rotVel).v[0] = fVar24 * (param_2->rotVel).v[0];
-  (param_2->rotVel).v[1] = fVar24 * (param_2->rotVel).v[1];
-  (param_2->rotVel).v[2] = fVar24 * (param_2->rotVel).v[2];
-  iVar8 = Dvar_GetInt_Internal_DebugName(DCONST_DVARINT_bg_vehicleDebug,"bg_vehicleDebug");
-  uVar19 = uVar17;
-  if (iVar8 != 0) {
+  AnglesSubtract(&phys->angles,&phys->prevAngles,&phys->rotVel);
+  fVar22 = auVar26._0_4_;
+  (phys->rotVel).v[0] = fVar22 * (phys->rotVel).v[0];
+  (phys->rotVel).v[1] = fVar22 * (phys->rotVel).v[1];
+  (phys->rotVel).v[2] = fVar22 * (phys->rotVel).v[2];
+  iVar7 = Dvar_GetInt_Internal_DebugName(DCONST_DVARINT_bg_vehicleDebug,"bg_vehicleDebug");
+  uVar17 = uVar15;
+  if (iVar7 != 0) {
     do {
-      uVar18 = (uint)uVar19;
-      if (3 < (uint)fVar20) {
+      uVar16 = (uint)uVar17;
+      if (3 < (uint)fVar18) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x155,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
       }
-      *(undefined4 *)(local_3e0 + uVar17) = *(undefined4 *)((longlong)local_298 + uVar17);
-      *(undefined4 *)(local_3e0 + uVar17 + 4) = *(undefined4 *)((longlong)local_298 + uVar17 + 4);
-      *(undefined4 *)((longlong)&fStack_3d8 + uVar17) =
-           *(undefined4 *)((longlong)local_298 + uVar17 + 8);
-      if (3 < uVar18) {
+      *(undefined4 *)(local_3e0 + uVar15) = *(undefined4 *)((longlong)local_298 + uVar15);
+      *(undefined4 *)(local_3e0 + uVar15 + 4) = *(undefined4 *)((longlong)local_298 + uVar15 + 4);
+      *(undefined4 *)((longlong)&fStack_3d8 + uVar15) =
+           *(undefined4 *)((longlong)local_298 + uVar15 + 8);
+      if (3 < uVar16) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x155,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
       }
-      if (3 < uVar18) {
+      if (3 < uVar16) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x155,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
       }
-      *(float *)((longlong)&fStack_3d8 + uVar17) =
-           (((float)uVar29 * *(float *)(local_3e0 + uVar17) +
-            (float)uVar27 * *(float *)(local_3e0 + uVar17 + 4)) - fVar30) * (fVar22 / (float)uVar31)
+      *(float *)((longlong)&fStack_3d8 + uVar15) =
+           (((float)uVar27 * *(float *)(local_3e0 + uVar15) +
+            (float)uVar25 * *(float *)(local_3e0 + uVar15 + 4)) - fVar28) * (fVar20 / (float)uVar29)
       ;
-      uVar17 = uVar17 + 0xc;
-      fVar20 = (float)(uVar18 + 1);
-      uVar19 = (ulonglong)(uint)fVar20;
-    } while ((int)fVar20 < 4);
+      uVar15 = uVar15 + 0xc;
+      fVar18 = (float)(uVar16 + 1);
+      uVar17 = (ulonglong)(uint)fVar18;
+    } while ((int)fVar18 < 4);
     local_360._0_8_ = 0x3f8000003f800000;
     local_360._8_8_ = 0x3f80000000000000;
     G_DebugLine((vec3_t *)local_3e0,&local_3d4,&local_360,1);
@@ -1258,7 +1256,7 @@ LAB_1420a561a:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleUGV_UpdatePlayerMove(Vehicle *param_1)
+void __cdecl G_VehicleUGV_UpdatePlayerMove(Vehicle *veh)
 
 {
   vec3_t *pvVar1;
@@ -1275,17 +1273,17 @@ void __cdecl G_VehicleUGV_UpdatePlayerMove(Vehicle *param_1)
   float *pfVar11;
   longlong lVar12;
   float fVar13;
-  float fVar14;
-  undefined1 auVar15 [16];
+  float frameTime;
+  undefined1 auVar14 [16];
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
-  undefined1 auVar20 [64];
+  undefined1 auVar19 [64];
+  float fVar20;
   float fVar21;
-  float fVar22;
+  undefined1 auVar22 [64];
   undefined1 auVar23 [64];
-  undefined1 auVar24 [64];
   undefined1 auStackY_168 [32];
   vec3_t local_120;
   undefined1 local_110 [12];
@@ -1297,19 +1295,19 @@ void __cdecl G_VehicleUGV_UpdatePlayerMove(Vehicle *param_1)
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",0x282,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  bVar6 = BGVehicles::PhysicsIsValid(param_1->physicsVehicle);
+  bVar6 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
   if (bVar6) {
-    if (param_1->ent == (gentity_s *)0x0) {
+    if (veh->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",0x291
                          ,ASSERT_TYPE_ASSERT,"(veh->ent)","%s");
     }
-    uVar3 = (param_1->ent->r).ownerNum.number;
+    uVar3 = (veh->ent->r).ownerNum.number;
     if (uVar3 != 0) {
       if (0x7ff < uVar3 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -1336,8 +1334,8 @@ void __cdecl G_VehicleUGV_UpdatePlayerMove(Vehicle *param_1)
                            ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      if ((param_1->ent->r).ownerNum.number != 0) {
-        pgVar8 = EntHandle::ent(&(param_1->ent->r).ownerNum);
+      if ((veh->ent->r).ownerNum.number != 0) {
+        pgVar8 = EntHandle::ent(&(veh->ent->r).ownerNum);
         if (pgVar8 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",
@@ -1345,29 +1343,28 @@ void __cdecl G_VehicleUGV_UpdatePlayerMove(Vehicle *param_1)
         }
         if (pgVar8->client != (gclient_s *)0x0) {
           auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)(pgVar8->client->sess).cmd.forwardmove));
-          fVar17 = auVar5._0_4_;
-          auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)(pgVar8->client->sess).cmd.rightmove));
           fVar16 = auVar5._0_4_;
-          fVar13 = SQRT((fVar16 * fVar16 + fVar17 * fVar17) * 6.200012e-05);
+          auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)(pgVar8->client->sess).cmd.rightmove));
+          fVar15 = auVar5._0_4_;
+          fVar13 = SQRT((fVar15 * fVar15 + fVar16 * fVar16) * 6.200012e-05);
           auVar5 = vcmpss_avx(ZEXT416((uint)fVar13),ZEXT416(0x80000000),2);
           auVar5 = vblendvps_avx(ZEXT416((uint)fVar13),SUB6416(ZEXT464(0x3f800000),0),auVar5);
-          fVar19 = 1.0 / auVar5._0_4_;
-          local_120.v[0] = fVar16 * 0.007874016 * fVar19;
-          local_120.v[1] = fVar17 * 0.007874016 * fVar19;
-          fVar16 = 0.0;
+          fVar18 = 1.0 / auVar5._0_4_;
+          local_120.v[0] = fVar15 * 0.007874016 * fVar18;
+          local_120.v[1] = fVar16 * 0.007874016 * fVar18;
+          fVar15 = 0.0;
           local_120.v[2] = 0.0;
           fVar13 = I_fclamp(fVar13,0.0,1.0);
           this = GVehicles::ms_gVehiclesSystem;
           if (GVehicles::ms_gVehiclesSystem != (GVehicles *)0x0) {
-            if (fVar16 < fVar13) {
+            if (fVar15 < fVar13) {
               G_VehicleUGV_CalcTargetVelocity
-                        (param_1,&local_120,fVar13,param_1->ent->vehicle->topSpeedForward,&local_e8)
-              ;
-              GVehicles::PhysicsSetLinearVelocity(this,param_1->physicsVehicle,&local_e8);
+                        (veh,&local_120,fVar13,veh->ent->vehicle->topSpeedForward,&local_e8);
+              GVehicles::PhysicsSetLinearVelocity(this,veh->physicsVehicle,&local_e8);
             }
-            GVehicles::PhysicsSetInputControl(this,param_1->physicsVehicle,2,0.0);
-            GVehicles::PhysicsSetInputControl(this,param_1->physicsVehicle,1,0.0);
-            GVehicles::PhysicsSetInputControl(this,param_1->physicsVehicle,0,fVar13);
+            GVehicles::PhysicsSetInputControl(this,veh->physicsVehicle,2,0.0);
+            GVehicles::PhysicsSetInputControl(this,veh->physicsVehicle,1,0.0);
+            GVehicles::PhysicsSetInputControl(this,veh->physicsVehicle,0,fVar13);
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -1383,10 +1380,10 @@ void __cdecl G_VehicleUGV_UpdatePlayerMove(Vehicle *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",0x292,
                        ASSERT_TYPE_ASSERT,"(veh->ent->r.ownerNum.isDefined())","%s");
   }
-  auVar23 = ZEXT1264(ZEXT812(0));
+  auVar22 = ZEXT1264(ZEXT812(0));
   fVar13 = 0.0;
-  pVVar9 = G_Vehicle_GetServerDef(param_1->defIndex);
-  pgVar8 = param_1->ent;
+  pVVar9 = G_Vehicle_GetServerDef(veh->defIndex);
+  pgVar8 = veh->ent;
   if (pgVar8 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_ugv_sp.cpp",0x2c7,
@@ -1428,150 +1425,150 @@ void __cdecl G_VehicleUGV_UpdatePlayerMove(Vehicle *param_1)
       }
       auVar5 = *(undefined1 (*) [16])&(pgVar8->r).box;
       unique0x0000d400 = *(undefined8 *)((longlong)&(pgVar8->r).box.halfSize + 4);
-      auVar15 = vshufps_avx(auVar5,auVar5,0xff);
-      auStack_104._0_4_ = auVar15._0_4_;
-      fVar16 = auVar23._0_4_;
+      auVar14 = vshufps_avx(auVar5,auVar5,0xff);
+      auStack_104._0_4_ = auVar14._0_4_;
+      fVar15 = auVar22._0_4_;
       local_110 = auVar5._0_12_;
-      if ((float)auStack_104._0_4_ < fVar16) {
+      if ((float)auStack_104._0_4_ < fVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x348,
                            ASSERT_TYPE_ASSERT,"(bounds->halfSize[0] >= 0.0f)","%s");
       }
-      if ((float)auStack_104._4_4_ < fVar16) {
+      if ((float)auStack_104._4_4_ < fVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x349,
                            ASSERT_TYPE_ASSERT,"(bounds->halfSize[1] >= 0.0f)","%s");
       }
       fStack_fc = (float)((ulonglong)unique0x0000d400 >> 0x20);
-      if (fStack_fc < fVar16) {
+      if (fStack_fc < fVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x34a,
                            ASSERT_TYPE_ASSERT,"(bounds->halfSize[2] >= 0.0f)","%s");
       }
-      auVar15 = vmaxss_avx(ZEXT416((uint)auStack_104._4_4_),ZEXT416((uint)auStack_104._0_4_));
-      auStack_104._0_4_ = auVar15._0_4_;
-      auVar15 = vmaxss_avx(ZEXT416((uint)((float)auStack_104._0_4_ - fStack_fc)),auVar23._0_16_);
+      auVar14 = vmaxss_avx(ZEXT416((uint)auStack_104._4_4_),ZEXT416((uint)auStack_104._0_4_));
+      auStack_104._0_4_ = auVar14._0_4_;
+      auVar14 = vmaxss_avx(ZEXT416((uint)((float)auStack_104._0_4_ - fStack_fc)),auVar22._0_16_);
       local_110._8_4_ = auVar5._8_4_;
       local_110._0_8_ = auVar5._0_8_;
-      local_110._8_4_ = auVar15._0_4_ + (float)local_110._8_4_;
-      fStack_fc = fStack_fc + auVar15._0_4_;
+      local_110._8_4_ = auVar14._0_4_ + (float)local_110._8_4_;
+      fStack_fc = fStack_fc + auVar14._0_4_;
       auStack_104._4_4_ = auStack_104._0_4_;
       GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
       ::ClearFlagInternal(&(pgVar10->client->ps).eFlags,GameModeFlagValues::ms_spValue,0x1c);
       bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
               TestFlagInternal(&(pgVar10->client->ps).pm_flags,ACTIVE,0x10);
-      auVar24 = ZEXT464(0x3f800000);
+      auVar23 = ZEXT464(0x3f800000);
       if ((!bVar6) &&
          (bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
                   ::TestFlagInternal(&(pgVar10->client->ps).pm_flags,ACTIVE,0xf), !bVar6)) {
         auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)(pgVar10->client->sess).cmd.rightmove));
-        fVar19 = auVar5._0_4_;
+        fVar18 = auVar5._0_4_;
         auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)(pgVar10->client->sess).cmd.forwardmove));
-        fVar17 = auVar5._0_4_;
-        fVar13 = SQRT((fVar19 * fVar19 + fVar17 * fVar17) * 6.200012e-05);
+        fVar16 = auVar5._0_4_;
+        fVar13 = SQRT((fVar18 * fVar18 + fVar16 * fVar16) * 6.200012e-05);
         auVar5 = vcmpss_avx(ZEXT416((uint)fVar13),ZEXT416(0x80000000),2);
-        auVar5 = vblendvps_avx(ZEXT416((uint)fVar13),auVar24._0_16_,auVar5);
-        fVar16 = auVar24._0_4_ / auVar5._0_4_;
-        local_120.v[0] = fVar19 * 0.007874016 * fVar16;
-        local_120.v[1] = fVar17 * 0.007874016 * fVar16;
-        local_120.v[2] = (float)auVar23._0_4_;
-        fVar13 = I_fclamp(fVar13,0.0,auVar24._0_4_);
+        auVar5 = vblendvps_avx(ZEXT416((uint)fVar13),auVar23._0_16_,auVar5);
+        fVar15 = auVar23._0_4_ / auVar5._0_4_;
+        local_120.v[0] = fVar18 * 0.007874016 * fVar15;
+        local_120.v[1] = fVar16 * 0.007874016 * fVar15;
+        local_120.v[2] = (float)auVar22._0_4_;
+        fVar13 = I_fclamp(fVar13,0.0,auVar23._0_4_);
       }
-      local_f8.v[0] = (float)auVar23._0_4_;
-      if (param_1->joltTime <= local_f8.v[0]) {
+      local_f8.v[0] = (float)auVar22._0_4_;
+      if (veh->joltTime <= local_f8.v[0]) {
         if (local_120.v[1] < local_f8.v[0]) {
-          fVar16 = pgVar8->vehicle->topSpeedReverse;
+          fVar15 = pgVar8->vehicle->topSpeedReverse;
         }
         else {
-          fVar16 = pgVar8->vehicle->topSpeedForward;
+          fVar15 = pgVar8->vehicle->topSpeedForward;
         }
-        fVar19 = pVVar9->accel;
+        fVar18 = pVVar9->accel;
       }
       else {
-        fVar16 = param_1->joltSpeed;
-        fVar19 = param_1->joltDecel;
+        fVar15 = veh->joltSpeed;
+        fVar18 = veh->joltDecel;
       }
       local_f8.v[1] = local_f8.v[0];
       local_f8.v[2] = local_f8.v[0];
       if (local_f8.v[0] < fVar13) {
-        G_VehicleUGV_CalcTargetVelocity(param_1,&local_120,fVar13,fVar16,&local_f8);
+        G_VehicleUGV_CalcTargetVelocity(veh,&local_120,fVar13,fVar15,&local_f8);
       }
       G_VehicleUGV_CalcRotAccel(pgVar8,&local_f8,&local_e8);
-      fVar14 = G_Vehicle_GetDeltaTime();
-      (param_1->phys).rotVel.v[0] = fVar14 * local_e8.v[0] + (param_1->phys).rotVel.v[0];
-      fVar13 = fVar14 * local_e8.v[1] + (param_1->phys).rotVel.v[1];
-      (param_1->phys).rotVel.v[1] = fVar13;
-      auVar20 = ZEXT1664(CONCAT124(auVar24._4_12_,auVar24._0_4_ / fVar14));
-      (param_1->phys).rotVel.v[2] = fVar14 * local_e8.v[2] + (param_1->phys).rotVel.v[2];
-      fVar13 = (fVar14 * fVar13 + (param_1->phys).prevAngles.v[1]) * 0.0027777778;
+      frameTime = G_Vehicle_GetDeltaTime();
+      (veh->phys).rotVel.v[0] = frameTime * local_e8.v[0] + (veh->phys).rotVel.v[0];
+      fVar13 = frameTime * local_e8.v[1] + (veh->phys).rotVel.v[1];
+      (veh->phys).rotVel.v[1] = fVar13;
+      auVar19 = ZEXT1664(CONCAT124(auVar23._4_12_,auVar23._0_4_ / frameTime));
+      (veh->phys).rotVel.v[2] = frameTime * local_e8.v[2] + (veh->phys).rotVel.v[2];
+      fVar13 = (frameTime * fVar13 + (veh->phys).prevAngles.v[1]) * 0.0027777778;
       auVar5._8_8_ = 0;
       auVar5._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar15._4_12_ = SUB1612(auVar5 << 0x40,4);
-      auVar15._0_4_ = fVar13 + 0.5;
-      auVar5 = vroundss_avx(ZEXT816(0),auVar15,1);
-      pvVar1 = &(param_1->phys).angles;
-      (param_1->phys).angles.v[1] = (fVar13 - auVar5._0_4_) * 360.0;
+      auVar14._4_12_ = SUB1612(auVar5 << 0x40,4);
+      auVar14._0_4_ = fVar13 + 0.5;
+      auVar5 = vroundss_avx(ZEXT816(0),auVar14,1);
+      pvVar1 = &(veh->phys).angles;
+      (veh->phys).angles.v[1] = (fVar13 - auVar5._0_4_) * 360.0;
       pvVar1->v[0] = 0.0;
-      (param_1->phys).angles.v[2] = 0.0;
+      (veh->phys).angles.v[2] = 0.0;
       AnglesToAxis(pvVar1,(tmat33_t<vec3_t> *)&local_d8);
-      fVar13 = local_f8.v[0] - (param_1->phys).vel.v[0];
-      (param_1->phys).accel.v[0] = fVar13;
-      (param_1->phys).accel.v[1] = local_f8.v[1] - (param_1->phys).vel.v[1];
-      (param_1->phys).accel.v[2] = local_f8.v[2] - (param_1->phys).vel.v[2];
-      fVar17 = auVar20._0_4_;
-      fVar13 = fVar13 * fVar17;
-      (param_1->phys).accel.v[0] = fVar13;
-      fVar16 = fVar17 * (param_1->phys).accel.v[1];
-      (param_1->phys).accel.v[1] = fVar16;
-      fVar17 = fVar17 * (param_1->phys).accel.v[2];
-      (param_1->phys).accel.v[2] = fVar17;
-      fVar16 = SQRT(fVar16 * fVar16 + fVar13 * fVar13 + fVar17 * fVar17);
-      auVar5 = vcmpss_avx(ZEXT416((uint)fVar16),ZEXT416(0x80000000),2);
-      auVar5 = vblendvps_avx(ZEXT416((uint)fVar16),auVar24._0_16_,auVar5);
-      fVar17 = auVar24._0_4_ / auVar5._0_4_;
-      (param_1->phys).accel.v[0] = fVar17 * fVar13;
-      (param_1->phys).accel.v[1] = fVar17 * (param_1->phys).accel.v[1];
-      (param_1->phys).accel.v[2] = fVar17 * (param_1->phys).accel.v[2];
-      local_d8._36_4_ = auVar23._0_4_;
+      fVar13 = local_f8.v[0] - (veh->phys).vel.v[0];
+      (veh->phys).accel.v[0] = fVar13;
+      (veh->phys).accel.v[1] = local_f8.v[1] - (veh->phys).vel.v[1];
+      (veh->phys).accel.v[2] = local_f8.v[2] - (veh->phys).vel.v[2];
+      fVar16 = auVar19._0_4_;
+      fVar13 = fVar13 * fVar16;
+      (veh->phys).accel.v[0] = fVar13;
+      fVar15 = fVar16 * (veh->phys).accel.v[1];
+      (veh->phys).accel.v[1] = fVar15;
+      fVar16 = fVar16 * (veh->phys).accel.v[2];
+      (veh->phys).accel.v[2] = fVar16;
+      fVar15 = SQRT(fVar15 * fVar15 + fVar13 * fVar13 + fVar16 * fVar16);
+      auVar5 = vcmpss_avx(ZEXT416((uint)fVar15),ZEXT416(0x80000000),2);
+      auVar5 = vblendvps_avx(ZEXT416((uint)fVar15),auVar23._0_16_,auVar5);
+      fVar16 = auVar23._0_4_ / auVar5._0_4_;
+      (veh->phys).accel.v[0] = fVar16 * fVar13;
+      (veh->phys).accel.v[1] = fVar16 * (veh->phys).accel.v[1];
+      (veh->phys).accel.v[2] = fVar16 * (veh->phys).accel.v[2];
+      local_d8._36_4_ = auVar22._0_4_;
       local_d8._40_4_ = local_d8._36_4_;
       local_d8._44_4_ = local_d8._36_4_;
-      fVar19 = I_fclamp(fVar16,-fVar19,fVar19);
-      fVar13 = fVar19 * (param_1->phys).accel.v[0];
-      (param_1->phys).accel.v[0] = fVar13;
-      fVar16 = fVar19 * (param_1->phys).accel.v[1];
-      (param_1->phys).accel.v[1] = fVar16;
-      fVar19 = fVar19 * (param_1->phys).accel.v[2];
-      (param_1->phys).accel.v[2] = fVar19;
-      (param_1->phys).bodyAccel.v[0] =
-           fVar16 * (float)local_d8._4_4_ + fVar13 * (float)local_d8._0_4_ +
-           fVar19 * (float)local_d8._8_4_;
-      (param_1->phys).bodyAccel.v[1] =
-           (float)local_d8._16_4_ * (param_1->phys).accel.v[1] +
-           (float)local_d8._12_4_ * (param_1->phys).accel.v[0] +
-           (float)local_d8._20_4_ * (param_1->phys).accel.v[2];
-      (param_1->phys).bodyAccel.v[2] =
-           (float)local_d8._28_4_ * (param_1->phys).accel.v[1] +
-           (float)local_d8._24_4_ * (param_1->phys).accel.v[0] +
-           (float)local_d8._32_4_ * (param_1->phys).accel.v[2];
-      fVar13 = fVar14 * (param_1->phys).accel.v[0] + (param_1->phys).vel.v[0];
-      (param_1->phys).vel.v[0] = fVar13;
-      fVar16 = fVar14 * (param_1->phys).accel.v[1] + (param_1->phys).vel.v[1];
-      (param_1->phys).vel.v[1] = fVar16;
-      fVar19 = fVar14 * (param_1->phys).accel.v[2] + (param_1->phys).vel.v[2];
-      (param_1->phys).vel.v[2] = fVar19;
-      (param_1->phys).bodyVel.v[0] =
-           fVar16 * (float)local_d8._4_4_ + fVar13 * (float)local_d8._0_4_ +
-           fVar19 * (float)local_d8._8_4_;
-      (param_1->phys).bodyVel.v[1] =
-           (float)local_d8._16_4_ * (param_1->phys).vel.v[1] +
-           (float)local_d8._12_4_ * (param_1->phys).vel.v[0] +
-           (float)local_d8._20_4_ * (param_1->phys).vel.v[2];
-      (param_1->phys).bodyVel.v[2] =
-           (float)local_d8._28_4_ * (param_1->phys).vel.v[1] +
-           (float)local_d8._24_4_ * (param_1->phys).vel.v[0] +
-           (float)local_d8._32_4_ * (param_1->phys).vel.v[2];
-      if ((((param_1->phys).vel.v[0] != 0.0) || ((param_1->phys).vel.v[1] != 0.0)) ||
-         ((param_1->phys).vel.v[2] != 0.0)) {
+      fVar18 = I_fclamp(fVar15,-fVar18,fVar18);
+      fVar13 = fVar18 * (veh->phys).accel.v[0];
+      (veh->phys).accel.v[0] = fVar13;
+      fVar15 = fVar18 * (veh->phys).accel.v[1];
+      (veh->phys).accel.v[1] = fVar15;
+      fVar18 = fVar18 * (veh->phys).accel.v[2];
+      (veh->phys).accel.v[2] = fVar18;
+      (veh->phys).bodyAccel.v[0] =
+           fVar15 * (float)local_d8._4_4_ + fVar13 * (float)local_d8._0_4_ +
+           fVar18 * (float)local_d8._8_4_;
+      (veh->phys).bodyAccel.v[1] =
+           (float)local_d8._16_4_ * (veh->phys).accel.v[1] +
+           (float)local_d8._12_4_ * (veh->phys).accel.v[0] +
+           (float)local_d8._20_4_ * (veh->phys).accel.v[2];
+      (veh->phys).bodyAccel.v[2] =
+           (float)local_d8._28_4_ * (veh->phys).accel.v[1] +
+           (float)local_d8._24_4_ * (veh->phys).accel.v[0] +
+           (float)local_d8._32_4_ * (veh->phys).accel.v[2];
+      fVar13 = frameTime * (veh->phys).accel.v[0] + (veh->phys).vel.v[0];
+      (veh->phys).vel.v[0] = fVar13;
+      fVar15 = frameTime * (veh->phys).accel.v[1] + (veh->phys).vel.v[1];
+      (veh->phys).vel.v[1] = fVar15;
+      fVar18 = frameTime * (veh->phys).accel.v[2] + (veh->phys).vel.v[2];
+      (veh->phys).vel.v[2] = fVar18;
+      (veh->phys).bodyVel.v[0] =
+           fVar15 * (float)local_d8._4_4_ + fVar13 * (float)local_d8._0_4_ +
+           fVar18 * (float)local_d8._8_4_;
+      (veh->phys).bodyVel.v[1] =
+           (float)local_d8._16_4_ * (veh->phys).vel.v[1] +
+           (float)local_d8._12_4_ * (veh->phys).vel.v[0] +
+           (float)local_d8._20_4_ * (veh->phys).vel.v[2];
+      (veh->phys).bodyVel.v[2] =
+           (float)local_d8._28_4_ * (veh->phys).vel.v[1] +
+           (float)local_d8._24_4_ * (veh->phys).vel.v[0] +
+           (float)local_d8._32_4_ * (veh->phys).vel.v[2];
+      if ((((veh->phys).vel.v[0] != 0.0) || ((veh->phys).vel.v[1] != 0.0)) ||
+         ((veh->phys).vel.v[2] != 0.0)) {
         G_VehicleUGV_GroundTrace(pgVar8);
         pVVar4 = pgVar8->vehicle;
         if (s_phys_ugv.onGround == 0) {
@@ -1583,43 +1580,43 @@ void __cdecl G_VehicleUGV_UpdatePlayerMove(Vehicle *param_1)
         }
         else {
           fVar13 = (pVVar4->phys).vel.v[1];
-          fVar16 = (pVVar4->phys).vel.v[0];
-          fVar19 = (pVVar4->phys).vel.v[2];
-          fVar21 = SQRT(fVar16 * fVar16 + fVar13 * fVar13 + fVar19 * fVar19);
+          fVar15 = (pVVar4->phys).vel.v[0];
+          fVar18 = (pVVar4->phys).vel.v[2];
+          fVar20 = SQRT(fVar15 * fVar15 + fVar13 * fVar13 + fVar18 * fVar18);
           G_VehicleUGV_ClipVelocity
                     (&(pVVar4->phys).vel,&s_phys_ugv.groundTrace.normal,&(pVVar4->phys).vel);
-          fVar17 = (pVVar4->phys).vel.v[1];
-          fVar18 = (pVVar4->phys).vel.v[0];
+          fVar16 = (pVVar4->phys).vel.v[1];
+          fVar17 = (pVVar4->phys).vel.v[0];
           fVar2 = (pVVar4->phys).vel.v[2];
-          fVar22 = auVar23._0_4_;
-          if (fVar22 < fVar18 * fVar16 + fVar17 * fVar13 + fVar2 * fVar19) {
-            auVar15 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar17 * fVar17 + fVar2 * fVar2));
-            auVar5 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
-            auVar5 = vblendvps_avx(auVar15,auVar24._0_16_,auVar5);
-            fVar13 = auVar24._0_4_ / auVar5._0_4_;
-            (pVVar4->phys).vel.v[0] = fVar13 * fVar18;
-            (pVVar4->phys).vel.v[1] = fVar13 * fVar17;
+          fVar21 = auVar22._0_4_;
+          if (fVar21 < fVar17 * fVar15 + fVar16 * fVar13 + fVar2 * fVar18) {
+            auVar14 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar16 * fVar16 + fVar2 * fVar2));
+            auVar5 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
+            auVar5 = vblendvps_avx(auVar14,auVar23._0_16_,auVar5);
+            fVar13 = auVar23._0_4_ / auVar5._0_4_;
+            (pVVar4->phys).vel.v[0] = fVar13 * fVar17;
+            (pVVar4->phys).vel.v[1] = fVar13 * fVar16;
             (pVVar4->phys).vel.v[2] = fVar13 * fVar2;
-            (pVVar4->phys).vel.v[0] = fVar21 * (pVVar4->phys).vel.v[0];
-            (pVVar4->phys).vel.v[1] = fVar21 * (pVVar4->phys).vel.v[1];
-            (pVVar4->phys).vel.v[2] = fVar21 * (pVVar4->phys).vel.v[2];
-            fVar18 = (pVVar4->phys).vel.v[0];
+            (pVVar4->phys).vel.v[0] = fVar20 * (pVVar4->phys).vel.v[0];
+            (pVVar4->phys).vel.v[1] = fVar20 * (pVVar4->phys).vel.v[1];
+            (pVVar4->phys).vel.v[2] = fVar20 * (pVVar4->phys).vel.v[2];
+            fVar17 = (pVVar4->phys).vel.v[0];
           }
-          if ((fVar18 == fVar22) && (fVar22 == (pVVar4->phys).vel.v[1])) goto LAB_1420a7766;
+          if ((fVar17 == fVar21) && (fVar21 == (pVVar4->phys).vel.v[1])) goto LAB_1420a7766;
           iVar7 = 0;
         }
-        G_VehicleUGV_StepSlideMove(pgVar8,(Bounds *)local_110,iVar7,fVar14);
+        G_VehicleUGV_StepSlideMove(pgVar8,(Bounds *)local_110,iVar7,frameTime);
       }
 LAB_1420a7766:
-      G_VehicleUGV_GroundPlant(pgVar8,&param_1->phys,1);
-      MatrixTransposeTransformVector43(&(param_1->phys).vel,&local_d8,&(param_1->phys).bodyVel);
-      param_1->speed = ABS((param_1->phys).bodyVel.v[0]);
+      G_VehicleUGV_GroundPlant(pgVar8,&veh->phys,1);
+      MatrixTransposeTransformVector43(&(veh->phys).vel,&local_d8,&(veh->phys).bodyVel);
+      veh->speed = ABS((veh->phys).bodyVel.v[0]);
       iVar7 = Dvar_GetInt_Internal_DebugName(DCONST_DVARINT_bg_vehicleDebug,"bg_vehicleDebug");
       if (iVar7 != 0) {
         pfVar11 = vec3_t::operator[]((vec3_t *)auStack_104,2);
         G_Vehicle_DebugCapsule
-                  (&(param_1->phys).origin,(float)auStack_104._0_4_,*pfVar11 * 2.0,auVar24._0_4_,
-                   auVar24._0_4_,auVar23._0_4_);
+                  (&(veh->phys).origin,(float)auStack_104._0_4_,*pfVar11 * 2.0,auVar23._0_4_,
+                   auVar23._0_4_,auVar22._0_4_);
       }
       return;
     }

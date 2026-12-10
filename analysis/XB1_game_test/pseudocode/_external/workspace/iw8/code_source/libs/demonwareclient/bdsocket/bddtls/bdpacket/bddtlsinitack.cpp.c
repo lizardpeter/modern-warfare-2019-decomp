@@ -109,9 +109,9 @@ bdDTLSInitAck * __thiscall bdDTLSInitAck::bdDTLSInitAck(bdDTLSInitAck *this)
 
 bdDTLSInitAck * __thiscall
 bdDTLSInitAck::bdDTLSInitAck
-          (bdDTLSInitAck *this,ushort param_1,ushort param_2,ushort param_3,ushort param_4,
-          ushort param_5,ushort param_6,ushort param_7,bdDTLSRandom *param_8,bdDTLSRandom *param_9,
-          uint param_10,bdAddr *param_11,bdSecurityID param_12)
+          (bdDTLSInitAck *this,ushort vtag,ushort initTag,ushort localTag,ushort peerTag,
+          ushort localTieTag,ushort peerTieTag,ushort cypherSuite,bdDTLSRandom *localRandom,
+          bdDTLSRandom *peerRandom,uint timestamp,bdAddr *peerAddr,bdSecurityID secID)
 
 {
   undefined8 uVar1;
@@ -125,37 +125,37 @@ bdDTLSInitAck::bdDTLSInitAck
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
-  local_38 = param_12.ab;
+  local_38 = secID.ab;
   local_40 = this;
-  bdDTLSHeader::bdDTLSHeader((bdDTLSHeader *)this,BD_DTLS_INIT_ACK,param_1,0);
+  bdDTLSHeader::bdDTLSHeader((bdDTLSHeader *)this,BD_DTLS_INIT_ACK,vtag,0);
   this->_padding_ = (longlong)&_vftable_;
-  this->m_cypherSuite = param_7;
-  this->m_timestamp = param_10;
-  this->m_initTag = param_2;
-  this->m_localTag = param_3;
-  this->m_peerTag = param_4;
-  this->m_localTieTag = param_5;
-  this->m_peerTieTag = param_6;
-  uVar1 = *(undefined8 *)(param_8->m_dtlsRandom + 8);
-  uVar2 = *(undefined8 *)(param_8->m_dtlsRandom + 0x10);
-  uVar3 = *(undefined8 *)(param_8->m_dtlsRandom + 0x18);
-  *(undefined8 *)(this->m_localRandom).m_dtlsRandom = *(undefined8 *)param_8->m_dtlsRandom;
+  this->m_cypherSuite = cypherSuite;
+  this->m_timestamp = timestamp;
+  this->m_initTag = initTag;
+  this->m_localTag = localTag;
+  this->m_peerTag = peerTag;
+  this->m_localTieTag = localTieTag;
+  this->m_peerTieTag = peerTieTag;
+  uVar1 = *(undefined8 *)(localRandom->m_dtlsRandom + 8);
+  uVar2 = *(undefined8 *)(localRandom->m_dtlsRandom + 0x10);
+  uVar3 = *(undefined8 *)(localRandom->m_dtlsRandom + 0x18);
+  *(undefined8 *)(this->m_localRandom).m_dtlsRandom = *(undefined8 *)localRandom->m_dtlsRandom;
   *(undefined8 *)((this->m_localRandom).m_dtlsRandom + 8) = uVar1;
   *(undefined8 *)((this->m_localRandom).m_dtlsRandom + 0x10) = uVar2;
   *(undefined8 *)((this->m_localRandom).m_dtlsRandom + 0x18) = uVar3;
   (this->m_localRandom).m_initialized = true;
-  uVar1 = *(undefined8 *)(param_9->m_dtlsRandom + 8);
-  uVar2 = *(undefined8 *)(param_9->m_dtlsRandom + 0x10);
-  uVar3 = *(undefined8 *)(param_9->m_dtlsRandom + 0x18);
-  *(undefined8 *)(this->m_peerRandom).m_dtlsRandom = *(undefined8 *)param_9->m_dtlsRandom;
+  uVar1 = *(undefined8 *)(peerRandom->m_dtlsRandom + 8);
+  uVar2 = *(undefined8 *)(peerRandom->m_dtlsRandom + 0x10);
+  uVar3 = *(undefined8 *)(peerRandom->m_dtlsRandom + 0x18);
+  *(undefined8 *)(this->m_peerRandom).m_dtlsRandom = *(undefined8 *)peerRandom->m_dtlsRandom;
   *(undefined8 *)((this->m_peerRandom).m_dtlsRandom + 8) = uVar1;
   *(undefined8 *)((this->m_peerRandom).m_dtlsRandom + 0x10) = uVar2;
   *(undefined8 *)((this->m_peerRandom).m_dtlsRandom + 0x18) = uVar3;
   (this->m_peerRandom).m_initialized = true;
-  bdAddr::bdAddr(&this->m_peerAddr,param_11);
-  bdSecurityID::bdSecurityID(&this->m_secID,(bdSecurityID *)param_12.ab);
+  bdAddr::bdAddr(&this->m_peerAddr,peerAddr);
+  bdSecurityID::bdSecurityID(&this->m_secID,(bdSecurityID *)secID.ab);
   bdCryptoUtils::zeroBuffer(this->m_signature,0x10);
-  bdSecurityID::~bdSecurityID((bdSecurityID *)param_12.ab);
+  bdSecurityID::~bdSecurityID((bdSecurityID *)secID.ab);
   return this;
 }
 
@@ -186,7 +186,7 @@ void __thiscall bdDTLSInitAck::~bdDTLSInitAck(bdDTLSInitAck *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdDTLSInitAck::sign(bdDTLSInitAck *this,bdHMac *param_1)
+bool __thiscall bdDTLSInitAck::sign(bdDTLSInitAck *this,bdHMac *hmac)
 
 {
   code *pcVar1;
@@ -216,16 +216,13 @@ bool __thiscall bdDTLSInitAck::sign(bdDTLSInitAck *this,bdHMac *param_1)
   this->m_signature[0xe] = '\0';
   this->m_signature[0xf] = '\0';
   local_e4[0] = 0x10;
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_timestamp,4);
+  cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_timestamp,4);
   if ((((cVar2 == '\0') ||
-       (cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_initTag,2), cVar2 == '\0'))
-      || (cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_localTag,2), cVar2 == '\0')
-      ) || (((cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_peerTag,2),
-             cVar2 == '\0' ||
-             (cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_localTieTag,2),
-             cVar2 == '\0')) ||
-            (cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_peerTieTag,2),
-            cVar2 == '\0')))) {
+       (cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_initTag,2), cVar2 == '\0')) ||
+      (cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_localTag,2), cVar2 == '\0')) ||
+     (((cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_peerTag,2), cVar2 == '\0' ||
+       (cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_localTieTag,2), cVar2 == '\0')) ||
+      (cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_peerTieTag,2), cVar2 == '\0')))) {
     bVar3 = false;
   }
   else {
@@ -238,32 +235,31 @@ LAB_143764065:
   }
   else {
     if (((!bVar3) ||
-        (cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_secID,8), cVar2 == '\0')) ||
-       (cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_cypherSuite,2), cVar2 == '\0'
-       )) {
+        (cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_secID,8), cVar2 == '\0')) ||
+       (cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_cypherSuite,2), cVar2 == '\0')) {
 LAB_143764063:
       bVar3 = false;
       goto LAB_143764065;
     }
-    pcVar1 = *(code **)(param_1->_padding_ + 8);
+    pcVar1 = *(code **)(hmac->_padding_ + 8);
     bdHandleAssert((this->m_localRandom).m_initialized,"m_initialized",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsrandom.h"
                    ,"bdDTLSRandom::getData",0x41,"bdDTLSRandom not initialized before access");
-    cVar2 = (*pcVar1)(param_1,&this->m_localRandom,0x20);
+    cVar2 = (*pcVar1)(hmac,&this->m_localRandom,0x20);
     if (cVar2 == '\0') goto LAB_143764063;
-    pcVar1 = *(code **)(param_1->_padding_ + 8);
+    pcVar1 = *(code **)(hmac->_padding_ + 8);
     bdHandleAssert((this->m_peerRandom).m_initialized,"m_initialized",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsrandom.h"
                    ,"bdDTLSRandom::getData",0x41,"bdDTLSRandom not initialized before access");
-    cVar2 = (*pcVar1)(param_1,&this->m_peerRandom,0x20);
+    cVar2 = (*pcVar1)(hmac,&this->m_peerRandom,0x20);
     if (cVar2 == '\0') goto LAB_143764063;
 LAB_143764071:
     local_e8 = 0;
     bVar3 = bdAddr::serialize(&this->m_peerAddr,local_d8,0x98,0,&local_e8);
     if (((bVar3) &&
-        (cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,local_d8,local_e8), cVar2 != '\0'))
-       && (cVar2 = (**(code **)(param_1->_padding_ + 0x10))(param_1,this->m_signature,local_e4),
-          cVar2 != '\0')) {
+        (cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,local_d8,local_e8), cVar2 != '\0')) &&
+       (cVar2 = (**(code **)(hmac->_padding_ + 0x10))(hmac,this->m_signature,local_e4),
+       cVar2 != '\0')) {
       bVar3 = true;
       goto LAB_1437640c9;
     }
@@ -288,7 +284,7 @@ LAB_1437640c9:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-bool __thiscall bdDTLSInitAck::verify(bdDTLSInitAck *this,bdHMac *param_1)
+bool __thiscall bdDTLSInitAck::verify(bdDTLSInitAck *this,bdHMac *hmac)
 
 {
   code *pcVar1;
@@ -320,36 +316,36 @@ bool __thiscall bdDTLSInitAck::verify(bdDTLSInitAck *this,bdHMac *param_1)
   local_f0[0xe] = '\0';
   local_f0[0xf] = '\0';
   local_f8[1] = 0x10;
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_timestamp,4);
-  cVar3 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_initTag,2);
+  cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_timestamp,4);
+  cVar3 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_initTag,2);
   if ((cVar3 == '\0') || (cVar2 == '\0')) {
     bVar5 = false;
   }
   else {
     bVar5 = true;
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_localTag,2);
+  cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_localTag,2);
   if ((cVar2 == '\0') || (!bVar5)) {
     bVar5 = false;
   }
   else {
     bVar5 = true;
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_peerTag,2);
+  cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_peerTag,2);
   if ((cVar2 == '\0') || (!bVar5)) {
     bVar5 = false;
   }
   else {
     bVar5 = true;
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_localTieTag,2);
+  cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_localTieTag,2);
   if ((cVar2 == '\0') || (!bVar5)) {
     bVar5 = false;
   }
   else {
     bVar5 = true;
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_peerTieTag,2);
+  cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_peerTieTag,2);
   if ((cVar2 == '\0') || (!bVar5)) {
     bVar5 = false;
   }
@@ -357,36 +353,36 @@ bool __thiscall bdDTLSInitAck::verify(bdDTLSInitAck *this,bdHMac *param_1)
     bVar5 = true;
   }
   if (2 < BD_DTLS_VERSION) {
-    cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_secID,8);
+    cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_secID,8);
     if ((cVar2 == '\0') || (!bVar5)) {
       bVar5 = false;
     }
     else {
       bVar5 = true;
     }
-    cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,&this->m_cypherSuite,2);
+    cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,&this->m_cypherSuite,2);
     if ((cVar2 == '\0') || (!bVar5)) {
       bVar5 = false;
     }
     else {
       bVar5 = true;
     }
-    pcVar1 = *(code **)(param_1->_padding_ + 8);
+    pcVar1 = *(code **)(hmac->_padding_ + 8);
     bdHandleAssert((this->m_localRandom).m_initialized,"m_initialized",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsrandom.h"
                    ,"bdDTLSRandom::getData",0x41,"bdDTLSRandom not initialized before access");
-    cVar2 = (*pcVar1)(param_1,&this->m_localRandom,0x20);
+    cVar2 = (*pcVar1)(hmac,&this->m_localRandom,0x20);
     if ((cVar2 == '\0') || (!bVar5)) {
       bVar5 = false;
     }
     else {
       bVar5 = true;
     }
-    pcVar1 = *(code **)(param_1->_padding_ + 8);
+    pcVar1 = *(code **)(hmac->_padding_ + 8);
     bdHandleAssert((this->m_peerRandom).m_initialized,"m_initialized",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsrandom.h"
                    ,"bdDTLSRandom::getData",0x41,"bdDTLSRandom not initialized before access");
-    cVar2 = (*pcVar1)(param_1,&this->m_peerRandom,0x20);
+    cVar2 = (*pcVar1)(hmac,&this->m_peerRandom,0x20);
     if ((cVar2 == '\0') || (!bVar5)) {
       bVar5 = false;
     }
@@ -402,14 +398,14 @@ bool __thiscall bdDTLSInitAck::verify(bdDTLSInitAck *this,bdHMac *param_1)
   else {
     bVar5 = false;
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,local_d8,local_f8[0]);
+  cVar2 = (**(code **)(hmac->_padding_ + 8))(hmac,local_d8,local_f8[0]);
   if ((cVar2 == '\0') || (!bVar5)) {
     bVar5 = false;
   }
   else {
     bVar5 = true;
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 0x10))(param_1,local_f0,local_f8 + 1);
+  cVar2 = (**(code **)(hmac->_padding_ + 0x10))(hmac,local_f0,local_f8 + 1);
   if ((cVar2 == '\0') || (!bVar5)) {
     bVar5 = false;
   }
@@ -431,20 +427,20 @@ bool __thiscall bdDTLSInitAck::verify(bdDTLSInitAck *this,bdHMac *param_1)
 // global BD_DTLS_VERSION 148740a9e HighGlobal uchar (1)
 
 bool __thiscall
-bdDTLSInitAck::serialize(bdDTLSInitAck *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdDTLSInitAck::serialize(bdDTLSInitAck *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   uint uVar1;
   bool bVar2;
   uint uVar3;
   
-  *param_4 = param_3;
-  bVar2 = bdDTLSHeader::serialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+  *newOffset = offset;
+  bVar2 = bdDTLSHeader::serialize((bdDTLSHeader *)this,data,size,offset,newOffset);
   if (bVar2) {
-    uVar1 = *param_4;
+    uVar1 = *newOffset;
     uVar3 = uVar1 + 4;
-    *param_4 = uVar3;
-    if ((param_2 < uVar3) && (param_1 != (void *)0x0)) {
+    *newOffset = uVar3;
+    if ((size < uVar3) && (data != (void *)0x0)) {
       bVar2 = false;
     }
     else {
@@ -453,33 +449,33 @@ bdDTLSInitAck::serialize(bdDTLSInitAck *this,void *param_1,uint param_2,uint par
     bdHandleAssert(bVar2,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (void *)0x0) {
+    if (data == (void *)0x0) {
 LAB_143763bac:
-      if (param_2 < uVar3) goto LAB_143763bb0;
+      if (size < uVar3) goto LAB_143763bb0;
     }
     else {
-      if (uVar3 <= param_2) {
-        *(uint *)((longlong)param_1 + (ulonglong)uVar1) = this->m_timestamp;
+      if (uVar3 <= size) {
+        *(uint *)((longlong)data + (ulonglong)uVar1) = this->m_timestamp;
         goto LAB_143763bac;
       }
 LAB_143763bb0:
-      if (param_1 != (void *)0x0) goto LAB_143763cc6;
+      if (data != (void *)0x0) goto LAB_143763cc6;
     }
-    bVar2 = bdBytePacker::appendBuffer(param_1,param_2,*param_4,param_4,this->m_signature,0x10);
+    bVar2 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,this->m_signature,0x10);
     if (((((bVar2) &&
           (bVar2 = bdBytePacker::appendBasicType<unsigned_short>
-                             (param_1,param_2,*param_4,param_4,&this->m_initTag), bVar2)) &&
+                             (data,size,*newOffset,newOffset,&this->m_initTag), bVar2)) &&
          (bVar2 = bdBytePacker::appendBasicType<unsigned_short>
-                            (param_1,param_2,*param_4,param_4,&this->m_localTag), bVar2)) &&
+                            (data,size,*newOffset,newOffset,&this->m_localTag), bVar2)) &&
         ((bVar2 = bdBytePacker::appendBasicType<unsigned_short>
-                            (param_1,param_2,*param_4,param_4,&this->m_peerTag), bVar2 &&
+                            (data,size,*newOffset,newOffset,&this->m_peerTag), bVar2 &&
          (bVar2 = bdBytePacker::appendBasicType<unsigned_short>
-                            (param_1,param_2,*param_4,param_4,&this->m_localTieTag), bVar2)))) &&
+                            (data,size,*newOffset,newOffset,&this->m_localTieTag), bVar2)))) &&
        ((bVar2 = bdBytePacker::appendBasicType<unsigned_short>
-                           (param_1,param_2,*param_4,param_4,&this->m_peerTieTag), bVar2 &&
-        ((bVar2 = bdAddr::serialize(&this->m_peerAddr,param_1,param_2,*param_4,param_4), bVar2 &&
-         (bVar2 = bdBytePacker::appendBuffer(param_1,param_2,*param_4,param_4,&this->m_secID,8),
-         bVar2)))))) {
+                           (data,size,*newOffset,newOffset,&this->m_peerTieTag), bVar2 &&
+        ((bVar2 = bdAddr::serialize(&this->m_peerAddr,data,size,*newOffset,newOffset), bVar2 &&
+         (bVar2 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,&this->m_secID,8), bVar2
+         )))))) {
       bVar2 = true;
       goto LAB_143763cc8;
     }
@@ -494,22 +490,22 @@ LAB_143763cc8:
   }
   else if ((bVar2 != false) &&
           (bVar2 = bdBytePacker::appendBasicType<unsigned_short>
-                             (param_1,param_2,*param_4,param_4,&this->m_cypherSuite), bVar2)) {
+                             (data,size,*newOffset,newOffset,&this->m_cypherSuite), bVar2)) {
     bdHandleAssert((this->m_localRandom).m_initialized,"m_initialized",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsrandom.h"
                    ,"bdDTLSRandom::getData",0x41,"bdDTLSRandom not initialized before access");
-    bVar2 = bdBytePacker::appendBuffer(param_1,param_2,*param_4,param_4,&this->m_localRandom,0x20);
+    bVar2 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,&this->m_localRandom,0x20);
     if (bVar2) {
       bdHandleAssert((this->m_peerRandom).m_initialized,"m_initialized",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsrandom.h"
                      ,"bdDTLSRandom::getData",0x41,"bdDTLSRandom not initialized before access");
-      bVar2 = bdBytePacker::appendBuffer(param_1,param_2,*param_4,param_4,&this->m_peerRandom,0x20);
+      bVar2 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,&this->m_peerRandom,0x20);
       if (bVar2) {
         return true;
       }
     }
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -522,7 +518,8 @@ LAB_143763cc8:
 
 bool __thiscall
 bdDTLSInitAck::deserialize
-          (bdDTLSInitAck *this,void *param_1,uint param_2,uint param_3,uint *param_4,ushort param_5)
+          (bdDTLSInitAck *this,void *data,uint size,uint offset,uint *newOffset,
+          ushort expectedCypherSuite)
 
 {
   uint uVar1;
@@ -540,39 +537,39 @@ bdDTLSInitAck::deserialize
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  *param_4 = param_3;
-  bVar2 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+  *newOffset = offset;
+  bVar2 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,data,size,offset,newOffset);
   if (bVar2) {
-    uVar1 = *param_4;
+    uVar1 = *newOffset;
     uVar3 = uVar1 + 4;
-    *param_4 = uVar3;
-    if (param_1 != (void *)0x0) {
-      if (param_2 < uVar3) {
+    *newOffset = uVar3;
+    if (data != (void *)0x0) {
+      if (size < uVar3) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        this->m_timestamp = *(uint *)((ulonglong)uVar1 + (longlong)param_1);
+        this->m_timestamp = *(uint *)((ulonglong)uVar1 + (longlong)data);
       }
     }
-    if ((((((uVar3 <= param_2) || (param_1 == (void *)0x0)) &&
-          (bVar2 = bdBytePacker::removeBuffer
-                             (param_1,param_2,*param_4,param_4,this->m_signature,0x10), bVar2)) &&
+    if ((((((uVar3 <= size) || (data == (void *)0x0)) &&
+          (bVar2 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,this->m_signature,0x10)
+          , bVar2)) &&
          ((bVar2 = bdBytePacker::removeBasicType<unsigned_short>
-                             (param_1,param_2,*param_4,param_4,&this->m_initTag), bVar2 &&
+                             (data,size,*newOffset,newOffset,&this->m_initTag), bVar2 &&
           (bVar2 = bdBytePacker::removeBasicType<unsigned_short>
-                             (param_1,param_2,*param_4,param_4,&this->m_localTag), bVar2)))) &&
+                             (data,size,*newOffset,newOffset,&this->m_localTag), bVar2)))) &&
         ((bVar2 = bdBytePacker::removeBasicType<unsigned_short>
-                            (param_1,param_2,*param_4,param_4,&this->m_peerTag), bVar2 &&
+                            (data,size,*newOffset,newOffset,&this->m_peerTag), bVar2 &&
          ((bVar2 = bdBytePacker::removeBasicType<unsigned_short>
-                             (param_1,param_2,*param_4,param_4,&this->m_localTieTag), bVar2 &&
+                             (data,size,*newOffset,newOffset,&this->m_localTieTag), bVar2 &&
           (bVar2 = bdBytePacker::removeBasicType<unsigned_short>
-                             (param_1,param_2,*param_4,param_4,&this->m_peerTieTag), bVar2)))))) &&
-       ((bVar2 = bdAddr::deserialize(&this->m_peerAddr,param_1,param_2,*param_4,param_4), bVar2 &&
-        (bVar2 = bdBytePacker::removeBuffer(param_1,param_2,*param_4,param_4,&this->m_secID,8),
-        bVar2)))) {
+                             (data,size,*newOffset,newOffset,&this->m_peerTieTag), bVar2)))))) &&
+       ((bVar2 = bdAddr::deserialize(&this->m_peerAddr,data,size,*newOffset,newOffset), bVar2 &&
+        (bVar2 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,&this->m_secID,8), bVar2)
+        ))) {
       bVar2 = true;
       goto LAB_143763880;
     }
@@ -586,13 +583,13 @@ LAB_143763880:
   }
   else if (bVar2 != false) {
     bVar2 = bdBytePacker::removeBasicType<unsigned_short>
-                      (param_1,param_2,*param_4,param_4,&this->m_cypherSuite);
+                      (data,size,*newOffset,newOffset,&this->m_cypherSuite);
     if (bVar2) {
-      if (param_5 == this->m_cypherSuite) {
-        bVar2 = bdBytePacker::removeBuffer(param_1,param_2,*param_4,param_4,&local_78,0x20);
+      if (expectedCypherSuite == this->m_cypherSuite) {
+        bVar2 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,&local_78,0x20);
         if ((bVar2) &&
-           (bVar2 = bdBytePacker::removeBuffer(param_1,param_2,*param_4,param_4,&local_58,0x20),
-           bVar2)) {
+           (bVar2 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,&local_58,0x20), bVar2
+           )) {
           *(undefined8 *)(this->m_localRandom).m_dtlsRandom = local_78;
           *(undefined8 *)((this->m_localRandom).m_dtlsRandom + 8) = uStack_70;
           *(undefined8 *)((this->m_localRandom).m_dtlsRandom + 0x10) = uStack_68;
@@ -613,7 +610,7 @@ LAB_143763880:
       }
     }
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -683,10 +680,10 @@ bdAddr * __thiscall bdDTLSInitAck::getPeerAddr(bdDTLSInitAck *this)
 
 // 143763AE0  getSecID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlsinitack.cpp:251)
 
-void __thiscall bdDTLSInitAck::getSecID(bdDTLSInitAck *this,bdSecurityID *param_1)
+void __thiscall bdDTLSInitAck::getSecID(bdDTLSInitAck *this,bdSecurityID *secID)
 
 {
-  *(undefined8 *)param_1->ab = *(undefined8 *)(this->m_secID).ab;
+  *(undefined8 *)secID->ab = *(undefined8 *)(this->m_secID).ab;
   return;
 }
 

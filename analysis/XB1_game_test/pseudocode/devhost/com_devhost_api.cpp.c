@@ -6,21 +6,21 @@
 // global g_devhost 14791eda8 HighGlobal int (4)
 // ptradd PTRSUB 14791ed70 40 1
 
-bool __cdecl Com_DevhostCallback(ComDevhostReadHandle *param_1)
+bool __cdecl Com_DevhostCallback(ComDevhostReadHandle *handle)
 
 {
   short sVar1;
   byte local_res8 [8];
   ScopedDevHostMessage local_res10 [2];
   
-  if (param_1->m_channel != 0) {
+  if (handle->m_channel != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_api.cpp",0x10,
                        ASSERT_TYPE_SANITY,"( handle.m_channel == COM_DEVHOST_SYSTEM_DEVHOST )","%s")
     ;
   }
-  ComDevhostReadHandle::Read(param_1,local_res8,1);
-  sVar1 = param_1->m_command;
+  ComDevhostReadHandle::Read(handle,local_res8,1);
+  sVar1 = handle->m_command;
   if (sVar1 == 1) {
     g_devhost.m_subscriptions = g_devhost.m_subscriptions | 1 << (local_res8[0] & 0x1f);
     return true;
@@ -58,24 +58,24 @@ bool __cdecl Com_DevhostCallback(ComDevhostReadHandle *param_1)
 // ptradd PTRSUB 14791ed70 8 1
 // ptradd PTRSUB 14791ed70 8 1
 
-void __cdecl Com_DevhostInit(ComDevhostHarness *param_1,ComDevhostConfig *param_2)
+void __cdecl Com_DevhostInit(ComDevhostHarness *m_harness,ComDevhostConfig *config)
 
 {
-  (*param_1->EnterCriticalSection)();
+  (*m_harness->EnterCriticalSection)();
   memset(&g_devhost,0,0x4060);
   g_devhost.m_EndianTool.field0_0x0 = (EndianTool_u_0)(EndianTool_u_0_s_1)0x1;
-  g_devhost.m_channelNum = param_2->m_channelNum;
-  g_devhost.m_port = param_2->m_port;
+  g_devhost.m_channelNum = config->m_channelNum;
+  g_devhost.m_port = config->m_port;
   g_devhost.m_listenSocket = 0xffffffffffffffff;
   g_devhost.m_clientSocket = 0xffffffffffffffff;
   g_devhost.m_subscriptions = 1;
   g_devhost.m_systemCallbacks =
-       (_func___cdecl_bool_ComDevhostReadHandle_ptr **)param_2->m_allocMemPool;
-  g_devhost.m_harness = param_1;
+       (_func___cdecl_bool_ComDevhostReadHandle_ptr **)config->m_allocMemPool;
+  g_devhost.m_harness = m_harness;
   Com_DevHost_Buffer_Init
             ((uchar *)((longlong)(g_devhost.m_channelNum * 8) +
                       (longlong)g_devhost.m_systemCallbacks),
-             (int)param_2->m_allocMemPoolSize + g_devhost.m_channelNum * -8,param_2->m_channelNum);
+             (int)config->m_allocMemPoolSize + g_devhost.m_channelNum * -8,config->m_channelNum);
   (*(g_devhost.m_harness)->EnterCriticalSection)();
   if (g_devhost.m_channelNum < 1) {
                     /* WARNING: Subroutine does not return */
@@ -119,31 +119,31 @@ void __cdecl Com_DevhostShutdown(void)
 // global g_devhost 14791eda8 HighGlobal int (4)
 // ptradd PTRSUB 14791ed70 32 1
 
-void __cdecl Com_DevhostUpdate(int param_1)
+void __cdecl Com_DevhostUpdate(int mask)
 
 {
   int iVar1;
-  uint uVar2;
+  uint system;
   
   if (!g_devhost.m_pollingSpawned) {
     if (g_devhost.m_anyDataReceived) {
       g_devhost.m_pollingSpawned = true;
       (*(g_devhost.m_harness)->StartDevHostPollProcess)();
     }
-    else if ((param_1 & 1U) != 0) {
+    else if ((mask & 1U) != 0) {
       Com_DevhostPoll();
     }
   }
-  uVar2 = 0;
+  system = 0;
   iVar1 = g_devhost.m_channelNum;
   if (0 < g_devhost.m_channelNum) {
     do {
-      if (((uint)param_1 >> (uVar2 & 0x1f) & 1) != 0) {
-        Com_DevHost_Process_Msgs(uVar2);
+      if (((uint)mask >> (system & 0x1f) & 1) != 0) {
+        Com_DevHost_Process_Msgs(system);
         iVar1 = g_devhost.m_channelNum;
       }
-      uVar2 = uVar2 + 1;
-    } while ((int)uVar2 < iVar1);
+      system = system + 1;
+    } while ((int)system < iVar1);
   }
   return;
 }
@@ -171,7 +171,7 @@ int __cdecl Com_GetDevhostPortOffset(void)
 
 ScopedDevHostMessage * __thiscall
 ScopedDevHostMessage::ScopedDevHostMessage
-          (ScopedDevHostMessage *this,int param_1,uint param_2,uint param_3)
+          (ScopedDevHostMessage *this,int system,uint msgType,uint msgSize)
 
 {
   bool bVar1;
@@ -183,26 +183,26 @@ ScopedDevHostMessage::ScopedDevHostMessage
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_58;
-  this->m_system = param_1;
-  if (g_devhost.m_channelNum <= param_1) {
+  this->m_system = system;
+  if (g_devhost.m_channelNum <= system) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_api.cpp",0x7f,
                        ASSERT_TYPE_SANITY,"( system < g_devhost.m_channelNum )","%s");
   }
   (*(g_devhost.m_harness)->EnterCriticalSection)();
   g_devhost.m_debugMessageWritten = 0;
-  g_devhost.m_debugMessageSize = param_3;
-  g_devhost.m_debugMessageSystem = param_1;
-  bVar1 = Com_DevhostSystemActive(param_1);
+  g_devhost.m_debugMessageSize = msgSize;
+  g_devhost.m_debugMessageSystem = system;
+  bVar1 = Com_DevhostSystemActive(system);
   if (bVar1) {
     local_26 = g_devhost.m_EndianTool.field0_0x0._s_1.m_isBigEndian;
-    local_28 = (uchar)param_1;
+    local_28 = (uchar)system;
     if (g_devhost.m_EndianTool.field0_0x0._s_1.m_isBigEndian == false) {
-      param_3 = param_3 >> 0x18 | (param_3 & 0xff0000) >> 8 | (param_3 & 0xff00) << 8 |
-                param_3 << 0x18;
+      msgSize = msgSize >> 0x18 | (msgSize & 0xff0000) >> 8 | (msgSize & 0xff00) << 8 |
+                msgSize << 0x18;
     }
-    local_27 = (char)param_2;
-    local_25 = param_3;
+    local_27 = (char)msgType;
+    local_25 = msgSize;
     Com_DevHost_Buffer_Write(&local_28,7);
     g_devhost.m_debugHeaderCount = g_devhost.m_debugHeaderCount + 1;
   }
@@ -214,25 +214,25 @@ ScopedDevHostMessage::ScopedDevHostMessage
 // global g_devhost 14791eda8 HighGlobal int (4)
 // global g_devhost 14791edb8 HighGlobal uint (4)
 
-void __cdecl Com_DevhostSendBody(int param_1,uint param_2,char *param_3)
+void __cdecl Com_DevhostSendBody(int system,uint msgSize,char *msg)
 
 {
   bool bVar1;
   
-  if (g_devhost.m_channelNum <= param_1) {
+  if (g_devhost.m_channelNum <= system) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_api.cpp",0x9c,
                        ASSERT_TYPE_SANITY,"( system < g_devhost.m_channelNum )","%s");
   }
-  if (g_devhost.m_debugMessageSystem != param_1) {
+  if (g_devhost.m_debugMessageSystem != system) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_api.cpp",0x9d,
                        ASSERT_TYPE_SANITY,"( g_devhost.m_debugMessageSystem == system )","%s");
   }
-  g_devhost.m_debugMessageWritten = g_devhost.m_debugMessageWritten + param_2;
-  bVar1 = Com_DevhostSystemActive(param_1);
+  g_devhost.m_debugMessageWritten = g_devhost.m_debugMessageWritten + msgSize;
+  bVar1 = Com_DevhostSystemActive(system);
   if (bVar1) {
-    Com_DevHost_Buffer_Write((uchar *)param_3,param_2);
+    Com_DevHost_Buffer_Write((uchar *)msg,msgSize);
   }
   return;
 }
@@ -278,20 +278,20 @@ void __thiscall ScopedDevHostMessage::~ScopedDevHostMessage(ScopedDevHostMessage
 
 ScopedDevHostMessageBuffered * __thiscall
 ScopedDevHostMessageBuffered::ScopedDevHostMessageBuffered
-          (ScopedDevHostMessageBuffered *this,int param_1,uint param_2)
+          (ScopedDevHostMessageBuffered *this,int system,uint msgType)
 
 {
-  this->m_system = param_1;
-  if (g_devhost.m_channelNum <= param_1) {
+  this->m_system = system;
+  if (g_devhost.m_channelNum <= system) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_api.cpp",0xb4,
                        ASSERT_TYPE_SANITY,"( system < g_devhost.m_channelNum )","%s");
   }
   (*(g_devhost.m_harness)->EnterCriticalSection)();
-  g_devhost.m_debugMessageSystem = param_1;
+  g_devhost.m_debugMessageSystem = system;
   g_devhost.m_debugBufferedMessageSize = 0;
   g_devhost.m_debugMessageWritten = 0;
-  g_devhost.m_debugBufferedMessageType = param_2;
+  g_devhost.m_debugBufferedMessageType = msgType;
   return this;
 }
 
@@ -300,31 +300,31 @@ ScopedDevHostMessageBuffered::ScopedDevHostMessageBuffered
 // global g_devhost 14791eda8 HighGlobal int (4)
 // global g_devhost 14791edb0 HighGlobal uint (4)
 
-void __cdecl Com_DevhostSendBodyBuffered(int param_1,uint param_2,char *param_3)
+void __cdecl Com_DevhostSendBodyBuffered(int system,uint msgSize,char *msg)
 
 {
   bool bVar1;
   
-  if (g_devhost.m_channelNum <= param_1) {
+  if (g_devhost.m_channelNum <= system) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_api.cpp",0xc3,
                        ASSERT_TYPE_SANITY,"( system < g_devhost.m_channelNum )","%s");
   }
-  if (g_devhost.m_debugMessageSystem != param_1) {
+  if (g_devhost.m_debugMessageSystem != system) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_api.cpp",0xc4,
                        ASSERT_TYPE_SANITY,"( g_devhost.m_debugMessageSystem == system )","%s");
   }
-  if (0x3fff < g_devhost.m_debugBufferedMessageSize + param_2) {
+  if (0x3fff < g_devhost.m_debugBufferedMessageSize + msgSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_api.cpp",0xc5,
                        ASSERT_TYPE_SANITY,
                        "( g_devhost.m_debugBufferedMessageSize + msgSize < (1<<14) )","%s");
   }
-  bVar1 = Com_DevhostSystemActive(param_1);
+  bVar1 = Com_DevhostSystemActive(system);
   if (bVar1) {
-    memcpy(g_devhost.m_msgBuffer + g_devhost.m_debugBufferedMessageSize,param_3,(ulonglong)param_2);
-    g_devhost.m_debugBufferedMessageSize = g_devhost.m_debugBufferedMessageSize + param_2;
+    memcpy(g_devhost.m_msgBuffer + g_devhost.m_debugBufferedMessageSize,msg,(ulonglong)msgSize);
+    g_devhost.m_debugBufferedMessageSize = g_devhost.m_debugBufferedMessageSize + msgSize;
   }
   return;
 }
@@ -361,18 +361,18 @@ ScopedDevHostMessageBuffered::~ScopedDevHostMessageBuffered(ScopedDevHostMessage
 // 1409783F0  Com_DevhostSendMessage  (devhost/com_devhost_api.cpp:220)
 // global g_devhost 14791eda8 HighGlobal int (4)
 
-void __cdecl Com_DevhostSendMessage(int param_1,uint param_2,uint param_3,char *param_4)
+void __cdecl Com_DevhostSendMessage(int system,uint msgType,uint msgSize,char *msg)
 
 {
   ScopedDevHostMessage local_res8 [2];
   
-  if (g_devhost.m_channelNum <= param_1) {
+  if (g_devhost.m_channelNum <= system) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_api.cpp",0xdd,
                        ASSERT_TYPE_SANITY,"( system < g_devhost.m_channelNum )","%s");
   }
-  ScopedDevHostMessage::ScopedDevHostMessage(local_res8,param_1,param_2,param_3);
-  Com_DevhostSendBody(param_1,param_3,param_4);
+  ScopedDevHostMessage::ScopedDevHostMessage(local_res8,system,msgType,msgSize);
+  Com_DevhostSendBody(system,msgSize,msg);
   ScopedDevHostMessage::~ScopedDevHostMessage(local_res8);
   return;
 }
@@ -383,15 +383,15 @@ void __cdecl Com_DevhostSendMessage(int param_1,uint param_2,uint param_3,char *
 // global g_devhost 14791ed90 HighGlobal uint (4)
 // global g_devhost 14791ed94 HighGlobal ComDevhostState (4)
 
-bool __cdecl Com_DevhostSystemActive(int param_1)
+bool __cdecl Com_DevhostSystemActive(int system)
 
 {
-  if (g_devhost.m_channelNum <= param_1) {
+  if (g_devhost.m_channelNum <= system) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_api.cpp",0xe6,
                        ASSERT_TYPE_SANITY,"( system < g_devhost.m_channelNum )","%s");
   }
-  if (((g_devhost.m_subscriptions >> (param_1 & 0x1fU) & 1) != 0) &&
+  if (((g_devhost.m_subscriptions >> (system & 0x1fU) & 1) != 0) &&
      (g_devhost.m_state == COM_DEVHOST_STATE_ACTIVE)) {
     return true;
   }
@@ -408,16 +408,16 @@ bool __cdecl Com_DevhostSystemActive(int param_1)
 // ptradd PTRSUB 14791ed70 8 1
 
 void __cdecl
-Com_DevhostRegisterCallback(int param_1,_func___cdecl_bool_ComDevhostReadHandle_ptr *param_2)
+Com_DevhostRegisterCallback(int system,_func___cdecl_bool_ComDevhostReadHandle_ptr *callback)
 
 {
   (*(g_devhost.m_harness)->EnterCriticalSection)();
-  if (g_devhost.m_channelNum <= param_1) {
+  if (g_devhost.m_channelNum <= system) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devhost\\com_devhost_api.cpp",0xf3,
                        ASSERT_TYPE_SANITY,"( system < g_devhost.m_channelNum )","%s");
   }
-  g_devhost.m_systemCallbacks[param_1] = param_2;
+  g_devhost.m_systemCallbacks[system] = callback;
                     /* WARNING: Could not recover jumptable at 0x000140978158. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (*(g_devhost.m_harness)->LeaveCriticalSection)();
@@ -427,11 +427,11 @@ Com_DevhostRegisterCallback(int param_1,_func___cdecl_bool_ComDevhostReadHandle_
 
 // 140977F60  Com_DevhostGetInfo  (devhost/com_devhost_api.cpp:252)
 
-void __cdecl Com_DevhostGetInfo(ComDevhostIinfo *param_1)
+void __cdecl Com_DevhostGetInfo(ComDevhostIinfo *info)
 
 {
-  param_1->m_maxSendSize = 0x4000;
-  param_1->m_maxRecvSize = 0x4000;
+  info->m_maxSendSize = 0x4000;
+  info->m_maxRecvSize = 0x4000;
   return;
 }
 

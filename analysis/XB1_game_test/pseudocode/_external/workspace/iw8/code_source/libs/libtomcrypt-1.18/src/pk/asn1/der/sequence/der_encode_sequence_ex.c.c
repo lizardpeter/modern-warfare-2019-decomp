@@ -3,113 +3,112 @@
 // 1437B1B60  der_encode_sequence_ex  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/sequence/der_encode_sequence_ex.c:30)
 
 int __cdecl
-der_encode_sequence_ex
-          (ltc_asn1_list_ *param_1,ulong param_2,uchar *param_3,ulong *param_4,int param_5)
+der_encode_sequence_ex(ltc_asn1_list_ *list,ulong inlen,uchar *out,ulong *outlen,int type_of)
 
 {
-  ulong uVar1;
-  ltc_asn1_list_ *plVar2;
+  ulong inlen_00;
+  ltc_asn1_list_ *list_00;
+  uchar uVar1;
+  int iVar2;
   uchar uVar3;
-  int iVar4;
-  uchar uVar5;
-  uint uVar6;
-  void **ppvVar7;
-  ulong uVar8;
-  uint uVar9;
+  uint uVar4;
+  void **ppvVar5;
+  ulong uVar6;
+  uint uVar7;
   ulong local_38;
   ulong local_34 [3];
   
-  uVar9 = 0;
+  uVar7 = 0;
   local_34[0] = 0;
   local_38 = 0;
-  iVar4 = der_length_sequence_ex(param_1,param_2,local_34,&local_38);
-  if (iVar4 == 0) {
-    if (*param_4 < local_34[0]) {
-      *param_4 = local_34[0];
-      iVar4 = 6;
+  iVar2 = der_length_sequence_ex(list,inlen,local_34,&local_38);
+  if (iVar2 == 0) {
+    if (*outlen < local_34[0]) {
+      *outlen = local_34[0];
+      iVar2 = 6;
     }
     else {
-      uVar6 = 1;
-      *param_3 = (param_5 != 0xd) + '0';
-      uVar5 = (uchar)local_38;
+      uVar4 = 1;
+      *out = (type_of != 0xd) + '0';
+      uVar3 = (uchar)local_38;
       if (local_38 < 0x80) {
-        param_3[1] = uVar5;
-        uVar6 = 2;
+        out[1] = uVar3;
+        uVar4 = 2;
       }
       else if (local_38 < 0x100) {
-        param_3[1] = 0x81;
-        uVar6 = 3;
-        param_3[2] = uVar5;
+        out[1] = 0x81;
+        uVar4 = 3;
+        out[2] = uVar3;
       }
       else {
-        uVar3 = (uchar)(local_38 >> 8);
+        uVar1 = (uchar)(local_38 >> 8);
         if (local_38 < 0x10000) {
-          param_3[1] = 0x82;
-          uVar6 = 4;
-          param_3[2] = uVar3;
-          param_3[3] = uVar5;
+          out[1] = 0x82;
+          uVar4 = 4;
+          out[2] = uVar1;
+          out[3] = uVar3;
         }
         else if (local_38 < 0x1000000) {
-          param_3[1] = 0x83;
-          uVar6 = 5;
-          param_3[2] = (uchar)(local_38 >> 0x10);
-          param_3[3] = uVar3;
-          param_3[4] = uVar5;
+          out[1] = 0x83;
+          uVar4 = 5;
+          out[2] = (uchar)(local_38 >> 0x10);
+          out[3] = uVar1;
+          out[4] = uVar3;
         }
       }
-      uVar8 = *param_4 - uVar6;
-      *param_4 = uVar8;
-      if (param_2 != 0) {
-        ppvVar7 = &param_1->data;
+      uVar6 = *outlen - uVar4;
+      *outlen = uVar6;
+      if (inlen != 0) {
+        ppvVar5 = &list->data;
         do {
-          uVar1 = *(ulong *)(ppvVar7 + 1);
-          plVar2 = *ppvVar7;
-          if (((ltc_asn1_list_ *)(ppvVar7 + -1))->type == LTC_ASN1_EOL) break;
-          switch(((ltc_asn1_list_ *)(ppvVar7 + -1))->type) {
+          inlen_00 = *(ulong *)(ppvVar5 + 1);
+          list_00 = *ppvVar5;
+          if (((ltc_asn1_list_ *)(ppvVar5 + -1))->type == LTC_ASN1_EOL) break;
+          switch(((ltc_asn1_list_ *)(ppvVar5 + -1))->type) {
           case LTC_ASN1_BOOLEAN:
-            local_38 = uVar8;
-            iVar4 = der_encode_boolean(plVar2->type,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_boolean(list_00->type,out + uVar4,&local_38);
             break;
           case LTC_ASN1_INTEGER:
-            local_38 = uVar8;
-            iVar4 = der_encode_integer(plVar2,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_integer(list_00,out + uVar4,&local_38);
             break;
           case LTC_ASN1_SHORT_INTEGER:
-            local_38 = uVar8;
-            iVar4 = der_encode_short_integer(plVar2->type,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_short_integer(list_00->type,out + uVar4,&local_38);
             break;
           case LTC_ASN1_BIT_STRING:
-            local_38 = uVar8;
-            iVar4 = der_encode_bit_string((uchar *)plVar2,uVar1,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_bit_string((uchar *)list_00,inlen_00,out + uVar4,&local_38);
             break;
           case LTC_ASN1_OCTET_STRING:
-            local_38 = uVar8;
-            iVar4 = der_encode_octet_string((uchar *)plVar2,uVar1,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_octet_string((uchar *)list_00,inlen_00,out + uVar4,&local_38);
             break;
           case LTC_ASN1_NULL:
             local_38 = 2;
-            param_3[uVar6] = '\x05';
-            param_3[uVar6 + 1] = '\0';
+            out[uVar4] = '\x05';
+            out[uVar4 + 1] = '\0';
             goto switchD_1437b1c8e_default;
           case LTC_ASN1_OBJECT_IDENTIFIER:
-            local_38 = uVar8;
-            iVar4 = der_encode_object_identifier(&plVar2->type,uVar1,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_object_identifier(&list_00->type,inlen_00,out + uVar4,&local_38);
             break;
           case LTC_ASN1_IA5_STRING:
-            local_38 = uVar8;
-            iVar4 = der_encode_ia5_string((uchar *)plVar2,uVar1,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_ia5_string((uchar *)list_00,inlen_00,out + uVar4,&local_38);
             break;
           case LTC_ASN1_PRINTABLE_STRING:
-            local_38 = uVar8;
-            iVar4 = der_encode_printable_string((uchar *)plVar2,uVar1,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_printable_string((uchar *)list_00,inlen_00,out + uVar4,&local_38);
             break;
           case LTC_ASN1_UTF8_STRING:
-            local_38 = uVar8;
-            iVar4 = der_encode_utf8_string((wchar_t *)plVar2,uVar1,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_utf8_string((wchar_t *)list_00,inlen_00,out + uVar4,&local_38);
             break;
           case LTC_ASN1_UTCTIME:
-            local_38 = uVar8;
-            iVar4 = der_encode_utctime((ltc_utctime *)plVar2,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_utctime((ltc_utctime *)list_00,out + uVar4,&local_38);
             break;
           case LTC_ASN1_CHOICE:
           case LTC_ASN1_TELETEX_STRING:
@@ -117,47 +116,47 @@ der_encode_sequence_ex
           case LTC_ASN1_CONTEXT_SPECIFIC:
             return 0x10;
           case LTC_ASN1_SEQUENCE:
-            local_38 = uVar8;
-            iVar4 = der_encode_sequence_ex(plVar2,uVar1,param_3 + uVar6,&local_38,0xd);
+            local_38 = uVar6;
+            iVar2 = der_encode_sequence_ex(list_00,inlen_00,out + uVar4,&local_38,0xd);
             break;
           case LTC_ASN1_SET:
-            local_38 = uVar8;
-            iVar4 = der_encode_set(plVar2,uVar1,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_set(list_00,inlen_00,out + uVar4,&local_38);
             break;
           case LTC_ASN1_SETOF:
-            local_38 = uVar8;
-            iVar4 = der_encode_setof(plVar2,uVar1,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_setof(list_00,inlen_00,out + uVar4,&local_38);
             break;
           case LTC_ASN1_RAW_BIT_STRING:
-            local_38 = uVar8;
-            iVar4 = der_encode_raw_bit_string((uchar *)plVar2,uVar1,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_raw_bit_string((uchar *)list_00,inlen_00,out + uVar4,&local_38);
             break;
           case LTC_ASN1_GENERALIZEDTIME:
-            local_38 = uVar8;
-            iVar4 = der_encode_generalizedtime
-                              ((ltc_generalizedtime *)plVar2,param_3 + uVar6,&local_38);
+            local_38 = uVar6;
+            iVar2 = der_encode_generalizedtime((ltc_generalizedtime *)list_00,out + uVar4,&local_38)
+            ;
             break;
           default:
             goto switchD_1437b1c8e_default;
           }
-          if (iVar4 != 0) {
-            return iVar4;
+          if (iVar2 != 0) {
+            return iVar2;
           }
 switchD_1437b1c8e_default:
-          uVar9 = uVar9 + 1;
-          *param_4 = *param_4 - local_38;
-          uVar6 = uVar6 + local_38;
-          uVar8 = *param_4;
-          ppvVar7 = ppvVar7 + 7;
-        } while (uVar9 < param_2);
+          uVar7 = uVar7 + 1;
+          *outlen = *outlen - local_38;
+          uVar4 = uVar4 + local_38;
+          uVar6 = *outlen;
+          ppvVar5 = ppvVar5 + 7;
+        } while (uVar7 < inlen);
       }
-      *param_4 = uVar6;
-      iVar4 = 0;
+      *outlen = uVar4;
+      iVar2 = 0;
     }
   }
   else {
-    iVar4 = 0x10;
+    iVar2 = 0x10;
   }
-  return iVar4;
+  return iVar2;
 }
 

@@ -53,7 +53,7 @@ void __cdecl CL_Screen_ClearFrontendCinematic(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_Screen_DrawBlankScreenSpinnerAtlas(GfxImage *param_1)
+void __cdecl CL_Screen_DrawBlankScreenSpinnerAtlas(GfxImage *spinnerMaterial)
 
 {
   ushort uVar1;
@@ -136,9 +136,9 @@ void __cdecl CL_Screen_DrawBlankScreenSpinnerAtlas(GfxImage *param_1)
   auVar11 = vroundss_avx(auVar12,auVar11,2);
   iVar10 = (int)(auVar11._0_4_ * 1000.0);
   iVar8 = Sys_Milliseconds();
-  uVar1 = param_1->width;
+  uVar1 = spinnerMaterial->width;
   iVar9 = (int)((longlong)(ulonglong)uVar1 / (longlong)iVar3);
-  uVar2 = param_1->height;
+  uVar2 = spinnerMaterial->height;
   if (iVar9 < 1) {
     iVar9 = 1;
   }
@@ -154,7 +154,7 @@ void __cdecl CL_Screen_DrawBlankScreenSpinnerAtlas(GfxImage *param_1)
   auVar5._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
   auVar14 = ZEXT1664(CONCAT124(SUB1612(auVar5 << 0x40,4),
                                (float)((int)auVar11._0_4_ / iVar9) / (float)iVar8));
-  R_AddCmdSetCodeTexture(4,param_1);
+  R_AddCmdSetCodeTexture(4,spinnerMaterial);
   R_AddCmdDrawQuadPicST
             (&local_88,fVar15,auVar14._0_4_,(float)iVar3 / (float)uVar1 + fVar15,
              (float)iVar4 / (float)uVar2 + auVar14._0_4_,&colorWhite,rgp.texturedSimple);
@@ -195,7 +195,8 @@ void __cdecl CL_Screen_DrawBlankScreenSpinnerAtlas(GfxImage *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_Screen_DrawFrontEndUI_HandleRemoteScreenUpdateBlankScreen(LocalClientNum_t param_1)
+void __cdecl
+CL_Screen_DrawFrontEndUI_HandleRemoteScreenUpdateBlankScreen(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -206,12 +207,12 @@ void __cdecl CL_Screen_DrawFrontEndUI_HandleRemoteScreenUpdateBlankScreen(LocalC
   int iVar6;
   ENTITLEMENT_STATE EVar7;
   Online_Commerce *pOVar8;
-  GfxImage *pGVar9;
+  GfxImage *spinnerMaterial;
+  float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
+  float y;
+  float w;
   float local_res10 [2];
   
   if (!r_glob.isRenderingRemoteUpdate) {
@@ -224,19 +225,19 @@ void __cdecl CL_Screen_DrawFrontEndUI_HandleRemoteScreenUpdateBlankScreen(LocalC
   if (bVar3) {
     return;
   }
-  iVar6 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
   if (iVar6 == -1) {
     R_AddCmdProjectionSet2D();
     iVar6 = Sys_Milliseconds();
-    fVar12 = (float)vidConfig.displayWidth;
-    fVar14 = fVar12 * 0.033333335;
-    fVar11 = fVar14 * 0.75 + fVar14;
-    fVar13 = (float)vidConfig.displayHeight - fVar11;
-    fVar10 = modff((float)iVar6 * 0.001,local_res10);
+    fVar11 = (float)vidConfig.displayWidth;
+    w = fVar11 * 0.033333335;
+    fVar10 = w * 0.75 + w;
+    y = (float)vidConfig.displayHeight - fVar10;
+    fVar9 = modff((float)iVar6 * 0.001,local_res10);
     R_AddCmdSetCodeTexture(4,rgp.animatedLoadImageDefault);
     R_AddCmdDrawStretchPicRotateXY
-              (fVar12 - fVar11,fVar13,fVar14,fVar14,0.0,0.0,1.0,1.0,fVar10 * 360.0,false,true,
-               &colorWhite,rgp.texturedSimple);
+              (fVar11 - fVar10,y,w,w,0.0,0.0,1.0,1.0,fVar9 * 360.0,false,true,&colorWhite,
+               rgp.texturedSimple);
     return;
   }
   bVar3 = LiveStorage_IsPaidUserReady(iVar6);
@@ -251,7 +252,7 @@ void __cdecl CL_Screen_DrawFrontEndUI_HandleRemoteScreenUpdateBlankScreen(LocalC
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_com_force_free_to_play);
   pdVar2 = DVARBOOL_com_force_premium;
-  pGVar9 = rgp.animatedLoadImageF2P;
+  spinnerMaterial = rgp.animatedLoadImageF2P;
   if ((pdVar1->current).enabled != false) goto LAB_141a3db67;
   if (DVARBOOL_com_force_premium == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -277,12 +278,12 @@ LAB_141a3db36:
     pOVar8 = Online_Commerce::GetInstance();
     bVar4 = Online_Commerce::HavePaidEntitlement(pOVar8,iVar6);
     bVar5 = Live_IsUserSignedInToLive(iVar6);
-    pGVar9 = rgp.animatedLoadImageF2P;
+    spinnerMaterial = rgp.animatedLoadImageF2P;
     if (((!bVar5) || (!bVar3)) || (!bVar4)) goto LAB_141a3db67;
   }
-  pGVar9 = rgp.animatedLoadImagePremium;
+  spinnerMaterial = rgp.animatedLoadImagePremium;
 LAB_141a3db67:
-  CL_Screen_DrawBlankScreenSpinnerAtlas(pGVar9);
+  CL_Screen_DrawBlankScreenSpinnerAtlas(spinnerMaterial);
   return;
 }
 
@@ -305,37 +306,37 @@ LAB_141a3db67:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_Screen_DrawFrontendUI(LocalClientNum_t param_1)
+void __cdecl CL_Screen_DrawFrontendUI(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   GameModeType GVar2;
   ClGameModeApplication *pCVar3;
-  int iVar4;
-  undefined8 uVar5;
+  int controllerIndex;
+  undefined8 uVar4;
   LocalClientNum_t local_res10 [6];
   
   CL_UIStreaming_UpdateImages();
   Stream_UpdateForFrontendUI();
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if ((clientUIActives[(int)param_1].keyCatchers & 0x40) != 0) {
-      iVar4 = 0;
+    if ((clientUIActives[(int)localClientNum].keyCatchers & 0x40) != 0) {
+      controllerIndex = 0;
       do {
-        bVar1 = CL_Mgr_IsControllerMappedToClient(iVar4,local_res10);
+        bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10);
         if (bVar1) {
           CL_Keys_UpdateActiveBindings(local_res10[0],MENU);
           CL_Gamepad_UpdateActiveMappings(local_res10[0],MENU);
         }
-        iVar4 = iVar4 + 1;
-      } while (iVar4 < 8);
+        controllerIndex = controllerIndex + 1;
+      } while (controllerIndex < 8);
     }
   }
   bVar1 = SND_ExistsPendingRestore();
@@ -345,7 +346,7 @@ void __cdecl CL_Screen_DrawFrontendUI(LocalClientNum_t param_1)
   else {
     CL_Main_UpdateSound(false);
   }
-  R_ToggleSmpFrame(param_1);
+  R_ToggleSmpFrame(localClientNum);
   R_IssueRenderCommandsBegin(3);
   ScrPlace_BeginFullScreen();
   R_BeginSharedCmdList();
@@ -361,34 +362,34 @@ void __cdecl CL_Screen_DrawFrontendUI(LocalClientNum_t param_1)
                          "(ClGameModeApplication::HasActiveApplicationGameMode())","%s");
     }
     pCVar3 = ClGameModeApplication::GetActiveClientApplication();
-    uVar5 = 0;
+    uVar4 = 0;
   }
   else {
     if (cls.uiStarted == 0) goto LAB_141a3df6e;
     GVar2 = ClGameModeApplication::GetActiveApplicationGameMode();
     if (GVar2 == NONE) {
-      UI_UpdateTime(param_1,cls.realtime);
+      UI_UpdateTime(localClientNum,cls.realtime);
       R_AddCmdClearScreen(0xf,'\0');
-      LUI_CoD_RunNoClientFrame(param_1);
+      LUI_CoD_RunNoClientFrame(localClientNum);
       CL_SetFullScreenViewport();
       R_AddCmdProjectionSet2D();
-      Con_DrawConsole(param_1);
-      DevGui_Draw(param_1);
+      Con_DrawConsole(localClientNum);
+      DevGui_Draw(localClientNum);
       Profile_Begin(0x1df);
-      CG_DrawDebugSP_DrawNoGameModeOverlays(param_1);
-      CG_DrawDebugMP_DrawNoGameModeOverlays(param_1);
+      CG_DrawDebugSP_DrawNoGameModeOverlays(localClientNum);
+      CG_DrawDebugMP_DrawNoGameModeOverlays(localClientNum);
       GamerProfile_DebugDrawFullscreenInfo();
       Profile_EndInternal((double *)0x0);
       goto LAB_141a3df6e;
     }
     pCVar3 = ClGameModeApplication::GetActiveClientApplication();
-    uVar5 = 1;
+    uVar4 = 1;
   }
-  (**(code **)((longlong)*pCVar3 + 0x28))(pCVar3,param_1,uVar5);
-  (**(code **)((longlong)*pCVar3 + 0x30))(pCVar3,param_1);
+  (**(code **)((longlong)*pCVar3 + 0x28))(pCVar3,localClientNum,uVar4);
+  (**(code **)((longlong)*pCVar3 + 0x30))(pCVar3,localClientNum);
 LAB_141a3df6e:
   Com_DoMaxFPSWait();
-  CL_Screen_DrawFrontEndUI_HandleRemoteScreenUpdateBlankScreen(param_1);
+  CL_Screen_DrawFrontEndUI_HandleRemoteScreenUpdateBlankScreen(localClientNum);
   return;
 }
 
@@ -416,7 +417,7 @@ LAB_141a3df6e:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_Screen_UpdateFrame(Scr_UpdateFrame_State param_1)
+void __cdecl CL_Screen_UpdateFrame(Scr_UpdateFrame_State state)
 
 {
   bool bVar1;
@@ -424,12 +425,12 @@ void __cdecl CL_Screen_UpdateFrame(Scr_UpdateFrame_State param_1)
   GameModeType GVar3;
   int iVar4;
   ClGameModeApplication *pCVar5;
+  LocalClientNum_t localClientNum;
   LocalClientNum_t LVar6;
   LocalClientNum_t LVar7;
   LocalClientNum_t LVar8;
-  LocalClientNum_t LVar9;
-  CinematicState *pCVar10;
-  undefined8 uVar11;
+  CinematicState *s0;
+  undefined8 uVar9;
   undefined1 auStackY_108 [32];
   char local_d8 [16];
   CinematicState local_c8;
@@ -451,8 +452,8 @@ void __cdecl CL_Screen_UpdateFrame(Scr_UpdateFrame_State param_1)
   Stream_BeginScreenUpdateFrame();
   R_Screenshot_UpdatePending();
   bVar1 = Sys_IsMainThread();
-  LVar8 = LOCAL_CLIENT_0;
-  LVar9 = LOCAL_CLIENT_INVALID;
+  LVar7 = LOCAL_CLIENT_0;
+  LVar8 = LOCAL_CLIENT_INVALID;
   if (bVar1) {
     bVar1 = Com_FrontEndScene_IsActive();
     if (bVar1) {
@@ -479,7 +480,7 @@ void __cdecl CL_Screen_UpdateFrame(Scr_UpdateFrame_State param_1)
       pCVar5 = ClGameModeApplication::GetActiveClientApplication();
       Physics_WaitForAllCommandsToFinish();
       local_d8[0] = '\0';
-      cVar2 = (**(code **)((longlong)*pCVar5 + 0x20))(pCVar5,param_1,local_d8);
+      cVar2 = (**(code **)((longlong)*pCVar5 + 0x20))(pCVar5,state,local_d8);
       if (cVar2 == '\0') {
         CL_UIStreaming_UpdateImages();
         Stream_UpdateForFrontendUI();
@@ -495,29 +496,29 @@ void __cdecl CL_Screen_UpdateFrame(Scr_UpdateFrame_State param_1)
           R_IssueRenderCommandsBegin(3);
         }
         Com_DoMaxFPSWait();
-        LVar7 = LOCAL_CLIENT_0;
-        uVar11 = 1;
+        LVar6 = LOCAL_CLIENT_0;
+        uVar9 = 1;
       }
       else {
         bVar1 = Com_FrontEndScene_IsActive();
         if (bVar1) {
-          LVar7 = LOCAL_CLIENT_0;
-          uVar11 = 0;
+          LVar6 = LOCAL_CLIENT_0;
+          uVar9 = 0;
         }
         else {
-          LVar6 = LOCAL_CLIENT_0;
-          LVar7 = LVar9;
+          localClientNum = LOCAL_CLIENT_0;
+          LVar6 = LVar8;
           do {
-            bVar1 = CL_IsLocalClientActive(LVar6);
+            bVar1 = CL_IsLocalClientActive(localClientNum);
             if (bVar1) {
-              LVar7 = LVar6;
+              LVar6 = localClientNum;
             }
-            LVar6 = LVar6 + LOCAL_CLIENT_1;
-          } while ((int)LVar6 < 2);
-          if (LVar7 == LOCAL_CLIENT_INVALID) {
-            LVar7 = LVar8;
+            localClientNum = localClientNum + LOCAL_CLIENT_1;
+          } while ((int)localClientNum < 2);
+          if (LVar6 == LOCAL_CLIENT_INVALID) {
+            LVar6 = LVar7;
           }
-          uVar11 = 0;
+          uVar9 = 0;
         }
       }
       ScrPlace_BeginFullScreen();
@@ -528,8 +529,8 @@ void __cdecl CL_Screen_UpdateFrame(Scr_UpdateFrame_State param_1)
       }
       else {
         pCVar5 = ClGameModeApplication::GetActiveClientApplication();
-        (**(code **)((longlong)*pCVar5 + 0x28))(pCVar5,LVar7,uVar11);
-        (**(code **)((longlong)*pCVar5 + 0x30))(pCVar5,LVar7);
+        (**(code **)((longlong)*pCVar5 + 0x28))(pCVar5,LVar6,uVar9);
+        (**(code **)((longlong)*pCVar5 + 0x30))(pCVar5,LVar6);
       }
       goto LAB_141a3e41b;
     }
@@ -541,20 +542,20 @@ LAB_141a3e41b:
   if ((bVar1) && (bVar1 = UI_AutoNavigation_UseBypasses(), !bVar1)) {
     CG_FrontEndScene_GetCinematicState((CinematicState *)((&local_c8)[1].name + 8));
     LUI_CoD_GetFrontendCinematicState(&local_c8);
-    pCVar10 = &local_c8;
+    s0 = &local_c8;
     if (local_c8.name[0] == '\0') {
-      pCVar10 = (CinematicState *)((&local_c8)[1].name + 8);
+      s0 = (CinematicState *)((&local_c8)[1].name + 8);
     }
-    iVar4 = I_stricmp(pCVar10->name,s_frontendCinematicState.name);
-    if (((iVar4 != 0) || (pCVar10->playbackFlags != s_frontendCinematicState.playbackFlags)) ||
-       (pCVar10->startOffsetMSec != s_frontendCinematicState.startOffsetMSec)) {
-      Core_strcpy(s_frontendCinematicState.name,0x40,pCVar10->name);
-      s_frontendCinematicState.playbackFlags = pCVar10->playbackFlags;
-      cVar2 = pCVar10->name[0];
-      s_frontendCinematicState.startOffsetMSec = pCVar10->startOffsetMSec;
+    iVar4 = I_stricmp(s0->name,s_frontendCinematicState.name);
+    if (((iVar4 != 0) || (s0->playbackFlags != s_frontendCinematicState.playbackFlags)) ||
+       (s0->startOffsetMSec != s_frontendCinematicState.startOffsetMSec)) {
+      Core_strcpy(s_frontendCinematicState.name,0x40,s0->name);
+      s_frontendCinematicState.playbackFlags = s0->playbackFlags;
+      cVar2 = s0->name[0];
+      s_frontendCinematicState.startOffsetMSec = s0->startOffsetMSec;
       R_Cinematic_StopPlayback(false);
       if (cVar2 != '\0') {
-        R_Cinematic_StartPlayback(pCVar10->name,pCVar10->playbackFlags,pCVar10->startOffsetMSec);
+        R_Cinematic_StartPlayback(s0->name,s0->playbackFlags,s0->startOffsetMSec);
       }
     }
   }
@@ -567,22 +568,22 @@ LAB_141a3e41b:
   if (GVar3 != NONE) {
     pCVar5 = ClGameModeApplication::GetActiveClientApplication();
     bVar1 = Com_FrontEndScene_IsActive();
-    LVar7 = LVar8;
+    LVar6 = LVar7;
     if (!bVar1) {
-      LVar7 = LOCAL_CLIENT_0;
+      LVar6 = LOCAL_CLIENT_0;
       do {
-        bVar1 = CL_IsLocalClientActive(LVar7);
+        bVar1 = CL_IsLocalClientActive(LVar6);
         if (bVar1) {
-          LVar9 = LVar7;
+          LVar8 = LVar6;
         }
-        LVar7 = LVar7 + LOCAL_CLIENT_1;
-      } while ((int)LVar7 < 2);
-      LVar7 = LVar9;
-      if (LVar9 == LOCAL_CLIENT_INVALID) {
-        LVar7 = LVar8;
+        LVar6 = LVar6 + LOCAL_CLIENT_1;
+      } while ((int)LVar6 < 2);
+      LVar6 = LVar8;
+      if (LVar8 == LOCAL_CLIENT_INVALID) {
+        LVar6 = LVar7;
       }
     }
-    (**(code **)((longlong)*pCVar5 + 0x38))(pCVar5,LVar7);
+    (**(code **)((longlong)*pCVar5 + 0x38))(pCVar5,LVar6);
   }
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
@@ -595,10 +596,10 @@ LAB_141a3e41b:
 // 141A3E070  CL_Screen_SetInUpdate  (client/cl_scrn.cpp:826)
 // global s_screen_in_update 150b02101 HighGlobal bool (1)
 
-void __cdecl CL_Screen_SetInUpdate(bool param_1)
+void __cdecl CL_Screen_SetInUpdate(bool isInUpdate)
 
 {
-  s_screen_in_update = param_1;
+  s_screen_in_update = isInUpdate;
   return;
 }
 
@@ -674,7 +675,7 @@ void __cdecl CL_Screen_Update(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-float __cdecl CL_Screen_GetMenuBlurRadius(LocalClientNum_t param_1)
+float __cdecl CL_Screen_GetMenuBlurRadius(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -683,7 +684,7 @@ float __cdecl CL_Screen_GetMenuBlurRadius(LocalClientNum_t param_1)
   if (cls.uiStarted == 0) {
     return 0.0;
   }
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   auVar1 = vcmpss_avx(ZEXT416((uint)s_rootData[iVar2].worldBlurRadius),
                       ZEXT416((uint)s_fullscreenRootData.worldBlurRadius),1);
   auVar1 = vblendvps_avx(ZEXT416((uint)s_rootData[iVar2].worldBlurRadius),
@@ -700,22 +701,22 @@ void __cdecl CL_Screen_UpdateRumble(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = CL_Mgr_IsControllerMappedToClient(iVar2,(LocalClientNum_t *)0x0);
+    bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0);
     if (bVar1) {
       bVar1 = CL_Pause_IsGamePaused();
       if (bVar1) goto LAB_141a3e697;
-      GPad_UpdateRumbles(iVar2);
+      GPad_UpdateRumbles(controllerIndex);
     }
     else {
 LAB_141a3e697:
-      GPad_StopRumbles(iVar2,false);
+      GPad_StopRumbles(controllerIndex,false);
     }
-    iVar2 = iVar2 + 1;
-    if (7 < iVar2) {
+    controllerIndex = controllerIndex + 1;
+    if (7 < controllerIndex) {
       return;
     }
   } while( true );

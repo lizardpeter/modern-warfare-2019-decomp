@@ -2,26 +2,26 @@
 
 // 1410C4410  BG_IsValidAmmo  (bgame/bg_weapons_ammo.cpp:12)
 
-int __cdecl BG_IsValidAmmo(AmmoStore *param_1)
+int __cdecl BG_IsValidAmmo(AmmoStore *r_ammo)
 
 {
-  return (int)((param_1->weapon).weaponIdx != 0);
+  return (int)((r_ammo->weapon).weaponIdx != 0);
 }
 
 
 // 1410C4070  BG_IsAmmoCompatible  (bgame/bg_weapons_ammo.cpp:18)
 
-int __cdecl BG_IsAmmoCompatible(AmmoStore *param_1,AmmoStore *param_2)
+int __cdecl BG_IsAmmoCompatible(AmmoStore *r_ammo1,AmmoStore *r_ammo2)
 
 {
   int iVar1;
   int iVar2;
   
-  if (((param_1->ammoType != param_2->ammoType) || ((param_1->weapon).weaponIdx == 0)) ||
-     ((param_2->weapon).weaponIdx == 0)) {
+  if (((r_ammo1->ammoType != r_ammo2->ammoType) || ((r_ammo1->weapon).weaponIdx == 0)) ||
+     ((r_ammo2->weapon).weaponIdx == 0)) {
     return 0;
   }
-  iVar1 = BG_GetAmmoIndex(&param_1->weapon,param_1->ammoType == WEAPON_AMMO_ALTERNATE,
+  iVar1 = BG_GetAmmoIndex(&r_ammo1->weapon,r_ammo1->ammoType == WEAPON_AMMO_ALTERNATE,
                           (BgHandler *)0x0,(char **)0x0);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -29,7 +29,7 @@ int __cdecl BG_IsAmmoCompatible(AmmoStore *param_1,AmmoStore *param_2)
                        ASSERT_TYPE_ASSERT,"(ammo1Index != 0)",
                        "%s\n\tAmmo index is 0 for weapon weaponidx=%i.");
   }
-  iVar2 = BG_GetAmmoIndex(&param_2->weapon,param_2->ammoType == WEAPON_AMMO_ALTERNATE,
+  iVar2 = BG_GetAmmoIndex(&r_ammo2->weapon,r_ammo2->ammoType == WEAPON_AMMO_ALTERNATE,
                           (BgHandler *)0x0,(char **)0x0);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -57,13 +57,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1410C41C0  BG_IsClipCompatible  (bgame/bg_weapons_ammo.cpp:43)
 
-int __cdecl BG_IsClipCompatible(AmmoStore *param_1,AmmoStore *param_2)
+int __cdecl BG_IsClipCompatible(AmmoStore *r_clip1,AmmoStore *r_clip2)
 
 {
   int iVar1;
   
-  if (param_1->ammoType == param_2->ammoType) {
-    iVar1 = memcmp(param_1,param_2,0x3c);
+  if (r_clip1->ammoType == r_clip2->ammoType) {
+    iVar1 = memcmp(r_clip1,r_clip2,0x3c);
     if (iVar1 == 0) {
       return 1;
     }
@@ -148,12 +148,12 @@ BG_AmmoStoreForWeapon(AmmoStore *__return_storage_ptr__,Weapon *param_1,bool par
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl BG_OffhandDoesNotConsumeAmmo(Weapon *param_1,bool param_2)
+bool __cdecl BG_OffhandDoesNotConsumeAmmo(Weapon *weapon,bool isAlternate)
 
 {
   WeaponDef *pWVar1;
   
-  pWVar1 = BG_WeaponDef(param_1,param_2);
+  pWVar1 = BG_WeaponDef(weapon,isAlternate);
   return pWVar1->bDoesNotConsumeAmmo;
 }
 
@@ -175,12 +175,12 @@ bool __cdecl BG_OffhandDoesNotConsumeAmmo(Weapon *param_1,bool param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl BG_WeaponIsClipOnly(Weapon *param_1,bool param_2)
+int __cdecl BG_WeaponIsClipOnly(Weapon *weapon,bool isAlternate)
 
 {
   WeaponDef *pWVar1;
   
-  pWVar1 = BG_WeaponDef(param_1,param_2);
+  pWVar1 = BG_WeaponDef(weapon,isAlternate);
   return (int)pWVar1->bClipOnly;
 }
 
@@ -206,28 +206,28 @@ int __cdecl BG_WeaponIsClipOnly(Weapon *param_1,bool param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 int __cdecl
-BG_IsRemoveWeaponOnEmpty(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,bool param_4)
+BG_IsRemoveWeaponOnEmpty(BgWeaponMap *weaponMap,playerState_s *ps,Weapon *weapon,bool isAlternate)
 
 {
   bool bVar1;
   int iVar2;
-  Weapon *_Buf2;
+  Weapon *r_weapon;
   WeaponDef *pWVar3;
   uint uVar4;
   
-  bVar1 = BG_IsThrowingAxe(param_3);
+  bVar1 = BG_IsThrowingAxe(weapon);
   if (!bVar1) {
-    pWVar3 = BG_WeaponDef(param_3,param_4);
+    pWVar3 = BG_WeaponDef(weapon,isAlternate);
     return (int)pWVar3->bRemoveWeaponOnEmpty;
   }
   uVar4 = 0;
   while( true ) {
-    if (param_1 == (BgWeaponMap *)0x0) {
+    if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (param_2 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -238,13 +238,13 @@ BG_IsRemoveWeaponOnEmpty(BgWeaponMap *param_1,playerState_s *param_2,Weapon *par
                          ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                          "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)");
     }
-    _Buf2 = BgWeaponMap::GetWeapon
-                      (param_1,(BgWeaponHandle)param_2->weaponsEquipped[(int)uVar4].m_mapEntryId);
-    iVar2 = memcmp(param_3,_Buf2,0x3c);
+    r_weapon = BgWeaponMap::GetWeapon
+                         (weaponMap,(BgWeaponHandle)ps->weaponsEquipped[(int)uVar4].m_mapEntryId);
+    iVar2 = memcmp(weapon,r_weapon,0x3c);
     if ((iVar2 != 0) &&
-       ((bVar1 = BG_IsFistsWeapon(_Buf2), bVar1 ||
-        ((bVar1 = BG_IsThrowingAxe(_Buf2), bVar1 &&
-         (iVar2 = BG_GetAmmoInClipBothHands(param_2,_Buf2,false), iVar2 == 0)))))) break;
+       ((bVar1 = BG_IsFistsWeapon(r_weapon), bVar1 ||
+        ((bVar1 = BG_IsThrowingAxe(r_weapon), bVar1 &&
+         (iVar2 = BG_GetAmmoInClipBothHands(ps,r_weapon,false), iVar2 == 0)))))) break;
     uVar4 = uVar4 + 1;
     if (0xe < (int)uVar4) {
       return 0;
@@ -271,12 +271,12 @@ BG_IsRemoveWeaponOnEmpty(BgWeaponMap *param_1,playerState_s *param_2,Weapon *par
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl BG_WeaponAllowsAmmoPickup(Weapon *param_1,bool param_2)
+int __cdecl BG_WeaponAllowsAmmoPickup(Weapon *weapon,bool isAlternate)
 
 {
   WeaponDef *pWVar1;
   
-  pWVar1 = BG_WeaponDef(param_1,param_2);
+  pWVar1 = BG_WeaponDef(weapon,isAlternate);
   return (int)(pWVar1->noAmmoPickup == false);
 }
 
@@ -288,18 +288,18 @@ int __cdecl BG_WeaponAllowsAmmoPickup(Weapon *param_1,bool param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_WeaponAmmo(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,bool param_4)
+int __cdecl BG_WeaponAmmo(BgWeaponMap *weaponMap,playerState_s *ps,Weapon *weapon,bool isAlternate)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = BG_GetAmmoInClipForWeapon(param_2,param_3,param_4,WEAPON_HAND_DEFAULT);
-  iVar2 = BG_GetAmmoNotInClip(param_2,param_3,param_4);
+  iVar1 = BG_GetAmmoInClipForWeapon(ps,weapon,isAlternate,WEAPON_HAND_DEFAULT);
+  iVar2 = BG_GetAmmoNotInClip(ps,weapon,isAlternate);
   iVar1 = iVar1 + iVar2;
-  iVar2 = BG_PlayerDualWieldingWeapon(param_1,param_2,param_3);
+  iVar2 = BG_PlayerDualWieldingWeapon(weaponMap,ps,weapon);
   if (iVar2 != 0) {
-    iVar2 = BG_GetAmmoInClipForWeapon(param_2,param_3,param_4,WEAPON_HAND_LEFT);
+    iVar2 = BG_GetAmmoInClipForWeapon(ps,weapon,isAlternate,WEAPON_HAND_LEFT);
     iVar1 = iVar2 + iVar1;
   }
   return iVar1;
@@ -329,8 +329,8 @@ int __cdecl BG_WeaponAmmo(BgWeaponMap *param_1,playerState_s *param_2,Weapon *pa
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 int __cdecl
-BG_GetAmmoPlayerMax(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,bool param_4,
-                   Weapon *param_5)
+BG_GetAmmoPlayerMax(BgWeaponMap *weaponMap,playerState_s *ps,Weapon *weapon,bool isAlternate,
+                   Weapon *weaponToSkip)
 
 {
   undefined8 uVar1;
@@ -355,7 +355,7 @@ BG_GetAmmoPlayerMax(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,
   int iVar20;
   WeaponDef *pWVar21;
   Weapon *pWVar22;
-  bool bVar23;
+  bool hasIncreasedOffhandAmmoPerk;
   undefined1 auStackY_1b8 [32];
   WeaponAmmoType WStack_13c;
   Weapon local_118;
@@ -364,23 +364,23 @@ BG_GetAmmoPlayerMax(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar21 = BG_WeaponDef(param_3,param_4);
+  pWVar21 = BG_WeaponDef(weapon,isAlternate);
   if (pWVar21->iSharedAmmoCapIndex < 0) {
-    pWVar21 = BG_WeaponDef(param_3,param_4);
+    pWVar21 = BG_WeaponDef(weapon,isAlternate);
     if (pWVar21->bClipOnly == false) {
       uVar19 = BG_GetPerkNetworkPriorityIndex(7);
       if ((int)uVar19 < 0) {
-        bVar23 = false;
+        hasIncreasedOffhandAmmoPerk = false;
       }
       else {
         if (0x3f < uVar19) {
@@ -389,29 +389,30 @@ BG_GetAmmoPlayerMax(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        bVar23 = ((param_2->perks).array[uVar19 >> 5] & 0x80000000U >> ((byte)uVar19 & 0x1f)) != 0;
+        hasIncreasedOffhandAmmoPerk =
+             ((ps->perks).array[uVar19 >> 5] & 0x80000000U >> ((byte)uVar19 & 0x1f)) != 0;
       }
-      uVar2 = param_3->weaponCamo;
-      uVar3 = param_3->weaponLootId;
-      uVar4 = param_3->scopeVariation;
-      uVar5 = param_3->visualAttachmentHighAddr;
+      uVar2 = weapon->weaponCamo;
+      uVar3 = weapon->weaponLootId;
+      uVar4 = weapon->scopeVariation;
+      uVar5 = weapon->visualAttachmentHighAddr;
       uVar12._3_1_ = uVar5;
       uVar12._2_1_ = uVar4;
       uVar12._1_1_ = uVar3;
       uVar12._0_1_ = uVar2;
       WStack_13c = WEAPON_AMMO_PRIMARY;
-      uVar8._0_2_ = param_3->weaponIdx;
-      uVar8._2_2_ = param_3->stickerIndices[0];
-      uVar8._4_2_ = param_3->stickerIndices[1];
-      uVar8._6_2_ = param_3->stickerIndices[2];
-      uVar9 = *(undefined8 *)(param_3->stickerIndices + 3);
-      uVar10 = *(undefined8 *)(param_3->weaponAttachments + 2);
-      uVar11 = *(undefined8 *)(param_3->weaponAttachments + 10);
-      uVar1 = *(undefined8 *)(param_3->attachmentVariationIndices + 0x15);
-      uVar6 = *(undefined8 *)(param_3->attachmentVariationIndices + 5);
-      uVar7 = *(undefined8 *)(param_3->attachmentVariationIndices + 0xd);
-      if ((param_4) && (bVar17 = BG_HasUnderbarrelAmmo(param_3), bVar17)) {
-        bVar17 = BG_AltSharesAmmo(param_3);
+      uVar8._0_2_ = weapon->weaponIdx;
+      uVar8._2_2_ = weapon->stickerIndices[0];
+      uVar8._4_2_ = weapon->stickerIndices[1];
+      uVar8._6_2_ = weapon->stickerIndices[2];
+      uVar9 = *(undefined8 *)(weapon->stickerIndices + 3);
+      uVar10 = *(undefined8 *)(weapon->weaponAttachments + 2);
+      uVar11 = *(undefined8 *)(weapon->weaponAttachments + 10);
+      uVar1 = *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+      uVar6 = *(undefined8 *)(weapon->attachmentVariationIndices + 5);
+      uVar7 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+      if ((isAlternate) && (bVar17 = BG_HasUnderbarrelAmmo(weapon), bVar17)) {
+        bVar17 = BG_AltSharesAmmo(weapon);
         WStack_13c = (WeaponAmmoType)!bVar17;
       }
       uVar12._4_4_ = WStack_13c;
@@ -426,12 +427,12 @@ BG_GetAmmoPlayerMax(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,
       local_d8.weapon.attachmentVariationIndices._21_8_ = uVar1;
       local_d8._56_8_ = uVar12;
       do {
-        if (param_1 == (BgWeaponMap *)0x0) {
+        if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                              ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        if (param_2 == (playerState_s *)0x0) {
+        if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -444,8 +445,8 @@ BG_GetAmmoPlayerMax(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,
                             );
         }
         pWVar22 = BgWeaponMap::GetWeapon
-                            (param_1,(BgWeaponHandle)
-                                     param_2->weaponsEquipped[(int)uVar19].m_mapEntryId);
+                            (weaponMap,(BgWeaponHandle)ps->weaponsEquipped[(int)uVar19].m_mapEntryId
+                            );
         local_118.weaponIdx = pWVar22->weaponIdx;
         local_118.stickerIndices[0] = pWVar22->stickerIndices[0];
         local_118.stickerIndices[1] = pWVar22->stickerIndices[1];
@@ -474,8 +475,9 @@ BG_GetAmmoPlayerMax(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,
         local_118.weaponLootId = pWVar22->weaponLootId;
         local_118.scopeVariation = pWVar22->scopeVariation;
         local_118.visualAttachmentHighAddr = pWVar22->visualAttachmentHighAddr;
-        if ((local_118.weaponIdx != 0) && (iVar20 = memcmp(&local_118,param_5,0x3c), iVar20 != 0)) {
-          pWVar21 = BG_WeaponDef(&local_118,param_4);
+        if ((local_118.weaponIdx != 0) &&
+           (iVar20 = memcmp(&local_118,weaponToSkip,0x3c), iVar20 != 0)) {
+          pWVar21 = BG_WeaponDef(&local_118,isAlternate);
           uVar15 = local_118._56_4_;
           uVar11 = local_118.attachmentVariationIndices._21_8_;
           uVar10 = local_118.attachmentVariationIndices._13_8_;
@@ -506,7 +508,7 @@ BG_GetAmmoPlayerMax(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,
           uVar9._5_1_ = local_118.attachmentVariationIndices[2];
           uVar9._6_1_ = local_118.attachmentVariationIndices[3];
           uVar9._7_1_ = local_118.attachmentVariationIndices[4];
-          if ((param_4) && (bVar17 = BG_HasUnderbarrelAmmo(&local_118), bVar17)) {
+          if ((isAlternate) && (bVar17 = BG_HasUnderbarrelAmmo(&local_118), bVar17)) {
             bVar17 = BG_AltSharesAmmo(&local_118);
             WStack_13c = (WeaponAmmoType)!bVar17;
           }
@@ -602,8 +604,8 @@ BG_GetAmmoPlayerMax(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,
             if (-1 < pWVar21->iSharedAmmoCapIndex) {
               return pWVar21->iSharedAmmoCap;
             }
-            if ((!param_4) || (bVar17 = BG_HasUnderbarrelAmmo(&local_118), bVar17)) {
-              iVar20 = BG_MaxAmmo(&local_118,param_4,bVar23);
+            if ((!isAlternate) || (bVar17 = BG_HasUnderbarrelAmmo(&local_118), bVar17)) {
+              iVar20 = BG_MaxAmmo(&local_118,isAlternate,hasIncreasedOffhandAmmoPerk);
               iVar18 = iVar18 + iVar20;
             }
           }
@@ -612,7 +614,7 @@ BG_GetAmmoPlayerMax(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,
       } while ((int)uVar19 < 0xf);
     }
     else {
-      iVar18 = BG_GetClipSize(param_2,param_3,param_4);
+      iVar18 = BG_GetClipSize(ps,weapon,isAlternate);
     }
   }
   else {
@@ -646,7 +648,7 @@ BG_GetAmmoPlayerMax(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 int __cdecl
-BG_GetMaxPickupableAmmo(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,bool param_4)
+BG_GetMaxPickupableAmmo(BgWeaponMap *weaponMap,playerState_s *ps,Weapon *weapon,bool isAlternate)
 
 {
   AmmoStore *pAVar1;
@@ -690,38 +692,38 @@ BG_GetMaxPickupableAmmo(BgWeaponMap *param_1,playerState_s *param_2,Weapon *para
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_588;
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0xd1,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0xd2,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar26 = BG_WeaponDef(param_3,param_4);
-  uVar3 = param_3->weaponCamo;
-  uVar5 = param_3->weaponLootId;
-  uVar6 = param_3->scopeVariation;
-  uVar7 = param_3->visualAttachmentHighAddr;
+  pWVar26 = BG_WeaponDef(weapon,isAlternate);
+  uVar3 = weapon->weaponCamo;
+  uVar5 = weapon->weaponLootId;
+  uVar6 = weapon->scopeVariation;
+  uVar7 = weapon->visualAttachmentHighAddr;
   uVar14._3_1_ = uVar7;
   uVar14._2_1_ = uVar6;
   uVar14._1_1_ = uVar5;
   uVar14._0_1_ = uVar3;
   WStack_504 = WEAPON_AMMO_PRIMARY;
-  uVar13._0_2_ = param_3->weaponIdx;
-  uVar13._2_2_ = param_3->stickerIndices[0];
-  uVar13._4_2_ = param_3->stickerIndices[1];
-  uVar13._6_2_ = param_3->stickerIndices[2];
-  uVar10 = *(undefined8 *)(param_3->stickerIndices + 3);
-  uVar11 = *(undefined8 *)(param_3->weaponAttachments + 2);
-  uVar12 = *(undefined8 *)(param_3->weaponAttachments + 10);
-  uVar2 = *(undefined8 *)(param_3->attachmentVariationIndices + 0x15);
-  uVar8 = *(undefined8 *)(param_3->attachmentVariationIndices + 5);
-  uVar9 = *(undefined8 *)(param_3->attachmentVariationIndices + 0xd);
-  if ((param_4) && (bVar22 = BG_HasUnderbarrelAmmo(param_3), bVar22)) {
-    bVar22 = BG_AltSharesAmmo(param_3);
+  uVar13._0_2_ = weapon->weaponIdx;
+  uVar13._2_2_ = weapon->stickerIndices[0];
+  uVar13._4_2_ = weapon->stickerIndices[1];
+  uVar13._6_2_ = weapon->stickerIndices[2];
+  uVar10 = *(undefined8 *)(weapon->stickerIndices + 3);
+  uVar11 = *(undefined8 *)(weapon->weaponAttachments + 2);
+  uVar12 = *(undefined8 *)(weapon->weaponAttachments + 10);
+  uVar2 = *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+  uVar8 = *(undefined8 *)(weapon->attachmentVariationIndices + 5);
+  uVar9 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+  if ((isAlternate) && (bVar22 = BG_HasUnderbarrelAmmo(weapon), bVar22)) {
+    bVar22 = BG_AltSharesAmmo(weapon);
     WStack_504 = (WeaponAmmoType)!bVar22;
   }
   uVar14._4_4_ = WStack_504;
@@ -734,25 +736,25 @@ BG_GetMaxPickupableAmmo(BgWeaponMap *param_1,playerState_s *param_2,Weapon *para
   local_498.weapon.attachmentVariationIndices._21_8_ = uVar2;
   local_498._56_8_ = uVar14;
   if (pWVar26->iSharedAmmoCapIndex < 0) {
-    pWVar26 = BG_WeaponDef(param_3,param_4);
+    pWVar26 = BG_WeaponDef(weapon,isAlternate);
     if (pWVar26->bClipOnly == false) {
-      iVar24 = BG_GetAmmoPlayerMax(param_1,param_2,param_3,param_4,&NULL_WEAPON);
-      iVar23 = BG_GetAmmoNotInClip(param_2,param_3,param_4);
+      iVar24 = BG_GetAmmoPlayerMax(weaponMap,ps,weapon,isAlternate,&NULL_WEAPON);
+      iVar23 = BG_GetAmmoNotInClip(ps,weapon,isAlternate);
       iVar24 = iVar24 - iVar23;
     }
     else {
-      iVar23 = BG_GetClipSize(param_2,param_3,param_4);
-      iVar24 = BG_GetAmmoInClipForWeapon(param_2,param_3,param_4,WEAPON_HAND_DEFAULT);
+      iVar23 = BG_GetClipSize(ps,weapon,isAlternate);
+      iVar24 = BG_GetAmmoInClipForWeapon(ps,weapon,isAlternate,WEAPON_HAND_DEFAULT);
       iVar24 = iVar23 - iVar24;
-      if (param_2 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x556,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      bVar22 = BG_Skydive_IsSkydiving(param_2);
-      if (((!bVar22) && (bVar22 = BG_Ladder_IsDualWieldingAllowed(param_2), bVar22)) &&
-         ((param_2->weapCommon).lastWeaponHand == WEAPON_HAND_LEFT)) {
-        iVar25 = BG_GetAmmoInClipForWeapon(param_2,param_3,param_4,WEAPON_HAND_LEFT);
+      bVar22 = BG_Skydive_IsSkydiving(ps);
+      if (((!bVar22) && (bVar22 = BG_Ladder_IsDualWieldingAllowed(ps), bVar22)) &&
+         ((ps->weapCommon).lastWeaponHand == WEAPON_HAND_LEFT)) {
+        iVar25 = BG_GetAmmoInClipForWeapon(ps,weapon,isAlternate,WEAPON_HAND_LEFT);
         iVar24 = iVar24 + (iVar23 - iVar25);
       }
     }
@@ -762,12 +764,12 @@ BG_GetMaxPickupableAmmo(BgWeaponMap *param_1,playerState_s *param_2,Weapon *para
     uVar30 = 0;
     uVar32 = 0;
     do {
-      if (param_1 == (BgWeaponMap *)0x0) {
+      if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (param_2 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -780,8 +782,7 @@ BG_GetMaxPickupableAmmo(BgWeaponMap *param_1,playerState_s *param_2,Weapon *para
         ;
       }
       pWVar27 = BgWeaponMap::GetWeapon
-                          (param_1,(BgWeaponHandle)
-                                   param_2->weaponsEquipped[(int)uVar32].m_mapEntryId);
+                          (weaponMap,(BgWeaponHandle)ps->weaponsEquipped[(int)uVar32].m_mapEntryId);
       uVar10._0_2_ = pWVar27->weaponIdx;
       uVar10._2_2_ = pWVar27->stickerIndices[0];
       uVar10._4_2_ = pWVar27->stickerIndices[1];
@@ -834,7 +835,7 @@ BG_GetMaxPickupableAmmo(BgWeaponMap *param_1,playerState_s *param_2,Weapon *para
           }
           if (bg_weaponDefs[uVar28 & 0xffff]->bClipOnly == false) {
             WStack_504 = WEAPON_AMMO_PRIMARY;
-            if ((param_4) && (bVar22 = BG_HasUnderbarrelAmmo(&local_4d8), bVar22)) {
+            if ((isAlternate) && (bVar22 = BG_HasUnderbarrelAmmo(&local_4d8), bVar22)) {
               bVar22 = BG_AltSharesAmmo(&local_4d8);
               WStack_504 = (WeaponAmmoType)!bVar22;
             }
@@ -870,13 +871,13 @@ BG_GetMaxPickupableAmmo(BgWeaponMap *param_1,playerState_s *param_2,Weapon *para
             uVar8 = local_4d8._8_8_;
             uVar2 = local_4d8._0_8_;
             if (uVar28 == uVar30) {
-              if (param_2 == (playerState_s *)0x0) {
+              if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",
                                    0x52a,ASSERT_TYPE_ASSERT,"(ps)","%s");
               }
               WStack_504 = WEAPON_AMMO_PRIMARY;
-              if ((param_4) && (bVar22 = BG_HasUnderbarrelAmmo(&local_4d8), bVar22)) {
+              if ((isAlternate) && (bVar22 = BG_HasUnderbarrelAmmo(&local_4d8), bVar22)) {
                 bVar22 = BG_AltSharesAmmo(&local_4d8);
                 WStack_504 = (WeaponAmmoType)!bVar22;
               }
@@ -1032,14 +1033,14 @@ BG_GetMaxPickupableAmmo(BgWeaponMap *param_1,playerState_s *param_2,Weapon *para
               local_4d8.attachmentVariationIndices._13_8_ = uVar19;
               local_4d8.attachmentVariationIndices._21_8_ = uVar20;
               local_4d8._56_4_ = uVar21;
-              if (param_2 == (playerState_s *)0x0) {
+              if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",
                                    0x518,ASSERT_TYPE_ASSERT,"(ps)","%s");
               }
               uVar28 = 0;
               do {
-                pAVar1 = &(param_2->weapCommon).ammoNotInClip[(int)uVar28].ammoType;
+                pAVar1 = &(ps->weapCommon).ammoNotInClip[(int)uVar28].ammoType;
                 iVar23 = BG_IsAmmoCompatible(pAVar1,&local_458);
                 if (iVar23 != 0) {
                   if (pAVar1 != (AmmoStore *)0x0) {
@@ -1076,11 +1077,11 @@ LAB_1410c3492:
             }
           }
           else {
-            iVar23 = BG_GetAmmoInClipForWeapon(param_2,&local_4d8,param_4,WEAPON_HAND_DEFAULT);
+            iVar23 = BG_GetAmmoInClipForWeapon(ps,&local_4d8,isAlternate,WEAPON_HAND_DEFAULT);
             iVar24 = iVar24 - iVar23;
-            iVar23 = BG_PlayerDualWieldingWeapon(param_1,param_2,&local_4d8);
+            iVar23 = BG_PlayerDualWieldingWeapon(weaponMap,ps,&local_4d8);
             if (iVar23 != 0) {
-              iVar23 = BG_GetAmmoInClipForWeapon(param_2,&local_4d8,param_4,WEAPON_HAND_LEFT);
+              iVar23 = BG_GetAmmoInClipForWeapon(ps,&local_4d8,isAlternate,WEAPON_HAND_LEFT);
               iVar24 = iVar24 - iVar23;
             }
           }
@@ -1117,7 +1118,7 @@ LAB_1410c3492:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 int __cdecl
-BG_GetTotalAmmoReserve(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,bool param_4)
+BG_GetTotalAmmoReserve(BgWeaponMap *weaponMap,playerState_s *ps,Weapon *weapon,bool isAlternate)
 
 {
   AmmoStore *pAVar1;
@@ -1157,36 +1158,36 @@ BG_GetTotalAmmoReserve(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_578;
   iVar26 = 0;
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x11d,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x11e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   uVar23 = 0;
-  pWVar20 = BG_WeaponDef(param_3,param_4);
+  pWVar20 = BG_WeaponDef(weapon,isAlternate);
   if (pWVar20->iSharedAmmoCapIndex < 0) {
-    pWVar20 = BG_WeaponDef(param_3,param_4);
+    pWVar20 = BG_WeaponDef(weapon,isAlternate);
     if (pWVar20->bClipOnly == false) {
-      iVar26 = BG_GetAmmoNotInClip(param_2,param_3,param_4);
+      iVar26 = BG_GetAmmoNotInClip(ps,weapon,isAlternate);
     }
     else {
-      iVar26 = BG_GetAmmoInClipBothHands(param_2,param_3,param_4);
+      iVar26 = BG_GetAmmoInClipBothHands(ps,weapon,isAlternate);
     }
   }
   else {
     uVar27 = 0;
     do {
-      if (param_1 == (BgWeaponMap *)0x0) {
+      if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (param_2 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -1199,8 +1200,7 @@ BG_GetTotalAmmoReserve(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param
         ;
       }
       pWVar21 = BgWeaponMap::GetWeapon
-                          (param_1,(BgWeaponHandle)
-                                   param_2->weaponsEquipped[(int)uVar27].m_mapEntryId);
+                          (weaponMap,(BgWeaponHandle)ps->weaponsEquipped[(int)uVar27].m_mapEntryId);
       uVar6._0_2_ = pWVar21->weaponIdx;
       uVar6._2_2_ = pWVar21->stickerIndices[0];
       uVar6._4_2_ = pWVar21->stickerIndices[1];
@@ -1253,7 +1253,7 @@ BG_GetTotalAmmoReserve(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param
           }
           if (bg_weaponDefs[uVar22 & 0xffff]->bClipOnly == false) {
             WStack_4ec = WEAPON_AMMO_PRIMARY;
-            if ((param_4) && (bVar18 = BG_HasUnderbarrelAmmo(&local_4c8), bVar18)) {
+            if ((isAlternate) && (bVar18 = BG_HasUnderbarrelAmmo(&local_4c8), bVar18)) {
               bVar18 = BG_AltSharesAmmo(&local_4c8);
               WStack_4ec = (WeaponAmmoType)!bVar18;
             }
@@ -1307,13 +1307,13 @@ BG_GetTotalAmmoReserve(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param
             *(undefined8 *)(aAStack_408[uVar23].weapon.attachmentVariationIndices + 0x15) =
                  local_488.weapon.attachmentVariationIndices._21_8_;
             *(undefined8 *)&aAStack_408[uVar23].weapon.weaponCamo = local_488._56_8_;
-            if (param_2 == (playerState_s *)0x0) {
+            if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",
                                  0x52a,ASSERT_TYPE_ASSERT,"(ps)","%s");
             }
             WStack_4ec = WEAPON_AMMO_PRIMARY;
-            if ((param_4) && (bVar18 = BG_HasUnderbarrelAmmo(&local_4c8), bVar18)) {
+            if ((isAlternate) && (bVar18 = BG_HasUnderbarrelAmmo(&local_4c8), bVar18)) {
               bVar18 = BG_AltSharesAmmo(&local_4c8);
               WStack_4ec = (WeaponAmmoType)!bVar18;
             }
@@ -1469,14 +1469,14 @@ BG_GetTotalAmmoReserve(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param
             local_4c8.attachmentVariationIndices._13_8_ = uVar15;
             local_4c8.attachmentVariationIndices._21_8_ = uVar16;
             local_4c8._56_4_ = uVar17;
-            if (param_2 == (playerState_s *)0x0) {
+            if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",
                                  0x518,ASSERT_TYPE_ASSERT,"(ps)","%s");
             }
             uVar23 = 0;
             do {
-              pAVar1 = &(param_2->weapCommon).ammoNotInClip[(int)uVar23].ammoType;
+              pAVar1 = &(ps->weapCommon).ammoNotInClip[(int)uVar23].ammoType;
               iVar19 = BG_IsAmmoCompatible(pAVar1,&local_448);
               if (iVar19 != 0) {
                 if (pAVar1 != (AmmoStore *)0x0) {
@@ -1491,7 +1491,7 @@ BG_GetTotalAmmoReserve(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param
             iVar19 = 0;
           }
           else {
-            iVar19 = BG_GetAmmoInClipBothHands(param_2,&local_4c8,param_4);
+            iVar19 = BG_GetAmmoInClipBothHands(ps,&local_4c8,isAlternate);
             uVar22 = uVar23;
           }
 LAB_1410c3baa:
@@ -1514,7 +1514,7 @@ LAB_1410c3bb2:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-ClipAmmo * __cdecl BG_GetClipAmmoPtr(playerState_s *param_1,AmmoStore *param_2)
+ClipAmmo * __cdecl BG_GetClipAmmoPtr(playerState_s *ps,AmmoStore *r_clipIndex)
 
 {
   WeaponAmmoType WVar1;
@@ -1522,16 +1522,16 @@ ClipAmmo * __cdecl BG_GetClipAmmoPtr(playerState_s *param_1,AmmoStore *param_2)
   ClipAmmo *_Buf1;
   longlong lVar3;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x15f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  WVar1 = param_2->ammoType;
+  WVar1 = r_clipIndex->ammoType;
   lVar3 = 0;
-  _Buf1 = (param_1->weapCommon).ammoInClip;
-  while (((_Buf1->clipIndex).ammoType != WVar1 || (iVar2 = memcmp(_Buf1,param_2,0x3c), iVar2 != 0)))
-  {
+  _Buf1 = (ps->weapCommon).ammoInClip;
+  while (((_Buf1->clipIndex).ammoType != WVar1 ||
+         (iVar2 = memcmp(_Buf1,r_clipIndex,0x3c), iVar2 != 0))) {
     lVar3 = lVar3 + 1;
     _Buf1 = _Buf1 + 1;
     if (0xe < lVar3) {
@@ -1549,7 +1549,7 @@ ClipAmmo * __cdecl BG_GetClipAmmoPtr(playerState_s *param_1,AmmoStore *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-ClipAmmo * __cdecl BG_GetClipAmmoPtrConst(playerState_s *param_1,AmmoStore *param_2)
+ClipAmmo * __cdecl BG_GetClipAmmoPtrConst(playerState_s *ps,AmmoStore *r_clipIndex)
 
 {
   WeaponAmmoType WVar1;
@@ -1557,16 +1557,16 @@ ClipAmmo * __cdecl BG_GetClipAmmoPtrConst(playerState_s *param_1,AmmoStore *para
   ClipAmmo *_Buf1;
   longlong lVar3;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  WVar1 = param_2->ammoType;
+  WVar1 = r_clipIndex->ammoType;
   lVar3 = 0;
-  _Buf1 = (param_1->weapCommon).ammoInClip;
-  while (((_Buf1->clipIndex).ammoType != WVar1 || (iVar2 = memcmp(_Buf1,param_2,0x3c), iVar2 != 0)))
-  {
+  _Buf1 = (ps->weapCommon).ammoInClip;
+  while (((_Buf1->clipIndex).ammoType != WVar1 ||
+         (iVar2 = memcmp(_Buf1,r_clipIndex,0x3c), iVar2 != 0))) {
     lVar3 = lVar3 + 1;
     _Buf1 = _Buf1 + 1;
     if (0xe < lVar3) {
@@ -1584,7 +1584,7 @@ ClipAmmo * __cdecl BG_GetClipAmmoPtrConst(playerState_s *param_1,AmmoStore *para
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-ClipAmmo * __cdecl BG_CreateClipAmmoPtr(playerState_s *param_1,AmmoStore *param_2)
+ClipAmmo * __cdecl BG_CreateClipAmmoPtr(playerState_s *ps,AmmoStore *r_clipIndex)
 
 {
   undefined8 uVar1;
@@ -1596,15 +1596,15 @@ ClipAmmo * __cdecl BG_CreateClipAmmoPtr(playerState_s *param_1,AmmoStore *param_
   ClipAmmo *_Dst;
   longlong lVar7;
   
-  _Dst = BG_GetClipAmmoPtr(param_1,param_2);
+  _Dst = BG_GetClipAmmoPtr(ps,r_clipIndex);
   if (_Dst == (ClipAmmo *)0x0) {
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x184,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
     lVar7 = 0;
-    _Dst = (param_1->weapCommon).ammoInClip;
+    _Dst = (ps->weapCommon).ammoInClip;
     while ((_Dst->clipIndex).weapon.weaponIdx != 0) {
       lVar7 = lVar7 + 1;
       _Dst = _Dst + 1;
@@ -1615,24 +1615,24 @@ ClipAmmo * __cdecl BG_CreateClipAmmoPtr(playerState_s *param_1,AmmoStore *param_
       }
     }
     memset(_Dst,0,0x58);
-    uVar4 = (param_2->weapon).stickerIndices[0];
-    uVar5 = (param_2->weapon).stickerIndices[1];
-    uVar6 = (param_2->weapon).stickerIndices[2];
-    uVar1 = *(undefined8 *)((param_2->weapon).stickerIndices + 3);
-    uVar2 = *(undefined8 *)((param_2->weapon).weaponAttachments + 2);
-    uVar3 = *(undefined8 *)((param_2->weapon).weaponAttachments + 10);
-    (_Dst->clipIndex).weapon.weaponIdx = (param_2->weapon).weaponIdx;
+    uVar4 = (r_clipIndex->weapon).stickerIndices[0];
+    uVar5 = (r_clipIndex->weapon).stickerIndices[1];
+    uVar6 = (r_clipIndex->weapon).stickerIndices[2];
+    uVar1 = *(undefined8 *)((r_clipIndex->weapon).stickerIndices + 3);
+    uVar2 = *(undefined8 *)((r_clipIndex->weapon).weaponAttachments + 2);
+    uVar3 = *(undefined8 *)((r_clipIndex->weapon).weaponAttachments + 10);
+    (_Dst->clipIndex).weapon.weaponIdx = (r_clipIndex->weapon).weaponIdx;
     (_Dst->clipIndex).weapon.stickerIndices[0] = uVar4;
     (_Dst->clipIndex).weapon.stickerIndices[1] = uVar5;
     (_Dst->clipIndex).weapon.stickerIndices[2] = uVar6;
     *(undefined8 *)((_Dst->clipIndex).weapon.stickerIndices + 3) = uVar1;
     *(undefined8 *)((_Dst->clipIndex).weapon.weaponAttachments + 2) = uVar2;
     *(undefined8 *)((_Dst->clipIndex).weapon.weaponAttachments + 10) = uVar3;
-    uVar1 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0xd);
-    uVar2 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x15);
-    uVar3 = *(undefined8 *)&(param_2->weapon).weaponCamo;
+    uVar1 = *(undefined8 *)((r_clipIndex->weapon).attachmentVariationIndices + 0xd);
+    uVar2 = *(undefined8 *)((r_clipIndex->weapon).attachmentVariationIndices + 0x15);
+    uVar3 = *(undefined8 *)&(r_clipIndex->weapon).weaponCamo;
     *(undefined8 *)((_Dst->clipIndex).weapon.attachmentVariationIndices + 5) =
-         *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 5);
+         *(undefined8 *)((r_clipIndex->weapon).attachmentVariationIndices + 5);
     *(undefined8 *)((_Dst->clipIndex).weapon.attachmentVariationIndices + 0xd) = uVar1;
     *(undefined8 *)((_Dst->clipIndex).weapon.attachmentVariationIndices + 0x15) = uVar2;
     *(undefined8 *)&(_Dst->clipIndex).weapon.weaponCamo = uVar3;
@@ -1650,7 +1650,7 @@ ClipAmmo * __cdecl BG_CreateClipAmmoPtr(playerState_s *param_1,AmmoStore *param_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_RemoveClipAmmo(playerState_s *param_1,Weapon *param_2,bool param_3)
+void __cdecl BG_RemoveClipAmmo(playerState_s *ps,Weapon *weapon,bool isAlternate)
 
 {
   bool bVar1;
@@ -1665,23 +1665,23 @@ void __cdecl BG_RemoveClipAmmo(playerState_s *param_1,Weapon *param_2,bool param
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  local_58.weapon.weaponIdx = param_2->weaponIdx;
-  local_58.weapon.stickerIndices[0] = param_2->stickerIndices[0];
-  local_58.weapon.stickerIndices[1] = param_2->stickerIndices[1];
-  local_58.weapon.stickerIndices[2] = param_2->stickerIndices[2];
-  local_58.weapon._8_8_ = *(undefined8 *)(param_2->stickerIndices + 3);
-  local_58.weapon.weaponAttachments._2_8_ = *(undefined8 *)(param_2->weaponAttachments + 2);
-  local_58.weapon._24_8_ = *(undefined8 *)(param_2->weaponAttachments + 10);
-  auStack_68 = *(uchar (*) [8])(param_2->attachmentVariationIndices + 0x15);
-  uStack_60._0_1_ = param_2->weaponCamo;
-  uStack_60._1_1_ = param_2->weaponLootId;
-  uStack_60._2_1_ = param_2->scopeVariation;
-  uStack_60._3_1_ = param_2->visualAttachmentHighAddr;
+  local_58.weapon.weaponIdx = weapon->weaponIdx;
+  local_58.weapon.stickerIndices[0] = weapon->stickerIndices[0];
+  local_58.weapon.stickerIndices[1] = weapon->stickerIndices[1];
+  local_58.weapon.stickerIndices[2] = weapon->stickerIndices[2];
+  local_58.weapon._8_8_ = *(undefined8 *)(weapon->stickerIndices + 3);
+  local_58.weapon.weaponAttachments._2_8_ = *(undefined8 *)(weapon->weaponAttachments + 2);
+  local_58.weapon._24_8_ = *(undefined8 *)(weapon->weaponAttachments + 10);
+  auStack_68 = *(uchar (*) [8])(weapon->attachmentVariationIndices + 0x15);
+  uStack_60._0_1_ = weapon->weaponCamo;
+  uStack_60._1_1_ = weapon->weaponLootId;
+  uStack_60._2_1_ = weapon->scopeVariation;
+  uStack_60._3_1_ = weapon->visualAttachmentHighAddr;
   WStack_5c = WEAPON_AMMO_PRIMARY;
-  local_78 = *(uchar (*) [8])(param_2->attachmentVariationIndices + 5);
-  auStack_70 = *(uchar (*) [8])(param_2->attachmentVariationIndices + 0xd);
-  if ((param_3) && (bVar1 = BG_HasUnderbarrelAmmo(param_2), bVar1)) {
-    bVar1 = BG_AltSharesAmmo(param_2);
+  local_78 = *(uchar (*) [8])(weapon->attachmentVariationIndices + 5);
+  auStack_70 = *(uchar (*) [8])(weapon->attachmentVariationIndices + 0xd);
+  if ((isAlternate) && (bVar1 = BG_HasUnderbarrelAmmo(weapon), bVar1)) {
+    bVar1 = BG_AltSharesAmmo(weapon);
     WStack_5c = (WeaponAmmoType)!bVar1;
   }
   local_58.ammoType = WStack_5c;
@@ -1713,7 +1713,7 @@ void __cdecl BG_RemoveClipAmmo(playerState_s *param_1,Weapon *param_2,bool param
   local_58.weapon.attachmentVariationIndices[0x1a] = auStack_68[5];
   local_58.weapon.attachmentVariationIndices[0x1b] = auStack_68[6];
   local_58.weapon.attachmentVariationIndices[0x1c] = auStack_68[7];
-  _Dst = BG_GetClipAmmoPtr(param_1,&local_58);
+  _Dst = BG_GetClipAmmoPtr(ps,&local_58);
   if (_Dst != (ClipAmmo *)0x0) {
     memset(_Dst,0,0x58);
   }
@@ -1729,17 +1729,17 @@ void __cdecl BG_RemoveClipAmmo(playerState_s *param_1,Weapon *param_2,bool param
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-BG_AddClipAmmo(playerState_s *param_1,AmmoStore *param_2,PlayerHandIndex param_3,int param_4)
+BG_AddClipAmmo(playerState_s *ps,AmmoStore *r_clipIndex,PlayerHandIndex hand,int amount)
 
 {
   ClipAmmo *pCVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x1bc,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pCVar1 = BG_CreateClipAmmoPtr(param_1,param_2);
+  pCVar1 = BG_CreateClipAmmoPtr(ps,r_clipIndex);
   if (pCVar1 == (ClipAmmo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x1be,
@@ -1747,11 +1747,11 @@ BG_AddClipAmmo(playerState_s *param_1,AmmoStore *param_2,PlayerHandIndex param_3
                        "%s\n\tTried to add ammo to clipIndex (ammotype=%i), but we can\'t find that in our clip ammo list"
                       );
   }
-  if ((param_4 < 0) && (pCVar1->ammoCount[(int)param_3] < -param_4)) {
-    pCVar1->ammoCount[(int)param_3] = 0;
+  if ((amount < 0) && (pCVar1->ammoCount[(int)hand] < -amount)) {
+    pCVar1->ammoCount[(int)hand] = 0;
   }
   else {
-    pCVar1->ammoCount[(int)param_3] = pCVar1->ammoCount[(int)param_3] + param_4;
+    pCVar1->ammoCount[(int)hand] = pCVar1->ammoCount[(int)hand] + amount;
   }
   return;
 }
@@ -1767,8 +1767,8 @@ BG_AddClipAmmo(playerState_s *param_1,AmmoStore *param_2,PlayerHandIndex param_3
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-BG_SetClipAmmo(playerState_s *param_1,AmmoStore *param_2,Weapon *param_3,bool param_4,
-              PlayerHandIndex param_5,int param_6)
+BG_SetClipAmmo(playerState_s *ps,AmmoStore *r_clipIndex,Weapon *r_weapon,bool isAlternate,
+              PlayerHandIndex hand,int amount)
 
 {
   undefined8 uVar1;
@@ -1792,55 +1792,55 @@ BG_SetClipAmmo(playerState_s *param_1,AmmoStore *param_2,Weapon *param_3,bool pa
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_318;
-  lVar14 = (longlong)(int)param_5;
-  if (param_1 == (playerState_s *)0x0) {
+  lVar14 = (longlong)(int)hand;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pCVar12 = BG_CreateClipAmmoPtr(param_1,param_2);
+  pCVar12 = BG_CreateClipAmmoPtr(ps,r_clipIndex);
   if (pCVar12 == (ClipAmmo *)0x0) {
-    BG_GetWeaponName(&param_2->weapon,local_258,0x200);
+    BG_GetWeaponName(&r_clipIndex->weapon,local_258,0x200);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,"(clipAmmo)",
                        "%s\n\tTried to set ammo for weapon %s, but we can\'t find that in our clip ammo list"
                       );
   }
-  if (param_6 < 0) {
+  if (amount < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x1d9,
                        ASSERT_TYPE_ASSERT,"(amount >= 0)",
                        "%s\n\tTried to set the clip ammo to a negative amount (%i).");
   }
-  pCVar12->ammoCount[lVar14] = param_6;
-  if (param_1 == (playerState_s *)0x0) {
+  pCVar12->ammoCount[lVar14] = amount;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  local_298.weapon.weaponIdx = param_3->weaponIdx;
-  local_298.weapon.stickerIndices[0] = param_3->stickerIndices[0];
-  local_298.weapon.stickerIndices[1] = param_3->stickerIndices[1];
-  local_298.weapon.stickerIndices[2] = param_3->stickerIndices[2];
-  local_298.weapon._8_8_ = *(undefined8 *)(param_3->stickerIndices + 3);
-  local_298.weapon.weaponAttachments._2_8_ = *(undefined8 *)(param_3->weaponAttachments + 2);
-  local_298.weapon._24_8_ = *(undefined8 *)(param_3->weaponAttachments + 10);
-  uVar1 = *(undefined8 *)(param_3->attachmentVariationIndices + 0x15);
-  uVar2 = param_3->weaponCamo;
-  uVar3 = param_3->weaponLootId;
-  uVar4 = param_3->scopeVariation;
-  uVar5 = param_3->visualAttachmentHighAddr;
+  local_298.weapon.weaponIdx = r_weapon->weaponIdx;
+  local_298.weapon.stickerIndices[0] = r_weapon->stickerIndices[0];
+  local_298.weapon.stickerIndices[1] = r_weapon->stickerIndices[1];
+  local_298.weapon.stickerIndices[2] = r_weapon->stickerIndices[2];
+  local_298.weapon._8_8_ = *(undefined8 *)(r_weapon->stickerIndices + 3);
+  local_298.weapon.weaponAttachments._2_8_ = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+  local_298.weapon._24_8_ = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+  uVar1 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+  uVar2 = r_weapon->weaponCamo;
+  uVar3 = r_weapon->weaponLootId;
+  uVar4 = r_weapon->scopeVariation;
+  uVar5 = r_weapon->visualAttachmentHighAddr;
   uVar8._3_1_ = uVar5;
   uVar8._2_1_ = uVar4;
   uVar8._1_1_ = uVar3;
   uVar8._0_1_ = uVar2;
   WStack_29c = WEAPON_AMMO_PRIMARY;
   iVar11 = 1;
-  uVar6 = *(undefined8 *)(param_3->attachmentVariationIndices + 5);
-  uVar7 = *(undefined8 *)(param_3->attachmentVariationIndices + 0xd);
-  if ((param_4) && (bVar9 = BG_HasUnderbarrelAmmo(param_3), bVar9)) {
-    bVar9 = BG_AltSharesAmmo(param_3);
+  uVar6 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+  uVar7 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+  if ((isAlternate) && (bVar9 = BG_HasUnderbarrelAmmo(r_weapon), bVar9)) {
+    bVar9 = BG_AltSharesAmmo(r_weapon);
     WStack_29c = (WeaponAmmoType)!bVar9;
   }
   uVar8._4_4_ = WStack_29c;
@@ -1848,15 +1848,15 @@ BG_SetClipAmmo(playerState_s *param_1,AmmoStore *param_2,Weapon *param_3,bool pa
   local_298.weapon.attachmentVariationIndices._13_8_ = uVar7;
   local_298.weapon.attachmentVariationIndices._21_8_ = uVar1;
   local_298._56_8_ = uVar8;
-  pCVar12 = BG_GetClipAmmoPtr(param_1,&local_298);
+  pCVar12 = BG_GetClipAmmoPtr(ps,&local_298);
   if (pCVar12 != (ClipAmmo *)0x0) {
-    wVar10 = BG_GetWeaponFireType(param_3,param_4);
+    wVar10 = BG_GetWeaponFireType(r_weapon,isAlternate);
     if (wVar10 == WEAPON_FIRETYPE_DOUBLEBARREL) {
       iVar11 = 2;
     }
-    else if ((wVar10 == WEAPON_FIRETYPE_BURST) && (bVar9 = BG_IsBoltAction(param_3,param_4), bVar9))
-    {
-      iVar11 = BG_GetWeaponBurstCount(param_3,param_4);
+    else if ((wVar10 == WEAPON_FIRETYPE_BURST) &&
+            (bVar9 = BG_IsBoltAction(r_weapon,isAlternate), bVar9)) {
+      iVar11 = BG_GetWeaponBurstCount(r_weapon,isAlternate);
     }
     iVar13 = pCVar12->ammoCount[lVar14];
     if (iVar11 < pCVar12->ammoCount[lVar14]) {
@@ -1876,21 +1876,21 @@ BG_SetClipAmmo(playerState_s *param_1,AmmoStore *param_2,Weapon *param_3,bool pa
 
 // 1410C2DB0  BG_GetMaxChamberedAmmo  (bgame/bg_weapons_ammo.cpp:483)
 
-int __cdecl BG_GetMaxChamberedAmmo(Weapon *param_1,bool param_2)
+int __cdecl BG_GetMaxChamberedAmmo(Weapon *r_weapon,bool isAlternate)
 
 {
   bool bVar1;
   weapFireType_t wVar2;
   int iVar3;
   
-  wVar2 = BG_GetWeaponFireType(param_1,param_2);
+  wVar2 = BG_GetWeaponFireType(r_weapon,isAlternate);
   if (wVar2 == WEAPON_FIRETYPE_DOUBLEBARREL) {
     return 2;
   }
   if (wVar2 == WEAPON_FIRETYPE_BURST) {
-    bVar1 = BG_IsBoltAction(param_1,param_2);
+    bVar1 = BG_IsBoltAction(r_weapon,isAlternate);
     if (bVar1) {
-      iVar3 = BG_GetWeaponBurstCount(param_1,param_2);
+      iVar3 = BG_GetWeaponBurstCount(r_weapon,isAlternate);
       return iVar3;
     }
   }
@@ -1908,7 +1908,7 @@ int __cdecl BG_GetMaxChamberedAmmo(Weapon *param_1,bool param_2)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-PM_WeaponRechamberAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,PlayerHandIndex param_4)
+PM_WeaponRechamberAmmo(playerState_s *ps,Weapon *r_weapon,bool isAlternate,PlayerHandIndex hand)
 
 {
   undefined8 uVar1;
@@ -1930,33 +1930,33 @@ PM_WeaponRechamberAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,Playe
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar2 = param_2->weaponCamo;
-  uVar3 = param_2->weaponLootId;
-  uVar4 = param_2->scopeVariation;
-  uVar5 = param_2->visualAttachmentHighAddr;
+  uVar2 = r_weapon->weaponCamo;
+  uVar3 = r_weapon->weaponLootId;
+  uVar4 = r_weapon->scopeVariation;
+  uVar5 = r_weapon->visualAttachmentHighAddr;
   uVar8._3_1_ = uVar5;
   uVar8._2_1_ = uVar4;
   uVar8._1_1_ = uVar3;
   uVar8._0_1_ = uVar2;
   iVar11 = 1;
   WStack_8c = WEAPON_AMMO_PRIMARY;
-  local_88.weapon.weaponIdx = param_2->weaponIdx;
-  local_88.weapon.stickerIndices[0] = param_2->stickerIndices[0];
-  local_88.weapon.stickerIndices[1] = param_2->stickerIndices[1];
-  local_88.weapon.stickerIndices[2] = param_2->stickerIndices[2];
-  local_88.weapon._8_8_ = *(undefined8 *)(param_2->stickerIndices + 3);
-  local_88.weapon.weaponAttachments._2_8_ = *(undefined8 *)(param_2->weaponAttachments + 2);
-  local_88.weapon._24_8_ = *(undefined8 *)(param_2->weaponAttachments + 10);
-  uVar1 = *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
-  uVar6 = *(undefined8 *)(param_2->attachmentVariationIndices + 5);
-  uVar7 = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
-  if ((param_3) && (bVar9 = BG_HasUnderbarrelAmmo(param_2), bVar9)) {
-    bVar9 = BG_AltSharesAmmo(param_2);
+  local_88.weapon.weaponIdx = r_weapon->weaponIdx;
+  local_88.weapon.stickerIndices[0] = r_weapon->stickerIndices[0];
+  local_88.weapon.stickerIndices[1] = r_weapon->stickerIndices[1];
+  local_88.weapon.stickerIndices[2] = r_weapon->stickerIndices[2];
+  local_88.weapon._8_8_ = *(undefined8 *)(r_weapon->stickerIndices + 3);
+  local_88.weapon.weaponAttachments._2_8_ = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+  local_88.weapon._24_8_ = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+  uVar1 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+  uVar6 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+  uVar7 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+  if ((isAlternate) && (bVar9 = BG_HasUnderbarrelAmmo(r_weapon), bVar9)) {
+    bVar9 = BG_AltSharesAmmo(r_weapon);
     WStack_8c = (WeaponAmmoType)!bVar9;
   }
   uVar8._4_4_ = WStack_8c;
@@ -1964,18 +1964,18 @@ PM_WeaponRechamberAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,Playe
   local_88.weapon.attachmentVariationIndices._13_8_ = uVar7;
   local_88.weapon.attachmentVariationIndices._21_8_ = uVar1;
   local_88._56_8_ = uVar8;
-  pCVar12 = BG_GetClipAmmoPtr(param_1,&local_88);
+  pCVar12 = BG_GetClipAmmoPtr(ps,&local_88);
   if (pCVar12 != (ClipAmmo *)0x0) {
-    wVar10 = BG_GetWeaponFireType(param_2,param_3);
+    wVar10 = BG_GetWeaponFireType(r_weapon,isAlternate);
     if (wVar10 == WEAPON_FIRETYPE_DOUBLEBARREL) {
       iVar11 = 2;
     }
-    else if ((wVar10 == WEAPON_FIRETYPE_BURST) && (bVar9 = BG_IsBoltAction(param_2,param_3), bVar9))
-    {
-      iVar11 = BG_GetWeaponBurstCount(param_2,param_3);
+    else if ((wVar10 == WEAPON_FIRETYPE_BURST) &&
+            (bVar9 = BG_IsBoltAction(r_weapon,isAlternate), bVar9)) {
+      iVar11 = BG_GetWeaponBurstCount(r_weapon,isAlternate);
     }
-    iVar13 = pCVar12->ammoCount[(int)param_4];
-    if (iVar11 < pCVar12->ammoCount[(int)param_4]) {
+    iVar13 = pCVar12->ammoCount[(int)hand];
+    if (iVar11 < pCVar12->ammoCount[(int)hand]) {
       iVar13 = iVar11;
     }
     if (0x1f < iVar13) {
@@ -1983,8 +1983,8 @@ PM_WeaponRechamberAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,Playe
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x202,
                          ASSERT_TYPE_ASSERT,"(chamberCount <= (( ( 1 << 5 ) - 1 )))","%s");
     }
-    pCVar12->chamberedCount[(int)param_4] = iVar13;
-    pCVar12->shotsSinceRechamber[(int)param_4] = 0;
+    pCVar12->chamberedCount[(int)hand] = iVar13;
+    pCVar12->shotsSinceRechamber[(int)hand] = 0;
   }
   return;
 }
@@ -2001,7 +2001,7 @@ PM_WeaponRechamberAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,Playe
 
 int __cdecl
 PM_GetWeaponLastChamberFired
-          (playerState_s *param_1,Weapon *param_2,bool param_3,PlayerHandIndex param_4)
+          (playerState_s *ps,Weapon *r_weapon,bool isAlternate,PlayerHandIndex hand)
 
 {
   undefined8 uVar1;
@@ -2026,41 +2026,41 @@ PM_GetWeaponLastChamberFired
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x20a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  local_78._0_2_ = param_2->weaponIdx;
-  local_78._2_2_ = param_2->stickerIndices[0];
-  local_78._4_2_ = param_2->stickerIndices[1];
-  local_78._6_2_ = param_2->stickerIndices[2];
-  uStack_70 = *(undefined8 *)(param_2->stickerIndices + 3);
-  uStack_68 = *(undefined8 *)(param_2->weaponAttachments + 2);
-  uStack_60 = *(undefined8 *)(param_2->weaponAttachments + 10);
-  uVar1 = *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
-  uVar2._0_1_ = param_2->weaponCamo;
-  uVar2._1_1_ = param_2->weaponLootId;
-  uVar2._2_1_ = param_2->scopeVariation;
-  uVar2._3_1_ = param_2->visualAttachmentHighAddr;
+  local_78._0_2_ = r_weapon->weaponIdx;
+  local_78._2_2_ = r_weapon->stickerIndices[0];
+  local_78._4_2_ = r_weapon->stickerIndices[1];
+  local_78._6_2_ = r_weapon->stickerIndices[2];
+  uStack_70 = *(undefined8 *)(r_weapon->stickerIndices + 3);
+  uStack_68 = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+  uStack_60 = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+  uVar1 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+  uVar2._0_1_ = r_weapon->weaponCamo;
+  uVar2._1_1_ = r_weapon->weaponLootId;
+  uVar2._2_1_ = r_weapon->scopeVariation;
+  uVar2._3_1_ = r_weapon->visualAttachmentHighAddr;
   lVar8 = 0;
   WStack_7c = WEAPON_AMMO_PRIMARY;
-  uVar3 = *(undefined8 *)(param_2->attachmentVariationIndices + 5);
-  uVar4 = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
-  if ((param_3) && (bVar5 = BG_HasUnderbarrelAmmo(param_2), bVar5)) {
-    bVar5 = BG_AltSharesAmmo(param_2);
+  uVar3 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+  uVar4 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+  if ((isAlternate) && (bVar5 = BG_HasUnderbarrelAmmo(r_weapon), bVar5)) {
+    bVar5 = BG_AltSharesAmmo(r_weapon);
     WStack_7c = (WeaponAmmoType)!bVar5;
   }
   uStack_40 = CONCAT44(WStack_7c,uVar2);
   local_58 = uVar3;
   uStack_50 = uVar4;
   uStack_48 = uVar1;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  _Buf1 = (param_1->weapCommon).ammoInClip;
+  _Buf1 = (ps->weapCommon).ammoInClip;
   while (((_Buf1->clipIndex).ammoType != WStack_7c ||
          (iVar6 = memcmp(_Buf1,&local_78,0x3c), iVar6 != 0))) {
     lVar8 = lVar8 + 1;
@@ -2069,11 +2069,11 @@ PM_GetWeaponLastChamberFired
       return 0;
     }
   }
-  wVar7 = BG_GetWeaponFireType(param_2,param_3);
+  wVar7 = BG_GetWeaponFireType(r_weapon,isAlternate);
   if (1 < wVar7 - WEAPON_FIRETYPE_DOUBLEBARREL) {
     return 0;
   }
-  iVar6 = I_clamp(_Buf1->shotsSinceRechamber[(int)param_4] + -1,0,0x1f);
+  iVar6 = I_clamp(_Buf1->shotsSinceRechamber[(int)hand] + -1,0,0x1f);
   return iVar6;
 }
 
@@ -2089,8 +2089,7 @@ PM_GetWeaponLastChamberFired
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-PM_WeaponUseAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,int param_4,
-                PlayerHandIndex param_5)
+PM_WeaponUseAmmo(playerState_s *ps,Weapon *weapon,bool isAlternate,int amount,PlayerHandIndex hand)
 
 {
   undefined8 uVar1;
@@ -2117,27 +2116,27 @@ PM_WeaponUseAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,int param_4
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_player_sustainAmmo);
   if ((pdVar9->current).enabled == false) {
-    local_68.weapon.weaponIdx = param_2->weaponIdx;
-    local_68.weapon.stickerIndices[0] = param_2->stickerIndices[0];
-    local_68.weapon.stickerIndices[1] = param_2->stickerIndices[1];
-    local_68.weapon.stickerIndices[2] = param_2->stickerIndices[2];
-    local_68.weapon._8_8_ = *(undefined8 *)(param_2->stickerIndices + 3);
-    local_68.weapon.weaponAttachments._2_8_ = *(undefined8 *)(param_2->weaponAttachments + 2);
-    local_68.weapon._24_8_ = *(undefined8 *)(param_2->weaponAttachments + 10);
-    uVar1 = *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
-    uVar2 = param_2->weaponCamo;
-    uVar3 = param_2->weaponLootId;
-    uVar4 = param_2->scopeVariation;
-    uVar5 = param_2->visualAttachmentHighAddr;
+    local_68.weapon.weaponIdx = weapon->weaponIdx;
+    local_68.weapon.stickerIndices[0] = weapon->stickerIndices[0];
+    local_68.weapon.stickerIndices[1] = weapon->stickerIndices[1];
+    local_68.weapon.stickerIndices[2] = weapon->stickerIndices[2];
+    local_68.weapon._8_8_ = *(undefined8 *)(weapon->stickerIndices + 3);
+    local_68.weapon.weaponAttachments._2_8_ = *(undefined8 *)(weapon->weaponAttachments + 2);
+    local_68.weapon._24_8_ = *(undefined8 *)(weapon->weaponAttachments + 10);
+    uVar1 = *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+    uVar2 = weapon->weaponCamo;
+    uVar3 = weapon->weaponLootId;
+    uVar4 = weapon->scopeVariation;
+    uVar5 = weapon->visualAttachmentHighAddr;
     uVar8._3_1_ = uVar5;
     uVar8._2_1_ = uVar4;
     uVar8._1_1_ = uVar3;
     uVar8._0_1_ = uVar2;
     WStack_6c = WEAPON_AMMO_PRIMARY;
-    uVar6 = *(undefined8 *)(param_2->attachmentVariationIndices + 5);
-    uVar7 = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
-    if ((param_3) && (bVar10 = BG_HasUnderbarrelAmmo(param_2), bVar10)) {
-      bVar10 = BG_AltSharesAmmo(param_2);
+    uVar6 = *(undefined8 *)(weapon->attachmentVariationIndices + 5);
+    uVar7 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+    if ((isAlternate) && (bVar10 = BG_HasUnderbarrelAmmo(weapon), bVar10)) {
+      bVar10 = BG_AltSharesAmmo(weapon);
       WStack_6c = (WeaponAmmoType)!bVar10;
     }
     uVar8._4_4_ = WStack_6c;
@@ -2145,7 +2144,7 @@ PM_WeaponUseAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,int param_4
     local_68.weapon.attachmentVariationIndices._13_8_ = uVar7;
     local_68.weapon.attachmentVariationIndices._21_8_ = uVar1;
     local_68._56_8_ = uVar8;
-    BG_AddClipAmmo(param_1,&local_68,param_5,-param_4);
+    BG_AddClipAmmo(ps,&local_68,hand,-amount);
   }
   return;
 }
@@ -2161,7 +2160,7 @@ PM_WeaponUseAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,int param_4
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-PM_WeaponDistributeClipAmmoBetweenHands(playerState_s *param_1,Weapon *param_2,bool param_3)
+PM_WeaponDistributeClipAmmoBetweenHands(playerState_s *ps,Weapon *r_weapon,bool isAlternate)
 
 {
   undefined8 uVar1;
@@ -2178,28 +2177,28 @@ PM_WeaponDistributeClipAmmoBetweenHands(playerState_s *param_1,Weapon *param_2,b
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x231,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  local_68.weapon.weaponIdx = param_2->weaponIdx;
-  local_68.weapon.stickerIndices[0] = param_2->stickerIndices[0];
-  local_68.weapon.stickerIndices[1] = param_2->stickerIndices[1];
-  local_68.weapon.stickerIndices[2] = param_2->stickerIndices[2];
-  local_68.weapon._8_8_ = *(undefined8 *)(param_2->stickerIndices + 3);
-  local_68.weapon.weaponAttachments._2_8_ = *(undefined8 *)(param_2->weaponAttachments + 2);
-  local_68.weapon._24_8_ = *(undefined8 *)(param_2->weaponAttachments + 10);
-  uVar1 = *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
-  uVar2._0_1_ = param_2->weaponCamo;
-  uVar2._1_1_ = param_2->weaponLootId;
-  uVar2._2_1_ = param_2->scopeVariation;
-  uVar2._3_1_ = param_2->visualAttachmentHighAddr;
+  local_68.weapon.weaponIdx = r_weapon->weaponIdx;
+  local_68.weapon.stickerIndices[0] = r_weapon->stickerIndices[0];
+  local_68.weapon.stickerIndices[1] = r_weapon->stickerIndices[1];
+  local_68.weapon.stickerIndices[2] = r_weapon->stickerIndices[2];
+  local_68.weapon._8_8_ = *(undefined8 *)(r_weapon->stickerIndices + 3);
+  local_68.weapon.weaponAttachments._2_8_ = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+  local_68.weapon._24_8_ = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+  uVar1 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+  uVar2._0_1_ = r_weapon->weaponCamo;
+  uVar2._1_1_ = r_weapon->weaponLootId;
+  uVar2._2_1_ = r_weapon->scopeVariation;
+  uVar2._3_1_ = r_weapon->visualAttachmentHighAddr;
   WStack_6c = WEAPON_AMMO_PRIMARY;
-  uVar3 = *(undefined8 *)(param_2->attachmentVariationIndices + 5);
-  uVar4 = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
-  if ((param_3) && (bVar5 = BG_HasUnderbarrelAmmo(param_2), bVar5)) {
-    bVar5 = BG_AltSharesAmmo(param_2);
+  uVar3 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+  uVar4 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+  if ((isAlternate) && (bVar5 = BG_HasUnderbarrelAmmo(r_weapon), bVar5)) {
+    bVar5 = BG_AltSharesAmmo(r_weapon);
     WStack_6c = (WeaponAmmoType)!bVar5;
   }
   local_68.ammoType = WStack_6c;
@@ -2207,7 +2206,7 @@ PM_WeaponDistributeClipAmmoBetweenHands(playerState_s *param_1,Weapon *param_2,b
   local_68.weapon.attachmentVariationIndices._13_8_ = uVar4;
   local_68.weapon.attachmentVariationIndices._21_8_ = uVar1;
   local_68.weapon._56_4_ = uVar2;
-  pCVar7 = BG_CreateClipAmmoPtr(param_1,&local_68);
+  pCVar7 = BG_CreateClipAmmoPtr(ps,&local_68);
   if (pCVar7 == (ClipAmmo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x236,
@@ -2232,7 +2231,7 @@ PM_WeaponDistributeClipAmmoBetweenHands(playerState_s *param_1,Weapon *param_2,b
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl PM_WeaponPassClipAmmoToRightHand(playerState_s *param_1,Weapon *param_2,bool param_3)
+void __cdecl PM_WeaponPassClipAmmoToRightHand(playerState_s *ps,Weapon *r_weapon,bool isAlternate)
 
 {
   undefined8 uVar1;
@@ -2247,28 +2246,28 @@ void __cdecl PM_WeaponPassClipAmmoToRightHand(playerState_s *param_1,Weapon *par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x246,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar2._0_1_ = param_2->weaponCamo;
-  uVar2._1_1_ = param_2->weaponLootId;
-  uVar2._2_1_ = param_2->scopeVariation;
-  uVar2._3_1_ = param_2->visualAttachmentHighAddr;
+  uVar2._0_1_ = r_weapon->weaponCamo;
+  uVar2._1_1_ = r_weapon->weaponLootId;
+  uVar2._2_1_ = r_weapon->scopeVariation;
+  uVar2._3_1_ = r_weapon->visualAttachmentHighAddr;
   WStack_5c = WEAPON_AMMO_PRIMARY;
-  local_58.weapon.weaponIdx = param_2->weaponIdx;
-  local_58.weapon.stickerIndices[0] = param_2->stickerIndices[0];
-  local_58.weapon.stickerIndices[1] = param_2->stickerIndices[1];
-  local_58.weapon.stickerIndices[2] = param_2->stickerIndices[2];
-  local_58.weapon._8_8_ = *(undefined8 *)(param_2->stickerIndices + 3);
-  local_58.weapon.weaponAttachments._2_8_ = *(undefined8 *)(param_2->weaponAttachments + 2);
-  local_58.weapon._24_8_ = *(undefined8 *)(param_2->weaponAttachments + 10);
-  uVar1 = *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
-  uVar3 = *(undefined8 *)(param_2->attachmentVariationIndices + 5);
-  uVar4 = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
-  if ((param_3) && (bVar5 = BG_HasUnderbarrelAmmo(param_2), bVar5)) {
-    bVar5 = BG_AltSharesAmmo(param_2);
+  local_58.weapon.weaponIdx = r_weapon->weaponIdx;
+  local_58.weapon.stickerIndices[0] = r_weapon->stickerIndices[0];
+  local_58.weapon.stickerIndices[1] = r_weapon->stickerIndices[1];
+  local_58.weapon.stickerIndices[2] = r_weapon->stickerIndices[2];
+  local_58.weapon._8_8_ = *(undefined8 *)(r_weapon->stickerIndices + 3);
+  local_58.weapon.weaponAttachments._2_8_ = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+  local_58.weapon._24_8_ = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+  uVar1 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+  uVar3 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+  uVar4 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+  if ((isAlternate) && (bVar5 = BG_HasUnderbarrelAmmo(r_weapon), bVar5)) {
+    bVar5 = BG_AltSharesAmmo(r_weapon);
     WStack_5c = (WeaponAmmoType)!bVar5;
   }
   local_58.ammoType = WStack_5c;
@@ -2276,7 +2275,7 @@ void __cdecl PM_WeaponPassClipAmmoToRightHand(playerState_s *param_1,Weapon *par
   local_58.weapon.attachmentVariationIndices._13_8_ = uVar4;
   local_58.weapon.attachmentVariationIndices._21_8_ = uVar1;
   local_58.weapon._56_4_ = uVar2;
-  pCVar6 = BG_CreateClipAmmoPtr(param_1,&local_58);
+  pCVar6 = BG_CreateClipAmmoPtr(ps,&local_58);
   if (pCVar6 == (ClipAmmo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x24b,
@@ -2297,27 +2296,27 @@ void __cdecl PM_WeaponPassClipAmmoToRightHand(playerState_s *param_1,Weapon *par
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl PM_WeaponClipEmpty(BgWeaponMap *param_1,playerState_s *param_2,PlayerHandIndex param_3)
+int __cdecl PM_WeaponClipEmpty(BgWeaponMap *weaponMap,playerState_s *ps,PlayerHandIndex hand)
 
 {
-  bool bVar1;
-  int iVar2;
-  Weapon *pWVar3;
+  bool isAlternate;
+  int iVar1;
+  Weapon *r_weapon;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x259,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x25a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar3 = BG_GetCurrentWeaponForPlayer(param_1,param_2);
-  bVar1 = BG_UsingAlternate(param_2);
-  iVar2 = BG_GetAmmoInClipForWeapon(param_2,pWVar3,bVar1,param_3);
-  return (int)(iVar2 == 0);
+  r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+  isAlternate = BG_UsingAlternate(ps);
+  iVar1 = BG_GetAmmoInClipForWeapon(ps,r_weapon,isAlternate,hand);
+  return (int)(iVar1 == 0);
 }
 
 
@@ -2328,27 +2327,27 @@ int __cdecl PM_WeaponClipEmpty(BgWeaponMap *param_1,playerState_s *param_2,Playe
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_WeaponBothClipEmpty(BgWeaponMap *param_1,playerState_s *param_2)
+int __cdecl BG_WeaponBothClipEmpty(BgWeaponMap *weaponMap,playerState_s *ps)
 
 {
-  bool bVar1;
-  int iVar2;
-  Weapon *pWVar3;
+  bool isAlternate;
+  int iVar1;
+  Weapon *r_weapon;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x266,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar3 = BG_GetCurrentWeaponForPlayer(param_1,param_2);
-  bVar1 = BG_UsingAlternate(param_2);
-  iVar2 = BG_GetAmmoInClipBothHands(param_2,pWVar3,bVar1);
-  return (int)(iVar2 == 0);
+  r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+  isAlternate = BG_UsingAlternate(ps);
+  iVar1 = BG_GetAmmoInClipBothHands(ps,r_weapon,isAlternate);
+  return (int)(iVar1 == 0);
 }
 
 
@@ -2360,33 +2359,33 @@ int __cdecl BG_WeaponBothClipEmpty(BgWeaponMap *param_1,playerState_s *param_2)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 bool __cdecl
-BG_WeaponWillHaveEnoughAmmoToFireAfterAutoReload(BgWeaponMap *param_1,playerState_s *param_2)
+BG_WeaponWillHaveEnoughAmmoToFireAfterAutoReload(BgWeaponMap *weaponMap,playerState_s *ps)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  Weapon *pWVar4;
+  Weapon *r_weapon;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x271,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x272,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar4 = BG_GetCurrentWeaponForPlayer(param_1,param_2);
-  bVar1 = BG_UsingAlternate(param_2);
-  iVar2 = BG_RequiredAmmoPerShot(pWVar4,bVar1);
-  iVar3 = BG_GetAmmoNotInClip(param_2,pWVar4,bVar1);
+  r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+  bVar1 = BG_UsingAlternate(ps);
+  iVar2 = BG_RequiredAmmoPerShot(r_weapon,bVar1);
+  iVar3 = BG_GetAmmoNotInClip(ps,r_weapon,bVar1);
   if (iVar3 < iVar2) {
     bVar1 = false;
   }
   else {
-    bVar1 = BG_WeaponCanAutoReload(param_2,pWVar4,bVar1);
+    bVar1 = BG_WeaponCanAutoReload(ps,r_weapon,bVar1);
   }
   return bVar1;
 }
@@ -2399,10 +2398,10 @@ BG_WeaponWillHaveEnoughAmmoToFireAfterAutoReload(BgWeaponMap *param_1,playerStat
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_SetWeaponHudIconOverrideAmmo(playerState_s *param_1,int param_2,int param_3)
+void __cdecl BG_SetWeaponHudIconOverrideAmmo(playerState_s *ps,int weaponIndex,int ammoCount)
 
 {
-  param_1->weaponHudIconOverridesAmmo[param_2] = param_3 + 1;
+  ps->weaponHudIconOverridesAmmo[weaponIndex] = ammoCount + 1;
   return;
 }
 
@@ -2414,10 +2413,10 @@ void __cdecl BG_SetWeaponHudIconOverrideAmmo(playerState_s *param_1,int param_2,
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_GetWeaponHudIconOverrideAmmo(playerState_s *param_1,int param_2)
+int __cdecl BG_GetWeaponHudIconOverrideAmmo(playerState_s *ps,int weaponIndex)
 
 {
-  return param_1->weaponHudIconOverridesAmmo[param_2] + -1;
+  return ps->weaponHudIconOverridesAmmo[weaponIndex] + -1;
 }
 
 
@@ -2441,22 +2440,23 @@ int __cdecl BG_GetWeaponHudIconOverrideAmmo(playerState_s *param_1,int param_2)
 
 bool __cdecl
 BG_GetWeaponAmmoPoolName
-          (Weapon *param_1,bool param_2,BgHandler *param_3,char *param_4,ulong64 param_5)
+          (Weapon *weapon,bool isAlternate,BgHandler *handler,char *outAmmoName,ulong64 maxStringLen
+          )
 
 {
   ushort uVar1;
   WeaponCompleteDef *pWVar2;
   bool bVar3;
   WeaponAttachment *pWVar4;
-  char *pcVar5;
+  char *src;
   char *local_res8;
   
-  if (param_4 == (char *)0x0) {
+  if (outAmmoName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x294,
                        ASSERT_TYPE_ASSERT,"(outAmmoName)","%s");
   }
-  uVar1 = param_1->weaponIdx;
+  uVar1 = weapon->weaponIdx;
   if (uVar1 == 0) {
     return false;
   }
@@ -2469,32 +2469,32 @@ BG_GetWeaponAmmoPoolName
   if (bg_weaponCompleteDefs[uVar1] != (WeaponCompleteDef *)0x0) {
     pWVar2 = bg_weaponCompleteDefs[uVar1];
     local_res8 = (char *)0x0;
-    BG_GetAmmoIndex(param_1,param_2,param_3,&local_res8);
-    pcVar5 = local_res8;
+    BG_GetAmmoIndex(weapon,isAlternate,handler,&local_res8);
+    src = local_res8;
     if (local_res8 == (char *)0x0) {
-      if (((param_2) && (bVar3 = BG_HasUnderbarrelAmmo(param_1), bVar3)) &&
-         (bVar3 = BG_AltSharesAmmo(param_1), !bVar3)) {
-        pWVar4 = BG_GetUnderbarrelAttachment(param_1);
+      if (((isAlternate) && (bVar3 = BG_HasUnderbarrelAmmo(weapon), bVar3)) &&
+         (bVar3 = BG_AltSharesAmmo(weapon), !bVar3)) {
+        pWVar4 = BG_GetUnderbarrelAttachment(weapon);
         if (pWVar4 == (WeaponAttachment *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",
                              0x2a7,ASSERT_TYPE_ASSERT,"(weapAttachment)","%s");
         }
-        if (param_5 != 0) {
-          *param_4 = '\0';
-          I_strcat(param_4,param_5,"alt_");
-          I_strcat(param_4,param_5,pWVar2->szInternalName);
-          I_strcat(param_4,param_5,"+");
-          I_strcat(param_4,param_5,pWVar4->szInternalName);
+        if (maxStringLen != 0) {
+          *outAmmoName = '\0';
+          I_strcat(outAmmoName,maxStringLen,"alt_");
+          I_strcat(outAmmoName,maxStringLen,pWVar2->szInternalName);
+          I_strcat(outAmmoName,maxStringLen,"+");
+          I_strcat(outAmmoName,maxStringLen,pWVar4->szInternalName);
           return true;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x2a9,
                            ASSERT_TYPE_ASSERT,"(maxStringLen > 0)","%s");
       }
-      pcVar5 = pWVar2->szInternalName;
+      src = pWVar2->szInternalName;
     }
-    Core_strcpy(param_4,param_5,pcVar5);
+    Core_strcpy(outAmmoName,maxStringLen,src);
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -2518,51 +2518,52 @@ BG_GetWeaponAmmoPoolName
 
 int __cdecl
 PM_CalcBaselineAmmoAdd
-          (pmove_t *param_1,PlayerHandIndex param_2,Weapon *param_3,bool param_4,bool param_5)
+          (pmove_t *pm,PlayerHandIndex hand,Weapon *currentWeapon,bool isAlternate,
+          bool checkOtherHandReloadState)
 
 {
-  playerState_s *ppVar1;
-  playerState_s *ppVar2;
-  dvar_t *pdVar3;
+  playerState_s *ps;
+  playerState_s *ps_00;
+  dvar_t *pdVar1;
+  int iVar2;
+  uint uVar3;
   int iVar4;
-  uint uVar5;
-  int iVar6;
-  PlayerHandIndex PVar7;
-  ReloadType RVar8;
-  uint uVar9;
-  int iVar10;
-  weapFireType_t wVar11;
-  ulonglong uVar12;
-  ReloadType RVar13;
-  ReloadType *pRVar14;
-  uint uVar15;
-  bool bVar16;
+  PlayerHandIndex PVar5;
+  ReloadType RVar6;
+  uint uVar7;
+  int iVar8;
+  weapFireType_t wVar9;
+  ulonglong uVar10;
+  ReloadType RVar11;
+  ReloadType *pRVar12;
+  uint uVar13;
+  bool bVar14;
   ReloadType local_48 [4];
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x2e2,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x2e2,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar4 = BG_GetClipSize(ppVar1,param_3,param_4);
-  uVar5 = BG_GetAmmoNotInClip(ppVar1,param_3,param_4);
-  iVar6 = BG_GetAmmoInClipForWeapon(ppVar1,param_3,param_4,param_2);
-  PVar7 = BG_PlayerLastWeaponHandForWeapon(param_1->weaponMap,ppVar1,param_3);
-  local_48[0] = BG_GetReloadType(param_3,param_4);
-  pdVar3 = DVARBOOL_killswitch_improved_akimbo_reload_ammo_distribution_enabled;
-  if ((int)uVar5 < 1) {
+  iVar2 = BG_GetClipSize(ps,currentWeapon,isAlternate);
+  uVar3 = BG_GetAmmoNotInClip(ps,currentWeapon,isAlternate);
+  iVar4 = BG_GetAmmoInClipForWeapon(ps,currentWeapon,isAlternate,hand);
+  PVar5 = BG_PlayerLastWeaponHandForWeapon(pm->weaponMap,ps,currentWeapon);
+  local_48[0] = BG_GetReloadType(currentWeapon,isAlternate);
+  pdVar1 = DVARBOOL_killswitch_improved_akimbo_reload_ammo_distribution_enabled;
+  if ((int)uVar3 < 1) {
 LAB_1410c508a:
-    uVar9 = iVar4 - iVar6;
-    if ((int)uVar5 < iVar4 - iVar6) {
-      uVar9 = uVar5;
+    uVar7 = iVar2 - iVar4;
+    if ((int)uVar3 < iVar2 - iVar4) {
+      uVar7 = uVar3;
     }
-    return uVar9;
+    return uVar7;
   }
   if (DVARBOOL_killswitch_improved_akimbo_reload_ammo_distribution_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2571,109 +2572,109 @@ LAB_1410c508a:
   }
   Dvar_CheckFrontendServerThread
             (DVARBOOL_killswitch_improved_akimbo_reload_ammo_distribution_enabled);
-  if ((((pdVar3->current).enabled == false) || (PVar7 != WEAPON_HAND_LEFT)) ||
+  if ((((pdVar1->current).enabled == false) || (PVar5 != WEAPON_HAND_LEFT)) ||
      (local_48[0] != RELOAD_TYPE_NORMAL)) goto LAB_1410c508a;
-  bVar16 = param_2 != WEAPON_HAND_LEFT;
-  if (param_5) {
-    ppVar2 = param_1->ps;
-    if (ppVar2 == (playerState_s *)0x0) {
+  bVar14 = hand != WEAPON_HAND_LEFT;
+  if (checkOtherHandReloadState) {
+    ps_00 = pm->ps;
+    if (ps_00 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x2cb,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    RVar8 = BG_GetReloadType(param_3,param_4);
-    if (((RVar8 != RELOAD_TYPE_NORMAL) || (ppVar2->weapState[bVar16].weaponState != 0x12)) ||
-       (uVar9 = BG_GetAmmoInClipForWeapon(ppVar2,param_3,param_4,(uint)bVar16),
-       uVar9 != ppVar2->weapState[bVar16].ammoInClipBeforeReload)) goto LAB_1410c508a;
+    RVar6 = BG_GetReloadType(currentWeapon,isAlternate);
+    if (((RVar6 != RELOAD_TYPE_NORMAL) || (ps_00->weapState[bVar14].weaponState != 0x12)) ||
+       (uVar7 = BG_GetAmmoInClipForWeapon(ps_00,currentWeapon,isAlternate,(uint)bVar14),
+       uVar7 != ps_00->weapState[bVar14].ammoInClipBeforeReload)) goto LAB_1410c508a;
   }
-  iVar10 = BG_GetAmmoInClipForWeapon(ppVar1,param_3,param_4,(uint)bVar16);
-  if ((iVar4 * 2 - iVar6) - iVar10 <= (int)uVar5) goto LAB_1410c508a;
-  iVar4 = 1;
-  wVar11 = BG_GetWeaponFireType(param_3,param_4);
-  if (wVar11 == WEAPON_FIRETYPE_BURST) {
-    iVar4 = BG_GetWeaponBurstCount(param_3,param_4);
+  iVar8 = BG_GetAmmoInClipForWeapon(ps,currentWeapon,isAlternate,(uint)bVar14);
+  if ((iVar2 * 2 - iVar4) - iVar8 <= (int)uVar3) goto LAB_1410c508a;
+  iVar2 = 1;
+  wVar9 = BG_GetWeaponFireType(currentWeapon,isAlternate);
+  if (wVar9 == WEAPON_FIRETYPE_BURST) {
+    iVar2 = BG_GetWeaponBurstCount(currentWeapon,isAlternate);
   }
-  RVar8 = BG_GetAmmoInClipForWeapon(ppVar1,param_3,param_4,WEAPON_HAND_DEFAULT);
-  local_48[0] = RVar8;
-  local_48[1] = BG_GetAmmoInClipForWeapon(ppVar1,param_3,param_4,WEAPON_HAND_LEFT);
-  uVar12 = 2;
-  if ((int)local_48[1] < (int)RVar8) {
-    uVar12 = 0;
-    pRVar14 = local_48 + 1;
+  RVar6 = BG_GetAmmoInClipForWeapon(ps,currentWeapon,isAlternate,WEAPON_HAND_DEFAULT);
+  local_48[0] = RVar6;
+  local_48[1] = BG_GetAmmoInClipForWeapon(ps,currentWeapon,isAlternate,WEAPON_HAND_LEFT);
+  uVar10 = 2;
+  if ((int)local_48[1] < (int)RVar6) {
+    uVar10 = 0;
+    pRVar12 = local_48 + 1;
   }
   else {
-    if ((int)local_48[1] <= (int)RVar8) goto LAB_1410c4f1d;
-    uVar12 = 1;
-    pRVar14 = local_48;
+    if ((int)local_48[1] <= (int)RVar6) goto LAB_1410c4f1d;
+    uVar10 = 1;
+    pRVar12 = local_48;
   }
-  RVar8 = *pRVar14;
-  uVar9 = local_48[uVar12] - RVar8;
-  if ((int)uVar5 < (int)(local_48[uVar12] - RVar8)) {
-    uVar9 = uVar5;
+  RVar6 = *pRVar12;
+  uVar7 = local_48[uVar10] - RVar6;
+  if ((int)uVar3 < (int)(local_48[uVar10] - RVar6)) {
+    uVar7 = uVar3;
   }
-  uVar15 = uVar5 - uVar9;
-  RVar13 = RVar8 + uVar9;
-  iVar10 = (int)RVar13 % iVar4;
-  if (iVar10 != 0) {
-    if ((int)uVar15 < iVar4 - iVar10) {
-      iVar10 = uVar9 - iVar10;
-      if (0 < iVar10) {
-        RVar13 = RVar8 + iVar10;
-        uVar15 = uVar5 - iVar10;
+  uVar13 = uVar3 - uVar7;
+  RVar11 = RVar6 + uVar7;
+  iVar8 = (int)RVar11 % iVar2;
+  if (iVar8 != 0) {
+    if ((int)uVar13 < iVar2 - iVar8) {
+      iVar8 = uVar7 - iVar8;
+      if (0 < iVar8) {
+        RVar11 = RVar6 + iVar8;
+        uVar13 = uVar3 - iVar8;
       }
     }
     else {
-      iVar10 = (iVar4 - iVar10) + uVar9;
-      RVar13 = RVar8 + iVar10;
-      uVar15 = uVar5 - iVar10;
+      iVar8 = (iVar2 - iVar8) + uVar7;
+      RVar11 = RVar6 + iVar8;
+      uVar13 = uVar3 - iVar8;
     }
   }
-  uVar5 = uVar15;
-  *pRVar14 = RVar13;
-  RVar8 = local_48[0];
+  uVar3 = uVar13;
+  *pRVar12 = RVar11;
+  RVar6 = local_48[0];
 LAB_1410c4f1d:
-  if (iVar4 == 1) {
-    if (0 < (int)uVar5) {
-      uVar9 = uVar5 & 0x80000001;
-      if ((int)uVar9 < 0) {
-        uVar9 = (uVar9 - 1 | 0xfffffffe) + 1;
+  if (iVar2 == 1) {
+    if (0 < (int)uVar3) {
+      uVar7 = uVar3 & 0x80000001;
+      if ((int)uVar7 < 0) {
+        uVar7 = (uVar7 - 1 | 0xfffffffe) + 1;
       }
-      local_48[0] = RVar8 + uVar9 + (int)uVar5 / 2;
-      local_48[1] = local_48[1] + (int)uVar5 / 2;
-      return local_48[(int)param_2] - iVar6;
+      local_48[0] = RVar6 + uVar7 + (int)uVar3 / 2;
+      local_48[1] = local_48[1] + (int)uVar3 / 2;
+      return local_48[(int)hand] - iVar4;
     }
   }
   else {
-    if (((int)uVar12 == 2) || (RVar8 == local_48[1])) {
-      uVar12 = 0;
+    if (((int)uVar10 == 2) || (RVar6 == local_48[1])) {
+      uVar10 = 0;
     }
-    while (0 < (int)uVar5) {
-      iVar10 = (int)uVar12;
-      uVar9 = iVar4 - (int)local_48[iVar10] % iVar4;
-      if ((int)uVar5 < (int)uVar9) {
-        uVar9 = uVar5;
+    while (0 < (int)uVar3) {
+      iVar8 = (int)uVar10;
+      uVar7 = iVar2 - (int)local_48[iVar8] % iVar2;
+      if ((int)uVar3 < (int)uVar7) {
+        uVar7 = uVar3;
       }
-      if ((int)uVar9 < 0) {
+      if ((int)uVar7 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x363,
                            ASSERT_TYPE_ASSERT,"( ammoToDistribute ) >= ( 0 )","%s >= %s\n\t%i, %i");
       }
-      uVar5 = uVar5 - uVar9;
-      local_48[iVar10] = local_48[iVar10] + uVar9;
-      if ((int)uVar5 < 0) {
+      uVar3 = uVar3 - uVar7;
+      local_48[iVar8] = local_48[iVar8] + uVar7;
+      if ((int)uVar3 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x367,
                            ASSERT_TYPE_ASSERT,"( ammoReserveRemaining ) >= ( 0 )",
                            "%s >= %s\n\t%i, %i");
       }
-      uVar9 = iVar10 + 1U & 0x80000001;
-      if ((int)uVar9 < 0) {
-        uVar9 = (uVar9 - 1 | 0xfffffffe) + 1;
+      uVar7 = iVar8 + 1U & 0x80000001;
+      if ((int)uVar7 < 0) {
+        uVar7 = (uVar7 - 1 | 0xfffffffe) + 1;
       }
-      uVar12 = (ulonglong)uVar9;
+      uVar10 = (ulonglong)uVar7;
     }
   }
-  return local_48[(int)param_2] - iVar6;
+  return local_48[(int)hand] - iVar4;
 }
 
 
@@ -2691,7 +2692,7 @@ LAB_1410c4f1d:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_ReloadClip(pmove_t *param_1,PlayerHandIndex param_2)
+void __cdecl PM_ReloadClip(pmove_t *pm,PlayerHandIndex hand)
 
 {
   undefined8 uVar1;
@@ -2699,121 +2700,121 @@ void __cdecl PM_ReloadClip(pmove_t *param_1,PlayerHandIndex param_2)
   undefined1 uVar3;
   undefined1 uVar4;
   undefined1 uVar5;
-  BgWeaponMap *pBVar6;
-  playerState_s *ppVar7;
+  BgWeaponMap *weaponMap;
+  playerState_s *ps;
+  undefined8 uVar6;
+  undefined8 uVar7;
   undefined8 uVar8;
   undefined8 uVar9;
   undefined8 uVar10;
   undefined8 uVar11;
   undefined8 uVar12;
-  undefined8 uVar13;
-  undefined8 uVar14;
-  bool bVar15;
+  bool bVar13;
+  int iVar14;
+  int iVar15;
   int iVar16;
-  int iVar17;
-  int iVar18;
-  int iVar19;
-  ReloadType RVar20;
-  Weapon *pWVar21;
-  float fVar22;
-  undefined1 auVar23 [16];
+  int amount;
+  ReloadType RVar17;
+  Weapon *pWVar18;
+  float fVar19;
+  undefined1 auVar20 [16];
   undefined1 auStackY_128 [32];
   WeaponAmmoType WStack_a4;
   AmmoStore local_78;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x38b,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  pBVar6 = param_1->weaponMap;
-  if (pBVar6 == (BgWeaponMap *)0x0) {
+  weaponMap = pm->weaponMap;
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x38e,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  ppVar7 = param_1->ps;
-  if (ppVar7 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x391,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar21 = BG_GetCurrentWeaponForPlayer(pBVar6,ppVar7);
-  bVar15 = BG_UsingAlternate(ppVar7);
-  iVar16 = BG_ReloadAmmoAdd(pWVar21,bVar15);
-  iVar17 = BG_ReloadStartAdd(pWVar21,bVar15);
-  if ((ppVar7->weapState[(int)param_2].weaponState != 0x13) || (iVar17 != 0)) {
-    iVar18 = BG_GetClipSize(ppVar7,pWVar21,bVar15);
-    iVar19 = PM_CalcBaselineAmmoAdd(param_1,param_2,pWVar21,bVar15,true);
-    if ((ppVar7->weapState[(int)param_2].weaponState == 0x13) ||
-       (RVar20 = BG_GetReloadType(pWVar21,bVar15), RVar20 == RELOAD_TYPE_MULTIPLE_BULLET)) {
-      if ((iVar17 < iVar18) && (iVar17 < iVar19)) {
-        iVar19 = iVar17;
+  pWVar18 = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+  bVar13 = BG_UsingAlternate(ps);
+  iVar14 = BG_ReloadAmmoAdd(pWVar18,bVar13);
+  iVar15 = BG_ReloadStartAdd(pWVar18,bVar13);
+  if ((ps->weapState[(int)hand].weaponState != 0x13) || (iVar15 != 0)) {
+    iVar16 = BG_GetClipSize(ps,pWVar18,bVar13);
+    amount = PM_CalcBaselineAmmoAdd(pm,hand,pWVar18,bVar13,true);
+    if ((ps->weapState[(int)hand].weaponState == 0x13) ||
+       (RVar17 = BG_GetReloadType(pWVar18,bVar13), RVar17 == RELOAD_TYPE_MULTIPLE_BULLET)) {
+      if ((iVar15 < iVar16) && (iVar15 < amount)) {
+        amount = iVar15;
       }
     }
-    else if (RVar20 == RELOAD_TYPE_MULTIPLE_PERCENTAGE) {
-      fVar22 = BG_GetMultipleReloadClipPercentage(pWVar21,bVar15);
-      auVar23._4_8_ = SUB128(ZEXT812(0),4);
-      auVar23._0_4_ = fVar22 * (float)iVar18 + 0.5;
-      auVar23._12_4_ = 0;
-      auVar23 = vroundss_avx(ZEXT816(0),auVar23,1);
-      if ((int)auVar23._0_4_ < iVar19) {
-        iVar19 = (int)auVar23._0_4_;
+    else if (RVar17 == RELOAD_TYPE_MULTIPLE_PERCENTAGE) {
+      fVar19 = BG_GetMultipleReloadClipPercentage(pWVar18,bVar13);
+      auVar20._4_8_ = SUB128(ZEXT812(0),4);
+      auVar20._0_4_ = fVar19 * (float)iVar16 + 0.5;
+      auVar20._12_4_ = 0;
+      auVar20 = vroundss_avx(ZEXT816(0),auVar20,1);
+      if ((int)auVar20._0_4_ < amount) {
+        amount = (int)auVar20._0_4_;
       }
     }
-    else if (((iVar16 != 0) && (iVar16 < iVar18)) && (iVar16 < iVar19)) {
-      iVar19 = iVar16;
+    else if (((iVar14 != 0) && (iVar14 < iVar16)) && (iVar14 < amount)) {
+      amount = iVar14;
     }
-    if (iVar19 != 0) {
-      if (pBVar6 == (BgWeaponMap *)0x0) {
+    if (amount != 0) {
+      if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",700,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (ppVar7 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_ammo.cpp",0x2bd,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      pWVar21 = BG_GetCurrentWeaponForPlayer(pBVar6,ppVar7);
-      bVar15 = BG_UsingAlternate(ppVar7);
-      uVar10._0_2_ = pWVar21->weaponIdx;
-      uVar10._2_2_ = pWVar21->stickerIndices[0];
-      uVar10._4_2_ = pWVar21->stickerIndices[1];
-      uVar10._6_2_ = pWVar21->stickerIndices[2];
-      uVar11 = *(undefined8 *)(pWVar21->stickerIndices + 3);
-      uVar12 = *(undefined8 *)(pWVar21->weaponAttachments + 2);
-      uVar13 = *(undefined8 *)(pWVar21->weaponAttachments + 10);
-      uVar1 = *(undefined8 *)(pWVar21->attachmentVariationIndices + 0x15);
-      uVar2 = pWVar21->weaponCamo;
-      uVar3 = pWVar21->weaponLootId;
-      uVar4 = pWVar21->scopeVariation;
-      uVar5 = pWVar21->visualAttachmentHighAddr;
-      uVar14._3_1_ = uVar5;
-      uVar14._2_1_ = uVar4;
-      uVar14._1_1_ = uVar3;
-      uVar14._0_1_ = uVar2;
+      pWVar18 = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+      bVar13 = BG_UsingAlternate(ps);
+      uVar8._0_2_ = pWVar18->weaponIdx;
+      uVar8._2_2_ = pWVar18->stickerIndices[0];
+      uVar8._4_2_ = pWVar18->stickerIndices[1];
+      uVar8._6_2_ = pWVar18->stickerIndices[2];
+      uVar9 = *(undefined8 *)(pWVar18->stickerIndices + 3);
+      uVar10 = *(undefined8 *)(pWVar18->weaponAttachments + 2);
+      uVar11 = *(undefined8 *)(pWVar18->weaponAttachments + 10);
+      uVar1 = *(undefined8 *)(pWVar18->attachmentVariationIndices + 0x15);
+      uVar2 = pWVar18->weaponCamo;
+      uVar3 = pWVar18->weaponLootId;
+      uVar4 = pWVar18->scopeVariation;
+      uVar5 = pWVar18->visualAttachmentHighAddr;
+      uVar12._3_1_ = uVar5;
+      uVar12._2_1_ = uVar4;
+      uVar12._1_1_ = uVar3;
+      uVar12._0_1_ = uVar2;
       WStack_a4 = WEAPON_AMMO_PRIMARY;
-      uVar8 = *(undefined8 *)(pWVar21->attachmentVariationIndices + 5);
-      uVar9 = *(undefined8 *)(pWVar21->attachmentVariationIndices + 0xd);
-      if ((bVar15) && (bVar15 = BG_HasUnderbarrelAmmo(pWVar21), bVar15)) {
-        bVar15 = BG_AltSharesAmmo(pWVar21);
-        WStack_a4 = (WeaponAmmoType)!bVar15;
+      uVar6 = *(undefined8 *)(pWVar18->attachmentVariationIndices + 5);
+      uVar7 = *(undefined8 *)(pWVar18->attachmentVariationIndices + 0xd);
+      if ((bVar13) && (bVar13 = BG_HasUnderbarrelAmmo(pWVar18), bVar13)) {
+        bVar13 = BG_AltSharesAmmo(pWVar18);
+        WStack_a4 = (WeaponAmmoType)!bVar13;
       }
-      uVar14._4_4_ = WStack_a4;
-      local_78.weapon._0_8_ = uVar10;
-      local_78.weapon._8_8_ = uVar11;
-      local_78.weapon.weaponAttachments._2_8_ = uVar12;
-      local_78.weapon._24_8_ = uVar13;
-      local_78.weapon.attachmentVariationIndices._5_8_ = uVar8;
-      local_78.weapon.attachmentVariationIndices._13_8_ = uVar9;
+      uVar12._4_4_ = WStack_a4;
+      local_78.weapon._0_8_ = uVar8;
+      local_78.weapon._8_8_ = uVar9;
+      local_78.weapon.weaponAttachments._2_8_ = uVar10;
+      local_78.weapon._24_8_ = uVar11;
+      local_78.weapon.attachmentVariationIndices._5_8_ = uVar6;
+      local_78.weapon.attachmentVariationIndices._13_8_ = uVar7;
       local_78.weapon.attachmentVariationIndices._21_8_ = uVar1;
-      local_78._56_8_ = uVar14;
-      BG_AddClipAmmo(ppVar7,&local_78,param_2,iVar19);
-      BG_AddGlobalAmmoForAmmoType(ppVar7,&local_78,-iVar19);
-      PM_AddEvent(param_1,EV_RELOAD_ADDAMMO);
+      local_78._56_8_ = uVar12;
+      BG_AddClipAmmo(ps,&local_78,hand,amount);
+      BG_AddGlobalAmmoForAmmoType(ps,&local_78,-amount);
+      PM_AddEvent(pm,EV_RELOAD_ADDAMMO);
     }
   }
   return;

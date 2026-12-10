@@ -20,19 +20,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyChat_ClearAckedMemberFromPartyChats(PartyData *param_1,int param_2)
+void __cdecl PartyChat_ClearAckedMemberFromPartyChats(PartyData *party,int memberIndex)
 
 {
   uint *puVar1;
   PartyChatData *pPVar2;
   uint uVar3;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (199 < (uint)param_2) {
+  if (199 < (uint)memberIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,
@@ -42,17 +42,17 @@ void __cdecl PartyChat_ClearAckedMemberFromPartyChats(PartyData *param_1,int par
                       );
   }
   uVar3 = 0;
-  pPVar2 = &param_1->partyChatData;
+  pPVar2 = &party->partyChatData;
   do {
     if (pPVar2->chats[0].chatState == PARTYCHATSTATE_CREATED) {
-      if (0xff < (uint)param_2) {
+      if (0xff < (uint)memberIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      puVar1 = pPVar2->chats[0].ackedMembers.array + ((uint)param_2 >> 5);
-      *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)param_2 & 0x1f));
+      puVar1 = pPVar2->chats[0].ackedMembers.array + ((uint)memberIndex >> 5);
+      *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)memberIndex & 0x1f));
     }
     uVar3 = uVar3 + 1;
     pPVar2 = (PartyChatData *)(pPVar2->chats + 1);
@@ -68,22 +68,22 @@ void __cdecl PartyChat_ClearAckedMemberFromPartyChats(PartyData *param_1,int par
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-ProcessChatResponse(PartyData *param_1,bool param_2,int param_3,OnlineChatId param_4,XUID param_5)
+ProcessChatResponse(PartyData *party,bool success,int teamIndex,OnlineChatId chatId,XUID xuid)
 
 {
   PartyChat *pPVar1;
-  PartyMember *pPVar2;
-  bool bVar3;
-  uint uVar4;
-  int iVar5;
-  XUID XVar6;
+  PartyMember *member;
+  bool bVar2;
+  uint pos;
+  int iVar3;
+  XUID xuid_00;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (0xca < (uint)param_3) {
+  if (0xca < (uint)teamIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,
@@ -92,51 +92,51 @@ ProcessChatResponse(PartyData *param_1,bool param_2,int param_3,OnlineChatId par
                        "teamIndex doesn\'t index ARRAY_COUNT( party->partyChatData.chats )\n\t%i not in [0, %i)"
                       );
   }
-  if (((param_1 == (PartyData *)0x0) || (param_3 < 0)) || (0xca < (uint)param_3)) {
+  if (((party == (PartyData *)0x0) || (teamIndex < 0)) || (0xca < (uint)teamIndex)) {
     Com_PrintError(0x19,"[Chat] %s: invalid party or team index (%i)!\n");
     return;
   }
-  pPVar1 = (param_1->partyChatData).chats + param_3;
+  pPVar1 = (party->partyChatData).chats + teamIndex;
   if (pPVar1->chatState == PARTYCHATSTATE_ASSIGNED) {
-    bVar3 = XUID::operator!=(&pPVar1->owner,&param_5);
-    if (bVar3) {
-      XUID::ToString(&param_5);
+    bVar2 = XUID::operator!=(&pPVar1->owner,&xuid);
+    if (bVar2) {
+      XUID::ToString(&xuid);
       XUID::ToString(&pPVar1->owner);
       Com_PrintError(0x19,
                      "[Chat] %s: Message sent from %s, who is not who is supposed to be creating the chat (should be %s)\n"
                     );
     }
     else {
-      uVar4 = Party_FindMemberByXUID(param_1,(XUID)(pPVar1->owner).m_id);
-      if (uVar4 == 0xffffffff) {
+      pos = Party_FindMemberByXUID(party,(XUID)(pPVar1->owner).m_id);
+      if (pos == 0xffffffff) {
         pPVar1->chatState = PARTYCHATSTATE_INACTIVE;
-        iVar5 = Sys_Milliseconds();
-        pPVar1->lastStateUpdateTimestamp = iVar5;
-        XVar6 = XUID::NullXUID();
-        XUID::operator=(&pPVar1->owner,(XUID *)XVar6.m_id);
+        iVar3 = Sys_Milliseconds();
+        pPVar1->lastStateUpdateTimestamp = iVar3;
+        xuid_00 = XUID::NullXUID();
+        XUID::operator=(&pPVar1->owner,(XUID *)xuid_00.m_id);
         XUID::ToString(&pPVar1->owner);
         Com_PrintError(0x19,
                        "[Chat] %s: Couldn\'t find owner (%s) in party! This player more than likely left before creating the chat\n"
                       );
       }
       else {
-        pPVar2 = param_1->partyMembers + (int)uVar4;
-        iVar5 = Party_IsMemberPresent(pPVar2);
-        if (iVar5 == 0) {
+        member = party->partyMembers + (int)pos;
+        iVar3 = Party_IsMemberPresent(member);
+        if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x99,
                              ASSERT_TYPE_ASSERT,"(Party_IsMemberPresent( member ))","%s");
         }
-        if (pPVar2->isCreatingPartyChat == false) {
+        if (member->isCreatingPartyChat == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x9a,
                              ASSERT_TYPE_ASSERT,"(member->isCreatingPartyChat)","%s");
         }
-        pPVar2->isCreatingPartyChat = false;
-        pPVar1->chatState = (param_2 ^ 1) + PARTYCHATSTATE_CREATED;
-        iVar5 = Sys_Milliseconds();
-        pPVar1->lastStateUpdateTimestamp = iVar5;
-        (pPVar1->chatId).m_id = param_4.m_id;
+        member->isCreatingPartyChat = false;
+        pPVar1->chatState = (success ^ 1) + PARTYCHATSTATE_CREATED;
+        iVar3 = Sys_Milliseconds();
+        pPVar1->lastStateUpdateTimestamp = iVar3;
+        (pPVar1->chatId).m_id = chatId.m_id;
         (pPVar1->ackedMembers).array[0] = 0;
         (pPVar1->ackedMembers).array[1] = 0;
         (pPVar1->ackedMembers).array[2] = 0;
@@ -146,7 +146,7 @@ ProcessChatResponse(PartyData *param_1,bool param_2,int param_3,OnlineChatId par
         (pPVar1->ackedMembers).array[6] = 0;
         (pPVar1->ackedMembers).array[7] = 0;
         bitarray_base<bitarray<256>_>::setBit
-                  ((bitarray_base<bitarray<256>_> *)&pPVar1->ackedMembers,uVar4);
+                  ((bitarray_base<bitarray<256>_> *)&pPVar1->ackedMembers,pos);
         XUID::ToString(&pPVar1->owner);
         Com_Printf(0x19,"[Chat] %s: Assigned chat ID %zu to teamIndex %i from player %s\n");
       }
@@ -162,50 +162,50 @@ ProcessChatResponse(PartyData *param_1,bool param_2,int param_3,OnlineChatId par
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl HandleChatDissolved(PartyData *param_1,OnlineChatId param_2)
+void __cdecl HandleChatDissolved(PartyData *party,OnlineChatId chatId)
 
 {
   uint uVar1;
   int iVar2;
-  XUID XVar3;
-  PartyChatData *pPVar4;
+  XUID xuid;
+  PartyChatData *pPVar3;
   undefined1 local_res8 [8];
   
-  if (param_2.m_id == 0) {
+  if (chatId.m_id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"(chatId.IsValid())","%s");
   }
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
   uVar1 = 0;
-  pPVar4 = &param_1->partyChatData;
-  while ((pPVar4->chats[0].chatId.m_id != param_2.m_id ||
-         (pPVar4->chats[0].chatState == PARTYCHATSTATE_ASSIGNED))) {
+  pPVar3 = &party->partyChatData;
+  while ((pPVar3->chats[0].chatId.m_id != chatId.m_id ||
+         (pPVar3->chats[0].chatState == PARTYCHATSTATE_ASSIGNED))) {
     uVar1 = uVar1 + 1;
-    pPVar4 = (PartyChatData *)(pPVar4->chats + 1);
+    pPVar3 = (PartyChatData *)(pPVar3->chats + 1);
     if (0xca < uVar1) {
       return;
     }
   }
-  pPVar4->chats[0].chatId.m_id = 0;
-  pPVar4->chats[0].ackedMembers.array[0] = 0;
-  pPVar4->chats[0].ackedMembers.array[1] = 0;
-  pPVar4->chats[0].ackedMembers.array[2] = 0;
-  pPVar4->chats[0].ackedMembers.array[3] = 0;
-  pPVar4->chats[0].ackedMembers.array[4] = 0;
-  pPVar4->chats[0].ackedMembers.array[5] = 0;
-  pPVar4->chats[0].ackedMembers.array[6] = 0;
-  pPVar4->chats[0].ackedMembers.array[7] = 0;
-  pPVar4->chats[0].lastStateUpdateTimestamp = 0;
-  XVar3 = XUID::FromUInt64((ulong64)local_res8);
-  XUID::operator=(&pPVar4->chats[0].owner,(XUID *)XVar3.m_id);
-  pPVar4->chats[0].chatState = PARTYCHATSTATE_INACTIVE;
+  pPVar3->chats[0].chatId.m_id = 0;
+  pPVar3->chats[0].ackedMembers.array[0] = 0;
+  pPVar3->chats[0].ackedMembers.array[1] = 0;
+  pPVar3->chats[0].ackedMembers.array[2] = 0;
+  pPVar3->chats[0].ackedMembers.array[3] = 0;
+  pPVar3->chats[0].ackedMembers.array[4] = 0;
+  pPVar3->chats[0].ackedMembers.array[5] = 0;
+  pPVar3->chats[0].ackedMembers.array[6] = 0;
+  pPVar3->chats[0].ackedMembers.array[7] = 0;
+  pPVar3->chats[0].lastStateUpdateTimestamp = 0;
+  xuid = XUID::FromUInt64((ulong64)local_res8);
+  XUID::operator=(&pPVar3->chats[0].owner,(XUID *)xuid.m_id);
+  pPVar3->chats[0].chatState = PARTYCHATSTATE_INACTIVE;
   iVar2 = Sys_Milliseconds();
-  pPVar4->chats[0].lastStateUpdateTimestamp = iVar2;
+  pPVar3->chats[0].lastStateUpdateTimestamp = iVar2;
   return;
 }
 
@@ -217,14 +217,14 @@ void __cdecl HandleChatDissolved(PartyData *param_1,OnlineChatId param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-PartyChat_ChatDissolvedMessage(PartyData *param_1,PartyActiveClient *param_2,msg_t *param_3)
+PartyChat_ChatDissolvedMessage(PartyData *party,PartyActiveClient *mainActiveClient,msg_t *msg)
 
 {
   OnlineChatId local_res20;
   
   local_res20.m_id = 0;
-  MSG_ReadData(param_3,8,&local_res20,8);
-  HandleChatDissolved(param_1,local_res20);
+  MSG_ReadData(msg,8,&local_res20,8);
+  HandleChatDissolved(party,local_res20);
   return;
 }
 
@@ -236,22 +236,22 @@ PartyChat_ChatDissolvedMessage(PartyData *param_1,PartyActiveClient *param_2,msg
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-PartyChat_ReadPartyChatResponse(PartyData *param_1,PartyActiveClient *param_2,msg_t *param_3)
+PartyChat_ReadPartyChatResponse(PartyData *party,PartyActiveClient *mainActiveClient,msg_t *msg)
 
 {
+  int teamIndex;
   int iVar1;
-  int iVar2;
   OnlineChatId local_res20;
   XUID local_18;
   
   local_res20.m_id = 0;
-  iVar1 = MSG_ReadByte(param_3);
-  iVar2 = MSG_ReadBit(param_3);
-  if (iVar2 != 0) {
-    MSG_ReadData(param_3,8,&local_res20,8);
+  teamIndex = MSG_ReadByte(msg);
+  iVar1 = MSG_ReadBit(msg);
+  if (iVar1 != 0) {
+    MSG_ReadData(msg,8,&local_res20,8);
   }
   XUID::FromMsg((msg_t *)&local_18);
-  ProcessChatResponse(param_1,iVar2 != 0,iVar1,local_res20,local_18);
+  ProcessChatResponse(party,iVar1 != 0,teamIndex,local_res20,local_18);
   return;
 }
 
@@ -262,7 +262,7 @@ PartyChat_ReadPartyChatResponse(PartyData *param_1,PartyActiveClient *param_2,ms
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyChat_ClearMemberPartyChataData(PartyData *param_1,int param_2)
+void __cdecl PartyChat_ClearMemberPartyChataData(PartyData *party,int member)
 
 {
   bool bVar1;
@@ -272,18 +272,18 @@ void __cdecl PartyChat_ClearMemberPartyChataData(PartyData *param_1,int param_2)
   uint uVar4;
   undefined1 local_res18 [16];
   
-  if (199 < (uint)param_2) {
+  if (199 < (uint)member) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( member ) < (unsigned)( 200 )",
                        "member doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
   uVar4 = 0;
-  this = &(param_1->partyChatData).chats[0].owner;
-  param_1->partyMembers[param_2].isCreatingPartyChat = false;
+  this = &(party->partyChatData).chats[0].owner;
+  party->partyMembers[member].isCreatingPartyChat = false;
   do {
     if (((PartyChat *)(this + -1))->chatState == PARTYCHATSTATE_ASSIGNED) {
-      XVar3 = Party_GetXuid((PartyData *)&stack0x00000008,(int)param_1);
+      XVar3 = Party_GetXuid((PartyData *)&stack0x00000008,(int)party);
       bVar1 = XUID::operator==(this,(XUID *)XVar3.m_id);
       if (bVar1) {
         ((OnlineChatId *)(this + 2))->m_id = 0;
@@ -304,15 +304,15 @@ void __cdecl PartyChat_ClearMemberPartyChataData(PartyData *param_1,int param_2)
       }
     }
     else if (((PartyChat *)(this + -1))->chatState == PARTYCHATSTATE_CREATED) {
-      if (0xff < (uint)param_2) {
+      if (0xff < (uint)member) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      ((bitarray<256> *)(this + 3))->array[(uint)param_2 >> 5] =
-           ((bitarray<256> *)(this + 3))->array[(uint)param_2 >> 5] &
-           ~(0x80000000U >> ((byte)param_2 & 0x1f));
+      ((bitarray<256> *)(this + 3))->array[(uint)member >> 5] =
+           ((bitarray<256> *)(this + 3))->array[(uint)member >> 5] &
+           ~(0x80000000U >> ((byte)member & 0x1f));
     }
     uVar4 = uVar4 + 1;
     this = this + 8;
@@ -327,13 +327,13 @@ void __cdecl PartyChat_ClearMemberPartyChataData(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ChatCreationData * __cdecl GetChatCreationDataPerChatType(OnlineChatType param_1)
+ChatCreationData * __cdecl GetChatCreationDataPerChatType(OnlineChatType chatType)
 
 {
-  if (param_1 == GAME_CHAT) {
+  if (chatType == GAME_CHAT) {
     return &s_gameChatCreationData;
   }
-  if (param_1 != TEAM_CHAT) {
+  if (chatType != TEAM_CHAT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
@@ -350,16 +350,16 @@ ChatCreationData * __cdecl GetChatCreationDataPerChatType(OnlineChatType param_1
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ChatJoinFailureTracking * __cdecl GetChatJoinFailureTrackingFromType(OnlineChatType param_1)
+ChatJoinFailureTracking * __cdecl GetChatJoinFailureTrackingFromType(OnlineChatType chatType)
 
 {
   ChatJoinFailureTracking *pCVar1;
   
-  if (param_1 == GAME_CHAT) {
+  if (chatType == GAME_CHAT) {
     return &s_gameChatJoinFailure;
   }
   pCVar1 = &s_teamChatJoinFailure;
-  if (param_1 != TEAM_CHAT) {
+  if (chatType != TEAM_CHAT) {
     pCVar1 = &s_partyChatJoinFailure;
   }
   return pCVar1;
@@ -373,19 +373,20 @@ ChatJoinFailureTracking * __cdecl GetChatJoinFailureTrackingFromType(OnlineChatT
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-MemberAddedCallback(int param_1,OnlineChatId *param_2,OnlineChatType *param_3,ulong64 param_4)
+MemberAddedCallback(int controllerIndex,OnlineChatId *chatId,OnlineChatType *chatType,
+                   ulong64 memberId)
 
 {
   ulong64 uVar1;
   ulong64 uVar2;
   bool bVar3;
   OnlineChatManager *pOVar4;
-  PartyData *pPVar5;
-  ulong64 uVar6;
-  uint uVar7;
+  PartyData *party;
+  ulong64 uVar5;
+  uint clientNum;
   
   pOVar4 = OnlineChatManager::GetInstance();
-  bVar3 = OnlineChatManager::IsChatActive(pOVar4,param_2,param_3);
+  bVar3 = OnlineChatManager::IsChatActive(pOVar4,chatId,chatType);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x149,
@@ -393,23 +394,23 @@ MemberAddedCallback(int param_1,OnlineChatId *param_2,OnlineChatType *param_3,ul
                        "(OnlineChatManager::GetInstance().IsChatActive( chatId, chatType ))","%s");
   }
   pOVar4 = OnlineChatManager::GetInstance();
-  bVar3 = OnlineChatManager::AreWeHostOfChat(pOVar4,param_1,param_2,param_3);
+  bVar3 = OnlineChatManager::AreWeHostOfChat(pOVar4,controllerIndex,chatId,chatType);
   if (bVar3) {
-    pPVar5 = Lobby_GetPartyData();
-    uVar1 = param_2->m_id;
-    uVar7 = 0;
-    uVar2 = (pPVar5->partyChatData).chats[0].chatId.m_id;
+    party = Lobby_GetPartyData();
+    uVar1 = chatId->m_id;
+    clientNum = 0;
+    uVar2 = (party->partyChatData).chats[0].chatId.m_id;
     do {
-      uVar6 = XUID::ToUint64(&pPVar5->partyMembers[(int)uVar7].playerUID);
-      if (uVar6 == param_4) {
+      uVar5 = XUID::ToUint64(&party->partyMembers[(int)clientNum].playerUID);
+      if (uVar5 == memberId) {
         if (uVar2 == uVar1) {
           return;
         }
-        Party_GetMemberTeam(pPVar5,uVar7);
+        Party_GetMemberTeam(party,clientNum);
         return;
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 200);
+      clientNum = clientNum + 1;
+    } while (clientNum < 200);
   }
   return;
 }
@@ -425,16 +426,17 @@ MemberAddedCallback(int param_1,OnlineChatId *param_2,OnlineChatType *param_3,ul
 
 void __cdecl
 JoinPartyChatCallback
-          (int param_1,OnlineChatId *param_2,OnlineChatType *param_3,bool param_4,int param_5)
+          (int controllerIndex,OnlineChatId *chatId,OnlineChatType *chatType,bool success,
+          int errorCode)
 
 {
   ulong64 uVar1;
   bool bVar2;
   int iVar3;
   NetConnection *pNVar4;
-  char *pcVar5;
+  char *s;
   OnlineChatManager *this;
-  ChatJoinFailureTracking *pCVar6;
+  ChatJoinFailureTracking *pCVar5;
   undefined1 auStackY_c8 [32];
   ulong64 local_98;
   msg_t local_90;
@@ -442,47 +444,47 @@ JoinPartyChatCallback
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_4) {
+  if (success) {
     this = OnlineChatManager::GetInstance();
-    OnlineChatManager::RegisterMemberAddedCallbackForChat(this,param_2,param_3,MemberAddedCallback);
+    OnlineChatManager::RegisterMemberAddedCallbackForChat(this,chatId,chatType,MemberAddedCallback);
   }
   else {
-    if (*param_3 == GAME_CHAT) {
-      pCVar6 = &s_gameChatJoinFailure;
+    if (*chatType == GAME_CHAT) {
+      pCVar5 = &s_gameChatJoinFailure;
     }
     else {
-      pCVar6 = &s_teamChatJoinFailure;
-      if (*param_3 != TEAM_CHAT) {
-        pCVar6 = &s_partyChatJoinFailure;
+      pCVar5 = &s_teamChatJoinFailure;
+      if (*chatType != TEAM_CHAT) {
+        pCVar5 = &s_partyChatJoinFailure;
       }
     }
-    pCVar6->numFailures = pCVar6->numFailures + 1;
+    pCVar5->numFailures = pCVar5->numFailures + 1;
     iVar3 = Sys_Milliseconds();
-    pCVar6->lastFailedTime = iVar3;
-    if (param_5 == 0x44d) {
-      iVar3 = Party_AreWeHost(pCVar6->party);
+    pCVar5->lastFailedTime = iVar3;
+    if (errorCode == 0x44d) {
+      iVar3 = Party_AreWeHost(pCVar5->party);
       if (iVar3 == 0) {
-        iVar3 = Party_InParty(pCVar6->party);
+        iVar3 = Party_InParty(pCVar5->party);
         if (iVar3 != 0) {
-          pNVar4 = Party_GetHostConnection(pCVar6->party,LOCAL_CLIENT_0);
+          pNVar4 = Party_GetHostConnection(pCVar5->party,LOCAL_CLIENT_0);
           bVar2 = NetConnection::IsConnected(pNVar4);
           if (bVar2) {
-            uVar1 = param_2->m_id;
-            pNVar4 = Party_GetHostConnection(pCVar6->party,LOCAL_CLIENT_0);
+            uVar1 = chatId->m_id;
+            pNVar4 = Party_GetHostConnection(pCVar5->party,LOCAL_CLIENT_0);
             local_98 = uVar1;
-            if (pCVar6->party == (PartyData *)0x0) {
+            if (pCVar5->party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",
                                  0x120,ASSERT_TYPE_ASSERT,"(party)","%s");
             }
-            if (pCVar6->party->areWeHost != 0) {
+            if (pCVar5->party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",
                                  0x121,ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
             }
             MSG_Init(&local_90,local_58,0x40);
-            pcVar5 = va("%i%s %i");
-            MSG_WriteString(&local_90,pcVar5);
+            s = va("%i%s %i");
+            MSG_WriteString(&local_90,s);
             MSG_WriteData(&local_90,&local_98,8);
             if (local_90.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
@@ -494,7 +496,7 @@ JoinPartyChatCallback
         }
       }
       else {
-        HandleChatDissolved(pCVar6->party,(OnlineChatId)param_2->m_id);
+        HandleChatDissolved(pCVar5->party,(OnlineChatId)chatId->m_id);
       }
     }
   }
@@ -510,12 +512,12 @@ JoinPartyChatCallback
 
 void __cdecl
 PartyChat_HandlePartyChatData
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   uint uVar1;
   
-  uVar1 = MSG_ReadByte(param_4);
+  uVar1 = MSG_ReadByte(msg);
   if (0xca < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x196,
@@ -525,7 +527,7 @@ PartyChat_HandlePartyChatData
                        "teamIndex doesn\'t index ARRAY_COUNT( party->partyChatData.chats )\n\t%i not in [0, %i)"
                       );
   }
-  MSG_ReadData(param_4,8,param_1->desiredTeamSelection + (longlong)(int)uVar1 * 0x10 + 0x12,8);
+  MSG_ReadData(msg,8,party->desiredTeamSelection + (longlong)(int)uVar1 * 0x10 + 0x12,8);
   return;
 }
 
@@ -540,16 +542,17 @@ PartyChat_HandlePartyChatData
 
 void __cdecl
 CreateTeamChatCallback
-          (int param_1,OnlineChatId *param_2,OnlineChatType *param_3,bool param_4,int param_5)
+          (int controllerIndex,OnlineChatId *chatId,OnlineChatType *chatType,bool success,
+          int errorCode)
 
 {
   int iVar1;
   NetConnection *this;
   bool bVar2;
   XUID XVar3;
-  char *pcVar4;
-  OnlineChatManager *pOVar5;
-  ChatCreationData *pCVar6;
+  char *s;
+  OnlineChatManager *pOVar4;
+  ChatCreationData *pCVar5;
   undefined1 auStackY_118 [32];
   ulong64 local_e8;
   msg_t local_e0;
@@ -558,43 +561,43 @@ CreateTeamChatCallback
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (1 < *param_3 - GAME_CHAT) {
+  if (1 < *chatType - GAME_CHAT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(chatType == OnlineChatType::GAME_CHAT || chatType == OnlineChatType::TEAM_CHAT)"
                        ,"%s");
   }
-  pCVar6 = &s_gameChatCreationData;
-  if (*param_3 != GAME_CHAT) {
-    pCVar6 = &s_teamChatCreationData;
+  pCVar5 = &s_gameChatCreationData;
+  if (*chatType != GAME_CHAT) {
+    pCVar5 = &s_teamChatCreationData;
   }
-  if (pCVar6->party->areWeHost == 0) {
-    *(ulong64 *)(pCVar6->party->desiredTeamSelection + (longlong)pCVar6->teamIndex * 0x10 + 0x12) =
-         param_2->m_id;
-    if (pCVar6->party->inParty != 0) {
+  if (pCVar5->party->areWeHost == 0) {
+    *(ulong64 *)(pCVar5->party->desiredTeamSelection + (longlong)pCVar5->teamIndex * 0x10 + 0x12) =
+         chatId->m_id;
+    if (pCVar5->party->inParty != 0) {
       bVar2 = NetConnection::operator==
-                        ((pCVar6->party->currentHost).connections,pCVar6->hostConnection);
+                        ((pCVar5->party->currentHost).connections,pCVar5->hostConnection);
       if (bVar2) {
-        local_e8 = param_2->m_id;
-        this = pCVar6->hostConnection;
-        iVar1 = pCVar6->teamIndex;
-        if (pCVar6->party == (PartyData *)0x0) {
+        local_e8 = chatId->m_id;
+        this = pCVar5->hostConnection;
+        iVar1 = pCVar5->teamIndex;
+        if (pCVar5->party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x132,
                              ASSERT_TYPE_ASSERT,"(party)","%s");
         }
-        if (pCVar6->party->areWeHost != 0) {
+        if (pCVar5->party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x133,
                              ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
         }
         MSG_Init(&local_e0,local_98,0x40);
-        pcVar4 = va("%i%s %i");
-        MSG_WriteString(&local_e0,pcVar4);
+        s = va("%i%s %i");
+        MSG_WriteString(&local_e0,s);
         MSG_WriteByte(&local_e0,(longlong)iVar1);
-        MSG_WriteBool(&local_e0,param_4);
-        if (param_4) {
+        MSG_WriteBool(&local_e0,success);
+        if (success) {
           MSG_WriteData(&local_e0,&local_e8,8);
         }
         XVar3 = Live_GetXuid((int)local_a8);
@@ -611,23 +614,23 @@ CreateTeamChatCallback
     Com_PrintError(0x19,
                    "[Chat] %s: No longer in same game party which we were assigned to make a channel in, leaving recently created chat.\n"
                   );
-    pOVar5 = OnlineChatManager::GetInstance();
-    OnlineChatManager::LeaveChat(pOVar5,param_2,param_3);
+    pOVar4 = OnlineChatManager::GetInstance();
+    OnlineChatManager::LeaveChat(pOVar4,chatId,chatType);
   }
   else {
     XVar3 = Live_GetXuid((int)&local_e8);
                     /* WARNING: Load size is inaccurate */
-    ProcessChatResponse(pCVar6->party,param_4,pCVar6->teamIndex,(OnlineChatId)param_2->m_id,
+    ProcessChatResponse(pCVar5->party,success,pCVar5->teamIndex,(OnlineChatId)chatId->m_id,
                         (XUID)*XVar3.m_id);
   }
 LAB_14046e30b:
-  pOVar5 = OnlineChatManager::GetInstance();
-  OnlineChatManager::RegisterMemberAddedCallbackForChat(pOVar5,param_2,param_3,MemberAddedCallback);
-  pCVar6->teamIndex = -1;
-  pCVar6->party = (PartyData *)0x0;
-  pCVar6->hostConnection = (NetConnection *)0x0;
-  pCVar6->creating = false;
-  pCVar6->requestTimestamp = 0;
+  pOVar4 = OnlineChatManager::GetInstance();
+  OnlineChatManager::RegisterMemberAddedCallbackForChat(pOVar4,chatId,chatType,MemberAddedCallback);
+  pCVar5->teamIndex = -1;
+  pCVar5->party = (PartyData *)0x0;
+  pCVar5->hostConnection = (NetConnection *)0x0;
+  pCVar5->creating = false;
+  pCVar5->requestTimestamp = 0;
   return;
 }
 
@@ -638,24 +641,24 @@ LAB_14046e30b:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyChat_CreateTeamChat(PartyData *param_1,int param_2)
+void __cdecl PartyChat_CreateTeamChat(PartyData *party,int teamIndex)
 
 {
   int iVar1;
   ChatCreationData *pCVar2;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
   pCVar2 = &s_gameChatCreationData;
-  if (param_2 != 0) {
+  if (teamIndex != 0) {
     pCVar2 = &s_teamChatCreationData;
   }
-  pCVar2->party = param_1;
-  pCVar2->teamIndex = param_2;
-  pCVar2->hostConnection = (param_1->currentHost).connections;
+  pCVar2->party = party;
+  pCVar2->teamIndex = teamIndex;
+  pCVar2->hostConnection = (party->currentHost).connections;
   iVar1 = Sys_Milliseconds();
   pCVar2->requestTimestamp = iVar1;
   return;
@@ -674,23 +677,24 @@ void __cdecl PartyChat_CreateTeamChat(PartyData *param_1,int param_2)
 
 void __cdecl
 CreatePrivatePartyChatComplete
-          (int param_1,OnlineChatId *param_2,OnlineChatType *param_3,bool param_4,int param_5)
+          (int controllerIndex,OnlineChatId *chatId,OnlineChatType *chatType,bool success,
+          int errorCode)
 
 {
-  XUID XVar1;
+  XUID xuid;
   undefined1 local_res18 [16];
   
-  if (*param_3 != PARTY_CHAT) {
+  if (*chatType != PARTY_CHAT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x1e5,
                        ASSERT_TYPE_ASSERT,"(chatType == OnlineChatType::PARTY_CHAT)","%s");
   }
-  g_partyData.partyChatData.chats[0].chatState = (param_4 ^ 1) + PARTYCHATSTATE_CREATED;
+  g_partyData.partyChatData.chats[0].chatState = (success ^ 1) + PARTYCHATSTATE_CREATED;
   g_partyData.partyChatData.chats[0].lastStateUpdateTimestamp = Sys_Milliseconds();
-  if (param_4) {
-    XVar1 = Live_GetXuid((int)local_res18);
-    XUID::operator=(&g_partyData.partyChatData.chats[0].owner,(XUID *)XVar1.m_id);
-    g_partyData.partyChatData.chats[0].chatId.m_id = param_2->m_id;
+  if (success) {
+    xuid = Live_GetXuid((int)local_res18);
+    XUID::operator=(&g_partyData.partyChatData.chats[0].owner,(XUID *)xuid.m_id);
+    g_partyData.partyChatData.chats[0].chatId.m_id = chatId->m_id;
     g_partyData.partyChatData.chats[0].ackedMembers.array[0] = 0;
     g_partyData.partyChatData.chats[0].ackedMembers.array[1] = 0;
     g_partyData.partyChatData.chats[0].ackedMembers.array[2] = 0;
@@ -715,7 +719,7 @@ CreatePrivatePartyChatComplete
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyChat_CreatePrivatePartyChat(int param_1)
+void __cdecl PartyChat_CreatePrivatePartyChat(int controllerIndex)
 
 {
   bool bVar1;
@@ -723,7 +727,7 @@ void __cdecl PartyChat_CreatePrivatePartyChat(int param_1)
   longlong local_res10 [3];
   
   if ((g_partyData.areWeHost != 0) && (g_partyData.inParty != 0)) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x1fe,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -732,7 +736,7 @@ void __cdecl PartyChat_CreatePrivatePartyChat(int param_1)
     pOVar2 = OnlineChatManager::GetInstance();
     if (*(char *)((longlong)&pOVar2->_padding_ + 4) != '\0') {
       pOVar2 = OnlineChatManager::GetInstance();
-      bVar1 = OnlineChatManager::CanCreateChat(pOVar2,param_1);
+      bVar1 = OnlineChatManager::CanCreateChat(pOVar2,controllerIndex);
       if ((bVar1) && (g_partyData.partyChatData.chats[0].chatState == PARTYCHATSTATE_INACTIVE)) {
         pOVar2 = OnlineChatManager::GetInstance();
         OnlineChatManager::GetActiveChatIdFromType(pOVar2,(OnlineChatType)local_res10);
@@ -743,7 +747,7 @@ void __cdecl PartyChat_CreatePrivatePartyChat(int param_1)
         s_deferredPartyChatCreation = false;
         pOVar2 = OnlineChatManager::GetInstance();
         bVar1 = OnlineChatManager::CreateChat
-                          (pOVar2,param_1,PARTY_CHAT,CreatePrivatePartyChatComplete);
+                          (pOVar2,controllerIndex,PARTY_CHAT,CreatePrivatePartyChatComplete);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x21b,
@@ -767,15 +771,15 @@ void __cdecl PartyChat_CreatePrivatePartyChat(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PartyChat_ChatBeingCreated(PartyType param_1)
+bool __cdecl PartyChat_ChatBeingCreated(PartyType partyType)
 
 {
-  if (param_1 == GAME_LOBBY_ID) {
+  if (partyType == GAME_LOBBY_ID) {
     if ((s_teamChatCreationData.creating) || (s_gameChatCreationData.creating)) {
       return true;
     }
   }
-  else if (param_1 == PRIVATE_PARTY_ID) {
+  else if (partyType == PRIVATE_PARTY_ID) {
     return g_partyData.partyChatData.chats[0].chatState == PARTYCHATSTATE_ASSIGNED;
   }
   return false;
@@ -784,7 +788,7 @@ bool __cdecl PartyChat_ChatBeingCreated(PartyType param_1)
 
 // 14046EF00  PartyChat_AreChatsActive  (client_mp/partychat.cpp:569)
 
-bool __cdecl PartyChat_AreChatsActive(PartyType param_1)
+bool __cdecl PartyChat_AreChatsActive(PartyType partyType)
 
 {
   bool bVar1;
@@ -794,7 +798,7 @@ bool __cdecl PartyChat_AreChatsActive(PartyType param_1)
   OnlineChatId local_res18;
   OnlineChatId local_res20;
   
-  if (param_1 == GAME_LOBBY_ID) {
+  if (partyType == GAME_LOBBY_ID) {
     pOVar2 = OnlineChatManager::GetInstance();
     OnlineChatManager::GetActiveChatIdFromType(pOVar2,(OnlineChatType)&local_res18);
     pOVar2 = OnlineChatManager::GetInstance();
@@ -812,7 +816,7 @@ bool __cdecl PartyChat_AreChatsActive(PartyType param_1)
     }
     return true;
   }
-  if (param_1 != PRIVATE_PARTY_ID) {
+  if (partyType != PRIVATE_PARTY_ID) {
     return false;
   }
   pOVar2 = OnlineChatManager::GetInstance();
@@ -835,7 +839,7 @@ bool __cdecl PartyChat_AreChatsActive(PartyType param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LeaveOrJoinChatIfNeeded(PartyData *param_1,int param_2,int param_3)
+void __cdecl LeaveOrJoinChatIfNeeded(PartyData *party,int controllerIndex,int teamIndex)
 
 {
   uint uVar1;
@@ -852,15 +856,15 @@ void __cdecl LeaveOrJoinChatIfNeeded(PartyData *param_1,int param_2,int param_3)
   OnlineChatId local_28;
   longlong local_20;
   
-  if ((uint)param_3 < 0xcb) {
-    local_res20.m_id = *(ulong64 *)(param_1->desiredTeamSelection + (longlong)param_3 * 0x10 + 0x12)
+  if ((uint)teamIndex < 0xcb) {
+    local_res20.m_id = *(ulong64 *)(party->desiredTeamSelection + (longlong)teamIndex * 0x10 + 0x12)
     ;
-    bVar5 = Party_IsPrivateParty(param_1);
+    bVar5 = Party_IsPrivateParty(party);
     if (bVar5) {
       local_res18[0] = PARTY_CHAT;
     }
     else {
-      local_res18[0] = (param_3 != 0) + GAME_CHAT;
+      local_res18[0] = (teamIndex != 0) + GAME_CHAT;
     }
     pOVar7 = OnlineChatManager::GetInstance();
     bVar5 = OnlineChatManager::IsChatPending(pOVar7,JOIN,&local_res20,local_res18);
@@ -887,7 +891,7 @@ void __cdecl LeaveOrJoinChatIfNeeded(PartyData *param_1,int param_2,int param_3)
             pCVar8->numFailures = 0;
             pCVar8->lastFailedTime = 0;
             (pCVar8->chatId).m_id = local_res20.m_id;
-            pCVar8->party = param_1;
+            pCVar8->party = party;
           }
           pdVar4 = DVARINT_partychat_max_retry_join_attempts;
           if (local_28.m_id == 0) {
@@ -918,14 +922,15 @@ void __cdecl LeaveOrJoinChatIfNeeded(PartyData *param_1,int param_2,int param_3)
                 if ((int)(pCVar9->lastFailedTime + (uVar1 << ((byte)iVar2 & 0x1f))) <= iVar6) {
                   pOVar7 = OnlineChatManager::GetInstance();
                   OnlineChatManager::JoinChat
-                            (pOVar7,param_2,&local_res20,local_res18[0],JoinPartyChatCallback);
+                            (pOVar7,controllerIndex,&local_res20,local_res18[0],
+                             JoinPartyChatCallback);
                   return;
                 }
               }
             }
             if ((((s_deferredPartyChatCreation != false) && (local_res18[0] == PARTY_CHAT)) &&
                 (g_partyData.areWeHost != 0)) && (g_partyData.inParty != 0)) {
-              if (7 < (uint)param_2) {
+              if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",
                                    0x1fe,ASSERT_TYPE_ASSERT,
@@ -936,7 +941,7 @@ void __cdecl LeaveOrJoinChatIfNeeded(PartyData *param_1,int param_2,int param_3)
               pOVar7 = OnlineChatManager::GetInstance();
               if (*(char *)((longlong)&pOVar7->_padding_ + 4) != '\0') {
                 pOVar7 = OnlineChatManager::GetInstance();
-                bVar5 = OnlineChatManager::CanCreateChat(pOVar7,param_2);
+                bVar5 = OnlineChatManager::CanCreateChat(pOVar7,controllerIndex);
                 if ((bVar5) &&
                    (g_partyData.partyChatData.chats[0].chatState == PARTYCHATSTATE_INACTIVE)) {
                   pOVar7 = OnlineChatManager::GetInstance();
@@ -945,7 +950,8 @@ void __cdecl LeaveOrJoinChatIfNeeded(PartyData *param_1,int param_2,int param_3)
                     s_deferredPartyChatCreation = false;
                     pOVar7 = OnlineChatManager::GetInstance();
                     bVar5 = OnlineChatManager::CreateChat
-                                      (pOVar7,param_2,PARTY_CHAT,CreatePrivatePartyChatComplete);
+                                      (pOVar7,controllerIndex,PARTY_CHAT,
+                                       CreatePrivatePartyChatComplete);
                     if (!bVar5) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp"
@@ -981,7 +987,7 @@ void __cdecl LeaveOrJoinChatIfNeeded(PartyData *param_1,int param_2,int param_3)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CheckCreateTeamChat(int param_1,ChatCreationData *param_2)
+void __cdecl CheckCreateTeamChat(int controllerIndex,ChatCreationData *creationData)
 
 {
   char cVar1;
@@ -991,51 +997,52 @@ void __cdecl CheckCreateTeamChat(int param_1,ChatCreationData *param_2)
   undefined4 uStackX_14;
   OnlineChatId local_res18;
   
-  if ((param_2->creating == false) && (param_2->party != (PartyData *)0x0)) {
+  if ((creationData->creating == false) && (creationData->party != (PartyData *)0x0)) {
     cVar1 = '\0';
-    if (param_2->teamIndex != 0) {
+    if (creationData->teamIndex != 0) {
       pOVar3 = OnlineChatManager::GetInstance();
       OnlineChatManager::GetActiveChatIdFromType(pOVar3,(OnlineChatType)&local_res10);
       if (CONCAT44(uStackX_14,local_res10) != 0) {
         return;
       }
-      cVar1 = param_2->creating;
+      cVar1 = creationData->creating;
     }
     if (cVar1 != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x1bb,
                          ASSERT_TYPE_ASSERT,"(!creationData->creating)","%s");
     }
-    if (param_2->party == (PartyData *)0x0) {
+    if (creationData->party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x1bc,
                          ASSERT_TYPE_ASSERT,"(creationData->party)","%s");
     }
-    if (param_2->teamIndex == -1) {
+    if (creationData->teamIndex == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",0x1bd,
                          ASSERT_TYPE_ASSERT,"(creationData->teamIndex != -1)","%s");
     }
-    if ((param_2->party->inParty != 0) &&
+    if ((creationData->party->inParty != 0) &&
        (bVar2 = NetConnection::operator==
-                          ((param_2->party->currentHost).connections,param_2->hostConnection), bVar2
-       )) {
-      local_res10 = (param_2->teamIndex != 0) + GAME_CHAT;
+                          ((creationData->party->currentHost).connections,
+                           creationData->hostConnection), bVar2)) {
+      local_res10 = (creationData->teamIndex != 0) + GAME_CHAT;
       pOVar3 = OnlineChatManager::GetInstance();
-      bVar2 = OnlineChatManager::CreateChat(pOVar3,param_1,local_res10,CreateTeamChatCallback);
+      bVar2 = OnlineChatManager::CreateChat
+                        (pOVar3,controllerIndex,local_res10,CreateTeamChatCallback);
       if (!bVar2) {
         local_res18.m_id = 0;
-        CreateTeamChatCallback(param_1,&local_res18,&local_res10,false,-1);
+        CreateTeamChatCallback(controllerIndex,&local_res18,&local_res10,false,-1);
         return;
       }
-      param_2->creating = true;
+      creationData->creating = true;
       return;
     }
-    param_2->teamIndex = -1;
-    param_2->party = (PartyData *)0x0;
-    param_2->hostConnection = (NetConnection *)0x0;
-    param_2->creating = false;
-    param_2->requestTimestamp = 0;
+    creationData->teamIndex = -1;
+    creationData->party = (PartyData *)0x0;
+    creationData->hostConnection = (NetConnection *)0x0;
+    creationData->creating = false;
+    creationData->requestTimestamp = 0;
   }
   return;
 }
@@ -1048,7 +1055,7 @@ void __cdecl CheckCreateTeamChat(int param_1,ChatCreationData *param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AssignTeamChatCreationToPlayer(PartyData *param_1,int param_2)
+void __cdecl AssignTeamChatCreationToPlayer(PartyData *party,int teamChatIndex)
 
 {
   PartyChat *pPVar1;
@@ -1057,12 +1064,12 @@ void __cdecl AssignTeamChatCreationToPlayer(PartyData *param_1,int param_2)
   bool bVar4;
   int iVar5;
   NetConnection *this;
-  uint uVar6;
-  ChatCreationData *pCVar7;
-  XUID *pXVar8;
+  uint memberIndex;
+  ChatCreationData *pCVar6;
+  XUID *xuid;
   
   pdVar3 = DVARBOOL_force_match_chat_creation_fix;
-  if (param_2 == 0) {
+  if (teamChatIndex == 0) {
     if (DVARBOOL_force_match_chat_creation_fix == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1076,47 +1083,47 @@ void __cdecl AssignTeamChatCreationToPlayer(PartyData *param_1,int param_2)
   }
   bVar2 = false;
 LAB_14046db00:
-  pXVar8 = &param_1->partyMembers[0].playerUID;
-  uVar6 = 0;
+  xuid = &party->partyMembers[0].playerUID;
+  memberIndex = 0;
   do {
-    iVar5 = Party_IsMemberPresent((PartyMember *)(pXVar8 + -0x34));
-    if (((iVar5 != 0) && (bVar4 = Party_IsMemberHeadless(param_1,uVar6), !bVar4)) &&
-       ((param_2 == *(int *)(pXVar8 + -2) || (bVar2)))) {
-      pPVar1 = (param_1->partyChatData).chats + param_2;
-      bVar4 = XUID::operator==(&pPVar1->owner,pXVar8);
-      if ((!bVar4) && (*(bool *)((longlong)(pXVar8 + 10) + 1) == false)) {
-        this = Party_GetMemberConnection(param_1,uVar6);
+    iVar5 = Party_IsMemberPresent((PartyMember *)(xuid + -0x34));
+    if (((iVar5 != 0) && (bVar4 = Party_IsMemberHeadless(party,memberIndex), !bVar4)) &&
+       ((teamChatIndex == *(int *)(xuid + -2) || (bVar2)))) {
+      pPVar1 = (party->partyChatData).chats + teamChatIndex;
+      bVar4 = XUID::operator==(&pPVar1->owner,xuid);
+      if ((!bVar4) && (*(bool *)((longlong)(xuid + 10) + 1) == false)) {
+        this = Party_GetMemberConnection(party,memberIndex);
         bVar4 = NetConnection::IsLoopback(this);
         if (bVar4) {
-          if (param_1 == (PartyData *)0x0) {
+          if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partychat.cpp",
                                0x1d6,ASSERT_TYPE_ASSERT,"(party)","%s");
           }
-          pCVar7 = &s_gameChatCreationData;
-          if (param_2 != 0) {
-            pCVar7 = &s_teamChatCreationData;
+          pCVar6 = &s_gameChatCreationData;
+          if (teamChatIndex != 0) {
+            pCVar6 = &s_teamChatCreationData;
           }
-          pCVar7->party = param_1;
-          pCVar7->teamIndex = param_2;
-          pCVar7->hostConnection = (param_1->currentHost).connections;
+          pCVar6->party = party;
+          pCVar6->teamIndex = teamChatIndex;
+          pCVar6->hostConnection = (party->currentHost).connections;
           iVar5 = Sys_Milliseconds();
-          pCVar7->requestTimestamp = iVar5;
+          pCVar6->requestTimestamp = iVar5;
 LAB_14046dc20:
           pPVar1->chatState = PARTYCHATSTATE_ASSIGNED;
           iVar5 = Sys_Milliseconds();
           pPVar1->lastStateUpdateTimestamp = iVar5;
-          XUID::operator=(&pPVar1->owner,pXVar8);
-          *(bool *)((longlong)(pXVar8 + 10) + 1) = true;
+          XUID::operator=(&pPVar1->owner,xuid);
+          *(bool *)((longlong)(xuid + 10) + 1) = true;
           return;
         }
-        bVar4 = PartyHost_AssignTeamChatCreationToPlayer(param_1,this,param_2);
+        bVar4 = PartyHost_AssignTeamChatCreationToPlayer(party,this,teamChatIndex);
         if (bVar4) goto LAB_14046dc20;
       }
     }
-    uVar6 = uVar6 + 1;
-    pXVar8 = pXVar8 + 0x3f;
-    if (199 < uVar6) {
+    memberIndex = memberIndex + 1;
+    xuid = xuid + 0x3f;
+    if (199 < memberIndex) {
       return;
     }
   } while( true );
@@ -1135,7 +1142,7 @@ LAB_14046dc20:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyChat_Frame(PartyData *param_1,int param_2)
+void __cdecl PartyChat_Frame(PartyData *party,int controllerIndex)
 
 {
   PartyChatState PVar1;
@@ -1147,19 +1154,19 @@ void __cdecl PartyChat_Frame(PartyData *param_1,int param_2)
   NetConnection *this;
   XUID XVar7;
   OnlineChatManager *pOVar8;
-  uint uVar9;
-  uint uVar10;
-  PartyChatData *pPVar11;
-  PartyMember *pPVar12;
+  uint memberIndex;
+  uint teamChatIndex;
+  PartyChatData *pPVar9;
+  PartyMember *member;
   OnlineChatType local_res8 [2];
   OnlineChatId local_res18 [2];
   
   Sys_ProfBeginNamedEvent(0xff808080,"PartyChat_Frame");
-  if (param_1->inParty != 0) {
+  if (party->inParty != 0) {
     bVar3 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM);
     pdVar2 = DVARINT_partychat_check_sent_data_freq_ms;
-    uVar10 = 0;
-    if ((!bVar3) && (param_1->areWeHost != 0)) {
+    teamChatIndex = 0;
+    if ((!bVar3) && (party->areWeHost != 0)) {
       if (DVARINT_partychat_check_sent_data_freq_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1170,60 +1177,60 @@ void __cdecl PartyChat_Frame(PartyData *param_1,int param_2)
       iVar5 = (pdVar2->current).integer;
       iVar4 = Sys_Milliseconds();
       if (s_lastCheckedSentDataTimestamp + iVar5 <= iVar4) {
-        uVar9 = 0;
-        pPVar12 = param_1->partyMembers;
+        memberIndex = 0;
+        member = party->partyMembers;
         do {
-          iVar5 = Party_IsMemberPresent(pPVar12);
+          iVar5 = Party_IsMemberPresent(member);
           if (iVar5 != 0) {
-            bVar3 = Party_IsMemberHeadless(param_1,uVar9);
+            bVar3 = Party_IsMemberHeadless(party,memberIndex);
             if (!bVar3) {
-              this = Party_GetMemberConnection(param_1,uVar9);
+              this = Party_GetMemberConnection(party,memberIndex);
               bVar3 = NetConnection::IsLoopback(this);
               if (!bVar3) {
-                iVar5 = pPVar12->team;
-                if ((param_1->partyChatData).chats[iVar5].chatState == PARTYCHATSTATE_CREATED) {
+                iVar5 = member->team;
+                if ((party->partyChatData).chats[iVar5].chatState == PARTYCHATSTATE_CREATED) {
                   bVar3 = bitarray_base<bitarray<256>_>::testBit
                                     ((bitarray_base<bitarray<256>_> *)
-                                     (param_1->desiredTeamSelection + (longlong)iVar5 * 0x10 + 0x14)
-                                     ,uVar9);
+                                     (party->desiredTeamSelection + (longlong)iVar5 * 0x10 + 0x14),
+                                     memberIndex);
                   if (!bVar3) {
-                    bVar3 = PartyHost_SendPartyChatDataToPlayer(param_1,this,iVar5);
+                    bVar3 = PartyHost_SendPartyChatDataToPlayer(party,this,iVar5);
                     if (bVar3) {
                       bitarray_base<bitarray<256>_>::setBit
                                 ((bitarray_base<bitarray<256>_> *)
-                                 (param_1->desiredTeamSelection + (longlong)iVar5 * 0x10 + 0x14),
-                                 uVar9);
+                                 (party->desiredTeamSelection + (longlong)iVar5 * 0x10 + 0x14),
+                                 memberIndex);
                     }
                   }
                 }
                 if ((iVar5 != 0) &&
-                   ((param_1->partyChatData).chats[0].chatState == PARTYCHATSTATE_CREATED)) {
+                   ((party->partyChatData).chats[0].chatState == PARTYCHATSTATE_CREATED)) {
                   bVar3 = bitarray_base<bitarray<256>_>::testBit
                                     ((bitarray_base<bitarray<256>_> *)
-                                     &(param_1->partyChatData).chats[0].ackedMembers,uVar9);
+                                     &(party->partyChatData).chats[0].ackedMembers,memberIndex);
                   if (!bVar3) {
-                    bVar3 = PartyHost_SendPartyChatDataToPlayer(param_1,this,0);
+                    bVar3 = PartyHost_SendPartyChatDataToPlayer(party,this,0);
                     if (bVar3) {
                       bitarray_base<bitarray<256>_>::setBit
                                 ((bitarray_base<bitarray<256>_> *)
-                                 &(param_1->partyChatData).chats[0].ackedMembers,uVar9);
+                                 &(party->partyChatData).chats[0].ackedMembers,memberIndex);
                     }
                   }
                 }
               }
             }
           }
-          uVar9 = uVar9 + 1;
-          pPVar12 = pPVar12 + 1;
-        } while (uVar9 < 200);
+          memberIndex = memberIndex + 1;
+          member = member + 1;
+        } while (memberIndex < 200);
         s_lastCheckedSentDataTimestamp = Sys_Milliseconds();
       }
     }
-    bVar3 = Party_IsGameLobby(param_1);
+    bVar3 = Party_IsGameLobby(party);
     if (bVar3) {
       bVar3 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM);
       pdVar2 = DVARINT_partychat_check_team_creation_freq_ms;
-      if ((!bVar3) && (param_1->areWeHost != 0)) {
+      if ((!bVar3) && (party->areWeHost != 0)) {
         if (DVARINT_partychat_check_team_creation_freq_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1234,41 +1241,41 @@ void __cdecl PartyChat_Frame(PartyData *param_1,int param_2)
         iVar5 = (pdVar2->current).integer;
         iVar4 = Sys_Milliseconds();
         if (s_lastCheckedTeamCreationTimestamp + iVar5 <= iVar4) {
-          pPVar11 = &param_1->partyChatData;
+          pPVar9 = &party->partyChatData;
           do {
-            if ((1 < uVar10 - 0xc9) &&
-               (PVar1 = pPVar11->chats[0].chatState, PVar1 != PARTYCHATSTATE_CREATED)) {
+            if ((1 < teamChatIndex - 0xc9) &&
+               (PVar1 = pPVar9->chats[0].chatState, PVar1 != PARTYCHATSTATE_CREATED)) {
               if (PVar1 == PARTYCHATSTATE_ASSIGNED) {
                 iVar4 = Dvar_GetInt_Internal_DebugName
                                   (DVARINT_partychat_assign_timeout_ms,"partychat_assign_timeout_ms"
                                   );
-                iVar5 = pPVar11->chats[0].lastStateUpdateTimestamp;
+                iVar5 = pPVar9->chats[0].lastStateUpdateTimestamp;
                 iVar6 = Sys_Milliseconds();
                 if (iVar6 < iVar4 + iVar5) goto LAB_14046f96e;
               }
-              AssignTeamChatCreationToPlayer(param_1,uVar10);
+              AssignTeamChatCreationToPlayer(party,teamChatIndex);
             }
 LAB_14046f96e:
-            uVar10 = uVar10 + 1;
-            pPVar11 = (PartyChatData *)(pPVar11->chats + 1);
-          } while (uVar10 < 0xcb);
+            teamChatIndex = teamChatIndex + 1;
+            pPVar9 = (PartyChatData *)(pPVar9->chats + 1);
+          } while (teamChatIndex < 0xcb);
           s_lastCheckedTeamCreationTimestamp = Sys_Milliseconds();
         }
       }
     }
-    bVar3 = Live_IsUserSignedInToDemonware(param_2);
+    bVar3 = Live_IsUserSignedInToDemonware(controllerIndex);
     if (bVar3) {
-      LeaveOrJoinChatIfNeeded(param_1,param_2,0);
-      bVar3 = Party_IsGameLobby(param_1);
+      LeaveOrJoinChatIfNeeded(party,controllerIndex,0);
+      bVar3 = Party_IsGameLobby(party);
       if (bVar3) {
         XVar7 = Live_GetXuid((int)local_res8);
                     /* WARNING: Load size is inaccurate */
-        iVar5 = Party_FindMemberByXUID(param_1,(XUID)*XVar7.m_id);
-        iVar5 = Party_GetMemberTeam(param_1,iVar5);
+        iVar5 = Party_FindMemberByXUID(party,(XUID)*XVar7.m_id);
+        iVar5 = Party_GetMemberTeam(party,iVar5);
         if (iVar5 != 0) {
-          LeaveOrJoinChatIfNeeded(param_1,param_2,iVar5);
+          LeaveOrJoinChatIfNeeded(party,controllerIndex,iVar5);
         }
-        CheckCreateTeamChat(param_2,&s_teamChatCreationData);
+        CheckCreateTeamChat(controllerIndex,&s_teamChatCreationData);
         pdVar2 = DVARBOOL_enable_match_chat;
         if (DVARBOOL_enable_match_chat == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1278,8 +1285,8 @@ LAB_14046f96e:
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_enable_match_chat);
         if ((pdVar2->current).enabled == false) {
-          local_res18[0].m_id = (param_1->partyChatData).chats[0].chatId.m_id;
-          bVar3 = Party_IsPrivateParty(param_1);
+          local_res18[0].m_id = (party->partyChatData).chats[0].chatId.m_id;
+          bVar3 = Party_IsPrivateParty(party);
           local_res8[0] = GAME_CHAT - bVar3;
           pOVar8 = OnlineChatManager::GetInstance();
           bVar3 = OnlineChatManager::IsChatPending(pOVar8,JOIN,local_res18,local_res8);
@@ -1293,7 +1300,7 @@ LAB_14046f96e:
           }
         }
         else {
-          CheckCreateTeamChat(param_2,&s_gameChatCreationData);
+          CheckCreateTeamChat(controllerIndex,&s_gameChatCreationData);
         }
       }
     }

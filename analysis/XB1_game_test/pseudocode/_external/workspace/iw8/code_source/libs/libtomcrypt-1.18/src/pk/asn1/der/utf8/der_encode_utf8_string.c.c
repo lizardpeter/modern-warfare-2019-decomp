@@ -2,7 +2,7 @@
 
 // 1437B6470  der_encode_utf8_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/utf8/der_encode_utf8_string.c:29)
 
-int __cdecl der_encode_utf8_string(wchar_t *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl der_encode_utf8_string(wchar_t *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   uchar uVar1;
@@ -16,76 +16,76 @@ int __cdecl der_encode_utf8_string(wchar_t *param_1,ulong param_2,uchar *param_3
   wchar_t *pwVar9;
   
   uVar5 = 0;
-  uVar8 = (ulonglong)param_2;
+  uVar8 = (ulonglong)inlen;
   uVar7 = 0;
-  pwVar9 = param_1;
-  if (param_2 == 0) {
+  pwVar9 = in;
+  if (inlen == 0) {
 LAB_1437b64ff:
     uVar7 = uVar5 + 2;
 LAB_1437b6502:
-    if (*param_4 < uVar7) {
-      *param_4 = uVar5;
+    if (*outlen < uVar7) {
+      *outlen = uVar5;
       return 6;
     }
-    *param_3 = '\f';
+    *out = '\f';
     uVar4 = (uchar)uVar5;
     if (uVar5 < 0x80) {
-      param_3[1] = uVar4;
+      out[1] = uVar4;
       uVar6 = 2;
     }
     else if (uVar5 < 0x100) {
-      param_3[1] = 0x81;
-      param_3[2] = uVar4;
+      out[1] = 0x81;
+      out[2] = uVar4;
       uVar6 = 3;
     }
     else {
       uVar1 = (uchar)(uVar5 >> 8);
       if (uVar5 < 0x10000) {
-        param_3[1] = 0x82;
-        param_3[2] = uVar1;
-        param_3[3] = uVar4;
+        out[1] = 0x82;
+        out[2] = uVar1;
+        out[3] = uVar4;
         uVar6 = 4;
       }
       else {
         if (0xffffff < uVar5) goto LAB_1437b6619;
-        param_3[1] = 0x83;
-        param_3[2] = (uchar)(uVar5 >> 0x10);
-        param_3[3] = uVar1;
-        param_3[4] = uVar4;
+        out[1] = 0x83;
+        out[2] = (uchar)(uVar5 >> 0x10);
+        out[3] = uVar1;
+        out[4] = uVar4;
         uVar6 = 5;
       }
     }
     uVar3 = (ulong)uVar6;
-    if (param_2 != 0) {
+    if (inlen != 0) {
       do {
-        uVar3 = der_utf8_charsize(*param_1);
+        uVar3 = der_utf8_charsize(*in);
         uVar5 = (uint)uVar6;
         if (uVar3 == 1) {
-          param_3[uVar6] = (byte)*param_1;
+          out[uVar6] = (byte)*in;
 LAB_1437b6605:
           uVar6 = (ulonglong)(uVar5 + 1);
         }
         else {
           if (uVar3 == 2) {
             uVar5 = uVar5 + 1;
-            param_3[uVar6] = (byte)((ushort)*param_1 >> 6) & 0x1f | 0xc0;
-            param_3[uVar5] = (byte)*param_1 & 0x3f | 0x80;
+            out[uVar6] = (byte)((ushort)*in >> 6) & 0x1f | 0xc0;
+            out[uVar5] = (byte)*in & 0x3f | 0x80;
             goto LAB_1437b6605;
           }
           if (uVar3 == 3) {
-            param_3[uVar6] = (byte)((ushort)*param_1 >> 0xc) | 0xe0;
-            param_3[uVar5 + 1] = (byte)((ushort)*param_1 >> 6) & 0x3f | 0x80;
+            out[uVar6] = (byte)((ushort)*in >> 0xc) | 0xe0;
+            out[uVar5 + 1] = (byte)((ushort)*in >> 6) & 0x3f | 0x80;
             uVar5 = uVar5 + 2;
-            param_3[uVar5] = (byte)*param_1 & 0x3f | 0x80;
+            out[uVar5] = (byte)*in & 0x3f | 0x80;
             goto LAB_1437b6605;
           }
         }
         uVar3 = (ulong)uVar6;
-        param_1 = param_1 + 1;
+        in = in + 1;
         uVar8 = uVar8 - 1;
       } while (uVar8 != 0);
     }
-    *param_4 = uVar3;
+    *outlen = uVar3;
     iVar2 = 0;
   }
   else {
@@ -96,7 +96,7 @@ LAB_1437b6605:
       uVar5 = uVar5 + uVar3;
       uVar7 = uVar7 + 1;
       pwVar9 = pwVar9 + 1;
-    } while (uVar7 < param_2);
+    } while (uVar7 < inlen);
     if (uVar5 < 0x80) goto LAB_1437b64ff;
     if (uVar5 < 0x100) {
       uVar7 = uVar5 + 3;

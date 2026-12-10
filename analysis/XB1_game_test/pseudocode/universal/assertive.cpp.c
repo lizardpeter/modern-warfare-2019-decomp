@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1417ED120  Sys_Exception  (universal/sys_interface_impl.h:44)
 
-void __cdecl Sys_Exception(void *param_1)
+void __cdecl Sys_Exception(void *exceptionPointer)
 
 {
   return;
@@ -25,7 +25,7 @@ void __cdecl Sys_Exception(void *param_1)
 
 // 1417ED110  Sys_Assert  (universal/sys_interface_impl.h:75)
 
-void __cdecl Sys_Assert(char *param_1)
+void __cdecl Sys_Assert(char *message)
 
 {
   return;
@@ -34,22 +34,22 @@ void __cdecl Sys_Assert(char *param_1)
 
 // 1417ED130  Sys_Exit  (universal/sys_interface_impl.h:98)
 
-void __cdecl Sys_Exit(int param_1)
+void __cdecl Sys_Exit(int errorCode)
 
 {
   DLog_Shutdown();
                     /* WARNING: Subroutine does not return */
-  exit(param_1);
+  exit(errorCode);
 }
 
 
 // 1417ED150  Sys_ExitImmediately  (universal/sys_interface_impl.h:150)
 
-void __cdecl Sys_ExitImmediately(int param_1)
+void __cdecl Sys_ExitImmediately(int errorCode)
 
 {
                     /* WARNING: Subroutine does not return */
-  _exit(param_1);
+  _exit(errorCode);
 }
 
 
@@ -66,10 +66,10 @@ void __cdecl Sys_Abort(void)
 // 1417ED0F0  SetAssertCallbackHandler  (universal/assertive.cpp:243)
 // global AssertCallback 14f7f4460 HighGlobal _func___cdecl_void * (8)
 
-void __cdecl SetAssertCallbackHandler(_func___cdecl_void *param_1)
+void __cdecl SetAssertCallbackHandler(_func___cdecl_void *AssertCallbackFunc)
 
 {
-  AssertCallback = param_1;
+  AssertCallback = AssertCallbackFunc;
   return;
 }
 
@@ -97,16 +97,16 @@ int __cdecl IsDebuggerConnected(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-BuildAssertMessage(uint param_1,char *param_2,char *param_3,char *param_4,char *param_5,int param_6,
-                  AssertType param_7,int param_8,char *param_9,int param_10,char *param_11)
+BuildAssertMessage(uint checksum,char *exprText,char *separator,char *expr,char *filename,int line,
+                  AssertType type,int skipLevels,char *message,int messageSize,char *webLink)
 
 {
   DWORD DVar1;
   int iVar2;
   char *pcVar3;
   char *pcVar4;
-  ulong64 uVar5;
-  char *pcVar6;
+  ulong64 size;
+  char *pcVar5;
   undefined1 auStack_c8 [32];
   char *local_a8;
   char *local_a0;
@@ -120,26 +120,26 @@ BuildAssertMessage(uint param_1,char *param_2,char *param_3,char *param_4,char *
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStack_c8;
-  uVar5 = (ulong64)param_10;
-  local_78 = param_6;
+  size = (ulong64)messageSize;
+  local_78 = line;
   pcVar3 = local_60;
-  if (param_5 != (char *)0x0) {
-    pcVar3 = param_5;
+  if (filename != (char *)0x0) {
+    pcVar3 = filename;
   }
-  local_70 = param_11;
-  pcVar6 = local_60;
-  if (param_4 != (char *)0x0) {
-    pcVar6 = param_4;
+  local_70 = webLink;
+  pcVar5 = local_60;
+  if (expr != (char *)0x0) {
+    pcVar5 = expr;
   }
   builtin_strncpy(local_60,"<unknown>",10);
-  local_68 = param_3;
+  local_68 = separator;
   DVar1 = GetModuleFileNameA((HMODULE)0x0,g_module,0x104);
   if (DVar1 == 0) {
     builtin_strncpy(g_module,"<unknown application>",0x16);
   }
-  iVar2 = Com_sprintf(param_9,uVar5,"[0x%08X]\n");
-  pcVar4 = param_9 + iVar2;
-  iVar2 = Com_sprintf(pcVar4,(ulong64)(param_9 + (uVar5 - (longlong)pcVar4)),"WebLink:    %s\n");
+  iVar2 = Com_sprintf(message,size,"[0x%08X]\n");
+  pcVar4 = message + iVar2;
+  iVar2 = Com_sprintf(pcVar4,(ulong64)(message + (size - (longlong)pcVar4)),"WebLink:    %s\n");
   local_98 = "(mychanges)";
   pcVar4 = pcVar4 + iVar2;
   if (g_usedDebugZone == 0) {
@@ -147,19 +147,19 @@ BuildAssertMessage(uint param_1,char *param_2,char *param_3,char *param_4,char *
   }
   local_a0 = Com_GetBuildVersion();
   local_a8 = "12:31:44";
-  iVar2 = Com_sprintf(pcVar4,(ulong64)(param_9 + (uVar5 - (longlong)pcVar4)),
+  iVar2 = Com_sprintf(pcVar4,(ulong64)(message + (size - (longlong)pcVar4)),
                       "Compiled: %s %s\nBuild: %s%s\n");
   pcVar4 = pcVar4 + iVar2;
   local_88 = local_78;
   local_98 = g_module;
   local_a8 = local_68;
-  local_a0 = pcVar6;
+  local_a0 = pcVar5;
   local_90 = pcVar3;
-  iVar2 = Com_sprintf(pcVar4,(ulong64)(param_9 + (uVar5 - (longlong)pcVar4)),
+  iVar2 = Com_sprintf(pcVar4,(ulong64)(message + (size - (longlong)pcVar4)),
                       "Expression:\n    %s%s%s\n\nModule:  %s\n%s(%d)\n");
   Callstack_StackTraceToString
-            (param_8 + 1,pcVar4 + iVar2,
-             (longlong)(((int)param_9 - (int)(pcVar4 + iVar2)) + param_10));
+            (skipLevels + 1,pcVar4 + iVar2,
+             (longlong)(((int)message - (int)(pcVar4 + iVar2)) + messageSize));
   return;
 }
 
@@ -179,8 +179,8 @@ BuildAssertMessage(uint param_1,char *param_2,char *param_3,char *param_4,char *
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 bool __cdecl
-MyAssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,char *param_5,
-               char *param_6)
+MyAssertHandler(char *filename,int line,AssertType type,char *exprText,char *message,
+               char *originalFmt)
 
 {
   byte *pbVar1;
@@ -189,10 +189,10 @@ MyAssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,char 
   undefined1 uVar4;
   bool bVar5;
   BOOL BVar6;
-  scrContext_t *psVar7;
-  char *pcVar8;
-  longlong lVar9;
-  char *pcVar10;
+  scrContext_t *scrContext;
+  char *pcVar7;
+  longlong lVar8;
+  char *pcVar9;
   undefined1 auStackY_138 [32];
   char local_c8 [128];
   ulonglong local_48;
@@ -201,21 +201,21 @@ MyAssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,char 
   local_c8[0] = '\0';
   Sys_EnterCriticalSection(CRITSECT_ASSERT);
   checksum = 0;
-  bVar2 = *param_4;
-  pbVar1 = (byte *)param_4;
+  bVar2 = *exprText;
+  pbVar1 = (byte *)exprText;
   while (bVar2 != 0) {
     pbVar1 = pbVar1 + 1;
     checksum = checksum * 0x1000193 ^ (uint)bVar2;
     bVar2 = *pbVar1;
   }
-  bVar2 = *param_6;
+  bVar2 = *originalFmt;
   while (bVar2 != 0) {
-    param_6 = param_6 + 1;
+    originalFmt = originalFmt + 1;
     checksum = checksum * 0x1000193 ^ (uint)bVar2;
-    bVar2 = *param_6;
+    bVar2 = *originalFmt;
   }
-  if ((*param_4 == 0) || (pcVar10 = "\n\t", *param_5 == '\0')) {
-    pcVar10 = "";
+  if ((*exprText == 0) || (pcVar9 = "\n\t", *message == '\0')) {
+    pcVar9 = "";
   }
   Com_sprintf_truncate
             (outputDebugString,0x400,
@@ -224,8 +224,8 @@ MyAssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,char 
   BVar6 = IsDebuggerPresent();
   if (BVar6 == 0) {
     if (g_isHandlingAssert != 0) {
-      BB_Alert(param_1,param_2,"assert",checksum,param_5,-1,local_c8,0x80,(void *)0x0);
-      BuildAssertMessage(checksum,param_4,pcVar10,param_5,param_1,param_2,param_3,3,
+      BB_Alert(filename,line,"assert",checksum,message,-1,local_c8,0x80,(void *)0x0);
+      BuildAssertMessage(checksum,exprText,pcVar9,message,filename,line,type,3,
                          s_recursiveAssertMessage,0x1000,local_c8);
       if (g_isHandlingAssert == 1) {
         g_isHandlingAssert = 2;
@@ -247,25 +247,25 @@ MyAssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,char 
       Sys_Error((ObfuscateErrorText)0x143c190d4);
     }
     g_isHandlingAssert = 1;
-    for (psVar7 = ScriptContext_GetFirst(); psVar7 != (scrContext_t *)0x0;
-        psVar7 = ScriptContext_GetNext(psVar7)) {
-      Scr_VM_PrintCallstack(psVar7);
+    for (scrContext = ScriptContext_GetFirst(); scrContext != (scrContext_t *)0x0;
+        scrContext = ScriptContext_GetNext(scrContext)) {
+      Scr_VM_PrintCallstack(scrContext);
     }
-    lVar9 = 10;
+    lVar8 = 10;
     do {
       NET_RemoteDbgHostFrame();
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
-    pcVar8 = "<unknown>";
-    if (param_1 != (char *)0x0) {
-      pcVar8 = param_1;
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
+    pcVar7 = "<unknown>";
+    if (filename != (char *)0x0) {
+      pcVar7 = filename;
     }
-    for (pcVar8 = strstr(pcVar8,"\\"); pcVar8 != (char *)0x0; pcVar8 = strstr(pcVar8 + 1,"\\")) {
+    for (pcVar7 = strstr(pcVar7,"\\"); pcVar7 != (char *)0x0; pcVar7 = strstr(pcVar7 + 1,"\\")) {
     }
     Com_sprintf_truncate(s_sysErrorAssertMessage,0x1000,"\x1fExpression [0x%08X]: %s (%s:%d)\n");
-    BB_Alert(param_1,param_2,"assert",checksum,param_5,-1,local_c8,0x80,(void *)0x0);
-    BuildAssertMessage(checksum,param_4,pcVar10,param_5,param_1,param_2,param_3,3,s_assertMessage,
-                       0x1000,local_c8);
+    BB_Alert(filename,line,"assert",checksum,message,-1,local_c8,0x80,(void *)0x0);
+    BuildAssertMessage(checksum,exprText,pcVar9,message,filename,line,type,3,s_assertMessage,0x1000,
+                       local_c8);
     Com_Printf(1,"ASSERTBEGIN -------------------------------------------------------------------\n"
               );
     Com_Printf(1,"%s\n");
@@ -274,8 +274,8 @@ MyAssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,char 
     Com_LogFileFlush();
     bVar5 = Sys_IsMainThread();
     if (bVar5) {
-      pcVar10 = va("\x1f%s");
-      SV_Demo_AutoSave(ASSERT,pcVar10,0,true);
+      pcVar9 = va("\x1f%s");
+      SV_Demo_AutoSave(ASSERT,pcVar9,0,true);
     }
     if (AssertCallback != (_func___cdecl_void *)0x0) {
       (*AssertCallback)();
@@ -299,11 +299,11 @@ MyAssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,char 
 
 // 1417ED160  CoreAssert_Handler_AssertTypeAssert  (universal/assertive.cpp:751)
 
-int __cdecl CoreAssert_Handler_AssertTypeAssert(char *param_1,int param_2,char *param_3)
+int __cdecl CoreAssert_Handler_AssertTypeAssert(char *filename,int line,char *expr)
 
 {
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(param_1,param_2,ASSERT_TYPE_ASSERT,param_3,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 

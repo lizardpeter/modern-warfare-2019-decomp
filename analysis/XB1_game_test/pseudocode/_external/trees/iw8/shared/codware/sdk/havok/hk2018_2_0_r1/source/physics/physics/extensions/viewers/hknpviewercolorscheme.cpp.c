@@ -6,7 +6,7 @@
 
 uint __thiscall
 hknpViewerColorModifier::getBodyColor
-          (hknpViewerColorModifier *this,hknpWorld *param_1,hknpBodyId param_2,hknpViewer *param_3)
+          (hknpViewerColorModifier *this,hknpWorld *world,hknpBodyId bodyId,hknpViewer *viewer)
 
 {
   uint uVar1;
@@ -22,7 +22,7 @@ hknpViewerColorModifier::getBodyColor
 
 uint __thiscall
 hknpViewerColorModifier::getCharacterProxyColor
-          (hknpViewerColorModifier *this,hknpCharacterProxy *param_1,hknpViewer *param_2)
+          (hknpViewerColorModifier *this,hknpCharacterProxy *characterProxy,hknpViewer *viewer)
 
 {
   uint uVar1;
@@ -40,8 +40,8 @@ hknpViewerColorModifier::getCharacterProxyColor
 
 uint __thiscall
 hknpViewerColorModifier::getParticleColor
-          (hknpViewerColorModifier *this,hknpWorld *param_1,hknpParticlesColliderId param_2,
-          hknpViewer *param_3)
+          (hknpViewerColorModifier *this,hknpWorld *world,hknpParticlesColliderId colliderId,
+          hknpViewer *viewer)
 
 {
   uint uVar1;
@@ -59,8 +59,8 @@ hknpViewerColorModifier::getParticleColor
 
 bool __thiscall
 hknpViewerColorModifier::getQueryColor
-          (hknpViewerColorModifier *this,hknpCollisionQuery *param_1,Enum param_2,float param_3,
-          uint *param_4)
+          (hknpViewerColorModifier *this,hknpCollisionQuery *query,Enum queryType,float timeTaken,
+          uint *colorOut)
 
 {
   bool bVar1;
@@ -78,7 +78,7 @@ hknpViewerColorModifier::getQueryColor
 
 bool __thiscall
 hknpViewerColorModifier::isBodyVisible
-          (hknpViewerColorModifier *this,hknpWorld *param_1,hknpBodyId param_2,hknpViewer *param_3)
+          (hknpViewerColorModifier *this,hknpWorld *world,hknpBodyId bodyId,hknpViewer *viewer)
 
 {
   undefined1 uVar1;

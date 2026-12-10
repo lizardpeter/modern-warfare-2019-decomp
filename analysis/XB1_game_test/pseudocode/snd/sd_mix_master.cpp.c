@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__denormGuardVec__(void)
 
 // 142708E50  RawCopy<256>  (snd/sd_dsp_bufferops.h:32)
 
-void __cdecl SD_DSP::RawCopy<256>(float *param_1,float *param_2)
+void __cdecl SD_DSP::RawCopy<256>(float *_outgoing,float *_incoming)
 
 {
   undefined8 uVar1;
@@ -30,8 +30,8 @@ void __cdecl SD_DSP::RawCopy<256>(float *param_1,float *param_2)
   __m256 *p_Var9;
   __m256 *p_Var10;
   
-  p_Var9 = RegisterTraits<__m256>::Upcast(param_1);
-  p_Var10 = RegisterTraits<__m256>::Upcast(param_2);
+  p_Var9 = RegisterTraits<__m256>::Upcast(_outgoing);
+  p_Var10 = RegisterTraits<__m256>::Upcast(_incoming);
   uVar1 = *(undefined8 *)(p_Var10->m256_f32 + 2);
   uVar2 = *(undefined8 *)(p_Var10->m256_f32 + 4);
   uVar3 = *(undefined8 *)(p_Var10->m256_f32 + 6);
@@ -295,7 +295,7 @@ void __cdecl SD_DSP::RawCopy<256>(float *param_1,float *param_2)
 
 void __cdecl
 SD_UpdateBusDynamicsState
-          (SndDynamicsParams *param_1,sd_mix_master_dynamics_state *param_2,bool param_3)
+          (SndDynamicsParams *dynParam,sd_mix_master_dynamics_state *state,bool recompute)
 
 {
   undefined1 auVar1 [16];
@@ -309,17 +309,17 @@ SD_UpdateBusDynamicsState
   undefined1 extraout_var [60];
   undefined1 auVar8 [64];
   
-  if (param_3) {
+  if (recompute) {
     auVar2._0_12_ = ZEXT812(0);
     auVar6 = ZEXT1264(auVar2._0_12_);
     auVar2._12_4_ = 0;
     auVar8 = ZEXT464(0xb7aec33e);
     fVar7 = -2.0833333e-05;
-    if (param_1->timeAttack == 0.0) {
+    if (dynParam->timeAttack == 0.0) {
       auVar1 = ZEXT816(0);
     }
     else {
-      auVar5._0_4_ = expf(-2.0833333e-05 / param_1->timeAttack);
+      auVar5._0_4_ = expf(-2.0833333e-05 / dynParam->timeAttack);
       auVar2 = auVar6._0_16_;
       fVar7 = auVar8._0_4_;
       auVar5._4_60_ = extraout_var;
@@ -328,37 +328,37 @@ SD_UpdateBusDynamicsState
     auVar1 = vshufps_avx(auVar1,auVar1,0);
     _Var3._16_16_ = auVar1;
     _Var3._0_16_ = auVar1;
-    (param_2->dynamicsComp8).ga.val.lo = _Var3;
-    (param_2->dynamicsComp8).ga.val.hi = _Var3;
-    if (param_1->timeRelease != auVar2._0_4_) {
-      auVar6._0_4_ = expf(fVar7 / param_1->timeRelease);
+    (state->dynamicsComp8).ga.val.lo = _Var3;
+    (state->dynamicsComp8).ga.val.hi = _Var3;
+    if (dynParam->timeRelease != auVar2._0_4_) {
+      auVar6._0_4_ = expf(fVar7 / dynParam->timeRelease);
       auVar6._4_60_ = extraout_var_00;
       auVar2 = auVar6._0_16_;
     }
     auVar2 = vshufps_avx(auVar2,auVar2,0);
     _Var4._16_16_ = auVar2;
     _Var4._0_16_ = auVar2;
-    (param_2->dynamicsComp8).gr.val.lo = _Var4;
-    (param_2->dynamicsComp8).gr.val.hi = _Var4;
-    (param_2->dynamicsComp8).threshold = param_1->threshold;
-    fVar7 = param_1->preGain;
-    (param_2->dynamicsComp8).preGain = fVar7;
+    (state->dynamicsComp8).gr.val.lo = _Var4;
+    (state->dynamicsComp8).gr.val.hi = _Var4;
+    (state->dynamicsComp8).threshold = dynParam->threshold;
+    fVar7 = dynParam->preGain;
+    (state->dynamicsComp8).preGain = fVar7;
     if (((uint)fVar7 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_master.cpp",0x28,
                          ASSERT_TYPE_ASSERT,"(!IS_NAN( state->dynamicsComp8.preGain ))","%s");
     }
-    fVar7 = param_1->postGain;
-    (param_2->dynamicsComp8).postGain = fVar7;
+    fVar7 = dynParam->postGain;
+    (state->dynamicsComp8).postGain = fVar7;
     if (((uint)fVar7 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_master.cpp",0x2a,
                          ASSERT_TYPE_ASSERT,"(!IS_NAN( state->dynamicsComp8.postGain ))","%s");
     }
-    (param_2->dynamicsComp8).ituPrefilter = param_1->ITU1770;
-    (param_2->dynamicsComp8).ratio = param_1->ratio;
-    (param_2->dynamicsComp8).envMode = 1;
-    (param_2->dynamicsComp8).enable = param_1->enable;
+    (state->dynamicsComp8).ituPrefilter = dynParam->ITU1770;
+    (state->dynamicsComp8).ratio = dynParam->ratio;
+    (state->dynamicsComp8).envMode = 1;
+    (state->dynamicsComp8).enable = dynParam->enable;
   }
   return;
 }
@@ -383,7 +383,8 @@ SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::GetData
 // 14270FBB0  SD_UpdateBusPeakLimiterState  (snd/sd_mix_master.cpp:54)
 
 void __cdecl
-SD_UpdateBusPeakLimiterState(SndPeakLimiterParams *param_1,sd_mix_master_dynamics_state *param_2)
+SD_UpdateBusPeakLimiterState
+          (SndPeakLimiterParams *peakLimitParams,sd_mix_master_dynamics_state *state)
 
 {
   float fVar1;
@@ -397,44 +398,44 @@ SD_UpdateBusPeakLimiterState(SndPeakLimiterParams *param_1,sd_mix_master_dynamic
   double dVar9;
   float fVar10;
   
-  if (param_1 == (SndPeakLimiterParams *)0x0) {
+  if (peakLimitParams == (SndPeakLimiterParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_master.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"(peakLimitParams)","%s");
   }
-  if (param_2 != (sd_mix_master_dynamics_state *)0x0) {
-    auVar3 = vmaxss_avx(ZEXT416((uint)param_1->threshold),ZEXT416(0x3727c5ac));
-    fVar10 = param_1->inputGain;
-    fVar7 = param_1->releaseMin;
-    fVar1 = param_1->releaseMax;
-    (param_2->peakLimiter).m_outputGain = param_1->outputGain;
+  if (state != (sd_mix_master_dynamics_state *)0x0) {
+    auVar3 = vmaxss_avx(ZEXT416((uint)peakLimitParams->threshold),ZEXT416(0x3727c5ac));
+    fVar10 = peakLimitParams->inputGain;
+    fVar7 = peakLimitParams->releaseMin;
+    fVar1 = peakLimitParams->releaseMax;
+    (state->peakLimiter).m_outputGain = peakLimitParams->outputGain;
     auVar4 = vmaxss_avx(ZEXT416((uint)fVar7),ZEXT416(0x3dcccccd));
     auVar5 = vmaxss_avx(ZEXT416((uint)fVar1),ZEXT416(0x3dcccccd));
-    (param_2->peakLimiter).m_releaseRateMin = 1000.0 / auVar4._0_4_;
-    fVar7 = (param_2->peakLimiter).m_rmsRiseFilterCutoff;
-    (param_2->peakLimiter).m_releaseRateMax = 1000.0 / auVar5._0_4_;
+    (state->peakLimiter).m_releaseRateMin = 1000.0 / auVar4._0_4_;
+    fVar7 = (state->peakLimiter).m_rmsRiseFilterCutoff;
+    (state->peakLimiter).m_releaseRateMax = 1000.0 / auVar5._0_4_;
     bVar2 = fVar7 == 20.0;
-    (param_2->peakLimiter).m_inputGain = fVar10 / auVar3._0_4_;
+    (state->peakLimiter).m_inputGain = fVar10 / auVar3._0_4_;
     if (!bVar2) {
-      (param_2->peakLimiter).m_rmsRiseFilterCutoff = 20.0;
+      (state->peakLimiter).m_rmsRiseFilterCutoff = 20.0;
       fVar7 = 20.0;
     }
-    fVar10 = (param_2->peakLimiter).m_rmsFallFilterCutoff;
+    fVar10 = (state->peakLimiter).m_rmsFallFilterCutoff;
     if (fVar10 == 2.0) {
       if (bVar2) {
         return;
       }
     }
     else {
-      (param_2->peakLimiter).m_rmsFallFilterCutoff = 2.0;
+      (state->peakLimiter).m_rmsFallFilterCutoff = 2.0;
       fVar10 = 2.0;
     }
     dVar9 = 1.0;
-    dVar8 = 1.0 / (double)(param_2->peakLimiter).m_sampleRate;
+    dVar8 = 1.0 / (double)(state->peakLimiter).m_sampleRate;
     dVar6 = exp((double)fVar7 * -6.283185307179586 * dVar8);
-    (param_2->peakLimiter).m_rmsRiseCoeff = (float)(dVar9 - dVar6);
+    (state->peakLimiter).m_rmsRiseCoeff = (float)(dVar9 - dVar6);
     dVar6 = exp((double)fVar10 * -6.283185307179586 * dVar8);
-    (param_2->peakLimiter).m_rmsFallCoeff = (float)(dVar9 - dVar6);
+    (state->peakLimiter).m_rmsFallCoeff = (float)(dVar9 - dVar6);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -640,9 +641,9 @@ void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
 InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>_>
           (InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
+          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *src,
           Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>
-          *param_2)
+          *func)
 
 {
   uint uVar1;
@@ -698,22 +699,22 @@ InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_
   local_50 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_588;
   pAVar7 = GetData(this);
-  local_530[0] = (param_1->data)._Elems[0];
-  local_530[1] = (param_1->data)._Elems[1];
-  local_530[2] = (param_1->data)._Elems[2];
-  local_530[3] = (param_1->data)._Elems[3];
-  local_510 = (param_1->data)._Elems[4];
-  pfStack_508 = (param_1->data)._Elems[5];
-  pfStack_500 = (param_1->data)._Elems[6];
-  pfStack_4f8 = (param_1->data)._Elems[7];
-  local_4f0 = (param_1->data)._Elems[8];
-  pfStack_4e8 = (param_1->data)._Elems[9];
-  pfStack_4e0 = (param_1->data)._Elems[10];
-  pfStack_4d8 = (param_1->data)._Elems[0xb];
-  local_4d0 = (param_1->data)._Elems[0xc];
-  pfStack_4c8 = (param_1->data)._Elems[0xd];
-  pfStack_4c0 = (param_1->data)._Elems[0xe];
-  pfStack_4b8 = (param_1->data)._Elems[0xf];
+  local_530[0] = (src->data)._Elems[0];
+  local_530[1] = (src->data)._Elems[1];
+  local_530[2] = (src->data)._Elems[2];
+  local_530[3] = (src->data)._Elems[3];
+  local_510 = (src->data)._Elems[4];
+  pfStack_508 = (src->data)._Elems[5];
+  pfStack_500 = (src->data)._Elems[6];
+  pfStack_4f8 = (src->data)._Elems[7];
+  local_4f0 = (src->data)._Elems[8];
+  pfStack_4e8 = (src->data)._Elems[9];
+  pfStack_4e0 = (src->data)._Elems[10];
+  pfStack_4d8 = (src->data)._Elems[0xb];
+  local_4d0 = (src->data)._Elems[0xc];
+  pfStack_4c8 = (src->data)._Elems[0xd];
+  pfStack_4c0 = (src->data)._Elems[0xe];
+  pfStack_4b8 = (src->data)._Elems[0xf];
   pTVar10 = &local_460;
   lVar12 = 0x10;
   do {
@@ -758,7 +759,7 @@ InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_
       lVar13 = 0x10;
       do {
         pTVar8 = Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>
-                 ::Eval(param_2,&local_4a0,pTVar10);
+                 ::Eval(func,&local_4a0,pTVar10);
         uVar4 = *(undefined8 *)((longlong)&pTVar8->lo + 8);
         uVar5 = *(undefined8 *)((longlong)&pTVar8->lo + 0x10);
         uVar6 = *(undefined8 *)((longlong)&pTVar8->lo + 0x18);
@@ -814,9 +815,8 @@ void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
 InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>
           (InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
-          Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>
-          *param_2)
+          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *src,
+          Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_> *func)
 
 {
   uint uVar1;
@@ -872,22 +872,22 @@ InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_
   local_50 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_588;
   pAVar7 = GetData(this);
-  local_530[0] = (param_1->data)._Elems[0];
-  local_530[1] = (param_1->data)._Elems[1];
-  local_530[2] = (param_1->data)._Elems[2];
-  local_530[3] = (param_1->data)._Elems[3];
-  local_510 = (param_1->data)._Elems[4];
-  pfStack_508 = (param_1->data)._Elems[5];
-  pfStack_500 = (param_1->data)._Elems[6];
-  pfStack_4f8 = (param_1->data)._Elems[7];
-  local_4f0 = (param_1->data)._Elems[8];
-  pfStack_4e8 = (param_1->data)._Elems[9];
-  pfStack_4e0 = (param_1->data)._Elems[10];
-  pfStack_4d8 = (param_1->data)._Elems[0xb];
-  local_4d0 = (param_1->data)._Elems[0xc];
-  pfStack_4c8 = (param_1->data)._Elems[0xd];
-  pfStack_4c0 = (param_1->data)._Elems[0xe];
-  pfStack_4b8 = (param_1->data)._Elems[0xf];
+  local_530[0] = (src->data)._Elems[0];
+  local_530[1] = (src->data)._Elems[1];
+  local_530[2] = (src->data)._Elems[2];
+  local_530[3] = (src->data)._Elems[3];
+  local_510 = (src->data)._Elems[4];
+  pfStack_508 = (src->data)._Elems[5];
+  pfStack_500 = (src->data)._Elems[6];
+  pfStack_4f8 = (src->data)._Elems[7];
+  local_4f0 = (src->data)._Elems[8];
+  pfStack_4e8 = (src->data)._Elems[9];
+  pfStack_4e0 = (src->data)._Elems[10];
+  pfStack_4d8 = (src->data)._Elems[0xb];
+  local_4d0 = (src->data)._Elems[0xc];
+  pfStack_4c8 = (src->data)._Elems[0xd];
+  pfStack_4c0 = (src->data)._Elems[0xe];
+  pfStack_4b8 = (src->data)._Elems[0xf];
   pTVar10 = &local_460;
   lVar12 = 0x10;
   do {
@@ -932,7 +932,7 @@ InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_
       lVar13 = 0x10;
       do {
         pTVar8 = Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>
-                 ::Eval(param_2,&local_4a0,pTVar10);
+                 ::Eval(func,&local_4a0,pTVar10);
         uVar4 = *(undefined8 *)((longlong)&pTVar8->lo + 8);
         uVar5 = *(undefined8 *)((longlong)&pTVar8->lo + 0x10);
         uVar6 = *(undefined8 *)((longlong)&pTVar8->lo + 0x18);
@@ -989,9 +989,8 @@ void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
 InterleaveProcessFrom<SD_DSP::Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>
           (InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
-          Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>
-          *param_2)
+          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *src,
+          Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_> *func)
 
 {
   uint uVar1;
@@ -1057,22 +1056,22 @@ InterleaveProcessFrom<SD_DSP::Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_
   local_50 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_5c8;
   pAVar4 = GetData(this);
-  local_520[0] = (param_1->data)._Elems[0];
-  local_520[1] = (param_1->data)._Elems[1];
-  local_520[2] = (param_1->data)._Elems[2];
-  local_520[3] = (param_1->data)._Elems[3];
-  local_500 = (param_1->data)._Elems[4];
-  pfStack_4f8 = (param_1->data)._Elems[5];
-  pfStack_4f0 = (param_1->data)._Elems[6];
-  pfStack_4e8 = (param_1->data)._Elems[7];
-  local_4e0 = (param_1->data)._Elems[8];
-  pfStack_4d8 = (param_1->data)._Elems[9];
-  pfStack_4d0 = (param_1->data)._Elems[10];
-  pfStack_4c8 = (param_1->data)._Elems[0xb];
-  local_4c0 = (param_1->data)._Elems[0xc];
-  pfStack_4b8 = (param_1->data)._Elems[0xd];
-  pfStack_4b0 = (param_1->data)._Elems[0xe];
-  pfStack_4a8 = (param_1->data)._Elems[0xf];
+  local_520[0] = (src->data)._Elems[0];
+  local_520[1] = (src->data)._Elems[1];
+  local_520[2] = (src->data)._Elems[2];
+  local_520[3] = (src->data)._Elems[3];
+  local_500 = (src->data)._Elems[4];
+  pfStack_4f8 = (src->data)._Elems[5];
+  pfStack_4f0 = (src->data)._Elems[6];
+  pfStack_4e8 = (src->data)._Elems[7];
+  local_4e0 = (src->data)._Elems[8];
+  pfStack_4d8 = (src->data)._Elems[9];
+  pfStack_4d0 = (src->data)._Elems[10];
+  pfStack_4c8 = (src->data)._Elems[0xb];
+  local_4c0 = (src->data)._Elems[0xc];
+  pfStack_4b8 = (src->data)._Elems[0xd];
+  pfStack_4b0 = (src->data)._Elems[0xe];
+  pfStack_4a8 = (src->data)._Elems[0xf];
   pTVar7 = &local_460;
   lVar9 = 0x10;
   do {
@@ -1117,24 +1116,24 @@ InterleaveProcessFrom<SD_DSP::Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_
       lVar9 = 0x10;
       do {
         p_Var5 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(pTVar7);
-        local_4a0.m256_f32[0] = (param_2->gain).m256_f32[0] * p_Var5->m256_f32[0];
-        local_4a0.m256_f32[1] = (param_2->gain).m256_f32[1] * p_Var5->m256_f32[1];
-        local_4a0.m256_f32[2] = (param_2->gain).m256_f32[2] * p_Var5->m256_f32[2];
-        local_4a0.m256_f32[3] = (param_2->gain).m256_f32[3] * p_Var5->m256_f32[3];
-        local_4a0.m256_f32[4] = (param_2->gain).m256_f32[4] * p_Var5->m256_f32[4];
-        local_4a0.m256_f32[5] = (param_2->gain).m256_f32[5] * p_Var5->m256_f32[5];
-        local_4a0.m256_f32[6] = (param_2->gain).m256_f32[6] * p_Var5->m256_f32[6];
-        local_4a0.m256_f32[7] = (param_2->gain).m256_f32[7] * p_Var5->m256_f32[7];
-        local_480 = (param_2->gain).m256_f32[0] * p_Var5[1].m256_f32[0];
-        fStack_47c = (param_2->gain).m256_f32[1] * *(float *)((longlong)p_Var5 + 0x24);
-        fStack_478 = (param_2->gain).m256_f32[2] * *(float *)((longlong)p_Var5 + 0x28);
-        fStack_474 = (param_2->gain).m256_f32[3] * *(float *)((longlong)p_Var5 + 0x2c);
-        fStack_470 = (param_2->gain).m256_f32[4] * *(float *)((longlong)p_Var5 + 0x30);
-        fStack_46c = (param_2->gain).m256_f32[5] * *(float *)((longlong)p_Var5 + 0x34);
-        fStack_468 = (param_2->gain).m256_f32[6] * *(float *)((longlong)p_Var5 + 0x38);
-        fStack_464 = (param_2->gain).m256_f32[7] * *(float *)((longlong)p_Var5 + 0x3c);
+        local_4a0.m256_f32[0] = (func->gain).m256_f32[0] * p_Var5->m256_f32[0];
+        local_4a0.m256_f32[1] = (func->gain).m256_f32[1] * p_Var5->m256_f32[1];
+        local_4a0.m256_f32[2] = (func->gain).m256_f32[2] * p_Var5->m256_f32[2];
+        local_4a0.m256_f32[3] = (func->gain).m256_f32[3] * p_Var5->m256_f32[3];
+        local_4a0.m256_f32[4] = (func->gain).m256_f32[4] * p_Var5->m256_f32[4];
+        local_4a0.m256_f32[5] = (func->gain).m256_f32[5] * p_Var5->m256_f32[5];
+        local_4a0.m256_f32[6] = (func->gain).m256_f32[6] * p_Var5->m256_f32[6];
+        local_4a0.m256_f32[7] = (func->gain).m256_f32[7] * p_Var5->m256_f32[7];
+        local_480 = (func->gain).m256_f32[0] * p_Var5[1].m256_f32[0];
+        fStack_47c = (func->gain).m256_f32[1] * *(float *)((longlong)p_Var5 + 0x24);
+        fStack_478 = (func->gain).m256_f32[2] * *(float *)((longlong)p_Var5 + 0x28);
+        fStack_474 = (func->gain).m256_f32[3] * *(float *)((longlong)p_Var5 + 0x2c);
+        fStack_470 = (func->gain).m256_f32[4] * *(float *)((longlong)p_Var5 + 0x30);
+        fStack_46c = (func->gain).m256_f32[5] * *(float *)((longlong)p_Var5 + 0x34);
+        fStack_468 = (func->gain).m256_f32[6] * *(float *)((longlong)p_Var5 + 0x38);
+        fStack_464 = (func->gain).m256_f32[7] * *(float *)((longlong)p_Var5 + 0x3c);
         Functor_Clip<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>::Eval
-                  ((Functor_Clip<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_> *)param_2,
+                  ((Functor_Clip<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_> *)func,
                    (TransientType *)&local_560,(TransientType *)&local_4a0);
         *(undefined8 *)&(pAVar4->val).lo = local_560._0_8_;
         *(undefined8 *)((longlong)&(pAVar4->val).lo + 8) = local_560._8_8_;
@@ -1177,8 +1176,8 @@ InterleaveProcessFrom<SD_DSP::Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_
 
 void __cdecl
 SD_SaveCompressorParams<SD_DSP::AtmosFrame>
-          (RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *param_1,
-          sd_mix_master_dynamics_state *param_2,SndDspDynamicsMeter *param_3)
+          (RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *params,
+          sd_mix_master_dynamics_state *state,SndDspDynamicsMeter *meter)
 
 {
   float fVar1;
@@ -1186,82 +1185,82 @@ SD_SaveCompressorParams<SD_DSP::AtmosFrame>
   undefined8 uVar3;
   undefined8 uVar4;
   
-  uVar2 = *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.lo + 8);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.lo + 0x10);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.lo + 0x18);
-  *(undefined8 *)&(param_2->dynamicsComp8).lastEnvSample.val.lo =
-       *(undefined8 *)&(param_1->lastEnvSample).val.lo;
-  *(undefined8 *)((longlong)&(param_2->dynamicsComp8).lastEnvSample.val.lo + 8) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->dynamicsComp8).lastEnvSample.val.lo + 0x10) = uVar3;
-  *(undefined8 *)((longlong)&(param_2->dynamicsComp8).lastEnvSample.val.lo + 0x18) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.hi + 8);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.hi + 0x10);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.hi + 0x18);
-  *(undefined8 *)&(param_2->dynamicsComp8).lastEnvSample.val.hi =
-       *(undefined8 *)&(param_1->lastEnvSample).val.hi;
-  *(undefined8 *)((longlong)&(param_2->dynamicsComp8).lastEnvSample.val.hi + 8) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->dynamicsComp8).lastEnvSample.val.hi + 0x10) = uVar3;
-  *(undefined8 *)((longlong)&(param_2->dynamicsComp8).lastEnvSample.val.hi + 0x18) = uVar4;
-  if (param_3 != (SndDspDynamicsMeter *)0x0) {
-    uVar2 = *(undefined8 *)((longlong)&(param_1->maxInput).val.lo + 8);
-    uVar3 = *(undefined8 *)((longlong)&(param_1->maxInput).val.lo + 0x10);
-    uVar4 = *(undefined8 *)((longlong)&(param_1->maxInput).val.lo + 0x18);
-    *(undefined8 *)&(param_3->dynamicsInput).val.lo = *(undefined8 *)&(param_1->maxInput).val.lo;
-    *(undefined8 *)((longlong)&(param_3->dynamicsInput).val.lo + 8) = uVar2;
-    *(undefined8 *)((longlong)&(param_3->dynamicsInput).val.lo + 0x10) = uVar3;
-    *(undefined8 *)((longlong)&(param_3->dynamicsInput).val.lo + 0x18) = uVar4;
-    uVar2 = *(undefined8 *)((longlong)&(param_1->maxInput).val.hi + 8);
-    uVar3 = *(undefined8 *)((longlong)&(param_1->maxInput).val.hi + 0x10);
-    uVar4 = *(undefined8 *)((longlong)&(param_1->maxInput).val.hi + 0x18);
-    *(undefined8 *)&(param_3->dynamicsInput).val.hi = *(undefined8 *)&(param_1->maxInput).val.hi;
-    *(undefined8 *)((longlong)&(param_3->dynamicsInput).val.hi + 8) = uVar2;
-    *(undefined8 *)((longlong)&(param_3->dynamicsInput).val.hi + 0x10) = uVar3;
-    *(undefined8 *)((longlong)&(param_3->dynamicsInput).val.hi + 0x18) = uVar4;
-    uVar2 = *(undefined8 *)((longlong)&(param_1->maxOutput).val.lo + 8);
-    uVar3 = *(undefined8 *)((longlong)&(param_1->maxOutput).val.lo + 0x10);
-    uVar4 = *(undefined8 *)((longlong)&(param_1->maxOutput).val.lo + 0x18);
-    *(undefined8 *)&(param_3->dynamicsOutput).val.lo = *(undefined8 *)&(param_1->maxOutput).val.lo;
-    *(undefined8 *)((longlong)&(param_3->dynamicsOutput).val.lo + 8) = uVar2;
-    *(undefined8 *)((longlong)&(param_3->dynamicsOutput).val.lo + 0x10) = uVar3;
-    *(undefined8 *)((longlong)&(param_3->dynamicsOutput).val.lo + 0x18) = uVar4;
-    uVar2 = *(undefined8 *)((longlong)&(param_1->maxOutput).val.hi + 8);
-    uVar3 = *(undefined8 *)((longlong)&(param_1->maxOutput).val.hi + 0x10);
-    uVar4 = *(undefined8 *)((longlong)&(param_1->maxOutput).val.hi + 0x18);
-    *(undefined8 *)&(param_3->dynamicsOutput).val.hi = *(undefined8 *)&(param_1->maxOutput).val.hi;
-    *(undefined8 *)((longlong)&(param_3->dynamicsOutput).val.hi + 8) = uVar2;
-    *(undefined8 *)((longlong)&(param_3->dynamicsOutput).val.hi + 0x10) = uVar3;
-    *(undefined8 *)((longlong)&(param_3->dynamicsOutput).val.hi + 0x18) = uVar4;
-    uVar2 = *(undefined8 *)((longlong)&(param_1->minGain).val.lo + 8);
-    uVar3 = *(undefined8 *)((longlong)&(param_1->minGain).val.lo + 0x10);
-    uVar4 = *(undefined8 *)((longlong)&(param_1->minGain).val.lo + 0x18);
-    *(undefined8 *)&(param_3->dynamicsGain).val.lo = *(undefined8 *)&(param_1->minGain).val.lo;
-    *(undefined8 *)((longlong)&(param_3->dynamicsGain).val.lo + 8) = uVar2;
-    *(undefined8 *)((longlong)&(param_3->dynamicsGain).val.lo + 0x10) = uVar3;
-    *(undefined8 *)((longlong)&(param_3->dynamicsGain).val.lo + 0x18) = uVar4;
-    uVar2 = *(undefined8 *)((longlong)&(param_1->minGain).val.hi + 8);
-    uVar3 = *(undefined8 *)((longlong)&(param_1->minGain).val.hi + 0x10);
-    uVar4 = *(undefined8 *)((longlong)&(param_1->minGain).val.hi + 0x18);
-    *(undefined8 *)&(param_3->dynamicsGain).val.hi = *(undefined8 *)&(param_1->minGain).val.hi;
-    *(undefined8 *)((longlong)&(param_3->dynamicsGain).val.hi + 8) = uVar2;
-    *(undefined8 *)((longlong)&(param_3->dynamicsGain).val.hi + 0x10) = uVar3;
-    *(undefined8 *)((longlong)&(param_3->dynamicsGain).val.hi + 0x18) = uVar4;
-    fVar1 = param_1->threshold;
-    (param_3->dynamicsThreshold).val.lo.m256_f32[0] = fVar1;
-    (param_3->dynamicsThreshold).val.lo.m256_f32[1] = fVar1;
-    (param_3->dynamicsThreshold).val.lo.m256_f32[2] = fVar1;
-    (param_3->dynamicsThreshold).val.lo.m256_f32[3] = fVar1;
-    (param_3->dynamicsThreshold).val.lo.m256_f32[4] = fVar1;
-    (param_3->dynamicsThreshold).val.lo.m256_f32[5] = fVar1;
-    (param_3->dynamicsThreshold).val.lo.m256_f32[6] = fVar1;
-    (param_3->dynamicsThreshold).val.lo.m256_f32[7] = fVar1;
-    (param_3->dynamicsThreshold).val.hi.m256_f32[0] = fVar1;
-    (param_3->dynamicsThreshold).val.hi.m256_f32[1] = fVar1;
-    (param_3->dynamicsThreshold).val.hi.m256_f32[2] = fVar1;
-    (param_3->dynamicsThreshold).val.hi.m256_f32[3] = fVar1;
-    (param_3->dynamicsThreshold).val.hi.m256_f32[4] = fVar1;
-    (param_3->dynamicsThreshold).val.hi.m256_f32[5] = fVar1;
-    (param_3->dynamicsThreshold).val.hi.m256_f32[6] = fVar1;
-    (param_3->dynamicsThreshold).val.hi.m256_f32[7] = fVar1;
+  uVar2 = *(undefined8 *)((longlong)&(params->lastEnvSample).val.lo + 8);
+  uVar3 = *(undefined8 *)((longlong)&(params->lastEnvSample).val.lo + 0x10);
+  uVar4 = *(undefined8 *)((longlong)&(params->lastEnvSample).val.lo + 0x18);
+  *(undefined8 *)&(state->dynamicsComp8).lastEnvSample.val.lo =
+       *(undefined8 *)&(params->lastEnvSample).val.lo;
+  *(undefined8 *)((longlong)&(state->dynamicsComp8).lastEnvSample.val.lo + 8) = uVar2;
+  *(undefined8 *)((longlong)&(state->dynamicsComp8).lastEnvSample.val.lo + 0x10) = uVar3;
+  *(undefined8 *)((longlong)&(state->dynamicsComp8).lastEnvSample.val.lo + 0x18) = uVar4;
+  uVar2 = *(undefined8 *)((longlong)&(params->lastEnvSample).val.hi + 8);
+  uVar3 = *(undefined8 *)((longlong)&(params->lastEnvSample).val.hi + 0x10);
+  uVar4 = *(undefined8 *)((longlong)&(params->lastEnvSample).val.hi + 0x18);
+  *(undefined8 *)&(state->dynamicsComp8).lastEnvSample.val.hi =
+       *(undefined8 *)&(params->lastEnvSample).val.hi;
+  *(undefined8 *)((longlong)&(state->dynamicsComp8).lastEnvSample.val.hi + 8) = uVar2;
+  *(undefined8 *)((longlong)&(state->dynamicsComp8).lastEnvSample.val.hi + 0x10) = uVar3;
+  *(undefined8 *)((longlong)&(state->dynamicsComp8).lastEnvSample.val.hi + 0x18) = uVar4;
+  if (meter != (SndDspDynamicsMeter *)0x0) {
+    uVar2 = *(undefined8 *)((longlong)&(params->maxInput).val.lo + 8);
+    uVar3 = *(undefined8 *)((longlong)&(params->maxInput).val.lo + 0x10);
+    uVar4 = *(undefined8 *)((longlong)&(params->maxInput).val.lo + 0x18);
+    *(undefined8 *)&(meter->dynamicsInput).val.lo = *(undefined8 *)&(params->maxInput).val.lo;
+    *(undefined8 *)((longlong)&(meter->dynamicsInput).val.lo + 8) = uVar2;
+    *(undefined8 *)((longlong)&(meter->dynamicsInput).val.lo + 0x10) = uVar3;
+    *(undefined8 *)((longlong)&(meter->dynamicsInput).val.lo + 0x18) = uVar4;
+    uVar2 = *(undefined8 *)((longlong)&(params->maxInput).val.hi + 8);
+    uVar3 = *(undefined8 *)((longlong)&(params->maxInput).val.hi + 0x10);
+    uVar4 = *(undefined8 *)((longlong)&(params->maxInput).val.hi + 0x18);
+    *(undefined8 *)&(meter->dynamicsInput).val.hi = *(undefined8 *)&(params->maxInput).val.hi;
+    *(undefined8 *)((longlong)&(meter->dynamicsInput).val.hi + 8) = uVar2;
+    *(undefined8 *)((longlong)&(meter->dynamicsInput).val.hi + 0x10) = uVar3;
+    *(undefined8 *)((longlong)&(meter->dynamicsInput).val.hi + 0x18) = uVar4;
+    uVar2 = *(undefined8 *)((longlong)&(params->maxOutput).val.lo + 8);
+    uVar3 = *(undefined8 *)((longlong)&(params->maxOutput).val.lo + 0x10);
+    uVar4 = *(undefined8 *)((longlong)&(params->maxOutput).val.lo + 0x18);
+    *(undefined8 *)&(meter->dynamicsOutput).val.lo = *(undefined8 *)&(params->maxOutput).val.lo;
+    *(undefined8 *)((longlong)&(meter->dynamicsOutput).val.lo + 8) = uVar2;
+    *(undefined8 *)((longlong)&(meter->dynamicsOutput).val.lo + 0x10) = uVar3;
+    *(undefined8 *)((longlong)&(meter->dynamicsOutput).val.lo + 0x18) = uVar4;
+    uVar2 = *(undefined8 *)((longlong)&(params->maxOutput).val.hi + 8);
+    uVar3 = *(undefined8 *)((longlong)&(params->maxOutput).val.hi + 0x10);
+    uVar4 = *(undefined8 *)((longlong)&(params->maxOutput).val.hi + 0x18);
+    *(undefined8 *)&(meter->dynamicsOutput).val.hi = *(undefined8 *)&(params->maxOutput).val.hi;
+    *(undefined8 *)((longlong)&(meter->dynamicsOutput).val.hi + 8) = uVar2;
+    *(undefined8 *)((longlong)&(meter->dynamicsOutput).val.hi + 0x10) = uVar3;
+    *(undefined8 *)((longlong)&(meter->dynamicsOutput).val.hi + 0x18) = uVar4;
+    uVar2 = *(undefined8 *)((longlong)&(params->minGain).val.lo + 8);
+    uVar3 = *(undefined8 *)((longlong)&(params->minGain).val.lo + 0x10);
+    uVar4 = *(undefined8 *)((longlong)&(params->minGain).val.lo + 0x18);
+    *(undefined8 *)&(meter->dynamicsGain).val.lo = *(undefined8 *)&(params->minGain).val.lo;
+    *(undefined8 *)((longlong)&(meter->dynamicsGain).val.lo + 8) = uVar2;
+    *(undefined8 *)((longlong)&(meter->dynamicsGain).val.lo + 0x10) = uVar3;
+    *(undefined8 *)((longlong)&(meter->dynamicsGain).val.lo + 0x18) = uVar4;
+    uVar2 = *(undefined8 *)((longlong)&(params->minGain).val.hi + 8);
+    uVar3 = *(undefined8 *)((longlong)&(params->minGain).val.hi + 0x10);
+    uVar4 = *(undefined8 *)((longlong)&(params->minGain).val.hi + 0x18);
+    *(undefined8 *)&(meter->dynamicsGain).val.hi = *(undefined8 *)&(params->minGain).val.hi;
+    *(undefined8 *)((longlong)&(meter->dynamicsGain).val.hi + 8) = uVar2;
+    *(undefined8 *)((longlong)&(meter->dynamicsGain).val.hi + 0x10) = uVar3;
+    *(undefined8 *)((longlong)&(meter->dynamicsGain).val.hi + 0x18) = uVar4;
+    fVar1 = params->threshold;
+    (meter->dynamicsThreshold).val.lo.m256_f32[0] = fVar1;
+    (meter->dynamicsThreshold).val.lo.m256_f32[1] = fVar1;
+    (meter->dynamicsThreshold).val.lo.m256_f32[2] = fVar1;
+    (meter->dynamicsThreshold).val.lo.m256_f32[3] = fVar1;
+    (meter->dynamicsThreshold).val.lo.m256_f32[4] = fVar1;
+    (meter->dynamicsThreshold).val.lo.m256_f32[5] = fVar1;
+    (meter->dynamicsThreshold).val.lo.m256_f32[6] = fVar1;
+    (meter->dynamicsThreshold).val.lo.m256_f32[7] = fVar1;
+    (meter->dynamicsThreshold).val.hi.m256_f32[0] = fVar1;
+    (meter->dynamicsThreshold).val.hi.m256_f32[1] = fVar1;
+    (meter->dynamicsThreshold).val.hi.m256_f32[2] = fVar1;
+    (meter->dynamicsThreshold).val.hi.m256_f32[3] = fVar1;
+    (meter->dynamicsThreshold).val.hi.m256_f32[4] = fVar1;
+    (meter->dynamicsThreshold).val.hi.m256_f32[5] = fVar1;
+    (meter->dynamicsThreshold).val.hi.m256_f32[6] = fVar1;
+    (meter->dynamicsThreshold).val.hi.m256_f32[7] = fVar1;
   }
   return;
 }
@@ -1279,7 +1278,7 @@ SD_GetEQProcessorParams<SD_DSP::AtmosFrame>
 
 {
   EQ4xParams<SD_DSP::AtmosFrame> *_Src;
-  float fVar1;
+  float Fs;
   undefined1 auStackY_e88 [32];
   __m256 local_e40;
   undefined8 local_e20;
@@ -1507,16 +1506,16 @@ SD_GetEQProcessorParams<SD_DSP::AtmosFrame>
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_e88;
   if (param_3) {
-    fVar1 = 48000.0;
+    Fs = 48000.0;
     SND_DspBiquadLShelve8
               (48000.0,(param_1->low).enabled,(param_1->low).gain,(param_1->low).frequency,
                (param_1->low).q,&param_2->bq0);
-    SND_DspBiquadPeak8(fVar1,(param_1->peak1).enabled,(param_1->peak1).gain,
-                       (param_1->peak1).frequency,(param_1->peak1).q,&param_2->bq1);
-    SND_DspBiquadPeak8(fVar1,(param_1->peak2).enabled,(param_1->peak2).gain,
-                       (param_1->peak2).frequency,(param_1->peak2).q,&param_2->bq2);
+    SND_DspBiquadPeak8(Fs,(param_1->peak1).enabled,(param_1->peak1).gain,(param_1->peak1).frequency,
+                       (param_1->peak1).q,&param_2->bq1);
+    SND_DspBiquadPeak8(Fs,(param_1->peak2).enabled,(param_1->peak2).gain,(param_1->peak2).frequency,
+                       (param_1->peak2).q,&param_2->bq2);
     SND_DspBiquadHShelve8
-              (fVar1,(param_1->high).enabled,(param_1->high).gain,(param_1->high).frequency,
+              (Fs,(param_1->high).enabled,(param_1->high).gain,(param_1->high).frequency,
                (param_1->high).q,&param_2->bq3);
   }
   local_e40._0_8_ = *(undefined8 *)&(param_2->bq0).a1.val.lo;
@@ -1759,8 +1758,8 @@ void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
 InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>,SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>_*,SD_DSP::GainParams<SD_DSP::AtmosFrame>_*>
           (InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
-          EQ4xParams<SD_DSP::AtmosFrame> *param_2,GainParams<SD_DSP::AtmosFrame> *param_3)
+          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *src,
+          EQ4xParams<SD_DSP::AtmosFrame> *<args_0>,GainParams<SD_DSP::AtmosFrame> *<args_1>)
 
 {
   undefined1 auStackY_7b8 [32];
@@ -1833,231 +1832,231 @@ InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_
   
   local_20 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_7b8;
-  local_760 = param_3->gain;
-  local_740._0_8_ = *(undefined8 *)&(param_2->a10).val.lo;
-  local_740._8_8_ = *(undefined8 *)((longlong)&(param_2->a10).val.lo + 8);
-  local_740._16_8_ = *(undefined8 *)((longlong)&(param_2->a10).val.lo + 0x10);
-  local_740._24_8_ = *(undefined8 *)((longlong)&(param_2->a10).val.lo + 0x18);
-  local_720._0_8_ = *(undefined8 *)&(param_2->a10).val.hi;
-  local_720._8_8_ = *(undefined8 *)((longlong)&(param_2->a10).val.hi + 8);
-  local_720._16_8_ = *(undefined8 *)((longlong)&(param_2->a10).val.hi + 0x10);
-  local_720._24_8_ = *(undefined8 *)((longlong)&(param_2->a10).val.hi + 0x18);
-  local_700._0_8_ = *(undefined8 *)&(param_2->a20).val.lo;
-  local_700._8_8_ = *(undefined8 *)((longlong)&(param_2->a20).val.lo + 8);
-  local_700._16_8_ = *(undefined8 *)((longlong)&(param_2->a20).val.lo + 0x10);
-  local_700._24_8_ = *(undefined8 *)((longlong)&(param_2->a20).val.lo + 0x18);
-  local_6e0._0_8_ = *(undefined8 *)&(param_2->a20).val.hi;
-  local_6e0._8_8_ = *(undefined8 *)((longlong)&(param_2->a20).val.hi + 8);
-  local_6e0._16_8_ = *(undefined8 *)((longlong)&(param_2->a20).val.hi + 0x10);
-  local_6e0._24_8_ = *(undefined8 *)((longlong)&(param_2->a20).val.hi + 0x18);
-  local_6c0._0_8_ = *(undefined8 *)&(param_2->b00).val.lo;
-  local_6c0._8_8_ = *(undefined8 *)((longlong)&(param_2->b00).val.lo + 8);
-  local_6c0._16_8_ = *(undefined8 *)((longlong)&(param_2->b00).val.lo + 0x10);
-  local_6c0._24_8_ = *(undefined8 *)((longlong)&(param_2->b00).val.lo + 0x18);
-  local_6a0._0_8_ = *(undefined8 *)&(param_2->b00).val.hi;
-  local_6a0._8_8_ = *(undefined8 *)((longlong)&(param_2->b00).val.hi + 8);
-  local_6a0._16_8_ = *(undefined8 *)((longlong)&(param_2->b00).val.hi + 0x10);
-  local_6a0._24_8_ = *(undefined8 *)((longlong)&(param_2->b00).val.hi + 0x18);
-  local_680._0_8_ = *(undefined8 *)&(param_2->b10).val.lo;
-  local_680._8_8_ = *(undefined8 *)((longlong)&(param_2->b10).val.lo + 8);
-  local_680._16_8_ = *(undefined8 *)((longlong)&(param_2->b10).val.lo + 0x10);
-  local_680._24_8_ = *(undefined8 *)((longlong)&(param_2->b10).val.lo + 0x18);
-  local_660._0_8_ = *(undefined8 *)&(param_2->b10).val.hi;
-  local_660._8_8_ = *(undefined8 *)((longlong)&(param_2->b10).val.hi + 8);
-  local_660._16_8_ = *(undefined8 *)((longlong)&(param_2->b10).val.hi + 0x10);
-  local_660._24_8_ = *(undefined8 *)((longlong)&(param_2->b10).val.hi + 0x18);
-  local_640._0_8_ = *(undefined8 *)&(param_2->b20).val.lo;
-  local_640._8_8_ = *(undefined8 *)((longlong)&(param_2->b20).val.lo + 8);
-  local_640._16_8_ = *(undefined8 *)((longlong)&(param_2->b20).val.lo + 0x10);
-  local_640._24_8_ = *(undefined8 *)((longlong)&(param_2->b20).val.lo + 0x18);
-  local_620._0_8_ = *(undefined8 *)&(param_2->b20).val.hi;
-  local_620._8_8_ = *(undefined8 *)((longlong)&(param_2->b20).val.hi + 8);
-  local_620._16_8_ = *(undefined8 *)((longlong)&(param_2->b20).val.hi + 0x10);
-  local_620._24_8_ = *(undefined8 *)((longlong)&(param_2->b20).val.hi + 0x18);
-  local_600._0_8_ = *(undefined8 *)&(param_2->a11).val.lo;
-  local_600._8_8_ = *(undefined8 *)((longlong)&(param_2->a11).val.lo + 8);
-  local_600._16_8_ = *(undefined8 *)((longlong)&(param_2->a11).val.lo + 0x10);
-  local_600._24_8_ = *(undefined8 *)((longlong)&(param_2->a11).val.lo + 0x18);
-  local_5e0._0_8_ = *(undefined8 *)&(param_2->a11).val.hi;
-  local_5e0._8_8_ = *(undefined8 *)((longlong)&(param_2->a11).val.hi + 8);
-  local_5e0._16_8_ = *(undefined8 *)((longlong)&(param_2->a11).val.hi + 0x10);
-  local_5e0._24_8_ = *(undefined8 *)((longlong)&(param_2->a11).val.hi + 0x18);
-  local_5c0._0_8_ = *(undefined8 *)&(param_2->a21).val.lo;
-  local_5c0._8_8_ = *(undefined8 *)((longlong)&(param_2->a21).val.lo + 8);
-  local_5c0._16_8_ = *(undefined8 *)((longlong)&(param_2->a21).val.lo + 0x10);
-  local_5c0._24_8_ = *(undefined8 *)((longlong)&(param_2->a21).val.lo + 0x18);
-  local_5a0._0_8_ = *(undefined8 *)&(param_2->a21).val.hi;
-  local_5a0._8_8_ = *(undefined8 *)((longlong)&(param_2->a21).val.hi + 8);
-  local_5a0._16_8_ = *(undefined8 *)((longlong)&(param_2->a21).val.hi + 0x10);
-  local_5a0._24_8_ = *(undefined8 *)((longlong)&(param_2->a21).val.hi + 0x18);
-  local_580._0_8_ = *(undefined8 *)&(param_2->b01).val.lo;
-  local_580._8_8_ = *(undefined8 *)((longlong)&(param_2->b01).val.lo + 8);
-  local_580._16_8_ = *(undefined8 *)((longlong)&(param_2->b01).val.lo + 0x10);
-  local_580._24_8_ = *(undefined8 *)((longlong)&(param_2->b01).val.lo + 0x18);
-  local_560._0_8_ = *(undefined8 *)&(param_2->b01).val.hi;
-  local_560._8_8_ = *(undefined8 *)((longlong)&(param_2->b01).val.hi + 8);
-  local_560._16_8_ = *(undefined8 *)((longlong)&(param_2->b01).val.hi + 0x10);
-  local_560._24_8_ = *(undefined8 *)((longlong)&(param_2->b01).val.hi + 0x18);
-  local_540._0_8_ = *(undefined8 *)&(param_2->b11).val.lo;
-  local_540._8_8_ = *(undefined8 *)((longlong)&(param_2->b11).val.lo + 8);
-  local_540._16_8_ = *(undefined8 *)((longlong)&(param_2->b11).val.lo + 0x10);
-  local_540._24_8_ = *(undefined8 *)((longlong)&(param_2->b11).val.lo + 0x18);
-  local_520._0_8_ = *(undefined8 *)&(param_2->b11).val.hi;
-  local_520._8_8_ = *(undefined8 *)((longlong)&(param_2->b11).val.hi + 8);
-  local_520._16_8_ = *(undefined8 *)((longlong)&(param_2->b11).val.hi + 0x10);
-  local_520._24_8_ = *(undefined8 *)((longlong)&(param_2->b11).val.hi + 0x18);
-  local_500._0_8_ = *(undefined8 *)&(param_2->b21).val.lo;
-  local_500._8_8_ = *(undefined8 *)((longlong)&(param_2->b21).val.lo + 8);
-  local_500._16_8_ = *(undefined8 *)((longlong)&(param_2->b21).val.lo + 0x10);
-  local_500._24_8_ = *(undefined8 *)((longlong)&(param_2->b21).val.lo + 0x18);
-  local_4e0._0_8_ = *(undefined8 *)&(param_2->b21).val.hi;
-  local_4e0._8_8_ = *(undefined8 *)((longlong)&(param_2->b21).val.hi + 8);
-  local_4e0._16_8_ = *(undefined8 *)((longlong)&(param_2->b21).val.hi + 0x10);
-  local_4e0._24_8_ = *(undefined8 *)((longlong)&(param_2->b21).val.hi + 0x18);
-  local_4c0._0_8_ = *(undefined8 *)&(param_2->a12).val.lo;
-  local_4c0._8_8_ = *(undefined8 *)((longlong)&(param_2->a12).val.lo + 8);
-  local_4c0._16_8_ = *(undefined8 *)((longlong)&(param_2->a12).val.lo + 0x10);
-  local_4c0._24_8_ = *(undefined8 *)((longlong)&(param_2->a12).val.lo + 0x18);
-  local_4a0._0_8_ = *(undefined8 *)&(param_2->a12).val.hi;
-  local_4a0._8_8_ = *(undefined8 *)((longlong)&(param_2->a12).val.hi + 8);
-  local_4a0._16_8_ = *(undefined8 *)((longlong)&(param_2->a12).val.hi + 0x10);
-  local_4a0._24_8_ = *(undefined8 *)((longlong)&(param_2->a12).val.hi + 0x18);
-  local_480._0_8_ = *(undefined8 *)&(param_2->a22).val.lo;
-  local_480._8_8_ = *(undefined8 *)((longlong)&(param_2->a22).val.lo + 8);
-  local_480._16_8_ = *(undefined8 *)((longlong)&(param_2->a22).val.lo + 0x10);
-  local_480._24_8_ = *(undefined8 *)((longlong)&(param_2->a22).val.lo + 0x18);
-  local_460._0_8_ = *(undefined8 *)&(param_2->a22).val.hi;
-  local_460._8_8_ = *(undefined8 *)((longlong)&(param_2->a22).val.hi + 8);
-  local_460._16_8_ = *(undefined8 *)((longlong)&(param_2->a22).val.hi + 0x10);
-  local_460._24_8_ = *(undefined8 *)((longlong)&(param_2->a22).val.hi + 0x18);
-  local_440._0_8_ = *(undefined8 *)&(param_2->b02).val.lo;
-  local_440._8_8_ = *(undefined8 *)((longlong)&(param_2->b02).val.lo + 8);
-  local_440._16_8_ = *(undefined8 *)((longlong)&(param_2->b02).val.lo + 0x10);
-  local_440._24_8_ = *(undefined8 *)((longlong)&(param_2->b02).val.lo + 0x18);
-  local_420._0_8_ = *(undefined8 *)&(param_2->b02).val.hi;
-  local_420._8_8_ = *(undefined8 *)((longlong)&(param_2->b02).val.hi + 8);
-  local_420._16_8_ = *(undefined8 *)((longlong)&(param_2->b02).val.hi + 0x10);
-  local_420._24_8_ = *(undefined8 *)((longlong)&(param_2->b02).val.hi + 0x18);
-  local_400._0_8_ = *(undefined8 *)&(param_2->b12).val.lo;
-  local_400._8_8_ = *(undefined8 *)((longlong)&(param_2->b12).val.lo + 8);
-  local_400._16_8_ = *(undefined8 *)((longlong)&(param_2->b12).val.lo + 0x10);
-  local_400._24_8_ = *(undefined8 *)((longlong)&(param_2->b12).val.lo + 0x18);
-  local_3e0._0_8_ = *(undefined8 *)&(param_2->b12).val.hi;
-  local_3e0._8_8_ = *(undefined8 *)((longlong)&(param_2->b12).val.hi + 8);
-  local_3e0._16_8_ = *(undefined8 *)((longlong)&(param_2->b12).val.hi + 0x10);
-  local_3e0._24_8_ = *(undefined8 *)((longlong)&(param_2->b12).val.hi + 0x18);
-  local_3c0._0_8_ = *(undefined8 *)&(param_2->b22).val.lo;
-  local_3c0._8_8_ = *(undefined8 *)((longlong)&(param_2->b22).val.lo + 8);
-  local_3c0._16_8_ = *(undefined8 *)((longlong)&(param_2->b22).val.lo + 0x10);
-  local_3c0._24_8_ = *(undefined8 *)((longlong)&(param_2->b22).val.lo + 0x18);
-  local_3a0._0_8_ = *(undefined8 *)&(param_2->b22).val.hi;
-  local_3a0._8_8_ = *(undefined8 *)((longlong)&(param_2->b22).val.hi + 8);
-  local_3a0._16_8_ = *(undefined8 *)((longlong)&(param_2->b22).val.hi + 0x10);
-  local_3a0._24_8_ = *(undefined8 *)((longlong)&(param_2->b22).val.hi + 0x18);
-  local_380._0_8_ = *(undefined8 *)&(param_2->a13).val.lo;
-  local_380._8_8_ = *(undefined8 *)((longlong)&(param_2->a13).val.lo + 8);
-  local_380._16_8_ = *(undefined8 *)((longlong)&(param_2->a13).val.lo + 0x10);
-  local_380._24_8_ = *(undefined8 *)((longlong)&(param_2->a13).val.lo + 0x18);
-  local_360._0_8_ = *(undefined8 *)&(param_2->a13).val.hi;
-  local_360._8_8_ = *(undefined8 *)((longlong)&(param_2->a13).val.hi + 8);
-  local_360._16_8_ = *(undefined8 *)((longlong)&(param_2->a13).val.hi + 0x10);
-  local_360._24_8_ = *(undefined8 *)((longlong)&(param_2->a13).val.hi + 0x18);
-  local_340._0_8_ = *(undefined8 *)&(param_2->a23).val.lo;
-  local_340._8_8_ = *(undefined8 *)((longlong)&(param_2->a23).val.lo + 8);
-  local_340._16_8_ = *(undefined8 *)((longlong)&(param_2->a23).val.lo + 0x10);
-  local_340._24_8_ = *(undefined8 *)((longlong)&(param_2->a23).val.lo + 0x18);
-  local_320._0_8_ = *(undefined8 *)&(param_2->a23).val.hi;
-  local_320._8_8_ = *(undefined8 *)((longlong)&(param_2->a23).val.hi + 8);
-  local_320._16_8_ = *(undefined8 *)((longlong)&(param_2->a23).val.hi + 0x10);
-  local_320._24_8_ = *(undefined8 *)((longlong)&(param_2->a23).val.hi + 0x18);
-  local_300._0_8_ = *(undefined8 *)&(param_2->b03).val.lo;
-  local_300._8_8_ = *(undefined8 *)((longlong)&(param_2->b03).val.lo + 8);
-  local_300._16_8_ = *(undefined8 *)((longlong)&(param_2->b03).val.lo + 0x10);
-  local_300._24_8_ = *(undefined8 *)((longlong)&(param_2->b03).val.lo + 0x18);
-  local_2e0._0_8_ = *(undefined8 *)&(param_2->b03).val.hi;
-  local_2e0._8_8_ = *(undefined8 *)((longlong)&(param_2->b03).val.hi + 8);
-  local_2e0._16_8_ = *(undefined8 *)((longlong)&(param_2->b03).val.hi + 0x10);
-  local_2e0._24_8_ = *(undefined8 *)((longlong)&(param_2->b03).val.hi + 0x18);
-  local_2c0._0_8_ = *(undefined8 *)&(param_2->b13).val.lo;
-  local_2c0._8_8_ = *(undefined8 *)((longlong)&(param_2->b13).val.lo + 8);
-  local_2c0._16_8_ = *(undefined8 *)((longlong)&(param_2->b13).val.lo + 0x10);
-  local_2c0._24_8_ = *(undefined8 *)((longlong)&(param_2->b13).val.lo + 0x18);
-  local_2a0._0_8_ = *(undefined8 *)&(param_2->b13).val.hi;
-  local_2a0._8_8_ = *(undefined8 *)((longlong)&(param_2->b13).val.hi + 8);
-  local_2a0._16_8_ = *(undefined8 *)((longlong)&(param_2->b13).val.hi + 0x10);
-  local_2a0._24_8_ = *(undefined8 *)((longlong)&(param_2->b13).val.hi + 0x18);
-  local_280._0_8_ = *(undefined8 *)&(param_2->b23).val.lo;
-  local_280._8_8_ = *(undefined8 *)((longlong)&(param_2->b23).val.lo + 8);
-  local_280._16_8_ = *(undefined8 *)((longlong)&(param_2->b23).val.lo + 0x10);
-  local_280._24_8_ = *(undefined8 *)((longlong)&(param_2->b23).val.lo + 0x18);
-  local_260._0_8_ = *(undefined8 *)&(param_2->b23).val.hi;
-  local_260._8_8_ = *(undefined8 *)((longlong)&(param_2->b23).val.hi + 8);
-  local_260._16_8_ = *(undefined8 *)((longlong)&(param_2->b23).val.hi + 0x10);
-  local_260._24_8_ = *(undefined8 *)((longlong)&(param_2->b23).val.hi + 0x18);
-  local_240._0_8_ = *(undefined8 *)&(param_2->z10).val.lo;
-  local_240._8_8_ = *(undefined8 *)((longlong)&(param_2->z10).val.lo + 8);
-  local_240._16_8_ = *(undefined8 *)((longlong)&(param_2->z10).val.lo + 0x10);
-  local_240._24_8_ = *(undefined8 *)((longlong)&(param_2->z10).val.lo + 0x18);
-  local_220._0_8_ = *(undefined8 *)&(param_2->z10).val.hi;
-  local_220._8_8_ = *(undefined8 *)((longlong)&(param_2->z10).val.hi + 8);
-  local_220._16_8_ = *(undefined8 *)((longlong)&(param_2->z10).val.hi + 0x10);
-  local_220._24_8_ = *(undefined8 *)((longlong)&(param_2->z10).val.hi + 0x18);
-  local_200._0_8_ = *(undefined8 *)&(param_2->z20).val.lo;
-  local_200._8_8_ = *(undefined8 *)((longlong)&(param_2->z20).val.lo + 8);
-  local_200._16_8_ = *(undefined8 *)((longlong)&(param_2->z20).val.lo + 0x10);
-  local_200._24_8_ = *(undefined8 *)((longlong)&(param_2->z20).val.lo + 0x18);
-  local_1e0._0_8_ = *(undefined8 *)&(param_2->z20).val.hi;
-  local_1e0._8_8_ = *(undefined8 *)((longlong)&(param_2->z20).val.hi + 8);
-  local_1e0._16_8_ = *(undefined8 *)((longlong)&(param_2->z20).val.hi + 0x10);
-  local_1e0._24_8_ = *(undefined8 *)((longlong)&(param_2->z20).val.hi + 0x18);
-  local_1c0._0_8_ = *(undefined8 *)&(param_2->z11).val.lo;
-  local_1c0._8_8_ = *(undefined8 *)((longlong)&(param_2->z11).val.lo + 8);
-  local_1c0._16_8_ = *(undefined8 *)((longlong)&(param_2->z11).val.lo + 0x10);
-  local_1c0._24_8_ = *(undefined8 *)((longlong)&(param_2->z11).val.lo + 0x18);
-  local_1a0._0_8_ = *(undefined8 *)&(param_2->z11).val.hi;
-  local_1a0._8_8_ = *(undefined8 *)((longlong)&(param_2->z11).val.hi + 8);
-  local_1a0._16_8_ = *(undefined8 *)((longlong)&(param_2->z11).val.hi + 0x10);
-  local_1a0._24_8_ = *(undefined8 *)((longlong)&(param_2->z11).val.hi + 0x18);
-  local_180._0_8_ = *(undefined8 *)&(param_2->z21).val.lo;
-  local_180._8_8_ = *(undefined8 *)((longlong)&(param_2->z21).val.lo + 8);
-  local_180._16_8_ = *(undefined8 *)((longlong)&(param_2->z21).val.lo + 0x10);
-  local_180._24_8_ = *(undefined8 *)((longlong)&(param_2->z21).val.lo + 0x18);
-  local_160._0_8_ = *(undefined8 *)&(param_2->z21).val.hi;
-  local_160._8_8_ = *(undefined8 *)((longlong)&(param_2->z21).val.hi + 8);
-  local_160._16_8_ = *(undefined8 *)((longlong)&(param_2->z21).val.hi + 0x10);
-  local_160._24_8_ = *(undefined8 *)((longlong)&(param_2->z21).val.hi + 0x18);
-  local_140._0_8_ = *(undefined8 *)&(param_2->z12).val.lo;
-  local_140._8_8_ = *(undefined8 *)((longlong)&(param_2->z12).val.lo + 8);
-  local_140._16_8_ = *(undefined8 *)((longlong)&(param_2->z12).val.lo + 0x10);
-  local_140._24_8_ = *(undefined8 *)((longlong)&(param_2->z12).val.lo + 0x18);
-  local_120._0_8_ = *(undefined8 *)&(param_2->z12).val.hi;
-  local_120._8_8_ = *(undefined8 *)((longlong)&(param_2->z12).val.hi + 8);
-  local_120._16_8_ = *(undefined8 *)((longlong)&(param_2->z12).val.hi + 0x10);
-  local_120._24_8_ = *(undefined8 *)((longlong)&(param_2->z12).val.hi + 0x18);
-  local_100._0_8_ = *(undefined8 *)&(param_2->z22).val.lo;
-  local_100._8_8_ = *(undefined8 *)((longlong)&(param_2->z22).val.lo + 8);
-  local_100._16_8_ = *(undefined8 *)((longlong)&(param_2->z22).val.lo + 0x10);
-  local_100._24_8_ = *(undefined8 *)((longlong)&(param_2->z22).val.lo + 0x18);
-  local_e0._0_8_ = *(undefined8 *)&(param_2->z22).val.hi;
-  local_e0._8_8_ = *(undefined8 *)((longlong)&(param_2->z22).val.hi + 8);
-  local_e0._16_8_ = *(undefined8 *)((longlong)&(param_2->z22).val.hi + 0x10);
-  local_e0._24_8_ = *(undefined8 *)((longlong)&(param_2->z22).val.hi + 0x18);
-  local_c0._0_8_ = *(undefined8 *)&(param_2->z13).val.lo;
-  local_c0._8_8_ = *(undefined8 *)((longlong)&(param_2->z13).val.lo + 8);
-  local_c0._16_8_ = *(undefined8 *)((longlong)&(param_2->z13).val.lo + 0x10);
-  local_c0._24_8_ = *(undefined8 *)((longlong)&(param_2->z13).val.lo + 0x18);
-  local_a0._0_8_ = *(undefined8 *)&(param_2->z13).val.hi;
-  local_a0._8_8_ = *(undefined8 *)((longlong)&(param_2->z13).val.hi + 8);
-  local_a0._16_8_ = *(undefined8 *)((longlong)&(param_2->z13).val.hi + 0x10);
-  local_a0._24_8_ = *(undefined8 *)((longlong)&(param_2->z13).val.hi + 0x18);
-  local_80._0_8_ = *(undefined8 *)&(param_2->z23).val.lo;
-  local_80._8_8_ = *(undefined8 *)((longlong)&(param_2->z23).val.lo + 8);
-  local_80._16_8_ = *(undefined8 *)((longlong)&(param_2->z23).val.lo + 0x10);
-  local_80._24_8_ = *(undefined8 *)((longlong)&(param_2->z23).val.lo + 0x18);
-  local_60._0_8_ = *(undefined8 *)&(param_2->z23).val.hi;
-  local_60._8_8_ = *(undefined8 *)((longlong)&(param_2->z23).val.hi + 8);
-  local_60._16_8_ = *(undefined8 *)((longlong)&(param_2->z23).val.hi + 0x10);
-  local_60._24_8_ = *(undefined8 *)((longlong)&(param_2->z23).val.hi + 0x18);
+  local_760 = <args_1>->gain;
+  local_740._0_8_ = *(undefined8 *)&(<args_0>->a10).val.lo;
+  local_740._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a10).val.lo + 8);
+  local_740._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a10).val.lo + 0x10);
+  local_740._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a10).val.lo + 0x18);
+  local_720._0_8_ = *(undefined8 *)&(<args_0>->a10).val.hi;
+  local_720._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a10).val.hi + 8);
+  local_720._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a10).val.hi + 0x10);
+  local_720._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a10).val.hi + 0x18);
+  local_700._0_8_ = *(undefined8 *)&(<args_0>->a20).val.lo;
+  local_700._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a20).val.lo + 8);
+  local_700._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a20).val.lo + 0x10);
+  local_700._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a20).val.lo + 0x18);
+  local_6e0._0_8_ = *(undefined8 *)&(<args_0>->a20).val.hi;
+  local_6e0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a20).val.hi + 8);
+  local_6e0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a20).val.hi + 0x10);
+  local_6e0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a20).val.hi + 0x18);
+  local_6c0._0_8_ = *(undefined8 *)&(<args_0>->b00).val.lo;
+  local_6c0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b00).val.lo + 8);
+  local_6c0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b00).val.lo + 0x10);
+  local_6c0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b00).val.lo + 0x18);
+  local_6a0._0_8_ = *(undefined8 *)&(<args_0>->b00).val.hi;
+  local_6a0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b00).val.hi + 8);
+  local_6a0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b00).val.hi + 0x10);
+  local_6a0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b00).val.hi + 0x18);
+  local_680._0_8_ = *(undefined8 *)&(<args_0>->b10).val.lo;
+  local_680._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b10).val.lo + 8);
+  local_680._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b10).val.lo + 0x10);
+  local_680._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b10).val.lo + 0x18);
+  local_660._0_8_ = *(undefined8 *)&(<args_0>->b10).val.hi;
+  local_660._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b10).val.hi + 8);
+  local_660._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b10).val.hi + 0x10);
+  local_660._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b10).val.hi + 0x18);
+  local_640._0_8_ = *(undefined8 *)&(<args_0>->b20).val.lo;
+  local_640._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b20).val.lo + 8);
+  local_640._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b20).val.lo + 0x10);
+  local_640._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b20).val.lo + 0x18);
+  local_620._0_8_ = *(undefined8 *)&(<args_0>->b20).val.hi;
+  local_620._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b20).val.hi + 8);
+  local_620._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b20).val.hi + 0x10);
+  local_620._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b20).val.hi + 0x18);
+  local_600._0_8_ = *(undefined8 *)&(<args_0>->a11).val.lo;
+  local_600._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a11).val.lo + 8);
+  local_600._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a11).val.lo + 0x10);
+  local_600._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a11).val.lo + 0x18);
+  local_5e0._0_8_ = *(undefined8 *)&(<args_0>->a11).val.hi;
+  local_5e0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a11).val.hi + 8);
+  local_5e0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a11).val.hi + 0x10);
+  local_5e0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a11).val.hi + 0x18);
+  local_5c0._0_8_ = *(undefined8 *)&(<args_0>->a21).val.lo;
+  local_5c0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a21).val.lo + 8);
+  local_5c0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a21).val.lo + 0x10);
+  local_5c0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a21).val.lo + 0x18);
+  local_5a0._0_8_ = *(undefined8 *)&(<args_0>->a21).val.hi;
+  local_5a0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a21).val.hi + 8);
+  local_5a0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a21).val.hi + 0x10);
+  local_5a0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a21).val.hi + 0x18);
+  local_580._0_8_ = *(undefined8 *)&(<args_0>->b01).val.lo;
+  local_580._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b01).val.lo + 8);
+  local_580._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b01).val.lo + 0x10);
+  local_580._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b01).val.lo + 0x18);
+  local_560._0_8_ = *(undefined8 *)&(<args_0>->b01).val.hi;
+  local_560._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b01).val.hi + 8);
+  local_560._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b01).val.hi + 0x10);
+  local_560._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b01).val.hi + 0x18);
+  local_540._0_8_ = *(undefined8 *)&(<args_0>->b11).val.lo;
+  local_540._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b11).val.lo + 8);
+  local_540._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b11).val.lo + 0x10);
+  local_540._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b11).val.lo + 0x18);
+  local_520._0_8_ = *(undefined8 *)&(<args_0>->b11).val.hi;
+  local_520._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b11).val.hi + 8);
+  local_520._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b11).val.hi + 0x10);
+  local_520._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b11).val.hi + 0x18);
+  local_500._0_8_ = *(undefined8 *)&(<args_0>->b21).val.lo;
+  local_500._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b21).val.lo + 8);
+  local_500._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b21).val.lo + 0x10);
+  local_500._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b21).val.lo + 0x18);
+  local_4e0._0_8_ = *(undefined8 *)&(<args_0>->b21).val.hi;
+  local_4e0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b21).val.hi + 8);
+  local_4e0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b21).val.hi + 0x10);
+  local_4e0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b21).val.hi + 0x18);
+  local_4c0._0_8_ = *(undefined8 *)&(<args_0>->a12).val.lo;
+  local_4c0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a12).val.lo + 8);
+  local_4c0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a12).val.lo + 0x10);
+  local_4c0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a12).val.lo + 0x18);
+  local_4a0._0_8_ = *(undefined8 *)&(<args_0>->a12).val.hi;
+  local_4a0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a12).val.hi + 8);
+  local_4a0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a12).val.hi + 0x10);
+  local_4a0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a12).val.hi + 0x18);
+  local_480._0_8_ = *(undefined8 *)&(<args_0>->a22).val.lo;
+  local_480._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a22).val.lo + 8);
+  local_480._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a22).val.lo + 0x10);
+  local_480._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a22).val.lo + 0x18);
+  local_460._0_8_ = *(undefined8 *)&(<args_0>->a22).val.hi;
+  local_460._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a22).val.hi + 8);
+  local_460._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a22).val.hi + 0x10);
+  local_460._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a22).val.hi + 0x18);
+  local_440._0_8_ = *(undefined8 *)&(<args_0>->b02).val.lo;
+  local_440._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b02).val.lo + 8);
+  local_440._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b02).val.lo + 0x10);
+  local_440._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b02).val.lo + 0x18);
+  local_420._0_8_ = *(undefined8 *)&(<args_0>->b02).val.hi;
+  local_420._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b02).val.hi + 8);
+  local_420._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b02).val.hi + 0x10);
+  local_420._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b02).val.hi + 0x18);
+  local_400._0_8_ = *(undefined8 *)&(<args_0>->b12).val.lo;
+  local_400._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b12).val.lo + 8);
+  local_400._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b12).val.lo + 0x10);
+  local_400._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b12).val.lo + 0x18);
+  local_3e0._0_8_ = *(undefined8 *)&(<args_0>->b12).val.hi;
+  local_3e0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b12).val.hi + 8);
+  local_3e0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b12).val.hi + 0x10);
+  local_3e0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b12).val.hi + 0x18);
+  local_3c0._0_8_ = *(undefined8 *)&(<args_0>->b22).val.lo;
+  local_3c0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b22).val.lo + 8);
+  local_3c0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b22).val.lo + 0x10);
+  local_3c0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b22).val.lo + 0x18);
+  local_3a0._0_8_ = *(undefined8 *)&(<args_0>->b22).val.hi;
+  local_3a0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b22).val.hi + 8);
+  local_3a0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b22).val.hi + 0x10);
+  local_3a0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b22).val.hi + 0x18);
+  local_380._0_8_ = *(undefined8 *)&(<args_0>->a13).val.lo;
+  local_380._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a13).val.lo + 8);
+  local_380._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a13).val.lo + 0x10);
+  local_380._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a13).val.lo + 0x18);
+  local_360._0_8_ = *(undefined8 *)&(<args_0>->a13).val.hi;
+  local_360._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a13).val.hi + 8);
+  local_360._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a13).val.hi + 0x10);
+  local_360._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a13).val.hi + 0x18);
+  local_340._0_8_ = *(undefined8 *)&(<args_0>->a23).val.lo;
+  local_340._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a23).val.lo + 8);
+  local_340._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a23).val.lo + 0x10);
+  local_340._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a23).val.lo + 0x18);
+  local_320._0_8_ = *(undefined8 *)&(<args_0>->a23).val.hi;
+  local_320._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a23).val.hi + 8);
+  local_320._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a23).val.hi + 0x10);
+  local_320._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a23).val.hi + 0x18);
+  local_300._0_8_ = *(undefined8 *)&(<args_0>->b03).val.lo;
+  local_300._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b03).val.lo + 8);
+  local_300._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b03).val.lo + 0x10);
+  local_300._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b03).val.lo + 0x18);
+  local_2e0._0_8_ = *(undefined8 *)&(<args_0>->b03).val.hi;
+  local_2e0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b03).val.hi + 8);
+  local_2e0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b03).val.hi + 0x10);
+  local_2e0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b03).val.hi + 0x18);
+  local_2c0._0_8_ = *(undefined8 *)&(<args_0>->b13).val.lo;
+  local_2c0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b13).val.lo + 8);
+  local_2c0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b13).val.lo + 0x10);
+  local_2c0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b13).val.lo + 0x18);
+  local_2a0._0_8_ = *(undefined8 *)&(<args_0>->b13).val.hi;
+  local_2a0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b13).val.hi + 8);
+  local_2a0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b13).val.hi + 0x10);
+  local_2a0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b13).val.hi + 0x18);
+  local_280._0_8_ = *(undefined8 *)&(<args_0>->b23).val.lo;
+  local_280._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b23).val.lo + 8);
+  local_280._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b23).val.lo + 0x10);
+  local_280._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b23).val.lo + 0x18);
+  local_260._0_8_ = *(undefined8 *)&(<args_0>->b23).val.hi;
+  local_260._8_8_ = *(undefined8 *)((longlong)&(<args_0>->b23).val.hi + 8);
+  local_260._16_8_ = *(undefined8 *)((longlong)&(<args_0>->b23).val.hi + 0x10);
+  local_260._24_8_ = *(undefined8 *)((longlong)&(<args_0>->b23).val.hi + 0x18);
+  local_240._0_8_ = *(undefined8 *)&(<args_0>->z10).val.lo;
+  local_240._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z10).val.lo + 8);
+  local_240._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z10).val.lo + 0x10);
+  local_240._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z10).val.lo + 0x18);
+  local_220._0_8_ = *(undefined8 *)&(<args_0>->z10).val.hi;
+  local_220._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z10).val.hi + 8);
+  local_220._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z10).val.hi + 0x10);
+  local_220._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z10).val.hi + 0x18);
+  local_200._0_8_ = *(undefined8 *)&(<args_0>->z20).val.lo;
+  local_200._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z20).val.lo + 8);
+  local_200._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z20).val.lo + 0x10);
+  local_200._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z20).val.lo + 0x18);
+  local_1e0._0_8_ = *(undefined8 *)&(<args_0>->z20).val.hi;
+  local_1e0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z20).val.hi + 8);
+  local_1e0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z20).val.hi + 0x10);
+  local_1e0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z20).val.hi + 0x18);
+  local_1c0._0_8_ = *(undefined8 *)&(<args_0>->z11).val.lo;
+  local_1c0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z11).val.lo + 8);
+  local_1c0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z11).val.lo + 0x10);
+  local_1c0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z11).val.lo + 0x18);
+  local_1a0._0_8_ = *(undefined8 *)&(<args_0>->z11).val.hi;
+  local_1a0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z11).val.hi + 8);
+  local_1a0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z11).val.hi + 0x10);
+  local_1a0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z11).val.hi + 0x18);
+  local_180._0_8_ = *(undefined8 *)&(<args_0>->z21).val.lo;
+  local_180._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z21).val.lo + 8);
+  local_180._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z21).val.lo + 0x10);
+  local_180._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z21).val.lo + 0x18);
+  local_160._0_8_ = *(undefined8 *)&(<args_0>->z21).val.hi;
+  local_160._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z21).val.hi + 8);
+  local_160._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z21).val.hi + 0x10);
+  local_160._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z21).val.hi + 0x18);
+  local_140._0_8_ = *(undefined8 *)&(<args_0>->z12).val.lo;
+  local_140._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z12).val.lo + 8);
+  local_140._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z12).val.lo + 0x10);
+  local_140._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z12).val.lo + 0x18);
+  local_120._0_8_ = *(undefined8 *)&(<args_0>->z12).val.hi;
+  local_120._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z12).val.hi + 8);
+  local_120._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z12).val.hi + 0x10);
+  local_120._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z12).val.hi + 0x18);
+  local_100._0_8_ = *(undefined8 *)&(<args_0>->z22).val.lo;
+  local_100._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z22).val.lo + 8);
+  local_100._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z22).val.lo + 0x10);
+  local_100._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z22).val.lo + 0x18);
+  local_e0._0_8_ = *(undefined8 *)&(<args_0>->z22).val.hi;
+  local_e0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z22).val.hi + 8);
+  local_e0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z22).val.hi + 0x10);
+  local_e0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z22).val.hi + 0x18);
+  local_c0._0_8_ = *(undefined8 *)&(<args_0>->z13).val.lo;
+  local_c0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z13).val.lo + 8);
+  local_c0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z13).val.lo + 0x10);
+  local_c0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z13).val.lo + 0x18);
+  local_a0._0_8_ = *(undefined8 *)&(<args_0>->z13).val.hi;
+  local_a0._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z13).val.hi + 8);
+  local_a0._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z13).val.hi + 0x10);
+  local_a0._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z13).val.hi + 0x18);
+  local_80._0_8_ = *(undefined8 *)&(<args_0>->z23).val.lo;
+  local_80._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z23).val.lo + 8);
+  local_80._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z23).val.lo + 0x10);
+  local_80._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z23).val.lo + 0x18);
+  local_60._0_8_ = *(undefined8 *)&(<args_0>->z23).val.hi;
+  local_60._8_8_ = *(undefined8 *)((longlong)&(<args_0>->z23).val.hi + 8);
+  local_60._16_8_ = *(undefined8 *)((longlong)&(<args_0>->z23).val.hi + 0x10);
+  local_60._24_8_ = *(undefined8 *)((longlong)&(<args_0>->z23).val.hi + 0x18);
   fStack_75c = local_760;
   fStack_758 = local_760;
   fStack_754 = local_760;
@@ -2066,74 +2065,73 @@ InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_
   fStack_748 = local_760;
   fStack_744 = local_760;
   InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>
-            (this,param_1,
-             (Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_> *)
-             &local_760);
-  *(undefined8 *)&(param_2->z10).val.lo = local_240._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z10).val.lo + 8) = local_240._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z10).val.lo + 0x10) = local_240._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z10).val.lo + 0x18) = local_240._24_8_;
-  *(undefined8 *)&(param_2->z10).val.hi = local_220._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z10).val.hi + 8) = local_220._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z10).val.hi + 0x10) = local_220._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z10).val.hi + 0x18) = local_220._24_8_;
-  *(undefined8 *)&(param_2->z20).val.lo = local_200._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z20).val.lo + 8) = local_200._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z20).val.lo + 0x10) = local_200._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z20).val.lo + 0x18) = local_200._24_8_;
-  *(undefined8 *)&(param_2->z20).val.hi = local_1e0._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z20).val.hi + 8) = local_1e0._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z20).val.hi + 0x10) = local_1e0._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z20).val.hi + 0x18) = local_1e0._24_8_;
-  *(undefined8 *)&(param_2->z11).val.lo = local_1c0._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z11).val.lo + 8) = local_1c0._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z11).val.lo + 0x10) = local_1c0._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z11).val.lo + 0x18) = local_1c0._24_8_;
-  *(undefined8 *)&(param_2->z11).val.hi = local_1a0._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z11).val.hi + 8) = local_1a0._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z11).val.hi + 0x10) = local_1a0._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z11).val.hi + 0x18) = local_1a0._24_8_;
-  *(undefined8 *)&(param_2->z21).val.lo = local_180._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z21).val.lo + 8) = local_180._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z21).val.lo + 0x10) = local_180._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z21).val.lo + 0x18) = local_180._24_8_;
-  *(undefined8 *)&(param_2->z21).val.hi = local_160._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z21).val.hi + 8) = local_160._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z21).val.hi + 0x10) = local_160._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z21).val.hi + 0x18) = local_160._24_8_;
-  *(undefined8 *)&(param_2->z12).val.lo = local_140._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z12).val.lo + 8) = local_140._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z12).val.lo + 0x10) = local_140._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z12).val.lo + 0x18) = local_140._24_8_;
-  *(undefined8 *)&(param_2->z12).val.hi = local_120._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z12).val.hi + 8) = local_120._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z12).val.hi + 0x10) = local_120._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z12).val.hi + 0x18) = local_120._24_8_;
-  *(undefined8 *)&(param_2->z22).val.lo = local_100._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z22).val.lo + 8) = local_100._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z22).val.lo + 0x10) = local_100._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z22).val.lo + 0x18) = local_100._24_8_;
-  *(undefined8 *)&(param_2->z22).val.hi = local_e0._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z22).val.hi + 8) = local_e0._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z22).val.hi + 0x10) = local_e0._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z22).val.hi + 0x18) = local_e0._24_8_;
-  *(undefined8 *)&(param_2->z13).val.lo = local_c0._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z13).val.lo + 8) = local_c0._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z13).val.lo + 0x10) = local_c0._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z13).val.lo + 0x18) = local_c0._24_8_;
-  *(undefined8 *)&(param_2->z13).val.hi = local_a0._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z13).val.hi + 8) = local_a0._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z13).val.hi + 0x10) = local_a0._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z13).val.hi + 0x18) = local_a0._24_8_;
-  *(undefined8 *)&(param_2->z23).val.lo = local_80._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z23).val.lo + 8) = local_80._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z23).val.lo + 0x10) = local_80._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z23).val.lo + 0x18) = local_80._24_8_;
-  *(undefined8 *)&(param_2->z23).val.hi = local_60._0_8_;
-  *(undefined8 *)((longlong)&(param_2->z23).val.hi + 8) = local_60._8_8_;
-  *(undefined8 *)((longlong)&(param_2->z23).val.hi + 0x10) = local_60._16_8_;
-  *(undefined8 *)((longlong)&(param_2->z23).val.hi + 0x18) = local_60._24_8_;
-  if (param_3 == (GainParams<SD_DSP::AtmosFrame> *)0x0) {
+            (this,src,(Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>
+                       *)&local_760);
+  *(undefined8 *)&(<args_0>->z10).val.lo = local_240._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z10).val.lo + 8) = local_240._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z10).val.lo + 0x10) = local_240._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z10).val.lo + 0x18) = local_240._24_8_;
+  *(undefined8 *)&(<args_0>->z10).val.hi = local_220._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z10).val.hi + 8) = local_220._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z10).val.hi + 0x10) = local_220._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z10).val.hi + 0x18) = local_220._24_8_;
+  *(undefined8 *)&(<args_0>->z20).val.lo = local_200._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z20).val.lo + 8) = local_200._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z20).val.lo + 0x10) = local_200._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z20).val.lo + 0x18) = local_200._24_8_;
+  *(undefined8 *)&(<args_0>->z20).val.hi = local_1e0._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z20).val.hi + 8) = local_1e0._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z20).val.hi + 0x10) = local_1e0._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z20).val.hi + 0x18) = local_1e0._24_8_;
+  *(undefined8 *)&(<args_0>->z11).val.lo = local_1c0._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z11).val.lo + 8) = local_1c0._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z11).val.lo + 0x10) = local_1c0._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z11).val.lo + 0x18) = local_1c0._24_8_;
+  *(undefined8 *)&(<args_0>->z11).val.hi = local_1a0._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z11).val.hi + 8) = local_1a0._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z11).val.hi + 0x10) = local_1a0._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z11).val.hi + 0x18) = local_1a0._24_8_;
+  *(undefined8 *)&(<args_0>->z21).val.lo = local_180._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z21).val.lo + 8) = local_180._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z21).val.lo + 0x10) = local_180._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z21).val.lo + 0x18) = local_180._24_8_;
+  *(undefined8 *)&(<args_0>->z21).val.hi = local_160._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z21).val.hi + 8) = local_160._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z21).val.hi + 0x10) = local_160._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z21).val.hi + 0x18) = local_160._24_8_;
+  *(undefined8 *)&(<args_0>->z12).val.lo = local_140._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z12).val.lo + 8) = local_140._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z12).val.lo + 0x10) = local_140._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z12).val.lo + 0x18) = local_140._24_8_;
+  *(undefined8 *)&(<args_0>->z12).val.hi = local_120._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z12).val.hi + 8) = local_120._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z12).val.hi + 0x10) = local_120._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z12).val.hi + 0x18) = local_120._24_8_;
+  *(undefined8 *)&(<args_0>->z22).val.lo = local_100._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z22).val.lo + 8) = local_100._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z22).val.lo + 0x10) = local_100._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z22).val.lo + 0x18) = local_100._24_8_;
+  *(undefined8 *)&(<args_0>->z22).val.hi = local_e0._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z22).val.hi + 8) = local_e0._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z22).val.hi + 0x10) = local_e0._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z22).val.hi + 0x18) = local_e0._24_8_;
+  *(undefined8 *)&(<args_0>->z13).val.lo = local_c0._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z13).val.lo + 8) = local_c0._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z13).val.lo + 0x10) = local_c0._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z13).val.lo + 0x18) = local_c0._24_8_;
+  *(undefined8 *)&(<args_0>->z13).val.hi = local_a0._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z13).val.hi + 8) = local_a0._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z13).val.hi + 0x10) = local_a0._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z13).val.hi + 0x18) = local_a0._24_8_;
+  *(undefined8 *)&(<args_0>->z23).val.lo = local_80._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z23).val.lo + 8) = local_80._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z23).val.lo + 0x10) = local_80._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z23).val.lo + 0x18) = local_80._24_8_;
+  *(undefined8 *)&(<args_0>->z23).val.hi = local_60._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z23).val.hi + 8) = local_60._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z23).val.hi + 0x10) = local_60._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->z23).val.hi + 0x18) = local_60._24_8_;
+  if (<args_1> == (GainParams<SD_DSP::AtmosFrame> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_functor.h",0x1e3,
                        ASSERT_TYPE_ASSERT,"(std::get< 0 >( outgoing ) != nullptr)","%s");
@@ -2145,7 +2143,7 @@ InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_
 // 142711170  SetParams  (snd/sd_peak_limiter.h:159)
 
 void __thiscall
-SD_DSP::PeakLimiter<16,64>::SetParams(PeakLimiter<16,64> *this,PeakLimiterParams *param_1)
+SD_DSP::PeakLimiter<16,64>::SetParams(PeakLimiter<16,64> *this,PeakLimiterParams *params)
 
 {
   float fVar1;
@@ -2158,21 +2156,21 @@ SD_DSP::PeakLimiter<16,64>::SetParams(PeakLimiter<16,64> *this,PeakLimiterParams
   double dVar8;
   float fVar9;
   
-  this->m_inputGain = param_1->m_inputGain;
-  this->m_outputGain = param_1->m_outputGain;
-  auVar5 = vmaxss_avx(ZEXT416((uint)param_1->m_releaseTimeMin),ZEXT416(0x3dcccccd));
+  this->m_inputGain = params->m_inputGain;
+  this->m_outputGain = params->m_outputGain;
+  auVar5 = vmaxss_avx(ZEXT416((uint)params->m_releaseTimeMin),ZEXT416(0x3dcccccd));
   this->m_releaseRateMin = 1000.0 / auVar5._0_4_;
-  auVar5 = vmaxss_avx(ZEXT416((uint)param_1->m_releaseTimeMax),ZEXT416(0x3dcccccd));
+  auVar5 = vmaxss_avx(ZEXT416((uint)params->m_releaseTimeMax),ZEXT416(0x3dcccccd));
   fVar1 = this->m_rmsRiseFilterCutoff;
   this->m_releaseRateMax = 1000.0 / auVar5._0_4_;
-  fVar2 = param_1->m_rmsRiseFilterCutoff;
+  fVar2 = params->m_rmsRiseFilterCutoff;
   fVar3 = fVar1;
   if (fVar1 != fVar2) {
     this->m_rmsRiseFilterCutoff = fVar2;
     fVar3 = fVar2;
   }
   fVar9 = this->m_rmsFallFilterCutoff;
-  fVar4 = param_1->m_rmsFallFilterCutoff;
+  fVar4 = params->m_rmsFallFilterCutoff;
   if (fVar9 == fVar4) {
     if (fVar1 == fVar2) {
       return;
@@ -2205,8 +2203,8 @@ void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
 InterleaveSumProcessFrom<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>
           (InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
-          Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_> *param_2)
+          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *src,
+          Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_> *func)
 
 {
   uint uVar1;
@@ -2287,22 +2285,22 @@ InterleaveSumProcessFrom<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::A
   local_50 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_5a8;
   pAVar25 = GetData(this);
-  local_520[0] = (param_1->data)._Elems[0];
-  local_520[1] = (param_1->data)._Elems[1];
-  local_520[2] = (param_1->data)._Elems[2];
-  local_520[3] = (param_1->data)._Elems[3];
-  local_500 = (param_1->data)._Elems[4];
-  pfStack_4f8 = (param_1->data)._Elems[5];
-  pfStack_4f0 = (param_1->data)._Elems[6];
-  pfStack_4e8 = (param_1->data)._Elems[7];
-  local_4e0 = (param_1->data)._Elems[8];
-  pfStack_4d8 = (param_1->data)._Elems[9];
-  pfStack_4d0 = (param_1->data)._Elems[10];
-  pfStack_4c8 = (param_1->data)._Elems[0xb];
-  local_4c0 = (param_1->data)._Elems[0xc];
-  pfStack_4b8 = (param_1->data)._Elems[0xd];
-  pfStack_4b0 = (param_1->data)._Elems[0xe];
-  pfStack_4a8 = (param_1->data)._Elems[0xf];
+  local_520[0] = (src->data)._Elems[0];
+  local_520[1] = (src->data)._Elems[1];
+  local_520[2] = (src->data)._Elems[2];
+  local_520[3] = (src->data)._Elems[3];
+  local_500 = (src->data)._Elems[4];
+  pfStack_4f8 = (src->data)._Elems[5];
+  pfStack_4f0 = (src->data)._Elems[6];
+  pfStack_4e8 = (src->data)._Elems[7];
+  local_4e0 = (src->data)._Elems[8];
+  pfStack_4d8 = (src->data)._Elems[9];
+  pfStack_4d0 = (src->data)._Elems[10];
+  pfStack_4c8 = (src->data)._Elems[0xb];
+  local_4c0 = (src->data)._Elems[0xc];
+  pfStack_4b8 = (src->data)._Elems[0xd];
+  pfStack_4b0 = (src->data)._Elems[0xe];
+  pfStack_4a8 = (src->data)._Elems[0xf];
   pTVar28 = &local_460;
   lVar30 = 0x10;
   do {
@@ -2347,13 +2345,13 @@ InterleaveSumProcessFrom<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::A
       lVar30 = 0x10;
       do {
         p_Var26 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(pTVar28);
-        fVar4 = (param_2->gain).m256_f32[1];
-        fVar5 = (param_2->gain).m256_f32[2];
-        fVar6 = (param_2->gain).m256_f32[3];
-        fVar7 = (param_2->gain).m256_f32[4];
-        fVar8 = (param_2->gain).m256_f32[5];
-        fVar9 = (param_2->gain).m256_f32[6];
-        fVar10 = (param_2->gain).m256_f32[7];
+        fVar4 = (func->gain).m256_f32[1];
+        fVar5 = (func->gain).m256_f32[2];
+        fVar6 = (func->gain).m256_f32[3];
+        fVar7 = (func->gain).m256_f32[4];
+        fVar8 = (func->gain).m256_f32[5];
+        fVar9 = (func->gain).m256_f32[6];
+        fVar10 = (func->gain).m256_f32[7];
         fVar11 = p_Var26->m256_f32[1];
         fVar12 = p_Var26->m256_f32[2];
         fVar13 = p_Var26->m256_f32[3];
@@ -2361,7 +2359,7 @@ InterleaveSumProcessFrom<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::A
         fVar15 = p_Var26->m256_f32[5];
         fVar16 = p_Var26->m256_f32[6];
         fVar17 = p_Var26->m256_f32[7];
-        local_4a0 = (param_2->gain).m256_f32[0] * p_Var26[1].m256_f32[0];
+        local_4a0 = (func->gain).m256_f32[0] * p_Var26[1].m256_f32[0];
         fStack_49c = fVar4 * *(float *)((longlong)p_Var26 + 0x24);
         fStack_498 = fVar5 * *(float *)((longlong)p_Var26 + 0x28);
         fStack_494 = fVar6 * *(float *)((longlong)p_Var26 + 0x2c);
@@ -2377,7 +2375,7 @@ InterleaveSumProcessFrom<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::A
         fVar23 = (pAVar25->val).lo.m256_f32[6];
         fVar24 = (pAVar25->val).lo.m256_f32[7];
         (pAVar25->val).lo.m256_f32[0] =
-             (param_2->gain).m256_f32[0] * p_Var26->m256_f32[0] + (pAVar25->val).lo.m256_f32[0];
+             (func->gain).m256_f32[0] * p_Var26->m256_f32[0] + (pAVar25->val).lo.m256_f32[0];
         (pAVar25->val).lo.m256_f32[1] = fVar4 * fVar11 + fVar18;
         (pAVar25->val).lo.m256_f32[2] = fVar5 * fVar12 + fVar19;
         (pAVar25->val).lo.m256_f32[3] = fVar6 * fVar13 + fVar20;
@@ -2433,125 +2431,125 @@ InterleaveSumProcessFrom<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::A
 
 void __cdecl
 SD_SaveEQProcessorParams<SD_DSP::AtmosFrame>
-          (EQ4xParams<SD_DSP::AtmosFrame> *param_1,SndDspBiquad4x8State *param_2)
+          (EQ4xParams<SD_DSP::AtmosFrame> *params,SndDspBiquad4x8State *state)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 0x18);
-  *(undefined8 *)&(param_2->bq0).z1.val.lo = *(undefined8 *)&(param_1->z10).val.lo;
-  *(undefined8 *)((longlong)&(param_2->bq0).z1.val.lo + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq0).z1.val.lo + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq0).z1.val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 0x18);
-  *(undefined8 *)&(param_2->bq0).z1.val.hi = *(undefined8 *)&(param_1->z10).val.hi;
-  *(undefined8 *)((longlong)&(param_2->bq0).z1.val.hi + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq0).z1.val.hi + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq0).z1.val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 0x18);
-  *(undefined8 *)&(param_2->bq0).z2.val.lo = *(undefined8 *)&(param_1->z20).val.lo;
-  *(undefined8 *)((longlong)&(param_2->bq0).z2.val.lo + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq0).z2.val.lo + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq0).z2.val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 0x18);
-  *(undefined8 *)&(param_2->bq0).z2.val.hi = *(undefined8 *)&(param_1->z20).val.hi;
-  *(undefined8 *)((longlong)&(param_2->bq0).z2.val.hi + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq0).z2.val.hi + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq0).z2.val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 0x18);
-  *(undefined8 *)&(param_2->bq1).z1.val.lo = *(undefined8 *)&(param_1->z11).val.lo;
-  *(undefined8 *)((longlong)&(param_2->bq1).z1.val.lo + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq1).z1.val.lo + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq1).z1.val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 0x18);
-  *(undefined8 *)&(param_2->bq1).z1.val.hi = *(undefined8 *)&(param_1->z11).val.hi;
-  *(undefined8 *)((longlong)&(param_2->bq1).z1.val.hi + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq1).z1.val.hi + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq1).z1.val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 0x18);
-  *(undefined8 *)&(param_2->bq1).z2.val.lo = *(undefined8 *)&(param_1->z21).val.lo;
-  *(undefined8 *)((longlong)&(param_2->bq1).z2.val.lo + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq1).z2.val.lo + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq1).z2.val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 0x18);
-  *(undefined8 *)&(param_2->bq1).z2.val.hi = *(undefined8 *)&(param_1->z21).val.hi;
-  *(undefined8 *)((longlong)&(param_2->bq1).z2.val.hi + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq1).z2.val.hi + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq1).z2.val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 0x18);
-  *(undefined8 *)&(param_2->bq2).z1.val.lo = *(undefined8 *)&(param_1->z12).val.lo;
-  *(undefined8 *)((longlong)&(param_2->bq2).z1.val.lo + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq2).z1.val.lo + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq2).z1.val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 0x18);
-  *(undefined8 *)&(param_2->bq2).z1.val.hi = *(undefined8 *)&(param_1->z12).val.hi;
-  *(undefined8 *)((longlong)&(param_2->bq2).z1.val.hi + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq2).z1.val.hi + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq2).z1.val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 0x18);
-  *(undefined8 *)&(param_2->bq2).z2.val.lo = *(undefined8 *)&(param_1->z22).val.lo;
-  *(undefined8 *)((longlong)&(param_2->bq2).z2.val.lo + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq2).z2.val.lo + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq2).z2.val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 0x18);
-  *(undefined8 *)&(param_2->bq2).z2.val.hi = *(undefined8 *)&(param_1->z22).val.hi;
-  *(undefined8 *)((longlong)&(param_2->bq2).z2.val.hi + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq2).z2.val.hi + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq2).z2.val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 0x18);
-  *(undefined8 *)&(param_2->bq3).z1.val.lo = *(undefined8 *)&(param_1->z13).val.lo;
-  *(undefined8 *)((longlong)&(param_2->bq3).z1.val.lo + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq3).z1.val.lo + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq3).z1.val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 0x18);
-  *(undefined8 *)&(param_2->bq3).z1.val.hi = *(undefined8 *)&(param_1->z13).val.hi;
-  *(undefined8 *)((longlong)&(param_2->bq3).z1.val.hi + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq3).z1.val.hi + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq3).z1.val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 0x18);
-  *(undefined8 *)&(param_2->bq3).z2.val.lo = *(undefined8 *)&(param_1->z23).val.lo;
-  *(undefined8 *)((longlong)&(param_2->bq3).z2.val.lo + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq3).z2.val.lo + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq3).z2.val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 0x18);
-  *(undefined8 *)&(param_2->bq3).z2.val.hi = *(undefined8 *)&(param_1->z23).val.hi;
-  *(undefined8 *)((longlong)&(param_2->bq3).z2.val.hi + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->bq3).z2.val.hi + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->bq3).z2.val.hi + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z10).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z10).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z10).val.lo + 0x18);
+  *(undefined8 *)&(state->bq0).z1.val.lo = *(undefined8 *)&(params->z10).val.lo;
+  *(undefined8 *)((longlong)&(state->bq0).z1.val.lo + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq0).z1.val.lo + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq0).z1.val.lo + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z10).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z10).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z10).val.hi + 0x18);
+  *(undefined8 *)&(state->bq0).z1.val.hi = *(undefined8 *)&(params->z10).val.hi;
+  *(undefined8 *)((longlong)&(state->bq0).z1.val.hi + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq0).z1.val.hi + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq0).z1.val.hi + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z20).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z20).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z20).val.lo + 0x18);
+  *(undefined8 *)&(state->bq0).z2.val.lo = *(undefined8 *)&(params->z20).val.lo;
+  *(undefined8 *)((longlong)&(state->bq0).z2.val.lo + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq0).z2.val.lo + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq0).z2.val.lo + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z20).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z20).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z20).val.hi + 0x18);
+  *(undefined8 *)&(state->bq0).z2.val.hi = *(undefined8 *)&(params->z20).val.hi;
+  *(undefined8 *)((longlong)&(state->bq0).z2.val.hi + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq0).z2.val.hi + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq0).z2.val.hi + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z11).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z11).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z11).val.lo + 0x18);
+  *(undefined8 *)&(state->bq1).z1.val.lo = *(undefined8 *)&(params->z11).val.lo;
+  *(undefined8 *)((longlong)&(state->bq1).z1.val.lo + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq1).z1.val.lo + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq1).z1.val.lo + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z11).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z11).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z11).val.hi + 0x18);
+  *(undefined8 *)&(state->bq1).z1.val.hi = *(undefined8 *)&(params->z11).val.hi;
+  *(undefined8 *)((longlong)&(state->bq1).z1.val.hi + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq1).z1.val.hi + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq1).z1.val.hi + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z21).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z21).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z21).val.lo + 0x18);
+  *(undefined8 *)&(state->bq1).z2.val.lo = *(undefined8 *)&(params->z21).val.lo;
+  *(undefined8 *)((longlong)&(state->bq1).z2.val.lo + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq1).z2.val.lo + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq1).z2.val.lo + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z21).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z21).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z21).val.hi + 0x18);
+  *(undefined8 *)&(state->bq1).z2.val.hi = *(undefined8 *)&(params->z21).val.hi;
+  *(undefined8 *)((longlong)&(state->bq1).z2.val.hi + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq1).z2.val.hi + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq1).z2.val.hi + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z12).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z12).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z12).val.lo + 0x18);
+  *(undefined8 *)&(state->bq2).z1.val.lo = *(undefined8 *)&(params->z12).val.lo;
+  *(undefined8 *)((longlong)&(state->bq2).z1.val.lo + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq2).z1.val.lo + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq2).z1.val.lo + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z12).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z12).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z12).val.hi + 0x18);
+  *(undefined8 *)&(state->bq2).z1.val.hi = *(undefined8 *)&(params->z12).val.hi;
+  *(undefined8 *)((longlong)&(state->bq2).z1.val.hi + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq2).z1.val.hi + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq2).z1.val.hi + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z22).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z22).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z22).val.lo + 0x18);
+  *(undefined8 *)&(state->bq2).z2.val.lo = *(undefined8 *)&(params->z22).val.lo;
+  *(undefined8 *)((longlong)&(state->bq2).z2.val.lo + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq2).z2.val.lo + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq2).z2.val.lo + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z22).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z22).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z22).val.hi + 0x18);
+  *(undefined8 *)&(state->bq2).z2.val.hi = *(undefined8 *)&(params->z22).val.hi;
+  *(undefined8 *)((longlong)&(state->bq2).z2.val.hi + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq2).z2.val.hi + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq2).z2.val.hi + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z13).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z13).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z13).val.lo + 0x18);
+  *(undefined8 *)&(state->bq3).z1.val.lo = *(undefined8 *)&(params->z13).val.lo;
+  *(undefined8 *)((longlong)&(state->bq3).z1.val.lo + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq3).z1.val.lo + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq3).z1.val.lo + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z13).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z13).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z13).val.hi + 0x18);
+  *(undefined8 *)&(state->bq3).z1.val.hi = *(undefined8 *)&(params->z13).val.hi;
+  *(undefined8 *)((longlong)&(state->bq3).z1.val.hi + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq3).z1.val.hi + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq3).z1.val.hi + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z23).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z23).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z23).val.lo + 0x18);
+  *(undefined8 *)&(state->bq3).z2.val.lo = *(undefined8 *)&(params->z23).val.lo;
+  *(undefined8 *)((longlong)&(state->bq3).z2.val.lo + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq3).z2.val.lo + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq3).z2.val.lo + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(params->z23).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(params->z23).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(params->z23).val.hi + 0x18);
+  *(undefined8 *)&(state->bq3).z2.val.hi = *(undefined8 *)&(params->z23).val.hi;
+  *(undefined8 *)((longlong)&(state->bq3).z2.val.hi + 8) = uVar1;
+  *(undefined8 *)((longlong)&(state->bq3).z2.val.hi + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(state->bq3).z2.val.hi + 0x18) = uVar3;
   return;
 }
 
@@ -2565,16 +2563,18 @@ void __thiscall
 SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::
 CopySumMultiple<SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>_>
           (SequentialBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
-          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_2)
+          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *<srcs_0>,
+          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *<srcs_1>)
 
 {
   __m256 *p_Var1;
   __m256 *p_Var2;
   __m256 *p_Var3;
-  float *pfVar4;
-  float *pfVar5;
-  int iVar6;
+  float *_outgoing;
+  float *_incoming;
+  int iVar4;
+  float fVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
@@ -2587,15 +2587,13 @@ CopySumMultiple<SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
-  float fVar20;
-  __m256 *p_Var21;
-  __m256 *p_Var22;
-  uint uVar23;
-  ulonglong uVar24;
+  __m256 *p_Var19;
+  __m256 *p_Var20;
+  uint uVar21;
+  ulonglong uVar22;
+  longlong lVar23;
+  longlong lVar24;
   longlong lVar25;
-  longlong lVar26;
-  longlong lVar27;
   undefined1 auStackY_178 [32];
   float *local_138 [4];
   float *local_118;
@@ -2626,476 +2624,476 @@ CopySumMultiple<SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_138[0] = (param_1->data)._Elems[0];
-  local_138[1] = (param_1->data)._Elems[1];
-  local_138[2] = (param_1->data)._Elems[2];
-  local_138[3] = (param_1->data)._Elems[3];
-  local_118 = (param_1->data)._Elems[4];
-  pfStack_110 = (param_1->data)._Elems[5];
-  pfStack_108 = (param_1->data)._Elems[6];
-  pfStack_100 = (param_1->data)._Elems[7];
-  local_f8 = (param_1->data)._Elems[8];
-  pfStack_f0 = (param_1->data)._Elems[9];
-  pfStack_e8 = (param_1->data)._Elems[10];
-  pfStack_e0 = (param_1->data)._Elems[0xb];
-  local_d8 = (param_1->data)._Elems[0xc];
-  pfStack_d0 = (param_1->data)._Elems[0xd];
-  pfStack_c8 = (param_1->data)._Elems[0xe];
-  pfStack_c0 = (param_1->data)._Elems[0xf];
-  local_b8[0] = (param_2->data)._Elems[0];
-  local_b8[1] = (param_2->data)._Elems[1];
-  local_b8[2] = (param_2->data)._Elems[2];
-  local_b8[3] = (param_2->data)._Elems[3];
-  local_98 = (param_2->data)._Elems[4];
-  pfStack_90 = (param_2->data)._Elems[5];
-  pfStack_88 = (param_2->data)._Elems[6];
-  pfStack_80 = (param_2->data)._Elems[7];
-  local_78 = (param_2->data)._Elems[8];
-  pfStack_70 = (param_2->data)._Elems[9];
-  pfStack_68 = (param_2->data)._Elems[10];
-  pfStack_60 = (param_2->data)._Elems[0xb];
-  local_58 = (param_2->data)._Elems[0xc];
-  pfStack_50 = (param_2->data)._Elems[0xd];
-  pfStack_48 = (param_2->data)._Elems[0xe];
-  pfStack_40 = (param_2->data)._Elems[0xf];
-  lVar25 = (longlong)local_b8 - (longlong)this;
-  lVar27 = (longlong)local_138 - (longlong)this;
-  lVar26 = 0x10;
+  local_138[0] = (<srcs_0>->data)._Elems[0];
+  local_138[1] = (<srcs_0>->data)._Elems[1];
+  local_138[2] = (<srcs_0>->data)._Elems[2];
+  local_138[3] = (<srcs_0>->data)._Elems[3];
+  local_118 = (<srcs_0>->data)._Elems[4];
+  pfStack_110 = (<srcs_0>->data)._Elems[5];
+  pfStack_108 = (<srcs_0>->data)._Elems[6];
+  pfStack_100 = (<srcs_0>->data)._Elems[7];
+  local_f8 = (<srcs_0>->data)._Elems[8];
+  pfStack_f0 = (<srcs_0>->data)._Elems[9];
+  pfStack_e8 = (<srcs_0>->data)._Elems[10];
+  pfStack_e0 = (<srcs_0>->data)._Elems[0xb];
+  local_d8 = (<srcs_0>->data)._Elems[0xc];
+  pfStack_d0 = (<srcs_0>->data)._Elems[0xd];
+  pfStack_c8 = (<srcs_0>->data)._Elems[0xe];
+  pfStack_c0 = (<srcs_0>->data)._Elems[0xf];
+  local_b8[0] = (<srcs_1>->data)._Elems[0];
+  local_b8[1] = (<srcs_1>->data)._Elems[1];
+  local_b8[2] = (<srcs_1>->data)._Elems[2];
+  local_b8[3] = (<srcs_1>->data)._Elems[3];
+  local_98 = (<srcs_1>->data)._Elems[4];
+  pfStack_90 = (<srcs_1>->data)._Elems[5];
+  pfStack_88 = (<srcs_1>->data)._Elems[6];
+  pfStack_80 = (<srcs_1>->data)._Elems[7];
+  local_78 = (<srcs_1>->data)._Elems[8];
+  pfStack_70 = (<srcs_1>->data)._Elems[9];
+  pfStack_68 = (<srcs_1>->data)._Elems[10];
+  pfStack_60 = (<srcs_1>->data)._Elems[0xb];
+  local_58 = (<srcs_1>->data)._Elems[0xc];
+  pfStack_50 = (<srcs_1>->data)._Elems[0xd];
+  pfStack_48 = (<srcs_1>->data)._Elems[0xe];
+  pfStack_40 = (<srcs_1>->data)._Elems[0xf];
+  lVar23 = (longlong)local_b8 - (longlong)this;
+  lVar25 = (longlong)local_138 - (longlong)this;
+  lVar24 = 0x10;
   while( true ) {
-    pfVar4 = *(float **)this;
-    if (pfVar4 == (float *)0x0) {
+    _outgoing = *(float **)this;
+    if (_outgoing == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0xd7
                          ,ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
     }
-    pfVar5 = *(float **)(lVar27 + (longlong)this);
-    if (pfVar5 == (float *)0x0) break;
-    RawCopy<256>(pfVar4,pfVar5);
-    p_Var21 = RegisterTraits<__m256>::Upcast(pfVar4);
-    p_Var22 = RegisterTraits<__m256>::Upcast(*(float **)(lVar25 + (longlong)this));
-    uVar24 = 2;
+    _incoming = *(float **)(lVar25 + (longlong)this);
+    if (_incoming == (float *)0x0) break;
+    RawCopy<256>(_outgoing,_incoming);
+    p_Var19 = RegisterTraits<__m256>::Upcast(_outgoing);
+    p_Var20 = RegisterTraits<__m256>::Upcast(*(float **)(lVar23 + (longlong)this));
+    uVar22 = 2;
     do {
-      iVar6 = (int)uVar24;
-      uVar23 = iVar6 - 2;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      iVar4 = (int)uVar22;
+      uVar21 = iVar4 - 2;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 - 1;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 - 1;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      p_Var1 = p_Var22 + uVar24;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar24;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar24;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      p_Var1 = p_Var20 + uVar22;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar22;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar22;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 1;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 1;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 2;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 2;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 3;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 3;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 4;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 4;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 5;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 5;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 6;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 6;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 7;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 7;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 8;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 8;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 9;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 9;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 10;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 10;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 0xb;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 0xb;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 0xc;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 0xc;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar23 = iVar6 + 0xd;
-      p_Var1 = p_Var22 + uVar23;
-      fVar7 = p_Var1->m256_f32[1];
-      fVar8 = p_Var1->m256_f32[2];
-      fVar9 = p_Var1->m256_f32[3];
-      fVar10 = p_Var1->m256_f32[4];
-      fVar11 = p_Var1->m256_f32[5];
-      fVar12 = p_Var1->m256_f32[6];
-      fVar13 = p_Var1->m256_f32[7];
-      p_Var2 = p_Var21 + uVar23;
-      fVar14 = p_Var2->m256_f32[1];
-      fVar15 = p_Var2->m256_f32[2];
-      fVar16 = p_Var2->m256_f32[3];
-      fVar17 = p_Var2->m256_f32[4];
-      fVar18 = p_Var2->m256_f32[5];
-      fVar19 = p_Var2->m256_f32[6];
-      fVar20 = p_Var2->m256_f32[7];
-      p_Var3 = p_Var21 + uVar23;
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar21 = iVar4 + 0xd;
+      p_Var1 = p_Var20 + uVar21;
+      fVar5 = p_Var1->m256_f32[1];
+      fVar6 = p_Var1->m256_f32[2];
+      fVar7 = p_Var1->m256_f32[3];
+      fVar8 = p_Var1->m256_f32[4];
+      fVar9 = p_Var1->m256_f32[5];
+      fVar10 = p_Var1->m256_f32[6];
+      fVar11 = p_Var1->m256_f32[7];
+      p_Var2 = p_Var19 + uVar21;
+      fVar12 = p_Var2->m256_f32[1];
+      fVar13 = p_Var2->m256_f32[2];
+      fVar14 = p_Var2->m256_f32[3];
+      fVar15 = p_Var2->m256_f32[4];
+      fVar16 = p_Var2->m256_f32[5];
+      fVar17 = p_Var2->m256_f32[6];
+      fVar18 = p_Var2->m256_f32[7];
+      p_Var3 = p_Var19 + uVar21;
       p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-      p_Var3->m256_f32[1] = fVar7 + fVar14;
-      p_Var3->m256_f32[2] = fVar8 + fVar15;
-      p_Var3->m256_f32[3] = fVar9 + fVar16;
-      p_Var3->m256_f32[4] = fVar10 + fVar17;
-      p_Var3->m256_f32[5] = fVar11 + fVar18;
-      p_Var3->m256_f32[6] = fVar12 + fVar19;
-      p_Var3->m256_f32[7] = fVar13 + fVar20;
-      uVar24 = (ulonglong)(iVar6 + 0x10);
-    } while (iVar6 + 0xeU < 0x20);
+      p_Var3->m256_f32[1] = fVar5 + fVar12;
+      p_Var3->m256_f32[2] = fVar6 + fVar13;
+      p_Var3->m256_f32[3] = fVar7 + fVar14;
+      p_Var3->m256_f32[4] = fVar8 + fVar15;
+      p_Var3->m256_f32[5] = fVar9 + fVar16;
+      p_Var3->m256_f32[6] = fVar10 + fVar17;
+      p_Var3->m256_f32[7] = fVar11 + fVar18;
+      uVar22 = (ulonglong)(iVar4 + 0x10);
+    } while (iVar4 + 0xeU < 0x20);
     this = (SequentialBufferRefType<SD_DSP::AtmosFrame,256> *)((longlong)this + 8);
-    lVar26 = lVar26 + -1;
-    if (lVar26 == 0) {
+    lVar24 = lVar24 + -1;
+    if (lVar24 == 0) {
       return;
     }
   }
@@ -3114,16 +3112,17 @@ void __thiscall
 SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::
 CopySumMultiple<SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>_>
           (SequentialBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
-          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_2,
-          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_3,
-          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_4)
+          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *<srcs_0>,
+          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *<srcs_1>,
+          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *<srcs_2>,
+          ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *<srcs_3>)
 
 {
   __m256 *p_Var1;
   __m256 *p_Var2;
   __m256 *p_Var3;
-  float *pfVar4;
+  float *_outgoing;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
@@ -3137,15 +3136,14 @@ CopySumMultiple<SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
+  __m256 *p_Var18;
   __m256 *p_Var19;
-  __m256 *p_Var20;
-  uint uVar21;
-  longlong lVar22;
-  float **ppfVar23;
-  uint uVar24;
-  longlong lVar25;
-  float **ppfVar26;
+  uint uVar20;
+  longlong lVar21;
+  float **ppfVar22;
+  uint uVar23;
+  longlong lVar24;
+  float **ppfVar25;
   undefined1 auStackY_278 [32];
   float *local_238 [4];
   float *local_218;
@@ -3211,512 +3209,512 @@ CopySumMultiple<SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_278;
-  local_238[0] = (param_1->data)._Elems[0];
-  local_238[1] = (param_1->data)._Elems[1];
-  local_238[2] = (param_1->data)._Elems[2];
-  local_238[3] = (param_1->data)._Elems[3];
-  local_218 = (param_1->data)._Elems[4];
-  pfStack_210 = (param_1->data)._Elems[5];
-  pfStack_208 = (param_1->data)._Elems[6];
-  pfStack_200 = (param_1->data)._Elems[7];
-  local_1f8 = (param_1->data)._Elems[8];
-  pfStack_1f0 = (param_1->data)._Elems[9];
-  pfStack_1e8 = (param_1->data)._Elems[10];
-  pfStack_1e0 = (param_1->data)._Elems[0xb];
-  local_1d8 = (param_1->data)._Elems[0xc];
-  pfStack_1d0 = (param_1->data)._Elems[0xd];
-  pfStack_1c8 = (param_1->data)._Elems[0xe];
-  pfStack_1c0 = (param_1->data)._Elems[0xf];
-  local_1b8 = (param_2->data)._Elems[0];
-  pfStack_1b0 = (param_2->data)._Elems[1];
-  pfStack_1a8 = (param_2->data)._Elems[2];
-  pfStack_1a0 = (param_2->data)._Elems[3];
-  local_198 = (param_2->data)._Elems[4];
-  pfStack_190 = (param_2->data)._Elems[5];
-  pfStack_188 = (param_2->data)._Elems[6];
-  pfStack_180 = (param_2->data)._Elems[7];
-  local_178 = (param_2->data)._Elems[8];
-  pfStack_170 = (param_2->data)._Elems[9];
-  pfStack_168 = (param_2->data)._Elems[10];
-  pfStack_160 = (param_2->data)._Elems[0xb];
-  local_158 = (param_2->data)._Elems[0xc];
-  pfStack_150 = (param_2->data)._Elems[0xd];
-  pfStack_148 = (param_2->data)._Elems[0xe];
-  pfStack_140 = (param_2->data)._Elems[0xf];
-  local_138 = (param_3->data)._Elems[0];
-  pfStack_130 = (param_3->data)._Elems[1];
-  pfStack_128 = (param_3->data)._Elems[2];
-  pfStack_120 = (param_3->data)._Elems[3];
-  local_118 = (param_3->data)._Elems[4];
-  pfStack_110 = (param_3->data)._Elems[5];
-  pfStack_108 = (param_3->data)._Elems[6];
-  pfStack_100 = (param_3->data)._Elems[7];
-  local_f8 = (param_3->data)._Elems[8];
-  pfStack_f0 = (param_3->data)._Elems[9];
-  pfStack_e8 = (param_3->data)._Elems[10];
-  pfStack_e0 = (param_3->data)._Elems[0xb];
-  local_d8 = (param_3->data)._Elems[0xc];
-  pfStack_d0 = (param_3->data)._Elems[0xd];
-  pfStack_c8 = (param_3->data)._Elems[0xe];
-  pfStack_c0 = (param_3->data)._Elems[0xf];
-  local_b8 = (param_4->data)._Elems[0];
-  pfStack_b0 = (param_4->data)._Elems[1];
-  pfStack_a8 = (param_4->data)._Elems[2];
-  pfStack_a0 = (param_4->data)._Elems[3];
-  local_98 = (param_4->data)._Elems[4];
-  pfStack_90 = (param_4->data)._Elems[5];
-  pfStack_88 = (param_4->data)._Elems[6];
-  pfStack_80 = (param_4->data)._Elems[7];
-  local_78 = (param_4->data)._Elems[8];
-  pfStack_70 = (param_4->data)._Elems[9];
-  pfStack_68 = (param_4->data)._Elems[10];
-  pfStack_60 = (param_4->data)._Elems[0xb];
-  local_58 = (param_4->data)._Elems[0xc];
-  pfStack_50 = (param_4->data)._Elems[0xd];
-  pfStack_48 = (param_4->data)._Elems[0xe];
-  pfStack_40 = (param_4->data)._Elems[0xf];
-  ppfVar26 = local_238;
-  lVar25 = 0x10;
+  local_238[0] = (<srcs_0>->data)._Elems[0];
+  local_238[1] = (<srcs_0>->data)._Elems[1];
+  local_238[2] = (<srcs_0>->data)._Elems[2];
+  local_238[3] = (<srcs_0>->data)._Elems[3];
+  local_218 = (<srcs_0>->data)._Elems[4];
+  pfStack_210 = (<srcs_0>->data)._Elems[5];
+  pfStack_208 = (<srcs_0>->data)._Elems[6];
+  pfStack_200 = (<srcs_0>->data)._Elems[7];
+  local_1f8 = (<srcs_0>->data)._Elems[8];
+  pfStack_1f0 = (<srcs_0>->data)._Elems[9];
+  pfStack_1e8 = (<srcs_0>->data)._Elems[10];
+  pfStack_1e0 = (<srcs_0>->data)._Elems[0xb];
+  local_1d8 = (<srcs_0>->data)._Elems[0xc];
+  pfStack_1d0 = (<srcs_0>->data)._Elems[0xd];
+  pfStack_1c8 = (<srcs_0>->data)._Elems[0xe];
+  pfStack_1c0 = (<srcs_0>->data)._Elems[0xf];
+  local_1b8 = (<srcs_1>->data)._Elems[0];
+  pfStack_1b0 = (<srcs_1>->data)._Elems[1];
+  pfStack_1a8 = (<srcs_1>->data)._Elems[2];
+  pfStack_1a0 = (<srcs_1>->data)._Elems[3];
+  local_198 = (<srcs_1>->data)._Elems[4];
+  pfStack_190 = (<srcs_1>->data)._Elems[5];
+  pfStack_188 = (<srcs_1>->data)._Elems[6];
+  pfStack_180 = (<srcs_1>->data)._Elems[7];
+  local_178 = (<srcs_1>->data)._Elems[8];
+  pfStack_170 = (<srcs_1>->data)._Elems[9];
+  pfStack_168 = (<srcs_1>->data)._Elems[10];
+  pfStack_160 = (<srcs_1>->data)._Elems[0xb];
+  local_158 = (<srcs_1>->data)._Elems[0xc];
+  pfStack_150 = (<srcs_1>->data)._Elems[0xd];
+  pfStack_148 = (<srcs_1>->data)._Elems[0xe];
+  pfStack_140 = (<srcs_1>->data)._Elems[0xf];
+  local_138 = (<srcs_2>->data)._Elems[0];
+  pfStack_130 = (<srcs_2>->data)._Elems[1];
+  pfStack_128 = (<srcs_2>->data)._Elems[2];
+  pfStack_120 = (<srcs_2>->data)._Elems[3];
+  local_118 = (<srcs_2>->data)._Elems[4];
+  pfStack_110 = (<srcs_2>->data)._Elems[5];
+  pfStack_108 = (<srcs_2>->data)._Elems[6];
+  pfStack_100 = (<srcs_2>->data)._Elems[7];
+  local_f8 = (<srcs_2>->data)._Elems[8];
+  pfStack_f0 = (<srcs_2>->data)._Elems[9];
+  pfStack_e8 = (<srcs_2>->data)._Elems[10];
+  pfStack_e0 = (<srcs_2>->data)._Elems[0xb];
+  local_d8 = (<srcs_2>->data)._Elems[0xc];
+  pfStack_d0 = (<srcs_2>->data)._Elems[0xd];
+  pfStack_c8 = (<srcs_2>->data)._Elems[0xe];
+  pfStack_c0 = (<srcs_2>->data)._Elems[0xf];
+  local_b8 = (<srcs_3>->data)._Elems[0];
+  pfStack_b0 = (<srcs_3>->data)._Elems[1];
+  pfStack_a8 = (<srcs_3>->data)._Elems[2];
+  pfStack_a0 = (<srcs_3>->data)._Elems[3];
+  local_98 = (<srcs_3>->data)._Elems[4];
+  pfStack_90 = (<srcs_3>->data)._Elems[5];
+  pfStack_88 = (<srcs_3>->data)._Elems[6];
+  pfStack_80 = (<srcs_3>->data)._Elems[7];
+  local_78 = (<srcs_3>->data)._Elems[8];
+  pfStack_70 = (<srcs_3>->data)._Elems[9];
+  pfStack_68 = (<srcs_3>->data)._Elems[10];
+  pfStack_60 = (<srcs_3>->data)._Elems[0xb];
+  local_58 = (<srcs_3>->data)._Elems[0xc];
+  pfStack_50 = (<srcs_3>->data)._Elems[0xd];
+  pfStack_48 = (<srcs_3>->data)._Elems[0xe];
+  pfStack_40 = (<srcs_3>->data)._Elems[0xf];
+  ppfVar25 = local_238;
+  lVar24 = 0x10;
   while( true ) {
-    pfVar4 = *(float **)((longlong)ppfVar26 + ((longlong)this - (longlong)local_238));
-    if (pfVar4 == (float *)0x0) {
+    _outgoing = *(float **)((longlong)ppfVar25 + ((longlong)this - (longlong)local_238));
+    if (_outgoing == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h",0xd7
                          ,ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
     }
-    if (*ppfVar26 == (float *)0x0) break;
-    RawCopy<256>(pfVar4,*ppfVar26);
-    lVar22 = 3;
-    ppfVar23 = ppfVar26;
+    if (*ppfVar25 == (float *)0x0) break;
+    RawCopy<256>(_outgoing,*ppfVar25);
+    lVar21 = 3;
+    ppfVar22 = ppfVar25;
     do {
-      ppfVar23 = ppfVar23 + 0x10;
-      p_Var19 = RegisterTraits<__m256>::Upcast(pfVar4);
-      p_Var20 = RegisterTraits<__m256>::Upcast(*ppfVar23);
-      uVar21 = 2;
+      ppfVar22 = ppfVar22 + 0x10;
+      p_Var18 = RegisterTraits<__m256>::Upcast(_outgoing);
+      p_Var19 = RegisterTraits<__m256>::Upcast(*ppfVar22);
+      uVar20 = 2;
       do {
-        uVar24 = uVar21 - 2;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        uVar23 = uVar20 - 2;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 - 1;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 - 1;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        p_Var1 = p_Var20 + uVar21;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar21;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar21;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        p_Var1 = p_Var19 + uVar20;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar20;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar20;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 1;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 1;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 2;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 2;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 3;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 3;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 4;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 4;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 5;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 5;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 6;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 6;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 7;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 7;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 8;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 8;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 9;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 9;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 10;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 10;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 0xb;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 0xb;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 0xc;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 0xc;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 0xd;
-        p_Var1 = p_Var20 + uVar24;
-        fVar5 = p_Var1->m256_f32[1];
-        fVar6 = p_Var1->m256_f32[2];
-        fVar7 = p_Var1->m256_f32[3];
-        fVar8 = p_Var1->m256_f32[4];
-        fVar9 = p_Var1->m256_f32[5];
-        fVar10 = p_Var1->m256_f32[6];
-        fVar11 = p_Var1->m256_f32[7];
-        p_Var2 = p_Var19 + uVar24;
-        fVar12 = p_Var2->m256_f32[1];
-        fVar13 = p_Var2->m256_f32[2];
-        fVar14 = p_Var2->m256_f32[3];
-        fVar15 = p_Var2->m256_f32[4];
-        fVar16 = p_Var2->m256_f32[5];
-        fVar17 = p_Var2->m256_f32[6];
-        fVar18 = p_Var2->m256_f32[7];
-        p_Var3 = p_Var19 + uVar24;
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 0xd;
+        p_Var1 = p_Var19 + uVar23;
+        fVar4 = p_Var1->m256_f32[1];
+        fVar5 = p_Var1->m256_f32[2];
+        fVar6 = p_Var1->m256_f32[3];
+        fVar7 = p_Var1->m256_f32[4];
+        fVar8 = p_Var1->m256_f32[5];
+        fVar9 = p_Var1->m256_f32[6];
+        fVar10 = p_Var1->m256_f32[7];
+        p_Var2 = p_Var18 + uVar23;
+        fVar11 = p_Var2->m256_f32[1];
+        fVar12 = p_Var2->m256_f32[2];
+        fVar13 = p_Var2->m256_f32[3];
+        fVar14 = p_Var2->m256_f32[4];
+        fVar15 = p_Var2->m256_f32[5];
+        fVar16 = p_Var2->m256_f32[6];
+        fVar17 = p_Var2->m256_f32[7];
+        p_Var3 = p_Var18 + uVar23;
         p_Var3->m256_f32[0] = p_Var1->m256_f32[0] + p_Var2->m256_f32[0];
-        p_Var3->m256_f32[1] = fVar5 + fVar12;
-        p_Var3->m256_f32[2] = fVar6 + fVar13;
-        p_Var3->m256_f32[3] = fVar7 + fVar14;
-        p_Var3->m256_f32[4] = fVar8 + fVar15;
-        p_Var3->m256_f32[5] = fVar9 + fVar16;
-        p_Var3->m256_f32[6] = fVar10 + fVar17;
-        p_Var3->m256_f32[7] = fVar11 + fVar18;
-        uVar24 = uVar21 + 0xe;
-        uVar21 = uVar21 + 0x10;
-      } while (uVar24 < 0x20);
-      lVar22 = lVar22 + -1;
-    } while (lVar22 != 0);
-    ppfVar26 = ppfVar26 + 1;
-    lVar25 = lVar25 + -1;
-    if (lVar25 == 0) {
+        p_Var3->m256_f32[1] = fVar4 + fVar11;
+        p_Var3->m256_f32[2] = fVar5 + fVar12;
+        p_Var3->m256_f32[3] = fVar6 + fVar13;
+        p_Var3->m256_f32[4] = fVar7 + fVar14;
+        p_Var3->m256_f32[5] = fVar8 + fVar15;
+        p_Var3->m256_f32[6] = fVar9 + fVar16;
+        p_Var3->m256_f32[7] = fVar10 + fVar17;
+        uVar23 = uVar20 + 0xe;
+        uVar20 = uVar20 + 0x10;
+      } while (uVar23 < 0x20);
+      lVar21 = lVar21 + -1;
+    } while (lVar21 != 0);
+    ppfVar25 = ppfVar25 + 1;
+    lVar24 = lVar24 + -1;
+    if (lVar24 == 0) {
       return;
     }
   }
@@ -3732,7 +3730,7 @@ CopySumMultiple<SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-SD_DSP::PeakLimiter<16,64>::Process(PeakLimiter<16,64> *this,float *param_1,uint param_2)
+SD_DSP::PeakLimiter<16,64>::Process(PeakLimiter<16,64> *this,float *inout_pBuffer,uint sampleCount)
 
 {
   float *pfVar1;
@@ -3796,17 +3794,17 @@ SD_DSP::PeakLimiter<16,64>::Process(PeakLimiter<16,64> *this,float *param_1,uint
   local_78.m128_f32[1] = local_78.m128_f32[0];
   local_78.m128_f32[2] = local_78.m128_f32[0];
   local_78.m128_f32[3] = local_78.m128_f32[0];
-  if (param_2 << 4 != 0) {
+  if (sampleCount << 4 != 0) {
     do {
       ProcessSingleChannelFrame
-                (this,param_1 + uVar6,(float4 *)&local_48,(float4 *)&local_58,(float4 *)&local_68,
-                 (float4 *)&local_78,(float4 *)&local_88,(float4 *)&local_98,(float4 *)&local_a8,
-                 (float4 *)&local_b8,(float4 *)&local_c8,(float4 *)&local_d8,(float4 *)&local_108,
-                 (float4 *)&local_f8,(float4 *)&local_e8,uVar7);
+                (this,inout_pBuffer + uVar6,(float4 *)&local_48,(float4 *)&local_58,
+                 (float4 *)&local_68,(float4 *)&local_78,(float4 *)&local_88,(float4 *)&local_98,
+                 (float4 *)&local_a8,(float4 *)&local_b8,(float4 *)&local_c8,(float4 *)&local_d8,
+                 (float4 *)&local_108,(float4 *)&local_f8,(float4 *)&local_e8,uVar7);
       uVar5 = (int)uVar6 + 0x10;
       uVar6 = (ulonglong)uVar5;
       uVar7 = uVar7 + 1 & 0x3f;
-    } while (uVar5 < param_2 << 4);
+    } while (uVar5 < sampleCount << 4);
   }
   this->m_currentGain = local_108.m128_f32[0];
   this->m_storedReleaseScalar = local_f8.m128_f32[0];
@@ -3861,9 +3859,10 @@ SD_DSP::PeakLimiter<16,64>::Process(PeakLimiter<16,64> *this,float *param_1,uint
 
 void __cdecl
 SD_ProcessMasterBusInPlace
-          (InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *param_1,SndMasterEqParamBank *param_2,
-          SndDspBiquad4x8State *param_3,SndDynamicsParams *param_4,SndPeakLimiterParams *param_5,
-          sd_mix_master_dynamics_state *param_6,SndDspDynamicsMeter *param_7,bool param_8)
+          (InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *inOut,SndMasterEqParamBank *eqParam,
+          SndDspBiquad4x8State *eqState,SndDynamicsParams *dynParams,
+          SndPeakLimiterParams *peakLimitParams,sd_mix_master_dynamics_state *dynState,
+          SndDspDynamicsMeter *meter,bool recompute)
 
 {
   undefined8 *puVar1;
@@ -4020,33 +4019,33 @@ SD_ProcessMasterBusInPlace
   uStack_40 = 0x14270ec86;
   local_48 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1928;
-  local_18d0 = param_7;
+  local_18d0 = meter;
   Sys_ProfBeginNamedEvent(0xffffd700,"SD_ProcessMasterBusInPlace");
   pEVar7 = SD_GetEQProcessorParams<SD_DSP::AtmosFrame>
-                     ((EQ4xParams<SD_DSP::AtmosFrame> *)&local_18c0,param_2,param_3,param_8);
+                     ((EQ4xParams<SD_DSP::AtmosFrame> *)&local_18c0,eqParam,eqState,recompute);
   memcpy(&local_ec0,pEVar7,0x700);
   SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>::EQ4xParams<SD_DSP::AtmosFrame>
             (&local_760,(EQ4xParams<SD_DSP::AtmosFrame> *)&local_ec0);
-  if ((param_4 == (SndDynamicsParams *)0x0) || (param_4->enable == 0)) {
+  if ((dynParams == (SndDynamicsParams *)0x0) || (dynParams->enable == 0)) {
     SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
     Process<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>,SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>_*>
-              (param_1,&local_760);
+              (inOut,&local_760);
     pEVar7 = SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>::EQ4xParams<SD_DSP::AtmosFrame>
                        ((EQ4xParams<SD_DSP::AtmosFrame> *)&local_ec0,&local_760);
-    SD_SaveEQProcessorParams<SD_DSP::AtmosFrame>(pEVar7,param_3);
-    if (param_7 != (SndDspDynamicsMeter *)0x0) {
-      memset(param_7,0,0x100);
+    SD_SaveEQProcessorParams<SD_DSP::AtmosFrame>(pEVar7,eqState);
+    if (meter != (SndDspDynamicsMeter *)0x0) {
+      memset(meter,0,0x100);
     }
   }
   else {
-    if (param_6 == (sd_mix_master_dynamics_state *)0x0) {
+    if (dynState == (sd_mix_master_dynamics_state *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_master.cpp",0xf4,
                          ASSERT_TYPE_ASSERT,"(dynState != nullptr)","%s");
     }
-    SD_UpdateBusDynamicsState(param_4,param_6,param_8);
+    SD_UpdateBusDynamicsState(dynParams,dynState,recompute);
     Sys_ProfBeginNamedEvent(0xffff69b4,"sd_Compressor");
-    local_18dc[0].gain = (param_6->dynamicsComp8).preGain;
+    local_18dc[0].gain = (dynState->dynamicsComp8).preGain;
     local_ee0 = 0x43800000;
     local_11c0 = (__m256)ZEXT1232(ZEXT812(0));
     local_1180 = CONCAT44(uStack_edc,0x43800000);
@@ -4063,7 +4062,7 @@ SD_ProcessMasterBusInPlace
     Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_><SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>_*,SD_DSP::GainParams<SD_DSP::AtmosFrame>_*,SD_DSP::RMSFinderParams<SD_DSP::AtmosFrame>_*,std::nullptr_t>
               (&local_ec0,&local_760,local_18dc,(RMSFinderParams<SD_DSP::AtmosFrame> *)&local_1160,
                (void *)0x0);
-    if (param_1->data == (AtmosFrame *)0x0) {
+    if (inOut->data == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h",
                          0xea,ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
@@ -4072,7 +4071,7 @@ SD_ProcessMasterBusInPlace
     lVar13 = 0;
     lVar15 = 0x100;
     do {
-      pAVar11 = param_1->data;
+      pAVar11 = inOut->data;
       pTVar8 = SD_DSP::
                Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>
                ::Eval(&local_ec0,(TransientType *)&local_11c0,
@@ -4111,17 +4110,17 @@ SD_ProcessMasterBusInPlace
                 *)&local_11c0);
     pEVar7 = SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>::EQ4xParams<SD_DSP::AtmosFrame>
                        ((EQ4xParams<SD_DSP::AtmosFrame> *)&local_ec0,&local_760);
-    SD_SaveEQProcessorParams<SD_DSP::AtmosFrame>(pEVar7,param_3);
-    *(undefined8 *)&(param_6->dynamicsComp8).peak.val.lo = local_1160._0_8_;
-    *(undefined8 *)((longlong)&(param_6->dynamicsComp8).peak.val.lo + 8) = local_1160._8_8_;
-    *(undefined8 *)((longlong)&(param_6->dynamicsComp8).peak.val.lo + 0x10) = local_1160._16_8_;
-    *(undefined8 *)((longlong)&(param_6->dynamicsComp8).peak.val.lo + 0x18) = local_1160._24_8_;
-    *(undefined8 *)&(param_6->dynamicsComp8).peak.val.hi = local_1140._0_8_;
-    *(undefined8 *)((longlong)&(param_6->dynamicsComp8).peak.val.hi + 8) = local_1140._8_8_;
-    *(undefined8 *)((longlong)&(param_6->dynamicsComp8).peak.val.hi + 0x10) = local_1140._16_8_;
-    *(undefined8 *)((longlong)&(param_6->dynamicsComp8).peak.val.hi + 0x18) = local_1140._24_8_;
+    SD_SaveEQProcessorParams<SD_DSP::AtmosFrame>(pEVar7,eqState);
+    *(undefined8 *)&(dynState->dynamicsComp8).peak.val.lo = local_1160._0_8_;
+    *(undefined8 *)((longlong)&(dynState->dynamicsComp8).peak.val.lo + 8) = local_1160._8_8_;
+    *(undefined8 *)((longlong)&(dynState->dynamicsComp8).peak.val.lo + 0x10) = local_1160._16_8_;
+    *(undefined8 *)((longlong)&(dynState->dynamicsComp8).peak.val.lo + 0x18) = local_1160._24_8_;
+    *(undefined8 *)&(dynState->dynamicsComp8).peak.val.hi = local_1140._0_8_;
+    *(undefined8 *)((longlong)&(dynState->dynamicsComp8).peak.val.hi + 8) = local_1140._8_8_;
+    *(undefined8 *)((longlong)&(dynState->dynamicsComp8).peak.val.hi + 0x10) = local_1140._16_8_;
+    *(undefined8 *)((longlong)&(dynState->dynamicsComp8).peak.val.hi + 0x18) = local_1140._24_8_;
     pRVar9 = SD_GetBusDynamicsCompressorParams<SD_DSP::AtmosFrame>
-                       ((RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&local_ec0,param_6);
+                       ((RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&local_ec0,dynState);
     lVar13 = 3;
     p_Var6 = &local_18c0;
     do {
@@ -4241,23 +4240,23 @@ SD_ProcessMasterBusInPlace
     uStack_f28 = uStack_16e8;
     SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
     Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>,SD_DSP::RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame>_*>
-              (param_1,(RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&local_1100);
+              (inOut,(RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&local_1100);
     SD_SaveCompressorParams<SD_DSP::AtmosFrame>
-              ((RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&local_1100,param_6,local_18d0);
+              ((RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&local_1100,dynState,local_18d0);
     Sys_ProfEndNamedEvent();
   }
-  if (param_5 == (SndPeakLimiterParams *)0x0) {
+  if (peakLimitParams == (SndPeakLimiterParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_master.cpp",0x10e,
                        ASSERT_TYPE_ASSERT,"(peakLimitParams != nullptr)","%s");
   }
-  if (param_8) {
-    SD_UpdateBusPeakLimiterState(param_5,param_6);
+  if (recompute) {
+    SD_UpdateBusPeakLimiterState(peakLimitParams,dynState);
   }
-  if (param_5->enable != 0) {
+  if (peakLimitParams->enable != 0) {
     Sys_ProfBeginNamedEvent(0xffd8bfd8,"sd_PeakLimiter");
-    pAVar11 = SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::GetData(param_1);
-    SD_DSP::PeakLimiter<16,64>::Process(&param_6->peakLimiter,(float *)pAVar11,0x100);
+    pAVar11 = SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::GetData(inOut);
+    SD_DSP::PeakLimiter<16,64>::Process(&dynState->peakLimiter,(float *)pAVar11,0x100);
     Sys_ProfEndNamedEvent();
   }
   Sys_ProfEndNamedEvent();
@@ -4278,7 +4277,7 @@ void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
 Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>
           (InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_> *param_1)
+          Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_> *func)
 
 {
   float *pfVar1;
@@ -4355,13 +4354,13 @@ Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::At
       pAVar4 = this->data;
       p_Var5 = FrameTraits<SD_DSP::AtmosFrame>::Registercast
                          ((TransientType *)((longlong)&(pAVar4->val).lo + local_f8));
-      p_Var6 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&param_1->peak);
-      p_Var7 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&param_1->ga);
-      p_Var8 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&param_1->gr);
-      p_Var9 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&param_1->lastEnvSample);
-      p_Var10 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&param_1->maxInput);
-      p_Var11 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&param_1->maxOutput);
-      p_Var12 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&param_1->minGain);
+      p_Var6 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&func->peak);
+      p_Var7 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&func->ga);
+      p_Var8 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&func->gr);
+      p_Var9 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&func->lastEnvSample);
+      p_Var10 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&func->maxInput);
+      p_Var11 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&func->maxOutput);
+      p_Var12 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(&func->minGain);
       lVar15 = (longlong)p_Var6 - (longlong)p_Var8;
       lVar17 = (longlong)p_Var7 - (longlong)p_Var8;
       lVar20 = (longlong)p_Var10 - (longlong)p_Var8;
@@ -4468,16 +4467,16 @@ Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::At
              (auVar26._28_4_ + 1.0 +
              fVar43 * (fVar43 * (fVar43 * 1.2314959 + -4.118525) + 6.0219703) + -3.1339645) *
              0.30103 * 20.0;
-        auVar26 = vsubps_avx((undefined1  [32])param_1->thDb,auVar29);
-        auVar30._0_4_ = auVar26._0_4_ * (param_1->slope).m256_f32[0];
-        auVar30._4_4_ = auVar26._4_4_ * (param_1->slope).m256_f32[1];
-        auVar30._8_4_ = auVar26._8_4_ * (param_1->slope).m256_f32[2];
-        auVar30._12_4_ = auVar26._12_4_ * (param_1->slope).m256_f32[3];
-        auVar30._16_4_ = auVar26._16_4_ * (param_1->slope).m256_f32[4];
-        auVar30._20_4_ = auVar26._20_4_ * (param_1->slope).m256_f32[5];
-        auVar30._24_4_ = auVar26._24_4_ * (param_1->slope).m256_f32[6];
-        auVar30._28_4_ = auVar26._28_4_ * (param_1->slope).m256_f32[7];
-        auVar26 = vcmpps_avx(auVar44,(undefined1  [32])param_1->thLin,0x1d);
+        auVar26 = vsubps_avx((undefined1  [32])func->thDb,auVar29);
+        auVar30._0_4_ = auVar26._0_4_ * (func->slope).m256_f32[0];
+        auVar30._4_4_ = auVar26._4_4_ * (func->slope).m256_f32[1];
+        auVar30._8_4_ = auVar26._8_4_ * (func->slope).m256_f32[2];
+        auVar30._12_4_ = auVar26._12_4_ * (func->slope).m256_f32[3];
+        auVar30._16_4_ = auVar26._16_4_ * (func->slope).m256_f32[4];
+        auVar30._20_4_ = auVar26._20_4_ * (func->slope).m256_f32[5];
+        auVar30._24_4_ = auVar26._24_4_ * (func->slope).m256_f32[6];
+        auVar30._28_4_ = auVar26._28_4_ * (func->slope).m256_f32[7];
+        auVar26 = vcmpps_avx(auVar44,(undefined1  [32])func->thLin,0x1d);
         auVar26 = vblendvps_avx(ZEXT832(0) << 0x20,auVar30,auVar26);
         auVar24._0_4_ = auVar26._0_4_ * 0.05 * 2.3025851;
         auVar24._4_4_ = auVar26._4_4_ * 0.05 * 2.3025851;
@@ -4508,14 +4507,14 @@ Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::At
         auVar34._24_4_ = (float)(auVar36._24_4_ + auVar46._8_4_ & auVar26._24_4_);
         auVar34._28_4_ = (float)(auVar36._28_4_ + auVar46._12_4_ & auVar26._28_4_);
         pfVar1 = (float *)(lVar14 + (longlong)p_Var8);
-        auVar31._0_4_ = *pfVar1 * (param_1->postGain).m256_f32[0] * auVar34._0_4_;
-        auVar31._4_4_ = pfVar1[1] * (param_1->postGain).m256_f32[1] * auVar34._4_4_;
-        auVar31._8_4_ = pfVar1[2] * (param_1->postGain).m256_f32[2] * auVar34._8_4_;
-        auVar31._12_4_ = pfVar1[3] * (param_1->postGain).m256_f32[3] * auVar34._12_4_;
-        auVar31._16_4_ = pfVar1[4] * (param_1->postGain).m256_f32[4] * auVar34._16_4_;
-        auVar31._20_4_ = pfVar1[5] * (param_1->postGain).m256_f32[5] * auVar34._20_4_;
-        auVar31._24_4_ = pfVar1[6] * (param_1->postGain).m256_f32[6] * auVar34._24_4_;
-        auVar31._28_4_ = pfVar1[7] * (param_1->postGain).m256_f32[7] * auVar34._28_4_;
+        auVar31._0_4_ = *pfVar1 * (func->postGain).m256_f32[0] * auVar34._0_4_;
+        auVar31._4_4_ = pfVar1[1] * (func->postGain).m256_f32[1] * auVar34._4_4_;
+        auVar31._8_4_ = pfVar1[2] * (func->postGain).m256_f32[2] * auVar34._8_4_;
+        auVar31._12_4_ = pfVar1[3] * (func->postGain).m256_f32[3] * auVar34._12_4_;
+        auVar31._16_4_ = pfVar1[4] * (func->postGain).m256_f32[4] * auVar34._16_4_;
+        auVar31._20_4_ = pfVar1[5] * (func->postGain).m256_f32[5] * auVar34._20_4_;
+        auVar31._24_4_ = pfVar1[6] * (func->postGain).m256_f32[6] * auVar34._24_4_;
+        auVar31._28_4_ = pfVar1[7] * (func->postGain).m256_f32[7] * auVar34._28_4_;
         *(undefined1 (*) [32])(lVar18 + (longlong)p_Var8) = auVar31;
         auVar26 = vminps_avx(auVar34,*(undefined1 (*) [32])(lVar13 + (longlong)p_Var8));
         *(undefined1 (*) [32])(lVar13 + (longlong)p_Var8) = auVar26;
@@ -4555,7 +4554,7 @@ void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
 Process<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>,SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>_*>
           (InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          EQ4xParams<SD_DSP::AtmosFrame> *param_1)
+          EQ4xParams<SD_DSP::AtmosFrame> *<args_0>)
 
 {
   undefined8 *puVar1;
@@ -4795,230 +4794,230 @@ Process<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>,SD_D
   local_30 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_7e8;
   lVar6 = 0;
-  local_780._0_8_ = *(undefined8 *)&(param_1->a10).val.lo;
-  local_780._8_8_ = *(undefined8 *)((longlong)&(param_1->a10).val.lo + 8);
-  local_780._16_8_ = *(undefined8 *)((longlong)&(param_1->a10).val.lo + 0x10);
-  local_780._24_8_ = *(undefined8 *)((longlong)&(param_1->a10).val.lo + 0x18);
-  local_760 = *(undefined8 *)&(param_1->a10).val.hi;
-  uStack_758 = *(undefined8 *)((longlong)&(param_1->a10).val.hi + 8);
-  uStack_750 = *(undefined8 *)((longlong)&(param_1->a10).val.hi + 0x10);
-  uStack_748 = *(undefined8 *)((longlong)&(param_1->a10).val.hi + 0x18);
-  local_740 = *(undefined8 *)&(param_1->a20).val.lo;
-  uStack_738 = *(undefined8 *)((longlong)&(param_1->a20).val.lo + 8);
-  uStack_730 = *(undefined8 *)((longlong)&(param_1->a20).val.lo + 0x10);
-  uStack_728 = *(undefined8 *)((longlong)&(param_1->a20).val.lo + 0x18);
-  local_720 = *(undefined8 *)&(param_1->a20).val.hi;
-  uStack_718 = *(undefined8 *)((longlong)&(param_1->a20).val.hi + 8);
-  uStack_710 = *(undefined8 *)((longlong)&(param_1->a20).val.hi + 0x10);
-  uStack_708 = *(undefined8 *)((longlong)&(param_1->a20).val.hi + 0x18);
-  local_700 = *(undefined8 *)&(param_1->b00).val.lo;
-  uStack_6f8 = *(undefined8 *)((longlong)&(param_1->b00).val.lo + 8);
-  uStack_6f0 = *(undefined8 *)((longlong)&(param_1->b00).val.lo + 0x10);
-  uStack_6e8 = *(undefined8 *)((longlong)&(param_1->b00).val.lo + 0x18);
-  local_6e0 = *(undefined8 *)&(param_1->b00).val.hi;
-  uStack_6d8 = *(undefined8 *)((longlong)&(param_1->b00).val.hi + 8);
-  uStack_6d0 = *(undefined8 *)((longlong)&(param_1->b00).val.hi + 0x10);
-  uStack_6c8 = *(undefined8 *)((longlong)&(param_1->b00).val.hi + 0x18);
-  local_6c0 = *(undefined8 *)&(param_1->b10).val.lo;
-  uStack_6b8 = *(undefined8 *)((longlong)&(param_1->b10).val.lo + 8);
-  uStack_6b0 = *(undefined8 *)((longlong)&(param_1->b10).val.lo + 0x10);
-  uStack_6a8 = *(undefined8 *)((longlong)&(param_1->b10).val.lo + 0x18);
-  local_6a0 = *(undefined8 *)&(param_1->b10).val.hi;
-  uStack_698 = *(undefined8 *)((longlong)&(param_1->b10).val.hi + 8);
-  uStack_690 = *(undefined8 *)((longlong)&(param_1->b10).val.hi + 0x10);
-  uStack_688 = *(undefined8 *)((longlong)&(param_1->b10).val.hi + 0x18);
-  local_680 = *(undefined8 *)&(param_1->b20).val.lo;
-  uStack_678 = *(undefined8 *)((longlong)&(param_1->b20).val.lo + 8);
-  uStack_670 = *(undefined8 *)((longlong)&(param_1->b20).val.lo + 0x10);
-  uStack_668 = *(undefined8 *)((longlong)&(param_1->b20).val.lo + 0x18);
-  local_660 = *(undefined8 *)&(param_1->b20).val.hi;
-  uStack_658 = *(undefined8 *)((longlong)&(param_1->b20).val.hi + 8);
-  uStack_650 = *(undefined8 *)((longlong)&(param_1->b20).val.hi + 0x10);
-  uStack_648 = *(undefined8 *)((longlong)&(param_1->b20).val.hi + 0x18);
-  local_640 = *(undefined8 *)&(param_1->a11).val.lo;
-  uStack_638 = *(undefined8 *)((longlong)&(param_1->a11).val.lo + 8);
-  uStack_630 = *(undefined8 *)((longlong)&(param_1->a11).val.lo + 0x10);
-  uStack_628 = *(undefined8 *)((longlong)&(param_1->a11).val.lo + 0x18);
-  local_620 = *(undefined8 *)&(param_1->a11).val.hi;
-  uStack_618 = *(undefined8 *)((longlong)&(param_1->a11).val.hi + 8);
-  uStack_610 = *(undefined8 *)((longlong)&(param_1->a11).val.hi + 0x10);
-  uStack_608 = *(undefined8 *)((longlong)&(param_1->a11).val.hi + 0x18);
-  local_600 = *(undefined8 *)&(param_1->a21).val.lo;
-  uStack_5f8 = *(undefined8 *)((longlong)&(param_1->a21).val.lo + 8);
-  uStack_5f0 = *(undefined8 *)((longlong)&(param_1->a21).val.lo + 0x10);
-  uStack_5e8 = *(undefined8 *)((longlong)&(param_1->a21).val.lo + 0x18);
-  local_5e0 = *(undefined8 *)&(param_1->a21).val.hi;
-  uStack_5d8 = *(undefined8 *)((longlong)&(param_1->a21).val.hi + 8);
-  uStack_5d0 = *(undefined8 *)((longlong)&(param_1->a21).val.hi + 0x10);
-  uStack_5c8 = *(undefined8 *)((longlong)&(param_1->a21).val.hi + 0x18);
-  local_5c0 = *(undefined8 *)&(param_1->b01).val.lo;
-  uStack_5b8 = *(undefined8 *)((longlong)&(param_1->b01).val.lo + 8);
-  uStack_5b0 = *(undefined8 *)((longlong)&(param_1->b01).val.lo + 0x10);
-  uStack_5a8 = *(undefined8 *)((longlong)&(param_1->b01).val.lo + 0x18);
-  local_5a0 = *(undefined8 *)&(param_1->b01).val.hi;
-  uStack_598 = *(undefined8 *)((longlong)&(param_1->b01).val.hi + 8);
-  uStack_590 = *(undefined8 *)((longlong)&(param_1->b01).val.hi + 0x10);
-  uStack_588 = *(undefined8 *)((longlong)&(param_1->b01).val.hi + 0x18);
-  local_580 = *(undefined8 *)&(param_1->b11).val.lo;
-  uStack_578 = *(undefined8 *)((longlong)&(param_1->b11).val.lo + 8);
-  uStack_570 = *(undefined8 *)((longlong)&(param_1->b11).val.lo + 0x10);
-  uStack_568 = *(undefined8 *)((longlong)&(param_1->b11).val.lo + 0x18);
-  local_560 = *(undefined8 *)&(param_1->b11).val.hi;
-  uStack_558 = *(undefined8 *)((longlong)&(param_1->b11).val.hi + 8);
-  uStack_550 = *(undefined8 *)((longlong)&(param_1->b11).val.hi + 0x10);
-  uStack_548 = *(undefined8 *)((longlong)&(param_1->b11).val.hi + 0x18);
-  local_540 = *(undefined8 *)&(param_1->b21).val.lo;
-  uStack_538 = *(undefined8 *)((longlong)&(param_1->b21).val.lo + 8);
-  uStack_530 = *(undefined8 *)((longlong)&(param_1->b21).val.lo + 0x10);
-  uStack_528 = *(undefined8 *)((longlong)&(param_1->b21).val.lo + 0x18);
-  local_520 = *(undefined8 *)&(param_1->b21).val.hi;
-  uStack_518 = *(undefined8 *)((longlong)&(param_1->b21).val.hi + 8);
-  uStack_510 = *(undefined8 *)((longlong)&(param_1->b21).val.hi + 0x10);
-  uStack_508 = *(undefined8 *)((longlong)&(param_1->b21).val.hi + 0x18);
-  local_500 = *(undefined8 *)&(param_1->a12).val.lo;
-  uStack_4f8 = *(undefined8 *)((longlong)&(param_1->a12).val.lo + 8);
-  uStack_4f0 = *(undefined8 *)((longlong)&(param_1->a12).val.lo + 0x10);
-  uStack_4e8 = *(undefined8 *)((longlong)&(param_1->a12).val.lo + 0x18);
-  local_4e0 = *(undefined8 *)&(param_1->a12).val.hi;
-  uStack_4d8 = *(undefined8 *)((longlong)&(param_1->a12).val.hi + 8);
-  uStack_4d0 = *(undefined8 *)((longlong)&(param_1->a12).val.hi + 0x10);
-  uStack_4c8 = *(undefined8 *)((longlong)&(param_1->a12).val.hi + 0x18);
-  local_4c0 = *(undefined8 *)&(param_1->a22).val.lo;
-  uStack_4b8 = *(undefined8 *)((longlong)&(param_1->a22).val.lo + 8);
-  uStack_4b0 = *(undefined8 *)((longlong)&(param_1->a22).val.lo + 0x10);
-  uStack_4a8 = *(undefined8 *)((longlong)&(param_1->a22).val.lo + 0x18);
-  local_4a0 = *(undefined8 *)&(param_1->a22).val.hi;
-  uStack_498 = *(undefined8 *)((longlong)&(param_1->a22).val.hi + 8);
-  uStack_490 = *(undefined8 *)((longlong)&(param_1->a22).val.hi + 0x10);
-  uStack_488 = *(undefined8 *)((longlong)&(param_1->a22).val.hi + 0x18);
-  local_480 = *(undefined8 *)&(param_1->b02).val.lo;
-  uStack_478 = *(undefined8 *)((longlong)&(param_1->b02).val.lo + 8);
-  uStack_470 = *(undefined8 *)((longlong)&(param_1->b02).val.lo + 0x10);
-  uStack_468 = *(undefined8 *)((longlong)&(param_1->b02).val.lo + 0x18);
-  local_460 = *(undefined8 *)&(param_1->b02).val.hi;
-  uStack_458 = *(undefined8 *)((longlong)&(param_1->b02).val.hi + 8);
-  uStack_450 = *(undefined8 *)((longlong)&(param_1->b02).val.hi + 0x10);
-  uStack_448 = *(undefined8 *)((longlong)&(param_1->b02).val.hi + 0x18);
-  local_440 = *(undefined8 *)&(param_1->b12).val.lo;
-  uStack_438 = *(undefined8 *)((longlong)&(param_1->b12).val.lo + 8);
-  uStack_430 = *(undefined8 *)((longlong)&(param_1->b12).val.lo + 0x10);
-  uStack_428 = *(undefined8 *)((longlong)&(param_1->b12).val.lo + 0x18);
-  local_420 = *(undefined8 *)&(param_1->b12).val.hi;
-  uStack_418 = *(undefined8 *)((longlong)&(param_1->b12).val.hi + 8);
-  uStack_410 = *(undefined8 *)((longlong)&(param_1->b12).val.hi + 0x10);
-  uStack_408 = *(undefined8 *)((longlong)&(param_1->b12).val.hi + 0x18);
-  local_400 = *(undefined8 *)&(param_1->b22).val.lo;
-  uStack_3f8 = *(undefined8 *)((longlong)&(param_1->b22).val.lo + 8);
-  uStack_3f0 = *(undefined8 *)((longlong)&(param_1->b22).val.lo + 0x10);
-  uStack_3e8 = *(undefined8 *)((longlong)&(param_1->b22).val.lo + 0x18);
-  local_3e0 = *(undefined8 *)&(param_1->b22).val.hi;
-  uStack_3d8 = *(undefined8 *)((longlong)&(param_1->b22).val.hi + 8);
-  uStack_3d0 = *(undefined8 *)((longlong)&(param_1->b22).val.hi + 0x10);
-  uStack_3c8 = *(undefined8 *)((longlong)&(param_1->b22).val.hi + 0x18);
-  local_3c0 = *(undefined8 *)&(param_1->a13).val.lo;
-  uStack_3b8 = *(undefined8 *)((longlong)&(param_1->a13).val.lo + 8);
-  uStack_3b0 = *(undefined8 *)((longlong)&(param_1->a13).val.lo + 0x10);
-  uStack_3a8 = *(undefined8 *)((longlong)&(param_1->a13).val.lo + 0x18);
-  local_3a0 = *(undefined8 *)&(param_1->a13).val.hi;
-  uStack_398 = *(undefined8 *)((longlong)&(param_1->a13).val.hi + 8);
-  uStack_390 = *(undefined8 *)((longlong)&(param_1->a13).val.hi + 0x10);
-  uStack_388 = *(undefined8 *)((longlong)&(param_1->a13).val.hi + 0x18);
-  local_380 = *(undefined8 *)&(param_1->a23).val.lo;
-  uStack_378 = *(undefined8 *)((longlong)&(param_1->a23).val.lo + 8);
-  uStack_370 = *(undefined8 *)((longlong)&(param_1->a23).val.lo + 0x10);
-  uStack_368 = *(undefined8 *)((longlong)&(param_1->a23).val.lo + 0x18);
-  local_360 = *(undefined8 *)&(param_1->a23).val.hi;
-  uStack_358 = *(undefined8 *)((longlong)&(param_1->a23).val.hi + 8);
-  uStack_350 = *(undefined8 *)((longlong)&(param_1->a23).val.hi + 0x10);
-  uStack_348 = *(undefined8 *)((longlong)&(param_1->a23).val.hi + 0x18);
-  local_340 = *(undefined8 *)&(param_1->b03).val.lo;
-  uStack_338 = *(undefined8 *)((longlong)&(param_1->b03).val.lo + 8);
-  uStack_330 = *(undefined8 *)((longlong)&(param_1->b03).val.lo + 0x10);
-  uStack_328 = *(undefined8 *)((longlong)&(param_1->b03).val.lo + 0x18);
-  local_320 = *(undefined8 *)&(param_1->b03).val.hi;
-  uStack_318 = *(undefined8 *)((longlong)&(param_1->b03).val.hi + 8);
-  uStack_310 = *(undefined8 *)((longlong)&(param_1->b03).val.hi + 0x10);
-  uStack_308 = *(undefined8 *)((longlong)&(param_1->b03).val.hi + 0x18);
-  local_300 = *(undefined8 *)&(param_1->b13).val.lo;
-  uStack_2f8 = *(undefined8 *)((longlong)&(param_1->b13).val.lo + 8);
-  uStack_2f0 = *(undefined8 *)((longlong)&(param_1->b13).val.lo + 0x10);
-  uStack_2e8 = *(undefined8 *)((longlong)&(param_1->b13).val.lo + 0x18);
-  local_2e0 = *(undefined8 *)&(param_1->b13).val.hi;
-  uStack_2d8 = *(undefined8 *)((longlong)&(param_1->b13).val.hi + 8);
-  uStack_2d0 = *(undefined8 *)((longlong)&(param_1->b13).val.hi + 0x10);
-  uStack_2c8 = *(undefined8 *)((longlong)&(param_1->b13).val.hi + 0x18);
-  local_2c0 = *(undefined8 *)&(param_1->b23).val.lo;
-  uStack_2b8 = *(undefined8 *)((longlong)&(param_1->b23).val.lo + 8);
-  uStack_2b0 = *(undefined8 *)((longlong)&(param_1->b23).val.lo + 0x10);
-  uStack_2a8 = *(undefined8 *)((longlong)&(param_1->b23).val.lo + 0x18);
-  local_2a0 = *(undefined8 *)&(param_1->b23).val.hi;
-  uStack_298 = *(undefined8 *)((longlong)&(param_1->b23).val.hi + 8);
-  uStack_290 = *(undefined8 *)((longlong)&(param_1->b23).val.hi + 0x10);
-  uStack_288 = *(undefined8 *)((longlong)&(param_1->b23).val.hi + 0x18);
-  local_280 = *(undefined8 *)&(param_1->z10).val.lo;
-  uStack_278 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 8);
-  uStack_270 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 0x10);
-  uStack_268 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 0x18);
-  local_260 = *(undefined8 *)&(param_1->z10).val.hi;
-  uStack_258 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 8);
-  uStack_250 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 0x10);
-  uStack_248 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 0x18);
-  local_240 = *(undefined8 *)&(param_1->z20).val.lo;
-  uStack_238 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 8);
-  uStack_230 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 0x10);
-  uStack_228 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 0x18);
-  local_220 = *(undefined8 *)&(param_1->z20).val.hi;
-  uStack_218 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 8);
-  uStack_210 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 0x10);
-  uStack_208 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 0x18);
-  local_200 = *(undefined8 *)&(param_1->z11).val.lo;
-  uStack_1f8 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 8);
-  uStack_1f0 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 0x10);
-  uStack_1e8 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 0x18);
-  local_1e0 = *(undefined8 *)&(param_1->z11).val.hi;
-  uStack_1d8 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 8);
-  uStack_1d0 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 0x10);
-  uStack_1c8 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 0x18);
-  local_1c0 = *(undefined8 *)&(param_1->z21).val.lo;
-  uStack_1b8 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 8);
-  uStack_1b0 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 0x10);
-  uStack_1a8 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 0x18);
-  local_1a0 = *(undefined8 *)&(param_1->z21).val.hi;
-  uStack_198 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 8);
-  uStack_190 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 0x10);
-  uStack_188 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 0x18);
-  local_180 = *(undefined8 *)&(param_1->z12).val.lo;
-  uStack_178 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 8);
-  uStack_170 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 0x10);
-  uStack_168 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 0x18);
-  local_160 = *(undefined8 *)&(param_1->z12).val.hi;
-  uStack_158 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 8);
-  uStack_150 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 0x10);
-  uStack_148 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 0x18);
-  local_140 = *(undefined8 *)&(param_1->z22).val.lo;
-  uStack_138 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 8);
-  uStack_130 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 0x10);
-  uStack_128 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 0x18);
-  local_120 = *(undefined8 *)&(param_1->z22).val.hi;
-  uStack_118 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 8);
-  uStack_110 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 0x10);
-  uStack_108 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 0x18);
-  local_100 = *(undefined8 *)&(param_1->z13).val.lo;
-  uStack_f8 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 8);
-  uStack_f0 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 0x10);
-  uStack_e8 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 0x18);
-  local_e0 = *(undefined8 *)&(param_1->z13).val.hi;
-  uStack_d8 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 8);
-  uStack_d0 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 0x10);
-  uStack_c8 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 0x18);
-  local_c0 = *(undefined8 *)&(param_1->z23).val.lo;
-  uStack_b8 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 8);
-  uStack_b0 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 0x10);
-  uStack_a8 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 0x18);
-  local_a0 = *(undefined8 *)&(param_1->z23).val.hi;
-  uStack_98 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 8);
-  uStack_90 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 0x10);
-  uStack_88 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 0x18);
+  local_780._0_8_ = *(undefined8 *)&(<args_0>->a10).val.lo;
+  local_780._8_8_ = *(undefined8 *)((longlong)&(<args_0>->a10).val.lo + 8);
+  local_780._16_8_ = *(undefined8 *)((longlong)&(<args_0>->a10).val.lo + 0x10);
+  local_780._24_8_ = *(undefined8 *)((longlong)&(<args_0>->a10).val.lo + 0x18);
+  local_760 = *(undefined8 *)&(<args_0>->a10).val.hi;
+  uStack_758 = *(undefined8 *)((longlong)&(<args_0>->a10).val.hi + 8);
+  uStack_750 = *(undefined8 *)((longlong)&(<args_0>->a10).val.hi + 0x10);
+  uStack_748 = *(undefined8 *)((longlong)&(<args_0>->a10).val.hi + 0x18);
+  local_740 = *(undefined8 *)&(<args_0>->a20).val.lo;
+  uStack_738 = *(undefined8 *)((longlong)&(<args_0>->a20).val.lo + 8);
+  uStack_730 = *(undefined8 *)((longlong)&(<args_0>->a20).val.lo + 0x10);
+  uStack_728 = *(undefined8 *)((longlong)&(<args_0>->a20).val.lo + 0x18);
+  local_720 = *(undefined8 *)&(<args_0>->a20).val.hi;
+  uStack_718 = *(undefined8 *)((longlong)&(<args_0>->a20).val.hi + 8);
+  uStack_710 = *(undefined8 *)((longlong)&(<args_0>->a20).val.hi + 0x10);
+  uStack_708 = *(undefined8 *)((longlong)&(<args_0>->a20).val.hi + 0x18);
+  local_700 = *(undefined8 *)&(<args_0>->b00).val.lo;
+  uStack_6f8 = *(undefined8 *)((longlong)&(<args_0>->b00).val.lo + 8);
+  uStack_6f0 = *(undefined8 *)((longlong)&(<args_0>->b00).val.lo + 0x10);
+  uStack_6e8 = *(undefined8 *)((longlong)&(<args_0>->b00).val.lo + 0x18);
+  local_6e0 = *(undefined8 *)&(<args_0>->b00).val.hi;
+  uStack_6d8 = *(undefined8 *)((longlong)&(<args_0>->b00).val.hi + 8);
+  uStack_6d0 = *(undefined8 *)((longlong)&(<args_0>->b00).val.hi + 0x10);
+  uStack_6c8 = *(undefined8 *)((longlong)&(<args_0>->b00).val.hi + 0x18);
+  local_6c0 = *(undefined8 *)&(<args_0>->b10).val.lo;
+  uStack_6b8 = *(undefined8 *)((longlong)&(<args_0>->b10).val.lo + 8);
+  uStack_6b0 = *(undefined8 *)((longlong)&(<args_0>->b10).val.lo + 0x10);
+  uStack_6a8 = *(undefined8 *)((longlong)&(<args_0>->b10).val.lo + 0x18);
+  local_6a0 = *(undefined8 *)&(<args_0>->b10).val.hi;
+  uStack_698 = *(undefined8 *)((longlong)&(<args_0>->b10).val.hi + 8);
+  uStack_690 = *(undefined8 *)((longlong)&(<args_0>->b10).val.hi + 0x10);
+  uStack_688 = *(undefined8 *)((longlong)&(<args_0>->b10).val.hi + 0x18);
+  local_680 = *(undefined8 *)&(<args_0>->b20).val.lo;
+  uStack_678 = *(undefined8 *)((longlong)&(<args_0>->b20).val.lo + 8);
+  uStack_670 = *(undefined8 *)((longlong)&(<args_0>->b20).val.lo + 0x10);
+  uStack_668 = *(undefined8 *)((longlong)&(<args_0>->b20).val.lo + 0x18);
+  local_660 = *(undefined8 *)&(<args_0>->b20).val.hi;
+  uStack_658 = *(undefined8 *)((longlong)&(<args_0>->b20).val.hi + 8);
+  uStack_650 = *(undefined8 *)((longlong)&(<args_0>->b20).val.hi + 0x10);
+  uStack_648 = *(undefined8 *)((longlong)&(<args_0>->b20).val.hi + 0x18);
+  local_640 = *(undefined8 *)&(<args_0>->a11).val.lo;
+  uStack_638 = *(undefined8 *)((longlong)&(<args_0>->a11).val.lo + 8);
+  uStack_630 = *(undefined8 *)((longlong)&(<args_0>->a11).val.lo + 0x10);
+  uStack_628 = *(undefined8 *)((longlong)&(<args_0>->a11).val.lo + 0x18);
+  local_620 = *(undefined8 *)&(<args_0>->a11).val.hi;
+  uStack_618 = *(undefined8 *)((longlong)&(<args_0>->a11).val.hi + 8);
+  uStack_610 = *(undefined8 *)((longlong)&(<args_0>->a11).val.hi + 0x10);
+  uStack_608 = *(undefined8 *)((longlong)&(<args_0>->a11).val.hi + 0x18);
+  local_600 = *(undefined8 *)&(<args_0>->a21).val.lo;
+  uStack_5f8 = *(undefined8 *)((longlong)&(<args_0>->a21).val.lo + 8);
+  uStack_5f0 = *(undefined8 *)((longlong)&(<args_0>->a21).val.lo + 0x10);
+  uStack_5e8 = *(undefined8 *)((longlong)&(<args_0>->a21).val.lo + 0x18);
+  local_5e0 = *(undefined8 *)&(<args_0>->a21).val.hi;
+  uStack_5d8 = *(undefined8 *)((longlong)&(<args_0>->a21).val.hi + 8);
+  uStack_5d0 = *(undefined8 *)((longlong)&(<args_0>->a21).val.hi + 0x10);
+  uStack_5c8 = *(undefined8 *)((longlong)&(<args_0>->a21).val.hi + 0x18);
+  local_5c0 = *(undefined8 *)&(<args_0>->b01).val.lo;
+  uStack_5b8 = *(undefined8 *)((longlong)&(<args_0>->b01).val.lo + 8);
+  uStack_5b0 = *(undefined8 *)((longlong)&(<args_0>->b01).val.lo + 0x10);
+  uStack_5a8 = *(undefined8 *)((longlong)&(<args_0>->b01).val.lo + 0x18);
+  local_5a0 = *(undefined8 *)&(<args_0>->b01).val.hi;
+  uStack_598 = *(undefined8 *)((longlong)&(<args_0>->b01).val.hi + 8);
+  uStack_590 = *(undefined8 *)((longlong)&(<args_0>->b01).val.hi + 0x10);
+  uStack_588 = *(undefined8 *)((longlong)&(<args_0>->b01).val.hi + 0x18);
+  local_580 = *(undefined8 *)&(<args_0>->b11).val.lo;
+  uStack_578 = *(undefined8 *)((longlong)&(<args_0>->b11).val.lo + 8);
+  uStack_570 = *(undefined8 *)((longlong)&(<args_0>->b11).val.lo + 0x10);
+  uStack_568 = *(undefined8 *)((longlong)&(<args_0>->b11).val.lo + 0x18);
+  local_560 = *(undefined8 *)&(<args_0>->b11).val.hi;
+  uStack_558 = *(undefined8 *)((longlong)&(<args_0>->b11).val.hi + 8);
+  uStack_550 = *(undefined8 *)((longlong)&(<args_0>->b11).val.hi + 0x10);
+  uStack_548 = *(undefined8 *)((longlong)&(<args_0>->b11).val.hi + 0x18);
+  local_540 = *(undefined8 *)&(<args_0>->b21).val.lo;
+  uStack_538 = *(undefined8 *)((longlong)&(<args_0>->b21).val.lo + 8);
+  uStack_530 = *(undefined8 *)((longlong)&(<args_0>->b21).val.lo + 0x10);
+  uStack_528 = *(undefined8 *)((longlong)&(<args_0>->b21).val.lo + 0x18);
+  local_520 = *(undefined8 *)&(<args_0>->b21).val.hi;
+  uStack_518 = *(undefined8 *)((longlong)&(<args_0>->b21).val.hi + 8);
+  uStack_510 = *(undefined8 *)((longlong)&(<args_0>->b21).val.hi + 0x10);
+  uStack_508 = *(undefined8 *)((longlong)&(<args_0>->b21).val.hi + 0x18);
+  local_500 = *(undefined8 *)&(<args_0>->a12).val.lo;
+  uStack_4f8 = *(undefined8 *)((longlong)&(<args_0>->a12).val.lo + 8);
+  uStack_4f0 = *(undefined8 *)((longlong)&(<args_0>->a12).val.lo + 0x10);
+  uStack_4e8 = *(undefined8 *)((longlong)&(<args_0>->a12).val.lo + 0x18);
+  local_4e0 = *(undefined8 *)&(<args_0>->a12).val.hi;
+  uStack_4d8 = *(undefined8 *)((longlong)&(<args_0>->a12).val.hi + 8);
+  uStack_4d0 = *(undefined8 *)((longlong)&(<args_0>->a12).val.hi + 0x10);
+  uStack_4c8 = *(undefined8 *)((longlong)&(<args_0>->a12).val.hi + 0x18);
+  local_4c0 = *(undefined8 *)&(<args_0>->a22).val.lo;
+  uStack_4b8 = *(undefined8 *)((longlong)&(<args_0>->a22).val.lo + 8);
+  uStack_4b0 = *(undefined8 *)((longlong)&(<args_0>->a22).val.lo + 0x10);
+  uStack_4a8 = *(undefined8 *)((longlong)&(<args_0>->a22).val.lo + 0x18);
+  local_4a0 = *(undefined8 *)&(<args_0>->a22).val.hi;
+  uStack_498 = *(undefined8 *)((longlong)&(<args_0>->a22).val.hi + 8);
+  uStack_490 = *(undefined8 *)((longlong)&(<args_0>->a22).val.hi + 0x10);
+  uStack_488 = *(undefined8 *)((longlong)&(<args_0>->a22).val.hi + 0x18);
+  local_480 = *(undefined8 *)&(<args_0>->b02).val.lo;
+  uStack_478 = *(undefined8 *)((longlong)&(<args_0>->b02).val.lo + 8);
+  uStack_470 = *(undefined8 *)((longlong)&(<args_0>->b02).val.lo + 0x10);
+  uStack_468 = *(undefined8 *)((longlong)&(<args_0>->b02).val.lo + 0x18);
+  local_460 = *(undefined8 *)&(<args_0>->b02).val.hi;
+  uStack_458 = *(undefined8 *)((longlong)&(<args_0>->b02).val.hi + 8);
+  uStack_450 = *(undefined8 *)((longlong)&(<args_0>->b02).val.hi + 0x10);
+  uStack_448 = *(undefined8 *)((longlong)&(<args_0>->b02).val.hi + 0x18);
+  local_440 = *(undefined8 *)&(<args_0>->b12).val.lo;
+  uStack_438 = *(undefined8 *)((longlong)&(<args_0>->b12).val.lo + 8);
+  uStack_430 = *(undefined8 *)((longlong)&(<args_0>->b12).val.lo + 0x10);
+  uStack_428 = *(undefined8 *)((longlong)&(<args_0>->b12).val.lo + 0x18);
+  local_420 = *(undefined8 *)&(<args_0>->b12).val.hi;
+  uStack_418 = *(undefined8 *)((longlong)&(<args_0>->b12).val.hi + 8);
+  uStack_410 = *(undefined8 *)((longlong)&(<args_0>->b12).val.hi + 0x10);
+  uStack_408 = *(undefined8 *)((longlong)&(<args_0>->b12).val.hi + 0x18);
+  local_400 = *(undefined8 *)&(<args_0>->b22).val.lo;
+  uStack_3f8 = *(undefined8 *)((longlong)&(<args_0>->b22).val.lo + 8);
+  uStack_3f0 = *(undefined8 *)((longlong)&(<args_0>->b22).val.lo + 0x10);
+  uStack_3e8 = *(undefined8 *)((longlong)&(<args_0>->b22).val.lo + 0x18);
+  local_3e0 = *(undefined8 *)&(<args_0>->b22).val.hi;
+  uStack_3d8 = *(undefined8 *)((longlong)&(<args_0>->b22).val.hi + 8);
+  uStack_3d0 = *(undefined8 *)((longlong)&(<args_0>->b22).val.hi + 0x10);
+  uStack_3c8 = *(undefined8 *)((longlong)&(<args_0>->b22).val.hi + 0x18);
+  local_3c0 = *(undefined8 *)&(<args_0>->a13).val.lo;
+  uStack_3b8 = *(undefined8 *)((longlong)&(<args_0>->a13).val.lo + 8);
+  uStack_3b0 = *(undefined8 *)((longlong)&(<args_0>->a13).val.lo + 0x10);
+  uStack_3a8 = *(undefined8 *)((longlong)&(<args_0>->a13).val.lo + 0x18);
+  local_3a0 = *(undefined8 *)&(<args_0>->a13).val.hi;
+  uStack_398 = *(undefined8 *)((longlong)&(<args_0>->a13).val.hi + 8);
+  uStack_390 = *(undefined8 *)((longlong)&(<args_0>->a13).val.hi + 0x10);
+  uStack_388 = *(undefined8 *)((longlong)&(<args_0>->a13).val.hi + 0x18);
+  local_380 = *(undefined8 *)&(<args_0>->a23).val.lo;
+  uStack_378 = *(undefined8 *)((longlong)&(<args_0>->a23).val.lo + 8);
+  uStack_370 = *(undefined8 *)((longlong)&(<args_0>->a23).val.lo + 0x10);
+  uStack_368 = *(undefined8 *)((longlong)&(<args_0>->a23).val.lo + 0x18);
+  local_360 = *(undefined8 *)&(<args_0>->a23).val.hi;
+  uStack_358 = *(undefined8 *)((longlong)&(<args_0>->a23).val.hi + 8);
+  uStack_350 = *(undefined8 *)((longlong)&(<args_0>->a23).val.hi + 0x10);
+  uStack_348 = *(undefined8 *)((longlong)&(<args_0>->a23).val.hi + 0x18);
+  local_340 = *(undefined8 *)&(<args_0>->b03).val.lo;
+  uStack_338 = *(undefined8 *)((longlong)&(<args_0>->b03).val.lo + 8);
+  uStack_330 = *(undefined8 *)((longlong)&(<args_0>->b03).val.lo + 0x10);
+  uStack_328 = *(undefined8 *)((longlong)&(<args_0>->b03).val.lo + 0x18);
+  local_320 = *(undefined8 *)&(<args_0>->b03).val.hi;
+  uStack_318 = *(undefined8 *)((longlong)&(<args_0>->b03).val.hi + 8);
+  uStack_310 = *(undefined8 *)((longlong)&(<args_0>->b03).val.hi + 0x10);
+  uStack_308 = *(undefined8 *)((longlong)&(<args_0>->b03).val.hi + 0x18);
+  local_300 = *(undefined8 *)&(<args_0>->b13).val.lo;
+  uStack_2f8 = *(undefined8 *)((longlong)&(<args_0>->b13).val.lo + 8);
+  uStack_2f0 = *(undefined8 *)((longlong)&(<args_0>->b13).val.lo + 0x10);
+  uStack_2e8 = *(undefined8 *)((longlong)&(<args_0>->b13).val.lo + 0x18);
+  local_2e0 = *(undefined8 *)&(<args_0>->b13).val.hi;
+  uStack_2d8 = *(undefined8 *)((longlong)&(<args_0>->b13).val.hi + 8);
+  uStack_2d0 = *(undefined8 *)((longlong)&(<args_0>->b13).val.hi + 0x10);
+  uStack_2c8 = *(undefined8 *)((longlong)&(<args_0>->b13).val.hi + 0x18);
+  local_2c0 = *(undefined8 *)&(<args_0>->b23).val.lo;
+  uStack_2b8 = *(undefined8 *)((longlong)&(<args_0>->b23).val.lo + 8);
+  uStack_2b0 = *(undefined8 *)((longlong)&(<args_0>->b23).val.lo + 0x10);
+  uStack_2a8 = *(undefined8 *)((longlong)&(<args_0>->b23).val.lo + 0x18);
+  local_2a0 = *(undefined8 *)&(<args_0>->b23).val.hi;
+  uStack_298 = *(undefined8 *)((longlong)&(<args_0>->b23).val.hi + 8);
+  uStack_290 = *(undefined8 *)((longlong)&(<args_0>->b23).val.hi + 0x10);
+  uStack_288 = *(undefined8 *)((longlong)&(<args_0>->b23).val.hi + 0x18);
+  local_280 = *(undefined8 *)&(<args_0>->z10).val.lo;
+  uStack_278 = *(undefined8 *)((longlong)&(<args_0>->z10).val.lo + 8);
+  uStack_270 = *(undefined8 *)((longlong)&(<args_0>->z10).val.lo + 0x10);
+  uStack_268 = *(undefined8 *)((longlong)&(<args_0>->z10).val.lo + 0x18);
+  local_260 = *(undefined8 *)&(<args_0>->z10).val.hi;
+  uStack_258 = *(undefined8 *)((longlong)&(<args_0>->z10).val.hi + 8);
+  uStack_250 = *(undefined8 *)((longlong)&(<args_0>->z10).val.hi + 0x10);
+  uStack_248 = *(undefined8 *)((longlong)&(<args_0>->z10).val.hi + 0x18);
+  local_240 = *(undefined8 *)&(<args_0>->z20).val.lo;
+  uStack_238 = *(undefined8 *)((longlong)&(<args_0>->z20).val.lo + 8);
+  uStack_230 = *(undefined8 *)((longlong)&(<args_0>->z20).val.lo + 0x10);
+  uStack_228 = *(undefined8 *)((longlong)&(<args_0>->z20).val.lo + 0x18);
+  local_220 = *(undefined8 *)&(<args_0>->z20).val.hi;
+  uStack_218 = *(undefined8 *)((longlong)&(<args_0>->z20).val.hi + 8);
+  uStack_210 = *(undefined8 *)((longlong)&(<args_0>->z20).val.hi + 0x10);
+  uStack_208 = *(undefined8 *)((longlong)&(<args_0>->z20).val.hi + 0x18);
+  local_200 = *(undefined8 *)&(<args_0>->z11).val.lo;
+  uStack_1f8 = *(undefined8 *)((longlong)&(<args_0>->z11).val.lo + 8);
+  uStack_1f0 = *(undefined8 *)((longlong)&(<args_0>->z11).val.lo + 0x10);
+  uStack_1e8 = *(undefined8 *)((longlong)&(<args_0>->z11).val.lo + 0x18);
+  local_1e0 = *(undefined8 *)&(<args_0>->z11).val.hi;
+  uStack_1d8 = *(undefined8 *)((longlong)&(<args_0>->z11).val.hi + 8);
+  uStack_1d0 = *(undefined8 *)((longlong)&(<args_0>->z11).val.hi + 0x10);
+  uStack_1c8 = *(undefined8 *)((longlong)&(<args_0>->z11).val.hi + 0x18);
+  local_1c0 = *(undefined8 *)&(<args_0>->z21).val.lo;
+  uStack_1b8 = *(undefined8 *)((longlong)&(<args_0>->z21).val.lo + 8);
+  uStack_1b0 = *(undefined8 *)((longlong)&(<args_0>->z21).val.lo + 0x10);
+  uStack_1a8 = *(undefined8 *)((longlong)&(<args_0>->z21).val.lo + 0x18);
+  local_1a0 = *(undefined8 *)&(<args_0>->z21).val.hi;
+  uStack_198 = *(undefined8 *)((longlong)&(<args_0>->z21).val.hi + 8);
+  uStack_190 = *(undefined8 *)((longlong)&(<args_0>->z21).val.hi + 0x10);
+  uStack_188 = *(undefined8 *)((longlong)&(<args_0>->z21).val.hi + 0x18);
+  local_180 = *(undefined8 *)&(<args_0>->z12).val.lo;
+  uStack_178 = *(undefined8 *)((longlong)&(<args_0>->z12).val.lo + 8);
+  uStack_170 = *(undefined8 *)((longlong)&(<args_0>->z12).val.lo + 0x10);
+  uStack_168 = *(undefined8 *)((longlong)&(<args_0>->z12).val.lo + 0x18);
+  local_160 = *(undefined8 *)&(<args_0>->z12).val.hi;
+  uStack_158 = *(undefined8 *)((longlong)&(<args_0>->z12).val.hi + 8);
+  uStack_150 = *(undefined8 *)((longlong)&(<args_0>->z12).val.hi + 0x10);
+  uStack_148 = *(undefined8 *)((longlong)&(<args_0>->z12).val.hi + 0x18);
+  local_140 = *(undefined8 *)&(<args_0>->z22).val.lo;
+  uStack_138 = *(undefined8 *)((longlong)&(<args_0>->z22).val.lo + 8);
+  uStack_130 = *(undefined8 *)((longlong)&(<args_0>->z22).val.lo + 0x10);
+  uStack_128 = *(undefined8 *)((longlong)&(<args_0>->z22).val.lo + 0x18);
+  local_120 = *(undefined8 *)&(<args_0>->z22).val.hi;
+  uStack_118 = *(undefined8 *)((longlong)&(<args_0>->z22).val.hi + 8);
+  uStack_110 = *(undefined8 *)((longlong)&(<args_0>->z22).val.hi + 0x10);
+  uStack_108 = *(undefined8 *)((longlong)&(<args_0>->z22).val.hi + 0x18);
+  local_100 = *(undefined8 *)&(<args_0>->z13).val.lo;
+  uStack_f8 = *(undefined8 *)((longlong)&(<args_0>->z13).val.lo + 8);
+  uStack_f0 = *(undefined8 *)((longlong)&(<args_0>->z13).val.lo + 0x10);
+  uStack_e8 = *(undefined8 *)((longlong)&(<args_0>->z13).val.lo + 0x18);
+  local_e0 = *(undefined8 *)&(<args_0>->z13).val.hi;
+  uStack_d8 = *(undefined8 *)((longlong)&(<args_0>->z13).val.hi + 8);
+  uStack_d0 = *(undefined8 *)((longlong)&(<args_0>->z13).val.hi + 0x10);
+  uStack_c8 = *(undefined8 *)((longlong)&(<args_0>->z13).val.hi + 0x18);
+  local_c0 = *(undefined8 *)&(<args_0>->z23).val.lo;
+  uStack_b8 = *(undefined8 *)((longlong)&(<args_0>->z23).val.lo + 8);
+  uStack_b0 = *(undefined8 *)((longlong)&(<args_0>->z23).val.lo + 0x10);
+  uStack_a8 = *(undefined8 *)((longlong)&(<args_0>->z23).val.lo + 0x18);
+  local_a0 = *(undefined8 *)&(<args_0>->z23).val.hi;
+  uStack_98 = *(undefined8 *)((longlong)&(<args_0>->z23).val.hi + 8);
+  uStack_90 = *(undefined8 *)((longlong)&(<args_0>->z23).val.hi + 0x10);
+  uStack_88 = *(undefined8 *)((longlong)&(<args_0>->z23).val.hi + 0x18);
   if (this->data == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h",0xea,
@@ -5049,70 +5048,70 @@ Process<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>,SD_D
     lVar6 = lVar6 + 0x40;
     lVar8 = lVar8 + -1;
   } while (lVar8 != 0);
-  *(undefined8 *)&(param_1->z10).val.lo = local_280;
-  *(undefined8 *)((longlong)&(param_1->z10).val.lo + 8) = uStack_278;
-  *(undefined8 *)((longlong)&(param_1->z10).val.lo + 0x10) = uStack_270;
-  *(undefined8 *)((longlong)&(param_1->z10).val.lo + 0x18) = uStack_268;
-  *(undefined8 *)&(param_1->z10).val.hi = local_260;
-  *(undefined8 *)((longlong)&(param_1->z10).val.hi + 8) = uStack_258;
-  *(undefined8 *)((longlong)&(param_1->z10).val.hi + 0x10) = uStack_250;
-  *(undefined8 *)((longlong)&(param_1->z10).val.hi + 0x18) = uStack_248;
-  *(undefined8 *)&(param_1->z20).val.lo = local_240;
-  *(undefined8 *)((longlong)&(param_1->z20).val.lo + 8) = uStack_238;
-  *(undefined8 *)((longlong)&(param_1->z20).val.lo + 0x10) = uStack_230;
-  *(undefined8 *)((longlong)&(param_1->z20).val.lo + 0x18) = uStack_228;
-  *(undefined8 *)&(param_1->z20).val.hi = local_220;
-  *(undefined8 *)((longlong)&(param_1->z20).val.hi + 8) = uStack_218;
-  *(undefined8 *)((longlong)&(param_1->z20).val.hi + 0x10) = uStack_210;
-  *(undefined8 *)((longlong)&(param_1->z20).val.hi + 0x18) = uStack_208;
-  *(undefined8 *)&(param_1->z11).val.lo = local_200;
-  *(undefined8 *)((longlong)&(param_1->z11).val.lo + 8) = uStack_1f8;
-  *(undefined8 *)((longlong)&(param_1->z11).val.lo + 0x10) = uStack_1f0;
-  *(undefined8 *)((longlong)&(param_1->z11).val.lo + 0x18) = uStack_1e8;
-  *(undefined8 *)&(param_1->z11).val.hi = local_1e0;
-  *(undefined8 *)((longlong)&(param_1->z11).val.hi + 8) = uStack_1d8;
-  *(undefined8 *)((longlong)&(param_1->z11).val.hi + 0x10) = uStack_1d0;
-  *(undefined8 *)((longlong)&(param_1->z11).val.hi + 0x18) = uStack_1c8;
-  *(undefined8 *)&(param_1->z21).val.lo = local_1c0;
-  *(undefined8 *)((longlong)&(param_1->z21).val.lo + 8) = uStack_1b8;
-  *(undefined8 *)((longlong)&(param_1->z21).val.lo + 0x10) = uStack_1b0;
-  *(undefined8 *)((longlong)&(param_1->z21).val.lo + 0x18) = uStack_1a8;
-  *(undefined8 *)&(param_1->z21).val.hi = local_1a0;
-  *(undefined8 *)((longlong)&(param_1->z21).val.hi + 8) = uStack_198;
-  *(undefined8 *)((longlong)&(param_1->z21).val.hi + 0x10) = uStack_190;
-  *(undefined8 *)((longlong)&(param_1->z21).val.hi + 0x18) = uStack_188;
-  *(undefined8 *)&(param_1->z12).val.lo = local_180;
-  *(undefined8 *)((longlong)&(param_1->z12).val.lo + 8) = uStack_178;
-  *(undefined8 *)((longlong)&(param_1->z12).val.lo + 0x10) = uStack_170;
-  *(undefined8 *)((longlong)&(param_1->z12).val.lo + 0x18) = uStack_168;
-  *(undefined8 *)&(param_1->z12).val.hi = local_160;
-  *(undefined8 *)((longlong)&(param_1->z12).val.hi + 8) = uStack_158;
-  *(undefined8 *)((longlong)&(param_1->z12).val.hi + 0x10) = uStack_150;
-  *(undefined8 *)((longlong)&(param_1->z12).val.hi + 0x18) = uStack_148;
-  *(undefined8 *)&(param_1->z22).val.lo = local_140;
-  *(undefined8 *)((longlong)&(param_1->z22).val.lo + 8) = uStack_138;
-  *(undefined8 *)((longlong)&(param_1->z22).val.lo + 0x10) = uStack_130;
-  *(undefined8 *)((longlong)&(param_1->z22).val.lo + 0x18) = uStack_128;
-  *(undefined8 *)&(param_1->z22).val.hi = local_120;
-  *(undefined8 *)((longlong)&(param_1->z22).val.hi + 8) = uStack_118;
-  *(undefined8 *)((longlong)&(param_1->z22).val.hi + 0x10) = uStack_110;
-  *(undefined8 *)((longlong)&(param_1->z22).val.hi + 0x18) = uStack_108;
-  *(undefined8 *)&(param_1->z13).val.lo = local_100;
-  *(undefined8 *)((longlong)&(param_1->z13).val.lo + 8) = uStack_f8;
-  *(undefined8 *)((longlong)&(param_1->z13).val.lo + 0x10) = uStack_f0;
-  *(undefined8 *)((longlong)&(param_1->z13).val.lo + 0x18) = uStack_e8;
-  *(undefined8 *)&(param_1->z13).val.hi = local_e0;
-  *(undefined8 *)((longlong)&(param_1->z13).val.hi + 8) = uStack_d8;
-  *(undefined8 *)((longlong)&(param_1->z13).val.hi + 0x10) = uStack_d0;
-  *(undefined8 *)((longlong)&(param_1->z13).val.hi + 0x18) = uStack_c8;
-  *(undefined8 *)&(param_1->z23).val.lo = local_c0;
-  *(undefined8 *)((longlong)&(param_1->z23).val.lo + 8) = uStack_b8;
-  *(undefined8 *)((longlong)&(param_1->z23).val.lo + 0x10) = uStack_b0;
-  *(undefined8 *)((longlong)&(param_1->z23).val.lo + 0x18) = uStack_a8;
-  *(undefined8 *)&(param_1->z23).val.hi = local_a0;
-  *(undefined8 *)((longlong)&(param_1->z23).val.hi + 8) = uStack_98;
-  *(undefined8 *)((longlong)&(param_1->z23).val.hi + 0x10) = uStack_90;
-  *(undefined8 *)((longlong)&(param_1->z23).val.hi + 0x18) = uStack_88;
+  *(undefined8 *)&(<args_0>->z10).val.lo = local_280;
+  *(undefined8 *)((longlong)&(<args_0>->z10).val.lo + 8) = uStack_278;
+  *(undefined8 *)((longlong)&(<args_0>->z10).val.lo + 0x10) = uStack_270;
+  *(undefined8 *)((longlong)&(<args_0>->z10).val.lo + 0x18) = uStack_268;
+  *(undefined8 *)&(<args_0>->z10).val.hi = local_260;
+  *(undefined8 *)((longlong)&(<args_0>->z10).val.hi + 8) = uStack_258;
+  *(undefined8 *)((longlong)&(<args_0>->z10).val.hi + 0x10) = uStack_250;
+  *(undefined8 *)((longlong)&(<args_0>->z10).val.hi + 0x18) = uStack_248;
+  *(undefined8 *)&(<args_0>->z20).val.lo = local_240;
+  *(undefined8 *)((longlong)&(<args_0>->z20).val.lo + 8) = uStack_238;
+  *(undefined8 *)((longlong)&(<args_0>->z20).val.lo + 0x10) = uStack_230;
+  *(undefined8 *)((longlong)&(<args_0>->z20).val.lo + 0x18) = uStack_228;
+  *(undefined8 *)&(<args_0>->z20).val.hi = local_220;
+  *(undefined8 *)((longlong)&(<args_0>->z20).val.hi + 8) = uStack_218;
+  *(undefined8 *)((longlong)&(<args_0>->z20).val.hi + 0x10) = uStack_210;
+  *(undefined8 *)((longlong)&(<args_0>->z20).val.hi + 0x18) = uStack_208;
+  *(undefined8 *)&(<args_0>->z11).val.lo = local_200;
+  *(undefined8 *)((longlong)&(<args_0>->z11).val.lo + 8) = uStack_1f8;
+  *(undefined8 *)((longlong)&(<args_0>->z11).val.lo + 0x10) = uStack_1f0;
+  *(undefined8 *)((longlong)&(<args_0>->z11).val.lo + 0x18) = uStack_1e8;
+  *(undefined8 *)&(<args_0>->z11).val.hi = local_1e0;
+  *(undefined8 *)((longlong)&(<args_0>->z11).val.hi + 8) = uStack_1d8;
+  *(undefined8 *)((longlong)&(<args_0>->z11).val.hi + 0x10) = uStack_1d0;
+  *(undefined8 *)((longlong)&(<args_0>->z11).val.hi + 0x18) = uStack_1c8;
+  *(undefined8 *)&(<args_0>->z21).val.lo = local_1c0;
+  *(undefined8 *)((longlong)&(<args_0>->z21).val.lo + 8) = uStack_1b8;
+  *(undefined8 *)((longlong)&(<args_0>->z21).val.lo + 0x10) = uStack_1b0;
+  *(undefined8 *)((longlong)&(<args_0>->z21).val.lo + 0x18) = uStack_1a8;
+  *(undefined8 *)&(<args_0>->z21).val.hi = local_1a0;
+  *(undefined8 *)((longlong)&(<args_0>->z21).val.hi + 8) = uStack_198;
+  *(undefined8 *)((longlong)&(<args_0>->z21).val.hi + 0x10) = uStack_190;
+  *(undefined8 *)((longlong)&(<args_0>->z21).val.hi + 0x18) = uStack_188;
+  *(undefined8 *)&(<args_0>->z12).val.lo = local_180;
+  *(undefined8 *)((longlong)&(<args_0>->z12).val.lo + 8) = uStack_178;
+  *(undefined8 *)((longlong)&(<args_0>->z12).val.lo + 0x10) = uStack_170;
+  *(undefined8 *)((longlong)&(<args_0>->z12).val.lo + 0x18) = uStack_168;
+  *(undefined8 *)&(<args_0>->z12).val.hi = local_160;
+  *(undefined8 *)((longlong)&(<args_0>->z12).val.hi + 8) = uStack_158;
+  *(undefined8 *)((longlong)&(<args_0>->z12).val.hi + 0x10) = uStack_150;
+  *(undefined8 *)((longlong)&(<args_0>->z12).val.hi + 0x18) = uStack_148;
+  *(undefined8 *)&(<args_0>->z22).val.lo = local_140;
+  *(undefined8 *)((longlong)&(<args_0>->z22).val.lo + 8) = uStack_138;
+  *(undefined8 *)((longlong)&(<args_0>->z22).val.lo + 0x10) = uStack_130;
+  *(undefined8 *)((longlong)&(<args_0>->z22).val.lo + 0x18) = uStack_128;
+  *(undefined8 *)&(<args_0>->z22).val.hi = local_120;
+  *(undefined8 *)((longlong)&(<args_0>->z22).val.hi + 8) = uStack_118;
+  *(undefined8 *)((longlong)&(<args_0>->z22).val.hi + 0x10) = uStack_110;
+  *(undefined8 *)((longlong)&(<args_0>->z22).val.hi + 0x18) = uStack_108;
+  *(undefined8 *)&(<args_0>->z13).val.lo = local_100;
+  *(undefined8 *)((longlong)&(<args_0>->z13).val.lo + 8) = uStack_f8;
+  *(undefined8 *)((longlong)&(<args_0>->z13).val.lo + 0x10) = uStack_f0;
+  *(undefined8 *)((longlong)&(<args_0>->z13).val.lo + 0x18) = uStack_e8;
+  *(undefined8 *)&(<args_0>->z13).val.hi = local_e0;
+  *(undefined8 *)((longlong)&(<args_0>->z13).val.hi + 8) = uStack_d8;
+  *(undefined8 *)((longlong)&(<args_0>->z13).val.hi + 0x10) = uStack_d0;
+  *(undefined8 *)((longlong)&(<args_0>->z13).val.hi + 0x18) = uStack_c8;
+  *(undefined8 *)&(<args_0>->z23).val.lo = local_c0;
+  *(undefined8 *)((longlong)&(<args_0>->z23).val.lo + 8) = uStack_b8;
+  *(undefined8 *)((longlong)&(<args_0>->z23).val.lo + 0x10) = uStack_b0;
+  *(undefined8 *)((longlong)&(<args_0>->z23).val.lo + 0x18) = uStack_a8;
+  *(undefined8 *)&(<args_0>->z23).val.hi = local_a0;
+  *(undefined8 *)((longlong)&(<args_0>->z23).val.hi + 8) = uStack_98;
+  *(undefined8 *)((longlong)&(<args_0>->z23).val.hi + 0x10) = uStack_90;
+  *(undefined8 *)((longlong)&(<args_0>->z23).val.hi + 0x18) = uStack_88;
   return;
 }
 
@@ -5126,19 +5125,19 @@ void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
 Process<SD_DSP::Functor_PeakFinder<SD_DSP::Functor_ITU1770<SD_DSP::Functor_VU<SD_DSP::Functor_Lookahead<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>_>,SD_DSP::PeakFinderParams<SD_DSP::AtmosFrame>_*,SD_DSP::ITU1770Params<SD_DSP::AtmosFrame>_*,SD_DSP::VUParams<SD_DSP::AtmosFrame>_*,SD_DSP::LookaheadParams<SD_DSP::AtmosFrame>_*>
           (InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          PeakFinderParams<SD_DSP::AtmosFrame> *param_1,ITU1770Params<SD_DSP::AtmosFrame> *param_2,
-          VUParams<SD_DSP::AtmosFrame> *param_3,LookaheadParams<SD_DSP::AtmosFrame> *param_4)
+          PeakFinderParams<SD_DSP::AtmosFrame> *<args_0>,ITU1770Params<SD_DSP::AtmosFrame> *<args_1>
+          ,VUParams<SD_DSP::AtmosFrame> *<args_2>,LookaheadParams<SD_DSP::AtmosFrame> *<args_3>)
 
 {
-  TransientType *pTVar1;
-  undefined8 *puVar2;
-  AtmosFrame *pAVar3;
-  __m256 _Var4;
+  TransientType *in;
+  undefined8 *puVar1;
+  AtmosFrame *pAVar2;
+  __m256 _Var3;
+  __m256 *p_Var4;
   __m256 *p_Var5;
-  __m256 *p_Var6;
+  longlong lVar6;
   longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
   undefined1 auStackY_408 [32];
   __m256 local_380;
   PeakFinderParams<SD_DSP::AtmosFrame> *local_360;
@@ -5157,15 +5156,15 @@ Process<SD_DSP::Functor_PeakFinder<SD_DSP::Functor_ITU1770<SD_DSP::Functor_VU<SD
   
   local_30 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_408;
-  lVar7 = 0;
+  lVar6 = 0;
   local_380._0_8_ = 0;
-  local_380._8_8_ = param_4;
-  local_340._padding_ = (longlong)param_4->buffer;
-  local_340._padding_._0_4_ = param_4->offset;
-  local_340._padding_._4_4_ = param_4->size;
-  local_380._16_8_ = param_3;
-  local_380._24_8_ = param_2;
-  local_360 = param_1;
+  local_380._8_8_ = <args_3>;
+  local_340._padding_ = (longlong)<args_3>->buffer;
+  local_340._padding_._0_4_ = <args_3>->offset;
+  local_340._padding_._4_4_ = <args_3>->size;
+  local_380._16_8_ = <args_2>;
+  local_380._24_8_ = <args_1>;
+  local_360 = <args_0>;
   if ((AtmosFrame *)local_340._padding_ == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_functor.h",0x25a,
@@ -5175,14 +5174,14 @@ Process<SD_DSP::Functor_PeakFinder<SD_DSP::Functor_ITU1770<SD_DSP::Functor_VU<SD
   local_340._padding_ = 0x38b9eaf038b9eaf0;
   local_340._padding_ = 0x38b9eaf038b9eaf0;
   local_340._padding_ = 0x38b9eaf038b9eaf0;
-  local_340._padding_ = *(longlong *)&(param_3->vu).val.lo;
-  local_340._padding_ = *(longlong *)((longlong)&(param_3->vu).val.lo + 8);
-  local_340._padding_ = *(longlong *)((longlong)&(param_3->vu).val.lo + 0x10);
-  local_340._padding_ = *(longlong *)((longlong)&(param_3->vu).val.lo + 0x18);
-  local_340._padding_ = *(longlong *)&(param_3->vu).val.hi;
-  local_340._padding_ = *(longlong *)((longlong)&(param_3->vu).val.hi + 8);
-  local_340._padding_ = *(longlong *)((longlong)&(param_3->vu).val.hi + 0x10);
-  local_340._padding_ = *(longlong *)((longlong)&(param_3->vu).val.hi + 0x18);
+  local_340._padding_ = *(longlong *)&(<args_2>->vu).val.lo;
+  local_340._padding_ = *(longlong *)((longlong)&(<args_2>->vu).val.lo + 8);
+  local_340._padding_ = *(longlong *)((longlong)&(<args_2>->vu).val.lo + 0x10);
+  local_340._padding_ = *(longlong *)((longlong)&(<args_2>->vu).val.lo + 0x18);
+  local_340._padding_ = *(longlong *)&(<args_2>->vu).val.hi;
+  local_340._padding_ = *(longlong *)((longlong)&(<args_2>->vu).val.hi + 8);
+  local_340._padding_ = *(longlong *)((longlong)&(<args_2>->vu).val.hi + 0x10);
+  local_340._padding_ = *(longlong *)((longlong)&(<args_2>->vu).val.hi + 0x18);
   local_340.ha1._0_8_ = 0xbfd86786bfd86786;
   local_340.ha1._8_8_ = 0xbfd86786bfd86786;
   local_340.ha1._16_8_ = 0xbfd86786bfd86786;
@@ -5251,161 +5250,161 @@ Process<SD_DSP::Functor_PeakFinder<SD_DSP::Functor_ITU1770<SD_DSP::Functor_VU<SD
   local_340.wb2._8_8_ = 0x3f8000003f800000;
   local_340.wb2._16_8_ = 0x3f8000003f800000;
   local_340.wb2._24_8_ = 0x3f8000003f800000;
-  local_340.hz1.lo._0_8_ = *(undefined8 *)&(param_2->hz1).val.lo;
-  local_340.hz1.lo._8_8_ = *(undefined8 *)((longlong)&(param_2->hz1).val.lo + 8);
-  local_340.hz1.lo._16_8_ = *(undefined8 *)((longlong)&(param_2->hz1).val.lo + 0x10);
-  local_340.hz1.lo._24_8_ = *(undefined8 *)((longlong)&(param_2->hz1).val.lo + 0x18);
-  local_340.hz1.hi._0_8_ = *(undefined8 *)&(param_2->hz1).val.hi;
-  local_340.hz1.hi._8_8_ = *(undefined8 *)((longlong)&(param_2->hz1).val.hi + 8);
-  local_340.hz1.hi._16_8_ = *(undefined8 *)((longlong)&(param_2->hz1).val.hi + 0x10);
-  local_340.hz1.hi._24_8_ = *(undefined8 *)((longlong)&(param_2->hz1).val.hi + 0x18);
-  local_340.hz2.lo._0_8_ = *(undefined8 *)&(param_2->hz2).val.lo;
-  local_340.hz2.lo._8_8_ = *(undefined8 *)((longlong)&(param_2->hz2).val.lo + 8);
-  local_340.hz2.lo._16_8_ = *(undefined8 *)((longlong)&(param_2->hz2).val.lo + 0x10);
-  local_340.hz2.lo._24_8_ = *(undefined8 *)((longlong)&(param_2->hz2).val.lo + 0x18);
-  local_340.hz2.hi._0_8_ = *(undefined8 *)&(param_2->hz2).val.hi;
-  local_340.hz2.hi._8_8_ = *(undefined8 *)((longlong)&(param_2->hz2).val.hi + 8);
-  local_340.hz2.hi._16_8_ = *(undefined8 *)((longlong)&(param_2->hz2).val.hi + 0x10);
-  local_340.hz2.hi._24_8_ = *(undefined8 *)((longlong)&(param_2->hz2).val.hi + 0x18);
-  local_340.wz1.lo._0_8_ = *(undefined8 *)&(param_2->wz1).val.lo;
-  local_340.wz1.lo._8_8_ = *(undefined8 *)((longlong)&(param_2->wz1).val.lo + 8);
-  local_340.wz1.lo._16_8_ = *(undefined8 *)((longlong)&(param_2->wz1).val.lo + 0x10);
-  local_340.wz1.lo._24_8_ = *(undefined8 *)((longlong)&(param_2->wz1).val.lo + 0x18);
-  local_340.wz1.hi._0_8_ = *(undefined8 *)&(param_2->wz1).val.hi;
-  local_340.wz1.hi._8_8_ = *(undefined8 *)((longlong)&(param_2->wz1).val.hi + 8);
-  local_340.wz1.hi._16_8_ = *(undefined8 *)((longlong)&(param_2->wz1).val.hi + 0x10);
-  local_340.wz1.hi._24_8_ = *(undefined8 *)((longlong)&(param_2->wz1).val.hi + 0x18);
-  local_340.wz2.lo._0_8_ = *(undefined8 *)&(param_2->wz2).val.lo;
-  local_340.wz2.lo._8_8_ = *(undefined8 *)((longlong)&(param_2->wz2).val.lo + 8);
-  local_340.wz2.lo._16_8_ = *(undefined8 *)((longlong)&(param_2->wz2).val.lo + 0x10);
-  local_340.wz2.lo._24_8_ = *(undefined8 *)((longlong)&(param_2->wz2).val.lo + 0x18);
-  local_340.wz2.hi._0_8_ = *(undefined8 *)&(param_2->wz2).val.hi;
-  local_340.wz2.hi._8_8_ = *(undefined8 *)((longlong)&(param_2->wz2).val.hi + 8);
-  local_340.wz2.hi._16_8_ = *(undefined8 *)((longlong)&(param_2->wz2).val.hi + 0x10);
-  local_340.wz2.hi._24_8_ = *(undefined8 *)((longlong)&(param_2->wz2).val.hi + 0x18);
-  local_80._0_8_ = *(undefined8 *)&(param_1->peak).val.lo;
-  local_80._8_8_ = *(undefined8 *)((longlong)&(param_1->peak).val.lo + 8);
-  local_80._16_8_ = *(undefined8 *)((longlong)&(param_1->peak).val.lo + 0x10);
-  local_80._24_8_ = *(undefined8 *)((longlong)&(param_1->peak).val.lo + 0x18);
-  local_60 = *(undefined8 *)&(param_1->peak).val.hi;
-  uStack_58 = *(undefined8 *)((longlong)&(param_1->peak).val.hi + 8);
-  uStack_50 = *(undefined8 *)((longlong)&(param_1->peak).val.hi + 0x10);
-  uStack_48 = *(undefined8 *)((longlong)&(param_1->peak).val.hi + 0x18);
+  local_340.hz1.lo._0_8_ = *(undefined8 *)&(<args_1>->hz1).val.lo;
+  local_340.hz1.lo._8_8_ = *(undefined8 *)((longlong)&(<args_1>->hz1).val.lo + 8);
+  local_340.hz1.lo._16_8_ = *(undefined8 *)((longlong)&(<args_1>->hz1).val.lo + 0x10);
+  local_340.hz1.lo._24_8_ = *(undefined8 *)((longlong)&(<args_1>->hz1).val.lo + 0x18);
+  local_340.hz1.hi._0_8_ = *(undefined8 *)&(<args_1>->hz1).val.hi;
+  local_340.hz1.hi._8_8_ = *(undefined8 *)((longlong)&(<args_1>->hz1).val.hi + 8);
+  local_340.hz1.hi._16_8_ = *(undefined8 *)((longlong)&(<args_1>->hz1).val.hi + 0x10);
+  local_340.hz1.hi._24_8_ = *(undefined8 *)((longlong)&(<args_1>->hz1).val.hi + 0x18);
+  local_340.hz2.lo._0_8_ = *(undefined8 *)&(<args_1>->hz2).val.lo;
+  local_340.hz2.lo._8_8_ = *(undefined8 *)((longlong)&(<args_1>->hz2).val.lo + 8);
+  local_340.hz2.lo._16_8_ = *(undefined8 *)((longlong)&(<args_1>->hz2).val.lo + 0x10);
+  local_340.hz2.lo._24_8_ = *(undefined8 *)((longlong)&(<args_1>->hz2).val.lo + 0x18);
+  local_340.hz2.hi._0_8_ = *(undefined8 *)&(<args_1>->hz2).val.hi;
+  local_340.hz2.hi._8_8_ = *(undefined8 *)((longlong)&(<args_1>->hz2).val.hi + 8);
+  local_340.hz2.hi._16_8_ = *(undefined8 *)((longlong)&(<args_1>->hz2).val.hi + 0x10);
+  local_340.hz2.hi._24_8_ = *(undefined8 *)((longlong)&(<args_1>->hz2).val.hi + 0x18);
+  local_340.wz1.lo._0_8_ = *(undefined8 *)&(<args_1>->wz1).val.lo;
+  local_340.wz1.lo._8_8_ = *(undefined8 *)((longlong)&(<args_1>->wz1).val.lo + 8);
+  local_340.wz1.lo._16_8_ = *(undefined8 *)((longlong)&(<args_1>->wz1).val.lo + 0x10);
+  local_340.wz1.lo._24_8_ = *(undefined8 *)((longlong)&(<args_1>->wz1).val.lo + 0x18);
+  local_340.wz1.hi._0_8_ = *(undefined8 *)&(<args_1>->wz1).val.hi;
+  local_340.wz1.hi._8_8_ = *(undefined8 *)((longlong)&(<args_1>->wz1).val.hi + 8);
+  local_340.wz1.hi._16_8_ = *(undefined8 *)((longlong)&(<args_1>->wz1).val.hi + 0x10);
+  local_340.wz1.hi._24_8_ = *(undefined8 *)((longlong)&(<args_1>->wz1).val.hi + 0x18);
+  local_340.wz2.lo._0_8_ = *(undefined8 *)&(<args_1>->wz2).val.lo;
+  local_340.wz2.lo._8_8_ = *(undefined8 *)((longlong)&(<args_1>->wz2).val.lo + 8);
+  local_340.wz2.lo._16_8_ = *(undefined8 *)((longlong)&(<args_1>->wz2).val.lo + 0x10);
+  local_340.wz2.lo._24_8_ = *(undefined8 *)((longlong)&(<args_1>->wz2).val.lo + 0x18);
+  local_340.wz2.hi._0_8_ = *(undefined8 *)&(<args_1>->wz2).val.hi;
+  local_340.wz2.hi._8_8_ = *(undefined8 *)((longlong)&(<args_1>->wz2).val.hi + 8);
+  local_340.wz2.hi._16_8_ = *(undefined8 *)((longlong)&(<args_1>->wz2).val.hi + 0x10);
+  local_340.wz2.hi._24_8_ = *(undefined8 *)((longlong)&(<args_1>->wz2).val.hi + 0x18);
+  local_80._0_8_ = *(undefined8 *)&(<args_0>->peak).val.lo;
+  local_80._8_8_ = *(undefined8 *)((longlong)&(<args_0>->peak).val.lo + 8);
+  local_80._16_8_ = *(undefined8 *)((longlong)&(<args_0>->peak).val.lo + 0x10);
+  local_80._24_8_ = *(undefined8 *)((longlong)&(<args_0>->peak).val.lo + 0x18);
+  local_60 = *(undefined8 *)&(<args_0>->peak).val.hi;
+  uStack_58 = *(undefined8 *)((longlong)&(<args_0>->peak).val.hi + 8);
+  uStack_50 = *(undefined8 *)((longlong)&(<args_0>->peak).val.hi + 0x10);
+  uStack_48 = *(undefined8 *)((longlong)&(<args_0>->peak).val.hi + 0x18);
   if (this->data == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h",0xea,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  lVar9 = 0x100;
-  lVar8 = lVar7;
+  lVar8 = 0x100;
+  lVar7 = lVar6;
   do {
-    pAVar3 = this->data;
-    pTVar1 = (TransientType *)((longlong)&(pAVar3->val).lo + lVar7);
-    p_Var5 = FrameTraits<SD_DSP::AtmosFrame>::Registercast((TransientType *)&local_80);
-    p_Var6 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(pTVar1);
-    _Var4.m256_f32 = (float  [8])vmaxps_avx(*p_Var6,*p_Var5);
-    *p_Var5 = _Var4;
-    _Var4.m256_f32 = (float  [8])vmaxps_avx(p_Var6[1],p_Var5[1]);
-    p_Var5[1] = _Var4;
+    pAVar2 = this->data;
+    in = (TransientType *)((longlong)&(pAVar2->val).lo + lVar6);
+    p_Var4 = FrameTraits<SD_DSP::AtmosFrame>::Registercast((TransientType *)&local_80);
+    p_Var5 = FrameTraits<SD_DSP::AtmosFrame>::Registercast(in);
+    _Var3.m256_f32 = (float  [8])vmaxps_avx(*p_Var5,*p_Var4);
+    *p_Var4 = _Var3;
+    _Var3.m256_f32 = (float  [8])vmaxps_avx(p_Var5[1],p_Var4[1]);
+    p_Var4[1] = _Var3;
     Functor_ITU1770<SD_DSP::Functor_VU<SD_DSP::Functor_Lookahead<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>
-    ::Eval(&local_340,(TransientType *)&local_380,pTVar1);
-    puVar2 = (undefined8 *)((longlong)&(pAVar3->val).lo + lVar8);
-    *puVar2 = local_380._0_8_;
-    puVar2[1] = local_380._8_8_;
-    puVar2[2] = local_380._16_8_;
-    puVar2[3] = local_380._24_8_;
-    puVar2 = (undefined8 *)((longlong)&(pAVar3->val).hi + lVar8);
-    *puVar2 = local_360;
-    puVar2[1] = uStack_358;
-    puVar2[2] = uStack_350;
-    puVar2[3] = uStack_348;
+    ::Eval(&local_340,(TransientType *)&local_380,in);
+    puVar1 = (undefined8 *)((longlong)&(pAVar2->val).lo + lVar7);
+    *puVar1 = local_380._0_8_;
+    puVar1[1] = local_380._8_8_;
+    puVar1[2] = local_380._16_8_;
+    puVar1[3] = local_380._24_8_;
+    puVar1 = (undefined8 *)((longlong)&(pAVar2->val).hi + lVar7);
+    *puVar1 = local_360;
+    puVar1[1] = uStack_358;
+    puVar1[2] = uStack_350;
+    puVar1[3] = uStack_348;
+    lVar6 = lVar6 + 0x40;
     lVar7 = lVar7 + 0x40;
-    lVar8 = lVar8 + 0x40;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   local_380._0_8_ = 0;
-  local_380._8_8_ = param_4;
-  if (param_1 == (PeakFinderParams<SD_DSP::AtmosFrame> *)0x0) {
-    local_380._16_8_ = param_3;
-    local_380._24_8_ = param_2;
-    local_360 = param_1;
+  local_380._8_8_ = <args_3>;
+  if (<args_0> == (PeakFinderParams<SD_DSP::AtmosFrame> *)0x0) {
+    local_380._16_8_ = <args_2>;
+    local_380._24_8_ = <args_1>;
+    local_360 = <args_0>;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_functor.h",0xe5,
                        ASSERT_TYPE_ASSERT,"(std::get< 0 >( outgoing ) != nullptr)","%s");
   }
-  *(undefined8 *)&(param_1->peak).val.lo = local_80._0_8_;
-  *(undefined8 *)((longlong)&(param_1->peak).val.lo + 8) = local_80._8_8_;
-  *(undefined8 *)((longlong)&(param_1->peak).val.lo + 0x10) = local_80._16_8_;
-  *(undefined8 *)((longlong)&(param_1->peak).val.lo + 0x18) = local_80._24_8_;
-  *(undefined8 *)&(param_1->peak).val.hi = local_60;
-  *(undefined8 *)((longlong)&(param_1->peak).val.hi + 8) = uStack_58;
-  *(undefined8 *)((longlong)&(param_1->peak).val.hi + 0x10) = uStack_50;
-  *(undefined8 *)((longlong)&(param_1->peak).val.hi + 0x18) = uStack_48;
-  if (param_2 == (ITU1770Params<SD_DSP::AtmosFrame> *)0x0) {
-    local_380._16_8_ = param_3;
-    local_380._24_8_ = param_2;
-    local_360 = param_1;
+  *(undefined8 *)&(<args_0>->peak).val.lo = local_80._0_8_;
+  *(undefined8 *)((longlong)&(<args_0>->peak).val.lo + 8) = local_80._8_8_;
+  *(undefined8 *)((longlong)&(<args_0>->peak).val.lo + 0x10) = local_80._16_8_;
+  *(undefined8 *)((longlong)&(<args_0>->peak).val.lo + 0x18) = local_80._24_8_;
+  *(undefined8 *)&(<args_0>->peak).val.hi = local_60;
+  *(undefined8 *)((longlong)&(<args_0>->peak).val.hi + 8) = uStack_58;
+  *(undefined8 *)((longlong)&(<args_0>->peak).val.hi + 0x10) = uStack_50;
+  *(undefined8 *)((longlong)&(<args_0>->peak).val.hi + 0x18) = uStack_48;
+  if (<args_1> == (ITU1770Params<SD_DSP::AtmosFrame> *)0x0) {
+    local_380._16_8_ = <args_2>;
+    local_380._24_8_ = <args_1>;
+    local_360 = <args_0>;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_functor.h",0x2c2,
                        ASSERT_TYPE_ASSERT,"(std::get< 0 >( outgoing ) != nullptr)","%s");
   }
-  *(undefined8 *)&(param_2->hz1).val.lo = local_340.hz1.lo._0_8_;
-  *(undefined8 *)((longlong)&(param_2->hz1).val.lo + 8) = local_340.hz1.lo._8_8_;
-  *(undefined8 *)((longlong)&(param_2->hz1).val.lo + 0x10) = local_340.hz1.lo._16_8_;
-  *(undefined8 *)((longlong)&(param_2->hz1).val.lo + 0x18) = local_340.hz1.lo._24_8_;
-  *(undefined8 *)&(param_2->hz1).val.hi = local_340.hz1.hi._0_8_;
-  *(undefined8 *)((longlong)&(param_2->hz1).val.hi + 8) = local_340.hz1.hi._8_8_;
-  *(undefined8 *)((longlong)&(param_2->hz1).val.hi + 0x10) = local_340.hz1.hi._16_8_;
-  *(undefined8 *)((longlong)&(param_2->hz1).val.hi + 0x18) = local_340.hz1.hi._24_8_;
-  *(undefined8 *)&(param_2->hz2).val.lo = local_340.hz2.lo._0_8_;
-  *(undefined8 *)((longlong)&(param_2->hz2).val.lo + 8) = local_340.hz2.lo._8_8_;
-  *(undefined8 *)((longlong)&(param_2->hz2).val.lo + 0x10) = local_340.hz2.lo._16_8_;
-  *(undefined8 *)((longlong)&(param_2->hz2).val.lo + 0x18) = local_340.hz2.lo._24_8_;
-  *(undefined8 *)&(param_2->hz2).val.hi = local_340.hz2.hi._0_8_;
-  *(undefined8 *)((longlong)&(param_2->hz2).val.hi + 8) = local_340.hz2.hi._8_8_;
-  *(undefined8 *)((longlong)&(param_2->hz2).val.hi + 0x10) = local_340.hz2.hi._16_8_;
-  *(undefined8 *)((longlong)&(param_2->hz2).val.hi + 0x18) = local_340.hz2.hi._24_8_;
-  *(undefined8 *)&(param_2->wz1).val.lo = local_340.wz1.lo._0_8_;
-  *(undefined8 *)((longlong)&(param_2->wz1).val.lo + 8) = local_340.wz1.lo._8_8_;
-  *(undefined8 *)((longlong)&(param_2->wz1).val.lo + 0x10) = local_340.wz1.lo._16_8_;
-  *(undefined8 *)((longlong)&(param_2->wz1).val.lo + 0x18) = local_340.wz1.lo._24_8_;
-  *(undefined8 *)&(param_2->wz1).val.hi = local_340.wz1.hi._0_8_;
-  *(undefined8 *)((longlong)&(param_2->wz1).val.hi + 8) = local_340.wz1.hi._8_8_;
-  *(undefined8 *)((longlong)&(param_2->wz1).val.hi + 0x10) = local_340.wz1.hi._16_8_;
-  *(undefined8 *)((longlong)&(param_2->wz1).val.hi + 0x18) = local_340.wz1.hi._24_8_;
-  *(undefined8 *)&(param_2->wz2).val.lo = local_340.wz2.lo._0_8_;
-  *(undefined8 *)((longlong)&(param_2->wz2).val.lo + 8) = local_340.wz2.lo._8_8_;
-  *(undefined8 *)((longlong)&(param_2->wz2).val.lo + 0x10) = local_340.wz2.lo._16_8_;
-  *(undefined8 *)((longlong)&(param_2->wz2).val.lo + 0x18) = local_340.wz2.lo._24_8_;
-  *(undefined8 *)&(param_2->wz2).val.hi = local_340.wz2.hi._0_8_;
-  *(undefined8 *)((longlong)&(param_2->wz2).val.hi + 8) = local_340.wz2.hi._8_8_;
-  *(undefined8 *)((longlong)&(param_2->wz2).val.hi + 0x10) = local_340.wz2.hi._16_8_;
-  *(undefined8 *)((longlong)&(param_2->wz2).val.hi + 0x18) = local_340.wz2.hi._24_8_;
-  if (param_3 == (VUParams<SD_DSP::AtmosFrame> *)0x0) {
-    local_380._16_8_ = param_3;
-    local_380._24_8_ = param_2;
-    local_360 = param_1;
+  *(undefined8 *)&(<args_1>->hz1).val.lo = local_340.hz1.lo._0_8_;
+  *(undefined8 *)((longlong)&(<args_1>->hz1).val.lo + 8) = local_340.hz1.lo._8_8_;
+  *(undefined8 *)((longlong)&(<args_1>->hz1).val.lo + 0x10) = local_340.hz1.lo._16_8_;
+  *(undefined8 *)((longlong)&(<args_1>->hz1).val.lo + 0x18) = local_340.hz1.lo._24_8_;
+  *(undefined8 *)&(<args_1>->hz1).val.hi = local_340.hz1.hi._0_8_;
+  *(undefined8 *)((longlong)&(<args_1>->hz1).val.hi + 8) = local_340.hz1.hi._8_8_;
+  *(undefined8 *)((longlong)&(<args_1>->hz1).val.hi + 0x10) = local_340.hz1.hi._16_8_;
+  *(undefined8 *)((longlong)&(<args_1>->hz1).val.hi + 0x18) = local_340.hz1.hi._24_8_;
+  *(undefined8 *)&(<args_1>->hz2).val.lo = local_340.hz2.lo._0_8_;
+  *(undefined8 *)((longlong)&(<args_1>->hz2).val.lo + 8) = local_340.hz2.lo._8_8_;
+  *(undefined8 *)((longlong)&(<args_1>->hz2).val.lo + 0x10) = local_340.hz2.lo._16_8_;
+  *(undefined8 *)((longlong)&(<args_1>->hz2).val.lo + 0x18) = local_340.hz2.lo._24_8_;
+  *(undefined8 *)&(<args_1>->hz2).val.hi = local_340.hz2.hi._0_8_;
+  *(undefined8 *)((longlong)&(<args_1>->hz2).val.hi + 8) = local_340.hz2.hi._8_8_;
+  *(undefined8 *)((longlong)&(<args_1>->hz2).val.hi + 0x10) = local_340.hz2.hi._16_8_;
+  *(undefined8 *)((longlong)&(<args_1>->hz2).val.hi + 0x18) = local_340.hz2.hi._24_8_;
+  *(undefined8 *)&(<args_1>->wz1).val.lo = local_340.wz1.lo._0_8_;
+  *(undefined8 *)((longlong)&(<args_1>->wz1).val.lo + 8) = local_340.wz1.lo._8_8_;
+  *(undefined8 *)((longlong)&(<args_1>->wz1).val.lo + 0x10) = local_340.wz1.lo._16_8_;
+  *(undefined8 *)((longlong)&(<args_1>->wz1).val.lo + 0x18) = local_340.wz1.lo._24_8_;
+  *(undefined8 *)&(<args_1>->wz1).val.hi = local_340.wz1.hi._0_8_;
+  *(undefined8 *)((longlong)&(<args_1>->wz1).val.hi + 8) = local_340.wz1.hi._8_8_;
+  *(undefined8 *)((longlong)&(<args_1>->wz1).val.hi + 0x10) = local_340.wz1.hi._16_8_;
+  *(undefined8 *)((longlong)&(<args_1>->wz1).val.hi + 0x18) = local_340.wz1.hi._24_8_;
+  *(undefined8 *)&(<args_1>->wz2).val.lo = local_340.wz2.lo._0_8_;
+  *(undefined8 *)((longlong)&(<args_1>->wz2).val.lo + 8) = local_340.wz2.lo._8_8_;
+  *(undefined8 *)((longlong)&(<args_1>->wz2).val.lo + 0x10) = local_340.wz2.lo._16_8_;
+  *(undefined8 *)((longlong)&(<args_1>->wz2).val.lo + 0x18) = local_340.wz2.lo._24_8_;
+  *(undefined8 *)&(<args_1>->wz2).val.hi = local_340.wz2.hi._0_8_;
+  *(undefined8 *)((longlong)&(<args_1>->wz2).val.hi + 8) = local_340.wz2.hi._8_8_;
+  *(undefined8 *)((longlong)&(<args_1>->wz2).val.hi + 0x10) = local_340.wz2.hi._16_8_;
+  *(undefined8 *)((longlong)&(<args_1>->wz2).val.hi + 0x18) = local_340.wz2.hi._24_8_;
+  if (<args_2> == (VUParams<SD_DSP::AtmosFrame> *)0x0) {
+    local_380._16_8_ = <args_2>;
+    local_380._24_8_ = <args_1>;
+    local_360 = <args_0>;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_functor.h",0x43a,
                        ASSERT_TYPE_ASSERT,"(std::get< 0 >( outgoing ) != nullptr)","%s");
   }
-  *(longlong *)&(param_3->vu).val.lo = local_340._padding_;
-  *(longlong *)((longlong)&(param_3->vu).val.lo + 8) = local_340._padding_;
-  *(longlong *)((longlong)&(param_3->vu).val.lo + 0x10) = local_340._padding_;
-  *(longlong *)((longlong)&(param_3->vu).val.lo + 0x18) = local_340._padding_;
-  *(longlong *)&(param_3->vu).val.hi = local_340._padding_;
-  *(longlong *)((longlong)&(param_3->vu).val.hi + 8) = local_340._padding_;
-  *(longlong *)((longlong)&(param_3->vu).val.hi + 0x10) = local_340._padding_;
-  *(longlong *)((longlong)&(param_3->vu).val.hi + 0x18) = local_340._padding_;
-  if (param_4 == (LookaheadParams<SD_DSP::AtmosFrame> *)0x0) {
-    local_380._16_8_ = param_3;
-    local_380._24_8_ = param_2;
-    local_360 = param_1;
+  *(longlong *)&(<args_2>->vu).val.lo = local_340._padding_;
+  *(longlong *)((longlong)&(<args_2>->vu).val.lo + 8) = local_340._padding_;
+  *(longlong *)((longlong)&(<args_2>->vu).val.lo + 0x10) = local_340._padding_;
+  *(longlong *)((longlong)&(<args_2>->vu).val.lo + 0x18) = local_340._padding_;
+  *(longlong *)&(<args_2>->vu).val.hi = local_340._padding_;
+  *(longlong *)((longlong)&(<args_2>->vu).val.hi + 8) = local_340._padding_;
+  *(longlong *)((longlong)&(<args_2>->vu).val.hi + 0x10) = local_340._padding_;
+  *(longlong *)((longlong)&(<args_2>->vu).val.hi + 0x18) = local_340._padding_;
+  if (<args_3> == (LookaheadParams<SD_DSP::AtmosFrame> *)0x0) {
+    local_380._16_8_ = <args_2>;
+    local_380._24_8_ = <args_1>;
+    local_360 = <args_0>;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_functor.h",0x263,
                        ASSERT_TYPE_ASSERT,"(std::get< 0 >( outgoing ) != nullptr)","%s");
   }
-  param_4->offset = (uint)local_340._padding_;
+  <args_3>->offset = (uint)local_340._padding_;
   return;
 }
 
@@ -5421,7 +5420,7 @@ void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
 Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>,SD_DSP::RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame>_*>
           (InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *param_1)
+          RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *<args_0>)
 
 {
   undefined1 auVar1 [16];
@@ -5507,40 +5506,40 @@ Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::At
   local_10 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStack_2b8;
   local_280 = 0;
-  local_260._0_8_ = *(undefined8 *)&(param_1->peak).val.lo;
-  local_260._8_8_ = *(undefined8 *)((longlong)&(param_1->peak).val.lo + 8);
-  local_260._16_8_ = *(undefined8 *)((longlong)&(param_1->peak).val.lo + 0x10);
-  local_260._24_8_ = *(undefined8 *)((longlong)&(param_1->peak).val.lo + 0x18);
-  local_240 = *(undefined8 *)&(param_1->peak).val.hi;
-  uStack_238 = *(undefined8 *)((longlong)&(param_1->peak).val.hi + 8);
-  uStack_230 = *(undefined8 *)((longlong)&(param_1->peak).val.hi + 0x10);
-  uStack_228 = *(undefined8 *)((longlong)&(param_1->peak).val.hi + 0x18);
-  local_220 = *(undefined8 *)&(param_1->ga).val.lo;
-  uStack_218 = *(undefined8 *)((longlong)&(param_1->ga).val.lo + 8);
-  uStack_210 = *(undefined8 *)((longlong)&(param_1->ga).val.lo + 0x10);
-  uStack_208 = *(undefined8 *)((longlong)&(param_1->ga).val.lo + 0x18);
-  local_200 = *(undefined8 *)&(param_1->ga).val.hi;
-  uStack_1f8 = *(undefined8 *)((longlong)&(param_1->ga).val.hi + 8);
-  uStack_1f0 = *(undefined8 *)((longlong)&(param_1->ga).val.hi + 0x10);
-  uStack_1e8 = *(undefined8 *)((longlong)&(param_1->ga).val.hi + 0x18);
-  local_1e0 = *(undefined8 *)&(param_1->gr).val.lo;
-  uStack_1d8 = *(undefined8 *)((longlong)&(param_1->gr).val.lo + 8);
-  uStack_1d0 = *(undefined8 *)((longlong)&(param_1->gr).val.lo + 0x10);
-  uStack_1c8 = *(undefined8 *)((longlong)&(param_1->gr).val.lo + 0x18);
-  local_1c0 = *(undefined8 *)&(param_1->gr).val.hi;
-  uStack_1b8 = *(undefined8 *)((longlong)&(param_1->gr).val.hi + 8);
-  uStack_1b0 = *(undefined8 *)((longlong)&(param_1->gr).val.hi + 0x10);
-  uStack_1a8 = *(undefined8 *)((longlong)&(param_1->gr).val.hi + 0x18);
-  local_1a0 = *(undefined8 *)&(param_1->lastEnvSample).val.lo;
-  uStack_198 = *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.lo + 8);
-  uStack_190 = *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.lo + 0x10);
-  uStack_188 = *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.lo + 0x18);
-  local_180 = *(undefined8 *)&(param_1->lastEnvSample).val.hi;
-  uStack_178 = *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.hi + 8);
-  uStack_170 = *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.hi + 0x10);
-  uStack_168 = *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.hi + 0x18);
-  local_160 = param_1->postGain;
-  fVar2 = param_1->ratio;
+  local_260._0_8_ = *(undefined8 *)&(<args_0>->peak).val.lo;
+  local_260._8_8_ = *(undefined8 *)((longlong)&(<args_0>->peak).val.lo + 8);
+  local_260._16_8_ = *(undefined8 *)((longlong)&(<args_0>->peak).val.lo + 0x10);
+  local_260._24_8_ = *(undefined8 *)((longlong)&(<args_0>->peak).val.lo + 0x18);
+  local_240 = *(undefined8 *)&(<args_0>->peak).val.hi;
+  uStack_238 = *(undefined8 *)((longlong)&(<args_0>->peak).val.hi + 8);
+  uStack_230 = *(undefined8 *)((longlong)&(<args_0>->peak).val.hi + 0x10);
+  uStack_228 = *(undefined8 *)((longlong)&(<args_0>->peak).val.hi + 0x18);
+  local_220 = *(undefined8 *)&(<args_0>->ga).val.lo;
+  uStack_218 = *(undefined8 *)((longlong)&(<args_0>->ga).val.lo + 8);
+  uStack_210 = *(undefined8 *)((longlong)&(<args_0>->ga).val.lo + 0x10);
+  uStack_208 = *(undefined8 *)((longlong)&(<args_0>->ga).val.lo + 0x18);
+  local_200 = *(undefined8 *)&(<args_0>->ga).val.hi;
+  uStack_1f8 = *(undefined8 *)((longlong)&(<args_0>->ga).val.hi + 8);
+  uStack_1f0 = *(undefined8 *)((longlong)&(<args_0>->ga).val.hi + 0x10);
+  uStack_1e8 = *(undefined8 *)((longlong)&(<args_0>->ga).val.hi + 0x18);
+  local_1e0 = *(undefined8 *)&(<args_0>->gr).val.lo;
+  uStack_1d8 = *(undefined8 *)((longlong)&(<args_0>->gr).val.lo + 8);
+  uStack_1d0 = *(undefined8 *)((longlong)&(<args_0>->gr).val.lo + 0x10);
+  uStack_1c8 = *(undefined8 *)((longlong)&(<args_0>->gr).val.lo + 0x18);
+  local_1c0 = *(undefined8 *)&(<args_0>->gr).val.hi;
+  uStack_1b8 = *(undefined8 *)((longlong)&(<args_0>->gr).val.hi + 8);
+  uStack_1b0 = *(undefined8 *)((longlong)&(<args_0>->gr).val.hi + 0x10);
+  uStack_1a8 = *(undefined8 *)((longlong)&(<args_0>->gr).val.hi + 0x18);
+  local_1a0 = *(undefined8 *)&(<args_0>->lastEnvSample).val.lo;
+  uStack_198 = *(undefined8 *)((longlong)&(<args_0>->lastEnvSample).val.lo + 8);
+  uStack_190 = *(undefined8 *)((longlong)&(<args_0>->lastEnvSample).val.lo + 0x10);
+  uStack_188 = *(undefined8 *)((longlong)&(<args_0>->lastEnvSample).val.lo + 0x18);
+  local_180 = *(undefined8 *)&(<args_0>->lastEnvSample).val.hi;
+  uStack_178 = *(undefined8 *)((longlong)&(<args_0>->lastEnvSample).val.hi + 8);
+  uStack_170 = *(undefined8 *)((longlong)&(<args_0>->lastEnvSample).val.hi + 0x10);
+  uStack_168 = *(undefined8 *)((longlong)&(<args_0>->lastEnvSample).val.hi + 0x18);
+  local_160 = <args_0>->postGain;
+  fVar2 = <args_0>->ratio;
   auVar3._4_4_ = fVar2;
   auVar3._0_4_ = fVar2;
   auVar3._8_4_ = fVar2;
@@ -5553,8 +5552,8 @@ Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::At
                      );
   local_140 = vsubps_avx(___ymm_3f8000003f8000003f8000003f8000003f8000003f8000003f8000003f800000,
                          auVar3);
-  local_120 = param_1->threshold;
-  local_278 = param_1;
+  local_120 = <args_0>->threshold;
+  local_278 = <args_0>;
   fStack_15c = local_160;
   fStack_158 = local_160;
   fStack_154 = local_160;
@@ -5569,69 +5568,69 @@ Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::At
   fStack_10c = local_120;
   fStack_108 = local_120;
   fStack_104 = local_120;
-  fVar2 = log10f(param_1->threshold);
+  fVar2 = log10f(<args_0>->threshold);
   auVar1 = vshufps_avx(ZEXT416((uint)(fVar2 * 20.0)),ZEXT416((uint)(fVar2 * 20.0)),0);
   local_100._16_16_ = auVar1;
   local_100._0_16_ = auVar1;
-  local_e0 = *(undefined8 *)&(param_1->maxInput).val.lo;
-  uStack_d8 = *(undefined8 *)((longlong)&(param_1->maxInput).val.lo + 8);
-  uStack_d0 = *(undefined8 *)((longlong)&(param_1->maxInput).val.lo + 0x10);
-  uStack_c8 = *(undefined8 *)((longlong)&(param_1->maxInput).val.lo + 0x18);
-  local_c0 = *(undefined8 *)&(param_1->maxInput).val.hi;
-  uStack_b8 = *(undefined8 *)((longlong)&(param_1->maxInput).val.hi + 8);
-  uStack_b0 = *(undefined8 *)((longlong)&(param_1->maxInput).val.hi + 0x10);
-  uStack_a8 = *(undefined8 *)((longlong)&(param_1->maxInput).val.hi + 0x18);
-  local_a0 = *(undefined8 *)&(param_1->maxOutput).val.lo;
-  uStack_98 = *(undefined8 *)((longlong)&(param_1->maxOutput).val.lo + 8);
-  uStack_90 = *(undefined8 *)((longlong)&(param_1->maxOutput).val.lo + 0x10);
-  uStack_88 = *(undefined8 *)((longlong)&(param_1->maxOutput).val.lo + 0x18);
-  local_80 = *(undefined8 *)&(param_1->maxOutput).val.hi;
-  uStack_78 = *(undefined8 *)((longlong)&(param_1->maxOutput).val.hi + 8);
-  uStack_70 = *(undefined8 *)((longlong)&(param_1->maxOutput).val.hi + 0x10);
-  uStack_68 = *(undefined8 *)((longlong)&(param_1->maxOutput).val.hi + 0x18);
-  local_60 = *(undefined8 *)&(param_1->minGain).val.lo;
-  uStack_58 = *(undefined8 *)((longlong)&(param_1->minGain).val.lo + 8);
-  uStack_50 = *(undefined8 *)((longlong)&(param_1->minGain).val.lo + 0x10);
-  uStack_48 = *(undefined8 *)((longlong)&(param_1->minGain).val.lo + 0x18);
-  local_40 = *(undefined8 *)&(param_1->minGain).val.hi;
-  uStack_38 = *(undefined8 *)((longlong)&(param_1->minGain).val.hi + 8);
-  uStack_30 = *(undefined8 *)((longlong)&(param_1->minGain).val.hi + 0x10);
-  uStack_28 = *(undefined8 *)((longlong)&(param_1->minGain).val.hi + 0x18);
+  local_e0 = *(undefined8 *)&(<args_0>->maxInput).val.lo;
+  uStack_d8 = *(undefined8 *)((longlong)&(<args_0>->maxInput).val.lo + 8);
+  uStack_d0 = *(undefined8 *)((longlong)&(<args_0>->maxInput).val.lo + 0x10);
+  uStack_c8 = *(undefined8 *)((longlong)&(<args_0>->maxInput).val.lo + 0x18);
+  local_c0 = *(undefined8 *)&(<args_0>->maxInput).val.hi;
+  uStack_b8 = *(undefined8 *)((longlong)&(<args_0>->maxInput).val.hi + 8);
+  uStack_b0 = *(undefined8 *)((longlong)&(<args_0>->maxInput).val.hi + 0x10);
+  uStack_a8 = *(undefined8 *)((longlong)&(<args_0>->maxInput).val.hi + 0x18);
+  local_a0 = *(undefined8 *)&(<args_0>->maxOutput).val.lo;
+  uStack_98 = *(undefined8 *)((longlong)&(<args_0>->maxOutput).val.lo + 8);
+  uStack_90 = *(undefined8 *)((longlong)&(<args_0>->maxOutput).val.lo + 0x10);
+  uStack_88 = *(undefined8 *)((longlong)&(<args_0>->maxOutput).val.lo + 0x18);
+  local_80 = *(undefined8 *)&(<args_0>->maxOutput).val.hi;
+  uStack_78 = *(undefined8 *)((longlong)&(<args_0>->maxOutput).val.hi + 8);
+  uStack_70 = *(undefined8 *)((longlong)&(<args_0>->maxOutput).val.hi + 0x10);
+  uStack_68 = *(undefined8 *)((longlong)&(<args_0>->maxOutput).val.hi + 0x18);
+  local_60 = *(undefined8 *)&(<args_0>->minGain).val.lo;
+  uStack_58 = *(undefined8 *)((longlong)&(<args_0>->minGain).val.lo + 8);
+  uStack_50 = *(undefined8 *)((longlong)&(<args_0>->minGain).val.lo + 0x10);
+  uStack_48 = *(undefined8 *)((longlong)&(<args_0>->minGain).val.lo + 0x18);
+  local_40 = *(undefined8 *)&(<args_0>->minGain).val.hi;
+  uStack_38 = *(undefined8 *)((longlong)&(<args_0>->minGain).val.hi + 8);
+  uStack_30 = *(undefined8 *)((longlong)&(<args_0>->minGain).val.hi + 0x10);
+  uStack_28 = *(undefined8 *)((longlong)&(<args_0>->minGain).val.hi + 0x18);
   Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>
             (this,(Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_> *)
                   &local_260);
-  *(undefined8 *)&(param_1->lastEnvSample).val.lo = local_1a0;
-  *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.lo + 8) = uStack_198;
-  *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.lo + 0x10) = uStack_190;
-  *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.lo + 0x18) = uStack_188;
-  *(undefined8 *)&(param_1->lastEnvSample).val.hi = local_180;
-  *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.hi + 8) = uStack_178;
-  *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.hi + 0x10) = uStack_170;
-  *(undefined8 *)((longlong)&(param_1->lastEnvSample).val.hi + 0x18) = uStack_168;
-  *(undefined8 *)&(param_1->maxInput).val.lo = local_e0;
-  *(undefined8 *)((longlong)&(param_1->maxInput).val.lo + 8) = uStack_d8;
-  *(undefined8 *)((longlong)&(param_1->maxInput).val.lo + 0x10) = uStack_d0;
-  *(undefined8 *)((longlong)&(param_1->maxInput).val.lo + 0x18) = uStack_c8;
-  *(undefined8 *)&(param_1->maxInput).val.hi = local_c0;
-  *(undefined8 *)((longlong)&(param_1->maxInput).val.hi + 8) = uStack_b8;
-  *(undefined8 *)((longlong)&(param_1->maxInput).val.hi + 0x10) = uStack_b0;
-  *(undefined8 *)((longlong)&(param_1->maxInput).val.hi + 0x18) = uStack_a8;
-  *(undefined8 *)&(param_1->maxOutput).val.lo = local_a0;
-  *(undefined8 *)((longlong)&(param_1->maxOutput).val.lo + 8) = uStack_98;
-  *(undefined8 *)((longlong)&(param_1->maxOutput).val.lo + 0x10) = uStack_90;
-  *(undefined8 *)((longlong)&(param_1->maxOutput).val.lo + 0x18) = uStack_88;
-  *(undefined8 *)&(param_1->maxOutput).val.hi = local_80;
-  *(undefined8 *)((longlong)&(param_1->maxOutput).val.hi + 8) = uStack_78;
-  *(undefined8 *)((longlong)&(param_1->maxOutput).val.hi + 0x10) = uStack_70;
-  *(undefined8 *)((longlong)&(param_1->maxOutput).val.hi + 0x18) = uStack_68;
-  *(undefined8 *)&(param_1->minGain).val.lo = local_60;
-  *(undefined8 *)((longlong)&(param_1->minGain).val.lo + 8) = uStack_58;
-  *(undefined8 *)((longlong)&(param_1->minGain).val.lo + 0x10) = uStack_50;
-  *(undefined8 *)((longlong)&(param_1->minGain).val.lo + 0x18) = uStack_48;
-  *(undefined8 *)&(param_1->minGain).val.hi = local_40;
-  *(undefined8 *)((longlong)&(param_1->minGain).val.hi + 8) = uStack_38;
-  *(undefined8 *)((longlong)&(param_1->minGain).val.hi + 0x10) = uStack_30;
-  *(undefined8 *)((longlong)&(param_1->minGain).val.hi + 0x18) = uStack_28;
+  *(undefined8 *)&(<args_0>->lastEnvSample).val.lo = local_1a0;
+  *(undefined8 *)((longlong)&(<args_0>->lastEnvSample).val.lo + 8) = uStack_198;
+  *(undefined8 *)((longlong)&(<args_0>->lastEnvSample).val.lo + 0x10) = uStack_190;
+  *(undefined8 *)((longlong)&(<args_0>->lastEnvSample).val.lo + 0x18) = uStack_188;
+  *(undefined8 *)&(<args_0>->lastEnvSample).val.hi = local_180;
+  *(undefined8 *)((longlong)&(<args_0>->lastEnvSample).val.hi + 8) = uStack_178;
+  *(undefined8 *)((longlong)&(<args_0>->lastEnvSample).val.hi + 0x10) = uStack_170;
+  *(undefined8 *)((longlong)&(<args_0>->lastEnvSample).val.hi + 0x18) = uStack_168;
+  *(undefined8 *)&(<args_0>->maxInput).val.lo = local_e0;
+  *(undefined8 *)((longlong)&(<args_0>->maxInput).val.lo + 8) = uStack_d8;
+  *(undefined8 *)((longlong)&(<args_0>->maxInput).val.lo + 0x10) = uStack_d0;
+  *(undefined8 *)((longlong)&(<args_0>->maxInput).val.lo + 0x18) = uStack_c8;
+  *(undefined8 *)&(<args_0>->maxInput).val.hi = local_c0;
+  *(undefined8 *)((longlong)&(<args_0>->maxInput).val.hi + 8) = uStack_b8;
+  *(undefined8 *)((longlong)&(<args_0>->maxInput).val.hi + 0x10) = uStack_b0;
+  *(undefined8 *)((longlong)&(<args_0>->maxInput).val.hi + 0x18) = uStack_a8;
+  *(undefined8 *)&(<args_0>->maxOutput).val.lo = local_a0;
+  *(undefined8 *)((longlong)&(<args_0>->maxOutput).val.lo + 8) = uStack_98;
+  *(undefined8 *)((longlong)&(<args_0>->maxOutput).val.lo + 0x10) = uStack_90;
+  *(undefined8 *)((longlong)&(<args_0>->maxOutput).val.lo + 0x18) = uStack_88;
+  *(undefined8 *)&(<args_0>->maxOutput).val.hi = local_80;
+  *(undefined8 *)((longlong)&(<args_0>->maxOutput).val.hi + 8) = uStack_78;
+  *(undefined8 *)((longlong)&(<args_0>->maxOutput).val.hi + 0x10) = uStack_70;
+  *(undefined8 *)((longlong)&(<args_0>->maxOutput).val.hi + 0x18) = uStack_68;
+  *(undefined8 *)&(<args_0>->minGain).val.lo = local_60;
+  *(undefined8 *)((longlong)&(<args_0>->minGain).val.lo + 8) = uStack_58;
+  *(undefined8 *)((longlong)&(<args_0>->minGain).val.lo + 0x10) = uStack_50;
+  *(undefined8 *)((longlong)&(<args_0>->minGain).val.lo + 0x18) = uStack_48;
+  *(undefined8 *)&(<args_0>->minGain).val.hi = local_40;
+  *(undefined8 *)((longlong)&(<args_0>->minGain).val.hi + 8) = uStack_38;
+  *(undefined8 *)((longlong)&(<args_0>->minGain).val.hi + 0x10) = uStack_30;
+  *(undefined8 *)((longlong)&(<args_0>->minGain).val.hi + 0x18) = uStack_28;
   return;
 }
 
@@ -5643,13 +5642,13 @@ Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::At
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-SD_ProcessSubmixBus(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1,
-                   InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *param_2,
-                   InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *param_3,
-                   sd_mix_master_dynamics_state *param_4,SndDynamicsParams *param_5,
-                   SndPeakLimiterParams *param_6,SndMasterEqParamBank *param_7,
-                   SndDspBiquad4x8State *param_8,float param_9,bool param_10,
-                   SndDspDynamicsMeter *param_11)
+SD_ProcessSubmixBus(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *sequentialSrcBus,
+                   InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *interleavedDestBus,
+                   InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *scratchBus,
+                   sd_mix_master_dynamics_state *dynState,SndDynamicsParams *dynParams,
+                   SndPeakLimiterParams *peakLimitParams,SndMasterEqParamBank *eqParams,
+                   SndDspBiquad4x8State *eqState,float busGain,bool recompute,
+                   SndDspDynamicsMeter *meter)
 
 {
   float fVar1;
@@ -5666,13 +5665,13 @@ SD_ProcessSubmixBus(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_
   RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *pRVar12;
   RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *pRVar13;
   AtmosFrame *pAVar14;
-  AtmosFrame *pAVar15;
-  float *pfVar16;
-  float *pfVar17;
-  __m256 *p_Var18;
-  __m256 *p_Var19;
-  longlong lVar20;
-  longlong lVar21;
+  AtmosFrame *in;
+  float *pfVar15;
+  float *in_00;
+  __m256 *p_Var16;
+  __m256 *p_Var17;
+  longlong lVar18;
+  longlong lVar19;
   undefined1 auStackY_1958 [32];
   GainParams<SD_DSP::AtmosFrame> local_1920 [4];
   InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *local_1910;
@@ -5803,33 +5802,33 @@ SD_ProcessSubmixBus(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_
   uStack_48 = 0x14270f357;
   local_58 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_1958;
-  local_1910 = param_2;
+  local_1910 = interleavedDestBus;
   Sys_ProfBeginNamedEvent(0xffdaa520,"SD_ProcessSubmixBus");
   pEVar11 = SD_GetEQProcessorParams<SD_DSP::AtmosFrame>
-                      ((EQ4xParams<SD_DSP::AtmosFrame> *)&local_1880,param_7,param_8,param_10);
+                      ((EQ4xParams<SD_DSP::AtmosFrame> *)&local_1880,eqParams,eqState,recompute);
   memcpy(&local_ee0,pEVar11,0x700);
   SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>::EQ4xParams<SD_DSP::AtmosFrame>
             (&local_780,(EQ4xParams<SD_DSP::AtmosFrame> *)&local_ee0);
-  if ((param_5 == (SndDynamicsParams *)0x0) || (param_5->enable == 0)) {
-    local_1920[0].gain = param_9;
+  if ((dynParams == (SndDynamicsParams *)0x0) || (dynParams->enable == 0)) {
+    local_1920[0].gain = busGain;
     SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
     InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>,SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>_*,SD_DSP::GainParams<SD_DSP::AtmosFrame>_*>
-              (param_3,param_1,&local_780,local_1920);
+              (scratchBus,sequentialSrcBus,&local_780,local_1920);
     pEVar11 = SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>::EQ4xParams<SD_DSP::AtmosFrame>
                         ((EQ4xParams<SD_DSP::AtmosFrame> *)&local_ee0,&local_780);
-    SD_SaveEQProcessorParams<SD_DSP::AtmosFrame>(pEVar11,param_8);
-    if (param_11 != (SndDspDynamicsMeter *)0x0) {
-      memset(param_11,0,0x100);
+    SD_SaveEQProcessorParams<SD_DSP::AtmosFrame>(pEVar11,eqState);
+    if (meter != (SndDspDynamicsMeter *)0x0) {
+      memset(meter,0,0x100);
     }
   }
   else {
-    if (param_4 == (sd_mix_master_dynamics_state *)0x0) {
+    if (dynState == (sd_mix_master_dynamics_state *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_master.cpp",0x141,
                          ASSERT_TYPE_ASSERT,"(dynState != nullptr)","%s");
     }
-    SD_UpdateBusDynamicsState(param_5,param_4,param_10);
-    local_1920[0].gain = param_9 * (param_4->dynamicsComp8).preGain;
+    SD_UpdateBusDynamicsState(dynParams,dynState,recompute);
+    local_1920[0].gain = busGain * (dynState->dynamicsComp8).preGain;
     local_1180 = (__m256)ZEXT1232(ZEXT812(0));
     local_1140 = 0x43800000;
     local_1160 = local_1180;
@@ -5841,7 +5840,7 @@ SD_ProcessSubmixBus(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_
                (void *)0x0);
     SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
     InterleaveProcessFrom<SD_DSP::Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>_>
-              (param_3,param_1,&local_ee0);
+              (scratchBus,sequentialSrcBus,&local_ee0);
     local_1908[0]._padding_ = 0;
     local_1908[0]._padding_ = (longlong)&local_1180;
     local_1908[0]._Myfirst._Val = &local_780;
@@ -5851,77 +5850,77 @@ SD_ProcessSubmixBus(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_
     ::
     ExtractState<std::tuple<SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>_*,SD_DSP::GainParams<SD_DSP::AtmosFrame>_*,SD_DSP::RMSFinderParams<SD_DSP::AtmosFrame>_*,std::nullptr_t>_>
               (&local_ee0,local_1908);
-    *(undefined8 *)&(param_4->dynamicsComp8).peak.val.lo = local_1180._0_8_;
-    *(undefined8 *)((longlong)&(param_4->dynamicsComp8).peak.val.lo + 8) = local_1180._8_8_;
-    *(undefined8 *)((longlong)&(param_4->dynamicsComp8).peak.val.lo + 0x10) = local_1180._16_8_;
-    *(undefined8 *)((longlong)&(param_4->dynamicsComp8).peak.val.lo + 0x18) = local_1180._24_8_;
-    *(undefined8 *)&(param_4->dynamicsComp8).peak.val.hi = local_1160._0_8_;
-    *(undefined8 *)((longlong)&(param_4->dynamicsComp8).peak.val.hi + 8) = local_1160._8_8_;
-    *(undefined8 *)((longlong)&(param_4->dynamicsComp8).peak.val.hi + 0x10) = local_1160._16_8_;
-    *(undefined8 *)((longlong)&(param_4->dynamicsComp8).peak.val.hi + 0x18) = local_1160._24_8_;
+    *(undefined8 *)&(dynState->dynamicsComp8).peak.val.lo = local_1180._0_8_;
+    *(undefined8 *)((longlong)&(dynState->dynamicsComp8).peak.val.lo + 8) = local_1180._8_8_;
+    *(undefined8 *)((longlong)&(dynState->dynamicsComp8).peak.val.lo + 0x10) = local_1180._16_8_;
+    *(undefined8 *)((longlong)&(dynState->dynamicsComp8).peak.val.lo + 0x18) = local_1180._24_8_;
+    *(undefined8 *)&(dynState->dynamicsComp8).peak.val.hi = local_1160._0_8_;
+    *(undefined8 *)((longlong)&(dynState->dynamicsComp8).peak.val.hi + 8) = local_1160._8_8_;
+    *(undefined8 *)((longlong)&(dynState->dynamicsComp8).peak.val.hi + 0x10) = local_1160._16_8_;
+    *(undefined8 *)((longlong)&(dynState->dynamicsComp8).peak.val.hi + 0x18) = local_1160._24_8_;
     pEVar11 = SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>::EQ4xParams<SD_DSP::AtmosFrame>
                         ((EQ4xParams<SD_DSP::AtmosFrame> *)&local_ee0,&local_780);
-    SD_SaveEQProcessorParams<SD_DSP::AtmosFrame>(pEVar11,param_8);
+    SD_SaveEQProcessorParams<SD_DSP::AtmosFrame>(pEVar11,eqState);
     pRVar12 = SD_GetBusDynamicsCompressorParams<SD_DSP::AtmosFrame>
-                        ((RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&local_ee0,param_4);
-    lVar21 = 3;
-    p_Var18 = &local_1880;
+                        ((RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&local_ee0,dynState);
+    lVar19 = 3;
+    p_Var16 = &local_1880;
     do {
-      p_Var19 = p_Var18;
+      p_Var17 = p_Var16;
       pRVar13 = pRVar12;
       uVar8 = *(undefined8 *)((longlong)&(pRVar13->peak).val.lo + 8);
       uVar9 = *(undefined8 *)((longlong)&(pRVar13->peak).val.lo + 0x10);
       uVar10 = *(undefined8 *)((longlong)&(pRVar13->peak).val.lo + 0x18);
-      *(undefined8 *)p_Var19 = *(undefined8 *)&(pRVar13->peak).val.lo;
-      *(undefined8 *)((longlong)p_Var19 + 8) = uVar8;
-      *(undefined8 *)((longlong)p_Var19 + 0x10) = uVar9;
-      *(undefined8 *)((longlong)p_Var19 + 0x18) = uVar10;
+      *(undefined8 *)p_Var17 = *(undefined8 *)&(pRVar13->peak).val.lo;
+      *(undefined8 *)((longlong)p_Var17 + 8) = uVar8;
+      *(undefined8 *)((longlong)p_Var17 + 0x10) = uVar9;
+      *(undefined8 *)((longlong)p_Var17 + 0x18) = uVar10;
       uVar8 = *(undefined8 *)((longlong)&(pRVar13->peak).val.hi + 8);
       uVar9 = *(undefined8 *)((longlong)&(pRVar13->peak).val.hi + 0x10);
       uVar10 = *(undefined8 *)((longlong)&(pRVar13->peak).val.hi + 0x18);
-      *(undefined8 *)(p_Var19 + 1) = *(undefined8 *)&(pRVar13->peak).val.hi;
-      *(undefined8 *)((longlong)p_Var19 + 0x28) = uVar8;
-      *(undefined8 *)((longlong)p_Var19 + 0x30) = uVar9;
-      *(undefined8 *)((longlong)p_Var19 + 0x38) = uVar10;
+      *(undefined8 *)(p_Var17 + 1) = *(undefined8 *)&(pRVar13->peak).val.hi;
+      *(undefined8 *)((longlong)p_Var17 + 0x28) = uVar8;
+      *(undefined8 *)((longlong)p_Var17 + 0x30) = uVar9;
+      *(undefined8 *)((longlong)p_Var17 + 0x38) = uVar10;
       uVar8 = *(undefined8 *)((longlong)&(pRVar13->ga).val.lo + 8);
       uVar9 = *(undefined8 *)((longlong)&(pRVar13->ga).val.lo + 0x10);
       uVar10 = *(undefined8 *)((longlong)&(pRVar13->ga).val.lo + 0x18);
-      *(undefined8 *)(p_Var19 + 2) = *(undefined8 *)&(pRVar13->ga).val.lo;
-      *(undefined8 *)((longlong)p_Var19 + 0x48) = uVar8;
-      *(undefined8 *)((longlong)p_Var19 + 0x50) = uVar9;
-      *(undefined8 *)((longlong)p_Var19 + 0x58) = uVar10;
+      *(undefined8 *)(p_Var17 + 2) = *(undefined8 *)&(pRVar13->ga).val.lo;
+      *(undefined8 *)((longlong)p_Var17 + 0x48) = uVar8;
+      *(undefined8 *)((longlong)p_Var17 + 0x50) = uVar9;
+      *(undefined8 *)((longlong)p_Var17 + 0x58) = uVar10;
       uVar8 = *(undefined8 *)((longlong)&(pRVar13->ga).val.hi + 8);
-      *(undefined8 *)(p_Var19 + 3) = *(undefined8 *)&(pRVar13->ga).val.hi;
-      *(undefined8 *)((longlong)p_Var19 + 0x68) = uVar8;
+      *(undefined8 *)(p_Var17 + 3) = *(undefined8 *)&(pRVar13->ga).val.hi;
+      *(undefined8 *)((longlong)p_Var17 + 0x68) = uVar8;
       uVar8 = *(undefined8 *)((longlong)&(pRVar13->ga).val.hi + 0x18);
-      *(undefined8 *)((longlong)p_Var19 + 0x70) =
+      *(undefined8 *)((longlong)p_Var17 + 0x70) =
            *(undefined8 *)((longlong)&(pRVar13->ga).val.hi + 0x10);
-      *(undefined8 *)((longlong)p_Var19 + 0x78) = uVar8;
-      lVar21 = lVar21 + -1;
+      *(undefined8 *)((longlong)p_Var17 + 0x78) = uVar8;
+      lVar19 = lVar19 + -1;
       pRVar12 = (RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&pRVar13->gr;
-      p_Var18 = p_Var19 + 4;
-    } while (lVar21 != 0);
+      p_Var16 = p_Var17 + 4;
+    } while (lVar19 != 0);
     uVar8 = *(undefined8 *)((longlong)&(pRVar13->gr).val.lo + 8);
     uVar9 = *(undefined8 *)((longlong)&(pRVar13->gr).val.lo + 0x10);
     uVar10 = *(undefined8 *)((longlong)&(pRVar13->gr).val.lo + 0x18);
-    *(undefined8 *)(p_Var19 + 4) = *(undefined8 *)&(pRVar13->gr).val.lo;
-    *(undefined8 *)((longlong)p_Var19 + 0x88) = uVar8;
-    *(undefined8 *)((longlong)p_Var19 + 0x90) = uVar9;
-    *(undefined8 *)((longlong)p_Var19 + 0x98) = uVar10;
+    *(undefined8 *)(p_Var17 + 4) = *(undefined8 *)&(pRVar13->gr).val.lo;
+    *(undefined8 *)((longlong)p_Var17 + 0x88) = uVar8;
+    *(undefined8 *)((longlong)p_Var17 + 0x90) = uVar9;
+    *(undefined8 *)((longlong)p_Var17 + 0x98) = uVar10;
     uVar8 = *(undefined8 *)((longlong)&(pRVar13->gr).val.hi + 8);
     uVar9 = *(undefined8 *)((longlong)&(pRVar13->gr).val.hi + 0x10);
     uVar10 = *(undefined8 *)((longlong)&(pRVar13->gr).val.hi + 0x18);
-    *(undefined8 *)(p_Var19 + 5) = *(undefined8 *)&(pRVar13->gr).val.hi;
-    *(undefined8 *)((longlong)p_Var19 + 0xa8) = uVar8;
-    *(undefined8 *)((longlong)p_Var19 + 0xb0) = uVar9;
-    *(undefined8 *)((longlong)p_Var19 + 0xb8) = uVar10;
+    *(undefined8 *)(p_Var17 + 5) = *(undefined8 *)&(pRVar13->gr).val.hi;
+    *(undefined8 *)((longlong)p_Var17 + 0xa8) = uVar8;
+    *(undefined8 *)((longlong)p_Var17 + 0xb0) = uVar9;
+    *(undefined8 *)((longlong)p_Var17 + 0xb8) = uVar10;
     uVar8 = *(undefined8 *)((longlong)&(pRVar13->lastEnvSample).val.lo + 8);
     uVar9 = *(undefined8 *)((longlong)&(pRVar13->lastEnvSample).val.lo + 0x10);
     uVar10 = *(undefined8 *)((longlong)&(pRVar13->lastEnvSample).val.lo + 0x18);
-    *(undefined8 *)(p_Var19 + 6) = *(undefined8 *)&(pRVar13->lastEnvSample).val.lo;
-    *(undefined8 *)((longlong)p_Var19 + 200) = uVar8;
-    *(undefined8 *)((longlong)p_Var19 + 0xd0) = uVar9;
-    *(undefined8 *)((longlong)p_Var19 + 0xd8) = uVar10;
+    *(undefined8 *)(p_Var17 + 6) = *(undefined8 *)&(pRVar13->lastEnvSample).val.lo;
+    *(undefined8 *)((longlong)p_Var17 + 200) = uVar8;
+    *(undefined8 *)((longlong)p_Var17 + 0xd0) = uVar9;
+    *(undefined8 *)((longlong)p_Var17 + 0xd8) = uVar10;
     local_1120._0_8_ = local_1880._0_8_;
     local_1120._8_8_ = local_1880._8_8_;
     local_1120._16_8_ = local_1880._16_8_;
@@ -5983,54 +5982,54 @@ SD_ProcessSubmixBus(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_
     uStack_f48 = uStack_16a8;
     SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
     Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>,SD_DSP::RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame>_*>
-              (param_3,(RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&local_1120);
+              (scratchBus,(RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&local_1120);
     SD_SaveCompressorParams<SD_DSP::AtmosFrame>
-              ((RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&local_1120,param_4,param_11);
+              ((RMSEnvelopeProcessorParams<SD_DSP::AtmosFrame> *)&local_1120,dynState,meter);
   }
-  if (param_6 != (SndPeakLimiterParams *)0x0) {
-    if (param_10) {
-      SD_UpdateBusPeakLimiterState(param_6,param_4);
+  if (peakLimitParams != (SndPeakLimiterParams *)0x0) {
+    if (recompute) {
+      SD_UpdateBusPeakLimiterState(peakLimitParams,dynState);
     }
-    if (param_6->enable != 0) {
+    if (peakLimitParams->enable != 0) {
       Sys_ProfBeginNamedEvent(0xffd8bfd8,"sd_PeakLimiter");
-      pAVar14 = SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::GetData(param_3);
-      SD_DSP::PeakLimiter<16,64>::Process(&param_4->peakLimiter,(float *)pAVar14,0x100);
+      pAVar14 = SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::GetData(scratchBus);
+      SD_DSP::PeakLimiter<16,64>::Process(&dynState->peakLimiter,(float *)pAVar14,0x100);
       Sys_ProfEndNamedEvent();
     }
   }
-  if (param_3->data == (AtmosFrame *)0x0) {
+  if (scratchBus->data == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h",0x2e,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  pAVar14 = param_3->data;
-  pAVar15 = SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::GetData(local_1910);
-  pfVar16 = SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(pAVar15);
-  pfVar17 = SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(pAVar14);
-  p_Var18 = SD_DSP::RegisterTraits<__m256>::Upcast(pfVar16);
-  p_Var19 = SD_DSP::RegisterTraits<__m256>::Upcast(pfVar17);
-  lVar21 = (longlong)p_Var19 - (longlong)p_Var18;
-  lVar20 = 0x200;
+  pAVar14 = scratchBus->data;
+  in = SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::GetData(local_1910);
+  pfVar15 = SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(in);
+  in_00 = SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(pAVar14);
+  p_Var16 = SD_DSP::RegisterTraits<__m256>::Upcast(pfVar15);
+  p_Var17 = SD_DSP::RegisterTraits<__m256>::Upcast(in_00);
+  lVar19 = (longlong)p_Var17 - (longlong)p_Var16;
+  lVar18 = 0x200;
   do {
-    pfVar16 = (float *)(lVar21 + (longlong)p_Var18);
-    fVar1 = pfVar16[1];
-    fVar2 = pfVar16[2];
-    fVar3 = pfVar16[3];
-    fVar4 = pfVar16[4];
-    fVar5 = pfVar16[5];
-    fVar6 = pfVar16[6];
-    fVar7 = pfVar16[7];
-    p_Var18->m256_f32[0] = *pfVar16 + p_Var18->m256_f32[0];
-    p_Var18->m256_f32[1] = fVar1 + p_Var18->m256_f32[1];
-    p_Var18->m256_f32[2] = fVar2 + p_Var18->m256_f32[2];
-    p_Var18->m256_f32[3] = fVar3 + p_Var18->m256_f32[3];
-    p_Var18->m256_f32[4] = fVar4 + p_Var18->m256_f32[4];
-    p_Var18->m256_f32[5] = fVar5 + p_Var18->m256_f32[5];
-    p_Var18->m256_f32[6] = fVar6 + p_Var18->m256_f32[6];
-    p_Var18->m256_f32[7] = fVar7 + p_Var18->m256_f32[7];
-    p_Var18 = p_Var18 + 1;
-    lVar20 = lVar20 + -1;
-  } while (lVar20 != 0);
+    pfVar15 = (float *)(lVar19 + (longlong)p_Var16);
+    fVar1 = pfVar15[1];
+    fVar2 = pfVar15[2];
+    fVar3 = pfVar15[3];
+    fVar4 = pfVar15[4];
+    fVar5 = pfVar15[5];
+    fVar6 = pfVar15[6];
+    fVar7 = pfVar15[7];
+    p_Var16->m256_f32[0] = *pfVar15 + p_Var16->m256_f32[0];
+    p_Var16->m256_f32[1] = fVar1 + p_Var16->m256_f32[1];
+    p_Var16->m256_f32[2] = fVar2 + p_Var16->m256_f32[2];
+    p_Var16->m256_f32[3] = fVar3 + p_Var16->m256_f32[3];
+    p_Var16->m256_f32[4] = fVar4 + p_Var16->m256_f32[4];
+    p_Var16->m256_f32[5] = fVar5 + p_Var16->m256_f32[5];
+    p_Var16->m256_f32[6] = fVar6 + p_Var16->m256_f32[6];
+    p_Var16->m256_f32[7] = fVar7 + p_Var16->m256_f32[7];
+    p_Var16 = p_Var16 + 1;
+    lVar18 = lVar18 + -1;
+  } while (lVar18 != 0);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -6042,10 +6041,11 @@ SD_ProcessSubmixBus(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_
 
 void __thiscall
 SD_DSP::PeakLimiter<16,64>::ProcessSingleChannelFrame
-          (PeakLimiter<16,64> *this,float *param_1,float4 *param_2,float4 *param_3,float4 *param_4,
-          float4 *param_5,float4 *param_6,float4 *param_7,float4 *param_8,float4 *param_9,
-          float4 *param_10,float4 *param_11,float4 *param_12,float4 *param_13,float4 *param_14,
-          uint param_15)
+          (PeakLimiter<16,64> *this,float *inout_pBuffer,float4 *vOne,float4 *vSqrt2,
+          float4 *vInputGain,float4 *vOutputGain,float4 *vInvSampleRate,float4 *vRmsRiseCoeff,
+          float4 *vRmsFallCoeff,float4 *vReleaseRateMin,float4 *vReleaseRateMax,
+          float4 *vSignalClampVal,float4 *vCurrentGain,float4 *vCurrentReleaseScalar,
+          float4 *vCurrentRmsSquare,uint uBufferIndex)
 
 {
   __m128 _Var1;
@@ -6100,36 +6100,36 @@ SD_DSP::PeakLimiter<16,64>::ProcessSingleChannelFrame
   undefined1 auVar49 [16];
   undefined1 auVar50 [64];
   
-  fVar8 = (param_4->v).m128_f32[0] * *param_1;
-  fVar14 = (param_4->v).m128_f32[1] * param_1[1];
-  fVar19 = (param_4->v).m128_f32[2] * param_1[2];
-  fVar24 = (param_4->v).m128_f32[3] * param_1[3];
+  fVar8 = (vInputGain->v).m128_f32[0] * *inout_pBuffer;
+  fVar14 = (vInputGain->v).m128_f32[1] * inout_pBuffer[1];
+  fVar19 = (vInputGain->v).m128_f32[2] * inout_pBuffer[2];
+  fVar24 = (vInputGain->v).m128_f32[3] * inout_pBuffer[3];
   auVar49._0_12_ = ZEXT812(0);
   auVar49._12_4_ = 0;
   auVar50 = ZEXT1664(auVar49);
-  vsubps_avx(auVar49,(undefined1  [16])param_11->v);
+  vsubps_avx(auVar49,(undefined1  [16])vSignalClampVal->v);
   __return_storage_ptr__ = this;
-  pfVar4 = (float4 *)param_1;
-  pfVar6 = param_2;
-  pfVar7 = param_3;
-  Float4Clamp((float4 *)this,(float4 *)param_1,param_2,param_3);
-  vsubps_avx(auVar50._0_16_,(undefined1  [16])param_11->v);
-  fVar9 = (param_4->v).m128_f32[0] * param_1[4];
-  fVar15 = (param_4->v).m128_f32[1] * param_1[5];
-  fVar20 = (param_4->v).m128_f32[2] * param_1[6];
-  fVar25 = (param_4->v).m128_f32[3] * param_1[7];
+  pfVar4 = (float4 *)inout_pBuffer;
+  pfVar6 = vOne;
+  pfVar7 = vSqrt2;
+  Float4Clamp((float4 *)this,(float4 *)inout_pBuffer,vOne,vSqrt2);
+  vsubps_avx(auVar50._0_16_,(undefined1  [16])vSignalClampVal->v);
+  fVar9 = (vInputGain->v).m128_f32[0] * inout_pBuffer[4];
+  fVar15 = (vInputGain->v).m128_f32[1] * inout_pBuffer[5];
+  fVar20 = (vInputGain->v).m128_f32[2] * inout_pBuffer[6];
+  fVar25 = (vInputGain->v).m128_f32[3] * inout_pBuffer[7];
   Float4Clamp((float4 *)__return_storage_ptr__,pfVar4,pfVar6,pfVar7);
-  vsubps_avx(auVar50._0_16_,(undefined1  [16])param_11->v);
-  fVar10 = (param_4->v).m128_f32[0] * param_1[8];
-  fVar16 = (param_4->v).m128_f32[1] * param_1[9];
-  fVar21 = (param_4->v).m128_f32[2] * param_1[10];
-  fVar26 = (param_4->v).m128_f32[3] * param_1[0xb];
+  vsubps_avx(auVar50._0_16_,(undefined1  [16])vSignalClampVal->v);
+  fVar10 = (vInputGain->v).m128_f32[0] * inout_pBuffer[8];
+  fVar16 = (vInputGain->v).m128_f32[1] * inout_pBuffer[9];
+  fVar21 = (vInputGain->v).m128_f32[2] * inout_pBuffer[10];
+  fVar26 = (vInputGain->v).m128_f32[3] * inout_pBuffer[0xb];
   Float4Clamp((float4 *)__return_storage_ptr__,pfVar4,pfVar6,pfVar7);
-  vsubps_avx(auVar50._0_16_,(undefined1  [16])param_11->v);
-  fVar11 = (param_4->v).m128_f32[0] * param_1[0xc];
-  fVar17 = (param_4->v).m128_f32[1] * param_1[0xd];
-  fVar22 = (param_4->v).m128_f32[2] * param_1[0xe];
-  fVar27 = (param_4->v).m128_f32[3] * param_1[0xf];
+  vsubps_avx(auVar50._0_16_,(undefined1  [16])vSignalClampVal->v);
+  fVar11 = (vInputGain->v).m128_f32[0] * inout_pBuffer[0xc];
+  fVar17 = (vInputGain->v).m128_f32[1] * inout_pBuffer[0xd];
+  fVar22 = (vInputGain->v).m128_f32[2] * inout_pBuffer[0xe];
+  fVar27 = (vInputGain->v).m128_f32[3] * inout_pBuffer[0xf];
   fVar38 = fVar10;
   fVar45 = fVar16;
   fVar46 = fVar21;
@@ -6176,7 +6176,7 @@ SD_DSP::PeakLimiter<16,64>::ProcessSingleChannelFrame
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_peak_limiter.h",0x19b,
                        ASSERT_TYPE_ASSERT,"(Float4IsFinite( vSampleSquare ))","%s");
   }
-  auVar32 = vsubps_avx(auVar43,(undefined1  [16])param_14->v);
+  auVar32 = vsubps_avx(auVar43,(undefined1  [16])vCurrentRmsSquare->v);
   auVar29 = vsubps_avx(auVar32,auVar32);
   auVar29 = vcmpps_avx(auVar29,auVar31,4);
   iVar2 = vmovmskps_avx(auVar29);
@@ -6185,15 +6185,23 @@ SD_DSP::PeakLimiter<16,64>::ProcessSingleChannelFrame
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_peak_limiter.h",0x19d,
                        ASSERT_TYPE_ASSERT,"(Float4IsFinite( vRmsDelta ))","%s");
   }
-  auVar48._0_4_ = auVar32._0_4_ * (param_7->v).m128_f32[0] + (param_14->v).m128_f32[0];
-  auVar48._4_4_ = auVar32._4_4_ * (param_7->v).m128_f32[1] + (param_14->v).m128_f32[1];
-  auVar48._8_4_ = auVar32._8_4_ * (param_7->v).m128_f32[2] + (param_14->v).m128_f32[2];
-  auVar48._12_4_ = auVar32._12_4_ * (param_7->v).m128_f32[3] + (param_14->v).m128_f32[3];
+  auVar48._0_4_ =
+       auVar32._0_4_ * (vRmsRiseCoeff->v).m128_f32[0] + (vCurrentRmsSquare->v).m128_f32[0];
+  auVar48._4_4_ =
+       auVar32._4_4_ * (vRmsRiseCoeff->v).m128_f32[1] + (vCurrentRmsSquare->v).m128_f32[1];
+  auVar48._8_4_ =
+       auVar32._8_4_ * (vRmsRiseCoeff->v).m128_f32[2] + (vCurrentRmsSquare->v).m128_f32[2];
+  auVar48._12_4_ =
+       auVar32._12_4_ * (vRmsRiseCoeff->v).m128_f32[3] + (vCurrentRmsSquare->v).m128_f32[3];
   auVar29 = vsubps_avx(auVar48,auVar48);
-  auVar44._0_4_ = auVar32._0_4_ * (param_8->v).m128_f32[0] + (param_14->v).m128_f32[0];
-  auVar44._4_4_ = auVar32._4_4_ * (param_8->v).m128_f32[1] + (param_14->v).m128_f32[1];
-  auVar44._8_4_ = auVar32._8_4_ * (param_8->v).m128_f32[2] + (param_14->v).m128_f32[2];
-  auVar44._12_4_ = auVar32._12_4_ * (param_8->v).m128_f32[3] + (param_14->v).m128_f32[3];
+  auVar44._0_4_ =
+       auVar32._0_4_ * (vRmsFallCoeff->v).m128_f32[0] + (vCurrentRmsSquare->v).m128_f32[0];
+  auVar44._4_4_ =
+       auVar32._4_4_ * (vRmsFallCoeff->v).m128_f32[1] + (vCurrentRmsSquare->v).m128_f32[1];
+  auVar44._8_4_ =
+       auVar32._8_4_ * (vRmsFallCoeff->v).m128_f32[2] + (vCurrentRmsSquare->v).m128_f32[2];
+  auVar44._12_4_ =
+       auVar32._12_4_ * (vRmsFallCoeff->v).m128_f32[3] + (vCurrentRmsSquare->v).m128_f32[3];
   auVar29 = vcmpps_avx(auVar29,auVar31,4);
   iVar2 = vmovmskps_avx(auVar29);
   if (iVar2 != 0) {
@@ -6210,7 +6218,7 @@ SD_DSP::PeakLimiter<16,64>::ProcessSingleChannelFrame
                        ASSERT_TYPE_ASSERT,"(Float4IsFinite( vSlowRmsSquare ))","%s");
   }
   _Var1 = (__m128)vmaxps_avx(auVar48,auVar44);
-  param_14->v = _Var1;
+  vCurrentRmsSquare->v = _Var1;
   auVar29 = vsubps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1);
   auVar29 = vcmpps_avx(auVar29,auVar31,4);
   iVar2 = vmovmskps_avx(auVar29);
@@ -6219,40 +6227,40 @@ SD_DSP::PeakLimiter<16,64>::ProcessSingleChannelFrame
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_peak_limiter.h",0x1a4,
                        ASSERT_TYPE_ASSERT,"(Float4IsFinite( vCurrentRmsSquare ))","%s");
   }
-  auVar13._0_4_ = SQRT((param_14->v).m128_f32[0]) * (param_3->v).m128_f32[0];
-  auVar13._4_4_ = (param_14->v).m128_f32[1] * (param_3->v).m128_f32[1];
-  auVar13._8_4_ = (param_14->v).m128_f32[2] * (param_3->v).m128_f32[2];
-  auVar13._12_4_ = (param_14->v).m128_f32[3] * (param_3->v).m128_f32[3];
-  auVar29 = vsubps_avx(auVar13,(undefined1  [16])param_2->v);
+  auVar13._0_4_ = SQRT((vCurrentRmsSquare->v).m128_f32[0]) * (vSqrt2->v).m128_f32[0];
+  auVar13._4_4_ = (vCurrentRmsSquare->v).m128_f32[1] * (vSqrt2->v).m128_f32[1];
+  auVar13._8_4_ = (vCurrentRmsSquare->v).m128_f32[2] * (vSqrt2->v).m128_f32[2];
+  auVar13._12_4_ = (vCurrentRmsSquare->v).m128_f32[3] * (vSqrt2->v).m128_f32[3];
+  auVar29 = vsubps_avx(auVar13,(undefined1  [16])vOne->v);
   fVar12 = auVar29._0_4_ + auVar29._0_4_;
   fVar18 = auVar29._4_4_ + auVar29._4_4_;
   fVar23 = auVar29._8_4_ + auVar29._8_4_;
   fVar28 = auVar29._12_4_ + auVar29._12_4_;
-  (param_13->v).m128_f32[0] = fVar12;
-  (param_13->v).m128_f32[1] = fVar18;
-  (param_13->v).m128_f32[2] = fVar23;
-  (param_13->v).m128_f32[3] = fVar28;
+  (vCurrentReleaseScalar->v).m128_f32[0] = fVar12;
+  (vCurrentReleaseScalar->v).m128_f32[1] = fVar18;
+  (vCurrentReleaseScalar->v).m128_f32[2] = fVar23;
+  (vCurrentReleaseScalar->v).m128_f32[3] = fVar28;
   Float4Clamp((float4 *)__return_storage_ptr__,pfVar4,pfVar6,pfVar7);
-  (param_13->v).m128_f32[0] = fVar12;
-  (param_13->v).m128_f32[1] = fVar18;
-  (param_13->v).m128_f32[2] = fVar23;
-  (param_13->v).m128_f32[3] = fVar28;
-  _Var1 = param_10->v;
-  auVar29 = *(undefined1 (*) [16])(param_9->v).m128_f32;
-  fVar45 = (param_12->v).m128_f32[0];
-  fVar46 = (param_12->v).m128_f32[1];
-  fVar47 = (param_12->v).m128_f32[2];
-  fVar30 = (param_12->v).m128_f32[3];
-  this->m_maxBuffer[param_15] = fVar38;
-  auVar31 = vmaxps_avx(*(undefined1 (*) [16])(this->m_maxBuffer + (param_15 & 0xfffffff8)),
+  (vCurrentReleaseScalar->v).m128_f32[0] = fVar12;
+  (vCurrentReleaseScalar->v).m128_f32[1] = fVar18;
+  (vCurrentReleaseScalar->v).m128_f32[2] = fVar23;
+  (vCurrentReleaseScalar->v).m128_f32[3] = fVar28;
+  _Var1 = vReleaseRateMax->v;
+  auVar29 = *(undefined1 (*) [16])(vReleaseRateMin->v).m128_f32;
+  fVar45 = (vCurrentGain->v).m128_f32[0];
+  fVar46 = (vCurrentGain->v).m128_f32[1];
+  fVar47 = (vCurrentGain->v).m128_f32[2];
+  fVar30 = (vCurrentGain->v).m128_f32[3];
+  this->m_maxBuffer[uBufferIndex] = fVar38;
+  auVar31 = vmaxps_avx(*(undefined1 (*) [16])(this->m_maxBuffer + (uBufferIndex & 0xfffffff8)),
                        *(undefined1 (*) [16])
-                        (this->m_maxBuffer + (ulonglong)(param_15 & 0xfffffff8) + 4));
+                        (this->m_maxBuffer + (ulonglong)(uBufferIndex & 0xfffffff8) + 4));
   auVar32 = vshufps_avx(auVar31,auVar31,0xb1);
   auVar31 = vmaxps_avx(auVar31,auVar32);
   auVar32 = vshufps_avx(auVar31,auVar31,0xf);
   auVar31 = vmaxps_avx(auVar31,auVar32);
-  this->m_maxTreeBuffer[param_15 >> 3] = auVar31._0_4_;
-  auVar31 = *(undefined1 (*) [16])(param_2->v).m128_f32;
+  this->m_maxTreeBuffer[uBufferIndex >> 3] = auVar31._0_4_;
+  auVar31 = *(undefined1 (*) [16])(vOne->v).m128_f32;
   auVar32 = vmaxps_avx(*(undefined1 (*) [16])this->m_maxTreeBuffer,
                        *(undefined1 (*) [16])(this->m_maxTreeBuffer + 4));
   auVar35 = vshufps_avx(auVar32,auVar32,0xb1);
@@ -6262,7 +6270,7 @@ SD_DSP::PeakLimiter<16,64>::ProcessSingleChannelFrame
   auVar33._0_4_ = auVar31._0_4_ / auVar32._0_4_;
   auVar33._4_12_ = auVar31._4_12_;
   auVar31 = vminps_avx(auVar33,auVar31);
-  uVar3 = param_15 & 0x1f;
+  uVar3 = uBufferIndex & 0x1f;
   auVar36._0_4_ = this->m_gainBufferSum0 + auVar31._0_4_;
   auVar36._4_4_ = auVar31._4_4_ + 0.0;
   auVar36._8_4_ = auVar31._8_4_ + 0.0;
@@ -6280,24 +6288,24 @@ SD_DSP::PeakLimiter<16,64>::ProcessSingleChannelFrame
   this->m_gainBuffer1[uVar3] = fVar38;
   auVar32 = vsubps_avx((undefined1  [16])_Var1,auVar29);
   auVar39._0_4_ =
-       (auVar32._0_4_ * fVar12 * fVar12 + auVar29._0_4_) * fVar45 * (param_6->v).m128_f32[0] +
-       (param_12->v).m128_f32[0];
+       (auVar32._0_4_ * fVar12 * fVar12 + auVar29._0_4_) * fVar45 * (vInvSampleRate->v).m128_f32[0]
+       + (vCurrentGain->v).m128_f32[0];
   auVar39._4_4_ =
-       (auVar32._4_4_ * fVar18 * fVar18 + auVar29._4_4_) * fVar46 * (param_6->v).m128_f32[1] +
-       (param_12->v).m128_f32[1];
+       (auVar32._4_4_ * fVar18 * fVar18 + auVar29._4_4_) * fVar46 * (vInvSampleRate->v).m128_f32[1]
+       + (vCurrentGain->v).m128_f32[1];
   auVar39._8_4_ =
-       (auVar32._8_4_ * fVar23 * fVar23 + auVar29._8_4_) * fVar47 * (param_6->v).m128_f32[2] +
-       (param_12->v).m128_f32[2];
+       (auVar32._8_4_ * fVar23 * fVar23 + auVar29._8_4_) * fVar47 * (vInvSampleRate->v).m128_f32[2]
+       + (vCurrentGain->v).m128_f32[2];
   auVar39._12_4_ =
-       (auVar32._12_4_ * fVar28 * fVar28 + auVar29._12_4_) * fVar30 * (param_6->v).m128_f32[3] +
-       (param_12->v).m128_f32[3];
+       (auVar32._12_4_ * fVar28 * fVar28 + auVar29._12_4_) * fVar30 *
+       (vInvSampleRate->v).m128_f32[3] + (vCurrentGain->v).m128_f32[3];
   auVar34._0_4_ = auVar31._0_4_ * 0.0009765625;
   auVar34._4_4_ = auVar31._4_4_ * 0.0;
   auVar34._8_4_ = auVar31._8_4_ * 0.0;
   auVar34._12_4_ = auVar31._12_4_ * 0.0;
   auVar29 = vminps_avx(auVar39,auVar34);
   _Var1 = (__m128)vshufps_avx(auVar29,auVar29,0);
-  param_12->v = _Var1;
+  vCurrentGain->v = _Var1;
   auVar29 = vsubps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1);
   auVar29 = vcmpps_avx(auVar29,auVar50._0_16_,4);
   iVar2 = vmovmskps_avx(auVar29);
@@ -6306,11 +6314,11 @@ SD_DSP::PeakLimiter<16,64>::ProcessSingleChannelFrame
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_peak_limiter.h",0x1b4,
                        ASSERT_TYPE_ASSERT,"(Float4IsFinite( vCurrentGain ))","%s");
   }
-  pafVar5 = this->m_delayBuffer + param_15;
-  fVar30 = (param_5->v).m128_f32[0] * (param_12->v).m128_f32[0];
-  fVar12 = (param_5->v).m128_f32[1] * (param_12->v).m128_f32[1];
-  fVar18 = (param_5->v).m128_f32[2] * (param_12->v).m128_f32[2];
-  fVar23 = (param_5->v).m128_f32[3] * (param_12->v).m128_f32[3];
+  pafVar5 = this->m_delayBuffer + uBufferIndex;
+  fVar30 = (vOutputGain->v).m128_f32[0] * (vCurrentGain->v).m128_f32[0];
+  fVar12 = (vOutputGain->v).m128_f32[1] * (vCurrentGain->v).m128_f32[1];
+  fVar18 = (vOutputGain->v).m128_f32[2] * (vCurrentGain->v).m128_f32[2];
+  fVar23 = (vOutputGain->v).m128_f32[3] * (vCurrentGain->v).m128_f32[3];
   fVar38 = (*pafVar5)[0];
   fVar45 = (*pafVar5)[1];
   fVar46 = (*pafVar5)[2];
@@ -6319,10 +6327,10 @@ SD_DSP::PeakLimiter<16,64>::ProcessSingleChannelFrame
   (*pafVar5)[1] = fVar14;
   (*pafVar5)[2] = fVar19;
   (*pafVar5)[3] = fVar24;
-  *param_1 = fVar30 * fVar38;
-  param_1[1] = fVar12 * fVar45;
-  param_1[2] = fVar18 * fVar46;
-  param_1[3] = fVar23 * fVar47;
+  *inout_pBuffer = fVar30 * fVar38;
+  inout_pBuffer[1] = fVar12 * fVar45;
+  inout_pBuffer[2] = fVar18 * fVar46;
+  inout_pBuffer[3] = fVar23 * fVar47;
   fVar38 = (*pafVar5)[4];
   fVar45 = (*pafVar5)[5];
   fVar46 = (*pafVar5)[6];
@@ -6331,30 +6339,30 @@ SD_DSP::PeakLimiter<16,64>::ProcessSingleChannelFrame
   (*pafVar5)[5] = fVar15;
   (*pafVar5)[6] = fVar20;
   (*pafVar5)[7] = fVar25;
-  param_1[4] = fVar30 * fVar38;
-  param_1[5] = fVar12 * fVar45;
-  param_1[6] = fVar18 * fVar46;
-  param_1[7] = fVar23 * fVar47;
+  inout_pBuffer[4] = fVar30 * fVar38;
+  inout_pBuffer[5] = fVar12 * fVar45;
+  inout_pBuffer[6] = fVar18 * fVar46;
+  inout_pBuffer[7] = fVar23 * fVar47;
   fVar38 = (*pafVar5)[8];
   fVar45 = (*pafVar5)[9];
   fVar46 = (*pafVar5)[10];
   fVar47 = (*pafVar5)[0xb];
   *(ulonglong *)(*pafVar5 + 8) = CONCAT44(fVar16,fVar10);
   *(ulonglong *)(*pafVar5 + 10) = CONCAT44(fVar26,fVar21);
-  param_1[8] = fVar30 * fVar38;
-  param_1[9] = fVar12 * fVar45;
-  param_1[10] = fVar18 * fVar46;
-  param_1[0xb] = fVar23 * fVar47;
+  inout_pBuffer[8] = fVar30 * fVar38;
+  inout_pBuffer[9] = fVar12 * fVar45;
+  inout_pBuffer[10] = fVar18 * fVar46;
+  inout_pBuffer[0xb] = fVar23 * fVar47;
   fVar38 = (*pafVar5)[0xc];
   fVar45 = (*pafVar5)[0xd];
   fVar46 = (*pafVar5)[0xe];
   fVar47 = (*pafVar5)[0xf];
   *(ulonglong *)(*pafVar5 + 0xc) = CONCAT44(fVar17,fVar11);
   *(ulonglong *)(*pafVar5 + 0xe) = CONCAT44(fVar27,fVar22);
-  param_1[0xc] = fVar30 * fVar38;
-  param_1[0xd] = fVar12 * fVar45;
-  param_1[0xe] = fVar18 * fVar46;
-  param_1[0xf] = fVar23 * fVar47;
+  inout_pBuffer[0xc] = fVar30 * fVar38;
+  inout_pBuffer[0xd] = fVar12 * fVar45;
+  inout_pBuffer[0xe] = fVar18 * fVar46;
+  inout_pBuffer[0xf] = fVar23 * fVar47;
   return;
 }
 
@@ -6400,29 +6408,29 @@ void __cdecl SD_MixMaster(void)
   undefined1 auVar12 [24];
   sd_mix_master_param *_Buf1;
   dvar_t *pdVar13;
-  InterleavedBufferRefType<SD_DSP::AtmosFrame,256> IVar14;
-  undefined1 auVar15 [8];
-  int iVar16;
-  float *pfVar17;
-  ulong64 uVar18;
-  __m256 *p_Var19;
-  ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *pCVar20;
-  float *pfVar21;
+  InterleavedBufferRefType<SD_DSP::AtmosFrame,256> in;
+  undefined1 auVar14 [8];
+  int iVar15;
+  float *pfVar16;
+  ulong64 uVar17;
+  __m256 *p_Var18;
+  ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *pCVar19;
+  float *pfVar20;
+  __m256 *p_Var21;
   __m256 *p_Var22;
-  __m256 *p_Var23;
-  ulong64 uVar24;
-  uint uVar25;
-  InterleavedBufferRefType<SD_DSP::AtmosFrame,256> IVar26;
-  AtmosFrame *pAVar27;
-  ulonglong *puVar28;
+  ulong64 uVar23;
+  uint uVar24;
+  InterleavedBufferRefType<SD_DSP::AtmosFrame,256> in_00;
+  AtmosFrame *pAVar25;
+  ulonglong *puVar26;
+  longlong lVar27;
+  longlong lVar28;
   longlong lVar29;
-  longlong lVar30;
-  longlong lVar31;
-  bool bVar32;
+  bool bVar30;
+  float fVar31;
+  undefined1 auVar32 [64];
   float fVar33;
-  undefined1 auVar34 [64];
-  float fVar35;
-  float fVar36;
+  float fVar34;
   undefined1 auStackY_4818 [32];
   float local_47a0 [8];
   undefined1 local_4780 [8];
@@ -6526,43 +6534,43 @@ void __cdecl SD_MixMaster(void)
   
   local_50 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_4818;
-  pAVar27 = local_4060;
-  lVar29 = 0x100;
+  pAVar25 = local_4060;
+  lVar27 = 0x100;
   do {
-    SD_DSP::AtmosFrame::AtmosFrame(pAVar27);
-    pAVar27 = pAVar27 + 1;
-    lVar29 = lVar29 + -1;
-  } while (lVar29 != 0);
+    SD_DSP::AtmosFrame::AtmosFrame(pAVar25);
+    pAVar25 = pAVar25 + 1;
+    lVar27 = lVar27 + -1;
+  } while (lVar27 != 0);
   local_4760 = SD_GetInterleavedBus(0xe);
   local_4758[0] = SD_GetInterleavedBus(0xf);
   local_4720[0].data = local_4060;
-  pfVar17 = SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(local_4060);
+  pfVar16 = SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(local_4060);
   _Buf1 = g_sd.mixParam;
-  if (((ulonglong)pfVar17 & 0x1f) != 0) {
+  if (((ulonglong)pfVar16 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_buffer.h",0x49,
                        ASSERT_TYPE_ASSERT,
                        "( ( ( ( ( uintptr_t )( extData ) ) & ( ( 32 ) - 1 ) ) == 0 ) )",
                        "( ( ( uintptr_t )extData ) ) = 0x%llx");
   }
-  uVar25 = 0;
-  puVar28 = (ulonglong *)local_4280;
+  uVar24 = 0;
+  puVar26 = (ulonglong *)local_4280;
   do {
-    pfVar21 = pfVar17 + (uVar25 << 8);
-    if (pfVar21 == (float *)0x0) {
+    pfVar20 = pfVar16 + (uVar24 << 8);
+    if (pfVar20 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1c4,
                          ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
     }
-    if (((ulonglong)pfVar21 & 0x1f) != 0) {
+    if (((ulonglong)pfVar20 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1c5,
                          ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
     }
-    *puVar28 = (ulonglong)pfVar21;
-    uVar25 = uVar25 + 1;
-    puVar28 = puVar28 + 1;
-  } while (uVar25 < 0x10);
+    *puVar26 = (ulonglong)pfVar20;
+    uVar24 = uVar24 + 1;
+    puVar26 = puVar26 + 1;
+  } while (uVar24 < 0x10);
   local_4690._0_8_ = local_4280;
   local_4690._8_8_ = uStack_4278;
   local_4690._16_8_ = uStack_4270;
@@ -6594,118 +6602,118 @@ void __cdecl SD_MixMaster(void)
   local_4740 = (undefined1  [8])g_sd.mixParam;
   if ((g_sd.mixParam)->muted == false) {
     local_4690._32_32_ = unique0x10002c19;
-    uVar18 = Sys_Microseconds();
-    local_4200._0_8_ = uVar18;
+    uVar17 = Sys_Microseconds();
+    local_4200._0_8_ = uVar17;
     Sys_ProfBeginNamedEvent(0xffd8bfd8,"sd mix master usec");
-    iVar16 = memcmp(_Buf1,&g_sd.mixLastParam,0x918);
-    bVar32 = iVar16 != 0;
+    iVar15 = memcmp(_Buf1,&g_sd.mixLastParam,0x918);
+    bVar30 = iVar15 != 0;
     memcpy(&g_sd.mixLastParam,_Buf1,0x918);
     if ((_Buf1->masterParams).busSfxEnable != 0) {
-      p_Var19 = (__m256 *)
+      p_Var18 = (__m256 *)
                 SD_GetConstSequentialBus
                           ((ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *)local_4690,8);
-      _local_4280 = *p_Var19;
-      local_4260 = *(float **)(p_Var19 + 1);
-      pfStack_4258 = *(float **)((longlong)p_Var19 + 0x28);
-      pfStack_4250 = *(float **)((longlong)p_Var19 + 0x30);
-      pfStack_4248 = *(float **)((longlong)p_Var19 + 0x38);
-      _local_4240 = p_Var19[2];
-      local_4220 = *(float **)(p_Var19 + 3);
-      pfStack_4218 = *(float **)((longlong)p_Var19 + 0x68);
-      pfStack_4210 = *(float **)((longlong)p_Var19 + 0x70);
-      pfStack_4208 = *(float **)((longlong)p_Var19 + 0x78);
+      _local_4280 = *p_Var18;
+      local_4260 = *(float **)(p_Var18 + 1);
+      pfStack_4258 = *(float **)((longlong)p_Var18 + 0x28);
+      pfStack_4250 = *(float **)((longlong)p_Var18 + 0x30);
+      pfStack_4248 = *(float **)((longlong)p_Var18 + 0x38);
+      _local_4240 = p_Var18[2];
+      local_4220 = *(float **)(p_Var18 + 3);
+      pfStack_4218 = *(float **)((longlong)p_Var18 + 0x68);
+      pfStack_4210 = *(float **)((longlong)p_Var18 + 0x70);
+      pfStack_4208 = *(float **)((longlong)p_Var18 + 0x78);
       SD_ProcessSubmixBus((ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *)local_4280,
                           &local_4760,local_4720,&g_sd.mixMasterState.dynSfx,
                           &(_Buf1->masterParams).sfxDyn,&(_Buf1->masterParams).sfxPeakLimit,
                           &(_Buf1->masterParams).sfxEq,&g_sd.mixMasterState.eqSfx,
-                          (_Buf1->masterParams).busSfxGain,bVar32,&g_sd.mixMasterState.meters.sfx);
+                          (_Buf1->masterParams).busSfxGain,bVar30,&g_sd.mixMasterState.meters.sfx);
     }
     if ((_Buf1->masterParams).busDialogEnable != 0) {
-      p_Var19 = (__m256 *)
+      p_Var18 = (__m256 *)
                 SD_GetConstSequentialBus
                           ((ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *)local_4690,9);
-      _local_4280 = *p_Var19;
-      local_4260 = *(float **)(p_Var19 + 1);
-      pfStack_4258 = *(float **)((longlong)p_Var19 + 0x28);
-      pfStack_4250 = *(float **)((longlong)p_Var19 + 0x30);
-      pfStack_4248 = *(float **)((longlong)p_Var19 + 0x38);
-      _local_4240 = p_Var19[2];
-      local_4220 = *(float **)(p_Var19 + 3);
-      pfStack_4218 = *(float **)((longlong)p_Var19 + 0x68);
-      pfStack_4210 = *(float **)((longlong)p_Var19 + 0x70);
-      pfStack_4208 = *(float **)((longlong)p_Var19 + 0x78);
+      _local_4280 = *p_Var18;
+      local_4260 = *(float **)(p_Var18 + 1);
+      pfStack_4258 = *(float **)((longlong)p_Var18 + 0x28);
+      pfStack_4250 = *(float **)((longlong)p_Var18 + 0x30);
+      pfStack_4248 = *(float **)((longlong)p_Var18 + 0x38);
+      _local_4240 = p_Var18[2];
+      local_4220 = *(float **)(p_Var18 + 3);
+      pfStack_4218 = *(float **)((longlong)p_Var18 + 0x68);
+      pfStack_4210 = *(float **)((longlong)p_Var18 + 0x70);
+      pfStack_4208 = *(float **)((longlong)p_Var18 + 0x78);
       SD_ProcessSubmixBus((ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *)local_4280,
                           &local_4760,local_4720,&g_sd.mixMasterState.dynDialogue,
                           &(_Buf1->masterParams).dialogDyn,&(_Buf1->masterParams).dialogPeakLimit,
                           &(_Buf1->masterParams).dialogEq,&g_sd.mixMasterState.eqDialogue,
-                          (_Buf1->masterParams).busDialogGain,bVar32,
+                          (_Buf1->masterParams).busDialogGain,bVar30,
                           &g_sd.mixMasterState.meters.dialogue);
     }
     if ((_Buf1->masterParams).busWeapExpSceneEnable != 0) {
-      p_Var19 = (__m256 *)
+      p_Var18 = (__m256 *)
                 SD_GetConstSequentialBus
                           ((ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *)local_4690,10);
-      _local_4280 = *p_Var19;
-      local_4260 = *(float **)(p_Var19 + 1);
-      pfStack_4258 = *(float **)((longlong)p_Var19 + 0x28);
-      pfStack_4250 = *(float **)((longlong)p_Var19 + 0x30);
-      pfStack_4248 = *(float **)((longlong)p_Var19 + 0x38);
-      _local_4240 = p_Var19[2];
-      local_4220 = *(float **)(p_Var19 + 3);
-      pfStack_4218 = *(float **)((longlong)p_Var19 + 0x68);
-      pfStack_4210 = *(float **)((longlong)p_Var19 + 0x70);
-      pfStack_4208 = *(float **)((longlong)p_Var19 + 0x78);
+      _local_4280 = *p_Var18;
+      local_4260 = *(float **)(p_Var18 + 1);
+      pfStack_4258 = *(float **)((longlong)p_Var18 + 0x28);
+      pfStack_4250 = *(float **)((longlong)p_Var18 + 0x30);
+      pfStack_4248 = *(float **)((longlong)p_Var18 + 0x38);
+      _local_4240 = p_Var18[2];
+      local_4220 = *(float **)(p_Var18 + 3);
+      pfStack_4218 = *(float **)((longlong)p_Var18 + 0x68);
+      pfStack_4210 = *(float **)((longlong)p_Var18 + 0x70);
+      pfStack_4208 = *(float **)((longlong)p_Var18 + 0x78);
       SD_ProcessSubmixBus((ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *)local_4280,
                           &local_4760,local_4720,(sd_mix_master_dynamics_state *)0x0,
                           (SndDynamicsParams *)0x0,(SndPeakLimiterParams *)0x0,
                           &(_Buf1->masterParams).weapExpScenesEq,&g_sd.mixMasterState.eqWeapExpScene
-                          ,(_Buf1->masterParams).busWeapExpSceneGain,bVar32,
+                          ,(_Buf1->masterParams).busWeapExpSceneGain,bVar30,
                           (SndDspDynamicsMeter *)0x0);
     }
-    lVar29 = 0;
+    lVar27 = 0;
     if ((_Buf1->masterParams).busReverbEnable != 0) {
-      pCVar20 = SD_GetConstSequentialBus(&local_4380,5);
-      local_4600 = (pCVar20->data)._Elems[0];
-      pfStack_45f8 = (pCVar20->data)._Elems[1];
-      pfStack_45f0 = (pCVar20->data)._Elems[2];
-      pfStack_45e8 = (pCVar20->data)._Elems[3];
-      _local_4780 = *(__m256 *)((pCVar20->data)._Elems + 4);
-      local_4540 = (pCVar20->data)._Elems[8];
-      pfStack_4538 = (pCVar20->data)._Elems[9];
-      pfStack_4530 = (pCVar20->data)._Elems[10];
-      pfStack_4528 = (pCVar20->data)._Elems[0xb];
-      local_4520 = (pCVar20->data)._Elems[0xc];
-      pfStack_4518 = (pCVar20->data)._Elems[0xd];
-      pfStack_4510 = (pCVar20->data)._Elems[0xe];
-      pfStack_4508 = (pCVar20->data)._Elems[0xf];
-      pCVar20 = SD_GetConstSequentialBus(&local_4300,4);
-      local_4500 = (pCVar20->data)._Elems[0];
-      pfStack_44f8 = (pCVar20->data)._Elems[1];
-      pfStack_44f0 = (pCVar20->data)._Elems[2];
-      pfStack_44e8 = (pCVar20->data)._Elems[3];
-      local_44e0 = (pCVar20->data)._Elems[4];
-      pfStack_44d8 = (pCVar20->data)._Elems[5];
-      pfStack_44d0 = (pCVar20->data)._Elems[6];
-      pfStack_44c8 = (pCVar20->data)._Elems[7];
-      local_44c0 = (pCVar20->data)._Elems[8];
-      pfStack_44b8 = (pCVar20->data)._Elems[9];
-      pfStack_44b0 = (pCVar20->data)._Elems[10];
-      pfStack_44a8 = (pCVar20->data)._Elems[0xb];
-      local_44a0 = (pCVar20->data)._Elems[0xc];
-      pfStack_4498 = (pCVar20->data)._Elems[0xd];
-      pfStack_4490 = (pCVar20->data)._Elems[0xe];
-      pfStack_4488 = (pCVar20->data)._Elems[0xf];
-      pCVar20 = SD_GetConstSequentialBus(&local_4400,7);
-      local_45e0 = (pCVar20->data)._Elems[0];
-      pfStack_45d8 = (pCVar20->data)._Elems[1];
-      pfStack_45d0 = (pCVar20->data)._Elems[2];
-      pfStack_45c8 = (pCVar20->data)._Elems[3];
-      local_41a0 = *(__m256 *)((pCVar20->data)._Elems + 4);
+      pCVar19 = SD_GetConstSequentialBus(&local_4380,5);
+      local_4600 = (pCVar19->data)._Elems[0];
+      pfStack_45f8 = (pCVar19->data)._Elems[1];
+      pfStack_45f0 = (pCVar19->data)._Elems[2];
+      pfStack_45e8 = (pCVar19->data)._Elems[3];
+      _local_4780 = *(__m256 *)((pCVar19->data)._Elems + 4);
+      local_4540 = (pCVar19->data)._Elems[8];
+      pfStack_4538 = (pCVar19->data)._Elems[9];
+      pfStack_4530 = (pCVar19->data)._Elems[10];
+      pfStack_4528 = (pCVar19->data)._Elems[0xb];
+      local_4520 = (pCVar19->data)._Elems[0xc];
+      pfStack_4518 = (pCVar19->data)._Elems[0xd];
+      pfStack_4510 = (pCVar19->data)._Elems[0xe];
+      pfStack_4508 = (pCVar19->data)._Elems[0xf];
+      pCVar19 = SD_GetConstSequentialBus(&local_4300,4);
+      local_4500 = (pCVar19->data)._Elems[0];
+      pfStack_44f8 = (pCVar19->data)._Elems[1];
+      pfStack_44f0 = (pCVar19->data)._Elems[2];
+      pfStack_44e8 = (pCVar19->data)._Elems[3];
+      local_44e0 = (pCVar19->data)._Elems[4];
+      pfStack_44d8 = (pCVar19->data)._Elems[5];
+      pfStack_44d0 = (pCVar19->data)._Elems[6];
+      pfStack_44c8 = (pCVar19->data)._Elems[7];
+      local_44c0 = (pCVar19->data)._Elems[8];
+      pfStack_44b8 = (pCVar19->data)._Elems[9];
+      pfStack_44b0 = (pCVar19->data)._Elems[10];
+      pfStack_44a8 = (pCVar19->data)._Elems[0xb];
+      local_44a0 = (pCVar19->data)._Elems[0xc];
+      pfStack_4498 = (pCVar19->data)._Elems[0xd];
+      pfStack_4490 = (pCVar19->data)._Elems[0xe];
+      pfStack_4488 = (pCVar19->data)._Elems[0xf];
+      pCVar19 = SD_GetConstSequentialBus(&local_4400,7);
+      local_45e0 = (pCVar19->data)._Elems[0];
+      pfStack_45d8 = (pCVar19->data)._Elems[1];
+      pfStack_45d0 = (pCVar19->data)._Elems[2];
+      pfStack_45c8 = (pCVar19->data)._Elems[3];
+      local_41a0 = *(__m256 *)((pCVar19->data)._Elems + 4);
                     /* WARNING: Load size is inaccurate */
-      local_41e0 = *(__m256 *)((__m256 *)((pCVar20->data)._Elems + 8))->m256_f32;
+      local_41e0 = *(__m256 *)((__m256 *)((pCVar19->data)._Elems + 8))->m256_f32;
                     /* WARNING: Load size is inaccurate */
-      _local_4280 = *(__m256 *)((__m256 *)((pCVar20->data)._Elems + 0xc))->m256_f32;
-      p_Var19 = (__m256 *)
+      _local_4280 = *(__m256 *)((__m256 *)((pCVar19->data)._Elems + 0xc))->m256_f32;
+      p_Var18 = (__m256 *)
                 SD_GetConstSequentialBus
                           ((ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *)&local_4160,6);
       local_4480.data._Elems[0] = local_4600;
@@ -6753,16 +6761,16 @@ void __cdecl SD_MixMaster(void)
       pfStack_4628 = (float *)uStack_4278;
       pfStack_4620 = (float *)uStack_4270;
       pfStack_4618 = (float *)uStack_4268;
-      _local_4280 = *p_Var19;
-      local_4260 = *(float **)(p_Var19 + 1);
-      pfStack_4258 = *(float **)((longlong)p_Var19 + 0x28);
-      pfStack_4250 = *(float **)((longlong)p_Var19 + 0x30);
-      pfStack_4248 = *(float **)((longlong)p_Var19 + 0x38);
-      _local_4240 = p_Var19[2];
-      local_4220 = *(float **)(p_Var19 + 3);
-      pfStack_4218 = *(float **)((longlong)p_Var19 + 0x68);
-      pfStack_4210 = *(float **)((longlong)p_Var19 + 0x70);
-      pfStack_4208 = *(float **)((longlong)p_Var19 + 0x78);
+      _local_4280 = *p_Var18;
+      local_4260 = *(float **)(p_Var18 + 1);
+      pfStack_4258 = *(float **)((longlong)p_Var18 + 0x28);
+      pfStack_4250 = *(float **)((longlong)p_Var18 + 0x30);
+      pfStack_4248 = *(float **)((longlong)p_Var18 + 0x38);
+      _local_4240 = p_Var18[2];
+      local_4220 = *(float **)(p_Var18 + 3);
+      pfStack_4218 = *(float **)((longlong)p_Var18 + 0x68);
+      pfStack_4210 = *(float **)((longlong)p_Var18 + 0x70);
+      pfStack_4208 = *(float **)((longlong)p_Var18 + 0x78);
       SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::
       CopySumMultiple<SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>_>
                 ((SequentialBufferRefType<SD_DSP::AtmosFrame,256> *)local_4710,
@@ -6810,24 +6818,24 @@ void __cdecl SD_MixMaster(void)
     SD_ProcessMasterBusInPlace
               (&local_4760,&(_Buf1->masterParams).mainEq,&g_sd.mixMasterState.eqMain,
                &(_Buf1->masterParams).mainDyn,&(_Buf1->masterParams).mainPeakLimit,
-               &g_sd.mixMasterState.dynMain,&g_sd.mixMasterState.meters.main,bVar32);
+               &g_sd.mixMasterState.dynMain,&g_sd.mixMasterState.meters.main,bVar30);
     if ((_Buf1->masterParams).busReferenceEnable != 0) {
       local_47a0[0] = (_Buf1->masterParams).busReferenceGain;
-      pCVar20 = SD_GetConstSequentialBus
+      pCVar19 = SD_GetConstSequentialBus
                           ((ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *)&local_4160,0xb);
-      local_4690._0_8_ = (pCVar20->data)._Elems[0];
-      local_4690._8_8_ = (pCVar20->data)._Elems[1];
-      local_4690._16_8_ = (pCVar20->data)._Elems[2];
-      local_4690._24_8_ = (pCVar20->data)._Elems[3];
-      local_4690._32_32_ = *(undefined1 (*) [32])((pCVar20->data)._Elems + 4);
-      local_4650 = (pCVar20->data)._Elems[8];
-      pfStack_4648 = (pCVar20->data)._Elems[9];
-      pfStack_4640 = (pCVar20->data)._Elems[10];
-      pfStack_4638 = (pCVar20->data)._Elems[0xb];
-      local_4630 = (pCVar20->data)._Elems[0xc];
-      pfStack_4628 = (pCVar20->data)._Elems[0xd];
-      pfStack_4620 = (pCVar20->data)._Elems[0xe];
-      pfStack_4618 = (pCVar20->data)._Elems[0xf];
+      local_4690._0_8_ = (pCVar19->data)._Elems[0];
+      local_4690._8_8_ = (pCVar19->data)._Elems[1];
+      local_4690._16_8_ = (pCVar19->data)._Elems[2];
+      local_4690._24_8_ = (pCVar19->data)._Elems[3];
+      local_4690._32_32_ = *(undefined1 (*) [32])((pCVar19->data)._Elems + 4);
+      local_4650 = (pCVar19->data)._Elems[8];
+      pfStack_4648 = (pCVar19->data)._Elems[9];
+      pfStack_4640 = (pCVar19->data)._Elems[10];
+      pfStack_4638 = (pCVar19->data)._Elems[0xb];
+      local_4630 = (pCVar19->data)._Elems[0xc];
+      pfStack_4628 = (pCVar19->data)._Elems[0xd];
+      pfStack_4620 = (pCVar19->data)._Elems[0xe];
+      pfStack_4618 = (pCVar19->data)._Elems[0xf];
       local_4780 = (undefined1  [8])local_4780;
       local_4280._4_4_ = local_47a0[0];
       local_4280._0_4_ = local_47a0[0];
@@ -6849,8 +6857,8 @@ void __cdecl SD_MixMaster(void)
          (g_sd.auxCallback !=
           (_func___cdecl_bool_SequentialBufferRefType<SD_DSP::AtmosFrame,256>_ptr *)0x0)) &&
         (g_sd.hasCinematicSound == false)) &&
-       (bVar32 = (*g_sd.auxCallback)((SequentialBufferRefType<SD_DSP::AtmosFrame,256> *)local_4710),
-       bVar32)) {
+       (bVar30 = (*g_sd.auxCallback)((SequentialBufferRefType<SD_DSP::AtmosFrame,256> *)local_4710),
+       bVar30)) {
       local_47a0[0] = _Buf1->movieMasterGain * (_Buf1->masterParams).busMovieGain;
       local_4260 = (float *)local_4710._32_8_;
       pfStack_4258 = pfStack_46e8;
@@ -6889,8 +6897,8 @@ void __cdecl SD_MixMaster(void)
       auStack_4778 = (undefined1  [8])local_47a0;
       local_4780 = (undefined1  [8])local_4780;
     }
-    IVar26.data = local_4760.data;
-    fVar35 = 0.98;
+    in_00.data = local_4760.data;
+    fVar33 = 0.98;
     local_47a0[0] = 0.98;
     auStack_4778 = (undefined1  [8])local_47a0;
     local_4780 = (undefined1  [8])local_4780;
@@ -6900,52 +6908,52 @@ void __cdecl SD_MixMaster(void)
                          0xea,ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
     }
     local_4780 = (undefined1  [8])0x0;
-    lVar30 = 0x100;
-    lVar31 = lVar29;
+    lVar28 = 0x100;
+    lVar29 = lVar27;
     do {
-      p_Var19 = SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Registercast
-                          ((TransientType *)((longlong)&((IVar26.data)->val).lo + lVar31));
-      auVar2 = vmaxps_avx((undefined1  [32])*p_Var19,
+      p_Var18 = SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Registercast
+                          ((TransientType *)((longlong)&((in_00.data)->val).lo + lVar29));
+      auVar2 = vmaxps_avx((undefined1  [32])*p_Var18,
                           ___ymm_bf7ae148bf7ae148bf7ae148bf7ae148bf7ae148bf7ae148bf7ae148bf7ae148);
       _local_4280 = (__m256)vminps_avx(auVar2,
                                        ___ymm_3f7ae1483f7ae1483f7ae1483f7ae1483f7ae1483f7ae1483f7ae1483f7ae148
                                       );
-      auVar2 = vmaxps_avx((undefined1  [32])p_Var19[1],
+      auVar2 = vmaxps_avx((undefined1  [32])p_Var18[1],
                           ___ymm_bf7ae148bf7ae148bf7ae148bf7ae148bf7ae148bf7ae148bf7ae148bf7ae148);
       local_41e0 = (__m256)vminps_avx(auVar2,
                                       ___ymm_3f7ae1483f7ae1483f7ae1483f7ae1483f7ae1483f7ae1483f7ae1483f7ae148
                                      );
-      puVar28 = (ulonglong *)((longlong)&((IVar26.data)->val).lo + lVar29);
-      *puVar28 = (ulonglong)local_4280;
-      puVar28[1] = uStack_4278;
-      puVar28[2] = uStack_4270;
-      puVar28[3] = uStack_4268;
-      puVar1 = (undefined8 *)((longlong)&((IVar26.data)->val).hi + lVar29);
+      puVar26 = (ulonglong *)((longlong)&((in_00.data)->val).lo + lVar27);
+      *puVar26 = (ulonglong)local_4280;
+      puVar26[1] = uStack_4278;
+      puVar26[2] = uStack_4270;
+      puVar26[3] = uStack_4268;
+      puVar1 = (undefined8 *)((longlong)&((in_00.data)->val).hi + lVar27);
       *puVar1 = local_41e0._0_8_;
       puVar1[1] = local_41e0._8_8_;
       puVar1[2] = local_41e0._16_8_;
       puVar1[3] = local_41e0._24_8_;
-      lVar31 = lVar31 + 0x40;
       lVar29 = lVar29 + 0x40;
-      lVar30 = lVar30 + -1;
-    } while (lVar30 != 0);
-    lVar29 = 0;
+      lVar27 = lVar27 + 0x40;
+      lVar28 = lVar28 + -1;
+    } while (lVar28 != 0);
+    lVar27 = 0;
     local_4780 = (undefined1  [8])local_4780;
-    auVar15 = local_4740;
+    auVar14 = local_4740;
     if ((((AtmosFrame *)((longlong)local_4740 + 0x200))->val).hi.m256_f32[5] != 0.0) {
-      p_Var19 = (__m256 *)
+      p_Var18 = (__m256 *)
                 SD_GetConstSequentialBus
                           ((ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *)&local_4160,0xd);
                     /* WARNING: Load size is inaccurate */
-      _local_4280 = *(__m256 *)p_Var19->m256_f32;
-      local_41e0 = p_Var19[1];
+      _local_4280 = *(__m256 *)p_Var18->m256_f32;
+      local_41e0 = p_Var18[1];
                     /* WARNING: Load size is inaccurate */
-      local_41a0 = *(__m256 *)p_Var19[2].m256_f32;
-      local_45e0 = *(float **)(p_Var19 + 3);
-      pfStack_45d8 = *(float **)((longlong)p_Var19 + 0x68);
-      pfStack_45d0 = *(float **)((longlong)p_Var19 + 0x70);
-      pfStack_45c8 = *(float **)((longlong)p_Var19 + 0x78);
-      pCVar20 = SD_GetConstSequentialBus(&local_4400,0xc);
+      local_41a0 = *(__m256 *)p_Var18[2].m256_f32;
+      local_45e0 = *(float **)(p_Var18 + 3);
+      pfStack_45d8 = *(float **)((longlong)p_Var18 + 0x68);
+      pfStack_45d0 = *(float **)((longlong)p_Var18 + 0x70);
+      pfStack_45c8 = *(float **)((longlong)p_Var18 + 0x78);
+      pCVar19 = SD_GetConstSequentialBus(&local_4400,0xc);
       local_4690._0_8_ = local_4280;
       local_4690._8_8_ = uStack_4278;
       local_4690._16_8_ = uStack_4270;
@@ -6959,28 +6967,28 @@ void __cdecl SD_MixMaster(void)
       pfStack_4628 = pfStack_45d8;
       pfStack_4620 = pfStack_45d0;
       pfStack_4618 = pfStack_45c8;
-      local_45c0.data._Elems[0] = (pCVar20->data)._Elems[0];
-      local_45c0.data._Elems[1] = (pCVar20->data)._Elems[1];
-      local_45c0.data._Elems[2] = (pCVar20->data)._Elems[2];
-      local_45c0.data._Elems[3] = (pCVar20->data)._Elems[3];
-      local_45c0.data._Elems[4] = (pCVar20->data)._Elems[4];
-      local_45c0.data._Elems[5] = (pCVar20->data)._Elems[5];
-      local_45c0.data._Elems[6] = (pCVar20->data)._Elems[6];
-      local_45c0.data._Elems[7] = (pCVar20->data)._Elems[7];
-      local_45c0.data._Elems[8] = (pCVar20->data)._Elems[8];
-      local_45c0.data._Elems[9] = (pCVar20->data)._Elems[9];
-      local_45c0.data._Elems[10] = (pCVar20->data)._Elems[10];
-      local_45c0.data._Elems[0xb] = (pCVar20->data)._Elems[0xb];
-      local_45c0.data._Elems[0xc] = (pCVar20->data)._Elems[0xc];
-      local_45c0.data._Elems[0xd] = (pCVar20->data)._Elems[0xd];
-      local_45c0.data._Elems[0xe] = (pCVar20->data)._Elems[0xe];
-      local_45c0.data._Elems[0xf] = (pCVar20->data)._Elems[0xf];
+      local_45c0.data._Elems[0] = (pCVar19->data)._Elems[0];
+      local_45c0.data._Elems[1] = (pCVar19->data)._Elems[1];
+      local_45c0.data._Elems[2] = (pCVar19->data)._Elems[2];
+      local_45c0.data._Elems[3] = (pCVar19->data)._Elems[3];
+      local_45c0.data._Elems[4] = (pCVar19->data)._Elems[4];
+      local_45c0.data._Elems[5] = (pCVar19->data)._Elems[5];
+      local_45c0.data._Elems[6] = (pCVar19->data)._Elems[6];
+      local_45c0.data._Elems[7] = (pCVar19->data)._Elems[7];
+      local_45c0.data._Elems[8] = (pCVar19->data)._Elems[8];
+      local_45c0.data._Elems[9] = (pCVar19->data)._Elems[9];
+      local_45c0.data._Elems[10] = (pCVar19->data)._Elems[10];
+      local_45c0.data._Elems[0xb] = (pCVar19->data)._Elems[0xb];
+      local_45c0.data._Elems[0xc] = (pCVar19->data)._Elems[0xc];
+      local_45c0.data._Elems[0xd] = (pCVar19->data)._Elems[0xd];
+      local_45c0.data._Elems[0xe] = (pCVar19->data)._Elems[0xe];
+      local_45c0.data._Elems[0xf] = (pCVar19->data)._Elems[0xf];
       SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::
       CopySumMultiple<SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256>_>
                 ((SequentialBufferRefType<SD_DSP::AtmosFrame,256> *)local_4710,&local_45c0,
                  (ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *)local_4690);
-      uVar25 = *(uint *)((longlong)&(((AtmosFrame *)((longlong)auVar15 + 0x200))->val).lo + 0x18);
-      local_4780._0_4_ = uVar25;
+      uVar24 = *(uint *)((longlong)&(((AtmosFrame *)((longlong)auVar14 + 0x200))->val).lo + 0x18);
+      local_4780._0_4_ = uVar24;
       local_4220 = local_46b0;
       pfStack_4218 = pfStack_46a8;
       pfStack_4210 = pfStack_46a0;
@@ -7009,10 +7017,10 @@ void __cdecl SD_MixMaster(void)
       pfStack_4258 = (float *)0x3f7ae1483f7ae148;
       pfStack_4250 = (float *)0x3f7ae1483f7ae148;
       pfStack_4248 = (float *)0x3f7ae1483f7ae148;
-      auVar3 = vshufps_avx(ZEXT416(uVar25),ZEXT416(uVar25),0);
+      auVar3 = vshufps_avx(ZEXT416(uVar24),ZEXT416(uVar24),0);
       register0x00001210 = auVar3;
       local_4240 = auVar3;
-      local_47a0[0] = fVar35;
+      local_47a0[0] = fVar33;
       SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::
       InterleaveProcessFrom<SD_DSP::Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>
                 (local_4758,(ConstSequentialBufferRefType<SD_DSP::AtmosFrame,256> *)local_4690,
@@ -7021,53 +7029,53 @@ void __cdecl SD_MixMaster(void)
       auStack_4738._8_8_ = local_4780;
       local_4740 = (undefined1  [8])local_4740;
     }
-    IVar14.data = local_4758[0].data;
-    if (*(char *)((longlong)&(((AtmosFrame *)((longlong)auVar15 + 0x900))->val).lo + 0x14) != '\0')
+    in.data = local_4758[0].data;
+    if (*(char *)((longlong)&(((AtmosFrame *)((longlong)auVar14 + 0x900))->val).lo + 0x14) != '\0')
     {
       local_4758[0].data._4_4_ = t;
       local_4758[0].data._0_4_ = 0x100;
       local_4740 = (undefined1  [8])local_4758;
-      if (IVar14.data == (AtmosFrame *)0x0) {
+      if (in.data == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h",
                            0xea,ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
       }
-      lVar31 = 0x100;
-      fVar35 = 0.024543693;
-      fVar36 = 0.15;
-      uVar25 = t;
+      lVar29 = 0x100;
+      fVar33 = 0.024543693;
+      fVar34 = 0.15;
+      uVar24 = t;
       do {
-        fVar33 = sinf((float)uVar25 * fVar35);
-        uVar25 = uVar25 + 1 & 0xff;
-        auVar3 = vshufps_avx(ZEXT416((uint)(fVar33 * fVar36)),ZEXT416((uint)(fVar33 * fVar36)),0);
+        fVar31 = sinf((float)uVar24 * fVar33);
+        uVar24 = uVar24 + 1 & 0xff;
+        auVar3 = vshufps_avx(ZEXT416((uint)(fVar31 * fVar34)),ZEXT416((uint)(fVar31 * fVar34)),0);
         auStack_4738._8_16_ = auVar3;
         _local_4740 = (LookaheadParams<SD_DSP::AtmosFrame>)auVar3;
-        *(undefined1 (*) [32])((longlong)&((IVar14.data)->val).lo + lVar29) = _local_4740;
-        *(undefined1 (*) [32])((longlong)&((IVar14.data)->val).hi + lVar29) = _local_4740;
-        lVar29 = lVar29 + 0x40;
-        lVar31 = lVar31 + -1;
-      } while (lVar31 != 0);
+        *(undefined1 (*) [32])((longlong)&((in.data)->val).lo + lVar27) = _local_4740;
+        *(undefined1 (*) [32])((longlong)&((in.data)->val).hi + lVar27) = _local_4740;
+        lVar27 = lVar27 + 0x40;
+        lVar29 = lVar29 + -1;
+      } while (lVar29 != 0);
       local_4740 = (undefined1  [8])local_4758;
-      IVar26.data = local_4760.data;
-      t = uVar25;
+      in_00.data = local_4760.data;
+      t = uVar24;
     }
-    lVar29 = 0x100;
-    uVar18 = Sys_Microseconds();
-    g_sd.mixMasterUsec = (int)uVar18 - local_4200._0_4_;
+    lVar27 = 0x100;
+    uVar17 = Sys_Microseconds();
+    g_sd.mixMasterUsec = (int)uVar17 - local_4200._0_4_;
     Sys_ProfEndNamedEvent();
-    uVar18 = Sys_Microseconds();
+    uVar17 = Sys_Microseconds();
     Sys_ProfBeginNamedEvent(0xffd8bfd8,"meter");
-    bVar32 = Com_DevhostSystemActive(3);
+    bVar30 = Com_DevhostSystemActive(3);
     pdVar13 = DCONST_DVARBOOL_snd_dsp_meters;
-    if (bVar32) {
+    if (bVar30) {
       if (DCONST_DVARBOOL_snd_dsp_meters == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
                           );
       }
-      if (((g_checkServerThread != false) && (bVar32 = Sys_IsAnyServerThreadWork(), bVar32)) &&
-         ((uVar25 = pdVar13->flags, (uVar25 & 0x81488) != 0 && ((uVar25 >> 0x12 & 1) == 0)))) {
+      if (((g_checkServerThread != false) && (bVar30 = Sys_IsAnyServerThreadWork(), bVar30)) &&
+         ((uVar24 = pdVar13->flags, (uVar24 & 0x81488) != 0 && ((uVar24 >> 0x12 & 1) == 0)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                            ASSERT_TYPE_ASSERT,
@@ -7077,85 +7085,85 @@ void __cdecl SD_MixMaster(void)
                           );
       }
       if ((pdVar13->current).enabled != false) {
-        if (IVar14.data == (AtmosFrame *)0x0) {
+        if (in.data == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h"
                              ,0x2e,ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
         }
-        local_4200._0_8_ = IVar14.data;
-        if (IVar26.data == (AtmosFrame *)0x0) {
+        local_4200._0_8_ = in.data;
+        if (in_00.data == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h"
                              ,0x2e,ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
         }
-        local_4200._0_8_ = IVar26.data;
+        local_4200._0_8_ = in_00.data;
         if (local_4720[0].data == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h"
                              ,0x27,ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
         }
-        pfVar17 = SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(local_4720[0].data);
-        local_4200._0_8_ = IVar26.data;
-        pfVar21 = SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(IVar26.data);
-        p_Var22 = SD_DSP::RegisterTraits<__m256>::Upcast(pfVar17);
-        p_Var23 = SD_DSP::RegisterTraits<__m256>::Upcast(pfVar21);
-        p_Var19 = p_Var22 + 1;
+        pfVar16 = SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(local_4720[0].data);
+        local_4200._0_8_ = in_00.data;
+        pfVar20 = SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(in_00.data);
+        p_Var21 = SD_DSP::RegisterTraits<__m256>::Upcast(pfVar16);
+        p_Var22 = SD_DSP::RegisterTraits<__m256>::Upcast(pfVar20);
+        p_Var18 = p_Var21 + 1;
         do {
           puVar1 = (undefined8 *)
-                   (((longlong)p_Var23 - (longlong)p_Var22) + -0x20 + (longlong)p_Var19);
+                   (((longlong)p_Var22 - (longlong)p_Var21) + -0x20 + (longlong)p_Var18);
           uVar9 = puVar1[1];
           uVar10 = puVar1[2];
           uVar11 = puVar1[3];
-          *(undefined8 *)(p_Var19 + -1) = *puVar1;
-          *(undefined8 *)((longlong)p_Var19 + -0x18) = uVar9;
-          *(undefined8 *)((longlong)p_Var19 + -0x10) = uVar10;
-          *(undefined8 *)((longlong)p_Var19 + -8) = uVar11;
-          puVar1 = (undefined8 *)(((longlong)p_Var23 - (longlong)p_Var22) + (longlong)p_Var19);
+          *(undefined8 *)(p_Var18 + -1) = *puVar1;
+          *(undefined8 *)((longlong)p_Var18 + -0x18) = uVar9;
+          *(undefined8 *)((longlong)p_Var18 + -0x10) = uVar10;
+          *(undefined8 *)((longlong)p_Var18 + -8) = uVar11;
+          puVar1 = (undefined8 *)(((longlong)p_Var22 - (longlong)p_Var21) + (longlong)p_Var18);
           uVar9 = puVar1[1];
           uVar10 = puVar1[2];
           uVar11 = puVar1[3];
-          *(undefined8 *)p_Var19 = *puVar1;
-          *(undefined8 *)(p_Var19->m256_f32 + 2) = uVar9;
-          *(undefined8 *)(p_Var19->m256_f32 + 4) = uVar10;
-          *(undefined8 *)(p_Var19->m256_f32 + 6) = uVar11;
-          p_Var19 = p_Var19 + 2;
-          lVar29 = lVar29 + -1;
-        } while (lVar29 != 0);
-        if (IVar14.data == (AtmosFrame *)0x0) {
+          *(undefined8 *)p_Var18 = *puVar1;
+          *(undefined8 *)(p_Var18->m256_f32 + 2) = uVar9;
+          *(undefined8 *)(p_Var18->m256_f32 + 4) = uVar10;
+          *(undefined8 *)(p_Var18->m256_f32 + 6) = uVar11;
+          p_Var18 = p_Var18 + 2;
+          lVar27 = lVar27 + -1;
+        } while (lVar27 != 0);
+        if (in.data == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1bd,
                              ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
         }
-        if (((ulonglong)IVar14.data & 0x1f) != 0) {
+        if (((ulonglong)in.data & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1be,
                              ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
         }
-        p_Var19 = SD_DSP::RegisterTraits<__m256>::Upcast(pfVar17);
-        p_Var22 = SD_DSP::RegisterTraits<__m256>::Upcast((float *)IVar14.data);
+        p_Var18 = SD_DSP::RegisterTraits<__m256>::Upcast(pfVar16);
+        p_Var21 = SD_DSP::RegisterTraits<__m256>::Upcast((float *)in.data);
         auVar2 = _local_4740;
-        lVar29 = (longlong)p_Var22 - (longlong)p_Var19;
-        lVar31 = 0x200;
+        lVar27 = (longlong)p_Var21 - (longlong)p_Var18;
+        lVar29 = 0x200;
         do {
-          pfVar17 = (float *)(lVar29 + (longlong)p_Var19);
-          fVar35 = pfVar17[1];
-          fVar36 = pfVar17[2];
-          fVar33 = pfVar17[3];
-          fVar4 = pfVar17[4];
-          fVar5 = pfVar17[5];
-          fVar6 = pfVar17[6];
-          fVar7 = pfVar17[7];
-          p_Var19->m256_f32[0] = *pfVar17 + p_Var19->m256_f32[0];
-          p_Var19->m256_f32[1] = fVar35 + p_Var19->m256_f32[1];
-          p_Var19->m256_f32[2] = fVar36 + p_Var19->m256_f32[2];
-          p_Var19->m256_f32[3] = fVar33 + p_Var19->m256_f32[3];
-          p_Var19->m256_f32[4] = fVar4 + p_Var19->m256_f32[4];
-          p_Var19->m256_f32[5] = fVar5 + p_Var19->m256_f32[5];
-          p_Var19->m256_f32[6] = fVar6 + p_Var19->m256_f32[6];
-          p_Var19->m256_f32[7] = fVar7 + p_Var19->m256_f32[7];
-          p_Var19 = p_Var19 + 1;
-          lVar31 = lVar31 + -1;
-        } while (lVar31 != 0);
+          pfVar16 = (float *)(lVar27 + (longlong)p_Var18);
+          fVar33 = pfVar16[1];
+          fVar34 = pfVar16[2];
+          fVar31 = pfVar16[3];
+          fVar4 = pfVar16[4];
+          fVar5 = pfVar16[5];
+          fVar6 = pfVar16[6];
+          fVar7 = pfVar16[7];
+          p_Var18->m256_f32[0] = *pfVar16 + p_Var18->m256_f32[0];
+          p_Var18->m256_f32[1] = fVar33 + p_Var18->m256_f32[1];
+          p_Var18->m256_f32[2] = fVar34 + p_Var18->m256_f32[2];
+          p_Var18->m256_f32[3] = fVar31 + p_Var18->m256_f32[3];
+          p_Var18->m256_f32[4] = fVar4 + p_Var18->m256_f32[4];
+          p_Var18->m256_f32[5] = fVar5 + p_Var18->m256_f32[5];
+          p_Var18->m256_f32[6] = fVar6 + p_Var18->m256_f32[6];
+          p_Var18->m256_f32[7] = fVar7 + p_Var18->m256_f32[7];
+          p_Var18 = p_Var18 + 1;
+          lVar29 = lVar29 + -1;
+        } while (lVar29 != 0);
         _local_4780 = (__m256)(ZEXT832(0) << 0x20);
         local_41c0 = (__m256)(ZEXT832(0) << 0x20);
         local_4160 = g_sd.mixMasterState.meterFilter.hz1.val.lo;
@@ -7168,10 +7176,10 @@ void __cdecl SD_MixMaster(void)
         local_4080 = g_sd.mixMasterState.meterFilter.wz2.val.hi;
         local_41a0 = g_sd.mixMasterState.meters.masterVu.val.lo;
         local_4180 = g_sd.mixMasterState.meters.masterVu.val.hi;
-        pAVar27 = g_sd.ITU1770Window;
+        pAVar25 = g_sd.ITU1770Window;
         auStack_4738._0_4_ = g_sd.ITU1770Offset;
         local_4740 = (undefined1  [8])0x15582d8e0;
-        lVar29 = 0x4b00;
+        lVar27 = 0x4b00;
         auStack_4738._8_16_ = auVar2._16_16_;
         auStack_4738._4_4_ = 0x4b00;
         local_41e0 = _local_4780;
@@ -7202,29 +7210,29 @@ void __cdecl SD_MixMaster(void)
         auStack_4770._4_4_ = 0.0;
         uStack_4768._0_4_ = 0.0;
         uStack_4768._4_4_ = 0.0;
-        auVar34 = ZEXT1264(ZEXT812(0));
+        auVar32 = ZEXT1264(ZEXT812(0));
         do {
-          fVar35 = (pAVar27->val).lo.m256_f32[0];
-          fVar36 = (pAVar27->val).lo.m256_f32[1];
-          local_4600 = *(float **)&(pAVar27->val).lo;
-          pfStack_45f8 = (pAVar27->val).lo.m256_f32 + 2;
-          fVar33 = *pfStack_45f8;
-          fVar4 = (pAVar27->val).lo.m256_f32[3];
+          fVar33 = (pAVar25->val).lo.m256_f32[0];
+          fVar34 = (pAVar25->val).lo.m256_f32[1];
+          local_4600 = *(float **)&(pAVar25->val).lo;
+          pfStack_45f8 = (pAVar25->val).lo.m256_f32 + 2;
+          fVar31 = *pfStack_45f8;
+          fVar4 = (pAVar25->val).lo.m256_f32[3];
           pfStack_45f8 = *(float **)pfStack_45f8;
-          pfStack_45f0 = (pAVar27->val).lo.m256_f32 + 4;
+          pfStack_45f0 = (pAVar25->val).lo.m256_f32 + 4;
           fVar5 = *pfStack_45f0;
-          fVar6 = (pAVar27->val).lo.m256_f32[5];
+          fVar6 = (pAVar25->val).lo.m256_f32[5];
           pfStack_45f0 = *(float **)pfStack_45f0;
-          pfStack_45e8 = (pAVar27->val).lo.m256_f32 + 6;
+          pfStack_45e8 = (pAVar25->val).lo.m256_f32 + 6;
           fVar7 = *pfStack_45e8;
-          fVar8 = (pAVar27->val).lo.m256_f32[7];
+          fVar8 = (pAVar25->val).lo.m256_f32[7];
           pfStack_45e8 = *(float **)pfStack_45e8;
-          p_Var19 = &(pAVar27->val).hi;
-          auVar12 = *(undefined1 (*) [24])p_Var19;
-          uVar9 = *(undefined8 *)((longlong)&(pAVar27->val).hi + 0x18);
-          local_4780._0_4_ = fVar35 * fVar35 + (float)local_4780._0_4_;
-          local_4780._4_4_ = fVar36 * fVar36 + (float)local_4780._4_4_;
-          auStack_4778._0_4_ = fVar33 * fVar33 + (float)auStack_4778._0_4_;
+          p_Var18 = &(pAVar25->val).hi;
+          auVar12 = *(undefined1 (*) [24])p_Var18;
+          uVar9 = *(undefined8 *)((longlong)&(pAVar25->val).hi + 0x18);
+          local_4780._0_4_ = fVar33 * fVar33 + (float)local_4780._0_4_;
+          local_4780._4_4_ = fVar34 * fVar34 + (float)local_4780._4_4_;
+          auStack_4778._0_4_ = fVar31 * fVar31 + (float)auStack_4778._0_4_;
           auStack_4778._4_4_ = fVar4 * fVar4 + (float)auStack_4778._4_4_;
           auStack_4770._0_4_ = fVar5 * fVar5 + (float)auStack_4770._0_4_;
           auStack_4770._4_4_ = fVar6 * fVar6 + (float)auStack_4770._4_4_;
@@ -7238,21 +7246,21 @@ void __cdecl SD_MixMaster(void)
           uStack_4270._4_4_ = auVar12._20_4_;
           uStack_4268._0_4_ = (undefined4)uVar9;
           uStack_4268._4_4_ = (undefined4)((ulonglong)uVar9 >> 0x20);
-          local_4200._0_4_ = (float)local_4280._0_4_ * (float)local_4280._0_4_ + auVar34._0_4_;
-          local_4200._4_4_ = (float)local_4280._4_4_ * (float)local_4280._4_4_ + auVar34._4_4_;
+          local_4200._0_4_ = (float)local_4280._0_4_ * (float)local_4280._0_4_ + auVar32._0_4_;
+          local_4200._4_4_ = (float)local_4280._4_4_ * (float)local_4280._4_4_ + auVar32._4_4_;
           local_4200._8_4_ =
-               (float)(undefined4)uStack_4278 * (float)(undefined4)uStack_4278 + auVar34._8_4_;
-          local_4200._12_4_ = (float)uStack_4278._4_4_ * (float)uStack_4278._4_4_ + auVar34._12_4_;
+               (float)(undefined4)uStack_4278 * (float)(undefined4)uStack_4278 + auVar32._8_4_;
+          local_4200._12_4_ = (float)uStack_4278._4_4_ * (float)uStack_4278._4_4_ + auVar32._12_4_;
           local_4200._16_4_ =
-               (float)(undefined4)uStack_4270 * (float)(undefined4)uStack_4270 + auVar34._16_4_;
-          local_4200._20_4_ = (float)uStack_4270._4_4_ * (float)uStack_4270._4_4_ + auVar34._20_4_;
+               (float)(undefined4)uStack_4270 * (float)(undefined4)uStack_4270 + auVar32._16_4_;
+          local_4200._20_4_ = (float)uStack_4270._4_4_ * (float)uStack_4270._4_4_ + auVar32._20_4_;
           local_4200._24_4_ =
-               (float)(undefined4)uStack_4268 * (float)(undefined4)uStack_4268 + auVar34._24_4_;
-          local_4200._28_4_ = (float)uStack_4268._4_4_ * (float)uStack_4268._4_4_ + auVar34._28_4_;
-          auVar34 = ZEXT3264(local_4200);
-          pAVar27 = pAVar27 + 1;
-          lVar29 = lVar29 + -1;
-        } while (lVar29 != 0);
+               (float)(undefined4)uStack_4268 * (float)(undefined4)uStack_4268 + auVar32._24_4_;
+          local_4200._28_4_ = (float)uStack_4268._4_4_ * (float)uStack_4268._4_4_ + auVar32._28_4_;
+          auVar32 = ZEXT3264(local_4200);
+          pAVar25 = pAVar25 + 1;
+          lVar27 = lVar27 + -1;
+        } while (lVar27 != 0);
         g_sd.mixMasterState.meters.masterITU.val.lo._0_4_ = (float)local_4780._0_4_ * 5.2083335e-05;
         g_sd.mixMasterState.meters.masterITU.val.lo._4_4_ = (float)local_4780._4_4_ * 5.2083335e-05;
         g_sd.mixMasterState.meters.masterITU.val.lo._8_4_ =
@@ -7273,11 +7281,11 @@ void __cdecl SD_MixMaster(void)
         g_sd.mixMasterState.meters.masterITU.val.hi._20_4_ = local_4200._20_4_ * 5.2083335e-05;
         g_sd.mixMasterState.meters.masterITU.val.hi._24_4_ = local_4200._24_4_ * 5.2083335e-05;
         g_sd.mixMasterState.meters.masterITU.val.hi._28_4_ = local_4200._28_4_ * 5.2083335e-05;
-        _local_4280 = *p_Var19;
+        _local_4280 = *p_Var18;
       }
     }
-    uVar24 = Sys_Microseconds();
-    g_sd.mixMasterMeterUsec = (int)uVar24 - (int)uVar18;
+    uVar23 = Sys_Microseconds();
+    g_sd.mixMasterMeterUsec = (int)uVar23 - (int)uVar17;
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -7286,77 +7294,77 @@ void __cdecl SD_MixMaster(void)
 
 // 14270A3E0  Downcast  (snd/sd_dsp_core.h:437)
 
-float * __cdecl SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(AtmosFrame *param_1)
+float * __cdecl SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(AtmosFrame *in)
 
 {
-  if (param_1 == (AtmosFrame *)0x0) {
+  if (in == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1b6,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)param_1 & 0x1f) != 0) {
+  if (((ulonglong)in & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1b7,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  return (float *)param_1;
+  return (float *)in;
 }
 
 
 // 14270A4A0  Downcast  (snd/sd_dsp_core.h:444)
 
-float * __cdecl SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(AtmosFrame *param_1)
+float * __cdecl SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Downcast(AtmosFrame *in)
 
 {
-  if (param_1 == (AtmosFrame *)0x0) {
+  if (in == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1bd,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)param_1 & 0x1f) != 0) {
+  if (((ulonglong)in & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1be,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  return (float *)param_1;
+  return (float *)in;
 }
 
 
 // 14270CAB0  Registercast  (snd/sd_dsp_core.h:465)
 
-__m256 * __cdecl SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Registercast(TransientType *param_1)
+__m256 * __cdecl SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Registercast(TransientType *in)
 
 {
-  if (param_1 == (TransientType *)0x0) {
+  if (in == (TransientType *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1d3,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)param_1 & 0x1f) != 0) {
+  if (((ulonglong)in & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1d4,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  return &param_1->lo;
+  return &in->lo;
 }
 
 
 // 14270CB70  Registercast  (snd/sd_dsp_core.h:473)
 
-__m256 * __cdecl SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Registercast(TransientType *param_1)
+__m256 * __cdecl SD_DSP::FrameTraits<SD_DSP::AtmosFrame>::Registercast(TransientType *in)
 
 {
-  if (param_1 == (TransientType *)0x0) {
+  if (in == (TransientType *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1db,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)param_1 & 0x1f) != 0) {
+  if (((ulonglong)in & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1dc,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  return &param_1->lo;
+  return &in->lo;
 }
 
 
@@ -7581,27 +7589,27 @@ SD_GetConstSequentialBus
 /* WARNING: Removing unreachable block (ram,0x00014270cfa3) */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-InterleavedBufferRefType<SD_DSP::AtmosFrame,256> __cdecl SD_GetInterleavedBus(uint param_1)
+InterleavedBufferRefType<SD_DSP::AtmosFrame,256> __cdecl SD_GetInterleavedBus(uint b)
 
 {
-  if (0x10 < param_1) {
+  if (0x10 < b) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd.h",0x25f,ASSERT_TYPE_ASSERT,
                        "(b < SND_BUS_COUNT)","%s");
   }
-  if (SndBusIsInterleaved[param_1] == false) {
+  if (SndBusIsInterleaved[b] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd.h",0x260,ASSERT_TYPE_ASSERT,
                        "(SndBusIsInterleaved[b])","%s");
   }
-  if (0x10 < param_1) {
+  if (0x10 < b) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd.h",0x243,ASSERT_TYPE_ASSERT,
                        "(i<SND_BUS_COUNT)","%s");
   }
-  if (g_sd.busBuffers + (param_1 << 0xc) != (float *)0x0) {
+  if (g_sd.busBuffers + (b << 0xc) != (float *)0x0) {
     return (InterleavedBufferRefType<SD_DSP::AtmosFrame,256>)
-           (AtmosFrame *)(g_sd.busBuffers + (param_1 << 0xc));
+           (AtmosFrame *)(g_sd.busBuffers + (b << 0xc));
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1a8,
@@ -8174,7 +8182,7 @@ Functor_ITU1770<SD_DSP::Functor_VU<SD_DSP::Functor_Lookahead<SD_DSP::Functor_Ter
 
 // 1427108D0  SND_DspBiquadNormalize8  (snd/snd_dsp.h:727)
 
-void __cdecl SND_DspBiquadNormalize8(float *param_1,float *param_2,SndDspBiquad8State *param_3)
+void __cdecl SND_DspBiquadNormalize8(float *a,float *b,SndDspBiquad8State *coef)
 
 {
   __m256 _Var1;
@@ -8185,65 +8193,62 @@ void __cdecl SND_DspBiquadNormalize8(float *param_1,float *param_2,SndDspBiquad8
   __m256 _Var6;
   __m256 _Var7;
   
-  if (((uint)*param_2 & 0x7f800000) == 0x7f800000) {
+  if (((uint)*b & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x2d8,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( b[0] ))","%s");
   }
-  if (((uint)param_2[1] & 0x7f800000) == 0x7f800000) {
+  if (((uint)b[1] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x2d9,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( b[1] ))","%s");
   }
-  if (((uint)param_2[2] & 0x7f800000) == 0x7f800000) {
+  if (((uint)b[2] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x2da,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( b[2] ))","%s");
   }
-  if (((uint)*param_1 & 0x7f800000) != 0x7f800000) {
-    if (((uint)param_1[1] & 0x7f800000) == 0x7f800000) {
+  if (((uint)*a & 0x7f800000) != 0x7f800000) {
+    if (((uint)a[1] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x2dc,
                          ASSERT_TYPE_ASSERT,"(!IS_NAN( a[1] ))","%s");
     }
-    if (((uint)param_1[2] & 0x7f800000) != 0x7f800000) {
-      if (1.52879e-05 < ABS(*param_1)) {
-        auVar3 = vshufps_avx(ZEXT416((uint)(*param_2 / *param_1)),
-                             ZEXT416((uint)(*param_2 / *param_1)),0);
+    if (((uint)a[2] & 0x7f800000) != 0x7f800000) {
+      if (1.52879e-05 < ABS(*a)) {
+        auVar3 = vshufps_avx(ZEXT416((uint)(*b / *a)),ZEXT416((uint)(*b / *a)),0);
         _Var1._16_16_ = auVar3;
         _Var1._0_16_ = auVar3;
-        (param_3->b0).val.lo = _Var1;
-        (param_3->b0).val.hi = _Var1;
-        auVar3 = vshufps_avx(ZEXT416((uint)(param_2[1] / *param_1)),
-                             ZEXT416((uint)(param_2[1] / *param_1)),0);
+        (coef->b0).val.lo = _Var1;
+        (coef->b0).val.hi = _Var1;
+        auVar3 = vshufps_avx(ZEXT416((uint)(b[1] / *a)),ZEXT416((uint)(b[1] / *a)),0);
         _Var5._16_16_ = auVar3;
         _Var5._0_16_ = auVar3;
-        (param_3->b1).val.lo = _Var5;
-        (param_3->b1).val.hi = _Var5;
-        auVar3 = vshufps_avx(ZEXT416((uint)(param_2[2] / *param_1)),
-                             ZEXT416((uint)(param_2[2] / *param_1)),0);
+        (coef->b1).val.lo = _Var5;
+        (coef->b1).val.hi = _Var5;
+        auVar3 = vshufps_avx(ZEXT416((uint)(b[2] / *a)),ZEXT416((uint)(b[2] / *a)),0);
         _Var2._16_16_ = auVar3;
         _Var2._0_16_ = auVar3;
-        (param_3->b2).val.lo = _Var2;
-        (param_3->b2).val.hi = _Var2;
-        auVar3._0_4_ = -(param_1[1] / *param_1);
+        (coef->b2).val.lo = _Var2;
+        (coef->b2).val.hi = _Var2;
+        auVar3._0_4_ = -(a[1] / *a);
         auVar3._4_4_ = 0x80000000;
         auVar3._8_4_ = 0x80000000;
         auVar3._12_4_ = 0x80000000;
         auVar3 = vshufps_avx(auVar3,auVar3,0);
         _Var6._16_16_ = auVar3;
         _Var6._0_16_ = auVar3;
-        (param_3->a1).val.lo = _Var6;
-        (param_3->a1).val.hi = _Var6;
-        auVar4._0_4_ = -(param_1[2] / *param_1);
+        (coef->a1).val.lo = _Var6;
+        (coef->a1).val.hi = _Var6;
+        auVar4._0_4_ = -(a[2] / *a);
         auVar4._4_4_ = 0x80000000;
         auVar4._8_4_ = 0x80000000;
         auVar4._12_4_ = 0x80000000;
         auVar3 = vshufps_avx(auVar4,auVar4,0);
         _Var7._16_16_ = auVar3;
         _Var7._0_16_ = auVar3;
-        (param_3->a2).val.lo = _Var7;
-        (param_3->a2).val.hi = _Var7;
+        (coef->a2).val.lo = _Var7;
+        (coef->a2).val.hi = _Var7;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -8263,9 +8268,7 @@ void __cdecl SND_DspBiquadNormalize8(float *param_1,float *param_2,SndDspBiquad8
 // 14270FE00  SND_DspBiquadHShelve8  (snd/snd_dsp.h:760)
 
 void __cdecl
-SND_DspBiquadHShelve8
-          (float param_1,int param_2,float param_3,float param_4,float param_5,
-          SndDspBiquad8State *param_6)
+SND_DspBiquadHShelve8(float Fs,int enable,float db,float Fhz,float q,SndDspBiquad8State *coef)
 
 {
   undefined1 auVar1 [16];
@@ -8283,17 +8286,17 @@ SND_DspBiquadHShelve8
   float local_74;
   float local_70;
   
-  if (param_1 <= 1000.0) {
+  if (Fs <= 1000.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x2f9,
                        ASSERT_TYPE_ASSERT,"(Fs > 1000)","%s");
   }
-  if (100000.0 <= param_1) {
+  if (100000.0 <= Fs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x2fa,
                        ASSERT_TYPE_ASSERT,"(Fs < 100000)","%s");
   }
-  fVar2 = (param_4 / param_1) * 2.0;
+  fVar2 = (Fhz / Fs) * 2.0;
   auVar8 = ZEXT464((uint)fVar2);
   if (fVar2 < 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -8305,37 +8308,37 @@ SND_DspBiquadHShelve8
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x2ff,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( f0 ))","%s");
   }
-  if (param_5 <= 0.0) {
+  if (q <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x300,
                        ASSERT_TYPE_ASSERT,"(q > 0.0f)","%s");
   }
-  if (32.0 <= param_5) {
+  if (32.0 <= q) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x301,
                        ASSERT_TYPE_ASSERT,"(q < 32.0f)","%s");
   }
-  if (((uint)param_5 & 0x7f800000) == 0x7f800000) {
+  if (((uint)q & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x302,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( q ))","%s");
   }
-  if (50.0 <= param_3) {
+  if (50.0 <= db) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x303,
                        ASSERT_TYPE_ASSERT,"(db < 50.0f)","%s");
   }
-  if (param_3 <= -1000.0) {
+  if (db <= -1000.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x304,
                        ASSERT_TYPE_ASSERT,"(db > -1000.0f)","%s");
   }
-  if (((uint)param_3 & 0x7f800000) == 0x7f800000) {
+  if (((uint)db & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x305,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( db ))","%s");
   }
-  if (param_2 == 0) {
+  if (enable == 0) {
     local_88 = 1.0;
     local_78 = 1.0;
     local_84 = 0.0;
@@ -8344,7 +8347,7 @@ SND_DspBiquadHShelve8
     local_70 = 0.0;
   }
   else {
-    fVar7 = powf(10.0,param_3 * 0.025);
+    fVar7 = powf(10.0,db * 0.025);
     auVar1 = vmaxss_avx(auVar8._0_16_,ZEXT416(0x358637bd));
     auVar8 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),auVar1._0_4_ * 3.1415927));
     __libm_sse2_sincosf_();
@@ -8352,7 +8355,7 @@ SND_DspBiquadHShelve8
     local_70 = fVar7 + 1.0;
     auVar1 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,1);
     fVar3 = fVar6 * auVar1._0_4_;
-    fVar4 = auVar8._0_4_ * (0.5 / param_5) * SQRT(fVar7) * 2.0;
+    fVar4 = auVar8._0_4_ * (0.5 / q) * SQRT(fVar7) * 2.0;
     fVar2 = fVar3 + local_70;
     local_88 = (fVar2 + fVar4) * fVar7;
     fVar5 = local_70 * auVar1._0_4_;
@@ -8363,7 +8366,7 @@ SND_DspBiquadHShelve8
     local_74 = (fVar6 - fVar5) * 2.0;
     local_70 = local_70 - fVar4;
   }
-  SND_DspBiquadNormalize8(&local_78,&local_88,param_6);
+  SND_DspBiquadNormalize8(&local_78,&local_88,coef);
   return;
 }
 
@@ -8371,9 +8374,7 @@ SND_DspBiquadHShelve8
 // 142710360  SND_DspBiquadLShelve8  (snd/snd_dsp.h:811)
 
 void __cdecl
-SND_DspBiquadLShelve8
-          (float param_1,int param_2,float param_3,float param_4,float param_5,
-          SndDspBiquad8State *param_6)
+SND_DspBiquadLShelve8(float Fs,int enable,float db,float Fhz,float q,SndDspBiquad8State *coef)
 
 {
   undefined1 auVar1 [16];
@@ -8392,18 +8393,18 @@ SND_DspBiquadLShelve8
   float local_84;
   float local_80;
   
-  if (param_1 <= 1000.0) {
+  if (Fs <= 1000.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x32c,
                        ASSERT_TYPE_ASSERT,"(Fs > 1000)","%s");
   }
-  if (100000.0 <= param_1) {
+  if (100000.0 <= Fs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x32d,
                        ASSERT_TYPE_ASSERT,"(Fs < 100000)","%s");
   }
   fVar9 = 2.0;
-  fVar2 = (param_4 / param_1) * 2.0;
+  fVar2 = (Fhz / Fs) * 2.0;
   auVar8 = ZEXT464((uint)fVar2);
   if (fVar2 < 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -8415,37 +8416,37 @@ SND_DspBiquadLShelve8
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x332,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( f0 ))","%s");
   }
-  if (param_5 <= 0.0) {
+  if (q <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x333,
                        ASSERT_TYPE_ASSERT,"(q > 0.0f)","%s");
   }
-  if (32.0 <= param_5) {
+  if (32.0 <= q) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x334,
                        ASSERT_TYPE_ASSERT,"(q < 32.0f)","%s");
   }
-  if (((uint)param_5 & 0x7f800000) == 0x7f800000) {
+  if (((uint)q & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x335,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( q ))","%s");
   }
-  if (50.0 <= param_3) {
+  if (50.0 <= db) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x336,
                        ASSERT_TYPE_ASSERT,"(db < 50.0f)","%s");
   }
-  if (param_3 <= -1000.0) {
+  if (db <= -1000.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x337,
                        ASSERT_TYPE_ASSERT,"(db > -1000.0f)","%s");
   }
-  if (((uint)param_3 & 0x7f800000) == 0x7f800000) {
+  if (((uint)db & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x338,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( db ))","%s");
   }
-  if (param_2 == 0) {
+  if (enable == 0) {
     local_98 = 1.0;
     local_88 = 1.0;
     local_94 = 0.0;
@@ -8454,7 +8455,7 @@ SND_DspBiquadLShelve8
     local_80 = 0.0;
   }
   else {
-    fVar7 = powf(10.0,param_3 * 0.025);
+    fVar7 = powf(10.0,db * 0.025);
     auVar1 = vmaxss_avx(auVar8._0_16_,ZEXT416(0x358637bd));
     auVar8 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),auVar1._0_4_ * 3.1415927));
     __libm_sse2_sincosf_();
@@ -8462,7 +8463,7 @@ SND_DspBiquadLShelve8
     fVar2 = fVar7 + 1.0;
     auVar1 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,1);
     local_80 = fVar5 * auVar1._0_4_;
-    fVar3 = auVar8._0_4_ * (0.5 / param_5) * SQRT(fVar7) * fVar9;
+    fVar3 = auVar8._0_4_ * (0.5 / q) * SQRT(fVar7) * fVar9;
     fVar6 = fVar2 - local_80;
     local_98 = (fVar6 + fVar3) * fVar7;
     fVar4 = fVar2 * auVar1._0_4_;
@@ -8473,7 +8474,7 @@ SND_DspBiquadLShelve8
     local_84 = fVar5 * -2.0 - fVar4 * fVar9;
     local_80 = local_80 - fVar3;
   }
-  SND_DspBiquadNormalize8(&local_88,&local_98,param_6);
+  SND_DspBiquadNormalize8(&local_88,&local_98,coef);
   return;
 }
 
@@ -8481,8 +8482,7 @@ SND_DspBiquadLShelve8
 // 142710C90  SND_DspBiquadPeak8  (snd/snd_dsp.h:911)
 
 void __cdecl
-SND_DspBiquadPeak8(float param_1,int param_2,float param_3,float param_4,float param_5,
-                  SndDspBiquad8State *param_6)
+SND_DspBiquadPeak8(float Fs,int enable,float db,float Fhz,float q,SndDspBiquad8State *coef)
 
 {
   undefined1 auVar1 [16];
@@ -8495,17 +8495,17 @@ SND_DspBiquadPeak8(float param_1,int param_2,float param_3,float param_4,float p
   float local_54;
   float local_50;
   
-  if (param_1 <= 1000.0) {
+  if (Fs <= 1000.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x390,
                        ASSERT_TYPE_ASSERT,"(Fs > 1000)","%s");
   }
-  if (100000.0 <= param_1) {
+  if (100000.0 <= Fs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x391,
                        ASSERT_TYPE_ASSERT,"(Fs < 100000)","%s");
   }
-  fVar2 = (param_4 / param_1) * 2.0;
+  fVar2 = (Fhz / Fs) * 2.0;
   auVar3 = ZEXT464((uint)fVar2);
   if (fVar2 < 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -8517,37 +8517,37 @@ SND_DspBiquadPeak8(float param_1,int param_2,float param_3,float param_4,float p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x396,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( f0 ))","%s");
   }
-  if (param_5 <= 0.0) {
+  if (q <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x397,
                        ASSERT_TYPE_ASSERT,"(q > 0.0f)","%s");
   }
-  if (32.0 <= param_5) {
+  if (32.0 <= q) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x398,
                        ASSERT_TYPE_ASSERT,"(q < 32.0f)","%s");
   }
-  if (((uint)param_5 & 0x7f800000) == 0x7f800000) {
+  if (((uint)q & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x399,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( q ))","%s");
   }
-  if (50.0 <= param_3) {
+  if (50.0 <= db) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x39a,
                        ASSERT_TYPE_ASSERT,"(db < 50.0f)","%s");
   }
-  if (param_3 <= -1000.0) {
+  if (db <= -1000.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x39b,
                        ASSERT_TYPE_ASSERT,"(db > -1000.0f)","%s");
   }
-  if (((uint)param_3 & 0x7f800000) == 0x7f800000) {
+  if (((uint)db & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x39c,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( db ))","%s");
   }
-  if (param_2 == 0) {
+  if (enable == 0) {
     local_68 = 1.0;
     local_58 = 1.0;
     local_60 = 0.0;
@@ -8555,11 +8555,11 @@ SND_DspBiquadPeak8(float param_1,int param_2,float param_3,float param_4,float p
     local_50 = 0.0;
   }
   else {
-    fVar2 = powf(10.0,param_3 * 0.025);
+    fVar2 = powf(10.0,db * 0.025);
     auVar1 = vmaxss_avx(auVar3._0_16_,ZEXT416(0x358637bd));
     auVar3 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),auVar1._0_4_ * 3.1415927));
     __libm_sse2_sincosf_();
-    local_50 = auVar3._0_4_ * (0.5 / param_5);
+    local_50 = auVar3._0_4_ * (0.5 / q);
     auVar1 = vshufps_avx(auVar3._0_16_,auVar3._0_16_,1);
     local_54 = auVar1._0_4_ * -2.0;
     local_60 = local_50 * fVar2;
@@ -8570,7 +8570,7 @@ SND_DspBiquadPeak8(float param_1,int param_2,float param_3,float param_4,float p
     local_50 = 1.0 - local_50;
   }
   local_64 = local_54;
-  SND_DspBiquadNormalize8(&local_58,&local_68,param_6);
+  SND_DspBiquadNormalize8(&local_58,&local_68,coef);
   return;
 }
 
@@ -8584,8 +8584,9 @@ Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Term
 ::
 Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_><SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>_*,SD_DSP::GainParams<SD_DSP::AtmosFrame>_*,SD_DSP::RMSFinderParams<SD_DSP::AtmosFrame>_*,std::nullptr_t>
           (Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>
-           *this,EQ4xParams<SD_DSP::AtmosFrame> *param_1,GainParams<SD_DSP::AtmosFrame> *param_2,
-          RMSFinderParams<SD_DSP::AtmosFrame> *param_3,void *param_4)
+           *this,EQ4xParams<SD_DSP::AtmosFrame> *<params_0>,
+          GainParams<SD_DSP::AtmosFrame> *<params_1>,RMSFinderParams<SD_DSP::AtmosFrame> *<params_2>
+          ,void *<params_3>)
 
 {
   float fVar1;
@@ -8596,21 +8597,21 @@ Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Term
   undefined8 uVar6;
   undefined8 uVar7;
   
-  lVar2 = *(longlong *)((longlong)&(param_3->peak).val.lo + 8);
-  lVar3 = *(longlong *)((longlong)&(param_3->peak).val.lo + 0x10);
-  lVar4 = *(longlong *)((longlong)&(param_3->peak).val.lo + 0x18);
-  this->_padding_ = *(longlong *)&(param_3->peak).val.lo;
+  lVar2 = *(longlong *)((longlong)&(<params_2>->peak).val.lo + 8);
+  lVar3 = *(longlong *)((longlong)&(<params_2>->peak).val.lo + 0x10);
+  lVar4 = *(longlong *)((longlong)&(<params_2>->peak).val.lo + 0x18);
+  this->_padding_ = *(longlong *)&(<params_2>->peak).val.lo;
   this->_padding_ = lVar2;
   this->_padding_ = lVar3;
   this->_padding_ = lVar4;
-  lVar2 = *(longlong *)((longlong)&(param_3->peak).val.hi + 8);
-  lVar3 = *(longlong *)((longlong)&(param_3->peak).val.hi + 0x10);
-  lVar4 = *(longlong *)((longlong)&(param_3->peak).val.hi + 0x18);
-  this->_padding_ = *(longlong *)&(param_3->peak).val.hi;
+  lVar2 = *(longlong *)((longlong)&(<params_2>->peak).val.hi + 8);
+  lVar3 = *(longlong *)((longlong)&(<params_2>->peak).val.hi + 0x10);
+  lVar4 = *(longlong *)((longlong)&(<params_2>->peak).val.hi + 0x18);
+  this->_padding_ = *(longlong *)&(<params_2>->peak).val.hi;
   this->_padding_ = lVar2;
   this->_padding_ = lVar3;
   this->_padding_ = lVar4;
-  fVar1 = param_2->gain;
+  fVar1 = <params_1>->gain;
   *(float *)&this->_padding_ = fVar1;
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
   *(float *)&this->_padding_ = fVar1;
@@ -8619,395 +8620,395 @@ Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Term
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
   *(float *)&this->_padding_ = fVar1;
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a10).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a10).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a10).val.lo + 0x18);
-  *(undefined8 *)&(this->state).a10.lo = *(undefined8 *)&(param_1->a10).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a10).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a10).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a10).val.lo + 0x18);
+  *(undefined8 *)&(this->state).a10.lo = *(undefined8 *)&(<params_0>->a10).val.lo;
   *(undefined8 *)((longlong)&(this->state).a10.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a10.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a10.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a10).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a10).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a10).val.hi + 0x18);
-  *(undefined8 *)&(this->state).a10.hi = *(undefined8 *)&(param_1->a10).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a10).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a10).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a10).val.hi + 0x18);
+  *(undefined8 *)&(this->state).a10.hi = *(undefined8 *)&(<params_0>->a10).val.hi;
   *(undefined8 *)((longlong)&(this->state).a10.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a10.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a10.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a20).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a20).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a20).val.lo + 0x18);
-  *(undefined8 *)&(this->state).a20.lo = *(undefined8 *)&(param_1->a20).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a20).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a20).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a20).val.lo + 0x18);
+  *(undefined8 *)&(this->state).a20.lo = *(undefined8 *)&(<params_0>->a20).val.lo;
   *(undefined8 *)((longlong)&(this->state).a20.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a20.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a20.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a20).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a20).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a20).val.hi + 0x18);
-  *(undefined8 *)&(this->state).a20.hi = *(undefined8 *)&(param_1->a20).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a20).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a20).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a20).val.hi + 0x18);
+  *(undefined8 *)&(this->state).a20.hi = *(undefined8 *)&(<params_0>->a20).val.hi;
   *(undefined8 *)((longlong)&(this->state).a20.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a20.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a20.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b00).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b00).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b00).val.lo + 0x18);
-  *(undefined8 *)&(this->state).b00.lo = *(undefined8 *)&(param_1->b00).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b00).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b00).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b00).val.lo + 0x18);
+  *(undefined8 *)&(this->state).b00.lo = *(undefined8 *)&(<params_0>->b00).val.lo;
   *(undefined8 *)((longlong)&(this->state).b00.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b00.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b00.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b00).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b00).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b00).val.hi + 0x18);
-  *(undefined8 *)&(this->state).b00.hi = *(undefined8 *)&(param_1->b00).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b00).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b00).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b00).val.hi + 0x18);
+  *(undefined8 *)&(this->state).b00.hi = *(undefined8 *)&(<params_0>->b00).val.hi;
   *(undefined8 *)((longlong)&(this->state).b00.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b00.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b00.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b10).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b10).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b10).val.lo + 0x18);
-  *(undefined8 *)&(this->state).b10.lo = *(undefined8 *)&(param_1->b10).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b10).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b10).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b10).val.lo + 0x18);
+  *(undefined8 *)&(this->state).b10.lo = *(undefined8 *)&(<params_0>->b10).val.lo;
   *(undefined8 *)((longlong)&(this->state).b10.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b10.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b10.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b10).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b10).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b10).val.hi + 0x18);
-  *(undefined8 *)&(this->state).b10.hi = *(undefined8 *)&(param_1->b10).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b10).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b10).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b10).val.hi + 0x18);
+  *(undefined8 *)&(this->state).b10.hi = *(undefined8 *)&(<params_0>->b10).val.hi;
   *(undefined8 *)((longlong)&(this->state).b10.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b10.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b10.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b20).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b20).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b20).val.lo + 0x18);
-  *(undefined8 *)&(this->state).b20.lo = *(undefined8 *)&(param_1->b20).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b20).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b20).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b20).val.lo + 0x18);
+  *(undefined8 *)&(this->state).b20.lo = *(undefined8 *)&(<params_0>->b20).val.lo;
   *(undefined8 *)((longlong)&(this->state).b20.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b20.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b20.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b20).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b20).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b20).val.hi + 0x18);
-  *(undefined8 *)&(this->state).b20.hi = *(undefined8 *)&(param_1->b20).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b20).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b20).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b20).val.hi + 0x18);
+  *(undefined8 *)&(this->state).b20.hi = *(undefined8 *)&(<params_0>->b20).val.hi;
   *(undefined8 *)((longlong)&(this->state).b20.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b20.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b20.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a11).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a11).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a11).val.lo + 0x18);
-  *(undefined8 *)&(this->state).a11.lo = *(undefined8 *)&(param_1->a11).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a11).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a11).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a11).val.lo + 0x18);
+  *(undefined8 *)&(this->state).a11.lo = *(undefined8 *)&(<params_0>->a11).val.lo;
   *(undefined8 *)((longlong)&(this->state).a11.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a11.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a11.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a11).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a11).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a11).val.hi + 0x18);
-  *(undefined8 *)&(this->state).a11.hi = *(undefined8 *)&(param_1->a11).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a11).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a11).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a11).val.hi + 0x18);
+  *(undefined8 *)&(this->state).a11.hi = *(undefined8 *)&(<params_0>->a11).val.hi;
   *(undefined8 *)((longlong)&(this->state).a11.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a11.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a11.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a21).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a21).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a21).val.lo + 0x18);
-  *(undefined8 *)&(this->state).a21.lo = *(undefined8 *)&(param_1->a21).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a21).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a21).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a21).val.lo + 0x18);
+  *(undefined8 *)&(this->state).a21.lo = *(undefined8 *)&(<params_0>->a21).val.lo;
   *(undefined8 *)((longlong)&(this->state).a21.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a21.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a21.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a21).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a21).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a21).val.hi + 0x18);
-  *(undefined8 *)&(this->state).a21.hi = *(undefined8 *)&(param_1->a21).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a21).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a21).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a21).val.hi + 0x18);
+  *(undefined8 *)&(this->state).a21.hi = *(undefined8 *)&(<params_0>->a21).val.hi;
   *(undefined8 *)((longlong)&(this->state).a21.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a21.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a21.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b01).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b01).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b01).val.lo + 0x18);
-  *(undefined8 *)&(this->state).b01.lo = *(undefined8 *)&(param_1->b01).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b01).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b01).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b01).val.lo + 0x18);
+  *(undefined8 *)&(this->state).b01.lo = *(undefined8 *)&(<params_0>->b01).val.lo;
   *(undefined8 *)((longlong)&(this->state).b01.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b01.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b01.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b01).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b01).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b01).val.hi + 0x18);
-  *(undefined8 *)&(this->state).b01.hi = *(undefined8 *)&(param_1->b01).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b01).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b01).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b01).val.hi + 0x18);
+  *(undefined8 *)&(this->state).b01.hi = *(undefined8 *)&(<params_0>->b01).val.hi;
   *(undefined8 *)((longlong)&(this->state).b01.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b01.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b01.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b11).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b11).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b11).val.lo + 0x18);
-  *(undefined8 *)&(this->state).b11.lo = *(undefined8 *)&(param_1->b11).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b11).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b11).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b11).val.lo + 0x18);
+  *(undefined8 *)&(this->state).b11.lo = *(undefined8 *)&(<params_0>->b11).val.lo;
   *(undefined8 *)((longlong)&(this->state).b11.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b11.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b11.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b11).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b11).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b11).val.hi + 0x18);
-  *(undefined8 *)&(this->state).b11.hi = *(undefined8 *)&(param_1->b11).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b11).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b11).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b11).val.hi + 0x18);
+  *(undefined8 *)&(this->state).b11.hi = *(undefined8 *)&(<params_0>->b11).val.hi;
   *(undefined8 *)((longlong)&(this->state).b11.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b11.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b11.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b21).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b21).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b21).val.lo + 0x18);
-  *(undefined8 *)&(this->state).b21.lo = *(undefined8 *)&(param_1->b21).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b21).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b21).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b21).val.lo + 0x18);
+  *(undefined8 *)&(this->state).b21.lo = *(undefined8 *)&(<params_0>->b21).val.lo;
   *(undefined8 *)((longlong)&(this->state).b21.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b21.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b21.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b21).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b21).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b21).val.hi + 0x18);
-  *(undefined8 *)&(this->state).b21.hi = *(undefined8 *)&(param_1->b21).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b21).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b21).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b21).val.hi + 0x18);
+  *(undefined8 *)&(this->state).b21.hi = *(undefined8 *)&(<params_0>->b21).val.hi;
   *(undefined8 *)((longlong)&(this->state).b21.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b21.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b21.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a12).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a12).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a12).val.lo + 0x18);
-  *(undefined8 *)&(this->state).a12.lo = *(undefined8 *)&(param_1->a12).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a12).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a12).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a12).val.lo + 0x18);
+  *(undefined8 *)&(this->state).a12.lo = *(undefined8 *)&(<params_0>->a12).val.lo;
   *(undefined8 *)((longlong)&(this->state).a12.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a12.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a12.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a12).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a12).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a12).val.hi + 0x18);
-  *(undefined8 *)&(this->state).a12.hi = *(undefined8 *)&(param_1->a12).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a12).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a12).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a12).val.hi + 0x18);
+  *(undefined8 *)&(this->state).a12.hi = *(undefined8 *)&(<params_0>->a12).val.hi;
   *(undefined8 *)((longlong)&(this->state).a12.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a12.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a12.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a22).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a22).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a22).val.lo + 0x18);
-  *(undefined8 *)&(this->state).a22.lo = *(undefined8 *)&(param_1->a22).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a22).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a22).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a22).val.lo + 0x18);
+  *(undefined8 *)&(this->state).a22.lo = *(undefined8 *)&(<params_0>->a22).val.lo;
   *(undefined8 *)((longlong)&(this->state).a22.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a22.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a22.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a22).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a22).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a22).val.hi + 0x18);
-  *(undefined8 *)&(this->state).a22.hi = *(undefined8 *)&(param_1->a22).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a22).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a22).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a22).val.hi + 0x18);
+  *(undefined8 *)&(this->state).a22.hi = *(undefined8 *)&(<params_0>->a22).val.hi;
   *(undefined8 *)((longlong)&(this->state).a22.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a22.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a22.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b02).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b02).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b02).val.lo + 0x18);
-  *(undefined8 *)&(this->state).b02.lo = *(undefined8 *)&(param_1->b02).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b02).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b02).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b02).val.lo + 0x18);
+  *(undefined8 *)&(this->state).b02.lo = *(undefined8 *)&(<params_0>->b02).val.lo;
   *(undefined8 *)((longlong)&(this->state).b02.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b02.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b02.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b02).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b02).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b02).val.hi + 0x18);
-  *(undefined8 *)&(this->state).b02.hi = *(undefined8 *)&(param_1->b02).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b02).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b02).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b02).val.hi + 0x18);
+  *(undefined8 *)&(this->state).b02.hi = *(undefined8 *)&(<params_0>->b02).val.hi;
   *(undefined8 *)((longlong)&(this->state).b02.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b02.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b02.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b12).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b12).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b12).val.lo + 0x18);
-  *(undefined8 *)&(this->state).b12.lo = *(undefined8 *)&(param_1->b12).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b12).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b12).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b12).val.lo + 0x18);
+  *(undefined8 *)&(this->state).b12.lo = *(undefined8 *)&(<params_0>->b12).val.lo;
   *(undefined8 *)((longlong)&(this->state).b12.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b12.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b12.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b12).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b12).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b12).val.hi + 0x18);
-  *(undefined8 *)&(this->state).b12.hi = *(undefined8 *)&(param_1->b12).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b12).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b12).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b12).val.hi + 0x18);
+  *(undefined8 *)&(this->state).b12.hi = *(undefined8 *)&(<params_0>->b12).val.hi;
   *(undefined8 *)((longlong)&(this->state).b12.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b12.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b12.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b22).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b22).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b22).val.lo + 0x18);
-  *(undefined8 *)&(this->state).b22.lo = *(undefined8 *)&(param_1->b22).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b22).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b22).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b22).val.lo + 0x18);
+  *(undefined8 *)&(this->state).b22.lo = *(undefined8 *)&(<params_0>->b22).val.lo;
   *(undefined8 *)((longlong)&(this->state).b22.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b22.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b22.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b22).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b22).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b22).val.hi + 0x18);
-  *(undefined8 *)&(this->state).b22.hi = *(undefined8 *)&(param_1->b22).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b22).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b22).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b22).val.hi + 0x18);
+  *(undefined8 *)&(this->state).b22.hi = *(undefined8 *)&(<params_0>->b22).val.hi;
   *(undefined8 *)((longlong)&(this->state).b22.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b22.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b22.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a13).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a13).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a13).val.lo + 0x18);
-  *(undefined8 *)&(this->state).a13.lo = *(undefined8 *)&(param_1->a13).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a13).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a13).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a13).val.lo + 0x18);
+  *(undefined8 *)&(this->state).a13.lo = *(undefined8 *)&(<params_0>->a13).val.lo;
   *(undefined8 *)((longlong)&(this->state).a13.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a13.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a13.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a13).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a13).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a13).val.hi + 0x18);
-  *(undefined8 *)&(this->state).a13.hi = *(undefined8 *)&(param_1->a13).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a13).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a13).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a13).val.hi + 0x18);
+  *(undefined8 *)&(this->state).a13.hi = *(undefined8 *)&(<params_0>->a13).val.hi;
   *(undefined8 *)((longlong)&(this->state).a13.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a13.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a13.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a23).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a23).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a23).val.lo + 0x18);
-  *(undefined8 *)&(this->state).a23.lo = *(undefined8 *)&(param_1->a23).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a23).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a23).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a23).val.lo + 0x18);
+  *(undefined8 *)&(this->state).a23.lo = *(undefined8 *)&(<params_0>->a23).val.lo;
   *(undefined8 *)((longlong)&(this->state).a23.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a23.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a23.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->a23).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->a23).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->a23).val.hi + 0x18);
-  *(undefined8 *)&(this->state).a23.hi = *(undefined8 *)&(param_1->a23).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->a23).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->a23).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->a23).val.hi + 0x18);
+  *(undefined8 *)&(this->state).a23.hi = *(undefined8 *)&(<params_0>->a23).val.hi;
   *(undefined8 *)((longlong)&(this->state).a23.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).a23.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).a23.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b03).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b03).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b03).val.lo + 0x18);
-  *(undefined8 *)&(this->state).b03.lo = *(undefined8 *)&(param_1->b03).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b03).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b03).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b03).val.lo + 0x18);
+  *(undefined8 *)&(this->state).b03.lo = *(undefined8 *)&(<params_0>->b03).val.lo;
   *(undefined8 *)((longlong)&(this->state).b03.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b03.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b03.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b03).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b03).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b03).val.hi + 0x18);
-  *(undefined8 *)&(this->state).b03.hi = *(undefined8 *)&(param_1->b03).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b03).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b03).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b03).val.hi + 0x18);
+  *(undefined8 *)&(this->state).b03.hi = *(undefined8 *)&(<params_0>->b03).val.hi;
   *(undefined8 *)((longlong)&(this->state).b03.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b03.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b03.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b13).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b13).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b13).val.lo + 0x18);
-  *(undefined8 *)&(this->state).b13.lo = *(undefined8 *)&(param_1->b13).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b13).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b13).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b13).val.lo + 0x18);
+  *(undefined8 *)&(this->state).b13.lo = *(undefined8 *)&(<params_0>->b13).val.lo;
   *(undefined8 *)((longlong)&(this->state).b13.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b13.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b13.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b13).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b13).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b13).val.hi + 0x18);
-  *(undefined8 *)&(this->state).b13.hi = *(undefined8 *)&(param_1->b13).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b13).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b13).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b13).val.hi + 0x18);
+  *(undefined8 *)&(this->state).b13.hi = *(undefined8 *)&(<params_0>->b13).val.hi;
   *(undefined8 *)((longlong)&(this->state).b13.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b13.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b13.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b23).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b23).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b23).val.lo + 0x18);
-  *(undefined8 *)&(this->state).b23.lo = *(undefined8 *)&(param_1->b23).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b23).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b23).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b23).val.lo + 0x18);
+  *(undefined8 *)&(this->state).b23.lo = *(undefined8 *)&(<params_0>->b23).val.lo;
   *(undefined8 *)((longlong)&(this->state).b23.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b23.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b23.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->b23).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->b23).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->b23).val.hi + 0x18);
-  *(undefined8 *)&(this->state).b23.hi = *(undefined8 *)&(param_1->b23).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->b23).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->b23).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->b23).val.hi + 0x18);
+  *(undefined8 *)&(this->state).b23.hi = *(undefined8 *)&(<params_0>->b23).val.hi;
   *(undefined8 *)((longlong)&(this->state).b23.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).b23.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).b23.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 0x18);
-  *(undefined8 *)&(this->state).z10.lo = *(undefined8 *)&(param_1->z10).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z10).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z10).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z10).val.lo + 0x18);
+  *(undefined8 *)&(this->state).z10.lo = *(undefined8 *)&(<params_0>->z10).val.lo;
   *(undefined8 *)((longlong)&(this->state).z10.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z10.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z10.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 0x18);
-  *(undefined8 *)&(this->state).z10.hi = *(undefined8 *)&(param_1->z10).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z10).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z10).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z10).val.hi + 0x18);
+  *(undefined8 *)&(this->state).z10.hi = *(undefined8 *)&(<params_0>->z10).val.hi;
   *(undefined8 *)((longlong)&(this->state).z10.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z10.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z10.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 0x18);
-  *(undefined8 *)&(this->state).z20.lo = *(undefined8 *)&(param_1->z20).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z20).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z20).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z20).val.lo + 0x18);
+  *(undefined8 *)&(this->state).z20.lo = *(undefined8 *)&(<params_0>->z20).val.lo;
   *(undefined8 *)((longlong)&(this->state).z20.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z20.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z20.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 0x18);
-  *(undefined8 *)&(this->state).z20.hi = *(undefined8 *)&(param_1->z20).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z20).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z20).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z20).val.hi + 0x18);
+  *(undefined8 *)&(this->state).z20.hi = *(undefined8 *)&(<params_0>->z20).val.hi;
   *(undefined8 *)((longlong)&(this->state).z20.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z20.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z20.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 0x18);
-  *(undefined8 *)&(this->state).z11.lo = *(undefined8 *)&(param_1->z11).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z11).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z11).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z11).val.lo + 0x18);
+  *(undefined8 *)&(this->state).z11.lo = *(undefined8 *)&(<params_0>->z11).val.lo;
   *(undefined8 *)((longlong)&(this->state).z11.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z11.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z11.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 0x18);
-  *(undefined8 *)&(this->state).z11.hi = *(undefined8 *)&(param_1->z11).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z11).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z11).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z11).val.hi + 0x18);
+  *(undefined8 *)&(this->state).z11.hi = *(undefined8 *)&(<params_0>->z11).val.hi;
   *(undefined8 *)((longlong)&(this->state).z11.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z11.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z11.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 0x18);
-  *(undefined8 *)&(this->state).z21.lo = *(undefined8 *)&(param_1->z21).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z21).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z21).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z21).val.lo + 0x18);
+  *(undefined8 *)&(this->state).z21.lo = *(undefined8 *)&(<params_0>->z21).val.lo;
   *(undefined8 *)((longlong)&(this->state).z21.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z21.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z21.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 0x18);
-  *(undefined8 *)&(this->state).z21.hi = *(undefined8 *)&(param_1->z21).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z21).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z21).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z21).val.hi + 0x18);
+  *(undefined8 *)&(this->state).z21.hi = *(undefined8 *)&(<params_0>->z21).val.hi;
   *(undefined8 *)((longlong)&(this->state).z21.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z21.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z21.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 0x18);
-  *(undefined8 *)&(this->state).z12.lo = *(undefined8 *)&(param_1->z12).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z12).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z12).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z12).val.lo + 0x18);
+  *(undefined8 *)&(this->state).z12.lo = *(undefined8 *)&(<params_0>->z12).val.lo;
   *(undefined8 *)((longlong)&(this->state).z12.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z12.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z12.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 0x18);
-  *(undefined8 *)&(this->state).z12.hi = *(undefined8 *)&(param_1->z12).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z12).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z12).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z12).val.hi + 0x18);
+  *(undefined8 *)&(this->state).z12.hi = *(undefined8 *)&(<params_0>->z12).val.hi;
   *(undefined8 *)((longlong)&(this->state).z12.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z12.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z12.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 0x18);
-  *(undefined8 *)&(this->state).z22.lo = *(undefined8 *)&(param_1->z22).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z22).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z22).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z22).val.lo + 0x18);
+  *(undefined8 *)&(this->state).z22.lo = *(undefined8 *)&(<params_0>->z22).val.lo;
   *(undefined8 *)((longlong)&(this->state).z22.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z22.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z22.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 0x18);
-  *(undefined8 *)&(this->state).z22.hi = *(undefined8 *)&(param_1->z22).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z22).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z22).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z22).val.hi + 0x18);
+  *(undefined8 *)&(this->state).z22.hi = *(undefined8 *)&(<params_0>->z22).val.hi;
   *(undefined8 *)((longlong)&(this->state).z22.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z22.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z22.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 0x18);
-  *(undefined8 *)&(this->state).z13.lo = *(undefined8 *)&(param_1->z13).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z13).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z13).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z13).val.lo + 0x18);
+  *(undefined8 *)&(this->state).z13.lo = *(undefined8 *)&(<params_0>->z13).val.lo;
   *(undefined8 *)((longlong)&(this->state).z13.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z13.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z13.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 0x18);
-  *(undefined8 *)&(this->state).z13.hi = *(undefined8 *)&(param_1->z13).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z13).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z13).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z13).val.hi + 0x18);
+  *(undefined8 *)&(this->state).z13.hi = *(undefined8 *)&(<params_0>->z13).val.hi;
   *(undefined8 *)((longlong)&(this->state).z13.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z13.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z13.hi + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 0x18);
-  *(undefined8 *)&(this->state).z23.lo = *(undefined8 *)&(param_1->z23).val.lo;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z23).val.lo + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z23).val.lo + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z23).val.lo + 0x18);
+  *(undefined8 *)&(this->state).z23.lo = *(undefined8 *)&(<params_0>->z23).val.lo;
   *(undefined8 *)((longlong)&(this->state).z23.lo + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z23.lo + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z23.lo + 0x18) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 8);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 0x10);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 0x18);
-  *(undefined8 *)&(this->state).z23.hi = *(undefined8 *)&(param_1->z23).val.hi;
+  uVar5 = *(undefined8 *)((longlong)&(<params_0>->z23).val.hi + 8);
+  uVar6 = *(undefined8 *)((longlong)&(<params_0>->z23).val.hi + 0x10);
+  uVar7 = *(undefined8 *)((longlong)&(<params_0>->z23).val.hi + 0x18);
+  *(undefined8 *)&(this->state).z23.hi = *(undefined8 *)&(<params_0>->z23).val.hi;
   *(undefined8 *)((longlong)&(this->state).z23.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(this->state).z23.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(this->state).z23.hi + 0x18) = uVar7;
@@ -9028,7 +9029,7 @@ Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Term
 ExtractState<std::tuple<SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>_*,SD_DSP::GainParams<SD_DSP::AtmosFrame>_*,SD_DSP::RMSFinderParams<SD_DSP::AtmosFrame>_*,std::nullptr_t>_>
           (Functor_EQ4x<SD_DSP::Functor_Gain<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::AtmosFrame>_>_>_>
            *this,tuple<SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>_*,SD_DSP::GainParams<SD_DSP::AtmosFrame>_*,SD_DSP::RMSFinderParams<SD_DSP::AtmosFrame>_*,std::nullptr_t>
-                 *param_1)
+                 *outgoing)
 
 {
   undefined4 uVar1;
@@ -9052,12 +9053,12 @@ ExtractState<std::tuple<SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>_*,SD_DSP::GainPar
   
   local_20 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if ((param_1->_Myfirst)._Val == (EQ4xParams<SD_DSP::AtmosFrame> *)0x0) {
+  if ((outgoing->_Myfirst)._Val == (EQ4xParams<SD_DSP::AtmosFrame> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_functor.h",0x3c9,
                        ASSERT_TYPE_ASSERT,"(std::get< 0 >( outgoing ) != nullptr)","%s");
   }
-  pEVar2 = (param_1->_Myfirst)._Val;
+  pEVar2 = (outgoing->_Myfirst)._Val;
   uVar5 = *(undefined8 *)((longlong)&(this->state).z10.lo + 8);
   uVar6 = *(undefined8 *)((longlong)&(this->state).z10.lo + 0x10);
   uVar7 = *(undefined8 *)((longlong)&(this->state).z10.lo + 0x18);
@@ -9170,17 +9171,17 @@ ExtractState<std::tuple<SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>_*,SD_DSP::GainPar
   *(undefined8 *)((longlong)&(pEVar2->z23).val.hi + 8) = uVar5;
   *(undefined8 *)((longlong)&(pEVar2->z23).val.hi + 0x10) = uVar6;
   *(undefined8 *)((longlong)&(pEVar2->z23).val.hi + 0x18) = uVar7;
-  if (param_1->_padding_ == 0) {
+  if (outgoing->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_functor.h",0x1e3,
                        ASSERT_TYPE_ASSERT,"(std::get< 0 >( outgoing ) != nullptr)","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (outgoing->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_functor.h",0x123,
                        ASSERT_TYPE_ASSERT,"(std::get< 0 >( outgoing ) != nullptr)","%s");
   }
-  uVar1 = *(undefined4 *)(param_1->_padding_ + 0x40);
+  uVar1 = *(undefined4 *)(outgoing->_padding_ + 0x40);
   if (((ulonglong)this & 0x1f) == 0) {
     pauVar9 = (undefined1 (*) [32])local_80;
     lVar10 = 2;
@@ -9200,7 +9201,7 @@ ExtractState<std::tuple<SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>_*,SD_DSP::GainPar
       pauVar9 = pauVar9 + 1;
       lVar10 = lVar10 + -1;
     } while (lVar10 != 0);
-    puVar3 = (undefined8 *)param_1->_padding_;
+    puVar3 = (undefined8 *)outgoing->_padding_;
     *puVar3 = local_80[0];
     puVar3[1] = local_80[1];
     puVar3[2] = local_80[2];
@@ -10756,402 +10757,402 @@ float4 * Float4Clamp(float4 *__return_storage_ptr__,float4 *param_1,float4 *para
 
 EQ4xParams<SD_DSP::AtmosFrame> * __thiscall
 SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>::EQ4xParams<SD_DSP::AtmosFrame>
-          (EQ4xParams<SD_DSP::AtmosFrame> *this,EQ4xParams<SD_DSP::AtmosFrame> *param_1)
+          (EQ4xParams<SD_DSP::AtmosFrame> *this,EQ4xParams<SD_DSP::AtmosFrame> *__that)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a10).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a10).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a10).val.lo + 0x18);
-  *(undefined8 *)&(this->a10).val.lo = *(undefined8 *)&(param_1->a10).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a10).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a10).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a10).val.lo + 0x18);
+  *(undefined8 *)&(this->a10).val.lo = *(undefined8 *)&(__that->a10).val.lo;
   *(undefined8 *)((longlong)&(this->a10).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a10).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a10).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a10).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a10).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a10).val.hi + 0x18);
-  *(undefined8 *)&(this->a10).val.hi = *(undefined8 *)&(param_1->a10).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a10).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a10).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a10).val.hi + 0x18);
+  *(undefined8 *)&(this->a10).val.hi = *(undefined8 *)&(__that->a10).val.hi;
   *(undefined8 *)((longlong)&(this->a10).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a10).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a10).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a20).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a20).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a20).val.lo + 0x18);
-  *(undefined8 *)&(this->a20).val.lo = *(undefined8 *)&(param_1->a20).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a20).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a20).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a20).val.lo + 0x18);
+  *(undefined8 *)&(this->a20).val.lo = *(undefined8 *)&(__that->a20).val.lo;
   *(undefined8 *)((longlong)&(this->a20).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a20).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a20).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a20).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a20).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a20).val.hi + 0x18);
-  *(undefined8 *)&(this->a20).val.hi = *(undefined8 *)&(param_1->a20).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a20).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a20).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a20).val.hi + 0x18);
+  *(undefined8 *)&(this->a20).val.hi = *(undefined8 *)&(__that->a20).val.hi;
   *(undefined8 *)((longlong)&(this->a20).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a20).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a20).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b00).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b00).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b00).val.lo + 0x18);
-  *(undefined8 *)&(this->b00).val.lo = *(undefined8 *)&(param_1->b00).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b00).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b00).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b00).val.lo + 0x18);
+  *(undefined8 *)&(this->b00).val.lo = *(undefined8 *)&(__that->b00).val.lo;
   *(undefined8 *)((longlong)&(this->b00).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b00).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b00).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b00).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b00).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b00).val.hi + 0x18);
-  *(undefined8 *)&(this->b00).val.hi = *(undefined8 *)&(param_1->b00).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b00).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b00).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b00).val.hi + 0x18);
+  *(undefined8 *)&(this->b00).val.hi = *(undefined8 *)&(__that->b00).val.hi;
   *(undefined8 *)((longlong)&(this->b00).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b00).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b00).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b10).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b10).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b10).val.lo + 0x18);
-  *(undefined8 *)&(this->b10).val.lo = *(undefined8 *)&(param_1->b10).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b10).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b10).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b10).val.lo + 0x18);
+  *(undefined8 *)&(this->b10).val.lo = *(undefined8 *)&(__that->b10).val.lo;
   *(undefined8 *)((longlong)&(this->b10).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b10).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b10).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b10).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b10).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b10).val.hi + 0x18);
-  *(undefined8 *)&(this->b10).val.hi = *(undefined8 *)&(param_1->b10).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b10).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b10).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b10).val.hi + 0x18);
+  *(undefined8 *)&(this->b10).val.hi = *(undefined8 *)&(__that->b10).val.hi;
   *(undefined8 *)((longlong)&(this->b10).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b10).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b10).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b20).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b20).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b20).val.lo + 0x18);
-  *(undefined8 *)&(this->b20).val.lo = *(undefined8 *)&(param_1->b20).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b20).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b20).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b20).val.lo + 0x18);
+  *(undefined8 *)&(this->b20).val.lo = *(undefined8 *)&(__that->b20).val.lo;
   *(undefined8 *)((longlong)&(this->b20).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b20).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b20).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b20).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b20).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b20).val.hi + 0x18);
-  *(undefined8 *)&(this->b20).val.hi = *(undefined8 *)&(param_1->b20).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b20).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b20).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b20).val.hi + 0x18);
+  *(undefined8 *)&(this->b20).val.hi = *(undefined8 *)&(__that->b20).val.hi;
   *(undefined8 *)((longlong)&(this->b20).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b20).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b20).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a11).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a11).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a11).val.lo + 0x18);
-  *(undefined8 *)&(this->a11).val.lo = *(undefined8 *)&(param_1->a11).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a11).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a11).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a11).val.lo + 0x18);
+  *(undefined8 *)&(this->a11).val.lo = *(undefined8 *)&(__that->a11).val.lo;
   *(undefined8 *)((longlong)&(this->a11).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a11).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a11).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a11).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a11).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a11).val.hi + 0x18);
-  *(undefined8 *)&(this->a11).val.hi = *(undefined8 *)&(param_1->a11).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a11).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a11).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a11).val.hi + 0x18);
+  *(undefined8 *)&(this->a11).val.hi = *(undefined8 *)&(__that->a11).val.hi;
   *(undefined8 *)((longlong)&(this->a11).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a11).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a11).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a21).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a21).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a21).val.lo + 0x18);
-  *(undefined8 *)&(this->a21).val.lo = *(undefined8 *)&(param_1->a21).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a21).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a21).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a21).val.lo + 0x18);
+  *(undefined8 *)&(this->a21).val.lo = *(undefined8 *)&(__that->a21).val.lo;
   *(undefined8 *)((longlong)&(this->a21).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a21).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a21).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a21).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a21).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a21).val.hi + 0x18);
-  *(undefined8 *)&(this->a21).val.hi = *(undefined8 *)&(param_1->a21).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a21).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a21).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a21).val.hi + 0x18);
+  *(undefined8 *)&(this->a21).val.hi = *(undefined8 *)&(__that->a21).val.hi;
   *(undefined8 *)((longlong)&(this->a21).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a21).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a21).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b01).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b01).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b01).val.lo + 0x18);
-  *(undefined8 *)&(this->b01).val.lo = *(undefined8 *)&(param_1->b01).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b01).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b01).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b01).val.lo + 0x18);
+  *(undefined8 *)&(this->b01).val.lo = *(undefined8 *)&(__that->b01).val.lo;
   *(undefined8 *)((longlong)&(this->b01).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b01).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b01).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b01).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b01).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b01).val.hi + 0x18);
-  *(undefined8 *)&(this->b01).val.hi = *(undefined8 *)&(param_1->b01).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b01).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b01).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b01).val.hi + 0x18);
+  *(undefined8 *)&(this->b01).val.hi = *(undefined8 *)&(__that->b01).val.hi;
   *(undefined8 *)((longlong)&(this->b01).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b01).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b01).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b11).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b11).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b11).val.lo + 0x18);
-  *(undefined8 *)&(this->b11).val.lo = *(undefined8 *)&(param_1->b11).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b11).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b11).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b11).val.lo + 0x18);
+  *(undefined8 *)&(this->b11).val.lo = *(undefined8 *)&(__that->b11).val.lo;
   *(undefined8 *)((longlong)&(this->b11).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b11).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b11).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b11).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b11).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b11).val.hi + 0x18);
-  *(undefined8 *)&(this->b11).val.hi = *(undefined8 *)&(param_1->b11).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b11).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b11).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b11).val.hi + 0x18);
+  *(undefined8 *)&(this->b11).val.hi = *(undefined8 *)&(__that->b11).val.hi;
   *(undefined8 *)((longlong)&(this->b11).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b11).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b11).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b21).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b21).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b21).val.lo + 0x18);
-  *(undefined8 *)&(this->b21).val.lo = *(undefined8 *)&(param_1->b21).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b21).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b21).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b21).val.lo + 0x18);
+  *(undefined8 *)&(this->b21).val.lo = *(undefined8 *)&(__that->b21).val.lo;
   *(undefined8 *)((longlong)&(this->b21).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b21).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b21).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b21).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b21).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b21).val.hi + 0x18);
-  *(undefined8 *)&(this->b21).val.hi = *(undefined8 *)&(param_1->b21).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b21).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b21).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b21).val.hi + 0x18);
+  *(undefined8 *)&(this->b21).val.hi = *(undefined8 *)&(__that->b21).val.hi;
   *(undefined8 *)((longlong)&(this->b21).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b21).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b21).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a12).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a12).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a12).val.lo + 0x18);
-  *(undefined8 *)&(this->a12).val.lo = *(undefined8 *)&(param_1->a12).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a12).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a12).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a12).val.lo + 0x18);
+  *(undefined8 *)&(this->a12).val.lo = *(undefined8 *)&(__that->a12).val.lo;
   *(undefined8 *)((longlong)&(this->a12).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a12).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a12).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a12).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a12).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a12).val.hi + 0x18);
-  *(undefined8 *)&(this->a12).val.hi = *(undefined8 *)&(param_1->a12).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a12).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a12).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a12).val.hi + 0x18);
+  *(undefined8 *)&(this->a12).val.hi = *(undefined8 *)&(__that->a12).val.hi;
   *(undefined8 *)((longlong)&(this->a12).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a12).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a12).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a22).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a22).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a22).val.lo + 0x18);
-  *(undefined8 *)&(this->a22).val.lo = *(undefined8 *)&(param_1->a22).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a22).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a22).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a22).val.lo + 0x18);
+  *(undefined8 *)&(this->a22).val.lo = *(undefined8 *)&(__that->a22).val.lo;
   *(undefined8 *)((longlong)&(this->a22).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a22).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a22).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a22).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a22).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a22).val.hi + 0x18);
-  *(undefined8 *)&(this->a22).val.hi = *(undefined8 *)&(param_1->a22).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a22).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a22).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a22).val.hi + 0x18);
+  *(undefined8 *)&(this->a22).val.hi = *(undefined8 *)&(__that->a22).val.hi;
   *(undefined8 *)((longlong)&(this->a22).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a22).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a22).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b02).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b02).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b02).val.lo + 0x18);
-  *(undefined8 *)&(this->b02).val.lo = *(undefined8 *)&(param_1->b02).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b02).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b02).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b02).val.lo + 0x18);
+  *(undefined8 *)&(this->b02).val.lo = *(undefined8 *)&(__that->b02).val.lo;
   *(undefined8 *)((longlong)&(this->b02).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b02).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b02).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b02).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b02).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b02).val.hi + 0x18);
-  *(undefined8 *)&(this->b02).val.hi = *(undefined8 *)&(param_1->b02).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b02).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b02).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b02).val.hi + 0x18);
+  *(undefined8 *)&(this->b02).val.hi = *(undefined8 *)&(__that->b02).val.hi;
   *(undefined8 *)((longlong)&(this->b02).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b02).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b02).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b12).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b12).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b12).val.lo + 0x18);
-  *(undefined8 *)&(this->b12).val.lo = *(undefined8 *)&(param_1->b12).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b12).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b12).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b12).val.lo + 0x18);
+  *(undefined8 *)&(this->b12).val.lo = *(undefined8 *)&(__that->b12).val.lo;
   *(undefined8 *)((longlong)&(this->b12).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b12).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b12).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b12).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b12).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b12).val.hi + 0x18);
-  *(undefined8 *)&(this->b12).val.hi = *(undefined8 *)&(param_1->b12).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b12).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b12).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b12).val.hi + 0x18);
+  *(undefined8 *)&(this->b12).val.hi = *(undefined8 *)&(__that->b12).val.hi;
   *(undefined8 *)((longlong)&(this->b12).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b12).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b12).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b22).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b22).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b22).val.lo + 0x18);
-  *(undefined8 *)&(this->b22).val.lo = *(undefined8 *)&(param_1->b22).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b22).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b22).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b22).val.lo + 0x18);
+  *(undefined8 *)&(this->b22).val.lo = *(undefined8 *)&(__that->b22).val.lo;
   *(undefined8 *)((longlong)&(this->b22).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b22).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b22).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b22).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b22).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b22).val.hi + 0x18);
-  *(undefined8 *)&(this->b22).val.hi = *(undefined8 *)&(param_1->b22).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b22).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b22).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b22).val.hi + 0x18);
+  *(undefined8 *)&(this->b22).val.hi = *(undefined8 *)&(__that->b22).val.hi;
   *(undefined8 *)((longlong)&(this->b22).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b22).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b22).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a13).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a13).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a13).val.lo + 0x18);
-  *(undefined8 *)&(this->a13).val.lo = *(undefined8 *)&(param_1->a13).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a13).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a13).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a13).val.lo + 0x18);
+  *(undefined8 *)&(this->a13).val.lo = *(undefined8 *)&(__that->a13).val.lo;
   *(undefined8 *)((longlong)&(this->a13).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a13).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a13).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a13).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a13).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a13).val.hi + 0x18);
-  *(undefined8 *)&(this->a13).val.hi = *(undefined8 *)&(param_1->a13).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a13).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a13).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a13).val.hi + 0x18);
+  *(undefined8 *)&(this->a13).val.hi = *(undefined8 *)&(__that->a13).val.hi;
   *(undefined8 *)((longlong)&(this->a13).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a13).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a13).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a23).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a23).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a23).val.lo + 0x18);
-  *(undefined8 *)&(this->a23).val.lo = *(undefined8 *)&(param_1->a23).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a23).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a23).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a23).val.lo + 0x18);
+  *(undefined8 *)&(this->a23).val.lo = *(undefined8 *)&(__that->a23).val.lo;
   *(undefined8 *)((longlong)&(this->a23).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a23).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a23).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a23).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a23).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a23).val.hi + 0x18);
-  *(undefined8 *)&(this->a23).val.hi = *(undefined8 *)&(param_1->a23).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a23).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a23).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a23).val.hi + 0x18);
+  *(undefined8 *)&(this->a23).val.hi = *(undefined8 *)&(__that->a23).val.hi;
   *(undefined8 *)((longlong)&(this->a23).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a23).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a23).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b03).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b03).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b03).val.lo + 0x18);
-  *(undefined8 *)&(this->b03).val.lo = *(undefined8 *)&(param_1->b03).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b03).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b03).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b03).val.lo + 0x18);
+  *(undefined8 *)&(this->b03).val.lo = *(undefined8 *)&(__that->b03).val.lo;
   *(undefined8 *)((longlong)&(this->b03).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b03).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b03).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b03).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b03).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b03).val.hi + 0x18);
-  *(undefined8 *)&(this->b03).val.hi = *(undefined8 *)&(param_1->b03).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b03).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b03).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b03).val.hi + 0x18);
+  *(undefined8 *)&(this->b03).val.hi = *(undefined8 *)&(__that->b03).val.hi;
   *(undefined8 *)((longlong)&(this->b03).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b03).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b03).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b13).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b13).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b13).val.lo + 0x18);
-  *(undefined8 *)&(this->b13).val.lo = *(undefined8 *)&(param_1->b13).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b13).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b13).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b13).val.lo + 0x18);
+  *(undefined8 *)&(this->b13).val.lo = *(undefined8 *)&(__that->b13).val.lo;
   *(undefined8 *)((longlong)&(this->b13).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b13).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b13).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b13).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b13).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b13).val.hi + 0x18);
-  *(undefined8 *)&(this->b13).val.hi = *(undefined8 *)&(param_1->b13).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b13).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b13).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b13).val.hi + 0x18);
+  *(undefined8 *)&(this->b13).val.hi = *(undefined8 *)&(__that->b13).val.hi;
   *(undefined8 *)((longlong)&(this->b13).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b13).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b13).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b23).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b23).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b23).val.lo + 0x18);
-  *(undefined8 *)&(this->b23).val.lo = *(undefined8 *)&(param_1->b23).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b23).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b23).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b23).val.lo + 0x18);
+  *(undefined8 *)&(this->b23).val.lo = *(undefined8 *)&(__that->b23).val.lo;
   *(undefined8 *)((longlong)&(this->b23).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b23).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b23).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b23).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b23).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b23).val.hi + 0x18);
-  *(undefined8 *)&(this->b23).val.hi = *(undefined8 *)&(param_1->b23).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b23).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b23).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b23).val.hi + 0x18);
+  *(undefined8 *)&(this->b23).val.hi = *(undefined8 *)&(__that->b23).val.hi;
   *(undefined8 *)((longlong)&(this->b23).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b23).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b23).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 0x18);
-  *(undefined8 *)&(this->z10).val.lo = *(undefined8 *)&(param_1->z10).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z10).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z10).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z10).val.lo + 0x18);
+  *(undefined8 *)&(this->z10).val.lo = *(undefined8 *)&(__that->z10).val.lo;
   *(undefined8 *)((longlong)&(this->z10).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z10).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z10).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 0x18);
-  *(undefined8 *)&(this->z10).val.hi = *(undefined8 *)&(param_1->z10).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z10).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z10).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z10).val.hi + 0x18);
+  *(undefined8 *)&(this->z10).val.hi = *(undefined8 *)&(__that->z10).val.hi;
   *(undefined8 *)((longlong)&(this->z10).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z10).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z10).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 0x18);
-  *(undefined8 *)&(this->z20).val.lo = *(undefined8 *)&(param_1->z20).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z20).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z20).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z20).val.lo + 0x18);
+  *(undefined8 *)&(this->z20).val.lo = *(undefined8 *)&(__that->z20).val.lo;
   *(undefined8 *)((longlong)&(this->z20).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z20).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z20).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 0x18);
-  *(undefined8 *)&(this->z20).val.hi = *(undefined8 *)&(param_1->z20).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z20).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z20).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z20).val.hi + 0x18);
+  *(undefined8 *)&(this->z20).val.hi = *(undefined8 *)&(__that->z20).val.hi;
   *(undefined8 *)((longlong)&(this->z20).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z20).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z20).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 0x18);
-  *(undefined8 *)&(this->z11).val.lo = *(undefined8 *)&(param_1->z11).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z11).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z11).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z11).val.lo + 0x18);
+  *(undefined8 *)&(this->z11).val.lo = *(undefined8 *)&(__that->z11).val.lo;
   *(undefined8 *)((longlong)&(this->z11).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z11).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z11).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 0x18);
-  *(undefined8 *)&(this->z11).val.hi = *(undefined8 *)&(param_1->z11).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z11).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z11).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z11).val.hi + 0x18);
+  *(undefined8 *)&(this->z11).val.hi = *(undefined8 *)&(__that->z11).val.hi;
   *(undefined8 *)((longlong)&(this->z11).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z11).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z11).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 0x18);
-  *(undefined8 *)&(this->z21).val.lo = *(undefined8 *)&(param_1->z21).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z21).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z21).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z21).val.lo + 0x18);
+  *(undefined8 *)&(this->z21).val.lo = *(undefined8 *)&(__that->z21).val.lo;
   *(undefined8 *)((longlong)&(this->z21).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z21).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z21).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 0x18);
-  *(undefined8 *)&(this->z21).val.hi = *(undefined8 *)&(param_1->z21).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z21).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z21).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z21).val.hi + 0x18);
+  *(undefined8 *)&(this->z21).val.hi = *(undefined8 *)&(__that->z21).val.hi;
   *(undefined8 *)((longlong)&(this->z21).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z21).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z21).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 0x18);
-  *(undefined8 *)&(this->z12).val.lo = *(undefined8 *)&(param_1->z12).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z12).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z12).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z12).val.lo + 0x18);
+  *(undefined8 *)&(this->z12).val.lo = *(undefined8 *)&(__that->z12).val.lo;
   *(undefined8 *)((longlong)&(this->z12).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z12).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z12).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 0x18);
-  *(undefined8 *)&(this->z12).val.hi = *(undefined8 *)&(param_1->z12).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z12).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z12).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z12).val.hi + 0x18);
+  *(undefined8 *)&(this->z12).val.hi = *(undefined8 *)&(__that->z12).val.hi;
   *(undefined8 *)((longlong)&(this->z12).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z12).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z12).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 0x18);
-  *(undefined8 *)&(this->z22).val.lo = *(undefined8 *)&(param_1->z22).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z22).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z22).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z22).val.lo + 0x18);
+  *(undefined8 *)&(this->z22).val.lo = *(undefined8 *)&(__that->z22).val.lo;
   *(undefined8 *)((longlong)&(this->z22).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z22).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z22).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 0x18);
-  *(undefined8 *)&(this->z22).val.hi = *(undefined8 *)&(param_1->z22).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z22).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z22).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z22).val.hi + 0x18);
+  *(undefined8 *)&(this->z22).val.hi = *(undefined8 *)&(__that->z22).val.hi;
   *(undefined8 *)((longlong)&(this->z22).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z22).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z22).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 0x18);
-  *(undefined8 *)&(this->z13).val.lo = *(undefined8 *)&(param_1->z13).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z13).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z13).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z13).val.lo + 0x18);
+  *(undefined8 *)&(this->z13).val.lo = *(undefined8 *)&(__that->z13).val.lo;
   *(undefined8 *)((longlong)&(this->z13).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z13).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z13).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 0x18);
-  *(undefined8 *)&(this->z13).val.hi = *(undefined8 *)&(param_1->z13).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z13).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z13).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z13).val.hi + 0x18);
+  *(undefined8 *)&(this->z13).val.hi = *(undefined8 *)&(__that->z13).val.hi;
   *(undefined8 *)((longlong)&(this->z13).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z13).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z13).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 0x18);
-  *(undefined8 *)&(this->z23).val.lo = *(undefined8 *)&(param_1->z23).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z23).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z23).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z23).val.lo + 0x18);
+  *(undefined8 *)&(this->z23).val.lo = *(undefined8 *)&(__that->z23).val.lo;
   *(undefined8 *)((longlong)&(this->z23).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z23).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z23).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 0x18);
-  *(undefined8 *)&(this->z23).val.hi = *(undefined8 *)&(param_1->z23).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z23).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z23).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z23).val.hi + 0x18);
+  *(undefined8 *)&(this->z23).val.hi = *(undefined8 *)&(__that->z23).val.hi;
   *(undefined8 *)((longlong)&(this->z23).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z23).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z23).val.hi + 0x18) = uVar3;
@@ -11163,402 +11164,402 @@ SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>::EQ4xParams<SD_DSP::AtmosFrame>
 
 EQ4xParams<SD_DSP::AtmosFrame> * __thiscall
 SD_DSP::EQ4xParams<SD_DSP::AtmosFrame>::EQ4xParams<SD_DSP::AtmosFrame>
-          (EQ4xParams<SD_DSP::AtmosFrame> *this,EQ4xParams<SD_DSP::AtmosFrame> *param_1)
+          (EQ4xParams<SD_DSP::AtmosFrame> *this,EQ4xParams<SD_DSP::AtmosFrame> *__that)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a10).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a10).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a10).val.lo + 0x18);
-  *(undefined8 *)&(this->a10).val.lo = *(undefined8 *)&(param_1->a10).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a10).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a10).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a10).val.lo + 0x18);
+  *(undefined8 *)&(this->a10).val.lo = *(undefined8 *)&(__that->a10).val.lo;
   *(undefined8 *)((longlong)&(this->a10).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a10).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a10).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a10).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a10).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a10).val.hi + 0x18);
-  *(undefined8 *)&(this->a10).val.hi = *(undefined8 *)&(param_1->a10).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a10).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a10).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a10).val.hi + 0x18);
+  *(undefined8 *)&(this->a10).val.hi = *(undefined8 *)&(__that->a10).val.hi;
   *(undefined8 *)((longlong)&(this->a10).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a10).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a10).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a20).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a20).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a20).val.lo + 0x18);
-  *(undefined8 *)&(this->a20).val.lo = *(undefined8 *)&(param_1->a20).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a20).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a20).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a20).val.lo + 0x18);
+  *(undefined8 *)&(this->a20).val.lo = *(undefined8 *)&(__that->a20).val.lo;
   *(undefined8 *)((longlong)&(this->a20).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a20).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a20).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a20).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a20).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a20).val.hi + 0x18);
-  *(undefined8 *)&(this->a20).val.hi = *(undefined8 *)&(param_1->a20).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a20).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a20).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a20).val.hi + 0x18);
+  *(undefined8 *)&(this->a20).val.hi = *(undefined8 *)&(__that->a20).val.hi;
   *(undefined8 *)((longlong)&(this->a20).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a20).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a20).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b00).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b00).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b00).val.lo + 0x18);
-  *(undefined8 *)&(this->b00).val.lo = *(undefined8 *)&(param_1->b00).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b00).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b00).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b00).val.lo + 0x18);
+  *(undefined8 *)&(this->b00).val.lo = *(undefined8 *)&(__that->b00).val.lo;
   *(undefined8 *)((longlong)&(this->b00).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b00).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b00).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b00).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b00).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b00).val.hi + 0x18);
-  *(undefined8 *)&(this->b00).val.hi = *(undefined8 *)&(param_1->b00).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b00).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b00).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b00).val.hi + 0x18);
+  *(undefined8 *)&(this->b00).val.hi = *(undefined8 *)&(__that->b00).val.hi;
   *(undefined8 *)((longlong)&(this->b00).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b00).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b00).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b10).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b10).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b10).val.lo + 0x18);
-  *(undefined8 *)&(this->b10).val.lo = *(undefined8 *)&(param_1->b10).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b10).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b10).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b10).val.lo + 0x18);
+  *(undefined8 *)&(this->b10).val.lo = *(undefined8 *)&(__that->b10).val.lo;
   *(undefined8 *)((longlong)&(this->b10).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b10).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b10).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b10).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b10).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b10).val.hi + 0x18);
-  *(undefined8 *)&(this->b10).val.hi = *(undefined8 *)&(param_1->b10).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b10).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b10).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b10).val.hi + 0x18);
+  *(undefined8 *)&(this->b10).val.hi = *(undefined8 *)&(__that->b10).val.hi;
   *(undefined8 *)((longlong)&(this->b10).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b10).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b10).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b20).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b20).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b20).val.lo + 0x18);
-  *(undefined8 *)&(this->b20).val.lo = *(undefined8 *)&(param_1->b20).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b20).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b20).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b20).val.lo + 0x18);
+  *(undefined8 *)&(this->b20).val.lo = *(undefined8 *)&(__that->b20).val.lo;
   *(undefined8 *)((longlong)&(this->b20).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b20).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b20).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b20).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b20).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b20).val.hi + 0x18);
-  *(undefined8 *)&(this->b20).val.hi = *(undefined8 *)&(param_1->b20).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b20).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b20).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b20).val.hi + 0x18);
+  *(undefined8 *)&(this->b20).val.hi = *(undefined8 *)&(__that->b20).val.hi;
   *(undefined8 *)((longlong)&(this->b20).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b20).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b20).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a11).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a11).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a11).val.lo + 0x18);
-  *(undefined8 *)&(this->a11).val.lo = *(undefined8 *)&(param_1->a11).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a11).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a11).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a11).val.lo + 0x18);
+  *(undefined8 *)&(this->a11).val.lo = *(undefined8 *)&(__that->a11).val.lo;
   *(undefined8 *)((longlong)&(this->a11).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a11).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a11).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a11).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a11).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a11).val.hi + 0x18);
-  *(undefined8 *)&(this->a11).val.hi = *(undefined8 *)&(param_1->a11).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a11).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a11).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a11).val.hi + 0x18);
+  *(undefined8 *)&(this->a11).val.hi = *(undefined8 *)&(__that->a11).val.hi;
   *(undefined8 *)((longlong)&(this->a11).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a11).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a11).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a21).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a21).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a21).val.lo + 0x18);
-  *(undefined8 *)&(this->a21).val.lo = *(undefined8 *)&(param_1->a21).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a21).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a21).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a21).val.lo + 0x18);
+  *(undefined8 *)&(this->a21).val.lo = *(undefined8 *)&(__that->a21).val.lo;
   *(undefined8 *)((longlong)&(this->a21).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a21).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a21).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a21).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a21).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a21).val.hi + 0x18);
-  *(undefined8 *)&(this->a21).val.hi = *(undefined8 *)&(param_1->a21).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a21).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a21).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a21).val.hi + 0x18);
+  *(undefined8 *)&(this->a21).val.hi = *(undefined8 *)&(__that->a21).val.hi;
   *(undefined8 *)((longlong)&(this->a21).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a21).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a21).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b01).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b01).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b01).val.lo + 0x18);
-  *(undefined8 *)&(this->b01).val.lo = *(undefined8 *)&(param_1->b01).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b01).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b01).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b01).val.lo + 0x18);
+  *(undefined8 *)&(this->b01).val.lo = *(undefined8 *)&(__that->b01).val.lo;
   *(undefined8 *)((longlong)&(this->b01).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b01).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b01).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b01).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b01).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b01).val.hi + 0x18);
-  *(undefined8 *)&(this->b01).val.hi = *(undefined8 *)&(param_1->b01).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b01).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b01).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b01).val.hi + 0x18);
+  *(undefined8 *)&(this->b01).val.hi = *(undefined8 *)&(__that->b01).val.hi;
   *(undefined8 *)((longlong)&(this->b01).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b01).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b01).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b11).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b11).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b11).val.lo + 0x18);
-  *(undefined8 *)&(this->b11).val.lo = *(undefined8 *)&(param_1->b11).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b11).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b11).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b11).val.lo + 0x18);
+  *(undefined8 *)&(this->b11).val.lo = *(undefined8 *)&(__that->b11).val.lo;
   *(undefined8 *)((longlong)&(this->b11).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b11).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b11).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b11).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b11).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b11).val.hi + 0x18);
-  *(undefined8 *)&(this->b11).val.hi = *(undefined8 *)&(param_1->b11).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b11).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b11).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b11).val.hi + 0x18);
+  *(undefined8 *)&(this->b11).val.hi = *(undefined8 *)&(__that->b11).val.hi;
   *(undefined8 *)((longlong)&(this->b11).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b11).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b11).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b21).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b21).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b21).val.lo + 0x18);
-  *(undefined8 *)&(this->b21).val.lo = *(undefined8 *)&(param_1->b21).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b21).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b21).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b21).val.lo + 0x18);
+  *(undefined8 *)&(this->b21).val.lo = *(undefined8 *)&(__that->b21).val.lo;
   *(undefined8 *)((longlong)&(this->b21).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b21).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b21).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b21).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b21).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b21).val.hi + 0x18);
-  *(undefined8 *)&(this->b21).val.hi = *(undefined8 *)&(param_1->b21).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b21).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b21).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b21).val.hi + 0x18);
+  *(undefined8 *)&(this->b21).val.hi = *(undefined8 *)&(__that->b21).val.hi;
   *(undefined8 *)((longlong)&(this->b21).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b21).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b21).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a12).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a12).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a12).val.lo + 0x18);
-  *(undefined8 *)&(this->a12).val.lo = *(undefined8 *)&(param_1->a12).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a12).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a12).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a12).val.lo + 0x18);
+  *(undefined8 *)&(this->a12).val.lo = *(undefined8 *)&(__that->a12).val.lo;
   *(undefined8 *)((longlong)&(this->a12).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a12).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a12).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a12).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a12).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a12).val.hi + 0x18);
-  *(undefined8 *)&(this->a12).val.hi = *(undefined8 *)&(param_1->a12).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a12).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a12).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a12).val.hi + 0x18);
+  *(undefined8 *)&(this->a12).val.hi = *(undefined8 *)&(__that->a12).val.hi;
   *(undefined8 *)((longlong)&(this->a12).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a12).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a12).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a22).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a22).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a22).val.lo + 0x18);
-  *(undefined8 *)&(this->a22).val.lo = *(undefined8 *)&(param_1->a22).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a22).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a22).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a22).val.lo + 0x18);
+  *(undefined8 *)&(this->a22).val.lo = *(undefined8 *)&(__that->a22).val.lo;
   *(undefined8 *)((longlong)&(this->a22).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a22).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a22).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a22).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a22).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a22).val.hi + 0x18);
-  *(undefined8 *)&(this->a22).val.hi = *(undefined8 *)&(param_1->a22).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a22).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a22).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a22).val.hi + 0x18);
+  *(undefined8 *)&(this->a22).val.hi = *(undefined8 *)&(__that->a22).val.hi;
   *(undefined8 *)((longlong)&(this->a22).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a22).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a22).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b02).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b02).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b02).val.lo + 0x18);
-  *(undefined8 *)&(this->b02).val.lo = *(undefined8 *)&(param_1->b02).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b02).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b02).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b02).val.lo + 0x18);
+  *(undefined8 *)&(this->b02).val.lo = *(undefined8 *)&(__that->b02).val.lo;
   *(undefined8 *)((longlong)&(this->b02).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b02).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b02).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b02).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b02).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b02).val.hi + 0x18);
-  *(undefined8 *)&(this->b02).val.hi = *(undefined8 *)&(param_1->b02).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b02).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b02).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b02).val.hi + 0x18);
+  *(undefined8 *)&(this->b02).val.hi = *(undefined8 *)&(__that->b02).val.hi;
   *(undefined8 *)((longlong)&(this->b02).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b02).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b02).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b12).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b12).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b12).val.lo + 0x18);
-  *(undefined8 *)&(this->b12).val.lo = *(undefined8 *)&(param_1->b12).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b12).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b12).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b12).val.lo + 0x18);
+  *(undefined8 *)&(this->b12).val.lo = *(undefined8 *)&(__that->b12).val.lo;
   *(undefined8 *)((longlong)&(this->b12).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b12).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b12).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b12).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b12).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b12).val.hi + 0x18);
-  *(undefined8 *)&(this->b12).val.hi = *(undefined8 *)&(param_1->b12).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b12).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b12).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b12).val.hi + 0x18);
+  *(undefined8 *)&(this->b12).val.hi = *(undefined8 *)&(__that->b12).val.hi;
   *(undefined8 *)((longlong)&(this->b12).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b12).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b12).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b22).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b22).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b22).val.lo + 0x18);
-  *(undefined8 *)&(this->b22).val.lo = *(undefined8 *)&(param_1->b22).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b22).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b22).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b22).val.lo + 0x18);
+  *(undefined8 *)&(this->b22).val.lo = *(undefined8 *)&(__that->b22).val.lo;
   *(undefined8 *)((longlong)&(this->b22).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b22).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b22).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b22).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b22).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b22).val.hi + 0x18);
-  *(undefined8 *)&(this->b22).val.hi = *(undefined8 *)&(param_1->b22).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b22).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b22).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b22).val.hi + 0x18);
+  *(undefined8 *)&(this->b22).val.hi = *(undefined8 *)&(__that->b22).val.hi;
   *(undefined8 *)((longlong)&(this->b22).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b22).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b22).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a13).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a13).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a13).val.lo + 0x18);
-  *(undefined8 *)&(this->a13).val.lo = *(undefined8 *)&(param_1->a13).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a13).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a13).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a13).val.lo + 0x18);
+  *(undefined8 *)&(this->a13).val.lo = *(undefined8 *)&(__that->a13).val.lo;
   *(undefined8 *)((longlong)&(this->a13).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a13).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a13).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a13).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a13).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a13).val.hi + 0x18);
-  *(undefined8 *)&(this->a13).val.hi = *(undefined8 *)&(param_1->a13).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a13).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a13).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a13).val.hi + 0x18);
+  *(undefined8 *)&(this->a13).val.hi = *(undefined8 *)&(__that->a13).val.hi;
   *(undefined8 *)((longlong)&(this->a13).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a13).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a13).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a23).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a23).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a23).val.lo + 0x18);
-  *(undefined8 *)&(this->a23).val.lo = *(undefined8 *)&(param_1->a23).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a23).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a23).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a23).val.lo + 0x18);
+  *(undefined8 *)&(this->a23).val.lo = *(undefined8 *)&(__that->a23).val.lo;
   *(undefined8 *)((longlong)&(this->a23).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a23).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a23).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->a23).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->a23).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->a23).val.hi + 0x18);
-  *(undefined8 *)&(this->a23).val.hi = *(undefined8 *)&(param_1->a23).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->a23).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->a23).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->a23).val.hi + 0x18);
+  *(undefined8 *)&(this->a23).val.hi = *(undefined8 *)&(__that->a23).val.hi;
   *(undefined8 *)((longlong)&(this->a23).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->a23).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->a23).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b03).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b03).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b03).val.lo + 0x18);
-  *(undefined8 *)&(this->b03).val.lo = *(undefined8 *)&(param_1->b03).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b03).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b03).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b03).val.lo + 0x18);
+  *(undefined8 *)&(this->b03).val.lo = *(undefined8 *)&(__that->b03).val.lo;
   *(undefined8 *)((longlong)&(this->b03).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b03).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b03).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b03).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b03).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b03).val.hi + 0x18);
-  *(undefined8 *)&(this->b03).val.hi = *(undefined8 *)&(param_1->b03).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b03).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b03).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b03).val.hi + 0x18);
+  *(undefined8 *)&(this->b03).val.hi = *(undefined8 *)&(__that->b03).val.hi;
   *(undefined8 *)((longlong)&(this->b03).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b03).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b03).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b13).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b13).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b13).val.lo + 0x18);
-  *(undefined8 *)&(this->b13).val.lo = *(undefined8 *)&(param_1->b13).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b13).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b13).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b13).val.lo + 0x18);
+  *(undefined8 *)&(this->b13).val.lo = *(undefined8 *)&(__that->b13).val.lo;
   *(undefined8 *)((longlong)&(this->b13).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b13).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b13).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b13).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b13).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b13).val.hi + 0x18);
-  *(undefined8 *)&(this->b13).val.hi = *(undefined8 *)&(param_1->b13).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b13).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b13).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b13).val.hi + 0x18);
+  *(undefined8 *)&(this->b13).val.hi = *(undefined8 *)&(__that->b13).val.hi;
   *(undefined8 *)((longlong)&(this->b13).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b13).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b13).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b23).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b23).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b23).val.lo + 0x18);
-  *(undefined8 *)&(this->b23).val.lo = *(undefined8 *)&(param_1->b23).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b23).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b23).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b23).val.lo + 0x18);
+  *(undefined8 *)&(this->b23).val.lo = *(undefined8 *)&(__that->b23).val.lo;
   *(undefined8 *)((longlong)&(this->b23).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b23).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b23).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->b23).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->b23).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->b23).val.hi + 0x18);
-  *(undefined8 *)&(this->b23).val.hi = *(undefined8 *)&(param_1->b23).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->b23).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->b23).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->b23).val.hi + 0x18);
+  *(undefined8 *)&(this->b23).val.hi = *(undefined8 *)&(__that->b23).val.hi;
   *(undefined8 *)((longlong)&(this->b23).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->b23).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->b23).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z10).val.lo + 0x18);
-  *(undefined8 *)&(this->z10).val.lo = *(undefined8 *)&(param_1->z10).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z10).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z10).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z10).val.lo + 0x18);
+  *(undefined8 *)&(this->z10).val.lo = *(undefined8 *)&(__that->z10).val.lo;
   *(undefined8 *)((longlong)&(this->z10).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z10).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z10).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z10).val.hi + 0x18);
-  *(undefined8 *)&(this->z10).val.hi = *(undefined8 *)&(param_1->z10).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z10).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z10).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z10).val.hi + 0x18);
+  *(undefined8 *)&(this->z10).val.hi = *(undefined8 *)&(__that->z10).val.hi;
   *(undefined8 *)((longlong)&(this->z10).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z10).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z10).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z20).val.lo + 0x18);
-  *(undefined8 *)&(this->z20).val.lo = *(undefined8 *)&(param_1->z20).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z20).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z20).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z20).val.lo + 0x18);
+  *(undefined8 *)&(this->z20).val.lo = *(undefined8 *)&(__that->z20).val.lo;
   *(undefined8 *)((longlong)&(this->z20).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z20).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z20).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z20).val.hi + 0x18);
-  *(undefined8 *)&(this->z20).val.hi = *(undefined8 *)&(param_1->z20).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z20).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z20).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z20).val.hi + 0x18);
+  *(undefined8 *)&(this->z20).val.hi = *(undefined8 *)&(__that->z20).val.hi;
   *(undefined8 *)((longlong)&(this->z20).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z20).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z20).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z11).val.lo + 0x18);
-  *(undefined8 *)&(this->z11).val.lo = *(undefined8 *)&(param_1->z11).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z11).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z11).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z11).val.lo + 0x18);
+  *(undefined8 *)&(this->z11).val.lo = *(undefined8 *)&(__that->z11).val.lo;
   *(undefined8 *)((longlong)&(this->z11).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z11).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z11).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z11).val.hi + 0x18);
-  *(undefined8 *)&(this->z11).val.hi = *(undefined8 *)&(param_1->z11).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z11).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z11).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z11).val.hi + 0x18);
+  *(undefined8 *)&(this->z11).val.hi = *(undefined8 *)&(__that->z11).val.hi;
   *(undefined8 *)((longlong)&(this->z11).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z11).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z11).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z21).val.lo + 0x18);
-  *(undefined8 *)&(this->z21).val.lo = *(undefined8 *)&(param_1->z21).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z21).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z21).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z21).val.lo + 0x18);
+  *(undefined8 *)&(this->z21).val.lo = *(undefined8 *)&(__that->z21).val.lo;
   *(undefined8 *)((longlong)&(this->z21).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z21).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z21).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z21).val.hi + 0x18);
-  *(undefined8 *)&(this->z21).val.hi = *(undefined8 *)&(param_1->z21).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z21).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z21).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z21).val.hi + 0x18);
+  *(undefined8 *)&(this->z21).val.hi = *(undefined8 *)&(__that->z21).val.hi;
   *(undefined8 *)((longlong)&(this->z21).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z21).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z21).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z12).val.lo + 0x18);
-  *(undefined8 *)&(this->z12).val.lo = *(undefined8 *)&(param_1->z12).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z12).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z12).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z12).val.lo + 0x18);
+  *(undefined8 *)&(this->z12).val.lo = *(undefined8 *)&(__that->z12).val.lo;
   *(undefined8 *)((longlong)&(this->z12).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z12).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z12).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z12).val.hi + 0x18);
-  *(undefined8 *)&(this->z12).val.hi = *(undefined8 *)&(param_1->z12).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z12).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z12).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z12).val.hi + 0x18);
+  *(undefined8 *)&(this->z12).val.hi = *(undefined8 *)&(__that->z12).val.hi;
   *(undefined8 *)((longlong)&(this->z12).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z12).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z12).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z22).val.lo + 0x18);
-  *(undefined8 *)&(this->z22).val.lo = *(undefined8 *)&(param_1->z22).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z22).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z22).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z22).val.lo + 0x18);
+  *(undefined8 *)&(this->z22).val.lo = *(undefined8 *)&(__that->z22).val.lo;
   *(undefined8 *)((longlong)&(this->z22).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z22).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z22).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z22).val.hi + 0x18);
-  *(undefined8 *)&(this->z22).val.hi = *(undefined8 *)&(param_1->z22).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z22).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z22).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z22).val.hi + 0x18);
+  *(undefined8 *)&(this->z22).val.hi = *(undefined8 *)&(__that->z22).val.hi;
   *(undefined8 *)((longlong)&(this->z22).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z22).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z22).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z13).val.lo + 0x18);
-  *(undefined8 *)&(this->z13).val.lo = *(undefined8 *)&(param_1->z13).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z13).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z13).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z13).val.lo + 0x18);
+  *(undefined8 *)&(this->z13).val.lo = *(undefined8 *)&(__that->z13).val.lo;
   *(undefined8 *)((longlong)&(this->z13).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z13).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z13).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z13).val.hi + 0x18);
-  *(undefined8 *)&(this->z13).val.hi = *(undefined8 *)&(param_1->z13).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z13).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z13).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z13).val.hi + 0x18);
+  *(undefined8 *)&(this->z13).val.hi = *(undefined8 *)&(__that->z13).val.hi;
   *(undefined8 *)((longlong)&(this->z13).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z13).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z13).val.hi + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z23).val.lo + 0x18);
-  *(undefined8 *)&(this->z23).val.lo = *(undefined8 *)&(param_1->z23).val.lo;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z23).val.lo + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z23).val.lo + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z23).val.lo + 0x18);
+  *(undefined8 *)&(this->z23).val.lo = *(undefined8 *)&(__that->z23).val.lo;
   *(undefined8 *)((longlong)&(this->z23).val.lo + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z23).val.lo + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z23).val.lo + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->z23).val.hi + 0x18);
-  *(undefined8 *)&(this->z23).val.hi = *(undefined8 *)&(param_1->z23).val.hi;
+  uVar1 = *(undefined8 *)((longlong)&(__that->z23).val.hi + 8);
+  uVar2 = *(undefined8 *)((longlong)&(__that->z23).val.hi + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->z23).val.hi + 0x18);
+  *(undefined8 *)&(this->z23).val.hi = *(undefined8 *)&(__that->z23).val.hi;
   *(undefined8 *)((longlong)&(this->z23).val.hi + 8) = uVar1;
   *(undefined8 *)((longlong)&(this->z23).val.hi + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->z23).val.hi + 0x18) = uVar3;

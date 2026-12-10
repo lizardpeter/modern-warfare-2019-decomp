@@ -5,9 +5,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-float __cdecl
-silk_residual_energy_covar_FLP
-          (float *param_1,float *param_2,float *param_3,float param_4,int param_5)
+float __cdecl silk_residual_energy_covar_FLP(float *c,float *wXX,float *wXx,float wxx,int D)
 
 {
   float *pfVar1;
@@ -50,32 +48,32 @@ silk_residual_energy_covar_FLP
   float fVar38;
   uint local_98;
   
-  lVar21 = (longlong)param_5;
+  lVar21 = (longlong)D;
   local_98 = 0;
   fVar38 = 0.0;
-  fVar37 = (param_2[(longlong)(param_5 * param_5) + -1] + *param_2) * 1e-08;
+  fVar37 = (wXX[(longlong)(D * D) + -1] + *wXX) * 1e-08;
   do {
     lVar9 = 0;
     fVar27 = 0.0;
-    if ((0 < param_5) && (fVar27 = 0.0, 7 < (uint)param_5)) {
+    if ((0 < D) && (fVar27 = 0.0, 7 < (uint)D)) {
       auVar33 = ZEXT1264(ZEXT812(0));
       fVar27 = 0.0;
       fVar29 = 0.0;
       fVar30 = 0.0;
       fVar31 = 0.0;
-      uVar12 = param_5 & 0x80000007;
+      uVar12 = D & 0x80000007;
       if ((int)uVar12 < 0) {
         uVar12 = (uVar12 - 1 | 0xfffffff8) + 1;
       }
-      pfVar7 = param_3 + 4;
+      pfVar7 = wXx + 4;
       do {
-        pfVar22 = (float *)(((longlong)param_1 - (longlong)param_3) + -0x10 + (longlong)pfVar7);
+        pfVar22 = (float *)(((longlong)c - (longlong)wXx) + -0x10 + (longlong)pfVar7);
         fVar32 = *pfVar22 * pfVar7[-4] + auVar33._0_4_;
         fVar34 = pfVar22[1] * pfVar7[-3] + auVar33._4_4_;
         fVar35 = pfVar22[2] * pfVar7[-2] + auVar33._8_4_;
         fVar36 = pfVar22[3] * pfVar7[-1] + auVar33._12_4_;
         auVar33 = ZEXT1664(CONCAT412(fVar36,CONCAT48(fVar35,CONCAT44(fVar34,fVar32))));
-        pfVar22 = (float *)(((longlong)param_1 - (longlong)param_3) + (longlong)pfVar7);
+        pfVar22 = (float *)(((longlong)c - (longlong)wXx) + (longlong)pfVar7);
         fVar4 = *pfVar7;
         pfVar11 = pfVar7 + 1;
         pfVar14 = pfVar7 + 2;
@@ -86,7 +84,7 @@ silk_residual_energy_covar_FLP
         fVar29 = pfVar22[1] * *pfVar11 + fVar29;
         fVar30 = pfVar22[2] * *pfVar14 + fVar30;
         fVar31 = pfVar22[3] * *pfVar23 + fVar31;
-      } while (lVar9 < (int)(param_5 - uVar12));
+      } while (lVar9 < (int)(D - uVar12));
       auVar26._0_4_ = fVar27 + fVar32;
       auVar26._4_4_ = fVar29 + fVar34;
       auVar26._8_4_ = fVar30 + fVar35;
@@ -102,10 +100,10 @@ silk_residual_energy_covar_FLP
     if (lVar9 < lVar21) {
       if (3 < lVar21 - lVar9) {
         lVar20 = lVar9 + 1;
-        lVar19 = (longlong)param_1 - (longlong)param_3;
+        lVar19 = (longlong)c - (longlong)wXx;
         lVar13 = ((lVar21 - lVar9) - 4U >> 2) + 1;
         lVar9 = lVar9 + lVar13 * 4;
-        pfVar7 = param_3 + lVar20;
+        pfVar7 = wXx + lVar20;
         do {
           pfVar22 = pfVar7 + 4;
           fVar27 = *(float *)(lVar19 + -4 + (longlong)pfVar7) * pfVar7[-1] + fVar27 +
@@ -117,10 +115,10 @@ silk_residual_energy_covar_FLP
         } while (lVar13 != 0);
       }
       if (lVar9 < lVar21) {
-        pfVar7 = param_3 + lVar9;
+        pfVar7 = wXx + lVar9;
         lVar9 = lVar21 - lVar9;
         do {
-          pfVar22 = (float *)((longlong)pfVar7 + ((longlong)param_1 - (longlong)param_3));
+          pfVar22 = (float *)((longlong)pfVar7 + ((longlong)c - (longlong)wXx));
           fVar29 = *pfVar7;
           pfVar7 = pfVar7 + 1;
           fVar27 = fVar27 + *pfVar22 * fVar29;
@@ -128,29 +126,29 @@ silk_residual_energy_covar_FLP
         } while (lVar9 != 0);
       }
     }
-    fVar27 = param_4 - fVar27 * 2.0;
-    if (0 < param_5) {
-      iVar15 = param_5 * 3;
+    fVar27 = wxx - fVar27 * 2.0;
+    if (0 < D) {
+      iVar15 = D * 3;
       lVar9 = 1;
-      pfVar7 = param_1;
-      pfVar22 = param_2;
+      pfVar7 = c;
+      pfVar22 = wXX;
       iVar18 = 0;
-      iVar24 = param_5;
+      iVar24 = D;
       do {
         iVar24 = iVar24 + -1;
         iVar25 = iVar18 + 1;
         fVar29 = fVar38;
-        if (iVar25 < param_5) {
+        if (iVar25 < D) {
           lVar20 = lVar9;
           iVar17 = iVar25;
           if (3 < iVar24) {
-            iVar6 = param_5 * 4;
+            iVar6 = D * 4;
             pfVar11 = pfVar7 + 3;
-            pfVar14 = param_2 + (param_5 * -2 + iVar15 + iVar18);
-            pfVar23 = param_2 + (iVar15 + iVar18 + param_5);
-            pfVar10 = param_2 + (iVar15 + iVar18);
-            pfVar16 = param_2 + ((iVar15 - param_5) + iVar18);
-            uVar12 = ((param_5 - iVar25) - 4U >> 2) + 1;
+            pfVar14 = wXX + (D * -2 + iVar15 + iVar18);
+            pfVar23 = wXX + (iVar15 + iVar18 + D);
+            pfVar10 = wXX + (iVar15 + iVar18);
+            pfVar16 = wXX + ((iVar15 - D) + iVar18);
+            uVar12 = ((D - iVar25) - 4U >> 2) + 1;
             uVar8 = (ulonglong)uVar12;
             iVar17 = iVar25 + uVar12 * 4;
             lVar20 = lVar9 + uVar8 * 4;
@@ -173,10 +171,10 @@ silk_residual_energy_covar_FLP
               uVar8 = uVar8 - 1;
             } while (uVar8 != 0);
           }
-          if (iVar17 < param_5) {
-            pfVar11 = param_1 + lVar20;
-            pfVar14 = param_2 + (iVar17 * param_5 + iVar18);
-            lVar20 = (longlong)(param_5 - iVar17);
+          if (iVar17 < D) {
+            pfVar11 = c + lVar20;
+            pfVar14 = wXX + (iVar17 * D + iVar18);
+            lVar20 = (longlong)(D - iVar17);
             do {
               fVar30 = *pfVar14;
               fVar31 = *pfVar11;
@@ -189,21 +187,21 @@ silk_residual_energy_covar_FLP
         }
         fVar30 = *pfVar7;
         fVar31 = *pfVar22;
-        iVar15 = iVar15 + param_5;
-        pfVar22 = pfVar22 + (param_5 + 1);
+        iVar15 = iVar15 + D;
+        pfVar22 = pfVar22 + (D + 1);
         lVar9 = lVar9 + 1;
         pfVar7 = pfVar7 + 1;
         fVar27 = fVar27 + (fVar30 * fVar31 + fVar29 * 2.0) * fVar30;
         iVar18 = iVar25;
-      } while (iVar25 < param_5);
+      } while (iVar25 < D);
     }
     if (0.0 < fVar27) break;
     iVar15 = 0;
-    if (3 < param_5) {
-      lVar9 = (longlong)(param_5 * 2) + 2;
-      lVar20 = param_5 * 3 - lVar9;
-      pfVar7 = param_2 + lVar9;
-      uVar12 = (param_5 - 4U >> 2) + 1;
+    if (3 < D) {
+      lVar9 = (longlong)(D * 2) + 2;
+      lVar20 = D * 3 - lVar9;
+      pfVar7 = wXX + lVar9;
+      uVar12 = (D - 4U >> 2) + 1;
       uVar8 = (ulonglong)uVar12;
       iVar15 = uVar12 * 4;
       do {
@@ -211,13 +209,13 @@ silk_residual_energy_covar_FLP
         pfVar7[(lVar21 - lVar9) + 1] = fVar37 + pfVar7[(lVar21 - lVar9) + 1];
         *pfVar7 = fVar37 + *pfVar7;
         pfVar7[lVar20 + 3] = fVar37 + pfVar7[lVar20 + 3];
-        pfVar7 = pfVar7 + (param_5 * 4 + 4);
+        pfVar7 = pfVar7 + (D * 4 + 4);
         uVar8 = uVar8 - 1;
       } while (uVar8 != 0);
     }
-    if (iVar15 < param_5) {
-      uVar8 = (ulonglong)(uint)(param_5 - iVar15);
-      pfVar7 = param_2 + (param_5 + 1) * iVar15;
+    if (iVar15 < D) {
+      uVar8 = (ulonglong)(uint)(D - iVar15);
+      pfVar7 = wXX + (D + 1) * iVar15;
       do {
         *pfVar7 = fVar37 + *pfVar7;
         pfVar7 = pfVar7 + lVar21 + 1;
@@ -240,36 +238,36 @@ silk_residual_energy_covar_FLP
 
 void __cdecl
 silk_residual_energy_FLP
-          (float *param_1,float *param_2,float (*param_3) [16],float *param_4,int param_5,
-          int param_6,int param_7)
+          (float *nrgs,float *x,float (*a) [16],float *gains,int subfr_length,int nb_subfr,
+          int LPC_order)
 
 {
-  float *pfVar1;
-  int iVar2;
-  double dVar3;
-  float fVar4;
+  float *data;
+  int length;
+  double dVar1;
+  float fVar2;
   undefined1 auStackY_398 [32];
   float local_358 [192];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_398;
-  iVar2 = (param_7 + param_5) * 2;
-  pfVar1 = local_358 + param_7;
-  silk_LPC_analysis_filter_FLP(local_358,*param_3,param_2,iVar2,param_7);
-  fVar4 = *param_4;
-  dVar3 = silk_energy_FLP(pfVar1,param_5);
-  *param_1 = (float)(dVar3 * (double)(fVar4 * fVar4));
-  fVar4 = param_4[1];
-  dVar3 = silk_energy_FLP(pfVar1 + (param_7 + param_5),param_5);
-  param_1[1] = (float)(dVar3 * (double)(fVar4 * fVar4));
-  if (param_6 == 4) {
-    silk_LPC_analysis_filter_FLP(local_358,param_3[1],param_2 + iVar2,iVar2,param_7);
-    fVar4 = param_4[2];
-    dVar3 = silk_energy_FLP(pfVar1,param_5);
-    param_1[2] = (float)(dVar3 * (double)(fVar4 * fVar4));
-    fVar4 = param_4[3];
-    dVar3 = silk_energy_FLP(pfVar1 + (param_7 + param_5),param_5);
-    param_1[3] = (float)(dVar3 * (double)(fVar4 * fVar4));
+  length = (LPC_order + subfr_length) * 2;
+  data = local_358 + LPC_order;
+  silk_LPC_analysis_filter_FLP(local_358,*a,x,length,LPC_order);
+  fVar2 = *gains;
+  dVar1 = silk_energy_FLP(data,subfr_length);
+  *nrgs = (float)(dVar1 * (double)(fVar2 * fVar2));
+  fVar2 = gains[1];
+  dVar1 = silk_energy_FLP(data + (LPC_order + subfr_length),subfr_length);
+  nrgs[1] = (float)(dVar1 * (double)(fVar2 * fVar2));
+  if (nb_subfr == 4) {
+    silk_LPC_analysis_filter_FLP(local_358,a[1],x + length,length,LPC_order);
+    fVar2 = gains[2];
+    dVar1 = silk_energy_FLP(data,subfr_length);
+    nrgs[2] = (float)(dVar1 * (double)(fVar2 * fVar2));
+    fVar2 = gains[3];
+    dVar1 = silk_energy_FLP(data + (LPC_order + subfr_length),subfr_length);
+    nrgs[3] = (float)(dVar1 * (double)(fVar2 * fVar2));
   }
   return;
 }

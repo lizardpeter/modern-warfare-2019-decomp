@@ -4,7 +4,7 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl dwWriteServerValidatedStats(TaskCreateRequest *param_1,uchar *param_2,uint param_3)
+uint __cdecl dwWriteServerValidatedStats(TaskCreateRequest *request,uchar *tokenData,uint tokenSize)
 
 {
   bdReference<bdRemoteTask> *pbVar1;
@@ -23,31 +23,31 @@ uint __cdecl dwWriteServerValidatedStats(TaskCreateRequest *param_1,uchar *param
   ulong64 local_res20;
   TaskCreateResult local_38;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstats.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar8 = DWServicesAccess::GetInstance();
-  bVar7 = DWServicesAccess::isReady(pDVar8,param_1->m_controllerIndex);
+  bVar7 = DWServicesAccess::isReady(pDVar8,request->m_controllerIndex);
   if (!bVar7) {
     Com_Printf(0x19,"dwWriteServerValidatedStats triggering error due to not being connected.\n");
     return 0;
   }
-  bVar7 = dwGetOnlineUserID(param_1->m_controllerIndex,&local_res20);
+  bVar7 = dwGetOnlineUserID(request->m_controllerIndex,&local_res20);
   if (!bVar7) {
     Com_Printf(0x19,
                "dwWriteServerValidatedStats triggering error due to dwGetOnlineUserID failing.\n");
     return 0;
   }
   pDVar8 = DWServicesAccess::GetInstance();
-  bVar7 = DWServicesAccess::isReady(pDVar8,param_1->m_controllerIndex);
+  bVar7 = DWServicesAccess::isReady(pDVar8,request->m_controllerIndex);
   uVar10 = 0;
   if (bVar7) {
     pDVar8 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetStats(pDVar8,param_1->m_controllerIndex);
-    bVar9 = DWStats::writeServerValidatedStats(this,(uchar *)&local_res8,(uint)param_2);
-    pbVar1 = &param_1->m_remoteDemonwareTask;
+    this = DWServicesAccess::GetStats(pDVar8,request->m_controllerIndex);
+    bVar9 = DWStats::writeServerValidatedStats(this,(uchar *)&local_res8,(uint)tokenData);
+    pbVar1 = &request->m_remoteDemonwareTask;
     if (bVar9.m_ptr != (bdRemoteTask *)pbVar1) {
       if (pbVar1->m_ptr != (bdRemoteTask *)0x0) {
         LOCK();
@@ -84,7 +84,7 @@ uint __cdecl dwWriteServerValidatedStats(TaskCreateRequest *param_1,uchar *param
     local_38.m_localTaskId = 0;
     local_38.m_task = (GenericTask *)0x0;
     this_00 = TaskManager::GetInstance();
-    bVar7 = TaskManager::CreateTask(this_00,param_1,&local_38);
+    bVar7 = TaskManager::CreateTask(this_00,request,&local_38);
     if (bVar7) {
       uVar10 = local_38.m_localTaskId;
     }
@@ -113,26 +113,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwWriteStats(overlappedTask *param_1,bdStatsInfo **param_2,uint param_3)
+void __cdecl dwWriteStats(overlappedTask *task,bdStatsInfo **statsData,uint numStats)
 
 {
   undefined1 *puVar1;
   int iVar2;
-  bdRemoteTask *pbVar3;
-  bool bVar4;
-  DWServicesAccess *pDVar5;
+  bdRemoteTask *p;
+  bool bVar3;
+  DWServicesAccess *pDVar4;
   DWStats *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> bVar5;
   bdStatsInfo *local_res8;
   
-  if (param_1 != (overlappedTask *)0x0) {
-    pDVar5 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
-    if (bVar4) {
-      pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetStats(pDVar5,(uint)param_1->controllerIndex);
-      bVar6 = DWStats::writeStats(this,&local_res8,(uint)param_2);
-      pbVar3 = (bdRemoteTask *)(bVar6.m_ptr)->_padding_;
+  if (task != (overlappedTask *)0x0) {
+    pDVar4 = DWServicesAccess::GetInstance();
+    bVar3 = DWServicesAccess::isReady(pDVar4,(uint)task->controllerIndex);
+    if (bVar3) {
+      pDVar4 = DWServicesAccess::GetInstance();
+      this = DWServicesAccess::GetStats(pDVar4,(uint)task->controllerIndex);
+      bVar5 = DWStats::writeStats(this,&local_res8,(uint)statsData);
+      p = (bdRemoteTask *)(bVar5.m_ptr)->_padding_;
       if (local_res8 != (bdStatsInfo *)0x0) {
         LOCK();
         puVar1 = &local_res8->field_0x8;
@@ -146,11 +146,11 @@ void __cdecl dwWriteStats(overlappedTask *param_1,bdStatsInfo **param_2,uint par
           local_res8 = (bdStatsInfo *)0x0;
         }
       }
-      if (pbVar3 != (bdRemoteTask *)0x0) {
-        bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar3);
+      if (p != (bdRemoteTask *)0x0) {
+        bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
         return;
       }
-      TaskManager_ClearTask(param_1);
+      TaskManager_ClearTask(task);
       dwConnectionErrorHandler(6);
     }
   }
@@ -164,43 +164,42 @@ void __cdecl dwWriteStats(overlappedTask *param_1,bdStatsInfo **param_2,uint par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwWriteStatsComplete(overlappedTask *param_1)
+taskCompleteResults __cdecl dwWriteStatsComplete(overlappedTask *task)
 
 {
   bool bVar1;
-  bdStatus bVar2;
-  bdLobbyErrorCode bVar3;
-  taskCompleteResults tVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode code;
+  taskCompleteResults tVar2;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   undefined1 auStack_78 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  if ((param_1 != (overlappedTask *)0x0) && ((param_1->u).remoteTask.m_ptr != (bdRemoteTask *)0x0))
-  {
-    pDVar5 = DWServicesAccess::GetInstance();
-    bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  if ((task != (overlappedTask *)0x0) && ((task->u).remoteTask.m_ptr != (bdRemoteTask *)0x0)) {
+    pDVar3 = DWServicesAccess::GetInstance();
+    bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
     if (bVar1) {
-      pDVar5 = DWServicesAccess::GetInstance();
-      pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-      (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-      bVar2 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-      bVar3 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-      if (bVar3 != BD_NO_ERROR) {
-        TaskManager_ClearTask(param_1);
-        if (bVar3 == BD_TOO_MANY_TASKS) {
+      pDVar3 = DWServicesAccess::GetInstance();
+      pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+      (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+      taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+      code = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+      if (code != BD_NO_ERROR) {
+        TaskManager_ClearTask(task);
+        if (code == BD_TOO_MANY_TASKS) {
           OnlineErrorManager::SetLastRecordedErrorCode
                     (&g_onlineMgr.m_errorManager,DEMONWARE_WRITE_STATS_TOO_MANY_TASKS_ERROR,
                      (char *)0x0);
           Live_ThrowError(ERR_DROP,"XBOXLIVE/TOOMANYTASKS");
         }
-        dwLobbyErrorCodeToString(bVar3,local_58,0x40);
+        dwLobbyErrorCodeToString(code,local_58,0x40);
         Com_PrintError(0x19,"DW write stats error %i - \'%s\'\n");
       }
-      tVar4 = dwTaskStatusConvert(bVar2,bVar3);
-      return tVar4;
+      tVar2 = dwTaskStatusConvert(taskStatus,code);
+      return tVar2;
     }
   }
   Com_Printf(0x19,"Failed to retrieve stats write status\n");
@@ -213,34 +212,35 @@ taskCompleteResults __cdecl dwWriteStatsComplete(overlappedTask *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-dwReadStatsByUser(overlappedTask *param_1,uint param_2,ulong64 param_3,char **param_4,uint param_5)
+dwReadStatsByUser(overlappedTask *task,uint leaderBoardID,ulong64 entityID,char **includedColumns,
+                 uint numIncludedColumns)
 
 {
   int *piVar1;
   int iVar2;
-  char **ppcVar3;
-  bdRemoteTask *pbVar4;
-  bool bVar5;
-  DWServicesAccess *pDVar6;
+  char **includedColumns_00;
+  bdRemoteTask *p;
+  bool bVar3;
+  DWServicesAccess *pDVar4;
   DWStats *this;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> bVar5;
   undefined8 *local_res8;
   ulong64 local_res18 [2];
   undefined4 in_stack_ffffffffffffffcc;
   
-  if (param_1 != (overlappedTask *)0x0) {
-    local_res18[0] = param_3;
-    pDVar6 = DWServicesAccess::GetInstance();
-    bVar5 = DWServicesAccess::isReady(pDVar6,(uint)param_1->controllerIndex);
-    if (bVar5) {
-      ppcVar3 = param_1->data;
-      pDVar6 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetStats(pDVar6,(uint)param_1->controllerIndex);
-      bVar7 = DWStats::readStatsByEntityID
-                        (this,(uint)&local_res8,(ulong64 *)(ulonglong)param_2,(uint)local_res18,
-                         (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,1),ppcVar3,(uint)param_4)
-      ;
-      pbVar4 = (bdRemoteTask *)(bVar7.m_ptr)->_padding_;
+  if (task != (overlappedTask *)0x0) {
+    local_res18[0] = entityID;
+    pDVar4 = DWServicesAccess::GetInstance();
+    bVar3 = DWServicesAccess::isReady(pDVar4,(uint)task->controllerIndex);
+    if (bVar3) {
+      includedColumns_00 = task->data;
+      pDVar4 = DWServicesAccess::GetInstance();
+      this = DWServicesAccess::GetStats(pDVar4,(uint)task->controllerIndex);
+      bVar5 = DWStats::readStatsByEntityID
+                        (this,(uint)&local_res8,(ulong64 *)(ulonglong)leaderBoardID,
+                         (uint)local_res18,(bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,1),
+                         includedColumns_00,(uint)includedColumns);
+      p = (bdRemoteTask *)(bVar5.m_ptr)->_padding_;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -254,11 +254,11 @@ dwReadStatsByUser(overlappedTask *param_1,uint param_2,ulong64 param_3,char **pa
           local_res8 = (undefined8 *)0x0;
         }
       }
-      if (pbVar4 != (bdRemoteTask *)0x0) {
-        bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar4);
+      if (p != (bdRemoteTask *)0x0) {
+        bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
         return;
       }
-      TaskManager_ClearTask(param_1);
+      TaskManager_ClearTask(task);
       dwConnectionErrorHandler(7);
     }
   }
@@ -272,34 +272,35 @@ dwReadStatsByUser(overlappedTask *param_1,uint param_2,ulong64 param_3,char **pa
 
 void __cdecl
 dwReadStatsByUserExcluded
-          (overlappedTask *param_1,uint param_2,ulong64 param_3,char **param_4,uint param_5)
+          (overlappedTask *task,uint leaderBoardID,ulong64 entityID,char **excludedColumns,
+          uint numExcludedColumns)
 
 {
   int *piVar1;
   int iVar2;
-  char **ppcVar3;
-  bdRemoteTask *pbVar4;
-  bool bVar5;
-  DWServicesAccess *pDVar6;
+  char **includedColumns;
+  bdRemoteTask *p;
+  bool bVar3;
+  DWServicesAccess *pDVar4;
   DWStats *this;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> bVar5;
   undefined8 *local_res8;
   ulong64 local_res18 [2];
   undefined4 in_stack_ffffffffffffffcc;
   
-  if (param_1 != (overlappedTask *)0x0) {
-    local_res18[0] = param_3;
-    pDVar6 = DWServicesAccess::GetInstance();
-    bVar5 = DWServicesAccess::isReady(pDVar6,(uint)param_1->controllerIndex);
-    if (bVar5) {
-      ppcVar3 = param_1->data;
-      pDVar6 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetStats(pDVar6,(uint)param_1->controllerIndex);
-      bVar7 = DWStats::readStatsByEntityID
-                        (this,(uint)&local_res8,(ulong64 *)(ulonglong)param_2,(uint)local_res18,
-                         (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,1),ppcVar3,(uint)param_4)
-      ;
-      pbVar4 = (bdRemoteTask *)(bVar7.m_ptr)->_padding_;
+  if (task != (overlappedTask *)0x0) {
+    local_res18[0] = entityID;
+    pDVar4 = DWServicesAccess::GetInstance();
+    bVar3 = DWServicesAccess::isReady(pDVar4,(uint)task->controllerIndex);
+    if (bVar3) {
+      includedColumns = task->data;
+      pDVar4 = DWServicesAccess::GetInstance();
+      this = DWServicesAccess::GetStats(pDVar4,(uint)task->controllerIndex);
+      bVar5 = DWStats::readStatsByEntityID
+                        (this,(uint)&local_res8,(ulong64 *)(ulonglong)leaderBoardID,
+                         (uint)local_res18,(bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,1),
+                         includedColumns,(uint)excludedColumns);
+      p = (bdRemoteTask *)(bVar5.m_ptr)->_padding_;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -313,11 +314,11 @@ dwReadStatsByUserExcluded
           local_res8 = (undefined8 *)0x0;
         }
       }
-      if (pbVar4 != (bdRemoteTask *)0x0) {
-        bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar4);
+      if (p != (bdRemoteTask *)0x0) {
+        bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
         return;
       }
-      TaskManager_ClearTask(param_1);
+      TaskManager_ClearTask(task);
       dwConnectionErrorHandler(7);
     }
   }
@@ -329,30 +330,30 @@ dwReadStatsByUserExcluded
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwReadStatsByLeaderboardIDs(overlappedTask *param_1,ulong64 param_2)
+void __cdecl dwReadStatsByLeaderboardIDs(overlappedTask *task,ulong64 entityID)
 
 {
   int *piVar1;
   int iVar2;
   void *pvVar3;
-  bdRemoteTask *pbVar4;
-  bool bVar5;
-  DWServicesAccess *pDVar6;
+  bdRemoteTask *p;
+  bool bVar4;
+  DWServicesAccess *pDVar5;
   DWStats *this;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> bVar6;
   undefined8 *local_res8;
   
-  if (param_1 != (overlappedTask *)0x0) {
-    pDVar6 = DWServicesAccess::GetInstance();
-    bVar5 = DWServicesAccess::isReady(pDVar6,(uint)param_1->controllerIndex);
-    if (bVar5) {
-      pvVar3 = param_1->data;
-      pDVar6 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetStats(pDVar6,(uint)param_1->controllerIndex);
-      bVar7 = DWStats::readStatsByLeaderboardIDs
-                        (this,(ulong64)&local_res8,(uint *)param_2,
+  if (task != (overlappedTask *)0x0) {
+    pDVar5 = DWServicesAccess::GetInstance();
+    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)task->controllerIndex);
+    if (bVar4) {
+      pvVar3 = task->data;
+      pDVar5 = DWServicesAccess::GetInstance();
+      this = DWServicesAccess::GetStats(pDVar5,(uint)task->controllerIndex);
+      bVar6 = DWStats::readStatsByLeaderboardIDs
+                        (this,(ulong64)&local_res8,(uint *)entityID,
                          (bdStatsInfoEx **)((longlong)pvVar3 + 4),(int)pvVar3 + 0x130);
-      pbVar4 = (bdRemoteTask *)(bVar7.m_ptr)->_padding_;
+      p = (bdRemoteTask *)(bVar6.m_ptr)->_padding_;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -366,11 +367,11 @@ void __cdecl dwReadStatsByLeaderboardIDs(overlappedTask *param_1,ulong64 param_2
           local_res8 = (undefined8 *)0x0;
         }
       }
-      if (pbVar4 != (bdRemoteTask *)0x0) {
-        bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar4);
+      if (p != (bdRemoteTask *)0x0) {
+        bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
         return;
       }
-      TaskManager_ClearTask(param_1);
+      TaskManager_ClearTask(task);
       dwConnectionErrorHandler(7);
     }
   }
@@ -383,33 +384,34 @@ void __cdecl dwReadStatsByLeaderboardIDs(overlappedTask *param_1,ulong64 param_2
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-dwReadStatsByRank(overlappedTask *param_1,uint param_2,uint param_3,uint param_4,char **param_5,
-                 uint param_6)
+dwReadStatsByRank(overlappedTask *task,uint leaderBoardID,uint topRank,uint maxResults,
+                 char **includedColumns,uint numIncludedColumns)
 
 {
   int *piVar1;
   int iVar2;
   void *pvVar3;
-  bdRemoteTask *pbVar4;
-  bool bVar5;
-  DWServicesAccess *pDVar6;
+  bdRemoteTask *p;
+  bool bVar4;
+  DWServicesAccess *pDVar5;
   DWStats *this;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> bVar6;
   undefined8 *local_res8;
   undefined4 in_stack_ffffffffffffffd4;
   
-  if (param_1 != (overlappedTask *)0x0) {
-    pDVar6 = DWServicesAccess::GetInstance();
-    bVar5 = DWServicesAccess::isReady(pDVar6,(uint)param_1->controllerIndex);
-    if (bVar5) {
-      pvVar3 = param_1->data;
-      pDVar6 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetStats(pDVar6,(uint)param_1->controllerIndex);
-      bVar7 = DWStats::readStatsByRank
-                        (this,(uint)&local_res8,(ulonglong)param_2,(bdStatsInfo *)(ulonglong)param_3
-                         ,(uint)pvVar3,(char **)CONCAT44(in_stack_ffffffffffffffd4,param_4),
-                         (uint)param_5);
-      pbVar4 = (bdRemoteTask *)(bVar7.m_ptr)->_padding_;
+  if (task != (overlappedTask *)0x0) {
+    pDVar5 = DWServicesAccess::GetInstance();
+    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)task->controllerIndex);
+    if (bVar4) {
+      pvVar3 = task->data;
+      pDVar5 = DWServicesAccess::GetInstance();
+      this = DWServicesAccess::GetStats(pDVar5,(uint)task->controllerIndex);
+      bVar6 = DWStats::readStatsByRank
+                        (this,(uint)&local_res8,(ulonglong)leaderBoardID,
+                         (bdStatsInfo *)(ulonglong)topRank,(uint)pvVar3,
+                         (char **)CONCAT44(in_stack_ffffffffffffffd4,maxResults),
+                         (uint)includedColumns);
+      p = (bdRemoteTask *)(bVar6.m_ptr)->_padding_;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -423,8 +425,8 @@ dwReadStatsByRank(overlappedTask *param_1,uint param_2,uint param_3,uint param_4
           local_res8 = (undefined8 *)0x0;
         }
       }
-      if (pbVar4 != (bdRemoteTask *)0x0) {
-        bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar4);
+      if (p != (bdRemoteTask *)0x0) {
+        bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
       }
     }
   }
@@ -438,33 +440,34 @@ dwReadStatsByRank(overlappedTask *param_1,uint param_2,uint param_3,uint param_4
 
 void __cdecl
 dwReadStatsByRankExcluded
-          (overlappedTask *param_1,uint param_2,uint param_3,uint param_4,char **param_5,
-          uint param_6)
+          (overlappedTask *task,uint leaderBoardID,uint topRank,uint maxResults,
+          char **excludedColumns,uint numExcludedColumns)
 
 {
   int *piVar1;
   int iVar2;
   void *pvVar3;
-  bdRemoteTask *pbVar4;
-  bool bVar5;
-  DWServicesAccess *pDVar6;
+  bdRemoteTask *p;
+  bool bVar4;
+  DWServicesAccess *pDVar5;
   DWStats *this;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> bVar6;
   undefined8 *local_res8;
   undefined4 in_stack_ffffffffffffffd4;
   
-  if (param_1 != (overlappedTask *)0x0) {
-    pDVar6 = DWServicesAccess::GetInstance();
-    bVar5 = DWServicesAccess::isReady(pDVar6,(uint)param_1->controllerIndex);
-    if (bVar5) {
-      pvVar3 = param_1->data;
-      pDVar6 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetStats(pDVar6,(uint)param_1->controllerIndex);
-      bVar7 = DWStats::readStatsByRank
-                        (this,(uint)&local_res8,(ulonglong)param_2,(bdStatsInfo *)(ulonglong)param_3
-                         ,(uint)pvVar3,(char **)CONCAT44(in_stack_ffffffffffffffd4,param_4),
-                         (uint)param_5);
-      pbVar4 = (bdRemoteTask *)(bVar7.m_ptr)->_padding_;
+  if (task != (overlappedTask *)0x0) {
+    pDVar5 = DWServicesAccess::GetInstance();
+    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)task->controllerIndex);
+    if (bVar4) {
+      pvVar3 = task->data;
+      pDVar5 = DWServicesAccess::GetInstance();
+      this = DWServicesAccess::GetStats(pDVar5,(uint)task->controllerIndex);
+      bVar6 = DWStats::readStatsByRank
+                        (this,(uint)&local_res8,(ulonglong)leaderBoardID,
+                         (bdStatsInfo *)(ulonglong)topRank,(uint)pvVar3,
+                         (char **)CONCAT44(in_stack_ffffffffffffffd4,maxResults),
+                         (uint)excludedColumns);
+      p = (bdRemoteTask *)(bVar6.m_ptr)->_padding_;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -478,8 +481,8 @@ dwReadStatsByRankExcluded
           local_res8 = (undefined8 *)0x0;
         }
       }
-      if (pbVar4 != (bdRemoteTask *)0x0) {
-        bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar4);
+      if (p != (bdRemoteTask *)0x0) {
+        bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
       }
     }
   }
@@ -492,33 +495,33 @@ dwReadStatsByRankExcluded
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-dwReadStatsForUsers(overlappedTask *param_1,uint param_2,ulong64 *param_3,uint param_4,
-                   char **param_5,uint param_6)
+dwReadStatsForUsers(overlappedTask *task,uint leaderBoardID,ulong64 *entityIDs,uint numEntityIDs,
+                   char **includedColumns,uint numIncludedColumns)
 
 {
   int *piVar1;
   int iVar2;
-  char **ppcVar3;
-  bdRemoteTask *pbVar4;
-  bool bVar5;
-  DWServicesAccess *pDVar6;
+  char **includedColumns_00;
+  bdRemoteTask *p;
+  bool bVar3;
+  DWServicesAccess *pDVar4;
   DWStats *this;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> bVar5;
   undefined8 *local_res8;
   undefined4 in_stack_ffffffffffffffcc;
   
-  if (param_1 != (overlappedTask *)0x0) {
-    pDVar6 = DWServicesAccess::GetInstance();
-    bVar5 = DWServicesAccess::isReady(pDVar6,(uint)param_1->controllerIndex);
-    if (bVar5) {
-      ppcVar3 = param_1->data;
-      pDVar6 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetStats(pDVar6,(uint)param_1->controllerIndex);
-      bVar7 = DWStats::readStatsByEntityID
-                        (this,(uint)&local_res8,(ulong64 *)(ulonglong)param_2,(uint)param_3,
-                         (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,param_4),ppcVar3,
-                         (uint)param_5);
-      pbVar4 = (bdRemoteTask *)(bVar7.m_ptr)->_padding_;
+  if (task != (overlappedTask *)0x0) {
+    pDVar4 = DWServicesAccess::GetInstance();
+    bVar3 = DWServicesAccess::isReady(pDVar4,(uint)task->controllerIndex);
+    if (bVar3) {
+      includedColumns_00 = task->data;
+      pDVar4 = DWServicesAccess::GetInstance();
+      this = DWServicesAccess::GetStats(pDVar4,(uint)task->controllerIndex);
+      bVar5 = DWStats::readStatsByEntityID
+                        (this,(uint)&local_res8,(ulong64 *)(ulonglong)leaderBoardID,(uint)entityIDs,
+                         (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,numEntityIDs),
+                         includedColumns_00,(uint)includedColumns);
+      p = (bdRemoteTask *)(bVar5.m_ptr)->_padding_;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -532,12 +535,12 @@ dwReadStatsForUsers(overlappedTask *param_1,uint param_2,ulong64 *param_3,uint p
           local_res8 = (undefined8 *)0x0;
         }
       }
-      if (pbVar4 == (bdRemoteTask *)0x0) {
-        TaskManager_ClearTask(param_1);
+      if (p == (bdRemoteTask *)0x0) {
+        TaskManager_ClearTask(task);
         dwConnectionErrorHandler(8);
       }
       else {
-        bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar4);
+        bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
       }
     }
   }
@@ -551,33 +554,33 @@ dwReadStatsForUsers(overlappedTask *param_1,uint param_2,ulong64 *param_3,uint p
 
 void __cdecl
 dwReadStatsForUsersExcluded
-          (overlappedTask *param_1,uint param_2,ulong64 *param_3,uint param_4,char **param_5,
-          uint param_6)
+          (overlappedTask *task,uint leaderBoardID,ulong64 *entityIDs,uint numEntityIDs,
+          char **excludedColumns,uint numExcludedColumns)
 
 {
   int *piVar1;
   int iVar2;
-  char **ppcVar3;
-  bdRemoteTask *pbVar4;
-  bool bVar5;
-  DWServicesAccess *pDVar6;
+  char **includedColumns;
+  bdRemoteTask *p;
+  bool bVar3;
+  DWServicesAccess *pDVar4;
   DWStats *this;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> bVar5;
   undefined8 *local_res8;
   undefined4 in_stack_ffffffffffffffcc;
   
-  if (param_1 != (overlappedTask *)0x0) {
-    pDVar6 = DWServicesAccess::GetInstance();
-    bVar5 = DWServicesAccess::isReady(pDVar6,(uint)param_1->controllerIndex);
-    if (bVar5) {
-      ppcVar3 = param_1->data;
-      pDVar6 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetStats(pDVar6,(uint)param_1->controllerIndex);
-      bVar7 = DWStats::readStatsByEntityID
-                        (this,(uint)&local_res8,(ulong64 *)(ulonglong)param_2,(uint)param_3,
-                         (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,param_4),ppcVar3,
-                         (uint)param_5);
-      pbVar4 = (bdRemoteTask *)(bVar7.m_ptr)->_padding_;
+  if (task != (overlappedTask *)0x0) {
+    pDVar4 = DWServicesAccess::GetInstance();
+    bVar3 = DWServicesAccess::isReady(pDVar4,(uint)task->controllerIndex);
+    if (bVar3) {
+      includedColumns = task->data;
+      pDVar4 = DWServicesAccess::GetInstance();
+      this = DWServicesAccess::GetStats(pDVar4,(uint)task->controllerIndex);
+      bVar5 = DWStats::readStatsByEntityID
+                        (this,(uint)&local_res8,(ulong64 *)(ulonglong)leaderBoardID,(uint)entityIDs,
+                         (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,numEntityIDs),
+                         includedColumns,(uint)excludedColumns);
+      p = (bdRemoteTask *)(bVar5.m_ptr)->_padding_;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -591,12 +594,12 @@ dwReadStatsForUsersExcluded
           local_res8 = (undefined8 *)0x0;
         }
       }
-      if (pbVar4 == (bdRemoteTask *)0x0) {
-        TaskManager_ClearTask(param_1);
+      if (p == (bdRemoteTask *)0x0) {
+        TaskManager_ClearTask(task);
         dwConnectionErrorHandler(8);
       }
       else {
-        bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar4);
+        bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
       }
     }
   }
@@ -608,30 +611,31 @@ dwReadStatsForUsersExcluded
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwReadStatsByPivot(overlappedTask *param_1,uint param_2,ulong64 param_3,uint param_4)
+void __cdecl
+dwReadStatsByPivot(overlappedTask *task,uint leaderBoardID,ulong64 entityID,uint maxResults)
 
 {
   int *piVar1;
   int iVar2;
   void *pvVar3;
-  bdRemoteTask *pbVar4;
-  bool bVar5;
-  DWServicesAccess *pDVar6;
+  bdRemoteTask *p;
+  bool bVar4;
+  DWServicesAccess *pDVar5;
   DWStats *this;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> bVar6;
   undefined8 *local_res8;
   
-  if (param_1 != (overlappedTask *)0x0) {
-    pDVar6 = DWServicesAccess::GetInstance();
-    bVar5 = DWServicesAccess::isReady(pDVar6,(uint)param_1->controllerIndex);
-    if (bVar5) {
-      pvVar3 = param_1->data;
-      pDVar6 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetStats(pDVar6,(uint)param_1->controllerIndex);
-      bVar7 = DWStats::readStatsByPivot
-                        (this,(uint)&local_res8,(ulonglong)param_2,(bdStatsInfo *)param_3,
+  if (task != (overlappedTask *)0x0) {
+    pDVar5 = DWServicesAccess::GetInstance();
+    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)task->controllerIndex);
+    if (bVar4) {
+      pvVar3 = task->data;
+      pDVar5 = DWServicesAccess::GetInstance();
+      this = DWServicesAccess::GetStats(pDVar5,(uint)task->controllerIndex);
+      bVar6 = DWStats::readStatsByPivot
+                        (this,(uint)&local_res8,(ulonglong)leaderBoardID,(bdStatsInfo *)entityID,
                          (uint)pvVar3);
-      pbVar4 = (bdRemoteTask *)(bVar7.m_ptr)->_padding_;
+      p = (bdRemoteTask *)(bVar6.m_ptr)->_padding_;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -645,12 +649,12 @@ void __cdecl dwReadStatsByPivot(overlappedTask *param_1,uint param_2,ulong64 par
           local_res8 = (undefined8 *)0x0;
         }
       }
-      if (pbVar4 == (bdRemoteTask *)0x0) {
-        TaskManager_ClearTask(param_1);
+      if (p == (bdRemoteTask *)0x0) {
+        TaskManager_ClearTask(task);
         dwConnectionErrorHandler(8);
       }
       else {
-        bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar4);
+        bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
       }
     }
   }
@@ -665,52 +669,51 @@ void __cdecl dwReadStatsByPivot(overlappedTask *param_1,uint param_2,ulong64 par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwReadStatsComplete(overlappedTask *param_1)
+taskCompleteResults __cdecl dwReadStatsComplete(overlappedTask *task)
 
 {
   void *pvVar1;
   bool bVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  uint uVar5;
-  int iVar6;
-  taskCompleteResults tVar7;
-  DWServicesAccess *pDVar8;
-  DWLobbyService *pDVar9;
+  bdStatus taskStatus;
+  bdLobbyErrorCode code;
+  uint uVar3;
+  int iVar4;
+  taskCompleteResults tVar5;
+  DWServicesAccess *pDVar6;
+  DWLobbyService *pDVar7;
   undefined1 auStack_78 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  if ((param_1 != (overlappedTask *)0x0) && ((param_1->u).remoteTask.m_ptr != (bdRemoteTask *)0x0))
-  {
-    pDVar8 = DWServicesAccess::GetInstance();
-    bVar2 = DWServicesAccess::isReady(pDVar8,(uint)param_1->controllerIndex);
+  if ((task != (overlappedTask *)0x0) && ((task->u).remoteTask.m_ptr != (bdRemoteTask *)0x0)) {
+    pDVar6 = DWServicesAccess::GetInstance();
+    bVar2 = DWServicesAccess::isReady(pDVar6,(uint)task->controllerIndex);
     if (bVar2) {
-      pDVar8 = DWServicesAccess::GetInstance();
-      pDVar9 = DWServicesAccess::GetDWLobbyService(pDVar8,(uint)param_1->controllerIndex);
-      (**(code **)(pDVar9->_padding_ + 8))(pDVar9);
-      bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-      bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-      if (bVar3 == BD_DONE) {
-        pvVar1 = param_1->data;
-        uVar5 = bdRemoteTask::getNumResults((param_1->u).remoteTask.m_ptr);
-        *(uint *)((longlong)pvVar1 + 0xa284) = uVar5;
-        uVar5 = bdRemoteTask::getTotalNumResults((param_1->u).remoteTask.m_ptr);
-        *(uint *)((longlong)pvVar1 + 0xa280) = uVar5;
-        iVar6 = Dvar_GetInt_Internal_DebugName
+      pDVar6 = DWServicesAccess::GetInstance();
+      pDVar7 = DWServicesAccess::GetDWLobbyService(pDVar6,(uint)task->controllerIndex);
+      (**(code **)(pDVar7->_padding_ + 8))(pDVar7);
+      taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+      code = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+      if (taskStatus == BD_DONE) {
+        pvVar1 = task->data;
+        uVar3 = bdRemoteTask::getNumResults((task->u).remoteTask.m_ptr);
+        *(uint *)((longlong)pvVar1 + 0xa284) = uVar3;
+        uVar3 = bdRemoteTask::getTotalNumResults((task->u).remoteTask.m_ptr);
+        *(uint *)((longlong)pvVar1 + 0xa280) = uVar3;
+        iVar4 = Dvar_GetInt_Internal_DebugName
                           (DVARINT_leaderboards_max_rank,"leaderboards_max_rank");
-        if (*(int *)((longlong)pvVar1 + 0xa280) < iVar6) {
-          iVar6 = *(int *)((longlong)pvVar1 + 0xa280);
+        if (*(int *)((longlong)pvVar1 + 0xa280) < iVar4) {
+          iVar4 = *(int *)((longlong)pvVar1 + 0xa280);
         }
-        *(int *)((longlong)pvVar1 + 0xa288) = iVar6;
+        *(int *)((longlong)pvVar1 + 0xa288) = iVar4;
       }
-      if (bVar4 != BD_NO_ERROR) {
-        dwLobbyErrorCodeToString(bVar4,local_58,0x40);
+      if (code != BD_NO_ERROR) {
+        dwLobbyErrorCodeToString(code,local_58,0x40);
         Com_PrintError(0x19,"DW read stats error %i - \'%s\'\n");
       }
-      tVar7 = dwTaskStatusConvert(bVar3,bVar4);
-      return tVar7;
+      tVar5 = dwTaskStatusConvert(taskStatus,code);
+      return tVar5;
     }
   }
   Com_Printf(0x19,"Failed to retrieve stats read status\n");
@@ -724,36 +727,35 @@ taskCompleteResults __cdecl dwReadStatsComplete(overlappedTask *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwReadStatsByLeaderboardIDsComplete(overlappedTask *param_1)
+taskCompleteResults __cdecl dwReadStatsByLeaderboardIDsComplete(overlappedTask *task)
 
 {
   bool bVar1;
-  bdStatus bVar2;
-  bdLobbyErrorCode bVar3;
-  taskCompleteResults tVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode code;
+  taskCompleteResults tVar2;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   undefined1 auStack_78 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  if ((param_1 != (overlappedTask *)0x0) && ((param_1->u).remoteTask.m_ptr != (bdRemoteTask *)0x0))
-  {
-    pDVar5 = DWServicesAccess::GetInstance();
-    bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  if ((task != (overlappedTask *)0x0) && ((task->u).remoteTask.m_ptr != (bdRemoteTask *)0x0)) {
+    pDVar3 = DWServicesAccess::GetInstance();
+    bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
     if (bVar1) {
-      pDVar5 = DWServicesAccess::GetInstance();
-      pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-      (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-      bVar2 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-      bVar3 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-      if (bVar3 != BD_NO_ERROR) {
-        dwLobbyErrorCodeToString(bVar3,local_58,0x40);
+      pDVar3 = DWServicesAccess::GetInstance();
+      pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+      (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+      taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+      code = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+      if (code != BD_NO_ERROR) {
+        dwLobbyErrorCodeToString(code,local_58,0x40);
         Com_PrintError(0x19,"DW read stats error %i - \'%s\'\n");
       }
-      tVar4 = dwTaskStatusConvert(bVar2,bVar3);
-      return tVar4;
+      tVar2 = dwTaskStatusConvert(taskStatus,code);
+      return tVar2;
     }
   }
   Com_Printf(0x19,"Failed to retrieve stats read status\n");
@@ -765,26 +767,26 @@ taskCompleteResults __cdecl dwReadStatsByLeaderboardIDsComplete(overlappedTask *
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwDeleteStats(overlappedTask *param_1,uint param_2)
+void __cdecl dwDeleteStats(overlappedTask *task,uint leaderBoardID)
 
 {
   int *piVar1;
   int iVar2;
-  bdRemoteTask *pbVar3;
-  bool bVar4;
-  DWServicesAccess *pDVar5;
+  bdRemoteTask *p;
+  bool bVar3;
+  DWServicesAccess *pDVar4;
   DWStats *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> bVar5;
   undefined8 *local_res8;
   
-  if (param_1 != (overlappedTask *)0x0) {
-    pDVar5 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
-    if (bVar4) {
-      pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetStats(pDVar5,(uint)param_1->controllerIndex);
-      bVar6 = DWStats::deleteStats(this,(uint)&local_res8);
-      pbVar3 = (bdRemoteTask *)(bVar6.m_ptr)->_padding_;
+  if (task != (overlappedTask *)0x0) {
+    pDVar4 = DWServicesAccess::GetInstance();
+    bVar3 = DWServicesAccess::isReady(pDVar4,(uint)task->controllerIndex);
+    if (bVar3) {
+      pDVar4 = DWServicesAccess::GetInstance();
+      this = DWServicesAccess::GetStats(pDVar4,(uint)task->controllerIndex);
+      bVar5 = DWStats::deleteStats(this,(uint)&local_res8);
+      p = (bdRemoteTask *)(bVar5.m_ptr)->_padding_;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -798,11 +800,11 @@ void __cdecl dwDeleteStats(overlappedTask *param_1,uint param_2)
           local_res8 = (undefined8 *)0x0;
         }
       }
-      if (pbVar3 != (bdRemoteTask *)0x0) {
-        bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar3);
+      if (p != (bdRemoteTask *)0x0) {
+        bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
         return;
       }
-      TaskManager_ClearTask(param_1);
+      TaskManager_ClearTask(task);
       dwConnectionErrorHandler(9);
     }
   }
@@ -816,48 +818,47 @@ void __cdecl dwDeleteStats(overlappedTask *param_1,uint param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwDeleteStatsComplete(overlappedTask *param_1)
+taskCompleteResults __cdecl dwDeleteStatsComplete(overlappedTask *task)
 
 {
   bool bVar1;
-  bdStatus bVar2;
-  bdLobbyErrorCode bVar3;
-  taskCompleteResults tVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode code;
+  taskCompleteResults tVar2;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   undefined1 auStack_178 [32];
   char local_158 [64];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_178;
-  if ((param_1 != (overlappedTask *)0x0) && ((param_1->u).remoteTask.m_ptr != (bdRemoteTask *)0x0))
-  {
-    pDVar5 = DWServicesAccess::GetInstance();
-    bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  if ((task != (overlappedTask *)0x0) && ((task->u).remoteTask.m_ptr != (bdRemoteTask *)0x0)) {
+    pDVar3 = DWServicesAccess::GetInstance();
+    bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
     if (bVar1) {
-      pDVar5 = DWServicesAccess::GetInstance();
-      pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-      (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-      bVar2 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-      bVar3 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-      if (bVar3 != BD_NO_ERROR) {
-        TaskManager_ClearTask(param_1);
-        if (bVar3 == BD_TOO_MANY_TASKS) {
+      pDVar3 = DWServicesAccess::GetInstance();
+      pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+      (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+      taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+      code = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+      if (code != BD_NO_ERROR) {
+        TaskManager_ClearTask(task);
+        if (code == BD_TOO_MANY_TASKS) {
           OnlineErrorManager::SetLastRecordedErrorCode
                     (&g_onlineMgr.m_errorManager,DEMONWARE_DELETE_STATS_TOO_MANY_TASKS_ERROR,
                      (char *)0x0);
           Live_ThrowError(ERR_DROP,"XBOXLIVE/TOOMANYTASKS");
         }
-        dwLobbyErrorCodeToString(bVar3,local_158,0x40);
+        dwLobbyErrorCodeToString(code,local_158,0x40);
         Com_PrintError(0x19,"DW delete stats error %i - \'%s\'\n");
         sprintf_s(local_118,0x100,"%i");
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,DEMONWARE_DELETE_STATS_ERROR,local_118);
         Live_ThrowError(ERR_DROP,"XBOXLIVE/LIVEERROR");
       }
-      tVar4 = dwTaskStatusConvert(bVar2,bVar3);
-      return tVar4;
+      tVar2 = dwTaskStatusConvert(taskStatus,code);
+      return tVar2;
     }
   }
   Com_Printf(0x19,"Failed to retreive stats delete status\n");

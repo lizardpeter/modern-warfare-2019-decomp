@@ -3,7 +3,7 @@
 // 1437B70E0  mp_clear  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_clear.c:21)
 // global ltc_free 148741558 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl mp_clear(mp_int *param_1)
+void __cdecl mp_clear(mp_int *a)
 
 {
   ulonglong uVar1;
@@ -11,24 +11,24 @@ void __cdecl mp_clear(mp_int *param_1)
   uint uVar3;
   ulonglong uVar4;
   
-  puVar2 = param_1->dp;
+  puVar2 = a->dp;
   if (puVar2 != (uint *)0x0) {
     uVar1 = 0;
     uVar4 = uVar1;
-    if (0 < param_1->used) {
+    if (0 < a->used) {
       do {
         uVar3 = (int)uVar4 + 1;
-        *(undefined4 *)(uVar1 + (longlong)param_1->dp) = 0;
+        *(undefined4 *)(uVar1 + (longlong)a->dp) = 0;
         uVar1 = uVar1 + 4;
         uVar4 = (ulonglong)uVar3;
-      } while ((int)uVar3 < param_1->used);
-      puVar2 = param_1->dp;
+      } while ((int)uVar3 < a->used);
+      puVar2 = a->dp;
     }
     (*ltc_free)(puVar2);
-    param_1->dp = (uint *)0x0;
-    param_1->used = 0;
-    param_1->alloc = 0;
-    param_1->sign = 0;
+    a->dp = (uint *)0x0;
+    a->used = 0;
+    a->alloc = 0;
+    a->sign = 0;
   }
   return;
 }

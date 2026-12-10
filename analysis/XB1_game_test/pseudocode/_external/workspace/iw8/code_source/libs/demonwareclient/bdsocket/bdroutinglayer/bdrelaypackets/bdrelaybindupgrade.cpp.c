@@ -4,12 +4,12 @@
 
 bdRelayBindUpgrade * __thiscall
 bdRelayBindUpgrade::bdRelayBindUpgrade
-          (bdRelayBindUpgrade *this,bdRelayAuthToken *param_1,uint param_2,uint param_3)
+          (bdRelayBindUpgrade *this,bdRelayAuthToken *token,uint counter,uint routingID)
 
 {
   bdRelayBasePacket::bdRelayBasePacket
-            ((bdRelayBasePacket *)this,BD_RELAY_PACKET_BIND_UPGRADE,param_2,param_3,0x10);
-  this->m_authToken = param_1;
+            ((bdRelayBasePacket *)this,BD_RELAY_PACKET_BIND_UPGRADE,counter,routingID,0x10);
+  this->m_authToken = token;
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -19,24 +19,24 @@ bdRelayBindUpgrade::bdRelayBindUpgrade
 
 bool __thiscall
 bdRelayBindUpgrade::serialize
-          (bdRelayBindUpgrade *this,void *param_1,uint param_2,uint param_3,uint *param_4,
-          uchar *param_5)
+          (bdRelayBindUpgrade *this,void *data,uint dataSize,uint offset,uint *newOffset,
+          uchar *hmacKey)
 
 {
   bool bVar1;
   char cVar2;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
+  local_res20[0] = offset;
   bVar1 = bdRelayBasePacket::serializeHeader
-                    ((bdRelayBasePacket *)this,param_1,param_2,param_3,local_res20);
+                    ((bdRelayBasePacket *)this,data,dataSize,offset,local_res20);
   if (bVar1) {
     cVar2 = (**(code **)(this->m_authToken->_padding_ + 0x20))
-                      (this->m_authToken,param_1,param_2,local_res20[0],local_res20);
+                      (this->m_authToken,data,dataSize,local_res20[0],local_res20);
     if (cVar2 != '\0') {
       bVar1 = bdRelayBasePacket::sign
-                        ((bdRelayBasePacket *)this,param_1,param_2,local_res20[0] - param_3,param_3,
-                         local_res20,param_5);
+                        ((bdRelayBasePacket *)this,data,dataSize,local_res20[0] - offset,offset,
+                         local_res20,hmacKey);
       if (bVar1) {
         bVar1 = true;
         goto LAB_143772be2;
@@ -46,9 +46,9 @@ bdRelayBindUpgrade::serialize
   bVar1 = false;
 LAB_143772be2:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -57,19 +57,19 @@ LAB_143772be2:
 
 bool __thiscall
 bdRelayBindUpgrade::deserialize
-          (bdRelayBindUpgrade *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayBindUpgrade *this,void *data,uint dataSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   char cVar2;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
-  bVar1 = bdRelayBasePacket::deserialize
-                    ((bdRelayBasePacket *)this,param_1,param_2,param_3,local_res20);
+  local_res20[0] = offset;
+  bVar1 = bdRelayBasePacket::deserialize((bdRelayBasePacket *)this,data,dataSize,offset,local_res20)
+  ;
   if (bVar1) {
     cVar2 = (**(code **)(this->m_authToken->_padding_ + 0x28))
-                      (this->m_authToken,param_1,param_2,local_res20[0],local_res20);
+                      (this->m_authToken,data,dataSize,local_res20[0],local_res20);
     if (cVar2 != '\0') {
       bVar1 = true;
       goto LAB_143772af0;
@@ -78,9 +78,9 @@ bdRelayBindUpgrade::deserialize
   bVar1 = false;
 LAB_143772af0:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 

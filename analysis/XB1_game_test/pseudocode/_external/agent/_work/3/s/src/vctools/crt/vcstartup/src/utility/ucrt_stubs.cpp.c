@@ -11,7 +11,7 @@ bool __cdecl __scrt_stub_for_acrt_initialize(void)
 
 // 143A9AE5C  __scrt_stub_for_acrt_uninitialize  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/utility/ucrt_stubs.cpp:23)
 
-bool __cdecl __scrt_stub_for_acrt_uninitialize(bool param_1)
+bool __cdecl __scrt_stub_for_acrt_uninitialize(bool __formal)
 
 {
   return true;
@@ -20,7 +20,7 @@ bool __cdecl __scrt_stub_for_acrt_uninitialize(bool param_1)
 
 // 143A9AE60  __scrt_stub_for_acrt_uninitialize_critical  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/utility/ucrt_stubs.cpp:28)
 
-bool __cdecl __scrt_stub_for_acrt_uninitialize_critical(bool param_1)
+bool __cdecl __scrt_stub_for_acrt_uninitialize_critical(bool __formal)
 
 {
   return true;

@@ -2,16 +2,16 @@
 
 // 142837FE0  ThrowIfFailed  (xb3/xb3_application.h:10)
 
-void __cdecl DX::ThrowIfFailed(int param_1)
+void __cdecl DX::ThrowIfFailed(int hr)
 
 {
   void *local_res10;
   Exception *local_res18;
   
-  if (-1 < param_1) {
+  if (-1 < hr) {
     return;
   }
-  local_res18 = Platform::Exception::CreateException(param_1);
+  local_res18 = Platform::Exception::CreateException(hr);
   local_res10 = __abi_winrt_ptr_ctor((Object *)local_res18);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_res10,(ThrowInfo *)&_TI9PE_AAVException_Platform__);
@@ -20,11 +20,11 @@ void __cdecl DX::ThrowIfFailed(int param_1)
 
 // 14282DD90  exception  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/exception:96)
 
-exception * __thiscall stdext::exception::exception(exception *this,exception *param_1)
+exception * __thiscall stdext::exception::exception(exception *this,exception *_Right)
 
 {
   this->_padding_ = (longlong)vftable;
-  this->_Ptr = param_1->_Ptr;
+  this->_Ptr = _Right->_Ptr;
   return this;
 }
 
@@ -33,26 +33,25 @@ exception * __thiscall stdext::exception::exception(exception *this,exception *p
 
 void __thiscall
 Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::SetObject
-          (Agile<Windows::Storage::Streams::IBuffer__,1> *this,IBuffer *param_1)
+          (Agile<Windows::Storage::Streams::IBuffer__,1> *this,IBuffer *object)
 
 {
   longlong *plVar1;
   int iVar2;
-  HRESULT HVar3;
+  HRESULT __hrArg;
   IUnknown *This;
   IUnknown *This_00;
-  IBuffer *pIVar4;
+  IBuffer *pIVar3;
   undefined8 in_R9;
   longlong *local_res10;
-  undefined8 uVar5;
+  undefined8 uVar4;
   
-  uVar5 = 0xfffffffffffffffe;
+  uVar4 = 0xfffffffffffffffe;
   Release(this);
-  if (param_1 != (IBuffer *)0x0) {
+  if (object != (IBuffer *)0x0) {
     local_res10 = (longlong *)0x0;
-    iVar2 = (**(code **)*param_1)
-                      (param_1,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,uVar5)
-    ;
+    iVar2 = (**(code **)*object)
+                      (object,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,uVar4);
     if (iVar2 == 0) {
       this->_agileState = AgilePointer;
     }
@@ -70,10 +69,10 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::SetObject
           (**(code **)((longlong)*This_00 + 0x10))((IUnknown *)This_00);
         }
       }
-      HVar3 = CoGetContextToken(&this->_contextToken);
-      if (HVar3 < 0) {
+      __hrArg = CoGetContextToken(&this->_contextToken);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(HVar3);
+        __abi_WinRTraiseException(__hrArg);
       }
     }
     plVar1 = local_res10;
@@ -82,16 +81,16 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::SetObject
       (**(code **)(*plVar1 + 0x10))();
     }
   }
-  pIVar4 = this->_object;
-  if (param_1 != pIVar4) {
-    if (param_1 != (IBuffer *)0x0) {
-      (**(code **)((longlong)*param_1 + 8))(param_1);
-      pIVar4 = this->_object;
+  pIVar3 = this->_object;
+  if (object != pIVar3) {
+    if (object != (IBuffer *)0x0) {
+      (**(code **)((longlong)*object + 8))(object);
+      pIVar3 = this->_object;
     }
-    if (pIVar4 != (IBuffer *)0x0) {
-      (**(code **)((longlong)*pIVar4 + 0x10))();
+    if (pIVar3 != (IBuffer *)0x0) {
+      (**(code **)((longlong)*pIVar3 + 0x10))();
     }
-    this->_object = param_1;
+    this->_object = object;
   }
   return;
 }
@@ -102,9 +101,9 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::SetObject
 void __cdecl
 Platform::Collections::Details::
 Init<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>,std::less<Platform::String__>_>
-          (shared_ptr<unsigned_int> *param_1,
+          (shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-          *param_2,less<Platform::String__> *param_3)
+          *sp,less<Platform::String__> *a)
 
 {
   longlong *plVar1;
@@ -113,7 +112,7 @@ Init<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuf
   longlong lVar4;
   longlong *plVar5;
   OutOfMemoryException *this;
-  Object *pOVar6;
+  Object *__objArg;
   void *local_58 [3];
   undefined8 local_40;
   void *local_38;
@@ -131,7 +130,7 @@ Init<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuf
     *(undefined4 *)(local_28 + 2) = 0;
   }
   local_30 = local_28 + 2;
-  std::shared_ptr<unsigned_int>::operator=(param_1,(shared_ptr<unsigned_int> *)&local_30);
+  std::shared_ptr<unsigned_int>::operator=(ctr,(shared_ptr<unsigned_int> *)&local_30);
   plVar5 = local_28;
   if (local_28 != (longlong *)0x0) {
     LOCK();
@@ -171,8 +170,8 @@ Init<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuf
   local_20 = local_18 + 2;
   std::
   shared_ptr<std::map<Platform::String_^,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>_>
-  ::operator=(param_2,(shared_ptr<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                       *)&local_20);
+  ::operator=(sp,(shared_ptr<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
+                  *)&local_20);
   plVar5 = local_18;
   if (local_18 != (longlong *)0x0) {
     LOCK();
@@ -192,12 +191,12 @@ Init<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuf
       }
     }
   }
-  if (*(ulonglong *)(*(longlong *)param_2 + 8) < 0x80000000) {
+  if (*(ulonglong *)(*(longlong *)sp + 8) < 0x80000000) {
     return;
   }
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar6 = (Object *)OutOfMemoryException::OutOfMemoryException(this);
-  local_58[0] = __abi_winrt_ptr_ctor(pOVar6);
+  __objArg = (Object *)OutOfMemoryException::OutOfMemoryException(this);
+  local_58[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_58,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
 }
@@ -211,15 +210,15 @@ void `Platform::Collections::Details::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x98) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x98) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x98) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -234,15 +233,15 @@ void `Platform::Collections::Details::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x98) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x98) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x98) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -254,28 +253,28 @@ void __cdecl
 Platform::Collections::Details::
 EmplaceWrappedRange<Platform::String__,Windows::Storage::Streams::IBuffer__,std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>,std::_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>_>
           (map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>
-           *param_1,
+           *m,_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+              first,
           _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-          param_2,_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                  param_3)
+          last)
 
 {
   Agile<Windows::Storage::Streams::IBuffer__,1> *this;
   char cVar1;
-  IBuffer *pIVar2;
+  IBuffer *object;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-  _Var3;
-  undefined1 auVar4 [16];
-  undefined8 uVar5;
+  _Var2;
+  undefined1 auVar3 [16];
+  undefined8 uVar4;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-  _Var6;
-  int iVar7;
-  HRESULT HVar8;
+  _Var5;
+  int iVar6;
+  HRESULT __hrArg;
   _Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-  *p_Var9;
-  String *pSVar10;
-  IBuffer *pIVar11;
-  longlong lVar12;
+  *p_Var7;
+  String *pSVar8;
+  IBuffer *pIVar9;
+  longlong lVar10;
   longlong local_res10;
   String *local_res18;
   ulong64 local_res20;
@@ -286,52 +285,52 @@ EmplaceWrappedRange<Platform::String__,Windows::Storage::Streams::IBuffer__,std:
   AgileState local_48;
   
   while( true ) {
-    if (param_2 == param_3) {
+    if (first == last) {
       return;
     }
-    lVar12 = 0;
-    if ((*(longlong *)((longlong)param_2 + 0x20) != 0) &&
-       (iVar7 = __Platform_WindowsDuplicateString
-                          (*(longlong *)((longlong)param_2 + 0x20),&local_res10),
-       lVar12 = local_res10, iVar7 < 0)) break;
-    pIVar2 = *(IBuffer **)((longlong)param_2 + 0x28);
-    if (pIVar2 != (IBuffer *)0x0) {
-      (**(code **)((longlong)*pIVar2 + 8))(pIVar2);
+    lVar10 = 0;
+    if ((*(longlong *)((longlong)first + 0x20) != 0) &&
+       (iVar6 = __Platform_WindowsDuplicateString
+                          (*(longlong *)((longlong)first + 0x20),&local_res10), lVar10 = local_res10
+       , iVar6 < 0)) break;
+    object = *(IBuffer **)((longlong)first + 0x28);
+    if (object != (IBuffer *)0x0) {
+      (**(code **)((longlong)*object + 8))(object);
     }
     local_60 = (undefined1  [16])0x0;
     local_50 = 0;
     local_48 = Unknown;
     Agile<Windows::Storage::Streams::IBuffer_^,1>::SetObject
-              ((Agile<Windows::Storage::Streams::IBuffer__,1> *)local_60,pIVar2);
-    p_Var9 = ::operator_new(0x48);
-    p_Var9->_Left =
+              ((Agile<Windows::Storage::Streams::IBuffer__,1> *)local_60,object);
+    p_Var7 = ::operator_new(0x48);
+    p_Var7->_Left =
          *(_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-           **)param_1;
-    p_Var9->_Parent =
+           **)m;
+    p_Var7->_Parent =
          *(_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-           **)param_1;
-    p_Var9->_Right =
+           **)m;
+    p_Var7->_Right =
          *(_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-           **)param_1;
-    p_Var9->_Color = '\0';
-    p_Var9->_Isnil = '\0';
-    if (lVar12 == 0) {
-      pSVar10 = (String *)0x0;
+           **)m;
+    p_Var7->_Color = '\0';
+    p_Var7->_Isnil = '\0';
+    if (lVar10 == 0) {
+      pSVar8 = (String *)0x0;
     }
     else {
-      iVar7 = __Platform_WindowsDuplicateString(lVar12);
-      pSVar10 = local_res18;
-      if (iVar7 < 0) {
+      iVar6 = __Platform_WindowsDuplicateString(lVar10);
+      pSVar8 = local_res18;
+      if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar7);
+        __abi_WinRTraiseException(iVar6);
       }
     }
-    (p_Var9->_Myval).first = pSVar10;
-    this = &(p_Var9->_Myval).second;
+    (p_Var7->_Myval).first = pSVar8;
+    this = &(p_Var7->_Myval).second;
     this->_object = (IBuffer *)0x0;
-    (p_Var9->_Myval).second._contextCallback.ptr_ = (IUnknown *)0x0;
-    (p_Var9->_Myval).second._contextToken = 0;
-    (p_Var9->_Myval).second._agileState = Unknown;
+    (p_Var7->_Myval).second._contextCallback.ptr_ = (IUnknown *)0x0;
+    (p_Var7->_Myval).second._contextToken = 0;
+    (p_Var7->_Myval).second._agileState = Unknown;
     Agile<Windows::Storage::Streams::IBuffer_^,1>::Swap
               (this,(Agile<Windows::Storage::Streams::IBuffer__,1> *)local_60);
     std::
@@ -339,86 +338,86 @@ EmplaceWrappedRange<Platform::String__,Windows::Storage::Streams::IBuffer__,std:
     ::
     _Insert_nohint<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_&,std::_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>_*>
               ((_Tree<std::_Tmap_traits<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>,0>_>
-                *)param_1,&local_70,false,&p_Var9->_Myval,p_Var9);
-    uVar5 = local_60._0_8_;
-    pIVar11 = (IBuffer *)0x0;
+                *)m,&local_70,false,&p_Var7->_Myval,p_Var7);
+    uVar4 = local_60._0_8_;
+    pIVar9 = (IBuffer *)0x0;
     if ((IBuffer *)local_60._0_8_ != (IBuffer *)0x0) {
-      auVar4._8_8_ = 0;
-      auVar4._0_8_ = local_60._8_8_;
-      local_60 = auVar4 << 0x40;
-      HVar8 = CoGetContextToken(&local_res20);
-      if (HVar8 < 0) {
+      auVar3._8_8_ = 0;
+      auVar3._0_8_ = local_60._8_8_;
+      local_60 = auVar3 << 0x40;
+      __hrArg = CoGetContextToken(&local_res20);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(HVar8);
+        __abi_WinRTraiseException(__hrArg);
       }
       if (((local_50 == 0) || ((IUnknown *)local_60._8_8_ == (IUnknown *)0x0)) ||
          (local_50 == local_res20)) {
-        (*(*(IUnknownVtbl **)uVar5)->Release)((IUnknown *)uVar5);
+        (*(*(IUnknownVtbl **)uVar4)->Release)((IUnknown *)uVar4);
       }
       else {
-        Platform::Details::ReleaseInContextImpl((IUnknown *)uVar5,(IUnknown *)local_60._8_8_);
+        Platform::Details::ReleaseInContextImpl((IUnknown *)uVar4,(IUnknown *)local_60._8_8_);
       }
-      uVar5 = local_60._8_8_;
+      uVar4 = local_60._8_8_;
       if ((IUnknown *)local_60._8_8_ != (IUnknown *)0x0) {
         local_60._8_8_ = 0;
-        (**(code **)((longlong)*(IUnknown *)uVar5 + 0x10))();
+        (**(code **)((longlong)*(IUnknown *)uVar4 + 0x10))();
       }
       local_50 = 0;
       local_48 = Unknown;
-      pIVar11 = (IBuffer *)local_60._0_8_;
+      pIVar9 = (IBuffer *)local_60._0_8_;
     }
-    uVar5 = local_60._8_8_;
+    uVar4 = local_60._8_8_;
     if ((IUnknown *)local_60._8_8_ != (IUnknown *)0x0) {
       local_60._8_8_ = 0;
-      (**(code **)((longlong)*(IUnknown *)uVar5 + 0x10))();
-      pIVar11 = (IBuffer *)local_60._0_8_;
+      (**(code **)((longlong)*(IUnknown *)uVar4 + 0x10))();
+      pIVar9 = (IBuffer *)local_60._0_8_;
     }
-    if (pIVar11 != (IBuffer *)0x0) {
-      (**(code **)((longlong)*pIVar11 + 0x10))(pIVar11);
+    if (pIVar9 != (IBuffer *)0x0) {
+      (**(code **)((longlong)*pIVar9 + 0x10))(pIVar9);
     }
-    if (pIVar2 != (IBuffer *)0x0) {
-      (**(code **)((longlong)*pIVar2 + 0x10))(pIVar2);
+    if (object != (IBuffer *)0x0) {
+      (**(code **)((longlong)*object + 0x10))(object);
     }
-    __Platform_WindowsDeleteString(lVar12);
-    _Var3 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-              *)((longlong)param_2 + 0x10);
-    if (*(char *)((longlong)_Var3 + 0x19) == '\0') {
+    __Platform_WindowsDeleteString(lVar10);
+    _Var2 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+              *)((longlong)first + 0x10);
+    if (*(char *)((longlong)_Var2 + 0x19) == '\0') {
       cVar1 = *(char *)((longlong)
                         *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                          *)_Var3 + 0x19);
-      param_2 = _Var3;
-      _Var3 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                *)_Var3;
+                          *)_Var2 + 0x19);
+      first = _Var2;
+      _Var2 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                *)_Var2;
       while (cVar1 == '\0') {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                            *)_Var3 + 0x19);
-        param_2 = _Var3;
-        _Var3 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                  *)_Var3;
+                            *)_Var2 + 0x19);
+        first = _Var2;
+        _Var2 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                  *)_Var2;
       }
     }
     else {
       cVar1 = *(char *)((longlong)
                         *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                          *)((longlong)param_2 + 8) + 0x19);
-      _Var6 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                *)((longlong)param_2 + 8);
-      _Var3 = param_2;
-      while ((param_2 = _Var6, cVar1 == '\0' &&
-             (_Var3 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                         *)((longlong)param_2 + 0x10)))) {
+                          *)((longlong)first + 8) + 0x19);
+      _Var5 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                *)((longlong)first + 8);
+      _Var2 = first;
+      while ((first = _Var5, cVar1 == '\0' &&
+             (_Var2 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                         *)((longlong)first + 0x10)))) {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                            *)((longlong)param_2 + 8) + 0x19);
-        _Var6 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                  *)((longlong)param_2 + 8);
-        _Var3 = param_2;
+                            *)((longlong)first + 8) + 0x19);
+        _Var5 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                  *)((longlong)first + 8);
+        _Var2 = first;
       }
     }
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar7);
+  __abi_WinRTraiseException(iVar6);
 }
 
 
@@ -506,44 +505,44 @@ Platform::Agile<Windows::Foundation::IAsyncAction_^,1>::Get
   code *pcVar1;
   IUnknown *pIVar2;
   longlong *plVar3;
-  HRESULT HVar4;
-  long lVar5;
-  int iVar6;
-  void **ppvVar7;
-  IAsyncAction *pIVar8;
+  HRESULT __hrArg;
+  long __hrArg_00;
+  int iVar4;
+  void **ppvVar5;
+  IAsyncAction *pIVar6;
   IAsyncAction *local_res8;
   longlong *local_res10;
   ulong64 local_res18;
   ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_> local_res20;
   
   if ((this->_agileState == AgilePointer) || (this->_object == (IAsyncAction *)0x0)) {
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
   else {
-    HVar4 = CoGetContextToken(&local_res18);
-    if (HVar4 < 0) {
+    __hrArg = CoGetContextToken(&local_res18);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar4);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_res18 != this->_contextToken) {
       local_res8 = (IAsyncAction *)0x0;
-      lVar5 = Platform::Details::GetProxyImpl
-                        ((IUnknown *)this->_object,
-                         (_GUID *)&__uuidof__AUIAsyncAction_Foundation_Windows__,
-                         (IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
-      if (lVar5 < 0) {
+      __hrArg_00 = Platform::Details::GetProxyImpl
+                             ((IUnknown *)this->_object,
+                              (_GUID *)&__uuidof__AUIAsyncAction_Foundation_Windows__,
+                              (IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
+      if (__hrArg_00 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar5);
+        __abi_WinRTraiseException(__hrArg_00);
       }
       if (this->_agileState == Unknown) {
         local_res10 = (longlong *)0x0;
         pcVar1 = (code *)**(undefined8 **)local_res8;
         local_res20 = (ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>)&local_res10;
-        ppvVar7 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
+        ppvVar5 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
                   operator_void____(&local_res20);
-        iVar6 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar7);
+        iVar4 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar5);
         plVar3 = local_res10;
-        if (iVar6 == 0) {
+        if (iVar4 == 0) {
           this->_agileState = AgilePointer;
           this->_contextToken = 0;
           pIVar2 = (this->_contextCallback).ptr_;
@@ -551,9 +550,9 @@ Platform::Agile<Windows::Foundation::IAsyncAction_^,1>::Get
             (this->_contextCallback).ptr_ = (IUnknown *)0x0;
             (**(code **)((longlong)*pIVar2 + 0x10))();
           }
-          pIVar8 = this->_object;
-          if (pIVar8 != (IAsyncAction *)0x0) {
-            (**(code **)(*(longlong *)pIVar8 + 8))(pIVar8);
+          pIVar6 = this->_object;
+          if (pIVar6 != (IAsyncAction *)0x0) {
+            (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
           }
           plVar3 = local_res10;
           if (local_res10 != (longlong *)0x0) {
@@ -561,10 +560,10 @@ Platform::Agile<Windows::Foundation::IAsyncAction_^,1>::Get
             (**(code **)(*plVar3 + 0x10))();
           }
           if (local_res8 == (IAsyncAction *)0x0) {
-            return pIVar8;
+            return pIVar6;
           }
           (**(code **)(*(longlong *)local_res8 + 0x10))();
-          return pIVar8;
+          return pIVar6;
         }
         this->_agileState = NonAgilePointer;
         if (local_res10 != (longlong *)0x0) {
@@ -572,22 +571,22 @@ Platform::Agile<Windows::Foundation::IAsyncAction_^,1>::Get
           (**(code **)(*plVar3 + 0x10))();
         }
       }
-      pIVar8 = local_res8;
+      pIVar6 = local_res8;
       if (local_res8 != (IAsyncAction *)0x0) {
         (**(code **)(*(longlong *)local_res8 + 8))();
       }
       if (local_res8 == (IAsyncAction *)0x0) {
-        return pIVar8;
+        return pIVar6;
       }
       (**(code **)(*(longlong *)local_res8 + 0x10))();
-      return pIVar8;
+      return pIVar6;
     }
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
-  if (pIVar8 != (IAsyncAction *)0x0) {
-    (**(code **)(*(longlong *)pIVar8 + 8))(pIVar8);
+  if (pIVar6 != (IAsyncAction *)0x0) {
+    (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
   }
-  return pIVar8;
+  return pIVar6;
 }
 
 
@@ -601,44 +600,44 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Get
   code *pcVar1;
   IUnknown *pIVar2;
   longlong *plVar3;
-  HRESULT HVar4;
-  long lVar5;
-  int iVar6;
-  void **ppvVar7;
-  IBuffer *pIVar8;
+  HRESULT __hrArg;
+  long __hrArg_00;
+  int iVar4;
+  void **ppvVar5;
+  IBuffer *pIVar6;
   IBuffer *local_res8;
   longlong *local_res10;
   ulong64 local_res18;
   ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_> local_res20;
   
   if ((this->_agileState == AgilePointer) || (this->_object == (IBuffer *)0x0)) {
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
   else {
-    HVar4 = CoGetContextToken(&local_res18);
-    if (HVar4 < 0) {
+    __hrArg = CoGetContextToken(&local_res18);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar4);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_res18 != this->_contextToken) {
       local_res8 = (IBuffer *)0x0;
-      lVar5 = Platform::Details::GetProxyImpl
-                        ((IUnknown *)this->_object,
-                         (_GUID *)&__uuidof__AUIBuffer_Streams_Storage_Windows__,
-                         (IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
-      if (lVar5 < 0) {
+      __hrArg_00 = Platform::Details::GetProxyImpl
+                             ((IUnknown *)this->_object,
+                              (_GUID *)&__uuidof__AUIBuffer_Streams_Storage_Windows__,
+                              (IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
+      if (__hrArg_00 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar5);
+        __abi_WinRTraiseException(__hrArg_00);
       }
       if (this->_agileState == Unknown) {
         local_res10 = (longlong *)0x0;
         pcVar1 = *(code **)*local_res8;
         local_res20 = (ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>)&local_res10;
-        ppvVar7 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
+        ppvVar5 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
                   operator_void____(&local_res20);
-        iVar6 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar7);
+        iVar4 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar5);
         plVar3 = local_res10;
-        if (iVar6 == 0) {
+        if (iVar4 == 0) {
           this->_agileState = AgilePointer;
           this->_contextToken = 0;
           pIVar2 = (this->_contextCallback).ptr_;
@@ -646,9 +645,9 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Get
             (this->_contextCallback).ptr_ = (IUnknown *)0x0;
             (**(code **)((longlong)*pIVar2 + 0x10))();
           }
-          pIVar8 = this->_object;
-          if (pIVar8 != (IBuffer *)0x0) {
-            (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
+          pIVar6 = this->_object;
+          if (pIVar6 != (IBuffer *)0x0) {
+            (**(code **)((longlong)*pIVar6 + 8))(pIVar6);
           }
           plVar3 = local_res10;
           if (local_res10 != (longlong *)0x0) {
@@ -656,10 +655,10 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Get
             (**(code **)(*plVar3 + 0x10))();
           }
           if (local_res8 == (IBuffer *)0x0) {
-            return pIVar8;
+            return pIVar6;
           }
           (**(code **)((longlong)*local_res8 + 0x10))();
-          return pIVar8;
+          return pIVar6;
         }
         this->_agileState = NonAgilePointer;
         if (local_res10 != (longlong *)0x0) {
@@ -667,22 +666,22 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Get
           (**(code **)(*plVar3 + 0x10))();
         }
       }
-      pIVar8 = local_res8;
+      pIVar6 = local_res8;
       if (local_res8 != (IBuffer *)0x0) {
         (**(code **)((longlong)*local_res8 + 8))();
       }
       if (local_res8 == (IBuffer *)0x0) {
-        return pIVar8;
+        return pIVar6;
       }
       (**(code **)((longlong)*local_res8 + 0x10))();
-      return pIVar8;
+      return pIVar6;
     }
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
-  if (pIVar8 != (IBuffer *)0x0) {
-    (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
+  if (pIVar6 != (IBuffer *)0x0) {
+    (**(code **)((longlong)*pIVar6 + 8))(pIVar6);
   }
-  return pIVar8;
+  return pIVar6;
 }
 
 
@@ -695,7 +694,7 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Get
 
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
-int __cdecl main(Array<Platform::String__,1> *param_1)
+int __cdecl main(Array<Platform::String__,1> *__formal)
 
 {
   long lVar1;
@@ -977,7 +976,7 @@ _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::
 
 void __thiscall
 ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::Initialize
-          (void *this,CoreApplicationView *param_1)
+          (void *this,CoreApplicationView *applicationView)
 
 {
   int iVar1;
@@ -1005,7 +1004,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::Initial
                        (local_res18,this,(pmf_f678b46a *)&local_38,Any,false);
     local_res8 = (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *)0x0;
     local_res18 = pTVar3;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0x38))(param_1,pTVar3,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)applicationView + 0x38))(applicationView,pTVar3,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -1124,7 +1123,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::Initial
 
 void __thiscall
 ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWindow
-          (void *this,CoreWindow *param_1)
+          (void *this,CoreWindow *window)
 
 {
   int iVar1;
@@ -1152,7 +1151,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWind
              TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__)>
                        (pTVar2,this,(pmf_680da416 *)&local_28,Any,false);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0x98))(param_1,pTVar2,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)window + 0x98))(window,pTVar2,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -1169,7 +1168,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWind
              TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__)>
                        (pTVar3,this,(pmf_060a22b8 *)&local_28,Any,false);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0xb8))(param_1,pTVar3,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)window + 0xb8))(window,pTVar3,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -1186,7 +1185,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWind
              TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__)>
                        (pTVar3,this,(pmf_060a22b8 *)&local_28,Any,false);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 200))(param_1,pTVar3,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)window + 200))(window,pTVar3,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -1204,7 +1203,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWind
              TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__)>
                        (pTVar4,this,(pmf_ed69714d *)&local_28,Any,false);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0x88))(param_1,pTVar4,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)window + 0x88))(window,pTVar4,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -1222,7 +1221,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWind
              TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__)>
                        (pTVar5,this,(pmf_b41d299a *)&local_28,Any,false);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0x140))(param_1,pTVar5,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)window + 0x140))(window,pTVar5,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -1240,7 +1239,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWind
              TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__)>
                        (pTVar5,this,(pmf_b41d299a *)&local_28,Any,false);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0xd8))(param_1,pTVar5,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)window + 0xd8))(window,pTVar5,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -1258,7 +1257,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWind
              TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__)>
                        (pTVar5,this,(pmf_b41d299a *)&local_28,Any,false);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0x128))(param_1,pTVar5,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)window + 0x128))(window,pTVar5,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -1276,7 +1275,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWind
              TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__)>
                        (pTVar5,this,(pmf_b41d299a *)&local_28,Any,false);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0x150))(param_1,pTVar5,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)window + 0x150))(window,pTVar5,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -1294,7 +1293,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWind
              TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__)>
                        (pTVar5,this,(pmf_b41d299a *)&local_28,Any,false);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0xf8))(param_1,pTVar5,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)window + 0xf8))(window,pTVar5,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -1312,7 +1311,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWind
              TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__)>
                        (pTVar6,this,(pmf_7ddeeb35 *)&local_28,Any,false);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0x118))(param_1,pTVar6,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)window + 0x118))(window,pTVar6,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -1330,7 +1329,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWind
              TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__)>
                        (pTVar7,this,(pmf_7e5d4496 *)&local_28,Any,false);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0x78))(param_1,pTVar7,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)window + 0x78))(window,pTVar7,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -1349,7 +1348,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::SetWind
 void __thiscall
 Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Swap
           (Agile<Windows::Storage::Streams::IBuffer__,1> *this,
-          Agile<Windows::Storage::Streams::IBuffer__,1> *param_1)
+          Agile<Windows::Storage::Streams::IBuffer__,1> *object)
 
 {
   ComPtr<IUnknown> *pCVar1;
@@ -1370,7 +1369,7 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Swap
     (**(code **)((longlong)*pIVar4 + 8))();
     pIVar8 = this->_object;
   }
-  pIVar5 = param_1->_object;
+  pIVar5 = object->_object;
   if (pIVar5 != pIVar8) {
     if (pIVar5 != (IBuffer *)0x0) {
       (**(code **)((longlong)*pIVar5 + 8))(pIVar5);
@@ -1381,21 +1380,21 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Swap
     }
     this->_object = pIVar5;
   }
-  pIVar8 = param_1->_object;
+  pIVar8 = object->_object;
   if (pIVar4 != pIVar8) {
     if (pIVar4 != (IBuffer *)0x0) {
       (**(code **)((longlong)*pIVar4 + 8))(pIVar4);
-      pIVar8 = param_1->_object;
+      pIVar8 = object->_object;
     }
     if (pIVar8 != (IBuffer *)0x0) {
       (**(code **)((longlong)*pIVar8 + 0x10))();
     }
-    param_1->_object = pIVar4;
+    object->_object = pIVar4;
   }
   if (pIVar4 != (IBuffer *)0x0) {
     (**(code **)((longlong)*pIVar4 + 0x10))(pIVar4);
   }
-  pCVar1 = &param_1->_contextCallback;
+  pCVar1 = &object->_contextCallback;
   pCVar2 = &this->_contextCallback;
   pIVar10 = (IUnknown *)0x0;
   pIVar9 = pIVar10;
@@ -1418,11 +1417,11 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Swap
     (**(code **)((longlong)*pIVar10 + 0x10))();
   }
   uVar7 = this->_contextToken;
-  this->_contextToken = param_1->_contextToken;
-  param_1->_contextToken = uVar7;
+  this->_contextToken = object->_contextToken;
+  object->_contextToken = uVar7;
   AVar3 = this->_agileState;
-  this->_agileState = param_1->_agileState;
-  param_1->_agileState = AVar3;
+  this->_agileState = object->_agileState;
+  object->_agileState = AVar3;
   return;
 }
 
@@ -1436,16 +1435,16 @@ Platform::Agile<Windows::Foundation::IAsyncAction_^,1>::Release
 {
   IAsyncAction *This;
   IUnknown *pIVar1;
-  HRESULT HVar2;
+  HRESULT __hrArg;
   ulong64 local_res8;
   
   This = this->_object;
   if (This != (IAsyncAction *)0x0) {
     this->_object = (IAsyncAction *)0x0;
-    HVar2 = CoGetContextToken(&local_res8);
-    if (HVar2 < 0) {
+    __hrArg = CoGetContextToken(&local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (((this->_contextToken == 0) ||
         (pIVar1 = (this->_contextCallback).ptr_, pIVar1 == (IUnknown *)0x0)) ||
@@ -1476,16 +1475,16 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Release
 {
   IBuffer *This;
   IUnknown *pIVar1;
-  HRESULT HVar2;
+  HRESULT __hrArg;
   ulong64 local_res8;
   
   This = this->_object;
   if (This != (IBuffer *)0x0) {
     this->_object = (IBuffer *)0x0;
-    HVar2 = CoGetContextToken(&local_res8);
-    if (HVar2 < 0) {
+    __hrArg = CoGetContextToken(&local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (((this->_contextToken == 0) ||
         (pIVar1 = (this->_contextCallback).ptr_, pIVar1 == (IUnknown *)0x0)) ||
@@ -1513,7 +1512,7 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Release
 
 void __thiscall
 ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::Load
-          (void *this,String *param_1)
+          (void *this,String *entryPoint)
 
 {
   User *pUVar1;
@@ -1579,12 +1578,12 @@ undefined *
 
 // 14282AD10  Core_strcpy_truncate<2000>  (<external>/workspace/iw8/shared/codware/core/core_string.h:332)
 
-bool __cdecl Core_strcpy_truncate<2000>(char (*param_1) [2000],char *param_2)
+bool __cdecl Core_strcpy_truncate<2000>(char (*dest) [2000],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate(*param_1,2000,param_2);
+  bVar1 = Core_strcpy_truncate(*dest,2000,src);
   return bVar1;
 }
 
@@ -1613,7 +1612,8 @@ undefined *
 
 void __thiscall
 ApplicationViewProxy::OnActivated
-          (ApplicationViewProxy *this,CoreApplicationView *param_1,IActivatedEventArgs *param_2)
+          (ApplicationViewProxy *this,CoreApplicationView *applicationView,IActivatedEventArgs *args
+          )
 
 {
   EGameMode EVar1;
@@ -1633,9 +1633,9 @@ ApplicationViewProxy::OnActivated
   local_38 = 0xfffffffffffffffe;
   bVar7 = this->m_pViewEx != (IFrameworkViewEx *)0x0;
   DetermineExecutableName(this);
-  ParseApplicationArgs(this,param_2);
+  ParseApplicationArgs(this,args);
   local_res8 = (ulonglong)local_res8._4_4_ << 0x20;
-  iVar3 = (**(code **)((longlong)*param_2 + 0x30))(param_2,&local_res8);
+  iVar3 = (**(code **)((longlong)*args + 0x30))(args,&local_res8);
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar3);
@@ -1649,7 +1649,7 @@ LAB_142834a8f:
   }
   else {
     local_res18 = (IFrameworkViewEx *)((ulonglong)local_res18 & 0xffffffff00000000);
-    iVar3 = (**(code **)((longlong)*param_2 + 0x30))(param_2,&local_res18);
+    iVar3 = (**(code **)((longlong)*args + 0x30))(args,&local_res18);
     if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -1706,7 +1706,7 @@ LAB_142834a8f:
     if (this->m_pViewEx == (IFrameworkViewEx *)0x0) goto LAB_142834d92;
   }
   local_res20[0] = 0;
-  iVar3 = (**(code **)((longlong)*param_2 + 0x30))(param_2,local_res20);
+  iVar3 = (**(code **)((longlong)*args + 0x30))(args,local_res20);
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar3);
@@ -1737,7 +1737,7 @@ LAB_142834a8f:
   }
   else {
     local_48[0] = 0;
-    iVar3 = (**(code **)((longlong)*param_2 + 0x30))(param_2,local_48);
+    iVar3 = (**(code **)((longlong)*args + 0x30))(args,local_48);
     if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -1749,7 +1749,7 @@ LAB_142834a8f:
       __abi_WinRTraiseException(iVar3);
     }
   }
-  iVar3 = (**(code **)(*(longlong *)this->m_pViewEx + 0x30))(this->m_pViewEx,param_1,param_2);
+  iVar3 = (**(code **)(*(longlong *)this->m_pViewEx + 0x30))(this->m_pViewEx,applicationView,args);
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar3);
@@ -1778,23 +1778,23 @@ LAB_142834d92:
 
 // 142844C40  __abi_winrt_ptr_assign  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:404)
 
-void * __cdecl __abi_winrt_ptr_assign(void **param_1,Object *param_2)
+void * __cdecl __abi_winrt_ptr_assign(void **__ppTargetArg,Object *__objArg)
 
 {
   Object *pOVar1;
   
-  pOVar1 = *param_1;
-  if (param_2 != pOVar1) {
-    if (param_2 != (Object *)0x0) {
-      (**(code **)((longlong)*param_2 + 8))(param_2);
-      pOVar1 = *param_1;
+  pOVar1 = *__ppTargetArg;
+  if (__objArg != pOVar1) {
+    if (__objArg != (Object *)0x0) {
+      (**(code **)((longlong)*__objArg + 8))(__objArg);
+      pOVar1 = *__ppTargetArg;
     }
     if (pOVar1 != (Object *)0x0) {
       (**(code **)((longlong)*pOVar1 + 0x10))();
     }
-    *param_1 = param_2;
+    *__ppTargetArg = __objArg;
   }
-  return param_2;
+  return __objArg;
 }
 
 
@@ -1802,13 +1802,13 @@ void * __cdecl __abi_winrt_ptr_assign(void **param_1,Object *param_2)
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>_>
-          (AsyncOperationCompletedHandler<unsigned_char> *param_1)
+          (AsyncOperationCompletedHandler<unsigned_char> *__objArg)
 
 {
-  if (param_1 != (AsyncOperationCompletedHandler<unsigned_char> *)0x0) {
+  if (__objArg != (AsyncOperationCompletedHandler<unsigned_char> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c7e8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1819,14 +1819,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
-          (AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_1)
+          (AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *__objArg
+          )
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c7f8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1837,13 +1838,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Platform::Object__>_>
-          (EventHandler<Platform::Object__> *param_1)
+          (EventHandler<Platform::Object__> *__objArg)
 
 {
-  if (param_1 != (EventHandler<Platform::Object__> *)0x0) {
+  if (__objArg != (EventHandler<Platform::Object__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c808. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1854,13 +1855,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Platform::Obje
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs__>_>
-          (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *param_1)
+          (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *__objArg)
 
 {
-  if (param_1 != (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *)0x0) {
+  if (__objArg != (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c818. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1872,15 +1873,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::Appli
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>_>
           (TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c828. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1892,15 +1893,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::AcceleratorKeyEventArgs__>_>
           (TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::AcceleratorKeyEventArgs__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::AcceleratorKeyEventArgs__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c838. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1912,15 +1913,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__>_>
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c848. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1932,15 +1933,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__>_>
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__> *
       )0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c858. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1952,14 +1953,14 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__>_>
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c868. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1971,15 +1972,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>_>
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__> *)
       0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c878. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1991,15 +1992,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__>_>
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c888. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -2011,15 +2012,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__>_>
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c898. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -2030,13 +2031,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncActionCompletedHandler>
-          (AsyncActionCompletedHandler *param_1)
+          (AsyncActionCompletedHandler *__objArg)
 
 {
-  if (param_1 != (AsyncActionCompletedHandler *)0x0) {
+  if (__objArg != (AsyncActionCompletedHandler *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c8a8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -2046,13 +2047,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncActionCompletedHandler
 // 14282C8B0  __abi_winrt_ptrto_delegate_dtor<Windows::UI::Core::DispatchedHandler>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:430)
 
 void __cdecl
-__abi_winrt_ptrto_delegate_dtor<Windows::UI::Core::DispatchedHandler>(DispatchedHandler *param_1)
+__abi_winrt_ptrto_delegate_dtor<Windows::UI::Core::DispatchedHandler>(DispatchedHandler *__objArg)
 
 {
-  if (param_1 != (DispatchedHandler *)0x0) {
+  if (__objArg != (DispatchedHandler *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014282c8b8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -2066,7 +2067,7 @@ std::
 _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>
 ::_Lrotate(_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>
            *this,_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-                 *param_1)
+                 *_Wherenode)
 
 {
   _Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
@@ -2074,28 +2075,28 @@ _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::A
   _Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
   *p_Var2;
   
-  p_Var1 = param_1->_Right;
-  param_1->_Right = p_Var1->_Left;
+  p_Var1 = _Wherenode->_Right;
+  _Wherenode->_Right = p_Var1->_Left;
   if (p_Var1->_Left->_Isnil == '\0') {
-    p_Var1->_Left->_Parent = param_1;
+    p_Var1->_Left->_Parent = _Wherenode;
   }
-  p_Var1->_Parent = param_1->_Parent;
-  if (param_1 == this->_Myhead->_Parent) {
+  p_Var1->_Parent = _Wherenode->_Parent;
+  if (_Wherenode == this->_Myhead->_Parent) {
     this->_Myhead->_Parent = p_Var1;
-    p_Var1->_Left = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Left = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
-  p_Var2 = param_1->_Parent;
-  if (param_1 == p_Var2->_Left) {
+  p_Var2 = _Wherenode->_Parent;
+  if (_Wherenode == p_Var2->_Left) {
     p_Var2->_Left = p_Var1;
-    p_Var1->_Left = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Left = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
   p_Var2->_Right = p_Var1;
-  p_Var1->_Left = param_1;
-  param_1->_Parent = p_Var1;
+  p_Var1->_Left = _Wherenode;
+  _Wherenode->_Parent = p_Var1;
   return;
 }
 
@@ -2198,7 +2199,7 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::Run(voi
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -2223,14 +2224,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar6[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar6;
     if (puVar4 != (undefined8 *)0x0) {
       puVar7 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar6);
       ppuVar6[7] = puVar7;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar8 = get_ambient_scheduler();
     plVar9 = (longlong *)0x0;
     if (*(longlong *)&psVar8->field_0x8 != 0) {
@@ -2280,7 +2281,7 @@ std::
 _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Windows::Storage::Streams::IBuffer_^>_>_>
 ::_Rrotate(_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>
            *this,_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                 *param_1)
+                 *_Wherenode)
 
 {
   _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
@@ -2288,28 +2289,28 @@ _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Windows::St
   _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
   *p_Var2;
   
-  p_Var1 = param_1->_Left;
-  param_1->_Left = p_Var1->_Right;
+  p_Var1 = _Wherenode->_Left;
+  _Wherenode->_Left = p_Var1->_Right;
   if (p_Var1->_Right->_Isnil == '\0') {
-    p_Var1->_Right->_Parent = param_1;
+    p_Var1->_Right->_Parent = _Wherenode;
   }
-  p_Var1->_Parent = param_1->_Parent;
-  if (param_1 == this->_Myhead->_Parent) {
+  p_Var1->_Parent = _Wherenode->_Parent;
+  if (_Wherenode == this->_Myhead->_Parent) {
     this->_Myhead->_Parent = p_Var1;
-    p_Var1->_Right = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Right = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
-  p_Var2 = param_1->_Parent;
-  if (param_1 == p_Var2->_Right) {
+  p_Var2 = _Wherenode->_Parent;
+  if (_Wherenode == p_Var2->_Right) {
     p_Var2->_Right = p_Var1;
-    p_Var1->_Right = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Right = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
   p_Var2->_Left = p_Var1;
-  p_Var1->_Right = param_1;
-  param_1->_Parent = p_Var1;
+  p_Var1->_Right = _Wherenode;
+  _Wherenode->_Parent = p_Var1;
   return;
 }
 
@@ -2321,7 +2322,7 @@ std::
 _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>
 ::_Rrotate(_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>
            *this,_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-                 *param_1)
+                 *_Wherenode)
 
 {
   _Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
@@ -2329,28 +2330,28 @@ _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::A
   _Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
   *p_Var2;
   
-  p_Var1 = param_1->_Left;
-  param_1->_Left = p_Var1->_Right;
+  p_Var1 = _Wherenode->_Left;
+  _Wherenode->_Left = p_Var1->_Right;
   if (p_Var1->_Right->_Isnil == '\0') {
-    p_Var1->_Right->_Parent = param_1;
+    p_Var1->_Right->_Parent = _Wherenode;
   }
-  p_Var1->_Parent = param_1->_Parent;
-  if (param_1 == this->_Myhead->_Parent) {
+  p_Var1->_Parent = _Wherenode->_Parent;
+  if (_Wherenode == this->_Myhead->_Parent) {
     this->_Myhead->_Parent = p_Var1;
-    p_Var1->_Right = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Right = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
-  p_Var2 = param_1->_Parent;
-  if (param_1 == p_Var2->_Right) {
+  p_Var2 = _Wherenode->_Parent;
+  if (_Wherenode == p_Var2->_Right) {
     p_Var2->_Right = p_Var1;
-    p_Var1->_Right = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Right = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
   p_Var2->_Left = p_Var1;
-  p_Var1->_Right = param_1;
-  param_1->_Parent = p_Var1;
+  p_Var1->_Right = _Wherenode;
+  _Wherenode->_Parent = p_Var1;
   return;
 }
 
@@ -2375,12 +2376,12 @@ undefined *
 
 // 142844CE0  __abi_winrt_throw_on_disposed  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:557)
 
-void __cdecl __abi_winrt_throw_on_disposed(bool param_1)
+void __cdecl __abi_winrt_throw_on_disposed(bool isDisposed)
 
 {
   code *pcVar1;
   
-  if (param_1) {
+  if (isDisposed) {
     __abi_WinRTraiseObjectDisposedException();
     pcVar1 = (code *)swi(3);
     (*pcVar1)();
@@ -2422,7 +2423,7 @@ std::
 _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>
 ::_Extract(_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>
            *this,_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                 param_1)
+                 _Where)
 
 {
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
@@ -2442,9 +2443,9 @@ _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::A
   _Var8;
   
   _Var6 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-            *)((longlong)param_1 + 0x10);
+            *)((longlong)_Where + 0x10);
   p_Var1 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-            *)((longlong)param_1 + 0x10);
+            *)((longlong)_Where + 0x10);
   if (*(char *)((longlong)_Var6 + 0x19) == '\0') {
     cVar2 = *(char *)((longlong)
                       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
@@ -2463,10 +2464,10 @@ _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::A
   else {
     cVar2 = *(char *)((longlong)
                       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                        *)((longlong)param_1 + 8) + 0x19);
+                        *)((longlong)_Where + 8) + 0x19);
     _Var8 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-              *)((longlong)param_1 + 8);
-    _Var7 = param_1;
+              *)((longlong)_Where + 8);
+    _Var7 = _Where;
     while ((_Var6 = _Var8, cVar2 == '\0' &&
            (_Var7 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
                        *)((longlong)_Var6 + 0x10)))) {
@@ -2479,15 +2480,15 @@ _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::A
     }
   }
   _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-            *)param_1;
+            *)_Where;
   _Var8 = *p_Var1;
   if (((*(char *)((longlong)_Var7 + 0x19) == '\0') &&
       (_Var8 = _Var7, *(char *)((longlong)*p_Var1 + 0x19) == '\0')) &&
      (_Var8 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                *)((longlong)_Var6 + 0x10), _Var6 != param_1)) {
+                *)((longlong)_Var6 + 0x10), _Var6 != _Where)) {
     *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
       *)((longlong)_Var7 + 8) = _Var6;
-    *(longlong *)_Var6 = *(longlong *)param_1;
+    *(longlong *)_Var6 = *(longlong *)_Where;
     _Var7 = _Var6;
     if (_Var6 != *p_Var1) {
       _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
@@ -2504,15 +2505,15 @@ _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::A
         *)((longlong)*p_Var1 + 8) = _Var6;
     }
     if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-         )this->_Myhead->_Parent == param_1) {
+         )this->_Myhead->_Parent == _Where) {
       this->_Myhead->_Parent =
            (_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
             *)_Var6;
     }
     else {
       p_Var1 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                 **)((longlong)param_1 + 8);
-      if (*p_Var1 == param_1) {
+                 **)((longlong)_Where + 8);
+      if (*p_Var1 == _Where) {
         *p_Var1 = _Var6;
       }
       else {
@@ -2522,26 +2523,26 @@ _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::A
     *(_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
       **)((longlong)_Var6 + 8) =
          *(_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-           **)((longlong)param_1 + 8);
+           **)((longlong)_Where + 8);
     cVar2 = *(char *)((longlong)_Var6 + 0x18);
-    *(char *)((longlong)_Var6 + 0x18) = *(char *)((longlong)param_1 + 0x18);
-    *(char *)((longlong)param_1 + 0x18) = cVar2;
+    *(char *)((longlong)_Var6 + 0x18) = *(char *)((longlong)_Where + 0x18);
+    *(char *)((longlong)_Where + 0x18) = cVar2;
   }
   else {
     _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-              *)((longlong)param_1 + 8);
+              *)((longlong)_Where + 8);
     if (*(char *)((longlong)_Var8 + 0x19) == '\0') {
       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
         *)((longlong)_Var8 + 8) = _Var7;
     }
     if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-         )this->_Myhead->_Parent == param_1) {
+         )this->_Myhead->_Parent == _Where) {
       this->_Myhead->_Parent =
            (_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
             *)_Var8;
     }
     else if (*(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-               *)_Var7 == param_1) {
+               *)_Var7 == _Where) {
       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
         *)_Var7 = _Var8;
     }
@@ -2550,7 +2551,7 @@ _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::A
         *)((longlong)_Var7 + 0x10) = _Var8;
     }
     if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-         )this->_Myhead->_Left == param_1) {
+         )this->_Myhead->_Left == _Where) {
       _Var6 = _Var7;
       if (*(char *)((longlong)_Var8 + 0x19) == '\0') {
         cVar2 = *(char *)((longlong)
@@ -2572,7 +2573,7 @@ _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::A
     }
     p_Var4 = this->_Myhead;
     if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-         )p_Var4->_Right == param_1) {
+         )p_Var4->_Right == _Where) {
       if (*(char *)((longlong)_Var8 + 0x19) == '\0') {
         cVar2 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
@@ -2597,7 +2598,7 @@ _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::A
       }
     }
   }
-  if (*(char *)((longlong)param_1 + 0x18) == '\x01') {
+  if (*(char *)((longlong)_Where + 0x18) == '\x01') {
     if (_Var8 != (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
                   )this->_Myhead->_Parent) {
       do {
@@ -2712,7 +2713,7 @@ LAB_14283b849:
     this->_Mysize = this->_Mysize - 1;
   }
   return (_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-          *)param_1;
+          *)_Where;
 }
 
 
@@ -2720,7 +2721,7 @@ LAB_14283b849:
 
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
-void __thiscall ApplicationViewProxy::Restart(ApplicationViewProxy *this,int param_1)
+void __thiscall ApplicationViewProxy::Restart(ApplicationViewProxy *this,int __formal)
 
 {
   BootPrintf("ApplicationViewProxy::Restart");
@@ -2734,7 +2735,7 @@ void __thiscall ApplicationViewProxy::Restart(ApplicationViewProxy *this,int par
 
 void __thiscall
 ApplicationViewProxy::OnSuspending
-          (ApplicationViewProxy *this,Object *param_1,SuspendingEventArgs *param_2)
+          (ApplicationViewProxy *this,Object *sender,SuspendingEventArgs *args)
 
 {
   longlong *plVar1;
@@ -2752,7 +2753,7 @@ ApplicationViewProxy::OnSuspending
   bVar3 = BootIsServicingError();
   if ((!bVar3) && (this->m_pViewEx != (IFrameworkViewEx *)0x0)) {
     local_res20 = (longlong *)0x0;
-    iVar4 = (**(code **)(*(longlong *)param_2 + 0x30))(param_2,&local_res20);
+    iVar4 = (**(code **)(*(longlong *)args + 0x30))(args,&local_res20);
     plVar1 = local_res20;
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -2781,7 +2782,7 @@ ApplicationViewProxy::OnSuspending
     local_20 = plVar2;
     local_30 = (longlong *)0x0;
     (**(code **)(*plVar1 + 0x10))(plVar1);
-    iVar4 = (**(code **)(*(longlong *)this->m_pViewEx + 0x38))(this->m_pViewEx,param_1,param_2);
+    iVar4 = (**(code **)(*(longlong *)this->m_pViewEx + 0x38))(this->m_pViewEx,sender,args);
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
@@ -2802,20 +2803,20 @@ ApplicationViewProxy::OnSuspending
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
 void __thiscall
-ApplicationViewProxy::OnResuming(ApplicationViewProxy *this,Object *param_1,Object *param_2)
+ApplicationViewProxy::OnResuming(ApplicationViewProxy *this,Object *sender,Object *args)
 
 {
   IFrameworkViewEx *pIVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
   
   BootPrintf("ApplicationViewProxy::OnResuming");
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pIVar1 = this->m_pViewEx, pIVar1 != (IFrameworkViewEx *)0x0)) {
-    iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x40))(pIVar1,param_1,param_2);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x40))(pIVar1,sender,args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -2828,48 +2829,48 @@ ApplicationViewProxy::OnResuming(ApplicationViewProxy *this,Object *param_1,Obje
 
 void __thiscall
 ApplicationViewProxy::OnResourceAvailabilityChanged
-          (ApplicationViewProxy *this,Object *param_1,Object *param_2)
+          (ApplicationViewProxy *this,Object *sender,Object *args)
 
 {
   CoreDispatcher *pCVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
+  DispatchedHandler *pDVar3;
   DispatchedHandler *pDVar4;
-  DispatchedHandler *pDVar5;
   DispatchedHandler *local_res20;
-  undefined8 uVar6;
+  undefined8 uVar5;
   <lambda_1277043a827c07a3770b2c86c1b17067> local_40;
   
-  uVar6 = 0xfffffffffffffffe;
-  if (param_1 != (Object *)0x0) {
-    (**(code **)((longlong)*param_1 + 8))(param_1);
+  uVar5 = 0xfffffffffffffffe;
+  if (sender != (Object *)0x0) {
+    (**(code **)((longlong)*sender + 8))(sender);
   }
-  if (param_2 != (Object *)0x0) {
-    (**(code **)((longlong)*param_2 + 8))(param_2);
+  if (args != (Object *)0x0) {
+    (**(code **)((longlong)*args + 8))(args);
   }
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pCVar1 = this->m_dispatcher, pCVar1 != (CoreDispatcher *)0x0)) {
-    pDVar4 = Platform::Details::Heap::Allocate(0x18,0x130);
-    local_res20 = pDVar4;
+    pDVar3 = Platform::Details::Heap::Allocate(0x18,0x130);
+    local_res20 = pDVar3;
     (**(code **)(this->_padding_ + 8))(this);
     local_40.__this = this;
-    if (param_1 != (Object *)0x0) {
-      (**(code **)((longlong)*param_1 + 8))(param_1);
+    if (sender != (Object *)0x0) {
+      (**(code **)((longlong)*sender + 8))(sender);
     }
-    local_40.sender = param_1;
-    if (param_2 != (Object *)0x0) {
-      (**(code **)((longlong)*param_2 + 8))(param_2);
+    local_40.sender = sender;
+    if (args != (Object *)0x0) {
+      (**(code **)((longlong)*args + 8))(args);
     }
-    local_40.args = param_2;
-    pDVar5 = Windows::UI::Core::DispatchedHandler::
+    local_40.args = args;
+    pDVar4 = Windows::UI::Core::DispatchedHandler::
              DispatchedHandler<<lambda_1277043a827c07a3770b2c86c1b17067>_>
-                       (pDVar4,&local_40,Any,false);
+                       (pDVar3,&local_40,Any,false);
     local_res20 = (DispatchedHandler *)0x0;
-    iVar3 = (**(code **)(*(longlong *)pCVar1 + 0x40))(pCVar1,0,pDVar5,&local_res20,uVar6,pDVar5);
-    pDVar4 = local_res20;
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pCVar1 + 0x40))(pCVar1,0,pDVar4,&local_res20,uVar5,pDVar4);
+    pDVar3 = local_res20;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_res20 != (DispatchedHandler *)0x0) {
       (**(code **)(local_res20->_padding_ + 8))();
@@ -2877,18 +2878,18 @@ ApplicationViewProxy::OnResourceAvailabilityChanged
     if (local_res20 != (DispatchedHandler *)0x0) {
       (**(code **)(local_res20->_padding_ + 0x10))();
     }
+    if (pDVar3 != (DispatchedHandler *)0x0) {
+      (**(code **)(pDVar3->_padding_ + 0x10))(pDVar3);
+    }
     if (pDVar4 != (DispatchedHandler *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
-    if (pDVar5 != (DispatchedHandler *)0x0) {
-      (**(code **)(pDVar5->_padding_ + 0x10))(pDVar5);
-    }
   }
-  if (param_1 != (Object *)0x0) {
-    (**(code **)((longlong)*param_1 + 0x10))(param_1);
+  if (sender != (Object *)0x0) {
+    (**(code **)((longlong)*sender + 0x10))(sender);
   }
-  if (param_2 != (Object *)0x0) {
-    (**(code **)((longlong)*param_2 + 0x10))(param_2);
+  if (args != (Object *)0x0) {
+    (**(code **)((longlong)*args + 0x10))(args);
   }
   return;
 }
@@ -2899,19 +2900,19 @@ ApplicationViewProxy::OnResourceAvailabilityChanged
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
 void __thiscall
-ApplicationViewProxy::OnKeyUp(ApplicationViewProxy *this,CoreWindow *param_1,KeyEventArgs *param_2)
+ApplicationViewProxy::OnKeyUp(ApplicationViewProxy *this,CoreWindow *sender,KeyEventArgs *args)
 
 {
   IFrameworkViewEx *pIVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
   
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pIVar1 = this->m_pViewEx, pIVar1 != (IFrameworkViewEx *)0x0)) {
-    iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x58))(pIVar1,param_1,param_2);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x58))(pIVar1,sender,args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -2923,20 +2924,19 @@ ApplicationViewProxy::OnKeyUp(ApplicationViewProxy *this,CoreWindow *param_1,Key
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
 void __thiscall
-ApplicationViewProxy::OnKeyDown
-          (ApplicationViewProxy *this,CoreWindow *param_1,KeyEventArgs *param_2)
+ApplicationViewProxy::OnKeyDown(ApplicationViewProxy *this,CoreWindow *sender,KeyEventArgs *args)
 
 {
   IFrameworkViewEx *pIVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
   
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pIVar1 = this->m_pViewEx, pIVar1 != (IFrameworkViewEx *)0x0)) {
-    iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x50))(pIVar1,param_1,param_2);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x50))(pIVar1,sender,args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -2949,19 +2949,19 @@ ApplicationViewProxy::OnKeyDown
 
 void __thiscall
 ApplicationViewProxy::OnCharacterReceived
-          (ApplicationViewProxy *this,CoreWindow *param_1,CharacterReceivedEventArgs *param_2)
+          (ApplicationViewProxy *this,CoreWindow *sender,CharacterReceivedEventArgs *args)
 
 {
   IFrameworkViewEx *pIVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
   
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pIVar1 = this->m_pViewEx, pIVar1 != (IFrameworkViewEx *)0x0)) {
-    iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x60))(pIVar1,param_1,param_2);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x60))(pIVar1,sender,args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -2974,19 +2974,19 @@ ApplicationViewProxy::OnCharacterReceived
 
 void __thiscall
 ApplicationViewProxy::OnAcceleratorKeyActivated
-          (ApplicationViewProxy *this,CoreDispatcher *param_1,AcceleratorKeyEventArgs *param_2)
+          (ApplicationViewProxy *this,CoreDispatcher *sender,AcceleratorKeyEventArgs *args)
 
 {
   IFrameworkViewEx *pIVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
   
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pIVar1 = this->m_pViewEx, pIVar1 != (IFrameworkViewEx *)0x0)) {
-    iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x68))(pIVar1,param_1,param_2);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x68))(pIVar1,sender,args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -2999,19 +2999,19 @@ ApplicationViewProxy::OnAcceleratorKeyActivated
 
 void __thiscall
 ApplicationViewProxy::OnPointerPressed
-          (ApplicationViewProxy *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (ApplicationViewProxy *this,CoreWindow *sender,PointerEventArgs *args)
 
 {
   IFrameworkViewEx *pIVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
   
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pIVar1 = this->m_pViewEx, pIVar1 != (IFrameworkViewEx *)0x0)) {
-    iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x88))(pIVar1,param_1,param_2);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x88))(pIVar1,sender,args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -3024,19 +3024,19 @@ ApplicationViewProxy::OnPointerPressed
 
 void __thiscall
 ApplicationViewProxy::OnPointerMoved
-          (ApplicationViewProxy *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (ApplicationViewProxy *this,CoreWindow *sender,PointerEventArgs *args)
 
 {
   IFrameworkViewEx *pIVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
   
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pIVar1 = this->m_pViewEx, pIVar1 != (IFrameworkViewEx *)0x0)) {
-    iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x90))(pIVar1,param_1,param_2);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x90))(pIVar1,sender,args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -3049,19 +3049,19 @@ ApplicationViewProxy::OnPointerMoved
 
 void __thiscall
 ApplicationViewProxy::OnPointerWheelChanged
-          (ApplicationViewProxy *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (ApplicationViewProxy *this,CoreWindow *sender,PointerEventArgs *args)
 
 {
   IFrameworkViewEx *pIVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
   
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pIVar1 = this->m_pViewEx, pIVar1 != (IFrameworkViewEx *)0x0)) {
-    iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x98))(pIVar1,param_1,param_2);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x98))(pIVar1,sender,args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -3074,19 +3074,19 @@ ApplicationViewProxy::OnPointerWheelChanged
 
 void __thiscall
 ApplicationViewProxy::OnPointerReleased
-          (ApplicationViewProxy *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (ApplicationViewProxy *this,CoreWindow *sender,PointerEventArgs *args)
 
 {
   IFrameworkViewEx *pIVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
   
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pIVar1 = this->m_pViewEx, pIVar1 != (IFrameworkViewEx *)0x0)) {
-    iVar3 = (**(code **)(*(longlong *)pIVar1 + 0xa0))(pIVar1,param_1,param_2);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0xa0))(pIVar1,sender,args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -3099,19 +3099,19 @@ ApplicationViewProxy::OnPointerReleased
 
 void __thiscall
 ApplicationViewProxy::OnPointerExited
-          (ApplicationViewProxy *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (ApplicationViewProxy *this,CoreWindow *sender,PointerEventArgs *args)
 
 {
   IFrameworkViewEx *pIVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
   
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pIVar1 = this->m_pViewEx, pIVar1 != (IFrameworkViewEx *)0x0)) {
-    iVar3 = (**(code **)(*(longlong *)pIVar1 + 0xa8))(pIVar1,param_1,param_2);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0xa8))(pIVar1,sender,args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -3213,38 +3213,38 @@ _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^,Windows::Foundation::AsyncAct
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
-  IAsyncAction *pIVar4;
+  long __hrArg;
+  int __hrArg_00;
+  IAsyncAction *pIVar2;
   undefined4 *in_RDX;
   longlong *local_res8 [2];
   IAsyncAction *local_res18;
   longlong *local_res20;
-  undefined8 uVar5;
+  undefined8 uVar3;
   
-  uVar5 = 0xfffffffffffffffe;
-  pIVar4 = Platform::Agile<Windows::Foundation::IAsyncAction_^,1>::Get
+  uVar3 = 0xfffffffffffffffe;
+  pIVar2 = Platform::Agile<Windows::Foundation::IAsyncAction_^,1>::Get
                      ((Agile<Windows::Foundation::IAsyncAction__,1> *)((longlong)this + 0x20));
   local_res8[0] = (longlong *)0x0;
-  local_res18 = pIVar4;
-  if ((pIVar4 != (IAsyncAction *)0x0) &&
-     (lVar2 = (*(code *)**(undefined8 **)pIVar4)
-                        (pIVar4,&__uuidof__AUIAsyncInfo_Foundation_Windows__,local_res8,
-                         (code *)**(undefined8 **)pIVar4,uVar5), lVar2 < 0)) {
+  local_res18 = pIVar2;
+  if ((pIVar2 != (IAsyncAction *)0x0) &&
+     (__hrArg = (*(code *)**(undefined8 **)pIVar2)
+                          (pIVar2,&__uuidof__AUIAsyncInfo_Foundation_Windows__,local_res8,
+                           (code *)**(undefined8 **)pIVar2,uVar3), __hrArg < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   plVar1 = local_res8[0];
   *in_RDX = 0;
   local_res20 = local_res8[0];
-  iVar3 = (**(code **)(*local_res8[0] + 0x40))(local_res8[0]);
-  if (iVar3 < 0) {
+  __hrArg_00 = (**(code **)(*local_res8[0] + 0x40))(local_res8[0]);
+  if (__hrArg_00 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(__hrArg_00);
   }
   (**(code **)(*plVar1 + 0x10))(plVar1);
-  if (pIVar4 != (IAsyncAction *)0x0) {
-    (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
+  if (pIVar2 != (IAsyncAction *)0x0) {
+    (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
   }
   return (HResult)(int)in_RDX;
 }
@@ -3256,19 +3256,19 @@ _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^,Windows::Foundation::AsyncAct
 
 void __thiscall
 ApplicationViewProxy::OnWindowActivatedChanged
-          (ApplicationViewProxy *this,CoreWindow *param_1,WindowActivatedEventArgs *param_2)
+          (ApplicationViewProxy *this,CoreWindow *sender,WindowActivatedEventArgs *args)
 
 {
   IFrameworkViewEx *pIVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
   
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pIVar1 = this->m_pViewEx, pIVar1 != (IFrameworkViewEx *)0x0)) {
-    iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x78))(pIVar1,param_1,param_2);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x78))(pIVar1,sender,args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -3325,19 +3325,19 @@ _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^,Windows::Foundation::AsyncAct
 
 void __thiscall
 ApplicationViewProxy::OnWindowClosed
-          (ApplicationViewProxy *this,CoreWindow *param_1,CoreWindowEventArgs *param_2)
+          (ApplicationViewProxy *this,CoreWindow *sender,CoreWindowEventArgs *args)
 
 {
   IFrameworkViewEx *pIVar1;
   bool bVar2;
-  int iVar3;
+  int __hrArg;
   
   bVar2 = BootIsServicingError();
   if ((!bVar2) && (pIVar1 = this->m_pViewEx, pIVar1 != (IFrameworkViewEx *)0x0)) {
-    iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x70))(pIVar1,param_1,param_2);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x70))(pIVar1,sender,args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -3407,15 +3407,16 @@ _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^,Windows::Foundation::AsyncAct
 
 // 14282EAC0  operator_delete  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:853)
 
-void __cdecl Platform::Details::__abi_CaptureBase::operator_delete(void *param_1,void *param_2)
+void __cdecl
+Platform::Details::__abi_CaptureBase::operator_delete(void *__ptrArg,void *__pSmallCaptureArg)
 
 {
   undefined8 in_R8;
   undefined8 in_R9;
   
-  (*(code *)**(undefined8 **)param_1)(param_1,0,in_R8,in_R9,0xfffffffffffffffe);
-  if (param_1 != param_2) {
-    Heap::Free(param_1);
+  (*(code *)**(undefined8 **)__ptrArg)(__ptrArg,0,in_R8,in_R9,0xfffffffffffffffe);
+  if (__ptrArg != __pSmallCaptureArg) {
+    Heap::Free(__ptrArg);
   }
   return;
 }
@@ -3445,7 +3446,7 @@ _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^,Windows::Foundation::AsyncAct
 
 void __thiscall
 ApplicationViewProxy::OnVisibilityChanged
-          (ApplicationViewProxy *this,CoreWindow *param_1,VisibilityChangedEventArgs *param_2)
+          (ApplicationViewProxy *this,CoreWindow *sender,VisibilityChangedEventArgs *args)
 
 {
   IFrameworkViewEx *pIVar1;
@@ -3457,13 +3458,13 @@ ApplicationViewProxy::OnVisibilityChanged
   if (!bVar2) {
     pIVar1 = this->m_pViewEx;
     if (pIVar1 != (IFrameworkViewEx *)0x0) {
-      iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x80))(pIVar1,param_1,param_2);
+      iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x80))(pIVar1,sender,args);
       if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar3);
       }
     }
-    iVar3 = (**(code **)(*(longlong *)param_2 + 0x30))(param_2,local_res20);
+    iVar3 = (**(code **)(*(longlong *)args + 0x30))(args,local_res20);
     if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -3480,53 +3481,53 @@ void __thiscall
 Concurrency::details::
 _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^,Windows::Foundation::AsyncActionCompletedHandler,unsigned_char>
 ::Completed::[Windows::Foundation::IAsyncOperation<unsigned_char>]::set
-          (void *this,AsyncOperationCompletedHandler<unsigned_char> *param_1)
+          (void *this,AsyncOperationCompletedHandler<unsigned_char> *_Value)
 
 {
-  int iVar1;
-  IAsyncAction *pIVar2;
-  AsyncActionCompletedHandler *pAVar3;
-  AsyncOperationCompletedHandler<unsigned_char> *pAVar4;
+  int __hrArg;
+  IAsyncAction *pIVar1;
+  AsyncActionCompletedHandler *pAVar2;
+  AsyncOperationCompletedHandler<unsigned_char> *pAVar3;
   void *local_res8;
   IAsyncAction *local_res10;
   AsyncActionCompletedHandler *local_res18;
-  undefined8 uVar5;
+  undefined8 uVar4;
   
-  uVar5 = 0xfffffffffffffffe;
-  pAVar4 = *(AsyncOperationCompletedHandler<unsigned_char> **)((longlong)this + 0x40);
-  if (param_1 != pAVar4) {
-    if (param_1 != (AsyncOperationCompletedHandler<unsigned_char> *)0x0) {
-      (**(code **)(param_1->_padding_ + 8))(param_1);
-      pAVar4 = *(AsyncOperationCompletedHandler<unsigned_char> **)((longlong)this + 0x40);
+  uVar4 = 0xfffffffffffffffe;
+  pAVar3 = *(AsyncOperationCompletedHandler<unsigned_char> **)((longlong)this + 0x40);
+  if (_Value != pAVar3) {
+    if (_Value != (AsyncOperationCompletedHandler<unsigned_char> *)0x0) {
+      (**(code **)(_Value->_padding_ + 8))(_Value);
+      pAVar3 = *(AsyncOperationCompletedHandler<unsigned_char> **)((longlong)this + 0x40);
     }
-    if (pAVar4 != (AsyncOperationCompletedHandler<unsigned_char> *)0x0) {
-      (**(code **)(pAVar4->_padding_ + 0x10))();
+    if (pAVar3 != (AsyncOperationCompletedHandler<unsigned_char> *)0x0) {
+      (**(code **)(pAVar3->_padding_ + 0x10))();
     }
-    *(AsyncOperationCompletedHandler<unsigned_char> **)((longlong)this + 0x40) = param_1;
+    *(AsyncOperationCompletedHandler<unsigned_char> **)((longlong)this + 0x40) = _Value;
   }
-  pIVar2 = Platform::Agile<Windows::Foundation::IAsyncAction_^,1>::Get
+  pIVar1 = Platform::Agile<Windows::Foundation::IAsyncAction_^,1>::Get
                      ((Agile<Windows::Foundation::IAsyncAction__,1> *)((longlong)this + 0x20));
-  local_res10 = pIVar2;
-  pAVar3 = Platform::Details::Heap::Allocate(0x18,0x130);
-  local_res18 = pAVar3;
+  local_res10 = pIVar1;
+  pAVar2 = Platform::Details::Heap::Allocate(0x18,0x130);
+  local_res18 = pAVar2;
   if (this != (void *)0x0) {
     (**(code **)(*(longlong *)this + 8))(this);
   }
   local_res8 = this;
-  pAVar3 = Windows::Foundation::AsyncActionCompletedHandler::
+  pAVar2 = Windows::Foundation::AsyncActionCompletedHandler::
            AsyncActionCompletedHandler<<lambda_af8508c7722addee579d0ffcec46034b>_>
-                     (pAVar3,&local_res8,2,0,uVar5);
-  local_res18 = pAVar3;
-  iVar1 = (**(code **)(*(longlong *)pIVar2 + 0x30))(pIVar2,pAVar3);
-  if (-1 < iVar1) {
-    if (pAVar3 != (AsyncActionCompletedHandler *)0x0) {
-      (**(code **)(pAVar3->_padding_ + 0x10))(pAVar3);
+                     (pAVar2,&local_res8,2,0,uVar4);
+  local_res18 = pAVar2;
+  __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x30))(pIVar1,pAVar2);
+  if (-1 < __hrArg) {
+    if (pAVar2 != (AsyncActionCompletedHandler *)0x0) {
+      (**(code **)(pAVar2->_padding_ + 0x10))(pAVar2);
     }
-    (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
+    (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3537,13 +3538,13 @@ KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> * __thisca
 Platform::Collections::Details::
 KeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>::
 KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>
-          (KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *this,
-          String **param_1,Agile<Windows::Storage::Streams::IBuffer__,1> *param_2)
+          (KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *this,String **key,
+          Agile<Windows::Storage::Streams::IBuffer__,1> *value)
 
 {
-  int iVar1;
-  String *pSVar2;
-  IBuffer *pIVar3;
+  int __hrArg;
+  String *pSVar1;
+  IBuffer *object;
   String *local_res10;
   
   Object::Object((Object *)&this->_padding_);
@@ -3573,22 +3574,22 @@ KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
-  pSVar2 = (String *)0x0;
-  if ((*param_1 != (String *)0x0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(*param_1,&local_res10), pSVar2 = local_res10,
-     iVar1 < 0)) {
+  pSVar1 = (String *)0x0;
+  if ((*key != (String *)0x0) &&
+     (__hrArg = __Platform_WindowsDuplicateString(*key,&local_res10), pSVar1 = local_res10,
+     __hrArg < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
-  this->m_key = pSVar2;
+  this->m_key = pSVar1;
   (this->m_value)._object = (IBuffer *)0x0;
   (this->m_value)._contextCallback.ptr_ = (IUnknown *)0x0;
   (this->m_value)._contextToken = 0;
   (this->m_value)._agileState = Unknown;
-  pIVar3 = Agile<Windows::Storage::Streams::IBuffer_^,1>::Get(param_2);
-  Agile<Windows::Storage::Streams::IBuffer_^,1>::SetObject(&this->m_value,pIVar3);
-  if (pIVar3 != (IBuffer *)0x0) {
-    (**(code **)((longlong)*pIVar3 + 0x10))(pIVar3);
+  object = Agile<Windows::Storage::Streams::IBuffer_^,1>::Get(value);
+  Agile<Windows::Storage::Streams::IBuffer_^,1>::SetObject(&this->m_value,object);
+  if (object != (IBuffer *)0x0) {
+    (**(code **)((longlong)*object + 0x10))(object);
   }
   return this;
 }
@@ -3603,18 +3604,18 @@ Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   String *local_res8 [4];
   
   if (*(longlong *)((longlong)this + 0x28) == 0) {
     return (String *)0x0;
   }
-  iVar1 = __Platform_WindowsDuplicateString(*(longlong *)((longlong)this + 0x28),local_res8);
-  if (-1 < iVar1) {
+  __hrArg = __Platform_WindowsDuplicateString(*(longlong *)((longlong)this + 0x28),local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3627,10 +3628,10 @@ void __thiscall ApplicationViewProxy::DetermineExecutableName(ApplicationViewPro
 {
   char *lpFilename;
   DWORD DVar1;
-  long lVar2;
-  int iVar3;
-  longlong lVar4;
-  undefined8 uVar5;
+  long __hrArg;
+  int iVar2;
+  longlong lVar3;
+  undefined8 uVar4;
   longlong local_res8;
   longlong *local_res10;
   undefined8 local_res18;
@@ -3641,11 +3642,11 @@ void __thiscall ApplicationViewProxy::DetermineExecutableName(ApplicationViewPro
   memset(lpFilename,0,0x400);
   DVar1 = GetModuleFileNameA((HMODULE)0x0,lpFilename,0x400);
   if (DVar1 != 0) {
-    lVar4 = -1;
+    lVar3 = -1;
     do {
-      lVar4 = lVar4 + 1;
-    } while (lpFilename[lVar4] != '\0');
-    if (lVar4 != 0) goto LAB_1428313f0;
+      lVar3 = lVar3 + 1;
+    } while (lpFilename[lVar3] != '\0');
+    if (lVar3 != 0) goto LAB_1428313f0;
   }
   BootError(eBootErrorStartup,"%s: Failed to find valid application/executable name (%d)!");
 LAB_1428313f0:
@@ -3661,24 +3662,24 @@ LAB_1428313f0:
   local_40[0].__j = '^';
   local_40[0].__k = 0xd1;
   local_res10 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.ApplicationModel.Core.CoreApplication",local_40,&local_res10);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.ApplicationModel.Core.CoreApplication",local_40,&local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = 0;
-  iVar3 = (**(code **)(*local_res10 + 0x30))(local_res10,&local_res8);
-  if (iVar3 < 0) {
+  iVar2 = (**(code **)(*local_res10 + 0x30))(local_res10,&local_res8);
+  if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(iVar2);
   }
-  uVar5 = 0;
+  uVar4 = 0;
   if ((local_res8 != 0) &&
-     (iVar3 = __Platform_WindowsDuplicateString(local_res8,&local_res18), uVar5 = local_res18,
-     iVar3 < 0)) {
+     (iVar2 = __Platform_WindowsDuplicateString(local_res8,&local_res18), uVar4 = local_res18,
+     iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(iVar2);
   }
   __Platform_WindowsDeleteString(local_res8);
   local_res20 = 0;
@@ -3689,11 +3690,11 @@ LAB_1428313f0:
     (**(code **)(*local_res10 + 0x10))();
   }
   local_res8 = 0;
-  local_res18 = uVar5;
+  local_res18 = uVar4;
   __Platform_WindowsDeleteString(0);
-  __Platform_WindowsGetStringRawBuffer(uVar5,0);
+  __Platform_WindowsGetStringRawBuffer(uVar4,0);
   BootPrintf("Executable \"%s\" (appId \"%S\").");
-  __Platform_WindowsDeleteString(uVar5);
+  __Platform_WindowsDeleteString(uVar4);
   return;
 }
 
@@ -3725,15 +3726,15 @@ Platform::Details::__abi_FunctorCapture<<lambda_1277043a827c07a3770b2c86c1b17067
 
 {
   IFrameworkViewEx *pIVar1;
-  int iVar2;
+  int __hrArg;
   
   pIVar1 = ((this->functor).__this)->m_pViewEx;
   if (pIVar1 != (IFrameworkViewEx *)0x0) {
-    iVar2 = (**(code **)(*(longlong *)pIVar1 + 0x48))
-                      (pIVar1,(this->functor).sender,(this->functor).args);
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x48))
+                        (pIVar1,(this->functor).sender,(this->functor).args);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -3745,12 +3746,12 @@ Platform::Details::__abi_FunctorCapture<<lambda_1277043a827c07a3770b2c86c1b17067
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_a62f08097dcfd797ec94d6ec04324280>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_1,
-        AsyncStatus param_2)
+::Invoke(void *this,IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *<__args_0>,
+        AsyncStatus <__args_1>)
 
 {
   <lambda_a62f08097dcfd797ec94d6ec04324280>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -3760,18 +3761,18 @@ __abi_FunctorCapture<<lambda_a62f08097dcfd797ec94d6ec04324280>,void,Windows::Fou
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_af8508c7722addee579d0ffcec46034b>,void,Windows::Foundation::IAsyncAction_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncAction *param_1,AsyncStatus param_2)
+::Invoke(void *this,IAsyncAction *<__args_0>,AsyncStatus <__args_1>)
 
 {
   longlong lVar1;
   longlong *plVar2;
-  int iVar3;
-  longlong lVar4;
+  int __hrArg;
+  longlong lVar3;
   
   lVar1 = *(longlong *)((longlong)this + 8);
-  lVar4 = lVar1 + 8;
+  lVar3 = lVar1 + 8;
   if (lVar1 == 0) {
-    lVar4 = 0;
+    lVar3 = 0;
   }
   plVar2 = *(longlong **)(lVar1 + 0x40);
   if ((undefined **)*plVar2 ==
@@ -3782,10 +3783,10 @@ __abi_FunctorCapture<<lambda_af8508c7722addee579d0ffcec46034b>,void,Windows::Fou
     (**(code **)(*(longlong *)plVar2[0x25] + 8))();
     return;
   }
-  iVar3 = (*(code *)((undefined **)*plVar2)[3])(plVar2,lVar4);
-  if (iVar3 < 0) {
+  __hrArg = (*(code *)((undefined **)*plVar2)[3])(plVar2,lVar3);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -3796,11 +3797,11 @@ __abi_FunctorCapture<<lambda_af8508c7722addee579d0ffcec46034b>,void,Windows::Fou
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_db80035d952e9a216ce91aaae9489895>,void,Windows::Foundation::IAsyncOperation<unsigned_char>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<unsigned_char> *param_1,AsyncStatus param_2)
+::Invoke(void *this,IAsyncOperation<unsigned_char> *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_db80035d952e9a216ce91aaae9489895>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -3810,56 +3811,56 @@ __abi_FunctorCapture<<lambda_db80035d952e9a216ce91aaae9489895>,void,Windows::Fou
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
 void __thiscall
-ApplicationViewProxy::ProcessLaunchData(ApplicationViewProxy *this,IActivatedEventArgs *param_1)
+ApplicationViewProxy::ProcessLaunchData(ApplicationViewProxy *this,IActivatedEventArgs *args)
 
 {
-  XB3LaunchData *pXVar1;
-  bool bVar2;
-  int iVar3;
-  long lVar4;
-  char *pcVar5;
-  _FILETIME _Var6;
+  XB3LaunchData *launchData;
+  bool bVar1;
+  int iVar2;
+  long lVar3;
+  char *msg;
+  _FILETIME args_00;
   undefined8 in_R9;
-  _FILETIME _Var7;
+  _FILETIME _Var4;
   _FILETIME local_res8;
   _FILETIME local_res10;
-  undefined8 uVar8;
+  undefined8 uVar5;
   
-  uVar8 = 0xfffffffffffffffe;
-  pXVar1 = &this->m_launchData;
-  bVar2 = XB3LaunchDataFileRead(pXVar1);
-  _Var7.dwLowDateTime = 0;
-  _Var7.dwHighDateTime = 0;
+  uVar5 = 0xfffffffffffffffe;
+  launchData = &this->m_launchData;
+  bVar1 = XB3LaunchDataFileRead(launchData);
+  _Var4.dwLowDateTime = 0;
+  _Var4.dwHighDateTime = 0;
   local_res8 = (_FILETIME)((ulonglong)local_res8.dwHighDateTime << 0x20);
-  iVar3 = (**(code **)((longlong)*param_1 + 0x30))(param_1,&local_res8,*param_1,in_R9,uVar8);
-  if (iVar3 < 0) {
+  iVar2 = (**(code **)((longlong)*args + 0x30))(args,&local_res8,*args,in_R9,uVar5);
+  if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(iVar2);
   }
-  if ((!bVar2) && (local_res8.dwLowDateTime == 4)) {
+  if ((!bVar1) && (local_res8.dwLowDateTime == 4)) {
     BootPrintf("ActivationKind::Protocol w/o LaunchData file, assuming MP invite... ");
-    XB3LaunchDataFromProtocolActivation(pXVar1);
+    XB3LaunchDataFromProtocolActivation(launchData);
   }
   BootPrintf("Successfully finished obtaining launch data.");
-  iVar3 = ::remove("T:\\boot.iw8launchdata");
-  if (iVar3 == 0) {
-    pcVar5 = "Removed launchData file \"%s\" .";
+  iVar2 = ::remove("T:\\boot.iw8launchdata");
+  if (iVar2 == 0) {
+    msg = "Removed launchData file \"%s\" .";
   }
   else {
     BootPrintf("Failed to remove launchData file \"%s\", error(%d) ");
-    pcVar5 = "Failed on XB3LaunchDataFileRemove( \"%s\")... !";
+    msg = "Failed on XB3LaunchDataFileRemove( \"%s\")... !";
   }
-  BootPrintf(pcVar5);
-  BootReportLaunchData(pXVar1);
-  iVar3 = (this->m_launchData).timestamp;
-  if (iVar3 != 0) {
+  BootPrintf(msg);
+  BootReportLaunchData(launchData);
+  iVar2 = (this->m_launchData).timestamp;
+  if (iVar2 != 0) {
     GetSystemTimeAsFileTime(&local_res10);
-    lVar4 = FILETIME_to_TIMESTAMP((_FILETIME *)&local_res10);
-    if (lVar4 < iVar3) {
+    lVar3 = FILETIME_to_TIMESTAMP((_FILETIME *)&local_res10);
+    if (lVar3 < iVar2) {
       BootPrintf("Launchdata more current than current FILETIME, ignored!");
     }
     else {
-      if (lVar4 - iVar3 < 0x3d) {
+      if (lVar3 - iVar2 < 0x3d) {
         this->m_validRestartLaunchDataFromFile = true;
         goto LAB_142836d5e;
       }
@@ -3868,7 +3869,7 @@ ApplicationViewProxy::ProcessLaunchData(ApplicationViewProxy *this,IActivatedEve
   }
   if (local_res8.dwLowDateTime == 4) {
     BootPrintf("ActivationKind::Protocol with stale LaunchData file, assuming MP invite... ");
-    XB3LaunchDataFromProtocolActivation(pXVar1);
+    XB3LaunchDataFromProtocolActivation(launchData);
   }
   else {
     this->m_validRestartLaunchDataFromFile = false;
@@ -3878,19 +3879,18 @@ LAB_142836d5e:
      ((this->m_launchData).fromJoinActivitySession != false)) {
     local_res8.dwLowDateTime = 0;
     local_res8.dwHighDateTime = 0;
-    iVar3 = (**(code **)*param_1)
-                      (param_1,&
-                               __uuidof__AUIProtocolActivatedEventArgs_Activation_ApplicationModel_Windows__
-                       ,&local_res8);
-    _Var6 = local_res8;
-    if (iVar3 != 0) {
-      _Var6 = _Var7;
+    iVar2 = (**(code **)*args)(args,&
+                                    __uuidof__AUIProtocolActivatedEventArgs_Activation_ApplicationModel_Windows__
+                               ,&local_res8);
+    args_00 = local_res8;
+    if (iVar2 != 0) {
+      args_00 = _Var4;
     }
-    local_res10 = _Var6;
+    local_res10 = args_00;
     InviteJoinHSM_xb3::HandleIncomingInvitation
-              (&g_invitationHSM,pXVar1,(IProtocolActivatedEventArgs *)_Var6);
-    if (_Var6 != (_FILETIME)0x0) {
-      (**(code **)(*(longlong *)_Var6 + 0x10))(_Var6);
+              (&g_invitationHSM,launchData,(IProtocolActivatedEventArgs *)args_00);
+    if (args_00 != (_FILETIME)0x0) {
+      (**(code **)(*(longlong *)args_00 + 0x10))(args_00);
     }
   }
   return;
@@ -3902,22 +3902,22 @@ LAB_142836d5e:
 
 _IAsyncActionToAsyncOperationConverter * __thiscall
 Concurrency::details::_IAsyncActionToAsyncOperationConverter::_IAsyncActionToAsyncOperationConverter
-          (_IAsyncActionToAsyncOperationConverter *this,IAsyncAction *param_1)
+          (_IAsyncActionToAsyncOperationConverter *this,IAsyncAction *_Operation)
 
 {
   longlong *plVar1;
   longlong *plVar2;
   int iVar3;
-  HRESULT HVar4;
+  HRESULT __hrArg;
   IUnknown *This;
   IUnknown *This_00;
-  IAsyncAction *pIVar5;
+  IAsyncAction *pIVar4;
   undefined8 in_R9;
   longlong *local_res8;
   IUnknown *local_res10;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
+  uVar5 = 0xfffffffffffffffe;
   plVar1 = &this->_padding_;
   local_res8 = plVar1;
   Platform::Object::Object((Object *)&this->_padding_);
@@ -3942,10 +3942,11 @@ Concurrency::details::_IAsyncActionToAsyncOperationConverter::_IAsyncActionToAsy
   *(undefined4 *)&this->_padding_ = 2;
   Platform::Agile<Windows::Foundation::IAsyncAction_^,1>::Release
             ((Agile<Windows::Foundation::IAsyncAction__,1> *)&this->_padding_);
-  if (param_1 != (IAsyncAction *)0x0) {
+  if (_Operation != (IAsyncAction *)0x0) {
     local_res8 = (longlong *)0x0;
-    iVar3 = (*(code *)**(undefined8 **)param_1)
-                      (param_1,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res8,in_R9,uVar6);
+    iVar3 = (*(code *)**(undefined8 **)_Operation)
+                      (_Operation,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res8,in_R9,
+                       uVar5);
     if (iVar3 == 0) {
       *(undefined4 *)&this->_padding_ = 1;
     }
@@ -3965,10 +3966,10 @@ Concurrency::details::_IAsyncActionToAsyncOperationConverter::_IAsyncActionToAsy
           (*This_00->lpVtbl->Release)(This_00);
         }
       }
-      HVar4 = CoGetContextToken((ULONG_PTR *)&this->_padding_);
-      if (HVar4 < 0) {
+      __hrArg = CoGetContextToken((ULONG_PTR *)&this->_padding_);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(HVar4);
+        __abi_WinRTraiseException(__hrArg);
       }
     }
     plVar2 = local_res8;
@@ -3977,16 +3978,16 @@ Concurrency::details::_IAsyncActionToAsyncOperationConverter::_IAsyncActionToAsy
       (**(code **)(*plVar2 + 0x10))();
     }
   }
-  pIVar5 = (IAsyncAction *)this->_padding_;
-  if (param_1 != pIVar5) {
-    if (param_1 != (IAsyncAction *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      pIVar5 = (IAsyncAction *)this->_padding_;
+  pIVar4 = (IAsyncAction *)this->_padding_;
+  if (_Operation != pIVar4) {
+    if (_Operation != (IAsyncAction *)0x0) {
+      (**(code **)(*(longlong *)_Operation + 8))(_Operation);
+      pIVar4 = (IAsyncAction *)this->_padding_;
     }
-    if (pIVar5 != (IAsyncAction *)0x0) {
-      (**(code **)(*(longlong *)pIVar5 + 0x10))();
+    if (pIVar4 != (IAsyncAction *)0x0) {
+      (**(code **)(*(longlong *)pIVar4 + 0x10))();
     }
-    this->_padding_ = (longlong)param_1;
+    this->_padding_ = (longlong)_Operation;
   }
   this->_padding_ = (longlong)vftable;
   *plVar1 = (longlong)vftable;
@@ -4015,18 +4016,18 @@ Concurrency::details::_IAsyncActionToAsyncOperationConverter::[Windows::Foundati
 IAsyncOperation<unsigned_char>]::GetResults(void *this)
 
 {
-  int iVar1;
-  IAsyncAction *pIVar2;
+  int __hrArg;
+  IAsyncAction *pIVar1;
   
-  pIVar2 = Platform::Agile<Windows::Foundation::IAsyncAction_^,1>::Get
+  pIVar1 = Platform::Agile<Windows::Foundation::IAsyncAction_^,1>::Get
                      ((Agile<Windows::Foundation::IAsyncAction__,1> *)((longlong)this + 0x28));
-  iVar1 = (**(code **)(*(longlong *)pIVar2 + 0x40))(pIVar2);
-  if (-1 < iVar1) {
-    (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
+  __hrArg = (**(code **)(*(longlong *)pIVar1 + 0x40))(pIVar1);
+  if (-1 < __hrArg) {
+    (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
     return '\0';
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4040,9 +4041,9 @@ IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,st
 ::
 IteratorForAnyMapView<Platform::String__,Windows::Storage::Streams::IBuffer__,std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
           (IteratorForAnyMapView<Platform::String__,Windows::Storage::Streams::IBuffer__,std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-           *this,shared_ptr<unsigned_int> *param_1,
+           *this,shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-          *param_2)
+          *m)
 
 {
   int *piVar1;
@@ -4077,27 +4078,27 @@ IteratorForAnyMapView<Platform::String__,Windows::Storage::Streams::IBuffer__,st
   }
   *(undefined8 *)&this->m_ctr = 0;
   *(undefined8 *)&(this->m_ctr).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&ctr->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&ctr->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_ctr = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_ctr = *(undefined8 *)ctr;
+  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&ctr->field_0x8;
   *(undefined8 *)&this->m_map = 0;
   *(undefined8 *)&(this->m_map).field_0x8 = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&m->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&m->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_map = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_map).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  this->m_good_ctr = **(uint **)param_1;
+  *(undefined8 *)&this->m_map = *(undefined8 *)m;
+  *(undefined8 *)&(this->m_map).field_0x8 = *(undefined8 *)&m->field_0x8;
+  this->m_good_ctr = **(uint **)ctr;
   this->m_iter = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                   *)**(undefined8 **)param_2;
+                   *)**(undefined8 **)m;
   return this;
 }
 
@@ -4236,7 +4237,7 @@ IIterator<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Win
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
 void __thiscall
-ApplicationViewProxy::ParseApplicationArgs(ApplicationViewProxy *this,IActivatedEventArgs *param_1)
+ApplicationViewProxy::ParseApplicationArgs(ApplicationViewProxy *this,IActivatedEventArgs *args)
 
 {
   EPLMTestStatus EVar1;
@@ -4278,8 +4279,8 @@ ApplicationViewProxy::ParseApplicationArgs(ApplicationViewProxy *this,IActivated
   local_50 = 0xfffffffffffffffe;
   pSVar11 = (String *)0x0;
   local_res18 = (String *)((ulonglong)local_res18 & 0xffffffff00000000);
-  local_res10 = (String *)param_1;
-  iVar3 = (**(code **)((longlong)*param_1 + 0x30))(param_1,&local_res18);
+  local_res10 = (String *)args;
+  iVar3 = (**(code **)((longlong)*args + 0x30))(args,&local_res18);
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar3);
@@ -4319,7 +4320,7 @@ ApplicationViewProxy::ParseApplicationArgs(ApplicationViewProxy *this,IActivated
   this->m_hasLaunchArgs = false;
   local_res20 = (Box<Windows::ApplicationModel::Activation::ActivationKind> *)
                 ((ulonglong)local_res20 & 0xffffffff00000000);
-  iVar3 = (**(code **)((longlong)*param_1 + 0x30))(param_1);
+  iVar3 = (**(code **)((longlong)*args + 0x30))(args);
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar3);
@@ -4328,10 +4329,9 @@ ApplicationViewProxy::ParseApplicationArgs(ApplicationViewProxy *this,IActivated
     BootPrintf("ActivationKind::Launch");
     memset(&this->m_launchData,0,0x920);
     local_88 = (String *)0x0;
-    iVar3 = (**(code **)*param_1)
-                      (param_1,&
-                               __uuidof__AVLaunchActivatedEventArgs_Activation_ApplicationModel_Windows__
-                       ,&local_88);
+    iVar3 = (**(code **)*args)(args,&
+                                    __uuidof__AVLaunchActivatedEventArgs_Activation_ApplicationModel_Windows__
+                               ,&local_88);
     pSVar6 = local_88;
     if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -4391,12 +4391,12 @@ ApplicationViewProxy::ParseApplicationArgs(ApplicationViewProxy *this,IActivated
         g_PLMTestStatus = EVar1;
       }
     }
-    ProcessLaunchData(this,param_1);
+    ProcessLaunchData(this,args);
     lVar15 = pSVar6->_padding_;
     goto LAB_1428364a8;
   }
   local_b8[0] = 0;
-  iVar3 = (**(code **)((longlong)*param_1 + 0x30))(param_1,local_b8);
+  iVar3 = (**(code **)((longlong)*args + 0x30))(args,local_b8);
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar3);
@@ -4408,10 +4408,9 @@ ApplicationViewProxy::ParseApplicationArgs(ApplicationViewProxy *this,IActivated
   local_78 = (String *)0x0;
   local_res18 = (String *)0x0;
   local_80 = (String *)0x0;
-  iVar3 = (**(code **)*param_1)
-                    (param_1,&
-                             __uuidof__AUIProtocolActivatedEventArgs_Activation_ApplicationModel_Windows__
-                     ,&local_80);
+  iVar3 = (**(code **)*args)(args,&
+                                  __uuidof__AUIProtocolActivatedEventArgs_Activation_ApplicationModel_Windows__
+                             ,&local_80);
   pSVar8 = local_80;
   if (iVar3 != 0) {
     pSVar8 = pSVar11;
@@ -4616,7 +4615,7 @@ LAB_14283646e:
     }
     this->m_hasCrosslaunch = bVar2;
     if (bVar2 == false) {
-      ProcessLaunchData(this,param_1);
+      ProcessLaunchData(this,args);
     }
   }
   __Platform_WindowsDeleteString(pSVar11);
@@ -4640,7 +4639,7 @@ IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,st
 IIterator<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^>]
 ::GetMany(void *this,
          WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>__,1>
-         *param_1)
+         *dest)
 
 {
   IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **ppIVar1;
@@ -4649,23 +4648,23 @@ IIterator<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Win
   KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *pKVar4;
   longlong *plVar5;
   ChangedStateException *this_00;
-  Object *pOVar6;
-  KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *pKVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  Object *__objArg;
+  KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *pKVar6;
+  ulonglong uVar7;
+  uint uVar8;
   KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *local_res8;
   
   if (**(int **)((longlong)this + 0x28) != *(int *)((longlong)this + 0x48)) {
 LAB_142831e89:
     this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-    pOVar6 = (Object *)ChangedStateException::ChangedStateException(this_00);
-    local_res8 = __abi_winrt_ptr_ctor(pOVar6);
+    __objArg = (Object *)ChangedStateException::ChangedStateException(this_00);
+    local_res8 = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_res8,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
-  uVar9 = param_1->__size;
-  uVar8 = 0;
-  if (uVar9 != 0) {
+  uVar8 = dest->__size;
+  uVar7 = 0;
+  if (uVar8 != 0) {
     plVar5 = *(longlong **)((longlong)this + 0x50);
     do {
       if (plVar5 == (longlong *)**(longlong **)((longlong)this + 0x38)) break;
@@ -4675,28 +4674,28 @@ LAB_142831e89:
                          (local_res8,(String **)(*(longlong *)((longlong)this + 0x50) + 0x20),
                           (Agile<Windows::Storage::Streams::IBuffer__,1> *)
                           (*(longlong *)((longlong)this + 0x50) + 0x28));
-      if (param_1->__data ==
+      if (dest->__data ==
           (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0) {
 LAB_142831e82:
         __abi_WinRTraiseNullReferenceException();
         goto LAB_142831e89;
       }
-      if (param_1->__size <= (uint)uVar8) {
+      if (dest->__size <= (uint)uVar7) {
         __abi_WinRTraiseOutOfBoundsException();
         goto LAB_142831e82;
       }
-      ppIVar1 = param_1->__data + uVar8;
-      pKVar7 = (KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *)*ppIVar1;
-      if (pKVar4 != pKVar7) {
+      ppIVar1 = dest->__data + uVar7;
+      pKVar6 = (KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *)*ppIVar1;
+      if (pKVar4 != pKVar6) {
         if (pKVar4 != (KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0)
         {
           (**(code **)(pKVar4->_padding_ + 8))(pKVar4);
-          pKVar7 = (KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *)*ppIVar1
+          pKVar6 = (KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *)*ppIVar1
           ;
         }
-        if (pKVar7 != (KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0)
+        if (pKVar6 != (KeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0)
         {
-          (**(code **)(pKVar7->_padding_ + 0x10))();
+          (**(code **)(pKVar6->_padding_ + 0x10))();
         }
         *ppIVar1 = (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *)pKVar4;
       }
@@ -4725,11 +4724,11 @@ LAB_142831e82:
         }
       }
       *(longlong **)((longlong)this + 0x50) = plVar5;
-      uVar8 = (ulonglong)((uint)uVar8 + 1);
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      uVar7 = (ulonglong)((uint)uVar7 + 1);
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
-  return (uint)uVar8;
+  return (uint)uVar7;
 }
 
 
@@ -4740,39 +4739,39 @@ __thiscall
 std::
 allocator<std::_Tree_node<std::pair<Platform::String_^_const,Windows::Storage::Streams::IBuffer_^>,void_*>_>
 ::allocate(allocator<std::_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>_>
-           *this,ulong64 param_1)
+           *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  IBuffer *pIVar2;
+  ulonglong size;
+  IBuffer *pIVar1;
   _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-  *p_Var3;
-  ulonglong uVar4;
+  *p_Var2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 0x30;
-  if (param_1 < 0x555555555555556) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        p_Var3 = ::operator_new(uVar1);
-        return p_Var3;
+  size = _Count * 0x30;
+  if (_Count < 0x555555555555556) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        p_Var2 = ::operator_new(size);
+        return p_Var2;
       }
       return (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
               *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pIVar2 = ::operator_new(uVar4);
-  if (pIVar2 != (IBuffer *)0x0) {
-    p_Var3 = (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-              *)((ulonglong)&pIVar2[4].field_0x7 & 0xffffffffffffffe0);
-    p_Var3[-1]._Myval.second = pIVar2;
-    return p_Var3;
+  pIVar1 = ::operator_new(size_00);
+  if (pIVar1 != (IBuffer *)0x0) {
+    p_Var2 = (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
+              *)((ulonglong)&pIVar1[4].field_0x7 & 0xffffffffffffffe0);
+    p_Var2[-1]._Myval.second = pIVar1;
+    return p_Var2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -4836,7 +4835,7 @@ MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platfo
 MapView<Platform::String__,Windows::Storage::Streams::IBuffer__,std::less<Platform::String__>,1,1>
           (MapView<Platform::String__,Windows::Storage::Streams::IBuffer__,std::less<Platform::String__>,1,1>
            *this,map<Platform::String__,Windows::Storage::Streams::IBuffer__,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>
-                 *param_1)
+                 *m)
 
 {
   less<Platform::String__> local_res10 [8];
@@ -4888,9 +4887,9 @@ MapView<Platform::String__,Windows::Storage::Streams::IBuffer__,std::less<Platfo
                **)&this->m_map,
              *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
                *)*(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                   *)param_1,
+                   *)m,
              *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-               *)param_1);
+               *)m);
   this->m_good_ctr = 0;
   return this;
 }
@@ -4902,8 +4901,8 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__>,Concurrency::details::_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
-           *param_1,_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_2,
-          integral_constant<bool,0> param_3)
+           *__formal,_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -4916,9 +4915,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>,std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
           (shared_ptr<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-           *param_1,
+           *__formal,
           map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -4943,7 +4942,7 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__>,Concurrency::details::_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
-           *param_1,_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_2)
+           *_This,_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> *_Ptr)
 
 {
   return;
@@ -4956,9 +4955,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>,std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
           (shared_ptr<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-           *param_1,
-          map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>
-          *param_2)
+           *_This,map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -5008,28 +5006,27 @@ IBuffer * __thiscall
 Platform::Collections::
 MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platform::String_^>,1,1>::
 [Windows::Foundation::Collections::
-IMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^>]::Lookup
-          (void *this,String *param_1)
+IMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^>]::Lookup(void *this,String *key)
 
 {
   longlong *plVar1;
-  int iVar2;
-  undefined8 *puVar3;
-  IBuffer *pIVar4;
-  undefined8 *puVar5;
-  void *pvVar6;
-  undefined8 *puVar7;
+  int __hrArg;
+  undefined8 *puVar2;
+  IBuffer *pIVar3;
+  undefined8 *puVar4;
+  void *pvVar5;
+  undefined8 *puVar6;
   undefined8 in_R8;
   undefined8 in_R9;
   void *local_res18;
   OutOfBoundsException *local_res20;
   
-  pvVar6 = (void *)0x0;
-  if ((param_1 != (String *)0x0) &&
-     (iVar2 = __Platform_WindowsDuplicateString(param_1,&local_res18,in_R8,in_R9,0xfffffffffffffffe)
-     , pvVar6 = local_res18, iVar2 < 0)) {
+  pvVar5 = (void *)0x0;
+  if ((key != (String *)0x0) &&
+     (__hrArg = __Platform_WindowsDuplicateString(key,&local_res18,in_R8,in_R9,0xfffffffffffffffe),
+     pvVar5 = local_res18, __hrArg < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   if (**(int **)((longlong)this + 0x30) != *(int *)((longlong)this + 0x50)) {
     local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -5041,42 +5038,42 @@ IMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^>]::Lookup
     _CxxThrowException(&local_res18,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
   plVar1 = *(longlong **)((longlong)this + 0x40);
-  puVar3 = (undefined8 *)*plVar1;
-  puVar5 = (undefined8 *)puVar3[1];
-  puVar7 = puVar3;
-  if (*(char *)((longlong)puVar3[1] + 0x19) == '\0') {
+  puVar2 = (undefined8 *)*plVar1;
+  puVar4 = (undefined8 *)puVar2[1];
+  puVar6 = puVar2;
+  if (*(char *)((longlong)puVar2[1] + 0x19) == '\0') {
     do {
       local_res18 = (void *)((ulonglong)local_res18 & 0xffffffff00000000);
-      __Platform_WindowsCompareStringOrdinal(puVar5[4],pvVar6,&local_res18);
+      __Platform_WindowsCompareStringOrdinal(puVar4[4],pvVar5,&local_res18);
       if ((int)local_res18 < 0) {
-        puVar3 = (undefined8 *)puVar5[2];
+        puVar2 = (undefined8 *)puVar4[2];
       }
       else {
-        puVar3 = (undefined8 *)*puVar5;
-        puVar7 = puVar5;
+        puVar2 = (undefined8 *)*puVar4;
+        puVar6 = puVar4;
       }
-      puVar5 = puVar3;
-    } while (*(char *)((longlong)puVar3 + 0x19) == '\0');
-    puVar3 = (undefined8 *)*plVar1;
+      puVar4 = puVar2;
+    } while (*(char *)((longlong)puVar2 + 0x19) == '\0');
+    puVar2 = (undefined8 *)*plVar1;
   }
-  if (puVar7 != puVar3) {
+  if (puVar6 != puVar2) {
     local_res20 = (OutOfBoundsException *)((ulonglong)local_res20 & 0xffffffff00000000);
-    __Platform_WindowsCompareStringOrdinal(pvVar6,puVar7[4],&local_res20);
+    __Platform_WindowsCompareStringOrdinal(pvVar5,puVar6[4],&local_res20);
     if (-1 < (int)local_res20) goto LAB_1428346ba;
   }
-  puVar7 = (undefined8 *)*plVar1;
+  puVar6 = (undefined8 *)*plVar1;
 LAB_1428346ba:
-  if (puVar7 == (undefined8 *)**(undefined8 **)((longlong)this + 0x40)) {
+  if (puVar6 == (undefined8 *)**(undefined8 **)((longlong)this + 0x40)) {
     local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res20 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res20);
     local_res18 = __abi_winrt_ptr_ctor((Object *)local_res20);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_res18,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
   }
-  pIVar4 = Agile<Windows::Storage::Streams::IBuffer_^,1>::Get
-                     ((Agile<Windows::Storage::Streams::IBuffer__,1> *)(puVar7 + 5));
-  __Platform_WindowsDeleteString(pvVar6);
-  return pIVar4;
+  pIVar3 = Agile<Windows::Storage::Streams::IBuffer_^,1>::Get
+                     ((Agile<Windows::Storage::Streams::IBuffer__,1> *)(puVar6 + 5));
+  __Platform_WindowsDeleteString(pvVar5);
+  return pIVar3;
 }
 
 
@@ -5147,31 +5144,30 @@ bool __thiscall
 Platform::Collections::
 MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platform::String_^>,1,1>::
 [Windows::Foundation::Collections::
-IMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^>]::HasKey
-          (void *this,String *param_1)
+IMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^>]::HasKey(void *this,String *key)
 
 {
   longlong *plVar1;
-  int iVar2;
+  int __hrArg;
+  undefined8 *puVar2;
   undefined8 *puVar3;
-  undefined8 *puVar4;
-  String *pSVar5;
-  undefined8 *puVar6;
+  String *pSVar4;
+  undefined8 *puVar5;
   undefined8 in_R8;
   undefined8 in_R9;
   String *local_res10;
   String *local_res18;
   ChangedStateException *local_res20;
   
-  pSVar5 = (String *)0x0;
-  if ((param_1 != (String *)0x0) &&
-     (local_res10 = param_1,
-     iVar2 = __Platform_WindowsDuplicateString(param_1,&local_res18,in_R8,in_R9,0xfffffffffffffffe),
-     pSVar5 = local_res18, iVar2 < 0)) {
+  pSVar4 = (String *)0x0;
+  if ((key != (String *)0x0) &&
+     (local_res10 = key,
+     __hrArg = __Platform_WindowsDuplicateString(key,&local_res18,in_R8,in_R9,0xfffffffffffffffe),
+     pSVar4 = local_res18, __hrArg < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
-  local_res10 = pSVar5;
+  local_res10 = pSVar4;
   if (**(int **)((longlong)this + 0x30) != *(int *)((longlong)this + 0x50)) {
     local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res20 = (ChangedStateException *)ChangedStateException::ChangedStateException(local_res20)
@@ -5181,34 +5177,34 @@ IMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^>]::HasKey
     _CxxThrowException(&local_res18,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
   plVar1 = *(longlong **)((longlong)this + 0x40);
-  puVar3 = (undefined8 *)*plVar1;
-  puVar4 = (undefined8 *)puVar3[1];
-  puVar6 = puVar3;
-  if (*(char *)((longlong)puVar3[1] + 0x19) == '\0') {
+  puVar2 = (undefined8 *)*plVar1;
+  puVar3 = (undefined8 *)puVar2[1];
+  puVar5 = puVar2;
+  if (*(char *)((longlong)puVar2[1] + 0x19) == '\0') {
     do {
       local_res10 = (String *)((ulonglong)local_res10 & 0xffffffff00000000);
-      __Platform_WindowsCompareStringOrdinal(puVar4[4],pSVar5,&local_res10);
+      __Platform_WindowsCompareStringOrdinal(puVar3[4],pSVar4,&local_res10);
       if ((int)local_res10 < 0) {
-        puVar3 = (undefined8 *)puVar4[2];
+        puVar2 = (undefined8 *)puVar3[2];
       }
       else {
-        puVar3 = (undefined8 *)*puVar4;
-        puVar6 = puVar4;
+        puVar2 = (undefined8 *)*puVar3;
+        puVar5 = puVar3;
       }
-      puVar4 = puVar3;
-    } while (*(char *)((longlong)puVar3 + 0x19) == '\0');
-    puVar3 = (undefined8 *)*plVar1;
+      puVar3 = puVar2;
+    } while (*(char *)((longlong)puVar2 + 0x19) == '\0');
+    puVar2 = (undefined8 *)*plVar1;
   }
-  if (puVar6 != puVar3) {
+  if (puVar5 != puVar2) {
     local_res18 = (String *)((ulonglong)local_res18 & 0xffffffff00000000);
-    __Platform_WindowsCompareStringOrdinal(pSVar5,puVar6[4],&local_res18);
+    __Platform_WindowsCompareStringOrdinal(pSVar4,puVar5[4],&local_res18);
     if (-1 < (int)local_res18) goto LAB_14283263a;
   }
-  puVar6 = (undefined8 *)*plVar1;
+  puVar5 = (undefined8 *)*plVar1;
 LAB_14283263a:
-  puVar3 = (undefined8 *)**(undefined8 **)((longlong)this + 0x40);
-  __Platform_WindowsDeleteString(pSVar5);
-  return puVar6 != puVar3;
+  puVar2 = (undefined8 *)**(undefined8 **)((longlong)this + 0x40);
+  __Platform_WindowsDeleteString(pSVar4);
+  return puVar5 != puVar2;
 }
 
 
@@ -5219,20 +5215,22 @@ Platform::Collections::
 MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platform::String_^>,1,1>::
 [Windows::Foundation::Collections::
 IMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^>]::Split
-          (void *this,IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> **param_1,
-          IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> **param_2)
+          (void *this,
+          IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> **firstPartition,
+          IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> **secondPartition)
 
 {
   void *local_res8;
   ChangedStateException *local_res10;
   
-  if (*param_1 != (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0) {
-    (**(code **)(*(longlong *)*param_1 + 0x10))();
-    *param_1 = (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
+  if (*firstPartition != (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0) {
+    (**(code **)(*(longlong *)*firstPartition + 0x10))();
+    *firstPartition = (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
   }
-  if (*param_2 != (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0) {
-    (**(code **)(*(longlong *)*param_2 + 0x10))();
-    *param_2 = (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
+  if (*secondPartition != (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0)
+  {
+    (**(code **)(*(longlong *)*secondPartition + 0x10))();
+    *secondPartition = (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
   }
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     return;
@@ -5384,17 +5382,17 @@ void __thiscall ApplicationViewProxy::GetViewSource(ApplicationViewProxy *this)
 
 // 142831560  FILETIME_to_TIMESTAMP  (xb3/xb3_application.cpp:1132)
 
-long __cdecl FILETIME_to_TIMESTAMP(_FILETIME *param_1)
+long __cdecl FILETIME_to_TIMESTAMP(_FILETIME *ft)
 
 {
   ulonglong uVar1;
   
-  if ((ulonglong)*param_1 < 0x1c0274cb7249680) {
+  if ((ulonglong)*ft < 0x1c0274cb7249680) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_application.cpp",0x46f,
                        ASSERT_TYPE_ASSERT,"(timeSeconds > offset)","%s");
   }
-  uVar1 = (ulonglong)*param_1 / 10000000 - 0x2efe07800;
+  uVar1 = (ulonglong)*ft / 10000000 - 0x2efe07800;
   if (0x7ffffffe < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_application.cpp",0x470,
@@ -5406,15 +5404,15 @@ long __cdecl FILETIME_to_TIMESTAMP(_FILETIME *param_1)
 
 // 142838030  TimerDeltaInMsec  (xb3/xb3_application.cpp:1142)
 
-ulong64 __cdecl TimerDeltaInMsec(_FILETIME param_1)
+ulong64 __cdecl TimerDeltaInMsec(_FILETIME startTick)
 
 {
   _FILETIME _Var1;
   _FILETIME local_res10 [3];
   
   GetSystemTimeAsFileTime(local_res10);
-  _Var1 = (_FILETIME)(((ulonglong)param_1 & 0xffffffff00000000) + ((ulonglong)param_1 & 0xffffffff))
-  ;
+  _Var1 = (_FILETIME)
+          (((ulonglong)startTick & 0xffffffff00000000) + ((ulonglong)startTick & 0xffffffff));
   if ((ulonglong)local_res10[0] < (ulonglong)_Var1) {
     return 0;
   }
@@ -5424,12 +5422,12 @@ ulong64 __cdecl TimerDeltaInMsec(_FILETIME param_1)
 
 // 142838480  XB3LaunchDataFileNameCreate  (xb3/xb3_application.cpp:1158)
 
-bool __cdecl XB3LaunchDataFileNameCreate(char *param_1,ulong64 param_2)
+bool __cdecl XB3LaunchDataFileNameCreate(char *buffer,ulong64 bufferSize)
 
 {
-  if ((param_1 != (char *)0x0) && (param_2 != 0)) {
-    memset(param_1,0,param_2);
-    _snprintf_s(param_1,param_2,0xffffffffffffffff,"%s");
+  if ((buffer != (char *)0x0) && (bufferSize != 0)) {
+    memset(buffer,0,bufferSize);
+    _snprintf_s(buffer,bufferSize,0xffffffffffffffff,"%s");
     return true;
   }
   return false;
@@ -5438,17 +5436,17 @@ bool __cdecl XB3LaunchDataFileNameCreate(char *param_1,ulong64 param_2)
 
 // 142839EE0  XB3LaunchDataValidateTimeStamp  (xb3/xb3_application.cpp:1171)
 
-bool __cdecl XB3LaunchDataValidateTimeStamp(long param_1)
+bool __cdecl XB3LaunchDataValidateTimeStamp(long timeStamp)
 
 {
   long lVar1;
   _FILETIME local_res10 [3];
   
-  if (param_1 != 0) {
+  if (timeStamp != 0) {
     GetSystemTimeAsFileTime(local_res10);
     lVar1 = FILETIME_to_TIMESTAMP((_FILETIME *)local_res10);
-    if (param_1 <= lVar1) {
-      if (0x3c < lVar1 - param_1) {
+    if (timeStamp <= lVar1) {
+      if (0x3c < lVar1 - timeStamp) {
         BootPrintf("Launchdata expired (%lld seconds), ignored!");
         return false;
       }
@@ -5462,7 +5460,7 @@ bool __cdecl XB3LaunchDataValidateTimeStamp(long param_1)
 
 // 142839F60  XuidFromXboxUserId  (xb3/xb3_application.cpp:1202)
 
-ulong64 __cdecl XuidFromXboxUserId(String *param_1)
+ulong64 __cdecl XuidFromXboxUserId(String *aXboxUserId)
 
 {
   wchar_t *_Str;
@@ -5470,11 +5468,11 @@ ulong64 __cdecl XuidFromXboxUserId(String *param_1)
   int local_res8 [2];
   
   local_res8[0] = 0;
-  __Platform_WindowsCompareStringOrdinal(param_1,0,local_res8);
+  __Platform_WindowsCompareStringOrdinal(aXboxUserId,0,local_res8);
   if (local_res8[0] == 0) {
     return 0;
   }
-  _Str = (wchar_t *)__Platform_WindowsGetStringRawBuffer(param_1,0);
+  _Str = (wchar_t *)__Platform_WindowsGetStringRawBuffer(aXboxUserId,0);
   uVar1 = _wcstoui64(_Str,(wchar_t **)0x0,10);
   if (uVar1 == 0xffffffffffffffff) {
     uVar1 = 0;
@@ -5487,19 +5485,19 @@ ulong64 __cdecl XuidFromXboxUserId(String *param_1)
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
-  *(IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> **)((longlong)param_1 + 8) =
+  *(IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> **)((longlong)_Where + 8) =
        pIVar1;
-  return param_1;
+  return _Where;
 }
 
 
@@ -5507,13 +5505,13 @@ std::_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> **)((longlong)param_1 + 8) =
+  *(undefined ***)_Where = &_vftable_;
+  *(_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> **)((longlong)_Where + 8) =
        (this->_Callee).__this;
-  return param_1;
+  return _Where;
 }
 
 
@@ -5522,11 +5520,11 @@ std::_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void>::_Copy
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_75de2a72ee1d5178ac20feb6c9137c06>,void,Concurrency::task<void>_>::
 _Copy(_Func_impl_no_alloc<<lambda_75de2a72ee1d5178ac20feb6c9137c06>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  return _Where;
 }
 
 
@@ -5537,7 +5535,7 @@ __thiscall
 std::
 _Func_impl_no_alloc<<lambda_cf186406a0c7d305346cdfa554877be3>,unsigned_char,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_cf186406a0c7d305346cdfa554877be3>,unsigned_char,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -5570,7 +5568,7 @@ _Func_base<unsigned_char,Concurrency::task<void>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -5599,11 +5597,11 @@ _Func_base<void,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_
 std::
 _Func_impl_no_alloc<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>,void,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>,void,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  return _Where;
 }
 
 
@@ -5611,18 +5609,18 @@ _Func_impl_no_alloc<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_fcddfbb588d6d178324b6e9cbb1f8253>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_fcddfbb588d6d178324b6e9cbb1f8253>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_fcddfbb588d6d178324b6e9cbb1f8253>,void> *this,void *_Where)
 
 {
   IAsyncOperation<unsigned_char> *pIVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<unsigned_char> *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
-  *(IAsyncOperation<unsigned_char> **)((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+  *(IAsyncOperation<unsigned_char> **)((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -5632,7 +5630,7 @@ std::_Func_impl_no_alloc<<lambda_fcddfbb588d6d178324b6e9cbb1f8253>,void>::_Copy
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
-bool __cdecl XB3LaunchDataFromProtocolActivation(XB3LaunchData *param_1)
+bool __cdecl XB3LaunchDataFromProtocolActivation(XB3LaunchData *launchData)
 
 {
   int iVar1;
@@ -5676,12 +5674,12 @@ bool __cdecl XB3LaunchDataFromProtocolActivation(XB3LaunchData *param_1)
   
   local_258 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_318;
-  local_2f8 = param_1;
-  local_2e0 = param_1;
-  memset(param_1,0,0x920);
-  param_1->skipMovies = true;
-  param_1->timestamp = 1;
-  param_1->mode = eGameModeMultiPlayer;
+  local_2f8 = launchData;
+  local_2e0 = launchData;
+  memset(launchData,0,0x920);
+  launchData->skipMovies = true;
+  launchData->timestamp = 1;
+  launchData->mode = eGameModeMultiPlayer;
   BootPrintf(
             "XB3 TODO XB3LaunchDataFromProtocolActivation: Forcing game mode to eGameModeMultiPlayer! This needs to be fixed!"
             );
@@ -5728,8 +5726,8 @@ bool __cdecl XB3LaunchDataFromProtocolActivation(XB3LaunchData *param_1)
     pXVar5 = local_260;
   }
   __Platform_WindowsDeleteString(pXVar3);
-  param_1->fromInviteToActivitySession = false;
-  param_1->fromJoinActivitySession = false;
+  launchData->fromInviteToActivitySession = false;
+  launchData->fromJoinActivitySession = false;
   lVar4 = __Platform_WindowsGetStringRawBuffer(pXVar5,0);
   lVar7 = -1;
   do {
@@ -5738,7 +5736,7 @@ bool __cdecl XB3LaunchDataFromProtocolActivation(XB3LaunchData *param_1)
     lVar7 = lVar7 + 2;
     if (lVar7 == 0x13) {
       BootPrintf("XB3LaunchDataFromProtocolActivation:type inviteHandleAccept.\n");
-      param_1->fromInviteToActivitySession = true;
+      launchData->fromInviteToActivitySession = true;
       local_2a8 = (XB3LaunchData *)0x0;
       local_2e8 = (XB3LaunchData *)0x0;
       pXVar5 = (XB3LaunchData *)Windows::Foundation::IUriRuntimeClass::QueryParsed::get(pXVar2);
@@ -5778,7 +5776,7 @@ bool __cdecl XB3LaunchDataFromProtocolActivation(XB3LaunchData *param_1)
     lVar7 = lVar7 + 2;
     if (lVar7 == 0x13) {
       BootPrintf("XB3LaunchDataFromProtocolActivation:type activityHandleJoin.\n");
-      param_1->fromJoinActivitySession = true;
+      launchData->fromJoinActivitySession = true;
       local_2a8 = (XB3LaunchData *)0x0;
       local_2c0 = (XB3LaunchData *)0x0;
       pXVar5 = (XB3LaunchData *)Windows::Foundation::IUriRuntimeClass::QueryParsed::get(pXVar2);
@@ -6151,19 +6149,19 @@ LAB_142839ad4:
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
-  *(IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> **)((longlong)param_1 + 8) =
+  *(IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> **)((longlong)_Where + 8) =
        pIVar1;
-  return param_1;
+  return _Where;
 }
 
 
@@ -6171,13 +6169,13 @@ std::_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> **)((longlong)param_1 + 8) =
+  *(undefined ***)_Where = &_vftable_;
+  *(_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> **)((longlong)_Where + 8) =
        (this->_Callee).__this;
-  return param_1;
+  return _Where;
 }
 
 
@@ -6186,11 +6184,11 @@ std::_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void>::_Move
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_75de2a72ee1d5178ac20feb6c9137c06>,void,Concurrency::task<void>_>::
 _Move(_Func_impl_no_alloc<<lambda_75de2a72ee1d5178ac20feb6c9137c06>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  return _Where;
 }
 
 
@@ -6201,7 +6199,7 @@ __thiscall
 std::
 _Func_impl_no_alloc<<lambda_cf186406a0c7d305346cdfa554877be3>,unsigned_char,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_cf186406a0c7d305346cdfa554877be3>,unsigned_char,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -6209,14 +6207,14 @@ _Func_impl_no_alloc<<lambda_cf186406a0c7d305346cdfa554877be3>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -6226,7 +6224,7 @@ _Func_base<unsigned_char,Concurrency::task<void>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Move(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -6234,14 +6232,14 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -6251,11 +6249,11 @@ _Func_base<void,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_
 std::
 _Func_impl_no_alloc<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>,void,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>,void,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  return _Where;
 }
 
 
@@ -6263,18 +6261,18 @@ _Func_impl_no_alloc<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_fcddfbb588d6d178324b6e9cbb1f8253>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_fcddfbb588d6d178324b6e9cbb1f8253>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_fcddfbb588d6d178324b6e9cbb1f8253>,void> *this,void *_Where)
 
 {
   IAsyncOperation<unsigned_char> *pIVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<unsigned_char> *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
-  *(IAsyncOperation<unsigned_char> **)((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+  *(IAsyncOperation<unsigned_char> **)((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -6460,7 +6458,7 @@ undefined * `XB3LaunchDataFromProtocolActivation'::__l1::catch_34(void)
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void> *this,bool _Dealloc)
 
 {
   IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *pIVar1;
@@ -6469,7 +6467,7 @@ std::_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void>::_Delet
   if (pIVar1 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -6480,10 +6478,10 @@ std::_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6496,10 +6494,10 @@ std::_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void>::_Delet
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_75de2a72ee1d5178ac20feb6c9137c06>,void,Concurrency::task<void>_>::
 _Delete_this(_Func_impl_no_alloc<<lambda_75de2a72ee1d5178ac20feb6c9137c06>,void,Concurrency::task<void>_>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6513,7 +6511,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_cf186406a0c7d305346cdfa554877be3>,unsigned_char,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_cf186406a0c7d305346cdfa554877be3>,unsigned_char,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -6527,7 +6525,7 @@ _Func_impl_no_alloc<<lambda_cf186406a0c7d305346cdfa554877be3>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -6540,7 +6538,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -6554,7 +6552,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -6567,10 +6565,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>,void,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>,void,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6582,7 +6580,7 @@ _Func_impl_no_alloc<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>,void,Concurrency::
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_fcddfbb588d6d178324b6e9cbb1f8253>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_fcddfbb588d6d178324b6e9cbb1f8253>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_fcddfbb588d6d178324b6e9cbb1f8253>,void> *this,bool _Dealloc)
 
 {
   IAsyncOperation<unsigned_char> *pIVar1;
@@ -6591,7 +6589,7 @@ std::_Func_impl_no_alloc<<lambda_fcddfbb588d6d178324b6e9cbb1f8253>,void>::_Delet
   if (pIVar1 != (IAsyncOperation<unsigned_char> *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -6700,21 +6698,21 @@ std::_Func_class<void,Concurrency::task<void>_>::~_Func_class<void,Concurrency::
 
 // 142844CA0  __abi_winrt_ptrto_string_ctor  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:1344)
 
-void * __cdecl __abi_winrt_ptrto_string_ctor(String *param_1)
+void * __cdecl __abi_winrt_ptrto_string_ctor(String *__strArg)
 
 {
-  int iVar1;
+  int __hrArg;
   void *local_res8 [4];
   
-  if (param_1 == (String *)0x0) {
+  if (__strArg == (String *)0x0) {
     return (void *)0x0;
   }
-  iVar1 = __Platform_WindowsDuplicateString(param_1,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = __Platform_WindowsDuplicateString(__strArg,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -6726,9 +6724,9 @@ std::
 _Tree<std::_Tmap_traits<Platform::String_^,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>,0>_>
 ::erase(_Tree<std::_Tmap_traits<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>,0>_>
         *this,_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-              param_1,
+              _First,
        _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-       param_2)
+       _Last)
 
 {
   char cVar1;
@@ -6742,17 +6740,16 @@ _Tree<std::_Tmap_traits<Platform::String_^,Platform::Agile<Windows::Storage::Str
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
   _Var7;
   _Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-  *p_Var8;
+  *ptr;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-  _Var9;
+  _Var8;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
   in_R9;
   
   _Var2 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
             *)this;
-  if ((param_2 ==
-       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-         *)_Var2) && (in_R9 == _Var2)) {
+  if ((_Last == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
+                  *)_Var2) && (in_R9 == _Var2)) {
     _Erase(this,*(_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
                   **)((longlong)_Var2 + 8));
     *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
@@ -6762,24 +6759,24 @@ _Tree<std::_Tmap_traits<Platform::String_^,Platform::Agile<Windows::Storage::Str
     *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
       *)(*(longlong *)this + 0x10) = _Var2;
     *(undefined8 *)&this->field_0x8 = 0;
-    *(undefined8 *)param_1 = **(undefined8 **)this;
+    *(undefined8 *)_First = **(undefined8 **)this;
   }
   else {
-    while (param_2 != in_R9) {
+    while (_Last != in_R9) {
       _Var2 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                *)((longlong)param_2 + 0x10);
+                *)((longlong)_Last + 0x10);
       if (*(char *)((longlong)_Var2 + 0x19) == '\0') {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
                             *)_Var2 + 0x19);
-        _Var9 = _Var2;
+        _Var8 = _Var2;
         _Var6 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
                   *)_Var2;
         while (cVar1 == '\0') {
           cVar1 = *(char *)((longlong)
                             *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
                               *)_Var6 + 0x19);
-          _Var9 = _Var6;
+          _Var8 = _Var6;
           _Var6 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
                     *)_Var6;
         }
@@ -6787,19 +6784,19 @@ _Tree<std::_Tmap_traits<Platform::String_^,Platform::Agile<Windows::Storage::Str
       else {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                            *)((longlong)param_2 + 8) + 0x19);
+                            *)((longlong)_Last + 8) + 0x19);
         _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                  *)((longlong)param_2 + 8);
-        _Var6 = param_2;
-        while ((_Var9 = _Var7, cVar1 == '\0' &&
+                  *)((longlong)_Last + 8);
+        _Var6 = _Last;
+        while ((_Var8 = _Var7, cVar1 == '\0' &&
                (_Var6 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                           *)((longlong)_Var9 + 0x10)))) {
+                           *)((longlong)_Var8 + 0x10)))) {
           cVar1 = *(char *)((longlong)
                             *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                              *)((longlong)_Var9 + 8) + 0x19);
+                              *)((longlong)_Var8 + 8) + 0x19);
           _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                    *)((longlong)_Var9 + 8);
-          _Var6 = _Var9;
+                    *)((longlong)_Var8 + 8);
+          _Var6 = _Var8;
         }
       }
       if (*(char *)((longlong)_Var2 + 0x19) == '\0') {
@@ -6813,10 +6810,10 @@ _Tree<std::_Tmap_traits<Platform::String_^,Platform::Agile<Windows::Storage::Str
       else {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                            *)((longlong)param_2 + 8) + 0x19);
+                            *)((longlong)_Last + 8) + 0x19);
         _Var6 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                  *)((longlong)param_2 + 8);
-        _Var2 = param_2;
+                  *)((longlong)_Last + 8);
+        _Var2 = _Last;
         while ((_Var7 = _Var6, cVar1 == '\0' &&
                (_Var2 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
                            *)((longlong)_Var7 + 0x10)))) {
@@ -6828,28 +6825,28 @@ _Tree<std::_Tmap_traits<Platform::String_^,Platform::Agile<Windows::Storage::Str
           _Var2 = _Var7;
         }
       }
-      p_Var8 = _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>
-               ::_Extract((_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>
-                           *)this,param_2);
-      Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Release(&(p_Var8->_Myval).second);
-      pIVar4 = (p_Var8->_Myval).second._contextCallback.ptr_;
+      ptr = _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>
+            ::_Extract((_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>
+                        *)this,_Last);
+      Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Release(&(ptr->_Myval).second);
+      pIVar4 = (ptr->_Myval).second._contextCallback.ptr_;
       if (pIVar4 != (IUnknown *)0x0) {
-        (p_Var8->_Myval).second._contextCallback.ptr_ = (IUnknown *)0x0;
+        (ptr->_Myval).second._contextCallback.ptr_ = (IUnknown *)0x0;
         (**(code **)((longlong)*pIVar4 + 0x10))();
       }
-      pIVar5 = (p_Var8->_Myval).second._object;
+      pIVar5 = (ptr->_Myval).second._object;
       if (pIVar5 != (IBuffer *)0x0) {
         (**(code **)((longlong)*pIVar5 + 0x10))();
       }
-      __Platform_WindowsDeleteString((p_Var8->_Myval).first);
-      ::operator_delete(p_Var8,0x48);
-      param_2 = _Var9;
+      __Platform_WindowsDeleteString((ptr->_Myval).first);
+      ::operator_delete(ptr,0x48);
+      _Last = _Var8;
     }
     *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-      *)param_1 = param_2;
+      *)_First = _Last;
   }
   return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-          )param_1;
+          )_First;
 }
 
 
@@ -6973,7 +6970,7 @@ shared_ptr<std::map<Platform::String_^,Platform::Agile<Windows::Storage::Streams
 shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> * __thiscall
 std::shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_>::operator=
           (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *this,
-          shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *param_1)
+          shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *_Right)
 
 {
   int *piVar1;
@@ -6984,14 +6981,14 @@ std::shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_>::operator=
   undefined8 uVar6;
   
   uVar6 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&_Right->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&_Right->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&param_1->field_0x8;
+    uVar6 = *(undefined8 *)&_Right->field_0x8;
   }
-  *(undefined8 *)this = *(undefined8 *)param_1;
+  *(undefined8 *)this = *(undefined8 *)_Right;
   plVar4 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar6;
   if (plVar4 != (longlong *)0x0) {
@@ -7025,7 +7022,7 @@ std::
 shared_ptr<std::map<Platform::String_^,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>_>
 ::operator=(shared_ptr<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
             *this,shared_ptr<std::map<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-                  *param_1)
+                  *_Right)
 
 {
   longlong *plVar1;
@@ -7036,10 +7033,10 @@ shared_ptr<std::map<Platform::String_^,Platform::Agile<Windows::Storage::Streams
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -7072,7 +7069,7 @@ shared_ptr<std::map<Platform::String_^,Platform::Agile<Windows::Storage::Streams
 CustomBox<Windows::ApplicationModel::Activation::ActivationKind> * __thiscall
 Platform::Details::CustomBox<enum_Windows::ApplicationModel::Activation::ActivationKind>::
 CustomBox<enum_Windows::ApplicationModel::Activation::ActivationKind>
-          (void *this,ActivationKind param_1)
+          (void *this,ActivationKind value)
 
 {
   void *pvVar1;
@@ -7101,7 +7098,7 @@ CustomBox<enum_Windows::ApplicationModel::Activation::ActivationKind>
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
-  *(ActivationKind *)((longlong)this + 0x30) = param_1;
+  *(ActivationKind *)((longlong)this + 0x30) = value;
   pvVar1 = GetIBoxVtable(this);
   *(void **)((longlong)this + 8) = pvVar1;
   return this;
@@ -7422,7 +7419,7 @@ _PPLTaskHandle<unsigned_char,Concurrency::task<unsigned_char>::_ContinuationTask
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
-bool __cdecl XB3LaunchDataFileRead(XB3LaunchData *param_1)
+bool __cdecl XB3LaunchDataFileRead(XB3LaunchData *launchData)
 
 {
   FILE *_File;
@@ -7443,14 +7440,14 @@ bool __cdecl XB3LaunchDataFileRead(XB3LaunchData *param_1)
   longlong lVar7;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_b88;
-  if (param_1 == (XB3LaunchData *)0x0) {
+  if (launchData == (XB3LaunchData *)0x0) {
     BootPrintf("Bogus call to  XB3LaunchDataFileRead()\n");
     return false;
   }
   uVar9 = 0;
   EVar10 = eFirstGameMode;
-  param_1->timestamp = 0;
-  param_1->startupText[0] = '\0';
+  launchData->timestamp = 0;
+  launchData->startupText[0] = '\0';
   memset(local_b58 + 0x40,0,0xae1);
   local_b68 = (FILE *)0x0;
   eVar2 = fopen_s(&local_b68,"T:\\boot.iw8launchdata","rt");
@@ -7474,14 +7471,14 @@ bool __cdecl XB3LaunchDataFileRead(XB3LaunchData *param_1)
   pcVar5 = strstr(local_b58 + 0x40,"startuptext=");
   if (pcVar5 != (char *)0x0) {
     *pcVar5 = '\0';
-    Core_strcpy_truncate(param_1->startupText,2000,pcVar5 + 0xc);
+    Core_strcpy_truncate(launchData->startupText,2000,pcVar5 + 0xc);
     lVar6 = -1;
     do {
       lVar7 = lVar6;
       lVar6 = lVar7 + 1;
-    } while (param_1->startupText[lVar6] != '\0');
-    if ((lVar6 != 0) && (param_1->startupText[lVar7] == '\n')) {
-      param_1->startupText[lVar7] = '\0';
+    } while (launchData->startupText[lVar6] != '\0');
+    if ((lVar6 != 0) && (launchData->startupText[lVar7] == '\n')) {
+      launchData->startupText[lVar7] = '\0';
     }
   }
   local_b58[0] = '\0';
@@ -7584,7 +7581,7 @@ LAB_14283872d:
       goto LAB_14283872d;
     }
   }
-  param_1->timestamp = EVar4;
+  launchData->timestamp = EVar4;
   pcVar8 = strstr(local_b58 + 0x40,"gamemode=");
   pcVar5 = "null";
   if ((pcVar8 != (char *)0x0) && (pcVar8[9] != '\n')) {
@@ -7622,7 +7619,7 @@ LAB_14283872d:
     }
   }
 LAB_14283882f:
-  param_1->mode = EVar10;
+  launchData->mode = EVar10;
   pcVar8 = strstr(local_b58 + 0x40,"autobuild=");
   pcVar5 = "null";
   if ((pcVar8 != (char *)0x0) && (pcVar8[10] != '\n')) {
@@ -7639,7 +7636,7 @@ LAB_14283882f:
     }
     bVar1 = false;
   }
-  param_1->isAutobuild = bVar1;
+  launchData->isAutobuild = bVar1;
   pcVar8 = strstr(local_b58 + 0x40,"skipmovies=");
   pcVar5 = "null";
   if ((pcVar8 != (char *)0x0) && (pcVar8[0xb] != '\n')) {
@@ -7656,7 +7653,7 @@ LAB_14283882f:
     }
     bVar1 = false;
   }
-  param_1->skipMovies = bVar1;
+  launchData->skipMovies = bVar1;
   pcVar8 = strstr(local_b58 + 0x40,"errorcat=");
   pcVar5 = "null";
   if ((pcVar8 != (char *)0x0) && (pcVar8[9] != '\n')) {
@@ -7687,9 +7684,9 @@ LAB_14283882f:
         BootPrintf("Invalid LaunchData errorText (missing terminator)\n");
       }
       else if (((longlong)pcVar8 - (longlong)pcVar5) + 1U < 0x100) {
-        param_1->errorCat = (uint)local_b68;
-        param_1->errorCode = local_b60;
-        Core_strncpy(param_1->errorText,0x100,pcVar5,(longlong)pcVar8 - (longlong)pcVar5);
+        launchData->errorCat = (uint)local_b68;
+        launchData->errorCode = local_b60;
+        Core_strncpy(launchData->errorText,0x100,pcVar5,(longlong)pcVar8 - (longlong)pcVar5);
       }
       else {
         BootPrintf("Invalid LaunchData errorText (too long)\n");
@@ -7708,7 +7705,8 @@ LAB_14283882f:
 
 Box<Windows::ApplicationModel::Activation::ActivationKind> * __thiscall
 Platform::Box<enum_Windows::ApplicationModel::Activation::ActivationKind>::
-Box<enum_Windows::ApplicationModel::Activation::ActivationKind>(void *this,ActivationKind param_1)
+Box<enum_Windows::ApplicationModel::Activation::ActivationKind>
+          (void *this,ActivationKind __valueArg)
 
 {
   int iVar1;
@@ -7721,7 +7719,7 @@ Box<enum_Windows::ApplicationModel::Activation::ActivationKind>(void *this,Activ
   undefined8 uVar4;
   
   uVar4 = 0xfffffffffffffffe;
-  local_res10[0] = param_1;
+  local_res10[0] = __valueArg;
   if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                0x6ec) <
        `public:___cdecl_Platform::Box<Windows::ApplicationModel::Activation::ActivationKind>::Box<Windows::ApplicationModel::Activation::ActivationKind>(Windows::ApplicationModel::Activation::ActivationKind)___ptr64'
@@ -7793,17 +7791,17 @@ std::
 _Tree<std::_Tmap_traits<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Windows::Storage::Streams::IBuffer_^>_>,0>_>
 ::_Destroy_if_node(_Tree<std::_Tmap_traits<Platform::String__,Windows::Storage::Streams::IBuffer__,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>,0>_>
                    *this,_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                         *param_1)
+                         *_Newnode)
 
 {
   IBuffer *pIVar1;
   
-  pIVar1 = (param_1->_Myval).second;
+  pIVar1 = (_Newnode->_Myval).second;
   if (pIVar1 != (IBuffer *)0x0) {
     (**(code **)((longlong)*pIVar1 + 0x10))();
   }
-  __Platform_WindowsDeleteString((param_1->_Myval).first);
-  ::operator_delete(param_1,0x30);
+  __Platform_WindowsDeleteString((_Newnode->_Myval).first);
+  ::operator_delete(_Newnode,0x30);
   return;
 }
 
@@ -7815,24 +7813,24 @@ std::
 _Tree<std::_Tmap_traits<Platform::String_^,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>,0>_>
 ::_Destroy_if_node(_Tree<std::_Tmap_traits<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>,0>_>
                    *this,_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-                         *param_1)
+                         *_Newnode)
 
 {
   IUnknown *pIVar1;
   IBuffer *pIVar2;
   
-  Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Release(&(param_1->_Myval).second);
-  pIVar1 = (param_1->_Myval).second._contextCallback.ptr_;
+  Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Release(&(_Newnode->_Myval).second);
+  pIVar1 = (_Newnode->_Myval).second._contextCallback.ptr_;
   if (pIVar1 != (IUnknown *)0x0) {
-    (param_1->_Myval).second._contextCallback.ptr_ = (IUnknown *)0x0;
+    (_Newnode->_Myval).second._contextCallback.ptr_ = (IUnknown *)0x0;
     (**(code **)((longlong)*pIVar1 + 0x10))();
   }
-  pIVar2 = (param_1->_Myval).second._object;
+  pIVar2 = (_Newnode->_Myval).second._object;
   if (pIVar2 != (IBuffer *)0x0) {
     (**(code **)((longlong)*pIVar2 + 0x10))();
   }
-  __Platform_WindowsDeleteString((param_1->_Myval).first);
-  ::operator_delete(param_1,0x48);
+  __Platform_WindowsDeleteString((_Newnode->_Myval).first);
+  ::operator_delete(_Newnode,0x48);
   return;
 }
 
@@ -7847,10 +7845,9 @@ _Tree<std::_Tmap_traits<Platform::String_^,Windows::Storage::Streams::IBuffer_^,
 _Insert_hint<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_&,std::_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>_*>
           (_Tree<std::_Tmap_traits<Platform::String__,Windows::Storage::Streams::IBuffer__,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>,0>_>
            *this,_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                 param_1,
-          pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *param_2,
+                 _Where,pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *_Val,
           _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-          *param_3)
+          *_Newnode)
 
 {
   char cVar1;
@@ -7858,13 +7855,13 @@ _Insert_hint<std::pair<Platform::String___const,Windows::Storage::Streams::IBuff
   *p_Var2;
   pair<std::_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>,bool>
   *ppVar3;
-  bool bVar4;
-  int *piVar5;
-  pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *ppVar6;
+  bool _Addleft;
+  int *piVar4;
+  pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *ppVar5;
+  _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+  _Var6;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
   _Var7;
-  _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-  _Var8;
   int local_res8 [2];
   _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
   *in_stack_00000028;
@@ -7877,137 +7874,137 @@ _Insert_hint<std::pair<Platform::String___const,Windows::Storage::Streams::IBuff
   local_30 = 0xfffffffffffffffe;
   local_38 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
               )0x0;
-  bVar4 = param_1._0_1_;
+  _Addleft = _Where._0_1_;
   if (*(longlong *)&this->field_0x8 == 0) {
-    ppVar6 = param_2;
-    _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+    ppVar5 = _Val;
+    _Var6 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
               *)this;
 LAB_14282b92b:
     _Insert_at<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_&,std::_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>_*>
-              (this,bVar4,
+              (this,_Addleft,
                (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                *)CONCAT71((int7)((ulonglong)ppVar6 >> 8),1),
-               (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)_Var7,param_3)
-    ;
+                *)CONCAT71((int7)((ulonglong)ppVar5 >> 8),1),
+               (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)_Var6,_Newnode
+              );
     return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-            )param_1;
+            )_Where;
   }
-  ppVar6 = *(pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> **)this;
+  ppVar5 = *(pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> **)this;
   local_res8[0] = 0;
-  piVar5 = local_res8;
-  if ((String *)param_2 == ppVar6->first) {
-    __Platform_WindowsCompareStringOrdinal(param_3->_Left,param_2[2].first);
+  piVar4 = local_res8;
+  if ((String *)_Val == ppVar5->first) {
+    __Platform_WindowsCompareStringOrdinal(_Newnode->_Left,_Val[2].first);
     if (local_res8[0] < 0) {
       _Insert_at<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_&,std::_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>_*>
-                (this,bVar4,
+                (this,_Addleft,
                  (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                  *)CONCAT71((int7)((ulonglong)piVar5 >> 8),1),param_2,param_3);
+                  *)CONCAT71((int7)((ulonglong)piVar4 >> 8),1),_Val,_Newnode);
       return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-              )param_1;
+              )_Where;
     }
   }
   else {
-    if (param_2 == ppVar6) {
+    if (_Val == ppVar5) {
       __Platform_WindowsCompareStringOrdinal
-                (((ppVar6[1].first)->__abi_reference_count).__weakRefSource,param_3->_Left);
+                (((ppVar5[1].first)->__abi_reference_count).__weakRefSource,_Newnode->_Left);
       if (local_res8[0] < 0) {
         _Insert_at<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_&,std::_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>_*>
-                  (this,bVar4,
+                  (this,_Addleft,
                    (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
                     *)0x0,*(pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> **)
-                           (*(longlong *)this + 0x10),param_3);
+                           (*(longlong *)this + 0x10),_Newnode);
         return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                )param_1;
+                )_Where;
       }
       goto LAB_14282bb0d;
     }
-    __Platform_WindowsCompareStringOrdinal(param_3->_Left,param_2[2].first);
+    __Platform_WindowsCompareStringOrdinal(_Newnode->_Left,_Val[2].first);
     if (local_res8[0] < 0) {
       local_38 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                  )param_2;
+                  )_Val;
       p_Var2 = _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Windows::Storage::Streams::IBuffer_^>_>_>_>
                ::operator--(&local_38);
       local_res8[0] = 0;
-      piVar5 = local_res8;
+      piVar4 = local_res8;
       __Platform_WindowsCompareStringOrdinal
-                (*(undefined8 *)((longlong)*p_Var2 + 0x20),param_3->_Left);
+                (*(undefined8 *)((longlong)*p_Var2 + 0x20),_Newnode->_Left);
       if (local_res8[0] < 0) {
-        _Var8 = local_38;
+        _Var7 = local_38;
         if (*(char *)((longlong)
                       &((pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)
                        ((longlong)local_38 + 0x10))->first->_padding_ + 1) == '\0') {
           _Insert_at<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_&,std::_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>_*>
-                    (this,bVar4,
+                    (this,_Addleft,
                      (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                      *)CONCAT71((int7)((ulonglong)piVar5 >> 8),1),param_2,param_3);
+                      *)CONCAT71((int7)((ulonglong)piVar4 >> 8),1),_Val,_Newnode);
           return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                  )param_1;
+                  )_Where;
         }
         goto LAB_14282bb03;
       }
     }
     local_res8[0] = 0;
-    ppVar6 = (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)local_res8;
-    __Platform_WindowsCompareStringOrdinal(param_2[2].first,param_3->_Left);
+    ppVar5 = (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)local_res8;
+    __Platform_WindowsCompareStringOrdinal(_Val[2].first,_Newnode->_Left);
     if (local_res8[0] < 0) {
       local_38 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                  )param_2[1].first;
+                  )_Val[1].first;
       if (*(char *)((longlong)local_38 + 0x19) == '\0') {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
                             *)local_38 + 0x19);
-        _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+        _Var6 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
                   *)local_38;
         while (cVar1 == '\0') {
           cVar1 = *(char *)((longlong)
                             *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                              *)_Var7 + 0x19);
-          local_38 = _Var7;
-          _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                    *)_Var7;
+                              *)_Var6 + 0x19);
+          local_38 = _Var6;
+          _Var6 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                    *)_Var6;
         }
       }
       else {
-        cVar1 = *(char *)((longlong)param_2->second + 0x19);
-        _Var8 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                 )param_2->second;
+        cVar1 = *(char *)((longlong)_Val->second + 0x19);
         _Var7 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                 )param_2;
-        while ((local_38 = _Var8, cVar1 == '\0' &&
-               (_Var7 == (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                 )_Val->second;
+        _Var6 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                 )_Val;
+        while ((local_38 = _Var7, cVar1 == '\0' &&
+               (_Var6 == (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
                           )((pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)
                            ((longlong)local_38 + 0x10))->first))) {
           cVar1 = *(char *)((longlong)
                             *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
                               *)((longlong)local_38 + 8) + 0x19);
-          _Var8 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+          _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
                     *)((longlong)local_38 + 8);
-          _Var7 = local_38;
+          _Var6 = local_38;
         }
       }
       if (local_38 !=
           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
             *)this) {
         local_res8[0] = 0;
-        ppVar6 = (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)local_res8;
+        ppVar5 = (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)local_res8;
         __Platform_WindowsCompareStringOrdinal
-                  (param_3->_Left,
+                  (_Newnode->_Left,
                    ((pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)
                    ((longlong)local_38 + 0x20))->first);
         if (-1 < local_res8[0]) goto LAB_14282bb0d;
       }
-      _Var8 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-               )param_2;
-      _Var7 = local_38;
-      if (*(char *)((longlong)&(param_2[1].first)->_padding_ + 1) != '\0') {
+      _Var7 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+               )_Val;
+      _Var6 = local_38;
+      if (*(char *)((longlong)&(_Val[1].first)->_padding_ + 1) != '\0') {
 LAB_14282bb03:
         _Insert_at<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_&,std::_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>_*>
-                  (this,bVar4,
+                  (this,_Addleft,
                    (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
                     *)0x0,(pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)
-                          _Var8,param_3);
+                          _Var7,_Newnode);
         return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                )param_1;
+                )_Where;
       }
       goto LAB_14282b92b;
     }
@@ -8015,12 +8012,12 @@ LAB_14282bb03:
 LAB_14282bb0d:
   ppVar3 = _Insert_nohint<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_&,std::_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>_*>
                      (this,&local_28,false,
-                      (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)param_3
-                      ,in_stack_00000028);
+                      (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)
+                      _Newnode,in_stack_00000028);
   *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-    *)param_1 = ppVar3->first;
+    *)_Where = ppVar3->first;
   return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-          )param_1;
+          )_Where;
 }
 
 
@@ -8028,23 +8025,23 @@ LAB_14282bb0d:
 
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
-bool __cdecl XB3LaunchDataFileWrite(XB3LaunchData *param_1)
+bool __cdecl XB3LaunchDataFileWrite(XB3LaunchData *launchData)
 
 {
-  FILE *pFVar1;
-  errno_t eVar2;
-  char *pcVar3;
+  FILE *_Stream;
+  errno_t eVar1;
+  char *pcVar2;
   FILE *local_res10;
   _FILETIME a_StackX_18 [2];
   
   local_res10 = (FILE *)0x0;
-  eVar2 = fopen_s(&local_res10,"T:\\boot.iw8launchdata","wt");
-  if ((eVar2 != 0) || (local_res10 == (FILE *)0x0)) {
+  eVar1 = fopen_s(&local_res10,"T:\\boot.iw8launchdata","wt");
+  if ((eVar1 != 0) || (local_res10 == (FILE *)0x0)) {
     BootPrintf("Failed to write to LaunchData file \"%s\" ");
     return false;
   }
   BootCheckIsAutobuild();
-  switch(param_1->mode) {
+  switch(launchData->mode) {
   case eFirstGameMode:
     break;
   case eGameModeSinglePlayer:
@@ -8067,17 +8064,17 @@ bool __cdecl XB3LaunchDataFileWrite(XB3LaunchData *param_1)
   fprintf((_iobuf *)local_res10,"%s%s\n");
   fprintf((_iobuf *)local_res10,"%s%s\n");
   fprintf((_iobuf *)local_res10,"%s%s\n");
-  pFVar1 = local_res10;
+  _Stream = local_res10;
   fprintf((_iobuf *)local_res10,"%s%x\n");
-  fprintf((_iobuf *)pFVar1,"%s%llx\n");
-  pcVar3 = strchr(param_1->errorText,10);
-  if (pcVar3 != (char *)0x0) {
+  fprintf((_iobuf *)_Stream,"%s%llx\n");
+  pcVar2 = strchr(launchData->errorText,10);
+  if (pcVar2 != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_application.cpp",0x599,
                        ASSERT_TYPE_ASSERT,"(strchr( r_launchData.errorText, \'\\n\' ) == nullptr)",
                        "%s");
   }
-  fprintf((_iobuf *)pFVar1,"%s%s\n");
+  fprintf((_iobuf *)_Stream,"%s%s\n");
   fprintf((_iobuf *)local_res10,"%s%s");
   fflush(local_res10);
   fclose(local_res10);
@@ -8248,131 +8245,131 @@ _Insert_nohint<std::pair<Platform::String___const,Windows::Storage::Streams::IBu
 {
   char cVar1;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+  _Val;
+  _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
   _Var2;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
   _Var3;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
   _Var4;
-  _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-  _Var5;
   undefined7 in_register_00000081;
-  int *piVar6;
+  int *piVar5;
   _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-  *p_Var7;
-  bool bVar8;
+  *_Wherenode;
+  bool bVar6;
   int local_res8 [2];
   
-  piVar6 = (int *)CONCAT71(in_register_00000081,param_1);
-  _Var4 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+  piVar5 = (int *)CONCAT71(in_register_00000081,param_1);
+  _Var3 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
             *)((longlong)
                *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
                  *)this + 8);
-  bVar8 = true;
-  cVar1 = *(char *)((longlong)_Var4 + 0x19);
-  _Var2 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-            *)this;
+  bVar6 = true;
+  cVar1 = *(char *)((longlong)_Var3 + 0x19);
+  _Val = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+           *)this;
   while (cVar1 == '\0') {
     local_res8[0] = 0;
-    piVar6 = local_res8;
+    piVar5 = local_res8;
     if (param_1) {
       __Platform_WindowsCompareStringOrdinal
-                (((__abi_FTMWeakRefData *)((longlong)_Var4 + 0x20))->__weakRefSource,param_2->first,
-                 piVar6);
-      bVar8 = -1 < local_res8[0];
+                (((__abi_FTMWeakRefData *)((longlong)_Var3 + 0x20))->__weakRefSource,param_2->first,
+                 piVar5);
+      bVar6 = -1 < local_res8[0];
     }
     else {
       __Platform_WindowsCompareStringOrdinal
-                (param_2->first,((__abi_FTMWeakRefData *)((longlong)_Var4 + 0x20))->__weakRefSource,
-                 piVar6);
-      bVar8 = local_res8[0] < 0;
+                (param_2->first,((__abi_FTMWeakRefData *)((longlong)_Var3 + 0x20))->__weakRefSource,
+                 piVar5);
+      bVar6 = local_res8[0] < 0;
     }
-    if (bVar8 == false) {
-      _Var5 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                *)((longlong)_Var4 + 0x10);
+    if (bVar6 == false) {
+      _Var4 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                *)((longlong)_Var3 + 0x10);
     }
     else {
-      _Var5 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                *)_Var4;
+      _Var4 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                *)_Var3;
     }
-    _Var2 = _Var4;
-    _Var4 = _Var5;
-    cVar1 = *(char *)((longlong)_Var5 + 0x19);
+    _Val = _Var3;
+    _Var3 = _Var4;
+    cVar1 = *(char *)((longlong)_Var4 + 0x19);
   }
-  _Var4 = _Var2;
-  if (bVar8 != false) {
-    if (_Var2 == **(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                    **)this) {
-      p_Var7 = (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                *)CONCAT71((int7)((ulonglong)piVar6 >> 8),1);
+  _Var3 = _Val;
+  if (bVar6 != false) {
+    if (_Val == **(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                   **)this) {
+      _Wherenode = (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
+                    *)CONCAT71((int7)((ulonglong)piVar5 >> 8),1);
       goto LAB_14282bcb1;
     }
-    if (*(char *)((longlong)_Var2 + 0x19) == '\0') {
-      _Var4 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                *)_Var2;
-      if (*(char *)((longlong)_Var4 + 0x19) == '\0') {
+    if (*(char *)((longlong)_Val + 0x19) == '\0') {
+      _Var3 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                *)_Val;
+      if (*(char *)((longlong)_Var3 + 0x19) == '\0') {
         cVar1 = *(char *)((longlong)
                           *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                            *)((longlong)_Var4 + 0x10) + 0x19);
-        _Var5 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                  *)((longlong)_Var4 + 0x10);
+                            *)((longlong)_Var3 + 0x10) + 0x19);
+        _Var4 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                  *)((longlong)_Var3 + 0x10);
         while (cVar1 == '\0') {
           cVar1 = *(char *)((longlong)
                             *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                              *)((longlong)_Var5 + 0x10) + 0x19);
-          _Var4 = _Var5;
-          _Var5 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                    *)((longlong)_Var5 + 0x10);
+                              *)((longlong)_Var4 + 0x10) + 0x19);
+          _Var3 = _Var4;
+          _Var4 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                    *)((longlong)_Var4 + 0x10);
         }
       }
       else {
         cVar1 = *(char *)((longlong)
                           *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                            *)((longlong)_Var2 + 8) + 0x19);
-        _Var5 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                  *)((longlong)_Var2 + 8);
-        _Var4 = _Var2;
-        while ((_Var3 = _Var5, cVar1 == '\0' &&
-               (_Var4 == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                           *)_Var3))) {
+                            *)((longlong)_Val + 8) + 0x19);
+        _Var4 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                  *)((longlong)_Val + 8);
+        _Var3 = _Val;
+        while ((_Var2 = _Var4, cVar1 == '\0' &&
+               (_Var3 == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                           *)_Var2))) {
           cVar1 = *(char *)((longlong)
                             *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                              *)((longlong)_Var3 + 8) + 0x19);
-          _Var5 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-                    *)((longlong)_Var3 + 8);
-          _Var4 = _Var3;
+                              *)((longlong)_Var2 + 8) + 0x19);
+          _Var4 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+                    *)((longlong)_Var2 + 8);
+          _Var3 = _Var2;
         }
-        if (*(char *)((longlong)_Var4 + 0x19) == '\0') {
-          _Var4 = _Var3;
+        if (*(char *)((longlong)_Var3 + 0x19) == '\0') {
+          _Var3 = _Var2;
         }
       }
     }
     else {
-      _Var4 = (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
+      _Var3 = (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
                )((pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)
-                ((longlong)_Var2 + 0x10))->first;
+                ((longlong)_Val + 0x10))->first;
     }
   }
   local_res8[0] = 0;
   __Platform_WindowsCompareStringOrdinal
-            (((__abi_FTMWeakRefData *)((longlong)_Var4 + 0x20))->__weakRefSource,param_2->first,
+            (((__abi_FTMWeakRefData *)((longlong)_Var3 + 0x20))->__weakRefSource,param_2->first,
              local_res8);
   if (-1 < local_res8[0]) {
     _Destroy_if_node(this,param_3);
-    __return_storage_ptr__->first = _Var4;
+    __return_storage_ptr__->first = _Var3;
     __return_storage_ptr__->second = false;
     return __return_storage_ptr__;
   }
-  p_Var7 = (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-            *)(ulonglong)bVar8;
+  _Wherenode = (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
+                *)(ulonglong)bVar6;
 LAB_14282bcb1:
-  _Var4 = _Insert_at<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_&,std::_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>_*>
-                    (this,SUB81(local_res8,0),p_Var7,
-                     (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)_Var2,
+  _Var3 = _Insert_at<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_&,std::_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>_*>
+                    (this,SUB81(local_res8,0),_Wherenode,
+                     (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)_Val,
                      (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
                       *)param_2);
   __return_storage_ptr__->first =
        *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-         *)_Var4;
+         *)_Var3;
   __return_storage_ptr__->second = true;
   return __return_storage_ptr__;
 }
@@ -8395,106 +8392,106 @@ _Insert_nohint<std::pair<Platform::String___const,Platform::Agile<Windows::Stora
 
 {
   char cVar1;
+  IUnknown _Val;
   IUnknown IVar2;
-  IUnknown IVar3;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-  _Var4;
+  _Var3;
+  IUnknown IVar4;
   IUnknown IVar5;
-  IUnknown IVar6;
   undefined7 in_register_00000081;
-  int *piVar7;
+  int *piVar6;
   _Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-  *p_Var8;
-  bool bVar9;
+  *_Wherenode;
+  bool bVar7;
   int local_res8 [2];
   
-  piVar7 = (int *)CONCAT71(in_register_00000081,param_1);
-  bVar9 = true;
-  IVar6 = *(IUnknown *)((longlong)*(IUnknown *)this + 8);
-  cVar1 = *(char *)((longlong)IVar6 + 0x19);
-  IVar2 = *(IUnknown *)this;
+  piVar6 = (int *)CONCAT71(in_register_00000081,param_1);
+  bVar7 = true;
+  IVar5 = *(IUnknown *)((longlong)*(IUnknown *)this + 8);
+  cVar1 = *(char *)((longlong)IVar5 + 0x19);
+  _Val = *(IUnknown *)this;
   while (cVar1 == '\0') {
     local_res8[0] = 0;
-    piVar7 = local_res8;
+    piVar6 = local_res8;
     if (param_1) {
       __Platform_WindowsCompareStringOrdinal
-                (*(undefined8 *)((longlong)IVar6 + 0x20),param_2->first,piVar7);
-      bVar9 = -1 < local_res8[0];
+                (*(undefined8 *)((longlong)IVar5 + 0x20),param_2->first,piVar6);
+      bVar7 = -1 < local_res8[0];
     }
     else {
       __Platform_WindowsCompareStringOrdinal
-                (param_2->first,*(undefined8 *)((longlong)IVar6 + 0x20),piVar7);
-      bVar9 = local_res8[0] < 0;
+                (param_2->first,*(undefined8 *)((longlong)IVar5 + 0x20),piVar6);
+      bVar7 = local_res8[0] < 0;
     }
-    if (bVar9 == false) {
-      IVar5 = (IUnknown)((ComPtr<IUnknown> *)((longlong)IVar6 + 0x10))->ptr_;
+    if (bVar7 == false) {
+      IVar4 = (IUnknown)((ComPtr<IUnknown> *)((longlong)IVar5 + 0x10))->ptr_;
     }
     else {
-      IVar5 = *(IUnknown *)IVar6;
+      IVar4 = *(IUnknown *)IVar5;
     }
-    IVar2 = IVar6;
-    IVar6 = IVar5;
-    cVar1 = *(char *)((longlong)IVar5 + 0x19);
+    _Val = IVar5;
+    IVar5 = IVar4;
+    cVar1 = *(char *)((longlong)IVar4 + 0x19);
   }
-  IVar6 = IVar2;
-  if (bVar9 != false) {
-    if (IVar2 == **(IUnknown **)this) {
-      p_Var8 = (_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-                *)CONCAT71((int7)((ulonglong)piVar7 >> 8),1);
+  IVar5 = _Val;
+  if (bVar7 != false) {
+    if (_Val == **(IUnknown **)this) {
+      _Wherenode = (_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
+                    *)CONCAT71((int7)((ulonglong)piVar6 >> 8),1);
       goto LAB_14282bec9;
     }
-    if (*(char *)((longlong)IVar2 + 0x19) == '\0') {
-      IVar6 = *(IUnknown *)IVar2;
-      if (*(char *)((longlong)IVar6 + 0x19) == '\0') {
-        cVar1 = *(char *)((longlong)*(IUnknown *)((longlong)IVar6 + 0x10) + 0x19);
-        IVar5 = *(IUnknown *)((longlong)IVar6 + 0x10);
+    if (*(char *)((longlong)_Val + 0x19) == '\0') {
+      IVar5 = *(IUnknown *)_Val;
+      if (*(char *)((longlong)IVar5 + 0x19) == '\0') {
+        cVar1 = *(char *)((longlong)*(IUnknown *)((longlong)IVar5 + 0x10) + 0x19);
+        IVar4 = *(IUnknown *)((longlong)IVar5 + 0x10);
         while (cVar1 == '\0') {
-          cVar1 = *(char *)((longlong)*(IUnknown *)((longlong)IVar5 + 0x10) + 0x19);
-          IVar6 = IVar5;
-          IVar5 = *(IUnknown *)((longlong)IVar5 + 0x10);
+          cVar1 = *(char *)((longlong)*(IUnknown *)((longlong)IVar4 + 0x10) + 0x19);
+          IVar5 = IVar4;
+          IVar4 = *(IUnknown *)((longlong)IVar4 + 0x10);
         }
       }
       else {
-        cVar1 = *(char *)((longlong)*(IUnknown *)((longlong)IVar2 + 8) + 0x19);
-        IVar5 = *(IUnknown *)((longlong)IVar2 + 8);
-        IVar6 = IVar2;
-        while ((IVar3 = IVar5, cVar1 == '\0' && (IVar6 == *(IUnknown *)IVar3))) {
-          cVar1 = *(char *)((longlong)*(IUnknown *)((longlong)IVar3 + 8) + 0x19);
-          IVar5 = *(IUnknown *)((longlong)IVar3 + 8);
-          IVar6 = IVar3;
+        cVar1 = *(char *)((longlong)*(IUnknown *)((longlong)_Val + 8) + 0x19);
+        IVar4 = *(IUnknown *)((longlong)_Val + 8);
+        IVar5 = _Val;
+        while ((IVar2 = IVar4, cVar1 == '\0' && (IVar5 == *(IUnknown *)IVar2))) {
+          cVar1 = *(char *)((longlong)*(IUnknown *)((longlong)IVar2 + 8) + 0x19);
+          IVar4 = *(IUnknown *)((longlong)IVar2 + 8);
+          IVar5 = IVar2;
         }
-        if (*(char *)((longlong)IVar6 + 0x19) == '\0') {
-          IVar6 = IVar3;
+        if (*(char *)((longlong)IVar5 + 0x19) == '\0') {
+          IVar5 = IVar2;
         }
       }
     }
     else {
-      IVar6 = (IUnknown)((ComPtr<IUnknown> *)((longlong)IVar2 + 0x10))->ptr_;
+      IVar5 = (IUnknown)((ComPtr<IUnknown> *)((longlong)_Val + 0x10))->ptr_;
     }
   }
   local_res8[0] = 0;
   __Platform_WindowsCompareStringOrdinal
-            (*(IUnknown *)((longlong)IVar6 + 0x20),param_2->first,local_res8);
+            (*(IUnknown *)((longlong)IVar5 + 0x20),param_2->first,local_res8);
   if (-1 < local_res8[0]) {
     _Destroy_if_node(this,param_3);
     __return_storage_ptr__->first =
          (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-          )IVar6;
+          )IVar5;
     __return_storage_ptr__->second = false;
     return __return_storage_ptr__;
   }
-  p_Var8 = (_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-            *)(ulonglong)bVar9;
+  _Wherenode = (_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
+                *)(ulonglong)bVar7;
 LAB_14282bec9:
-  _Var4 = _Insert_at<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_&,std::_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>_*>
-                    (this,SUB81(local_res8,0),p_Var8,
+  _Var3 = _Insert_at<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_&,std::_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>_*>
+                    (this,SUB81(local_res8,0),_Wherenode,
                      (pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>
-                      *)IVar2,(_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-                               *)param_2);
+                      *)_Val,(_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
+                              *)param_2);
   __return_storage_ptr__->second = true;
   __return_storage_ptr__->first =
        *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>_>_>
-         *)_Var4;
+         *)_Var3;
   return __return_storage_ptr__;
 }
 
@@ -8502,13 +8499,15 @@ LAB_14282bec9:
 // 14282C7A0  __abi_create_box<enum_Windows::ApplicationModel::Activation::ActivationKind>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:1743)
 
 Box<Windows::ApplicationModel::Activation::ActivationKind> * __cdecl
-__abi_create_box<enum_Windows::ApplicationModel::Activation::ActivationKind>(ActivationKind param_1)
+__abi_create_box<enum_Windows::ApplicationModel::Activation::ActivationKind>
+          (ActivationKind __boxValueArg)
 
 {
   Box<Windows::ApplicationModel::Activation::ActivationKind> *pBVar1;
   
   pBVar1 = Platform::Box<enum_Windows::ApplicationModel::Activation::ActivationKind>::
-           Box<enum_Windows::ApplicationModel::Activation::ActivationKind>((void *)0x0,param_1);
+           Box<enum_Windows::ApplicationModel::Activation::ActivationKind>
+                     ((void *)0x0,__boxValueArg);
   return pBVar1;
 }
 
@@ -8521,7 +8520,7 @@ __abi_create_box<enum_Windows::ApplicationModel::Activation::ActivationKind>(Act
 void __thiscall
 <lambda_e9a953c6b27ce72a5b4fd77db5f9690f>::operator()
           (<lambda_e9a953c6b27ce72a5b4fd77db5f9690f> *this,
-          task<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_1)
+          task<Windows::Xbox::Storage::ConnectedStorageSpace__> *t)
 
 {
   int *piVar1;
@@ -8546,8 +8545,8 @@ void __thiscall
   task<void> *this_00;
   exception *this_01;
   IBuffer IVar18;
+  IBuffer _Val;
   IBuffer IVar19;
-  IBuffer IVar20;
   MapView<Platform::String__,Windows::Storage::Streams::IBuffer__,std::less<Platform::String__>,1,1>
   *local_res18;
   undefined1 local_res20;
@@ -8594,17 +8593,17 @@ void __thiscall
   local_218._0_8_ = local_180;
   local_1d0 = (String *)0x0;
   local_1d8 = (String *)0x0;
-  if (*(_Task_impl_base **)&param_1->_M_Impl == (_Task_impl_base *)0x0) {
+  if (*(_Task_impl_base **)&t->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
-  tVar11 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&param_1->_M_Impl);
+  tVar11 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&t->_M_Impl);
   if (tVar11 == canceled) {
     this_01 = (exception *)Concurrency::task_canceled::task_canceled((task_canceled *)local_1a8);
                     /* WARNING: Subroutine does not return */
     stdext::exception::_Raise(this_01);
   }
-  pSVar3 = *(String **)(*(longlong *)&param_1->_M_Impl + 0x170);
+  pSVar3 = *(String **)(*(longlong *)&t->_M_Impl + 0x170);
   pSVar6 = pSVar15;
   local_res18 = (MapView<Platform::String__,Windows::Storage::Streams::IBuffer__,std::less<Platform::String__>,1,1>
                  *)pSVar3;
@@ -8653,7 +8652,7 @@ void __thiscall
     *(undefined8 *)(local_218._0_8_ + 0x10) = uVar9;
     local_218._8_8_ = 0;
     ::operator_delete((void *)local_218._0_8_,0x30);
-    plVar5 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+    plVar5 = *(longlong **)&(t->_M_Impl).field_0x8;
     if (plVar5 == (longlong *)0x0) {
       return;
     }
@@ -8735,28 +8734,28 @@ void __thiscall
   }
   local_1f8 = local_1c0;
   IVar18 = (IBuffer)local_218._0_8_;
-  IVar19 = (IBuffer)local_218._0_8_;
-  IVar20 = *(IBuffer *)(local_218._0_8_ + 8);
+  _Val = (IBuffer)local_218._0_8_;
+  IVar19 = *(IBuffer *)(local_218._0_8_ + 8);
   if (*(char *)((longlong)*(IBuffer *)(local_218._0_8_ + 8) + 0x19) == '\0') {
     do {
-      IVar19 = IVar20;
+      _Val = IVar19;
       local_204 = 0;
       __Platform_WindowsCompareStringOrdinal
-                (*(IBuffer *)((longlong)IVar19 + 0x20),local_1f8,&local_204);
+                (*(IBuffer *)((longlong)_Val + 0x20),local_1f8,&local_204);
       if (local_204 < 0) {
-        IVar20 = *(IBuffer *)((longlong)IVar19 + 0x10);
-        IVar19 = IVar18;
+        IVar19 = *(IBuffer *)((longlong)_Val + 0x10);
+        _Val = IVar18;
       }
       else {
-        IVar20 = *(IBuffer *)IVar19;
+        IVar19 = *(IBuffer *)_Val;
       }
-      IVar18 = IVar19;
-    } while (*(char *)((longlong)IVar20 + 0x19) == '\0');
+      IVar18 = _Val;
+    } while (*(char *)((longlong)IVar19 + 0x19) == '\0');
   }
-  local_178 = IVar19;
+  local_178 = _Val;
   local_170 = (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)local_218._0_8_
   ;
-  if (IVar19 == (IBuffer)local_218._0_8_) {
+  if (_Val == (IBuffer)local_218._0_8_) {
 LAB_14282f881:
     local_208 = 1;
     local_168 = &local_1f8;
@@ -8791,7 +8790,7 @@ LAB_14282f881:
               (&local_218,
                (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
                 )&local_1b0,
-               (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)IVar19,
+               (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)_Val,
                (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
                 *)&p_Var14->_Myval);
   }
@@ -8800,10 +8799,10 @@ LAB_14282f881:
     __Platform_WindowsCompareStringOrdinal
               (local_1f8,
                ((pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)
-               ((longlong)IVar19 + 0x20))->first,local_200);
+               ((longlong)_Val + 0x20))->first,local_200);
     if (local_200[0] < 0) goto LAB_14282f881;
     local_res20 = 0;
-    local_1b0 = (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)IVar19;
+    local_1b0 = (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)_Val;
   }
   local_148 = local_1b0;
   __abi_winrt_ptr_assign(&local_1b0[2].second,(Object *)pSVar3);
@@ -8874,7 +8873,7 @@ LAB_14282f75f:
   ::operator_delete((void *)local_218._0_8_,0x30);
   (**(code **)(pSVar6->_padding_ + 0x10))(pSVar6);
   Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>::
-  ~task<Windows::Xbox::Storage::ConnectedStorageSpace__>(param_1);
+  ~task<Windows::Xbox::Storage::ConnectedStorageSpace__>(t);
   return;
 }
 
@@ -8896,7 +8895,7 @@ undefined * `<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>::operator()'::__l1::catch
 
 void __thiscall
 <lambda_75de2a72ee1d5178ac20feb6c9137c06>::operator()
-          (<lambda_75de2a72ee1d5178ac20feb6c9137c06> *this,task<void> *param_1)
+          (<lambda_75de2a72ee1d5178ac20feb6c9137c06> *this,task<void> *t)
 
 {
   longlong *plVar1;
@@ -8909,7 +8908,7 @@ void __thiscall
   exception *this_01;
   task_canceled local_18;
   
-  this_00 = *(_Task_impl_base **)&(param_1->_M_unitTask)._M_Impl;
+  this_00 = *(_Task_impl_base **)&(t->_M_unitTask)._M_Impl;
   if (this_00 == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
@@ -8917,7 +8916,7 @@ void __thiscall
   tVar6 = Concurrency::details::_Task_impl_base::_Wait(this_00);
   if (tVar6 != canceled) {
     g_PLMTestStatus = ePLMTestComplete;
-    plVar4 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
+    plVar4 = *(longlong **)&(t->_M_unitTask)._M_Impl.field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -8956,38 +8955,38 @@ _Tree<std::_Tmap_traits<Platform::String_^,Windows::Storage::Streams::IBuffer_^,
 ::
 _Insert_at<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_&,std::_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>_*>
           (_Tree<std::_Tmap_traits<Platform::String__,Windows::Storage::Streams::IBuffer__,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>,0>_>
-           *this,bool param_1,
+           *this,bool _Addleft,
           _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-          *param_2,pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *param_3,
+          *_Wherenode,pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *_Val,
           _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-          *param_4)
+          *_Node)
 
 {
   _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
   **pp_Var1;
   char cVar2;
-  String *pSVar3;
+  String *_Wherenode_00;
   _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-  *p_Var4;
-  longlong lVar5;
+  *p_Var3;
+  longlong lVar4;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
   extraout_RAX;
+  String *pSVar5;
   String *pSVar6;
-  String *pSVar7;
   _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-  *p_Var8;
+  *p_Var7;
   undefined7 in_register_00000011;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>_>
-  _Var9;
+  _Var8;
   _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-  **pp_Var10;
+  **pp_Var9;
   _Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-  *p_Var11;
-  String *pSVar12;
+  *p_Var10;
+  String *pSVar11;
   String *in_stack_00000030;
   
-  _Var9._1_7_ = in_register_00000011;
-  _Var9._0_1_ = param_1;
+  _Var8._1_7_ = in_register_00000011;
+  _Var8._0_1_ = _Addleft;
   if (0x555555555555553 < *(ulonglong *)&this->field_0x8) {
     _Destroy_if_node(this,(_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
                            *)in_stack_00000030);
@@ -8995,171 +8994,169 @@ _Insert_at<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer
     return extraout_RAX;
   }
   *(ulonglong *)&this->field_0x8 = *(ulonglong *)&this->field_0x8 + 1;
-  in_stack_00000030->_padding_ = (longlong)param_3;
-  if (param_3 == *(pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> **)this) {
+  in_stack_00000030->_padding_ = (longlong)_Val;
+  if (_Val == *(pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> **)this) {
     (*(pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> **)this)->second =
          (IBuffer *)in_stack_00000030;
     **(undefined8 **)this = in_stack_00000030;
-    lVar5 = *(longlong *)this;
+    lVar4 = *(longlong *)this;
   }
   else {
-    if ((char)param_2 != '\0') {
-      param_3->first = in_stack_00000030;
-      if (param_3 ==
-          (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)**(longlong **)this
-         ) {
+    if ((char)_Wherenode != '\0') {
+      _Val->first = in_stack_00000030;
+      if (_Val == (pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> *)
+                  **(longlong **)this) {
         **(longlong **)this = (longlong)in_stack_00000030;
       }
       goto LAB_14282b30f;
     }
-    param_3[1].first = in_stack_00000030;
-    lVar5 = *(longlong *)this;
-    if (param_3 !=
-        *(pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> **)(lVar5 + 0x10))
-    goto LAB_14282b30f;
+    _Val[1].first = in_stack_00000030;
+    lVar4 = *(longlong *)this;
+    if (_Val != *(pair<Platform::String___const,Windows::Storage::Streams::IBuffer__> **)
+                 (lVar4 + 0x10)) goto LAB_14282b30f;
   }
-  *(String **)(lVar5 + 0x10) = in_stack_00000030;
+  *(String **)(lVar4 + 0x10) = in_stack_00000030;
 LAB_14282b30f:
   cVar2 = *(char *)(in_stack_00000030->_padding_ + 0x18);
-  pSVar12 = in_stack_00000030;
+  pSVar11 = in_stack_00000030;
   do {
     if (cVar2 != '\0') {
-      lVar5 = *(longlong *)this;
-      *(String **)_Var9 = in_stack_00000030;
-      *(undefined1 *)(*(longlong *)(lVar5 + 8) + 0x18) = 1;
-      return _Var9;
+      lVar4 = *(longlong *)this;
+      *(String **)_Var8 = in_stack_00000030;
+      *(undefined1 *)(*(longlong *)(lVar4 + 8) + 0x18) = 1;
+      return _Var8;
     }
-    pSVar3 = (String *)pSVar12->_padding_;
-    pp_Var10 = (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                **)&pSVar12->_padding_;
+    _Wherenode_00 = (String *)pSVar11->_padding_;
+    pp_Var9 = (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
+               **)&pSVar11->_padding_;
     pp_Var1 = (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-               **)&pSVar3->_padding_;
-    pSVar7 = (String *)
+               **)&_Wherenode_00->_padding_;
+    pSVar6 = (String *)
              ((_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-               *)pSVar3->_padding_)->_Left;
-    if (pSVar3 == pSVar7) {
-      pSVar7 = (String *)
+               *)_Wherenode_00->_padding_)->_Left;
+    if (_Wherenode_00 == pSVar6) {
+      pSVar6 = (String *)
                ((_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                 *)pSVar3->_padding_)->_Right;
-      if ((char)pSVar7->_padding_ != '\0') {
-        pSVar7 = (String *)pSVar3->_padding_;
-        pSVar6 = pSVar3;
-        if (pSVar12 == pSVar7) {
-          pSVar3->_padding_ = (longlong)pSVar7->_padding_;
+                 *)_Wherenode_00->_padding_)->_Right;
+      if ((char)pSVar6->_padding_ != '\0') {
+        pSVar6 = (String *)_Wherenode_00->_padding_;
+        pSVar5 = _Wherenode_00;
+        if (pSVar11 == pSVar6) {
+          _Wherenode_00->_padding_ = (longlong)pSVar6->_padding_;
           if (((_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                *)pSVar7->_padding_)->_Isnil == '\0') {
+                *)pSVar6->_padding_)->_Isnil == '\0') {
             ((_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-              *)pSVar7->_padding_)->_Parent =
+              *)pSVar6->_padding_)->_Parent =
                  (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                  *)pSVar3;
+                  *)_Wherenode_00;
           }
-          pSVar7->_padding_ = (longlong)*pp_Var1;
-          pSVar6 = pSVar7;
-          pp_Var10 = pp_Var1;
-          if (pSVar3 == *(String **)(*(longlong *)this + 8)) {
-            *(String **)(*(longlong *)this + 8) = pSVar7;
-            pSVar7->_padding_ = (longlong)pSVar3;
+          pSVar6->_padding_ = (longlong)*pp_Var1;
+          pSVar5 = pSVar6;
+          pp_Var9 = pp_Var1;
+          if (_Wherenode_00 == *(String **)(*(longlong *)this + 8)) {
+            *(String **)(*(longlong *)this + 8) = pSVar6;
+            pSVar6->_padding_ = (longlong)_Wherenode_00;
             *pp_Var1 = (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                        *)pSVar7;
-            pSVar12 = pSVar3;
+                        *)pSVar6;
+            pSVar11 = _Wherenode_00;
           }
           else {
-            p_Var8 = *pp_Var1;
-            if (pSVar3 == (String *)p_Var8->_Left) {
-              p_Var8->_Left =
+            p_Var7 = *pp_Var1;
+            if (_Wherenode_00 == (String *)p_Var7->_Left) {
+              p_Var7->_Left =
                    (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                    *)pSVar7;
-              pSVar7->_padding_ = (longlong)pSVar3;
+                    *)pSVar6;
+              pSVar6->_padding_ = (longlong)_Wherenode_00;
               *pp_Var1 = (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                          *)pSVar7;
-              pSVar12 = pSVar3;
+                          *)pSVar6;
+              pSVar11 = _Wherenode_00;
             }
             else {
-              p_Var8->_Right =
+              p_Var7->_Right =
                    (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                    *)pSVar7;
-              pSVar7->_padding_ = (longlong)pSVar3;
+                    *)pSVar6;
+              pSVar6->_padding_ = (longlong)_Wherenode_00;
               *pp_Var1 = (_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                          *)pSVar7;
-              pSVar12 = pSVar3;
+                          *)pSVar6;
+              pSVar11 = _Wherenode_00;
             }
           }
         }
-        *(char *)&pSVar6->_padding_ = '\x01';
-        (*pp_Var10)->_Parent->_Color = '\0';
-        p_Var8 = (*pp_Var10)->_Parent;
-        p_Var11 = p_Var8->_Left;
-        p_Var8->_Left = p_Var11->_Right;
-        if (p_Var11->_Right->_Isnil == '\0') {
-          p_Var11->_Right->_Parent = p_Var8;
+        *(char *)&pSVar5->_padding_ = '\x01';
+        (*pp_Var9)->_Parent->_Color = '\0';
+        p_Var7 = (*pp_Var9)->_Parent;
+        p_Var10 = p_Var7->_Left;
+        p_Var7->_Left = p_Var10->_Right;
+        if (p_Var10->_Right->_Isnil == '\0') {
+          p_Var10->_Right->_Parent = p_Var7;
         }
-        p_Var11->_Parent = p_Var8->_Parent;
-        if (p_Var8 == *(_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
+        p_Var10->_Parent = p_Var7->_Parent;
+        if (p_Var7 == *(_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
                         **)(*(longlong *)this + 8)) {
           *(_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-            **)(*(longlong *)this + 8) = p_Var11;
-          p_Var11->_Right = p_Var8;
+            **)(*(longlong *)this + 8) = p_Var10;
+          p_Var10->_Right = p_Var7;
         }
         else {
-          p_Var4 = p_Var8->_Parent;
-          if (p_Var8 == p_Var4->_Right) {
-            p_Var4->_Right = p_Var11;
-            p_Var11->_Right = p_Var8;
+          p_Var3 = p_Var7->_Parent;
+          if (p_Var7 == p_Var3->_Right) {
+            p_Var3->_Right = p_Var10;
+            p_Var10->_Right = p_Var7;
           }
           else {
-            p_Var4->_Left = p_Var11;
-            p_Var11->_Right = p_Var8;
+            p_Var3->_Left = p_Var10;
+            p_Var10->_Right = p_Var7;
           }
         }
         goto LAB_14282b4b5;
       }
 LAB_14282b426:
-      *(char *)&pSVar3->_padding_ = '\x01';
-      *(char *)&pSVar7->_padding_ = '\x01';
-      (*pp_Var10)->_Parent->_Color = '\0';
-      pSVar12 = (String *)(*pp_Var10)->_Parent;
+      *(char *)&_Wherenode_00->_padding_ = '\x01';
+      *(char *)&pSVar6->_padding_ = '\x01';
+      (*pp_Var9)->_Parent->_Color = '\0';
+      pSVar11 = (String *)(*pp_Var9)->_Parent;
     }
     else {
-      if ((char)pSVar7->_padding_ == '\0') goto LAB_14282b426;
-      if (pSVar12 == (String *)pSVar3->_padding_) {
+      if ((char)pSVar6->_padding_ == '\0') goto LAB_14282b426;
+      if (pSVar11 == (String *)_Wherenode_00->_padding_) {
         _Tree_val<std::_Tree_simple_types<std::pair<Platform::String_^_const,Windows::Storage::Streams::IBuffer_^>_>_>
         ::_Rrotate((_Tree_val<std::_Tree_simple_types<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>_>
                     *)this,(_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                            *)pSVar3);
-        pSVar12 = pSVar3;
+                            *)_Wherenode_00);
+        pSVar11 = _Wherenode_00;
       }
       ((_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-        *)pSVar12->_padding_)->_Color = '\x01';
+        *)pSVar11->_padding_)->_Color = '\x01';
       ((_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-        *)pSVar12->_padding_)->_Parent->_Color = '\0';
-      p_Var8 = ((_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-                 *)pSVar12->_padding_)->_Parent;
-      p_Var11 = p_Var8->_Right;
-      p_Var8->_Right = p_Var11->_Left;
-      if (p_Var11->_Left->_Isnil == '\0') {
-        p_Var11->_Left->_Parent = p_Var8;
+        *)pSVar11->_padding_)->_Parent->_Color = '\0';
+      p_Var7 = ((_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
+                 *)pSVar11->_padding_)->_Parent;
+      p_Var10 = p_Var7->_Right;
+      p_Var7->_Right = p_Var10->_Left;
+      if (p_Var10->_Left->_Isnil == '\0') {
+        p_Var10->_Left->_Parent = p_Var7;
       }
-      p_Var11->_Parent = p_Var8->_Parent;
-      if (p_Var8 == *(_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
+      p_Var10->_Parent = p_Var7->_Parent;
+      if (p_Var7 == *(_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
                       **)(*(longlong *)this + 8)) {
         *(_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-          **)(*(longlong *)this + 8) = p_Var11;
+          **)(*(longlong *)this + 8) = p_Var10;
       }
       else {
-        p_Var4 = p_Var8->_Parent;
-        if (p_Var8 == p_Var4->_Left) {
-          p_Var4->_Left = p_Var11;
+        p_Var3 = p_Var7->_Parent;
+        if (p_Var7 == p_Var3->_Left) {
+          p_Var3->_Left = p_Var10;
         }
         else {
-          p_Var4->_Right = p_Var11;
+          p_Var3->_Right = p_Var10;
         }
       }
-      p_Var11->_Left = p_Var8;
+      p_Var10->_Left = p_Var7;
 LAB_14282b4b5:
-      p_Var8->_Parent = p_Var11;
+      p_Var7->_Parent = p_Var10;
     }
     cVar2 = ((_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-              *)pSVar12->_padding_)->_Color;
+              *)pSVar11->_padding_)->_Color;
   } while( true );
 }
 
@@ -9173,12 +9170,12 @@ _Tree<std::_Tmap_traits<Platform::String_^,Platform::Agile<Windows::Storage::Str
 ::
 _Insert_at<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_&,std::_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>_*>
           (_Tree<std::_Tmap_traits<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>,0>_>
-           *this,bool param_1,
+           *this,bool _Addleft,
           _Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-          *param_2,pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>
-                   *param_3,
-          _Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-          *param_4)
+          *_Wherenode,
+          pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>
+          *_Val,_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
+                *_Node)
 
 {
   _Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
@@ -9204,7 +9201,7 @@ _Insert_at<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::
   *in_stack_00000030;
   
   _Var7._1_7_ = in_register_00000011;
-  _Var7._0_1_ = param_1;
+  _Var7._0_1_ = _Addleft;
   if (0x38e38e38e38e38c < *(ulonglong *)&this->field_0x8) {
     _Destroy_if_node(this,in_stack_00000030);
     _Xlength_error("map/set<T> too long");
@@ -9213,30 +9210,27 @@ _Insert_at<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::
   *(ulonglong *)&this->field_0x8 = *(ulonglong *)&this->field_0x8 + 1;
   in_stack_00000030->_Parent =
        (_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-        *)param_3;
-  if (param_3 ==
-      *(pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_> **)
-       this) {
+        *)_Val;
+  if (_Val == *(pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>
+                **)this) {
     ((*(pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_> **)
        this)->second)._object = (IBuffer *)in_stack_00000030;
     **(undefined8 **)this = in_stack_00000030;
     lVar3 = *(longlong *)this;
   }
   else {
-    if ((char)param_2 != '\0') {
-      param_3->first = (String *)in_stack_00000030;
-      if (param_3 ==
-          (pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_> *
-          )**(longlong **)this) {
+    if ((char)_Wherenode != '\0') {
+      _Val->first = (String *)in_stack_00000030;
+      if (_Val == (pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>
+                   *)**(longlong **)this) {
         **(longlong **)this = (longlong)in_stack_00000030;
       }
       goto LAB_14282b62f;
     }
-    (param_3->second)._contextCallback.ptr_ = (IUnknown *)in_stack_00000030;
+    (_Val->second)._contextCallback.ptr_ = (IUnknown *)in_stack_00000030;
     lVar3 = *(longlong *)this;
-    if (param_3 !=
-        *(pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_> **
-         )(lVar3 + 0x10)) goto LAB_14282b62f;
+    if (_Val != *(pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>
+                  **)(lVar3 + 0x10)) goto LAB_14282b62f;
   }
   *(_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
     **)(lVar3 + 0x10) = in_stack_00000030;
@@ -9487,17 +9481,17 @@ undefined8 `CheckPLMAsync'::__l1::catch_11(void)
 
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
-bool __thiscall ApplicationViewProxy::ParseGameModeFromURI(ApplicationViewProxy *this,char *param_1)
+bool __thiscall ApplicationViewProxy::ParseGameModeFromURI(ApplicationViewProxy *this,char *uri)
 
 {
   char *pcVar1;
   char *pcVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (uri == (char *)0x0) {
     BootPrintf("ActivationKind::Protocol has NULL URI, assuming internal error.");
     return false;
   }
-  pcVar1 = strstr(param_1,"mode");
+  pcVar1 = strstr(uri,"mode");
   if (pcVar1 == (char *)0x0) {
     BootPrintf(
               "ActivationKind::Protocol has no achievement URI (mode), possible Restart or Party join."
@@ -9547,28 +9541,28 @@ LAB_1428368a8:
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
 bool __thiscall
-ApplicationViewProxy::ParsePayloadFromCrossLaunch(ApplicationViewProxy *this,char *param_1)
+ApplicationViewProxy::ParsePayloadFromCrossLaunch(ApplicationViewProxy *this,char *uri)
 
 {
-  char *_Dst;
+  char *pCrosslaunchPayload;
   ulong uVar1;
   char *pcVar2;
   ulonglong uVar3;
   ulonglong uVar4;
   
-  _Dst = this->m_crosslaunchPayload;
-  memset(_Dst,0,0x7d1);
-  if (param_1 == (char *)0x0) {
+  pCrosslaunchPayload = this->m_crosslaunchPayload;
+  memset(pCrosslaunchPayload,0,0x7d1);
+  if (uri == (char *)0x0) {
     BootPrintf("ActivationKind::Protocol has NULL URI, assuming internal error.");
     return false;
   }
-  pcVar2 = strstr(param_1,"?");
+  pcVar2 = strstr(uri,"?");
   if (pcVar2 != (char *)0x0) {
     BootPrintf("ActivationKind::Protocol contains query in URI (?query), not valid crosslaunch URI."
               );
     return false;
   }
-  pcVar2 = strstr(param_1,"#");
+  pcVar2 = strstr(uri,"#");
   if (pcVar2 == (char *)0x0) {
     BootPrintf(
               "ActivationKind::Protocol has no crosslaunch URI (#payload), possible Restart or Party join."
@@ -9581,8 +9575,8 @@ ApplicationViewProxy::ParsePayloadFromCrossLaunch(ApplicationViewProxy *this,cha
     uVar3 = uVar4 + 1;
   } while ((pcVar2 + 1)[uVar3] != '\0');
   if ((uint)uVar4 < 1999) {
-    memcpy(_Dst,pcVar2 + 1,uVar3 & 0xffffffff);
-    uVar1 = XB3SetCrossLaunchPayload(_Dst,(ulong)uVar3);
+    memcpy(pCrosslaunchPayload,pcVar2 + 1,uVar3 & 0xffffffff);
+    uVar1 = XB3SetCrossLaunchPayload(pCrosslaunchPayload,(ulong)uVar3);
     if ((ulong)uVar3 != uVar1) {
       BootPrintf("ActivationKind::Protocol URI #payload rejected, invalid.");
       return false;
@@ -9600,23 +9594,23 @@ ApplicationViewProxy::ParsePayloadFromCrossLaunch(ApplicationViewProxy *this,cha
 
 <lambda_1277043a827c07a3770b2c86c1b17067> * __thiscall
 <lambda_1277043a827c07a3770b2c86c1b17067>::<lambda_1277043a827c07a3770b2c86c1b17067>
-          (void *this,<lambda_1277043a827c07a3770b2c86c1b17067> *param_1)
+          (void *this,<lambda_1277043a827c07a3770b2c86c1b17067> *__that)
 
 {
   ApplicationViewProxy *pAVar1;
   Object *pOVar2;
   
-  pAVar1 = param_1->__this;
+  pAVar1 = __that->__this;
   if (pAVar1 != (ApplicationViewProxy *)0x0) {
     (**(code **)(pAVar1->_padding_ + 8))(pAVar1);
   }
   *(ApplicationViewProxy **)this = pAVar1;
-  pOVar2 = param_1->sender;
+  pOVar2 = __that->sender;
   if (pOVar2 != (Object *)0x0) {
     (**(code **)((longlong)*pOVar2 + 8))(pOVar2);
   }
   *(Object **)((longlong)this + 8) = pOVar2;
-  pOVar2 = param_1->args;
+  pOVar2 = __that->args;
   if (pOVar2 != (Object *)0x0) {
     (**(code **)((longlong)*pOVar2 + 8))(pOVar2);
   }
@@ -9629,8 +9623,8 @@ ApplicationViewProxy::ParsePayloadFromCrossLaunch(ApplicationViewProxy *this,cha
 
 void __thiscall
 <lambda_a62f08097dcfd797ec94d6ec04324280>::operator()
-          (void *this,IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_1,
-          AsyncStatus param_2)
+          (void *this,IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *_Operation,
+          AsyncStatus _Status)
 
 {
   longlong *plVar1;
@@ -9653,16 +9647,16 @@ void __thiscall
   Exception *local_20;
   
   local_28 = 0xfffffffffffffffe;
-  if (param_2 == Canceled) {
+  if (_Status == Canceled) {
     plVar3 = *(longlong **)this;
     (**(code **)(*plVar3 + 8))(plVar3,1,0,0,plVar3 + 2);
   }
-  else if (param_2 == Error) {
+  else if (_Status == Error) {
     p_Var4 = *(_Task_impl_base **)this;
     local_78 = (Exception *)0x0;
-    if ((param_1 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) &&
-       (iVar7 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
+    if ((_Operation != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) &&
+       (iVar7 = (*(code *)**(undefined8 **)_Operation)
+                          (_Operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
        iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar7);
@@ -9698,7 +9692,7 @@ void __thiscall
   else {
     p_Var4 = *(_Task_impl_base **)this;
     local_res20 = (Exception *)0x0;
-    iVar7 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res20);
+    iVar7 = (**(code **)(*(longlong *)_Operation + 0x40))(_Operation,&local_res20);
     pEVar6 = local_res20;
     if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -9786,7 +9780,7 @@ void __thiscall
 
 void __thiscall
 <lambda_db80035d952e9a216ce91aaae9489895>::operator()
-          (void *this,IAsyncOperation<unsigned_char> *param_1,AsyncStatus param_2)
+          (void *this,IAsyncOperation<unsigned_char> *_Operation,AsyncStatus _Status)
 
 {
   longlong *plVar1;
@@ -9808,16 +9802,16 @@ void __thiscall
   exception_ptr local_28;
   
   local_58 = 0xfffffffffffffffe;
-  if (param_2 == Canceled) {
+  if (_Status == Canceled) {
     plVar3 = *(longlong **)this;
     (**(code **)(*plVar3 + 8))(plVar3,1,0,0,plVar3 + 2);
   }
-  else if (param_2 == Error) {
+  else if (_Status == Error) {
     this_00 = *(_Task_impl_base **)this;
     local_68 = (longlong *)0x0;
-    if ((param_1 != (IAsyncOperation<unsigned_char> *)0x0) &&
-       (iVar5 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_68),
+    if ((_Operation != (IAsyncOperation<unsigned_char> *)0x0) &&
+       (iVar5 = (*(code *)**(undefined8 **)_Operation)
+                          (_Operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_68),
        iVar5 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar5);
@@ -9852,7 +9846,7 @@ void __thiscall
   }
   else {
     this_01 = *(_Task_impl<unsigned_char> **)this;
-    iVar5 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,local_res18);
+    iVar5 = (**(code **)(*(longlong *)_Operation + 0x40))(_Operation,local_res18);
     if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar5);
@@ -9930,7 +9924,7 @@ std::
 _Tree<std::_Tmap_traits<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Windows::Storage::Streams::IBuffer_^>_>,0>_>
 ::_Erase(_Tree<std::_Tmap_traits<Platform::String__,Windows::Storage::Streams::IBuffer__,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>_>,0>_>
          *this,_Tree_node<std::pair<Platform::String___const,Windows::Storage::Streams::IBuffer__>,void_*>
-               *param_1)
+               *_Rootnode)
 
 {
   char cVar1;
@@ -9938,17 +9932,17 @@ _Tree<std::_Tmap_traits<Platform::String_^,Windows::Storage::Streams::IBuffer_^,
   *p_Var2;
   IBuffer *pIVar3;
   
-  cVar1 = param_1->_Isnil;
+  cVar1 = _Rootnode->_Isnil;
   while (cVar1 == '\0') {
-    _Erase(this,param_1->_Right);
-    p_Var2 = param_1->_Left;
-    pIVar3 = (param_1->_Myval).second;
+    _Erase(this,_Rootnode->_Right);
+    p_Var2 = _Rootnode->_Left;
+    pIVar3 = (_Rootnode->_Myval).second;
     if (pIVar3 != (IBuffer *)0x0) {
       (**(code **)((longlong)*pIVar3 + 0x10))();
     }
-    __Platform_WindowsDeleteString((param_1->_Myval).first);
-    ::operator_delete(param_1,0x30);
-    param_1 = p_Var2;
+    __Platform_WindowsDeleteString((_Rootnode->_Myval).first);
+    ::operator_delete(_Rootnode,0x30);
+    _Rootnode = p_Var2;
     cVar1 = p_Var2->_Isnil;
   }
   return;
@@ -9962,7 +9956,7 @@ std::
 _Tree<std::_Tmap_traits<Platform::String_^,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>,0>_>
 ::_Erase(_Tree<std::_Tmap_traits<Platform::String__,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>,std::less<Platform::String__>,std::allocator<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>_>,0>_>
          *this,_Tree_node<std::pair<Platform::String___const,Platform::Agile<Windows::Storage::Streams::IBuffer__,1>_>,void_*>
-               *param_1)
+               *_Rootnode)
 
 {
   char cVar1;
@@ -9971,23 +9965,23 @@ _Tree<std::_Tmap_traits<Platform::String_^,Platform::Agile<Windows::Storage::Str
   IUnknown *pIVar3;
   IBuffer *pIVar4;
   
-  cVar1 = param_1->_Isnil;
+  cVar1 = _Rootnode->_Isnil;
   while (cVar1 == '\0') {
-    _Erase(this,param_1->_Right);
-    p_Var2 = param_1->_Left;
-    Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Release(&(param_1->_Myval).second);
-    pIVar3 = (param_1->_Myval).second._contextCallback.ptr_;
+    _Erase(this,_Rootnode->_Right);
+    p_Var2 = _Rootnode->_Left;
+    Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::Release(&(_Rootnode->_Myval).second);
+    pIVar3 = (_Rootnode->_Myval).second._contextCallback.ptr_;
     if (pIVar3 != (IUnknown *)0x0) {
-      (param_1->_Myval).second._contextCallback.ptr_ = (IUnknown *)0x0;
+      (_Rootnode->_Myval).second._contextCallback.ptr_ = (IUnknown *)0x0;
       (**(code **)((longlong)*pIVar3 + 0x10))();
     }
-    pIVar4 = (param_1->_Myval).second._object;
+    pIVar4 = (_Rootnode->_Myval).second._object;
     if (pIVar4 != (IBuffer *)0x0) {
       (**(code **)((longlong)*pIVar4 + 0x10))();
     }
-    __Platform_WindowsDeleteString((param_1->_Myval).first);
-    ::operator_delete(param_1,0x48);
-    param_1 = p_Var2;
+    __Platform_WindowsDeleteString((_Rootnode->_Myval).first);
+    ::operator_delete(_Rootnode,0x48);
+    _Rootnode = p_Var2;
     cVar1 = p_Var2->_Isnil;
   }
   return;
@@ -9996,14 +9990,15 @@ _Tree<std::_Tmap_traits<Platform::String_^,Platform::Agile<Windows::Storage::Str
 
 // 1428466E0  _snprintf_s  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/stdio.h:2054)
 
-int __cdecl _snprintf_s(char *param_1,ulong64 param_2,ulong64 param_3,char *param_4)
+int __cdecl _snprintf_s(char *_Buffer,ulong64 _BufferCount,ulong64 _MaxCount,char *_Format)
 
 {
   int iVar1;
   ulong64 *puVar2;
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsnprintf_s(*puVar2,param_1,param_2,param_3,param_4,0,&stack0x00000028);
+  iVar1 = __stdio_common_vsnprintf_s
+                    (*puVar2,_Buffer,_BufferCount,_MaxCount,_Format,0,&stack0x00000028);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -10072,8 +10067,9 @@ Concurrency::details::_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace_^
 bool __thiscall
 Concurrency::details::_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace_^>::
 _CancelAndRunContinuations
-          (_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> *this,bool param_1,
-          bool param_2,bool param_3,shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          (_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> *this,bool _SynchronousCancel
+          ,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -10094,7 +10090,7 @@ _CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_14283a081:
       iVar2 = _Mtx_unlock(local_78);
@@ -10104,9 +10100,10 @@ LAB_14283a081:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_14283a054:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -10119,7 +10116,7 @@ LAB_14283a054:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_14283a081;
     if ((int)this->_padding_ != 2) goto LAB_14283a054;
-    if (!param_1) goto LAB_14283a081;
+    if (!_SynchronousCancel) goto LAB_14283a081;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -10164,8 +10161,8 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
 ::
 WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>__,1>
           (WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>__,1>
-           *this,IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **param_1,
-          uint param_2)
+           *this,IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **__dataArg,
+          uint __sizeArg)
 
 {
   IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **ppIVar1;
@@ -10199,10 +10196,10 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
   this->__size = 0;
   this->__fastpassflag = false;
   this->__data = (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0;
-  if (param_2 != 0) {
-    ppIVar1 = AllocateAndCopyElements(param_1,param_2);
+  if (__sizeArg != 0) {
+    ppIVar1 = AllocateAndCopyElements(__dataArg,__sizeArg);
     this->__data = ppIVar1;
-    this->__size = param_2;
+    this->__size = __sizeArg;
   }
   return this;
 }
@@ -10254,7 +10251,7 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
 
 void __thiscall
 Concurrency::details::_Task_impl<unsigned_char>::_SetUnwrappedAsyncOp
-          (_Task_impl<unsigned_char> *this,IAsyncOperation<unsigned_char> *param_1)
+          (_Task_impl<unsigned_char> *this,IAsyncOperation<unsigned_char> *_AsyncOp)
 
 {
   bool bVar1;
@@ -10272,13 +10269,13 @@ Concurrency::details::_Task_impl<unsigned_char>::_SetUnwrappedAsyncOp
   
   local_68 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  if (param_1 != (IAsyncOperation<unsigned_char> *)0x0) {
-    local_78 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_AsyncOp != (IAsyncOperation<unsigned_char> *)0x0) {
+    local_78 = _AsyncOp;
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
   bVar1 = false;
   local_70 = &this->_padding_;
-  local_78 = param_1;
+  local_78 = _AsyncOp;
   iVar3 = _Mtx_lock();
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -10288,18 +10285,18 @@ Concurrency::details::_Task_impl<unsigned_char>::_SetUnwrappedAsyncOp
   }
   else if (((int)this->_padding_ != 4) && ((int)this->_padding_ != 3)) {
     *(undefined4 *)&this->_padding_ = 1;
-    if (param_1 != (IAsyncOperation<unsigned_char> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    if (_AsyncOp != (IAsyncOperation<unsigned_char> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
     }
     local_58._0_8_ =
          std::_Func_impl_no_alloc<<lambda_fcddfbb588d6d178324b6e9cbb1f8253>,void>::vftable;
     local_20 = (longlong *)local_58;
-    local_58._8_8_ = param_1;
-    if (param_1 != (IAsyncOperation<unsigned_char> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    local_58._8_8_ = _AsyncOp;
+    if (_AsyncOp != (IAsyncOperation<unsigned_char> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
       local_20 = (longlong *)local_58;
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     std::function<void___cdecl(void)>::swap
               ((function<void___cdecl(void)> *)local_58,&this->_M_InternalCancellation);
@@ -10308,8 +10305,8 @@ Concurrency::details::_Task_impl<unsigned_char>::_SetUnwrappedAsyncOp
                 (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58
                                   ));
     }
-    if (param_1 != (IAsyncOperation<unsigned_char> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    if (_AsyncOp != (IAsyncOperation<unsigned_char> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
   }
   iVar3 = _Mtx_unlock(local_70);
@@ -10318,9 +10315,9 @@ Concurrency::details::_Task_impl<unsigned_char>::_SetUnwrappedAsyncOp
   }
   if (bVar1) {
     local_88 = (longlong *)0x0;
-    if ((param_1 != (IAsyncOperation<unsigned_char> *)0x0) &&
-       (iVar3 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
+    if ((_AsyncOp != (IAsyncOperation<unsigned_char> *)0x0) &&
+       (iVar3 = (*(code *)**(undefined8 **)_AsyncOp)
+                          (_AsyncOp,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
        iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -10334,8 +10331,8 @@ Concurrency::details::_Task_impl<unsigned_char>::_SetUnwrappedAsyncOp
     }
     (**(code **)(*plVar2 + 0x10))(plVar2);
   }
-  if (param_1 != (IAsyncOperation<unsigned_char> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+  if (_AsyncOp != (IAsyncOperation<unsigned_char> *)0x0) {
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   return;
 }
@@ -10350,7 +10347,7 @@ void __thiscall
 Concurrency::details::_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace_^>::
 _SetUnwrappedAsyncOp
           (_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> *this,
-          IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_1)
+          IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *_AsyncOp)
 
 {
   bool bVar1;
@@ -10368,13 +10365,13 @@ _SetUnwrappedAsyncOp
   
   local_68 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  if (param_1 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
-    local_78 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_AsyncOp != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
+    local_78 = _AsyncOp;
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
   bVar1 = false;
   local_70 = &this->_padding_;
-  local_78 = param_1;
+  local_78 = _AsyncOp;
   iVar3 = _Mtx_lock();
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -10384,18 +10381,18 @@ _SetUnwrappedAsyncOp
   }
   else if (((int)this->_padding_ != 4) && ((int)this->_padding_ != 3)) {
     *(undefined4 *)&this->_padding_ = 1;
-    if (param_1 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    if (_AsyncOp != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
     }
     local_58._0_8_ =
          &std::_Func_impl_no_alloc<<lambda_4f5c0eeb1c55db958a15246eb451a004>,void>::_vftable_;
     local_20 = (longlong *)local_58;
-    local_58._8_8_ = param_1;
-    if (param_1 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    local_58._8_8_ = _AsyncOp;
+    if (_AsyncOp != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
       local_20 = (longlong *)local_58;
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     std::function<void___cdecl(void)>::swap
               ((function<void___cdecl(void)> *)local_58,&this->_M_InternalCancellation);
@@ -10404,8 +10401,8 @@ _SetUnwrappedAsyncOp
                 (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58
                                   ));
     }
-    if (param_1 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    if (_AsyncOp != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
   }
   iVar3 = _Mtx_unlock(local_70);
@@ -10414,9 +10411,9 @@ _SetUnwrappedAsyncOp
   }
   if (bVar1) {
     local_88 = (longlong *)0x0;
-    if ((param_1 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) &&
-       (iVar3 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
+    if ((_AsyncOp != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) &&
+       (iVar3 = (*(code *)**(undefined8 **)_AsyncOp)
+                          (_AsyncOp,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
        iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -10430,8 +10427,8 @@ _SetUnwrappedAsyncOp
     }
     (**(code **)(*plVar2 + 0x10))(plVar2);
   }
-  if (param_1 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+  if (_AsyncOp != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   return;
 }
@@ -10443,8 +10440,8 @@ IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> ** __cdec
 Platform::
 WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^,1>
 ::AllocateAndCopyElements
-          (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **param_1,
-          uint param_2)
+          (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **__srcArg,
+          uint __countArg)
 
 {
   IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *pIVar1;
@@ -10454,12 +10451,12 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
   IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **ppIVar5;
   ulonglong uVar6;
   
-  uVar6 = (ulonglong)param_2;
-  if (param_2 == 0) {
+  uVar6 = (ulonglong)__countArg;
+  if (__countArg == 0) {
     ppIVar3 = (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0;
   }
   else {
-    if (0x1fffffff < param_2) {
+    if (0x1fffffff < __countArg) {
       __abi_WinRTraiseInvalidCastException();
       pcVar2 = (code *)swi(3);
       ppIVar3 = (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)
@@ -10475,11 +10472,11 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
       return ppIVar3;
     }
     memset(ppIVar3,0,uVar6 * 8);
-    if (param_2 != 0) {
+    if (__countArg != 0) {
       ppIVar5 = ppIVar3;
       do {
         pIVar1 = *(IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)
-                  (((longlong)param_1 - (longlong)ppIVar3) + (longlong)ppIVar5);
+                  (((longlong)__srcArg - (longlong)ppIVar3) + (longlong)ppIVar5);
         pIVar4 = *ppIVar5;
         if (pIVar1 != pIVar4) {
           if (pIVar1 != (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *)
@@ -10592,8 +10589,8 @@ Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows
 ::
 Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>__,1>
           (Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>__,1>
-           *this,IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **param_1,
-          uint param_2)
+           *this,IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **__dataArg,
+          uint __sizeArg)
 
 {
   void *pvVar1;
@@ -10602,7 +10599,7 @@ Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String__,Windows
   ::
   WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>__,1>
             ((WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>__,1>
-              *)&this->_padding_,param_1,param_2);
+              *)&this->_padding_,__dataArg,__sizeArg);
   this->_padding_ =
        (longlong)
        &Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^___ptr64,Windows::Storage::Streams::IBuffer_^___ptr64>_^___ptr64,1>
@@ -10698,7 +10695,7 @@ IBoxArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Win
 void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<Windows::Xbox::Storage::ConnectedStorageSpace__,Windows::Foundation::IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__>__>
-          (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> **param_1)
+          (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> **_Param)
 
 {
   return;
@@ -10709,7 +10706,7 @@ _ValidateTaskConstructorArgs<Windows::Xbox::Storage::ConnectedStorageSpace__,Win
 
 void __cdecl
 Concurrency::details::_ValidateTaskConstructorArgs<void,Windows::Foundation::IAsyncAction__>
-          (IAsyncAction **param_1)
+          (IAsyncAction **_Param)
 
 {
   return;
@@ -10722,8 +10719,8 @@ task<Windows::Xbox::Storage::ConnectedStorageSpace__> * __thiscall
 Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>::
 task<Windows::Xbox::Storage::ConnectedStorageSpace__><Windows::Foundation::IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__>__>
           (task<Windows::Xbox::Storage::ConnectedStorageSpace__> *this,
-          IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_1,
-          task_options *param_2)
+          IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *_Param,
+          task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -10732,13 +10729,13 @@ task<Windows::Xbox::Storage::ConnectedStorageSpace__><Windows::Foundation::IAsyn
   longlong lVar3;
   _CancellationTokenState *p_Var4;
   longlong lVar5;
-  int iVar6;
-  _TaskCreationCallstack *p_Var7;
-  AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *pAVar8;
-  void *pvVar9;
-  _CancellationTokenState *p_Var10;
-  ulonglong uVar11;
-  bool bVar12;
+  int __hrArg;
+  _TaskCreationCallstack *p_Var6;
+  AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *pAVar7;
+  void *pvVar8;
+  _CancellationTokenState *_Ct;
+  ulonglong uVar9;
+  bool bVar10;
   void *unaff_retaddr;
   forward_iterator_tag local_res10;
   undefined8 local_b8;
@@ -10753,12 +10750,12 @@ task<Windows::Xbox::Storage::ConnectedStorageSpace__><Windows::Foundation::IAsyn
   longlong local_48;
   
   local_70 = 0xfffffffffffffffe;
-  if (param_1 != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_Param != (IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *)0x0) {
+    (**(code **)(*(longlong *)_Param + 8))(_Param);
   }
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -10766,21 +10763,22 @@ task<Windows::Xbox::Storage::ConnectedStorageSpace__><Windows::Foundation::IAsyn
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var10 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var10 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var10,&local_a8);
+  _CreateImpl(this,_Ct,&local_a8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -10791,53 +10789,53 @@ task<Windows::Xbox::Storage::ConnectedStorageSpace__><Windows::Foundation::IAsyn
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar12 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar12) {
+  bVar10 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar10) {
     local_88 = (undefined1  [16])0x0;
     local_78 = 0;
-    p_Var7 = (_TaskCreationCallstack *)local_90;
+    p_Var6 = (_TaskCreationCallstack *)local_90;
   }
   else {
-    p_Var7 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
+    p_Var6 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
                        ((_TaskCreationCallstack *)local_60,
-                        &(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack);
-    unaff_retaddr = p_Var7->_M_SingleFrame;
+                        &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack);
+    unaff_retaddr = p_Var6->_M_SingleFrame;
   }
   lVar5 = local_78;
   lVar3 = *(longlong *)&this->_M_Impl;
   *(void **)(lVar3 + 0x140) = unaff_retaddr;
   this_00 = (vector<void_*,std::allocator<void_*>_> *)(lVar3 + 0x148);
-  if (this_00 != &p_Var7->_M_frames) {
-    local_res10 = SUB81(param_1,0);
+  if (this_00 != &p_Var6->_M_frames) {
+    local_res10 = SUB81(_Param,0);
     std::vector<void_*,std::allocator<void_*>_>::_Assign_range<void_*_*>
-              (this_00,*(void ***)&p_Var7->_M_frames,*(void ***)&(p_Var7->_M_frames).field_0x8,
+              (this_00,*(void ***)&p_Var6->_M_frames,*(void ***)&(p_Var6->_M_frames).field_0x8,
                local_res10);
   }
-  if ((bVar12) && ((void *)local_88._0_8_ != (void *)0x0)) {
-    uVar11 = (lVar5 - local_88._0_8_ >> 3) * 8;
-    pvVar9 = (void *)local_88._0_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_88._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar9))) {
+  if ((bVar10) && ((void *)local_88._0_8_ != (void *)0x0)) {
+    uVar9 = (lVar5 - local_88._0_8_ >> 3) * 8;
+    pvVar8 = (void *)local_88._0_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_88._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
-  if ((!bVar12) && ((void *)local_60._8_8_ != (void *)0x0)) {
-    uVar11 = (local_48 - local_60._8_8_ >> 3) * 8;
-    pvVar9 = (void *)local_60._8_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_60._8_8_ + -8);
-      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar9))) {
+  if ((!bVar10) && ((void *)local_60._8_8_ != (void *)0x0)) {
+    uVar9 = (local_48 - local_60._8_8_ >> 3) * 8;
+    pvVar8 = (void *)local_60._8_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_60._8_8_ + -8);
+      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   local_68 = Platform::Details::Heap::Allocate(0x18,0x130);
@@ -10851,24 +10849,24 @@ task<Windows::Xbox::Storage::ConnectedStorageSpace__><Windows::Foundation::IAsyn
     uStack_b0 = *(undefined8 *)&(this->_M_Impl).field_0x8;
   }
   local_b8 = *(undefined8 *)&this->_M_Impl;
-  pAVar8 = Windows::Foundation::
+  pAVar7 = Windows::Foundation::
            AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace_^>::
            AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__><<lambda_a62f08097dcfd797ec94d6ec04324280>_>
                      (local_68,&local_b8,2,0);
-  iVar6 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,pAVar8);
-  if (iVar6 < 0) {
+  __hrArg = (**(code **)(*(longlong *)_Param + 0x30))(_Param,pAVar7);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(__hrArg);
   }
-  if (pAVar8 != (AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *)
+  if (pAVar7 != (AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *)
                 0x0) {
-    (**(code **)(pAVar8->_padding_ + 0x10))(pAVar8);
+    (**(code **)(pAVar7->_padding_ + 0x10))(pAVar7);
   }
   Concurrency::details::_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace_^>::
   _SetUnwrappedAsyncOp
-            (*(_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> **)&this->_M_Impl,param_1
-            );
-  (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+            (*(_Task_impl<Windows::Xbox::Storage::ConnectedStorageSpace__> **)&this->_M_Impl,_Param)
+  ;
+  (**(code **)(*(longlong *)_Param + 0x10))(_Param);
   return this;
 }
 
@@ -10891,8 +10889,8 @@ then<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1b8 [32];
   forward_iterator_tag local_198;
   <unnamed_type__M_context> local_190;
@@ -10999,17 +10997,17 @@ then<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>_>
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -11165,7 +11163,7 @@ void __thiscall
 Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>::
 _ContinuationTaskHandle<Windows::Xbox::Storage::ConnectedStorageSpace_^,void,std::function<void___cdecl(Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<Windows::Xbox::Storage::ConnectedStorageSpace__,void,std::function<void___cdecl(Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace__>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -11174,11 +11172,11 @@ _ContinuationTaskHandle<Windows::Xbox::Storage::ConnectedStorageSpace_^,void,std
   undefined8 uVar4;
   _Task_impl<unsigned_char> *this_00;
   undefined8 *puVar5;
-  uchar uVar6;
-  longlong *plVar7;
-  longlong lVar8;
+  uchar _Result;
+  longlong *plVar6;
+  longlong lVar7;
   _TaskEventLogger *this_01;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_168 [32];
   _TaskEventLogger *local_148;
   longlong *local_140;
@@ -11198,17 +11196,17 @@ _ContinuationTaskHandle<Windows::Xbox::Storage::ConnectedStorageSpace_^,void,std
   
   local_d0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_168;
-  lVar8 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
-  plVar9 = (longlong *)0x0;
-  if (lVar8 != 0) {
+  lVar7 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
+  plVar8 = (longlong *)0x0;
+  if (lVar7 != 0) {
     LOCK();
-    piVar1 = (int *)(lVar8 + 8);
+    piVar1 = (int *)(lVar7 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
+    plVar8 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
   }
   uVar4 = *(undefined8 *)&this->_M_ancestorTaskImpl;
-  local_120._8_8_ = plVar9;
+  local_120._8_8_ = plVar8;
   local_120._0_8_ = uVar4;
   this_00 = (_Task_impl<unsigned_char> *)this->_padding_;
   local_148 = (_TaskEventLogger *)local_c0;
@@ -11226,18 +11224,18 @@ _ContinuationTaskHandle<Windows::Xbox::Storage::ConnectedStorageSpace_^,void,std
   }
   local_140 = local_110;
   local_40 = (longlong *)0x0;
-  plVar7 = ::operator_new(0x48);
-  *plVar7 = (longlong)
+  plVar6 = ::operator_new(0x48);
+  *plVar6 = (longlong)
             &std::
              _Func_impl_no_alloc<<lambda_cf186406a0c7d305346cdfa554877be3>,unsigned_char,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>_>
              ::_vftable_;
-  local_138 = plVar7 + 1;
-  plVar7[8] = 0;
+  local_138 = plVar6 + 1;
+  plVar6[8] = 0;
   if (local_d8 != (longlong *)0x0) {
-    lVar8 = (**(code **)*local_d8)(local_d8,local_138);
-    plVar7[8] = lVar8;
+    lVar7 = (**(code **)*local_d8)(local_d8,local_138);
+    plVar6[8] = lVar7;
   }
-  local_40 = plVar7;
+  local_40 = plVar6;
   if (local_d8 != (longlong *)0x0) {
     (**(code **)(*local_d8 + 0x20))
               (local_d8,CONCAT71((int7)((ulonglong)local_110 >> 8),local_d8 != local_110));
@@ -11254,33 +11252,33 @@ _ContinuationTaskHandle<Windows::Xbox::Storage::ConnectedStorageSpace_^,void,std
   local_120 = (undefined1  [16])0x0;
   local_138 = &local_130;
   local_130 = uVar4;
-  local_128 = plVar9;
-  uVar6 = (**(code **)(*plVar7 + 0x10))(plVar7,&local_130);
-  plVar9 = local_128;
+  local_128 = plVar8;
+  _Result = (**(code **)(*plVar6 + 0x10))(plVar6,&local_130);
+  plVar8 = local_128;
   if (local_128 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_128 + 1;
-    lVar8 = *plVar2;
+    lVar7 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     this_01 = local_148;
-    if ((int)lVar8 == 1) {
+    if ((int)lVar7 == 1) {
       (**(code **)*local_128)(local_128);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_01 = local_148;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_01 = local_148;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_01);
-  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,uVar6);
-  (**(code **)(*plVar7 + 0x20))(plVar7,plVar7 != local_78);
+  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,_Result);
+  (**(code **)(*plVar6 + 0x20))(plVar6,plVar6 != local_78);
   return;
 }
 
@@ -11294,7 +11292,7 @@ void __thiscall
 Concurrency::task<unsigned_char>::
 _ContinuationTaskHandle<void,void,std::function<void___cdecl(Concurrency::task<void>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<void,void,std::function<void___cdecl(Concurrency::task<void>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   longlong *plVar1;
@@ -11303,9 +11301,9 @@ _ContinuationTaskHandle<void,void,std::function<void___cdecl(Concurrency::task<v
   _Task_impl<unsigned_char> *this_00;
   undefined8 *puVar4;
   undefined8 uVar5;
-  uchar uVar6;
-  longlong *plVar7;
-  longlong lVar8;
+  uchar _Result;
+  longlong *plVar6;
+  longlong lVar7;
   _TaskEventLogger *this_01;
   undefined1 auStack_158 [32];
   _TaskEventLogger *local_138;
@@ -11342,18 +11340,18 @@ _ContinuationTaskHandle<void,void,std::function<void___cdecl(Concurrency::task<v
   }
   local_128._0_8_ = local_f8;
   local_30 = (longlong *)0x0;
-  plVar7 = ::operator_new(0x48);
-  *plVar7 = (longlong)
+  plVar6 = ::operator_new(0x48);
+  *plVar6 = (longlong)
             &std::
              _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
              ::_vftable_;
-  local_118 = plVar7 + 1;
-  plVar7[8] = 0;
+  local_118 = plVar6 + 1;
+  plVar6[8] = 0;
   if (local_c0 != (longlong *)0x0) {
-    lVar8 = (**(code **)*local_c0)(local_c0,local_118);
-    plVar7[8] = lVar8;
+    lVar7 = (**(code **)*local_c0)(local_c0,local_118);
+    plVar6[8] = lVar7;
   }
-  local_30 = plVar7;
+  local_30 = plVar6;
   if (local_c0 != (longlong *)0x0) {
     (**(code **)(*local_c0 + 0x20))
               (local_c0,CONCAT71((int7)((ulonglong)local_f8 >> 8),local_c0 != local_f8));
@@ -11371,16 +11369,16 @@ _ContinuationTaskHandle<void,void,std::function<void___cdecl(Concurrency::task<v
   local_128._8_8_ = local_108._8_8_;
   local_108 = (undefined1  [16])0x0;
   local_118 = (longlong *)local_128;
-  uVar6 = (**(code **)(*plVar7 + 0x10))(plVar7,local_128);
+  _Result = (**(code **)(*plVar6 + 0x10))(plVar6,local_128);
   uVar5 = local_128._8_8_;
   if ((longlong *)local_128._8_8_ != (longlong *)0x0) {
     LOCK();
     plVar1 = (longlong *)(local_128._8_8_ + 8);
-    lVar8 = *plVar1;
+    lVar7 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     this_01 = local_138;
-    if ((int)lVar8 == 1) {
+    if ((int)lVar7 == 1) {
       (*(code *)**(undefined8 **)local_128._8_8_)(local_128._8_8_);
       LOCK();
       piVar2 = (int *)(uVar5 + 0xc);
@@ -11395,8 +11393,8 @@ _ContinuationTaskHandle<void,void,std::function<void___cdecl(Concurrency::task<v
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_01);
-  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,uVar6);
-  (**(code **)(*plVar7 + 0x20))(plVar7,plVar7 != local_68);
+  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,_Result);
+  (**(code **)(*plVar6 + 0x20))(plVar6,plVar6 != local_68);
   return;
 }
 
@@ -11668,7 +11666,7 @@ _ThenImpl<void,std::function<void___cdecl(Concurrency::task<void>)>_>
 
 task<void> * __thiscall
 Concurrency::task<void>::task<void><Windows::Foundation::IAsyncAction__>
-          (task<void> *this,IAsyncAction *param_1,task_options *param_2)
+          (task<void> *this,IAsyncAction *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -11677,15 +11675,15 @@ Concurrency::task<void>::task<void><Windows::Foundation::IAsyncAction__>
   longlong lVar3;
   _CancellationTokenState *p_Var4;
   longlong lVar5;
-  int iVar6;
-  _TaskCreationCallstack *p_Var7;
-  _IAsyncActionToAsyncOperationConverter *p_Var8;
-  AsyncOperationCompletedHandler<unsigned_char> *pAVar9;
-  void *pvVar10;
-  _CancellationTokenState *p_Var11;
-  ulonglong uVar12;
-  IAsyncOperation<unsigned_char> *pIVar13;
-  bool bVar14;
+  int __hrArg;
+  _TaskCreationCallstack *p_Var6;
+  _IAsyncActionToAsyncOperationConverter *p_Var7;
+  AsyncOperationCompletedHandler<unsigned_char> *pAVar8;
+  void *pvVar9;
+  _CancellationTokenState *_Ct;
+  ulonglong uVar10;
+  IAsyncOperation<unsigned_char> *_AsyncOp;
+  bool bVar11;
   void *unaff_retaddr;
   forward_iterator_tag local_res10;
   undefined8 local_b8;
@@ -11701,13 +11699,13 @@ Concurrency::task<void>::task<void><Windows::Foundation::IAsyncAction__>
   longlong local_40;
   
   local_68 = 0xfffffffffffffffe;
-  pIVar13 = (IAsyncOperation<unsigned_char> *)0x0;
-  if (param_1 != (IAsyncAction *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  _AsyncOp = (IAsyncOperation<unsigned_char> *)0x0;
+  if (_Param != (IAsyncAction *)0x0) {
+    (**(code **)(*(longlong *)_Param + 8))(_Param);
   }
   *(undefined8 *)&(this->_M_unitTask)._M_Impl = 0;
   *(undefined8 *)&(this->_M_unitTask)._M_Impl.field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -11715,21 +11713,22 @@ Concurrency::task<void>::task<void><Windows::Foundation::IAsyncAction__>
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var11 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var11 = p_Var4;
+    _Ct = p_Var4;
   }
-  task<unsigned_char>::_CreateImpl(&this->_M_unitTask,p_Var11,&local_a0);
+  task<unsigned_char>::_CreateImpl(&this->_M_unitTask,_Ct,&local_a0);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -11740,62 +11739,62 @@ Concurrency::task<void>::task<void><Windows::Foundation::IAsyncAction__>
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar14 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar14) {
+  bVar11 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar11) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var7 = (_TaskCreationCallstack *)local_88;
+    p_Var6 = (_TaskCreationCallstack *)local_88;
   }
   else {
-    p_Var7 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
+    p_Var6 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
                        ((_TaskCreationCallstack *)local_58,
-                        &(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack);
-    unaff_retaddr = p_Var7->_M_SingleFrame;
+                        &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack);
+    unaff_retaddr = p_Var6->_M_SingleFrame;
   }
   lVar5 = local_70;
   lVar3 = *(longlong *)&(this->_M_unitTask)._M_Impl;
   *(void **)(lVar3 + 0x140) = unaff_retaddr;
   this_00 = (vector<void_*,std::allocator<void_*>_> *)(lVar3 + 0x148);
-  if (this_00 != &p_Var7->_M_frames) {
-    local_res10 = SUB81(param_1,0);
+  if (this_00 != &p_Var6->_M_frames) {
+    local_res10 = SUB81(_Param,0);
     std::vector<void_*,std::allocator<void_*>_>::_Assign_range<void_*_*>
-              (this_00,*(void ***)&p_Var7->_M_frames,*(void ***)&(p_Var7->_M_frames).field_0x8,
+              (this_00,*(void ***)&p_Var6->_M_frames,*(void ***)&(p_Var6->_M_frames).field_0x8,
                local_res10);
   }
-  if ((bVar14) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar12 = (lVar5 - local_80._0_8_ >> 3) * 8;
-    pvVar10 = (void *)local_80._0_8_;
-    if (0xfff < uVar12) {
-      uVar12 = uVar12 + 0x27;
-      pvVar10 = *(void **)(local_80._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar10))) {
+  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar10 = (lVar5 - local_80._0_8_ >> 3) * 8;
+    pvVar9 = (void *)local_80._0_8_;
+    if (0xfff < uVar10) {
+      uVar10 = uVar10 + 0x27;
+      pvVar9 = *(void **)(local_80._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar10,uVar12);
+    ::operator_delete(pvVar9,uVar10);
   }
-  if ((!bVar14) && ((void *)local_58._8_8_ != (void *)0x0)) {
-    uVar12 = (local_40 - local_58._8_8_ >> 3) * 8;
-    pvVar10 = (void *)local_58._8_8_;
-    if (0xfff < uVar12) {
-      uVar12 = uVar12 + 0x27;
-      pvVar10 = *(void **)(local_58._8_8_ + -8);
-      if (0x1f < (ulonglong)(local_58._8_8_ + (-8 - (longlong)pvVar10))) {
+  if ((!bVar11) && ((void *)local_58._8_8_ != (void *)0x0)) {
+    uVar10 = (local_40 - local_58._8_8_ >> 3) * 8;
+    pvVar9 = (void *)local_58._8_8_;
+    if (0xfff < uVar10) {
+      uVar10 = uVar10 + 0x27;
+      pvVar9 = *(void **)(local_58._8_8_ + -8);
+      if (0x1f < (ulonglong)(local_58._8_8_ + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar10,uVar12);
+    ::operator_delete(pvVar9,uVar10);
   }
   local_a8 = Platform::Details::Heap::Allocate(0x68,0x80);
-  p_Var8 = Concurrency::details::_IAsyncActionToAsyncOperationConverter::
-           _IAsyncActionToAsyncOperationConverter(local_a8,param_1);
-  if (p_Var8 != (_IAsyncActionToAsyncOperationConverter *)0x0) {
-    pIVar13 = (IAsyncOperation<unsigned_char> *)&p_Var8->_padding_;
+  p_Var7 = Concurrency::details::_IAsyncActionToAsyncOperationConverter::
+           _IAsyncActionToAsyncOperationConverter(local_a8,_Param);
+  if (p_Var7 != (_IAsyncActionToAsyncOperationConverter *)0x0) {
+    _AsyncOp = (IAsyncOperation<unsigned_char> *)&p_Var7->_padding_;
   }
   *(undefined1 *)(*(longlong *)&(this->_M_unitTask)._M_Impl + 0xc) = 1;
-  local_a8 = p_Var8;
+  local_a8 = p_Var7;
   local_60 = Platform::Details::Heap::Allocate(0x18,0x130);
   lVar3 = *(longlong *)&(this->_M_unitTask)._M_Impl.field_0x8;
   uStack_b0 = 0;
@@ -11807,24 +11806,24 @@ Concurrency::task<void>::task<void><Windows::Foundation::IAsyncAction__>
     uStack_b0 = *(undefined8 *)&(this->_M_unitTask)._M_Impl.field_0x8;
   }
   local_b8 = *(undefined8 *)&(this->_M_unitTask)._M_Impl;
-  pAVar9 = Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::
+  pAVar8 = Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::
            AsyncOperationCompletedHandler<unsigned_char><<lambda_db80035d952e9a216ce91aaae9489895>_>
                      (local_60,&local_b8,2,0);
-  iVar6 = (**(code **)(*(longlong *)pIVar13 + 0x30))(pIVar13,pAVar9);
-  if (iVar6 < 0) {
+  __hrArg = (**(code **)(*(longlong *)_AsyncOp + 0x30))(_AsyncOp,pAVar8);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(__hrArg);
   }
-  if (pAVar9 != (AsyncOperationCompletedHandler<unsigned_char> *)0x0) {
-    (**(code **)(pAVar9->_padding_ + 0x10))(pAVar9);
+  if (pAVar8 != (AsyncOperationCompletedHandler<unsigned_char> *)0x0) {
+    (**(code **)(pAVar8->_padding_ + 0x10))(pAVar8);
   }
   Concurrency::details::_Task_impl<unsigned_char>::_SetUnwrappedAsyncOp
-            (*(_Task_impl<unsigned_char> **)&(this->_M_unitTask)._M_Impl,pIVar13);
-  if (p_Var8 != (_IAsyncActionToAsyncOperationConverter *)0x0) {
-    (**(code **)(p_Var8->_padding_ + 0x10))(p_Var8);
+            (*(_Task_impl<unsigned_char> **)&(this->_M_unitTask)._M_Impl,_AsyncOp);
+  if (p_Var7 != (_IAsyncActionToAsyncOperationConverter *)0x0) {
+    (**(code **)(p_Var7->_padding_ + 0x10))(p_Var7);
   }
-  if (param_1 != (IAsyncAction *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+  if (_Param != (IAsyncAction *)0x0) {
+    (**(code **)(*(longlong *)_Param + 0x10))(_Param);
   }
   return this;
 }
@@ -11847,8 +11846,8 @@ Concurrency::task<void>::then<<lambda_75de2a72ee1d5178ac20feb6c9137c06>_>
   int iVar3;
   longlong lVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   void *unaff_retaddr;
   undefined1 auStack_148 [32];
   forward_iterator_tag local_128;
@@ -11930,17 +11929,17 @@ Concurrency::task<void>::then<<lambda_75de2a72ee1d5178ac20feb6c9137c06>_>
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar7 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar6 = local_a0;
-      if (0xfff < uVar7) {
-        uVar7 = uVar7 + 0x27;
-        pvVar6 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar6))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -12173,51 +12172,52 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
 
 DispatchedHandler * __thiscall
 Windows::UI::Core::DispatchedHandler::DispatchedHandler<<lambda_1277043a827c07a3770b2c86c1b17067>_>
-          (DispatchedHandler *this,<lambda_1277043a827c07a3770b2c86c1b17067> *param_1,
-          CallbackContext param_2,bool param_3)
+          (DispatchedHandler *this,<lambda_1277043a827c07a3770b2c86c1b17067> *__param0,
+          CallbackContext __param_context,bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
-  <lambda_1277043a827c07a3770b2c86c1b17067> *p<Var2;
+  <lambda_1277043a827c07a3770b2c86c1b17067> *__that;
   undefined1 local_38 [32];
   
   Platform::Delegate::Delegate((Delegate *)&this->_padding_);
   this->_padding_ = (longlong)vftable_for___abi_IUnknown_;
   this->_padding_ = (longlong)vftable_for_Platform__Object_;
   this->_padding_ = (longlong)vftable;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
   if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    p<Var2 = <lambda_1277043a827c07a3770b2c86c1b17067>::<lambda_1277043a827c07a3770b2c86c1b17067>
-                       (local_38,param_1);
+    __that = <lambda_1277043a827c07a3770b2c86c1b17067>::<lambda_1277043a827c07a3770b2c86c1b17067>
+                       (local_38,__param0);
     p_Var1->smallCapture[0] =
          (char *)&Platform::Details::
                   __abi_FunctorCapture<<lambda_1277043a827c07a3770b2c86c1b17067>,void>::_vftable_;
     <lambda_1277043a827c07a3770b2c86c1b17067>::<lambda_1277043a827c07a3770b2c86c1b17067>
-              ((this->__capture).smallCapture + 1,p<Var2);
-    if (p<Var2->args != (Object *)0x0) {
-      (**(code **)((longlong)*p<Var2->args + 0x10))();
+              ((this->__capture).smallCapture + 1,__that);
+    if (__that->args != (Object *)0x0) {
+      (**(code **)((longlong)*__that->args + 0x10))();
     }
-    if (p<Var2->sender != (Object *)0x0) {
-      (**(code **)((longlong)*p<Var2->sender + 0x10))();
+    if (__that->sender != (Object *)0x0) {
+      (**(code **)((longlong)*__that->sender + 0x10))();
     }
-    if (p<Var2->__this != (ApplicationViewProxy *)0x0) {
-      (**(code **)(p<Var2->__this->_padding_ + 0x10))();
+    if (__that->__this != (ApplicationViewProxy *)0x0) {
+      (**(code **)(__that->__this->_padding_ + 0x10))();
     }
   }
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_1->args != (Object *)0x0) {
-    (**(code **)((longlong)*param_1->args + 0x10))();
+  if (__param0->args != (Object *)0x0) {
+    (**(code **)((longlong)*__param0->args + 0x10))();
   }
-  if (param_1->sender != (Object *)0x0) {
-    (**(code **)((longlong)*param_1->sender + 0x10))();
+  if (__param0->sender != (Object *)0x0) {
+    (**(code **)((longlong)*__param0->sender + 0x10))();
   }
-  if (param_1->__this != (ApplicationViewProxy *)0x0) {
-    (**(code **)(param_1->__this->_padding_ + 0x10))();
+  if (__param0->__this != (ApplicationViewProxy *)0x0) {
+    (**(code **)(__param0->__this->_padding_ + 0x10))();
   }
   return this;
 }
@@ -12479,14 +12479,14 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows
 ::
 TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__)>
           (TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>
-           *this,ApplicationViewProxy *param_1,pmf_f678b46a *param_2,CallbackContext param_3,
-          bool param_4)
+           *this,ApplicationViewProxy *__param0,pmf_f678b46a *__param1,
+          CallbackContext __param_context,bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -12509,47 +12509,48 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows
        (longlong)
        TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^___ptr64,Windows::ApplicationModel::Activation::IActivatedEventArgs_^___ptr64>
        ::vftable;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^___ptr64,Windows::ApplicationModel::Activation::IActivatedEventArgs_^___ptr64>::TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^___ptr64,Windows::ApplicationModel::Activation::IActivatedEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::ApplicationModel::Core::CoreApplicationView_^___ptr64,Windows::ApplicationModel::Activation::IActivatedEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::ApplicationModel::Core::CoreApplicationView_^___ptr64,Windows::ApplicationModel::Activation::IActivatedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (ApplicationViewProxy *)0x0) {
+      if (__param0 != (ApplicationViewProxy *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^___ptr64,Windows::ApplicationModel::Activation::IActivatedEventArgs_^___ptr64>::TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^___ptr64,Windows::ApplicationModel::Activation::IActivatedEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::ApplicationModel::Core::CoreApplicationView_^___ptr64,Windows::ApplicationModel::Activation::IActivatedEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::ApplicationModel::Core::CoreApplicationView_^___ptr64,Windows::ApplicationModel::Activation::IActivatedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (ApplicationViewProxy *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (ApplicationViewProxy *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -12557,19 +12558,19 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -12586,14 +12587,14 @@ TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::Acceler
 ::
 TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::AcceleratorKeyEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::AcceleratorKeyEventArgs__)>
           (TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::AcceleratorKeyEventArgs__>
-           *this,ApplicationViewProxy *param_1,pmf_67a51d5a *param_2,CallbackContext param_3,
-          bool param_4)
+           *this,ApplicationViewProxy *__param0,pmf_67a51d5a *__param1,
+          CallbackContext __param_context,bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -12616,47 +12617,48 @@ TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::Acceler
        (longlong)
        &TypedEventHandler<Windows::UI::Core::CoreDispatcher_^___ptr64,Windows::UI::Core::AcceleratorKeyEventArgs_^___ptr64>
         ::_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreDispatcher_^___ptr64,Windows::UI::Core::AcceleratorKeyEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreDispatcher_^___ptr64,Windows::UI::Core::AcceleratorKeyEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreDispatcher_^___ptr64,Windows::UI::Core::AcceleratorKeyEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreDispatcher_^___ptr64,Windows::UI::Core::AcceleratorKeyEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (ApplicationViewProxy *)0x0) {
+      if (__param0 != (ApplicationViewProxy *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreDispatcher_^___ptr64,Windows::UI::Core::AcceleratorKeyEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreDispatcher_^___ptr64,Windows::UI::Core::AcceleratorKeyEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreDispatcher_^___ptr64,Windows::UI::Core::AcceleratorKeyEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreDispatcher_^___ptr64,Windows::UI::Core::AcceleratorKeyEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (ApplicationViewProxy *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (ApplicationViewProxy *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -12664,19 +12666,19 @@ TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::Acceler
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -12692,14 +12694,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__)>
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__>
-           *this,ApplicationViewProxy *param_1,pmf_ed69714d *param_2,CallbackContext param_3,
-          bool param_4)
+           *this,ApplicationViewProxy *__param0,pmf_ed69714d *__param1,
+          CallbackContext __param_context,bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -12722,47 +12724,48 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterRe
        (longlong)
        &TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CharacterReceivedEventArgs_^___ptr64>
         ::_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CharacterReceivedEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CharacterReceivedEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CharacterReceivedEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CharacterReceivedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (ApplicationViewProxy *)0x0) {
+      if (__param0 != (ApplicationViewProxy *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CharacterReceivedEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CharacterReceivedEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CharacterReceivedEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CharacterReceivedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (ApplicationViewProxy *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (ApplicationViewProxy *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -12770,19 +12773,19 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterRe
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -12798,14 +12801,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__)>
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__>
-           *this,ApplicationViewProxy *param_1,pmf_680da416 *param_2,CallbackContext param_3,
-          bool param_4)
+           *this,ApplicationViewProxy *__param0,pmf_680da416 *__param1,
+          CallbackContext __param_context,bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -12828,47 +12831,48 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowE
        (longlong)
        &TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CoreWindowEventArgs_^___ptr64>
         ::_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CoreWindowEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CoreWindowEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CoreWindowEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CoreWindowEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (ApplicationViewProxy *)0x0) {
+      if (__param0 != (ApplicationViewProxy *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CoreWindowEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CoreWindowEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CoreWindowEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CoreWindowEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (ApplicationViewProxy *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (ApplicationViewProxy *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -12876,19 +12880,19 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowE
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -12903,14 +12907,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__)>
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__>
-           *this,ApplicationViewProxy *param_1,pmf_060a22b8 *param_2,CallbackContext param_3,
-          bool param_4)
+           *this,ApplicationViewProxy *__param0,pmf_060a22b8 *__param1,
+          CallbackContext __param_context,bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -12933,47 +12937,48 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArg
        (longlong)
        &TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::KeyEventArgs_^___ptr64>
         ::_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::KeyEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::KeyEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::KeyEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::KeyEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (ApplicationViewProxy *)0x0) {
+      if (__param0 != (ApplicationViewProxy *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::KeyEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::KeyEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::KeyEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::KeyEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (ApplicationViewProxy *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (ApplicationViewProxy *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -12981,19 +12986,19 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArg
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -13009,14 +13014,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__)>
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>
-           *this,ApplicationViewProxy *param_1,pmf_b41d299a *param_2,CallbackContext param_3,
-          bool param_4)
+           *this,ApplicationViewProxy *__param0,pmf_b41d299a *__param1,
+          CallbackContext __param_context,bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -13039,47 +13044,48 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEven
        (longlong)
        &TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::PointerEventArgs_^___ptr64>
         ::_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::PointerEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::PointerEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::PointerEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::PointerEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (ApplicationViewProxy *)0x0) {
+      if (__param0 != (ApplicationViewProxy *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::PointerEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::PointerEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::PointerEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::PointerEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (ApplicationViewProxy *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (ApplicationViewProxy *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -13087,19 +13093,19 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEven
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -13115,14 +13121,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__)>
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__>
-           *this,ApplicationViewProxy *param_1,pmf_7ddeeb35 *param_2,CallbackContext param_3,
-          bool param_4)
+           *this,ApplicationViewProxy *__param0,pmf_7ddeeb35 *__param1,
+          CallbackContext __param_context,bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -13145,47 +13151,48 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityC
        (longlong)
        &TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::VisibilityChangedEventArgs_^___ptr64>
         ::_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::VisibilityChangedEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::VisibilityChangedEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::VisibilityChangedEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::VisibilityChangedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (ApplicationViewProxy *)0x0) {
+      if (__param0 != (ApplicationViewProxy *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::VisibilityChangedEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::VisibilityChangedEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::VisibilityChangedEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::VisibilityChangedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (ApplicationViewProxy *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (ApplicationViewProxy *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -13193,19 +13200,19 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityC
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -13221,14 +13228,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__)>
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__>
-           *this,ApplicationViewProxy *param_1,pmf_7e5d4496 *param_2,CallbackContext param_3,
-          bool param_4)
+           *this,ApplicationViewProxy *__param0,pmf_7e5d4496 *__param1,
+          CallbackContext __param_context,bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -13251,47 +13258,48 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActiv
        (longlong)
        &TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::WindowActivatedEventArgs_^___ptr64>
         ::_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::WindowActivatedEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::WindowActivatedEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::WindowActivatedEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::WindowActivatedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (ApplicationViewProxy *)0x0) {
+      if (__param0 != (ApplicationViewProxy *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::WindowActivatedEventArgs_^___ptr64>::TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::WindowActivatedEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::WindowActivatedEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::WindowActivatedEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (ApplicationViewProxy *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (ApplicationViewProxy *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -13299,19 +13307,19 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActiv
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -13324,14 +13332,14 @@ TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActiv
 EventHandler<Platform::Object__> * __thiscall
 Windows::Foundation::EventHandler<Platform::Object_^>::
 EventHandler<Platform::Object__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object__,Platform::Object__)>
-          (EventHandler<Platform::Object__> *this,ApplicationViewProxy *param_1,
-          pmf_a33545c9 *param_2,CallbackContext param_3,bool param_4)
+          (EventHandler<Platform::Object__> *this,ApplicationViewProxy *__param0,
+          pmf_a33545c9 *__param1,CallbackContext __param_context,bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -13347,47 +13355,48 @@ EventHandler<Platform::Object__><ApplicationViewProxy,void_(__cdecl_ApplicationV
   this->_padding_ =
        (longlong)&EventHandler<Platform::Object_^___ptr64>::_vftable__for__Platform__Object__;
   this->_padding_ = (longlong)&EventHandler<Platform::Object_^___ptr64>::_vftable_;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::EventHandler<Platform::Object_^___ptr64>::EventHandler<Platform::Object_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object_^___ptr64,Platform::Object_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object_^___ptr64,Platform::Object_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (ApplicationViewProxy *)0x0) {
+      if (__param0 != (ApplicationViewProxy *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::EventHandler<Platform::Object_^___ptr64>::EventHandler<Platform::Object_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object_^___ptr64,Platform::Object_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object_^___ptr64,Platform::Object_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (ApplicationViewProxy *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (ApplicationViewProxy *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -13395,19 +13404,19 @@ EventHandler<Platform::Object__><ApplicationViewProxy,void_(__cdecl_ApplicationV
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -13421,13 +13430,14 @@ EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> * __thiscall
 Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^>::
 EventHandler<Windows::ApplicationModel::SuspendingEventArgs__><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object__,Windows::ApplicationModel::SuspendingEventArgs__)>
           (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *this,
-          ApplicationViewProxy *param_1,pmf_05b81a4c *param_2,CallbackContext param_3,bool param_4)
+          ApplicationViewProxy *__param0,pmf_05b81a4c *__param1,CallbackContext __param_context,
+          bool __param3)
 
 {
   __abi_CapturePtr *p_Var1;
-  int iVar2;
+  int __hrArg;
+  __abi_CaptureBase *p_Var2;
   __abi_CaptureBase *p_Var3;
-  __abi_CaptureBase *p_Var4;
   __abi_CaptureBase *local_58;
   undefined8 local_50;
   __abi_CapturePtr *local_48;
@@ -13448,47 +13458,48 @@ EventHandler<Windows::ApplicationModel::SuspendingEventArgs__><ApplicationViewPr
        vftable_for_Platform__Object_;
   this->_padding_ =
        (longlong)EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^___ptr64>::vftable;
-  p_Var4 = (__abi_CaptureBase *)0x0;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_3 != Any) - 1);
+  p_Var3 = (__abi_CaptureBase *)0x0;
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  if (param_4) {
+  if (__param3) {
     if (p_Var1 != (__abi_CapturePtr *)0x0) {
-      local_38 = *(__abi_CaptureBase **)param_2;
-      pcStack_30 = *(char **)&param_2->field_0x8;
+      local_38 = *(__abi_CaptureBase **)__param1;
+      pcStack_30 = *(char **)&__param1->field_0x8;
       p_Var1->smallCapture[0] =
            (char *)&`public:___cdecl_Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^___ptr64>::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object_^___ptr64,Windows::ApplicationModel::SuspendingEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object_^___ptr64,Windows::ApplicationModel::SuspendingEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                     ::__l2::__abi_PointerToMemberCapture::_vftable_;
-      if (param_1 != (ApplicationViewProxy *)0x0) {
+      if (__param0 != (ApplicationViewProxy *)0x0) {
         local_58 = (__abi_CaptureBase *)p_Var1;
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(__param0->_padding_ + 8))(__param0);
       }
-      (this->__capture).smallCapture[1] = (char *)param_1;
+      (this->__capture).smallCapture[1] = (char *)__param0;
       (this->__capture).smallCapture[2] = (char *)local_38;
       (this->__capture).smallCapture[3] = pcStack_30;
-      p_Var4 = (__abi_CaptureBase *)p_Var1;
+      p_Var3 = (__abi_CaptureBase *)p_Var1;
     }
   }
   else if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    local_28 = *(char **)param_2;
-    pcStack_20 = *(char **)&param_2->field_0x8;
+    local_28 = *(char **)__param1;
+    pcStack_20 = *(char **)&__param1->field_0x8;
     p_Var1->smallCapture[0] =
          (char *)&`public:___cdecl_Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^___ptr64>::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^___ptr64><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object_^___ptr64,Windows::ApplicationModel::SuspendingEventArgs_^___ptr64)___ptr64>(ApplicationViewProxy_^___ptr64,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object_^___ptr64,Windows::ApplicationModel::SuspendingEventArgs_^___ptr64)___ptr64,Platform::CallbackContext,bool)___ptr64'
                   ::__l2::__abi_PointerToMemberWeakRefCapture::_vftable_;
-    p_Var3 = (__abi_CaptureBase *)&param_1->_padding_;
-    if (param_1 == (ApplicationViewProxy *)0x0) {
-      p_Var3 = p_Var4;
+    p_Var2 = (__abi_CaptureBase *)&__param0->_padding_;
+    if (__param0 == (ApplicationViewProxy *)0x0) {
+      p_Var2 = p_Var3;
     }
     local_58 = (__abi_CaptureBase *)0x0;
     local_48 = p_Var1;
-    iVar2 = (**(code **)((longlong)*p_Var3 + 0x18))(local_28,&local_58);
-    p_Var4 = local_58;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)((longlong)*p_Var2 + 0x18))(local_28,&local_58);
+    p_Var3 = local_58;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 8))();
@@ -13496,19 +13507,19 @@ EventHandler<Windows::ApplicationModel::SuspendingEventArgs__><ApplicationViewPr
     if (local_58 != (__abi_CaptureBase *)0x0) {
       (**(code **)((longlong)*local_58 + 0x10))();
     }
-    local_38 = p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 8))(p_Var4);
+    local_38 = p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 8))(p_Var3);
     }
-    (this->__capture).smallCapture[1] = (char *)p_Var4;
-    if (p_Var4 != (__abi_CaptureBase *)0x0) {
-      (**(code **)((longlong)*p_Var4 + 0x10))(p_Var4);
+    (this->__capture).smallCapture[1] = (char *)p_Var3;
+    if (p_Var3 != (__abi_CaptureBase *)0x0) {
+      (**(code **)((longlong)*p_Var3 + 0x10))(p_Var3);
     }
     (this->__capture).smallCapture[2] = local_28;
     (this->__capture).smallCapture[3] = pcStack_20;
-    p_Var4 = (__abi_CaptureBase *)p_Var1;
+    p_Var3 = (__abi_CaptureBase *)p_Var1;
   }
-  (this->__capture).ptr = p_Var4;
+  (this->__capture).ptr = p_Var3;
   return this;
 }
 
@@ -13539,11 +13550,11 @@ ApplicationViewProxySource::ApplicationViewProxySource(ApplicationViewProxySourc
 // 14282DDB0  runtime_error  (line unknown)
 
 runtime_error * __thiscall
-std::runtime_error::runtime_error(runtime_error *this,runtime_error *param_1)
+std::runtime_error::runtime_error(runtime_error *this,runtime_error *__that)
 
 {
   *(undefined ***)this = stdext::exception::vftable;
-  *(undefined8 *)&this->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->field_0x8 = *(undefined8 *)&__that->field_0x8;
   *(undefined ***)this = vftable;
   return this;
 }
@@ -13896,24 +13907,24 @@ void __thiscall XB3LaunchData::~XB3LaunchData(XB3LaunchData *this)
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong uVar3;
   
-  uVar4 = *(ulonglong *)&(this->sessionHandleId).field_0x18;
-  if (7 < uVar4) {
+  uVar3 = *(ulonglong *)&(this->sessionHandleId).field_0x18;
+  if (7 < uVar3) {
     pvVar1 = *(void **)&this->sessionHandleId;
-    lVar2 = uVar4 * 2;
-    uVar4 = lVar2 + 2;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      uVar4 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    lVar2 = uVar3 * 2;
+    uVar3 = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < uVar3) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      uVar3 = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,uVar3);
   }
   *(undefined8 *)&(this->sessionHandleId).field_0x18 = 7;
   *(undefined8 *)&(this->sessionHandleId).field_0x10 = 0;
@@ -14709,14 +14720,14 @@ EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^><ApplicationViewPr
 void __thiscall Windows::UI::Core::ICoreWindow::Activate(ICoreWindow *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x58))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x58))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -14763,14 +14774,14 @@ _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^___ptr64,Windows::Foundation::
 void __thiscall Windows::ApplicationModel::ISuspendingDeferral::Complete(ISuspendingDeferral *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -14778,18 +14789,19 @@ void __thiscall Windows::ApplicationModel::ISuspendingDeferral::Complete(ISuspen
 
 ConnectedStorageContainer * __thiscall
 Windows::Xbox::Storage::IConnectedStorageSpace::CreateContainer
-          (IConnectedStorageSpace *this,String *param_1)
+          (IConnectedStorageSpace *this,String *__param0)
 
 {
   ConnectedStorageContainer *pCVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   ConnectedStorageContainer *local_res8 [4];
   
   local_res8[0] = (ConnectedStorageContainer *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x48))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x48))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pCVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (ConnectedStorageContainer *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -14799,7 +14811,7 @@ Windows::Xbox::Storage::IConnectedStorageSpace::CreateContainer
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -14860,21 +14872,21 @@ MapView<Platform::String_^___ptr64,Windows::Storage::Streams::IBuffer_^___ptr64,
 
 IWwwFormUrlDecoderEntry * __thiscall
 Windows::Foundation::Collections::IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry_^>::GetAt
-          (IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *this,uint param_1)
+          (IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *this,uint __param0)
 
 {
   IWwwFormUrlDecoderEntry *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   IWwwFormUrlDecoderEntry *local_res8 [4];
   
   local_res8[0] = (IWwwFormUrlDecoderEntry *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IWwwFormUrlDecoderEntry *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -14884,7 +14896,7 @@ Windows::Foundation::Collections::IVectorView<Windows::Foundation::IWwwFormUrlDe
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -14895,15 +14907,15 @@ Windows::ApplicationModel::ISuspendingOperation::GetDeferral(ISuspendingOperatio
 
 {
   SuspendingDeferral *pSVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   SuspendingDeferral *local_res8 [4];
   
   local_res8[0] = (SuspendingDeferral *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pSVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (SuspendingDeferral *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -14913,7 +14925,7 @@ Windows::ApplicationModel::ISuspendingOperation::GetDeferral(ISuspendingOperatio
     return pSVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -14923,8 +14935,8 @@ CoreWindow * __cdecl Windows::UI::Core::CoreWindow::GetForCurrentThread(void)
 
 {
   CoreWindow *pCVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   CoreWindow *local_res8;
   longlong *local_res10;
   Guid local_20;
@@ -14941,16 +14953,16 @@ CoreWindow * __cdecl Windows::UI::Core::CoreWindow::GetForCurrentThread(void)
   local_20.__j = 0x93;
   local_20.__k = 0xb1;
   local_res10 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.UI.Core.CoreWindow",&local_20,&local_res10);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.UI.Core.CoreWindow",&local_20,&local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (CoreWindow *)0x0;
-  iVar3 = (**(code **)(*local_res10 + 0x30))(local_res10,&local_res8);
+  __hrArg_00 = (**(code **)(*local_res10 + 0x30))(local_res10,&local_res8);
   pCVar1 = local_res8;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res8 != (CoreWindow *)0x0) {
       (**(code **)(*(longlong *)local_res8 + 8))();
     }
@@ -14964,7 +14976,7 @@ CoreWindow * __cdecl Windows::UI::Core::CoreWindow::GetForCurrentThread(void)
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -14975,15 +14987,15 @@ Windows::Foundation::IAsyncOperation<unsigned_char>::GetResults
           (IAsyncOperation<unsigned_char> *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uchar local_res8 [32];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -14995,15 +15007,15 @@ Windows::Foundation::IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpa
 
 {
   ConnectedStorageSpace *pCVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   ConnectedStorageSpace *local_res8 [4];
   
   local_res8[0] = (ConnectedStorageSpace *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pCVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (ConnectedStorageSpace *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -15013,7 +15025,7 @@ Windows::Foundation::IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpa
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -15063,14 +15075,14 @@ Concurrency::details::_IAsyncActionToAsyncOperationConverter::
 void __thiscall Windows::Foundation::IAsyncAction::GetResults(IAsyncAction *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x40))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -15457,15 +15469,15 @@ Platform::Details::IWeakReferenceSource::GetWeakReference(IWeakReferenceSource *
 
 {
   IWeakReference *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IWeakReference *local_res8 [4];
   
   local_res8[0] = (IWeakReference *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x18))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IWeakReference *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -15475,7 +15487,7 @@ Platform::Details::IWeakReferenceSource::GetWeakReference(IWeakReferenceSource *
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -15501,10 +15513,10 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::Initial
 void __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::Invoke
           (AsyncOperationCompletedHandler<unsigned_char> *this,
-          IAsyncOperation<unsigned_char> *param_1,AsyncStatus param_2)
+          IAsyncOperation<unsigned_char> *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ == vftable_for___abi_IUnknown_) {
                     /* WARNING: Could not recover jumptable at 0x000142832b51. Too many branches */
@@ -15512,10 +15524,10 @@ Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::Invoke
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15526,11 +15538,11 @@ Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::Invoke
 void __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace_^>
 ::Invoke(AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *this,
-        IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_1,
-        AsyncStatus param_2)
+        IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *__param0,
+        AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace_^___ptr64>::
@@ -15540,10 +15552,10 @@ Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::Conn
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15553,10 +15565,10 @@ Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::Conn
 
 void __thiscall
 Windows::Foundation::EventHandler<Platform::Object_^>::Invoke
-          (EventHandler<Platform::Object__> *this,Object *param_1,Object *param_2)
+          (EventHandler<Platform::Object__> *this,Object *__param0,Object *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &EventHandler<Platform::Object_^___ptr64>::_vftable__for____abi_IUnknown__) {
@@ -15565,10 +15577,10 @@ Windows::Foundation::EventHandler<Platform::Object_^>::Invoke
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15578,11 +15590,11 @@ Windows::Foundation::EventHandler<Platform::Object_^>::Invoke
 
 void __thiscall
 Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^>::Invoke
-          (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *this,Object *param_1,
-          SuspendingEventArgs *param_2)
+          (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *this,Object *__param0,
+          SuspendingEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^___ptr64>::
@@ -15592,10 +15604,10 @@ Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15607,10 +15619,10 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows::ApplicationModel::Activation::IActivatedEventArgs_^>
 ::Invoke(TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>
-         *this,CoreApplicationView *param_1,IActivatedEventArgs *param_2)
+         *this,CoreApplicationView *__param0,IActivatedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^___ptr64,Windows::ApplicationModel::Activation::IActivatedEventArgs_^___ptr64>
@@ -15620,10 +15632,10 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15635,10 +15647,10 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::AcceleratorKeyEventArgs_^>
 ::Invoke(TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::AcceleratorKeyEventArgs__>
-         *this,CoreDispatcher *param_1,AcceleratorKeyEventArgs *param_2)
+         *this,CoreDispatcher *__param0,AcceleratorKeyEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &TypedEventHandler<Windows::UI::Core::CoreDispatcher_^___ptr64,Windows::UI::Core::AcceleratorKeyEventArgs_^___ptr64>
@@ -15648,10 +15660,10 @@ TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::Acceler
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15663,10 +15675,10 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^>::
 Invoke(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__>
-       *this,CoreWindow *param_1,CharacterReceivedEventArgs *param_2)
+       *this,CoreWindow *__param0,CharacterReceivedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CharacterReceivedEventArgs_^___ptr64>
@@ -15676,10 +15688,10 @@ Invoke(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::Char
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15691,10 +15703,10 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^>::Invoke
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__>
-           *this,CoreWindow *param_1,CoreWindowEventArgs *param_2)
+           *this,CoreWindow *__param0,CoreWindowEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::CoreWindowEventArgs_^___ptr64>
@@ -15704,10 +15716,10 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowE
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15719,10 +15731,10 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^>::Invoke
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__>
-           *this,CoreWindow *param_1,KeyEventArgs *param_2)
+           *this,CoreWindow *__param0,KeyEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::KeyEventArgs_^___ptr64>
@@ -15732,10 +15744,10 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArg
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15747,10 +15759,10 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^>::Invoke
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>
-           *this,CoreWindow *param_1,PointerEventArgs *param_2)
+           *this,CoreWindow *__param0,PointerEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::PointerEventArgs_^___ptr64>
@@ -15760,10 +15772,10 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEven
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15775,10 +15787,10 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^>::
 Invoke(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__>
-       *this,CoreWindow *param_1,VisibilityChangedEventArgs *param_2)
+       *this,CoreWindow *__param0,VisibilityChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::VisibilityChangedEventArgs_^___ptr64>
@@ -15788,10 +15800,10 @@ Invoke(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::Visi
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15803,10 +15815,10 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^>::
 Invoke(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__>
-       *this,CoreWindow *param_1,WindowActivatedEventArgs *param_2)
+       *this,CoreWindow *__param0,WindowActivatedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::WindowActivatedEventArgs_^___ptr64>
@@ -15816,10 +15828,10 @@ Invoke(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::Wind
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15829,10 +15841,10 @@ Invoke(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::Wind
 
 void __thiscall
 Windows::Foundation::AsyncActionCompletedHandler::Invoke
-          (AsyncActionCompletedHandler *this,IAsyncAction *param_1,AsyncStatus param_2)
+          (AsyncActionCompletedHandler *this,IAsyncAction *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ == vftable_for___abi_IUnknown_) {
                     /* WARNING: Could not recover jumptable at 0x000142832ff1. Too many branches */
@@ -15840,10 +15852,10 @@ Windows::Foundation::AsyncActionCompletedHandler::Invoke
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15854,7 +15866,7 @@ Windows::Foundation::AsyncActionCompletedHandler::Invoke
 void __thiscall Windows::UI::Core::DispatchedHandler::Invoke(DispatchedHandler *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ == vftable_for___abi_IUnknown_) {
                     /* WARNING: Could not recover jumptable at 0x000142833041. Too many branches */
@@ -15862,10 +15874,10 @@ void __thiscall Windows::UI::Core::DispatchedHandler::Invoke(DispatchedHandler *
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -15875,17 +15887,17 @@ void __thiscall Windows::UI::Core::DispatchedHandler::Invoke(DispatchedHandler *
 
 void __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::__abi_IDelegate::Invoke
-          (__abi_IDelegate *this,IAsyncOperation<unsigned_char> *param_1,AsyncStatus param_2)
+          (__abi_IDelegate *this,IAsyncOperation<unsigned_char> *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -15895,18 +15907,18 @@ void __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace_^>
 ::__abi_IDelegate::Invoke
           (__abi_IDelegate *this,
-          IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_1,
-          AsyncStatus param_2)
+          IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -15914,17 +15926,17 @@ Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::Conn
 
 void __thiscall
 Windows::Foundation::EventHandler<Platform::Object_^>::__abi_IDelegate::Invoke
-          (__abi_IDelegate *this,Object *param_1,Object *param_2)
+          (__abi_IDelegate *this,Object *__param0,Object *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -15932,17 +15944,17 @@ Windows::Foundation::EventHandler<Platform::Object_^>::__abi_IDelegate::Invoke
 
 void __thiscall
 Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^>::__abi_IDelegate
-::Invoke(__abi_IDelegate *this,Object *param_1,SuspendingEventArgs *param_2)
+::Invoke(__abi_IDelegate *this,Object *__param0,SuspendingEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -15952,17 +15964,17 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows::ApplicationModel::Activation::IActivatedEventArgs_^>
 ::__abi_IDelegate::Invoke
-          (__abi_IDelegate *this,CoreApplicationView *param_1,IActivatedEventArgs *param_2)
+          (__abi_IDelegate *this,CoreApplicationView *__param0,IActivatedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -15972,17 +15984,17 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::AcceleratorKeyEventArgs_^>
 ::__abi_IDelegate::Invoke
-          (__abi_IDelegate *this,CoreDispatcher *param_1,AcceleratorKeyEventArgs *param_2)
+          (__abi_IDelegate *this,CoreDispatcher *__param0,AcceleratorKeyEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -15992,17 +16004,17 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^>::
 __abi_IDelegate::Invoke
-          (__abi_IDelegate *this,CoreWindow *param_1,CharacterReceivedEventArgs *param_2)
+          (__abi_IDelegate *this,CoreWindow *__param0,CharacterReceivedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16011,17 +16023,17 @@ __abi_IDelegate::Invoke
 void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^>::
-__abi_IDelegate::Invoke(__abi_IDelegate *this,CoreWindow *param_1,CoreWindowEventArgs *param_2)
+__abi_IDelegate::Invoke(__abi_IDelegate *this,CoreWindow *__param0,CoreWindowEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16030,17 +16042,17 @@ __abi_IDelegate::Invoke(__abi_IDelegate *this,CoreWindow *param_1,CoreWindowEven
 void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^>::
-__abi_IDelegate::Invoke(__abi_IDelegate *this,CoreWindow *param_1,KeyEventArgs *param_2)
+__abi_IDelegate::Invoke(__abi_IDelegate *this,CoreWindow *__param0,KeyEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16049,17 +16061,17 @@ __abi_IDelegate::Invoke(__abi_IDelegate *this,CoreWindow *param_1,KeyEventArgs *
 void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^>::
-__abi_IDelegate::Invoke(__abi_IDelegate *this,CoreWindow *param_1,PointerEventArgs *param_2)
+__abi_IDelegate::Invoke(__abi_IDelegate *this,CoreWindow *__param0,PointerEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16069,17 +16081,17 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^>::
 __abi_IDelegate::Invoke
-          (__abi_IDelegate *this,CoreWindow *param_1,VisibilityChangedEventArgs *param_2)
+          (__abi_IDelegate *this,CoreWindow *__param0,VisibilityChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16088,17 +16100,18 @@ __abi_IDelegate::Invoke
 void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^>::
-__abi_IDelegate::Invoke(__abi_IDelegate *this,CoreWindow *param_1,WindowActivatedEventArgs *param_2)
+__abi_IDelegate::Invoke
+          (__abi_IDelegate *this,CoreWindow *__param0,WindowActivatedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16106,17 +16119,17 @@ __abi_IDelegate::Invoke(__abi_IDelegate *this,CoreWindow *param_1,WindowActivate
 
 void __thiscall
 Windows::Foundation::AsyncActionCompletedHandler::__abi_IDelegate::Invoke
-          (__abi_IDelegate *this,IAsyncAction *param_1,AsyncStatus param_2)
+          (__abi_IDelegate *this,IAsyncAction *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16125,14 +16138,14 @@ Windows::Foundation::AsyncActionCompletedHandler::__abi_IDelegate::Invoke
 void __thiscall Windows::UI::Core::DispatchedHandler::__abi_IDelegate::Invoke(__abi_IDelegate *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16144,7 +16157,7 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows
 ::
 TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows::ApplicationModel::Activation::IActivatedEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::ApplicationModel::Core::CoreApplicationView_^,Windows::ApplicationModel::Activation::IActivatedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberCapture::Invoke
-          (void *this,CoreApplicationView *param_1,IActivatedEventArgs *param_2)
+          (void *this,CoreApplicationView *__param0,IActivatedEventArgs *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014283331b. Too many branches */
@@ -16163,7 +16176,7 @@ TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::Acceler
 ::
 TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::AcceleratorKeyEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::AcceleratorKeyEventArgs_^)>'
 ::__l2::__abi_PointerToMemberCapture::Invoke
-          (void *this,CoreDispatcher *param_1,AcceleratorKeyEventArgs *param_2)
+          (void *this,CoreDispatcher *__param0,AcceleratorKeyEventArgs *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014283333b. Too many branches */
@@ -16181,7 +16194,7 @@ void __thiscall
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberCapture::Invoke
-          (void *this,CoreWindow *param_1,CharacterReceivedEventArgs *param_2)
+          (void *this,CoreWindow *__param0,CharacterReceivedEventArgs *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014283335b. Too many branches */
@@ -16199,7 +16212,7 @@ void __thiscall
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^)>'
 ::__l2::__abi_PointerToMemberCapture::Invoke
-          (void *this,CoreWindow *param_1,CoreWindowEventArgs *param_2)
+          (void *this,CoreWindow *__param0,CoreWindowEventArgs *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014283337b. Too many branches */
@@ -16216,7 +16229,7 @@ void __thiscall
 `Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^)>'
-::__l2::__abi_PointerToMemberCapture::Invoke(void *this,CoreWindow *param_1,KeyEventArgs *param_2)
+::__l2::__abi_PointerToMemberCapture::Invoke(void *this,CoreWindow *__param0,KeyEventArgs *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014283339b. Too many branches */
@@ -16234,7 +16247,7 @@ void __thiscall
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^)>'
 ::__l2::__abi_PointerToMemberCapture::Invoke
-          (void *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (void *this,CoreWindow *__param0,PointerEventArgs *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001428333bb. Too many branches */
@@ -16252,7 +16265,7 @@ void __thiscall
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberCapture::Invoke
-          (void *this,CoreWindow *param_1,VisibilityChangedEventArgs *param_2)
+          (void *this,CoreWindow *__param0,VisibilityChangedEventArgs *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001428333db. Too many branches */
@@ -16270,7 +16283,7 @@ void __thiscall
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberCapture::Invoke
-          (void *this,CoreWindow *param_1,WindowActivatedEventArgs *param_2)
+          (void *this,CoreWindow *__param0,WindowActivatedEventArgs *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001428333fb. Too many branches */
@@ -16286,7 +16299,7 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActiv
 void __thiscall
 `Windows::Foundation::EventHandler<Platform::Object_^>::
 EventHandler<Platform::Object_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object_^,Platform::Object_^)>'
-::__l2::__abi_PointerToMemberCapture::Invoke(void *this,Object *param_1,Object *param_2)
+::__l2::__abi_PointerToMemberCapture::Invoke(void *this,Object *__param0,Object *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014283341b. Too many branches */
@@ -16303,7 +16316,7 @@ void __thiscall
 `Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^>::
 EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object_^,Windows::ApplicationModel::SuspendingEventArgs_^)>'
 ::__l2::__abi_PointerToMemberCapture::Invoke
-          (void *this,Object *param_1,SuspendingEventArgs *param_2)
+          (void *this,Object *__param0,SuspendingEventArgs *__param1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014283343b. Too many branches */
@@ -16322,7 +16335,7 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows
 ::
 TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows::ApplicationModel::Activation::IActivatedEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::ApplicationModel::Core::CoreApplicationView_^,Windows::ApplicationModel::Activation::IActivatedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberWeakRefCapture::Invoke
-          (void *this,CoreApplicationView *param_1,IActivatedEventArgs *param_2)
+          (void *this,CoreApplicationView *__param0,IActivatedEventArgs *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -16367,8 +16380,8 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -16388,7 +16401,7 @@ TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::Acceler
 ::
 TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::AcceleratorKeyEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::AcceleratorKeyEventArgs_^)>'
 ::__l2::__abi_PointerToMemberWeakRefCapture::Invoke
-          (void *this,CoreDispatcher *param_1,AcceleratorKeyEventArgs *param_2)
+          (void *this,CoreDispatcher *__param0,AcceleratorKeyEventArgs *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -16433,8 +16446,8 @@ TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::Acceler
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -16453,7 +16466,7 @@ void __thiscall
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberWeakRefCapture::Invoke
-          (void *this,CoreWindow *param_1,CharacterReceivedEventArgs *param_2)
+          (void *this,CoreWindow *__param0,CharacterReceivedEventArgs *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -16498,8 +16511,8 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterRe
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -16518,7 +16531,7 @@ void __thiscall
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^)>'
 ::__l2::__abi_PointerToMemberWeakRefCapture::Invoke
-          (void *this,CoreWindow *param_1,CoreWindowEventArgs *param_2)
+          (void *this,CoreWindow *__param0,CoreWindowEventArgs *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -16563,8 +16576,8 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowE
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -16583,7 +16596,7 @@ void __thiscall
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^)>'
 ::__l2::__abi_PointerToMemberWeakRefCapture::Invoke
-          (void *this,CoreWindow *param_1,KeyEventArgs *param_2)
+          (void *this,CoreWindow *__param0,KeyEventArgs *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -16628,8 +16641,8 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArg
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -16648,7 +16661,7 @@ void __thiscall
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^)>'
 ::__l2::__abi_PointerToMemberWeakRefCapture::Invoke
-          (void *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (void *this,CoreWindow *__param0,PointerEventArgs *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -16693,8 +16706,8 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEven
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -16713,7 +16726,7 @@ void __thiscall
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberWeakRefCapture::Invoke
-          (void *this,CoreWindow *param_1,VisibilityChangedEventArgs *param_2)
+          (void *this,CoreWindow *__param0,VisibilityChangedEventArgs *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -16758,8 +16771,8 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityC
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -16778,7 +16791,7 @@ void __thiscall
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^>::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^)>'
 ::__l2::__abi_PointerToMemberWeakRefCapture::Invoke
-          (void *this,CoreWindow *param_1,WindowActivatedEventArgs *param_2)
+          (void *this,CoreWindow *__param0,WindowActivatedEventArgs *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -16823,8 +16836,8 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActiv
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -16841,7 +16854,7 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActiv
 void __thiscall
 `Windows::Foundation::EventHandler<Platform::Object_^>::
 EventHandler<Platform::Object_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object_^,Platform::Object_^)>'
-::__l2::__abi_PointerToMemberWeakRefCapture::Invoke(void *this,Object *param_1,Object *param_2)
+::__l2::__abi_PointerToMemberWeakRefCapture::Invoke(void *this,Object *__param0,Object *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -16886,8 +16899,8 @@ EventHandler<Platform::Object_^><ApplicationViewProxy,void_(__cdecl_ApplicationV
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -16905,7 +16918,7 @@ void __thiscall
 `Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^>::
 EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^><ApplicationViewProxy,void_(__cdecl_ApplicationViewProxy::*)(Platform::Object_^,Windows::ApplicationModel::SuspendingEventArgs_^)>'
 ::__l2::__abi_PointerToMemberWeakRefCapture::Invoke
-          (void *this,Object *param_1,SuspendingEventArgs *param_2)
+          (void *this,Object *__param0,SuspendingEventArgs *__param1)
 
 {
   DisconnectedException *pDVar1;
@@ -16950,8 +16963,8 @@ EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^><ApplicationViewPr
   pDVar4 = local_res20;
   if (-1 < iVar2) {
     (**(code **)((longlong)this + 0x10))
-              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),param_1
-               ,param_2);
+              ((longlong)&local_res20->_padding_ + (longlong)*(int *)((longlong)this + 0x18),
+               __param0,__param1);
     if (pDVar4 != (DisconnectedException *)0x0) {
       (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
     }
@@ -16983,17 +16996,17 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::Load_ad
 
 void __thiscall
 IW8::IFrameworkViewEx::OnAcceleratorKeyActivated
-          (IFrameworkViewEx *this,CoreDispatcher *param_1,AcceleratorKeyEventArgs *param_2)
+          (IFrameworkViewEx *this,CoreDispatcher *sender,AcceleratorKeyEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x68))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x68))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17001,17 +17014,17 @@ IW8::IFrameworkViewEx::OnAcceleratorKeyActivated
 
 void __thiscall
 IW8::IFrameworkViewEx::OnActivated
-          (IFrameworkViewEx *this,CoreApplicationView *param_1,IActivatedEventArgs *param_2)
+          (IFrameworkViewEx *this,CoreApplicationView *applicationView,IActivatedEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17019,51 +17032,51 @@ IW8::IFrameworkViewEx::OnActivated
 
 void __thiscall
 IW8::IFrameworkViewEx::OnCharacterReceived
-          (IFrameworkViewEx *this,CoreWindow *param_1,CharacterReceivedEventArgs *param_2)
+          (IFrameworkViewEx *this,CoreWindow *sender,CharacterReceivedEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x60))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x60))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 1428350D0  OnKeyDown  (line unknown)
 
 void __thiscall
-IW8::IFrameworkViewEx::OnKeyDown(IFrameworkViewEx *this,CoreWindow *param_1,KeyEventArgs *param_2)
+IW8::IFrameworkViewEx::OnKeyDown(IFrameworkViewEx *this,CoreWindow *sender,KeyEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x50))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x50))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 142835170  OnKeyUp  (line unknown)
 
 void __thiscall
-IW8::IFrameworkViewEx::OnKeyUp(IFrameworkViewEx *this,CoreWindow *param_1,KeyEventArgs *param_2)
+IW8::IFrameworkViewEx::OnKeyUp(IFrameworkViewEx *this,CoreWindow *sender,KeyEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x58))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x58))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17071,17 +17084,17 @@ IW8::IFrameworkViewEx::OnKeyUp(IFrameworkViewEx *this,CoreWindow *param_1,KeyEve
 
 void __thiscall
 IW8::IFrameworkViewEx::OnPointerExited
-          (IFrameworkViewEx *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (IFrameworkViewEx *this,CoreWindow *sender,PointerEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0xa8))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0xa8))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17089,17 +17102,17 @@ IW8::IFrameworkViewEx::OnPointerExited
 
 void __thiscall
 IW8::IFrameworkViewEx::OnPointerMoved
-          (IFrameworkViewEx *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (IFrameworkViewEx *this,CoreWindow *sender,PointerEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x90))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x90))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17107,17 +17120,17 @@ IW8::IFrameworkViewEx::OnPointerMoved
 
 void __thiscall
 IW8::IFrameworkViewEx::OnPointerPressed
-          (IFrameworkViewEx *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (IFrameworkViewEx *this,CoreWindow *sender,PointerEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x88))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x88))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17125,17 +17138,17 @@ IW8::IFrameworkViewEx::OnPointerPressed
 
 void __thiscall
 IW8::IFrameworkViewEx::OnPointerReleased
-          (IFrameworkViewEx *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (IFrameworkViewEx *this,CoreWindow *sender,PointerEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0xa0))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0xa0))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17143,17 +17156,17 @@ IW8::IFrameworkViewEx::OnPointerReleased
 
 void __thiscall
 IW8::IFrameworkViewEx::OnPointerWheelChanged
-          (IFrameworkViewEx *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (IFrameworkViewEx *this,CoreWindow *sender,PointerEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x98))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x98))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17161,52 +17174,51 @@ IW8::IFrameworkViewEx::OnPointerWheelChanged
 
 void __thiscall
 IW8::IFrameworkViewEx::OnResourceAvailabilityChanged
-          (IFrameworkViewEx *this,Object *param_1,Object *param_2)
+          (IFrameworkViewEx *this,Object *sender,Object *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x48))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x48))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 142835770  OnResuming  (line unknown)
 
 void __thiscall
-IW8::IFrameworkViewEx::OnResuming(IFrameworkViewEx *this,Object *param_1,Object *param_2)
+IW8::IFrameworkViewEx::OnResuming(IFrameworkViewEx *this,Object *sender,Object *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x40))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 142835950  OnSuspending  (line unknown)
 
 void __thiscall
-IW8::IFrameworkViewEx::OnSuspending
-          (IFrameworkViewEx *this,Object *param_1,SuspendingEventArgs *param_2)
+IW8::IFrameworkViewEx::OnSuspending(IFrameworkViewEx *this,Object *sender,SuspendingEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17214,17 +17226,17 @@ IW8::IFrameworkViewEx::OnSuspending
 
 void __thiscall
 IW8::IFrameworkViewEx::OnVisibilityChanged
-          (IFrameworkViewEx *this,CoreWindow *param_1,VisibilityChangedEventArgs *param_2)
+          (IFrameworkViewEx *this,CoreWindow *sender,VisibilityChangedEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x80))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x80))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17232,17 +17244,17 @@ IW8::IFrameworkViewEx::OnVisibilityChanged
 
 void __thiscall
 IW8::IFrameworkViewEx::OnWindowActivatedChanged
-          (IFrameworkViewEx *this,CoreWindow *param_1,WindowActivatedEventArgs *param_2)
+          (IFrameworkViewEx *this,CoreWindow *sender,WindowActivatedEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x78))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x78))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17250,17 +17262,17 @@ IW8::IFrameworkViewEx::OnWindowActivatedChanged
 
 void __thiscall
 IW8::IFrameworkViewEx::OnWindowClosed
-          (IFrameworkViewEx *this,CoreWindow *param_1,CoreWindowEventArgs *param_2)
+          (IFrameworkViewEx *this,CoreWindow *sender,CoreWindowEventArgs *args)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x70))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x70))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17268,17 +17280,17 @@ IW8::IFrameworkViewEx::OnWindowClosed
 
 void __thiscall
 Windows::UI::Core::ICoreDispatcher::ProcessEvents
-          (ICoreDispatcher *this,CoreProcessEventsOption param_1)
+          (ICoreDispatcher *this,CoreProcessEventsOption __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17287,18 +17299,19 @@ Windows::UI::Core::ICoreDispatcher::ProcessEvents
 IAsyncAction * __thiscall
 Windows::Xbox::Storage::IConnectedStorageContainer::ReadAsync
           (IConnectedStorageContainer *this,
-          IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *param_1)
+          IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *__param0)
 
 {
   IAsyncAction *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   IAsyncAction *local_res8 [4];
   
   local_res8[0] = (IAsyncAction *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x48))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x48))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IAsyncAction *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -17308,24 +17321,25 @@ Windows::Xbox::Storage::IConnectedStorageContainer::ReadAsync
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 142837070  Resolve  (line unknown)
 
-Object * __thiscall Platform::Details::IWeakReference::Resolve(IWeakReference *this,Guid *param_1)
+Object * __thiscall Platform::Details::IWeakReference::Resolve(IWeakReference *this,Guid *__param0)
 
 {
   Object *pOVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   Object *local_res8 [4];
   
   local_res8[0] = (Object *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x18))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))
+                      (this,__param0,local_res8,in_R9,0xfffffffffffffffe);
   pOVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (Object *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -17335,7 +17349,7 @@ Object * __thiscall Platform::Details::IWeakReference::Resolve(IWeakReference *t
     return pOVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17359,17 +17373,17 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::Run_adj
 
 void __thiscall
 Windows::ApplicationModel::Core::ICoreApplication::Run
-          (ICoreApplication *this,IFrameworkViewSource *param_1)
+          (ICoreApplication *this,IFrameworkViewSource *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x68))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x68))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17377,20 +17391,20 @@ Windows::ApplicationModel::Core::ICoreApplication::Run
 
 IAsyncAction * __thiscall
 Windows::UI::Core::ICoreDispatcher::RunAsync
-          (ICoreDispatcher *this,CoreDispatcherPriority param_1,DispatchedHandler *param_2)
+          (ICoreDispatcher *this,CoreDispatcherPriority __param0,DispatchedHandler *__param1)
 
 {
   IAsyncAction *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   IAsyncAction *local_res8 [4];
   
   local_res8[0] = (IAsyncAction *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))
-                    (this,CONCAT44(in_register_00000014,param_1),param_2,local_res8,
-                     0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))
+                      (this,CONCAT44(in_register_00000014,__param0),__param1,local_res8,
+                       0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IAsyncAction *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -17400,7 +17414,7 @@ Windows::UI::Core::ICoreDispatcher::RunAsync
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17409,47 +17423,48 @@ Windows::UI::Core::ICoreDispatcher::RunAsync
 void __thiscall IW8::IFrameworkViewEx::RunFrame(IFrameworkViewEx *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0xb0))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0xb0))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 142837460  SetLaunchData  (line unknown)
 
 void __thiscall
-IW8::IFrameworkViewEx::SetLaunchData(IFrameworkViewEx *this,ulong64 param_1,bool param_2)
+IW8::IFrameworkViewEx::SetLaunchData
+          (IFrameworkViewEx *this,ulong64 podPtr,bool appWasAlreadyRunning)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0xd0))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0xd0))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 1428375D0  SetPLMData  (line unknown)
 
-void __thiscall IW8::IFrameworkViewEx::SetPLMData(IFrameworkViewEx *this,ulong64 param_1)
+void __thiscall IW8::IFrameworkViewEx::SetPLMData(IFrameworkViewEx *this,ulong64 podPtr)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 200))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 200))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17510,14 +17525,14 @@ ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::Uniniti
 void __thiscall Windows::ApplicationModel::Core::IFrameworkView::Uninitialize(IFrameworkView *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x50))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x50))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -17574,15 +17589,16 @@ std::_Func_impl_no_alloc<<lambda_6e9663d9262e58134a424657cc6914e1>,void>::_Do_ca
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_75de2a72ee1d5178ac20feb6c9137c06>,void,Concurrency::task<void>_>::
 _Do_call(_Func_impl_no_alloc<<lambda_75de2a72ee1d5178ac20feb6c9137c06>,void,Concurrency::task<void>_>
-         *this,task<void> *param_1)
+         *this,task<void> *<_Args_0>)
 
 {
   task<void> local_20 [2];
   
-  local_20[0]._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl;
-  local_20[0]._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_20[0]._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
+  local_20[0]._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8
+  ;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
   <lambda_75de2a72ee1d5178ac20feb6c9137c06>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -17594,7 +17610,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_cf186406a0c7d305346cdfa554877be3>,unsigned_char,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_cf186406a0c7d305346cdfa554877be3>,unsigned_char,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
-           *this,task<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_1)
+           *this,task<Windows::Xbox::Storage::ConnectedStorageSpace__> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -17608,10 +17624,10 @@ _Func_impl_no_alloc<<lambda_cf186406a0c7d305346cdfa554877be3>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -17671,7 +17687,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-           *this,task<void> *param_1)
+           *this,task<void> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -17685,10 +17701,10 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_20 = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -17748,15 +17764,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>,void,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_e9a953c6b27ce72a5b4fd77db5f9690f>,void,Concurrency::task<Windows::Xbox::Storage::ConnectedStorageSpace__>_>
-           *this,task<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_1)
+           *this,task<Windows::Xbox::Storage::ConnectedStorageSpace__> *<_Args_0>)
 
 {
   task<Windows::Xbox::Storage::ConnectedStorageSpace__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_e9a953c6b27ce72a5b4fd77db5f9690f>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -19847,7 +19863,7 @@ Windows::UI::Core::DispatchedHandler::__abi_AddRef_adjustor_16__(DispatchedHandl
 
 // 14283CD20  __abi_CustomToString  (line unknown)
 
-String * __cdecl __abi_CustomToString(ActivationKind *param_1)
+String * __cdecl __abi_CustomToString(ActivationKind *__param0)
 
 {
   int iVar1;
@@ -19856,7 +19872,7 @@ String * __cdecl __abi_CustomToString(ActivationKind *param_1)
   String *local_res10 [3];
   undefined1 local_28 [32];
   
-  switch(*param_1) {
+  switch(*__param0) {
   case Launch:
     iVar1 = __Platform_WindowsCreateStringReference(L"Launch",6,local_28,&local_res8);
     if (iVar1 < 0) {
@@ -19971,7 +19987,7 @@ String * __cdecl __abi_CustomToString(ActivationKind *param_1)
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::__abi_GetIids
-          (AsyncOperationCompletedHandler<unsigned_char> *this,ulong *param_1,Guid **param_2)
+          (AsyncOperationCompletedHandler<unsigned_char> *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -19991,7 +20007,7 @@ Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::__abi_GetIid
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -20042,7 +20058,7 @@ Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::__abi_GetIid
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace_^>
 ::__abi_GetIids(AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__>
-                *this,ulong *param_1,Guid **param_2)
+                *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -20062,7 +20078,7 @@ Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::Conn
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -20120,7 +20136,7 @@ __abi_GetIids_adjustor_16__
 
 long __thiscall
 Windows::Foundation::EventHandler<Platform::Object_^>::__abi_GetIids
-          (EventHandler<Platform::Object__> *this,ulong *param_1,Guid **param_2)
+          (EventHandler<Platform::Object__> *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -20140,7 +20156,7 @@ Windows::Foundation::EventHandler<Platform::Object_^>::__abi_GetIids
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -20190,8 +20206,8 @@ Windows::Foundation::EventHandler<Platform::Object_^___ptr64>::__abi_GetIids_adj
 
 long __thiscall
 Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^>::__abi_GetIids
-          (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *this,ulong *param_1,
-          Guid **param_2)
+          (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *this,ulong *__param0,
+          Guid **__param1)
 
 {
   long lVar1;
@@ -20211,7 +20227,7 @@ Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -20269,7 +20285,7 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows::ApplicationModel::Activation::IActivatedEventArgs_^>
 ::__abi_GetIids(TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>
-                *this,ulong *param_1,Guid **param_2)
+                *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -20289,7 +20305,7 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -20352,7 +20368,7 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::AcceleratorKeyEventArgs_^>
 ::__abi_GetIids(TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::AcceleratorKeyEventArgs__>
-                *this,ulong *param_1,Guid **param_2)
+                *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -20372,7 +20388,7 @@ TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::Acceler
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -20434,7 +20450,7 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^>::
 __abi_GetIids(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__>
-              *this,ulong *param_1,Guid **param_2)
+              *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -20454,7 +20470,7 @@ __abi_GetIids(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Cor
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -20516,7 +20532,7 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^>::
 __abi_GetIids(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__>
-              *this,ulong *param_1,Guid **param_2)
+              *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -20536,7 +20552,7 @@ __abi_GetIids(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Cor
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -20598,7 +20614,7 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^>::__abi_GetIids
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__>
-           *this,ulong *param_1,Guid **param_2)
+           *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -20618,7 +20634,7 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArg
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -20680,7 +20696,7 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^>::
 __abi_GetIids(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>
-              *this,ulong *param_1,Guid **param_2)
+              *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -20700,7 +20716,7 @@ __abi_GetIids(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Cor
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -20762,7 +20778,7 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^>::
 __abi_GetIids(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__>
-              *this,ulong *param_1,Guid **param_2)
+              *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -20782,7 +20798,7 @@ __abi_GetIids(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Cor
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -20844,7 +20860,7 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^>::
 __abi_GetIids(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__>
-              *this,ulong *param_1,Guid **param_2)
+              *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -20864,7 +20880,7 @@ __abi_GetIids(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Cor
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -20925,7 +20941,7 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::Win
 long __thiscall
 Platform::
 Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^,1>
-::[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+::[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -20967,7 +20983,7 @@ Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(4,param_1,&local_58,param_2);
+  lVar1 = __winRT::__getIids(4,__param0,&local_58,__param1);
   return lVar1;
 }
 
@@ -21163,7 +21179,7 @@ Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^___ptr64
 
 long __thiscall
 Platform::Details::CustomBox<enum_Windows::ApplicationModel::Activation::ActivationKind>::[Platform
-::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -21197,7 +21213,7 @@ Platform::Details::CustomBox<enum_Windows::ApplicationModel::Activation::Activat
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -21290,7 +21306,7 @@ Platform::Details::CustomBox<Windows::ApplicationModel::Activation::ActivationKi
 long __thiscall
 Platform::Collections::Details::
 IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::map<Platform::String_^,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>_>
-::[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+::[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -21324,7 +21340,7 @@ IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,st
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -21415,7 +21431,7 @@ IteratorForAnyMapView<Platform::String_^___ptr64,Windows::Storage::Streams::IBuf
 long __thiscall
 Platform::Collections::Details::
 KeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>::[Platform::Object]::
-__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -21449,7 +21465,7 @@ __abi_GetIids(void *this,ulong *param_1,Guid **param_2)
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -21528,7 +21544,7 @@ KeyValuePair<Platform::String_^___ptr64,Windows::Storage::Streams::IBuffer_^___p
 long __thiscall
 Platform::Collections::
 MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platform::String_^>,1,1>::
-[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -21562,7 +21578,7 @@ MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platfo
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -21663,7 +21679,7 @@ MapView<Platform::String_^___ptr64,Windows::Storage::Streams::IBuffer_^___ptr64,
 long __thiscall
 Platform::
 WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^,1>
-::[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+::[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -21697,7 +21713,7 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -21777,7 +21793,7 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 long __thiscall
-ApplicationViewProxy::[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+ApplicationViewProxy::[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -21811,7 +21827,7 @@ ApplicationViewProxy::[Platform::Object]::__abi_GetIids(void *this,ulong *param_
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -21877,7 +21893,7 @@ ApplicationViewProxy::[Platform::Object]::__abi_GetIids_adjustor_32__
 
 long __thiscall
 ApplicationViewProxySource::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -21911,7 +21927,7 @@ ApplicationViewProxySource::[Platform::Object]::__abi_GetIids
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -21979,7 +21995,7 @@ ApplicationViewProxySource::[Platform::Object]::__abi_GetIids_adjustor_32__
 
 long __thiscall
 Concurrency::details::_IAsyncActionToAsyncOperationConverter::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -22005,7 +22021,7 @@ Concurrency::details::_IAsyncActionToAsyncOperationConverter::[Platform::Object]
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(2,param_1,&local_38,param_2);
+  lVar1 = __winRT::__getIids(2,__param0,&local_38,__param1);
   return lVar1;
 }
 
@@ -22112,7 +22128,7 @@ __abi_GetIids_adjustor_96__(_Platform__Object_ *this,ulong *param_1,Guid **param
 
 long __thiscall
 Windows::Foundation::AsyncActionCompletedHandler::__abi_GetIids
-          (AsyncActionCompletedHandler *this,ulong *param_1,Guid **param_2)
+          (AsyncActionCompletedHandler *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -22132,7 +22148,7 @@ Windows::Foundation::AsyncActionCompletedHandler::__abi_GetIids
   local_28.Data4[5] = 0xb2;
   local_28.Data4[6] = '\n';
   local_28.Data4[7] = 0xe7;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -22181,7 +22197,7 @@ Windows::Foundation::AsyncActionCompletedHandler::__abi_GetIids_adjustor_16__
 
 long __thiscall
 Windows::UI::Core::DispatchedHandler::__abi_GetIids
-          (DispatchedHandler *this,ulong *param_1,Guid **param_2)
+          (DispatchedHandler *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -22201,7 +22217,7 @@ Windows::UI::Core::DispatchedHandler::__abi_GetIids
   local_28.Data4[5] = 'u';
   local_28.Data4[6] = 'H';
   local_28.Data4[7] = 0xe9;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -22247,13 +22263,13 @@ Windows::UI::Core::DispatchedHandler::__abi_GetIids_adjustor_16__
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::__abi_GetRuntimeClassName
-          (AsyncOperationCompletedHandler<unsigned_char> *this,HSTRING__ **param_1)
+          (AsyncOperationCompletedHandler<unsigned_char> *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.AsyncOperationCompletedHandler`1<UInt8>",0x3a,param_1);
+                    (L"Windows.Foundation.AsyncOperationCompletedHandler`1<UInt8>",0x3a,__param0);
   return lVar1;
 }
 
@@ -22304,14 +22320,14 @@ long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace_^>
 ::__abi_GetRuntimeClassName
           (AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *this,
-          HSTRING__ **param_1)
+          HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Windows.Xbox.Storage.ConnectedStorageSpace>"
-                     ,0x5f,param_1);
+                     ,0x5f,__param0);
   return lVar1;
 }
 
@@ -22368,12 +22384,13 @@ __abi_GetRuntimeClassName_adjustor_16__
 
 long __thiscall
 Windows::Foundation::EventHandler<Platform::Object_^>::__abi_GetRuntimeClassName
-          (EventHandler<Platform::Object__> *this,HSTRING__ **param_1)
+          (EventHandler<Platform::Object__> *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
-  lVar1 = __winRT::__windowsCreateString(L"Windows.Foundation.EventHandler`1<Object>",0x29,param_1);
+  lVar1 = __winRT::__windowsCreateString(L"Windows.Foundation.EventHandler`1<Object>",0x29,__param0)
+  ;
   return lVar1;
 }
 
@@ -22423,14 +22440,15 @@ __abi_GetRuntimeClassName_adjustor_16__
 long __thiscall
 Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^>::
 __abi_GetRuntimeClassName
-          (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *this,HSTRING__ **param_1)
+          (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *this,HSTRING__ **__param0
+          )
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.EventHandler`1<Windows.ApplicationModel.SuspendingEventArgs>"
-                     ,0x4f,param_1);
+                     ,0x4f,__param0);
   return lVar1;
 }
 
@@ -22487,14 +22505,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows::ApplicationModel::Activation::IActivatedEventArgs_^>
 ::__abi_GetRuntimeClassName
           (TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.TypedEventHandler`2<Windows.ApplicationModel.Core.CoreApplicationView, Windows.ApplicationModel.Activation.IActivatedEventArgs>"
-                     ,0x92,param_1);
+                     ,0x92,__param0);
   return lVar1;
 }
 
@@ -22558,14 +22576,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::AcceleratorKeyEventArgs_^>
 ::__abi_GetRuntimeClassName
           (TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::AcceleratorKeyEventArgs__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.TypedEventHandler`2<Windows.UI.Core.CoreDispatcher, Windows.UI.Core.AcceleratorKeyEventArgs>"
-                     ,0x6f,param_1);
+                     ,0x6f,__param0);
   return lVar1;
 }
 
@@ -22627,14 +22645,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^>::
 __abi_GetRuntimeClassName
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.TypedEventHandler`2<Windows.UI.Core.CoreWindow, Windows.UI.Core.CharacterReceivedEventArgs>"
-                     ,0x6e,param_1);
+                     ,0x6e,__param0);
   return lVar1;
 }
 
@@ -22696,14 +22714,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^>::
 __abi_GetRuntimeClassName
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.TypedEventHandler`2<Windows.UI.Core.CoreWindow, Windows.UI.Core.CoreWindowEventArgs>"
-                     ,0x67,param_1);
+                     ,0x67,__param0);
   return lVar1;
 }
 
@@ -22765,14 +22783,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^>::
 __abi_GetRuntimeClassName
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.TypedEventHandler`2<Windows.UI.Core.CoreWindow, Windows.UI.Core.KeyEventArgs>"
-                     ,0x60,param_1);
+                     ,0x60,__param0);
   return lVar1;
 }
 
@@ -22834,14 +22852,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^>::
 __abi_GetRuntimeClassName
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.TypedEventHandler`2<Windows.UI.Core.CoreWindow, Windows.UI.Core.PointerEventArgs>"
-                     ,100,param_1);
+                     ,100,__param0);
   return lVar1;
 }
 
@@ -22903,14 +22921,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^>::
 __abi_GetRuntimeClassName
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.TypedEventHandler`2<Windows.UI.Core.CoreWindow, Windows.UI.Core.VisibilityChangedEventArgs>"
-                     ,0x6e,param_1);
+                     ,0x6e,__param0);
   return lVar1;
 }
 
@@ -22972,14 +22990,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^>::
 __abi_GetRuntimeClassName
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.TypedEventHandler`2<Windows.UI.Core.CoreWindow, Windows.UI.Core.WindowActivatedEventArgs>"
-                     ,0x6c,param_1);
+                     ,0x6c,__param0);
   return lVar1;
 }
 
@@ -23039,14 +23057,14 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::Win
 long __thiscall
 Platform::
 Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^,1>
-::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.IReferenceArray`1<Windows.Foundation.Collections.IKeyValuePair`2<String, Windows.Storage.Streams.IBuffer>>"
-                     ,0x7d,param_1);
+                     ,0x7d,__param0);
   return lVar1;
 }
 
@@ -23239,14 +23257,14 @@ Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^___ptr64
 
 long __thiscall
 Platform::Details::CustomBox<enum_Windows::ApplicationModel::Activation::ActivationKind>::[Platform
-::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.IReference`1<Windows.ApplicationModel.Activation.ActivationKind>"
-                     ,0x53,param_1);
+                     ,0x53,__param0);
   return lVar1;
 }
 
@@ -23336,14 +23354,14 @@ Platform::Details::CustomBox<Windows::ApplicationModel::Activation::ActivationKi
 long __thiscall
 Platform::Collections::Details::
 IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::map<Platform::String_^,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>_>
-::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IIterator`1<Windows.Foundation.Collections.IKeyValuePair`2<String, Windows.Storage.Streams.IBuffer>>"
-                     ,0x83,param_1);
+                     ,0x83,__param0);
   return lVar1;
 }
 
@@ -23431,14 +23449,14 @@ IteratorForAnyMapView<Platform::String_^___ptr64,Windows::Storage::Streams::IBuf
 long __thiscall
 Platform::Collections::Details::
 KeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>::[Platform::Object]::
-__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IKeyValuePair`2<String, Windows.Storage.Streams.IBuffer>"
-                     ,0x57,param_1);
+                     ,0x57,__param0);
   return lVar1;
 }
 
@@ -23514,14 +23532,14 @@ KeyValuePair<Platform::String_^___ptr64,Windows::Storage::Streams::IBuffer_^___p
 long __thiscall
 Platform::Collections::
 MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platform::String_^>,1,1>::
-[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IMapView`2<String, Windows.Storage.Streams.IBuffer>"
-                     ,0x52,param_1);
+                     ,0x52,__param0);
   return lVar1;
 }
 
@@ -23619,14 +23637,14 @@ MapView<Platform::String_^___ptr64,Windows::Storage::Streams::IBuffer_^___ptr64,
 long __thiscall
 Platform::
 WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^,1>
-::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Platform.?$WriteOnlyArray@PE$AAU?$IKeyValuePair@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@@Collections@Foundation@Windows@@$00"
-                     ,0x92,param_1);
+                     ,0x92,__param0);
   return lVar1;
 }
 
@@ -23703,12 +23721,12 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
 // 14283E550  __abi_GetRuntimeClassName  (line unknown)
 
 long __thiscall
-ApplicationViewProxy::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+ApplicationViewProxy::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
-  lVar1 = __winRT::__windowsCreateString(L"ApplicationViewProxy",0x14,param_1);
+  lVar1 = __winRT::__windowsCreateString(L"ApplicationViewProxy",0x14,__param0);
   return lVar1;
 }
 
@@ -23771,12 +23789,12 @@ ApplicationViewProxy::[Platform::Object]::__abi_GetRuntimeClassName_adjustor_32_
 
 long __thiscall
 ApplicationViewProxySource::[Platform::Object]::__abi_GetRuntimeClassName
-          (void *this,HSTRING__ **param_1)
+          (void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
-  lVar1 = __winRT::__windowsCreateString(L"ApplicationViewProxySource",0x1a,param_1);
+  lVar1 = __winRT::__windowsCreateString(L"ApplicationViewProxySource",0x1a,__param0);
   return lVar1;
 }
 
@@ -23842,13 +23860,13 @@ ApplicationViewProxySource::[Platform::Object]::__abi_GetRuntimeClassName_adjust
 
 long __thiscall
 Concurrency::details::_IAsyncActionToAsyncOperationConverter::[Platform::Object]::
-__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Concurrency.details._IAsyncActionToAsyncOperationConverter",0x3a,param_1);
+                    (L"Concurrency.details._IAsyncActionToAsyncOperationConverter",0x3a,__param0);
   return lVar1;
 }
 
@@ -23952,13 +23970,13 @@ __abi_GetRuntimeClassName_adjustor_96__(_Platform__Object_ *this,HSTRING__ **par
 
 long __thiscall
 Windows::Foundation::AsyncActionCompletedHandler::__abi_GetRuntimeClassName
-          (AsyncActionCompletedHandler *this,HSTRING__ **param_1)
+          (AsyncActionCompletedHandler *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.AsyncActionCompletedHandler",0x2e,param_1);
+                    (L"Windows.Foundation.AsyncActionCompletedHandler",0x2e,__param0);
   return lVar1;
 }
 
@@ -24005,12 +24023,12 @@ Windows::Foundation::AsyncActionCompletedHandler::__abi_GetRuntimeClassName_adju
 
 long __thiscall
 Windows::UI::Core::DispatchedHandler::__abi_GetRuntimeClassName
-          (DispatchedHandler *this,HSTRING__ **param_1)
+          (DispatchedHandler *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
-  lVar1 = __winRT::__windowsCreateString(L"Windows.UI.Core.DispatchedHandler",0x21,param_1);
+  lVar1 = __winRT::__windowsCreateString(L"Windows.UI.Core.DispatchedHandler",0x21,__param0);
   return lVar1;
 }
 
@@ -24056,10 +24074,10 @@ Windows::UI::Core::DispatchedHandler::__abi_GetRuntimeClassName_adjustor_16__
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::__abi_GetTrustLevel
-          (AsyncOperationCompletedHandler<unsigned_char> *this,__abi_TrustLevel *param_1)
+          (AsyncOperationCompletedHandler<unsigned_char> *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24107,10 +24125,10 @@ long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace_^>
 ::__abi_GetTrustLevel
           (AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *this,
-          __abi_TrustLevel *param_1)
+          __abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24165,10 +24183,10 @@ __abi_GetTrustLevel_adjustor_16__
 
 long __thiscall
 Windows::Foundation::EventHandler<Platform::Object_^>::__abi_GetTrustLevel
-          (EventHandler<Platform::Object__> *this,__abi_TrustLevel *param_1)
+          (EventHandler<Platform::Object__> *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24214,10 +24232,10 @@ Windows::Foundation::EventHandler<Platform::Object_^___ptr64>::__abi_GetTrustLev
 long __thiscall
 Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^>::
 __abi_GetTrustLevel(EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *this,
-                   __abi_TrustLevel *param_1)
+                   __abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24273,10 +24291,10 @@ Windows::Foundation::
 TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows::ApplicationModel::Activation::IActivatedEventArgs_^>
 ::__abi_GetTrustLevel
           (TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>
-           *this,__abi_TrustLevel *param_1)
+           *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24338,10 +24356,10 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::AcceleratorKeyEventArgs_^>
 ::__abi_GetTrustLevel
           (TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::AcceleratorKeyEventArgs__>
-           *this,__abi_TrustLevel *param_1)
+           *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24400,10 +24418,10 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^>::
 __abi_GetTrustLevel(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__>
-                    *this,__abi_TrustLevel *param_1)
+                    *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24462,10 +24480,10 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^>::
 __abi_GetTrustLevel(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__>
-                    *this,__abi_TrustLevel *param_1)
+                    *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24524,10 +24542,10 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^>::
 __abi_GetTrustLevel(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__>
-                    *this,__abi_TrustLevel *param_1)
+                    *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24584,10 +24602,10 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^>::
 __abi_GetTrustLevel(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>
-                    *this,__abi_TrustLevel *param_1)
+                    *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24644,10 +24662,10 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^>::
 __abi_GetTrustLevel(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__>
-                    *this,__abi_TrustLevel *param_1)
+                    *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24706,10 +24724,10 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^>::
 __abi_GetTrustLevel(TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__>
-                    *this,__abi_TrustLevel *param_1)
+                    *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24767,10 +24785,10 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::Win
 long __thiscall
 Platform::
 Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^,1>
-::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -24963,10 +24981,10 @@ Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^___ptr64
 
 long __thiscall
 Platform::Details::CustomBox<enum_Windows::ApplicationModel::Activation::ActivationKind>::[Platform
-::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -25056,10 +25074,10 @@ Platform::Details::CustomBox<Windows::ApplicationModel::Activation::ActivationKi
 long __thiscall
 Platform::Collections::Details::
 IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::map<Platform::String_^,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>_>
-::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -25147,10 +25165,10 @@ IteratorForAnyMapView<Platform::String_^___ptr64,Windows::Storage::Streams::IBuf
 long __thiscall
 Platform::Collections::Details::
 KeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>::[Platform::Object]::
-__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -25226,10 +25244,10 @@ KeyValuePair<Platform::String_^___ptr64,Windows::Storage::Streams::IBuffer_^___p
 long __thiscall
 Platform::Collections::
 MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platform::String_^>,1,1>::
-[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -25327,10 +25345,10 @@ MapView<Platform::String_^___ptr64,Windows::Storage::Streams::IBuffer_^___ptr64,
 long __thiscall
 Platform::
 WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^,1>
-::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -25407,10 +25425,10 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
 // 14283EA70  __abi_GetTrustLevel  (line unknown)
 
 long __thiscall
-ApplicationViewProxy::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+ApplicationViewProxy::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -25473,10 +25491,10 @@ ApplicationViewProxy::[Platform::Object]::__abi_GetTrustLevel_adjustor_32__
 
 long __thiscall
 ApplicationViewProxySource::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -25539,10 +25557,10 @@ ApplicationViewProxySource::[Platform::Object]::__abi_GetTrustLevel_adjustor_32_
 
 long __thiscall
 Concurrency::details::_IAsyncActionToAsyncOperationConverter::[Platform::Object]::
-__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -25646,10 +25664,10 @@ __abi_GetTrustLevel_adjustor_96__(_Platform__Object_ *this,__abi_TrustLevel *par
 
 long __thiscall
 Windows::Foundation::AsyncActionCompletedHandler::__abi_GetTrustLevel
-          (AsyncActionCompletedHandler *this,__abi_TrustLevel *param_1)
+          (AsyncActionCompletedHandler *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -25695,10 +25713,10 @@ Windows::Foundation::AsyncActionCompletedHandler::__abi_GetTrustLevel_adjustor_1
 
 long __thiscall
 Windows::UI::Core::DispatchedHandler::__abi_GetTrustLevel
-          (DispatchedHandler *this,__abi_TrustLevel *param_1)
+          (DispatchedHandler *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -25744,14 +25762,14 @@ Windows::UI::Core::DispatchedHandler::__abi_GetTrustLevel_adjustor_16__
 
 long __thiscall
 ___abi_Platform___IBox_W4ActivationKind_Activation_ApplicationModel_Windows______abi_get_Value__Q__IBox_W4ActivationKind_Activation_ApplicationModel_Windows___Platform____CustomBox_W4ActivationKind_Activation_ApplicationModel_Windows___Details_2_UE_AAAJPEAW4ActivationKind_Activation_ApplicationModel_Windows___Z
-          (void *this,ActivationKind *param_1)
+          (void *this,ActivationKind *__abi_returnValue)
 
 {
   ActivationKind AVar1;
   
-  *param_1 = Launch;
+  *__abi_returnValue = Launch;
   AVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  *param_1 = AVar1;
+  *__abi_returnValue = AVar1;
   return 0;
 }
 
@@ -25760,8 +25778,9 @@ ___abi_Platform___IBox_W4ActivationKind_Activation_ApplicationModel_Windows_____
 
 long __thiscall
 ___abi_Platform___IBoxArray_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows______abi_get_Value__Q__IBoxArray_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows___Platform____Array_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows___00_2_UE_AAAJPEAIPEAPEAPE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows___Z
-          (void *this,uint *param_1,
-          IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> ***param_2)
+          (void *this,uint *__abi_returnValue_length,
+          IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>
+          ***__abi_returnValue)
 
 {
   code *pcVar1;
@@ -25777,17 +25796,20 @@ ___abi_Platform___IBoxArray_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUI
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
-  *param_2 = (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0;
+  *__abi_returnValue_length = 0;
+  *__abi_returnValue =
+       (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0;
   plVar3 = (longlong *)(**(code **)(*(longlong *)this + 0x38))();
   if (plVar3 == (longlong *)0x0) {
-    *param_2 = (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0;
-    *param_1 = 0;
+    *__abi_returnValue =
+         (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0;
+    *__abi_returnValue_length = 0;
   }
   else {
     if ((int)plVar3[9] == 0) {
-      *param_2 = (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0;
-      *param_1 = 0;
+      *__abi_returnValue =
+           (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0;
+      *__abi_returnValue_length = 0;
     }
     else {
       plVar4 = plVar3;
@@ -25797,9 +25819,9 @@ ___abi_Platform___IBoxArray_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUI
       }
       if (((*(char *)((longlong)plVar4 + 0x4c) == '\0') && (plVar4[0xb] != 0)) &&
          (*(int *)(plVar3[0xb] + 0xc) == 1)) {
-        *param_2 = (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)
-                   plVar3[10];
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue =
+             (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)plVar3[10];
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
         *(undefined4 *)(plVar3 + 9) = 0;
         *(undefined1 *)((longlong)plVar3 + 0x4c) = 0;
         plVar3[10] = 0;
@@ -25814,8 +25836,8 @@ ___abi_Platform___IBoxArray_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUI
                   ::AllocateAndCopyElements
                             ((IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>
                               **)plVar3[10],*(uint *)(plVar3 + 9));
-        *param_2 = ppIVar5;
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = ppIVar5;
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
       }
     }
     (**(code **)(*plVar3 + 0x10))(plVar3);
@@ -25829,14 +25851,14 @@ ___abi_Platform___IBoxArray_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUI
 long __thiscall
 Platform::Details::CustomBox<enum_Windows::ApplicationModel::Activation::ActivationKind>::[Platform
 ::Details::IPrintable]::__abi_Platform_Details_IPrintable____abi_ToString
-          (void *this,String **param_1)
+          (void *this,String **__abi_returnValue)
 
 {
   String *pSVar1;
   
-  *param_1 = (String *)0x0;
+  *__abi_returnValue = (String *)0x0;
   pSVar1 = CustomBox<enum_Windows::ApplicationModel::Activation::ActivationKind>::ToString(this);
-  *param_1 = pSVar1;
+  *__abi_returnValue = pSVar1;
   return 0;
 }
 
@@ -25868,7 +25890,7 @@ Platform::
 Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^,1>
 ::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -25881,14 +25903,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -25949,19 +25971,19 @@ long __thiscall
 Platform::Details::CustomBox<enum_Windows::ApplicationModel::Activation::ActivationKind>::[Platform
 ::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
   
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x38);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -25995,7 +26017,7 @@ Platform::Collections::Details::
 IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::map<Platform::String_^,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>_>
 ::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -26008,14 +26030,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -26054,7 +26076,7 @@ long __thiscall
 Platform::Collections::Details::
 KeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>::[Platform::Details::
 IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -26067,14 +26089,14 @@ IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWea
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x50);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -26110,7 +26132,7 @@ Platform::Collections::
 MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platform::String_^>,1,1>::
 [Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -26123,14 +26145,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -26167,7 +26189,7 @@ Platform::
 WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^,1>
 ::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -26180,9 +26202,9 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar3 = (IWeakReference *)(**(code **)(*(longlong *)((longlong)this + 0x18) + 0x20))();
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -26217,7 +26239,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_24_
 long __thiscall
 ApplicationViewProxy::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -26230,14 +26252,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x1d50);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -26267,14 +26289,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_24_
 long __thiscall
 ApplicationViewProxySource::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
   
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = (IWeakReference *)(**(code **)(*(longlong *)((longlong)this + 0x18) + 0x20))();
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -26304,7 +26326,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_24_
 long __thiscall
 Concurrency::details::_IAsyncActionToAsyncOperationConverter::[Platform::Details::
 IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -26317,14 +26339,14 @@ IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWea
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x68);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -26455,7 +26477,7 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::__abi_QueryInterface
-          (AsyncOperationCompletedHandler<unsigned_char> *this,Guid *param_1,void **param_2)
+          (AsyncOperationCompletedHandler<unsigned_char> *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -26474,32 +26496,32 @@ Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::__abi_QueryI
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x4f61b568 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5c19f438)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0xa2d8a4c &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0xed2eebc)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x4f61b568 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5c19f438)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0xa2d8a4c &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0xed2eebc)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -26515,7 +26537,7 @@ Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::__abi_QueryI
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -26572,7 +26594,7 @@ long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace_^>
 ::__abi_QueryInterface
           (AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *this,
-          Guid *param_1,void **param_2)
+          Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -26591,32 +26613,32 @@ Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::Conn
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x11e674 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5ee2c94b)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x1d1fae7d &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x1cd73f29)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x11e674 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5ee2c94b)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x1d1fae7d &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x1cd73f29)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -26632,7 +26654,7 @@ Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::Storage::Conn
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -26693,7 +26715,7 @@ __abi_QueryInterface_adjustor_16__
 
 long __thiscall
 Windows::Foundation::EventHandler<Platform::Object_^>::__abi_QueryInterface
-          (EventHandler<Platform::Object__> *this,Guid *param_1,void **param_2)
+          (EventHandler<Platform::Object__> *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -26712,32 +26734,32 @@ Windows::Foundation::EventHandler<Platform::Object_^>::__abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xc50898f6 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5f47c536)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x2c8b8385 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x3ba13824)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xc50898f6 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5f47c536)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x2c8b8385 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x3ba13824)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c535 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c535 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -26753,7 +26775,7 @@ Windows::Foundation::EventHandler<Platform::Object_^>::__abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -26805,8 +26827,8 @@ Windows::Foundation::EventHandler<Platform::Object_^___ptr64>::__abi_QueryInterf
 long __thiscall
 Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^>::
 __abi_QueryInterface
-          (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *this,Guid *param_1,
-          void **param_2)
+          (EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *this,Guid *__param0,
+          void **__param1)
 
 {
   long *plVar1;
@@ -26825,32 +26847,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x338579bf &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5cc41a35)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0xc59dd5a &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x2c89fd84)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x338579bf &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5cc41a35)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0xc59dd5a &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x2c89fd84)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c535 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c535 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -26866,7 +26888,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -26926,7 +26948,7 @@ Windows::Foundation::
 TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows::ApplicationModel::Activation::IActivatedEventArgs_^>
 ::__abi_QueryInterface
           (TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -26945,32 +26967,32 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xcf193a96 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5e3beb13)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x49782075 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x3983aeef)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xcf193a96 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5e3beb13)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x49782075 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x3983aeef)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c534 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c534 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -26986,7 +27008,7 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27054,7 +27076,7 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::AcceleratorKeyEventArgs_^>
 ::__abi_QueryInterface
           (TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::AcceleratorKeyEventArgs__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -27073,32 +27095,32 @@ TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::Acceler
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x136dff0d &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5153f7e8)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x39861cb3 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x7fe78ff4)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x136dff0d &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5153f7e8)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x39861cb3 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x7fe78ff4)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c534 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c534 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -27114,7 +27136,7 @@ TypedEventHandler<Windows::UI::Core::CoreDispatcher_^,Windows::UI::Core::Acceler
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27180,7 +27202,7 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CharacterReceivedEventArgs_^>::
 __abi_QueryInterface
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -27199,32 +27221,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x73f846a8 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x58720af6)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x2faeb88f &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x3e55d856)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x73f846a8 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x58720af6)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x2faeb88f &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x3e55d856)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c534 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c534 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -27240,7 +27262,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27306,7 +27328,7 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::CoreWindowEventArgs_^>::
 __abi_QueryInterface
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -27325,32 +27347,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xd08e4f66 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x57f23457)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x34cb0cba &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x15bd3371)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xd08e4f66 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x57f23457)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x34cb0cba &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x15bd3371)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c534 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c534 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -27366,7 +27388,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27432,7 +27454,7 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::KeyEventArgs_^>::
 __abi_QueryInterface
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -27451,32 +27473,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xa3ec0774 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5d6155ac)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x5cb33282 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x3cc9355d)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xa3ec0774 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5d6155ac)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x5cb33282 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x3cc9355d)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c534 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c534 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -27492,7 +27514,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27558,7 +27580,7 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::PointerEventArgs_^>::
 __abi_QueryInterface
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -27577,32 +27599,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x420e1bb6 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5e64e99d)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x4607258e &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x6151c382)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x420e1bb6 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5e64e99d)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x4607258e &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x6151c382)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c534 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c534 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -27618,7 +27640,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27684,7 +27706,7 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::VisibilityChangedEventArgs_^>::
 __abi_QueryInterface
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -27703,32 +27725,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x14b7f692 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x52a15583)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x18fc42aa &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x48f7c043)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x14b7f692 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x52a15583)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x18fc42aa &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x48f7c043)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c534 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c534 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -27744,7 +27766,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27810,7 +27832,7 @@ Windows::Foundation::
 TypedEventHandler<Windows::UI::Core::CoreWindow_^,Windows::UI::Core::WindowActivatedEventArgs_^>::
 __abi_QueryInterface
           (TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -27829,32 +27851,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x26a73b35 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x52dba7f9)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x7215d688 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x2325eb6d)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x26a73b35 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x52dba7f9)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x7215d688 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x2325eb6d)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c534 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c534 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -27870,7 +27892,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -27934,7 +27956,7 @@ TypedEventHandler<Windows::UI::Core::CoreWindow_^___ptr64,Windows::UI::Core::Win
 long __thiscall
 Platform::
 Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^,1>
-::[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+::[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -27970,32 +27992,32 @@ Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows
   void *pvVar31;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if ((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-        (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-        iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-       (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-       iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if ((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+        (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+        iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+       (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+       iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
       ((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x28994621 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x501625f0)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x4b3adf6f &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == 0x21abe118)))))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x501625f0)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x4b3adf6f &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == 0x21abe118)))))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -28006,66 +28028,66 @@ Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows
     }
   }
   else {
-    uVar2 = param_1->__a;
+    uVar2 = __param0->__a;
     if (((uVar2 != 0x4bd682dd) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40e97554)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x65829b9a ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x627ede4e)))) {
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40e97554)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x65829b9a ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x627ede4e)))) {
       if ((((uVar2 == 0x30d5a829) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x40267fa4)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x5bd7bb83)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x6156b152)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x40267fa4)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x5bd7bb83)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x6156b152)) {
         pvVar31 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x38) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0xc0 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x46000000)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0xc0 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x46000000)))) {
         pvVar31 = (void *)((longlong)this + 0x70);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xd2d41736) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x37860250)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == 0x353572a3 &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == -0x1aec44d1)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x37860250)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == 0x353572a3 &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == -0x1aec44d1)))) {
         pvVar31 = (void *)((longlong)this + 0x20);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if ((((uVar2 == 0x2f4292aa) &&
-           (iVar27._0_2_ = param_1->__b, iVar27._2_2_ = param_1->__c, iVar27 == 0x3a49ec74)) &&
-          (iVar28._0_1_ = param_1->__d, iVar28._1_1_ = param_1->__e, iVar28._2_1_ = param_1->__f,
-          iVar28._3_1_ = param_1->__g, iVar28 == -0xbe8f272)) &&
-         (iVar29._0_1_ = param_1->__h, iVar29._1_1_ = param_1->__i, iVar29._2_1_ = param_1->__j,
-         iVar29._3_1_ = param_1->__k, iVar29 == -0x2265c521)) {
+           (iVar27._0_2_ = __param0->__b, iVar27._2_2_ = __param0->__c, iVar27 == 0x3a49ec74)) &&
+          (iVar28._0_1_ = __param0->__d, iVar28._1_1_ = __param0->__e, iVar28._2_1_ = __param0->__f,
+          iVar28._3_1_ = __param0->__g, iVar28 == -0xbe8f272)) &&
+         (iVar29._0_1_ = __param0->__h, iVar29._1_1_ = __param0->__i, iVar29._2_1_ = __param0->__j,
+         iVar29._3_1_ = __param0->__k, iVar29 == -0x2265c521)) {
         pvVar31 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -28073,21 +28095,21 @@ Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar30 == 0) {
           return 0;
         }
       }
       lVar30 = WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^,1>
                ::[Platform::Object]::__abi_QueryInterface
-                         ((void *)((longlong)this + 0x20),param_1,param_2);
+                         ((void *)((longlong)this + 0x20),__param0,__param1);
       return lVar30;
     }
     pvVar31 = (void *)((longlong)this + 8);
     if (this == (void *)0x0) {
       pvVar31 = (void *)0x0;
     }
-    *param_2 = pvVar31;
+    *__param1 = pvVar31;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -28328,7 +28350,7 @@ Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^___ptr64
 
 long __thiscall
 Platform::Details::CustomBox<enum_Windows::ApplicationModel::Activation::ActivationKind>::[Platform
-::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -28358,32 +28380,32 @@ Platform::Details::CustomBox<enum_Windows::ApplicationModel::Activation::Activat
   void *pvVar25;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0x39eea72c &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5e2d063b)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == -0x20192864 &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == 0x11f8ee26)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5e2d063b)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == -0x20192864 &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == 0x11f8ee26)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x38),
-        *(longlong *)((longlong)this + 0x40) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x40) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x38) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x38) + 0xc))) {
       LOCK();
@@ -28394,38 +28416,38 @@ Platform::Details::CustomBox<enum_Windows::ApplicationModel::Activation::Activat
     }
   }
   else {
-    uVar2 = param_1->__a;
+    uVar2 = __param0->__a;
     if (((uVar2 != 0x4bd682dd) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40e97554)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x65829b9a ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x627ede4e)))) {
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40e97554)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x65829b9a ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x627ede4e)))) {
       if ((((uVar2 == 0xde0cbaeb) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x4a458065)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x2b364e6a)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x4c4506bd)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x4a458065)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x2b364e6a)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x4c4506bd)) {
         pvVar25 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x38) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0xc0 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x46000000)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0xc0 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x46000000)))) {
         pvVar25 = (void *)((longlong)this + 0x20);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -28433,7 +28455,7 @@ Platform::Details::CustomBox<enum_Windows::ApplicationModel::Activation::Activat
         if (*(longlong *)((longlong)this + 0x40) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar24 == 0) {
           return 0;
         }
@@ -28444,7 +28466,7 @@ Platform::Details::CustomBox<enum_Windows::ApplicationModel::Activation::Activat
     if (this == (void *)0x0) {
       pvVar25 = (void *)0x0;
     }
-    *param_2 = pvVar25;
+    *__param1 = pvVar25;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -28556,7 +28578,7 @@ Platform::Details::CustomBox<Windows::ApplicationModel::Activation::ActivationKi
 long __thiscall
 Platform::Collections::Details::
 IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::map<Platform::String_^,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>_>
-::[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+::[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -28583,32 +28605,32 @@ IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,st
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x790acb62 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x57eac4b3)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == 0x219e52a1 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0x23398e6d)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x57eac4b3)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == 0x219e52a1 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0x23398e6d)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-         *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -28619,23 +28641,23 @@ IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,st
     }
   }
   else {
-    if (((param_1->__a != 0x38) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
-      if ((((param_1->__a == 0x1924bcb4) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x35a2eea9)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x2cfefba1)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x2e81bf41)) {
+    if (((__param0->__a != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
+      if ((((__param0->__a == 0x1924bcb4) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x35a2eea9)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x2cfefba1)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x2e81bf41)) {
         pvVar22 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -28643,7 +28665,7 @@ IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,st
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -28654,7 +28676,7 @@ IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,st
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -28770,7 +28792,7 @@ IteratorForAnyMapView<Platform::String_^___ptr64,Windows::Storage::Streams::IBuf
 long __thiscall
 Platform::Collections::Details::
 KeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>::[Platform::Object]::
-__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -28797,32 +28819,32 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x9114f794 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5b032ceb)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x77c9dd65 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0x4ca7e0b2)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5b032ceb)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x77c9dd65 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0x4ca7e0b2)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x50),
-         *(longlong *)((longlong)this + 0x58) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x58) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x50) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x50) + 0xc))) {
       LOCK();
@@ -28833,23 +28855,23 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     }
   }
   else {
-    if (((param_1->__a != 0x38) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
-      if ((((param_1->__a == 0x56b39e13) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x35daeedc)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x4d884670)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x138c120f)) {
+    if (((__param0->__a != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
+      if ((((__param0->__a == 0x56b39e13) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x35daeedc)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x4d884670)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x138c120f)) {
         pvVar22 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -28857,7 +28879,7 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
         if (*(longlong *)((longlong)this + 0x58) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -28868,7 +28890,7 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -28968,7 +28990,7 @@ KeyValuePair<Platform::String_^___ptr64,Windows::Storage::Streams::IBuffer_^___p
 long __thiscall
 Platform::Collections::
 MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platform::String_^>,1,1>::
-[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -28998,32 +29020,32 @@ MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platfo
   void *pvVar25;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0x2cfeec4f &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5f4ce261)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == -0x7a381e52 &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == -0x462a16e8)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5f4ce261)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == -0x7a381e52 &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == -0x462a16e8)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -29034,37 +29056,38 @@ MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platfo
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0x3c9ffa92) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x5ac45123)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x3dfcee4f)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x1cc5f015)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x5ac45123)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x3dfcee4f)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x1cc5f015)) {
         pvVar25 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x2f321f0f) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x3ba77dac)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == -0x2bad5141 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x69de661f)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x3ba77dac)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == -0x2bad5141 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x69de661f)))) {
         pvVar25 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -29072,7 +29095,7 @@ MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platfo
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar24 == 0) {
           return 0;
         }
@@ -29083,7 +29106,7 @@ MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platfo
     if (this == (void *)0x0) {
       pvVar25 = (void *)0x0;
     }
-    *param_2 = pvVar25;
+    *__param1 = pvVar25;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -29205,7 +29228,7 @@ MapView<Platform::String_^___ptr64,Windows::Storage::Streams::IBuffer_^___ptr64,
 long __thiscall
 Platform::
 WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^,1>
-::[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+::[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -29232,32 +29255,32 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0xd2d41736 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x37860250)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == 0x353572a3 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0x1aec44d1)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x37860250)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == 0x353572a3 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0x1aec44d1)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x38),
-         *(longlong *)((longlong)this + 0x40) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x40) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x38) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x38) + 0xc))) {
       LOCK();
@@ -29268,23 +29291,23 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
     }
   }
   else {
-    if (((param_1->__a != 0x30d5a829) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40267fa4)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x5bd7bb83 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != -0x6156b152)))) {
-      if ((((param_1->__a == 0x38) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0xc0)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x46000000)) {
+    if (((__param0->__a != 0x30d5a829) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40267fa4)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x5bd7bb83 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != -0x6156b152)))) {
+      if ((((__param0->__a == 0x38) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0xc0)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x46000000)) {
         pvVar22 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -29292,7 +29315,7 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
         if (*(longlong *)((longlong)this + 0x40) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -29303,7 +29326,7 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -29406,7 +29429,7 @@ WriteOnlyArray<Windows::Foundation::Collections::IKeyValuePair<Platform::String_
 
 long __thiscall
 ApplicationViewProxy::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -29433,32 +29456,32 @@ ApplicationViewProxy::[Platform::Object]::__abi_QueryInterface
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x67a7a1e7 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x32d6da59)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == 0x46c5bbb5 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == 0x4a0ae4b1)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x32d6da59)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == 0x46c5bbb5 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == 0x4a0ae4b1)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x1d50),
-         *(longlong *)((longlong)this + 0x1d58) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x1d58) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x1d50) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x1d50) + 0xc))) {
       LOCK();
@@ -29469,23 +29492,23 @@ ApplicationViewProxy::[Platform::Object]::__abi_QueryInterface
     }
   }
   else {
-    if (((param_1->__a != 0x38) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
-      if ((((param_1->__a == 0xfaab5cd0) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x45ac8924)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x705ff053)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x24035dae)) {
+    if (((__param0->__a != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
+      if ((((__param0->__a == 0xfaab5cd0) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x45ac8924)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x705ff053)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x24035dae)) {
         pvVar22 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -29493,7 +29516,7 @@ ApplicationViewProxy::[Platform::Object]::__abi_QueryInterface
         if (*(longlong *)((longlong)this + 0x1d58) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -29504,7 +29527,7 @@ ApplicationViewProxy::[Platform::Object]::__abi_QueryInterface
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -29590,7 +29613,7 @@ ApplicationViewProxy::[Platform::Object]::__abi_QueryInterface_adjustor_32__
 
 long __thiscall
 ApplicationViewProxySource::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -29617,32 +29640,32 @@ ApplicationViewProxySource::[Platform::Object]::__abi_QueryInterface
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x7069ff33 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x32451c90)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == 0x46c021a1 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0x500b1092)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x32451c90)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == 0x46c021a1 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0x500b1092)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x28),
-         *(longlong *)((longlong)this + 0x30) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x30) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x28) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x28) + 0xc))) {
       LOCK();
@@ -29653,23 +29676,23 @@ ApplicationViewProxySource::[Platform::Object]::__abi_QueryInterface
     }
   }
   else {
-    if (((param_1->__a != 0x38) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
-      if ((((param_1->__a == 0xcd770614) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x426c65c4)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x3cb6b6c)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x62485543)) {
+    if (((__param0->__a != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
+      if ((((__param0->__a == 0xcd770614) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x426c65c4)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x3cb6b6c)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x62485543)) {
         pvVar22 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -29677,7 +29700,7 @@ ApplicationViewProxySource::[Platform::Object]::__abi_QueryInterface
         if (*(longlong *)((longlong)this + 0x30) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -29688,7 +29711,7 @@ ApplicationViewProxySource::[Platform::Object]::__abi_QueryInterface
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -29775,7 +29798,7 @@ ApplicationViewProxySource::[Platform::Object]::__abi_QueryInterface_adjustor_32
 
 long __thiscall
 Concurrency::details::_IAsyncActionToAsyncOperationConverter::[Platform::Object]::
-__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -29808,32 +29831,32 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
   void *pvVar28;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0x1ceb9a69 &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x37ba0413)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == 0x4af352bf &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == 0x7b82bb02)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x37ba0413)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == 0x4af352bf &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == 0x7b82bb02)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x68),
-        *(longlong *)((longlong)this + 0x70) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x70) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x68) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x68) + 0xc))) {
       LOCK();
@@ -29844,51 +29867,52 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0x36) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0xc0)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x46000000)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0xc0)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x46000000)) {
         pvVar28 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xc68f4db0) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x5ce78493)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0x76135681 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x6533a0ea)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x5ce78493)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0x76135681 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x6533a0ea)))) {
         pvVar28 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x1e66ba93) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x3a2d0c72)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == -0x192e9962 &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == 0x48aae978)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x3a2d0c72)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == -0x192e9962 &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == 0x48aae978)))) {
         pvVar28 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -29896,7 +29920,7 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
         if (*(longlong *)((longlong)this + 0x70) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar27 == 0) {
           return 0;
         }
@@ -29907,7 +29931,7 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     if (this == (void *)0x0) {
       pvVar28 = (void *)0x0;
     }
-    *param_2 = pvVar28;
+    *__param1 = pvVar28;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -30032,7 +30056,7 @@ __abi_QueryInterface_adjustor_96__(_Platform__Object_ *this,Guid *param_1,void *
 
 long __thiscall
 Windows::Foundation::AsyncActionCompletedHandler::__abi_QueryInterface
-          (AsyncActionCompletedHandler *this,Guid *param_1,void **param_2)
+          (AsyncActionCompletedHandler *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -30051,32 +30075,32 @@ Windows::Foundation::AsyncActionCompletedHandler::__abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xa4ed5c81 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x40bd76c9)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x264e1975 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x18f54df1)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xa4ed5c81 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x40bd76c9)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x264e1975 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x18f54df1)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xa4ed5c81 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x40bd76c9 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x264e1975)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x18f54df1)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xa4ed5c81 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x40bd76c9 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x264e1975)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x18f54df1)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -30092,7 +30116,7 @@ Windows::Foundation::AsyncActionCompletedHandler::__abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -30144,7 +30168,7 @@ Windows::Foundation::AsyncActionCompletedHandler::__abi_QueryInterface_adjustor_
 
 long __thiscall
 Windows::UI::Core::DispatchedHandler::__abi_QueryInterface
-          (DispatchedHandler *this,Guid *param_1,void **param_2)
+          (DispatchedHandler *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -30163,32 +30187,32 @@ Windows::UI::Core::DispatchedHandler::__abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xd1f276c4 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x463698d8)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x79eb49bf &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x16b78ab0)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xd1f276c4 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x463698d8)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x79eb49bf &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x16b78ab0)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xd1f276c4 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x463698d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == 0x79eb49bf)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x16b78ab0)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xd1f276c4 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x463698d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == 0x79eb49bf)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x16b78ab0)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -30204,7 +30228,7 @@ Windows::UI::Core::DispatchedHandler::__abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -32821,14 +32845,14 @@ Windows::UI::Core::DispatchedHandler::__abi_Release_adjustor_16__(DispatchedHand
 long __thiscall
 ApplicationViewProxySource::[Windows::ApplicationModel::Core::IFrameworkViewSource]::
 __abi_Windows_ApplicationModel_Core_IFrameworkViewSource____abi_CreateView
-          (void *this,IFrameworkView **param_1)
+          (void *this,IFrameworkView **__abi_returnValue)
 
 {
   IFrameworkView *pIVar1;
   
-  *param_1 = (IFrameworkView *)0x0;
+  *__abi_returnValue = (IFrameworkView *)0x0;
   pIVar1 = (IFrameworkView *)(**(code **)(*(longlong *)((longlong)this + 8) + 0x38))();
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -32859,7 +32883,7 @@ __abi_Windows_ApplicationModel_Core_IFrameworkViewSource____abi_CreateView_adjus
 long __thiscall
 ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::
 __abi_Windows_ApplicationModel_Core_IFrameworkView____abi_Initialize
-          (void *this,CoreApplicationView *param_1)
+          (void *this,CoreApplicationView *__param0)
 
 {
   code *pcVar1;
@@ -32871,7 +32895,7 @@ __abi_Windows_ApplicationModel_Core_IFrameworkView____abi_Initialize
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  Initialize(this,param_1);
+  Initialize(this,__param0);
   return 0;
 }
 
@@ -32900,7 +32924,7 @@ __abi_Windows_ApplicationModel_Core_IFrameworkView____abi_Initialize_adjustor_8_
 
 long __thiscall
 ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::
-__abi_Windows_ApplicationModel_Core_IFrameworkView____abi_Load(void *this,String *param_1)
+__abi_Windows_ApplicationModel_Core_IFrameworkView____abi_Load(void *this,String *__param0)
 
 {
   code *pcVar1;
@@ -32912,7 +32936,7 @@ __abi_Windows_ApplicationModel_Core_IFrameworkView____abi_Load(void *this,String
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  Load(this,param_1);
+  Load(this,__param0);
   return 0;
 }
 
@@ -32974,7 +32998,7 @@ __abi_Windows_ApplicationModel_Core_IFrameworkView____abi_Run_adjustor_8__
 
 long __thiscall
 ApplicationViewProxy::[Windows::ApplicationModel::Core::IFrameworkView]::
-__abi_Windows_ApplicationModel_Core_IFrameworkView____abi_SetWindow(void *this,CoreWindow *param_1)
+__abi_Windows_ApplicationModel_Core_IFrameworkView____abi_SetWindow(void *this,CoreWindow *__param0)
 
 {
   code *pcVar1;
@@ -32986,7 +33010,7 @@ __abi_Windows_ApplicationModel_Core_IFrameworkView____abi_SetWindow(void *this,C
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  SetWindow(this,param_1);
+  SetWindow(this,__param0);
   return 0;
 }
 
@@ -33056,10 +33080,10 @@ __abi_Windows_ApplicationModel_Core_IFrameworkView____abi_Uninitialize_adjustor_
 
 long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_E___abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_E_Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_E_34_W4AsyncStatus_34__Z
-          (void *this,IAsyncOperation<unsigned_char> *param_1,AsyncStatus param_2)
+          (void *this,IAsyncOperation<unsigned_char> *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       Windows::Foundation::AsyncOperationCompletedHandler<unsigned_char>::
@@ -33067,10 +33091,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_E___abi_IDelegate____
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33081,11 +33105,11 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_E___abi_IDelegate____
 
 long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVConnectedStorageSpace_Storage_Xbox_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAVConnectedStorageSpace_Storage_Xbox_Windows___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAVConnectedStorageSpace_Storage_Xbox_Windows___34_W4AsyncStatus_34__Z
-          (void *this,IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_1,
-          AsyncStatus param_2)
+          (void *this,IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace__> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -33094,10 +33118,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVConnectedStorag
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33108,10 +33132,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVConnectedStorag
 
 long __thiscall
 ___abi_Windows_Foundation___EventHandler_PE_AAVObject_Platform_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___EventHandler_PE_AAVObject_Platform___Foundation_Windows__234_UE_AAAJPE_AAVObject_Platform__0_Z
-          (void *this,Object *param_1,Object *param_2)
+          (void *this,Object *__param0,Object *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::EventHandler<Platform::Object_^___ptr64>::
@@ -33119,10 +33143,10 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVObject_Platform_____abi_IDelegate
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33133,10 +33157,10 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVObject_Platform_____abi_IDelegate
 
 long __thiscall
 ___abi_Windows_Foundation___EventHandler_PE_AAVSuspendingEventArgs_ApplicationModel_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___EventHandler_PE_AAVSuspendingEventArgs_ApplicationModel_Windows___Foundation_Windows__234_UE_AAAJPE_AAVObject_Platform__PE_AAVSuspendingEventArgs_ApplicationModel_4__Z
-          (void *this,Object *param_1,SuspendingEventArgs *param_2)
+          (void *this,Object *__param0,SuspendingEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs_^___ptr64>::
@@ -33144,10 +33168,10 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVSuspendingEventArgs_ApplicationMo
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33158,7 +33182,7 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVSuspendingEventArgs_ApplicationMo
 
 long __thiscall
 ___abi_Windows_Foundation___IAsyncOperation_E____abi_GetResults__Q__IAsyncOperation_E_Foundation_Windows_____AsyncInfoImpl_PE_AAUIAsyncAction_Foundation_Windows__VAsyncActionCompletedHandler_23_E_details_Concurrency__UE_AAAJPEAE_Z
-          (void *this,uchar *param_1)
+          (void *this,uchar *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -33171,9 +33195,9 @@ ___abi_Windows_Foundation___IAsyncOperation_E____abi_GetResults__Q__IAsyncOperat
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_1 = '\0';
+  *__abi_returnValue = '\0';
   uVar2 = (**(code **)(*(longlong *)((longlong)this + 8) + 0x58))();
-  *param_1 = uVar2;
+  *__abi_returnValue = uVar2;
   return 0;
 }
 
@@ -33194,7 +33218,7 @@ void ___abi_Windows_Foundation___IAsyncOperation_E____abi_GetResults__Q__IAsyncO
 
 long __thiscall
 ___abi_Windows_Foundation___IAsyncOperation_E____abi_get_Completed__Q__IAsyncOperation_E_Foundation_Windows_____AsyncInfoImpl_PE_AAUIAsyncAction_Foundation_Windows__VAsyncActionCompletedHandler_23_E_details_Concurrency__UE_AAAJPEAPE_AAV__AsyncOperationCompletedHandler_E_23__Z
-          (void *this,AsyncOperationCompletedHandler<unsigned_char> **param_1)
+          (void *this,AsyncOperationCompletedHandler<unsigned_char> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -33207,10 +33231,10 @@ ___abi_Windows_Foundation___IAsyncOperation_E____abi_get_Completed__Q__IAsyncOpe
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (AsyncOperationCompletedHandler<unsigned_char> *)0x0;
+  *__abi_returnValue = (AsyncOperationCompletedHandler<unsigned_char> *)0x0;
   pAVar3 = (AsyncOperationCompletedHandler<unsigned_char> *)
            (**(code **)(*(longlong *)((longlong)this + 8) + 0x48))();
-  *param_1 = pAVar3;
+  *__abi_returnValue = pAVar3;
   return 0;
 }
 
@@ -33231,7 +33255,7 @@ void ___abi_Windows_Foundation___IAsyncOperation_E____abi_get_Completed__Q__IAsy
 
 long __thiscall
 ___abi_Windows_Foundation___IAsyncOperation_E____abi_set_Completed__Q__IAsyncOperation_E_Foundation_Windows_____AsyncInfoImpl_PE_AAUIAsyncAction_Foundation_Windows__VAsyncActionCompletedHandler_23_E_details_Concurrency__UE_AAAJPE_AAV__AsyncOperationCompletedHandler_E_23__Z
-          (void *this,AsyncOperationCompletedHandler<unsigned_char> *param_1)
+          (void *this,AsyncOperationCompletedHandler<unsigned_char> *__param0)
 
 {
   code *pcVar1;
@@ -33264,10 +33288,10 @@ void ___abi_Windows_Foundation___IAsyncOperation_E____abi_set_Completed__Q__IAsy
 
 long __thiscall
 ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreApplicationView_Core_ApplicationModel_Windows__PE_AAUIActivatedEventArgs_Activation_34____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___TypedEventHandler_PE_AAVCoreApplicationView_Core_ApplicationModel_Windows__PE_AAUIActivatedEventArgs_Activation_34__Foundation_Windows__234_UE_AAAJPE_AAVCoreApplicationView_Core_ApplicationModel_4_PE_AAUIActivatedEventArgs_Activation_74__Z
-          (void *this,CoreApplicationView *param_1,IActivatedEventArgs *param_2)
+          (void *this,CoreApplicationView *__param0,IActivatedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       Windows::Foundation::
@@ -33276,10 +33300,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreApplicationView_Core_App
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33290,10 +33314,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreApplicationView_Core_App
 
 long __thiscall
 ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreDispatcher_Core_UI_Windows__PE_AAVAcceleratorKeyEventArgs_234____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___TypedEventHandler_PE_AAVCoreDispatcher_Core_UI_Windows__PE_AAVAcceleratorKeyEventArgs_234__Foundation_Windows__234_UE_AAAJPE_AAVCoreDispatcher_Core_UI_4_PE_AAVAcceleratorKeyEventArgs_674__Z
-          (void *this,CoreDispatcher *param_1,AcceleratorKeyEventArgs *param_2)
+          (void *this,CoreDispatcher *__param0,AcceleratorKeyEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -33302,10 +33326,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreDispatcher_Core_UI_Windo
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33316,10 +33340,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreDispatcher_Core_UI_Windo
 
 long __thiscall
 ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__PE_AAVCharacterReceivedEventArgs_234____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__PE_AAVCharacterReceivedEventArgs_234__Foundation_Windows__234_UE_AAAJPE_AAVCoreWindow_Core_UI_4_PE_AAVCharacterReceivedEventArgs_674__Z
-          (void *this,CoreWindow *param_1,CharacterReceivedEventArgs *param_2)
+          (void *this,CoreWindow *__param0,CharacterReceivedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -33328,10 +33352,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33342,10 +33366,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__
 
 long __thiscall
 ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__PE_AAVCoreWindowEventArgs_234____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__PE_AAVCoreWindowEventArgs_234__Foundation_Windows__234_UE_AAAJPE_AAVCoreWindow_Core_UI_4_PE_AAVCoreWindowEventArgs_674__Z
-          (void *this,CoreWindow *param_1,CoreWindowEventArgs *param_2)
+          (void *this,CoreWindow *__param0,CoreWindowEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -33354,10 +33378,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33368,10 +33392,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__
 
 long __thiscall
 ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__PE_AAVKeyEventArgs_234____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__PE_AAVKeyEventArgs_234__Foundation_Windows__234_UE_AAAJPE_AAVCoreWindow_Core_UI_4_PE_AAVKeyEventArgs_674__Z
-          (void *this,CoreWindow *param_1,KeyEventArgs *param_2)
+          (void *this,CoreWindow *__param0,KeyEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -33380,10 +33404,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33394,10 +33418,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__
 
 long __thiscall
 ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__PE_AAVPointerEventArgs_234____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__PE_AAVPointerEventArgs_234__Foundation_Windows__234_UE_AAAJPE_AAVCoreWindow_Core_UI_4_PE_AAVPointerEventArgs_674__Z
-          (void *this,CoreWindow *param_1,PointerEventArgs *param_2)
+          (void *this,CoreWindow *__param0,PointerEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -33406,10 +33430,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33420,10 +33444,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__
 
 long __thiscall
 ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__PE_AAVVisibilityChangedEventArgs_234____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__PE_AAVVisibilityChangedEventArgs_234__Foundation_Windows__234_UE_AAAJPE_AAVCoreWindow_Core_UI_4_PE_AAVVisibilityChangedEventArgs_674__Z
-          (void *this,CoreWindow *param_1,VisibilityChangedEventArgs *param_2)
+          (void *this,CoreWindow *__param0,VisibilityChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -33432,10 +33456,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33446,10 +33470,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__
 
 long __thiscall
 ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__PE_AAVWindowActivatedEventArgs_234____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__PE_AAVWindowActivatedEventArgs_234__Foundation_Windows__234_UE_AAAJPE_AAVCoreWindow_Core_UI_4_PE_AAVWindowActivatedEventArgs_674__Z
-          (void *this,CoreWindow *param_1,WindowActivatedEventArgs *param_2)
+          (void *this,CoreWindow *__param0,WindowActivatedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -33458,10 +33482,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVCoreWindow_Core_UI_Windows__
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33474,19 +33498,19 @@ long __thiscall
 Windows::Foundation::AsyncActionCompletedHandler::[Windows::Foundation::AsyncActionCompletedHandler
 ::__abi_IDelegate]::
 __abi_Windows_Foundation_AsyncActionCompletedHandler___abi_IDelegate____abi_Invoke
-          (void *this,IAsyncAction *param_1,AsyncStatus param_2)
+          (void *this,IAsyncAction *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this == vftable_for___abi_IUnknown_) {
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -33499,7 +33523,7 @@ long __thiscall
 ___abi_Windows_Foundation_Collections___IIterable_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows______abi_First__Q__IIterable_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows___Collections_Foundation_Windows____MapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows__U__less_PE_AAVString_Platform___std___00_00_2Platform__UE_AAAJPEAPE_AAU__IIterator_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows___234__Z
           (void *this,
           IIterator<Windows::Foundation::Collections::IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>__>
-          **param_1)
+          **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -33513,14 +33537,15 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAU__IKeyValuePair_PE_AAVSt
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IIterator<Windows::Foundation::Collections::IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>__>
-              *)0x0;
+  *__abi_returnValue =
+       (IIterator<Windows::Foundation::Collections::IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__>__>
+        *)0x0;
   pIVar3 = Platform::Collections::
            MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platform::String_^>,1,1>
            ::[Windows::Foundation::Collections::
            IIterable<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^>]
            ::First(this);
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -33546,9 +33571,9 @@ void ___abi_Windows_Foundation_Collections___IIterable_PE_AAU__IKeyValuePair_PE_
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows______abi_GetMany__Q__IIterator_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows___Collections_Foundation_Windows____IteratorForAnyMapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows__V__map_PE_AAVString_Platform__V__Agile_PE_AAUIBuffer_Streams_Storage_Windows___00_2_U__less_PE_AAVString_Platform___std__V__allocator_U__pair_QE_AAVString_Platform__V__Agile_PE_AAUIBuffer_Streams_Storage_Windows___00_2__std___5__std___Details_2Platform__UE_AAAJIPEAPE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___234_PEAI_Z
-          (void *this,uint param_1,
-          IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **param_2,
-          uint *param_3)
+          (void *this,uint __param_length0,
+          IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **__param0,
+          uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -33575,7 +33600,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVSt
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_3 = 0;
+  *__abi_returnValue = 0;
   memset(&local_c8,0,0x88);
   local_c8 = &Platform::
               Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^___ptr64,Windows::Storage::Streams::IBuffer_^___ptr64>_^___ptr64,1>
@@ -33630,22 +33655,22 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVSt
   local_50 = &Platform::
               Array<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^___ptr64,Windows::Storage::Streams::IBuffer_^___ptr64>_^___ptr64,1>
               ::_vftable__for__Platform__Object_s__Platform__Details__IWeakReferenceSource__;
-  if (0x1fffffff < param_1) {
+  if (0x1fffffff < __param_length0) {
     __abi_WinRTraiseInvalidArgumentException();
   }
-  memset(param_2,0,(ulonglong)param_1 << 3);
+  memset(__param0,0,(ulonglong)__param_length0 << 3);
   if ((local_a8.__size == 0) &&
      (local_a8.__data ==
       (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0)) {
     local_a8.__fastpassflag = true;
-    local_a8.__size = param_1;
-    local_a8.__data = param_2;
+    local_a8.__size = __param_length0;
+    local_a8.__data = __param0;
     uVar3 = Platform::Collections::Details::
             IteratorForAnyMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::map<Platform::String_^,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>,std::less<Platform::String_^>,std::allocator<std::pair<Platform::String_^_const,Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>_>_>_>_>
             ::[Windows::Foundation::Collections::
             IIterator<Windows::Foundation::Collections::IKeyValuePair<Platform::String_^,Windows::Storage::Streams::IBuffer_^>_^>]
             ::GetMany(this,&local_a8);
-    *param_3 = uVar3;
+    *__abi_returnValue = uVar3;
     local_d8 = 0;
   }
   else {
@@ -33659,7 +33684,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVSt
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows______abi_MoveNext__Q__IIterator_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows___Collections_Foundation_Windows____IteratorForAnyMapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows__V__map_PE_AAVString_Platform__V__Agile_PE_AAUIBuffer_Streams_Storage_Windows___00_2_U__less_PE_AAVString_Platform___std__V__allocator_U__pair_QE_AAVString_Platform__V__Agile_PE_AAUIBuffer_Streams_Storage_Windows___00_2__std___5__std___Details_2Platform__UE_AAAJPEA_N_Z
-          (void *this,bool *param_1)
+          (void *this,bool *__abi_returnValue)
 
 {
   char cVar1;
@@ -33681,7 +33706,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVSt
     lVar4 = (*pcVar3)();
     return lVar4;
   }
-  *param_1 = false;
+  *__abi_returnValue = false;
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     plVar2 = *(longlong **)((longlong)this + 0x50);
     if (plVar2 != (longlong *)**(longlong **)((longlong)this + 0x38)) {
@@ -33706,7 +33731,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVSt
         }
       }
       *(longlong **)((longlong)this + 0x50) = plVar6;
-      *param_1 = plVar6 != (longlong *)**(undefined8 **)((longlong)this + 0x38);
+      *__abi_returnValue = plVar6 != (longlong *)**(undefined8 **)((longlong)this + 0x38);
       return 0;
     }
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -33728,7 +33753,8 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVSt
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows______abi_get_Current__Q__IIterator_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows___Collections_Foundation_Windows____IteratorForAnyMapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows__V__map_PE_AAVString_Platform__V__Agile_PE_AAUIBuffer_Streams_Storage_Windows___00_2_U__less_PE_AAVString_Platform___std__V__allocator_U__pair_QE_AAVString_Platform__V__Agile_PE_AAUIBuffer_Streams_Storage_Windows___00_2__std___5__std___Details_2Platform__UE_AAAJPEAPE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___234__Z
           (void *this,
-          IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **param_1)
+          IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> **__abi_returnValue
+          )
 
 {
   code *pcVar1;
@@ -33741,10 +33767,11 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVSt
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
+  *__abi_returnValue = (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0
+  ;
   pIVar3 = (IKeyValuePair<Platform::String__,Windows::Storage::Streams::IBuffer__> *)
            (**(code **)(*(longlong *)this + 0x50))();
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -33753,7 +33780,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVSt
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows______abi_get_HasCurrent__Q__IIterator_PE_AAU__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows___Collections_Foundation_Windows____IteratorForAnyMapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows__V__map_PE_AAVString_Platform__V__Agile_PE_AAUIBuffer_Streams_Storage_Windows___00_2_U__less_PE_AAVString_Platform___std__V__allocator_U__pair_QE_AAVString_Platform__V__Agile_PE_AAUIBuffer_Streams_Storage_Windows___00_2__std___5__std___Details_2Platform__UE_AAAJPEA_N_Z
-          (void *this,bool *param_1)
+          (void *this,bool *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -33766,9 +33793,9 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVSt
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_1 = false;
+  *__abi_returnValue = false;
   bVar2 = (bool)(**(code **)(*(longlong *)this + 0x58))();
-  *param_1 = bVar2;
+  *__abi_returnValue = bVar2;
   return 0;
 }
 
@@ -33777,7 +33804,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAU__IKeyValuePair_PE_AAVSt
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows______abi_get_Key__Q__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows____KeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Details_2Platform__UE_AAAJPEAPE_AAVString_7__Z
-          (void *this,String **param_1)
+          (void *this,String **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -33790,9 +33817,9 @@ ___abi_Windows_Foundation_Collections___IKeyValuePair_PE_AAVString_Platform__PE_
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (String *)0x0;
+  *__abi_returnValue = (String *)0x0;
   pSVar3 = (String *)(**(code **)(*(longlong *)this + 0x40))();
-  *param_1 = pSVar3;
+  *__abi_returnValue = pSVar3;
   return 0;
 }
 
@@ -33801,7 +33828,7 @@ ___abi_Windows_Foundation_Collections___IKeyValuePair_PE_AAVString_Platform__PE_
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows______abi_get_Value__Q__IKeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows____KeyValuePair_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Details_2Platform__UE_AAAJPEAPE_AAUIBuffer_Streams_Storage_4__Z
-          (void *this,IBuffer **param_1)
+          (void *this,IBuffer **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -33814,9 +33841,9 @@ ___abi_Windows_Foundation_Collections___IKeyValuePair_PE_AAVString_Platform__PE_
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IBuffer *)0x0;
+  *__abi_returnValue = (IBuffer *)0x0;
   pIVar3 = (IBuffer *)(**(code **)(*(longlong *)this + 0x48))();
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -33825,17 +33852,17 @@ ___abi_Windows_Foundation_Collections___IKeyValuePair_PE_AAVString_Platform__PE_
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IMapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows______abi_HasKey__Q__IMapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows____MapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows__U__less_PE_AAVString_Platform___std___00_00_2Platform__UE_AAAJPE_AAVString_6_PEA_N_Z
-          (void *this,String *param_1,bool *param_2)
+          (void *this,String *__param0,bool *__abi_returnValue)
 
 {
   longlong *plVar1;
   code *pcVar2;
   long lVar3;
-  int iVar4;
+  int __hrArg;
+  undefined8 *puVar4;
   undefined8 *puVar5;
   undefined8 *puVar6;
-  undefined8 *puVar7;
-  ChangedStateException *pCVar8;
+  ChangedStateException *pCVar7;
   ChangedStateException *local_res8;
   ChangedStateException *local_res20;
   void *local_38;
@@ -33848,16 +33875,16 @@ ___abi_Windows_Foundation_Collections___IMapView_PE_AAVString_Platform__PE_AAUIB
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_2 = false;
-  pCVar8 = (ChangedStateException *)0x0;
-  if ((param_1 != (String *)0x0) &&
-     (local_res20 = (ChangedStateException *)param_1,
-     iVar4 = __Platform_WindowsDuplicateString(param_1,&local_res8), pCVar8 = local_res8, iVar4 < 0)
-     ) {
+  *__abi_returnValue = false;
+  pCVar7 = (ChangedStateException *)0x0;
+  if ((__param0 != (String *)0x0) &&
+     (local_res20 = (ChangedStateException *)__param0,
+     __hrArg = __Platform_WindowsDuplicateString(__param0,&local_res8), pCVar7 = local_res8,
+     __hrArg < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(__hrArg);
   }
-  local_res20 = pCVar8;
+  local_res20 = pCVar7;
   if (**(int **)((longlong)this + 0x30) != *(int *)((longlong)this + 0x50)) {
     local_res8 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res8 = (ChangedStateException *)
@@ -33867,34 +33894,34 @@ ___abi_Windows_Foundation_Collections___IMapView_PE_AAVString_Platform__PE_AAUIB
     _CxxThrowException(&local_38,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
   plVar1 = *(longlong **)((longlong)this + 0x40);
-  puVar5 = (undefined8 *)*plVar1;
-  puVar6 = (undefined8 *)puVar5[1];
-  puVar7 = puVar5;
-  if (*(char *)((longlong)puVar5[1] + 0x19) == '\0') {
+  puVar4 = (undefined8 *)*plVar1;
+  puVar5 = (undefined8 *)puVar4[1];
+  puVar6 = puVar4;
+  if (*(char *)((longlong)puVar4[1] + 0x19) == '\0') {
     do {
       local_res8 = (ChangedStateException *)((ulonglong)local_res8 & 0xffffffff00000000);
-      __Platform_WindowsCompareStringOrdinal(puVar6[4],pCVar8,&local_res8);
+      __Platform_WindowsCompareStringOrdinal(puVar5[4],pCVar7,&local_res8);
       if ((int)local_res8 < 0) {
-        puVar5 = (undefined8 *)puVar6[2];
+        puVar4 = (undefined8 *)puVar5[2];
       }
       else {
-        puVar5 = (undefined8 *)*puVar6;
-        puVar7 = puVar6;
+        puVar4 = (undefined8 *)*puVar5;
+        puVar6 = puVar5;
       }
-      puVar6 = puVar5;
-    } while (*(char *)((longlong)puVar5 + 0x19) == '\0');
-    puVar5 = (undefined8 *)*plVar1;
+      puVar5 = puVar4;
+    } while (*(char *)((longlong)puVar4 + 0x19) == '\0');
+    puVar4 = (undefined8 *)*plVar1;
   }
-  if (puVar7 != puVar5) {
+  if (puVar6 != puVar4) {
     local_res20 = (ChangedStateException *)((ulonglong)local_res20 & 0xffffffff00000000);
-    __Platform_WindowsCompareStringOrdinal(pCVar8,puVar7[4],&local_res20);
+    __Platform_WindowsCompareStringOrdinal(pCVar7,puVar6[4],&local_res20);
     if (-1 < (int)local_res20) goto LAB_142844696;
   }
-  puVar7 = (undefined8 *)*plVar1;
+  puVar6 = (undefined8 *)*plVar1;
 LAB_142844696:
-  puVar5 = (undefined8 *)**(undefined8 **)((longlong)this + 0x40);
-  __Platform_WindowsDeleteString(pCVar8);
-  *param_2 = puVar7 != puVar5;
+  puVar4 = (undefined8 *)**(undefined8 **)((longlong)this + 0x40);
+  __Platform_WindowsDeleteString(pCVar7);
+  *__abi_returnValue = puVar6 != puVar4;
   return 0;
 }
 
@@ -33903,7 +33930,7 @@ LAB_142844696:
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IMapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows______abi_Lookup__Q__IMapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows____MapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows__U__less_PE_AAVString_Platform___std___00_00_2Platform__UE_AAAJPE_AAVString_6_PEAPE_AAUIBuffer_Streams_Storage_4__Z
-          (void *this,String *param_1,IBuffer **param_2)
+          (void *this,String *__param0,IBuffer **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -33916,12 +33943,13 @@ ___abi_Windows_Foundation_Collections___IMapView_PE_AAVString_Platform__PE_AAUIB
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_2 = (IBuffer *)0x0;
+  *__abi_returnValue = (IBuffer *)0x0;
   pIVar3 = Platform::Collections::
            MapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^,std::less<Platform::String_^>,1,1>
            ::[Windows::Foundation::Collections::
-           IMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^>]::Lookup(this,param_1);
-  *param_2 = pIVar3;
+           IMapView<Platform::String_^,Windows::Storage::Streams::IBuffer_^>]::Lookup(this,__param0)
+  ;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -33930,14 +33958,14 @@ ___abi_Windows_Foundation_Collections___IMapView_PE_AAVString_Platform__PE_AAUIB
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IMapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows______abi_Split__Q__IMapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows____MapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows__U__less_PE_AAVString_Platform___std___00_00_2Platform__UE_AAAJPEAPE_AAU1234_0_Z
-          (void *this,IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> **param_1,
-          IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> **param_2)
+          (void *this,IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> **__param0,
+          IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> **__param1)
 
 {
   code *pcVar1;
   long lVar2;
   ChangedStateException *this_00;
-  Object *pOVar3;
+  Object *__objArg;
   void *local_18;
   undefined8 local_10;
   
@@ -33948,26 +33976,26 @@ ___abi_Windows_Foundation_Collections___IMapView_PE_AAVString_Platform__PE_AAUIB
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  if (param_1 != (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0) {
-    *param_1 = (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
+  if (__param0 != (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0) {
+    *__param0 = (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
   }
-  if (param_2 != (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0) {
-    *param_2 = (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
+  if (__param1 != (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> **)0x0) {
+    *__param1 = (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
   }
-  if (*param_1 != (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0) {
-    (**(code **)(*(longlong *)*param_1 + 0x10))();
-    *param_1 = (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
+  if (*__param0 != (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0) {
+    (**(code **)(*(longlong *)*__param0 + 0x10))();
+    *__param0 = (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
   }
-  if (*param_2 != (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0) {
-    (**(code **)(*(longlong *)*param_2 + 0x10))();
-    *param_2 = (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
+  if (*__param1 != (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0) {
+    (**(code **)(*(longlong *)*__param1 + 0x10))();
+    *__param1 = (IMapView<Platform::String__,Windows::Storage::Streams::IBuffer__> *)0x0;
   }
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     return 0;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar3 = (Object *)Platform::ChangedStateException::ChangedStateException(this_00);
-  local_18 = __abi_winrt_ptr_ctor(pOVar3);
+  __objArg = (Object *)Platform::ChangedStateException::ChangedStateException(this_00);
+  local_18 = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_18,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
 }
@@ -33977,7 +34005,7 @@ ___abi_Windows_Foundation_Collections___IMapView_PE_AAVString_Platform__PE_AAUIB
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IMapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows______abi_get_Size__Q__IMapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows___Collections_Foundation_Windows____MapView_PE_AAVString_Platform__PE_AAUIBuffer_Streams_Storage_Windows__U__less_PE_AAVString_Platform___std___00_00_2Platform__UE_AAAJPEAI_Z
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -33990,9 +34018,9 @@ ___abi_Windows_Foundation_Collections___IMapView_PE_AAVString_Platform__PE_AAUIB
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)this + 0x50))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -34095,7 +34123,7 @@ long __thiscall
 Concurrency::details::
 _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^,Windows::Foundation::AsyncActionCompletedHandler,unsigned_char>
 ::[Windows::Foundation::IAsyncInfo]::__abi_Windows_Foundation_IAsyncInfo____abi_get_ErrorCode
-          (void *this,HResult *param_1)
+          (void *this,HResult *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -34109,10 +34137,10 @@ _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^,Windows::Foundation::AsyncAct
     return lVar2;
   }
   memset(local_res8,0,4);
-  param_1->Value = (int)local_res8[0];
+  __abi_returnValue->Value = (int)local_res8[0];
   (**(code **)(*(longlong *)((longlong)this + 0x10) + 0x58))
             ((longlong *)((longlong)this + 0x10),local_res8);
-  param_1->Value = (int)local_res8[0];
+  __abi_returnValue->Value = (int)local_res8[0];
   return 0;
 }
 
@@ -34148,7 +34176,7 @@ long __thiscall
 Concurrency::details::
 _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^,Windows::Foundation::AsyncActionCompletedHandler,unsigned_char>
 ::[Windows::Foundation::IAsyncInfo]::__abi_Windows_Foundation_IAsyncInfo____abi_get_Id
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -34161,9 +34189,9 @@ _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^,Windows::Foundation::AsyncAct
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)((longlong)this + 0x10) + 0x60))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -34198,7 +34226,7 @@ long __thiscall
 Concurrency::details::
 _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^,Windows::Foundation::AsyncActionCompletedHandler,unsigned_char>
 ::[Windows::Foundation::IAsyncInfo]::__abi_Windows_Foundation_IAsyncInfo____abi_get_Status
-          (void *this,AsyncStatus *param_1)
+          (void *this,AsyncStatus *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -34211,9 +34239,9 @@ _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^,Windows::Foundation::AsyncAct
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = Started;
+  *__abi_returnValue = Started;
   AVar3 = (**(code **)(*(longlong *)((longlong)this + 0x10) + 0x68))();
-  *param_1 = AVar3;
+  *__abi_returnValue = AVar3;
   return 0;
 }
 
@@ -34250,16 +34278,16 @@ Windows::UI::Core::DispatchedHandler::[Windows::UI::Core::DispatchedHandler::__a
 __abi_Windows_UI_Core_DispatchedHandler___abi_IDelegate____abi_Invoke(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this == vftable_for___abi_IUnknown_) {
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -34272,18 +34300,18 @@ EventRegistrationToken __thiscall
 Windows::UI::Core::ICoreAcceleratorKeys::AcceleratorKeyActivated::add
           (void *this,
           TypedEventHandler<Windows::UI::Core::CoreDispatcher__,Windows::UI::Core::AcceleratorKeyEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34293,18 +34321,18 @@ EventRegistrationToken __thiscall
 Windows::ApplicationModel::Core::ICoreApplicationView::Activated::add
           (void *this,
           TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34314,18 +34342,18 @@ EventRegistrationToken __thiscall
 Windows::UI::Core::ICoreWindow::Activated::add
           (void *this,
           TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::WindowActivatedEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x78))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x78))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34335,18 +34363,18 @@ EventRegistrationToken __thiscall
 Windows::UI::Core::ICoreWindow::CharacterReceived::add
           (void *this,
           TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CharacterReceivedEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x88))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x88))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34356,18 +34384,18 @@ EventRegistrationToken __thiscall
 Windows::UI::Core::ICoreWindow::Closed::add
           (void *this,
           TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::CoreWindowEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x98))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x98))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34377,18 +34405,18 @@ EventRegistrationToken __thiscall
 Windows::UI::Core::ICoreWindow::KeyDown::add
           (void *this,
           TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0xb8))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0xb8))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34398,18 +34426,18 @@ EventRegistrationToken __thiscall
 Windows::UI::Core::ICoreWindow::KeyUp::add
           (void *this,
           TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::KeyEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 200))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 200))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34419,18 +34447,18 @@ EventRegistrationToken __thiscall
 Windows::UI::Core::ICoreWindow::PointerExited::add
           (void *this,
           TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0xf8))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0xf8))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34440,18 +34468,18 @@ EventRegistrationToken __thiscall
 Windows::UI::Core::ICoreWindow::PointerMoved::add
           (void *this,
           TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0xd8))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0xd8))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34461,18 +34489,18 @@ EventRegistrationToken __thiscall
 Windows::UI::Core::ICoreWindow::PointerPressed::add
           (void *this,
           TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x140))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x140))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34482,18 +34510,18 @@ EventRegistrationToken __thiscall
 Windows::UI::Core::ICoreWindow::PointerReleased::add
           (void *this,
           TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x150))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x150))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34503,18 +34531,18 @@ EventRegistrationToken __thiscall
 Windows::UI::Core::ICoreWindow::PointerWheelChanged::add
           (void *this,
           TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::PointerEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x128))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x128))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34522,18 +34550,18 @@ Windows::UI::Core::ICoreWindow::PointerWheelChanged::add
 
 EventRegistrationToken __thiscall
 Windows::ApplicationModel::Core::ICoreApplicationResourceAvailability::ResourceAvailabilityChanged::
-add(void *this,EventHandler<Platform::Object__> *param_1)
+add(void *this,EventHandler<Platform::Object__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34541,18 +34569,18 @@ add(void *this,EventHandler<Platform::Object__> *param_1)
 
 EventRegistrationToken __thiscall
 Windows::ApplicationModel::Core::ICoreApplication::Resuming::add
-          (void *this,EventHandler<Platform::Object__> *param_1)
+          (void *this,EventHandler<Platform::Object__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x48))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x48))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34560,18 +34588,18 @@ Windows::ApplicationModel::Core::ICoreApplication::Resuming::add
 
 EventRegistrationToken __thiscall
 Windows::ApplicationModel::Core::ICoreApplication::Suspending::add
-          (void *this,EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *param_1)
+          (void *this,EventHandler<Windows::ApplicationModel::SuspendingEventArgs__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34581,18 +34609,18 @@ EventRegistrationToken __thiscall
 Windows::UI::Core::ICoreWindow::VisibilityChanged::add
           (void *this,
           TypedEventHandler<Windows::UI::Core::CoreWindow__,Windows::UI::Core::VisibilityChangedEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x118))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x118))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34721,8 +34749,8 @@ User * __cdecl Windows::Xbox::ApplicationModel::Core::CoreApplicationContext::Cu
 
 {
   User *pUVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   User *local_res8;
   longlong *local_res10;
   Guid local_20;
@@ -34739,17 +34767,17 @@ User * __cdecl Windows::Xbox::ApplicationModel::Core::CoreApplicationContext::Cu
   local_20.__j = '\x17';
   local_20.__k = 0xe7;
   local_res10 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.ApplicationModel.Core.CoreApplicationContext",&local_20,
-                     &local_res10);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.ApplicationModel.Core.CoreApplicationContext",&local_20,
+                       &local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (User *)0x0;
-  iVar3 = (**(code **)(*local_res10 + 0x30))(local_res10,&local_res8);
+  __hrArg_00 = (**(code **)(*local_res10 + 0x30))(local_res10,&local_res8);
   pUVar1 = local_res8;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res8 != (User *)0x0) {
       (**(code **)(*(longlong *)local_res8 + 8))();
     }
@@ -34763,7 +34791,7 @@ User * __cdecl Windows::Xbox::ApplicationModel::Core::CoreApplicationContext::Cu
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -34774,15 +34802,15 @@ Windows::Xbox::ApplicationModel::Core::ICoreApplicationContext::CurrentUser::get
 
 {
   User *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   User *local_res8 [4];
   
   local_res8[0] = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (User *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -34792,7 +34820,7 @@ Windows::Xbox::ApplicationModel::Core::ICoreApplicationContext::CurrentUser::get
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34802,15 +34830,15 @@ CoreDispatcher * __thiscall Windows::UI::Core::ICoreWindow::Dispatcher::get(void
 
 {
   CoreDispatcher *pCVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   CoreDispatcher *local_res8 [4];
   
   local_res8[0] = (CoreDispatcher *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pCVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (CoreDispatcher *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -34820,7 +34848,7 @@ CoreDispatcher * __thiscall Windows::UI::Core::ICoreWindow::Dispatcher::get(void
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34889,15 +34917,15 @@ String * __thiscall Windows::Foundation::IUriRuntimeClass::Host::get(void *this)
 uint __thiscall Windows::Foundation::IAsyncInfo::Id::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34937,16 +34965,16 @@ ActivationKind __thiscall
 Windows::ApplicationModel::Activation::IActivatedEventArgs::Kind::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   ActivationKind local_res8 [8];
   
   local_res8[0] = Launch;
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -34986,15 +35014,15 @@ WwwFormUrlDecoder * __thiscall Windows::Foundation::IUriRuntimeClass::QueryParse
 
 {
   WwwFormUrlDecoder *pWVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   WwwFormUrlDecoder *local_res8 [4];
   
   local_res8[0] = (WwwFormUrlDecoder *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x78))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x78))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pWVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (WwwFormUrlDecoder *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -35004,7 +35032,7 @@ WwwFormUrlDecoder * __thiscall Windows::Foundation::IUriRuntimeClass::QueryParse
     return pWVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -35045,15 +35073,15 @@ Windows::Foundation::Collections::IVectorView<Windows::Foundation::IWwwFormUrlDe
 ::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -35064,15 +35092,15 @@ Windows::ApplicationModel::ISuspendingEventArgs::SuspendingOperation::get(void *
 
 {
   SuspendingOperation *pSVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   SuspendingOperation *local_res8 [4];
   
   local_res8[0] = (SuspendingOperation *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pSVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (SuspendingOperation *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -35082,7 +35110,7 @@ Windows::ApplicationModel::ISuspendingEventArgs::SuspendingOperation::get(void *
     return pSVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -35093,15 +35121,15 @@ Windows::ApplicationModel::Activation::IProtocolActivatedEventArgs::Uri::get(voi
 
 {
   Uri *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   Uri *local_res8 [4];
   
   local_res8[0] = (Uri *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (Uri *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -35111,7 +35139,7 @@ Windows::ApplicationModel::Activation::IProtocolActivatedEventArgs::Uri::get(voi
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -35150,15 +35178,15 @@ String * __thiscall Windows::Foundation::IWwwFormUrlDecoderEntry::Value::get(voi
 bool __thiscall Windows::UI::Core::IVisibilityChangedEventArgs::Visible::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined1 local_res8 [32];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return (bool)local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -35188,17 +35216,17 @@ _AsyncInfoImpl<Windows::Foundation::IAsyncAction_^___ptr64,Windows::Foundation::
 
 void __thiscall
 Windows::Foundation::IAsyncOperation<unsigned_char>::Completed::set
-          (void *this,AsyncOperationCompletedHandler<unsigned_char> *param_1)
+          (void *this,AsyncOperationCompletedHandler<unsigned_char> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -35207,34 +35235,34 @@ Windows::Foundation::IAsyncOperation<unsigned_char>::Completed::set
 void __thiscall
 Windows::Foundation::IAsyncOperation<Windows::Xbox::Storage::ConnectedStorageSpace_^>::Completed::
 set(void *this,
-   AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *param_1)
+   AsyncOperationCompletedHandler<Windows::Xbox::Storage::ConnectedStorageSpace__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 1428466B0  set  (line unknown)
 
 void __thiscall
-Windows::Foundation::IAsyncAction::Completed::set(void *this,AsyncActionCompletedHandler *param_1)
+Windows::Foundation::IAsyncAction::Completed::set(void *this,AsyncActionCompletedHandler *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

@@ -2,19 +2,19 @@
 
 // 141FFC790  UnitQuatToNormal  (universal/com_quat_inline.h:37)
 
-void __cdecl UnitQuatToNormal(vec4_t *param_1,vec3_t *param_2)
+void __cdecl UnitQuatToNormal(vec4_t *quat,vec3_t *normal)
 
 {
-  if (0.002 <= ABS((param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-                    param_1->v[2] * param_1->v[2] + param_1->v[3] * param_1->v[3]) - 1.0)) {
+  if (0.002 <= ABS((quat->v[0] * quat->v[0] + quat->v[1] * quat->v[1] + quat->v[2] * quat->v[2] +
+                   quat->v[3] * quat->v[3]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_quat_inline.h",0x26,
                        ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )","(%g, %g, %g, %g) len: %g")
     ;
   }
-  param_2->v[0] = (param_1->v[0] * param_1->v[2] + param_1->v[3] * param_1->v[1]) * 2.0;
-  param_2->v[1] = (param_1->v[2] * param_1->v[1] - param_1->v[3] * param_1->v[0]) * 2.0;
-  param_2->v[2] = 1.0 - (param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1]) * 2.0;
+  normal->v[0] = (quat->v[0] * quat->v[2] + quat->v[3] * quat->v[1]) * 2.0;
+  normal->v[1] = (quat->v[2] * quat->v[1] - quat->v[3] * quat->v[0]) * 2.0;
+  normal->v[2] = 1.0 - (quat->v[0] * quat->v[0] + quat->v[1] * quat->v[1]) * 2.0;
   return;
 }
 
@@ -23,8 +23,8 @@ void __cdecl UnitQuatToNormal(vec4_t *param_1,vec3_t *param_2)
 
 void __cdecl
 Glass_ForEachPiece<UmbraCullGlassCmd_const_*,void_(__cdecl*)(FxGlassSystem_*___restrict,UmbraCullGlassCmd_const_*,unsigned_int)>
-          (FxGlassSystem *param_1,UmbraCullGlassCmd *param_2,
-          _func___cdecl_void_FxGlassSystem_ptr_UmbraCullGlassCmd_ptr_uint *param_3)
+          (FxGlassSystem *glassSys,UmbraCullGlassCmd *userData,
+          _func___cdecl_void_FxGlassSystem_ptr_UmbraCullGlassCmd_ptr_uint *callback)
 
 {
   uint uVar1;
@@ -33,12 +33,12 @@ Glass_ForEachPiece<UmbraCullGlassCmd_const_*,void_(__cdecl*)(FxGlassSystem_*___r
   uint uVar4;
   longlong local_res20;
   
-  uVar1 = param_1->pieceWordCount;
+  uVar1 = glassSys->pieceWordCount;
   uVar3 = 0;
   if (uVar1 != 0) {
     local_res20 = 0;
     do {
-      uVar4 = *(uint *)(local_res20 + (longlong)param_1->isInUse);
+      uVar4 = *(uint *)(local_res20 + (longlong)glassSys->isInUse);
       if (uVar4 != 0) {
         do {
           uVar2 = LZCOUNT(uVar4);
@@ -49,7 +49,7 @@ Glass_ForEachPiece<UmbraCullGlassCmd_const_*,void_(__cdecl*)(FxGlassSystem_*___r
                                "count doesn\'t index 32\n\t%i not in [0, %i)");
           }
           uVar4 = uVar4 & ~(0x80000000U >> ((byte)uVar2 & 0x1f));
-          (*param_3)(param_1,param_2,uVar3 << 5 | uVar2);
+          (*callback)(glassSys,userData,uVar3 << 5 | uVar2);
         } while (uVar4 != 0);
       }
       local_res20 = local_res20 + 4;
@@ -67,7 +67,8 @@ Glass_ForEachPiece<UmbraCullGlassCmd_const_*,void_(__cdecl*)(FxGlassSystem_*___r
 
 uchar __cdecl
 Glass_GetPieceDrawFlags
-          (FxGlassPiecePlace *param_1,float param_2,vec3_t *param_3,uint param_4,DpvsPlane *param_5)
+          (FxGlassPiecePlace *piecePlace,float halfThickness,vec3_t *viewOrg,uint planeCount,
+          DpvsPlane *planes)
 
 {
   byte bVar1;
@@ -88,12 +89,12 @@ Glass_GetPieceDrawFlags
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStack_f8;
-  fVar8 = (param_1->_s_0).frame.origin.v[1] - param_3->v[1];
-  local_d0 = (param_1->_s_0).frame.origin.v[2] - param_3->v[2];
-  fVar6 = (param_1->_s_0).frame.origin.v[0];
-  fVar7 = fVar6 - param_3->v[0];
+  fVar8 = (piecePlace->_s_0).frame.origin.v[1] - viewOrg->v[1];
+  local_d0 = (piecePlace->_s_0).frame.origin.v[2] - viewOrg->v[2];
+  fVar6 = (piecePlace->_s_0).frame.origin.v[0];
+  fVar7 = fVar6 - viewOrg->v[0];
   fVar10 = fVar8 * fVar8 + fVar7 * fVar7 + local_d0 * local_d0;
-  fVar9 = (param_1->_s_0).radius * (param_1->_s_0).radius - param_2 * param_2;
+  fVar9 = (piecePlace->_s_0).radius * (piecePlace->_s_0).radius - halfThickness * halfThickness;
   if (fVar9 < fVar10 * 7.046154e-06) {
 LAB_141ffc2fd:
     bVar1 = 0;
@@ -101,34 +102,36 @@ LAB_141ffc2fd:
   else {
     local_d8 = fVar7;
     local_d4 = fVar8;
-    UnitQuatToNormal((vec4_t *)param_1,&local_c8);
+    UnitQuatToNormal((vec4_t *)piecePlace,&local_c8);
     uVar5 = 0;
-    if (param_4 != 0) {
+    if (planeCount != 0) {
       do {
-        pDVar2 = param_5 + uVar5;
+        pDVar2 = planes + uVar5;
         fVar8 = local_c8.v[0] * (pDVar2->coeffs).v[0] + local_c8.v[1] * (pDVar2->coeffs).v[1] +
                 local_c8.v[2] * (pDVar2->coeffs).v[2];
-        fVar7 = ABS(fVar8) * param_2 +
+        fVar7 = ABS(fVar8) * halfThickness +
                 fVar6 * (pDVar2->coeffs).v[0] +
-                (pDVar2->coeffs).v[1] * (param_1->_s_0).frame.origin.v[1] +
-                (pDVar2->coeffs).v[2] * (param_1->_s_0).frame.origin.v[2] + (pDVar2->coeffs).v[3];
+                (pDVar2->coeffs).v[1] * (piecePlace->_s_0).frame.origin.v[1] +
+                (pDVar2->coeffs).v[2] * (piecePlace->_s_0).frame.origin.v[2] + (pDVar2->coeffs).v[3]
+        ;
         if (ABS(fVar7) * fVar7 < fVar8 * fVar9 * fVar8 - fVar9) goto LAB_141ffc2fd;
         uVar4 = (int)uVar5 + 1;
         uVar5 = (ulonglong)uVar4;
         fVar8 = local_d4;
         fVar7 = local_d8;
-      } while (uVar4 < param_4);
+      } while (uVar4 < planeCount);
     }
     fVar9 = fVar10 - fVar9;
     bVar1 = 3;
     if (1.0 < fVar9) {
       fVar6 = ABS(local_c8.v[1] * fVar8 + fVar7 * local_c8.v[0] + local_c8.v[2] * local_d0);
       bVar3 = 3;
-      if (fVar6 * (param_1->_s_0).radius < fVar9 * 0.0013272297) {
+      if (fVar6 * (piecePlace->_s_0).radius < fVar9 * 0.0013272297) {
         bVar3 = 2;
       }
       bVar1 = bVar3 & 0xfd;
-      if (fVar9 * fVar9 * 1.7615386e-06 <= (fVar10 - fVar6 * fVar6) * param_2 * param_2) {
+      if (fVar9 * fVar9 * 1.7615386e-06 <= (fVar10 - fVar6 * fVar6) * halfThickness * halfThickness)
+      {
         bVar1 = bVar3;
       }
     }
@@ -160,72 +163,72 @@ LAB_141ffc2fd:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_AddCellGlassSurfacesInFrustumCmd(void *param_1)
+void __cdecl FX_AddCellGlassSurfacesInFrustumCmd(void *data)
 
 {
-  DpvsPlane *pDVar1;
-  uint uVar2;
-  FxGlassPiecePlace *pFVar3;
-  uint *puVar4;
-  uchar *puVar5;
-  float *pfVar6;
-  byte bVar7;
-  ulonglong uVar8;
-  uint uVar9;
-  ulonglong uVar10;
+  DpvsPlane *planes;
+  uint uVar1;
+  FxGlassPiecePlace *pFVar2;
+  uint *puVar3;
+  uchar *puVar4;
+  float *pfVar5;
+  byte bVar6;
+  ulonglong uVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  uint uVar10;
   uint uVar11;
-  uint uVar12;
   
-  pfVar6 = fxWorld.glassSys.halfThickness;
-  puVar5 = fxWorld.glassSys.visData;
-  puVar4 = fxWorld.glassSys.cellBits;
-  pFVar3 = fxWorld.glassSys.piecePlaces;
-  uVar2 = fxWorld.glassSys.pieceWordCount;
+  pfVar5 = fxWorld.glassSys.halfThickness;
+  puVar4 = fxWorld.glassSys.visData;
+  puVar3 = fxWorld.glassSys.cellBits;
+  pFVar2 = fxWorld.glassSys.piecePlaces;
+  uVar1 = fxWorld.glassSys.pieceWordCount;
   if (fxWorld.glassSys.pieceWordCount != 0) {
     if (fxWorld.glassSys.cellBits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_dpvs.cpp",0xc4
                          ,ASSERT_TYPE_ASSERT,"(glassSys->cellBits)","%s");
     }
-    uVar8 = (ulonglong)(*(ushort *)((longlong)param_1 + 0xe) * fxWorld.glassSys.pieceWordCount);
-    uVar9 = fxWorld.glassSys.cellBits[uVar8];
-    pDVar1 = *(DpvsPlane **)param_1;
-    uVar10 = 0;
+    uVar7 = (ulonglong)(*(ushort *)((longlong)data + 0xe) * fxWorld.glassSys.pieceWordCount);
+    uVar8 = fxWorld.glassSys.cellBits[uVar7];
+    planes = *(DpvsPlane **)data;
+    uVar9 = 0;
     while( true ) {
-      while (uVar9 != 0) {
-        uVar11 = LZCOUNT(uVar9);
-        uVar12 = (int)uVar10 * 0x20 + uVar11;
-        if (0x1f < uVar11) {
+      while (uVar8 != 0) {
+        uVar10 = LZCOUNT(uVar8);
+        uVar11 = (int)uVar9 * 0x20 + uVar10;
+        if (0x1f < uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                              ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                              "count doesn\'t index 32\n\t%i not in [0, %i)");
         }
-        uVar11 = 0x80000000 >> ((byte)uVar11 & 0x1f);
-        if ((uVar11 & uVar9) == 0) {
+        uVar10 = 0x80000000 >> ((byte)uVar10 & 0x1f);
+        if ((uVar10 & uVar8) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",
                              0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
         }
-        uVar9 = uVar9 & ~uVar11;
-        if ((puVar5[uVar12] == '\0') &&
-           (bVar7 = Glass_GetPieceDrawFlags
-                              (pFVar3 + uVar12,pfVar6[uVar12],(vec3_t *)((longlong)param_1 + 0x10),
-                               (uint)*(ushort *)((longlong)param_1 + 0xc),pDVar1), bVar7 != 0)) {
-          if (3 < bVar7) {
+        uVar8 = uVar8 & ~uVar10;
+        if ((puVar4[uVar11] == '\0') &&
+           (bVar6 = Glass_GetPieceDrawFlags
+                              (pFVar2 + uVar11,pfVar5[uVar11],(vec3_t *)((longlong)data + 0x10),
+                               (uint)*(ushort *)((longlong)data + 0xc),planes), bVar6 != 0)) {
+          if (3 < bVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_dpvs.cpp"
                                ,0xd8,ASSERT_TYPE_ASSERT,
                                "( ( drawFlags <= (GLASS_DRAW_FACES | GLASS_DRAW_SIDES) ) )",
                                "( drawFlags ) = %i");
           }
-          puVar5[uVar12] = bVar7;
+          puVar4[uVar11] = bVar6;
         }
       }
-      uVar9 = (int)uVar10 + 1;
-      uVar10 = (ulonglong)uVar9;
-      if (uVar2 <= uVar9) break;
-      uVar9 = puVar4[uVar8 + uVar10];
+      uVar8 = (int)uVar9 + 1;
+      uVar9 = (ulonglong)uVar8;
+      if (uVar1 <= uVar8) break;
+      uVar8 = puVar3[uVar7 + uVar9];
     }
   }
   return;
@@ -238,21 +241,21 @@ void __cdecl FX_AddCellGlassSurfacesInFrustumCmd(void *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-FX_EvaluateGlassVisibility(FxGlassSystem *param_1,UmbraCullGlassCmd *param_2,uint param_3)
+FX_EvaluateGlassVisibility(FxGlassSystem *glassSys,UmbraCullGlassCmd *cmd,uint pieceIndex)
 
 {
-  uint uVar1;
-  uchar *puVar2;
+  uint viewInfoIndex;
+  uchar *puVar1;
+  byte bVar2;
   byte bVar3;
-  byte bVar4;
-  int iVar5;
-  FxGlassPiecePlace *pFVar6;
+  int iVar4;
+  FxGlassPiecePlace *quat;
+  float fVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
   undefined1 auStack_c8 [32];
   vec3_t local_a8;
   vec3_t local_98;
@@ -262,42 +265,42 @@ FX_EvaluateGlassVisibility(FxGlassSystem *param_1,UmbraCullGlassCmd *param_2,uin
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStack_c8;
-  puVar2 = param_1->visData;
-  if (puVar2[param_3] == '\0') {
-    uVar1 = param_2->localClientViewIndex;
-    fVar10 = param_1->halfThickness[param_3];
-    pFVar6 = param_1->piecePlaces + param_3;
-    fVar7 = (pFVar6->_s_0).frame.origin.v[0] - (param_2->viewOrg).v[0];
-    fVar11 = (pFVar6->_s_0).frame.origin.v[1] - (param_2->viewOrg).v[1];
-    fVar12 = (pFVar6->_s_0).frame.origin.v[2] - (param_2->viewOrg).v[2];
-    fVar8 = fVar11 * fVar11 + fVar7 * fVar7 + fVar12 * fVar12;
-    fVar9 = (pFVar6->_s_0).radius * (pFVar6->_s_0).radius - fVar10 * fVar10;
-    if (fVar8 * 7.046154e-06 <= fVar9) {
-      UnitQuatToNormal((vec4_t *)pFVar6,&local_a8);
-      local_8c = (pFVar6->_s_0).radius;
-      local_98.v[0] = (pFVar6->_s_0).frame.origin.v[0];
-      local_98.v[1] = (pFVar6->_s_0).frame.origin.v[1];
-      local_98.v[2] = (pFVar6->_s_0).frame.origin.v[2];
+  puVar1 = glassSys->visData;
+  if (puVar1[pieceIndex] == '\0') {
+    viewInfoIndex = cmd->localClientViewIndex;
+    fVar8 = glassSys->halfThickness[pieceIndex];
+    quat = glassSys->piecePlaces + pieceIndex;
+    fVar5 = (quat->_s_0).frame.origin.v[0] - (cmd->viewOrg).v[0];
+    fVar9 = (quat->_s_0).frame.origin.v[1] - (cmd->viewOrg).v[1];
+    fVar10 = (quat->_s_0).frame.origin.v[2] - (cmd->viewOrg).v[2];
+    fVar6 = fVar9 * fVar9 + fVar5 * fVar5 + fVar10 * fVar10;
+    fVar7 = (quat->_s_0).radius * (quat->_s_0).radius - fVar8 * fVar8;
+    if (fVar6 * 7.046154e-06 <= fVar7) {
+      UnitQuatToNormal((vec4_t *)quat,&local_a8);
+      local_8c = (quat->_s_0).radius;
+      local_98.v[0] = (quat->_s_0).frame.origin.v[0];
+      local_98.v[1] = (quat->_s_0).frame.origin.v[1];
+      local_98.v[2] = (quat->_s_0).frame.origin.v[2];
       local_88 = local_8c;
       local_84 = local_8c;
-      iVar5 = R_Umbra_IsBoxVisible((Bounds *)&local_98._s_1,0,uVar1,false);
-      if (iVar5 != 0) {
-        fVar9 = fVar8 - fVar9;
-        if (1.0 < fVar9) {
-          fVar7 = ABS(fVar7 * local_a8.v[0] + fVar11 * local_a8.v[1] + fVar12 * local_a8.v[2]);
-          bVar4 = (fVar9 * 0.0013272297 <= fVar7 * (pFVar6->_s_0).radius) + 2;
-          bVar3 = bVar4 & 0xfd;
-          if (fVar9 * fVar9 * 1.7615386e-06 <= (fVar8 - fVar7 * fVar7) * fVar10 * fVar10) {
-            bVar3 = bVar4;
+      iVar4 = R_Umbra_IsBoxVisible((Bounds *)&local_98._s_1,0,viewInfoIndex,false);
+      if (iVar4 != 0) {
+        fVar7 = fVar6 - fVar7;
+        if (1.0 < fVar7) {
+          fVar5 = ABS(fVar5 * local_a8.v[0] + fVar9 * local_a8.v[1] + fVar10 * local_a8.v[2]);
+          bVar3 = (fVar7 * 0.0013272297 <= fVar5 * (quat->_s_0).radius) + 2;
+          bVar2 = bVar3 & 0xfd;
+          if (fVar7 * fVar7 * 1.7615386e-06 <= (fVar6 - fVar5 * fVar5) * fVar8 * fVar8) {
+            bVar2 = bVar3;
           }
-          if (bVar3 == 0) {
+          if (bVar2 == 0) {
             return;
           }
         }
         else {
-          bVar3 = 3;
+          bVar2 = 3;
         }
-        puVar2[param_3] = bVar3;
+        puVar1[pieceIndex] = bVar2;
       }
     }
   }
@@ -324,7 +327,7 @@ FX_EvaluateGlassVisibility(FxGlassSystem *param_1,UmbraCullGlassCmd *param_2,uin
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_AddGlassSurfacesInUmbraFrustumCmd(void *param_1)
+void __cdecl FX_AddGlassSurfacesInUmbraFrustumCmd(void *data)
 
 {
   uint uVar1;
@@ -337,7 +340,7 @@ void __cdecl FX_AddGlassSurfacesInUmbraFrustumCmd(void *param_1)
   ushort *local_res18;
   
   Glass_ForEachPiece<UmbraCullGlassCmd_const_*,void_(__cdecl*)(FxGlassSystem_*___restrict,UmbraCullGlassCmd_const_*,unsigned_int)>
-            (&fxWorld.glassSys,param_1,FX_EvaluateGlassVisibility);
+            (&fxWorld.glassSys,data,FX_EvaluateGlassVisibility);
   local_res8 = 0;
   if (fxWorld.activeTransientZoneCount != 0) {
     local_res18 = fxWorld.activeTransientZones;
@@ -370,7 +373,7 @@ void __cdecl FX_AddGlassSurfacesInUmbraFrustumCmd(void *param_1)
                                      "count doesn\'t index 32\n\t%i not in [0, %i)");
                 }
                 uVar5 = uVar5 & ~(0x80000000U >> ((byte)uVar3 & 0x1f));
-                FX_EvaluateGlassVisibility(&pFVar2->glassSys,param_1,(int)uVar4 << 5 | uVar3);
+                FX_EvaluateGlassVisibility(&pFVar2->glassSys,data,(int)uVar4 << 5 | uVar3);
               } while (uVar5 != 0);
             }
             uVar5 = (int)uVar4 + 1;
@@ -446,13 +449,13 @@ void __cdecl FX_ClearGlassVisData(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Glass_LinkPiece_Static(FxGlassSystem *param_1,uint param_2)
+void __cdecl Glass_LinkPiece_Static(FxGlassSystem *glassSys,uint pieceIndex)
 
 {
   float fVar1;
   vec3_t *pvVar2;
-  FxGlassPiecePlace *pFVar3;
-  ulonglong uVar4;
+  FxGlassPiecePlace *quat;
+  ulonglong uVar3;
   undefined1 auStack_b8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -462,28 +465,28 @@ void __cdecl Glass_LinkPiece_Static(FxGlassSystem *param_1,uint param_2)
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStack_b8;
-  pFVar3 = param_1->piecePlaces + param_2;
-  pvVar2 = param_1->linkOrg;
-  uVar4 = (ulonglong)param_2;
-  if (((pvVar2[uVar4].v[0] != (pFVar3->_s_0).frame.origin.v[0]) ||
-      (*(float *)((longlong)pvVar2 + uVar4 * 0xc + 4) != (pFVar3->_s_0).frame.origin.v[1])) ||
-     (*(float *)((longlong)pvVar2 + uVar4 * 0xc + 8) != (pFVar3->_s_0).frame.origin.v[2])) {
-    pvVar2[uVar4].v[0] = 262144.0;
-    *(undefined4 *)((longlong)pvVar2 + uVar4 * 0xc + 4) = 0x48800000;
-    *(undefined4 *)((longlong)pvVar2 + uVar4 * 0xc + 8) = 0x48800000;
-    local_88.v[0] = (pFVar3->_s_0).frame.origin.v[0];
-    local_88.v[1] = (pFVar3->_s_0).frame.origin.v[1];
-    local_88.v[2] = (pFVar3->_s_0).frame.origin.v[2];
-    UnitQuatToNormal((vec4_t *)pFVar3,&local_98);
-    fVar1 = param_1->halfThickness[uVar4];
+  quat = glassSys->piecePlaces + pieceIndex;
+  pvVar2 = glassSys->linkOrg;
+  uVar3 = (ulonglong)pieceIndex;
+  if (((pvVar2[uVar3].v[0] != (quat->_s_0).frame.origin.v[0]) ||
+      (*(float *)((longlong)pvVar2 + uVar3 * 0xc + 4) != (quat->_s_0).frame.origin.v[1])) ||
+     (*(float *)((longlong)pvVar2 + uVar3 * 0xc + 8) != (quat->_s_0).frame.origin.v[2])) {
+    pvVar2[uVar3].v[0] = 262144.0;
+    *(undefined4 *)((longlong)pvVar2 + uVar3 * 0xc + 4) = 0x48800000;
+    *(undefined4 *)((longlong)pvVar2 + uVar3 * 0xc + 8) = 0x48800000;
+    local_88.v[0] = (quat->_s_0).frame.origin.v[0];
+    local_88.v[1] = (quat->_s_0).frame.origin.v[1];
+    local_88.v[2] = (quat->_s_0).frame.origin.v[2];
+    UnitQuatToNormal((vec4_t *)quat,&local_98);
+    fVar1 = glassSys->halfThickness[uVar3];
     local_7c = SQRT(local_98.v[2] * local_98.v[2] + local_98.v[1] * local_98.v[1]) *
-               (pFVar3->_s_0).radius + ABS(local_98.v[0]) * fVar1;
+               (quat->_s_0).radius + ABS(local_98.v[0]) * fVar1;
     local_78 = SQRT(local_98.v[2] * local_98.v[2] + local_98.v[0] * local_98.v[0]) *
-               (pFVar3->_s_0).radius + ABS(local_98.v[1]) * fVar1;
+               (quat->_s_0).radius + ABS(local_98.v[1]) * fVar1;
     local_74 = SQRT(local_98.v[1] * local_98.v[1] + local_98.v[0] * local_98.v[0]) *
-               (pFVar3->_s_0).radius + ABS(local_98.v[2]) * fVar1;
+               (quat->_s_0).radius + ABS(local_98.v[2]) * fVar1;
     R_FilterThingIntoCells
-              (param_2,(Bounds *)&local_88._s_1,param_1->cellBits,param_1->pieceWordCount);
+              (pieceIndex,(Bounds *)&local_88._s_1,glassSys->cellBits,glassSys->pieceWordCount);
   }
   return;
 }
@@ -494,7 +497,7 @@ void __cdecl Glass_LinkPiece_Static(FxGlassSystem *param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Glass_LinkPiece_Dynamic(FxGlassSystem *param_1,uint param_2)
+void __cdecl Glass_LinkPiece_Dynamic(FxGlassSystem *glassSys,uint pieceIndex)
 
 {
   float fVar1;
@@ -512,27 +515,27 @@ void __cdecl Glass_LinkPiece_Dynamic(FxGlassSystem *param_1,uint param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  uVar7 = (ulonglong)param_2;
-  pFVar2 = param_1->piecePlaces;
-  pvVar3 = param_1->linkOrg;
-  fVar1 = (&pFVar2->_s_0)[param_2].frame.origin.v[0];
+  uVar7 = (ulonglong)pieceIndex;
+  pFVar2 = glassSys->piecePlaces;
+  pvVar3 = glassSys->linkOrg;
+  fVar1 = (&pFVar2->_s_0)[pieceIndex].frame.origin.v[0];
   fVar4 = pvVar3[uVar7].v[0] - fVar1;
   fVar5 = *(float *)((longlong)pvVar3 + uVar7 * 0xc + 4) -
-          (&pFVar2->_s_0)[param_2].frame.origin.v[1];
+          (&pFVar2->_s_0)[pieceIndex].frame.origin.v[1];
   fVar6 = *(float *)((longlong)pvVar3 + uVar7 * 0xc + 8) -
-          (&pFVar2->_s_0)[param_2].frame.origin.v[2];
+          (&pFVar2->_s_0)[pieceIndex].frame.origin.v[2];
   if (256.0 <= fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6) {
     pvVar3[uVar7].v[0] = fVar1;
-    *(float *)((longlong)pvVar3 + uVar7 * 0xc + 4) = (&pFVar2->_s_0)[param_2].frame.origin.v[1];
-    *(float *)((longlong)pvVar3 + uVar7 * 0xc + 8) = (&pFVar2->_s_0)[param_2].frame.origin.v[2];
-    local_28.v[0] = (&pFVar2->_s_0)[param_2].frame.origin.v[0];
-    local_1c = (&pFVar2->_s_0)[param_2].radius + 16.0;
-    local_28.v[1] = (&pFVar2->_s_0)[param_2].frame.origin.v[1];
-    local_28.v[2] = (&pFVar2->_s_0)[param_2].frame.origin.v[2];
+    *(float *)((longlong)pvVar3 + uVar7 * 0xc + 4) = (&pFVar2->_s_0)[pieceIndex].frame.origin.v[1];
+    *(float *)((longlong)pvVar3 + uVar7 * 0xc + 8) = (&pFVar2->_s_0)[pieceIndex].frame.origin.v[2];
+    local_28.v[0] = (&pFVar2->_s_0)[pieceIndex].frame.origin.v[0];
+    local_1c = (&pFVar2->_s_0)[pieceIndex].radius + 16.0;
+    local_28.v[1] = (&pFVar2->_s_0)[pieceIndex].frame.origin.v[1];
+    local_28.v[2] = (&pFVar2->_s_0)[pieceIndex].frame.origin.v[2];
     local_18 = local_1c;
     local_14 = local_1c;
     R_FilterThingIntoCells
-              (param_2,(Bounds *)&local_28._s_1,param_1->cellBits,param_1->pieceWordCount);
+              (pieceIndex,(Bounds *)&local_28._s_1,glassSys->cellBits,glassSys->pieceWordCount);
   }
   return;
 }
@@ -540,20 +543,20 @@ void __cdecl Glass_LinkPiece_Dynamic(FxGlassSystem *param_1,uint param_2)
 
 // 141FFC740  Glass_UnlinkPiece  (effectscore/fx_glass_dpvs.cpp:334)
 
-void __cdecl Glass_UnlinkPiece(FxGlassSystem *param_1,uint param_2)
+void __cdecl Glass_UnlinkPiece(FxGlassSystem *glassSys,uint pieceIndex)
 
 {
   vec3_t *pvVar1;
-  uint *puVar2;
-  ulonglong uVar3;
+  uint *cellBits;
+  ulonglong uVar2;
   
-  pvVar1 = param_1->linkOrg;
-  uVar3 = (ulonglong)param_2;
-  puVar2 = param_1->cellBits;
-  pvVar1[uVar3].v[0] = 262144.0;
-  *(undefined4 *)((longlong)pvVar1 + uVar3 * 0xc + 4) = 0x48800000;
-  *(undefined4 *)((longlong)pvVar1 + uVar3 * 0xc + 8) = 0x48800000;
-  R_UnfilterThingFromCells(param_2,puVar2,param_1->pieceWordCount);
+  pvVar1 = glassSys->linkOrg;
+  uVar2 = (ulonglong)pieceIndex;
+  cellBits = glassSys->cellBits;
+  pvVar1[uVar2].v[0] = 262144.0;
+  *(undefined4 *)((longlong)pvVar1 + uVar2 * 0xc + 4) = 0x48800000;
+  *(undefined4 *)((longlong)pvVar1 + uVar2 * 0xc + 8) = 0x48800000;
+  R_UnfilterThingFromCells(pieceIndex,cellBits,glassSys->pieceWordCount);
   return;
 }
 

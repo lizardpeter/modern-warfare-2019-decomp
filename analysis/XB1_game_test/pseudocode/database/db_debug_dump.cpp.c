@@ -10,8 +10,8 @@ void __cdecl DB_DebugDump_DumpPoolInfo(void)
   char___0_ *pcVar1;
   bool bVar2;
   uint uVar3;
-  XAssetType XVar4;
-  int iVar5;
+  XAssetType type;
+  int iVar4;
   uint local_res10 [2];
   uint local_res18 [2];
   int local_res20;
@@ -34,34 +34,34 @@ void __cdecl DB_DebugDump_DumpPoolInfo(void)
                "Note: MyChanges is active, this data will not be an accurate picture of the actual pool sizes.\n"
               );
   }
-  XVar4 = ASSET_TYPE_PHYSICSLIBRARY;
+  type = ASSET_TYPE_PHYSICSLIBRARY;
   local_50 = &g_assetNames;
   while( true ) {
-    if (ASSET_TYPE_EDGE_LIST < XVar4) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_debug_dump.cpp",0x20,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                          "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
     }
-    uVar3 = DB_GetShipPoolSize(XVar4);
-    DB_GetPoolUtilization(XVar4,local_res10,local_res18,&local_68);
+    uVar3 = DB_GetShipPoolSize(type);
+    DB_GetPoolUtilization(type,local_res10,local_res18,&local_68);
     pcVar1 = local_50;
-    iVar5 = 0;
+    iVar4 = 0;
     if (local_68 < uVar3) {
-      iVar5 = (uVar3 - local_68) * local_res10[0];
+      iVar4 = (uVar3 - local_68) * local_res10[0];
     }
-    if (ASSET_TYPE_EDGE_LIST < XVar4) break;
+    if (ASSET_TYPE_EDGE_LIST < type) break;
     Com_Printf(0x10,
                "\t%3d : %-24s : %5d bytes/elem : [%5d,%5d]/%5d ([%8d,%8d]/%8d bytes) [inUse,maxInUse]/capacity(ship) %8d never touched\n"
               );
     local_50 = pcVar1 + 8;
-    XVar4 = XVar4 + ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET;
+    type = type + ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET;
     local_res20 = local_res20 + local_res10[0] * local_res18[0];
-    local_5c = local_5c + iVar5;
+    local_5c = local_5c + iVar4;
     local_58 = local_58 + local_res18[0];
     local_64 = local_64 + local_res10[0] * local_68;
     local_60 = local_60 + local_res10[0] * uVar3;
-    if (0x70 < (int)XVar4) {
+    if (0x70 < (int)type) {
       Com_Printf(0x10,"[%d,%d]/%d total bytes in use. [%d,%d] bytes free.\n");
       Com_Printf(0x10,"[%d] total bytes never touched.\n");
       Com_Printf(0x10,"[%d] counted individual assets from above pools.\n");
@@ -108,15 +108,15 @@ void __cdecl DB_DebugDump_DumpPoolInfo(void)
 
 void __thiscall
 DB_AssetEntryPool::ForEachInBlock<AssetDumpFunctor>
-          (DB_AssetEntryPool *this,DB_AssetEntryFlags *param_1,ulong64 param_2,uint param_3,
-          AssetDumpFunctor *param_4)
+          (DB_AssetEntryPool *this,DB_AssetEntryFlags *flags,ulong64 blockData,uint blockOffset,
+          AssetDumpFunctor *functor)
 
 {
   uint uVar1;
   ulonglong uVar2;
   bool bVar3;
   
-  if (0x5d9ff < param_3) {
+  if (0x5d9ff < blockOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",0x4b,
                        ASSERT_TYPE_ASSERT,
@@ -124,9 +124,9 @@ DB_AssetEntryPool::ForEachInBlock<AssetDumpFunctor>
                        "blockOffset doesn\'t index assetEntryPool_t::num_elements\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 != 0) {
+  if (blockData != 0) {
     do {
-      uVar1 = (int)LZCOUNT(param_2) + param_3;
+      uVar1 = (int)LZCOUNT(blockData) + blockOffset;
       if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
@@ -152,7 +152,7 @@ DB_AssetEntryPool::ForEachInBlock<AssetDumpFunctor>
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      if (((param_1->m_flags).m_data[uVar1 >> 6] & uVar2) == 0) {
+      if (((flags->m_flags).m_data[uVar1 >> 6] & uVar2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
                            0x54,ASSERT_TYPE_ASSERT,"(flags.Test( assetIndex ))","%s");
@@ -163,10 +163,10 @@ DB_AssetEntryPool::ForEachInBlock<AssetDumpFunctor>
                            ,0x160,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
       }
       AssetDumpFunctor::operator()
-                (param_4,(DB_AssetEntry *)(&(this->m_pool).field_0x0 + (ulonglong)uVar1 * 0x14));
-      uVar2 = 0x8000000000000000 >> ((byte)LZCOUNT(param_2) & 0x3f);
-      bVar3 = uVar2 != param_2;
-      param_2 = param_2 ^ uVar2;
+                (functor,(DB_AssetEntry *)(&(this->m_pool).field_0x0 + (ulonglong)uVar1 * 0x14));
+      uVar2 = 0x8000000000000000 >> ((byte)LZCOUNT(blockData) & 0x3f);
+      bVar3 = uVar2 != blockData;
+      blockData = blockData ^ uVar2;
     } while (bVar3);
   }
   return;
@@ -242,16 +242,15 @@ char * __thiscall DB_AssetEntry::GetName(DB_AssetEntry *this)
 
 // 140C13D30  Test  (database/db_assetentryflags.h:90)
 
-bool __thiscall DB_AssetEntryFlags::Test(DB_AssetEntryFlags *this,uint param_1)
+bool __thiscall DB_AssetEntryFlags::Test(DB_AssetEntryFlags *this,uint index)
 
 {
-  if (0x5d9ff < param_1) {
+  if (0x5d9ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
-  return ((this->m_flags).m_data[param_1 >> 6] & 0x8000000000000000U >> ((byte)param_1 & 0x3f)) != 0
-  ;
+  return ((this->m_flags).m_data[index >> 6] & 0x8000000000000000U >> ((byte)index & 0x3f)) != 0;
 }
 
 
@@ -286,8 +285,8 @@ bool __thiscall DB_AssetEntryFlags::Test(DB_AssetEntryFlags *this,uint param_1)
 
 void __thiscall
 DB_AssetEntryPool::MutableForEachInBlock<AssetNameDumpFunctor>
-          (DB_AssetEntryPool *this,DB_AssetEntryFlags *param_1,ulong64 param_2,uint param_3,
-          AssetNameDumpFunctor *param_4)
+          (DB_AssetEntryPool *this,DB_AssetEntryFlags *flags,ulong64 blockData,uint blockOffset,
+          AssetNameDumpFunctor *functor)
 
 {
   DB_AssetEntry *this_00;
@@ -296,7 +295,7 @@ DB_AssetEntryPool::MutableForEachInBlock<AssetNameDumpFunctor>
   ulonglong uVar3;
   bool bVar4;
   
-  if (0x5d9ff < param_3) {
+  if (0x5d9ff < blockOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",0x7e,
                        ASSERT_TYPE_ASSERT,
@@ -304,9 +303,9 @@ DB_AssetEntryPool::MutableForEachInBlock<AssetNameDumpFunctor>
                        "blockOffset doesn\'t index assetEntryPool_t::num_elements\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 != 0) {
+  if (blockData != 0) {
     do {
-      uVar2 = (int)LZCOUNT(param_2) + param_3;
+      uVar2 = (int)LZCOUNT(blockData) + blockOffset;
       if (0x5d9ff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
@@ -333,7 +332,7 @@ DB_AssetEntryPool::MutableForEachInBlock<AssetNameDumpFunctor>
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      if (((param_1->m_flags).m_data[uVar2 >> 6] & uVar3) == 0) {
+      if (((flags->m_flags).m_data[uVar2 >> 6] & uVar3) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
                            0x87,ASSERT_TYPE_ASSERT,"(flags.Test( assetIndex ))","%s");
@@ -344,7 +343,7 @@ DB_AssetEntryPool::MutableForEachInBlock<AssetNameDumpFunctor>
                            ,0x166,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
       }
       this_00 = (DB_AssetEntry *)(&(this->m_pool).field_0x0 + uVar1 * 0x14);
-      if ((uint)(byte)(&(this->m_pool).field_0x11)[uVar1 * 0x14] == param_4->type) {
+      if ((uint)(byte)(&(this->m_pool).field_0x11)[uVar1 * 0x14] == functor->type) {
         uVar2 = this_00->m_zoneIndex;
         if (this_00->m_zoneIndex != 0) {
           DB_Zones_GetZoneFlagsFromIndex(uVar2);
@@ -360,9 +359,9 @@ DB_AssetEntryPool::MutableForEachInBlock<AssetNameDumpFunctor>
         }
         Com_Printf(0,"%s: %s (%s 0x%x)\n");
       }
-      uVar1 = 0x8000000000000000 >> ((byte)LZCOUNT(param_2) & 0x3f);
-      bVar4 = uVar1 != param_2;
-      param_2 = param_2 ^ uVar1;
+      uVar1 = 0x8000000000000000 >> ((byte)LZCOUNT(blockData) & 0x3f);
+      bVar4 = uVar1 != blockData;
+      blockData = blockData ^ uVar1;
     } while (bVar4);
   }
   return;
@@ -373,8 +372,8 @@ DB_AssetEntryPool::MutableForEachInBlock<AssetNameDumpFunctor>
 
 void __thiscall
 DB_AssetEntryPool::MutableForEachInBlock<MaterialDumpTotals>
-          (DB_AssetEntryPool *this,DB_AssetEntryFlags *param_1,ulong64 param_2,uint param_3,
-          MaterialDumpTotals *param_4)
+          (DB_AssetEntryPool *this,DB_AssetEntryFlags *flags,ulong64 blockData,uint blockOffset,
+          MaterialDumpTotals *functor)
 
 {
   longlong *plVar1;
@@ -383,7 +382,7 @@ DB_AssetEntryPool::MutableForEachInBlock<MaterialDumpTotals>
   ulonglong uVar4;
   bool bVar5;
   
-  if (0x5d9ff < param_3) {
+  if (0x5d9ff < blockOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",0x7e,
                        ASSERT_TYPE_ASSERT,
@@ -391,9 +390,9 @@ DB_AssetEntryPool::MutableForEachInBlock<MaterialDumpTotals>
                        "blockOffset doesn\'t index assetEntryPool_t::num_elements\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 != 0) {
+  if (blockData != 0) {
     do {
-      uVar3 = (int)LZCOUNT(param_2) + param_3;
+      uVar3 = (int)LZCOUNT(blockData) + blockOffset;
       if (0x5d9ff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
@@ -419,7 +418,7 @@ DB_AssetEntryPool::MutableForEachInBlock<MaterialDumpTotals>
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      if (((param_1->m_flags).m_data[uVar3 >> 6] & uVar4) == 0) {
+      if (((flags->m_flags).m_data[uVar3 >> 6] & uVar4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
                            0x87,ASSERT_TYPE_ASSERT,"(flags.Test( assetIndex ))","%s");
@@ -443,15 +442,15 @@ DB_AssetEntryPool::MutableForEachInBlock<MaterialDumpTotals>
                              0x74,ASSERT_TYPE_ASSERT,"(mat->techniqueSet)","%s");
         }
         DB_Zones_GetZoneNameFromIndex(*(ushort *)((longlong)plVar1 + 0x12) & 0x7ff);
-        param_4->count = param_4->count + 1;
+        functor->count = functor->count + 1;
         if ((*(byte *)(lVar2 + 0x1a) >> 4 & 1) != 0) {
-          param_4->hasStreamedImages = param_4->hasStreamedImages + 1;
+          functor->hasStreamedImages = functor->hasStreamedImages + 1;
         }
         Com_Printf(0x10,"%60s %20s %14d %14d\n");
       }
-      uVar4 = 0x8000000000000000 >> ((byte)LZCOUNT(param_2) & 0x3f);
-      bVar5 = uVar4 != param_2;
-      param_2 = param_2 ^ uVar4;
+      uVar4 = 0x8000000000000000 >> ((byte)LZCOUNT(blockData) & 0x3f);
+      bVar5 = uVar4 != blockData;
+      blockData = blockData ^ uVar4;
     } while (bVar5);
   }
   return;
@@ -469,10 +468,10 @@ void __cdecl DB_DebugDump_DumpMaterials(void)
   DB_AssetEntryPool *pDVar1;
   uint uVar2;
   DB_AssetEntryFlags *pDVar3;
-  uint uVar4;
+  uint blockOffset;
   MaterialDumpTotals local_res8;
   
-  uVar4 = 0;
+  blockOffset = 0;
   local_res8.hasStreamedImages = 0;
   local_res8.count = 0;
   Com_Printf(0x10,"\n\n");
@@ -481,11 +480,11 @@ void __cdecl DB_DebugDump_DumpMaterials(void)
   this = DB_GetAssetEntryPool();
   pDVar1 = DB_GetAssetEntryPool();
   pDVar3 = &pDVar1->m_allocatedFlags;
-  uVar2 = uVar4;
+  uVar2 = blockOffset;
   do {
     DB_AssetEntryPool::MutableForEachInBlock<MaterialDumpTotals>
-              (this,&pDVar1->m_allocatedFlags,(pDVar3->m_flags).m_data[0],uVar4,&local_res8);
-    uVar4 = uVar4 + 0x40;
+              (this,&pDVar1->m_allocatedFlags,(pDVar3->m_flags).m_data[0],blockOffset,&local_res8);
+    blockOffset = blockOffset + 0x40;
     uVar2 = uVar2 + 1;
     pDVar3 = (DB_AssetEntryFlags *)((pDVar3->m_flags).m_data + 1);
   } while (uVar2 < 0x1768);
@@ -527,21 +526,21 @@ void __cdecl DB_DebugDump_DumpMaterials(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __thiscall AssetDumpFunctor::operator()(AssetDumpFunctor *this,DB_AssetEntry *param_1)
+void __thiscall AssetDumpFunctor::operator()(AssetDumpFunctor *this,DB_AssetEntry *assetEntry)
 
 {
-  uint uVar1;
-  char *pcVar2;
+  uint index;
+  char *pcVar1;
+  byte bVar2;
   byte bVar3;
-  byte bVar4;
-  longlong lVar5;
+  longlong lVar4;
   undefined1 auStackY_a8 [32];
   char local_58 [8];
   undefined1 local_50;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (this->zoneIndex == param_1->m_zoneIndex) {
+  if (this->zoneIndex == assetEntry->m_zoneIndex) {
     if (this->table == (DB_AssetEntryTable *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_debug_dump.cpp",0xb1,
@@ -552,38 +551,38 @@ void __thiscall AssetDumpFunctor::operator()(AssetDumpFunctor *this,DB_AssetEntr
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_debug_dump.cpp",0xb2,
                          ASSERT_TYPE_ASSERT,"(zoneName)","%s");
     }
-    pcVar2 = DB_AssetEntry::GetName(param_1);
-    if (pcVar2 == (char *)0x0) {
+    pcVar1 = DB_AssetEntry::GetName(assetEntry);
+    if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_debug_dump.cpp",0xb5,
                          ASSERT_TYPE_ASSERT,"(name)","%s");
     }
-    if (0x70 < param_1->m_type) {
+    if (0x70 < assetEntry->m_type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                          "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
     }
-    if (*(longlong *)(&g_assetNames + (ulonglong)param_1->m_type * 8) == 0) {
+    if (*(longlong *)(&g_assetNames + (ulonglong)assetEntry->m_type * 8) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_debug_dump.cpp",0xb8,
                          ASSERT_TYPE_ASSERT,"(typeName)","%s");
     }
-    uVar1 = DB_GetAssetEntryIndex(param_1);
-    DB_AssetEntryFlags::Test(&this->table->m_headEntries,uVar1);
-    bVar4 = 7;
-    lVar5 = 0;
+    index = DB_GetAssetEntryIndex(assetEntry);
+    DB_AssetEntryFlags::Test(&this->table->m_headEntries,index);
+    bVar3 = 7;
+    lVar4 = 0;
     do {
-      bVar3 = '\x01' << (bVar4 & 0x1f);
-      if (bVar3 == 0) {
+      bVar2 = '\x01' << (bVar3 & 0x1f);
+      if (bVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentry.h",0x42,
                            ASSERT_TYPE_ASSERT,"(testFlag != 0)","%s");
       }
-      bVar4 = bVar4 - 1;
-      local_58[lVar5] = ((bVar3 & param_1->m_inuse) != 0) + '0';
-      lVar5 = lVar5 + 1;
-    } while (lVar5 < 8);
+      bVar3 = bVar3 - 1;
+      local_58[lVar4] = ((bVar2 & assetEntry->m_inuse) != 0) + '0';
+      lVar4 = lVar4 + 1;
+    } while (lVar4 < 8);
     local_50 = 0;
     Com_Printf(0x10,"%-100s %-20s %-20s %-8s %-10s 0x%016zx\n");
   }
@@ -595,25 +594,25 @@ void __thiscall AssetDumpFunctor::operator()(AssetDumpFunctor *this,DB_AssetEntr
 
 /* WARNING: Removing unreachable block (ram,0x000140c1346e) */
 
-void __cdecl DB_DebugDump_DumpAssets(DB_AssetEntryTable *param_1)
+void __cdecl DB_DebugDump_DumpAssets(DB_AssetEntryTable *assetTable)
 
 {
   bool bVar1;
   DB_AssetEntryPool *this;
   DB_AssetEntryPool *pDVar2;
   uint uVar3;
-  uint uVar4;
-  DB_AssetEntryFlags *pDVar5;
-  uint uVar6;
+  uint zoneIndex;
+  DB_AssetEntryFlags *pDVar4;
+  uint blockOffset;
   AssetDumpFunctor local_48;
   
-  uVar4 = 0;
+  zoneIndex = 0;
   do {
-    if ((uVar4 == 0) || (bVar1 = DB_Zones_IsValidZoneIndex(uVar4), bVar1)) {
-      local_48.table = param_1;
-      local_48.zoneIndex = uVar4;
-      local_48.zoneName = DB_Zones_GetZoneNameFromIndex(uVar4);
-      DB_Zones_GetZoneNameFromIndex(uVar4);
+    if ((zoneIndex == 0) || (bVar1 = DB_Zones_IsValidZoneIndex(zoneIndex), bVar1)) {
+      local_48.table = assetTable;
+      local_48.zoneIndex = zoneIndex;
+      local_48.zoneName = DB_Zones_GetZoneNameFromIndex(zoneIndex);
+      DB_Zones_GetZoneNameFromIndex(zoneIndex);
       Com_Printf(0x10,"=== %s ===\n");
       Com_Printf(0x10,"%-60s %-20s %-20s %-8s %-10s\n");
       Com_Printf(0x10,
@@ -621,20 +620,21 @@ void __cdecl DB_DebugDump_DumpAssets(DB_AssetEntryTable *param_1)
                 );
       this = DB_GetAssetEntryPool();
       pDVar2 = DB_GetAssetEntryPool();
-      uVar6 = 0;
+      blockOffset = 0;
       uVar3 = 0;
-      pDVar5 = &pDVar2->m_allocatedFlags;
+      pDVar4 = &pDVar2->m_allocatedFlags;
       do {
         DB_AssetEntryPool::ForEachInBlock<AssetDumpFunctor>
-                  (this,&pDVar2->m_allocatedFlags,(pDVar5->m_flags).m_data[0],uVar6,&local_48);
-        uVar6 = uVar6 + 0x40;
+                  (this,&pDVar2->m_allocatedFlags,(pDVar4->m_flags).m_data[0],blockOffset,&local_48)
+        ;
+        blockOffset = blockOffset + 0x40;
         uVar3 = uVar3 + 1;
-        pDVar5 = (DB_AssetEntryFlags *)((pDVar5->m_flags).m_data + 1);
+        pDVar4 = (DB_AssetEntryFlags *)((pDVar4->m_flags).m_data + 1);
       } while (uVar3 < 0x1768);
     }
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 0x7a4);
-  DB_AssetEntryTable::GetNumCollisions(param_1);
+    zoneIndex = zoneIndex + 1;
+  } while (zoneIndex < 0x7a4);
+  DB_AssetEntryTable::GetNumCollisions(assetTable);
   Com_Printf(0x10,"Num Hash Collisions: %u\n");
   return;
 }
@@ -645,26 +645,26 @@ void __cdecl DB_DebugDump_DumpAssets(DB_AssetEntryTable *param_1)
 /* WARNING: Removing unreachable block (ram,0x000140c132db) */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_DebugDump_DumpAssetNames(XAssetType param_1)
+void __cdecl DB_DebugDump_DumpAssetNames(XAssetType type)
 
 {
   DB_AssetEntryPool *this;
   DB_AssetEntryPool *pDVar1;
   uint uVar2;
   DB_AssetEntryFlags *pDVar3;
-  uint uVar4;
+  uint blockOffset;
   AssetNameDumpFunctor local_res8 [2];
   
-  local_res8[0].type = param_1;
+  local_res8[0].type = type;
   this = DB_GetAssetEntryPool();
   pDVar1 = DB_GetAssetEntryPool();
-  uVar4 = 0;
+  blockOffset = 0;
   uVar2 = 0;
   pDVar3 = &pDVar1->m_allocatedFlags;
   do {
     DB_AssetEntryPool::MutableForEachInBlock<AssetNameDumpFunctor>
-              (this,&pDVar1->m_allocatedFlags,(pDVar3->m_flags).m_data[0],uVar4,local_res8);
-    uVar4 = uVar4 + 0x40;
+              (this,&pDVar1->m_allocatedFlags,(pDVar3->m_flags).m_data[0],blockOffset,local_res8);
+    blockOffset = blockOffset + 0x40;
     uVar2 = uVar2 + 1;
     pDVar3 = (DB_AssetEntryFlags *)((pDVar3->m_flags).m_data + 1);
   } while (uVar2 < 0x1768);

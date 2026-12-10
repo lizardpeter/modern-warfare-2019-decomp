@@ -16,28 +16,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140FA48F0  BG_AnimationState_Get5PointAimsetNode  (bgame/bg_animstate_load_obj.cpp:38)
 
-char * __cdecl BG_AnimationState_Get5PointAimsetNode(uint param_1)
+char * __cdecl BG_AnimationState_Get5PointAimsetNode(uint index)
 
 {
-  if (4 < param_1) {
+  if (4 < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate_load_obj.cpp",0x27
                        ,ASSERT_TYPE_ASSERT,"(index < 5)","%s");
   }
-  return aimsetNodeNames_5point[param_1];
+  return aimsetNodeNames_5point[index];
 }
 
 
 // 140FA4960  BG_AnimationState_Get9PointAimsetNode  (bgame/bg_animstate_load_obj.cpp:44)
 
-char * __cdecl BG_AnimationState_Get9PointAimsetNode(uint param_1)
+char * __cdecl BG_AnimationState_Get9PointAimsetNode(uint index)
 
 {
-  if (7 < param_1) {
+  if (7 < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate_load_obj.cpp",0x2d
                        ,ASSERT_TYPE_ASSERT,"(index < 8)","%s");
   }
-  return aimsetNodeNames_9point[param_1];
+  return aimsetNodeNames_9point[index];
 }
 

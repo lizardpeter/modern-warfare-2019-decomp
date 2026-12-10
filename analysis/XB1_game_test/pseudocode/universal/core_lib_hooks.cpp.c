@@ -6,7 +6,7 @@
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Com_PrintHandler(CorePrintType param_1,char *param_2,char *param_3)
+void __cdecl Com_PrintHandler(CorePrintType printType,char *fmt,char *vargs)
 
 {
   undefined1 auStackY_1048 [32];
@@ -16,15 +16,15 @@ void __cdecl Com_PrintHandler(CorePrintType param_1,char *param_2,char *param_3)
   
   uStack_10 = 0x141856c1c;
   local_18 = __security_cookie ^ (ulonglong)auStackY_1048;
-  Com_vsprintf_truncate(local_1018,0x1000,0x1000,param_2,param_3);
-  if (param_1 == CORE_PRINT_TYPE_ERROR) {
+  Com_vsprintf_truncate(local_1018,0x1000,0x1000,fmt,vargs);
+  if (printType == CORE_PRINT_TYPE_ERROR) {
     Com_PrintError(0,"ERROR: %s");
   }
-  else if (param_1 == CORE_PRINT_TYPE_WARNING) {
+  else if (printType == CORE_PRINT_TYPE_WARNING) {
     Com_PrintWarning(0,"WARNING: %s");
   }
   else {
-    if (param_1 != CORE_PRINT_TYPE_INFO) {
+    if (printType != CORE_PRINT_TYPE_INFO) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\core_lib_hooks.cpp",0x24,
                          ASSERT_TYPE_SANITY,"( false )","%s");
@@ -37,7 +37,7 @@ void __cdecl Com_PrintHandler(CorePrintType param_1,char *param_2,char *param_3)
 
 // 141856BD0  Com_ErrorHandler  (universal/core_lib_hooks.cpp:41)
 
-void __cdecl Com_ErrorHandler(char *param_1,int param_2,char *param_3)
+void __cdecl Com_ErrorHandler(char *file,int line,char *message)
 
 {
   Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x14416e138);
@@ -60,8 +60,8 @@ void __cdecl Com_ErrorHandler(char *param_1,int param_2,char *param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 bool __cdecl
-Com_AssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,char *param_5,
-                 char *param_6)
+Com_AssertHandler(char *filename,int line,AssertType type,char *expression,char *message,
+                 char *originalFmt)
 
 {
   byte *pbVar1;
@@ -70,10 +70,10 @@ Com_AssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,cha
   undefined1 uVar4;
   bool bVar5;
   BOOL BVar6;
-  scrContext_t *psVar7;
-  char *pcVar8;
-  longlong lVar9;
-  char *pcVar10;
+  scrContext_t *scrContext;
+  char *pcVar7;
+  longlong lVar8;
+  char *pcVar9;
   undefined1 auStackY_138 [32];
   char acStack_c8 [128];
   ulonglong uStack_48;
@@ -82,21 +82,21 @@ Com_AssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,cha
   acStack_c8[0] = '\0';
   Sys_EnterCriticalSection(CRITSECT_ASSERT);
   checksum = 0;
-  bVar2 = *param_4;
-  pbVar1 = (byte *)param_4;
+  bVar2 = *expression;
+  pbVar1 = (byte *)expression;
   while (bVar2 != 0) {
     pbVar1 = pbVar1 + 1;
     checksum = checksum * 0x1000193 ^ (uint)bVar2;
     bVar2 = *pbVar1;
   }
-  bVar2 = *param_6;
+  bVar2 = *originalFmt;
   while (bVar2 != 0) {
-    param_6 = param_6 + 1;
+    originalFmt = originalFmt + 1;
     checksum = checksum * 0x1000193 ^ (uint)bVar2;
-    bVar2 = *param_6;
+    bVar2 = *originalFmt;
   }
-  if ((*param_4 == 0) || (pcVar10 = "\n\t", *param_5 == '\0')) {
-    pcVar10 = "";
+  if ((*expression == 0) || (pcVar9 = "\n\t", *message == '\0')) {
+    pcVar9 = "";
   }
   Com_sprintf_truncate
             (outputDebugString,0x400,
@@ -105,8 +105,8 @@ Com_AssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,cha
   BVar6 = IsDebuggerPresent();
   if (BVar6 == 0) {
     if (g_isHandlingAssert != 0) {
-      BB_Alert(param_1,param_2,"assert",checksum,param_5,-1,acStack_c8,0x80,(void *)0x0);
-      BuildAssertMessage(checksum,param_4,pcVar10,param_5,param_1,param_2,param_3,3,
+      BB_Alert(filename,line,"assert",checksum,message,-1,acStack_c8,0x80,(void *)0x0);
+      BuildAssertMessage(checksum,expression,pcVar9,message,filename,line,type,3,
                          s_recursiveAssertMessage,0x1000,acStack_c8);
       if (g_isHandlingAssert == 1) {
         g_isHandlingAssert = 2;
@@ -128,24 +128,24 @@ Com_AssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,cha
       Sys_Error((ObfuscateErrorText)0x143c190d4);
     }
     g_isHandlingAssert = 1;
-    for (psVar7 = ScriptContext_GetFirst(); psVar7 != (scrContext_t *)0x0;
-        psVar7 = ScriptContext_GetNext(psVar7)) {
-      Scr_VM_PrintCallstack(psVar7);
+    for (scrContext = ScriptContext_GetFirst(); scrContext != (scrContext_t *)0x0;
+        scrContext = ScriptContext_GetNext(scrContext)) {
+      Scr_VM_PrintCallstack(scrContext);
     }
-    lVar9 = 10;
+    lVar8 = 10;
     do {
       NET_RemoteDbgHostFrame();
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
-    pcVar8 = "<unknown>";
-    if (param_1 != (char *)0x0) {
-      pcVar8 = param_1;
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
+    pcVar7 = "<unknown>";
+    if (filename != (char *)0x0) {
+      pcVar7 = filename;
     }
-    for (pcVar8 = strstr(pcVar8,"\\"); pcVar8 != (char *)0x0; pcVar8 = strstr(pcVar8 + 1,"\\")) {
+    for (pcVar7 = strstr(pcVar7,"\\"); pcVar7 != (char *)0x0; pcVar7 = strstr(pcVar7 + 1,"\\")) {
     }
     Com_sprintf_truncate(s_sysErrorAssertMessage,0x1000,"\x1fExpression [0x%08X]: %s (%s:%d)\n");
-    BB_Alert(param_1,param_2,"assert",checksum,param_5,-1,acStack_c8,0x80,(void *)0x0);
-    BuildAssertMessage(checksum,param_4,pcVar10,param_5,param_1,param_2,param_3,3,s_assertMessage,
+    BB_Alert(filename,line,"assert",checksum,message,-1,acStack_c8,0x80,(void *)0x0);
+    BuildAssertMessage(checksum,expression,pcVar9,message,filename,line,type,3,s_assertMessage,
                        0x1000,acStack_c8);
     Com_Printf(1,"ASSERTBEGIN -------------------------------------------------------------------\n"
               );
@@ -155,8 +155,8 @@ Com_AssertHandler(char *param_1,int param_2,AssertType param_3,char *param_4,cha
     Com_LogFileFlush();
     bVar5 = Sys_IsMainThread();
     if (bVar5) {
-      pcVar10 = va("\x1f%s");
-      SV_Demo_AutoSave(ASSERT,pcVar10,0,true);
+      pcVar9 = va("\x1f%s");
+      SV_Demo_AutoSave(ASSERT,pcVar9,0,true);
     }
     if (AssertCallback != (_func___cdecl_void *)0x0) {
       (*AssertCallback)();

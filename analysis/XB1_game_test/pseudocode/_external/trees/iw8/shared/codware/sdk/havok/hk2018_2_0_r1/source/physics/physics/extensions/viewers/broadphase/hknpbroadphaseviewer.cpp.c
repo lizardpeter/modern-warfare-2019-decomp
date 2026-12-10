@@ -4,7 +4,7 @@
 
 Var * __thiscall
 hkReflect::Var::Var<hknpBroadPhaseViewer::Options_const_>
-          (Var *this,Options *param_1,UnusedType param_2)
+          (Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -16,13 +16,13 @@ hkReflect::Var::Var<hknpBroadPhaseViewer::Options_const_>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpBroadPhaseViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpBroadPhaseViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -45,7 +45,7 @@ hkReflect::Var::Var<hknpBroadPhaseViewer::Options_const_>
 // 142FEFBC0  Var<hknpBroadPhaseViewer::Options>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hknpBroadPhaseViewer::Options>(Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hknpBroadPhaseViewer::Options>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -57,13 +57,13 @@ hkReflect::Var::Var<hknpBroadPhaseViewer::Options>(Var *this,Options *param_1,Un
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpBroadPhaseViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpBroadPhaseViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -86,19 +86,19 @@ hkReflect::Var::Var<hknpBroadPhaseViewer::Options>(Var *this,Options *param_1,Un
 // 142FEFEE0  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/broadphase/hknpbroadphaseviewer.cpp:22)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpBroadPhaseViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpBroadPhaseViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   Options local_res10 [12];
   Var local_28;
   
   local_res10[0].m_colorByLayer = false;
   local_res10[0].m_showPreviousAabbs = false;
-  pVVar1 = hkReflect::Var::Var<hknpBroadPhaseViewer::Options>(&local_28,local_res10,(UnusedType)0x0)
-  ;
+  options = hkReflect::Var::Var<hknpBroadPhaseViewer::Options>
+                      (&local_28,local_res10,(UnusedType)0x0);
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Broad Phase",create,pVVar1,(hkProcessRegisterFlags)0x0);
+                    (factory,"Physics/Broad Phase",create,options,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -109,7 +109,7 @@ void __cdecl hknpBroadPhaseViewer::registerViewer(hkProcessFactory *param_1)
 
 hkProcess * __cdecl
 hknpBroadPhaseViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *optionsVar)
 
 {
   hkMemoryRouter *phVar1;
@@ -125,26 +125,27 @@ hknpBroadPhaseViewer::create
   phVar2 = (hknpViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
   phVar4 = (hknpViewer *)0x0;
   if (phVar2 != (hknpViewer *)0x0) {
-    local_18.m_begin = *(hkProcessContext ***)param_1;
-    local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+    local_18.m_begin = *(hkProcessContext ***)contexts;
+    local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
     hknpViewer::hknpViewer(phVar2,&local_18);
     phVar2->_padding_ = (longlong)vftable_for_hkReferencedObject_;
     phVar2->_padding_ = (longlong)vftable_for_hkProcess_;
     *(undefined2 *)&phVar2[1]._padding_ = 0;
     phVar4 = phVar2;
   }
-  if ((param_2->m_addr != (void *)0x0) &&
+  if ((optionsVar->m_addr != (void *)0x0) &&
      (pOVar3 = hkReflect::upCast<hknpBroadPhaseViewer::Options,void>
-                         (param_2->m_addr,(param_2->m_type).m_type), pOVar3 != (Options *)0x0)) {
+                         (optionsVar->m_addr,(optionsVar->m_type).m_type), pOVar3 != (Options *)0x0)
+     ) {
     *(Options *)&phVar4[1]._padding_ = *pOVar3;
   }
   phVar2 = (hknpViewer *)&phVar4->_padding_;
   if (phVar4 == (hknpViewer *)0x0) {
     phVar2 = (hknpViewer *)0x0;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&optionsVar->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)optionsVar->m_impl & 0xfffffffffffffffe));
   }
   return (hkProcess *)phVar2;
 }
@@ -157,7 +158,7 @@ hknpBroadPhaseViewer::create
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpBroadPhaseViewer::step(hknpBroadPhaseViewer *this,float param_1)
+void __thiscall hknpBroadPhaseViewer::step(hknpBroadPhaseViewer *this,float deltaTime)
 
 {
   longlong lVar1;
@@ -187,8 +188,8 @@ void __thiscall hknpBroadPhaseViewer::step(hknpBroadPhaseViewer *this,float para
   undefined1 auVar24 [64];
   float fVar25;
   float fVar26;
-  float fVar27;
-  float fVar28;
+  float v;
+  float s;
   undefined1 auStackY_1f8 [32];
   byte local_1b8;
   int local_1b4;
@@ -212,7 +213,7 @@ void __thiscall hknpBroadPhaseViewer::step(hknpBroadPhaseViewer *this,float para
   ulonglong local_98;
   
   auVar24._4_60_ = in_register_00001244;
-  auVar24._0_4_ = param_1;
+  auVar24._0_4_ = deltaTime;
   local_98 = __security_cookie ^ (ulonglong)auStackY_1f8;
   auVar24 = ZEXT1664(auVar24._0_16_);
   local_1a0 = this;
@@ -235,8 +236,8 @@ void __thiscall hknpBroadPhaseViewer::step(hknpBroadPhaseViewer *this,float para
           if (local_1b4 != -1) {
             fVar25 = 1.0;
             fVar26 = 0.618034;
-            fVar27 = 0.95;
-            fVar28 = 0.8;
+            v = 0.95;
+            s = 0.8;
             local_198 = local_188;
             local_1a8 = local_188;
             hVar12 = local_188;
@@ -396,8 +397,7 @@ LAB_142ff0372:
         auVar2 = vsubps_avx(ZEXT416((uint)((float)local_1b8 * fVar26)),auVar22);
         local_1a8._4_4_ = local_1a8._4_4_;
         local_1a8._0_4_ = fVar25;
-        local_1b0[0] = hkColor::rgbFromHSV((float)(~auVar21._0_4_ & auVar2._0_4_),fVar28,fVar27,
-                                           fVar25);
+        local_1b0[0] = hkColor::rgbFromHSV((float)(~auVar21._0_4_ & auVar2._0_4_),s,v,fVar25);
       }
       auVar21 = vpshufb_avx(*(undefined1 (*) [16])(lVar13 + 0x50),
                             *(undefined1 (*) [16])(lVar11 + 0x590));
@@ -466,12 +466,12 @@ int __thiscall hknpBroadPhaseViewer::getProcessTag(hknpBroadPhaseViewer *this)
 
 // 142FEFCA0  upCast<hknpBroadPhaseViewer::Options,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-Options * __cdecl hkReflect::upCast<hknpBroadPhaseViewer::Options,void>(void *param_1,Type *param_2)
+Options * __cdecl hkReflect::upCast<hknpBroadPhaseViewer::Options,void>(void *object,Type *srcType)
 
 {
   Options *pOVar1;
   
-  pOVar1 = upCast<void>(param_1,param_2,(Type *)&hknpBroadPhaseViewer::Options::typeData);
+  pOVar1 = upCast<void>(object,srcType,(Type *)&hknpBroadPhaseViewer::Options::typeData);
   return pOVar1;
 }
 
@@ -494,20 +494,20 @@ hknpBroadPhaseViewer::getProcessOptions(hknpBroadPhaseViewer *this,Var *__return
 
 hkResult __thiscall
 hknpBroadPhaseViewer::tweakProcessOptions
-          (hknpBroadPhaseViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+          (hknpBroadPhaseViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
   hkResult hVar1;
-  Var *pVVar2;
+  Var *object;
   hkHashMap<hkStringPtr,hkReflect::Var> *in_R8;
   UnusedType local_res8;
   Var local_28;
   
-  pVVar2 = hkReflect::Var::Var<hknpBroadPhaseViewer::Options>
+  object = hkReflect::Var::Var<hknpBroadPhaseViewer::Options>
                      (&local_28,(Options *)&this->_padding_,local_res8);
-  hVar1 = hkVdbSerialize::applyObjectTweaks(pVVar2,in_R8);
-  *(int *)param_1 = hVar1.m_code;
-  return (hkResult)(int)param_1;
+  hVar1 = hkVdbSerialize::applyObjectTweaks(object,in_R8);
+  *(int *)tweakedValues = hVar1.m_code;
+  return (hkResult)(int)tweakedValues;
 }
 
 

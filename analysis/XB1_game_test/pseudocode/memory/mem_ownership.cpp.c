@@ -40,7 +40,7 @@ void __cdecl Mem_Ownership_Reset(void)
 /* WARNING: Removing unreachable block (ram,0x000140b5e6e6) */
 /* WARNING: Removing unreachable block (ram,0x000140b5e7c8) */
 
-void __cdecl Mem_Ownership_AllocAcquire(MemOwnershipType param_1)
+void __cdecl Mem_Ownership_AllocAcquire(MemOwnershipType ownershipType)
 
 {
   MemOwnershipHandle *pMVar1;
@@ -48,7 +48,7 @@ void __cdecl Mem_Ownership_AllocAcquire(MemOwnershipType param_1)
   bool bVar3;
   uint uVar4;
   
-  uVar4 = (uint)(char)param_1;
+  uVar4 = (uint)(char)ownershipType;
   if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_ownership.cpp",0x1c,
@@ -117,16 +117,16 @@ void __cdecl Mem_Ownership_AllocAcquire(MemOwnershipType param_1)
 
 /* WARNING: Removing unreachable block (ram,0x000140b5ea59) */
 
-void __cdecl Mem_Ownership_AllocRelease(MemOwnershipType param_1)
+void __cdecl Mem_Ownership_AllocRelease(MemOwnershipType ownershipType)
 
 {
-  MemOwnershipHandle *pMVar1;
-  bool bVar2;
-  int iVar3;
-  uint uVar4;
+  MemOwnershipHandle *target;
+  bool bVar1;
+  int iVar2;
+  uint uVar3;
   
-  uVar4 = (uint)(char)param_1;
-  if (2 < uVar4) {
+  uVar3 = (uint)(char)ownershipType;
+  if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_ownership.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,
@@ -135,17 +135,17 @@ void __cdecl Mem_Ownership_AllocRelease(MemOwnershipType param_1)
                        "ownershipType doesn\'t index static_cast<uint>( MemOwnershipType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  pMVar1 = s_memOwnershipTypeHandles + uVar4;
-  if (s_memOwnershipTypeHandles[uVar4].nesting != 0) {
-    s_memOwnershipTypeHandles[uVar4].nesting = s_memOwnershipTypeHandles[uVar4].nesting - 1;
-    bVar2 = Sys_IsMainThread();
-    if (bVar2) {
-      if (s_memOwnershipTypeHandles[uVar4].nesting == 0) {
+  target = s_memOwnershipTypeHandles + uVar3;
+  if (s_memOwnershipTypeHandles[uVar3].nesting != 0) {
+    s_memOwnershipTypeHandles[uVar3].nesting = s_memOwnershipTypeHandles[uVar3].nesting - 1;
+    bVar1 = Sys_IsMainThread();
+    if (bVar1) {
+      if (s_memOwnershipTypeHandles[uVar3].nesting == 0) {
         LOCK();
-        iVar3 = pMVar1->owner;
-        pMVar1->owner = 0;
+        iVar2 = target->owner;
+        target->owner = 0;
         UNLOCK();
-        if (iVar3 != 1) {
+        if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_ownership.cpp",0x65,
                              ASSERT_TYPE_ASSERT,"(previousOwner == MEM_OWNER_CLIENT)",
@@ -153,7 +153,7 @@ void __cdecl Mem_Ownership_AllocRelease(MemOwnershipType param_1)
                             );
         }
       }
-      else if (pMVar1->owner != 1) {
+      else if (target->owner != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_ownership.cpp",0x60,
                            ASSERT_TYPE_ASSERT,"(handle->owner == MEM_OWNER_CLIENT)",
@@ -162,15 +162,15 @@ void __cdecl Mem_Ownership_AllocRelease(MemOwnershipType param_1)
       }
     }
     else {
-      bVar2 = Sys_IsServerThread();
-      if (!bVar2) {
+      bVar1 = Sys_IsServerThread();
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_ownership.cpp",0x76,
                            ASSERT_TYPE_ASSERT,"","Unsupported thread for memory ownership");
       }
-      if (s_memOwnershipTypeHandles[uVar4].nesting == 0) {
-        iVar3 = Sys_InterlockedExchange(&pMVar1->owner,0);
-        if (iVar3 != 2) {
+      if (s_memOwnershipTypeHandles[uVar3].nesting == 0) {
+        iVar2 = Sys_InterlockedExchange(&target->owner,0);
+        if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_ownership.cpp",0x71,
                              ASSERT_TYPE_ASSERT,"(previousOwner == MEM_OWNER_SERVER)",
@@ -178,7 +178,7 @@ void __cdecl Mem_Ownership_AllocRelease(MemOwnershipType param_1)
                             );
         }
       }
-      else if (pMVar1->owner != 2) {
+      else if (target->owner != 2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_ownership.cpp",0x6c,
                            ASSERT_TYPE_ASSERT,"(handle->owner == MEM_OWNER_SERVER)",
@@ -197,20 +197,20 @@ void __cdecl Mem_Ownership_AllocRelease(MemOwnershipType param_1)
 
 // 140B5F060  Sys_InterlockedExchange  (qcommon/threads_interlock_pc.h:92)
 
-int __cdecl Sys_InterlockedExchange(long *param_1,int param_2)
+int __cdecl Sys_InterlockedExchange(long *target,int value)
 
 {
   int iVar1;
   
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)target & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x5d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  iVar1 = *param_1;
-  *param_1 = param_2;
+  iVar1 = *target;
+  *target = value;
   UNLOCK();
   return iVar1;
 }
@@ -218,14 +218,14 @@ int __cdecl Sys_InterlockedExchange(long *param_1,int param_2)
 
 // 140B5EC50  Mem_Ownership_AllocVerify  (memory/mem_ownership.cpp:124)
 
-void __cdecl Mem_Ownership_AllocVerify(MemOwnershipType param_1)
+void __cdecl Mem_Ownership_AllocVerify(MemOwnershipType ownershipType)
 
 {
   MemOwnershipHandle *pMVar1;
   bool bVar2;
   uint uVar3;
   
-  uVar3 = (uint)(char)param_1;
+  uVar3 = (uint)(char)ownershipType;
   if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_ownership.cpp",0x1c,
@@ -280,12 +280,12 @@ void __cdecl Mem_Ownership_AllocVerify(MemOwnershipType param_1)
 
 // 140B5EE40  Mem_Ownership_CheckNone  (memory/mem_ownership.cpp:156)
 
-void __cdecl Mem_Ownership_CheckNone(MemOwnershipType param_1)
+void __cdecl Mem_Ownership_CheckNone(MemOwnershipType ownershipType)
 
 {
   uint uVar1;
   
-  uVar1 = (uint)(char)param_1;
+  uVar1 = (uint)(char)ownershipType;
   if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_ownership.cpp",0x1c,

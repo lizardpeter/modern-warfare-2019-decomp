@@ -98,7 +98,7 @@ void __thiscall hclSkinOperator::~hclSkinOperator(hclSkinOperator *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hclSkinOperator::execute(hclSkinOperator *this,hclOperatorExecutionData *param_1)
+void __thiscall hclSkinOperator::execute(hclSkinOperator *this,hclOperatorExecutionData *data)
 
 {
   float fVar1;
@@ -106,10 +106,13 @@ void __thiscall hclSkinOperator::execute(hclSkinOperator *this,hclOperatorExecut
   uint uVar3;
   int iVar4;
   longlong lVar5;
-  hclBuffer *phVar6;
-  hclBuffer *phVar7;
-  hclTransformSet *phVar8;
-  hkVector4f hVar9;
+  hclBuffer *bufferIn;
+  hclBuffer *bufferOut;
+  hclTransformSet *transformSetIn;
+  hkVector4f hVar6;
+  float fVar7;
+  float fVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
@@ -118,10 +121,10 @@ void __thiscall hclSkinOperator::execute(hclSkinOperator *this,hclOperatorExecut
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
+  __m128 *p_Var18;
   float fVar19;
   float fVar20;
-  __m128 *p_Var21;
+  float fVar21;
   float fVar22;
   float fVar23;
   float fVar24;
@@ -131,57 +134,54 @@ void __thiscall hclSkinOperator::execute(hclSkinOperator *this,hclOperatorExecut
   float fVar28;
   float fVar29;
   float fVar30;
-  float fVar31;
-  float fVar32;
-  float fVar33;
-  ulong64 uVar34;
-  uint uVar35;
-  hkMemoryRouter *phVar36;
-  hkMonitorStream *phVar37;
+  ulong64 uVar31;
+  uint uVar32;
+  hkMemoryRouter *phVar33;
+  hkMonitorStream *phVar34;
   __m128 *this_00;
-  char *pcVar38;
-  uint uVar39;
-  hkVector4f *phVar40;
-  hkMatrix4Impl<float> *phVar41;
-  undefined1 (*pauVar42) [16];
-  __m128 *p_Var43;
+  char *pcVar35;
+  uint uVar36;
+  hkVector4f *phVar37;
+  hkMatrix4Impl<float> *phVar38;
+  undefined1 (*pauVar39) [16];
+  __m128 *p_Var40;
   __m128 *this_01;
-  float *pfVar44;
-  byte bVar45;
-  int iVar46;
-  ulonglong uVar47;
+  float *pfVar41;
+  byte bVar42;
+  int iVar43;
+  ulonglong uVar44;
+  undefined1 auVar45 [16];
+  undefined1 auVar46 [16];
+  undefined1 auVar47 [16];
   undefined1 auVar48 [16];
   undefined1 auVar49 [16];
   undefined1 auVar50 [16];
-  undefined1 auVar51 [16];
+  __m128 _Var51;
   undefined1 auVar52 [16];
   undefined1 auVar53 [16];
-  __m128 _Var54;
+  undefined1 auVar54 [16];
   undefined1 auVar55 [16];
   undefined1 auVar56 [16];
   undefined1 auVar57 [16];
   undefined1 auVar58 [16];
   undefined1 auVar59 [16];
-  undefined1 auVar60 [16];
-  undefined1 auVar61 [16];
-  undefined1 auVar62 [16];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar63 [64];
+  undefined1 auVar60 [64];
   undefined1 in_ZMM7 [64];
   undefined1 in_ZMM8 [64];
   undefined1 in_ZMM9 [64];
+  undefined1 auVar61 [16];
+  undefined1 auVar62 [16];
+  undefined1 auVar63 [16];
+  undefined1 in_ZMM10 [64];
   undefined1 auVar64 [16];
   undefined1 auVar65 [16];
-  undefined1 auVar66 [16];
-  undefined1 in_ZMM10 [64];
+  undefined1 in_ZMM11 [64];
+  undefined1 auVar66 [64];
   undefined1 auVar67 [16];
   undefined1 auVar68 [16];
-  undefined1 in_ZMM11 [64];
-  undefined1 auVar69 [64];
-  undefined1 auVar70 [16];
-  undefined1 auVar71 [16];
   undefined1 in_ZMM12 [64];
-  undefined1 auVar72 [64];
+  undefined1 auVar69 [64];
   undefined1 auStackY_3c8 [32];
   uint uStack_398;
   hkMatrix4Impl<float> *phStack_390;
@@ -196,18 +196,19 @@ void __thiscall hclSkinOperator::execute(hclSkinOperator *this,hclOperatorExecut
   undefined1 auStack_68 [16];
   undefined1 auStack_58 [16];
   
-  lVar5 = *(longlong *)&param_1->m_clothInstance->m_buffers;
-  phVar6 = *(hclBuffer **)
-            (lVar5 + (longlong)
-                     *(int *)(*(longlong *)(lVar5 + (longlong)(int)this->m_inputBufferIndex * 8) +
-                             0x110) * 8);
-  phVar7 = *(hclBuffer **)
-            (lVar5 + (longlong)
-                     *(int *)(*(longlong *)(lVar5 + (longlong)(int)this->m_outputBufferIndex * 8) +
-                             0x110) * 8);
-  phVar8 = *(hclTransformSet **)
-            (*(longlong *)&param_1->m_clothInstance->m_transformSets +
-            (longlong)(int)this->m_transformSetIndex * 8);
+  lVar5 = *(longlong *)&data->m_clothInstance->m_buffers;
+  bufferIn = *(hclBuffer **)
+              (lVar5 + (longlong)
+                       *(int *)(*(longlong *)(lVar5 + (longlong)(int)this->m_inputBufferIndex * 8) +
+                               0x110) * 8);
+  bufferOut = *(hclBuffer **)
+               (lVar5 + (longlong)
+                        *(int *)(*(longlong *)(lVar5 + (longlong)(int)this->m_outputBufferIndex * 8)
+                                + 0x110) * 8);
+  transformSetIn =
+       *(hclTransformSet **)
+        (*(longlong *)&data->m_clothInstance->m_transformSets +
+        (longlong)(int)this->m_transformSetIndex * 8);
   if ((this->m_dualQuaternionSkinning).m_bool != '\0') {
     auStack_58 = in_ZMM6._0_16_;
     auStack_68 = in_ZMM7._0_16_;
@@ -217,523 +218,521 @@ void __thiscall hclSkinOperator::execute(hclSkinOperator *this,hclOperatorExecut
     auStack_a8 = in_ZMM11._0_16_;
     auStack_b8 = in_ZMM12._0_16_;
     uStack_c8 = __security_cookie ^ (ulonglong)auStackY_3c8;
-    iVar46 = *(int *)&(this->m_usedBoneGroupIds).field_0x8;
-    if (iVar46 < 1) {
-      iVar46 = *(int *)&(phVar8->m_transforms).field_0x8;
+    iVar43 = *(int *)&(this->m_usedBoneGroupIds).field_0x8;
+    if (iVar43 < 1) {
+      iVar43 = *(int *)&(transformSetIn->m_transforms).field_0x8;
     }
     else {
-      iVar46 = (uint)this->m_boneGroupSize * iVar46;
+      iVar43 = (uint)this->m_boneGroupSize * iVar43;
     }
-    if (iVar46 == 0) {
+    if (iVar43 == 0) {
       phStack_390 = (hkMatrix4Impl<float> *)0x0;
     }
     else {
-      phVar36 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar36 == (hkMemoryRouter *)0x0) {
-        phVar36 = hkMemoryRouter::s_fallbackRouter;
+      phVar33 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar33 == (hkMemoryRouter *)0x0) {
+        phVar33 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar39 = iVar46 * 0x40 + 0x7fU & 0xffffff80;
-      phStack_390 = (phVar36->m_stack).m_cur;
-      pcVar38 = (phStack_390->m_col0).m_quad.m128_i8 + (int)uVar39;
-      if (((phVar36->m_stack).m_slabSize < (int)uVar39) || ((phVar36->m_stack).m_end < pcVar38)) {
-        phStack_390 = hkLifoAllocator::allocateFromNewSlab(&phVar36->m_stack,uVar39);
+      uVar36 = iVar43 * 0x40 + 0x7fU & 0xffffff80;
+      phStack_390 = (phVar33->m_stack).m_cur;
+      pcVar35 = (phStack_390->m_col0).m_quad.m128_i8 + (int)uVar36;
+      if (((phVar33->m_stack).m_slabSize < (int)uVar36) || ((phVar33->m_stack).m_end < pcVar35)) {
+        phStack_390 = hkLifoAllocator::allocateFromNewSlab(&phVar33->m_stack,uVar36);
       }
       else {
-        (phVar36->m_stack).m_cur = pcVar38;
+        (phVar33->m_stack).m_cur = pcVar35;
       }
     }
-    phVar37 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar37 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(phVar37,"TtBuild composite matrices");
+    phVar34 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar34 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(phVar34,"TtBuild composite matrices");
     }
-    uVar39 = *(uint *)&(this->m_usedBoneGroupIds).field_0x8;
-    uVar3 = *(uint *)&(phVar8->m_transforms).field_0x8;
-    uVar47 = (ulonglong)uVar3;
-    pauVar42 = *(undefined1 (**) [16])&this->m_boneFromSkinMeshTransforms;
-    if ((int)uVar39 < 1) {
-      pfVar44 = *(float **)&phVar8->m_transforms;
+    uVar36 = *(uint *)&(this->m_usedBoneGroupIds).field_0x8;
+    uVar3 = *(uint *)&(transformSetIn->m_transforms).field_0x8;
+    uVar44 = (ulonglong)uVar3;
+    pauVar39 = *(undefined1 (**) [16])&this->m_boneFromSkinMeshTransforms;
+    if ((int)uVar36 < 1) {
+      pfVar41 = *(float **)&transformSetIn->m_transforms;
       if (uVar3 != 0) {
-        phVar40 = &phStack_390->m_col1;
+        phVar37 = &phStack_390->m_col1;
         do {
-          auVar52 = *pauVar42;
-          fVar1 = *pfVar44;
-          fVar10 = pfVar44[1];
-          fVar11 = pfVar44[2];
-          fVar12 = pfVar44[3];
-          fVar13 = pfVar44[4];
-          fVar14 = pfVar44[5];
-          fVar15 = pfVar44[6];
-          fVar16 = pfVar44[7];
-          fVar17 = pfVar44[8];
-          fVar18 = pfVar44[9];
-          fVar19 = pfVar44[10];
-          fVar20 = pfVar44[0xb];
-          fVar22 = (phVar7->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
-          fVar23 = (phVar7->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
-          fVar24 = (phVar7->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
-          fVar25 = (phVar7->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
-          auVar49 = vshufps_avx(auVar52,auVar52,0);
-          auVar66 = vshufps_avx(auVar52,auVar52,0x55);
-          auVar62 = vshufps_avx(auVar52,auVar52,0xaa);
-          auVar52 = pauVar42[1];
-          auVar71._0_4_ = auVar49._0_4_ * fVar1 + auVar66._0_4_ * fVar13 + auVar62._0_4_ * fVar17;
-          auVar71._4_4_ = auVar49._4_4_ * fVar10 + auVar66._4_4_ * fVar14 + auVar62._4_4_ * fVar18;
-          auVar71._8_4_ = auVar49._8_4_ * fVar11 + auVar66._8_4_ * fVar15 + auVar62._8_4_ * fVar19;
-          auVar71._12_4_ =
-               auVar49._12_4_ * fVar12 + auVar66._12_4_ * fVar16 + auVar62._12_4_ * fVar20;
-          auVar49 = vshufps_avx(auVar52,auVar52,0);
-          auVar66 = vshufps_avx(auVar52,auVar52,0x55);
-          auVar62 = vshufps_avx(auVar52,auVar52,0xaa);
-          auVar52 = pauVar42[2];
-          auVar68._0_4_ = auVar49._0_4_ * fVar1 + auVar66._0_4_ * fVar13 + auVar62._0_4_ * fVar17;
-          auVar68._4_4_ = auVar49._4_4_ * fVar10 + auVar66._4_4_ * fVar14 + auVar62._4_4_ * fVar18;
-          auVar68._8_4_ = auVar49._8_4_ * fVar11 + auVar66._8_4_ * fVar15 + auVar62._8_4_ * fVar19;
+          auVar49 = *pauVar39;
+          fVar1 = *pfVar41;
+          fVar7 = pfVar41[1];
+          fVar8 = pfVar41[2];
+          fVar9 = pfVar41[3];
+          fVar10 = pfVar41[4];
+          fVar11 = pfVar41[5];
+          fVar12 = pfVar41[6];
+          fVar13 = pfVar41[7];
+          fVar14 = pfVar41[8];
+          fVar15 = pfVar41[9];
+          fVar16 = pfVar41[10];
+          fVar17 = pfVar41[0xb];
+          fVar19 = (bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
+          fVar20 = (bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
+          fVar21 = (bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
+          fVar22 = (bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
+          auVar46 = vshufps_avx(auVar49,auVar49,0);
+          auVar63 = vshufps_avx(auVar49,auVar49,0x55);
+          auVar59 = vshufps_avx(auVar49,auVar49,0xaa);
+          auVar49 = pauVar39[1];
+          auVar68._0_4_ = auVar46._0_4_ * fVar1 + auVar63._0_4_ * fVar10 + auVar59._0_4_ * fVar14;
+          auVar68._4_4_ = auVar46._4_4_ * fVar7 + auVar63._4_4_ * fVar11 + auVar59._4_4_ * fVar15;
+          auVar68._8_4_ = auVar46._8_4_ * fVar8 + auVar63._8_4_ * fVar12 + auVar59._8_4_ * fVar16;
           auVar68._12_4_ =
-               auVar49._12_4_ * fVar12 + auVar66._12_4_ * fVar16 + auVar62._12_4_ * fVar20;
-          auVar49 = vshufps_avx(auVar52,auVar52,0);
-          auVar66 = vshufps_avx(auVar52,auVar52,0x55);
-          auVar62 = vshufps_avx(auVar52,auVar52,0xaa);
-          auVar52 = pauVar42[3];
-          auVar65._0_4_ = auVar49._0_4_ * fVar1 + auVar66._0_4_ * fVar13 + auVar62._0_4_ * fVar17;
-          auVar65._4_4_ = auVar49._4_4_ * fVar10 + auVar66._4_4_ * fVar14 + auVar62._4_4_ * fVar18;
-          auVar65._8_4_ = auVar49._8_4_ * fVar11 + auVar66._8_4_ * fVar15 + auVar62._8_4_ * fVar19;
+               auVar46._12_4_ * fVar9 + auVar63._12_4_ * fVar13 + auVar59._12_4_ * fVar17;
+          auVar46 = vshufps_avx(auVar49,auVar49,0);
+          auVar63 = vshufps_avx(auVar49,auVar49,0x55);
+          auVar59 = vshufps_avx(auVar49,auVar49,0xaa);
+          auVar49 = pauVar39[2];
+          auVar65._0_4_ = auVar46._0_4_ * fVar1 + auVar63._0_4_ * fVar10 + auVar59._0_4_ * fVar14;
+          auVar65._4_4_ = auVar46._4_4_ * fVar7 + auVar63._4_4_ * fVar11 + auVar59._4_4_ * fVar15;
+          auVar65._8_4_ = auVar46._8_4_ * fVar8 + auVar63._8_4_ * fVar12 + auVar59._8_4_ * fVar16;
           auVar65._12_4_ =
-               auVar49._12_4_ * fVar12 + auVar66._12_4_ * fVar16 + auVar62._12_4_ * fVar20;
-          auVar49 = vshufps_avx(auVar52,auVar52,0);
-          auVar66 = vshufps_avx(auVar52,auVar52,0x55);
-          fVar26 = (phVar7->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
-          fVar27 = (phVar7->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
-          fVar28 = (phVar7->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
-          fVar29 = (phVar7->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
-          auVar52 = vshufps_avx(auVar52,auVar52,0xaa);
-          fVar30 = (phVar7->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
-          fVar31 = (phVar7->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
-          fVar32 = (phVar7->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
-          fVar33 = (phVar7->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
-          auVar62._0_4_ =
-               auVar49._0_4_ * fVar1 + pfVar44[0xc] + auVar66._0_4_ * fVar13 +
-               auVar52._0_4_ * fVar17;
-          auVar62._4_4_ =
-               auVar49._4_4_ * fVar10 + pfVar44[0xd] + auVar66._4_4_ * fVar14 +
-               auVar52._4_4_ * fVar18;
-          auVar62._8_4_ =
-               auVar49._8_4_ * fVar11 + pfVar44[0xe] + auVar66._8_4_ * fVar15 +
-               auVar52._8_4_ * fVar19;
+               auVar46._12_4_ * fVar9 + auVar63._12_4_ * fVar13 + auVar59._12_4_ * fVar17;
+          auVar46 = vshufps_avx(auVar49,auVar49,0);
+          auVar63 = vshufps_avx(auVar49,auVar49,0x55);
+          auVar59 = vshufps_avx(auVar49,auVar49,0xaa);
+          auVar49 = pauVar39[3];
+          auVar62._0_4_ = auVar46._0_4_ * fVar1 + auVar63._0_4_ * fVar10 + auVar59._0_4_ * fVar14;
+          auVar62._4_4_ = auVar46._4_4_ * fVar7 + auVar63._4_4_ * fVar11 + auVar59._4_4_ * fVar15;
+          auVar62._8_4_ = auVar46._8_4_ * fVar8 + auVar63._8_4_ * fVar12 + auVar59._8_4_ * fVar16;
           auVar62._12_4_ =
-               auVar49._12_4_ * fVar12 + pfVar44[0xf] + auVar66._12_4_ * fVar16 +
-               auVar52._12_4_ * fVar20;
-          auVar52 = vshufps_avx(auVar62,auVar62,0);
-          fVar1 = (phVar7->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
-          fVar10 = (phVar7->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
-          fVar11 = (phVar7->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
-          fVar12 = (phVar7->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
-          auVar49 = vshufps_avx(auVar62,auVar62,0x55);
-          auVar66 = vshufps_avx(auVar62,auVar62,0xaa);
-          auVar62 = vshufps_avx(auVar71,auVar71,0x55);
-          auVar51 = vshufps_avx(auVar71,auVar71,0);
-          auVar71 = vshufps_avx(auVar71,auVar71,0xaa);
-          (((hkMatrix4Impl<float> *)(phVar40 + -1))->m_col0).m_quad.m128_f32[0] =
-               auVar62._0_4_ * fVar22 + auVar51._0_4_ * fVar26 + auVar71._0_4_ * fVar30;
-          (((hkMatrix4Impl<float> *)(phVar40 + -1))->m_col0).m_quad.m128_f32[1] =
-               auVar62._4_4_ * fVar23 + auVar51._4_4_ * fVar27 + auVar71._4_4_ * fVar31;
-          (((hkMatrix4Impl<float> *)(phVar40 + -1))->m_col0).m_quad.m128_f32[2] =
-               auVar62._8_4_ * fVar24 + auVar51._8_4_ * fVar28 + auVar71._8_4_ * fVar32;
-          (((hkMatrix4Impl<float> *)(phVar40 + -1))->m_col0).m_quad.m128_f32[3] =
-               auVar62._12_4_ * fVar25 + auVar51._12_4_ * fVar29 + auVar71._12_4_ * fVar33;
-          auVar62 = vshufps_avx(auVar68,auVar68,0);
-          auVar51 = vshufps_avx(auVar68,auVar68,0x55);
-          auVar71 = vshufps_avx(auVar68,auVar68,0xaa);
-          auVar68 = vshufps_avx(auVar65,auVar65,0);
-          auVar61 = vshufps_avx(auVar65,auVar65,0x55);
-          (phVar40->m_quad).m128_f32[0] =
-               auVar62._0_4_ * fVar26 + auVar51._0_4_ * fVar22 + auVar71._0_4_ * fVar30;
-          (phVar40->m_quad).m128_f32[1] =
-               auVar62._4_4_ * fVar27 + auVar51._4_4_ * fVar23 + auVar71._4_4_ * fVar31;
-          (phVar40->m_quad).m128_f32[2] =
-               auVar62._8_4_ * fVar28 + auVar51._8_4_ * fVar24 + auVar71._8_4_ * fVar32;
-          (phVar40->m_quad).m128_f32[3] =
-               auVar62._12_4_ * fVar29 + auVar51._12_4_ * fVar25 + auVar71._12_4_ * fVar33;
-          auVar62 = vshufps_avx(auVar65,auVar65,0xaa);
-          phVar40[1].m_quad.m128_f32[0] =
-               auVar68._0_4_ * fVar26 + auVar61._0_4_ * fVar22 + auVar62._0_4_ * fVar30;
-          phVar40[1].m_quad.m128_f32[1] =
-               auVar68._4_4_ * fVar27 + auVar61._4_4_ * fVar23 + auVar62._4_4_ * fVar31;
-          phVar40[1].m_quad.m128_f32[2] =
-               auVar68._8_4_ * fVar28 + auVar61._8_4_ * fVar24 + auVar62._8_4_ * fVar32;
-          phVar40[1].m_quad.m128_f32[3] =
-               auVar68._12_4_ * fVar29 + auVar61._12_4_ * fVar25 + auVar62._12_4_ * fVar33;
-          phVar40[2].m_quad.m128_f32[0] =
-               auVar66._0_4_ * fVar30 + auVar52._0_4_ * fVar26 + fVar1 + auVar49._0_4_ * fVar22;
-          phVar40[2].m_quad.m128_f32[1] =
-               auVar66._4_4_ * fVar31 + auVar52._4_4_ * fVar27 + fVar10 + auVar49._4_4_ * fVar23;
-          phVar40[2].m_quad.m128_f32[2] =
-               auVar66._8_4_ * fVar32 + auVar52._8_4_ * fVar28 + fVar11 + auVar49._8_4_ * fVar24;
-          phVar40[2].m_quad.m128_f32[3] =
-               auVar66._12_4_ * fVar33 + auVar52._12_4_ * fVar29 + fVar12 + auVar49._12_4_ * fVar25;
-          pauVar42 = pauVar42 + 4;
-          pfVar44 = pfVar44 + 0x10;
-          phVar40 = phVar40 + 4;
-          uVar47 = uVar47 - 1;
-        } while (uVar47 != 0);
+               auVar46._12_4_ * fVar9 + auVar63._12_4_ * fVar13 + auVar59._12_4_ * fVar17;
+          auVar46 = vshufps_avx(auVar49,auVar49,0);
+          auVar63 = vshufps_avx(auVar49,auVar49,0x55);
+          fVar23 = (bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
+          fVar24 = (bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
+          fVar25 = (bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
+          fVar26 = (bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
+          auVar49 = vshufps_avx(auVar49,auVar49,0xaa);
+          fVar27 = (bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
+          fVar28 = (bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
+          fVar29 = (bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
+          fVar30 = (bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
+          auVar59._0_4_ =
+               auVar46._0_4_ * fVar1 + pfVar41[0xc] + auVar63._0_4_ * fVar10 +
+               auVar49._0_4_ * fVar14;
+          auVar59._4_4_ =
+               auVar46._4_4_ * fVar7 + pfVar41[0xd] + auVar63._4_4_ * fVar11 +
+               auVar49._4_4_ * fVar15;
+          auVar59._8_4_ =
+               auVar46._8_4_ * fVar8 + pfVar41[0xe] + auVar63._8_4_ * fVar12 +
+               auVar49._8_4_ * fVar16;
+          auVar59._12_4_ =
+               auVar46._12_4_ * fVar9 + pfVar41[0xf] + auVar63._12_4_ * fVar13 +
+               auVar49._12_4_ * fVar17;
+          auVar49 = vshufps_avx(auVar59,auVar59,0);
+          fVar1 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
+          fVar7 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
+          fVar8 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
+          fVar9 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
+          auVar46 = vshufps_avx(auVar59,auVar59,0x55);
+          auVar63 = vshufps_avx(auVar59,auVar59,0xaa);
+          auVar59 = vshufps_avx(auVar68,auVar68,0x55);
+          auVar48 = vshufps_avx(auVar68,auVar68,0);
+          auVar68 = vshufps_avx(auVar68,auVar68,0xaa);
+          (((hkMatrix4Impl<float> *)(phVar37 + -1))->m_col0).m_quad.m128_f32[0] =
+               auVar59._0_4_ * fVar19 + auVar48._0_4_ * fVar23 + auVar68._0_4_ * fVar27;
+          (((hkMatrix4Impl<float> *)(phVar37 + -1))->m_col0).m_quad.m128_f32[1] =
+               auVar59._4_4_ * fVar20 + auVar48._4_4_ * fVar24 + auVar68._4_4_ * fVar28;
+          (((hkMatrix4Impl<float> *)(phVar37 + -1))->m_col0).m_quad.m128_f32[2] =
+               auVar59._8_4_ * fVar21 + auVar48._8_4_ * fVar25 + auVar68._8_4_ * fVar29;
+          (((hkMatrix4Impl<float> *)(phVar37 + -1))->m_col0).m_quad.m128_f32[3] =
+               auVar59._12_4_ * fVar22 + auVar48._12_4_ * fVar26 + auVar68._12_4_ * fVar30;
+          auVar59 = vshufps_avx(auVar65,auVar65,0);
+          auVar48 = vshufps_avx(auVar65,auVar65,0x55);
+          auVar68 = vshufps_avx(auVar65,auVar65,0xaa);
+          auVar65 = vshufps_avx(auVar62,auVar62,0);
+          auVar58 = vshufps_avx(auVar62,auVar62,0x55);
+          (phVar37->m_quad).m128_f32[0] =
+               auVar59._0_4_ * fVar23 + auVar48._0_4_ * fVar19 + auVar68._0_4_ * fVar27;
+          (phVar37->m_quad).m128_f32[1] =
+               auVar59._4_4_ * fVar24 + auVar48._4_4_ * fVar20 + auVar68._4_4_ * fVar28;
+          (phVar37->m_quad).m128_f32[2] =
+               auVar59._8_4_ * fVar25 + auVar48._8_4_ * fVar21 + auVar68._8_4_ * fVar29;
+          (phVar37->m_quad).m128_f32[3] =
+               auVar59._12_4_ * fVar26 + auVar48._12_4_ * fVar22 + auVar68._12_4_ * fVar30;
+          auVar59 = vshufps_avx(auVar62,auVar62,0xaa);
+          phVar37[1].m_quad.m128_f32[0] =
+               auVar65._0_4_ * fVar23 + auVar58._0_4_ * fVar19 + auVar59._0_4_ * fVar27;
+          phVar37[1].m_quad.m128_f32[1] =
+               auVar65._4_4_ * fVar24 + auVar58._4_4_ * fVar20 + auVar59._4_4_ * fVar28;
+          phVar37[1].m_quad.m128_f32[2] =
+               auVar65._8_4_ * fVar25 + auVar58._8_4_ * fVar21 + auVar59._8_4_ * fVar29;
+          phVar37[1].m_quad.m128_f32[3] =
+               auVar65._12_4_ * fVar26 + auVar58._12_4_ * fVar22 + auVar59._12_4_ * fVar30;
+          phVar37[2].m_quad.m128_f32[0] =
+               auVar63._0_4_ * fVar27 + auVar49._0_4_ * fVar23 + fVar1 + auVar46._0_4_ * fVar19;
+          phVar37[2].m_quad.m128_f32[1] =
+               auVar63._4_4_ * fVar28 + auVar49._4_4_ * fVar24 + fVar7 + auVar46._4_4_ * fVar20;
+          phVar37[2].m_quad.m128_f32[2] =
+               auVar63._8_4_ * fVar29 + auVar49._8_4_ * fVar25 + fVar8 + auVar46._8_4_ * fVar21;
+          phVar37[2].m_quad.m128_f32[3] =
+               auVar63._12_4_ * fVar30 + auVar49._12_4_ * fVar26 + fVar9 + auVar46._12_4_ * fVar22;
+          pauVar39 = pauVar39 + 4;
+          pfVar41 = pfVar41 + 0x10;
+          phVar37 = phVar37 + 4;
+          uVar44 = uVar44 - 1;
+        } while (uVar44 != 0);
       }
     }
     else {
       uStack_398 = 0;
-      phVar41 = phStack_390;
+      phVar38 = phStack_390;
       do {
-        uVar35 = 0;
-        uVar47 = (ulonglong)this->m_boneGroupSize;
-        pfVar44 = (float *)(*(ushort *)
+        uVar32 = 0;
+        uVar44 = (ulonglong)this->m_boneGroupSize;
+        pfVar41 = (float *)(*(ushort *)
                              (*(longlong *)&this->m_usedBoneGroupIds + (longlong)(int)uStack_398 * 2
-                             ) * uVar47 * 0x40 + *(longlong *)&phVar8->m_transforms);
+                             ) * uVar44 * 0x40 + *(longlong *)&transformSetIn->m_transforms);
         if (this->m_boneGroupSize != 0) {
           do {
-            bVar45 = (byte)uVar47;
+            bVar42 = (byte)uVar44;
             if ((uint)*(ushort *)
                        (*(longlong *)&this->m_usedBoneGroupIds + (longlong)(int)uStack_398 * 2) *
-                (int)uVar47 + uVar35 < uVar3) {
-              fVar1 = *pfVar44;
-              fVar10 = pfVar44[1];
-              fVar11 = pfVar44[2];
-              fVar12 = pfVar44[3];
-              fVar13 = pfVar44[4];
-              fVar14 = pfVar44[5];
-              fVar15 = pfVar44[6];
-              fVar16 = pfVar44[7];
-              fVar17 = pfVar44[8];
-              fVar18 = pfVar44[9];
-              fVar19 = pfVar44[10];
-              fVar20 = pfVar44[0xb];
-              auVar52 = *pauVar42;
-              auVar49 = *(undefined1 (*) [16])(phVar7->m_meshFromWorld).m_col1.m_quad.m128_f32;
-              auVar66 = vshufps_avx(auVar52,auVar52,0);
-              auVar62 = vshufps_avx(auVar52,auVar52,0x55);
-              auVar51 = vshufps_avx(auVar52,auVar52,0xaa);
-              auVar52 = pauVar42[1];
-              auVar70._0_4_ =
-                   auVar66._0_4_ * fVar1 + auVar62._0_4_ * fVar13 + auVar51._0_4_ * fVar17;
-              auVar70._4_4_ =
-                   auVar66._4_4_ * fVar10 + auVar62._4_4_ * fVar14 + auVar51._4_4_ * fVar18;
-              auVar70._8_4_ =
-                   auVar66._8_4_ * fVar11 + auVar62._8_4_ * fVar15 + auVar51._8_4_ * fVar19;
-              auVar70._12_4_ =
-                   auVar66._12_4_ * fVar12 + auVar62._12_4_ * fVar16 + auVar51._12_4_ * fVar20;
-              auVar66 = vshufps_avx(auVar52,auVar52,0);
-              auVar62 = vshufps_avx(auVar52,auVar52,0x55);
-              auVar51 = vshufps_avx(auVar52,auVar52,0xaa);
-              auVar52 = pauVar42[2];
+                (int)uVar44 + uVar32 < uVar3) {
+              fVar1 = *pfVar41;
+              fVar7 = pfVar41[1];
+              fVar8 = pfVar41[2];
+              fVar9 = pfVar41[3];
+              fVar10 = pfVar41[4];
+              fVar11 = pfVar41[5];
+              fVar12 = pfVar41[6];
+              fVar13 = pfVar41[7];
+              fVar14 = pfVar41[8];
+              fVar15 = pfVar41[9];
+              fVar16 = pfVar41[10];
+              fVar17 = pfVar41[0xb];
+              auVar49 = *pauVar39;
+              auVar46 = *(undefined1 (*) [16])(bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32;
+              auVar63 = vshufps_avx(auVar49,auVar49,0);
+              auVar59 = vshufps_avx(auVar49,auVar49,0x55);
+              auVar48 = vshufps_avx(auVar49,auVar49,0xaa);
+              auVar49 = pauVar39[1];
               auVar67._0_4_ =
-                   auVar66._0_4_ * fVar1 + auVar62._0_4_ * fVar13 + auVar51._0_4_ * fVar17;
+                   auVar63._0_4_ * fVar1 + auVar59._0_4_ * fVar10 + auVar48._0_4_ * fVar14;
               auVar67._4_4_ =
-                   auVar66._4_4_ * fVar10 + auVar62._4_4_ * fVar14 + auVar51._4_4_ * fVar18;
+                   auVar63._4_4_ * fVar7 + auVar59._4_4_ * fVar11 + auVar48._4_4_ * fVar15;
               auVar67._8_4_ =
-                   auVar66._8_4_ * fVar11 + auVar62._8_4_ * fVar15 + auVar51._8_4_ * fVar19;
+                   auVar63._8_4_ * fVar8 + auVar59._8_4_ * fVar12 + auVar48._8_4_ * fVar16;
               auVar67._12_4_ =
-                   auVar66._12_4_ * fVar12 + auVar62._12_4_ * fVar16 + auVar51._12_4_ * fVar20;
-              auVar66 = vshufps_avx(auVar52,auVar52,0);
-              auVar62 = vshufps_avx(auVar52,auVar52,0x55);
-              auVar51 = vshufps_avx(auVar52,auVar52,0xaa);
-              auVar52 = pauVar42[3];
+                   auVar63._12_4_ * fVar9 + auVar59._12_4_ * fVar13 + auVar48._12_4_ * fVar17;
+              auVar63 = vshufps_avx(auVar49,auVar49,0);
+              auVar59 = vshufps_avx(auVar49,auVar49,0x55);
+              auVar48 = vshufps_avx(auVar49,auVar49,0xaa);
+              auVar49 = pauVar39[2];
               auVar64._0_4_ =
-                   auVar66._0_4_ * fVar1 + auVar62._0_4_ * fVar13 + auVar51._0_4_ * fVar17;
+                   auVar63._0_4_ * fVar1 + auVar59._0_4_ * fVar10 + auVar48._0_4_ * fVar14;
               auVar64._4_4_ =
-                   auVar66._4_4_ * fVar10 + auVar62._4_4_ * fVar14 + auVar51._4_4_ * fVar18;
+                   auVar63._4_4_ * fVar7 + auVar59._4_4_ * fVar11 + auVar48._4_4_ * fVar15;
               auVar64._8_4_ =
-                   auVar66._8_4_ * fVar11 + auVar62._8_4_ * fVar15 + auVar51._8_4_ * fVar19;
+                   auVar63._8_4_ * fVar8 + auVar59._8_4_ * fVar12 + auVar48._8_4_ * fVar16;
               auVar64._12_4_ =
-                   auVar66._12_4_ * fVar12 + auVar62._12_4_ * fVar16 + auVar51._12_4_ * fVar20;
-              auVar62 = vshufps_avx(auVar52,auVar52,0);
-              auVar51 = vshufps_avx(auVar52,auVar52,0x55);
-              auVar66 = *(undefined1 (*) [16])(phVar7->m_meshFromWorld).m_col0.m_quad.m128_f32;
-              auVar71 = vshufps_avx(auVar52,auVar52,0xaa);
-              auVar52 = *(undefined1 (*) [16])(phVar7->m_meshFromWorld).m_col2.m_quad.m128_f32;
+                   auVar63._12_4_ * fVar9 + auVar59._12_4_ * fVar13 + auVar48._12_4_ * fVar17;
+              auVar63 = vshufps_avx(auVar49,auVar49,0);
+              auVar59 = vshufps_avx(auVar49,auVar49,0x55);
+              auVar48 = vshufps_avx(auVar49,auVar49,0xaa);
+              auVar49 = pauVar39[3];
               auVar61._0_4_ =
-                   auVar62._0_4_ * fVar1 + pfVar44[0xc] + auVar51._0_4_ * fVar13 +
-                   auVar71._0_4_ * fVar17;
+                   auVar63._0_4_ * fVar1 + auVar59._0_4_ * fVar10 + auVar48._0_4_ * fVar14;
               auVar61._4_4_ =
-                   auVar62._4_4_ * fVar10 + pfVar44[0xd] + auVar51._4_4_ * fVar14 +
-                   auVar71._4_4_ * fVar18;
+                   auVar63._4_4_ * fVar7 + auVar59._4_4_ * fVar11 + auVar48._4_4_ * fVar15;
               auVar61._8_4_ =
-                   auVar62._8_4_ * fVar11 + pfVar44[0xe] + auVar51._8_4_ * fVar15 +
-                   auVar71._8_4_ * fVar19;
+                   auVar63._8_4_ * fVar8 + auVar59._8_4_ * fVar12 + auVar48._8_4_ * fVar16;
               auVar61._12_4_ =
-                   auVar62._12_4_ * fVar12 + pfVar44[0xf] + auVar51._12_4_ * fVar16 +
-                   auVar71._12_4_ * fVar20;
-              auVar62 = vshufps_avx(auVar61,auVar61,0);
-              fVar1 = auVar66._0_4_;
-              fVar12 = auVar66._4_4_;
-              fVar15 = auVar66._8_4_;
-              fVar18 = auVar66._12_4_;
-              fVar22 = (phVar7->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
-              fVar23 = (phVar7->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
-              fVar24 = (phVar7->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
-              fVar25 = (phVar7->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
-              auVar66 = vshufps_avx(auVar61,auVar61,0x55);
-              fVar10 = auVar49._0_4_;
-              fVar13 = auVar49._4_4_;
-              fVar16 = auVar49._8_4_;
-              fVar19 = auVar49._12_4_;
-              auVar49 = vshufps_avx(auVar61,auVar61,0xaa);
-              fVar11 = auVar52._0_4_;
-              fVar14 = auVar52._4_4_;
-              fVar17 = auVar52._8_4_;
-              fVar20 = auVar52._12_4_;
-              auVar52 = vshufps_avx(auVar70,auVar70,0x55);
-              auVar51 = vshufps_avx(auVar70,auVar70,0);
-              auVar71 = vshufps_avx(auVar70,auVar70,0xaa);
-              (phVar41->m_col0).m_quad.m128_f32[0] =
-                   auVar52._0_4_ * fVar10 + auVar51._0_4_ * fVar1 + auVar71._0_4_ * fVar11;
-              (phVar41->m_col0).m_quad.m128_f32[1] =
-                   auVar52._4_4_ * fVar13 + auVar51._4_4_ * fVar12 + auVar71._4_4_ * fVar14;
-              (phVar41->m_col0).m_quad.m128_f32[2] =
-                   auVar52._8_4_ * fVar16 + auVar51._8_4_ * fVar15 + auVar71._8_4_ * fVar17;
-              (phVar41->m_col0).m_quad.m128_f32[3] =
-                   auVar52._12_4_ * fVar19 + auVar51._12_4_ * fVar18 + auVar71._12_4_ * fVar20;
-              auVar52 = vshufps_avx(auVar67,auVar67,0);
-              auVar51 = vshufps_avx(auVar67,auVar67,0x55);
-              auVar71 = vshufps_avx(auVar67,auVar67,0xaa);
-              (phVar41->m_col1).m_quad.m128_f32[0] =
-                   auVar52._0_4_ * fVar1 + auVar51._0_4_ * fVar10 + auVar71._0_4_ * fVar11;
-              (phVar41->m_col1).m_quad.m128_f32[1] =
-                   auVar52._4_4_ * fVar12 + auVar51._4_4_ * fVar13 + auVar71._4_4_ * fVar14;
-              (phVar41->m_col1).m_quad.m128_f32[2] =
-                   auVar52._8_4_ * fVar15 + auVar51._8_4_ * fVar16 + auVar71._8_4_ * fVar17;
-              (phVar41->m_col1).m_quad.m128_f32[3] =
-                   auVar52._12_4_ * fVar18 + auVar51._12_4_ * fVar19 + auVar71._12_4_ * fVar20;
-              auVar52 = vshufps_avx(auVar64,auVar64,0);
-              auVar51 = vshufps_avx(auVar64,auVar64,0x55);
-              auVar71 = vshufps_avx(auVar64,auVar64,0xaa);
-              _Var54._0_4_ = auVar52._0_4_ * fVar1 + auVar51._0_4_ * fVar10 + auVar71._0_4_ * fVar11
+                   auVar63._12_4_ * fVar9 + auVar59._12_4_ * fVar13 + auVar48._12_4_ * fVar17;
+              auVar59 = vshufps_avx(auVar49,auVar49,0);
+              auVar48 = vshufps_avx(auVar49,auVar49,0x55);
+              auVar63 = *(undefined1 (*) [16])(bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32;
+              auVar68 = vshufps_avx(auVar49,auVar49,0xaa);
+              auVar49 = *(undefined1 (*) [16])(bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32;
+              auVar58._0_4_ =
+                   auVar59._0_4_ * fVar1 + pfVar41[0xc] + auVar48._0_4_ * fVar10 +
+                   auVar68._0_4_ * fVar14;
+              auVar58._4_4_ =
+                   auVar59._4_4_ * fVar7 + pfVar41[0xd] + auVar48._4_4_ * fVar11 +
+                   auVar68._4_4_ * fVar15;
+              auVar58._8_4_ =
+                   auVar59._8_4_ * fVar8 + pfVar41[0xe] + auVar48._8_4_ * fVar12 +
+                   auVar68._8_4_ * fVar16;
+              auVar58._12_4_ =
+                   auVar59._12_4_ * fVar9 + pfVar41[0xf] + auVar48._12_4_ * fVar13 +
+                   auVar68._12_4_ * fVar17;
+              auVar59 = vshufps_avx(auVar58,auVar58,0);
+              fVar1 = auVar63._0_4_;
+              fVar9 = auVar63._4_4_;
+              fVar12 = auVar63._8_4_;
+              fVar15 = auVar63._12_4_;
+              fVar19 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
+              fVar20 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
+              fVar21 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
+              fVar22 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
+              auVar63 = vshufps_avx(auVar58,auVar58,0x55);
+              fVar7 = auVar46._0_4_;
+              fVar10 = auVar46._4_4_;
+              fVar13 = auVar46._8_4_;
+              fVar16 = auVar46._12_4_;
+              auVar46 = vshufps_avx(auVar58,auVar58,0xaa);
+              fVar8 = auVar49._0_4_;
+              fVar11 = auVar49._4_4_;
+              fVar14 = auVar49._8_4_;
+              fVar17 = auVar49._12_4_;
+              auVar49 = vshufps_avx(auVar67,auVar67,0x55);
+              auVar48 = vshufps_avx(auVar67,auVar67,0);
+              auVar68 = vshufps_avx(auVar67,auVar67,0xaa);
+              (phVar38->m_col0).m_quad.m128_f32[0] =
+                   auVar49._0_4_ * fVar7 + auVar48._0_4_ * fVar1 + auVar68._0_4_ * fVar8;
+              (phVar38->m_col0).m_quad.m128_f32[1] =
+                   auVar49._4_4_ * fVar10 + auVar48._4_4_ * fVar9 + auVar68._4_4_ * fVar11;
+              (phVar38->m_col0).m_quad.m128_f32[2] =
+                   auVar49._8_4_ * fVar13 + auVar48._8_4_ * fVar12 + auVar68._8_4_ * fVar14;
+              (phVar38->m_col0).m_quad.m128_f32[3] =
+                   auVar49._12_4_ * fVar16 + auVar48._12_4_ * fVar15 + auVar68._12_4_ * fVar17;
+              auVar49 = vshufps_avx(auVar64,auVar64,0);
+              auVar48 = vshufps_avx(auVar64,auVar64,0x55);
+              auVar68 = vshufps_avx(auVar64,auVar64,0xaa);
+              (phVar38->m_col1).m_quad.m128_f32[0] =
+                   auVar49._0_4_ * fVar1 + auVar48._0_4_ * fVar7 + auVar68._0_4_ * fVar8;
+              (phVar38->m_col1).m_quad.m128_f32[1] =
+                   auVar49._4_4_ * fVar9 + auVar48._4_4_ * fVar10 + auVar68._4_4_ * fVar11;
+              (phVar38->m_col1).m_quad.m128_f32[2] =
+                   auVar49._8_4_ * fVar12 + auVar48._8_4_ * fVar13 + auVar68._8_4_ * fVar14;
+              (phVar38->m_col1).m_quad.m128_f32[3] =
+                   auVar49._12_4_ * fVar15 + auVar48._12_4_ * fVar16 + auVar68._12_4_ * fVar17;
+              auVar49 = vshufps_avx(auVar61,auVar61,0);
+              auVar48 = vshufps_avx(auVar61,auVar61,0x55);
+              auVar68 = vshufps_avx(auVar61,auVar61,0xaa);
+              _Var51._0_4_ = auVar49._0_4_ * fVar1 + auVar48._0_4_ * fVar7 + auVar68._0_4_ * fVar8;
+              _Var51._4_4_ = auVar49._4_4_ * fVar9 + auVar48._4_4_ * fVar10 + auVar68._4_4_ * fVar11
               ;
-              _Var54._4_4_ = auVar52._4_4_ * fVar12 + auVar51._4_4_ * fVar13 +
-                             auVar71._4_4_ * fVar14;
-              _Var54._8_4_ = auVar52._8_4_ * fVar15 + auVar51._8_4_ * fVar16 +
-                             auVar71._8_4_ * fVar17;
-              _Var54._12_4_ =
-                   auVar52._12_4_ * fVar18 + auVar51._12_4_ * fVar19 + auVar71._12_4_ * fVar20;
-              (phVar41->m_col2).m_quad = _Var54;
-              (phVar41->m_col3).m_quad.m128_f32[0] =
-                   auVar49._0_4_ * fVar11 + auVar62._0_4_ * fVar1 + fVar22 + auVar66._0_4_ * fVar10;
-              (phVar41->m_col3).m_quad.m128_f32[1] =
-                   auVar49._4_4_ * fVar14 + auVar62._4_4_ * fVar12 + fVar23 + auVar66._4_4_ * fVar13
+              _Var51._8_4_ = auVar49._8_4_ * fVar12 + auVar48._8_4_ * fVar13 +
+                             auVar68._8_4_ * fVar14;
+              _Var51._12_4_ =
+                   auVar49._12_4_ * fVar15 + auVar48._12_4_ * fVar16 + auVar68._12_4_ * fVar17;
+              (phVar38->m_col2).m_quad = _Var51;
+              (phVar38->m_col3).m_quad.m128_f32[0] =
+                   auVar46._0_4_ * fVar8 + auVar59._0_4_ * fVar1 + fVar19 + auVar63._0_4_ * fVar7;
+              (phVar38->m_col3).m_quad.m128_f32[1] =
+                   auVar46._4_4_ * fVar11 + auVar59._4_4_ * fVar9 + fVar20 + auVar63._4_4_ * fVar10;
+              (phVar38->m_col3).m_quad.m128_f32[2] =
+                   auVar46._8_4_ * fVar14 + auVar59._8_4_ * fVar12 + fVar21 + auVar63._8_4_ * fVar13
               ;
-              (phVar41->m_col3).m_quad.m128_f32[2] =
-                   auVar49._8_4_ * fVar17 + auVar62._8_4_ * fVar15 + fVar24 + auVar66._8_4_ * fVar16
-              ;
-              (phVar41->m_col3).m_quad.m128_f32[3] =
-                   auVar49._12_4_ * fVar20 +
-                   auVar62._12_4_ * fVar18 + fVar25 + auVar66._12_4_ * fVar19;
-              bVar45 = this->m_boneGroupSize;
+              (phVar38->m_col3).m_quad.m128_f32[3] =
+                   auVar46._12_4_ * fVar17 +
+                   auVar59._12_4_ * fVar15 + fVar22 + auVar63._12_4_ * fVar16;
+              bVar42 = this->m_boneGroupSize;
             }
-            pauVar42 = pauVar42 + 4;
-            pfVar44 = pfVar44 + 0x10;
-            phVar41 = phVar41 + 1;
-            uVar35 = uVar35 + 1;
-            uVar47 = (ulonglong)bVar45;
-          } while (uVar35 < bVar45);
+            pauVar39 = pauVar39 + 4;
+            pfVar41 = pfVar41 + 0x10;
+            phVar38 = phVar38 + 1;
+            uVar32 = uVar32 + 1;
+            uVar44 = (ulonglong)bVar42;
+          } while (uVar32 < bVar42);
         }
         uStack_398 = uStack_398 + 1;
-      } while (uStack_398 < uVar39);
+      } while (uStack_398 < uVar36);
     }
     this_00 = (__m128 *)0x0;
-    phVar37 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar37 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(phVar37,"Et");
+    phVar34 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar34 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(phVar34,"Et");
     }
     hclBuffer::hclBuffer(&hStack_368.m_bufferIn);
     hclBuffer::hclBuffer(&hStack_368.m_bufferOut);
     hStack_368.m_compositeMatrices = phStack_390;
-    hStack_368.m_numBones = iVar46;
-    if (iVar46 != 0) {
-      phVar36 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar36 == (hkMemoryRouter *)0x0) {
-        phVar36 = hkMemoryRouter::s_fallbackRouter;
+    hStack_368.m_numBones = iVar43;
+    if (iVar43 != 0) {
+      phVar33 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar33 == (hkMemoryRouter *)0x0) {
+        phVar33 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar39 = iVar46 * 0x20 + 0x7fU & 0xffffff80;
-      this_00 = (phVar36->m_stack).m_cur;
-      if (((phVar36->m_stack).m_slabSize < (int)uVar39) ||
-         ((phVar36->m_stack).m_end < this_00->m128_i8 + (int)uVar39)) {
-        this_00 = hkLifoAllocator::allocateFromNewSlab(&phVar36->m_stack,uVar39);
+      uVar36 = iVar43 * 0x20 + 0x7fU & 0xffffff80;
+      this_00 = (phVar33->m_stack).m_cur;
+      if (((phVar33->m_stack).m_slabSize < (int)uVar36) ||
+         ((phVar33->m_stack).m_end < this_00->m128_i8 + (int)uVar36)) {
+        this_00 = hkLifoAllocator::allocateFromNewSlab(&phVar33->m_stack,uVar36);
       }
       else {
-        (phVar36->m_stack).m_cur = this_00->m128_i8 + (int)uVar39;
+        (phVar33->m_stack).m_cur = this_00->m128_i8 + (int)uVar36;
       }
     }
-    phVar37 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar37 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(phVar37,"TtBuild dual quaternions");
+    phVar34 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar34 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(phVar34,"TtBuild dual quaternions");
     }
     iVar4 = *(int *)&(this->m_usedBoneGroupIds).field_0x8;
     if (iVar4 < 1) {
-      uVar39 = *(uint *)&(phVar8->m_transforms).field_0x8;
+      uVar36 = *(uint *)&(transformSetIn->m_transforms).field_0x8;
     }
     else {
-      uVar39 = (uint)this->m_boneGroupSize * iVar4;
+      uVar36 = (uint)this->m_boneGroupSize * iVar4;
     }
-    auVar63 = ZEXT1664((undefined1  [16])g_vectorfConstants[6]);
+    auVar60 = ZEXT1664((undefined1  [16])g_vectorfConstants[6]);
     hStack_f8._0_8_ = (phStack_390->m_col0).m_quad.m128_u64[0];
     hStack_f8._8_8_ = (phStack_390->m_col0).m_quad.m128_u64[1];
     hStack_f8._16_8_ = (phStack_390->m_col1).m_quad.m128_u64[0];
     hStack_f8._24_8_ = (phStack_390->m_col1).m_quad.m128_u64[1];
-    uVar34 = (phStack_390->m_col3).m_quad.m128_u64[1];
+    uVar31 = (phStack_390->m_col3).m_quad.m128_u64[1];
     hStack_f8._32_8_ = (phStack_390->m_col2).m_quad.m128_u64[0];
     hStack_f8._40_8_ = (phStack_390->m_col2).m_quad.m128_u64[1];
     this_00[1].m128_u64[0] = (phStack_390->m_col3).m_quad.m128_u64[0];
-    *(ulong64 *)((longlong)this_00 + 0x18) = uVar34;
+    *(ulong64 *)((longlong)this_00 + 0x18) = uVar31;
     hkQuaternionf::set((hkQuaternionf *)this_00,&hStack_f8);
-    auVar52 = *(undefined1 (*) [16])this_00->m128_f32;
-    auVar49 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-    auVar66 = vpshufd_avx(auVar49,0);
-    auVar69 = ZEXT1664(auVar66);
-    auVar49 = vdpps_avx(auVar52,auVar63._0_16_,0xff);
-    auVar51._0_4_ = auVar66._0_4_ ^ auVar52._0_4_;
-    auVar51._4_4_ = auVar66._4_4_ ^ auVar52._4_4_;
-    auVar51._8_4_ = auVar66._8_4_ ^ auVar52._8_4_;
-    auVar51._12_4_ = auVar66._12_4_ ^ auVar52._12_4_;
-    auVar66._0_12_ = ZEXT812(0);
-    auVar66._12_4_ = 0;
-    auVar63 = ZEXT1664(auVar66);
-    auVar49 = vcmpps_avx(auVar49,auVar66,1);
-    _Var54 = (__m128)vblendvps_avx(auVar52,auVar51,auVar49);
-    *this_00 = _Var54;
-    auVar52._0_4_ = g_vectorfConstants[0x15].m128_f32[0] * this_00[1].m128_f32[0];
-    auVar52._4_4_ = g_vectorfConstants[0x15].m128_f32[1] * *(float *)((longlong)this_00 + 0x14);
-    auVar52._8_4_ = g_vectorfConstants[0x15].m128_f32[2] * *(float *)((longlong)this_00 + 0x18);
-    auVar52._12_4_ = g_vectorfConstants[0x15].m128_f32[3] * *(float *)((longlong)this_00 + 0x1c);
-    auVar49 = vblendps_avx(auVar52,auVar66,8);
-    *(undefined1 (*) [16])this_00[1].m128_f32 = auVar49;
-    auVar52 = *(undefined1 (*) [16])this_00->m128_f32;
+    auVar49 = *(undefined1 (*) [16])this_00->m128_f32;
+    auVar46 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
+    auVar63 = vpshufd_avx(auVar46,0);
+    auVar66 = ZEXT1664(auVar63);
+    auVar46 = vdpps_avx(auVar49,auVar60._0_16_,0xff);
+    auVar48._0_4_ = auVar63._0_4_ ^ auVar49._0_4_;
+    auVar48._4_4_ = auVar63._4_4_ ^ auVar49._4_4_;
+    auVar48._8_4_ = auVar63._8_4_ ^ auVar49._8_4_;
+    auVar48._12_4_ = auVar63._12_4_ ^ auVar49._12_4_;
+    auVar63._0_12_ = ZEXT812(0);
+    auVar63._12_4_ = 0;
+    auVar60 = ZEXT1664(auVar63);
+    auVar46 = vcmpps_avx(auVar46,auVar63,1);
+    _Var51 = (__m128)vblendvps_avx(auVar49,auVar48,auVar46);
+    *this_00 = _Var51;
+    auVar49._0_4_ = g_vectorfConstants[0x15].m128_f32[0] * this_00[1].m128_f32[0];
+    auVar49._4_4_ = g_vectorfConstants[0x15].m128_f32[1] * *(float *)((longlong)this_00 + 0x14);
+    auVar49._8_4_ = g_vectorfConstants[0x15].m128_f32[2] * *(float *)((longlong)this_00 + 0x18);
+    auVar49._12_4_ = g_vectorfConstants[0x15].m128_f32[3] * *(float *)((longlong)this_00 + 0x1c);
+    auVar46 = vblendps_avx(auVar49,auVar63,8);
+    *(undefined1 (*) [16])this_00[1].m128_f32 = auVar46;
+    auVar49 = *(undefined1 (*) [16])this_00->m128_f32;
     fVar1 = this_00->m128_f32[3];
-    auVar66 = vshufps_avx(auVar52,auVar52,0xc9);
-    auVar55._0_4_ = auVar66._0_4_ * auVar49._0_4_;
-    auVar55._4_4_ = auVar66._4_4_ * auVar49._4_4_;
-    auVar55._8_4_ = auVar66._8_4_ * auVar49._8_4_;
-    auVar55._12_4_ = auVar66._12_4_ * auVar49._12_4_;
-    auVar66 = vshufps_avx(auVar49,auVar49,0xc9);
-    auVar59._0_4_ = auVar66._0_4_ * auVar52._0_4_;
-    auVar59._4_4_ = auVar66._4_4_ * auVar52._4_4_;
-    auVar59._8_4_ = auVar66._8_4_ * auVar52._8_4_;
-    auVar59._12_4_ = auVar66._12_4_ * auVar52._12_4_;
-    auVar51 = vsubps_avx(auVar55,auVar59);
-    auVar62 = vshufps_avx(auVar49,auVar49,0xff);
-    auVar48._0_4_ = fVar1 * auVar62._0_4_;
-    auVar48._4_4_ = fVar1 * auVar62._4_4_;
-    auVar48._8_4_ = fVar1 * auVar62._8_4_;
-    auVar48._12_4_ = fVar1 * auVar62._12_4_;
-    auVar66 = vdpps_avx(auVar49,auVar52,0x7f);
-    auVar71 = vsubps_avx(auVar48,auVar66);
-    auVar66 = vshufps_avx(auVar51,auVar51,0xc9);
-    auVar56._0_4_ = auVar66._0_4_ + auVar52._0_4_ * auVar62._0_4_ + auVar49._0_4_ * fVar1;
-    auVar56._4_4_ = auVar66._4_4_ + auVar52._4_4_ * auVar62._4_4_ + auVar49._4_4_ * fVar1;
-    auVar56._8_4_ = auVar66._8_4_ + auVar52._8_4_ * auVar62._8_4_ + auVar49._8_4_ * fVar1;
-    auVar56._12_4_ = auVar66._12_4_ + auVar52._12_4_ * auVar62._12_4_ + auVar49._12_4_ * fVar1;
-    _Var54 = (__m128)vblendps_avx(auVar56,auVar71,8);
-    this_00[1] = _Var54;
-    auVar72 = ZEXT1664((undefined1  [16])*(float (*) [4])this_00);
-    if (1 < uVar39) {
-      p_Var43 = this_00 + 3;
-      uVar47 = (ulonglong)(uVar39 - 1);
-      p_Var21 = this_00;
-      phVar41 = phStack_390;
+    auVar63 = vshufps_avx(auVar49,auVar49,0xc9);
+    auVar52._0_4_ = auVar63._0_4_ * auVar46._0_4_;
+    auVar52._4_4_ = auVar63._4_4_ * auVar46._4_4_;
+    auVar52._8_4_ = auVar63._8_4_ * auVar46._8_4_;
+    auVar52._12_4_ = auVar63._12_4_ * auVar46._12_4_;
+    auVar63 = vshufps_avx(auVar46,auVar46,0xc9);
+    auVar56._0_4_ = auVar63._0_4_ * auVar49._0_4_;
+    auVar56._4_4_ = auVar63._4_4_ * auVar49._4_4_;
+    auVar56._8_4_ = auVar63._8_4_ * auVar49._8_4_;
+    auVar56._12_4_ = auVar63._12_4_ * auVar49._12_4_;
+    auVar48 = vsubps_avx(auVar52,auVar56);
+    auVar59 = vshufps_avx(auVar46,auVar46,0xff);
+    auVar45._0_4_ = fVar1 * auVar59._0_4_;
+    auVar45._4_4_ = fVar1 * auVar59._4_4_;
+    auVar45._8_4_ = fVar1 * auVar59._8_4_;
+    auVar45._12_4_ = fVar1 * auVar59._12_4_;
+    auVar63 = vdpps_avx(auVar46,auVar49,0x7f);
+    auVar68 = vsubps_avx(auVar45,auVar63);
+    auVar63 = vshufps_avx(auVar48,auVar48,0xc9);
+    auVar53._0_4_ = auVar63._0_4_ + auVar49._0_4_ * auVar59._0_4_ + auVar46._0_4_ * fVar1;
+    auVar53._4_4_ = auVar63._4_4_ + auVar49._4_4_ * auVar59._4_4_ + auVar46._4_4_ * fVar1;
+    auVar53._8_4_ = auVar63._8_4_ + auVar49._8_4_ * auVar59._8_4_ + auVar46._8_4_ * fVar1;
+    auVar53._12_4_ = auVar63._12_4_ + auVar49._12_4_ * auVar59._12_4_ + auVar46._12_4_ * fVar1;
+    _Var51 = (__m128)vblendps_avx(auVar53,auVar68,8);
+    this_00[1] = _Var51;
+    auVar69 = ZEXT1664((undefined1  [16])*(float (*) [4])this_00);
+    if (1 < uVar36) {
+      p_Var40 = this_00 + 3;
+      uVar44 = (ulonglong)(uVar36 - 1);
+      p_Var18 = this_00;
+      phVar38 = phStack_390;
       do {
-        this_01 = p_Var21 + 2;
-        hStack_f8._0_8_ = phVar41[1].m_col0.m_quad.m128_u64[0];
-        hStack_f8._8_8_ = phVar41[1].m_col0.m_quad.m128_u64[1];
-        hStack_f8._16_8_ = phVar41[1].m_col1.m_quad.m128_u64[0];
-        hStack_f8._24_8_ = phVar41[1].m_col1.m_quad.m128_u64[1];
-        uVar34 = phVar41[1].m_col3.m_quad.m128_u64[1];
-        hStack_f8._32_8_ = phVar41[1].m_col2.m_quad.m128_u64[0];
-        hStack_f8._40_8_ = phVar41[1].m_col2.m_quad.m128_u64[1];
-        p_Var43->m128_u64[0] = phVar41[1].m_col3.m_quad.m128_u64[0];
-        p_Var43->m128_u64[1] = uVar34;
+        this_01 = p_Var18 + 2;
+        hStack_f8._0_8_ = phVar38[1].m_col0.m_quad.m128_u64[0];
+        hStack_f8._8_8_ = phVar38[1].m_col0.m_quad.m128_u64[1];
+        hStack_f8._16_8_ = phVar38[1].m_col1.m_quad.m128_u64[0];
+        hStack_f8._24_8_ = phVar38[1].m_col1.m_quad.m128_u64[1];
+        uVar31 = phVar38[1].m_col3.m_quad.m128_u64[1];
+        hStack_f8._32_8_ = phVar38[1].m_col2.m_quad.m128_u64[0];
+        hStack_f8._40_8_ = phVar38[1].m_col2.m_quad.m128_u64[1];
+        p_Var40->m128_u64[0] = phVar38[1].m_col3.m_quad.m128_u64[0];
+        p_Var40->m128_u64[1] = uVar31;
         hkQuaternionf::set((hkQuaternionf *)this_01,&hStack_f8);
         hVar2.m_vec.m_quad = *(hkVector4f *)this_01;
-        auVar52 = vdpps_avx((undefined1  [16])hVar2.m_vec.m_quad,auVar72._0_16_,0xff);
-        auVar52 = vcmpps_avx(auVar52,auVar63._0_16_,1);
-        auVar53._0_4_ = hVar2.m_vec.m_quad._0_4_ ^ auVar69._0_4_;
-        auVar53._4_4_ = hVar2.m_vec.m_quad._4_4_ ^ auVar69._4_4_;
-        auVar53._8_4_ = hVar2.m_vec.m_quad._8_4_ ^ auVar69._8_4_;
-        auVar53._12_4_ = hVar2.m_vec.m_quad._12_4_ ^ auVar69._12_4_;
-        hVar9.m_quad = (__m128)vblendvps_avx((undefined1  [16])hVar2.m_vec.m_quad,auVar53,auVar52);
-        *this_01 = hVar9.m_quad;
-        auVar49._0_4_ = g_vectorfConstants[0x15].m128_f32[0] * p_Var43->m128_f32[0];
-        auVar49._4_4_ = g_vectorfConstants[0x15].m128_f32[1] * p_Var43->m128_f32[1];
-        auVar49._8_4_ = g_vectorfConstants[0x15].m128_f32[2] * p_Var43->m128_f32[2];
-        auVar49._12_4_ = g_vectorfConstants[0x15].m128_f32[3] * p_Var43->m128_f32[3];
-        auVar49 = vblendps_avx(auVar49,auVar63._0_16_,8);
-        *(undefined1 (*) [16])p_Var43->m128_f32 = auVar49;
-        auVar52 = *(undefined1 (*) [16])this_01->m128_f32;
-        fVar1 = *(float *)((longlong)p_Var21 + 0x2c);
-        auVar66 = vshufps_avx(auVar52,auVar52,0xc9);
-        auVar57._0_4_ = auVar66._0_4_ * auVar49._0_4_;
-        auVar57._4_4_ = auVar66._4_4_ * auVar49._4_4_;
-        auVar57._8_4_ = auVar66._8_4_ * auVar49._8_4_;
-        auVar57._12_4_ = auVar66._12_4_ * auVar49._12_4_;
-        auVar66 = vshufps_avx(auVar49,auVar49,0xc9);
-        auVar60._0_4_ = auVar66._0_4_ * auVar52._0_4_;
-        auVar60._4_4_ = auVar66._4_4_ * auVar52._4_4_;
-        auVar60._8_4_ = auVar66._8_4_ * auVar52._8_4_;
-        auVar60._12_4_ = auVar66._12_4_ * auVar52._12_4_;
-        auVar51 = vsubps_avx(auVar57,auVar60);
-        auVar62 = vshufps_avx(auVar49,auVar49,0xff);
-        auVar50._0_4_ = fVar1 * auVar62._0_4_;
-        auVar50._4_4_ = fVar1 * auVar62._4_4_;
-        auVar50._8_4_ = fVar1 * auVar62._8_4_;
-        auVar50._12_4_ = fVar1 * auVar62._12_4_;
-        auVar66 = vdpps_avx(auVar49,auVar52,0x7f);
-        auVar71 = vsubps_avx(auVar50,auVar66);
-        auVar66 = vshufps_avx(auVar51,auVar51,0xc9);
-        auVar58._0_4_ = auVar66._0_4_ + auVar52._0_4_ * auVar62._0_4_ + auVar49._0_4_ * fVar1;
-        auVar58._4_4_ = auVar66._4_4_ + auVar52._4_4_ * auVar62._4_4_ + auVar49._4_4_ * fVar1;
-        auVar58._8_4_ = auVar66._8_4_ + auVar52._8_4_ * auVar62._8_4_ + auVar49._8_4_ * fVar1;
-        auVar58._12_4_ = auVar66._12_4_ + auVar52._12_4_ * auVar62._12_4_ + auVar49._12_4_ * fVar1;
-        _Var54 = (__m128)vblendps_avx(auVar58,auVar71,8);
-        *p_Var43 = _Var54;
-        p_Var43 = p_Var43 + 2;
-        uVar47 = uVar47 - 1;
-        p_Var21 = this_01;
-        phVar41 = phVar41 + 1;
-      } while (uVar47 != 0);
+        auVar49 = vdpps_avx((undefined1  [16])hVar2.m_vec.m_quad,auVar69._0_16_,0xff);
+        auVar49 = vcmpps_avx(auVar49,auVar60._0_16_,1);
+        auVar50._0_4_ = hVar2.m_vec.m_quad._0_4_ ^ auVar66._0_4_;
+        auVar50._4_4_ = hVar2.m_vec.m_quad._4_4_ ^ auVar66._4_4_;
+        auVar50._8_4_ = hVar2.m_vec.m_quad._8_4_ ^ auVar66._8_4_;
+        auVar50._12_4_ = hVar2.m_vec.m_quad._12_4_ ^ auVar66._12_4_;
+        hVar6.m_quad = (__m128)vblendvps_avx((undefined1  [16])hVar2.m_vec.m_quad,auVar50,auVar49);
+        *this_01 = hVar6.m_quad;
+        auVar46._0_4_ = g_vectorfConstants[0x15].m128_f32[0] * p_Var40->m128_f32[0];
+        auVar46._4_4_ = g_vectorfConstants[0x15].m128_f32[1] * p_Var40->m128_f32[1];
+        auVar46._8_4_ = g_vectorfConstants[0x15].m128_f32[2] * p_Var40->m128_f32[2];
+        auVar46._12_4_ = g_vectorfConstants[0x15].m128_f32[3] * p_Var40->m128_f32[3];
+        auVar46 = vblendps_avx(auVar46,auVar60._0_16_,8);
+        *(undefined1 (*) [16])p_Var40->m128_f32 = auVar46;
+        auVar49 = *(undefined1 (*) [16])this_01->m128_f32;
+        fVar1 = *(float *)((longlong)p_Var18 + 0x2c);
+        auVar63 = vshufps_avx(auVar49,auVar49,0xc9);
+        auVar54._0_4_ = auVar63._0_4_ * auVar46._0_4_;
+        auVar54._4_4_ = auVar63._4_4_ * auVar46._4_4_;
+        auVar54._8_4_ = auVar63._8_4_ * auVar46._8_4_;
+        auVar54._12_4_ = auVar63._12_4_ * auVar46._12_4_;
+        auVar63 = vshufps_avx(auVar46,auVar46,0xc9);
+        auVar57._0_4_ = auVar63._0_4_ * auVar49._0_4_;
+        auVar57._4_4_ = auVar63._4_4_ * auVar49._4_4_;
+        auVar57._8_4_ = auVar63._8_4_ * auVar49._8_4_;
+        auVar57._12_4_ = auVar63._12_4_ * auVar49._12_4_;
+        auVar48 = vsubps_avx(auVar54,auVar57);
+        auVar59 = vshufps_avx(auVar46,auVar46,0xff);
+        auVar47._0_4_ = fVar1 * auVar59._0_4_;
+        auVar47._4_4_ = fVar1 * auVar59._4_4_;
+        auVar47._8_4_ = fVar1 * auVar59._8_4_;
+        auVar47._12_4_ = fVar1 * auVar59._12_4_;
+        auVar63 = vdpps_avx(auVar46,auVar49,0x7f);
+        auVar68 = vsubps_avx(auVar47,auVar63);
+        auVar63 = vshufps_avx(auVar48,auVar48,0xc9);
+        auVar55._0_4_ = auVar63._0_4_ + auVar49._0_4_ * auVar59._0_4_ + auVar46._0_4_ * fVar1;
+        auVar55._4_4_ = auVar63._4_4_ + auVar49._4_4_ * auVar59._4_4_ + auVar46._4_4_ * fVar1;
+        auVar55._8_4_ = auVar63._8_4_ + auVar49._8_4_ * auVar59._8_4_ + auVar46._8_4_ * fVar1;
+        auVar55._12_4_ = auVar63._12_4_ + auVar49._12_4_ * auVar59._12_4_ + auVar46._12_4_ * fVar1;
+        _Var51 = (__m128)vblendps_avx(auVar55,auVar68,8);
+        *p_Var40 = _Var51;
+        p_Var40 = p_Var40 + 2;
+        uVar44 = uVar44 - 1;
+        p_Var18 = this_01;
+        phVar38 = phVar38 + 1;
+      } while (uVar44 != 0);
     }
-    phVar37 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar37 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(phVar37,"Et");
+    phVar34 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar34 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(phVar34,"Et");
     }
     hStack_368.m_dualQuaternions = (hclDualQuaternion *)this_00;
-    executeCpu<DualQuaternionSkinning>(this,&hStack_368,phVar6,phVar8,phVar7);
-    phVar36 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar36 == (hkMemoryRouter *)0x0) {
-      phVar36 = hkMemoryRouter::s_fallbackRouter;
+    executeCpu<DualQuaternionSkinning>(this,&hStack_368,bufferIn,transformSetIn,bufferOut);
+    phVar33 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar33 == (hkMemoryRouter *)0x0) {
+      phVar33 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar39 = iVar46 * 0x20 + 0x7fU & 0xffffff80;
-    if ((((phVar36->m_stack).m_slabSize < (int)uVar39) ||
-        (this_00->m128_i8 + (int)uVar39 != (phVar36->m_stack).m_cur)) ||
-       ((phVar36->m_stack).m_firstNonLifoEnd == this_00)) {
-      hkLifoAllocator::slowBlockFree(&phVar36->m_stack,this_00,uVar39);
+    uVar36 = iVar43 * 0x20 + 0x7fU & 0xffffff80;
+    if ((((phVar33->m_stack).m_slabSize < (int)uVar36) ||
+        (this_00->m128_i8 + (int)uVar36 != (phVar33->m_stack).m_cur)) ||
+       ((phVar33->m_stack).m_firstNonLifoEnd == this_00)) {
+      hkLifoAllocator::slowBlockFree(&phVar33->m_stack,this_00,uVar36);
     }
     else {
-      (phVar36->m_stack).m_cur = this_00;
+      (phVar33->m_stack).m_cur = this_00;
     }
     hkMemHeapAllocator();
     hclBuffer::~hclBuffer(&hStack_368.m_bufferOut);
     hclBuffer::~hclBuffer(&hStack_368.m_bufferIn);
-    phVar36 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar36 == (hkMemoryRouter *)0x0) {
-      phVar36 = hkMemoryRouter::s_fallbackRouter;
+    phVar33 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar33 == (hkMemoryRouter *)0x0) {
+      phVar33 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar39 = iVar46 * 0x40 + 0x7fU & 0xffffff80;
-    if ((((phVar36->m_stack).m_slabSize < (int)uVar39) ||
-        ((phStack_390->m_col0).m_quad.m128_i8 + (int)uVar39 != (phVar36->m_stack).m_cur)) ||
-       ((phVar36->m_stack).m_firstNonLifoEnd == phStack_390)) {
-      hkLifoAllocator::slowBlockFree(&phVar36->m_stack,phStack_390,uVar39);
+    uVar36 = iVar43 * 0x40 + 0x7fU & 0xffffff80;
+    if ((((phVar33->m_stack).m_slabSize < (int)uVar36) ||
+        ((phStack_390->m_col0).m_quad.m128_i8 + (int)uVar36 != (phVar33->m_stack).m_cur)) ||
+       ((phVar33->m_stack).m_firstNonLifoEnd == phStack_390)) {
+      hkLifoAllocator::slowBlockFree(&phVar33->m_stack,phStack_390,uVar36);
     }
     else {
-      (phVar36->m_stack).m_cur = phStack_390;
+      (phVar33->m_stack).m_cur = phStack_390;
     }
     hkMemHeapAllocator();
     return;
   }
-  executeCpu_linear(this,phVar6,phVar8,phVar7);
+  executeCpu_linear(this,bufferIn,transformSetIn,bufferOut);
   return;
 }
 
@@ -748,7 +747,8 @@ void __thiscall hclSkinOperator::execute(hclSkinOperator *this,hclOperatorExecut
 
 void __thiscall
 hclSkinOperator::executeCpu_linear
-          (hclSkinOperator *this,hclBuffer *param_1,hclTransformSet *param_2,hclBuffer *param_3)
+          (hclSkinOperator *this,hclBuffer *bufferIn,hclTransformSet *transformSetIn,
+          hclBuffer *bufferOut)
 
 {
   undefined1 auVar1 [16];
@@ -824,7 +824,7 @@ hclSkinOperator::executeCpu_linear
   local_c8 = __security_cookie ^ (ulonglong)auStackY_398;
   iVar36 = *(int *)&(this->m_usedBoneGroupIds).field_0x8;
   if (iVar36 < 1) {
-    iVar36 = *(int *)&(param_2->m_transforms).field_0x8;
+    iVar36 = *(int *)&(transformSetIn->m_transforms).field_0x8;
   }
   else {
     iVar36 = (uint)this->m_boneGroupSize * iVar36;
@@ -867,10 +867,10 @@ hclSkinOperator::executeCpu_linear
   }
   uVar34 = *(uint *)&(this->m_usedBoneGroupIds).field_0x8;
   pauVar38 = *(undefined1 (**) [16])&this->m_boneFromSkinMeshTransforms;
-  uVar3 = *(uint *)&(param_2->m_transforms).field_0x8;
+  uVar3 = *(uint *)&(transformSetIn->m_transforms).field_0x8;
   uVar41 = (ulonglong)uVar3;
   if ((int)uVar34 < 1) {
-    pfVar39 = *(float **)&param_2->m_transforms;
+    pfVar39 = *(float **)&transformSetIn->m_transforms;
     if (uVar3 != 0) {
       phVar35 = &local_358->m_col1;
       do {
@@ -887,10 +887,10 @@ hclSkinOperator::executeCpu_linear
         fVar13 = pfVar39[9];
         fVar14 = pfVar39[10];
         fVar15 = pfVar39[0xb];
-        fVar18 = (param_3->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
-        fVar19 = (param_3->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
-        fVar20 = (param_3->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
-        fVar21 = (param_3->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
+        fVar18 = (bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
+        fVar19 = (bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
+        fVar20 = (bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
+        fVar21 = (bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
         auVar2 = vshufps_avx(auVar1,auVar1,0);
         auVar16 = vshufps_avx(auVar1,auVar1,0x55);
         auVar44 = vshufps_avx(auVar1,auVar1,0xaa);
@@ -917,15 +917,15 @@ hclSkinOperator::executeCpu_linear
         auVar46._12_4_ = auVar2._12_4_ * fVar7 + auVar16._12_4_ * fVar11 + auVar44._12_4_ * fVar15;
         auVar2 = vshufps_avx(auVar1,auVar1,0);
         auVar16 = vshufps_avx(auVar1,auVar1,0x55);
-        fVar22 = (param_3->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
-        fVar23 = (param_3->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
-        fVar24 = (param_3->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
-        fVar25 = (param_3->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
+        fVar22 = (bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
+        fVar23 = (bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
+        fVar24 = (bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
+        fVar25 = (bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
         auVar1 = vshufps_avx(auVar1,auVar1,0xaa);
-        fVar26 = (param_3->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
-        fVar27 = (param_3->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
-        fVar28 = (param_3->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
-        fVar29 = (param_3->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
+        fVar26 = (bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
+        fVar27 = (bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
+        fVar28 = (bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
+        fVar29 = (bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
         auVar44._0_4_ =
              auVar2._0_4_ * fVar4 + pfVar39[0xc] + auVar16._0_4_ * fVar8 + auVar1._0_4_ * fVar12;
         auVar44._4_4_ =
@@ -936,10 +936,10 @@ hclSkinOperator::executeCpu_linear
              auVar2._12_4_ * fVar7 + pfVar39[0xf] + auVar16._12_4_ * fVar11 + auVar1._12_4_ * fVar15
         ;
         auVar1 = vshufps_avx(auVar44,auVar44,0);
-        fVar4 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
-        fVar5 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
-        fVar6 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
-        fVar7 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
+        fVar4 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
+        fVar5 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
+        fVar6 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
+        fVar7 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
         auVar2 = vshufps_avx(auVar44,auVar44,0x55);
         auVar16 = vshufps_avx(auVar44,auVar44,0xaa);
         auVar44 = vshufps_avx(auVar50,auVar50,0x55);
@@ -999,7 +999,7 @@ hclSkinOperator::executeCpu_linear
         uVar30 = 0;
         pfVar39 = (float *)(*(ushort *)
                              (*(longlong *)&this->m_usedBoneGroupIds + (longlong)(int)local_368 * 2)
-                            * uVar41 * 0x40 + *(longlong *)&param_2->m_transforms);
+                            * uVar41 * 0x40 + *(longlong *)&transformSetIn->m_transforms);
         if (this->m_boneGroupSize != 0) {
           do {
             bVar40 = (byte)uVar41;
@@ -1019,7 +1019,7 @@ hclSkinOperator::executeCpu_linear
               fVar14 = pfVar39[10];
               fVar15 = pfVar39[0xb];
               auVar1 = *pauVar38;
-              auVar2 = *(undefined1 (*) [16])(param_3->m_meshFromWorld).m_col2.m_quad.m128_f32;
+              auVar2 = *(undefined1 (*) [16])(bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32;
               auVar16 = vshufps_avx(auVar1,auVar1,0);
               auVar44 = vshufps_avx(auVar1,auVar1,0x55);
               auVar17 = vshufps_avx(auVar1,auVar1,0xaa);
@@ -1058,9 +1058,9 @@ hclSkinOperator::executeCpu_linear
                    auVar16._12_4_ * fVar7 + auVar44._12_4_ * fVar11 + auVar17._12_4_ * fVar15;
               auVar44 = vshufps_avx(auVar1,auVar1,0);
               auVar17 = vshufps_avx(auVar1,auVar1,0x55);
-              auVar16 = *(undefined1 (*) [16])(param_3->m_meshFromWorld).m_col1.m_quad.m128_f32;
+              auVar16 = *(undefined1 (*) [16])(bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32;
               auVar50 = vshufps_avx(auVar1,auVar1,0xaa);
-              auVar1 = *(undefined1 (*) [16])(param_3->m_meshFromWorld).m_col0.m_quad.m128_f32;
+              auVar1 = *(undefined1 (*) [16])(bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32;
               auVar43._0_4_ =
                    auVar44._0_4_ * fVar4 + pfVar39[0xc] + auVar17._0_4_ * fVar8 +
                    auVar50._0_4_ * fVar12;
@@ -1078,10 +1078,10 @@ hclSkinOperator::executeCpu_linear
               fVar7 = auVar1._4_4_;
               fVar10 = auVar1._8_4_;
               fVar13 = auVar1._12_4_;
-              fVar18 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
-              fVar19 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
-              fVar20 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
-              fVar21 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
+              fVar18 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
+              fVar19 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
+              fVar20 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
+              fVar21 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
               auVar1 = vshufps_avx(auVar43,auVar43,0x55);
               fVar5 = auVar16._0_4_;
               fVar8 = auVar16._4_4_;
@@ -1154,7 +1154,7 @@ hclSkinOperator::executeCpu_linear
   hclBuffer::hclBuffer(&local_338.m_bufferOut);
   local_338.m_compositeMatrices = local_358;
   local_338.m_numBones = iVar36;
-  executeCpu<LinearBlendSkinning>(this,&local_338,param_1,param_2,param_3);
+  executeCpu<LinearBlendSkinning>(this,&local_338,bufferIn,transformSetIn,bufferOut);
   hclBuffer::~hclBuffer(&local_338.m_bufferOut);
   hclBuffer::~hclBuffer(&local_338.m_bufferIn);
   phVar31 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -1186,7 +1186,8 @@ hclSkinOperator::executeCpu_linear
 
 void __thiscall
 hclSkinOperator::executeCpu_dual
-          (hclSkinOperator *this,hclBuffer *param_1,hclTransformSet *param_2,hclBuffer *param_3)
+          (hclSkinOperator *this,hclBuffer *bufferIn,hclTransformSet *transformSetIn,
+          hclBuffer *bufferOut)
 
 {
   float fVar1;
@@ -1290,7 +1291,7 @@ hclSkinOperator::executeCpu_dual
   local_c8 = __security_cookie ^ (ulonglong)auStackY_3c8;
   iVar42 = *(int *)&(this->m_usedBoneGroupIds).field_0x8;
   if (iVar42 < 1) {
-    iVar42 = *(int *)&(param_2->m_transforms).field_0x8;
+    iVar42 = *(int *)&(transformSetIn->m_transforms).field_0x8;
   }
   else {
     iVar42 = (uint)this->m_boneGroupSize * iVar42;
@@ -1318,11 +1319,11 @@ hclSkinOperator::executeCpu_dual
     hkMonitorStream::timerBegin(phVar33,"TtBuild composite matrices");
   }
   uVar35 = *(uint *)&(this->m_usedBoneGroupIds).field_0x8;
-  uVar3 = *(uint *)&(param_2->m_transforms).field_0x8;
+  uVar3 = *(uint *)&(transformSetIn->m_transforms).field_0x8;
   uVar43 = (ulonglong)uVar3;
   pauVar38 = *(undefined1 (**) [16])&this->m_boneFromSkinMeshTransforms;
   if ((int)uVar35 < 1) {
-    pfVar40 = *(float **)&param_2->m_transforms;
+    pfVar40 = *(float **)&transformSetIn->m_transforms;
     if (uVar3 != 0) {
       phVar36 = &local_390->m_col1;
       do {
@@ -1339,10 +1340,10 @@ hclSkinOperator::executeCpu_dual
         fVar14 = pfVar40[9];
         fVar15 = pfVar40[10];
         fVar16 = pfVar40[0xb];
-        fVar18 = (param_3->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
-        fVar19 = (param_3->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
-        fVar20 = (param_3->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
-        fVar21 = (param_3->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
+        fVar18 = (bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
+        fVar19 = (bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
+        fVar20 = (bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
+        fVar21 = (bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
         auVar45 = vshufps_avx(auVar48,auVar48,0);
         auVar62 = vshufps_avx(auVar48,auVar48,0x55);
         auVar58 = vshufps_avx(auVar48,auVar48,0xaa);
@@ -1369,15 +1370,15 @@ hclSkinOperator::executeCpu_dual
         auVar61._12_4_ = auVar45._12_4_ * fVar8 + auVar62._12_4_ * fVar12 + auVar58._12_4_ * fVar16;
         auVar45 = vshufps_avx(auVar48,auVar48,0);
         auVar62 = vshufps_avx(auVar48,auVar48,0x55);
-        fVar22 = (param_3->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
-        fVar23 = (param_3->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
-        fVar24 = (param_3->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
-        fVar25 = (param_3->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
+        fVar22 = (bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
+        fVar23 = (bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
+        fVar24 = (bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
+        fVar25 = (bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
         auVar48 = vshufps_avx(auVar48,auVar48,0xaa);
-        fVar26 = (param_3->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
-        fVar27 = (param_3->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
-        fVar28 = (param_3->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
-        fVar29 = (param_3->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
+        fVar26 = (bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
+        fVar27 = (bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
+        fVar28 = (bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
+        fVar29 = (bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
         auVar58._0_4_ =
              auVar45._0_4_ * fVar1 + pfVar40[0xc] + auVar62._0_4_ * fVar9 + auVar48._0_4_ * fVar13;
         auVar58._4_4_ =
@@ -1388,10 +1389,10 @@ hclSkinOperator::executeCpu_dual
              auVar45._12_4_ * fVar8 + pfVar40[0xf] + auVar62._12_4_ * fVar12 +
              auVar48._12_4_ * fVar16;
         auVar48 = vshufps_avx(auVar58,auVar58,0);
-        fVar1 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
-        fVar6 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
-        fVar7 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
-        fVar8 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
+        fVar1 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
+        fVar6 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
+        fVar7 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
+        fVar8 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
         auVar45 = vshufps_avx(auVar58,auVar58,0x55);
         auVar62 = vshufps_avx(auVar58,auVar58,0xaa);
         auVar58 = vshufps_avx(auVar67,auVar67,0x55);
@@ -1450,7 +1451,7 @@ hclSkinOperator::executeCpu_dual
       uVar43 = (ulonglong)this->m_boneGroupSize;
       pfVar40 = (float *)(*(ushort *)
                            (*(longlong *)&this->m_usedBoneGroupIds + (longlong)(int)local_398 * 2) *
-                          uVar43 * 0x40 + *(longlong *)&param_2->m_transforms);
+                          uVar43 * 0x40 + *(longlong *)&transformSetIn->m_transforms);
       if (this->m_boneGroupSize != 0) {
         do {
           bVar41 = (byte)uVar43;
@@ -1470,7 +1471,7 @@ hclSkinOperator::executeCpu_dual
             fVar15 = pfVar40[10];
             fVar16 = pfVar40[0xb];
             auVar48 = *pauVar38;
-            auVar45 = *(undefined1 (*) [16])(param_3->m_meshFromWorld).m_col1.m_quad.m128_f32;
+            auVar45 = *(undefined1 (*) [16])(bufferOut->m_meshFromWorld).m_col1.m_quad.m128_f32;
             auVar62 = vshufps_avx(auVar48,auVar48,0);
             auVar58 = vshufps_avx(auVar48,auVar48,0x55);
             auVar47 = vshufps_avx(auVar48,auVar48,0xaa);
@@ -1500,9 +1501,9 @@ hclSkinOperator::executeCpu_dual
                  auVar62._12_4_ * fVar8 + auVar58._12_4_ * fVar12 + auVar47._12_4_ * fVar16;
             auVar58 = vshufps_avx(auVar48,auVar48,0);
             auVar47 = vshufps_avx(auVar48,auVar48,0x55);
-            auVar62 = *(undefined1 (*) [16])(param_3->m_meshFromWorld).m_col0.m_quad.m128_f32;
+            auVar62 = *(undefined1 (*) [16])(bufferOut->m_meshFromWorld).m_col0.m_quad.m128_f32;
             auVar67 = vshufps_avx(auVar48,auVar48,0xaa);
-            auVar48 = *(undefined1 (*) [16])(param_3->m_meshFromWorld).m_col2.m_quad.m128_f32;
+            auVar48 = *(undefined1 (*) [16])(bufferOut->m_meshFromWorld).m_col2.m_quad.m128_f32;
             auVar57._0_4_ =
                  auVar58._0_4_ * fVar1 + pfVar40[0xc] + auVar47._0_4_ * fVar9 +
                  auVar67._0_4_ * fVar13;
@@ -1520,10 +1521,10 @@ hclSkinOperator::executeCpu_dual
             fVar8 = auVar62._4_4_;
             fVar11 = auVar62._8_4_;
             fVar14 = auVar62._12_4_;
-            fVar18 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
-            fVar19 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
-            fVar20 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
-            fVar21 = (param_3->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
+            fVar18 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
+            fVar19 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
+            fVar20 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
+            fVar21 = (bufferOut->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
             auVar62 = vshufps_avx(auVar57,auVar57,0x55);
             fVar6 = auVar45._0_4_;
             fVar9 = auVar45._4_4_;
@@ -1616,7 +1617,7 @@ hclSkinOperator::executeCpu_dual
   }
   iVar4 = *(int *)&(this->m_usedBoneGroupIds).field_0x8;
   if (iVar4 < 1) {
-    uVar35 = *(uint *)&(param_2->m_transforms).field_0x8;
+    uVar35 = *(uint *)&(transformSetIn->m_transforms).field_0x8;
   }
   else {
     uVar35 = (uint)this->m_boneGroupSize * iVar4;
@@ -1751,7 +1752,7 @@ hclSkinOperator::executeCpu_dual
     hkMonitorStream::timerEnd(phVar33,"Et");
   }
   local_368.m_dualQuaternions = (hclDualQuaternion *)this_00;
-  executeCpu<DualQuaternionSkinning>(this,&local_368,param_1,param_2,param_3);
+  executeCpu<DualQuaternionSkinning>(this,&local_368,bufferIn,transformSetIn,bufferOut);
   phVar32 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar32 == (hkMemoryRouter *)0x0) {
     phVar32 = hkMemoryRouter::s_fallbackRouter;
@@ -1791,8 +1792,8 @@ hclSkinOperator::executeCpu_dual
 
 void __thiscall
 hclSkinOperator::executeCpu<DualQuaternionSkinning>
-          (hclSkinOperator *this,hclSkinningParameters *param_1,hclBuffer *param_2,
-          hclTransformSet *param_3,hclBuffer *param_4)
+          (hclSkinOperator *this,hclSkinningParameters *parameters,hclBuffer *bufferIn,
+          hclTransformSet *transformSetIn,hclBuffer *bufferOut)
 
 {
   ushort uVar1;
@@ -1813,83 +1814,85 @@ hclSkinOperator::executeCpu<DualQuaternionSkinning>
     hkMonitorStream::timerBegin(this_00,"TtSkin");
   }
   if ((((this->m_skinPositions).m_bool == '\0') ||
-      ((param_2->m_positions).m_bufferStart == (void *)0x0)) ||
-     (bVar5 = true, (param_4->m_positions).m_bufferStart == (void *)0x0)) {
+      ((bufferIn->m_positions).m_bufferStart == (void *)0x0)) ||
+     (bVar5 = true, (bufferOut->m_positions).m_bufferStart == (void *)0x0)) {
     bVar5 = false;
   }
-  if ((((this->m_skinNormals).m_bool == '\0') || ((param_2->m_normals).m_bufferStart == (void *)0x0)
-      ) || (bVar4 = true, (param_4->m_normals).m_bufferStart == (void *)0x0)) {
+  if ((((this->m_skinNormals).m_bool == '\0') ||
+      ((bufferIn->m_normals).m_bufferStart == (void *)0x0)) ||
+     (bVar4 = true, (bufferOut->m_normals).m_bufferStart == (void *)0x0)) {
     bVar4 = false;
   }
   if ((((this->m_skinTangents).m_bool == '\0') ||
-      ((param_2->m_tangents).m_bufferStart == (void *)0x0)) ||
-     (bVar6 = true, (param_4->m_tangents).m_bufferStart == (void *)0x0)) {
+      ((bufferIn->m_tangents).m_bufferStart == (void *)0x0)) ||
+     (bVar6 = true, (bufferOut->m_tangents).m_bufferStart == (void *)0x0)) {
     bVar6 = false;
   }
   if ((((this->m_skinBiTangents).m_bool == '\0') ||
-      ((param_2->m_biTangents).m_bufferStart == (void *)0x0)) ||
-     (bVar7 = true, (param_4->m_biTangents).m_bufferStart == (void *)0x0)) {
+      ((bufferIn->m_biTangents).m_bufferStart == (void *)0x0)) ||
+     (bVar7 = true, (bufferOut->m_biTangents).m_bufferStart == (void *)0x0)) {
     bVar7 = false;
   }
-  if ((((param_2->m_positions).m_flags & 1) == 0) || (((param_4->m_positions).m_flags & 1) == 0)) {
+  if ((((bufferIn->m_positions).m_flags & 1) == 0) || (((bufferOut->m_positions).m_flags & 1) == 0))
+  {
     bVar3 = false;
   }
   else {
     bVar3 = true;
   }
-  if ((((param_2->m_normals).m_flags & 1) == 0) ||
-     (bVar8 = true, ((param_4->m_normals).m_flags & 1) == 0)) {
+  if ((((bufferIn->m_normals).m_flags & 1) == 0) ||
+     (bVar8 = true, ((bufferOut->m_normals).m_flags & 1) == 0)) {
     bVar8 = false;
   }
-  if ((((param_2->m_tangents).m_flags & 1) == 0) ||
-     (bVar9 = true, ((param_4->m_tangents).m_flags & 1) == 0)) {
+  if ((((bufferIn->m_tangents).m_flags & 1) == 0) ||
+     (bVar9 = true, ((bufferOut->m_tangents).m_flags & 1) == 0)) {
     bVar9 = false;
   }
-  if ((((param_2->m_biTangents).m_flags & 1) == 0) ||
-     (bVar10 = true, ((param_4->m_biTangents).m_flags & 1) == 0)) {
+  if ((((bufferIn->m_biTangents).m_flags & 1) == 0) ||
+     (bVar10 = true, ((bufferOut->m_biTangents).m_flags & 1) == 0)) {
     bVar10 = false;
   }
   uVar1 = this->m_startVertex;
   uVar2 = this->m_endVertex;
-  param_1->m_boneInfluences = *(BoneInfluence **)&this->m_boneInfluences;
+  parameters->m_boneInfluences = *(BoneInfluence **)&this->m_boneInfluences;
   uVar11 = ((uint)uVar2 - (uint)uVar1) + 1;
-  param_1->m_startInfluencePerVertex = *(ushort **)&this->m_boneInfluenceStartPerVertex;
+  parameters->m_startInfluencePerVertex = *(ushort **)&this->m_boneInfluenceStartPerVertex;
   uVar1 = this->m_startVertex;
-  hclBuffer::operator=(&param_1->m_bufferIn,param_2);
-  (param_1->m_bufferIn).m_positions.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_2->m_positions).m_stride * (uint)uVar1) +
-               (longlong)(param_2->m_positions).m_bufferStart);
-  (param_1->m_bufferIn).m_normals.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_2->m_normals).m_stride * (uint)uVar1) +
-               (longlong)(param_2->m_normals).m_bufferStart);
-  (param_1->m_bufferIn).m_tangents.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_2->m_tangents).m_stride * (uint)uVar1) +
-               (longlong)(param_2->m_tangents).m_bufferStart);
-  (param_1->m_bufferIn).m_biTangents.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_2->m_biTangents).m_stride * (uint)uVar1) +
-               (longlong)(param_2->m_biTangents).m_bufferStart);
-  (param_1->m_bufferIn).m_positions.m_numElements = uVar11;
-  (param_1->m_bufferIn).m_normals.m_numElements = uVar11;
-  (param_1->m_bufferIn).m_tangents.m_numElements = uVar11;
-  (param_1->m_bufferIn).m_biTangents.m_numElements = uVar11;
+  hclBuffer::operator=(&parameters->m_bufferIn,bufferIn);
+  (parameters->m_bufferIn).m_positions.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferIn->m_positions).m_stride * (uint)uVar1) +
+               (longlong)(bufferIn->m_positions).m_bufferStart);
+  (parameters->m_bufferIn).m_normals.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferIn->m_normals).m_stride * (uint)uVar1) +
+               (longlong)(bufferIn->m_normals).m_bufferStart);
+  (parameters->m_bufferIn).m_tangents.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferIn->m_tangents).m_stride * (uint)uVar1) +
+               (longlong)(bufferIn->m_tangents).m_bufferStart);
+  (parameters->m_bufferIn).m_biTangents.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferIn->m_biTangents).m_stride * (uint)uVar1) +
+               (longlong)(bufferIn->m_biTangents).m_bufferStart);
+  (parameters->m_bufferIn).m_positions.m_numElements = uVar11;
+  (parameters->m_bufferIn).m_normals.m_numElements = uVar11;
+  (parameters->m_bufferIn).m_tangents.m_numElements = uVar11;
+  (parameters->m_bufferIn).m_biTangents.m_numElements = uVar11;
   uVar1 = this->m_startVertex;
-  hclBuffer::operator=(&param_1->m_bufferOut,param_4);
-  (param_1->m_bufferOut).m_positions.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_4->m_positions).m_stride * (uint)uVar1) +
-               (longlong)(param_4->m_positions).m_bufferStart);
-  (param_1->m_bufferOut).m_normals.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_4->m_normals).m_stride * (uint)uVar1) +
-               (longlong)(param_4->m_normals).m_bufferStart);
-  (param_1->m_bufferOut).m_tangents.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_4->m_tangents).m_stride * (uint)uVar1) +
-               (longlong)(param_4->m_tangents).m_bufferStart);
-  (param_1->m_bufferOut).m_biTangents.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_4->m_biTangents).m_stride * (uint)uVar1) +
-               (longlong)(param_4->m_biTangents).m_bufferStart);
-  (param_1->m_bufferOut).m_positions.m_numElements = uVar11;
-  (param_1->m_bufferOut).m_normals.m_numElements = uVar11;
-  (param_1->m_bufferOut).m_tangents.m_numElements = uVar11;
-  (param_1->m_bufferOut).m_biTangents.m_numElements = uVar11;
+  hclBuffer::operator=(&parameters->m_bufferOut,bufferOut);
+  (parameters->m_bufferOut).m_positions.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar1) +
+               (longlong)(bufferOut->m_positions).m_bufferStart);
+  (parameters->m_bufferOut).m_normals.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar1) +
+               (longlong)(bufferOut->m_normals).m_bufferStart);
+  (parameters->m_bufferOut).m_tangents.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar1) +
+               (longlong)(bufferOut->m_tangents).m_bufferStart);
+  (parameters->m_bufferOut).m_biTangents.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar1) +
+               (longlong)(bufferOut->m_biTangents).m_bufferStart);
+  (parameters->m_bufferOut).m_positions.m_numElements = uVar11;
+  (parameters->m_bufferOut).m_normals.m_numElements = uVar11;
+  (parameters->m_bufferOut).m_tangents.m_numElements = uVar11;
+  (parameters->m_bufferOut).m_biTangents.m_numElements = uVar11;
   if ((bVar5) && (bVar4)) {
     bVar4 = true;
     if (bVar6) {
@@ -1897,36 +1900,36 @@ hclSkinOperator::executeCpu<DualQuaternionSkinning>
         if ((bVar3) && (bVar8)) {
           if ((bVar9) && (bVar10)) {
             skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput>
-                      (param_1);
+                      (parameters);
           }
-          else if ((((param_2->m_tangents).m_flags & 1) == 0) ||
-                  (((param_2->m_biTangents).m_flags & 1) == 0)) {
+          else if ((((bufferIn->m_tangents).m_flags & 1) == 0) ||
+                  (((bufferIn->m_biTangents).m_flags & 1) == 0)) {
             skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput>
-                      (param_1);
+                      (parameters);
           }
           else {
             skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,FloatSkinOutput,SimdSkinInput,FloatSkinOutput>
-                      (param_1);
+                      (parameters);
           }
         }
         else {
           skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput>
-                    (param_1);
+                    (parameters);
         }
       }
       else if ((bVar3) && (bVar8)) {
         if (bVar9) {
           skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                    (param_1);
+                    (parameters);
         }
         else {
           skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                    (param_1);
+                    (parameters);
         }
       }
       else {
         skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                  (param_1);
+                  (parameters);
       }
       goto LAB_142cc7e10;
     }
@@ -1938,26 +1941,26 @@ hclSkinOperator::executeCpu<DualQuaternionSkinning>
     if (bVar3) {
       if (bVar8) {
         skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                  (param_1);
+                  (parameters);
       }
       else {
         skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                  (param_1);
+                  (parameters);
       }
     }
     else {
       skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                (param_1);
+                (parameters);
     }
   }
   else if (bVar5) {
     if (bVar3) {
       skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                (param_1);
+                (parameters);
     }
     else {
       skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                (param_1);
+                (parameters);
     }
   }
 LAB_142cc7e10:
@@ -1974,8 +1977,8 @@ LAB_142cc7e10:
 
 void __thiscall
 hclSkinOperator::executeCpu<LinearBlendSkinning>
-          (hclSkinOperator *this,hclSkinningParameters *param_1,hclBuffer *param_2,
-          hclTransformSet *param_3,hclBuffer *param_4)
+          (hclSkinOperator *this,hclSkinningParameters *parameters,hclBuffer *bufferIn,
+          hclTransformSet *transformSetIn,hclBuffer *bufferOut)
 
 {
   ushort uVar1;
@@ -1996,83 +1999,85 @@ hclSkinOperator::executeCpu<LinearBlendSkinning>
     hkMonitorStream::timerBegin(this_00,"TtSkin");
   }
   if ((((this->m_skinPositions).m_bool == '\0') ||
-      ((param_2->m_positions).m_bufferStart == (void *)0x0)) ||
-     (bVar5 = true, (param_4->m_positions).m_bufferStart == (void *)0x0)) {
+      ((bufferIn->m_positions).m_bufferStart == (void *)0x0)) ||
+     (bVar5 = true, (bufferOut->m_positions).m_bufferStart == (void *)0x0)) {
     bVar5 = false;
   }
-  if ((((this->m_skinNormals).m_bool == '\0') || ((param_2->m_normals).m_bufferStart == (void *)0x0)
-      ) || (bVar4 = true, (param_4->m_normals).m_bufferStart == (void *)0x0)) {
+  if ((((this->m_skinNormals).m_bool == '\0') ||
+      ((bufferIn->m_normals).m_bufferStart == (void *)0x0)) ||
+     (bVar4 = true, (bufferOut->m_normals).m_bufferStart == (void *)0x0)) {
     bVar4 = false;
   }
   if ((((this->m_skinTangents).m_bool == '\0') ||
-      ((param_2->m_tangents).m_bufferStart == (void *)0x0)) ||
-     (bVar6 = true, (param_4->m_tangents).m_bufferStart == (void *)0x0)) {
+      ((bufferIn->m_tangents).m_bufferStart == (void *)0x0)) ||
+     (bVar6 = true, (bufferOut->m_tangents).m_bufferStart == (void *)0x0)) {
     bVar6 = false;
   }
   if ((((this->m_skinBiTangents).m_bool == '\0') ||
-      ((param_2->m_biTangents).m_bufferStart == (void *)0x0)) ||
-     (bVar7 = true, (param_4->m_biTangents).m_bufferStart == (void *)0x0)) {
+      ((bufferIn->m_biTangents).m_bufferStart == (void *)0x0)) ||
+     (bVar7 = true, (bufferOut->m_biTangents).m_bufferStart == (void *)0x0)) {
     bVar7 = false;
   }
-  if ((((param_2->m_positions).m_flags & 1) == 0) || (((param_4->m_positions).m_flags & 1) == 0)) {
+  if ((((bufferIn->m_positions).m_flags & 1) == 0) || (((bufferOut->m_positions).m_flags & 1) == 0))
+  {
     bVar3 = false;
   }
   else {
     bVar3 = true;
   }
-  if ((((param_2->m_normals).m_flags & 1) == 0) ||
-     (bVar8 = true, ((param_4->m_normals).m_flags & 1) == 0)) {
+  if ((((bufferIn->m_normals).m_flags & 1) == 0) ||
+     (bVar8 = true, ((bufferOut->m_normals).m_flags & 1) == 0)) {
     bVar8 = false;
   }
-  if ((((param_2->m_tangents).m_flags & 1) == 0) ||
-     (bVar9 = true, ((param_4->m_tangents).m_flags & 1) == 0)) {
+  if ((((bufferIn->m_tangents).m_flags & 1) == 0) ||
+     (bVar9 = true, ((bufferOut->m_tangents).m_flags & 1) == 0)) {
     bVar9 = false;
   }
-  if ((((param_2->m_biTangents).m_flags & 1) == 0) ||
-     (bVar10 = true, ((param_4->m_biTangents).m_flags & 1) == 0)) {
+  if ((((bufferIn->m_biTangents).m_flags & 1) == 0) ||
+     (bVar10 = true, ((bufferOut->m_biTangents).m_flags & 1) == 0)) {
     bVar10 = false;
   }
   uVar1 = this->m_startVertex;
   uVar2 = this->m_endVertex;
-  param_1->m_boneInfluences = *(BoneInfluence **)&this->m_boneInfluences;
+  parameters->m_boneInfluences = *(BoneInfluence **)&this->m_boneInfluences;
   uVar11 = ((uint)uVar2 - (uint)uVar1) + 1;
-  param_1->m_startInfluencePerVertex = *(ushort **)&this->m_boneInfluenceStartPerVertex;
+  parameters->m_startInfluencePerVertex = *(ushort **)&this->m_boneInfluenceStartPerVertex;
   uVar1 = this->m_startVertex;
-  hclBuffer::operator=(&param_1->m_bufferIn,param_2);
-  (param_1->m_bufferIn).m_positions.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_2->m_positions).m_stride * (uint)uVar1) +
-               (longlong)(param_2->m_positions).m_bufferStart);
-  (param_1->m_bufferIn).m_normals.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_2->m_normals).m_stride * (uint)uVar1) +
-               (longlong)(param_2->m_normals).m_bufferStart);
-  (param_1->m_bufferIn).m_tangents.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_2->m_tangents).m_stride * (uint)uVar1) +
-               (longlong)(param_2->m_tangents).m_bufferStart);
-  (param_1->m_bufferIn).m_biTangents.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_2->m_biTangents).m_stride * (uint)uVar1) +
-               (longlong)(param_2->m_biTangents).m_bufferStart);
-  (param_1->m_bufferIn).m_positions.m_numElements = uVar11;
-  (param_1->m_bufferIn).m_normals.m_numElements = uVar11;
-  (param_1->m_bufferIn).m_tangents.m_numElements = uVar11;
-  (param_1->m_bufferIn).m_biTangents.m_numElements = uVar11;
+  hclBuffer::operator=(&parameters->m_bufferIn,bufferIn);
+  (parameters->m_bufferIn).m_positions.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferIn->m_positions).m_stride * (uint)uVar1) +
+               (longlong)(bufferIn->m_positions).m_bufferStart);
+  (parameters->m_bufferIn).m_normals.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferIn->m_normals).m_stride * (uint)uVar1) +
+               (longlong)(bufferIn->m_normals).m_bufferStart);
+  (parameters->m_bufferIn).m_tangents.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferIn->m_tangents).m_stride * (uint)uVar1) +
+               (longlong)(bufferIn->m_tangents).m_bufferStart);
+  (parameters->m_bufferIn).m_biTangents.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferIn->m_biTangents).m_stride * (uint)uVar1) +
+               (longlong)(bufferIn->m_biTangents).m_bufferStart);
+  (parameters->m_bufferIn).m_positions.m_numElements = uVar11;
+  (parameters->m_bufferIn).m_normals.m_numElements = uVar11;
+  (parameters->m_bufferIn).m_tangents.m_numElements = uVar11;
+  (parameters->m_bufferIn).m_biTangents.m_numElements = uVar11;
   uVar1 = this->m_startVertex;
-  hclBuffer::operator=(&param_1->m_bufferOut,param_4);
-  (param_1->m_bufferOut).m_positions.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_4->m_positions).m_stride * (uint)uVar1) +
-               (longlong)(param_4->m_positions).m_bufferStart);
-  (param_1->m_bufferOut).m_normals.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_4->m_normals).m_stride * (uint)uVar1) +
-               (longlong)(param_4->m_normals).m_bufferStart);
-  (param_1->m_bufferOut).m_tangents.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_4->m_tangents).m_stride * (uint)uVar1) +
-               (longlong)(param_4->m_tangents).m_bufferStart);
-  (param_1->m_bufferOut).m_biTangents.m_bufferStart =
-       (void *)((ulonglong)((uint)(param_4->m_biTangents).m_stride * (uint)uVar1) +
-               (longlong)(param_4->m_biTangents).m_bufferStart);
-  (param_1->m_bufferOut).m_positions.m_numElements = uVar11;
-  (param_1->m_bufferOut).m_normals.m_numElements = uVar11;
-  (param_1->m_bufferOut).m_tangents.m_numElements = uVar11;
-  (param_1->m_bufferOut).m_biTangents.m_numElements = uVar11;
+  hclBuffer::operator=(&parameters->m_bufferOut,bufferOut);
+  (parameters->m_bufferOut).m_positions.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar1) +
+               (longlong)(bufferOut->m_positions).m_bufferStart);
+  (parameters->m_bufferOut).m_normals.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar1) +
+               (longlong)(bufferOut->m_normals).m_bufferStart);
+  (parameters->m_bufferOut).m_tangents.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar1) +
+               (longlong)(bufferOut->m_tangents).m_bufferStart);
+  (parameters->m_bufferOut).m_biTangents.m_bufferStart =
+       (void *)((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar1) +
+               (longlong)(bufferOut->m_biTangents).m_bufferStart);
+  (parameters->m_bufferOut).m_positions.m_numElements = uVar11;
+  (parameters->m_bufferOut).m_normals.m_numElements = uVar11;
+  (parameters->m_bufferOut).m_tangents.m_numElements = uVar11;
+  (parameters->m_bufferOut).m_biTangents.m_numElements = uVar11;
   if ((bVar5) && (bVar4)) {
     bVar4 = true;
     if (bVar6) {
@@ -2080,36 +2085,36 @@ hclSkinOperator::executeCpu<LinearBlendSkinning>
         if ((bVar3) && (bVar8)) {
           if ((bVar9) && (bVar10)) {
             skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput>
-                      (param_1);
+                      (parameters);
           }
-          else if ((((param_2->m_tangents).m_flags & 1) == 0) ||
-                  (((param_2->m_biTangents).m_flags & 1) == 0)) {
+          else if ((((bufferIn->m_tangents).m_flags & 1) == 0) ||
+                  (((bufferIn->m_biTangents).m_flags & 1) == 0)) {
             skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput>
-                      (param_1);
+                      (parameters);
           }
           else {
             skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,FloatSkinOutput,SimdSkinInput,FloatSkinOutput>
-                      (param_1);
+                      (parameters);
           }
         }
         else {
           skinBatch<LinearBlendSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput>
-                    (param_1);
+                    (parameters);
         }
       }
       else if ((bVar3) && (bVar8)) {
         if (bVar9) {
           skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                    (param_1);
+                    (parameters);
         }
         else {
           skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                    (param_1);
+                    (parameters);
         }
       }
       else {
         skinBatch<LinearBlendSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                  (param_1);
+                  (parameters);
       }
       goto LAB_142cc82b0;
     }
@@ -2121,26 +2126,26 @@ hclSkinOperator::executeCpu<LinearBlendSkinning>
     if (bVar3) {
       if (bVar8) {
         skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                  (param_1);
+                  (parameters);
       }
       else {
         skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                  (param_1);
+                  (parameters);
       }
     }
     else {
       skinBatch<LinearBlendSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                (param_1);
+                (parameters);
     }
   }
   else if (bVar5) {
     if (bVar3) {
       skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                (param_1);
+                (parameters);
     }
     else {
       skinBatch<LinearBlendSkinning,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-                (param_1);
+                (parameters);
     }
   }
 LAB_142cc82b0:
@@ -2155,48 +2160,48 @@ LAB_142cc82b0:
 // 142CE3290  getBufferUsage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/operator/skin/hclskinoperatorcpu.cpp:231)
 
 void __thiscall
-hclSkinOperator::getBufferUsage(hclSkinOperator *this,hclBufferUsageTracker *param_1)
+hclSkinOperator::getBufferUsage(hclSkinOperator *this,hclBufferUsageTracker *tracker)
 
 {
   ushort uVar1;
-  uint uVar2;
+  uint vertex;
   
   uVar1 = this->m_startVertex;
-  uVar2 = (uint)uVar1;
-  if (uVar2 < this->m_endVertex + 1) {
+  vertex = (uint)uVar1;
+  if (vertex < this->m_endVertex + 1) {
     do {
       if (*(short *)(*(longlong *)&this->m_boneInfluenceStartPerVertex + 2 +
-                    ((ulonglong)uVar2 - (ulonglong)this->m_startVertex) * 2) !=
+                    ((ulonglong)vertex - (ulonglong)this->m_startVertex) * 2) !=
           *(short *)(*(longlong *)&this->m_boneInfluenceStartPerVertex +
                     ((ulonglong)uVar1 - (ulonglong)this->m_startVertex) * 2)) {
         if ((this->m_skinPositions).m_bool != '\0') {
           hclBufferUsageTracker::flagVertexRead
-                    (param_1,this->m_inputBufferIndex,uVar2,COMPONENT_POSITION);
+                    (tracker,this->m_inputBufferIndex,vertex,COMPONENT_POSITION);
           hclBufferUsageTracker::flagVertexWritten
-                    (param_1,this->m_outputBufferIndex,uVar2,COMPONENT_POSITION);
+                    (tracker,this->m_outputBufferIndex,vertex,COMPONENT_POSITION);
         }
         if ((this->m_skinNormals).m_bool != '\0') {
           hclBufferUsageTracker::flagVertexRead
-                    (param_1,this->m_inputBufferIndex,uVar2,COMPONENT_NORMAL);
+                    (tracker,this->m_inputBufferIndex,vertex,COMPONENT_NORMAL);
           hclBufferUsageTracker::flagVertexWritten
-                    (param_1,this->m_outputBufferIndex,uVar2,COMPONENT_NORMAL);
+                    (tracker,this->m_outputBufferIndex,vertex,COMPONENT_NORMAL);
         }
         if ((this->m_skinTangents).m_bool != '\0') {
           hclBufferUsageTracker::flagVertexRead
-                    (param_1,this->m_inputBufferIndex,uVar2,COMPONENT_TANGENT);
+                    (tracker,this->m_inputBufferIndex,vertex,COMPONENT_TANGENT);
           hclBufferUsageTracker::flagVertexWritten
-                    (param_1,this->m_outputBufferIndex,uVar2,COMPONENT_TANGENT);
+                    (tracker,this->m_outputBufferIndex,vertex,COMPONENT_TANGENT);
         }
         if ((this->m_skinBiTangents).m_bool != '\0') {
           hclBufferUsageTracker::flagVertexRead
-                    (param_1,this->m_inputBufferIndex,uVar2,COMPONENT_BITANGENT);
+                    (tracker,this->m_inputBufferIndex,vertex,COMPONENT_BITANGENT);
           hclBufferUsageTracker::flagVertexWritten
-                    (param_1,this->m_outputBufferIndex,uVar2,COMPONENT_BITANGENT);
+                    (tracker,this->m_outputBufferIndex,vertex,COMPONENT_BITANGENT);
         }
       }
       uVar1 = uVar1 + 1;
-      uVar2 = (uint)uVar1;
-    } while (uVar2 < this->m_endVertex + 1);
+      vertex = (uint)uVar1;
+    } while (vertex < this->m_endVertex + 1);
   }
   return;
 }
@@ -2205,7 +2210,7 @@ hclSkinOperator::getBufferUsage(hclSkinOperator *this,hclBufferUsageTracker *par
 // 142CE3450  getTransformSetUsage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/operator/skin/hclskinoperatorcpu.cpp:274)
 
 void __thiscall
-hclSkinOperator::getTransformSetUsage(hclSkinOperator *this,hclTransformSetUsageTracker *param_1)
+hclSkinOperator::getTransformSetUsage(hclSkinOperator *this,hclTransformSetUsageTracker *tracker)
 
 {
   longlong lVar1;
@@ -2216,7 +2221,7 @@ hclSkinOperator::getTransformSetUsage(hclSkinOperator *this,hclTransformSetUsage
     lVar1 = 0;
     do {
       hclTransformSetUsageTracker::flagTransformRead
-                (param_1,this->m_transformSetIndex,
+                (tracker,this->m_transformSetIndex,
                  (uint)*(byte *)(*(longlong *)&this->m_boneInfluences + lVar1),COMPONENT_TRANSFORM);
       iVar2 = iVar2 + 1;
       lVar1 = lVar1 + 2;
@@ -2234,7 +2239,7 @@ hclSkinOperator::getTransformSetUsage(hclSkinOperator *this,hclTransformSetUsage
 
 void __cdecl
 skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   byte *pbVar1;
@@ -2347,28 +2352,28 @@ skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,F
   if (phVar28 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar28,"TtSkinBatch");
   }
-  puVar45 = param_1->m_startInfluencePerVertex;
+  puVar45 = parameters->m_startInfluencePerVertex;
   uVar33 = (ulonglong)*puVar45;
-  pBVar36 = param_1->m_boneInfluences + uVar33;
-  phVar26 = param_1->m_dualQuaternions;
-  bVar14 = (param_1->m_bufferOut).m_positions.m_stride;
-  uVar24 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar36 = parameters->m_boneInfluences + uVar33;
+  phVar26 = parameters->m_dualQuaternions;
+  bVar14 = (parameters->m_bufferOut).m_positions.m_stride;
+  uVar24 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar29 = (ulonglong)uVar24;
-  puVar31 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  puVar40 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  puVar41 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  pauVar42 = (param_1->m_bufferIn).m_biTangents.m_bufferStart;
-  pauVar46 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar15 = (param_1->m_bufferIn).m_positions.m_stride;
-  pauVar43 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  pauVar44 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  bVar16 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar17 = (param_1->m_bufferOut).m_normals.m_stride;
-  bVar18 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar19 = (param_1->m_bufferOut).m_tangents.m_stride;
-  puVar34 = (param_1->m_bufferOut).m_biTangents.m_bufferStart;
-  bVar20 = (param_1->m_bufferIn).m_biTangents.m_stride;
-  bVar21 = (param_1->m_bufferOut).m_biTangents.m_stride;
+  puVar31 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  puVar40 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  puVar41 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  pauVar42 = (parameters->m_bufferIn).m_biTangents.m_bufferStart;
+  pauVar46 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar15 = (parameters->m_bufferIn).m_positions.m_stride;
+  pauVar43 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  pauVar44 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  bVar16 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar17 = (parameters->m_bufferOut).m_normals.m_stride;
+  bVar18 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar19 = (parameters->m_bufferOut).m_tangents.m_stride;
+  puVar34 = (parameters->m_bufferOut).m_biTangents.m_bufferStart;
+  bVar20 = (parameters->m_bufferIn).m_biTangents.m_stride;
+  bVar21 = (parameters->m_bufferOut).m_biTangents.m_stride;
   if (uVar24 != 0) {
     puVar35 = &pBVar36->m_weight;
     do {
@@ -2873,7 +2878,7 @@ skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,F
 
 void __cdecl
 skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   byte *pbVar1;
@@ -2976,24 +2981,24 @@ skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,F
   if (phVar26 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar26,"TtSkinBatch");
   }
-  puVar40 = param_1->m_startInfluencePerVertex;
+  puVar40 = parameters->m_startInfluencePerVertex;
   uVar30 = (ulonglong)*puVar40;
-  pBVar32 = param_1->m_boneInfluences + uVar30;
-  phVar24 = param_1->m_dualQuaternions;
-  bVar14 = (param_1->m_bufferIn).m_normals.m_stride;
-  uVar22 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar32 = parameters->m_boneInfluences + uVar30;
+  phVar24 = parameters->m_dualQuaternions;
+  bVar14 = (parameters->m_bufferIn).m_normals.m_stride;
+  uVar22 = (parameters->m_bufferIn).m_positions.m_numElements;
   local_138 = (ulonglong)uVar22;
-  puVar37 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  puVar28 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  puVar36 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  pauVar41 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar15 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar16 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar38 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  pauVar39 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  bVar17 = (param_1->m_bufferOut).m_normals.m_stride;
-  bVar18 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar19 = (param_1->m_bufferOut).m_tangents.m_stride;
+  puVar37 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  puVar28 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  puVar36 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  pauVar41 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar15 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar16 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar38 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  pauVar39 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  bVar17 = (parameters->m_bufferOut).m_normals.m_stride;
+  bVar18 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar19 = (parameters->m_bufferOut).m_tangents.m_stride;
   if (uVar22 != 0) {
     puVar31 = &pBVar32->m_weight;
     do {
@@ -3456,7 +3461,7 @@ skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,F
 
 void __cdecl
 skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   byte *pbVar1;
@@ -3547,20 +3552,20 @@ skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,F
   if (phVar25 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar25,"TtSkinBatch");
   }
-  puVar35 = param_1->m_startInfluencePerVertex;
+  puVar35 = parameters->m_startInfluencePerVertex;
   uVar28 = (ulonglong)*puVar35;
-  pBVar31 = param_1->m_boneInfluences + uVar28;
-  phVar23 = param_1->m_dualQuaternions;
-  uVar21 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar31 = parameters->m_boneInfluences + uVar28;
+  phVar23 = parameters->m_dualQuaternions;
+  uVar21 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar32 = (ulonglong)uVar21;
-  puVar33 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  puVar27 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  pauVar36 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar15 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar16 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar34 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  bVar17 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar18 = (param_1->m_bufferOut).m_normals.m_stride;
+  puVar33 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  puVar27 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  pauVar36 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar15 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar16 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar34 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  bVar17 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar18 = (parameters->m_bufferOut).m_normals.m_stride;
   if (uVar21 != 0) {
     puVar30 = &pBVar31->m_weight;
     do {
@@ -3974,7 +3979,7 @@ skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,F
 
 void __cdecl
 skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   byte *pbVar1;
@@ -4049,16 +4054,16 @@ skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,EmptySkinInputOu
   if (phVar21 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar21,"TtSkinBatch");
   }
-  puVar30 = param_1->m_startInfluencePerVertex;
+  puVar30 = parameters->m_startInfluencePerVertex;
   uVar23 = (ulonglong)*puVar30;
-  pBVar27 = param_1->m_boneInfluences + uVar23;
-  phVar19 = param_1->m_dualQuaternions;
-  uVar17 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar27 = parameters->m_boneInfluences + uVar23;
+  phVar19 = parameters->m_dualQuaternions;
+  uVar17 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar28 = (ulonglong)uVar17;
-  pauVar29 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  puVar25 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  bVar14 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar15 = (param_1->m_bufferOut).m_positions.m_stride;
+  pauVar29 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  puVar25 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  bVar14 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar15 = (parameters->m_bufferOut).m_positions.m_stride;
   if (uVar17 != 0) {
     puVar26 = &pBVar27->m_weight;
     do {
@@ -4422,7 +4427,7 @@ skinBatch<DualQuaternionSkinning,FloatSkinInput,FloatSkinOutput,EmptySkinInputOu
 
 void __cdecl
 skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   byte *pbVar1;
@@ -4536,28 +4541,28 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,Simd
   if (phVar27 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar27,"TtSkinBatch");
   }
-  puVar44 = param_1->m_startInfluencePerVertex;
+  puVar44 = parameters->m_startInfluencePerVertex;
   uVar32 = (ulonglong)*puVar44;
-  pBVar35 = param_1->m_boneInfluences + uVar32;
-  phVar24 = param_1->m_dualQuaternions;
-  bVar13 = (param_1->m_bufferOut).m_positions.m_stride;
-  uVar23 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar35 = parameters->m_boneInfluences + uVar32;
+  phVar24 = parameters->m_dualQuaternions;
+  bVar13 = (parameters->m_bufferOut).m_positions.m_stride;
+  uVar23 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar28 = (ulonglong)uVar23;
-  pauVar41 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  pfVar30 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  pfVar40 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  pauVar36 = (param_1->m_bufferIn).m_biTangents.m_bufferStart;
-  pauVar45 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar14 = (param_1->m_bufferIn).m_positions.m_stride;
-  pauVar42 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  pauVar43 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  bVar15 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar16 = (param_1->m_bufferOut).m_normals.m_stride;
-  bVar17 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar18 = (param_1->m_bufferOut).m_tangents.m_stride;
-  pauVar33 = (param_1->m_bufferOut).m_biTangents.m_bufferStart;
-  bVar19 = (param_1->m_bufferIn).m_biTangents.m_stride;
-  bVar20 = (param_1->m_bufferOut).m_biTangents.m_stride;
+  pauVar41 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  pfVar30 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  pfVar40 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  pauVar36 = (parameters->m_bufferIn).m_biTangents.m_bufferStart;
+  pauVar45 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar14 = (parameters->m_bufferIn).m_positions.m_stride;
+  pauVar42 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  pauVar43 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  bVar15 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar16 = (parameters->m_bufferOut).m_normals.m_stride;
+  bVar17 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar18 = (parameters->m_bufferOut).m_tangents.m_stride;
+  pauVar33 = (parameters->m_bufferOut).m_biTangents.m_bufferStart;
+  bVar19 = (parameters->m_bufferIn).m_biTangents.m_stride;
+  bVar20 = (parameters->m_bufferOut).m_biTangents.m_stride;
   if (uVar23 != 0) {
     puVar34 = &pBVar35->m_weight;
     do {
@@ -5041,7 +5046,7 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,Simd
 
 void __cdecl
 skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   byte *pbVar1;
@@ -5142,24 +5147,24 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,Simd
   if (phVar25 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar25,"TtSkinBatch");
   }
-  puVar39 = param_1->m_startInfluencePerVertex;
+  puVar39 = parameters->m_startInfluencePerVertex;
   uVar29 = (ulonglong)*puVar39;
-  pBVar31 = param_1->m_boneInfluences + uVar29;
-  phVar23 = param_1->m_dualQuaternions;
-  bVar14 = (param_1->m_bufferIn).m_normals.m_stride;
-  uVar22 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar31 = parameters->m_boneInfluences + uVar29;
+  phVar23 = parameters->m_dualQuaternions;
+  bVar14 = (parameters->m_bufferIn).m_normals.m_stride;
+  uVar22 = (parameters->m_bufferIn).m_positions.m_numElements;
   local_128 = (ulonglong)uVar22;
-  pauVar36 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  pfVar27 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  pauVar35 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  pauVar40 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar15 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar16 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar37 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  pauVar38 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  bVar17 = (param_1->m_bufferOut).m_normals.m_stride;
-  bVar18 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar19 = (param_1->m_bufferOut).m_tangents.m_stride;
+  pauVar36 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  pfVar27 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  pauVar35 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  pauVar40 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar15 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar16 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar37 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  pauVar38 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  bVar17 = (parameters->m_bufferOut).m_normals.m_stride;
+  bVar18 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar19 = (parameters->m_bufferOut).m_tangents.m_stride;
   if (uVar22 != 0) {
     puVar30 = &pBVar31->m_weight;
     do {
@@ -5608,7 +5613,7 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,Simd
 
 void __cdecl
 skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,FloatSkinOutput,SimdSkinInput,FloatSkinOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   byte *pbVar1;
@@ -5721,28 +5726,28 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,Simd
   if (phVar28 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar28,"TtSkinBatch");
   }
-  puVar45 = param_1->m_startInfluencePerVertex;
+  puVar45 = parameters->m_startInfluencePerVertex;
   uVar33 = (ulonglong)*puVar45;
-  pBVar36 = param_1->m_boneInfluences + uVar33;
-  phVar26 = param_1->m_dualQuaternions;
-  bVar14 = (param_1->m_bufferOut).m_positions.m_stride;
-  uVar24 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar36 = parameters->m_boneInfluences + uVar33;
+  phVar26 = parameters->m_dualQuaternions;
+  bVar14 = (parameters->m_bufferOut).m_positions.m_stride;
+  uVar24 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar29 = (ulonglong)uVar24;
-  pauVar41 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  puVar31 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  pauVar42 = (param_1->m_bufferIn).m_biTangents.m_bufferStart;
-  puVar40 = (param_1->m_bufferOut).m_biTangents.m_bufferStart;
-  pauVar46 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar15 = (param_1->m_bufferIn).m_positions.m_stride;
-  pauVar43 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  pauVar44 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  pauVar34 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  bVar16 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar17 = (param_1->m_bufferOut).m_normals.m_stride;
-  bVar18 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar19 = (param_1->m_bufferOut).m_tangents.m_stride;
-  bVar20 = (param_1->m_bufferIn).m_biTangents.m_stride;
-  bVar21 = (param_1->m_bufferOut).m_biTangents.m_stride;
+  pauVar41 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  puVar31 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  pauVar42 = (parameters->m_bufferIn).m_biTangents.m_bufferStart;
+  puVar40 = (parameters->m_bufferOut).m_biTangents.m_bufferStart;
+  pauVar46 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar15 = (parameters->m_bufferIn).m_positions.m_stride;
+  pauVar43 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  pauVar44 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  pauVar34 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  bVar16 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar17 = (parameters->m_bufferOut).m_normals.m_stride;
+  bVar18 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar19 = (parameters->m_bufferOut).m_tangents.m_stride;
+  bVar20 = (parameters->m_bufferIn).m_biTangents.m_stride;
+  bVar21 = (parameters->m_bufferOut).m_biTangents.m_stride;
   if (uVar24 != 0) {
     puVar35 = &pBVar36->m_weight;
     do {
@@ -6231,7 +6236,7 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,Simd
 
 void __cdecl
 skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   byte *pbVar1;
@@ -6317,20 +6322,20 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,Simd
   if (phVar24 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar24,"TtSkinBatch");
   }
-  puVar34 = param_1->m_startInfluencePerVertex;
+  puVar34 = parameters->m_startInfluencePerVertex;
   uVar27 = (ulonglong)*puVar34;
-  pBVar30 = param_1->m_boneInfluences + uVar27;
-  phVar22 = param_1->m_dualQuaternions;
-  uVar21 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar30 = parameters->m_boneInfluences + uVar27;
+  phVar22 = parameters->m_dualQuaternions;
+  uVar21 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar31 = (ulonglong)uVar21;
-  pauVar32 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  pauVar26 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  pauVar35 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar15 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar16 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar33 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  bVar17 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar18 = (param_1->m_bufferOut).m_normals.m_stride;
+  pauVar32 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  pauVar26 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  pauVar35 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar15 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar16 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar33 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  bVar17 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar18 = (parameters->m_bufferOut).m_normals.m_stride;
   if (uVar21 != 0) {
     puVar29 = &pBVar30->m_weight;
     do {
@@ -6736,7 +6741,7 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,Simd
 
 void __cdecl
 skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   byte *pbVar1;
@@ -6849,28 +6854,28 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,Simd
   if (phVar28 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar28,"TtSkinBatch");
   }
-  puVar45 = param_1->m_startInfluencePerVertex;
+  puVar45 = parameters->m_startInfluencePerVertex;
   uVar33 = (ulonglong)*puVar45;
-  pBVar36 = param_1->m_boneInfluences + uVar33;
-  phVar26 = param_1->m_dualQuaternions;
-  bVar14 = (param_1->m_bufferOut).m_positions.m_stride;
-  uVar24 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar36 = parameters->m_boneInfluences + uVar33;
+  phVar26 = parameters->m_dualQuaternions;
+  bVar14 = (parameters->m_bufferOut).m_positions.m_stride;
+  uVar24 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar29 = (ulonglong)uVar24;
-  pauVar41 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  puVar31 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  pauVar42 = (param_1->m_bufferIn).m_biTangents.m_bufferStart;
-  puVar40 = (param_1->m_bufferOut).m_biTangents.m_bufferStart;
-  pauVar46 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar15 = (param_1->m_bufferIn).m_positions.m_stride;
-  pauVar43 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  pauVar44 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  pauVar34 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  bVar16 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar17 = (param_1->m_bufferOut).m_normals.m_stride;
-  bVar18 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar19 = (param_1->m_bufferOut).m_tangents.m_stride;
-  bVar20 = (param_1->m_bufferIn).m_biTangents.m_stride;
-  bVar21 = (param_1->m_bufferOut).m_biTangents.m_stride;
+  pauVar41 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  puVar31 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  pauVar42 = (parameters->m_bufferIn).m_biTangents.m_bufferStart;
+  puVar40 = (parameters->m_bufferOut).m_biTangents.m_bufferStart;
+  pauVar46 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar15 = (parameters->m_bufferIn).m_positions.m_stride;
+  pauVar43 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  pauVar44 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  pauVar34 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  bVar16 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar17 = (parameters->m_bufferOut).m_normals.m_stride;
+  bVar18 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar19 = (parameters->m_bufferOut).m_tangents.m_stride;
+  bVar20 = (parameters->m_bufferIn).m_biTangents.m_stride;
+  bVar21 = (parameters->m_bufferOut).m_biTangents.m_stride;
   if (uVar24 != 0) {
     puVar35 = &pBVar36->m_weight;
     do {
@@ -7364,7 +7369,7 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,Simd
 
 void __cdecl
 skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   byte *pbVar1;
@@ -7471,24 +7476,24 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,Simd
   if (phVar26 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar26,"TtSkinBatch");
   }
-  puVar40 = param_1->m_startInfluencePerVertex;
+  puVar40 = parameters->m_startInfluencePerVertex;
   uVar30 = (ulonglong)*puVar40;
-  pBVar32 = param_1->m_boneInfluences + uVar30;
-  phVar24 = param_1->m_dualQuaternions;
-  bVar14 = (param_1->m_bufferIn).m_normals.m_stride;
-  uVar22 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar32 = parameters->m_boneInfluences + uVar30;
+  phVar24 = parameters->m_dualQuaternions;
+  bVar14 = (parameters->m_bufferIn).m_normals.m_stride;
+  uVar22 = (parameters->m_bufferIn).m_positions.m_numElements;
   local_138 = (ulonglong)uVar22;
-  pauVar28 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  pauVar36 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  puVar37 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  pauVar41 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar15 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar16 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar38 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  pauVar39 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  bVar17 = (param_1->m_bufferOut).m_normals.m_stride;
-  bVar18 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar19 = (param_1->m_bufferOut).m_tangents.m_stride;
+  pauVar28 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  pauVar36 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  puVar37 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  pauVar41 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar15 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar16 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar38 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  pauVar39 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  bVar17 = (parameters->m_bufferOut).m_normals.m_stride;
+  bVar18 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar19 = (parameters->m_bufferOut).m_tangents.m_stride;
   if (uVar22 != 0) {
     puVar31 = &pBVar32->m_weight;
     do {
@@ -7943,7 +7948,7 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,Simd
 
 void __cdecl
 skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   byte *pbVar1;
@@ -8016,16 +8021,16 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutp
   if (phVar19 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar19,"TtSkinBatch");
   }
-  puVar27 = param_1->m_startInfluencePerVertex;
+  puVar27 = parameters->m_startInfluencePerVertex;
   uVar21 = (ulonglong)*puVar27;
-  pBVar24 = param_1->m_boneInfluences + uVar21;
-  phVar17 = param_1->m_dualQuaternions;
-  uVar16 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar24 = parameters->m_boneInfluences + uVar21;
+  phVar17 = parameters->m_dualQuaternions;
+  uVar16 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar25 = (ulonglong)uVar16;
-  pauVar28 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  pauVar26 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  bVar13 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar14 = (param_1->m_bufferOut).m_positions.m_stride;
+  pauVar28 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  pauVar26 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  bVar13 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar14 = (parameters->m_bufferOut).m_positions.m_stride;
   if (uVar16 != 0) {
     puVar23 = &pBVar24->m_weight;
     do {
@@ -8388,7 +8393,7 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutp
 
 void __cdecl
 skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   byte *pbVar1;
@@ -8479,20 +8484,20 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,FloatSkinInput,Flo
   if (phVar25 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar25,"TtSkinBatch");
   }
-  puVar35 = param_1->m_startInfluencePerVertex;
+  puVar35 = parameters->m_startInfluencePerVertex;
   uVar28 = (ulonglong)*puVar35;
-  pBVar31 = param_1->m_boneInfluences + uVar28;
-  phVar23 = param_1->m_dualQuaternions;
-  uVar21 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar31 = parameters->m_boneInfluences + uVar28;
+  phVar23 = parameters->m_dualQuaternions;
+  uVar21 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar32 = (ulonglong)uVar21;
-  pauVar27 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  puVar33 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  pauVar36 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar15 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar16 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar34 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  bVar17 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar18 = (param_1->m_bufferOut).m_normals.m_stride;
+  pauVar27 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  puVar33 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  pauVar36 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar15 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar16 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar34 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  bVar17 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar18 = (parameters->m_bufferOut).m_normals.m_stride;
   if (uVar21 != 0) {
     puVar30 = &pBVar31->m_weight;
     do {
@@ -8904,7 +8909,7 @@ skinBatch<DualQuaternionSkinning,SimdSkinInput,SimdSkinOutput,FloatSkinInput,Flo
 
 void __cdecl
 skinBatch<LinearBlendSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   BoneInfluence *pBVar1;
@@ -9057,28 +9062,28 @@ skinBatch<LinearBlendSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,Floa
   if (phVar18 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar18,"TtSkinBatch");
   }
-  puVar24 = param_1->m_startInfluencePerVertex;
+  puVar24 = parameters->m_startInfluencePerVertex;
   uVar30 = (ulonglong)*puVar24;
-  pBVar37 = param_1->m_boneInfluences + uVar30;
-  phVar16 = param_1->m_compositeMatrices;
-  bVar6 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar28 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  puVar23 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  bVar7 = (param_1->m_bufferIn).m_positions.m_stride;
-  pauVar27 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  puVar42 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  puVar26 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  pauVar32 = (param_1->m_bufferIn).m_biTangents.m_bufferStart;
-  puVar39 = (param_1->m_bufferOut).m_biTangents.m_bufferStart;
-  bVar8 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar9 = (param_1->m_bufferOut).m_normals.m_stride;
-  pauVar19 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  bVar10 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar11 = (param_1->m_bufferOut).m_tangents.m_stride;
-  bVar12 = (param_1->m_bufferIn).m_biTangents.m_stride;
-  bVar13 = (param_1->m_bufferOut).m_biTangents.m_stride;
-  if ((param_1->m_bufferIn).m_positions.m_numElements != 0) {
-    uVar25 = (ulonglong)(param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar37 = parameters->m_boneInfluences + uVar30;
+  phVar16 = parameters->m_compositeMatrices;
+  bVar6 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar28 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  puVar23 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  bVar7 = (parameters->m_bufferIn).m_positions.m_stride;
+  pauVar27 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  puVar42 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  puVar26 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  pauVar32 = (parameters->m_bufferIn).m_biTangents.m_bufferStart;
+  puVar39 = (parameters->m_bufferOut).m_biTangents.m_bufferStart;
+  bVar8 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar9 = (parameters->m_bufferOut).m_normals.m_stride;
+  pauVar19 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  bVar10 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar11 = (parameters->m_bufferOut).m_tangents.m_stride;
+  bVar12 = (parameters->m_bufferIn).m_biTangents.m_stride;
+  bVar13 = (parameters->m_bufferOut).m_biTangents.m_stride;
+  if ((parameters->m_bufferIn).m_positions.m_numElements != 0) {
+    uVar25 = (ulonglong)(parameters->m_bufferIn).m_positions.m_numElements;
     puVar35 = &pBVar37->m_weight;
     do {
       uVar14 = puVar24[1];
@@ -10254,7 +10259,7 @@ LAB_142cd0530:
 
 void __cdecl
 skinBatch<LinearBlendSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   BoneInfluence *pBVar1;
@@ -10398,24 +10403,24 @@ skinBatch<LinearBlendSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,Floa
   if (phVar16 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar16,"TtSkinBatch");
   }
-  puVar21 = param_1->m_startInfluencePerVertex;
+  puVar21 = parameters->m_startInfluencePerVertex;
   uVar26 = (ulonglong)*puVar21;
-  pBVar33 = param_1->m_boneInfluences + uVar26;
-  phVar14 = param_1->m_compositeMatrices;
-  bVar5 = (param_1->m_bufferIn).m_normals.m_stride;
-  uVar12 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar33 = parameters->m_boneInfluences + uVar26;
+  phVar14 = parameters->m_compositeMatrices;
+  bVar5 = (parameters->m_bufferIn).m_normals.m_stride;
+  uVar12 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar28 = (ulonglong)uVar12;
-  pauVar24 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  puVar20 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  bVar6 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar23 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  puVar37 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  puVar22 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  bVar7 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar8 = (param_1->m_bufferOut).m_normals.m_stride;
-  pauVar17 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  bVar9 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar10 = (param_1->m_bufferOut).m_tangents.m_stride;
+  pauVar24 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  puVar20 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  bVar6 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar23 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  puVar37 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  puVar22 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  bVar7 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar8 = (parameters->m_bufferOut).m_normals.m_stride;
+  pauVar17 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  bVar9 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar10 = (parameters->m_bufferOut).m_tangents.m_stride;
   if (uVar12 != 0) {
     puVar31 = &pBVar33->m_weight;
     do {
@@ -11573,7 +11578,7 @@ LAB_142cd1ebe:
 
 void __cdecl
 skinBatch<LinearBlendSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   BoneInfluence *pBVar1;
@@ -11709,20 +11714,20 @@ skinBatch<LinearBlendSkinning,FloatSkinInput,FloatSkinOutput,FloatSkinInput,Floa
   if (phVar14 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar14,"TtSkinBatch");
   }
-  puVar18 = param_1->m_startInfluencePerVertex;
+  puVar18 = parameters->m_startInfluencePerVertex;
   uVar22 = (ulonglong)*puVar18;
-  pBVar29 = param_1->m_boneInfluences + uVar22;
-  phVar12 = param_1->m_compositeMatrices;
-  uVar10 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar29 = parameters->m_boneInfluences + uVar22;
+  phVar12 = parameters->m_compositeMatrices;
+  uVar10 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar24 = (ulonglong)uVar10;
-  pauVar19 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  puVar17 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  pauVar20 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  puVar33 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  bVar5 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar6 = (param_1->m_bufferOut).m_positions.m_stride;
-  bVar7 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar8 = (param_1->m_bufferOut).m_normals.m_stride;
+  pauVar19 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  puVar17 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  pauVar20 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  puVar33 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  bVar5 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar6 = (parameters->m_bufferOut).m_positions.m_stride;
+  bVar7 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar8 = (parameters->m_bufferOut).m_normals.m_stride;
   if (uVar10 != 0) {
     puVar27 = &pBVar29->m_weight;
     do {
@@ -12864,7 +12869,7 @@ LAB_142cd3704:
 
 void __cdecl
 skinBatch<LinearBlendSkinning,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   BoneInfluence *pBVar1;
@@ -13000,16 +13005,16 @@ skinBatch<LinearBlendSkinning,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutpu
   if (phVar15 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar15,"TtSkinBatch");
   }
-  puVar19 = param_1->m_startInfluencePerVertex;
+  puVar19 = parameters->m_startInfluencePerVertex;
   uVar22 = (ulonglong)*puVar19;
-  pBVar28 = param_1->m_boneInfluences + uVar22;
-  phVar12 = param_1->m_compositeMatrices;
-  uVar10 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar28 = parameters->m_boneInfluences + uVar22;
+  phVar12 = parameters->m_compositeMatrices;
+  uVar10 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar24 = (ulonglong)uVar10;
-  pauVar20 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  puVar18 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  bVar7 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar8 = (param_1->m_bufferOut).m_positions.m_stride;
+  pauVar20 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  puVar18 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  bVar7 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar8 = (parameters->m_bufferOut).m_positions.m_stride;
   if (uVar10 != 0) {
     puVar27 = &pBVar28->m_weight;
     do {
@@ -14140,7 +14145,7 @@ LAB_142cd4df1:
 
 void __cdecl
 skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   BoneInfluence *pBVar1;
@@ -14291,28 +14296,28 @@ skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSki
   if (phVar24 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar24,"TtSkinBatch");
   }
-  puVar27 = param_1->m_startInfluencePerVertex;
+  puVar27 = parameters->m_startInfluencePerVertex;
   uVar32 = (ulonglong)*puVar27;
-  pBVar42 = param_1->m_boneInfluences + uVar32;
-  phVar16 = param_1->m_compositeMatrices;
-  pfVar26 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  uVar15 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar42 = parameters->m_boneInfluences + uVar32;
+  phVar16 = parameters->m_compositeMatrices;
+  pfVar26 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  uVar15 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar31 = (ulonglong)uVar15;
-  pauVar30 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  pfVar44 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  bVar6 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar7 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar29 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  bVar8 = (param_1->m_bufferIn).m_normals.m_stride;
-  pauVar33 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  pauVar35 = (param_1->m_bufferIn).m_biTangents.m_bufferStart;
-  bVar9 = (param_1->m_bufferOut).m_normals.m_stride;
-  pfVar37 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  bVar10 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar11 = (param_1->m_bufferOut).m_tangents.m_stride;
-  pauVar38 = (param_1->m_bufferOut).m_biTangents.m_bufferStart;
-  bVar12 = (param_1->m_bufferIn).m_biTangents.m_stride;
-  bVar13 = (param_1->m_bufferOut).m_biTangents.m_stride;
+  pauVar30 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  pfVar44 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  bVar6 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar7 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar29 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  bVar8 = (parameters->m_bufferIn).m_normals.m_stride;
+  pauVar33 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  pauVar35 = (parameters->m_bufferIn).m_biTangents.m_bufferStart;
+  bVar9 = (parameters->m_bufferOut).m_normals.m_stride;
+  pfVar37 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  bVar10 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar11 = (parameters->m_bufferOut).m_tangents.m_stride;
+  pauVar38 = (parameters->m_bufferOut).m_biTangents.m_bufferStart;
+  bVar12 = (parameters->m_bufferIn).m_biTangents.m_stride;
+  bVar13 = (parameters->m_bufferOut).m_biTangents.m_stride;
   if (uVar15 != 0) {
     puVar41 = &pBVar42->m_weight;
     do {
@@ -15465,7 +15470,7 @@ LAB_142cd66f7:
 
 void __cdecl
 skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   BoneInfluence *pBVar1;
@@ -15608,24 +15613,24 @@ skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSki
   if (phVar20 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar20,"TtSkinBatch");
   }
-  puVar23 = param_1->m_startInfluencePerVertex;
+  puVar23 = parameters->m_startInfluencePerVertex;
   uVar32 = (ulonglong)*puVar23;
-  pBVar36 = param_1->m_boneInfluences + uVar32;
-  phVar14 = param_1->m_compositeMatrices;
-  pfVar22 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  uVar13 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar36 = parameters->m_boneInfluences + uVar32;
+  phVar14 = parameters->m_compositeMatrices;
+  pfVar22 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  uVar13 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar26 = (ulonglong)uVar13;
-  pauVar27 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  pfVar38 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  bVar6 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar25 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  pauVar28 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  bVar7 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar8 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar9 = (param_1->m_bufferOut).m_normals.m_stride;
-  pauVar30 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  bVar10 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar11 = (param_1->m_bufferOut).m_tangents.m_stride;
+  pauVar27 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  pfVar38 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  bVar6 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar25 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  pauVar28 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  bVar7 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar8 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar9 = (parameters->m_bufferOut).m_normals.m_stride;
+  pauVar30 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  bVar10 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar11 = (parameters->m_bufferOut).m_tangents.m_stride;
   if (uVar13 != 0) {
     puVar35 = &pBVar36->m_weight;
     do {
@@ -16765,7 +16770,7 @@ LAB_142cd806a:
 
 void __cdecl
 skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,SimdSkinInput,FloatSkinOutput,SimdSkinInput,FloatSkinOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   BoneInfluence *pBVar1;
@@ -16920,28 +16925,28 @@ skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSki
   if (phVar20 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar20,"TtSkinBatch");
   }
-  puVar25 = param_1->m_startInfluencePerVertex;
+  puVar25 = parameters->m_startInfluencePerVertex;
   uVar34 = (ulonglong)*puVar25;
-  pBVar39 = param_1->m_boneInfluences + uVar34;
-  phVar16 = param_1->m_compositeMatrices;
-  pfVar22 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  uVar14 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar39 = parameters->m_boneInfluences + uVar34;
+  phVar16 = parameters->m_compositeMatrices;
+  pfVar22 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  uVar14 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar26 = (ulonglong)uVar14;
-  pauVar27 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar5 = (param_1->m_bufferIn).m_positions.m_stride;
-  pauVar30 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  pauVar29 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  puVar24 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  pauVar28 = (param_1->m_bufferIn).m_biTangents.m_bufferStart;
-  puVar43 = (param_1->m_bufferOut).m_biTangents.m_bufferStart;
-  bVar6 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar32 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  bVar7 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar8 = (param_1->m_bufferOut).m_normals.m_stride;
-  bVar9 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar10 = (param_1->m_bufferOut).m_tangents.m_stride;
-  bVar11 = (param_1->m_bufferIn).m_biTangents.m_stride;
-  bVar12 = (param_1->m_bufferOut).m_biTangents.m_stride;
+  pauVar27 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar5 = (parameters->m_bufferIn).m_positions.m_stride;
+  pauVar30 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  pauVar29 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  puVar24 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  pauVar28 = (parameters->m_bufferIn).m_biTangents.m_bufferStart;
+  puVar43 = (parameters->m_bufferOut).m_biTangents.m_bufferStart;
+  bVar6 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar32 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  bVar7 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar8 = (parameters->m_bufferOut).m_normals.m_stride;
+  bVar9 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar10 = (parameters->m_bufferOut).m_tangents.m_stride;
+  bVar11 = (parameters->m_bufferIn).m_biTangents.m_stride;
+  bVar12 = (parameters->m_bufferOut).m_biTangents.m_stride;
   if (uVar14 != 0) {
     puVar37 = &pBVar39->m_weight;
     do {
@@ -18100,7 +18105,7 @@ LAB_142cd9a12:
 
 void __cdecl
 skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   BoneInfluence *pBVar1;
@@ -18235,20 +18240,20 @@ skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSki
   if (phVar16 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar16,"TtSkinBatch");
   }
-  puVar19 = param_1->m_startInfluencePerVertex;
+  puVar19 = parameters->m_startInfluencePerVertex;
   uVar24 = (ulonglong)*puVar19;
-  pBVar30 = param_1->m_boneInfluences + uVar24;
-  phVar12 = param_1->m_compositeMatrices;
-  uVar11 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar30 = parameters->m_boneInfluences + uVar24;
+  phVar12 = parameters->m_compositeMatrices;
+  uVar11 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar26 = (ulonglong)uVar11;
-  pauVar22 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  pfVar32 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  pauVar21 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  pauVar17 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  bVar6 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar7 = (param_1->m_bufferOut).m_positions.m_stride;
-  bVar8 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar9 = (param_1->m_bufferOut).m_normals.m_stride;
+  pauVar22 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  pfVar32 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  pauVar21 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  pauVar17 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  bVar6 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar7 = (parameters->m_bufferOut).m_positions.m_stride;
+  bVar8 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar9 = (parameters->m_bufferOut).m_normals.m_stride;
   if (uVar11 != 0) {
     puVar29 = &pBVar30->m_weight;
     do {
@@ -19375,7 +19380,7 @@ LAB_142cdb2b3:
 
 void __cdecl
 skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatSkinOutput,FloatSkinInput,FloatSkinOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   BoneInfluence *pBVar1;
@@ -19530,28 +19535,28 @@ skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSki
   if (phVar20 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar20,"TtSkinBatch");
   }
-  puVar25 = param_1->m_startInfluencePerVertex;
+  puVar25 = parameters->m_startInfluencePerVertex;
   uVar34 = (ulonglong)*puVar25;
-  pBVar39 = param_1->m_boneInfluences + uVar34;
-  phVar16 = param_1->m_compositeMatrices;
-  pfVar22 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  uVar14 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar39 = parameters->m_boneInfluences + uVar34;
+  phVar16 = parameters->m_compositeMatrices;
+  pfVar22 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  uVar14 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar26 = (ulonglong)uVar14;
-  pauVar27 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar5 = (param_1->m_bufferIn).m_positions.m_stride;
-  pauVar30 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  pauVar29 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  puVar24 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  pauVar28 = (param_1->m_bufferIn).m_biTangents.m_bufferStart;
-  puVar43 = (param_1->m_bufferOut).m_biTangents.m_bufferStart;
-  bVar6 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar32 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  bVar7 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar8 = (param_1->m_bufferOut).m_normals.m_stride;
-  bVar9 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar10 = (param_1->m_bufferOut).m_tangents.m_stride;
-  bVar11 = (param_1->m_bufferIn).m_biTangents.m_stride;
-  bVar12 = (param_1->m_bufferOut).m_biTangents.m_stride;
+  pauVar27 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar5 = (parameters->m_bufferIn).m_positions.m_stride;
+  pauVar30 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  pauVar29 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  puVar24 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  pauVar28 = (parameters->m_bufferIn).m_biTangents.m_bufferStart;
+  puVar43 = (parameters->m_bufferOut).m_biTangents.m_bufferStart;
+  bVar6 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar32 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  bVar7 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar8 = (parameters->m_bufferOut).m_normals.m_stride;
+  bVar9 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar10 = (parameters->m_bufferOut).m_tangents.m_stride;
+  bVar11 = (parameters->m_bufferIn).m_biTangents.m_stride;
+  bVar12 = (parameters->m_bufferOut).m_biTangents.m_stride;
   if (uVar14 != 0) {
     puVar37 = &pBVar39->m_weight;
     do {
@@ -20714,7 +20719,7 @@ LAB_142cdcbe8:
 
 void __cdecl
 skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   BoneInfluence *pBVar1;
@@ -20862,24 +20867,24 @@ skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,SimdSkinInput,SimdSki
   if (phVar20 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar20,"TtSkinBatch");
   }
-  puVar25 = param_1->m_startInfluencePerVertex;
+  puVar25 = parameters->m_startInfluencePerVertex;
   uVar32 = (ulonglong)*puVar25;
-  pBVar36 = param_1->m_boneInfluences + uVar32;
-  phVar16 = param_1->m_compositeMatrices;
-  pfVar22 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  uVar14 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar36 = parameters->m_boneInfluences + uVar32;
+  phVar16 = parameters->m_compositeMatrices;
+  pfVar22 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  uVar14 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar26 = (ulonglong)uVar14;
-  pauVar27 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  bVar7 = (param_1->m_bufferOut).m_positions.m_stride;
-  pauVar28 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  pauVar37 = (param_1->m_bufferIn).m_tangents.m_bufferStart;
-  puVar24 = (param_1->m_bufferOut).m_tangents.m_bufferStart;
-  bVar8 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar9 = (param_1->m_bufferIn).m_normals.m_stride;
-  pauVar30 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  bVar10 = (param_1->m_bufferOut).m_normals.m_stride;
-  bVar11 = (param_1->m_bufferIn).m_tangents.m_stride;
-  bVar12 = (param_1->m_bufferOut).m_tangents.m_stride;
+  pauVar27 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  bVar7 = (parameters->m_bufferOut).m_positions.m_stride;
+  pauVar28 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  pauVar37 = (parameters->m_bufferIn).m_tangents.m_bufferStart;
+  puVar24 = (parameters->m_bufferOut).m_tangents.m_bufferStart;
+  bVar8 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar9 = (parameters->m_bufferIn).m_normals.m_stride;
+  pauVar30 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  bVar10 = (parameters->m_bufferOut).m_normals.m_stride;
+  bVar11 = (parameters->m_bufferIn).m_tangents.m_stride;
+  bVar12 = (parameters->m_bufferOut).m_tangents.m_stride;
   if (uVar14 != 0) {
     puVar35 = &pBVar36->m_weight;
     do {
@@ -22031,7 +22036,7 @@ LAB_142cde542:
 
 void __cdecl
 skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   BoneInfluence *pBVar1;
@@ -22165,16 +22170,16 @@ skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,EmptySkinInputOutput,
   if (phVar11 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar11,"TtSkinBatch");
   }
-  puVar13 = param_1->m_startInfluencePerVertex;
+  puVar13 = parameters->m_startInfluencePerVertex;
   uVar18 = (ulonglong)*puVar13;
-  pBVar25 = param_1->m_boneInfluences + uVar18;
-  phVar9 = param_1->m_compositeMatrices;
-  uVar8 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar25 = parameters->m_boneInfluences + uVar18;
+  phVar9 = parameters->m_compositeMatrices;
+  uVar8 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar20 = (ulonglong)uVar8;
-  pauVar16 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  pauVar27 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  bVar5 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar6 = (param_1->m_bufferOut).m_positions.m_stride;
+  pauVar16 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  pauVar27 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  bVar5 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar6 = (parameters->m_bufferOut).m_positions.m_stride;
   if (uVar8 != 0) {
     puVar23 = &pBVar25->m_weight;
     do {
@@ -23306,7 +23311,7 @@ LAB_142cdfcc8:
 
 void __cdecl
 skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatSkinOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput,EmptySkinInputOutput>
-          (hclSkinningParameters *param_1)
+          (hclSkinningParameters *parameters)
 
 {
   BoneInfluence *pBVar1;
@@ -23446,20 +23451,20 @@ skinBatch<LinearBlendSkinning,SimdSkinInput,SimdSkinOutput,FloatSkinInput,FloatS
   if (phVar16 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar16,"TtSkinBatch");
   }
-  puVar21 = param_1->m_startInfluencePerVertex;
+  puVar21 = parameters->m_startInfluencePerVertex;
   uVar24 = (ulonglong)*puVar21;
-  pBVar30 = param_1->m_boneInfluences + uVar24;
-  phVar14 = param_1->m_compositeMatrices;
-  uVar12 = (param_1->m_bufferIn).m_positions.m_numElements;
+  pBVar30 = parameters->m_boneInfluences + uVar24;
+  phVar14 = parameters->m_compositeMatrices;
+  uVar12 = (parameters->m_bufferIn).m_positions.m_numElements;
   uVar26 = (ulonglong)uVar12;
-  pauVar22 = (param_1->m_bufferIn).m_positions.m_bufferStart;
-  pauVar17 = (param_1->m_bufferOut).m_positions.m_bufferStart;
-  pauVar31 = (param_1->m_bufferIn).m_normals.m_bufferStart;
-  puVar20 = (param_1->m_bufferOut).m_normals.m_bufferStart;
-  bVar7 = (param_1->m_bufferIn).m_positions.m_stride;
-  bVar8 = (param_1->m_bufferOut).m_positions.m_stride;
-  bVar9 = (param_1->m_bufferIn).m_normals.m_stride;
-  bVar10 = (param_1->m_bufferOut).m_normals.m_stride;
+  pauVar22 = (parameters->m_bufferIn).m_positions.m_bufferStart;
+  pauVar17 = (parameters->m_bufferOut).m_positions.m_bufferStart;
+  pauVar31 = (parameters->m_bufferIn).m_normals.m_bufferStart;
+  puVar20 = (parameters->m_bufferOut).m_normals.m_bufferStart;
+  bVar7 = (parameters->m_bufferIn).m_positions.m_stride;
+  bVar8 = (parameters->m_bufferOut).m_positions.m_stride;
+  bVar9 = (parameters->m_bufferIn).m_normals.m_stride;
+  bVar10 = (parameters->m_bufferOut).m_normals.m_stride;
   if (uVar12 != 0) {
     puVar29 = &pBVar30->m_weight;
     do {
@@ -24597,7 +24602,7 @@ LAB_142ce1437:
 
 // 142CE1C60  operator=  (line unknown)
 
-hclBuffer * __thiscall hclBuffer::operator=(hclBuffer *this,hclBuffer *param_1)
+hclBuffer * __thiscall hclBuffer::operator=(hclBuffer *this,hclBuffer *__that)
 
 {
   ulong64 uVar1;
@@ -24608,89 +24613,89 @@ hclBuffer * __thiscall hclBuffer::operator=(hclBuffer *this,hclBuffer *param_1)
   hkBool hVar6;
   undefined2 uVar7;
   
-  hkPropertyBag::operator=((hkPropertyBag *)&this->field_0x8,(hkPropertyBag *)&param_1->field_0x8);
-  uVar2 = (param_1->m_positions).m_numElements;
-  uVar3 = (param_1->m_positions).m_stride;
-  uVar4 = *(undefined3 *)&(param_1->m_positions).field_0xd;
-  (this->m_positions).m_bufferStart = (param_1->m_positions).m_bufferStart;
+  hkPropertyBag::operator=((hkPropertyBag *)&this->field_0x8,(hkPropertyBag *)&__that->field_0x8);
+  uVar2 = (__that->m_positions).m_numElements;
+  uVar3 = (__that->m_positions).m_stride;
+  uVar4 = *(undefined3 *)&(__that->m_positions).field_0xd;
+  (this->m_positions).m_bufferStart = (__that->m_positions).m_bufferStart;
   (this->m_positions).m_numElements = uVar2;
   (this->m_positions).m_stride = uVar3;
   *(undefined3 *)&(this->m_positions).field_0xd = uVar4;
-  uVar5 = *(undefined4 *)&(param_1->m_positions).field_0x14;
-  (this->m_positions).m_flags = (param_1->m_positions).m_flags;
+  uVar5 = *(undefined4 *)&(__that->m_positions).field_0x14;
+  (this->m_positions).m_flags = (__that->m_positions).m_flags;
   *(undefined4 *)&(this->m_positions).field_0x14 = uVar5;
-  uVar2 = (param_1->m_triangles).m_numElements;
-  uVar3 = (param_1->m_triangles).m_stride;
-  hVar6.m_bool = (param_1->m_triangles).m_use16BitsIndices.m_bool;
-  uVar7 = *(undefined2 *)&(param_1->m_triangles).field_0xe;
-  (this->m_triangles).m_bufferStart = (param_1->m_triangles).m_bufferStart;
+  uVar2 = (__that->m_triangles).m_numElements;
+  uVar3 = (__that->m_triangles).m_stride;
+  hVar6.m_bool = (__that->m_triangles).m_use16BitsIndices.m_bool;
+  uVar7 = *(undefined2 *)&(__that->m_triangles).field_0xe;
+  (this->m_triangles).m_bufferStart = (__that->m_triangles).m_bufferStart;
   (this->m_triangles).m_numElements = uVar2;
   (this->m_triangles).m_stride = uVar3;
   (this->m_triangles).m_use16BitsIndices = (hkBool)hVar6.m_bool;
   *(undefined2 *)&(this->m_triangles).field_0xe = uVar7;
-  uVar2 = (param_1->m_normals).m_numElements;
-  uVar3 = (param_1->m_normals).m_stride;
-  uVar4 = *(undefined3 *)&(param_1->m_normals).field_0xd;
-  (this->m_normals).m_bufferStart = (param_1->m_normals).m_bufferStart;
+  uVar2 = (__that->m_normals).m_numElements;
+  uVar3 = (__that->m_normals).m_stride;
+  uVar4 = *(undefined3 *)&(__that->m_normals).field_0xd;
+  (this->m_normals).m_bufferStart = (__that->m_normals).m_bufferStart;
   (this->m_normals).m_numElements = uVar2;
   (this->m_normals).m_stride = uVar3;
   *(undefined3 *)&(this->m_normals).field_0xd = uVar4;
-  uVar5 = *(undefined4 *)&(param_1->m_normals).field_0x14;
-  (this->m_normals).m_flags = (param_1->m_normals).m_flags;
+  uVar5 = *(undefined4 *)&(__that->m_normals).field_0x14;
+  (this->m_normals).m_flags = (__that->m_normals).m_flags;
   *(undefined4 *)&(this->m_normals).field_0x14 = uVar5;
-  uVar2 = (param_1->m_tangents).m_numElements;
-  uVar3 = (param_1->m_tangents).m_stride;
-  uVar4 = *(undefined3 *)&(param_1->m_tangents).field_0xd;
-  (this->m_tangents).m_bufferStart = (param_1->m_tangents).m_bufferStart;
+  uVar2 = (__that->m_tangents).m_numElements;
+  uVar3 = (__that->m_tangents).m_stride;
+  uVar4 = *(undefined3 *)&(__that->m_tangents).field_0xd;
+  (this->m_tangents).m_bufferStart = (__that->m_tangents).m_bufferStart;
   (this->m_tangents).m_numElements = uVar2;
   (this->m_tangents).m_stride = uVar3;
   *(undefined3 *)&(this->m_tangents).field_0xd = uVar4;
-  uVar5 = *(undefined4 *)&(param_1->m_tangents).field_0x14;
-  (this->m_tangents).m_flags = (param_1->m_tangents).m_flags;
+  uVar5 = *(undefined4 *)&(__that->m_tangents).field_0x14;
+  (this->m_tangents).m_flags = (__that->m_tangents).m_flags;
   *(undefined4 *)&(this->m_tangents).field_0x14 = uVar5;
-  uVar2 = (param_1->m_biTangents).m_numElements;
-  uVar3 = (param_1->m_biTangents).m_stride;
-  uVar4 = *(undefined3 *)&(param_1->m_biTangents).field_0xd;
-  (this->m_biTangents).m_bufferStart = (param_1->m_biTangents).m_bufferStart;
+  uVar2 = (__that->m_biTangents).m_numElements;
+  uVar3 = (__that->m_biTangents).m_stride;
+  uVar4 = *(undefined3 *)&(__that->m_biTangents).field_0xd;
+  (this->m_biTangents).m_bufferStart = (__that->m_biTangents).m_bufferStart;
   (this->m_biTangents).m_numElements = uVar2;
   (this->m_biTangents).m_stride = uVar3;
   *(undefined3 *)&(this->m_biTangents).field_0xd = uVar4;
-  uVar5 = *(undefined4 *)&(param_1->m_biTangents).field_0x14;
-  (this->m_biTangents).m_flags = (param_1->m_biTangents).m_flags;
+  uVar5 = *(undefined4 *)&(__that->m_biTangents).field_0x14;
+  (this->m_biTangents).m_flags = (__that->m_biTangents).m_flags;
   *(undefined4 *)&(this->m_biTangents).field_0x14 = uVar5;
-  uVar1 = (param_1->m_worldFromMesh).m_col0.m_quad.m128_u64[1];
+  uVar1 = (__that->m_worldFromMesh).m_col0.m_quad.m128_u64[1];
   (this->m_worldFromMesh).m_col0.m_quad.m128_u64[0] =
-       (param_1->m_worldFromMesh).m_col0.m_quad.m128_u64[0];
+       (__that->m_worldFromMesh).m_col0.m_quad.m128_u64[0];
   (this->m_worldFromMesh).m_col0.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_worldFromMesh).m_col1.m_quad.m128_u64[1];
+  uVar1 = (__that->m_worldFromMesh).m_col1.m_quad.m128_u64[1];
   (this->m_worldFromMesh).m_col1.m_quad.m128_u64[0] =
-       (param_1->m_worldFromMesh).m_col1.m_quad.m128_u64[0];
+       (__that->m_worldFromMesh).m_col1.m_quad.m128_u64[0];
   (this->m_worldFromMesh).m_col1.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_worldFromMesh).m_col2.m_quad.m128_u64[1];
+  uVar1 = (__that->m_worldFromMesh).m_col2.m_quad.m128_u64[1];
   (this->m_worldFromMesh).m_col2.m_quad.m128_u64[0] =
-       (param_1->m_worldFromMesh).m_col2.m_quad.m128_u64[0];
+       (__that->m_worldFromMesh).m_col2.m_quad.m128_u64[0];
   (this->m_worldFromMesh).m_col2.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_worldFromMesh).m_col3.m_quad.m128_u64[1];
+  uVar1 = (__that->m_worldFromMesh).m_col3.m_quad.m128_u64[1];
   (this->m_worldFromMesh).m_col3.m_quad.m128_u64[0] =
-       (param_1->m_worldFromMesh).m_col3.m_quad.m128_u64[0];
+       (__that->m_worldFromMesh).m_col3.m_quad.m128_u64[0];
   (this->m_worldFromMesh).m_col3.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_meshFromWorld).m_col0.m_quad.m128_u64[1];
+  uVar1 = (__that->m_meshFromWorld).m_col0.m_quad.m128_u64[1];
   (this->m_meshFromWorld).m_col0.m_quad.m128_u64[0] =
-       (param_1->m_meshFromWorld).m_col0.m_quad.m128_u64[0];
+       (__that->m_meshFromWorld).m_col0.m_quad.m128_u64[0];
   (this->m_meshFromWorld).m_col0.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_meshFromWorld).m_col1.m_quad.m128_u64[1];
+  uVar1 = (__that->m_meshFromWorld).m_col1.m_quad.m128_u64[1];
   (this->m_meshFromWorld).m_col1.m_quad.m128_u64[0] =
-       (param_1->m_meshFromWorld).m_col1.m_quad.m128_u64[0];
+       (__that->m_meshFromWorld).m_col1.m_quad.m128_u64[0];
   (this->m_meshFromWorld).m_col1.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_meshFromWorld).m_col2.m_quad.m128_u64[1];
+  uVar1 = (__that->m_meshFromWorld).m_col2.m_quad.m128_u64[1];
   (this->m_meshFromWorld).m_col2.m_quad.m128_u64[0] =
-       (param_1->m_meshFromWorld).m_col2.m_quad.m128_u64[0];
+       (__that->m_meshFromWorld).m_col2.m_quad.m128_u64[0];
   (this->m_meshFromWorld).m_col2.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_meshFromWorld).m_col3.m_quad.m128_u64[1];
+  uVar1 = (__that->m_meshFromWorld).m_col3.m_quad.m128_u64[1];
   (this->m_meshFromWorld).m_col3.m_quad.m128_u64[0] =
-       (param_1->m_meshFromWorld).m_col3.m_quad.m128_u64[0];
+       (__that->m_meshFromWorld).m_col3.m_quad.m128_u64[0];
   (this->m_meshFromWorld).m_col3.m_quad.m128_u64[1] = uVar1;
-  this->m_currentShadowIndex = param_1->m_currentShadowIndex;
+  this->m_currentShadowIndex = __that->m_currentShadowIndex;
   return this;
 }
 

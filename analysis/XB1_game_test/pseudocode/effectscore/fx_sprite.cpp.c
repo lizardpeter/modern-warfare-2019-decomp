@@ -14,9 +14,8 @@
 
 void __cdecl
 FX_BuildQuadStampCodeMeshVerts
-          (GfxCodeSurfGlob *param_1,Material *param_2,vec3_t *param_3,vec3_t *param_4,
-          vec3_t *param_5,vec3_t *param_6,vec4_t *param_7,float param_8,float param_9,float param_10
-          ,float param_11)
+          (GfxCodeSurfGlob *codeSurfGlob,Material *material,vec3_t *viewAxis,vec3_t *origin,
+          vec3_t *left,vec3_t *up,vec4_t *rgbaColor,float s0,float t0,float s1,float t1)
 
 {
   bool bVar1;
@@ -38,7 +37,7 @@ FX_BuildQuadStampCodeMeshVerts
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_188;
-  bVar1 = R_ReserveVertCodeSurfBuffers(&local_f0,param_1,4,6,0);
+  bVar1 = R_ReserveVertCodeSurfBuffers(&local_f0,codeSurfGlob,4,6,0);
   if (bVar1) {
     local_128.vertIndexBase = local_f0.vertIndexBase;
     local_128.argCount = 0;
@@ -48,94 +47,95 @@ FX_BuildQuadStampCodeMeshVerts
     local_128.indexCount = 6;
     local_128.argOffset = 0;
     local_128.fxName = "";
-    local_128.material = param_2;
-    R_AddCodeSurf(param_1,&local_128);
+    local_128.material = material;
+    R_AddCodeSurf(codeSurfGlob,&local_128);
     local_134 = CONCAT22(local_f0.vertIndexOffset + 1,local_f0.vertIndexOffset);
     *(undefined4 *)(local_f0.indices)->value = local_134;
     local_134 = CONCAT22(local_f0.vertIndexOffset + 2,local_f0.vertIndexOffset + 2);
     *(undefined4 *)local_f0.indices[1].value = local_134;
     local_134 = CONCAT22(local_f0.vertIndexOffset,local_f0.vertIndexOffset + 3);
     *(undefined4 *)local_f0.indices[2].value = local_134;
-    fVar6 = param_5->v[0] + param_6->v[0];
-    fVar7 = param_5->v[1] + param_6->v[1];
-    fVar8 = param_5->v[2] + param_6->v[2];
-    fVar9 = param_5->v[0] - param_6->v[0];
-    fVar10 = param_5->v[1] - param_6->v[1];
-    fVar11 = param_5->v[2] - param_6->v[2];
-    PVar2 = Float4PackNegUnitVec(param_3);
-    PVar3 = Float4PackNegUnitVec(param_5);
-    if (param_3 == &local_d8) {
+    fVar6 = left->v[0] + up->v[0];
+    fVar7 = left->v[1] + up->v[1];
+    fVar8 = left->v[2] + up->v[2];
+    fVar9 = left->v[0] - up->v[0];
+    fVar10 = left->v[1] - up->v[1];
+    fVar11 = left->v[2] - up->v[2];
+    PVar2 = Float4PackNegUnitVec(viewAxis);
+    PVar3 = Float4PackNegUnitVec(left);
+    if (viewAxis == &local_d8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x683,
                          ASSERT_TYPE_ASSERT,"( &v0 != &cross )","%s");
     }
-    if (param_5 == &local_d8) {
+    if (left == &local_d8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x684,
                          ASSERT_TYPE_ASSERT,"( &v1 != &cross )","%s");
     }
-    if ((param_3->v[1] * param_5->v[2] - param_3->v[2] * param_5->v[1]) * param_6->v[0] +
-        (param_3->v[2] * param_5->v[0] - param_3->v[0] * param_5->v[2]) * param_6->v[1] +
-        (param_3->v[0] * param_5->v[1] - param_3->v[1] * param_5->v[0]) * param_6->v[2] <= 0.0) {
+    if ((viewAxis->v[1] * left->v[2] - viewAxis->v[2] * left->v[1]) * up->v[0] +
+        (viewAxis->v[2] * left->v[0] - viewAxis->v[0] * left->v[2]) * up->v[1] +
+        (viewAxis->v[0] * left->v[1] - viewAxis->v[1] * left->v[0]) * up->v[2] <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_sprite.cpp",0x33,
                          ASSERT_TYPE_ASSERT,"( Vec3Dot( up, testBinormal ) ) > ( 0.0f )",
                          "%s > %s\n\t%g, %g");
     }
-    pGVar4 = R_CodeSurfVertIter_Begin(param_1,local_f0.vertIndexOffset + local_f0.vertIndexBase);
-    (pGVar4->xyz).v[0] = fVar6 + param_4->v[0];
-    (pGVar4->xyz).v[1] = fVar7 + param_4->v[1];
-    (pGVar4->xyz).v[2] = fVar8 + param_4->v[2];
+    pGVar4 = R_CodeSurfVertIter_Begin
+                       (codeSurfGlob,local_f0.vertIndexOffset + local_f0.vertIndexBase);
+    (pGVar4->xyz).v[0] = fVar6 + origin->v[0];
+    (pGVar4->xyz).v[1] = fVar7 + origin->v[1];
+    (pGVar4->xyz).v[2] = fVar8 + origin->v[2];
     pGVar4->extraData = 0;
     (pGVar4->normal).packed = PVar2.packed;
-    (pGVar4->color).v[0] = param_7->v[0];
-    (pGVar4->color).v[1] = param_7->v[1];
-    (pGVar4->color).v[2] = param_7->v[2];
-    (pGVar4->color).v[3] = param_7->v[3];
+    (pGVar4->color).v[0] = rgbaColor->v[0];
+    (pGVar4->color).v[1] = rgbaColor->v[1];
+    (pGVar4->color).v[2] = rgbaColor->v[2];
+    (pGVar4->color).v[3] = rgbaColor->v[3];
     (pGVar4->tangentBinormalSign).packed = PVar3.packed;
-    auVar5 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)param_8),0);
-    auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)param_9),0x10);
+    auVar5 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)s0),0);
+    auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)t0),0x10);
     auVar5 = vcvtps2ph_f16c(auVar5,0);
     (pGVar4->texCoord).packed = auVar5._0_4_;
-    pGVar4[1].xyz.v[0] = param_4->v[0] - fVar9;
-    pGVar4[1].xyz.v[1] = param_4->v[1] - fVar10;
-    auVar5 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)param_10),0);
-    auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)param_9),0x10);
+    pGVar4[1].xyz.v[0] = origin->v[0] - fVar9;
+    pGVar4[1].xyz.v[1] = origin->v[1] - fVar10;
+    auVar5 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)s1),0);
+    auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)t0),0x10);
     auVar5 = vcvtps2ph_f16c(auVar5,0);
-    pGVar4[1].xyz.v[2] = param_4->v[2] - fVar11;
+    pGVar4[1].xyz.v[2] = origin->v[2] - fVar11;
     pGVar4[1].extraData = 0;
     pGVar4[1].normal.packed = PVar2.packed;
-    pGVar4[1].color.v[0] = param_7->v[0];
-    pGVar4[1].color.v[1] = param_7->v[1];
-    pGVar4[1].color.v[2] = param_7->v[2];
-    pGVar4[1].color.v[3] = param_7->v[3];
+    pGVar4[1].color.v[0] = rgbaColor->v[0];
+    pGVar4[1].color.v[1] = rgbaColor->v[1];
+    pGVar4[1].color.v[2] = rgbaColor->v[2];
+    pGVar4[1].color.v[3] = rgbaColor->v[3];
     pGVar4[1].texCoord.packed = auVar5._0_4_;
     pGVar4[1].tangentBinormalSign.packed = PVar3.packed;
-    pGVar4[2].xyz.v[0] = param_4->v[0] - fVar6;
-    pGVar4[2].xyz.v[1] = param_4->v[1] - fVar7;
-    auVar5 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)param_10),0);
-    auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)param_11),0x10);
-    pGVar4[2].xyz.v[2] = param_4->v[2] - fVar8;
+    pGVar4[2].xyz.v[0] = origin->v[0] - fVar6;
+    pGVar4[2].xyz.v[1] = origin->v[1] - fVar7;
+    auVar5 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)s1),0);
+    auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)t1),0x10);
+    pGVar4[2].xyz.v[2] = origin->v[2] - fVar8;
     pGVar4[2].extraData = 0;
     pGVar4[2].normal.packed = PVar2.packed;
-    pGVar4[2].color.v[0] = param_7->v[0];
-    pGVar4[2].color.v[1] = param_7->v[1];
-    pGVar4[2].color.v[2] = param_7->v[2];
-    pGVar4[2].color.v[3] = param_7->v[3];
+    pGVar4[2].color.v[0] = rgbaColor->v[0];
+    pGVar4[2].color.v[1] = rgbaColor->v[1];
+    pGVar4[2].color.v[2] = rgbaColor->v[2];
+    pGVar4[2].color.v[3] = rgbaColor->v[3];
     pGVar4[2].tangentBinormalSign.packed = PVar3.packed;
     auVar5 = vcvtps2ph_f16c(auVar5,0);
     pGVar4[2].texCoord.packed = auVar5._0_4_;
-    pGVar4[3].xyz.v[0] = fVar9 + param_4->v[0];
-    pGVar4[3].xyz.v[1] = fVar10 + param_4->v[1];
-    pGVar4[3].xyz.v[2] = fVar11 + param_4->v[2];
+    pGVar4[3].xyz.v[0] = fVar9 + origin->v[0];
+    pGVar4[3].xyz.v[1] = fVar10 + origin->v[1];
+    pGVar4[3].xyz.v[2] = fVar11 + origin->v[2];
     pGVar4[3].normal.packed = PVar2.packed;
     pGVar4[3].extraData = 0;
-    pGVar4[3].color.v[0] = param_7->v[0];
-    pGVar4[3].color.v[1] = param_7->v[1];
-    pGVar4[3].color.v[2] = param_7->v[2];
-    auVar5 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)param_8),0);
-    auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)param_11),0x10);
-    pGVar4[3].color.v[3] = param_7->v[3];
+    pGVar4[3].color.v[0] = rgbaColor->v[0];
+    pGVar4[3].color.v[1] = rgbaColor->v[1];
+    pGVar4[3].color.v[2] = rgbaColor->v[2];
+    auVar5 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)s0),0);
+    auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)t1),0x10);
+    pGVar4[3].color.v[3] = rgbaColor->v[3];
     auVar5 = vcvtps2ph_f16c(auVar5,0);
     pGVar4[3].texCoord.packed = auVar5._0_4_;
     pGVar4[3].tangentBinormalSign.packed = PVar3.packed;
@@ -181,8 +181,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 FX_BuildSpriteCodeMeshVerts
-          (GfxCodeSurfGlob *param_1,Material *param_2,vec3_t *param_3,float param_4,vec4_t *param_5,
-          int param_6)
+          (GfxCodeSurfGlob *codeSurfGlob,Material *material,vec3_t *pos,float worldRadius,
+          vec4_t *rgbaColor,int spriteFlags)
 
 {
   undefined1 auStackY_a8 [32];
@@ -192,21 +192,21 @@ FX_BuildSpriteCodeMeshVerts
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  local_48.v[0] = param_3->v[0];
-  local_48.v[1] = param_3->v[1];
-  local_48.v[2] = param_3->v[2];
-  if ((param_6 & 1U) != 0) {
-    local_48.v[2] = local_48.v[2] + param_4;
+  local_48.v[0] = pos->v[0];
+  local_48.v[1] = pos->v[1];
+  local_48.v[2] = pos->v[2];
+  if ((spriteFlags & 1U) != 0) {
+    local_48.v[2] = local_48.v[2] + worldRadius;
   }
-  local_28.v[0] = param_4 * *(float *)((longlong)&(g_activeRefDef->view).axis + 0xc);
-  local_28.v[1] = param_4 * *(float *)((longlong)&(g_activeRefDef->view).axis + 0x10);
-  local_28.v[2] = param_4 * *(float *)((longlong)&(g_activeRefDef->view).axis + 0x14);
-  local_38.v[0] = param_4 * *(float *)((longlong)&(g_activeRefDef->view).axis + 0x18);
-  local_38.v[1] = param_4 * *(float *)((longlong)&(g_activeRefDef->view).axis + 0x1c);
-  local_38.v[2] = param_4 * *(float *)((longlong)&(g_activeRefDef->view).axis + 0x20);
+  local_28.v[0] = worldRadius * *(float *)((longlong)&(g_activeRefDef->view).axis + 0xc);
+  local_28.v[1] = worldRadius * *(float *)((longlong)&(g_activeRefDef->view).axis + 0x10);
+  local_28.v[2] = worldRadius * *(float *)((longlong)&(g_activeRefDef->view).axis + 0x14);
+  local_38.v[0] = worldRadius * *(float *)((longlong)&(g_activeRefDef->view).axis + 0x18);
+  local_38.v[1] = worldRadius * *(float *)((longlong)&(g_activeRefDef->view).axis + 0x1c);
+  local_38.v[2] = worldRadius * *(float *)((longlong)&(g_activeRefDef->view).axis + 0x20);
   FX_BuildQuadStampCodeMeshVerts
-            (param_1,param_2,(g_activeRefDef->view).axis.m,&local_48,&local_28,&local_38,param_5,0.0
-             ,0.0,1.0,1.0);
+            (codeSurfGlob,material,(g_activeRefDef->view).axis.m,&local_48,&local_28,&local_38,
+             rgbaColor,0.0,0.0,1.0,1.0);
   return;
 }
 
@@ -228,79 +228,77 @@ FX_BuildSpriteCodeMeshVerts
 
 void __cdecl
 FX_GenerateSpriteCodeMeshVerts
-          (GfxCodeSurfGlob *param_1,FxSprite *param_2,FxGenerateVertsCmd *param_3)
+          (GfxCodeSurfGlob *codeSurfGlob,FxSprite *sprite,FxGenerateVertsCmd *cmd)
 
 {
   float fVar1;
-  uint uVar2;
+  uint spriteFlags;
+  float fVar2;
   float fVar3;
-  float fVar4;
   
-  uVar2 = param_2->flags;
-  if ((uVar2 & 2) == 0) {
-    fVar4 = param_2->radius;
-    fVar1 = param_2->minScreenRadius;
+  spriteFlags = sprite->flags;
+  if ((spriteFlags & 2) == 0) {
+    fVar3 = sprite->radius;
+    fVar1 = sprite->minScreenRadius;
     if (0.0 < fVar1) {
-      if (fVar4 <= 0.0) {
+      if (fVar3 <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_sprite.cpp",0x96,
                            ASSERT_TYPE_ASSERT,"( ( worldHeight > 0 ) )","( worldHeight ) = %g");
       }
-      if (param_3 == (FxGenerateVertsCmd *)0x0) {
+      if (cmd == (FxGenerateVertsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_sprite.cpp",0x97,
                            ASSERT_TYPE_ASSERT,"(cmd)","%s");
       }
-      fVar3 = ((param_2->pos).v[1] - (param_3->camera).origin.v[1]) *
-              *(float *)((longlong)&(param_3->camera).axis + 4) +
-              ((param_2->pos).v[0] - (param_3->camera).origin.v[0]) *
-              *(float *)&(param_3->camera).axis +
-              ((param_2->pos).v[2] - (param_3->camera).origin.v[2]) *
-              *(float *)((longlong)&(param_3->camera).axis + 8);
-      if (fVar3 < 1e-06) {
+      fVar2 = ((sprite->pos).v[1] - (cmd->camera).origin.v[1]) *
+              *(float *)((longlong)&(cmd->camera).axis + 4) +
+              ((sprite->pos).v[0] - (cmd->camera).origin.v[0]) * *(float *)&(cmd->camera).axis +
+              ((sprite->pos).v[2] - (cmd->camera).origin.v[2]) *
+              *(float *)((longlong)&(cmd->camera).axis + 8);
+      if (fVar2 < 1e-06) {
         return;
       }
-      fVar3 = (fVar4 / (g_activeRefDef->view).field0_0x0.fov.tanHalfFovY) * (0.5 / fVar3);
-      if (fVar3 <= 0.0) {
+      fVar2 = (fVar3 / (g_activeRefDef->view).field0_0x0.fov.tanHalfFovY) * (0.5 / fVar2);
+      if (fVar2 <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_sprite.cpp",0xa3,
                            ASSERT_TYPE_SANITY,"( ( *screenHeight > 0.0f ) )",
                            "( *screenHeight ) = %g");
       }
-      if (fVar3 < fVar1) {
-        fVar4 = (fVar1 / fVar3) * fVar4;
+      if (fVar2 < fVar1) {
+        fVar3 = (fVar1 / fVar2) * fVar3;
       }
     }
     FX_BuildSpriteCodeMeshVerts
-              (param_1,param_2->material,&param_2->pos,fVar4,&param_2->rgbaColor,uVar2);
+              (codeSurfGlob,sprite->material,&sprite->pos,fVar3,&sprite->rgbaColor,spriteFlags);
   }
   else {
-    if (param_2->radius <= 0.0) {
+    if (sprite->radius <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_sprite.cpp",0x7d,
                          ASSERT_TYPE_ASSERT,"( ( screenHeight > 0 ) )","( screenHeight ) = %g");
     }
-    if (param_3 == (FxGenerateVertsCmd *)0x0) {
+    if (cmd == (FxGenerateVertsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_sprite.cpp",0x7e,
                          ASSERT_TYPE_ASSERT,"(cmd)","%s");
     }
-    fVar4 = ((param_2->pos).v[1] - (param_3->camera).origin.v[1]) *
-            *(float *)((longlong)&(param_3->camera).axis + 4) +
-            ((param_2->pos).v[0] - (param_3->camera).origin.v[0]) *
-            *(float *)&(param_3->camera).axis +
-            ((param_2->pos).v[2] - (param_3->camera).origin.v[2]) *
-            *(float *)((longlong)&(param_3->camera).axis + 8);
-    if (1e-06 <= fVar4) {
-      fVar4 = fVar4 * param_2->radius * 2.0 * (g_activeRefDef->view).field0_0x0.fov.tanHalfFovY;
-      if (fVar4 <= 0.0) {
+    fVar3 = ((sprite->pos).v[1] - (cmd->camera).origin.v[1]) *
+            *(float *)((longlong)&(cmd->camera).axis + 4) +
+            ((sprite->pos).v[0] - (cmd->camera).origin.v[0]) * *(float *)&(cmd->camera).axis +
+            ((sprite->pos).v[2] - (cmd->camera).origin.v[2]) *
+            *(float *)((longlong)&(cmd->camera).axis + 8);
+    if (1e-06 <= fVar3) {
+      fVar3 = fVar3 * sprite->radius * 2.0 * (g_activeRefDef->view).field0_0x0.fov.tanHalfFovY;
+      if (fVar3 <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_sprite.cpp",0x8a,
                            ASSERT_TYPE_SANITY,"( ( *worldHeight > 0.0f ) )","( *worldHeight ) = %g")
         ;
       }
       FX_BuildSpriteCodeMeshVerts
-                (param_1,param_2->material,&param_2->pos,fVar4,&param_2->rgbaColor,uVar2);
+                (codeSurfGlob,sprite->material,&sprite->pos,fVar3,&sprite->rgbaColor,spriteFlags);
     }
   }
   return;
@@ -329,7 +327,7 @@ FX_GenerateSpriteCodeMeshVerts
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl FX_SpriteGenerateVerts(GfxCodeSurfGlob *param_1,FxGenerateVertsCmd *param_2)
+void __cdecl FX_SpriteGenerateVerts(GfxCodeSurfGlob *codeSurfGlob,FxGenerateVertsCmd *cmd)
 
 {
   float fVar1;
@@ -338,12 +336,12 @@ void __cdecl FX_SpriteGenerateVerts(GfxCodeSurfGlob *param_1,FxGenerateVertsCmd 
   FxSpriteSet *pFVar4;
   int iVar5;
   
-  if (param_2 == (FxGenerateVertsCmd *)0x0) {
+  if (cmd == (FxGenerateVertsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_sprite.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  pFVar4 = param_2->spriteSet;
+  pFVar4 = cmd->spriteSet;
   if (pFVar4 == (FxSpriteSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_sprite.cpp",0xe2,
@@ -379,7 +377,7 @@ void __cdecl FX_SpriteGenerateVerts(GfxCodeSurfGlob *param_1,FxGenerateVertsCmd 
   iVar5 = 0;
   if (0 < pFVar4->spriteCount) {
     do {
-      FX_GenerateSpriteCodeMeshVerts(param_1,pFVar4->sprites + iVar5,param_2);
+      FX_GenerateSpriteCodeMeshVerts(codeSurfGlob,pFVar4->sprites + iVar5,cmd);
       iVar5 = iVar5 + 1;
     } while (iVar5 < pFVar4->spriteCount);
   }
@@ -413,7 +411,7 @@ void __cdecl FX_SpriteBegin(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_SpriteAdd(FxSprite *param_1)
+void __cdecl FX_SpriteAdd(FxSprite *sprite)
 
 {
   undefined8 uVar1;
@@ -425,17 +423,17 @@ void __cdecl FX_SpriteAdd(FxSprite *param_1)
   
   lVar6 = (longlong)g_fxSpriteSet.spriteCount;
   if (g_fxSpriteSet.spriteCount != 0xe8) {
-    uVar1 = *(undefined8 *)&param_1->rgbaColor;
-    uVar2 = *(undefined8 *)((longlong)&param_1->rgbaColor + 8);
-    uVar3 = *(undefined8 *)&param_1->pos;
-    g_fxSpriteSet.sprites[lVar6].material = param_1->material;
+    uVar1 = *(undefined8 *)&sprite->rgbaColor;
+    uVar2 = *(undefined8 *)((longlong)&sprite->rgbaColor + 8);
+    uVar3 = *(undefined8 *)&sprite->pos;
+    g_fxSpriteSet.sprites[lVar6].material = sprite->material;
     *(undefined8 *)&g_fxSpriteSet.sprites[lVar6].rgbaColor = uVar1;
     *(undefined8 *)((longlong)&g_fxSpriteSet.sprites[lVar6].rgbaColor + 8) = uVar2;
     *(undefined8 *)&g_fxSpriteSet.sprites[lVar6].pos = uVar3;
-    fVar4 = param_1->minScreenRadius;
-    iVar5 = param_1->flags;
+    fVar4 = sprite->minScreenRadius;
+    iVar5 = sprite->flags;
     *(undefined8 *)((longlong)&g_fxSpriteSet.sprites[lVar6].pos + 8) =
-         *(undefined8 *)((longlong)&param_1->pos + 8);
+         *(undefined8 *)((longlong)&sprite->pos + 8);
     g_fxSpriteSet.sprites[lVar6].minScreenRadius = fVar4;
     g_fxSpriteSet.sprites[lVar6].flags = iVar5;
     g_fxSpriteSet.spriteCount = g_fxSpriteSet.spriteCount + 1;
@@ -467,7 +465,7 @@ FxSpriteSet * __cdecl FX_GetSpriteSet(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-PackedUnitVec __cdecl Float4PackNegUnitVec(vec3_t *param_1)
+PackedUnitVec __cdecl Float4PackNegUnitVec(vec3_t *in)
 
 {
   undefined1 auVar1 [16];
@@ -476,10 +474,10 @@ PackedUnitVec __cdecl Float4PackNegUnitVec(vec3_t *param_1)
   undefined1 local_28 [12];
   
   auVar2._4_8_ = local_28._4_8_;
-  auVar2._0_4_ = param_1->v[0];
+  auVar2._0_4_ = in->v[0];
   auVar2._12_4_ = 0;
-  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)param_1->v[1]),0x10);
-  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)param_1->v[2]),0x20);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)in->v[1]),0x10);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)in->v[2]),0x20);
   auVar1 = vsubps_avx(ZEXT816(0),auVar2);
   auVar2 = vmaxps_avx(auVar1,(undefined1  [16])g_negativeOneXYZW.v);
   auVar2 = vminps_avx(auVar2,(undefined1  [16])g_one.v);

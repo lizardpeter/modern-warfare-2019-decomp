@@ -39,7 +39,7 @@ bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1>
 UserAchievements * __thiscall
 bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::get
           (bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1> *this,
-          bdUserAccountID *param_1)
+          bdUserAccountID *key)
 
 {
   bool bVar1;
@@ -49,7 +49,7 @@ bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::
   uVar3 = 0;
   if (this->m_size != 0) {
     do {
-      bVar1 = bdUserAccountID::operator==(this->m_keys + uVar3,param_1);
+      bVar1 = bdUserAccountID::operator==(this->m_keys + uVar3,key);
       if (bVar1) {
         return this->m_values + uVar3;
       }
@@ -66,7 +66,7 @@ bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::
 bdAchievementArchetypeHandler ** __thiscall
 bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1>::get
           (bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1> *this,
-          ulong64 *param_1)
+          ulong64 *key)
 
 {
   uint uVar1;
@@ -75,7 +75,7 @@ bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1>::get
   uVar2 = 0;
   if (this->m_size != 0) {
     do {
-      if (this->m_keys[uVar2] == *param_1) {
+      if (this->m_keys[uVar2] == *key) {
         return this->m_values + uVar2;
       }
       uVar1 = (int)uVar2 + 1;
@@ -89,13 +89,12 @@ bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1>::get
 // 1435EAB70  bdStructFixedSizeString<16>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:17)
 
 bdStructFixedSizeString<16> * __thiscall
-bdStructFixedSizeString<16>::bdStructFixedSizeString<16>
-          (bdStructFixedSizeString<16> *this,char *param_1)
+bdStructFixedSizeString<16>::bdStructFixedSizeString<16>(bdStructFixedSizeString<16> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x11);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -115,43 +114,43 @@ bdStructFixedSizeString<16>::bdStructFixedSizeString<16>
 bdStructOptionalObject<bdAchievementSchedule> * __thiscall
 bdStructOptionalObject<bdAchievementSchedule>::bdStructOptionalObject<bdAchievementSchedule>
           (bdStructOptionalObject<bdAchievementSchedule> *this,
-          bdStructOptionalObject<bdAchievementSchedule> *param_1)
+          bdStructOptionalObject<bdAchievementSchedule> *o)
 
 {
   bdAchievementSchedule *this_00;
-  bdAchievementSchedule *pbVar1;
+  bdAchievementSchedule *__formal;
   bdAchievementPeriod *this_01;
   
-  this->m_hasValue = param_1->m_hasValue;
+  this->m_hasValue = o->m_hasValue;
   this_00 = &this->m_value;
-  pbVar1 = &param_1->m_value;
+  __formal = &o->m_value;
   *(undefined1 **)&(this->m_value).field_0x8 = &bdAchievementSchedule::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_value).field_0x48,
              (bdReferencable *)
-             (&pbVar1->field_0x8 + *(int *)(*(longlong *)&(param_1->m_value).field_0x8 + 4)));
+             (&__formal->field_0x8 + *(int *)(*(longlong *)&(o->m_value).field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)pbVar1);
+            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)__formal);
   *(undefined ***)this_00 = &bdAchievementSchedule::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_value).field_0x8 + 4)) =
        &bdAchievementSchedule::_vftable__for__bdReferencable__;
-  (this->m_value).m_nextPeriod.m_hasValue = (param_1->m_value).m_nextPeriod.m_hasValue;
+  (this->m_value).m_nextPeriod.m_hasValue = (o->m_value).m_nextPeriod.m_hasValue;
   this_01 = &(this->m_value).m_nextPeriod.m_value;
   *(undefined1 **)&(this->m_value).m_nextPeriod.m_value.field_0x8 = &bdAchievementPeriod::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_value).m_nextPeriod.m_value.field_0x20,
              (bdReferencable *)
-             (&(pbVar1->m_nextPeriod).m_value.field_0x8 +
-             *(int *)(*(longlong *)&(param_1->m_value).m_nextPeriod.m_value.field_0x8 + 4)));
+             (&(__formal->m_nextPeriod).m_value.field_0x8 +
+             *(int *)(*(longlong *)&(o->m_value).m_nextPeriod.m_value.field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
             ((bdStructBufferSerializable *)this_01,
-             (bdStructBufferSerializable *)&(param_1->m_value).m_nextPeriod.m_value);
+             (bdStructBufferSerializable *)&(o->m_value).m_nextPeriod.m_value);
   *(undefined ***)this_01 = &bdAchievementPeriod::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    (&this_01->field_0x8 + *(int *)(*(longlong *)&(this->m_value).m_nextPeriod.m_value.field_0x8 + 4)
    ) = &bdAchievementPeriod::_vftable__for__bdReferencable__;
-  (this->m_value).m_nextPeriod.m_value.m_start = (param_1->m_value).m_nextPeriod.m_value.m_start;
-  (this->m_value).m_nextPeriod.m_value.m_end = (param_1->m_value).m_nextPeriod.m_value.m_end;
+  (this->m_value).m_nextPeriod.m_value.m_start = (o->m_value).m_nextPeriod.m_value.m_start;
+  (this->m_value).m_nextPeriod.m_value.m_end = (o->m_value).m_nextPeriod.m_value.m_end;
   return this;
 }
 
@@ -206,7 +205,7 @@ bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2>::
 bool __thiscall
 bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::add
           (bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1> *this,
-          bdUserAccountID *param_1)
+          bdUserAccountID *key)
 
 {
   bool bVar1;
@@ -229,7 +228,7 @@ bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::
   }
   else {
     local_30 = 0;
-    bdUserAccountID::operator=(this->m_keys,param_1);
+    bdUserAccountID::operator=(this->m_keys,key);
     bdAchievementClient::UserAchievements::operator=
               (this->m_values + this->m_size,(UserAchievements *)local_ea8);
     this->m_size = this->m_size + 1;
@@ -290,15 +289,15 @@ bdStructOptionalObject<bdAchievementSchedule>::~bdStructOptionalObject<bdAchieve
 bool __thiscall
 bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::add
           (bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1> *this,
-          bdUserAccountID *param_1,UserAchievements *param_2)
+          bdUserAccountID *key,UserAchievements *value)
 
 {
   bool bVar1;
   
   bVar1 = this->m_size == 0;
   if (bVar1) {
-    bdUserAccountID::operator=(this->m_keys,param_1);
-    bdAchievementClient::UserAchievements::operator=(this->m_values + this->m_size,param_2);
+    bdUserAccountID::operator=(this->m_keys,key);
+    bdAchievementClient::UserAchievements::operator=(this->m_values + this->m_size,value);
     this->m_size = this->m_size + 1;
   }
   return bVar1;
@@ -314,14 +313,14 @@ bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::
 bool __thiscall
 bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1>::add
           (bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1> *this,
-          ulong64 *param_1,bdAchievementArchetypeHandler **param_2)
+          ulong64 *key,bdAchievementArchetypeHandler **value)
 
 {
   if (this->m_size != 0) {
     return false;
   }
-  this->m_keys[0] = *param_1;
-  this->m_values[this->m_size] = *param_2;
+  this->m_keys[0] = *key;
+  this->m_values[this->m_size] = *value;
   this->m_size = this->m_size + 1;
   return true;
 }
@@ -332,21 +331,20 @@ bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1>::add
 bdStructOptionalObject<bdAchievementSchedule> * __thiscall
 bdStructOptionalObject<bdAchievementSchedule>::operator=
           (bdStructOptionalObject<bdAchievementSchedule> *this,
-          bdStructOptionalObject<bdAchievementSchedule> *param_1)
+          bdStructOptionalObject<bdAchievementSchedule> *o)
 
 {
   bdStructOptionalObject<bdAchievementPeriod> *pbVar1;
   bdStructOptionalObject<bdAchievementPeriod> *pbVar2;
   
-  if (this != param_1) {
-    this->m_hasValue = param_1->m_hasValue;
+  if (this != o) {
+    this->m_hasValue = o->m_hasValue;
     bdReferencable::operator=
               ((bdReferencable *)
                (&(this->m_value).field_0x8 + *(int *)(*(longlong *)&(this->m_value).field_0x8 + 4)),
                (bdReferencable *)
-               (&(param_1->m_value).field_0x8 +
-               *(int *)(*(longlong *)&(param_1->m_value).field_0x8 + 4)));
-    pbVar2 = &(param_1->m_value).m_nextPeriod;
+               (&(o->m_value).field_0x8 + *(int *)(*(longlong *)&(o->m_value).field_0x8 + 4)));
+    pbVar2 = &(o->m_value).m_nextPeriod;
     pbVar1 = &(this->m_value).m_nextPeriod;
     if (pbVar1 != pbVar2) {
       pbVar1->m_hasValue = pbVar2->m_hasValue;
@@ -356,10 +354,9 @@ bdStructOptionalObject<bdAchievementSchedule>::operator=
                  *(int *)(*(longlong *)&(this->m_value).m_nextPeriod.m_value.field_0x8 + 4)),
                  (bdReferencable *)
                  (&(pbVar2->m_value).field_0x8 +
-                 *(int *)(*(longlong *)&(param_1->m_value).m_nextPeriod.m_value.field_0x8 + 4)));
-      (this->m_value).m_nextPeriod.m_value.m_start = (param_1->m_value).m_nextPeriod.m_value.m_start
-      ;
-      (this->m_value).m_nextPeriod.m_value.m_end = (param_1->m_value).m_nextPeriod.m_value.m_end;
+                 *(int *)(*(longlong *)&(o->m_value).m_nextPeriod.m_value.field_0x8 + 4)));
+      (this->m_value).m_nextPeriod.m_value.m_start = (o->m_value).m_nextPeriod.m_value.m_start;
+      (this->m_value).m_nextPeriod.m_value.m_end = (o->m_value).m_nextPeriod.m_value.m_end;
     }
     return this;
   }
@@ -373,14 +370,14 @@ bdStructOptionalObject<bdAchievementSchedule>::operator=
 
 bdAchievementClient * __thiscall
 bdAchievementClient::bdAchievementClient
-          (bdAchievementClient *this,bdAchievementsEngineService *param_1,char *param_2,
-          float param_3,int param_4)
+          (bdAchievementClient *this,bdAchievementsEngineService *service,char *context,
+          float flushIntervalSeconds,int maxEventAttempts)
 
 {
   ulong64 uVar1;
   
-  this->m_service = param_1;
-  uVar1 = bdStrlcpy((this->m_context).m_buffer,param_2,0x11);
+  this->m_service = service;
+  uVar1 = bdStrlcpy((this->m_context).m_buffer,context,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -391,7 +388,7 @@ bdAchievementClient::bdAchievementClient
                  ,"bdStructFixedSizeString<16>::copy",0x56,
                  "bdStructFixedSizeString buffer is too small");
   }
-  this->m_flushIntervalSeconds = param_3;
+  this->m_flushIntervalSeconds = flushIntervalSeconds;
   this->m_predictionEnabled = false;
   this->m_status = READY;
   bdAchievementEventBuffer::bdAchievementEventBuffer(&this->m_eventBuffer);
@@ -418,7 +415,7 @@ bdAchievementClient::bdAchievementClient
   bdBackoffTimer::bdBackoffTimer(&this->m_getStatesBackoff);
   this->m_getStatesIsBackingOff = false;
   bdUserAccountID::bdUserAccountID(&this->m_taskUser);
-  this->m_maxEventAttempts = param_4;
+  this->m_maxEventAttempts = maxEventAttempts;
   return this;
 }
 
@@ -493,7 +490,7 @@ void __thiscall bdAchievementClient::~bdAchievementClient(bdAchievementClient *t
 bool __thiscall
 bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::containsKey
           (bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1> *this,
-          bdUserAccountID *param_1)
+          bdUserAccountID *key)
 
 {
   bool bVar1;
@@ -503,7 +500,7 @@ bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::
   uVar3 = 0;
   if (this->m_size != 0) {
     do {
-      bVar1 = bdUserAccountID::operator==(this->m_keys + uVar3,param_1);
+      bVar1 = bdUserAccountID::operator==(this->m_keys + uVar3,key);
       if (bVar1) {
         return true;
       }
@@ -520,7 +517,7 @@ bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::
 bool __thiscall
 bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1>::containsKey
           (bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1> *this,
-          ulong64 *param_1)
+          ulong64 *key)
 
 {
   uint uVar1;
@@ -529,7 +526,7 @@ bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1>::conta
   uVar2 = 0;
   if (this->m_size != 0) {
     do {
-      if (this->m_keys[uVar2] == *param_1) {
+      if (this->m_keys[uVar2] == *key) {
         return true;
       }
       uVar1 = (int)uVar2 + 1;
@@ -548,13 +545,13 @@ bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1>::conta
 
 bool __thiscall
 bdAchievementClient::reportUserEvent
-          (bdAchievementClient *this,bdUserAccountID *param_1,bdUserAccountID *param_2,
-          bdPlatformID param_3,bdAchievementEvent *param_4,int param_5)
+          (bdAchievementClient *this,bdUserAccountID *user,bdUserAccountID *firstPartyUser,
+          bdPlatformID platform,bdAchievementEvent *event,int timesAttempted)
 
 {
   bool bVar1;
-  ulong64 uVar2;
-  Entry *pEVar3;
+  ulong64 timestamp;
+  Entry *entry;
   undefined1 auStackY_488 [32];
   undefined1 local_418 [56];
   bdUserAccountID local_3e0;
@@ -565,11 +562,12 @@ bdAchievementClient::reportUserEvent
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_488;
-  if (param_5 < this->m_maxEventAttempts) {
-    uVar2 = bdPlatformTiming::getHiResTimeStamp();
-    pEVar3 = bdAchievementEventBuffer::Entry::Entry
-                       ((Entry *)local_418,param_1,param_2,param_3,param_4,uVar2,param_5);
-    bVar1 = bdAchievementEventBuffer::pushUnprocessed(&this->m_eventBuffer,pEVar3);
+  if (timesAttempted < this->m_maxEventAttempts) {
+    timestamp = bdPlatformTiming::getHiResTimeStamp();
+    entry = bdAchievementEventBuffer::Entry::Entry
+                      ((Entry *)local_418,user,firstPartyUser,platform,event,timestamp,
+                       timesAttempted);
+    bVar1 = bdAchievementEventBuffer::pushUnprocessed(&this->m_eventBuffer,entry);
     _eh_vector_destructor_iterator_
               (local_2f8,0x40,10,bdAchievementEventKeyValue::_vbase_destructor_);
     bdStructFixedSizeString<100>::~bdStructFixedSizeString<100>(&local_368);
@@ -582,9 +580,9 @@ bdAchievementClient::reportUserEvent
     bdReferencable::~bdReferencable((bdReferencable *)(local_418 + 0x38));
   }
   else {
-    bdUserAccountID::getUserID(param_1);
-    bdUserAccountID::getAccountType(param_1);
-    bdAchievementEvent::getId(param_4);
+    bdUserAccountID::getUserID(user);
+    bdUserAccountID::getAccountType(user);
+    bdAchievementEvent::getId(event);
     bdLogMessage(BD_LOG_WARNING,"warn/","bdAchievementClient",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                  ,"bdAchievementClient::reportUserEvent",0x3f,
@@ -622,7 +620,7 @@ bdAchievementArrayMap<unsigned___int64,bdAchievementArchetypeHandler_*,1>::canAd
 bool __thiscall
 bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::remove
           (bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1> *this,
-          bdUserAccountID *param_1)
+          bdUserAccountID *key)
 
 {
   uint uVar1;
@@ -636,7 +634,7 @@ bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::
   uVar5 = 0;
   if (this->m_size != 0) {
     do {
-      bVar4 = bdUserAccountID::operator==(this->m_keys + uVar5,param_1);
+      bVar4 = bdUserAccountID::operator==(this->m_keys + uVar5,key);
       if (bVar4) {
         uVar1 = this->m_size - 1;
         bdUserAccountID::operator=(this->m_keys + uVar5,this->m_keys + uVar1);
@@ -679,12 +677,12 @@ void __thiscall bdAchievementClient::pump(bdAchievementClient *this)
   bdLobbyErrorCode bVar5;
   bdStatus bVar6;
   Iterator *pIVar7;
-  Iterator *pIVar8;
-  UserAchievements *pUVar9;
+  Iterator *rhs;
+  UserAchievements *pUVar8;
   Entry *this_00;
-  ulong64 uVar10;
-  ulong64 uVar11;
-  float fVar12;
+  ulong64 time1;
+  ulong64 time2;
+  float fVar9;
   Iterator local_28;
   Iterator local_18;
   
@@ -696,10 +694,10 @@ void __thiscall bdAchievementClient::pump(bdAchievementClient *this)
     iVar4 = bdAchievementEventBuffer::Iterator::operator-(pIVar7,&local_28);
     if (0 < iVar4) {
       this_00 = bdAchievementEventBuffer::Iterator::operator->(&local_28);
-      uVar10 = bdAchievementEventBuffer::Entry::getTimestamp(this_00);
-      uVar11 = bdPlatformTiming::getHiResTimeStamp();
-      fVar12 = bdPlatformTiming::getElapsedTime(uVar10,uVar11);
-      if (((this->m_flushIntervalSeconds <= fVar12) || (this->m_isDraining != false)) ||
+      time1 = bdAchievementEventBuffer::Entry::getTimestamp(this_00);
+      time2 = bdPlatformTiming::getHiResTimeStamp();
+      fVar9 = bdPlatformTiming::getElapsedTime(time1,time2);
+      if (((this->m_flushIntervalSeconds <= fVar9) || (this->m_isDraining != false)) ||
          (this->m_achievementCompleted != false)) {
         bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
@@ -753,10 +751,10 @@ void __thiscall bdAchievementClient::pump(bdAchievementClient *this)
     if (bVar2) {
       return;
     }
-    pUVar9 = bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::get
+    pUVar8 = bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::get
                        (&this->m_users,&this->m_taskUser);
-    if (pUVar9 != (UserAchievements *)0x0) {
-      pUVar9->isLoaded = true;
+    if (pUVar8 != (UserAchievements *)0x0) {
+      pUVar8->isLoaded = true;
     }
   }
   else if (SVar1 == WAIT_DEFINITIONS) {
@@ -818,8 +816,8 @@ void __thiscall bdAchievementClient::pump(bdAchievementClient *this)
       return;
     }
     pIVar7 = bdAchievementEventBuffer::getProcessedEnd(&this->m_eventBuffer,&local_28);
-    pIVar8 = bdAchievementEventBuffer::getProcessedBegin(&this->m_eventBuffer,&local_18);
-    iVar4 = bdAchievementEventBuffer::Iterator::operator-(pIVar7,pIVar8);
+    rhs = bdAchievementEventBuffer::getProcessedBegin(&this->m_eventBuffer,&local_18);
+    iVar4 = bdAchievementEventBuffer::Iterator::operator-(pIVar7,rhs);
     if (0 < iVar4) {
       startFlush(this);
       return;
@@ -837,18 +835,18 @@ void __thiscall bdAchievementClient::pump(bdAchievementClient *this)
 void __thiscall
 bdStructFixedSizeArray<unsigned_short,20>::copy
           (bdStructFixedSizeArray<unsigned_short,20> *this,
-          bdStructFixedSizeArray<unsigned_short,20> *param_1)
+          bdStructFixedSizeArray<unsigned_short,20> *a)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = param_1->m_size;
+  uVar1 = a->m_size;
   uVar2 = 0;
   this->m_size = uVar1;
   if (uVar1 != 0) {
     do {
-      this->m_elements[uVar2] = param_1->m_elements[uVar2];
+      this->m_elements[uVar2] = a->m_elements[uVar2];
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < this->m_size);
@@ -862,18 +860,18 @@ bdStructFixedSizeArray<unsigned_short,20>::copy
 void __thiscall
 bdStructFixedSizeArray<bdAchievementEvent_const_*,8>::copy
           (bdStructFixedSizeArray<bdAchievementEvent_const_*,8> *this,
-          bdStructFixedSizeArray<bdAchievementEvent_const_*,8> *param_1)
+          bdStructFixedSizeArray<bdAchievementEvent_const_*,8> *a)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = param_1->m_size;
+  uVar1 = a->m_size;
   uVar2 = 0;
   this->m_size = uVar1;
   if (uVar1 != 0) {
     do {
-      this->m_elements[uVar2] = param_1->m_elements[uVar2];
+      this->m_elements[uVar2] = a->m_elements[uVar2];
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < this->m_size);
@@ -887,121 +885,121 @@ bdStructFixedSizeArray<bdAchievementEvent_const_*,8>::copy
 void __thiscall
 bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::copy
           (bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16> *this,
-          bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16> *param_1)
+          bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16> *a)
 
 {
   undefined1 *puVar1;
   undefined1 *puVar2;
   undefined1 *puVar3;
-  bdUserAccountID *pbVar4;
+  bdUserAccountID *other;
   bdUserAccountID *this_00;
-  undefined1 *puVar5;
-  int iVar6;
+  undefined1 *puVar4;
+  int iVar5;
+  undefined8 uVar6;
   undefined8 uVar7;
   undefined8 uVar8;
-  undefined8 uVar9;
-  longlong lVar10;
-  ulonglong uVar11;
-  longlong lVar12;
-  uint uVar13;
-  ulonglong uVar14;
+  longlong lVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  uint uVar12;
+  ulonglong uVar13;
   uint local_res18;
   
-  uVar13 = param_1->m_size;
-  this->m_size = uVar13;
+  uVar12 = a->m_size;
+  this->m_size = uVar12;
   local_res18 = 0;
-  if (uVar13 != 0) {
+  if (uVar12 != 0) {
     do {
-      pbVar4 = &param_1->m_elements[local_res18].m_user;
+      other = &a->m_elements[local_res18].m_user;
       this_00 = &this->m_elements[local_res18].m_user;
-      bdUserAccountID::operator=(this_00,pbVar4);
-      bdUserAccountID::operator=(this_00 + 1,pbVar4 + 1);
+      bdUserAccountID::operator=(this_00,other);
+      bdUserAccountID::operator=(this_00 + 1,other + 1);
       puVar1 = &this_00[2].field_0x8;
-      *(undefined4 *)(this_00 + 2) = *(undefined4 *)(pbVar4 + 2);
-      *(undefined4 *)&this_00[2].field_0x4 = *(undefined4 *)&pbVar4[2].field_0x4;
-      puVar5 = &pbVar4[2].field_0x8;
-      if (puVar1 != puVar5) {
-        iVar6 = *(int *)(pbVar4 + 0x5b);
-        uVar11 = 0;
-        *(int *)(this_00 + 0x5b) = iVar6;
-        if (iVar6 != 0) {
+      *(undefined4 *)(this_00 + 2) = *(undefined4 *)(other + 2);
+      *(undefined4 *)&this_00[2].field_0x4 = *(undefined4 *)&other[2].field_0x4;
+      puVar4 = &other[2].field_0x8;
+      if (puVar1 != puVar4) {
+        iVar5 = *(int *)(other + 0x5b);
+        uVar10 = 0;
+        *(int *)(this_00 + 0x5b) = iVar5;
+        if (iVar5 != 0) {
           do {
-            lVar12 = uVar11 * 800;
+            lVar11 = uVar10 * 800;
             bdReferencable::operator=
                       ((bdReferencable *)
-                       (puVar1 + (longlong)*(int *)(*(longlong *)(puVar1 + lVar12 + 8) + 4) + 8 +
-                                 lVar12),
+                       (puVar1 + (longlong)*(int *)(*(longlong *)(puVar1 + lVar11 + 8) + 4) + 8 +
+                                 lVar11),
                        (bdReferencable *)
-                       (puVar5 + (longlong)*(int *)(*(longlong *)(puVar5 + lVar12 + 8) + 4) + 8 +
-                                 lVar12));
-            puVar2 = puVar5 + lVar12 + 0x88;
-            *(undefined8 *)(puVar1 + lVar12 + 0x10) = *(undefined8 *)(puVar5 + lVar12 + 0x10);
-            puVar3 = puVar1 + lVar12 + 0x88;
-            uVar7 = *(undefined8 *)(puVar5 + lVar12 + 0x20);
-            uVar8 = *(undefined8 *)(puVar5 + lVar12 + 0x28);
-            uVar9 = *(undefined8 *)(puVar5 + lVar12 + 0x30);
-            *(undefined8 *)(puVar1 + lVar12 + 0x18) = *(undefined8 *)(puVar5 + lVar12 + 0x18);
-            *(undefined8 *)(puVar1 + lVar12 + 0x20) = uVar7;
-            *(undefined8 *)(puVar1 + lVar12 + 0x28) = uVar8;
-            *(undefined8 *)(puVar1 + lVar12 + 0x30) = uVar9;
-            uVar7 = *(undefined8 *)(puVar5 + lVar12 + 0x40);
-            uVar8 = *(undefined8 *)(puVar5 + lVar12 + 0x48);
-            uVar9 = *(undefined8 *)(puVar5 + lVar12 + 0x50);
-            *(undefined8 *)(puVar1 + lVar12 + 0x38) = *(undefined8 *)(puVar5 + lVar12 + 0x38);
-            *(undefined8 *)(puVar1 + lVar12 + 0x40) = uVar7;
-            *(undefined8 *)(puVar1 + lVar12 + 0x48) = uVar8;
-            *(undefined8 *)(puVar1 + lVar12 + 0x50) = uVar9;
-            uVar7 = *(undefined8 *)(puVar5 + lVar12 + 0x60);
-            uVar8 = *(undefined8 *)(puVar5 + lVar12 + 0x68);
-            uVar9 = *(undefined8 *)(puVar5 + lVar12 + 0x70);
-            *(undefined8 *)(puVar1 + lVar12 + 0x58) = *(undefined8 *)(puVar5 + lVar12 + 0x58);
-            *(undefined8 *)(puVar1 + lVar12 + 0x60) = uVar7;
-            *(undefined8 *)(puVar1 + lVar12 + 0x68) = uVar8;
-            *(undefined8 *)(puVar1 + lVar12 + 0x70) = uVar9;
-            *(undefined4 *)(puVar1 + lVar12 + 0x78) = *(undefined4 *)(puVar5 + lVar12 + 0x78);
-            puVar1[lVar12 + 0x7c] = puVar5[lVar12 + 0x7c];
-            *(undefined8 *)(puVar1 + lVar12 + 0x80) = *(undefined8 *)(puVar5 + lVar12 + 0x80);
+                       (puVar4 + (longlong)*(int *)(*(longlong *)(puVar4 + lVar11 + 8) + 4) + 8 +
+                                 lVar11));
+            puVar2 = puVar4 + lVar11 + 0x88;
+            *(undefined8 *)(puVar1 + lVar11 + 0x10) = *(undefined8 *)(puVar4 + lVar11 + 0x10);
+            puVar3 = puVar1 + lVar11 + 0x88;
+            uVar6 = *(undefined8 *)(puVar4 + lVar11 + 0x20);
+            uVar7 = *(undefined8 *)(puVar4 + lVar11 + 0x28);
+            uVar8 = *(undefined8 *)(puVar4 + lVar11 + 0x30);
+            *(undefined8 *)(puVar1 + lVar11 + 0x18) = *(undefined8 *)(puVar4 + lVar11 + 0x18);
+            *(undefined8 *)(puVar1 + lVar11 + 0x20) = uVar6;
+            *(undefined8 *)(puVar1 + lVar11 + 0x28) = uVar7;
+            *(undefined8 *)(puVar1 + lVar11 + 0x30) = uVar8;
+            uVar6 = *(undefined8 *)(puVar4 + lVar11 + 0x40);
+            uVar7 = *(undefined8 *)(puVar4 + lVar11 + 0x48);
+            uVar8 = *(undefined8 *)(puVar4 + lVar11 + 0x50);
+            *(undefined8 *)(puVar1 + lVar11 + 0x38) = *(undefined8 *)(puVar4 + lVar11 + 0x38);
+            *(undefined8 *)(puVar1 + lVar11 + 0x40) = uVar6;
+            *(undefined8 *)(puVar1 + lVar11 + 0x48) = uVar7;
+            *(undefined8 *)(puVar1 + lVar11 + 0x50) = uVar8;
+            uVar6 = *(undefined8 *)(puVar4 + lVar11 + 0x60);
+            uVar7 = *(undefined8 *)(puVar4 + lVar11 + 0x68);
+            uVar8 = *(undefined8 *)(puVar4 + lVar11 + 0x70);
+            *(undefined8 *)(puVar1 + lVar11 + 0x58) = *(undefined8 *)(puVar4 + lVar11 + 0x58);
+            *(undefined8 *)(puVar1 + lVar11 + 0x60) = uVar6;
+            *(undefined8 *)(puVar1 + lVar11 + 0x68) = uVar7;
+            *(undefined8 *)(puVar1 + lVar11 + 0x70) = uVar8;
+            *(undefined4 *)(puVar1 + lVar11 + 0x78) = *(undefined4 *)(puVar4 + lVar11 + 0x78);
+            puVar1[lVar11 + 0x7c] = puVar4[lVar11 + 0x7c];
+            *(undefined8 *)(puVar1 + lVar11 + 0x80) = *(undefined8 *)(puVar4 + lVar11 + 0x80);
             if (puVar3 != puVar2) {
-              iVar6 = *(int *)(puVar5 + lVar12 + 0x308);
-              uVar14 = 0;
-              *(int *)(puVar1 + lVar12 + 0x308) = iVar6;
-              if (iVar6 != 0) {
+              iVar5 = *(int *)(puVar4 + lVar11 + 0x308);
+              uVar13 = 0;
+              *(int *)(puVar1 + lVar11 + 0x308) = iVar5;
+              if (iVar5 != 0) {
                 do {
-                  lVar10 = uVar14 * 0x40;
+                  lVar9 = uVar13 * 0x40;
                   bdReferencable::operator=
                             ((bdReferencable *)
-                             (puVar3 + (longlong)*(int *)(*(longlong *)(puVar3 + lVar10 + 8) + 4) +
-                                       8 + lVar10),
+                             (puVar3 + (longlong)*(int *)(*(longlong *)(puVar3 + lVar9 + 8) + 4) + 8
+                                       + lVar9),
                              (bdReferencable *)
-                             (puVar2 + (longlong)*(int *)(*(longlong *)(puVar2 + lVar10 + 8) + 4) +
-                                       8 + lVar10));
-                  uVar7 = *(undefined8 *)(puVar2 + lVar10 + 0x18);
-                  *(undefined8 *)(puVar3 + lVar10 + 0x10) = *(undefined8 *)(puVar2 + lVar10 + 0x10);
-                  *(undefined8 *)(puVar3 + lVar10 + 0x18) = uVar7;
-                  uVar13 = (int)uVar14 + 1;
-                  uVar14 = (ulonglong)uVar13;
-                  *(undefined4 *)(puVar3 + lVar10 + 0x20) = *(undefined4 *)(puVar2 + lVar10 + 0x20);
-                  puVar3[lVar10 + 0x24] = puVar2[lVar10 + 0x24];
-                  *(undefined8 *)(puVar3 + lVar10 + 0x28) = *(undefined8 *)(puVar2 + lVar10 + 0x28);
-                } while (uVar13 < *(uint *)(puVar1 + lVar12 + 0x308));
+                             (puVar2 + (longlong)*(int *)(*(longlong *)(puVar2 + lVar9 + 8) + 4) + 8
+                                       + lVar9));
+                  uVar6 = *(undefined8 *)(puVar2 + lVar9 + 0x18);
+                  *(undefined8 *)(puVar3 + lVar9 + 0x10) = *(undefined8 *)(puVar2 + lVar9 + 0x10);
+                  *(undefined8 *)(puVar3 + lVar9 + 0x18) = uVar6;
+                  uVar12 = (int)uVar13 + 1;
+                  uVar13 = (ulonglong)uVar12;
+                  *(undefined4 *)(puVar3 + lVar9 + 0x20) = *(undefined4 *)(puVar2 + lVar9 + 0x20);
+                  puVar3[lVar9 + 0x24] = puVar2[lVar9 + 0x24];
+                  *(undefined8 *)(puVar3 + lVar9 + 0x28) = *(undefined8 *)(puVar2 + lVar9 + 0x28);
+                } while (uVar12 < *(uint *)(puVar1 + lVar11 + 0x308));
               }
             }
-            uVar13 = (int)uVar11 + 1;
-            uVar11 = (ulonglong)uVar13;
-          } while (uVar13 < *(uint *)(this_00 + 0x5b));
+            uVar12 = (int)uVar10 + 1;
+            uVar10 = (ulonglong)uVar12;
+          } while (uVar12 < *(uint *)(this_00 + 0x5b));
         }
       }
-      if (&this_00[0x5b].field_0x8 != &pbVar4[0x5b].field_0x8) {
-        iVar6 = *(int *)(pbVar4 + 0x5c);
-        uVar11 = 0;
-        *(int *)(this_00 + 0x5c) = iVar6;
-        if (iVar6 != 0) {
+      if (&this_00[0x5b].field_0x8 != &other[0x5b].field_0x8) {
+        iVar5 = *(int *)(other + 0x5c);
+        uVar10 = 0;
+        *(int *)(this_00 + 0x5c) = iVar5;
+        if (iVar5 != 0) {
           do {
-            *(undefined8 *)(&this_00[0x5b].field_0x8 + uVar11 * 8) =
-                 *(undefined8 *)(&pbVar4[0x5b].field_0x8 + uVar11 * 8);
-            uVar13 = (int)uVar11 + 1;
-            uVar11 = (ulonglong)uVar13;
-          } while (uVar13 < *(uint *)(this_00 + 0x5c));
+            *(undefined8 *)(&this_00[0x5b].field_0x8 + uVar10 * 8) =
+                 *(undefined8 *)(&other[0x5b].field_0x8 + uVar10 * 8);
+            uVar12 = (int)uVar10 + 1;
+            uVar10 = (ulonglong)uVar12;
+          } while (uVar12 < *(uint *)(this_00 + 0x5c));
         }
       }
       local_res18 = local_res18 + 1;
@@ -1016,7 +1014,7 @@ bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::copy
 void __thiscall
 bdStructFixedSizeArray<bdStructFixedSizeString<100>,3>::copy
           (bdStructFixedSizeArray<bdStructFixedSizeString<100>,3> *this,
-          bdStructFixedSizeArray<bdStructFixedSizeString<100>,3> *param_1)
+          bdStructFixedSizeArray<bdStructFixedSizeString<100>,3> *a)
 
 {
   bdStructFixedSizeString<100> *pbVar1;
@@ -1029,13 +1027,13 @@ bdStructFixedSizeArray<bdStructFixedSizeString<100>,3>::copy
   uint uVar8;
   ulonglong uVar9;
   
-  uVar8 = param_1->m_size;
+  uVar8 = a->m_size;
   this->m_size = uVar8;
   uVar9 = 0;
   if (uVar8 != 0) {
     do {
       uVar8 = (int)uVar9 + 1;
-      pbVar1 = param_1->m_elements + uVar9;
+      pbVar1 = a->m_elements + uVar9;
       uVar3 = *(undefined8 *)(pbVar1->m_buffer + 8);
       uVar4 = *(undefined8 *)(pbVar1->m_buffer + 0x10);
       uVar5 = *(undefined8 *)(pbVar1->m_buffer + 0x18);
@@ -1044,7 +1042,7 @@ bdStructFixedSizeArray<bdStructFixedSizeString<100>,3>::copy
       *(undefined8 *)(pbVar2->m_buffer + 8) = uVar3;
       *(undefined8 *)(pbVar2->m_buffer + 0x10) = uVar4;
       *(undefined8 *)(pbVar2->m_buffer + 0x18) = uVar5;
-      pcVar6 = param_1->m_elements[uVar9].m_buffer;
+      pcVar6 = a->m_elements[uVar9].m_buffer;
       uVar3 = *(undefined8 *)(pcVar6 + 0x28);
       uVar4 = *(undefined8 *)(pcVar6 + 0x30);
       uVar5 = *(undefined8 *)(pcVar6 + 0x38);
@@ -1053,7 +1051,7 @@ bdStructFixedSizeArray<bdStructFixedSizeString<100>,3>::copy
       *(undefined8 *)(pcVar7 + 0x28) = uVar3;
       *(undefined8 *)(pcVar7 + 0x30) = uVar4;
       *(undefined8 *)(pcVar7 + 0x38) = uVar5;
-      pcVar6 = param_1->m_elements[uVar9].m_buffer;
+      pcVar6 = a->m_elements[uVar9].m_buffer;
       uVar3 = *(undefined8 *)(pcVar6 + 0x48);
       uVar4 = *(undefined8 *)(pcVar6 + 0x50);
       uVar5 = *(undefined8 *)(pcVar6 + 0x58);
@@ -1063,8 +1061,8 @@ bdStructFixedSizeArray<bdStructFixedSizeString<100>,3>::copy
       *(undefined8 *)(pcVar7 + 0x50) = uVar4;
       *(undefined8 *)(pcVar7 + 0x58) = uVar5;
       *(undefined4 *)(this->m_elements[uVar9].m_buffer + 0x60) =
-           *(undefined4 *)(param_1->m_elements[uVar9].m_buffer + 0x60);
-      this->m_elements[uVar9].m_buffer[100] = param_1->m_elements[uVar9].m_buffer[100];
+           *(undefined4 *)(a->m_elements[uVar9].m_buffer + 0x60);
+      this->m_elements[uVar9].m_buffer[100] = a->m_elements[uVar9].m_buffer[100];
       uVar9 = (ulonglong)uVar8;
     } while (uVar8 < this->m_size);
   }
@@ -1077,19 +1075,18 @@ bdStructFixedSizeArray<bdStructFixedSizeString<100>,3>::copy
 void __thiscall
 bdStructFixedSizeArray<bdAchievementClient::Achievement,1>::copy
           (bdStructFixedSizeArray<bdAchievementClient::Achievement,1> *this,
-          bdStructFixedSizeArray<bdAchievementClient::Achievement,1> *param_1)
+          bdStructFixedSizeArray<bdAchievementClient::Achievement,1> *a)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = param_1->m_size;
+  uVar1 = a->m_size;
   uVar2 = 0;
   this->m_size = uVar1;
   if (uVar1 != 0) {
     do {
-      bdAchievementClient::Achievement::operator=
-                (this->m_elements + uVar2,param_1->m_elements + uVar2);
+      bdAchievementClient::Achievement::operator=(this->m_elements + uVar2,a->m_elements + uVar2);
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < this->m_size);
@@ -1103,13 +1100,13 @@ bdStructFixedSizeArray<bdAchievementClient::Achievement,1>::copy
 void __thiscall
 bdStructFixedSizeArray<bdAchievementArchetypeParameter,4>::copy
           (bdStructFixedSizeArray<bdAchievementArchetypeParameter,4> *this,
-          bdStructFixedSizeArray<bdAchievementArchetypeParameter,4> *param_1)
+          bdStructFixedSizeArray<bdAchievementArchetypeParameter,4> *a)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = param_1->m_size;
+  uVar1 = a->m_size;
   uVar2 = 0;
   this->m_size = uVar1;
   if (uVar1 != 0) {
@@ -1119,11 +1116,11 @@ bdStructFixedSizeArray<bdAchievementArchetypeParameter,4>::copy
                  (&this->m_elements[uVar2].field_0x8 +
                  *(int *)(*(longlong *)&this->m_elements[uVar2].field_0x8 + 4)),
                  (bdReferencable *)
-                 (&param_1->m_elements[uVar2].field_0x8 +
-                 *(int *)(*(longlong *)&param_1->m_elements[uVar2].field_0x8 + 4)));
+                 (&a->m_elements[uVar2].field_0x8 +
+                 *(int *)(*(longlong *)&a->m_elements[uVar2].field_0x8 + 4)));
       uVar1 = (int)uVar2 + 1;
-      this->m_elements[uVar2].m_key = param_1->m_elements[uVar2].m_key;
-      this->m_elements[uVar2].m_value = param_1->m_elements[uVar2].m_value;
+      this->m_elements[uVar2].m_key = a->m_elements[uVar2].m_key;
+      this->m_elements[uVar2].m_value = a->m_elements[uVar2].m_value;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < this->m_size);
   }
@@ -1138,7 +1135,7 @@ bdStructFixedSizeArray<bdAchievementArchetypeParameter,4>::copy
 void __thiscall
 bdStructFixedSizeArray<bdAchievementEvent,8>::copy
           (bdStructFixedSizeArray<bdAchievementEvent,8> *this,
-          bdStructFixedSizeArray<bdAchievementEvent,8> *param_1)
+          bdStructFixedSizeArray<bdAchievementEvent,8> *a)
 
 {
   bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *pbVar1;
@@ -1150,7 +1147,7 @@ bdStructFixedSizeArray<bdAchievementEvent,8>::copy
   ulonglong uVar7;
   ulonglong uVar8;
   
-  uVar6 = param_1->m_size;
+  uVar6 = a->m_size;
   uVar8 = 0;
   this->m_size = uVar6;
   if (uVar6 != 0) {
@@ -1160,43 +1157,41 @@ bdStructFixedSizeArray<bdAchievementEvent,8>::copy
                  (this->m_elements[uVar8].m_name.m_buffer +
                  (longlong)*(int *)(*(longlong *)&this->m_elements[uVar8].field_0x8 + 4) + -0x10),
                  (bdReferencable *)
-                 (param_1->m_elements[uVar8].m_name.m_buffer +
-                 (longlong)*(int *)(*(longlong *)&param_1->m_elements[uVar8].field_0x8 + 4) + -0x10)
-                );
-      pbVar1 = &param_1->m_elements[uVar8].m_keyValues;
-      this->m_elements[uVar8].m_id = param_1->m_elements[uVar8].m_id;
+                 (a->m_elements[uVar8].m_name.m_buffer +
+                 (longlong)*(int *)(*(longlong *)&a->m_elements[uVar8].field_0x8 + 4) + -0x10));
+      pbVar1 = &a->m_elements[uVar8].m_keyValues;
+      this->m_elements[uVar8].m_id = a->m_elements[uVar8].m_id;
       pbVar2 = &this->m_elements[uVar8].m_keyValues;
-      uVar3 = *(undefined8 *)(param_1->m_elements[uVar8].m_name.m_buffer + 8);
-      uVar4 = *(undefined8 *)(param_1->m_elements[uVar8].m_name.m_buffer + 0x10);
-      uVar5 = *(undefined8 *)(param_1->m_elements[uVar8].m_name.m_buffer + 0x18);
+      uVar3 = *(undefined8 *)(a->m_elements[uVar8].m_name.m_buffer + 8);
+      uVar4 = *(undefined8 *)(a->m_elements[uVar8].m_name.m_buffer + 0x10);
+      uVar5 = *(undefined8 *)(a->m_elements[uVar8].m_name.m_buffer + 0x18);
       *(undefined8 *)this->m_elements[uVar8].m_name.m_buffer =
-           *(undefined8 *)param_1->m_elements[uVar8].m_name.m_buffer;
+           *(undefined8 *)a->m_elements[uVar8].m_name.m_buffer;
       *(undefined8 *)(this->m_elements[uVar8].m_name.m_buffer + 8) = uVar3;
       *(undefined8 *)(this->m_elements[uVar8].m_name.m_buffer + 0x10) = uVar4;
       *(undefined8 *)(this->m_elements[uVar8].m_name.m_buffer + 0x18) = uVar5;
-      uVar3 = *(undefined8 *)(param_1->m_elements[uVar8].m_name.m_buffer + 0x28);
-      uVar4 = *(undefined8 *)(param_1->m_elements[uVar8].m_name.m_buffer + 0x30);
-      uVar5 = *(undefined8 *)(param_1->m_elements[uVar8].m_name.m_buffer + 0x38);
+      uVar3 = *(undefined8 *)(a->m_elements[uVar8].m_name.m_buffer + 0x28);
+      uVar4 = *(undefined8 *)(a->m_elements[uVar8].m_name.m_buffer + 0x30);
+      uVar5 = *(undefined8 *)(a->m_elements[uVar8].m_name.m_buffer + 0x38);
       *(undefined8 *)(this->m_elements[uVar8].m_name.m_buffer + 0x20) =
-           *(undefined8 *)(param_1->m_elements[uVar8].m_name.m_buffer + 0x20);
+           *(undefined8 *)(a->m_elements[uVar8].m_name.m_buffer + 0x20);
       *(undefined8 *)(this->m_elements[uVar8].m_name.m_buffer + 0x28) = uVar3;
       *(undefined8 *)(this->m_elements[uVar8].m_name.m_buffer + 0x30) = uVar4;
       *(undefined8 *)(this->m_elements[uVar8].m_name.m_buffer + 0x38) = uVar5;
-      uVar3 = *(undefined8 *)(param_1->m_elements[uVar8].m_name.m_buffer + 0x48);
-      uVar4 = *(undefined8 *)(param_1->m_elements[uVar8].m_name.m_buffer + 0x50);
-      uVar5 = *(undefined8 *)(param_1->m_elements[uVar8].m_name.m_buffer + 0x58);
+      uVar3 = *(undefined8 *)(a->m_elements[uVar8].m_name.m_buffer + 0x48);
+      uVar4 = *(undefined8 *)(a->m_elements[uVar8].m_name.m_buffer + 0x50);
+      uVar5 = *(undefined8 *)(a->m_elements[uVar8].m_name.m_buffer + 0x58);
       *(undefined8 *)(this->m_elements[uVar8].m_name.m_buffer + 0x40) =
-           *(undefined8 *)(param_1->m_elements[uVar8].m_name.m_buffer + 0x40);
+           *(undefined8 *)(a->m_elements[uVar8].m_name.m_buffer + 0x40);
       *(undefined8 *)(this->m_elements[uVar8].m_name.m_buffer + 0x48) = uVar3;
       *(undefined8 *)(this->m_elements[uVar8].m_name.m_buffer + 0x50) = uVar4;
       *(undefined8 *)(this->m_elements[uVar8].m_name.m_buffer + 0x58) = uVar5;
       *(undefined4 *)(this->m_elements[uVar8].m_name.m_buffer + 0x60) =
-           *(undefined4 *)(param_1->m_elements[uVar8].m_name.m_buffer + 0x60);
-      this->m_elements[uVar8].m_name.m_buffer[100] = param_1->m_elements[uVar8].m_name.m_buffer[100]
-      ;
-      this->m_elements[uVar8].m_timestamp = param_1->m_elements[uVar8].m_timestamp;
+           *(undefined4 *)(a->m_elements[uVar8].m_name.m_buffer + 0x60);
+      this->m_elements[uVar8].m_name.m_buffer[100] = a->m_elements[uVar8].m_name.m_buffer[100];
+      this->m_elements[uVar8].m_timestamp = a->m_elements[uVar8].m_timestamp;
       if (pbVar2 != pbVar1) {
-        uVar6 = param_1->m_elements[uVar8].m_keyValues.m_size;
+        uVar6 = a->m_elements[uVar8].m_keyValues.m_size;
         this->m_elements[uVar8].m_keyValues.m_size = uVar6;
         uVar7 = 0;
         if (uVar6 != 0) {
@@ -1236,14 +1231,14 @@ bdStructFixedSizeArray<bdAchievementEvent,8>::copy
 void __thiscall
 bdStructFixedSizeArray<bdAchievementEventKeyValue,10>::copy
           (bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *this,
-          bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *param_1)
+          bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *a)
 
 {
   undefined8 uVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  uVar2 = param_1->m_size;
+  uVar2 = a->m_size;
   uVar3 = 0;
   this->m_size = uVar2;
   if (uVar2 != 0) {
@@ -1253,18 +1248,17 @@ bdStructFixedSizeArray<bdAchievementEventKeyValue,10>::copy
                  (this->m_elements[uVar3].m_key.m_buffer +
                  (longlong)*(int *)(*(longlong *)&this->m_elements[uVar3].field_0x8 + 4) + -8),
                  (bdReferencable *)
-                 (param_1->m_elements[uVar3].m_key.m_buffer +
-                 (longlong)*(int *)(*(longlong *)&param_1->m_elements[uVar3].field_0x8 + 4) + -8));
-      uVar1 = *(undefined8 *)(param_1->m_elements[uVar3].m_key.m_buffer + 8);
+                 (a->m_elements[uVar3].m_key.m_buffer +
+                 (longlong)*(int *)(*(longlong *)&a->m_elements[uVar3].field_0x8 + 4) + -8));
+      uVar1 = *(undefined8 *)(a->m_elements[uVar3].m_key.m_buffer + 8);
       *(undefined8 *)this->m_elements[uVar3].m_key.m_buffer =
-           *(undefined8 *)param_1->m_elements[uVar3].m_key.m_buffer;
+           *(undefined8 *)a->m_elements[uVar3].m_key.m_buffer;
       *(undefined8 *)(this->m_elements[uVar3].m_key.m_buffer + 8) = uVar1;
       uVar2 = (int)uVar3 + 1;
       *(undefined4 *)(this->m_elements[uVar3].m_key.m_buffer + 0x10) =
-           *(undefined4 *)(param_1->m_elements[uVar3].m_key.m_buffer + 0x10);
-      this->m_elements[uVar3].m_key.m_buffer[0x14] = param_1->m_elements[uVar3].m_key.m_buffer[0x14]
-      ;
-      this->m_elements[uVar3].m_value = param_1->m_elements[uVar3].m_value;
+           *(undefined4 *)(a->m_elements[uVar3].m_key.m_buffer + 0x10);
+      this->m_elements[uVar3].m_key.m_buffer[0x14] = a->m_elements[uVar3].m_key.m_buffer[0x14];
+      this->m_elements[uVar3].m_value = a->m_elements[uVar3].m_value;
       uVar3 = (ulonglong)uVar2;
     } while (uVar2 < this->m_size);
   }
@@ -1277,7 +1271,7 @@ bdStructFixedSizeArray<bdAchievementEventKeyValue,10>::copy
 void __thiscall
 bdStructFixedSizeArray<bdAchievementProgressTarget,4>::copy
           (bdStructFixedSizeArray<bdAchievementProgressTarget,4> *this,
-          bdStructFixedSizeArray<bdAchievementProgressTarget,4> *param_1)
+          bdStructFixedSizeArray<bdAchievementProgressTarget,4> *a)
 
 {
   undefined8 uVar1;
@@ -1286,7 +1280,7 @@ bdStructFixedSizeArray<bdAchievementProgressTarget,4>::copy
   uint uVar4;
   ulonglong uVar5;
   
-  uVar4 = param_1->m_size;
+  uVar4 = a->m_size;
   uVar5 = 0;
   this->m_size = uVar4;
   if (uVar4 != 0) {
@@ -1296,20 +1290,19 @@ bdStructFixedSizeArray<bdAchievementProgressTarget,4>::copy
                  (this->m_elements[uVar5].m_name.m_buffer +
                  (longlong)*(int *)(*(longlong *)&this->m_elements[uVar5].field_0x8 + 4) + -8),
                  (bdReferencable *)
-                 (param_1->m_elements[uVar5].m_name.m_buffer +
-                 (longlong)*(int *)(*(longlong *)&param_1->m_elements[uVar5].field_0x8 + 4) + -8));
-      uVar1 = *(undefined8 *)(param_1->m_elements[uVar5].m_name.m_buffer + 8);
-      uVar2 = *(undefined8 *)(param_1->m_elements[uVar5].m_name.m_buffer + 0x10);
-      uVar3 = *(undefined8 *)(param_1->m_elements[uVar5].m_name.m_buffer + 0x18);
+                 (a->m_elements[uVar5].m_name.m_buffer +
+                 (longlong)*(int *)(*(longlong *)&a->m_elements[uVar5].field_0x8 + 4) + -8));
+      uVar1 = *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 8);
+      uVar2 = *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 0x10);
+      uVar3 = *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 0x18);
       *(undefined8 *)this->m_elements[uVar5].m_name.m_buffer =
-           *(undefined8 *)param_1->m_elements[uVar5].m_name.m_buffer;
+           *(undefined8 *)a->m_elements[uVar5].m_name.m_buffer;
       *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 8) = uVar1;
       *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 0x10) = uVar2;
       *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 0x18) = uVar3;
       uVar4 = (int)uVar5 + 1;
-      this->m_elements[uVar5].m_name.m_buffer[0x20] =
-           param_1->m_elements[uVar5].m_name.m_buffer[0x20];
-      this->m_elements[uVar5].m_progress = param_1->m_elements[uVar5].m_progress;
+      this->m_elements[uVar5].m_name.m_buffer[0x20] = a->m_elements[uVar5].m_name.m_buffer[0x20];
+      this->m_elements[uVar5].m_progress = a->m_elements[uVar5].m_progress;
       uVar5 = (ulonglong)uVar4;
     } while (uVar4 < this->m_size);
   }
@@ -1322,7 +1315,7 @@ bdStructFixedSizeArray<bdAchievementProgressTarget,4>::copy
 void __thiscall
 bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2>::copy
           (bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> *this,
-          bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> *param_1)
+          bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> *a)
 
 {
   bdStructOptionalObject<bdAchievementRelativeTimestamp> *pbVar1;
@@ -1333,7 +1326,7 @@ bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2>::copy
   uint uVar6;
   ulonglong uVar7;
   
-  uVar6 = param_1->m_size;
+  uVar6 = a->m_size;
   uVar7 = 0;
   this->m_size = uVar6;
   if (uVar6 != 0) {
@@ -1343,46 +1336,44 @@ bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2>::copy
                  (this->m_elements[uVar7].m_name.m_buffer +
                  (longlong)*(int *)(*(longlong *)&this->m_elements[uVar7].field_0x8 + 4) + -8),
                  (bdReferencable *)
-                 (param_1->m_elements[uVar7].m_name.m_buffer +
-                 (longlong)*(int *)(*(longlong *)&param_1->m_elements[uVar7].field_0x8 + 4) + -8));
-      uVar3 = *(undefined8 *)(param_1->m_elements[uVar7].m_name.m_buffer + 8);
-      uVar4 = *(undefined8 *)(param_1->m_elements[uVar7].m_name.m_buffer + 0x10);
-      uVar5 = *(undefined8 *)(param_1->m_elements[uVar7].m_name.m_buffer + 0x18);
+                 (a->m_elements[uVar7].m_name.m_buffer +
+                 (longlong)*(int *)(*(longlong *)&a->m_elements[uVar7].field_0x8 + 4) + -8));
+      uVar3 = *(undefined8 *)(a->m_elements[uVar7].m_name.m_buffer + 8);
+      uVar4 = *(undefined8 *)(a->m_elements[uVar7].m_name.m_buffer + 0x10);
+      uVar5 = *(undefined8 *)(a->m_elements[uVar7].m_name.m_buffer + 0x18);
       *(undefined8 *)this->m_elements[uVar7].m_name.m_buffer =
-           *(undefined8 *)param_1->m_elements[uVar7].m_name.m_buffer;
+           *(undefined8 *)a->m_elements[uVar7].m_name.m_buffer;
       *(undefined8 *)(this->m_elements[uVar7].m_name.m_buffer + 8) = uVar3;
       *(undefined8 *)(this->m_elements[uVar7].m_name.m_buffer + 0x10) = uVar4;
       *(undefined8 *)(this->m_elements[uVar7].m_name.m_buffer + 0x18) = uVar5;
-      uVar3 = *(undefined8 *)(param_1->m_elements[uVar7].m_name.m_buffer + 0x28);
-      uVar4 = *(undefined8 *)(param_1->m_elements[uVar7].m_name.m_buffer + 0x30);
-      uVar5 = *(undefined8 *)(param_1->m_elements[uVar7].m_name.m_buffer + 0x38);
+      uVar3 = *(undefined8 *)(a->m_elements[uVar7].m_name.m_buffer + 0x28);
+      uVar4 = *(undefined8 *)(a->m_elements[uVar7].m_name.m_buffer + 0x30);
+      uVar5 = *(undefined8 *)(a->m_elements[uVar7].m_name.m_buffer + 0x38);
       *(undefined8 *)(this->m_elements[uVar7].m_name.m_buffer + 0x20) =
-           *(undefined8 *)(param_1->m_elements[uVar7].m_name.m_buffer + 0x20);
+           *(undefined8 *)(a->m_elements[uVar7].m_name.m_buffer + 0x20);
       *(undefined8 *)(this->m_elements[uVar7].m_name.m_buffer + 0x28) = uVar3;
       *(undefined8 *)(this->m_elements[uVar7].m_name.m_buffer + 0x30) = uVar4;
       *(undefined8 *)(this->m_elements[uVar7].m_name.m_buffer + 0x38) = uVar5;
-      uVar3 = *(undefined8 *)(param_1->m_elements[uVar7].m_name.m_buffer + 0x48);
-      uVar4 = *(undefined8 *)(param_1->m_elements[uVar7].m_name.m_buffer + 0x50);
-      uVar5 = *(undefined8 *)(param_1->m_elements[uVar7].m_name.m_buffer + 0x58);
+      uVar3 = *(undefined8 *)(a->m_elements[uVar7].m_name.m_buffer + 0x48);
+      uVar4 = *(undefined8 *)(a->m_elements[uVar7].m_name.m_buffer + 0x50);
+      uVar5 = *(undefined8 *)(a->m_elements[uVar7].m_name.m_buffer + 0x58);
       *(undefined8 *)(this->m_elements[uVar7].m_name.m_buffer + 0x40) =
-           *(undefined8 *)(param_1->m_elements[uVar7].m_name.m_buffer + 0x40);
+           *(undefined8 *)(a->m_elements[uVar7].m_name.m_buffer + 0x40);
       *(undefined8 *)(this->m_elements[uVar7].m_name.m_buffer + 0x48) = uVar3;
       *(undefined8 *)(this->m_elements[uVar7].m_name.m_buffer + 0x50) = uVar4;
       *(undefined8 *)(this->m_elements[uVar7].m_name.m_buffer + 0x58) = uVar5;
       *(undefined4 *)(this->m_elements[uVar7].m_name.m_buffer + 0x60) =
-           *(undefined4 *)(param_1->m_elements[uVar7].m_name.m_buffer + 0x60);
-      this->m_elements[uVar7].m_name.m_buffer[100] = param_1->m_elements[uVar7].m_name.m_buffer[100]
-      ;
+           *(undefined4 *)(a->m_elements[uVar7].m_name.m_buffer + 0x60);
+      this->m_elements[uVar7].m_name.m_buffer[100] = a->m_elements[uVar7].m_name.m_buffer[100];
       bdAchievementRelativeTimestamp::operator=
-                (&this->m_elements[uVar7].m_startTimestamp,
-                 &param_1->m_elements[uVar7].m_startTimestamp);
-      pbVar1 = &param_1->m_elements[uVar7].m_timeLimit;
+                (&this->m_elements[uVar7].m_startTimestamp,&a->m_elements[uVar7].m_startTimestamp);
+      pbVar1 = &a->m_elements[uVar7].m_timeLimit;
       pbVar2 = &this->m_elements[uVar7].m_timeLimit;
       if (pbVar2 != pbVar1) {
         pbVar2->m_hasValue = pbVar1->m_hasValue;
         bdAchievementRelativeTimestamp::operator=
                   (&this->m_elements[uVar7].m_timeLimit.m_value,
-                   &param_1->m_elements[uVar7].m_timeLimit.m_value);
+                   &a->m_elements[uVar7].m_timeLimit.m_value);
       }
       uVar6 = (int)uVar7 + 1;
       uVar7 = (ulonglong)uVar6;
@@ -1397,13 +1388,13 @@ bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2>::copy
 void __thiscall
 bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2>::copy
           (bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> *this,
-          bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> *param_1)
+          bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> *a)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = param_1->m_size;
+  uVar1 = a->m_size;
   uVar2 = 0;
   this->m_size = uVar1;
   if (uVar1 != 0) {
@@ -1413,11 +1404,11 @@ bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2>::copy
                  (&this->m_elements[uVar2].field_0x8 +
                  *(int *)(*(longlong *)&this->m_elements[uVar2].field_0x8 + 4)),
                  (bdReferencable *)
-                 (&param_1->m_elements[uVar2].field_0x8 +
-                 *(int *)(*(longlong *)&param_1->m_elements[uVar2].field_0x8 + 4)));
+                 (&a->m_elements[uVar2].field_0x8 +
+                 *(int *)(*(longlong *)&a->m_elements[uVar2].field_0x8 + 4)));
       uVar1 = (int)uVar2 + 1;
-      this->m_elements[uVar2].m_currencyID = param_1->m_elements[uVar2].m_currencyID;
-      this->m_elements[uVar2].m_amount = param_1->m_elements[uVar2].m_amount;
+      this->m_elements[uVar2].m_currencyID = a->m_elements[uVar2].m_currencyID;
+      this->m_elements[uVar2].m_amount = a->m_elements[uVar2].m_amount;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < this->m_size);
   }
@@ -1430,13 +1421,13 @@ bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2>::copy
 void __thiscall
 bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2>::copy
           (bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> *this,
-          bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> *param_1)
+          bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> *a)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = param_1->m_size;
+  uVar1 = a->m_size;
   uVar2 = 0;
   this->m_size = uVar1;
   if (uVar1 != 0) {
@@ -1446,10 +1437,10 @@ bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2>::copy
                  (&this->m_elements[uVar2].field_0x8 +
                  *(int *)(*(longlong *)&this->m_elements[uVar2].field_0x8 + 4)),
                  (bdReferencable *)
-                 (&param_1->m_elements[uVar2].field_0x8 +
-                 *(int *)(*(longlong *)&param_1->m_elements[uVar2].field_0x8 + 4)));
+                 (&a->m_elements[uVar2].field_0x8 +
+                 *(int *)(*(longlong *)&a->m_elements[uVar2].field_0x8 + 4)));
       uVar1 = (int)uVar2 + 1;
-      this->m_elements[uVar2].m_productID = param_1->m_elements[uVar2].m_productID;
+      this->m_elements[uVar2].m_productID = a->m_elements[uVar2].m_productID;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < this->m_size);
   }
@@ -1461,18 +1452,18 @@ bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2>::copy
 
 void __thiscall
 bdStructFixedSizeArray<enum_bdAchievementStatus::Enum,5>::copy
-          (void *this,bdStructFixedSizeArray<bdAchievementStatus::Enum,5> *param_1)
+          (void *this,bdStructFixedSizeArray<bdAchievementStatus::Enum,5> *a)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = param_1->m_size;
+  uVar1 = a->m_size;
   uVar2 = 0;
   *(uint *)((longlong)this + 0x14) = uVar1;
   if (uVar1 != 0) {
     do {
-      *(Enum *)((longlong)this + uVar2 * 4) = param_1->m_elements[uVar2];
+      *(Enum *)((longlong)this + uVar2 * 4) = a->m_elements[uVar2];
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < *(uint *)((longlong)this + 0x14));
@@ -1487,18 +1478,18 @@ bdStructFixedSizeArray<enum_bdAchievementStatus::Enum,5>::copy
 
 void __thiscall
 bdStructFixedSizeArray<enum_bdLobbyErrorCode,64>::copy
-          (void *this,bdStructFixedSizeArray<bdLobbyErrorCode,64> *param_1)
+          (void *this,bdStructFixedSizeArray<bdLobbyErrorCode,64> *a)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = param_1->m_size;
+  uVar1 = a->m_size;
   uVar2 = 0;
   *(uint *)((longlong)this + 0x100) = uVar1;
   if (uVar1 != 0) {
     do {
-      *(bdLobbyErrorCode *)((longlong)this + uVar2 * 4) = param_1->m_elements[uVar2];
+      *(bdLobbyErrorCode *)((longlong)this + uVar2 * 4) = a->m_elements[uVar2];
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < *(uint *)((longlong)this + 0x100));
@@ -1512,18 +1503,18 @@ bdStructFixedSizeArray<enum_bdLobbyErrorCode,64>::copy
 void __thiscall
 bdStructFixedSizeArray<unsigned___int64,3>::copy
           (bdStructFixedSizeArray<unsigned___int64,3> *this,
-          bdStructFixedSizeArray<unsigned___int64,3> *param_1)
+          bdStructFixedSizeArray<unsigned___int64,3> *a)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = param_1->m_size;
+  uVar1 = a->m_size;
   uVar2 = 0;
   this->m_size = uVar1;
   if (uVar1 != 0) {
     do {
-      this->m_elements[uVar2] = param_1->m_elements[uVar2];
+      this->m_elements[uVar2] = a->m_elements[uVar2];
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < this->m_size);
@@ -1537,18 +1528,18 @@ bdStructFixedSizeArray<unsigned___int64,3>::copy
 void __thiscall
 bdStructFixedSizeArray<unsigned___int64,4>::copy
           (bdStructFixedSizeArray<unsigned___int64,4> *this,
-          bdStructFixedSizeArray<unsigned___int64,4> *param_1)
+          bdStructFixedSizeArray<unsigned___int64,4> *a)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = param_1->m_size;
+  uVar1 = a->m_size;
   uVar2 = 0;
   this->m_size = uVar1;
   if (uVar1 != 0) {
     do {
-      this->m_elements[uVar2] = param_1->m_elements[uVar2];
+      this->m_elements[uVar2] = a->m_elements[uVar2];
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < this->m_size);
@@ -1599,13 +1590,13 @@ int __thiscall bdAchievementClient::getNumProcessedEvents(bdAchievementClient *t
 {
   int iVar1;
   Iterator *this_00;
-  Iterator *pIVar2;
+  Iterator *rhs;
   Iterator local_28;
   Iterator local_18;
   
   this_00 = bdAchievementEventBuffer::getProcessedEnd(&this->m_eventBuffer,&local_28);
-  pIVar2 = bdAchievementEventBuffer::getProcessedBegin(&this->m_eventBuffer,&local_18);
-  iVar1 = bdAchievementEventBuffer::Iterator::operator-(this_00,pIVar2);
+  rhs = bdAchievementEventBuffer::getProcessedBegin(&this->m_eventBuffer,&local_18);
+  iVar1 = bdAchievementEventBuffer::Iterator::operator-(this_00,rhs);
   return iVar1;
 }
 
@@ -1619,13 +1610,13 @@ int __thiscall bdAchievementClient::getNumUnprocessedEvents(bdAchievementClient 
 {
   int iVar1;
   Iterator *this_00;
-  Iterator *pIVar2;
+  Iterator *rhs;
   Iterator local_28;
   Iterator local_18;
   
   this_00 = bdAchievementEventBuffer::getUnprocessedEnd(&this->m_eventBuffer,&local_28);
-  pIVar2 = bdAchievementEventBuffer::getUnprocessedBegin(&this->m_eventBuffer,&local_18);
-  iVar1 = bdAchievementEventBuffer::Iterator::operator-(this_00,pIVar2);
+  rhs = bdAchievementEventBuffer::getUnprocessedBegin(&this->m_eventBuffer,&local_18);
+  iVar1 = bdAchievementEventBuffer::Iterator::operator-(this_00,rhs);
   return iVar1;
 }
 
@@ -1646,10 +1637,10 @@ bdAchievementEventBatch * __thiscall bdAchievementClient::getEventBatch(bdAchiev
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdAchievementClient::setFlushIntervalSeconds(bdAchievementClient *this,float param_1)
+bdAchievementClient::setFlushIntervalSeconds(bdAchievementClient *this,float flushIntervalSeconds)
 
 {
-  this->m_flushIntervalSeconds = param_1;
+  this->m_flushIntervalSeconds = flushIntervalSeconds;
   return;
 }
 
@@ -1658,10 +1649,11 @@ bdAchievementClient::setFlushIntervalSeconds(bdAchievementClient *this,float par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdAchievementClient::setPredictionEnabled(bdAchievementClient *this,bool param_1)
+void __thiscall
+bdAchievementClient::setPredictionEnabled(bdAchievementClient *this,bool predictionEnabled)
 
 {
-  this->m_predictionEnabled = param_1;
+  this->m_predictionEnabled = predictionEnabled;
   return;
 }
 
@@ -1687,8 +1679,8 @@ bool __thiscall bdAchievementClient::canAddUser(bdAchievementClient *this)
 
 bool __thiscall
 bdAchievementClient::addUser
-          (bdAchievementClient *this,bdUserAccountID *param_1,bdUserAccountID *param_2,
-          bdPlatformID param_3)
+          (bdAchievementClient *this,bdUserAccountID *user,bdUserAccountID *firstPartyUser,
+          bdPlatformID platform)
 
 {
   bdString this_00;
@@ -1704,7 +1696,7 @@ bdAchievementClient::addUser
   
   local_ed0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_f18;
-  this_00 = bdUserAccountID::toString(param_1);
+  this_00 = bdUserAccountID::toString(user);
   bdString::getBuffer((bdString *)this_00.m_string);
   bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
@@ -1721,7 +1713,7 @@ bdAchievementClient::addUser
   }
   else {
     local_50 = 0;
-    bdUserAccountID::operator=((this->m_users).m_keys,param_1);
+    bdUserAccountID::operator=((this->m_users).m_keys,user);
     UserAchievements::operator=
               ((this->m_users).m_values + (this->m_users).m_size,(UserAchievements *)local_ec8);
     (this->m_users).m_size = (this->m_users).m_size + 1;
@@ -1732,7 +1724,7 @@ bdAchievementClient::addUser
   bdReferencable::~bdReferencable((bdReferencable *)(local_ec8 + 0x40));
   if (bVar2) {
     pUVar1 = bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::get
-                       (&this->m_users,param_1);
+                       (&this->m_users,user);
     if (pUVar1 == (UserAchievements *)0x0) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdAchievementClient",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
@@ -1740,8 +1732,8 @@ bdAchievementClient::addUser
       bVar2 = false;
     }
     else {
-      bdUserAccountID::operator=(&pUVar1->firstPartyUser,param_2);
-      pUVar1->platform = param_3;
+      bdUserAccountID::operator=(&pUVar1->firstPartyUser,firstPartyUser);
+      pUVar1->platform = platform;
     }
   }
   return bVar2;
@@ -1752,7 +1744,7 @@ bdAchievementClient::addUser
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdAchievementClient::removeUser(bdAchievementClient *this,bdUserAccountID *param_1)
+bool __thiscall bdAchievementClient::removeUser(bdAchievementClient *this,bdUserAccountID *user)
 
 {
   bdUserAccountID *this_00;
@@ -1762,7 +1754,7 @@ bool __thiscall bdAchievementClient::removeUser(bdAchievementClient *this,bdUser
   ulonglong uVar3;
   bdString local_res8;
   
-  this_01 = bdUserAccountID::toString(param_1);
+  this_01 = bdUserAccountID::toString(user);
   bdString::getBuffer((bdString *)this_01.m_string);
   bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
@@ -1772,7 +1764,7 @@ bool __thiscall bdAchievementClient::removeUser(bdAchievementClient *this,bdUser
   if ((this->m_users).m_size != 0) {
     do {
       this_00 = (this->m_users).m_keys + uVar3;
-      bVar1 = bdUserAccountID::operator==(this_00,param_1);
+      bVar1 = bdUserAccountID::operator==(this_00,user);
       if (bVar1) {
         uVar2 = (this->m_users).m_size - 1;
         bdUserAccountID::operator=(this_00,(this->m_users).m_keys + uVar2);
@@ -1797,7 +1789,7 @@ bool __thiscall bdAchievementClient::removeUser(bdAchievementClient *this,bdUser
 
 bool __thiscall
 bdAchievementClient::registerArchetype
-          (bdAchievementClient *this,ulong64 param_1,bdAchievementArchetypeHandler *param_2)
+          (bdAchievementClient *this,ulong64 archetypeID,bdAchievementArchetypeHandler *handler)
 
 {
   bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
@@ -1806,8 +1798,8 @@ bdAchievementClient::registerArchetype
   if ((this->m_archetypes).m_size != 0) {
     return false;
   }
-  (this->m_archetypes).m_keys[0] = param_1;
-  (this->m_archetypes).m_values[(this->m_archetypes).m_size] = param_2;
+  (this->m_archetypes).m_keys[0] = archetypeID;
+  (this->m_archetypes).m_values[(this->m_archetypes).m_size] = handler;
   (this->m_archetypes).m_size = (this->m_archetypes).m_size + 1;
   return true;
 }
@@ -1828,7 +1820,7 @@ Achievement * __thiscall bdAchievementClient::Achievement::Achievement(Achieveme
 
 Achievement * __thiscall
 bdAchievementClient::Achievement::Achievement
-          (Achievement *this,bdAchievementDefinition *param_1,bdAchievementState *param_2)
+          (Achievement *this,bdAchievementDefinition *definition,bdAchievementState *state)
 
 {
   bdAchievementState *this_00;
@@ -1837,60 +1829,60 @@ bdAchievementClient::Achievement::Achievement
   undefined8 uVar3;
   bdStructFixedSizeArray<bdAchievementProgress,4> *this_01;
   
-  bdAchievementDefinition::bdAchievementDefinition(&this->m_definition,param_1);
+  bdAchievementDefinition::bdAchievementDefinition(&this->m_definition,definition);
   this_00 = &this->m_state;
   *(undefined1 **)&(this->m_state).field_0x8 = &bdAchievementState::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_state).field_0x218,
              (bdReferencable *)
-             ((param_2->m_name).m_buffer +
-             (longlong)*(int *)(*(longlong *)&param_2->field_0x8 + 4) + -0x10));
+             ((state->m_name).m_buffer +
+             (longlong)*(int *)(*(longlong *)&state->field_0x8 + 4) + -0x10));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)param_2);
+            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)state);
   *(undefined ***)this_00 = &bdAchievementState::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_state).field_0x8 + 4)) =
        &bdAchievementState::_vftable__for__bdReferencable__;
-  (this->m_state).m_id = param_2->m_id;
-  uVar1 = *(undefined8 *)((param_2->m_name).m_buffer + 8);
-  uVar2 = *(undefined8 *)((param_2->m_name).m_buffer + 0x10);
-  uVar3 = *(undefined8 *)((param_2->m_name).m_buffer + 0x18);
-  *(undefined8 *)(this->m_state).m_name.m_buffer = *(undefined8 *)(param_2->m_name).m_buffer;
+  (this->m_state).m_id = state->m_id;
+  uVar1 = *(undefined8 *)((state->m_name).m_buffer + 8);
+  uVar2 = *(undefined8 *)((state->m_name).m_buffer + 0x10);
+  uVar3 = *(undefined8 *)((state->m_name).m_buffer + 0x18);
+  *(undefined8 *)(this->m_state).m_name.m_buffer = *(undefined8 *)(state->m_name).m_buffer;
   *(undefined8 *)((this->m_state).m_name.m_buffer + 8) = uVar1;
   *(undefined8 *)((this->m_state).m_name.m_buffer + 0x10) = uVar2;
   *(undefined8 *)((this->m_state).m_name.m_buffer + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((param_2->m_name).m_buffer + 0x28);
-  uVar2 = *(undefined8 *)((param_2->m_name).m_buffer + 0x30);
-  uVar3 = *(undefined8 *)((param_2->m_name).m_buffer + 0x38);
+  uVar1 = *(undefined8 *)((state->m_name).m_buffer + 0x28);
+  uVar2 = *(undefined8 *)((state->m_name).m_buffer + 0x30);
+  uVar3 = *(undefined8 *)((state->m_name).m_buffer + 0x38);
   *(undefined8 *)((this->m_state).m_name.m_buffer + 0x20) =
-       *(undefined8 *)((param_2->m_name).m_buffer + 0x20);
+       *(undefined8 *)((state->m_name).m_buffer + 0x20);
   *(undefined8 *)((this->m_state).m_name.m_buffer + 0x28) = uVar1;
   *(undefined8 *)((this->m_state).m_name.m_buffer + 0x30) = uVar2;
   *(undefined8 *)((this->m_state).m_name.m_buffer + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)((param_2->m_name).m_buffer + 0x48);
-  uVar2 = *(undefined8 *)((param_2->m_name).m_buffer + 0x50);
-  uVar3 = *(undefined8 *)((param_2->m_name).m_buffer + 0x58);
+  uVar1 = *(undefined8 *)((state->m_name).m_buffer + 0x48);
+  uVar2 = *(undefined8 *)((state->m_name).m_buffer + 0x50);
+  uVar3 = *(undefined8 *)((state->m_name).m_buffer + 0x58);
   *(undefined8 *)((this->m_state).m_name.m_buffer + 0x40) =
-       *(undefined8 *)((param_2->m_name).m_buffer + 0x40);
+       *(undefined8 *)((state->m_name).m_buffer + 0x40);
   *(undefined8 *)((this->m_state).m_name.m_buffer + 0x48) = uVar1;
   *(undefined8 *)((this->m_state).m_name.m_buffer + 0x50) = uVar2;
   *(undefined8 *)((this->m_state).m_name.m_buffer + 0x58) = uVar3;
   *(undefined4 *)((this->m_state).m_name.m_buffer + 0x60) =
-       *(undefined4 *)((param_2->m_name).m_buffer + 0x60);
-  (this->m_state).m_name.m_buffer[100] = (param_2->m_name).m_buffer[100];
-  (this->m_state).m_kind = param_2->m_kind;
-  (this->m_state).m_progress = param_2->m_progress;
-  (this->m_state).m_progressTarget = param_2->m_progressTarget;
-  (this->m_state).m_status = param_2->m_status;
-  (this->m_state).m_completionTimestamp = param_2->m_completionTimestamp;
-  (this->m_state).m_activationTimestamp = param_2->m_activationTimestamp;
-  (this->m_state).m_expirationTimestamp = param_2->m_expirationTimestamp;
-  (this->m_state).m_completionCount = param_2->m_completionCount;
+       *(undefined4 *)((state->m_name).m_buffer + 0x60);
+  (this->m_state).m_name.m_buffer[100] = (state->m_name).m_buffer[100];
+  (this->m_state).m_kind = state->m_kind;
+  (this->m_state).m_progress = state->m_progress;
+  (this->m_state).m_progressTarget = state->m_progressTarget;
+  (this->m_state).m_status = state->m_status;
+  (this->m_state).m_completionTimestamp = state->m_completionTimestamp;
+  (this->m_state).m_activationTimestamp = state->m_activationTimestamp;
+  (this->m_state).m_expirationTimestamp = state->m_expirationTimestamp;
+  (this->m_state).m_completionCount = state->m_completionCount;
   this_01 = &(this->m_state).m_multiProgress;
   _eh_vector_vbase_constructor_iterator_
             (this_01,0x58,4,bdAchievementProgress::bdAchievementProgress,
              bdAchievementProgress::_vbase_destructor_);
   (this->m_state).m_multiProgress.m_size = 0;
-  bdStructFixedSizeArray<bdAchievementProgress,4>::copy(this_01,&param_2->m_multiProgress);
+  bdStructFixedSizeArray<bdAchievementProgress,4>::copy(this_01,&state->m_multiProgress);
   return this;
 }
 
@@ -1944,42 +1936,42 @@ bdAchievementState * __thiscall bdAchievementClient::Achievement::getState(Achie
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdStructFixedSizeArray<bdAchievementClient::Achievement,1> * __thiscall
-bdAchievementClient::getAchievements(bdAchievementClient *this,bdUserAccountID *param_1)
+bdAchievementClient::getAchievements(bdAchievementClient *this,bdUserAccountID *user)
 
 {
   UserAchievements *pUVar1;
   bdString this_00;
   bdString local_res8;
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   
   if (this->m_status == READY) {
     pUVar1 = bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::get
-                       (&this->m_users,param_1);
+                       (&this->m_users,user);
     if (pUVar1 != (UserAchievements *)0x0) {
       if (pUVar1->isLoaded == false) {
-        this_00 = bdUserAccountID::toString(param_1);
+        this_00 = bdUserAccountID::toString(user);
         bdString::getBuffer((bdString *)this_00.m_string);
         bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                      ,"bdAchievementClient::getAchievements",0x103,
                      "Need to fetch achievements for user %s");
         bdString::~bdString(&local_res8);
-        startGetStates(this,param_1);
+        startGetStates(this,user);
         return (bdStructFixedSizeArray<bdAchievementClient::Achievement,1> *)0x0;
       }
       return &pUVar1->achievements;
     }
-    pcVar3 = "getAchievements method called for user not previously added";
-    uVar2 = 0xfe;
+    format = "getAchievements method called for user not previously added";
+    line = 0xfe;
   }
   else {
-    pcVar3 = "getAchievements method called when status was not READY";
-    uVar2 = 0xf8;
+    format = "getAchievements method called when status was not READY";
+    line = 0xf8;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdAchievementClient",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
-               ,"bdAchievementClient::getAchievements",uVar2,pcVar3);
+               ,"bdAchievementClient::getAchievements",line,format);
   return (bdStructFixedSizeArray<bdAchievementClient::Achievement,1> *)0x0;
 }
 
@@ -1988,10 +1980,11 @@ bdAchievementClient::getAchievements(bdAchievementClient *this,bdUserAccountID *
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdAchievementClient::setMaxEventAttempts(bdAchievementClient *this,int param_1)
+void __thiscall
+bdAchievementClient::setMaxEventAttempts(bdAchievementClient *this,int maxEventAttempts)
 
 {
-  this->m_maxEventAttempts = param_1;
+  this->m_maxEventAttempts = maxEventAttempts;
   return;
 }
 
@@ -2119,9 +2112,9 @@ bool __thiscall bdAchievementClient::shouldFlush(bdAchievementClient *this)
   int iVar1;
   Iterator *this_00;
   Entry *this_01;
-  ulong64 uVar2;
-  ulong64 uVar3;
-  float fVar4;
+  ulong64 time1;
+  ulong64 time2;
+  float fVar2;
   Iterator local_28;
   Iterator local_18;
   
@@ -2130,10 +2123,10 @@ bool __thiscall bdAchievementClient::shouldFlush(bdAchievementClient *this)
   iVar1 = bdAchievementEventBuffer::Iterator::operator-(this_00,&local_28);
   if (0 < iVar1) {
     this_01 = bdAchievementEventBuffer::Iterator::operator->(&local_28);
-    uVar2 = bdAchievementEventBuffer::Entry::getTimestamp(this_01);
-    uVar3 = bdPlatformTiming::getHiResTimeStamp();
-    fVar4 = bdPlatformTiming::getElapsedTime(uVar2,uVar3);
-    if (((this->m_flushIntervalSeconds <= fVar4) || (this->m_isDraining != false)) ||
+    time1 = bdAchievementEventBuffer::Entry::getTimestamp(this_01);
+    time2 = bdPlatformTiming::getHiResTimeStamp();
+    fVar2 = bdPlatformTiming::getElapsedTime(time1,time2);
+    if (((this->m_flushIntervalSeconds <= fVar2) || (this->m_isDraining != false)) ||
        (this->m_achievementCompleted != false)) {
       bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
@@ -2153,7 +2146,7 @@ bool __thiscall bdAchievementClient::shouldFlush(bdAchievementClient *this)
 
 bool __thiscall
 bdAchievementClient::predictEvent
-          (bdAchievementClient *this,bdUserAccountID *param_1,bdAchievementEvent *param_2)
+          (bdAchievementClient *this,bdUserAccountID *user,bdAchievementEvent *event)
 
 {
   bool bVar1;
@@ -2163,7 +2156,7 @@ bdAchievementClient::predictEvent
   uint uVar4;
   bdString local_res20;
   
-  uVar2 = bdAchievementEvent::getId(param_2);
+  uVar2 = bdAchievementEvent::getId(event);
   if (uVar2 == 0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdAchievementClient",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
@@ -2173,16 +2166,16 @@ bdAchievementClient::predictEvent
   }
   else {
     pUVar3 = bdAchievementArrayMap<bdUserAccountID,bdAchievementClient::UserAchievements,1>::get
-                       (&this->m_users,param_1);
+                       (&this->m_users,user);
     if ((pUVar3 == (UserAchievements *)0x0) || (pUVar3->isLoaded == false)) {
-      this_00 = bdUserAccountID::toString(param_1);
+      this_00 = bdUserAccountID::toString(user);
       bdString::getBuffer((bdString *)this_00.m_string);
       bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                    ,"bdAchievementClient::predictEvent",0x14b,
                    "Need to fetch achievements for user %s");
       bdString::~bdString(&local_res20);
-      startGetStates(this,param_1);
+      startGetStates(this,user);
       bVar1 = false;
     }
     else {
@@ -2194,8 +2187,7 @@ bdAchievementClient::predictEvent
                          ,
                          "bdStructFixedSizeArray<class bdAchievementClient::Achievement,1>::operator []"
                          ,0x4d,"i is out of range");
-          bVar1 = predictAchievement(this,param_1,param_2,(pUVar3->achievements).m_elements + uVar4)
-          ;
+          bVar1 = predictAchievement(this,user,event,(pUVar3->achievements).m_elements + uVar4);
           if (bVar1) {
             this->m_achievementCompleted = true;
           }
@@ -2215,8 +2207,8 @@ bdAchievementClient::predictEvent
 
 bool __thiscall
 bdAchievementClient::predictAchievement
-          (bdAchievementClient *this,bdUserAccountID *param_1,bdAchievementEvent *param_2,
-          Achievement *param_3)
+          (bdAchievementClient *this,bdUserAccountID *user,bdAchievementEvent *event,
+          Achievement *achievement)
 
 {
   bdAchievementState *this_00;
@@ -2231,30 +2223,30 @@ bdAchievementClient::predictAchievement
   bdAchievementArchetypeHandler **ppbVar9;
   bdString local_res20;
   uint uVar10;
-  char *pcVar11;
+  char *format;
   Environment local_50;
   
-  this_00 = &param_3->m_state;
-  uVar3 = bdAchievementEvent::getId(param_2);
-  bVar1 = bdAchievementDefinition::subscribesToEvent(&param_3->m_definition,uVar3);
+  this_00 = &achievement->m_state;
+  uVar3 = bdAchievementEvent::getId(event);
+  bVar1 = bdAchievementDefinition::subscribesToEvent(&achievement->m_definition,uVar3);
   if (bVar1) {
     uVar3 = bdAchievementState::getId(this_00);
-    uVar4 = bdAchievementDefinition::getId(&param_3->m_definition);
+    uVar4 = bdAchievementDefinition::getId(&achievement->m_definition);
     if (uVar4 != uVar3) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdAchievementClient",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                    ,"bdAchievementClient::predictAchievement",0x166,
                    "State and definition have mismatched IDs");
     }
-    bdAchievementEvent::getId(param_2);
-    bdAchievementDefinition::getId(&param_3->m_definition);
+    bdAchievementEvent::getId(event);
+    bdAchievementDefinition::getId(&achievement->m_definition);
     bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                  ,"bdAchievementClient::predictAchievement",0x169,
                  "Achievement %u subscribes to event %u");
-    bVar5 = bdAchievementDefinition::toString(&param_3->m_definition);
+    bVar5 = bdAchievementDefinition::toString(&achievement->m_definition);
     bdString::getBuffer((bdString *)bVar5.m_string);
-    bdAchievementDefinition::getId(&param_3->m_definition);
+    bdAchievementDefinition::getId(&achievement->m_definition);
     bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                  ,"bdAchievementClient::predictAchievement",0x16b,"Achievement %u has definition %s"
@@ -2262,15 +2254,15 @@ bdAchievementClient::predictAchievement
     bdString::~bdString(&local_res20);
     bVar5 = bdAchievementState::toString(this_00);
     bdString::getBuffer((bdString *)bVar5.m_string);
-    bdAchievementDefinition::getId(&param_3->m_definition);
+    bdAchievementDefinition::getId(&achievement->m_definition);
     bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                  ,"bdAchievementClient::predictAchievement",0x16d,"Achievement %u has state %s");
     bdString::~bdString(&local_res20);
-    bVar1 = bdAchievementDefinition::hasArchetypeID(&param_3->m_definition);
+    bVar1 = bdAchievementDefinition::hasArchetypeID(&achievement->m_definition);
     if (bVar1) {
       pbVar6 = (bdAchievementArchetypeHandler *)
-               bdAchievementDefinition::getArchetypeID(&param_3->m_definition);
+               bdAchievementDefinition::getArchetypeID(&achievement->m_definition);
       uVar8 = 0;
       uVar10 = (this->m_archetypes).m_size;
       if (uVar10 != 0) {
@@ -2280,18 +2272,18 @@ bdAchievementClient::predictAchievement
             ppbVar9 = (this->m_archetypes).m_values + uVar8;
             if (ppbVar9 != (bdAchievementArchetypeHandler **)0x0) {
               bdAchievementArchetypeHandler::Environment::Environment
-                        (&local_50,param_1,param_2,&param_3->m_definition,this_00);
+                        (&local_50,user,event,&achievement->m_definition,this_00);
               RVar2 = bdAchievementArchetypeHandler::process(*ppbVar9,&local_50);
               if (RVar2 == RESULT_COMPLETED) {
-                bdAchievementDefinition::getId(&param_3->m_definition);
+                bdAchievementDefinition::getId(&achievement->m_definition);
                 bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                              "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                              ,"bdAchievementClient::predictAchievement",0x185,
                              "Achievement %u was completed");
                 return true;
               }
-              bdAchievementDefinition::getId(&param_3->m_definition);
-              pcVar11 = "Achievement %u was not completed";
+              bdAchievementDefinition::getId(&achievement->m_definition);
+              format = "Achievement %u was not completed";
               uVar10 = 0x181;
               goto LAB_1435ef908;
             }
@@ -2302,20 +2294,20 @@ bdAchievementClient::predictAchievement
           ppbVar9 = ppbVar9 + 1;
         } while (uVar7 < uVar10);
       }
-      bdAchievementDefinition::getId(&param_3->m_definition);
+      bdAchievementDefinition::getId(&achievement->m_definition);
       bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                    ,"bdAchievementClient::predictAchievement",0x178,
                    "Achievement %u archetype %u has no registered handler");
     }
     else {
-      bdAchievementDefinition::getId(&param_3->m_definition);
-      pcVar11 = "Achievement %u has no archetype ID";
+      bdAchievementDefinition::getId(&achievement->m_definition);
+      format = "Achievement %u has no archetype ID";
       uVar10 = 0x170;
 LAB_1435ef908:
       bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
-                   ,"bdAchievementClient::predictAchievement",uVar10,pcVar11);
+                   ,"bdAchievementClient::predictAchievement",uVar10,format);
     }
   }
   return false;
@@ -2344,8 +2336,8 @@ void __thiscall bdAchievementClient::startFlush(bdAchievementClient *this)
   uchar uVar9;
   longlong lVar10;
   uint uVar11;
-  bdAchievementEventBatch *pbVar12;
-  ulonglong uVar13;
+  bdAchievementEventBatch *a;
+  ulonglong uVar12;
   undefined1 auStackY_1a088 [32];
   undefined1 auStack_1a048 [106544];
   ulonglong local_18;
@@ -2353,56 +2345,55 @@ void __thiscall bdAchievementClient::startFlush(bdAchievementClient *this)
   
   local_10 = 0x1435f102c;
   local_18 = __security_cookie ^ (ulonglong)auStackY_1a088;
-  pbVar12 = bdAchievementEventBatch::bdAchievementEventBatch
-                      ((bdAchievementEventBatch *)auStack_1a048,this->m_service,
-                       (this->m_context).m_buffer,&this->m_eventBuffer,this);
+  a = bdAchievementEventBatch::bdAchievementEventBatch
+                ((bdAchievementEventBatch *)auStack_1a048,this->m_service,(this->m_context).m_buffer
+                 ,&this->m_eventBuffer,this);
   this_00 = &this->m_eventBatch;
-  if (this_00 != pbVar12) {
+  if (this_00 != a) {
     bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::copy
-              (&this_00->m_entries,&pbVar12->m_entries);
+              (&this_00->m_entries,&a->m_entries);
   }
-  (this->m_eventBatch).m_status = pbVar12->m_status;
-  (this->m_eventBatch).m_service = pbVar12->m_service;
-  uVar4 = *(undefined8 *)((pbVar12->m_context).m_buffer + 8);
-  *(undefined8 *)(this->m_eventBatch).m_context.m_buffer =
-       *(undefined8 *)(pbVar12->m_context).m_buffer;
+  (this->m_eventBatch).m_status = a->m_status;
+  (this->m_eventBatch).m_service = a->m_service;
+  uVar4 = *(undefined8 *)((a->m_context).m_buffer + 8);
+  *(undefined8 *)(this->m_eventBatch).m_context.m_buffer = *(undefined8 *)(a->m_context).m_buffer;
   *(undefined8 *)((this->m_eventBatch).m_context.m_buffer + 8) = uVar4;
-  (this->m_eventBatch).m_context.m_buffer[0x10] = (pbVar12->m_context).m_buffer[0x10];
-  (this->m_eventBatch).m_eventBuffer = pbVar12->m_eventBuffer;
-  (this->m_eventBatch).m_achievementClient = pbVar12->m_achievementClient;
-  bdReference<bdRemoteTask>::operator=(&(this->m_eventBatch).m_remoteTask,&pbVar12->m_remoteTask);
-  (this->m_eventBatch).m_requestID[0] = pbVar12->m_requestID[0];
-  (this->m_eventBatch).m_requestID[1] = pbVar12->m_requestID[1];
-  (this->m_eventBatch).m_requestID[2] = pbVar12->m_requestID[2];
-  (this->m_eventBatch).m_requestID[3] = pbVar12->m_requestID[3];
-  (this->m_eventBatch).m_requestID[4] = pbVar12->m_requestID[4];
-  (this->m_eventBatch).m_requestID[5] = pbVar12->m_requestID[5];
-  (this->m_eventBatch).m_requestID[6] = pbVar12->m_requestID[6];
-  (this->m_eventBatch).m_requestID[7] = pbVar12->m_requestID[7];
-  (this->m_eventBatch).m_requestID[8] = pbVar12->m_requestID[8];
-  (this->m_eventBatch).m_requestID[9] = pbVar12->m_requestID[9];
-  (this->m_eventBatch).m_requestID[10] = pbVar12->m_requestID[10];
-  (this->m_eventBatch).m_requestID[0xb] = pbVar12->m_requestID[0xb];
-  (this->m_eventBatch).m_requestID[0xc] = pbVar12->m_requestID[0xc];
-  (this->m_eventBatch).m_requestID[0xd] = pbVar12->m_requestID[0xd];
-  (this->m_eventBatch).m_requestID[0xe] = pbVar12->m_requestID[0xe];
-  (this->m_eventBatch).m_requestID[0xf] = pbVar12->m_requestID[0xf];
-  (this->m_eventBatch).m_requestID[0x10] = pbVar12->m_requestID[0x10];
-  (this->m_eventBatch).m_requestID[0x11] = pbVar12->m_requestID[0x11];
-  (this->m_eventBatch).m_requestID[0x12] = pbVar12->m_requestID[0x12];
-  (this->m_eventBatch).m_requestID[0x13] = pbVar12->m_requestID[0x13];
-  (this->m_eventBatch).m_requestID[0x14] = pbVar12->m_requestID[0x14];
-  (this->m_eventBatch).m_requestID[0x15] = pbVar12->m_requestID[0x15];
-  (this->m_eventBatch).m_requestID[0x16] = pbVar12->m_requestID[0x16];
-  (this->m_eventBatch).m_requestID[0x17] = pbVar12->m_requestID[0x17];
-  (this->m_eventBatch).m_requestID[0x18] = pbVar12->m_requestID[0x18];
-  uVar11 = (pbVar12->m_backoffTimer).m_failures;
-  uVar5 = (pbVar12->m_backoffTimer).m_sizeTimeouts;
-  uVar6 = (pbVar12->m_backoffTimer).m_timeouts[0];
-  uVar7 = (pbVar12->m_backoffTimer).m_timeouts[1];
-  uVar8 = (pbVar12->m_backoffTimer).m_timeouts[2];
-  uVar9 = (pbVar12->m_backoffTimer).m_timeouts[3];
-  (this->m_eventBatch).m_backoffTimer.m_timestamp = (pbVar12->m_backoffTimer).m_timestamp;
+  (this->m_eventBatch).m_context.m_buffer[0x10] = (a->m_context).m_buffer[0x10];
+  (this->m_eventBatch).m_eventBuffer = a->m_eventBuffer;
+  (this->m_eventBatch).m_achievementClient = a->m_achievementClient;
+  bdReference<bdRemoteTask>::operator=(&(this->m_eventBatch).m_remoteTask,&a->m_remoteTask);
+  (this->m_eventBatch).m_requestID[0] = a->m_requestID[0];
+  (this->m_eventBatch).m_requestID[1] = a->m_requestID[1];
+  (this->m_eventBatch).m_requestID[2] = a->m_requestID[2];
+  (this->m_eventBatch).m_requestID[3] = a->m_requestID[3];
+  (this->m_eventBatch).m_requestID[4] = a->m_requestID[4];
+  (this->m_eventBatch).m_requestID[5] = a->m_requestID[5];
+  (this->m_eventBatch).m_requestID[6] = a->m_requestID[6];
+  (this->m_eventBatch).m_requestID[7] = a->m_requestID[7];
+  (this->m_eventBatch).m_requestID[8] = a->m_requestID[8];
+  (this->m_eventBatch).m_requestID[9] = a->m_requestID[9];
+  (this->m_eventBatch).m_requestID[10] = a->m_requestID[10];
+  (this->m_eventBatch).m_requestID[0xb] = a->m_requestID[0xb];
+  (this->m_eventBatch).m_requestID[0xc] = a->m_requestID[0xc];
+  (this->m_eventBatch).m_requestID[0xd] = a->m_requestID[0xd];
+  (this->m_eventBatch).m_requestID[0xe] = a->m_requestID[0xe];
+  (this->m_eventBatch).m_requestID[0xf] = a->m_requestID[0xf];
+  (this->m_eventBatch).m_requestID[0x10] = a->m_requestID[0x10];
+  (this->m_eventBatch).m_requestID[0x11] = a->m_requestID[0x11];
+  (this->m_eventBatch).m_requestID[0x12] = a->m_requestID[0x12];
+  (this->m_eventBatch).m_requestID[0x13] = a->m_requestID[0x13];
+  (this->m_eventBatch).m_requestID[0x14] = a->m_requestID[0x14];
+  (this->m_eventBatch).m_requestID[0x15] = a->m_requestID[0x15];
+  (this->m_eventBatch).m_requestID[0x16] = a->m_requestID[0x16];
+  (this->m_eventBatch).m_requestID[0x17] = a->m_requestID[0x17];
+  (this->m_eventBatch).m_requestID[0x18] = a->m_requestID[0x18];
+  uVar11 = (a->m_backoffTimer).m_failures;
+  uVar5 = (a->m_backoffTimer).m_sizeTimeouts;
+  uVar6 = (a->m_backoffTimer).m_timeouts[0];
+  uVar7 = (a->m_backoffTimer).m_timeouts[1];
+  uVar8 = (a->m_backoffTimer).m_timeouts[2];
+  uVar9 = (a->m_backoffTimer).m_timeouts[3];
+  (this->m_eventBatch).m_backoffTimer.m_timestamp = (a->m_backoffTimer).m_timestamp;
   (this->m_eventBatch).m_backoffTimer.m_failures = uVar11;
   (this->m_eventBatch).m_backoffTimer.m_sizeTimeouts = uVar5;
   (this->m_eventBatch).m_backoffTimer.m_timeouts[0] = uVar6;
@@ -2410,37 +2401,36 @@ void __thiscall bdAchievementClient::startFlush(bdAchievementClient *this)
   (this->m_eventBatch).m_backoffTimer.m_timeouts[2] = uVar8;
   (this->m_eventBatch).m_backoffTimer.m_timeouts[3] = uVar9;
   *(undefined8 *)((this->m_eventBatch).m_backoffTimer.m_timeouts + 4) =
-       *(undefined8 *)((pbVar12->m_backoffTimer).m_timeouts + 4);
+       *(undefined8 *)((a->m_backoffTimer).m_timeouts + 4);
   *(undefined4 *)((this->m_eventBatch).m_backoffTimer.m_timeouts + 0xc) =
-       *(undefined4 *)((pbVar12->m_backoffTimer).m_timeouts + 0xc);
+       *(undefined4 *)((a->m_backoffTimer).m_timeouts + 0xc);
   *(int *)&(this->m_eventBatch).m_reportEventsResponse._padding_ =
-       (int)(pbVar12->m_reportEventsResponse)._padding_;
+       (int)(a->m_reportEventsResponse)._padding_;
   *(undefined4 *)((longlong)&(this->m_eventBatch).m_reportEventsResponse._padding_ + 4) =
-       *(undefined4 *)((longlong)&(pbVar12->m_reportEventsResponse)._padding_ + 4);
+       *(undefined4 *)((longlong)&(a->m_reportEventsResponse)._padding_ + 4);
   *(char *)&(this->m_eventBatch).m_reportEventsResponse._padding_ =
-       (char)(pbVar12->m_reportEventsResponse)._padding_;
+       (char)(a->m_reportEventsResponse)._padding_;
   *(undefined4 *)((longlong)&(this->m_eventBatch).m_reportEventsResponse._padding_ + 4) =
-       *(undefined4 *)((longlong)&(pbVar12->m_reportEventsResponse)._padding_ + 4);
+       *(undefined4 *)((longlong)&(a->m_reportEventsResponse)._padding_ + 4);
   *(int *)&(this->m_eventBatch).m_reportEventsResponse._padding_ =
-       (int)(pbVar12->m_reportEventsResponse)._padding_;
-  (this->m_eventBatch).m_reportEventsResponse._padding_ =
-       (pbVar12->m_reportEventsResponse)._padding_;
-  pbVar2 = &(pbVar12->m_reportEventsResponse).m_results;
+       (int)(a->m_reportEventsResponse)._padding_;
+  (this->m_eventBatch).m_reportEventsResponse._padding_ = (a->m_reportEventsResponse)._padding_;
+  pbVar2 = &(a->m_reportEventsResponse).m_results;
   pbVar3 = &(this->m_eventBatch).m_reportEventsResponse.m_results;
   if (pbVar3 != pbVar2) {
-    uVar11 = (pbVar12->m_reportEventsResponse).m_results.m_size;
+    uVar11 = (a->m_reportEventsResponse).m_results.m_size;
     (this->m_eventBatch).m_reportEventsResponse.m_results.m_size = uVar11;
-    uVar13 = 0;
+    uVar12 = 0;
     if (uVar11 != 0) {
       do {
-        pbVar3->m_elements[uVar13] = pbVar2->m_elements[uVar13];
-        uVar11 = (int)uVar13 + 1;
-        uVar13 = (ulonglong)uVar11;
+        pbVar3->m_elements[uVar12] = pbVar2->m_elements[uVar12];
+        uVar11 = (int)uVar12 + 1;
+        uVar12 = (ulonglong)uVar11;
       } while (uVar11 < (this->m_eventBatch).m_reportEventsResponse.m_results.m_size);
     }
   }
   (this->m_eventBatch).m_reportEventsResponse.m_allSucceeded =
-       (pbVar12->m_reportEventsResponse).m_allSucceeded;
+       (a->m_reportEventsResponse).m_allSucceeded;
   bdRESTResponse::~bdRESTResponse((bdRESTResponse *)(auStack_1a048 + 0x19f00));
   if ((bdRemoteTask *)auStack_1a048._106176_8_ != (bdRemoteTask *)0x0) {
     LOCK();
@@ -2471,7 +2461,7 @@ void __thiscall bdAchievementClient::startFlush(bdAchievementClient *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdAchievementClient::startGetDefinitions(bdAchievementClient *this,bdUserAccountID *param_1)
+bdAchievementClient::startGetDefinitions(bdAchievementClient *this,bdUserAccountID *user)
 
 {
   int *piVar1;
@@ -2479,12 +2469,12 @@ bdAchievementClient::startGetDefinitions(bdAchievementClient *this,bdUserAccount
   bool bVar3;
   uint uVar4;
   bdAchievementState *this_00;
-  ulong64 uVar5;
+  ulong64 achievementId;
   bdString this_01;
-  bdReference<bdRemoteTask> bVar6;
-  void *pvVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  bdReference<bdRemoteTask> other;
+  void *pvVar5;
+  ulonglong uVar6;
+  uint i;
   undefined1 auStackY_848 [32];
   undefined8 *local_7f8;
   bdString local_7f0;
@@ -2509,12 +2499,12 @@ bdAchievementClient::startGetDefinitions(bdAchievementClient *this,bdUserAccount
   if (uVar4 != 0) {
     bdGetAchievementDefinitionsRequest::bdGetAchievementDefinitionsRequest
               ((bdGetAchievementDefinitionsRequest *)local_7d8,(this->m_context).m_buffer,100,"");
-    uVar9 = 0;
+    i = 0;
     if (uVar4 != 0) {
       do {
-        this_00 = bdGetAchievementStatesResponse::getState(&this->m_getStatesResponse,uVar9);
-        uVar5 = bdAchievementState::getId(this_00);
-        if (uVar5 == 0) {
+        this_00 = bdGetAchievementStatesResponse::getState(&this->m_getStatesResponse,i);
+        achievementId = bdAchievementState::getId(this_00);
+        if (achievementId == 0) {
           bdLogMessage(BD_LOG_WARNING,"warn/","bdAchievementClient",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                        ,"bdAchievementClient::startGetDefinitions",0x1a4,
@@ -2522,23 +2512,23 @@ bdAchievementClient::startGetDefinitions(bdAchievementClient *this,bdUserAccount
         }
         else {
           bdGetAchievementDefinitionsRequest::addAchievementId
-                    ((bdGetAchievementDefinitionsRequest *)local_7d8,uVar5);
+                    ((bdGetAchievementDefinitionsRequest *)local_7d8,achievementId);
         }
-        uVar9 = uVar9 + 1;
-      } while (uVar9 < uVar4);
+        i = i + 1;
+      } while (i < uVar4);
     }
-    this_01 = bdUserAccountID::toString(param_1);
+    this_01 = bdUserAccountID::toString(user);
     bdString::getBuffer((bdString *)this_01.m_string);
     bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                  ,"bdAchievementClient::startGetDefinitions",0x1a9,
                  "Getting %u definitions for user %s active achievements");
     bdString::~bdString(&local_7f0);
-    bVar6 = bdAchievementsEngineService::getAchievementDefinitions
+    other = bdAchievementsEngineService::getAchievementDefinitions
                       (this->m_service,(bdGetAchievementDefinitionsRequest *)&local_7f8,
                        (bdGetAchievementDefinitionsResponse *)local_7d8);
     bdReference<bdRemoteTask>::operator=
-              (&this->m_getDefinitionsTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+              (&this->m_getDefinitionsTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_7f8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_7f8 + 1);
@@ -2549,16 +2539,16 @@ bdAchievementClient::startGetDefinitions(bdAchievementClient *this,bdUserAccount
         (**(code **)*local_7f8)(local_7f8,1);
       }
     }
-    bdUserAccountID::operator=(&this->m_taskUser,param_1);
+    bdUserAccountID::operator=(&this->m_taskUser,user);
     this->m_status = WAIT_DEFINITIONS;
-    pvVar7 = memchr(local_456,0,0x401);
-    if (pvVar7 == (void *)0x0) {
-      uVar8 = 0x401;
+    pvVar5 = memchr(local_456,0,0x401);
+    if (pvVar5 == (void *)0x0) {
+      uVar6 = 0x401;
     }
     else {
-      uVar8 = (longlong)pvVar7 - (longlong)local_456;
+      uVar6 = (longlong)pvVar5 - (longlong)local_456;
     }
-    bdHandleAssert(uVar8 < 0x401,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+    bdHandleAssert(uVar6 < 0x401,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                    ,"bdStructFixedSizeString<1024>::~bdStructFixedSizeString",0x1f,
                    "Buffer overrun detected");
@@ -2582,11 +2572,11 @@ bool __thiscall bdAchievementClient::checkGetDefinitions(bdAchievementClient *th
 {
   bool bVar1;
   int iVar2;
-  bdLobbyErrorCode bVar3;
-  bdStatus bVar4;
-  bool bVar5;
+  bdLobbyErrorCode code;
+  bdStatus taskStatus;
+  bool bVar3;
   
-  bVar5 = false;
+  bVar3 = false;
   iVar2 = (**(code **)(((this->m_getDefinitionsTask).m_ptr)->_padding_ + 8))();
   if (iVar2 != 1) {
     if (iVar2 == 2) {
@@ -2596,16 +2586,16 @@ bool __thiscall bdAchievementClient::checkGetDefinitions(bdAchievementClient *th
                    ,"bdAchievementClient::checkGetDefinitions",0x1b8,
                    "Got response containing %u definitions");
       bdBackoffTimer::reset(&this->m_getDefinitionsBackoff);
-      bVar5 = true;
+      bVar3 = true;
     }
     else {
       if (this->m_getDefinitionsIsBackingOff == false) {
         bdRemoteTask::getErrorCode((this->m_getDefinitionsTask).m_ptr);
-        bVar3 = bdRemoteTask::getErrorCode((this->m_getDefinitionsTask).m_ptr);
-        bdLobbyErrorCodeToString(bVar3);
+        code = bdRemoteTask::getErrorCode((this->m_getDefinitionsTask).m_ptr);
+        bdLobbyErrorCodeToString(code);
         (**(code **)(((this->m_getDefinitionsTask).m_ptr)->_padding_ + 8))();
-        bVar4 = (**(code **)(((this->m_getDefinitionsTask).m_ptr)->_padding_ + 8))();
-        ::toString(bVar4);
+        taskStatus = (**(code **)(((this->m_getDefinitionsTask).m_ptr)->_padding_ + 8))();
+        ::toString(taskStatus);
         bdLogMessage(BD_LOG_WARNING,"warn/","bdAchievementClient",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                      ,"bdAchievementClient::checkGetDefinitions",0x1c9,
@@ -2628,7 +2618,7 @@ bool __thiscall bdAchievementClient::checkGetDefinitions(bdAchievementClient *th
       }
     }
   }
-  return bVar5;
+  return bVar3;
 }
 
 
@@ -2638,8 +2628,7 @@ bool __thiscall bdAchievementClient::checkGetDefinitions(bdAchievementClient *th
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall
-bdAchievementClient::startGetStates(bdAchievementClient *this,bdUserAccountID *param_1)
+void __thiscall bdAchievementClient::startGetStates(bdAchievementClient *this,bdUserAccountID *user)
 
 {
   int *piVar1;
@@ -2648,9 +2637,9 @@ bdAchievementClient::startGetStates(bdAchievementClient *this,bdUserAccountID *p
   bool bVar4;
   bdString this_00;
   bdGetAchievementStatesRequest *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  bdReference<bdRemoteTask> other;
+  uint uVar6;
+  ulonglong uVar7;
   undefined1 auStackY_dc8 [32];
   undefined8 *local_d88;
   bdString local_d80;
@@ -2667,36 +2656,36 @@ bdAchievementClient::startGetStates(bdAchievementClient *this,bdUserAccountID *p
   local_d78[6] = -1;
   local_d78[7] = -1;
   local_28 = __security_cookie ^ (ulonglong)auStackY_dc8;
-  this_00 = bdUserAccountID::toString(param_1);
+  this_00 = bdUserAccountID::toString(user);
   bdString::getBuffer((bdString *)this_00.m_string);
   bdLogMessage(BD_LOG_INFO,"info/","bdAchievementClient",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                ,"bdAchievementClient::startGetStates",0x1e2,
                "Getting active achievement states for user %s");
   bdString::~bdString(&local_d80);
-  uVar8 = 0;
+  uVar7 = 0;
   if ((this->m_users).m_size != 0) {
     do {
-      bVar4 = bdUserAccountID::operator==((this->m_users).m_keys + uVar8,param_1);
+      bVar4 = bdUserAccountID::operator==((this->m_users).m_keys + uVar7,user);
       if (bVar4) {
-        pUVar2 = (this->m_users).m_values + uVar8;
+        pUVar2 = (this->m_users).m_values + uVar7;
         if (pUVar2 != (UserAchievements *)0x0) {
           pbVar5 = bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
                              ((bdGetAchievementStatesRequest *)(local_d68 + 0x6a0),
                               (this->m_context).m_buffer,100,"");
           pbVar5 = bdGetAchievementStatesRequest::setUser
-                             (pbVar5,param_1,&pUVar2->firstPartyUser,pUVar2->platform);
+                             (pbVar5,user,&pUVar2->firstPartyUser,pUVar2->platform);
           pbVar5 = bdGetAchievementStatesRequest::addStatus(pbVar5,IN_PROGRESS);
           pbVar5 = bdGetAchievementStatesRequest::setIncludeUninitialized(pbVar5,true);
           bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
                     ((bdGetAchievementStatesRequest *)local_d68,pbVar5);
           bdGetAchievementStatesRequest::_vbase_destructor_
                     ((bdGetAchievementStatesRequest *)(local_d68 + 0x6a0));
-          bVar6 = bdAchievementsEngineService::getAchievementStates
+          other = bdAchievementsEngineService::getAchievementStates
                             (this->m_service,(bdGetAchievementStatesRequest *)&local_d88,
                              (bdGetAchievementStatesResponse *)local_d68);
           bdReference<bdRemoteTask>::operator=
-                    (&this->m_getStatesTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                    (&this->m_getStatesTask,(bdReference<bdRemoteTask> *)other.m_ptr);
           if (local_d88 != (undefined8 *)0x0) {
             LOCK();
             piVar1 = (int *)(local_d88 + 1);
@@ -2707,7 +2696,7 @@ bdAchievementClient::startGetStates(bdAchievementClient *this,bdUserAccountID *p
               (**(code **)*local_d88)(local_d88,1);
             }
           }
-          bdUserAccountID::operator=(&this->m_taskUser,param_1);
+          bdUserAccountID::operator=(&this->m_taskUser,user);
           this->m_status = WAIT_STATES;
           bdGetAchievementStatesRequest::_vbase_destructor_
                     ((bdGetAchievementStatesRequest *)local_d68);
@@ -2715,9 +2704,9 @@ bdAchievementClient::startGetStates(bdAchievementClient *this,bdUserAccountID *p
         }
         break;
       }
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-    } while (uVar7 < (this->m_users).m_size);
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+    } while (uVar6 < (this->m_users).m_size);
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdAchievementClient",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
@@ -2736,8 +2725,8 @@ bool __thiscall bdAchievementClient::checkGetStates(bdAchievementClient *this)
 {
   bool bVar1;
   int iVar2;
-  bdLobbyErrorCode bVar3;
-  bdStatus bVar4;
+  bdLobbyErrorCode code;
+  bdStatus taskStatus;
   
   iVar2 = (**(code **)(((this->m_getStatesTask).m_ptr)->_padding_ + 8))();
   if (iVar2 != 1) {
@@ -2752,11 +2741,11 @@ bool __thiscall bdAchievementClient::checkGetStates(bdAchievementClient *this)
     }
     if (this->m_getStatesIsBackingOff == false) {
       bdRemoteTask::getErrorCode((this->m_getStatesTask).m_ptr);
-      bVar3 = bdRemoteTask::getErrorCode((this->m_getStatesTask).m_ptr);
-      bdLobbyErrorCodeToString(bVar3);
+      code = bdRemoteTask::getErrorCode((this->m_getStatesTask).m_ptr);
+      bdLobbyErrorCodeToString(code);
       (**(code **)(((this->m_getStatesTask).m_ptr)->_padding_ + 8))();
-      bVar4 = (**(code **)(((this->m_getStatesTask).m_ptr)->_padding_ + 8))();
-      ::toString(bVar4);
+      taskStatus = (**(code **)(((this->m_getStatesTask).m_ptr)->_padding_ + 8))();
+      ::toString(taskStatus);
       bdLogMessage(BD_LOG_WARNING,"warn/","bdAchievementClient",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
                    ,"bdAchievementClient::checkGetStates",0x20e,
@@ -2797,10 +2786,10 @@ void __thiscall bdAchievementClient::handleResponses(bdAchievementClient *this)
   bdAchievementDefinition *this_02;
   ulong64 uVar7;
   uint uVar8;
-  uint uVar9;
-  ulonglong uVar10;
+  uint i;
+  ulonglong uVar9;
   undefined1 auStackY_ee8 [32];
-  char *pcVar11;
+  char *format;
   bdString local_e90;
   bdAchievementClient *local_e88;
   bdString local_e80;
@@ -2844,12 +2833,12 @@ void __thiscall bdAchievementClient::handleResponses(bdAchievementClient *this)
   local_e88 = this;
   uVar3 = bdGetAchievementStatesResponse::getNumStates
                     ((bdGetAchievementStatesResponse *)bVar5.m_string);
-  uVar10 = 0;
+  uVar9 = 0;
   if ((this->m_users).m_size != 0) {
     do {
-      bVar2 = bdUserAccountID::operator==((this->m_users).m_keys + uVar10,&this->m_taskUser);
+      bVar2 = bdUserAccountID::operator==((this->m_users).m_keys + uVar9,&this->m_taskUser);
       if (bVar2) {
-        local_e78 = (this->m_users).m_values + uVar10;
+        local_e78 = (this->m_users).m_values + uVar9;
         if (local_e78 != (UserAchievements *)0x0) {
           local_e78->isLoaded = true;
           uVar8 = 0;
@@ -2862,11 +2851,11 @@ void __thiscall bdAchievementClient::handleResponses(bdAchievementClient *this)
             uVar6 = bdAchievementState::getId(this_01);
             uVar4 = bdGetAchievementDefinitionsResponse::getNumDefinitions
                               (&this->m_getDefinitionsResponse);
-            uVar9 = 0;
+            i = 0;
             if (uVar4 != 0) {
               do {
                 this_02 = bdGetAchievementDefinitionsResponse::getDefinition
-                                    (&this->m_getDefinitionsResponse,uVar9);
+                                    (&this->m_getDefinitionsResponse,i);
                 uVar7 = bdAchievementDefinition::getId(this_02);
                 if (uVar7 == uVar6) {
                   if (this_02 != (bdAchievementDefinition *)0x0) {
@@ -2880,7 +2869,7 @@ void __thiscall bdAchievementClient::handleResponses(bdAchievementClient *this)
                     bdString::~bdString(&local_e80);
                     pUVar1 = local_e78;
                     if ((local_e78->achievements).m_size != 0) {
-                      pcVar11 = "Too many active achievements";
+                      format = "Too many active achievements";
                       uVar4 = 0x239;
                       goto LAB_1435ef280;
                     }
@@ -2953,15 +2942,15 @@ void __thiscall bdAchievementClient::handleResponses(bdAchievementClient *this)
                   }
                   break;
                 }
-                uVar9 = uVar9 + 1;
-              } while (uVar9 < uVar4);
+                i = i + 1;
+              } while (i < uVar4);
             }
-            pcVar11 = "Failed to find definition for achievement";
+            format = "Failed to find definition for achievement";
             uVar4 = 0x23e;
 LAB_1435ef280:
             bdLogMessage(BD_LOG_WARNING,"warn/","bdAchievementClient",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementclient.cpp"
-                         ,"bdAchievementClient::handleResponses",uVar4,pcVar11);
+                         ,"bdAchievementClient::handleResponses",uVar4,format);
 LAB_1435ef29f:
             uVar8 = uVar8 + 1;
             bVar5.m_string = local_e90.m_string;
@@ -2972,8 +2961,8 @@ LAB_1435ef29f:
         }
         break;
       }
-      uVar8 = (int)uVar10 + 1;
-      uVar10 = (ulonglong)uVar8;
+      uVar8 = (int)uVar9 + 1;
+      uVar9 = (ulonglong)uVar8;
     } while (uVar8 < (this->m_users).m_size);
   }
   bVar5 = bdUserAccountID::toString(&this->m_taskUser);
@@ -2992,26 +2981,26 @@ LAB_1435ef29f:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdAchievementDefinition * __thiscall
-bdAchievementClient::findDefinitionFromResponse(bdAchievementClient *this,ulong64 param_1)
+bdAchievementClient::findDefinitionFromResponse(bdAchievementClient *this,ulong64 achievementId)
 
 {
   uint uVar1;
   bdAchievementDefinition *this_00;
   ulong64 uVar2;
-  uint uVar3;
+  uint i;
   
   uVar1 = bdGetAchievementDefinitionsResponse::getNumDefinitions(&this->m_getDefinitionsResponse);
-  uVar3 = 0;
+  i = 0;
   if (uVar1 != 0) {
     do {
       this_00 = bdGetAchievementDefinitionsResponse::getDefinition
-                          (&this->m_getDefinitionsResponse,uVar3);
+                          (&this->m_getDefinitionsResponse,i);
       uVar2 = bdAchievementDefinition::getId(this_00);
-      if (uVar2 == param_1) {
+      if (uVar2 == achievementId) {
         return this_00;
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < uVar1);
+      i = i + 1;
+    } while (i < uVar1);
   }
   return (bdAchievementDefinition *)0x0;
 }
@@ -3021,7 +3010,7 @@ bdAchievementClient::findDefinitionFromResponse(bdAchievementClient *this,ulong6
 
 bdAchievementDefinition * __thiscall
 bdAchievementDefinition::bdAchievementDefinition
-          (bdAchievementDefinition *this,bdAchievementDefinition *param_1)
+          (bdAchievementDefinition *this,bdAchievementDefinition *__that)
 
 {
   bdAchievementRelativeTimestamp *this_00;
@@ -3039,138 +3028,137 @@ bdAchievementDefinition::bdAchievementDefinition
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0xbe8,
                (bdReferencable *)
-               ((param_1->m_name).m_buffer +
-               (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x10));
+               ((__that->m_name).m_buffer +
+               (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -0x10));
   }
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)__that);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    ((this->m_name).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x10) =
        &_vftable__for__bdReferencable__;
-  this->m_id = param_1->m_id;
-  uVar1 = *(undefined8 *)((param_1->m_name).m_buffer + 8);
-  uVar2 = *(undefined8 *)((param_1->m_name).m_buffer + 0x10);
-  uVar3 = *(undefined8 *)((param_1->m_name).m_buffer + 0x18);
-  *(undefined8 *)(this->m_name).m_buffer = *(undefined8 *)(param_1->m_name).m_buffer;
+  this->m_id = __that->m_id;
+  uVar1 = *(undefined8 *)((__that->m_name).m_buffer + 8);
+  uVar2 = *(undefined8 *)((__that->m_name).m_buffer + 0x10);
+  uVar3 = *(undefined8 *)((__that->m_name).m_buffer + 0x18);
+  *(undefined8 *)(this->m_name).m_buffer = *(undefined8 *)(__that->m_name).m_buffer;
   *(undefined8 *)((this->m_name).m_buffer + 8) = uVar1;
   *(undefined8 *)((this->m_name).m_buffer + 0x10) = uVar2;
   *(undefined8 *)((this->m_name).m_buffer + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_name).m_buffer + 0x28);
-  uVar2 = *(undefined8 *)((param_1->m_name).m_buffer + 0x30);
-  uVar3 = *(undefined8 *)((param_1->m_name).m_buffer + 0x38);
+  uVar1 = *(undefined8 *)((__that->m_name).m_buffer + 0x28);
+  uVar2 = *(undefined8 *)((__that->m_name).m_buffer + 0x30);
+  uVar3 = *(undefined8 *)((__that->m_name).m_buffer + 0x38);
   *(undefined8 *)((this->m_name).m_buffer + 0x20) =
-       *(undefined8 *)((param_1->m_name).m_buffer + 0x20);
+       *(undefined8 *)((__that->m_name).m_buffer + 0x20);
   *(undefined8 *)((this->m_name).m_buffer + 0x28) = uVar1;
   *(undefined8 *)((this->m_name).m_buffer + 0x30) = uVar2;
   *(undefined8 *)((this->m_name).m_buffer + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_name).m_buffer + 0x48);
-  uVar2 = *(undefined8 *)((param_1->m_name).m_buffer + 0x50);
-  uVar3 = *(undefined8 *)((param_1->m_name).m_buffer + 0x58);
+  uVar1 = *(undefined8 *)((__that->m_name).m_buffer + 0x48);
+  uVar2 = *(undefined8 *)((__that->m_name).m_buffer + 0x50);
+  uVar3 = *(undefined8 *)((__that->m_name).m_buffer + 0x58);
   *(undefined8 *)((this->m_name).m_buffer + 0x40) =
-       *(undefined8 *)((param_1->m_name).m_buffer + 0x40);
+       *(undefined8 *)((__that->m_name).m_buffer + 0x40);
   *(undefined8 *)((this->m_name).m_buffer + 0x48) = uVar1;
   *(undefined8 *)((this->m_name).m_buffer + 0x50) = uVar2;
   *(undefined8 *)((this->m_name).m_buffer + 0x58) = uVar3;
   *(undefined4 *)((this->m_name).m_buffer + 0x60) =
-       *(undefined4 *)((param_1->m_name).m_buffer + 0x60);
-  (this->m_name).m_buffer[100] = (param_1->m_name).m_buffer[100];
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 8);
-  *(undefined8 *)(this->m_description).m_buffer = *(undefined8 *)(param_1->m_description).m_buffer;
+       *(undefined4 *)((__that->m_name).m_buffer + 0x60);
+  (this->m_name).m_buffer[100] = (__that->m_name).m_buffer[100];
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 8);
+  *(undefined8 *)(this->m_description).m_buffer = *(undefined8 *)(__that->m_description).m_buffer;
   *(undefined8 *)((this->m_description).m_buffer + 8) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0x18);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0x18);
   *(undefined8 *)((this->m_description).m_buffer + 0x10) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0x10);
+       *(undefined8 *)((__that->m_description).m_buffer + 0x10);
   *(undefined8 *)((this->m_description).m_buffer + 0x18) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0x28);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0x28);
   *(undefined8 *)((this->m_description).m_buffer + 0x20) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0x20);
+       *(undefined8 *)((__that->m_description).m_buffer + 0x20);
   *(undefined8 *)((this->m_description).m_buffer + 0x28) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0x38);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0x38);
   *(undefined8 *)((this->m_description).m_buffer + 0x30) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0x30);
+       *(undefined8 *)((__that->m_description).m_buffer + 0x30);
   *(undefined8 *)((this->m_description).m_buffer + 0x38) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0x48);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0x48);
   *(undefined8 *)((this->m_description).m_buffer + 0x40) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0x40);
+       *(undefined8 *)((__that->m_description).m_buffer + 0x40);
   *(undefined8 *)((this->m_description).m_buffer + 0x48) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0x58);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0x58);
   *(undefined8 *)((this->m_description).m_buffer + 0x50) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0x50);
+       *(undefined8 *)((__that->m_description).m_buffer + 0x50);
   *(undefined8 *)((this->m_description).m_buffer + 0x58) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0x68);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0x68);
   *(undefined8 *)((this->m_description).m_buffer + 0x60) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0x60);
+       *(undefined8 *)((__that->m_description).m_buffer + 0x60);
   *(undefined8 *)((this->m_description).m_buffer + 0x68) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0x78);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0x78);
   *(undefined8 *)((this->m_description).m_buffer + 0x70) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0x70);
+       *(undefined8 *)((__that->m_description).m_buffer + 0x70);
   *(undefined8 *)((this->m_description).m_buffer + 0x78) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0x88);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0x88);
   *(undefined8 *)((this->m_description).m_buffer + 0x80) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0x80);
+       *(undefined8 *)((__that->m_description).m_buffer + 0x80);
   *(undefined8 *)((this->m_description).m_buffer + 0x88) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0x98);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0x98);
   *(undefined8 *)((this->m_description).m_buffer + 0x90) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0x90);
+       *(undefined8 *)((__that->m_description).m_buffer + 0x90);
   *(undefined8 *)((this->m_description).m_buffer + 0x98) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0xa8);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0xa8);
   *(undefined8 *)((this->m_description).m_buffer + 0xa0) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0xa0);
+       *(undefined8 *)((__that->m_description).m_buffer + 0xa0);
   *(undefined8 *)((this->m_description).m_buffer + 0xa8) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0xb8);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0xb8);
   *(undefined8 *)((this->m_description).m_buffer + 0xb0) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0xb0);
+       *(undefined8 *)((__that->m_description).m_buffer + 0xb0);
   *(undefined8 *)((this->m_description).m_buffer + 0xb8) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 200);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 200);
   *(undefined8 *)((this->m_description).m_buffer + 0xc0) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0xc0);
+       *(undefined8 *)((__that->m_description).m_buffer + 0xc0);
   *(undefined8 *)((this->m_description).m_buffer + 200) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0xd8);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0xd8);
   *(undefined8 *)((this->m_description).m_buffer + 0xd0) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0xd0);
+       *(undefined8 *)((__that->m_description).m_buffer + 0xd0);
   *(undefined8 *)((this->m_description).m_buffer + 0xd8) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_description).m_buffer + 0xe8);
+  uVar1 = *(undefined8 *)((__that->m_description).m_buffer + 0xe8);
   *(undefined8 *)((this->m_description).m_buffer + 0xe0) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0xe0);
+       *(undefined8 *)((__that->m_description).m_buffer + 0xe0);
   *(undefined8 *)((this->m_description).m_buffer + 0xe8) = uVar1;
   *(undefined8 *)((this->m_description).m_buffer + 0xf0) =
-       *(undefined8 *)((param_1->m_description).m_buffer + 0xf0);
+       *(undefined8 *)((__that->m_description).m_buffer + 0xf0);
   *(undefined2 *)((this->m_description).m_buffer + 0xf8) =
-       *(undefined2 *)((param_1->m_description).m_buffer + 0xf8);
-  (this->m_description).m_buffer[0xfa] = (param_1->m_description).m_buffer[0xfa];
-  this->m_kind = param_1->m_kind;
-  bdAchievementTriggers::bdAchievementTriggers(&this->m_successTriggers,&param_1->m_successTriggers)
-  ;
-  this->m_successLimit = param_1->m_successLimit;
+       *(undefined2 *)((__that->m_description).m_buffer + 0xf8);
+  (this->m_description).m_buffer[0xfa] = (__that->m_description).m_buffer[0xfa];
+  this->m_kind = __that->m_kind;
+  bdAchievementTriggers::bdAchievementTriggers(&this->m_successTriggers,&__that->m_successTriggers);
+  this->m_successLimit = __that->m_successLimit;
   this_00 = &this->m_successCooldown;
   *(undefined1 **)&(this->m_successCooldown).field_0x8 = &bdAchievementRelativeTimestamp::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_successCooldown).field_0x50,
              (bdReferencable *)
-             ((longlong)(param_1->m_expiryTriggers).m_grantProducts.m_elements +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_successCooldown).field_0x8 + 4) + -0x70));
+             ((longlong)(__that->m_expiryTriggers).m_grantProducts.m_elements +
+             (longlong)*(int *)(*(longlong *)&(__that->m_successCooldown).field_0x8 + 4) + -0x70));
   bdStructBufferSerializable::bdStructBufferSerializable
             ((bdStructBufferSerializable *)this_00,
-             (bdStructBufferSerializable *)&param_1->m_successCooldown);
+             (bdStructBufferSerializable *)&__that->m_successCooldown);
   *(undefined ***)this_00 =
        &bdAchievementRelativeTimestamp::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    (&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_successCooldown).field_0x8 + 4)) =
        &bdAchievementRelativeTimestamp::_vftable__for__bdReferencable__;
-  (this->m_successCooldown).m_type = (param_1->m_successCooldown).m_type;
+  (this->m_successCooldown).m_type = (__that->m_successCooldown).m_type;
   this_01 = &(this->m_successCooldown).m_periodParams;
   *(undefined1 **)&(this->m_successCooldown).m_periodParams.field_0x8 =
        &bdAchievementRelativeTimestampPeriodParams::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_successCooldown).m_periodParams.field_0x28,
              (bdReferencable *)
-             ((longlong)(&(param_1->m_expiryTriggers).m_grantProducts + -1) +
+             ((longlong)(&(__that->m_expiryTriggers).m_grantProducts + -1) +
              (longlong)
-             *(int *)(*(longlong *)&(param_1->m_successCooldown).m_periodParams.field_0x8 + 4)));
+             *(int *)(*(longlong *)&(__that->m_successCooldown).m_periodParams.field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
             ((bdStructBufferSerializable *)this_01,
-             (bdStructBufferSerializable *)&(param_1->m_successCooldown).m_periodParams);
+             (bdStructBufferSerializable *)&(__that->m_successCooldown).m_periodParams);
   *(undefined ***)this_01 =
        &bdAchievementRelativeTimestampPeriodParams::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
@@ -3178,46 +3166,45 @@ bdAchievementDefinition::bdAchievementDefinition
    *(int *)(*(longlong *)&(this->m_successCooldown).m_periodParams.field_0x8 + 4)) =
        &bdAchievementRelativeTimestampPeriodParams::_vftable__for__bdReferencable__;
   (this->m_successCooldown).m_periodParams.m_seconds =
-       (param_1->m_successCooldown).m_periodParams.m_seconds;
+       (__that->m_successCooldown).m_periodParams.m_seconds;
   (this->m_successCooldown).m_periodParams.m_minutes =
-       (param_1->m_successCooldown).m_periodParams.m_minutes;
+       (__that->m_successCooldown).m_periodParams.m_minutes;
   (this->m_successCooldown).m_periodParams.m_hours =
-       (param_1->m_successCooldown).m_periodParams.m_hours;
+       (__that->m_successCooldown).m_periodParams.m_hours;
   (this->m_successCooldown).m_periodParams.m_days =
-       (param_1->m_successCooldown).m_periodParams.m_days;
+       (__that->m_successCooldown).m_periodParams.m_days;
   (this->m_successCooldown).m_periodParams.m_weeks =
-       (param_1->m_successCooldown).m_periodParams.m_weeks;
-  this->m_progressTarget = param_1->m_progressTarget;
-  this->m_requiresClaim = param_1->m_requiresClaim;
-  this->m_requiresActivation = param_1->m_requiresActivation;
-  bdAchievementTriggers::bdAchievementTriggers(&this->m_expiryTriggers,&param_1->m_expiryTriggers);
+       (__that->m_successCooldown).m_periodParams.m_weeks;
+  this->m_progressTarget = __that->m_progressTarget;
+  this->m_requiresClaim = __that->m_requiresClaim;
+  this->m_requiresActivation = __that->m_requiresActivation;
+  bdAchievementTriggers::bdAchievementTriggers(&this->m_expiryTriggers,&__that->m_expiryTriggers);
   _eh_vector_vbase_constructor_iterator_
             (&this->m_multiProgressTarget,0x50,4,
              bdAchievementProgressTarget::bdAchievementProgressTarget,
              bdAchievementProgressTarget::_vbase_destructor_);
   (this->m_multiProgressTarget).m_size = 0;
   bdStructFixedSizeArray<bdAchievementProgressTarget,4>::copy
-            (&this->m_multiProgressTarget,&param_1->m_multiProgressTarget);
+            (&this->m_multiProgressTarget,&__that->m_multiProgressTarget);
   bdStructOptionalObject<bdAchievementSchedule>::bdStructOptionalObject<bdAchievementSchedule>
-            (&this->m_progressSchedule,&param_1->m_progressSchedule);
+            (&this->m_progressSchedule,&__that->m_progressSchedule);
   bdStructOptionalObject<bdAchievementSchedule>::bdStructOptionalObject<bdAchievementSchedule>
-            (&this->m_activationSchedule,&param_1->m_activationSchedule);
-  (this->m_archetypeID).m_hasValue = (param_1->m_archetypeID).m_hasValue;
-  (this->m_archetypeID).m_value = (param_1->m_archetypeID).m_value;
+            (&this->m_activationSchedule,&__that->m_activationSchedule);
+  (this->m_archetypeID).m_hasValue = (__that->m_archetypeID).m_hasValue;
+  (this->m_archetypeID).m_value = (__that->m_archetypeID).m_value;
   _eh_vector_vbase_constructor_iterator_
             (&this->m_archetypeParameters,0x30,4,
              bdAchievementArchetypeParameter::bdAchievementArchetypeParameter,
              bdAchievementArchetypeParameter::_vbase_destructor_);
   (this->m_archetypeParameters).m_size = 0;
   bdStructFixedSizeArray<bdAchievementArchetypeParameter,4>::copy
-            (&this->m_archetypeParameters,&param_1->m_archetypeParameters);
+            (&this->m_archetypeParameters,&__that->m_archetypeParameters);
   (this->m_subscribedEvents).m_size = 0;
-  uVar4 = (param_1->m_subscribedEvents).m_size;
+  uVar4 = (__that->m_subscribedEvents).m_size;
   (this->m_subscribedEvents).m_size = uVar4;
   if (uVar4 != 0) {
     do {
-      (this->m_subscribedEvents).m_elements[uVar5] = (param_1->m_subscribedEvents).m_elements[uVar5]
-      ;
+      (this->m_subscribedEvents).m_elements[uVar5] = (__that->m_subscribedEvents).m_elements[uVar5];
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
     } while (uVar4 < (this->m_subscribedEvents).m_size);
@@ -3230,7 +3217,7 @@ bdAchievementDefinition::bdAchievementDefinition
 
 bdAchievementTriggers * __thiscall
 bdAchievementTriggers::bdAchievementTriggers
-          (bdAchievementTriggers *this,bdAchievementTriggers *param_1)
+          (bdAchievementTriggers *this,bdAchievementTriggers *__that)
 
 {
   int in_R8D;
@@ -3240,11 +3227,11 @@ bdAchievementTriggers::bdAchievementTriggers
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0x368,
                (bdReferencable *)
-               ((longlong)(param_1->m_grantProducts).m_elements +
-               (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -8));
+               ((longlong)(__that->m_grantProducts).m_elements +
+               (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -8));
   }
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)__that);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    ((longlong)(this->m_grantProducts).m_elements +
@@ -3255,21 +3242,21 @@ bdAchievementTriggers::bdAchievementTriggers
              bdGrantProductAchievementTrigger::_vbase_destructor_);
   (this->m_grantProducts).m_size = 0;
   bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2>::copy
-            (&this->m_grantProducts,&param_1->m_grantProducts);
+            (&this->m_grantProducts,&__that->m_grantProducts);
   _eh_vector_vbase_constructor_iterator_
             (&this->m_grantCurrencies,0x28,2,
              bdGrantCurrencyAchievementTrigger::bdGrantCurrencyAchievementTrigger,
              bdGrantCurrencyAchievementTrigger::_vbase_destructor_);
   (this->m_grantCurrencies).m_size = 0;
   bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2>::copy
-            (&this->m_grantCurrencies,&param_1->m_grantCurrencies);
+            (&this->m_grantCurrencies,&__that->m_grantCurrencies);
   _eh_vector_vbase_constructor_iterator_
             (&this->m_activateAchievements,0x150,2,
              bdActivateAchievementAchievementTrigger::bdActivateAchievementAchievementTrigger,
              bdActivateAchievementAchievementTrigger::_vbase_destructor_);
   (this->m_activateAchievements).m_size = 0;
   bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2>::copy
-            (&this->m_activateAchievements,&param_1->m_activateAchievements);
+            (&this->m_activateAchievements,&__that->m_activateAchievements);
   return this;
 }
 
@@ -3278,7 +3265,7 @@ bdAchievementTriggers::bdAchievementTriggers
 
 bdGetAchievementStatesRequest * __thiscall
 bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
-          (bdGetAchievementStatesRequest *this,bdGetAchievementStatesRequest *param_1)
+          (bdGetAchievementStatesRequest *this,bdGetAchievementStatesRequest *__that)
 
 {
   bdStructFixedSizeString<100> *pbVar1;
@@ -3303,35 +3290,35 @@ bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0x690,
                (bdReferencable *)
-               ((param_1->m_context).m_buffer +
-               (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -8));
+               ((__that->m_context).m_buffer +
+               (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -8));
   }
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)__that);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    ((this->m_context).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  uVar5 = *(undefined8 *)((param_1->m_context).m_buffer + 8);
-  *(undefined8 *)(this->m_context).m_buffer = *(undefined8 *)(param_1->m_context).m_buffer;
+  uVar5 = *(undefined8 *)((__that->m_context).m_buffer + 8);
+  *(undefined8 *)(this->m_context).m_buffer = *(undefined8 *)(__that->m_context).m_buffer;
   *(undefined8 *)((this->m_context).m_buffer + 8) = uVar5;
   *(undefined4 *)((this->m_context).m_buffer + 0x10) =
-       *(undefined4 *)((param_1->m_context).m_buffer + 0x10);
-  (this->m_context).m_buffer[0x14] = (param_1->m_context).m_buffer[0x14];
+       *(undefined4 *)((__that->m_context).m_buffer + 0x10);
+  (this->m_context).m_buffer[0x14] = (__that->m_context).m_buffer[0x14];
   (this->m_kinds).m_size = 0;
-  uVar11 = (param_1->m_kinds).m_size;
+  uVar11 = (__that->m_kinds).m_size;
   (this->m_kinds).m_size = uVar11;
   uVar13 = uVar14;
   if (uVar11 != 0) {
     do {
-      (this->m_kinds).m_elements[uVar13] = (param_1->m_kinds).m_elements[uVar13];
+      (this->m_kinds).m_elements[uVar13] = (__that->m_kinds).m_elements[uVar13];
       uVar11 = (int)uVar13 + 1;
       uVar13 = (ulonglong)uVar11;
     } while (uVar11 < (this->m_kinds).m_size);
   }
-  this->m_limit = param_1->m_limit;
-  this->m_includeUninitialized = param_1->m_includeUninitialized;
-  pbVar9 = &param_1->m_pageToken;
+  this->m_limit = __that->m_limit;
+  this->m_includeUninitialized = __that->m_includeUninitialized;
+  pbVar9 = &__that->m_pageToken;
   lVar12 = 8;
   pbVar10 = &this->m_pageToken;
   do {
@@ -3366,12 +3353,12 @@ bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
   } while (lVar12 != 0);
   ((bdStructFixedSizeString<1024> *)(pcVar8 + 0x80))->m_buffer[0] = pbVar9->m_buffer[0];
   (this->m_statuses).m_size = 0;
-  uVar11 = (param_1->m_statuses).m_size;
+  uVar11 = (__that->m_statuses).m_size;
   (this->m_statuses).m_size = uVar11;
   uVar13 = uVar14;
   if (uVar11 != 0) {
     do {
-      (this->m_statuses).m_elements[uVar13] = (param_1->m_statuses).m_elements[uVar13];
+      (this->m_statuses).m_elements[uVar13] = (__that->m_statuses).m_elements[uVar13];
       uVar11 = (int)uVar13 + 1;
       uVar13 = (ulonglong)uVar11;
     } while (uVar11 < (this->m_statuses).m_size);
@@ -3381,13 +3368,13 @@ bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
              bdStructFixedSizeString<100>::bdStructFixedSizeString<100>,
              bdStructFixedSizeString<100>::~bdStructFixedSizeString<100>);
   (this->m_achievementNames).m_size = 0;
-  uVar11 = (param_1->m_achievementNames).m_size;
+  uVar11 = (__that->m_achievementNames).m_size;
   (this->m_achievementNames).m_size = uVar11;
   uVar13 = uVar14;
   if (uVar11 != 0) {
     do {
       lVar12 = uVar13 * 0x65;
-      pbVar1 = (param_1->m_achievementNames).m_elements + uVar13;
+      pbVar1 = (__that->m_achievementNames).m_elements + uVar13;
       uVar5 = *(undefined8 *)(pbVar1->m_buffer + 8);
       uVar6 = *(undefined8 *)(pbVar1->m_buffer + 0x10);
       uVar7 = *(undefined8 *)(pbVar1->m_buffer + 0x18);
@@ -3396,7 +3383,7 @@ bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
       *(undefined8 *)(pbVar2->m_buffer + 8) = uVar5;
       *(undefined8 *)(pbVar2->m_buffer + 0x10) = uVar6;
       *(undefined8 *)(pbVar2->m_buffer + 0x18) = uVar7;
-      puVar3 = (undefined8 *)((longlong)&param_1->m_statuses + lVar12 + 0x38);
+      puVar3 = (undefined8 *)((longlong)&__that->m_statuses + lVar12 + 0x38);
       uVar5 = puVar3[1];
       uVar6 = puVar3[2];
       uVar7 = puVar3[3];
@@ -3405,7 +3392,7 @@ bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
       puVar4[1] = uVar5;
       puVar4[2] = uVar6;
       puVar4[3] = uVar7;
-      puVar3 = (undefined8 *)((longlong)&param_1->m_statuses + lVar12 + 0x58);
+      puVar3 = (undefined8 *)((longlong)&__that->m_statuses + lVar12 + 0x58);
       uVar5 = puVar3[1];
       uVar6 = puVar3[2];
       uVar7 = puVar3[3];
@@ -3415,30 +3402,30 @@ bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
       puVar4[2] = uVar6;
       puVar4[3] = uVar7;
       *(undefined4 *)((longlong)&this->m_statuses + lVar12 + 0x78) =
-           *(undefined4 *)((longlong)&param_1->m_statuses + lVar12 + 0x78);
+           *(undefined4 *)((longlong)&__that->m_statuses + lVar12 + 0x78);
       *(undefined1 *)((longlong)&this->m_statuses + lVar12 + 0x7c) =
-           *(undefined1 *)((longlong)&param_1->m_statuses + lVar12 + 0x7c);
+           *(undefined1 *)((longlong)&__that->m_statuses + lVar12 + 0x7c);
       uVar11 = (int)uVar13 + 1;
       uVar13 = (ulonglong)uVar11;
     } while (uVar11 < (this->m_achievementNames).m_size);
   }
   (this->m_achievementIds).m_size = 0;
-  uVar11 = (param_1->m_achievementIds).m_size;
+  uVar11 = (__that->m_achievementIds).m_size;
   (this->m_achievementIds).m_size = uVar11;
   if (uVar11 != 0) {
     do {
-      (this->m_achievementIds).m_elements[uVar14] = (param_1->m_achievementIds).m_elements[uVar14];
+      (this->m_achievementIds).m_elements[uVar14] = (__that->m_achievementIds).m_elements[uVar14];
       uVar11 = (int)uVar14 + 1;
       uVar14 = (ulonglong)uVar11;
     } while (uVar11 < (this->m_achievementIds).m_size);
   }
-  (this->m_user).m_hasValue = (param_1->m_user).m_hasValue;
-  bdStructUserAccountID::bdStructUserAccountID(&(this->m_user).m_value,&(param_1->m_user).m_value);
-  (this->m_firstPartyUser).m_hasValue = (param_1->m_firstPartyUser).m_hasValue;
+  (this->m_user).m_hasValue = (__that->m_user).m_hasValue;
+  bdStructUserAccountID::bdStructUserAccountID(&(this->m_user).m_value,&(__that->m_user).m_value);
+  (this->m_firstPartyUser).m_hasValue = (__that->m_firstPartyUser).m_hasValue;
   bdStructUserAccountID::bdStructUserAccountID
-            (&(this->m_firstPartyUser).m_value,&(param_1->m_firstPartyUser).m_value);
-  (this->m_platform).m_hasValue = (param_1->m_platform).m_hasValue;
-  (this->m_platform).m_value = (param_1->m_platform).m_value;
+            (&(this->m_firstPartyUser).m_value,&(__that->m_firstPartyUser).m_value);
+  (this->m_platform).m_hasValue = (__that->m_platform).m_hasValue;
+  (this->m_platform).m_value = (__that->m_platform).m_value;
   return this;
 }
 
@@ -3565,170 +3552,170 @@ void __thiscall bdAchievementEventBuffer::~bdAchievementEventBuffer(bdAchievemen
 // 1435EC640  operator=  (line unknown)
 
 Achievement * __thiscall
-bdAchievementClient::Achievement::operator=(Achievement *this,Achievement *param_1)
+bdAchievementClient::Achievement::operator=(Achievement *this,Achievement *__that)
 
 {
-  bdStructFixedSizeArray<bdAchievementProgressTarget,4> *pbVar1;
+  bdStructFixedSizeArray<bdAchievementProgressTarget,4> *a;
   bdStructFixedSizeArray<bdAchievementProgressTarget,4> *this_00;
+  bdStructOptionalObject<unsigned___int64> *pbVar1;
   bdStructOptionalObject<unsigned___int64> *pbVar2;
-  bdStructOptionalObject<unsigned___int64> *pbVar3;
-  bdStructFixedSizeArray<bdAchievementArchetypeParameter,4> *pbVar4;
+  bdStructFixedSizeArray<bdAchievementArchetypeParameter,4> *a_00;
   bdStructFixedSizeArray<bdAchievementArchetypeParameter,4> *this_01;
-  bdStructFixedSizeArray<unsigned___int64,4> *pbVar5;
-  bdStructFixedSizeArray<unsigned___int64,4> *pbVar6;
-  bdStructFixedSizeArray<bdAchievementProgress,4> *pbVar7;
+  bdStructFixedSizeArray<unsigned___int64,4> *pbVar3;
+  bdStructFixedSizeArray<unsigned___int64,4> *pbVar4;
+  bdStructFixedSizeArray<bdAchievementProgress,4> *a_01;
   bdStructFixedSizeArray<bdAchievementProgress,4> *this_02;
-  undefined8 uVar8;
-  undefined8 uVar9;
-  undefined8 uVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  undefined8 uVar5;
+  undefined8 uVar6;
+  undefined8 uVar7;
+  uint uVar8;
+  ulonglong uVar9;
   
   bdReferencable::operator=
             ((bdReferencable *)
              ((this->m_definition).m_name.m_buffer +
              (longlong)*(int *)(*(longlong *)&(this->m_definition).field_0x8 + 4) + -0x10),
              (bdReferencable *)
-             ((param_1->m_definition).m_name.m_buffer +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_definition).field_0x8 + 4) + -0x10));
-  (this->m_definition).m_id = (param_1->m_definition).m_id;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_name.m_buffer + 8);
-  uVar9 = *(undefined8 *)((param_1->m_definition).m_name.m_buffer + 0x10);
-  uVar10 = *(undefined8 *)((param_1->m_definition).m_name.m_buffer + 0x18);
+             ((__that->m_definition).m_name.m_buffer +
+             (longlong)*(int *)(*(longlong *)&(__that->m_definition).field_0x8 + 4) + -0x10));
+  (this->m_definition).m_id = (__that->m_definition).m_id;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_name.m_buffer + 8);
+  uVar6 = *(undefined8 *)((__that->m_definition).m_name.m_buffer + 0x10);
+  uVar7 = *(undefined8 *)((__that->m_definition).m_name.m_buffer + 0x18);
   *(undefined8 *)(this->m_definition).m_name.m_buffer =
-       *(undefined8 *)(param_1->m_definition).m_name.m_buffer;
-  *(undefined8 *)((this->m_definition).m_name.m_buffer + 8) = uVar8;
-  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x10) = uVar9;
-  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x18) = uVar10;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_name.m_buffer + 0x28);
-  uVar9 = *(undefined8 *)((param_1->m_definition).m_name.m_buffer + 0x30);
-  uVar10 = *(undefined8 *)((param_1->m_definition).m_name.m_buffer + 0x38);
+       *(undefined8 *)(__that->m_definition).m_name.m_buffer;
+  *(undefined8 *)((this->m_definition).m_name.m_buffer + 8) = uVar5;
+  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x10) = uVar6;
+  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x18) = uVar7;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_name.m_buffer + 0x28);
+  uVar6 = *(undefined8 *)((__that->m_definition).m_name.m_buffer + 0x30);
+  uVar7 = *(undefined8 *)((__that->m_definition).m_name.m_buffer + 0x38);
   *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x20) =
-       *(undefined8 *)((param_1->m_definition).m_name.m_buffer + 0x20);
-  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x28) = uVar8;
-  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x30) = uVar9;
-  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x38) = uVar10;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_name.m_buffer + 0x48);
-  uVar9 = *(undefined8 *)((param_1->m_definition).m_name.m_buffer + 0x50);
-  uVar10 = *(undefined8 *)((param_1->m_definition).m_name.m_buffer + 0x58);
+       *(undefined8 *)((__that->m_definition).m_name.m_buffer + 0x20);
+  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x28) = uVar5;
+  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x30) = uVar6;
+  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x38) = uVar7;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_name.m_buffer + 0x48);
+  uVar6 = *(undefined8 *)((__that->m_definition).m_name.m_buffer + 0x50);
+  uVar7 = *(undefined8 *)((__that->m_definition).m_name.m_buffer + 0x58);
   *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x40) =
-       *(undefined8 *)((param_1->m_definition).m_name.m_buffer + 0x40);
-  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x48) = uVar8;
-  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x50) = uVar9;
-  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x58) = uVar10;
+       *(undefined8 *)((__that->m_definition).m_name.m_buffer + 0x40);
+  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x48) = uVar5;
+  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x50) = uVar6;
+  *(undefined8 *)((this->m_definition).m_name.m_buffer + 0x58) = uVar7;
   *(undefined4 *)((this->m_definition).m_name.m_buffer + 0x60) =
-       *(undefined4 *)((param_1->m_definition).m_name.m_buffer + 0x60);
-  (this->m_definition).m_name.m_buffer[100] = (param_1->m_definition).m_name.m_buffer[100];
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 8);
+       *(undefined4 *)((__that->m_definition).m_name.m_buffer + 0x60);
+  (this->m_definition).m_name.m_buffer[100] = (__that->m_definition).m_name.m_buffer[100];
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 8);
   *(undefined8 *)(this->m_definition).m_description.m_buffer =
-       *(undefined8 *)(param_1->m_definition).m_description.m_buffer;
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 8) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x18);
+       *(undefined8 *)(__that->m_definition).m_description.m_buffer;
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 8) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x18);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x10) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x10);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x18) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x28);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x10);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x18) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x28);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x20) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x20);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x28) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x38);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x20);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x28) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x38);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x30) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x30);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x38) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x48);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x30);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x38) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x48);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x40) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x40);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x48) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x58);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x40);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x48) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x58);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x50) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x50);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x58) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x68);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x50);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x58) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x68);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x60) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x60);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x68) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x78);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x60);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x68) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x78);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x70) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x70);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x78) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x88);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x70);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x78) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x88);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x80) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x80);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x88) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x98);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x80);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x88) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x98);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x90) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0x90);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x98) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0xa8);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0x90);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0x98) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0xa8);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xa0) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0xa0);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xa8) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0xb8);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0xa0);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xa8) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0xb8);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xb0) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0xb0);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xb8) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 200);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0xb0);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xb8) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 200);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xc0) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0xc0);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 200) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0xd8);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0xc0);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 200) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0xd8);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xd0) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0xd0);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xd8) = uVar8;
-  uVar8 = *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0xe8);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0xd0);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xd8) = uVar5;
+  uVar5 = *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0xe8);
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xe0) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0xe0);
-  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xe8) = uVar8;
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0xe0);
+  *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xe8) = uVar5;
   *(undefined8 *)((this->m_definition).m_description.m_buffer + 0xf0) =
-       *(undefined8 *)((param_1->m_definition).m_description.m_buffer + 0xf0);
+       *(undefined8 *)((__that->m_definition).m_description.m_buffer + 0xf0);
   *(undefined2 *)((this->m_definition).m_description.m_buffer + 0xf8) =
-       *(undefined2 *)((param_1->m_definition).m_description.m_buffer + 0xf8);
+       *(undefined2 *)((__that->m_definition).m_description.m_buffer + 0xf8);
   (this->m_definition).m_description.m_buffer[0xfa] =
-       (param_1->m_definition).m_description.m_buffer[0xfa];
-  (this->m_definition).m_kind = (param_1->m_definition).m_kind;
+       (__that->m_definition).m_description.m_buffer[0xfa];
+  (this->m_definition).m_kind = (__that->m_definition).m_kind;
   bdAchievementTriggers::operator=
-            (&(this->m_definition).m_successTriggers,&(param_1->m_definition).m_successTriggers);
-  (this->m_definition).m_successLimit = (param_1->m_definition).m_successLimit;
+            (&(this->m_definition).m_successTriggers,&(__that->m_definition).m_successTriggers);
+  (this->m_definition).m_successLimit = (__that->m_definition).m_successLimit;
   bdAchievementRelativeTimestamp::operator=
-            (&(this->m_definition).m_successCooldown,&(param_1->m_definition).m_successCooldown);
-  (this->m_definition).m_progressTarget = (param_1->m_definition).m_progressTarget;
-  (this->m_definition).m_requiresClaim = (param_1->m_definition).m_requiresClaim;
-  (this->m_definition).m_requiresActivation = (param_1->m_definition).m_requiresActivation;
+            (&(this->m_definition).m_successCooldown,&(__that->m_definition).m_successCooldown);
+  (this->m_definition).m_progressTarget = (__that->m_definition).m_progressTarget;
+  (this->m_definition).m_requiresClaim = (__that->m_definition).m_requiresClaim;
+  (this->m_definition).m_requiresActivation = (__that->m_definition).m_requiresActivation;
   bdAchievementTriggers::operator=
-            (&(this->m_definition).m_expiryTriggers,&(param_1->m_definition).m_expiryTriggers);
-  pbVar1 = &(param_1->m_definition).m_multiProgressTarget;
+            (&(this->m_definition).m_expiryTriggers,&(__that->m_definition).m_expiryTriggers);
+  a = &(__that->m_definition).m_multiProgressTarget;
   this_00 = &(this->m_definition).m_multiProgressTarget;
-  if (this_00 != pbVar1) {
-    bdStructFixedSizeArray<bdAchievementProgressTarget,4>::copy(this_00,pbVar1);
+  if (this_00 != a) {
+    bdStructFixedSizeArray<bdAchievementProgressTarget,4>::copy(this_00,a);
   }
   bdStructOptionalObject<bdAchievementSchedule>::operator=
-            (&(this->m_definition).m_progressSchedule,&(param_1->m_definition).m_progressSchedule);
+            (&(this->m_definition).m_progressSchedule,&(__that->m_definition).m_progressSchedule);
   bdStructOptionalObject<bdAchievementSchedule>::operator=
-            (&(this->m_definition).m_activationSchedule,
-             &(param_1->m_definition).m_activationSchedule);
-  pbVar2 = &(param_1->m_definition).m_archetypeID;
-  pbVar3 = &(this->m_definition).m_archetypeID;
-  if (pbVar3 != pbVar2) {
-    pbVar3->m_hasValue = pbVar2->m_hasValue;
-    (this->m_definition).m_archetypeID.m_value = (param_1->m_definition).m_archetypeID.m_value;
+            (&(this->m_definition).m_activationSchedule,&(__that->m_definition).m_activationSchedule
+            );
+  pbVar1 = &(__that->m_definition).m_archetypeID;
+  pbVar2 = &(this->m_definition).m_archetypeID;
+  if (pbVar2 != pbVar1) {
+    pbVar2->m_hasValue = pbVar1->m_hasValue;
+    (this->m_definition).m_archetypeID.m_value = (__that->m_definition).m_archetypeID.m_value;
   }
-  pbVar4 = &(param_1->m_definition).m_archetypeParameters;
+  a_00 = &(__that->m_definition).m_archetypeParameters;
   this_01 = &(this->m_definition).m_archetypeParameters;
-  if (this_01 != pbVar4) {
-    bdStructFixedSizeArray<bdAchievementArchetypeParameter,4>::copy(this_01,pbVar4);
+  if (this_01 != a_00) {
+    bdStructFixedSizeArray<bdAchievementArchetypeParameter,4>::copy(this_01,a_00);
   }
-  pbVar5 = &(param_1->m_definition).m_subscribedEvents;
-  pbVar6 = &(this->m_definition).m_subscribedEvents;
-  if (pbVar6 != pbVar5) {
-    uVar11 = (param_1->m_definition).m_subscribedEvents.m_size;
-    uVar12 = 0;
-    (this->m_definition).m_subscribedEvents.m_size = uVar11;
-    if (uVar11 != 0) {
+  pbVar3 = &(__that->m_definition).m_subscribedEvents;
+  pbVar4 = &(this->m_definition).m_subscribedEvents;
+  if (pbVar4 != pbVar3) {
+    uVar8 = (__that->m_definition).m_subscribedEvents.m_size;
+    uVar9 = 0;
+    (this->m_definition).m_subscribedEvents.m_size = uVar8;
+    if (uVar8 != 0) {
       do {
-        pbVar6->m_elements[uVar12] = pbVar5->m_elements[uVar12];
-        uVar11 = (int)uVar12 + 1;
-        uVar12 = (ulonglong)uVar11;
-      } while (uVar11 < (this->m_definition).m_subscribedEvents.m_size);
+        pbVar4->m_elements[uVar9] = pbVar3->m_elements[uVar9];
+        uVar8 = (int)uVar9 + 1;
+        uVar9 = (ulonglong)uVar8;
+      } while (uVar8 < (this->m_definition).m_subscribedEvents.m_size);
     }
   }
   bdReferencable::operator=
@@ -3736,48 +3723,47 @@ bdAchievementClient::Achievement::operator=(Achievement *this,Achievement *param
              ((this->m_state).m_name.m_buffer +
              (longlong)*(int *)(*(longlong *)&(this->m_state).field_0x8 + 4) + -0x10),
              (bdReferencable *)
-             ((param_1->m_state).m_name.m_buffer +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_state).field_0x8 + 4) + -0x10));
-  pbVar7 = &(param_1->m_state).m_multiProgress;
-  (this->m_state).m_id = (param_1->m_state).m_id;
+             ((__that->m_state).m_name.m_buffer +
+             (longlong)*(int *)(*(longlong *)&(__that->m_state).field_0x8 + 4) + -0x10));
+  a_01 = &(__that->m_state).m_multiProgress;
+  (this->m_state).m_id = (__that->m_state).m_id;
   this_02 = &(this->m_state).m_multiProgress;
-  uVar8 = *(undefined8 *)((param_1->m_state).m_name.m_buffer + 8);
-  uVar9 = *(undefined8 *)((param_1->m_state).m_name.m_buffer + 0x10);
-  uVar10 = *(undefined8 *)((param_1->m_state).m_name.m_buffer + 0x18);
-  *(undefined8 *)(this->m_state).m_name.m_buffer = *(undefined8 *)(param_1->m_state).m_name.m_buffer
-  ;
-  *(undefined8 *)((this->m_state).m_name.m_buffer + 8) = uVar8;
-  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x10) = uVar9;
-  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x18) = uVar10;
-  uVar8 = *(undefined8 *)((param_1->m_state).m_name.m_buffer + 0x28);
-  uVar9 = *(undefined8 *)((param_1->m_state).m_name.m_buffer + 0x30);
-  uVar10 = *(undefined8 *)((param_1->m_state).m_name.m_buffer + 0x38);
+  uVar5 = *(undefined8 *)((__that->m_state).m_name.m_buffer + 8);
+  uVar6 = *(undefined8 *)((__that->m_state).m_name.m_buffer + 0x10);
+  uVar7 = *(undefined8 *)((__that->m_state).m_name.m_buffer + 0x18);
+  *(undefined8 *)(this->m_state).m_name.m_buffer = *(undefined8 *)(__that->m_state).m_name.m_buffer;
+  *(undefined8 *)((this->m_state).m_name.m_buffer + 8) = uVar5;
+  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x10) = uVar6;
+  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x18) = uVar7;
+  uVar5 = *(undefined8 *)((__that->m_state).m_name.m_buffer + 0x28);
+  uVar6 = *(undefined8 *)((__that->m_state).m_name.m_buffer + 0x30);
+  uVar7 = *(undefined8 *)((__that->m_state).m_name.m_buffer + 0x38);
   *(undefined8 *)((this->m_state).m_name.m_buffer + 0x20) =
-       *(undefined8 *)((param_1->m_state).m_name.m_buffer + 0x20);
-  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x28) = uVar8;
-  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x30) = uVar9;
-  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x38) = uVar10;
-  uVar8 = *(undefined8 *)((param_1->m_state).m_name.m_buffer + 0x48);
-  uVar9 = *(undefined8 *)((param_1->m_state).m_name.m_buffer + 0x50);
-  uVar10 = *(undefined8 *)((param_1->m_state).m_name.m_buffer + 0x58);
+       *(undefined8 *)((__that->m_state).m_name.m_buffer + 0x20);
+  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x28) = uVar5;
+  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x30) = uVar6;
+  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x38) = uVar7;
+  uVar5 = *(undefined8 *)((__that->m_state).m_name.m_buffer + 0x48);
+  uVar6 = *(undefined8 *)((__that->m_state).m_name.m_buffer + 0x50);
+  uVar7 = *(undefined8 *)((__that->m_state).m_name.m_buffer + 0x58);
   *(undefined8 *)((this->m_state).m_name.m_buffer + 0x40) =
-       *(undefined8 *)((param_1->m_state).m_name.m_buffer + 0x40);
-  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x48) = uVar8;
-  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x50) = uVar9;
-  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x58) = uVar10;
+       *(undefined8 *)((__that->m_state).m_name.m_buffer + 0x40);
+  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x48) = uVar5;
+  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x50) = uVar6;
+  *(undefined8 *)((this->m_state).m_name.m_buffer + 0x58) = uVar7;
   *(undefined4 *)((this->m_state).m_name.m_buffer + 0x60) =
-       *(undefined4 *)((param_1->m_state).m_name.m_buffer + 0x60);
-  (this->m_state).m_name.m_buffer[100] = (param_1->m_state).m_name.m_buffer[100];
-  (this->m_state).m_kind = (param_1->m_state).m_kind;
-  (this->m_state).m_progress = (param_1->m_state).m_progress;
-  (this->m_state).m_progressTarget = (param_1->m_state).m_progressTarget;
-  (this->m_state).m_status = (param_1->m_state).m_status;
-  (this->m_state).m_completionTimestamp = (param_1->m_state).m_completionTimestamp;
-  (this->m_state).m_activationTimestamp = (param_1->m_state).m_activationTimestamp;
-  (this->m_state).m_expirationTimestamp = (param_1->m_state).m_expirationTimestamp;
-  (this->m_state).m_completionCount = (param_1->m_state).m_completionCount;
-  if (this_02 != pbVar7) {
-    bdStructFixedSizeArray<bdAchievementProgress,4>::copy(this_02,pbVar7);
+       *(undefined4 *)((__that->m_state).m_name.m_buffer + 0x60);
+  (this->m_state).m_name.m_buffer[100] = (__that->m_state).m_name.m_buffer[100];
+  (this->m_state).m_kind = (__that->m_state).m_kind;
+  (this->m_state).m_progress = (__that->m_state).m_progress;
+  (this->m_state).m_progressTarget = (__that->m_state).m_progressTarget;
+  (this->m_state).m_status = (__that->m_state).m_status;
+  (this->m_state).m_completionTimestamp = (__that->m_state).m_completionTimestamp;
+  (this->m_state).m_activationTimestamp = (__that->m_state).m_activationTimestamp;
+  (this->m_state).m_expirationTimestamp = (__that->m_state).m_expirationTimestamp;
+  (this->m_state).m_completionCount = (__that->m_state).m_completionCount;
+  if (this_02 != a_01) {
+    bdStructFixedSizeArray<bdAchievementProgress,4>::copy(this_02,a_01);
   }
   return this;
 }
@@ -3786,24 +3772,24 @@ bdAchievementClient::Achievement::operator=(Achievement *this,Achievement *param
 // 1435ECAD0  operator=  (line unknown)
 
 UserAchievements * __thiscall
-bdAchievementClient::UserAchievements::operator=(UserAchievements *this,UserAchievements *param_1)
+bdAchievementClient::UserAchievements::operator=(UserAchievements *this,UserAchievements *__that)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  this->isLoaded = param_1->isLoaded;
-  bdUserAccountID::operator=(&this->firstPartyUser,&param_1->firstPartyUser);
-  this->platform = param_1->platform;
-  if (&this->achievements != &param_1->achievements) {
-    uVar1 = (param_1->achievements).m_size;
+  this->isLoaded = __that->isLoaded;
+  bdUserAccountID::operator=(&this->firstPartyUser,&__that->firstPartyUser);
+  this->platform = __that->platform;
+  if (&this->achievements != &__that->achievements) {
+    uVar1 = (__that->achievements).m_size;
     uVar2 = 0;
     (this->achievements).m_size = uVar1;
     if (uVar1 != 0) {
       do {
         Achievement::operator=
-                  ((this->achievements).m_elements + uVar2,
-                   (param_1->achievements).m_elements + uVar2);
+                  ((this->achievements).m_elements + uVar2,(__that->achievements).m_elements + uVar2
+                  );
         uVar1 = (int)uVar2 + 1;
         uVar2 = (ulonglong)uVar1;
       } while (uVar1 < (this->achievements).m_size);
@@ -3817,26 +3803,26 @@ bdAchievementClient::UserAchievements::operator=(UserAchievements *this,UserAchi
 
 bdAchievementRelativeTimestamp * __thiscall
 bdAchievementRelativeTimestamp::operator=
-          (bdAchievementRelativeTimestamp *this,bdAchievementRelativeTimestamp *param_1)
+          (bdAchievementRelativeTimestamp *this,bdAchievementRelativeTimestamp *__that)
 
 {
   bdReferencable::operator=
             ((bdReferencable *)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)),
-             (bdReferencable *)
-             (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
-  this->m_type = param_1->m_type;
+             (bdReferencable *)(&__that->field_0x8 + *(int *)(*(longlong *)&__that->field_0x8 + 4)))
+  ;
+  this->m_type = __that->m_type;
   bdReferencable::operator=
             ((bdReferencable *)
              (&(this->m_periodParams).field_0x8 +
              *(int *)(*(longlong *)&(this->m_periodParams).field_0x8 + 4)),
              (bdReferencable *)
-             (&(param_1->m_periodParams).field_0x8 +
-             *(int *)(*(longlong *)&(param_1->m_periodParams).field_0x8 + 4)));
-  (this->m_periodParams).m_seconds = (param_1->m_periodParams).m_seconds;
-  (this->m_periodParams).m_minutes = (param_1->m_periodParams).m_minutes;
-  (this->m_periodParams).m_hours = (param_1->m_periodParams).m_hours;
-  (this->m_periodParams).m_days = (param_1->m_periodParams).m_days;
-  (this->m_periodParams).m_weeks = (param_1->m_periodParams).m_weeks;
+             (&(__that->m_periodParams).field_0x8 +
+             *(int *)(*(longlong *)&(__that->m_periodParams).field_0x8 + 4)));
+  (this->m_periodParams).m_seconds = (__that->m_periodParams).m_seconds;
+  (this->m_periodParams).m_minutes = (__that->m_periodParams).m_minutes;
+  (this->m_periodParams).m_hours = (__that->m_periodParams).m_hours;
+  (this->m_periodParams).m_days = (__that->m_periodParams).m_days;
+  (this->m_periodParams).m_weeks = (__that->m_periodParams).m_weeks;
   return this;
 }
 
@@ -3844,7 +3830,7 @@ bdAchievementRelativeTimestamp::operator=
 // 1435ECC20  operator=  (line unknown)
 
 bdAchievementTriggers * __thiscall
-bdAchievementTriggers::operator=(bdAchievementTriggers *this,bdAchievementTriggers *param_1)
+bdAchievementTriggers::operator=(bdAchievementTriggers *this,bdAchievementTriggers *__that)
 
 {
   bdReferencable::operator=
@@ -3852,19 +3838,19 @@ bdAchievementTriggers::operator=(bdAchievementTriggers *this,bdAchievementTrigge
              ((longlong)(this->m_grantProducts).m_elements +
              (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8),
              (bdReferencable *)
-             ((longlong)(param_1->m_grantProducts).m_elements +
-             (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -8));
-  if (&this->m_grantProducts != &param_1->m_grantProducts) {
+             ((longlong)(__that->m_grantProducts).m_elements +
+             (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -8));
+  if (&this->m_grantProducts != &__that->m_grantProducts) {
     bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2>::copy
-              (&this->m_grantProducts,&param_1->m_grantProducts);
+              (&this->m_grantProducts,&__that->m_grantProducts);
   }
-  if (&this->m_grantCurrencies != &param_1->m_grantCurrencies) {
+  if (&this->m_grantCurrencies != &__that->m_grantCurrencies) {
     bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2>::copy
-              (&this->m_grantCurrencies,&param_1->m_grantCurrencies);
+              (&this->m_grantCurrencies,&__that->m_grantCurrencies);
   }
-  if (&this->m_activateAchievements != &param_1->m_activateAchievements) {
+  if (&this->m_activateAchievements != &__that->m_activateAchievements) {
     bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2>::copy
-              (&this->m_activateAchievements,&param_1->m_activateAchievements);
+              (&this->m_activateAchievements,&__that->m_activateAchievements);
   }
   return this;
 }

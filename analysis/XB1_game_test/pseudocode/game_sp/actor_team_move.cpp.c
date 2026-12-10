@@ -51,7 +51,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 void __thiscall AIScriptedInterface::TeamMoveBlocked(AIScriptedInterface *this)
 
 {
-  this->m_pAI->iTeamMoveWaitTime = level.time + 500;
+  this->m_pAI->iTeamMoveWaitTime = ::level.time + 500;
   return;
 }
 
@@ -110,7 +110,7 @@ void __thiscall AIScriptedInterface::TeamMoveBlockedClear(AIScriptedInterface *t
 
 ai_teammove_t __thiscall
 AIScriptedInterface::GetTeamMoveStatus
-          (AIScriptedInterface *this,bool param_1,bool param_2,bool param_3)
+          (AIScriptedInterface *this,bool bUseInterval,bool bAllowGoalPileUp,bool wasMoving)
 
 {
   bool bVar1;
@@ -174,7 +174,7 @@ AIScriptedInterface::GetTeamMoveStatus
 
 void __thiscall
 AIScriptedInterface::MoveAlongPathWithTeam
-          (AIScriptedInterface *this,AI_MOVE_MODE param_1,bool param_2,bool param_3)
+          (AIScriptedInterface *this,AI_MOVE_MODE moveMode,bool bUseInterval,bool bAllowGoalPileUp)
 
 {
   ai_animmode_t aVar1;
@@ -190,7 +190,7 @@ AIScriptedInterface::MoveAlongPathWithTeam
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 != AI_MOVE_RUN) {
+  if (moveMode != AI_MOVE_RUN) {
     AICommonInterface::GetPathFinalGoal((AICommonInterface *)this,&local_38);
   }
   bVar4 = AICommonInterface::HasPath((AICommonInterface *)this);
@@ -250,7 +250,7 @@ AIScriptedInterface::MoveAlongPathWithTeam
   }
   if ((cVar5 != '\0') &&
      ((paVar2 = *ppaVar8, paVar2->goalPosChanged != false ||
-      (*(int *)(paVar2->_padding_ + 0x74) == level.time)))) {
+      (*(int *)(paVar2->_padding_ + 0x74) == ::level.time)))) {
     (paVar2->arrivalInfo).arrivalNotifyRequested = 1;
   }
 LAB_140dd6f35:

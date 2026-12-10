@@ -2,7 +2,7 @@
 
 // 14239E020  R_GetSunAxes  (gfx_d3d/r_sunshadow.cpp:78)
 
-void __cdecl R_GetSunAxes(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
+void __cdecl R_GetSunAxes(vec3_t *sunShadowLightDir,tmat33_t<vec3_t> *sunAxis)
 
 {
   float fVar1;
@@ -12,32 +12,32 @@ void __cdecl R_GetSunAxes(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
   undefined1 auVar5 [16];
   undefined1 auVar6 [64];
   
-  param_2->m[2].v[0] = param_1->v[0];
-  (param_2->_s_1).row2.v[1] = param_1->v[1];
-  (param_2->_s_1).row2.v[2] = param_1->v[2];
+  sunAxis->m[2].v[0] = sunShadowLightDir->v[0];
+  (sunAxis->_s_1).row2.v[1] = sunShadowLightDir->v[1];
+  (sunAxis->_s_1).row2.v[2] = sunShadowLightDir->v[2];
   auVar6 = ZEXT464(0x3f800000);
-  auVar2 = vcmpss_avx(SUB6416(ZEXT464(0x3f666666),0),ZEXT416((uint)ABS((param_2->_s_1).row2.v[2])),1
+  auVar2 = vcmpss_avx(SUB6416(ZEXT464(0x3f666666),0),ZEXT416((uint)ABS((sunAxis->_s_1).row2.v[2])),1
                      );
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
   auVar2 = vblendvps_avx(auVar6._0_16_,auVar4,auVar2);
-  auVar5 = vcmpss_avx(SUB6416(ZEXT464(0x3f666666),0),ZEXT416((uint)ABS((param_2->_s_1).row2.v[2])),1
+  auVar5 = vcmpss_avx(SUB6416(ZEXT464(0x3f666666),0),ZEXT416((uint)ABS((sunAxis->_s_1).row2.v[2])),1
                      );
   auVar5 = vblendvps_avx(auVar4,auVar6._0_16_,auVar5);
-  param_2->m[1].v[0] = auVar5._0_4_;
-  (param_2->_s_1).row1.v[1] = 0.0;
-  (param_2->_s_1).row1.v[2] = auVar2._0_4_;
-  Vec3Cross(param_2->m + 1,param_2->m + 2,param_2->m);
-  fVar1 = *(float *)param_2;
-  auVar5 = ZEXT416((uint)SQRT(fVar1 * fVar1 + (param_2->_s_1).row0.v[1] * (param_2->_s_1).row0.v[1]
-                              + (param_2->_s_1).row0.v[2] * (param_2->_s_1).row0.v[2]));
+  sunAxis->m[1].v[0] = auVar5._0_4_;
+  (sunAxis->_s_1).row1.v[1] = 0.0;
+  (sunAxis->_s_1).row1.v[2] = auVar2._0_4_;
+  Vec3Cross(sunAxis->m + 1,sunAxis->m + 2,sunAxis->m);
+  fVar1 = *(float *)sunAxis;
+  auVar5 = ZEXT416((uint)SQRT(fVar1 * fVar1 + (sunAxis->_s_1).row0.v[1] * (sunAxis->_s_1).row0.v[1]
+                              + (sunAxis->_s_1).row0.v[2] * (sunAxis->_s_1).row0.v[2]));
   auVar2 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar5,auVar6._0_16_,auVar2);
   fVar3 = auVar6._0_4_ / auVar2._0_4_;
-  *(float *)param_2 = fVar1 * fVar3;
-  (param_2->_s_1).row0.v[1] = fVar3 * (param_2->_s_1).row0.v[1];
-  (param_2->_s_1).row0.v[2] = fVar3 * (param_2->_s_1).row0.v[2];
-  Vec3Cross(param_2->m + 2,param_2->m,param_2->m + 1);
+  *(float *)sunAxis = fVar1 * fVar3;
+  (sunAxis->_s_1).row0.v[1] = fVar3 * (sunAxis->_s_1).row0.v[1];
+  (sunAxis->_s_1).row0.v[2] = fVar3 * (sunAxis->_s_1).row0.v[2];
+  Vec3Cross(sunAxis->m + 2,sunAxis->m,sunAxis->m + 1);
   return;
 }
 
@@ -221,7 +221,7 @@ void __cdecl R_SunShadowCache_Flush(void)
 
 // 1423A36B0  R_SunShadowCache_CheckEntryBoundsOverlap  (gfx_d3d/r_sunshadow.cpp:202)
 
-bool __cdecl R_SunShadowCache_CheckEntryBoundsOverlap(GfxCachedSunShadow *param_1,Bounds *param_2)
+bool __cdecl R_SunShadowCache_CheckEntryBoundsOverlap(GfxCachedSunShadow *entry,Bounds *worldBounds)
 
 {
   undefined1 auVar1 [32];
@@ -235,37 +235,37 @@ bool __cdecl R_SunShadowCache_CheckEntryBoundsOverlap(GfxCachedSunShadow *param_
   float fVar9;
   float fVar10;
   float fVar11;
+  float max;
   float fVar12;
   float fVar13;
-  float fVar14;
   
-  fVar9 = (param_2->midPoint).v[0] - (param_1->viewParms).camera.origin.v[0];
-  (param_2->midPoint).v[0] = fVar9;
-  fVar11 = (param_2->midPoint).v[1] - (param_1->viewParms).camera.origin.v[1];
-  (param_2->midPoint).v[1] = fVar11;
-  fVar10 = (param_2->midPoint).v[2] - (param_1->viewParms).camera.origin.v[2];
-  (param_2->midPoint).v[2] = fVar10;
-  fVar12 = 1.0;
-  auVar1 = *(undefined1 (*) [32])&(param_1->viewParms).viewProjectionMatrix.m;
+  fVar9 = (worldBounds->midPoint).v[0] - (entry->viewParms).camera.origin.v[0];
+  (worldBounds->midPoint).v[0] = fVar9;
+  fVar11 = (worldBounds->midPoint).v[1] - (entry->viewParms).camera.origin.v[1];
+  (worldBounds->midPoint).v[1] = fVar11;
+  fVar10 = (worldBounds->midPoint).v[2] - (entry->viewParms).camera.origin.v[2];
+  (worldBounds->midPoint).v[2] = fVar10;
+  max = 1.0;
+  auVar1 = *(undefined1 (*) [32])&(entry->viewParms).viewProjectionMatrix.m;
   auVar3 = vshufps_avx(auVar1._0_16_,auVar1._0_16_,0x55);
-  auVar2 = *(undefined1 (*) [32])((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x20);
+  auVar2 = *(undefined1 (*) [32])((longlong)&(entry->viewParms).viewProjectionMatrix.m + 0x20);
   fVar9 = auVar1._16_4_ * fVar11 + auVar1._0_4_ * fVar9 + auVar2._0_4_ * fVar10 + auVar2._16_4_;
   auVar4 = vshufps_avx(auVar1._16_16_,auVar1._16_16_,0x55);
   auVar5 = vshufps_avx(auVar2._0_16_,auVar2._0_16_,0x55);
   auVar6 = vshufps_avx(auVar2._16_16_,auVar2._16_16_,0x55);
-  fVar11 = auVar3._0_4_ * (param_2->midPoint).v[0] + auVar4._0_4_ * (param_2->midPoint).v[1] +
-           auVar5._0_4_ * fVar10 + auVar6._0_4_;
-  fVar10 = ABS(auVar1._16_4_ * (param_2->halfSize).v[1]) +
-           ABS(auVar1._0_4_ * (param_2->halfSize).v[0]) +
-           ABS(auVar2._0_4_ * (param_2->halfSize).v[2]);
-  fVar13 = ABS(auVar4._0_4_ * (param_2->halfSize).v[1]) +
-           ABS(auVar3._0_4_ * (param_2->halfSize).v[0]) +
-           ABS(auVar5._0_4_ * (param_2->halfSize).v[2]);
-  fVar14 = 0.0;
+  fVar11 = auVar3._0_4_ * (worldBounds->midPoint).v[0] + auVar4._0_4_ * (worldBounds->midPoint).v[1]
+           + auVar5._0_4_ * fVar10 + auVar6._0_4_;
+  fVar10 = ABS(auVar1._16_4_ * (worldBounds->halfSize).v[1]) +
+           ABS(auVar1._0_4_ * (worldBounds->halfSize).v[0]) +
+           ABS(auVar2._0_4_ * (worldBounds->halfSize).v[2]);
+  fVar12 = ABS(auVar4._0_4_ * (worldBounds->halfSize).v[1]) +
+           ABS(auVar3._0_4_ * (worldBounds->halfSize).v[0]) +
+           ABS(auVar5._0_4_ * (worldBounds->halfSize).v[2]);
+  fVar13 = 0.0;
   fVar8 = I_fclamp(fVar9 - fVar10,0.0,1.0);
-  fVar9 = I_fclamp(fVar10 + fVar9,0.0,fVar12);
-  fVar10 = I_fclamp(fVar11 - fVar13,0.0,fVar12);
-  fVar11 = I_fclamp(fVar13 + fVar11,0.0,fVar12);
+  fVar9 = I_fclamp(fVar10 + fVar9,0.0,max);
+  fVar10 = I_fclamp(fVar11 - fVar12,0.0,max);
+  fVar11 = I_fclamp(fVar12 + fVar11,0.0,max);
   if (fVar9 < fVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0xd8,
@@ -276,13 +276,13 @@ bool __cdecl R_SunShadowCache_CheckEntryBoundsOverlap(GfxCachedSunShadow *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,"(minY <= maxY)","%s");
   }
-  if (fVar8 < fVar14) {
+  if (fVar8 < fVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0xda,
                        ASSERT_TYPE_ASSERT,"(minX >= 0.0f)","%s");
   }
-  if (fVar14 <= fVar10) {
-    if ((fVar9 - fVar8 <= fVar14) || (fVar11 - fVar10 <= fVar14)) {
+  if (fVar13 <= fVar10) {
+    if ((fVar9 - fVar8 <= fVar13) || (fVar11 - fVar10 <= fVar13)) {
       bVar7 = false;
     }
     else {
@@ -318,9 +318,9 @@ void __cdecl R_ProcessWorldTransientRefreshQueued(void)
   float fVar15;
   float fVar16;
   undefined1 in_ZMM7 [64];
-  float fVar17;
+  float max;
   undefined1 in_ZMM13 [64];
-  float fVar18;
+  float min;
   CL_TransientsWorldMP_TransientChangedVisibleIterator local_f8;
   float local_e8;
   float fStack_e4;
@@ -339,7 +339,7 @@ void __cdecl R_ProcessWorldTransientRefreshQueued(void)
   if (bVar8) {
     local_48 = in_ZMM7._0_16_;
     local_a8 = in_ZMM13._0_16_;
-    fVar18 = 0.0;
+    min = 0.0;
     do {
       pBVar9 = CL_TransientsWorldMP_TransientChangedVisibleIterator::GetCurrentBounds(&local_f8);
       pfVar10 = s_gfxCachedSunShadowStore[0].viewParms.camera.origin.v + 2;
@@ -365,14 +365,14 @@ void __cdecl R_ProcessWorldTransientRefreshQueued(void)
           local_d8._4_4_ = (float)((ulonglong)uVar1 >> 0x20);
           fVar14 = ABS(auVar2._0_4_ * fStack_dc) + ABS((float)uVar1 * auVar2._16_4_) +
                    ABS(auVar3._0_4_ * local_d8._4_4_);
-          fVar17 = 1.0;
+          max = 1.0;
           fVar16 = ABS(auVar4._0_4_ * fStack_dc) + ABS((float)uVar1 * auVar5._0_4_) +
                    ABS(auVar7._0_4_ * local_d8._4_4_);
           local_d8 = uVar1;
-          fVar12 = I_fclamp(fVar13 - fVar14,fVar18,1.0);
-          fVar13 = I_fclamp(fVar14 + fVar13,fVar18,fVar17);
-          fVar14 = I_fclamp(fVar15 - fVar16,fVar18,fVar17);
-          fVar15 = I_fclamp(fVar16 + fVar15,fVar18,fVar17);
+          fVar12 = I_fclamp(fVar13 - fVar14,min,1.0);
+          fVar13 = I_fclamp(fVar14 + fVar13,min,max);
+          fVar14 = I_fclamp(fVar15 - fVar16,min,max);
+          fVar15 = I_fclamp(fVar16 + fVar15,min,max);
           if (fVar13 < fVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0xd8
@@ -383,17 +383,17 @@ void __cdecl R_ProcessWorldTransientRefreshQueued(void)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0xd9
                                ,ASSERT_TYPE_ASSERT,"(minY <= maxY)","%s");
           }
-          if (fVar12 < fVar18) {
+          if (fVar12 < min) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0xda
                                ,ASSERT_TYPE_ASSERT,"(minX >= 0.0f)","%s");
           }
-          if (fVar14 < fVar18) {
+          if (fVar14 < min) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0xdb
                                ,ASSERT_TYPE_ASSERT,"(minY >= 0.0f)","%s");
           }
-          if ((fVar18 < fVar13 - fVar12) && (fVar18 < fVar15 - fVar14)) {
+          if ((min < fVar13 - fVar12) && (min < fVar15 - fVar14)) {
             *(undefined1 *)((longlong)pfVar10 + 0x7a) = 1;
           }
         }
@@ -709,21 +709,21 @@ void __cdecl R_ForceRefreshCachedSunShadowData(void)
 // 1423A0B80  R_ReferenceSunShadowCacheEntry  (gfx_d3d/r_sunshadow.cpp:333)
 // global s_gfxCachedSunShadowListHead 1541ef110 HighGlobal GfxCachedSunShadow * (8)
 
-void __cdecl R_ReferenceSunShadowCacheEntry(GfxCachedSunShadow *param_1)
+void __cdecl R_ReferenceSunShadowCacheEntry(GfxCachedSunShadow *entry)
 
 {
   GfxCachedSunShadow *pGVar1;
   
   pGVar1 = s_gfxCachedSunShadowListHead;
-  if (param_1 != s_gfxCachedSunShadowListHead) {
-    s_gfxCachedSunShadowListHead = param_1;
-    param_1->prev->next = param_1->next;
-    param_1->next->prev = param_1->prev;
-    param_1->next = pGVar1;
+  if (entry != s_gfxCachedSunShadowListHead) {
+    s_gfxCachedSunShadowListHead = entry;
+    entry->prev->next = entry->next;
+    entry->next->prev = entry->prev;
+    entry->next = pGVar1;
     pGVar1 = pGVar1->prev;
-    param_1->prev = pGVar1;
-    pGVar1->next = param_1;
-    param_1->next->prev = param_1;
+    entry->prev = pGVar1;
+    pGVar1->next = entry;
+    entry->next->prev = entry;
   }
   return;
 }
@@ -735,24 +735,25 @@ void __cdecl R_ReferenceSunShadowCacheEntry(GfxCachedSunShadow *param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
 GfxDrawListType __cdecl
-R_GetCachedDrawListIndexForSunShadowPartition(GfxSunShadow *param_1,uint param_2)
+R_GetCachedDrawListIndexForSunShadowPartition(GfxSunShadow *sunShadow,uint partitionIndex)
 
 {
   bool bVar1;
   
-  if (param_1 == (GfxSunShadow *)0x0) {
+  if (sunShadow == (GfxSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x178,
                        ASSERT_TYPE_ASSERT,"(sunShadow)","%s");
   }
-  bVar1 = R_IsCachedSunShadowPartition(param_1,param_2);
+  bVar1 = R_IsCachedSunShadowPartition(sunShadow,partitionIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x179,
                        ASSERT_TYPE_ASSERT,
                        "(R_IsCachedSunShadowPartition( sunShadow, partitionIndex ))","%s");
   }
-  return (param_2 - param_1->firstCachedSunShadowPartition) * 10 + DRAWLIST_SUNSHADOW_0_CACHED_0;
+  return (partitionIndex - sunShadow->firstCachedSunShadowPartition) * 10 +
+         DRAWLIST_SUNSHADOW_0_CACHED_0;
 }
 
 
@@ -761,31 +762,30 @@ R_GetCachedDrawListIndexForSunShadowPartition(GfxSunShadow *param_1,uint param_2
 
 GfxCachedSunShadow * __cdecl
 R_FindSunShadowCacheEntry
-          (uint param_1,vec3_t *param_2,float param_3,float param_4,int param_5,int param_6,
-          float param_7,float param_8,GfxSunShadowCachePolicy param_9)
+          (uint partitionIndex,vec3_t *sunShadowLightDir,float nearClip,float farClip,int gridX,
+          int gridY,float gridSize,float cachedLODRefDistance,GfxSunShadowCachePolicy cachePolicy)
 
 {
-  GfxCachedSunShadow *pGVar1;
+  GfxCachedSunShadow *entry;
   
-  pGVar1 = s_gfxCachedSunShadowListHead;
-  while (((((pGVar1->gridX != param_5 || (pGVar1->gridY != param_6)) ||
-           (param_7 != pGVar1->gridSize)) ||
-          ((((param_8 != pGVar1->cachedLODRefDistance ||
-             (param_2->v[0] != (pGVar1->sunShadowLightDir).v[0])) ||
-            ((param_2->v[1] != (pGVar1->sunShadowLightDir).v[1] ||
-             ((param_2->v[2] != (pGVar1->sunShadowLightDir).v[2] || (param_3 != pGVar1->nearClip))))
-            )) || (param_4 != pGVar1->farClip)))) ||
-         (((pGVar1->bspOnly != (bool)((byte)param_9 & 1) || (pGVar1->partitionIndex != param_1)) ||
-          (pGVar1->inProcessing != false))))) {
-    pGVar1 = pGVar1->next;
-    if (pGVar1 == s_gfxCachedSunShadowListHead) {
+  entry = s_gfxCachedSunShadowListHead;
+  while (((((entry->gridX != gridX || (entry->gridY != gridY)) || (gridSize != entry->gridSize)) ||
+          ((((cachedLODRefDistance != entry->cachedLODRefDistance ||
+             (sunShadowLightDir->v[0] != (entry->sunShadowLightDir).v[0])) ||
+            ((sunShadowLightDir->v[1] != (entry->sunShadowLightDir).v[1] ||
+             ((sunShadowLightDir->v[2] != (entry->sunShadowLightDir).v[2] ||
+              (nearClip != entry->nearClip)))))) || (farClip != entry->farClip)))) ||
+         (((entry->bspOnly != (bool)((byte)cachePolicy & 1) ||
+           (entry->partitionIndex != partitionIndex)) || (entry->inProcessing != false))))) {
+    entry = entry->next;
+    if (entry == s_gfxCachedSunShadowListHead) {
       return (GfxCachedSunShadow *)0x0;
     }
   }
-  if ((param_9 >> 1 & 1) != 0) {
-    R_ReferenceSunShadowCacheEntry(pGVar1);
+  if ((cachePolicy >> 1 & 1) != 0) {
+    R_ReferenceSunShadowCacheEntry(entry);
   }
-  return pGVar1;
+  return entry;
 }
 
 
@@ -812,24 +812,24 @@ R_FindSunShadowCacheEntry
 
 GfxCachedSunShadow * __cdecl
 R_SunShadowAllocateStaticEntry
-          (GfxBackEndData *param_1,uint param_2,vec3_t *param_3,int param_4,int param_5,
-          float param_6,float param_7,float param_8,int param_9,int param_10,GfxViewInfo *param_11,
-          int *param_12)
+          (GfxBackEndData *data,uint partitionIndex,vec3_t *sunShadowLightDir,int gridX,int gridY,
+          float gridSize,float sampleSize,float cachedLODRefDistance,int x0,int y0,
+          GfxViewInfo *viewInfo,int *outValidEntryCount)
 
 {
-  float *pfVar1;
-  float *pfVar2;
-  GfxMatrix *pGVar3;
-  GfxCachedSunShadow *pGVar4;
+  float *outFarClip;
+  float *outNearClip;
+  GfxMatrix *in2;
+  GfxCachedSunShadow *pGVar1;
+  float fVar2;
+  float fVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
-  uint uVar11;
-  uint uVar12;
-  uint uVar13;
+  uint uVar8;
+  uint uVar9;
+  uint uVar10;
   undefined1 auStackY_158 [32];
   undefined1 local_128 [40];
   undefined8 uStack_100;
@@ -839,161 +839,160 @@ R_SunShadowAllocateStaticEntry
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_158;
-  pGVar4 = (GfxCachedSunShadow *)0x0;
-  while ((pGVar4 == (GfxCachedSunShadow *)0x0 || (pGVar4->inProcessing != false))) {
+  pGVar1 = (GfxCachedSunShadow *)0x0;
+  while ((pGVar1 == (GfxCachedSunShadow *)0x0 || (pGVar1->inProcessing != false))) {
     s_gfxCachedSunShadowListHead = s_gfxCachedSunShadowListHead->prev;
-    pGVar4 = s_gfxCachedSunShadowListHead;
+    pGVar1 = s_gfxCachedSunShadowListHead;
   }
-  *param_12 = *param_12 + -1;
-  (pGVar4->sunShadowLightDir).v[0] = param_3->v[0];
-  (pGVar4->sunShadowLightDir).v[1] = param_3->v[1];
-  (pGVar4->sunShadowLightDir).v[2] = param_3->v[2];
-  pGVar4->cachedLODRefDistance = param_8;
+  *outValidEntryCount = *outValidEntryCount + -1;
+  (pGVar1->sunShadowLightDir).v[0] = sunShadowLightDir->v[0];
+  (pGVar1->sunShadowLightDir).v[1] = sunShadowLightDir->v[1];
+  (pGVar1->sunShadowLightDir).v[2] = sunShadowLightDir->v[2];
+  pGVar1->cachedLODRefDistance = cachedLODRefDistance;
   local_e8[0] = 0x300;
   local_e8[1] = 0x400;
   local_e8[2] = 0x600;
   local_e8[3] = 0x800;
-  pGVar4->gridSize = param_6;
-  pGVar4->gridX = param_4;
-  pGVar4->gridY = param_5;
+  pGVar1->gridSize = gridSize;
+  pGVar1->gridX = gridX;
+  pGVar1->gridY = gridY;
   local_e8[2] = local_e8[(int)rg.shadowMapResolutionIndex] >> 1;
-  local_e8[1] = (pGVar4->cachedSunShadowIndex >> 3) * local_e8[2];
-  local_e8[0] = (pGVar4->cachedSunShadowIndex & 7) * local_e8[2];
-  (pGVar4->viewport).x = local_e8[0];
-  (pGVar4->viewport).y = local_e8[1];
-  (pGVar4->viewport).width = local_e8[2];
-  (pGVar4->viewport).height = local_e8[2];
+  local_e8[1] = (pGVar1->cachedSunShadowIndex >> 3) * local_e8[2];
+  local_e8[0] = (pGVar1->cachedSunShadowIndex & 7) * local_e8[2];
+  (pGVar1->viewport).x = local_e8[0];
+  (pGVar1->viewport).y = local_e8[1];
+  (pGVar1->viewport).width = local_e8[2];
+  (pGVar1->viewport).height = local_e8[2];
   local_e8[3] = local_e8[2];
-  R_GetSunAxes(param_3,(tmat33_t<vec3_t> *)local_128);
-  pGVar4->planes[0].coeffs.v[0] = (float)local_128._0_4_;
-  pGVar4->planes[0].coeffs.v[1] = (float)local_128._4_4_;
-  pGVar4->planes[0].coeffs.v[2] = (float)local_128._8_4_;
-  pGVar4->planes[0].coeffs.v[3] = (float)-param_4 * param_6;
-  fVar8 = -(float)local_128._0_4_;
-  pGVar4->planes[1].coeffs.v[0] = fVar8;
-  fVar9 = -(float)local_128._4_4_;
-  pGVar4->planes[1].coeffs.v[1] = fVar9;
-  fVar10 = -(float)local_128._8_4_;
-  pGVar4->planes[1].coeffs.v[2] = fVar10;
-  pGVar4->planes[1].coeffs.v[3] = (float)(param_4 + 1) * param_6;
-  pGVar4->planes[2].coeffs.v[0] = (float)local_128._12_4_;
-  pGVar4->planes[2].coeffs.v[1] = (float)local_128._16_4_;
-  pGVar4->planes[2].coeffs.v[2] = (float)local_128._20_4_;
-  pGVar4->planes[2].coeffs.v[3] = (float)-param_5 * param_6;
-  pGVar4->planes[3].coeffs.v[0] = -(float)local_128._12_4_;
-  pGVar4->planes[3].coeffs.v[1] = -(float)local_128._16_4_;
-  pGVar4->planes[3].coeffs.v[2] = -(float)local_128._20_4_;
-  pGVar4->planes[3].coeffs.v[3] = (float)(param_5 + 1) * param_6;
-  *(undefined4 *)&(pGVar4->viewParms).viewMatrix.m = local_128._0_4_;
-  *(undefined4 *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 0x10) = local_128._4_4_;
-  *(undefined4 *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 0x20) = local_128._8_4_;
-  *(undefined8 *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 0x30) = 0;
-  pfVar1 = &pGVar4->farClip;
-  *(undefined4 *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 4) = local_128._12_4_;
-  *(undefined4 *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 0x14) = local_128._16_4_;
-  *(undefined4 *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 0x24) = local_128._20_4_;
-  uVar11 = local_128._24_4_ ^ 0x80000000;
-  *(uint *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 8) = uVar11;
-  uVar12 = local_128._28_4_ ^ 0x80000000;
-  *(uint *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 0x18) = uVar12;
-  uVar13 = local_128._32_4_ ^ 0x80000000;
-  *(uint *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 0x28) = uVar13;
-  *(undefined4 *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 0x38) = 0;
-  *(undefined4 *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 0xc) = 0;
-  *(undefined4 *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 0x1c) = 0;
-  *(undefined4 *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 0x2c) = 0;
-  pfVar2 = &pGVar4->nearClip;
-  *(undefined4 *)((longlong)&(pGVar4->viewParms).viewMatrix.m + 0x3c) = 0x3f800000;
+  R_GetSunAxes(sunShadowLightDir,(tmat33_t<vec3_t> *)local_128);
+  pGVar1->planes[0].coeffs.v[0] = (float)local_128._0_4_;
+  pGVar1->planes[0].coeffs.v[1] = (float)local_128._4_4_;
+  pGVar1->planes[0].coeffs.v[2] = (float)local_128._8_4_;
+  pGVar1->planes[0].coeffs.v[3] = (float)-gridX * gridSize;
+  fVar5 = -(float)local_128._0_4_;
+  pGVar1->planes[1].coeffs.v[0] = fVar5;
+  fVar6 = -(float)local_128._4_4_;
+  pGVar1->planes[1].coeffs.v[1] = fVar6;
+  fVar7 = -(float)local_128._8_4_;
+  pGVar1->planes[1].coeffs.v[2] = fVar7;
+  pGVar1->planes[1].coeffs.v[3] = (float)(gridX + 1) * gridSize;
+  pGVar1->planes[2].coeffs.v[0] = (float)local_128._12_4_;
+  pGVar1->planes[2].coeffs.v[1] = (float)local_128._16_4_;
+  pGVar1->planes[2].coeffs.v[2] = (float)local_128._20_4_;
+  pGVar1->planes[2].coeffs.v[3] = (float)-gridY * gridSize;
+  pGVar1->planes[3].coeffs.v[0] = -(float)local_128._12_4_;
+  pGVar1->planes[3].coeffs.v[1] = -(float)local_128._16_4_;
+  pGVar1->planes[3].coeffs.v[2] = -(float)local_128._20_4_;
+  pGVar1->planes[3].coeffs.v[3] = (float)(gridY + 1) * gridSize;
+  *(undefined4 *)&(pGVar1->viewParms).viewMatrix.m = local_128._0_4_;
+  *(undefined4 *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 0x10) = local_128._4_4_;
+  *(undefined4 *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 0x20) = local_128._8_4_;
+  *(undefined8 *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 0x30) = 0;
+  outFarClip = &pGVar1->farClip;
+  *(undefined4 *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 4) = local_128._12_4_;
+  *(undefined4 *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 0x14) = local_128._16_4_;
+  *(undefined4 *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 0x24) = local_128._20_4_;
+  uVar8 = local_128._24_4_ ^ 0x80000000;
+  *(uint *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 8) = uVar8;
+  uVar9 = local_128._28_4_ ^ 0x80000000;
+  *(uint *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 0x18) = uVar9;
+  uVar10 = local_128._32_4_ ^ 0x80000000;
+  *(uint *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 0x28) = uVar10;
+  *(undefined4 *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 0x38) = 0;
+  *(undefined4 *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 0xc) = 0;
+  *(undefined4 *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 0x1c) = 0;
+  *(undefined4 *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 0x2c) = 0;
+  outNearClip = &pGVar1->nearClip;
+  *(undefined4 *)((longlong)&(pGVar1->viewParms).viewMatrix.m + 0x3c) = 0x3f800000;
   if (rg.useCompressedSunShadowClipPlanes == false) {
-    *pfVar2 = (param_1->sunShadow).nearClip;
-    *pfVar1 = (param_1->sunShadow).farClip;
-    fVar5 = (float)local_128._12_4_;
-    fVar6 = (float)local_128._16_4_;
-    fVar7 = (float)local_128._20_4_;
+    *outNearClip = (data->sunShadow).nearClip;
+    *outFarClip = (data->sunShadow).farClip;
+    fVar2 = (float)local_128._12_4_;
+    fVar3 = (float)local_128._16_4_;
+    fVar4 = (float)local_128._20_4_;
   }
   else {
     R_CompressedSunShadow_GetCacheEntryClipPlanes
-              (&param_1->sunShadow,pGVar4->gridX,pGVar4->gridY,param_7,pfVar2,pfVar1);
-    fVar5 = (float)local_128._12_4_;
-    fVar6 = (float)local_128._16_4_;
-    fVar7 = (float)local_128._20_4_;
+              (&data->sunShadow,pGVar1->gridX,pGVar1->gridY,sampleSize,outNearClip,outFarClip);
+    fVar2 = (float)local_128._12_4_;
+    fVar3 = (float)local_128._16_4_;
+    fVar4 = (float)local_128._20_4_;
   }
-  pGVar3 = &(pGVar4->viewParms).projectionMatrix;
+  in2 = &(pGVar1->viewParms).projectionMatrix;
   local_128._0_8_ = 0;
   local_128._8_8_ = 0;
   local_128._16_8_ = 0;
   local_128._24_8_ = 0;
-  *(undefined8 *)&pGVar3->m = 0;
-  *(undefined8 *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 8) = 0;
-  *(undefined8 *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x10) = 0;
-  *(undefined8 *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x18) = 0;
+  *(undefined8 *)&in2->m = 0;
+  *(undefined8 *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 8) = 0;
+  *(undefined8 *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x10) = 0;
+  *(undefined8 *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x18) = 0;
   local_128._32_8_ = 0;
   uStack_100 = 0;
   uStack_f8 = 0;
   uStack_f0 = 0;
-  *(undefined8 *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x20) = 0;
-  *(undefined8 *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x28) = 0;
-  *(undefined8 *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x30) = 0;
-  *(undefined8 *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x38) = 0;
-  *(float *)&pGVar3->m = 2.0 / param_6;
-  *(float *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x30) = (float)(param_4 * -2) - 1.0
-  ;
-  *(float *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x14) = 2.0 / param_6;
-  *(float *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x34) = (float)(param_5 * -2) - 1.0
-  ;
-  *(float *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x28) = -1.0 / (*pfVar1 - *pfVar2);
-  *(float *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x38) =
-       *pfVar1 / (*pfVar1 - *pfVar2);
-  *(undefined4 *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x3c) = 0x3f800000;
-  *(undefined8 *)&(pGVar4->viewParms).camera.origin = 0;
-  (pGVar4->viewParms).camera.origin.v[2] = 0.0;
-  *(uint *)&(pGVar4->viewParms).camera.axis = uVar11;
-  *(uint *)((longlong)&(pGVar4->viewParms).camera.axis + 4) = uVar12;
-  *(uint *)((longlong)&(pGVar4->viewParms).camera.axis + 8) = uVar13;
-  *(float *)((longlong)&(pGVar4->viewParms).camera.axis + 0xc) = fVar8;
-  *(float *)((longlong)&(pGVar4->viewParms).camera.axis + 0x10) = fVar9;
-  *(float *)((longlong)&(pGVar4->viewParms).camera.axis + 0x14) = fVar10;
-  *(float *)((longlong)&(pGVar4->viewParms).camera.axis + 0x18) = fVar5;
-  *(float *)((longlong)&(pGVar4->viewParms).camera.axis + 0x1c) = fVar6;
-  *(float *)((longlong)&(pGVar4->viewParms).camera.axis + 0x20) = fVar7;
-  (pGVar4->viewParms).camera.field2_0x30 = (GfxCamera_u_48)0x0;
-  (pGVar4->viewParms).camera.depthHackFoV.tanHalfFovX = 0.0;
-  (pGVar4->viewParms).camera.depthHackFoV.tanHalfFovY = 0.0;
-  (pGVar4->viewParms).camera.zPlanes[0] = 0.0;
-  (pGVar4->viewParms).camera.zPlanes[1] =
-       *(float *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x38);
-  (pGVar4->viewParms).camera.zPlanes[2] = 0.0;
-  (pGVar4->viewParms).camera.zPlanes[3] =
-       *(float *)((longlong)&(pGVar4->viewParms).projectionMatrix.m + 0x38);
+  *(undefined8 *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x20) = 0;
+  *(undefined8 *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x28) = 0;
+  *(undefined8 *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x30) = 0;
+  *(undefined8 *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x38) = 0;
+  *(float *)&in2->m = 2.0 / gridSize;
+  *(float *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x30) = (float)(gridX * -2) - 1.0;
+  *(float *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x14) = 2.0 / gridSize;
+  *(float *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x34) = (float)(gridY * -2) - 1.0;
+  *(float *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x28) =
+       -1.0 / (*outFarClip - *outNearClip);
+  *(float *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x38) =
+       *outFarClip / (*outFarClip - *outNearClip);
+  *(undefined4 *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x3c) = 0x3f800000;
+  *(undefined8 *)&(pGVar1->viewParms).camera.origin = 0;
+  (pGVar1->viewParms).camera.origin.v[2] = 0.0;
+  *(uint *)&(pGVar1->viewParms).camera.axis = uVar8;
+  *(uint *)((longlong)&(pGVar1->viewParms).camera.axis + 4) = uVar9;
+  *(uint *)((longlong)&(pGVar1->viewParms).camera.axis + 8) = uVar10;
+  *(float *)((longlong)&(pGVar1->viewParms).camera.axis + 0xc) = fVar5;
+  *(float *)((longlong)&(pGVar1->viewParms).camera.axis + 0x10) = fVar6;
+  *(float *)((longlong)&(pGVar1->viewParms).camera.axis + 0x14) = fVar7;
+  *(float *)((longlong)&(pGVar1->viewParms).camera.axis + 0x18) = fVar2;
+  *(float *)((longlong)&(pGVar1->viewParms).camera.axis + 0x1c) = fVar3;
+  *(float *)((longlong)&(pGVar1->viewParms).camera.axis + 0x20) = fVar4;
+  (pGVar1->viewParms).camera.field2_0x30 = (GfxCamera_u_48)0x0;
+  (pGVar1->viewParms).camera.depthHackFoV.tanHalfFovX = 0.0;
+  (pGVar1->viewParms).camera.depthHackFoV.tanHalfFovY = 0.0;
+  (pGVar1->viewParms).camera.zPlanes[0] = 0.0;
+  (pGVar1->viewParms).camera.zPlanes[1] =
+       *(float *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x38);
+  (pGVar1->viewParms).camera.zPlanes[2] = 0.0;
+  (pGVar1->viewParms).camera.zPlanes[3] =
+       *(float *)((longlong)&(pGVar1->viewParms).projectionMatrix.m + 0x38);
   MatrixMultiply44Aligned
-            ((tmat44_t<vec4_t> *)&pGVar4->viewParms,&pGVar3->m,
-             &(pGVar4->viewParms).viewProjectionMatrix.m);
+            ((tmat44_t<vec4_t> *)&pGVar1->viewParms,&in2->m,
+             &(pGVar1->viewParms).viewProjectionMatrix.m);
   MatrixInverse44Aligned
-            (&(pGVar4->viewParms).viewProjectionMatrix.m,
-             &(pGVar4->viewParms).inverseViewProjectionMatrix.m);
-  pGVar4->bspOnly = false;
-  pGVar4->finalized = false;
-  pGVar4->modelsFinalized = false;
-  pGVar4->terrainFinalized = false;
-  pGVar4->needEviction = false;
-  pGVar4->allocated = true;
-  pGVar4->refreshPending = false;
-  pGVar4->refreshQueued = false;
-  pGVar4->partitionIndex = (ushort)param_2;
-  pGVar4->updateFrameIndex = 0;
-  pGVar4->smodelUpdateFrameIndex = 0;
-  pGVar4->terrainUpdateFrameIndex = 0;
-  pGVar4->updateFrameCount = 0;
-  pGVar4->smodelUpdateCount = 0;
-  pGVar4->terrainUpdateCount = 0;
-  pGVar4->genVis = 0;
-  pGVar4->genBSP = 0;
-  pGVar4->genSmodel = 0;
-  pGVar4->bspCount = 0;
-  pGVar4->smodelCount = 0;
-  pGVar4->missingTransient[0] = 0;
-  pGVar4->missingTransient[1] = 0;
-  return pGVar4;
+            (&(pGVar1->viewParms).viewProjectionMatrix.m,
+             &(pGVar1->viewParms).inverseViewProjectionMatrix.m);
+  pGVar1->bspOnly = false;
+  pGVar1->finalized = false;
+  pGVar1->modelsFinalized = false;
+  pGVar1->terrainFinalized = false;
+  pGVar1->needEviction = false;
+  pGVar1->allocated = true;
+  pGVar1->refreshPending = false;
+  pGVar1->refreshQueued = false;
+  pGVar1->partitionIndex = (ushort)partitionIndex;
+  pGVar1->updateFrameIndex = 0;
+  pGVar1->smodelUpdateFrameIndex = 0;
+  pGVar1->terrainUpdateFrameIndex = 0;
+  pGVar1->updateFrameCount = 0;
+  pGVar1->smodelUpdateCount = 0;
+  pGVar1->terrainUpdateCount = 0;
+  pGVar1->genVis = 0;
+  pGVar1->genBSP = 0;
+  pGVar1->genSmodel = 0;
+  pGVar1->bspCount = 0;
+  pGVar1->smodelCount = 0;
+  pGVar1->missingTransient[0] = 0;
+  pGVar1->missingTransient[1] = 0;
+  return pGVar1;
 }
 
 
@@ -1020,29 +1019,30 @@ R_SunShadowAllocateStaticEntry
 
 void __cdecl
 R_AddCachedSunShadowOverlap
-          (GfxBackEndData *param_1,uint param_2,vec3_t *param_3,int param_4,int param_5,
-          float param_6,float param_7,float param_8,int param_9,int param_10,GfxViewInfo *param_11,
-          int *param_12,int param_13,bool param_14,GfxCachedSunShadow *param_15)
+          (GfxBackEndData *data,uint partitionIndex,vec3_t *sunShadowLightDir,int gridX,int gridY,
+          float gridSize,float sampleSize,float cachedLODRefDistance,int x0,int y0,
+          GfxViewInfo *viewInfo,int *outValidEntryCount,int minAllocRemaining,bool allowRendering,
+          GfxCachedSunShadow *staticEntry)
 
 {
-  GfxSunShadow *pGVar1;
-  undefined8 uVar2;
-  GfxCachedSunShadowOverlap *pGVar3;
-  bool bVar4;
-  char cVar5;
-  GfxDrawListType GVar6;
-  GfxCachedSunShadow *pGVar7;
-  GfxViewParms *pGVar8;
-  uint uVar9;
-  GfxViewParms *pGVar10;
-  uint uVar11;
-  longlong lVar12;
-  bool bVar13;
-  GfxCachedSunShadow *pGVar14;
-  ushort uVar15;
-  longlong lVar16;
+  GfxSunShadow *sunShadow;
+  undefined8 uVar1;
+  GfxCachedSunShadowOverlap *pGVar2;
+  bool bVar3;
+  char cVar4;
+  GfxDrawListType GVar5;
+  GfxCachedSunShadow *pGVar6;
+  GfxViewParms *pGVar7;
+  uint uVar8;
+  GfxViewParms *pGVar9;
+  uint uVar10;
+  longlong lVar11;
+  bool bVar12;
+  GfxCachedSunShadow *pGVar13;
+  ushort uVar14;
+  longlong lVar15;
+  float fVar16;
   float fVar17;
-  float fVar18;
   undefined1 auStackY_168 [32];
   byte local_108;
   undefined8 local_f0;
@@ -1057,266 +1057,266 @@ R_AddCachedSunShadowOverlap
   local_c8[1] = 0x400;
   local_c8[2] = 0x600;
   local_c8[3] = 0x800;
-  fVar18 = (float)local_c8[(int)rg.shadowMapResolutionIndex];
+  fVar17 = (float)local_c8[(int)rg.shadowMapResolutionIndex];
   local_c8[4] = 0x300;
   local_c8[5] = 0x400;
   local_c8[6] = 0x600;
   local_c8[7] = 0x800;
-  fVar17 = (float)(local_c8[(longlong)(int)rg.shadowMapResolutionIndex + 4] >> 1);
-  bVar4 = false;
-  local_d8 = param_11;
+  fVar16 = (float)(local_c8[(longlong)(int)rg.shadowMapResolutionIndex + 4] >> 1);
+  bVar3 = false;
+  local_d8 = viewInfo;
   local_108 = 0;
-  if (((param_15 != (GfxCachedSunShadow *)0x0) && (param_15->refreshPending != false)) && (param_14)
-     ) {
-    bVar4 = true;
-    param_15->refreshPending = false;
+  if (((staticEntry != (GfxCachedSunShadow *)0x0) && (staticEntry->refreshPending != false)) &&
+     (allowRendering)) {
+    bVar3 = true;
+    staticEntry->refreshPending = false;
     local_108 = 1;
   }
-  bVar13 = param_15 == (GfxCachedSunShadow *)0x0;
-  lVar16 = 3;
-  pGVar7 = (GfxCachedSunShadow *)0x0;
-  if ((param_15 != (GfxCachedSunShadow *)0x0) &&
-     ((param_15->modelsFinalized == false || (pGVar7 = (GfxCachedSunShadow *)0x0, bVar4)))) {
-    pGVar7 = R_FindSunShadowCacheEntry
-                       (param_2,param_3,param_15->nearClip,param_15->farClip,param_4,param_5,param_6
-                        ,param_8,GFX_SUN_SHADOW_CACHE_POLICY_BSP_LRU);
-    bVar13 = bVar13 || pGVar7 == (GfxCachedSunShadow *)0x0;
+  bVar12 = staticEntry == (GfxCachedSunShadow *)0x0;
+  lVar15 = 3;
+  pGVar6 = (GfxCachedSunShadow *)0x0;
+  if ((staticEntry != (GfxCachedSunShadow *)0x0) &&
+     ((staticEntry->modelsFinalized == false || (pGVar6 = (GfxCachedSunShadow *)0x0, bVar3)))) {
+    pGVar6 = R_FindSunShadowCacheEntry
+                       (partitionIndex,sunShadowLightDir,staticEntry->nearClip,staticEntry->farClip,
+                        gridX,gridY,gridSize,cachedLODRefDistance,
+                        GFX_SUN_SHADOW_CACHE_POLICY_BSP_LRU);
+    bVar12 = bVar12 || pGVar6 == (GfxCachedSunShadow *)0x0;
   }
-  bVar4 = bVar13;
-  if (param_15 == (GfxCachedSunShadow *)0x0) {
-    bVar4 = true;
+  bVar3 = bVar12;
+  if (staticEntry == (GfxCachedSunShadow *)0x0) {
+    bVar3 = true;
   }
-  bVar4 = (bool)(local_108 | bVar4);
-  if (param_15 == (GfxCachedSunShadow *)0x0) {
-    param_15 = R_SunShadowAllocateStaticEntry
-                         (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-                          param_10,local_d8,param_12);
+  bVar3 = (bool)(local_108 | bVar3);
+  if (staticEntry == (GfxCachedSunShadow *)0x0) {
+    staticEntry = R_SunShadowAllocateStaticEntry
+                            (data,partitionIndex,sunShadowLightDir,gridX,gridY,gridSize,sampleSize,
+                             cachedLODRefDistance,x0,y0,local_d8,outValidEntryCount);
   }
-  pGVar14 = pGVar7;
-  if ((bVar13 != false) && (pGVar14 = (GfxCachedSunShadow *)0x0, -1 < *param_12 - param_13)) {
-    while ((pGVar7 == (GfxCachedSunShadow *)0x0 || (pGVar7->inProcessing != false))) {
+  pGVar13 = pGVar6;
+  if ((bVar12 != false) &&
+     (pGVar13 = (GfxCachedSunShadow *)0x0, -1 < *outValidEntryCount - minAllocRemaining)) {
+    while ((pGVar6 == (GfxCachedSunShadow *)0x0 || (pGVar6->inProcessing != false))) {
       s_gfxCachedSunShadowListHead = s_gfxCachedSunShadowListHead->prev;
-      pGVar7 = s_gfxCachedSunShadowListHead;
+      pGVar6 = s_gfxCachedSunShadowListHead;
     }
-    *param_12 = *param_12 + -1;
-    pGVar7->gridX = param_15->gridX;
-    pGVar7->gridY = param_15->gridY;
-    pGVar7->gridSize = param_15->gridSize;
-    pGVar7->cachedLODRefDistance = param_15->cachedLODRefDistance;
-    (pGVar7->sunShadowLightDir).v[0] = (param_15->sunShadowLightDir).v[0];
-    (pGVar7->sunShadowLightDir).v[1] = (param_15->sunShadowLightDir).v[1];
-    (pGVar7->sunShadowLightDir).v[2] = (param_15->sunShadowLightDir).v[2];
-    uVar15 = pGVar7->cachedSunShadowIndex;
-    pGVar7->nearClip = param_15->nearClip;
-    pGVar7->farClip = param_15->farClip;
+    *outValidEntryCount = *outValidEntryCount + -1;
+    pGVar6->gridX = staticEntry->gridX;
+    pGVar6->gridY = staticEntry->gridY;
+    pGVar6->gridSize = staticEntry->gridSize;
+    pGVar6->cachedLODRefDistance = staticEntry->cachedLODRefDistance;
+    (pGVar6->sunShadowLightDir).v[0] = (staticEntry->sunShadowLightDir).v[0];
+    (pGVar6->sunShadowLightDir).v[1] = (staticEntry->sunShadowLightDir).v[1];
+    (pGVar6->sunShadowLightDir).v[2] = (staticEntry->sunShadowLightDir).v[2];
+    uVar14 = pGVar6->cachedSunShadowIndex;
+    pGVar6->nearClip = staticEntry->nearClip;
+    pGVar6->farClip = staticEntry->farClip;
     local_d8 = (GfxViewInfo *)0x40000000300;
     local_d0 = 0x600;
     local_cc = 0x800;
-    uVar11 = *(uint *)((longlong)&local_d8 + (longlong)(int)rg.shadowMapResolutionIndex * 4) >> 1;
-    pGVar7->bspOnly = true;
-    pGVar7->finalized = false;
-    pGVar7->modelsFinalized = false;
-    pGVar7->terrainFinalized = false;
-    (pGVar7->viewport).x = (uVar15 & 7) * uVar11;
-    (pGVar7->viewport).y = (uVar15 >> 3) * uVar11;
-    (pGVar7->viewport).width = uVar11;
-    (pGVar7->viewport).height = uVar11;
-    pGVar7->needEviction = false;
-    pGVar7->allocated = true;
-    pGVar7->refreshPending = false;
-    pGVar7->refreshQueued = false;
-    pGVar7->partitionIndex = (ushort)param_2;
-    pGVar7->updateFrameIndex = 0;
-    pGVar7->smodelUpdateFrameIndex = 0;
-    pGVar7->terrainUpdateFrameIndex = 0;
-    pGVar7->updateFrameCount = 0;
-    pGVar7->smodelUpdateCount = 0;
-    pGVar7->terrainUpdateCount = 0;
-    pGVar7->genVis = 0;
-    pGVar7->genBSP = 0;
-    pGVar7->genSmodel = 0;
-    pGVar7->bspCount = 0;
-    pGVar7->smodelCount = 0;
-    pGVar7->missingTransient[0] = 0;
-    pGVar7->missingTransient[1] = 0;
-    pGVar14 = pGVar7;
+    uVar10 = *(uint *)((longlong)&local_d8 + (longlong)(int)rg.shadowMapResolutionIndex * 4) >> 1;
+    pGVar6->bspOnly = true;
+    pGVar6->finalized = false;
+    pGVar6->modelsFinalized = false;
+    pGVar6->terrainFinalized = false;
+    (pGVar6->viewport).x = (uVar14 & 7) * uVar10;
+    (pGVar6->viewport).y = (uVar14 >> 3) * uVar10;
+    (pGVar6->viewport).width = uVar10;
+    (pGVar6->viewport).height = uVar10;
+    pGVar6->needEviction = false;
+    pGVar6->allocated = true;
+    pGVar6->refreshPending = false;
+    pGVar6->refreshQueued = false;
+    pGVar6->partitionIndex = (ushort)partitionIndex;
+    pGVar6->updateFrameIndex = 0;
+    pGVar6->smodelUpdateFrameIndex = 0;
+    pGVar6->terrainUpdateFrameIndex = 0;
+    pGVar6->updateFrameCount = 0;
+    pGVar6->smodelUpdateCount = 0;
+    pGVar6->terrainUpdateCount = 0;
+    pGVar6->genVis = 0;
+    pGVar6->genBSP = 0;
+    pGVar6->genSmodel = 0;
+    pGVar6->bspCount = 0;
+    pGVar6->smodelCount = 0;
+    pGVar6->missingTransient[0] = 0;
+    pGVar6->missingTransient[1] = 0;
+    pGVar13 = pGVar6;
   }
-  uVar9 = param_2 - (param_1->sunShadow).firstCachedSunShadowPartition;
-  uVar11 = (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlapCount;
-  (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlapCount = uVar11 + 1;
-  if (9 < uVar11) {
+  uVar8 = partitionIndex - (data->sunShadow).firstCachedSunShadowPartition;
+  uVar10 = (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlapCount;
+  (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlapCount = uVar10 + 1;
+  if (9 < uVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x2e8,
                        ASSERT_TYPE_ASSERT,"(cellIndex < ( 9 + 1 ))","%s");
   }
-  pGVar1 = &param_1->sunShadow;
-  (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].staticEntry =
-       param_15;
-  (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].bspEntry = pGVar14;
-  if (pGVar1 == (GfxSunShadow *)0x0) {
+  sunShadow = &data->sunShadow;
+  (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].staticEntry =
+       staticEntry;
+  (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].bspEntry = pGVar13;
+  if (sunShadow == (GfxSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x170,
                        ASSERT_TYPE_ASSERT,"(sunShadow)","%s");
   }
-  bVar13 = R_IsCachedSunShadowPartition(pGVar1,param_2);
-  if (bVar13) {
-    (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].sceneViewType =
-         uVar11 + 0xc + (param_2 - (param_1->sunShadow).firstCachedSunShadowPartition) * 10;
-    GVar6 = R_GetCachedDrawListIndexForSunShadowPartition(pGVar1,param_2);
-    (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].drawListIndex =
-         GVar6 + uVar11;
-    if ((bVar4 == false) || (!param_14)) {
-      bVar13 = false;
+  bVar12 = R_IsCachedSunShadowPartition(sunShadow,partitionIndex);
+  if (bVar12) {
+    (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].sceneViewType =
+         uVar10 + 0xc + (partitionIndex - (data->sunShadow).firstCachedSunShadowPartition) * 10;
+    GVar5 = R_GetCachedDrawListIndexForSunShadowPartition(sunShadow,partitionIndex);
+    (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].drawListIndex =
+         GVar5 + uVar10;
+    if ((bVar3 == false) || (!allowRendering)) {
+      bVar12 = false;
     }
     else {
-      bVar13 = true;
+      bVar12 = true;
     }
-    uVar15 = 0;
-    (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].gen = bVar13;
-    (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].updateExtentsMask =
-         0;
-    pGVar3 = (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap + uVar11;
-    pGVar3->newTerrainSurfs = false;
-    pGVar3->terrainSkipBspTile = false;
-    (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].x =
-         (float)param_4 * fVar17 - (float)param_9;
-    (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].y =
-         fVar18 - (((float)param_5 * fVar17 - (float)param_10) + fVar17);
-    (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].w = fVar17;
-    (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].h = fVar17;
-    if (param_15 != (GfxCachedSunShadow *)0x0) {
-      (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].staticEntryData.
-      nearClip = param_15->nearClip;
-      lVar12 = 3;
-      (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].staticEntryData.
-      farClip = param_15->farClip;
-      pGVar8 = &(param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].
+    uVar14 = 0;
+    (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].gen = bVar12;
+    (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].updateExtentsMask = 0;
+    pGVar2 = (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap + uVar10;
+    pGVar2->newTerrainSurfs = false;
+    pGVar2->terrainSkipBspTile = false;
+    (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].x =
+         (float)gridX * fVar16 - (float)x0;
+    (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].y =
+         fVar17 - (((float)gridY * fVar16 - (float)y0) + fVar16);
+    (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].w = fVar16;
+    (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].h = fVar16;
+    if (staticEntry != (GfxCachedSunShadow *)0x0) {
+      (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].staticEntryData.
+      nearClip = staticEntry->nearClip;
+      lVar11 = 3;
+      (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].staticEntryData.
+      farClip = staticEntry->farClip;
+      pGVar7 = &(data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].
                 staticEntryData.viewParms;
-      pGVar10 = &param_15->viewParms;
+      pGVar9 = &staticEntry->viewParms;
       do {
-        uVar2 = *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 8);
-        *(undefined8 *)&(pGVar8->viewMatrix).m = *(undefined8 *)&(pGVar10->viewMatrix).m;
-        *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 8) = uVar2;
-        uVar2 = *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 0x18);
-        *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x10) =
-             *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 0x10);
-        *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x18) = uVar2;
-        uVar2 = *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 0x28);
-        *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x20) =
-             *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 0x20);
-        *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x28) = uVar2;
-        uVar2 = *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 0x38);
-        *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x30) =
-             *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 0x30);
-        *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x38) = uVar2;
-        uVar2 = *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 8);
-        *(undefined8 *)&(pGVar8->projectionMatrix).m = *(undefined8 *)&(pGVar10->projectionMatrix).m
-        ;
-        *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 8) = uVar2;
-        uVar2 = *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 0x18);
-        *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x10) =
-             *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 0x10);
-        *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x18) = uVar2;
-        uVar2 = *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 0x28);
-        *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x20) =
-             *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 0x20);
-        *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x28) = uVar2;
-        uVar2 = *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 0x38);
-        *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x30) =
-             *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 0x30);
-        *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x38) = uVar2;
-        lVar12 = lVar12 + -1;
-        pGVar8 = (GfxViewParms *)&pGVar8->viewProjectionMatrix;
-        pGVar10 = (GfxViewParms *)&pGVar10->viewProjectionMatrix;
-      } while (lVar12 != 0);
-      if (pGVar14 != (GfxCachedSunShadow *)0x0) {
-        (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].bspEntryData.
-        nearClip = pGVar14->nearClip;
-        (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].bspEntryData.
-        farClip = pGVar14->farClip;
-        pGVar8 = &(param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].
+        uVar1 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 8);
+        *(undefined8 *)&(pGVar7->viewMatrix).m = *(undefined8 *)&(pGVar9->viewMatrix).m;
+        *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 8) = uVar1;
+        uVar1 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x18);
+        *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x10) =
+             *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x10);
+        *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x18) = uVar1;
+        uVar1 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x28);
+        *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x20) =
+             *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x20);
+        *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x28) = uVar1;
+        uVar1 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x38);
+        *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x30) =
+             *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x30);
+        *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x38) = uVar1;
+        uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 8);
+        *(undefined8 *)&(pGVar7->projectionMatrix).m = *(undefined8 *)&(pGVar9->projectionMatrix).m;
+        *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 8) = uVar1;
+        uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x18);
+        *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x10) =
+             *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x10);
+        *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x18) = uVar1;
+        uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x28);
+        *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x20) =
+             *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x20);
+        *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x28) = uVar1;
+        uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x38);
+        *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x30) =
+             *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x30);
+        *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x38) = uVar1;
+        lVar11 = lVar11 + -1;
+        pGVar7 = (GfxViewParms *)&pGVar7->viewProjectionMatrix;
+        pGVar9 = (GfxViewParms *)&pGVar9->viewProjectionMatrix;
+      } while (lVar11 != 0);
+      if (pGVar13 != (GfxCachedSunShadow *)0x0) {
+        (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].bspEntryData.
+        nearClip = pGVar13->nearClip;
+        (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].bspEntryData.
+        farClip = pGVar13->farClip;
+        pGVar7 = &(data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].
                   bspEntryData.viewParms;
-        pGVar10 = &pGVar14->viewParms;
+        pGVar9 = &pGVar13->viewParms;
         do {
-          uVar2 = *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 8);
-          *(undefined8 *)&(pGVar8->viewMatrix).m = *(undefined8 *)&(pGVar10->viewMatrix).m;
-          *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 8) = uVar2;
-          uVar2 = *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 0x18);
-          *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x10) =
-               *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 0x10);
-          *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x18) = uVar2;
-          uVar2 = *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 0x28);
-          *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x20) =
-               *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 0x20);
-          *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x28) = uVar2;
-          uVar2 = *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 0x38);
-          *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x30) =
-               *(undefined8 *)((longlong)&(pGVar10->viewMatrix).m + 0x30);
-          *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x38) = uVar2;
-          uVar2 = *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 8);
-          *(undefined8 *)&(pGVar8->projectionMatrix).m =
-               *(undefined8 *)&(pGVar10->projectionMatrix).m;
-          *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 8) = uVar2;
-          uVar2 = *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 0x18);
-          *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x10) =
-               *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 0x10);
-          *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x18) = uVar2;
-          uVar2 = *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 0x28);
-          *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x20) =
-               *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 0x20);
-          *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x28) = uVar2;
-          uVar2 = *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 0x38);
-          *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x30) =
-               *(undefined8 *)((longlong)&(pGVar10->projectionMatrix).m + 0x30);
-          *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x38) = uVar2;
-          lVar16 = lVar16 + -1;
-          pGVar8 = (GfxViewParms *)&pGVar8->viewProjectionMatrix;
-          pGVar10 = (GfxViewParms *)&pGVar10->viewProjectionMatrix;
-        } while (lVar16 != 0);
+          uVar1 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 8);
+          *(undefined8 *)&(pGVar7->viewMatrix).m = *(undefined8 *)&(pGVar9->viewMatrix).m;
+          *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 8) = uVar1;
+          uVar1 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x18);
+          *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x10) =
+               *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x10);
+          *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x18) = uVar1;
+          uVar1 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x28);
+          *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x20) =
+               *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x20);
+          *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x28) = uVar1;
+          uVar1 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x38);
+          *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x30) =
+               *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x30);
+          *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x38) = uVar1;
+          uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 8);
+          *(undefined8 *)&(pGVar7->projectionMatrix).m =
+               *(undefined8 *)&(pGVar9->projectionMatrix).m;
+          *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 8) = uVar1;
+          uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x18);
+          *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x10) =
+               *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x10);
+          *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x18) = uVar1;
+          uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x28);
+          *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x20) =
+               *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x20);
+          *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x28) = uVar1;
+          uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x38);
+          *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x30) =
+               *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x30);
+          *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x38) = uVar1;
+          lVar15 = lVar15 + -1;
+          pGVar7 = (GfxViewParms *)&pGVar7->viewProjectionMatrix;
+          pGVar9 = (GfxViewParms *)&pGVar9->viewProjectionMatrix;
+        } while (lVar15 != 0);
       }
-      pGVar7 = (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].
-               staticEntry;
-      if (pGVar7->refreshPending == false) {
-        if (param_14) {
-          if ((bVar4 == false) && (pGVar7->finalized != false)) {
-            cVar5 = '\x01';
-            (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].skipUpdate
-                 = true;
+      pGVar6 = (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].staticEntry
+      ;
+      if (pGVar6->refreshPending == false) {
+        if (allowRendering) {
+          if ((bVar3 == false) && (pGVar6->finalized != false)) {
+            cVar4 = '\x01';
+            (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].skipUpdate =
+                 true;
           }
           else {
-            cVar5 = '\0';
-            (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].skipUpdate
-                 = false;
+            cVar4 = '\0';
+            (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].skipUpdate =
+                 false;
           }
         }
         else {
-          (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].skipUpdate =
+          (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].skipUpdate =
                true;
-          pGVar7->refreshPending = bVar4;
-          cVar5 = (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].
+          pGVar6->refreshPending = bVar3;
+          cVar4 = (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].
                   skipUpdate;
         }
-        if (cVar5 != '\0') {
-          uVar15 = param_15->lastUpdateTimestamp;
+        if (cVar4 != '\0') {
+          uVar14 = staticEntry->lastUpdateTimestamp;
         }
       }
       else {
-        if (((param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].gen !=
-             false) || (param_14)) {
+        if (((data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].gen != false)
+           || (allowRendering)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x311,
                              ASSERT_TYPE_ASSERT,"(!sunShadowOverlap->gen && !allowRendering)","%s");
         }
-        (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].skipUpdate =
-             false;
+        (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].skipUpdate = false
+        ;
       }
-      param_15->lastUpdateTimestamp = uVar15;
-      param_15->inProcessing = true;
-      if (pGVar14 != (GfxCachedSunShadow *)0x0) {
-        pGVar14->inProcessing = true;
+      staticEntry->lastUpdateTimestamp = uVar14;
+      staticEntry->inProcessing = true;
+      if (pGVar13 != (GfxCachedSunShadow *)0x0) {
+        pGVar13->inProcessing = true;
       }
-      (param_1->sunShadow).partitionCache[uVar9].gfxCachedSunShadowOverlap[uVar11].inProcessingCount
-           = 2;
+      (data->sunShadow).partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar10].inProcessingCount =
+           2;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1334,8 +1334,8 @@ R_AddCachedSunShadowOverlap
 
 bool __cdecl
 R_ComputeSunShadowPreCacheEdges
-          (float param_1,float param_2,int param_3,int param_4,int param_5,int param_6,int param_7,
-          uint param_8,float param_9,base_vec2_t<int> *param_10,base_vec2_t<int> *param_11)
+          (float x0,float y0,int minX,int minY,int maxX,int maxY,int cellSize,uint sunShadowMapSize,
+          float threshold,base_vec2_t<int> *outPreCacheDir,base_vec2_t<int> *outPreCacheEdge)
 
 {
   undefined1 auVar1 [16];
@@ -1345,16 +1345,16 @@ R_ComputeSunShadowPreCacheEdges
   bool bVar5;
   float fVar6;
   
-  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)param_7));
+  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)cellSize));
   fVar6 = 1.0 / auVar1._0_4_;
-  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)param_3));
-  fVar2 = fVar6 * param_1 - auVar1._0_4_;
-  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)param_4));
-  fVar3 = fVar6 * param_2 - auVar1._0_4_;
-  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)param_5));
-  fVar4 = (auVar1._0_4_ + 1.0) - ((float)param_8 + param_1) * fVar6;
-  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)param_6));
-  fVar6 = (auVar1._0_4_ + 1.0) - ((float)param_8 + param_2) * fVar6;
+  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)minX));
+  fVar2 = fVar6 * x0 - auVar1._0_4_;
+  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)minY));
+  fVar3 = fVar6 * y0 - auVar1._0_4_;
+  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)maxX));
+  fVar4 = (auVar1._0_4_ + 1.0) - ((float)sunShadowMapSize + x0) * fVar6;
+  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)maxY));
+  fVar6 = (auVar1._0_4_ + 1.0) - ((float)sunShadowMapSize + y0) * fVar6;
   if (fVar2 < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x345,
@@ -1375,33 +1375,33 @@ R_ComputeSunShadowPreCacheEdges
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x348,
                        ASSERT_TYPE_ASSERT,"(distY1 >= 0)","%s");
   }
-  if (param_9 <= fVar2) {
-    if (param_9 <= fVar4) {
-      param_10->v[0] = 0;
+  if (threshold <= fVar2) {
+    if (threshold <= fVar4) {
+      outPreCacheDir->v[0] = 0;
     }
     else {
-      param_10->v[0] = 1;
-      param_11->v[0] = param_5 + 1;
+      outPreCacheDir->v[0] = 1;
+      outPreCacheEdge->v[0] = maxX + 1;
     }
   }
   else {
-    param_10->v[0] = -1;
-    param_11->v[0] = param_3 + -1;
+    outPreCacheDir->v[0] = -1;
+    outPreCacheEdge->v[0] = minX + -1;
   }
-  if (param_9 <= fVar3) {
-    if (param_9 <= fVar6) {
-      param_10->v[1] = 0;
+  if (threshold <= fVar3) {
+    if (threshold <= fVar6) {
+      outPreCacheDir->v[1] = 0;
     }
     else {
-      param_10->v[1] = 1;
-      param_11->v[1] = param_6 + 1;
+      outPreCacheDir->v[1] = 1;
+      outPreCacheEdge->v[1] = maxY + 1;
     }
   }
   else {
-    param_10->v[1] = -1;
-    param_11->v[1] = param_4 + -1;
+    outPreCacheDir->v[1] = -1;
+    outPreCacheEdge->v[1] = minY + -1;
   }
-  if ((param_10->v[0] == 0) && (param_10->v[1] == 0)) {
+  if ((outPreCacheDir->v[0] == 0) && (outPreCacheDir->v[1] == 0)) {
     bVar5 = false;
   }
   else {
@@ -1441,8 +1441,8 @@ R_ComputeSunShadowPreCacheEdges
 
 void __cdecl
 R_BuildCachedSunShadowOverlap
-          (GfxViewInfo *param_1,GfxBackEndData *param_2,GfxSunShadow *param_3,
-          GfxSunShadowProjectionSetup *param_4,GfxSunShadowMapMetrics *param_5)
+          (GfxViewInfo *viewInfo,GfxBackEndData *data,GfxSunShadow *sunShadow,
+          GfxSunShadowProjectionSetup *projSetup,GfxSunShadowMapMetrics *mapMetrics)
 
 {
   byte bVar1;
@@ -1452,67 +1452,67 @@ R_BuildCachedSunShadowOverlap
   int iVar5;
   dvar_t *pdVar6;
   dvar_t *pdVar7;
-  GfxBackEndData *pGVar8;
-  GfxViewInfo *pGVar9;
-  undefined4 uVar10;
-  undefined4 uVar11;
-  bool bVar12;
-  uint uVar13;
-  uint uVar14;
-  ushort uVar15;
-  int iVar16;
-  GfxCachedSunShadow *pGVar17;
-  GfxCachedSunShadow *pGVar18;
-  undefined8 *puVar19;
-  longlong *plVar20;
-  uint uVar21;
+  GfxBackEndData *data_00;
+  GfxViewInfo *viewInfo_00;
+  undefined4 uVar8;
+  undefined4 gridY;
+  bool bVar9;
+  uint uVar10;
+  uint uVar11;
+  ushort uVar12;
+  int iVar13;
+  GfxCachedSunShadow *pGVar14;
+  GfxCachedSunShadow *pGVar15;
+  undefined8 *puVar16;
+  longlong *plVar17;
+  uint uVar18;
+  ulonglong uVar19;
+  int iVar20;
+  GfxCachedSunShadow **ppGVar21;
   ulonglong uVar22;
+  uint maxY;
   int iVar23;
-  GfxCachedSunShadow **ppGVar24;
-  ulonglong uVar25;
-  uint uVar26;
-  int iVar27;
-  int iVar28;
-  longlong lVar29;
-  uint uVar30;
-  undefined4 uVar31;
-  undefined4 uVar32;
-  ulonglong uVar33;
-  uint uVar34;
-  ulonglong uVar35;
-  float fVar36;
-  float fVar37;
+  int minX;
+  longlong lVar24;
+  uint maxX;
+  undefined4 uVar25;
+  undefined4 gridY_00;
+  ulonglong uVar26;
+  uint uVar27;
+  ulonglong uVar28;
+  float fVar29;
+  float fVar30;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined4 unaff_XMM7_Da;
-  float fVar38;
+  float fVar31;
   undefined4 unaff_XMM7_Db;
   undefined4 unaff_XMM7_Dc;
   undefined4 unaff_XMM7_Dd;
-  undefined4 uVar39;
+  undefined4 uVar32;
   undefined8 unaff_XMM8_Qa;
   undefined8 unaff_XMM8_Qb;
-  undefined4 uVar40;
+  undefined4 uVar33;
   undefined8 unaff_XMM9_Qa;
   undefined8 unaff_XMM9_Qb;
-  undefined4 uVar41;
+  undefined4 uVar34;
   undefined8 unaff_XMM10_Qa;
   undefined8 unaff_XMM10_Qb;
   undefined8 unaff_XMM11_Qa;
   undefined8 unaff_XMM11_Qb;
-  float fVar42;
+  float fVar35;
   undefined8 unaff_XMM12_Qa;
   undefined8 unaff_XMM12_Qb;
-  float fVar43;
+  float sampleSize;
   undefined8 unaff_XMM13_Qa;
   undefined8 unaff_XMM13_Qb;
-  undefined1 auVar44 [64];
-  float fVar45;
+  undefined1 auVar36 [64];
+  float fVar37;
   undefined8 unaff_XMM14_Qa;
   undefined8 unaff_XMM14_Qb;
   undefined8 unaff_XMM15_Qa;
   undefined8 unaff_XMM15_Qb;
-  undefined1 auVar46 [64];
+  undefined1 auVar38 [64];
   undefined1 auStackY_378 [32];
   uint local_2f8;
   int local_2f4;
@@ -1572,25 +1572,25 @@ R_BuildCachedSunShadowOverlap
   undefined8 uStack_50;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_378;
-  local_270 = param_5;
+  local_270 = mapMetrics;
   local_260._0_8_ = 0x40000000300;
   local_260.v[2] = 2.15239e-42;
   local_254 = 0x800;
   local_29c = *(uint *)((longlong)&local_260 + (longlong)(int)rg.shadowMapResolutionIndex * 4);
-  local_2d8 = param_2;
-  local_2d0 = param_1;
-  local_2b8 = param_4;
-  local_268 = param_3;
+  local_2d8 = data;
+  local_2d0 = viewInfo;
+  local_2b8 = projSetup;
+  local_268 = sunShadow;
   R_ProcessWorldTransientRefreshQueued();
   R_ProcessWorldTransientRefreshAddPending();
-  local_294 = param_1->useCachedSunShadow;
+  local_294 = viewInfo->useCachedSunShadow;
   if (local_294 - 2U < 2) {
     R_ForceRefreshCachedSunShadowData();
   }
-  bVar1 = param_3->firstCachedSunShadowPartition;
-  uVar21 = (uint)bVar1;
+  bVar1 = sunShadow->firstCachedSunShadowPartition;
+  uVar18 = (uint)bVar1;
   local_2dc = (uint)bVar1;
-  local_298 = (uint)param_3->lastCachedSunShadowPartition;
+  local_298 = (uint)sunShadow->lastCachedSunShadowPartition;
   local_2f8 = (uint)bVar1;
   if (local_298 < local_2f8) {
     return;
@@ -1609,7 +1609,7 @@ R_BuildCachedSunShadowOverlap
   uStack_c0 = unaff_XMM13_Qb;
   local_d8 = unaff_XMM14_Qa;
   uStack_d0 = unaff_XMM14_Qb;
-  fVar45 = 0.5;
+  fVar37 = 0.5;
   local_e8 = unaff_XMM15_Qa;
   uStack_e0 = unaff_XMM15_Qb;
   local_58 = unaff_XMM6_Qa;
@@ -1618,104 +1618,106 @@ R_BuildCachedSunShadowOverlap
   uStack_64 = unaff_XMM7_Db;
   uStack_60 = unaff_XMM7_Dc;
   uStack_5c = unaff_XMM7_Dd;
-  auVar46 = ZEXT1264(ZEXT812(0));
-  pGVar17 = s_gfxCachedSunShadowListHead;
+  auVar38 = ZEXT1264(ZEXT812(0));
+  pGVar14 = s_gfxCachedSunShadowListHead;
 LAB_14239c0a0:
   local_290 = (ulonglong)local_2f8;
-  (param_2->sunShadow).partitionCache[local_2f8 - uVar21].gfxCachedSunShadowOverlapCount = 0;
-  if (((param_1->viewportFeatures).m_useSunShadowCache != 0) &&
-     (param_2->activePrimarySunLight != 0)) {
-    fVar36 = 1.0;
+  (data->sunShadow).partitionCache[local_2f8 - uVar18].gfxCachedSunShadowOverlapCount = 0;
+  if (((viewInfo->viewportFeatures).m_useSunShadowCache != 0) && (data->activePrimarySunLight != 0))
+  {
+    fVar29 = 1.0;
     local_250[0] = 0x300;
     local_250[1] = 0x400;
     local_250[2] = 0x600;
-    auVar44 = ZEXT464((uint)param_4->sampleSize[local_290]);
-    fVar38 = 1.0 / param_4->sampleSize[local_290];
-    fVar42 = fVar38 * param_4->snappedShadowOrg[local_290].v[0] + fVar45;
+    auVar36 = ZEXT464((uint)projSetup->sampleSize[local_290]);
+    fVar31 = 1.0 / projSetup->sampleSize[local_290];
+    fVar35 = fVar31 * projSetup->snappedShadowOrg[local_290].v[0] + fVar37;
     auVar4 = vroundss_avx(ZEXT816(0),
-                          ZEXT416((uint)(fVar42 - param_4->shadowOrgPixelCenter[local_290].v[0])),1)
-    ;
+                          ZEXT416((uint)(fVar35 - projSetup->shadowOrgPixelCenter[local_290].v[0])),
+                          1);
     local_2c0 = (int)auVar4._0_4_;
-    fVar37 = fVar38 * *(float *)((longlong)param_4->snappedShadowOrg + local_290 * 8 + 4) + fVar45;
+    fVar30 = fVar31 * *(float *)((longlong)projSetup->snappedShadowOrg + local_290 * 8 + 4) + fVar37
+    ;
     local_250[3] = 0x800;
-    uVar34 = local_250[(int)rg.shadowMapResolutionIndex] >> 1;
+    uVar27 = local_250[(int)rg.shadowMapResolutionIndex] >> 1;
     auVar4 = vroundss_avx(ZEXT816(0),
-                          ZEXT416((uint)(fVar37 - *(float *)((longlong)param_4->shadowOrgPixelCenter
-                                                            + local_290 * 8 + 4))),1);
+                          ZEXT416((uint)(fVar30 - *(float *)((longlong)
+                                                             projSetup->shadowOrgPixelCenter +
+                                                            local_290 * 8 + 4))),1);
     local_2c4 = (int)auVar4._0_4_;
     if (local_2c0 < 0) {
-      iVar28 = -((int)((uVar34 - local_2c0) + -1) / (int)uVar34);
+      minX = -((int)((uVar27 - local_2c0) + -1) / (int)uVar27);
     }
     else {
-      iVar28 = local_2c0 / (int)uVar34;
+      minX = local_2c0 / (int)uVar27;
     }
     if (local_2c4 < 0) {
-      local_2ac = -((int)((uVar34 - local_2c4) + -1) / (int)uVar34);
+      local_2ac = -((int)((uVar27 - local_2c4) + -1) / (int)uVar27);
     }
     else {
-      local_2ac = local_2c4 / (int)uVar34;
+      local_2ac = local_2c4 / (int)uVar27;
     }
-    iVar16 = local_2c0 + local_29c;
-    if (iVar16 < 0) {
-      uVar30 = -((int)((uVar34 - iVar16) + -1) / (int)uVar34);
-    }
-    else {
-      uVar30 = iVar16 / (int)uVar34;
-    }
-    iVar16 = local_2c4 + local_29c;
-    if (iVar16 < 0) {
-      uVar26 = -((int)((uVar34 - iVar16) + -1) / (int)uVar34);
+    iVar13 = local_2c0 + local_29c;
+    if (iVar13 < 0) {
+      maxX = -((int)((uVar27 - iVar13) + -1) / (int)uVar27);
     }
     else {
-      uVar26 = iVar16 / (int)uVar34;
+      maxX = iVar13 / (int)uVar27;
     }
-    auVar4 = vroundss_avx(ZEXT816(0),ZEXT416((uint)fVar42),1);
-    iVar16 = (int)auVar4._0_4_;
-    auVar4 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)fVar37),1);
-    iVar23 = (int)auVar4._0_4_;
-    if (iVar16 < 0) {
-      iVar16 = -((int)((uVar34 - iVar16) + -1) / (int)uVar34);
+    iVar13 = local_2c4 + local_29c;
+    if (iVar13 < 0) {
+      maxY = -((int)((uVar27 - iVar13) + -1) / (int)uVar27);
     }
     else {
-      iVar16 = iVar16 / (int)uVar34;
+      maxY = iVar13 / (int)uVar27;
     }
-    if (iVar23 < 0) {
-      iVar23 = -((int)((uVar34 - iVar23) + -1) / (int)uVar34);
+    auVar4 = vroundss_avx(ZEXT816(0),ZEXT416((uint)fVar35),1);
+    iVar13 = (int)auVar4._0_4_;
+    auVar4 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)fVar30),1);
+    iVar20 = (int)auVar4._0_4_;
+    if (iVar13 < 0) {
+      iVar13 = -((int)((uVar27 - iVar13) + -1) / (int)uVar27);
     }
     else {
-      iVar23 = iVar23 / (int)uVar34;
+      iVar13 = iVar13 / (int)uVar27;
+    }
+    if (iVar20 < 0) {
+      iVar20 = -((int)((uVar27 - iVar20) + -1) / (int)uVar27);
+    }
+    else {
+      iVar20 = iVar20 / (int)uVar27;
     }
     local_2a8 = (local_2d8->sunShadow).nearClip;
     local_2a4 = (local_2d8->sunShadow).farClip;
     local_260.v[2] = (local_2d8->sunShadow).lightDir.v[2];
-    local_2f4 = ((uVar26 - local_2ac) + 1) * ((uVar30 - iVar28) + 1);
+    local_2f4 = ((maxY - local_2ac) + 1) * ((maxX - minX) + 1);
     local_260._0_8_ = *(undefined8 *)&(local_2d8->sunShadow).lightDir;
-    local_288 = uVar34;
+    local_288 = uVar27;
     if (10 < local_2f4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x415,
                          ASSERT_TYPE_ASSERT,"(minAllocCount <= ( 9 + 1 ))","%s");
     }
-    ppGVar24 = &s_gfxCachedSunShadowStore[0].next;
-    lVar29 = 0x40;
-    iVar27 = 0;
+    ppGVar21 = &s_gfxCachedSunShadowStore[0].next;
+    lVar24 = 0x40;
+    iVar23 = 0;
     do {
-      uVar13 = *(ushort *)((longlong)ppGVar24 + -100) + 1;
-      uVar15 = 0xfffe;
-      if (uVar13 < 0xfffe) {
-        uVar15 = (ushort)uVar13;
+      uVar10 = *(ushort *)((longlong)ppGVar21 + -100) + 1;
+      uVar12 = 0xfffe;
+      if (uVar10 < 0xfffe) {
+        uVar12 = (ushort)uVar10;
       }
-      *(ushort *)((longlong)ppGVar24 + -100) = uVar15;
-      if (*(bool *)((longlong)ppGVar24 + -599) != false) {
-        pGVar3 = pGVar17->prev;
-        pGVar18 = (GfxCachedSunShadow *)(ppGVar24 + -0x4b);
-        if (pGVar18 != pGVar3) {
-          ppGVar24[-1]->next = *ppGVar24;
-          (*ppGVar24)->prev = ppGVar24[-1];
-          ppGVar24[-1] = pGVar3;
-          *ppGVar24 = pGVar3->next;
-          pGVar3->next = pGVar18;
-          (*ppGVar24)->prev = pGVar18;
+      *(ushort *)((longlong)ppGVar21 + -100) = uVar12;
+      if (*(bool *)((longlong)ppGVar21 + -599) != false) {
+        pGVar3 = pGVar14->prev;
+        pGVar15 = (GfxCachedSunShadow *)(ppGVar21 + -0x4b);
+        if (pGVar15 != pGVar3) {
+          ppGVar21[-1]->next = *ppGVar21;
+          (*ppGVar21)->prev = ppGVar21[-1];
+          ppGVar21[-1] = pGVar3;
+          *ppGVar21 = pGVar3->next;
+          pGVar3->next = pGVar15;
+          (*ppGVar21)->prev = pGVar15;
         }
         if (pGVar3->firstSmodelId != 0xffffffff) {
           s_smodelsAllocation.m_numAllocated =
@@ -1731,205 +1733,205 @@ LAB_14239c0a0:
           pGVar3->firstStNodeId = 0xffffffff;
           pGVar3->lastStNodeId = 0xffffffff;
         }
-        *(ushort *)((longlong)ppGVar24 + -100) = 0xfffe;
+        *(ushort *)((longlong)ppGVar21 + -100) = 0xfffe;
       }
-      if (((((*(ushort *)((longlong)ppGVar24 + -0x22c) == local_2f8) &&
-            (*(bool *)((longlong)ppGVar24 + -599) == false)) &&
-           (iVar16 + -2 <= *(int *)((longlong)ppGVar24 + -0x23c))) &&
-          ((*(int *)((longlong)ppGVar24 + -0x23c) <= iVar16 + 2 &&
-           (iVar23 + -2 <= *(int *)(ppGVar24 + -0x47))))) &&
-         (*(int *)(ppGVar24 + -0x47) <= iVar23 + 2)) {
-        R_ReferenceSunShadowCacheEntry((GfxCachedSunShadow *)(ppGVar24 + -0x4b));
-        pGVar17 = s_gfxCachedSunShadowListHead;
+      if (((((*(ushort *)((longlong)ppGVar21 + -0x22c) == local_2f8) &&
+            (*(bool *)((longlong)ppGVar21 + -599) == false)) &&
+           (iVar13 + -2 <= *(int *)((longlong)ppGVar21 + -0x23c))) &&
+          ((*(int *)((longlong)ppGVar21 + -0x23c) <= iVar13 + 2 &&
+           (iVar20 + -2 <= *(int *)(ppGVar21 + -0x47))))) &&
+         (*(int *)(ppGVar21 + -0x47) <= iVar20 + 2)) {
+        R_ReferenceSunShadowCacheEntry((GfxCachedSunShadow *)(ppGVar21 + -0x4b));
+        pGVar14 = s_gfxCachedSunShadowListHead;
       }
-      iVar5 = iVar27 + 1;
-      if (((GfxCachedSunShadow *)(ppGVar24 + -0x4b))->inProcessing != false) {
-        iVar5 = iVar27;
+      iVar5 = iVar23 + 1;
+      if (((GfxCachedSunShadow *)(ppGVar21 + -0x4b))->inProcessing != false) {
+        iVar5 = iVar23;
       }
-      ppGVar24 = ppGVar24 + 0x4c;
-      lVar29 = lVar29 + -1;
-      iVar27 = iVar5;
-    } while (lVar29 != 0);
+      ppGVar21 = ppGVar21 + 0x4c;
+      lVar24 = lVar24 + -1;
+      iVar23 = iVar5;
+    } while (lVar24 != 0);
     local_2c8 = iVar5;
     if (iVar5 < local_2f4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x423,
                          ASSERT_TYPE_ASSERT,"(validEntryCount >= minAllocCount)","%s");
     }
-    fVar42 = (float)uVar34 * auVar44._0_4_;
+    fVar35 = (float)uVar27 * auVar36._0_4_;
     if (local_2f8 == 0) {
-      fVar37 = auVar46._0_4_;
+      fVar30 = auVar38._0_4_;
     }
     else {
-      fVar37 = (float)local_270->size * local_2b8->sampleSize[local_2f8 - 1];
+      fVar30 = (float)local_270->size * local_2b8->sampleSize[local_2f8 - 1];
     }
-    uVar33 = 0;
-    uVar35 = 0;
-    auVar4 = vmaxss_avx(ZEXT416((uint)(fVar36 - (sm_cachedSunShadowLODBias->current).value)),
-                        auVar46._0_16_);
-    fVar37 = auVar4._0_4_ * fVar37 +
+    uVar26 = 0;
+    uVar28 = 0;
+    auVar4 = vmaxss_avx(ZEXT416((uint)(fVar29 - (sm_cachedSunShadowLODBias->current).value)),
+                        auVar38._0_16_);
+    fVar30 = auVar4._0_4_ * fVar30 +
              (float)local_270->size * local_2b8->sampleSize[local_290] *
              (sm_cachedSunShadowLODBias->current).value;
-    (local_2d8->sunShadow).partitionCache[local_2f8 - uVar21].cachedLODRefDistance = fVar37;
-    uVar22 = 0;
+    (local_2d8->sunShadow).partitionCache[local_2f8 - uVar18].cachedLODRefDistance = fVar30;
+    uVar19 = 0;
     local_2a0 = 0;
     local_2b0 = 0;
-    uVar39 = local_260.v[2];
-    uVar40 = local_260.v[1];
-    uVar41 = local_260.v[0];
-    if ((int)local_2ac <= (int)uVar26) {
-      uVar25 = (ulonglong)uVar30;
-      uVar21 = local_2ac;
+    uVar32 = local_260.v[2];
+    uVar33 = local_260.v[1];
+    uVar34 = local_260.v[0];
+    if ((int)local_2ac <= (int)maxY) {
+      uVar22 = (ulonglong)maxX;
+      uVar18 = local_2ac;
       do {
-        iVar16 = local_294;
-        iVar23 = iVar28;
-        if (iVar28 <= (int)uVar25) {
+        iVar13 = local_294;
+        iVar20 = minX;
+        if (minX <= (int)uVar22) {
           do {
-            pGVar18 = pGVar17;
+            pGVar15 = pGVar14;
             if (rg.useCompressedSunShadowClipPlanes != false) {
               R_CompressedSunShadow_GetCacheEntryClipPlanes
-                        (local_268,iVar23,uVar21,auVar44._0_4_,&local_2a8,&local_2a4);
-              uVar25 = (ulonglong)uVar30;
-              pGVar17 = s_gfxCachedSunShadowListHead;
-              pGVar18 = s_gfxCachedSunShadowListHead;
+                        (local_268,iVar20,uVar18,auVar36._0_4_,&local_2a8,&local_2a4);
+              uVar22 = (ulonglong)maxX;
+              pGVar14 = s_gfxCachedSunShadowListHead;
+              pGVar15 = s_gfxCachedSunShadowListHead;
             }
             do {
-              if ((((pGVar17->gridX == iVar23) && (pGVar17->gridY == uVar21)) &&
-                  ((fVar42 == pGVar17->gridSize &&
-                   (((fVar37 == pGVar17->cachedLODRefDistance &&
-                     ((float)uVar41 == (pGVar17->sunShadowLightDir).v[0])) &&
-                    ((float)uVar40 == (pGVar17->sunShadowLightDir).v[1])))))) &&
-                 ((((float)uVar39 == (pGVar17->sunShadowLightDir).v[2] &&
-                   (local_2a8 == pGVar17->nearClip)) &&
-                  ((local_2a4 == pGVar17->farClip &&
-                   (((pGVar17->bspOnly == false && (pGVar17->partitionIndex == local_2f8)) &&
-                    (pGVar17->inProcessing == false)))))))) {
-                R_ReferenceSunShadowCacheEntry(pGVar17);
-                pGVar18 = s_gfxCachedSunShadowListHead;
-                if (iVar16 != 2) {
-                  if (pGVar17->refreshPending == false) {
-                    local_1e8[uVar33] = (longlong)pGVar17;
-                    uVar33 = (ulonglong)((int)uVar33 + 1);
-                    pGVar17 = s_gfxCachedSunShadowListHead;
+              if ((((pGVar14->gridX == iVar20) && (pGVar14->gridY == uVar18)) &&
+                  ((fVar35 == pGVar14->gridSize &&
+                   (((fVar30 == pGVar14->cachedLODRefDistance &&
+                     ((float)uVar34 == (pGVar14->sunShadowLightDir).v[0])) &&
+                    ((float)uVar33 == (pGVar14->sunShadowLightDir).v[1])))))) &&
+                 ((((float)uVar32 == (pGVar14->sunShadowLightDir).v[2] &&
+                   (local_2a8 == pGVar14->nearClip)) &&
+                  ((local_2a4 == pGVar14->farClip &&
+                   (((pGVar14->bspOnly == false && (pGVar14->partitionIndex == local_2f8)) &&
+                    (pGVar14->inProcessing == false)))))))) {
+                R_ReferenceSunShadowCacheEntry(pGVar14);
+                pGVar15 = s_gfxCachedSunShadowListHead;
+                if (iVar13 != 2) {
+                  if (pGVar14->refreshPending == false) {
+                    local_1e8[uVar26] = (longlong)pGVar14;
+                    uVar26 = (ulonglong)((int)uVar26 + 1);
+                    pGVar14 = s_gfxCachedSunShadowListHead;
                   }
                   else {
-                    local_198[uVar35] = pGVar17;
-                    uVar35 = (ulonglong)((int)uVar35 + 1);
-                    pGVar17 = s_gfxCachedSunShadowListHead;
+                    local_198[uVar28] = pGVar14;
+                    uVar28 = (ulonglong)((int)uVar28 + 1);
+                    pGVar14 = s_gfxCachedSunShadowListHead;
                   }
                   goto LAB_14239c5f5;
                 }
                 break;
               }
-              ppGVar24 = &pGVar17->next;
-              pGVar17 = *ppGVar24;
-            } while (*ppGVar24 != pGVar18);
-            aiStack_218[uVar22] = iVar23;
-            local_250[uVar22 + 4] = uVar21;
-            uVar22 = (ulonglong)((int)uVar22 + 1);
-            pGVar17 = pGVar18;
+              ppGVar21 = &pGVar14->next;
+              pGVar14 = *ppGVar21;
+            } while (*ppGVar21 != pGVar15);
+            aiStack_218[uVar19] = iVar20;
+            local_250[uVar19 + 4] = uVar18;
+            uVar19 = (ulonglong)((int)uVar19 + 1);
+            pGVar14 = pGVar15;
 LAB_14239c5f5:
-            iVar23 = iVar23 + 1;
-          } while (iVar23 <= (int)uVar25);
-          local_2b0 = (uint)uVar33;
-          local_2a0 = (uint)uVar35;
+            iVar20 = iVar20 + 1;
+          } while (iVar20 <= (int)uVar22);
+          local_2b0 = (uint)uVar26;
+          local_2a0 = (uint)uVar28;
         }
-        uVar21 = uVar21 + 1;
-      } while ((int)uVar21 <= (int)uVar26);
+        uVar18 = uVar18 + 1;
+      } while ((int)uVar18 <= (int)maxY);
     }
-    iVar23 = local_2c0;
-    iVar16 = local_2c4;
-    pGVar9 = local_2d0;
-    pGVar8 = local_2d8;
-    uVar13 = (uint)uVar33;
-    uVar21 = (uint)uVar35;
-    uVar34 = 0;
-    if ((int)uVar22 != 0) {
-      lVar29 = 0;
-      local_290 = CONCAT44(local_290._4_4_,(int)uVar22);
+    iVar20 = local_2c0;
+    iVar13 = local_2c4;
+    viewInfo_00 = local_2d0;
+    data_00 = local_2d8;
+    uVar10 = (uint)uVar26;
+    uVar18 = (uint)uVar28;
+    uVar27 = 0;
+    if ((int)uVar19 != 0) {
+      lVar24 = 0;
+      local_290 = CONCAT44(local_290._4_4_,(int)uVar19);
       do {
         local_2f4 = local_2f4 + -1;
         R_AddCachedSunShadowOverlap
-                  (pGVar8,local_2f8,&local_260,*(int *)((longlong)aiStack_218 + lVar29),
-                   *(int *)((longlong)local_250 + lVar29 + 0x10),fVar42,auVar44._0_4_,fVar37,iVar23,
-                   iVar16,pGVar9,&local_2c8,local_2f4,true,(GfxCachedSunShadow *)0x0);
-        lVar29 = lVar29 + 4;
-        uVar22 = uVar22 - 1;
-      } while (uVar22 != 0);
-      pGVar17 = s_gfxCachedSunShadowListHead;
-      uVar34 = (uint)local_290;
-      uVar21 = local_2a0;
-      uVar13 = local_2b0;
-      uVar39 = local_260.v[2];
-      uVar40 = local_260.v[1];
-      uVar41 = local_260.v[0];
+                  (data_00,local_2f8,&local_260,*(int *)((longlong)aiStack_218 + lVar24),
+                   *(int *)((longlong)local_250 + lVar24 + 0x10),fVar35,auVar36._0_4_,fVar30,iVar20,
+                   iVar13,viewInfo_00,&local_2c8,local_2f4,true,(GfxCachedSunShadow *)0x0);
+        lVar24 = lVar24 + 4;
+        uVar19 = uVar19 - 1;
+      } while (uVar19 != 0);
+      pGVar14 = s_gfxCachedSunShadowListHead;
+      uVar27 = (uint)local_290;
+      uVar18 = local_2a0;
+      uVar10 = local_2b0;
+      uVar32 = local_260.v[2];
+      uVar33 = local_260.v[1];
+      uVar34 = local_260.v[0];
     }
-    if (uVar21 != 0) {
-      puVar19 = local_198;
-      uVar22 = (ulonglong)uVar21;
+    if (uVar18 != 0) {
+      puVar16 = local_198;
+      uVar19 = (ulonglong)uVar18;
       do {
-        pGVar17 = (GfxCachedSunShadow *)*puVar19;
+        pGVar14 = (GfxCachedSunShadow *)*puVar16;
         local_2f4 = local_2f4 + -1;
         R_AddCachedSunShadowOverlap
-                  (local_2d8,local_2f8,&local_260,pGVar17->gridX,pGVar17->gridY,fVar42,auVar44._0_4_
-                   ,fVar37,local_2c0,local_2c4,local_2d0,&local_2c8,local_2f4,
-                   uVar34 < local_2d0->cachedSunShadowMaxTilesPerFrame,pGVar17);
-        uVar34 = uVar34 + 1;
-        puVar19 = puVar19 + 1;
-        uVar22 = uVar22 - 1;
-      } while (uVar22 != 0);
-      pGVar17 = s_gfxCachedSunShadowListHead;
-      uVar13 = local_2b0;
-      uVar39 = local_260.v[2];
-      uVar40 = local_260.v[1];
-      uVar41 = local_260.v[0];
+                  (local_2d8,local_2f8,&local_260,pGVar14->gridX,pGVar14->gridY,fVar35,auVar36._0_4_
+                   ,fVar30,local_2c0,local_2c4,local_2d0,&local_2c8,local_2f4,
+                   uVar27 < local_2d0->cachedSunShadowMaxTilesPerFrame,pGVar14);
+        uVar27 = uVar27 + 1;
+        puVar16 = puVar16 + 1;
+        uVar19 = uVar19 - 1;
+      } while (uVar19 != 0);
+      pGVar14 = s_gfxCachedSunShadowListHead;
+      uVar10 = local_2b0;
+      uVar32 = local_260.v[2];
+      uVar33 = local_260.v[1];
+      uVar34 = local_260.v[0];
     }
-    uVar15 = 0;
-    uVar21 = uVar13 + 1;
-    uVar14 = 0;
-    if (uVar13 != 0) {
-      plVar20 = local_1e8;
+    uVar12 = 0;
+    uVar18 = uVar10 + 1;
+    uVar11 = 0;
+    if (uVar10 != 0) {
+      plVar17 = local_1e8;
       do {
-        uVar2 = *(ushort *)(*plVar20 + 500);
-        if ((uVar15 < uVar2) && (*(char *)(*plVar20 + 3) == '\0')) {
-          uVar21 = uVar14;
-          uVar15 = uVar2;
+        uVar2 = *(ushort *)(*plVar17 + 500);
+        if ((uVar12 < uVar2) && (*(char *)(*plVar17 + 3) == '\0')) {
+          uVar18 = uVar11;
+          uVar12 = uVar2;
         }
-        uVar14 = uVar14 + 1;
-        plVar20 = plVar20 + 1;
-      } while (uVar14 < uVar13);
+        uVar11 = uVar11 + 1;
+        plVar17 = plVar17 + 1;
+      } while (uVar11 < uVar10);
     }
-    uVar14 = 0;
-    if (uVar13 != 0) {
-      plVar20 = local_1e8;
+    uVar11 = 0;
+    if (uVar10 != 0) {
+      plVar17 = local_1e8;
       do {
         local_2f4 = local_2f4 + -1;
-        if ((uVar14 == uVar21) && (uVar34 < local_2d0->cachedSunShadowMaxTilesPerFrame)) {
-          iVar16 = 1;
+        if ((uVar11 == uVar18) && (uVar27 < local_2d0->cachedSunShadowMaxTilesPerFrame)) {
+          iVar13 = 1;
         }
         else {
-          iVar16 = 0;
+          iVar13 = 0;
         }
-        pGVar17 = (GfxCachedSunShadow *)*plVar20;
+        pGVar14 = (GfxCachedSunShadow *)*plVar17;
         R_AddCachedSunShadowOverlap
-                  (local_2d8,local_2f8,&local_260,pGVar17->gridX,pGVar17->gridY,fVar42,auVar44._0_4_
-                   ,fVar37,local_2c0,local_2c4,local_2d0,&local_2c8,local_2f4,SUB41(iVar16,0),
-                   pGVar17);
-        uVar14 = uVar14 + 1;
-        uVar34 = uVar34 + iVar16;
-        plVar20 = plVar20 + 1;
-      } while (uVar14 < uVar13);
-      pGVar17 = s_gfxCachedSunShadowListHead;
-      uVar39 = local_260.v[2];
-      uVar40 = local_260.v[1];
-      uVar41 = local_260.v[0];
+                  (local_2d8,local_2f8,&local_260,pGVar14->gridX,pGVar14->gridY,fVar35,auVar36._0_4_
+                   ,fVar30,local_2c0,local_2c4,local_2d0,&local_2c8,local_2f4,SUB41(iVar13,0),
+                   pGVar14);
+        uVar11 = uVar11 + 1;
+        uVar27 = uVar27 + iVar13;
+        plVar17 = plVar17 + 1;
+      } while (uVar11 < uVar10);
+      pGVar14 = s_gfxCachedSunShadowListHead;
+      uVar32 = local_260.v[2];
+      uVar33 = local_260.v[1];
+      uVar34 = local_260.v[0];
     }
     pdVar6 = DVARBOOL_r_sunshadow_preCacheEnabled;
-    param_1 = local_2d0;
-    param_4 = local_2b8;
-    param_2 = local_2d8;
-    uVar21 = local_2dc;
-    if (uVar34 < local_2d0->cachedSunShadowMaxTilesPerFrame) {
+    viewInfo = local_2d0;
+    projSetup = local_2b8;
+    data = local_2d8;
+    uVar18 = local_2dc;
+    if (uVar27 < local_2d0->cachedSunShadowMaxTilesPerFrame) {
       if (DVARBOOL_r_sunshadow_preCacheEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1938,17 +1940,17 @@ LAB_14239c5f5:
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_r_sunshadow_preCacheEnabled);
       pdVar7 = DCONST_DVARFLT_r_sunshadow_preCacheThreshold;
-      param_1 = local_2d0;
-      param_4 = local_2b8;
-      pGVar17 = s_gfxCachedSunShadowListHead;
-      param_2 = local_2d8;
-      uVar21 = local_2dc;
+      viewInfo = local_2d0;
+      projSetup = local_2b8;
+      pGVar14 = s_gfxCachedSunShadowListHead;
+      data = local_2d8;
+      uVar18 = local_2dc;
       if ((pdVar6->current).enabled != false) {
-        uVar22 = (ulonglong)local_2f8;
-        fVar36 = (fVar38 * local_2b8->snappedShadowOrg[uVar22].v[0] + fVar45) -
-                 local_2b8->shadowOrgPixelCenter[uVar22].v[0];
-        fVar38 = (fVar38 * *(float *)((longlong)local_2b8->snappedShadowOrg + uVar22 * 8 + 4) +
-                 fVar45) - *(float *)((longlong)local_2b8->shadowOrgPixelCenter + uVar22 * 8 + 4);
+        uVar19 = (ulonglong)local_2f8;
+        fVar29 = (fVar31 * local_2b8->snappedShadowOrg[uVar19].v[0] + fVar37) -
+                 local_2b8->shadowOrgPixelCenter[uVar19].v[0];
+        fVar31 = (fVar31 * *(float *)((longlong)local_2b8->snappedShadowOrg + uVar19 * 8 + 4) +
+                 fVar37) - *(float *)((longlong)local_2b8->shadowOrgPixelCenter + uVar19 * 8 + 4);
         if (DCONST_DVARFLT_r_sunshadow_preCacheThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1956,120 +1958,119 @@ LAB_14239c5f5:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_sunshadow_preCacheThreshold);
-        uVar32 = local_2ac;
-        bVar12 = R_ComputeSunShadowPreCacheEdges
-                           (fVar36,fVar38,iVar28,local_2ac,uVar30,uVar26,local_288,local_29c,
-                            (pdVar7->current).value,&local_280,&local_278);
-        uVar11 = local_278.v[1];
+        gridY_00 = local_2ac;
+        bVar9 = R_ComputeSunShadowPreCacheEdges
+                          (fVar29,fVar31,minX,local_2ac,maxX,maxY,local_288,local_29c,
+                           (pdVar7->current).value,&local_280,&local_278);
+        gridY = local_278.v[1];
         local_2ec = local_278.v[0];
-        uVar10 = local_280.v[1];
-        param_2 = local_2d8;
-        param_1 = local_2d0;
-        param_4 = local_2b8;
-        pGVar17 = s_gfxCachedSunShadowListHead;
-        uVar21 = local_2dc;
-        if (bVar12) {
+        uVar8 = local_280.v[1];
+        data = local_2d8;
+        viewInfo = local_2d0;
+        projSetup = local_2b8;
+        pGVar14 = s_gfxCachedSunShadowListHead;
+        uVar18 = local_2dc;
+        if (bVar9) {
           local_2f0 = local_278.v[1];
-          fVar36 = (local_2d8->sunShadow).nearClip;
-          fVar38 = (local_2d8->sunShadow).farClip;
-          local_2e4 = fVar36;
-          local_2e0 = fVar38;
+          fVar29 = (local_2d8->sunShadow).nearClip;
+          fVar31 = (local_2d8->sunShadow).farClip;
+          local_2e4 = fVar29;
+          local_2e0 = fVar31;
           if (local_280.v[0] != 0) {
-            uVar31 = local_278.v[1];
-            if ((local_280.v[1] == -1) || (uVar31 = uVar32, local_280.v[1] != 1)) {
-              uVar32 = uVar31;
-              local_2f0 = uVar26;
+            uVar25 = local_278.v[1];
+            if ((local_280.v[1] == -1) || (uVar25 = gridY_00, local_280.v[1] != 1)) {
+              gridY_00 = uVar25;
+              local_2f0 = maxY;
             }
-            if ((int)uVar32 <= (int)local_2f0) {
+            if ((int)gridY_00 <= (int)local_2f0) {
               do {
                 if (rg.useCompressedSunShadowClipPlanes != false) {
                   R_CompressedSunShadow_GetCacheEntryClipPlanes
-                            (&param_2->sunShadow,local_2ec,uVar32,auVar44._0_4_,&local_2e4,
-                             &local_2e0);
-                  pGVar17 = s_gfxCachedSunShadowListHead;
-                  fVar36 = local_2e4;
-                  fVar38 = local_2e0;
+                            (&data->sunShadow,local_2ec,gridY_00,auVar36._0_4_,&local_2e4,&local_2e0
+                            );
+                  pGVar14 = s_gfxCachedSunShadowListHead;
+                  fVar29 = local_2e4;
+                  fVar31 = local_2e0;
                 }
-                fVar43 = auVar44._0_4_;
-                pGVar18 = pGVar17;
-                while (((((pGVar18->gridX != local_2ec || (pGVar18->gridY != uVar32)) ||
-                         (fVar42 != pGVar18->gridSize)) ||
-                        (((fVar37 != pGVar18->cachedLODRefDistance ||
-                          ((float)uVar41 != (pGVar18->sunShadowLightDir).v[0])) ||
-                         (((float)uVar40 != (pGVar18->sunShadowLightDir).v[1] ||
-                          (((float)uVar39 != (pGVar18->sunShadowLightDir).v[2] ||
-                           (fVar36 != pGVar18->nearClip)))))))) ||
-                       ((fVar38 != pGVar18->farClip ||
-                        (((pGVar18->bspOnly != false || (pGVar18->partitionIndex != local_2f8)) ||
-                         (pGVar18->inProcessing != false))))))) {
-                  pGVar18 = pGVar18->next;
-                  if (pGVar18 == pGVar17) goto LAB_14239cc50;
+                sampleSize = auVar36._0_4_;
+                pGVar15 = pGVar14;
+                while (((((pGVar15->gridX != local_2ec || (pGVar15->gridY != gridY_00)) ||
+                         (fVar35 != pGVar15->gridSize)) ||
+                        (((fVar30 != pGVar15->cachedLODRefDistance ||
+                          ((float)uVar34 != (pGVar15->sunShadowLightDir).v[0])) ||
+                         (((float)uVar33 != (pGVar15->sunShadowLightDir).v[1] ||
+                          (((float)uVar32 != (pGVar15->sunShadowLightDir).v[2] ||
+                           (fVar29 != pGVar15->nearClip)))))))) ||
+                       ((fVar31 != pGVar15->farClip ||
+                        (((pGVar15->bspOnly != false || (pGVar15->partitionIndex != local_2f8)) ||
+                         (pGVar15->inProcessing != false))))))) {
+                  pGVar15 = pGVar15->next;
+                  if (pGVar15 == pGVar14) goto LAB_14239cc50;
                 }
-                if (pGVar18 != pGVar17) {
-                  s_gfxCachedSunShadowListHead = pGVar18;
-                  pGVar18->prev->next = pGVar18->next;
-                  pGVar18->next->prev = pGVar18->prev;
-                  pGVar18->next = pGVar17;
-                  pGVar17 = pGVar17->prev;
-                  pGVar18->prev = pGVar17;
-                  pGVar17->next = pGVar18;
-                  pGVar18->next->prev = pGVar18;
-                  pGVar17 = pGVar18;
-                  fVar36 = local_2e4;
-                  fVar38 = local_2e0;
+                if (pGVar15 != pGVar14) {
+                  s_gfxCachedSunShadowListHead = pGVar15;
+                  pGVar15->prev->next = pGVar15->next;
+                  pGVar15->next->prev = pGVar15->prev;
+                  pGVar15->next = pGVar14;
+                  pGVar14 = pGVar14->prev;
+                  pGVar15->prev = pGVar14;
+                  pGVar14->next = pGVar15;
+                  pGVar15->next->prev = pGVar15;
+                  pGVar14 = pGVar15;
+                  fVar29 = local_2e4;
+                  fVar31 = local_2e0;
                 }
-                bVar12 = (int)uVar32 < (int)local_2f0;
-                uVar32 = uVar32 + 1;
-              } while (bVar12);
+                bVar9 = (int)gridY_00 < (int)local_2f0;
+                gridY_00 = gridY_00 + 1;
+              } while (bVar9);
             }
           }
-          param_1 = local_2d0;
-          param_4 = local_2b8;
-          uVar21 = local_2dc;
-          if ((uVar10 != 0) && (local_2ec = iVar28, iVar28 <= (int)uVar30)) {
+          viewInfo = local_2d0;
+          projSetup = local_2b8;
+          uVar18 = local_2dc;
+          if ((uVar8 != 0) && (local_2ec = minX, minX <= (int)maxX)) {
             do {
               if (rg.useCompressedSunShadowClipPlanes != false) {
                 R_CompressedSunShadow_GetCacheEntryClipPlanes
-                          (&param_2->sunShadow,local_2ec,uVar11,auVar44._0_4_,&local_2e4,&local_2e0)
-                ;
-                pGVar17 = s_gfxCachedSunShadowListHead;
-                fVar36 = local_2e4;
-                fVar38 = local_2e0;
+                          (&data->sunShadow,local_2ec,gridY,auVar36._0_4_,&local_2e4,&local_2e0);
+                pGVar14 = s_gfxCachedSunShadowListHead;
+                fVar29 = local_2e4;
+                fVar31 = local_2e0;
               }
-              fVar43 = auVar44._0_4_;
-              pGVar18 = pGVar17;
-              while ((((((pGVar18->gridX != local_2ec || (pGVar18->gridY != uVar11)) ||
-                        ((fVar42 != pGVar18->gridSize ||
-                         ((((fVar37 != pGVar18->cachedLODRefDistance ||
-                            ((float)uVar41 != (pGVar18->sunShadowLightDir).v[0])) ||
-                           ((float)uVar40 != (pGVar18->sunShadowLightDir).v[1])) ||
-                          (((float)uVar39 != (pGVar18->sunShadowLightDir).v[2] ||
-                           (fVar36 != pGVar18->nearClip)))))))) || (fVar38 != pGVar18->farClip)) ||
-                      ((pGVar18->bspOnly != false || (pGVar18->partitionIndex != local_2f8)))) ||
-                     (pGVar18->inProcessing != false))) {
-                pGVar18 = pGVar18->next;
-                uVar32 = uVar11;
-                if (pGVar18 == pGVar17) goto LAB_14239cc50;
+              sampleSize = auVar36._0_4_;
+              pGVar15 = pGVar14;
+              while ((((((pGVar15->gridX != local_2ec || (pGVar15->gridY != gridY)) ||
+                        ((fVar35 != pGVar15->gridSize ||
+                         ((((fVar30 != pGVar15->cachedLODRefDistance ||
+                            ((float)uVar34 != (pGVar15->sunShadowLightDir).v[0])) ||
+                           ((float)uVar33 != (pGVar15->sunShadowLightDir).v[1])) ||
+                          (((float)uVar32 != (pGVar15->sunShadowLightDir).v[2] ||
+                           (fVar29 != pGVar15->nearClip)))))))) || (fVar31 != pGVar15->farClip)) ||
+                      ((pGVar15->bspOnly != false || (pGVar15->partitionIndex != local_2f8)))) ||
+                     (pGVar15->inProcessing != false))) {
+                pGVar15 = pGVar15->next;
+                gridY_00 = gridY;
+                if (pGVar15 == pGVar14) goto LAB_14239cc50;
               }
-              if (pGVar18 != pGVar17) {
-                s_gfxCachedSunShadowListHead = pGVar18;
-                pGVar18->prev->next = pGVar18->next;
-                pGVar18->next->prev = pGVar18->prev;
-                pGVar18->next = pGVar17;
-                pGVar17 = pGVar17->prev;
-                pGVar18->prev = pGVar17;
-                pGVar17->next = pGVar18;
-                pGVar18->next->prev = pGVar18;
-                pGVar17 = pGVar18;
-                fVar36 = local_2e4;
-                fVar38 = local_2e0;
+              if (pGVar15 != pGVar14) {
+                s_gfxCachedSunShadowListHead = pGVar15;
+                pGVar15->prev->next = pGVar15->next;
+                pGVar15->next->prev = pGVar15->prev;
+                pGVar15->next = pGVar14;
+                pGVar14 = pGVar14->prev;
+                pGVar15->prev = pGVar14;
+                pGVar14->next = pGVar15;
+                pGVar15->next->prev = pGVar15;
+                pGVar14 = pGVar15;
+                fVar29 = local_2e4;
+                fVar31 = local_2e0;
               }
-              bVar12 = local_2ec < (int)uVar30;
-              param_1 = local_2d0;
-              param_4 = local_2b8;
-              uVar21 = local_2dc;
+              bVar9 = local_2ec < (int)maxX;
+              viewInfo = local_2d0;
+              projSetup = local_2b8;
+              uVar18 = local_2dc;
               local_2ec = local_2ec + 1;
-            } while (bVar12);
+            } while (bVar9);
           }
         }
       }
@@ -2078,12 +2079,12 @@ LAB_14239c5f5:
   goto LAB_14239cd53;
 LAB_14239cc50:
   R_AddCachedSunShadowOverlap
-            (param_2,local_2f8,&local_260,local_2ec,uVar32,fVar42,fVar43,fVar37,local_2c0,local_2c4,
-             local_2d0,&local_2c8,local_2f4,true,(GfxCachedSunShadow *)0x0);
-  param_1 = local_2d0;
-  param_4 = local_2b8;
-  pGVar17 = s_gfxCachedSunShadowListHead;
-  uVar21 = local_2dc;
+            (data,local_2f8,&local_260,local_2ec,gridY_00,fVar35,sampleSize,fVar30,local_2c0,
+             local_2c4,local_2d0,&local_2c8,local_2f4,true,(GfxCachedSunShadow *)0x0);
+  viewInfo = local_2d0;
+  projSetup = local_2b8;
+  pGVar14 = s_gfxCachedSunShadowListHead;
+  uVar18 = local_2dc;
 LAB_14239cd53:
   local_2f8 = local_2f8 + 1;
   if (local_298 < local_2f8) {
@@ -2100,105 +2101,106 @@ LAB_14239cd53:
 
 void __cdecl
 R_SetSunShadowMapViewParms
-          (GfxSunShadowMapMetrics *param_1,GfxSunShadowProjectionSetup *param_2,uint param_3,
-          GfxSunShadow *param_4)
+          (GfxSunShadowMapMetrics *mapMetrics,GfxSunShadowProjectionSetup *projSetup,
+          uint partitionIndex,GfxSunShadow *sunShadow)
 
 {
-  tmat44_t<vec4_t> *ptVar1;
-  tmat44_t<vec4_t> *ptVar2;
-  uint uVar3;
-  uint uVar4;
-  float fVar5;
-  float fVar6;
+  tmat44_t<vec4_t> *in2;
+  tmat44_t<vec4_t> *in1;
+  uint uVar1;
+  uint uVar2;
+  float fVar3;
+  float fVar4;
+  uint uVar5;
+  undefined4 uVar6;
   uint uVar7;
-  undefined4 uVar8;
-  uint uVar9;
+  float fVar8;
+  ulonglong uVar9;
   float fVar10;
-  ulonglong uVar11;
-  float fVar12;
-  float fVar13;
+  float fVar11;
   
-  uVar11 = (ulonglong)param_3;
-  ptVar2 = (tmat44_t<vec4_t> *)(param_4->partition + uVar11);
-  DebugWipe(ptVar2,0x180);
-  fVar13 = *(float *)((longlong)&param_2->sunAxis + 0x18);
-  uVar3 = *(uint *)((longlong)&param_2->sunAxis + 0x20);
-  uVar4 = *(uint *)&param_2->sunAxis;
-  fVar5 = *(float *)((longlong)&param_2->sunAxis + 4);
-  uVar8 = *(undefined4 *)((longlong)&param_2->sunAxis + 0x10);
-  fVar6 = *(float *)((longlong)&param_2->sunAxis + 0xc);
-  uVar9 = param_1->size;
-  *(undefined8 *)(ptVar2 + 4) = 0;
-  *(undefined4 *)((longlong)ptVar2 + 0x108) = 0;
-  fVar13 = -fVar13;
-  uVar7 = *(uint *)((longlong)&param_2->sunAxis + 0x1c);
-  *(float *)((longlong)ptVar2 + 0x10c) = fVar13;
-  *(uint *)((longlong)ptVar2 + 0x110) = uVar7 ^ 0x80000000;
-  fVar12 = *(float *)((longlong)&param_2->sunAxis + 8);
-  *(uint *)((longlong)ptVar2 + 0x114) = uVar3 ^ 0x80000000;
-  *(uint *)((longlong)ptVar2 + 0x118) = uVar4 ^ 0x80000000;
-  *(float *)((longlong)ptVar2 + 0x120) = -fVar12;
-  *(float *)((longlong)ptVar2 + 0x11c) = -fVar5;
-  *(undefined4 *)((longlong)ptVar2 + 0x128) = uVar8;
-  *(undefined4 *)((longlong)ptVar2 + 300) = *(undefined4 *)((longlong)&param_2->sunAxis + 0x14);
-  fVar10 = *(float *)((longlong)&param_2->sunAxis + 0x10);
-  *(float *)((longlong)ptVar2 + 0x124) = fVar6;
-  *(undefined8 *)((longlong)ptVar2 + 0x130) = 0;
-  *(undefined8 *)(ptVar2 + 5) = 0;
-  *(undefined8 *)((longlong)ptVar2 + 0x148) = 0;
-  *(uint *)ptVar2 = uVar4;
-  ptVar2->m[1].v[0] = fVar5;
-  ptVar2->m[2].v[0] = fVar12;
-  fVar5 = *(float *)((longlong)&param_2->sunAxis + 0x20);
-  ptVar2->m[3].v[0] = -param_2->snappedShadowOrg[uVar11].v[0];
-  (ptVar2->_s_1).row0.v[1] = fVar6;
-  (ptVar2->_s_1).row1.v[1] = fVar10;
-  (ptVar2->_s_1).row2.v[1] = *(float *)((longlong)&param_2->sunAxis + 0x14);
-  fVar6 = *(float *)((longlong)&param_2->sunAxis + 0x1c);
-  (ptVar2->_s_1).row3.v[1] = -*(float *)((longlong)param_2->snappedShadowOrg + uVar11 * 8 + 4);
-  (ptVar2->_s_1).row0.v[2] = fVar13;
-  (ptVar2->_s_1).row1.v[2] = -fVar6;
-  (ptVar2->_s_1).row2.v[2] = -fVar5;
-  (ptVar2->_s_1).row3.v[2] = 0.0;
-  (ptVar2->_s_1).row0.v[3] = 0.0;
-  fVar13 = (float)uVar9 * param_2->sampleSize[uVar11];
-  (ptVar2->_s_1).row1.v[3] = 0.0;
-  (ptVar2->_s_1).row2.v[3] = 0.0;
-  (ptVar2->_s_1).row3.v[3] = 1.0;
-  if (fVar13 <= 0.0) {
+  uVar9 = (ulonglong)partitionIndex;
+  in1 = (tmat44_t<vec4_t> *)(sunShadow->partition + uVar9);
+  DebugWipe(in1,0x180);
+  fVar11 = *(float *)((longlong)&projSetup->sunAxis + 0x18);
+  uVar1 = *(uint *)((longlong)&projSetup->sunAxis + 0x20);
+  uVar2 = *(uint *)&projSetup->sunAxis;
+  fVar3 = *(float *)((longlong)&projSetup->sunAxis + 4);
+  uVar6 = *(undefined4 *)((longlong)&projSetup->sunAxis + 0x10);
+  fVar4 = *(float *)((longlong)&projSetup->sunAxis + 0xc);
+  uVar7 = mapMetrics->size;
+  *(undefined8 *)(in1 + 4) = 0;
+  *(undefined4 *)((longlong)in1 + 0x108) = 0;
+  fVar11 = -fVar11;
+  uVar5 = *(uint *)((longlong)&projSetup->sunAxis + 0x1c);
+  *(float *)((longlong)in1 + 0x10c) = fVar11;
+  *(uint *)((longlong)in1 + 0x110) = uVar5 ^ 0x80000000;
+  fVar10 = *(float *)((longlong)&projSetup->sunAxis + 8);
+  *(uint *)((longlong)in1 + 0x114) = uVar1 ^ 0x80000000;
+  *(uint *)((longlong)in1 + 0x118) = uVar2 ^ 0x80000000;
+  *(float *)((longlong)in1 + 0x120) = -fVar10;
+  *(float *)((longlong)in1 + 0x11c) = -fVar3;
+  *(undefined4 *)((longlong)in1 + 0x128) = uVar6;
+  *(undefined4 *)((longlong)in1 + 300) = *(undefined4 *)((longlong)&projSetup->sunAxis + 0x14);
+  fVar8 = *(float *)((longlong)&projSetup->sunAxis + 0x10);
+  *(float *)((longlong)in1 + 0x124) = fVar4;
+  *(undefined8 *)((longlong)in1 + 0x130) = 0;
+  *(undefined8 *)(in1 + 5) = 0;
+  *(undefined8 *)((longlong)in1 + 0x148) = 0;
+  *(uint *)in1 = uVar2;
+  in1->m[1].v[0] = fVar3;
+  in1->m[2].v[0] = fVar10;
+  fVar3 = *(float *)((longlong)&projSetup->sunAxis + 0x20);
+  in1->m[3].v[0] = -projSetup->snappedShadowOrg[uVar9].v[0];
+  (in1->_s_1).row0.v[1] = fVar4;
+  (in1->_s_1).row1.v[1] = fVar8;
+  (in1->_s_1).row2.v[1] = *(float *)((longlong)&projSetup->sunAxis + 0x14);
+  fVar4 = *(float *)((longlong)&projSetup->sunAxis + 0x1c);
+  (in1->_s_1).row3.v[1] = -*(float *)((longlong)projSetup->snappedShadowOrg + uVar9 * 8 + 4);
+  (in1->_s_1).row0.v[2] = fVar11;
+  (in1->_s_1).row1.v[2] = -fVar4;
+  (in1->_s_1).row2.v[2] = -fVar3;
+  (in1->_s_1).row3.v[2] = 0.0;
+  (in1->_s_1).row0.v[3] = 0.0;
+  fVar11 = (float)uVar7 * projSetup->sampleSize[uVar9];
+  (in1->_s_1).row1.v[3] = 0.0;
+  (in1->_s_1).row2.v[3] = 0.0;
+  (in1->_s_1).row3.v[3] = 1.0;
+  if (fVar11 <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x4d8,
                        ASSERT_TYPE_ASSERT,"( ( shadowExtents > 0.0f ) )","( shadowExtents ) = %g");
   }
-  fVar5 = *(float *)((longlong)param_2->shadowOrgPixelCenter + uVar11 * 8 + 4);
-  ptVar1 = ptVar2 + 1;
-  fVar12 = 1.0 / (float)uVar9;
-  fVar6 = param_2->shadowOrgPixelCenter[uVar11].v[0];
-  *(undefined8 *)ptVar1 = 0;
-  *(undefined8 *)((longlong)ptVar2 + 0x48) = 0;
-  *(undefined8 *)((longlong)ptVar2 + 0x50) = 0;
-  *(undefined8 *)((longlong)ptVar2 + 0x58) = 0;
-  *(undefined8 *)((longlong)ptVar2 + 0x60) = 0;
-  *(undefined8 *)((longlong)ptVar2 + 0x68) = 0;
-  *(undefined8 *)((longlong)ptVar2 + 0x70) = 0;
-  *(undefined8 *)((longlong)ptVar2 + 0x78) = 0;
-  *(float *)ptVar1 = 2.0 / fVar13;
-  *(float *)((longlong)ptVar2 + 0x70) = fVar12 * fVar6 * 2.0 - 1.0;
-  *(undefined4 *)((longlong)ptVar2 + 0x54) = *(undefined4 *)ptVar1;
-  *(float *)((longlong)ptVar2 + 0x74) = fVar12 * fVar5 * 2.0 - 1.0;
-  *(float *)((longlong)ptVar2 + 0x68) = -1.0 / (param_4->farClip - param_4->nearClip);
-  *(float *)((longlong)ptVar2 + 0x78) = param_4->farClip / (param_4->farClip - param_4->nearClip);
-  *(undefined4 *)((longlong)ptVar2 + 0x7c) = 0x3f800000;
-  *(undefined4 *)((longlong)ptVar2 + 0x14c) = *(undefined4 *)((longlong)ptVar2 + 0x78);
-  MatrixMultiply44Aligned(ptVar2,ptVar1,ptVar2 + 2);
-  MatrixInverse44Aligned(ptVar2 + 2,ptVar2 + 3);
+  fVar3 = *(float *)((longlong)projSetup->shadowOrgPixelCenter + uVar9 * 8 + 4);
+  in2 = in1 + 1;
+  fVar10 = 1.0 / (float)uVar7;
+  fVar4 = projSetup->shadowOrgPixelCenter[uVar9].v[0];
+  *(undefined8 *)in2 = 0;
+  *(undefined8 *)((longlong)in1 + 0x48) = 0;
+  *(undefined8 *)((longlong)in1 + 0x50) = 0;
+  *(undefined8 *)((longlong)in1 + 0x58) = 0;
+  *(undefined8 *)((longlong)in1 + 0x60) = 0;
+  *(undefined8 *)((longlong)in1 + 0x68) = 0;
+  *(undefined8 *)((longlong)in1 + 0x70) = 0;
+  *(undefined8 *)((longlong)in1 + 0x78) = 0;
+  *(float *)in2 = 2.0 / fVar11;
+  *(float *)((longlong)in1 + 0x70) = fVar10 * fVar4 * 2.0 - 1.0;
+  *(undefined4 *)((longlong)in1 + 0x54) = *(undefined4 *)in2;
+  *(float *)((longlong)in1 + 0x74) = fVar10 * fVar3 * 2.0 - 1.0;
+  *(float *)((longlong)in1 + 0x68) = -1.0 / (sunShadow->farClip - sunShadow->nearClip);
+  *(float *)((longlong)in1 + 0x78) = sunShadow->farClip / (sunShadow->farClip - sunShadow->nearClip)
+  ;
+  *(undefined4 *)((longlong)in1 + 0x7c) = 0x3f800000;
+  *(undefined4 *)((longlong)in1 + 0x14c) = *(undefined4 *)((longlong)in1 + 0x78);
+  MatrixMultiply44Aligned(in1,in2,in1 + 2);
+  MatrixInverse44Aligned(in1 + 2,in1 + 3);
   return;
 }
 
 
 // 14239DC40  R_GetFrustumCornerRays  (gfx_d3d/r_sunshadow.cpp:1314)
 
-void __cdecl R_GetFrustumCornerRays(GfxCamera *param_1,vec3_t (*param_2) [4])
+void __cdecl R_GetFrustumCornerRays(GfxCamera *camera,vec3_t (*cornerRays) [4])
 
 {
   float fVar1;
@@ -2219,85 +2221,85 @@ void __cdecl R_GetFrustumCornerRays(GfxCamera *param_1,vec3_t (*param_2) [4])
   float fVar16;
   undefined1 auVar17 [16];
   
-  fVar11 = -(param_1->field2_0x30)._s_0.tanHalfFovX;
-  fVar14 = *(float *)((longlong)&param_1->axis + 0xc);
-  fVar2 = fVar11 * fVar14 + *(float *)&param_1->axis;
-  fVar1 = *(float *)((longlong)&param_1->axis + 0x10);
-  fVar16 = (param_1->field2_0x30)._s_0.tanHalfFovY;
-  fVar7 = fVar16 * *(float *)((longlong)&param_1->axis + 0x18);
-  fVar8 = fVar16 * *(float *)((longlong)&param_1->axis + 0x1c);
-  fVar9 = fVar16 * *(float *)((longlong)&param_1->axis + 0x20);
+  fVar11 = -(camera->field2_0x30)._s_0.tanHalfFovX;
+  fVar14 = *(float *)((longlong)&camera->axis + 0xc);
+  fVar2 = fVar11 * fVar14 + *(float *)&camera->axis;
+  fVar1 = *(float *)((longlong)&camera->axis + 0x10);
+  fVar16 = (camera->field2_0x30)._s_0.tanHalfFovY;
+  fVar7 = fVar16 * *(float *)((longlong)&camera->axis + 0x18);
+  fVar8 = fVar16 * *(float *)((longlong)&camera->axis + 0x1c);
+  fVar9 = fVar16 * *(float *)((longlong)&camera->axis + 0x20);
   fVar3 = fVar7 + fVar2;
-  fVar4 = fVar11 * *(float *)((longlong)&param_1->axis + 0x10) +
-          *(float *)((longlong)&param_1->axis + 4) + fVar8;
-  fVar13 = fVar11 * *(float *)((longlong)&param_1->axis + 0x14) +
-           *(float *)((longlong)&param_1->axis + 8) + fVar9;
+  fVar4 = fVar11 * *(float *)((longlong)&camera->axis + 0x10) +
+          *(float *)((longlong)&camera->axis + 4) + fVar8;
+  fVar13 = fVar11 * *(float *)((longlong)&camera->axis + 0x14) +
+           *(float *)((longlong)&camera->axis + 8) + fVar9;
   auVar15 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar13 * fVar13));
   auVar6 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
   auVar6 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x3f800000),0),auVar6);
   fVar12 = 1.0 / auVar6._0_4_;
   fVar16 = -fVar16;
-  (*param_2)[0].v[0] = fVar3 * fVar12;
-  (*param_2)[0].v[2] = fVar13 * fVar12;
-  fVar5 = fVar14 * (param_1->field2_0x30)._s_0.tanHalfFovX + *(float *)&param_1->axis;
-  fVar14 = *(float *)((longlong)&param_1->axis + 8);
-  fVar10 = fVar16 * *(float *)((longlong)&param_1->axis + 0x18);
-  (*param_2)[0].v[1] = fVar4 * fVar12;
-  fVar3 = (param_1->field2_0x30)._s_0.tanHalfFovX;
-  (*param_2)[1].v[0] = fVar7 + fVar5;
-  fVar4 = *(float *)((longlong)&param_1->axis + 0x14);
-  *(float *)((longlong)*param_2 + 0x10) =
-       fVar1 * fVar3 + *(float *)((longlong)&param_1->axis + 4) + fVar8;
+  (*cornerRays)[0].v[0] = fVar3 * fVar12;
+  (*cornerRays)[0].v[2] = fVar13 * fVar12;
+  fVar5 = fVar14 * (camera->field2_0x30)._s_0.tanHalfFovX + *(float *)&camera->axis;
+  fVar14 = *(float *)((longlong)&camera->axis + 8);
+  fVar10 = fVar16 * *(float *)((longlong)&camera->axis + 0x18);
+  (*cornerRays)[0].v[1] = fVar4 * fVar12;
+  fVar3 = (camera->field2_0x30)._s_0.tanHalfFovX;
+  (*cornerRays)[1].v[0] = fVar7 + fVar5;
+  fVar4 = *(float *)((longlong)&camera->axis + 0x14);
+  *(float *)((longlong)*cornerRays + 0x10) =
+       fVar1 * fVar3 + *(float *)((longlong)&camera->axis + 4) + fVar8;
   fVar9 = fVar4 * fVar3 + fVar14 + fVar9;
-  *(float *)((longlong)*param_2 + 0x14) = fVar9;
-  fVar13 = *(float *)((longlong)*param_2 + 0x10);
-  fVar7 = (*param_2)[1].v[0];
+  *(float *)((longlong)*cornerRays + 0x14) = fVar9;
+  fVar13 = *(float *)((longlong)*cornerRays + 0x10);
+  fVar7 = (*cornerRays)[1].v[0];
   auVar15 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar7 * fVar7 + fVar9 * fVar9));
   auVar17 = SUB6416(ZEXT464(0x80000000),0);
   auVar6 = vcmpss_avx(auVar15,auVar17,2);
   auVar6 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x3f800000),0),auVar6);
   fVar13 = 1.0 / auVar6._0_4_;
-  (*param_2)[1].v[0] = fVar7 * fVar13;
-  *(float *)((longlong)*param_2 + 0x10) = fVar13 * *(float *)((longlong)*param_2 + 0x10);
-  *(float *)((longlong)*param_2 + 0x14) = fVar13 * *(float *)((longlong)*param_2 + 0x14);
-  fVar13 = *(float *)((longlong)&param_1->axis + 4);
-  (*param_2)[2].v[0] = fVar10 + fVar5;
-  *(float *)((longlong)*param_2 + 0x1c) =
-       fVar3 * fVar1 + fVar13 + fVar16 * *(float *)((longlong)&param_1->axis + 0x1c);
-  fVar7 = fVar3 * fVar4 + fVar14 + fVar16 * *(float *)((longlong)&param_1->axis + 0x20);
-  *(float *)((longlong)*param_2 + 0x20) = fVar7;
-  fVar3 = (*param_2)[2].v[0];
-  fVar13 = *(float *)((longlong)*param_2 + 0x1c);
+  (*cornerRays)[1].v[0] = fVar7 * fVar13;
+  *(float *)((longlong)*cornerRays + 0x10) = fVar13 * *(float *)((longlong)*cornerRays + 0x10);
+  *(float *)((longlong)*cornerRays + 0x14) = fVar13 * *(float *)((longlong)*cornerRays + 0x14);
+  fVar13 = *(float *)((longlong)&camera->axis + 4);
+  (*cornerRays)[2].v[0] = fVar10 + fVar5;
+  *(float *)((longlong)*cornerRays + 0x1c) =
+       fVar3 * fVar1 + fVar13 + fVar16 * *(float *)((longlong)&camera->axis + 0x1c);
+  fVar7 = fVar3 * fVar4 + fVar14 + fVar16 * *(float *)((longlong)&camera->axis + 0x20);
+  *(float *)((longlong)*cornerRays + 0x20) = fVar7;
+  fVar3 = (*cornerRays)[2].v[0];
+  fVar13 = *(float *)((longlong)*cornerRays + 0x1c);
   auVar15 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar3 * fVar3 + fVar7 * fVar7));
   auVar6 = vcmpss_avx(auVar15,auVar17,2);
   auVar6 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x3f800000),0),auVar6);
   fVar13 = 1.0 / auVar6._0_4_;
-  (*param_2)[2].v[0] = fVar3 * fVar13;
-  *(float *)((longlong)*param_2 + 0x1c) = fVar13 * *(float *)((longlong)*param_2 + 0x1c);
-  fVar3 = *(float *)((longlong)&param_1->axis + 4);
-  *(float *)((longlong)*param_2 + 0x20) = fVar13 * *(float *)((longlong)*param_2 + 0x20);
-  (*param_2)[3].v[0] = fVar10 + fVar2;
-  fVar13 = *(float *)((longlong)&param_1->axis + 0x20);
-  *(float *)((longlong)*param_2 + 0x28) =
-       fVar1 * fVar11 + fVar3 + fVar16 * *(float *)((longlong)&param_1->axis + 0x1c);
+  (*cornerRays)[2].v[0] = fVar3 * fVar13;
+  *(float *)((longlong)*cornerRays + 0x1c) = fVar13 * *(float *)((longlong)*cornerRays + 0x1c);
+  fVar3 = *(float *)((longlong)&camera->axis + 4);
+  *(float *)((longlong)*cornerRays + 0x20) = fVar13 * *(float *)((longlong)*cornerRays + 0x20);
+  (*cornerRays)[3].v[0] = fVar10 + fVar2;
+  fVar13 = *(float *)((longlong)&camera->axis + 0x20);
+  *(float *)((longlong)*cornerRays + 0x28) =
+       fVar1 * fVar11 + fVar3 + fVar16 * *(float *)((longlong)&camera->axis + 0x1c);
   fVar16 = fVar4 * fVar11 + fVar14 + fVar16 * fVar13;
-  *(float *)((longlong)*param_2 + 0x2c) = fVar16;
-  fVar14 = *(float *)((longlong)*param_2 + 0x28);
-  fVar1 = (*param_2)[3].v[0];
+  *(float *)((longlong)*cornerRays + 0x2c) = fVar16;
+  fVar14 = *(float *)((longlong)*cornerRays + 0x28);
+  fVar1 = (*cornerRays)[3].v[0];
   auVar15 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar1 * fVar1 + fVar16 * fVar16));
   auVar6 = vcmpss_avx(auVar15,auVar17,2);
   auVar6 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x3f800000),0),auVar6);
   fVar14 = 1.0 / auVar6._0_4_;
-  (*param_2)[3].v[0] = fVar1 * fVar14;
-  *(float *)((longlong)*param_2 + 0x28) = fVar14 * *(float *)((longlong)*param_2 + 0x28);
-  *(float *)((longlong)*param_2 + 0x2c) = fVar14 * *(float *)((longlong)*param_2 + 0x2c);
+  (*cornerRays)[3].v[0] = fVar1 * fVar14;
+  *(float *)((longlong)*cornerRays + 0x28) = fVar14 * *(float *)((longlong)*cornerRays + 0x28);
+  *(float *)((longlong)*cornerRays + 0x2c) = fVar14 * *(float *)((longlong)*cornerRays + 0x2c);
   return;
 }
 
 
 // 1423A1080  R_SetSunShadowSinesAndBoundingArcEdge  (gfx_d3d/r_sunshadow.cpp:1351)
 
-void __cdecl R_SetSunShadowSinesAndBoundingArcEdge(GfxSunShadowFrustumRays *param_1)
+void __cdecl R_SetSunShadowSinesAndBoundingArcEdge(GfxSunShadowFrustumRays *frustumRays)
 
 {
   undefined1 auVar1 [16];
@@ -2305,95 +2307,98 @@ void __cdecl R_SetSunShadowSinesAndBoundingArcEdge(GfxSunShadowFrustumRays *para
   uint uVar3;
   undefined1 auVar4 [16];
   
-  fVar2 = param_1->shadowRays[0].v[1] * param_1->shadowRays[3].v[0] -
-          *(float *)((longlong)param_1->shadowRays + 0x1c) * param_1->shadowRays[0].v[0];
-  param_1->sinMax = fVar2;
-  param_1->sinMin = fVar2;
-  param_1->sinInteriorAngle[3] = fVar2;
-  fVar2 = *(float *)((longlong)param_1->shadowRays + 0xc) * param_1->shadowRays[0].v[0] -
-          param_1->shadowRays[0].v[1] * param_1->shadowRays[1].v[0];
-  param_1->sinInteriorAngle[0] = fVar2;
-  auVar1 = vminss_avx(ZEXT416((uint)fVar2),ZEXT416((uint)param_1->sinMin));
-  param_1->sinMin = auVar1._0_4_;
-  auVar1 = vmaxss_avx(ZEXT416((uint)param_1->sinMax),ZEXT416((uint)param_1->sinInteriorAngle[0]));
-  param_1->sinMax = auVar1._0_4_;
-  fVar2 = *(float *)((longlong)param_1->shadowRays + 0x14) * param_1->shadowRays[1].v[0] -
-          *(float *)((longlong)param_1->shadowRays + 0xc) * param_1->shadowRays[2].v[0];
-  param_1->sinInteriorAngle[1] = fVar2;
-  auVar1 = vminss_avx(ZEXT416((uint)fVar2),ZEXT416((uint)param_1->sinMin));
-  param_1->sinMin = auVar1._0_4_;
-  auVar1 = vmaxss_avx(ZEXT416((uint)param_1->sinMax),ZEXT416((uint)param_1->sinInteriorAngle[1]));
-  param_1->sinMax = auVar1._0_4_;
-  fVar2 = *(float *)((longlong)param_1->shadowRays + 0x1c) * param_1->shadowRays[2].v[0] -
-          *(float *)((longlong)param_1->shadowRays + 0x14) * param_1->shadowRays[3].v[0];
-  param_1->sinInteriorAngle[2] = fVar2;
-  auVar1 = vminss_avx(ZEXT416((uint)fVar2),ZEXT416((uint)param_1->sinMin));
-  param_1->sinMin = auVar1._0_4_;
-  auVar1 = vmaxss_avx(ZEXT416((uint)param_1->sinInteriorAngle[2]),ZEXT416((uint)param_1->sinMax));
-  param_1->sinMax = auVar1._0_4_;
-  auVar4._0_4_ = -param_1->sinMin;
+  fVar2 = frustumRays->shadowRays[0].v[1] * frustumRays->shadowRays[3].v[0] -
+          *(float *)((longlong)frustumRays->shadowRays + 0x1c) * frustumRays->shadowRays[0].v[0];
+  frustumRays->sinMax = fVar2;
+  frustumRays->sinMin = fVar2;
+  frustumRays->sinInteriorAngle[3] = fVar2;
+  fVar2 = *(float *)((longlong)frustumRays->shadowRays + 0xc) * frustumRays->shadowRays[0].v[0] -
+          frustumRays->shadowRays[0].v[1] * frustumRays->shadowRays[1].v[0];
+  frustumRays->sinInteriorAngle[0] = fVar2;
+  auVar1 = vminss_avx(ZEXT416((uint)fVar2),ZEXT416((uint)frustumRays->sinMin));
+  frustumRays->sinMin = auVar1._0_4_;
+  auVar1 = vmaxss_avx(ZEXT416((uint)frustumRays->sinMax),
+                      ZEXT416((uint)frustumRays->sinInteriorAngle[0]));
+  frustumRays->sinMax = auVar1._0_4_;
+  fVar2 = *(float *)((longlong)frustumRays->shadowRays + 0x14) * frustumRays->shadowRays[1].v[0] -
+          *(float *)((longlong)frustumRays->shadowRays + 0xc) * frustumRays->shadowRays[2].v[0];
+  frustumRays->sinInteriorAngle[1] = fVar2;
+  auVar1 = vminss_avx(ZEXT416((uint)fVar2),ZEXT416((uint)frustumRays->sinMin));
+  frustumRays->sinMin = auVar1._0_4_;
+  auVar1 = vmaxss_avx(ZEXT416((uint)frustumRays->sinMax),
+                      ZEXT416((uint)frustumRays->sinInteriorAngle[1]));
+  frustumRays->sinMax = auVar1._0_4_;
+  fVar2 = *(float *)((longlong)frustumRays->shadowRays + 0x1c) * frustumRays->shadowRays[2].v[0] -
+          *(float *)((longlong)frustumRays->shadowRays + 0x14) * frustumRays->shadowRays[3].v[0];
+  frustumRays->sinInteriorAngle[2] = fVar2;
+  auVar1 = vminss_avx(ZEXT416((uint)fVar2),ZEXT416((uint)frustumRays->sinMin));
+  frustumRays->sinMin = auVar1._0_4_;
+  auVar1 = vmaxss_avx(ZEXT416((uint)frustumRays->sinInteriorAngle[2]),
+                      ZEXT416((uint)frustumRays->sinMax));
+  frustumRays->sinMax = auVar1._0_4_;
+  auVar4._0_4_ = -frustumRays->sinMin;
   auVar4._4_4_ = 0x80000000;
   auVar4._8_4_ = 0x80000000;
   auVar4._12_4_ = 0x80000000;
   auVar1 = vminss_avx(auVar4,auVar1);
-  param_1->boundingArcRay[0] = 0xffffffff;
-  param_1->boundingArcRay[1] = 0xffffffff;
+  frustumRays->boundingArcRay[0] = 0xffffffff;
+  frustumRays->boundingArcRay[1] = 0xffffffff;
   if (0.001 <= auVar1._0_4_) {
-    if ((param_1->sinInteriorAngle[0] <= 0.001) || (0.001 < param_1->sinInteriorAngle[3])) {
-      if (param_1->sinInteriorAngle[0] < -0.001) {
-        uVar3 = param_1->boundingArcRay[1];
-        if (-0.001 <= param_1->sinInteriorAngle[3]) {
+    if ((frustumRays->sinInteriorAngle[0] <= 0.001) || (0.001 < frustumRays->sinInteriorAngle[3])) {
+      if (frustumRays->sinInteriorAngle[0] < -0.001) {
+        uVar3 = frustumRays->boundingArcRay[1];
+        if (-0.001 <= frustumRays->sinInteriorAngle[3]) {
           uVar3 = 0;
         }
-        param_1->boundingArcRay[1] = uVar3;
+        frustumRays->boundingArcRay[1] = uVar3;
       }
     }
     else {
-      param_1->boundingArcRay[0] = 0;
+      frustumRays->boundingArcRay[0] = 0;
     }
-    if ((param_1->sinInteriorAngle[1] <= 0.001) || (0.001 < param_1->sinInteriorAngle[0])) {
-      if (param_1->sinInteriorAngle[1] < -0.001) {
-        uVar3 = param_1->boundingArcRay[1];
-        if (-0.001 <= param_1->sinInteriorAngle[0]) {
+    if ((frustumRays->sinInteriorAngle[1] <= 0.001) || (0.001 < frustumRays->sinInteriorAngle[0])) {
+      if (frustumRays->sinInteriorAngle[1] < -0.001) {
+        uVar3 = frustumRays->boundingArcRay[1];
+        if (-0.001 <= frustumRays->sinInteriorAngle[0]) {
           uVar3 = 1;
         }
-        param_1->boundingArcRay[1] = uVar3;
+        frustumRays->boundingArcRay[1] = uVar3;
       }
     }
     else {
-      param_1->boundingArcRay[0] = 1;
+      frustumRays->boundingArcRay[0] = 1;
     }
-    if ((param_1->sinInteriorAngle[2] <= 0.001) || (0.001 < param_1->sinInteriorAngle[1])) {
-      if (param_1->sinInteriorAngle[2] < -0.001) {
-        uVar3 = param_1->boundingArcRay[1];
-        if (-0.001 <= param_1->sinInteriorAngle[1]) {
+    if ((frustumRays->sinInteriorAngle[2] <= 0.001) || (0.001 < frustumRays->sinInteriorAngle[1])) {
+      if (frustumRays->sinInteriorAngle[2] < -0.001) {
+        uVar3 = frustumRays->boundingArcRay[1];
+        if (-0.001 <= frustumRays->sinInteriorAngle[1]) {
           uVar3 = 2;
         }
-        param_1->boundingArcRay[1] = uVar3;
+        frustumRays->boundingArcRay[1] = uVar3;
       }
     }
     else {
-      param_1->boundingArcRay[0] = 2;
+      frustumRays->boundingArcRay[0] = 2;
     }
-    if ((param_1->sinInteriorAngle[3] <= 0.001) || (0.001 < param_1->sinInteriorAngle[2])) {
-      if (param_1->sinInteriorAngle[3] < -0.001) {
-        uVar3 = param_1->boundingArcRay[1];
-        if (-0.001 <= param_1->sinInteriorAngle[2]) {
+    if ((frustumRays->sinInteriorAngle[3] <= 0.001) || (0.001 < frustumRays->sinInteriorAngle[2])) {
+      if (frustumRays->sinInteriorAngle[3] < -0.001) {
+        uVar3 = frustumRays->boundingArcRay[1];
+        if (-0.001 <= frustumRays->sinInteriorAngle[2]) {
           uVar3 = 3;
         }
-        param_1->boundingArcRay[1] = uVar3;
+        frustumRays->boundingArcRay[1] = uVar3;
       }
     }
     else {
-      param_1->boundingArcRay[0] = 3;
+      frustumRays->boundingArcRay[0] = 3;
     }
-    if (param_1->boundingArcRay[0] == 0xffffffff) {
+    if (frustumRays->boundingArcRay[0] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x567,
                          ASSERT_TYPE_ASSERT,
                          "(frustumRays->boundingArcRay[0] != R_SUNSHADOW_BOUNDING_ARC_NONE)","%s");
     }
-    if (param_1->boundingArcRay[1] == 0xffffffff) {
+    if (frustumRays->boundingArcRay[1] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x568,
                          ASSERT_TYPE_ASSERT,
@@ -2412,8 +2417,9 @@ void __cdecl R_SetSunShadowSinesAndBoundingArcEdge(GfxSunShadowFrustumRays *para
 
 void __cdecl
 R_AddSunShadowClipPlanesForBoundingArc
-          (vec3_t *param_1,GfxSunShadowProjectionSetup *param_2,GfxSunShadowFrustumRays *param_3,
-          GfxSunShadowMapMetrics *param_4,GfxSunShadowClip *param_5,GfxSunShadow *param_6)
+          (vec3_t *viewOrg,GfxSunShadowProjectionSetup *projSetup,
+          GfxSunShadowFrustumRays *frustumRays,GfxSunShadowMapMetrics *mapMetrics,
+          GfxSunShadowClip *clip,GfxSunShadow *sunShadow)
 
 {
   float fVar1;
@@ -2433,8 +2439,9 @@ R_AddSunShadowClipPlanesForBoundingArc
   undefined1 auVar15 [16];
   float fVar16;
   
-  fVar1 = *(float *)((longlong)param_3->shadowRays + (ulonglong)param_3->boundingArcRay[0] * 8 + 4);
-  fVar2 = param_3->shadowRays[param_3->boundingArcRay[0]].v[0];
+  fVar1 = *(float *)((longlong)frustumRays->shadowRays +
+                    (ulonglong)frustumRays->boundingArcRay[0] * 8 + 4);
+  fVar2 = frustumRays->shadowRays[frustumRays->boundingArcRay[0]].v[0];
   uVar10 = 0;
   auVar15 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar1 * fVar1));
   auVar4 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
@@ -2443,27 +2450,27 @@ R_AddSunShadowClipPlanesForBoundingArc
   fVar2 = fVar2 * fVar14;
   fVar1 = fVar1 * fVar14;
   fVar16 = -fVar1;
-  fVar5 = (ABS(fVar1) + ABS(fVar2)) * param_2->sampleSize[0] * 0.5;
-  fVar1 = fVar2 * *(float *)((longlong)&param_2->sunAxis + 0xc) +
-          fVar16 * *(float *)&param_2->sunAxis;
-  fVar14 = fVar16 * *(float *)((longlong)&param_2->sunAxis + 4) +
-           fVar2 * *(float *)((longlong)&param_2->sunAxis + 0x10);
-  fVar2 = fVar2 * *(float *)((longlong)&param_2->sunAxis + 0x14) +
-          fVar16 * *(float *)((longlong)&param_2->sunAxis + 8);
+  fVar5 = (ABS(fVar1) + ABS(fVar2)) * projSetup->sampleSize[0] * 0.5;
+  fVar1 = fVar2 * *(float *)((longlong)&projSetup->sunAxis + 0xc) +
+          fVar16 * *(float *)&projSetup->sunAxis;
+  fVar14 = fVar16 * *(float *)((longlong)&projSetup->sunAxis + 4) +
+           fVar2 * *(float *)((longlong)&projSetup->sunAxis + 0x10);
+  fVar2 = fVar2 * *(float *)((longlong)&projSetup->sunAxis + 0x14) +
+          fVar16 * *(float *)((longlong)&projSetup->sunAxis + 8);
   uVar6 = CONCAT44(fVar14,fVar1);
-  uVar7 = CONCAT44(-(fVar1 * param_1->v[0] + fVar14 * param_1->v[1] + fVar2 * param_1->v[2]),fVar2);
+  uVar7 = CONCAT44(-(fVar1 * viewOrg->v[0] + fVar14 * viewOrg->v[1] + fVar2 * viewOrg->v[2]),fVar2);
   lVar13 = 0;
-  pGVar9 = param_5;
+  pGVar9 = clip;
   do {
-    pDVar8 = param_5->planes[0] + lVar13 + (ulonglong)pGVar9->planeCount[0];
+    pDVar8 = clip->planes[0] + lVar13 + (ulonglong)pGVar9->planeCount[0];
     pGVar9->planeCount[0] = pGVar9->planeCount[0] + 1;
     *(undefined8 *)&pDVar8->coeffs = uVar6;
     *(undefined8 *)((longlong)&pDVar8->coeffs + 8) = uVar7;
-    fVar1 = (float)*(uint *)((longlong)param_4 + (4 - (longlong)param_5) + (longlong)pGVar9) * fVar5
+    fVar1 = (float)*(uint *)((longlong)mapMetrics + (4 - (longlong)clip) + (longlong)pGVar9) * fVar5
             + (pDVar8->coeffs).v[3];
     (pDVar8->coeffs).v[3] = fVar1;
-    if ((pDVar8->coeffs).v[1] * param_1->v[1] + (pDVar8->coeffs).v[0] * param_1->v[0] +
-        (pDVar8->coeffs).v[2] * param_1->v[2] + fVar1 <= 0.0) {
+    if ((pDVar8->coeffs).v[1] * viewOrg->v[1] + (pDVar8->coeffs).v[0] * viewOrg->v[0] +
+        (pDVar8->coeffs).v[2] * viewOrg->v[2] + fVar1 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x596,
                          ASSERT_TYPE_ASSERT,
@@ -2471,21 +2478,22 @@ R_AddSunShadowClipPlanesForBoundingArc
                          "%s > %s\n\t%g, %g");
     }
     if (uVar10 == 1) {
-      uVar3 = param_6->cameraPlaneCount;
-      param_6->cameraPlaneCount = uVar3 + 1;
-      *(undefined8 *)&param_6->cameraPlanes[uVar3].coeffs = uVar6;
-      *(undefined8 *)((longlong)&param_6->cameraPlanes[uVar3].coeffs + 8) = uVar7;
-      param_6->cameraPlanes[uVar3].coeffs.v[3] =
-           (float)*(uint *)((longlong)param_4 + (4 - (longlong)param_5) + (longlong)pGVar9) * fVar5
-           + param_6->cameraPlanes[uVar3].coeffs.v[3];
+      uVar3 = sunShadow->cameraPlaneCount;
+      sunShadow->cameraPlaneCount = uVar3 + 1;
+      *(undefined8 *)&sunShadow->cameraPlanes[uVar3].coeffs = uVar6;
+      *(undefined8 *)((longlong)&sunShadow->cameraPlanes[uVar3].coeffs + 8) = uVar7;
+      sunShadow->cameraPlanes[uVar3].coeffs.v[3] =
+           (float)*(uint *)((longlong)mapMetrics + (4 - (longlong)clip) + (longlong)pGVar9) * fVar5
+           + sunShadow->cameraPlanes[uVar3].coeffs.v[3];
     }
     uVar10 = uVar10 + 1;
     lVar13 = lVar13 + 9;
     pGVar9 = (GfxSunShadowClip *)(pGVar9->planeCount + 1);
   } while (uVar10 < 4);
   uVar11 = 0;
-  fVar1 = *(float *)((longlong)param_3->shadowRays + (ulonglong)param_3->boundingArcRay[1] * 8 + 4);
-  fVar2 = param_3->shadowRays[param_3->boundingArcRay[1]].v[0];
+  fVar1 = *(float *)((longlong)frustumRays->shadowRays +
+                    (ulonglong)frustumRays->boundingArcRay[1] * 8 + 4);
+  fVar2 = frustumRays->shadowRays[frustumRays->boundingArcRay[1]].v[0];
   auVar15 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar1 * fVar1));
   auVar4 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
   auVar4 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x3f800000),0),auVar4);
@@ -2493,27 +2501,27 @@ R_AddSunShadowClipPlanesForBoundingArc
   fVar1 = fVar14 * fVar1;
   fVar14 = fVar14 * fVar2;
   fVar16 = -fVar14;
-  fVar5 = (ABS(fVar1) + ABS(fVar14)) * param_2->sampleSize[0] * 0.5;
-  fVar2 = fVar16 * *(float *)((longlong)&param_2->sunAxis + 0xc) +
-          fVar1 * *(float *)&param_2->sunAxis;
-  fVar14 = fVar1 * *(float *)((longlong)&param_2->sunAxis + 4) +
-           fVar16 * *(float *)((longlong)&param_2->sunAxis + 0x10);
-  fVar1 = fVar1 * *(float *)((longlong)&param_2->sunAxis + 8) +
-          fVar16 * *(float *)((longlong)&param_2->sunAxis + 0x14);
+  fVar5 = (ABS(fVar1) + ABS(fVar14)) * projSetup->sampleSize[0] * 0.5;
+  fVar2 = fVar16 * *(float *)((longlong)&projSetup->sunAxis + 0xc) +
+          fVar1 * *(float *)&projSetup->sunAxis;
+  fVar14 = fVar1 * *(float *)((longlong)&projSetup->sunAxis + 4) +
+           fVar16 * *(float *)((longlong)&projSetup->sunAxis + 0x10);
+  fVar1 = fVar1 * *(float *)((longlong)&projSetup->sunAxis + 8) +
+          fVar16 * *(float *)((longlong)&projSetup->sunAxis + 0x14);
   uVar6 = CONCAT44(fVar14,fVar2);
-  uVar7 = CONCAT44(-(fVar14 * param_1->v[1] + fVar2 * param_1->v[0] + fVar1 * param_1->v[2]),fVar1);
-  pGVar9 = param_5;
+  uVar7 = CONCAT44(-(fVar14 * viewOrg->v[1] + fVar2 * viewOrg->v[0] + fVar1 * viewOrg->v[2]),fVar1);
+  pGVar9 = clip;
   uVar12 = uVar11;
   do {
-    pDVar8 = param_5->planes[0] + uVar11 + pGVar9->planeCount[0];
+    pDVar8 = clip->planes[0] + uVar11 + pGVar9->planeCount[0];
     pGVar9->planeCount[0] = pGVar9->planeCount[0] + 1;
     *(undefined8 *)&pDVar8->coeffs = uVar6;
     *(undefined8 *)((longlong)&pDVar8->coeffs + 8) = uVar7;
-    fVar1 = (float)*(uint *)((longlong)param_4 + (4 - (longlong)param_5) + (longlong)pGVar9) * fVar5
+    fVar1 = (float)*(uint *)((longlong)mapMetrics + (4 - (longlong)clip) + (longlong)pGVar9) * fVar5
             + (pDVar8->coeffs).v[3];
     (pDVar8->coeffs).v[3] = fVar1;
-    if ((pDVar8->coeffs).v[1] * param_1->v[1] + (pDVar8->coeffs).v[0] * param_1->v[0] +
-        (pDVar8->coeffs).v[2] * param_1->v[2] + fVar1 <= 0.0) {
+    if ((pDVar8->coeffs).v[1] * viewOrg->v[1] + (pDVar8->coeffs).v[0] * viewOrg->v[0] +
+        (pDVar8->coeffs).v[2] * viewOrg->v[2] + fVar1 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x5b1,
                          ASSERT_TYPE_ASSERT,
@@ -2521,13 +2529,13 @@ R_AddSunShadowClipPlanesForBoundingArc
                          "%s > %s\n\t%g, %g");
     }
     if ((int)uVar12 == 1) {
-      uVar10 = param_6->cameraPlaneCount;
-      param_6->cameraPlaneCount = uVar10 + 1;
-      *(undefined8 *)&param_6->cameraPlanes[uVar10].coeffs = uVar6;
-      *(undefined8 *)((longlong)&param_6->cameraPlanes[uVar10].coeffs + 8) = uVar7;
-      param_6->cameraPlanes[uVar10].coeffs.v[3] =
-           (float)*(uint *)((longlong)param_4 + (4 - (longlong)param_5) + (longlong)pGVar9) * fVar5
-           + param_6->cameraPlanes[uVar10].coeffs.v[3];
+      uVar10 = sunShadow->cameraPlaneCount;
+      sunShadow->cameraPlaneCount = uVar10 + 1;
+      *(undefined8 *)&sunShadow->cameraPlanes[uVar10].coeffs = uVar6;
+      *(undefined8 *)((longlong)&sunShadow->cameraPlanes[uVar10].coeffs + 8) = uVar7;
+      sunShadow->cameraPlanes[uVar10].coeffs.v[3] =
+           (float)*(uint *)((longlong)mapMetrics + (4 - (longlong)clip) + (longlong)pGVar9) * fVar5
+           + sunShadow->cameraPlanes[uVar10].coeffs.v[3];
     }
     uVar10 = (int)uVar12 + 1;
     uVar12 = (ulonglong)uVar10;
@@ -2542,8 +2550,8 @@ R_AddSunShadowClipPlanesForBoundingArc
 
 bool __cdecl
 R_CullSunShadowClipPlane
-          (DpvsPlane *param_1,uint param_2,uint param_3,vec3_t *param_4,vec3_t *param_5,
-          float param_6)
+          (DpvsPlane *clipPlanes,uint clipPlaneBegin,uint clipPlaneEnd,vec3_t *edgeMidPoint,
+          vec3_t *edgeDir,float edgeHalfSize)
 
 {
   float fVar1;
@@ -2558,14 +2566,14 @@ R_CullSunShadowClipPlane
   float fVar10;
   float fVar11;
   
-  fVar6 = param_4->v[0] - param_6 * param_5->v[0];
-  fVar7 = param_4->v[1] - param_6 * param_5->v[1];
-  fVar8 = param_4->v[2] - param_6 * param_5->v[2];
-  fVar9 = param_4->v[0] + param_6 * param_5->v[0];
-  fVar10 = param_4->v[1] + param_6 * param_5->v[1];
-  fVar11 = param_4->v[2] + param_6 * param_5->v[2];
-  for (; param_2 != param_3; param_2 = param_2 + 1) {
-    pDVar5 = param_1 + param_2;
+  fVar6 = edgeMidPoint->v[0] - edgeHalfSize * edgeDir->v[0];
+  fVar7 = edgeMidPoint->v[1] - edgeHalfSize * edgeDir->v[1];
+  fVar8 = edgeMidPoint->v[2] - edgeHalfSize * edgeDir->v[2];
+  fVar9 = edgeMidPoint->v[0] + edgeHalfSize * edgeDir->v[0];
+  fVar10 = edgeMidPoint->v[1] + edgeHalfSize * edgeDir->v[1];
+  fVar11 = edgeMidPoint->v[2] + edgeHalfSize * edgeDir->v[2];
+  for (; clipPlaneBegin != clipPlaneEnd; clipPlaneBegin = clipPlaneBegin + 1) {
+    pDVar5 = clipPlanes + clipPlaneBegin;
     fVar1 = fVar6 * (pDVar5->coeffs).v[0] + fVar7 * (pDVar5->coeffs).v[1] +
             fVar8 * (pDVar5->coeffs).v[2] + (pDVar5->coeffs).v[3];
     fVar2 = fVar9 * (pDVar5->coeffs).v[0] + fVar10 * (pDVar5->coeffs).v[1] +
@@ -2586,7 +2594,7 @@ R_CullSunShadowClipPlane
       fVar8 = (fVar2 * fVar8 - fVar11 * fVar1) / fVar3;
     }
   }
-  if (param_6 * param_6 * 0.0004 <=
+  if (edgeHalfSize * edgeHalfSize * 0.0004 <=
       (fVar10 - fVar7) * (fVar10 - fVar7) + (fVar9 - fVar6) * (fVar9 - fVar6) +
       (fVar11 - fVar8) * (fVar11 - fVar8)) {
     bVar4 = false;
@@ -2608,9 +2616,9 @@ LAB_14239d68f:
 
 void __cdecl
 R_AddSunShadowClipPlanesForMapBoundary
-          (GfxSunShadowProjectionSetup *param_1,GfxSunShadowFrustumRays *param_2,
-          GfxSunShadowMapMetrics *param_3,uint param_4,GfxSunShadowClip *param_5,
-          GfxSunShadow *param_6)
+          (GfxSunShadowProjectionSetup *projSetup,GfxSunShadowFrustumRays *frustumRays,
+          GfxSunShadowMapMetrics *mapMetrics,uint partitionIndex,GfxSunShadowClip *clip,
+          GfxSunShadow *sunShadow)
 
 {
   DpvsPlane *pDVar1;
@@ -2620,20 +2628,20 @@ R_AddSunShadowClipPlanesForMapBoundary
   bool bVar5;
   ulonglong uVar6;
   uint uVar7;
-  DpvsPlane (*paDVar8) [9];
-  uint uVar9;
-  ulonglong uVar10;
-  uint uVar11;
-  vec3_t *pvVar12;
-  longlong lVar13;
+  DpvsPlane (*clipPlanes) [9];
+  uint uVar8;
+  ulonglong uVar9;
+  uint uVar10;
+  vec3_t *pvVar11;
+  longlong lVar12;
+  ulonglong uVar13;
   ulonglong uVar14;
-  ulonglong uVar15;
-  undefined8 uVar16;
+  undefined8 uVar15;
+  float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
-  float fVar21;
+  float edgeHalfSize;
   undefined1 auStackY_178 [32];
   float local_110;
   float fStack_10c;
@@ -2650,124 +2658,126 @@ R_AddSunShadowClipPlanesForMapBoundary
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_178;
-  fVar20 = (param_2->maxs).v[1];
-  fVar17 = (param_2->mins).v[1];
-  fVar18 = (param_2->maxs).v[0];
-  fVar19 = (param_2->mins).v[0];
-  uVar15 = 0;
-  uVar4 = (ulonglong)param_4;
-  _local_110 = param_6;
-  fVar2 = (float)param_3->size * param_1->sampleSize[uVar4];
-  fVar21 = fVar2 * 0.5;
-  uVar10 = uVar15;
+  fVar19 = (frustumRays->maxs).v[1];
+  fVar16 = (frustumRays->mins).v[1];
+  fVar17 = (frustumRays->maxs).v[0];
+  fVar18 = (frustumRays->mins).v[0];
+  uVar14 = 0;
+  uVar4 = (ulonglong)partitionIndex;
+  _local_110 = sunShadow;
+  fVar2 = (float)mapMetrics->size * projSetup->sampleSize[uVar4];
+  edgeHalfSize = fVar2 * 0.5;
+  uVar9 = uVar14;
   while( true ) {
-    uVar9 = (uint)uVar10;
-    uVar11 = uVar9 ^ fVar20 - fVar17 < fVar18 - fVar19;
-    if (1 < uVar11) {
+    uVar8 = (uint)uVar9;
+    uVar10 = uVar8 ^ fVar19 - fVar16 < fVar17 - fVar18;
+    if (1 < uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x10,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    lVar13 = (longlong)(int)uVar11;
-    fVar3 = param_1->shadowOrgPixelCenter[uVar4].v[lVar13] * param_1->sampleSize[uVar4] -
-            *(float *)((longlong)param_1->snappedShadowOrg + lVar13 * 4 + uVar4 * 8);
-    uVar7 = (uint)(fVar21 <= fVar3) + uVar9 * 2;
-    uVar14 = (ulonglong)uVar7;
-    if (2 < uVar11) break;
-    uVar10 = (ulonglong)(uVar9 + 1);
-    *(undefined4 *)((longlong)&local_f8 + uVar14 * 0x10) =
-         *(undefined4 *)((longlong)param_1->shadowOrgPixelCenter + lVar13 * 0xc + -0x2c);
-    *(undefined4 *)((longlong)&local_f8 + uVar14 * 0x10 + 4) =
-         *(undefined4 *)((longlong)param_1->shadowOrgPixelCenter + lVar13 * 0xc + -0x28);
-    *(undefined4 *)((longlong)&local_f8 + uVar14 * 0x10 + 8) =
-         *(undefined4 *)((longlong)param_1->shadowOrgPixelCenter + lVar13 * 0xc + -0x24);
-    (&fStack_ec)[uVar14 * 4] = fVar3;
+    lVar12 = (longlong)(int)uVar10;
+    fVar3 = projSetup->shadowOrgPixelCenter[uVar4].v[lVar12] * projSetup->sampleSize[uVar4] -
+            *(float *)((longlong)projSetup->snappedShadowOrg + lVar12 * 4 + uVar4 * 8);
+    uVar7 = (uint)(edgeHalfSize <= fVar3) + uVar8 * 2;
+    uVar13 = (ulonglong)uVar7;
+    if (2 < uVar10) break;
+    uVar9 = (ulonglong)(uVar8 + 1);
+    *(undefined4 *)((longlong)&local_f8 + uVar13 * 0x10) =
+         *(undefined4 *)((longlong)projSetup->shadowOrgPixelCenter + lVar12 * 0xc + -0x2c);
+    *(undefined4 *)((longlong)&local_f8 + uVar13 * 0x10 + 4) =
+         *(undefined4 *)((longlong)projSetup->shadowOrgPixelCenter + lVar12 * 0xc + -0x28);
+    *(undefined4 *)((longlong)&local_f8 + uVar13 * 0x10 + 8) =
+         *(undefined4 *)((longlong)projSetup->shadowOrgPixelCenter + lVar12 * 0xc + -0x24);
+    (&fStack_ec)[uVar13 * 4] = fVar3;
     uVar6 = (ulonglong)(uVar7 ^ 1);
     *(uint *)((longlong)&local_f8 + uVar6 * 0x10) =
-         *(uint *)((longlong)&local_f8 + uVar14 * 0x10) ^ 0x80000000;
+         *(uint *)((longlong)&local_f8 + uVar13 * 0x10) ^ 0x80000000;
     *(uint *)((longlong)&local_f8 + uVar6 * 0x10 + 4) =
-         *(uint *)((longlong)&local_f8 + uVar14 * 0x10 + 4) ^ 0x80000000;
+         *(uint *)((longlong)&local_f8 + uVar13 * 0x10 + 4) ^ 0x80000000;
     *(uint *)((longlong)&local_f8 + uVar6 * 0x10 + 8) =
-         *(uint *)((longlong)&local_f8 + uVar14 * 0x10 + 8) ^ 0x80000000;
-    (&fStack_ec)[uVar6 * 4] = fVar2 + -(&fStack_ec)[uVar14 * 4];
-    if (1 < uVar9 + 1) {
-      uVar9 = param_5->planeCount[uVar4];
-      pDVar1 = param_6->partition[uVar4].frustumSidePlanes;
+         *(uint *)((longlong)&local_f8 + uVar13 * 0x10 + 8) ^ 0x80000000;
+    (&fStack_ec)[uVar6 * 4] = fVar2 + -(&fStack_ec)[uVar13 * 4];
+    if (1 < uVar8 + 1) {
+      uVar8 = clip->planeCount[uVar4];
+      pDVar1 = sunShadow->partition[uVar4].frustumSidePlanes;
       *(undefined8 *)&pDVar1->coeffs = local_f8._0_8_;
       *(ulonglong *)((longlong)&pDVar1->coeffs + 8) = CONCAT44(fStack_ec,local_f8.v[2]);
       *(undefined8 *)&pDVar1[1].coeffs = uStack_e8;
       *(undefined8 *)((longlong)&pDVar1[1].coeffs + 8) = uStack_e0;
-      pDVar1 = param_6->partition[uVar4].frustumSidePlanes;
+      pDVar1 = sunShadow->partition[uVar4].frustumSidePlanes;
       *(undefined8 *)&pDVar1[2].coeffs = local_d8;
       *(ulonglong *)((longlong)&pDVar1[2].coeffs + 8) = CONCAT44(fStack_cc,uStack_d0);
       *(undefined8 *)&pDVar1[3].coeffs = uStack_c8;
       *(undefined8 *)((longlong)&pDVar1[3].coeffs + 8) = uStack_c0;
-      if (9 < uVar9 + 4) {
+      if (9 < uVar8 + 4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x621,
                            ASSERT_TYPE_ASSERT,
                            "( clip->planeCount[partitionIndex] + 4 ) <= ( ( sizeof( *array_counter( clip->planes[partitionIndex] ) ) + 0 ) )"
                            ,"%s <= %s\n\t%i, %i");
       }
-      if (uVar9 != 0) {
-        uVar10 = uVar15;
+      if (uVar8 != 0) {
+        uVar9 = uVar14;
         do {
-          if (ABS(*(float *)((longlong)&param_1->sunAxis + 0x1c) *
-                  param_5->planes[uVar4][uVar10].coeffs.v[1] +
-                  *(float *)((longlong)&param_1->sunAxis + 0x18) *
-                  param_5->planes[uVar4][uVar10].coeffs.v[0] +
-                  *(float *)((longlong)&param_1->sunAxis + 0x20) *
-                  param_5->planes[uVar4][uVar10].coeffs.v[2]) < 0.001) {
-            fVar20 = (fVar21 - param_1->sampleSize[uVar4] *
-                               param_1->shadowOrgPixelCenter[uVar4].v[0]) +
-                     param_1->snappedShadowOrg[uVar4].v[0];
-            fVar17 = (fVar21 - param_1->sampleSize[uVar4] *
-                               *(float *)((longlong)param_1->shadowOrgPixelCenter + uVar4 * 8 + 4))
-                     + *(float *)((longlong)param_1->snappedShadowOrg + uVar4 * 8 + 4);
-            fVar18 = fVar20 * *(float *)&param_1->sunAxis +
-                     fVar17 * *(float *)((longlong)&param_1->sunAxis + 0xc);
-            fVar19 = fVar20 * *(float *)((longlong)&param_1->sunAxis + 4) +
-                     fVar17 * *(float *)((longlong)&param_1->sunAxis + 0x10);
-            fVar20 = fVar20 * *(float *)((longlong)&param_1->sunAxis + 8) +
-                     fVar17 * *(float *)((longlong)&param_1->sunAxis + 0x14);
-            lVar13 = 4;
-            fVar17 = -fVar21;
-            pvVar12 = &local_f8;
-            paDVar8 = param_5->planes + uVar4;
+          if (ABS(*(float *)((longlong)&projSetup->sunAxis + 0x1c) *
+                  clip->planes[uVar4][uVar9].coeffs.v[1] +
+                  *(float *)((longlong)&projSetup->sunAxis + 0x18) *
+                  clip->planes[uVar4][uVar9].coeffs.v[0] +
+                  *(float *)((longlong)&projSetup->sunAxis + 0x20) *
+                  clip->planes[uVar4][uVar9].coeffs.v[2]) < 0.001) {
+            fVar19 = (edgeHalfSize -
+                     projSetup->sampleSize[uVar4] * projSetup->shadowOrgPixelCenter[uVar4].v[0]) +
+                     projSetup->snappedShadowOrg[uVar4].v[0];
+            fVar16 = (edgeHalfSize -
+                     projSetup->sampleSize[uVar4] *
+                     *(float *)((longlong)projSetup->shadowOrgPixelCenter + uVar4 * 8 + 4)) +
+                     *(float *)((longlong)projSetup->snappedShadowOrg + uVar4 * 8 + 4);
+            fVar17 = fVar19 * *(float *)&projSetup->sunAxis +
+                     fVar16 * *(float *)((longlong)&projSetup->sunAxis + 0xc);
+            fVar18 = fVar19 * *(float *)((longlong)&projSetup->sunAxis + 4) +
+                     fVar16 * *(float *)((longlong)&projSetup->sunAxis + 0x10);
+            fVar19 = fVar19 * *(float *)((longlong)&projSetup->sunAxis + 8) +
+                     fVar16 * *(float *)((longlong)&projSetup->sunAxis + 0x14);
+            lVar12 = 4;
+            fVar16 = -edgeHalfSize;
+            pvVar11 = &local_f8;
+            clipPlanes = clip->planes + uVar4;
             do {
-              fStack_10c = fVar17 * pvVar12->v[1] + fVar19;
-              local_110 = fVar17 * pvVar12->v[0] + fVar18;
-              local_108 = fVar17 * pvVar12->v[2] + fVar20;
+              fStack_10c = fVar16 * pvVar11->v[1] + fVar18;
+              local_110 = fVar16 * pvVar11->v[0] + fVar17;
+              local_108 = fVar16 * pvVar11->v[2] + fVar19;
               bVar5 = R_CullSunShadowClipPlane
-                                (*paDVar8,(uint)uVar10,uVar9,(vec3_t *)&local_110,
-                                 (vec3_t *)((longlong)&local_f8 + (uVar15 ^ 2) * 0x10),fVar21);
+                                (*clipPlanes,(uint)uVar9,uVar8,(vec3_t *)&local_110,
+                                 (vec3_t *)((longlong)&local_f8 + (uVar14 ^ 2) * 0x10),edgeHalfSize)
+              ;
               if (!bVar5) {
-                uVar16 = *(undefined8 *)(pvVar12->v + 2);
-                pDVar1 = param_5->planes[uVar4] + param_5->planeCount[uVar4];
-                *(undefined8 *)&pDVar1->coeffs = *(undefined8 *)pvVar12;
-                *(undefined8 *)((longlong)&pDVar1->coeffs + 8) = uVar16;
-                param_5->planeCount[uVar4] = param_5->planeCount[uVar4] + 1;
-                paDVar8 = param_5->planes + uVar4;
+                uVar15 = *(undefined8 *)(pvVar11->v + 2);
+                pDVar1 = clip->planes[uVar4] + clip->planeCount[uVar4];
+                *(undefined8 *)&pDVar1->coeffs = *(undefined8 *)pvVar11;
+                *(undefined8 *)((longlong)&pDVar1->coeffs + 8) = uVar15;
+                clip->planeCount[uVar4] = clip->planeCount[uVar4] + 1;
+                clipPlanes = clip->planes + uVar4;
               }
-              uVar15 = uVar15 + 1;
-              pvVar12 = (vec3_t *)(pvVar12->v + 4);
-              lVar13 = lVar13 + -1;
-            } while (lVar13 != 0);
+              uVar14 = uVar14 + 1;
+              pvVar11 = (vec3_t *)(pvVar11->v + 4);
+              lVar12 = lVar12 + -1;
+            } while (lVar12 != 0);
             return;
           }
-          uVar11 = (uint)uVar10 + 1;
-          uVar10 = (ulonglong)uVar11;
-        } while (uVar11 != uVar9);
+          uVar10 = (uint)uVar9 + 1;
+          uVar9 = (ulonglong)uVar10;
+        } while (uVar10 != uVar8);
       }
-      param_5->planeCount[uVar4] = uVar9 + 4;
+      clip->planeCount[uVar4] = uVar8 + 4;
       if (fStack_cc <= fStack_ec) {
-        pDVar1 = param_5->planes[uVar4] + uVar9;
+        pDVar1 = clip->planes[uVar4] + uVar8;
         *(undefined8 *)&pDVar1->coeffs = local_d8;
         *(ulonglong *)((longlong)&pDVar1->coeffs + 8) = CONCAT44(fStack_cc,uStack_d0);
-        uVar16 = CONCAT44(fStack_ec,local_f8.v[2]);
-        pDVar1 = param_5->planes[uVar4] + (uVar9 + 1);
+        uVar15 = CONCAT44(fStack_ec,local_f8.v[2]);
+        pDVar1 = clip->planes[uVar4] + (uVar8 + 1);
         *(undefined8 *)&pDVar1->coeffs = uStack_c8;
         *(undefined8 *)((longlong)&pDVar1->coeffs + 8) = uStack_c0;
         local_d8 = local_f8._0_8_;
@@ -2775,20 +2785,20 @@ R_AddSunShadowClipPlanesForMapBoundary
         uStack_c0 = uStack_e0;
       }
       else {
-        pDVar1 = param_5->planes[uVar4] + uVar9;
+        pDVar1 = clip->planes[uVar4] + uVar8;
         *(undefined8 *)&pDVar1->coeffs = local_f8._0_8_;
         *(ulonglong *)((longlong)&pDVar1->coeffs + 8) = CONCAT44(fStack_ec,local_f8.v[2]);
-        uVar16 = CONCAT44(fStack_cc,uStack_d0);
-        pDVar1 = param_5->planes[uVar4] + (uVar9 + 1);
+        uVar15 = CONCAT44(fStack_cc,uStack_d0);
+        pDVar1 = clip->planes[uVar4] + (uVar8 + 1);
         *(undefined8 *)&pDVar1->coeffs = uStack_e8;
         *(undefined8 *)((longlong)&pDVar1->coeffs + 8) = uStack_e0;
       }
-      pDVar1 = param_5->planes[uVar4] + (uVar9 + 3);
+      pDVar1 = clip->planes[uVar4] + (uVar8 + 3);
       *(undefined8 *)&pDVar1->coeffs = uStack_c8;
       *(undefined8 *)((longlong)&pDVar1->coeffs + 8) = uStack_c0;
-      pDVar1 = param_5->planes[uVar4] + (uVar9 + 2);
+      pDVar1 = clip->planes[uVar4] + (uVar8 + 2);
       *(undefined8 *)&pDVar1->coeffs = local_d8;
-      *(undefined8 *)((longlong)&pDVar1->coeffs + 8) = uVar16;
+      *(undefined8 *)((longlong)&pDVar1->coeffs + 8) = uVar15;
       return;
     }
   }
@@ -2822,8 +2832,8 @@ R_AddSunShadowClipPlanesForMapBoundary
 
 void __cdecl
 R_SetupSunShadowMapProjection
-          (GfxViewInfo *param_1,GfxSunShadowProjectionSetup *param_2,GfxSunShadowMapMetrics *param_3
-          ,GfxCamera *param_4,GfxSunShadow *param_5)
+          (GfxViewInfo *viewInfo,GfxSunShadowProjectionSetup *projSetup,
+          GfxSunShadowMapMetrics *mapMetrics,GfxCamera *camera,GfxSunShadow *sunShadow)
 
 {
   float fVar1;
@@ -2859,17 +2869,18 @@ R_SetupSunShadowMapProjection
   ulonglong uVar20;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_d8;
-  pvVar18 = param_2->snappedShadowOrg;
+  pvVar18 = projSetup->snappedShadowOrg;
   fVar26 = 1.0;
   uVar16 = 0;
-  local_a8 = &param_5->partition[0].farDist;
-  pfVar17 = (param_5->sunProj).switchPartition[0].v + 2;
+  local_a8 = &sunShadow->partition[0].farDist;
+  pfVar17 = (sunShadow->sunProj).switchPartition[0].v + 2;
   fVar27 = 0.0;
-  pGVar21 = param_3;
-  local_98._0_8_ = param_2;
+  pGVar21 = mapMetrics;
+  local_98._0_8_ = projSetup;
   do {
     pGVar21 = (GfxSunShadowMapMetrics *)pGVar21->partitionRatio;
-    if (*(float *)((longlong)param_2 + (0x68 - (longlong)param_3) + (longlong)pGVar21) <= fVar27) {
+    if (*(float *)((longlong)projSetup + (0x68 - (longlong)mapMetrics) + (longlong)pGVar21) <=
+        fVar27) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x67a,
                          ASSERT_TYPE_ASSERT,"( ( projSetup->sampleSize[partitionIndex] > 0.0f ) )",
@@ -2882,16 +2893,16 @@ R_SetupSunShadowMapProjection
                          "( ( mapMetrics->partitionRatio[partitionIndex] > 0.0f ) )",
                          "( partitionIndex ) = %u");
     }
-    if (param_3->size == 0) {
+    if (mapMetrics->size == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x67c,
                          ASSERT_TYPE_ASSERT,"( ( mapMetrics->size > 0 ) )","( partitionIndex ) = %u"
                         );
     }
     uVar19 = *(uint *)pGVar21;
-    fVar24 = fVar26 / *(float *)((longlong)param_2 + (0x68 - (longlong)param_3) + (longlong)pGVar21)
-    ;
-    fVar23 = fVar26 / (float)param_3->size;
+    fVar24 = fVar26 / *(float *)((longlong)projSetup + (0x68 - (longlong)mapMetrics) +
+                                (longlong)pGVar21);
+    fVar23 = fVar26 / (float)mapMetrics->size;
     fVar25 = fVar26 / (float)uVar19;
     fVar5 = fVar26 - fVar25;
     fVar1 = *(float *)(local_98._0_8_ + 0x50);
@@ -2902,12 +2913,12 @@ R_SetupSunShadowMapProjection
     pfVar17[-1] = fVar5 - ((fVar1 - fVar2) * fVar24 + fVar5 * fVar3) * fVar23;
     *pfVar17 = (float)uVar19;
     pfVar17[1] = fVar25;
-    R_SetSunShadowMapViewParms(param_3,(GfxSunShadowProjectionSetup *)local_98._0_8_,uVar16,param_5)
-    ;
+    R_SetSunShadowMapViewParms
+              (mapMetrics,(GfxSunShadowProjectionSetup *)local_98._0_8_,uVar16,sunShadow);
     uVar16 = uVar16 + 1;
     pvVar18 = pvVar18 + 1;
     pfVar17 = pfVar17 + 4;
-    *local_a8 = *(float *)((longlong)param_2 + (0x78 - (longlong)param_3) + (longlong)pGVar21);
+    *local_a8 = *(float *)((longlong)projSetup + (0x78 - (longlong)mapMetrics) + (longlong)pGVar21);
     local_a8 = local_a8 + 0x88;
   } while (uVar16 < 4);
   bVar13 = R_CompressedSunShadow_IsUsingGlobalBuffer();
@@ -2920,141 +2931,151 @@ R_SetupSunShadowMapProjection
     uVar10 = *(undefined8 *)((longlong)&(ptVar14->_s_1).row2 + 8);
     uVar11 = *(undefined8 *)(ptVar14->m + 3);
     uVar12 = *(undefined8 *)((longlong)&(ptVar14->_s_1).row3 + 8);
-    *(undefined8 *)&(param_5->csmLookupMatrix).m = *(undefined8 *)ptVar14;
-    *(undefined8 *)((longlong)&(param_5->csmLookupMatrix).m + 8) = uVar6;
-    *(undefined8 *)((longlong)&(param_5->csmLookupMatrix).m + 0x10) = uVar7;
-    *(undefined8 *)((longlong)&(param_5->csmLookupMatrix).m + 0x18) = uVar8;
-    *(undefined8 *)((longlong)&(param_5->csmLookupMatrix).m + 0x20) = uVar9;
-    *(undefined8 *)((longlong)&(param_5->csmLookupMatrix).m + 0x28) = uVar10;
-    *(undefined8 *)((longlong)&(param_5->csmLookupMatrix).m + 0x30) = uVar11;
-    *(undefined8 *)((longlong)&(param_5->csmLookupMatrix).m + 0x38) = uVar12;
+    *(undefined8 *)&(sunShadow->csmLookupMatrix).m = *(undefined8 *)ptVar14;
+    *(undefined8 *)((longlong)&(sunShadow->csmLookupMatrix).m + 8) = uVar6;
+    *(undefined8 *)((longlong)&(sunShadow->csmLookupMatrix).m + 0x10) = uVar7;
+    *(undefined8 *)((longlong)&(sunShadow->csmLookupMatrix).m + 0x18) = uVar8;
+    *(undefined8 *)((longlong)&(sunShadow->csmLookupMatrix).m + 0x20) = uVar9;
+    *(undefined8 *)((longlong)&(sunShadow->csmLookupMatrix).m + 0x28) = uVar10;
+    *(undefined8 *)((longlong)&(sunShadow->csmLookupMatrix).m + 0x30) = uVar11;
+    *(undefined8 *)((longlong)&(sunShadow->csmLookupMatrix).m + 0x38) = uVar12;
   }
-  *(float *)&(param_5->lookupMatrix).m =
-       (*(float *)&param_5->partition[0].viewParms.viewProjectionMatrix.m +
-       *(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0xc)) * 0.5;
-  *(float *)((longlong)&(param_5->lookupMatrix).m + 0x10) =
-       (*(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x10) +
-       *(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x1c)) * 0.5;
-  *(float *)((longlong)&(param_5->lookupMatrix).m + 0x20) =
-       (*(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x20) +
-       *(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x2c)) * 0.5;
-  *(float *)((longlong)&(param_5->lookupMatrix).m + 0x30) =
-       (*(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x30) +
-       *(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x3c)) * 0.5;
-  *(float *)((longlong)&(param_5->lookupMatrix).m + 4) =
-       *(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0xc) * 0.5 -
-       *(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 4) * 0.5;
-  *(float *)((longlong)&(param_5->lookupMatrix).m + 0x14) =
-       *(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x1c) * 0.5 -
-       *(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x14) * 0.5;
-  *(float *)((longlong)&(param_5->lookupMatrix).m + 0x24) =
-       *(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x2c) * 0.5 -
-       *(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x24) * 0.5;
-  *(float *)((longlong)&(param_5->lookupMatrix).m + 0x34) =
-       *(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x3c) * 0.5 -
-       *(float *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x34) * 0.5;
-  *(undefined4 *)((longlong)&(param_5->lookupMatrix).m + 8) =
-       *(undefined4 *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 8);
-  *(undefined4 *)((longlong)&(param_5->lookupMatrix).m + 0x18) =
-       *(undefined4 *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x18);
-  *(undefined4 *)((longlong)&(param_5->lookupMatrix).m + 0x28) =
-       *(undefined4 *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x28);
-  *(undefined4 *)((longlong)&(param_5->lookupMatrix).m + 0x38) =
-       *(undefined4 *)((longlong)&param_5->partition[0].viewParms.viewProjectionMatrix.m + 0x38);
-  *(undefined4 *)((longlong)&(param_5->lookupMatrix).m + 0xc) = 0;
-  *(undefined4 *)((longlong)&(param_5->lookupMatrix).m + 0x1c) = 0;
-  *(undefined4 *)((longlong)&(param_5->lookupMatrix).m + 0x2c) = 0;
-  *(undefined4 *)((longlong)&(param_5->lookupMatrix).m + 0x3c) = 0x3f800000;
-  if (&param_4->origin == &local_98) {
+  *(float *)&(sunShadow->lookupMatrix).m =
+       (*(float *)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m +
+       *(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0xc)) * 0.5;
+  *(float *)((longlong)&(sunShadow->lookupMatrix).m + 0x10) =
+       (*(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x10) +
+       *(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x1c)) * 0.5
+  ;
+  *(float *)((longlong)&(sunShadow->lookupMatrix).m + 0x20) =
+       (*(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x20) +
+       *(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x2c)) * 0.5
+  ;
+  *(float *)((longlong)&(sunShadow->lookupMatrix).m + 0x30) =
+       (*(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x30) +
+       *(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x3c)) * 0.5
+  ;
+  *(float *)((longlong)&(sunShadow->lookupMatrix).m + 4) =
+       *(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0xc) * 0.5 -
+       *(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 4) * 0.5;
+  *(float *)((longlong)&(sunShadow->lookupMatrix).m + 0x14) =
+       *(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x1c) * 0.5
+       - *(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x14) *
+         0.5;
+  *(float *)((longlong)&(sunShadow->lookupMatrix).m + 0x24) =
+       *(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x2c) * 0.5
+       - *(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x24) *
+         0.5;
+  *(float *)((longlong)&(sunShadow->lookupMatrix).m + 0x34) =
+       *(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x3c) * 0.5
+       - *(float *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x34) *
+         0.5;
+  *(undefined4 *)((longlong)&(sunShadow->lookupMatrix).m + 8) =
+       *(undefined4 *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 8);
+  *(undefined4 *)((longlong)&(sunShadow->lookupMatrix).m + 0x18) =
+       *(undefined4 *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x18);
+  *(undefined4 *)((longlong)&(sunShadow->lookupMatrix).m + 0x28) =
+       *(undefined4 *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x28);
+  *(undefined4 *)((longlong)&(sunShadow->lookupMatrix).m + 0x38) =
+       *(undefined4 *)((longlong)&sunShadow->partition[0].viewParms.viewProjectionMatrix.m + 0x38);
+  *(undefined4 *)((longlong)&(sunShadow->lookupMatrix).m + 0xc) = 0;
+  *(undefined4 *)((longlong)&(sunShadow->lookupMatrix).m + 0x1c) = 0;
+  *(undefined4 *)((longlong)&(sunShadow->lookupMatrix).m + 0x2c) = 0;
+  *(undefined4 *)((longlong)&(sunShadow->lookupMatrix).m + 0x3c) = 0x3f800000;
+  if (&camera->origin == &local_98) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x445,
                        ASSERT_TYPE_ASSERT,"( &in1 != &out )","%s");
   }
-  fVar1 = (param_4->origin).v[0] * *(float *)&(param_5->lookupMatrix).m +
-          (param_4->origin).v[1] * *(float *)((longlong)&(param_5->lookupMatrix).m + 0x10) +
-          (param_4->origin).v[2] * *(float *)((longlong)&(param_5->lookupMatrix).m + 0x20) +
-          *(float *)((longlong)&(param_5->lookupMatrix).m + 0x30);
-  (param_5->sunProj).eyeOffset[0].v[1] =
-       (param_4->origin).v[1] * *(float *)((longlong)&(param_5->lookupMatrix).m + 0x14) +
-       (param_4->origin).v[0] * *(float *)((longlong)&(param_5->lookupMatrix).m + 4) +
-       (param_4->origin).v[2] * *(float *)((longlong)&(param_5->lookupMatrix).m + 0x24) +
-       *(float *)((longlong)&(param_5->lookupMatrix).m + 0x34);
-  (param_5->sunProj).eyeOffset[0].v[0] = fVar1;
-  fVar27 = *(float *)((longlong)(param_5->sunProj).switchPartition + 0x1c);
-  pvVar18 = (param_5->sunProj).eyeOffset + 1;
-  pvVar18->v[0] = fVar1 * fVar27 + (param_5->sunProj).switchPartition[1].v[0];
-  *(float *)((longlong)(param_5->sunProj).eyeOffset + 0xc) =
-       fVar27 * (param_5->sunProj).eyeOffset[0].v[1] +
-       *(float *)((longlong)(param_5->sunProj).switchPartition + 0x14);
-  fVar27 = *(float *)((longlong)(param_5->sunProj).switchPartition + 0x2c);
-  (param_5->sunProj).eyeOffset[2].v[0] =
-       fVar27 * (param_5->sunProj).eyeOffset[0].v[0] + (param_5->sunProj).switchPartition[2].v[0];
-  *(float *)((longlong)(param_5->sunProj).eyeOffset + 0x14) =
-       fVar27 * (param_5->sunProj).eyeOffset[0].v[1] +
-       *(float *)((longlong)(param_5->sunProj).switchPartition + 0x24);
-  fVar27 = *(float *)((longlong)(param_5->sunProj).switchPartition + 0x3c);
-  (param_5->sunProj).eyeOffset[3].v[0] =
-       fVar27 * (param_5->sunProj).eyeOffset[0].v[0] + (param_5->sunProj).switchPartition[3].v[0];
-  *(float *)((longlong)(param_5->sunProj).eyeOffset + 0x1c) =
-       fVar27 * (param_5->sunProj).eyeOffset[0].v[1] +
-       *(float *)((longlong)(param_5->sunProj).switchPartition + 0x34);
+  fVar1 = (camera->origin).v[0] * *(float *)&(sunShadow->lookupMatrix).m +
+          (camera->origin).v[1] * *(float *)((longlong)&(sunShadow->lookupMatrix).m + 0x10) +
+          (camera->origin).v[2] * *(float *)((longlong)&(sunShadow->lookupMatrix).m + 0x20) +
+          *(float *)((longlong)&(sunShadow->lookupMatrix).m + 0x30);
+  (sunShadow->sunProj).eyeOffset[0].v[1] =
+       (camera->origin).v[1] * *(float *)((longlong)&(sunShadow->lookupMatrix).m + 0x14) +
+       (camera->origin).v[0] * *(float *)((longlong)&(sunShadow->lookupMatrix).m + 4) +
+       (camera->origin).v[2] * *(float *)((longlong)&(sunShadow->lookupMatrix).m + 0x24) +
+       *(float *)((longlong)&(sunShadow->lookupMatrix).m + 0x34);
+  (sunShadow->sunProj).eyeOffset[0].v[0] = fVar1;
+  fVar27 = *(float *)((longlong)(sunShadow->sunProj).switchPartition + 0x1c);
+  pvVar18 = (sunShadow->sunProj).eyeOffset + 1;
+  pvVar18->v[0] = fVar1 * fVar27 + (sunShadow->sunProj).switchPartition[1].v[0];
+  *(float *)((longlong)(sunShadow->sunProj).eyeOffset + 0xc) =
+       fVar27 * (sunShadow->sunProj).eyeOffset[0].v[1] +
+       *(float *)((longlong)(sunShadow->sunProj).switchPartition + 0x14);
+  fVar27 = *(float *)((longlong)(sunShadow->sunProj).switchPartition + 0x2c);
+  (sunShadow->sunProj).eyeOffset[2].v[0] =
+       fVar27 * (sunShadow->sunProj).eyeOffset[0].v[0] +
+       (sunShadow->sunProj).switchPartition[2].v[0];
+  *(float *)((longlong)(sunShadow->sunProj).eyeOffset + 0x14) =
+       fVar27 * (sunShadow->sunProj).eyeOffset[0].v[1] +
+       *(float *)((longlong)(sunShadow->sunProj).switchPartition + 0x24);
+  fVar27 = *(float *)((longlong)(sunShadow->sunProj).switchPartition + 0x3c);
+  (sunShadow->sunProj).eyeOffset[3].v[0] =
+       fVar27 * (sunShadow->sunProj).eyeOffset[0].v[0] +
+       (sunShadow->sunProj).switchPartition[3].v[0];
+  *(float *)((longlong)(sunShadow->sunProj).eyeOffset + 0x1c) =
+       fVar27 * (sunShadow->sunProj).eyeOffset[0].v[1] +
+       *(float *)((longlong)(sunShadow->sunProj).switchPartition + 0x34);
   auVar22 = SUB6416(ZEXT464(0x34000000),0);
-  auVar4 = vmaxss_avx(ZEXT416((uint)(param_5->sunProj).eyeOffset[0].v[0]),auVar22);
+  auVar4 = vmaxss_avx(ZEXT416((uint)(sunShadow->sunProj).eyeOffset[0].v[0]),auVar22);
   fVar27 = (r_sunShadowParams->current).value;
-  (param_5->sunProj).blendScale[0].v[0] = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416((uint)(param_5->sunProj).eyeOffset[0].v[1]),auVar22);
-  (param_5->sunProj).blendScale[0].v[1] = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - (param_5->sunProj).eyeOffset[0].v[0])),auVar22);
-  (param_5->sunProj).blendScale[0].v[2] = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - (param_5->sunProj).eyeOffset[0].v[1])),auVar22);
-  (param_5->sunProj).blendScale[0].v[3] = fVar27 / auVar4._0_4_;
+  (sunShadow->sunProj).blendScale[0].v[0] = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416((uint)(sunShadow->sunProj).eyeOffset[0].v[1]),auVar22);
+  (sunShadow->sunProj).blendScale[0].v[1] = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - (sunShadow->sunProj).eyeOffset[0].v[0])),auVar22);
+  (sunShadow->sunProj).blendScale[0].v[2] = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - (sunShadow->sunProj).eyeOffset[0].v[1])),auVar22);
+  (sunShadow->sunProj).blendScale[0].v[3] = fVar27 / auVar4._0_4_;
   auVar4 = vmaxss_avx(ZEXT416((uint)pvVar18->v[0]),auVar22);
-  (param_5->sunProj).blendScale[1].v[0] = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416(*(uint *)((longlong)(param_5->sunProj).eyeOffset + 0xc)),auVar22);
-  *(float *)((longlong)(param_5->sunProj).blendScale + 0x14) = fVar27 / auVar4._0_4_;
+  (sunShadow->sunProj).blendScale[1].v[0] = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416(*(uint *)((longlong)(sunShadow->sunProj).eyeOffset + 0xc)),auVar22);
+  *(float *)((longlong)(sunShadow->sunProj).blendScale + 0x14) = fVar27 / auVar4._0_4_;
   auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - pvVar18->v[0])),auVar22);
-  *(float *)((longlong)(param_5->sunProj).blendScale + 0x18) = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - *(float *)((longlong)(param_5->sunProj).eyeOffset +
+  *(float *)((longlong)(sunShadow->sunProj).blendScale + 0x18) = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - *(float *)((longlong)(sunShadow->sunProj).eyeOffset +
                                                         0xc))),auVar22);
-  *(float *)((longlong)(param_5->sunProj).blendScale + 0x1c) = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416((uint)(param_5->sunProj).eyeOffset[2].v[0]),auVar22);
-  (param_5->sunProj).blendScale[2].v[0] = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416(*(uint *)((longlong)(param_5->sunProj).eyeOffset + 0x14)),auVar22);
-  *(float *)((longlong)(param_5->sunProj).blendScale + 0x24) = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - (param_5->sunProj).eyeOffset[2].v[0])),auVar22);
-  *(float *)((longlong)(param_5->sunProj).blendScale + 0x28) = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - *(float *)((longlong)(param_5->sunProj).eyeOffset +
+  *(float *)((longlong)(sunShadow->sunProj).blendScale + 0x1c) = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416((uint)(sunShadow->sunProj).eyeOffset[2].v[0]),auVar22);
+  (sunShadow->sunProj).blendScale[2].v[0] = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416(*(uint *)((longlong)(sunShadow->sunProj).eyeOffset + 0x14)),auVar22);
+  *(float *)((longlong)(sunShadow->sunProj).blendScale + 0x24) = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - (sunShadow->sunProj).eyeOffset[2].v[0])),auVar22);
+  *(float *)((longlong)(sunShadow->sunProj).blendScale + 0x28) = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - *(float *)((longlong)(sunShadow->sunProj).eyeOffset +
                                                         0x14))),auVar22);
-  *(float *)((longlong)(param_5->sunProj).blendScale + 0x2c) = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416((uint)(param_5->sunProj).eyeOffset[3].v[0]),auVar22);
-  (param_5->sunProj).blendScale[3].v[0] = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416(*(uint *)((longlong)(param_5->sunProj).eyeOffset + 0x1c)),auVar22);
-  *(float *)((longlong)(param_5->sunProj).blendScale + 0x34) = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - (param_5->sunProj).eyeOffset[3].v[0])),auVar22);
-  *(float *)((longlong)(param_5->sunProj).blendScale + 0x38) = fVar27 / auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - *(float *)((longlong)(param_5->sunProj).eyeOffset +
+  *(float *)((longlong)(sunShadow->sunProj).blendScale + 0x2c) = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416((uint)(sunShadow->sunProj).eyeOffset[3].v[0]),auVar22);
+  (sunShadow->sunProj).blendScale[3].v[0] = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416(*(uint *)((longlong)(sunShadow->sunProj).eyeOffset + 0x1c)),auVar22);
+  *(float *)((longlong)(sunShadow->sunProj).blendScale + 0x34) = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - (sunShadow->sunProj).eyeOffset[3].v[0])),auVar22);
+  *(float *)((longlong)(sunShadow->sunProj).blendScale + 0x38) = fVar27 / auVar4._0_4_;
+  auVar4 = vmaxss_avx(ZEXT416((uint)(fVar26 - *(float *)((longlong)(sunShadow->sunProj).eyeOffset +
                                                         0x1c))),auVar22);
-  *(float *)((longlong)(param_5->sunProj).blendScale + 0x3c) = fVar27 / auVar4._0_4_;
-  pfVar17 = (float *)((longlong)(param_5->sunProj).blendScale + 0x18);
-  uVar19 = param_5->opaqueCascadeCount - 1;
+  *(float *)((longlong)(sunShadow->sunProj).blendScale + 0x3c) = fVar27 / auVar4._0_4_;
+  pfVar17 = (float *)((longlong)(sunShadow->sunProj).blendScale + 0x18);
+  uVar19 = sunShadow->opaqueCascadeCount - 1;
   uVar20 = (ulonglong)uVar19;
   uVar16 = 1;
   do {
-    if (param_5->opaqueCascadeCount <= uVar16) {
-      pvVar15 = (param_5->sunProj).blendScale + uVar19;
-      pfVar17[-0x1a] = (param_5->sunProj).switchPartition[uVar20].v[0];
-      pfVar17[-0x19] = *(float *)((longlong)(param_5->sunProj).switchPartition + uVar20 * 0x10 + 4);
-      pfVar17[-0x18] = *(float *)((longlong)(param_5->sunProj).switchPartition + uVar20 * 0x10 + 8);
+    if (sunShadow->opaqueCascadeCount <= uVar16) {
+      pvVar15 = (sunShadow->sunProj).blendScale + uVar19;
+      pfVar17[-0x1a] = (sunShadow->sunProj).switchPartition[uVar20].v[0];
+      pfVar17[-0x19] =
+           *(float *)((longlong)(sunShadow->sunProj).switchPartition + uVar20 * 0x10 + 4);
+      pfVar17[-0x18] =
+           *(float *)((longlong)(sunShadow->sunProj).switchPartition + uVar20 * 0x10 + 8);
       pfVar17[-0x17] =
-           *(float *)((longlong)(param_5->sunProj).switchPartition + uVar20 * 0x10 + 0xc);
-      pvVar18->v[0] = (param_5->sunProj).eyeOffset[uVar20].v[0];
-      pvVar18->v[1] = *(float *)((longlong)(param_5->sunProj).eyeOffset + uVar20 * 8 + 4);
+           *(float *)((longlong)(sunShadow->sunProj).switchPartition + uVar20 * 0x10 + 0xc);
+      pvVar18->v[0] = (sunShadow->sunProj).eyeOffset[uVar20].v[0];
+      pvVar18->v[1] = *(float *)((longlong)(sunShadow->sunProj).eyeOffset + uVar20 * 8 + 4);
       pfVar17[-2] = pvVar15->v[0];
       pfVar17[-1] = pvVar15->v[1];
       *pfVar17 = pvVar15->v[2];
       pfVar17[1] = pvVar15->v[3];
-      pfVar17[-0x18] = -*(float *)((longlong)(param_5->sunProj).switchPartition + uVar20 * 0x10 + 8)
-      ;
+      pfVar17[-0x18] =
+           -*(float *)((longlong)(sunShadow->sunProj).switchPartition + uVar20 * 0x10 + 8);
     }
     uVar16 = uVar16 + 1;
     pvVar18 = pvVar18 + 1;
@@ -3089,9 +3110,9 @@ R_SetupSunShadowMapProjection
 
 void __cdecl
 R_InitSunShadowProjectionSetupForFrustum
-          (GfxViewInfo *param_1,GfxBackEndData *param_2,GfxCamera *param_3,
-          GfxSunShadowMapMetrics *param_4,GfxSunShadowFrustumRays *param_5,
-          GfxSunShadowProjectionSetup *param_6)
+          (GfxViewInfo *viewInfo,GfxBackEndData *data,GfxCamera *camera,
+          GfxSunShadowMapMetrics *mapMetrics,GfxSunShadowFrustumRays *frustumRays,
+          GfxSunShadowProjectionSetup *projSetup)
 
 {
   float fVar1;
@@ -3137,10 +3158,10 @@ R_InitSunShadowProjectionSetupForFrustum
   lVar9 = 2;
   uVar6 = 0;
   while( true ) {
-    fVar12 = ((float)param_4->size - 2.0) /
-             ((float)param_5->boundingArcRay[(longlong)(int)uVar6 + -2] -
-             (float)param_5->boundingArcRay[(longlong)(int)uVar6 + -4]);
-    local_138._0_8_ = param_1;
+    fVar12 = ((float)mapMetrics->size - 2.0) /
+             ((float)frustumRays->boundingArcRay[(longlong)(int)uVar6 + -2] -
+             (float)frustumRays->boundingArcRay[(longlong)(int)uVar6 + -4]);
+    local_138._0_8_ = viewInfo;
     if (1 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
@@ -3157,7 +3178,7 @@ R_InitSunShadowProjectionSetupForFrustum
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     auVar5 = vroundss_avx(ZEXT816(0) << 0x40,
-                          ZEXT416((uint)(0.5 - fVar12 * (float)param_5->boundingArcRay
+                          ZEXT416((uint)(0.5 - fVar12 * (float)frustumRays->boundingArcRay
                                                                [(longlong)(int)uVar6 + -4])),2);
     fVar12 = auVar5._0_4_ + 0.5;
     if (1 < uVar6) {
@@ -3168,10 +3189,10 @@ R_InitSunShadowProjectionSetupForFrustum
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     auVar5 = vroundss_avx(ZEXT816(0),
-                          ZEXT416((uint)(((float)param_4->size - 0.5) -
+                          ZEXT416((uint)(((float)mapMetrics->size - 0.5) -
                                         afStack_140[(int)uVar6] *
-                                        (float)param_5->boundingArcRay[(longlong)(int)uVar6 + -2])),
-                          1);
+                                        (float)frustumRays->boundingArcRay
+                                               [(longlong)(int)uVar6 + -2])),1);
     fVar13 = auVar5._0_4_ - 0.5;
     if (fVar12 != fVar13) {
       if (fVar13 + 2.0 < fVar12) {
@@ -3187,8 +3208,8 @@ R_InitSunShadowProjectionSetupForFrustum
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if ((float)param_5->boundingArcRay[(longlong)(int)uVar6 + -2] <=
-          -(float)param_5->boundingArcRay[(longlong)(int)uVar6 + -4]) {
+      if ((float)frustumRays->boundingArcRay[(longlong)(int)uVar6 + -2] <=
+          -(float)frustumRays->boundingArcRay[(longlong)(int)uVar6 + -4]) {
         fVar12 = fVar12 + -1.0;
         if (1 < uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -3197,7 +3218,7 @@ R_InitSunShadowProjectionSetupForFrustum
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        fVar13 = (1.0 - fVar12) / (float)param_5->boundingArcRay[(longlong)(int)uVar6 + -4];
+        fVar13 = (1.0 - fVar12) / (float)frustumRays->boundingArcRay[(longlong)(int)uVar6 + -4];
       }
       else {
         fVar12 = fVar13 + 1.0;
@@ -3208,8 +3229,8 @@ R_InitSunShadowProjectionSetupForFrustum
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        fVar13 = (((float)param_4->size - 1.0) - fVar12) /
-                 (float)param_5->boundingArcRay[(longlong)(int)uVar6 + -2];
+        fVar13 = (((float)mapMetrics->size - 1.0) - fVar12) /
+                 (float)frustumRays->boundingArcRay[(longlong)(int)uVar6 + -2];
       }
       if (1 < uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -3227,8 +3248,8 @@ R_InitSunShadowProjectionSetupForFrustum
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (afStack_140[(int)uVar6] * (float)param_5->boundingArcRay[(longlong)(int)uVar6 + -4] + fVar12
-        < 0.999) {
+    if (afStack_140[(int)uVar6] * (float)frustumRays->boundingArcRay[(longlong)(int)uVar6 + -4] +
+        fVar12 < 0.999) {
       if (uVar6 < 2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x6ee,
@@ -3249,9 +3270,9 @@ R_InitSunShadowProjectionSetupForFrustum
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if ((float)param_4->size - 0.999 <
-        afStack_140[(int)uVar6] * (float)param_5->boundingArcRay[(longlong)(int)uVar6 + -2] + fVar12
-       ) break;
+    if ((float)mapMetrics->size - 0.999 <
+        afStack_140[(int)uVar6] * (float)frustumRays->boundingArcRay[(longlong)(int)uVar6 + -2] +
+        fVar12) break;
     if (1 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
@@ -3264,166 +3285,169 @@ R_InitSunShadowProjectionSetupForFrustum
     uVar6 = uVar7;
     if (1 < uVar7) {
       fVar14 = 0.0;
-      fVar12 = (param_3->origin).v[1];
-      fVar13 = (param_3->origin).v[0];
-      fVar20 = (param_3->origin).v[2];
-      (param_6->shadowOrg).v[0] =
-           fVar12 * *(float *)((longlong)&param_6->sunAxis + 4) +
-           fVar13 * *(float *)&param_6->sunAxis +
-           fVar20 * *(float *)((longlong)&param_6->sunAxis + 8);
-      (param_6->shadowOrg).v[1] =
-           fVar12 * *(float *)((longlong)&param_6->sunAxis + 0x10) +
-           fVar13 * *(float *)((longlong)&param_6->sunAxis + 0xc) +
-           fVar20 * *(float *)((longlong)&param_6->sunAxis + 0x14);
+      fVar12 = (camera->origin).v[1];
+      fVar13 = (camera->origin).v[0];
+      fVar20 = (camera->origin).v[2];
+      (projSetup->shadowOrg).v[0] =
+           fVar12 * *(float *)((longlong)&projSetup->sunAxis + 4) +
+           fVar13 * *(float *)&projSetup->sunAxis +
+           fVar20 * *(float *)((longlong)&projSetup->sunAxis + 8);
+      (projSetup->shadowOrg).v[1] =
+           fVar12 * *(float *)((longlong)&projSetup->sunAxis + 0x10) +
+           fVar13 * *(float *)((longlong)&projSetup->sunAxis + 0xc) +
+           fVar20 * *(float *)((longlong)&projSetup->sunAxis + 0x14);
       if (0.0 < rg.sunShadowScaleSingleLQ) {
-        pfVar10 = param_6->sampleSize;
-        uVar6 = param_4->size;
-        pfVar8 = param_6->shadowOrgPixelCenter[0].v + 1;
+        pfVar10 = projSetup->sampleSize;
+        uVar6 = mapMetrics->size;
+        pfVar8 = projSetup->shadowOrgPixelCenter[0].v + 1;
         auVar5._8_8_ = 0;
         auVar5._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
         fVar12 = (float)uVar6;
         auVar16 = ZEXT1664(CONCAT124(SUB1612(auVar5 << 0x40,4),fVar12));
-        fVar20 = (1024.0 / fVar12) * param_1->sunshadowSampleSizeNear * rg.sunShadowScaleSingleLQ;
-        uVar7 = param_4->partitionRatio[1];
-        fVar13 = (float)param_4->partitionRatio[0] * fVar20;
+        fVar20 = (1024.0 / fVar12) * viewInfo->sunshadowSampleSizeNear * rg.sunShadowScaleSingleLQ;
+        uVar7 = mapMetrics->partitionRatio[1];
+        fVar13 = (float)mapMetrics->partitionRatio[0] * fVar20;
         *pfVar10 = fVar13;
-        auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((param_6->shadowOrg).v[0] / fVar13)),1);
-        param_6->snappedShadowOrg[0].v[0] = auVar5._0_4_;
+        auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((projSetup->shadowOrg).v[0] / fVar13)),1);
+        projSetup->snappedShadowOrg[0].v[0] = auVar5._0_4_;
         auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
-                              ZEXT416((uint)((param_6->shadowOrg).v[1] / *pfVar10)),1);
-        param_6->snappedShadowOrg[0].v[1] = auVar5._0_4_;
+                              ZEXT416((uint)((projSetup->shadowOrg).v[1] / *pfVar10)),1);
+        projSetup->snappedShadowOrg[0].v[1] = auVar5._0_4_;
         auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
-                              ZEXT416((uint)(param_6->snappedShadowOrg[0].v[0] * 0.125)),1);
-        param_6->snappedShadowOrg[0].v[0] = auVar5._0_4_ * 8.0;
-        auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(param_6->snappedShadowOrg[0].v[1] * 0.125)),
-                              1);
-        param_6->snappedShadowOrg[0].v[1] = auVar5._0_4_ * 8.0;
-        param_6->snappedShadowOrg[0].v[0] = (param_6->snappedShadowOrg[0].v[0] + 0.5) * *pfVar10;
-        param_6->snappedShadowOrg[0].v[1] = (param_6->snappedShadowOrg[0].v[1] + 0.5) * *pfVar10;
-        param_6->shadowOrgPixelCenter[0].v[1] = local_128[1];
+                              ZEXT416((uint)(projSetup->snappedShadowOrg[0].v[0] * 0.125)),1);
+        projSetup->snappedShadowOrg[0].v[0] = auVar5._0_4_ * 8.0;
+        auVar5 = vroundss_avx(ZEXT816(0),
+                              ZEXT416((uint)(projSetup->snappedShadowOrg[0].v[1] * 0.125)),1);
+        projSetup->snappedShadowOrg[0].v[1] = auVar5._0_4_ * 8.0;
+        projSetup->snappedShadowOrg[0].v[0] = (projSetup->snappedShadowOrg[0].v[0] + 0.5) * *pfVar10
+        ;
+        projSetup->snappedShadowOrg[0].v[1] = (projSetup->snappedShadowOrg[0].v[1] + 0.5) * *pfVar10
+        ;
+        projSetup->shadowOrgPixelCenter[0].v[1] = local_128[1];
         auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(local_128[0] * 0.125)),1);
-        param_6->shadowOrgPixelCenter[0].v[0] = auVar5._0_4_ * 8.0 + 0.5;
+        projSetup->shadowOrgPixelCenter[0].v[0] = auVar5._0_4_ * 8.0 + 0.5;
         auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(*pfVar8 * 0.125)),1);
         *pfVar8 = auVar5._0_4_ * 8.0 + 0.5;
-        param_6->farthestShadowedViewDepth[0] = 5e+06;
+        projSetup->farthestShadowedViewDepth[0] = 5e+06;
         fVar13 = (float)uVar7 * fVar20;
-        param_6->sampleSize[1] = fVar13;
-        auVar5 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)((param_6->shadowOrg).v[0] / fVar13))
-                              ,1);
-        param_6->snappedShadowOrg[1].v[0] = auVar5._0_4_;
+        projSetup->sampleSize[1] = fVar13;
         auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
-                              ZEXT416((uint)((param_6->shadowOrg).v[1] / param_6->sampleSize[1])),1)
-        ;
-        *(int *)((longlong)param_6->snappedShadowOrg + 0xc) = auVar5._0_4_;
+                              ZEXT416((uint)((projSetup->shadowOrg).v[0] / fVar13)),1);
+        projSetup->snappedShadowOrg[1].v[0] = auVar5._0_4_;
         auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
-                              ZEXT416((uint)(param_6->snappedShadowOrg[1].v[0] * 0.125)),1);
-        param_6->snappedShadowOrg[1].v[0] = auVar5._0_4_ * 8.0;
+                              ZEXT416((uint)((projSetup->shadowOrg).v[1] / projSetup->sampleSize[1])
+                                     ),1);
+        *(int *)((longlong)projSetup->snappedShadowOrg + 0xc) = auVar5._0_4_;
+        auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
+                              ZEXT416((uint)(projSetup->snappedShadowOrg[1].v[0] * 0.125)),1);
+        projSetup->snappedShadowOrg[1].v[0] = auVar5._0_4_ * 8.0;
         auVar5 = vroundss_avx(ZEXT816(0),
-                              ZEXT416((uint)(*(float *)((longlong)param_6->snappedShadowOrg + 0xc) *
-                                            0.125)),1);
-        uVar7 = param_4->partitionRatio[2];
-        *(float *)((longlong)param_6->snappedShadowOrg + 0xc) = auVar5._0_4_ * 8.0;
-        param_6->snappedShadowOrg[1].v[0] =
-             (param_6->snappedShadowOrg[1].v[0] + 0.5) * param_6->sampleSize[1];
-        *(float *)((longlong)param_6->snappedShadowOrg + 0xc) =
-             (*(float *)((longlong)param_6->snappedShadowOrg + 0xc) + 0.5) * param_6->sampleSize[1];
-        param_6->shadowOrgPixelCenter[1].v[0] = local_128[0];
-        *(float *)((longlong)param_6->shadowOrgPixelCenter + 0xc) = local_128[1];
-        auVar5 = vroundss_avx(ZEXT816(0),
-                              ZEXT416((uint)(param_6->shadowOrgPixelCenter[1].v[0] * 0.125)),1);
-        param_6->shadowOrgPixelCenter[1].v[0] = auVar5._0_4_ * 8.0 + 0.5;
-        auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
-                              ZEXT416((uint)(*(float *)((longlong)param_6->shadowOrgPixelCenter +
-                                                       0xc) * 0.125)),1);
-        *(float *)((longlong)param_6->shadowOrgPixelCenter + 0xc) = auVar5._0_4_ * 8.0 + 0.5;
-        param_6->farthestShadowedViewDepth[1] = 5e+06;
-        uVar3 = param_4->partitionRatio[3];
-        fVar13 = (float)uVar7 * fVar20;
-        param_6->sampleSize[2] = fVar13;
-        auVar5 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)((param_6->shadowOrg).v[0] / fVar13))
-                              ,1);
-        param_6->snappedShadowOrg[2].v[0] = auVar5._0_4_;
-        auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
-                              ZEXT416((uint)((param_6->shadowOrg).v[1] / param_6->sampleSize[2])),1)
-        ;
-        *(int *)((longlong)param_6->snappedShadowOrg + 0x14) = auVar5._0_4_;
-        auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
-                              ZEXT416((uint)(param_6->snappedShadowOrg[2].v[0] * 0.125)),1);
-        param_6->snappedShadowOrg[2].v[0] = auVar5._0_4_ * 8.0;
-        auVar5 = vroundss_avx(ZEXT816(0),
-                              ZEXT416((uint)(*(float *)((longlong)param_6->snappedShadowOrg + 0x14)
+                              ZEXT416((uint)(*(float *)((longlong)projSetup->snappedShadowOrg + 0xc)
                                             * 0.125)),1);
-        *(float *)((longlong)param_6->snappedShadowOrg + 0x14) = auVar5._0_4_ * 8.0;
-        param_6->snappedShadowOrg[2].v[0] =
-             (param_6->snappedShadowOrg[2].v[0] + 0.5) * param_6->sampleSize[2];
-        *(float *)((longlong)param_6->snappedShadowOrg + 0x14) =
-             (*(float *)((longlong)param_6->snappedShadowOrg + 0x14) + 0.5) * param_6->sampleSize[2]
-        ;
-        param_6->shadowOrgPixelCenter[2].v[0] = local_128[0];
-        *(float *)((longlong)param_6->shadowOrgPixelCenter + 0x14) = local_128[1];
+        uVar7 = mapMetrics->partitionRatio[2];
+        *(float *)((longlong)projSetup->snappedShadowOrg + 0xc) = auVar5._0_4_ * 8.0;
+        projSetup->snappedShadowOrg[1].v[0] =
+             (projSetup->snappedShadowOrg[1].v[0] + 0.5) * projSetup->sampleSize[1];
+        *(float *)((longlong)projSetup->snappedShadowOrg + 0xc) =
+             (*(float *)((longlong)projSetup->snappedShadowOrg + 0xc) + 0.5) *
+             projSetup->sampleSize[1];
+        projSetup->shadowOrgPixelCenter[1].v[0] = local_128[0];
+        *(float *)((longlong)projSetup->shadowOrgPixelCenter + 0xc) = local_128[1];
         auVar5 = vroundss_avx(ZEXT816(0),
-                              ZEXT416((uint)(param_6->shadowOrgPixelCenter[2].v[0] * 0.125)),1);
-        param_6->shadowOrgPixelCenter[2].v[0] = auVar5._0_4_ * 8.0 + 0.5;
+                              ZEXT416((uint)(projSetup->shadowOrgPixelCenter[1].v[0] * 0.125)),1);
+        projSetup->shadowOrgPixelCenter[1].v[0] = auVar5._0_4_ * 8.0 + 0.5;
         auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
-                              ZEXT416((uint)(*(float *)((longlong)param_6->shadowOrgPixelCenter +
+                              ZEXT416((uint)(*(float *)((longlong)projSetup->shadowOrgPixelCenter +
+                                                       0xc) * 0.125)),1);
+        *(float *)((longlong)projSetup->shadowOrgPixelCenter + 0xc) = auVar5._0_4_ * 8.0 + 0.5;
+        projSetup->farthestShadowedViewDepth[1] = 5e+06;
+        uVar3 = mapMetrics->partitionRatio[3];
+        fVar13 = (float)uVar7 * fVar20;
+        projSetup->sampleSize[2] = fVar13;
+        auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
+                              ZEXT416((uint)((projSetup->shadowOrg).v[0] / fVar13)),1);
+        projSetup->snappedShadowOrg[2].v[0] = auVar5._0_4_;
+        auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
+                              ZEXT416((uint)((projSetup->shadowOrg).v[1] / projSetup->sampleSize[2])
+                                     ),1);
+        *(int *)((longlong)projSetup->snappedShadowOrg + 0x14) = auVar5._0_4_;
+        auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
+                              ZEXT416((uint)(projSetup->snappedShadowOrg[2].v[0] * 0.125)),1);
+        projSetup->snappedShadowOrg[2].v[0] = auVar5._0_4_ * 8.0;
+        auVar5 = vroundss_avx(ZEXT816(0),
+                              ZEXT416((uint)(*(float *)((longlong)projSetup->snappedShadowOrg + 0x14
+                                                       ) * 0.125)),1);
+        *(float *)((longlong)projSetup->snappedShadowOrg + 0x14) = auVar5._0_4_ * 8.0;
+        projSetup->snappedShadowOrg[2].v[0] =
+             (projSetup->snappedShadowOrg[2].v[0] + 0.5) * projSetup->sampleSize[2];
+        *(float *)((longlong)projSetup->snappedShadowOrg + 0x14) =
+             (*(float *)((longlong)projSetup->snappedShadowOrg + 0x14) + 0.5) *
+             projSetup->sampleSize[2];
+        projSetup->shadowOrgPixelCenter[2].v[0] = local_128[0];
+        *(float *)((longlong)projSetup->shadowOrgPixelCenter + 0x14) = local_128[1];
+        auVar5 = vroundss_avx(ZEXT816(0),
+                              ZEXT416((uint)(projSetup->shadowOrgPixelCenter[2].v[0] * 0.125)),1);
+        projSetup->shadowOrgPixelCenter[2].v[0] = auVar5._0_4_ * 8.0 + 0.5;
+        auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
+                              ZEXT416((uint)(*(float *)((longlong)projSetup->shadowOrgPixelCenter +
                                                        0x14) * 0.125)),1);
-        *(float *)((longlong)param_6->shadowOrgPixelCenter + 0x14) = auVar5._0_4_ * 8.0 + 0.5;
-        param_6->farthestShadowedViewDepth[2] = 5e+06;
+        *(float *)((longlong)projSetup->shadowOrgPixelCenter + 0x14) = auVar5._0_4_ * 8.0 + 0.5;
+        projSetup->farthestShadowedViewDepth[2] = 5e+06;
         fVar20 = (float)uVar3 * fVar20;
-        param_6->sampleSize[3] = fVar20;
-        auVar5 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)((param_6->shadowOrg).v[0] / fVar20))
-                              ,1);
-        param_6->snappedShadowOrg[3].v[0] = auVar5._0_4_;
+        projSetup->sampleSize[3] = fVar20;
+        auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
+                              ZEXT416((uint)((projSetup->shadowOrg).v[0] / fVar20)),1);
+        projSetup->snappedShadowOrg[3].v[0] = auVar5._0_4_;
         bVar11 = rg.useCompressedSunShadowClipPlanes != false;
         auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
-                              ZEXT416((uint)((param_6->shadowOrg).v[1] / param_6->sampleSize[3])),1)
-        ;
-        *(int *)((longlong)param_6->snappedShadowOrg + 0x1c) = auVar5._0_4_;
+                              ZEXT416((uint)((projSetup->shadowOrg).v[1] / projSetup->sampleSize[3])
+                                     ),1);
+        *(int *)((longlong)projSetup->snappedShadowOrg + 0x1c) = auVar5._0_4_;
         auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
-                              ZEXT416((uint)(param_6->snappedShadowOrg[3].v[0] * 0.125)),1);
-        param_6->snappedShadowOrg[3].v[0] = auVar5._0_4_ * 8.0;
+                              ZEXT416((uint)(projSetup->snappedShadowOrg[3].v[0] * 0.125)),1);
+        projSetup->snappedShadowOrg[3].v[0] = auVar5._0_4_ * 8.0;
         auVar5 = vroundss_avx(ZEXT816(0),
-                              ZEXT416((uint)(*(float *)((longlong)param_6->snappedShadowOrg + 0x1c)
-                                            * 0.125)),1);
-        *(float *)((longlong)param_6->snappedShadowOrg + 0x1c) = auVar5._0_4_ * 8.0;
-        param_6->snappedShadowOrg[3].v[0] =
-             (param_6->snappedShadowOrg[3].v[0] + 0.5) * param_6->sampleSize[3];
-        *(float *)((longlong)param_6->snappedShadowOrg + 0x1c) =
-             (*(float *)((longlong)param_6->snappedShadowOrg + 0x1c) + 0.5) * param_6->sampleSize[3]
-        ;
-        param_6->shadowOrgPixelCenter[3].v[0] = local_128[0];
-        *(float *)((longlong)param_6->shadowOrgPixelCenter + 0x1c) = local_128[1];
+                              ZEXT416((uint)(*(float *)((longlong)projSetup->snappedShadowOrg + 0x1c
+                                                       ) * 0.125)),1);
+        *(float *)((longlong)projSetup->snappedShadowOrg + 0x1c) = auVar5._0_4_ * 8.0;
+        projSetup->snappedShadowOrg[3].v[0] =
+             (projSetup->snappedShadowOrg[3].v[0] + 0.5) * projSetup->sampleSize[3];
+        *(float *)((longlong)projSetup->snappedShadowOrg + 0x1c) =
+             (*(float *)((longlong)projSetup->snappedShadowOrg + 0x1c) + 0.5) *
+             projSetup->sampleSize[3];
+        projSetup->shadowOrgPixelCenter[3].v[0] = local_128[0];
+        *(float *)((longlong)projSetup->shadowOrgPixelCenter + 0x1c) = local_128[1];
         auVar5 = vroundss_avx(ZEXT816(0),
-                              ZEXT416((uint)(param_6->shadowOrgPixelCenter[3].v[0] * 0.125)),1);
-        param_6->shadowOrgPixelCenter[3].v[0] = auVar5._0_4_ * 8.0 + 0.5;
+                              ZEXT416((uint)(projSetup->shadowOrgPixelCenter[3].v[0] * 0.125)),1);
+        projSetup->shadowOrgPixelCenter[3].v[0] = auVar5._0_4_ * 8.0 + 0.5;
         auVar5 = vroundss_avx(ZEXT816(0) << 0x20,
-                              ZEXT416((uint)(*(float *)((longlong)param_6->shadowOrgPixelCenter +
+                              ZEXT416((uint)(*(float *)((longlong)projSetup->shadowOrgPixelCenter +
                                                        0x1c) * 0.125)),1);
-        *(float *)((longlong)param_6->shadowOrgPixelCenter + 0x1c) = auVar5._0_4_ * 8.0 + 0.5;
-        param_6->farthestShadowedViewDepth[3] = 5e+06;
+        *(float *)((longlong)projSetup->shadowOrgPixelCenter + 0x1c) = auVar5._0_4_ * 8.0 + 0.5;
+        projSetup->farthestShadowedViewDepth[3] = 5e+06;
         if (bVar11) {
-          R_CompressedSunShadow_UpdateShadowBounds(param_2,uVar6,param_6);
+          R_CompressedSunShadow_UpdateShadowBounds(data,uVar6,projSetup);
           fVar12 = auVar16._0_4_;
         }
         fVar12 = fVar12 * fVar17;
         if (rg.useDistantSunShadowCenter != false) {
           auVar5 = vshufps_avx(ZEXT416((uint)(fVar12 + fVar17)),ZEXT416((uint)(fVar12 + fVar17)),0);
-          *(undefined1 (*) [16])(param_6->shadowOrgPixelCenter + 2) = auVar5;
+          *(undefined1 (*) [16])(projSetup->shadowOrgPixelCenter + 2) = auVar5;
         }
         if ((r_debugDrawSunBounds->current).enabled != false) {
-          R_GetSunAxes(&(param_2->sunShadow).lightDir,&local_108);
-          fVar13 = (param_6->shadowOrg).v[0];
-          fVar20 = (param_6->shadowOrg).v[1];
-          fVar15 = (param_2->sunShadow).lightDir.v[0];
-          fVar18 = (param_2->sunShadow).lightDir.v[1];
-          fVar19 = (param_2->sunShadow).lightDir.v[2];
+          R_GetSunAxes(&(data->sunShadow).lightDir,&local_108);
+          fVar13 = (projSetup->shadowOrg).v[0];
+          fVar20 = (projSetup->shadowOrg).v[1];
+          fVar15 = (data->sunShadow).lightDir.v[0];
+          fVar18 = (data->sunShadow).lightDir.v[1];
+          fVar19 = (data->sunShadow).lightDir.v[2];
           fVar21 = (float)(uVar6 >> 1);
           fVar12 = fVar12 + fVar17;
           do {
             fVar1 = *pfVar10;
-            fVar2 = (param_2->sunShadow).nearClip;
+            fVar2 = (data->sunShadow).nearClip;
             local_114 = fVar1 * fVar21;
-            local_10c = ((param_2->sunShadow).farClip - fVar2) * fVar17;
+            local_10c = ((data->sunShadow).farClip - fVar2) * fVar17;
             fVar4 = (fVar12 - pfVar8[-1]) * fVar1 + fVar13;
             fVar1 = (fVar12 - *pfVar8) * fVar1 + fVar20;
             fVar2 = local_10c + fVar2;
@@ -3441,8 +3465,8 @@ R_InitSunShadowProjectionSetupForFrustum
             local_120.v[2] = fVar14;
             local_110 = local_114;
             R_AddDebugBoxOriented
-                      (&param_2->debugGlobals,(vec3_t *)local_138,(Bounds *)&local_120._s_1,
-                       &local_108,&colorLtYellow);
+                      (&data->debugGlobals,(vec3_t *)local_138,(Bounds *)&local_120._s_1,&local_108,
+                       &colorLtYellow);
             pfVar10 = pfVar10 + 1;
             pfVar8 = pfVar8 + 2;
             lVar9 = lVar9 + -1;
@@ -3494,8 +3518,8 @@ R_InitSunShadowProjectionSetupForFrustum
 
 void __cdecl
 R_SetupSunShadowMapProjectionAndClipPlanes
-          (GfxViewInfo *param_1,GfxBackEndData *param_2,GfxCamera *param_3,
-          GfxSunShadowMapMetrics *param_4,GfxSunShadow *param_5,GfxSunShadowClip *param_6)
+          (GfxViewInfo *viewInfo,GfxBackEndData *data,GfxCamera *camera,
+          GfxSunShadowMapMetrics *mapMetrics,GfxSunShadow *sunShadow,GfxSunShadowClip *clip)
 
 {
   GfxSunShadowOverlaySetup *pGVar1;
@@ -3506,13 +3530,13 @@ R_SetupSunShadowMapProjectionAndClipPlanes
   ulonglong uVar6;
   ulonglong uVar7;
   uint uVar8;
-  vec2_t *pvVar9;
+  vec2_t *v;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
-  GfxBackEndData *pGVar12;
-  float *pfVar13;
-  GfxSunShadowClip *pGVar14;
-  float fVar15;
+  GfxBackEndData *data_00;
+  float *pfVar11;
+  GfxSunShadowClip *pGVar12;
+  float fVar13;
   undefined1 auStackY_218 [32];
   longlong local_1c8;
   tmat33_t<vec3_t> local_1a8;
@@ -3532,29 +3556,29 @@ R_SetupSunShadowMapProjectionAndClipPlanes
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_218;
-  local_98 = param_2;
-  R_GetSunAxes(&(param_2->sunShadow).lightDir,&local_1a8);
-  R_GetFrustumCornerRays(param_3,(vec3_t (*) [4])local_118);
-  fVar15 = 0.0;
+  local_98 = data;
+  R_GetSunAxes(&(data->sunShadow).lightDir,&local_1a8);
+  R_GetFrustumCornerRays(camera,(vec3_t (*) [4])local_118);
+  fVar13 = 0.0;
   local_b0.v[0] = 0.0;
   local_b0.v[1] = 0.0;
   vStack_a8.v[0] = 0.0;
   vStack_a8.v[1] = 0.0;
-  pfVar13 = (float *)((longlong)&local_e8 + 4);
-  lVar10 = 4;
-  pvVar9 = (vec2_t *)&local_e8;
+  pfVar11 = (float *)((longlong)&local_e8 + 4);
+  lVar9 = 4;
+  v = (vec2_t *)&local_e8;
   pfVar4 = (float *)(local_118 + 8);
   do {
-    pfVar13[-1] = (float)local_1a8._0_4_ * pfVar4[-2] + (float)local_1a8._4_4_ * pfVar4[-1] +
+    pfVar11[-1] = (float)local_1a8._0_4_ * pfVar4[-2] + (float)local_1a8._4_4_ * pfVar4[-1] +
                   (float)local_1a8._8_4_ * *pfVar4;
-    *pfVar13 = (float)local_1a8._12_4_ * pfVar4[-2] + (float)local_1a8._16_4_ * pfVar4[-1] +
+    *pfVar11 = (float)local_1a8._12_4_ * pfVar4[-2] + (float)local_1a8._16_4_ * pfVar4[-1] +
                (float)local_1a8._20_4_ * *pfVar4;
-    AddPointToBounds2D(pvVar9,&local_b0,&vStack_a8);
-    pvVar9 = pvVar9 + 1;
+    AddPointToBounds2D(v,&local_b0,&vStack_a8);
+    v = v + 1;
     pfVar4 = pfVar4 + 3;
-    pfVar13 = pfVar13 + 2;
-    lVar10 = lVar10 + -1;
-  } while (lVar10 != 0);
+    pfVar11 = pfVar11 + 2;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   if (local_b0.v[0] < vStack_a8.v[0]) {
     if (vStack_a8.v[1] <= local_b0.v[1]) {
                     /* WARNING: Subroutine does not return */
@@ -3563,90 +3587,92 @@ R_SetupSunShadowMapProjectionAndClipPlanes
                          "%s > %s\n\t%g, %g");
     }
     R_SetSunShadowSinesAndBoundingArcEdge((GfxSunShadowFrustumRays *)local_118);
-    pGVar12 = local_98;
+    data_00 = local_98;
     R_InitSunShadowProjectionSetupForFrustum
-              (param_1,local_98,param_3,param_4,(GfxSunShadowFrustumRays *)local_118,
+              (viewInfo,local_98,camera,mapMetrics,(GfxSunShadowFrustumRays *)local_118,
                (GfxSunShadowProjectionSetup *)&local_1a8._s_1);
     uVar5 = 0;
-    param_6->planeCount[0] = 0;
-    param_6->planeCount[1] = 0;
-    param_6->planeCount[2] = 0;
-    param_6->planeCount[3] = 0;
-    param_5->cameraPlaneCount = 0;
+    clip->planeCount[0] = 0;
+    clip->planeCount[1] = 0;
+    clip->planeCount[2] = 0;
+    clip->planeCount[3] = 0;
+    sunShadow->cameraPlaneCount = 0;
     if (local_a0 != 0xffffffff) {
       R_AddSunShadowClipPlanesForBoundingArc
-                (&param_3->origin,(GfxSunShadowProjectionSetup *)&local_1a8._s_1,
-                 (GfxSunShadowFrustumRays *)local_118,param_4,param_6,param_5);
+                (&camera->origin,(GfxSunShadowProjectionSetup *)&local_1a8._s_1,
+                 (GfxSunShadowFrustumRays *)local_118,mapMetrics,clip,sunShadow);
     }
     uVar6 = uVar5;
-    if (param_1->frustumPlaneCount != 0) {
+    if (viewInfo->frustumPlaneCount != 0) {
       do {
-        if (fVar15 < *(float *)((longlong)param_1->frustumPlanes + uVar6 * 0x10 + 4) *
-                     (param_5->lightDir).v[1] +
-                     param_1->frustumPlanes[uVar6].v[0] * (param_5->lightDir).v[0] +
-                     *(float *)((longlong)param_1->frustumPlanes + uVar6 * 0x10 + 8) *
-                     (param_5->lightDir).v[2]) {
-          pDVar3 = param_5->cameraPlanes + param_5->cameraPlaneCount;
-          param_5->cameraPlaneCount = param_5->cameraPlaneCount + 1;
-          (pDVar3->coeffs).v[0] = param_1->frustumPlanes[uVar6].v[0];
-          (pDVar3->coeffs).v[1] = *(float *)((longlong)param_1->frustumPlanes + uVar6 * 0x10 + 4);
-          (pDVar3->coeffs).v[2] = *(float *)((longlong)param_1->frustumPlanes + uVar6 * 0x10 + 8);
-          (pDVar3->coeffs).v[3] = *(float *)((longlong)param_1->frustumPlanes + uVar6 * 0x10 + 0xc);
+        if (fVar13 < *(float *)((longlong)viewInfo->frustumPlanes + uVar6 * 0x10 + 4) *
+                     (sunShadow->lightDir).v[1] +
+                     viewInfo->frustumPlanes[uVar6].v[0] * (sunShadow->lightDir).v[0] +
+                     *(float *)((longlong)viewInfo->frustumPlanes + uVar6 * 0x10 + 8) *
+                     (sunShadow->lightDir).v[2]) {
+          pDVar3 = sunShadow->cameraPlanes + sunShadow->cameraPlaneCount;
+          sunShadow->cameraPlaneCount = sunShadow->cameraPlaneCount + 1;
+          (pDVar3->coeffs).v[0] = viewInfo->frustumPlanes[uVar6].v[0];
+          (pDVar3->coeffs).v[1] = *(float *)((longlong)viewInfo->frustumPlanes + uVar6 * 0x10 + 4);
+          (pDVar3->coeffs).v[2] = *(float *)((longlong)viewInfo->frustumPlanes + uVar6 * 0x10 + 8);
+          (pDVar3->coeffs).v[3] = *(float *)((longlong)viewInfo->frustumPlanes + uVar6 * 0x10 + 0xc)
+          ;
         }
         uVar8 = (int)uVar6 + 1;
         uVar6 = (ulonglong)uVar8;
-      } while (uVar8 < param_1->frustumPlaneCount);
+      } while (uVar8 < viewInfo->frustumPlaneCount);
     }
     do {
       R_AddSunShadowClipPlanesForMapBoundary
                 ((GfxSunShadowProjectionSetup *)&local_1a8._s_1,(GfxSunShadowFrustumRays *)local_118
-                 ,param_4,(uint)uVar5,param_6,param_5);
+                 ,mapMetrics,(uint)uVar5,clip,sunShadow);
       uVar8 = (uint)uVar5 + 1;
       uVar5 = (ulonglong)uVar8;
     } while (uVar8 < 4);
     R_SetupSunShadowMapProjection
-              (param_1,(GfxSunShadowProjectionSetup *)&local_1a8._s_1,param_4,param_3,param_5);
-    (param_5->cloudShadow).lookupMatrix[0][0] =
-         (float)local_1a8._0_4_ * (param_5->cloudShadow).scale;
-    (param_5->cloudShadow).lookupMatrix[1][0] =
-         (float)local_1a8._4_4_ * (param_5->cloudShadow).scale;
-    (param_5->cloudShadow).lookupMatrix[2][0] =
-         (float)local_1a8._8_4_ * (param_5->cloudShadow).scale;
-    (param_5->cloudShadow).lookupMatrix[3][0] =
-         ((float)local_1a8._12_4_ * (param_5->cloudShadow).scroll.v[1] +
-         (float)local_1a8._0_4_ * (param_5->cloudShadow).scroll.v[0]) * (param_5->cloudShadow).scale
-    ;
-    (param_5->cloudShadow).lookupMatrix[0][1] =
-         (float)local_1a8._12_4_ * (param_5->cloudShadow).scale;
-    (param_5->cloudShadow).lookupMatrix[1][1] =
-         (float)local_1a8._16_4_ * (param_5->cloudShadow).scale;
-    (param_5->cloudShadow).lookupMatrix[2][1] =
-         (float)local_1a8._20_4_ * (param_5->cloudShadow).scale;
-    (param_5->cloudShadow).lookupMatrix[3][1] =
-         ((float)local_1a8._16_4_ * (param_5->cloudShadow).scroll.v[1] +
-         (float)local_1a8._4_4_ * (param_5->cloudShadow).scroll.v[0]) * (param_5->cloudShadow).scale
-    ;
+              (viewInfo,(GfxSunShadowProjectionSetup *)&local_1a8._s_1,mapMetrics,camera,sunShadow);
+    (sunShadow->cloudShadow).lookupMatrix[0][0] =
+         (float)local_1a8._0_4_ * (sunShadow->cloudShadow).scale;
+    (sunShadow->cloudShadow).lookupMatrix[1][0] =
+         (float)local_1a8._4_4_ * (sunShadow->cloudShadow).scale;
+    (sunShadow->cloudShadow).lookupMatrix[2][0] =
+         (float)local_1a8._8_4_ * (sunShadow->cloudShadow).scale;
+    (sunShadow->cloudShadow).lookupMatrix[3][0] =
+         ((float)local_1a8._12_4_ * (sunShadow->cloudShadow).scroll.v[1] +
+         (float)local_1a8._0_4_ * (sunShadow->cloudShadow).scroll.v[0]) *
+         (sunShadow->cloudShadow).scale;
+    (sunShadow->cloudShadow).lookupMatrix[0][1] =
+         (float)local_1a8._12_4_ * (sunShadow->cloudShadow).scale;
+    (sunShadow->cloudShadow).lookupMatrix[1][1] =
+         (float)local_1a8._16_4_ * (sunShadow->cloudShadow).scale;
+    (sunShadow->cloudShadow).lookupMatrix[2][1] =
+         (float)local_1a8._20_4_ * (sunShadow->cloudShadow).scale;
+    (sunShadow->cloudShadow).lookupMatrix[3][1] =
+         ((float)local_1a8._16_4_ * (sunShadow->cloudShadow).scroll.v[1] +
+         (float)local_1a8._4_4_ * (sunShadow->cloudShadow).scroll.v[0]) *
+         (sunShadow->cloudShadow).scale;
     R_BuildCachedSunShadowOverlap
-              (param_1,pGVar12,param_5,(GfxSunShadowProjectionSetup *)&local_1a8._s_1,param_4);
-    pGVar1 = &param_5->overlaySetup;
+              (viewInfo,data_00,sunShadow,(GfxSunShadowProjectionSetup *)&local_1a8._s_1,mapMetrics)
+    ;
+    pGVar1 = &sunShadow->overlaySetup;
     if ((sm_showOverlay->current).integer < 5) {
       (pGVar1->shadowOrg).v[0] = local_184;
-      lVar11 = 0;
       lVar10 = 0;
-      (param_5->overlaySetup).shadowOrg.v[1] = local_180;
+      lVar9 = 0;
+      (sunShadow->overlaySetup).shadowOrg.v[1] = local_180;
       local_1c8 = 3;
-      (param_5->overlaySetup).frustumShadowRays[0] = local_e8;
-      (param_5->overlaySetup).frustumShadowRays[1] = vStack_e0;
-      (param_5->overlaySetup).frustumShadowRays[2] = vStack_d8;
-      (param_5->overlaySetup).frustumShadowRays[3] = vStack_d0;
-      pGVar14 = param_6;
+      (sunShadow->overlaySetup).frustumShadowRays[0] = local_e8;
+      (sunShadow->overlaySetup).frustumShadowRays[1] = vStack_e0;
+      (sunShadow->overlaySetup).frustumShadowRays[2] = vStack_d8;
+      (sunShadow->overlaySetup).frustumShadowRays[3] = vStack_d0;
+      pGVar12 = clip;
       do {
         uVar5 = 0;
         uVar7 = 0;
         uVar6 = uVar5;
-        if (pGVar14->planeCount[0] != 0) {
+        if (pGVar12->planeCount[0] != 0) {
           do {
-            pDVar3 = param_6->planes[0] + lVar10 + uVar7;
+            pDVar3 = clip->planes[0] + lVar9 + uVar7;
             uVar5 = uVar6;
             if (ABS((float)local_1a8._28_4_ * (pDVar3->coeffs).v[1] +
                     (float)local_1a8._24_4_ * (pDVar3->coeffs).v[0] +
@@ -3660,38 +3686,38 @@ R_SetupSunShadowMapProjectionAndClipPlanes
                                    "planeCount doesn\'t index ARRAY_COUNT( overlaySetup->clipPlanes[partitionIter] )\n\t%i not in [0, %i)"
                                   );
               }
-              (param_5->overlaySetup).clipPlanes[0][uVar6 + lVar11].v[0] =
+              (sunShadow->overlaySetup).clipPlanes[0][uVar6 + lVar10].v[0] =
                    (float)local_1a8._4_4_ * (pDVar3->coeffs).v[1] +
                    (float)local_1a8._0_4_ * (pDVar3->coeffs).v[0] +
                    (float)local_1a8._8_4_ * (pDVar3->coeffs).v[2];
               uVar5 = (ulonglong)((uint)uVar6 + 1);
-              *(float *)((longlong)(param_5->cameraPlanes + 0xb) + ((uVar6 + lVar11) * 3 + 3) * 4) =
-                   (float)local_1a8._16_4_ * (pDVar3->coeffs).v[1] +
-                   (float)local_1a8._12_4_ * (pDVar3->coeffs).v[0] +
-                   (float)local_1a8._20_4_ * (pDVar3->coeffs).v[2];
-              *(float *)((longlong)pGVar1->clipPlanes[0] + uVar6 * 0xc + lVar11 * 0xc + 8) =
+              *(float *)((longlong)(sunShadow->cameraPlanes + 0xb) + ((uVar6 + lVar10) * 3 + 3) * 4)
+                   = (float)local_1a8._16_4_ * (pDVar3->coeffs).v[1] +
+                     (float)local_1a8._12_4_ * (pDVar3->coeffs).v[0] +
+                     (float)local_1a8._20_4_ * (pDVar3->coeffs).v[2];
+              *(float *)((longlong)pGVar1->clipPlanes[0] + uVar6 * 0xc + lVar10 * 0xc + 8) =
                    -(pDVar3->coeffs).v[3];
             }
             uVar8 = (int)uVar7 + 1;
             uVar7 = (ulonglong)uVar8;
             uVar6 = uVar5;
-          } while (uVar8 < pGVar14->planeCount[0]);
+          } while (uVar8 < pGVar12->planeCount[0]);
         }
-        *(int *)((longlong)pGVar1 + (0x28 - (longlong)param_6) + (longlong)pGVar14) = (int)uVar5;
-        lVar10 = lVar10 + 9;
-        pGVar14 = (GfxSunShadowClip *)(pGVar14->planeCount + 1);
-        lVar11 = lVar11 + 8;
+        *(int *)((longlong)pGVar1 + (0x28 - (longlong)clip) + (longlong)pGVar12) = (int)uVar5;
+        lVar9 = lVar9 + 9;
+        pGVar12 = (GfxSunShadowClip *)(pGVar12->planeCount + 1);
+        lVar10 = lVar10 + 8;
         local_1c8 = local_1c8 + -1;
-        pGVar12 = local_98;
+        data_00 = local_98;
       } while (local_1c8 != 0);
     }
     else {
-      (param_5->overlaySetup).clipPlaneCount[0] = 0;
+      (sunShadow->overlaySetup).clipPlaneCount[0] = 0;
     }
     bVar2 = R_CompressedSunShadow_IsUsingGlobalBuffer();
     if (bVar2) {
       R_CompressedSunShadow_CalcFilteringParams
-                (param_4->size,(GfxSunShadowProjectionSetup *)&local_1a8._s_1,pGVar12);
+                (mapMetrics->size,(GfxSunShadowProjectionSetup *)&local_1a8._s_1,data_00);
     }
     if (rg.useCompressedSunShadow == 3) {
       local_98 = (GfxBackEndData *)0x40000000300;
@@ -3752,97 +3778,97 @@ R_SetupSunShadowMapProjectionAndClipPlanes
 
 void __cdecl
 R_SetupSunShadowMapMetrics
-          (GfxViewInfo *param_1,GfxBackEndData *param_2,GfxSunShadowMapMetrics *param_3,
-          float *param_4,float *param_5)
+          (GfxViewInfo *viewInfo,GfxBackEndData *data,GfxSunShadowMapMetrics *mapMetrics,
+          float *outNearClip,float *outFarClip)
 
 {
-  vec3_t *pvVar1;
-  ushort uVar2;
-  undefined8 uVar3;
+  vec3_t *origin;
+  ushort uVar1;
+  undefined8 uVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  uint uVar6;
+  uint uVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
+  float fVar11;
   float fVar12;
-  float fVar13;
   undefined1 auStackY_e8 [32];
   undefined1 local_b8 [8];
   float fStack_b0;
   vec3_t vStack_ac;
   ulonglong local_a0;
-  undefined1 auVar11 [64];
+  undefined1 auVar10 [64];
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_e8;
   local_b8._0_4_ = 1.0762e-42;
   local_b8._4_4_ = 1.43493e-42;
   fStack_b0 = 2.15239e-42;
   vStack_ac.v[0] = 2.86986e-42;
-  uVar6 = *(uint *)(local_b8 + (longlong)(int)rg.shadowMapResolutionIndex * 4);
-  param_3->size = uVar6;
-  if ((uVar6 & 1) != 0) {
+  uVar5 = *(uint *)(local_b8 + (longlong)(int)rg.shadowMapResolutionIndex * 4);
+  mapMetrics->size = uVar5;
+  if ((uVar5 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x807,
                        ASSERT_TYPE_ASSERT,"(!(mapMetrics->size & 1))","%s");
   }
-  fVar10 = -(param_2->sunShadow).lightDir.v[0];
-  auVar11 = ZEXT464((uint)fVar10);
-  fVar12 = -(param_2->sunShadow).lightDir.v[1];
-  fVar13 = -(param_2->sunShadow).lightDir.v[2];
+  fVar9 = -(data->sunShadow).lightDir.v[0];
+  auVar10 = ZEXT464((uint)fVar9);
+  fVar11 = -(data->sunShadow).lightDir.v[1];
+  fVar12 = -(data->sunShadow).lightDir.v[2];
   if (((sm_sunStageBounds->current).enabled == false) ||
-     ((param_1->stageInfo).activeStageValid == false)) {
-    uVar3 = *(undefined8 *)&((rgp.world)->bounds).midPoint;
+     ((viewInfo->stageInfo).activeStageValid == false)) {
+    uVar2 = *(undefined8 *)&((rgp.world)->bounds).midPoint;
     _fStack_b0 = *(undefined8 *)((longlong)&((rgp.world)->bounds).midPoint + 8);
     vStack_ac._4_8_ = *(undefined8 *)((longlong)&((rgp.world)->bounds).halfSize + 4);
-    local_b8._4_4_ = (undefined4)((ulonglong)uVar3 >> 0x20);
-    local_b8._0_4_ = (undefined4)uVar3;
-    fVar8 = (float)local_b8._0_4_;
-    fVar9 = (float)local_b8._4_4_;
-    fVar7 = fStack_b0;
-    local_b8 = (undefined1  [8])uVar3;
+    local_b8._4_4_ = (undefined4)((ulonglong)uVar2 >> 0x20);
+    local_b8._0_4_ = (undefined4)uVar2;
+    fVar7 = (float)local_b8._0_4_;
+    fVar8 = (float)local_b8._4_4_;
+    fVar6 = fStack_b0;
+    local_b8 = (undefined1  [8])uVar2;
   }
   else {
-    pvVar1 = &(param_1->stageInfo).activeStage.origin;
+    origin = &(viewInfo->stageInfo).activeStage.origin;
     CM_StageTriggerBounds
-              ((uint)(param_1->stageInfo).activeStage.triggerIndex,(Bounds *)local_b8,
-               (r_showSunStage->current).enabled,pvVar1);
-    fVar10 = auVar11._0_4_;
-    local_b8._0_4_ = (float)local_b8._0_4_ + pvVar1->v[0];
-    local_b8._4_4_ = (float)local_b8._4_4_ + (param_1->stageInfo).activeStage.origin.v[1];
-    fStack_b0 = fStack_b0 + (param_1->stageInfo).activeStage.origin.v[2];
-    fVar8 = (float)local_b8._0_4_;
-    fVar9 = (float)local_b8._4_4_;
-    fVar7 = fStack_b0;
+              ((uint)(viewInfo->stageInfo).activeStage.triggerIndex,(Bounds *)local_b8,
+               (r_showSunStage->current).enabled,origin);
+    fVar9 = auVar10._0_4_;
+    local_b8._0_4_ = (float)local_b8._0_4_ + origin->v[0];
+    local_b8._4_4_ = (float)local_b8._4_4_ + (viewInfo->stageInfo).activeStage.origin.v[1];
+    fStack_b0 = fStack_b0 + (viewInfo->stageInfo).activeStage.origin.v[2];
+    fVar7 = (float)local_b8._0_4_;
+    fVar8 = (float)local_b8._4_4_;
+    fVar6 = fStack_b0;
   }
-  *param_4 = ((((fVar8 * fVar10 - ABS(fVar10) * vStack_ac.v[0]) + fVar9 * fVar12) -
-              ABS(fVar12) * vStack_ac.v[1]) + fVar7 * fVar13) - ABS(fVar13) * vStack_ac.v[2];
-  fVar10 = fVar8 * fVar10 + ABS(fVar10) * vStack_ac.v[0] + fVar9 * fVar12 +
-           ABS(fVar12) * vStack_ac.v[1] + fVar7 * fVar13 + ABS(fVar13) * vStack_ac.v[2];
-  *param_5 = fVar10;
+  *outNearClip = ((((fVar7 * fVar9 - ABS(fVar9) * vStack_ac.v[0]) + fVar8 * fVar11) -
+                  ABS(fVar11) * vStack_ac.v[1]) + fVar6 * fVar12) - ABS(fVar12) * vStack_ac.v[2];
+  fVar9 = fVar7 * fVar9 + ABS(fVar9) * vStack_ac.v[0] + fVar8 * fVar11 +
+          ABS(fVar11) * vStack_ac.v[1] + fVar6 * fVar12 + ABS(fVar12) * vStack_ac.v[2];
+  *outFarClip = fVar9;
   if ((r_debugDrawSunBounds->current).enabled != false) {
-    R_AddDebugBox(&param_2->debugGlobals,(Bounds *)local_b8,&colorLtOrange,false);
-    fVar10 = *param_5;
+    R_AddDebugBox(&data->debugGlobals,(Bounds *)local_b8,&colorLtOrange,false);
+    fVar9 = *outFarClip;
   }
-  iVar4 = rg.sunCascadeSizeMultiplier[0];
-  if (fVar10 <= *param_4) {
+  iVar3 = rg.sunCascadeSizeMultiplier[0];
+  if (fVar9 <= *outNearClip) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x80a,
                        ASSERT_TYPE_ASSERT,"(outNearClip < outFarClip)","%s");
   }
-  uVar2 = (param_2->sunShadow).opaqueCascadeCount;
-  param_3->partitionRatio[0] = 1;
-  iVar5 = rg.sunCascadeSizeMultiplier[1];
-  uVar6 = 1 << ((byte)iVar4 & 0x1f);
-  param_3->partitionRatio[1] = uVar6;
-  param_3->partitionRatio[2] = uVar6 << ((byte)iVar5 & 0x1f);
-  if (uVar2 == 0) {
+  uVar1 = (data->sunShadow).opaqueCascadeCount;
+  mapMetrics->partitionRatio[0] = 1;
+  iVar4 = rg.sunCascadeSizeMultiplier[1];
+  uVar5 = 1 << ((byte)iVar3 & 0x1f);
+  mapMetrics->partitionRatio[1] = uVar5;
+  mapMetrics->partitionRatio[2] = uVar5 << ((byte)iVar4 & 0x1f);
+  if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x816,
                        ASSERT_TYPE_ASSERT,"(data->sunShadow.opaqueCascadeCount > 0)","%s");
   }
-  param_3->partitionRatio[3] = param_3->partitionRatio[(ulonglong)uVar2 - 1];
+  mapMetrics->partitionRatio[3] = mapMetrics->partitionRatio[(ulonglong)uVar1 - 1];
   return;
 }
 
@@ -3881,7 +3907,7 @@ R_SetupSunShadowMapMetrics
 
 void __cdecl
 R_SetupSunShadowMaps
-          (GfxBackEndData *param_1,GfxViewInfo *param_2,GfxCamera *param_3,GfxSunShadow *param_4)
+          (GfxBackEndData *data,GfxViewInfo *viewInfo,GfxCamera *camera,GfxSunShadow *sunShadow)
 
 {
   int iVar1;
@@ -3893,13 +3919,13 @@ R_SetupSunShadowMaps
   GfxBackEndData *pGVar7;
   uchar uVar8;
   bool bVar9;
-  GfxSunShadow *pGVar10;
+  GfxSunShadow *sunShadow_00;
+  uint uVar10;
   uint uVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  uint uVar14;
+  ulonglong uVar12;
+  uint uVar13;
+  float fVar14;
   float fVar15;
-  float fVar16;
   undefined1 auStackY_348 [32];
   float local_2f8;
   float local_2f4;
@@ -3914,18 +3940,18 @@ R_SetupSunShadowMaps
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_4->opaqueCascadeCount = (ushort)rg.sunShadowOpaqueCascadeCount;
+  sunShadow->opaqueCascadeCount = (ushort)rg.sunShadowOpaqueCascadeCount;
   uVar8 = truncate_cast<unsigned_char,unsigned_short>(rg.firstCachedSunShadowPartition);
-  param_4->firstCachedSunShadowPartition = uVar8;
+  sunShadow->firstCachedSunShadowPartition = uVar8;
   uVar8 = truncate_cast<unsigned_char,unsigned_short>(rg.lastCachedSunShadowPartition);
-  param_4->lastCachedSunShadowPartition = uVar8;
+  sunShadow->lastCachedSunShadowPartition = uVar8;
   local_2f8 = 0.0;
   local_2f4 = 0.0;
-  R_SetupSunShadowMapMetrics(param_2,param_1,&local_2f0,&local_2f8,&local_2f4);
-  param_4->nearClip = local_2f8;
-  param_4->staticNearClip = local_2f8;
-  param_4->farClip = local_2f4;
-  param_4->staticFarClip = local_2f4;
+  R_SetupSunShadowMapMetrics(viewInfo,data,&local_2f0,&local_2f8,&local_2f4);
+  sunShadow->nearClip = local_2f8;
+  sunShadow->staticNearClip = local_2f8;
+  sunShadow->farClip = local_2f4;
+  sunShadow->staticFarClip = local_2f4;
   if (frontEndDataOut->pipInfoCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x841,
@@ -3933,18 +3959,18 @@ R_SetupSunShadowMaps
   }
   (frontEndDataOut->sunShadow).partition[3].isPrevViewProjectionMatrixValid = false;
   pGVar7 = frontEndDataOut;
-  uVar11 = frontEndDataOut->localClientNum;
-  if ((((rg.useTransSunShadow != false) && ((param_2->viewportFeatures).m_useSunShadows != 0)) &&
-      (param_2->drawList[0x1b].codeSurfList.count != 0)) &&
-     (g_previousFrameTransShadowViewProjectionMatrixIsValid[uVar11] != false)) {
-    uVar4 = *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar11].m + 8)
+  uVar10 = frontEndDataOut->localClientNum;
+  if ((((rg.useTransSunShadow != false) && ((viewInfo->viewportFeatures).m_useSunShadows != 0)) &&
+      (viewInfo->drawList[0x1b].codeSurfList.count != 0)) &&
+     (g_previousFrameTransShadowViewProjectionMatrixIsValid[uVar10] != false)) {
+    uVar4 = *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar10].m + 8)
     ;
     uVar5 = *(undefined8 *)
-             ((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar11].m + 0x10);
+             ((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar10].m + 0x10);
     uVar6 = *(undefined8 *)
-             ((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar11].m + 0x18);
+             ((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar10].m + 0x18);
     *(undefined8 *)&(frontEndDataOut->sunShadow).partition[3].prevViewProjectionMatrix.m =
-         *(undefined8 *)&g_previousFrameTransShadowViewProjectionMatrix[uVar11].m;
+         *(undefined8 *)&g_previousFrameTransShadowViewProjectionMatrix[uVar10].m;
     *(undefined8 *)((longlong)&(pGVar7->sunShadow).partition[3].prevViewProjectionMatrix.m + 8) =
          uVar4;
     *(undefined8 *)((longlong)&(pGVar7->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x10) =
@@ -3952,13 +3978,13 @@ R_SetupSunShadowMaps
     *(undefined8 *)((longlong)&(pGVar7->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x18) =
          uVar6;
     uVar4 = *(undefined8 *)
-             ((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar11].m + 0x28);
+             ((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar10].m + 0x28);
     uVar5 = *(undefined8 *)
-             ((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar11].m + 0x30);
+             ((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar10].m + 0x30);
     uVar6 = *(undefined8 *)
-             ((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar11].m + 0x38);
+             ((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar10].m + 0x38);
     *(undefined8 *)((longlong)&(pGVar7->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x20) =
-         *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar11].m + 0x20)
+         *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar10].m + 0x20)
     ;
     *(undefined8 *)((longlong)&(pGVar7->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x28) =
          uVar4;
@@ -3968,24 +3994,24 @@ R_SetupSunShadowMaps
          uVar6;
     (frontEndDataOut->sunShadow).partition[3].isPrevViewProjectionMatrixValid = true;
   }
-  uVar13 = (ulonglong)uVar11;
-  fVar16 = 1.0;
+  uVar12 = (ulonglong)uVar10;
+  fVar15 = 1.0;
   local_88[0] = 0x300;
   local_88[1] = 0x400;
   local_88[2] = 0x600;
   local_88[3] = 0x800;
-  uVar11 = local_88[(int)rg.shadowMapResolutionIndex];
-  fVar15 = I_fclamp(param_2->sunshadowSoftness,0.0,1.0);
-  fVar15 = ((fVar16 - fVar15) * 0.0029296875 + fVar15 * 0.020507812) * (float)uVar11;
-  (param_4->filterRadius).v[0] = fVar15 / (float)local_2f0.partitionRatio[0];
-  (param_4->filterRadius).v[3] = 0.0;
-  (param_4->filterRadius).v[1] = fVar15 / (float)local_2f0.partitionRatio[1];
-  (param_4->filterRadius).v[2] = fVar15 / (float)local_2f0.partitionRatio[2];
-  R_SetupSunShadowMapProjectionAndClipPlanes(param_2,param_1,param_3,&local_2f0,param_4,&local_2d8);
+  uVar10 = local_88[(int)rg.shadowMapResolutionIndex];
+  fVar14 = I_fclamp(viewInfo->sunshadowSoftness,0.0,1.0);
+  fVar14 = ((fVar15 - fVar14) * 0.0029296875 + fVar14 * 0.020507812) * (float)uVar10;
+  (sunShadow->filterRadius).v[0] = fVar14 / (float)local_2f0.partitionRatio[0];
+  (sunShadow->filterRadius).v[3] = 0.0;
+  (sunShadow->filterRadius).v[1] = fVar14 / (float)local_2f0.partitionRatio[1];
+  (sunShadow->filterRadius).v[2] = fVar14 / (float)local_2f0.partitionRatio[2];
+  R_SetupSunShadowMapProjectionAndClipPlanes(viewInfo,data,camera,&local_2f0,sunShadow,&local_2d8);
   pGVar7 = frontEndDataOut;
-  if (((rg.useTransSunShadow == false) || ((param_2->viewportFeatures).m_useSunShadows == 0)) ||
-     (param_2->drawList[0x1b].codeSurfList.count == 0)) {
-    if (1 < uVar13) {
+  if (((rg.useTransSunShadow == false) || ((viewInfo->viewportFeatures).m_useSunShadows == 0)) ||
+     (viewInfo->drawList[0x1b].codeSurfList.count == 0)) {
+    if (1 < uVar12) {
                     /* WARNING: Subroutine does not return */
       __report_rangecheckfailure();
     }
@@ -4001,13 +4027,13 @@ R_SetupSunShadowMaps
     uVar6 = *(undefined8 *)
              ((longlong)&(frontEndDataOut->sunShadow).partition[3].viewParms.viewProjectionMatrix.m
              + 0x18);
-    *(undefined8 *)&g_previousFrameTransShadowViewProjectionMatrix[uVar13].m =
+    *(undefined8 *)&g_previousFrameTransShadowViewProjectionMatrix[uVar12].m =
          *(undefined8 *)&(frontEndDataOut->sunShadow).partition[3].viewParms.viewProjectionMatrix.m;
-    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar13].m + 8) = uVar4
+    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar12].m + 8) = uVar4
     ;
-    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar13].m + 0x10) =
+    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar12].m + 0x10) =
          uVar5;
-    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar13].m + 0x18) =
+    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar12].m + 0x18) =
          uVar6;
     uVar4 = *(undefined8 *)
              ((longlong)&(pGVar7->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x28);
@@ -4015,72 +4041,73 @@ R_SetupSunShadowMaps
              ((longlong)&(pGVar7->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x30);
     uVar6 = *(undefined8 *)
              ((longlong)&(pGVar7->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x38);
-    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar13].m + 0x20) =
+    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar12].m + 0x20) =
          *(undefined8 *)
           ((longlong)&(pGVar7->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x20);
-    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar13].m + 0x28) =
+    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar12].m + 0x28) =
          uVar4;
-    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar13].m + 0x30) =
+    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar12].m + 0x30) =
          uVar5;
-    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar13].m + 0x38) =
+    *(undefined8 *)((longlong)&g_previousFrameTransShadowViewProjectionMatrix[uVar12].m + 0x38) =
          uVar6;
     bVar9 = true;
   }
-  g_previousFrameTransShadowViewProjectionMatrixIsValid[uVar13] = bVar9;
-  R_SetupSunShadowSurfacesDpvs(param_2,param_4);
-  memset(param_2->drawList + 0x18,0,0x98);
-  param_2->drawList[0x18].codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
-  memset(param_2->drawList + 0x19,0,0x98);
-  param_2->drawList[0x19].codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
-  memset(param_2->drawList + 0x1a,0,0x98);
-  param_2->drawList[0x1a].codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
-  memset(param_2->drawList + 0x1c,0,0x98);
-  param_2->drawList[0x1c].codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
-  if (param_2->useCachedSunShadow != 0) {
-    bVar2 = (param_1->sunShadow).firstCachedSunShadowPartition;
-    uVar11 = (uint)bVar2;
-    uVar14 = (uint)(param_1->sunShadow).lastCachedSunShadowPartition;
-    if (bVar2 <= uVar14) {
-      pGVar10 = &param_1->sunShadow;
+  g_previousFrameTransShadowViewProjectionMatrixIsValid[uVar12] = bVar9;
+  R_SetupSunShadowSurfacesDpvs(viewInfo,sunShadow);
+  memset(viewInfo->drawList + 0x18,0,0x98);
+  viewInfo->drawList[0x18].codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
+  memset(viewInfo->drawList + 0x19,0,0x98);
+  viewInfo->drawList[0x19].codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
+  memset(viewInfo->drawList + 0x1a,0,0x98);
+  viewInfo->drawList[0x1a].codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
+  memset(viewInfo->drawList + 0x1c,0,0x98);
+  viewInfo->drawList[0x1c].codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
+  if (viewInfo->useCachedSunShadow != 0) {
+    bVar2 = (data->sunShadow).firstCachedSunShadowPartition;
+    uVar10 = (uint)bVar2;
+    uVar13 = (uint)(data->sunShadow).lastCachedSunShadowPartition;
+    if (bVar2 <= uVar13) {
+      sunShadow_00 = &data->sunShadow;
       do {
-        if (pGVar10 == (GfxSunShadow *)0x0) {
+        if (sunShadow_00 == (GfxSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x17f,
                              ASSERT_TYPE_ASSERT,"(sunShadow)","%s");
         }
-        bVar9 = R_IsCachedSunShadowPartition(pGVar10,uVar11);
+        bVar9 = R_IsCachedSunShadowPartition(sunShadow_00,uVar10);
         if (!bVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x180,
                              ASSERT_TYPE_ASSERT,
                              "(R_IsCachedSunShadowPartition( sunShadow, partitionIndex ))","%s");
         }
-        uVar3 = pGVar10->partitionCache[uVar11 - (param_1->sunShadow).firstCachedSunShadowPartition]
-                .gfxCachedSunShadowOverlapCount;
-        if (pGVar10 == (GfxSunShadow *)0x0) {
+        uVar3 = sunShadow_00->partitionCache
+                [uVar10 - (data->sunShadow).firstCachedSunShadowPartition].
+                gfxCachedSunShadowOverlapCount;
+        if (sunShadow_00 == (GfxSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x178,
                              ASSERT_TYPE_ASSERT,"(sunShadow)","%s");
         }
-        bVar9 = R_IsCachedSunShadowPartition(pGVar10,uVar11);
+        bVar9 = R_IsCachedSunShadowPartition(sunShadow_00,uVar10);
         if (!bVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x179,
                              ASSERT_TYPE_ASSERT,
                              "(R_IsCachedSunShadowPartition( sunShadow, partitionIndex ))","%s");
         }
-        bVar2 = (param_1->sunShadow).firstCachedSunShadowPartition;
-        uVar12 = 0;
+        bVar2 = (data->sunShadow).firstCachedSunShadowPartition;
+        uVar11 = 0;
         if (uVar3 != 0) {
           do {
-            iVar1 = uVar12 + (uVar11 - bVar2) * 10 + 0x2d;
-            memset(param_2->drawList + iVar1,0,0x98);
-            uVar12 = uVar12 + 1;
-            param_2->drawList[iVar1].codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
-          } while (uVar12 < uVar3);
+            iVar1 = uVar11 + (uVar10 - bVar2) * 10 + 0x2d;
+            memset(viewInfo->drawList + iVar1,0,0x98);
+            uVar11 = uVar11 + 1;
+            viewInfo->drawList[iVar1].codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
+          } while (uVar11 < uVar3);
         }
-        uVar11 = uVar11 + 1;
-      } while (uVar11 <= uVar14);
+        uVar10 = uVar10 + 1;
+      } while (uVar10 <= uVar13);
     }
   }
   return;
@@ -4092,7 +4119,7 @@ R_SetupSunShadowMaps
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl R_SunShadow_GetMapSize(GfxShadowMapTileResolution param_1)
+uint __cdecl R_SunShadow_GetMapSize(GfxShadowMapTileResolution resolutionIndex)
 
 {
   uint local_28 [4];
@@ -4103,7 +4130,7 @@ uint __cdecl R_SunShadow_GetMapSize(GfxShadowMapTileResolution param_1)
   local_28[1] = 0x400;
   local_28[2] = 0x600;
   local_28[3] = 0x800;
-  return local_28[(int)param_1];
+  return local_28[(int)resolutionIndex];
 }
 
 
@@ -4135,7 +4162,7 @@ uint __cdecl R_SunShadow_GetMapSize(void)
 
 uint __cdecl
 R_GetSunShadowOverlayBorderPoly
-          (vec3_t *param_1,uint param_2,vec2_t *param_3,float param_4,vec2_t *param_5)
+          (vec3_t *planes,uint planeCount,vec2_t *clipOrg,float clipScale,vec2_t *points)
 
 {
   float fVar1;
@@ -4160,18 +4187,18 @@ R_GetSunShadowOverlayBorderPoly
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_228;
   uVar14 = 0;
-  if (param_2 - 1 != 0) {
+  if (planeCount - 1 != 0) {
     uVar12 = 0;
-    pfVar6 = param_1->v + 2;
-    uVar15 = (ulonglong)(param_2 - 1);
+    pfVar6 = planes->v + 2;
+    uVar15 = (ulonglong)(planeCount - 1);
     uVar10 = uVar14;
     do {
       uVar12 = uVar12 + 1;
-      if (uVar12 < param_2) {
+      if (uVar12 < planeCount) {
         fVar1 = pfVar6[-2];
         fVar2 = pfVar6[-1];
-        uVar11 = (ulonglong)(param_2 - uVar12);
-        pfVar13 = (float *)((longlong)param_1 + (ulonglong)uVar12 * 0xc + 8);
+        uVar11 = (ulonglong)(planeCount - uVar12);
+        pfVar13 = (float *)((longlong)planes + (ulonglong)uVar12 * 0xc + 8);
         do {
           fVar3 = pfVar13[-2];
           fVar16 = fVar1 * pfVar13[-1] - fVar2 * fVar3;
@@ -4182,15 +4209,15 @@ R_GetSunShadowOverlayBorderPoly
             *(float *)(&local_1d8 + uVar10) = (pfVar13[-1] * *pfVar6 - fVar2 * *pfVar13) * fVar16;
             fVar16 = (fVar1 * fVar4 - fVar3 * fVar5) * fVar16;
             *(float *)((longlong)&local_1d8 + uVar10 * 8 + 4) = fVar16;
-            if (param_2 != 0) {
+            if (planeCount != 0) {
               uVar9 = uVar14;
               do {
-                if ((fVar16 * *(float *)((longlong)param_1 + uVar9 * 0xc + 4) +
-                    *(float *)(&local_1d8 + uVar10) * param_1[uVar9].v[0]) -
-                    *(float *)((longlong)param_1 + uVar9 * 0xc + 8) < -0.1) goto LAB_14239e68a;
+                if ((fVar16 * *(float *)((longlong)planes + uVar9 * 0xc + 4) +
+                    *(float *)(&local_1d8 + uVar10) * planes[uVar9].v[0]) -
+                    *(float *)((longlong)planes + uVar9 * 0xc + 8) < -0.1) goto LAB_14239e68a;
                 uVar8 = (int)uVar9 + 1;
                 uVar9 = (ulonglong)uVar8;
-              } while (uVar8 < param_2);
+              } while (uVar8 < planeCount);
             }
             uVar10 = (ulonglong)((int)uVar10 + 1);
           }
@@ -4203,7 +4230,7 @@ LAB_14239e68a:
       uVar15 = uVar15 - 1;
     } while (uVar15 != 0);
     if (2 < (uint)uVar10) {
-      uVar12 = Com_ConvexHull((vec2_t *)&local_1d8,(uint)uVar10,param_5);
+      uVar12 = Com_ConvexHull((vec2_t *)&local_1d8,(uint)uVar10,points);
       if (9 < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0x8ba,
@@ -4214,16 +4241,16 @@ LAB_14239e68a:
         uVar8 = (uVar12 - 4 >> 2) + 1;
         uVar10 = (ulonglong)uVar8;
         uVar14 = (ulonglong)(uVar8 * 4);
-        pfVar6 = (float *)((longlong)param_5 + 0x14);
+        pfVar6 = (float *)((longlong)points + 0x14);
         do {
-          pfVar6[-5] = param_4 * pfVar6[-5] + param_3->v[0];
-          pfVar6[-4] = param_4 * pfVar6[-4] + param_3->v[1];
-          pfVar6[-3] = param_4 * pfVar6[-3] + param_3->v[0];
-          pfVar6[-2] = param_4 * pfVar6[-2] + param_3->v[1];
-          pfVar6[-1] = param_4 * pfVar6[-1] + param_3->v[0];
-          *pfVar6 = param_4 * *pfVar6 + param_3->v[1];
-          pfVar6[1] = param_4 * pfVar6[1] + param_3->v[0];
-          pfVar6[2] = param_4 * pfVar6[2] + param_3->v[1];
+          pfVar6[-5] = clipScale * pfVar6[-5] + clipOrg->v[0];
+          pfVar6[-4] = clipScale * pfVar6[-4] + clipOrg->v[1];
+          pfVar6[-3] = clipScale * pfVar6[-3] + clipOrg->v[0];
+          pfVar6[-2] = clipScale * pfVar6[-2] + clipOrg->v[1];
+          pfVar6[-1] = clipScale * pfVar6[-1] + clipOrg->v[0];
+          *pfVar6 = clipScale * *pfVar6 + clipOrg->v[1];
+          pfVar6[1] = clipScale * pfVar6[1] + clipOrg->v[0];
+          pfVar6[2] = clipScale * pfVar6[2] + clipOrg->v[1];
           uVar10 = uVar10 - 1;
           pfVar6 = pfVar6 + 8;
         } while (uVar10 != 0);
@@ -4232,10 +4259,10 @@ LAB_14239e68a:
         return uVar12;
       }
       uVar10 = (ulonglong)(uVar12 - (uint)uVar14);
-      pvVar7 = param_5 + uVar14;
+      pvVar7 = points + uVar14;
       do {
-        pvVar7->v[0] = param_4 * pvVar7->v[0] + param_3->v[0];
-        pvVar7->v[1] = param_4 * pvVar7->v[1] + param_3->v[1];
+        pvVar7->v[0] = clipScale * pvVar7->v[0] + clipOrg->v[0];
+        pvVar7->v[1] = clipScale * pvVar7->v[1] + clipOrg->v[1];
         uVar10 = uVar10 - 1;
         pvVar7 = pvVar7 + 1;
       } while (uVar10 != 0);
@@ -4266,7 +4293,7 @@ LAB_14239e68a:
 
 void __cdecl
 R_GetSunShadowMapOverlayLines
-          (GfxBackEndData *param_1,GfxSunShadow *param_2,GfxSunShadowOverlayLines *param_3)
+          (GfxBackEndData *data,GfxSunShadow *sunShadow,GfxSunShadowOverlayLines *overlay)
 
 {
   GfxSunShadowOverlaySetup *pGVar1;
@@ -4275,74 +4302,74 @@ R_GetSunShadowMapOverlayLines
   uint uVar4;
   float *pfVar5;
   GfxSunShadowOverlayLines *pGVar6;
-  vec2_t *pvVar7;
-  longlong lVar8;
-  float *pfVar9;
-  vec3_t *pvVar10;
+  vec2_t *points;
+  longlong lVar7;
+  float *pfVar8;
+  vec3_t *planes;
+  float fVar9;
+  float fVar10;
   float fVar11;
+  float clipScale;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
   undefined1 auStackY_e8 [32];
   vec2_t local_98;
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_e8;
-  fVar15 = 1.0;
-  pGVar1 = &param_2->overlaySetup;
-  pvVar10 = (param_2->overlaySetup).clipPlanes[0];
-  pvVar7 = param_3->borderPoints[0];
-  pfVar9 = (float *)((longlong)&param_2->partition[0].viewParms.projectionMatrix.m + 0x34);
-  lVar8 = 3;
-  pfVar5 = (float *)((longlong)param_3->frustumLines[0][2] + 0xc);
-  pGVar6 = param_3;
+  fVar12 = 1.0;
+  pGVar1 = &sunShadow->overlaySetup;
+  planes = (sunShadow->overlaySetup).clipPlanes[0];
+  points = overlay->borderPoints[0];
+  pfVar8 = (float *)((longlong)&sunShadow->partition[0].viewParms.projectionMatrix.m + 0x34);
+  lVar7 = 3;
+  pfVar5 = (float *)((longlong)overlay->frustumLines[0][2] + 0xc);
+  pGVar6 = overlay;
   do {
-    fVar14 = pfVar9[-0xd];
-    fVar12 = fVar14 * pfVar9[-0x11] + pfVar9[-1];
-    fVar13 = fVar14 * pfVar9[-0x10] + *pfVar9;
-    local_98.v[0] = fVar12;
-    local_98.v[1] = fVar13;
+    clipScale = pfVar8[-0xd];
+    fVar10 = clipScale * pfVar8[-0x11] + pfVar8[-1];
+    fVar11 = clipScale * pfVar8[-0x10] + *pfVar8;
+    local_98.v[0] = fVar10;
+    local_98.v[1] = fVar11;
     uVar4 = R_GetSunShadowOverlayBorderPoly
-                      (pvVar10,*(uint *)((longlong)param_2 + (0x4dfc - (longlong)param_3) +
-                                        (longlong)pGVar6),&local_98,fVar14,pvVar7);
+                      (planes,*(uint *)((longlong)sunShadow + (0x4dfc - (longlong)overlay) +
+                                       (longlong)pGVar6),&local_98,clipScale,points);
     pGVar6->borderPointCount[0] = uVar4;
-    fVar2 = (param_2->overlaySetup).shadowOrg.v[1];
-    fVar11 = fVar15 / fVar14;
-    fVar3 = (param_2->overlaySetup).frustumShadowRays[0].v[1];
-    pfVar5[-0xb] = (fVar11 * (param_2->overlaySetup).frustumShadowRays[0].v[0] +
-                   (pGVar1->shadowOrg).v[0]) * fVar14 + fVar12;
-    pfVar5[-10] = (fVar11 * fVar3 + fVar2) * fVar14 + fVar13;
-    pfVar5[-9] = fVar14 * (pGVar1->shadowOrg).v[0] + fVar12;
-    pfVar5[-8] = fVar14 * (param_2->overlaySetup).shadowOrg.v[1] + fVar13;
-    fVar2 = *(float *)((longlong)(param_2->overlaySetup).frustumShadowRays + 0xc);
-    fVar3 = (param_2->overlaySetup).shadowOrg.v[1];
-    pfVar5[-7] = (fVar11 * (param_2->overlaySetup).frustumShadowRays[1].v[0] +
-                 (pGVar1->shadowOrg).v[0]) * fVar14 + fVar12;
-    pfVar5[-6] = (fVar11 * fVar2 + fVar3) * fVar14 + fVar13;
-    pfVar5[-5] = fVar14 * (pGVar1->shadowOrg).v[0] + fVar12;
-    pfVar5[-4] = fVar14 * (param_2->overlaySetup).shadowOrg.v[1] + fVar13;
-    fVar2 = *(float *)((longlong)(param_2->overlaySetup).frustumShadowRays + 0x14);
-    fVar3 = (param_2->overlaySetup).shadowOrg.v[1];
-    pfVar5[-3] = (fVar11 * (param_2->overlaySetup).frustumShadowRays[2].v[0] +
-                 (pGVar1->shadowOrg).v[0]) * fVar14 + fVar12;
-    pfVar5[-2] = (fVar11 * fVar2 + fVar3) * fVar14 + fVar13;
-    pfVar5[-1] = fVar14 * (pGVar1->shadowOrg).v[0] + fVar12;
-    *pfVar5 = fVar14 * (param_2->overlaySetup).shadowOrg.v[1] + fVar13;
-    fVar2 = *(float *)((longlong)(param_2->overlaySetup).frustumShadowRays + 0x1c);
-    fVar3 = (param_2->overlaySetup).shadowOrg.v[1];
-    pfVar5[1] = (fVar11 * (param_2->overlaySetup).frustumShadowRays[3].v[0] +
-                (pGVar1->shadowOrg).v[0]) * fVar14 + fVar12;
-    pfVar5[2] = (fVar11 * fVar2 + fVar3) * fVar14 + fVar13;
-    pfVar5[3] = fVar14 * (pGVar1->shadowOrg).v[0] + fVar12;
-    pvVar7 = pvVar7 + 9;
-    pvVar10 = pvVar10 + 8;
-    pfVar5[4] = fVar14 * (param_2->overlaySetup).shadowOrg.v[1] + fVar13;
+    fVar2 = (sunShadow->overlaySetup).shadowOrg.v[1];
+    fVar9 = fVar12 / clipScale;
+    fVar3 = (sunShadow->overlaySetup).frustumShadowRays[0].v[1];
+    pfVar5[-0xb] = (fVar9 * (sunShadow->overlaySetup).frustumShadowRays[0].v[0] +
+                   (pGVar1->shadowOrg).v[0]) * clipScale + fVar10;
+    pfVar5[-10] = (fVar9 * fVar3 + fVar2) * clipScale + fVar11;
+    pfVar5[-9] = clipScale * (pGVar1->shadowOrg).v[0] + fVar10;
+    pfVar5[-8] = clipScale * (sunShadow->overlaySetup).shadowOrg.v[1] + fVar11;
+    fVar2 = *(float *)((longlong)(sunShadow->overlaySetup).frustumShadowRays + 0xc);
+    fVar3 = (sunShadow->overlaySetup).shadowOrg.v[1];
+    pfVar5[-7] = (fVar9 * (sunShadow->overlaySetup).frustumShadowRays[1].v[0] +
+                 (pGVar1->shadowOrg).v[0]) * clipScale + fVar10;
+    pfVar5[-6] = (fVar9 * fVar2 + fVar3) * clipScale + fVar11;
+    pfVar5[-5] = clipScale * (pGVar1->shadowOrg).v[0] + fVar10;
+    pfVar5[-4] = clipScale * (sunShadow->overlaySetup).shadowOrg.v[1] + fVar11;
+    fVar2 = *(float *)((longlong)(sunShadow->overlaySetup).frustumShadowRays + 0x14);
+    fVar3 = (sunShadow->overlaySetup).shadowOrg.v[1];
+    pfVar5[-3] = (fVar9 * (sunShadow->overlaySetup).frustumShadowRays[2].v[0] +
+                 (pGVar1->shadowOrg).v[0]) * clipScale + fVar10;
+    pfVar5[-2] = (fVar9 * fVar2 + fVar3) * clipScale + fVar11;
+    pfVar5[-1] = clipScale * (pGVar1->shadowOrg).v[0] + fVar10;
+    *pfVar5 = clipScale * (sunShadow->overlaySetup).shadowOrg.v[1] + fVar11;
+    fVar2 = *(float *)((longlong)(sunShadow->overlaySetup).frustumShadowRays + 0x1c);
+    fVar3 = (sunShadow->overlaySetup).shadowOrg.v[1];
+    pfVar5[1] = (fVar9 * (sunShadow->overlaySetup).frustumShadowRays[3].v[0] +
+                (pGVar1->shadowOrg).v[0]) * clipScale + fVar10;
+    pfVar5[2] = (fVar9 * fVar2 + fVar3) * clipScale + fVar11;
+    pfVar5[3] = clipScale * (pGVar1->shadowOrg).v[0] + fVar10;
+    points = points + 9;
+    planes = planes + 8;
+    pfVar5[4] = clipScale * (sunShadow->overlaySetup).shadowOrg.v[1] + fVar11;
     pfVar5 = pfVar5 + 0x10;
-    pfVar9 = pfVar9 + 0x88;
+    pfVar8 = pfVar8 + 0x88;
     pGVar6 = (GfxSunShadowOverlayLines *)(pGVar6->borderPointCount + 1);
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   return;
 }
 
@@ -4379,7 +4406,7 @@ R_GetSunShadowMapOverlayLines
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_MergeAndEmitSunShadowMapsSurfs(GfxViewInfo *param_1)
+void __cdecl R_MergeAndEmitSunShadowMapsSurfs(GfxViewInfo *viewInfo)
 
 {
   byte bVar1;
@@ -4392,7 +4419,7 @@ void __cdecl R_MergeAndEmitSunShadowMapsSurfs(GfxViewInfo *param_1)
   uint uVar8;
   int iVar9;
   uint uVar10;
-  GfxSunShadow *pGVar11;
+  GfxSunShadow *sunShadow;
   
   if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4406,27 +4433,27 @@ void __cdecl R_MergeAndEmitSunShadowMapsSurfs(GfxViewInfo *param_1)
   do {
     if (uVar10 < uVar3) {
       R_EmitDrawSurfList(scene.drawSurfs[uVar10 + 0xd],scene.drawSurfCount[uVar10 + 0xd],
-                         param_1->drawList + (longlong)(int)uVar10 + 0x18);
-      R_ST_EmitSunShadowDrawSurfs(param_1,uVar10);
+                         viewInfo->drawList + (longlong)(int)uVar10 + 0x18);
+      R_ST_EmitSunShadowDrawSurfs(viewInfo,uVar10);
     }
     else {
-      param_1->drawList[(longlong)(int)uVar10 + 0x18].drawSurfList.count = 0;
+      viewInfo->drawList[(longlong)(int)uVar10 + 0x18].drawSurfList.count = 0;
     }
     uVar10 = uVar10 + 1;
   } while (uVar10 < 3);
-  R_EmitDrawSurfList(scene.drawSurfs[0x11],scene.drawSurfCount[0x11],param_1->drawList + 0x1c);
-  if (param_1->useCachedSunShadow != 0) {
+  R_EmitDrawSurfList(scene.drawSurfs[0x11],scene.drawSurfCount[0x11],viewInfo->drawList + 0x1c);
+  if (viewInfo->useCachedSunShadow != 0) {
     bVar1 = (frontEndDataOut->sunShadow).lastCachedSunShadowPartition;
     pGVar5 = frontEndDataOut;
     for (uVar10 = (uint)(frontEndDataOut->sunShadow).firstCachedSunShadowPartition;
         frontEndDataOut = pGVar5, uVar10 <= bVar1; uVar10 = uVar10 + 1) {
-      pGVar11 = &pGVar5->sunShadow;
-      if (pGVar11 == (GfxSunShadow *)0x0) {
+      sunShadow = &pGVar5->sunShadow;
+      if (sunShadow == (GfxSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x17f,
                            ASSERT_TYPE_ASSERT,"(sunShadow)","%s");
       }
-      bVar7 = R_IsCachedSunShadowPartition(pGVar11,uVar10);
+      bVar7 = R_IsCachedSunShadowPartition(sunShadow,uVar10);
       pGVar6 = frontEndDataOut;
       if (!bVar7) {
                     /* WARNING: Subroutine does not return */
@@ -4434,7 +4461,7 @@ void __cdecl R_MergeAndEmitSunShadowMapsSurfs(GfxViewInfo *param_1)
                            ASSERT_TYPE_ASSERT,
                            "(R_IsCachedSunShadowPartition( sunShadow, partitionIndex ))","%s");
       }
-      uVar4 = pGVar11->partitionCache[uVar10 - (pGVar5->sunShadow).firstCachedSunShadowPartition].
+      uVar4 = sunShadow->partitionCache[uVar10 - (pGVar5->sunShadow).firstCachedSunShadowPartition].
               gfxCachedSunShadowOverlapCount;
       if (&frontEndDataOut->sunShadow == (GfxSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4454,7 +4481,7 @@ void __cdecl R_MergeAndEmitSunShadowMapsSurfs(GfxViewInfo *param_1)
         do {
           iVar9 = uVar8 + (uVar10 - bVar2) * 10 + 0x2d;
           uVar8 = uVar8 + 1;
-          param_1->drawList[iVar9].drawSurfList.count = 0;
+          viewInfo->drawList[iVar9].drawSurfList.count = 0;
         } while (uVar8 < uVar4);
       }
       pGVar5 = frontEndDataOut;
@@ -4483,11 +4510,11 @@ void __cdecl R_MergeAndEmitSunShadowMapsSurfs(GfxViewInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_SunShadow_TranslucentEnabled(GfxViewInfo *param_1)
+bool __cdecl R_SunShadow_TranslucentEnabled(GfxViewInfo *viewInfo)
 
 {
-  if (((rg.useTransSunShadow) && ((param_1->viewportFeatures).m_useSunShadows != 0)) &&
-     (param_1->drawList[0x1b].codeSurfList.count != 0)) {
+  if (((rg.useTransSunShadow) && ((viewInfo->viewportFeatures).m_useSunShadows != 0)) &&
+     (viewInfo->drawList[0x1b].codeSurfList.count != 0)) {
     return true;
   }
   return false;
@@ -4526,12 +4553,12 @@ bool __cdecl R_SunShadow_TranslucentEnabled(GfxViewInfo *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_MergeAndEmitTranslucentSunShadowMapsSurfs(GfxViewInfo *param_1)
+void __cdecl R_MergeAndEmitTranslucentSunShadowMapsSurfs(GfxViewInfo *viewInfo)
 
 {
-  GfxCodeSurfList *pGVar1;
-  uint uVar2;
-  GfxBackEndData *pGVar3;
+  GfxCodeSurfList *codeSurfList;
+  uint uVar1;
+  GfxBackEndData *pGVar2;
   
   if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4540,19 +4567,19 @@ void __cdecl R_MergeAndEmitTranslucentSunShadowMapsSurfs(GfxViewInfo *param_1)
   }
   Profile_Begin(0x3f);
   Sys_ProfBeginNamedEvent(0xff708090,"emit trans sun shadow map surfs");
-  param_1->drawList[0x1b].codeSurfList.listType = GFX_CODE_SURFLIST_SUNSHADOW_TRANS;
-  pGVar3 = frontEndDataOut;
-  pGVar1 = &param_1->drawList[0x1b].codeSurfList;
-  uVar2 = frontEndDataOut->codeSurfCount[1];
-  param_1->drawList[0x1b].codeSurfList.count = 0;
-  pGVar1->surfs = pGVar3->codeTransShadowSurfs + uVar2;
-  R_EmitCodeSurfs(pGVar1,0x4000 - frontEndDataOut->codeSurfCount[1],
+  viewInfo->drawList[0x1b].codeSurfList.listType = GFX_CODE_SURFLIST_SUNSHADOW_TRANS;
+  pGVar2 = frontEndDataOut;
+  codeSurfList = &viewInfo->drawList[0x1b].codeSurfList;
+  uVar1 = frontEndDataOut->codeSurfCount[1];
+  viewInfo->drawList[0x1b].codeSurfList.count = 0;
+  codeSurfList->surfs = pGVar2->codeTransShadowSurfs + uVar1;
+  R_EmitCodeSurfs(codeSurfList,0x4000 - frontEndDataOut->codeSurfCount[1],
                   GFX_CODE_SURFLIST_SUNSHADOW_TRANS);
   frontEndDataOut->codeSurfCount[1] =
-       frontEndDataOut->codeSurfCount[1] + param_1->drawList[0x1b].codeSurfList.count;
-  R_EmitDrawSurfList(scene.drawSurfs[0x10],scene.drawSurfCount[0x10],param_1->drawList + 0x1b);
-  R_DrawListIter_Init(param_1->drawList + 0x1b,frontEndDataOut->drawListIter + 0x1b);
-  R_AddDrawCall(param_1,(R_RT_Group *)0x0,DRAWLIST_SUNSHADOW_END,0x5d);
+       frontEndDataOut->codeSurfCount[1] + viewInfo->drawList[0x1b].codeSurfList.count;
+  R_EmitDrawSurfList(scene.drawSurfs[0x10],scene.drawSurfCount[0x10],viewInfo->drawList + 0x1b);
+  R_DrawListIter_Init(viewInfo->drawList + 0x1b,frontEndDataOut->drawListIter + 0x1b);
+  R_AddDrawCall(viewInfo,(R_RT_Group *)0x0,DRAWLIST_SUNSHADOW_END,0x5d);
   Sys_ProfEndNamedEvent();
   Profile_EndInternal((double *)0x0);
   return;
@@ -4561,20 +4588,20 @@ void __cdecl R_MergeAndEmitTranslucentSunShadowMapsSurfs(GfxViewInfo *param_1)
 
 // 1423A0C10  R_SetCloudShadowParams  (gfx_d3d/r_sunshadow.cpp:2391)
 
-void __cdecl R_SetCloudShadowParams(GfxCloudShadow *param_1,vec4_t *param_2)
+void __cdecl R_SetCloudShadowParams(GfxCloudShadow *cloudShadow,vec4_t *params)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = param_1->opacity;
-  fVar3 = 1.0 / (param_1->max - param_1->min);
-  fVar2 = param_1->scale;
-  param_2->v[0] = -(fVar3 * param_1->min);
-  param_2->v[1] = fVar3;
-  param_2->v[2] = fVar1;
-  param_2->v[3] = fVar2;
+  fVar1 = cloudShadow->opacity;
+  fVar3 = 1.0 / (cloudShadow->max - cloudShadow->min);
+  fVar2 = cloudShadow->scale;
+  params->v[0] = -(fVar3 * cloudShadow->min);
+  params->v[1] = fVar3;
+  params->v[2] = fVar1;
+  params->v[3] = fVar2;
   return;
 }
 
@@ -4595,20 +4622,20 @@ void __cdecl R_SetCloudShadowParams(GfxCloudShadow *param_1,vec4_t *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_SetCloudShadowParams(GfxCloudShadow *param_1,GfxViewInfo *param_2)
+void __cdecl R_SetCloudShadowParams(GfxCloudShadow *cloudShadow,GfxViewInfo *viewInfo)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar3 = 1.0 / (param_1->max - param_1->min);
-  fVar1 = param_1->opacity;
-  fVar2 = param_1->scale;
-  (param_2->input).sceneConstants.cloudShadowParams.v[0] = -(fVar3 * param_1->min);
-  (param_2->input).sceneConstants.cloudShadowParams.v[1] = fVar3;
-  (param_2->input).sceneConstants.cloudShadowParams.v[2] = fVar1;
-  (param_2->input).sceneConstants.cloudShadowParams.v[3] = fVar2;
+  fVar3 = 1.0 / (cloudShadow->max - cloudShadow->min);
+  fVar1 = cloudShadow->opacity;
+  fVar2 = cloudShadow->scale;
+  (viewInfo->input).sceneConstants.cloudShadowParams.v[0] = -(fVar3 * cloudShadow->min);
+  (viewInfo->input).sceneConstants.cloudShadowParams.v[1] = fVar3;
+  (viewInfo->input).sceneConstants.cloudShadowParams.v[2] = fVar1;
+  (viewInfo->input).sceneConstants.cloudShadowParams.v[3] = fVar2;
   return;
 }
 
@@ -4988,15 +5015,15 @@ uint __cdecl R_SunShadowCache_AllocateSmodel(void)
 // 1423A3B10  R_SunShadowCache_DeallocateSmodels  (gfx_d3d/r_sunshadow.cpp:2691)
 // global s_smodelsAllocation 1541cf104 HighGlobal uint (4)
 
-void __cdecl R_SunShadowCache_DeallocateSmodels(GfxCachedSunShadow *param_1)
+void __cdecl R_SunShadowCache_DeallocateSmodels(GfxCachedSunShadow *entry)
 
 {
-  if (param_1->firstSmodelId != 0xffffffff) {
+  if (entry->firstSmodelId != 0xffffffff) {
     s_smodelsAllocation.m_numAllocated =
          s_smodelsAllocation.m_numAllocated -
-         ((param_1->lastSmodelId - param_1->firstSmodelId) + 1 & 0xffff);
-    param_1->firstSmodelId = 0xffffffff;
-    param_1->lastSmodelId = 0xffffffff;
+         ((entry->lastSmodelId - entry->firstSmodelId) + 1 & 0xffff);
+    entry->firstSmodelId = 0xffffffff;
+    entry->lastSmodelId = 0xffffffff;
   }
   return;
 }
@@ -5004,20 +5031,20 @@ void __cdecl R_SunShadowCache_DeallocateSmodels(GfxCachedSunShadow *param_1)
 
 // 1423A4230  R_SunShadowCache_GetSmodel  (gfx_d3d/r_sunshadow.cpp:2697)
 
-GfxCachedSunShadow_Smodel * __cdecl R_SunShadowCache_GetSmodel(uint param_1)
+GfxCachedSunShadow_Smodel * __cdecl R_SunShadowCache_GetSmodel(uint smodelId)
 
 {
-  return s_smodels + param_1;
+  return s_smodels + smodelId;
 }
 
 
 // 1423A44E0  R_SunShadowCache_NextSmodelId  (gfx_d3d/r_sunshadow.cpp:2703)
 
-uint __cdecl R_SunShadowCache_NextSmodelId(uint param_1,uint param_2)
+uint __cdecl R_SunShadowCache_NextSmodelId(uint smodelId,uint lastId)
 
 {
-  if (param_1 != param_2) {
-    return param_1 + 1 & 0xffff;
+  if (smodelId != lastId) {
+    return smodelId + 1 & 0xffff;
   }
   return 0xffffffff;
 }
@@ -5044,15 +5071,15 @@ uint __cdecl R_SunShadowCache_AllocateStNode(void)
 // 1423A3B50  R_SunShadowCache_DeallocateStNodes  (gfx_d3d/r_sunshadow.cpp:2716)
 // global s_terrainAllocation 1541cf10c HighGlobal uint (4)
 
-void __cdecl R_SunShadowCache_DeallocateStNodes(GfxCachedSunShadow *param_1)
+void __cdecl R_SunShadowCache_DeallocateStNodes(GfxCachedSunShadow *entry)
 
 {
-  if (param_1->firstStNodeId != 0xffffffff) {
+  if (entry->firstStNodeId != 0xffffffff) {
     s_terrainAllocation.m_numAllocated =
          s_terrainAllocation.m_numAllocated -
-         ((param_1->lastStNodeId - param_1->firstStNodeId) + 1 & 0x1fff);
-    param_1->firstStNodeId = 0xffffffff;
-    param_1->lastStNodeId = 0xffffffff;
+         ((entry->lastStNodeId - entry->firstStNodeId) + 1 & 0x1fff);
+    entry->firstStNodeId = 0xffffffff;
+    entry->lastStNodeId = 0xffffffff;
   }
   return;
 }
@@ -5060,27 +5087,27 @@ void __cdecl R_SunShadowCache_DeallocateStNodes(GfxCachedSunShadow *param_1)
 
 // 1423A4250  R_SunShadowCache_GetStNode  (gfx_d3d/r_sunshadow.cpp:2722)
 
-GfxCachedSunShadow_StNode * __cdecl R_SunShadowCache_GetStNode(uint param_1)
+GfxCachedSunShadow_StNode * __cdecl R_SunShadowCache_GetStNode(uint nodeId)
 
 {
-  if (0x1fff < param_1) {
+  if (0x1fff < nodeId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0xaa3,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( nodeId ) < (unsigned)( ( sizeof( *array_counter( s_terrainNodes ) ) + 0 ) )"
                        ,"nodeId doesn\'t index ARRAY_COUNT( s_terrainNodes )\n\t%i not in [0, %i)");
   }
-  return s_terrainNodes + param_1;
+  return s_terrainNodes + nodeId;
 }
 
 
 // 1423A4500  R_SunShadowCache_NextStNodeId  (gfx_d3d/r_sunshadow.cpp:2729)
 
-uint __cdecl R_SunShadowCache_NextStNodeId(uint param_1,uint param_2)
+uint __cdecl R_SunShadowCache_NextStNodeId(uint nodeId,uint lastId)
 
 {
-  if (param_1 != param_2) {
-    return param_1 + 1 & 0x1fff;
+  if (nodeId != lastId) {
+    return nodeId + 1 & 0x1fff;
   }
   return 0xffffffff;
 }
@@ -5090,7 +5117,7 @@ uint __cdecl R_SunShadowCache_NextStNodeId(uint param_1,uint param_2)
 
 void __cdecl
 R_SunShadowCache_ComputeSmodelExtentsMask
-          (Bounds *param_1,GfxMatrix *param_2,GfxCachedSunShadow_Smodel *param_3)
+          (Bounds *worldBounds,GfxMatrix *worldToViewport,GfxCachedSunShadow_Smodel *outSmodel)
 
 {
   ulonglong uVar1;
@@ -5102,14 +5129,14 @@ R_SunShadowCache_ComputeSmodelExtentsMask
   uint local_18 [4];
   
   Bounds_OverlapProjectionGrid
-            (param_1,&param_2->m,8,(uint *)local_res18,(uint *)local_res10,(uint *)local_res20,
-             local_18);
+            (worldBounds,&worldToViewport->m,8,(uint *)local_res18,(uint *)local_res10,
+             (uint *)local_res20,local_18);
   uVar3 = (ulonglong)local_18[0];
   uVar1 = (ulonglong)
           (uint)((1 << (local_res20[0] & 0x1f)) + -1 <<
                 (local_res18[0] + local_res10[0] * '\b' & 0x1fU));
   uVar2 = 0;
-  param_3->extentsMask = 0;
+  outSmodel->extentsMask = 0;
   if (local_18[0] != 0) {
     do {
       uVar2 = uVar2 | uVar1;
@@ -5117,7 +5144,7 @@ R_SunShadowCache_ComputeSmodelExtentsMask
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  param_3->extentsMask = uVar2;
+  outSmodel->extentsMask = uVar2;
   if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0xabc,
@@ -5129,10 +5156,10 @@ R_SunShadowCache_ComputeSmodelExtentsMask
 
 // 1423A4200  R_SunShadowCache_GetEntryDebugId  (gfx_d3d/r_sunshadow.cpp:2753)
 
-uint __cdecl R_SunShadowCache_GetEntryDebugId(GfxCachedSunShadow *param_1)
+uint __cdecl R_SunShadowCache_GetEntryDebugId(GfxCachedSunShadow *entry)
 
 {
-  return (uint)((longlong)(param_1[-0x8f2f4e].planes + 1) / 0x260);
+  return (uint)((longlong)(entry[-0x8f2f4e].planes + 1) / 0x260);
 }
 
 
@@ -5141,7 +5168,7 @@ uint __cdecl R_SunShadowCache_GetEntryDebugId(GfxCachedSunShadow *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-void __cdecl R_SunShadowCache_EndProcessing(GfxCachedSunShadowOverlap *param_1)
+void __cdecl R_SunShadowCache_EndProcessing(GfxCachedSunShadowOverlap *overlap)
 
 {
   long *plVar1;
@@ -5150,8 +5177,8 @@ void __cdecl R_SunShadowCache_EndProcessing(GfxCachedSunShadowOverlap *param_1)
   GfxCachedSunShadow *pGVar4;
   bool bVar5;
   
-  if ((param_1 == (GfxCachedSunShadowOverlap *)0x0) ||
-     (plVar1 = &param_1->inProcessingCount, param_1->inProcessingCount < 1)) {
+  if ((overlap == (GfxCachedSunShadowOverlap *)0x0) ||
+     (plVar1 = &overlap->inProcessingCount, overlap->inProcessingCount < 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0xac9,
                        ASSERT_TYPE_ASSERT,"(overlap && overlap->inProcessingCount > 0)","%s");
@@ -5167,8 +5194,8 @@ void __cdecl R_SunShadowCache_EndProcessing(GfxCachedSunShadowOverlap *param_1)
   *plVar1 = *plVar1 + -1;
   UNLOCK();
   if (iVar2 < 2) {
-    pGVar3 = param_1->staticEntry;
-    pGVar4 = param_1->bspEntry;
+    pGVar3 = overlap->staticEntry;
+    pGVar4 = overlap->bspEntry;
     if ((pGVar3 == (GfxCachedSunShadow *)0x0) || (pGVar3->inProcessing == false)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.cpp",0xad2,
@@ -5186,9 +5213,9 @@ void __cdecl R_SunShadowCache_EndProcessing(GfxCachedSunShadowOverlap *param_1)
       bVar5 = true;
     }
     pGVar3->finalized = bVar5;
-    param_1->terrainSkipBspTile = pGVar3->modelsFinalized;
-    if ((param_1->gen != false) && (pGVar3->modelsFinalized != false)) {
-      param_1->bspEntry = (GfxCachedSunShadow *)0x0;
+    overlap->terrainSkipBspTile = pGVar3->modelsFinalized;
+    if ((overlap->gen != false) && (pGVar3->modelsFinalized != false)) {
+      overlap->bspEntry = (GfxCachedSunShadow *)0x0;
     }
     pGVar3->inProcessing = false;
     if (pGVar4 != (GfxCachedSunShadow *)0x0) {
@@ -5205,7 +5232,7 @@ void __cdecl R_SunShadowCache_EndProcessing(GfxCachedSunShadowOverlap *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-bool __cdecl R_SunShadowPreCache_EnabledForPartition(GfxSunShadow *param_1,uint param_2)
+bool __cdecl R_SunShadowPreCache_EnabledForPartition(GfxSunShadow *sunShadow,uint partitionIndex)
 
 {
   dvar_t *pdVar1;

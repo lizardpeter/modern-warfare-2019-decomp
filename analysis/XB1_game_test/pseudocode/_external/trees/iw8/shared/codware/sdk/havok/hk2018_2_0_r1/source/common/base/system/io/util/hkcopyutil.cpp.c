@@ -6,7 +6,7 @@
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl hkIo::copyStream(hkStreamReader *param_1,hkStreamWriter *param_2)
+bool __cdecl hkIo::copyStream(hkStreamReader *srcStream,hkStreamWriter *dstStream)
 
 {
   int iVar1;
@@ -22,7 +22,7 @@ bool __cdecl hkIo::copyStream(hkStreamReader *param_1,hkStreamWriter *param_2)
   
   uStack_20 = 0x142c173c3;
   local_28 = __security_cookie ^ (ulonglong)auStack_4058;
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x20))(param_1,local_4028,0x4000);
+  iVar1 = (**(code **)(*(longlong *)srcStream + 0x20))(srcStream,local_4028,0x4000);
   while( true ) {
     if (iVar1 == 0) {
       return true;
@@ -30,18 +30,18 @@ bool __cdecl hkIo::copyStream(hkStreamReader *param_1,hkStreamWriter *param_2)
     iVar4 = 0;
     if (0 < iVar1) {
       do {
-        iVar2 = (**(code **)(*(longlong *)param_2 + 0x20))(param_2,local_4028 + iVar4,iVar1 - iVar4)
-        ;
+        iVar2 = (**(code **)(*(longlong *)dstStream + 0x20))
+                          (dstStream,local_4028 + iVar4,iVar1 - iVar4);
         iVar4 = iVar4 + iVar2;
-        pcVar3 = (char *)(**(code **)(*(longlong *)param_2 + 0x18))(param_2,&local_4038);
+        pcVar3 = (char *)(**(code **)(*(longlong *)dstStream + 0x18))(dstStream,&local_4038);
         if (*pcVar3 == '\0') {
           return false;
         }
       } while (iVar4 < iVar1);
     }
-    pcVar3 = (char *)(**(code **)(*(longlong *)param_1 + 0x18))(param_1,local_4037);
+    pcVar3 = (char *)(**(code **)(*(longlong *)srcStream + 0x18))(srcStream,local_4037);
     if (*pcVar3 == '\0') break;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0x20))(param_1,local_4028,0x4000);
+    iVar1 = (**(code **)(*(longlong *)srcStream + 0x20))(srcStream,local_4028,0x4000);
   }
   return false;
 }

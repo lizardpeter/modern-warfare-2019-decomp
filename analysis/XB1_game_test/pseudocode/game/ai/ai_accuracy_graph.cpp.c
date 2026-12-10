@@ -35,76 +35,76 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __cdecl
-AI_AccuracyGraphSaveToFile(DevGraph *param_1,WeaponDef *param_2,WeapAccuracyType param_3)
+AI_AccuracyGraphSaveToFile(DevGraph *graph,WeaponDef *weaponDef,WeapAccuracyType accuracyType)
 
 {
   ushort uVar1;
   longlong lVar2;
-  fileHandle_t fVar3;
+  fileHandle_t h;
+  ulong64 uVar3;
   ulong64 uVar4;
-  ulong64 uVar5;
-  longlong lVar6;
+  longlong lVar5;
   undefined1 auStackY_368 [32];
   char local_338 [256];
   char local_238 [512];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_368;
-  if (param_1 == (DevGraph *)0x0) {
+  if (graph == (DevGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"(graph)","%s");
   }
-  if (param_2 == (WeaponDef *)0x0) {
+  if (weaponDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"(weaponDef)","%s");
   }
-  lVar6 = 0;
-  if (param_3 == WEAP_ACCURACY_AI_VS_AI) {
+  lVar5 = 0;
+  if (accuracyType == WEAP_ACCURACY_AI_VS_AI) {
     Com_sprintf(local_338,0x100,"accuracy\\aivsai\\%s");
   }
   else {
-    if (param_3 != WEAP_ACCURACY_AI_VS_PLAYER) {
+    if (accuracyType != WEAP_ACCURACY_AI_VS_PLAYER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp",
                          0x46,ASSERT_TYPE_SANITY,"","inconceivable");
     }
     Com_sprintf(local_338,0x100,"accuracy\\aivsplayer\\%s");
   }
-  fVar3 = FS_FOpenTextFileWrite(local_338);
-  if (fVar3.handle.handle == -1) {
+  h = FS_FOpenTextFileWrite(local_338);
+  if (h.handle.handle == -1) {
     Com_PrintError(0x12,"Could not save accuracy file [%s].\n");
   }
   else {
-    if (param_1->knotCount == (ushort *)0x0) {
+    if (graph->knotCount == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp",
                          0x6f,ASSERT_TYPE_ASSERT,"(graph->knotCount)","%s");
     }
-    uVar1 = *param_1->knotCount;
+    uVar1 = *graph->knotCount;
     Com_sprintf(local_238,0x200,"%s%d\n");
-    uVar5 = 0xffffffffffffffff;
+    uVar4 = 0xffffffffffffffff;
     do {
-      uVar4 = uVar5 + 1;
-      lVar2 = uVar5 + 1;
-      uVar5 = uVar4;
+      uVar3 = uVar4 + 1;
+      lVar2 = uVar4 + 1;
+      uVar4 = uVar3;
     } while (local_238[lVar2] != '\0');
-    FS_Write(local_238,uVar4,fVar3);
+    FS_Write(local_238,uVar3,h);
     if ((ulonglong)uVar1 != 0) {
       do {
         Com_sprintf(local_238,0x200,"%.4f %.4f\n");
-        uVar5 = 0xffffffffffffffff;
+        uVar4 = 0xffffffffffffffff;
         do {
-          uVar4 = uVar5 + 1;
-          lVar2 = uVar5 + 1;
-          uVar5 = uVar4;
+          uVar3 = uVar4 + 1;
+          lVar2 = uVar4 + 1;
+          uVar4 = uVar3;
         } while (local_238[lVar2] != '\0');
-        FS_Write(local_238,uVar4,fVar3);
-        lVar6 = lVar6 + 1;
-      } while (lVar6 < (longlong)(ulonglong)uVar1);
+        FS_Write(local_238,uVar3,h);
+        lVar5 = lVar5 + 1;
+      } while (lVar5 < (longlong)(ulonglong)uVar1);
     }
-    FS_FCloseFile(fVar3);
+    FS_FCloseFile(h);
     Sys_DefaultInstallPath();
     Com_Printf(0x12,"^7Successfully saved accuracy file [%s\\%s].\n");
   }
@@ -135,7 +135,8 @@ AI_AccuracyGraphSaveToFile(DevGraph *param_1,WeaponDef *param_2,WeapAccuracyType
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __cdecl
-AI_CommonAccuracyGraphEventCallback(DevGraph *param_1,DevEventType param_2,WeapAccuracyType param_3)
+AI_CommonAccuracyGraphEventCallback
+          (DevGraph *graph,DevEventType event,WeapAccuracyType accuracyType)
 
 {
   char *pcVar1;
@@ -155,7 +156,7 @@ AI_CommonAccuracyGraphEventCallback(DevGraph *param_1,DevEventType param_2,WeapA
   
   uStack_30 = 0x1409c3976;
   local_38 = __security_cookie ^ (ulonglong)auStackY_44e8;
-  if (param_1 == (DevGraph *)0x0) {
+  if (graph == (DevGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"(graph)","%s");
@@ -213,7 +214,7 @@ AI_CommonAccuracyGraphEventCallback(DevGraph *param_1,DevEventType param_2,WeapA
   local_44a8.weaponLootId = '\0';
   local_44a8.scopeVariation = '\0';
   local_44a8.visualAttachmentHighAddr = '\0';
-  uVar3 = truncate_cast<unsigned_short,unsigned___int64>((ulong64)param_1->data);
+  uVar3 = truncate_cast<unsigned_short,unsigned___int64>((ulong64)graph->data);
   local_44a8.weaponIdx = uVar3;
   if (0x225 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -228,12 +229,12 @@ AI_CommonAccuracyGraphEventCallback(DevGraph *param_1,DevEventType param_2,WeapA
                        "weaponIdx not in [0, bg_lastParsedWeaponIndex]\n\t%u not in [0, %u]");
   }
   if (bg_weaponDefs[uVar3] != (WeaponDef *)0x0) {
-    if (param_2 == EVENT_ACCEPT) {
+    if (event == EVENT_ACCEPT) {
       memset(local_4038,0,0x4000);
       BG_GetWeaponName(&local_44a8,local_4438,0x400);
       Com_sprintf(local_4038,0x4000,"Weapon: %s\nKnot Count: %d\n");
       iVar6 = 0;
-      if (*param_1->knotCount != 0) {
+      if (*graph->knotCount != 0) {
         do {
           Com_sprintf(local_4468,0x24,"%.4f %.4f\n");
           puVar4 = &uStack_4039;
@@ -248,12 +249,12 @@ AI_CommonAccuracyGraphEventCallback(DevGraph *param_1,DevEventType param_2,WeapA
             lVar5 = lVar5 + 1;
           } while (cVar2 != '\0');
           iVar6 = iVar6 + 1;
-        } while (iVar6 < (int)(uint)*param_1->knotCount);
+        } while (iVar6 < (int)(uint)*graph->knotCount);
       }
       Com_Printf(0x12,"^6%s");
     }
-    else if (param_2 == EVENT_SAVE) {
-      AI_AccuracyGraphSaveToFile(param_1,bg_weaponDefs[uVar3],param_3);
+    else if (event == EVENT_SAVE) {
+      AI_AccuracyGraphSaveToFile(graph,bg_weaponDefs[uVar3],accuracyType);
     }
     return;
   }
@@ -268,10 +269,11 @@ AI_CommonAccuracyGraphEventCallback(DevGraph *param_1,DevEventType param_2,WeapA
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-AI_AiVsAiAccuracyGraphEventCallback(DevGraph *param_1,DevEventType param_2,LocalClientNum_t param_3)
+AI_AiVsAiAccuracyGraphEventCallback
+          (DevGraph *graph,DevEventType event,LocalClientNum_t unusedLocalClientNum)
 
 {
-  AI_CommonAccuracyGraphEventCallback(param_1,param_2,WEAP_ACCURACY_AI_VS_AI);
+  AI_CommonAccuracyGraphEventCallback(graph,event,WEAP_ACCURACY_AI_VS_AI);
   return;
 }
 
@@ -282,10 +284,10 @@ AI_AiVsAiAccuracyGraphEventCallback(DevGraph *param_1,DevEventType param_2,Local
 
 void __cdecl
 AI_AiVsPlayerAccuracyGraphEventCallback
-          (DevGraph *param_1,DevEventType param_2,LocalClientNum_t param_3)
+          (DevGraph *graph,DevEventType event,LocalClientNum_t unusedLocalClientNum)
 
 {
-  AI_CommonAccuracyGraphEventCallback(param_1,param_2,WEAP_ACCURACY_AI_VS_PLAYER);
+  AI_CommonAccuracyGraphEventCallback(graph,event,WEAP_ACCURACY_AI_VS_PLAYER);
   return;
 }
 
@@ -295,11 +297,10 @@ AI_AiVsPlayerAccuracyGraphEventCallback
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-AI_AccuracyGraphTextCallback
-          (DevGraph *param_1,float param_2,float param_3,char *param_4,int param_5)
+AI_AccuracyGraphTextCallback(DevGraph *graph,float inputX,float inputY,char *text,int textLength)
 
 {
-  Com_sprintf(param_4,(longlong)param_5,"Distance: %.2f, Accuracy: %.4f");
+  Com_sprintf(text,(longlong)textLength,"Distance: %.2f, Accuracy: %.4f");
   return;
 }
 
@@ -326,8 +327,8 @@ AI_AccuracyGraphTextCallback
 
 DevGraph * __cdecl
 AI_InitWeaponAccuracyGraphForWeaponType
-          (Weapon *param_1,WeapAccuracyType param_2,
-          _func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *param_3)
+          (Weapon *weapon,WeapAccuracyType accuracyType,
+          _func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *eventCallback)
 
 {
   WeaponDef *pWVar1;
@@ -338,16 +339,16 @@ AI_InitWeaponAccuracyGraphForWeaponType
   vec2_t *pvVar6;
   vec2_t *_Src;
   
-  pWVar1 = BG_WeaponDef(param_1,false);
-  pWVar2 = BG_WeaponCompleteDef(param_1,false);
-  if (pWVar2->accuracyGraphKnotCount[(int)param_2] == 0) {
+  pWVar1 = BG_WeaponDef(weapon,false);
+  pWVar2 = BG_WeaponCompleteDef(weapon,false);
+  if (pWVar2->accuracyGraphKnotCount[(int)accuracyType] == 0) {
     pDVar3 = (DevGraph *)0x0;
   }
   else {
-    _Src = pWVar1->originalAccuracyGraphKnots[(int)param_2];
-    if (_Src != pWVar2->accuracyGraphKnots[(int)param_2]) {
+    _Src = pWVar1->originalAccuracyGraphKnots[(int)accuracyType];
+    if (_Src != pWVar2->accuracyGraphKnots[(int)accuracyType]) {
       uVar4 = (ulonglong)(g_accuracyBufferIndex - 1 & 1);
-      pvVar6 = pWVar2->accuracyGraphKnots[(int)param_2] + uVar4 * -0x44c0 + -0x2921a29a;
+      pvVar6 = pWVar2->accuracyGraphKnots[(int)accuracyType] + uVar4 * -0x44c0 + -0x2921a29a;
       if (pvVar6 < (vec2_t *)0x22600) {
         if (((longlong)pvVar6 < 0) || ((vec2_t *)0xffffffff < pvVar6)) {
                     /* WARNING: Subroutine does not return */
@@ -364,12 +365,12 @@ AI_InitWeaponAccuracyGraphForWeaponType
         }
         if ((g_accuGraphTime[uVar4][uVar5] == g_accuracyBufferIndex - 1) &&
            (g_accuGraphWeapon[uVar4][uVar5] == pWVar2)) {
-          _Src = pWVar2->accuracyGraphKnots[(int)param_2];
+          _Src = pWVar2->accuracyGraphKnots[(int)accuracyType];
         }
       }
     }
     uVar5 = g_accuracyBufferIndex & 1;
-    if (0x225 < param_1->weaponIdx) {
+    if (0x225 < weapon->weaponIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp",
                          0xe9,ASSERT_TYPE_ASSERT,
@@ -378,9 +379,9 @@ AI_InitWeaponAccuracyGraphForWeaponType
                          "weapon.weaponIdx doesn\'t index ARRAY_COUNT( g_accuGraphBuf[ bufferIndex ] )\n\t%i not in [0, %i)"
                         );
     }
-    memcpy(g_accuGraphBuf[uVar5][param_1->weaponIdx].accuracyGraphKnots + (int)param_2,_Src,
-           (ulonglong)pWVar2->accuracyGraphKnotCount[(int)param_2] << 3);
-    if (0x225 < param_1->weaponIdx) {
+    memcpy(g_accuGraphBuf[uVar5][weapon->weaponIdx].accuracyGraphKnots + (int)accuracyType,_Src,
+           (ulonglong)pWVar2->accuracyGraphKnotCount[(int)accuracyType] << 3);
+    if (0x225 < weapon->weaponIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp",
                          0xec,ASSERT_TYPE_ASSERT,
@@ -389,8 +390,8 @@ AI_InitWeaponAccuracyGraphForWeaponType
                          "weapon.weaponIdx doesn\'t index ARRAY_COUNT( g_accuGraphTime[ bufferIndex ] )\n\t%i not in [0, %i)"
                         );
     }
-    g_accuGraphTime[uVar5][param_1->weaponIdx] = g_accuracyBufferIndex;
-    if (0x225 < param_1->weaponIdx) {
+    g_accuGraphTime[uVar5][weapon->weaponIdx] = g_accuracyBufferIndex;
+    if (0x225 < weapon->weaponIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp",
                          0xef,ASSERT_TYPE_ASSERT,
@@ -399,9 +400,9 @@ AI_InitWeaponAccuracyGraphForWeaponType
                          "weapon.weaponIdx doesn\'t index ARRAY_COUNT( g_accuGraphWeapon[ bufferIndex ] )\n\t%i not in [0, %i)"
                         );
     }
-    g_accuGraphWeapon[uVar5][param_1->weaponIdx] = pWVar2;
-    pWVar2->accuracyGraphKnots[(int)param_2] =
-         g_accuGraphBuf[uVar5][param_1->weaponIdx].accuracyGraphKnots[(int)param_2];
+    g_accuGraphWeapon[uVar5][weapon->weaponIdx] = pWVar2;
+    pWVar2->accuracyGraphKnots[(int)accuracyType] =
+         g_accuGraphBuf[uVar5][weapon->weaponIdx].accuracyGraphKnots[(int)accuracyType];
     if (0x225 < s_accuracyGraphCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp",
@@ -413,11 +414,11 @@ AI_InitWeaponAccuracyGraphForWeaponType
     pDVar3 = g_accuracyGraphs + uVar4;
     s_accuracyGraphCount = s_accuracyGraphCount + 1;
     g_accuracyGraphs[uVar4].knotCountMax = 0x10;
-    pDVar3->knots = pWVar2->accuracyGraphKnots[(int)param_2];
+    pDVar3->knots = pWVar2->accuracyGraphKnots[(int)accuracyType];
     g_accuracyGraphs[uVar4].textCallback = AI_AccuracyGraphTextCallback;
-    g_accuracyGraphs[uVar4].knotCount = pWVar2->accuracyGraphKnotCount + (int)param_2;
-    g_accuracyGraphs[uVar4].eventCallback = param_3;
-    g_accuracyGraphs[uVar4].data = (void *)(ulonglong)param_1->weaponIdx;
+    g_accuracyGraphs[uVar4].knotCount = pWVar2->accuracyGraphKnotCount + (int)accuracyType;
+    g_accuracyGraphs[uVar4].eventCallback = eventCallback;
+    g_accuracyGraphs[uVar4].data = (void *)(ulonglong)weapon->weaponIdx;
   }
   return pDVar3;
 }
@@ -442,7 +443,7 @@ AI_InitWeaponAccuracyGraphForWeaponType
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AI_CopyAccuGraphBuf(WeaponCompleteDef *param_1,WeaponCompleteDef *param_2)
+void __cdecl AI_CopyAccuGraphBuf(WeaponCompleteDef *from,WeaponCompleteDef *to)
 
 {
   vec2_t *_Dst;
@@ -455,7 +456,7 @@ void __cdecl AI_CopyAccuGraphBuf(WeaponCompleteDef *param_1,WeaponCompleteDef *p
   ulonglong uVar7;
   float fVar8;
   
-  pWVar2 = param_2->weapDef;
+  pWVar2 = to->weapDef;
   if (pWVar2 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp",0x10f
@@ -482,15 +483,14 @@ void __cdecl AI_CopyAccuGraphBuf(WeaponCompleteDef *param_1,WeaponCompleteDef *p
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c3,
                            ASSERT_TYPE_ASSERT,"(bg_weaponCompleteDefs[weaponIndex])","%s");
       }
-      if (bg_weaponCompleteDefs[uVar3] == param_1) {
+      if (bg_weaponCompleteDefs[uVar3] == from) {
         fVar8 = 1.0;
-        ppvVar6 = param_2->accuracyGraphKnots;
+        ppvVar6 = to->accuracyGraphKnots;
         uVar7 = 0;
         puVar5 = pWVar2->originalAccuracyGraphKnotCount;
         do {
-          if ((*(short *)((longlong)param_1 + (-0xa1c - (longlong)pWVar2) + (longlong)puVar5) != 0)
-             && (*(short *)((longlong)puVar5 + (longlong)param_2 + (-0xa1c - (longlong)pWVar2)) != 0
-                )) {
+          if ((*(short *)((longlong)from + (-0xa1c - (longlong)pWVar2) + (longlong)puVar5) != 0) &&
+             (*(short *)((longlong)puVar5 + (longlong)to + (-0xa1c - (longlong)pWVar2)) != 0)) {
             uVar3 = g_accuracyBufferIndex & 1;
             if (0x225 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -502,8 +502,8 @@ void __cdecl AI_CopyAccuGraphBuf(WeaponCompleteDef *param_1,WeaponCompleteDef *p
                                 );
             }
             _Dst = g_accuGraphBuf[uVar3][uVar4].accuracyGraphKnots[uVar7];
-            memcpy(_Dst,*(void **)((longlong)pWVar2 + (0xa08 - (longlong)param_2) +
-                                  (longlong)ppvVar6),(ulonglong)*puVar5 << 3);
+            memcpy(_Dst,*(void **)((longlong)pWVar2 + (0xa08 - (longlong)to) + (longlong)ppvVar6),
+                   (ulonglong)*puVar5 << 3);
             if (0x225 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp"
@@ -529,7 +529,7 @@ void __cdecl AI_CopyAccuGraphBuf(WeaponCompleteDef *param_1,WeaponCompleteDef *p
                                  "weapIndex doesn\'t index ARRAY_COUNT( g_accuGraphWeapon[ bufferIndex ] )\n\t%i not in [0, %i)"
                                 );
             }
-            if (g_accuGraphWeapon[uVar3][uVar4] != param_1) {
+            if (g_accuGraphWeapon[uVar3][uVar4] != from) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp"
                                  ,0x127,ASSERT_TYPE_ASSERT,
@@ -537,7 +537,7 @@ void __cdecl AI_CopyAccuGraphBuf(WeaponCompleteDef *param_1,WeaponCompleteDef *p
             }
             *ppvVar6 = _Dst;
             uVar1 = *puVar5;
-            *(ushort *)((longlong)puVar5 + (longlong)param_2 + (-0xa1c - (longlong)pWVar2)) = uVar1;
+            *(ushort *)((longlong)puVar5 + (longlong)to + (-0xa1c - (longlong)pWVar2)) = uVar1;
             if (fVar8 != (*ppvVar6)[(ulonglong)uVar1 - 1].v[0]) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp"
@@ -583,7 +583,7 @@ void __cdecl AI_CopyAccuGraphBuf(WeaponCompleteDef *param_1,WeaponCompleteDef *p
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AI_InitWeaponAccuracyGraphForWeapon(Weapon *param_1)
+void __cdecl AI_InitWeaponAccuracyGraphForWeapon(Weapon *weapon)
 
 {
   WeaponDef *pWVar1;
@@ -594,23 +594,23 @@ void __cdecl AI_InitWeaponAccuracyGraphForWeapon(Weapon *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_548;
-  pWVar1 = BG_WeaponDef(param_1,false);
+  pWVar1 = BG_WeaponDef(weapon,false);
   if (pWVar1 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_accuracy_graph.cpp",0x14b
                        ,ASSERT_TYPE_ASSERT,"(weaponDef)","%s");
   }
   pDVar2 = AI_InitWeaponAccuracyGraphForWeaponType
-                     (param_1,WEAP_ACCURACY_AI_VS_AI,AI_AiVsAiAccuracyGraphEventCallback);
+                     (weapon,WEAP_ACCURACY_AI_VS_AI,AI_AiVsAiAccuracyGraphEventCallback);
   if (pDVar2 != (DevGraph *)0x0) {
-    BG_GetWeaponName(param_1,local_418,0x400);
+    BG_GetWeaponName(weapon,local_418,0x400);
     Com_sprintf(local_518,0x100,"AI/AI Vs. AI Accuracy/%.25s");
     DevGui_AddGraph(local_518,pDVar2);
   }
   pDVar2 = AI_InitWeaponAccuracyGraphForWeaponType
-                     (param_1,WEAP_ACCURACY_AI_VS_PLAYER,AI_AiVsPlayerAccuracyGraphEventCallback);
+                     (weapon,WEAP_ACCURACY_AI_VS_PLAYER,AI_AiVsPlayerAccuracyGraphEventCallback);
   if (pDVar2 != (DevGraph *)0x0) {
-    BG_GetWeaponName(param_1,local_418,0x400);
+    BG_GetWeaponName(weapon,local_418,0x400);
     Com_sprintf(local_518,0x100,"AI/AI Vs. Player Accuracy/%.25s");
     DevGui_AddGraph(local_518,pDVar2);
   }
@@ -734,14 +734,14 @@ void __cdecl AI_ShutdownWeaponAccuracyGraph(void)
 
 // 1409C3520  truncate_cast<unsigned_short,unsigned___int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-ushort __cdecl truncate_cast<unsigned_short,unsigned___int64>(ulong64 param_1)
+ushort __cdecl truncate_cast<unsigned_short,unsigned___int64>(ulong64 val)
 
 {
-  if (0xffff < param_1) {
+  if (0xffff < val) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (ushort)param_1;
+  return (ushort)val;
 }
 

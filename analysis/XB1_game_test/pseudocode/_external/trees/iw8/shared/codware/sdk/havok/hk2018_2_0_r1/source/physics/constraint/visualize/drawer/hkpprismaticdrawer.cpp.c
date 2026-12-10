@@ -7,8 +7,9 @@
 
 void __thiscall
 hkpPrismaticDrawer::drawConstraint
-          (hkpPrismaticDrawer *this,hkpPrismaticConstraintData *param_1,hkTransformf *param_2,
-          hkTransformf *param_3,hkDebugDisplayHandler *param_4,ulong64 param_5,int param_6)
+          (hkpPrismaticDrawer *this,hkpPrismaticConstraintData *constraintData,
+          hkTransformf *localToWorldA,hkTransformf *localToWorldB,
+          hkDebugDisplayHandler *displayHandler,ulong64 id,int tag)
 
 {
   undefined1 *puVar1;
@@ -36,28 +37,30 @@ hkpPrismaticDrawer::drawConstraint
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStack_118;
-  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,param_4);
-  hkpConstraintDrawer::updateCommonParameters((hkpConstraintDrawer *)this,param_2,param_3);
+  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,displayHandler);
+  hkpConstraintDrawer::updateCommonParameters
+            ((hkpConstraintDrawer *)this,localToWorldA,localToWorldB);
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&this->field_0x50,param_3,
-             &(param_1->m_atoms).m_transforms.m_transformB.m_translation);
+            ((hkVector4f *)&this->field_0x50,localToWorldB,
+             &(constraintData->m_atoms).m_transforms.m_transformB.m_translation);
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&this->field_0x40,param_2,
-             &(param_1->m_atoms).m_transforms.m_transformA.m_translation);
-  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,param_5,param_6);
-  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,param_5,param_6);
+            ((hkVector4f *)&this->field_0x40,localToWorldA,
+             &(constraintData->m_atoms).m_transforms.m_transformA.m_translation);
+  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,id,tag);
+  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,id,tag);
   hkVector4f::setRotatedDir
             ((hkVector4f *)&local_a8,(hkMatrix3Impl<float> *)&this->field_0x90,
-             (hkVector4f *)&(param_1->m_atoms).m_transforms.m_transformB);
+             (hkVector4f *)&(constraintData->m_atoms).m_transforms.m_transformB);
   hkVector4f::setRotatedDir
             ((hkVector4f *)&local_98,(hkMatrix3Impl<float> *)&this->field_0x90,
-             (hkVector4f *)&(param_1->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10);
+             (hkVector4f *)
+             &(constraintData->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10);
   puVar1 = &this->field_0x50;
-  local_e8 = param_6;
+  local_e8 = tag;
   local_f0 = 0xffff0000;
   local_f8 = (float *)puVar1;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_d8,param_5,&this->field_0x40);
-  fVar3 = (param_1->m_atoms).m_linLimit.m_max;
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_d8,id,&this->field_0x40);
+  fVar3 = (constraintData->m_atoms).m_linLimit.m_max;
   fVar8 = 0.5;
   if (fVar3 == 3.40282e+38) {
     local_d8[0] = *(float *)&this->field_0x1c * *(float *)this;
@@ -74,7 +77,7 @@ hkpPrismaticDrawer::drawConstraint
     fStack_ac = auVar2._12_4_ * local_a8.m128_f32[3] + *(float *)&this->field_0x5c;
   }
   else {
-    local_d8[0] = (param_1->m_atoms).m_linLimit.m_min;
+    local_d8[0] = (constraintData->m_atoms).m_linLimit.m_min;
     auVar2 = vshufps_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar3),0);
     local_c8 = auVar2._0_4_ * local_a8.m128_f32[0] + *(float *)&this->field_0x50;
     fStack_c4 = auVar2._4_4_ * local_a8.m128_f32[1] + *(float *)&this->field_0x54;
@@ -87,11 +90,11 @@ hkpPrismaticDrawer::drawConstraint
     fStack_ac = auVar2._12_4_ * local_a8.m128_f32[3] + *(float *)&this->field_0x5c;
   }
   local_f0 = hkColor::rgbFromFloats(0.0,0.5,1.0,1.0);
-  local_e8 = param_6;
+  local_e8 = tag;
   local_f8 = &local_c8;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_d8,param_5,local_b8);
-  auVar7 = ZEXT464((uint)(param_1->m_atoms).m_linLimit.m_max);
-  auVar2 = ZEXT416((uint)(param_1->m_atoms).m_linLimit.m_min);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_d8,id,local_b8);
+  auVar7 = ZEXT464((uint)(constraintData->m_atoms).m_linLimit.m_max);
+  auVar2 = ZEXT416((uint)(constraintData->m_atoms).m_linLimit.m_min);
   auVar2 = vshufps_avx(auVar2,auVar2,0);
   fVar3 = auVar2._0_4_ * local_a8.m128_f32[0] + *(float *)puVar1;
   fVar4 = auVar2._4_4_ * local_a8.m128_f32[1] + *(float *)&this->field_0x54;
@@ -106,14 +109,14 @@ hkpPrismaticDrawer::drawConstraint
   fStack_c0 = auVar2._8_4_ * local_98.m128_f32[2] + fVar5;
   fStack_bc = auVar2._12_4_ * local_98.m128_f32[3] + fVar6;
   auVar2 = vshufps_avx(ZEXT416((uint)local_d8[0]),ZEXT416((uint)local_d8[0]),0);
-  local_e8 = param_6;
+  local_e8 = tag;
   local_f0 = 0xffffffff;
   local_b8._0_4_ = auVar2._0_4_ * local_98.m128_f32[0] + fVar3;
   local_b8._4_4_ = auVar2._4_4_ * local_98.m128_f32[1] + fVar4;
   fStack_b0 = auVar2._8_4_ * local_98.m128_f32[2] + fVar5;
   fStack_ac = auVar2._12_4_ * local_98.m128_f32[3] + fVar6;
   local_f8 = (float *)local_b8;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_d8,param_5,&local_c8);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_d8,id,&local_c8);
   auVar2 = vshufps_avx(auVar7._0_16_,auVar7._0_16_,0);
   fVar3 = auVar2._0_4_ * local_a8.m128_f32[0] + *(float *)puVar1;
   fVar4 = auVar2._4_4_ * local_a8.m128_f32[1] + *(float *)&this->field_0x54;
@@ -128,14 +131,14 @@ hkpPrismaticDrawer::drawConstraint
   fStack_c0 = auVar2._8_4_ * local_98.m128_f32[2] + fVar5;
   fStack_bc = auVar2._12_4_ * local_98.m128_f32[3] + fVar6;
   auVar2 = vshufps_avx(ZEXT416((uint)local_d8[0]),ZEXT416((uint)local_d8[0]),0);
-  local_e8 = param_6;
+  local_e8 = tag;
   local_f0 = 0xffffffff;
   local_b8._0_4_ = auVar2._0_4_ * local_98.m128_f32[0] + fVar3;
   local_b8._4_4_ = auVar2._4_4_ * local_98.m128_f32[1] + fVar4;
   fStack_b0 = auVar2._8_4_ * local_98.m128_f32[2] + fVar5;
   fStack_ac = auVar2._12_4_ * local_98.m128_f32[3] + fVar6;
   local_f8 = (float *)local_b8;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_d8,param_5,&local_c8);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_d8,id,&local_c8);
   return;
 }
 

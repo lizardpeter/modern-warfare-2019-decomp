@@ -2,13 +2,13 @@
 
 // 143591CB0  bdSemaphore  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdthread/bdsemaphore.cpp:13)
 
-bdSemaphore * __thiscall bdSemaphore::bdSemaphore(bdSemaphore *this,uint param_1,uint param_2)
+bdSemaphore * __thiscall bdSemaphore::bdSemaphore(bdSemaphore *this,uint initialCount,uint maxCount)
 
 {
   void *pvVar1;
   
   this->_padding_ = (longlong)&_vftable_;
-  pvVar1 = bdPlatformSemaphore::createSemaphore(param_1,param_2);
+  pvVar1 = bdPlatformSemaphore::createSemaphore(initialCount,maxCount);
   this->m_handle = pvVar1;
   return this;
 }

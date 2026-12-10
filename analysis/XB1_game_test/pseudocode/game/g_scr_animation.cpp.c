@@ -26,8 +26,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 uint __cdecl
 Scr_FixupExtraAnimParams
-          (scrContext_t *param_1,uint param_2,uint *param_3,XAnimSubTreeID *param_4,uint *param_5,
-          XAnimCurveID *param_6)
+          (scrContext_t *scrContext,uint firstParamIndex,uint *outGraftAnimIndex,
+          XAnimSubTreeID *outSubTreeID,uint *outAnimIndex,XAnimCurveID *outBlendCurveID)
 
 {
   XAnimSubTreeID XVar1;
@@ -37,83 +37,83 @@ Scr_FixupExtraAnimParams
   scr_string_t sVar5;
   scr_anim_t sVar6;
   XAnim_s *pXVar7;
-  char *pcVar8;
-  uint uVar9;
+  char *error;
+  uint uVar8;
   
-  if (param_4 == (XAnimSubTreeID *)0x0) {
+  if (outSubTreeID == (XAnimSubTreeID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(outSubTreeID)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (outAnimIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x33,
                        ASSERT_TYPE_ASSERT,"(outAnimIndex)","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (outGraftAnimIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(outGraftAnimIndex)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (outAnimIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x35,
                        ASSERT_TYPE_ASSERT,"(outAnimIndex)","%s");
   }
-  *param_3 = 0;
-  *param_4 = XANIM_SUBTREE_DEFAULT;
-  uVar4 = Scr_GetNumParam(param_1);
-  uVar9 = 0;
-  if (param_2 < uVar4) {
-    VVar2 = Scr_GetType(param_1,param_2);
-    uVar9 = 0;
+  *outGraftAnimIndex = 0;
+  *outSubTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar4 = Scr_GetNumParam(scrContext);
+  uVar8 = 0;
+  if (firstParamIndex < uVar4) {
+    VVar2 = Scr_GetType(scrContext,firstParamIndex);
+    uVar8 = 0;
     if (VVar2 == VAR_ANIMATION) {
-      *param_3 = *param_5;
-      sVar6 = Scr_GetAnim(param_1,param_2,(XAnimTree *)0x0);
+      *outGraftAnimIndex = *outAnimIndex;
+      sVar6 = Scr_GetAnim(scrContext,firstParamIndex,(XAnimTree *)0x0);
       if (sVar6.field0_0x0._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                            ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
       }
-      uVar9 = (uint)sVar6.field0_0x0._s_0 & 0xffff;
-      *param_5 = uVar9;
-      pXVar7 = Scr_GetAnims(param_1,(uint)sVar6.field0_0x0._2_2_);
-      if (pXVar7->size <= uVar9) {
+      uVar8 = (uint)sVar6.field0_0x0._s_0 & 0xffff;
+      *outAnimIndex = uVar8;
+      pXVar7 = Scr_GetAnims(scrContext,(uint)sVar6.field0_0x0._2_2_);
+      if (pXVar7->size <= uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
       }
       XVar1 = pXVar7->subTreeID;
-      *param_4 = XVar1;
+      *outSubTreeID = XVar1;
       if (XVar1 == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                            ASSERT_TYPE_ASSERT,
                            "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
       }
-      uVar9 = 1;
-      param_2 = param_2 + 1;
+      uVar8 = 1;
+      firstParamIndex = firstParamIndex + 1;
     }
   }
-  if (param_6 != (XAnimCurveID *)0x0) {
-    uVar4 = Scr_GetNumParam(param_1);
-    if (param_2 < uVar4) {
-      VVar2 = Scr_GetType(param_1,param_2);
+  if (outBlendCurveID != (XAnimCurveID *)0x0) {
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (firstParamIndex < uVar4) {
+      VVar2 = Scr_GetType(scrContext,firstParamIndex);
       if (VVar2 == VAR_STRING) {
-        sVar5 = Scr_GetConstString(param_1,param_2);
+        sVar5 = Scr_GetConstString(scrContext,firstParamIndex);
         XVar3 = XAnimCurve_GetID(sVar5);
         if (XVar3 == CURVE_ASSET_END) {
-          sVar5 = Scr_GetConstString(param_1,param_2);
+          sVar5 = Scr_GetConstString(scrContext,firstParamIndex);
           SL_ConvertToString(sVar5);
-          pcVar8 = va("Invalid blend curve name \'%s\'");
-          Scr_Error(COM_ERR_3437,param_1,pcVar8);
+          error = va("Invalid blend curve name \'%s\'");
+          Scr_Error(COM_ERR_3437,scrContext,error);
         }
-        *param_6 = XVar3;
-        return uVar9 + 1;
+        *outBlendCurveID = XVar3;
+        return uVar8 + 1;
       }
     }
   }
-  return uVar9;
+  return uVar8;
 }
 
 
@@ -163,30 +163,30 @@ Scr_FixupExtraAnimParams
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl ScrCmd_animscriptedInternal(scrContext_t *param_1,gentity_s *param_2,int param_3)
+void __cdecl ScrCmd_animscriptedInternal(scrContext_t *scrContext,gentity_s *ent,int bDelayForActor)
 
 {
-  actor_s *paVar1;
-  EntityTagInfo *pEVar2;
-  bool bVar3;
-  VariableType VVar4;
-  uint uVar5;
-  scr_string_t sVar6;
-  scr_string_t sVar7;
-  int iVar8;
-  DObj *pDVar9;
-  XAnimTree *pXVar10;
-  char *pcVar11;
-  scr_anim_t sVar12;
-  scr_anim_t_u_0 sVar13;
-  undefined2 uVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
+  actor_s *pActor;
+  EntityTagInfo *pEVar1;
+  bool bVar2;
+  VariableType VVar3;
+  uint uVar4;
+  scr_string_t stringValue;
+  scr_string_t stringValue_00;
+  int iVar5;
+  DObj *obj;
+  XAnimTree *tree;
+  char *pcVar6;
+  scr_anim_t value;
+  scr_anim_t_u_0 value_00;
+  undefined2 uVar7;
+  float goalTime;
+  float animRate;
+  float value_01;
+  float value_02;
+  float value_03;
+  float value_04;
+  float weight;
   undefined1 auStackY_1c8 [32];
   scr_anim_t_u_0 local_168;
   AIActorInterface local_130;
@@ -197,139 +197,139 @@ void __cdecl ScrCmd_animscriptedInternal(scrContext_t *param_1,gentity_s *param_
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  sVar13 = (scr_anim_t_u_0)0x0;
-  fVar20 = 0.0;
-  fVar17 = 0.0;
-  fVar18 = 0.0;
-  fVar19 = 0.0;
-  uVar5 = Scr_GetNumParam(param_1);
-  bVar3 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
-  if (!bVar3) {
-    Scr_Error(COM_ERR_3438,param_1,"AnimScripted entities are not supported in this game mode");
+  value_00 = (scr_anim_t_u_0)0x0;
+  value_04 = 0.0;
+  value_01 = 0.0;
+  value_02 = 0.0;
+  value_03 = 0.0;
+  uVar4 = Scr_GetNumParam(scrContext);
+  bVar2 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
+  if (!bVar2) {
+    Scr_Error(COM_ERR_3438,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  pDVar9 = Com_GetServerDObjForEnt(param_2);
-  if (pDVar9 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_3439,param_1,"No model exists.");
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_3439,scrContext,"No model exists.");
   }
-  pXVar10 = GScr_GetEntAnimTree(param_2);
-  if (pXVar10 == (XAnimTree *)0x0) {
+  tree = GScr_GetEntAnimTree(ent);
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"( pAnimTree )","%s");
   }
   local_168.linkPointer = local_168.linkPointer & 0xffffffff00000000;
-  uVar14 = 0;
-  sVar6 = 0;
-  if ((int)uVar5 < 7) {
-    fVar15 = 0.2;
+  uVar7 = 0;
+  stringValue = 0;
+  if ((int)uVar4 < 7) {
+    goalTime = 0.2;
   }
   else {
-    fVar15 = Scr_GetFloat(param_1,6);
+    goalTime = Scr_GetFloat(scrContext,6);
   }
-  fVar21 = 1.0;
-  if ((int)uVar5 < 8) {
-    fVar16 = 1.0;
+  weight = 1.0;
+  if ((int)uVar4 < 8) {
+    animRate = 1.0;
   }
   else {
-    fVar16 = Scr_GetFloat(param_1,7);
+    animRate = Scr_GetFloat(scrContext,7);
   }
-  if (4 < (int)uVar5) {
-    VVar4 = Scr_GetType(param_1,4);
-    if (VVar4 != VAR_UNDEFINED) {
-      sVar6 = Scr_GetConstString(param_1,4);
-      if ((sVar6 != scr_const.normal) && (sVar6 != scr_const.deathplant)) {
-        SL_ConvertToString(sVar6);
-        pcVar11 = va("Illegal mode %s for animScripted. Valid modes are normal and deathplant");
-        Scr_Error(COM_ERR_3440,param_1,pcVar11);
+  if (4 < (int)uVar4) {
+    VVar3 = Scr_GetType(scrContext,4);
+    if (VVar3 != VAR_UNDEFINED) {
+      stringValue = Scr_GetConstString(scrContext,4);
+      if ((stringValue != scr_const.normal) && (stringValue != scr_const.deathplant)) {
+        SL_ConvertToString(stringValue);
+        pcVar6 = va("Illegal mode %s for animScripted. Valid modes are normal and deathplant");
+        Scr_Error(COM_ERR_3440,scrContext,pcVar6);
       }
-      SL_AddRefToString(sVar6);
+      SL_AddRefToString(stringValue);
     }
-    if ((5 < (int)uVar5) && (VVar4 = Scr_GetType(param_1,5), VVar4 != VAR_UNDEFINED)) {
-      local_168 = (scr_anim_t_u_0)Scr_GetAnim(param_1,5,pXVar10);
-      uVar14 = local_168._0_2_;
+    if ((5 < (int)uVar4) && (VVar3 = Scr_GetType(scrContext,5), VVar3 != VAR_UNDEFINED)) {
+      local_168 = (scr_anim_t_u_0)Scr_GetAnim(scrContext,5,tree);
+      uVar7 = local_168._0_2_;
     }
   }
-  sVar12 = Scr_GetAnim(param_1,3,pXVar10);
-  Scr_GetVector(param_1,2,&local_108);
-  Scr_GetVector(param_1,1,&local_f8);
-  sVar7 = Scr_GetConstString(param_1,0);
-  SL_AddRefToString(sVar7);
-  paVar1 = param_2->actor;
-  if (paVar1 != (actor_s *)0x0) {
-    if ((int)paVar1->_padding_ == 0) {
-      SL_ConvertToString(param_2->classname);
-      if (param_2->targetname != 0) {
-        SL_ConvertToString(param_2->targetname);
+  value = Scr_GetAnim(scrContext,3,tree);
+  Scr_GetVector(scrContext,2,&local_108);
+  Scr_GetVector(scrContext,1,&local_f8);
+  stringValue_00 = Scr_GetConstString(scrContext,0);
+  SL_AddRefToString(stringValue_00);
+  pActor = ent->actor;
+  if (pActor != (actor_s *)0x0) {
+    if ((int)pActor->_padding_ == 0) {
+      SL_ConvertToString(ent->classname);
+      if (ent->targetname != 0) {
+        SL_ConvertToString(ent->targetname);
       }
-      vtos(&(param_2->r).currentOrigin);
-      pcVar11 = va(
-                  "tried to play a scripted animation on a dead AI; entity %i team %i origin %s targetname %s classname %s\n"
-                  );
-      Scr_Error(COM_ERR_3441,param_1,pcVar11);
+      vtos(&(ent->r).currentOrigin);
+      pcVar6 = va(
+                 "tried to play a scripted animation on a dead AI; entity %i team %i origin %s targetname %s classname %s\n"
+                 );
+      Scr_Error(COM_ERR_3441,scrContext,pcVar6);
     }
-    if (param_3 != 0) {
-      if (0xc < (int)uVar5) {
-        fVar17 = Scr_GetFloat(param_1,8);
-        fVar18 = Scr_GetFloat(param_1,9);
-        fVar19 = Scr_GetFloat(param_1,10);
-        fVar20 = Scr_GetFloat(param_1,0xb);
-        sVar13 = (scr_anim_t_u_0)Scr_GetAnim(param_1,0xc,(XAnimTree *)0x0);
+    if (bDelayForActor != 0) {
+      if (0xc < (int)uVar4) {
+        value_01 = Scr_GetFloat(scrContext,8);
+        value_02 = Scr_GetFloat(scrContext,9);
+        value_03 = Scr_GetFloat(scrContext,10);
+        value_04 = Scr_GetFloat(scrContext,0xb);
+        value_00 = (scr_anim_t_u_0)Scr_GetAnim(scrContext,0xc,(XAnimTree *)0x0);
       }
       AIActorInterface::AIActorInterface(&local_130);
       local_110 = (AIActorInterface *)0x0;
-      AIActorInterface::SetActor(&local_130,paVar1);
+      AIActorInterface::SetActor(&local_130,pActor);
       local_110 = &local_130;
       AIScriptedInterface::PushState((AIScriptedInterface *)&local_130,AIS_SCRIPTEDANIM);
       AIScriptedInterface::KillAnimScript((AIScriptedInterface *)&local_130);
-      if ((param_2->scripted != (EntityAnimScript *)0x0) && (param_2->scripted->anim != 0)) {
-        iVar8 = Dvar_GetInt_Internal_DebugName(DVARINT_g_dumpAnimsCommands,"g_dumpAnimsCommands");
-        if (iVar8 == (param_2->s).number) {
+      if ((ent->scripted != (EntityAnimScript *)0x0) && (ent->scripted->anim != 0)) {
+        iVar5 = Dvar_GetInt_Internal_DebugName(DVARINT_g_dumpAnimsCommands,"g_dumpAnimsCommands");
+        if (iVar5 == (ent->s).number) {
           DumpAnimCommandInternal
-                    ("animscripted",pXVar10->anims,(uint)param_2->scripted->anim,-1,fVar21,fVar15,
-                     fVar16);
+                    ("animscripted",tree->anims,(uint)ent->scripted->anim,-1,weight,goalTime,
+                     animRate);
         }
         XAnimSetCompleteGoalWeight
-                  (pDVar9,0,XANIM_SUBTREE_DEFAULT,(uint)param_2->scripted->anim,fVar21,fVar15,fVar16
-                   ,0,0,0,DEFAULT,(XModelNameMap *)0x0);
-        G_FlagAnimForUpdate(param_2);
+                  (obj,0,XANIM_SUBTREE_DEFAULT,(uint)ent->scripted->anim,weight,goalTime,animRate,0,
+                   0,0,DEFAULT,(XModelNameMap *)0x0);
+        G_FlagAnimForUpdate(ent);
       }
-      if ((int)uVar5 < 0xd) {
-        Scr_AddUndefined(param_1);
-        Scr_AddUndefined(param_1);
-        Scr_AddUndefined(param_1);
-        Scr_AddUndefined(param_1);
-        Scr_AddUndefined(param_1);
+      if ((int)uVar4 < 0xd) {
+        Scr_AddUndefined(scrContext);
+        Scr_AddUndefined(scrContext);
+        Scr_AddUndefined(scrContext);
+        Scr_AddUndefined(scrContext);
+        Scr_AddUndefined(scrContext);
       }
       else {
-        Scr_AddAnim(param_1,(scr_anim_t)sVar13);
-        Scr_AddFloat(param_1,fVar20);
-        Scr_AddFloat(param_1,fVar19);
-        Scr_AddFloat(param_1,fVar18);
-        Scr_AddFloat(param_1,fVar17);
+        Scr_AddAnim(scrContext,(scr_anim_t)value_00);
+        Scr_AddFloat(scrContext,value_04);
+        Scr_AddFloat(scrContext,value_03);
+        Scr_AddFloat(scrContext,value_02);
+        Scr_AddFloat(scrContext,value_01);
       }
-      Scr_AddFloat(param_1,fVar16);
-      Scr_AddFloat(param_1,fVar15);
+      Scr_AddFloat(scrContext,animRate);
+      Scr_AddFloat(scrContext,goalTime);
       if (local_168._2_2_ == 0) {
-        Scr_AddUndefined(param_1);
+        Scr_AddUndefined(scrContext);
       }
       else {
-        Scr_AddAnim(param_1,(scr_anim_t)local_168);
+        Scr_AddAnim(scrContext,(scr_anim_t)local_168);
       }
-      if (sVar6 == 0) {
-        Scr_AddUndefined(param_1);
+      if (stringValue == 0) {
+        Scr_AddUndefined(scrContext);
       }
       else {
-        Scr_AddConstString(param_1,sVar6);
+        Scr_AddConstString(scrContext,stringValue);
       }
-      Scr_AddAnim(param_1,sVar12);
-      Scr_AddVector(param_1,local_108.v);
-      Scr_AddVector(param_1,local_f8.v);
-      Scr_AddConstString(param_1,sVar7);
+      Scr_AddAnim(scrContext,value);
+      Scr_AddVector(scrContext,local_108.v);
+      Scr_AddVector(scrContext,local_f8.v);
+      Scr_AddConstString(scrContext,stringValue_00);
       if (GameScriptData::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_scr_data_sp.h",0x61,
@@ -342,49 +342,50 @@ void __cdecl ScrCmd_animscriptedInternal(scrContext_t *param_1,gentity_s *param_
                            "%s\n\tAttempting to access game data outside of an active game context")
         ;
       }
-      uVar5 = GScr_ExecEntThread(param_2,GameScriptData::ms_gScriptData[1].levelscript,0xd);
-      Scr_FreeThread(param_1,uVar5);
+      uVar4 = GScr_ExecEntThread(ent,GameScriptData::ms_gScriptData[1].levelscript,0xd);
+      Scr_FreeThread(scrContext,uVar4);
       goto LAB_140a53381;
     }
   }
-  if ((local_168._2_2_ == 0) && (uVar14 != 0)) {
+  if ((local_168._2_2_ == 0) && (uVar7 != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(root.tree || !root.index)","%s");
   }
-  G_Animscripted(param_1,param_2,&local_f8,&local_108,(uint)sVar12.field0_0x0._s_0 & 0xffff,
-                 (uint)(ushort)uVar14,sVar7,sVar6 == scr_const.deathplant,fVar15,fVar16);
+  G_Animscripted(scrContext,ent,&local_f8,&local_108,(uint)value.field0_0x0._s_0 & 0xffff,
+                 (uint)(ushort)uVar7,stringValue_00,stringValue == scr_const.deathplant,goalTime,
+                 animRate);
 LAB_140a53381:
-  SL_RemoveRefToString(sVar7);
-  if (sVar6 != 0) {
-    SL_RemoveRefToString(sVar6);
+  SL_RemoveRefToString(stringValue_00);
+  if (stringValue != 0) {
+    SL_RemoveRefToString(stringValue);
   }
-  if ((param_2->tagInfo != (EntityTagInfo *)0x0) &&
-     ((param_2->tagInfo->animScriptedDataInUse = true, paVar1 == (actor_s *)0x0 || (param_3 != 0))))
-  {
-    if (param_2->tagInfo == (EntityTagInfo *)0x0) {
+  if ((ent->tagInfo != (EntityTagInfo *)0x0) &&
+     ((ent->tagInfo->animScriptedDataInUse = true, pActor == (actor_s *)0x0 || (bDelayForActor != 0)
+      ))) {
+    if (ent->tagInfo == (EntityTagInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_tag.h",0x30,
                          ASSERT_TYPE_ASSERT,"( ent->tagInfo )","%s");
     }
-    if (param_2->tagInfo->animScriptedDataInUse == false) {
+    if (ent->tagInfo->animScriptedDataInUse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_tag.h",0x31,
                          ASSERT_TYPE_ASSERT,"(ent->tagInfo->animScriptedDataInUse)",
                          "%s\n\tAttemping to use animScripted data of a linked entity that is not animscripted.\n"
                         );
     }
-    bVar3 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
-    if (!bVar3) {
+    bVar2 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
+    if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_tag.h",0x32,
                          ASSERT_TYPE_ASSERT,
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_SCRIPTED_ANIMATION ))"
                          ,"%s\n\tScripted animation data is not available in this game mode");
     }
-    pEVar2 = param_2->tagInfo;
-    G_CalcTagParentAxis(param_2,&local_e8);
-    MatrixInverseOrthogonal43(&local_e8,(tmat43_t<vec3_t> *)&pEVar2->extraDataUnion);
+    pEVar1 = ent->tagInfo;
+    G_CalcTagParentAxis(ent,&local_e8);
+    MatrixInverseOrthogonal43(&local_e8,(tmat43_t<vec3_t> *)&pEVar1->extraDataUnion);
   }
   return;
 }
@@ -412,27 +413,27 @@ LAB_140a53381:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_animscripted(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_animscripted(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   uint uVar2;
-  gentity_s *pgVar3;
+  gentity_s *ent;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3442,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3442,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (0xd < uVar2) {
-    Scr_Error(COM_ERR_3443,param_1,"too many parameters");
+    Scr_Error(COM_ERR_3443,scrContext,"too many parameters");
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 4) {
-    Scr_Error(COM_ERR_3444,param_1,"too few parameters");
+    Scr_Error(COM_ERR_3444,scrContext,"too few parameters");
   }
-  pgVar3 = GetEntity(param_2);
-  ScrCmd_animscriptedInternal(param_1,pgVar3,1);
+  ent = GetEntity(entref);
+  ScrCmd_animscriptedInternal(scrContext,ent,1);
   return;
 }
 
@@ -472,47 +473,47 @@ void __cdecl ScrCmd_animscripted(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl G_StopAnimScripted(gentity_s *param_1)
+void __cdecl G_StopAnimScripted(gentity_s *ent)
 
 {
   uint *puVar1;
   entityType_s eVar2;
-  actor_s *paVar3;
-  EntityAnimScript *pEVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  XAnimTree *pXVar7;
-  DObj *pDVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
+  actor_s *pActor;
+  EntityAnimScript *p;
+  dvar_t *pdVar3;
+  bool bVar4;
+  XAnimTree *pXVar5;
+  DObj *obj;
+  float rate;
+  float goalTime;
+  float goalWeight;
   AIActorInterface local_68;
   AIActorInterface *local_48;
   
-  bVar6 = Com_GameMode_SupportsFeature(ACTORS);
-  if ((bVar6) && (paVar3 = param_1->actor, paVar3 != (actor_s *)0x0)) {
+  bVar4 = Com_GameMode_SupportsFeature(ACTORS);
+  if ((bVar4) && (pActor = ent->actor, pActor != (actor_s *)0x0)) {
     AIActorInterface::AIActorInterface(&local_68);
     local_48 = (AIActorInterface *)0x0;
-    AIActorInterface::SetActor(&local_68,paVar3);
+    AIActorInterface::SetActor(&local_68,pActor);
     local_48 = &local_68;
-    if (*(int *)((longlong)&paVar3->_padding_ + (ulonglong)(uint)paVar3->_padding_ * 4) == 7) {
+    if (*(int *)((longlong)&pActor->_padding_ + (ulonglong)(uint)pActor->_padding_ * 4) == 7) {
       AIScriptedInterface::PopState((AIScriptedInterface *)&local_68);
     }
   }
-  pEVar4 = param_1->scripted;
-  if (pEVar4 != (EntityAnimScript *)0x0) {
-    bVar6 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
-    if (!bVar6) {
+  p = ent->scripted;
+  if (p != (EntityAnimScript *)0x0) {
+    bVar4 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x160,
                          ASSERT_TYPE_ASSERT,
                          "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_SCRIPTED_ANIMATION ) )"
                          ,"%s");
     }
-    if (pEVar4->anim != 0) {
-      pXVar7 = GScr_GetEntAnimTree(param_1);
-      pdVar5 = DVARINT_g_dumpAnimsCommands;
-      if (pXVar7 == (XAnimTree *)0x0) {
+    if (p->anim != 0) {
+      pXVar5 = GScr_GetEntAnimTree(ent);
+      pdVar3 = DVARINT_g_dumpAnimsCommands;
+      if (pXVar5 == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x166,
                            ASSERT_TYPE_ASSERT,"(pAnimTree)","%s");
@@ -524,24 +525,24 @@ void __cdecl G_StopAnimScripted(gentity_s *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_g_dumpAnimsCommands);
-      fVar9 = 1.0;
-      fVar10 = 0.2;
-      fVar11 = 0.0;
-      if ((pdVar5->current).integer == (int)(param_1->s).number) {
-        DumpAnimCommandInternal("stopanimscripted",pXVar7->anims,(uint)pEVar4->anim,-1,0.0,0.2,1.0);
+      rate = 1.0;
+      goalTime = 0.2;
+      goalWeight = 0.0;
+      if ((pdVar3->current).integer == (int)(ent->s).number) {
+        DumpAnimCommandInternal("stopanimscripted",pXVar5->anims,(uint)p->anim,-1,0.0,0.2,1.0);
       }
-      pDVar8 = Com_GetServerDObjForEnt(param_1);
-      if (pDVar8 != (DObj *)0x0) {
+      obj = Com_GetServerDObjForEnt(ent);
+      if (obj != (DObj *)0x0) {
         XAnimSetCompleteGoalWeight
-                  (pDVar8,0,XANIM_SUBTREE_DEFAULT,(uint)pEVar4->anim,fVar11,fVar10,fVar9,0,0,0,
-                   DEFAULT,(XModelNameMap *)0x0);
+                  (obj,0,XANIM_SUBTREE_DEFAULT,(uint)p->anim,goalWeight,goalTime,rate,0,0,0,DEFAULT,
+                   (XModelNameMap *)0x0);
       }
     }
-    MT_Free(pEVar4,0x60);
-    eVar2 = (param_1->s).eType;
-    param_1->scripted = (EntityAnimScript *)0x0;
+    MT_Free(p,0x60);
+    eVar2 = (ent->s).eType;
+    ent->scripted = (EntityAnimScript *)0x0;
     if (eVar2 == ET_SCRIPTMOVER) {
-      puVar1 = &(param_1->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
+      puVar1 = &(ent->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
       *puVar1 = *puVar1 & 0xffffffbf;
     }
   }
@@ -571,18 +572,18 @@ void __cdecl G_StopAnimScripted(gentity_s *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_stopanimscripted(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_stopanimscripted(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3445,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3445,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar2 = GetEntity(param_2);
-  G_StopAnimScripted(pgVar2);
+  ent = GetEntity(entref);
+  G_StopAnimScripted(ent);
   return;
 }
 
@@ -621,97 +622,97 @@ void __cdecl ScrCmd_stopanimscripted(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_ClearAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_ClearAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   VariableType VVar2;
-  XAnimCurveID XVar3;
-  uint uVar4;
-  scr_string_t sVar5;
-  gentity_s *pgVar6;
-  XAnimTree *pXVar7;
-  scr_anim_t sVar8;
-  XAnim_s *pXVar9;
-  char *pcVar10;
-  DObj *pDVar11;
-  uint uVar12;
-  uint uVar13;
-  uint uVar14;
-  int iVar15;
-  XAnimSubTreeID XVar16;
-  float fVar17;
+  XAnimCurveID curveID;
+  uint uVar3;
+  scr_string_t sVar4;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar5;
+  XAnim_s *pXVar6;
+  char *error;
+  DObj *objID;
+  uint index;
+  uint uVar7;
+  uint anim;
+  int iVar8;
+  XAnimSubTreeID subTreeID;
+  float time;
   uint local_res18;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3446,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3446,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar6 = GetEntity(param_2);
-  pXVar7 = GScr_GetEntAnimTree(pgVar6);
-  sVar8 = Scr_GetAnim(param_1,0,pXVar7);
-  uVar13 = (uint)sVar8.field0_0x0._s_0 & 0xffff;
-  fVar17 = Scr_GetFloat(param_1,1);
+  ent = GetEntity(entref);
+  tree = GScr_GetEntAnimTree(ent);
+  sVar5 = Scr_GetAnim(scrContext,0,tree);
+  uVar7 = (uint)sVar5.field0_0x0._s_0 & 0xffff;
+  time = Scr_GetFloat(scrContext,1);
   local_res18 = 0;
-  XVar16 = XANIM_SUBTREE_DEFAULT;
-  uVar4 = Scr_GetNumParam(param_1);
-  iVar15 = 0;
-  uVar12 = 2;
-  uVar14 = uVar13;
-  if (2 < uVar4) {
-    VVar2 = Scr_GetType(param_1,2);
-    iVar15 = 0;
-    uVar12 = 2;
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar3 = Scr_GetNumParam(scrContext);
+  iVar8 = 0;
+  index = 2;
+  anim = uVar7;
+  if (2 < uVar3) {
+    VVar2 = Scr_GetType(scrContext,2);
+    iVar8 = 0;
+    index = 2;
     if (VVar2 == VAR_ANIMATION) {
-      sVar8 = Scr_GetAnim(param_1,2,(XAnimTree *)0x0);
-      if (sVar8.field0_0x0._2_2_ == 0) {
+      sVar5 = Scr_GetAnim(scrContext,2,(XAnimTree *)0x0);
+      if (sVar5.field0_0x0._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                            ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
       }
-      uVar14 = (uint)sVar8.field0_0x0._s_0 & 0xffff;
-      pXVar9 = Scr_GetAnims(param_1,(uint)sVar8.field0_0x0._2_2_);
-      if (pXVar9->size <= uVar14) {
+      anim = (uint)sVar5.field0_0x0._s_0 & 0xffff;
+      pXVar6 = Scr_GetAnims(scrContext,(uint)sVar5.field0_0x0._2_2_);
+      if (pXVar6->size <= anim) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
       }
-      XVar16 = pXVar9->subTreeID;
-      if (XVar16 == XANIM_SUBTREE_DEFAULT) {
+      subTreeID = pXVar6->subTreeID;
+      if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                            ASSERT_TYPE_ASSERT,
                            "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
       }
-      iVar15 = 1;
-      uVar12 = 3;
-      local_res18 = uVar13;
+      iVar8 = 1;
+      index = 3;
+      local_res18 = uVar7;
     }
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  XVar3 = DEFAULT;
-  if (uVar12 < uVar4) {
-    VVar2 = Scr_GetType(param_1,uVar12);
-    XVar3 = DEFAULT;
+  uVar3 = Scr_GetNumParam(scrContext);
+  curveID = DEFAULT;
+  if (index < uVar3) {
+    VVar2 = Scr_GetType(scrContext,index);
+    curveID = DEFAULT;
     if (VVar2 == VAR_STRING) {
-      sVar5 = Scr_GetConstString(param_1,uVar12);
-      XVar3 = XAnimCurve_GetID(sVar5);
-      if (XVar3 == CURVE_ASSET_END) {
-        sVar5 = Scr_GetConstString(param_1,uVar12);
-        SL_ConvertToString(sVar5);
-        pcVar10 = va("Invalid blend curve name \'%s\'");
-        Scr_Error(COM_ERR_3437,param_1,pcVar10);
+      sVar4 = Scr_GetConstString(scrContext,index);
+      curveID = XAnimCurve_GetID(sVar4);
+      if (curveID == CURVE_ASSET_END) {
+        sVar4 = Scr_GetConstString(scrContext,index);
+        SL_ConvertToString(sVar4);
+        error = va("Invalid blend curve name \'%s\'");
+        Scr_Error(COM_ERR_3437,scrContext,error);
       }
-      iVar15 = iVar15 + 1;
+      iVar8 = iVar8 + 1;
     }
   }
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(pgVar6->s).number,iVar15 + 2);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,iVar8 + 2);
   if (bVar1) {
-    pXVar9 = XAnimGetSubTreeAnims(pXVar7,XVar16);
-    DumpAnimCommandInternal("ClearAnim",pXVar9,uVar14,-1,0.0,fVar17,1.0);
+    pXVar6 = XAnimGetSubTreeAnims(tree,subTreeID);
+    DumpAnimCommandInternal("ClearAnim",pXVar6,anim,-1,0.0,time,1.0);
   }
-  pDVar11 = Com_GetServerDObjForEnt(pgVar6);
-  XAnimClearTreeGoalWeights(pXVar7,local_res18,XVar16,uVar14,fVar17,1,pDVar11,XVar3);
+  objID = Com_GetServerDObjForEnt(ent);
+  XAnimClearTreeGoalWeights(tree,local_res18,subTreeID,anim,time,1,objID,curveID);
   return;
 }
 
@@ -752,19 +753,19 @@ void __cdecl GScr_ClearAnim(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_AnimRelative(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_AnimRelative(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   ushort uVar2;
   uint uVar3;
-  scr_string_t sVar4;
-  scr_string_t sVar5;
-  gentity_s *pgVar6;
-  DObj *pDVar7;
-  XAnimTree *pXVar8;
-  char *pcVar9;
-  scr_anim_t sVar10;
+  scr_string_t stringValue;
+  scr_string_t notifyName;
+  gentity_s *ent;
+  DObj *pDVar4;
+  XAnimTree *tree;
+  char *pcVar5;
+  scr_anim_t sVar6;
   undefined1 auStackY_b8 [32];
   short sStack_66;
   vec3_t local_60;
@@ -774,58 +775,58 @@ void __cdecl Scr_AnimRelative(scrContext_t *param_1,scr_entref_t param_2)
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3447,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3447,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar6 = GetEntity(param_2);
-  pDVar7 = Com_GetServerDObjForEnt(pgVar6);
-  if (pDVar7 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_3448,param_1,"No model exists.");
+  ent = GetEntity(entref);
+  pDVar4 = Com_GetServerDObjForEnt(ent);
+  if (pDVar4 == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_3448,scrContext,"No model exists.");
   }
-  pXVar8 = GScr_GetEntAnimTree(pgVar6);
-  if (pXVar8 != (XAnimTree *)0x0) {
+  tree = GScr_GetEntAnimTree(ent);
+  if (tree != (XAnimTree *)0x0) {
     uVar2 = 0;
-    sVar4 = 0;
-    uVar3 = Scr_GetNumParam(param_1);
+    stringValue = 0;
+    uVar3 = Scr_GetNumParam(scrContext);
     sStack_66 = 0;
     if (4 < uVar3) {
-      sVar4 = Scr_GetConstString(param_1,4);
-      if ((sVar4 != scr_const.normal) && (sVar4 != scr_const.deathplant)) {
-        SL_ConvertToString(sVar4);
-        pcVar9 = va("Illegal mode %s for animScripted. Valid modes are normal and deathplant");
-        Scr_Error(COM_ERR_3449,param_1,pcVar9);
+      stringValue = Scr_GetConstString(scrContext,4);
+      if ((stringValue != scr_const.normal) && (stringValue != scr_const.deathplant)) {
+        SL_ConvertToString(stringValue);
+        pcVar5 = va("Illegal mode %s for animScripted. Valid modes are normal and deathplant");
+        Scr_Error(COM_ERR_3449,scrContext,pcVar5);
       }
-      uVar3 = Scr_GetNumParam(param_1);
+      uVar3 = Scr_GetNumParam(scrContext);
       sStack_66 = 0;
       if (5 < uVar3) {
-        sVar10 = Scr_GetAnim(param_1,5,pXVar8);
-        uVar2 = sVar10.field0_0x0._0_2_;
-        sStack_66 = sVar10.field0_0x0._2_2_;
+        sVar6 = Scr_GetAnim(scrContext,5,tree);
+        uVar2 = sVar6.field0_0x0._0_2_;
+        sStack_66 = sVar6.field0_0x0._2_2_;
       }
     }
-    sVar10 = Scr_GetAnim(param_1,3,pXVar8);
-    Scr_GetVector(param_1,2,&local_60);
-    Scr_GetVector(param_1,1,&local_50);
-    sVar5 = Scr_GetConstString(param_1,0);
-    if ((pgVar6->actor != (actor_s *)0x0) && ((int)pgVar6->actor->_padding_ == 0)) {
-      SL_ConvertToString(pgVar6->classname);
-      if (pgVar6->targetname != 0) {
-        SL_ConvertToString(pgVar6->targetname);
+    sVar6 = Scr_GetAnim(scrContext,3,tree);
+    Scr_GetVector(scrContext,2,&local_60);
+    Scr_GetVector(scrContext,1,&local_50);
+    notifyName = Scr_GetConstString(scrContext,0);
+    if ((ent->actor != (actor_s *)0x0) && ((int)ent->actor->_padding_ == 0)) {
+      SL_ConvertToString(ent->classname);
+      if (ent->targetname != 0) {
+        SL_ConvertToString(ent->targetname);
       }
-      pcVar9 = va(
+      pcVar5 = va(
                  "tried to play a scripted animation on a dead AI; entity %i team %i origin %.2f %.2f %.2f targetname %s classname %s\n"
                  );
-      Scr_Error(COM_ERR_3450,param_1,pcVar9);
+      Scr_Error(COM_ERR_3450,scrContext,pcVar5);
     }
     if ((sStack_66 == 0) && (uVar2 != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x1fc,
                          ASSERT_TYPE_ASSERT,"(root.tree || !root.index)","%s");
     }
-    G_Animscripted(param_1,pgVar6,&local_50,&local_60,(uint)sVar10.field0_0x0._s_0 & 0xffff,
-                   (uint)uVar2,sVar5,sVar4 == scr_const.deathplant,0.2,1.0);
-    if (pgVar6->actor != (actor_s *)0x0) {
-      *(undefined4 *)&pgVar6->actor->_padding_ = 10;
-      *(undefined4 *)((longlong)&pgVar6->actor->_padding_ + 4) = 10;
+    G_Animscripted(scrContext,ent,&local_50,&local_60,(uint)sVar6.field0_0x0._s_0 & 0xffff,
+                   (uint)uVar2,notifyName,stringValue == scr_const.deathplant,0.2,1.0);
+    if (ent->actor != (actor_s *)0x0) {
+      *(undefined4 *)&ent->actor->_padding_ = 10;
+      *(undefined4 *)((longlong)&ent->actor->_padding_ + 4) = 10;
     }
     return;
   }
@@ -845,7 +846,7 @@ void __cdecl Scr_AnimRelative(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrCmd_animrelative(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_animrelative(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
@@ -853,20 +854,21 @@ void __cdecl ScrCmd_animrelative(scrContext_t *param_1,scr_entref_t param_2)
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3451,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3451,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (6 < uVar2) {
-    Scr_Error(COM_ERR_3452,param_1,"too many parameters");
+    Scr_Error(COM_ERR_3452,scrContext,"too many parameters");
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 7) {
-    uVar2 = Scr_GetNumParam(param_1);
+    uVar2 = Scr_GetNumParam(scrContext);
     if (3 < uVar2) goto LAB_140a4f311;
   }
-  Scr_Error(COM_ERR_3453,param_1,"Incorrect number of parameters for ScrCmd_animrelative command");
+  Scr_Error(COM_ERR_3453,scrContext,"Incorrect number of parameters for ScrCmd_animrelative command"
+           );
 LAB_140a4f311:
-  Scr_AnimRelative(param_1,param_2);
+  Scr_AnimRelative(scrContext,entref);
   return;
 }
 
@@ -905,153 +907,152 @@ LAB_140a4f311:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimKnobInternal(scrContext_t *param_1,scr_entref_t param_2,uint param_3)
+void __cdecl GScr_SetAnimKnobInternal(scrContext_t *scrContext,scr_entref_t entref,uint flags)
 
 {
   bool bVar1;
   VariableType VVar2;
-  XAnimCurveID XVar3;
+  XAnimCurveID curveID;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  scr_string_t sVar6;
-  gentity_s *pgVar7;
-  XAnimTree *pXVar8;
-  scr_anim_t sVar9;
-  XAnim_s *pXVar10;
-  char *pcVar11;
-  DObj *pDVar12;
-  XAnimSubTreeID XVar13;
-  int iVar14;
-  uint uVar15;
-  uint uVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
+  scr_string_t sVar5;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar6;
+  XAnim_s *pXVar7;
+  char *pcVar8;
+  DObj *obj;
+  XAnimSubTreeID subTreeID;
+  int iVar9;
+  uint uVar10;
+  uint anim;
+  float rate;
+  float time;
+  float weight;
+  float fVar11;
   uint local_res18;
   
-  XVar3 = DEFAULT;
+  curveID = DEFAULT;
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3456,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3456,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar7 = GetEntity(param_2);
-  fVar19 = 1.0;
-  fVar18 = 0.2;
-  fVar17 = fVar19;
-  pXVar8 = GScr_GetEntAnimTree(pgVar7);
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar4 != 1) {
-    fVar20 = 0.0;
-    if (uVar4 != 2) {
-      if (uVar4 != 3) {
-        if (3 < uVar4 - 4) {
-          Scr_Error(COM_ERR_3457,param_1,"too many parameters");
+  ent = GetEntity(entref);
+  weight = 1.0;
+  time = 0.2;
+  rate = weight;
+  tree = GScr_GetEntAnimTree(ent);
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (uVar3 != 1) {
+    fVar11 = 0.0;
+    if (uVar3 != 2) {
+      if (uVar3 != 3) {
+        if (3 < uVar3 - 4) {
+          Scr_Error(COM_ERR_3457,scrContext,"too many parameters");
         }
-        fVar17 = Scr_GetFloat(param_1,3);
+        rate = Scr_GetFloat(scrContext,3);
       }
-      fVar18 = Scr_GetFloat(param_1,2);
-      if (fVar18 < fVar20) {
-        Scr_ParamError(COM_ERR_3458,param_1,2,"must set nonnegative goal time");
+      time = Scr_GetFloat(scrContext,2);
+      if (time < fVar11) {
+        Scr_ParamError(COM_ERR_3458,scrContext,2,"must set nonnegative goal time");
       }
     }
-    fVar19 = Scr_GetFloat(param_1,1);
-    if (fVar19 < fVar20) {
-      Scr_ParamError(COM_ERR_3459,param_1,1,"must set nonnegative weight");
+    weight = Scr_GetFloat(scrContext,1);
+    if (weight < fVar11) {
+      Scr_ParamError(COM_ERR_3459,scrContext,1,"must set nonnegative weight");
     }
   }
-  sVar9 = Scr_GetAnim(param_1,0,pXVar8);
-  uVar15 = (uint)sVar9.field0_0x0._s_0 & 0xffff;
-  iVar14 = 0;
+  sVar6 = Scr_GetAnim(scrContext,0,tree);
+  uVar10 = (uint)sVar6.field0_0x0._s_0 & 0xffff;
+  iVar9 = 0;
   local_res18 = 0;
-  XVar13 = XANIM_SUBTREE_DEFAULT;
-  uVar5 = Scr_GetNumParam(param_1);
-  uVar4 = 4;
-  uVar16 = uVar15;
-  if (4 < uVar5) {
-    VVar2 = Scr_GetType(param_1,4);
-    uVar4 = 4;
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar4 = Scr_GetNumParam(scrContext);
+  uVar3 = 4;
+  anim = uVar10;
+  if (4 < uVar4) {
+    VVar2 = Scr_GetType(scrContext,4);
+    uVar3 = 4;
     if (VVar2 == VAR_ANIMATION) {
-      sVar9 = Scr_GetAnim(param_1,4,(XAnimTree *)0x0);
-      if (sVar9.field0_0x0._2_2_ == 0) {
+      sVar6 = Scr_GetAnim(scrContext,4,(XAnimTree *)0x0);
+      if (sVar6.field0_0x0._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                            ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
       }
-      uVar16 = (uint)sVar9.field0_0x0._s_0 & 0xffff;
-      pXVar10 = Scr_GetAnims(param_1,(uint)sVar9.field0_0x0._2_2_);
-      if (pXVar10->size <= uVar16) {
+      anim = (uint)sVar6.field0_0x0._s_0 & 0xffff;
+      pXVar7 = Scr_GetAnims(scrContext,(uint)sVar6.field0_0x0._2_2_);
+      if (pXVar7->size <= anim) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
       }
-      XVar13 = pXVar10->subTreeID;
-      if (XVar13 == XANIM_SUBTREE_DEFAULT) {
+      subTreeID = pXVar7->subTreeID;
+      if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                            ASSERT_TYPE_ASSERT,
                            "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
       }
-      iVar14 = 1;
-      uVar4 = 5;
-      local_res18 = uVar15;
+      iVar9 = 1;
+      uVar3 = 5;
+      local_res18 = uVar10;
     }
   }
-  uVar5 = Scr_GetNumParam(param_1);
-  if (uVar4 < uVar5) {
-    VVar2 = Scr_GetType(param_1,uVar4);
+  uVar4 = Scr_GetNumParam(scrContext);
+  if (uVar3 < uVar4) {
+    VVar2 = Scr_GetType(scrContext,uVar3);
     if (VVar2 == VAR_STRING) {
-      sVar6 = Scr_GetConstString(param_1,uVar4);
-      XVar3 = XAnimCurve_GetID(sVar6);
-      if (XVar3 == CURVE_ASSET_END) {
-        sVar6 = Scr_GetConstString(param_1,uVar4);
-        SL_ConvertToString(sVar6);
-        pcVar11 = va("Invalid blend curve name \'%s\'");
-        Scr_Error(COM_ERR_3437,param_1,pcVar11);
+      sVar5 = Scr_GetConstString(scrContext,uVar3);
+      curveID = XAnimCurve_GetID(sVar5);
+      if (curveID == CURVE_ASSET_END) {
+        sVar5 = Scr_GetConstString(scrContext,uVar3);
+        SL_ConvertToString(sVar5);
+        pcVar8 = va("Invalid blend curve name \'%s\'");
+        Scr_Error(COM_ERR_3437,scrContext,pcVar8);
       }
-      iVar14 = iVar14 + 1;
+      iVar9 = iVar9 + 1;
     }
   }
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(pgVar7->s).number,iVar14 + 4);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,iVar9 + 4);
   if (bVar1) {
-    if (param_3 == 1) {
-      pcVar11 = "SetAnimKnob";
+    if (flags == 1) {
+      pcVar8 = "SetAnimKnob";
     }
-    else if (param_3 == 2) {
-      pcVar11 = "SetAnimKnobLimitedRestart";
+    else if (flags == 2) {
+      pcVar8 = "SetAnimKnobLimitedRestart";
     }
-    else if (param_3 == 3) {
-      pcVar11 = "SetAnimKnobRestart";
+    else if (flags == 3) {
+      pcVar8 = "SetAnimKnobRestart";
     }
     else {
-      if (param_3 != 0) {
+      if (flags != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x28c,
                            ASSERT_TYPE_ASSERT,"(flags == 0)","%s");
       }
-      pcVar11 = "SetAnimKnobLimited";
+      pcVar8 = "SetAnimKnobLimited";
     }
-    pXVar10 = XAnimGetSubTreeAnims(pXVar8,XVar13);
-    DumpAnimCommandInternal(pcVar11,pXVar10,uVar16,-1,fVar19,fVar18,fVar17);
+    pXVar7 = XAnimGetSubTreeAnims(tree,subTreeID);
+    DumpAnimCommandInternal(pcVar8,pXVar7,anim,-1,weight,time,rate);
   }
-  pDVar12 = Com_GetServerDObjForEnt(pgVar7);
-  if (pDVar12 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_3460,param_1,"No model exists.");
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_3460,scrContext,"No model exists.");
   }
-  uVar4 = param_3 >> 1 & 1;
-  if ((param_3 & 1) == 0) {
-    iVar14 = XAnimSetGoalWeightKnob
-                       (pDVar12,local_res18,XVar13,uVar16,fVar19,fVar18,fVar17,0,uVar4,XVar3);
+  uVar3 = flags >> 1 & 1;
+  if ((flags & 1) == 0) {
+    iVar9 = XAnimSetGoalWeightKnob(obj,local_res18,subTreeID,anim,weight,time,rate,0,uVar3,curveID);
   }
   else {
-    iVar14 = XAnimSetCompleteGoalWeightKnob
-                       (pDVar12,local_res18,XVar13,uVar16,fVar19,fVar18,fVar17,0,0,uVar4,XVar3);
+    iVar9 = XAnimSetCompleteGoalWeightKnob
+                      (obj,local_res18,subTreeID,anim,weight,time,rate,0,0,uVar3,curveID);
   }
-  if (iVar14 == 0) {
-    G_FlagAnimForUpdate(pgVar7);
+  if (iVar9 == 0) {
+    G_FlagAnimForUpdate(ent);
     return;
   }
-  GScr_HandleAnimError(param_1,iVar14);
+  GScr_HandleAnimError(scrContext,iVar9);
   return;
 }
 
@@ -1066,10 +1067,10 @@ void __cdecl GScr_SetAnimKnobInternal(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimKnob(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimKnob(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetAnimKnobInternal(param_1,param_2,1);
+  GScr_SetAnimKnobInternal(scrContext,entref,1);
   return;
 }
 
@@ -1084,10 +1085,10 @@ void __cdecl GScr_SetAnimKnob(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimKnobLimited(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimKnobLimited(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetAnimKnobInternal(param_1,param_2,0);
+  GScr_SetAnimKnobInternal(scrContext,entref,0);
   return;
 }
 
@@ -1102,10 +1103,10 @@ void __cdecl GScr_SetAnimKnobLimited(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimKnobRestart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimKnobRestart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetAnimKnobInternal(param_1,param_2,3);
+  GScr_SetAnimKnobInternal(scrContext,entref,3);
   return;
 }
 
@@ -1120,10 +1121,10 @@ void __cdecl GScr_SetAnimKnobRestart(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimKnobLimitedRestart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimKnobLimitedRestart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetAnimKnobInternal(param_1,param_2,2);
+  GScr_SetAnimKnobInternal(scrContext,entref,2);
   return;
 }
 
@@ -1162,7 +1163,7 @@ void __cdecl GScr_SetAnimKnobLimitedRestart(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimKnobAllInternal(scrContext_t *param_1,scr_entref_t param_2,uint param_3)
+void __cdecl GScr_SetAnimKnobAllInternal(scrContext_t *scrContext,scr_entref_t entref,uint flags)
 
 {
   bool bVar1;
@@ -1170,23 +1171,23 @@ void __cdecl GScr_SetAnimKnobAllInternal(scrContext_t *param_1,scr_entref_t para
   uint uVar3;
   uint uVar4;
   scr_string_t sVar5;
-  gentity_s *pgVar6;
-  XAnimTree *pXVar7;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar6;
+  scr_anim_t sVar7;
   scr_anim_t sVar8;
-  scr_anim_t sVar9;
-  scr_anim_t sVar10;
-  XAnim_s *pXVar11;
-  char *pcVar12;
-  DObj *pDVar13;
-  XAnimSubTreeID XVar14;
-  XAnimSubTreeID XVar15;
-  uint uVar16;
-  uint uVar17;
-  int iVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
-  float fVar22;
+  XAnim_s *pXVar9;
+  char *pcVar10;
+  DObj *obj;
+  XAnimSubTreeID rootSubTreeID;
+  XAnimSubTreeID subTreeID;
+  uint uVar11;
+  uint anim;
+  int iVar12;
+  float rate;
+  float time;
+  float weight;
+  float fVar13;
   XAnimCurveID local_res20;
   uint local_a8;
   short sStack_96;
@@ -1195,138 +1196,138 @@ void __cdecl GScr_SetAnimKnobAllInternal(scrContext_t *param_1,scr_entref_t para
   local_res20 = DEFAULT;
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3461,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3461,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar6 = GetEntity(param_2);
-  fVar21 = 1.0;
-  fVar20 = 0.2;
-  fVar19 = fVar21;
-  pXVar7 = GScr_GetEntAnimTree(pgVar6);
-  uVar3 = Scr_GetNumParam(param_1);
+  ent = GetEntity(entref);
+  weight = 1.0;
+  time = 0.2;
+  rate = weight;
+  tree = GScr_GetEntAnimTree(ent);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 2) {
-    fVar22 = 0.0;
+    fVar13 = 0.0;
     if (uVar3 != 3) {
       if (uVar3 != 4) {
         if (3 < uVar3 - 5) {
-          Scr_Error(COM_ERR_3462,param_1,"incorrect number of parameters");
+          Scr_Error(COM_ERR_3462,scrContext,"incorrect number of parameters");
         }
-        fVar19 = Scr_GetFloat(param_1,4);
+        rate = Scr_GetFloat(scrContext,4);
       }
-      fVar20 = Scr_GetFloat(param_1,3);
-      if (fVar20 < fVar22) {
-        Scr_ParamError(COM_ERR_3463,param_1,3,"must set nonnegative goal time");
+      time = Scr_GetFloat(scrContext,3);
+      if (time < fVar13) {
+        Scr_ParamError(COM_ERR_3463,scrContext,3,"must set nonnegative goal time");
       }
     }
-    fVar21 = Scr_GetFloat(param_1,2);
-    if (fVar21 < fVar22) {
-      Scr_ParamError(COM_ERR_3464,param_1,2,"must set nonnegative weight");
+    weight = Scr_GetFloat(scrContext,2);
+    if (weight < fVar13) {
+      Scr_ParamError(COM_ERR_3464,scrContext,2,"must set nonnegative weight");
     }
   }
-  sVar8 = Scr_GetAnim(param_1,1,pXVar7);
-  sVar9 = Scr_GetAnim(param_1,0,pXVar7);
-  uVar16 = (uint)sVar9.field0_0x0._s_0 & 0xffff;
-  iVar18 = 0;
+  sVar6 = Scr_GetAnim(scrContext,1,tree);
+  sVar7 = Scr_GetAnim(scrContext,0,tree);
+  uVar11 = (uint)sVar7.field0_0x0._s_0 & 0xffff;
+  iVar12 = 0;
   local_a8 = 0;
-  XVar15 = XANIM_SUBTREE_DEFAULT;
-  uVar4 = Scr_GetNumParam(param_1);
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar4 = Scr_GetNumParam(scrContext);
   uVar3 = 5;
-  uVar17 = uVar16;
+  anim = uVar11;
   if (5 < uVar4) {
-    VVar2 = Scr_GetType(param_1,5);
+    VVar2 = Scr_GetType(scrContext,5);
     uVar3 = 5;
     if (VVar2 == VAR_ANIMATION) {
-      sVar10 = Scr_GetAnim(param_1,5,(XAnimTree *)0x0);
-      if (sVar10.field0_0x0._2_2_ == 0) {
+      sVar8 = Scr_GetAnim(scrContext,5,(XAnimTree *)0x0);
+      if (sVar8.field0_0x0._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                            ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
       }
-      uVar17 = (uint)sVar10.field0_0x0._s_0 & 0xffff;
-      pXVar11 = Scr_GetAnims(param_1,(uint)sVar10.field0_0x0._2_2_);
-      if (pXVar11->size <= uVar17) {
+      anim = (uint)sVar8.field0_0x0._s_0 & 0xffff;
+      pXVar9 = Scr_GetAnims(scrContext,(uint)sVar8.field0_0x0._2_2_);
+      if (pXVar9->size <= anim) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
       }
-      XVar15 = pXVar11->subTreeID;
-      if (XVar15 == XANIM_SUBTREE_DEFAULT) {
+      subTreeID = pXVar9->subTreeID;
+      if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                            ASSERT_TYPE_ASSERT,
                            "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
       }
       uVar3 = 6;
-      iVar18 = 1;
-      local_a8 = uVar16;
+      iVar12 = 1;
+      local_a8 = uVar11;
     }
   }
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar3 < uVar4) {
-    VVar2 = Scr_GetType(param_1,uVar3);
+    VVar2 = Scr_GetType(scrContext,uVar3);
     if (VVar2 == VAR_STRING) {
-      sVar5 = Scr_GetConstString(param_1,uVar3);
+      sVar5 = Scr_GetConstString(scrContext,uVar3);
       local_res20 = XAnimCurve_GetID(sVar5);
       if (local_res20 == CURVE_ASSET_END) {
-        sVar5 = Scr_GetConstString(param_1,uVar3);
+        sVar5 = Scr_GetConstString(scrContext,uVar3);
         SL_ConvertToString(sVar5);
-        pcVar12 = va("Invalid blend curve name \'%s\'");
-        Scr_Error(COM_ERR_3437,param_1,pcVar12);
+        pcVar10 = va("Invalid blend curve name \'%s\'");
+        Scr_Error(COM_ERR_3437,scrContext,pcVar10);
       }
-      iVar18 = iVar18 + 1;
+      iVar12 = iVar12 + 1;
     }
   }
-  XVar14 = XANIM_SUBTREE_DEFAULT;
-  if ((iVar18 != 0) &&
-     (sStack_96 = sVar9.field0_0x0._2_2_, sStack_8e = sVar8.field0_0x0._2_2_, sStack_8e != sStack_96
+  rootSubTreeID = XANIM_SUBTREE_DEFAULT;
+  if ((iVar12 != 0) &&
+     (sStack_96 = sVar7.field0_0x0._2_2_, sStack_8e = sVar6.field0_0x0._2_2_, sStack_8e != sStack_96
      )) {
-    XVar14 = XVar15;
+    rootSubTreeID = subTreeID;
   }
-  uVar3 = sVar8.field0_0x0._0_4_;
-  if (((uVar3 & 0xffff) == uVar17) && (XVar14 == XVar15)) {
-    Scr_Error(COM_ERR_3465,param_1,"root anim is not an ancestor of the anim");
+  uVar3 = sVar6.field0_0x0._0_4_;
+  if (((uVar3 & 0xffff) == anim) && (rootSubTreeID == subTreeID)) {
+    Scr_Error(COM_ERR_3465,scrContext,"root anim is not an ancestor of the anim");
   }
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(pgVar6->s).number,iVar18 + 5);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,iVar12 + 5);
   if (bVar1) {
-    if (param_3 == 1) {
-      pcVar12 = "SetAnimKnobAll";
+    if (flags == 1) {
+      pcVar10 = "SetAnimKnobAll";
     }
-    else if (param_3 == 2) {
-      pcVar12 = "SetAnimKnobAllLimitedRestart";
+    else if (flags == 2) {
+      pcVar10 = "SetAnimKnobAllLimitedRestart";
     }
-    else if (param_3 == 3) {
-      pcVar12 = "SetAnimKnobAllRestart";
+    else if (flags == 3) {
+      pcVar10 = "SetAnimKnobAllRestart";
     }
     else {
-      if (param_3 != 0) {
+      if (flags != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x370,
                            ASSERT_TYPE_ASSERT,"(flags == 0)","%s");
       }
-      pcVar12 = "SetAnimKnobAllLimited";
+      pcVar10 = "SetAnimKnobAllLimited";
     }
-    pXVar11 = XAnimGetSubTreeAnims(pXVar7,XVar15);
-    DumpAnimCommandInternal(pcVar12,pXVar11,uVar17,uVar3 & 0xffff,fVar21,fVar20,fVar19);
+    pXVar9 = XAnimGetSubTreeAnims(tree,subTreeID);
+    DumpAnimCommandInternal(pcVar10,pXVar9,anim,uVar3 & 0xffff,weight,time,rate);
   }
-  pDVar13 = Com_GetServerDObjForEnt(pgVar6);
-  if (pDVar13 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_3466,param_1,"No model exists.");
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_3466,scrContext,"No model exists.");
   }
-  uVar4 = param_3 >> 1 & 1;
-  if ((param_3 & 1) == 0) {
-    iVar18 = XAnimSetGoalWeightKnobAll
-                       (pDVar13,local_a8,XVar15,uVar17,XVar14,uVar3 & 0xffff,fVar21,fVar20,fVar19,0,
+  uVar4 = flags >> 1 & 1;
+  if ((flags & 1) == 0) {
+    iVar12 = XAnimSetGoalWeightKnobAll
+                       (obj,local_a8,subTreeID,anim,rootSubTreeID,uVar3 & 0xffff,weight,time,rate,0,
                         uVar4,local_res20);
   }
   else {
-    iVar18 = XAnimSetCompleteGoalWeightKnobAll
-                       (pDVar13,local_a8,XVar15,uVar17,XVar14,uVar3 & 0xffff,fVar21,fVar20,fVar19,0,
+    iVar12 = XAnimSetCompleteGoalWeightKnobAll
+                       (obj,local_a8,subTreeID,anim,rootSubTreeID,uVar3 & 0xffff,weight,time,rate,0,
                         uVar4,local_res20);
   }
-  if (iVar18 == 0) {
-    G_FlagAnimForUpdate(pgVar6);
+  if (iVar12 == 0) {
+    G_FlagAnimForUpdate(ent);
     return;
   }
-  GScr_HandleAnimError(param_1,iVar18);
+  GScr_HandleAnimError(scrContext,iVar12);
   return;
 }
 
@@ -1341,10 +1342,10 @@ void __cdecl GScr_SetAnimKnobAllInternal(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimKnobAll(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimKnobAll(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetAnimKnobAllInternal(param_1,param_2,1);
+  GScr_SetAnimKnobAllInternal(scrContext,entref,1);
   return;
 }
 
@@ -1359,10 +1360,10 @@ void __cdecl GScr_SetAnimKnobAll(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimKnobAllLimited(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimKnobAllLimited(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetAnimKnobAllInternal(param_1,param_2,0);
+  GScr_SetAnimKnobAllInternal(scrContext,entref,0);
   return;
 }
 
@@ -1377,10 +1378,10 @@ void __cdecl GScr_SetAnimKnobAllLimited(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimKnobAllRestart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimKnobAllRestart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetAnimKnobAllInternal(param_1,param_2,3);
+  GScr_SetAnimKnobAllInternal(scrContext,entref,3);
   return;
 }
 
@@ -1395,10 +1396,10 @@ void __cdecl GScr_SetAnimKnobAllRestart(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimKnobAllLimitedRestart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimKnobAllLimitedRestart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetAnimKnobAllInternal(param_1,param_2,2);
+  GScr_SetAnimKnobAllInternal(scrContext,entref,2);
   return;
 }
 
@@ -1425,65 +1426,66 @@ void __cdecl GScr_SetAnimKnobAllLimitedRestart(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_GetAnimTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_GetAnimTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   VariableType VVar2;
   uint uVar3;
-  gentity_s *pgVar4;
-  XAnimTree *pXVar5;
-  scr_anim_t sVar6;
-  XAnim_s *pXVar7;
-  uint uVar8;
-  uint uVar9;
-  XAnimSubTreeID XVar10;
-  uint uVar11;
-  float fVar12;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar4;
+  XAnim_s *pXVar5;
+  uint uVar6;
+  uint animIndex;
+  XAnimSubTreeID subTreeID;
+  uint graftAnimIndex;
+  float value;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3467,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3467,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar4 = GetEntity(param_2);
-  pXVar5 = GScr_GetEntAnimTree(pgVar4);
-  sVar6 = Scr_GetAnim(param_1,0,pXVar5);
-  uVar8 = (uint)sVar6.field0_0x0._s_0 & 0xffff;
-  XVar10 = XANIM_SUBTREE_DEFAULT;
-  uVar3 = Scr_GetNumParam(param_1);
-  uVar11 = 0;
-  uVar9 = uVar8;
-  if ((1 < uVar3) && (VVar2 = Scr_GetType(param_1,1), uVar11 = 0, VVar2 == VAR_ANIMATION)) {
-    sVar6 = Scr_GetAnim(param_1,1,(XAnimTree *)0x0);
-    if (sVar6.field0_0x0._2_2_ == 0) {
+  ent = GetEntity(entref);
+  tree = GScr_GetEntAnimTree(ent);
+  sVar4 = Scr_GetAnim(scrContext,0,tree);
+  uVar6 = (uint)sVar4.field0_0x0._s_0 & 0xffff;
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar3 = Scr_GetNumParam(scrContext);
+  graftAnimIndex = 0;
+  animIndex = uVar6;
+  if ((1 < uVar3) && (VVar2 = Scr_GetType(scrContext,1), graftAnimIndex = 0, VVar2 == VAR_ANIMATION)
+     ) {
+    sVar4 = Scr_GetAnim(scrContext,1,(XAnimTree *)0x0);
+    if (sVar4.field0_0x0._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                          ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
     }
-    uVar9 = (uint)sVar6.field0_0x0._s_0 & 0xffff;
-    pXVar7 = Scr_GetAnims(param_1,(uint)sVar6.field0_0x0._2_2_);
-    if (pXVar7->size <= uVar9) {
+    animIndex = (uint)sVar4.field0_0x0._s_0 & 0xffff;
+    pXVar5 = Scr_GetAnims(scrContext,(uint)sVar4.field0_0x0._2_2_);
+    if (pXVar5->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                          ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
     }
-    XVar10 = pXVar7->subTreeID;
-    uVar11 = uVar8;
-    if (XVar10 == XANIM_SUBTREE_DEFAULT) {
+    subTreeID = pXVar5->subTreeID;
+    graftAnimIndex = uVar6;
+    if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                          ASSERT_TYPE_ASSERT,
                          "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
     }
   }
-  pXVar7 = XAnimGetSubTreeAnims(pXVar5,XVar10);
-  bVar1 = XAnimHasTime(pXVar7,uVar9);
+  pXVar5 = XAnimGetSubTreeAnims(tree,subTreeID);
+  bVar1 = XAnimHasTime(pXVar5,animIndex);
   if (!bVar1) {
-    Scr_ParamError(COM_ERR_3468,param_1,0,"blended nonsynchronized animation has no concept of time"
-                  );
+    Scr_ParamError(COM_ERR_3468,scrContext,0,
+                   "blended nonsynchronized animation has no concept of time");
   }
-  fVar12 = XAnimGetTime(pXVar5,uVar11,XVar10,uVar9);
-  Scr_AddFloat(param_1,fVar12);
+  value = XAnimGetTime(tree,graftAnimIndex,subTreeID,animIndex);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -1510,59 +1512,60 @@ void __cdecl GScr_GetAnimTime(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_GetAnimWeight(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_GetAnimWeight(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   VariableType VVar2;
   uint uVar3;
-  gentity_s *pgVar4;
-  XAnimTree *pXVar5;
-  scr_anim_t sVar6;
-  XAnim_s *pXVar7;
-  uint uVar8;
-  uint uVar9;
-  XAnimSubTreeID XVar10;
-  uint uVar11;
-  float fVar12;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar4;
+  XAnim_s *pXVar5;
+  uint uVar6;
+  uint animIndex;
+  XAnimSubTreeID subTreeID;
+  uint graftAnimIndex;
+  float value;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3469,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3469,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar4 = GetEntity(param_2);
-  pXVar5 = GScr_GetEntAnimTree(pgVar4);
-  sVar6 = Scr_GetAnim(param_1,0,pXVar5);
-  uVar8 = (uint)sVar6.field0_0x0._s_0 & 0xffff;
-  XVar10 = XANIM_SUBTREE_DEFAULT;
-  uVar3 = Scr_GetNumParam(param_1);
-  uVar11 = 0;
-  uVar9 = uVar8;
-  if ((1 < uVar3) && (VVar2 = Scr_GetType(param_1,1), uVar11 = 0, VVar2 == VAR_ANIMATION)) {
-    sVar6 = Scr_GetAnim(param_1,1,(XAnimTree *)0x0);
-    if (sVar6.field0_0x0._2_2_ == 0) {
+  ent = GetEntity(entref);
+  tree = GScr_GetEntAnimTree(ent);
+  sVar4 = Scr_GetAnim(scrContext,0,tree);
+  uVar6 = (uint)sVar4.field0_0x0._s_0 & 0xffff;
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar3 = Scr_GetNumParam(scrContext);
+  graftAnimIndex = 0;
+  animIndex = uVar6;
+  if ((1 < uVar3) && (VVar2 = Scr_GetType(scrContext,1), graftAnimIndex = 0, VVar2 == VAR_ANIMATION)
+     ) {
+    sVar4 = Scr_GetAnim(scrContext,1,(XAnimTree *)0x0);
+    if (sVar4.field0_0x0._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                          ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
     }
-    uVar9 = (uint)sVar6.field0_0x0._s_0 & 0xffff;
-    pXVar7 = Scr_GetAnims(param_1,(uint)sVar6.field0_0x0._2_2_);
-    if (pXVar7->size <= uVar9) {
+    animIndex = (uint)sVar4.field0_0x0._s_0 & 0xffff;
+    pXVar5 = Scr_GetAnims(scrContext,(uint)sVar4.field0_0x0._2_2_);
+    if (pXVar5->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                          ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
     }
-    XVar10 = pXVar7->subTreeID;
-    uVar11 = uVar8;
-    if (XVar10 == XANIM_SUBTREE_DEFAULT) {
+    subTreeID = pXVar5->subTreeID;
+    graftAnimIndex = uVar6;
+    if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                          ASSERT_TYPE_ASSERT,
                          "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
     }
   }
-  fVar12 = XAnimGetWeight(pXVar5,uVar11,XVar10,uVar9);
-  Scr_AddFloat(param_1,fVar12);
+  value = XAnimGetWeight(tree,graftAnimIndex,subTreeID,animIndex);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -1602,15 +1605,15 @@ void __cdecl GScr_GetAnimWeight(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_GetAnimIKWeights(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_GetAnimIKWeights(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
-  XAnimTree *pXVar3;
-  scr_anim_t sVar4;
-  DObj *pDVar5;
-  longlong lVar6;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar2;
+  DObj *obj;
+  longlong lVar3;
   undefined1 auStack_58 [32];
   float local_38 [8];
   ulonglong local_18;
@@ -1618,14 +1621,14 @@ void __cdecl GScr_GetAnimIKWeights(scrContext_t *param_1,scr_entref_t param_2)
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3470,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3470,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar2 = GetEntity(param_2);
-  pXVar3 = GScr_GetEntAnimTree(pgVar2);
-  sVar4 = Scr_GetAnim(param_1,0,pXVar3);
-  pDVar5 = Com_GetServerDObjForEnt(pgVar2);
-  if (pDVar5 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_3471,param_1,"GetAnimIKWeights: No model exists.");
+  ent = GetEntity(entref);
+  tree = GScr_GetEntAnimTree(ent);
+  sVar2 = Scr_GetAnim(scrContext,0,tree);
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_3471,scrContext,"GetAnimIKWeights: No model exists.");
   }
   local_38[0] = 0.0;
   local_38[1] = 0.0;
@@ -1635,14 +1638,14 @@ void __cdecl GScr_GetAnimIKWeights(scrContext_t *param_1,scr_entref_t param_2)
   local_38[5] = 0.0;
   local_38[6] = 0.0;
   local_38[7] = 0.0;
-  XAnimIKGetWeightsByAnimIndex(pDVar5,(uint)sVar4.field0_0x0._s_0 & 0xffff,local_38,local_38 + 4);
-  Scr_MakeArray(param_1);
-  lVar6 = 0;
+  XAnimIKGetWeightsByAnimIndex(obj,(uint)sVar2.field0_0x0._s_0 & 0xffff,local_38,local_38 + 4);
+  Scr_MakeArray(scrContext);
+  lVar3 = 0;
   do {
-    Scr_AddFloat(param_1,local_38[lVar6]);
-    Scr_AddArray(param_1);
-    lVar6 = lVar6 + 1;
-  } while (lVar6 < 4);
+    Scr_AddFloat(scrContext,local_38[lVar3]);
+    Scr_AddArray(scrContext);
+    lVar3 = lVar3 + 1;
+  } while (lVar3 < 4);
   return;
 }
 
@@ -1669,65 +1672,66 @@ void __cdecl GScr_GetAnimIKWeights(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_GetAnimRate(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_GetAnimRate(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   VariableType VVar2;
   uint uVar3;
-  gentity_s *pgVar4;
-  XAnimTree *pXVar5;
-  scr_anim_t sVar6;
-  XAnim_s *pXVar7;
-  uint uVar8;
-  uint uVar9;
-  XAnimSubTreeID XVar10;
-  uint uVar11;
-  float fVar12;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar4;
+  XAnim_s *pXVar5;
+  uint uVar6;
+  uint animIndex;
+  XAnimSubTreeID subTreeID;
+  uint graftAnimIndex;
+  float value;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3472,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3472,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar4 = GetEntity(param_2);
-  pXVar5 = GScr_GetEntAnimTree(pgVar4);
-  sVar6 = Scr_GetAnim(param_1,0,pXVar5);
-  uVar8 = (uint)sVar6.field0_0x0._s_0 & 0xffff;
-  XVar10 = XANIM_SUBTREE_DEFAULT;
-  uVar3 = Scr_GetNumParam(param_1);
-  uVar11 = 0;
-  uVar9 = uVar8;
-  if ((1 < uVar3) && (VVar2 = Scr_GetType(param_1,1), uVar11 = 0, VVar2 == VAR_ANIMATION)) {
-    sVar6 = Scr_GetAnim(param_1,1,(XAnimTree *)0x0);
-    if (sVar6.field0_0x0._2_2_ == 0) {
+  ent = GetEntity(entref);
+  tree = GScr_GetEntAnimTree(ent);
+  sVar4 = Scr_GetAnim(scrContext,0,tree);
+  uVar6 = (uint)sVar4.field0_0x0._s_0 & 0xffff;
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar3 = Scr_GetNumParam(scrContext);
+  graftAnimIndex = 0;
+  animIndex = uVar6;
+  if ((1 < uVar3) && (VVar2 = Scr_GetType(scrContext,1), graftAnimIndex = 0, VVar2 == VAR_ANIMATION)
+     ) {
+    sVar4 = Scr_GetAnim(scrContext,1,(XAnimTree *)0x0);
+    if (sVar4.field0_0x0._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                          ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
     }
-    uVar9 = (uint)sVar6.field0_0x0._s_0 & 0xffff;
-    pXVar7 = Scr_GetAnims(param_1,(uint)sVar6.field0_0x0._2_2_);
-    if (pXVar7->size <= uVar9) {
+    animIndex = (uint)sVar4.field0_0x0._s_0 & 0xffff;
+    pXVar5 = Scr_GetAnims(scrContext,(uint)sVar4.field0_0x0._2_2_);
+    if (pXVar5->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                          ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
     }
-    XVar10 = pXVar7->subTreeID;
-    uVar11 = uVar8;
-    if (XVar10 == XANIM_SUBTREE_DEFAULT) {
+    subTreeID = pXVar5->subTreeID;
+    graftAnimIndex = uVar6;
+    if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                          ASSERT_TYPE_ASSERT,
                          "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
     }
   }
-  pXVar7 = XAnimGetSubTreeAnims(pXVar5,XVar10);
-  bVar1 = XAnimHasTime(pXVar7,uVar9);
+  pXVar5 = XAnimGetSubTreeAnims(tree,subTreeID);
+  bVar1 = XAnimHasTime(pXVar5,animIndex);
   if (!bVar1) {
-    Scr_ParamError(COM_ERR_3473,param_1,0,"blended nonsynchronized animation has no concept of rate"
-                  );
+    Scr_ParamError(COM_ERR_3473,scrContext,0,
+                   "blended nonsynchronized animation has no concept of rate");
   }
-  fVar12 = XAnimGetRate(pXVar5,uVar11,XVar10,uVar9);
-  Scr_AddFloat(param_1,fVar12);
+  value = XAnimGetRate(tree,graftAnimIndex,subTreeID,animIndex);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -1754,24 +1758,24 @@ void __cdecl GScr_GetAnimRate(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_GetAnimAssetType(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_GetAnimAssetType(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   byte bVar2;
-  gentity_s *pgVar3;
-  XAnimTree *pXVar4;
-  scr_anim_t sVar5;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar3;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3474,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3474,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar3 = GetEntity(param_2);
-  pXVar4 = GScr_GetEntAnimTree(pgVar3);
-  sVar5 = Scr_GetAnim(param_1,0,pXVar4);
-  bVar2 = XAnimGetAssetType(pXVar4,(uint)sVar5.field0_0x0._s_0 & 0xffff);
-  Scr_AddInt(param_1,(uint)bVar2);
+  ent = GetEntity(entref);
+  tree = GScr_GetEntAnimTree(ent);
+  sVar3 = Scr_GetAnim(scrContext,0,tree);
+  bVar2 = XAnimGetAssetType(tree,(uint)sVar3.field0_0x0._s_0 & 0xffff);
+  Scr_AddInt(scrContext,(uint)bVar2);
   return;
 }
 
@@ -1811,169 +1815,171 @@ void __cdecl GScr_GetAnimAssetType(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-GScr_SetFlaggedAnimKnobInternal(scrContext_t *param_1,scr_entref_t param_2,uint param_3)
+GScr_SetFlaggedAnimKnobInternal(scrContext_t *scrContext,scr_entref_t entref,uint flags)
 
 {
   bool bVar1;
   VariableType VVar2;
-  XAnimCurveID XVar3;
-  uint uVar4;
-  scr_string_t sVar5;
-  int iVar6;
-  uint uVar7;
-  scr_string_t sVar8;
-  gentity_s *pgVar9;
-  XAnimTree *pXVar10;
-  scr_anim_t sVar11;
-  XAnim_s *pXVar12;
-  char *pcVar13;
-  DObj *pDVar14;
-  XAnimSubTreeID XVar15;
-  uint uVar16;
-  uint uVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
+  XAnimCurveID curveID;
+  uint uVar3;
+  scr_string_t notifyName;
+  int iVar4;
+  uint uVar5;
+  scr_string_t sVar6;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar7;
+  XAnim_s *pXVar8;
+  char *pcVar9;
+  DObj *obj;
+  XAnimSubTreeID subTreeID;
+  uint uVar10;
+  uint animIndex;
+  float rate;
+  float time;
+  float weight;
+  float fVar11;
   uint local_res20;
   
-  XVar3 = DEFAULT;
+  curveID = DEFAULT;
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3475,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3475,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar9 = GetEntity(param_2);
-  fVar20 = 1.0;
-  fVar19 = 0.2;
-  fVar18 = fVar20;
-  pXVar10 = GScr_GetEntAnimTree(pgVar9);
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar4 != 2) {
-    fVar21 = 0.0;
-    if (uVar4 != 3) {
-      if (uVar4 != 4) {
-        if (3 < uVar4 - 5) {
-          Scr_Error(COM_ERR_3476,param_1,"too many parameters");
+  ent = GetEntity(entref);
+  weight = 1.0;
+  time = 0.2;
+  rate = weight;
+  tree = GScr_GetEntAnimTree(ent);
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (uVar3 != 2) {
+    fVar11 = 0.0;
+    if (uVar3 != 3) {
+      if (uVar3 != 4) {
+        if (3 < uVar3 - 5) {
+          Scr_Error(COM_ERR_3476,scrContext,"too many parameters");
         }
-        fVar18 = Scr_GetFloat(param_1,4);
-        if (fVar18 < fVar21) {
-          Scr_ParamError(COM_ERR_3477,param_1,4,"must set nonnegative rate for flagged anims");
+        rate = Scr_GetFloat(scrContext,4);
+        if (rate < fVar11) {
+          Scr_ParamError(COM_ERR_3477,scrContext,4,"must set nonnegative rate for flagged anims");
         }
       }
-      fVar19 = Scr_GetFloat(param_1,3);
-      if (fVar19 < fVar21) {
-        Scr_ParamError(COM_ERR_3478,param_1,3,"must set nonnegative goal time");
+      time = Scr_GetFloat(scrContext,3);
+      if (time < fVar11) {
+        Scr_ParamError(COM_ERR_3478,scrContext,3,"must set nonnegative goal time");
       }
     }
-    fVar20 = Scr_GetFloat(param_1,2);
-    if (fVar20 <= fVar21) {
-      Scr_ParamError(COM_ERR_3479,param_1,2,"must set positive weight");
+    weight = Scr_GetFloat(scrContext,2);
+    if (weight <= fVar11) {
+      Scr_ParamError(COM_ERR_3479,scrContext,2,"must set positive weight");
     }
   }
-  sVar11 = Scr_GetAnim(param_1,1,pXVar10);
-  uVar16 = (uint)sVar11.field0_0x0._s_0 & 0xffff;
-  sVar5 = Scr_GetConstString(param_1,0);
-  iVar6 = 0;
+  sVar7 = Scr_GetAnim(scrContext,1,tree);
+  uVar10 = (uint)sVar7.field0_0x0._s_0 & 0xffff;
+  notifyName = Scr_GetConstString(scrContext,0);
+  iVar4 = 0;
   local_res20 = 0;
-  XVar15 = XANIM_SUBTREE_DEFAULT;
-  uVar4 = 5;
-  uVar7 = Scr_GetNumParam(param_1);
-  uVar17 = uVar16;
-  if (5 < uVar7) {
-    VVar2 = Scr_GetType(param_1,5);
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar3 = 5;
+  uVar5 = Scr_GetNumParam(scrContext);
+  animIndex = uVar10;
+  if (5 < uVar5) {
+    VVar2 = Scr_GetType(scrContext,5);
     if (VVar2 == VAR_ANIMATION) {
-      sVar11 = Scr_GetAnim(param_1,5,(XAnimTree *)0x0);
-      if (sVar11.field0_0x0._2_2_ == 0) {
+      sVar7 = Scr_GetAnim(scrContext,5,(XAnimTree *)0x0);
+      if (sVar7.field0_0x0._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                            ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
       }
-      uVar17 = (uint)sVar11.field0_0x0._s_0 & 0xffff;
-      pXVar12 = Scr_GetAnims(param_1,(uint)sVar11.field0_0x0._2_2_);
-      if (pXVar12->size <= uVar17) {
+      animIndex = (uint)sVar7.field0_0x0._s_0 & 0xffff;
+      pXVar8 = Scr_GetAnims(scrContext,(uint)sVar7.field0_0x0._2_2_);
+      if (pXVar8->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
       }
-      XVar15 = pXVar12->subTreeID;
-      if (XVar15 == XANIM_SUBTREE_DEFAULT) {
+      subTreeID = pXVar8->subTreeID;
+      if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                            ASSERT_TYPE_ASSERT,
                            "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
       }
-      iVar6 = 1;
-      uVar4 = 6;
-      local_res20 = uVar16;
+      iVar4 = 1;
+      uVar3 = 6;
+      local_res20 = uVar10;
     }
   }
-  uVar7 = Scr_GetNumParam(param_1);
-  if (uVar4 < uVar7) {
-    VVar2 = Scr_GetType(param_1,uVar4);
+  uVar5 = Scr_GetNumParam(scrContext);
+  if (uVar3 < uVar5) {
+    VVar2 = Scr_GetType(scrContext,uVar3);
     if (VVar2 == VAR_STRING) {
-      sVar8 = Scr_GetConstString(param_1,uVar4);
-      XVar3 = XAnimCurve_GetID(sVar8);
-      if (XVar3 == CURVE_ASSET_END) {
-        sVar8 = Scr_GetConstString(param_1,uVar4);
-        SL_ConvertToString(sVar8);
-        pcVar13 = va("Invalid blend curve name \'%s\'");
-        Scr_Error(COM_ERR_3437,param_1,pcVar13);
+      sVar6 = Scr_GetConstString(scrContext,uVar3);
+      curveID = XAnimCurve_GetID(sVar6);
+      if (curveID == CURVE_ASSET_END) {
+        sVar6 = Scr_GetConstString(scrContext,uVar3);
+        SL_ConvertToString(sVar6);
+        pcVar9 = va("Invalid blend curve name \'%s\'");
+        Scr_Error(COM_ERR_3437,scrContext,pcVar9);
       }
-      iVar6 = iVar6 + 1;
+      iVar4 = iVar4 + 1;
     }
   }
-  if (sVar5 == 0) {
+  if (notifyName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4f0,
                        ASSERT_TYPE_ASSERT,"(notifyName != ( static_cast< scr_string_t >( 0 ) ))",
                        "%s");
   }
-  pXVar12 = XAnimGetSubTreeAnims(pXVar10,XVar15);
-  bVar1 = XAnimHasTime(pXVar12,uVar17);
+  pXVar8 = XAnimGetSubTreeAnims(tree,subTreeID);
+  bVar1 = XAnimHasTime(pXVar8,animIndex);
   if (!bVar1) {
-    Scr_ParamError(COM_ERR_3480,param_1,1,"blended nonsynchronized animation has no concept of time"
-                  );
+    Scr_ParamError(COM_ERR_3480,scrContext,1,
+                   "blended nonsynchronized animation has no concept of time");
   }
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(pgVar9->s).number,iVar6 + 5);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,iVar4 + 5);
   if (bVar1) {
-    if (param_3 == 1) {
-      pcVar13 = "SetFlaggedAnimKnob";
+    if (flags == 1) {
+      pcVar9 = "SetFlaggedAnimKnob";
     }
-    else if (param_3 == 2) {
-      pcVar13 = "SetFlaggedAnimKnobLimitedRestart";
+    else if (flags == 2) {
+      pcVar9 = "SetFlaggedAnimKnobLimitedRestart";
     }
-    else if (param_3 == 3) {
-      pcVar13 = "SetFlaggedAnimKnobRestart";
+    else if (flags == 3) {
+      pcVar9 = "SetFlaggedAnimKnobRestart";
     }
     else {
-      if (param_3 != 0) {
+      if (flags != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x50e,
                            ASSERT_TYPE_ASSERT,"(flags == 0)","%s");
       }
-      pcVar13 = "SetFlaggedAnimKnobLimited";
+      pcVar9 = "SetFlaggedAnimKnobLimited";
     }
-    pXVar12 = XAnimGetSubTreeAnims(pXVar10,XVar15);
-    DumpAnimCommandInternal(pcVar13,pXVar12,uVar17,-1,fVar20,fVar19,fVar18);
+    pXVar8 = XAnimGetSubTreeAnims(tree,subTreeID);
+    DumpAnimCommandInternal(pcVar9,pXVar8,animIndex,-1,weight,time,rate);
   }
-  pDVar14 = Com_GetServerDObjForEnt(pgVar9);
-  if (pDVar14 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_3481,param_1,"No model exists.");
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_3481,scrContext,"No model exists.");
   }
-  uVar4 = param_3 >> 1 & 1;
-  if ((param_3 & 1) == 0) {
-    iVar6 = XAnimSetGoalWeightKnob
-                      (pDVar14,local_res20,XVar15,uVar17,fVar20,fVar19,fVar18,sVar5,uVar4,XVar3);
+  uVar3 = flags >> 1 & 1;
+  if ((flags & 1) == 0) {
+    iVar4 = XAnimSetGoalWeightKnob
+                      (obj,local_res20,subTreeID,animIndex,weight,time,rate,notifyName,uVar3,curveID
+                      );
   }
   else {
-    iVar6 = XAnimSetCompleteGoalWeightKnob
-                      (pDVar14,local_res20,XVar15,uVar17,fVar20,fVar19,fVar18,sVar5,0,uVar4,XVar3);
+    iVar4 = XAnimSetCompleteGoalWeightKnob
+                      (obj,local_res20,subTreeID,animIndex,weight,time,rate,notifyName,0,uVar3,
+                       curveID);
   }
-  if (iVar6 == 0) {
-    G_FlagAnimForUpdate(pgVar9);
+  if (iVar4 == 0) {
+    G_FlagAnimForUpdate(ent);
     return;
   }
-  GScr_HandleAnimError(param_1,iVar6);
+  GScr_HandleAnimError(scrContext,iVar4);
   return;
 }
 
@@ -1988,10 +1994,10 @@ GScr_SetFlaggedAnimKnobInternal(scrContext_t *param_1,scr_entref_t param_2,uint 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetFlaggedAnimKnob(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetFlaggedAnimKnob(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetFlaggedAnimKnobInternal(param_1,param_2,1);
+  GScr_SetFlaggedAnimKnobInternal(scrContext,entref,1);
   return;
 }
 
@@ -2006,10 +2012,10 @@ void __cdecl GScr_SetFlaggedAnimKnob(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetFlaggedAnimKnobLimited(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetFlaggedAnimKnobLimited(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetFlaggedAnimKnobInternal(param_1,param_2,0);
+  GScr_SetFlaggedAnimKnobInternal(scrContext,entref,0);
   return;
 }
 
@@ -2024,10 +2030,10 @@ void __cdecl GScr_SetFlaggedAnimKnobLimited(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetFlaggedAnimKnobRestart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetFlaggedAnimKnobRestart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetFlaggedAnimKnobInternal(param_1,param_2,3);
+  GScr_SetFlaggedAnimKnobInternal(scrContext,entref,3);
   return;
 }
 
@@ -2042,10 +2048,10 @@ void __cdecl GScr_SetFlaggedAnimKnobRestart(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetFlaggedAnimKnobLimitedRestart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetFlaggedAnimKnobLimitedRestart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetFlaggedAnimKnobInternal(param_1,param_2,2);
+  GScr_SetFlaggedAnimKnobInternal(scrContext,entref,2);
   return;
 }
 
@@ -2086,34 +2092,34 @@ void __cdecl GScr_SetFlaggedAnimKnobLimitedRestart(scrContext_t *param_1,scr_ent
 
 void __cdecl
 GScr_SetFlaggedAnimKnobAllInternal
-          (scrContext_t *param_1,scr_entref_t param_2,uint param_3,char *param_4)
+          (scrContext_t *scrContext,scr_entref_t entref,uint flags,char *usage)
 
 {
   bool bVar1;
   VariableType VVar2;
   uint uVar3;
-  scr_string_t sVar4;
-  uint uVar5;
-  scr_string_t sVar6;
-  int iVar7;
-  gentity_s *pgVar8;
-  XAnimTree *pXVar9;
-  scr_anim_t sVar10;
-  scr_anim_t sVar11;
-  scr_anim_t sVar12;
-  XAnim_s *pXVar13;
-  char *pcVar14;
-  DObj *pDVar15;
-  uint uVar16;
-  XAnimSubTreeID XVar17;
-  XAnimSubTreeID XVar18;
-  uint uVar19;
-  uint uVar20;
-  uint uVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
+  scr_string_t notifyName;
+  uint uVar4;
+  scr_string_t sVar5;
+  int error;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar6;
+  scr_anim_t sVar7;
+  scr_anim_t sVar8;
+  XAnim_s *pXVar9;
+  char *pcVar10;
+  DObj *obj;
+  uint index;
+  XAnimSubTreeID subTreeID;
+  XAnimSubTreeID rootSubTreeID;
+  uint uVar11;
+  uint uVar12;
+  uint animIndex;
+  float rate;
+  float time;
+  float weight;
+  float fVar13;
   XAnimCurveID local_res18;
   uint local_94;
   short sStack_76;
@@ -2122,149 +2128,149 @@ GScr_SetFlaggedAnimKnobAllInternal
   local_res18 = DEFAULT;
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3482,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3482,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar8 = GetEntity(param_2);
-  fVar24 = 1.0;
-  fVar23 = 0.2;
-  fVar22 = fVar24;
-  pXVar9 = GScr_GetEntAnimTree(pgVar8);
-  uVar3 = Scr_GetNumParam(param_1);
+  ent = GetEntity(entref);
+  weight = 1.0;
+  time = 0.2;
+  rate = weight;
+  tree = GScr_GetEntAnimTree(ent);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 3) {
-    fVar25 = 0.0;
+    fVar13 = 0.0;
     if (uVar3 != 4) {
       if (uVar3 != 5) {
         if (3 < uVar3 - 6) {
-          Scr_Error(COM_ERR_3483,param_1,param_4);
+          Scr_Error(COM_ERR_3483,scrContext,usage);
         }
-        fVar22 = Scr_GetFloat(param_1,5);
-        if (fVar22 < fVar25) {
-          Scr_ParamError(COM_ERR_3484,param_1,5,"must set nonnegative rate for flagged anims");
+        rate = Scr_GetFloat(scrContext,5);
+        if (rate < fVar13) {
+          Scr_ParamError(COM_ERR_3484,scrContext,5,"must set nonnegative rate for flagged anims");
         }
       }
-      fVar23 = Scr_GetFloat(param_1,4);
-      if (fVar23 < fVar25) {
-        Scr_ParamError(COM_ERR_3485,param_1,4,"must set nonnegative goal time");
+      time = Scr_GetFloat(scrContext,4);
+      if (time < fVar13) {
+        Scr_ParamError(COM_ERR_3485,scrContext,4,"must set nonnegative goal time");
       }
     }
-    fVar24 = Scr_GetFloat(param_1,3);
-    if (fVar24 <= fVar25) {
-      Scr_ParamError(COM_ERR_3486,param_1,3,"must set positive weight");
+    weight = Scr_GetFloat(scrContext,3);
+    if (weight <= fVar13) {
+      Scr_ParamError(COM_ERR_3486,scrContext,3,"must set positive weight");
     }
   }
-  sVar10 = Scr_GetAnim(param_1,2,pXVar9);
-  sVar11 = Scr_GetAnim(param_1,1,pXVar9);
-  sVar4 = Scr_GetConstString(param_1,0);
-  uVar19 = 0;
-  uVar20 = (uint)sVar11.field0_0x0._s_0 & 0xffff;
+  sVar6 = Scr_GetAnim(scrContext,2,tree);
+  sVar7 = Scr_GetAnim(scrContext,1,tree);
+  notifyName = Scr_GetConstString(scrContext,0);
+  uVar11 = 0;
+  uVar12 = (uint)sVar7.field0_0x0._s_0 & 0xffff;
   local_94 = 0;
-  XVar17 = XANIM_SUBTREE_DEFAULT;
-  uVar16 = 6;
-  uVar5 = Scr_GetNumParam(param_1);
-  uVar3 = uVar19;
-  uVar21 = uVar20;
-  if (6 < uVar5) {
-    VVar2 = Scr_GetType(param_1,6);
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  index = 6;
+  uVar4 = Scr_GetNumParam(scrContext);
+  uVar3 = uVar11;
+  animIndex = uVar12;
+  if (6 < uVar4) {
+    VVar2 = Scr_GetType(scrContext,6);
     uVar3 = 0;
     if (VVar2 == VAR_ANIMATION) {
-      sVar12 = Scr_GetAnim(param_1,6,(XAnimTree *)0x0);
-      if (sVar12.field0_0x0._2_2_ == 0) {
+      sVar8 = Scr_GetAnim(scrContext,6,(XAnimTree *)0x0);
+      if (sVar8.field0_0x0._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                            ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
       }
-      uVar21 = (uint)sVar12.field0_0x0._s_0 & 0xffff;
-      pXVar13 = Scr_GetAnims(param_1,(uint)sVar12.field0_0x0._2_2_);
-      if (pXVar13->size <= uVar21) {
+      animIndex = (uint)sVar8.field0_0x0._s_0 & 0xffff;
+      pXVar9 = Scr_GetAnims(scrContext,(uint)sVar8.field0_0x0._2_2_);
+      if (pXVar9->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
       }
-      XVar17 = pXVar13->subTreeID;
-      if (XVar17 == XANIM_SUBTREE_DEFAULT) {
+      subTreeID = pXVar9->subTreeID;
+      if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                            ASSERT_TYPE_ASSERT,
                            "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
       }
-      uVar16 = 7;
+      index = 7;
       uVar3 = 1;
-      local_94 = uVar20;
+      local_94 = uVar12;
     }
   }
-  uVar5 = Scr_GetNumParam(param_1);
-  if (uVar16 < uVar5) {
-    VVar2 = Scr_GetType(param_1,uVar16);
+  uVar4 = Scr_GetNumParam(scrContext);
+  if (index < uVar4) {
+    VVar2 = Scr_GetType(scrContext,index);
     if (VVar2 == VAR_STRING) {
-      sVar6 = Scr_GetConstString(param_1,uVar16);
-      local_res18 = XAnimCurve_GetID(sVar6);
+      sVar5 = Scr_GetConstString(scrContext,index);
+      local_res18 = XAnimCurve_GetID(sVar5);
       if (local_res18 == CURVE_ASSET_END) {
-        sVar6 = Scr_GetConstString(param_1,uVar16);
-        SL_ConvertToString(sVar6);
-        pcVar14 = va("Invalid blend curve name \'%s\'");
-        Scr_Error(COM_ERR_3437,param_1,pcVar14);
+        sVar5 = Scr_GetConstString(scrContext,index);
+        SL_ConvertToString(sVar5);
+        pcVar10 = va("Invalid blend curve name \'%s\'");
+        Scr_Error(COM_ERR_3437,scrContext,pcVar10);
       }
       uVar3 = uVar3 + 1;
     }
   }
   if ((uVar3 != 0) &&
-     (sStack_76 = sVar11.field0_0x0._2_2_, sStack_6e = sVar10.field0_0x0._2_2_,
-     sStack_6e != sStack_76)) {
-    uVar19 = (uint)XVar17;
+     (sStack_76 = sVar7.field0_0x0._2_2_, sStack_6e = sVar6.field0_0x0._2_2_, sStack_6e != sStack_76
+     )) {
+    uVar11 = (uint)subTreeID;
   }
-  if (sVar4 == 0) {
+  if (notifyName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x5d7,
                        ASSERT_TYPE_ASSERT,"(notifyName != ( static_cast< scr_string_t >( 0 ) ))",
                        "%s");
   }
-  pXVar13 = XAnimGetSubTreeAnims(pXVar9,XVar17);
-  bVar1 = XAnimHasTime(pXVar13,uVar21);
+  pXVar9 = XAnimGetSubTreeAnims(tree,subTreeID);
+  bVar1 = XAnimHasTime(pXVar9,animIndex);
   if (!bVar1) {
-    Scr_ParamError(COM_ERR_3487,param_1,1,"blended nonsynchronized animation has no concept of time"
-                  );
+    Scr_ParamError(COM_ERR_3487,scrContext,1,
+                   "blended nonsynchronized animation has no concept of time");
   }
-  uVar5 = sVar10.field0_0x0._0_4_;
-  XVar18 = (XAnimSubTreeID)uVar19;
-  if (((uVar5 & 0xffff) == uVar21) && (XVar18 == XVar17)) {
-    Scr_Error(COM_ERR_3488,param_1,"root anim is not an ancestor of the anim");
+  uVar4 = sVar6.field0_0x0._0_4_;
+  rootSubTreeID = (XAnimSubTreeID)uVar11;
+  if (((uVar4 & 0xffff) == animIndex) && (rootSubTreeID == subTreeID)) {
+    Scr_Error(COM_ERR_3488,scrContext,"root anim is not an ancestor of the anim");
   }
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(pgVar8->s).number,uVar3 + 6);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,uVar3 + 6);
   if (bVar1) {
-    if (param_3 == 3) {
-      pcVar14 = "SetFlaggedAnimKnobAllRestart";
+    if (flags == 3) {
+      pcVar10 = "SetFlaggedAnimKnobAllRestart";
     }
     else {
-      if (param_3 != 1) {
+      if (flags != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x5f3,
                            ASSERT_TYPE_ASSERT,"(flags == (1 << 0))","%s");
       }
-      pcVar14 = "SetFlaggedAnimKnobAll";
+      pcVar10 = "SetFlaggedAnimKnobAll";
     }
-    pXVar13 = XAnimGetSubTreeAnims(pXVar9,XVar17);
-    DumpAnimCommandInternal(pcVar14,pXVar13,uVar21,uVar5 & 0xffff,fVar24,fVar23,fVar22);
+    pXVar9 = XAnimGetSubTreeAnims(tree,subTreeID);
+    DumpAnimCommandInternal(pcVar10,pXVar9,animIndex,uVar4 & 0xffff,weight,time,rate);
   }
-  pDVar15 = Com_GetServerDObjForEnt(pgVar8);
-  if (pDVar15 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_3489,param_1,"No model exists.");
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_3489,scrContext,"No model exists.");
   }
-  uVar3 = param_3 >> 1 & 1;
-  if ((param_3 & 1) == 0) {
-    iVar7 = XAnimSetGoalWeightKnobAll
-                      (pDVar15,local_94,XVar17,uVar21,XVar18,uVar5 & 0xffff,fVar24,fVar23,fVar22,
-                       sVar4,uVar3,local_res18);
+  uVar3 = flags >> 1 & 1;
+  if ((flags & 1) == 0) {
+    error = XAnimSetGoalWeightKnobAll
+                      (obj,local_94,subTreeID,animIndex,rootSubTreeID,uVar4 & 0xffff,weight,time,
+                       rate,notifyName,uVar3,local_res18);
   }
   else {
-    iVar7 = XAnimSetCompleteGoalWeightKnobAll
-                      (pDVar15,local_94,XVar17,uVar21,XVar18,uVar5 & 0xffff,fVar24,fVar23,fVar22,
-                       sVar4,uVar3,local_res18);
+    error = XAnimSetCompleteGoalWeightKnobAll
+                      (obj,local_94,subTreeID,animIndex,rootSubTreeID,uVar4 & 0xffff,weight,time,
+                       rate,notifyName,uVar3,local_res18);
   }
-  if (iVar7 == 0) {
-    G_FlagAnimForUpdate(pgVar8);
+  if (error == 0) {
+    G_FlagAnimForUpdate(ent);
     return;
   }
-  GScr_HandleAnimError(param_1,iVar7);
+  GScr_HandleAnimError(scrContext,error);
   return;
 }
 
@@ -2279,10 +2285,11 @@ GScr_SetFlaggedAnimKnobAllInternal
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetFlaggedAnimKnobAll(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetFlaggedAnimKnobAll(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetFlaggedAnimKnobAllInternal(param_1,param_2,1,"illegal call to SetFlaggedAnimKnobAll()\n");
+  GScr_SetFlaggedAnimKnobAllInternal
+            (scrContext,entref,1,"illegal call to SetFlaggedAnimKnobAll()\n");
   return;
 }
 
@@ -2297,11 +2304,11 @@ void __cdecl GScr_SetFlaggedAnimKnobAll(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetFlaggedAnimKnobAllRestart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetFlaggedAnimKnobAllRestart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   GScr_SetFlaggedAnimKnobAllInternal
-            (param_1,param_2,3,"illegal call to SetFlaggedAnimKnobAllRestart()\n");
+            (scrContext,entref,3,"illegal call to SetFlaggedAnimKnobAllRestart()\n");
   return;
 }
 
@@ -2340,176 +2347,176 @@ void __cdecl GScr_SetFlaggedAnimKnobAllRestart(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_SetFlaggedAnimInternal(scrContext_t *param_1,scr_entref_t param_2,uint param_3)
+void __cdecl GScr_SetFlaggedAnimInternal(scrContext_t *scrContext,scr_entref_t entref,uint flags)
 
 {
   bool bVar1;
   VariableType VVar2;
-  XAnimCurveID XVar3;
-  uint uVar4;
-  scr_string_t sVar5;
-  int iVar6;
-  uint uVar7;
-  scr_string_t sVar8;
-  gentity_s *pgVar9;
-  XAnimTree *pXVar10;
-  scr_anim_t sVar11;
-  XAnim_s *pXVar12;
-  char *pcVar13;
-  DObj *pDVar14;
-  XAnimSubTreeID XVar15;
-  uint uVar16;
-  uint uVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
+  XAnimCurveID curveID;
+  uint uVar3;
+  scr_string_t notifyName;
+  int iVar4;
+  uint uVar5;
+  scr_string_t sVar6;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar7;
+  XAnim_s *pXVar8;
+  char *pcVar9;
+  DObj *obj;
+  XAnimSubTreeID subTreeID;
+  uint uVar10;
+  uint animIndex;
+  float rate;
+  float time;
+  float weight;
+  float fVar11;
   uint local_res20;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3490,param_1,"AnimScripted entities are not supported int this game mode");
+    Scr_Error(COM_ERR_3490,scrContext,"AnimScripted entities are not supported int this game mode");
   }
-  pgVar9 = GetEntity(param_2);
-  fVar20 = 1.0;
-  fVar19 = 0.2;
-  fVar18 = fVar20;
-  pXVar10 = GScr_GetEntAnimTree(pgVar9);
-  uVar4 = Scr_GetNumParam(param_1);
-  fVar21 = 0.0;
-  if (uVar4 != 2) {
-    if (uVar4 != 3) {
-      if (uVar4 != 4) {
-        if (3 < uVar4 - 5) {
-          Scr_Error(COM_ERR_3491,param_1,"incorrect number of parameters");
+  ent = GetEntity(entref);
+  weight = 1.0;
+  time = 0.2;
+  rate = weight;
+  tree = GScr_GetEntAnimTree(ent);
+  uVar3 = Scr_GetNumParam(scrContext);
+  fVar11 = 0.0;
+  if (uVar3 != 2) {
+    if (uVar3 != 3) {
+      if (uVar3 != 4) {
+        if (3 < uVar3 - 5) {
+          Scr_Error(COM_ERR_3491,scrContext,"incorrect number of parameters");
         }
-        fVar18 = Scr_GetFloat(param_1,4);
-        if (fVar18 < fVar21) {
-          Scr_ParamError(COM_ERR_3492,param_1,4,"must set nonnegative rate for flagged anims");
+        rate = Scr_GetFloat(scrContext,4);
+        if (rate < fVar11) {
+          Scr_ParamError(COM_ERR_3492,scrContext,4,"must set nonnegative rate for flagged anims");
         }
       }
-      fVar19 = Scr_GetFloat(param_1,3);
-      if (fVar19 < fVar21) {
-        Scr_ParamError(COM_ERR_3493,param_1,3,"must set nonnegative goal time");
+      time = Scr_GetFloat(scrContext,3);
+      if (time < fVar11) {
+        Scr_ParamError(COM_ERR_3493,scrContext,3,"must set nonnegative goal time");
       }
     }
-    fVar20 = Scr_GetFloat(param_1,2);
-    if (fVar20 <= fVar21) {
-      Scr_ParamError(COM_ERR_3494,param_1,2,"must set positive weight");
+    weight = Scr_GetFloat(scrContext,2);
+    if (weight <= fVar11) {
+      Scr_ParamError(COM_ERR_3494,scrContext,2,"must set positive weight");
     }
   }
-  sVar11 = Scr_GetAnim(param_1,1,pXVar10);
-  uVar16 = (uint)sVar11.field0_0x0._s_0 & 0xffff;
-  sVar5 = Scr_GetConstString(param_1,0);
-  iVar6 = 0;
+  sVar7 = Scr_GetAnim(scrContext,1,tree);
+  uVar10 = (uint)sVar7.field0_0x0._s_0 & 0xffff;
+  notifyName = Scr_GetConstString(scrContext,0);
+  iVar4 = 0;
   local_res20 = 0;
-  XVar15 = XANIM_SUBTREE_DEFAULT;
-  uVar4 = 5;
-  uVar7 = Scr_GetNumParam(param_1);
-  uVar17 = uVar16;
-  if (5 < uVar7) {
-    VVar2 = Scr_GetType(param_1,5);
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar3 = 5;
+  uVar5 = Scr_GetNumParam(scrContext);
+  animIndex = uVar10;
+  if (5 < uVar5) {
+    VVar2 = Scr_GetType(scrContext,5);
     if (VVar2 == VAR_ANIMATION) {
-      sVar11 = Scr_GetAnim(param_1,5,(XAnimTree *)0x0);
-      if (sVar11.field0_0x0._2_2_ == 0) {
+      sVar7 = Scr_GetAnim(scrContext,5,(XAnimTree *)0x0);
+      if (sVar7.field0_0x0._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                            ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
       }
-      uVar17 = (uint)sVar11.field0_0x0._s_0 & 0xffff;
-      pXVar12 = Scr_GetAnims(param_1,(uint)sVar11.field0_0x0._2_2_);
-      if (pXVar12->size <= uVar17) {
+      animIndex = (uint)sVar7.field0_0x0._s_0 & 0xffff;
+      pXVar8 = Scr_GetAnims(scrContext,(uint)sVar7.field0_0x0._2_2_);
+      if (pXVar8->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
       }
-      XVar15 = pXVar12->subTreeID;
-      if (XVar15 == XANIM_SUBTREE_DEFAULT) {
+      subTreeID = pXVar8->subTreeID;
+      if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                            ASSERT_TYPE_ASSERT,
                            "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
       }
-      iVar6 = 1;
-      uVar4 = 6;
-      local_res20 = uVar16;
+      iVar4 = 1;
+      uVar3 = 6;
+      local_res20 = uVar10;
     }
   }
-  uVar7 = Scr_GetNumParam(param_1);
-  XVar3 = DEFAULT;
-  if (uVar4 < uVar7) {
-    VVar2 = Scr_GetType(param_1,uVar4);
-    XVar3 = DEFAULT;
+  uVar5 = Scr_GetNumParam(scrContext);
+  curveID = DEFAULT;
+  if (uVar3 < uVar5) {
+    VVar2 = Scr_GetType(scrContext,uVar3);
+    curveID = DEFAULT;
     if (VVar2 == VAR_STRING) {
-      sVar8 = Scr_GetConstString(param_1,uVar4);
-      XVar3 = XAnimCurve_GetID(sVar8);
-      if (XVar3 == CURVE_ASSET_END) {
-        sVar8 = Scr_GetConstString(param_1,uVar4);
-        SL_ConvertToString(sVar8);
-        pcVar13 = va("Invalid blend curve name \'%s\'");
-        Scr_Error(COM_ERR_3437,param_1,pcVar13);
+      sVar6 = Scr_GetConstString(scrContext,uVar3);
+      curveID = XAnimCurve_GetID(sVar6);
+      if (curveID == CURVE_ASSET_END) {
+        sVar6 = Scr_GetConstString(scrContext,uVar3);
+        SL_ConvertToString(sVar6);
+        pcVar9 = va("Invalid blend curve name \'%s\'");
+        Scr_Error(COM_ERR_3437,scrContext,pcVar9);
       }
-      iVar6 = iVar6 + 1;
+      iVar4 = iVar4 + 1;
     }
   }
-  if (sVar5 == 0) {
+  if (notifyName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x688,
                        ASSERT_TYPE_ASSERT,"(notifyName != ( static_cast< scr_string_t >( 0 ) ))",
                        "%s");
   }
-  pXVar12 = XAnimGetSubTreeAnims(pXVar10,XVar15);
-  bVar1 = XAnimHasTime(pXVar12,uVar17);
+  pXVar8 = XAnimGetSubTreeAnims(tree,subTreeID);
+  bVar1 = XAnimHasTime(pXVar8,animIndex);
   if (!bVar1) {
-    Scr_ParamError(COM_ERR_3495,param_1,1,"blended nonsynchronized animation has no concept of time"
-                  );
+    Scr_ParamError(COM_ERR_3495,scrContext,1,
+                   "blended nonsynchronized animation has no concept of time");
   }
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(pgVar9->s).number,iVar6 + 5);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,iVar4 + 5);
   if (bVar1) {
-    if (param_3 == 1) {
-      pcVar13 = "SetFlaggedAnim";
+    if (flags == 1) {
+      pcVar9 = "SetFlaggedAnim";
     }
-    else if (param_3 == 2) {
-      pcVar13 = "SetFlaggedAnimLimitedRestart";
+    else if (flags == 2) {
+      pcVar9 = "SetFlaggedAnimLimitedRestart";
     }
-    else if (param_3 == 3) {
-      pcVar13 = "SetFlaggedAnimRestart";
+    else if (flags == 3) {
+      pcVar9 = "SetFlaggedAnimRestart";
     }
     else {
-      if (param_3 != 0) {
+      if (flags != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x6a0,
                            ASSERT_TYPE_ASSERT,"(flags == 0)","%s");
       }
-      pcVar13 = "SetFlaggedAnimLimited";
+      pcVar9 = "SetFlaggedAnimLimited";
     }
-    pXVar12 = XAnimGetSubTreeAnims(pXVar10,XVar15);
-    DumpAnimCommandInternal(pcVar13,pXVar12,uVar17,-1,fVar20,fVar19,fVar18);
+    pXVar8 = XAnimGetSubTreeAnims(tree,subTreeID);
+    DumpAnimCommandInternal(pcVar9,pXVar8,animIndex,-1,weight,time,rate);
   }
-  pDVar14 = Com_GetServerDObjForEnt(pgVar9);
-  if (pDVar14 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_3496,param_1,"No model exists.");
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_3496,scrContext,"No model exists.");
   }
-  if (fVar20 == fVar21) {
+  if (weight == fVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x6ad,
                        ASSERT_TYPE_ASSERT,"(goalWeight)","%s");
   }
-  uVar4 = param_3 >> 1 & 1;
-  if ((param_3 & 1) == 0) {
-    iVar6 = XAnimSetGoalWeight(pDVar14,local_res20,XVar15,uVar17,fVar20,fVar19,fVar18,sVar5,0,uVar4,
-                               XVar3,(XModelNameMap *)0x0);
+  uVar3 = flags >> 1 & 1;
+  if ((flags & 1) == 0) {
+    iVar4 = XAnimSetGoalWeight(obj,local_res20,subTreeID,animIndex,weight,time,rate,notifyName,0,
+                               uVar3,curveID,(XModelNameMap *)0x0);
   }
   else {
-    iVar6 = XAnimSetCompleteGoalWeight
-                      (pDVar14,local_res20,XVar15,uVar17,fVar20,fVar19,fVar18,sVar5,0,uVar4,XVar3,
-                       (XModelNameMap *)0x0);
+    iVar4 = XAnimSetCompleteGoalWeight
+                      (obj,local_res20,subTreeID,animIndex,weight,time,rate,notifyName,0,uVar3,
+                       curveID,(XModelNameMap *)0x0);
   }
-  if (iVar6 == 0) {
-    G_FlagAnimForUpdate(pgVar9);
+  if (iVar4 == 0) {
+    G_FlagAnimForUpdate(ent);
   }
   else {
-    GScr_HandleAnimError(param_1,iVar6);
+    GScr_HandleAnimError(scrContext,iVar4);
   }
   return;
 }
@@ -2525,10 +2532,10 @@ void __cdecl GScr_SetFlaggedAnimInternal(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetFlaggedAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetFlaggedAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetFlaggedAnimInternal(param_1,param_2,1);
+  GScr_SetFlaggedAnimInternal(scrContext,entref,1);
   return;
 }
 
@@ -2543,10 +2550,10 @@ void __cdecl GScr_SetFlaggedAnim(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetFlaggedAnimLimited(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetFlaggedAnimLimited(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetFlaggedAnimInternal(param_1,param_2,0);
+  GScr_SetFlaggedAnimInternal(scrContext,entref,0);
   return;
 }
 
@@ -2561,10 +2568,10 @@ void __cdecl GScr_SetFlaggedAnimLimited(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetFlaggedAnimRestart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetFlaggedAnimRestart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetFlaggedAnimInternal(param_1,param_2,3);
+  GScr_SetFlaggedAnimInternal(scrContext,entref,3);
   return;
 }
 
@@ -2579,10 +2586,10 @@ void __cdecl GScr_SetFlaggedAnimRestart(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetFlaggedAnimLimitedRestart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetFlaggedAnimLimitedRestart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetFlaggedAnimInternal(param_1,param_2,2);
+  GScr_SetFlaggedAnimInternal(scrContext,entref,2);
   return;
 }
 
@@ -2609,26 +2616,26 @@ void __cdecl GScr_SetFlaggedAnimLimitedRestart(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_UseAnimTree(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_UseAnimTree(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
-  char *pcVar3;
+  gentity_s *ent;
+  char *error;
   scr_animtree_t local_res18 [2];
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3497,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3497,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar2 = GetEntity(param_2);
-  local_res18[0] = Scr_GetAnimTree(param_1,0);
-  if ((pgVar2->s).eType == ET_PLAYER) {
-    SL_ConvertToString(pgVar2->classname);
-    pcVar3 = va("cannot change the animtree of classname \'%s\'");
-    Scr_Error(COM_ERR_3498,param_1,pcVar3);
+  ent = GetEntity(entref);
+  local_res18[0] = Scr_GetAnimTree(scrContext,0);
+  if ((ent->s).eType == ET_PLAYER) {
+    SL_ConvertToString(ent->classname);
+    error = va("cannot change the animtree of classname \'%s\'");
+    Scr_Error(COM_ERR_3498,scrContext,error);
   }
-  GScr_Anim_SetAnimTree(param_1,pgVar2,local_res18);
+  GScr_Anim_SetAnimTree(scrContext,ent,local_res18);
   return;
 }
 
@@ -2655,25 +2662,25 @@ void __cdecl GScr_UseAnimTree(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_StopUseAnimTree(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_StopUseAnimTree(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
-  char *pcVar3;
+  gentity_s *ent;
+  char *error;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3499,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3499,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar2 = GetEntity(param_2);
-  if ((pgVar2->s).eType == ET_PLAYER) {
-    SL_ConvertToString(pgVar2->classname);
-    pcVar3 = va("cannot change the animtree of classname \'%s\'");
-    Scr_Error(COM_ERR_3500,param_1,pcVar3);
+  ent = GetEntity(entref);
+  if ((ent->s).eType == ET_PLAYER) {
+    SL_ConvertToString(ent->classname);
+    error = va("cannot change the animtree of classname \'%s\'");
+    Scr_Error(COM_ERR_3500,scrContext,error);
   }
   Com_Printf(0x12,"StopUseAnimTree called on ent %i of type %i\n");
-  GScr_Anim_SetAnimTree(param_1,pgVar2,(scr_animtree_t *)0x0);
+  GScr_Anim_SetAnimTree(scrContext,ent,(scr_animtree_t *)0x0);
   return;
 }
 
@@ -2700,21 +2707,21 @@ void __cdecl GScr_StopUseAnimTree(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_IsAnimLooping(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_IsAnimLooping(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
-  XAnimTree *pXVar3;
-  scr_anim_t sVar4;
-  XAnim_s *pXVar5;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar2;
+  XAnim_s *anims;
   
-  pgVar2 = GetEntity(param_2);
-  pXVar3 = GScr_GetEntAnimTree(pgVar2);
-  sVar4 = Scr_GetAnim(param_1,0,pXVar3);
-  pXVar5 = XAnimGetAnims(pXVar3);
-  bVar1 = XAnimIsLooped(pXVar5,(uint)sVar4.field0_0x0._s_0 & 0xffff);
-  Scr_AddInt(param_1,(uint)bVar1);
+  ent = GetEntity(entref);
+  tree = GScr_GetEntAnimTree(ent);
+  sVar2 = Scr_GetAnim(scrContext,0,tree);
+  anims = XAnimGetAnims(tree);
+  bVar1 = XAnimIsLooped(anims,(uint)sVar2.field0_0x0._s_0 & 0xffff);
+  Scr_AddInt(scrContext,(uint)bVar1);
   return;
 }
 
@@ -2752,7 +2759,7 @@ void __cdecl GScr_IsAnimLooping(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
@@ -2760,103 +2767,103 @@ void __cdecl GScr_SetAnimTime(scrContext_t *param_1,scr_entref_t param_2)
   uint uVar3;
   uint uVar4;
   int iVar5;
-  gentity_s *pgVar6;
-  XAnimTree *pXVar7;
-  scr_anim_t sVar8;
-  XAnim_s *pXVar9;
-  scrContext_t *psVar10;
-  ComErrorCode CVar11;
-  XAnimSubTreeID XVar12;
-  uint uVar13;
-  uint uVar14;
-  int iVar15;
-  char *pcVar16;
-  float fVar17;
-  float fVar18;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar6;
+  XAnim_s *pXVar7;
+  scrContext_t *scrContext_00;
+  ComErrorCode uniqueErrorCode;
+  XAnimSubTreeID subTreeID;
+  uint uVar8;
+  uint animIndex;
+  int iVar9;
+  char *error;
+  float time;
+  float fVar10;
   scr_anim_t_u_0 local_res18;
   char *local_res20;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3501,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3501,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar6 = GetEntity(param_2);
-  fVar18 = 0.0;
-  fVar17 = 0.0;
-  pXVar7 = GScr_GetEntAnimTree(pgVar6);
-  uVar3 = Scr_GetNumParam(param_1);
+  ent = GetEntity(entref);
+  fVar10 = 0.0;
+  time = 0.0;
+  tree = GScr_GetEntAnimTree(ent);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 1) {
     if (2 < uVar3 - 2) {
-      Scr_Error(COM_ERR_3502,param_1,"too many parameters");
+      Scr_Error(COM_ERR_3502,scrContext,"too many parameters");
     }
-    fVar17 = Scr_GetFloat(param_1,1);
-    if (fVar18 <= fVar17) {
-      if (fVar17 <= 1.0) goto LAB_140a4e0d4;
-      fVar17 = 1.0;
-      pcVar16 = "must be < 1";
-      CVar11 = COM_ERR_3504;
+    time = Scr_GetFloat(scrContext,1);
+    if (fVar10 <= time) {
+      if (time <= 1.0) goto LAB_140a4e0d4;
+      time = 1.0;
+      error = "must be < 1";
+      uniqueErrorCode = COM_ERR_3504;
     }
     else {
-      fVar17 = 0.0;
-      pcVar16 = "must be > 0";
-      CVar11 = COM_ERR_3503;
+      time = 0.0;
+      error = "must be > 0";
+      uniqueErrorCode = COM_ERR_3503;
     }
-    Scr_ParamError(CVar11,param_1,1,pcVar16);
+    Scr_ParamError(uniqueErrorCode,scrContext,1,error);
   }
 LAB_140a4e0d4:
-  sVar8 = Scr_GetAnim(param_1,0,pXVar7);
-  uVar13 = (uint)sVar8.field0_0x0._s_0 & 0xffff;
-  XVar12 = XANIM_SUBTREE_DEFAULT;
-  uVar4 = Scr_GetNumParam(param_1);
-  iVar15 = 0;
+  sVar6 = Scr_GetAnim(scrContext,0,tree);
+  uVar8 = (uint)sVar6.field0_0x0._s_0 & 0xffff;
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar4 = Scr_GetNumParam(scrContext);
+  iVar9 = 0;
   uVar3 = 0;
-  uVar14 = uVar13;
+  animIndex = uVar8;
   if (2 < uVar4) {
-    VVar2 = Scr_GetType(param_1,2);
-    iVar15 = 0;
+    VVar2 = Scr_GetType(scrContext,2);
+    iVar9 = 0;
     if (VVar2 == VAR_ANIMATION) {
-      local_res18 = (scr_anim_t_u_0)Scr_GetAnim(param_1,2,(XAnimTree *)0x0);
+      local_res18 = (scr_anim_t_u_0)Scr_GetAnim(scrContext,2,(XAnimTree *)0x0);
       if (local_res18._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                            ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
       }
-      uVar14 = (uint)local_res18._s_0 & 0xffff;
-      pXVar9 = Scr_GetAnims(param_1,(uint)local_res18._2_2_);
-      if (pXVar9->size <= uVar14) {
+      animIndex = (uint)local_res18._s_0 & 0xffff;
+      pXVar7 = Scr_GetAnims(scrContext,(uint)local_res18._2_2_);
+      if (pXVar7->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
       }
-      XVar12 = pXVar9->subTreeID;
-      if (XVar12 == XANIM_SUBTREE_DEFAULT) {
+      subTreeID = pXVar7->subTreeID;
+      if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                            ASSERT_TYPE_ASSERT,
                            "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
       }
-      iVar15 = 1;
-      uVar3 = uVar13;
+      iVar9 = 1;
+      uVar3 = uVar8;
     }
   }
-  pXVar9 = XAnimGetSubTreeAnims(pXVar7,XVar12);
-  iVar5 = XAnimIsLeafNode(pXVar9,uVar14);
+  pXVar7 = XAnimGetSubTreeAnims(tree,subTreeID);
+  iVar5 = XAnimIsLeafNode(pXVar7,animIndex);
   if (iVar5 == 0) {
-    Scr_ParamError(COM_ERR_3505,param_1,0,"not a leaf animation");
+    Scr_ParamError(COM_ERR_3505,scrContext,0,"not a leaf animation");
   }
-  if (fVar17 == 1.0) {
-    bVar1 = XAnimIsLooped(pXVar9,uVar14);
+  if (time == 1.0) {
+    bVar1 = XAnimIsLooped(pXVar7,animIndex);
     if (bVar1) {
-      Scr_ParamError(COM_ERR_3506,param_1,1,"cannot set time 1 on looping animation");
+      Scr_ParamError(COM_ERR_3506,scrContext,1,"cannot set time 1 on looping animation");
     }
   }
-  XAnimSetTime(pXVar7,uVar3,XVar12,uVar14,fVar17);
-  G_FlagAnimForUpdate(pgVar6);
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(pgVar6->s).number,iVar15 + 2);
+  XAnimSetTime(tree,uVar3,subTreeID,animIndex,time);
+  G_FlagAnimForUpdate(ent);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,iVar9 + 2);
   if (bVar1) {
-    psVar10 = ScriptContext_Server();
-    Scr_GetLastScriptPlace(psVar10,(int *)&local_res18.linkPointer,&local_res20);
-    XAnimGetAnimDebugName(pXVar9,uVar14);
+    scrContext_00 = ScriptContext_Server();
+    Scr_GetLastScriptPlace(scrContext_00,(int *)&local_res18.linkPointer,&local_res20);
+    XAnimGetAnimDebugName(pXVar7,animIndex);
     Com_Printf(0x13,"^3%s  ^7time=^5%.2f  ^7level time:%d  %s:%d   %s\n");
   }
   return;
@@ -2896,82 +2903,82 @@ LAB_140a4e0d4:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimRate(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimRate(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   VariableType VVar2;
   uint uVar3;
   uint uVar4;
-  gentity_s *pgVar5;
-  XAnimTree *pXVar6;
-  scr_anim_t sVar7;
-  XAnim_s *pXVar8;
-  scrContext_t *psVar9;
-  XAnimSubTreeID XVar10;
-  int iVar11;
-  uint uVar12;
-  uint uVar13;
-  float fVar14;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar5;
+  XAnim_s *pXVar6;
+  scrContext_t *scrContext_00;
+  XAnimSubTreeID subTreeID;
+  int iVar7;
+  uint uVar8;
+  uint animIndex;
+  float rate;
   scr_anim_t_u_0 local_res18;
   char *local_res20;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3507,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3507,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (1 < uVar3) {
-    uVar3 = Scr_GetNumParam(param_1);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 < 5) goto LAB_140a4e472;
   }
-  Scr_Error(COM_ERR_3508,param_1,"incorrect number of parameters");
+  Scr_Error(COM_ERR_3508,scrContext,"incorrect number of parameters");
 LAB_140a4e472:
-  fVar14 = Scr_GetFloat(param_1,1);
-  pgVar5 = GetEntity(param_2);
-  pXVar6 = GScr_GetEntAnimTree(pgVar5);
-  sVar7 = Scr_GetAnim(param_1,0,pXVar6);
-  uVar12 = (uint)sVar7.field0_0x0._s_0 & 0xffff;
-  XVar10 = XANIM_SUBTREE_DEFAULT;
-  uVar4 = Scr_GetNumParam(param_1);
+  rate = Scr_GetFloat(scrContext,1);
+  ent = GetEntity(entref);
+  tree = GScr_GetEntAnimTree(ent);
+  sVar5 = Scr_GetAnim(scrContext,0,tree);
+  uVar8 = (uint)sVar5.field0_0x0._s_0 & 0xffff;
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar4 = Scr_GetNumParam(scrContext);
   uVar3 = 0;
-  iVar11 = 0;
-  uVar13 = uVar12;
+  iVar7 = 0;
+  animIndex = uVar8;
   if (2 < uVar4) {
-    VVar2 = Scr_GetType(param_1,2);
-    iVar11 = 0;
+    VVar2 = Scr_GetType(scrContext,2);
+    iVar7 = 0;
     if (VVar2 == VAR_ANIMATION) {
-      local_res18 = (scr_anim_t_u_0)Scr_GetAnim(param_1,2,(XAnimTree *)0x0);
+      local_res18 = (scr_anim_t_u_0)Scr_GetAnim(scrContext,2,(XAnimTree *)0x0);
       if (local_res18._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                            ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
       }
-      uVar13 = (uint)local_res18._s_0 & 0xffff;
-      pXVar8 = Scr_GetAnims(param_1,(uint)local_res18._2_2_);
-      if (pXVar8->size <= uVar13) {
+      animIndex = (uint)local_res18._s_0 & 0xffff;
+      pXVar6 = Scr_GetAnims(scrContext,(uint)local_res18._2_2_);
+      if (pXVar6->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
       }
-      XVar10 = pXVar8->subTreeID;
-      if (XVar10 == XANIM_SUBTREE_DEFAULT) {
+      subTreeID = pXVar6->subTreeID;
+      if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                            ASSERT_TYPE_ASSERT,
                            "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
       }
-      iVar11 = 1;
-      uVar3 = uVar12;
+      iVar7 = 1;
+      uVar3 = uVar8;
     }
   }
-  XAnimSetAnimRate(pXVar6,uVar3,XVar10,uVar13,fVar14);
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(pgVar5->s).number,iVar11 + 2);
+  XAnimSetAnimRate(tree,uVar3,subTreeID,animIndex,rate);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,iVar7 + 2);
   if (bVar1) {
-    pXVar8 = XAnimGetSubTreeAnims(pXVar6,XVar10);
-    psVar9 = ScriptContext_Server();
-    Scr_GetLastScriptPlace(psVar9,(int *)&local_res18.linkPointer,&local_res20);
-    XAnimGetAnimDebugName(pXVar8,uVar13);
+    pXVar6 = XAnimGetSubTreeAnims(tree,subTreeID);
+    scrContext_00 = ScriptContext_Server();
+    Scr_GetLastScriptPlace(scrContext_00,(int *)&local_res18.linkPointer,&local_res20);
+    XAnimGetAnimDebugName(pXVar6,animIndex);
     Com_Printf(0x13,"^3%s  ^7rate=^5%.2f  ^7level time:%d  %s:%d   %s\n");
   }
   return;
@@ -3012,90 +3019,90 @@ LAB_140a4e472:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimBlendCurve(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimBlendCurve(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   VariableType VVar2;
-  XAnimCurveID XVar3;
+  XAnimCurveID curveID;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  scr_string_t sVar6;
-  XAnimTree *pXVar7;
-  scr_anim_t sVar8;
-  XAnim_s *pXVar9;
-  char *pcVar10;
-  scrContext_t *psVar11;
-  int iVar12;
-  XAnimSubTreeID XVar13;
-  uint uVar14;
-  uint uVar15;
+  scr_string_t curveName;
+  XAnimTree *tree;
+  scr_anim_t sVar5;
+  XAnim_s *pXVar6;
+  char *error;
+  scrContext_t *scrContext_00;
+  int iVar7;
+  XAnimSubTreeID subTreeID;
+  uint uVar8;
+  uint animIndex;
   scr_anim_t_u_0 local_res18;
   gentity_s *local_res20;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3509,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3509,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  if (1 < uVar4) {
-    uVar4 = Scr_GetNumParam(param_1);
-    if (uVar4 < 5) goto LAB_140a4e79a;
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (1 < uVar3) {
+    uVar3 = Scr_GetNumParam(scrContext);
+    if (uVar3 < 5) goto LAB_140a4e79a;
   }
-  Scr_Error(COM_ERR_3510,param_1,"incorrect number of parameters");
+  Scr_Error(COM_ERR_3510,scrContext,"incorrect number of parameters");
 LAB_140a4e79a:
-  local_res20 = GetEntity(param_2);
-  pXVar7 = GScr_GetEntAnimTree(local_res20);
-  sVar8 = Scr_GetAnim(param_1,0,pXVar7);
-  uVar14 = (uint)sVar8.field0_0x0._s_0 & 0xffff;
-  XVar13 = XANIM_SUBTREE_DEFAULT;
-  uVar5 = Scr_GetNumParam(param_1);
-  iVar12 = 0;
-  uVar4 = 0;
-  uVar15 = uVar14;
-  if (2 < uVar5) {
-    VVar2 = Scr_GetType(param_1,2);
-    iVar12 = 0;
+  local_res20 = GetEntity(entref);
+  tree = GScr_GetEntAnimTree(local_res20);
+  sVar5 = Scr_GetAnim(scrContext,0,tree);
+  uVar8 = (uint)sVar5.field0_0x0._s_0 & 0xffff;
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar4 = Scr_GetNumParam(scrContext);
+  iVar7 = 0;
+  uVar3 = 0;
+  animIndex = uVar8;
+  if (2 < uVar4) {
+    VVar2 = Scr_GetType(scrContext,2);
+    iVar7 = 0;
     if (VVar2 == VAR_ANIMATION) {
-      local_res18 = (scr_anim_t_u_0)Scr_GetAnim(param_1,2,(XAnimTree *)0x0);
+      local_res18 = (scr_anim_t_u_0)Scr_GetAnim(scrContext,2,(XAnimTree *)0x0);
       if (local_res18._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                            ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
       }
-      uVar15 = (uint)local_res18._s_0 & 0xffff;
-      pXVar9 = Scr_GetAnims(param_1,(uint)local_res18._2_2_);
-      if (pXVar9->size <= uVar15) {
+      animIndex = (uint)local_res18._s_0 & 0xffff;
+      pXVar6 = Scr_GetAnims(scrContext,(uint)local_res18._2_2_);
+      if (pXVar6->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
       }
-      XVar13 = pXVar9->subTreeID;
-      if (XVar13 == XANIM_SUBTREE_DEFAULT) {
+      subTreeID = pXVar6->subTreeID;
+      if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                            ASSERT_TYPE_ASSERT,
                            "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
       }
-      iVar12 = 1;
-      uVar4 = uVar14;
+      iVar7 = 1;
+      uVar3 = uVar8;
     }
   }
-  sVar6 = Scr_GetConstString(param_1,1);
-  XVar3 = XAnimCurve_GetID(sVar6);
-  if (XVar3 == CURVE_ASSET_END) {
-    SL_ConvertToString(sVar6);
-    pcVar10 = va("SetAnimBlendCurve: could not find curve \'%s\'\n");
-    Scr_Error(COM_ERR_3511,param_1,pcVar10);
+  curveName = Scr_GetConstString(scrContext,1);
+  curveID = XAnimCurve_GetID(curveName);
+  if (curveID == CURVE_ASSET_END) {
+    SL_ConvertToString(curveName);
+    error = va("SetAnimBlendCurve: could not find curve \'%s\'\n");
+    Scr_Error(COM_ERR_3511,scrContext,error);
   }
-  XAnimSetAnimCurve(pXVar7,uVar4,XVar13,uVar15,XVar3);
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(local_res20->s).number,iVar12 + 2);
+  XAnimSetAnimCurve(tree,uVar3,subTreeID,animIndex,curveID);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(local_res20->s).number,iVar7 + 2);
   if (bVar1) {
-    SL_ConvertToString(sVar6);
-    pXVar9 = XAnimGetSubTreeAnims(pXVar7,XVar13);
-    psVar11 = ScriptContext_Server();
-    Scr_GetLastScriptPlace(psVar11,(int *)&local_res18.linkPointer,(char **)&local_res20);
-    XAnimGetAnimDebugName(pXVar9,uVar15);
+    SL_ConvertToString(curveName);
+    pXVar6 = XAnimGetSubTreeAnims(tree,subTreeID);
+    scrContext_00 = ScriptContext_Server();
+    Scr_GetLastScriptPlace(scrContext_00,(int *)&local_res18.linkPointer,(char **)&local_res20);
+    XAnimGetAnimDebugName(pXVar6,animIndex);
     Com_Printf(0x13,"^3%s  ^7curve=^5\'%s\'  ^7level time:%d  %s:%d   %s\n");
   }
   return;
@@ -3137,16 +3144,16 @@ LAB_140a4e79a:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_SetCustomNodeGameParameter(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetCustomNodeGameParameter(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   VariableType VVar2;
   uint uVar3;
-  scr_string_t sVar4;
-  gentity_s *pgVar5;
-  DObj *pDVar6;
-  float fVar7;
+  scr_string_t name;
+  gentity_s *ent;
+  DObj *obj;
+  float value;
   undefined1 auStack_58 [32];
   vec3_t local_38;
   ulonglong local_28;
@@ -3154,32 +3161,32 @@ void __cdecl GScr_SetCustomNodeGameParameter(scrContext_t *param_1,scr_entref_t 
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3512,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3512,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar5 = GetEntity(param_2);
-  uVar3 = Scr_GetNumParam(param_1);
+  ent = GetEntity(entref);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 2) {
-    Scr_Error(COM_ERR_3513,param_1,"Invalid number of parameters.");
+    Scr_Error(COM_ERR_3513,scrContext,"Invalid number of parameters.");
   }
-  sVar4 = Scr_GetConstLowercaseString(param_1,0);
-  VVar2 = Scr_GetType(param_1,1);
-  if (sVar4 == 0) {
-    Scr_Error(COM_ERR_3514,param_1,"Invalid parameter name.");
+  name = Scr_GetConstLowercaseString(scrContext,0);
+  VVar2 = Scr_GetType(scrContext,1);
+  if (name == 0) {
+    Scr_Error(COM_ERR_3514,scrContext,"Invalid parameter name.");
   }
-  pDVar6 = Com_GetServerDObjForEnt(pgVar5);
-  if (pDVar6 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_3515,param_1,"No model exists.");
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_3515,scrContext,"No model exists.");
   }
   if (VVar2 == VAR_VECTOR) {
-    Scr_GetVector(param_1,1,&local_38);
-    XAnimSetVec3GameParameterByName(pDVar6,sVar4,&local_38);
+    Scr_GetVector(scrContext,1,&local_38);
+    XAnimSetVec3GameParameterByName(obj,name,&local_38);
   }
   else if ((byte)(VVar2 - VAR_END_REF) < 2) {
-    fVar7 = Scr_GetFloat(param_1,1);
-    XAnimSetFloatGameParameterByName(pDVar6,sVar4,fVar7);
+    value = Scr_GetFloat(scrContext,1);
+    XAnimSetFloatGameParameterByName(obj,name,value);
   }
   else {
-    Scr_Error(COM_ERR_3516,param_1,"Invalid value.");
+    Scr_Error(COM_ERR_3516,scrContext,"Invalid value.");
   }
   return;
 }
@@ -3218,43 +3225,43 @@ void __cdecl GScr_SetCustomNodeGameParameter(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_SetCustomNodeGameParameterByte(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetCustomNodeGameParameterByte(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   VariableType VVar2;
   uint uVar3;
-  scr_string_t sVar4;
-  gentity_s *pgVar5;
-  DObj *pDVar6;
+  scr_string_t name;
+  gentity_s *ent;
+  DObj *obj;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_5894,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_5894,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar5 = GetEntity(param_2);
-  uVar3 = Scr_GetNumParam(param_1);
+  ent = GetEntity(entref);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 2) {
-    Scr_Error(COM_ERR_5700,param_1,"Invalid number of parameters.");
+    Scr_Error(COM_ERR_5700,scrContext,"Invalid number of parameters.");
   }
-  sVar4 = Scr_GetConstLowercaseString(param_1,0);
-  VVar2 = Scr_GetType(param_1,1);
-  if (sVar4 == 0) {
-    Scr_Error(COM_ERR_5701,param_1,"Invalid parameter name.");
+  name = Scr_GetConstLowercaseString(scrContext,0);
+  VVar2 = Scr_GetType(scrContext,1);
+  if (name == 0) {
+    Scr_Error(COM_ERR_5701,scrContext,"Invalid parameter name.");
   }
-  pDVar6 = Com_GetServerDObjForEnt(pgVar5);
-  if (pDVar6 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_5702,param_1,"No model exists.");
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_5702,scrContext,"No model exists.");
   }
   if (VVar2 == VAR_INTEGER) {
-    uVar3 = Scr_GetInt(param_1,1);
+    uVar3 = Scr_GetInt(scrContext,1);
     if (0xff < uVar3) {
-      Scr_Error(COM_ERR_5703,param_1,"Byte value must be between 0 and 255");
+      Scr_Error(COM_ERR_5703,scrContext,"Byte value must be between 0 and 255");
     }
-    XAnimSetByteGameParameterByName(pDVar6,sVar4,(uchar)uVar3);
+    XAnimSetByteGameParameterByName(obj,name,(uchar)uVar3);
   }
   else {
-    Scr_Error(COM_ERR_5704,param_1,"Invalid value.  Must be an int between 0 and 255");
+    Scr_Error(COM_ERR_5704,scrContext,"Invalid value.  Must be an int between 0 and 255");
   }
   return;
 }
@@ -3294,154 +3301,154 @@ void __cdecl GScr_SetCustomNodeGameParameterByte(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimInternal(scrContext_t *param_1,scr_entref_t param_2,uint param_3)
+void __cdecl GScr_SetAnimInternal(scrContext_t *scrContext,scr_entref_t entref,uint flags)
 
 {
   bool bVar1;
   VariableType VVar2;
-  XAnimCurveID XVar3;
+  XAnimCurveID curveID;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  scr_string_t sVar6;
-  gentity_s *pgVar7;
-  XAnimTree *pXVar8;
-  scr_anim_t sVar9;
-  XAnim_s *pXVar10;
-  char *pcVar11;
-  DObj *pDVar12;
-  XAnimSubTreeID XVar13;
-  int iVar14;
-  uint uVar15;
-  uint uVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
+  scr_string_t sVar5;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar6;
+  XAnim_s *pXVar7;
+  char *pcVar8;
+  DObj *obj;
+  XAnimSubTreeID subTreeID;
+  int iVar9;
+  uint uVar10;
+  uint anim;
+  float rate;
+  float time;
+  float weight;
+  float fVar11;
   uint local_res18;
   
-  XVar3 = DEFAULT;
+  curveID = DEFAULT;
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3517,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3517,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar7 = GetEntity(param_2);
-  fVar19 = 1.0;
-  fVar18 = 0.2;
-  fVar17 = fVar19;
-  pXVar8 = GScr_GetEntAnimTree(pgVar7);
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar4 != 1) {
-    fVar20 = 0.0;
-    if (uVar4 != 2) {
-      if (uVar4 != 3) {
-        if (3 < uVar4 - 4) {
-          Scr_Error(COM_ERR_3518,param_1,"too many parameters");
+  ent = GetEntity(entref);
+  weight = 1.0;
+  time = 0.2;
+  rate = weight;
+  tree = GScr_GetEntAnimTree(ent);
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (uVar3 != 1) {
+    fVar11 = 0.0;
+    if (uVar3 != 2) {
+      if (uVar3 != 3) {
+        if (3 < uVar3 - 4) {
+          Scr_Error(COM_ERR_3518,scrContext,"too many parameters");
         }
-        fVar17 = Scr_GetFloat(param_1,3);
+        rate = Scr_GetFloat(scrContext,3);
       }
-      fVar18 = Scr_GetFloat(param_1,2);
-      if (fVar18 < fVar20) {
-        Scr_ParamError(COM_ERR_3519,param_1,2,"must set nonnegative goal time");
+      time = Scr_GetFloat(scrContext,2);
+      if (time < fVar11) {
+        Scr_ParamError(COM_ERR_3519,scrContext,2,"must set nonnegative goal time");
       }
     }
-    fVar19 = Scr_GetFloat(param_1,1);
-    if (fVar19 < fVar20) {
-      Scr_ParamError(COM_ERR_3520,param_1,1,"must set nonnegative weight");
+    weight = Scr_GetFloat(scrContext,1);
+    if (weight < fVar11) {
+      Scr_ParamError(COM_ERR_3520,scrContext,1,"must set nonnegative weight");
     }
   }
-  sVar9 = Scr_GetAnim(param_1,0,pXVar8);
-  uVar15 = (uint)sVar9.field0_0x0._s_0 & 0xffff;
-  iVar14 = 0;
+  sVar6 = Scr_GetAnim(scrContext,0,tree);
+  uVar10 = (uint)sVar6.field0_0x0._s_0 & 0xffff;
+  iVar9 = 0;
   local_res18 = 0;
-  XVar13 = XANIM_SUBTREE_DEFAULT;
-  uVar5 = Scr_GetNumParam(param_1);
-  uVar4 = 4;
-  uVar16 = uVar15;
-  if (4 < uVar5) {
-    VVar2 = Scr_GetType(param_1,4);
-    uVar4 = 4;
+  subTreeID = XANIM_SUBTREE_DEFAULT;
+  uVar4 = Scr_GetNumParam(scrContext);
+  uVar3 = 4;
+  anim = uVar10;
+  if (4 < uVar4) {
+    VVar2 = Scr_GetType(scrContext,4);
+    uVar3 = 4;
     if (VVar2 == VAR_ANIMATION) {
-      sVar9 = Scr_GetAnim(param_1,4,(XAnimTree *)0x0);
-      if (sVar9.field0_0x0._2_2_ == 0) {
+      sVar6 = Scr_GetAnim(scrContext,4,(XAnimTree *)0x0);
+      if (sVar6.field0_0x0._2_2_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x44,
                            ASSERT_TYPE_ASSERT,"(anim.tree)","%s");
       }
-      uVar16 = (uint)sVar9.field0_0x0._s_0 & 0xffff;
-      pXVar10 = Scr_GetAnims(param_1,(uint)sVar9.field0_0x0._2_2_);
-      if (pXVar10->size <= uVar16) {
+      anim = (uint)sVar6.field0_0x0._s_0 & 0xffff;
+      pXVar7 = Scr_GetAnims(scrContext,(uint)sVar6.field0_0x0._2_2_);
+      if (pXVar7->size <= anim) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"(anim.index < anims->size)","%s");
       }
-      XVar13 = pXVar10->subTreeID;
-      if (XVar13 == XANIM_SUBTREE_DEFAULT) {
+      subTreeID = pXVar7->subTreeID;
+      if (subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x4c,
                            ASSERT_TYPE_ASSERT,
                            "(*outSubTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
       }
-      iVar14 = 1;
-      uVar4 = 5;
-      local_res18 = uVar15;
+      iVar9 = 1;
+      uVar3 = 5;
+      local_res18 = uVar10;
     }
   }
-  uVar5 = Scr_GetNumParam(param_1);
-  if (uVar4 < uVar5) {
-    VVar2 = Scr_GetType(param_1,uVar4);
+  uVar4 = Scr_GetNumParam(scrContext);
+  if (uVar3 < uVar4) {
+    VVar2 = Scr_GetType(scrContext,uVar3);
     if (VVar2 == VAR_STRING) {
-      sVar6 = Scr_GetConstString(param_1,uVar4);
-      XVar3 = XAnimCurve_GetID(sVar6);
-      if (XVar3 == CURVE_ASSET_END) {
-        sVar6 = Scr_GetConstString(param_1,uVar4);
-        SL_ConvertToString(sVar6);
-        pcVar11 = va("Invalid blend curve name \'%s\'");
-        Scr_Error(COM_ERR_3437,param_1,pcVar11);
+      sVar5 = Scr_GetConstString(scrContext,uVar3);
+      curveID = XAnimCurve_GetID(sVar5);
+      if (curveID == CURVE_ASSET_END) {
+        sVar5 = Scr_GetConstString(scrContext,uVar3);
+        SL_ConvertToString(sVar5);
+        pcVar8 = va("Invalid blend curve name \'%s\'");
+        Scr_Error(COM_ERR_3437,scrContext,pcVar8);
       }
-      iVar14 = iVar14 + 1;
+      iVar9 = iVar9 + 1;
     }
   }
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(pgVar7->s).number,iVar14 + 4);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,iVar9 + 4);
   if (bVar1) {
-    if (param_3 == 1) {
-      pcVar11 = "SetAnim";
+    if (flags == 1) {
+      pcVar8 = "SetAnim";
     }
-    else if (param_3 == 2) {
-      pcVar11 = "SetAnimLimitedRestart";
+    else if (flags == 2) {
+      pcVar8 = "SetAnimLimitedRestart";
     }
-    else if (param_3 == 3) {
-      pcVar11 = "SetAnimRestart";
+    else if (flags == 3) {
+      pcVar8 = "SetAnimRestart";
     }
     else {
-      if (param_3 != 0) {
+      if (flags != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x90e,
                            ASSERT_TYPE_ASSERT,"(flags == 0)","%s");
       }
-      pcVar11 = "SetAnimLimited";
+      pcVar8 = "SetAnimLimited";
     }
-    pXVar10 = XAnimGetSubTreeAnims(pXVar8,XVar13);
-    DumpAnimCommandInternal(pcVar11,pXVar10,uVar16,-1,fVar19,fVar18,fVar17);
+    pXVar7 = XAnimGetSubTreeAnims(tree,subTreeID);
+    DumpAnimCommandInternal(pcVar8,pXVar7,anim,-1,weight,time,rate);
   }
-  pDVar12 = Com_GetServerDObjForEnt(pgVar7);
-  if (pDVar12 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_3521,param_1,"No model exists.");
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_3521,scrContext,"No model exists.");
   }
-  uVar4 = param_3 >> 1 & 1;
-  if ((param_3 & 1) == 0) {
-    iVar14 = XAnimSetGoalWeight(pDVar12,local_res18,XVar13,uVar16,fVar19,fVar18,fVar17,0,0,uVar4,
-                                XVar3,(XModelNameMap *)0x0);
+  uVar3 = flags >> 1 & 1;
+  if ((flags & 1) == 0) {
+    iVar9 = XAnimSetGoalWeight(obj,local_res18,subTreeID,anim,weight,time,rate,0,0,uVar3,curveID,
+                               (XModelNameMap *)0x0);
   }
   else {
-    iVar14 = XAnimSetCompleteGoalWeight
-                       (pDVar12,local_res18,XVar13,uVar16,fVar19,fVar18,fVar17,0,0,uVar4,XVar3,
-                        (XModelNameMap *)0x0);
+    iVar9 = XAnimSetCompleteGoalWeight
+                      (obj,local_res18,subTreeID,anim,weight,time,rate,0,0,uVar3,curveID,
+                       (XModelNameMap *)0x0);
   }
-  if (iVar14 == 0) {
-    G_FlagAnimForUpdate(pgVar7);
+  if (iVar9 == 0) {
+    G_FlagAnimForUpdate(ent);
     return;
   }
-  GScr_HandleAnimError(param_1,iVar14);
+  GScr_HandleAnimError(scrContext,iVar9);
   return;
 }
 
@@ -3456,10 +3463,10 @@ void __cdecl GScr_SetAnimInternal(scrContext_t *param_1,scr_entref_t param_2,uin
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetAnimInternal(param_1,param_2,1);
+  GScr_SetAnimInternal(scrContext,entref,1);
   return;
 }
 
@@ -3474,10 +3481,10 @@ void __cdecl GScr_SetAnim(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimLimited(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimLimited(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetAnimInternal(param_1,param_2,0);
+  GScr_SetAnimInternal(scrContext,entref,0);
   return;
 }
 
@@ -3492,10 +3499,10 @@ void __cdecl GScr_SetAnimLimited(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimRestart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimRestart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetAnimInternal(param_1,param_2,3);
+  GScr_SetAnimInternal(scrContext,entref,3);
   return;
 }
 
@@ -3510,10 +3517,10 @@ void __cdecl GScr_SetAnimRestart(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetAnimLimitedRestart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetAnimLimitedRestart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScr_SetAnimInternal(param_1,param_2,2);
+  GScr_SetAnimInternal(scrContext,entref,2);
   return;
 }
 
@@ -3539,57 +3546,56 @@ void __cdecl GScr_SetAnimLimitedRestart(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Anim_SetAnimTree(scrContext_t *param_1,gentity_s *param_2,scr_animtree_t *param_3)
+void __cdecl GScr_Anim_SetAnimTree(scrContext_t *scrContext,gentity_s *ent,scr_animtree_t *animtree)
 
 {
-  XAnimTree *pXVar1;
-  bool bVar2;
-  XAnim_s *pXVar3;
-  XAnimTree *pXVar4;
+  XAnimTree *tree;
+  bool bVar1;
+  XAnim_s *pXVar2;
+  XAnimTree *pXVar3;
   
-  bVar2 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
-  if (!bVar2) {
+  bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_animation.cpp",0x98e,
                        ASSERT_TYPE_ASSERT,
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_SCRIPTED_ANIMATION ) )"
                        ,"%s");
   }
-  bVar2 = Com_GameMode_SupportsFeature(VEHICLE_ALWAYS_LOADED_ANIMS);
-  if (bVar2) {
-    if (param_2 == (gentity_s *)0x0) {
+  bVar1 = Com_GameMode_SupportsFeature(VEHICLE_ALWAYS_LOADED_ANIMS);
+  if (bVar1) {
+    if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x77a,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    if (((param_2->s).eType - ET_HELICOPTER & 0xfffd) == 0) {
-      Scr_Error(COM_ERR_3522,param_1,
+    if (((ent->s).eType - ET_HELICOPTER & 0xfffd) == 0) {
+      Scr_Error(COM_ERR_3522,scrContext,
                 "Cannot set the animTree for a vehicle using the an always loaded .atr");
     }
   }
-  G_StopAnimScripted(param_2);
-  if (param_2->scripted == (EntityAnimScript *)0x0) {
-    pXVar1 = param_2->pAnimTree;
-    if (param_3 == (scr_animtree_t *)0x0) {
-      if (pXVar1 == (XAnimTree *)0x0) {
+  G_StopAnimScripted(ent);
+  if (ent->scripted == (EntityAnimScript *)0x0) {
+    tree = ent->pAnimTree;
+    if (animtree == (scr_animtree_t *)0x0) {
+      if (tree == (XAnimTree *)0x0) {
         return;
       }
-      pXVar4 = (XAnimTree *)0x0;
+      pXVar3 = (XAnimTree *)0x0;
     }
     else {
-      if ((pXVar1 != (XAnimTree *)0x0) && (pXVar3 = XAnimGetAnims(pXVar1), pXVar3 == param_3->anims)
-         ) {
+      if ((tree != (XAnimTree *)0x0) && (pXVar2 = XAnimGetAnims(tree), pXVar2 == animtree->anims)) {
         return;
       }
-      pXVar4 = Com_XAnimCreateSmallTree(param_3->anims,SERVER);
+      pXVar3 = Com_XAnimCreateSmallTree(animtree->anims,SERVER);
     }
-    param_2->pAnimTree = pXVar4;
-    G_UtilsSP_DObjUpdateAndKeepHiddenPartBits(param_2,(uint)(param_2->r).isLinked);
-    if (pXVar1 != (XAnimTree *)0x0) {
-      Com_XAnimFreeSmallTree(pXVar1);
+    ent->pAnimTree = pXVar3;
+    G_UtilsSP_DObjUpdateAndKeepHiddenPartBits(ent,(uint)(ent->r).isLinked);
+    if (tree != (XAnimTree *)0x0) {
+      Com_XAnimFreeSmallTree(tree);
     }
-    if ((param_2->s).eType == ET_TURRET) {
-      G_Turret_SetDObjTransferFlag(param_2);
+    if ((ent->s).eType == ET_TURRET) {
+      G_Turret_SetDObjTransferFlag(ent);
     }
     return;
   }
@@ -3605,14 +3611,14 @@ void __cdecl GScr_Anim_SetAnimTree(scrContext_t *param_1,gentity_s *param_2,scr_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-DumpAnimCommand(char *param_1,XAnimTree *param_2,uint param_3,int param_4,float param_5,
-               float param_6,float param_7)
+DumpAnimCommand(char *funcName,XAnimTree *tree,uint anim,int root,float weight,float time,float rate
+               )
 
 {
-  XAnim_s *pXVar1;
+  XAnim_s *treeanims;
   
-  pXVar1 = XAnimGetAnims(param_2);
-  DumpAnimCommandInternal(param_1,pXVar1,param_3,param_4,param_5,param_6,param_7);
+  treeanims = XAnimGetAnims(tree);
+  DumpAnimCommandInternal(funcName,treeanims,anim,root,weight,time,rate);
   return;
 }
 
@@ -3653,18 +3659,17 @@ DumpAnimCommand(char *param_1,XAnimTree *param_2,uint param_3,int param_4,float 
 
 void __cdecl
 DumpAnimCommandInternal
-          (char *param_1,XAnim_s *param_2,uint param_3,int param_4,float param_5,float param_6,
-          float param_7)
+          (char *funcName,XAnim_s *treeanims,uint anim,int root,float weight,float time,float rate)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   int local_28 [2];
   char *local_20;
   
   g_animSP_lastDumpCommandTime = level.time;
-  psVar1 = ScriptContext_Server();
-  Scr_GetLastScriptPlace(psVar1,local_28,&local_20);
-  XAnimGetAnimDebugName(param_2,param_3);
+  scrContext = ScriptContext_Server();
+  Scr_GetLastScriptPlace(scrContext,local_28,&local_20);
+  XAnimGetAnimDebugName(treeanims,anim);
   Com_Printf(0x13,
              "^3%s  ^7weight=^5%.3f ^7time=^5%.2f ^7rate=^5%.2f   ^7level time:%d  %s:%d   %s\n");
   return;
@@ -3703,17 +3708,16 @@ DumpAnimCommandInternal
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl
-DumpAnimSetTimeCommand(char *param_1,XAnim_s *param_2,uint param_3,int param_4,float param_5)
+void __cdecl DumpAnimSetTimeCommand(char *funcName,XAnim_s *treeanims,uint anim,int root,float time)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   int local_28 [2];
   char *local_20;
   
-  psVar1 = ScriptContext_Server();
-  Scr_GetLastScriptPlace(psVar1,local_28,&local_20);
-  XAnimGetAnimDebugName(param_2,param_3);
+  scrContext = ScriptContext_Server();
+  Scr_GetLastScriptPlace(scrContext,local_28,&local_20);
+  XAnimGetAnimDebugName(treeanims,anim);
   Com_Printf(0x13,"^3%s  ^7time=^5%.2f  ^7level time:%d  %s:%d   %s\n");
   return;
 }
@@ -3751,17 +3755,16 @@ DumpAnimSetTimeCommand(char *param_1,XAnim_s *param_2,uint param_3,int param_4,f
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl
-DumpAnimSetRateCommand(char *param_1,XAnim_s *param_2,uint param_3,int param_4,float param_5)
+void __cdecl DumpAnimSetRateCommand(char *funcName,XAnim_s *treeanims,uint anim,int root,float rate)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   int local_28 [2];
   char *local_20;
   
-  psVar1 = ScriptContext_Server();
-  Scr_GetLastScriptPlace(psVar1,local_28,&local_20);
-  XAnimGetAnimDebugName(param_2,param_3);
+  scrContext = ScriptContext_Server();
+  Scr_GetLastScriptPlace(scrContext,local_28,&local_20);
+  XAnimGetAnimDebugName(treeanims,anim);
   Com_Printf(0x13,"^3%s  ^7rate=^5%.2f  ^7level time:%d  %s:%d   %s\n");
   return;
 }
@@ -3800,16 +3803,16 @@ DumpAnimSetRateCommand(char *param_1,XAnim_s *param_2,uint param_3,int param_4,f
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-DumpAnimSetCurveCommand(char *param_1,XAnim_s *param_2,uint param_3,int param_4,char *param_5)
+DumpAnimSetCurveCommand(char *funcName,XAnim_s *treeanims,uint anim,int root,char *curveName)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   int local_28 [2];
   char *local_20;
   
-  psVar1 = ScriptContext_Server();
-  Scr_GetLastScriptPlace(psVar1,local_28,&local_20);
-  XAnimGetAnimDebugName(param_2,param_3);
+  scrContext = ScriptContext_Server();
+  Scr_GetLastScriptPlace(scrContext,local_28,&local_20);
+  XAnimGetAnimDebugName(treeanims,anim);
   Com_Printf(0x13,"^3%s  ^7curve=^5\'%s\'  ^7level time:%d  %s:%d   %s\n");
   return;
 }
@@ -3827,7 +3830,7 @@ DumpAnimSetCurveCommand(char *param_1,XAnim_s *param_2,uint param_3,int param_4,
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl ShouldDumpAnimCommand(scrContext_t *param_1,int param_2,uint param_3)
+bool __cdecl ShouldDumpAnimCommand(scrContext_t *scrContext,int entNum,uint verboseParamNumber)
 
 {
   dvar_t *pdVar1;
@@ -3854,20 +3857,20 @@ bool __cdecl ShouldDumpAnimCommand(scrContext_t *param_1,int param_2,uint param_
   Dvar_CheckFrontendServerThread(DVARINT_g_dumpAnimsCommands);
   iVar6 = (pdVar1->current).integer;
   if (bVar3 == false) {
-    uVar4 = Scr_GetNumParam(param_1);
-    if (uVar4 - 1 < param_3) goto LAB_140a53fad;
-    iVar5 = Scr_GetInt(param_1,param_3);
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (uVar4 - 1 < verboseParamNumber) goto LAB_140a53fad;
+    iVar5 = Scr_GetInt(scrContext,verboseParamNumber);
     if (iVar5 == 0) goto LAB_140a53fad;
   }
   else {
 LAB_140a53fad:
     g_animSP_commandCounter = g_animSP_commandCounter + 1;
   }
-  if (iVar6 == param_2) {
+  if (iVar6 == entNum) {
     if (bVar3 == false) {
-      uVar4 = Scr_GetNumParam(param_1);
-      if (param_3 <= uVar4 - 1) {
-        iVar6 = Scr_GetInt(param_1,param_3);
+      uVar4 = Scr_GetNumParam(scrContext);
+      if (verboseParamNumber <= uVar4 - 1) {
+        iVar6 = Scr_GetInt(scrContext,verboseParamNumber);
         if (iVar6 != 0) goto LAB_140a53fdd;
       }
     }
@@ -3890,14 +3893,14 @@ LAB_140a53fdd:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_HandleAnimError(scrContext_t *param_1,int param_2)
+void __cdecl GScr_HandleAnimError(scrContext_t *scrContext,int error)
 
 {
-  if (param_2 == 1) {
-    Scr_Error(COM_ERR_3523,param_1,"root anim is not an ancestor of the anim");
+  if (error == 1) {
+    Scr_Error(COM_ERR_3523,scrContext,"root anim is not an ancestor of the anim");
   }
-  else if (param_2 == 2) {
-    Scr_Error(COM_ERR_3524,param_1,"cannot flag anim since it has 0 effective goal weight");
+  else if (error == 2) {
+    Scr_Error(COM_ERR_3524,scrContext,"cannot flag anim since it has 0 effective goal weight");
     return;
   }
                     /* WARNING: Subroutine does not return */

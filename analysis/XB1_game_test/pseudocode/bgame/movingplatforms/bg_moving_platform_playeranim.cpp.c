@@ -8,21 +8,21 @@
 
 void __thiscall
 BGMovingPlatformPlayerAnim::PlayerAnimCachePosition
-          (BGMovingPlatformPlayerAnim *this,entityState_t *param_1,lerpFrame_t *param_2,
-          vec3_t *param_3,vec3_t *param_4)
+          (BGMovingPlatformPlayerAnim *this,entityState_t *es,lerpFrame_t *lf,
+          vec3_t *movingPlatformOrigin,vec3_t *movingPlatformAngles)
 
 {
   int iVar1;
   
-  iVar1 = BGMovingPlatforms::IsEntityOnMovingPlatform(param_1);
+  iVar1 = BGMovingPlatforms::IsEntityOnMovingPlatform(es);
   if (iVar1 != 0) {
     this->m_originValid = true;
-    (this->m_prevPlatformOrigin).v[0] = param_3->v[0];
-    (this->m_prevPlatformOrigin).v[1] = param_3->v[1];
-    (this->m_prevPlatformOrigin).v[2] = param_3->v[2];
-    (this->m_prevPlatformAngles).v[0] = param_4->v[0];
-    (this->m_prevPlatformAngles).v[1] = param_4->v[1];
-    (this->m_prevPlatformAngles).v[2] = param_4->v[2];
+    (this->m_prevPlatformOrigin).v[0] = movingPlatformOrigin->v[0];
+    (this->m_prevPlatformOrigin).v[1] = movingPlatformOrigin->v[1];
+    (this->m_prevPlatformOrigin).v[2] = movingPlatformOrigin->v[2];
+    (this->m_prevPlatformAngles).v[0] = movingPlatformAngles->v[0];
+    (this->m_prevPlatformAngles).v[1] = movingPlatformAngles->v[1];
+    (this->m_prevPlatformAngles).v[2] = movingPlatformAngles->v[2];
     return;
   }
   this->m_originValid = false;
@@ -42,24 +42,24 @@ BGMovingPlatformPlayerAnim::PlayerAnimCachePosition
 
 void __thiscall
 BGMovingPlatformPlayerAnim::PlayerAnimApplyRotation
-          (BGMovingPlatformPlayerAnim *this,entityState_t *param_1,vec3_t *param_2,
-          lerpFrame_t *param_3,vec3_t *param_4)
+          (BGMovingPlatformPlayerAnim *this,entityState_t *es,vec3_t *movingPlatformAngles,
+          lerpFrame_t *lf,vec3_t *outAngleDela)
 
 {
   float fVar1;
   int iVar2;
   
-  iVar2 = BGMovingPlatforms::IsEntityOnMovingPlatform(param_1);
+  iVar2 = BGMovingPlatforms::IsEntityOnMovingPlatform(es);
   if ((iVar2 != 0) && (this->m_originValid != false)) {
-    param_4->v[0] = param_2->v[0] - (this->m_prevPlatformAngles).v[0];
-    fVar1 = param_2->v[1] - (this->m_prevPlatformAngles).v[1];
-    param_4->v[1] = fVar1;
-    param_4->v[2] = param_2->v[2] - (this->m_prevPlatformAngles).v[2];
-    param_3->yawAngle = fVar1 + param_3->yawAngle;
+    outAngleDela->v[0] = movingPlatformAngles->v[0] - (this->m_prevPlatformAngles).v[0];
+    fVar1 = movingPlatformAngles->v[1] - (this->m_prevPlatformAngles).v[1];
+    outAngleDela->v[1] = fVar1;
+    outAngleDela->v[2] = movingPlatformAngles->v[2] - (this->m_prevPlatformAngles).v[2];
+    lf->yawAngle = fVar1 + lf->yawAngle;
     return;
   }
-  *(undefined8 *)param_4 = 0;
-  param_4->v[2] = 0.0;
+  *(undefined8 *)outAngleDela = 0;
+  outAngleDela->v[2] = 0.0;
   return;
 }
 

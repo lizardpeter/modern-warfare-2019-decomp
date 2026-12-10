@@ -9,7 +9,7 @@
 
 scr_anim_t __cdecl
 G_Animset_GetRandomAlias
-          (scr_string_t param_1,scr_string_t param_2,scr_string_t param_3,bool param_4)
+          (scr_string_t assetName,scr_string_t stateName,scr_string_t aliasName,bool frantic)
 
 {
   AnimsetAnim *pAVar1;
@@ -24,7 +24,7 @@ G_Animset_GetRandomAlias
   
   uVar5 = 0;
   local_28[0] = (AnimsetAlias *)0x0;
-  bVar2 = BG_Animset_GetCompleteAliasInfo(param_1,param_2,param_3,local_28);
+  bVar2 = BG_Animset_GetCompleteAliasInfo(assetName,stateName,aliasName,local_28);
   if (bVar2) {
     if (local_28[0] == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -32,8 +32,8 @@ G_Animset_GetRandomAlias
                          ASSERT_TYPE_ASSERT,"(alias)","%s");
     }
     fVar8 = 0.0;
-    if (param_4) {
-      pAVar3 = Animset_Find(param_1);
+    if (frantic) {
+      pAVar3 = Animset_Find(assetName);
       if ((pAVar3 == (Animset *)0x0) || (pAVar3->mode != ASM_MODE_AI)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_animset_util.cpp",0x12,
@@ -112,7 +112,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __cdecl
-G_Animset_GetIndexOfRandomAnimFromAlias(Animset *param_1,AnimsetState *param_2,scr_string_t param_3)
+G_Animset_GetIndexOfRandomAnimFromAlias
+          (Animset *pAnimset,AnimsetState *pState,scr_string_t aliasName)
 
 {
   AnimsetAlias *pAVar1;
@@ -125,13 +126,13 @@ G_Animset_GetIndexOfRandomAnimFromAlias(Animset *param_1,AnimsetState *param_2,s
   float fVar8;
   float fVar9;
   
-  if ((param_1 != (Animset *)0x0) && (param_2 != (AnimsetState *)0x0)) {
+  if ((pAnimset != (Animset *)0x0) && (pState != (AnimsetState *)0x0)) {
     iVar7 = 0;
     uVar6 = 0;
-    if (param_2->numAnimAliases != 0) {
+    if (pState->numAnimAliases != 0) {
       do {
-        pAVar1 = param_2->animAliases;
-        if (pAVar1[uVar6].name == param_3) {
+        pAVar1 = pState->animAliases;
+        if (pAVar1[uVar6].name == aliasName) {
           uVar5 = pAVar1[uVar6].numAnims;
           fVar8 = G_flrand(0.0,1.0);
           iVar4 = 0;
@@ -149,16 +150,16 @@ G_Animset_GetIndexOfRandomAnimFromAlias(Animset *param_1,AnimsetState *param_2,s
               pfVar2 = pfVar2 + 6;
             } while (lVar3 < (int)uVar5);
             if (0 < (int)uVar5) {
-              SL_ConvertToString(param_3);
-              SL_ConvertToString(param_2->name);
+              SL_ConvertToString(aliasName);
+              SL_ConvertToString(pState->name);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_animset_util.cpp",
                                  0x58,ASSERT_TYPE_ASSERT,"",
                                  "animset %s state %s alias %s has bad weights!");
             }
           }
-          SL_ConvertToString(param_3);
-          SL_ConvertToString(param_2->name);
+          SL_ConvertToString(aliasName);
+          SL_ConvertToString(pState->name);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_animset_util.cpp",0x57,
                              ASSERT_TYPE_ASSERT,"(numAnims > 0)",
@@ -167,7 +168,7 @@ G_Animset_GetIndexOfRandomAnimFromAlias(Animset *param_1,AnimsetState *param_2,s
         iVar7 = iVar7 + pAVar1[uVar6].numAnims;
         uVar5 = (int)uVar6 + 1;
         uVar6 = (ulonglong)uVar5;
-      } while (uVar5 < param_2->numAnimAliases);
+      } while (uVar5 < pState->numAnimAliases);
     }
   }
   return -1;
@@ -183,20 +184,20 @@ G_Animset_GetIndexOfRandomAnimFromAlias(Animset *param_1,AnimsetState *param_2,s
 
 int __cdecl
 G_Animset_GetIndexOfRandomAnimFromAlias
-          (scr_string_t param_1,scr_string_t param_2,scr_string_t param_3)
+          (scr_string_t animsetName,scr_string_t stateName,scr_string_t aliasName)
 
 {
   bool bVar1;
   int iVar2;
-  Animset *pAVar3;
+  Animset *animset;
   AnimsetState *local_res20;
   
-  pAVar3 = Animset_Find(param_1);
-  if (pAVar3 != (Animset *)0x0) {
+  animset = Animset_Find(animsetName);
+  if (animset != (Animset *)0x0) {
     local_res20 = (AnimsetState *)0x0;
-    bVar1 = BG_Animset_GetStateInfoByName(pAVar3,param_2,&local_res20,(int *)0x0);
+    bVar1 = BG_Animset_GetStateInfoByName(animset,stateName,&local_res20,(int *)0x0);
     if (bVar1) {
-      iVar2 = G_Animset_GetIndexOfRandomAnimFromAlias(pAVar3,local_res20,param_3);
+      iVar2 = G_Animset_GetIndexOfRandomAnimFromAlias(animset,local_res20,aliasName);
       return iVar2;
     }
   }
@@ -211,19 +212,20 @@ G_Animset_GetIndexOfRandomAnimFromAlias
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_Animset_GetIndexOfRandomAnimFromRandomAlias(scr_string_t param_1,scr_string_t param_2)
+int __cdecl
+G_Animset_GetIndexOfRandomAnimFromRandomAlias(scr_string_t animsetName,scr_string_t stateName)
 
 {
-  scr_string_t sVar1;
-  bool bVar2;
-  int iVar3;
-  Animset *pAVar4;
+  scr_string_t aliasName;
+  bool bVar1;
+  int iVar2;
+  Animset *animset;
   AnimsetState *local_res18;
   AnimsetState *local_res20;
   
   local_res18 = (AnimsetState *)0x0;
-  bVar2 = BG_Animset_GetStateInfoByName(param_1,param_2,&local_res18,(int *)0x0);
-  if (!bVar2) {
+  bVar1 = BG_Animset_GetStateInfoByName(animsetName,stateName,&local_res18,(int *)0x0);
+  if (!bVar1) {
     return -1;
   }
   if (local_res18 == (AnimsetState *)0x0) {
@@ -231,15 +233,15 @@ int __cdecl G_Animset_GetIndexOfRandomAnimFromRandomAlias(scr_string_t param_1,s
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_animset_util.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  iVar3 = G_irand(0,local_res18->numAnimAliases);
-  sVar1 = local_res18->animAliases[iVar3].name;
-  pAVar4 = Animset_Find(param_1);
-  if (pAVar4 != (Animset *)0x0) {
+  iVar2 = G_irand(0,local_res18->numAnimAliases);
+  aliasName = local_res18->animAliases[iVar2].name;
+  animset = Animset_Find(animsetName);
+  if (animset != (Animset *)0x0) {
     local_res20 = (AnimsetState *)0x0;
-    bVar2 = BG_Animset_GetStateInfoByName(pAVar4,param_2,&local_res20,(int *)0x0);
-    if (bVar2) {
-      iVar3 = G_Animset_GetIndexOfRandomAnimFromAlias(pAVar4,local_res20,sVar1);
-      return iVar3;
+    bVar1 = BG_Animset_GetStateInfoByName(animset,stateName,&local_res20,(int *)0x0);
+    if (bVar1) {
+      iVar2 = G_Animset_GetIndexOfRandomAnimFromAlias(animset,local_res20,aliasName);
+      return iVar2;
     }
   }
   return -1;
@@ -253,7 +255,7 @@ int __cdecl G_Animset_GetIndexOfRandomAnimFromRandomAlias(scr_string_t param_1,s
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_Animset_GetIndexOfRandomAnimFromRandomAlias(Animset *param_1,int param_2)
+int __cdecl G_Animset_GetIndexOfRandomAnimFromRandomAlias(Animset *pAnimset,int stateIndex)
 
 {
   bool bVar1;
@@ -261,7 +263,7 @@ int __cdecl G_Animset_GetIndexOfRandomAnimFromRandomAlias(Animset *param_1,int p
   AnimsetState *local_res18 [2];
   
   local_res18[0] = (AnimsetState *)0x0;
-  bVar1 = BG_Animset_GetStateInfoByIndex(param_1,param_2,local_res18);
+  bVar1 = BG_Animset_GetStateInfoByIndex(pAnimset,stateIndex,local_res18);
   if (!bVar1) {
     return -1;
   }
@@ -272,7 +274,7 @@ int __cdecl G_Animset_GetIndexOfRandomAnimFromRandomAlias(Animset *param_1,int p
   }
   iVar2 = G_irand(0,local_res18[0]->numAnimAliases);
   iVar2 = G_Animset_GetIndexOfRandomAnimFromAlias
-                    (param_1,local_res18[0],local_res18[0]->animAliases[iVar2].name);
+                    (pAnimset,local_res18[0],local_res18[0]->animAliases[iVar2].name);
   return iVar2;
 }
 

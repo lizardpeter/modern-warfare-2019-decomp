@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -143,29 +143,29 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneAndModelIndex(DObj *param_1,scr_string_t param_2,DObjBoneInfo *param_3)
+int __cdecl DObjGetBoneAndModelIndex(DObj *obj,scr_string_t name,DObjBoneInfo *boneInfo)
 
 {
   int iVar1;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x59,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x5a,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  if (param_3 == (DObjBoneInfo *)0x0) {
+  if (boneInfo == (DObjBoneInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x5b,
                        ASSERT_TYPE_ASSERT,"(boneInfo)","%s");
   }
-  param_3->boneIndex = 0xfe;
-  param_3->modelIndex = 0;
-  iVar1 = DObjGetBoneIndexInternal(param_1,param_2,&param_3->boneIndex,&param_3->modelIndex);
+  boneInfo->boneIndex = 0xfe;
+  boneInfo->modelIndex = 0;
+  iVar1 = DObjGetBoneIndexInternal(obj,name,&boneInfo->boneIndex,&boneInfo->modelIndex);
   return iVar1;
 }
 
@@ -174,13 +174,13 @@ int __cdecl DObjGetBoneAndModelIndex(DObj *param_1,scr_string_t param_2,DObjBone
 
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-bool __cdecl operator<(ConeTargetHitInfo *param_1,ConeTargetHitInfo *param_2)
+bool __cdecl operator<(ConeTargetHitInfo *lhs,ConeTargetHitInfo *rhs)
 
 {
-  if (param_1->priority == param_2->priority) {
-    return param_1->distSq < param_2->distSq;
+  if (lhs->priority == rhs->priority) {
+    return lhs->distSq < rhs->distSq;
   }
-  return param_1->priority < param_2->priority;
+  return lhs->priority < rhs->priority;
 }
 
 
@@ -190,7 +190,7 @@ bool __cdecl operator<(ConeTargetHitInfo *param_1,ConeTargetHitInfo *param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __thiscall BgTargetAssist::IsEntityPotentialTarget(BgTargetAssist *this,entityState_t *param_1)
+bool __thiscall BgTargetAssist::IsEntityPotentialTarget(BgTargetAssist *this,entityState_t *es)
 
 {
   entityType_s eVar1;
@@ -198,7 +198,7 @@ bool __thiscall BgTargetAssist::IsEntityPotentialTarget(BgTargetAssist *this,ent
   bool bVar3;
   
   pdVar2 = DCONST_DVARMPBOOL_targetAssist_targetMissiles;
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
@@ -209,12 +209,12 @@ bool __thiscall BgTargetAssist::IsEntityPotentialTarget(BgTargetAssist *this,ent
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_targetAssist_targetMissiles);
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7b1,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  eVar1 = param_1->eType;
+  eVar1 = es->eType;
   if ((((eVar1 < ET_ACTOR_SPAWNER) && ((0xa4802U >> ((int)(short)eVar1 & 0x1fU) & 1) != 0)) ||
       (((pdVar2->current).enabled != false && (eVar1 == ET_MISSILE)))) ||
      ((eVar1 == ET_HELICOPTER || (eVar1 == ET_SCRIPTMOVER)))) {
@@ -271,7 +271,7 @@ void __thiscall BgTargetAssist::ClearTargets(BgTargetAssist *this)
 
 // 140318450  AddTarget  (bgame/bg_targetassist.cpp:151)
 
-bool __thiscall BgTargetAssist::AddTarget(BgTargetAssist *this,TargetInfo *param_1)
+bool __thiscall BgTargetAssist::AddTarget(BgTargetAssist *this,TargetInfo *targetInfo)
 
 {
   long *plVar1;
@@ -279,7 +279,7 @@ bool __thiscall BgTargetAssist::AddTarget(BgTargetAssist *this,TargetInfo *param
   int iVar3;
   longlong lVar4;
   
-  if (param_1 == (TargetInfo *)0x0) {
+  if (targetInfo == (TargetInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0x98,
                        ASSERT_TYPE_ASSERT,"(targetInfo)","%s");
@@ -319,7 +319,7 @@ bool __thiscall BgTargetAssist::AddTarget(BgTargetAssist *this,TargetInfo *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(targetStorage)","%s");
   }
-  *(TargetInfo *)(lVar4 + (longlong)iVar2 * 4) = *param_1;
+  *(TargetInfo *)(lVar4 + (longlong)iVar2 * 4) = *targetInfo;
   return true;
 }
 
@@ -351,7 +351,7 @@ float __thiscall BgTargetAssist::GetShieldMaxAngle(BgTargetAssist *this)
 
 void __thiscall
 BgTargetAssist::GetConeTargetTagList
-          (BgTargetAssist *this,entityState_t *param_1,ConeTarget *param_2)
+          (BgTargetAssist *this,entityState_t *es,ConeTarget *coneTargetTagList)
 
 {
   hitLocation_t *phVar1;
@@ -362,31 +362,31 @@ BgTargetAssist::GetConeTargetTagList
   ConeTarget (*paCVar6) [12];
   ConeTarget *pCVar7;
   
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_2 == (ConeTarget *)0x0) {
+  if (coneTargetTagList == (ConeTarget *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(coneTargetTagList)","%s");
   }
-  memset(param_2,0,0xc0);
-  if (param_1 == (entityState_t *)0x0) {
+  memset(coneTargetTagList,0,0xc0);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0x1c7,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  eVar2 = param_1->eType;
+  eVar2 = es->eType;
   if (((eVar2 - ET_PLAYER & 0xffed) == 0) && (eVar2 != ET_ITEM)) {
     bVar3 = true;
   }
   else {
     bVar3 = false;
   }
-  iVar5 = (**(code **)(this->_padding_ + 0x28))(this,param_1->number);
-  pCVar7 = param_2;
+  iVar5 = (**(code **)(this->_padding_ + 0x28))(this,es->number);
+  pCVar7 = coneTargetTagList;
   if (iVar5 == 2) {
     paCVar6 = CONE_TARGETS + 7;
   }
@@ -427,14 +427,14 @@ BgTargetAssist::GetConeTargetTagList
     pCVar7 = pCVar7 + 1;
     paCVar6 = (ConeTarget (*) [12])((longlong)paCVar6 + 0x10);
   } while (*phVar1 != HITLOC_NONE);
-  iVar5 = (int)((longlong)pCVar7 - (longlong)param_2 >> 4);
+  iVar5 = (int)((longlong)pCVar7 - (longlong)coneTargetTagList >> 4);
   if (iVar5 - 1U < 0xc) {
-    if (param_2[(longlong)iVar5 + -1].tag != (scr_string_t *)0x0) {
+    if (coneTargetTagList[(longlong)iVar5 + -1].tag != (scr_string_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0xe0,
                          ASSERT_TYPE_ASSERT,"(coneTargetTagList[writeCount - 1].tag == 0)","%s");
     }
-    if (param_2[(longlong)iVar5 + -1].hitLocation == HITLOC_NONE) {
+    if (coneTargetTagList[(longlong)iVar5 + -1].hitLocation == HITLOC_NONE) {
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -455,7 +455,7 @@ BgTargetAssist::GetConeTargetTagList
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Bounds_Transform(Bounds *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,Bounds *param_4)
+Bounds_Transform(Bounds *baseBounds,vec3_t *origin,tmat33_t<vec3_t> *axis,Bounds *rotatedBounds)
 
 {
   float fVar1;
@@ -471,42 +471,41 @@ Bounds_Transform(Bounds *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,Bound
   Bounds local_98 [5];
   
   local_98[0].halfSize._4_8_ = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_4 == param_1) {
+  if (rotatedBounds == baseBounds) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0xda,
                        ASSERT_TYPE_ASSERT,"( rotatedBounds != baseBounds )","%s");
   }
-  if (param_1 == local_98) {
+  if (baseBounds == local_98) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  fVar1 = (param_1->midPoint).v[1];
-  fVar2 = (param_1->midPoint).v[0];
-  fVar3 = (param_1->midPoint).v[2];
-  fVar4 = (param_3->_s_1).row1.v[1];
-  fVar5 = (param_3->_s_1).row0.v[1];
-  fVar6 = (param_3->_s_1).row2.v[1];
-  fVar7 = (param_3->_s_1).row1.v[2];
-  fVar8 = (param_3->_s_1).row0.v[2];
-  fVar9 = (param_3->_s_1).row2.v[2];
-  (param_4->midPoint).v[0] =
-       fVar1 * param_3->m[1].v[0] + fVar2 * *(float *)param_3 + fVar3 * param_3->m[2].v[0] +
-       param_2->v[0];
-  (param_4->midPoint).v[1] = fVar2 * fVar5 + fVar1 * fVar4 + fVar3 * fVar6 + param_2->v[1];
-  (param_4->midPoint).v[2] = fVar1 * fVar7 + fVar2 * fVar8 + fVar3 * fVar9 + param_2->v[2];
-  (param_4->halfSize).v[0] =
-       ABS(*(float *)param_3) * (param_1->halfSize).v[0] +
-       ABS(param_3->m[1].v[0]) * (param_1->halfSize).v[1] +
-       ABS(param_3->m[2].v[0]) * (param_1->halfSize).v[2];
-  (param_4->halfSize).v[1] =
-       ABS((param_3->_s_1).row1.v[1]) * (param_1->halfSize).v[1] +
-       ABS((param_3->_s_1).row0.v[1]) * (param_1->halfSize).v[0] +
-       ABS((param_3->_s_1).row2.v[1]) * (param_1->halfSize).v[2];
-  (param_4->halfSize).v[2] =
-       ABS((param_3->_s_1).row0.v[2]) * (param_1->halfSize).v[0] +
-       ABS((param_3->_s_1).row1.v[2]) * (param_1->halfSize).v[1] +
-       ABS((param_3->_s_1).row2.v[2]) * (param_1->halfSize).v[2];
+  fVar1 = (baseBounds->midPoint).v[1];
+  fVar2 = (baseBounds->midPoint).v[0];
+  fVar3 = (baseBounds->midPoint).v[2];
+  fVar4 = (axis->_s_1).row1.v[1];
+  fVar5 = (axis->_s_1).row0.v[1];
+  fVar6 = (axis->_s_1).row2.v[1];
+  fVar7 = (axis->_s_1).row1.v[2];
+  fVar8 = (axis->_s_1).row0.v[2];
+  fVar9 = (axis->_s_1).row2.v[2];
+  (rotatedBounds->midPoint).v[0] =
+       fVar1 * axis->m[1].v[0] + fVar2 * *(float *)axis + fVar3 * axis->m[2].v[0] + origin->v[0];
+  (rotatedBounds->midPoint).v[1] = fVar2 * fVar5 + fVar1 * fVar4 + fVar3 * fVar6 + origin->v[1];
+  (rotatedBounds->midPoint).v[2] = fVar1 * fVar7 + fVar2 * fVar8 + fVar3 * fVar9 + origin->v[2];
+  (rotatedBounds->halfSize).v[0] =
+       ABS(*(float *)axis) * (baseBounds->halfSize).v[0] +
+       ABS(axis->m[1].v[0]) * (baseBounds->halfSize).v[1] +
+       ABS(axis->m[2].v[0]) * (baseBounds->halfSize).v[2];
+  (rotatedBounds->halfSize).v[1] =
+       ABS((axis->_s_1).row1.v[1]) * (baseBounds->halfSize).v[1] +
+       ABS((axis->_s_1).row0.v[1]) * (baseBounds->halfSize).v[0] +
+       ABS((axis->_s_1).row2.v[1]) * (baseBounds->halfSize).v[2];
+  (rotatedBounds->halfSize).v[2] =
+       ABS((axis->_s_1).row0.v[2]) * (baseBounds->halfSize).v[0] +
+       ABS((axis->_s_1).row1.v[2]) * (baseBounds->halfSize).v[1] +
+       ABS((axis->_s_1).row2.v[2]) * (baseBounds->halfSize).v[2];
   return;
 }
 
@@ -539,7 +538,8 @@ Bounds_Transform(Bounds *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,Bound
 
 bool __thiscall
 BgTargetAssist::FindBonesWithinCone
-          (BgTargetAssist *this,BGConeTargetBoneSearchParam *param_1,ConeTargetHitResults *param_2)
+          (BgTargetAssist *this,BGConeTargetBoneSearchParam *searchParam,
+          ConeTargetHitResults *outSearchResults)
 
 {
   byte bVar1;
@@ -552,18 +552,18 @@ BgTargetAssist::FindBonesWithinCone
   dvar_t *pdVar8;
   bool bVar9;
   bool bVar10;
-  XModelCharCollBoundsType XVar11;
+  XModelCharCollBoundsType boundsType;
+  int iVar11;
   int iVar12;
-  int iVar13;
-  hitLocation_t hVar14;
-  ulonglong uVar15;
-  ConeTargetHitInfo *pCVar16;
-  ConeTarget *pCVar17;
-  uint *puVar18;
+  hitLocation_t hVar13;
+  ulonglong uVar14;
+  ConeTargetHitInfo *pCVar15;
+  ConeTarget *pCVar16;
+  uint *puVar17;
+  float fVar18;
   float fVar19;
-  float fVar20;
-  undefined1 auVar21 [64];
-  uint uVar22;
+  undefined1 auVar20 [64];
+  uint uVar21;
   undefined1 auStackY_2e8 [32];
   int local_2a0;
   uint uStack_29c;
@@ -590,22 +590,22 @@ BgTargetAssist::FindBonesWithinCone
   pdVar7 = DCONST_DVARBOOL_targetAssist_debug;
   local_68 = __security_cookie ^ (ulonglong)auStackY_2e8;
   local_290 = this;
-  if (param_1 == (BGConeTargetBoneSearchParam *)0x0) {
+  if (searchParam == (BGConeTargetBoneSearchParam *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,"(searchParam)","%s");
   }
-  if (param_1->es == (entityState_t *)0x0) {
+  if (searchParam->es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(searchParam->es)","%s");
   }
-  if (param_1->entityDobj == (DObj *)0x0) {
+  if (searchParam->entityDobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(searchParam->entityDobj)","%s");
   }
-  if (param_2 == (ConeTargetHitResults *)0x0) {
+  if (outSearchResults == (ConeTargetHitResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,"(outSearchResults)","%s");
@@ -616,7 +616,7 @@ BgTargetAssist::FindBonesWithinCone
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_targetAssist_debug);
-  if (((pdVar7->current).enabled == false) || (param_1->isFiring == false)) {
+  if (((pdVar7->current).enabled == false) || (searchParam->isFiring == false)) {
     bVar9 = false;
   }
   else {
@@ -628,33 +628,33 @@ BgTargetAssist::FindBonesWithinCone
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_targetAssist_debugDrawDuration);
-  uVar22 = 0x80000000;
+  uVar21 = 0x80000000;
   if (bVar9) {
-    fVar20 = param_1->bulletRange;
-    pBVar2 = param_1->pmoveHandler;
-    local_268 = fVar20 * (param_1->bulletDir).v[0] + (param_1->bulletStart).v[0];
-    local_264 = fVar20 * (param_1->bulletDir).v[1] + (param_1->bulletStart).v[1];
-    local_260 = fVar20 * (param_1->bulletDir).v[2] + (param_1->bulletStart).v[2];
-    local_274 = -(param_1->bulletDir).v[1];
-    local_270 = -(param_1->bulletDir).v[2];
-    local_278 = -(param_1->bulletDir).v[0];
+    fVar19 = searchParam->bulletRange;
+    pBVar2 = searchParam->pmoveHandler;
+    local_268 = fVar19 * (searchParam->bulletDir).v[0] + (searchParam->bulletStart).v[0];
+    local_264 = fVar19 * (searchParam->bulletDir).v[1] + (searchParam->bulletStart).v[1];
+    local_260 = fVar19 * (searchParam->bulletDir).v[2] + (searchParam->bulletStart).v[2];
+    local_274 = -(searchParam->bulletDir).v[1];
+    local_270 = -(searchParam->bulletDir).v[2];
+    local_278 = -(searchParam->bulletDir).v[0];
     BVar3 = *pBVar2;
-    fVar19 = acosf(param_1->maxDot);
-    fVar19 = tanf(fVar19);
-    (**(code **)((longlong)BVar3 + 0x178))(pBVar2,&local_268,&local_278,fVar19 * fVar20);
+    fVar18 = acosf(searchParam->maxDot);
+    fVar18 = tanf(fVar18);
+    (**(code **)((longlong)BVar3 + 0x178))(pBVar2,&local_268,&local_278,fVar18 * fVar19);
   }
-  param_2->hitCount = 0;
-  param_2->priority = 3.4028235e+38;
-  param_2->firstVisibleHitIndex = -1;
-  XVar11 = (**(code **)(this->_padding_ + 0x28))(this,param_1->es->number);
-  if (8 < XVar11 - CharCollBoundsType_Human) {
-    XVar11 = CharCollBoundsType_Human;
+  outSearchResults->hitCount = 0;
+  outSearchResults->priority = 3.4028235e+38;
+  outSearchResults->firstVisibleHitIndex = -1;
+  boundsType = (**(code **)(this->_padding_ + 0x28))(this,searchParam->es->number);
+  if (8 < boundsType - CharCollBoundsType_Human) {
+    boundsType = CharCollBoundsType_Human;
   }
-  PhysicsCharacterProxy_GetEncapsulatingBounds(&local_238,XVar11);
-  local_258.v[0] = (float)((uint)(param_1->bulletDir).v[0] ^ uVar22);
-  local_258.v[1] = (float)((uint)(param_1->bulletDir).v[1] ^ uVar22);
-  local_258.v[2] = (float)((uint)(param_1->bulletDir).v[2] ^ uVar22);
-  Bounds_Transform(&local_238,&param_1->entityOrigin,&param_1->entityAxis,&local_220);
+  PhysicsCharacterProxy_GetEncapsulatingBounds(&local_238,boundsType);
+  local_258.v[0] = (float)((uint)(searchParam->bulletDir).v[0] ^ uVar21);
+  local_258.v[1] = (float)((uint)(searchParam->bulletDir).v[1] ^ uVar21);
+  local_258.v[2] = (float)((uint)(searchParam->bulletDir).v[2] ^ uVar21);
+  Bounds_Transform(&local_238,&searchParam->entityOrigin,&searchParam->entityAxis,&local_220);
   pdVar7 = DCONST_DVARBOOL_targetAssist_debug;
   if (DCONST_DVARBOOL_targetAssist_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -662,7 +662,7 @@ BgTargetAssist::FindBonesWithinCone
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_targetAssist_debug);
-  if (((pdVar7->current).enabled == false) || (param_1->isFiring == false)) {
+  if (((pdVar7->current).enabled == false) || (searchParam->isFiring == false)) {
     bVar9 = false;
   }
   else {
@@ -675,54 +675,56 @@ BgTargetAssist::FindBonesWithinCone
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_targetAssist_debugDrawDuration);
   if (bVar9) {
-    (**(code **)((longlong)*param_1->pmoveHandler + 0x148))
-              (param_1->pmoveHandler,&param_1->entityOrigin,&local_238,&param_1->entityAxis);
+    (**(code **)((longlong)*searchParam->pmoveHandler + 0x148))
+              (searchParam->pmoveHandler,&searchParam->entityOrigin,&local_238,
+               &searchParam->entityAxis);
   }
   bVar9 = CullBoxFromConicSectionOfSphere
-                    (&param_1->bulletStart,&local_258,param_1->maxDot,param_1->bulletRange,
-                     &local_220);
+                    (&searchParam->bulletStart,&local_258,searchParam->maxDot,
+                     searchParam->bulletRange,&local_220);
   if (bVar9) {
 LAB_140319b94:
     bVar9 = false;
   }
   else {
-    fVar20 = param_1->bulletRange;
-    local_248.v[0] = fVar20 * (param_1->bulletDir).v[0] + (param_1->bulletStart).v[0];
-    iVar13 = 0;
-    local_248.v[1] = fVar20 * (param_1->bulletDir).v[1] + (param_1->bulletStart).v[1];
-    local_248.v[2] = fVar20 * (param_1->bulletDir).v[2] + (param_1->bulletStart).v[2];
-    GetConeTargetTagList(local_290,param_1->es,local_128);
-    uVar15 = 0;
-    puVar18 = local_158;
-    pCVar17 = local_128;
+    fVar19 = searchParam->bulletRange;
+    local_248.v[0] = fVar19 * (searchParam->bulletDir).v[0] + (searchParam->bulletStart).v[0];
+    iVar12 = 0;
+    local_248.v[1] = fVar19 * (searchParam->bulletDir).v[1] + (searchParam->bulletStart).v[1];
+    local_248.v[2] = fVar19 * (searchParam->bulletDir).v[2] + (searchParam->bulletStart).v[2];
+    GetConeTargetTagList(local_290,searchParam->es,local_128);
+    uVar14 = 0;
+    puVar17 = local_158;
+    pCVar16 = local_128;
     do {
-      hVar14 = pCVar17->hitLocation;
-      local_1b8[uVar15].boneIndex = 0xff;
-      if (hVar14 != HITLOC_NONE) {
-        bVar9 = HitLoc_MaskContains(param_1->hitLocMask,hVar14);
+      hVar13 = pCVar16->hitLocation;
+      local_1b8[uVar14].boneIndex = 0xff;
+      if (hVar13 != HITLOC_NONE) {
+        bVar9 = HitLoc_MaskContains(searchParam->hitLocMask,hVar13);
         if (bVar9) {
-          iVar12 = DObjGetBoneAndModelIndex(param_1->entityDobj,*pCVar17->tag,local_1b8 + uVar15);
-          if (iVar12 != 0) {
-            DObjGetHidePartBits(param_1->entityDobj,&local_208);
-            bVar1 = local_1b8[uVar15].boneIndex;
+          iVar11 = DObjGetBoneAndModelIndex
+                             (searchParam->entityDobj,*pCVar16->tag,local_1b8 + uVar14);
+          if (iVar11 != 0) {
+            DObjGetHidePartBits(searchParam->entityDobj,&local_208);
+            bVar1 = local_1b8[uVar14].boneIndex;
             if ((*(uint *)(&local_208.field_0x0 + (ulonglong)(bVar1 >> 5) * 4) &
                 0x80000000U >> (bVar1 & 0x1f)) == 0) {
-              iVar13 = iVar13 + 1;
-              *puVar18 = (uint)bVar1;
-              puVar18 = puVar18 + 1;
+              iVar12 = iVar12 + 1;
+              *puVar17 = (uint)bVar1;
+              puVar17 = puVar17 + 1;
             }
             else {
-              local_1b8[uVar15].boneIndex = 0xff;
+              local_1b8[uVar14].boneIndex = 0xff;
             }
           }
         }
       }
-      uVar15 = uVar15 + 1;
-      pCVar17 = pCVar17 + 1;
-    } while (uVar15 < 0xc);
+      uVar14 = uVar14 + 1;
+      pCVar16 = pCVar16 + 1;
+    } while (uVar14 < 0xc);
     bVar9 = false;
-    if (iVar13 == 0) {
-      if (param_1->entityDobj == (DObj *)0x0) {
+    if (iVar12 == 0) {
+      if (searchParam->entityDobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x59
                            ,ASSERT_TYPE_ASSERT,"(obj)","%s");
@@ -735,17 +737,18 @@ LAB_140319b94:
       }
       uStack_29c = CONCAT31(uStack_29c._1_3_,0xfe);
       local_2a0 = 0;
-      iVar13 = ::DObjGetBoneIndexInternal
-                         (param_1->entityDobj,scr_const.tag_origin,(uchar *)&uStack_29c,&local_2a0);
-      if (iVar13 == 0) goto LAB_140319b94;
+      iVar12 = ::DObjGetBoneIndexInternal
+                         (searchParam->entityDobj,scr_const.tag_origin,(uchar *)&uStack_29c,
+                          &local_2a0);
+      if (iVar12 == 0) goto LAB_140319b94;
       local_1b8[0]._4_4_ = uStack_29c;
       local_1b8[0].modelIndex = local_2a0;
-      iVar13 = 1;
+      iVar12 = 1;
       local_158[0] = uStack_29c & 0xff;
       bVar9 = true;
     }
     pdVar7 = DCONST_DVARBOOL_targetAssist_debug;
-    fVar20 = param_1->bulletRange * param_1->bulletRange;
+    fVar19 = searchParam->bulletRange * searchParam->bulletRange;
     if (DCONST_DVARBOOL_targetAssist_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -753,7 +756,7 @@ LAB_140319b94:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_targetAssist_debug);
     pdVar8 = DCONST_DVARINT_targetAssist_debugDrawDuration;
-    if (((pdVar7->current).enabled == false) || (bVar6 = true, param_1->isFiring == false)) {
+    if (((pdVar7->current).enabled == false) || (bVar6 = true, searchParam->isFiring == false)) {
       bVar6 = false;
     }
     if (DCONST_DVARINT_targetAssist_debugDrawDuration == (dvar_t *)0x0) {
@@ -763,54 +766,54 @@ LAB_140319b94:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_targetAssist_debugDrawDuration);
     local_298 = (pdVar8->current).integer;
-    (**(code **)(local_290->_padding_ + 0x10))(local_290,param_1->es->number,iVar13,local_158);
-    auVar21 = ZEXT464(0x40400000);
-    pCVar17 = local_128;
-    uVar15 = 0;
+    (**(code **)(local_290->_padding_ + 0x10))(local_290,searchParam->es->number,iVar12,local_158);
+    auVar20 = ZEXT464(0x40400000);
+    pCVar16 = local_128;
+    uVar14 = 0;
     do {
-      if (local_1b8[uVar15].boneIndex != 0xff) {
+      if (local_1b8[uVar14].boneIndex != 0xff) {
         (**(code **)(local_290->_padding_ + 0x20))
-                  (local_290,param_1->es->number,local_1b8[uVar15].boneIndex,&local_1e8);
-        fVar19 = local_288.v[0] - (param_1->bulletStart).v[0];
-        fVar4 = local_288.v[1] - (param_1->bulletStart).v[1];
-        fVar5 = local_288.v[2] - (param_1->bulletStart).v[2];
-        if (fVar4 * fVar4 + fVar19 * fVar19 + fVar5 * fVar5 <= fVar20) {
-          bVar10 = PointInsideCone(&param_1->bulletStart,&param_1->bulletDir,param_1->maxDot,
-                                   param_1->bulletRange,&local_288);
+                  (local_290,searchParam->es->number,local_1b8[uVar14].boneIndex,&local_1e8);
+        fVar18 = local_288.v[0] - (searchParam->bulletStart).v[0];
+        fVar4 = local_288.v[1] - (searchParam->bulletStart).v[1];
+        fVar5 = local_288.v[2] - (searchParam->bulletStart).v[2];
+        if (fVar4 * fVar4 + fVar18 * fVar18 + fVar5 * fVar5 <= fVar19) {
+          bVar10 = PointInsideCone(&searchParam->bulletStart,&searchParam->bulletDir,
+                                   searchParam->maxDot,searchParam->bulletRange,&local_288);
           if (bVar10) {
             if (bVar6) {
-              (**(code **)((longlong)*param_1->pmoveHandler + 0x170))
-                        (param_1->pmoveHandler,&local_288,auVar21._0_8_,&colorMagenta);
+              (**(code **)((longlong)*searchParam->pmoveHandler + 0x170))
+                        (searchParam->pmoveHandler,&local_288,auVar20._0_8_,&colorMagenta);
             }
-            pCVar16 = param_2->hits + param_2->hitCount;
-            pCVar16->priority = pCVar17->priority;
-            fVar19 = PointToLineSegmentDistSq(&local_288,&param_1->bulletStart,&local_248);
-            pCVar16->distSq = fVar19;
-            (pCVar16->tagWorldPos).v[0] = local_288.v[0];
-            (pCVar16->tagWorldPos).v[1] = local_288.v[1];
-            (pCVar16->tagWorldPos).v[2] = local_288.v[2];
-            MatrixCopy33(&local_1e8,&pCVar16->tagWorldRot);
-            pCVar16->modelIndex = local_1b8[uVar15].modelIndex;
+            pCVar15 = outSearchResults->hits + outSearchResults->hitCount;
+            pCVar15->priority = pCVar16->priority;
+            fVar18 = PointToLineSegmentDistSq(&local_288,&searchParam->bulletStart,&local_248);
+            pCVar15->distSq = fVar18;
+            (pCVar15->tagWorldPos).v[0] = local_288.v[0];
+            (pCVar15->tagWorldPos).v[1] = local_288.v[1];
+            (pCVar15->tagWorldPos).v[2] = local_288.v[2];
+            MatrixCopy33(&local_1e8,&pCVar15->tagWorldRot);
+            pCVar15->modelIndex = local_1b8[uVar14].modelIndex;
             if (bVar9) {
-              pCVar16->tagName = scr_const.tag_origin;
-              hVar14 = HITLOC_TORSO_LWR;
+              pCVar15->tagName = scr_const.tag_origin;
+              hVar13 = HITLOC_TORSO_LWR;
             }
             else {
-              pCVar16->tagName = *pCVar17->tag;
-              hVar14 = pCVar17->hitLocation;
+              pCVar15->tagName = *pCVar16->tag;
+              hVar13 = pCVar16->hitLocation;
             }
-            pCVar16->hitLocation = hVar14;
-            if (pCVar16->distSq < param_2->priority) {
-              param_2->priority = pCVar16->distSq;
+            pCVar15->hitLocation = hVar13;
+            if (pCVar15->distSq < outSearchResults->priority) {
+              outSearchResults->priority = pCVar15->distSq;
             }
-            param_2->hitCount = param_2->hitCount + 1;
+            outSearchResults->hitCount = outSearchResults->hitCount + 1;
           }
         }
       }
-      uVar15 = uVar15 + 1;
-      pCVar17 = pCVar17 + 1;
-    } while (uVar15 < 0xc);
-    bVar9 = 0 < param_2->hitCount;
+      uVar14 = uVar14 + 1;
+      pCVar16 = pCVar16 + 1;
+    } while (uVar14 < 0xc);
+    bVar9 = 0 < outSearchResults->hitCount;
   }
   return bVar9;
 }
@@ -841,7 +844,7 @@ LAB_140319b94:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-BgTargetAssist::DebugDrawCone(BgTargetAssist *this,BGConeTargetBoneSearchParam *param_1)
+BgTargetAssist::DebugDrawCone(BgTargetAssist *this,BGConeTargetBoneSearchParam *searchParam)
 
 {
   BgHandler *pBVar1;
@@ -861,7 +864,7 @@ BgTargetAssist::DebugDrawCone(BgTargetAssist *this,BGConeTargetBoneSearchParam *
   
   pdVar4 = DCONST_DVARBOOL_targetAssist_debug;
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (BGConeTargetBoneSearchParam *)0x0) {
+  if (searchParam == (BGConeTargetBoneSearchParam *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0x19b,
                        ASSERT_TYPE_ASSERT,"(searchParam)","%s");
@@ -872,7 +875,7 @@ BgTargetAssist::DebugDrawCone(BgTargetAssist *this,BGConeTargetBoneSearchParam *
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_targetAssist_debug);
-  if (((pdVar4->current).enabled == false) || (param_1->isFiring == false)) {
+  if (((pdVar4->current).enabled == false) || (searchParam->isFiring == false)) {
     bVar3 = false;
   }
   else {
@@ -885,16 +888,16 @@ BgTargetAssist::DebugDrawCone(BgTargetAssist *this,BGConeTargetBoneSearchParam *
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_targetAssist_debugDrawDuration);
   if (bVar3) {
-    pBVar1 = param_1->pmoveHandler;
-    fVar6 = param_1->bulletRange;
-    local_58 = fVar6 * (param_1->bulletDir).v[0] + (param_1->bulletStart).v[0];
-    local_54 = fVar6 * (param_1->bulletDir).v[1] + (param_1->bulletStart).v[1];
-    local_50 = fVar6 * (param_1->bulletDir).v[2] + (param_1->bulletStart).v[2];
-    local_68 = -(param_1->bulletDir).v[0];
-    local_60 = -(param_1->bulletDir).v[2];
-    local_64 = -(param_1->bulletDir).v[1];
+    pBVar1 = searchParam->pmoveHandler;
+    fVar6 = searchParam->bulletRange;
+    local_58 = fVar6 * (searchParam->bulletDir).v[0] + (searchParam->bulletStart).v[0];
+    local_54 = fVar6 * (searchParam->bulletDir).v[1] + (searchParam->bulletStart).v[1];
+    local_50 = fVar6 * (searchParam->bulletDir).v[2] + (searchParam->bulletStart).v[2];
+    local_68 = -(searchParam->bulletDir).v[0];
+    local_60 = -(searchParam->bulletDir).v[2];
+    local_64 = -(searchParam->bulletDir).v[1];
     BVar2 = *pBVar1;
-    fVar5 = acosf(param_1->maxDot);
+    fVar5 = acosf(searchParam->maxDot);
     fVar5 = tanf(fVar5);
     (**(code **)((longlong)BVar2 + 0x178))(pBVar1,&local_58,&local_68,fVar5 * fVar6);
   }
@@ -926,8 +929,8 @@ BgTargetAssist::DebugDrawCone(BgTargetAssist *this,BGConeTargetBoneSearchParam *
 
 void __thiscall
 BgTargetAssist::DebugDrawBounds
-          (BgTargetAssist *this,BGConeTargetBoneSearchParam *param_1,Bounds *param_2,vec3_t *param_3
-          ,tmat33_t<vec3_t> *param_4)
+          (BgTargetAssist *this,BGConeTargetBoneSearchParam *searchParam,Bounds *baseBounds,
+          vec3_t *origin,tmat33_t<vec3_t> *axis)
 
 {
   bool bVar1;
@@ -941,7 +944,7 @@ BgTargetAssist::DebugDrawBounds
   pdVar2 = DCONST_DVARBOOL_targetAssist_debug;
   uVar4 = (undefined4)((ulonglong)in_stack_ffffffffffffffd0 >> 0x20);
   uVar5 = (undefined4)((ulonglong)in_stack_ffffffffffffffd8 >> 0x20);
-  if (param_1 == (BGConeTargetBoneSearchParam *)0x0) {
+  if (searchParam == (BGConeTargetBoneSearchParam *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"(searchParam)","%s");
@@ -953,7 +956,7 @@ BgTargetAssist::DebugDrawBounds
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_targetAssist_debug);
   pdVar3 = DCONST_DVARINT_targetAssist_debugDrawDuration;
-  if (((pdVar2->current).enabled == false) || (param_1->isFiring == false)) {
+  if (((pdVar2->current).enabled == false) || (searchParam->isFiring == false)) {
     bVar1 = false;
   }
   else {
@@ -966,8 +969,8 @@ BgTargetAssist::DebugDrawBounds
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_targetAssist_debugDrawDuration);
   if (bVar1) {
-    (**(code **)((longlong)*param_1->pmoveHandler + 0x148))
-              (param_1->pmoveHandler,param_3,param_2,param_4,&colorCyan,CONCAT44(uVar4,1),
+    (**(code **)((longlong)*searchParam->pmoveHandler + 0x148))
+              (searchParam->pmoveHandler,origin,baseBounds,axis,&colorCyan,CONCAT44(uVar4,1),
                CONCAT44(uVar5,(pdVar3->current).integer));
   }
   return;
@@ -979,8 +982,7 @@ BgTargetAssist::DebugDrawBounds
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-ConeTargetType __thiscall
-BgTargetAssist::GetConeTargetType(BgTargetAssist *this,entityState_t *param_1)
+ConeTargetType __thiscall BgTargetAssist::GetConeTargetType(BgTargetAssist *this,entityState_t *es)
 
 {
   entityType_s eVar1;
@@ -988,19 +990,19 @@ BgTargetAssist::GetConeTargetType(BgTargetAssist *this,entityState_t *param_1)
   int iVar3;
   ConeTargetType CVar4;
   
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_targetassist.cpp",0x1c7,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  eVar1 = param_1->eType;
+  eVar1 = es->eType;
   if (((eVar1 - ET_PLAYER & 0xffed) == 0) && (eVar1 != ET_ITEM)) {
     bVar2 = true;
   }
   else {
     bVar2 = false;
   }
-  iVar3 = (**(code **)(this->_padding_ + 0x28))(this,param_1->number);
+  iVar3 = (**(code **)(this->_padding_ + 0x28))(this,es->number);
   if (iVar3 == 2) {
     return CONE_TARGET_TYPE_C12;
   }
@@ -1084,10 +1086,10 @@ ConeTargetHitResults * __thiscall ConeTargetInfo::GetHitResults(ConeTargetInfo *
 
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-bool __cdecl operator<(ConeTargetInfo *param_1,ConeTargetInfo *param_2)
+bool __cdecl operator<(ConeTargetInfo *lhs,ConeTargetInfo *rhs)
 
 {
-  return (param_1->m_hitResults).priority < (param_2->m_hitResults).priority;
+  return (lhs->m_hitResults).priority < (rhs->m_hitResults).priority;
 }
 
 

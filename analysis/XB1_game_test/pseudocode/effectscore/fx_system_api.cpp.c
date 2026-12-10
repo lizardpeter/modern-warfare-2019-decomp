@@ -22,10 +22,12 @@
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __cdecl
-FX_StopBoltedEffects(LocalClientNum_t param_1,FXRegisteredDef *param_2,uint param_3,uint param_4)
+FX_StopBoltedEffects
+          (LocalClientNum_t localClientNum,FXRegisteredDef *defHandle,uint dobjHandle,uint boneIndex
+          )
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -33,7 +35,8 @@ FX_StopBoltedEffects(LocalClientNum_t param_1,FXRegisteredDef *param_2,uint para
                       );
   }
   ParticleManager::StopBoltedSystem
-            (g_particleManager + (int)param_1,param_2->m_particleSystemDef,param_3,param_4);
+            (g_particleManager + (int)localClientNum,defHandle->m_particleSystemDef,dobjHandle,
+             boneIndex);
   return;
 }
 
@@ -60,10 +63,12 @@ FX_StopBoltedEffects(LocalClientNum_t param_1,FXRegisteredDef *param_2,uint para
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __cdecl
-FX_KillBoltedEffects(LocalClientNum_t param_1,FXRegisteredDef *param_2,uint param_3,uint param_4)
+FX_KillBoltedEffects
+          (LocalClientNum_t localClientNum,FXRegisteredDef *defHandle,uint dobjHandle,uint boneIndex
+          )
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -71,7 +76,8 @@ FX_KillBoltedEffects(LocalClientNum_t param_1,FXRegisteredDef *param_2,uint para
                       );
   }
   ParticleManager::KillBoltedSystem
-            (g_particleManager + (int)param_1,param_2->m_particleSystemDef,param_3,param_4);
+            (g_particleManager + (int)localClientNum,defHandle->m_particleSystemDef,dobjHandle,
+             boneIndex);
   return;
 }
 
@@ -111,17 +117,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FX_StopEffect(LocalClientNum_t param_1,ParticleSystemHandle param_2)
+void __cdecl FX_StopEffect(LocalClientNum_t localClientNum,ParticleSystemHandle handle)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  ParticleManager::StopSystem(g_particleManager + (int)param_1,param_2);
+  ParticleManager::StopSystem(g_particleManager + (int)localClientNum,handle);
   return;
 }
 
@@ -147,17 +153,17 @@ void __cdecl FX_StopEffect(LocalClientNum_t param_1,ParticleSystemHandle param_2
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FX_KillEffect(LocalClientNum_t param_1,ParticleSystemHandle param_2)
+void __cdecl FX_KillEffect(LocalClientNum_t localClientNum,ParticleSystemHandle handle)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  ParticleManager::KillSystem(g_particleManager + (int)param_1,param_2);
+  ParticleManager::KillSystem(g_particleManager + (int)localClientNum,handle);
   return;
 }
 
@@ -188,52 +194,52 @@ void __cdecl FX_KillEffect(LocalClientNum_t param_1,ParticleSystemHandle param_2
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-void __cdecl FX_WaitKillAllEffects(LocalClientNum_t param_1,bool param_2)
+void __cdecl FX_WaitKillAllEffects(LocalClientNum_t localClientNum,bool immediateKill)
 
 {
   FxSystemCommand *pFVar1;
   CgEntitySystem *pCVar2;
   bool bVar3;
-  FxSystem *pFVar4;
-  uint uVar5;
-  ClientFxEntity *pCVar7;
-  ulonglong uVar8;
+  FxSystem *system;
+  uint uVar4;
+  ClientFxEntity *fxEnt;
   ulonglong uVar6;
+  ulonglong uVar5;
   
-  pFVar4 = FX_GetSystem(param_1);
-  if (pFVar4 == (FxSystem *)0x0) {
+  system = FX_GetSystem(localClientNum);
+  if (system == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
-  if ((pFVar4->systemFlags & 0x10) != 0) {
-    pFVar1 = pFVar4->command;
+  if ((system->systemFlags & 0x10) != 0) {
+    pFVar1 = system->command;
     if (pFVar1 == (FxSystemCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0x3a
                          ,ASSERT_TYPE_ASSERT,"(command)","%s");
     }
-    FX_WaitEnterWriteSystemLock(pFVar4->lock);
+    FX_WaitEnterWriteSystemLock(system->lock);
     bVar3 = Com_GameMode_SupportsFeature(FX_ENTITIES);
-    uVar6 = 0;
     uVar5 = 0;
+    uVar4 = 0;
     if (bVar3) {
-      pCVar7 = cg_fxEntitiesArray;
+      fxEnt = cg_fxEntitiesArray;
       do {
-        if (0x4ff < uVar5) {
+        if (0x4ff < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_client.h",0x24,
                              ASSERT_TYPE_ASSERT,"(unsigned)( fxEntindex ) < (unsigned)( 1280 )",
                              "fxEntindex doesn\'t index FX_ENTITY_MAX\n\t%i not in [0, %i)");
         }
-        CG_FXEntitiesShutdownEnt(pCVar7);
-        uVar5 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar5;
-        pCVar7 = pCVar7 + 1;
-      } while ((int)uVar5 < 0x500);
+        CG_FXEntitiesShutdownEnt(fxEnt);
+        uVar4 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar4;
+        fxEnt = fxEnt + 1;
+      } while ((int)uVar4 < 0x500);
     }
     else {
-      uVar8 = uVar6;
+      uVar6 = uVar5;
       do {
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -242,7 +248,7 @@ void __cdecl FX_WaitKillAllEffects(LocalClientNum_t param_1,bool param_2)
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -250,15 +256,15 @@ void __cdecl FX_WaitKillAllEffects(LocalClientNum_t param_1,bool param_2)
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        pCVar2 = CgEntitySystem::ms_entitySystemArray[(int)param_1];
-        if (0x7ff < (uint)uVar6) {
+        pCVar2 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum];
+        if (0x7ff < (uint)uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
@@ -266,26 +272,26 @@ void __cdecl FX_WaitKillAllEffects(LocalClientNum_t param_1,bool param_2)
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
         if ((ushort)(*(short *)((longlong)(&pCVar2->m_entities[0].nextState.lerp.eFlags + -1) +
-                               uVar8) - 8U) < 2) {
-          *(undefined8 *)((longlong)(&pCVar2->m_entities[0].prevState.eFlags + -0x20) + uVar8) = 0;
+                               uVar6) - 8U) < 2) {
+          *(undefined8 *)((longlong)(&pCVar2->m_entities[0].prevState.eFlags + -0x20) + uVar6) = 0;
         }
-        uVar5 = (uint)uVar6 + 1;
-        uVar6 = (ulonglong)uVar5;
-        uVar8 = uVar8 + 0x2f8;
-      } while ((int)uVar5 < 0x800);
+        uVar4 = (uint)uVar5 + 1;
+        uVar5 = (ulonglong)uVar4;
+        uVar6 = uVar6 + 0x2f8;
+      } while ((int)uVar4 < 0x800);
     }
-    FXW_SystemFlush(pFVar4,param_1);
+    FXW_SystemFlush(system,localClientNum);
     pFVar1->numUpdatePass0 = 0;
     pFVar1->numUpdatePass4 = 0;
-    FX_ExitWriteSystemLock(pFVar4->lock);
-    if (LOCAL_CLIENT_1 < param_1) {
+    FX_ExitWriteSystemLock(system->lock);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                          0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    ParticleManager::RemoveAllSystems(g_particleManager + (int)param_1,param_2);
+    ParticleManager::RemoveAllSystems(g_particleManager + (int)localClientNum,immediateKill);
   }
   return;
 }
@@ -312,22 +318,22 @@ void __cdecl FX_WaitKillAllEffects(LocalClientNum_t param_1,bool param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FX_KillEffectDef(LocalClientNum_t param_1,FXRegisteredDef *param_2)
+void __cdecl FX_KillEffectDef(LocalClientNum_t localClientNum,FXRegisteredDef *registeredDef)
 
 {
   FxSystem *pFVar1;
   ParticleManager *this;
   
-  pFVar1 = FX_GetSystem(param_1);
+  pFVar1 = FX_GetSystem(localClientNum);
   if (pFVar1 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
   if (((pFVar1->systemFlags & 0x10) != 0) &&
-     (param_2->m_particleSystemDef != (ParticleSystemDef *)0x0)) {
-    this = ParticleManager::GetParticleManager(param_1);
-    ParticleManager::KillSystemDefNewerThan(this,param_2->m_particleSystemDef,-1);
+     (registeredDef->m_particleSystemDef != (ParticleSystemDef *)0x0)) {
+    this = ParticleManager::GetParticleManager(localClientNum);
+    ParticleManager::KillSystemDefNewerThan(this,registeredDef->m_particleSystemDef,-1);
   }
   return;
 }
@@ -355,22 +361,22 @@ void __cdecl FX_KillEffectDef(LocalClientNum_t param_1,FXRegisteredDef *param_2)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __cdecl
-FX_KillEffectDefNewerThan(LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3)
+FX_KillEffectDefNewerThan(LocalClientNum_t localClientNum,FXRegisteredDef *registeredDef,int time)
 
 {
   FxSystem *pFVar1;
   ParticleManager *this;
   
-  pFVar1 = FX_GetSystem(param_1);
+  pFVar1 = FX_GetSystem(localClientNum);
   if (pFVar1 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
   if (((pFVar1->systemFlags & 0x10) != 0) &&
-     (param_2->m_particleSystemDef != (ParticleSystemDef *)0x0)) {
-    this = ParticleManager::GetParticleManager(param_1);
-    ParticleManager::KillSystemDefNewerThan(this,param_2->m_particleSystemDef,param_3);
+     (registeredDef->m_particleSystemDef != (ParticleSystemDef *)0x0)) {
+    this = ParticleManager::GetParticleManager(localClientNum);
+    ParticleManager::KillSystemDefNewerThan(this,registeredDef->m_particleSystemDef,time);
   }
   return;
 }
@@ -384,18 +390,19 @@ FX_KillEffectDefNewerThan(LocalClientNum_t param_1,FXRegisteredDef *param_2,int 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl FX_GetBoneOrientation_IsDObjEntityValid(LocalClientNum_t param_1,int param_2)
+bool __cdecl FX_GetBoneOrientation_IsDObjEntityValid(LocalClientNum_t localClientNum,int dobjHandle)
 
 {
   bool bVar1;
   centity_t *pcVar2;
   
   bVar1 = Com_GameMode_SupportsFeature(FX_ENTITIES);
-  if ((bVar1) || (0x7fd < (uint)param_2)) {
+  if ((bVar1) || (0x7fd < (uint)dobjHandle)) {
     return true;
   }
-  pcVar2 = CG_GetEntity(param_1,param_2);
-  if (((pcVar2->flags & 1) != 0) && (bVar1 = CG_Entity_CanUseDObj(param_1,param_2), bVar1)) {
+  pcVar2 = CG_GetEntity(localClientNum,dobjHandle);
+  if (((pcVar2->flags & 1) != 0) && (bVar1 = CG_Entity_CanUseDObj(localClientNum,dobjHandle), bVar1)
+     ) {
     return true;
   }
   return false;
@@ -424,130 +431,130 @@ bool __cdecl FX_GetBoneOrientation_IsDObjEntityValid(LocalClientNum_t param_1,in
 
 void __cdecl
 FX_GetMultipleBoneOrientations
-          (LocalClientNum_t param_1,int param_2,int param_3,int *param_4,tmat33_t<vec3_t> *param_5,
-          vec3_t *param_6)
+          (LocalClientNum_t localClientNum,int dobjHandle,int boneCount,int *boneIndices,
+          tmat33_t<vec3_t> *outTagMatrices,vec3_t *outOrigins)
 
 {
   bool bVar1;
   centity_t *pcVar2;
-  DObj *pDVar3;
-  cpose_t *pcVar4;
+  DObj *obj;
+  cpose_t *pose;
+  longlong lVar3;
+  float *pfVar4;
   longlong lVar5;
   float *pfVar6;
   longlong lVar7;
-  float *pfVar8;
-  longlong lVar9;
   
-  lVar9 = (longlong)param_3;
-  if (0x9e4 < (uint)param_2) {
+  lVar7 = (longlong)boneCount;
+  if (0x9e4 < (uint)dobjHandle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( dobjHandle ) < (unsigned)( ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) )"
                        ,"dobjHandle doesn\'t index CLIENT_DOBJ_HANDLE_MAX\n\t%i not in [0, %i)");
   }
-  if (param_3 < 1) {
+  if (boneCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"(boneCount > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (boneIndices == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(boneIndices)","%s");
   }
-  if (param_5 == (tmat33_t<vec3_t> *)0x0) {
+  if (outTagMatrices == (tmat33_t<vec3_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(outTagMatrices)","%s");
   }
-  if (param_6 == (vec3_t *)0x0) {
+  if (outOrigins == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(outOrigins)","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(FX_ENTITIES);
-  if (((!bVar1) && ((uint)param_2 < 0x7fe)) &&
-     ((pcVar2 = CG_GetEntity(param_1,param_2), (pcVar2->flags & 1) == 0 ||
-      (bVar1 = CG_Entity_CanUseDObj(param_1,param_2), !bVar1)))) {
+  if (((!bVar1) && ((uint)dobjHandle < 0x7fe)) &&
+     ((pcVar2 = CG_GetEntity(localClientNum,dobjHandle), (pcVar2->flags & 1) == 0 ||
+      (bVar1 = CG_Entity_CanUseDObj(localClientNum,dobjHandle), !bVar1)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,
                        "(FX_GetBoneOrientation_IsDObjEntityValid( localClientNum, dobjHandle ))",
                        "%s");
   }
-  lVar7 = 0;
-  lVar5 = lVar7;
-  if (0 < param_3) {
+  lVar5 = 0;
+  lVar3 = lVar5;
+  if (0 < boneCount) {
     do {
-      if (param_4[lVar5] < 0) {
+      if (boneIndices[lVar3] < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
                            0xa5,ASSERT_TYPE_ASSERT,"(boneIndices[i] >= 0)","%s");
       }
-      lVar5 = lVar5 + 1;
-    } while (lVar5 < lVar9);
+      lVar3 = lVar3 + 1;
+    } while (lVar3 < lVar7);
   }
-  pDVar3 = Com_GetClientDObj(param_2,param_1);
-  if (pDVar3 != (DObj *)0x0) {
-    if (0 < lVar9) {
+  obj = Com_GetClientDObj(dobjHandle,localClientNum);
+  if (obj != (DObj *)0x0) {
+    if (0 < lVar7) {
       do {
-        bVar1 = DObjIsValidBoneIndex(pDVar3,param_4[lVar7]);
+        bVar1 = DObjIsValidBoneIndex(obj,boneIndices[lVar5]);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
                              0xb1,ASSERT_TYPE_ASSERT,"(DObjIsValidBoneIndex( obj, boneIndices[i] ))"
                              ,"%s");
         }
-        lVar7 = lVar7 + 1;
-      } while (lVar7 < lVar9);
+        lVar5 = lVar5 + 1;
+      } while (lVar5 < lVar7);
     }
-    pcVar4 = CG_GetPose(param_1,param_2);
-    CG_DObjGetWorldBoneMatrices(pcVar4,pDVar3,param_3,param_4,param_5,param_6);
-    if (0 < lVar9) {
-      pfVar6 = (param_5->_s_1).row0.v + 2;
-      pfVar8 = param_6->v + 2;
+    pose = CG_GetPose(localClientNum,dobjHandle);
+    CG_DObjGetWorldBoneMatrices(pose,obj,boneCount,boneIndices,outTagMatrices,outOrigins);
+    if (0 < lVar7) {
+      pfVar4 = (outTagMatrices->_s_1).row0.v + 2;
+      pfVar6 = outOrigins->v + 2;
       do {
-        if (((((uint)pfVar8[-2] & 0x7f800000) == 0x7f800000) ||
-            (((uint)pfVar8[-1] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)*pfVar8 & 0x7f800000) == 0x7f800000)) {
+        if (((((uint)pfVar6[-2] & 0x7f800000) == 0x7f800000) ||
+            (((uint)pfVar6[-1] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)*pfVar6 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
                              0xbb,ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( outOrigins[i] )[0] ) && !IS_NAN( ( outOrigins[i] )[1] ) && !IS_NAN( ( outOrigins[i] )[2] ) )"
                              ,"%s");
         }
-        if (((((uint)pfVar6[-2] & 0x7f800000) == 0x7f800000) ||
-            (((uint)pfVar6[-1] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)*pfVar6 & 0x7f800000) == 0x7f800000)) {
+        if (((((uint)pfVar4[-2] & 0x7f800000) == 0x7f800000) ||
+            (((uint)pfVar4[-1] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)*pfVar4 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
                              0xbc,ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( outTagMatrices[i][0] )[0] ) && !IS_NAN( ( outTagMatrices[i][0] )[1] ) && !IS_NAN( ( outTagMatrices[i][0] )[2] ) )"
                              ,"%s");
         }
-        if (((((uint)pfVar6[1] & 0x7f800000) == 0x7f800000) ||
-            (((uint)pfVar6[2] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)pfVar6[3] & 0x7f800000) == 0x7f800000)) {
+        if (((((uint)pfVar4[1] & 0x7f800000) == 0x7f800000) ||
+            (((uint)pfVar4[2] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)pfVar4[3] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
                              0xbd,ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( outTagMatrices[i][1] )[0] ) && !IS_NAN( ( outTagMatrices[i][1] )[1] ) && !IS_NAN( ( outTagMatrices[i][1] )[2] ) )"
                              ,"%s");
         }
-        if (((((uint)pfVar6[4] & 0x7f800000) == 0x7f800000) ||
-            (((uint)pfVar6[5] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)pfVar6[6] & 0x7f800000) == 0x7f800000)) {
+        if (((((uint)pfVar4[4] & 0x7f800000) == 0x7f800000) ||
+            (((uint)pfVar4[5] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)pfVar4[6] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
                              0xbe,ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( outTagMatrices[i][2] )[0] ) && !IS_NAN( ( outTagMatrices[i][2] )[1] ) && !IS_NAN( ( outTagMatrices[i][2] )[2] ) )"
                              ,"%s");
         }
-        pfVar8 = pfVar8 + 3;
-        pfVar6 = pfVar6 + 9;
-        lVar9 = lVar9 + -1;
-      } while (lVar9 != 0);
+        pfVar6 = pfVar6 + 3;
+        pfVar4 = pfVar4 + 9;
+        lVar7 = lVar7 + -1;
+      } while (lVar7 != 0);
     }
     return;
   }
@@ -578,116 +585,117 @@ FX_GetMultipleBoneOrientations
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 bool __cdecl
-FX_GetBoneOrientation(LocalClientNum_t param_1,int param_2,int param_3,orientation_t *param_4)
+FX_GetBoneOrientation
+          (LocalClientNum_t localClientNum,int dobjHandle,int boneIndex,orientation_t *orient)
 
 {
   bool bVar1;
   int iVar2;
   centity_t *pcVar3;
-  DObj *pDVar4;
-  cpose_t *pcVar5;
-  char *pcVar6;
+  DObj *obj;
+  cpose_t *pose;
+  char *expr;
   
-  if (0x9e4 < (uint)param_2) {
+  if (0x9e4 < (uint)dobjHandle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( dobjHandle ) < (unsigned)( ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) )"
                        ,"dobjHandle doesn\'t index CLIENT_DOBJ_HANDLE_MAX\n\t%i not in [0, %i)");
   }
-  if (param_4 == (orientation_t *)0x0) {
+  if (orient == (orientation_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(orient)","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(FX_ENTITIES);
-  if (((bVar1) || (0x7fd < (uint)param_2)) ||
-     ((pcVar3 = CG_GetEntity(param_1,param_2), (pcVar3->flags & 1) != 0 &&
-      (bVar1 = CG_Entity_CanUseDObj(param_1,param_2), bVar1)))) {
-    if (param_3 < 0) {
-      CG_Utils_GetDObjOrientation(param_1,param_2,&param_4->axis,&param_4->origin);
-      if ((((*(uint *)&param_4->axis & 0x7f800000) == 0x7f800000) ||
-          ((*(uint *)((longlong)&param_4->axis + 4) & 0x7f800000) == 0x7f800000)) ||
-         ((*(uint *)((longlong)&param_4->axis + 8) & 0x7f800000) == 0x7f800000)) {
+  if (((bVar1) || (0x7fd < (uint)dobjHandle)) ||
+     ((pcVar3 = CG_GetEntity(localClientNum,dobjHandle), (pcVar3->flags & 1) != 0 &&
+      (bVar1 = CG_Entity_CanUseDObj(localClientNum,dobjHandle), bVar1)))) {
+    if (boneIndex < 0) {
+      CG_Utils_GetDObjOrientation(localClientNum,dobjHandle,&orient->axis,&orient->origin);
+      if ((((*(uint *)&orient->axis & 0x7f800000) == 0x7f800000) ||
+          ((*(uint *)((longlong)&orient->axis + 4) & 0x7f800000) == 0x7f800000)) ||
+         ((*(uint *)((longlong)&orient->axis + 8) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
                            0xe8,ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( orient->axis[0] )[0] ) && !IS_NAN( ( orient->axis[0] )[1] ) && !IS_NAN( ( orient->axis[0] )[2] ) )"
                            ,"%s");
       }
-      if ((((*(uint *)((longlong)&param_4->axis + 0xc) & 0x7f800000) == 0x7f800000) ||
-          ((*(uint *)((longlong)&param_4->axis + 0x10) & 0x7f800000) == 0x7f800000)) ||
-         ((*(uint *)((longlong)&param_4->axis + 0x14) & 0x7f800000) == 0x7f800000)) {
+      if ((((*(uint *)((longlong)&orient->axis + 0xc) & 0x7f800000) == 0x7f800000) ||
+          ((*(uint *)((longlong)&orient->axis + 0x10) & 0x7f800000) == 0x7f800000)) ||
+         ((*(uint *)((longlong)&orient->axis + 0x14) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
                            0xe9,ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( orient->axis[1] )[0] ) && !IS_NAN( ( orient->axis[1] )[1] ) && !IS_NAN( ( orient->axis[1] )[2] ) )"
                            ,"%s");
       }
-      if ((((*(uint *)((longlong)&param_4->axis + 0x18) & 0x7f800000) == 0x7f800000) ||
-          ((*(uint *)((longlong)&param_4->axis + 0x1c) & 0x7f800000) == 0x7f800000)) ||
-         ((*(uint *)((longlong)&param_4->axis + 0x20) & 0x7f800000) == 0x7f800000)) {
+      if ((((*(uint *)((longlong)&orient->axis + 0x18) & 0x7f800000) == 0x7f800000) ||
+          ((*(uint *)((longlong)&orient->axis + 0x1c) & 0x7f800000) == 0x7f800000)) ||
+         ((*(uint *)((longlong)&orient->axis + 0x20) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
                            0xea,ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( orient->axis[2] )[0] ) && !IS_NAN( ( orient->axis[2] )[1] ) && !IS_NAN( ( orient->axis[2] )[2] ) )"
                            ,"%s");
       }
-      if (((((uint)(param_4->origin).v[0] & 0x7f800000) != 0x7f800000) &&
-          (((uint)(param_4->origin).v[1] & 0x7f800000) != 0x7f800000)) &&
-         (((uint)(param_4->origin).v[2] & 0x7f800000) != 0x7f800000)) {
+      if (((((uint)(orient->origin).v[0] & 0x7f800000) != 0x7f800000) &&
+          (((uint)(orient->origin).v[1] & 0x7f800000) != 0x7f800000)) &&
+         (((uint)(orient->origin).v[2] & 0x7f800000) != 0x7f800000)) {
         return true;
       }
       iVar2 = 0xeb;
-      pcVar6 = 
+      expr = 
       "( !IS_NAN( ( orient->origin )[0] ) && !IS_NAN( ( orient->origin )[1] ) && !IS_NAN( ( orient->origin )[2] ) )"
       ;
 LAB_14201720e:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
-                         iVar2,ASSERT_TYPE_SANITY,pcVar6,"%s");
+                         iVar2,ASSERT_TYPE_SANITY,expr,"%s");
     }
-    bVar1 = Mayhem_IsMayhem(param_2);
-    if (((!bVar1) || (bVar1 = Mayhem_IsHidden(param_1,param_2), !bVar1)) &&
-       ((pDVar4 = Com_GetClientDObj(param_2,param_1), pDVar4 != (DObj *)0x0 &&
-        (bVar1 = DObjIsValidBoneIndex(pDVar4,param_3), bVar1)))) {
-      pcVar5 = CG_GetPose(param_1,param_2);
-      iVar2 = CG_DObjGetWorldBoneMatrix(pcVar5,pDVar4,param_3,&param_4->axis,&param_4->origin);
+    bVar1 = Mayhem_IsMayhem(dobjHandle);
+    if (((!bVar1) || (bVar1 = Mayhem_IsHidden(localClientNum,dobjHandle), !bVar1)) &&
+       ((obj = Com_GetClientDObj(dobjHandle,localClientNum), obj != (DObj *)0x0 &&
+        (bVar1 = DObjIsValidBoneIndex(obj,boneIndex), bVar1)))) {
+      pose = CG_GetPose(localClientNum,dobjHandle);
+      iVar2 = CG_DObjGetWorldBoneMatrix(pose,obj,boneIndex,&orient->axis,&orient->origin);
       if (iVar2 != 0) {
-        if (((((uint)(param_4->origin).v[0] & 0x7f800000) == 0x7f800000) ||
-            (((uint)(param_4->origin).v[1] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)(param_4->origin).v[2] & 0x7f800000) == 0x7f800000)) {
+        if (((((uint)(orient->origin).v[0] & 0x7f800000) == 0x7f800000) ||
+            (((uint)(orient->origin).v[1] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)(orient->origin).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
                              0x10e,ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( orient->origin )[0] ) && !IS_NAN( ( orient->origin )[1] ) && !IS_NAN( ( orient->origin )[2] ) )"
                              ,"%s");
         }
-        if ((((*(uint *)&param_4->axis & 0x7f800000) == 0x7f800000) ||
-            ((*(uint *)((longlong)&param_4->axis + 4) & 0x7f800000) == 0x7f800000)) ||
-           ((*(uint *)((longlong)&param_4->axis + 8) & 0x7f800000) == 0x7f800000)) {
+        if ((((*(uint *)&orient->axis & 0x7f800000) == 0x7f800000) ||
+            ((*(uint *)((longlong)&orient->axis + 4) & 0x7f800000) == 0x7f800000)) ||
+           ((*(uint *)((longlong)&orient->axis + 8) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
                              0x10f,ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( orient->axis[0] )[0] ) && !IS_NAN( ( orient->axis[0] )[1] ) && !IS_NAN( ( orient->axis[0] )[2] ) )"
                              ,"%s");
         }
-        if ((((*(uint *)((longlong)&param_4->axis + 0xc) & 0x7f800000) == 0x7f800000) ||
-            ((*(uint *)((longlong)&param_4->axis + 0x10) & 0x7f800000) == 0x7f800000)) ||
-           ((*(uint *)((longlong)&param_4->axis + 0x14) & 0x7f800000) == 0x7f800000)) {
+        if ((((*(uint *)((longlong)&orient->axis + 0xc) & 0x7f800000) == 0x7f800000) ||
+            ((*(uint *)((longlong)&orient->axis + 0x10) & 0x7f800000) == 0x7f800000)) ||
+           ((*(uint *)((longlong)&orient->axis + 0x14) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",
                              0x110,ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( orient->axis[1] )[0] ) && !IS_NAN( ( orient->axis[1] )[1] ) && !IS_NAN( ( orient->axis[1] )[2] ) )"
                              ,"%s");
         }
-        if ((((*(uint *)((longlong)&param_4->axis + 0x18) & 0x7f800000) != 0x7f800000) &&
-            ((*(uint *)((longlong)&param_4->axis + 0x1c) & 0x7f800000) != 0x7f800000)) &&
-           ((*(uint *)((longlong)&param_4->axis + 0x20) & 0x7f800000) != 0x7f800000)) {
+        if ((((*(uint *)((longlong)&orient->axis + 0x18) & 0x7f800000) != 0x7f800000) &&
+            ((*(uint *)((longlong)&orient->axis + 0x1c) & 0x7f800000) != 0x7f800000)) &&
+           ((*(uint *)((longlong)&orient->axis + 0x20) & 0x7f800000) != 0x7f800000)) {
           return true;
         }
         iVar2 = 0x111;
-        pcVar6 = 
+        expr = 
         "( !IS_NAN( ( orient->axis[2] )[0] ) && !IS_NAN( ( orient->axis[2] )[1] ) && !IS_NAN( ( orient->axis[2] )[2] ) )"
         ;
         goto LAB_14201720e;
@@ -718,14 +726,14 @@ LAB_14201720e:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl FX_IsBoneVisible(LocalClientNum_t param_1,int param_2,int param_3)
+bool __cdecl FX_IsBoneVisible(LocalClientNum_t localClientNum,int dobjHandle,int boneIndex)
 
 {
   bool bVar1;
   centity_t *pcVar2;
-  DObj *pDVar3;
+  DObj *obj;
   
-  if (0x9e4 < (uint)param_2) {
+  if (0x9e4 < (uint)dobjHandle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_api.cpp",0x12d,
                        ASSERT_TYPE_ASSERT,
@@ -733,24 +741,24 @@ bool __cdecl FX_IsBoneVisible(LocalClientNum_t param_1,int param_2,int param_3)
                        ,"dobjHandle doesn\'t index CLIENT_DOBJ_HANDLE_MAX\n\t%i not in [0, %i)");
   }
   bVar1 = Com_GameMode_SupportsFeature(FX_ENTITIES);
-  if ((!bVar1) && ((uint)param_2 < 0x7fe)) {
-    pcVar2 = CG_GetEntity(param_1,param_2);
+  if ((!bVar1) && ((uint)dobjHandle < 0x7fe)) {
+    pcVar2 = CG_GetEntity(localClientNum,dobjHandle);
     if ((pcVar2->flags & 1) == 0) {
       return false;
     }
-    bVar1 = CG_Entity_CanUseDObj(param_1,param_2);
+    bVar1 = CG_Entity_CanUseDObj(localClientNum,dobjHandle);
     if (!bVar1) {
       return false;
     }
   }
-  if (((-1 < param_3) && (pDVar3 = Com_GetClientDObj(param_2,param_1), pDVar3 != (DObj *)0x0)) &&
-     (bVar1 = DObjIsValidBoneIndex(pDVar3,param_3), bVar1)) {
-    if (((uint)param_3 >> 0xf & 1) == 0) {
+  if (((-1 < boneIndex) && (obj = Com_GetClientDObj(dobjHandle,localClientNum), obj != (DObj *)0x0))
+     && (bVar1 = DObjIsValidBoneIndex(obj,boneIndex), bVar1)) {
+    if (((uint)boneIndex >> 0xf & 1) == 0) {
       bVar1 = bitarray_base<bitarray<256>_>::testBit
-                        ((bitarray_base<bitarray<256>_> *)&pDVar3->hidePartBits,param_3);
+                        ((bitarray_base<bitarray<256>_> *)&obj->hidePartBits,boneIndex);
       return !bVar1;
     }
-    return (bool)(~(byte)(*(uint *)&(pDVar3->hidePartBits).field_0x1c >> 1) & 1);
+    return (bool)(~(byte)(*(uint *)&(obj->hidePartBits).field_0x1c >> 1) & 1);
   }
   return false;
 }
@@ -777,7 +785,8 @@ bool __cdecl FX_IsBoneVisible(LocalClientNum_t param_1,int param_2,int param_3)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 char * __cdecl
-FX_GetDobjDebugName(LocalClientNum_t param_1,int param_2,int param_3,scr_string_t param_4)
+FX_GetDobjDebugName(LocalClientNum_t localClientNum,int dobjHandle,int boneIndex,
+                   scr_string_t boneName)
 
 {
   bool bVar1;
@@ -786,23 +795,23 @@ FX_GetDobjDebugName(LocalClientNum_t param_1,int param_2,int param_3,scr_string_
   DObj *pDVar4;
   
   bVar1 = Com_GameMode_SupportsFeature(FX_ENTITIES);
-  if (((bVar1) || (0x7fd < (uint)param_2)) ||
-     ((pcVar2 = CG_GetEntity(param_1,param_2), (pcVar2->flags & 1) != 0 &&
-      (bVar1 = CG_Entity_CanUseDObj(param_1,param_2), bVar1)))) {
-    if (param_3 < 0) {
-      SL_ConvertToString(param_4);
+  if (((bVar1) || (0x7fd < (uint)dobjHandle)) ||
+     ((pcVar2 = CG_GetEntity(localClientNum,dobjHandle), (pcVar2->flags & 1) != 0 &&
+      (bVar1 = CG_Entity_CanUseDObj(localClientNum,dobjHandle), bVar1)))) {
+    if (boneIndex < 0) {
+      SL_ConvertToString(boneName);
       pcVar3 = va("dobjHandle %d, boneIndex %d, boneName %s");
     }
     else {
-      bVar1 = Mayhem_IsMayhem(param_2);
+      bVar1 = Mayhem_IsMayhem(dobjHandle);
       if (bVar1) {
-        SL_ConvertToString(param_4);
-        Mayhem_DebugName(param_1,param_2);
+        SL_ConvertToString(boneName);
+        Mayhem_DebugName(localClientNum,dobjHandle);
         pcVar3 = "mayhem %s, dobjHandle %d, boneIndex %d, boneName %s";
       }
       else {
-        pDVar4 = Com_GetClientDObj(param_2,param_1);
-        SL_ConvertToString(param_4);
+        pDVar4 = Com_GetClientDObj(dobjHandle,localClientNum);
+        SL_ConvertToString(boneName);
         if (pDVar4 == (DObj *)0x0) {
           pcVar3 = va("client dobj invalid: dobjHandle %d, boneIndex %d, boneName %s");
           return pcVar3;
@@ -813,7 +822,7 @@ FX_GetDobjDebugName(LocalClientNum_t param_1,int param_2,int param_3,scr_string_
     }
   }
   else {
-    SL_ConvertToString(param_4);
+    SL_ConvertToString(boneName);
     pcVar3 = va("dobj entity invalid: dobjHandle %d, boneIndex %d, boneName %s");
   }
   return pcVar3;

@@ -2,32 +2,31 @@
 
 // 142B7F310  hkVariantArray  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkvariantarray.cpp:19)
 
-hkVariantArray * __thiscall
-hkVariantArray::hkVariantArray(hkVariantArray *this,hkVariantArray *param_1)
+hkVariantArray * __thiscall hkVariantArray::hkVariantArray(hkVariantArray *this,hkVariantArray *rhs)
 
 {
   this->m_ptr = (void *)0x0;
   this->m_size = 0;
   this->m_capacityAndFlags = 0;
-  (this->m_type).m_type = (param_1->m_type).m_type;
-  operator=(this,param_1);
+  (this->m_type).m_type = (rhs->m_type).m_type;
+  operator=(this,rhs);
   return this;
 }
 
 
 // 142B7F9C0  setType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkvariantarray.cpp:26)
 
-void __thiscall hkVariantArray::setType(hkVariantArray *this,Type *param_1)
+void __thiscall hkVariantArray::setType(hkVariantArray *this,Type *type)
 
 {
   FieldDecl local_res10 [3];
   
-  if (param_1 != (Type *)0x0) {
-    hkReflect::FieldDecl::FieldDecl(local_res10,(QualifiedType<hkReflect::Type>)param_1);
+  if (type != (Type *)0x0) {
+    hkReflect::FieldDecl::FieldDecl(local_res10,(QualifiedType<hkReflect::Type>)type);
     if (1 < (ulonglong)local_res10[0]) {
-      param_1 = param_1->m_parent;
+      type = type->m_parent;
     }
-    (this->m_type).m_type = param_1;
+    (this->m_type).m_type = type;
     return;
   }
   (this->m_type).m_type = (Type *)0x0;
@@ -39,39 +38,39 @@ void __thiscall hkVariantArray::setType(hkVariantArray *this,Type *param_1)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkVariantArray::allocate(hkVariantArray *this,int param_1,Type *param_2)
+void __thiscall hkVariantArray::allocate(hkVariantArray *this,int size,Type *type)
 
 {
   int iVar1;
   hkMemoryRouter *phVar2;
-  void *pvVar3;
-  int iVar4;
-  ulonglong uVar5;
+  void *addr;
+  int num;
+  ulonglong uVar3;
   
-  setType(this,param_2);
+  setType(this,type);
   iVar1 = hkReflect::Type::getSizeOf((this->m_type).m_type);
-  pvVar3 = (void *)0x0;
-  uVar5 = (longlong)iVar1 * (longlong)param_1;
-  if ((iVar1 < 0) || (0x7fffffff < uVar5)) {
+  addr = (void *)0x0;
+  uVar3 = (longlong)iVar1 * (longlong)size;
+  if ((iVar1 < 0) || (0x7fffffff < uVar3)) {
     hkErrorFwd::messageFatalError
               (0x6db16d01,"Container\\Array\\hkVariantArray.cpp",0x35,"Array size overflow {}*{}",
                (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int,int>::typesArray);
   }
-  iVar4 = (int)uVar5;
-  if (0 < iVar4) {
+  num = (int)uVar3;
+  if (0 < num) {
     phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar2 == (hkMemoryRouter *)0x0) {
       phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    pvVar3 = hkMemoryAllocator::blockAlloc2(phVar2->m_heap,1,iVar4);
+    addr = hkMemoryAllocator::blockAlloc2(phVar2->m_heap,1,num);
   }
-  this->m_ptr = pvVar3;
-  iVar1 = (int)((longlong)((ulonglong)(uint)(iVar4 >> 0x1f) << 0x20 | uVar5 & 0xffffffff) /
+  this->m_ptr = addr;
+  iVar1 = (int)((longlong)((ulonglong)(uint)(num >> 0x1f) << 0x20 | uVar3 & 0xffffffff) /
                (longlong)iVar1);
   this->m_capacityAndFlags = iVar1;
   this->m_size = iVar1;
   if (iVar1 != 0) {
-    hkReflect::TypeDetail::defaultConstruct(pvVar3,(this->m_type).m_type,iVar1);
+    hkReflect::TypeDetail::defaultConstruct(addr,(this->m_type).m_type,iVar1);
   }
   return;
 }
@@ -130,12 +129,12 @@ void __thiscall hkVariantArray::clearAndDeallocate(hkVariantArray *this)
 
 // 142B7F300  upCast<hkVariantArray_const_,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-hkVariantArray * __cdecl hkReflect::upCast<hkVariantArray_const_,void>(void *param_1,Type *param_2)
+hkVariantArray * __cdecl hkReflect::upCast<hkVariantArray_const_,void>(void *object,Type *srcType)
 
 {
   hkVariantArray *phVar1;
   
-  phVar1 = upCast<void>(param_1,param_2,(Type *)&hkVariantArray::typeData);
+  phVar1 = upCast<void>(object,srcType,(Type *)&hkVariantArray::typeData);
   return phVar1;
 }
 
@@ -179,7 +178,7 @@ void __thiscall hkVariantArray::~hkVariantArray(hkVariantArray *this)
 // 142B7F360  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkvariantarray.cpp:105)
 // global s_instance 1564ac620 HighGlobal undefined8 (8)
 
-hkVariantArray * __thiscall hkVariantArray::operator=(hkVariantArray *this,hkVariantArray *param_1)
+hkVariantArray * __thiscall hkVariantArray::operator=(hkVariantArray *this,hkVariantArray *rhs)
 
 {
   Type *this_00;
@@ -191,10 +190,10 @@ hkVariantArray * __thiscall hkVariantArray::operator=(hkVariantArray *this,hkVar
   int local_14;
   Impl *local_10;
   
-  if (this != param_1) {
-    local_28 = param_1->m_ptr;
-    this_00 = (param_1->m_type).m_type;
-    local_18 = param_1->m_size;
+  if (this != rhs) {
+    local_28 = rhs->m_ptr;
+    this_00 = (rhs->m_type).m_type;
+    local_18 = rhs->m_size;
     local_14 = 0;
     local_10 = (Impl *)0x0;
     local_20 = this_00;
@@ -225,7 +224,7 @@ hkVariantArray * __thiscall hkVariantArray::operator=(hkVariantArray *this,hkVar
 // 142B7F7F0  pushBack  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkvariantarray.cpp:119)
 // global s_instance 1564ac620 HighGlobal undefined8 (8)
 
-void __thiscall hkVariantArray::pushBack(hkVariantArray *this,Var *param_1)
+void __thiscall hkVariantArray::pushBack(hkVariantArray *this,Var *src)
 
 {
   Type *this_00;
@@ -237,8 +236,8 @@ void __thiscall hkVariantArray::pushBack(hkVariantArray *this,Var *param_1)
   undefined8 local_18;
   Impl *local_10;
   
-  this_00 = (param_1->m_type).m_type;
-  local_28 = param_1->m_addr;
+  this_00 = (src->m_type).m_type;
+  local_28 = src->m_addr;
   local_18 = 1;
   local_10 = (Impl *)0x0;
   local_20 = this_00;
@@ -268,7 +267,7 @@ void __thiscall hkVariantArray::pushBack(hkVariantArray *this,Var *param_1)
 // 142B7F5C0  append  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkvariantarray.cpp:127)
 // global s_instance 1564ac620 HighGlobal undefined8 (8)
 
-void __thiscall hkVariantArray::append(hkVariantArray *this,hkVariantArray *param_1)
+void __thiscall hkVariantArray::append(hkVariantArray *this,hkVariantArray *src)
 
 {
   Type *this_00;
@@ -280,10 +279,10 @@ void __thiscall hkVariantArray::append(hkVariantArray *this,hkVariantArray *para
   int local_14;
   Impl *local_10;
   
-  (this->m_type).m_type = (param_1->m_type).m_type;
-  local_28 = param_1->m_ptr;
-  this_00 = (param_1->m_type).m_type;
-  local_18 = param_1->m_size;
+  (this->m_type).m_type = (src->m_type).m_type;
+  local_28 = src->m_ptr;
+  this_00 = (src->m_type).m_type;
+  local_18 = src->m_size;
   local_14 = 0;
   local_10 = (Impl *)0x0;
   local_20 = this_00;
@@ -311,7 +310,7 @@ void __thiscall hkVariantArray::append(hkVariantArray *this,hkVariantArray *para
 
 // 142B7F900  setElement  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkvariantarray.cpp:138)
 
-void __thiscall hkVariantArray::setElement(hkVariantArray *this,int param_1,Var *param_2)
+void __thiscall hkVariantArray::setElement(hkVariantArray *this,int index,Var *elem)
 
 {
   int iVar1;
@@ -319,7 +318,7 @@ void __thiscall hkVariantArray::setElement(hkVariantArray *this,int param_1,Var 
   
   iVar1 = hkReflect::Type::getSizeOf((this->m_type).m_type);
   local_28.m_type.m_type = (this->m_type).m_type;
-  local_28.m_addr = (void *)((longlong)(iVar1 * param_1) + (longlong)this->m_ptr);
+  local_28.m_addr = (void *)((longlong)(iVar1 * index) + (longlong)this->m_ptr);
   if (local_28.m_type.m_type == (Type *)0x0) {
     local_28.m_impl = (ImplPtr)0x0;
   }
@@ -341,19 +340,18 @@ void __thiscall hkVariantArray::setElement(hkVariantArray *this,int param_1,Var 
 
 // 142B7FA20  trackerHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkvariantarray.cpp:145)
 
-void __cdecl hkVariantArray::trackerHandler(Var *param_1,hkMemoryTrackerSnapshot *param_2)
+void __cdecl hkVariantArray::trackerHandler(Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   int iVar1;
   hkVariantArray *phVar2;
   Block local_28;
   
-  if (param_1->m_addr == (void *)0x0) {
+  if (var->m_addr == (void *)0x0) {
     phVar2 = (hkVariantArray *)0x0;
   }
   else {
-    phVar2 = hkReflect::upCast<hkVariantArray_const_,void>(param_1->m_addr,(param_1->m_type).m_type)
-    ;
+    phVar2 = hkReflect::upCast<hkVariantArray_const_,void>(var->m_addr,(var->m_type).m_type);
   }
   if (phVar2->m_size != 0) {
     iVar1 = phVar2->m_size;
@@ -364,7 +362,7 @@ void __cdecl hkVariantArray::trackerHandler(Var *param_1,hkMemoryTrackerSnapshot
       local_28.m_type = (phVar2->m_type).m_type;
       local_28.m_ptr = phVar2->m_ptr;
       local_28.m_num = iVar1;
-      hkMemoryTrackerSnapshot::addLinkedBlock(param_2,&local_28,true);
+      hkMemoryTrackerSnapshot::addLinkedBlock(snapshot,&local_28,true);
     }
   }
   return;
@@ -377,13 +375,13 @@ hkVariantArray * __thiscall
 hkReflect::Detail::AutoCast::operator<hkVariantArray_const_>_hkVariantArray_const__(AutoCast *this)
 
 {
-  void *pvVar1;
-  hkVariantArray *phVar2;
+  void *object;
+  hkVariantArray *phVar1;
   
-  pvVar1 = (this->m_addrAndType).m_addr;
-  if (pvVar1 != (void *)0x0) {
-    phVar2 = upCast<hkVariantArray_const_,void>(pvVar1,(this->m_addrAndType).m_type);
-    return phVar2;
+  object = (this->m_addrAndType).m_addr;
+  if (object != (void *)0x0) {
+    phVar1 = upCast<hkVariantArray_const_,void>(object,(this->m_addrAndType).m_type);
+    return phVar1;
   }
   return (hkVariantArray *)0x0;
 }

@@ -2,13 +2,13 @@
 
 // 143886D50  indyfs_dir_chdir  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_dir.cpp:195)
 
-int __cdecl indyfs_dir_chdir(char *param_1)
+int __cdecl indyfs_dir_chdir(char *dirname)
 
 {
   BOOL BVar1;
   DWORD DVar2;
   
-  BVar1 = SetCurrentDirectoryA(param_1);
+  BVar1 = SetCurrentDirectoryA(dirname);
   if (BVar1 == 0) {
                     /* WARNING: Could not recover jumptable at 0x000143886d62. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -21,13 +21,13 @@ int __cdecl indyfs_dir_chdir(char *param_1)
 
 // 143886EC0  indyfs_dir_mkdir  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_dir.cpp:205)
 
-int __cdecl indyfs_dir_mkdir(char *param_1)
+int __cdecl indyfs_dir_mkdir(char *dirname)
 
 {
   BOOL BVar1;
   DWORD DVar2;
   
-  BVar1 = CreateDirectoryA(param_1,(LPSECURITY_ATTRIBUTES)0x0);
+  BVar1 = CreateDirectoryA(dirname,(LPSECURITY_ATTRIBUTES)0x0);
   if (BVar1 == 0) {
                     /* WARNING: Could not recover jumptable at 0x000143886ed4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -43,7 +43,7 @@ int __cdecl indyfs_dir_mkdir(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl indyfs_dir_exists(char *param_1)
+bool __cdecl indyfs_dir_exists(char *dirname)
 
 {
   int iVar1;
@@ -57,7 +57,7 @@ bool __cdecl indyfs_dir_exists(char *param_1)
   local_48[3] = 0;
   local_48[4] = 0;
   local_48[5] = 0;
-  iVar1 = _stat64i32(param_1,local_48);
+  iVar1 = _stat64i32(dirname,local_48);
   if ((iVar1 == 0) && ((local_48[0] & 0x4000000000000000) != 0)) {
     return true;
   }
@@ -71,8 +71,8 @@ bool __cdecl indyfs_dir_exists(char *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-indyfs_dir_walk(char *param_1,_func___cdecl_int_void_ptr_char_ptr_bool *param_2,void *param_3,
-               bool param_4)
+indyfs_dir_walk(char *name,_func___cdecl_int_void_ptr_char_ptr_bool *cb,void *userData,
+               bool folderCallbackBeforeContents)
 
 {
   DWORD DVar1;
@@ -89,7 +89,7 @@ indyfs_dir_walk(char *param_1,_func___cdecl_int_void_ptr_char_ptr_bool *param_2,
   local_48 = __security_cookie ^ (ulonglong)auStack_2c8;
   snprintf(local_158,0x104,"%s/*");
   local_55 = 0;
-  DVar1 = GetFileAttributesA(param_1);
+  DVar1 = GetFileAttributesA(name);
   if (DVar1 == 0xffffffff) {
     GetLastError();
     indyfs_log_message(Error,"Failed to get attributes for directory in walk of %s due to error %u")
@@ -100,7 +100,7 @@ indyfs_dir_walk(char *param_1,_func___cdecl_int_void_ptr_char_ptr_bool *param_2,
     indyfs_log_message(Error,"Failed to walk %s as it is not a directory");
     iVar2 = -1;
   }
-  else if ((!param_4) || (iVar2 = (*param_2)(param_3,param_1,false), iVar2 == 0)) {
+  else if ((!folderCallbackBeforeContents) || (iVar2 = (*cb)(userData,name,false), iVar2 == 0)) {
     hFindFile = FindFirstFileA(local_158,&local_298);
     if (hFindFile == (HANDLE)0xffffffffffffffff) {
       GetLastError();
@@ -116,10 +116,10 @@ indyfs_dir_walk(char *param_1,_func___cdecl_int_void_ptr_char_ptr_bool *param_2,
           snprintf(local_158,0x104,"%s/%s");
           local_55 = 0;
           if (((byte)local_298.dwFileAttributes & 0x10) == 0) {
-            iVar2 = (*param_2)(param_3,local_158,true);
+            iVar2 = (*cb)(userData,local_158,true);
           }
           else {
-            iVar2 = indyfs_dir_walk(local_158,param_2,param_3,param_4);
+            iVar2 = indyfs_dir_walk(local_158,cb,userData,folderCallbackBeforeContents);
           }
           if (iVar2 != 0) {
             BVar3 = FindClose(hFindFile);
@@ -138,11 +138,11 @@ LAB_1438872d2:
         indyfs_log_message(Error,"Failed to close file handle in walk of %s due to error %u");
         iVar2 = -1;
       }
-      else if (param_4) {
+      else if (folderCallbackBeforeContents) {
         iVar2 = 0;
       }
       else {
-        iVar2 = (*param_2)(param_3,param_1,false);
+        iVar2 = (*cb)(userData,name,false);
       }
     }
   }
@@ -152,13 +152,13 @@ LAB_1438872d2:
 
 // 143886DE0  indyfs_dir_delete  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_dir.cpp:316)
 
-int __cdecl indyfs_dir_delete(char *param_1)
+int __cdecl indyfs_dir_delete(char *dirname)
 
 {
   BOOL BVar1;
   DWORD DVar2;
   
-  BVar1 = RemoveDirectoryA(param_1);
+  BVar1 = RemoveDirectoryA(dirname);
   if (BVar1 != 0) {
     return 0;
   }
@@ -174,7 +174,7 @@ int __cdecl indyfs_dir_delete(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl indyfs_dir_mkdir_recursive(char *param_1)
+int __cdecl indyfs_dir_mkdir_recursive(char *dirname)
 
 {
   BOOL BVar1;
@@ -186,7 +186,7 @@ int __cdecl indyfs_dir_mkdir_recursive(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
-  pcVar3 = indyfs_path_canonical(param_1,local_128);
+  pcVar3 = indyfs_path_canonical(dirname,local_128);
   if (pcVar3 == (char *)0x0) {
     return -1;
   }
@@ -233,18 +233,18 @@ int __cdecl indyfs_dir_mkdir_recursive(char *param_1)
 
 // 143886D10  dir_delete_cb  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_dir.cpp:556)
 
-int __cdecl dir_delete_cb(void *param_1,char *param_2,bool param_3)
+int __cdecl dir_delete_cb(void *userData,char *path,bool isFile)
 
 {
   int iVar1;
   BOOL BVar2;
   DWORD DVar3;
   
-  if (param_3) {
-    iVar1 = indyfs_file_delete(param_2);
+  if (isFile) {
+    iVar1 = indyfs_file_delete(path);
     return iVar1;
   }
-  BVar2 = RemoveDirectoryA(param_2);
+  BVar2 = RemoveDirectoryA(path);
   if (BVar2 != 0) {
     return 0;
   }
@@ -257,12 +257,12 @@ int __cdecl dir_delete_cb(void *param_1,char *param_2,bool param_3)
 
 // 143886E10  indyfs_dir_delete_recursive  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_dir.cpp:572)
 
-int __cdecl indyfs_dir_delete_recursive(char *param_1)
+int __cdecl indyfs_dir_delete_recursive(char *dirname)
 
 {
   int iVar1;
   
-  iVar1 = indyfs_dir_walk(param_1,dir_delete_cb,(void *)0x0,false);
+  iVar1 = indyfs_dir_walk(dirname,dir_delete_cb,(void *)0x0,false);
   return iVar1;
 }
 
@@ -272,7 +272,7 @@ int __cdecl indyfs_dir_delete_recursive(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl dir_copy_cb(void *param_1,char *param_2,bool param_3)
+int __cdecl dir_copy_cb(void *userData,char *fromPath,bool isFile)
 
 {
   int iVar1;
@@ -283,12 +283,12 @@ int __cdecl dir_copy_cb(void *param_1,char *param_2,bool param_3)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_158;
-  indyfs_strlcpy(local_138,*(char **)param_1,0x104);
-  indyfs_strlcpy(local_138 + *(longlong *)((longlong)param_1 + 8),
-                 param_2 + *(longlong *)((longlong)param_1 + 0x10),
-                 0x104 - *(longlong *)((longlong)param_1 + 8));
-  if (param_3) {
-    iVar1 = indyfs_file_copy(param_2,local_138);
+  indyfs_strlcpy(local_138,*(char **)userData,0x104);
+  indyfs_strlcpy(local_138 + *(longlong *)((longlong)userData + 8),
+                 fromPath + *(longlong *)((longlong)userData + 0x10),
+                 0x104 - *(longlong *)((longlong)userData + 8));
+  if (isFile) {
+    iVar1 = indyfs_file_copy(fromPath,local_138);
   }
   else {
     BVar2 = CreateDirectoryA(local_138,(LPSECURITY_ATTRIBUTES)0x0);
@@ -303,7 +303,7 @@ int __cdecl dir_copy_cb(void *param_1,char *param_2,bool param_3)
 
 // 143886D80  indyfs_dir_copy_tree  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_dir.cpp:606)
 
-int __cdecl indyfs_dir_copy_tree(char *param_1,char *param_2)
+int __cdecl indyfs_dir_copy_tree(char *src,char *dst)
 
 {
   int iVar1;
@@ -315,12 +315,12 @@ int __cdecl indyfs_dir_copy_tree(char *param_1,char *param_2)
   local_20 = -1;
   do {
     local_20 = local_20 + 1;
-  } while (param_2[local_20] != '\0');
+  } while (dst[local_20] != '\0');
   do {
     local_18 = local_18 + 1;
-  } while (param_1[local_18] != '\0');
-  local_28 = param_2;
-  iVar1 = indyfs_dir_walk(param_1,dir_copy_cb,&local_28,true);
+  } while (src[local_18] != '\0');
+  local_28 = dst;
+  iVar1 = indyfs_dir_walk(src,dir_copy_cb,&local_28,true);
   return iVar1;
 }
 

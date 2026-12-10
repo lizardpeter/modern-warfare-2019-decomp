@@ -7,74 +7,74 @@
 void __thiscall
 hclBoneSpaceMeshMeshDeformOperator::
 _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *param_1,hclBuffer *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
   hkMatrix4Impl<float> *local_28;
   uint local_20;
   
-  uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-  uVar3 = (param_2->m_triangles).m_numElements;
-  if (uVar4 == 0) {
-    uVar4 = uVar3;
+  uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+  uVar2 = (inputMesh->m_triangles).m_numElements;
+  if (uVar3 == 0) {
+    uVar3 = uVar2;
   }
-  if (uVar3 != 0) {
+  if (uVar2 != 0) {
     local_38 = (hkMatrix4Impl<float> *)0x0;
-    local_20 = uVar4;
-    if (uVar4 == 0) {
+    local_20 = uVar3;
+    if (uVar3 == 0) {
       local_28 = (hkMatrix4Impl<float> *)0x0;
     }
     else {
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-      local_28 = (phVar2->m_stack).m_cur;
-      pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-      if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+      uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+      local_28 = (phVar1->m_stack).m_cur;
+      pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+      if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = pcVar5;
+        (phVar1->m_stack).m_cur = pcVar4;
       }
     }
-    local_2c = uVar4 | 0x80000000;
+    local_2c = uVar3 | 0x80000000;
     local_38 = local_28;
-    local_30 = uVar4;
+    local_30 = uVar3;
     buildTriangleTransforms
-              (this,param_2,&param_3->m_meshFromWorld,
+              (this,inputMesh,&outputMesh->m_meshFromWorld,
                (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
     hclBoneSpaceDeformer::
     _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-              (&this->m_boneSpaceDeformer,param_1,local_38,param_3);
-    uVar4 = local_20;
-    phVar1 = local_28;
+              (&this->m_boneSpaceDeformer,currentBlendValues,local_38,outputMesh);
+    uVar3 = local_20;
+    p = local_28;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar4 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-    if ((((phVar2->m_stack).m_slabSize < (int)uVar4) ||
-        ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar4 != (phVar2->m_stack).m_cur)) ||
-       ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar4);
+    uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+    if ((((phVar1->m_stack).m_slabSize < (int)uVar3) ||
+        ((p->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar1->m_stack).m_cur)) ||
+       ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar3);
     }
     else {
-      (phVar2->m_stack).m_cur = phVar1;
+      (phVar1->m_stack).m_cur = p;
     }
     this_00 = hkMemHeapAllocator();
     local_30 = 0;
@@ -93,74 +93,74 @@ _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedB
 void __thiscall
 hclBoneSpaceMeshMeshDeformOperator::
 _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent>
-          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *param_1,hclBuffer *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
   hkMatrix4Impl<float> *local_28;
   uint local_20;
   
-  uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-  uVar3 = (param_2->m_triangles).m_numElements;
-  if (uVar4 == 0) {
-    uVar4 = uVar3;
+  uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+  uVar2 = (inputMesh->m_triangles).m_numElements;
+  if (uVar3 == 0) {
+    uVar3 = uVar2;
   }
-  if (uVar3 != 0) {
+  if (uVar2 != 0) {
     local_38 = (hkMatrix4Impl<float> *)0x0;
-    local_20 = uVar4;
-    if (uVar4 == 0) {
+    local_20 = uVar3;
+    if (uVar3 == 0) {
       local_28 = (hkMatrix4Impl<float> *)0x0;
     }
     else {
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-      local_28 = (phVar2->m_stack).m_cur;
-      pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-      if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+      uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+      local_28 = (phVar1->m_stack).m_cur;
+      pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+      if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = pcVar5;
+        (phVar1->m_stack).m_cur = pcVar4;
       }
     }
-    local_2c = uVar4 | 0x80000000;
+    local_2c = uVar3 | 0x80000000;
     local_38 = local_28;
-    local_30 = uVar4;
+    local_30 = uVar3;
     buildTriangleTransforms
-              (this,param_2,&param_3->m_meshFromWorld,
+              (this,inputMesh,&outputMesh->m_meshFromWorld,
                (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
     hclBoneSpaceDeformer::
     _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent>
-              (&this->m_boneSpaceDeformer,param_1,local_38,param_3);
-    uVar4 = local_20;
-    phVar1 = local_28;
+              (&this->m_boneSpaceDeformer,currentBlendValues,local_38,outputMesh);
+    uVar3 = local_20;
+    p = local_28;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar4 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-    if ((((phVar2->m_stack).m_slabSize < (int)uVar4) ||
-        ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar4 != (phVar2->m_stack).m_cur)) ||
-       ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar4);
+    uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+    if ((((phVar1->m_stack).m_slabSize < (int)uVar3) ||
+        ((p->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar1->m_stack).m_cur)) ||
+       ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar3);
     }
     else {
-      (phVar2->m_stack).m_cur = phVar1;
+      (phVar1->m_stack).m_cur = p;
     }
     this_00 = hkMemHeapAllocator();
     local_30 = 0;
@@ -179,74 +179,74 @@ _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedB
 void __thiscall
 hclBoneSpaceMeshMeshDeformOperator::
 _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *param_1,hclBuffer *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
   hkMatrix4Impl<float> *local_28;
   uint local_20;
   
-  uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-  uVar3 = (param_2->m_triangles).m_numElements;
-  if (uVar4 == 0) {
-    uVar4 = uVar3;
+  uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+  uVar2 = (inputMesh->m_triangles).m_numElements;
+  if (uVar3 == 0) {
+    uVar3 = uVar2;
   }
-  if (uVar3 != 0) {
+  if (uVar2 != 0) {
     local_38 = (hkMatrix4Impl<float> *)0x0;
-    local_20 = uVar4;
-    if (uVar4 == 0) {
+    local_20 = uVar3;
+    if (uVar3 == 0) {
       local_28 = (hkMatrix4Impl<float> *)0x0;
     }
     else {
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-      local_28 = (phVar2->m_stack).m_cur;
-      pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-      if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+      uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+      local_28 = (phVar1->m_stack).m_cur;
+      pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+      if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = pcVar5;
+        (phVar1->m_stack).m_cur = pcVar4;
       }
     }
-    local_2c = uVar4 | 0x80000000;
+    local_2c = uVar3 | 0x80000000;
     local_38 = local_28;
-    local_30 = uVar4;
+    local_30 = uVar3;
     buildTriangleTransforms
-              (this,param_2,&param_3->m_meshFromWorld,
+              (this,inputMesh,&outputMesh->m_meshFromWorld,
                (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
     hclBoneSpaceDeformer::
     _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent>
-              (&this->m_boneSpaceDeformer,param_1,local_38,param_3);
-    uVar4 = local_20;
-    phVar1 = local_28;
+              (&this->m_boneSpaceDeformer,currentBlendValues,local_38,outputMesh);
+    uVar3 = local_20;
+    p = local_28;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar4 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-    if ((((phVar2->m_stack).m_slabSize < (int)uVar4) ||
-        ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar4 != (phVar2->m_stack).m_cur)) ||
-       ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar4);
+    uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+    if ((((phVar1->m_stack).m_slabSize < (int)uVar3) ||
+        ((p->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar1->m_stack).m_cur)) ||
+       ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar3);
     }
     else {
-      (phVar2->m_stack).m_cur = phVar1;
+      (phVar1->m_stack).m_cur = p;
     }
     this_00 = hkMemHeapAllocator();
     local_30 = 0;
@@ -265,74 +265,74 @@ _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedB
 void __thiscall
 hclBoneSpaceMeshMeshDeformOperator::
 _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *param_1,hclBuffer *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
   hkMatrix4Impl<float> *local_28;
   uint local_20;
   
-  uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-  uVar3 = (param_2->m_triangles).m_numElements;
-  if (uVar4 == 0) {
-    uVar4 = uVar3;
+  uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+  uVar2 = (inputMesh->m_triangles).m_numElements;
+  if (uVar3 == 0) {
+    uVar3 = uVar2;
   }
-  if (uVar3 != 0) {
+  if (uVar2 != 0) {
     local_38 = (hkMatrix4Impl<float> *)0x0;
-    local_20 = uVar4;
-    if (uVar4 == 0) {
+    local_20 = uVar3;
+    if (uVar3 == 0) {
       local_28 = (hkMatrix4Impl<float> *)0x0;
     }
     else {
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-      local_28 = (phVar2->m_stack).m_cur;
-      pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-      if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+      uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+      local_28 = (phVar1->m_stack).m_cur;
+      pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+      if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = pcVar5;
+        (phVar1->m_stack).m_cur = pcVar4;
       }
     }
-    local_2c = uVar4 | 0x80000000;
+    local_2c = uVar3 | 0x80000000;
     local_38 = local_28;
-    local_30 = uVar4;
+    local_30 = uVar3;
     buildTriangleTransforms
-              (this,param_2,&param_3->m_meshFromWorld,
+              (this,inputMesh,&outputMesh->m_meshFromWorld,
                (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
     hclBoneSpaceDeformer::
     _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-              (&this->m_boneSpaceDeformer,param_1,local_38,param_3);
-    uVar4 = local_20;
-    phVar1 = local_28;
+              (&this->m_boneSpaceDeformer,currentBlendValues,local_38,outputMesh);
+    uVar3 = local_20;
+    p = local_28;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar4 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-    if ((((phVar2->m_stack).m_slabSize < (int)uVar4) ||
-        ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar4 != (phVar2->m_stack).m_cur)) ||
-       ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar4);
+    uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+    if ((((phVar1->m_stack).m_slabSize < (int)uVar3) ||
+        ((p->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar1->m_stack).m_cur)) ||
+       ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar3);
     }
     else {
-      (phVar2->m_stack).m_cur = phVar1;
+      (phVar1->m_stack).m_cur = p;
     }
     this_00 = hkMemHeapAllocator();
     local_30 = 0;
@@ -351,74 +351,74 @@ _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedB
 void __thiscall
 hclBoneSpaceMeshMeshDeformOperator::
 _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *param_1,hclBuffer *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
   hkMatrix4Impl<float> *local_28;
   uint local_20;
   
-  uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-  uVar3 = (param_2->m_triangles).m_numElements;
-  if (uVar4 == 0) {
-    uVar4 = uVar3;
+  uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+  uVar2 = (inputMesh->m_triangles).m_numElements;
+  if (uVar3 == 0) {
+    uVar3 = uVar2;
   }
-  if (uVar3 != 0) {
+  if (uVar2 != 0) {
     local_38 = (hkMatrix4Impl<float> *)0x0;
-    local_20 = uVar4;
-    if (uVar4 == 0) {
+    local_20 = uVar3;
+    if (uVar3 == 0) {
       local_28 = (hkMatrix4Impl<float> *)0x0;
     }
     else {
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-      local_28 = (phVar2->m_stack).m_cur;
-      pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-      if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+      uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+      local_28 = (phVar1->m_stack).m_cur;
+      pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+      if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = pcVar5;
+        (phVar1->m_stack).m_cur = pcVar4;
       }
     }
-    local_2c = uVar4 | 0x80000000;
+    local_2c = uVar3 | 0x80000000;
     local_38 = local_28;
-    local_30 = uVar4;
+    local_30 = uVar3;
     buildTriangleTransforms
-              (this,param_2,&param_3->m_meshFromWorld,
+              (this,inputMesh,&outputMesh->m_meshFromWorld,
                (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
     hclBoneSpaceDeformer::
     _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-              (&this->m_boneSpaceDeformer,param_1,local_38,param_3);
-    uVar4 = local_20;
-    phVar1 = local_28;
+              (&this->m_boneSpaceDeformer,currentBlendValues,local_38,outputMesh);
+    uVar3 = local_20;
+    p = local_28;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar4 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-    if ((((phVar2->m_stack).m_slabSize < (int)uVar4) ||
-        ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar4 != (phVar2->m_stack).m_cur)) ||
-       ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar4);
+    uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+    if ((((phVar1->m_stack).m_slabSize < (int)uVar3) ||
+        ((p->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar1->m_stack).m_cur)) ||
+       ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar3);
     }
     else {
-      (phVar2->m_stack).m_cur = phVar1;
+      (phVar1->m_stack).m_cur = p;
     }
     this_00 = hkMemHeapAllocator();
     local_30 = 0;
@@ -437,74 +437,74 @@ _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedB
 void __thiscall
 hclBoneSpaceMeshMeshDeformOperator::
 _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *param_1,
-          hclBuffer *param_2,hclBuffer *param_3)
+          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
   hkMatrix4Impl<float> *local_28;
   uint local_20;
   
-  uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-  uVar3 = (param_2->m_triangles).m_numElements;
-  if (uVar4 == 0) {
-    uVar4 = uVar3;
+  uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+  uVar2 = (inputMesh->m_triangles).m_numElements;
+  if (uVar3 == 0) {
+    uVar3 = uVar2;
   }
-  if (uVar3 != 0) {
+  if (uVar2 != 0) {
     local_38 = (hkMatrix4Impl<float> *)0x0;
-    local_20 = uVar4;
-    if (uVar4 == 0) {
+    local_20 = uVar3;
+    if (uVar3 == 0) {
       local_28 = (hkMatrix4Impl<float> *)0x0;
     }
     else {
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-      local_28 = (phVar2->m_stack).m_cur;
-      pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-      if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+      uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+      local_28 = (phVar1->m_stack).m_cur;
+      pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+      if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = pcVar5;
+        (phVar1->m_stack).m_cur = pcVar4;
       }
     }
-    local_2c = uVar4 | 0x80000000;
+    local_2c = uVar3 | 0x80000000;
     local_38 = local_28;
-    local_30 = uVar4;
+    local_30 = uVar3;
     buildTriangleTransforms
-              (this,param_2,&param_3->m_meshFromWorld,
+              (this,inputMesh,&outputMesh->m_meshFromWorld,
                (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
     hclBoneSpaceDeformer::
     _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-              (&this->m_boneSpaceDeformer,param_1,local_38,param_3);
-    uVar4 = local_20;
-    phVar1 = local_28;
+              (&this->m_boneSpaceDeformer,currentBlendValues,local_38,outputMesh);
+    uVar3 = local_20;
+    p = local_28;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar4 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-    if ((((phVar2->m_stack).m_slabSize < (int)uVar4) ||
-        ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar4 != (phVar2->m_stack).m_cur)) ||
-       ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar4);
+    uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+    if ((((phVar1->m_stack).m_slabSize < (int)uVar3) ||
+        ((p->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar1->m_stack).m_cur)) ||
+       ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar3);
     }
     else {
-      (phVar2->m_stack).m_cur = phVar1;
+      (phVar1->m_stack).m_cur = p;
     }
     this_00 = hkMemHeapAllocator();
     local_30 = 0;
@@ -523,74 +523,74 @@ _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer:
 void __thiscall
 hclBoneSpaceMeshMeshDeformOperator::
 _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent>
-          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *param_1,
-          hclBuffer *param_2,hclBuffer *param_3)
+          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
   hkMatrix4Impl<float> *local_28;
   uint local_20;
   
-  uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-  uVar3 = (param_2->m_triangles).m_numElements;
-  if (uVar4 == 0) {
-    uVar4 = uVar3;
+  uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+  uVar2 = (inputMesh->m_triangles).m_numElements;
+  if (uVar3 == 0) {
+    uVar3 = uVar2;
   }
-  if (uVar3 != 0) {
+  if (uVar2 != 0) {
     local_38 = (hkMatrix4Impl<float> *)0x0;
-    local_20 = uVar4;
-    if (uVar4 == 0) {
+    local_20 = uVar3;
+    if (uVar3 == 0) {
       local_28 = (hkMatrix4Impl<float> *)0x0;
     }
     else {
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-      local_28 = (phVar2->m_stack).m_cur;
-      pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-      if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+      uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+      local_28 = (phVar1->m_stack).m_cur;
+      pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+      if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = pcVar5;
+        (phVar1->m_stack).m_cur = pcVar4;
       }
     }
-    local_2c = uVar4 | 0x80000000;
+    local_2c = uVar3 | 0x80000000;
     local_38 = local_28;
-    local_30 = uVar4;
+    local_30 = uVar3;
     buildTriangleTransforms
-              (this,param_2,&param_3->m_meshFromWorld,
+              (this,inputMesh,&outputMesh->m_meshFromWorld,
                (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
     hclBoneSpaceDeformer::
     _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent>
-              (&this->m_boneSpaceDeformer,param_1,local_38,param_3);
-    uVar4 = local_20;
-    phVar1 = local_28;
+              (&this->m_boneSpaceDeformer,currentBlendValues,local_38,outputMesh);
+    uVar3 = local_20;
+    p = local_28;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar4 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-    if ((((phVar2->m_stack).m_slabSize < (int)uVar4) ||
-        ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar4 != (phVar2->m_stack).m_cur)) ||
-       ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar4);
+    uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+    if ((((phVar1->m_stack).m_slabSize < (int)uVar3) ||
+        ((p->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar1->m_stack).m_cur)) ||
+       ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar3);
     }
     else {
-      (phVar2->m_stack).m_cur = phVar1;
+      (phVar1->m_stack).m_cur = p;
     }
     this_00 = hkMemHeapAllocator();
     local_30 = 0;
@@ -609,74 +609,74 @@ _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer:
 void __thiscall
 hclBoneSpaceMeshMeshDeformOperator::
 _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *param_1,
-          hclBuffer *param_2,hclBuffer *param_3)
+          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
   hkMatrix4Impl<float> *local_28;
   uint local_20;
   
-  uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-  uVar3 = (param_2->m_triangles).m_numElements;
-  if (uVar4 == 0) {
-    uVar4 = uVar3;
+  uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+  uVar2 = (inputMesh->m_triangles).m_numElements;
+  if (uVar3 == 0) {
+    uVar3 = uVar2;
   }
-  if (uVar3 != 0) {
+  if (uVar2 != 0) {
     local_38 = (hkMatrix4Impl<float> *)0x0;
-    local_20 = uVar4;
-    if (uVar4 == 0) {
+    local_20 = uVar3;
+    if (uVar3 == 0) {
       local_28 = (hkMatrix4Impl<float> *)0x0;
     }
     else {
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-      local_28 = (phVar2->m_stack).m_cur;
-      pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-      if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+      uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+      local_28 = (phVar1->m_stack).m_cur;
+      pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+      if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = pcVar5;
+        (phVar1->m_stack).m_cur = pcVar4;
       }
     }
-    local_2c = uVar4 | 0x80000000;
+    local_2c = uVar3 | 0x80000000;
     local_38 = local_28;
-    local_30 = uVar4;
+    local_30 = uVar3;
     buildTriangleTransforms
-              (this,param_2,&param_3->m_meshFromWorld,
+              (this,inputMesh,&outputMesh->m_meshFromWorld,
                (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
     hclBoneSpaceDeformer::
     _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent>
-              (&this->m_boneSpaceDeformer,param_1,local_38,param_3);
-    uVar4 = local_20;
-    phVar1 = local_28;
+              (&this->m_boneSpaceDeformer,currentBlendValues,local_38,outputMesh);
+    uVar3 = local_20;
+    p = local_28;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar4 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-    if ((((phVar2->m_stack).m_slabSize < (int)uVar4) ||
-        ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar4 != (phVar2->m_stack).m_cur)) ||
-       ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar4);
+    uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+    if ((((phVar1->m_stack).m_slabSize < (int)uVar3) ||
+        ((p->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar1->m_stack).m_cur)) ||
+       ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar3);
     }
     else {
-      (phVar2->m_stack).m_cur = phVar1;
+      (phVar1->m_stack).m_cur = p;
     }
     this_00 = hkMemHeapAllocator();
     local_30 = 0;
@@ -695,74 +695,74 @@ _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer:
 void __thiscall
 hclBoneSpaceMeshMeshDeformOperator::
 _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *param_1,
-          hclBuffer *param_2,hclBuffer *param_3)
+          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
   hkMatrix4Impl<float> *local_28;
   uint local_20;
   
-  uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-  uVar3 = (param_2->m_triangles).m_numElements;
-  if (uVar4 == 0) {
-    uVar4 = uVar3;
+  uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+  uVar2 = (inputMesh->m_triangles).m_numElements;
+  if (uVar3 == 0) {
+    uVar3 = uVar2;
   }
-  if (uVar3 != 0) {
+  if (uVar2 != 0) {
     local_38 = (hkMatrix4Impl<float> *)0x0;
-    local_20 = uVar4;
-    if (uVar4 == 0) {
+    local_20 = uVar3;
+    if (uVar3 == 0) {
       local_28 = (hkMatrix4Impl<float> *)0x0;
     }
     else {
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-      local_28 = (phVar2->m_stack).m_cur;
-      pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-      if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+      uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+      local_28 = (phVar1->m_stack).m_cur;
+      pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+      if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = pcVar5;
+        (phVar1->m_stack).m_cur = pcVar4;
       }
     }
-    local_2c = uVar4 | 0x80000000;
+    local_2c = uVar3 | 0x80000000;
     local_38 = local_28;
-    local_30 = uVar4;
+    local_30 = uVar3;
     buildTriangleTransforms
-              (this,param_2,&param_3->m_meshFromWorld,
+              (this,inputMesh,&outputMesh->m_meshFromWorld,
                (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
     hclBoneSpaceDeformer::
     _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-              (&this->m_boneSpaceDeformer,param_1,local_38,param_3);
-    uVar4 = local_20;
-    phVar1 = local_28;
+              (&this->m_boneSpaceDeformer,currentBlendValues,local_38,outputMesh);
+    uVar3 = local_20;
+    p = local_28;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar4 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-    if ((((phVar2->m_stack).m_slabSize < (int)uVar4) ||
-        ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar4 != (phVar2->m_stack).m_cur)) ||
-       ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar4);
+    uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+    if ((((phVar1->m_stack).m_slabSize < (int)uVar3) ||
+        ((p->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar1->m_stack).m_cur)) ||
+       ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar3);
     }
     else {
-      (phVar2->m_stack).m_cur = phVar1;
+      (phVar1->m_stack).m_cur = p;
     }
     this_00 = hkMemHeapAllocator();
     local_30 = 0;
@@ -781,74 +781,74 @@ _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer:
 void __thiscall
 hclBoneSpaceMeshMeshDeformOperator::
 _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *param_1,
-          hclBuffer *param_2,hclBuffer *param_3)
+          (hclBoneSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
   hkMatrix4Impl<float> *local_28;
   uint local_20;
   
-  uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-  uVar3 = (param_2->m_triangles).m_numElements;
-  if (uVar4 == 0) {
-    uVar4 = uVar3;
+  uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+  uVar2 = (inputMesh->m_triangles).m_numElements;
+  if (uVar3 == 0) {
+    uVar3 = uVar2;
   }
-  if (uVar3 != 0) {
+  if (uVar2 != 0) {
     local_38 = (hkMatrix4Impl<float> *)0x0;
-    local_20 = uVar4;
-    if (uVar4 == 0) {
+    local_20 = uVar3;
+    if (uVar3 == 0) {
       local_28 = (hkMatrix4Impl<float> *)0x0;
     }
     else {
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-      local_28 = (phVar2->m_stack).m_cur;
-      pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-      if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+      uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+      local_28 = (phVar1->m_stack).m_cur;
+      pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+      if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = pcVar5;
+        (phVar1->m_stack).m_cur = pcVar4;
       }
     }
-    local_2c = uVar4 | 0x80000000;
+    local_2c = uVar3 | 0x80000000;
     local_38 = local_28;
-    local_30 = uVar4;
+    local_30 = uVar3;
     buildTriangleTransforms
-              (this,param_2,&param_3->m_meshFromWorld,
+              (this,inputMesh,&outputMesh->m_meshFromWorld,
                (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
     hclBoneSpaceDeformer::
     _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-              (&this->m_boneSpaceDeformer,param_1,local_38,param_3);
-    uVar4 = local_20;
-    phVar1 = local_28;
+              (&this->m_boneSpaceDeformer,currentBlendValues,local_38,outputMesh);
+    uVar3 = local_20;
+    p = local_28;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar4 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-    if ((((phVar2->m_stack).m_slabSize < (int)uVar4) ||
-        ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar4 != (phVar2->m_stack).m_cur)) ||
-       ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar4);
+    uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+    if ((((phVar1->m_stack).m_slabSize < (int)uVar3) ||
+        ((p->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar1->m_stack).m_cur)) ||
+       ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar3);
     }
     else {
-      (phVar2->m_stack).m_cur = phVar1;
+      (phVar1->m_stack).m_cur = p;
     }
     this_00 = hkMemHeapAllocator();
     local_30 = 0;
@@ -866,8 +866,8 @@ _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer:
 void __thiscall
 hclBoneSpaceDeformer::
 _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceDeformer *this,LocalBlockPNTB *param_1,hkMatrix4Impl<float> *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceDeformer *this,LocalBlockPNTB *currentBlendValues,
+          hkMatrix4Impl<float> *compositeMatrices,hclBuffer *bufferOut)
 
 {
   LocalBlockPNTB *pLVar1;
@@ -966,14 +966,14 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
   uVar7 = *(uint *)&(this->m_controlBytes).field_0x8;
   local_f0 = (ulonglong)uVar7;
   if (0 < (int)uVar7) {
-    phVar23 = param_1->m_localTangent;
-    phVar32 = param_1->m_localBiTangent;
-    phVar31 = param_1->m_localNormal;
+    phVar23 = currentBlendValues->m_localTangent;
+    phVar32 = currentBlendValues->m_localBiTangent;
+    phVar31 = currentBlendValues->m_localNormal;
     local_120 = phVar23;
     local_118 = lVar27;
     local_108 = lVar29;
     do {
-      pLVar1 = param_1 + 1;
+      pLVar1 = currentBlendValues + 1;
       cVar4 = *local_100;
       if (cVar4 == '\0') {
         puVar26 = (ushort *)(lVar29 + 8);
@@ -1019,7 +1019,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             auVar71 = vshufps_avx(auVar55,auVar55,0);
             auVar75 = vshufps_avx(auVar55,auVar55,0x55);
             phVar23 = phVar23 + 1;
-            phVar22 = param_2 + *puVar26;
+            phVar22 = compositeMatrices + *puVar26;
             phVar25 = phVar25 + 1;
             puVar26 = puVar26 + 1;
             auVar42 = *(undefined1 (*) [16])(phVar22->m_col0).m_quad.m128_f32;
@@ -1044,12 +1044,12 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             auVar55 = vshufps_avx(auVar49,auVar49,0);
             auVar39 = vshufps_avx(auVar49,auVar49,0x55);
             auVar49 = vshufps_avx(auVar49,auVar49,0xaa);
-            _Var3 = param_1->m_localPosition[0].m_quad;
+            _Var3 = currentBlendValues->m_localPosition[0].m_quad;
             auVar67 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0x55);
             auVar40 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0);
             auVar41 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xaa);
             auVar48 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xff);
-            param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
             auVar63._0_4_ =
                  auVar40._0_4_ * fVar9 + auVar67._0_4_ * fVar10 + auVar41._0_4_ * fVar11 +
                  auVar48._0_4_ * (phVar22->m_col3).m_quad.m128_f32[0] + auVar64._0_4_;
@@ -1106,29 +1106,29 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
           } while (lVar28 != 0);
           lVar27 = lVar27 + 1;
           puVar24 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar5) +
-                    (longlong)(param_3->m_positions).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar5) +
+                    (longlong)(bufferOut->m_positions).m_bufferStart);
           uVar2 = vmovlps_avx(auVar63);
           *puVar24 = uVar2;
           uVar8 = vextractps_avx(auVar63,2);
           *(undefined4 *)(puVar24 + 1) = uVar8;
           puVar24 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar5) +
-                    (longlong)(param_3->m_normals).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar5) +
+                    (longlong)(bufferOut->m_normals).m_bufferStart);
           uVar2 = vmovlps_avx(auVar67);
           *puVar24 = uVar2;
           uVar8 = vextractps_avx(auVar67,2);
           *(undefined4 *)(puVar24 + 1) = uVar8;
           puVar24 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar5) +
-                    (longlong)(param_3->m_tangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar5) +
+                    (longlong)(bufferOut->m_tangents).m_bufferStart);
           uVar2 = vmovlps_avx(auVar71);
           *puVar24 = uVar2;
           uVar8 = vextractps_avx(auVar71,2);
           *(undefined4 *)(puVar24 + 1) = uVar8;
           puVar24 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar5) +
-                    (longlong)(param_3->m_biTangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar5) +
+                    (longlong)(bufferOut->m_biTangents).m_bufferStart);
           uVar2 = vmovlps_avx(auVar75);
           *puVar24 = uVar2;
           uVar8 = vextractps_avx(auVar75,2);
@@ -1140,7 +1140,7 @@ LAB_142cbe408:
         phVar23 = local_120 + 0x50;
         phVar32 = phVar32 + 0x50;
         phVar31 = phVar31 + 0x50;
-        param_1 = pLVar1;
+        currentBlendValues = pLVar1;
         lVar27 = local_118;
         local_120 = phVar23;
       }
@@ -1189,7 +1189,7 @@ LAB_142cbe408:
               auVar71 = vshufps_avx(auVar54,auVar54,0);
               auVar75 = vshufps_avx(auVar54,auVar54,0x55);
               phVar23 = phVar23 + 1;
-              phVar22 = param_2 + *puVar26;
+              phVar22 = compositeMatrices + *puVar26;
               phVar25 = phVar25 + 1;
               puVar26 = puVar26 + 1;
               auVar42 = *(undefined1 (*) [16])(phVar22->m_col0).m_quad.m128_f32;
@@ -1214,12 +1214,12 @@ LAB_142cbe408:
               auVar55 = vshufps_avx(auVar48,auVar48,0);
               auVar39 = vshufps_avx(auVar48,auVar48,0x55);
               auVar49 = vshufps_avx(auVar48,auVar48,0xaa);
-              _Var3 = param_1->m_localPosition[0].m_quad;
+              _Var3 = currentBlendValues->m_localPosition[0].m_quad;
               auVar67 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0x55);
               auVar40 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0);
               auVar41 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xaa);
               auVar48 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xff);
-              param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
               auVar62._0_4_ =
                    auVar40._0_4_ * fVar9 + auVar67._0_4_ * fVar10 + auVar41._0_4_ * fVar11 +
                    auVar48._0_4_ * (phVar22->m_col3).m_quad.m128_f32[0] + auVar64._0_4_;
@@ -1276,29 +1276,29 @@ LAB_142cbe408:
             } while (lVar28 != 0);
             lVar27 = lVar27 + 1;
             puVar24 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar5) +
-                      (longlong)(param_3->m_positions).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar5) +
+                      (longlong)(bufferOut->m_positions).m_bufferStart);
             uVar2 = vmovlps_avx(auVar62);
             *puVar24 = uVar2;
             uVar8 = vextractps_avx(auVar62,2);
             *(undefined4 *)(puVar24 + 1) = uVar8;
             puVar24 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar5) +
-                      (longlong)(param_3->m_normals).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar5) +
+                      (longlong)(bufferOut->m_normals).m_bufferStart);
             uVar2 = vmovlps_avx(auVar66);
             *puVar24 = uVar2;
             uVar8 = vextractps_avx(auVar66,2);
             *(undefined4 *)(puVar24 + 1) = uVar8;
             puVar24 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar5) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar5) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar2 = vmovlps_avx(auVar70);
             *puVar24 = uVar2;
             uVar8 = vextractps_avx(auVar70,2);
             *(undefined4 *)(puVar24 + 1) = uVar8;
             puVar24 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar5) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar5) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar2 = vmovlps_avx(auVar74);
             *puVar24 = uVar2;
             uVar8 = vextractps_avx(auVar74,2);
@@ -1351,7 +1351,7 @@ LAB_142cbe408:
               auVar71 = vshufps_avx(auVar53,auVar53,0);
               auVar75 = vshufps_avx(auVar53,auVar53,0x55);
               phVar23 = phVar23 + 1;
-              phVar22 = param_2 + *puVar26;
+              phVar22 = compositeMatrices + *puVar26;
               phVar25 = phVar25 + 1;
               puVar26 = puVar26 + 1;
               auVar42 = *(undefined1 (*) [16])(phVar22->m_col0).m_quad.m128_f32;
@@ -1376,12 +1376,12 @@ LAB_142cbe408:
               auVar55 = vshufps_avx(auVar47,auVar47,0);
               auVar39 = vshufps_avx(auVar47,auVar47,0x55);
               auVar49 = vshufps_avx(auVar47,auVar47,0xaa);
-              _Var3 = param_1->m_localPosition[0].m_quad;
+              _Var3 = currentBlendValues->m_localPosition[0].m_quad;
               auVar67 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0x55);
               auVar40 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0);
               auVar41 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xaa);
               auVar48 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xff);
-              param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
               auVar61._0_4_ =
                    auVar40._0_4_ * fVar9 + auVar67._0_4_ * fVar10 + auVar41._0_4_ * fVar11 +
                    auVar48._0_4_ * (phVar22->m_col3).m_quad.m128_f32[0] + auVar64._0_4_;
@@ -1438,29 +1438,29 @@ LAB_142cbe408:
             } while (lVar27 != 0);
             lVar29 = lVar29 + 1;
             puVar24 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar5) +
-                      (longlong)(param_3->m_positions).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar5) +
+                      (longlong)(bufferOut->m_positions).m_bufferStart);
             uVar2 = vmovlps_avx(auVar61);
             *puVar24 = uVar2;
             uVar8 = vextractps_avx(auVar61,2);
             *(undefined4 *)(puVar24 + 1) = uVar8;
             puVar24 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar5) +
-                      (longlong)(param_3->m_normals).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar5) +
+                      (longlong)(bufferOut->m_normals).m_bufferStart);
             uVar2 = vmovlps_avx(auVar65);
             *puVar24 = uVar2;
             uVar8 = vextractps_avx(auVar65,2);
             *(undefined4 *)(puVar24 + 1) = uVar8;
             puVar24 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar5) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar5) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar2 = vmovlps_avx(auVar69);
             *puVar24 = uVar2;
             uVar8 = vextractps_avx(auVar69,2);
             *(undefined4 *)(puVar24 + 1) = uVar8;
             puVar24 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar5) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar5) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar2 = vmovlps_avx(auVar73);
             *puVar24 = uVar2;
             uVar8 = vextractps_avx(auVar73,2);
@@ -1475,9 +1475,9 @@ LAB_142cbe408:
           lVar29 = 0;
           phVar21 = phVar31;
           do {
-            _Var3 = param_1->m_localPosition[0].m_quad;
+            _Var3 = currentBlendValues->m_localPosition[0].m_quad;
             uVar5 = *(ushort *)(local_118 + lVar29 * 2);
-            param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
             auVar33._8_8_ = 0;
             auVar33._0_8_ = *(ulonglong *)phVar21->m_values;
             uVar6 = *puVar26;
@@ -1494,8 +1494,8 @@ LAB_142cbe408:
                  *(ulonglong *)((longlong)phVar21 + ((longlong)phVar32 - (longlong)phVar31) + -0x80)
             ;
             puVar24 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar5) +
-                      (longlong)(param_3->m_positions).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar5) +
+                      (longlong)(bufferOut->m_positions).m_bufferStart);
             auVar42 = vpunpcklwd_avx((undefined1  [16])0x0,auVar34);
             auVar43 = vpshufd_avx(auVar42,0xff);
             auVar42 = vcvtdq2ps_avx(auVar42);
@@ -1515,7 +1515,7 @@ LAB_142cbe408:
             auVar56._12_4_ = auVar42._12_4_ * auVar43._12_4_;
             auVar71 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0);
             auVar75 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0x55);
-            phVar22 = param_2 + uVar6;
+            phVar22 = compositeMatrices + uVar6;
             auVar42 = *(undefined1 (*) [16])(phVar22->m_col1).m_quad.m128_f32;
             auVar43 = *(undefined1 (*) [16])(phVar22->m_col0).m_quad.m128_f32;
             auVar44 = *(undefined1 (*) [16])(phVar22->m_col2).m_quad.m128_f32;
@@ -1552,8 +1552,8 @@ LAB_142cbe408:
             auVar42 = vshufps_avx(auVar59,auVar59,0);
             auVar43 = vshufps_avx(auVar59,auVar59,0x55);
             puVar24 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar5) +
-                      (longlong)(param_3->m_normals).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar5) +
+                      (longlong)(bufferOut->m_normals).m_bufferStart);
             auVar44 = vshufps_avx(auVar59,auVar59,0xaa);
             auVar60._0_4_ = auVar42._0_4_ * fVar9 + auVar43._0_4_ * fVar10 + auVar44._0_4_ * fVar11;
             auVar60._4_4_ = auVar42._4_4_ * fVar12 + auVar43._4_4_ * fVar13 + auVar44._4_4_ * fVar14
@@ -1569,8 +1569,8 @@ LAB_142cbe408:
             auVar42 = vshufps_avx(auVar57,auVar57,0);
             auVar43 = vshufps_avx(auVar57,auVar57,0x55);
             puVar24 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar5) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar5) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             auVar44 = vshufps_avx(auVar57,auVar57,0xaa);
             auVar58._0_4_ = auVar42._0_4_ * fVar9 + auVar43._0_4_ * fVar10 + auVar44._0_4_ * fVar11;
             auVar58._4_4_ = auVar42._4_4_ * fVar12 + auVar43._4_4_ * fVar13 + auVar44._4_4_ * fVar14
@@ -1594,8 +1594,8 @@ LAB_142cbe408:
             auVar45._12_4_ =
                  auVar42._12_4_ * fVar18 + auVar43._12_4_ * fVar19 + auVar44._12_4_ * fVar20;
             puVar24 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar5) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar5) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar2 = vmovlps_avx(auVar45);
             *puVar24 = uVar2;
             uVar8 = vextractps_avx(auVar45,2);
@@ -1626,8 +1626,8 @@ LAB_142cbe408:
 void __thiscall
 hclBoneSpaceDeformer::
 _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent>
-          (hclBoneSpaceDeformer *this,LocalBlockPNTB *param_1,hkMatrix4Impl<float> *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceDeformer *this,LocalBlockPNTB *currentBlendValues,
+          hkMatrix4Impl<float> *compositeMatrices,hclBuffer *bufferOut)
 
 {
   LocalBlockPNTB *pLVar1;
@@ -1724,14 +1724,14 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
   lVar30 = *(longlong *)&this->m_threeBlendEntries;
   lVar29 = *(longlong *)&this->m_twoBlendEntries;
   if (0 < (int)uVar7) {
-    phVar20 = param_1->m_localNormal;
-    phVar31 = param_1->m_localBiTangent;
-    phVar24 = param_1->m_localTangent;
+    phVar20 = currentBlendValues->m_localNormal;
+    phVar31 = currentBlendValues->m_localBiTangent;
+    phVar24 = currentBlendValues->m_localTangent;
     local_130 = phVar20;
     local_128 = lVar28;
     local_110 = lVar27;
     do {
-      pLVar1 = param_1 + 1;
+      pLVar1 = currentBlendValues + 1;
       cVar4 = *local_118;
       if (cVar4 == '\0') {
         puVar25 = (ushort *)(lVar27 + 8);
@@ -1789,7 +1789,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             auVar39 = vshufps_avx(auVar57,auVar57,0);
             auVar40 = vshufps_avx(auVar57,auVar57,0x55);
             phVar22 = phVar22 + 1;
-            phVar21 = param_2 + *puVar25;
+            phVar21 = compositeMatrices + *puVar25;
             phVar23 = phVar23 + 1;
             puVar25 = puVar25 + 1;
             auVar42 = *(undefined1 (*) [16])(phVar21->m_col0).m_quad.m128_f32;
@@ -1814,12 +1814,12 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             auVar57 = vshufps_avx(auVar49,auVar49,0);
             auVar41 = vshufps_avx(auVar49,auVar49,0x55);
             auVar49 = vshufps_avx(auVar49,auVar49,0xaa);
-            _Var3 = param_1->m_localPosition[0].m_quad;
+            _Var3 = currentBlendValues->m_localPosition[0].m_quad;
             auVar48 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0x55);
             auVar53 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0);
             auVar56 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xaa);
             auVar36 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xff);
-            param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
             fVar64 = auVar53._0_4_ * fVar8 + auVar48._0_4_ * fVar9 + auVar56._0_4_ * fVar10 +
                      auVar36._0_4_ * (phVar21->m_col3).m_quad.m128_f32[0] + fVar64;
             fVar65 = auVar53._4_4_ * fVar11 + auVar48._4_4_ * fVar12 + auVar56._4_4_ * fVar13 +
@@ -1855,26 +1855,26 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             lVar26 = lVar26 + -1;
           } while (lVar26 != 0);
           lVar28 = lVar28 + 1;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar5) +
-                            (longlong)(param_3->m_positions).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar5) +
+                            (longlong)(bufferOut->m_positions).m_bufferStart);
           *pfVar2 = fVar64;
           pfVar2[1] = fVar65;
           pfVar2[2] = fVar66;
           pfVar2[3] = fVar67;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar5) +
-                            (longlong)(param_3->m_normals).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar5) +
+                            (longlong)(bufferOut->m_normals).m_bufferStart);
           *pfVar2 = fVar68;
           pfVar2[1] = fVar69;
           pfVar2[2] = fVar70;
           pfVar2[3] = fVar71;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar5) +
-                            (longlong)(param_3->m_tangents).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar5) +
+                            (longlong)(bufferOut->m_tangents).m_bufferStart);
           *pfVar2 = fVar72;
           pfVar2[1] = fVar73;
           pfVar2[2] = fVar74;
           pfVar2[3] = fVar75;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar5) +
-                            (longlong)(param_3->m_biTangents).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar5) +
+                            (longlong)(bufferOut->m_biTangents).m_bufferStart);
           *pfVar2 = fVar60;
           pfVar2[1] = fVar61;
           pfVar2[2] = fVar62;
@@ -1886,7 +1886,7 @@ LAB_142cbf223:
         phVar20 = local_130 + 0x50;
         phVar31 = phVar31 + 0x50;
         phVar24 = phVar24 + 0x50;
-        param_1 = pLVar1;
+        currentBlendValues = pLVar1;
         lVar28 = local_128;
         local_130 = phVar20;
       }
@@ -1947,7 +1947,7 @@ LAB_142cbf223:
               auVar39 = vshufps_avx(auVar56,auVar56,0);
               auVar40 = vshufps_avx(auVar56,auVar56,0x55);
               phVar22 = phVar22 + 1;
-              phVar21 = param_2 + *puVar25;
+              phVar21 = compositeMatrices + *puVar25;
               phVar23 = phVar23 + 1;
               puVar25 = puVar25 + 1;
               auVar42 = *(undefined1 (*) [16])(phVar21->m_col0).m_quad.m128_f32;
@@ -1972,12 +1972,12 @@ LAB_142cbf223:
               auVar57 = vshufps_avx(auVar48,auVar48,0);
               auVar41 = vshufps_avx(auVar48,auVar48,0x55);
               auVar49 = vshufps_avx(auVar48,auVar48,0xaa);
-              _Var3 = param_1->m_localPosition[0].m_quad;
+              _Var3 = currentBlendValues->m_localPosition[0].m_quad;
               auVar48 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0x55);
               auVar53 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0);
               auVar56 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xaa);
               auVar36 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xff);
-              param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar64 = auVar53._0_4_ * fVar8 + auVar48._0_4_ * fVar9 + auVar56._0_4_ * fVar10 +
                        auVar36._0_4_ * (phVar21->m_col3).m_quad.m128_f32[0] + fVar64;
               fVar65 = auVar53._4_4_ * fVar11 + auVar48._4_4_ * fVar12 + auVar56._4_4_ * fVar13 +
@@ -2013,26 +2013,26 @@ LAB_142cbf223:
               lVar26 = lVar26 + -1;
             } while (lVar26 != 0);
             lVar28 = lVar28 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar5) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar5) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar64;
             pfVar2[1] = fVar65;
             pfVar2[2] = fVar66;
             pfVar2[3] = fVar67;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar5) +
-                              (longlong)(param_3->m_normals).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar5) +
+                              (longlong)(bufferOut->m_normals).m_bufferStart);
             *pfVar2 = fVar68;
             pfVar2[1] = fVar69;
             pfVar2[2] = fVar70;
             pfVar2[3] = fVar71;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar5) +
-                              (longlong)(param_3->m_tangents).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar5) +
+                              (longlong)(bufferOut->m_tangents).m_bufferStart);
             *pfVar2 = fVar72;
             pfVar2[1] = fVar73;
             pfVar2[2] = fVar74;
             pfVar2[3] = fVar75;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar5) +
-                              (longlong)(param_3->m_biTangents).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar5) +
+                              (longlong)(bufferOut->m_biTangents).m_bufferStart);
             *pfVar2 = fVar60;
             pfVar2[1] = fVar61;
             pfVar2[2] = fVar62;
@@ -2097,7 +2097,7 @@ LAB_142cbf223:
               auVar39 = vshufps_avx(auVar55,auVar55,0);
               auVar40 = vshufps_avx(auVar55,auVar55,0x55);
               phVar22 = phVar22 + 1;
-              phVar21 = param_2 + *puVar25;
+              phVar21 = compositeMatrices + *puVar25;
               phVar23 = phVar23 + 1;
               puVar25 = puVar25 + 1;
               auVar42 = *(undefined1 (*) [16])(phVar21->m_col0).m_quad.m128_f32;
@@ -2122,12 +2122,12 @@ LAB_142cbf223:
               auVar57 = vshufps_avx(auVar47,auVar47,0);
               auVar41 = vshufps_avx(auVar47,auVar47,0x55);
               auVar49 = vshufps_avx(auVar47,auVar47,0xaa);
-              _Var3 = param_1->m_localPosition[0].m_quad;
+              _Var3 = currentBlendValues->m_localPosition[0].m_quad;
               auVar48 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0x55);
               auVar53 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0);
               auVar56 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xaa);
               auVar36 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xff);
-              param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar64 = auVar53._0_4_ * fVar8 + auVar48._0_4_ * fVar9 + auVar56._0_4_ * fVar10 +
                        auVar36._0_4_ * (phVar21->m_col3).m_quad.m128_f32[0] + fVar64;
               fVar65 = auVar53._4_4_ * fVar11 + auVar48._4_4_ * fVar12 + auVar56._4_4_ * fVar13 +
@@ -2163,26 +2163,26 @@ LAB_142cbf223:
               lVar26 = lVar26 + -1;
             } while (lVar26 != 0);
             lVar28 = lVar28 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar5) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar5) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar64;
             pfVar2[1] = fVar65;
             pfVar2[2] = fVar66;
             pfVar2[3] = fVar67;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar5) +
-                              (longlong)(param_3->m_normals).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar5) +
+                              (longlong)(bufferOut->m_normals).m_bufferStart);
             *pfVar2 = fVar68;
             pfVar2[1] = fVar69;
             pfVar2[2] = fVar70;
             pfVar2[3] = fVar71;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar5) +
-                              (longlong)(param_3->m_tangents).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar5) +
+                              (longlong)(bufferOut->m_tangents).m_bufferStart);
             *pfVar2 = fVar72;
             pfVar2[1] = fVar73;
             pfVar2[2] = fVar74;
             pfVar2[3] = fVar75;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar5) +
-                              (longlong)(param_3->m_biTangents).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar5) +
+                              (longlong)(bufferOut->m_biTangents).m_bufferStart);
             *pfVar2 = fVar60;
             pfVar2[1] = fVar61;
             pfVar2[2] = fVar62;
@@ -2196,9 +2196,9 @@ LAB_142cbf223:
           lVar27 = 0;
           phVar20 = phVar24;
           do {
-            _Var3 = param_1->m_localPosition[0].m_quad;
+            _Var3 = currentBlendValues->m_localPosition[0].m_quad;
             uVar5 = *(ushort *)(local_128 + lVar27 * 2);
-            param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
             auVar32._8_8_ = 0;
             auVar32._0_8_ =
                  *(ulonglong *)
@@ -2233,7 +2233,7 @@ LAB_142cbf223:
             auVar45._4_4_ = auVar42._4_4_ * auVar43._4_4_;
             auVar45._8_4_ = auVar42._8_4_ * auVar43._8_4_;
             auVar45._12_4_ = auVar42._12_4_ * auVar43._12_4_;
-            phVar21 = param_2 + uVar6;
+            phVar21 = compositeMatrices + uVar6;
             auVar39 = vshufps_avx(auVar58,auVar58,0x55);
             auVar40 = vshufps_avx(auVar58,auVar58,0);
             auVar42 = *(undefined1 (*) [16])(phVar21->m_col1).m_quad.m128_f32;
@@ -2299,17 +2299,17 @@ LAB_142cbf223:
                  auVar43._12_4_ * fVar69 + auVar42._12_4_ * fVar70 + auVar44._12_4_ * fVar71 +
                  auVar39._12_4_ * (phVar21->m_col3).m_quad.m128_f32[3];
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar5) +
-             (longlong)(param_3->m_positions).m_bufferStart) = auVar35;
+             ((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar5) +
+             (longlong)(bufferOut->m_positions).m_bufferStart) = auVar35;
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar5) +
-             (longlong)(param_3->m_normals).m_bufferStart) = auVar59;
+             ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar5) +
+             (longlong)(bufferOut->m_normals).m_bufferStart) = auVar59;
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar5) +
-             (longlong)(param_3->m_tangents).m_bufferStart) = auVar51;
+             ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar5) +
+             (longlong)(bufferOut->m_tangents).m_bufferStart) = auVar51;
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar5) +
-             (longlong)(param_3->m_biTangents).m_bufferStart) = auVar46;
+             ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar5) +
+             (longlong)(bufferOut->m_biTangents).m_bufferStart) = auVar46;
             phVar20 = phVar20 + 1;
           } while (lVar27 < 0x10);
           local_128 = local_128 + 0x40;
@@ -2334,8 +2334,8 @@ LAB_142cbf223:
 void __thiscall
 hclBoneSpaceDeformer::
 _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceDeformer *this,LocalBlockPNTB *param_1,hkMatrix4Impl<float> *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceDeformer *this,LocalBlockPNTB *currentBlendValues,
+          hkMatrix4Impl<float> *compositeMatrices,hclBuffer *bufferOut)
 
 {
   LocalBlockPNTB *pLVar1;
@@ -2435,14 +2435,14 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
   lVar33 = *(longlong *)&this->m_threeBlendEntries;
   lVar32 = *(longlong *)&this->m_twoBlendEntries;
   if (0 < (int)uVar8) {
-    phVar22 = param_1->m_localNormal;
-    phVar34 = param_1->m_localBiTangent;
-    phVar27 = param_1->m_localTangent;
+    phVar22 = currentBlendValues->m_localNormal;
+    phVar34 = currentBlendValues->m_localBiTangent;
+    phVar27 = currentBlendValues->m_localTangent;
     local_130 = phVar22;
     local_128 = lVar31;
     local_110 = lVar30;
     do {
-      pLVar1 = param_1 + 1;
+      pLVar1 = currentBlendValues + 1;
       cVar5 = *local_118;
       if (cVar5 == '\0') {
         puVar28 = (ushort *)(lVar30 + 8);
@@ -2497,7 +2497,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             auVar65 = vshufps_avx(auVar60,auVar60,0);
             auVar42 = vshufps_avx(auVar60,auVar60,0x55);
             phVar24 = phVar24 + 1;
-            phVar23 = param_2 + *puVar28;
+            phVar23 = compositeMatrices + *puVar28;
             phVar26 = phVar26 + 1;
             puVar28 = puVar28 + 1;
             auVar45 = *(undefined1 (*) [16])(phVar23->m_col0).m_quad.m128_f32;
@@ -2522,12 +2522,12 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             auVar60 = vshufps_avx(auVar52,auVar52,0);
             auVar43 = vshufps_avx(auVar52,auVar52,0x55);
             auVar52 = vshufps_avx(auVar52,auVar52,0xaa);
-            _Var4 = param_1->m_localPosition[0].m_quad;
+            _Var4 = currentBlendValues->m_localPosition[0].m_quad;
             auVar44 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0x55);
             auVar51 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0);
             auVar54 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xaa);
             auVar59 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xff);
-            param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
             fVar71 = auVar51._0_4_ * fVar10 + auVar44._0_4_ * fVar11 + auVar54._0_4_ * fVar12 +
                      auVar59._0_4_ * (phVar23->m_col3).m_quad.m128_f32[0] + fVar71;
             fVar72 = auVar51._4_4_ * fVar13 + auVar44._4_4_ * fVar14 + auVar54._4_4_ * fVar15 +
@@ -2568,27 +2568,27 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             lVar29 = lVar29 + -1;
           } while (lVar29 != 0);
           lVar31 = lVar31 + 1;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar6) +
-                            (longlong)(param_3->m_positions).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar6) +
+                            (longlong)(bufferOut->m_positions).m_bufferStart);
           *pfVar2 = fVar71;
           pfVar2[1] = fVar72;
           pfVar2[2] = fVar73;
           pfVar2[3] = fVar74;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar6) +
-                            (longlong)(param_3->m_normals).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar6) +
+                            (longlong)(bufferOut->m_normals).m_bufferStart);
           *pfVar2 = fVar75;
           pfVar2[1] = fVar76;
           pfVar2[2] = fVar77;
           pfVar2[3] = fVar78;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar6) +
-                            (longlong)(param_3->m_tangents).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar6) +
+                            (longlong)(bufferOut->m_tangents).m_bufferStart);
           *pfVar2 = fVar67;
           pfVar2[1] = fVar68;
           pfVar2[2] = fVar69;
           pfVar2[3] = fVar70;
           puVar25 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar6) +
-                    (longlong)(param_3->m_biTangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar6) +
+                    (longlong)(bufferOut->m_biTangents).m_bufferStart);
           uVar3 = vmovlps_avx(auVar65);
           *puVar25 = uVar3;
           uVar9 = vextractps_avx(auVar65,2);
@@ -2600,7 +2600,7 @@ LAB_142cc004d:
         phVar22 = local_130 + 0x50;
         phVar34 = phVar34 + 0x50;
         phVar27 = phVar27 + 0x50;
-        param_1 = pLVar1;
+        currentBlendValues = pLVar1;
         lVar31 = local_128;
         local_130 = phVar22;
       }
@@ -2658,7 +2658,7 @@ LAB_142cc004d:
               auVar65 = vshufps_avx(auVar59,auVar59,0);
               auVar42 = vshufps_avx(auVar59,auVar59,0x55);
               phVar24 = phVar24 + 1;
-              phVar23 = param_2 + *puVar28;
+              phVar23 = compositeMatrices + *puVar28;
               phVar26 = phVar26 + 1;
               puVar28 = puVar28 + 1;
               auVar45 = *(undefined1 (*) [16])(phVar23->m_col0).m_quad.m128_f32;
@@ -2683,12 +2683,12 @@ LAB_142cc004d:
               auVar60 = vshufps_avx(auVar51,auVar51,0);
               auVar43 = vshufps_avx(auVar51,auVar51,0x55);
               auVar52 = vshufps_avx(auVar51,auVar51,0xaa);
-              _Var4 = param_1->m_localPosition[0].m_quad;
+              _Var4 = currentBlendValues->m_localPosition[0].m_quad;
               auVar44 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0x55);
               auVar51 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0);
               auVar54 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xaa);
               auVar59 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xff);
-              param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar71 = auVar51._0_4_ * fVar10 + auVar44._0_4_ * fVar11 + auVar54._0_4_ * fVar12 +
                        auVar59._0_4_ * (phVar23->m_col3).m_quad.m128_f32[0] + fVar71;
               fVar72 = auVar51._4_4_ * fVar13 + auVar44._4_4_ * fVar14 + auVar54._4_4_ * fVar15 +
@@ -2729,27 +2729,27 @@ LAB_142cc004d:
               lVar29 = lVar29 + -1;
             } while (lVar29 != 0);
             lVar31 = lVar31 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar6) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar6) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar71;
             pfVar2[1] = fVar72;
             pfVar2[2] = fVar73;
             pfVar2[3] = fVar74;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar6) +
-                              (longlong)(param_3->m_normals).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar6) +
+                              (longlong)(bufferOut->m_normals).m_bufferStart);
             *pfVar2 = fVar75;
             pfVar2[1] = fVar76;
             pfVar2[2] = fVar77;
             pfVar2[3] = fVar78;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar6) +
-                              (longlong)(param_3->m_tangents).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar6) +
+                              (longlong)(bufferOut->m_tangents).m_bufferStart);
             *pfVar2 = fVar67;
             pfVar2[1] = fVar68;
             pfVar2[2] = fVar69;
             pfVar2[3] = fVar70;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar64);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar64,2);
@@ -2811,7 +2811,7 @@ LAB_142cc004d:
               auVar65 = vshufps_avx(auVar58,auVar58,0);
               auVar42 = vshufps_avx(auVar58,auVar58,0x55);
               phVar24 = phVar24 + 1;
-              phVar23 = param_2 + *puVar28;
+              phVar23 = compositeMatrices + *puVar28;
               phVar26 = phVar26 + 1;
               puVar28 = puVar28 + 1;
               auVar45 = *(undefined1 (*) [16])(phVar23->m_col0).m_quad.m128_f32;
@@ -2836,12 +2836,12 @@ LAB_142cc004d:
               auVar60 = vshufps_avx(auVar50,auVar50,0);
               auVar43 = vshufps_avx(auVar50,auVar50,0x55);
               auVar52 = vshufps_avx(auVar50,auVar50,0xaa);
-              _Var4 = param_1->m_localPosition[0].m_quad;
+              _Var4 = currentBlendValues->m_localPosition[0].m_quad;
               auVar44 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0x55);
               auVar51 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0);
               auVar54 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xaa);
               auVar59 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xff);
-              param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar71 = auVar51._0_4_ * fVar10 + auVar44._0_4_ * fVar11 + auVar54._0_4_ * fVar12 +
                        auVar59._0_4_ * (phVar23->m_col3).m_quad.m128_f32[0] + fVar71;
               fVar72 = auVar51._4_4_ * fVar13 + auVar44._4_4_ * fVar14 + auVar54._4_4_ * fVar15 +
@@ -2882,27 +2882,27 @@ LAB_142cc004d:
               lVar29 = lVar29 + -1;
             } while (lVar29 != 0);
             lVar31 = lVar31 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar6) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar6) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar71;
             pfVar2[1] = fVar72;
             pfVar2[2] = fVar73;
             pfVar2[3] = fVar74;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar6) +
-                              (longlong)(param_3->m_normals).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar6) +
+                              (longlong)(bufferOut->m_normals).m_bufferStart);
             *pfVar2 = fVar75;
             pfVar2[1] = fVar76;
             pfVar2[2] = fVar77;
             pfVar2[3] = fVar78;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar6) +
-                              (longlong)(param_3->m_tangents).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar6) +
+                              (longlong)(bufferOut->m_tangents).m_bufferStart);
             *pfVar2 = fVar67;
             pfVar2[1] = fVar68;
             pfVar2[2] = fVar69;
             pfVar2[3] = fVar70;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar63);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar63,2);
@@ -2916,9 +2916,9 @@ LAB_142cc004d:
           lVar30 = 0;
           phVar22 = phVar27;
           do {
-            _Var4 = param_1->m_localPosition[0].m_quad;
+            _Var4 = currentBlendValues->m_localPosition[0].m_quad;
             uVar6 = *(ushort *)(local_128 + lVar30 * 2);
-            param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
             auVar35._8_8_ = 0;
             auVar35._0_8_ =
                  *(ulonglong *)
@@ -2953,7 +2953,7 @@ LAB_142cc004d:
             auVar48._4_4_ = auVar45._4_4_ * auVar46._4_4_;
             auVar48._8_4_ = auVar45._8_4_ * auVar46._8_4_;
             auVar48._12_4_ = auVar45._12_4_ * auVar46._12_4_;
-            phVar23 = param_2 + uVar7;
+            phVar23 = compositeMatrices + uVar7;
             auVar65 = vshufps_avx(auVar61,auVar61,0x55);
             auVar42 = vshufps_avx(auVar61,auVar61,0);
             auVar45 = *(undefined1 (*) [16])(phVar23->m_col1).m_quad.m128_f32;
@@ -3019,17 +3019,17 @@ LAB_142cc004d:
                  auVar46._12_4_ * fVar77 + auVar45._12_4_ * fVar76 + auVar47._12_4_ * fVar78 +
                  auVar65._12_4_ * (phVar23->m_col3).m_quad.m128_f32[3];
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar6) +
-             (longlong)(param_3->m_positions).m_bufferStart) = auVar38;
+             ((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar6) +
+             (longlong)(bufferOut->m_positions).m_bufferStart) = auVar38;
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar6) +
-             (longlong)(param_3->m_normals).m_bufferStart) = auVar62;
+             ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar6) +
+             (longlong)(bufferOut->m_normals).m_bufferStart) = auVar62;
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar6) +
-             (longlong)(param_3->m_tangents).m_bufferStart) = auVar57;
+             ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar6) +
+             (longlong)(bufferOut->m_tangents).m_bufferStart) = auVar57;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar49);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar49,2);
@@ -3058,8 +3058,8 @@ LAB_142cc004d:
 void __thiscall
 hclBoneSpaceDeformer::
 _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceDeformer *this,LocalBlockPNTB *param_1,hkMatrix4Impl<float> *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceDeformer *this,LocalBlockPNTB *currentBlendValues,
+          hkMatrix4Impl<float> *compositeMatrices,hclBuffer *bufferOut)
 
 {
   LocalBlockPNTB *pLVar1;
@@ -3159,14 +3159,14 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
   uVar8 = *(uint *)&(this->m_controlBytes).field_0x8;
   local_118 = (ulonglong)uVar8;
   if (0 < (int)uVar8) {
-    phVar24 = param_1->m_localTangent;
-    phVar33 = param_1->m_localBiTangent;
-    phVar32 = param_1->m_localNormal;
+    phVar24 = currentBlendValues->m_localTangent;
+    phVar33 = currentBlendValues->m_localBiTangent;
+    phVar32 = currentBlendValues->m_localNormal;
     local_140 = phVar24;
     local_138 = lVar28;
     local_128 = lVar30;
     do {
-      pLVar1 = param_1 + 1;
+      pLVar1 = currentBlendValues + 1;
       cVar5 = *local_120;
       if (cVar5 == '\0') {
         puVar27 = (ushort *)(lVar30 + 8);
@@ -3218,7 +3218,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             auVar64 = vshufps_avx(auVar59,auVar59,0);
             auVar68 = vshufps_avx(auVar59,auVar59,0x55);
             phVar24 = phVar24 + 1;
-            phVar23 = param_2 + *puVar27;
+            phVar23 = compositeMatrices + *puVar27;
             phVar26 = phVar26 + 1;
             puVar27 = puVar27 + 1;
             auVar44 = *(undefined1 (*) [16])(phVar23->m_col0).m_quad.m128_f32;
@@ -3243,12 +3243,12 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             auVar59 = vshufps_avx(auVar51,auVar51,0);
             auVar41 = vshufps_avx(auVar51,auVar51,0x55);
             auVar51 = vshufps_avx(auVar51,auVar51,0xaa);
-            _Var4 = param_1->m_localPosition[0].m_quad;
+            _Var4 = currentBlendValues->m_localPosition[0].m_quad;
             auVar42 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0x55);
             auVar43 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0);
             auVar50 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xaa);
             auVar53 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xff);
-            param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
             fVar74 = auVar43._0_4_ * fVar10 + auVar42._0_4_ * fVar11 + auVar50._0_4_ * fVar12 +
                      auVar53._0_4_ * (phVar23->m_col3).m_quad.m128_f32[0] + fVar74;
             fVar75 = auVar43._4_4_ * fVar13 + auVar42._4_4_ * fVar14 + auVar50._4_4_ * fVar15 +
@@ -3294,28 +3294,28 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             lVar29 = lVar29 + -1;
           } while (lVar29 != 0);
           lVar28 = lVar28 + 1;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar6) +
-                            (longlong)(param_3->m_positions).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar6) +
+                            (longlong)(bufferOut->m_positions).m_bufferStart);
           *pfVar2 = fVar74;
           pfVar2[1] = fVar75;
           pfVar2[2] = fVar76;
           pfVar2[3] = fVar77;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar6) +
-                            (longlong)(param_3->m_normals).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar6) +
+                            (longlong)(bufferOut->m_normals).m_bufferStart);
           *pfVar2 = fVar70;
           pfVar2[1] = fVar71;
           pfVar2[2] = fVar72;
           pfVar2[3] = fVar73;
           puVar25 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar6) +
-                    (longlong)(param_3->m_tangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar6) +
+                    (longlong)(bufferOut->m_tangents).m_bufferStart);
           uVar3 = vmovlps_avx(auVar64);
           *puVar25 = uVar3;
           uVar9 = vextractps_avx(auVar64,2);
           *(undefined4 *)(puVar25 + 1) = uVar9;
           puVar25 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar6) +
-                    (longlong)(param_3->m_biTangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar6) +
+                    (longlong)(bufferOut->m_biTangents).m_bufferStart);
           uVar3 = vmovlps_avx(auVar68);
           *puVar25 = uVar3;
           uVar9 = vextractps_avx(auVar68,2);
@@ -3327,7 +3327,7 @@ LAB_142cc0e94:
         phVar24 = local_140 + 0x50;
         phVar33 = phVar33 + 0x50;
         phVar32 = phVar32 + 0x50;
-        param_1 = pLVar1;
+        currentBlendValues = pLVar1;
         lVar28 = local_138;
         local_140 = phVar24;
       }
@@ -3382,7 +3382,7 @@ LAB_142cc0e94:
               auVar64 = vshufps_avx(auVar58,auVar58,0);
               auVar68 = vshufps_avx(auVar58,auVar58,0x55);
               phVar24 = phVar24 + 1;
-              phVar23 = param_2 + *puVar27;
+              phVar23 = compositeMatrices + *puVar27;
               phVar26 = phVar26 + 1;
               puVar27 = puVar27 + 1;
               auVar44 = *(undefined1 (*) [16])(phVar23->m_col0).m_quad.m128_f32;
@@ -3407,12 +3407,12 @@ LAB_142cc0e94:
               auVar59 = vshufps_avx(auVar50,auVar50,0);
               auVar41 = vshufps_avx(auVar50,auVar50,0x55);
               auVar51 = vshufps_avx(auVar50,auVar50,0xaa);
-              _Var4 = param_1->m_localPosition[0].m_quad;
+              _Var4 = currentBlendValues->m_localPosition[0].m_quad;
               auVar42 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0x55);
               auVar43 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0);
               auVar50 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xaa);
               auVar53 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xff);
-              param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar74 = auVar43._0_4_ * fVar10 + auVar42._0_4_ * fVar11 + auVar50._0_4_ * fVar12 +
                        auVar53._0_4_ * (phVar23->m_col3).m_quad.m128_f32[0] + fVar74;
               fVar75 = auVar43._4_4_ * fVar13 + auVar42._4_4_ * fVar14 + auVar50._4_4_ * fVar15 +
@@ -3458,28 +3458,28 @@ LAB_142cc0e94:
               lVar29 = lVar29 + -1;
             } while (lVar29 != 0);
             lVar28 = lVar28 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar6) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar6) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar74;
             pfVar2[1] = fVar75;
             pfVar2[2] = fVar76;
             pfVar2[3] = fVar77;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar6) +
-                              (longlong)(param_3->m_normals).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar6) +
+                              (longlong)(bufferOut->m_normals).m_bufferStart);
             *pfVar2 = fVar70;
             pfVar2[1] = fVar71;
             pfVar2[2] = fVar72;
             pfVar2[3] = fVar73;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar63);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar63,2);
             *(undefined4 *)(puVar25 + 1) = uVar9;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar67);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar67,2);
@@ -3538,7 +3538,7 @@ LAB_142cc0e94:
               auVar64 = vshufps_avx(auVar57,auVar57,0);
               auVar68 = vshufps_avx(auVar57,auVar57,0x55);
               phVar24 = phVar24 + 1;
-              phVar23 = param_2 + *puVar27;
+              phVar23 = compositeMatrices + *puVar27;
               phVar26 = phVar26 + 1;
               puVar27 = puVar27 + 1;
               auVar44 = *(undefined1 (*) [16])(phVar23->m_col0).m_quad.m128_f32;
@@ -3563,12 +3563,12 @@ LAB_142cc0e94:
               auVar59 = vshufps_avx(auVar49,auVar49,0);
               auVar41 = vshufps_avx(auVar49,auVar49,0x55);
               auVar51 = vshufps_avx(auVar49,auVar49,0xaa);
-              _Var4 = param_1->m_localPosition[0].m_quad;
+              _Var4 = currentBlendValues->m_localPosition[0].m_quad;
               auVar42 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0x55);
               auVar43 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0);
               auVar50 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xaa);
               auVar53 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xff);
-              param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar74 = auVar43._0_4_ * fVar10 + auVar42._0_4_ * fVar11 + auVar50._0_4_ * fVar12 +
                        auVar53._0_4_ * (phVar23->m_col3).m_quad.m128_f32[0] + fVar74;
               fVar75 = auVar43._4_4_ * fVar13 + auVar42._4_4_ * fVar14 + auVar50._4_4_ * fVar15 +
@@ -3614,28 +3614,28 @@ LAB_142cc0e94:
               lVar28 = lVar28 + -1;
             } while (lVar28 != 0);
             lVar30 = lVar30 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar6) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar6) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar74;
             pfVar2[1] = fVar75;
             pfVar2[2] = fVar76;
             pfVar2[3] = fVar77;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar6) +
-                              (longlong)(param_3->m_normals).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar6) +
+                              (longlong)(bufferOut->m_normals).m_bufferStart);
             *pfVar2 = fVar70;
             pfVar2[1] = fVar71;
             pfVar2[2] = fVar72;
             pfVar2[3] = fVar73;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar62);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar62,2);
             *(undefined4 *)(puVar25 + 1) = uVar9;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar66);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar66,2);
@@ -3650,9 +3650,9 @@ LAB_142cc0e94:
           lVar30 = 0;
           phVar22 = phVar32;
           do {
-            _Var4 = param_1->m_localPosition[0].m_quad;
+            _Var4 = currentBlendValues->m_localPosition[0].m_quad;
             uVar6 = *(ushort *)(local_138 + lVar30 * 2);
-            param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
             auVar34._8_8_ = 0;
             auVar34._0_8_ = *(ulonglong *)phVar22->m_values;
             uVar7 = *puVar27;
@@ -3687,7 +3687,7 @@ LAB_142cc0e94:
             auVar47._4_4_ = auVar44._4_4_ * auVar45._4_4_;
             auVar47._8_4_ = auVar44._8_4_ * auVar45._8_4_;
             auVar47._12_4_ = auVar44._12_4_ * auVar45._12_4_;
-            phVar23 = param_2 + uVar7;
+            phVar23 = compositeMatrices + uVar7;
             auVar64 = vshufps_avx(auVar60,auVar60,0x55);
             auVar68 = vshufps_avx(auVar60,auVar60,0);
             auVar44 = *(undefined1 (*) [16])(phVar23->m_col1).m_quad.m128_f32;
@@ -3753,21 +3753,21 @@ LAB_142cc0e94:
                  auVar45._12_4_ * fVar12 + auVar44._12_4_ * fVar11 + auVar46._12_4_ * fVar13 +
                  auVar64._12_4_ * (phVar23->m_col3).m_quad.m128_f32[3];
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar6) +
-             (longlong)(param_3->m_positions).m_bufferStart) = auVar37;
+             ((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar6) +
+             (longlong)(bufferOut->m_positions).m_bufferStart) = auVar37;
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar6) +
-             (longlong)(param_3->m_normals).m_bufferStart) = auVar61;
+             ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar6) +
+             (longlong)(bufferOut->m_normals).m_bufferStart) = auVar61;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar56);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar56,2);
             *(undefined4 *)(puVar25 + 1) = uVar9;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar48);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar48,2);
@@ -3796,8 +3796,8 @@ LAB_142cc0e94:
 void __thiscall
 hclBoneSpaceDeformer::
 _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceDeformer *this,LocalBlockPNTB *param_1,hkMatrix4Impl<float> *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceDeformer *this,LocalBlockPNTB *currentBlendValues,
+          hkMatrix4Impl<float> *compositeMatrices,hclBuffer *bufferOut)
 
 {
   LocalBlockPNTB *pLVar1;
@@ -3897,14 +3897,14 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
   uVar8 = *(uint *)&(this->m_controlBytes).field_0x8;
   local_118 = (ulonglong)uVar8;
   if (0 < (int)uVar8) {
-    phVar24 = param_1->m_localTangent;
-    phVar33 = param_1->m_localBiTangent;
-    phVar32 = param_1->m_localNormal;
+    phVar24 = currentBlendValues->m_localTangent;
+    phVar33 = currentBlendValues->m_localBiTangent;
+    phVar32 = currentBlendValues->m_localNormal;
     local_140 = phVar24;
     local_138 = lVar28;
     local_128 = lVar30;
     do {
-      pLVar1 = param_1 + 1;
+      pLVar1 = currentBlendValues + 1;
       cVar5 = *local_120;
       if (cVar5 == '\0') {
         puVar27 = (ushort *)(lVar30 + 8);
@@ -3953,7 +3953,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             auVar68 = vshufps_avx(auVar59,auVar59,0);
             auVar72 = vshufps_avx(auVar59,auVar59,0x55);
             phVar24 = phVar24 + 1;
-            phVar23 = param_2 + *puVar27;
+            phVar23 = compositeMatrices + *puVar27;
             phVar26 = phVar26 + 1;
             puVar27 = puVar27 + 1;
             auVar44 = *(undefined1 (*) [16])(phVar23->m_col0).m_quad.m128_f32;
@@ -3978,12 +3978,12 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             auVar59 = vshufps_avx(auVar51,auVar51,0);
             auVar41 = vshufps_avx(auVar51,auVar51,0x55);
             auVar51 = vshufps_avx(auVar51,auVar51,0xaa);
-            _Var4 = param_1->m_localPosition[0].m_quad;
+            _Var4 = currentBlendValues->m_localPosition[0].m_quad;
             auVar64 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0x55);
             auVar42 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0);
             auVar43 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xaa);
             auVar50 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xff);
-            param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
             fVar74 = auVar42._0_4_ * fVar10 + auVar64._0_4_ * fVar11 + auVar43._0_4_ * fVar12 +
                      auVar50._0_4_ * (phVar23->m_col3).m_quad.m128_f32[0] + fVar74;
             fVar75 = auVar42._4_4_ * fVar13 + auVar64._4_4_ * fVar14 + auVar43._4_4_ * fVar15 +
@@ -4034,29 +4034,29 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer:
             lVar29 = lVar29 + -1;
           } while (lVar29 != 0);
           lVar28 = lVar28 + 1;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar6) +
-                            (longlong)(param_3->m_positions).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar6) +
+                            (longlong)(bufferOut->m_positions).m_bufferStart);
           *pfVar2 = fVar74;
           pfVar2[1] = fVar75;
           pfVar2[2] = fVar76;
           pfVar2[3] = fVar77;
           puVar25 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar6) +
-                    (longlong)(param_3->m_normals).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar6) +
+                    (longlong)(bufferOut->m_normals).m_bufferStart);
           uVar3 = vmovlps_avx(auVar64);
           *puVar25 = uVar3;
           uVar9 = vextractps_avx(auVar64,2);
           *(undefined4 *)(puVar25 + 1) = uVar9;
           puVar25 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar6) +
-                    (longlong)(param_3->m_tangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar6) +
+                    (longlong)(bufferOut->m_tangents).m_bufferStart);
           uVar3 = vmovlps_avx(auVar68);
           *puVar25 = uVar3;
           uVar9 = vextractps_avx(auVar68,2);
           *(undefined4 *)(puVar25 + 1) = uVar9;
           puVar25 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar6) +
-                    (longlong)(param_3->m_biTangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar6) +
+                    (longlong)(bufferOut->m_biTangents).m_bufferStart);
           uVar3 = vmovlps_avx(auVar72);
           *puVar25 = uVar3;
           uVar9 = vextractps_avx(auVar72,2);
@@ -4068,7 +4068,7 @@ LAB_142cc1cfc:
         phVar24 = local_140 + 0x50;
         phVar33 = phVar33 + 0x50;
         phVar32 = phVar32 + 0x50;
-        param_1 = pLVar1;
+        currentBlendValues = pLVar1;
         lVar28 = local_138;
         local_140 = phVar24;
       }
@@ -4120,7 +4120,7 @@ LAB_142cc1cfc:
               auVar68 = vshufps_avx(auVar58,auVar58,0);
               auVar72 = vshufps_avx(auVar58,auVar58,0x55);
               phVar24 = phVar24 + 1;
-              phVar23 = param_2 + *puVar27;
+              phVar23 = compositeMatrices + *puVar27;
               phVar26 = phVar26 + 1;
               puVar27 = puVar27 + 1;
               auVar44 = *(undefined1 (*) [16])(phVar23->m_col0).m_quad.m128_f32;
@@ -4145,12 +4145,12 @@ LAB_142cc1cfc:
               auVar59 = vshufps_avx(auVar50,auVar50,0);
               auVar41 = vshufps_avx(auVar50,auVar50,0x55);
               auVar51 = vshufps_avx(auVar50,auVar50,0xaa);
-              _Var4 = param_1->m_localPosition[0].m_quad;
+              _Var4 = currentBlendValues->m_localPosition[0].m_quad;
               auVar64 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0x55);
               auVar42 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0);
               auVar43 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xaa);
               auVar50 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xff);
-              param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar74 = auVar42._0_4_ * fVar10 + auVar64._0_4_ * fVar11 + auVar43._0_4_ * fVar12 +
                        auVar50._0_4_ * (phVar23->m_col3).m_quad.m128_f32[0] + fVar74;
               fVar75 = auVar42._4_4_ * fVar13 + auVar64._4_4_ * fVar14 + auVar43._4_4_ * fVar15 +
@@ -4201,29 +4201,29 @@ LAB_142cc1cfc:
               lVar29 = lVar29 + -1;
             } while (lVar29 != 0);
             lVar28 = lVar28 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar6) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar6) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar74;
             pfVar2[1] = fVar75;
             pfVar2[2] = fVar76;
             pfVar2[3] = fVar77;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_normals).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_normals).m_bufferStart);
             uVar3 = vmovlps_avx(auVar63);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar63,2);
             *(undefined4 *)(puVar25 + 1) = uVar9;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar67);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar67,2);
             *(undefined4 *)(puVar25 + 1) = uVar9;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar71);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar71,2);
@@ -4279,7 +4279,7 @@ LAB_142cc1cfc:
               auVar68 = vshufps_avx(auVar57,auVar57,0);
               auVar72 = vshufps_avx(auVar57,auVar57,0x55);
               phVar24 = phVar24 + 1;
-              phVar23 = param_2 + *puVar27;
+              phVar23 = compositeMatrices + *puVar27;
               phVar26 = phVar26 + 1;
               puVar27 = puVar27 + 1;
               auVar44 = *(undefined1 (*) [16])(phVar23->m_col0).m_quad.m128_f32;
@@ -4304,12 +4304,12 @@ LAB_142cc1cfc:
               auVar59 = vshufps_avx(auVar49,auVar49,0);
               auVar41 = vshufps_avx(auVar49,auVar49,0x55);
               auVar51 = vshufps_avx(auVar49,auVar49,0xaa);
-              _Var4 = param_1->m_localPosition[0].m_quad;
+              _Var4 = currentBlendValues->m_localPosition[0].m_quad;
               auVar64 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0x55);
               auVar42 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0);
               auVar43 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xaa);
               auVar50 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xff);
-              param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar74 = auVar42._0_4_ * fVar10 + auVar64._0_4_ * fVar11 + auVar43._0_4_ * fVar12 +
                        auVar50._0_4_ * (phVar23->m_col3).m_quad.m128_f32[0] + fVar74;
               fVar75 = auVar42._4_4_ * fVar13 + auVar64._4_4_ * fVar14 + auVar43._4_4_ * fVar15 +
@@ -4360,29 +4360,29 @@ LAB_142cc1cfc:
               lVar28 = lVar28 + -1;
             } while (lVar28 != 0);
             lVar30 = lVar30 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar6) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar6) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar74;
             pfVar2[1] = fVar75;
             pfVar2[2] = fVar76;
             pfVar2[3] = fVar77;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_normals).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_normals).m_bufferStart);
             uVar3 = vmovlps_avx(auVar62);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar62,2);
             *(undefined4 *)(puVar25 + 1) = uVar9;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar66);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar66,2);
             *(undefined4 *)(puVar25 + 1) = uVar9;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar70);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar70,2);
@@ -4397,9 +4397,9 @@ LAB_142cc1cfc:
           lVar30 = 0;
           phVar22 = phVar32;
           do {
-            _Var4 = param_1->m_localPosition[0].m_quad;
+            _Var4 = currentBlendValues->m_localPosition[0].m_quad;
             uVar6 = *(ushort *)(local_138 + lVar30 * 2);
-            param_1 = (LocalBlockPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockPNTB *)(currentBlendValues->m_localPosition + 1);
             auVar34._8_8_ = 0;
             auVar34._0_8_ = *(ulonglong *)phVar22->m_values;
             uVar7 = *puVar27;
@@ -4432,7 +4432,7 @@ LAB_142cc1cfc:
             auVar47._4_4_ = auVar44._4_4_ * auVar45._4_4_;
             auVar47._8_4_ = auVar44._8_4_ * auVar45._8_4_;
             auVar47._12_4_ = auVar44._12_4_ * auVar45._12_4_;
-            phVar23 = param_2 + uVar7;
+            phVar23 = compositeMatrices + uVar7;
             auVar68 = vshufps_avx(auVar60,auVar60,0x55);
             auVar72 = vshufps_avx(auVar60,auVar60,0);
             auVar44 = *(undefined1 (*) [16])(phVar23->m_col1).m_quad.m128_f32;
@@ -4498,25 +4498,25 @@ LAB_142cc1cfc:
                  auVar45._12_4_ * fVar16 + auVar44._12_4_ * fVar15 + auVar46._12_4_ * fVar17 +
                  auVar68._12_4_ * (phVar23->m_col3).m_quad.m128_f32[3];
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar6) +
-             (longlong)(param_3->m_positions).m_bufferStart) = auVar37;
+             ((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar6) +
+             (longlong)(bufferOut->m_positions).m_bufferStart) = auVar37;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_normals).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_normals).m_bufferStart);
             uVar3 = vmovlps_avx(auVar61);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar61,2);
             *(undefined4 *)(puVar25 + 1) = uVar9;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar56);
             *puVar25 = uVar3;
             uVar9 = vextractps_avx(auVar56,2);
             *(undefined4 *)(puVar25 + 1) = uVar9;
             puVar25 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar6) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar6) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             lVar30 = lVar30 + 1;
             uVar3 = vmovlps_avx(auVar48);
             *puVar25 = uVar3;
@@ -4547,8 +4547,8 @@ LAB_142cc1cfc:
 void __thiscall
 hclBoneSpaceDeformer::
 _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceDeformer *this,LocalBlockUnpackedPNTB *param_1,hkMatrix4Impl<float> *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceDeformer *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hkMatrix4Impl<float> *compositeMatrices,hclBuffer *bufferOut)
 
 {
   LocalBlockUnpackedPNTB *pLVar1;
@@ -4631,14 +4631,14 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
   uVar12 = *(uint *)&(this->m_controlBytes).field_0x8;
   local_100 = (ulonglong)uVar12;
   if (0 < (int)uVar12) {
-    p_Var30 = &param_1->m_localTangent[0].m_quad;
-    p_Var39 = &param_1->m_localBiTangent[0].m_quad;
-    p_Var38 = &param_1->m_localNormal[0].m_quad;
+    p_Var30 = &currentBlendValues->m_localTangent[0].m_quad;
+    p_Var39 = &currentBlendValues->m_localBiTangent[0].m_quad;
+    p_Var38 = &currentBlendValues->m_localNormal[0].m_quad;
     local_140 = p_Var30;
     local_138 = lVar34;
     local_108 = lVar33;
     do {
-      pLVar1 = param_1 + 1;
+      pLVar1 = currentBlendValues + 1;
       cVar9 = *local_128;
       if (cVar9 == '\0') {
         puVar36 = (ushort *)(lVar33 + 8);
@@ -4661,7 +4661,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             auVar54 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0);
             auVar53 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0x55);
             p_Var30 = p_Var30 + 1;
-            phVar29 = param_2 + *puVar36;
+            phVar29 = compositeMatrices + *puVar36;
             p_Var32 = p_Var32 + 1;
             puVar36 = puVar36 + 1;
             auVar55 = *(undefined1 (*) [16])(phVar29->m_col0).m_quad.m128_f32;
@@ -4676,7 +4676,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             fVar21 = auVar55._8_4_;
             fVar24 = auVar55._12_4_;
             auVar55 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0xaa);
-            _Var6 = param_1->m_localPosition[0].m_quad;
+            _Var6 = currentBlendValues->m_localPosition[0].m_quad;
             fVar16 = auVar5._0_4_;
             fVar19 = auVar5._4_4_;
             fVar22 = auVar5._8_4_;
@@ -4714,7 +4714,8 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
                         fStack_f0;
             fStack_ec = auVar51._12_4_ * fVar24 + auVar50._12_4_ * fVar23 + auVar49._12_4_ * fVar25
                         + fStack_ec;
-            param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1)
+            ;
             auVar51._0_4_ =
                  auVar54._0_4_ * fVar15 + auVar53._0_4_ * fVar14 + auVar55._0_4_ * fVar16 +
                  auVar52._0_4_;
@@ -4746,29 +4747,29 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
           lVar34 = lVar34 + 1;
           auVar40 = ZEXT464(0) << 0x20;
           puVar31 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar10) +
-                    (longlong)(param_3->m_positions).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar10) +
+                    (longlong)(bufferOut->m_positions).m_bufferStart);
           uVar2 = vmovlps_avx(auVar47);
           *puVar31 = uVar2;
           uVar13 = vextractps_avx(auVar47,2);
           *(undefined4 *)(puVar31 + 1) = uVar13;
           puVar31 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar10) +
-                    (longlong)(param_3->m_normals).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar10) +
+                    (longlong)(bufferOut->m_normals).m_bufferStart);
           uVar2 = vmovlps_avx(auVar51);
           *puVar31 = uVar2;
           uVar13 = vextractps_avx(auVar51,2);
           *(undefined4 *)(puVar31 + 1) = uVar13;
           puVar31 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar10) +
-                    (longlong)(param_3->m_tangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar10) +
+                    (longlong)(bufferOut->m_tangents).m_bufferStart);
           uVar2 = vmovlps_avx(auVar55);
           *puVar31 = uVar2;
           uVar13 = vextractps_avx(auVar55,2);
           *(undefined4 *)(puVar31 + 1) = uVar13;
           puVar31 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar10) +
-                    (longlong)(param_3->m_biTangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar10) +
+                    (longlong)(bufferOut->m_biTangents).m_bufferStart);
           uVar2 = vmovlps_avx(_local_f8);
           *puVar31 = uVar2;
           uVar13 = vextractps_avx(_local_f8,2);
@@ -4780,7 +4781,7 @@ LAB_142cc2aa1:
         p_Var30 = local_140 + 0x40;
         p_Var39 = p_Var39 + 0x40;
         p_Var38 = p_Var38 + 0x40;
-        param_1 = pLVar1;
+        currentBlendValues = pLVar1;
         lVar34 = local_138;
         local_140 = p_Var30;
       }
@@ -4806,7 +4807,7 @@ LAB_142cc2aa1:
               auVar54 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0);
               auVar53 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0x55);
               p_Var30 = p_Var30 + 1;
-              phVar29 = param_2 + *puVar36;
+              phVar29 = compositeMatrices + *puVar36;
               p_Var32 = p_Var32 + 1;
               puVar36 = puVar36 + 1;
               auVar55 = *(undefined1 (*) [16])(phVar29->m_col0).m_quad.m128_f32;
@@ -4821,7 +4822,7 @@ LAB_142cc2aa1:
               fVar21 = auVar55._8_4_;
               fVar24 = auVar55._12_4_;
               auVar55 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0xaa);
-              _Var6 = param_1->m_localPosition[0].m_quad;
+              _Var6 = currentBlendValues->m_localPosition[0].m_quad;
               fVar16 = auVar5._0_4_;
               fVar19 = auVar5._4_4_;
               fVar22 = auVar5._8_4_;
@@ -4859,7 +4860,8 @@ LAB_142cc2aa1:
                           fStack_f0;
               fStack_ec = auVar51._12_4_ * fVar24 + auVar50._12_4_ * fVar23 +
                           auVar49._12_4_ * fVar25 + fStack_ec;
-              param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues =
+                   (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1);
               auVar50._0_4_ =
                    auVar54._0_4_ * fVar15 + auVar53._0_4_ * fVar14 + auVar55._0_4_ * fVar16 +
                    auVar52._0_4_;
@@ -4891,29 +4893,29 @@ LAB_142cc2aa1:
             lVar34 = lVar34 + 1;
             auVar40 = ZEXT464(0) << 0x20;
             puVar31 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_positions).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_positions).m_bufferStart);
             uVar2 = vmovlps_avx(auVar46);
             *puVar31 = uVar2;
             uVar13 = vextractps_avx(auVar46,2);
             *(undefined4 *)(puVar31 + 1) = uVar13;
             puVar31 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_normals).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_normals).m_bufferStart);
             uVar2 = vmovlps_avx(auVar50);
             *puVar31 = uVar2;
             uVar13 = vextractps_avx(auVar50,2);
             *(undefined4 *)(puVar31 + 1) = uVar13;
             puVar31 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar2 = vmovlps_avx(auVar54);
             *puVar31 = uVar2;
             uVar13 = vextractps_avx(auVar54,2);
             *(undefined4 *)(puVar31 + 1) = uVar13;
             puVar31 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar2 = vmovlps_avx(_local_f8);
             *puVar31 = uVar2;
             uVar13 = vextractps_avx(_local_f8,2);
@@ -4944,7 +4946,7 @@ LAB_142cc2aa1:
               auVar54 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0);
               auVar53 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0x55);
               p_Var30 = p_Var30 + 1;
-              phVar29 = param_2 + *puVar36;
+              phVar29 = compositeMatrices + *puVar36;
               p_Var32 = p_Var32 + 1;
               puVar36 = puVar36 + 1;
               auVar55 = *(undefined1 (*) [16])(phVar29->m_col0).m_quad.m128_f32;
@@ -4959,7 +4961,7 @@ LAB_142cc2aa1:
               fVar21 = auVar55._8_4_;
               fVar24 = auVar55._12_4_;
               auVar55 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0xaa);
-              _Var6 = param_1->m_localPosition[0].m_quad;
+              _Var6 = currentBlendValues->m_localPosition[0].m_quad;
               fVar16 = auVar5._0_4_;
               fVar19 = auVar5._4_4_;
               fVar22 = auVar5._8_4_;
@@ -5001,7 +5003,8 @@ LAB_142cc2aa1:
               uStack_110._4_4_ =
                    auVar51._12_4_ * fVar24 + auVar50._12_4_ * fVar23 + auVar49._12_4_ * fVar25 +
                    uStack_110._4_4_;
-              param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues =
+                   (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1);
               auVar49._0_4_ =
                    auVar54._0_4_ * fVar15 + auVar53._0_4_ * fVar14 + auVar55._0_4_ * fVar16 +
                    auVar52._0_4_;
@@ -5033,29 +5036,29 @@ LAB_142cc2aa1:
             lVar33 = lVar33 + 1;
             auVar40 = ZEXT464(0) << 0x20;
             puVar31 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_positions).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_positions).m_bufferStart);
             uVar2 = vmovlps_avx(auVar45);
             *puVar31 = uVar2;
             uVar13 = vextractps_avx(auVar45,2);
             *(undefined4 *)(puVar31 + 1) = uVar13;
             puVar31 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_normals).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_normals).m_bufferStart);
             uVar2 = vmovlps_avx(auVar49);
             *puVar31 = uVar2;
             uVar13 = vextractps_avx(auVar49,2);
             *(undefined4 *)(puVar31 + 1) = uVar13;
             puVar31 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar2 = vmovlps_avx(auVar53);
             *puVar31 = uVar2;
             uVar13 = vextractps_avx(auVar53,2);
             *(undefined4 *)(puVar31 + 1) = uVar13;
             puVar31 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar2 = vmovlps_avx(_local_118);
             *puVar31 = uVar2;
             uVar13 = vextractps_avx(_local_118,2);
@@ -5076,12 +5079,12 @@ LAB_142cc2aa1:
             lVar35 = lVar35 + 1;
             uVar11 = *puVar36;
             puVar36 = puVar36 + 1;
-            phVar29 = param_2 + uVar11;
+            phVar29 = compositeMatrices + uVar11;
             hVar3.m_quad = *p_Var28;
             auVar4 = *(undefined1 (*) [16])(lVar34 + -0x100 + (longlong)p_Var28);
             puVar31 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_positions).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_positions).m_bufferStart);
             auVar5 = *(undefined1 (*) [16])(phVar29->m_col1).m_quad.m128_f32;
             auVar54 = *(undefined1 (*) [16])(phVar29->m_col0).m_quad.m128_f32;
             auVar53 = *(undefined1 (*) [16])(phVar29->m_col2).m_quad.m128_f32;
@@ -5123,8 +5126,8 @@ LAB_142cc2aa1:
             auVar5 = vshufps_avx((undefined1  [16])hVar3.m_quad,(undefined1  [16])hVar3.m_quad,0x55)
             ;
             puVar31 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_normals).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_normals).m_bufferStart);
             auVar54 = vshufps_avx((undefined1  [16])hVar3.m_quad,(undefined1  [16])hVar3.m_quad,0xaa
                                  );
             auVar43._0_4_ = auVar55._0_4_ * fVar14 + auVar5._0_4_ * fVar15 + auVar54._0_4_ * fVar16;
@@ -5139,8 +5142,8 @@ LAB_142cc2aa1:
             auVar55 = vshufps_avx(auVar4,auVar4,0);
             auVar5 = vshufps_avx(auVar4,auVar4,0x55);
             puVar31 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
             auVar44._0_4_ = auVar55._0_4_ * fVar14 + auVar5._0_4_ * fVar15 + auVar4._0_4_ * fVar16;
             auVar44._4_4_ = auVar55._4_4_ * fVar17 + auVar5._4_4_ * fVar18 + auVar4._4_4_ * fVar19;
@@ -5154,8 +5157,8 @@ LAB_142cc2aa1:
             auVar55 = vshufps_avx(auVar41,auVar41,0);
             auVar4 = vshufps_avx(auVar41,auVar41,0x55);
             puVar31 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             auVar5 = vshufps_avx(auVar41,auVar41,0xaa);
             auVar41._0_4_ = auVar55._0_4_ * fVar14 + auVar4._0_4_ * fVar15 + auVar5._0_4_ * fVar16;
             auVar41._4_4_ = auVar55._4_4_ * fVar17 + auVar4._4_4_ * fVar18 + auVar5._4_4_ * fVar19;
@@ -5189,8 +5192,8 @@ LAB_142cc2aa1:
 void __thiscall
 hclBoneSpaceDeformer::
 _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent>
-          (hclBoneSpaceDeformer *this,LocalBlockUnpackedPNTB *param_1,hkMatrix4Impl<float> *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceDeformer *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hkMatrix4Impl<float> *compositeMatrices,hclBuffer *bufferOut)
 
 {
   LocalBlockUnpackedPNTB *pLVar1;
@@ -5277,15 +5280,15 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
   uVar14 = *(uint *)&(this->m_controlBytes).field_0x8;
   local_100 = (ulonglong)uVar14;
   if (0 < (int)uVar14) {
-    p_Var34 = &param_1->m_localNormal[0].m_quad;
-    p_Var43 = &param_1->m_localBiTangent[0].m_quad;
-    p_Var37 = &param_1->m_localTangent[0].m_quad;
+    p_Var34 = &currentBlendValues->m_localNormal[0].m_quad;
+    p_Var43 = &currentBlendValues->m_localBiTangent[0].m_quad;
+    p_Var37 = &currentBlendValues->m_localTangent[0].m_quad;
     local_150 = p_Var34;
     local_148 = lVar39;
     local_108 = lVar41;
     do {
       lVar40 = local_118;
-      pLVar1 = param_1 + 1;
+      pLVar1 = currentBlendValues + 1;
       cVar11 = *local_138;
       if (cVar11 == '\0') {
         puVar38 = (ushort *)(lVar41 + 8);
@@ -5319,7 +5322,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             auVar7 = vshufps_avx((undefined1  [16])_Var8,(undefined1  [16])_Var8,0);
             auVar44 = vshufps_avx((undefined1  [16])_Var8,(undefined1  [16])_Var8,0x55);
             p_Var33 = p_Var33 + 1;
-            phVar35 = param_2 + *puVar38;
+            phVar35 = compositeMatrices + *puVar38;
             p_Var36 = p_Var36 + 1;
             puVar38 = puVar38 + 1;
             auVar3 = *(undefined1 (*) [16])(phVar35->m_col0).m_quad.m128_f32;
@@ -5334,7 +5337,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             fVar22 = auVar5._8_4_;
             fVar25 = auVar5._12_4_;
             auVar3 = vshufps_avx((undefined1  [16])_Var8,(undefined1  [16])_Var8,0xaa);
-            _Var8 = param_1->m_localPosition[0].m_quad;
+            _Var8 = currentBlendValues->m_localPosition[0].m_quad;
             fVar17 = auVar6._0_4_;
             fVar20 = auVar6._4_4_;
             fVar23 = auVar6._8_4_;
@@ -5357,7 +5360,8 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
                          fStack_120;
             fStack_11c = auVar27._12_4_ * fVar24 + auVar46._12_4_ * fVar25 + auVar28._12_4_ * fVar26
                          + fStack_11c;
-            param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1)
+            ;
             fVar51 = auVar30._0_4_ * fVar15 + auVar29._0_4_ * fVar16 + auVar31._0_4_ * fVar17 +
                      auVar32._0_4_ * (phVar35->m_col3).m_quad.m128_f32[0] + fVar51;
             fVar52 = auVar30._4_4_ * fVar18 + auVar29._4_4_ * fVar19 + auVar31._4_4_ * fVar20 +
@@ -5385,26 +5389,26 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             lVar40 = lVar40 + -1;
           } while (lVar40 != 0);
           lVar39 = lVar39 + 1;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar12) +
-                            (longlong)(param_3->m_positions).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar12) +
+                            (longlong)(bufferOut->m_positions).m_bufferStart);
           *pfVar2 = fVar51;
           pfVar2[1] = fVar52;
           pfVar2[2] = fVar53;
           pfVar2[3] = fVar54;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar12) +
-                            (longlong)(param_3->m_normals).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar12) +
+                            (longlong)(bufferOut->m_normals).m_bufferStart);
           *pfVar2 = fVar55;
           pfVar2[1] = fVar56;
           pfVar2[2] = fVar57;
           pfVar2[3] = fVar58;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar12) +
-                            (longlong)(param_3->m_tangents).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar12) +
+                            (longlong)(bufferOut->m_tangents).m_bufferStart);
           *pfVar2 = fVar47;
           pfVar2[1] = fVar48;
           pfVar2[2] = fVar49;
           pfVar2[3] = fVar50;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar12) +
-                            (longlong)(param_3->m_biTangents).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar12) +
+                            (longlong)(bufferOut->m_biTangents).m_bufferStart);
           *pfVar2 = local_128;
           pfVar2[1] = fStack_124;
           pfVar2[2] = fStack_120;
@@ -5416,7 +5420,7 @@ LAB_142cc37c3:
         p_Var34 = local_150 + 0x40;
         p_Var43 = p_Var43 + 0x40;
         p_Var37 = p_Var37 + 0x40;
-        param_1 = pLVar1;
+        currentBlendValues = pLVar1;
         lVar39 = local_148;
         local_150 = p_Var34;
       }
@@ -5453,7 +5457,7 @@ LAB_142cc37c3:
               auVar7 = vshufps_avx((undefined1  [16])_Var8,(undefined1  [16])_Var8,0);
               auVar44 = vshufps_avx((undefined1  [16])_Var8,(undefined1  [16])_Var8,0x55);
               p_Var33 = p_Var33 + 1;
-              phVar35 = param_2 + *puVar38;
+              phVar35 = compositeMatrices + *puVar38;
               p_Var36 = p_Var36 + 1;
               puVar38 = puVar38 + 1;
               auVar3 = *(undefined1 (*) [16])(phVar35->m_col0).m_quad.m128_f32;
@@ -5468,7 +5472,7 @@ LAB_142cc37c3:
               fVar22 = auVar5._8_4_;
               fVar25 = auVar5._12_4_;
               auVar3 = vshufps_avx((undefined1  [16])_Var8,(undefined1  [16])_Var8,0xaa);
-              _Var8 = param_1->m_localPosition[0].m_quad;
+              _Var8 = currentBlendValues->m_localPosition[0].m_quad;
               fVar17 = auVar6._0_4_;
               fVar20 = auVar6._4_4_;
               fVar23 = auVar6._8_4_;
@@ -5491,7 +5495,8 @@ LAB_142cc37c3:
                            + fStack_120;
               fStack_11c = auVar27._12_4_ * fVar24 + auVar46._12_4_ * fVar25 +
                            auVar28._12_4_ * fVar26 + fStack_11c;
-              param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues =
+                   (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar51 = auVar30._0_4_ * fVar15 + auVar29._0_4_ * fVar16 + auVar31._0_4_ * fVar17 +
                        auVar32._0_4_ * (phVar35->m_col3).m_quad.m128_f32[0] + fVar51;
               fVar52 = auVar30._4_4_ * fVar18 + auVar29._4_4_ * fVar19 + auVar31._4_4_ * fVar20 +
@@ -5519,26 +5524,26 @@ LAB_142cc37c3:
               lVar40 = lVar40 + -1;
             } while (lVar40 != 0);
             lVar39 = lVar39 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar12) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar12) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar51;
             pfVar2[1] = fVar52;
             pfVar2[2] = fVar53;
             pfVar2[3] = fVar54;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar12) +
-                              (longlong)(param_3->m_normals).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar12) +
+                              (longlong)(bufferOut->m_normals).m_bufferStart);
             *pfVar2 = fVar55;
             pfVar2[1] = fVar56;
             pfVar2[2] = fVar57;
             pfVar2[3] = fVar58;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar12) +
-                              (longlong)(param_3->m_tangents).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar12) +
+                              (longlong)(bufferOut->m_tangents).m_bufferStart);
             *pfVar2 = fVar47;
             pfVar2[1] = fVar48;
             pfVar2[2] = fVar49;
             pfVar2[3] = fVar50;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar12) +
-                              (longlong)(param_3->m_biTangents).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar12)
+                              + (longlong)(bufferOut->m_biTangents).m_bufferStart);
             *pfVar2 = local_128;
             pfVar2[1] = fStack_124;
             pfVar2[2] = fStack_120;
@@ -5580,7 +5585,7 @@ LAB_142cc37c3:
               auVar44 = vshufps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])hVar4.m_quad,
                                     0x55);
               p_Var33 = p_Var33 + 1;
-              phVar35 = param_2 + *puVar38;
+              phVar35 = compositeMatrices + *puVar38;
               p_Var36 = p_Var36 + 1;
               puVar38 = puVar38 + 1;
               auVar3 = *(undefined1 (*) [16])(phVar35->m_col0).m_quad.m128_f32;
@@ -5596,7 +5601,7 @@ LAB_142cc37c3:
               fVar25 = auVar5._12_4_;
               auVar3 = vshufps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])hVar4.m_quad,
                                    0xaa);
-              _Var10 = param_1->m_localPosition[0].m_quad;
+              _Var10 = currentBlendValues->m_localPosition[0].m_quad;
               fVar17 = auVar6._0_4_;
               fVar20 = auVar6._4_4_;
               fVar23 = auVar6._8_4_;
@@ -5621,7 +5626,8 @@ LAB_142cc37c3:
                            + fStack_110;
               fStack_10c = auVar27._12_4_ * fVar24 + auVar46._12_4_ * fVar25 +
                            auVar28._12_4_ * fVar26 + fStack_10c;
-              param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues =
+                   (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar51 = auVar30._0_4_ * fVar15 + auVar29._0_4_ * fVar16 + auVar31._0_4_ * fVar17 +
                        auVar32._0_4_ * (phVar35->m_col3).m_quad.m128_f32[0] + fVar51;
               fVar52 = auVar30._4_4_ * fVar18 + auVar29._4_4_ * fVar19 + auVar31._4_4_ * fVar20 +
@@ -5649,26 +5655,26 @@ LAB_142cc37c3:
               lVar39 = lVar39 + -1;
             } while (lVar39 != 0);
             lVar41 = lVar41 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar12) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar12) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar51;
             pfVar2[1] = fVar52;
             pfVar2[2] = fVar53;
             pfVar2[3] = fVar54;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar12) +
-                              (longlong)(param_3->m_normals).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar12) +
+                              (longlong)(bufferOut->m_normals).m_bufferStart);
             *pfVar2 = fVar55;
             pfVar2[1] = fVar56;
             pfVar2[2] = fVar57;
             pfVar2[3] = fVar58;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar12) +
-                              (longlong)(param_3->m_tangents).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar12) +
+                              (longlong)(bufferOut->m_tangents).m_bufferStart);
             *pfVar2 = fVar47;
             pfVar2[1] = fVar48;
             pfVar2[2] = fVar49;
             pfVar2[3] = fVar50;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar12) +
-                              (longlong)(param_3->m_biTangents).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar12)
+                              + (longlong)(bufferOut->m_biTangents).m_bufferStart);
             *pfVar2 = (float)local_118;
             pfVar2[1] = local_118._4_4_;
             pfVar2[2] = fStack_110;
@@ -5691,7 +5697,7 @@ LAB_142cc37c3:
             lVar40 = lVar40 + 1;
             uVar13 = *puVar38;
             puVar38 = puVar38 + 1;
-            phVar35 = param_2 + uVar13;
+            phVar35 = compositeMatrices + uVar13;
             auVar6 = *(undefined1 (*) [16])((longlong)p_Var33 + lVar39);
             p_Var33 = p_Var33 + 1;
             auVar27 = vshufps_avx(auVar3,auVar3,0x55);
@@ -5742,8 +5748,8 @@ LAB_142cc37c3:
             fVar15 = (phVar35->m_col3).m_quad.m128_f32[1];
             fVar16 = (phVar35->m_col3).m_quad.m128_f32[2];
             fVar17 = (phVar35->m_col3).m_quad.m128_f32[3];
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar12) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar12) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = auVar6._0_4_ * fVar48 + auVar3._0_4_ * fVar47 + auVar7._0_4_ * fVar49 +
                       auVar5._0_4_ * (phVar35->m_col3).m_quad.m128_f32[0];
             pfVar2[1] = auVar6._4_4_ * fVar51 + auVar3._4_4_ * fVar50 + auVar7._4_4_ * fVar52 +
@@ -5753,14 +5759,14 @@ LAB_142cc37c3:
             pfVar2[3] = auVar6._12_4_ * fVar57 + auVar3._12_4_ * fVar56 + auVar7._12_4_ * fVar58 +
                         auVar5._12_4_ * fVar17;
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar12) +
-             (longlong)(param_3->m_normals).m_bufferStart) = auVar46;
+             ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar12) +
+             (longlong)(bufferOut->m_normals).m_bufferStart) = auVar46;
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar12) +
-             (longlong)(param_3->m_tangents).m_bufferStart) = auVar45;
+             ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar12) +
+             (longlong)(bufferOut->m_tangents).m_bufferStart) = auVar45;
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar12) +
-             (longlong)(param_3->m_biTangents).m_bufferStart) = auVar44;
+             ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar12) +
+             (longlong)(bufferOut->m_biTangents).m_bufferStart) = auVar44;
           } while (lVar40 < 0x10);
           local_148 = local_148 + 0x40;
           local_150 = p_Var34;
@@ -5784,8 +5790,8 @@ LAB_142cc37c3:
 void __thiscall
 hclBoneSpaceDeformer::
 _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceDeformer *this,LocalBlockUnpackedPNTB *param_1,hkMatrix4Impl<float> *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceDeformer *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hkMatrix4Impl<float> *compositeMatrices,hclBuffer *bufferOut)
 
 {
   LocalBlockUnpackedPNTB *pLVar1;
@@ -5872,15 +5878,15 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
   uVar12 = *(uint *)&(this->m_controlBytes).field_0x8;
   local_100 = (ulonglong)uVar12;
   if (0 < (int)uVar12) {
-    p_Var33 = &param_1->m_localNormal[0].m_quad;
-    p_Var43 = &param_1->m_localBiTangent[0].m_quad;
-    p_Var42 = &param_1->m_localTangent[0].m_quad;
+    p_Var33 = &currentBlendValues->m_localNormal[0].m_quad;
+    p_Var43 = &currentBlendValues->m_localBiTangent[0].m_quad;
+    p_Var42 = &currentBlendValues->m_localTangent[0].m_quad;
     local_150 = p_Var33;
     local_148 = lVar38;
     local_108 = lVar40;
     do {
       lVar39 = local_118;
-      pLVar1 = param_1 + 1;
+      pLVar1 = currentBlendValues + 1;
       cVar9 = *local_138;
       if (cVar9 == '\0') {
         puVar37 = (ushort *)(lVar40 + 8);
@@ -5911,7 +5917,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             auVar5 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0);
             auVar45 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0x55);
             p_Var32 = p_Var32 + 1;
-            phVar34 = param_2 + *puVar37;
+            phVar34 = compositeMatrices + *puVar37;
             p_Var36 = p_Var36 + 1;
             puVar37 = puVar37 + 1;
             auVar49 = *(undefined1 (*) [16])(phVar34->m_col0).m_quad.m128_f32;
@@ -5926,7 +5932,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             fVar21 = auVar48._8_4_;
             fVar24 = auVar48._12_4_;
             auVar49 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0xaa);
-            _Var6 = param_1->m_localPosition[0].m_quad;
+            _Var6 = currentBlendValues->m_localPosition[0].m_quad;
             fVar16 = auVar47._0_4_;
             fVar19 = auVar47._4_4_;
             fVar22 = auVar47._8_4_;
@@ -5949,7 +5955,8 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
                          fStack_120;
             fStack_11c = auVar48._12_4_ * fVar23 + auVar47._12_4_ * fVar24 + auVar44._12_4_ * fVar25
                          + fStack_11c;
-            param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1)
+            ;
             fVar55 = auVar29._0_4_ * fVar14 + auVar28._0_4_ * fVar15 + auVar30._0_4_ * fVar16 +
                      auVar31._0_4_ * (phVar34->m_col3).m_quad.m128_f32[0] + fVar55;
             fVar56 = auVar29._4_4_ * fVar17 + auVar28._4_4_ * fVar18 + auVar30._4_4_ * fVar19 +
@@ -5982,27 +5989,27 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             lVar39 = lVar39 + -1;
           } while (lVar39 != 0);
           lVar38 = lVar38 + 1;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar10) +
-                            (longlong)(param_3->m_positions).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar10) +
+                            (longlong)(bufferOut->m_positions).m_bufferStart);
           *pfVar2 = fVar55;
           pfVar2[1] = fVar56;
           pfVar2[2] = fVar57;
           pfVar2[3] = fVar58;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar10) +
-                            (longlong)(param_3->m_normals).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar10) +
+                            (longlong)(bufferOut->m_normals).m_bufferStart);
           *pfVar2 = fVar51;
           pfVar2[1] = fVar52;
           pfVar2[2] = fVar53;
           pfVar2[3] = fVar54;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar10) +
-                            (longlong)(param_3->m_tangents).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar10) +
+                            (longlong)(bufferOut->m_tangents).m_bufferStart);
           *pfVar2 = local_128;
           pfVar2[1] = fStack_124;
           pfVar2[2] = fStack_120;
           pfVar2[3] = fStack_11c;
           puVar35 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar10) +
-                    (longlong)(param_3->m_biTangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar10) +
+                    (longlong)(bufferOut->m_biTangents).m_bufferStart);
           uVar3 = vmovlps_avx(auVar49);
           *puVar35 = uVar3;
           uVar13 = vextractps_avx(auVar49,2);
@@ -6014,7 +6021,7 @@ LAB_142cc44ec:
         p_Var33 = local_150 + 0x40;
         p_Var43 = p_Var43 + 0x40;
         p_Var42 = p_Var42 + 0x40;
-        param_1 = pLVar1;
+        currentBlendValues = pLVar1;
         lVar38 = local_148;
         local_150 = p_Var33;
       }
@@ -6048,7 +6055,7 @@ LAB_142cc44ec:
               auVar5 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0);
               auVar45 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0x55);
               p_Var32 = p_Var32 + 1;
-              phVar34 = param_2 + *puVar37;
+              phVar34 = compositeMatrices + *puVar37;
               p_Var36 = p_Var36 + 1;
               puVar37 = puVar37 + 1;
               auVar49 = *(undefined1 (*) [16])(phVar34->m_col0).m_quad.m128_f32;
@@ -6063,7 +6070,7 @@ LAB_142cc44ec:
               fVar21 = auVar48._8_4_;
               fVar24 = auVar48._12_4_;
               auVar49 = vshufps_avx((undefined1  [16])_Var6,(undefined1  [16])_Var6,0xaa);
-              _Var6 = param_1->m_localPosition[0].m_quad;
+              _Var6 = currentBlendValues->m_localPosition[0].m_quad;
               fVar16 = auVar47._0_4_;
               fVar19 = auVar47._4_4_;
               fVar22 = auVar47._8_4_;
@@ -6086,7 +6093,8 @@ LAB_142cc44ec:
                            + fStack_120;
               fStack_11c = auVar48._12_4_ * fVar23 + auVar47._12_4_ * fVar24 +
                            auVar44._12_4_ * fVar25 + fStack_11c;
-              param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues =
+                   (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar55 = auVar29._0_4_ * fVar14 + auVar28._0_4_ * fVar15 + auVar30._0_4_ * fVar16 +
                        auVar31._0_4_ * (phVar34->m_col3).m_quad.m128_f32[0] + fVar55;
               fVar56 = auVar29._4_4_ * fVar17 + auVar28._4_4_ * fVar18 + auVar30._4_4_ * fVar19 +
@@ -6119,27 +6127,27 @@ LAB_142cc44ec:
               lVar39 = lVar39 + -1;
             } while (lVar39 != 0);
             lVar38 = lVar38 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar10) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar10) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar55;
             pfVar2[1] = fVar56;
             pfVar2[2] = fVar57;
             pfVar2[3] = fVar58;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar10) +
-                              (longlong)(param_3->m_normals).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar10) +
+                              (longlong)(bufferOut->m_normals).m_bufferStart);
             *pfVar2 = fVar51;
             pfVar2[1] = fVar52;
             pfVar2[2] = fVar53;
             pfVar2[3] = fVar54;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar10) +
-                              (longlong)(param_3->m_tangents).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar10) +
+                              (longlong)(bufferOut->m_tangents).m_bufferStart);
             *pfVar2 = local_128;
             pfVar2[1] = fStack_124;
             pfVar2[2] = fStack_120;
             pfVar2[3] = fStack_11c;
             puVar35 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar48);
             *puVar35 = uVar3;
             uVar13 = vextractps_avx(auVar48,2);
@@ -6178,7 +6186,7 @@ LAB_142cc44ec:
               auVar45 = vshufps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])hVar4.m_quad,
                                     0x55);
               p_Var32 = p_Var32 + 1;
-              phVar34 = param_2 + *puVar37;
+              phVar34 = compositeMatrices + *puVar37;
               p_Var36 = p_Var36 + 1;
               puVar37 = puVar37 + 1;
               auVar49 = *(undefined1 (*) [16])(phVar34->m_col0).m_quad.m128_f32;
@@ -6194,7 +6202,7 @@ LAB_142cc44ec:
               fVar24 = auVar48._12_4_;
               auVar49 = vshufps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])hVar4.m_quad,
                                     0xaa);
-              _Var8 = param_1->m_localPosition[0].m_quad;
+              _Var8 = currentBlendValues->m_localPosition[0].m_quad;
               fVar16 = auVar47._0_4_;
               fVar19 = auVar47._4_4_;
               fVar22 = auVar47._8_4_;
@@ -6219,7 +6227,8 @@ LAB_142cc44ec:
                            + fStack_110;
               fStack_10c = auVar48._12_4_ * fVar23 + auVar47._12_4_ * fVar24 +
                            auVar44._12_4_ * fVar25 + fStack_10c;
-              param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues =
+                   (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar55 = auVar29._0_4_ * fVar14 + auVar28._0_4_ * fVar15 + auVar30._0_4_ * fVar16 +
                        auVar31._0_4_ * (phVar34->m_col3).m_quad.m128_f32[0] + fVar55;
               fVar56 = auVar29._4_4_ * fVar17 + auVar28._4_4_ * fVar18 + auVar30._4_4_ * fVar19 +
@@ -6252,27 +6261,27 @@ LAB_142cc44ec:
               lVar38 = lVar38 + -1;
             } while (lVar38 != 0);
             lVar40 = lVar40 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar10) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar10) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar55;
             pfVar2[1] = fVar56;
             pfVar2[2] = fVar57;
             pfVar2[3] = fVar58;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar10) +
-                              (longlong)(param_3->m_normals).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar10) +
+                              (longlong)(bufferOut->m_normals).m_bufferStart);
             *pfVar2 = fVar51;
             pfVar2[1] = fVar52;
             pfVar2[2] = fVar53;
             pfVar2[3] = fVar54;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar10) +
-                              (longlong)(param_3->m_tangents).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar10) +
+                              (longlong)(bufferOut->m_tangents).m_bufferStart);
             *pfVar2 = (float)local_118;
             pfVar2[1] = local_118._4_4_;
             pfVar2[2] = fStack_110;
             pfVar2[3] = fStack_10c;
             puVar35 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar47);
             *puVar35 = uVar3;
             uVar13 = vextractps_avx(auVar47,2);
@@ -6295,7 +6304,7 @@ LAB_142cc44ec:
             lVar39 = lVar39 + 1;
             uVar11 = *puVar37;
             puVar37 = puVar37 + 1;
-            phVar34 = param_2 + uVar11;
+            phVar34 = compositeMatrices + uVar11;
             auVar47 = *(undefined1 (*) [16])((longlong)p_Var32 + lVar38);
             p_Var32 = p_Var32 + 1;
             auVar26 = vshufps_avx(auVar49,auVar49,0x55);
@@ -6346,8 +6355,8 @@ LAB_142cc44ec:
             fVar18 = (phVar34->m_col3).m_quad.m128_f32[1];
             fVar19 = (phVar34->m_col3).m_quad.m128_f32[2];
             fVar20 = (phVar34->m_col3).m_quad.m128_f32[3];
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar10) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar10) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = auVar47._0_4_ * fVar51 + auVar49._0_4_ * fVar52 + auVar5._0_4_ * fVar53 +
                       auVar48._0_4_ * (phVar34->m_col3).m_quad.m128_f32[0];
             pfVar2[1] = auVar47._4_4_ * fVar54 + auVar49._4_4_ * fVar55 + auVar5._4_4_ * fVar56 +
@@ -6357,14 +6366,14 @@ LAB_142cc44ec:
             pfVar2[3] = auVar47._12_4_ * fVar15 + auVar49._12_4_ * fVar16 + auVar5._12_4_ * fVar17 +
                         auVar48._12_4_ * fVar20;
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar10) +
-             (longlong)(param_3->m_normals).m_bufferStart) = auVar46;
+             ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar10) +
+             (longlong)(bufferOut->m_normals).m_bufferStart) = auVar46;
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar10) +
-             (longlong)(param_3->m_tangents).m_bufferStart) = auVar44;
+             ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar10) +
+             (longlong)(bufferOut->m_tangents).m_bufferStart) = auVar44;
             puVar35 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar10) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar10) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar45);
             *puVar35 = uVar3;
             uVar13 = vextractps_avx(auVar45,2);
@@ -6392,8 +6401,8 @@ LAB_142cc44ec:
 void __thiscall
 hclBoneSpaceDeformer::
 _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceDeformer *this,LocalBlockUnpackedPNTB *param_1,hkMatrix4Impl<float> *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceDeformer *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hkMatrix4Impl<float> *compositeMatrices,hclBuffer *bufferOut)
 
 {
   LocalBlockUnpackedPNTB *pLVar1;
@@ -6477,15 +6486,15 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
   uVar11 = *(uint *)&(this->m_controlBytes).field_0x8;
   local_100 = (ulonglong)uVar11;
   if (0 < (int)uVar11) {
-    p_Var31 = &param_1->m_localTangent[0].m_quad;
-    p_Var40 = &param_1->m_localBiTangent[0].m_quad;
-    p_Var39 = &param_1->m_localNormal[0].m_quad;
+    p_Var31 = &currentBlendValues->m_localTangent[0].m_quad;
+    p_Var40 = &currentBlendValues->m_localBiTangent[0].m_quad;
+    p_Var39 = &currentBlendValues->m_localNormal[0].m_quad;
     local_150 = p_Var31;
     local_148 = lVar35;
     local_108 = lVar37;
     do {
       lVar36 = local_118;
-      pLVar1 = param_1 + 1;
+      pLVar1 = currentBlendValues + 1;
       cVar8 = *local_138;
       if (cVar8 == '\0') {
         puVar34 = (ushort *)(lVar37 + 8);
@@ -6513,7 +6522,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             auVar45 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0);
             auVar44 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0x55);
             p_Var31 = p_Var31 + 1;
-            phVar30 = param_2 + *puVar34;
+            phVar30 = compositeMatrices + *puVar34;
             p_Var33 = p_Var33 + 1;
             puVar34 = puVar34 + 1;
             auVar46 = *(undefined1 (*) [16])(phVar30->m_col0).m_quad.m128_f32;
@@ -6528,7 +6537,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             fVar20 = auVar50._8_4_;
             fVar23 = auVar50._12_4_;
             auVar46 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0xaa);
-            _Var5 = param_1->m_localPosition[0].m_quad;
+            _Var5 = currentBlendValues->m_localPosition[0].m_quad;
             fVar15 = auVar49._0_4_;
             fVar18 = auVar49._4_4_;
             fVar21 = auVar49._8_4_;
@@ -6551,7 +6560,8 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
                          fStack_120;
             fStack_11c = auVar45._12_4_ * fVar22 + auVar44._12_4_ * fVar23 + auVar46._12_4_ * fVar24
                          + fStack_11c;
-            param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1)
+            ;
             fVar52 = auVar26._0_4_ * fVar13 + auVar25._0_4_ * fVar14 + auVar27._0_4_ * fVar15 +
                      auVar28._0_4_ * (phVar30->m_col3).m_quad.m128_f32[0] + fVar52;
             fVar53 = auVar26._4_4_ * fVar16 + auVar25._4_4_ * fVar17 + auVar27._4_4_ * fVar18 +
@@ -6589,28 +6599,28 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             lVar36 = lVar36 + -1;
           } while (lVar36 != 0);
           lVar35 = lVar35 + 1;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar9) +
-                            (longlong)(param_3->m_positions).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar9) +
+                            (longlong)(bufferOut->m_positions).m_bufferStart);
           *pfVar2 = fVar52;
           pfVar2[1] = fVar53;
           pfVar2[2] = fVar54;
           pfVar2[3] = fVar55;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar9) +
-                            (longlong)(param_3->m_normals).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar9) +
+                            (longlong)(bufferOut->m_normals).m_bufferStart);
           *pfVar2 = local_128;
           pfVar2[1] = fStack_124;
           pfVar2[2] = fStack_120;
           pfVar2[3] = fStack_11c;
           puVar32 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar9) +
-                    (longlong)(param_3->m_tangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar9) +
+                    (longlong)(bufferOut->m_tangents).m_bufferStart);
           uVar3 = vmovlps_avx(auVar46);
           *puVar32 = uVar3;
           uVar12 = vextractps_avx(auVar46,2);
           *(undefined4 *)(puVar32 + 1) = uVar12;
           puVar32 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar9) +
-                    (longlong)(param_3->m_biTangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar9) +
+                    (longlong)(bufferOut->m_biTangents).m_bufferStart);
           uVar3 = vmovlps_avx(auVar50);
           *puVar32 = uVar3;
           uVar12 = vextractps_avx(auVar50,2);
@@ -6622,7 +6632,7 @@ LAB_142cc5234:
         p_Var31 = local_150 + 0x40;
         p_Var40 = p_Var40 + 0x40;
         p_Var39 = p_Var39 + 0x40;
-        param_1 = pLVar1;
+        currentBlendValues = pLVar1;
         lVar35 = local_148;
         local_150 = p_Var31;
       }
@@ -6653,7 +6663,7 @@ LAB_142cc5234:
               auVar45 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0);
               auVar44 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0x55);
               p_Var31 = p_Var31 + 1;
-              phVar30 = param_2 + *puVar34;
+              phVar30 = compositeMatrices + *puVar34;
               p_Var33 = p_Var33 + 1;
               puVar34 = puVar34 + 1;
               auVar46 = *(undefined1 (*) [16])(phVar30->m_col0).m_quad.m128_f32;
@@ -6668,7 +6678,7 @@ LAB_142cc5234:
               fVar20 = auVar50._8_4_;
               fVar23 = auVar50._12_4_;
               auVar46 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0xaa);
-              _Var5 = param_1->m_localPosition[0].m_quad;
+              _Var5 = currentBlendValues->m_localPosition[0].m_quad;
               fVar15 = auVar49._0_4_;
               fVar18 = auVar49._4_4_;
               fVar21 = auVar49._8_4_;
@@ -6691,7 +6701,8 @@ LAB_142cc5234:
                            + fStack_120;
               fStack_11c = auVar45._12_4_ * fVar22 + auVar44._12_4_ * fVar23 +
                            auVar46._12_4_ * fVar24 + fStack_11c;
-              param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues =
+                   (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar52 = auVar26._0_4_ * fVar13 + auVar25._0_4_ * fVar14 + auVar27._0_4_ * fVar15 +
                        auVar28._0_4_ * (phVar30->m_col3).m_quad.m128_f32[0] + fVar52;
               fVar53 = auVar26._4_4_ * fVar16 + auVar25._4_4_ * fVar17 + auVar27._4_4_ * fVar18 +
@@ -6729,28 +6740,28 @@ LAB_142cc5234:
               lVar36 = lVar36 + -1;
             } while (lVar36 != 0);
             lVar35 = lVar35 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar9) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar9) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar52;
             pfVar2[1] = fVar53;
             pfVar2[2] = fVar54;
             pfVar2[3] = fVar55;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar9) +
-                              (longlong)(param_3->m_normals).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar9) +
+                              (longlong)(bufferOut->m_normals).m_bufferStart);
             *pfVar2 = local_128;
             pfVar2[1] = fStack_124;
             pfVar2[2] = fStack_120;
             pfVar2[3] = fStack_11c;
             puVar32 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar45);
             *puVar32 = uVar3;
             uVar12 = vextractps_avx(auVar45,2);
             *(undefined4 *)(puVar32 + 1) = uVar12;
             puVar32 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar49);
             *puVar32 = uVar3;
             uVar12 = vextractps_avx(auVar49,2);
@@ -6785,7 +6796,7 @@ LAB_142cc5234:
               auVar45 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0);
               auVar44 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0x55);
               p_Var31 = p_Var31 + 1;
-              phVar30 = param_2 + *puVar34;
+              phVar30 = compositeMatrices + *puVar34;
               p_Var33 = p_Var33 + 1;
               puVar34 = puVar34 + 1;
               auVar46 = *(undefined1 (*) [16])(phVar30->m_col0).m_quad.m128_f32;
@@ -6800,7 +6811,7 @@ LAB_142cc5234:
               fVar20 = auVar50._8_4_;
               fVar23 = auVar50._12_4_;
               auVar46 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0xaa);
-              _Var5 = param_1->m_localPosition[0].m_quad;
+              _Var5 = currentBlendValues->m_localPosition[0].m_quad;
               fVar15 = auVar49._0_4_;
               fVar18 = auVar49._4_4_;
               fVar21 = auVar49._8_4_;
@@ -6828,7 +6839,8 @@ LAB_142cc5234:
                            + fStack_110;
               fStack_10c = auVar45._12_4_ * fVar22 + auVar44._12_4_ * fVar23 +
                            auVar46._12_4_ * fVar24 + fStack_10c;
-              param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues =
+                   (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1);
               fVar52 = auVar26._0_4_ * fVar13 + auVar25._0_4_ * fVar14 + auVar27._0_4_ * fVar15 +
                        auVar28._0_4_ * (phVar30->m_col3).m_quad.m128_f32[0] + fVar52;
               fVar53 = auVar26._4_4_ * fVar16 + auVar25._4_4_ * fVar17 + auVar27._4_4_ * fVar18 +
@@ -6866,28 +6878,28 @@ LAB_142cc5234:
               lVar35 = lVar35 + -1;
             } while (lVar35 != 0);
             lVar37 = lVar37 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar9) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar9) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = fVar52;
             pfVar2[1] = fVar53;
             pfVar2[2] = fVar54;
             pfVar2[3] = fVar55;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar9) +
-                              (longlong)(param_3->m_normals).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar9) +
+                              (longlong)(bufferOut->m_normals).m_bufferStart);
             *pfVar2 = (float)local_118;
             pfVar2[1] = local_118._4_4_;
             pfVar2[2] = fStack_110;
             pfVar2[3] = fStack_10c;
             puVar32 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar44);
             *puVar32 = uVar3;
             uVar12 = vextractps_avx(auVar44,2);
             *(undefined4 *)(puVar32 + 1) = uVar12;
             puVar32 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar48);
             *puVar32 = uVar3;
             uVar12 = vextractps_avx(auVar48,2);
@@ -6912,7 +6924,7 @@ LAB_142cc5234:
             uVar10 = *puVar34;
             puVar34 = puVar34 + 1;
             lVar36 = lVar36 + 1;
-            phVar30 = param_2 + uVar10;
+            phVar30 = compositeMatrices + uVar10;
             auVar42 = vshufps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])hVar4.m_quad,0x55
                                  );
             auVar43 = vshufps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])hVar4.m_quad,0);
@@ -6970,8 +6982,8 @@ LAB_142cc5234:
             fVar21 = (phVar30->m_col3).m_quad.m128_f32[1];
             fVar22 = (phVar30->m_col3).m_quad.m128_f32[2];
             fVar23 = (phVar30->m_col3).m_quad.m128_f32[3];
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar9) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar9) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = auVar50._0_4_ * fVar53 + auVar46._0_4_ * fVar52 + auVar45._0_4_ * fVar54 +
                       auVar49._0_4_ * (phVar30->m_col3).m_quad.m128_f32[0];
             pfVar2[1] = auVar50._4_4_ * fVar13 + auVar46._4_4_ * fVar55 + auVar45._4_4_ * fVar14 +
@@ -6981,18 +6993,18 @@ LAB_142cc5234:
             pfVar2[3] = auVar50._12_4_ * fVar19 + auVar46._12_4_ * fVar18 + auVar45._12_4_ * fVar20
                         + auVar49._12_4_ * fVar23;
             *(undefined1 (*) [16])
-             ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar9) +
-             (longlong)(param_3->m_normals).m_bufferStart) = auVar41;
+             ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar9) +
+             (longlong)(bufferOut->m_normals).m_bufferStart) = auVar41;
             puVar32 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar42);
             *puVar32 = uVar3;
             uVar12 = vextractps_avx(auVar42,2);
             *(undefined4 *)(puVar32 + 1) = uVar12;
             puVar32 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar43);
             *puVar32 = uVar3;
             uVar12 = vextractps_avx(auVar43,2);
@@ -7020,8 +7032,8 @@ LAB_142cc5234:
 void __thiscall
 hclBoneSpaceDeformer::
 _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-          (hclBoneSpaceDeformer *this,LocalBlockUnpackedPNTB *param_1,hkMatrix4Impl<float> *param_2,
-          hclBuffer *param_3)
+          (hclBoneSpaceDeformer *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hkMatrix4Impl<float> *compositeMatrices,hclBuffer *bufferOut)
 
 {
   LocalBlockUnpackedPNTB *pLVar1;
@@ -7105,14 +7117,14 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
   uVar11 = *(uint *)&(this->m_controlBytes).field_0x8;
   local_100 = (ulonglong)uVar11;
   if (0 < (int)uVar11) {
-    p_Var32 = &param_1->m_localTangent[0].m_quad;
-    p_Var41 = &param_1->m_localBiTangent[0].m_quad;
-    p_Var40 = &param_1->m_localNormal[0].m_quad;
+    p_Var32 = &currentBlendValues->m_localTangent[0].m_quad;
+    p_Var41 = &currentBlendValues->m_localBiTangent[0].m_quad;
+    p_Var40 = &currentBlendValues->m_localNormal[0].m_quad;
     local_140 = p_Var32;
     local_138 = lVar36;
     local_108 = lVar35;
     do {
-      pLVar1 = param_1 + 1;
+      pLVar1 = currentBlendValues + 1;
       cVar8 = *local_128;
       if (cVar8 == '\0') {
         puVar38 = (ushort *)(lVar35 + 8);
@@ -7135,7 +7147,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             auVar50 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0);
             auVar49 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0x55);
             p_Var32 = p_Var32 + 1;
-            phVar31 = param_2 + *puVar38;
+            phVar31 = compositeMatrices + *puVar38;
             p_Var34 = p_Var34 + 1;
             puVar38 = puVar38 + 1;
             auVar51 = *(undefined1 (*) [16])(phVar31->m_col0).m_quad.m128_f32;
@@ -7150,7 +7162,7 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             fVar20 = auVar55._8_4_;
             fVar23 = auVar55._12_4_;
             auVar51 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0xaa);
-            _Var5 = param_1->m_localPosition[0].m_quad;
+            _Var5 = currentBlendValues->m_localPosition[0].m_quad;
             fVar15 = auVar54._0_4_;
             fVar18 = auVar54._4_4_;
             fVar21 = auVar54._8_4_;
@@ -7175,7 +7187,8 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
                         auVar25._8_4_ * (phVar31->m_col3).m_quad.m128_f32[2] + fStack_f0;
             fStack_ec = auVar47._12_4_ * fVar22 + auVar48._12_4_ * fVar23 + auVar46._12_4_ * fVar24
                         + auVar25._12_4_ * (phVar31->m_col3).m_quad.m128_f32[3] + fStack_ec;
-            param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+            currentBlendValues = (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1)
+            ;
             auVar48._0_4_ =
                  auVar50._0_4_ * fVar13 + auVar49._0_4_ * fVar14 + auVar51._0_4_ * fVar15 +
                  auVar42._0_4_;
@@ -7218,30 +7231,30 @@ _boneSpaceDeformCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceD
             lVar37 = lVar37 + -1;
           } while (lVar37 != 0);
           lVar36 = lVar36 + 1;
-          pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar9) +
-                            (longlong)(param_3->m_positions).m_bufferStart);
+          pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar9) +
+                            (longlong)(bufferOut->m_positions).m_bufferStart);
           *pfVar2 = (float)local_f8._0_4_;
           pfVar2[1] = (float)local_f8._4_4_;
           pfVar2[2] = fStack_f0;
           pfVar2[3] = fStack_ec;
           auVar42 = ZEXT464(0) << 0x20;
           puVar33 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar9) +
-                    (longlong)(param_3->m_normals).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar9) +
+                    (longlong)(bufferOut->m_normals).m_bufferStart);
           uVar3 = vmovlps_avx(auVar48);
           *puVar33 = uVar3;
           uVar12 = vextractps_avx(auVar48,2);
           *(undefined4 *)(puVar33 + 1) = uVar12;
           puVar33 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar9) +
-                    (longlong)(param_3->m_tangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar9) +
+                    (longlong)(bufferOut->m_tangents).m_bufferStart);
           uVar3 = vmovlps_avx(auVar51);
           *puVar33 = uVar3;
           uVar12 = vextractps_avx(auVar51,2);
           *(undefined4 *)(puVar33 + 1) = uVar12;
           puVar33 = (undefined8 *)
-                    ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar9) +
-                    (longlong)(param_3->m_biTangents).m_bufferStart);
+                    ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar9) +
+                    (longlong)(bufferOut->m_biTangents).m_bufferStart);
           uVar3 = vmovlps_avx(auVar55);
           *puVar33 = uVar3;
           uVar12 = vextractps_avx(auVar55,2);
@@ -7253,7 +7266,7 @@ LAB_142cc5f8a:
         p_Var32 = local_140 + 0x40;
         p_Var41 = p_Var41 + 0x40;
         p_Var40 = p_Var40 + 0x40;
-        param_1 = pLVar1;
+        currentBlendValues = pLVar1;
         lVar36 = local_138;
         local_140 = p_Var32;
       }
@@ -7279,7 +7292,7 @@ LAB_142cc5f8a:
               auVar50 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0);
               auVar49 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0x55);
               p_Var32 = p_Var32 + 1;
-              phVar31 = param_2 + *puVar38;
+              phVar31 = compositeMatrices + *puVar38;
               p_Var34 = p_Var34 + 1;
               puVar38 = puVar38 + 1;
               auVar51 = *(undefined1 (*) [16])(phVar31->m_col0).m_quad.m128_f32;
@@ -7294,7 +7307,7 @@ LAB_142cc5f8a:
               fVar20 = auVar55._8_4_;
               fVar23 = auVar55._12_4_;
               auVar51 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0xaa);
-              _Var5 = param_1->m_localPosition[0].m_quad;
+              _Var5 = currentBlendValues->m_localPosition[0].m_quad;
               fVar15 = auVar54._0_4_;
               fVar18 = auVar54._4_4_;
               fVar21 = auVar54._8_4_;
@@ -7320,7 +7333,8 @@ LAB_142cc5f8a:
               fStack_ec = auVar47._12_4_ * fVar22 + auVar48._12_4_ * fVar23 +
                           auVar46._12_4_ * fVar24 +
                           auVar25._12_4_ * (phVar31->m_col3).m_quad.m128_f32[3] + fStack_ec;
-              param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues =
+                   (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1);
               auVar47._0_4_ =
                    auVar50._0_4_ * fVar13 + auVar49._0_4_ * fVar14 + auVar51._0_4_ * fVar15 +
                    auVar42._0_4_;
@@ -7363,30 +7377,30 @@ LAB_142cc5f8a:
               lVar37 = lVar37 + -1;
             } while (lVar37 != 0);
             lVar36 = lVar36 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar9) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar9) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = (float)local_f8._0_4_;
             pfVar2[1] = (float)local_f8._4_4_;
             pfVar2[2] = fStack_f0;
             pfVar2[3] = fStack_ec;
             auVar42 = ZEXT464(0) << 0x20;
             puVar33 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_normals).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_normals).m_bufferStart);
             uVar3 = vmovlps_avx(auVar47);
             *puVar33 = uVar3;
             uVar12 = vextractps_avx(auVar47,2);
             *(undefined4 *)(puVar33 + 1) = uVar12;
             puVar33 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar50);
             *puVar33 = uVar3;
             uVar12 = vextractps_avx(auVar50,2);
             *(undefined4 *)(puVar33 + 1) = uVar12;
             puVar33 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar54);
             *puVar33 = uVar3;
             uVar12 = vextractps_avx(auVar54,2);
@@ -7417,7 +7431,7 @@ LAB_142cc5f8a:
               auVar50 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0);
               auVar49 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0x55);
               p_Var32 = p_Var32 + 1;
-              phVar31 = param_2 + *puVar38;
+              phVar31 = compositeMatrices + *puVar38;
               p_Var34 = p_Var34 + 1;
               puVar38 = puVar38 + 1;
               auVar51 = *(undefined1 (*) [16])(phVar31->m_col0).m_quad.m128_f32;
@@ -7432,7 +7446,7 @@ LAB_142cc5f8a:
               fVar20 = auVar55._8_4_;
               fVar23 = auVar55._12_4_;
               auVar51 = vshufps_avx((undefined1  [16])_Var5,(undefined1  [16])_Var5,0xaa);
-              _Var5 = param_1->m_localPosition[0].m_quad;
+              _Var5 = currentBlendValues->m_localPosition[0].m_quad;
               fVar15 = auVar54._0_4_;
               fVar18 = auVar54._4_4_;
               fVar21 = auVar54._8_4_;
@@ -7461,7 +7475,8 @@ LAB_142cc5f8a:
               fStack_10c = auVar47._12_4_ * fVar22 + auVar48._12_4_ * fVar23 +
                            auVar46._12_4_ * fVar24 +
                            auVar25._12_4_ * (phVar31->m_col3).m_quad.m128_f32[3] + fStack_10c;
-              param_1 = (LocalBlockUnpackedPNTB *)(param_1->m_localPosition + 1);
+              currentBlendValues =
+                   (LocalBlockUnpackedPNTB *)(currentBlendValues->m_localPosition + 1);
               auVar46._0_4_ =
                    auVar50._0_4_ * fVar13 + auVar49._0_4_ * fVar14 + auVar51._0_4_ * fVar15 +
                    auVar42._0_4_;
@@ -7504,30 +7519,30 @@ LAB_142cc5f8a:
               lVar36 = lVar36 + -1;
             } while (lVar36 != 0);
             lVar35 = lVar35 + 1;
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar9) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar9) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = (float)local_118._0_4_;
             pfVar2[1] = (float)local_118._4_4_;
             pfVar2[2] = fStack_110;
             pfVar2[3] = fStack_10c;
             auVar42 = ZEXT464(0) << 0x20;
             puVar33 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_normals).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_normals).m_bufferStart);
             uVar3 = vmovlps_avx(auVar46);
             *puVar33 = uVar3;
             uVar12 = vextractps_avx(auVar46,2);
             *(undefined4 *)(puVar33 + 1) = uVar12;
             puVar33 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar49);
             *puVar33 = uVar3;
             uVar12 = vextractps_avx(auVar49,2);
             *(undefined4 *)(puVar33 + 1) = uVar12;
             puVar33 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar53);
             *puVar33 = uVar3;
             uVar12 = vextractps_avx(auVar53,2);
@@ -7552,7 +7567,7 @@ LAB_142cc5f8a:
             uVar10 = *puVar38;
             puVar38 = puVar38 + 1;
             lVar37 = lVar37 + 1;
-            phVar31 = param_2 + uVar10;
+            phVar31 = compositeMatrices + uVar10;
             auVar44 = vshufps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])hVar4.m_quad,0x55
                                  );
             auVar45 = vshufps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])hVar4.m_quad,0);
@@ -7610,8 +7625,8 @@ LAB_142cc5f8a:
             fVar26 = (phVar31->m_col3).m_quad.m128_f32[1];
             fVar27 = (phVar31->m_col3).m_quad.m128_f32[2];
             fVar28 = (phVar31->m_col3).m_quad.m128_f32[3];
-            pfVar2 = (float *)((ulonglong)((uint)(param_3->m_positions).m_stride * (uint)uVar9) +
-                              (longlong)(param_3->m_positions).m_bufferStart);
+            pfVar2 = (float *)((ulonglong)((uint)(bufferOut->m_positions).m_stride * (uint)uVar9) +
+                              (longlong)(bufferOut->m_positions).m_bufferStart);
             *pfVar2 = auVar55._0_4_ * fVar13 + auVar51._0_4_ * fVar14 + auVar50._0_4_ * fVar15 +
                       auVar54._0_4_ * (phVar31->m_col3).m_quad.m128_f32[0];
             pfVar2[1] = auVar55._4_4_ * fVar16 + auVar51._4_4_ * fVar17 + auVar50._4_4_ * fVar18 +
@@ -7621,22 +7636,22 @@ LAB_142cc5f8a:
             pfVar2[3] = auVar55._12_4_ * fVar22 + auVar51._12_4_ * fVar23 + auVar50._12_4_ * fVar24
                         + auVar54._12_4_ * fVar28;
             puVar33 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_normals).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_normals).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_normals).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_normals).m_bufferStart);
             uVar3 = vmovlps_avx(auVar43);
             *puVar33 = uVar3;
             uVar12 = vextractps_avx(auVar43,2);
             *(undefined4 *)(puVar33 + 1) = uVar12;
             puVar33 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_tangents).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_tangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_tangents).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_tangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar44);
             *puVar33 = uVar3;
             uVar12 = vextractps_avx(auVar44,2);
             *(undefined4 *)(puVar33 + 1) = uVar12;
             puVar33 = (undefined8 *)
-                      ((ulonglong)((uint)(param_3->m_biTangents).m_stride * (uint)uVar9) +
-                      (longlong)(param_3->m_biTangents).m_bufferStart);
+                      ((ulonglong)((uint)(bufferOut->m_biTangents).m_stride * (uint)uVar9) +
+                      (longlong)(bufferOut->m_biTangents).m_bufferStart);
             uVar3 = vmovlps_avx(auVar45);
             *puVar33 = uVar3;
             uVar12 = vextractps_avx(auVar45,2);
@@ -7719,12 +7734,12 @@ hclBoneSpaceMeshMeshDeformPNTBOperator::~hclBoneSpaceMeshMeshDeformPNTBOperator
 
 void __thiscall
 hclBoneSpaceMeshMeshDeformPNTBOperator::execute
-          (hclBoneSpaceMeshMeshDeformPNTBOperator *this,hclOperatorExecutionData *param_1)
+          (hclBoneSpaceMeshMeshDeformPNTBOperator *this,hclOperatorExecutionData *data)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->m_clothInstance->m_buffers;
+  lVar1 = *(longlong *)&data->m_clothInstance->m_buffers;
   executeCpu(this,*(hclBuffer **)
                    (lVar1 + (longlong)
                             *(int *)(*(longlong *)(lVar1 + (longlong)(int)this->_padding_ * 8) +
@@ -7743,76 +7758,81 @@ hclBoneSpaceMeshMeshDeformPNTBOperator::execute
 
 void __thiscall
 hclBoneSpaceMeshMeshDeformPNTBOperator::executeCpu
-          (hclBoneSpaceMeshMeshDeformPNTBOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclBoneSpaceMeshMeshDeformPNTBOperator *this,hclBuffer *inputMesh,hclBuffer *bufferOut)
 
 {
-  LocalBlockPNTB *pLVar1;
-  LocalBlockUnpackedPNTB *pLVar2;
+  LocalBlockPNTB *currentBlendValues;
+  LocalBlockUnpackedPNTB *currentBlendValues_00;
   hkMonitorStream *this_00;
-  int iVar3;
+  int iVar1;
   
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtBone-Space Mesh Mesh Deform (PNTB)");
   }
-  iVar3 = ((int)(char)(param_2->m_tangents).m_flags & 1U) * 0x10 +
-          ((int)(char)(param_2->m_normals).m_flags & 1U) * 0x100 +
-          ((int)(char)(param_2->m_positions).m_flags & 1U) * 0x1000 +
-          ((int)(char)(param_2->m_biTangents).m_flags & 1U);
+  iVar1 = ((int)(char)(bufferOut->m_tangents).m_flags & 1U) * 0x10 +
+          ((int)(char)(bufferOut->m_normals).m_flags & 1U) * 0x100 +
+          ((int)(char)(bufferOut->m_positions).m_flags & 1U) * 0x1000 +
+          ((int)(char)(bufferOut->m_biTangents).m_flags & 1U);
   if (*(int *)&(this->m_localPNTBs).field_0x8 < 1) {
-    pLVar2 = *(LocalBlockUnpackedPNTB **)&this->m_localUnpackedPNTBs;
-    if (iVar3 == 0x1000) {
+    currentBlendValues_00 = *(LocalBlockUnpackedPNTB **)&this->m_localUnpackedPNTBs;
+    if (iVar1 == 0x1000) {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,pLVar2,param_1,param_2);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,currentBlendValues_00,inputMesh,
+                 bufferOut);
     }
-    else if (iVar3 == 0x1100) {
+    else if (iVar1 == 0x1100) {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,pLVar2,param_1,param_2);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,currentBlendValues_00,inputMesh,
+                 bufferOut);
     }
-    else if (iVar3 == 0x1110) {
+    else if (iVar1 == 0x1110) {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,pLVar2,param_1,param_2);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,currentBlendValues_00,inputMesh,
+                 bufferOut);
     }
-    else if (iVar3 == 0x1111) {
+    else if (iVar1 == 0x1111) {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,pLVar2,param_1,param_2);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,currentBlendValues_00,inputMesh,
+                 bufferOut);
     }
     else {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedPNTB,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,pLVar2,param_1,param_2);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,currentBlendValues_00,inputMesh,
+                 bufferOut);
     }
   }
   else {
-    pLVar1 = *(LocalBlockPNTB **)&this->m_localPNTBs;
-    if (iVar3 == 0x1000) {
+    currentBlendValues = *(LocalBlockPNTB **)&this->m_localPNTBs;
+    if (iVar1 == 0x1000) {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,pLVar1,param_1,param_2);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,currentBlendValues,inputMesh,bufferOut);
     }
-    else if (iVar3 == 0x1100) {
+    else if (iVar1 == 0x1100) {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,pLVar1,param_1,param_2);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,currentBlendValues,inputMesh,bufferOut);
     }
-    else if (iVar3 == 0x1110) {
+    else if (iVar1 == 0x1110) {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::FloatComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,pLVar1,param_1,param_2);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,currentBlendValues,inputMesh,bufferOut);
     }
-    else if (iVar3 == 0x1111) {
+    else if (iVar1 == 0x1111) {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::SIMDComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,pLVar1,param_1,param_2);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,currentBlendValues,inputMesh,bufferOut);
     }
     else {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockPNTB,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::FloatComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,pLVar1,param_1,param_2);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,currentBlendValues,inputMesh,bufferOut);
     }
   }
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -7826,22 +7846,22 @@ hclBoneSpaceMeshMeshDeformPNTBOperator::executeCpu
 
 void __thiscall
 hclBoneSpaceMeshMeshDeformPNTBOperator::getBufferUsage
-          (hclBoneSpaceMeshMeshDeformPNTBOperator *this,hclBufferUsageTracker *param_1)
+          (hclBoneSpaceMeshMeshDeformPNTBOperator *this,hclBufferUsageTracker *tracker)
 
 {
-  hclBufferUsageTracker::flagTrianglesRead(param_1,(uint)this->_padding_);
-  hclBufferUsageTracker::flagAllVerticesRead(param_1,(uint)this->_padding_,COMPONENT_POSITION);
+  hclBufferUsageTracker::flagTrianglesRead(tracker,(uint)this->_padding_);
+  hclBufferUsageTracker::flagAllVerticesRead(tracker,(uint)this->_padding_,COMPONENT_POSITION);
   hclBoneSpaceDeformer::flagVerticesWritten
-            ((hclBoneSpaceDeformer *)&this->_padding_,param_1,
+            ((hclBoneSpaceDeformer *)&this->_padding_,tracker,
              *(uint *)((longlong)&this->_padding_ + 4),COMPONENT_POSITION);
   hclBoneSpaceDeformer::flagVerticesWritten
-            ((hclBoneSpaceDeformer *)&this->_padding_,param_1,
+            ((hclBoneSpaceDeformer *)&this->_padding_,tracker,
              *(uint *)((longlong)&this->_padding_ + 4),COMPONENT_NORMAL);
   hclBoneSpaceDeformer::flagVerticesWritten
-            ((hclBoneSpaceDeformer *)&this->_padding_,param_1,
+            ((hclBoneSpaceDeformer *)&this->_padding_,tracker,
              *(uint *)((longlong)&this->_padding_ + 4),COMPONENT_TANGENT);
   hclBoneSpaceDeformer::flagVerticesWritten
-            ((hclBoneSpaceDeformer *)&this->_padding_,param_1,
+            ((hclBoneSpaceDeformer *)&this->_padding_,tracker,
              *(uint *)((longlong)&this->_padding_ + 4),COMPONENT_BITANGENT);
   return;
 }

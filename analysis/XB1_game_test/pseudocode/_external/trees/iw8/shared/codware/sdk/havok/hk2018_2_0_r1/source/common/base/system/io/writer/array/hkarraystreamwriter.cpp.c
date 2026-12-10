@@ -2,7 +2,7 @@
 
 // 142BCDF10  hkMemoryTrack  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/writer/array/hkarraystreamwriter.cpp:13)
 
-hkMemoryTrack * __thiscall hkMemoryTrack::hkMemoryTrack(hkMemoryTrack *this,int param_1)
+hkMemoryTrack * __thiscall hkMemoryTrack::hkMemoryTrack(hkMemoryTrack *this,int numBytesPerSector)
 
 {
   *(undefined4 *)&(this->m_sectors).field_0xc = 0x80000000;
@@ -10,8 +10,8 @@ hkMemoryTrack * __thiscall hkMemoryTrack::hkMemoryTrack(hkMemoryTrack *this,int 
   *(undefined4 *)&(this->m_sectors).field_0x8 = 0;
   this->m_numBytesRead = 0;
   this->m_numSectorsUnloaded = 0;
-  this->m_numBytesLastSector = param_1;
-  this->m_numBytesPerSector = param_1;
+  this->m_numBytesLastSector = numBytesPerSector;
+  this->m_numBytesPerSector = numBytesPerSector;
   return this;
 }
 
@@ -87,59 +87,59 @@ void __thiscall hkMemoryTrack::clear(hkMemoryTrack *this)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkMemoryTrack::write(hkMemoryTrack *this,void *param_1,int param_2)
+void __thiscall hkMemoryTrack::write(hkMemoryTrack *this,void *data,int numBytes)
 
 {
   undefined1 *puVar1;
   hkMemoryRouter *phVar2;
   undefined8 uVar3;
-  hkMemoryAllocator *phVar4;
-  void *pvVar5;
-  uint uVar6;
+  hkMemoryAllocator *mem;
+  void *dst;
+  uint uVar4;
+  int n;
+  longlong lVar5;
+  int iVar6;
   int iVar7;
-  longlong lVar8;
-  int iVar9;
-  int iVar10;
   
-  if (0 < param_2) {
-    iVar10 = this->m_numBytesPerSector;
-    lVar8 = (longlong)(*(int *)&(this->m_sectors).field_0x8 + -1) * 8;
-    iVar9 = this->m_numBytesLastSector;
+  if (0 < numBytes) {
+    iVar7 = this->m_numBytesPerSector;
+    lVar5 = (longlong)(*(int *)&(this->m_sectors).field_0x8 + -1) * 8;
+    iVar6 = this->m_numBytesLastSector;
     do {
-      iVar7 = iVar10 - iVar9;
-      if (iVar7 == 0) {
+      n = iVar7 - iVar6;
+      if (n == 0) {
         phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
         if (phVar2 == (hkMemoryRouter *)0x0) {
           phVar2 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar3 = (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,iVar10);
-        phVar4 = hkMemHeapAllocator();
-        uVar6 = *(uint *)&(this->m_sectors).field_0x8;
-        if (uVar6 == (*(uint *)&(this->m_sectors).field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar4,&this->m_sectors,8);
-          uVar6 = *(uint *)&(this->m_sectors).field_0x8;
+        uVar3 = (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,iVar7);
+        mem = hkMemHeapAllocator();
+        uVar4 = *(uint *)&(this->m_sectors).field_0x8;
+        if (uVar4 == (*(uint *)&(this->m_sectors).field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,&this->m_sectors,8);
+          uVar4 = *(uint *)&(this->m_sectors).field_0x8;
         }
-        *(undefined8 *)(*(longlong *)&this->m_sectors + (longlong)(int)uVar6 * 8) = uVar3;
-        iVar9 = 0;
+        *(undefined8 *)(*(longlong *)&this->m_sectors + (longlong)(int)uVar4 * 8) = uVar3;
+        iVar6 = 0;
         puVar1 = &(this->m_sectors).field_0x8;
         *(int *)puVar1 = *(int *)puVar1 + 1;
-        iVar7 = this->m_numBytesPerSector;
-        lVar8 = lVar8 + 8;
+        n = this->m_numBytesPerSector;
+        lVar5 = lVar5 + 8;
         this->m_numBytesLastSector = 0;
       }
-      pvVar5 = (void *)((longlong)iVar9 + *(longlong *)(*(longlong *)&this->m_sectors + lVar8));
-      if (param_2 <= iVar7) {
-        hkString::memCpy(pvVar5,param_1,param_2);
-        this->m_numBytesLastSector = this->m_numBytesLastSector + param_2;
+      dst = (void *)((longlong)iVar6 + *(longlong *)(*(longlong *)&this->m_sectors + lVar5));
+      if (numBytes <= n) {
+        hkString::memCpy(dst,data,numBytes);
+        this->m_numBytesLastSector = this->m_numBytesLastSector + numBytes;
         return;
       }
-      hkString::memCpy(pvVar5,param_1,iVar7);
-      iVar10 = this->m_numBytesPerSector;
-      param_2 = param_2 - iVar7;
-      param_1 = (void *)((longlong)param_1 + (longlong)iVar7);
-      this->m_numBytesLastSector = iVar10;
-      iVar9 = iVar10;
-    } while (0 < param_2);
+      hkString::memCpy(dst,data,n);
+      iVar7 = this->m_numBytesPerSector;
+      numBytes = numBytes - n;
+      data = (void *)((longlong)data + (longlong)n);
+      this->m_numBytesLastSector = iVar7;
+      iVar6 = iVar7;
+    } while (0 < numBytes);
   }
   return;
 }
@@ -149,7 +149,7 @@ void __thiscall hkMemoryTrack::write(hkMemoryTrack *this,void *param_1,int param
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkMemoryTrack::appendByMove(hkMemoryTrack *this,hkMemoryTrack *param_1)
+void __thiscall hkMemoryTrack::appendByMove(hkMemoryTrack *this,hkMemoryTrack *other)
 
 {
   longlong lVar1;
@@ -161,14 +161,14 @@ void __thiscall hkMemoryTrack::appendByMove(hkMemoryTrack *this,hkMemoryTrack *p
   hkMemoryAllocator *this_00;
   longlong lVar7;
   
-  iVar2 = *(int *)&(param_1->m_sectors).field_0x8;
+  iVar2 = *(int *)&(other->m_sectors).field_0x8;
   lVar1 = (longlong)iVar2 + -1;
   if (0 < lVar1) {
     lVar7 = 0;
     do {
-      pvVar5 = *(void **)(*(longlong *)&param_1->m_sectors + lVar7 * 8);
-      write(this,pvVar5,param_1->m_numBytesPerSector);
-      iVar3 = param_1->m_numBytesPerSector;
+      pvVar5 = *(void **)(*(longlong *)&other->m_sectors + lVar7 * 8);
+      write(this,pvVar5,other->m_numBytesPerSector);
+      iVar3 = other->m_numBytesPerSector;
       phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
       if (phVar6 == (hkMemoryRouter *)0x0) {
         phVar6 = hkMemoryRouter::s_fallbackRouter;
@@ -178,9 +178,9 @@ void __thiscall hkMemoryTrack::appendByMove(hkMemoryTrack *this,hkMemoryTrack *p
     } while (lVar7 < lVar1);
   }
   if (iVar2 != 0) {
-    pvVar5 = *(void **)(*(longlong *)&param_1->m_sectors + lVar1 * 8);
-    write(this,pvVar5,param_1->m_numBytesLastSector);
-    iVar2 = param_1->m_numBytesPerSector;
+    pvVar5 = *(void **)(*(longlong *)&other->m_sectors + lVar1 * 8);
+    write(this,pvVar5,other->m_numBytesLastSector);
+    iVar2 = other->m_numBytesPerSector;
     phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar6 == (hkMemoryRouter *)0x0) {
       phVar6 = hkMemoryRouter::s_fallbackRouter;
@@ -188,56 +188,56 @@ void __thiscall hkMemoryTrack::appendByMove(hkMemoryTrack *this,hkMemoryTrack *p
     (**(code **)((longlong)*phVar6->m_heap + 0x10))(phVar6->m_heap,pvVar5,iVar2);
   }
   this_00 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(param_1->m_sectors).field_0xc;
-  *(undefined4 *)&(param_1->m_sectors).field_0x8 = 0;
+  uVar4 = *(uint *)&(other->m_sectors).field_0xc;
+  *(undefined4 *)&(other->m_sectors).field_0x8 = 0;
   if (-1 < (int)uVar4) {
-    hkMemoryAllocator::bufFree2(this_00,*(void **)&param_1->m_sectors,8,uVar4 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(this_00,*(void **)&other->m_sectors,8,uVar4 & 0x3fffffff);
   }
-  *(undefined8 *)&param_1->m_sectors = 0;
-  *(undefined4 *)&(param_1->m_sectors).field_0xc = 0x80000000;
-  clear(param_1);
+  *(undefined8 *)&other->m_sectors = 0;
+  *(undefined4 *)&(other->m_sectors).field_0xc = 0x80000000;
+  clear(other);
   return;
 }
 
 
 // 142BCE580  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/writer/array/hkarraystreamwriter.cpp:90)
 
-void __thiscall hkMemoryTrack::read(hkMemoryTrack *this,void *param_1,int param_2)
+void __thiscall hkMemoryTrack::read(hkMemoryTrack *this,void *data,int numBytes)
 
 {
   int iVar1;
-  void *pvVar2;
+  void *src;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  longlong lVar5;
+  longlong lVar4;
   
   iVar1 = this->m_numBytesRead / this->m_numBytesPerSector;
-  iVar4 = iVar1 - this->m_numSectorsUnloaded;
+  iVar3 = iVar1 - this->m_numSectorsUnloaded;
   iVar1 = this->m_numBytesRead - iVar1 * this->m_numBytesPerSector;
-  if (0 < param_2) {
-    lVar5 = (longlong)iVar4 * 8;
+  if (0 < numBytes) {
+    lVar4 = (longlong)iVar3 * 8;
     do {
-      if (iVar4 < *(int *)&(this->m_sectors).field_0x8 + -1) {
-        iVar3 = this->m_numBytesPerSector;
+      if (iVar3 < *(int *)&(this->m_sectors).field_0x8 + -1) {
+        iVar2 = this->m_numBytesPerSector;
       }
       else {
-        iVar3 = this->m_numBytesLastSector;
+        iVar2 = this->m_numBytesLastSector;
       }
-      iVar3 = iVar3 - iVar1;
-      pvVar2 = (void *)((longlong)iVar1 + *(longlong *)(lVar5 + *(longlong *)&this->m_sectors));
-      if (param_2 <= iVar3) {
-        hkString::memCpy(param_1,pvVar2,param_2);
-        this->m_numBytesRead = this->m_numBytesRead + param_2;
+      iVar2 = iVar2 - iVar1;
+      src = (void *)((longlong)iVar1 + *(longlong *)(lVar4 + *(longlong *)&this->m_sectors));
+      if (numBytes <= iVar2) {
+        hkString::memCpy(data,src,numBytes);
+        this->m_numBytesRead = this->m_numBytesRead + numBytes;
         return;
       }
-      hkString::memCpy(param_1,pvVar2,iVar3);
-      this->m_numBytesRead = this->m_numBytesRead + iVar3;
-      param_2 = param_2 - iVar3;
-      iVar4 = iVar4 + 1;
-      param_1 = (void *)((longlong)param_1 + (longlong)iVar3);
-      lVar5 = lVar5 + 8;
+      hkString::memCpy(data,src,iVar2);
+      this->m_numBytesRead = this->m_numBytesRead + iVar2;
+      numBytes = numBytes - iVar2;
+      iVar3 = iVar3 + 1;
+      data = (void *)((longlong)data + (longlong)iVar2);
+      lVar4 = lVar4 + 8;
       iVar1 = 0;
-    } while (0 < param_2);
+    } while (0 < numBytes);
   }
   return;
 }
@@ -312,12 +312,11 @@ void __thiscall hkMemoryTrackStreamWriter::clear(hkMemoryTrackStreamWriter *this
 
 // 142BCECC0  write  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/writer/array/hkarraystreamwriter.cpp:144)
 
-int __thiscall
-hkMemoryTrackStreamWriter::write(hkMemoryTrackStreamWriter *this,void *param_1,int param_2)
+int __thiscall hkMemoryTrackStreamWriter::write(hkMemoryTrackStreamWriter *this,void *mem,int size)
 
 {
-  hkMemoryTrack::write(this->m_track,param_1,param_2);
-  return param_2;
+  hkMemoryTrack::write(this->m_track,mem,size);
+  return size;
 }
 
 
@@ -327,66 +326,66 @@ void __thiscall hkArrayStreamWriter::clear(hkArrayStreamWriter *this)
 
 {
   uint uVar1;
-  hkArrayBase<char> *phVar2;
-  uint uVar3;
+  hkArrayBase<char> *array;
+  uint numElem;
   
   this->m_arr->m_size = 0;
-  phVar2 = this->m_arr;
+  array = this->m_arr;
   this->m_offset = 0;
-  uVar3 = phVar2->m_size + 1;
-  uVar1 = phVar2->m_capacityAndFlags & 0x3fffffff;
-  if ((int)uVar1 < (int)uVar3) {
+  numElem = array->m_size + 1;
+  uVar1 = array->m_capacityAndFlags & 0x3fffffff;
+  if ((int)uVar1 < (int)numElem) {
     uVar1 = uVar1 * 2;
     if (0x3ffffffe < uVar1) {
       uVar1 = 0x3ffffffe;
     }
-    if ((int)uVar3 < (int)uVar1) {
-      uVar3 = uVar1;
+    if ((int)numElem < (int)uVar1) {
+      numElem = uVar1;
     }
-    hkArrayUtil::_reserve(this->m_allocator,phVar2,uVar3,1);
-    phVar2 = this->m_arr;
+    hkArrayUtil::_reserve(this->m_allocator,array,numElem,1);
+    array = this->m_arr;
   }
-  phVar2->m_data[phVar2->m_size] = '\0';
+  array->m_data[array->m_size] = '\0';
   return;
 }
 
 
 // 142BCEA50  write  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/writer/array/hkarraystreamwriter.cpp:159)
 
-int __thiscall hkArrayStreamWriter::write(hkArrayStreamWriter *this,void *param_1,int param_2)
+int __thiscall hkArrayStreamWriter::write(hkArrayStreamWriter *this,void *mem,int size)
 
 {
   uint uVar1;
-  hkArrayBase<char> *phVar2;
-  int iVar3;
-  uint uVar4;
+  hkArrayBase<char> *array;
+  int iVar2;
+  uint numElem;
   
-  phVar2 = this->m_arr;
-  iVar3 = phVar2->m_size;
-  if (iVar3 - this->m_offset < param_2) {
-    uVar1 = phVar2->m_capacityAndFlags & 0x3fffffff;
-    iVar3 = this->m_offset + param_2;
-    uVar4 = iVar3 + 1;
-    if ((int)uVar1 < (int)uVar4) {
+  array = this->m_arr;
+  iVar2 = array->m_size;
+  if (iVar2 - this->m_offset < size) {
+    uVar1 = array->m_capacityAndFlags & 0x3fffffff;
+    iVar2 = this->m_offset + size;
+    numElem = iVar2 + 1;
+    if ((int)uVar1 < (int)numElem) {
       uVar1 = uVar1 * 2;
       if (0x3ffffffe < uVar1) {
         uVar1 = 0x3ffffffe;
       }
-      if ((int)uVar4 < (int)uVar1) {
-        uVar4 = uVar1;
+      if ((int)numElem < (int)uVar1) {
+        numElem = uVar1;
       }
-      hkArrayUtil::_reserve(this->m_allocator,phVar2,uVar4,1);
-      phVar2 = this->m_arr;
+      hkArrayUtil::_reserve(this->m_allocator,array,numElem,1);
+      array = this->m_arr;
     }
-    phVar2->m_size = iVar3;
-    this->m_arr->m_data[iVar3] = '\0';
+    array->m_size = iVar2;
+    this->m_arr->m_data[iVar2] = '\0';
   }
-  else if (iVar3 < (int)(phVar2->m_capacityAndFlags & 0x3fffffffU)) {
-    phVar2->m_data[iVar3] = '\0';
+  else if (iVar2 < (int)(array->m_capacityAndFlags & 0x3fffffffU)) {
+    array->m_data[iVar2] = '\0';
   }
-  hkString::memCpy(this->m_arr->m_data + this->m_offset,param_1,param_2);
-  this->m_offset = this->m_offset + param_2;
-  return param_2;
+  hkString::memCpy(this->m_arr->m_data + this->m_offset,mem,size);
+  this->m_offset = this->m_offset + size;
+  return size;
 }
 
 
@@ -411,16 +410,17 @@ hkBool __thiscall hkMemoryTrackStreamReader::isOk(hkMemoryTrackStreamReader *thi
 
 hkMemoryTrackStreamReader * __thiscall
 hkMemoryTrackStreamReader::hkMemoryTrackStreamReader
-          (hkMemoryTrackStreamReader *this,hkMemoryTrack *param_1,MemoryType param_2,bool param_3)
+          (hkMemoryTrackStreamReader *this,hkMemoryTrack *track,MemoryType t,
+          bool unloadSectorsAfterRead)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  this->m_memType = param_2;
-  this->m_track = param_1;
+  this->m_memType = t;
+  this->m_track = track;
   this->m_overflowOffset = -1;
-  this->m_unloadSectorsAfterRead = param_3;
+  this->m_unloadSectorsAfterRead = unloadSectorsAfterRead;
   return this;
 }
 
@@ -453,32 +453,31 @@ hkMemoryTrackStreamReader::~hkMemoryTrackStreamReader(hkMemoryTrackStreamReader 
 
 // 142BCE660  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/writer/array/hkarraystreamwriter.cpp:198)
 
-int __thiscall
-hkMemoryTrackStreamReader::read(hkMemoryTrackStreamReader *this,void *param_1,int param_2)
+int __thiscall hkMemoryTrackStreamReader::read(hkMemoryTrackStreamReader *this,void *buf,int nbytes)
 
 {
   hkMemoryTrack *phVar1;
   undefined1 auVar2 [16];
-  int iVar3;
-  char *pcVar4;
-  uint uVar5;
+  int numBytes;
+  char *pcVar3;
+  uint uVar4;
   undefined1 local_res8 [8];
   
-  pcVar4 = (char *)(**(code **)(this->_padding_ + 0x18))(this,local_res8);
-  if (*pcVar4 == '\0') {
+  pcVar3 = (char *)(**(code **)(this->_padding_ + 0x18))(this,local_res8);
+  if (*pcVar3 == '\0') {
     return 0;
   }
   phVar1 = this->m_track;
-  uVar5 = ((*(int *)&(phVar1->m_sectors).field_0x8 + -1 + phVar1->m_numSectorsUnloaded) *
+  uVar4 = ((*(int *)&(phVar1->m_sectors).field_0x8 + -1 + phVar1->m_numSectorsUnloaded) *
            phVar1->m_numBytesPerSector + phVar1->m_numBytesLastSector) - phVar1->m_numBytesRead;
-  auVar2 = vpminsd_avx(ZEXT416((uint)param_2),ZEXT416(uVar5));
-  iVar3 = auVar2._0_4_;
-  if ((int)uVar5 < param_2) {
-    this->m_overflowOffset = phVar1->m_numBytesRead + param_2;
-    iVar3 = 0;
+  auVar2 = vpminsd_avx(ZEXT416((uint)nbytes),ZEXT416(uVar4));
+  numBytes = auVar2._0_4_;
+  if ((int)uVar4 < nbytes) {
+    this->m_overflowOffset = phVar1->m_numBytesRead + nbytes;
+    numBytes = 0;
   }
   else {
-    hkMemoryTrack::read(phVar1,param_1,iVar3);
+    hkMemoryTrack::read(phVar1,buf,numBytes);
     if (this->m_unloadSectorsAfterRead != false) {
       hkMemoryTrack::unloadReadSectors(this->m_track);
       phVar1 = this->m_track;
@@ -490,13 +489,13 @@ hkMemoryTrackStreamReader::read(hkMemoryTrackStreamReader *this,void *param_1,in
       }
     }
   }
-  return iVar3;
+  return numBytes;
 }
 
 
 // 142BCE8D0  skip  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/writer/array/hkarraystreamwriter.cpp:233)
 
-int __thiscall hkMemoryTrackStreamReader::skip(hkMemoryTrackStreamReader *this,int param_1)
+int __thiscall hkMemoryTrackStreamReader::skip(hkMemoryTrackStreamReader *this,int nbytes)
 
 {
   code *pcVar1;
@@ -519,64 +518,64 @@ int __thiscall hkMemoryTrackStreamReader::skip(hkMemoryTrackStreamReader *this,i
 // 142BCE790  seek  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/writer/array/hkarraystreamwriter.cpp:239)
 
 hkResult __thiscall
-hkArrayStreamWriter::seek(hkArrayStreamWriter *this,int param_1,SeekWhence param_2)
+hkArrayStreamWriter::seek(hkArrayStreamWriter *this,int offset,SeekWhence whence)
 
 {
   uint uVar1;
-  hkArrayBase<char> *phVar2;
-  int iVar3;
-  longlong lVar4;
-  uint uVar5;
+  hkArrayBase<char> *array;
+  int iVar2;
+  longlong lVar3;
+  uint uVar4;
   undefined4 in_register_00000014;
-  int iVar6;
-  char *pcVar7;
-  uint uVar8;
+  int iVar5;
+  char *pcVar6;
+  uint numElem;
   int in_R9D;
   
-  iVar6 = this->m_offset;
+  iVar5 = this->m_offset;
   if (in_R9D == 0) {
-    iVar6 = param_2 - (int)this->m_baseOffset;
+    iVar5 = whence - (int)this->m_baseOffset;
   }
   else if (in_R9D == 1) {
-    iVar6 = iVar6 + param_2;
+    iVar5 = iVar5 + whence;
   }
   else if (in_R9D == 2) {
-    iVar6 = this->m_arr->m_size - param_2;
+    iVar5 = this->m_arr->m_size - whence;
   }
-  if (-1 < iVar6) {
-    phVar2 = this->m_arr;
-    iVar3 = phVar2->m_size;
-    if (iVar3 < iVar6) {
-      uVar5 = phVar2->m_capacityAndFlags & 0x3fffffff;
-      uVar1 = iVar6 + 1;
-      if ((int)uVar5 < (int)uVar1) {
-        uVar5 = uVar5 * 2;
-        if (0x3ffffffe < uVar5) {
-          uVar5 = 0x3ffffffe;
+  if (-1 < iVar5) {
+    array = this->m_arr;
+    iVar2 = array->m_size;
+    if (iVar2 < iVar5) {
+      uVar4 = array->m_capacityAndFlags & 0x3fffffff;
+      uVar1 = iVar5 + 1;
+      if ((int)uVar4 < (int)uVar1) {
+        uVar4 = uVar4 * 2;
+        if (0x3ffffffe < uVar4) {
+          uVar4 = 0x3ffffffe;
         }
-        uVar8 = uVar1;
-        if ((int)uVar1 < (int)uVar5) {
-          uVar8 = uVar5;
+        numElem = uVar1;
+        if ((int)uVar1 < (int)uVar4) {
+          numElem = uVar4;
         }
-        hkArrayUtil::_reserve(this->m_allocator,phVar2,uVar8,1);
-        iVar3 = phVar2->m_size;
+        hkArrayUtil::_reserve(this->m_allocator,array,numElem,1);
+        iVar2 = array->m_size;
       }
-      if (0 < (int)(uVar1 - iVar3)) {
-        pcVar7 = phVar2->m_data + iVar3;
-        for (lVar4 = (longlong)(int)(uVar1 - iVar3); lVar4 != 0; lVar4 = lVar4 + -1) {
-          *pcVar7 = '\0';
-          pcVar7 = pcVar7 + 1;
+      if (0 < (int)(uVar1 - iVar2)) {
+        pcVar6 = array->m_data + iVar2;
+        for (lVar3 = (longlong)(int)(uVar1 - iVar2); lVar3 != 0; lVar3 = lVar3 + -1) {
+          *pcVar6 = '\0';
+          pcVar6 = pcVar6 + 1;
         }
       }
-      phVar2->m_size = uVar1;
-      this->m_arr->m_size = iVar6;
+      array->m_size = uVar1;
+      this->m_arr->m_size = iVar5;
     }
-    this->m_offset = iVar6;
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-    return (hkResult)param_1;
+    this->m_offset = iVar5;
+    *(undefined4 *)CONCAT44(in_register_00000014,offset) = 0;
+    return (hkResult)offset;
   }
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,offset) = 0x80040200;
+  return (hkResult)offset;
 }
 
 

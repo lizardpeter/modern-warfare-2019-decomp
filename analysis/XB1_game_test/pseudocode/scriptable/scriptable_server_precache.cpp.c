@@ -32,36 +32,38 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableSv_PrecacheAssetEventDef(ScriptableDef *param_1,ScriptableEventDef *param_2)
+void __cdecl
+ScriptableSv_PrecacheAssetEventDef(ScriptableDef *scriptableDef,ScriptableEventDef *eventDef)
 
 {
   ScriptablePartDef *pSVar1;
   bool bVar2;
-  XCompositeModelDef *pXVar3;
-  char *pcVar4;
-  XModel *pXVar5;
+  XCompositeModelDef *compositeModel;
+  char *name;
+  XModel *model;
+  scr_string_t sVar3;
+  uint uVar4;
+  uint uVar5;
   scr_string_t sVar6;
-  uint uVar7;
-  uint uVar8;
-  scr_string_t sVar9;
   
-  switch(param_2->type) {
+  switch(eventDef->type) {
   case Scriptable_EventType_Random:
-    uVar7 = 0;
-    uVar8 = 0;
-    if ((param_2->data).stateChange.stateIdx != 0) {
+    uVar4 = 0;
+    uVar5 = 0;
+    if ((eventDef->data).stateChange.stateIdx != 0) {
       do {
         ScriptableSv_PrecacheAssetEventDef
-                  (param_1,(ScriptableEventDef *)
-                           ((ulonglong)uVar8 * 0xb0 + (longlong)(param_2->data).stateChange.part));
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < (param_2->data).stateChange.stateIdx);
+                  (scriptableDef,
+                   (ScriptableEventDef *)
+                   ((ulonglong)uVar5 * 0xb0 + (longlong)(eventDef->data).stateChange.part));
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < (eventDef->data).stateChange.stateIdx);
     }
-    if ((param_2->data).random.eventBCount != 0) {
+    if ((eventDef->data).random.eventBCount != 0) {
       do {
-        ScriptableSv_PrecacheAssetEventDef(param_1,(param_2->data).random.eventsB + uVar7);
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < (param_2->data).random.eventBCount);
+        ScriptableSv_PrecacheAssetEventDef(scriptableDef,(eventDef->data).random.eventsB + uVar4);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < (eventDef->data).random.eventBCount);
     }
     break;
   case Scriptable_EventType_Script:
@@ -92,28 +94,27 @@ void __cdecl ScriptableSv_PrecacheAssetEventDef(ScriptableDef *param_1,Scriptabl
   case Scriptable_EventType_Footstep:
     break;
   case Scriptable_EventType_Model:
-    pXVar5 = (param_2->data).spawnDynent.model;
-    if (pXVar5 != (XModel *)0x0) {
-      if ((param_2->data).anonymous.buffer[0] != '\x02') goto LAB_14150aa0e;
+    model = (eventDef->data).spawnDynent.model;
+    if (model != (XModel *)0x0) {
+      if ((eventDef->data).anonymous.buffer[0] != '\x02') goto LAB_14150aa0e;
       if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                            ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
       }
-      uVar7 = GConfigStrings::GetCompositeModelIndex(GConfigStrings::ms_gConfigStrings,pXVar5->name)
-      ;
-      pXVar3 = G_Utils_GetCompositeModel(uVar7);
-      if (pXVar3 == (XCompositeModelDef *)0x0) {
+      uVar4 = GConfigStrings::GetCompositeModelIndex(GConfigStrings::ms_gConfigStrings,model->name);
+      compositeModel = G_Utils_GetCompositeModel(uVar4);
+      if (compositeModel == (XCompositeModelDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_precache.cpp"
                            ,0x53,ASSERT_TYPE_ASSERT,"( compositeModel != nullptr )",
                            "Error: CompositeModel with index: %d could not be found.");
       }
-      G_XCompositeModel_PrecacheModels(pXVar3);
+      G_XCompositeModel_PrecacheModels(compositeModel);
     }
     break;
   case Scriptable_EventType_Collision:
-    bVar2 = CM_BrushModelIsValid((param_2->data).script.param);
+    bVar2 = CM_BrushModelIsValid((eventDef->data).script.param);
     if (!bVar2) {
       Com_PrintWarning(0x1d,
                        "Scriptable %s references collmap %s, but it wasn\'t available.  Does this map need a recompile?"
@@ -121,89 +122,94 @@ void __cdecl ScriptableSv_PrecacheAssetEventDef(ScriptableDef *param_1,Scriptabl
     }
     break;
   case Scriptable_EventType_Animation:
-    uVar7 = 0;
-    if ((param_2->data).animation.eventAtEndCount != 0) {
+    uVar4 = 0;
+    if ((eventDef->data).animation.eventAtEndCount != 0) {
       do {
-        ScriptableSv_PrecacheAssetEventDef(param_1,(param_2->data).animation.eventsAtEnd + uVar7);
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < (param_2->data).animation.eventAtEndCount);
+        ScriptableSv_PrecacheAssetEventDef
+                  (scriptableDef,(eventDef->data).animation.eventsAtEnd + uVar4);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < (eventDef->data).animation.eventAtEndCount);
     }
     break;
   case Scriptable_EventType_NoteTrack:
-    uVar7 = 0;
-    if ((param_2->data).noteTrack.noteTrackCount != 0) {
+    uVar4 = 0;
+    if ((eventDef->data).noteTrack.noteTrackCount != 0) {
       do {
-        uVar8 = 0;
-        pSVar1 = (param_2->data).stateChange.part;
-        if ((&pSVar1->serverInstanceFlatId)[(ulonglong)uVar7 * 8] != 0) {
+        uVar5 = 0;
+        pSVar1 = (eventDef->data).stateChange.part;
+        if ((&pSVar1->serverInstanceFlatId)[(ulonglong)uVar4 * 8] != 0) {
           do {
             ScriptableSv_PrecacheAssetEventDef
-                      (param_1,(ScriptableEventDef *)
-                               ((ulonglong)uVar8 * 0xb0 +
-                               *(longlong *)(&pSVar1->serverControlledFlatId + (ulonglong)uVar7 * 8)
-                               ));
-            uVar8 = uVar8 + 1;
-          } while (uVar8 < (&pSVar1->serverInstanceFlatId)[(ulonglong)uVar7 * 8]);
+                      (scriptableDef,
+                       (ScriptableEventDef *)
+                       ((ulonglong)uVar5 * 0xb0 +
+                       *(longlong *)(&pSVar1->serverControlledFlatId + (ulonglong)uVar4 * 8)));
+            uVar5 = uVar5 + 1;
+          } while (uVar5 < (&pSVar1->serverInstanceFlatId)[(ulonglong)uVar4 * 8]);
         }
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < (param_2->data).noteTrack.noteTrackCount);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < (eventDef->data).noteTrack.noteTrackCount);
     }
     break;
   case Scriptable_EventType_ClientViewSelector:
-    uVar7 = 0;
-    uVar8 = 0;
-    if ((param_2->data).noteTrack.noteTrackCount != 0) {
+    uVar4 = 0;
+    uVar5 = 0;
+    if ((eventDef->data).noteTrack.noteTrackCount != 0) {
       do {
         ScriptableSv_PrecacheAssetEventDef
-                  (param_1,(ScriptableEventDef *)
-                           ((ulonglong)uVar8 * 0xb0 + (longlong)(param_2->data).stateChange.part));
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < (param_2->data).noteTrack.noteTrackCount);
+                  (scriptableDef,
+                   (ScriptableEventDef *)
+                   ((ulonglong)uVar5 * 0xb0 + (longlong)(eventDef->data).stateChange.part));
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < (eventDef->data).noteTrack.noteTrackCount);
     }
-    if ((param_2->data).random.eventBCount != 0) {
+    if ((eventDef->data).random.eventBCount != 0) {
       do {
-        ScriptableSv_PrecacheAssetEventDef(param_1,(param_2->data).random.eventsB + uVar7);
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < (param_2->data).random.eventBCount);
+        ScriptableSv_PrecacheAssetEventDef(scriptableDef,(eventDef->data).random.eventsB + uVar4);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < (eventDef->data).random.eventBCount);
     }
     break;
   case Scriptable_EventType_TeamSelector:
+    sVar3 = 0;
     sVar6 = 0;
-    sVar9 = 0;
-    if ((param_2->data).script.scrNotification != 0) {
+    if ((eventDef->data).script.scrNotification != 0) {
       do {
         ScriptableSv_PrecacheAssetEventDef
-                  (param_1,(ScriptableEventDef *)
-                           ((param_2->data).spawnDynent.tagName + (ulonglong)sVar9 * 0xb0));
-        sVar9 = sVar9 + 1;
-      } while (sVar9 < (param_2->data).script.scrNotification);
-    }
-    if ((param_2->data).spawnDynent.scrTagName != 0) {
-      do {
-        ScriptableSv_PrecacheAssetEventDef
-                  (param_1,(ScriptableEventDef *)
-                           ((ulonglong)sVar6 * 0xb0 + (longlong)(param_2->data).chunkDynent.part));
+                  (scriptableDef,
+                   (ScriptableEventDef *)
+                   ((eventDef->data).spawnDynent.tagName + (ulonglong)sVar6 * 0xb0));
         sVar6 = sVar6 + 1;
-      } while (sVar6 < (param_2->data).spawnDynent.scrTagName);
+      } while (sVar6 < (eventDef->data).script.scrNotification);
+    }
+    if ((eventDef->data).spawnDynent.scrTagName != 0) {
+      do {
+        ScriptableSv_PrecacheAssetEventDef
+                  (scriptableDef,
+                   (ScriptableEventDef *)
+                   ((ulonglong)sVar3 * 0xb0 + (longlong)(eventDef->data).chunkDynent.part));
+        sVar3 = sVar3 + 1;
+      } while (sVar3 < (eventDef->data).spawnDynent.scrTagName);
     }
     break;
   case Scriptable_EventType_AddModel:
-    pXVar5 = (param_2->data).addModel.model;
-    if (pXVar5 != (XModel *)0x0) {
+    model = (eventDef->data).addModel.model;
+    if (model != (XModel *)0x0) {
 LAB_14150aa0e:
-      pcVar4 = XModelGetName(pXVar5);
-      G_CString_GetModelIndex(pcVar4);
+      name = XModelGetName(model);
+      G_CString_GetModelIndex(name);
     }
     break;
   case Scriptable_EventType_GravityArc:
-    uVar7 = 0;
-    if ((param_2->data).gravityArc.eventAtEndCount != 0) {
+    uVar4 = 0;
+    if ((eventDef->data).gravityArc.eventAtEndCount != 0) {
       do {
         ScriptableSv_PrecacheAssetEventDef
-                  (param_1,(ScriptableEventDef *)
-                           ((ulonglong)uVar7 * 0xb0 + (longlong)(param_2->data).chunkDynent.part));
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < (param_2->data).gravityArc.eventAtEndCount);
+                  (scriptableDef,
+                   (ScriptableEventDef *)
+                   ((ulonglong)uVar4 * 0xb0 + (longlong)(eventDef->data).chunkDynent.part));
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < (eventDef->data).gravityArc.eventAtEndCount);
     }
     break;
   default:
@@ -231,7 +237,8 @@ switchD_14150a7e4_default:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl ScriptableSv_PrecacheAssetPartDef(ScriptableDef *param_1,ScriptablePartDef *param_2)
+void __cdecl
+ScriptableSv_PrecacheAssetPartDef(ScriptableDef *scriptableDef,ScriptablePartDef *partDef)
 
 {
   ScriptableStateDef *pSVar1;
@@ -241,26 +248,26 @@ void __cdecl ScriptableSv_PrecacheAssetPartDef(ScriptableDef *param_1,Scriptable
   
   uVar3 = 0;
   uVar4 = 0;
-  if (param_2->numStates != 0) {
+  if (partDef->numStates != 0) {
     do {
       uVar2 = 0;
-      pSVar1 = param_2->states;
+      pSVar1 = partDef->states;
       if (pSVar1[uVar4].base.numEvents != 0) {
         do {
-          ScriptableSv_PrecacheAssetEventDef(param_1,pSVar1[uVar4].base.events + uVar2);
+          ScriptableSv_PrecacheAssetEventDef(scriptableDef,pSVar1[uVar4].base.events + uVar2);
           uVar2 = uVar2 + 1;
         } while (uVar2 < pSVar1[uVar4].base.numEvents);
       }
       uVar4 = uVar4 + 1;
-    } while (uVar4 < param_2->numStates);
+    } while (uVar4 < partDef->numStates);
   }
-  if (param_2->numChildParts != 0) {
+  if (partDef->numChildParts != 0) {
     do {
-      if ((param_2->childParts[uVar3].flags & 2) != 0) {
-        ScriptableSv_PrecacheAssetPartDef(param_1,param_2->childParts + uVar3);
+      if ((partDef->childParts[uVar3].flags & 2) != 0) {
+        ScriptableSv_PrecacheAssetPartDef(scriptableDef,partDef->childParts + uVar3);
       }
       uVar3 = uVar3 + 1;
-    } while (uVar3 < param_2->numChildParts);
+    } while (uVar3 < partDef->numChildParts);
   }
   return;
 }
@@ -287,35 +294,35 @@ void __cdecl ScriptableSv_PrecacheAssetPartDef(ScriptableDef *param_1,Scriptable
 void __cdecl ScriptableSv_PrecacheAssets(void)
 
 {
-  ScriptableDef *pSVar1;
-  bool bVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  fixed_vector<ScriptableDef_*,1024,0> *pfVar5;
+  ScriptableDef *scriptableDef;
+  bool bVar1;
+  uint uVar2;
+  ulonglong uVar3;
+  fixed_vector<ScriptableDef_*,1024,0> *pfVar4;
   
-  bVar2 = Com_GameMode_SupportsFeature(NET_CONST_STRING_CONFIG_STRINGS);
-  if ((!bVar2) &&
-     (pfVar5 = &g_scriptableDefVector, (g_scriptableDefVector._8192_8_ & 0x1fffffffffffffff) != 0))
+  bVar1 = Com_GameMode_SupportsFeature(NET_CONST_STRING_CONFIG_STRINGS);
+  if ((!bVar1) &&
+     (pfVar4 = &g_scriptableDefVector, (g_scriptableDefVector._8192_8_ & 0x1fffffffffffffff) != 0))
   {
     do {
-      pSVar1 = *(ScriptableDef **)pfVar5;
-      if (pSVar1 == (ScriptableDef *)0x0) {
+      scriptableDef = *(ScriptableDef **)pfVar4;
+      if (scriptableDef == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_precache.cpp"
                            ,0xfd,ASSERT_TYPE_ASSERT,"( def )","%s");
       }
-      uVar4 = 0;
-      if (pSVar1->numParts != 0) {
+      uVar3 = 0;
+      if (scriptableDef->numParts != 0) {
         do {
-          if ((pSVar1->parts[uVar4].flags & 2) != 0) {
-            ScriptableSv_PrecacheAssetPartDef(pSVar1,pSVar1->parts + uVar4);
+          if ((scriptableDef->parts[uVar3].flags & 2) != 0) {
+            ScriptableSv_PrecacheAssetPartDef(scriptableDef,scriptableDef->parts + uVar3);
           }
-          uVar3 = (int)uVar4 + 1;
-          uVar4 = (ulonglong)uVar3;
-        } while (uVar3 < pSVar1->numParts);
+          uVar2 = (int)uVar3 + 1;
+          uVar3 = (ulonglong)uVar2;
+        } while (uVar2 < scriptableDef->numParts);
       }
-      pfVar5 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar5->field_0x8;
-    } while (pfVar5 != (fixed_vector<ScriptableDef_*,1024,0> *)
+      pfVar4 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar4->field_0x8;
+    } while (pfVar4 != (fixed_vector<ScriptableDef_*,1024,0> *)
                        (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8));
   }
   return;

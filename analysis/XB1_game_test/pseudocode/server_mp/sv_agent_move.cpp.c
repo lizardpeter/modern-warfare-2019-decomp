@@ -23,19 +23,20 @@
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 int __cdecl
-SV_ScrAgentPMove(gentity_s *param_1,pmove_t *param_2,vec3_t *param_3,
-                ScriptedAgentPhysicsMode_t param_4,int param_5,int param_6,ushort *param_7)
+SV_ScrAgentPMove(gentity_s *pEnt,pmove_t *pm,vec3_t *moveDelta,
+                ScriptedAgentPhysicsMode_t physicsMode,int serverTime,int breakGlass,
+                ushort *pSurfaceType)
 
 {
-  vec3_t *pvVar1;
-  playerState_s *ppVar2;
-  BgGroundState *pBVar3;
-  float fVar4;
-  bool bVar5;
+  vec3_t *end;
+  playerState_s *ppVar1;
+  BgGroundState *pBVar2;
+  float fVar3;
+  bool bVar4;
+  float fVar5;
   float fVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
-  float fVar9;
+  undefined1 auVar7 [16];
+  float wishspeed;
   undefined1 auStackY_3d8 [32];
   vec3_t local_388;
   vec3_t local_378;
@@ -44,26 +45,26 @@ SV_ScrAgentPMove(gentity_s *param_1,pmove_t *param_2,vec3_t *param_3,
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_3d8;
-  ppVar2 = param_2->ps;
-  local_388._0_8_ = param_7;
+  ppVar1 = pm->ps;
+  local_388._0_8_ = pSurfaceType;
   local_308.isSkydiveTraced = false;
-  if (param_2->ground == (BgGroundState *)0x0) {
+  if (pm->ground == (BgGroundState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_move.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(pm->ground)","%s");
   }
-  if (param_2->movingPlatforms == (BGMovingPlatformClient *)0x0) {
+  if (pm->movingPlatforms == (BGMovingPlatformClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_move.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,"(pm->movingPlatforms)","%s");
   }
-  (ppVar2->viewangles).v[0] = (param_1->r).currentAngles.v[0];
-  (ppVar2->viewangles).v[1] = (param_1->r).currentAngles.v[1];
-  (ppVar2->viewangles).v[2] = (param_1->r).currentAngles.v[2];
+  (ppVar1->viewangles).v[0] = (pEnt->r).currentAngles.v[0];
+  (ppVar1->viewangles).v[1] = (pEnt->r).currentAngles.v[1];
+  (ppVar1->viewangles).v[2] = (pEnt->r).currentAngles.v[2];
   memset(&local_308,0,0x2c0);
-  local_308.holdrand = BG_srand_timeangles(param_5,&ppVar2->viewangles);
-  pvVar1 = &ppVar2->origin;
-  local_308.msec = param_5 - ppVar2->serverTime;
+  local_308.holdrand = BG_srand_timeangles(serverTime,&ppVar1->viewangles);
+  end = &ppVar1->origin;
+  local_308.msec = serverTime - ppVar1->serverTime;
   if (200 < local_308.msec) {
     local_308.msec = 200;
   }
@@ -71,128 +72,126 @@ SV_ScrAgentPMove(gentity_s *param_1,pmove_t *param_2,vec3_t *param_3,
     local_308.msec = 1;
   }
   local_308.frametime = (float)local_308.msec * 0.001;
-  ppVar2->serverTime = param_5;
-  ppVar2->serverTimeInterpolated = param_5;
-  ppVar2->commandTime = param_5;
-  ppVar2->commandTimeInterpolated = param_5;
-  ppVar2->inputTime = param_5;
-  ppVar2->inputTimeInterpolated = param_5;
-  local_308.previous_origin.v[0] = pvVar1->v[0];
-  local_308.previous_origin.v[1] = (ppVar2->origin).v[1];
-  local_308.previous_origin.v[2] = (ppVar2->origin).v[2];
-  local_308.previous_velocity.v[0] = (ppVar2->velocity).v[0];
-  local_308.previous_velocity.v[1] = (ppVar2->velocity).v[1];
-  local_308.previous_velocity.v[2] = (ppVar2->velocity).v[2];
-  PM_DropTimers(param_2,&local_308);
-  PM_GroundTrace(param_2,&local_308,false);
-  PM_SlopeWorldmodel_Update(param_2,&local_308);
-  PM_CheckKnockbackFlag(param_2,&local_308);
-  PM_UpdateCustomAnimFlags(param_2);
+  ppVar1->serverTime = serverTime;
+  ppVar1->serverTimeInterpolated = serverTime;
+  ppVar1->commandTime = serverTime;
+  ppVar1->commandTimeInterpolated = serverTime;
+  ppVar1->inputTime = serverTime;
+  ppVar1->inputTimeInterpolated = serverTime;
+  local_308.previous_origin.v[0] = end->v[0];
+  local_308.previous_origin.v[1] = (ppVar1->origin).v[1];
+  local_308.previous_origin.v[2] = (ppVar1->origin).v[2];
+  local_308.previous_velocity.v[0] = (ppVar1->velocity).v[0];
+  local_308.previous_velocity.v[1] = (ppVar1->velocity).v[1];
+  local_308.previous_velocity.v[2] = (ppVar1->velocity).v[2];
+  PM_DropTimers(pm,&local_308);
+  PM_GroundTrace(pm,&local_308,false);
+  PM_SlopeWorldmodel_Update(pm,&local_308);
+  PM_CheckKnockbackFlag(pm,&local_308);
+  PM_UpdateCustomAnimFlags(pm);
   if ((ushort *)local_388._0_8_ != (ushort *)0x0) {
-    *(ushort *)local_388._0_8_ = (ushort)((param_2->ground->trace).surfaceFlags >> 0x13) & 0x3f;
+    *(ushort *)local_388._0_8_ = (ushort)((pm->ground->trace).surfaceFlags >> 0x13) & 0x3f;
   }
-  if (param_4 == SA_PHYSICS_GRAVITY) {
-    pBVar3 = param_2->ground;
-    if (pBVar3->walking == false) {
-      if (((pBVar3->trace).allsolid != false) || ((pBVar3->trace).startsolid != false)) {
-        local_388._0_8_ = *(undefined8 *)pvVar1;
-        local_388.v[2] = (ppVar2->origin).v[2] + 12.0;
+  if (physicsMode == SA_PHYSICS_GRAVITY) {
+    pBVar2 = pm->ground;
+    if (pBVar2->walking == false) {
+      if (((pBVar2->trace).allsolid != false) || ((pBVar2->trace).startsolid != false)) {
+        local_388._0_8_ = *(undefined8 *)end;
+        local_388.v[2] = (ppVar1->origin).v[2] + 12.0;
         BgTrace::LegacyPlayerTrace
-                  (param_2->m_trace,param_2,&local_368,&local_388,pvVar1,param_2->bounds,
-                   (int)(param_1->s).number,param_2->tracemask,false);
-        PM_AddTraceTouchEnt(&local_368,param_2);
+                  (pm->m_trace,pm,&local_368,&local_388,end,pm->bounds,(int)(pEnt->s).number,
+                   pm->tracemask,false);
+        PM_AddTraceTouchEnt(&local_368,pm);
         if ((local_368.allsolid != false) || (local_368.startsolid != false)) {
           local_308.frametime = 1.0 / local_308.frametime;
-          (ppVar2->velocity).v[0] = local_308.frametime * param_3->v[0];
-          (ppVar2->velocity).v[1] = local_308.frametime * param_3->v[1];
-          (ppVar2->velocity).v[2] = local_308.frametime * param_3->v[2];
-          pvVar1->v[0] = param_3->v[0] + pvVar1->v[0];
-          (ppVar2->origin).v[1] = (ppVar2->origin).v[1] + param_3->v[1];
-          (ppVar2->origin).v[2] = (ppVar2->origin).v[2] + param_3->v[2];
+          (ppVar1->velocity).v[0] = local_308.frametime * moveDelta->v[0];
+          (ppVar1->velocity).v[1] = local_308.frametime * moveDelta->v[1];
+          (ppVar1->velocity).v[2] = local_308.frametime * moveDelta->v[2];
+          end->v[0] = moveDelta->v[0] + end->v[0];
+          (ppVar1->origin).v[1] = (ppVar1->origin).v[1] + moveDelta->v[1];
+          (ppVar1->origin).v[2] = (ppVar1->origin).v[2] + moveDelta->v[2];
           return 1;
         }
-        (ppVar2->origin).v[2] = (ppVar2->origin).v[2] + 3.0;
+        (ppVar1->origin).v[2] = (ppVar1->origin).v[2] + 3.0;
       }
-      fVar7 = (1.0 / local_308.frametime) * param_3->v[1];
-      fVar4 = (1.0 / local_308.frametime) * param_3->v[0];
-      fVar9 = SQRT(fVar7 * fVar7 + fVar4 * fVar4);
-      auVar8 = vcmpss_avx(ZEXT416((uint)fVar9),ZEXT416(0x80000000),2);
-      auVar8 = vblendvps_avx(ZEXT416((uint)fVar9),SUB6416(ZEXT464(0x3f800000),0),auVar8);
-      fVar6 = 1.0 / auVar8._0_4_;
-      local_378.v[0] = fVar4 * fVar6;
-      local_378.v[1] = fVar7 * fVar6;
+      fVar6 = (1.0 / local_308.frametime) * moveDelta->v[1];
+      fVar3 = (1.0 / local_308.frametime) * moveDelta->v[0];
+      wishspeed = SQRT(fVar6 * fVar6 + fVar3 * fVar3);
+      auVar7 = vcmpss_avx(ZEXT416((uint)wishspeed),ZEXT416(0x80000000),2);
+      auVar7 = vblendvps_avx(ZEXT416((uint)wishspeed),SUB6416(ZEXT464(0x3f800000),0),auVar7);
+      fVar5 = 1.0 / auVar7._0_4_;
+      local_378.v[0] = fVar3 * fVar5;
+      local_378.v[1] = fVar6 * fVar5;
       local_378.v[2] = 0.0;
-      PM_Accelerate(param_2,&local_308,&local_378,fVar9,1.0);
-      if (param_2->ground->groundPlane != false) {
-        PM_ClipVelocity(&ppVar2->velocity,&(param_2->ground->trace).normal,&ppVar2->velocity);
+      PM_Accelerate(pm,&local_308,&local_378,wishspeed,1.0);
+      if (pm->ground->groundPlane != false) {
+        PM_ClipVelocity(&ppVar1->velocity,&(pm->ground->trace).normal,&ppVar1->velocity);
       }
-      if (param_6 != 0) {
-        SV_BotBreakGlassMove(param_1,&ppVar2->velocity,param_2->bounds);
+      if (breakGlass != 0) {
+        SV_BotBreakGlassMove(pEnt,&ppVar1->velocity,pm->bounds);
       }
-      PM_StepSlideMove(param_2,&local_308,1,0,0);
-      BG_UpdateMovementDir(param_2,&local_308,0);
+      PM_StepSlideMove(pm,&local_308,1,0,0);
+      BG_UpdateMovementDir(pm,&local_308,0);
       goto LAB_1415cbf62;
     }
-    (ppVar2->velocity).v[0] = (1.0 / local_308.frametime) * param_3->v[0];
-    (ppVar2->velocity).v[1] = (1.0 / local_308.frametime) * param_3->v[1];
-    (ppVar2->velocity).v[2] = 0.0;
-    PM_ProjectVelocity(param_2,&ppVar2->velocity,&(param_2->ground->trace).normal,&ppVar2->velocity)
-    ;
-    if ((((param_2->ground->trace).surfaceFlags & 2) != 0) ||
-       (bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0xd), bVar5)) {
-      (ppVar2->velocity).v[2] =
-           (ppVar2->velocity).v[2] - (float)ppVar2->gravity * local_308.frametime;
-      PM_ProjectVelocity(param_2,&ppVar2->velocity,&(param_2->ground->trace).normal,
-                         &ppVar2->velocity);
+    (ppVar1->velocity).v[0] = (1.0 / local_308.frametime) * moveDelta->v[0];
+    (ppVar1->velocity).v[1] = (1.0 / local_308.frametime) * moveDelta->v[1];
+    (ppVar1->velocity).v[2] = 0.0;
+    PM_ProjectVelocity(pm,&ppVar1->velocity,&(pm->ground->trace).normal,&ppVar1->velocity);
+    if ((((pm->ground->trace).surfaceFlags & 2) != 0) ||
+       (bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&ppVar1->pm_flags,ACTIVE,0xd), bVar4)) {
+      (ppVar1->velocity).v[2] =
+           (ppVar1->velocity).v[2] - (float)ppVar1->gravity * local_308.frametime;
+      PM_ProjectVelocity(pm,&ppVar1->velocity,&(pm->ground->trace).normal,&ppVar1->velocity);
     }
-    if (((ppVar2->velocity).v[0] == 0.0) && ((ppVar2->velocity).v[1] == 0.0)) goto LAB_1415cbf62;
-    if (param_6 != 0) {
-      SV_BotBreakGlassMove(param_1,&ppVar2->velocity,param_2->bounds);
+    if (((ppVar1->velocity).v[0] == 0.0) && ((ppVar1->velocity).v[1] == 0.0)) goto LAB_1415cbf62;
+    if (breakGlass != 0) {
+      SV_BotBreakGlassMove(pEnt,&ppVar1->velocity,pm->bounds);
     }
   }
   else {
-    if (param_4 == SA_PHYSICS_NOCLIP) {
-      fVar7 = 1.0 / local_308.frametime;
-      (ppVar2->velocity).v[0] = fVar7 * param_3->v[0];
-      (ppVar2->velocity).v[1] = fVar7 * param_3->v[1];
-      (ppVar2->velocity).v[2] = fVar7 * param_3->v[2];
-      pvVar1->v[0] = param_3->v[0] + pvVar1->v[0];
-      (ppVar2->origin).v[1] = (ppVar2->origin).v[1] + param_3->v[1];
-      (ppVar2->origin).v[2] = (ppVar2->origin).v[2] + param_3->v[2];
-      if (param_6 != 0) {
-        SV_BotBreakGlassMove(param_1,&ppVar2->velocity,param_2->bounds);
+    if (physicsMode == SA_PHYSICS_NOCLIP) {
+      fVar6 = 1.0 / local_308.frametime;
+      (ppVar1->velocity).v[0] = fVar6 * moveDelta->v[0];
+      (ppVar1->velocity).v[1] = fVar6 * moveDelta->v[1];
+      (ppVar1->velocity).v[2] = fVar6 * moveDelta->v[2];
+      end->v[0] = moveDelta->v[0] + end->v[0];
+      (ppVar1->origin).v[1] = (ppVar1->origin).v[1] + moveDelta->v[1];
+      (ppVar1->origin).v[2] = (ppVar1->origin).v[2] + moveDelta->v[2];
+      if (breakGlass != 0) {
+        SV_BotBreakGlassMove(pEnt,&ppVar1->velocity,pm->bounds);
       }
       goto LAB_1415cbf62;
     }
-    if (param_4 != SA_PHYSICS_NOGRAVITY) {
+    if (physicsMode != SA_PHYSICS_NOGRAVITY) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_move.cpp",0x95,
                          ASSERT_TYPE_ASSERT,"","unimplemented.");
     }
-    fVar6 = 1.0 / local_308.frametime;
-    fVar7 = param_3->v[0];
-    (ppVar2->velocity).v[0] = fVar6 * fVar7;
-    (ppVar2->velocity).v[1] = fVar6 * param_3->v[1];
-    fVar4 = param_3->v[2];
-    (ppVar2->velocity).v[2] = fVar6 * fVar4;
-    if (((fVar6 * fVar7 == 0.0) && ((ppVar2->velocity).v[1] == 0.0)) && (fVar6 * fVar4 == 0.0))
+    fVar5 = 1.0 / local_308.frametime;
+    fVar6 = moveDelta->v[0];
+    (ppVar1->velocity).v[0] = fVar5 * fVar6;
+    (ppVar1->velocity).v[1] = fVar5 * moveDelta->v[1];
+    fVar3 = moveDelta->v[2];
+    (ppVar1->velocity).v[2] = fVar5 * fVar3;
+    if (((fVar5 * fVar6 == 0.0) && ((ppVar1->velocity).v[1] == 0.0)) && (fVar5 * fVar3 == 0.0))
     goto LAB_1415cbf62;
-    if (param_6 != 0) {
-      SV_BotBreakGlassMove(param_1,&ppVar2->velocity,param_2->bounds);
+    if (breakGlass != 0) {
+      SV_BotBreakGlassMove(pEnt,&ppVar1->velocity,pm->bounds);
     }
   }
-  PM_StepSlideMove(param_2,&local_308,0,0,0);
+  PM_StepSlideMove(pm,&local_308,0,0,0);
 LAB_1415cbf62:
-  auVar8._0_12_ = ZEXT812(0);
-  auVar8._12_4_ = 0;
-  auVar8 = vroundss_avx(auVar8,ZEXT416((uint)((ppVar2->velocity).v[0] + 0.5)),1);
-  fVar7 = (ppVar2->velocity).v[1];
-  (ppVar2->velocity).v[0] = auVar8._0_4_;
-  auVar8 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar7 + 0.5)),1);
-  (ppVar2->velocity).v[1] = auVar8._0_4_;
-  auVar8 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)((ppVar2->velocity).v[2] + 0.5)),1);
-  (ppVar2->velocity).v[2] = auVar8._0_4_;
+  auVar7._0_12_ = ZEXT812(0);
+  auVar7._12_4_ = 0;
+  auVar7 = vroundss_avx(auVar7,ZEXT416((uint)((ppVar1->velocity).v[0] + 0.5)),1);
+  fVar6 = (ppVar1->velocity).v[1];
+  (ppVar1->velocity).v[0] = auVar7._0_4_;
+  auVar7 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar6 + 0.5)),1);
+  (ppVar1->velocity).v[1] = auVar7._0_4_;
+  auVar7 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)((ppVar1->velocity).v[2] + 0.5)),1);
+  (ppVar1->velocity).v[2] = auVar7._0_4_;
   return 0;
 }
 

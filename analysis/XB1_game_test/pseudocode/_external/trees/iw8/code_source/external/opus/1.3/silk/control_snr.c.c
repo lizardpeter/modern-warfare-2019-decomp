@@ -2,17 +2,17 @@
 
 // 1435170C0  silk_control_SNR  (<external>/trees/iw8/code_source/external/opus/1.3/silk/control_snr.c:86)
 
-int __cdecl silk_control_SNR(silk_encoder_state *param_1,int param_2)
+int __cdecl silk_control_SNR(silk_encoder_state *psEncC,int TargetRate_bps)
 
 {
   int iVar1;
   uchar *puVar2;
   int iVar3;
   
-  iVar3 = param_1->fs_kHz;
-  param_1->TargetRate_bps = param_2;
-  if (param_1->nb_subfr == 2) {
-    param_2 = param_2 + (-2000 - ((int)(iVar3 + (iVar3 >> 0x1f & 0xfU)) >> 4));
+  iVar3 = psEncC->fs_kHz;
+  psEncC->TargetRate_bps = TargetRate_bps;
+  if (psEncC->nb_subfr == 2) {
+    TargetRate_bps = TargetRate_bps + (-2000 - ((int)(iVar3 + (iVar3 >> 0x1f & 0xfU)) >> 4));
   }
   if (iVar3 == 8) {
     puVar2 = "";
@@ -26,15 +26,15 @@ int __cdecl silk_control_SNR(silk_encoder_state *param_1,int param_2)
     puVar2 = "";
     iVar3 = 0xbe;
   }
-  iVar1 = (param_2 + 200) / 400 + -10;
+  iVar1 = (TargetRate_bps + 200) / 400 + -10;
   if (iVar3 <= iVar1) {
     iVar1 = iVar3;
   }
   if (iVar1 < 1) {
-    param_1->SNR_dB_Q7 = 0;
+    psEncC->SNR_dB_Q7 = 0;
     return 0;
   }
-  param_1->SNR_dB_Q7 = (uint)puVar2[iVar1] * 0x15;
+  psEncC->SNR_dB_Q7 = (uint)puVar2[iVar1] * 0x15;
   return 0;
 }
 

@@ -344,12 +344,13 @@ char * __thiscall bdLoginResult::getRefreshToken(bdLoginResult *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdLoginResult::setExtendedAuthInfo(bdLoginResult *this,char *param_1)
+bool __thiscall bdLoginResult::setExtendedAuthInfo(bdLoginResult *this,char *extendedAuthInfo)
 
 {
   bool bVar1;
   
-  bVar1 = bdExtendedAuthInfo::setData((bdExtendedAuthInfo *)&this->m_extendedAuthInfo,param_1);
+  bVar1 = bdExtendedAuthInfo::setData
+                    ((bdExtendedAuthInfo *)&this->m_extendedAuthInfo,extendedAuthInfo);
   return bVar1;
 }
 
@@ -358,10 +359,10 @@ bool __thiscall bdLoginResult::setExtendedAuthInfo(bdLoginResult *this,char *par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdLoginResult::setIVSeed(bdLoginResult *this,uint param_1)
+void __thiscall bdLoginResult::setIVSeed(bdLoginResult *this,uint ivSeed)
 
 {
-  this->m_IVSeed = param_1;
+  this->m_IVSeed = ivSeed;
   return;
 }
 
@@ -370,12 +371,12 @@ void __thiscall bdLoginResult::setIVSeed(bdLoginResult *this,uint param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdLoginResult::setEnvironment(bdLoginResult *this,bdEnvironment param_1)
+void __thiscall bdLoginResult::setEnvironment(bdLoginResult *this,bdEnvironment env)
 
 {
   undefined3 in_register_00000011;
   
-  this->m_environment = param_1;
+  this->m_environment = env;
   this->field_0xab19 = (char)in_register_00000011;
   this->_padding_ = (short)((uint3)in_register_00000011 >> 8);
   return;
@@ -415,13 +416,13 @@ bdUserAccountID * __thiscall
 bdLoginResult::getUserAccountInfo(bdLoginResult *this,bdUserAccountID *__return_storage_ptr__)
 
 {
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *other;
   
-  pbVar1 = &(this->m_crossplayAccount).m_crossplayInfo.m_userInfo;
+  other = &(this->m_crossplayAccount).m_crossplayInfo.m_userInfo;
   if (this->m_crossplayEnabled == false) {
-    pbVar1 = &this->m_userAccount;
+    other = &this->m_userAccount;
   }
-  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,pbVar1);
+  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,other);
   return __return_storage_ptr__;
 }
 
@@ -552,10 +553,11 @@ uchar __thiscall bdLoginResult::getLoginQueueID(bdLoginResult *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdLoginResult::setLoginResumeFlow(bdLoginResult *this,bdLoginResumeFlow *param_1)
+void __thiscall
+bdLoginResult::setLoginResumeFlow(bdLoginResult *this,bdLoginResumeFlow *loginResumeFlow)
 
 {
-  this->m_loginResumeFlow = *param_1;
+  this->m_loginResumeFlow = *loginResumeFlow;
   return;
 }
 
@@ -576,22 +578,23 @@ bdLoginResumeFlow __thiscall bdLoginResult::getLoginResumeFlow(bdLoginResult *th
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdLoginResult::setLoginResumeConfig(bdLoginResult *this,bdLoginResumeConfig *param_1)
+bdLoginResult::setLoginResumeConfig(bdLoginResult *this,bdLoginResumeConfig *loginResumeConfig)
 
 {
-  bdUnoAccountInfo::operator=(&(this->m_loginResumeConfig).m_accountInfo,&param_1->m_accountInfo);
-  (this->m_loginResumeConfig).m_subscriptions = param_1->m_subscriptions;
-  (this->m_loginResumeConfig).m_numSubscriptions = param_1->m_numSubscriptions;
-  (this->m_loginResumeConfig).m_termsOfService = param_1->m_termsOfService;
-  (this->m_loginResumeConfig).m_locale[0] = param_1->m_locale[0];
-  (this->m_loginResumeConfig).m_locale[1] = param_1->m_locale[1];
-  (this->m_loginResumeConfig).m_locale[2] = param_1->m_locale[2];
-  (this->m_loginResumeConfig).m_locale[3] = param_1->m_locale[3];
-  (this->m_loginResumeConfig).m_locale[4] = param_1->m_locale[4];
-  (this->m_loginResumeConfig).m_locale[5] = param_1->m_locale[5];
-  (this->m_loginResumeConfig).m_fields = param_1->m_fields;
-  (this->m_loginResumeConfig).m_source = param_1->m_source;
-  (this->m_loginResumeConfig).m_initialized = param_1->m_initialized;
+  bdUnoAccountInfo::operator=
+            (&(this->m_loginResumeConfig).m_accountInfo,&loginResumeConfig->m_accountInfo);
+  (this->m_loginResumeConfig).m_subscriptions = loginResumeConfig->m_subscriptions;
+  (this->m_loginResumeConfig).m_numSubscriptions = loginResumeConfig->m_numSubscriptions;
+  (this->m_loginResumeConfig).m_termsOfService = loginResumeConfig->m_termsOfService;
+  (this->m_loginResumeConfig).m_locale[0] = loginResumeConfig->m_locale[0];
+  (this->m_loginResumeConfig).m_locale[1] = loginResumeConfig->m_locale[1];
+  (this->m_loginResumeConfig).m_locale[2] = loginResumeConfig->m_locale[2];
+  (this->m_loginResumeConfig).m_locale[3] = loginResumeConfig->m_locale[3];
+  (this->m_loginResumeConfig).m_locale[4] = loginResumeConfig->m_locale[4];
+  (this->m_loginResumeConfig).m_locale[5] = loginResumeConfig->m_locale[5];
+  (this->m_loginResumeConfig).m_fields = loginResumeConfig->m_fields;
+  (this->m_loginResumeConfig).m_source = loginResumeConfig->m_source;
+  (this->m_loginResumeConfig).m_initialized = loginResumeConfig->m_initialized;
   return;
 }
 
@@ -601,10 +604,11 @@ bdLoginResult::setLoginResumeConfig(bdLoginResult *this,bdLoginResumeConfig *par
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdLoginResult::setCrossPlatformAccountInfo(bdLoginResult *this,bdCrossPlatformAccountInfo *param_1)
+bdLoginResult::setCrossPlatformAccountInfo
+          (bdLoginResult *this,bdCrossPlatformAccountInfo *accountInfo)
 
 {
-  memcpy(&this->m_crossPlatformAccountInfo,param_1,0xd90);
+  memcpy(&this->m_crossPlatformAccountInfo,accountInfo,0xd90);
   return;
 }
 
@@ -613,10 +617,10 @@ bdLoginResult::setCrossPlatformAccountInfo(bdLoginResult *this,bdCrossPlatformAc
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdLoginResult::setLSGAddress(bdLoginResult *this,char *param_1)
+void __thiscall bdLoginResult::setLSGAddress(bdLoginResult *this,char *lsgAddress)
 
 {
-  bdStrlcpy(this->m_lsgAddress,param_1,0x400);
+  bdStrlcpy(this->m_lsgAddress,lsgAddress,0x400);
   return;
 }
 
@@ -625,10 +629,10 @@ void __thiscall bdLoginResult::setLSGAddress(bdLoginResult *this,char *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdLoginResult::setLoginQueueID(bdLoginResult *this,uchar param_1)
+void __thiscall bdLoginResult::setLoginQueueID(bdLoginResult *this,uchar queueID)
 
 {
-  this->m_queueID = param_1;
+  this->m_queueID = queueID;
   return;
 }
 
@@ -686,13 +690,13 @@ char * __thiscall bdLoginResult::getPlatformToken(bdLoginResult *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdLoginResult::setPlatformToken(bdLoginResult *this,char *param_1)
+void __thiscall bdLoginResult::setPlatformToken(bdLoginResult *this,char *platformToken)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(platformToken != BD_NULL)",
+  bdHandleAssert(platformToken != (char *)0x0,"(platformToken != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginresult.cpp"
                  ,"bdLoginResult::setPlatformToken",0xed,"Must provide valid platform token");
-  bdStrlcpy(this->m_platformToken,param_1,0x1a80);
+  bdStrlcpy(this->m_platformToken,platformToken,0x1a80);
   return;
 }
 
@@ -1038,10 +1042,10 @@ char * __thiscall bdLoginResult::getServiceLevel(bdLoginResult *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdLoginResult::setAuthTransactionID(bdLoginResult *this,ulong64 param_1)
+void __thiscall bdLoginResult::setAuthTransactionID(bdLoginResult *this,ulong64 transactionID)
 
 {
-  this->m_authTransactionId = param_1;
+  this->m_authTransactionId = transactionID;
   return;
 }
 

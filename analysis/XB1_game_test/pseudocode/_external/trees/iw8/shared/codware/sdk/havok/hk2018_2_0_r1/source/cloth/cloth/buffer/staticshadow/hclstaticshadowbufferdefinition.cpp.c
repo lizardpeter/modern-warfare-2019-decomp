@@ -33,11 +33,11 @@ hclStaticShadowBufferDefinition::hclStaticShadowBufferDefinition
 
 hkBool __thiscall
 hclStaticShadowBufferDefinition::checkBufferValidity
-          (hclStaticShadowBufferDefinition *this,hclBuffer *param_1)
+          (hclStaticShadowBufferDefinition *this,hclBuffer *buffer)
 
 {
-  hclBufferDefinition::checkBufferValidity((hclBufferDefinition *)this,param_1);
-  return (hkBool)(char)param_1;
+  hclBufferDefinition::checkBufferValidity((hclBufferDefinition *)this,buffer);
+  return (hkBool)(char)buffer;
 }
 
 

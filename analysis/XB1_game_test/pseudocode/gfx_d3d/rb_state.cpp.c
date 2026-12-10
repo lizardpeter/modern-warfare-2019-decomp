@@ -58,11 +58,11 @@ GfxCmdBufContext * __cdecl RB_GetBackendCmdBufContext(GfxCmdBufContext *__return
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl RB_IsBackendCmdBufContext(GfxCmdBufContext *param_1)
+bool __cdecl RB_IsBackendCmdBufContext(GfxCmdBufContext *context)
 
 {
-  if ((param_1->source == &s_backendGfxCmdBufSourceState) &&
-     (param_1->state == &s_backendGfxCmdBufState)) {
+  if ((context->source == &s_backendGfxCmdBufSourceState) &&
+     (context->state == &s_backendGfxCmdBufState)) {
     return true;
   }
   return false;
@@ -77,15 +77,15 @@ bool __cdecl RB_IsBackendCmdBufContext(GfxCmdBufContext *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl RB_IsBackendCmdBufContextState(GfxCmdBufState *param_1)
+bool __cdecl RB_IsBackendCmdBufContextState(GfxCmdBufState *state)
 
 {
-  if (param_1 == (GfxCmdBufState *)0x0) {
+  if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_state.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  return param_1 == &s_backendGfxCmdBufState;
+  return state == &s_backendGfxCmdBufState;
 }
 
 
@@ -115,13 +115,13 @@ void __cdecl RB_SetInitialState(void)
 {
   GfxCmdBufContext GVar1;
   longlong lVar2;
-  GfxCmdBufSourceState *pGVar3;
+  GfxCmdBufSourceState *source;
   GfxCmdBufState *pGStack_20;
   
   R_LockGfxImmediateContext();
   GVar1 = s_backendGfxCmdBufContext;
-  pGVar3 = s_backendGfxCmdBufContext.source;
-  R_InitCmdBufSourceState(pGVar3,&g_gfxCmdBufInput);
+  source = s_backendGfxCmdBufContext.source;
+  R_InitCmdBufSourceState(source,&g_gfxCmdBufInput);
   pGStack_20 = GVar1.state;
   *(GfxDevice **)&pGStack_20->field_0x550 = g_dx.immediateContext;
   *(undefined8 *)&pGStack_20->field_0x9b0 = 0x152a86cb0;
@@ -133,21 +133,21 @@ void __cdecl RB_SetInitialState(void)
   R_InitCmdBufState(&s_backendGfxCmdBufState);
   R_UnlockGfxImmediateContext();
   lVar2 = 0;
-  (pGVar3->sceneViewport).x = 0;
-  (pGVar3->sceneViewport).y = 0;
-  (pGVar3->sceneViewport).width = vidConfig.displayWidth;
-  (pGVar3->sceneViewport).height = vidConfig.displayHeight;
-  if (pGVar3->renderTargetWidth != 0) {
+  (source->sceneViewport).x = 0;
+  (source->sceneViewport).y = 0;
+  (source->sceneViewport).width = vidConfig.displayWidth;
+  (source->sceneViewport).height = vidConfig.displayHeight;
+  if (source->renderTargetWidth != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_state.cpp",0x57,
                        ASSERT_TYPE_SANITY,"( gfxContext.source->renderTargetWidth == 0 )","%s");
   }
-  if (pGVar3->renderTargetHeight != 0) {
+  if (source->renderTargetHeight != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_state.cpp",0x58,
                        ASSERT_TYPE_SANITY,"( gfxContext.source->renderTargetHeight == 0 )","%s");
   }
-  if (pGVar3->viewportBehavior != GFX_USE_VIEWPORT_FOR_VIEW) {
+  if (source->viewportBehavior != GFX_USE_VIEWPORT_FOR_VIEW) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_state.cpp",0x59,
                        ASSERT_TYPE_SANITY,"( gfxContext.source->viewportBehavior == 0 )","%s");
@@ -210,29 +210,29 @@ void __cdecl RB_SetInitialState(void)
 /* WARNING: Enum "D3D_PRIMITIVE_TOPOLOGY": Some values do not have unique names */
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
-void __cdecl RB_UnbindAllImages(GfxCmdBufContext *param_1)
+void __cdecl RB_UnbindAllImages(GfxCmdBufContext *gfxContext)
 
 {
-  GfxCmdBufState *pGVar1;
-  bool bVar2;
+  GfxCmdBufState *state;
+  bool bVar1;
   
-  bVar2 = R_DeviceExists();
-  if ((bVar2) && (r_glob.startedRenderThread != false)) {
-    if (*(GfxDevice **)&param_1->state->field_0x550 != g_dx.immediateContext) {
+  bVar1 = R_DeviceExists();
+  if ((bVar1) && (r_glob.startedRenderThread != false)) {
+    if (*(GfxDevice **)&gfxContext->state->field_0x550 != g_dx.immediateContext) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_state.cpp",0x89,
                          ASSERT_TYPE_ASSERT,"(R_IsImmediateContext( gfxContext.state->device ))",
                          "%s");
     }
-    bVar2 = R_IsLockedGfxImmediateContext();
-    if (!bVar2) {
+    bVar1 = R_IsLockedGfxImmediateContext();
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                          ,0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
     }
-    pGVar1 = param_1->state;
-    R_ClearResourceBuffers(pGVar1);
-    R_FlushResourceBuffers(pGVar1);
+    state = gfxContext->state;
+    R_ClearResourceBuffers(state);
+    R_FlushResourceBuffers(state);
   }
   return;
 }
@@ -255,12 +255,12 @@ void __cdecl RB_UnbindAllImages(GfxCmdBufContext *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_InitSceneViewport(GfxCmdBufContext *param_1)
+void __cdecl RB_InitSceneViewport(GfxCmdBufContext *gfxContext)
 
 {
   GfxCmdBufSourceState *pGVar1;
   
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   (pGVar1->sceneViewport).x = 0;
   (pGVar1->sceneViewport).y = 0;
   (pGVar1->sceneViewport).width = vidConfig.displayWidth;

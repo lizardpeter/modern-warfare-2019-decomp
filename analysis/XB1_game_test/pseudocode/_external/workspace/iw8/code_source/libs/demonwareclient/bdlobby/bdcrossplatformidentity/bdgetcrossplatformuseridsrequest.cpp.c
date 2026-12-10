@@ -7,7 +7,7 @@
 
 bdGetCrossPlatformUserIDsRequest * __thiscall
 bdGetCrossPlatformUserIDsRequest::bdGetCrossPlatformUserIDsRequest
-          (bdGetCrossPlatformUserIDsRequest *this,uint param_1,bdUserAccountID *param_2)
+          (bdGetCrossPlatformUserIDsRequest *this,uint numUsers,bdUserAccountID *users)
 
 {
   uint uVar1;
@@ -19,7 +19,7 @@ bdGetCrossPlatformUserIDsRequest::bdGetCrossPlatformUserIDsRequest
   bdStructBufferSerializable local_50;
   
   local_50._24_8_ = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar2 = (ulonglong)param_1;
+  uVar2 = (ulonglong)numUsers;
   if (in_R9D != 0) {
     *(undefined1 **)&this->field_0x8 = &_vbtable_;
     *(undefined ***)&this->field_0x44d8 = &bdReferencable::_vftable_;
@@ -34,13 +34,13 @@ bdGetCrossPlatformUserIDsRequest::bdGetCrossPlatformUserIDsRequest
             (&this->m_users,0x58,200,bdStructUserAccountID::bdStructUserAccountID,
              bdStructUserAccountID::_vbase_destructor_);
   (this->m_users).m_size = 0;
-  bdHandleAssert(param_1 < 0xc9,"numUsers <= BD_CROSS_PLATFORM_IDENTITY_MAX_NUM_USERS",
+  bdHandleAssert(numUsers < 0xc9,"numUsers <= BD_CROSS_PLATFORM_IDENTITY_MAX_NUM_USERS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformidentity\\bdgetcrossplatformuseridsrequest.cpp"
                  ,"bdGetCrossPlatformUserIDsRequest::bdGetCrossPlatformUserIDsRequest",0xe,
                  "Number of users in the request exceeded the max limit.");
-  if (param_1 != 0) {
+  if (numUsers != 0) {
     do {
-      bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_98,param_2);
+      bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_98,users);
       bdHandleAssert((this->m_users).m_size < 200,"canPushBack()",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdStructUserAccountID,200>::pushBack",0x40,
@@ -59,7 +59,7 @@ bdGetCrossPlatformUserIDsRequest::bdGetCrossPlatformUserIDsRequest
       bdStructBufferSerializable::~bdStructBufferSerializable(&local_50);
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
       bdReferencable::~bdReferencable((bdReferencable *)&local_50);
-      param_2 = param_2 + 1;
+      users = users + 1;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -71,7 +71,7 @@ bdGetCrossPlatformUserIDsRequest::bdGetCrossPlatformUserIDsRequest
 
 bool __thiscall
 bdGetCrossPlatformUserIDsRequest::serialize
-          (bdGetCrossPlatformUserIDsRequest *this,bdStructBufferSerializer *param_1)
+          (bdGetCrossPlatformUserIDsRequest *this,bdStructBufferSerializer *serializer)
 
 {
   uint uVar1;
@@ -93,7 +93,7 @@ LAB_1435a5edc:
                        ,"bdStructFixedSizeArray<class bdStructUserAccountID,200>::operator []",0x54,
                        "i is out of range");
         bVar2 = bdStructBufferSerializer::writeObject
-                          (param_1,1,
+                          (serializer,1,
                            (bdStructBufferSerializable *)
                            &(this->m_users).m_elements[uVar3].field_0x38);
         if (!bVar2) goto LAB_1435a5edc;
@@ -123,7 +123,7 @@ bdStructFixedSizeArray<bdStructUserAccountID,200>::
 
 bool __thiscall
 bdGetCrossPlatformUserIDsRequest::deserialize
-          (bdGetCrossPlatformUserIDsRequest *this,bdStructBufferDeserializer *param_1)
+          (bdGetCrossPlatformUserIDsRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -137,8 +137,8 @@ bdGetCrossPlatformUserIDsRequest::deserialize
 
 bool __thiscall
 bdStructBufferSerializer::writeObjectArray<bdStructFixedSizeArray<bdStructUserAccountID,200>_>
-          (bdStructBufferSerializer *this,uint param_1,uint param_2,
-          bdStructFixedSizeArray<bdStructUserAccountID,200> *param_3)
+          (bdStructBufferSerializer *this,uint tag,uint numObjects,
+          bdStructFixedSizeArray<bdStructUserAccountID,200> *objects)
 
 {
   bool bVar1;
@@ -146,24 +146,24 @@ bdStructBufferSerializer::writeObjectArray<bdStructFixedSizeArray<bdStructUserAc
   
   uVar2 = 0;
   bVar1 = true;
-  if (param_2 != 0) {
+  if (numObjects != 0) {
     do {
       if (bVar1 == false) {
 LAB_1435a5a06:
         bVar1 = false;
       }
       else {
-        bdHandleAssert(uVar2 < param_3->m_size,"i < m_size",
+        bdHandleAssert(uVar2 < objects->m_size,"i < m_size",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdStructUserAccountID,200>::operator []",0x54,
                        "i is out of range");
-        bVar1 = writeObject(this,param_1,
-                            (bdStructBufferSerializable *)&param_3->m_elements[uVar2].field_0x38);
+        bVar1 = writeObject(this,tag,(bdStructBufferSerializable *)
+                                     &objects->m_elements[uVar2].field_0x38);
         if (!bVar1) goto LAB_1435a5a06;
         bVar1 = true;
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_2);
+    } while (uVar2 < numObjects);
   }
   return bVar1;
 }

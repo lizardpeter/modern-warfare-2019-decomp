@@ -37,14 +37,14 @@ hkProcessFactory * __thiscall hkProcessFactory::hkProcessFactory(hkProcessFactor
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkResult __cdecl
-hkSingletonUtil::initWith<hkProcessFactory,hkProcessFactory>(hkRefPtr<hkProcessFactory> *param_1)
+hkSingletonUtil::initWith<hkProcessFactory,hkProcessFactory>(hkRefPtr<hkProcessFactory> *ptr)
 
 {
   hkProcessFactory *this;
   hkMemoryRouter *phVar1;
   hkProcessFactory *phVar2;
   
-  if (param_1->m_ptr == (hkProcessFactory *)0x0) {
+  if (ptr->m_ptr == (hkProcessFactory *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -56,12 +56,12 @@ hkSingletonUtil::initWith<hkProcessFactory,hkProcessFactory>(hkRefPtr<hkProcessF
     else {
       phVar2 = hkProcessFactory::hkProcessFactory(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkProcessFactory *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -77,25 +77,25 @@ void __thiscall hkProcessFactory::~hkProcessFactory(hkProcessFactory *this)
 
 {
   uint uVar1;
-  LPCRITICAL_SECTION lpCriticalSection;
+  LPCRITICAL_SECTION this_00;
   hkMemoryRouter *phVar2;
-  hkMemoryAllocator *this_00;
+  hkMemoryAllocator *this_01;
   int iVar3;
   ulonglong *puVar4;
   longlong lVar5;
   
   this->_padding_ = (longlong)vftable;
   clearDefaultProcessOptions(this);
-  lpCriticalSection = (LPCRITICAL_SECTION)this->m_criticalSection;
-  if (lpCriticalSection != (LPCRITICAL_SECTION)0x0) {
-    hkCriticalSection::~hkCriticalSection(lpCriticalSection);
+  this_00 = (LPCRITICAL_SECTION)this->m_criticalSection;
+  if (this_00 != (LPCRITICAL_SECTION)0x0) {
+    hkCriticalSection::~hkCriticalSection(this_00);
     phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar2 == (hkMemoryRouter *)0x0) {
       phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar2->m_heap + 0x10))(phVar2->m_heap,lpCriticalSection,0x28);
+    (**(code **)((longlong)*phVar2->m_heap + 0x10))(phVar2->m_heap,this_00,0x28);
   }
-  this_00 = hkMemHeapAllocator();
+  this_01 = hkMemHeapAllocator();
   iVar3 = *(int *)&(this->m_name2creationFunction).field_0x8 + -1;
   lVar5 = (longlong)iVar3;
   if (-1 < iVar3) {
@@ -113,7 +113,7 @@ void __thiscall hkProcessFactory::~hkProcessFactory(hkProcessFactory *this)
   *(undefined4 *)&(this->m_name2creationFunction).field_0x8 = 0;
   if (-1 < (int)uVar1) {
     hkMemoryAllocator::bufFree2
-              (this_00,*(void **)&this->m_name2creationFunction,0x40,uVar1 & 0x3fffffff);
+              (this_01,*(void **)&this->m_name2creationFunction,0x40,uVar1 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_name2creationFunction = 0;
   *(undefined4 *)&(this->m_name2creationFunction).field_0xc = 0x80000000;
@@ -126,14 +126,14 @@ void __thiscall hkProcessFactory::~hkProcessFactory(hkProcessFactory *this)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkResult __cdecl hkSingletonUtil::init<hkProcessFactory>(hkRefPtr<hkProcessFactory> *param_1)
+hkResult __cdecl hkSingletonUtil::init<hkProcessFactory>(hkRefPtr<hkProcessFactory> *ptr)
 
 {
   hkProcessFactory *this;
   hkMemoryRouter *phVar1;
   hkProcessFactory *phVar2;
   
-  if (param_1->m_ptr == (hkProcessFactory *)0x0) {
+  if (ptr->m_ptr == (hkProcessFactory *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -145,12 +145,12 @@ hkResult __cdecl hkSingletonUtil::init<hkProcessFactory>(hkRefPtr<hkProcessFacto
     else {
       phVar2 = hkProcessFactory::hkProcessFactory(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkProcessFactory *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -162,55 +162,55 @@ hkResult __cdecl hkSingletonUtil::init<hkProcessFactory>(hkRefPtr<hkProcessFacto
 
 int __thiscall
 hkProcessFactory::registerProcess
-          (hkProcessFactory *this,char *param_1,
+          (hkProcessFactory *this,char *viewerName,
           _func___cdecl_hkProcess_ptr_hkArray<hkProcessContext_ptr,hkContainerHeapAllocator>_ptr
-          *param_2,hkProcessRegisterFlags param_3)
+          *creationFunction,hkProcessRegisterFlags registerFlags)
 
 {
   ProcessTagPair *this_00;
-  hkMemoryAllocator *phVar1;
-  undefined8 *puVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar1;
+  uint uVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
-  uint uVar6;
-  int iVar7;
+  uint numElem;
+  int iVar5;
   
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_criticalSection);
-  this_00 = findPair(this,param_1,param_2,
+  this_00 = findPair(this,viewerName,creationFunction,
                      (_func___cdecl_hkProcess_ptr_hkArray<hkProcessContext_ptr,hkContainerHeapAllocator>_ptr_Var
                       *)0x0);
   if (this_00 == (ProcessTagPair *)0x0) {
-    phVar1 = hkMemHeapAllocator();
-    iVar7 = *(int *)&(this->m_name2creationFunction).field_0x8;
-    lVar5 = (longlong)iVar7;
-    uVar3 = *(uint *)&(this->m_name2creationFunction).field_0xc & 0x3fffffff;
-    uVar6 = iVar7 + 1;
-    if ((int)uVar3 < (int)uVar6) {
-      uVar3 = uVar3 * 2;
-      if (0x3ffffffe < uVar3) {
-        uVar3 = 0x3ffffffe;
+    mem = hkMemHeapAllocator();
+    iVar5 = *(int *)&(this->m_name2creationFunction).field_0x8;
+    lVar4 = (longlong)iVar5;
+    uVar2 = *(uint *)&(this->m_name2creationFunction).field_0xc & 0x3fffffff;
+    numElem = iVar5 + 1;
+    if ((int)uVar2 < (int)numElem) {
+      uVar2 = uVar2 * 2;
+      if (0x3ffffffe < uVar2) {
+        uVar2 = 0x3ffffffe;
       }
-      if ((int)uVar6 < (int)uVar3) {
-        uVar6 = uVar3;
+      if ((int)numElem < (int)uVar2) {
+        numElem = uVar2;
       }
-      hkArrayUtil::_reserve(phVar1,&this->m_name2creationFunction,uVar6,0x40);
-      iVar7 = *(int *)&(this->m_name2creationFunction).field_0x8;
+      hkArrayUtil::_reserve(mem,&this->m_name2creationFunction,numElem,0x40);
+      iVar5 = *(int *)&(this->m_name2creationFunction).field_0x8;
     }
-    lVar4 = *(longlong *)&this->m_name2creationFunction;
-    puVar2 = (undefined8 *)((longlong)iVar7 * 0x40 + lVar4);
-    if (puVar2 != (undefined8 *)0x0) {
-      *puVar2 = 0;
-      puVar2[4] = 0;
-      puVar2[5] = 0;
-      puVar2[6] = 0;
-      iVar7 = *(int *)&(this->m_name2creationFunction).field_0x8;
-      lVar4 = *(longlong *)&this->m_name2creationFunction;
+    lVar3 = *(longlong *)&this->m_name2creationFunction;
+    puVar1 = (undefined8 *)((longlong)iVar5 * 0x40 + lVar3);
+    if (puVar1 != (undefined8 *)0x0) {
+      *puVar1 = 0;
+      puVar1[4] = 0;
+      puVar1[5] = 0;
+      puVar1[6] = 0;
+      iVar5 = *(int *)&(this->m_name2creationFunction).field_0x8;
+      lVar3 = *(longlong *)&this->m_name2creationFunction;
     }
-    this_00 = (ProcessTagPair *)(lVar5 * 0x40 + lVar4);
-    *(int *)&(this->m_name2creationFunction).field_0x8 = iVar7 + 1;
-    hkStringPtr::operator=((hkStringPtr *)this_00,param_1);
-    this_00->m_processCreationFunction = param_2;
+    this_00 = (ProcessTagPair *)(lVar4 * 0x40 + lVar3);
+    *(int *)&(this->m_name2creationFunction).field_0x8 = iVar5 + 1;
+    hkStringPtr::operator=((hkStringPtr *)this_00,viewerName);
+    this_00->m_processCreationFunction = creationFunction;
     this_00->m_processCreationWithOptionsFunction =
          (_func___cdecl_hkProcess_ptr_hkArray<hkProcessContext_ptr,hkContainerHeapAllocator>_ptr_Var
           *)0x0;
@@ -223,7 +223,7 @@ hkProcessFactory::registerProcess
                 ((Impl *)((ulonglong)(this_00->m_defaultOptions).m_impl & 0xfffffffffffffffe));
     }
     (this_00->m_defaultOptions).m_impl = (ImplPtr)0x0;
-    this_00->m_registerFlags = param_3;
+    this_00->m_registerFlags = registerFlags;
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_criticalSection);
   return this_00->m_tag;
@@ -232,22 +232,22 @@ hkProcessFactory::registerProcess
 
 // 142C25A60  quit<hkProcessFactory>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
-hkResult __cdecl hkSingletonUtil::quit<hkProcessFactory>(hkRefPtr<hkProcessFactory> *param_1)
+hkResult __cdecl hkSingletonUtil::quit<hkProcessFactory>(hkRefPtr<hkProcessFactory> *ptr)
 
 {
   hkProcessFactory *this;
   hkProcessFactory *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (hkProcessFactory *)0x0;
   if (this != (hkProcessFactory *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (hkProcessFactory *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (hkProcessFactory *)0x0;
+  ptr->m_ptr = (hkProcessFactory *)0x0;
   if (this != (hkProcessFactory *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -259,99 +259,99 @@ hkResult __cdecl hkSingletonUtil::quit<hkProcessFactory>(hkRefPtr<hkProcessFacto
 
 int __thiscall
 hkProcessFactory::registerProcess
-          (hkProcessFactory *this,char *param_1,
+          (hkProcessFactory *this,char *viewerName,
           _func___cdecl_hkProcess_ptr_hkArray<hkProcessContext_ptr,hkContainerHeapAllocator>_ptr_Var
-          *param_2,Var *param_3,hkProcessRegisterFlags param_4)
+          *creationWithOptionsFunction,Var *options,hkProcessRegisterFlags registerFlags)
 
 {
   ProcessTagPair *this_00;
-  hkMemoryAllocator *phVar1;
-  undefined8 *puVar2;
-  Var *pVVar3;
-  uint uVar4;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar1;
+  Var *pVVar2;
+  uint uVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  uint uVar7;
-  int iVar8;
+  uint numElem;
+  int iVar6;
   Var local_38;
   
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_criticalSection);
-  this_00 = findPair(this,param_1,
+  this_00 = findPair(this,viewerName,
                      (_func___cdecl_hkProcess_ptr_hkArray<hkProcessContext_ptr,hkContainerHeapAllocator>_ptr
-                      *)0x0,param_2);
+                      *)0x0,creationWithOptionsFunction);
   if (this_00 == (ProcessTagPair *)0x0) {
-    phVar1 = hkMemHeapAllocator();
-    iVar8 = *(int *)&(this->m_name2creationFunction).field_0x8;
-    lVar6 = (longlong)iVar8;
-    uVar4 = *(uint *)&(this->m_name2creationFunction).field_0xc & 0x3fffffff;
-    uVar7 = iVar8 + 1;
-    if ((int)uVar4 < (int)uVar7) {
-      uVar4 = uVar4 * 2;
-      if (0x3ffffffe < uVar4) {
-        uVar4 = 0x3ffffffe;
+    mem = hkMemHeapAllocator();
+    iVar6 = *(int *)&(this->m_name2creationFunction).field_0x8;
+    lVar5 = (longlong)iVar6;
+    uVar3 = *(uint *)&(this->m_name2creationFunction).field_0xc & 0x3fffffff;
+    numElem = iVar6 + 1;
+    if ((int)uVar3 < (int)numElem) {
+      uVar3 = uVar3 * 2;
+      if (0x3ffffffe < uVar3) {
+        uVar3 = 0x3ffffffe;
       }
-      if ((int)uVar7 < (int)uVar4) {
-        uVar7 = uVar4;
+      if ((int)numElem < (int)uVar3) {
+        numElem = uVar3;
       }
-      hkArrayUtil::_reserve(phVar1,&this->m_name2creationFunction,uVar7,0x40);
-      iVar8 = *(int *)&(this->m_name2creationFunction).field_0x8;
+      hkArrayUtil::_reserve(mem,&this->m_name2creationFunction,numElem,0x40);
+      iVar6 = *(int *)&(this->m_name2creationFunction).field_0x8;
     }
-    lVar5 = *(longlong *)&this->m_name2creationFunction;
-    puVar2 = (undefined8 *)((longlong)iVar8 * 0x40 + lVar5);
-    if (puVar2 != (undefined8 *)0x0) {
-      *puVar2 = 0;
-      puVar2[4] = 0;
-      puVar2[5] = 0;
-      puVar2[6] = 0;
-      iVar8 = *(int *)&(this->m_name2creationFunction).field_0x8;
-      lVar5 = *(longlong *)&this->m_name2creationFunction;
+    lVar4 = *(longlong *)&this->m_name2creationFunction;
+    puVar1 = (undefined8 *)((longlong)iVar6 * 0x40 + lVar4);
+    if (puVar1 != (undefined8 *)0x0) {
+      *puVar1 = 0;
+      puVar1[4] = 0;
+      puVar1[5] = 0;
+      puVar1[6] = 0;
+      iVar6 = *(int *)&(this->m_name2creationFunction).field_0x8;
+      lVar4 = *(longlong *)&this->m_name2creationFunction;
     }
-    this_00 = (ProcessTagPair *)(lVar6 * 0x40 + lVar5);
-    *(int *)&(this->m_name2creationFunction).field_0x8 = iVar8 + 1;
-    hkStringPtr::operator=((hkStringPtr *)this_00,param_1);
+    this_00 = (ProcessTagPair *)(lVar5 * 0x40 + lVar4);
+    *(int *)&(this->m_name2creationFunction).field_0x8 = iVar6 + 1;
+    hkStringPtr::operator=((hkStringPtr *)this_00,viewerName);
     this_00->m_processCreationFunction =
          (_func___cdecl_hkProcess_ptr_hkArray<hkProcessContext_ptr,hkContainerHeapAllocator>_ptr *)
          0x0;
-    this_00->m_processCreationWithOptionsFunction = param_2;
+    this_00->m_processCreationWithOptionsFunction = creationWithOptionsFunction;
     this_00->m_tag = this->m_freeTag;
     this->m_freeTag = this->m_freeTag + 1;
-    pVVar3 = hkReflect::Var::clone(param_3,&local_38);
-    (this_00->m_defaultOptions).m_addr = pVVar3->m_addr;
-    (this_00->m_defaultOptions).m_type.m_type = (pVVar3->m_type).m_type;
+    pVVar2 = hkReflect::Var::clone(options,&local_38);
+    (this_00->m_defaultOptions).m_addr = pVVar2->m_addr;
+    (this_00->m_defaultOptions).m_type.m_type = (pVVar2->m_type).m_type;
     if ((*(byte *)&(this_00->m_defaultOptions).m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
                 ((Impl *)((ulonglong)(this_00->m_defaultOptions).m_impl & 0xfffffffffffffffe));
     }
-    (this_00->m_defaultOptions).m_impl = pVVar3->m_impl;
-    pVVar3->m_impl = (ImplPtr)0x0;
+    (this_00->m_defaultOptions).m_impl = pVVar2->m_impl;
+    pVVar2->m_impl = (ImplPtr)0x0;
     if (((ulonglong)local_38.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
                 ((Impl *)((ulonglong)local_38.m_impl & 0xfffffffffffffffe));
     }
-    this_00->m_registerFlags = param_4;
+    this_00->m_registerFlags = registerFlags;
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_criticalSection);
-  iVar8 = this_00->m_tag;
-  if ((*(byte *)&param_3->m_impl & 1) != 0) {
+  iVar6 = this_00->m_tag;
+  if ((*(byte *)&options->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_3->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)options->m_impl & 0xfffffffffffffffe));
   }
-  return iVar8;
+  return iVar6;
 }
 
 
 // 142C26140  getProcessName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkprocessfactory.cpp:78)
 
-char * __thiscall hkProcessFactory::getProcessName(hkProcessFactory *this,int param_1)
+char * __thiscall hkProcessFactory::getProcessName(hkProcessFactory *this,int tag)
 
 {
   char *pcVar1;
   
   pcVar1 = (char *)0x0;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_criticalSection);
-  if ((-1 < param_1) && (param_1 < *(int *)&(this->m_name2creationFunction).field_0x8)) {
+  if ((-1 < tag) && (tag < *(int *)&(this->m_name2creationFunction).field_0x8)) {
     pcVar1 = (char *)(*(ulonglong *)
-                       ((longlong)param_1 * 0x40 + *(longlong *)&this->m_name2creationFunction) &
+                       ((longlong)tag * 0x40 + *(longlong *)&this->m_name2creationFunction) &
                      0xfffffffffffffffe);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_criticalSection);
@@ -361,36 +361,36 @@ char * __thiscall hkProcessFactory::getProcessName(hkProcessFactory *this,int pa
 
 // 142C261B0  getProcessTag  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkprocessfactory.cpp:90)
 
-int __thiscall hkProcessFactory::getProcessTag(hkProcessFactory *this,char *param_1)
+int __thiscall hkProcessFactory::getProcessTag(hkProcessFactory *this,char *name)
 
 {
   int iVar1;
-  char *pcVar2;
-  int iVar3;
-  longlong lVar4;
+  char *a;
+  int iVar2;
+  longlong lVar3;
   
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_criticalSection);
-  iVar3 = 0;
+  iVar2 = 0;
   if (0 < *(int *)&(this->m_name2creationFunction).field_0x8) {
-    lVar4 = 0;
+    lVar3 = 0;
     do {
-      pcVar2 = (char *)(*(ulonglong *)(lVar4 + *(longlong *)&this->m_name2creationFunction) &
-                       0xfffffffffffffffe);
-      if (pcVar2 == (char *)0x0) {
-        iVar1 = -(uint)(param_1 != (char *)0x0);
+      a = (char *)(*(ulonglong *)(lVar3 + *(longlong *)&this->m_name2creationFunction) &
+                  0xfffffffffffffffe);
+      if (a == (char *)0x0) {
+        iVar1 = -(uint)(name != (char *)0x0);
 LAB_142c26202:
         if (iVar1 == 0) {
           LeaveCriticalSection((LPCRITICAL_SECTION)this->m_criticalSection);
-          return iVar3;
+          return iVar2;
         }
       }
-      else if (param_1 != (char *)0x0) {
-        iVar1 = hkString::strCmp(pcVar2,param_1);
+      else if (name != (char *)0x0) {
+        iVar1 = hkString::strCmp(a,name);
         goto LAB_142c26202;
       }
-      iVar3 = iVar3 + 1;
-      lVar4 = lVar4 + 0x40;
-    } while (iVar3 < *(int *)&(this->m_name2creationFunction).field_0x8);
+      iVar2 = iVar2 + 1;
+      lVar3 = lVar3 + 0x40;
+    } while (iVar2 < *(int *)&(this->m_name2creationFunction).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_criticalSection);
   return -1;
@@ -401,8 +401,8 @@ LAB_142c26202:
 
 hkProcess * __thiscall
 hkProcessFactory::createProcess
-          (hkProcessFactory *this,int param_1,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_2,Var *param_3)
+          (hkProcessFactory *this,int tag,
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *processOptions)
 
 {
   LPCRITICAL_SECTION lpCriticalSection;
@@ -416,24 +416,24 @@ hkProcessFactory::createProcess
   lpCriticalSection = (LPCRITICAL_SECTION)this->m_criticalSection;
   EnterCriticalSection(lpCriticalSection);
   lVar3 = *(longlong *)&this->m_name2creationFunction;
-  lVar2 = (longlong)param_1 * 0x40;
+  lVar2 = (longlong)tag * 0x40;
   if (*(longlong *)(lVar2 + 0x10 + lVar3) == 0) {
-    phVar1 = (hkProcess *)(**(code **)(lVar2 + 8 + lVar3))(param_2);
+    phVar1 = (hkProcess *)(**(code **)(lVar2 + 8 + lVar3))(contexts);
   }
   else {
-    local_28 = param_3->m_addr;
-    local_18 = param_3->m_impl;
-    local_20 = (param_3->m_type).m_type;
+    local_28 = processOptions->m_addr;
+    local_18 = processOptions->m_impl;
+    local_20 = (processOptions->m_type).m_type;
     if (((ulonglong)local_18 & 1) != 0) {
       hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)local_18 & 0xfffffffffffffffe));
       lVar3 = *(longlong *)&this->m_name2creationFunction;
     }
-    phVar1 = (hkProcess *)(**(code **)(lVar2 + 0x10 + lVar3))(param_2,&local_28);
+    phVar1 = (hkProcess *)(**(code **)(lVar2 + 0x10 + lVar3))(contexts,&local_28);
   }
   LeaveCriticalSection(lpCriticalSection);
-  if ((*(byte *)&param_3->m_impl & 1) != 0) {
+  if ((*(byte *)&processOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_3->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)processOptions->m_impl & 0xfffffffffffffffe));
   }
   return phVar1;
 }
@@ -443,37 +443,37 @@ hkProcessFactory::createProcess
 
 hkProcess * __thiscall
 hkProcessFactory::createProcess
-          (hkProcessFactory *this,char *param_1,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_2,Var *param_3)
+          (hkProcessFactory *this,char *processName,
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *processOptions)
 
 {
   LPCRITICAL_SECTION lpCriticalSection;
-  int iVar1;
-  hkProcess *phVar2;
+  int tag;
+  hkProcess *phVar1;
   Var local_28;
   
   lpCriticalSection = (LPCRITICAL_SECTION)this->m_criticalSection;
   EnterCriticalSection(lpCriticalSection);
-  iVar1 = getProcessTag(this,param_1);
-  if (iVar1 < 0) {
-    phVar2 = (hkProcess *)0x0;
+  tag = getProcessTag(this,processName);
+  if (tag < 0) {
+    phVar1 = (hkProcess *)0x0;
   }
   else {
-    local_28.m_addr = param_3->m_addr;
-    local_28.m_impl = param_3->m_impl;
-    local_28.m_type.m_type = (param_3->m_type).m_type;
+    local_28.m_addr = processOptions->m_addr;
+    local_28.m_impl = processOptions->m_impl;
+    local_28.m_type.m_type = (processOptions->m_type).m_type;
     if (((ulonglong)local_28.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::addReference
                 ((Impl *)((ulonglong)local_28.m_impl & 0xfffffffffffffffe));
     }
-    phVar2 = createProcess(this,iVar1,param_2,&local_28);
+    phVar1 = createProcess(this,tag,contexts,&local_28);
   }
   LeaveCriticalSection(lpCriticalSection);
-  if ((*(byte *)&param_3->m_impl & 1) != 0) {
+  if ((*(byte *)&processOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_3->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)processOptions->m_impl & 0xfffffffffffffffe));
   }
-  return phVar2;
+  return phVar1;
 }
 
 
@@ -516,40 +516,41 @@ void __thiscall hkProcessFactory::clearProcesses(hkProcessFactory *this)
 
 ProcessTagPair * __thiscall
 hkProcessFactory::findPair
-          (hkProcessFactory *this,char *param_1,
+          (hkProcessFactory *this,char *name,
           _func___cdecl_hkProcess_ptr_hkArray<hkProcessContext_ptr,hkContainerHeapAllocator>_ptr
-          *param_2,_func___cdecl_hkProcess_ptr_hkArray<hkProcessContext_ptr,hkContainerHeapAllocator>_ptr_Var
-                   *param_3)
+          *creationFunc,
+          _func___cdecl_hkProcess_ptr_hkArray<hkProcessContext_ptr,hkContainerHeapAllocator>_ptr_Var
+          *creationWithOptionsFunc)
 
 {
   int iVar1;
-  char *pcVar2;
-  int iVar3;
-  longlong lVar4;
+  char *a;
+  int iVar2;
+  longlong lVar3;
   
-  iVar3 = 0;
+  iVar2 = 0;
   if (*(int *)&(this->m_name2creationFunction).field_0x8 < 1) {
     return (ProcessTagPair *)0x0;
   }
-  lVar4 = 0;
+  lVar3 = 0;
   do {
-    pcVar2 = (char *)(*(ulonglong *)(lVar4 + *(longlong *)&this->m_name2creationFunction) &
-                     0xfffffffffffffffe);
-    if (pcVar2 == (char *)0x0) {
-      iVar1 = -(uint)(param_1 != (char *)0x0);
+    a = (char *)(*(ulonglong *)(lVar3 + *(longlong *)&this->m_name2creationFunction) &
+                0xfffffffffffffffe);
+    if (a == (char *)0x0) {
+      iVar1 = -(uint)(name != (char *)0x0);
 LAB_142c260d8:
       if (iVar1 == 0) {
         return (ProcessTagPair *)
-               ((longlong)iVar3 * 0x40 + *(longlong *)&this->m_name2creationFunction);
+               ((longlong)iVar2 * 0x40 + *(longlong *)&this->m_name2creationFunction);
       }
     }
-    else if (param_1 != (char *)0x0) {
-      iVar1 = hkString::strCmp(pcVar2,param_1);
+    else if (name != (char *)0x0) {
+      iVar1 = hkString::strCmp(a,name);
       goto LAB_142c260d8;
     }
-    iVar3 = iVar3 + 1;
-    lVar4 = lVar4 + 0x40;
-    if (*(int *)&(this->m_name2creationFunction).field_0x8 <= iVar3) {
+    iVar2 = iVar2 + 1;
+    lVar3 = lVar3 + 0x40;
+    if (*(int *)&(this->m_name2creationFunction).field_0x8 <= iVar2) {
       return (ProcessTagPair *)0x0;
     }
   } while( true );

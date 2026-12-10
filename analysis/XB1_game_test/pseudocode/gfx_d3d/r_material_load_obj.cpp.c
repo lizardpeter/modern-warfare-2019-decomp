@@ -8,12 +8,12 @@
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl Material_GetPrepassType(Material *param_1)
+uint __cdecl Material_GetPrepassType(Material *material)
 
 {
   MaterialTechniqueSet *pMVar1;
   
-  pMVar1 = param_1->techniqueSet;
+  pMVar1 = material->techniqueSet;
   if (pMVar1 == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x222,
@@ -34,20 +34,20 @@ uint __cdecl Material_GetPrepassType(Material *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Material_IsAlphaTest(Material *param_1)
+bool __cdecl Material_IsAlphaTest(Material *material)
 
 {
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if (param_1->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2b5,
                        ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
   }
-  return (param_1->techniqueSet->flags & 0x8080) != 0;
+  return (material->techniqueSet->flags & 0x8080) != 0;
 }
 
 
@@ -59,20 +59,20 @@ bool __cdecl Material_IsAlphaTest(Material *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Material_IsCard(Material *param_1)
+bool __cdecl Material_IsCard(Material *material)
 
 {
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2c1,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if (param_1->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2c2,
                        ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
   }
-  return (bool)((byte)((uint)param_1->techniqueSet->flags >> 0xf) & 1);
+  return (bool)((byte)((uint)material->techniqueSet->flags >> 0xf) & 1);
 }
 
 
@@ -84,20 +84,20 @@ bool __cdecl Material_IsCard(Material *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Material_IsDoubleSided(Material *param_1)
+bool __cdecl Material_IsDoubleSided(Material *material)
 
 {
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2ce,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if (param_1->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2cf,
                        ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
   }
-  return (bool)((byte)param_1->techniqueSet->flags & 1);
+  return (bool)((byte)material->techniqueSet->flags & 1);
 }
 
 
@@ -109,20 +109,20 @@ bool __cdecl Material_IsDoubleSided(Material *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Material_HasDisplacement(Material *param_1)
+bool __cdecl Material_HasDisplacement(Material *material)
 
 {
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2de,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if (param_1->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2df,
                        ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
   }
-  return (param_1->techniqueSet->flags & 0x3c0000) != 0;
+  return (material->techniqueSet->flags & 0x3c0000) != 0;
 }
 
 
@@ -131,8 +131,8 @@ bool __cdecl Material_HasDisplacement(Material *param_1)
 void __cdecl
 std::
 _Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-          (ushort *param_1,long64 param_2,long64 param_3,ushort *param_4,
-          _func___cdecl_bool_uint_uint *param_5)
+          (ushort *_First,long64 _Hole,long64 _Bottom,ushort *_Val,
+          _func___cdecl_bool_uint_uint *_Pred)
 
 {
   longlong lVar1;
@@ -141,35 +141,35 @@ _Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,bool_(__cdecl*)(unsigned
   longlong lVar4;
   longlong lVar5;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar4) {
     lVar1 = lVar3 * 2;
     lVar5 = lVar1 + 2;
-    bVar2 = (*param_5)((uint)param_1[lVar5],(uint)param_1[lVar1 + 1]);
+    bVar2 = (*_Pred)((uint)_First[lVar5],(uint)_First[lVar1 + 1]);
     if (bVar2) {
       lVar5 = lVar1 + 1;
     }
-    param_1[lVar3] = param_1[lVar5];
+    _First[lVar3] = _First[lVar5];
     lVar3 = lVar5;
   }
-  if ((lVar3 == lVar4) && ((param_3 & 1U) == 0)) {
-    param_1[lVar3] = param_1[param_3 + -1];
-    lVar3 = param_3 + -1;
+  if ((lVar3 == lVar4) && ((_Bottom & 1U) == 0)) {
+    _First[lVar3] = _First[_Bottom + -1];
+    lVar3 = _Bottom + -1;
   }
-  if (param_2 < lVar3) {
+  if (_Hole < lVar3) {
     do {
       lVar4 = lVar3 + -1 >> 1;
-      bVar2 = (*param_5)((uint)param_1[lVar4],(uint)*param_4);
+      bVar2 = (*_Pred)((uint)_First[lVar4],(uint)*_Val);
       if (!bVar2) goto LAB_1422e52fb;
-      param_1[lVar3] = param_1[lVar4];
+      _First[lVar3] = _First[lVar4];
       lVar3 = lVar4;
-    } while (param_2 < lVar4);
-    param_1[lVar4] = *param_4;
+    } while (_Hole < lVar4);
+    _First[lVar4] = *_Val;
   }
   else {
 LAB_1422e52fb:
-    param_1[lVar3] = *param_4;
+    _First[lVar3] = *_Val;
   }
   return;
 }
@@ -181,28 +181,29 @@ LAB_1422e52fb:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-MaterialSerializedShader * __cdecl Material_GetPassVertexShader(MaterialTechnique *param_1)
+MaterialSerializedShader * __cdecl
+Material_GetPassVertexShader(MaterialTechnique *materialTechnique)
 
 {
   MaterialSerializedShader *pMVar1;
   byte bVar2;
   ulonglong uVar3;
   
-  if (param_1 == (MaterialTechnique *)0x0) {
+  if (materialTechnique == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                        0xcee,ASSERT_TYPE_ASSERT,"(materialTechnique)","%s");
   }
   uVar3 = 0;
-  if (param_1->pipelineStateInputLayoutCount != 0) {
+  if (materialTechnique->pipelineStateInputLayoutCount != 0) {
     do {
-      pMVar1 = param_1->pipelineStates[uVar3].serializedShaders[1];
+      pMVar1 = materialTechnique->pipelineStates[uVar3].serializedShaders[1];
       if (pMVar1 != (MaterialSerializedShader *)0x0) {
         return pMVar1;
       }
       bVar2 = (char)uVar3 + 1;
       uVar3 = (ulonglong)bVar2;
-    } while (bVar2 < param_1->pipelineStateInputLayoutCount);
+    } while (bVar2 < materialTechnique->pipelineStateInputLayoutCount);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",0xcf5,
@@ -220,8 +221,8 @@ MaterialSerializedShader * __cdecl Material_GetPassVertexShader(MaterialTechniqu
 
 int __cdecl
 Material_CompareBySortKeyAndTechnique
-          (Material *param_1,Material *param_2,MaterialTechniqueSet **param_3,
-          MaterialTechnique **param_4,MaterialTechnique **param_5)
+          (Material *mtl0,Material *mtl1,MaterialTechniqueSet **techSet,
+          MaterialTechnique **techniqueLit,MaterialTechnique **techniqueEmissive)
 
 {
   MaterialTechniqueSet *pMVar1;
@@ -230,65 +231,65 @@ Material_CompareBySortKeyAndTechnique
   MaterialTechnique *pMVar4;
   int iVar5;
   
-  param_3[1] = (MaterialTechniqueSet *)0x0;
-  *param_3 = (MaterialTechniqueSet *)0x0;
-  param_4[1] = (MaterialTechnique *)0x0;
-  *param_4 = (MaterialTechnique *)0x0;
-  param_5[1] = (MaterialTechnique *)0x0;
-  *param_5 = (MaterialTechnique *)0x0;
-  iVar5 = (uint)param_1->sortKey - (uint)param_2->sortKey;
+  techSet[1] = (MaterialTechniqueSet *)0x0;
+  *techSet = (MaterialTechniqueSet *)0x0;
+  techniqueLit[1] = (MaterialTechnique *)0x0;
+  *techniqueLit = (MaterialTechnique *)0x0;
+  techniqueEmissive[1] = (MaterialTechnique *)0x0;
+  *techniqueEmissive = (MaterialTechnique *)0x0;
+  iVar5 = (uint)mtl0->sortKey - (uint)mtl1->sortKey;
   if (iVar5 == 0) {
-    pMVar1 = Material_GetTechniqueSet(param_1);
-    *param_3 = pMVar1;
-    pMVar1 = Material_GetTechniqueSet(param_2);
-    param_3[1] = pMVar1;
-    if (*param_3 == (MaterialTechniqueSet *)0x0) {
+    pMVar1 = Material_GetTechniqueSet(mtl0);
+    *techSet = pMVar1;
+    pMVar1 = Material_GetTechniqueSet(mtl1);
+    techSet[1] = pMVar1;
+    if (*techSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                          0xdb6,ASSERT_TYPE_ASSERT,"(techSet[0])","%s\n\tmtl0:%s");
     }
-    if (param_3[1] == (MaterialTechniqueSet *)0x0) {
+    if (techSet[1] == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                          0xdb7,ASSERT_TYPE_ASSERT,"(techSet[1])","%s\n\tmtl1:%s");
     }
-    pMVar1 = Material_GetTechniqueSet(param_1);
+    pMVar1 = Material_GetTechniqueSet(mtl0);
     if (pMVar1 == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1fa,
                          ASSERT_TYPE_ASSERT,"(techSet)","%s");
     }
     pMVar2 = Material_GetTechSetTechnique(pMVar1,TECHNIQUE_LIT);
-    *param_4 = pMVar2;
-    pMVar1 = Material_GetTechniqueSet(param_2);
+    *techniqueLit = pMVar2;
+    pMVar1 = Material_GetTechniqueSet(mtl1);
     if (pMVar1 == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1fa,
                          ASSERT_TYPE_ASSERT,"(techSet)","%s");
     }
     pMVar3 = Material_GetTechSetTechnique(pMVar1,TECHNIQUE_LIT);
-    pMVar2 = *param_4;
-    param_4[1] = pMVar3;
-    pMVar1 = Material_GetTechniqueSet(param_1);
+    pMVar2 = *techniqueLit;
+    techniqueLit[1] = pMVar3;
+    pMVar1 = Material_GetTechniqueSet(mtl0);
     if (pMVar1 == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1fa,
                          ASSERT_TYPE_ASSERT,"(techSet)","%s");
     }
     pMVar4 = Material_GetTechSetTechnique(pMVar1,TECHNIQUE_DEFAULT);
-    *param_5 = pMVar4;
-    pMVar1 = Material_GetTechniqueSet(param_2);
+    *techniqueEmissive = pMVar4;
+    pMVar1 = Material_GetTechniqueSet(mtl1);
     if (pMVar1 == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1fa,
                          ASSERT_TYPE_ASSERT,"(techSet)","%s");
     }
     pMVar4 = Material_GetTechSetTechnique(pMVar1,TECHNIQUE_DEFAULT);
-    param_5[1] = pMVar4;
+    techniqueEmissive[1] = pMVar4;
     iVar5 = (uint)(pMVar3 != (MaterialTechnique *)0x0) - (uint)(pMVar2 != (MaterialTechnique *)0x0);
     if (iVar5 == 0) {
       iVar5 = (uint)(pMVar4 != (MaterialTechnique *)0x0) -
-              (uint)(*param_5 != (MaterialTechnique *)0x0);
+              (uint)(*techniqueEmissive != (MaterialTechnique *)0x0);
     }
   }
   return iVar5;
@@ -302,7 +303,8 @@ Material_CompareBySortKeyAndTechnique
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 int __cdecl
-Material_CompareVsPsShaderContextSharing(MaterialTechnique *param_1,MaterialTechnique *param_2)
+Material_CompareVsPsShaderContextSharing
+          (MaterialTechnique *technique0,MaterialTechnique *technique1)
 
 {
   ID3D12PipelineState **ppIVar1;
@@ -312,12 +314,12 @@ Material_CompareVsPsShaderContextSharing(MaterialTechnique *param_1,MaterialTech
   uint uVar5;
   uint uVar6;
   
-  if (param_1 == (MaterialTechnique *)0x0) {
+  if (technique0 == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                        0xe77,ASSERT_TYPE_ASSERT,"(technique0)","%s");
   }
-  if (param_2 == (MaterialTechnique *)0x0) {
+  if (technique1 == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                        0xe78,ASSERT_TYPE_ASSERT,"(technique1)","%s");
@@ -325,26 +327,26 @@ Material_CompareVsPsShaderContextSharing(MaterialTechnique *param_1,MaterialTech
   uVar3 = 0;
   uVar5 = 0;
   uVar6 = uVar5;
-  if (param_1->pipelineStateInputLayoutCount != 0) {
-    ppIVar1 = &param_1->pipelineStates->pso;
+  if (technique0->pipelineStateInputLayoutCount != 0) {
+    ppIVar1 = &technique0->pipelineStates->pso;
     uVar2 = uVar3;
     uVar4 = uVar3;
     do {
       if (*ppIVar1 != (ID3D12PipelineState *)0x0) {
-        uVar6 = (uint)(((param_1->pipelineStates[(int)uVar4].pso)->m_Packet).Qword[0] >> 0x20);
+        uVar6 = (uint)(((technique0->pipelineStates[(int)uVar4].pso)->m_Packet).Qword[0] >> 0x20);
         break;
       }
       uVar4 = (ulonglong)((int)uVar4 + 1);
       uVar2 = uVar2 + 1;
       ppIVar1 = ppIVar1 + 0xd;
-    } while ((longlong)uVar2 < (longlong)(ulonglong)param_1->pipelineStateInputLayoutCount);
+    } while ((longlong)uVar2 < (longlong)(ulonglong)technique0->pipelineStateInputLayoutCount);
   }
-  if (param_2->pipelineStateInputLayoutCount != 0) {
-    ppIVar1 = &param_2->pipelineStates->pso;
+  if (technique1->pipelineStateInputLayoutCount != 0) {
+    ppIVar1 = &technique1->pipelineStates->pso;
     uVar2 = uVar3;
     do {
       if (*ppIVar1 != (ID3D12PipelineState *)0x0) {
-        uVar5 = (uint)(((param_2->pipelineStates[(int)uVar2].pso)->m_Packet).Qword[0] >> 0x20);
+        uVar5 = (uint)(((technique1->pipelineStates[(int)uVar2].pso)->m_Packet).Qword[0] >> 0x20);
         if (uVar6 < uVar5) {
           return -1;
         }
@@ -353,7 +355,7 @@ Material_CompareVsPsShaderContextSharing(MaterialTechnique *param_1,MaterialTech
       uVar2 = (ulonglong)((int)uVar2 + 1);
       uVar3 = uVar3 + 1;
       ppIVar1 = ppIVar1 + 0xd;
-    } while ((longlong)uVar3 < (longlong)(ulonglong)param_2->pipelineStateInputLayoutCount);
+    } while ((longlong)uVar3 < (longlong)(ulonglong)technique1->pipelineStateInputLayoutCount);
   }
   return (int)(uVar6 != uVar5);
 }
@@ -363,28 +365,28 @@ Material_CompareVsPsShaderContextSharing(MaterialTechnique *param_1,MaterialTech
 
 void __cdecl
 std::_Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-          (ushort *param_1,ushort *param_2,ushort *param_3,_func___cdecl_bool_uint_uint *param_4)
+          (ushort *_First,ushort *_Mid,ushort *_Last,_func___cdecl_bool_uint_uint *_Pred)
 
 {
   ushort uVar1;
   bool bVar2;
   
-  bVar2 = (*param_4)((uint)*param_2,(uint)*param_1);
+  bVar2 = (*_Pred)((uint)*_Mid,(uint)*_First);
   if (bVar2) {
-    uVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = uVar1;
+    uVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = uVar1;
   }
-  bVar2 = (*param_4)((uint)*param_3,(uint)*param_2);
+  bVar2 = (*_Pred)((uint)*_Last,(uint)*_Mid);
   if (bVar2) {
-    uVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = uVar1;
-    bVar2 = (*param_4)((uint)uVar1,(uint)*param_1);
+    uVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = uVar1;
+    bVar2 = (*_Pred)((uint)uVar1,(uint)*_First);
     if (bVar2) {
-      uVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = uVar1;
+      uVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = uVar1;
     }
   }
   return;
@@ -397,7 +399,8 @@ std::_Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_int,unsigned_int)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl Material_CompareVertexShader(MaterialTechnique *param_1,MaterialTechnique *param_2)
+int __cdecl
+Material_CompareVertexShader(MaterialTechnique *technique0,MaterialTechnique *technique1)
 
 {
   uint uVar1;
@@ -405,18 +408,18 @@ int __cdecl Material_CompareVertexShader(MaterialTechnique *param_1,MaterialTech
   MaterialSerializedShader *pMVar3;
   MaterialSerializedShader *pMVar4;
   
-  if (param_1 == (MaterialTechnique *)0x0) {
+  if (technique0 == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                        0xf24,ASSERT_TYPE_ASSERT,"(technique0)","%s");
   }
-  if (param_2 == (MaterialTechnique *)0x0) {
+  if (technique1 == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                        0xf25,ASSERT_TYPE_ASSERT,"(technique1)","%s");
   }
-  pMVar3 = Material_GetPassVertexShader(param_1);
-  pMVar4 = Material_GetPassVertexShader(param_2);
+  pMVar3 = Material_GetPassVertexShader(technique0);
+  pMVar4 = Material_GetPassVertexShader(technique1);
   if (pMVar3 == (MaterialSerializedShader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
@@ -457,15 +460,15 @@ _Partition_by_median_guess_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_i
   bool bVar2;
   longlong lVar3;
   ushort *puVar4;
+  ushort *_Mid;
   ushort *puVar5;
   ushort *puVar6;
   ushort *puVar7;
-  ushort *puVar8;
   
-  puVar5 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 2);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 2);
   lVar3 = (longlong)param_2 + (-2 - (longlong)param_1) >> 1;
   if (lVar3 < 0x29) {
-    puVar8 = param_2 + -1;
+    puVar7 = param_2 + -1;
     puVar4 = param_1;
   }
   else {
@@ -473,98 +476,98 @@ _Partition_by_median_guess_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_i
     _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
               (param_1,param_1 + lVar3,param_1 + lVar3 * 2,param_3);
     _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-              (puVar5 + -lVar3,puVar5,puVar5 + lVar3,param_3);
-    puVar8 = param_2 + (-1 - lVar3);
+              (_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
+    puVar7 = param_2 + (-1 - lVar3);
     _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-              (param_2 + lVar3 * -2 + -1,puVar8,param_2 + -1,param_3);
+              (param_2 + lVar3 * -2 + -1,puVar7,param_2 + -1,param_3);
     puVar4 = param_1 + lVar3;
   }
   _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-            (puVar4,puVar5,puVar8,param_3);
-  puVar8 = puVar5;
-  while (((param_1 < puVar8 && (bVar2 = (*param_3)((uint)puVar8[-1],(uint)*puVar8), !bVar2)) &&
-         (bVar2 = (*param_3)((uint)*puVar8,(uint)puVar8[-1]), !bVar2))) {
-    puVar8 = puVar8 + -1;
+            (puVar4,_Mid,puVar7,param_3);
+  puVar7 = _Mid;
+  while (((param_1 < puVar7 && (bVar2 = (*param_3)((uint)puVar7[-1],(uint)*puVar7), !bVar2)) &&
+         (bVar2 = (*param_3)((uint)*puVar7,(uint)puVar7[-1]), !bVar2))) {
+    puVar7 = puVar7 + -1;
   }
   do {
-    puVar5 = puVar5 + 1;
-    puVar4 = puVar5;
-    puVar6 = puVar8;
-    if ((param_2 <= puVar5) || (bVar2 = (*param_3)((uint)*puVar5,(uint)*puVar8), bVar2)) break;
-    bVar2 = (*param_3)((uint)*puVar8,(uint)*puVar5);
+    _Mid = _Mid + 1;
+    puVar4 = _Mid;
+    puVar5 = puVar7;
+    if ((param_2 <= _Mid) || (bVar2 = (*param_3)((uint)*_Mid,(uint)*puVar7), bVar2)) break;
+    bVar2 = (*param_3)((uint)*puVar7,(uint)*_Mid);
   } while (!bVar2);
 joined_r0x0001422e5087:
   do {
-    puVar7 = puVar8;
-    if (param_2 <= puVar5) {
+    puVar6 = puVar7;
+    if (param_2 <= _Mid) {
 joined_r0x0001422e50c2:
-      for (; param_1 < puVar8; puVar8 = puVar8 + -1) {
-        puVar7 = puVar7 + -1;
-        bVar2 = (*param_3)((uint)*puVar7,(uint)*puVar6);
+      for (; param_1 < puVar7; puVar7 = puVar7 + -1) {
+        puVar6 = puVar6 + -1;
+        bVar2 = (*param_3)((uint)*puVar6,(uint)*puVar5);
         if (!bVar2) {
-          bVar2 = (*param_3)((uint)*puVar6,(uint)*puVar7);
+          bVar2 = (*param_3)((uint)*puVar5,(uint)*puVar6);
           if (bVar2) break;
-          puVar6 = puVar6 + -1;
-          if (puVar6 != puVar7) {
-            uVar1 = *puVar6;
-            *puVar6 = *puVar7;
-            *puVar7 = uVar1;
+          puVar5 = puVar5 + -1;
+          if (puVar5 != puVar6) {
+            uVar1 = *puVar5;
+            *puVar5 = *puVar6;
+            *puVar6 = uVar1;
           }
         }
       }
-      if (puVar8 == param_1) {
-        if (puVar5 == param_2) {
-          __return_storage_ptr__->first = puVar6;
+      if (puVar7 == param_1) {
+        if (_Mid == param_2) {
+          __return_storage_ptr__->first = puVar5;
           __return_storage_ptr__->second = puVar4;
           return __return_storage_ptr__;
         }
-        if (puVar4 != puVar5) {
-          uVar1 = *puVar6;
-          *puVar6 = *puVar4;
+        if (puVar4 != _Mid) {
+          uVar1 = *puVar5;
+          *puVar5 = *puVar4;
           *puVar4 = uVar1;
         }
-        uVar1 = *puVar6;
-        *puVar6 = *puVar5;
-        *puVar5 = uVar1;
-        puVar5 = puVar5 + 1;
+        uVar1 = *puVar5;
+        *puVar5 = *_Mid;
+        *_Mid = uVar1;
+        _Mid = _Mid + 1;
         puVar4 = puVar4 + 1;
-        puVar6 = puVar6 + 1;
+        puVar5 = puVar5 + 1;
       }
       else {
-        puVar8 = puVar8 + -1;
-        if (puVar5 == param_2) {
-          puVar6 = puVar6 + -1;
-          if (puVar8 != puVar6) {
-            uVar1 = *puVar8;
-            *puVar8 = *puVar6;
-            *puVar6 = uVar1;
+        puVar7 = puVar7 + -1;
+        if (_Mid == param_2) {
+          puVar5 = puVar5 + -1;
+          if (puVar7 != puVar5) {
+            uVar1 = *puVar7;
+            *puVar7 = *puVar5;
+            *puVar5 = uVar1;
           }
-          uVar1 = *puVar6;
-          *puVar6 = puVar4[-1];
+          uVar1 = *puVar5;
+          *puVar5 = puVar4[-1];
           puVar4[-1] = uVar1;
           puVar4 = puVar4 + -1;
         }
         else {
-          uVar1 = *puVar5;
-          *puVar5 = *puVar8;
-          puVar5 = puVar5 + 1;
-          *puVar8 = uVar1;
+          uVar1 = *_Mid;
+          *_Mid = *puVar7;
+          _Mid = _Mid + 1;
+          *puVar7 = uVar1;
         }
       }
       goto joined_r0x0001422e5087;
     }
-    bVar2 = (*param_3)((uint)*puVar6,(uint)*puVar5);
+    bVar2 = (*param_3)((uint)*puVar5,(uint)*_Mid);
     if (!bVar2) {
-      bVar2 = (*param_3)((uint)*puVar5,(uint)*puVar6);
+      bVar2 = (*param_3)((uint)*_Mid,(uint)*puVar5);
       if (bVar2) goto joined_r0x0001422e50c2;
-      if (puVar4 != puVar5) {
+      if (puVar4 != _Mid) {
         uVar1 = *puVar4;
-        *puVar4 = *puVar5;
-        *puVar5 = uVar1;
+        *puVar4 = *_Mid;
+        *_Mid = uVar1;
       }
       puVar4 = puVar4 + 1;
     }
-    puVar5 = puVar5 + 1;
+    _Mid = _Mid + 1;
   } while( true );
 }
 
@@ -573,7 +576,7 @@ joined_r0x0001422e50c2:
 
 void __cdecl
 std::_Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-          (ushort *param_1,ushort *param_2,long64 param_3,_func___cdecl_bool_uint_uint *param_4)
+          (ushort *_First,ushort *_Last,long64 _Ideal,_func___cdecl_bool_uint_uint *_Pred)
 
 {
   ushort uVar1;
@@ -593,29 +596,29 @@ std::_Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_int,unsigned_int)
   ushort *local_res10;
   pair<unsigned_short_*,unsigned_short_*> local_48;
   
-  lVar9 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
+  lVar9 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
   do {
     lVar9 = lVar9 >> 1;
     if (lVar9 < 0x21) {
 LAB_1422e5423:
-      if (((1 < lVar9) && (param_1 != param_2)) && (puVar11 = param_1 + 1, puVar11 != param_2)) {
+      if (((1 < lVar9) && (_First != _Last)) && (puVar11 = _First + 1, puVar11 != _Last)) {
         _Size = 2;
         do {
           uVar1 = *puVar11;
           uVar5 = (uint)uVar1;
-          bVar8 = (*param_4)(uVar5,(uint)*param_1);
+          bVar8 = (*_Pred)(uVar5,(uint)*_First);
           if (bVar8) {
-            memmove(param_1 + 1,param_1,_Size);
-            *param_1 = uVar1;
+            memmove(_First + 1,_First,_Size);
+            *_First = uVar1;
           }
           else {
-            bVar8 = (*param_4)(uVar5,(uint)*(undefined2 *)((longlong)param_1 + (_Size - 2)));
-            puVar7 = (ushort *)((longlong)param_1 + (_Size - 2));
+            bVar8 = (*_Pred)(uVar5,(uint)*(undefined2 *)((longlong)_First + (_Size - 2)));
+            puVar7 = (ushort *)((longlong)_First + (_Size - 2));
             puVar4 = puVar11;
             while (puVar3 = puVar7, bVar8 != false) {
               *puVar4 = *puVar3;
-              bVar8 = (*param_4)(uVar5,(uint)puVar3[-1]);
+              bVar8 = (*_Pred)(uVar5,(uint)puVar3[-1]);
               puVar7 = puVar3 + -1;
               puVar4 = puVar3;
             }
@@ -623,42 +626,42 @@ LAB_1422e5423:
           }
           puVar11 = puVar11 + 1;
           _Size = _Size + 2;
-        } while (puVar11 != param_2);
+        } while (puVar11 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar9) {
-        uVar12 = (longlong)param_2 - (longlong)param_1 >> 1;
-        lVar9 = (longlong)param_2 - (longlong)param_1 >> 2;
+        uVar12 = (longlong)_Last - (longlong)_First >> 1;
+        lVar9 = (longlong)_Last - (longlong)_First >> 2;
         if (0 < lVar9) {
           lVar13 = (longlong)(uVar12 - 1) >> 1;
           do {
-            uVar1 = param_1[lVar9 + -1];
+            uVar1 = _First[lVar9 + -1];
             lVar9 = lVar9 + -1;
             lVar6 = lVar9;
             while (lVar6 < lVar13) {
               lVar2 = lVar6 * 2;
               lVar10 = lVar2 + 2;
-              bVar8 = (*param_4)((uint)param_1[lVar10],(uint)param_1[lVar2 + 1]);
+              bVar8 = (*_Pred)((uint)_First[lVar10],(uint)_First[lVar2 + 1]);
               if (bVar8) {
                 lVar10 = lVar2 + 1;
               }
-              param_1[lVar6] = param_1[lVar10];
+              _First[lVar6] = _First[lVar10];
               lVar6 = lVar10;
             }
             if ((lVar6 == lVar13) && ((uVar12 & 1) == 0)) {
-              param_1[lVar6] = param_1[uVar12 - 1];
+              _First[lVar6] = _First[uVar12 - 1];
               lVar6 = uVar12 - 1;
             }
             while (lVar9 < lVar6) {
               lVar10 = lVar6 + -1 >> 1;
-              bVar8 = (*param_4)((uint)param_1[lVar10],(uint)uVar1);
+              bVar8 = (*_Pred)((uint)_First[lVar10],(uint)uVar1);
               if (!bVar8) break;
-              param_1[lVar6] = param_1[lVar10];
+              _First[lVar6] = _First[lVar10];
               lVar6 = lVar10;
             }
-            param_1[lVar6] = uVar1;
+            _First[lVar6] = uVar1;
           } while (0 < lVar9);
         }
         if ((longlong)uVar12 < 2) {
@@ -668,37 +671,37 @@ LAB_1422e5423:
         do {
           if (1 < (longlong)uVar12) {
             local_res10 = (ushort *)CONCAT62(local_res10._2_6_,*puVar11);
-            *puVar11 = *param_1;
+            *puVar11 = *_First;
             _Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-                      (param_1,0,(longlong)puVar11 - (longlong)param_1 >> 1,(ushort *)&local_res10,
-                       param_4);
+                      (_First,0,(longlong)puVar11 - (longlong)_First >> 1,(ushort *)&local_res10,
+                       _Pred);
           }
           puVar11 = puVar11 + -1;
-          uVar12 = (2 - (longlong)param_1) + (longlong)puVar11 >> 1;
+          uVar12 = (2 - (longlong)_First) + (longlong)puVar11 >> 1;
         } while (1 < (longlong)uVar12);
         return;
       }
       goto LAB_1422e5423;
     }
     _Partition_by_median_guess_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-              (&local_48,param_1,param_2,param_4);
+              (&local_48,_First,_Last,_Pred);
     puVar4 = local_48.second;
     puVar11 = local_48.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_48.first - (longlong)param_1 & 0xfffffffffffffffeU) <
-        (longlong)((longlong)param_2 - (longlong)local_48.second & 0xfffffffffffffffeU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_48.first - (longlong)_First & 0xfffffffffffffffeU) <
+        (longlong)((longlong)_Last - (longlong)local_48.second & 0xfffffffffffffffeU)) {
       _Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-                (param_1,local_48.first,param_3,param_4);
-      param_1 = puVar4;
-      puVar11 = param_2;
+                (_First,local_48.first,_Ideal,_Pred);
+      _First = puVar4;
+      puVar11 = _Last;
     }
     else {
       _Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-                (local_48.second,param_2,param_3,param_4);
+                (local_48.second,_Last,_Ideal,_Pred);
       local_res10 = puVar11;
     }
-    lVar9 = (longlong)puVar11 - (longlong)param_1;
-    param_2 = puVar11;
+    lVar9 = (longlong)puVar11 - (longlong)_First;
+    _Last = puVar11;
   } while( true );
 }
 
@@ -709,7 +712,7 @@ LAB_1422e5423:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl Material_ComparePixelShader(MaterialTechnique *param_1,MaterialTechnique *param_2)
+int __cdecl Material_ComparePixelShader(MaterialTechnique *technique0,MaterialTechnique *technique1)
 
 {
   uint uVar1;
@@ -719,37 +722,37 @@ int __cdecl Material_ComparePixelShader(MaterialTechnique *param_1,MaterialTechn
   ulonglong uVar5;
   MaterialSerializedShader *pMVar6;
   
-  if (param_1 == (MaterialTechnique *)0x0) {
+  if (technique0 == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                        0xfaa,ASSERT_TYPE_ASSERT,"(technique0)","%s");
   }
-  if (param_2 == (MaterialTechnique *)0x0) {
+  if (technique1 == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                        0xfab,ASSERT_TYPE_ASSERT,"(technique1)","%s");
   }
   uVar5 = 0;
   pMVar3 = (MaterialSerializedShader *)0x0;
-  if (param_1->pipelineStateInputLayoutCount != 0) {
+  if (technique0->pipelineStateInputLayoutCount != 0) {
     do {
-      pMVar3 = param_1->pipelineStates[uVar5].serializedShaders[0];
+      pMVar3 = technique0->pipelineStates[uVar5].serializedShaders[0];
       if (pMVar3 != (MaterialSerializedShader *)0x0) break;
       bVar4 = (char)uVar5 + 1;
       uVar5 = (ulonglong)bVar4;
       pMVar3 = (MaterialSerializedShader *)0x0;
-    } while (bVar4 < param_1->pipelineStateInputLayoutCount);
+    } while (bVar4 < technique0->pipelineStateInputLayoutCount);
   }
   uVar5 = 0;
   pMVar6 = (MaterialSerializedShader *)0x0;
-  if (param_2->pipelineStateInputLayoutCount != 0) {
+  if (technique1->pipelineStateInputLayoutCount != 0) {
     do {
-      pMVar6 = param_2->pipelineStates[uVar5].serializedShaders[0];
+      pMVar6 = technique1->pipelineStates[uVar5].serializedShaders[0];
       if (pMVar6 != (MaterialSerializedShader *)0x0) break;
       bVar4 = (char)uVar5 + 1;
       uVar5 = (ulonglong)bVar4;
       pMVar6 = (MaterialSerializedShader *)0x0;
-    } while (bVar4 < param_2->pipelineStateInputLayoutCount);
+    } while (bVar4 < technique1->pipelineStateInputLayoutCount);
   }
   if (pMVar3 == (MaterialSerializedShader *)0x0) {
     return -(uint)(pMVar6 != (MaterialSerializedShader *)0x0);
@@ -782,7 +785,7 @@ int __cdecl Material_ComparePixelShader(MaterialTechnique *param_1,MaterialTechn
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Material_Compare(uint param_1,uint param_2)
+bool __cdecl Material_Compare(uint mtlIndex0,uint mtlIndex1)
 
 {
   byte bVar1;
@@ -791,10 +794,10 @@ bool __cdecl Material_Compare(uint param_1,uint param_2)
   int iVar4;
   uint uVar5;
   uint uVar6;
-  Material *pMVar7;
-  Material *pMVar8;
-  byte *pbVar9;
-  longlong lVar10;
+  Material *mtl0;
+  Material *mtl1;
+  byte *pbVar7;
+  longlong lVar8;
   MaterialTechnique *local_38;
   MaterialTechnique *local_30;
   MaterialTechnique *local_28;
@@ -802,50 +805,50 @@ bool __cdecl Material_Compare(uint param_1,uint param_2)
   MaterialTechniqueSet *local_18;
   longlong *local_10;
   
-  pMVar7 = DB_GetMaterialAtIndex(param_1);
-  pMVar8 = DB_GetMaterialAtIndex(param_2);
-  if (pMVar7 == (Material *)0x0) {
+  mtl0 = DB_GetMaterialAtIndex(mtlIndex0);
+  mtl1 = DB_GetMaterialAtIndex(mtlIndex1);
+  if (mtl0 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                        0xffb,ASSERT_TYPE_ASSERT,"(mtl0)","%s");
   }
-  if (pMVar8 == (Material *)0x0) {
+  if (mtl1 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                        0xffc,ASSERT_TYPE_ASSERT,"(mtl1)","%s");
   }
-  if (param_1 < 0x800) {
-    return param_2 <= param_1;
+  if (mtlIndex0 < 0x800) {
+    return mtlIndex1 <= mtlIndex0;
   }
-  if (param_2 < 0x800) {
+  if (mtlIndex1 < 0x800) {
     return true;
   }
-  iVar4 = Material_CompareBySortKeyAndTechnique(pMVar7,pMVar8,&local_18,&local_38,&local_28);
+  iVar4 = Material_CompareBySortKeyAndTechnique(mtl0,mtl1,&local_18,&local_38,&local_28);
   if (iVar4 != 0) {
     return iVar4 < 0;
   }
-  uVar5 = Material_GetPrepassType(pMVar7);
-  uVar6 = Material_GetPrepassType(pMVar8);
+  uVar5 = Material_GetPrepassType(mtl0);
+  uVar6 = Material_GetPrepassType(mtl1);
   uVar5 = uVar5 - uVar6;
   if (uVar5 == 0) {
-    bVar2 = Material_IsOpaque(pMVar7);
-    bVar3 = Material_IsOpaque(pMVar8);
+    bVar2 = Material_IsOpaque(mtl0);
+    bVar3 = Material_IsOpaque(mtl1);
     uVar6 = (uint)bVar3 - (uint)bVar2;
     if (uVar6 != 0) goto LAB_1422e585c;
-    bVar2 = Material_IsAlphaTest(pMVar7);
-    bVar3 = Material_IsAlphaTest(pMVar8);
+    bVar2 = Material_IsAlphaTest(mtl0);
+    bVar3 = Material_IsAlphaTest(mtl1);
     iVar4 = (uint)bVar3 - (uint)bVar2;
     if (iVar4 == 0) {
-      bVar2 = Material_IsCard(pMVar7);
-      bVar3 = Material_IsCard(pMVar8);
+      bVar2 = Material_IsCard(mtl0);
+      bVar3 = Material_IsCard(mtl1);
       iVar4 = (uint)bVar3 - (uint)bVar2;
       if (iVar4 == 0) {
-        bVar2 = Material_IsDoubleSided(pMVar7);
-        bVar3 = Material_IsDoubleSided(pMVar8);
+        bVar2 = Material_IsDoubleSided(mtl0);
+        bVar3 = Material_IsDoubleSided(mtl1);
         uVar6 = (uint)bVar3 - (uint)bVar2;
         if (uVar6 != 0) goto LAB_1422e585c;
-        bVar2 = Material_HasDisplacement(pMVar7);
-        bVar3 = Material_HasDisplacement(pMVar8);
+        bVar2 = Material_HasDisplacement(mtl0);
+        bVar3 = Material_HasDisplacement(mtl1);
         iVar4 = (uint)bVar3 - (uint)bVar2;
         if (iVar4 != 0) goto LAB_1422e587e;
         if (local_38 == (MaterialTechnique *)0x0) {
@@ -883,15 +886,15 @@ joined_r0x0001422e595d:
         }
         uVar5 = 0;
         if ((local_18 != (MaterialTechniqueSet *)0x0) && (local_10 != (longlong *)0x0)) {
-          pbVar9 = (byte *)local_18->name;
-          lVar10 = *local_10 - (longlong)pbVar9;
+          pbVar7 = (byte *)local_18->name;
+          lVar8 = *local_10 - (longlong)pbVar7;
           do {
-            bVar1 = *pbVar9;
-            if (bVar1 != pbVar9[lVar10]) {
-              uVar6 = -(uint)(bVar1 < pbVar9[lVar10]) | 1;
+            bVar1 = *pbVar7;
+            if (bVar1 != pbVar7[lVar8]) {
+              uVar6 = -(uint)(bVar1 < pbVar7[lVar8]) | 1;
               break;
             }
-            pbVar9 = pbVar9 + 1;
+            pbVar7 = pbVar7 + 1;
             uVar6 = uVar5;
           } while (bVar1 != 0);
           if (uVar6 != 0) {
@@ -899,20 +902,20 @@ LAB_1422e585c:
             return SUB41(uVar6 >> 0x1f,0);
           }
         }
-        if (pMVar7 == pMVar8) {
+        if (mtl0 == mtl1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp"
                              ,0x10c9,ASSERT_TYPE_ASSERT,"(mtl0 != mtl1)","%s\n\tmtl0:%s");
         }
-        pbVar9 = (byte *)pMVar7->name;
-        lVar10 = (longlong)pMVar8->name - (longlong)pbVar9;
+        pbVar7 = (byte *)mtl0->name;
+        lVar8 = (longlong)mtl1->name - (longlong)pbVar7;
         do {
-          bVar1 = *pbVar9;
-          if (bVar1 != pbVar9[lVar10]) {
-            uVar5 = -(uint)(bVar1 < pbVar9[lVar10]) | 1;
+          bVar1 = *pbVar7;
+          if (bVar1 != pbVar7[lVar8]) {
+            uVar5 = -(uint)(bVar1 < pbVar7[lVar8]) | 1;
             break;
           }
-          pbVar9 = pbVar9 + 1;
+          pbVar7 = pbVar7 + 1;
         } while (bVar1 != 0);
         if (uVar5 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -941,20 +944,20 @@ LAB_1422e5a50:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl MaterialHandle_Compare(Material *param_1,Material *param_2)
+bool __cdecl MaterialHandle_Compare(Material *mtl0,Material *mtl1)
 
 {
   bool bVar1;
-  uint uVar2;
-  uint uVar3;
-  Material *pMVar4;
-  Material *pMVar5;
+  uint mtlIndex0;
+  uint mtlIndex1;
+  Material *material;
+  Material *material_00;
   
-  pMVar4 = Material_FromHandle(param_1);
-  pMVar5 = Material_FromHandle(param_2);
-  uVar2 = DB_GetMaterialIndex(pMVar4);
-  uVar3 = DB_GetMaterialIndex(pMVar5);
-  bVar1 = Material_Compare(uVar2,uVar3);
+  material = Material_FromHandle(mtl0);
+  material_00 = Material_FromHandle(mtl1);
+  mtlIndex0 = DB_GetMaterialIndex(material);
+  mtlIndex1 = DB_GetMaterialIndex(material_00);
+  bVar1 = Material_Compare(mtlIndex0,mtlIndex1);
   return bVar1;
 }
 
@@ -978,7 +981,8 @@ bool __cdecl MaterialHandle_Compare(Material *param_1,Material *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Material_SortInternal(ushort *param_1,uchar *param_2,uint param_3)
+void __cdecl
+Material_SortInternal(ushort *sortedMaterials,uchar *sortedMaterialKeys,uint materialCount)
 
 {
   ulong64 *puVar1;
@@ -986,40 +990,41 @@ void __cdecl Material_SortInternal(ushort *param_1,uchar *param_2,uint param_3)
   ulonglong uVar3;
   bool bVar4;
   uint uVar5;
-  Material *pMVar6;
-  ulonglong uVar7;
-  uint uVar8;
+  Material *material;
+  ulonglong uVar6;
+  uint uVar7;
   
   Com_Printf(8,
              "Sort %d materials for game world %s. New/Removed/Patched Material count = %d/%d/%d\n")
   ;
   std::_Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-            (param_1,param_1 + param_3,(ulonglong)param_3,Material_Compare);
-  uVar8 = 0;
-  if (param_3 != 0) {
+            (sortedMaterials,sortedMaterials + materialCount,(ulonglong)materialCount,
+             Material_Compare);
+  uVar7 = 0;
+  if (materialCount != 0) {
     do {
-      pMVar6 = DB_GetMaterialAtIndex((uint)*param_1);
-      (pMVar6->drawSurf).packed.p1 = 0;
-      (pMVar6->drawSurf).packed.p0 = 0;
-      uVar5 = Material_GetPrepassType(pMVar6);
-      puVar1 = &(pMVar6->drawSurf).packed.p1;
+      material = DB_GetMaterialAtIndex((uint)*sortedMaterials);
+      (material->drawSurf).packed.p1 = 0;
+      (material->drawSurf).packed.p0 = 0;
+      uVar5 = Material_GetPrepassType(material);
+      puVar1 = &(material->drawSurf).packed.p1;
       *puVar1 = *puVar1 & 0xffffffffffe7ffff;
-      puVar1 = &(pMVar6->drawSurf).packed.p1;
+      puVar1 = &(material->drawSurf).packed.p1;
       *puVar1 = *puVar1 | (ulonglong)(uVar5 & 3) << 0x13;
-      bVar4 = Material_HasDisplacement(pMVar6);
-      uVar3 = (pMVar6->drawSurf).packed.p1;
-      uVar7 = uVar3 & 0xfffffffffff8ffff;
+      bVar4 = Material_HasDisplacement(material);
+      uVar3 = (material->drawSurf).packed.p1;
+      uVar6 = uVar3 & 0xfffffffffff8ffff;
       if (bVar4) {
-        uVar7 = uVar3 & 0xfffffffffffbffff | 0x30000;
+        uVar6 = uVar3 & 0xfffffffffffbffff | 0x30000;
       }
-      (pMVar6->drawSurf).packed.p1 = uVar7;
-      (pMVar6->drawSurf).packed.p0 =
-           (pMVar6->drawSurf).packed.p0 ^
-           ((longlong)(int)~(pMVar6->surfaceFlags >> 0x12) << 0x3c ^ (pMVar6->drawSurf).packed.p0) &
-           0x1000000000000000;
-      (pMVar6->drawSurf).packed.p1 =
-           (ulonglong)(pMVar6->surfaceFlags >> 0x1b & 1) << 0x16 | uVar7 & 0xffffffffffbfffff;
-      if (0x3f < pMVar6->sortKey) {
+      (material->drawSurf).packed.p1 = uVar6;
+      (material->drawSurf).packed.p0 =
+           (material->drawSurf).packed.p0 ^
+           ((longlong)(int)~(material->surfaceFlags >> 0x12) << 0x3c ^
+           (material->drawSurf).packed.p0) & 0x1000000000000000;
+      (material->drawSurf).packed.p1 =
+           (ulonglong)(material->surfaceFlags >> 0x1b & 1) << 0x16 | uVar6 & 0xffffffffffbfffff;
+      if (0x3f < material->sortKey) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf_inline.h",0x17
                            ,ASSERT_TYPE_ASSERT,
@@ -1027,29 +1032,29 @@ void __cdecl Material_SortInternal(ushort *param_1,uchar *param_2,uint param_3)
                            "material->sortKey doesn\'t index 1 << MTL_SORT_PRIMARY_SORT_KEY_BITS\n\t%i not in [0, %i)"
                           );
       }
-      bVar2 = pMVar6->sortKey;
+      bVar2 = material->sortKey;
       if (0x3f < bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                            0x1126,ASSERT_TYPE_ASSERT,"( sortKey ) < ( ( 1 << 6 ) )",
                            "%s < %s\n\t%i, %i");
       }
-      puVar1 = &(pMVar6->drawSurf).packed.p1;
+      puVar1 = &(material->drawSurf).packed.p1;
       *puVar1 = *puVar1 & 0xfffffffe07ffffff;
-      puVar1 = &(pMVar6->drawSurf).packed.p1;
+      puVar1 = &(material->drawSurf).packed.p1;
       *puVar1 = *puVar1 | (ulonglong)(bVar2 & 0x3f) << 0x1b;
-      if (s_sortIndexHighwatermark < uVar8) {
-        s_sortIndexHighwatermark = uVar8;
+      if (s_sortIndexHighwatermark < uVar7) {
+        s_sortIndexHighwatermark = uVar7;
       }
-      if (0xaffe < uVar8) {
+      if (0xaffe < uVar7) {
         Sys_Error((ObfuscateErrorText)0x14441bff8);
       }
-      (pMVar6->drawSurf).fields.materialSortedIndex = (ushort)uVar8;
-      param_1 = param_1 + 1;
-      *param_2 = bVar2;
-      uVar8 = uVar8 + 1;
-      param_2 = param_2 + 1;
-    } while (uVar8 < param_3);
+      (material->drawSurf).fields.materialSortedIndex = (ushort)uVar7;
+      sortedMaterials = sortedMaterials + 1;
+      *sortedMaterialKeys = bVar2;
+      uVar7 = uVar7 + 1;
+      sortedMaterialKeys = sortedMaterialKeys + 1;
+    } while (uVar7 < materialCount);
   }
   return;
 }
@@ -1085,7 +1090,8 @@ void __cdecl Material_SortInternal(ushort *param_1,uchar *param_2,uint param_3)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Material_SortCheckInternal(ushort *param_1,uchar *param_2,uint param_3)
+void __cdecl
+Material_SortCheckInternal(ushort *sortedMaterials,uchar *sortedMaterialKeys,uint materialCount)
 
 {
   byte bVar1;
@@ -1103,10 +1109,10 @@ void __cdecl Material_SortCheckInternal(ushort *param_1,uchar *param_2,uint para
   uint uVar13;
   
   uVar7 = 0;
-  uVar13 = param_3 - 0x800;
-  puVar11 = param_1 + uVar13;
-  if ((param_1 != puVar11) && (puVar9 = param_1 + 1, puVar9 != puVar11)) {
-    lVar10 = (longlong)param_1 - (longlong)puVar9;
+  uVar13 = materialCount - 0x800;
+  puVar11 = sortedMaterials + uVar13;
+  if ((sortedMaterials != puVar11) && (puVar9 = sortedMaterials + 1, puVar9 != puVar11)) {
+    lVar10 = (longlong)sortedMaterials - (longlong)puVar9;
     do {
       bVar4 = Material_Compare((uint)*puVar9,(uint)*(ushort *)(lVar10 + (longlong)puVar9));
       if (bVar4) {
@@ -1114,8 +1120,8 @@ void __cdecl Material_SortCheckInternal(ushort *param_1,uchar *param_2,uint para
           Com_Printf(8,
                      "Sort %d materials for game world %s. New/Removed/Patched Material count = %d/%d/%d\n"
                     );
-          puVar11 = param_1;
-          if (param_3 != 0x801) {
+          puVar11 = sortedMaterials;
+          if (materialCount != 0x801) {
             do {
               DB_GetMaterialAtIndex((uint)puVar11[1]);
               DB_GetMaterialAtIndex((uint)*puVar11);
@@ -1125,13 +1131,13 @@ void __cdecl Material_SortCheckInternal(ushort *param_1,uchar *param_2,uint para
                 uVar7 = 0;
                 if (uVar13 != 0) {
                   do {
-                    pMVar5 = DB_GetMaterialAtIndex((uint)*param_1);
+                    pMVar5 = DB_GetMaterialAtIndex((uint)*sortedMaterials);
                     if ((pMVar5 != (Material *)0x0) &&
                        (pMVar5->techniqueSet != (MaterialTechniqueSet *)0x0)) {
                       Com_Printf(8,"MtlIndex %05d, %s, techset %s, key %d\n");
                     }
                     uVar7 = uVar7 + 1;
-                    param_1 = param_1 + 1;
+                    sortedMaterials = sortedMaterials + 1;
                   } while (uVar7 < uVar13);
                 }
                     /* WARNING: Subroutine does not return */
@@ -1142,7 +1148,7 @@ void __cdecl Material_SortCheckInternal(ushort *param_1,uchar *param_2,uint para
               }
               uVar7 = uVar7 + 1;
               puVar11 = puVar11 + 1;
-            } while (uVar7 < param_3 - 0x801);
+            } while (uVar7 < materialCount - 0x801);
           }
         }
         break;
@@ -1154,7 +1160,7 @@ void __cdecl Material_SortCheckInternal(ushort *param_1,uchar *param_2,uint para
   uVar12 = uVar8;
   if (uVar13 != 0) {
     do {
-      pMVar5 = DB_GetMaterialAtIndex((uint)*param_1);
+      pMVar5 = DB_GetMaterialAtIndex((uint)*sortedMaterials);
       if (pMVar5 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
@@ -1211,7 +1217,7 @@ void __cdecl Material_SortCheckInternal(ushort *param_1,uchar *param_2,uint para
       }
       if ((pMVar5->drawSurf).fields.materialSortedIndex == uVar12) {
 LAB_1422e7525:
-        if (*param_2 != bVar1) {
+        if (*sortedMaterialKeys != bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp"
                              ,0x11f8,ASSERT_TYPE_ASSERT,
@@ -1238,8 +1244,8 @@ LAB_1422e7525:
                         );
       }
       uVar8 = (ulonglong)(uVar7 + 1);
-      param_1 = param_1 + 1;
-      param_2 = param_2 + 1;
+      sortedMaterials = sortedMaterials + 1;
+      sortedMaterialKeys = sortedMaterialKeys + 1;
       uVar12 = uVar12 + 1;
     } while (uVar7 + 1 < uVar13);
   }
@@ -1382,12 +1388,12 @@ void __cdecl Material_SetSortKeyRangesCheck(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Material_Sort_Callback(XAssetHeader param_1,void *param_2)
+void __cdecl Material_Sort_Callback(XAssetHeader header,void *data)
 
 {
   uint uVar1;
   
-  uVar1 = DB_GetMaterialIndex(param_1.material);
+  uVar1 = DB_GetMaterialIndex(header.material);
   rgp.sortedMaterials[rgp.materialCount] = (ushort)uVar1;
   rgp.materialCount = rgp.materialCount + 1;
   return;
@@ -1571,51 +1577,52 @@ ulong64 __cdecl Material_GenerateFFValidationHash(void)
 
 {
   char *pcVar1;
+  ulong64 seed;
   ulong64 uVar2;
-  ulong64 uVar3;
-  uint uVar4;
-  uint uVar5;
+  uint codeTexture;
+  uint codeConstant;
   
-  uVar4 = 0;
-  uVar2 = 0;
-  uVar5 = 0;
+  codeTexture = 0;
+  seed = 0;
+  codeConstant = 0;
   do {
-    pcVar1 = R_GetCodeConstantName(uVar5);
-    uVar3 = 0xffffffffffffffff;
+    pcVar1 = R_GetCodeConstantName(codeConstant);
+    uVar2 = 0xffffffffffffffff;
     do {
-      uVar3 = uVar3 + 1;
-    } while (pcVar1[uVar3] != '\0');
-    uVar2 = CoD_XXH64(pcVar1,uVar3,uVar2);
-    uVar5 = uVar5 + 1;
-  } while ((int)uVar5 < 0xae);
+      uVar2 = uVar2 + 1;
+    } while (pcVar1[uVar2] != '\0');
+    seed = CoD_XXH64(pcVar1,uVar2,seed);
+    codeConstant = codeConstant + 1;
+  } while ((int)codeConstant < 0xae);
   do {
-    pcVar1 = R_GetCodeTextureName(uVar4);
-    uVar3 = 0xffffffffffffffff;
+    pcVar1 = R_GetCodeTextureName(codeTexture);
+    uVar2 = 0xffffffffffffffff;
     do {
-      uVar3 = uVar3 + 1;
-    } while (pcVar1[uVar3] != '\0');
-    uVar2 = CoD_XXH64(pcVar1,uVar3,uVar2);
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 0x56);
-  return uVar2;
+      uVar2 = uVar2 + 1;
+    } while (pcVar1[uVar2] != '\0');
+    seed = CoD_XXH64(pcVar1,uVar2,seed);
+    codeTexture = codeTexture + 1;
+  } while (codeTexture < 0x56);
+  return seed;
 }
 
 
 // 1422E64A0  Material_GetPackedAtlasDataSize  (gfx_d3d/r_material_load_obj.cpp:4787)
 
-ulong64 __cdecl Material_GetPackedAtlasDataSize(uint param_1)
+ulong64 __cdecl Material_GetPackedAtlasDataSize(uint framesCount)
 
 {
-  return (ulonglong)param_1 * 0x18 + 0xc;
+  return (ulonglong)framesCount * 0x18 + 0xc;
 }
 
 
 // 1422E64C0  Material_GetPackedAtlasFrame  (gfx_d3d/r_material_load_obj.cpp:4793)
 
-MaterialPackedAtlasFrame * __cdecl Material_GetPackedAtlasFrame(void *param_1,uint param_2)
+MaterialPackedAtlasFrame * __cdecl
+Material_GetPackedAtlasFrame(void *packedAtlasData,uint frameIndex)
 
 {
-  if (*(ushort *)param_1 <= param_2) {
+  if (*(ushort *)packedAtlasData <= frameIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                        0x12bb,ASSERT_TYPE_ASSERT,
@@ -1623,16 +1630,17 @@ MaterialPackedAtlasFrame * __cdecl Material_GetPackedAtlasFrame(void *param_1,ui
                        "frameIndex doesn\'t index packedAtlasHeader->framesCount\n\t%i not in [0, %i)"
                       );
   }
-  return (MaterialPackedAtlasFrame *)((longlong)param_1 + (ulonglong)param_2 * 0x18 + 0xc);
+  return (MaterialPackedAtlasFrame *)
+         ((longlong)packedAtlasData + (ulonglong)frameIndex * 0x18 + 0xc);
 }
 
 
 // 1422E66C0  Material_GetTextureLayerIndexFromID  (gfx_d3d/r_material_load_obj.cpp:4989)
 
-uchar __cdecl Material_GetTextureLayerIndexFromID(uchar param_1)
+uchar __cdecl Material_GetTextureLayerIndexFromID(uchar textureID)
 
 {
-  if (0xa5 < param_1) {
+  if (0xa5 < textureID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_load_obj.cpp",
                        0x137e,ASSERT_TYPE_ASSERT,
@@ -1641,6 +1649,6 @@ uchar __cdecl Material_GetTextureLayerIndexFromID(uchar param_1)
                        "textureID doesn\'t index ARRAY_COUNT( s_materialTextureLayerIndex )\n\t%i not in [0, %i)"
                       );
   }
-  return ""[param_1];
+  return ""[textureID];
 }
 

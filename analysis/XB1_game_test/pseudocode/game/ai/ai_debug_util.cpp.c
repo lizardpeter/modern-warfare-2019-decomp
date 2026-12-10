@@ -21,8 +21,7 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl
-DebugDrawEntVec(vec3_t *param_1,vec4_t *param_2,int param_3,float param_4,float param_5)
+void __cdecl DebugDrawEntVec(vec3_t *vec,vec4_t *color,int entnum,float scale,float zOffset)
 
 {
   int iVar1;
@@ -35,18 +34,18 @@ DebugDrawEntVec(vec3_t *param_1,vec4_t *param_2,int param_3,float param_4,float 
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  iVar1 = G_IsEntityInUse(param_3);
+  iVar1 = G_IsEntityInUse(entnum);
   if (iVar1 != 0) {
-    fStack_54 = (float)((ulonglong)*(undefined8 *)param_1 >> 0x20);
-    local_48.v[2] = param_5;
-    local_48._0_8_ = *(undefined8 *)&g_entities[param_3].r.currentOrigin;
+    fStack_54 = (float)((ulonglong)*(undefined8 *)vec >> 0x20);
+    local_48.v[2] = zOffset;
+    local_48._0_8_ = *(undefined8 *)&g_entities[entnum].r.currentOrigin;
     auVar2._8_8_ = 0;
     auVar2._0_8_ = local_48._0_8_;
     auVar2 = vshufps_avx(auVar2,auVar2,0x55);
-    local_50 = param_5 + param_1->v[2];
-    fStack_54 = param_4 * fStack_54 + auVar2._0_4_;
-    local_58 = (float)*(undefined8 *)param_1 * param_4 + (float)local_48._0_8_;
-    G_DebugLineWithDuration(&local_48,(vec3_t *)&local_58,param_2,1,1);
+    local_50 = zOffset + vec->v[2];
+    fStack_54 = scale * fStack_54 + auVar2._0_4_;
+    local_58 = (float)*(undefined8 *)vec * scale + (float)local_48._0_8_;
+    G_DebugLineWithDuration(&local_48,(vec3_t *)&local_58,color,1,1);
   }
   return;
 }
@@ -71,8 +70,7 @@ DebugDrawEntVec(vec3_t *param_1,vec4_t *param_2,int param_3,float param_4,float 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl
-DebugDrawEntVec(vec3_t *param_1,vec4_t *param_2,gentity_s *param_3,float param_4,float param_5)
+void __cdecl DebugDrawEntVec(vec3_t *vec,vec4_t *color,gentity_s *ent,float scale,float zOffset)
 
 {
   undefined1 auVar1 [16];
@@ -84,16 +82,16 @@ DebugDrawEntVec(vec3_t *param_1,vec4_t *param_2,gentity_s *param_3,float param_4
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  local_28._0_8_ = *(undefined8 *)&(param_3->r).currentOrigin;
+  local_28._0_8_ = *(undefined8 *)&(ent->r).currentOrigin;
   auVar1._8_8_ = 0;
   auVar1._0_8_ = local_28._0_8_;
-  fStack_34 = (float)((ulonglong)*(undefined8 *)param_1 >> 0x20);
+  fStack_34 = (float)((ulonglong)*(undefined8 *)vec >> 0x20);
   auVar1 = vshufps_avx(auVar1,auVar1,0x55);
-  local_30 = param_5 + param_1->v[2];
-  local_28.v[2] = param_5;
-  fStack_34 = param_4 * fStack_34 + auVar1._0_4_;
-  local_38 = (float)*(undefined8 *)param_1 * param_4 + (float)local_28._0_8_;
-  G_DebugLineWithDuration(&local_28,(vec3_t *)&local_38,param_2,1,1);
+  local_30 = zOffset + vec->v[2];
+  local_28.v[2] = zOffset;
+  fStack_34 = scale * fStack_34 + auVar1._0_4_;
+  local_38 = (float)*(undefined8 *)vec * scale + (float)local_28._0_8_;
+  G_DebugLineWithDuration(&local_28,(vec3_t *)&local_38,color,1,1);
   return;
 }
 

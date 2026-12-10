@@ -16,16 +16,16 @@ PatchesRegNode * __cdecl hkReflect::Detail::PatchesRegNode::getFirstLocalEntry(v
 // global singleton 1564aeef8 HighGlobal RefPtrNoDtor<hkReflect::Version::PatchRegistry> (8)
 // global singleton 1564ae408 HighGlobal RefPtrNoDtor<hkReflect::Detail::BuiltinTypeReg> (8)
 
-hkResult __cdecl hkReflect::Detail::PatchesRegNode::addToBuiltinRegistry(void *param_1)
+hkResult __cdecl hkReflect::Detail::PatchesRegNode::addToBuiltinRegistry(void *__formal)
 
 {
-  PatchesRegNode *pPVar1;
+  PatchesRegNode *originalHead;
   
   if ((Version::PatchRegistry::singleton != (RefPtrNoDtor<hkReflect::Version::PatchRegistry>)0x0) &&
      (BuiltinTypeReg::singleton != (RefPtrNoDtor<hkReflect::Detail::BuiltinTypeReg>)0x0)) {
-    pPVar1 = getFirstLocalEntry();
-    if (pPVar1 != (PatchesRegNode *)0x0) {
-      addToBuiltinRegistry(pPVar1);
+    originalHead = getFirstLocalEntry();
+    if (originalHead != (PatchesRegNode *)0x0) {
+      addToBuiltinRegistry(originalHead);
     }
     return (hkResult)0;
   }
@@ -36,15 +36,15 @@ hkResult __cdecl hkReflect::Detail::PatchesRegNode::addToBuiltinRegistry(void *p
 // 142C1BA50  removeFromBuiltinRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkpatchesregnode.hxx:43)
 // global singleton 1564aeef8 HighGlobal RefPtrNoDtor<hkReflect::Version::PatchRegistry> (8)
 
-hkResult __cdecl hkReflect::Detail::PatchesRegNode::removeFromBuiltinRegistry(void *param_1)
+hkResult __cdecl hkReflect::Detail::PatchesRegNode::removeFromBuiltinRegistry(void *__formal)
 
 {
-  PatchesRegNode *pPVar1;
+  PatchesRegNode *originalHead;
   
   if (Version::PatchRegistry::singleton != (RefPtrNoDtor<hkReflect::Version::PatchRegistry>)0x0) {
-    pPVar1 = getFirstLocalEntry();
-    if (pPVar1 != (PatchesRegNode *)0x0) {
-      removeFromBuiltinRegistry(pPVar1);
+    originalHead = getFirstLocalEntry();
+    if (originalHead != (PatchesRegNode *)0x0) {
+      removeFromBuiltinRegistry(originalHead);
     }
     return (hkResult)0;
   }

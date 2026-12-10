@@ -42,8 +42,8 @@ hclBendStiffnessConstraintSet::hclBendStiffnessConstraintSet(hclBendStiffnessCon
 // 142D194F0  solveBendStiffness  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/constraint/bendstiffness/hclbendstiffnessconstraintset.cpp:38)
 
 void __cdecl
-solveBendStiffness(int param_1,hkVector4f *param_2,ParticleData *param_3,void *param_4,
-                  hkSimdFloat32 *param_5)
+solveBendStiffness(int batchSize,hkVector4f *positions,ParticleData *datas,void *linkData,
+                  hkSimdFloat32 *constraintStiffness)
 
 {
   hkVector4f *phVar1;
@@ -76,9 +76,9 @@ solveBendStiffness(int param_1,hkVector4f *param_2,ParticleData *param_3,void *p
   float fVar28;
   float fVar29;
   
-  if (0 < param_1) {
-    lVar21 = (longlong)param_1;
-    puVar20 = (ushort *)((longlong)param_4 + 0x1a);
+  if (0 < batchSize) {
+    lVar21 = (longlong)batchSize;
+    puVar20 = (ushort *)((longlong)linkData + 0x1a);
     do {
       fVar5 = *(float *)(puVar20 + -0xd);
       fVar6 = *(float *)(puVar20 + -0xb);
@@ -88,19 +88,19 @@ solveBendStiffness(int param_1,hkVector4f *param_2,ParticleData *param_3,void *p
       uVar14 = *puVar20;
       uVar15 = puVar20[1];
       uVar16 = puVar20[2];
-      phVar1 = param_2 + uVar13;
-      phVar2 = param_2 + uVar14;
-      fVar9 = param_3[uVar14].m_invMass;
-      fVar10 = param_3[uVar15].m_invMass;
-      fVar11 = param_3[uVar16].m_invMass;
-      phVar3 = param_2 + uVar15;
-      phVar4 = param_2 + uVar16;
+      phVar1 = positions + uVar13;
+      phVar2 = positions + uVar14;
+      fVar9 = datas[uVar14].m_invMass;
+      fVar10 = datas[uVar15].m_invMass;
+      fVar11 = datas[uVar16].m_invMass;
+      phVar3 = positions + uVar15;
+      phVar4 = positions + uVar16;
       fVar25 = *(float *)(puVar20 + -5);
-      fVar22 = fVar25 * (param_5->m_real).m128_f32[0];
-      fVar23 = fVar25 * (param_5->m_real).m128_f32[1];
-      fVar24 = fVar25 * (param_5->m_real).m128_f32[2];
-      fVar25 = fVar25 * (param_5->m_real).m128_f32[3];
-      fVar12 = param_3[uVar13].m_invMass;
+      fVar22 = fVar25 * (constraintStiffness->m_real).m128_f32[0];
+      fVar23 = fVar25 * (constraintStiffness->m_real).m128_f32[1];
+      fVar24 = fVar25 * (constraintStiffness->m_real).m128_f32[2];
+      fVar25 = fVar25 * (constraintStiffness->m_real).m128_f32[3];
+      fVar12 = datas[uVar13].m_invMass;
       fVar26 = fVar5 * (phVar1->m_quad).m128_f32[0] + fVar6 * (phVar2->m_quad).m128_f32[0] +
                fVar7 * (phVar3->m_quad).m128_f32[0] + fVar8 * (phVar4->m_quad).m128_f32[0];
       fVar27 = fVar5 * (phVar1->m_quad).m128_f32[1] + fVar6 * (phVar2->m_quad).m128_f32[1] +
@@ -109,40 +109,40 @@ solveBendStiffness(int param_1,hkVector4f *param_2,ParticleData *param_3,void *p
                fVar7 * (phVar3->m_quad).m128_f32[2] + fVar8 * (phVar4->m_quad).m128_f32[2];
       fVar29 = fVar5 * (phVar1->m_quad).m128_f32[3] + fVar6 * (phVar2->m_quad).m128_f32[3] +
                fVar7 * (phVar3->m_quad).m128_f32[3] + fVar8 * (phVar4->m_quad).m128_f32[3];
-      phVar1 = param_2 + uVar13;
+      phVar1 = positions + uVar13;
       fVar17 = (phVar1->m_quad).m128_f32[1];
       fVar18 = (phVar1->m_quad).m128_f32[2];
       fVar19 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar13;
+      phVar2 = positions + uVar13;
       (phVar2->m_quad).m128_f32[0] = fVar12 * fVar22 * fVar5 * fVar26 + (phVar1->m_quad).m128_f32[0]
       ;
       (phVar2->m_quad).m128_f32[1] = fVar12 * fVar23 * fVar5 * fVar27 + fVar17;
       (phVar2->m_quad).m128_f32[2] = fVar12 * fVar24 * fVar5 * fVar28 + fVar18;
       (phVar2->m_quad).m128_f32[3] = fVar12 * fVar25 * fVar5 * fVar29 + fVar19;
-      phVar1 = param_2 + uVar14;
+      phVar1 = positions + uVar14;
       fVar5 = (phVar1->m_quad).m128_f32[1];
       fVar12 = (phVar1->m_quad).m128_f32[2];
       fVar17 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar14;
+      phVar2 = positions + uVar14;
       (phVar2->m_quad).m128_f32[0] = fVar22 * fVar6 * fVar9 * fVar26 + (phVar1->m_quad).m128_f32[0];
       (phVar2->m_quad).m128_f32[1] = fVar23 * fVar6 * fVar9 * fVar27 + fVar5;
       (phVar2->m_quad).m128_f32[2] = fVar24 * fVar6 * fVar9 * fVar28 + fVar12;
       (phVar2->m_quad).m128_f32[3] = fVar25 * fVar6 * fVar9 * fVar29 + fVar17;
-      phVar1 = param_2 + uVar15;
+      phVar1 = positions + uVar15;
       fVar5 = (phVar1->m_quad).m128_f32[1];
       fVar6 = (phVar1->m_quad).m128_f32[2];
       fVar9 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar15;
+      phVar2 = positions + uVar15;
       (phVar2->m_quad).m128_f32[0] = fVar22 * fVar7 * fVar10 * fVar26 + (phVar1->m_quad).m128_f32[0]
       ;
       (phVar2->m_quad).m128_f32[1] = fVar23 * fVar7 * fVar10 * fVar27 + fVar5;
       (phVar2->m_quad).m128_f32[2] = fVar24 * fVar7 * fVar10 * fVar28 + fVar6;
       (phVar2->m_quad).m128_f32[3] = fVar25 * fVar7 * fVar10 * fVar29 + fVar9;
-      phVar1 = param_2 + uVar16;
+      phVar1 = positions + uVar16;
       fVar5 = (phVar1->m_quad).m128_f32[1];
       fVar6 = (phVar1->m_quad).m128_f32[2];
       fVar7 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar16;
+      phVar2 = positions + uVar16;
       (phVar2->m_quad).m128_f32[0] = fVar22 * fVar8 * fVar11 * fVar26 + (phVar1->m_quad).m128_f32[0]
       ;
       (phVar2->m_quad).m128_f32[1] = fVar23 * fVar8 * fVar11 * fVar27 + fVar5;
@@ -162,8 +162,8 @@ solveBendStiffness(int param_1,hkVector4f *param_2,ParticleData *param_3,void *p
 
 void __cdecl
 solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::ClampBendStiffnessFunctor>
-          (int param_1,hkVector4f *param_2,ParticleData *param_3,void *param_4,
-          hkSimdFloat32 *param_5,hkSimdFloat32 *param_6)
+          (int batchSize,hkVector4f *positions,ParticleData *datas,void *linkData,
+          hkSimdFloat32 *maxRestPoseHeightSq,hkSimdFloat32 *constraintStiffness)
 
 {
   hkVector4f *phVar1;
@@ -208,10 +208,10 @@ solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::ClampBendStiffne
   undefined1 auVar40 [16];
   undefined1 auVar41 [16];
   
-  if (0 < param_1) {
-    puVar20 = (ushort *)((longlong)param_4 + 0x1a);
-    _Var10 = param_5->m_real;
-    lVar21 = (longlong)param_1;
+  if (0 < batchSize) {
+    puVar20 = (ushort *)((longlong)linkData + 0x1a);
+    _Var10 = maxRestPoseHeightSq->m_real;
+    lVar21 = (longlong)batchSize;
     auVar40._0_12_ = ZEXT812(0);
     auVar40._12_4_ = 0;
     do {
@@ -219,13 +219,13 @@ solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::ClampBendStiffne
       uVar14 = puVar20[1];
       uVar15 = *puVar20;
       uVar16 = puVar20[2];
-      hVar11.m_quad = param_2[uVar14].m_quad;
+      hVar11.m_quad = positions[uVar14].m_quad;
                     /* WARNING: Load size is inaccurate */
-      hVar12.m_quad = *(__m128 *)param_2[uVar15].m_quad.m128_f32;
-      auVar17 = vsubps_avx((undefined1  [16])param_2[uVar13].m_quad,(undefined1  [16])hVar11.m_quad)
-      ;
-      auVar18 = vsubps_avx((undefined1  [16])param_2[uVar16].m_quad,(undefined1  [16])hVar11.m_quad)
-      ;
+      hVar12.m_quad = *(__m128 *)positions[uVar15].m_quad.m128_f32;
+      auVar17 = vsubps_avx((undefined1  [16])positions[uVar13].m_quad,
+                           (undefined1  [16])hVar11.m_quad);
+      auVar18 = vsubps_avx((undefined1  [16])positions[uVar16].m_quad,
+                           (undefined1  [16])hVar11.m_quad);
       auVar22 = vshufps_avx(auVar17,auVar17,0xc9);
       auVar27 = vsubps_avx((undefined1  [16])hVar12.m_quad,(undefined1  [16])hVar11.m_quad);
       auVar26._0_4_ = auVar22._0_4_ * auVar18._0_4_;
@@ -281,7 +281,7 @@ solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::ClampBendStiffne
       auVar22 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar25);
       fVar7 = *(float *)(puVar20 + -0xd);
       fVar8 = *(float *)(puVar20 + -0xb);
-      fVar9 = param_3[uVar15].m_invMass;
+      fVar9 = datas[uVar15].m_invMass;
       fVar36 = fVar28 * auVar27._0_4_ * fVar36 * auVar17._0_4_ *
                (float)(~auVar40._0_4_ & (uint)(auVar22._0_4_ * auVar23._0_4_));
       fVar37 = fVar29 * auVar27._4_4_ * fVar37 * auVar17._4_4_ *
@@ -299,17 +299,18 @@ solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::ClampBendStiffne
       auVar22._8_4_ = fVar30 * fVar30;
       auVar22._12_4_ = fVar31 * fVar31;
       auVar40 = vcmpps_avx((undefined1  [16])_Var10,auVar22,1);
-      auVar22 = ZEXT416((uint)((param_6->m_real).m128_f32[0] * *(float *)(puVar20 + -5)));
+      auVar22 = ZEXT416((uint)((constraintStiffness->m_real).m128_f32[0] * *(float *)(puVar20 + -5))
+                       );
       auVar22 = vshufps_avx(auVar22,auVar22,0);
       auVar40 = vblendvps_avx(auVar22,(undefined1  [16])g_vectorfConstants[5],auVar40);
       auVar17 = vdpps_avx(auVar41,auVar41,0x7f);
       auVar22 = vcmpps_avx(auVar17,ZEXT816(0) << 0x20,2);
       auVar17 = vrsqrtps_avx(auVar17);
-      phVar1 = param_2 + uVar13;
-      fVar28 = param_3[uVar16].m_invMass;
-      phVar2 = param_2 + uVar14;
-      phVar3 = param_2 + uVar16;
-      fVar29 = param_3[uVar13].m_invMass;
+      phVar1 = positions + uVar13;
+      fVar28 = datas[uVar16].m_invMass;
+      phVar2 = positions + uVar14;
+      phVar3 = positions + uVar16;
+      fVar29 = datas[uVar13].m_invMass;
       fVar32 = (float)(~auVar22._0_4_ & auVar17._0_4_) * auVar41._0_4_ * fVar36 * fVar4 +
                fVar8 * hVar12.m_quad._0_4_ + fVar7 * (phVar1->m_quad).m128_f32[0] +
                fVar5 * (phVar2->m_quad).m128_f32[0] + fVar6 * (phVar3->m_quad).m128_f32[0];
@@ -322,45 +323,45 @@ solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::ClampBendStiffne
       fVar35 = (float)(~auVar22._12_4_ & auVar17._12_4_) * auVar41._12_4_ * fVar39 * fVar4 +
                fVar8 * hVar12.m_quad._12_4_ + fVar7 * (phVar1->m_quad).m128_f32[3] +
                fVar5 * (phVar2->m_quad).m128_f32[3] + fVar6 * (phVar3->m_quad).m128_f32[3];
-      fVar4 = param_3[uVar14].m_invMass;
+      fVar4 = datas[uVar14].m_invMass;
       puVar20 = puVar20 + 0x10;
       fVar30 = auVar40._0_4_;
       fVar31 = auVar40._4_4_;
       fVar36 = auVar40._8_4_;
       fVar37 = auVar40._12_4_;
-      phVar1 = param_2 + uVar13;
+      phVar1 = positions + uVar13;
       fVar38 = (phVar1->m_quad).m128_f32[1];
       fVar39 = (phVar1->m_quad).m128_f32[2];
       fVar19 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar13;
+      phVar2 = positions + uVar13;
       (phVar2->m_quad).m128_f32[0] = fVar29 * fVar7 * fVar30 * fVar32 + (phVar1->m_quad).m128_f32[0]
       ;
       (phVar2->m_quad).m128_f32[1] = fVar29 * fVar7 * fVar31 * fVar33 + fVar38;
       (phVar2->m_quad).m128_f32[2] = fVar29 * fVar7 * fVar36 * fVar34 + fVar39;
       (phVar2->m_quad).m128_f32[3] = fVar29 * fVar7 * fVar37 * fVar35 + fVar19;
-      phVar1 = param_2 + uVar15;
+      phVar1 = positions + uVar15;
       fVar7 = (phVar1->m_quad).m128_f32[1];
       fVar29 = (phVar1->m_quad).m128_f32[2];
       fVar38 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar15;
+      phVar2 = positions + uVar15;
       (phVar2->m_quad).m128_f32[0] = fVar8 * fVar30 * fVar9 * fVar32 + (phVar1->m_quad).m128_f32[0];
       (phVar2->m_quad).m128_f32[1] = fVar8 * fVar31 * fVar9 * fVar33 + fVar7;
       (phVar2->m_quad).m128_f32[2] = fVar8 * fVar36 * fVar9 * fVar34 + fVar29;
       (phVar2->m_quad).m128_f32[3] = fVar8 * fVar37 * fVar9 * fVar35 + fVar38;
-      phVar1 = param_2 + uVar14;
+      phVar1 = positions + uVar14;
       fVar7 = (phVar1->m_quad).m128_f32[1];
       fVar8 = (phVar1->m_quad).m128_f32[2];
       fVar9 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar14;
+      phVar2 = positions + uVar14;
       (phVar2->m_quad).m128_f32[0] = fVar5 * fVar30 * fVar4 * fVar32 + (phVar1->m_quad).m128_f32[0];
       (phVar2->m_quad).m128_f32[1] = fVar5 * fVar31 * fVar4 * fVar33 + fVar7;
       (phVar2->m_quad).m128_f32[2] = fVar5 * fVar36 * fVar4 * fVar34 + fVar8;
       (phVar2->m_quad).m128_f32[3] = fVar5 * fVar37 * fVar4 * fVar35 + fVar9;
-      phVar1 = param_2 + uVar16;
+      phVar1 = positions + uVar16;
       fVar4 = (phVar1->m_quad).m128_f32[1];
       fVar5 = (phVar1->m_quad).m128_f32[2];
       fVar7 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar16;
+      phVar2 = positions + uVar16;
       (phVar2->m_quad).m128_f32[0] = fVar6 * fVar30 * fVar28 * fVar32 + (phVar1->m_quad).m128_f32[0]
       ;
       (phVar2->m_quad).m128_f32[1] = fVar6 * fVar31 * fVar28 * fVar33 + fVar4;
@@ -379,8 +380,8 @@ solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::ClampBendStiffne
 
 void __cdecl
 solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::NoClampBendStiffnessFunctor>
-          (int param_1,hkVector4f *param_2,ParticleData *param_3,void *param_4,
-          hkSimdFloat32 *param_5,hkSimdFloat32 *param_6)
+          (int batchSize,hkVector4f *positions,ParticleData *datas,void *linkData,
+          hkSimdFloat32 *maxRestPoseHeightSq,hkSimdFloat32 *constraintStiffness)
 
 {
   hkVector4f *phVar1;
@@ -423,9 +424,9 @@ solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::NoClampBendStiff
   float fVar38;
   undefined1 auVar39 [16];
   
-  if (0 < param_1) {
-    puVar20 = (ushort *)((longlong)param_4 + 0x1a);
-    lVar21 = (longlong)param_1;
+  if (0 < batchSize) {
+    puVar20 = (ushort *)((longlong)linkData + 0x1a);
+    lVar21 = (longlong)batchSize;
     auVar39._0_12_ = ZEXT812(0);
     auVar39._12_4_ = 0;
     do {
@@ -434,14 +435,14 @@ solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::NoClampBendStiff
       uVar16 = *puVar20;
       uVar17 = puVar20[2];
       fVar5 = *(float *)(puVar20 + -9);
-      hVar13.m_quad = param_2[uVar15].m_quad;
+      hVar13.m_quad = positions[uVar15].m_quad;
       fVar6 = *(float *)(puVar20 + -7);
-      auVar19 = vsubps_avx((undefined1  [16])param_2[uVar14].m_quad,(undefined1  [16])hVar13.m_quad)
-      ;
-      auVar26 = vsubps_avx((undefined1  [16])param_2[uVar16].m_quad,(undefined1  [16])hVar13.m_quad)
-      ;
-      auVar24 = vsubps_avx((undefined1  [16])param_2[uVar17].m_quad,(undefined1  [16])hVar13.m_quad)
-      ;
+      auVar19 = vsubps_avx((undefined1  [16])positions[uVar14].m_quad,
+                           (undefined1  [16])hVar13.m_quad);
+      auVar26 = vsubps_avx((undefined1  [16])positions[uVar16].m_quad,
+                           (undefined1  [16])hVar13.m_quad);
+      auVar24 = vsubps_avx((undefined1  [16])positions[uVar17].m_quad,
+                           (undefined1  [16])hVar13.m_quad);
       auVar18 = vshufps_avx(auVar19,auVar19,0xc9);
       auVar25._0_4_ = auVar18._0_4_ * auVar24._0_4_;
       auVar25._4_4_ = auVar18._4_4_ * auVar24._4_4_;
@@ -496,14 +497,14 @@ solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::NoClampBendStiff
       auVar22 = vdpps_avx(auVar27,auVar27,0x7f);
       auVar18 = vcmpps_avx(auVar22,ZEXT416(0) << 0x20,2);
       auVar22 = vrsqrtps_avx(auVar22);
-      fVar9 = param_3[uVar16].m_invMass;
+      fVar9 = datas[uVar16].m_invMass;
       fVar10 = *(float *)(puVar20 + -3);
-      phVar1 = param_2 + uVar16;
-      fVar11 = param_3[uVar17].m_invMass;
-      phVar2 = param_2 + uVar14;
-      phVar3 = param_2 + uVar15;
-      phVar4 = param_2 + uVar17;
-      fVar12 = param_3[uVar14].m_invMass;
+      phVar1 = positions + uVar16;
+      fVar11 = datas[uVar17].m_invMass;
+      phVar2 = positions + uVar14;
+      phVar3 = positions + uVar15;
+      phVar4 = positions + uVar17;
+      fVar12 = datas[uVar14].m_invMass;
       fVar29 = fVar28 * auVar26._0_4_ * fVar35 * auVar19._0_4_ *
                (float)(~auVar39._0_4_ & (uint)(auVar23._0_4_ * auVar25._0_4_)) *
                (float)(~auVar18._0_4_ & auVar22._0_4_) * auVar27._0_4_ * fVar10 +
@@ -524,48 +525,49 @@ solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::NoClampBendStiff
                (float)(~auVar18._12_4_ & auVar22._12_4_) * auVar27._12_4_ * fVar10 +
                fVar8 * (phVar1->m_quad).m128_f32[3] + fVar7 * (phVar2->m_quad).m128_f32[3] +
                fVar5 * (phVar3->m_quad).m128_f32[3] + fVar6 * (phVar4->m_quad).m128_f32[3];
-      fVar10 = param_3[uVar15].m_invMass;
-      auVar39 = ZEXT416((uint)((param_6->m_real).m128_f32[0] * *(float *)(puVar20 + -5)));
+      fVar10 = datas[uVar15].m_invMass;
+      auVar39 = ZEXT416((uint)((constraintStiffness->m_real).m128_f32[0] * *(float *)(puVar20 + -5))
+                       );
       auVar39 = vshufps_avx(auVar39,auVar39,0);
       fVar28 = auVar39._0_4_;
       fVar30 = auVar39._4_4_;
       fVar32 = auVar39._8_4_;
       fVar34 = auVar39._12_4_;
-      phVar1 = param_2 + uVar14;
+      phVar1 = positions + uVar14;
       fVar35 = (phVar1->m_quad).m128_f32[1];
       fVar36 = (phVar1->m_quad).m128_f32[2];
       fVar37 = (phVar1->m_quad).m128_f32[3];
       puVar20 = puVar20 + 0x10;
-      phVar2 = param_2 + uVar14;
+      phVar2 = positions + uVar14;
       (phVar2->m_quad).m128_f32[0] = fVar12 * fVar7 * fVar28 * fVar29 + (phVar1->m_quad).m128_f32[0]
       ;
       (phVar2->m_quad).m128_f32[1] = fVar12 * fVar7 * fVar30 * fVar31 + fVar35;
       (phVar2->m_quad).m128_f32[2] = fVar12 * fVar7 * fVar32 * fVar33 + fVar36;
       (phVar2->m_quad).m128_f32[3] = fVar12 * fVar7 * fVar34 * fVar38 + fVar37;
-      phVar1 = param_2 + uVar16;
+      phVar1 = positions + uVar16;
       fVar7 = (phVar1->m_quad).m128_f32[1];
       fVar12 = (phVar1->m_quad).m128_f32[2];
       fVar35 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar16;
+      phVar2 = positions + uVar16;
       (phVar2->m_quad).m128_f32[0] = fVar8 * fVar28 * fVar9 * fVar29 + (phVar1->m_quad).m128_f32[0];
       (phVar2->m_quad).m128_f32[1] = fVar8 * fVar30 * fVar9 * fVar31 + fVar7;
       (phVar2->m_quad).m128_f32[2] = fVar8 * fVar32 * fVar9 * fVar33 + fVar12;
       (phVar2->m_quad).m128_f32[3] = fVar8 * fVar34 * fVar9 * fVar38 + fVar35;
-      phVar1 = param_2 + uVar15;
+      phVar1 = positions + uVar15;
       fVar7 = (phVar1->m_quad).m128_f32[1];
       fVar8 = (phVar1->m_quad).m128_f32[2];
       fVar9 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar15;
+      phVar2 = positions + uVar15;
       (phVar2->m_quad).m128_f32[0] = fVar5 * fVar28 * fVar10 * fVar29 + (phVar1->m_quad).m128_f32[0]
       ;
       (phVar2->m_quad).m128_f32[1] = fVar5 * fVar30 * fVar10 * fVar31 + fVar7;
       (phVar2->m_quad).m128_f32[2] = fVar5 * fVar32 * fVar10 * fVar33 + fVar8;
       (phVar2->m_quad).m128_f32[3] = fVar5 * fVar34 * fVar10 * fVar38 + fVar9;
-      phVar1 = param_2 + uVar17;
+      phVar1 = positions + uVar17;
       fVar5 = (phVar1->m_quad).m128_f32[1];
       fVar7 = (phVar1->m_quad).m128_f32[2];
       fVar8 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar17;
+      phVar2 = positions + uVar17;
       (phVar2->m_quad).m128_f32[0] = fVar6 * fVar28 * fVar11 * fVar29 + (phVar1->m_quad).m128_f32[0]
       ;
       (phVar2->m_quad).m128_f32[1] = fVar6 * fVar30 * fVar11 * fVar31 + fVar5;
@@ -584,53 +586,53 @@ solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::NoClampBendStiff
 
 void __thiscall
 hclBendStiffnessConstraintSet::apply
-          (hclBendStiffnessConstraintSet *this,hclSimClothInstance *param_1,float param_2,
-          bool param_3)
+          (hclBendStiffnessConstraintSet *this,hclSimClothInstance *simClothInstance,
+          float constraintStiffness,bool preserveVelocity)
 
 {
-  int iVar1;
-  hkVector4f *phVar2;
-  ParticleData *pPVar3;
-  __m128 _Var4;
+  int batchSize;
+  hkVector4f *positions;
+  ParticleData *datas;
+  __m128 _Var1;
   hkMonitorStream *this_00;
   undefined1 in_register_00001284 [12];
-  undefined1 auVar5 [16];
-  undefined1 auVar6 [64];
+  undefined1 auVar2 [16];
+  undefined1 auVar3 [64];
   __m128 local_38;
   undefined1 local_28 [8];
   float fStack_20;
   float fStack_1c;
   
-  auVar6 = ZEXT1664(CONCAT124(in_register_00001284,param_2));
-  if (0.0 < param_2) {
-    phVar2 = *(hkVector4f **)&param_1->m_particlePositions;
-    pPVar3 = *(ParticleData **)&param_1->m_simClothData->m_particleDatas;
+  auVar3 = ZEXT1664(CONCAT124(in_register_00001284,constraintStiffness));
+  if (0.0 < constraintStiffness) {
+    positions = *(hkVector4f **)&simClothInstance->m_particlePositions;
+    datas = *(ParticleData **)&simClothInstance->m_simClothData->m_particleDatas;
     if ((this->m_useRestPoseConfig).m_bool == '\0') {
       hclClothIWProfileStart("Bend Stiffness Constraints");
       this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-      auVar5 = auVar6._0_16_;
+      auVar2 = auVar3._0_16_;
       if (this_00 != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerBegin(this_00,"TtBend Stiffness Constraints");
-        auVar5 = auVar6._0_16_;
+        auVar2 = auVar3._0_16_;
       }
-      local_38 = (__m128)vshufps_avx(auVar5,auVar5,0);
-      solveBendStiffness(*(int *)&(this->m_links).field_0x8,phVar2,pPVar3,*(void **)&this->m_links,
-                         (hkSimdFloat32 *)&local_38);
+      local_38 = (__m128)vshufps_avx(auVar2,auVar2,0);
+      solveBendStiffness(*(int *)&(this->m_links).field_0x8,positions,datas,*(void **)&this->m_links
+                         ,(hkSimdFloat32 *)&local_38);
     }
     else {
       hclClothIWProfileStart("Bend Stiffness Rest Pose Constraints");
       this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-      auVar5 = auVar6._0_16_;
+      auVar2 = auVar3._0_16_;
       if (this_00 != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerBegin(this_00,"TtBend Stiffness Rest Pose Constraints");
-        auVar5 = auVar6._0_16_;
+        auVar2 = auVar3._0_16_;
       }
-      iVar1 = *(int *)&(this->m_links).field_0x8;
-      _Var4 = (__m128)vshufps_avx(auVar5,auVar5,0);
+      batchSize = *(int *)&(this->m_links).field_0x8;
+      _Var1 = (__m128)vshufps_avx(auVar2,auVar2,0);
       if ((this->m_clampBendStiffness).m_bool == '\0') {
-        _local_28 = _Var4;
+        _local_28 = _Var1;
         solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::NoClampBendStiffnessFunctor>
-                  (iVar1,phVar2,pPVar3,*(void **)&this->m_links,(hkSimdFloat32 *)&local_38,
+                  (batchSize,positions,datas,*(void **)&this->m_links,(hkSimdFloat32 *)&local_38,
                    (hkSimdFloat32 *)local_28);
       }
       else {
@@ -638,9 +640,9 @@ hclBendStiffnessConstraintSet::apply
         local_28._0_4_ = local_28._4_4_;
         fStack_20 = (float)local_28._4_4_;
         fStack_1c = (float)local_28._4_4_;
-        local_38 = _Var4;
+        local_38 = _Var1;
         solveBendStiffnessRestPoseConfig<hclBendStiffnessConstraintSet::ClampBendStiffnessFunctor>
-                  (iVar1,phVar2,pPVar3,*(void **)&this->m_links,(hkSimdFloat32 *)local_28,
+                  (batchSize,positions,datas,*(void **)&this->m_links,(hkSimdFloat32 *)local_28,
                    (hkSimdFloat32 *)&local_38);
       }
     }

@@ -3,30 +3,29 @@
 // 1438AC230  io_init  (<external>/workspace/iw8/code_source/external/luasocket/src/io.c:13)
 
 void __cdecl
-io_init(t_io_ *param_1,
-       _func___cdecl_int_void_ptr_char_ptr_ulong64_ulong64_ptr_t_timeout__ptr *param_2,
-       _func___cdecl_int_void_ptr_char_ptr_ulong64_ulong64_ptr_t_timeout__ptr *param_3,
-       _func___cdecl_char_ptr_void_ptr_int *param_4,void *param_5)
+io_init(t_io_ *io,_func___cdecl_int_void_ptr_char_ptr_ulong64_ulong64_ptr_t_timeout__ptr *send,
+       _func___cdecl_int_void_ptr_char_ptr_ulong64_ulong64_ptr_t_timeout__ptr *recv,
+       _func___cdecl_char_ptr_void_ptr_int *error,void *ctx)
 
 {
-  param_1->ctx = param_5;
-  param_1->send = param_2;
-  param_1->recv = param_3;
-  param_1->error = param_4;
+  io->ctx = ctx;
+  io->send = send;
+  io->recv = recv;
+  io->error = error;
   return;
 }
 
 
 // 1438AC250  io_strerror  (<external>/workspace/iw8/code_source/external/luasocket/src/io.c:23)
 
-char * __cdecl io_strerror(int param_1)
+char * __cdecl io_strerror(int err)
 
 {
-  if (param_1 == -2) {
+  if (err == -2) {
     return "closed";
   }
-  if (param_1 != -1) {
-    if (param_1 != 0) {
+  if (err != -1) {
+    if (err != 0) {
       return "unknown error";
     }
     return (char *)0x0;

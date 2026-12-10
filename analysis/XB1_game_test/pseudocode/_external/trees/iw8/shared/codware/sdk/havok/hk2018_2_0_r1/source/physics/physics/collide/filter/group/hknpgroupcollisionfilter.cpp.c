@@ -3,10 +3,11 @@
 // 143042930  calcFilterInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/filter/group/hknpgroupcollisionfilter.cpp:13)
 
 uint __cdecl
-hknpGroupCollisionFilter::calcFilterInfo(int param_1,int param_2,int param_3,int param_4)
+hknpGroupCollisionFilter::calcFilterInfo
+          (int layer,int systemGroup,int subSystemId,int subSystemDontCollideWith)
 
 {
-  return ((param_2 << 5 | param_4) << 5 | param_3) << 5 | param_1;
+  return ((systemGroup << 5 | subSystemDontCollideWith) << 5 | subSystemId) << 5 | layer;
 }
 
 

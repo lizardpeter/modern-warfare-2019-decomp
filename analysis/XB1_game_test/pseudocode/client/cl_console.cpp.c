@@ -53,12 +53,12 @@ void __cdecl Con_ToggleConsole(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Con_OpenConsole(LocalClientNum_t param_1)
+void __cdecl Con_OpenConsole(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = CL_Keys_IsCatcherActive(param_1,1);
+  bVar1 = CL_Keys_IsCatcherActive(localClientNum,1);
   if (!bVar1) {
     Con_ToggleConsole();
     return;
@@ -72,12 +72,12 @@ void __cdecl Con_OpenConsole(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Con_OpenConsoleOutput(LocalClientNum_t param_1)
+void __cdecl Con_OpenConsoleOutput(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = CL_Keys_IsCatcherActive(param_1,1);
+  bVar1 = CL_Keys_IsCatcherActive(localClientNum,1);
   if (bVar1) {
     con.outputVisible = true;
   }
@@ -89,12 +89,12 @@ void __cdecl Con_OpenConsoleOutput(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Con_CloseConsole(LocalClientNum_t param_1)
+void __cdecl Con_CloseConsole(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = CL_Keys_IsCatcherActive(param_1,1);
+  bVar1 = CL_Keys_IsCatcherActive(localClientNum,1);
   if (bVar1) {
     Con_ToggleConsole();
     return;
@@ -110,7 +110,7 @@ void __cdecl Con_CloseConsole(LocalClientNum_t param_1)
 // ptradd PTRADD 150a97d60 -1 24
 // ptradd PTRADD 150a97d70 -1 1
 
-void __cdecl Con_GetTextCopy(char *param_1,int param_2)
+void __cdecl Con_GetTextCopy(char *text,int maxSize)
 
 {
   int iVar1;
@@ -127,28 +127,28 @@ void __cdecl Con_GetTextCopy(char *param_1,int param_2)
     if (iVar2 < 0) {
       iVar2 = iVar2 + con.consoleWindow.textBufSize;
     }
-    iVar1 = param_2 + -1;
+    iVar1 = maxSize + -1;
     if ((iVar1 < iVar2) &&
-       (iVar4 = iVar4 + 1 + (iVar2 - param_2), iVar2 = iVar1, con.consoleWindow.textBufSize < iVar4)
+       (iVar4 = iVar4 + 1 + (iVar2 - maxSize), iVar2 = iVar1, con.consoleWindow.textBufSize < iVar4)
        ) {
       iVar4 = iVar4 - con.consoleWindow.textBufSize;
     }
     if (iVar4 < con.consoleWindow.textBufPos) {
       iVar3 = con.consoleWindow.textBufPos - iVar4;
-      _Dst = param_1;
+      _Dst = text;
       _Src = con.consoleWindow.circularTextBuffer + iVar4;
     }
     else {
-      memcpy(param_1,con.consoleWindow.circularTextBuffer + iVar4,
+      memcpy(text,con.consoleWindow.circularTextBuffer + iVar4,
              (longlong)(con.consoleWindow.textBufSize - iVar4));
-      _Dst = param_1 + (con.consoleWindow.textBufSize - iVar4);
+      _Dst = text + (con.consoleWindow.textBufSize - iVar4);
       _Src = con.consoleWindow.circularTextBuffer;
     }
     memcpy(_Dst,_Src,(longlong)iVar3);
-    param_1[iVar2] = '\0';
+    text[iVar2] = '\0';
     return;
   }
-  *param_1 = '\0';
+  *text = '\0';
   return;
 }
 
@@ -157,10 +157,10 @@ void __cdecl Con_GetTextCopy(char *param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Con_SetServerTime(LocalClientNum_t param_1,int param_2)
+void __cdecl Con_SetServerTime(LocalClientNum_t localClientNum,int serverTime)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x108,
                        ASSERT_TYPE_ASSERT,
@@ -169,14 +169,14 @@ void __cdecl Con_SetServerTime(LocalClientNum_t param_1,int param_2)
                        "localClientNum doesn\'t index ARRAY_COUNT( con.currentServerTime )\n\t%i not in [0, %i)"
                       );
   }
-  con.currentServerTime[(int)param_1] = param_2;
+  con.currentServerTime[(int)localClientNum] = serverTime;
   return;
 }
 
 
 // 141A0B110  Con_ResetMessageWindowTimes  (client/cl_console.cpp:270)
 
-void __cdecl Con_ResetMessageWindowTimes(MessageWindow *param_1,int param_2)
+void __cdecl Con_ResetMessageWindowTimes(MessageWindow *msgwnd,int serverTime)
 
 {
   Message *pMVar1;
@@ -186,23 +186,23 @@ void __cdecl Con_ResetMessageWindowTimes(MessageWindow *param_1,int param_2)
   int iVar5;
   
   iVar5 = 0;
-  if (0 < param_1->activeLineCount) {
+  if (0 < msgwnd->activeLineCount) {
     do {
-      if (param_1->lineCount < 1) {
+      if (msgwnd->lineCount < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x117,
                            ASSERT_TYPE_ASSERT,"( ( msgwnd->lineCount > 0 ) )",
                            "( msgwnd->lineCount ) = %i");
       }
-      uVar4 = (param_1->firstLineIndex + iVar5) % param_1->lineCount;
-      if ((uint)param_1->lineCount <= uVar4) {
+      uVar4 = (msgwnd->firstLineIndex + iVar5) % msgwnd->lineCount;
+      if ((uint)msgwnd->lineCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x11a,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( lineIndex ) < (unsigned)( msgwnd->lineCount )",
                            "lineIndex doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)");
       }
-      if ((uint)param_1->lineCount <= (uint)param_1->lines[(int)uVar4].messageIndex) {
+      if ((uint)msgwnd->lineCount <= (uint)msgwnd->lines[(int)uVar4].messageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x11d,
                            ASSERT_TYPE_ASSERT,
@@ -211,13 +211,13 @@ void __cdecl Con_ResetMessageWindowTimes(MessageWindow *param_1,int param_2)
                           );
       }
       iVar5 = iVar5 + 1;
-      iVar2 = param_1->lines[(int)uVar4].messageIndex;
-      pMVar1 = param_1->messages + iVar2;
-      iVar2 = param_1->messages[iVar2].endTime;
+      iVar2 = msgwnd->lines[(int)uVar4].messageIndex;
+      pMVar1 = msgwnd->messages + iVar2;
+      iVar2 = msgwnd->messages[iVar2].endTime;
       iVar3 = pMVar1->startTime;
-      pMVar1->startTime = param_2;
-      pMVar1->endTime = (iVar2 - iVar3) + param_2;
-    } while (iVar5 < param_1->activeLineCount);
+      pMVar1->startTime = serverTime;
+      pMVar1->endTime = (iVar2 - iVar3) + serverTime;
+    } while (iVar5 < msgwnd->activeLineCount);
   }
   return;
 }
@@ -227,7 +227,7 @@ void __cdecl Con_ResetMessageWindowTimes(MessageWindow *param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Con_ServerTimeJumped(LocalClientNum_t param_1,int param_2)
+void __cdecl Con_ServerTimeJumped(LocalClientNum_t localClientNum,int serverTime)
 
 {
   Message *pMVar1;
@@ -238,9 +238,9 @@ void __cdecl Con_ServerTimeJumped(LocalClientNum_t param_1,int param_2)
   int iVar6;
   longlong lVar7;
   
-  Con_ResetMessageWindowTimes(&con.consoleWindow,param_2);
+  Con_ResetMessageWindowTimes(&con.consoleWindow,serverTime);
   lVar7 = 4;
-  piVar5 = &con.messageBuffer[(int)param_1].gamemsgWindows[0].lineCount;
+  piVar5 = &con.messageBuffer[(int)localClientNum].gamemsgWindows[0].lineCount;
   do {
     iVar6 = 0;
     if (0 < piVar5[7]) {
@@ -273,15 +273,15 @@ void __cdecl Con_ServerTimeJumped(LocalClientNum_t param_1,int param_2)
         pMVar1 = *(Message **)(piVar5 + -5) + iVar2;
         iVar2 = (*(Message **)(piVar5 + -5))[iVar2].endTime;
         iVar3 = pMVar1->startTime;
-        pMVar1->startTime = param_2;
-        pMVar1->endTime = (iVar2 - iVar3) + param_2;
+        pMVar1->startTime = serverTime;
+        pMVar1->endTime = (iVar2 - iVar3) + serverTime;
       } while (iVar6 < piVar5[7]);
     }
     piVar5 = piVar5 + 0x10;
     lVar7 = lVar7 + -1;
     if (lVar7 == 0) {
-      Con_ResetMessageWindowTimes(&con.messageBuffer[(int)param_1].miniconWindow,param_2);
-      Con_ResetMessageWindowTimes(&con.messageBuffer[(int)param_1].errorWindow,param_2);
+      Con_ResetMessageWindowTimes(&con.messageBuffer[(int)localClientNum].miniconWindow,serverTime);
+      Con_ResetMessageWindowTimes(&con.messageBuffer[(int)localClientNum].errorWindow,serverTime);
       return;
     }
   } while( true );
@@ -290,28 +290,28 @@ void __cdecl Con_ServerTimeJumped(LocalClientNum_t param_1,int param_2)
 
 // 141A04270  Con_ClearMessageWindow  (client/cl_console.cpp:314)
 
-void __cdecl Con_ClearMessageWindow(MessageWindow *param_1)
+void __cdecl Con_ClearMessageWindow(MessageWindow *msgwnd)
 
 {
-  if (param_1 == (MessageWindow *)0x0) {
+  if (msgwnd == (MessageWindow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x13b,
                        ASSERT_TYPE_ASSERT,"(msgwnd)","%s");
   }
-  if (param_1->messages == (Message *)0x0) {
+  if (msgwnd->messages == (Message *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,"(msgwnd->messages)","%s");
   }
-  if (param_1->lines == (MessageLine *)0x0) {
+  if (msgwnd->lines == (MessageLine *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x13d,
                        ASSERT_TYPE_ASSERT,"(msgwnd->lines)","%s");
   }
-  param_1->textBufPos = 0;
-  param_1->firstLineIndex = 0;
-  param_1->activeLineCount = 0;
-  param_1->messageIndex = 0;
+  msgwnd->textBufPos = 0;
+  msgwnd->firstLineIndex = 0;
+  msgwnd->activeLineCount = 0;
+  msgwnd->messageIndex = 0;
   return;
 }
 
@@ -320,14 +320,14 @@ void __cdecl Con_ClearMessageWindow(MessageWindow *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Con_ClearNotify(LocalClientNum_t param_1)
+void __cdecl Con_ClearNotify(LocalClientNum_t localClientNum)
 
 {
   int *piVar1;
   longlong lVar2;
   
   lVar2 = 4;
-  piVar1 = &con.messageBuffer[(int)param_1].gamemsgWindows[0].textBufPos;
+  piVar1 = &con.messageBuffer[(int)localClientNum].gamemsgWindows[0].textBufPos;
   do {
     if ((MessageWindow *)(piVar1 + -0xc) == (MessageWindow *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -357,10 +357,10 @@ void __cdecl Con_ClearNotify(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Con_ClearErrors(LocalClientNum_t param_1)
+void __cdecl Con_ClearErrors(LocalClientNum_t localClientNum)
 
 {
-  Con_ClearMessageWindow(&con.messageBuffer[(int)param_1].errorWindow);
+  Con_ClearMessageWindow(&con.messageBuffer[(int)localClientNum].errorWindow);
   return;
 }
 
@@ -386,7 +386,7 @@ void __cdecl Con_ClearErrors(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl Con_CheckResize(ScreenPlacement *param_1)
+void __cdecl Con_CheckResize(ScreenPlacement *scrPlace)
 
 {
   int iVar1;
@@ -398,35 +398,35 @@ void __cdecl Con_CheckResize(ScreenPlacement *param_1)
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  float fVar9;
-  undefined1 auVar10 [64];
+  float x;
+  undefined1 auVar9 [64];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_02 [60];
   
   auVar5 = vpcmpeqd_avx(ZEXT116((cl_modifiedDebugPlacement->current).color[0]),ZEXT416(0));
   auVar5 = vblendvps_avx(SUB6416(ZEXT464(0xc1a00000),0),SUB6416(ZEXT464(0x40800000),0),auVar5);
-  auVar10 = ZEXT1664(auVar5);
-  auVar2._0_4_ = ScrPlace_ApplyX(param_1,auVar5._0_4_,1);
+  auVar9 = ZEXT1664(auVar5);
+  auVar2._0_4_ = ScrPlace_ApplyX(scrPlace,auVar5._0_4_,1);
   auVar2._4_60_ = extraout_var;
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
   auVar5 = vroundss_avx(auVar5,auVar2._0_16_,1);
   con.screenMin.v[0] = (float)auVar5._0_4_;
-  auVar3._0_4_ = ScrPlace_ApplyY(param_1,auVar10._0_4_,1);
+  auVar3._0_4_ = ScrPlace_ApplyY(scrPlace,auVar9._0_4_,1);
   auVar3._4_60_ = extraout_var_00;
-  fVar9 = -auVar10._0_4_;
+  x = -auVar9._0_4_;
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
   auVar5 = vroundss_avx(auVar6,auVar3._0_16_,1);
   con.screenMin.v[1] = (float)auVar5._0_4_;
-  auVar10._0_4_ = ScrPlace_ApplyX(param_1,fVar9,3);
-  auVar10._4_60_ = extraout_var_01;
+  auVar9._0_4_ = ScrPlace_ApplyX(scrPlace,x,3);
+  auVar9._4_60_ = extraout_var_01;
   auVar8._0_12_ = ZEXT812(0);
   auVar8._12_4_ = 0;
-  auVar5 = vroundss_avx(auVar8,auVar10._0_16_,1);
+  auVar5 = vroundss_avx(auVar8,auVar9._0_16_,1);
   con.screenMax.v[0] = (float)auVar5._0_4_;
-  auVar4._0_4_ = ScrPlace_ApplyY(param_1,fVar9,3);
+  auVar4._0_4_ = ScrPlace_ApplyY(scrPlace,x,3);
   auVar4._4_60_ = extraout_var_02;
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
@@ -456,38 +456,38 @@ void __cdecl Con_CheckResize(ScreenPlacement *param_1)
 
 void __cdecl
 Con_InitMessageWindow
-          (MessageWindow *param_1,Message *param_2,MessageLine *param_3,char *param_4,int param_5,
-          int param_6,int param_7,int param_8,int param_9,int param_10)
+          (MessageWindow *msgwnd,Message *messages,MessageLine *lines,char *text,int lineCount,
+          int padding,int textPoolSize,int scrollTime,int fadeIn,int fadeOut)
 
 {
-  if (param_1 == (MessageWindow *)0x0) {
+  if (msgwnd == (MessageWindow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x17c,
                        ASSERT_TYPE_ASSERT,"(msgwnd)","%s");
   }
-  if (param_3 == (MessageLine *)0x0) {
+  if (lines == (MessageLine *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,"(lines)","%s");
   }
-  if (param_5 < param_6) {
+  if (lineCount < padding) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x17e,
                        ASSERT_TYPE_ASSERT,"( lineCount ) >= ( padding )","%s >= %s\n\t%i, %i");
   }
-  param_1->textBufSize = param_7;
-  param_1->scrollTime = param_8;
-  param_1->fadeIn = param_9;
-  param_1->lines = param_3;
-  param_1->padding = param_6;
-  param_1->fadeOut = param_10;
-  param_1->messages = param_2;
-  param_1->circularTextBuffer = param_4;
-  param_1->textBufPos = 0;
-  param_1->firstLineIndex = 0;
-  param_1->activeLineCount = 0;
-  param_1->messageIndex = 0;
-  param_1->lineCount = param_5;
+  msgwnd->textBufSize = textPoolSize;
+  msgwnd->scrollTime = scrollTime;
+  msgwnd->fadeIn = fadeIn;
+  msgwnd->lines = lines;
+  msgwnd->padding = padding;
+  msgwnd->fadeOut = fadeOut;
+  msgwnd->messages = messages;
+  msgwnd->circularTextBuffer = text;
+  msgwnd->textBufPos = 0;
+  msgwnd->firstLineIndex = 0;
+  msgwnd->activeLineCount = 0;
+  msgwnd->messageIndex = 0;
+  msgwnd->lineCount = lineCount;
   return;
 }
 
@@ -534,19 +534,19 @@ void __cdecl Con_Init(void)
   float fVar1;
   float *pfVar2;
   longlong lVar3;
-  field_t *pfVar4;
+  field_t *edit;
   
   CL_Keys_ClearField(&g_consoleField);
   pfVar2 = &g_historyEditLines[0].charHeight;
   g_consoleField.charHeight = g_console_char_height;
   g_consoleField.widthInPixels = g_console_field_width;
-  pfVar4 = g_historyEditLines;
+  edit = g_historyEditLines;
   g_consoleField.fixedSize = 1;
   lVar3 = 0x20;
   do {
-    CL_Keys_ClearField(pfVar4);
+    CL_Keys_ClearField(edit);
     fVar1 = g_console_char_height;
-    pfVar4 = pfVar4 + 1;
+    edit = edit + 1;
     pfVar2[-1] = (float)g_console_field_width;
     pfVar2[1] = 1.4013e-45;
     *pfVar2 = fVar1;
@@ -591,20 +591,20 @@ void __cdecl Con_ShutdownClientAssets(void)
 // 141A080B0  Con_FreeFirstMessageWindowLine  (client/cl_console.cpp:522)
 // global con register:00000000 HighGlobal int (4)
 
-void __cdecl Con_FreeFirstMessageWindowLine(MessageWindow *param_1)
+void __cdecl Con_FreeFirstMessageWindowLine(MessageWindow *msgwnd)
 
 {
   int iVar1;
   
-  if (0 < param_1->activeLineCount) {
-    param_1->firstLineIndex = param_1->firstLineIndex + 1;
-    iVar1 = param_1->firstLineIndex;
-    param_1->activeLineCount = param_1->activeLineCount + -1;
-    if (iVar1 == param_1->lineCount) {
+  if (0 < msgwnd->activeLineCount) {
+    msgwnd->firstLineIndex = msgwnd->firstLineIndex + 1;
+    iVar1 = msgwnd->firstLineIndex;
+    msgwnd->activeLineCount = msgwnd->activeLineCount + -1;
+    if (iVar1 == msgwnd->lineCount) {
       iVar1 = 0;
     }
-    param_1->firstLineIndex = iVar1;
-    if ((((Console *)param_1 == &con) &&
+    msgwnd->firstLineIndex = iVar1;
+    if ((((Console *)msgwnd == &con) &&
         (con.displayLineOffset = con.displayLineOffset + -1,
         con.displayLineOffset < con.visibleLineCount)) &&
        (con.displayLineOffset = con.consoleWindow.activeLineCount,
@@ -622,7 +622,7 @@ void __cdecl Con_FreeFirstMessageWindowLine(MessageWindow *param_1)
 // 141A048C0  Con_CopyCurrentConsoleLineText  (client/cl_console.cpp:563)
 // global con 150aa7fa0 HighGlobal uint (4)
 
-void __cdecl Con_CopyCurrentConsoleLineText(MessageWindow *param_1,MessageLine *param_2)
+void __cdecl Con_CopyCurrentConsoleLineText(MessageWindow *msgwnd,MessageLine *msgLine)
 
 {
   int iVar1;
@@ -633,18 +633,18 @@ void __cdecl Con_CopyCurrentConsoleLineText(MessageWindow *param_1,MessageLine *
   char *_Src;
   int iVar5;
   
-  if (param_2 == (MessageLine *)0x0) {
+  if (msgLine == (MessageLine *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x236,
                        ASSERT_TYPE_ASSERT,"(msgLine)","%s");
   }
-  while (param_1->activeLineCount != 0) {
-    if (param_1->lineCount < 1) {
+  while (msgwnd->activeLineCount != 0) {
+    if (msgwnd->lineCount < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x225,
                          ASSERT_TYPE_ASSERT,"(msgwnd->lineCount > 0)","%s");
     }
-    if ((uint)param_1->lineCount <= (uint)param_1->firstLineIndex) {
+    if ((uint)msgwnd->lineCount <= (uint)msgwnd->firstLineIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x226,
                          ASSERT_TYPE_ASSERT,
@@ -652,18 +652,18 @@ void __cdecl Con_CopyCurrentConsoleLineText(MessageWindow *param_1,MessageLine *
                          "msgwnd->firstLineIndex doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)"
                         );
     }
-    if ((param_1->textBufSize & param_1->textBufSize - 1U) != 0) {
+    if ((msgwnd->textBufSize & msgwnd->textBufSize - 1U) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x229,
                          ASSERT_TYPE_ASSERT,"(IsPowerOf2( msgwnd->textBufSize ))","%s");
     }
-    iVar3 = param_1->textBufPos;
-    iVar5 = param_1->textBufSize;
+    iVar3 = msgwnd->textBufPos;
+    iVar5 = msgwnd->textBufSize;
     uVar4 = iVar3 + 1 + con.lineOffset & iVar5 - 1U;
-    iVar1 = param_1->lines[param_1->firstLineIndex].textBufPos;
+    iVar1 = msgwnd->lines[msgwnd->firstLineIndex].textBufPos;
     if ((int)uVar4 < iVar3) {
       if ((iVar1 < iVar3) && ((int)uVar4 <= iVar1)) goto LAB_141a04a48;
-      Con_FreeFirstMessageWindowLine(param_1);
+      Con_FreeFirstMessageWindowLine(msgwnd);
     }
     else {
       if ((iVar1 < iVar3) || ((int)uVar4 <= iVar1)) {
@@ -673,18 +673,18 @@ void __cdecl Con_CopyCurrentConsoleLineText(MessageWindow *param_1,MessageLine *
         bVar2 = true;
       }
       if (!bVar2) goto LAB_141a04a48;
-      Con_FreeFirstMessageWindowLine(param_1);
+      Con_FreeFirstMessageWindowLine(msgwnd);
     }
   }
-  iVar5 = param_1->textBufSize;
-  iVar3 = param_1->textBufPos;
+  iVar5 = msgwnd->textBufSize;
+  iVar3 = msgwnd->textBufPos;
 LAB_141a04a48:
   uVar4 = iVar5 - iVar3;
-  _Dst = param_1->circularTextBuffer + iVar3;
+  _Dst = msgwnd->circularTextBuffer + iVar3;
   if (uVar4 < con.lineOffset) {
     memcpy(_Dst,con.textTempLine,(ulonglong)uVar4);
     _Src = con.textTempLine + uVar4;
-    _Dst = param_1->circularTextBuffer;
+    _Dst = msgwnd->circularTextBuffer;
     uVar4 = con.lineOffset - uVar4;
   }
   else {
@@ -692,13 +692,13 @@ LAB_141a04a48:
     uVar4 = con.lineOffset;
   }
   memcpy(_Dst,_Src,(ulonglong)uVar4);
-  param_2->textBufPos = param_1->textBufPos;
-  param_2->textBufSize = con.lineOffset;
-  if ((param_1->textBufSize & param_1->textBufSize - 1U) == 0) {
-    uVar4 = param_1->textBufPos + con.lineOffset & param_1->textBufSize - 1U;
-    param_1->textBufPos = uVar4;
-    param_1->circularTextBuffer[(int)uVar4] = '\n';
-    param_1->textBufPos = param_1->textBufPos + 1U & param_1->textBufSize - 1U;
+  msgLine->textBufPos = msgwnd->textBufPos;
+  msgLine->textBufSize = con.lineOffset;
+  if ((msgwnd->textBufSize & msgwnd->textBufSize - 1U) == 0) {
+    uVar4 = msgwnd->textBufPos + con.lineOffset & msgwnd->textBufSize - 1U;
+    msgwnd->textBufPos = uVar4;
+    msgwnd->circularTextBuffer[(int)uVar4] = '\n';
+    msgwnd->textBufPos = msgwnd->textBufPos + 1U & msgwnd->textBufSize - 1U;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -712,7 +712,7 @@ LAB_141a04a48:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl PrintableCharsCount(MessageWindow *param_1,MessageLine *param_2)
+int __cdecl PrintableCharsCount(MessageWindow *msgwnd,MessageLine *line)
 
 {
   char *pcVar1;
@@ -732,7 +732,7 @@ int __cdecl PrintableCharsCount(MessageWindow *param_1,MessageLine *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if ((param_2->textBufSize != 0) && ((param_1->textBufSize & param_1->textBufSize - 1U) != 0)) {
+  if ((line->textBufSize != 0) && ((msgwnd->textBufSize & msgwnd->textBufSize - 1U) != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x275,
                        ASSERT_TYPE_ASSERT,
@@ -742,11 +742,11 @@ int __cdecl PrintableCharsCount(MessageWindow *param_1,MessageLine *param_2)
   iVar6 = 0;
   local_20 = 0;
   iVar3 = 0;
-  if (0 < param_2->textBufSize) {
+  if (0 < line->textBufSize) {
     do {
-      pcVar1 = param_1->circularTextBuffer;
-      uVar4 = (ulonglong)(param_2->textBufPos + iVar6);
-      uVar5 = (longlong)param_1->textBufSize - 1;
+      pcVar1 = msgwnd->circularTextBuffer;
+      uVar4 = (ulonglong)(line->textBufPos + iVar6);
+      uVar5 = (longlong)msgwnd->textBufSize - 1;
       _local_24 = CONCAT13(pcVar1[uVar4 + 3 & uVar5],
                            CONCAT12(pcVar1[uVar4 + 2 & uVar5],
                                     CONCAT11(pcVar1[uVar4 + 1 & uVar5],pcVar1[uVar4 & uVar5])));
@@ -754,15 +754,15 @@ int __cdecl PrintableCharsCount(MessageWindow *param_1,MessageLine *param_2)
       iVar6 = iVar6 + local_28;
       iVar7 = iVar7 + 1;
       if (((uVar2 == 0x5e) &&
-          (param_1->circularTextBuffer
-           [(longlong)(param_2->textBufPos + iVar6) & (longlong)param_1->textBufSize - 1U] != '^'))
-         && ((byte)(param_1->circularTextBuffer
-                    [(longlong)(param_2->textBufPos + iVar6) & (longlong)param_1->textBufSize - 1U]
-                   - 0x27U) < 0x18)) {
+          (msgwnd->circularTextBuffer
+           [(longlong)(line->textBufPos + iVar6) & (longlong)msgwnd->textBufSize - 1U] != '^')) &&
+         ((byte)(msgwnd->circularTextBuffer
+                 [(longlong)(line->textBufPos + iVar6) & (longlong)msgwnd->textBufSize - 1U] - 0x27U
+                ) < 0x18)) {
         iVar6 = iVar6 + 1;
       }
       iVar3 = iVar7;
-    } while (iVar6 < param_2->textBufSize);
+    } while (iVar6 < line->textBufSize);
   }
   return iVar3;
 }
@@ -776,30 +776,31 @@ int __cdecl PrintableCharsCount(MessageWindow *param_1,MessageLine *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Con_UpdateMessageWindowLine(LocalClientNum_t param_1,MessageWindow *param_2,int param_3,int param_4)
+Con_UpdateMessageWindowLine
+          (LocalClientNum_t localClientNum,MessageWindow *msgwnd,int linefeed,int flags)
 
 {
-  MessageLine *pMVar1;
-  MessageLine *pMVar2;
-  Message *pMVar3;
-  dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  connstate_t cVar6;
+  MessageLine *line;
+  MessageLine *line_00;
+  Message *pMVar1;
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  connstate_t cVar4;
+  int iVar5;
+  uint uVar6;
   int iVar7;
-  uint uVar8;
-  int iVar9;
+  int iVar8;
+  uint uVar9;
   int iVar10;
-  uint uVar11;
-  int iVar12;
-  int iVar13;
+  int iVar11;
   
-  if (param_2 == (MessageWindow *)0x0) {
+  if (msgwnd == (MessageWindow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x2d4,
                        ASSERT_TYPE_ASSERT,"(msgwnd)","%s");
   }
-  if (param_2->lineCount != 0) {
-    if ((uint)param_2->lineCount <= (uint)param_2->firstLineIndex) {
+  if (msgwnd->lineCount != 0) {
+    if ((uint)msgwnd->lineCount <= (uint)msgwnd->firstLineIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x2d9,
                          ASSERT_TYPE_ASSERT,
@@ -807,7 +808,7 @@ Con_UpdateMessageWindowLine(LocalClientNum_t param_1,MessageWindow *param_2,int 
                          "msgwnd->firstLineIndex doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)"
                         );
     }
-    if ((uint)param_2->lineCount <= (uint)param_2->messageIndex) {
+    if ((uint)msgwnd->lineCount <= (uint)msgwnd->messageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x2da,
                          ASSERT_TYPE_ASSERT,
@@ -815,33 +816,31 @@ Con_UpdateMessageWindowLine(LocalClientNum_t param_1,MessageWindow *param_2,int 
                          "msgwnd->messageIndex doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)"
                         );
     }
-    cVar6 = CL_GetLocalClientGameConnectionState(param_1);
-    iVar10 = 0;
-    iVar7 = 0;
-    iVar13 = iVar7;
-    if (cVar6 == CA_ACTIVE) {
-      iVar13 = con.currentServerTime[(int)param_1];
+    cVar4 = CL_GetLocalClientGameConnectionState(localClientNum);
+    iVar8 = 0;
+    iVar5 = 0;
+    iVar11 = iVar5;
+    if (cVar4 == CA_ACTIVE) {
+      iVar11 = con.currentServerTime[(int)localClientNum];
     }
-    pMVar1 = param_2->lines +
-             (param_2->activeLineCount + param_2->firstLineIndex) % param_2->lineCount;
-    pMVar1->messageIndex = param_2->messageIndex;
-    pMVar1->typingStartTime = 0;
-    pMVar1->lastTypingSoundTime = 0;
-    pMVar1->flags = param_4;
-    if ((param_4 & 1U) != 0) {
-      if ((param_2->activeLineCount != 0) && (iVar10 = param_2->activeLineCount + -1, -1 < iVar10))
-      {
-        iVar12 = param_2->firstLineIndex + iVar10;
+    line = msgwnd->lines + (msgwnd->activeLineCount + msgwnd->firstLineIndex) % msgwnd->lineCount;
+    line->messageIndex = msgwnd->messageIndex;
+    line->typingStartTime = 0;
+    line->lastTypingSoundTime = 0;
+    line->flags = flags;
+    if ((flags & 1U) != 0) {
+      if ((msgwnd->activeLineCount != 0) && (iVar8 = msgwnd->activeLineCount + -1, -1 < iVar8)) {
+        iVar10 = msgwnd->firstLineIndex + iVar8;
         do {
-          iVar9 = iVar12 % param_2->lineCount;
-          uVar11 = param_2->lines[iVar9].flags & 1;
-          if (uVar11 != 0) {
-            if (iVar9 != -1) {
-              pMVar2 = param_2->lines + iVar9;
-              iVar10 = iVar7;
-              if (uVar11 != 0) {
-                iVar10 = PrintableCharsCount(param_2,pMVar2);
-                pdVar4 = DVARINT_con_typewriterPrintSpeed;
+          iVar7 = iVar10 % msgwnd->lineCount;
+          uVar9 = msgwnd->lines[iVar7].flags & 1;
+          if (uVar9 != 0) {
+            if (iVar7 != -1) {
+              line_00 = msgwnd->lines + iVar7;
+              iVar8 = iVar5;
+              if (uVar9 != 0) {
+                iVar8 = PrintableCharsCount(msgwnd,line_00);
+                pdVar2 = DVARINT_con_typewriterPrintSpeed;
                 if (DVARINT_con_typewriterPrintSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -849,25 +848,25 @@ Con_UpdateMessageWindowLine(LocalClientNum_t param_1,MessageWindow *param_2,int 
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DVARINT_con_typewriterPrintSpeed);
-                iVar10 = (pdVar4->current).integer * iVar10;
+                iVar8 = (pdVar2->current).integer * iVar8;
               }
-              iVar10 = pMVar2->typingStartTime + 0x96 + iVar10;
-              if (0xf9 < iVar10 - iVar13) goto LAB_141a0b950;
+              iVar8 = line_00->typingStartTime + 0x96 + iVar8;
+              if (0xf9 < iVar8 - iVar11) goto LAB_141a0b950;
             }
             break;
           }
-          iVar12 = iVar12 + -1;
           iVar10 = iVar10 + -1;
-        } while (-1 < iVar10);
+          iVar8 = iVar8 + -1;
+        } while (-1 < iVar8);
       }
-      iVar10 = iVar13 + 0xfa;
+      iVar8 = iVar11 + 0xfa;
     }
 LAB_141a0b950:
-    pMVar1->typingStartTime = iVar10;
-    if (iVar10 != 0) {
-      if ((pMVar1->flags & 1) != 0) {
-        iVar7 = PrintableCharsCount(param_2,pMVar1);
-        pdVar4 = DVARINT_con_typewriterPrintSpeed;
+    line->typingStartTime = iVar8;
+    if (iVar8 != 0) {
+      if ((line->flags & 1) != 0) {
+        iVar5 = PrintableCharsCount(msgwnd,line);
+        pdVar2 = DVARINT_con_typewriterPrintSpeed;
         if (DVARINT_con_typewriterPrintSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -875,8 +874,8 @@ LAB_141a0b950:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_con_typewriterPrintSpeed);
-        pdVar5 = DVARINT_con_typewriterDecayStartTime;
-        iVar7 = (pdVar4->current).integer * iVar7;
+        pdVar3 = DVARINT_con_typewriterDecayStartTime;
+        iVar5 = (pdVar2->current).integer * iVar5;
         if (DVARINT_con_typewriterDecayStartTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -884,8 +883,8 @@ LAB_141a0b950:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_con_typewriterDecayStartTime);
-        pdVar4 = DVARINT_con_typewriterDecayStartTime;
-        if (iVar7 < (pdVar5->current).integer) {
+        pdVar2 = DVARINT_con_typewriterDecayStartTime;
+        if (iVar5 < (pdVar3->current).integer) {
           if (DVARINT_con_typewriterDecayStartTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -893,9 +892,9 @@ LAB_141a0b950:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARINT_con_typewriterDecayStartTime);
-          iVar7 = (pdVar4->current).integer;
+          iVar5 = (pdVar2->current).integer;
         }
-        pdVar4 = DVARINT_con_typewriterDecayDuration;
+        pdVar2 = DVARINT_con_typewriterDecayDuration;
         if (DVARINT_con_typewriterDecayDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -903,32 +902,32 @@ LAB_141a0b950:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_con_typewriterDecayDuration);
-        iVar7 = iVar7 + (pdVar4->current).integer;
-        iVar10 = pMVar1->typingStartTime;
+        iVar5 = iVar5 + (pdVar2->current).integer;
+        iVar8 = line->typingStartTime;
       }
-      param_2->messages[pMVar1->messageIndex].endTime = iVar10 + iVar7;
+      msgwnd->messages[line->messageIndex].endTime = iVar8 + iVar5;
     }
-    Con_CopyCurrentConsoleLineText(param_2,pMVar1);
-    if (param_3 != 0) {
-      uVar11 = param_2->activeLineCount;
-      uVar8 = param_2->lineCount;
-      if (uVar11 == uVar8) {
-        Con_FreeFirstMessageWindowLine(param_2);
-        uVar11 = param_2->activeLineCount;
-        uVar8 = param_2->lineCount;
+    Con_CopyCurrentConsoleLineText(msgwnd,line);
+    if (linefeed != 0) {
+      uVar9 = msgwnd->activeLineCount;
+      uVar6 = msgwnd->lineCount;
+      if (uVar9 == uVar6) {
+        Con_FreeFirstMessageWindowLine(msgwnd);
+        uVar9 = msgwnd->activeLineCount;
+        uVar6 = msgwnd->lineCount;
       }
-      param_2->activeLineCount = uVar11 + 1;
-      iVar10 = (param_2->padding - uVar8) + uVar11 + 1;
-      if (0 < iVar10) {
-        uVar11 = (param_2->firstLineIndex + -1 + iVar10) % (int)uVar8;
-        if (uVar8 <= uVar11) {
+      msgwnd->activeLineCount = uVar9 + 1;
+      iVar8 = (msgwnd->padding - uVar6) + uVar9 + 1;
+      if (0 < iVar8) {
+        uVar9 = (msgwnd->firstLineIndex + -1 + iVar8) % (int)uVar6;
+        if (uVar6 <= uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x2fd,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( imod ) < (unsigned)( msgwnd->lineCount )",
                              "imod doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)");
         }
-        if ((uint)param_2->lineCount <= (uint)param_2->lines[(int)uVar11].messageIndex) {
+        if ((uint)msgwnd->lineCount <= (uint)msgwnd->lines[(int)uVar9].messageIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x2ff,
                              ASSERT_TYPE_ASSERT,
@@ -936,17 +935,17 @@ LAB_141a0b950:
                              "line->messageIndex doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)"
                             );
         }
-        iVar10 = param_2->lines[(int)uVar11].messageIndex;
-        iVar7 = param_2->messages[iVar10].endTime;
-        pMVar3 = param_2->messages + iVar10;
-        if (iVar13 < iVar7 - param_2->fadeOut) {
-          if (iVar7 < pMVar3->startTime) {
+        iVar8 = msgwnd->lines[(int)uVar9].messageIndex;
+        iVar5 = msgwnd->messages[iVar8].endTime;
+        pMVar1 = msgwnd->messages + iVar8;
+        if (iVar11 < iVar5 - msgwnd->fadeOut) {
+          if (iVar5 < pMVar1->startTime) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x304,
                                ASSERT_TYPE_ASSERT,"( message->endTime ) >= ( message->startTime )",
                                "%s >= %s\n\t%i, %i");
           }
-          pMVar3->endTime = param_2->fadeOut + iVar13;
+          pMVar1->endTime = msgwnd->fadeOut + iVar11;
         }
       }
     }
@@ -960,25 +959,25 @@ LAB_141a0b950:
 /* WARNING: Enum "print_msg_dest_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-MessageWindow * __cdecl Con_GetDestWindow(LocalClientNum_t param_1,print_msg_dest_t param_2)
+MessageWindow * __cdecl Con_GetDestWindow(LocalClientNum_t localClientNum,print_msg_dest_t dest)
 
 {
-  if (param_2 == CON_DEST_CONSOLE) {
+  if (dest == CON_DEST_CONSOLE) {
     return &con.consoleWindow;
   }
-  if (param_2 == CON_DEST_MINICON) {
-    return &con.messageBuffer[(int)param_1].miniconWindow;
+  if (dest == CON_DEST_MINICON) {
+    return &con.messageBuffer[(int)localClientNum].miniconWindow;
   }
-  if (param_2 == CON_DEST_ERROR) {
-    return &con.messageBuffer[(int)param_1].errorWindow;
+  if (dest == CON_DEST_ERROR) {
+    return &con.messageBuffer[(int)localClientNum].errorWindow;
   }
-  if (3 < param_2 - CON_DEST_GAME1) {
+  if (3 < dest - CON_DEST_GAME1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x31b,
                        ASSERT_TYPE_ASSERT,
                        "(dest >= CON_DEST_GAME_FIRST && dest <= CON_DEST_GAME_LAST)","%s");
   }
-  return con.messageBuffer[(int)param_1].gamemsgWindows + (int)(param_2 - CON_DEST_GAME1);
+  return con.messageBuffer[(int)localClientNum].gamemsgWindows + (int)(dest - CON_DEST_GAME1);
 }
 
 
@@ -991,37 +990,37 @@ MessageWindow * __cdecl Con_GetDestWindow(LocalClientNum_t param_1,print_msg_des
 
 void __cdecl
 Con_UpdateNotifyMessageWindow
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,print_msg_dest_t param_5)
+          (LocalClientNum_t localClientNum,int channel,int duration,int flags,print_msg_dest_t dest)
 
 {
   float fVar1;
   Message *pMVar2;
   undefined1 auVar3 [16];
-  dvar_t *pdVar4;
-  bool bVar5;
-  connstate_t cVar6;
-  MessageWindow *pMVar7;
+  dvar_t *dvar;
+  bool bVar4;
+  connstate_t cVar5;
+  MessageWindow *pMVar6;
+  int iVar7;
   int iVar8;
   int iVar9;
-  int iVar10;
   
-  bVar5 = Con_IsChannelVisible(param_5,param_2,param_4);
-  if (bVar5) {
-    if (param_3 == 0) {
-      pdVar4 = DVARFLT_con_minicontime;
-      if ((param_5 == CON_DEST_MINICON) ||
-         (pdVar4 = DVARFLT_con_errormessagetime, param_5 == CON_DEST_ERROR)) {
-        if (pdVar4 == (dvar_t *)0x0) {
+  bVar4 = Con_IsChannelVisible(dest,channel,flags);
+  if (bVar4) {
+    if (duration == 0) {
+      dvar = DVARFLT_con_minicontime;
+      if ((dest == CON_DEST_MINICON) ||
+         (dvar = DVARFLT_con_errormessagetime, dest == CON_DEST_ERROR)) {
+        if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                              ASSERT_TYPE_ASSERT,"(dvar)",
                              "%s\n\tDvar %s accessed after deregistration");
         }
-        Dvar_CheckFrontendServerThread(pdVar4);
-        fVar1 = (pdVar4->current).value;
+        Dvar_CheckFrontendServerThread(dvar);
+        fVar1 = (dvar->current).value;
       }
       else {
-        if (3 < param_5 - CON_DEST_GAME1) {
+        if (3 < dest - CON_DEST_GAME1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x1e5,
                              ASSERT_TYPE_ASSERT,
@@ -1029,24 +1028,24 @@ Con_UpdateNotifyMessageWindow
         }
         fVar1 = *(float *)(*(longlong *)
                             (con_gameMsgWindowNSplitscreenScale_Descs[3] +
-                            (longlong)(int)param_5 * 8 + 0x20) + 0x28);
+                            (longlong)(int)dest * 8 + 0x20) + 0x28);
       }
       auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar1 * 1000.0 + 0.5)),1);
-      param_3 = (int)auVar3._0_4_;
+      duration = (int)auVar3._0_4_;
     }
+    iVar8 = 0;
     iVar9 = 0;
-    iVar10 = 0;
-    if (-1 < param_3) {
-      iVar10 = param_3;
+    if (-1 < duration) {
+      iVar9 = duration;
     }
-    pMVar7 = Con_GetDestWindow(param_1,param_5);
-    if (pMVar7 == (MessageWindow *)0x0) {
+    pMVar6 = Con_GetDestWindow(localClientNum,dest);
+    if (pMVar6 == (MessageWindow *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x1ef,
                          ASSERT_TYPE_ASSERT,"(msgwnd)","%s");
     }
-    if (pMVar7->lineCount != 0) {
-      if ((uint)pMVar7->lineCount <= (uint)pMVar7->messageIndex) {
+    if (pMVar6->lineCount != 0) {
+      if ((uint)pMVar6->lineCount <= (uint)pMVar6->messageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",500,
                            ASSERT_TYPE_ASSERT,
@@ -1054,20 +1053,20 @@ Con_UpdateNotifyMessageWindow
                            "msgwnd->messageIndex doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)"
                           );
       }
-      if (pMVar7->lineCount == 0) {
+      if (pMVar6->lineCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x1f7,
                            ASSERT_TYPE_ASSERT,"(msgwnd->lineCount != 0)","%s");
       }
-      iVar8 = (pMVar7->messageIndex + 1) % pMVar7->lineCount;
-      pMVar7->messageIndex = iVar8;
-      pMVar2 = pMVar7->messages;
-      cVar6 = CL_GetLocalClientGameConnectionState(param_1);
-      if (cVar6 == CA_ACTIVE) {
-        iVar9 = con.currentServerTime[(int)param_1];
+      iVar7 = (pMVar6->messageIndex + 1) % pMVar6->lineCount;
+      pMVar6->messageIndex = iVar7;
+      pMVar2 = pMVar6->messages;
+      cVar5 = CL_GetLocalClientGameConnectionState(localClientNum);
+      if (cVar5 == CA_ACTIVE) {
+        iVar8 = con.currentServerTime[(int)localClientNum];
       }
-      pMVar2[iVar8].startTime = iVar9;
-      pMVar2[iVar8].endTime = iVar10 + iVar9;
+      pMVar2[iVar7].startTime = iVar8;
+      pMVar2[iVar7].endTime = iVar9 + iVar8;
     }
   }
   return;
@@ -1082,38 +1081,39 @@ Con_UpdateNotifyMessageWindow
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "print_msg_dest_t": Some values do not have unique names */
 
-void __cdecl Con_Linefeed(LocalClientNum_t param_1,int param_2,int param_3)
+void __cdecl Con_Linefeed(LocalClientNum_t localClientNum,int channel,int flags)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  MessageWindow *pMVar3;
-  print_msg_dest_t pVar4;
+  MessageWindow *msgwnd;
+  print_msg_dest_t dest;
   
-  bVar2 = Con_IsChannelOpen(param_2);
+  bVar2 = Con_IsChannelOpen(channel);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x350,
                        ASSERT_TYPE_ASSERT,"(Con_IsChannelOpen(channel))","%s");
   }
-  bVar2 = Con_IsChannelVisible(CON_DEST_CONSOLE,param_2,param_3);
+  bVar2 = Con_IsChannelVisible(CON_DEST_CONSOLE,channel,flags);
   if (bVar2) {
-    Con_UpdateMessageWindowLine(param_1,&con.consoleWindow,1,param_3);
+    Con_UpdateMessageWindowLine(localClientNum,&con.consoleWindow,1,flags);
   }
-  bVar2 = Con_IsChannelVisible(CON_DEST_MINICON,param_2,param_3);
+  bVar2 = Con_IsChannelVisible(CON_DEST_MINICON,channel,flags);
   if (bVar2) {
-    Con_UpdateMessageWindowLine(param_1,&con.messageBuffer[(int)param_1].miniconWindow,1,param_3);
+    Con_UpdateMessageWindowLine
+              (localClientNum,&con.messageBuffer[(int)localClientNum].miniconWindow,1,flags);
   }
-  pVar4 = CON_DEST_GAME1;
+  dest = CON_DEST_GAME1;
   do {
-    bVar2 = Con_IsChannelVisible(pVar4,param_2,param_3);
+    bVar2 = Con_IsChannelVisible(dest,channel,flags);
     if (bVar2) {
-      pMVar3 = Con_GetDestWindow(param_1,pVar4);
-      Con_UpdateMessageWindowLine(param_1,pMVar3,1,param_3);
+      msgwnd = Con_GetDestWindow(localClientNum,dest);
+      Con_UpdateMessageWindowLine(localClientNum,msgwnd,1,flags);
     }
     pdVar1 = DCONST_DVARINT_developer;
-    pVar4 = pVar4 + CON_DEST_MINICON;
-  } while (pVar4 < CON_DEST_COUNT);
+    dest = dest + CON_DEST_MINICON;
+  } while (dest < CON_DEST_COUNT);
   if (DCONST_DVARINT_developer == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1121,9 +1121,10 @@ void __cdecl Con_Linefeed(LocalClientNum_t param_1,int param_2,int param_3)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_developer);
   if ((pdVar1->current).integer != 0) {
-    bVar2 = Con_IsChannelVisible(CON_DEST_ERROR,param_2,param_3);
+    bVar2 = Con_IsChannelVisible(CON_DEST_ERROR,channel,flags);
     if (bVar2) {
-      Con_UpdateMessageWindowLine(param_1,&con.messageBuffer[(int)param_1].errorWindow,1,param_3);
+      Con_UpdateMessageWindowLine
+                (localClientNum,&con.messageBuffer[(int)localClientNum].errorWindow,1,flags);
     }
   }
   con.lineOffset = 0;
@@ -1144,60 +1145,60 @@ void __cdecl Con_InitMessageBuffer(void)
   undefined1 auVar2 [16];
   dvar_t *pdVar3;
   dvar_t *pdVar4;
-  MessageLine *pMVar5;
-  MessageWindow *pMVar6;
-  int *piVar7;
-  longlong lVar8;
-  longlong lVar9;
-  Message *pMVar10;
-  MessageLine *pMVar11;
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [64];
-  float fVar14;
-  float fVar15;
+  MessageLine *lines;
+  MessageWindow *msgwnd;
+  int *text;
+  longlong lVar5;
+  longlong lVar6;
+  Message *messages;
+  MessageLine *lines_00;
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [64];
+  float fVar9;
+  float fVar10;
   longlong local_res8;
   
-  pMVar5 = con.messageBuffer[0].miniconLines;
-  fVar14 = 1000.0;
-  fVar15 = 0.5;
-  auVar13 = ZEXT1264(ZEXT812(0));
+  lines = con.messageBuffer[0].miniconLines;
+  fVar9 = 1000.0;
+  fVar10 = 0.5;
+  auVar8 = ZEXT1264(ZEXT812(0));
   local_res8 = 2;
   do {
-    lVar8 = 0;
-    piVar7 = &pMVar5[-0x24e].lastTypingSoundTime;
-    lVar9 = 4;
-    pMVar6 = (MessageWindow *)(pMVar5 + -0xf8);
-    pMVar10 = (Message *)&pMVar5[-0xbe].lastTypingSoundTime;
-    pMVar11 = (MessageLine *)&pMVar5[-0xee].lastTypingSoundTime;
+    lVar5 = 0;
+    text = &lines[-0x24e].lastTypingSoundTime;
+    lVar6 = 4;
+    msgwnd = (MessageWindow *)(lines + -0xf8);
+    messages = (Message *)&lines[-0xbe].lastTypingSoundTime;
+    lines_00 = (MessageLine *)&lines[-0xee].lastTypingSoundTime;
     do {
-      auVar12 = auVar13._0_16_;
-      auVar1 = vroundss_avx(auVar12,ZEXT416((uint)(fVar14 * *(float *)(*(longlong *)
-                                                                        ((longlong)
-                                                                                                                                                  
-                                                  con_gameMsgWindowNFadeOutTime + lVar8) + 0x28) +
-                                                  fVar15)),1);
-      auVar2 = vroundss_avx(auVar12,ZEXT416((uint)(fVar14 * *(float *)(*(longlong *)
-                                                                        ((longlong)
-                                                                                                                                                  
-                                                  con_gameMsgWindowNFadeInTime + lVar8) + 0x28) +
-                                                  fVar15)),1);
-      auVar12 = vroundss_avx(auVar12,ZEXT416((uint)(fVar14 * *(float *)(*(longlong *)
-                                                                         ((longlong)
-                                                                                                                                                    
-                                                  con_gameMsgWindowNScrollTime + lVar8) + 0x28) +
-                                                  fVar15)),1);
+      auVar7 = auVar8._0_16_;
+      auVar1 = vroundss_avx(auVar7,ZEXT416((uint)(fVar9 * *(float *)(*(longlong *)
+                                                                      ((longlong)
+                                                                       con_gameMsgWindowNFadeOutTime
+                                                                      + lVar5) + 0x28) + fVar10)),1)
+      ;
+      auVar2 = vroundss_avx(auVar7,ZEXT416((uint)(fVar9 * *(float *)(*(longlong *)
+                                                                      ((longlong)
+                                                                       con_gameMsgWindowNFadeInTime
+                                                                      + lVar5) + 0x28) + fVar10)),1)
+      ;
+      auVar7 = vroundss_avx(auVar7,ZEXT416((uint)(fVar9 * *(float *)(*(longlong *)
+                                                                      ((longlong)
+                                                                       con_gameMsgWindowNScrollTime
+                                                                      + lVar5) + 0x28) + fVar10)),1)
+      ;
       Con_InitMessageWindow
-                (pMVar6,pMVar10,pMVar11,(char *)piVar7,
-                 *(int *)(*(longlong *)((longlong)con_gameMsgWindowNLineCount + lVar8) + 0x28) + 3,3
-                 ,0x800,(int)auVar12._0_4_,(int)auVar2._0_4_,(int)auVar1._0_4_);
+                (msgwnd,messages,lines_00,(char *)text,
+                 *(int *)(*(longlong *)((longlong)con_gameMsgWindowNLineCount + lVar5) + 0x28) + 3,3
+                 ,0x800,(int)auVar7._0_4_,(int)auVar2._0_4_,(int)auVar1._0_4_);
       pdVar3 = DVARINT_con_miniconlines;
-      piVar7 = piVar7 + 0x200;
-      lVar8 = lVar8 + 8;
-      pMVar11 = pMVar11 + 0xc;
-      pMVar10 = pMVar10 + 0xc;
-      pMVar6 = pMVar6 + 1;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
+      text = text + 0x200;
+      lVar5 = lVar5 + 8;
+      lines_00 = lines_00 + 0xc;
+      messages = messages + 0xc;
+      msgwnd = msgwnd + 1;
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
     if (DVARINT_con_miniconlines == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1226,13 +1227,13 @@ void __cdecl Con_InitMessageBuffer(void)
     }
     Dvar_CheckFrontendServerThread(DVARINT_con_miniconlines);
     Con_InitMessageWindow
-              ((MessageWindow *)&pMVar5[-3].textBufSize,(Message *)(pMVar5 + 100),pMVar5,
-               (char *)&pMVar5[-0xae].lastTypingSoundTime,(pdVar4->current).integer,0,0x1000,0,0,0);
+              ((MessageWindow *)&lines[-3].textBufSize,(Message *)(lines + 100),lines,
+               (char *)&lines[-0xae].lastTypingSoundTime,(pdVar4->current).integer,0,0x1000,0,0,0);
     Con_InitMessageWindow
-              ((MessageWindow *)(pMVar5 + 0xb0),(Message *)&pMVar5[0xb7].lastTypingSoundTime,
-               (MessageLine *)&pMVar5[0xb2].lastTypingSoundTime,(char *)&pMVar5[0x85].textBufSize,5,
-               0,0x400,0,0,0);
-    pMVar5 = (MessageLine *)&pMVar5[0x306].lastTypingSoundTime;
+              ((MessageWindow *)(lines + 0xb0),(Message *)&lines[0xb7].lastTypingSoundTime,
+               (MessageLine *)&lines[0xb2].lastTypingSoundTime,(char *)&lines[0x85].textBufSize,5,0,
+               0x400,0,0,0);
+    lines = (MessageLine *)&lines[0x306].lastTypingSoundTime;
     local_res8 = local_res8 + -1;
   } while (local_res8 != 0);
   return;
@@ -1269,20 +1270,20 @@ void __cdecl Con_InitDvars(void)
   longlong lVar3;
   dvar_t *pdVar4;
   uint uVar5;
-  char (*pacVar6) [26];
-  char (*pacVar7) [55];
-  char (*pacVar8) [48];
-  char (*pacVar9) [84];
-  char (*pacVar10) [69];
-  char (*pacVar11) [73];
-  float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
+  char (*_Buffer) [26];
+  char (*_Buffer_00) [55];
+  char (*_Buffer_01) [48];
+  char (*_Buffer_02) [84];
+  char (*_Buffer_03) [69];
+  char (*_Buffer_04) [73];
+  float fVar6;
+  float value;
+  float w;
+  float w_00;
+  float max;
+  float min;
+  undefined1 auVar7 [64];
+  undefined1 auVar8 [64];
   longlong local_res8;
   char (*local_res10) [54];
   longlong local_res18;
@@ -1292,38 +1293,36 @@ void __cdecl Con_InitDvars(void)
   char (*local_d8) [28];
   
   Dvar_BeginPermanentRegistration();
-  fVar15 = 1.0;
-  auVar18 = ZEXT464(0x3e800000);
-  fVar17 = 0.0;
+  w_00 = 1.0;
+  auVar7 = ZEXT464(0x3e800000);
+  min = 0.0;
   DVARVEC4_con_inputBoxColor =
        Dvar_RegisterVec4("NTRRQOTQQ",0.25,0.25,0.2,1.0,0.0,1.0,0,"Color of the console input box");
-  fVar12 = 0.35;
+  fVar6 = 0.35;
   DVARVEC4_con_inputHintBoxColor =
-       Dvar_RegisterVec4("MOOQQSSKTN",0.4,0.4,0.35,fVar15,fVar17,fVar15,0,
+       Dvar_RegisterVec4("MOOQQSSKTN",0.4,0.4,0.35,w_00,min,w_00,0,
                          "Color of the console input hint box");
-  fVar14 = 0.6;
+  w = 0.6;
   DVARVEC4_con_outputBarColor =
-       Dvar_RegisterVec4("NPQPRQPSRT",fVar15,fVar15,0.95,0.6,fVar17,fVar15,0,
+       Dvar_RegisterVec4("NPQPRQPSRT",w_00,w_00,0.95,0.6,min,w_00,0,
                          "Color of the console output slider bar");
   DVARVEC4_con_outputSliderColor =
-       Dvar_RegisterVec4("OKKOQRLTON",0.15,0.15,0.1,fVar14,fVar17,fVar15,0,
-                         "Color of the console slider");
-  auVar19 = ZEXT464(0x3f400000);
+       Dvar_RegisterVec4("OKKOQRLTON",0.15,0.15,0.1,w,min,w_00,0,"Color of the console slider");
+  auVar8 = ZEXT464(0x3f400000);
   DVARVEC4_con_outputWindowColor =
-       Dvar_RegisterVec4("RNRONLLQQ",fVar12,fVar12,0.3,0.75,fVar17,fVar15,0,
-                         "Color of the console output");
-  fVar16 = 3.4028235e+38;
+       Dvar_RegisterVec4("RNRONLLQQ",fVar6,fVar6,0.3,0.75,min,w_00,0,"Color of the console output");
+  max = 3.4028235e+38;
   DVARFLT_con_errormessagetime =
        Dvar_RegisterFloat("LLQROLOMQM",8.0,0.0,3.4028235e+38,0,
                           "Onscreen time for error messages in seconds");
   DVARFLT_con_minicontime =
-       Dvar_RegisterFloat("MQNKNSQKQO",4.0,0.0,fVar16,0,
-                          "Onscreen time for minicon messages in seconds");
+       Dvar_RegisterFloat("MQNKNSQKQO",4.0,0.0,max,0,"Onscreen time for minicon messages in seconds"
+                         );
   DVARINT_con_miniconlines =
        Dvar_RegisterInt("LSTSTMSPRQ",5,0,100,0,"Number of lines in the minicon message window");
   DVARFLT_con_MiniConSplitscreenScale =
-       Dvar_RegisterFloat("LPNKNRPLKN",1.4,0.0,fVar16,0,
-                          "Splitscreen scale value for the mini console");
+       Dvar_RegisterFloat("LPNKNRPLKN",1.4,0.0,max,0,"Splitscreen scale value for the mini console")
+  ;
   DVARINT_con_typewriterPrintSpeed =
        Dvar_RegisterInt("MLOSSMQQSL",0x32,0,0x7fffffff,0,
                         "Time (in milliseconds) to print each letter in the line.");
@@ -1334,54 +1333,54 @@ void __cdecl Con_InitDvars(void)
        Dvar_RegisterInt("LPOTLQSKLT",700,0,0x7fffffff,0,
                         "Time (in milliseconds) to spend disolving the line away.");
   DVARVEC3_con_typewriterColorBase =
-       Dvar_RegisterVec3("NRQKSNRORT",fVar15,fVar15,fVar15,fVar17,fVar15,0x40,
+       Dvar_RegisterVec3("NRQKSNRORT",w_00,w_00,w_00,min,w_00,0x40,
                          "Base color of typewritten objective text.");
   DVARVEC4_con_typewriterColorGlowUpdated =
-       Dvar_RegisterVec4("TTNNQLPTQ",0.0,fVar14,0.18,fVar15,fVar17,fVar15,0,
+       Dvar_RegisterVec4("TTNNQLPTQ",0.0,w,0.18,w_00,min,w_00,0,
                          "Color of typewritten objective text.");
-  fVar12 = 0.8;
+  fVar6 = 0.8;
   DVARVEC4_con_typewriterColorGlowCompleted =
-       Dvar_RegisterVec4("MQRQQNTRSO",0.0,0.3,0.8,fVar15,fVar17,fVar15,0,
+       Dvar_RegisterVec4("MQRQQNTRSO",0.0,0.3,0.8,w_00,min,w_00,0,
                          "Color of typewritten objective text.");
   DVARVEC4_con_typewriterColorGlowFailed =
-       Dvar_RegisterVec4("MOTTNQKORK",fVar12,0.0,0.0,fVar15,fVar17,fVar15,0,
+       Dvar_RegisterVec4("MOTTNQKORK",fVar6,0.0,0.0,w_00,min,w_00,0,
                          "Color of typewritten objective text.");
-  fVar13 = 0.5;
+  value = 0.5;
   DVARVEC4_con_typewriterColorGlowCheckpoint =
-       Dvar_RegisterVec4("LQQSKRTMMN",fVar14,0.5,fVar14,fVar15,fVar17,fVar15,0,
-                         "Color of typewritten objective text.");
+       Dvar_RegisterVec4("LQQSKRTMMN",w,0.5,w,w_00,min,w_00,0,"Color of typewritten objective text."
+                        );
   DVARBOOL_con_forcedSubtitleEnableOverrideValues =
        Dvar_RegisterBool("SQRQRQOKO",false,0x40,
                          "Do we want to enable the override for changing the stlye/color of forced subtitles"
                         );
   DVARVEC3_con_forcedSubtitleColor =
-       Dvar_RegisterVec3("MMPTROLLTQ",fVar15,fVar12,0.0,fVar17,fVar15,0x40,
+       Dvar_RegisterVec3("MMPTROLLTQ",w_00,fVar6,0.0,min,w_00,0x40,
                          "Color of forced subtitle text( translated foreign language ).");
   DVARINT_con_forcedSubtitleTextStyle =
        Dvar_RegisterInt("MPSQRMTPTL",6,0,8,0,
                         "Text style for the forced subtitles( translated foreign language ). See r_font_api.h for the #defines of ITEM_TEXTSYLE_<type> for values( 6 == shadowedmore )"
                        );
-  pacVar8 = con_gameMsgWindowNSplitscreenScale_Descs;
+  _Buffer_01 = con_gameMsgWindowNSplitscreenScale_Descs;
   uVar5 = 0;
   local_e0 = con_gameMsgWindowNSplitscreenScale_Names;
   local_d8 = con_gameMsgWindowNLineCount_Names;
   local_e8 = con_gameMsgWindowNFadeOutTime_Names;
-  pacVar7 = con_gameMsgWindowNFadeOutTime_Descs;
+  _Buffer_00 = con_gameMsgWindowNFadeOutTime_Descs;
   local_res10 = con_gameMsgWindowNFadeInTime_Descs;
-  pacVar9 = con_gameMsgWindowNScrollTime_Descs;
-  pacVar11 = con_gameMsgWindowNLineCount_Descs;
+  _Buffer_02 = con_gameMsgWindowNScrollTime_Descs;
+  _Buffer_04 = con_gameMsgWindowNLineCount_Descs;
   local_res20 = 0;
-  pacVar10 = con_gameMsgWindowNMsgTime_Descs;
+  _Buffer_03 = con_gameMsgWindowNMsgTime_Descs;
   local_res18 = 0;
-  pacVar6 = con_gameMsgWindowNMsgTime_Names;
+  _Buffer = con_gameMsgWindowNMsgTime_Names;
   local_res8 = 0;
-  fVar12 = 0.01;
+  fVar6 = 0.01;
   while( true ) {
-    sprintf(*pacVar6,"con_gameMsgWindow%dMsgTime");
+    sprintf(*_Buffer,"con_gameMsgWindow%dMsgTime");
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while ((*pacVar6)[lVar3] != '\0');
+    } while ((*_Buffer)[lVar3] != '\0');
     if (lVar3 != 0x19) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console_msg_dvars.h",0x12
@@ -1389,11 +1388,11 @@ void __cdecl Con_InitDvars(void)
                          "(strlen( dvarName ) == sizeof( con_gameMsgWindowNMsgTime_Names[gameWindowIndex] ) - 1)"
                          ,"%s");
     }
-    sprintf(*pacVar10,"On screen time for game messages in seconds in game message window %d");
+    sprintf(*_Buffer_03,"On screen time for game messages in seconds in game message window %d");
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while ((*pacVar10)[lVar3] != '\0');
+    } while ((*_Buffer_03)[lVar3] != '\0');
     if (lVar3 != 0x44) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console_msg_dvars.h",0x12
@@ -1401,8 +1400,8 @@ void __cdecl Con_InitDvars(void)
                          "(strlen( dvarDesc ) == sizeof( con_gameMsgWindowNMsgTime_Descs[gameWindowIndex] ) - 1)"
                          ,"%s");
     }
-    pdVar4 = Dvar_RegisterFloat(*pacVar6,*(float *)((longlong)defaultGameMessageTimes + local_res18)
-                                ,fVar17,fVar16,0,*pacVar10);
+    pdVar4 = Dvar_RegisterFloat(*_Buffer,*(float *)((longlong)defaultGameMessageTimes + local_res18)
+                                ,min,max,0,*_Buffer_03);
     *(dvar_t **)((longlong)con_gameMsgWindowNMsgTime + local_res8) = pdVar4;
     sprintf(*local_d8,"con_gameMsgWindow%dLineCount");
     lVar3 = -1;
@@ -1416,11 +1415,12 @@ void __cdecl Con_InitDvars(void)
                          "(strlen( dvarName ) == sizeof( con_gameMsgWindowNLineCount_Names[gameWindowIndex] ) - 1)"
                          ,"%s");
     }
-    sprintf(*pacVar11,"Maximum number of lines of text visible at once in game message window %d");
+    sprintf(*_Buffer_04,"Maximum number of lines of text visible at once in game message window %d")
+    ;
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while ((*pacVar11)[lVar3] != '\0');
+    } while ((*_Buffer_04)[lVar3] != '\0');
     if (lVar3 != 0x48) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console_msg_dvars.h",0x15
@@ -1430,7 +1430,7 @@ void __cdecl Con_InitDvars(void)
     }
     pdVar4 = Dvar_RegisterInt(*local_d8,
                               *(int *)((longlong)defaultGameMessageWindowLineCounts + local_res18),1
-                              ,9,0,*pacVar11);
+                              ,9,0,*_Buffer_04);
     *(dvar_t **)((longlong)con_gameMsgWindowNLineCount + local_res8) = pdVar4;
     pcVar1 = con_gameMsgWindowNScrollTime_Names[0] + local_res20;
     sprintf(pcVar1,"con_gameMsgWindow%dScrollTime");
@@ -1445,12 +1445,12 @@ void __cdecl Con_InitDvars(void)
                          "(strlen( dvarName ) == sizeof( con_gameMsgWindowNScrollTime_Names[gameWindowIndex] ) - 1)"
                          ,"%s");
     }
-    sprintf(*pacVar9,
+    sprintf(*_Buffer_02,
             "Time to scroll messages when the oldest message is removed in game message window %d");
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while ((*pacVar9)[lVar3] != '\0');
+    } while ((*_Buffer_02)[lVar3] != '\0');
     if (lVar3 != 0x53) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console_msg_dvars.h",0x19
@@ -1458,7 +1458,7 @@ void __cdecl Con_InitDvars(void)
                          "(strlen( dvarDesc ) == sizeof( con_gameMsgWindowNScrollTime_Descs[gameWindowIndex] ) - 1)"
                          ,"%s");
     }
-    pdVar4 = Dvar_RegisterFloat(pcVar1,auVar18._0_4_,fVar17,fVar16,0,*pacVar9);
+    pdVar4 = Dvar_RegisterFloat(pcVar1,auVar7._0_4_,min,max,0,*_Buffer_02);
     *(dvar_t **)((longlong)con_gameMsgWindowNScrollTime + local_res8) = pdVar4;
     pcVar1 = con_gameMsgWindowNFadeInTime_Names[0] + local_res20;
     sprintf(pcVar1,"con_gameMsgWindow%dFadeInTime");
@@ -1480,8 +1480,8 @@ void __cdecl Con_InitDvars(void)
     } while ((*local_res10)[lVar3] != '\0');
     if (lVar3 != 0x35) break;
     auVar2 = vpcmpeqd_avx(ZEXT416(uVar5),ZEXT416(2));
-    auVar2 = vblendvps_avx(auVar18._0_16_,auVar19._0_16_,auVar2);
-    pdVar4 = Dvar_RegisterFloat(pcVar1,auVar2._0_4_,fVar17,fVar16,0,*local_res10);
+    auVar2 = vblendvps_avx(auVar7._0_16_,auVar8._0_16_,auVar2);
+    pdVar4 = Dvar_RegisterFloat(pcVar1,auVar2._0_4_,min,max,0,*local_res10);
     *(dvar_t **)((longlong)con_gameMsgWindowNFadeInTime + local_res8) = pdVar4;
     sprintf(*local_e8,"con_gameMsgWindow%dFadeOutTime");
     lVar3 = -1;
@@ -1495,11 +1495,11 @@ void __cdecl Con_InitDvars(void)
                          "(strlen( dvarName ) == sizeof( con_gameMsgWindowNFadeOutTime_Names[gameWindowIndex] ) - 1)"
                          ,"%s");
     }
-    sprintf(*pacVar7,"Time to fade out old messages in game message window %d");
+    sprintf(*_Buffer_00,"Time to fade out old messages in game message window %d");
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while ((*pacVar7)[lVar3] != '\0');
+    } while ((*_Buffer_00)[lVar3] != '\0');
     if (lVar3 != 0x36) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console_msg_dvars.h",0x1f
@@ -1507,7 +1507,7 @@ void __cdecl Con_InitDvars(void)
                          "(strlen( dvarDesc ) == sizeof( con_gameMsgWindowNFadeOutTime_Descs[gameWindowIndex] ) - 1)"
                          ,"%s");
     }
-    pdVar4 = Dvar_RegisterFloat(*local_e8,fVar13,fVar12,fVar16,0,*pacVar7);
+    pdVar4 = Dvar_RegisterFloat(*local_e8,value,fVar6,max,0,*_Buffer_00);
     *(dvar_t **)((longlong)con_gameMsgWindowNFadeOutTime + local_res8) = pdVar4;
     sprintf(*local_e0,"con_gameMsgWindow%dSplitscreenScale");
     lVar3 = -1;
@@ -1521,11 +1521,11 @@ void __cdecl Con_InitDvars(void)
                          "(strlen( dvarName ) == sizeof( con_gameMsgWindowNSplitscreenScale_Names[gameWindowIndex] ) - 1)"
                          ,"%s");
     }
-    sprintf(*pacVar8,"Scaling of game message window %d in splitscreen");
+    sprintf(*_Buffer_01,"Scaling of game message window %d in splitscreen");
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while ((*pacVar8)[lVar3] != '\0');
+    } while ((*_Buffer_01)[lVar3] != '\0');
     if (lVar3 != 0x2f) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console_msg_dvars.h",0x22
@@ -1535,22 +1535,22 @@ void __cdecl Con_InitDvars(void)
     }
     pdVar4 = Dvar_RegisterFloat(*local_e0,
                                 *(float *)((longlong)defaultGameMessageSplitscreenScale +
-                                          local_res18),fVar17,fVar16,0,*pacVar8);
+                                          local_res18),min,max,0,*_Buffer_01);
     uVar5 = uVar5 + 1;
     local_res20 = local_res20 + 0x1d;
     local_d8 = local_d8 + 1;
     local_res10 = local_res10 + 1;
-    pacVar6 = pacVar6 + 1;
+    _Buffer = _Buffer + 1;
     local_e8 = local_e8 + 1;
-    pacVar10 = pacVar10 + 1;
+    _Buffer_03 = _Buffer_03 + 1;
     local_e0 = local_e0 + 1;
-    pacVar11 = pacVar11 + 1;
+    _Buffer_04 = _Buffer_04 + 1;
     local_res18 = local_res18 + 4;
-    pacVar9 = pacVar9 + 1;
+    _Buffer_02 = _Buffer_02 + 1;
     *(dvar_t **)((longlong)con_gameMsgWindowNSplitscreenScale + local_res8) = pdVar4;
-    pacVar7 = pacVar7 + 1;
+    _Buffer_00 = _Buffer_00 + 1;
     local_res8 = local_res8 + 8;
-    pacVar8 = pacVar8 + 1;
+    _Buffer_01 = _Buffer_01 + 1;
     if (3 < uVar5) {
       Dvar_EndPermanentRegistration();
       return;
@@ -1602,27 +1602,27 @@ void __cdecl Con_OneTimeInit(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Con_InitConfig(LocalClientNum_t param_1,char *param_2)
+void __cdecl Con_InitConfig(LocalClientNum_t localClientNum,char *config)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  char *pcVar4;
+  char *arg0;
   undefined1 auStackY_98 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
   Com_sprintf(local_58,0x40,"exec %s\n");
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x228,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x22b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -1632,14 +1632,14 @@ void __cdecl Con_InitConfig(LocalClientNum_t param_1,char *param_2)
   Cmd_TokenizeString(local_58);
   iVar3 = Cmd_Argc();
   if (iVar3 != 0) {
-    cmd_args.localClientNum[cmd_args.nesting] = param_1;
+    cmd_args.localClientNum[cmd_args.nesting] = localClientNum;
     cmd_args.controllerIndex[cmd_args.nesting] = iVar2;
-    pcVar4 = Cmd_Argv(0);
-    bVar1 = Cmd_ExecuteCommandFunctions(pcVar4,local_58,&s_cmd_functions);
+    arg0 = Cmd_Argv(0);
+    bVar1 = Cmd_ExecuteCommandFunctions(arg0,local_58,&s_cmd_functions);
     if (!bVar1) {
       iVar2 = Dvar_Command(false);
       if (iVar2 == 0) {
-        CL_Main_ForwardCommandToServer(param_1,local_58);
+        CL_Main_ForwardCommandToServer(localClientNum,local_58);
       }
     }
   }
@@ -1675,27 +1675,27 @@ void __cdecl Con_InitConfig(LocalClientNum_t param_1,char *param_2)
 
 char __cdecl
 CL_ConsolePrint_AddLine
-          (LocalClientNum_t param_1,int param_2,char *param_3,int param_4,int param_5,char param_6,
-          int param_7)
+          (LocalClientNum_t localClientNum,int channel,char *txt,int duration,int pixelWidth,
+          char color,int flags)
 
 {
+  char *input;
   char *pcVar1;
-  char *pcVar2;
-  undefined1 auVar3 [16];
-  dvar_t *pdVar4;
-  longlong lVar5;
-  bool bVar6;
-  connstate_t cVar7;
-  int iVar8;
-  GfxFont *pGVar9;
-  ClActiveClient *pCVar10;
-  longlong lVar11;
-  ulonglong uVar12;
-  print_msg_dest_t pVar14;
-  TextLine *pTVar15;
-  uint uVar16;
-  GfxFont *pGVar17;
-  float fVar18;
+  undefined1 auVar2 [16];
+  dvar_t *pdVar3;
+  longlong lVar4;
+  bool bVar5;
+  connstate_t cVar6;
+  int iVar7;
+  GfxFont *font;
+  ClActiveClient *pCVar8;
+  longlong lVar9;
+  ulonglong uVar10;
+  print_msg_dest_t dest;
+  TextLine *pTVar12;
+  uint uVar13;
+  GfxFont *pGVar14;
+  float fVar15;
   undefined1 auStackY_32c8 [32];
   char local_3278;
   char local_3277;
@@ -1703,147 +1703,147 @@ CL_ConsolePrint_AddLine
   TextLine local_3268 [512];
   char local_268 [512];
   ulonglong local_68;
-  ulonglong uVar13;
+  ulonglong uVar11;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_32c8;
-  if (param_3 == (char *)0x0) {
+  if (txt == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,"(txt)","%s");
   }
-  if (0x17 < (byte)(param_6 - 0x27U)) {
+  if (0x17 < (byte)(color - 0x27U)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,
                        "( ((unsigned char) 39 ) ) <= ( color ) && ( color ) <= ( ( (unsigned char)\'>\' ) )"
                        ,"color not in [COLOR_FIRST, COLOR_LAST]\n\t%i not in [%i, %i]");
   }
-  bVar6 = Con_IsChannelOpen(param_2);
-  if (!bVar6) {
+  bVar5 = Con_IsChannelOpen(channel);
+  if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"(Con_IsChannelOpen( channel ))","%s");
   }
   if (callDepth != 0) {
-    return param_6;
+    return color;
   }
   callDepth = 1;
-  bVar6 = Con_IsChannelOpen(param_2);
-  if (!bVar6) {
+  bVar5 = Con_IsChannelOpen(channel);
+  if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x334,
                        ASSERT_TYPE_ASSERT,"(Con_IsChannelOpen( channel ))","%s");
   }
-  Con_UpdateNotifyMessageWindow(param_1,param_2,param_4,param_7,CON_DEST_MINICON);
-  pVar14 = CON_DEST_GAME1;
+  Con_UpdateNotifyMessageWindow(localClientNum,channel,duration,flags,CON_DEST_MINICON);
+  dest = CON_DEST_GAME1;
   do {
-    Con_UpdateNotifyMessageWindow(param_1,param_2,param_4,param_7,pVar14);
-    pdVar4 = DCONST_DVARINT_developer;
-    pVar14 = pVar14 + CON_DEST_MINICON;
-  } while (pVar14 < CON_DEST_COUNT);
+    Con_UpdateNotifyMessageWindow(localClientNum,channel,duration,flags,dest);
+    pdVar3 = DCONST_DVARINT_developer;
+    dest = dest + CON_DEST_MINICON;
+  } while (dest < CON_DEST_COUNT);
   if (DCONST_DVARINT_developer == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_developer);
-  if ((pdVar4->current).integer != 0) {
-    Con_UpdateNotifyMessageWindow(param_1,param_2,param_4,param_7,CON_DEST_ERROR);
+  if ((pdVar3->current).integer != 0) {
+    Con_UpdateNotifyMessageWindow(localClientNum,channel,duration,flags,CON_DEST_ERROR);
   }
-  if ((param_2 != con.prevChannel) && (con.lineOffset != 0)) {
-    Con_Linefeed(param_1,con.prevChannel,param_7);
+  if ((channel != con.prevChannel) && (con.lineOffset != 0)) {
+    Con_Linefeed(localClientNum,con.prevChannel,flags);
   }
-  pGVar17 = (GfxFont *)0x0;
-  if (param_2 == 4) {
-    pGVar9 = UI_GetFontHandle(&scrPlaceFull,8,0.375);
-    fVar18 = R_NormalizedTextScale(pGVar9,0.375);
+  pGVar14 = (GfxFont *)0x0;
+  if (channel == 4) {
+    font = UI_GetFontHandle(&scrPlaceFull,8,0.375);
+    fVar15 = R_NormalizedTextScale(font,0.375);
   }
   else {
-    pGVar9 = pGVar17;
-    if ((param_2 == 7) || (pGVar9 = cls.consoleFont, 1 < param_2 - 2U)) {
-      fVar18 = 1.0;
+    font = pGVar14;
+    if ((channel == 7) || (font = cls.consoleFont, 1 < channel - 2U)) {
+      fVar15 = 1.0;
     }
     else {
-      cVar7 = CL_GetLocalClientGameConnectionState(param_1);
-      iVar8 = con.prevChannel;
-      if ((int)cVar7 < 3) goto LAB_141a01f78;
-      pCVar10 = ClActiveClient::GetClient(param_1);
-      iVar8 = (**(code **)(pCVar10->_padding_ + 0x50))(pCVar10);
-      pGVar9 = cls.consoleFont;
-      fVar18 = R_NormalizedTextScale(cls.consoleFont,(float)iVar8 * 0.020833334);
+      cVar6 = CL_GetLocalClientGameConnectionState(localClientNum);
+      iVar7 = con.prevChannel;
+      if ((int)cVar6 < 3) goto LAB_141a01f78;
+      pCVar8 = ClActiveClient::GetClient(localClientNum);
+      iVar7 = (**(code **)(pCVar8->_padding_ + 0x50))(pCVar8);
+      font = cls.consoleFont;
+      fVar15 = R_NormalizedTextScale(cls.consoleFont,(float)iVar7 * 0.020833334);
     }
   }
-  if (param_5 == 0) {
-    param_5 = con.visiblePixelWidth;
+  if (pixelWidth == 0) {
+    pixelWidth = con.visiblePixelWidth;
   }
-  if (pGVar9 == (GfxFont *)0x0) {
+  if (font == (GfxFont *)0x0) {
     memset(&local_3268[0].field_0x14,0,0x2fec);
-    local_3268[0].textLeft = param_3;
-    lVar5 = -1;
+    local_3268[0].textLeft = txt;
+    lVar4 = -1;
     do {
-      lVar11 = lVar5;
-      lVar5 = lVar11 + 1;
-    } while (param_3[lVar11 + 1] != '\0');
+      lVar9 = lVar4;
+      lVar4 = lVar9 + 1;
+    } while (txt[lVar9 + 1] != '\0');
     local_3274[0] = 1;
     local_3268[0].pixelWidth = 0.0;
-    local_3268[0].textRight = param_3 + lVar11;
+    local_3268[0].textRight = txt + lVar9;
   }
   else {
-    fVar18 = (float)pGVar9->pixelHeight * fVar18;
-    auVar3 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)(fVar18 + 0.5)),1);
-    iVar8 = Language_IsRightToLeft();
-    R_Font_WordWrap(param_3,(float)param_5,pGVar9,(int)auVar3._0_4_,
-                    fVar18 / (float)(int)auVar3._0_4_,'\0',0x200,iVar8 == 0,local_3268,local_3274);
+    fVar15 = (float)font->pixelHeight * fVar15;
+    auVar2 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)(fVar15 + 0.5)),1);
+    iVar7 = Language_IsRightToLeft();
+    R_Font_WordWrap(txt,(float)pixelWidth,font,(int)auVar2._0_4_,fVar15 / (float)(int)auVar2._0_4_,
+                    '\0',0x200,iVar7 == 0,local_3268,local_3274);
   }
   local_3278 = '\0';
-  local_3277 = param_6;
+  local_3277 = color;
   if (0x200 < local_3274[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x419,
                        ASSERT_TYPE_ASSERT,"( numLines ) <= ( MAX_LINES )","%s <= %s\n\t%i, %i");
   }
-  iVar8 = param_2;
+  iVar7 = channel;
   if (0 < local_3274[0]) {
-    pTVar15 = local_3268;
+    pTVar12 = local_3268;
     do {
-      if ((pTVar15->textLeft == (char *)0x0) || (pTVar15->textRight == (char *)0x0)) {
+      if ((pTVar12->textLeft == (char *)0x0) || (pTVar12->textRight == (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x41d,
                            ASSERT_TYPE_ASSERT,
                            "(textLine->textLeft != 0 && textLine->textRight != 0)","%s");
       }
-      pcVar1 = pTVar15->textLeft;
-      if (((pcVar1 != (char *)0x0) && (pcVar2 = pTVar15->textRight, pcVar2 != (char *)0x0)) &&
-         (pcVar1 <= pcVar2)) {
-        R_PrepareTextLine(pcVar1,(long64)(pcVar2 + (1 - (longlong)pcVar1)),local_268,0x200,true,
+      input = pTVar12->textLeft;
+      if (((input != (char *)0x0) && (pcVar1 = pTVar12->textRight, pcVar1 != (char *)0x0)) &&
+         (input <= pcVar1)) {
+        R_PrepareTextLine(input,(long64)(pcVar1 + (1 - (longlong)input)),local_268,0x200,true,
                           &local_3278);
         Core_strcpy(con.textTempLine,0x200,local_268);
         local_3274[1] = 0x200;
         local_3274[2] = 0;
-        uVar13 = 0xffffffffffffffff;
+        uVar11 = 0xffffffffffffffff;
         do {
-          uVar12 = uVar13 + 1;
-          lVar5 = uVar13 + 1;
-          uVar13 = uVar12;
-        } while (local_268[lVar5] != '\0');
-        iVar8 = 0x200;
-        if (uVar12 < 0x200) {
-          iVar8 = (int)uVar12;
+          uVar10 = uVar11 + 1;
+          lVar4 = uVar11 + 1;
+          uVar11 = uVar10;
+        } while (local_268[lVar4] != '\0');
+        iVar7 = 0x200;
+        if (uVar10 < 0x200) {
+          iVar7 = (int)uVar10;
         }
-        con.lineOffset = con.lineOffset + iVar8;
-        Con_Linefeed(param_1,param_2,param_7);
+        con.lineOffset = con.lineOffset + iVar7;
+        Con_Linefeed(localClientNum,channel,flags);
       }
-      uVar16 = (int)pGVar17 + 1;
-      pGVar17 = (GfxFont *)(ulonglong)uVar16;
-      pTVar15 = pTVar15 + 1;
-      param_6 = local_3277;
-      iVar8 = param_2;
-    } while ((int)uVar16 < local_3274[0]);
+      uVar13 = (int)pGVar14 + 1;
+      pGVar14 = (GfxFont *)(ulonglong)uVar13;
+      pTVar12 = pTVar12 + 1;
+      color = local_3277;
+      iVar7 = channel;
+    } while ((int)uVar13 < local_3274[0]);
   }
 LAB_141a01f78:
-  con.prevChannel = iVar8;
+  con.prevChannel = iVar7;
   callDepth = callDepth + -1;
-  return param_6;
+  return color;
 }
 
 
@@ -1856,8 +1856,8 @@ LAB_141a01f78:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-CL_ConsolePrint(LocalClientNum_t param_1,int param_2,char *param_3,int param_4,int param_5,
-               int param_6)
+CL_ConsolePrint(LocalClientNum_t localClientNum,int channel,char *txt,int duration,int pixelWidth,
+               int flags)
 
 {
   dvar_t *pdVar1;
@@ -1866,57 +1866,57 @@ CL_ConsolePrint(LocalClientNum_t param_1,int param_2,char *param_3,int param_4,i
   longlong lVar4;
   
   pdVar1 = DVARBOOL_cl_noprint;
-  if (param_3 == (char *)0x0) {
+  if (txt == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x45b,
                        ASSERT_TYPE_ASSERT,"(txt)","%s");
   }
   if (((DVARBOOL_cl_noprint == (dvar_t *)0x0) ||
       (Dvar_CheckFrontendServerThread(DVARBOOL_cl_noprint), (pdVar1->current).enabled != false)) &&
-     (param_2 != 4)) {
+     (channel != 4)) {
     return;
   }
   pdVar1 = DVARBOOL_cl_lessprint;
   if ((DVARBOOL_cl_lessprint == (dvar_t *)0x0) ||
      (Dvar_CheckFrontendServerThread(DVARBOOL_cl_lessprint), (pdVar1->current).enabled == false)) {
-    if (param_2 == 6) {
+    if (channel == 6) {
       return;
     }
   }
   else {
-    if (param_2 == 6) {
+    if (channel == 6) {
       return;
     }
-    if (param_2 == 0x1a) {
+    if (channel == 0x1a) {
       return;
     }
   }
   Sys_EnterCriticalSection(CRITSECT_CONSOLE);
-  if ((s_dontAllowNewErrors != false) && (param_2 == 1)) {
+  if ((s_dontAllowNewErrors != false) && (channel == 1)) {
     Sys_LeaveCriticalSection(CRITSECT_CONSOLE);
     return;
   }
-  bVar2 = Con_IsChannelOpen(param_2);
+  bVar2 = Con_IsChannelOpen(channel);
   if (bVar2) {
-    CL_ConsolePrint_AddLine(param_1,param_2,param_3,param_4,param_5,'7',param_6);
+    CL_ConsolePrint_AddLine(localClientNum,channel,txt,duration,pixelWidth,'7',flags);
   }
   Sys_LeaveCriticalSection(CRITSECT_CONSOLE);
-  if (param_2 == 5) {
+  if (channel == 5) {
     NET_RemoteDbgHostWriteToLog(5,"(Obituary) ");
   }
-  else if (param_2 - 2U < 3) goto LAB_141a0197a;
-  if (param_2 != 5) {
+  else if (channel - 2U < 3) goto LAB_141a0197a;
+  if (channel != 5) {
     return;
   }
 LAB_141a0197a:
-  NET_RemoteDbgHostWriteToLog(param_2,param_3);
+  NET_RemoteDbgHostWriteToLog(channel,txt);
   lVar3 = -1;
   do {
     lVar4 = lVar3;
     lVar3 = lVar4 + 1;
-  } while (param_3[lVar3] != '\0');
-  if ((lVar3 == 0) || (param_3[lVar4] != '\n')) {
-    NET_RemoteDbgHostWriteToLog(param_2,"\n");
+  } while (txt[lVar3] != '\0');
+  if ((lVar3 == 0) || (txt[lVar4] != '\n')) {
+    NET_RemoteDbgHostWriteToLog(channel,"\n");
   }
   return;
 }
@@ -1942,7 +1942,7 @@ void __cdecl CL_ConsoleFixPosition(void)
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  scrContext_t *psVar4;
+  scrContext_t *scrContext;
   _DebugMessage local_48;
   _ConsoleFixPos local_20;
   
@@ -1961,14 +1961,14 @@ void __cdecl CL_ConsoleFixPosition(void)
     Sys_LeaveCriticalSection(CRITSECT_CONSOLE);
   }
   con.displayLineOffset = con.consoleWindow.activeLineCount + -1;
-  psVar4 = ScriptContext_Server();
-  iVar3 = Sys_IsRemoteDebugServer(psVar4);
-  if ((iVar3 != 0) && (iVar3 = Sys_DebugSocketReady(psVar4), iVar3 != 0)) {
+  scrContext = ScriptContext_Server();
+  iVar3 = Sys_IsRemoteDebugServer(scrContext);
+  if ((iVar3 != 0) && (iVar3 = Sys_DebugSocketReady(scrContext), iVar3 != 0)) {
     _DebugMessage::_DebugMessage(&local_48);
     _ConsoleFixPos::_ConsoleFixPos(&local_20);
     local_48.field2_0x20.scrreadfile = (_ScrReadFile *)&local_20;
     local_48.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_CONSOLE_FIX_POS;
-    Sys_WriteDebugSocketMessage(psVar4,&local_48);
+    Sys_WriteDebugSocketMessage(scrContext,&local_48);
   }
   return;
 }
@@ -1977,83 +1977,84 @@ void __cdecl CL_ConsoleFixPosition(void)
 // 141A03D30  Con_AutoCompleteFromList  (client/cl_console.cpp:1206)
 
 void __cdecl
-Con_AutoCompleteFromList(char **param_1,uint param_2,char *param_3,char *param_4,uint param_5)
+Con_AutoCompleteFromList
+          (char **strings,uint stringCount,char *prefix,char *completed,uint sizeofCompleted)
 
 {
   byte bVar1;
-  byte *pbVar2;
-  uint uVar3;
-  byte bVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  byte *pbVar7;
+  byte *src;
+  uint uVar2;
+  byte bVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  byte *pbVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
   ulonglong local_res20;
   
-  local_res20 = (ulonglong)param_2;
-  uVar8 = 0xffffffffffffffff;
+  local_res20 = (ulonglong)stringCount;
+  uVar7 = 0xffffffffffffffff;
   do {
-    uVar8 = uVar8 + 1;
-  } while (param_3[uVar8] != '\0');
-  if (0xffffffff < uVar8) {
+    uVar7 = uVar7 + 1;
+  } while (prefix[uVar7] != '\0');
+  if (0xffffffff < uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  *param_4 = '\0';
-  if (param_2 != 0) {
-    uVar9 = uVar8 & 0xffffffff;
+  *completed = '\0';
+  if (stringCount != 0) {
+    uVar8 = uVar7 & 0xffffffff;
     do {
-      pbVar2 = (byte *)*param_1;
-      if (param_3 == (char *)0x0) {
+      src = (byte *)*strings;
+      if (prefix == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (pbVar2 == (byte *)0x0) {
+      if (src == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pbVar7 = pbVar2;
-      uVar6 = uVar9;
+      pbVar6 = src;
+      uVar5 = uVar8;
       do {
-        bVar4 = pbVar7[(longlong)param_3 - (longlong)pbVar2];
-        uVar3 = (uint)bVar4;
-        bVar1 = *pbVar7;
-        pbVar7 = pbVar7 + 1;
-        if (uVar6 == 0) break;
-        if ((uint)bVar4 != (uint)bVar1) {
-          uVar3 = bVar4 + 0x20;
-          if (0x19 < bVar4 - 0x41) {
-            uVar3 = (uint)bVar4;
+        bVar3 = pbVar6[(longlong)prefix - (longlong)src];
+        uVar2 = (uint)bVar3;
+        bVar1 = *pbVar6;
+        pbVar6 = pbVar6 + 1;
+        if (uVar5 == 0) break;
+        if ((uint)bVar3 != (uint)bVar1) {
+          uVar2 = bVar3 + 0x20;
+          if (0x19 < bVar3 - 0x41) {
+            uVar2 = (uint)bVar3;
           }
-          uVar5 = bVar1 + 0x20;
+          uVar4 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
-            uVar5 = (uint)bVar1;
+            uVar4 = (uint)bVar1;
           }
-          if (uVar3 != uVar5) goto LAB_141a03f07;
+          if (uVar2 != uVar4) goto LAB_141a03f07;
         }
-        uVar6 = uVar6 - 1;
-      } while (uVar3 != 0);
-      if (*param_4 == '\0') {
-        Core_strcpy_truncate(param_4,(ulonglong)param_5,(char *)pbVar2);
+        uVar5 = uVar5 - 1;
+      } while (uVar2 != 0);
+      if (*completed == '\0') {
+        Core_strcpy_truncate(completed,(ulonglong)sizeofCompleted,(char *)src);
       }
       else {
-        bVar4 = param_4[uVar9];
-        uVar6 = uVar8 & 0xffffffff;
-        if (pbVar2[uVar9] == bVar4) {
+        bVar3 = completed[uVar8];
+        uVar5 = uVar7 & 0xffffffff;
+        if (src[uVar8] == bVar3) {
           do {
-            if (bVar4 == 0) break;
-            uVar6 = (ulonglong)((int)uVar6 + 1);
-            bVar4 = param_4[uVar6];
-          } while (pbVar2[uVar6] == bVar4);
+            if (bVar3 == 0) break;
+            uVar5 = (ulonglong)((int)uVar5 + 1);
+            bVar3 = completed[uVar5];
+          } while (src[uVar5] == bVar3);
         }
-        param_4[uVar6] = '\0';
+        completed[uVar5] = '\0';
       }
 LAB_141a03f07:
-      param_1 = param_1 + 1;
+      strings = strings + 1;
       local_res20 = local_res20 - 1;
     } while (local_res20 != 0);
   }
@@ -2144,22 +2145,22 @@ bool __cdecl Con_AnySpaceAfterCommand(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl ConDrawInput_Text(char *param_1,vec4_t *param_2)
+void __cdecl ConDrawInput_Text(char *str,vec4_t *color)
 
 {
-  int iVar1;
-  float fVar2;
-  float fVar3;
+  int fontHeight;
+  float y;
+  float x;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x501,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  fVar2 = conDrawInputGlob.fontHeight + conDrawInputGlob.y;
-  fVar3 = conDrawInputGlob.x;
-  iVar1 = R_TextHeight(cls.consoleFont);
-  R_AddCmdDrawText(param_1,0x7fffffff,cls.consoleFont,iVar1,fVar3,fVar2,1.0,1.0,0.0,param_2);
+  y = conDrawInputGlob.fontHeight + conDrawInputGlob.y;
+  x = conDrawInputGlob.x;
+  fontHeight = R_TextHeight(cls.consoleFont);
+  R_AddCmdDrawText(str,0x7fffffff,cls.consoleFont,fontHeight,x,y,1.0,1.0,0.0,color);
   return;
 }
 
@@ -2182,22 +2183,22 @@ void __cdecl ConDrawInput_Text(char *param_1,vec4_t *param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl ConDrawInput_TextLimitChars(char *param_1,int param_2,vec4_t *param_3)
+void __cdecl ConDrawInput_TextLimitChars(char *str,int maxChars,vec4_t *color)
 
 {
-  int iVar1;
-  float fVar2;
-  float fVar3;
+  int fontHeight;
+  float y;
+  float x;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x508,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  fVar2 = conDrawInputGlob.fontHeight + conDrawInputGlob.y;
-  fVar3 = conDrawInputGlob.x;
-  iVar1 = R_TextHeight(cls.consoleFont);
-  R_AddCmdDrawText(param_1,param_2,cls.consoleFont,iVar1,fVar3,fVar2,1.0,1.0,0.0,param_3);
+  y = conDrawInputGlob.fontHeight + conDrawInputGlob.y;
+  x = conDrawInputGlob.x;
+  fontHeight = R_TextHeight(cls.consoleFont);
+  R_AddCmdDrawText(str,maxChars,cls.consoleFont,fontHeight,x,y,1.0,1.0,0.0,color);
   return;
 }
 
@@ -2221,33 +2222,27 @@ void __cdecl ConDrawInput_TextLimitChars(char *param_1,int param_2,vec4_t *param
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl ConDraw_Box(float param_1,float param_2,float param_3,float param_4,vec4_t *param_5)
+void __cdecl ConDraw_Box(float x,float y,float w,float h,vec4_t *color)
 
 {
-  float fVar1;
-  float fVar2;
+  float w_00;
+  float s0;
   undefined1 auStackY_d8 [32];
   vec4_t local_88;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_d8;
-  fVar2 = 0.0;
-  R_AddCmdDrawStretchPic(param_1,param_2,param_3,param_4,0.0,0.0,0.0,0.0,param_5,cls.whiteMaterial);
-  local_88.v[1] = param_5->v[1] * 0.5;
-  local_88.v[0] = param_5->v[0] * 0.5;
-  local_88.v[2] = param_5->v[2] * 0.5;
-  fVar1 = 2.0;
-  local_88.v[3] = param_5->v[3];
-  R_AddCmdDrawStretchPic
-            (param_1,param_2,2.0,param_4,fVar2,fVar2,fVar2,fVar2,&local_88,cls.whiteMaterial);
-  R_AddCmdDrawStretchPic
-            ((param_3 + param_1) - fVar1,param_2,fVar1,param_4,fVar2,fVar2,fVar2,fVar2,&local_88,
-             cls.whiteMaterial);
-  R_AddCmdDrawStretchPic
-            (param_1,param_2,param_3,fVar1,fVar2,fVar2,fVar2,fVar2,&local_88,cls.whiteMaterial);
-  R_AddCmdDrawStretchPic
-            (param_1,(param_4 + param_2) - fVar1,param_3,fVar1,fVar2,fVar2,fVar2,fVar2,&local_88,
-             cls.whiteMaterial);
+  s0 = 0.0;
+  R_AddCmdDrawStretchPic(x,y,w,h,0.0,0.0,0.0,0.0,color,cls.whiteMaterial);
+  local_88.v[1] = color->v[1] * 0.5;
+  local_88.v[0] = color->v[0] * 0.5;
+  local_88.v[2] = color->v[2] * 0.5;
+  w_00 = 2.0;
+  local_88.v[3] = color->v[3];
+  R_AddCmdDrawStretchPic(x,y,2.0,h,s0,s0,s0,s0,&local_88,cls.whiteMaterial);
+  R_AddCmdDrawStretchPic((w + x) - w_00,y,w_00,h,s0,s0,s0,s0,&local_88,cls.whiteMaterial);
+  R_AddCmdDrawStretchPic(x,y,w,w_00,s0,s0,s0,s0,&local_88,cls.whiteMaterial);
+  R_AddCmdDrawStretchPic(x,(h + y) - w_00,w,w_00,s0,s0,s0,s0,&local_88,cls.whiteMaterial);
   return;
 }
 
@@ -2256,7 +2251,7 @@ void __cdecl ConDraw_Box(float param_1,float param_2,float param_3,float param_4
 
 int __cdecl
 Con_GetAutoCompleteColorCodedStringDiscontiguous
-          (char *param_1,char *param_2,int param_3,char *param_4)
+          (char *query,char *matchToText,int matchTextLen,char *colorCoded)
 
 {
   char cVar1;
@@ -2269,32 +2264,32 @@ Con_GetAutoCompleteColorCodedStringDiscontiguous
   bool bVar8;
   bool bVar9;
   
-  if (param_1 == (char *)0x0) {
+  if (query == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x54e,
                        ASSERT_TYPE_ASSERT,"(query)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (matchToText == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x54f,
                        ASSERT_TYPE_ASSERT,"(matchToText)","%s");
   }
-  if (param_3 == 0) {
+  if (matchTextLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x550,
                        ASSERT_TYPE_ASSERT,"(matchTextLen)","%s");
   }
   bVar8 = false;
   iVar6 = 0;
-  iVar2 = tolower((int)*param_2);
-  cVar1 = *param_1;
-  pcVar7 = param_4;
+  iVar2 = tolower((int)*matchToText);
+  cVar1 = *query;
+  pcVar7 = colorCoded;
   while (cVar1 != '\0') {
     iVar3 = tolower((int)cVar1);
     bVar9 = iVar3 == iVar2;
     if (bVar9) {
-      pcVar4 = param_2 + 1;
-      param_2 = param_2 + 1;
+      pcVar4 = matchToText + 1;
+      matchToText = matchToText + 1;
       iVar2 = tolower((int)*pcVar4);
     }
     if (bVar9 != bVar8) {
@@ -2305,28 +2300,28 @@ Con_GetAutoCompleteColorCodedStringDiscontiguous
       lVar5 = (longlong)iVar6 - (longlong)pcVar4;
       do {
         cVar1 = *pcVar4;
-        (param_4 + lVar5)[(longlong)pcVar4] = cVar1;
+        (colorCoded + lVar5)[(longlong)pcVar4] = cVar1;
         pcVar4 = pcVar4 + 1;
       } while (cVar1 != '\0');
       iVar6 = iVar6 + 2;
       pcVar7 = pcVar7 + 2;
       bVar8 = bVar9;
     }
-    cVar1 = *param_1;
+    cVar1 = *query;
     iVar6 = iVar6 + 1;
-    param_1 = param_1 + 1;
+    query = query + 1;
     *pcVar7 = cVar1;
     pcVar7 = pcVar7 + 1;
-    cVar1 = *param_1;
+    cVar1 = *query;
   }
-  (param_4 + iVar6)[0] = '^';
-  (param_4 + iVar6)[1] = '7';
+  (colorCoded + iVar6)[0] = '^';
+  (colorCoded + iVar6)[1] = '7';
   lVar5 = -1;
-  (param_4 + (longlong)iVar6 + 2)[0] = ' ';
-  (param_4 + (longlong)iVar6 + 2)[1] = '\0';
+  (colorCoded + (longlong)iVar6 + 2)[0] = ' ';
+  (colorCoded + (longlong)iVar6 + 2)[1] = '\0';
   do {
     lVar5 = lVar5 + 1;
-  } while (param_4[lVar5] != '\0');
+  } while (colorCoded[lVar5] != '\0');
   if (lVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x56f,
@@ -2339,7 +2334,8 @@ Con_GetAutoCompleteColorCodedStringDiscontiguous
 // 141A08180  Con_GetAutoCompleteColorCodedStringContiguous  (client/cl_console.cpp:1397)
 
 int __cdecl
-Con_GetAutoCompleteColorCodedStringContiguous(char *param_1,char *param_2,int param_3,char *param_4)
+Con_GetAutoCompleteColorCodedStringContiguous
+          (char *query,char *matchToText,int matchTextLen,char *colorCoded)
 
 {
   char cVar1;
@@ -2350,70 +2346,70 @@ Con_GetAutoCompleteColorCodedStringContiguous(char *param_1,char *param_2,int pa
   size_t _Count;
   size_t _Count_00;
   longlong lVar6;
-  ulong64 uVar7;
-  longlong lVar8;
+  ulong64 val;
+  longlong lVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (query == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x579,
                        ASSERT_TYPE_ASSERT,"(query)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (matchToText == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x57a,
                        ASSERT_TYPE_ASSERT,"(matchToText)","%s");
   }
-  if (param_3 == 0) {
+  if (matchTextLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x57b,
                        ASSERT_TYPE_ASSERT,"(matchTextLen)","%s");
   }
-  uVar7 = 0;
-  pcVar3 = I_stristr(param_1,param_2);
+  val = 0;
+  pcVar3 = I_stristr(query,matchToText);
   if (pcVar3 == (char *)0x0) {
-    lVar8 = -1;
+    lVar7 = -1;
     lVar6 = -1;
     do {
       lVar6 = lVar6 + 1;
-    } while (param_1[lVar6] != '\0');
+    } while (query[lVar6] != '\0');
     if (lVar6 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x594,
                          ASSERT_TYPE_ASSERT,"(strlen( query ) > 0)","%s");
     }
-    lVar6 = (longlong)param_4 - (longlong)param_1;
+    lVar6 = (longlong)colorCoded - (longlong)query;
     do {
-      cVar1 = *param_1;
-      param_1[lVar6] = cVar1;
-      param_1 = param_1 + 1;
+      cVar1 = *query;
+      query[lVar6] = cVar1;
+      query = query + 1;
     } while (cVar1 != '\0');
   }
   else {
-    _Count_00 = (longlong)pcVar3 - (longlong)param_1;
-    strncpy(param_4,param_1,_Count_00);
+    _Count_00 = (longlong)pcVar3 - (longlong)query;
+    strncpy(colorCoded,query,_Count_00);
     if ((longlong)_Count_00 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    lVar8 = -1;
-    (param_4 + _Count_00)[0] = '^';
-    (param_4 + _Count_00)[1] = '2';
+    lVar7 = -1;
+    (colorCoded + _Count_00)[0] = '^';
+    (colorCoded + _Count_00)[1] = '2';
     _Count = 0xffffffffffffffff;
-    param_4[_Count_00 + 2] = '\0';
+    colorCoded[_Count_00 + 2] = '\0';
     do {
       _Count = _Count + 1;
-    } while (param_2[_Count] != '\0');
-    strncpy(param_4 + _Count_00 + 2,pcVar3,_Count);
+    } while (matchToText[_Count] != '\0');
+    strncpy(colorCoded + _Count_00 + 2,pcVar3,_Count);
     pcVar3 = pcVar3 + _Count;
     lVar6 = _Count_00 + 2 + _Count;
-    (param_4 + lVar6)[0] = '^';
-    (param_4 + lVar6)[1] = '7';
-    param_4[lVar6 + 2] = '\0';
+    (colorCoded + lVar6)[0] = '^';
+    (colorCoded + lVar6)[1] = '7';
+    colorCoded[lVar6 + 2] = '\0';
     pcVar5 = pcVar3;
     do {
       cVar1 = *pcVar5;
-      (param_4 + ((lVar6 + 2) - (longlong)pcVar3))[(longlong)pcVar5] = cVar1;
+      (colorCoded + ((lVar6 + 2) - (longlong)pcVar3))[(longlong)pcVar5] = cVar1;
       pcVar5 = pcVar5 + 1;
     } while (cVar1 != '\0');
     lVar4 = -1;
@@ -2421,19 +2417,19 @@ Con_GetAutoCompleteColorCodedStringContiguous(char *param_1,char *param_2,int pa
       lVar4 = lVar4 + 1;
     } while (pcVar3[lVar4] != '\0');
     lVar4 = lVar6 + 2 + lVar4;
-    param_4[lVar4] = ' ';
-    uVar7 = lVar4 + 1;
-    param_4[uVar7] = '\0';
+    colorCoded[lVar4] = ' ';
+    val = lVar4 + 1;
+    colorCoded[val] = '\0';
   }
   do {
-    lVar8 = lVar8 + 1;
-  } while (param_4[lVar8] != '\0');
-  if (lVar8 == 0) {
+    lVar7 = lVar7 + 1;
+  } while (colorCoded[lVar7] != '\0');
+  if (lVar7 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x598,
                        ASSERT_TYPE_ASSERT,"(strlen( colorCoded ) > 0)","%s");
   }
-  iVar2 = truncate_cast<int,unsigned___int64>(uVar7);
+  iVar2 = truncate_cast<int,unsigned___int64>(val);
   return iVar2;
 }
 
@@ -2442,7 +2438,7 @@ Con_GetAutoCompleteColorCodedStringContiguous(char *param_1,char *param_2,int pa
 // global DVARBOOL_con_matchPrefixOnly 150ad8f80 HighGlobal dvar_t * (8)
 // global con_ignoreMatchPrefixOnly 150ab112c HighGlobal bool (1)
 
-bool __cdecl Con_IsAutoCompleteMatch(char *param_1,char *param_2,int param_3)
+bool __cdecl Con_IsAutoCompleteMatch(char *query,char *matchToText,int matchTextLen)
 
 {
   dvar_t *pdVar1;
@@ -2452,17 +2448,17 @@ bool __cdecl Con_IsAutoCompleteMatch(char *param_1,char *param_2,int param_3)
   ulong64 uVar5;
   
   pdVar1 = DVARBOOL_con_matchPrefixOnly;
-  if (param_1 == (char *)0x0) {
+  if (query == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x5b3,
                        ASSERT_TYPE_ASSERT,"(query)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (matchToText == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x5b4,
                        ASSERT_TYPE_ASSERT,"(matchToText)","%s");
   }
-  if (param_3 == 0) {
+  if (matchTextLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x5b5,
                        ASSERT_TYPE_ASSERT,"(matchTextLen)","%s");
@@ -2475,12 +2471,12 @@ bool __cdecl Con_IsAutoCompleteMatch(char *param_1,char *param_2,int param_3)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_con_matchPrefixOnly);
     if ((pdVar1->current).enabled != false) {
-      iVar2 = I_strnicmp(param_1,param_2,(longlong)param_3);
+      iVar2 = I_strnicmp(query,matchToText,(longlong)matchTextLen);
       return iVar2 == 0;
     }
   }
-  iVar2 = tolower((int)*param_2);
-  cVar4 = *param_1;
+  iVar2 = tolower((int)*matchToText);
+  cVar4 = *query;
   if (cVar4 != '\0') {
     uVar5 = 0;
     do {
@@ -2488,10 +2484,10 @@ bool __cdecl Con_IsAutoCompleteMatch(char *param_1,char *param_2,int param_3)
       pdVar1 = DVARBOOL_con_matchPrefixOnly;
       if (iVar3 == iVar2) {
         uVar5 = uVar5 + 1;
-        if (uVar5 == (longlong)param_3) {
+        if (uVar5 == (longlong)matchTextLen) {
           return true;
         }
-        cVar4 = param_2[uVar5];
+        cVar4 = matchToText[uVar5];
 LAB_141a0a612:
         iVar2 = tolower((int)cVar4);
       }
@@ -2504,13 +2500,13 @@ LAB_141a0a612:
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_con_matchPrefixOnly);
         if (((pdVar1->current).enabled != false) && (uVar5 != 0)) {
-          cVar4 = *param_2;
+          cVar4 = *matchToText;
           uVar5 = 0;
           goto LAB_141a0a612;
         }
       }
-      cVar4 = param_1[1];
-      param_1 = param_1 + 1;
+      cVar4 = query[1];
+      query = query + 1;
     } while (cVar4 != '\0');
   }
   return false;
@@ -2522,18 +2518,18 @@ LAB_141a0a612:
 // global conDrawInputGlob 150ab1c00 HighGlobal int (4)
 // global conDrawInputGlob register:00000008 HighGlobal bool (1)
 
-void __cdecl ConDrawInput_IncrMatchCounter(char *param_1)
+void __cdecl ConDrawInput_IncrMatchCounter(char *str)
 
 {
   bool bVar1;
   
-  bVar1 = Con_IsAutoCompleteMatch(param_1,conDrawInputGlob.inputText,conDrawInputGlob.inputTextLen);
+  bVar1 = Con_IsAutoCompleteMatch(str,conDrawInputGlob.inputText,conDrawInputGlob.inputTextLen);
   if (bVar1) {
     if (conDrawInputGlob.matchCount == conDrawInputGlob.matchIndex) {
-      Core_strcpy(conDrawInputGlob.autoCompleteChoice,0x40,param_1);
+      Core_strcpy(conDrawInputGlob.autoCompleteChoice,0x40,str);
     }
     conDrawInputGlob.matchCount = conDrawInputGlob.matchCount + 1;
-    if (param_1[conDrawInputGlob.inputTextLen] == '\0') {
+    if (str[conDrawInputGlob.inputTextLen] == '\0') {
       conDrawInputGlob.hasExactMatch = true;
     }
   }
@@ -2546,23 +2542,23 @@ void __cdecl ConDrawInput_IncrMatchCounter(char *param_1)
 // global conDrawInputGlob 150ab1c00 HighGlobal int (4)
 // global conDrawInputGlob unique:001a2f00 HighGlobal float (4)
 
-void __cdecl ConDrawInput_DvarMatch(char *param_1)
+void __cdecl ConDrawInput_DvarMatch(char *str)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *str_00;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x5e6,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  bVar1 = Con_IsAutoCompleteMatch(param_1,conDrawInputGlob.inputText,conDrawInputGlob.inputTextLen);
+  bVar1 = Con_IsAutoCompleteMatch(str,conDrawInputGlob.inputText,conDrawInputGlob.inputTextLen);
   if (bVar1) {
-    ConDrawInput_TextLimitChars(param_1,0x40,&con_inputDvarMatchColor);
+    ConDrawInput_TextLimitChars(str,0x40,&con_inputDvarMatchColor);
     conDrawInputGlob.x = conDrawInputGlob.x + 650.0;
-    pcVar2 = Dvar_GetVariantString(param_1);
-    ConDrawInput_TextLimitChars(pcVar2,0x28,&con_inputDvarValueColor);
+    str_00 = Dvar_GetVariantString(str);
+    ConDrawInput_TextLimitChars(str_00,0x28,&con_inputDvarValueColor);
     conDrawInputGlob.y = conDrawInputGlob.y + conDrawInputGlob.fontHeight;
     conDrawInputGlob.x = conDrawInputGlob.leftX;
   }
@@ -2572,12 +2568,12 @@ void __cdecl ConDrawInput_DvarMatch(char *param_1)
 
 // 141A02AC0  ConDrawInput_CompareStrings  (client/cl_console.cpp:1523)
 
-int __cdecl ConDrawInput_CompareStrings(void *param_1,void *param_2)
+int __cdecl ConDrawInput_CompareStrings(void *e0,void *e1)
 
 {
   int iVar1;
   
-  iVar1 = I_strnicmp(*(char **)param_1,*(char **)param_2,0x7fffffff);
+  iVar1 = I_strnicmp(*(char **)e0,*(char **)e1,0x7fffffff);
   return iVar1;
 }
 
@@ -2605,34 +2601,34 @@ int __cdecl ConDrawInput_CompareStrings(void *param_1,void *param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl ConDrawInput_AutoCompleteArg(char **param_1,int param_2)
+void __cdecl ConDrawInput_AutoCompleteArg(char **stringList,int stringCount)
 
 {
   byte bVar1;
   byte bVar2;
-  char *pcVar3;
-  dvar_t *pdVar4;
-  GfxFont *pGVar5;
-  int iVar6;
-  int iVar7;
-  char *pcVar8;
-  uint uVar9;
-  uint uVar10;
-  byte *pbVar11;
-  ulonglong uVar12;
-  ulonglong uVar13;
+  char *text;
+  dvar_t *pdVar3;
+  GfxFont *font;
+  int iVar4;
+  int iVar5;
+  char *pcVar6;
+  uint uVar7;
+  uint uVar8;
+  byte *pbVar9;
+  ulonglong uVar10;
+  ulonglong uVar11;
   size_t _NumOfElements;
-  uint uVar14;
-  ulonglong uVar15;
-  longlong lVar16;
-  longlong lVar17;
-  longlong *plVar18;
-  ulonglong uVar19;
+  uint uVar12;
+  ulonglong uVar13;
+  longlong lVar14;
+  longlong lVar15;
+  longlong *plVar16;
+  ulonglong uVar17;
+  float fVar18;
+  float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
-  float fVar24;
   undefined1 auStackY_608 [32];
   uint local_5b8;
   int local_5b4;
@@ -2642,137 +2638,137 @@ void __cdecl ConDrawInput_AutoCompleteArg(char **param_1,int param_2)
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_608;
-  iVar6 = Cmd_Argc();
-  uVar12 = 0;
-  if (iVar6 < 2) {
-    pcVar8 = "";
-    uVar13 = uVar12;
+  iVar4 = Cmd_Argc();
+  uVar10 = 0;
+  if (iVar4 < 2) {
+    pcVar6 = "";
+    uVar11 = uVar10;
   }
   else {
-    pcVar8 = Cmd_Argv(1);
-    uVar13 = 0xffffffffffffffff;
+    pcVar6 = Cmd_Argv(1);
+    uVar11 = 0xffffffffffffffff;
     do {
-      uVar13 = uVar13 + 1;
-    } while (pcVar8[uVar13] != '\0');
+      uVar11 = uVar11 + 1;
+    } while (pcVar6[uVar11] != '\0');
   }
   local_5b8 = 0;
   local_5b4 = 0;
-  if (0 < param_2) {
-    plVar18 = local_588;
-    uVar15 = uVar12;
-    uVar19 = uVar12;
+  if (0 < stringCount) {
+    plVar16 = local_588;
+    uVar13 = uVar10;
+    uVar17 = uVar10;
     do {
-      uVar14 = (uint)uVar15;
-      if (uVar13 != 0) {
-        pbVar11 = (byte *)param_1[uVar12];
-        if (pcVar8 == (char *)0x0) {
+      uVar12 = (uint)uVar13;
+      if (uVar11 != 0) {
+        pbVar9 = (byte *)stringList[uVar10];
+        if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        if (pbVar11 == (byte *)0x0) {
+        if (pbVar9 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar17 = (longlong)pcVar8 - (longlong)pbVar11;
-        uVar15 = uVar13;
+        lVar15 = (longlong)pcVar6 - (longlong)pbVar9;
+        uVar13 = uVar11;
         do {
-          bVar1 = pbVar11[lVar17];
-          uVar10 = (uint)bVar1;
-          bVar2 = *pbVar11;
-          pbVar11 = pbVar11 + 1;
-          uVar14 = local_5b8;
-          if (uVar15 == 0) break;
+          bVar1 = pbVar9[lVar15];
+          uVar8 = (uint)bVar1;
+          bVar2 = *pbVar9;
+          pbVar9 = pbVar9 + 1;
+          uVar12 = local_5b8;
+          if (uVar13 == 0) break;
           if ((uint)bVar1 != (uint)bVar2) {
-            uVar10 = bVar1 + 0x20;
+            uVar8 = bVar1 + 0x20;
             if (0x19 < bVar1 - 0x41) {
-              uVar10 = (uint)bVar1;
+              uVar8 = (uint)bVar1;
             }
-            uVar9 = bVar2 + 0x20;
+            uVar7 = bVar2 + 0x20;
             if (0x19 < bVar2 - 0x41) {
-              uVar9 = (uint)bVar2;
+              uVar7 = (uint)bVar2;
             }
-            if (uVar10 != uVar9) goto LAB_141a024bf;
+            if (uVar8 != uVar7) goto LAB_141a024bf;
           }
-          uVar15 = uVar15 - 1;
-        } while (uVar10 != 0);
+          uVar13 = uVar13 - 1;
+        } while (uVar8 != 0);
       }
-      if (uVar14 == 0x20) break;
-      lVar17 = -1;
+      if (uVar12 == 0x20) break;
+      lVar15 = -1;
       do {
-        lVar17 = lVar17 + 1;
-      } while (param_1[uVar12][lVar17] != '\0');
-      if (0x3ff < lVar17 + uVar19) break;
-      *plVar18 = (longlong)(local_488 + uVar19);
-      if (0x400 < uVar19) {
+        lVar15 = lVar15 + 1;
+      } while (stringList[uVar10][lVar15] != '\0');
+      if (0x3ff < lVar15 + uVar17) break;
+      *plVar16 = (longlong)(local_488 + uVar17);
+      if (0x400 < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x635,
                            ASSERT_TYPE_ASSERT,"(matchBufferUsed <= sizeof( matchBuffer ))","%s");
       }
-      Com_CopyAndStripExtension((char *)*plVar18,0x400 - uVar19,param_1[uVar12]);
-      pcVar3 = (char *)*plVar18;
-      lVar17 = -1;
+      Com_CopyAndStripExtension((char *)*plVar16,0x400 - uVar17,stringList[uVar10]);
+      text = (char *)*plVar16;
+      lVar15 = -1;
       do {
-        lVar16 = lVar17 + 1;
-        lVar17 = lVar17 + 1;
-      } while (pcVar3[lVar16] != '\0');
-      uVar19 = uVar19 + 1 + lVar17;
-      if (pcVar3 == (char *)0x0) {
+        lVar14 = lVar15 + 1;
+        lVar15 = lVar15 + 1;
+      } while (text[lVar14] != '\0');
+      uVar17 = uVar17 + 1 + lVar15;
+      if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x4fa,
                            ASSERT_TYPE_ASSERT,"(text)","%s");
       }
-      iVar6 = R_TextWidth(pcVar3,0,cls.consoleFont);
-      if (local_5b4 < iVar6) {
-        local_5b4 = iVar6;
+      iVar4 = R_TextWidth(text,0,cls.consoleFont);
+      if (local_5b4 < iVar4) {
+        local_5b4 = iVar4;
       }
-      local_5b8 = uVar14 + 1;
-      plVar18 = plVar18 + 1;
+      local_5b8 = uVar12 + 1;
+      plVar16 = plVar16 + 1;
 LAB_141a024bf:
-      uVar15 = (ulonglong)local_5b8;
-      uVar12 = uVar12 + 1;
-      uVar14 = local_5b8;
-    } while ((longlong)uVar12 < (longlong)param_2);
-    lVar17 = 0;
-    if (uVar14 != 0) {
-      _NumOfElements = (size_t)(int)uVar14;
+      uVar13 = (ulonglong)local_5b8;
+      uVar10 = uVar10 + 1;
+      uVar12 = local_5b8;
+    } while ((longlong)uVar10 < (longlong)stringCount);
+    lVar15 = 0;
+    if (uVar12 != 0) {
+      _NumOfElements = (size_t)(int)uVar12;
       qsort(local_588,_NumOfElements,8,ConDrawInput_CompareStrings);
-      pGVar5 = cls.consoleFont;
-      iVar6 = 0;
-      iVar7 = isspace((int)g_consoleField.buffer[0]);
-      if (iVar7 != 0) {
-        lVar16 = 0x150ac53d8;
+      font = cls.consoleFont;
+      iVar4 = 0;
+      iVar5 = isspace((int)g_consoleField.buffer[0]);
+      if (iVar5 != 0) {
+        lVar14 = 0x150ac53d8;
         do {
-          pcVar8 = (char *)(lVar16 + 1);
-          lVar16 = lVar16 + 1;
-          iVar6 = iVar6 + 1;
-          iVar7 = isspace((int)*pcVar8);
-        } while (iVar7 != 0);
+          pcVar6 = (char *)(lVar14 + 1);
+          lVar14 = lVar14 + 1;
+          iVar4 = iVar4 + 1;
+          iVar5 = isspace((int)*pcVar6);
+        } while (iVar5 != 0);
       }
-      lVar16 = (longlong)iVar6 + 0x150ac53d8;
-      iVar7 = isspace((int)g_consoleField.buffer[iVar6]);
-      while (iVar7 == 0) {
-        pcVar8 = (char *)(lVar16 + 1);
-        lVar16 = lVar16 + 1;
-        iVar6 = iVar6 + 1;
-        iVar7 = isspace((int)*pcVar8);
+      lVar14 = (longlong)iVar4 + 0x150ac53d8;
+      iVar5 = isspace((int)g_consoleField.buffer[iVar4]);
+      while (iVar5 == 0) {
+        pcVar6 = (char *)(lVar14 + 1);
+        lVar14 = lVar14 + 1;
+        iVar4 = iVar4 + 1;
+        iVar5 = isspace((int)*pcVar6);
       }
-      lVar16 = (longlong)iVar6 + 0x150ac53d8;
-      iVar7 = isspace((int)g_consoleField.buffer[iVar6]);
-      while (iVar7 != 0) {
-        pcVar8 = (char *)(lVar16 + 1);
-        lVar16 = lVar16 + 1;
-        iVar6 = iVar6 + 1;
-        iVar7 = isspace((int)*pcVar8);
+      lVar14 = (longlong)iVar4 + 0x150ac53d8;
+      iVar5 = isspace((int)g_consoleField.buffer[iVar4]);
+      while (iVar5 != 0) {
+        pcVar6 = (char *)(lVar14 + 1);
+        lVar14 = lVar14 + 1;
+        iVar4 = iVar4 + 1;
+        iVar5 = isspace((int)*pcVar6);
       }
-      iVar6 = R_TextWidth(g_consoleField.buffer,iVar6,pGVar5);
-      pdVar4 = DVARVEC4_con_inputHintBoxColor;
-      fVar20 = 2.0;
-      fVar22 = ((float)iVar6 + conDrawInputGlob.leftX) - 2.0;
-      fVar24 = (float)local_5b4 + 4.0;
-      fVar23 = conDrawInputGlob.fontHeight + con.screenMin.v[1] + 2.0;
-      fVar21 = (float)(int)local_5b8 * conDrawInputGlob.fontHeight + 4.0;
+      iVar4 = R_TextWidth(g_consoleField.buffer,iVar4,font);
+      pdVar3 = DVARVEC4_con_inputHintBoxColor;
+      fVar18 = 2.0;
+      fVar20 = ((float)iVar4 + conDrawInputGlob.leftX) - 2.0;
+      fVar22 = (float)local_5b4 + 4.0;
+      fVar21 = conDrawInputGlob.fontHeight + con.screenMin.v[1] + 2.0;
+      fVar19 = (float)(int)local_5b8 * conDrawInputGlob.fontHeight + 4.0;
       if (DVARVEC4_con_inputHintBoxColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
@@ -2780,34 +2776,34 @@ LAB_141a024bf:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARVEC4_con_inputHintBoxColor);
-      local_5a0.v[0] = (float)(pdVar4->current).integer;
-      local_5a0.v[1] = *(float *)((longlong)&pdVar4->current + 4);
-      local_5a0.v[2] = *(float *)((longlong)&pdVar4->current + 8);
-      local_5a0.v[3] = *(float *)((longlong)&pdVar4->current + 0xc);
-      ConDraw_Box(fVar22,fVar23,fVar24,fVar21,&local_5a0);
-      conDrawInputGlob.x = fVar22 + fVar20;
-      conDrawInputGlob.y = fVar23 + fVar20;
+      local_5a0.v[0] = (float)(pdVar3->current).integer;
+      local_5a0.v[1] = *(float *)((longlong)&pdVar3->current + 4);
+      local_5a0.v[2] = *(float *)((longlong)&pdVar3->current + 8);
+      local_5a0.v[3] = *(float *)((longlong)&pdVar3->current + 0xc);
+      ConDraw_Box(fVar20,fVar21,fVar22,fVar19,&local_5a0);
+      conDrawInputGlob.x = fVar20 + fVar18;
+      conDrawInputGlob.y = fVar21 + fVar18;
       conDrawInputGlob.leftX = conDrawInputGlob.x;
       if (0 < (longlong)_NumOfElements) {
-        fVar24 = 1.0;
-        fVar23 = 0.0;
+        fVar22 = 1.0;
+        fVar21 = 0.0;
         do {
-          pcVar8 = (char *)local_588[lVar17];
+          pcVar6 = (char *)local_588[lVar15];
           conDrawInputGlob.x = conDrawInputGlob.leftX;
-          if (pcVar8 == (char *)0x0) {
+          if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x501,
                                ASSERT_TYPE_ASSERT,"(str)","%s");
           }
-          fVar21 = conDrawInputGlob.y + conDrawInputGlob.fontHeight;
-          fVar22 = conDrawInputGlob.leftX;
-          iVar6 = R_TextHeight(cls.consoleFont);
-          R_AddCmdDrawText(pcVar8,0x7fffffff,cls.consoleFont,iVar6,fVar22,fVar21,fVar24,fVar24,
-                           fVar23,&con_inputDvarInfoColor);
+          fVar19 = conDrawInputGlob.y + conDrawInputGlob.fontHeight;
+          fVar20 = conDrawInputGlob.leftX;
+          iVar4 = R_TextHeight(cls.consoleFont);
+          R_AddCmdDrawText(pcVar6,0x7fffffff,cls.consoleFont,iVar4,fVar20,fVar19,fVar22,fVar22,
+                           fVar21,&con_inputDvarInfoColor);
           conDrawInputGlob.y = conDrawInputGlob.y + conDrawInputGlob.fontHeight;
-          lVar17 = lVar17 + 1;
+          lVar15 = lVar15 + 1;
           conDrawInputGlob.x = conDrawInputGlob.leftX;
-        } while (lVar17 < (longlong)_NumOfElements);
+        } while (lVar15 < (longlong)_NumOfElements);
       }
     }
   }
@@ -2840,7 +2836,7 @@ LAB_141a024bf:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl ConDrawInput_DetailedDvarMatch(char *param_1)
+void __cdecl ConDrawInput_DetailedDvarMatch(char *str)
 
 {
   undefined1 auVar1 [16];
@@ -2850,15 +2846,15 @@ void __cdecl ConDrawInput_DetailedDvarMatch(char *param_1)
   int iVar5;
   int iVar6;
   uint uVar7;
-  dvar_t *pdVar8;
-  char *pcVar9;
+  dvar_t *dvar;
+  char *pcVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
+  float fVar11;
   float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
-  float fVar15;
-  float fVar16;
+  undefined1 auVar13 [64];
+  float fVar14;
+  float rotation;
   undefined1 auStackY_4e8 [32];
   int local_494;
   vec4_t local_490;
@@ -2866,29 +2862,28 @@ void __cdecl ConDrawInput_DetailedDvarMatch(char *param_1)
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_4e8;
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x678,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  bVar4 = Con_IsAutoCompleteMatch(param_1,conDrawInputGlob.inputText,conDrawInputGlob.inputTextLen);
+  bVar4 = Con_IsAutoCompleteMatch(str,conDrawInputGlob.inputText,conDrawInputGlob.inputTextLen);
   if ((bVar4) &&
-     ((conDrawInputGlob.hasExactMatch == false || (param_1[conDrawInputGlob.inputTextLen] == '\0')))
-     ) {
-    iVar5 = isalpha((int)*param_1);
-    if (((iVar5 != 0) || (pdVar8 = Dvar_FindVarByChecksumString(param_1), pdVar8 == (dvar_t *)0x0))
-       && (pdVar8 = Dvar_FindVarByName(param_1), pdVar8 == (dvar_t *)0x0)) {
+     ((conDrawInputGlob.hasExactMatch == false || (str[conDrawInputGlob.inputTextLen] == '\0')))) {
+    iVar5 = isalpha((int)*str);
+    if (((iVar5 != 0) || (dvar = Dvar_FindVarByChecksumString(str), dvar == (dvar_t *)0x0)) &&
+       (dvar = Dvar_FindVarByName(str), dvar == (dvar_t *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x68a,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s");
     }
-    bVar4 = Dvar_HasLatchedValue(pdVar8);
+    bVar4 = Dvar_HasLatchedValue(dvar);
     pdVar2 = DVARVEC4_con_inputHintBoxColor;
-    auVar14 = ZEXT464(0x40000000);
-    uVar11 = 0;
+    auVar13 = ZEXT464(0x40000000);
+    uVar10 = 0;
     iVar5 = 0;
     auVar1 = vpcmpeqd_avx(ZEXT116(bVar4),ZEXT416(0));
-    auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x40400000),0),auVar14._0_16_,auVar1);
+    auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x40400000),0),auVar13._0_16_,auVar1);
     if (DVARVEC4_con_inputHintBoxColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
@@ -2899,100 +2894,100 @@ void __cdecl ConDrawInput_DetailedDvarMatch(char *param_1)
     local_490.v[1] = *(float *)((longlong)&pdVar2->current + 4);
     local_490.v[2] = *(float *)((longlong)&pdVar2->current + 8);
     local_490.v[3] = *(float *)((longlong)&pdVar2->current + 0xc);
-    fVar15 = conDrawInputGlob.x - auVar14._0_4_;
-    ConDraw_Box(fVar15,conDrawInputGlob.y - auVar14._0_4_,
-                (con.screenMax.v[0] - con.screenMin.v[0]) - (fVar15 - con.screenMin.v[0]),
+    fVar14 = conDrawInputGlob.x - auVar13._0_4_;
+    ConDraw_Box(fVar14,conDrawInputGlob.y - auVar13._0_4_,
+                (con.screenMax.v[0] - con.screenMin.v[0]) - (fVar14 - con.screenMin.v[0]),
                 conDrawInputGlob.fontHeight * auVar1._0_4_ + 4.0,&local_490);
-    ConDrawInput_TextLimitChars(param_1,0x40,&con_inputDvarMatchColor);
+    ConDrawInput_TextLimitChars(str,0x40,&con_inputDvarMatchColor);
     conDrawInputGlob.x = conDrawInputGlob.x + 650.0;
-    pcVar9 = Dvar_DisplayableValue(pdVar8);
-    ConDrawInput_TextLimitChars(pcVar9,0x28,&con_inputDvarValueColor);
+    pcVar8 = Dvar_DisplayableValue(dvar);
+    ConDrawInput_TextLimitChars(pcVar8,0x28,&con_inputDvarValueColor);
     conDrawInputGlob.y = conDrawInputGlob.fontHeight + conDrawInputGlob.y;
-    fVar15 = 1.0;
+    fVar14 = 1.0;
     conDrawInputGlob.x = conDrawInputGlob.leftX;
-    fVar16 = 0.0;
+    rotation = 0.0;
     if (bVar4) {
-      fVar12 = conDrawInputGlob.y + conDrawInputGlob.fontHeight;
-      fVar13 = conDrawInputGlob.leftX;
+      fVar11 = conDrawInputGlob.y + conDrawInputGlob.fontHeight;
+      fVar12 = conDrawInputGlob.leftX;
       iVar6 = R_TextHeight(cls.consoleFont);
-      R_AddCmdDrawText("  latched value",0x7fffffff,cls.consoleFont,iVar6,fVar13,fVar12,fVar15,
-                       fVar15,fVar16,&con_inputDvarInactiveValueColor);
+      R_AddCmdDrawText("  latched value",0x7fffffff,cls.consoleFont,iVar6,fVar12,fVar11,fVar14,
+                       fVar14,rotation,&con_inputDvarInactiveValueColor);
       conDrawInputGlob.x = conDrawInputGlob.x + 650.0;
-      pcVar9 = Dvar_DisplayableLatchedValue(pdVar8);
-      ConDrawInput_TextLimitChars(pcVar9,0x28,&con_inputDvarInactiveValueColor);
+      pcVar8 = Dvar_DisplayableLatchedValue(dvar);
+      ConDrawInput_TextLimitChars(pcVar8,0x28,&con_inputDvarInactiveValueColor);
       conDrawInputGlob.y = conDrawInputGlob.fontHeight + conDrawInputGlob.y;
     }
-    fVar12 = conDrawInputGlob.fontHeight + conDrawInputGlob.y;
-    fVar13 = conDrawInputGlob.leftX;
+    fVar11 = conDrawInputGlob.fontHeight + conDrawInputGlob.y;
+    fVar12 = conDrawInputGlob.leftX;
     conDrawInputGlob.x = conDrawInputGlob.leftX;
     iVar6 = R_TextHeight(cls.consoleFont);
-    R_AddCmdDrawText("  default",0x7fffffff,cls.consoleFont,iVar6,fVar13,fVar12,fVar15,fVar15,fVar16
-                     ,&con_inputDvarInactiveValueColor);
+    R_AddCmdDrawText("  default",0x7fffffff,cls.consoleFont,iVar6,fVar12,fVar11,fVar14,fVar14,
+                     rotation,&con_inputDvarInactiveValueColor);
     conDrawInputGlob.x = conDrawInputGlob.x + 650.0;
-    pcVar9 = Dvar_DisplayableResetValue(pdVar8);
-    ConDrawInput_TextLimitChars(pcVar9,0x28,&con_inputDvarInactiveValueColor);
+    pcVar8 = Dvar_DisplayableResetValue(dvar);
+    ConDrawInput_TextLimitChars(pcVar8,0x28,&con_inputDvarInactiveValueColor);
     conDrawInputGlob.y =
          conDrawInputGlob.fontHeight + conDrawInputGlob.y + conDrawInputGlob.fontHeight;
     conDrawInputGlob.x = conDrawInputGlob.leftX;
-    Dvar_DomainToString_GetLines(pdVar8,local_478,0x400,&local_494);
-    pcVar9 = pdVar8->description;
+    Dvar_DomainToString_GetLines(dvar,local_478,0x400,&local_494);
+    pcVar8 = dvar->description;
     iVar6 = iVar5;
-    if (pcVar9 != (char *)0x0) {
-      uVar10 = 0xffffffffffffffff;
+    if (pcVar8 != (char *)0x0) {
+      uVar9 = 0xffffffffffffffff;
       do {
-        uVar10 = uVar10 + 1;
-      } while (pcVar9[uVar10] != '\0');
+        uVar9 = uVar9 + 1;
+      } while (pcVar8[uVar9] != '\0');
       iVar6 = 1;
-      if (uVar10 != 0) {
+      if (uVar9 != 0) {
         do {
           iVar3 = iVar6 + 1;
-          if (pcVar9[uVar11] != '\n') {
+          if (pcVar8[uVar10] != '\n') {
             iVar3 = iVar6;
           }
           iVar6 = iVar3;
-          uVar11 = uVar11 + 1;
-        } while (uVar11 < uVar10);
+          uVar10 = uVar10 + 1;
+        } while (uVar10 < uVar9);
       }
     }
-    fVar12 = conDrawInputGlob.x - auVar14._0_4_;
-    ConDraw_Box(fVar12,conDrawInputGlob.y - auVar14._0_4_,
-                (con.screenMax.v[0] - con.screenMin.v[0]) - (fVar12 - con.screenMin.v[0]),
+    fVar11 = conDrawInputGlob.x - auVar13._0_4_;
+    ConDraw_Box(fVar11,conDrawInputGlob.y - auVar13._0_4_,
+                (con.screenMax.v[0] - con.screenMin.v[0]) - (fVar11 - con.screenMin.v[0]),
                 (float)(iVar6 + 1 + local_494) * conDrawInputGlob.fontHeight + 4.0,&local_490);
-    if (pdVar8->description != (char *)0x0) {
-      ConDrawInput_Text(pdVar8->description,&con_inputDvarDescriptionColor);
+    if (dvar->description != (char *)0x0) {
+      ConDrawInput_Text(dvar->description,&con_inputDvarDescriptionColor);
       if (7 < iVar6) {
         uVar7 = (iVar6 - 8U >> 3) + 1;
-        uVar11 = (ulonglong)uVar7;
+        uVar10 = (ulonglong)uVar7;
         iVar5 = uVar7 * 8;
         do {
           conDrawInputGlob.y =
-               conDrawInputGlob.fontHeight * auVar14._0_4_ + conDrawInputGlob.y +
+               conDrawInputGlob.fontHeight * auVar13._0_4_ + conDrawInputGlob.y +
                conDrawInputGlob.fontHeight + conDrawInputGlob.fontHeight +
                conDrawInputGlob.fontHeight + conDrawInputGlob.fontHeight +
                conDrawInputGlob.fontHeight + conDrawInputGlob.fontHeight;
           conDrawInputGlob.x = conDrawInputGlob.leftX;
-          uVar11 = uVar11 - 1;
-        } while (uVar11 != 0);
+          uVar10 = uVar10 - 1;
+        } while (uVar10 != 0);
       }
       if (iVar5 < iVar6) {
-        uVar11 = (ulonglong)(uint)(iVar6 - iVar5);
+        uVar10 = (ulonglong)(uint)(iVar6 - iVar5);
         do {
           conDrawInputGlob.x = conDrawInputGlob.leftX;
           conDrawInputGlob.y = conDrawInputGlob.y + conDrawInputGlob.fontHeight;
-          uVar11 = uVar11 - 1;
-        } while (uVar11 != 0);
+          uVar10 = uVar10 - 1;
+        } while (uVar10 != 0);
       }
     }
-    fVar12 = conDrawInputGlob.fontHeight + conDrawInputGlob.y;
-    fVar13 = conDrawInputGlob.x;
+    fVar11 = conDrawInputGlob.fontHeight + conDrawInputGlob.y;
+    fVar12 = conDrawInputGlob.x;
     iVar5 = R_TextHeight(cls.consoleFont);
-    R_AddCmdDrawText(local_478,0x7fffffff,cls.consoleFont,iVar5,fVar13,fVar12,fVar15,fVar15,fVar16,
-                     &con_inputDvarInfoColor);
+    R_AddCmdDrawText(local_478,0x7fffffff,cls.consoleFont,iVar5,fVar12,fVar11,fVar14,fVar14,rotation
+                     ,&con_inputDvarInfoColor);
     conDrawInputGlob.y = conDrawInputGlob.y + conDrawInputGlob.fontHeight;
     conDrawInputGlob.x = conDrawInputGlob.leftX;
-    if ((pdVar8->type == '\b') && (iVar5 = Cmd_Argc(), iVar5 == 2)) {
+    if ((dvar->type == '\b') && (iVar5 = Cmd_Argc(), iVar5 == 2)) {
       ConDrawInput_AutoCompleteArg
-                ((pdVar8->domain).enumeration.strings,(pdVar8->domain).enumeration.stringCount);
+                ((dvar->domain).enumeration.strings,(dvar->domain).enumeration.stringCount);
     }
   }
   return;
@@ -3010,7 +3005,7 @@ void __cdecl ConDrawInput_DetailedDvarMatch(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ConDrawInput_DetailedCmdMatch(char *param_1)
+void __cdecl ConDrawInput_DetailedCmdMatch(char *str)
 
 {
   dvar_t *pdVar1;
@@ -3023,16 +3018,15 @@ void __cdecl ConDrawInput_DetailedCmdMatch(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x6cb,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  bVar2 = Con_IsAutoCompleteMatch(param_1,conDrawInputGlob.inputText,conDrawInputGlob.inputTextLen);
+  bVar2 = Con_IsAutoCompleteMatch(str,conDrawInputGlob.inputText,conDrawInputGlob.inputTextLen);
   pdVar1 = DVARVEC4_con_inputHintBoxColor;
   if ((bVar2) &&
-     ((conDrawInputGlob.hasExactMatch == false || (param_1[conDrawInputGlob.inputTextLen] == '\0')))
-     ) {
+     ((conDrawInputGlob.hasExactMatch == false || (str[conDrawInputGlob.inputTextLen] == '\0')))) {
     if (DVARVEC4_con_inputHintBoxColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
@@ -3047,10 +3041,10 @@ void __cdecl ConDrawInput_DetailedCmdMatch(char *param_1)
                 (con.screenMax.v[0] - con.screenMin.v[0]) -
                 ((conDrawInputGlob.x - 2.0) - con.screenMin.v[0]),conDrawInputGlob.fontHeight + 4.0,
                 &local_28);
-    ConDrawInput_Text(param_1,&con_inputCommandMatchColor);
+    ConDrawInput_Text(str,&con_inputCommandMatchColor);
     conDrawInputGlob.y = conDrawInputGlob.y + conDrawInputGlob.fontHeight;
     conDrawInputGlob.x = conDrawInputGlob.leftX;
-    pCVar3 = Cmd_GetAutoCompleteParameters(&local_38,param_1,"ConDrawInput_DetailedCmdMatch");
+    pCVar3 = Cmd_GetAutoCompleteParameters(&local_38,str,"ConDrawInput_DetailedCmdMatch");
     local_48.stringList._0_4_ = *(undefined4 *)&pCVar3->stringList;
     local_48.stringList._4_4_ = *(undefined4 *)((longlong)&pCVar3->stringList + 4);
     local_48.stringCount = pCVar3->stringCount;
@@ -3069,19 +3063,19 @@ void __cdecl ConDrawInput_DetailedCmdMatch(char *param_1)
 // global conDrawInputGlob 150ab1c00 HighGlobal int (4)
 // global conDrawInputGlob unique:001a2f00 HighGlobal float (4)
 
-void __cdecl ConDrawInput_CmdMatch(char *param_1)
+void __cdecl ConDrawInput_CmdMatch(char *str)
 
 {
   bool bVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x6e4,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  bVar1 = Con_IsAutoCompleteMatch(param_1,conDrawInputGlob.inputText,conDrawInputGlob.inputTextLen);
+  bVar1 = Con_IsAutoCompleteMatch(str,conDrawInputGlob.inputText,conDrawInputGlob.inputTextLen);
   if (bVar1) {
-    ConDrawInput_Text(param_1,&con_inputCommandMatchColor);
+    ConDrawInput_Text(str,&con_inputCommandMatchColor);
     conDrawInputGlob.y = conDrawInputGlob.y + conDrawInputGlob.fontHeight;
     conDrawInputGlob.x = conDrawInputGlob.leftX;
   }
@@ -3094,10 +3088,11 @@ void __cdecl ConDrawInput_CmdMatch(char *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Con_DrawInputPrompt(LocalClientNum_t param_1)
+void __cdecl Con_DrawInputPrompt(LocalClientNum_t localClientNum)
 
 {
-  CL_Keys_DrawField(param_1,&g_consoleField,(int)conDrawInputGlob.x,(int)conDrawInputGlob.y,5,5);
+  CL_Keys_DrawField(localClientNum,&g_consoleField,(int)conDrawInputGlob.x,(int)conDrawInputGlob.y,5
+                    ,5);
   return;
 }
 
@@ -3115,7 +3110,7 @@ bool __cdecl Con_HasTooManyMatchesToShow(void)
 
 // 141A0A6E0  Con_IsDvarCommand  (client/cl_console.cpp:1809)
 
-bool __cdecl Con_IsDvarCommand(char *param_1)
+bool __cdecl Con_IsDvarCommand(char *cmd)
 
 {
   byte bVar1;
@@ -3127,14 +3122,14 @@ bool __cdecl Con_IsDvarCommand(char *param_1)
   longlong lVar7;
   
   pbVar5 = &s_set;
-  if (param_1 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = (param_1 + -0x143ce5ad0)[(longlong)pbVar5];
+    bVar1 = (cmd + -0x143ce5ad0)[(longlong)pbVar5];
     uVar4 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -3152,14 +3147,14 @@ bool __cdecl Con_IsDvarCommand(char *param_1)
       }
       if (uVar4 != uVar3) {
         pbVar5 = &s_seta;
-        if (param_1 == (char *)0x0) {
+        if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
         lVar7 = 0x7fffffff;
         do {
-          bVar1 = (param_1 + -0x14400a908)[(longlong)pbVar5];
+          bVar1 = (cmd + -0x14400a908)[(longlong)pbVar5];
           uVar4 = (uint)bVar1;
           bVar2 = *pbVar5;
           pbVar5 = pbVar5 + 1;
@@ -3177,14 +3172,14 @@ bool __cdecl Con_IsDvarCommand(char *param_1)
             }
             if (uVar4 != uVar3) {
               pbVar5 = &s_setc;
-              if (param_1 == (char *)0x0) {
+              if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                    ASSERT_TYPE_SANITY,"( s0 )","%s");
               }
               lVar7 = 0x7fffffff;
               do {
-                bVar1 = (param_1 + -0x14400a900)[(longlong)pbVar5];
+                bVar1 = (cmd + -0x14400a900)[(longlong)pbVar5];
                 uVar4 = (uint)bVar1;
                 bVar2 = *pbVar5;
                 pbVar5 = pbVar5 + 1;
@@ -3202,14 +3197,14 @@ bool __cdecl Con_IsDvarCommand(char *param_1)
                   }
                   if (uVar4 != uVar3) {
                     pbVar5 = &s_setcl;
-                    if (param_1 == (char *)0x0) {
+                    if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",
                                          0xd4,ASSERT_TYPE_SANITY,"( s0 )","%s");
                     }
                     lVar7 = 0x7fffffff;
                     do {
-                      bVar1 = (param_1 + -0x14400a964)[(longlong)pbVar5];
+                      bVar1 = (cmd + -0x14400a964)[(longlong)pbVar5];
                       uVar4 = (uint)bVar1;
                       bVar2 = *pbVar5;
                       pbVar5 = pbVar5 + 1;
@@ -3227,14 +3222,14 @@ bool __cdecl Con_IsDvarCommand(char *param_1)
                         }
                         if (uVar4 != uVar3) {
                           pbVar5 = &s_sets;
-                          if (param_1 == (char *)0x0) {
+                          if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
                                                ,0xd4,ASSERT_TYPE_SANITY,"( s0 )","%s");
                           }
                           lVar7 = 0x7fffffff;
                           do {
-                            bVar1 = (param_1 + -0x1441ef2b0)[(longlong)pbVar5];
+                            bVar1 = (cmd + -0x1441ef2b0)[(longlong)pbVar5];
                             uVar4 = (uint)bVar1;
                             bVar2 = *pbVar5;
                             pbVar5 = pbVar5 + 1;
@@ -3252,7 +3247,7 @@ bool __cdecl Con_IsDvarCommand(char *param_1)
                               }
                               if (uVar4 != uVar3) {
                                 pcVar6 = "reset";
-                                if (param_1 == (char *)0x0) {
+                                if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                                   CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
@@ -3260,7 +3255,7 @@ bool __cdecl Con_IsDvarCommand(char *param_1)
                                 }
                                 lVar7 = 0x7fffffff;
                                 do {
-                                  bVar1 = (param_1 + -0x144013dbc)[(longlong)pcVar6];
+                                  bVar1 = (cmd + -0x144013dbc)[(longlong)pcVar6];
                                   uVar4 = (uint)bVar1;
                                   bVar2 = *pcVar6;
                                   pcVar6 = pcVar6 + 1;
@@ -3278,7 +3273,7 @@ bool __cdecl Con_IsDvarCommand(char *param_1)
                                     }
                                     if (uVar4 != uVar3) {
                                       pcVar6 = "toggle";
-                                      if (param_1 == (char *)0x0) {
+                                      if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                                         CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
@@ -3286,7 +3281,7 @@ bool __cdecl Con_IsDvarCommand(char *param_1)
                                       }
                                       lVar7 = 0x7fffffff;
                                       do {
-                                        bVar1 = pcVar6[(longlong)(param_1 + -0x143ff2000)];
+                                        bVar1 = pcVar6[(longlong)(cmd + -0x143ff2000)];
                                         uVar4 = (uint)bVar1;
                                         bVar2 = *pcVar6;
                                         pcVar6 = pcVar6 + 1;
@@ -3304,7 +3299,7 @@ bool __cdecl Con_IsDvarCommand(char *param_1)
                                           }
                                           if (uVar4 != uVar3) {
                                             pcVar6 = "togglep";
-                                            if (param_1 == (char *)0x0) {
+                                            if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                                               CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
@@ -3312,7 +3307,7 @@ bool __cdecl Con_IsDvarCommand(char *param_1)
                                             }
                                             lVar7 = 0x7fffffff;
                                             do {
-                                              bVar1 = pcVar6[(longlong)(param_1 + -0x144013db0)];
+                                              bVar1 = pcVar6[(longlong)(cmd + -0x144013db0)];
                                               uVar4 = (uint)bVar1;
                                               bVar2 = *pcVar6;
                                               pcVar6 = pcVar6 + 1;
@@ -3420,7 +3415,7 @@ bool __cdecl Con_IsDvarCommand(char *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl Con_DrawInput(LocalClientNum_t param_1)
+void __cdecl Con_DrawInput(LocalClientNum_t localClientNum)
 
 {
   longlong lVar1;
@@ -3429,19 +3424,19 @@ void __cdecl Con_DrawInput(LocalClientNum_t param_1)
   int iVar4;
   uint uVar5;
   int iVar6;
-  int iVar7;
-  char *pcVar8;
-  dvar_t *pdVar9;
-  ulong64 uVar10;
-  longlong lVar11;
-  int iVar13;
-  int iVar14;
-  float fVar15;
+  int drawLen;
+  char *pcVar7;
+  dvar_t *pdVar8;
+  ulong64 uVar9;
+  longlong lVar10;
+  int x;
+  int y;
+  float fVar12;
   undefined1 auStackY_1a8 [32];
   vec4_t local_158;
   char local_148 [256];
   ulonglong local_48;
-  longlong lVar12;
+  longlong lVar11;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
   bVar2 = Sys_IsUpdateScreenThread();
@@ -3450,7 +3445,7 @@ void __cdecl Con_DrawInput(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x733,
                        ASSERT_TYPE_ASSERT,"(Sys_IsUpdateScreenThread())","%s");
   }
-  bVar2 = CL_Keys_IsCatcherActive(param_1,1);
+  bVar2 = CL_Keys_IsCatcherActive(localClientNum,1);
   if (!bVar2) {
     return;
   }
@@ -3458,10 +3453,10 @@ void __cdecl Con_DrawInput(LocalClientNum_t param_1)
   if (!bVar2) {
     return;
   }
-  pcVar8 = va("%s: %s> ");
+  pcVar7 = va("%s: %s> ");
   iVar4 = R_TextHeight(cls.consoleFont);
-  pdVar9 = DVARVEC4_con_inputBoxColor;
-  fVar15 = 2.0;
+  pdVar8 = DVARVEC4_con_inputBoxColor;
+  fVar12 = 2.0;
   conDrawInputGlob.x = con.screenMin.v[0] + 2.0;
   conDrawInputGlob.y = con.screenMin.v[1] + 2.0;
   conDrawInputGlob.fontHeight = (float)iVar4;
@@ -3472,43 +3467,44 @@ void __cdecl Con_DrawInput(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARVEC4_con_inputBoxColor);
-  local_158.v[0] = (float)(pdVar9->current).integer;
-  local_158.v[1] = *(float *)((longlong)&pdVar9->current + 4);
-  local_158.v[2] = *(float *)((longlong)&pdVar9->current + 8);
-  local_158.v[3] = *(float *)((longlong)&pdVar9->current + 0xc);
-  ConDraw_Box(conDrawInputGlob.x - fVar15,conDrawInputGlob.y - fVar15,
+  local_158.v[0] = (float)(pdVar8->current).integer;
+  local_158.v[1] = *(float *)((longlong)&pdVar8->current + 4);
+  local_158.v[2] = *(float *)((longlong)&pdVar8->current + 8);
+  local_158.v[3] = *(float *)((longlong)&pdVar8->current + 0xc);
+  ConDraw_Box(conDrawInputGlob.x - fVar12,conDrawInputGlob.y - fVar12,
               (con.screenMax.v[0] - con.screenMin.v[0]) -
-              ((conDrawInputGlob.x - fVar15) - con.screenMin.v[0]),conDrawInputGlob.fontHeight + 4.0
+              ((conDrawInputGlob.x - fVar12) - con.screenMin.v[0]),conDrawInputGlob.fontHeight + 4.0
               ,&local_158);
-  if (pcVar8 == (char *)0x0) {
+  if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x51c,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  ConDrawInput_Text(pcVar8,&con_versionColor);
-  if (pcVar8 == (char *)0x0) {
+  ConDrawInput_Text(pcVar7,&con_versionColor);
+  if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x4fa,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  iVar4 = R_TextWidth(pcVar8,0,cls.consoleFont);
+  iVar4 = R_TextWidth(pcVar7,0,cls.consoleFont);
   conDrawInputGlob.x = (float)iVar4 + conDrawInputGlob.x;
-  iVar4 = (int)((con.screenMax.v[0] - fVar15) - conDrawInputGlob.x);
+  iVar4 = (int)((con.screenMax.v[0] - fVar12) - conDrawInputGlob.x);
   g_consoleField.widthInPixels = 1;
   if (1 < iVar4) {
     g_consoleField.widthInPixels = iVar4;
   }
   conDrawInputGlob.leftX = conDrawInputGlob.x;
   conDrawInputGlob.inputText = Con_TokenizeInput();
-  uVar10 = 0xffffffffffffffff;
+  uVar9 = 0xffffffffffffffff;
   do {
-    uVar10 = uVar10 + 1;
-  } while (conDrawInputGlob.inputText[uVar10] != '\0');
-  conDrawInputGlob.inputTextLen = truncate_cast<int,unsigned___int64>(uVar10);
+    uVar9 = uVar9 + 1;
+  } while (conDrawInputGlob.inputText[uVar9] != '\0');
+  conDrawInputGlob.inputTextLen = truncate_cast<int,unsigned___int64>(uVar9);
   conDrawInputGlob.autoCompleteChoice[0] = '\0';
   if (conDrawInputGlob.inputTextLen == 0) {
     conDrawInputGlob.mayAutoComplete = false;
-    CL_Keys_DrawField(param_1,&g_consoleField,(int)conDrawInputGlob.x,(int)conDrawInputGlob.y,5,5);
+    CL_Keys_DrawField(localClientNum,&g_consoleField,(int)conDrawInputGlob.x,(int)conDrawInputGlob.y
+                      ,5,5);
     Cmd_EndTokenizedString();
     return;
   }
@@ -3519,14 +3515,14 @@ void __cdecl Con_DrawInput(LocalClientNum_t param_1)
   else {
     bVar2 = true;
     conDrawInputGlob.inputText = Cmd_Argv(1);
-    uVar10 = 0xffffffffffffffff;
+    uVar9 = 0xffffffffffffffff;
     do {
-      uVar10 = uVar10 + 1;
-    } while (conDrawInputGlob.inputText[uVar10] != '\0');
-    conDrawInputGlob.inputTextLen = truncate_cast<int,unsigned___int64>(uVar10);
+      uVar9 = uVar9 + 1;
+    } while (conDrawInputGlob.inputText[uVar9] != '\0');
+    conDrawInputGlob.inputTextLen = truncate_cast<int,unsigned___int64>(uVar9);
     if (conDrawInputGlob.inputTextLen == 0) {
       conDrawInputGlob.mayAutoComplete = false;
-      Con_DrawInputPrompt(param_1);
+      Con_DrawInputPrompt(localClientNum);
       Cmd_EndTokenizedString();
       return;
     }
@@ -3564,10 +3560,10 @@ LAB_141a0575b:
     }
   }
   iVar6 = conDrawInputGlob.inputTextLen;
-  pcVar8 = conDrawInputGlob.inputText;
+  pcVar7 = conDrawInputGlob.inputText;
   iVar4 = conDrawInputGlob.matchCount;
   if (conDrawInputGlob.matchCount == 0) {
-    Con_DrawInputPrompt(param_1);
+    Con_DrawInputPrompt(localClientNum);
     goto LAB_141a05ba6;
   }
   if ((conDrawInputGlob.matchIndex < conDrawInputGlob.matchCount) &&
@@ -3576,49 +3572,49 @@ LAB_141a0575b:
     if (bVar2) {
       uVar5 = sprintf(local_148,"^2%s ");
     }
-    pdVar9 = DVARBOOL_con_matchPrefixOnly;
+    pdVar8 = DVARBOOL_con_matchPrefixOnly;
     if (DVARBOOL_con_matchPrefixOnly == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_con_matchPrefixOnly);
-    if ((pdVar9->current).enabled == false) {
+    if ((pdVar8->current).enabled == false) {
       iVar6 = Con_GetAutoCompleteColorCodedStringDiscontiguous
-                        (conDrawInputGlob.autoCompleteChoice,pcVar8,iVar6,local_148 + uVar5);
+                        (conDrawInputGlob.autoCompleteChoice,pcVar7,iVar6,local_148 + uVar5);
     }
     else {
       iVar6 = Con_GetAutoCompleteColorCodedStringContiguous
-                        (conDrawInputGlob.autoCompleteChoice,pcVar8,iVar6,local_148 + uVar5);
+                        (conDrawInputGlob.autoCompleteChoice,pcVar7,iVar6,local_148 + uVar5);
     }
-    iVar14 = (int)conDrawInputGlob.y;
-    iVar13 = (int)conDrawInputGlob.x;
-    lVar12 = -1;
+    y = (int)conDrawInputGlob.y;
+    x = (int)conDrawInputGlob.x;
+    lVar11 = -1;
     do {
-      lVar11 = lVar12 + 1;
-      lVar1 = lVar12 + 1;
-      lVar12 = lVar11;
+      lVar10 = lVar11 + 1;
+      lVar1 = lVar11 + 1;
+      lVar11 = lVar10;
     } while (local_148[lVar1] != '\0');
-    if (lVar11 == 0) {
+    if (lVar10 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x6fa,
                          ASSERT_TYPE_ASSERT,"(strlen( colorCodedLine ) > 0)","%s");
     }
-    iVar7 = SEH_PrintStrlen(local_148);
-    if (iVar7 < 1) {
+    drawLen = SEH_PrintStrlen(local_148);
+    if (drawLen < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x6fc,
                          ASSERT_TYPE_ASSERT,"( ( drawLen > 0 ) )","( colorCodedLine ) = %s");
     }
     CL_Keys_DrawTextOverrideField
-              (param_1,&g_consoleField,iVar13,iVar14,5,5,local_148,iVar7,uVar5 + iVar6);
+              (localClientNum,&g_consoleField,x,y,5,5,local_148,drawLen,uVar5 + iVar6);
   }
   else {
     conDrawInputGlob.matchIndex = -1;
 LAB_141a05946:
-    Con_DrawInputPrompt(param_1);
+    Con_DrawInputPrompt(localClientNum);
   }
-  pdVar9 = DVARVEC4_con_inputHintBoxColor;
+  pdVar8 = DVARVEC4_con_inputHintBoxColor;
   conDrawInputGlob.y =
        conDrawInputGlob.fontHeight + conDrawInputGlob.y + conDrawInputGlob.fontHeight;
   conDrawInputGlob.x = conDrawInputGlob.leftX;
@@ -3628,17 +3624,17 @@ LAB_141a05946:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARVEC4_con_inputHintBoxColor);
-  local_158.v[0] = (float)(pdVar9->current).integer;
-  local_158.v[1] = *(float *)((longlong)&pdVar9->current + 4);
-  local_158.v[2] = *(float *)((longlong)&pdVar9->current + 8);
-  local_158.v[3] = *(float *)((longlong)&pdVar9->current + 0xc);
+  local_158.v[0] = (float)(pdVar8->current).integer;
+  local_158.v[1] = *(float *)((longlong)&pdVar8->current + 4);
+  local_158.v[2] = *(float *)((longlong)&pdVar8->current + 8);
+  local_158.v[3] = *(float *)((longlong)&pdVar8->current + 0xc);
   if (con_inputMaxMatchesShown < iVar4) {
-    pcVar8 = va("%i matches (too many to show here, press shift+tilde to open full console)");
-    ConDraw_Box(conDrawInputGlob.x - fVar15,conDrawInputGlob.y - fVar15,
+    pcVar7 = va("%i matches (too many to show here, press shift+tilde to open full console)");
+    ConDraw_Box(conDrawInputGlob.x - fVar12,conDrawInputGlob.y - fVar12,
                 (con.screenMax.v[0] - con.screenMin.v[0]) -
-                ((conDrawInputGlob.x - fVar15) - con.screenMin.v[0]),
+                ((conDrawInputGlob.x - fVar12) - con.screenMin.v[0]),
                 conDrawInputGlob.fontHeight + 4.0,&local_158);
-    ConDrawInput_Text(pcVar8,&con_inputDvarMatchColor);
+    ConDrawInput_Text(pcVar7,&con_inputDvarMatchColor);
   }
   else if ((iVar4 == 1) ||
           ((conDrawInputGlob.hasExactMatch != false && (bVar3 = Con_AnySpaceAfterCommand(), bVar3)))
@@ -3649,16 +3645,16 @@ LAB_141a05946:
     }
   }
   else {
-    ConDraw_Box(conDrawInputGlob.x - fVar15,conDrawInputGlob.y - fVar15,
+    ConDraw_Box(conDrawInputGlob.x - fVar12,conDrawInputGlob.y - fVar12,
                 (con.screenMax.v[0] - con.screenMin.v[0]) -
-                ((conDrawInputGlob.x - fVar15) - con.screenMin.v[0]),
+                ((conDrawInputGlob.x - fVar12) - con.screenMin.v[0]),
                 (float)iVar4 * conDrawInputGlob.fontHeight + 4.0,&local_158);
     Dvar_ForEachName(ConDrawInput_DvarMatch);
     if (!bVar2) {
       Cmd_ForEach(ConDrawInput_CmdMatch);
     }
-    pdVar9 = Dvar_FindVarByName(conDrawInputGlob.autoCompleteChoice);
-    if (pdVar9 == (dvar_t *)0x0) {
+    pdVar8 = Dvar_FindVarByName(conDrawInputGlob.autoCompleteChoice);
+    if (pdVar8 == (dvar_t *)0x0) {
       if (!bVar2) {
         conDrawInputGlob.y = conDrawInputGlob.y + conDrawInputGlob.fontHeight;
         conDrawInputGlob.x = conDrawInputGlob.leftX;
@@ -3682,7 +3678,7 @@ LAB_141a05ba6:
 // global conDrawInputGlob 150ab1c04 HighGlobal bool (1)
 // global con_inputMaxMatchesShown 147f915f0 HighGlobal int (4)
 
-bool __cdecl Con_CycleAutoComplete(int param_1)
+bool __cdecl Con_CycleAutoComplete(int step)
 
 {
   bool bVar1;
@@ -3696,7 +3692,7 @@ bool __cdecl Con_CycleAutoComplete(int param_1)
   if ((((conDrawInputGlob.mayAutoComplete) && (1 < conDrawInputGlob.matchCount)) &&
       (conDrawInputGlob.matchCount < con_inputMaxMatchesShown)) &&
      ((!conDrawInputGlob.hasExactMatch || (bVar1 = Con_AnySpaceAfterCommand(), !bVar1)))) {
-    conDrawInputGlob.matchIndex = conDrawInputGlob.matchIndex + param_1;
+    conDrawInputGlob.matchIndex = conDrawInputGlob.matchIndex + step;
     if (conDrawInputGlob.matchIndex < 0) {
       conDrawInputGlob.matchIndex = conDrawInputGlob.matchCount + -1;
       return true;
@@ -3737,25 +3733,25 @@ bool __cdecl Con_CommitToAutoComplete(void)
   byte bVar3;
   bool bVar4;
   int iVar5;
-  byte *pbVar6;
-  ulong64 uVar7;
-  ulong64 uVar8;
+  byte *cmd;
+  ulong64 val;
+  ulong64 uVar6;
   
   if ((-1 < conDrawInputGlob.matchIndex) && (conDrawInputGlob.autoCompleteChoice[0] != '\0')) {
     Cmd_TokenizeString(g_consoleField.buffer);
-    pbVar6 = (byte *)Cmd_Argv(0);
-    bVar3 = *pbVar6;
+    cmd = (byte *)Cmd_Argv(0);
+    bVar3 = *cmd;
     if ((bVar3 == 0x5c) || (bVar3 == 0x2f)) {
-      bVar3 = pbVar6[1];
-      pbVar6 = pbVar6 + 1;
+      bVar3 = cmd[1];
+      cmd = cmd + 1;
     }
     iVar5 = isspace((uint)bVar3);
     while (iVar5 != 0) {
-      pbVar1 = pbVar6 + 1;
-      pbVar6 = pbVar6 + 1;
+      pbVar1 = cmd + 1;
+      cmd = cmd + 1;
       iVar5 = isspace((uint)*pbVar1);
     }
-    bVar4 = Con_IsDvarCommand((char *)pbVar6);
+    bVar4 = Con_IsDvarCommand((char *)cmd);
     if (bVar4) {
       Com_sprintf(g_consoleField.buffer,0x100,"\\%s %s");
     }
@@ -3763,13 +3759,13 @@ bool __cdecl Con_CommitToAutoComplete(void)
       Com_sprintf(g_consoleField.buffer,0x100,"\\%s");
     }
     Cmd_EndTokenizedString();
-    uVar8 = 0xffffffffffffffff;
+    uVar6 = 0xffffffffffffffff;
     do {
-      uVar7 = uVar8 + 1;
-      lVar2 = uVar8 + 1;
-      uVar8 = uVar7;
+      val = uVar6 + 1;
+      lVar2 = uVar6 + 1;
+      uVar6 = val;
     } while (g_consoleField.buffer[lVar2] != '\0');
-    g_consoleField.cursor = truncate_cast<int,unsigned___int64>(uVar7);
+    g_consoleField.cursor = truncate_cast<int,unsigned___int64>(val);
     g_consoleField.buffer[g_consoleField.cursor] = ' ';
     g_consoleField.cursor = g_consoleField.cursor + 1;
     g_consoleField.buffer[g_consoleField.cursor] = '\0';
@@ -3803,10 +3799,10 @@ bool __cdecl Con_CancelAutoComplete(void)
 // 141A03C70  Con_AllowAutoCompleteCycling  (client/cl_console.cpp:2080)
 // global conDrawInputGlob 150ab1c05 HighGlobal bool (1)
 
-void __cdecl Con_AllowAutoCompleteCycling(bool param_1)
+void __cdecl Con_AllowAutoCompleteCycling(bool isAllowed)
 
 {
-  conDrawInputGlob.mayAutoComplete = param_1;
+  conDrawInputGlob.mayAutoComplete = isAllowed;
   return;
 }
 
@@ -3829,25 +3825,25 @@ void __cdecl Con_AllowAutoCompleteCycling(bool param_1)
 
 void __cdecl
 Con_DrawMessageLineOnHUD
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,int param_3,int param_4,int param_5,
-          int param_6,int param_7,int param_8,GfxFont *param_9,MessageWindow *param_10,int param_11,
-          vec4_t *param_12,int param_13,float param_14,int param_15)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,int serverTime,int x,int y,
+          int charHeight,int horzAlign,int vertAlign,GfxFont *font,MessageWindow *msgwnd,int lineIdx
+          ,vec4_t *color,int textStyle,float msgwndScale,int textAlignMode)
 
 {
-  MessageLine *pMVar1;
-  uint uVar2;
+  MessageLine *line;
+  uint uVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  float fVar5;
-  int iVar6;
+  float fVar4;
+  int iVar5;
+  dvar_t *pdVar6;
   dvar_t *pdVar7;
-  dvar_t *pdVar8;
+  int iVar8;
+  char *aliasname;
   int iVar9;
-  char *pcVar10;
-  int iVar11;
-  int iVar12;
+  int iVar10;
   undefined1 auStackY_d8 [32];
-  vec4_t *pvVar13;
+  vec4_t *color_00;
   float local_78;
   float local_74;
   int local_70;
@@ -3860,51 +3856,51 @@ Con_DrawMessageLineOnHUD
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_d8;
-  local_60 = param_9;
-  local_58 = param_12;
-  local_70 = param_3;
-  local_64 = param_1;
-  if (param_10 == (MessageWindow *)0x0) {
+  local_60 = font;
+  local_58 = color;
+  local_70 = serverTime;
+  local_64 = localClientNum;
+  if (msgwnd == (MessageWindow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x82c,
                        ASSERT_TYPE_ASSERT,"(msgwnd)","%s");
   }
-  pMVar1 = param_10->lines + param_11;
-  if (param_3 < param_10->lines[param_11].typingStartTime) {
+  line = msgwnd->lines + lineIdx;
+  if (serverTime < msgwnd->lines[lineIdx].typingStartTime) {
     return;
   }
-  if ((pMVar1->flags & 1) != 0) {
-    param_9 = UI_GetFontHandle((ScreenPlacement *)0x0,6,1.0);
+  if ((line->flags & 1) != 0) {
+    font = UI_GetFontHandle((ScreenPlacement *)0x0,6,1.0);
   }
-  local_60 = param_9;
-  local_78 = R_NormalizedTextScale(param_9,(float)param_6 * 0.020833334 * param_14);
+  local_60 = font;
+  local_78 = R_NormalizedTextScale(font,(float)charHeight * 0.020833334 * msgwndScale);
   local_74 = local_78;
-  if ((param_15 & 3U) == 1) {
-    iVar9 = R_ConsoleTextWidth(param_10->circularTextBuffer,param_10->textBufSize,pMVar1->textBufPos
-                               ,pMVar1->textBufSize,param_9);
-    param_4 = param_4 + (int)((float)iVar9 * local_74 * -0.5);
+  if ((textAlignMode & 3U) == 1) {
+    iVar8 = R_ConsoleTextWidth(msgwnd->circularTextBuffer,msgwnd->textBufSize,line->textBufPos,
+                               line->textBufSize,font);
+    x = x + (int)((float)iVar8 * local_74 * -0.5);
   }
-  else if ((param_15 & 3U) == 2) {
-    iVar9 = R_ConsoleTextWidth(param_10->circularTextBuffer,param_10->textBufSize,pMVar1->textBufPos
-                               ,pMVar1->textBufSize,param_9);
-    param_4 = param_4 - (int)((float)iVar9 * local_74);
+  else if ((textAlignMode & 3U) == 2) {
+    iVar8 = R_ConsoleTextWidth(msgwnd->circularTextBuffer,msgwnd->textBufSize,line->textBufPos,
+                               line->textBufSize,font);
+    x = x - (int)((float)iVar8 * local_74);
   }
-  if ((param_15 & 0xcU) == 4) {
-    iVar9 = R_TextHeight(param_9);
-    fVar5 = (float)iVar9 * local_78;
+  if ((textAlignMode & 0xcU) == 4) {
+    iVar8 = R_TextHeight(font);
+    fVar4 = (float)iVar8 * local_78;
 LAB_141a0604e:
-    param_5 = param_5 + (int)fVar5;
+    y = y + (int)fVar4;
   }
-  else if ((param_15 & 0xcU) == 8) {
-    iVar9 = R_TextHeight(param_9);
-    fVar5 = (float)iVar9 * local_78 * 0.5;
+  else if ((textAlignMode & 0xcU) == 8) {
+    iVar8 = R_TextHeight(font);
+    fVar4 = (float)iVar8 * local_78 * 0.5;
     goto LAB_141a0604e;
   }
-  local_6c = (float)param_5;
-  local_68 = (float)param_4;
-  ScrPlace_ApplyRect(param_2,&local_68,&local_6c,&local_74,&local_78,param_7,param_8);
-  pdVar7 = DVARBOOL_con_forcedSubtitleEnableOverrideValues;
-  if ((pMVar1->flags & 1) == 0) {
+  local_6c = (float)y;
+  local_68 = (float)x;
+  ScrPlace_ApplyRect(scrPlace,&local_68,&local_6c,&local_74,&local_78,horzAlign,vertAlign);
+  pdVar6 = DVARBOOL_con_forcedSubtitleEnableOverrideValues;
+  if ((line->flags & 1) == 0) {
     local_50._0_8_ = *(undefined8 *)local_58;
     local_50._8_8_ = *(undefined8 *)(local_58->v + 2);
     if (DVARBOOL_con_forcedSubtitleEnableOverrideValues == (dvar_t *)0x0) {
@@ -3913,8 +3909,8 @@ LAB_141a0604e:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_con_forcedSubtitleEnableOverrideValues);
-    pdVar8 = DVARVEC3_con_forcedSubtitleColor;
-    if (((pdVar7->current).enabled != false) && ((pMVar1->flags & 0x40) != 0)) {
+    pdVar7 = DVARVEC3_con_forcedSubtitleColor;
+    if (((pdVar6->current).enabled != false) && ((line->flags & 0x40) != 0)) {
       if (DVARVEC3_con_forcedSubtitleColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2de,
@@ -3922,12 +3918,12 @@ LAB_141a0604e:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARVEC3_con_forcedSubtitleColor);
-      local_50._0_8_ = (pdVar8->current).integer64;
-      local_50.v[2] = (float)*(undefined4 *)((longlong)&pdVar8->current + 8);
-      param_13 = Dvar_GetInt_Internal_DebugName
-                           (DVARINT_con_forcedSubtitleTextStyle,"con_forcedSubtitleTextStyle");
+      local_50._0_8_ = (pdVar7->current).integer64;
+      local_50.v[2] = (float)*(undefined4 *)((longlong)&pdVar7->current + 8);
+      textStyle = Dvar_GetInt_Internal_DebugName
+                            (DVARINT_con_forcedSubtitleTextStyle,"con_forcedSubtitleTextStyle");
     }
-    pvVar13 = &local_50;
+    color_00 = &local_50;
   }
   else {
     if (DVARVEC3_con_typewriterColorBase == (dvar_t *)0x0) {
@@ -3936,97 +3932,97 @@ LAB_141a0604e:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARVEC3_con_typewriterColorBase);
-    uVar2 = pMVar1->flags;
-    pdVar7 = DVARVEC4_con_typewriterColorGlowCheckpoint;
-    if ((((uVar2 & 0x10) == 0) &&
-        (pdVar7 = DVARVEC4_con_typewriterColorGlowCompleted, (uVar2 & 4) == 0)) &&
-       (pdVar7 = DVARVEC4_con_typewriterColorGlowUpdated, (uVar2 & 8) != 0)) {
-      pdVar7 = DVARVEC4_con_typewriterColorGlowFailed;
+    uVar1 = line->flags;
+    pdVar6 = DVARVEC4_con_typewriterColorGlowCheckpoint;
+    if ((((uVar1 & 0x10) == 0) &&
+        (pdVar6 = DVARVEC4_con_typewriterColorGlowCompleted, (uVar1 & 4) == 0)) &&
+       (pdVar6 = DVARVEC4_con_typewriterColorGlowUpdated, (uVar1 & 8) != 0)) {
+      pdVar6 = DVARVEC4_con_typewriterColorGlowFailed;
     }
-    if (pdVar7 == (dvar_t *)0x0) {
+    if (pdVar6 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    Dvar_CheckFrontendServerThread(pdVar7);
-    iVar9 = PrintableCharsCount(param_10,pMVar1);
-    pdVar7 = DVARINT_con_typewriterDecayStartTime;
+    Dvar_CheckFrontendServerThread(pdVar6);
+    iVar8 = PrintableCharsCount(msgwnd,line);
+    pdVar6 = DVARINT_con_typewriterDecayStartTime;
     if (DVARINT_con_typewriterDecayStartTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_con_typewriterDecayStartTime);
-    pdVar8 = DVARINT_con_typewriterPrintSpeed;
-    iVar3 = (pdVar7->current).integer;
+    pdVar7 = DVARINT_con_typewriterPrintSpeed;
+    iVar2 = (pdVar6->current).integer;
     if (DVARINT_con_typewriterPrintSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_con_typewriterPrintSpeed);
-    iVar4 = (pdVar8->current).integer;
-    iVar12 = local_70 - pMVar1->typingStartTime;
-    iVar11 = pMVar1->lastTypingSoundTime - pMVar1->typingStartTime;
-    iVar9 = iVar4 * iVar9;
-    iVar6 = iVar9;
-    if (iVar9 <= iVar3) {
-      iVar6 = iVar3;
+    iVar3 = (pdVar7->current).integer;
+    iVar10 = local_70 - line->typingStartTime;
+    iVar9 = line->lastTypingSoundTime - line->typingStartTime;
+    iVar8 = iVar3 * iVar8;
+    iVar5 = iVar8;
+    if (iVar8 <= iVar2) {
+      iVar5 = iVar2;
     }
-    param_9 = local_60;
-    pvVar13 = local_58;
-    if (-1 < iVar12) {
-      if (iVar6 < iVar12) {
-        if (iVar6 <= iVar11) goto LAB_141a06455;
-        pcVar10 = "ui_pulse_text_delete";
+    font = local_60;
+    color_00 = local_58;
+    if (-1 < iVar10) {
+      if (iVar5 < iVar10) {
+        if (iVar5 <= iVar9) goto LAB_141a06455;
+        aliasname = "ui_pulse_text_delete";
       }
       else {
-        if (iVar9 <= iVar12) goto LAB_141a06455;
-        if (iVar4 == 0) {
+        if (iVar8 <= iVar10) goto LAB_141a06455;
+        if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0xb10,
                              ASSERT_TYPE_ASSERT,"(fxLetterTime)","%s");
         }
-        if (iVar12 - iVar12 % iVar4 <= iVar11) goto LAB_141a06455;
-        pcVar10 = "ui_pulse_text_type";
+        if (iVar10 - iVar10 % iVar3 <= iVar9) goto LAB_141a06455;
+        aliasname = "ui_pulse_text_type";
       }
-      SND_PlayLocalSoundAliasAsync(local_64,pcVar10,SASYS_CGAME);
-      pMVar1->lastTypingSoundTime = local_70;
-      param_9 = local_60;
-      pvVar13 = local_58;
+      SND_PlayLocalSoundAliasAsync(local_64,aliasname,SASYS_CGAME);
+      line->lastTypingSoundTime = local_70;
+      font = local_60;
+      color_00 = local_58;
     }
   }
 LAB_141a06455:
   R_AddCmdDrawConsoleText
-            (param_10->circularTextBuffer,param_10->textBufSize,pMVar1->textBufPos,
-             pMVar1->textBufSize,param_9,local_68,local_6c,local_74,local_78,pvVar13,param_13);
+            (msgwnd->circularTextBuffer,msgwnd->textBufSize,line->textBufPos,line->textBufSize,font,
+             local_68,local_6c,local_74,local_78,color_00,textStyle);
   return;
 }
 
 
 // 141A04BD0  Con_CullFinishedLines  (client/cl_console.cpp:2208)
 
-void __cdecl Con_CullFinishedLines(int param_1,MessageWindow *param_2)
+void __cdecl Con_CullFinishedLines(int serverTime,MessageWindow *msgwnd)
 
 {
   int iVar1;
   
-  if (param_2 == (MessageWindow *)0x0) {
+  if (msgwnd == (MessageWindow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x8a4,
                        ASSERT_TYPE_ASSERT,"(msgwnd)","%s");
   }
-  if (param_2->lineCount < 1) {
+  if (msgwnd->lineCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x8a5,
                        ASSERT_TYPE_ASSERT,"(msgwnd->lineCount > 0)","%s");
   }
-  iVar1 = param_2->activeLineCount;
+  iVar1 = msgwnd->activeLineCount;
   while( true ) {
     if (iVar1 == 0) {
       return;
     }
-    if ((uint)param_2->lineCount <= (uint)param_2->firstLineIndex) {
+    if ((uint)msgwnd->lineCount <= (uint)msgwnd->firstLineIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x8a9,
                          ASSERT_TYPE_ASSERT,
@@ -4034,7 +4030,7 @@ void __cdecl Con_CullFinishedLines(int param_1,MessageWindow *param_2)
                          "msgwnd->firstLineIndex doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)"
                         );
     }
-    if ((uint)param_2->lineCount <= (uint)param_2->lines[param_2->firstLineIndex].messageIndex) {
+    if ((uint)msgwnd->lineCount <= (uint)msgwnd->lines[msgwnd->firstLineIndex].messageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x8ac,
                          ASSERT_TYPE_ASSERT,
@@ -4042,10 +4038,10 @@ void __cdecl Con_CullFinishedLines(int param_1,MessageWindow *param_2)
                          "line->messageIndex doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)")
       ;
     }
-    if (param_1 - param_2->messages[param_2->lines[param_2->firstLineIndex].messageIndex].endTime <
+    if (serverTime - msgwnd->messages[msgwnd->lines[msgwnd->firstLineIndex].messageIndex].endTime <
         0) break;
-    Con_FreeFirstMessageWindowLine(param_2);
-    iVar1 = param_2->activeLineCount;
+    Con_FreeFirstMessageWindowLine(msgwnd);
+    iVar1 = msgwnd->activeLineCount;
   }
   return;
 }
@@ -4054,7 +4050,8 @@ void __cdecl Con_CullFinishedLines(int param_1,MessageWindow *param_2)
 // 141A088A0  Con_GetMessageAlpha  (client/cl_console.cpp:2231)
 
 float __cdecl
-Con_GetMessageAlpha(Message *param_1,MessageWindow *param_2,int param_3,bool param_4,int param_5)
+Con_GetMessageAlpha(Message *message,MessageWindow *msgwnd,int serverTime,bool scrollsIntoPlace,
+                   int driftBuffer)
 
 {
   int iVar1;
@@ -4064,39 +4061,39 @@ Con_GetMessageAlpha(Message *param_1,MessageWindow *param_2,int param_3,bool par
   undefined1 auVar5 [16];
   
   auVar5 = SUB6416(ZEXT464(0x3f800000),0);
-  if (param_1 == (Message *)0x0) {
+  if (message == (Message *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x8ba,
                        ASSERT_TYPE_ASSERT,"(message)","%s");
   }
-  if (param_2 != (MessageWindow *)0x0) {
-    iVar1 = param_2->fadeOut;
-    if ((0 < iVar1) && (iVar2 = param_1->endTime - param_3, iVar2 < iVar1)) {
+  if (msgwnd != (MessageWindow *)0x0) {
+    iVar1 = msgwnd->fadeOut;
+    if ((0 < iVar1) && (iVar2 = message->endTime - serverTime, iVar2 < iVar1)) {
       auVar5._0_4_ = (float)iVar2 / (float)iVar1;
       auVar5._4_8_ = SUB128(ZEXT812(0),4);
       auVar5._12_4_ = 0;
     }
-    iVar1 = param_2->fadeIn;
+    iVar1 = msgwnd->fadeIn;
     if (0 < iVar1) {
-      if ((param_4) && (iVar2 = param_2->scrollTime, iVar1 < iVar2)) {
-        iVar3 = param_3 - param_1->startTime;
+      if ((scrollsIntoPlace) && (iVar2 = msgwnd->scrollTime, iVar1 < iVar2)) {
+        iVar3 = serverTime - message->startTime;
         if (iVar3 < iVar2) {
           if (iVar3 <= iVar2 - iVar1) {
             return 0.0;
           }
           auVar5 = ZEXT416((uint)(auVar5._0_4_ *
-                                 ((float)(((iVar1 - param_1->startTime) - iVar2) + param_3) /
+                                 ((float)(((iVar1 - message->startTime) - iVar2) + serverTime) /
                                  (float)iVar1)));
         }
       }
       else {
-        iVar2 = param_3 - param_1->startTime;
+        iVar2 = serverTime - message->startTime;
         if (iVar2 < iVar1) {
           auVar5 = ZEXT416((uint)(auVar5._0_4_ * ((float)iVar2 / (float)iVar1)));
         }
       }
     }
-    if (param_5 != 0) {
+    if (driftBuffer != 0) {
       auVar4._0_12_ = ZEXT812(0);
       auVar4._12_4_ = 0;
       auVar5 = vmaxss_avx(auVar5,auVar4);
@@ -4118,69 +4115,69 @@ Con_GetMessageAlpha(Message *param_1,MessageWindow *param_2,int param_3,bool par
 
 void __cdecl
 Con_DrawMessageWindowNewToOld
-          (LocalClientNum_t param_1,MessageWindow *param_2,int param_3,int param_4,int param_5,
-          int param_6,int param_7,bool param_8,GfxFont *param_9,vec4_t *param_10,int param_11,
-          float param_12,int param_13)
+          (LocalClientNum_t localClientNum,MessageWindow *msgwnd,int x,int y,int hudCharHeight,
+          int horzAlign,int vertAlign,bool up,GfxFont *font,vec4_t *color,int textStyle,
+          float msgwndScale,int textAlignMode)
 
 {
   int iVar1;
   undefined1 auVar2 [16];
   connstate_t cVar3;
+  int driftBuffer;
   int iVar4;
-  int iVar5;
-  ClActiveClient *pCVar6;
-  uint uVar7;
+  ClActiveClient *pCVar5;
+  uint uVar6;
+  int iVar7;
+  ScreenPlacement *scrPlace;
+  int y_00;
   int iVar8;
-  ScreenPlacement *pSVar9;
-  int iVar10;
-  int iVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
+  float fVar9;
+  undefined1 auVar10 [16];
   undefined1 auStackY_128 [32];
-  char *pcVar14;
+  char *fmt;
   undefined1 local_88 [16];
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_2 == (MessageWindow *)0x0) {
+  if (msgwnd == (MessageWindow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x8f2,
                        ASSERT_TYPE_ASSERT,"(msgwnd)","%s");
   }
-  cVar3 = CL_GetLocalClientGameConnectionState(param_1);
+  cVar3 = CL_GetLocalClientGameConnectionState(localClientNum);
   if (cVar3 != CA_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x8f3,
                        ASSERT_TYPE_ASSERT,
                        "(CL_IsLocalClientConnectionActiveForGameServer( localClientNum ))","%s");
   }
-  pCVar6 = ClActiveClient::GetClient(param_1);
-  iVar4 = (**(code **)(pCVar6->_padding_ + 0x58))(pCVar6);
-  iVar8 = con.currentServerTime[(int)param_1];
-  Con_CullFinishedLines(iVar8,param_2);
-  iVar5 = param_2->activeLineCount;
-  iVar10 = param_4 - param_5;
-  if (param_8) {
-    iVar10 = param_4;
+  pCVar5 = ClActiveClient::GetClient(localClientNum);
+  driftBuffer = (**(code **)(pCVar5->_padding_ + 0x58))(pCVar5);
+  iVar7 = con.currentServerTime[(int)localClientNum];
+  Con_CullFinishedLines(iVar7,msgwnd);
+  iVar4 = msgwnd->activeLineCount;
+  y_00 = y - hudCharHeight;
+  if (up) {
+    y_00 = y;
   }
-  iVar11 = 0;
-  if (0 < iVar5) {
-    auVar13._0_12_ = ZEXT812(0);
-    auVar13._12_4_ = 0;
+  iVar8 = 0;
+  if (0 < iVar4) {
+    auVar10._0_12_ = ZEXT812(0);
+    auVar10._12_4_ = 0;
     do {
-      if (param_2->lineCount < 1) {
+      if (msgwnd->lineCount < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x902,
                            ASSERT_TYPE_ASSERT,"(msgwnd->lineCount > 0)","%s");
       }
-      uVar7 = (param_2->firstLineIndex + iVar11) % param_2->lineCount;
-      if ((uint)param_2->lineCount <= uVar7) {
+      uVar6 = (msgwnd->firstLineIndex + iVar8) % msgwnd->lineCount;
+      if ((uint)msgwnd->lineCount <= uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x904,
                            ASSERT_TYPE_ASSERT,"(unsigned)( imod ) < (unsigned)( msgwnd->lineCount )"
                            ,"imod doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)");
       }
-      if ((uint)param_2->lineCount <= (uint)param_2->lines[(int)uVar7].messageIndex) {
+      if ((uint)msgwnd->lineCount <= (uint)msgwnd->lines[(int)uVar6].messageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x906,
                            ASSERT_TYPE_ASSERT,
@@ -4188,45 +4185,47 @@ Con_DrawMessageWindowNewToOld
                            "line->messageIndex doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)"
                           );
       }
-      iVar5 = param_2->lines[(int)uVar7].messageIndex;
-      if ((iVar4 != 0) &&
-         ((iVar1 = param_2->messages[iVar5].startTime, iVar1 < 0 || (iVar8 + iVar4 < iVar1)))) {
+      iVar4 = msgwnd->lines[(int)uVar6].messageIndex;
+      if ((driftBuffer != 0) &&
+         ((iVar1 = msgwnd->messages[iVar4].startTime, iVar1 < 0 || (iVar7 + driftBuffer < iVar1))))
+      {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x908,
                            ASSERT_TYPE_ASSERT,
                            "( ( driftBuffer == 0 || (message->startTime >= 0 && message->startTime <= serverTime + driftBuffer) ) )"
                            ,"( message->startTime ) = %i");
       }
-      iVar5 = iVar8 - param_2->messages[iVar5].startTime;
-      if (iVar5 < param_2->scrollTime) {
-        fVar12 = 1.0 - (float)iVar5 / (float)param_2->scrollTime;
-        if (iVar4 != 0) {
-          auVar2 = vmaxss_avx(ZEXT416((uint)fVar12),auVar13);
+      iVar4 = iVar7 - msgwnd->messages[iVar4].startTime;
+      if (iVar4 < msgwnd->scrollTime) {
+        fVar9 = 1.0 - (float)iVar4 / (float)msgwnd->scrollTime;
+        if (driftBuffer != 0) {
+          auVar2 = vmaxss_avx(ZEXT416((uint)fVar9),auVar10);
           auVar2 = vminss_avx(auVar2,SUB6416(ZEXT464(0x3f800000),0));
-          fVar12 = auVar2._0_4_;
+          fVar9 = auVar2._0_4_;
         }
-        auVar2 = vroundss_avx(ZEXT416(0) << 0x40,ZEXT416((uint)((float)param_5 * fVar12 + 0.5)),1);
-        if (param_8) {
-          iVar10 = iVar10 + (int)auVar2._0_4_;
+        auVar2 = vroundss_avx(ZEXT416(0) << 0x40,ZEXT416((uint)((float)hudCharHeight * fVar9 + 0.5))
+                              ,1);
+        if (up) {
+          y_00 = y_00 + (int)auVar2._0_4_;
         }
         else {
-          iVar10 = iVar10 - (int)auVar2._0_4_;
+          y_00 = y_00 - (int)auVar2._0_4_;
         }
       }
-      iVar5 = param_2->activeLineCount;
-      iVar11 = iVar11 + 1;
-    } while (iVar11 < iVar5);
+      iVar4 = msgwnd->activeLineCount;
+      iVar8 = iVar8 + 1;
+    } while (iVar8 < iVar4);
   }
-  local_88._0_8_ = *(undefined8 *)param_10;
-  local_88._8_8_ = *(undefined8 *)(param_10->v + 2);
+  local_88._0_8_ = *(undefined8 *)color;
+  local_88._8_8_ = *(undefined8 *)(color->v + 2);
   while( true ) {
-    iVar5 = iVar5 + -1;
-    if (iVar5 < 0) {
+    iVar4 = iVar4 + -1;
+    if (iVar4 < 0) {
       return;
     }
-    uVar7 = (param_2->firstLineIndex + iVar5) % param_2->lineCount;
-    if ((uint)param_2->lineCount <= uVar7) break;
-    if ((uint)param_2->lineCount <= (uint)param_2->lines[(int)uVar7].messageIndex) {
+    uVar6 = (msgwnd->firstLineIndex + iVar4) % msgwnd->lineCount;
+    if ((uint)msgwnd->lineCount <= uVar6) break;
+    if ((uint)msgwnd->lineCount <= (uint)msgwnd->lines[(int)uVar6].messageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x920,
                          ASSERT_TYPE_ASSERT,
@@ -4234,37 +4233,37 @@ Con_DrawMessageWindowNewToOld
                          "line->messageIndex doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)")
       ;
     }
-    iVar11 = -param_5;
-    if (!param_8) {
-      iVar11 = param_5;
+    iVar8 = -hudCharHeight;
+    if (!up) {
+      iVar8 = hudCharHeight;
     }
-    iVar10 = iVar10 + iVar11;
-    if (iVar8 - param_2->messages[param_2->lines[(int)uVar7].messageIndex].endTime < 0) {
-      fVar12 = Con_GetMessageAlpha(param_2->messages + param_2->lines[(int)uVar7].messageIndex,
-                                   param_2,iVar8,true,iVar4);
-      local_88._12_4_ = fVar12 * param_10->v[3];
+    y_00 = y_00 + iVar8;
+    if (iVar7 - msgwnd->messages[msgwnd->lines[(int)uVar6].messageIndex].endTime < 0) {
+      fVar9 = Con_GetMessageAlpha(msgwnd->messages + msgwnd->lines[(int)uVar6].messageIndex,msgwnd,
+                                  iVar7,true,driftBuffer);
+      local_88._12_4_ = fVar9 * color->v[3];
       if (activeScreenPlacementMode == SCRMODE_FULL) {
-        pSVar9 = &scrPlaceFull;
+        scrPlace = &scrPlaceFull;
       }
       else {
         if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
           if (activeScreenPlacementMode == SCRMODE_INVALID) {
-            iVar8 = 0x7f;
-            pcVar14 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+            iVar7 = 0x7f;
+            fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
           }
           else {
-            iVar8 = 0x82;
-            pcVar14 = "Unsupported activeScreenPlacementMode";
+            iVar7 = 0x82;
+            fmt = "Unsupported activeScreenPlacementMode";
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                             iVar8,ASSERT_TYPE_ASSERT,"",pcVar14);
+                             iVar7,ASSERT_TYPE_ASSERT,"",fmt);
         }
-        pSVar9 = scrPlaceViewDisplay + (int)param_1;
+        scrPlace = scrPlaceViewDisplay + (int)localClientNum;
       }
       Con_DrawMessageLineOnHUD
-                (param_1,pSVar9,iVar8,param_3,iVar10,param_5,param_6,param_7,param_9,param_2,uVar7,
-                 (vec4_t *)local_88,param_11,param_12,param_13);
+                (localClientNum,scrPlace,iVar7,x,y_00,hudCharHeight,horzAlign,vertAlign,font,msgwnd,
+                 uVar6,(vec4_t *)local_88,textStyle,msgwndScale,textAlignMode);
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -4283,72 +4282,72 @@ Con_DrawMessageWindowNewToOld
 
 void __cdecl
 Con_DrawMessageWindowOldToNew
-          (LocalClientNum_t param_1,MessageWindow *param_2,int param_3,int param_4,int param_5,
-          int param_6,int param_7,bool param_8,GfxFont *param_9,vec4_t *param_10,int param_11,
-          float param_12,int param_13)
+          (LocalClientNum_t localClientNum,MessageWindow *msgwnd,int x,int y,int charHeight,
+          int horzAlign,int vertAlign,bool up,GfxFont *font,vec4_t *color,int textStyle,
+          float msgwndScale,int textAlignMode)
 
 {
-  Message *pMVar1;
-  int iVar2;
-  undefined1 auVar3 [16];
-  connstate_t cVar4;
+  Message *message;
+  int iVar1;
+  undefined1 auVar2 [16];
+  connstate_t cVar3;
+  int driftBuffer;
+  ClActiveClient *pCVar4;
+  uint lineIdx;
   int iVar5;
-  ClActiveClient *pCVar6;
-  uint uVar7;
-  int iVar8;
-  ScreenPlacement *pSVar9;
-  int iVar10;
-  int iVar11;
-  int iVar12;
-  float fVar13;
-  float fVar14;
+  ScreenPlacement *scrPlace;
+  int iVar6;
+  int y_00;
+  int iVar7;
+  float fVar8;
+  float fVar9;
   undefined1 auStackY_118 [32];
-  char *pcVar15;
+  char *fmt;
   vec4_t local_78;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_2 == (MessageWindow *)0x0) {
+  if (msgwnd == (MessageWindow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x93f,
                        ASSERT_TYPE_ASSERT,"(msgwnd)","%s");
   }
-  cVar4 = CL_GetLocalClientGameConnectionState(param_1);
-  if (cVar4 != CA_ACTIVE) {
+  cVar3 = CL_GetLocalClientGameConnectionState(localClientNum);
+  if (cVar3 != CA_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x940,
                        ASSERT_TYPE_ASSERT,
                        "(CL_IsLocalClientConnectionActiveForGameServer( localClientNum ))","%s");
   }
-  pCVar6 = ClActiveClient::GetClient(param_1);
-  iVar5 = (**(code **)(pCVar6->_padding_ + 0x58))(pCVar6);
-  iVar8 = con.currentServerTime[(int)param_1];
-  Con_CullFinishedLines(iVar8,param_2);
-  iVar11 = param_4 - param_5;
-  if (!param_8) {
-    iVar11 = param_4;
+  pCVar4 = ClActiveClient::GetClient(localClientNum);
+  driftBuffer = (**(code **)(pCVar4->_padding_ + 0x58))(pCVar4);
+  iVar5 = con.currentServerTime[(int)localClientNum];
+  Con_CullFinishedLines(iVar5,msgwnd);
+  y_00 = y - charHeight;
+  if (!up) {
+    y_00 = y;
   }
-  iVar12 = 0;
-  local_78.v[0] = param_10->v[0];
-  local_78.v[1] = param_10->v[1];
-  local_78.v[2] = param_10->v[2];
-  local_78.v[3] = param_10->v[3];
-  if (0 < param_2->activeLineCount) {
-    fVar14 = 0.5;
+  iVar7 = 0;
+  local_78.v[0] = color->v[0];
+  local_78.v[1] = color->v[1];
+  local_78.v[2] = color->v[2];
+  local_78.v[3] = color->v[3];
+  if (0 < msgwnd->activeLineCount) {
+    fVar9 = 0.5;
     do {
-      if (param_2->lineCount < 1) {
+      if (msgwnd->lineCount < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x952,
                            ASSERT_TYPE_ASSERT,"(msgwnd->lineCount > 0)","%s");
       }
-      uVar7 = (param_2->firstLineIndex + iVar12) % param_2->lineCount;
-      if ((uint)param_2->lineCount <= uVar7) {
+      lineIdx = (msgwnd->firstLineIndex + iVar7) % msgwnd->lineCount;
+      if ((uint)msgwnd->lineCount <= lineIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x954,
                            ASSERT_TYPE_ASSERT,"(unsigned)( imod ) < (unsigned)( msgwnd->lineCount )"
                            ,"imod doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)");
       }
-      if ((uint)param_2->lineCount <= (uint)param_2->lines[(int)uVar7].messageIndex) {
+      if ((uint)msgwnd->lineCount <= (uint)msgwnd->lines[(int)lineIdx].messageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x956,
                            ASSERT_TYPE_ASSERT,
@@ -4356,72 +4355,73 @@ Con_DrawMessageWindowOldToNew
                            "line->messageIndex doesn\'t index msgwnd->lineCount\n\t%i not in [0, %i)"
                           );
       }
-      iVar10 = param_2->lines[(int)uVar7].messageIndex;
-      pMVar1 = param_2->messages + iVar10;
-      if (param_2->messages[iVar10].startTime < 0) {
+      iVar6 = msgwnd->lines[(int)lineIdx].messageIndex;
+      message = msgwnd->messages + iVar6;
+      if (msgwnd->messages[iVar6].startTime < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x959,
                            ASSERT_TYPE_ASSERT,"( ( message->startTime >= 0 ) )",
                            "( message->startTime ) = %i");
       }
-      if ((iVar5 == 0) && (iVar8 < pMVar1->startTime)) {
+      if ((driftBuffer == 0) && (iVar5 < message->startTime)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x95b,
                            ASSERT_TYPE_ASSERT,
                            "(driftBuffer != 0 || message->startTime <= serverTime)","%s");
       }
-      if ((pMVar1->startTime <= iVar8 + iVar5) && (iVar10 = pMVar1->endTime, iVar8 <= iVar10)) {
-        iVar2 = param_2->scrollTime;
-        if ((iVar10 - iVar2 < iVar8) && (iVar10 = (iVar2 - iVar10) + iVar8, 0 < iVar10)) {
-          if (iVar2 < 1) {
+      if ((message->startTime <= iVar5 + driftBuffer) && (iVar6 = message->endTime, iVar5 <= iVar6))
+      {
+        iVar1 = msgwnd->scrollTime;
+        if ((iVar6 - iVar1 < iVar5) && (iVar6 = (iVar1 - iVar6) + iVar5, 0 < iVar6)) {
+          if (iVar1 < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x968,
                                ASSERT_TYPE_ASSERT,"( ( msgwnd->scrollTime > 0 ) )",
                                "( msgwnd->scrollTime ) = %i");
           }
-          auVar3 = vroundss_avx(ZEXT816(0) << 0x40,
-                                ZEXT416((uint)(((float)iVar10 / (float)param_2->scrollTime) *
-                                               (float)param_5 + fVar14)),1);
-          if (param_8) {
-            iVar11 = iVar11 + (int)auVar3._0_4_;
+          auVar2 = vroundss_avx(ZEXT816(0) << 0x40,
+                                ZEXT416((uint)(((float)iVar6 / (float)msgwnd->scrollTime) *
+                                               (float)charHeight + fVar9)),1);
+          if (up) {
+            y_00 = y_00 + (int)auVar2._0_4_;
           }
           else {
-            iVar11 = iVar11 - (int)auVar3._0_4_;
+            y_00 = y_00 - (int)auVar2._0_4_;
           }
         }
-        fVar13 = Con_GetMessageAlpha(pMVar1,param_2,iVar8,false,iVar5);
-        local_78.v[3] = fVar13 * param_10->v[3];
+        fVar8 = Con_GetMessageAlpha(message,msgwnd,iVar5,false,driftBuffer);
+        local_78.v[3] = fVar8 * color->v[3];
         if (activeScreenPlacementMode == SCRMODE_FULL) {
-          pSVar9 = &scrPlaceFull;
+          scrPlace = &scrPlaceFull;
         }
         else {
           if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
             if (activeScreenPlacementMode == SCRMODE_INVALID) {
-              iVar8 = 0x7f;
-              pcVar15 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+              iVar5 = 0x7f;
+              fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
             }
             else {
-              iVar8 = 0x82;
-              pcVar15 = "Unsupported activeScreenPlacementMode";
+              iVar5 = 0x82;
+              fmt = "Unsupported activeScreenPlacementMode";
             }
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                               iVar8,ASSERT_TYPE_ASSERT,"",pcVar15);
+                               iVar5,ASSERT_TYPE_ASSERT,"",fmt);
           }
-          pSVar9 = scrPlaceViewDisplay + (int)param_1;
+          scrPlace = scrPlaceViewDisplay + (int)localClientNum;
         }
         Con_DrawMessageLineOnHUD
-                  (param_1,pSVar9,iVar8,param_3,iVar11,param_5,param_6,param_7,param_9,param_2,uVar7
-                   ,&local_78,param_11,param_12,param_13);
-        if (param_8) {
-          iVar11 = iVar11 - param_5;
+                  (localClientNum,scrPlace,iVar5,x,y_00,charHeight,horzAlign,vertAlign,font,msgwnd,
+                   lineIdx,&local_78,textStyle,msgwndScale,textAlignMode);
+        if (up) {
+          y_00 = y_00 - charHeight;
         }
         else {
-          iVar11 = iVar11 + param_5;
+          y_00 = y_00 + charHeight;
         }
       }
-      iVar12 = iVar12 + 1;
-    } while (iVar12 < param_2->activeLineCount);
+      iVar7 = iVar7 + 1;
+    } while (iVar7 < msgwnd->activeLineCount);
   }
   return;
 }
@@ -4433,44 +4433,44 @@ Con_DrawMessageWindowOldToNew
 
 void __cdecl
 Con_DrawMessageWindow
-          (LocalClientNum_t param_1,MessageWindow *param_2,int param_3,int param_4,int param_5,
-          int param_6,int param_7,GfxFont *param_8,vec4_t *param_9,int param_10,float param_11,
-          msgwnd_mode_t param_12,int param_13)
+          (LocalClientNum_t localClientNum,MessageWindow *msgwnd,int x,int y,int charHeight,
+          int horzAlign,int vertAlign,GfxFont *font,vec4_t *color,int textStyle,float msgwndScale,
+          msgwnd_mode_t mode,int textAlignMode)
 
 {
   char cVar1;
   connstate_t cVar2;
   ClActiveClient *pCVar3;
   
-  if (param_2 == (MessageWindow *)0x0) {
+  if (msgwnd == (MessageWindow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x98a,
                        ASSERT_TYPE_ASSERT,"(msgwnd)","%s");
   }
-  cVar2 = CL_GetLocalClientGameConnectionState(param_1);
+  cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
   if (cVar2 == CA_ACTIVE) {
-    pCVar3 = ClActiveClient::GetClient(param_1);
+    pCVar3 = ClActiveClient::GetClient(localClientNum);
     cVar1 = (**(code **)(pCVar3->_padding_ + 0x60))(pCVar3);
     if (cVar1 != '\0') {
-      if (param_12 != MWM_BOTTOMUP_ALIGN_TOP) {
-        if ((int)param_12 < 1) {
+      if (mode != MWM_BOTTOMUP_ALIGN_TOP) {
+        if ((int)mode < 1) {
 LAB_141a066b3:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x99c,
                              ASSERT_TYPE_ASSERT,"","unhandled case");
         }
-        if ((int)param_12 < 3) {
+        if ((int)mode < 3) {
           Con_DrawMessageWindowNewToOld
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                     param_12 == MWM_BOTTOMUP_ALIGN_BOTTOM,param_8,param_9,param_10,param_11,
-                     param_13);
+                    (localClientNum,msgwnd,x,y,charHeight,horzAlign,vertAlign,
+                     mode == MWM_BOTTOMUP_ALIGN_BOTTOM,font,color,textStyle,msgwndScale,
+                     textAlignMode);
           return;
         }
-        if (param_12 != MWM_TOPDOWN_ALIGN_BOTTOM) goto LAB_141a066b3;
+        if (mode != MWM_TOPDOWN_ALIGN_BOTTOM) goto LAB_141a066b3;
       }
       Con_DrawMessageWindowOldToNew
-                (param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                 param_12 == MWM_TOPDOWN_ALIGN_BOTTOM,param_8,param_9,param_10,param_11,param_13);
+                (localClientNum,msgwnd,x,y,charHeight,horzAlign,vertAlign,
+                 mode == MWM_TOPDOWN_ALIGN_BOTTOM,font,color,textStyle,msgwndScale,textAlignMode);
     }
   }
   return;
@@ -4483,26 +4483,26 @@ LAB_141a066b3:
 
 void __cdecl
 Con_DrawGameMessageWindow
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,int param_5,int param_6,
-          GfxFont *param_7,float param_8,vec4_t *param_9,int param_10,int param_11,
-          msgwnd_mode_t param_12)
+          (LocalClientNum_t localClientNum,int windowIndex,int xPos,int yPos,int horzAlign,
+          int vertAlign,GfxFont *font,float fontScale,vec4_t *color,int textStyle,int textAlignMode,
+          msgwnd_mode_t mode)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  float fVar3;
+  float msgwndScale;
   
   bVar2 = CL_Pause_IsGamePaused();
   if (!bVar2) {
     bVar2 = CL_IsRenderingSplitScreen();
     if (bVar2) {
-      fVar3 = (con_gameMsgWindowNSplitscreenScale[param_2]->current).value;
+      msgwndScale = (con_gameMsgWindowNSplitscreenScale[windowIndex]->current).value;
     }
     else {
-      fVar3 = 1.0;
+      msgwndScale = 1.0;
     }
-    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(param_8 * 48.0 + 0.5)),1);
-    if (3 < (uint)param_2) {
+    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fontScale * 48.0 + 0.5)),1);
+    if (3 < (uint)windowIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x9b3,
                          ASSERT_TYPE_ASSERT,
@@ -4510,8 +4510,9 @@ Con_DrawGameMessageWindow
                          ,"windowIndex doesn\'t index GAMEMSG_WINDOW_COUNT\n\t%i not in [0, %i)");
     }
     Con_DrawMessageWindow
-              (param_1,con.messageBuffer[(int)param_1].gamemsgWindows + param_2,param_3,param_4,
-               (int)auVar1._0_4_,param_5,param_6,param_7,param_9,param_10,fVar3,param_12,param_11);
+              (localClientNum,con.messageBuffer[(int)localClientNum].gamemsgWindows + windowIndex,
+               xPos,yPos,(int)auVar1._0_4_,horzAlign,vertAlign,font,color,textStyle,msgwndScale,mode
+               ,textAlignMode);
   }
   return;
 }
@@ -4540,38 +4541,38 @@ Con_DrawGameMessageWindow
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl Con_DrawMiniConsole(LocalClientNum_t param_1,int param_2,int param_3,float param_4)
+void __cdecl Con_DrawMiniConsole(LocalClientNum_t localClientNum,int xPos,int yPos,float alpha)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  GfxFont *pGVar3;
-  bool bVar4;
-  char cVar5;
-  connstate_t cVar6;
-  ClActiveClient *pCVar7;
-  MessageWindow *pMVar8;
-  float fVar9;
-  float fVar10;
+  GfxFont *font;
+  bool bVar3;
+  char cVar4;
+  connstate_t cVar5;
+  ClActiveClient *pCVar6;
+  MessageWindow *msgwnd;
+  float fVar7;
+  float msgwndScale;
   undefined1 auStackY_f8 [32];
   vec4_t local_88;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_f8;
-  bVar4 = CL_IsRenderingSplitScreen();
+  bVar3 = CL_IsRenderingSplitScreen();
   pdVar1 = DVARFLT_con_MiniConSplitscreenScale;
-  fVar9 = 1.0;
-  if (bVar4) {
+  fVar7 = 1.0;
+  if (bVar3) {
     if (DVARFLT_con_MiniConSplitscreenScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_con_MiniConSplitscreenScale);
-    fVar10 = (float)(pdVar1->current).integer;
+    msgwndScale = (float)(pdVar1->current).integer;
   }
   else {
-    fVar10 = 1.0;
+    msgwndScale = 1.0;
   }
   pdVar1 = DVARINT_con_miniconlines;
   if (DVARINT_con_miniconlines == (dvar_t *)0x0) {
@@ -4615,22 +4616,23 @@ void __cdecl Con_DrawMiniConsole(LocalClientNum_t param_1,int param_2,int param_
           }
           Dvar_CheckFrontendServerThread(DVARINT_con_miniconlines);
           con.messageBuffer[0].miniconWindow.lineCount = (pdVar2->current).integer;
-          Con_ClearMessageWindow(&con.messageBuffer[(int)param_1].miniconWindow);
+          Con_ClearMessageWindow(&con.messageBuffer[(int)localClientNum].miniconWindow);
         }
-        pGVar3 = cls.consoleFont;
-        pMVar8 = &con.messageBuffer[(int)param_1].miniconWindow;
-        local_88.v[0] = fVar9;
-        local_88.v[1] = fVar9;
-        local_88.v[2] = fVar9;
-        local_88.v[3] = param_4;
-        if (pMVar8 != (MessageWindow *)0x0) {
-          cVar6 = CL_GetLocalClientGameConnectionState(param_1);
-          if (cVar6 == CA_ACTIVE) {
-            pCVar7 = ClActiveClient::GetClient(param_1);
-            cVar5 = (**(code **)(pCVar7->_padding_ + 0x60))();
-            if (cVar5 != '\0') {
+        font = cls.consoleFont;
+        msgwnd = &con.messageBuffer[(int)localClientNum].miniconWindow;
+        local_88.v[0] = fVar7;
+        local_88.v[1] = fVar7;
+        local_88.v[2] = fVar7;
+        local_88.v[3] = alpha;
+        if (msgwnd != (MessageWindow *)0x0) {
+          cVar5 = CL_GetLocalClientGameConnectionState(localClientNum);
+          if (cVar5 == CA_ACTIVE) {
+            pCVar6 = ClActiveClient::GetClient(localClientNum);
+            cVar4 = (**(code **)(pCVar6->_padding_ + 0x60))();
+            if (cVar4 != '\0') {
               Con_DrawMessageWindowOldToNew
-                        (param_1,pMVar8,param_2,param_3,10,1,1,false,pGVar3,&local_88,3,fVar10,4);
+                        (localClientNum,msgwnd,xPos,yPos,10,1,1,false,font,&local_88,3,msgwndScale,4
+                        );
             }
           }
           Sys_LeaveCriticalSection(CRITSECT_CONSOLE);
@@ -4669,42 +4671,42 @@ void __cdecl Con_DrawMiniConsole(LocalClientNum_t param_1,int param_2,int param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Con_DrawErrors(LocalClientNum_t param_1,int param_2,int param_3,int param_4,float param_5)
+Con_DrawErrors(LocalClientNum_t localClientNum,int xPos,int yPos,int charHeight,float alpha)
 
 {
   char cVar1;
   connstate_t cVar2;
-  ScreenPlacement *pSVar3;
-  GfxFont *pGVar4;
-  ClActiveClient *pCVar5;
-  MessageWindow *pMVar6;
-  float fVar7;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  ClActiveClient *pCVar3;
+  MessageWindow *msgwnd;
+  float fVar4;
   undefined1 auStackY_c8 [32];
   vec4_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
   s_dontAllowNewErrors = true;
-  pSVar3 = ScrPlace_GetActivePlacement(param_1);
-  fVar7 = 1.0;
-  pGVar4 = UI_GetFontHandle(pSVar3,2,1.0);
-  local_58.v[3] = param_5;
-  pMVar6 = &con.messageBuffer[(int)param_1].errorWindow;
-  local_58.v[0] = fVar7;
-  local_58.v[1] = fVar7;
-  local_58.v[2] = fVar7;
-  if (pMVar6 == (MessageWindow *)0x0) {
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  fVar4 = 1.0;
+  font = UI_GetFontHandle(scrPlace,2,1.0);
+  local_58.v[3] = alpha;
+  msgwnd = &con.messageBuffer[(int)localClientNum].errorWindow;
+  local_58.v[0] = fVar4;
+  local_58.v[1] = fVar4;
+  local_58.v[2] = fVar4;
+  if (msgwnd == (MessageWindow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x98a,
                        ASSERT_TYPE_ASSERT,"(msgwnd)","%s");
   }
-  cVar2 = CL_GetLocalClientGameConnectionState(param_1);
+  cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
   if (cVar2 == CA_ACTIVE) {
-    pCVar5 = ClActiveClient::GetClient(param_1);
-    cVar1 = (**(code **)(pCVar5->_padding_ + 0x60))(pCVar5);
+    pCVar3 = ClActiveClient::GetClient(localClientNum);
+    cVar1 = (**(code **)(pCVar3->_padding_ + 0x60))(pCVar3);
     if (cVar1 != '\0') {
       Con_DrawMessageWindowOldToNew
-                (param_1,pMVar6,param_2,param_3,param_4,1,1,false,pGVar4,&local_58,3,0.94,4);
+                (localClientNum,msgwnd,xPos,yPos,charHeight,1,1,false,font,&local_58,3,0.94,4);
     }
   }
   s_dontAllowNewErrors = false;
@@ -4714,10 +4716,10 @@ Con_DrawErrors(LocalClientNum_t param_1,int param_2,int param_3,int param_4,floa
 
 // 141A0AD40  Con_IsValidGameMessageWindow  (client/cl_console.cpp:2543)
 
-bool __cdecl Con_IsValidGameMessageWindow(int param_1)
+bool __cdecl Con_IsValidGameMessageWindow(int windowIndex)
 
 {
-  return (uint)param_1 < 4;
+  return (uint)windowIndex < 4;
 }
 
 
@@ -4725,17 +4727,17 @@ bool __cdecl Con_IsValidGameMessageWindow(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Con_IsGameMessageWindowActive(LocalClientNum_t param_1,int param_2)
+bool __cdecl Con_IsGameMessageWindowActive(LocalClientNum_t localClientNum,int windowIndex)
 
 {
-  if (3 < (uint)param_2) {
+  if (3 < (uint)windowIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0x9f8,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( windowIndex ) < (unsigned)( (CON_DEST_GAME_LAST - CON_DEST_GAME_FIRST + 1) )"
                        ,"windowIndex doesn\'t index GAMEMSG_WINDOW_COUNT\n\t%i not in [0, %i)");
   }
-  return 0 < con.messageBuffer[(int)param_1].gamemsgWindows[param_2].activeLineCount;
+  return 0 < con.messageBuffer[(int)localClientNum].gamemsgWindows[windowIndex].activeLineCount;
 }
 
 
@@ -4783,23 +4785,23 @@ void __cdecl Con_DrawOuputWindow(void)
 {
   dvar_t *pdVar1;
   int iVar2;
-  char *pcVar3;
+  char *text;
+  int iVar3;
   int iVar4;
   int iVar5;
-  int iVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
-  undefined4 uVar9;
+  float fVar6;
+  undefined1 auVar7 [16];
+  undefined4 x;
+  float fVar8;
+  float fVar9;
+  float max;
   float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [64];
-  undefined1 auVar16 [64];
-  float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [64];
+  float x_00;
+  float x_01;
+  undefined1 auVar14 [64];
   undefined1 auStackY_128 [32];
   vec4_t local_c8;
   vec4_t local_b8;
@@ -4807,31 +4809,30 @@ void __cdecl Con_DrawOuputWindow(void)
   
   pdVar1 = DVARVEC4_con_outputWindowColor;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_128;
-  fVar7 = con.screenMin.v[1] + 32.0;
-  fVar10 = con.screenMax.v[0] - con.screenMin.v[0];
-  fVar13 = (con.screenMax.v[1] - con.screenMin.v[1]) - 32.0;
+  fVar6 = con.screenMin.v[1] + 32.0;
+  fVar8 = con.screenMax.v[0] - con.screenMin.v[0];
+  fVar10 = (con.screenMax.v[1] - con.screenMin.v[1]) - 32.0;
   if (DVARVEC4_con_outputWindowColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  uVar9 = con.screenMin.v[0];
+  x = con.screenMin.v[0];
   Dvar_CheckFrontendServerThread(DVARVEC4_con_outputWindowColor);
   local_b8.v[0] = (float)(pdVar1->current).integer;
   local_b8.v[1] = *(float *)((longlong)&pdVar1->current + 4);
   local_b8.v[2] = *(float *)((longlong)&pdVar1->current + 8);
   local_b8.v[3] = *(float *)((longlong)&pdVar1->current + 0xc);
-  ConDraw_Box((float)uVar9,fVar7,fVar10,fVar13,&local_b8);
-  fVar17 = (float)uVar9 + 6.0;
-  fVar10 = fVar10 + -12.0;
-  fVar7 = fVar7 + 6.0;
-  auVar16 = ZEXT464((uint)(fVar13 + -12.0));
+  ConDraw_Box((float)x,fVar6,fVar8,fVar10,&local_b8);
+  x_00 = (float)x + 6.0;
+  fVar8 = fVar8 + -12.0;
+  fVar6 = fVar6 + 6.0;
+  auVar13 = ZEXT464((uint)(fVar10 + -12.0));
   getBuildNumber();
-  pcVar3 = va("Build %s %s");
-  fVar12 = 1.0;
-  fVar13 = auVar16._0_4_ + fVar7;
-  R_AddCmdDrawText(pcVar3,0x7fffffff,cls.consoleFont,0x12,fVar17,fVar13,1.0,1.0,0.0,
-                   &con_versionColor);
+  text = va("Build %s %s");
+  max = 1.0;
+  fVar10 = auVar13._0_4_ + fVar6;
+  R_AddCmdDrawText(text,0x7fffffff,cls.consoleFont,0x12,x_00,fVar10,1.0,1.0,0.0,&con_versionColor);
   pdVar1 = DVARVEC4_con_outputBarColor;
   if (DVARVEC4_con_outputBarColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4840,13 +4841,13 @@ void __cdecl Con_DrawOuputWindow(void)
   }
   Dvar_CheckFrontendServerThread(DVARVEC4_con_outputBarColor);
   local_c8.v[0] = (float)(pdVar1->current).integer;
-  auVar15 = ZEXT464(0x41200000);
+  auVar12 = ZEXT464(0x41200000);
   local_c8.v[1] = *(float *)((longlong)&pdVar1->current + 4);
   local_c8.v[2] = *(float *)((longlong)&pdVar1->current + 8);
   local_c8.v[3] = *(float *)((longlong)&pdVar1->current + 0xc);
-  fVar10 = (fVar10 + fVar17) - 10.0;
-  auVar19 = ZEXT464((uint)fVar10);
-  ConDraw_Box(fVar10,fVar7,10.0,auVar16._0_4_,&local_c8);
+  fVar8 = (fVar8 + x_00) - 10.0;
+  auVar14 = ZEXT464((uint)fVar8);
+  ConDraw_Box(fVar8,fVar6,10.0,auVar13._0_4_,&local_c8);
   pdVar1 = DVARVEC4_con_outputSliderColor;
   if (DVARVEC4_con_outputSliderColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4854,53 +4855,53 @@ void __cdecl Con_DrawOuputWindow(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARVEC4_con_outputSliderColor);
-  fVar18 = auVar19._0_4_;
-  auVar14 = auVar15._0_16_;
-  fVar11 = auVar16._0_4_;
+  x_01 = auVar14._0_4_;
+  auVar11 = auVar12._0_16_;
+  fVar9 = auVar13._0_4_;
   local_c8.v[0] = (float)(pdVar1->current).integer;
   local_c8.v[1] = *(float *)((longlong)&pdVar1->current + 4);
   local_c8.v[2] = *(float *)((longlong)&pdVar1->current + 8);
   local_c8.v[3] = *(float *)((longlong)&pdVar1->current + 0xc);
-  fVar10 = fVar7;
+  fVar8 = fVar6;
   if (con.visibleLineCount < con.consoleWindow.activeLineCount) {
-    auVar14 = vcvtdq2ps_avx(ZEXT416((uint)(con.consoleWindow.activeLineCount - con.visibleLineCount)
+    auVar11 = vcvtdq2ps_avx(ZEXT416((uint)(con.consoleWindow.activeLineCount - con.visibleLineCount)
                                    ));
-    fVar11 = fVar12 / auVar14._0_4_;
-    auVar14 = vcvtdq2ps_avx(ZEXT416((uint)(con.displayLineOffset - con.visibleLineCount)));
-    fVar7 = I_fclamp(auVar14._0_4_ * fVar11,0.0,fVar12);
-    fVar18 = auVar19._0_4_;
-    auVar8._0_12_ = ZEXT812(0);
-    auVar8._12_4_ = 0;
-    auVar14 = vcvtdq2ps_avx(ZEXT416((uint)con.visibleLineCount));
-    auVar8 = vroundss_avx(auVar8,ZEXT416((uint)(auVar14._0_4_ * fVar11 * auVar16._0_4_)),2);
-    auVar14 = auVar15._0_16_;
-    auVar8 = vmaxss_avx(auVar8,auVar14);
-    fVar11 = auVar8._0_4_;
-    fVar7 = ((fVar13 - fVar11) - fVar10) * fVar7 + fVar10;
+    fVar9 = max / auVar11._0_4_;
+    auVar11 = vcvtdq2ps_avx(ZEXT416((uint)(con.displayLineOffset - con.visibleLineCount)));
+    fVar6 = I_fclamp(auVar11._0_4_ * fVar9,0.0,max);
+    x_01 = auVar14._0_4_;
+    auVar7._0_12_ = ZEXT812(0);
+    auVar7._12_4_ = 0;
+    auVar11 = vcvtdq2ps_avx(ZEXT416((uint)con.visibleLineCount));
+    auVar7 = vroundss_avx(auVar7,ZEXT416((uint)(auVar11._0_4_ * fVar9 * auVar13._0_4_)),2);
+    auVar11 = auVar12._0_16_;
+    auVar7 = vmaxss_avx(auVar7,auVar11);
+    fVar9 = auVar7._0_4_;
+    fVar6 = ((fVar10 - fVar9) - fVar8) * fVar6 + fVar8;
   }
-  ConDraw_Box(fVar18,fVar7,auVar14._0_4_,fVar11,&local_c8);
+  ConDraw_Box(x_01,fVar6,auVar11._0_4_,fVar9,&local_c8);
   CL_LookupColor(LOCAL_CLIENT_0,'7',&local_c8);
   if (con.fontHeight != 0) {
-    iVar6 = con.displayLineOffset - con.visibleLineCount;
-    iVar5 = con.visibleLineCount;
-    if (iVar6 < 0) {
-      iVar2 = con.fontHeight * iVar6;
-      iVar5 = con.visibleLineCount + iVar6;
-      iVar6 = 0;
-      fVar10 = fVar10 - (float)iVar2;
+    iVar5 = con.displayLineOffset - con.visibleLineCount;
+    iVar4 = con.visibleLineCount;
+    if (iVar5 < 0) {
+      iVar2 = con.fontHeight * iVar5;
+      iVar4 = con.visibleLineCount + iVar5;
+      iVar5 = 0;
+      fVar8 = fVar8 - (float)iVar2;
     }
     iVar2 = 0;
-    if (0 < iVar5) {
+    if (0 < iVar4) {
       do {
-        iVar4 = (con.consoleWindow.firstLineIndex + iVar2 + iVar6) % con.consoleWindow.lineCount;
-        fVar10 = fVar10 + (float)con.fontHeight;
+        iVar3 = (con.consoleWindow.firstLineIndex + iVar2 + iVar5) % con.consoleWindow.lineCount;
+        fVar8 = fVar8 + (float)con.fontHeight;
         R_AddCmdDrawConsoleText
                   (con.consoleWindow.circularTextBuffer,con.consoleWindow.textBufSize,
-                   con.consoleWindow.lines[iVar4].textBufPos,
-                   con.consoleWindow.lines[iVar4].textBufSize,cls.consoleFont,fVar17,fVar10,fVar12,
-                   fVar12,&local_c8,0);
+                   con.consoleWindow.lines[iVar3].textBufPos,
+                   con.consoleWindow.lines[iVar3].textBufSize,cls.consoleFont,x_00,fVar8,max,max,
+                   &local_c8,0);
         iVar2 = iVar2 + 1;
-      } while (iVar2 < iVar5);
+      } while (iVar2 < iVar4);
     }
     return;
   }
@@ -4919,22 +4920,22 @@ void __cdecl Con_DrawOuputWindow(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Con_DrawConsole(LocalClientNum_t param_1)
+void __cdecl Con_DrawConsole(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  ScreenPlacement *pSVar2;
+  ScreenPlacement *scrPlace;
   
-  pSVar2 = ScrPlace_GetActivePlacement(param_1);
-  Con_CheckResize(pSVar2);
-  bVar1 = CL_Keys_IsCatcherActive(param_1,1);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  Con_CheckResize(scrPlace);
+  bVar1 = CL_Keys_IsCatcherActive(localClientNum,1);
   if (bVar1) {
     Sys_EnterCriticalSection(CRITSECT_CONSOLE);
     if (con.lineOffset != 0) {
-      Con_Linefeed(param_1,con.prevChannel,0);
+      Con_Linefeed(localClientNum,con.prevChannel,0);
     }
     Sys_LeaveCriticalSection(CRITSECT_CONSOLE);
-    bVar1 = CL_Keys_IsCatcherActive(param_1,1);
+    bVar1 = CL_Keys_IsCatcherActive(localClientNum,1);
     if (bVar1) {
       if (con.outputVisible != false) {
         Con_DrawOuputWindow();
@@ -4943,7 +4944,7 @@ void __cdecl Con_DrawConsole(LocalClientNum_t param_1)
     else {
       con.outputVisible = false;
     }
-    Con_DrawInput(param_1);
+    Con_DrawInput(localClientNum);
     R_GPU_SetDrawTopOffset(con.screenMax.v[0] * 0.5,con.screenMin.v[1]);
     return;
   }
@@ -5017,34 +5018,34 @@ void __cdecl Con_Bottom(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Con_Close(LocalClientNum_t param_1)
+void __cdecl Con_Close(LocalClientNum_t localClientNum)
 
 {
-  MessageWindow *pMVar1;
-  longlong lVar2;
+  MessageWindow *msgwnd;
+  longlong lVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].isRunning != false) {
+  if (clientUIActives[(int)localClientNum].isRunning != false) {
     CL_Keys_ClearField(&g_consoleField);
     if ((-1 < conDrawInputGlob.matchIndex) && (conDrawInputGlob.autoCompleteChoice[0] != '\0')) {
       conDrawInputGlob.matchIndex = -1;
       conDrawInputGlob.autoCompleteChoice[0] = '\0';
     }
-    lVar2 = 4;
-    pMVar1 = con.messageBuffer[(int)param_1].gamemsgWindows;
+    lVar1 = 4;
+    msgwnd = con.messageBuffer[(int)localClientNum].gamemsgWindows;
     do {
-      Con_ClearMessageWindow(pMVar1);
-      pMVar1 = pMVar1 + 1;
-      lVar2 = lVar2 + -1;
-    } while (lVar2 != 0);
-    Con_ClearMessageWindow(&con.messageBuffer[(int)param_1].miniconWindow);
-    Con_ClearMessageWindow(&con.messageBuffer[(int)param_1].errorWindow);
+      Con_ClearMessageWindow(msgwnd);
+      msgwnd = msgwnd + 1;
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
+    Con_ClearMessageWindow(&con.messageBuffer[(int)localClientNum].miniconWindow);
+    Con_ClearMessageWindow(&con.messageBuffer[(int)localClientNum].errorWindow);
     clientUIActives[0].keyCatchers = clientUIActives[0].keyCatchers & 0xfffffffe;
     clientUIActives[1].keyCatchers = clientUIActives[1].keyCatchers & 0xfffffffe;
   }
@@ -5056,12 +5057,12 @@ void __cdecl Con_Close(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Con_IsActive(LocalClientNum_t param_1)
+bool __cdecl Con_IsActive(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = CL_Keys_IsCatcherActive(param_1,1);
+  bVar1 = CL_Keys_IsCatcherActive(localClientNum,1);
   return bVar1;
 }
 
@@ -5072,44 +5073,44 @@ bool __cdecl Con_IsActive(LocalClientNum_t param_1)
 
 void __cdecl
 CL_PlayTextFXPulseSounds
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,int param_5,int param_6,
-          int *param_7)
+          (LocalClientNum_t localClientNum,int currentTime,int strLength,int fxBirthTime,
+          int fxLetterTime,int fxDecayStartTime,int *soundTimeKeeper)
 
 {
-  char *pcVar1;
+  char *aliasname;
+  int iVar1;
   int iVar2;
-  int iVar3;
   
-  iVar3 = param_3 * param_5;
-  if (param_6 < iVar3) {
-    param_6 = iVar3;
+  iVar2 = strLength * fxLetterTime;
+  if (fxDecayStartTime < iVar2) {
+    fxDecayStartTime = iVar2;
   }
-  iVar2 = param_2 - param_4;
-  if (iVar2 < 0) {
+  iVar1 = currentTime - fxBirthTime;
+  if (iVar1 < 0) {
     return;
   }
-  if (param_6 < iVar2) {
-    if (param_6 <= *param_7 - param_4) {
+  if (fxDecayStartTime < iVar1) {
+    if (fxDecayStartTime <= *soundTimeKeeper - fxBirthTime) {
       return;
     }
-    pcVar1 = "ui_pulse_text_delete";
+    aliasname = "ui_pulse_text_delete";
   }
   else {
-    if (iVar3 <= iVar2) {
+    if (iVar2 <= iVar1) {
       return;
     }
-    if (param_5 == 0) {
+    if (fxLetterTime == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_console.cpp",0xb10,
                          ASSERT_TYPE_ASSERT,"(fxLetterTime)","%s");
     }
-    if (iVar2 - iVar2 % param_5 <= *param_7 - param_4) {
+    if (iVar1 - iVar1 % fxLetterTime <= *soundTimeKeeper - fxBirthTime) {
       return;
     }
-    pcVar1 = "ui_pulse_text_type";
+    aliasname = "ui_pulse_text_type";
   }
-  SND_PlayLocalSoundAliasAsync(param_1,pcVar1,SASYS_CGAME);
-  *param_7 = param_2;
+  SND_PlayLocalSoundAliasAsync(localClientNum,aliasname,SASYS_CGAME);
+  *soundTimeKeeper = currentTime;
   return;
 }
 

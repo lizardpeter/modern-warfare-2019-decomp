@@ -21,63 +21,63 @@ void __thiscall IWMemAllocatorTable::Init(IWMemAllocatorTable *this)
 
 void __thiscall
 IWMemAllocatorTable::Allocate
-          (IWMemAllocatorTable *this,ulong64 param_1,ulong64 param_2,bool param_3,bool param_4,
-          bool param_5)
+          (IWMemAllocatorTable *this,ulong64 address,ulong64 size,bool leakDetect,
+          bool traceCallstacks,bool uniqueEntries)
 
 {
   bool bVar1;
   uint uVar2;
   longlong lVar3;
-  IWMemProfileNode *pIVar4;
-  IWMemAllocatorTableEntry *pIVar5;
-  IWMemProfileNode *pIVar6;
-  IWMemAllocatorTableEntry *pIVar7;
+  IWMemProfileNode *profileNode;
+  IWMemAllocatorTableEntry *pIVar4;
+  IWMemProfileNode *pIVar5;
+  IWMemAllocatorTableEntry *pIVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
   IWMemBlock local_38;
   
-  if (param_1 == 0) {
+  if (address == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0x33,ASSERT_TYPE_ASSERT,"(address)","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0x34,ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  local_38.m_address = param_1;
-  local_38.m_size = param_2;
-  if (param_2 == 0) {
+  local_38.m_address = address;
+  local_38.m_size = size;
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x54,
                        ASSERT_TYPE_ASSERT,"(GetSize() > 0)","%s");
   }
-  if (param_2 + param_1 <= param_1) {
+  if (size + address <= address) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x55,
                        ASSERT_TYPE_ASSERT,"(GetAddress() < GetExclusiveEndAddress())","%s");
   }
-  pIVar5 = (this->m_allocs).mp_root;
-  pIVar7 = pIVar5;
-  while (pIVar7 != (IWMemAllocatorTableEntry *)0x0) {
-    if (param_1 == pIVar7->m_address) goto LAB_140b300e4;
+  pIVar4 = (this->m_allocs).mp_root;
+  pIVar6 = pIVar4;
+  while (pIVar6 != (IWMemAllocatorTableEntry *)0x0) {
+    if (address == pIVar6->m_address) goto LAB_140b300e4;
     lVar3 = 0x10;
-    if (pIVar7->m_address < param_1) {
+    if (pIVar6->m_address < address) {
       lVar3 = 0x14;
     }
-    uVar2 = *(uint *)((longlong)pIVar7->m_childNodeIndices + lVar3 + -0x10);
+    uVar2 = *(uint *)((longlong)pIVar6->m_childNodeIndices + lVar3 + -0x10);
     if (uVar2 == 0) break;
-    pIVar7 = g_iwMemAllocatorPool + uVar2;
+    pIVar6 = g_iwMemAllocatorPool + uVar2;
   }
-  if (pIVar5 != (IWMemAllocatorTableEntry *)0x0) {
-    pIVar7 = pIVar5;
+  if (pIVar4 != (IWMemAllocatorTableEntry *)0x0) {
+    pIVar6 = pIVar4;
     do {
-      if (pIVar7->m_address < param_2 + param_1) {
-        if (param_1 < (*(ulonglong *)&pIVar7->m_size & 0xffffffffff) + pIVar7->m_address) {
+      if (pIVar6->m_address < size + address) {
+        if (address < (*(ulonglong *)&pIVar6->m_size & 0xffffffffff) + pIVar6->m_address) {
 LAB_140b300e4:
-          if (pIVar5 != (IWMemAllocatorTableEntry *)0x0) {
-            IWMemAllocatorTableEntry::ForEach(pIVar5,IWMem_Dump_Detail_TableEntry);
+          if (pIVar4 != (IWMemAllocatorTableEntry *)0x0) {
+            IWMemAllocatorTableEntry::ForEach(pIVar4,IWMem_Dump_Detail_TableEntry);
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
@@ -85,125 +85,125 @@ LAB_140b300e4:
                              "Allocating %016zx-%016zx, but we already have a block at %016zx-%016zx"
                             );
         }
-        uVar2 = pIVar7->m_childNodeIndices[1];
+        uVar2 = pIVar6->m_childNodeIndices[1];
       }
       else {
-        uVar2 = pIVar7->m_childNodeIndices[0];
+        uVar2 = pIVar6->m_childNodeIndices[0];
       }
     } while ((uVar2 != 0) &&
-            (pIVar7 = g_iwMemAllocatorPool + uVar2, pIVar7 != (IWMemAllocatorTableEntry *)0x0));
+            (pIVar6 = g_iwMemAllocatorPool + uVar2, pIVar6 != (IWMemAllocatorTableEntry *)0x0));
   }
-  pIVar4 = IWMem_ProfileTree_GetCurrentNode();
+  profileNode = IWMem_ProfileTree_GetCurrentNode();
   uVar2 = 0;
-  if ((param_4) && (bVar1 = IWMem_ShouldTraceCallstacks(), uVar2 = 0, bVar1)) {
+  if ((traceCallstacks) && (bVar1 = IWMem_ShouldTraceCallstacks(), uVar2 = 0, bVar1)) {
     uVar2 = IWMem_CallstackHash_TraceCurrent();
   }
-  if ((((param_5) ||
-       (pIVar5 = FindAdjacentEntry(this,&local_38), pIVar5 == (IWMemAllocatorTableEntry *)0x0)) ||
-      (pIVar6 = IWMemAllocatorTableEntry::GetMemProfileNode(pIVar5), pIVar6 != pIVar4)) ||
-     (pIVar5->m_callstackHash != uVar2)) {
-    AddNewBlock(this,param_1,param_2,param_3,pIVar4,uVar2);
+  if ((((uniqueEntries) ||
+       (pIVar4 = FindAdjacentEntry(this,&local_38), pIVar4 == (IWMemAllocatorTableEntry *)0x0)) ||
+      (pIVar5 = IWMemAllocatorTableEntry::GetMemProfileNode(pIVar4), pIVar5 != profileNode)) ||
+     (pIVar4->m_callstackHash != uVar2)) {
+    AddNewBlock(this,address,size,leakDetect,profileNode,uVar2);
   }
   else {
-    uVar9 = *(ulonglong *)&pIVar5->m_size & 0xffffffffff;
-    if (uVar9 == 0) {
+    uVar8 = *(ulonglong *)&pIVar4->m_size & 0xffffffffff;
+    if (uVar8 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x54,
                          ASSERT_TYPE_ASSERT,"(GetSize() > 0)","%s");
     }
-    uVar9 = pIVar5->m_address + uVar9;
-    if (uVar9 <= pIVar5->m_address) {
+    uVar8 = pIVar4->m_address + uVar8;
+    if (uVar8 <= pIVar4->m_address) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x55,
                          ASSERT_TYPE_ASSERT,"(GetAddress() < GetExclusiveEndAddress())","%s");
     }
-    uVar8 = *(ulonglong *)&pIVar5->m_size;
-    if (uVar9 == param_1) {
-      *(ulonglong *)&pIVar5->m_size = (uVar8 + param_2 ^ uVar8) & 0xffffffffff ^ uVar8;
-      this->m_usedSize = this->m_usedSize + param_2;
-      if ((pIVar5->m_childNodeIndices[1] != 0) &&
-         (pIVar7 = g_iwMemAllocatorPool + pIVar5->m_childNodeIndices[1],
-         pIVar7 != (IWMemAllocatorTableEntry *)0x0)) {
-        uVar9 = pIVar7->m_address;
-        uVar8 = *(ulonglong *)&pIVar7->m_size & 0xffffffffff;
-        if (uVar8 == 0) {
+    uVar7 = *(ulonglong *)&pIVar4->m_size;
+    if (uVar8 == address) {
+      *(ulonglong *)&pIVar4->m_size = (uVar7 + size ^ uVar7) & 0xffffffffff ^ uVar7;
+      this->m_usedSize = this->m_usedSize + size;
+      if ((pIVar4->m_childNodeIndices[1] != 0) &&
+         (pIVar6 = g_iwMemAllocatorPool + pIVar4->m_childNodeIndices[1],
+         pIVar6 != (IWMemAllocatorTableEntry *)0x0)) {
+        uVar8 = pIVar6->m_address;
+        uVar7 = *(ulonglong *)&pIVar6->m_size & 0xffffffffff;
+        if (uVar7 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",
                              0x54,ASSERT_TYPE_ASSERT,"(GetSize() > 0)","%s");
         }
-        if (uVar9 + uVar8 <= uVar9) {
+        if (uVar8 + uVar7 <= uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",
                              0x55,ASSERT_TYPE_ASSERT,"(GetAddress() < GetExclusiveEndAddress())",
                              "%s");
         }
-        if (uVar9 == (*(ulonglong *)&pIVar5->m_size & 0xffffffffff) + pIVar5->m_address) {
-          TryCombineBlocks(this,pIVar5,pIVar7);
+        if (uVar8 == (*(ulonglong *)&pIVar4->m_size & 0xffffffffff) + pIVar4->m_address) {
+          TryCombineBlocks(this,pIVar4,pIVar6);
         }
       }
     }
     else {
-      uVar9 = pIVar5->m_address;
-      if ((uVar8 & 0xffffffffff) == 0) {
+      uVar8 = pIVar4->m_address;
+      if ((uVar7 & 0xffffffffff) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",
                            0x54,ASSERT_TYPE_ASSERT,"(GetSize() > 0)","%s");
       }
-      if (uVar9 + (uVar8 & 0xffffffffff) <= uVar9) {
+      if (uVar8 + (uVar7 & 0xffffffffff) <= uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",
                            0x55,ASSERT_TYPE_ASSERT,"(GetAddress() < GetExclusiveEndAddress())","%s")
         ;
       }
-      if (uVar9 != param_2 + param_1) {
+      if (uVar8 != size + address) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                            ,0x76,ASSERT_TYPE_ASSERT,
                            "(p_adjacent->GetBlock().GetAddress() == allocedBlock.GetExclusiveEndAddress())"
                            ,"%s");
       }
-      uVar9 = pIVar5->m_address;
-      uVar8 = *(ulonglong *)&pIVar5->m_size & 0xffffffffff;
-      if (uVar8 == 0) {
+      uVar8 = pIVar4->m_address;
+      uVar7 = *(ulonglong *)&pIVar4->m_size & 0xffffffffff;
+      if (uVar7 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",
                            0x54,ASSERT_TYPE_ASSERT,"(GetSize() > 0)","%s");
       }
-      if (uVar9 + uVar8 <= uVar9) {
+      if (uVar8 + uVar7 <= uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",
                            0x55,ASSERT_TYPE_ASSERT,"(GetAddress() < GetExclusiveEndAddress())","%s")
         ;
       }
-      if (uVar9 <= param_1) {
+      if (uVar8 <= address) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                            ,0x77,ASSERT_TYPE_ASSERT,
                            "(allocedBlock.GetAddress() < p_adjacent->GetBlock().GetAddress())","%s")
         ;
       }
-      uVar9 = *(ulonglong *)&pIVar5->m_size;
-      pIVar5->m_address = param_1;
-      *(ulonglong *)&pIVar5->m_size = (uVar9 + param_2 ^ uVar9) & 0xffffffffff ^ uVar9;
-      this->m_usedSize = this->m_usedSize + param_2;
-      if ((pIVar5->m_childNodeIndices[0] != 0) &&
-         (pIVar7 = g_iwMemAllocatorPool + pIVar5->m_childNodeIndices[0],
-         pIVar7 != (IWMemAllocatorTableEntry *)0x0)) {
-        uVar9 = *(ulonglong *)&pIVar7->m_size & 0xffffffffff;
-        if (uVar9 == 0) {
+      uVar8 = *(ulonglong *)&pIVar4->m_size;
+      pIVar4->m_address = address;
+      *(ulonglong *)&pIVar4->m_size = (uVar8 + size ^ uVar8) & 0xffffffffff ^ uVar8;
+      this->m_usedSize = this->m_usedSize + size;
+      if ((pIVar4->m_childNodeIndices[0] != 0) &&
+         (pIVar6 = g_iwMemAllocatorPool + pIVar4->m_childNodeIndices[0],
+         pIVar6 != (IWMemAllocatorTableEntry *)0x0)) {
+        uVar8 = *(ulonglong *)&pIVar6->m_size & 0xffffffffff;
+        if (uVar8 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",
                              0x54,ASSERT_TYPE_ASSERT,"(GetSize() > 0)","%s");
         }
-        uVar9 = uVar9 + pIVar7->m_address;
-        if (uVar9 <= pIVar7->m_address) {
+        uVar8 = uVar8 + pIVar6->m_address;
+        if (uVar8 <= pIVar6->m_address) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",
                              0x55,ASSERT_TYPE_ASSERT,"(GetAddress() < GetExclusiveEndAddress())",
                              "%s");
         }
-        if (uVar9 == pIVar5->m_address) {
-          TryCombineBlocks(this,pIVar7,pIVar5);
+        if (uVar8 == pIVar4->m_address) {
+          TryCombineBlocks(this,pIVar6,pIVar4);
         }
       }
     }
@@ -214,12 +214,12 @@ LAB_140b300e4:
 
 // 140B2FCD0  IWMemBlock  (iwmem/gamelog/iwmem_block.h:83)
 
-IWMemBlock * __thiscall IWMemBlock::IWMemBlock(IWMemBlock *this,ulong64 param_1,ulong64 param_2)
+IWMemBlock * __thiscall IWMemBlock::IWMemBlock(IWMemBlock *this,ulong64 address,ulong64 size)
 
 {
-  this->m_address = param_1;
-  this->m_size = param_2;
-  if (param_2 == 0) {
+  this->m_address = address;
+  this->m_size = size;
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x54,
                        ASSERT_TYPE_ASSERT,"(GetSize() > 0)","%s");
@@ -239,7 +239,7 @@ IWMemBlock * __thiscall IWMemBlock::IWMemBlock(IWMemBlock *this,ulong64 param_1,
 // ptradd PTRADD 149e9b020 -1 32
 
 ulong64 __thiscall
-IWMemAllocatorTable::Free(IWMemAllocatorTable *this,ulong64 param_1,ulong64 param_2,bool param_3)
+IWMemAllocatorTable::Free(IWMemAllocatorTable *this,ulong64 address,ulong64 size,bool uniqueEntries)
 
 {
   uint uVar1;
@@ -249,24 +249,24 @@ IWMemAllocatorTable::Free(IWMemAllocatorTable *this,ulong64 param_1,ulong64 para
   ulong64 uVar5;
   IWMemAllocatorTableEntry *pIVar6;
   
-  if (param_2 != 0xffffffffffffffff) {
+  if (size != 0xffffffffffffffff) {
     pIVar2 = (this->m_allocs).mp_root;
     pIVar6 = pIVar2;
     while (pIVar6 != (IWMemAllocatorTableEntry *)0x0) {
-      if (param_1 < pIVar6->m_address) {
+      if (address < pIVar6->m_address) {
         uVar1 = pIVar6->m_childNodeIndices[0];
       }
       else {
-        if (param_1 < (*(ulonglong *)&pIVar6->m_size & 0xffffffffff) + pIVar6->m_address) {
-          if ((param_3) && ((*(ulonglong *)&pIVar6->m_size & 0xffffffffff) != param_2)) {
+        if (address < (*(ulonglong *)&pIVar6->m_size & 0xffffffffff) + pIVar6->m_address) {
+          if ((uniqueEntries) && ((*(ulonglong *)&pIVar6->m_size & 0xffffffffff) != size)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                                ,0xc6,ASSERT_TYPE_ASSERT,"( p_entry->GetSize() ) == ( size )",
                                "%s == %s\n\t%lli, %lli");
           }
-          uVar5 = FreeInsideBlock(this,pIVar6,param_1,param_2);
-          if (uVar5 == param_2) {
-            return param_2;
+          uVar5 = FreeInsideBlock(this,pIVar6,address,size);
+          if (uVar5 == size) {
+            return size;
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
@@ -286,7 +286,7 @@ IWMemAllocatorTable::Free(IWMemAllocatorTable *this,ulong64 param_1,ulong64 para
                        ,0xc1,ASSERT_TYPE_ASSERT,"",
                        "Trying to free 0x%016zx, but it doesn\'t exist in the allocation table");
   }
-  if (!param_3) {
+  if (!uniqueEntries) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0xa0,ASSERT_TYPE_ASSERT,"(uniqueEntries)","%s");
@@ -294,8 +294,8 @@ IWMemAllocatorTable::Free(IWMemAllocatorTable *this,ulong64 param_1,ulong64 para
   pIVar2 = (this->m_allocs).mp_root;
   pIVar6 = pIVar2;
   while (pIVar6 != (IWMemAllocatorTableEntry *)0x0) {
-    if (param_1 == pIVar6->m_address) {
-      if (pIVar6->m_address == param_1) {
+    if (address == pIVar6->m_address) {
+      if (pIVar6->m_address == address) {
         uVar3 = *(ulonglong *)&pIVar6->m_size;
         FreeBlock(this,pIVar6);
         return uVar3 & 0xffffffffff;
@@ -305,7 +305,7 @@ IWMemAllocatorTable::Free(IWMemAllocatorTable *this,ulong64 param_1,ulong64 para
                          ,0xad,ASSERT_TYPE_ASSERT,"(p_entry->GetAddress() == address)","%s");
     }
     lVar4 = 0x10;
-    if (pIVar6->m_address < param_1) {
+    if (pIVar6->m_address < address) {
       lVar4 = 0x14;
     }
     uVar1 = *(uint *)((longlong)pIVar6->m_childNodeIndices + lVar4 + -0x10);
@@ -327,18 +327,18 @@ IWMemAllocatorTable::Free(IWMemAllocatorTable *this,ulong64 param_1,ulong64 para
 
 void __thiscall
 IWMemAllocatorTableEntry::SetChildNode
-          (IWMemAllocatorTableEntry *this,bool param_1,IWMemAllocatorTableEntry *param_2)
+          (IWMemAllocatorTableEntry *this,bool right,IWMemAllocatorTableEntry *p_node)
 
 {
   ulonglong uVar1;
   
-  if (param_2 == (IWMemAllocatorTableEntry *)0x0) {
-    this->m_childNodeIndices[param_1] = 0;
+  if (p_node == (IWMemAllocatorTableEntry *)0x0) {
+    this->m_childNodeIndices[right] = 0;
     return;
   }
-  uVar1 = (longlong)param_2 - (longlong)g_iwMemAllocatorPool >> 5;
+  uVar1 = (longlong)p_node - (longlong)g_iwMemAllocatorPool >> 5;
   if ((-1 < (longlong)uVar1) && (uVar1 < 0x100000000)) {
-    this->m_childNodeIndices[param_1] = (uint)uVar1;
+    this->m_childNodeIndices[right] = (uint)uVar1;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -352,11 +352,11 @@ IWMemAllocatorTableEntry::SetChildNode
 // ptradd PTRADD 149e9b020 -1 32
 
 IWMemAllocatorTableEntry * __thiscall
-IWMemAllocatorTableEntry::GetChildNode(IWMemAllocatorTableEntry *this,bool param_1)
+IWMemAllocatorTableEntry::GetChildNode(IWMemAllocatorTableEntry *this,bool right)
 
 {
-  if (this->m_childNodeIndices[param_1] != 0) {
-    return g_iwMemAllocatorPool + this->m_childNodeIndices[param_1];
+  if (this->m_childNodeIndices[right] != 0) {
+    return g_iwMemAllocatorPool + this->m_childNodeIndices[right];
   }
   return (IWMemAllocatorTableEntry *)0x0;
 }
@@ -385,7 +385,7 @@ LeanRBTree<IWMemAllocatorTableEntry>::Init(LeanRBTree<IWMemAllocatorTableEntry> 
 
 void __thiscall
 LeanRBTree<IWMemAllocatorTableEntry>::Insert
-          (LeanRBTree<IWMemAllocatorTableEntry> *this,IWMemAllocatorTableEntry *param_1)
+          (LeanRBTree<IWMemAllocatorTableEntry> *this,IWMemAllocatorTableEntry *p_new_node)
 
 {
   uint uVar1;
@@ -395,46 +395,46 @@ LeanRBTree<IWMemAllocatorTableEntry>::Insert
   longlong lVar5;
   IWMemAllocatorTableEntry *pIVar6;
   IWMemAllocatorTableEntry *pIVar7;
-  bool bVar8;
+  bool dir;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
   IWMemAllocatorTableEntry *this_00;
+  IWMemAllocatorTableEntry *pIVar10;
   IWMemAllocatorTableEntry *pIVar11;
-  IWMemAllocatorTableEntry *pIVar12;
   undefined1 auStackY_b8 [32];
   bool local_68;
   IWMemAllocatorTableEntry local_60;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar9 = param_1->m_address;
-  pIVar4 = IWMemAllocatorTableEntry::GetChildNode(param_1,false);
+  uVar8 = p_new_node->m_address;
+  pIVar4 = IWMemAllocatorTableEntry::GetChildNode(p_new_node,false);
   if (pIVar4 != (IWMemAllocatorTableEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\lean_rb_tree.h",0xc6,
                        ASSERT_TYPE_ASSERT,"(p_new_node->GetChildNode( 0 ) == 0)","%s");
   }
-  pIVar4 = IWMemAllocatorTableEntry::GetChildNode(param_1,true);
+  pIVar4 = IWMemAllocatorTableEntry::GetChildNode(p_new_node,true);
   if (pIVar4 != (IWMemAllocatorTableEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\lean_rb_tree.h",199,
                        ASSERT_TYPE_ASSERT,"(p_new_node->GetChildNode( 1 ) == 0)","%s");
   }
-  if (param_1->m_isRed == 0) {
+  if (p_new_node->m_isRed == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\lean_rb_tree.h",200,
                        ASSERT_TYPE_ASSERT,"(p_new_node->IsRed())","%s");
   }
   pIVar4 = this->mp_root;
   while (pIVar4 != (IWMemAllocatorTableEntry *)0x0) {
-    if (uVar9 == pIVar4->m_address) {
+    if (uVar8 == pIVar4->m_address) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\lean_rb_tree.h",0xcb,
                          ASSERT_TYPE_ASSERT,"(Find( inserting_key ) == 0)",
                          "%s\n\tThis key already exists in the tree");
     }
     lVar5 = 0x10;
-    if (pIVar4->m_address < uVar9) {
+    if (pIVar4->m_address < uVar8) {
       lVar5 = 0x14;
     }
     uVar1 = *(uint *)((longlong)pIVar4->m_childNodeIndices + lVar5 + -0x10);
@@ -445,26 +445,26 @@ LeanRBTree<IWMemAllocatorTableEntry>::Insert
   if (pIVar4 != (IWMemAllocatorTableEntry *)0x0) {
     local_60.m_isRed = 1;
     this_00 = &local_60;
-    uVar9 = 0;
+    uVar8 = 0;
     local_60.m_childNodeIndices[0] = 0;
     local_60.m_childNodeIndices[1] = 0;
     local_68 = false;
     IWMemAllocatorTableEntry::SetChildNode(&local_60,true,pIVar4);
     pIVar6 = g_iwMemAllocatorPool;
     pIVar7 = (IWMemAllocatorTableEntry *)0x0;
-    pIVar12 = (IWMemAllocatorTableEntry *)0x0;
+    pIVar11 = (IWMemAllocatorTableEntry *)0x0;
     while( true ) {
-      pIVar11 = pIVar7;
+      pIVar10 = pIVar7;
       if (pIVar4 == (IWMemAllocatorTableEntry *)0x0) {
-        uVar10 = (longlong)param_1 - (longlong)g_iwMemAllocatorPool >> 5;
-        if (((longlong)uVar10 < 0) || (0xffffffff < uVar10)) {
+        uVar9 = (longlong)p_new_node - (longlong)g_iwMemAllocatorPool >> 5;
+        if (((longlong)uVar9 < 0) || (0xffffffff < uVar9)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        pIVar11->m_childNodeIndices[local_68] = (uint)uVar10;
+        pIVar10->m_childNodeIndices[local_68] = (uint)uVar9;
         pIVar6 = g_iwMemAllocatorPool;
-        pIVar7 = param_1;
+        pIVar7 = p_new_node;
       }
       else {
         pIVar7 = pIVar4;
@@ -498,45 +498,45 @@ LeanRBTree<IWMemAllocatorTableEntry>::Insert
           pIVar6 = g_iwMemAllocatorPool;
         }
       }
-      if (((pIVar7->m_isRed != 0) && (pIVar11 != (IWMemAllocatorTableEntry *)0x0)) &&
-         (pIVar11->m_isRed != 0)) {
+      if (((pIVar7->m_isRed != 0) && (pIVar10 != (IWMemAllocatorTableEntry *)0x0)) &&
+         (pIVar10->m_isRed != 0)) {
         if (this_00->m_childNodeIndices[1] == 0) {
           pIVar4 = (IWMemAllocatorTableEntry *)0x0;
         }
         else {
           pIVar4 = pIVar6 + this_00->m_childNodeIndices[1];
         }
-        if (pIVar11->m_childNodeIndices[uVar9] == 0) {
+        if (pIVar10->m_childNodeIndices[uVar8] == 0) {
           pIVar6 = (IWMemAllocatorTableEntry *)0x0;
         }
         else {
-          pIVar6 = pIVar6 + pIVar11->m_childNodeIndices[uVar9];
+          pIVar6 = pIVar6 + pIVar10->m_childNodeIndices[uVar8];
         }
-        bVar8 = (bool)((byte)uVar9 ^ 1);
+        dir = (bool)((byte)uVar8 ^ 1);
         if (pIVar7 == pIVar6) {
-          pIVar6 = SingleRotation(this,pIVar12,bVar8);
+          pIVar6 = SingleRotation(this,pIVar11,dir);
         }
         else {
-          pIVar6 = DoubleRotation(this,pIVar12,bVar8);
+          pIVar6 = DoubleRotation(this,pIVar11,dir);
         }
-        IWMemAllocatorTableEntry::SetChildNode(this_00,pIVar4 == pIVar12,pIVar6);
+        IWMemAllocatorTableEntry::SetChildNode(this_00,pIVar4 == pIVar11,pIVar6);
         pIVar6 = g_iwMemAllocatorPool;
       }
-      uVar10 = param_1->m_address;
+      uVar9 = p_new_node->m_address;
       uVar2 = pIVar7->m_address;
-      uVar9 = (ulonglong)local_68;
-      local_68 = uVar2 <= uVar10;
-      if (uVar10 == uVar2) break;
-      if (pIVar12 == (IWMemAllocatorTableEntry *)0x0) {
-        pIVar12 = this_00;
+      uVar8 = (ulonglong)local_68;
+      local_68 = uVar2 <= uVar9;
+      if (uVar9 == uVar2) break;
+      if (pIVar11 == (IWMemAllocatorTableEntry *)0x0) {
+        pIVar11 = this_00;
       }
-      this_00 = pIVar12;
+      this_00 = pIVar11;
       lVar5 = 0x10;
-      if (uVar2 < uVar10) {
+      if (uVar2 < uVar9) {
         lVar5 = 0x14;
       }
       uVar1 = *(uint *)((longlong)pIVar7->m_childNodeIndices + lVar5 + -0x10);
-      pIVar12 = pIVar11;
+      pIVar11 = pIVar10;
       if (uVar1 == 0) {
         pIVar4 = (IWMemAllocatorTableEntry *)0x0;
       }
@@ -545,16 +545,16 @@ LeanRBTree<IWMemAllocatorTableEntry>::Insert
       }
     }
     if (local_60.m_childNodeIndices[1] == 0) {
-      param_1 = (IWMemAllocatorTableEntry *)0x0;
+      p_new_node = (IWMemAllocatorTableEntry *)0x0;
     }
     else {
-      param_1 = pIVar6 + local_60.m_childNodeIndices[1];
+      p_new_node = pIVar6 + local_60.m_childNodeIndices[1];
     }
   }
-  this->mp_root = param_1;
-  INSERT(param_1->m_size,0,0x29,1);
-  param_1->m_size = (uint5)uVar3;
-  *(int3 *)&param_1->field_0xd = SUB83(uVar3,5);
+  this->mp_root = p_new_node;
+  INSERT(p_new_node->m_size,0,0x29,1);
+  p_new_node->m_size = (uint5)uVar3;
+  *(int3 *)&p_new_node->field_0xd = SUB83(uVar3,5);
   this->m_count = this->m_count + 1;
   return;
 }
@@ -567,7 +567,8 @@ LeanRBTree<IWMemAllocatorTableEntry>::Insert
 
 void __thiscall
 IWMemAllocatorTableEntry::ForEach
-          (IWMemAllocatorTableEntry *this,_func___cdecl_void_IWMemAllocatorTableEntry_ptr *param_1)
+          (IWMemAllocatorTableEntry *this,
+          _func___cdecl_void_IWMemAllocatorTableEntry_ptr *p_callback)
 
 {
   uint uVar1;
@@ -580,9 +581,9 @@ IWMemAllocatorTableEntry::ForEach
       if (uVar1 == 0) {
         this_00 = (IWMemAllocatorTableEntry *)0x0;
       }
-      ForEach(this_00,param_1);
+      ForEach(this_00,p_callback);
     }
-    (*param_1)(this);
+    (*p_callback)(this);
     uVar1 = this->m_childNodeIndices[1];
     if ((uVar1 == 0) || (g_iwMemAllocatorPool + uVar1 == (IWMemAllocatorTableEntry *)0x0)) break;
     this = (IWMemAllocatorTableEntry *)0x0;
@@ -599,61 +600,61 @@ IWMemAllocatorTableEntry::ForEach
 // ptradd PTRADD 149e9b020 -1 32
 
 ulong64 __thiscall
-IWMemAllocatorTable::FreeRange(IWMemAllocatorTable *this,ulong64 param_1,ulong64 param_2)
+IWMemAllocatorTable::FreeRange(IWMemAllocatorTable *this,ulong64 address,ulong64 size)
 
 {
-  ulonglong uVar1;
-  uint uVar2;
-  bool bVar3;
-  ulong64 uVar4;
-  IWMemAllocatorTableEntry *pIVar5;
-  ulonglong uVar6;
+  ulonglong address_00;
+  uint uVar1;
+  bool bVar2;
+  ulong64 uVar3;
+  IWMemAllocatorTableEntry *p_entry;
+  ulonglong uVar4;
   
-  uVar6 = 0;
-  if (param_1 == 0) {
+  uVar4 = 0;
+  if (address == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0xe0,ASSERT_TYPE_ASSERT,"(address)","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0xe1,ASSERT_TYPE_ASSERT,"(size)","%s");
   }
 LAB_140b3192b:
-  pIVar5 = (this->m_allocs).mp_root;
-  uVar1 = uVar6 + param_1;
+  p_entry = (this->m_allocs).mp_root;
+  address_00 = uVar4 + address;
   do {
-    if (pIVar5 == (IWMemAllocatorTableEntry *)0x0) {
+    if (p_entry == (IWMemAllocatorTableEntry *)0x0) {
 LAB_140b31970:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                          ,0xe8,ASSERT_TYPE_ASSERT,"(p_entry)","%s");
     }
-    if (uVar1 < pIVar5->m_address) {
-      uVar2 = pIVar5->m_childNodeIndices[0];
+    if (address_00 < p_entry->m_address) {
+      uVar1 = p_entry->m_childNodeIndices[0];
     }
     else {
-      if (uVar1 < (*(ulonglong *)&pIVar5->m_size & 0xffffffffff) + pIVar5->m_address) break;
-      uVar2 = pIVar5->m_childNodeIndices[1];
+      if (address_00 < (*(ulonglong *)&p_entry->m_size & 0xffffffffff) + p_entry->m_address) break;
+      uVar1 = p_entry->m_childNodeIndices[1];
     }
-    if (uVar2 == 0) goto LAB_140b31970;
-    pIVar5 = g_iwMemAllocatorPool + uVar2;
+    if (uVar1 == 0) goto LAB_140b31970;
+    p_entry = g_iwMemAllocatorPool + uVar1;
   } while( true );
-  if (param_2 < uVar6) {
+  if (size < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0xea,ASSERT_TYPE_ASSERT,"(size >= totalFreed)","%s");
   }
-  uVar4 = FreeInsideBlock(this,pIVar5,uVar1,param_2 - uVar6);
-  uVar6 = uVar6 + uVar4;
-  bVar3 = IWMem_HasHadInternalError();
-  if (bVar3) {
-    return param_2;
+  uVar3 = FreeInsideBlock(this,p_entry,address_00,size - uVar4);
+  uVar4 = uVar4 + uVar3;
+  bVar2 = IWMem_HasHadInternalError();
+  if (bVar2) {
+    return size;
   }
-  if (param_2 <= uVar6) {
-    if (uVar6 == param_2) {
-      return uVar6;
+  if (size <= uVar4) {
+    if (uVar4 == size) {
+      return uVar4;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
@@ -726,36 +727,36 @@ IWMemAllocatorTable::GetUsedRange(IWMemAllocatorTable *this,IWMemBlock *__return
 
 {
   IWMemAllocatorTableEntry *pIVar1;
-  ulong64 uVar2;
-  ulonglong uVar3;
+  ulong64 address;
+  ulonglong uVar2;
   
   pIVar1 = (this->m_allocs).mp_root;
-  uVar3 = 0;
-  uVar2 = 0xffffffffffffffff;
+  uVar2 = 0;
+  address = 0xffffffffffffffff;
   if (pIVar1 != (IWMemAllocatorTableEntry *)0x0) {
     do {
-      if (uVar2 <= pIVar1->m_address) {
+      if (address <= pIVar1->m_address) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                            ,0x123,ASSERT_TYPE_ASSERT,"(minAddress > p_entry->GetAddress())","%s");
       }
-      uVar2 = pIVar1->m_address;
+      address = pIVar1->m_address;
     } while ((pIVar1->m_childNodeIndices[0] != 0) &&
             (pIVar1 = g_iwMemAllocatorPool + pIVar1->m_childNodeIndices[0],
             pIVar1 != (IWMemAllocatorTableEntry *)0x0));
     for (pIVar1 = (this->m_allocs).mp_root; pIVar1 != (IWMemAllocatorTableEntry *)0x0;
         pIVar1 = g_iwMemAllocatorPool + pIVar1->m_childNodeIndices[1]) {
-      if ((*(ulonglong *)&pIVar1->m_size & 0xffffffffff) + pIVar1->m_address <= uVar3) {
+      if ((*(ulonglong *)&pIVar1->m_size & 0xffffffffff) + pIVar1->m_address <= uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                            ,300,ASSERT_TYPE_ASSERT,
                            "(maxAddress < p_entry->GetExclusiveEndAddress())","%s");
       }
-      uVar3 = (*(ulonglong *)&pIVar1->m_size & 0xffffffffff) + pIVar1->m_address;
+      uVar2 = (*(ulonglong *)&pIVar1->m_size & 0xffffffffff) + pIVar1->m_address;
       if (pIVar1->m_childNodeIndices[1] == 0) break;
     }
   }
-  IWMemBlock::IWMemBlock(__return_storage_ptr__,uVar2,uVar3 - uVar2);
+  IWMemBlock::IWMemBlock(__return_storage_ptr__,address,uVar2 - address);
   return __return_storage_ptr__;
 }
 
@@ -780,7 +781,7 @@ IWMemAllocatorTable::GetUsedRange(IWMemAllocatorTable *this,IWMemBlock *__return
 
 IWMemAllocatorTableEntry * __thiscall
 LeanRBTree<IWMemAllocatorTableEntry>::Remove
-          (LeanRBTree<IWMemAllocatorTableEntry> *this,ulong64 param_1)
+          (LeanRBTree<IWMemAllocatorTableEntry> *this,ulong64 remove_key)
 
 {
   uint uVar1;
@@ -798,8 +799,8 @@ LeanRBTree<IWMemAllocatorTableEntry>::Remove
   IWMemAllocatorTableEntry *pIVar13;
   IWMemAllocatorTableEntry *pIVar14;
   IWMemAllocatorTableEntry *this_00;
-  bool bVar15;
-  bool bVar16;
+  bool dir;
+  bool dir_00;
   undefined1 auStackY_b8 [32];
   IWMemAllocatorTableEntry *local_78;
   IWMemAllocatorTableEntry local_60;
@@ -820,17 +821,17 @@ LeanRBTree<IWMemAllocatorTableEntry>::Remove
   pIVar9 = g_iwMemAllocatorPool;
   pIVar11 = pIVar12;
   pIVar14 = &local_60;
-  bVar16 = true;
+  dir_00 = true;
 LAB_140b323ca:
   do {
     do {
       while( true ) {
         do {
           do {
-            bVar15 = bVar16;
+            dir = dir_00;
             pIVar10 = pIVar14;
             this_00 = pIVar11;
-            uVar1 = pIVar10->m_childNodeIndices[bVar15];
+            uVar1 = pIVar10->m_childNodeIndices[dir];
             if ((uVar1 == 0) || (pIVar9 + uVar1 == (IWMemAllocatorTableEntry *)0x0)) {
               if (local_78 == (IWMemAllocatorTableEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -898,23 +899,23 @@ LAB_140b323ca:
               pIVar14 = pIVar12;
             }
             uVar2 = pIVar14->m_address;
-            bVar16 = uVar2 < param_1;
+            dir_00 = uVar2 < remove_key;
             pIVar7 = pIVar14;
-            if (uVar2 != param_1) {
+            if (uVar2 != remove_key) {
               pIVar7 = local_78;
             }
             pIVar11 = pIVar10;
             local_78 = pIVar7;
           } while (pIVar14->m_isRed != 0);
           lVar8 = 0x10;
-          if (uVar2 < param_1) {
+          if (uVar2 < remove_key) {
             lVar8 = 0x14;
           }
           uVar1 = *(uint *)((longlong)pIVar14->m_childNodeIndices + lVar8 + -0x10);
         } while (((uVar1 != 0) && (pIVar9 + uVar1 != (IWMemAllocatorTableEntry *)0x0)) &&
                 (pIVar9[uVar1].m_isRed != 0));
         lVar8 = 0x10;
-        if (param_1 <= uVar2) {
+        if (remove_key <= uVar2) {
           lVar8 = 0x14;
         }
         uVar1 = *(uint *)((longlong)pIVar14->m_childNodeIndices + lVar8 + -0x10);
@@ -924,24 +925,24 @@ LAB_140b323ca:
              (pIVar9[uVar1].m_isRed == 0)) break;
         }
         else {
-          pIVar9 = SingleRotation(this,pIVar14,bVar16);
-          IWMemAllocatorTableEntry::SetChildNode(pIVar10,bVar15,pIVar9);
+          pIVar9 = SingleRotation(this,pIVar14,dir_00);
+          IWMemAllocatorTableEntry::SetChildNode(pIVar10,dir,pIVar9);
           pIVar9 = g_iwMemAllocatorPool;
           pIVar11 = pIVar12;
-          if (pIVar10->m_childNodeIndices[bVar15] != 0) {
-            pIVar11 = g_iwMemAllocatorPool + pIVar10->m_childNodeIndices[bVar15];
+          if (pIVar10->m_childNodeIndices[dir] != 0) {
+            pIVar11 = g_iwMemAllocatorPool + pIVar10->m_childNodeIndices[dir];
           }
         }
       }
-    } while ((pIVar10->m_childNodeIndices[(ulonglong)bVar15 ^ 1] == 0) ||
-            (pIVar7 = pIVar9 + pIVar10->m_childNodeIndices[(ulonglong)bVar15 ^ 1],
+    } while ((pIVar10->m_childNodeIndices[(ulonglong)dir ^ 1] == 0) ||
+            (pIVar7 = pIVar9 + pIVar10->m_childNodeIndices[(ulonglong)dir ^ 1],
             pIVar7 == (IWMemAllocatorTableEntry *)0x0));
-    uVar1 = pIVar7->m_childNodeIndices[(ulonglong)bVar15 ^ 1];
+    uVar1 = pIVar7->m_childNodeIndices[(ulonglong)dir ^ 1];
     if (((uVar1 == 0) ||
         ((pIVar9 + uVar1 == (IWMemAllocatorTableEntry *)0x0 || (pIVar9[uVar1].m_isRed == 0)))) &&
-       ((pIVar7->m_childNodeIndices[bVar15] == 0 ||
-        ((pIVar9 + pIVar7->m_childNodeIndices[bVar15] == (IWMemAllocatorTableEntry *)0x0 ||
-         (pIVar9[pIVar7->m_childNodeIndices[bVar15]].m_isRed == 0)))))) {
+       ((pIVar7->m_childNodeIndices[dir] == 0 ||
+        ((pIVar9 + pIVar7->m_childNodeIndices[dir] == (IWMemAllocatorTableEntry *)0x0 ||
+         (pIVar9[pIVar7->m_childNodeIndices[dir]].m_isRed == 0)))))) {
       INSERT(pIVar10->m_size,0,0x29,1);
       pIVar10->m_size = (uint5)uVar3;
       *(int3 *)&pIVar10->field_0xd = SUB83(uVar3,5);
@@ -958,17 +959,17 @@ LAB_140b323ca:
     if (this_00->m_childNodeIndices[1] != 0) {
       pIVar13 = pIVar9 + this_00->m_childNodeIndices[1];
     }
-    if (((pIVar7->m_childNodeIndices[bVar15] == 0) ||
-        (pIVar9 + pIVar7->m_childNodeIndices[bVar15] == (IWMemAllocatorTableEntry *)0x0)) ||
-       (pIVar9[pIVar7->m_childNodeIndices[bVar15]].m_isRed == 0)) {
+    if (((pIVar7->m_childNodeIndices[dir] == 0) ||
+        (pIVar9 + pIVar7->m_childNodeIndices[dir] == (IWMemAllocatorTableEntry *)0x0)) ||
+       (pIVar9[pIVar7->m_childNodeIndices[dir]].m_isRed == 0)) {
       if (((uVar1 != 0) && (pIVar9 + uVar1 != (IWMemAllocatorTableEntry *)0x0)) &&
          (pIVar9[uVar1].m_isRed != 0)) {
-        pIVar9 = SingleRotation(this,pIVar10,bVar15);
+        pIVar9 = SingleRotation(this,pIVar10,dir);
         goto LAB_140b325f9;
       }
     }
     else {
-      pIVar9 = DoubleRotation(this,pIVar10,bVar15);
+      pIVar9 = DoubleRotation(this,pIVar10,dir);
 LAB_140b325f9:
       IWMemAllocatorTableEntry::SetChildNode(this_00,pIVar13 == pIVar10,pIVar9);
     }
@@ -1024,7 +1025,7 @@ LAB_140b325f9:
 // ptradd PTRADD 149e9b020 -1 32
 
 IWMemAllocatorTableEntry * __thiscall
-IWMemAllocatorTable::FindAdjacentEntry(IWMemAllocatorTable *this,IWMemBlock *param_1)
+IWMemAllocatorTable::FindAdjacentEntry(IWMemAllocatorTable *this,IWMemBlock *block)
 
 {
   uint uVar1;
@@ -1052,7 +1053,7 @@ IWMemAllocatorTable::FindAdjacentEntry(IWMemAllocatorTable *this,IWMemBlock *par
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x55,
                          ASSERT_TYPE_ASSERT,"(GetAddress() < GetExclusiveEndAddress())","%s");
     }
-    uVar3 = param_1->m_address;
+    uVar3 = block->m_address;
     if (uVar2 < uVar3) {
       if (uVar3 <= uVar6 - 1) {
 LAB_140b30b9f:
@@ -1062,9 +1063,9 @@ LAB_140b30b9f:
                            "(!p_curr_node->GetBlock().DoesOtherOverlap( block ))","%s");
       }
     }
-    else if (uVar2 <= (param_1->m_size - 1) + uVar3) goto LAB_140b30b9f;
+    else if (uVar2 <= (block->m_size - 1) + uVar3) goto LAB_140b30b9f;
     uVar2 = pIVar5->m_address;
-    if (uVar2 == param_1->m_size + param_1->m_address) {
+    if (uVar2 == block->m_size + block->m_address) {
       return pIVar5;
     }
     uVar6 = *(ulonglong *)&pIVar5->m_size & 0xffffffffff;
@@ -1079,11 +1080,11 @@ LAB_140b30b9f:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x55,
                          ASSERT_TYPE_ASSERT,"(GetAddress() < GetExclusiveEndAddress())","%s");
     }
-    if (uVar6 == param_1->m_address) {
+    if (uVar6 == block->m_address) {
       return pIVar5;
     }
     lVar4 = 0x10;
-    if (pIVar5->m_address < param_1->m_address) {
+    if (pIVar5->m_address < block->m_address) {
       lVar4 = 0x14;
     }
     uVar1 = *(uint *)((longlong)pIVar5->m_childNodeIndices + lVar4 + -0x10);
@@ -1100,7 +1101,7 @@ LAB_140b30b9f:
 // ptradd PTRADD 149e9b020 -1 32
 
 IWMemAllocatorTableEntry * __thiscall
-IWMemAllocatorTable::FindEntryContaining(IWMemAllocatorTable *this,ulong64 param_1)
+IWMemAllocatorTable::FindEntryContaining(IWMemAllocatorTable *this,ulong64 address)
 
 {
   uint uVar1;
@@ -1111,11 +1112,11 @@ IWMemAllocatorTable::FindEntryContaining(IWMemAllocatorTable *this,ulong64 param
     if (pIVar2 == (IWMemAllocatorTableEntry *)0x0) {
       return (IWMemAllocatorTableEntry *)0x0;
     }
-    if (param_1 < pIVar2->m_address) {
+    if (address < pIVar2->m_address) {
       uVar1 = pIVar2->m_childNodeIndices[0];
     }
     else {
-      if (param_1 < (*(ulonglong *)&pIVar2->m_size & 0xffffffffff) + pIVar2->m_address) {
+      if (address < (*(ulonglong *)&pIVar2->m_size & 0xffffffffff) + pIVar2->m_address) {
         return pIVar2;
       }
       uVar1 = pIVar2->m_childNodeIndices[1];
@@ -1132,7 +1133,7 @@ IWMemAllocatorTable::FindEntryContaining(IWMemAllocatorTable *this,ulong64 param
 // ptradd PTRADD 149e9b020 -1 32
 
 IWMemAllocatorTableEntry * __thiscall
-IWMemAllocatorTable::FindEntryBlockOverlap(IWMemAllocatorTable *this,IWMemBlock *param_1)
+IWMemAllocatorTable::FindEntryBlockOverlap(IWMemAllocatorTable *this,IWMemBlock *block)
 
 {
   uint uVar1;
@@ -1141,9 +1142,8 @@ IWMemAllocatorTable::FindEntryBlockOverlap(IWMemAllocatorTable *this,IWMemBlock 
   pIVar2 = (this->m_allocs).mp_root;
   if (pIVar2 != (IWMemAllocatorTableEntry *)0x0) {
     do {
-      if (pIVar2->m_address < param_1->m_size + param_1->m_address) {
-        if (param_1->m_address < (*(ulonglong *)&pIVar2->m_size & 0xffffffffff) + pIVar2->m_address)
-        {
+      if (pIVar2->m_address < block->m_size + block->m_address) {
+        if (block->m_address < (*(ulonglong *)&pIVar2->m_size & 0xffffffffff) + pIVar2->m_address) {
           return pIVar2;
         }
         uVar1 = pIVar2->m_childNodeIndices[1];
@@ -1161,20 +1161,20 @@ IWMemAllocatorTable::FindEntryBlockOverlap(IWMemAllocatorTable *this,IWMemBlock 
 // 140B31220  FreeBlock  (iwmem/gamelog/iwmem_allocator_table.cpp:403)
 
 void __thiscall
-IWMemAllocatorTable::FreeBlock(IWMemAllocatorTable *this,IWMemAllocatorTableEntry *param_1)
+IWMemAllocatorTable::FreeBlock(IWMemAllocatorTable *this,IWMemAllocatorTableEntry *entry)
 
 {
   long *plVar1;
   IWMemProfileNode *pIVar2;
-  IWMemAllocatorTableEntry *pIVar3;
+  IWMemAllocatorTableEntry *p_ptr;
   
-  if (param_1 == (IWMemAllocatorTableEntry *)0x0) {
+  if (entry == (IWMemAllocatorTableEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0x194,ASSERT_TYPE_ASSERT,"(entry)","%s");
   }
-  ReduceUsedSize(this,*(ulonglong *)&param_1->m_size & 0xffffffffff);
-  pIVar2 = IWMemAllocatorTableEntry::GetMemProfileNode(param_1);
+  ReduceUsedSize(this,*(ulonglong *)&entry->m_size & 0xffffffffff);
+  pIVar2 = IWMemAllocatorTableEntry::GetMemProfileNode(entry);
   plVar1 = &pIVar2->m_numAllocs;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1190,8 +1190,8 @@ IWMemAllocatorTable::FreeBlock(IWMemAllocatorTable *this,IWMemAllocatorTableEntr
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_profile_node.h",
                        0x5d,ASSERT_TYPE_ASSERT,"(m_numAllocs >= 0)","%s");
   }
-  pIVar3 = LeanRBTree<IWMemAllocatorTableEntry>::Remove(&this->m_allocs,param_1->m_address);
-  IWMem_AllocatorTablePool_Deallocate(pIVar3);
+  p_ptr = LeanRBTree<IWMemAllocatorTableEntry>::Remove(&this->m_allocs,entry->m_address);
+  IWMem_AllocatorTablePool_Deallocate(p_ptr);
   return;
 }
 
@@ -1200,25 +1200,25 @@ IWMemAllocatorTable::FreeBlock(IWMemAllocatorTable *this,IWMemAllocatorTableEntr
 
 bool __thiscall
 IWMemAllocatorTable::AddNewBlock
-          (IWMemAllocatorTable *this,ulong64 param_1,ulong64 param_2,bool param_3,
-          IWMemProfileNode *param_4,uint param_5)
+          (IWMemAllocatorTable *this,ulong64 address,ulong64 size,bool leakDetect,
+          IWMemProfileNode *profileNode,uint callstackCrc)
 
 {
   long *plVar1;
   bool bVar2;
   IWMemAllocatorTableEntry *this_00;
   
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0x1b0,ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  if (param_4 == (IWMemProfileNode *)0x0) {
+  if (profileNode == (IWMemProfileNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0x1b3,ASSERT_TYPE_ASSERT,"(profileNode)","%s");
   }
-  plVar1 = &param_4->m_numAllocs;
+  plVar1 = &profileNode->m_numAllocs;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x25,
@@ -1231,9 +1231,9 @@ IWMemAllocatorTable::AddNewBlock
   bVar2 = IWMem_AllocatorTablePool_IsExhausted();
   if (!bVar2) {
     this_00 = IWMem_AllocatorTablePool_Allocate();
-    IWMemAllocatorTableEntry::Init(this_00,param_1,param_2,param_3,param_4,param_5);
+    IWMemAllocatorTableEntry::Init(this_00,address,size,leakDetect,profileNode,callstackCrc);
     LeanRBTree<IWMemAllocatorTableEntry>::Insert(&this->m_allocs,this_00);
-    this->m_usedSize = this->m_usedSize + param_2;
+    this->m_usedSize = this->m_usedSize + size;
   }
   else {
     Com_PrintError(0x10,"IWMEM: IWMemAllocatorTable exhausted\n");
@@ -1249,7 +1249,7 @@ IWMemAllocatorTable::AddNewBlock
 
 IWMemAllocatorTableEntry * __thiscall
 LeanRBTree<IWMemAllocatorTableEntry>::Find
-          (LeanRBTree<IWMemAllocatorTableEntry> *this,ulong64 param_1)
+          (LeanRBTree<IWMemAllocatorTableEntry> *this,ulong64 find_key)
 
 {
   uint uVar1;
@@ -1261,9 +1261,9 @@ LeanRBTree<IWMemAllocatorTableEntry>::Find
     if (pIVar2 == (IWMemAllocatorTableEntry *)0x0) {
       return (IWMemAllocatorTableEntry *)0x0;
     }
-    if (param_1 == pIVar2->m_address) break;
+    if (find_key == pIVar2->m_address) break;
     lVar3 = 0x10;
-    if (pIVar2->m_address < param_1) {
+    if (pIVar2->m_address < find_key) {
       lVar3 = 0x14;
     }
     uVar1 = *(uint *)((longlong)pIVar2->m_childNodeIndices + lVar3 + -0x10);
@@ -1280,119 +1280,120 @@ LeanRBTree<IWMemAllocatorTableEntry>::Find
 
 ulong64 __thiscall
 IWMemAllocatorTable::FreeInsideBlock
-          (IWMemAllocatorTable *this,IWMemAllocatorTableEntry *param_1,ulong64 param_2,
-          ulong64 param_3)
+          (IWMemAllocatorTable *this,IWMemAllocatorTableEntry *p_entry,ulong64 address,
+          ulong64 removeSize)
 
 {
-  uint uVar1;
-  IWMemProfileNode *pIVar2;
-  ulong64 uVar3;
-  ulonglong uVar4;
-  ulonglong uVar5;
+  uint callstackCrc;
+  IWMemProfileNode *profileNode;
+  ulong64 size;
+  ulonglong uVar1;
+  ulonglong uVar2;
   
-  if (param_1 == (IWMemAllocatorTableEntry *)0x0) {
+  if (p_entry == (IWMemAllocatorTableEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0x1d5,ASSERT_TYPE_ASSERT,"(p_entry)","%s");
   }
-  uVar4 = param_1->m_address;
-  uVar5 = *(ulonglong *)&param_1->m_size & 0xffffffffff;
-  if (uVar5 == 0) {
+  uVar1 = p_entry->m_address;
+  uVar2 = *(ulonglong *)&p_entry->m_size & 0xffffffffff;
+  if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x54,
                        ASSERT_TYPE_ASSERT,"(GetSize() > 0)","%s");
   }
-  uVar5 = uVar5 + uVar4;
-  if (uVar5 <= uVar4) {
+  uVar2 = uVar2 + uVar1;
+  if (uVar2 <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x55,
                        ASSERT_TYPE_ASSERT,"(GetAddress() < GetExclusiveEndAddress())","%s");
   }
-  if ((param_2 < uVar4) || (uVar5 <= param_2)) {
+  if ((address < uVar1) || (uVar2 <= address)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0x1d6,ASSERT_TYPE_ASSERT,"(p_entry->GetBlock().IsAddressWithin( address ))",
                        "%s");
   }
-  if (param_1->m_address == param_2) {
-    uVar4 = *(ulonglong *)&param_1->m_size & 0xffffffffff;
-    if (param_3 < uVar4) {
-      ReduceUsedSize(this,param_3);
-      *(ulonglong *)&param_1->m_size =
-           *(ulonglong *)&param_1->m_size ^
-           (uVar4 - param_3 ^ *(ulonglong *)&param_1->m_size) & 0xffffffffff;
-      param_1->m_address = param_1->m_address + param_3;
+  if (p_entry->m_address == address) {
+    uVar1 = *(ulonglong *)&p_entry->m_size & 0xffffffffff;
+    if (removeSize < uVar1) {
+      ReduceUsedSize(this,removeSize);
+      *(ulonglong *)&p_entry->m_size =
+           *(ulonglong *)&p_entry->m_size ^
+           (uVar1 - removeSize ^ *(ulonglong *)&p_entry->m_size) & 0xffffffffff;
+      p_entry->m_address = p_entry->m_address + removeSize;
     }
     else {
-      FreeBlock(this,param_1);
-      param_3 = uVar4;
+      FreeBlock(this,p_entry);
+      removeSize = uVar1;
     }
   }
   else {
-    if (param_2 <= param_1->m_address) {
+    if (address <= p_entry->m_address) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                          ,0x1f1,ASSERT_TYPE_ASSERT,"(p_entry->GetAddress() < address)","%s");
     }
-    uVar4 = (*(ulonglong *)&param_1->m_size & 0xffffffffff) + param_1->m_address;
-    if (param_2 + param_3 < uVar4) {
-      if (param_2 <= param_1->m_address) {
+    uVar1 = (*(ulonglong *)&p_entry->m_size & 0xffffffffff) + p_entry->m_address;
+    if (address + removeSize < uVar1) {
+      if (address <= p_entry->m_address) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                            ,0x206,ASSERT_TYPE_ASSERT,"(address > p_entry->GetAddress())","%s");
       }
-      uVar4 = param_2 - param_1->m_address;
-      if ((*(ulonglong *)&param_1->m_size & 0xffffffffff) <= uVar4) {
+      uVar1 = address - p_entry->m_address;
+      if ((*(ulonglong *)&p_entry->m_size & 0xffffffffff) <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                            ,0x208,ASSERT_TYPE_ASSERT,"(firstBlockSize < p_entry->GetSize())","%s");
       }
-      if ((*(ulonglong *)&param_1->m_size & 0xffffffffff) <= param_3) {
+      if ((*(ulonglong *)&p_entry->m_size & 0xffffffffff) <= removeSize) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                            ,0x20a,ASSERT_TYPE_ASSERT,"(removeSize < p_entry->GetSize())","%s");
       }
-      if ((*(ulonglong *)&param_1->m_size & 0xffffffffff) <= uVar4 + param_3) {
+      if ((*(ulonglong *)&p_entry->m_size & 0xffffffffff) <= uVar1 + removeSize) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                            ,0x20b,ASSERT_TYPE_ASSERT,
                            "(( removeSize + firstBlockSize ) < p_entry->GetSize())","%s");
       }
-      uVar5 = *(ulonglong *)&param_1->m_size;
-      uVar3 = (uVar5 & 0xffffffffff) - uVar4;
-      *(ulonglong *)&param_1->m_size = (uVar5 ^ uVar4) & 0xffffffffff ^ uVar5;
-      ReduceUsedSize(this,uVar3);
-      uVar1 = param_1->m_callstackHash;
-      pIVar2 = IWMemAllocatorTableEntry::GetMemProfileNode(param_1);
-      AddNewBlock(this,param_2 + param_3,uVar3 - param_3,param_1->m_leakDetect,pIVar2,uVar1);
+      uVar2 = *(ulonglong *)&p_entry->m_size;
+      size = (uVar2 & 0xffffffffff) - uVar1;
+      *(ulonglong *)&p_entry->m_size = (uVar2 ^ uVar1) & 0xffffffffff ^ uVar2;
+      ReduceUsedSize(this,size);
+      callstackCrc = p_entry->m_callstackHash;
+      profileNode = IWMemAllocatorTableEntry::GetMemProfileNode(p_entry);
+      AddNewBlock(this,address + removeSize,size - removeSize,p_entry->m_leakDetect,profileNode,
+                  callstackCrc);
     }
     else {
-      if (uVar4 <= param_2) {
+      if (uVar1 <= address) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                            ,0x1f6,ASSERT_TYPE_ASSERT,"(address < p_entry->GetExclusiveEndAddress())"
                            ,"%s");
       }
-      uVar4 = ((*(ulonglong *)&param_1->m_size & 0xffffffffff) - param_2) + param_1->m_address;
-      if (param_3 < uVar4) {
+      uVar1 = ((*(ulonglong *)&p_entry->m_size & 0xffffffffff) - address) + p_entry->m_address;
+      if (removeSize < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                            ,0x1f8,ASSERT_TYPE_ASSERT,"(actualRemoveSize <= removeSize)","%s");
       }
-      uVar5 = *(ulonglong *)&param_1->m_size & 0xffffffffff;
-      if (uVar5 <= uVar4) {
+      uVar2 = *(ulonglong *)&p_entry->m_size & 0xffffffffff;
+      if (uVar2 <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                            ,0x1fb,ASSERT_TYPE_ASSERT,"(actualRemoveSize < blockSize)","%s");
       }
-      ReduceUsedSize(this,uVar4);
-      *(ulonglong *)&param_1->m_size =
-           *(ulonglong *)&param_1->m_size ^
-           (uVar5 - uVar4 ^ *(ulonglong *)&param_1->m_size) & 0xffffffffff;
-      param_3 = uVar4;
+      ReduceUsedSize(this,uVar1);
+      *(ulonglong *)&p_entry->m_size =
+           *(ulonglong *)&p_entry->m_size ^
+           (uVar2 - uVar1 ^ *(ulonglong *)&p_entry->m_size) & 0xffffffffff;
+      removeSize = uVar1;
     }
   }
-  return param_3;
+  return removeSize;
 }
 
 
@@ -1400,36 +1401,36 @@ IWMemAllocatorTable::FreeInsideBlock
 
 void __thiscall
 IWMemAllocatorTable::TryCombineBlocks
-          (IWMemAllocatorTable *this,IWMemAllocatorTableEntry *param_1,
-          IWMemAllocatorTableEntry *param_2)
+          (IWMemAllocatorTable *this,IWMemAllocatorTableEntry *first,
+          IWMemAllocatorTableEntry *second)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
-  if (param_1 == (IWMemAllocatorTableEntry *)0x0) {
+  if (first == (IWMemAllocatorTableEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0x22e,ASSERT_TYPE_ASSERT,"(first)","%s");
   }
-  if (param_2 == (IWMemAllocatorTableEntry *)0x0) {
+  if (second == (IWMemAllocatorTableEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0x22f,ASSERT_TYPE_ASSERT,"(second)","%s");
   }
-  if (param_2->m_address <= param_1->m_address) {
+  if (second->m_address <= first->m_address) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0x231,ASSERT_TYPE_ASSERT,"(first->GetAddress() < second->GetAddress())","%s"
                       );
   }
-  if ((param_1->m_profileNodeIndex == param_2->m_profileNodeIndex) &&
-     (param_1->m_callstackHash == param_2->m_callstackHash)) {
-    uVar1 = *(ulonglong *)&param_1->m_size;
-    if (((*(ulonglong *)&param_2->m_size ^ uVar1) & 0x10000000000) == 0) {
-      uVar2 = *(ulonglong *)&param_2->m_size & 0xffffffffff;
-      *(ulonglong *)&param_1->m_size = (uVar1 + uVar2 ^ uVar1) & 0xffffffffff ^ uVar1;
-      FreeBlock(this,param_2);
+  if ((first->m_profileNodeIndex == second->m_profileNodeIndex) &&
+     (first->m_callstackHash == second->m_callstackHash)) {
+    uVar1 = *(ulonglong *)&first->m_size;
+    if (((*(ulonglong *)&second->m_size ^ uVar1) & 0x10000000000) == 0) {
+      uVar2 = *(ulonglong *)&second->m_size & 0xffffffffff;
+      *(ulonglong *)&first->m_size = (uVar1 + uVar2 ^ uVar1) & 0xffffffffff ^ uVar1;
+      FreeBlock(this,second);
       this->m_usedSize = this->m_usedSize + uVar2;
     }
   }
@@ -1444,27 +1445,26 @@ IWMemAllocatorTable::TryCombineBlocks
 
 IWMemAllocatorTableEntry * __thiscall
 LeanRBTree<IWMemAllocatorTableEntry>::SingleRotation
-          (LeanRBTree<IWMemAllocatorTableEntry> *this,IWMemAllocatorTableEntry *param_1,bool param_2
-          )
+          (LeanRBTree<IWMemAllocatorTableEntry> *this,IWMemAllocatorTableEntry *p_root,bool dir)
 
 {
   undefined8 uVar1;
   IWMemAllocatorTableEntry *this_00;
-  IWMemAllocatorTableEntry *pIVar2;
+  IWMemAllocatorTableEntry *p_node;
   
-  pIVar2 = (IWMemAllocatorTableEntry *)0x0;
-  this_00 = pIVar2;
-  if (param_1->m_childNodeIndices[!param_2] != 0) {
-    this_00 = g_iwMemAllocatorPool + param_1->m_childNodeIndices[!param_2];
+  p_node = (IWMemAllocatorTableEntry *)0x0;
+  this_00 = p_node;
+  if (p_root->m_childNodeIndices[!dir] != 0) {
+    this_00 = g_iwMemAllocatorPool + p_root->m_childNodeIndices[!dir];
   }
-  if (this_00->m_childNodeIndices[param_2] != 0) {
-    pIVar2 = g_iwMemAllocatorPool + this_00->m_childNodeIndices[param_2];
+  if (this_00->m_childNodeIndices[dir] != 0) {
+    p_node = g_iwMemAllocatorPool + this_00->m_childNodeIndices[dir];
   }
-  IWMemAllocatorTableEntry::SetChildNode(param_1,!param_2,pIVar2);
-  IWMemAllocatorTableEntry::SetChildNode(this_00,param_2,param_1);
-  INSERT(param_1->m_size,1,0x29,1);
-  param_1->m_size = (uint5)uVar1;
-  *(int3 *)&param_1->field_0xd = SUB83(uVar1,5);
+  IWMemAllocatorTableEntry::SetChildNode(p_root,!dir,p_node);
+  IWMemAllocatorTableEntry::SetChildNode(this_00,dir,p_root);
+  INSERT(p_root->m_size,1,0x29,1);
+  p_root->m_size = (uint5)uVar1;
+  *(int3 *)&p_root->field_0xd = SUB83(uVar1,5);
   INSERT(this_00->m_size,0,0x29,1);
   this_00->m_size = (uint5)uVar1;
   *(int3 *)&this_00->field_0xd = SUB83(uVar1,5);
@@ -1496,66 +1496,65 @@ void __thiscall IWMemAllocatorTable::DetailDebugDump(IWMemAllocatorTable *this)
 
 IWMemAllocatorTableEntry * __thiscall
 LeanRBTree<IWMemAllocatorTableEntry>::DoubleRotation
-          (LeanRBTree<IWMemAllocatorTableEntry> *this,IWMemAllocatorTableEntry *param_1,bool param_2
-          )
+          (LeanRBTree<IWMemAllocatorTableEntry> *this,IWMemAllocatorTableEntry *p_root,bool dir)
 
 {
   undefined8 uVar1;
-  bool bVar2;
-  IWMemAllocatorTableEntry *pIVar3;
-  ulonglong uVar4;
+  bool right;
+  IWMemAllocatorTableEntry *pIVar2;
+  ulonglong uVar3;
   IWMemAllocatorTableEntry *this_00;
-  IWMemAllocatorTableEntry *pIVar5;
+  IWMemAllocatorTableEntry *p_node;
   
-  bVar2 = !param_2;
-  uVar4 = (ulonglong)bVar2;
-  pIVar5 = (IWMemAllocatorTableEntry *)0x0;
-  pIVar3 = pIVar5;
-  if (param_1->m_childNodeIndices[uVar4] != 0) {
-    pIVar3 = g_iwMemAllocatorPool + param_1->m_childNodeIndices[uVar4];
+  right = !dir;
+  uVar3 = (ulonglong)right;
+  p_node = (IWMemAllocatorTableEntry *)0x0;
+  pIVar2 = p_node;
+  if (p_root->m_childNodeIndices[uVar3] != 0) {
+    pIVar2 = g_iwMemAllocatorPool + p_root->m_childNodeIndices[uVar3];
   }
-  this_00 = pIVar5;
-  if (pIVar3->m_childNodeIndices[uVar4 ^ 1] != 0) {
-    this_00 = g_iwMemAllocatorPool + pIVar3->m_childNodeIndices[uVar4 ^ 1];
+  this_00 = p_node;
+  if (pIVar2->m_childNodeIndices[uVar3 ^ 1] != 0) {
+    this_00 = g_iwMemAllocatorPool + pIVar2->m_childNodeIndices[uVar3 ^ 1];
   }
-  if (this_00->m_childNodeIndices[uVar4] != 0) {
-    pIVar5 = g_iwMemAllocatorPool + this_00->m_childNodeIndices[uVar4];
+  if (this_00->m_childNodeIndices[uVar3] != 0) {
+    p_node = g_iwMemAllocatorPool + this_00->m_childNodeIndices[uVar3];
   }
-  IWMemAllocatorTableEntry::SetChildNode(pIVar3,param_2,pIVar5);
-  IWMemAllocatorTableEntry::SetChildNode(this_00,bVar2,pIVar3);
-  INSERT(pIVar3->m_size,1,0x29,1);
-  pIVar3->m_size = (uint5)uVar1;
-  *(int3 *)&pIVar3->field_0xd = SUB83(uVar1,5);
+  IWMemAllocatorTableEntry::SetChildNode(pIVar2,dir,p_node);
+  IWMemAllocatorTableEntry::SetChildNode(this_00,right,pIVar2);
+  INSERT(pIVar2->m_size,1,0x29,1);
+  pIVar2->m_size = (uint5)uVar1;
+  *(int3 *)&pIVar2->field_0xd = SUB83(uVar1,5);
   INSERT(this_00->m_size,0,0x29,1);
   this_00->m_size = (uint5)uVar1;
   *(int3 *)&this_00->field_0xd = SUB83(uVar1,5);
-  IWMemAllocatorTableEntry::SetChildNode(param_1,bVar2,this_00);
-  pIVar3 = SingleRotation(this,param_1,param_2);
-  return pIVar3;
+  IWMemAllocatorTableEntry::SetChildNode(p_root,right,this_00);
+  pIVar2 = SingleRotation(this,p_root,dir);
+  return pIVar2;
 }
 
 
 // 140B32260  ReduceUsedSize  (iwmem/gamelog/iwmem_allocator_table.cpp:593)
 
-void __thiscall IWMemAllocatorTable::ReduceUsedSize(IWMemAllocatorTable *this,ulong64 param_1)
+void __thiscall IWMemAllocatorTable::ReduceUsedSize(IWMemAllocatorTable *this,ulong64 size)
 
 {
-  if (this->m_usedSize < param_1) {
+  if (this->m_usedSize < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_table.cpp"
                        ,0x252,ASSERT_TYPE_ASSERT,"(size <= m_usedSize)","%s");
   }
-  this->m_usedSize = this->m_usedSize - param_1;
+  this->m_usedSize = this->m_usedSize - size;
   return;
 }
 
 
 // 140B31CE0  IncrementTotalSize  (iwmem/gamelog/iwmem_allocator_table.cpp:605)
 
-void __thiscall IWMemAllocatorTable::IncrementTotalSize(IWMemAllocatorTable *this,ulong64 param_1)
+void __thiscall IWMemAllocatorTable::IncrementTotalSize(IWMemAllocatorTable *this,ulong64 size)
 
 {
-  this->m_usedSize = this->m_usedSize + param_1;
+  this->m_usedSize = this->m_usedSize + size;
   return;
 }
 

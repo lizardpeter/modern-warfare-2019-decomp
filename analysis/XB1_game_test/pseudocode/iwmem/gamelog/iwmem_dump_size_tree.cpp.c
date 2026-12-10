@@ -3,15 +3,15 @@
 // 140B361C0  IWMem_Dump_SizeTree_AddToSizeTree  (iwmem/gamelog/iwmem_dump_size_tree.cpp:42)
 // global s_iwMemDumpSizeTree 149e9b0a0 HighGlobal IWMemDumpSizeTree * (8)
 
-void __cdecl IWMem_Dump_SizeTree_AddToSizeTree(IWMemAllocatorTableEntry *param_1)
+void __cdecl IWMem_Dump_SizeTree_AddToSizeTree(IWMemAllocatorTableEntry *p_allocationEntry)
 
 {
   undefined8 uVar1;
   IWMemDumpSizeTree *this;
-  IWMemProfileNode *pIVar2;
-  longlong lVar3;
-  LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar4;
-  ulonglong uVar5;
+  IWMemProfileNode *r_memProfileNode;
+  longlong lVar2;
+  LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar3;
+  ulonglong uVar4;
   undefined8 local_28;
   
   this = s_iwMemDumpSizeTree;
@@ -20,48 +20,48 @@ void __cdecl IWMem_Dump_SizeTree_AddToSizeTree(IWMemAllocatorTableEntry *param_1
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_dump_size_tree.cpp"
                        ,0x2b,ASSERT_TYPE_ASSERT,"(s_iwMemDumpSizeTree)","%s");
   }
-  if (param_1 == (IWMemAllocatorTableEntry *)0x0) {
+  if (p_allocationEntry == (IWMemAllocatorTableEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_dump_size_tree.cpp"
                        ,0x2c,ASSERT_TYPE_ASSERT,"(p_allocationEntry)","%s");
   }
-  pIVar2 = IWMemAllocatorTableEntry::GetMemProfileNode(param_1);
-  if (pIVar2 != (IWMemProfileNode *)0x0) {
-    uVar5 = *(ulonglong *)&param_1->m_size & 0xffffffffff;
-    if (uVar5 == 0) {
+  r_memProfileNode = IWMemAllocatorTableEntry::GetMemProfileNode(p_allocationEntry);
+  if (r_memProfileNode != (IWMemProfileNode *)0x0) {
+    uVar4 = *(ulonglong *)&p_allocationEntry->m_size & 0xffffffffff;
+    if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x54,
                          ASSERT_TYPE_ASSERT,"(GetSize() > 0)","%s");
     }
-    if (param_1->m_address + uVar5 <= param_1->m_address) {
+    if (p_allocationEntry->m_address + uVar4 <= p_allocationEntry->m_address) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x55,
                          ASSERT_TYPE_ASSERT,"(GetAddress() < GetExclusiveEndAddress())","%s");
     }
-    if (uVar5 != 0) {
-      for (pLVar4 = (this->m_sizeTree).mp_root;
-          pLVar4 != (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0
-          ; pLVar4 = *(LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> **)
-                      ((longlong)pLVar4->mp_child_nodes + lVar3 + -0x28)) {
-        if (pIVar2 == pLVar4->m_key) goto LAB_140b36329;
-        lVar3 = 0x28;
-        if (pLVar4->m_key < pIVar2) {
-          lVar3 = 0x30;
+    if (uVar4 != 0) {
+      for (pLVar3 = (this->m_sizeTree).mp_root;
+          pLVar3 != (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0
+          ; pLVar3 = *(LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> **)
+                      ((longlong)pLVar3->mp_child_nodes + lVar2 + -0x28)) {
+        if (r_memProfileNode == pLVar3->m_key) goto LAB_140b36329;
+        lVar2 = 0x28;
+        if (pLVar3->m_key < r_memProfileNode) {
+          lVar2 = 0x30;
         }
       }
-      pLVar4 = IWMemDumpSizeTree::NewSizeNode(this,pIVar2);
+      pLVar3 = IWMemDumpSizeTree::NewSizeNode(this,r_memProfileNode);
 LAB_140b36329:
-      uVar1 = *(undefined8 *)&(pLVar4->m_value).numAllocs;
+      uVar1 = *(undefined8 *)&(pLVar3->m_value).numAllocs;
       local_28._0_4_ = (int)uVar1;
       local_28 = CONCAT44((int)((ulonglong)uVar1 >> 0x20),(int)local_28 + 1);
-      if ((pLVar4->m_value).recursiveSize != 0) {
+      if ((pLVar3->m_value).recursiveSize != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_dump_size_tree.cpp"
                            ,0x7d,ASSERT_TYPE_ASSERT,"(entry.recursiveSize == 0)","%s");
       }
-      (pLVar4->m_value).size = (pLVar4->m_value).size + uVar5;
-      (pLVar4->m_value).recursiveSize = 0;
-      *(undefined8 *)&(pLVar4->m_value).numAllocs = local_28;
+      (pLVar3->m_value).size = (pLVar3->m_value).size + uVar4;
+      (pLVar3->m_value).recursiveSize = 0;
+      *(undefined8 *)&(pLVar3->m_value).numAllocs = local_28;
     }
   }
   return;
@@ -72,12 +72,12 @@ LAB_140b36329:
 // global s_iwMemDumpSizeTree 149e9b0a0 HighGlobal IWMemDumpSizeTree * (8)
 
 IWMemProfileNode * __thiscall
-IWMemDumpSizeTree::CreateSizeTree(IWMemDumpSizeTree *this,IWMemAllocator *param_1)
+IWMemDumpSizeTree::CreateSizeTree(IWMemDumpSizeTree *this,IWMemAllocator *r_allocator)
 
 {
   IWMemAllocatorTableEntry *this_00;
   bool bVar1;
-  IWMemProfileNode *pIVar2;
+  IWMemProfileNode *r_memProfileNode;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -95,16 +95,16 @@ IWMemDumpSizeTree::CreateSizeTree(IWMemDumpSizeTree *this,IWMemAllocator *param_
   (this->m_sizeTree).mp_root =
        (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0;
   (this->m_sizeTree).m_count = 0;
-  this_00 = (param_1->m_table).m_allocs.mp_root;
+  this_00 = (r_allocator->m_table).m_allocs.mp_root;
   if (this_00 != (IWMemAllocatorTableEntry *)0x0) {
     IWMemAllocatorTableEntry::ForEach(this_00,IWMem_Dump_SizeTree_AddToSizeTree);
   }
-  pIVar2 = IWMem_ProfileTree_GetRootNode();
-  if (pIVar2 != (IWMemProfileNode *)0x0) {
-    FillInRecursiveSizes(this,pIVar2);
+  r_memProfileNode = IWMem_ProfileTree_GetRootNode();
+  if (r_memProfileNode != (IWMemProfileNode *)0x0) {
+    FillInRecursiveSizes(this,r_memProfileNode);
   }
   s_iwMemDumpSizeTree = (IWMemDumpSizeTree *)0x0;
-  return pIVar2;
+  return r_memProfileNode;
 }
 
 
@@ -153,53 +153,54 @@ IWMemDumpSizeTree::GetSizeEntry
 // 140B35BD0  AddToSizeTree  (iwmem/gamelog/iwmem_dump_size_tree.cpp:108)
 
 void __thiscall
-IWMemDumpSizeTree::AddToSizeTree(IWMemDumpSizeTree *this,IWMemAllocatorTableEntry *param_1)
+IWMemDumpSizeTree::AddToSizeTree
+          (IWMemDumpSizeTree *this,IWMemAllocatorTableEntry *r_allocationEntry)
 
 {
   undefined8 uVar1;
-  IWMemProfileNode *pIVar2;
-  longlong lVar3;
-  LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar4;
-  ulonglong uVar5;
+  IWMemProfileNode *r_memProfileNode;
+  longlong lVar2;
+  LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar3;
+  ulonglong uVar4;
   undefined8 local_18;
   
-  pIVar2 = IWMemAllocatorTableEntry::GetMemProfileNode(param_1);
-  if (pIVar2 != (IWMemProfileNode *)0x0) {
-    uVar5 = *(ulonglong *)&param_1->m_size & 0xffffffffff;
-    if (uVar5 == 0) {
+  r_memProfileNode = IWMemAllocatorTableEntry::GetMemProfileNode(r_allocationEntry);
+  if (r_memProfileNode != (IWMemProfileNode *)0x0) {
+    uVar4 = *(ulonglong *)&r_allocationEntry->m_size & 0xffffffffff;
+    if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x54,
                          ASSERT_TYPE_ASSERT,"(GetSize() > 0)","%s");
     }
-    if (uVar5 + param_1->m_address <= param_1->m_address) {
+    if (uVar4 + r_allocationEntry->m_address <= r_allocationEntry->m_address) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_block.h",0x55,
                          ASSERT_TYPE_ASSERT,"(GetAddress() < GetExclusiveEndAddress())","%s");
     }
-    if (uVar5 != 0) {
-      for (pLVar4 = (this->m_sizeTree).mp_root;
-          pLVar4 != (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0
-          ; pLVar4 = *(LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> **)
-                      ((longlong)pLVar4->mp_child_nodes + lVar3 + -0x28)) {
-        if (pIVar2 == pLVar4->m_key) goto LAB_140b35cc5;
-        lVar3 = 0x28;
-        if (pLVar4->m_key < pIVar2) {
-          lVar3 = 0x30;
+    if (uVar4 != 0) {
+      for (pLVar3 = (this->m_sizeTree).mp_root;
+          pLVar3 != (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0
+          ; pLVar3 = *(LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> **)
+                      ((longlong)pLVar3->mp_child_nodes + lVar2 + -0x28)) {
+        if (r_memProfileNode == pLVar3->m_key) goto LAB_140b35cc5;
+        lVar2 = 0x28;
+        if (pLVar3->m_key < r_memProfileNode) {
+          lVar2 = 0x30;
         }
       }
-      pLVar4 = NewSizeNode(this,pIVar2);
+      pLVar3 = NewSizeNode(this,r_memProfileNode);
 LAB_140b35cc5:
-      uVar1 = *(undefined8 *)&(pLVar4->m_value).numAllocs;
+      uVar1 = *(undefined8 *)&(pLVar3->m_value).numAllocs;
       local_18._0_4_ = (int)uVar1;
       local_18 = CONCAT44((int)((ulonglong)uVar1 >> 0x20),(int)local_18 + 1);
-      if ((pLVar4->m_value).recursiveSize != 0) {
+      if ((pLVar3->m_value).recursiveSize != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_dump_size_tree.cpp"
                            ,0x7d,ASSERT_TYPE_ASSERT,"(entry.recursiveSize == 0)","%s");
       }
-      (pLVar4->m_value).size = (pLVar4->m_value).size + uVar5;
-      (pLVar4->m_value).recursiveSize = 0;
-      *(undefined8 *)&(pLVar4->m_value).numAllocs = local_18;
+      (pLVar3->m_value).size = (pLVar3->m_value).size + uVar4;
+      (pLVar3->m_value).recursiveSize = 0;
+      *(undefined8 *)&(pLVar3->m_value).numAllocs = local_18;
     }
   }
   return;
@@ -209,10 +210,10 @@ LAB_140b35cc5:
 // 140B36830  NewSizeNode  (iwmem/gamelog/iwmem_dump_size_tree.cpp:139)
 
 LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> * __thiscall
-IWMemDumpSizeTree::NewSizeNode(IWMemDumpSizeTree *this,IWMemProfileNode *param_1)
+IWMemDumpSizeTree::NewSizeNode(IWMemDumpSizeTree *this,IWMemProfileNode *r_memProfileNode)
 
 {
-  LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar1;
+  LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *p_new_node;
   uint uStack_14;
   
   if (0x1fff < this->m_nodePoolCount) {
@@ -224,82 +225,83 @@ IWMemDumpSizeTree::NewSizeNode(IWMemDumpSizeTree *this,IWMemProfileNode *param_1
                        "m_nodePoolCount doesn\'t index ARRAY_COUNT( m_nodePool )\n\t%i not in [0, %i)"
                       );
   }
-  pLVar1 = this->m_nodePool + this->m_nodePoolCount;
+  p_new_node = this->m_nodePool + this->m_nodePoolCount;
   this->m_nodePoolCount = this->m_nodePoolCount + 1;
-  pLVar1->m_is_red = true;
-  pLVar1->mp_child_nodes[0] =
+  p_new_node->m_is_red = true;
+  p_new_node->mp_child_nodes[0] =
        (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0;
-  pLVar1->mp_child_nodes[1] =
+  p_new_node->mp_child_nodes[1] =
        (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0;
-  (pLVar1->m_value).size = 0;
-  (pLVar1->m_value).recursiveSize = 0;
-  *(ulonglong *)&(pLVar1->m_value).numAllocs = (ulonglong)uStack_14 << 0x20;
-  pLVar1->m_key = param_1;
+  (p_new_node->m_value).size = 0;
+  (p_new_node->m_value).recursiveSize = 0;
+  *(ulonglong *)&(p_new_node->m_value).numAllocs = (ulonglong)uStack_14 << 0x20;
+  p_new_node->m_key = r_memProfileNode;
   LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry>_>::Insert
-            (&this->m_sizeTree,pLVar1);
-  return pLVar1;
+            (&this->m_sizeTree,p_new_node);
+  return p_new_node;
 }
 
 
 // 140B35F60  FillInRecursiveSizes  (iwmem/gamelog/iwmem_dump_size_tree.cpp:166)
 
 ulong64 __thiscall
-IWMemDumpSizeTree::FillInRecursiveSizes(IWMemDumpSizeTree *this,IWMemProfileNode *param_1)
+IWMemDumpSizeTree::FillInRecursiveSizes(IWMemDumpSizeTree *this,IWMemProfileNode *r_memProfileNode)
 
 {
-  IWMemProfileNode *pIVar1;
-  longlong lVar2;
-  ulong64 uVar3;
+  IWMemProfileNode *r_memProfileNode_00;
+  longlong lVar1;
+  ulong64 uVar2;
+  LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar3;
   LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar4;
   LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar5;
-  LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar6;
   
-  pLVar5 = (this->m_sizeTree).mp_root;
-  pLVar4 = (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0;
-  pLVar6 = pLVar4;
-  if (pLVar5 != (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0) {
+  pLVar4 = (this->m_sizeTree).mp_root;
+  pLVar3 = (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0;
+  pLVar5 = pLVar3;
+  if (pLVar4 != (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0) {
     do {
-      if (param_1 == pLVar5->m_key) {
-        pLVar4 = pLVar5;
-        pLVar6 = (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)
-                 (pLVar5->m_value).size;
+      if (r_memProfileNode == pLVar4->m_key) {
+        pLVar3 = pLVar4;
+        pLVar5 = (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)
+                 (pLVar4->m_value).size;
         break;
       }
-      lVar2 = 0x28;
-      if (pLVar5->m_key < param_1) {
-        lVar2 = 0x30;
+      lVar1 = 0x28;
+      if (pLVar4->m_key < r_memProfileNode) {
+        lVar1 = 0x30;
       }
-      pLVar5 = *(LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> **)
-                ((longlong)pLVar5->mp_child_nodes + lVar2 + -0x28);
-    } while (pLVar5 != (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)
+      pLVar4 = *(LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> **)
+                ((longlong)pLVar4->mp_child_nodes + lVar1 + -0x28);
+    } while (pLVar4 != (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)
                        0x0);
   }
-  for (pIVar1 = (IWMemProfileNode *)param_1->_padding_; pIVar1 != (IWMemProfileNode *)0x0;
-      pIVar1 = (IWMemProfileNode *)pIVar1->_padding_) {
-    uVar3 = FillInRecursiveSizes(this,pIVar1);
-    pLVar6 = (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)
-             ((longlong)pLVar6->mp_child_nodes + (uVar3 - 0x28));
-    if ((pLVar6 != (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0)
-       && (pLVar4 == (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)
+  for (r_memProfileNode_00 = (IWMemProfileNode *)r_memProfileNode->_padding_;
+      r_memProfileNode_00 != (IWMemProfileNode *)0x0;
+      r_memProfileNode_00 = (IWMemProfileNode *)r_memProfileNode_00->_padding_) {
+    uVar2 = FillInRecursiveSizes(this,r_memProfileNode_00);
+    pLVar5 = (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)
+             ((longlong)pLVar5->mp_child_nodes + (uVar2 - 0x28));
+    if ((pLVar5 != (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0)
+       && (pLVar3 == (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)
                      0x0)) {
-      pLVar4 = NewSizeNode(this,param_1);
+      pLVar3 = NewSizeNode(this,r_memProfileNode);
     }
   }
-  if (pLVar4 != (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0) {
-    pLVar5 = (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)
-             (pLVar4->m_value).size;
-    if (pLVar6 < pLVar5) {
+  if (pLVar3 != (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0) {
+    pLVar4 = (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)
+             (pLVar3->m_value).size;
+    if (pLVar5 < pLVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_dump_size_tree.cpp"
                          ,200,ASSERT_TYPE_ASSERT,"(sizeEntry.recursiveSize >= sizeEntry.size)","%s")
       ;
     }
-    (pLVar4->m_value).size = (ulong64)pLVar5;
-    (pLVar4->m_value).recursiveSize = (ulong64)pLVar6;
-    (pLVar4->m_value).numAllocs = (pLVar4->m_value).numAllocs;
-    *(undefined4 *)&(pLVar4->m_value).field_0x14 = *(undefined4 *)&(pLVar4->m_value).field_0x14;
+    (pLVar3->m_value).size = (ulong64)pLVar4;
+    (pLVar3->m_value).recursiveSize = (ulong64)pLVar5;
+    (pLVar3->m_value).numAllocs = (pLVar3->m_value).numAllocs;
+    *(undefined4 *)&(pLVar3->m_value).field_0x14 = *(undefined4 *)&(pLVar3->m_value).field_0x14;
   }
-  return (ulong64)pLVar6;
+  return (ulong64)pLVar5;
 }
 
 
@@ -325,7 +327,8 @@ LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEn
 void __thiscall
 LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry>_>::Insert
           (LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry>_>
-           *this,LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *param_1)
+           *this,LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry>
+                 *p_new_node)
 
 {
   LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar1;
@@ -346,19 +349,19 @@ LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEn
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1->mp_child_nodes[0] !=
+  if (p_new_node->mp_child_nodes[0] !=
       (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\lean_rb_tree.h",0xc6,
                        ASSERT_TYPE_ASSERT,"(p_new_node->GetChildNode( 0 ) == 0)","%s");
   }
-  if (param_1->mp_child_nodes[1] !=
+  if (p_new_node->mp_child_nodes[1] !=
       (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\lean_rb_tree.h",199,
                        ASSERT_TYPE_ASSERT,"(p_new_node->GetChildNode( 1 ) == 0)","%s");
   }
-  if (param_1->m_is_red == false) {
+  if (p_new_node->m_is_red == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\lean_rb_tree.h",200,
                        ASSERT_TYPE_ASSERT,"(p_new_node->IsRed())","%s");
@@ -370,7 +373,7 @@ LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEn
       pLVar5 = this->mp_root;
       if (pLVar5 == (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0
          ) {
-        this->mp_root = param_1;
+        this->mp_root = p_new_node;
       }
       else {
         local_80.mp_child_nodes[1] = pLVar5;
@@ -383,8 +386,8 @@ LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEn
           uVar8 = uVar7;
           if (pLVar5 == (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *
                         )0x0) {
-            pLVar10->mp_child_nodes[uVar8] = param_1;
-            pLVar6 = param_1;
+            pLVar10->mp_child_nodes[uVar8] = p_new_node;
+            pLVar6 = p_new_node;
           }
           else {
             pLVar6 = pLVar5;
@@ -438,7 +441,7 @@ LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEn
                ((longlong)pLVar11->mp_child_nodes + lVar4 + -0x28) = pLVar1;
             }
           }
-          pIVar2 = param_1->m_key;
+          pIVar2 = p_new_node->m_key;
           pIVar3 = pLVar6->m_key;
           if (pIVar2 == pIVar3) break;
           lVar4 = 0x28;
@@ -459,15 +462,15 @@ LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEn
           uVar13 = uVar8;
         }
         this->mp_root = local_80.mp_child_nodes[1];
-        param_1 = local_80.mp_child_nodes[1];
+        p_new_node = local_80.mp_child_nodes[1];
       }
-      param_1->m_is_red = false;
+      p_new_node->m_is_red = false;
       this->m_count = this->m_count + 1;
       return;
     }
-    if (param_1->m_key == pLVar5->m_key) break;
+    if (p_new_node->m_key == pLVar5->m_key) break;
     lVar4 = 0x28;
-    if (pLVar5->m_key < param_1->m_key) {
+    if (pLVar5->m_key < p_new_node->m_key) {
       lVar4 = 0x30;
     }
     pLVar5 = *(LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> **)
@@ -485,7 +488,7 @@ LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEn
 LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> * __thiscall
 LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry>_>::Find
           (LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry>_>
-           *this,IWMemProfileNode *param_1)
+           *this,IWMemProfileNode *find_key)
 
 {
   LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar1;
@@ -497,9 +500,9 @@ LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEn
     {
       return (LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *)0x0;
     }
-    if (param_1 == pLVar1->m_key) break;
+    if (find_key == pLVar1->m_key) break;
     lVar2 = 0x28;
-    if (pLVar1->m_key < param_1) {
+    if (pLVar1->m_key < find_key) {
       lVar2 = 0x30;
     }
     pLVar1 = *(LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> **)
@@ -515,15 +518,15 @@ LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> * __th
 LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry>_>::
 SingleRotation(LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry>_>
                *this,LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry>
-                     *param_1,bool param_2)
+                     *p_root,bool dir)
 
 {
   LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar1;
   
-  pLVar1 = param_1->mp_child_nodes[(ulonglong)param_2 ^ 1];
-  param_1->mp_child_nodes[(ulonglong)param_2 ^ 1] = pLVar1->mp_child_nodes[param_2];
-  pLVar1->mp_child_nodes[param_2] = param_1;
-  param_1->m_is_red = true;
+  pLVar1 = p_root->mp_child_nodes[(ulonglong)dir ^ 1];
+  p_root->mp_child_nodes[(ulonglong)dir ^ 1] = pLVar1->mp_child_nodes[dir];
+  pLVar1->mp_child_nodes[dir] = p_root;
+  p_root->m_is_red = true;
   pLVar1->m_is_red = false;
   return pLVar1;
 }
@@ -535,24 +538,24 @@ LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> * __th
 LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry>_>::
 DoubleRotation(LeanRBTree<LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry>_>
                *this,LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry>
-                     *param_1,bool param_2)
+                     *p_root,bool dir)
 
 {
   LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar1;
   LeanRBTreeNodePair<IWMemProfileNode_const_*,IWMemDumpSizeTree::SizeEntry> *pLVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)param_2 ^ 1;
-  pLVar1 = param_1->mp_child_nodes[uVar3];
-  pLVar2 = pLVar1->mp_child_nodes[param_2];
-  pLVar1->mp_child_nodes[param_2] = pLVar2->mp_child_nodes[uVar3];
+  uVar3 = (ulonglong)dir ^ 1;
+  pLVar1 = p_root->mp_child_nodes[uVar3];
+  pLVar2 = pLVar1->mp_child_nodes[dir];
+  pLVar1->mp_child_nodes[dir] = pLVar2->mp_child_nodes[uVar3];
   pLVar2->mp_child_nodes[uVar3] = pLVar1;
   pLVar1->m_is_red = true;
   pLVar2->m_is_red = false;
-  param_1->mp_child_nodes[uVar3] = pLVar2;
-  param_1->mp_child_nodes[uVar3] = pLVar2->mp_child_nodes[param_2];
-  pLVar2->mp_child_nodes[param_2] = param_1;
-  param_1->m_is_red = true;
+  p_root->mp_child_nodes[uVar3] = pLVar2;
+  p_root->mp_child_nodes[uVar3] = pLVar2->mp_child_nodes[dir];
+  pLVar2->mp_child_nodes[dir] = p_root;
+  p_root->m_is_red = true;
   pLVar2->m_is_red = false;
   return pLVar2;
 }

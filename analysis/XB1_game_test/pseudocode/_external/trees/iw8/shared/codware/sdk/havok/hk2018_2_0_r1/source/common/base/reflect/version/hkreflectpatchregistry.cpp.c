@@ -8,8 +8,8 @@ hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::ge
 
 {
   int iVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
   iVar1 = this->m_freeChainStart;
   if (iVar1 != -1) {
@@ -17,13 +17,13 @@ hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::ge
     return iVar1;
   }
   iVar1 = *(int *)&(this->m_valueChain).field_0x8;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_valueChain).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_valueChain).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,this,8);
-    uVar3 = *(uint *)&(this->m_valueChain).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_valueChain).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_valueChain).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,8);
+    uVar2 = *(uint *)&(this->m_valueChain).field_0x8;
   }
-  *(uint *)&(this->m_valueChain).field_0x8 = uVar3 + 1;
+  *(uint *)&(this->m_valueChain).field_0x8 = uVar2 + 1;
   return iVar1;
 }
 
@@ -37,8 +37,8 @@ getFreeIndex(hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,
 
 {
   int iVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
   iVar1 = this->m_freeChainStart;
   if (iVar1 != -1) {
@@ -46,13 +46,13 @@ getFreeIndex(hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,
     return iVar1;
   }
   iVar1 = *(int *)&(this->m_valueChain).field_0x8;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_valueChain).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_valueChain).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,this,8);
-    uVar3 = *(uint *)&(this->m_valueChain).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_valueChain).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_valueChain).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,8);
+    uVar2 = *(uint *)&(this->m_valueChain).field_0x8;
   }
-  *(uint *)&(this->m_valueChain).field_0x8 = uVar3 + 1;
+  *(uint *)&(this->m_valueChain).field_0x8 = uVar2 + 1;
   return iVar1;
 }
 
@@ -66,8 +66,8 @@ hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkCon
 
 {
   int iVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
   iVar1 = this->m_freeChainStart;
   if (iVar1 != -1) {
@@ -75,13 +75,13 @@ hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkCon
     return iVar1;
   }
   iVar1 = *(int *)&(this->m_valueChain).field_0x8;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_valueChain).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_valueChain).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,this,8);
-    uVar3 = *(uint *)&(this->m_valueChain).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_valueChain).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_valueChain).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,8);
+    uVar2 = *(uint *)&(this->m_valueChain).field_0x8;
   }
-  *(uint *)&(this->m_valueChain).field_0x8 = uVar3 + 1;
+  *(uint *)&(this->m_valueChain).field_0x8 = uVar2 + 1;
   return iVar1;
 }
 
@@ -92,14 +92,14 @@ hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkCon
 
 hkResult __cdecl
 hkSingletonUtil::initWith<hkReflect::Version::PatchRegistry,hkReflect::Version::PatchRegistry>
-          (hkRefPtr<hkReflect::Version::PatchRegistry> *param_1)
+          (hkRefPtr<hkReflect::Version::PatchRegistry> *ptr)
 
 {
   PatchRegistry *this;
   hkMemoryRouter *phVar1;
   PatchRegistry *pPVar2;
   
-  if (param_1->m_ptr == (PatchRegistry *)0x0) {
+  if (ptr->m_ptr == (PatchRegistry *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -111,12 +111,12 @@ hkSingletonUtil::initWith<hkReflect::Version::PatchRegistry,hkReflect::Version::
     else {
       pPVar2 = hkReflect::Version::PatchRegistry::PatchRegistry(pPVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (pPVar2 != this) {
       if (this != (PatchRegistry *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = pPVar2;
+      ptr->m_ptr = pPVar2;
     }
     return (hkResult)0;
   }
@@ -152,15 +152,14 @@ void __cdecl `dynamic_initializer_for_'hkReflect::Version::PatchRegistry::single
 
 int __thiscall
 hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::getFirstIndex
-          (hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *this,
-          int param_1)
+          (hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *this,int k)
 
 {
   ulong64 *puVar1;
   ulong64 local_res8 [2];
   ulong64 local_res18 [2];
   
-  local_res18[0] = (ulong64)param_1;
+  local_res18[0] = (ulong64)k;
   local_res8[0] = 0xffffffffffffffff;
   puVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
@@ -174,7 +173,7 @@ hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::ge
 int __thiscall
 hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>::
 getFirstIndex(hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>
-              *this,char *param_1)
+              *this,char *k)
 
 {
   ulong64 *puVar1;
@@ -182,7 +181,7 @@ getFirstIndex(hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int
   char *local_res10 [3];
   
   local_res8 = 0xffffffffffffffff;
-  local_res10[0] = param_1;
+  local_res10[0] = k;
   puVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_indexMap,(ulong64 *)local_res10,&local_res8);
@@ -195,7 +194,7 @@ getFirstIndex(hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int
 int __thiscall
 hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
 ::getFirstIndex(hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
-                *this,ulong64 param_1)
+                *this,ulong64 k)
 
 {
   ulong64 *puVar1;
@@ -203,7 +202,7 @@ hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkCon
   ulong64 local_res10 [3];
   
   local_res8 = 0xffffffffffffffff;
-  local_res10[0] = param_1;
+  local_res10[0] = k;
   puVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_indexMap,local_res10,&local_res8);
@@ -217,14 +216,14 @@ hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkCon
 
 hkResult __cdecl
 hkSingletonUtil::init<hkReflect::Version::PatchRegistry>
-          (hkRefPtr<hkReflect::Version::PatchRegistry> *param_1)
+          (hkRefPtr<hkReflect::Version::PatchRegistry> *ptr)
 
 {
   PatchRegistry *this;
   hkMemoryRouter *phVar1;
   PatchRegistry *pPVar2;
   
-  if (param_1->m_ptr == (PatchRegistry *)0x0) {
+  if (ptr->m_ptr == (PatchRegistry *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -236,12 +235,12 @@ hkSingletonUtil::init<hkReflect::Version::PatchRegistry>
     else {
       pPVar2 = hkReflect::Version::PatchRegistry::PatchRegistry(pPVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (pPVar2 != this) {
       if (this != (PatchRegistry *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = pPVar2;
+      ptr->m_ptr = pPVar2;
     }
     return (hkResult)0;
   }
@@ -253,8 +252,8 @@ hkSingletonUtil::init<hkReflect::Version::PatchRegistry>
 
 uint __thiscall
 hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::insert
-          (hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *this,
-          int param_1,int *param_2)
+          (hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *this,int k,
+          int *value)
 
 {
   int *piVar1;
@@ -262,12 +261,12 @@ hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::in
   int iVar3;
   uint uVar4;
   ulong64 *puVar5;
-  hkMemoryAllocator *phVar6;
+  hkMemoryAllocator *alloc;
   ulong64 local_res8;
   ulong64 local_res18;
   
   local_res8 = 0xffffffffffffffff;
-  local_res18 = (longlong)param_1;
+  local_res18 = (longlong)k;
   puVar5 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_indexMap,&local_res18,&local_res8);
@@ -275,13 +274,13 @@ hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::in
   iVar3 = getFreeIndex(this);
   local_res8 = (ulong64)iVar3;
   piVar1 = (int *)(*(longlong *)&this->m_valueChain + local_res8 * 8);
-  *piVar1 = *param_2;
+  *piVar1 = *value;
   piVar1[1] = (int)uVar2;
-  local_res18 = (longlong)param_1;
-  phVar6 = hkMemHeapAllocator();
+  local_res18 = (longlong)k;
+  alloc = hkMemHeapAllocator();
   uVar4 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->m_indexMap,phVar6,&local_res18,&local_res8);
+                      *)&this->m_indexMap,alloc,&local_res18,&local_res8);
   return uVar4;
 }
 
@@ -291,7 +290,7 @@ hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::in
 uint __thiscall
 hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>::
 insert(hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>
-       *this,char *param_1,int *param_2)
+       *this,char *k,int *value)
 
 {
   int *piVar1;
@@ -299,12 +298,12 @@ insert(hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkCont
   int iVar3;
   uint uVar4;
   ulong64 *puVar5;
-  hkMemoryAllocator *phVar6;
+  hkMemoryAllocator *alloc;
   ulong64 local_res8;
   char *local_res10;
   
   local_res8 = 0xffffffffffffffff;
-  local_res10 = param_1;
+  local_res10 = k;
   puVar5 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_indexMap,(ulong64 *)&local_res10,&local_res8);
@@ -312,13 +311,13 @@ insert(hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkCont
   iVar3 = getFreeIndex(this);
   local_res8 = (ulong64)iVar3;
   piVar1 = (int *)(*(longlong *)&this->m_valueChain + local_res8 * 8);
-  *piVar1 = *param_2;
+  *piVar1 = *value;
   piVar1[1] = (int)uVar2;
-  local_res10 = param_1;
-  phVar6 = hkMemHeapAllocator();
+  local_res10 = k;
+  alloc = hkMemHeapAllocator();
   uVar4 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->m_indexMap,phVar6,(ulong64 *)&local_res10,&local_res8);
+                      *)&this->m_indexMap,alloc,(ulong64 *)&local_res10,&local_res8);
   return uVar4;
 }
 
@@ -328,7 +327,7 @@ insert(hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkCont
 uint __thiscall
 hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
 ::insert(hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
-         *this,ulong64 param_1,int *param_2)
+         *this,ulong64 k,int *value)
 
 {
   int *piVar1;
@@ -336,12 +335,12 @@ hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkCon
   int iVar3;
   uint uVar4;
   ulong64 *puVar5;
-  hkMemoryAllocator *phVar6;
+  hkMemoryAllocator *alloc;
   ulong64 local_res8;
   ulong64 local_res10;
   
   local_res8 = 0xffffffffffffffff;
-  local_res10 = param_1;
+  local_res10 = k;
   puVar5 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_indexMap,&local_res10,&local_res8);
@@ -349,13 +348,13 @@ hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkCon
   iVar3 = getFreeIndex(this);
   local_res8 = (ulong64)iVar3;
   piVar1 = (int *)(*(longlong *)&this->m_valueChain + local_res8 * 8);
-  *piVar1 = *param_2;
+  *piVar1 = *value;
   piVar1[1] = (int)uVar2;
-  local_res10 = param_1;
-  phVar6 = hkMemHeapAllocator();
+  local_res10 = k;
+  alloc = hkMemHeapAllocator();
   uVar4 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->m_indexMap,phVar6,&local_res10,&local_res8);
+                      *)&this->m_indexMap,alloc,&local_res10,&local_res8);
   return uVar4;
 }
 
@@ -364,22 +363,22 @@ hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkCon
 
 hkResult __cdecl
 hkSingletonUtil::quit<hkReflect::Version::PatchRegistry>
-          (hkRefPtr<hkReflect::Version::PatchRegistry> *param_1)
+          (hkRefPtr<hkReflect::Version::PatchRegistry> *ptr)
 
 {
   PatchRegistry *this;
   PatchRegistry *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (PatchRegistry *)0x0;
   if (this != (PatchRegistry *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (PatchRegistry *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (PatchRegistry *)0x0;
+  ptr->m_ptr = (PatchRegistry *)0x0;
   if (this != (PatchRegistry *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -391,44 +390,45 @@ hkSingletonUtil::quit<hkReflect::Version::PatchRegistry>
 
 uint __cdecl
 `anonymous_namespace'::findPatchIndexInDependencies
-          (int param_1,int param_2,
-          hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *param_3,
-          hkPointerMap<int,int,hkContainerHeapAllocator> *param_4)
+          (int indexToFind,int startIndex,
+          hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *incoming,
+          hkPointerMap<int,int,hkContainerHeapAllocator> *done)
 
 {
+  int startIndex_00;
   int iVar1;
-  int iVar2;
-  uint uVar3;
-  Dummy *pDVar4;
-  hkMemoryAllocator *phVar5;
-  longlong lVar6;
+  uint uVar2;
+  Dummy *pDVar3;
+  hkMemoryAllocator *alloc;
+  longlong lVar4;
   ulong64 local_res20;
   ulong64 local_28 [2];
   
-  local_res20 = (longlong)param_2;
-  pDVar4 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
+  local_res20 = (longlong)startIndex;
+  pDVar3 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                      ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                       *)param_4,&local_res20);
-  if (*(int *)&(param_4->m_map).field_0xc < (int)pDVar4) {
+                       *)done,&local_res20);
+  if (*(int *)&(done->m_map).field_0xc < (int)pDVar3) {
     local_res20 = 0;
-    local_28[0] = (longlong)param_2;
-    phVar5 = hkMemHeapAllocator();
+    local_28[0] = (longlong)startIndex;
+    alloc = hkMemHeapAllocator();
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-               param_4,phVar5,local_28,&local_res20);
-    iVar2 = hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::
-            getFirstIndex(param_3,param_2);
-    if (iVar2 != -1) {
-      lVar6 = *(longlong *)&param_3->m_valueChain;
+               done,alloc,local_28,&local_res20);
+    iVar1 = hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::
+            getFirstIndex(incoming,startIndex);
+    if (iVar1 != -1) {
+      lVar4 = *(longlong *)&incoming->m_valueChain;
       do {
-        iVar1 = *(int *)((longlong)iVar2 * 8 + lVar6);
-        if ((param_1 == iVar1) ||
-           (uVar3 = findPatchIndexInDependencies(param_1,iVar1,param_3,param_4), uVar3 != 0)) {
+        startIndex_00 = *(int *)((longlong)iVar1 * 8 + lVar4);
+        if ((indexToFind == startIndex_00) ||
+           (uVar2 = findPatchIndexInDependencies(indexToFind,startIndex_00,incoming,done),
+           uVar2 != 0)) {
           return 1;
         }
-        lVar6 = *(longlong *)&param_3->m_valueChain;
-        iVar2 = *(int *)((longlong)iVar2 * 8 + 4 + lVar6);
-      } while (iVar2 != -1);
+        lVar4 = *(longlong *)&incoming->m_valueChain;
+        iVar1 = *(int *)((longlong)iVar1 * 8 + 4 + lVar4);
+      } while (iVar1 != -1);
     }
   }
   return 0;
@@ -452,60 +452,60 @@ void __cdecl _dynamic_initializer_for__s_debugLog__(void)
 
 int __cdecl
 `anonymous_namespace'::walkDependencies
-          (int param_1,hkArray<int,hkContainerHeapAllocator> *param_2,
-          hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *param_3,
-          int param_4,hkArray<int,hkContainerHeapAllocator> *param_5,
-          hkArray<hkReflect::Version::PatchInfo_const_*,hkContainerHeapAllocator> *param_6)
+          (int curIndex,hkArray<int,hkContainerHeapAllocator> *order,
+          hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *incoming,
+          int counter,hkArray<int,hkContainerHeapAllocator> *pending,
+          hkArray<hkReflect::Version::PatchInfo_const_*,hkContainerHeapAllocator> *patchInfos)
 
 {
   longlong lVar1;
+  int curIndex_00;
   int iVar2;
   int iVar3;
-  int iVar4;
-  hkMemoryAllocator *phVar5;
-  longlong lVar6;
-  uint uVar7;
+  hkMemoryAllocator *phVar4;
+  longlong lVar5;
+  uint uVar6;
   
-  lVar1 = (longlong)param_1 * 4;
-  if (*(int *)(*(longlong *)param_2 + (longlong)param_1 * 4) == -1) {
-    *(undefined4 *)(*(longlong *)param_2 + lVar1) = 0xfffffffe;
-    phVar5 = hkMemHeapAllocator();
-    uVar7 = *(uint *)&param_5->field_0x8;
-    if (uVar7 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar5,param_5,4);
-      uVar7 = *(uint *)&param_5->field_0x8;
+  lVar1 = (longlong)curIndex * 4;
+  if (*(int *)(*(longlong *)order + (longlong)curIndex * 4) == -1) {
+    *(undefined4 *)(*(longlong *)order + lVar1) = 0xfffffffe;
+    phVar4 = hkMemHeapAllocator();
+    uVar6 = *(uint *)&pending->field_0x8;
+    if (uVar6 == (*(uint *)&pending->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar4,pending,4);
+      uVar6 = *(uint *)&pending->field_0x8;
     }
-    *(int *)(*(longlong *)param_5 + (longlong)(int)uVar7 * 4) = param_1;
-    *(int *)&param_5->field_0x8 = *(int *)&param_5->field_0x8 + 1;
-    iVar4 = hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::
-            getFirstIndex(param_3,param_1);
-    if (iVar4 != -1) {
-      lVar6 = *(longlong *)&param_3->m_valueChain;
+    *(int *)(*(longlong *)pending + (longlong)(int)uVar6 * 4) = curIndex;
+    *(int *)&pending->field_0x8 = *(int *)&pending->field_0x8 + 1;
+    iVar3 = hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::
+            getFirstIndex(incoming,curIndex);
+    if (iVar3 != -1) {
+      lVar5 = *(longlong *)&incoming->m_valueChain;
       do {
-        iVar2 = *(int *)((longlong)iVar4 * 8 + lVar6);
-        iVar3 = *(int *)(*(longlong *)param_2 + (longlong)iVar2 * 4);
-        if (iVar3 == -2) {
-          phVar5 = hkMemHeapAllocator();
-          uVar7 = *(uint *)&param_5->field_0x8;
-          if (uVar7 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar5,param_5,4);
-            uVar7 = *(uint *)&param_5->field_0x8;
+        curIndex_00 = *(int *)((longlong)iVar3 * 8 + lVar5);
+        iVar2 = *(int *)(*(longlong *)order + (longlong)curIndex_00 * 4);
+        if (iVar2 == -2) {
+          phVar4 = hkMemHeapAllocator();
+          uVar6 = *(uint *)&pending->field_0x8;
+          if (uVar6 == (*(uint *)&pending->field_0xc & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar4,pending,4);
+            uVar6 = *(uint *)&pending->field_0x8;
           }
-          *(int *)(*(longlong *)param_5 + (longlong)(int)uVar7 * 4) = iVar2;
-          *(undefined4 *)&param_5->field_0x8 = *(undefined4 *)&param_5->field_0x8;
+          *(int *)(*(longlong *)pending + (longlong)(int)uVar6 * 4) = curIndex_00;
+          *(undefined4 *)&pending->field_0x8 = *(undefined4 *)&pending->field_0x8;
         }
-        else if (iVar3 == -1) {
-          param_4 = walkDependencies(iVar2,param_2,param_3,param_4,param_5,param_6);
+        else if (iVar2 == -1) {
+          counter = walkDependencies(curIndex_00,order,incoming,counter,pending,patchInfos);
         }
-        lVar6 = *(longlong *)&param_3->m_valueChain;
-        iVar4 = *(int *)((longlong)iVar4 * 8 + 4 + lVar6);
-      } while (iVar4 != -1);
+        lVar5 = *(longlong *)&incoming->m_valueChain;
+        iVar3 = *(int *)((longlong)iVar3 * 8 + 4 + lVar5);
+      } while (iVar3 != -1);
     }
-    *(int *)&param_5->field_0x8 = *(int *)&param_5->field_0x8 + -1;
-    *(int *)(*(longlong *)param_2 + lVar1) = param_4;
-    param_4 = param_4 + 1;
+    *(int *)&pending->field_0x8 = *(int *)&pending->field_0x8 + -1;
+    *(int *)(*(longlong *)order + lVar1) = counter;
+    counter = counter + 1;
   }
-  return param_4;
+  return counter;
 }
 
 
@@ -514,68 +514,67 @@ int __cdecl
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<_hkReflect::Version::PatchRegistry::recomputePatchDependencies_::__l2::IndexAndHash,<lambda_6d69b91848604a4d6b1ab4fba1538ac6>_>
-          (IndexAndHash *param_1,int param_2,int param_3,
-          <lambda_6d69b91848604a4d6b1ab4fba1538ac6> param_4)
+          (IndexAndHash *pArr,int d,int h,<lambda_6d69b91848604a4d6b1ab4fba1538ac6> cmpLess)
 
 {
   uint uVar1;
   IndexAndHash IVar2;
-  int iVar3;
-  uint *puVar4;
-  uint uVar5;
+  int d_00;
+  uint *puVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  int h_00;
   ulonglong uVar6;
-  int iVar7;
-  ulonglong uVar8;
-  ulonglong uVar9;
+  ulonglong uVar7;
   uint uStackX_c;
   
-  uVar9 = (ulonglong)param_2;
-  uVar6 = uVar9;
+  uVar7 = (ulonglong)d;
+  uVar5 = uVar7;
   do {
-    iVar3 = (int)uVar6;
-    uVar6 = uVar6 & 0xffffffff;
-    uStackX_c = param_1[(longlong)(iVar3 + param_3) >> 1].m_hash;
-    uVar8 = (longlong)param_3;
-    iVar7 = param_3;
+    d_00 = (int)uVar5;
+    uVar5 = uVar5 & 0xffffffff;
+    uStackX_c = pArr[(longlong)(d_00 + h) >> 1].m_hash;
+    uVar6 = (longlong)h;
+    h_00 = h;
     do {
-      uVar5 = (uint)uVar6;
-      puVar4 = &param_1[uVar9].m_hash;
-      uVar1 = param_1[uVar9].m_hash;
+      uVar4 = (uint)uVar5;
+      puVar3 = &pArr[uVar7].m_hash;
+      uVar1 = pArr[uVar7].m_hash;
       while (uVar1 < uStackX_c) {
-        uVar5 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar5;
-        puVar4 = puVar4 + 2;
-        uVar9 = uVar9 + 1;
-        uVar1 = *puVar4;
+        uVar4 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar4;
+        puVar3 = puVar3 + 2;
+        uVar7 = uVar7 + 1;
+        uVar1 = *puVar3;
       }
-      puVar4 = &param_1[uVar8].m_hash;
-      uVar1 = param_1[uVar8].m_hash;
+      puVar3 = &pArr[uVar6].m_hash;
+      uVar1 = pArr[uVar6].m_hash;
       while (uStackX_c < uVar1) {
-        iVar7 = iVar7 + -1;
-        puVar4 = puVar4 + -2;
-        uVar8 = uVar8 - 1;
-        uVar1 = *puVar4;
+        h_00 = h_00 + -1;
+        puVar3 = puVar3 + -2;
+        uVar6 = uVar6 - 1;
+        uVar1 = *puVar3;
       }
-      if ((longlong)uVar8 < (longlong)uVar9) break;
-      if (uVar8 != uVar9) {
-        IVar2 = param_1[uVar8];
-        param_1[uVar8] = param_1[uVar9];
-        param_1[uVar9] = IVar2;
+      if ((longlong)uVar6 < (longlong)uVar7) break;
+      if (uVar6 != uVar7) {
+        IVar2 = pArr[uVar6];
+        pArr[uVar6] = pArr[uVar7];
+        pArr[uVar7] = IVar2;
       }
-      iVar7 = iVar7 + -1;
-      uVar8 = uVar8 - 1;
-      uVar5 = uVar5 + 1;
-      uVar6 = (ulonglong)uVar5;
-      uVar9 = uVar9 + 1;
-    } while ((longlong)uVar9 <= (longlong)uVar8);
-    if (iVar3 < iVar7) {
+      h_00 = h_00 + -1;
+      uVar6 = uVar6 - 1;
+      uVar4 = uVar4 + 1;
+      uVar5 = (ulonglong)uVar4;
+      uVar7 = uVar7 + 1;
+    } while ((longlong)uVar7 <= (longlong)uVar6);
+    if (d_00 < h_00) {
       quickSortRecursive<_hkReflect::Version::PatchRegistry::recomputePatchDependencies_::__l2::IndexAndHash,<lambda_6d69b91848604a4d6b1ab4fba1538ac6>_>
-                (param_1,iVar3,iVar7,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar5) {
+    if (h <= (int)uVar4) {
       return;
     }
-    uVar6 = (ulonglong)uVar5;
+    uVar5 = (ulonglong)uVar4;
   } while( true );
 }
 
@@ -593,27 +592,27 @@ void __thiscall hkReflect::Version::PatchAdder::~PatchAdder(PatchAdder *this)
 
 // 142BDE980  hashPatch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:109)
 
-uint __cdecl `anonymous_namespace'::hashPatch(PatchInfo *param_1)
+uint __cdecl `anonymous_namespace'::hashPatch(PatchInfo *p)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1->newName != (char *)0x0) {
-    uVar1 = param_1->newVersion * -0x61c8864f;
+  if (p->newName != (char *)0x0) {
+    uVar1 = p->newVersion * -0x61c8864f;
     uVar2 = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 |
-            param_1->newVersion * -0x4f000000;
-    uVar1 = hkHash::computeFNV1Hash32(param_1->newName);
+            p->newVersion * -0x4f000000;
+    uVar1 = hkHash::computeFNV1Hash32(p->newName);
     return (uVar2 >> 2) + 0x9e3779b9 + uVar1 * 0x40 + uVar2 ^ uVar1;
   }
-  uVar1 = param_1->oldVersion * -0x61c8864f;
+  uVar1 = p->oldVersion * -0x61c8864f;
   uVar1 = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 |
-          param_1->oldVersion * -0x4f000000;
-  if (param_1->oldName == (char *)0x0) {
+          p->oldVersion * -0x4f000000;
+  if (p->oldName == (char *)0x0) {
     uVar2 = 0xffffffff;
   }
   else {
-    uVar2 = hkHash::computeFNV1Hash32(param_1->oldName);
+    uVar2 = hkHash::computeFNV1Hash32(p->oldName);
   }
   return (uVar1 >> 2) + 0x9e3779b9 + uVar2 * 0x40 + uVar1 ^ uVar2;
 }
@@ -640,27 +639,27 @@ hkReflect::Version::PatchRegistry::UidFromClassVersion::~UidFromClassVersion
 
 {
   uint uVar1;
-  Dummy *pDVar2;
-  void *pvVar3;
-  hkMemoryRouter *phVar4;
+  Dummy *it;
+  void *p;
+  hkMemoryRouter *phVar2;
   hkMemoryAllocator *this_00;
   
-  pDVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getIterator
-                     (&(this->m_cachedNames).m_map);
+  it = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getIterator
+                 (&(this->m_cachedNames).m_map);
   uVar1 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
-                    (&(this->m_cachedNames).m_map,pDVar2);
+                    (&(this->m_cachedNames).m_map,it);
   while (uVar1 != 0) {
-    pvVar3 = (void *)hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getValue
-                               (&(this->m_cachedNames).m_map,pDVar2);
-    phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar4 == (hkMemoryRouter *)0x0) {
-      phVar4 = hkMemoryRouter::s_fallbackRouter;
+    p = (void *)hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getValue
+                          (&(this->m_cachedNames).m_map,it);
+    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar2 == (hkMemoryRouter *)0x0) {
+      phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryRouter::easyFree(phVar4->m_heap,pvVar3);
-    pDVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getNext
-                       (&(this->m_cachedNames).m_map,pDVar2);
+    hkMemoryRouter::easyFree(phVar2->m_heap,p);
+    it = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getNext
+                   (&(this->m_cachedNames).m_map,it);
     uVar1 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
-                      (&(this->m_cachedNames).m_map,pDVar2);
+                      (&(this->m_cachedNames).m_map,it);
   }
   hkCriticalSection::~hkCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::
@@ -684,33 +683,33 @@ hkReflect::Version::PatchRegistry::UidFromClassVersion::~UidFromClassVersion
 
 ulong64 __thiscall
 hkReflect::Version::PatchRegistry::UidFromClassVersion::get
-          (UidFromClassVersion *this,char *param_1,int param_2)
+          (UidFromClassVersion *this,char *name,int ver)
 
 {
   undefined1 *puVar1;
-  char *pcVar2;
-  ulong64 uVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
+  char *key;
+  ulong64 uVar2;
+  hkMemoryAllocator *mem;
+  uint uVar3;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
-  pcVar2 = cache(this,param_1);
-  uVar3 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getOrInsert
+  key = cache(this,name);
+  uVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getOrInsert
                     ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this,
-                     (ulong64)pcVar2,(longlong)*(int *)&(this->m_names).field_0x8);
-  if ((int)uVar3 == *(int *)&(this->m_names).field_0x8) {
-    phVar4 = hkMemHeapAllocator();
-    uVar5 = *(uint *)&(this->m_names).field_0x8;
-    if (uVar5 == (*(uint *)&(this->m_names).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar4,&this->m_names,8);
-      uVar5 = *(uint *)&(this->m_names).field_0x8;
+                     (ulong64)key,(longlong)*(int *)&(this->m_names).field_0x8);
+  if ((int)uVar2 == *(int *)&(this->m_names).field_0x8) {
+    mem = hkMemHeapAllocator();
+    uVar3 = *(uint *)&(this->m_names).field_0x8;
+    if (uVar3 == (*(uint *)&(this->m_names).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_names,8);
+      uVar3 = *(uint *)&(this->m_names).field_0x8;
     }
-    *(char **)(*(longlong *)&this->m_names + (longlong)(int)uVar5 * 8) = pcVar2;
+    *(char **)(*(longlong *)&this->m_names + (longlong)(int)uVar3 * 8) = key;
     puVar1 = &(this->m_names).field_0x8;
     *(int *)puVar1 = *(int *)puVar1 + 1;
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
-  return (longlong)param_2 << 0x20 | uVar3 & 0xffffffff;
+  return (longlong)ver << 0x20 | uVar2 & 0xffffffff;
 }
 
 
@@ -718,13 +717,13 @@ hkReflect::Version::PatchRegistry::UidFromClassVersion::get
 
 char * __thiscall
 hkReflect::Version::PatchRegistry::UidFromClassVersion::getName
-          (UidFromClassVersion *this,ulong64 param_1)
+          (UidFromClassVersion *this,ulong64 uid)
 
 {
   char *pcVar1;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
-  pcVar1 = *(char **)(*(longlong *)&this->m_names + (longlong)(int)param_1 * 8);
+  pcVar1 = *(char **)(*(longlong *)&this->m_names + (longlong)(int)uid * 8);
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
   return pcVar1;
 }
@@ -734,37 +733,36 @@ hkReflect::Version::PatchRegistry::UidFromClassVersion::getName
 
 int __thiscall
 hkReflect::Version::PatchRegistry::UidFromClassVersion::getVersion
-          (UidFromClassVersion *this,ulong64 param_1)
+          (UidFromClassVersion *this,ulong64 uid)
 
 {
-  return (int)(param_1 >> 0x20);
+  return (int)(uid >> 0x20);
 }
 
 
 // 142BDDAF0  cache  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:179)
 
 char * __thiscall
-hkReflect::Version::PatchRegistry::UidFromClassVersion::cache
-          (UidFromClassVersion *this,char *param_1)
+hkReflect::Version::PatchRegistry::UidFromClassVersion::cache(UidFromClassVersion *this,char *name)
 
 {
-  char *pcVar1;
+  char *key;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
-  if (param_1 == (char *)0x0) {
-    pcVar1 = (char *)0x0;
+  if (name == (char *)0x0) {
+    key = (char *)0x0;
   }
   else {
-    pcVar1 = (char *)hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getWithDefault
-                               (&(this->m_cachedNames).m_map,(ulong64)param_1,0);
-    if (pcVar1 == (char *)0x0) {
-      pcVar1 = hkString::strDup(param_1);
+    key = (char *)hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getWithDefault
+                            (&(this->m_cachedNames).m_map,(ulong64)name,0);
+    if (key == (char *)0x0) {
+      key = hkString::strDup(name);
       hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert
-                (&(this->m_cachedNames).m_map,(ulong64)pcVar1,(ulong64)pcVar1);
+                (&(this->m_cachedNames).m_map,(ulong64)key,(ulong64)key);
     }
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
-  return pcVar1;
+  return key;
 }
 
 
@@ -897,22 +895,22 @@ void __thiscall hkReflect::Version::PatchRegistry::~PatchRegistry(PatchRegistry 
 // 142BDCED0  addPatchAndInvalidate  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:215)
 
 void __thiscall
-hkReflect::Version::PatchRegistry::addPatchAndInvalidate(PatchRegistry *this,PatchInfo *param_1)
+hkReflect::Version::PatchRegistry::addPatchAndInvalidate(PatchRegistry *this,PatchInfo *p)
 
 {
   undefined1 *puVar1;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
+  hkMemoryAllocator *mem;
   
-  uVar2 = isValidPatch(param_1);
+  uVar2 = isValidPatch(p);
   if (uVar2 != 0) {
-    phVar3 = hkMemHeapAllocator();
+    mem = hkMemHeapAllocator();
     uVar2 = *(uint *)&(this->m_patchInfos).field_0x8;
     if (uVar2 == (*(uint *)&(this->m_patchInfos).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,&this->m_patchInfos,8);
+      hkArrayUtil::_reserveMore(mem,&this->m_patchInfos,8);
       uVar2 = *(uint *)&(this->m_patchInfos).field_0x8;
     }
-    *(PatchInfo **)(*(longlong *)&this->m_patchInfos + (longlong)(int)uVar2 * 8) = param_1;
+    *(PatchInfo **)(*(longlong *)&this->m_patchInfos + (longlong)(int)uVar2 * 8) = p;
     puVar1 = &(this->m_patchInfos).field_0x8;
     *(int *)puVar1 = *(int *)puVar1 + 1;
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::clear
@@ -928,7 +926,7 @@ hkReflect::Version::PatchRegistry::addPatchAndInvalidate(PatchRegistry *this,Pat
 // 142BE04E0  removePatchAndInvalidate  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:248)
 
 void __thiscall
-hkReflect::Version::PatchRegistry::removePatchAndInvalidate(PatchRegistry *this,PatchInfo *param_1)
+hkReflect::Version::PatchRegistry::removePatchAndInvalidate(PatchRegistry *this,PatchInfo *p)
 
 {
   undefined8 *puVar1;
@@ -941,17 +939,17 @@ hkReflect::Version::PatchRegistry::removePatchAndInvalidate(PatchRegistry *this,
   longlong lVar8;
   bool bVar9;
   
-  uVar4 = isValidPatch(param_1);
+  uVar4 = isValidPatch(p);
   if (uVar4 != 0) {
     iVar7 = 0;
     if (0 < *(int *)&(this->m_patchInfos).field_0x8) {
       lVar8 = 0;
       do {
         puVar1 = *(undefined8 **)(lVar8 + *(longlong *)&this->m_patchInfos);
-        if ((*(int *)(puVar1 + 2) == param_1->oldVersion) &&
-           (*(int *)((longlong)puVar1 + 0x14) == param_1->newVersion)) {
+        if ((*(int *)(puVar1 + 2) == p->oldVersion) &&
+           (*(int *)((longlong)puVar1 + 0x14) == p->newVersion)) {
           pcVar2 = (char *)*puVar1;
-          pcVar3 = param_1->oldName;
+          pcVar3 = p->oldName;
           if ((pcVar2 == (char *)0x0) || (pcVar3 == (char *)0x0)) {
             bVar9 = pcVar2 == pcVar3;
           }
@@ -961,7 +959,7 @@ hkReflect::Version::PatchRegistry::removePatchAndInvalidate(PatchRegistry *this,
           }
           if (bVar9) {
             pcVar2 = (char *)puVar1[1];
-            pcVar3 = param_1->newName;
+            pcVar3 = p->newName;
             if ((pcVar2 == (char *)0x0) || (pcVar3 == (char *)0x0)) {
               bVar9 = pcVar2 == pcVar3;
             }
@@ -998,27 +996,27 @@ hkReflect::Version::PatchRegistry::removePatchAndInvalidate(PatchRegistry *this,
 
 // 142BDEC60  isValidPatch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:270)
 
-uint __cdecl hkReflect::Version::PatchRegistry::isValidPatch(PatchInfo *param_1)
+uint __cdecl hkReflect::Version::PatchRegistry::isValidPatch(PatchInfo *patch)
 
 {
   char *pcVar1;
   
-  if (param_1->oldVersion == -1) {
-    if (param_1->oldName != (char *)0x0) {
+  if (patch->oldVersion == -1) {
+    if (patch->oldName != (char *)0x0) {
       return 0;
     }
-    if (param_1->newVersion == -1) {
+    if (patch->newVersion == -1) {
       return 0;
     }
-    pcVar1 = param_1->newName;
+    pcVar1 = patch->newName;
   }
   else {
-    pcVar1 = param_1->oldName;
-    if (param_1->newVersion == -1) {
+    pcVar1 = patch->oldName;
+    if (patch->newVersion == -1) {
       if (pcVar1 == (char *)0x0) {
         return 0;
       }
-      if (param_1->newName == (char *)0x0) {
+      if (patch->newName == (char *)0x0) {
         return 1;
       }
       return 0;
@@ -1050,40 +1048,40 @@ hkResult __thiscall
 hkReflect::Version::PatchRegistry::recomputePatchDependencies(PatchRegistry *this)
 
 {
-  hkArray<hkReflect::Version::PatchInfo_const_*,hkContainerHeapAllocator> *phVar1;
+  hkArray<hkReflect::Version::PatchInfo_const_*,hkContainerHeapAllocator> *array;
   hkStringMap<int,hkContainerHeapAllocator> *this_00;
-  int *piVar2;
-  int iVar3;
-  undefined4 uVar4;
-  PatchInfo *pPVar5;
-  undefined8 *puVar6;
-  undefined8 *puVar7;
-  IndexAndHash *pIVar8;
-  uint uVar9;
-  int iVar10;
-  int iVar11;
-  ulong64 uVar12;
-  Dummy *pDVar13;
-  hkMemoryAllocator *phVar14;
-  Pair *pPVar15;
-  ulong64 *puVar16;
-  void *pvVar17;
+  int *piVar1;
+  int iVar2;
+  undefined4 uVar3;
+  PatchInfo *patch;
+  undefined8 *puVar4;
+  undefined8 *puVar5;
+  IndexAndHash *pIVar6;
+  uint uVar7;
+  int iVar8;
+  int iVar9;
+  ulong64 uVar10;
+  Dummy *pDVar11;
+  hkMemoryAllocator *phVar12;
+  Pair *pPVar13;
+  ulong64 *puVar14;
+  void *pvVar15;
   undefined4 *in_RDX;
-  char *pcVar18;
-  int iVar19;
+  char *pcVar16;
+  int iVar17;
   hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *this_01;
-  uint uVar20;
-  ulong64 uVar21;
-  longlong lVar22;
-  ulonglong uVar23;
-  ulonglong uVar24;
-  undefined4 *puVar25;
-  uint uVar26;
-  ulonglong uVar27;
-  ulonglong uVar28;
+  uint uVar18;
+  ulong64 uVar19;
+  longlong lVar20;
+  ulonglong uVar21;
+  ulonglong uVar22;
+  undefined4 *puVar23;
+  uint uVar24;
+  ulonglong uVar25;
+  ulonglong uVar26;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this_02;
-  PatchRegistry *pPVar29;
-  UidFromClassVersion *pUVar30;
+  PatchRegistry *pPVar27;
+  UidFromClassVersion *pUVar28;
   PatchRegistry *local_res8;
   undefined4 *local_res10;
   undefined8 local_res18;
@@ -1122,10 +1120,10 @@ hkReflect::Version::PatchRegistry::recomputePatchDependencies(PatchRegistry *thi
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> local_70;
   ulong64 local_58 [3];
   
-  pUVar30 = this->m_uidFromClassVersion;
+  pUVar28 = this->m_uidFromClassVersion;
   local_98 = (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              &this->m_patchIndexFromUid;
-  iVar19 = 0;
+  iVar17 = 0;
   local_12c = 0x80000000;
   local_138 = (void *)0x0;
   local_130 = 0;
@@ -1140,7 +1138,7 @@ hkReflect::Version::PatchRegistry::recomputePatchDependencies(PatchRegistry *thi
   local_178._12_8_ = 0xffffffffffffffff;
   local_res8 = this;
   local_res10 = in_RDX;
-  local_78 = pUVar30;
+  local_78 = pUVar28;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::clear(local_98);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::clear
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
@@ -1148,131 +1146,131 @@ hkReflect::Version::PatchRegistry::recomputePatchDependencies(PatchRegistry *thi
   local_res18 = (ulonglong)local_res18._4_4_ << 0x20;
   if (0 < *(int *)&(this->m_patchInfos).field_0x8) {
     do {
-      uVar21 = (ulong64)iVar19;
-      pPVar5 = *(PatchInfo **)(*(longlong *)&this->m_patchInfos + uVar21 * 8);
-      if (pPVar5 != (PatchInfo *)0x0) {
-        uVar9 = isValidPatch(pPVar5);
-        if (uVar9 == 0) {
+      uVar19 = (ulong64)iVar17;
+      patch = *(PatchInfo **)(*(longlong *)&this->m_patchInfos + uVar19 * 8);
+      if (patch != (PatchInfo *)0x0) {
+        uVar7 = isValidPatch(patch);
+        if (uVar7 == 0) {
           *local_res10 = 0x80040200;
-          phVar14 = hkMemHeapAllocator();
+          phVar12 = hkMemHeapAllocator();
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
           clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                              *)local_178,phVar14);
+                              *)local_178,phVar12);
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
           ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)local_178);
-          phVar14 = hkMemHeapAllocator();
-          puVar25 = local_res10;
+          phVar12 = hkMemHeapAllocator();
+          puVar23 = local_res10;
           goto LAB_142bdff7b;
         }
-        if (pPVar5->oldVersion == -1) {
-          uVar12 = UidFromClassVersion::get
-                             (this->m_uidFromClassVersion,pPVar5->newName,pPVar5->newVersion);
-          local_res20 = uVar12;
-          pDVar13 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
+        if (patch->oldVersion == -1) {
+          uVar10 = UidFromClassVersion::get
+                             (this->m_uidFromClassVersion,patch->newName,patch->newVersion);
+          local_res20 = uVar10;
+          pDVar11 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                     ::findKey((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                                *)&this->m_classAddedPatchIndexFromUid,&local_res20);
-          if ((int)pDVar13 <= *(int *)&(this->m_classAddedPatchIndexFromUid).m_map.field_0xc) {
+          if ((int)pDVar11 <= *(int *)&(this->m_classAddedPatchIndexFromUid).m_map.field_0xc) {
             *local_res10 = 0x80040200;
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                                *)local_178,phVar14);
+                                *)local_178,phVar12);
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)local_178);
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             local_188._8_4_ = 0;
             if (-1 < (int)local_188._12_4_) {
               hkMemoryAllocator::bufFree2
-                        (phVar14,(void *)local_188._0_8_,8,local_188._12_4_ & 0x3fffffff);
+                        (phVar12,(void *)local_188._0_8_,8,local_188._12_4_ & 0x3fffffff);
             }
             local_188._0_8_ = 0;
             local_188._12_4_ = 0x80000000;
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                                *)local_128,phVar14);
+                                *)local_128,phVar12);
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)local_128);
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             goto LAB_142bdffd4;
           }
-          local_res20 = uVar21;
-          local_b0 = uVar12;
-          phVar14 = hkMemHeapAllocator();
+          local_res20 = uVar19;
+          local_b0 = uVar10;
+          phVar12 = hkMemHeapAllocator();
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->m_classAddedPatchIndexFromUid,phVar14,&local_b0,&local_res20);
+                      *)&this->m_classAddedPatchIndexFromUid,phVar12,&local_b0,&local_res20);
         }
         else {
-          uVar12 = UidFromClassVersion::get
-                             (this->m_uidFromClassVersion,pPVar5->oldName,pPVar5->oldVersion);
-          local_res20 = uVar12;
-          pDVar13 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
+          uVar10 = UidFromClassVersion::get
+                             (this->m_uidFromClassVersion,patch->oldName,patch->oldVersion);
+          local_res20 = uVar10;
+          pDVar11 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                     ::findKey((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                                *)&this->m_patchIndexFromUid,&local_res20);
-          if ((int)pDVar13 <= *(int *)&(this->m_patchIndexFromUid).m_map.field_0xc) {
+          if ((int)pDVar11 <= *(int *)&(this->m_patchIndexFromUid).m_map.field_0xc) {
             *local_res10 = 0x80040200;
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                                *)local_178,phVar14);
+                                *)local_178,phVar12);
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)local_178);
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             local_188._8_4_ = 0;
             if (-1 < (int)local_188._12_4_) {
               hkMemoryAllocator::bufFree2
-                        (phVar14,(void *)local_188._0_8_,8,local_188._12_4_ & 0x3fffffff);
+                        (phVar12,(void *)local_188._0_8_,8,local_188._12_4_ & 0x3fffffff);
             }
             local_188._0_8_ = 0;
             local_188._12_4_ = 0x80000000;
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                                *)local_128,phVar14);
+                                *)local_128,phVar12);
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)local_128);
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             goto LAB_142bdffd4;
           }
-          local_res20 = uVar21;
-          local_b0 = uVar12;
-          phVar14 = hkMemHeapAllocator();
+          local_res20 = uVar19;
+          local_b0 = uVar10;
+          phVar12 = hkMemHeapAllocator();
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->m_patchIndexFromUid,phVar14,&local_b0,&local_res20);
-          if ((pPVar5->newVersion == -1) ||
-             ((pPVar5->newName != (char *)0x0 &&
-              (iVar10 = hkString::strCmp(pPVar5->oldName,pPVar5->newName), iVar10 != 0)))) {
+                      *)&this->m_patchIndexFromUid,phVar12,&local_b0,&local_res20);
+          if ((patch->newVersion == -1) ||
+             ((patch->newName != (char *)0x0 &&
+              (iVar8 = hkString::strCmp(patch->oldName,patch->newName), iVar8 != 0)))) {
             hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>
             ::insert((hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>
-                      *)local_188,pPVar5->oldName,(int *)&local_res18);
+                      *)local_188,patch->oldName,(int *)&local_res18);
           }
         }
-        if (pPVar5->newVersion != -1) {
-          pcVar18 = pPVar5->newName;
-          if (pcVar18 == (char *)0x0) {
-            pcVar18 = pPVar5->oldName;
+        if (patch->newVersion != -1) {
+          pcVar16 = patch->newName;
+          if (pcVar16 == (char *)0x0) {
+            pcVar16 = patch->oldName;
           }
-          uVar21 = UidFromClassVersion::get(pUVar30,pcVar18,pPVar5->newVersion);
+          uVar19 = UidFromClassVersion::get(pUVar28,pcVar16,patch->newVersion);
           hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
           ::insert((hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
-                    *)&local_138,uVar21,(int *)&local_res18);
+                    *)&local_138,uVar19,(int *)&local_res18);
         }
       }
-      iVar19 = iVar19 + 1;
-      local_res18 = CONCAT44(local_res18._4_4_,iVar19);
-    } while (iVar19 < *(int *)&(this->m_patchInfos).field_0x8);
+      iVar17 = iVar17 + 1;
+      local_res18 = CONCAT44(local_res18._4_4_,iVar17);
+    } while (iVar17 < *(int *)&(this->m_patchInfos).field_0x8);
   }
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>(&local_70,local_res8._0_1_);
@@ -1293,518 +1291,517 @@ hkReflect::Version::PatchRegistry::recomputePatchDependencies(PatchRegistry *thi
   if (0 < *(int *)&(this->m_patchInfos).field_0x8) {
     local_b0 = 0;
     do {
-      puVar6 = *(undefined8 **)(local_b0 + *(longlong *)&this->m_patchInfos);
-      pcVar18 = (char *)*puVar6;
-      iVar19 = *(int *)(puVar6 + 2);
-      if (iVar19 == -1) {
-        pcVar18 = (char *)puVar6[1];
-        iVar19 = *(int *)((longlong)puVar6 + 0x14);
-        if ((pcVar18 == (char *)0x0) || (iVar19 == -1)) {
+      puVar4 = *(undefined8 **)(local_b0 + *(longlong *)&this->m_patchInfos);
+      pcVar16 = (char *)*puVar4;
+      iVar17 = *(int *)(puVar4 + 2);
+      if (iVar17 == -1) {
+        pcVar16 = (char *)puVar4[1];
+        iVar17 = *(int *)((longlong)puVar4 + 0x14);
+        if ((pcVar16 == (char *)0x0) || (iVar17 == -1)) {
           *local_res10 = 0x80040200;
-          local_80 = pcVar18;
-          phVar14 = hkMemHeapAllocator();
+          local_80 = pcVar16;
+          phVar12 = hkMemHeapAllocator();
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
           clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                              *)local_f0,phVar14);
+                              *)local_f0,phVar12);
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
           ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)local_f0);
-          phVar14 = hkMemHeapAllocator();
+          phVar12 = hkMemHeapAllocator();
           local_100._8_4_ = 0;
           if (-1 < (int)local_100._12_4_) {
             hkMemoryAllocator::bufFree2
-                      (phVar14,(void *)local_100._0_8_,8,local_100._12_4_ & 0x3fffffff);
+                      (phVar12,(void *)local_100._0_8_,8,local_100._12_4_ & 0x3fffffff);
           }
           local_100._0_8_ = 0;
           local_100._12_4_ = 0x80000000;
-          phVar14 = hkMemHeapAllocator();
+          phVar12 = hkMemHeapAllocator();
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
           clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                              *)local_c8,phVar14);
+                              *)local_c8,phVar12);
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
           ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)local_c8);
-          phVar14 = hkMemHeapAllocator();
+          phVar12 = hkMemHeapAllocator();
           local_d8._8_4_ = 0;
           if (-1 < (int)local_d8._12_4_) {
             hkMemoryAllocator::bufFree2
-                      (phVar14,(void *)local_d8._0_8_,8,local_d8._12_4_ & 0x3fffffff);
+                      (phVar12,(void *)local_d8._0_8_,8,local_d8._12_4_ & 0x3fffffff);
           }
           local_d8._0_8_ = 0;
           local_d8._12_4_ = 0x80000000;
           hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::
           ~hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>(&local_70);
-          phVar14 = hkMemHeapAllocator();
+          phVar12 = hkMemHeapAllocator();
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
           clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                              *)local_178,phVar14);
+                              *)local_178,phVar12);
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
           ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)local_178);
-          phVar14 = hkMemHeapAllocator();
+          phVar12 = hkMemHeapAllocator();
           local_188._8_4_ = 0;
           if (-1 < (int)local_188._12_4_) {
             hkMemoryAllocator::bufFree2
-                      (phVar14,(void *)local_188._0_8_,8,local_188._12_4_ & 0x3fffffff);
+                      (phVar12,(void *)local_188._0_8_,8,local_188._12_4_ & 0x3fffffff);
           }
           local_188._0_8_ = 0;
           local_188._12_4_ = 0x80000000;
-          phVar14 = hkMemHeapAllocator();
+          phVar12 = hkMemHeapAllocator();
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
           clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                              *)local_128,phVar14);
+                              *)local_128,phVar12);
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
           ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)local_128);
-          phVar14 = hkMemHeapAllocator();
+          phVar12 = hkMemHeapAllocator();
           goto LAB_142bdffd4;
         }
       }
-      local_80 = pcVar18;
-      pPVar15 = (Pair *)UidFromClassVersion::get(pUVar30,pcVar18,iVar19);
+      local_80 = pcVar16;
+      pPVar13 = (Pair *)UidFromClassVersion::get(pUVar28,pcVar16,iVar17);
       local_res20 = 0xffffffffffffffff;
-      local_150 = pPVar15;
-      local_90.m_elem = pPVar15;
-      if (*(int *)(puVar6 + 2) == -1) {
-        puVar16 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+      local_150 = pPVar13;
+      local_90.m_elem = pPVar13;
+      if (*(int *)(puVar4 + 2) == -1) {
+        puVar14 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
                   getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                                   *)&this->m_classAddedPatchIndexFromUid,&local_150,&local_res20);
-        iVar19 = (int)*puVar16;
-        local_res20 = CONCAT44(local_res20._4_4_,iVar19);
+        iVar17 = (int)*puVar14;
+        local_res20 = CONCAT44(local_res20._4_4_,iVar17);
       }
       else {
-        puVar16 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+        puVar14 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
                   getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                                   *)&this->m_patchIndexFromUid,&local_150,&local_res20);
-        iVar19 = (int)*puVar16;
-        local_res20 = CONCAT44(local_res20._4_4_,iVar19);
-        for (iVar10 = hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
-                      ::getFirstIndex((hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
-                                       *)&local_138,(ulong64)pPVar15); iVar10 != -1;
-            iVar10 = *(int *)((longlong)local_138 + (longlong)iVar10 * 8 + 4)) {
+        iVar17 = (int)*puVar14;
+        local_res20 = CONCAT44(local_res20._4_4_,iVar17);
+        for (iVar8 = hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
+                     ::getFirstIndex((hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
+                                      *)&local_138,(ulong64)pPVar13); iVar8 != -1;
+            iVar8 = *(int *)((longlong)local_138 + (longlong)iVar8 * 8 + 4)) {
           local_150._4_4_ = (undefined4)((ulonglong)local_150 >> 0x20);
           local_150 = (Pair *)CONCAT44(local_150._4_4_,
-                                       *(undefined4 *)((longlong)local_138 + (longlong)iVar10 * 8));
+                                       *(undefined4 *)((longlong)local_138 + (longlong)iVar8 * 8));
           hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::insert
                     ((hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *
-                     )local_d8,iVar19,(int *)&local_150);
+                     )local_d8,iVar17,(int *)&local_150);
         }
       }
-      pUVar30 = local_78;
-      iVar10 = 0;
-      if (0 < *(int *)(puVar6 + 4)) {
-        lVar22 = 0;
+      pUVar28 = local_78;
+      iVar8 = 0;
+      if (0 < *(int *)(puVar4 + 4)) {
+        lVar20 = 0;
         do {
-          if ((*(int *)(lVar22 + puVar6[3]) == 7) &&
-             (puVar7 = *(undefined8 **)(lVar22 + 8 + puVar6[3]), puVar7 != (undefined8 *)0x0)) {
-            uVar21 = UidFromClassVersion::get(pUVar30,(char *)*puVar7,*(int *)(puVar7 + 1));
+          if ((*(int *)(lVar20 + puVar4[3]) == 7) &&
+             (puVar5 = *(undefined8 **)(lVar20 + 8 + puVar4[3]), puVar5 != (undefined8 *)0x0)) {
+            uVar19 = UidFromClassVersion::get(pUVar28,(char *)*puVar5,*(int *)(puVar5 + 1));
             local_150 = (Pair *)0xffffffffffffffff;
-            local_58[0] = uVar21;
-            puVar16 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
+            local_58[0] = uVar19;
+            puVar14 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       ::getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                                         *)&this->m_patchIndexFromUid,local_58,&local_150);
-            if ((int)*puVar16 != -1) {
+            if ((int)*puVar14 != -1) {
               hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::insert
                         ((hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>
-                          *)local_d8,(int)*puVar16,(int *)&local_res20);
+                          *)local_d8,(int)*puVar14,(int *)&local_res20);
             }
-            if (*(int *)(puVar6 + 2) != -1) {
-              iVar11 = hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
-                       ::getFirstIndex((hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
-                                        *)&local_138,uVar21);
-              pvVar17 = local_138;
-              for (; iVar11 != -1; iVar11 = *(int *)((longlong)pvVar17 + (longlong)iVar11 * 8 + 4))
-              {
-                iVar3 = *(int *)((longlong)pvVar17 + (longlong)iVar11 * 8);
+            if (*(int *)(puVar4 + 2) != -1) {
+              iVar9 = hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
+                      ::getFirstIndex((hkSerializeMultiMap<unsigned___int64,int,hkPointerMap<unsigned___int64,int,hkContainerHeapAllocator>_>
+                                       *)&local_138,uVar19);
+              pvVar15 = local_138;
+              for (; iVar9 != -1; iVar9 = *(int *)((longlong)pvVar15 + (longlong)iVar9 * 8 + 4)) {
+                iVar2 = *(int *)((longlong)pvVar15 + (longlong)iVar9 * 8);
                 local_150._4_4_ = (undefined4)((ulonglong)local_150 >> 0x20);
-                local_150 = (Pair *)CONCAT44(local_150._4_4_,iVar3);
-                if (*(char *)(*(longlong *)(*(longlong *)&this->m_patchInfos + (longlong)iVar3 * 8)
+                local_150 = (Pair *)CONCAT44(local_150._4_4_,iVar2);
+                if (*(char *)(*(longlong *)(*(longlong *)&this->m_patchInfos + (longlong)iVar2 * 8)
                              + 0x25) == '\0') {
                   hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::
                   insert((hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>
-                          *)local_d8,iVar19,(int *)&local_150);
-                  pvVar17 = local_138;
+                          *)local_d8,iVar17,(int *)&local_150);
+                  pvVar15 = local_138;
                 }
               }
             }
           }
-          iVar10 = iVar10 + 1;
-          lVar22 = lVar22 + 0x10;
-          pPVar15 = local_90.m_elem;
-          pcVar18 = local_80;
-        } while (iVar10 < *(int *)(puVar6 + 4));
+          iVar8 = iVar8 + 1;
+          lVar20 = lVar20 + 0x10;
+          pPVar13 = local_90.m_elem;
+          pcVar16 = local_80;
+        } while (iVar8 < *(int *)(puVar4 + 4));
       }
-      if (((*(int *)(puVar6 + 2) == -1) &&
-          (iVar10 = hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>
-                    ::getFirstIndex((hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>
-                                     *)local_188,pcVar18), iVar10 != -1)) &&
-         (iVar10 = hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>
+      if (((*(int *)(puVar4 + 2) == -1) &&
+          (iVar8 = hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>
                    ::getFirstIndex((hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>
-                                    *)local_188,pcVar18), iVar10 != -1)) {
-        iVar11 = findLastPatchIndexForUid(this,(ulong64)pPVar15,0);
-        if (iVar11 == -1) {
-          uVar21 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getWithDefault
-                             (&local_70,(ulong64)pcVar18,0xffffffffffffffff);
-          if ((int)uVar21 != -1) {
+                                    *)local_188,pcVar16), iVar8 != -1)) &&
+         (iVar8 = hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>
+                  ::getFirstIndex((hkSerializeMultiMap<char_const_*,int,hkPointerMap<char_const_*,int,hkContainerHeapAllocator>_>
+                                   *)local_188,pcVar16), iVar8 != -1)) {
+        iVar9 = findLastPatchIndexForUid(this,(ulong64)pPVar13,0);
+        if (iVar9 == -1) {
+          uVar19 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getWithDefault
+                             (&local_70,(ulong64)pcVar16,0xffffffffffffffff);
+          if ((int)uVar19 != -1) {
             *local_res10 = 0x80040200;
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                                *)local_f0,phVar14);
+                                *)local_f0,phVar12);
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)local_f0);
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             local_100._8_4_ = 0;
             if (-1 < (int)local_100._12_4_) {
               hkMemoryAllocator::bufFree2
-                        (phVar14,(void *)local_100._0_8_,8,local_100._12_4_ & 0x3fffffff);
+                        (phVar12,(void *)local_100._0_8_,8,local_100._12_4_ & 0x3fffffff);
             }
             local_100._0_8_ = 0;
             local_100._12_4_ = 0x80000000;
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                                *)local_c8,phVar14);
+                                *)local_c8,phVar12);
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)local_c8);
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             local_d8._8_4_ = 0;
             if (-1 < (int)local_d8._12_4_) {
               hkMemoryAllocator::bufFree2
-                        (phVar14,(void *)local_d8._0_8_,8,local_d8._12_4_ & 0x3fffffff);
+                        (phVar12,(void *)local_d8._0_8_,8,local_d8._12_4_ & 0x3fffffff);
             }
             local_d8._0_8_ = 0;
             local_d8._12_4_ = 0x80000000;
             hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::
             ~hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>(&local_70);
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                                *)local_178,phVar14);
+                                *)local_178,phVar12);
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)local_178);
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             local_188._8_4_ = 0;
             if (-1 < (int)local_188._12_4_) {
               hkMemoryAllocator::bufFree2
-                        (phVar14,(void *)local_188._0_8_,8,local_188._12_4_ & 0x3fffffff);
+                        (phVar12,(void *)local_188._0_8_,8,local_188._12_4_ & 0x3fffffff);
             }
             local_188._0_8_ = 0;
             local_188._12_4_ = 0x80000000;
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                                *)local_128,phVar14);
+                                *)local_128,phVar12);
             hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)local_128);
-            phVar14 = hkMemHeapAllocator();
+            phVar12 = hkMemHeapAllocator();
             goto LAB_142bdffd4;
           }
           hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert
-                    (&local_70,(ulong64)pcVar18,(longlong)(int)local_res18);
+                    (&local_70,(ulong64)pcVar16,(longlong)(int)local_res18);
         }
-        pvVar17 = (void *)local_188._0_8_;
+        pvVar15 = (void *)local_188._0_8_;
         this_01 = (hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *)
                   local_d8;
-        if (iVar11 != -1) {
+        if (iVar9 != -1) {
           this_01 = (hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *)
                     local_100;
         }
         do {
-          iVar3 = *(int *)((longlong)pvVar17 + (longlong)iVar10 * 8);
-          local_res20 = CONCAT44(local_res20._4_4_,iVar3);
-          if (iVar11 != iVar3) {
+          iVar2 = *(int *)((longlong)pvVar15 + (longlong)iVar8 * 8);
+          local_res20 = CONCAT44(local_res20._4_4_,iVar2);
+          if (iVar9 != iVar2) {
             hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::insert
-                      (this_01,iVar19,(int *)&local_res20);
-            pvVar17 = (void *)local_188._0_8_;
+                      (this_01,iVar17,(int *)&local_res20);
+            pvVar15 = (void *)local_188._0_8_;
           }
-          iVar10 = *(int *)((longlong)pvVar17 + (longlong)iVar10 * 8 + 4);
-        } while (iVar10 != -1);
+          iVar8 = *(int *)((longlong)pvVar15 + (longlong)iVar8 * 8 + 4);
+        } while (iVar8 != -1);
       }
-      iVar19 = (int)local_res18 + 1;
+      iVar17 = (int)local_res18 + 1;
       local_b0 = local_b0 + 8;
-      local_res18 = CONCAT44(local_res18._4_4_,iVar19);
-      pUVar30 = local_78;
-    } while (iVar19 < *(int *)&(this->m_patchInfos).field_0x8);
+      local_res18 = CONCAT44(local_res18._4_4_,iVar17);
+      pUVar28 = local_78;
+    } while (iVar17 < *(int *)&(this->m_patchInfos).field_0x8);
   }
-  uVar27 = 0;
-  pPVar15 = (Pair *)local_f0._0_8_;
-  uVar23 = uVar27;
+  uVar25 = 0;
+  pPVar13 = (Pair *)local_f0._0_8_;
+  uVar21 = uVar25;
   if (-1 < (int)local_f0._12_4_) {
     do {
-      if (pPVar15->key != 0xffffffffffffffff) break;
-      uVar9 = (int)uVar23 + 1;
-      uVar23 = (ulonglong)uVar9;
-      pPVar15 = pPVar15 + 1;
-    } while ((int)uVar9 <= (int)local_f0._12_4_);
+      if (pPVar13->key != 0xffffffffffffffff) break;
+      uVar7 = (int)uVar21 + 1;
+      uVar21 = (ulonglong)uVar7;
+      pPVar13 = pPVar13 + 1;
+    } while ((int)uVar7 <= (int)local_f0._12_4_);
   }
-  if ((int)uVar23 <= (int)local_f0._12_4_) {
+  if ((int)uVar21 <= (int)local_f0._12_4_) {
     do {
-      iVar19 = (int)((Pair *)(local_f0._0_8_ + (longlong)(int)uVar23 * 0x10))->key;
-      for (iVar10 = hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::
-                    getFirstIndex((hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>
-                                   *)local_100,iVar19); iVar10 != -1;
-          iVar10 = *(int *)(local_100._0_8_ + (longlong)iVar10 * 8 + 4)) {
+      iVar17 = (int)((Pair *)(local_f0._0_8_ + (longlong)(int)uVar21 * 0x10))->key;
+      for (iVar8 = hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::
+                   getFirstIndex((hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>
+                                  *)local_100,iVar17); iVar8 != -1;
+          iVar8 = *(int *)(local_100._0_8_ + (longlong)iVar8 * 8 + 4)) {
         local_90.m_elem = (Pair *)0x0;
         local_90.m_numElems = 0;
         local_90.m_hashMod = -1;
-        iVar11 = *(int *)(local_100._0_8_ + (longlong)iVar10 * 8);
+        iVar9 = *(int *)(local_100._0_8_ + (longlong)iVar8 * 8);
         local_res18._4_4_ = (uint)(local_res18 >> 0x20);
-        local_res18 = CONCAT44(local_res18._4_4_,iVar11);
-        uVar9 = `anonymous_namespace'::findPatchIndexInDependencies
-                          (iVar19,iVar11,
+        local_res18 = CONCAT44(local_res18._4_4_,iVar9);
+        uVar7 = `anonymous_namespace'::findPatchIndexInDependencies
+                          (iVar17,iVar9,
                            (hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>
                             *)local_d8,(hkPointerMap<int,int,hkContainerHeapAllocator> *)&local_90);
-        if (uVar9 == 0) {
+        if (uVar7 == 0) {
           hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>::insert
                     ((hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_> *
-                     )local_d8,iVar19,(int *)&local_res18);
+                     )local_d8,iVar17,(int *)&local_res18);
         }
-        phVar14 = hkMemHeapAllocator();
+        phVar12 = hkMemHeapAllocator();
         hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
-        clearAndDeallocate(&local_90,phVar14);
+        clearAndDeallocate(&local_90,phVar12);
         hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
         ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>(&local_90);
       }
-      uVar9 = (int)uVar23 + 1;
-      uVar23 = (ulonglong)uVar9;
-      if ((int)local_f0._12_4_ < (int)uVar9) break;
-      lVar22 = (longlong)(int)uVar9;
-      pPVar15 = (Pair *)(local_f0._0_8_ + lVar22 * 0x10);
+      uVar7 = (int)uVar21 + 1;
+      uVar21 = (ulonglong)uVar7;
+      if ((int)local_f0._12_4_ < (int)uVar7) break;
+      lVar20 = (longlong)(int)uVar7;
+      pPVar13 = (Pair *)(local_f0._0_8_ + lVar20 * 0x10);
       do {
-        if (pPVar15->key != 0xffffffffffffffff) break;
-        uVar23 = (ulonglong)((int)uVar23 + 1);
-        lVar22 = lVar22 + 1;
-        pPVar15 = pPVar15 + 1;
-      } while (lVar22 <= (int)local_f0._12_4_);
-    } while ((int)uVar23 <= (int)local_f0._12_4_);
+        if (pPVar13->key != 0xffffffffffffffff) break;
+        uVar21 = (ulonglong)((int)uVar21 + 1);
+        lVar20 = lVar20 + 1;
+        pPVar13 = pPVar13 + 1;
+      } while (lVar20 <= (int)local_f0._12_4_);
+    } while ((int)uVar21 <= (int)local_f0._12_4_);
   }
-  phVar1 = &this->m_patchInfos;
+  array = &this->m_patchInfos;
   local_160 = (IndexAndHash *)0x0;
-  local_198 = *(void **)phVar1;
-  uVar9 = *(uint *)&(this->m_patchInfos).field_0x8;
+  local_198 = *(void **)array;
+  uVar7 = *(uint *)&(this->m_patchInfos).field_0x8;
   local_18c = *(uint *)&(this->m_patchInfos).field_0xc;
   *(undefined4 *)&(this->m_patchInfos).field_0xc = 0x80000000;
-  *(undefined8 *)phVar1 = 0;
+  *(undefined8 *)array = 0;
   *(undefined4 *)&(this->m_patchInfos).field_0x8 = 0;
   local_158 = 0;
   local_154 = 0x80000000;
-  local_190 = uVar9;
-  phVar14 = hkMemHeapAllocator();
-  if ((int)(local_154 & 0x3fffffff) < (int)uVar9) {
-    uVar20 = (local_154 & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar20) {
-      uVar20 = 0x3ffffffe;
+  local_190 = uVar7;
+  phVar12 = hkMemHeapAllocator();
+  if ((int)(local_154 & 0x3fffffff) < (int)uVar7) {
+    uVar18 = (local_154 & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar18) {
+      uVar18 = 0x3ffffffe;
     }
-    uVar26 = uVar9;
-    if ((int)uVar9 < (int)uVar20) {
-      uVar26 = uVar20;
+    uVar24 = uVar7;
+    if ((int)uVar7 < (int)uVar18) {
+      uVar24 = uVar18;
     }
-    hkArrayUtil::_reserve(phVar14,&local_160,uVar26,8);
+    hkArrayUtil::_reserve(phVar12,&local_160,uVar24,8);
   }
-  uVar23 = uVar27;
-  uVar24 = uVar27;
-  local_158 = uVar9;
+  uVar21 = uVar25;
+  uVar22 = uVar25;
+  local_158 = uVar7;
   if (0 < (int)local_190) {
     do {
-      pIVar8 = local_160;
-      *(int *)((longlong)&local_160->m_index + uVar23) = (int)uVar24;
-      uVar9 = `anonymous_namespace'::hashPatch(*(PatchInfo **)((longlong)local_198 + uVar23));
-      *(uint *)((longlong)&pIVar8->m_hash + uVar23) = uVar9;
-      uVar9 = (int)uVar24 + 1;
-      uVar23 = uVar23 + 8;
-      uVar24 = (ulonglong)uVar9;
-    } while ((int)uVar9 < (int)local_190);
+      pIVar6 = local_160;
+      *(int *)((longlong)&local_160->m_index + uVar21) = (int)uVar22;
+      uVar7 = `anonymous_namespace'::hashPatch(*(PatchInfo **)((longlong)local_198 + uVar21));
+      *(uint *)((longlong)&pIVar6->m_hash + uVar21) = uVar7;
+      uVar7 = (int)uVar22 + 1;
+      uVar21 = uVar21 + 8;
+      uVar22 = (ulonglong)uVar7;
+    } while ((int)uVar7 < (int)local_190);
   }
   if (1 < (int)local_158) {
     hkAlgorithm::
     quickSortRecursive<_hkReflect::Version::PatchRegistry::recomputePatchDependencies_::__l2::IndexAndHash,<lambda_6d69b91848604a4d6b1ab4fba1538ac6>_>
               (local_160,0,local_158 - 1,(<lambda_6d69b91848604a4d6b1ab4fba1538ac6>)0x0);
   }
-  uVar9 = local_190;
+  uVar7 = local_190;
   local_148 = (void *)0x0;
   local_140 = 0;
   local_13c = 0x80000000;
-  phVar14 = hkMemHeapAllocator();
-  if ((int)(local_13c & 0x3fffffff) < (int)uVar9) {
-    uVar20 = (local_13c & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar20) {
-      uVar20 = 0x3ffffffe;
+  phVar12 = hkMemHeapAllocator();
+  if ((int)(local_13c & 0x3fffffff) < (int)uVar7) {
+    uVar18 = (local_13c & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar18) {
+      uVar18 = 0x3ffffffe;
     }
-    uVar26 = uVar9;
-    if ((int)uVar9 < (int)uVar20) {
-      uVar26 = uVar20;
+    uVar24 = uVar7;
+    if ((int)uVar7 < (int)uVar18) {
+      uVar24 = uVar18;
     }
-    hkArrayUtil::_reserve(phVar14,&local_148,uVar26,4);
+    hkArrayUtil::_reserve(phVar12,&local_148,uVar24,4);
   }
-  if (0 < (int)(uVar9 - local_140)) {
-    puVar25 = (undefined4 *)((longlong)local_148 + (longlong)(int)local_140 * 4);
-    for (lVar22 = (longlong)(int)(uVar9 - local_140); lVar22 != 0; lVar22 = lVar22 + -1) {
-      *puVar25 = 0xffffffff;
-      puVar25 = puVar25 + 1;
+  if (0 < (int)(uVar7 - local_140)) {
+    puVar23 = (undefined4 *)((longlong)local_148 + (longlong)(int)local_140 * 4);
+    for (lVar20 = (longlong)(int)(uVar7 - local_140); lVar20 != 0; lVar20 = lVar20 + -1) {
+      *puVar23 = 0xffffffff;
+      puVar23 = puVar23 + 1;
     }
   }
   local_a8 = (void *)0x0;
   local_a0 = 0;
   local_9c = 0x80000000;
-  uVar23 = uVar27;
-  uVar24 = uVar27;
-  uVar28 = uVar27;
-  local_140 = uVar9;
+  uVar21 = uVar25;
+  uVar22 = uVar25;
+  uVar26 = uVar25;
+  local_140 = uVar7;
   if (0 < (int)local_158) {
     do {
-      uVar9 = `anonymous_namespace'::walkDependencies
-                        (*(int *)((longlong)&local_160->m_index + uVar24),
+      uVar7 = `anonymous_namespace'::walkDependencies
+                        (*(int *)((longlong)&local_160->m_index + uVar22),
                          (hkArray<int,hkContainerHeapAllocator> *)&local_148,
                          (hkSerializeMultiMap<int,int,hkPointerMap<int,int,hkContainerHeapAllocator>_>
-                          *)local_d8,(int)uVar28,(hkArray<int,hkContainerHeapAllocator> *)&local_a8,
+                          *)local_d8,(int)uVar26,(hkArray<int,hkContainerHeapAllocator> *)&local_a8,
                          (hkArray<hkReflect::Version::PatchInfo_const_*,hkContainerHeapAllocator> *)
                          &local_198);
-      uVar20 = (int)uVar23 + 1;
-      uVar23 = (ulonglong)uVar20;
-      uVar24 = uVar24 + 8;
-      uVar28 = (ulonglong)uVar9;
-    } while ((int)uVar20 < (int)local_158);
+      uVar18 = (int)uVar21 + 1;
+      uVar21 = (ulonglong)uVar18;
+      uVar22 = uVar22 + 8;
+      uVar26 = (ulonglong)uVar7;
+    } while ((int)uVar18 < (int)local_158);
   }
-  uVar20 = local_190;
-  phVar14 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_patchInfos).field_0xc & 0x3fffffff;
-  if ((int)uVar9 < (int)uVar20) {
-    uVar9 = uVar9 * 2;
-    if (0x3ffffffe < uVar9) {
-      uVar9 = 0x3ffffffe;
+  uVar18 = local_190;
+  phVar12 = hkMemHeapAllocator();
+  uVar7 = *(uint *)&(this->m_patchInfos).field_0xc & 0x3fffffff;
+  if ((int)uVar7 < (int)uVar18) {
+    uVar7 = uVar7 * 2;
+    if (0x3ffffffe < uVar7) {
+      uVar7 = 0x3ffffffe;
     }
-    uVar26 = uVar20;
-    if ((int)uVar20 < (int)uVar9) {
-      uVar26 = uVar9;
+    uVar24 = uVar18;
+    if ((int)uVar18 < (int)uVar7) {
+      uVar24 = uVar7;
     }
-    hkArrayUtil::_reserve(phVar14,phVar1,uVar26,8);
+    hkArrayUtil::_reserve(phVar12,array,uVar24,8);
   }
-  *(uint *)&(this->m_patchInfos).field_0x8 = uVar20;
-  uVar23 = uVar27;
-  uVar24 = uVar27;
+  *(uint *)&(this->m_patchInfos).field_0x8 = uVar18;
+  uVar21 = uVar25;
+  uVar22 = uVar25;
   if (0 < (int)local_190) {
     do {
-      piVar2 = (int *)(uVar27 + (longlong)local_148);
-      if (*piVar2 < 0) {
-        pvVar17 = *(void **)phVar1;
-        *(void **)phVar1 = local_198;
-        uVar4 = *(undefined4 *)&(this->m_patchInfos).field_0x8;
-        uVar9 = *(uint *)&(this->m_patchInfos).field_0xc;
+      piVar1 = (int *)(uVar25 + (longlong)local_148);
+      if (*piVar1 < 0) {
+        pvVar15 = *(void **)array;
+        *(void **)array = local_198;
+        uVar3 = *(undefined4 *)&(this->m_patchInfos).field_0x8;
+        uVar7 = *(uint *)&(this->m_patchInfos).field_0xc;
         *(uint *)&(this->m_patchInfos).field_0xc = local_18c;
         *local_res10 = 0x80040200;
         *(uint *)&(this->m_patchInfos).field_0x8 = local_190;
-        local_198 = pvVar17;
-        local_190 = uVar4;
-        local_18c = uVar9;
-        phVar14 = hkMemHeapAllocator();
+        local_198 = pvVar15;
+        local_190 = uVar3;
+        local_18c = uVar7;
+        phVar12 = hkMemHeapAllocator();
         local_a0 = 0;
         if (-1 < (int)local_9c) {
-          hkMemoryAllocator::bufFree2(phVar14,local_a8,4,local_9c & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar12,local_a8,4,local_9c & 0x3fffffff);
         }
         local_a8 = (void *)0x0;
         local_9c = 0x80000000;
-        phVar14 = hkMemHeapAllocator();
+        phVar12 = hkMemHeapAllocator();
         local_140 = 0;
         if (-1 < (int)local_13c) {
-          hkMemoryAllocator::bufFree2(phVar14,local_148,4,local_13c & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar12,local_148,4,local_13c & 0x3fffffff);
         }
         local_148 = (void *)0x0;
         local_13c = 0x80000000;
-        phVar14 = hkMemHeapAllocator();
+        phVar12 = hkMemHeapAllocator();
         local_158 = 0;
         if (-1 < (int)local_154) {
-          hkMemoryAllocator::bufFree2(phVar14,local_160,8,local_154 & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar12,local_160,8,local_154 & 0x3fffffff);
         }
         local_160 = (IndexAndHash *)0x0;
         local_154 = 0x80000000;
-        phVar14 = hkMemHeapAllocator();
+        phVar12 = hkMemHeapAllocator();
         local_190 = 0;
         if (-1 < (int)local_18c) {
-          hkMemoryAllocator::bufFree2(phVar14,local_198,8,local_18c & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar12,local_198,8,local_18c & 0x3fffffff);
         }
         local_198 = (void *)0x0;
         local_18c = 0x80000000;
-        phVar14 = hkMemHeapAllocator();
+        phVar12 = hkMemHeapAllocator();
         hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
         clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                            *)local_f0,phVar14);
+                            *)local_f0,phVar12);
         hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
         ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                   ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                     *)local_f0);
-        phVar14 = hkMemHeapAllocator();
+        phVar12 = hkMemHeapAllocator();
         local_100._8_4_ = 0;
         if (-1 < (int)local_100._12_4_) {
           hkMemoryAllocator::bufFree2
-                    (phVar14,(void *)local_100._0_8_,8,local_100._12_4_ & 0x3fffffff);
+                    (phVar12,(void *)local_100._0_8_,8,local_100._12_4_ & 0x3fffffff);
         }
         local_100._0_8_ = 0;
         local_100._12_4_ = 0x80000000;
-        phVar14 = hkMemHeapAllocator();
+        phVar12 = hkMemHeapAllocator();
         hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
         clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                            *)local_c8,phVar14);
+                            *)local_c8,phVar12);
         hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
         ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                   ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                     *)local_c8);
-        phVar14 = hkMemHeapAllocator();
+        phVar12 = hkMemHeapAllocator();
         local_d8._8_4_ = 0;
         if (-1 < (int)local_d8._12_4_) {
-          hkMemoryAllocator::bufFree2(phVar14,(void *)local_d8._0_8_,8,local_d8._12_4_ & 0x3fffffff)
+          hkMemoryAllocator::bufFree2(phVar12,(void *)local_d8._0_8_,8,local_d8._12_4_ & 0x3fffffff)
           ;
         }
         local_d8._0_8_ = 0;
         local_d8._12_4_ = 0x80000000;
         hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::
         ~hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>(&local_70);
-        phVar14 = hkMemHeapAllocator();
+        phVar12 = hkMemHeapAllocator();
         hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
         clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                            *)local_178,phVar14);
+                            *)local_178,phVar12);
         hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
         ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                   ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                     *)local_178);
-        phVar14 = hkMemHeapAllocator();
+        phVar12 = hkMemHeapAllocator();
         local_188._8_4_ = 0;
         if (-1 < (int)local_188._12_4_) {
           hkMemoryAllocator::bufFree2
-                    (phVar14,(void *)local_188._0_8_,8,local_188._12_4_ & 0x3fffffff);
+                    (phVar12,(void *)local_188._0_8_,8,local_188._12_4_ & 0x3fffffff);
         }
         local_188._0_8_ = 0;
         local_188._12_4_ = 0x80000000;
-        phVar14 = hkMemHeapAllocator();
+        phVar12 = hkMemHeapAllocator();
         hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
         clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                            *)local_128,phVar14);
+                            *)local_128,phVar12);
         hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
         ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                   ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                     *)local_128);
-        phVar14 = hkMemHeapAllocator();
+        phVar12 = hkMemHeapAllocator();
         goto LAB_142bdffd4;
       }
-      uVar9 = (int)uVar24 + 1;
-      uVar27 = uVar27 + 4;
-      *(undefined8 *)(*(longlong *)phVar1 + (longlong)*piVar2 * 8) =
-           *(undefined8 *)((longlong)local_198 + uVar23);
-      uVar23 = uVar23 + 8;
-      uVar24 = (ulonglong)uVar9;
-    } while ((int)uVar9 < (int)local_190);
+      uVar7 = (int)uVar22 + 1;
+      uVar25 = uVar25 + 4;
+      *(undefined8 *)(*(longlong *)array + (longlong)*piVar1 * 8) =
+           *(undefined8 *)((longlong)local_198 + uVar21);
+      uVar21 = uVar21 + 8;
+      uVar22 = (ulonglong)uVar7;
+    } while ((int)uVar7 < (int)local_190);
   }
   local_110 = (void *)0x0;
   local_108 = 0;
@@ -1812,193 +1809,193 @@ hkReflect::Version::PatchRegistry::recomputePatchDependencies(PatchRegistry *thi
             &this->m_patchIndexFromUid;
   local_104 = 0x80000000;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::clear(this_02);
-  iVar19 = *(int *)&(this->m_patchInfos).field_0x8;
-  uVar27 = 0;
-  pPVar29 = this;
-  uVar23 = uVar27;
-  if (0 < iVar19) {
+  iVar17 = *(int *)&(this->m_patchInfos).field_0x8;
+  uVar25 = 0;
+  pPVar27 = this;
+  uVar21 = uVar25;
+  if (0 < iVar17) {
     do {
-      puVar16 = *(ulong64 **)(uVar23 + *(longlong *)phVar1);
-      iVar10 = (int)uVar27;
-      if ((char *)*puVar16 == (char *)0x0) {
-        phVar14 = hkMemHeapAllocator();
+      puVar14 = *(ulong64 **)(uVar21 + *(longlong *)array);
+      iVar8 = (int)uVar25;
+      if ((char *)*puVar14 == (char *)0x0) {
+        phVar12 = hkMemHeapAllocator();
         if (local_108 == (local_104 & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar14,&local_110,4);
+          hkArrayUtil::_reserveMore(phVar12,&local_110,4);
         }
-        *(int *)((longlong)local_110 + (longlong)(int)local_108 * 4) = iVar10;
+        *(int *)((longlong)local_110 + (longlong)(int)local_108 * 4) = iVar8;
         local_108 = local_108 + 1;
       }
       else {
-        local_res18 = (ulong64)iVar10;
+        local_res18 = (ulong64)iVar8;
         local_res20 = UidFromClassVersion::get
-                                (pPVar29->m_uidFromClassVersion,(char *)*puVar16,(int)puVar16[2]);
-        phVar14 = hkMemHeapAllocator();
+                                (pPVar27->m_uidFromClassVersion,(char *)*puVar14,(int)puVar14[2]);
+        phVar12 = hkMemHeapAllocator();
         hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
-                  (this_02,phVar14,&local_res20,&local_res18);
+                  (this_02,phVar12,&local_res20,&local_res18);
       }
-      uVar21 = puVar16[1];
-      if ((*puVar16 != 0) || (uVar21 != 0)) {
-        this_00 = &pPVar29->m_firstPatchIndexFromName;
-        uVar12 = *puVar16;
-        if (uVar21 != 0) {
-          uVar12 = uVar21;
+      uVar19 = puVar14[1];
+      if ((*puVar14 != 0) || (uVar19 != 0)) {
+        this_00 = &pPVar27->m_firstPatchIndexFromName;
+        uVar10 = *puVar14;
+        if (uVar19 != 0) {
+          uVar10 = uVar19;
         }
-        pDVar13 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findOrInsertKey
-                            (&this_00->m_map,uVar12,(longlong)iVar10);
+        pDVar11 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findOrInsertKey
+                            (&this_00->m_map,uVar10,(longlong)iVar8);
         this_02 = local_98;
-        pPVar29 = local_res8;
-        if (((puVar16[1] != *puVar16) && ((int)puVar16[2] != -1)) &&
-           (*(int *)((longlong)puVar16 + 0x14) != -1)) {
-          uVar21 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getWithDefault
-                             (&this_00->m_map,*puVar16,(longlong)iVar10);
+        pPVar27 = local_res8;
+        if (((puVar14[1] != *puVar14) && ((int)puVar14[2] != -1)) &&
+           (*(int *)((longlong)puVar14 + 0x14) != -1)) {
+          uVar19 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getWithDefault
+                             (&this_00->m_map,*puVar14,(longlong)iVar8);
           hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::setValue
-                    (&this_00->m_map,pDVar13,(longlong)(int)uVar21);
+                    (&this_00->m_map,pDVar11,(longlong)(int)uVar19);
           this_02 = local_98;
-          pPVar29 = local_res8;
+          pPVar27 = local_res8;
         }
       }
-      iVar19 = *(int *)&(pPVar29->m_patchInfos).field_0x8;
-      uVar27 = (ulonglong)(iVar10 + 1U);
-      uVar23 = uVar23 + 8;
-    } while ((int)(iVar10 + 1U) < iVar19);
+      iVar17 = *(int *)&(pPVar27->m_patchInfos).field_0x8;
+      uVar25 = (ulonglong)(iVar8 + 1U);
+      uVar21 = uVar21 + 8;
+    } while ((int)(iVar8 + 1U) < iVar17);
   }
-  uVar27 = 0;
-  uVar23 = uVar27;
+  uVar25 = 0;
+  uVar21 = uVar25;
   if (0 < (int)local_108) {
     do {
-      iVar19 = *(int *)(uVar23 + (longlong)local_110);
-      lVar22 = *(longlong *)(*(longlong *)phVar1 + (longlong)iVar19 * 8);
-      if (lVar22 != 0) {
-        while ((*(char **)(lVar22 + 8) != (char *)0x0 && (*(int *)(lVar22 + 0x14) != -1))) {
-          uVar21 = UidFromClassVersion::get
-                             (pPVar29->m_uidFromClassVersion,*(char **)(lVar22 + 8),
-                              *(int *)(lVar22 + 0x14));
-          local_res8 = (PatchRegistry *)(longlong)iVar19;
-          local_res18 = uVar21;
-          phVar14 = hkMemHeapAllocator();
+      iVar17 = *(int *)(uVar21 + (longlong)local_110);
+      lVar20 = *(longlong *)(*(longlong *)array + (longlong)iVar17 * 8);
+      if (lVar20 != 0) {
+        while ((*(char **)(lVar20 + 8) != (char *)0x0 && (*(int *)(lVar20 + 0x14) != -1))) {
+          uVar19 = UidFromClassVersion::get
+                             (pPVar27->m_uidFromClassVersion,*(char **)(lVar20 + 8),
+                              *(int *)(lVar20 + 0x14));
+          local_res8 = (PatchRegistry *)(longlong)iVar17;
+          local_res18 = uVar19;
+          phVar12 = hkMemHeapAllocator();
           hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&pPVar29->m_classAddedPatchIndexFromLaterPatchUid,phVar14,&local_res18,
+                      *)&pPVar27->m_classAddedPatchIndexFromLaterPatchUid,phVar12,&local_res18,
                      (ulong64 *)&local_res8);
           local_res8 = (PatchRegistry *)0xffffffffffffffff;
-          local_res18 = uVar21;
-          puVar16 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
+          local_res18 = uVar19;
+          puVar14 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                     ::getWithDefault(this_02,&local_res18,(ulong64 *)&local_res8);
-          if (((int)*puVar16 < 0) ||
-             (lVar22 = *(longlong *)(*(longlong *)phVar1 + (longlong)(int)*puVar16 * 8), lVar22 == 0
-             )) break;
+          if (((int)*puVar14 < 0) ||
+             (lVar20 = *(longlong *)(*(longlong *)array + (longlong)(int)*puVar14 * 8), lVar20 == 0)
+             ) break;
         }
       }
-      uVar9 = (int)uVar27 + 1;
-      uVar27 = (ulonglong)uVar9;
-      uVar23 = uVar23 + 4;
-    } while ((int)uVar9 < (int)local_108);
-    iVar19 = *(int *)&(pPVar29->m_patchInfos).field_0x8;
+      uVar7 = (int)uVar25 + 1;
+      uVar25 = (ulonglong)uVar7;
+      uVar21 = uVar21 + 4;
+    } while ((int)uVar7 < (int)local_108);
+    iVar17 = *(int *)&(pPVar27->m_patchInfos).field_0x8;
   }
-  if ((iVar19 != 0) &&
-     (iVar19 = *(int *)&(this->m_patchInfos).field_0x8,
-     *(longlong *)(*(longlong *)phVar1 + -8 + (longlong)iVar19 * 8) == 0)) {
-    *(int *)&(pPVar29->m_patchInfos).field_0x8 = iVar19 + -1;
+  if ((iVar17 != 0) &&
+     (iVar17 = *(int *)&(this->m_patchInfos).field_0x8,
+     *(longlong *)(*(longlong *)array + -8 + (longlong)iVar17 * 8) == 0)) {
+    *(int *)&(pPVar27->m_patchInfos).field_0x8 = iVar17 + -1;
   }
   *local_res10 = 0;
-  phVar14 = hkMemHeapAllocator();
+  phVar12 = hkMemHeapAllocator();
   local_108 = 0;
   if (-1 < (int)local_104) {
-    hkMemoryAllocator::bufFree2(phVar14,local_110,4,local_104 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar12,local_110,4,local_104 & 0x3fffffff);
   }
   local_110 = (void *)0x0;
   local_104 = 0x80000000;
-  phVar14 = hkMemHeapAllocator();
+  phVar12 = hkMemHeapAllocator();
   local_a0 = 0;
   if (-1 < (int)local_9c) {
-    hkMemoryAllocator::bufFree2(phVar14,local_a8,4,local_9c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar12,local_a8,4,local_9c & 0x3fffffff);
   }
   local_a8 = (void *)0x0;
   local_9c = 0x80000000;
-  phVar14 = hkMemHeapAllocator();
+  phVar12 = hkMemHeapAllocator();
   local_140 = 0;
   if (-1 < (int)local_13c) {
-    hkMemoryAllocator::bufFree2(phVar14,local_148,4,local_13c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar12,local_148,4,local_13c & 0x3fffffff);
   }
   local_148 = (void *)0x0;
   local_13c = 0x80000000;
-  phVar14 = hkMemHeapAllocator();
+  phVar12 = hkMemHeapAllocator();
   local_158 = 0;
   if (-1 < (int)local_154) {
-    hkMemoryAllocator::bufFree2(phVar14,local_160,8,local_154 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar12,local_160,8,local_154 & 0x3fffffff);
   }
   local_160 = (IndexAndHash *)0x0;
   local_154 = 0x80000000;
-  phVar14 = hkMemHeapAllocator();
+  phVar12 = hkMemHeapAllocator();
   local_190 = 0;
   if (-1 < (int)local_18c) {
-    hkMemoryAllocator::bufFree2(phVar14,local_198,8,local_18c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar12,local_198,8,local_18c & 0x3fffffff);
   }
   local_198 = (void *)0x0;
   local_18c = 0x80000000;
-  phVar14 = hkMemHeapAllocator();
+  phVar12 = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)local_f0,phVar14);
+                      *)local_f0,phVar12);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              local_f0);
-  phVar14 = hkMemHeapAllocator();
+  phVar12 = hkMemHeapAllocator();
   local_100._8_4_ = 0;
   if (-1 < (int)local_100._12_4_) {
-    hkMemoryAllocator::bufFree2(phVar14,(void *)local_100._0_8_,8,local_100._12_4_ & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar12,(void *)local_100._0_8_,8,local_100._12_4_ & 0x3fffffff);
   }
   local_100._0_8_ = 0;
   local_100._12_4_ = 0x80000000;
-  phVar14 = hkMemHeapAllocator();
+  phVar12 = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)local_c8,phVar14);
+                      *)local_c8,phVar12);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              local_c8);
-  phVar14 = hkMemHeapAllocator();
+  phVar12 = hkMemHeapAllocator();
   local_d8._8_4_ = 0;
   if (-1 < (int)local_d8._12_4_) {
-    hkMemoryAllocator::bufFree2(phVar14,(void *)local_d8._0_8_,8,local_d8._12_4_ & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar12,(void *)local_d8._0_8_,8,local_d8._12_4_ & 0x3fffffff);
   }
   local_d8._0_8_ = 0;
   local_d8._12_4_ = 0x80000000;
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::
   ~hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>(&local_70);
-  phVar14 = hkMemHeapAllocator();
+  phVar12 = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)local_178,phVar14);
+                      *)local_178,phVar12);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              local_178);
-  phVar14 = hkMemHeapAllocator();
-  puVar25 = local_res10;
+  phVar12 = hkMemHeapAllocator();
+  puVar23 = local_res10;
 LAB_142bdff7b:
   local_188._8_4_ = 0;
   if (-1 < (int)local_188._12_4_) {
-    hkMemoryAllocator::bufFree2(phVar14,(void *)local_188._0_8_,8,local_188._12_4_ & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar12,(void *)local_188._0_8_,8,local_188._12_4_ & 0x3fffffff);
   }
   local_188._0_8_ = 0;
   local_188._12_4_ = 0x80000000;
-  phVar14 = hkMemHeapAllocator();
+  phVar12 = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)local_128,phVar14);
+                      *)local_128,phVar12);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              local_128);
-  phVar14 = hkMemHeapAllocator();
-  local_res10 = puVar25;
+  phVar12 = hkMemHeapAllocator();
+  local_res10 = puVar23;
 LAB_142bdffd4:
   local_130 = 0;
   if (-1 < (int)local_12c) {
-    hkMemoryAllocator::bufFree2(phVar14,local_138,8,local_12c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar12,local_138,8,local_12c & 0x3fffffff);
   }
   return (hkResult)(int)local_res10;
 }
@@ -2008,7 +2005,7 @@ LAB_142bdffd4:
 
 int __thiscall
 hkReflect::Version::PatchRegistry::findLastPatchIndexForUid
-          (PatchRegistry *this,ulong64 param_1,uint param_2)
+          (PatchRegistry *this,ulong64 uid,uint allowRenames)
 
 {
   undefined8 *puVar1;
@@ -2021,7 +2018,7 @@ hkReflect::Version::PatchRegistry::findLastPatchIndexForUid
   ulong64 local_38 [2];
   
   local_res8 = 0xffffffffffffffff;
-  local_res10[0] = param_1;
+  local_res10[0] = uid;
   puVar4 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_patchIndexFromUid,local_res10,&local_res8);
@@ -2032,7 +2029,7 @@ hkReflect::Version::PatchRegistry::findLastPatchIndexForUid
     }
     puVar1 = *(undefined8 **)(*(longlong *)&this->m_patchInfos + (longlong)iVar2 * 8);
     if ((*(int *)((longlong)puVar1 + 0x14) == -1) ||
-       (((param_2 == 0 && ((char *)puVar1[1] != (char *)0x0)) &&
+       (((allowRenames == 0 && ((char *)puVar1[1] != (char *)0x0)) &&
         (iVar3 = hkString::strCmp((char *)*puVar1,(char *)puVar1[1]), iVar3 != 0)))) break;
     local_res20 = 0xffffffffffffffff;
     local_38[0] = UidFromClassVersion::get
@@ -2049,27 +2046,25 @@ hkReflect::Version::PatchRegistry::findLastPatchIndexForUid
 
 // 142BDE7E0  getUid  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:666)
 
-ulong64 __thiscall
-hkReflect::Version::PatchRegistry::getUid(PatchRegistry *this,char *param_1,int param_2)
+ulong64 __thiscall hkReflect::Version::PatchRegistry::getUid(PatchRegistry *this,char *name,int ver)
 
 {
   ulong64 uVar1;
   
-  uVar1 = UidFromClassVersion::get(this->m_uidFromClassVersion,param_1,param_2);
+  uVar1 = UidFromClassVersion::get(this->m_uidFromClassVersion,name,ver);
   return uVar1;
 }
 
 
 // 142BDE580  getPatchAddedIndex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:671)
 
-int __thiscall
-hkReflect::Version::PatchRegistry::getPatchAddedIndex(PatchRegistry *this,char *param_1)
+int __thiscall hkReflect::Version::PatchRegistry::getPatchAddedIndex(PatchRegistry *this,char *name)
 
 {
   ulong64 uVar1;
   
   uVar1 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getWithDefault
-                    (&(this->m_firstPatchIndexFromName).m_map,(ulong64)param_1,0xffffffffffffffff);
+                    (&(this->m_firstPatchIndexFromName).m_map,(ulong64)name,0xffffffffffffffff);
   return (int)uVar1;
 }
 
@@ -2078,7 +2073,7 @@ hkReflect::Version::PatchRegistry::getPatchAddedIndex(PatchRegistry *this,char *
 
 int __thiscall
 hkReflect::Version::PatchRegistry::getPatchAddedIndexFromLaterVersion
-          (PatchRegistry *this,ulong64 param_1)
+          (PatchRegistry *this,ulong64 uid)
 
 {
   ulong64 *puVar1;
@@ -2086,7 +2081,7 @@ hkReflect::Version::PatchRegistry::getPatchAddedIndexFromLaterVersion
   ulong64 local_res10 [3];
   
   local_res8 = 0xffffffffffffffff;
-  local_res10[0] = param_1;
+  local_res10[0] = uid;
   puVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_classAddedPatchIndexFromLaterPatchUid,local_res10,&local_res8)
@@ -2097,26 +2092,24 @@ hkReflect::Version::PatchRegistry::getPatchAddedIndexFromLaterVersion
 
 // 142BDE220  getClassName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:683)
 
-char * __thiscall
-hkReflect::Version::PatchRegistry::getClassName(PatchRegistry *this,ulong64 param_1)
+char * __thiscall hkReflect::Version::PatchRegistry::getClassName(PatchRegistry *this,ulong64 uid)
 
 {
   char *pcVar1;
   
-  pcVar1 = UidFromClassVersion::getName(this->m_uidFromClassVersion,param_1);
+  pcVar1 = UidFromClassVersion::getName(this->m_uidFromClassVersion,uid);
   return pcVar1;
 }
 
 
 // 142BDE230  getClassVersion  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:688)
 
-int __thiscall
-hkReflect::Version::PatchRegistry::getClassVersion(PatchRegistry *this,ulong64 param_1)
+int __thiscall hkReflect::Version::PatchRegistry::getClassVersion(PatchRegistry *this,ulong64 uid)
 
 {
   int iVar1;
   
-  iVar1 = UidFromClassVersion::getVersion(this->m_uidFromClassVersion,param_1);
+  iVar1 = UidFromClassVersion::getVersion(this->m_uidFromClassVersion,uid);
   return iVar1;
 }
 
@@ -2174,37 +2167,37 @@ void __thiscall hkReflect::Version::PatchRegistry::clear(PatchRegistry *this)
 // 142BDDCE0  clearPatchesStartingWith  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:702)
 
 void __thiscall
-hkReflect::Version::PatchRegistry::clearPatchesStartingWith(PatchRegistry *this,char *param_1)
+hkReflect::Version::PatchRegistry::clearPatchesStartingWith(PatchRegistry *this,char *prefix)
 
 {
-  PatchInfo *pPVar1;
+  PatchInfo *p;
+  int n;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  int iVar4;
-  longlong lVar5;
-  longlong lVar6;
+  longlong lVar3;
+  longlong lVar4;
   PatchHandler local_38;
   
   PatchRemover::PatchRemover((PatchRemover *)&local_38,this);
-  iVar2 = hkString::strLen(param_1);
-  lVar5 = *(longlong *)&this->m_patchInfos;
-  iVar4 = 0;
+  n = hkString::strLen(prefix);
+  lVar3 = *(longlong *)&this->m_patchInfos;
+  iVar2 = 0;
   if (0 < *(int *)&(this->m_patchInfos).field_0x8) {
-    lVar6 = 0;
+    lVar4 = 0;
     do {
-      pPVar1 = *(PatchInfo **)(lVar6 + lVar5);
-      if (((pPVar1->newName != (char *)0x0) &&
-          (iVar3 = hkString::strNcmp(param_1,pPVar1->newName,iVar2), iVar3 == 0)) ||
-         ((pPVar1->oldName != (char *)0x0 &&
-          (iVar3 = hkString::strNcmp(param_1,pPVar1->oldName,iVar2), iVar3 == 0)))) {
-        PatchRemover::handlePatch((PatchRemover *)&local_38,pPVar1);
-        iVar4 = iVar4 + -1;
-        lVar6 = lVar6 + -8;
+      p = *(PatchInfo **)(lVar4 + lVar3);
+      if (((p->newName != (char *)0x0) &&
+          (iVar1 = hkString::strNcmp(prefix,p->newName,n), iVar1 == 0)) ||
+         ((p->oldName != (char *)0x0 && (iVar1 = hkString::strNcmp(prefix,p->oldName,n), iVar1 == 0)
+          ))) {
+        PatchRemover::handlePatch((PatchRemover *)&local_38,p);
+        iVar2 = iVar2 + -1;
+        lVar4 = lVar4 + -8;
       }
-      lVar5 = *(longlong *)&this->m_patchInfos;
-      iVar4 = iVar4 + 1;
-      lVar6 = lVar6 + 8;
-    } while (iVar4 < *(int *)&(this->m_patchInfos).field_0x8);
+      lVar3 = *(longlong *)&this->m_patchInfos;
+      iVar2 = iVar2 + 1;
+      lVar4 = lVar4 + 8;
+    } while (iVar2 < *(int *)&(this->m_patchInfos).field_0x8);
   }
   local_38._padding_ = (longlong)PatchRemover::vftable;
   PatchHandler::~PatchHandler(&local_38);
@@ -2215,13 +2208,13 @@ hkReflect::Version::PatchRegistry::clearPatchesStartingWith(PatchRegistry *this,
 // 142BDBDB0  PatchHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:723)
 
 PatchHandler * __thiscall
-hkReflect::Version::PatchHandler::PatchHandler(PatchHandler *this,PatchRegistry *param_1)
+hkReflect::Version::PatchHandler::PatchHandler(PatchHandler *this,PatchRegistry *reg)
 
 {
-  this->m_reg = param_1;
+  this->m_reg = reg;
   this->_padding_ = (longlong)vftable;
-  (this->m_lock).m_lock = &param_1->m_lock;
-  hkReadersWriterLock::enterRW(&param_1->m_lock);
+  (this->m_lock).m_lock = &reg->m_lock;
+  hkReadersWriterLock::enterRW(&reg->m_lock);
   return this;
 }
 
@@ -2229,10 +2222,10 @@ hkReflect::Version::PatchHandler::PatchHandler(PatchHandler *this,PatchRegistry 
 // 142BDBD80  PatchAdder  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:727)
 
 PatchAdder * __thiscall
-hkReflect::Version::PatchAdder::PatchAdder(PatchAdder *this,PatchRegistry *param_1)
+hkReflect::Version::PatchAdder::PatchAdder(PatchAdder *this,PatchRegistry *reg)
 
 {
-  PatchHandler::PatchHandler((PatchHandler *)this,param_1);
+  PatchHandler::PatchHandler((PatchHandler *)this,reg);
   *(undefined ***)this = vftable;
   return this;
 }
@@ -2241,10 +2234,10 @@ hkReflect::Version::PatchAdder::PatchAdder(PatchAdder *this,PatchRegistry *param
 // 142BDC000  PatchRemover  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:731)
 
 PatchRemover * __thiscall
-hkReflect::Version::PatchRemover::PatchRemover(PatchRemover *this,PatchRegistry *param_1)
+hkReflect::Version::PatchRemover::PatchRemover(PatchRemover *this,PatchRegistry *reg)
 
 {
-  PatchHandler::PatchHandler((PatchHandler *)this,param_1);
+  PatchHandler::PatchHandler((PatchHandler *)this,reg);
   *(undefined ***)this = vftable;
   return this;
 }
@@ -2270,7 +2263,7 @@ void __thiscall hkReflect::Version::PatchHandler::~PatchHandler(PatchHandler *th
 // 142BDE810  handlePatch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:743)
 // global s_debugLog 1564aee88 HighGlobal char (1)
 
-void __thiscall hkReflect::Version::PatchAdder::handlePatch(PatchAdder *this,PatchInfo *param_1)
+void __thiscall hkReflect::Version::PatchAdder::handlePatch(PatchAdder *this,PatchInfo *p)
 
 {
   int iVar1;
@@ -2278,9 +2271,9 @@ void __thiscall hkReflect::Version::PatchAdder::handlePatch(PatchAdder *this,Pat
   Message *pMVar2;
   Message local_48;
   
-  if ((((param_1->oldName != (char *)0x0) && (param_1->newName != (char *)0x0)) &&
-      (this_00 = typeFromName(param_1->oldName), this_00 != (Type *)0x0)) &&
-     (iVar1 = Type::getVersion(this_00), iVar1 == param_1->oldVersion)) {
+  if ((((p->oldName != (char *)0x0) && (p->newName != (char *)0x0)) &&
+      (this_00 = typeFromName(p->oldName), this_00 != (Type *)0x0)) &&
+     (iVar1 = Type::getVersion(this_00), iVar1 == p->oldVersion)) {
     if ((char)::s_debugLog._padding_ == '\0') {
       return;
     }
@@ -2297,17 +2290,17 @@ void __thiscall hkReflect::Version::PatchAdder::handlePatch(PatchAdder *this,Pat
                     /* WARNING: Subroutine does not return */
     hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_48);
   }
-  PatchRegistry::addPatchAndInvalidate(*(PatchRegistry **)&this->field_0x8,param_1);
+  PatchRegistry::addPatchAndInvalidate(*(PatchRegistry **)&this->field_0x8,p);
   return;
 }
 
 
 // 142BDE940  handlePatch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:762)
 
-void __thiscall hkReflect::Version::PatchRemover::handlePatch(PatchRemover *this,PatchInfo *param_1)
+void __thiscall hkReflect::Version::PatchRemover::handlePatch(PatchRemover *this,PatchInfo *p)
 
 {
-  PatchRegistry::removePatchAndInvalidate(*(PatchRegistry **)&this->field_0x8,param_1);
+  PatchRegistry::removePatchAndInvalidate(*(PatchRegistry **)&this->field_0x8,p);
   return;
 }
 
@@ -2318,8 +2311,8 @@ void __thiscall hkReflect::Version::PatchRemover::handlePatch(PatchRemover *this
 
 PatchSet * __thiscall
 hkReflect::Version::PatchSet::PatchSet
-          (PatchSet *this,PatchRegistry *param_1,TypeReg *param_2,PatchInfoCache *param_3,
-          NamedVersionBehavior param_4)
+          (PatchSet *this,PatchRegistry *reg,TypeReg *typeLookup,PatchInfoCache *cache,
+          NamedVersionBehavior b)
 
 {
   MutableTypeReg *pMVar1;
@@ -2337,22 +2330,22 @@ hkReflect::Version::PatchSet::PatchSet
   (this->m_patchIndices).m_numElems = 0;
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>
-            (&(this->m_oldestVersionEncountered).m_map,(hkStringMapOperations)(undefined1)param_4);
+            (&(this->m_oldestVersionEncountered).m_map,(hkStringMapOperations)(undefined1)b);
   *(undefined8 *)&this->m_patchList = 0;
   *(undefined4 *)&(this->m_patchList).field_0x8 = 0;
   *(undefined4 *)&(this->m_patchList).field_0xc = 0x80000000;
-  (this->m_cache).m_ptr = param_3;
-  if (param_3 != (PatchInfoCache *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_3);
+  (this->m_cache).m_ptr = cache;
+  if (cache != (PatchInfoCache *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)cache);
   }
-  this->m_reg = param_1;
-  this->m_typeLookup = param_2;
-  (this->m_lock).m_lock = &param_1->m_lock;
-  hkReadersWriterLock::enterRO(&param_1->m_lock);
+  this->m_reg = reg;
+  this->m_typeLookup = typeLookup;
+  (this->m_lock).m_lock = &reg->m_lock;
+  hkReadersWriterLock::enterRO(&reg->m_lock);
   *(undefined8 *)&this->m_names = 0;
   *(undefined4 *)&(this->m_names).field_0x8 = 0;
   *(undefined4 *)&(this->m_names).field_0xc = 0x80000000;
-  this->m_namedVersionBehavior = param_4;
+  this->m_namedVersionBehavior = b;
   this->m_containsCompatPatches = false;
   this->m_containsV2Patches = false;
   if (this->m_typeLookup == (TypeReg *)0x0) {
@@ -2441,129 +2434,53 @@ void __thiscall hkReflect::Version::PatchSet::~PatchSet(PatchSet *this)
 
 // 142BDCFA0  addPatchFor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:790)
 
-PatchInfo * __thiscall
-hkReflect::Version::PatchSet::addPatchFor(PatchSet *this,char *param_1,int param_2)
+PatchInfo * __thiscall hkReflect::Version::PatchSet::addPatchFor(PatchSet *this,char *name,int ver)
 
 {
   int *piVar1;
-  int iVar2;
-  int iVar3;
-  longlong lVar4;
-  PatchRegistry *pPVar5;
-  bool bVar6;
-  ulong64 *puVar7;
-  uint uVar8;
-  int iVar9;
-  int iVar10;
-  undefined1 local_res10 [8];
-  ulong64 local_res20;
-  ulong64 local_18 [2];
-  
-  if (param_1 != (char *)0x0) {
-    local_18[0] = PatchRegistry::getUid(this->m_reg,param_1,param_2);
-    local_res20 = 0xffffffffffffffff;
-    puVar7 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
-             getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                             *)&this->m_reg->m_patchIndexFromUid,local_18,&local_res20);
-    iVar2 = (int)*puVar7;
-    if (-1 < iVar2) {
-      PatchInfoCache::addPatch((this->m_cache).m_ptr,iVar2);
-      iVar9 = *(int *)&(this->m_patchIndices).m_elem.field_0x8;
-      if (iVar9 + -1 < (this->m_patchIndices).m_numElems * 2) {
-        hkSet<int,hkContainerHeapAllocator,hkMapOperations<int>_>::resizeTable
-                  (&this->m_patchIndices,(int)local_res10);
-        iVar9 = *(int *)&(this->m_patchIndices).m_elem.field_0x8;
-      }
-      lVar4 = *(longlong *)&(this->m_patchIndices).m_elem;
-      uVar8 = iVar2 * -0x61c8864f;
-      iVar10 = 1;
-      uVar8 = (uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | iVar2 * -0x4f000000
-              ) & iVar9 - 1U;
-      iVar3 = *(int *)(lVar4 + (longlong)(int)uVar8 * 4);
-      do {
-        if (iVar3 == -1) {
-LAB_142bdd065:
-          piVar1 = &(this->m_patchIndices).m_numElems;
-          *piVar1 = *piVar1 + iVar10;
-          *(int *)(lVar4 + (longlong)(int)uVar8 * 4) = iVar2;
-          pPVar5 = this->m_reg;
-          if (iVar10 != 0) {
-            lVar4 = *(longlong *)(*(longlong *)&pPVar5->m_patchInfos + (longlong)iVar2 * 8);
-            if ((this->m_containsCompatPatches == false) && (*(char *)(lVar4 + 0x24) != '\0')) {
-              bVar6 = false;
-            }
-            else {
-              bVar6 = true;
-            }
-            this->m_containsCompatPatches = bVar6;
-            if ((this->m_containsV2Patches == false) && (*(char *)(lVar4 + 0x24) == '\0')) {
-              bVar6 = false;
-            }
-            else {
-              bVar6 = true;
-            }
-            this->m_containsV2Patches = bVar6;
-            *(undefined4 *)&(this->m_patchList).field_0x8 = 0;
-          }
-          return *(PatchInfo **)(*(longlong *)&pPVar5->m_patchInfos + (longlong)iVar2 * 8);
-        }
-        if (iVar3 == iVar2) {
-          iVar10 = 0;
-          goto LAB_142bdd065;
-        }
-        uVar8 = uVar8 + 1 & iVar9 - 1U;
-        iVar3 = *(int *)(lVar4 + (longlong)(int)uVar8 * 4);
-      } while( true );
-    }
-  }
-  return (PatchInfo *)0x0;
-}
-
-
-// 142BDCC80  addClassAddedPatchFor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:813)
-
-PatchInfo * __thiscall
-hkReflect::Version::PatchSet::addClassAddedPatchFor(PatchSet *this,char *param_1,int param_2)
-
-{
-  int *piVar1;
+  int index;
   int iVar2;
   longlong lVar3;
   PatchRegistry *pPVar4;
   bool bVar5;
-  int iVar6;
-  int iVar7;
-  ulong64 uVar8;
-  uint uVar9;
-  int iVar10;
+  ulong64 *puVar6;
+  uint uVar7;
+  int iVar8;
+  int iVar9;
   undefined1 local_res10 [8];
+  ulong64 local_res20;
+  ulong64 local_18 [2];
   
-  if (param_1 != (char *)0x0) {
-    uVar8 = PatchRegistry::getUid(this->m_reg,param_1,param_2);
-    iVar6 = PatchRegistry::getPatchAddedIndexFromLaterVersion(this->m_reg,uVar8);
-    if (-1 < iVar6) {
-      PatchInfoCache::addPatch((this->m_cache).m_ptr,iVar6);
-      iVar7 = *(int *)&(this->m_patchIndices).m_elem.field_0x8;
-      if (iVar7 + -1 < (this->m_patchIndices).m_numElems * 2) {
+  if (name != (char *)0x0) {
+    local_18[0] = PatchRegistry::getUid(this->m_reg,name,ver);
+    local_res20 = 0xffffffffffffffff;
+    puVar6 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+             getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
+                             *)&this->m_reg->m_patchIndexFromUid,local_18,&local_res20);
+    index = (int)*puVar6;
+    if (-1 < index) {
+      PatchInfoCache::addPatch((this->m_cache).m_ptr,index);
+      iVar8 = *(int *)&(this->m_patchIndices).m_elem.field_0x8;
+      if (iVar8 + -1 < (this->m_patchIndices).m_numElems * 2) {
         hkSet<int,hkContainerHeapAllocator,hkMapOperations<int>_>::resizeTable
                   (&this->m_patchIndices,(int)local_res10);
-        iVar7 = *(int *)&(this->m_patchIndices).m_elem.field_0x8;
+        iVar8 = *(int *)&(this->m_patchIndices).m_elem.field_0x8;
       }
       lVar3 = *(longlong *)&(this->m_patchIndices).m_elem;
-      uVar9 = iVar6 * -0x61c8864f;
-      iVar10 = 1;
-      uVar9 = (uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | iVar6 * -0x4f000000
-              ) & iVar7 - 1U;
-      iVar2 = *(int *)(lVar3 + (longlong)(int)uVar9 * 4);
+      uVar7 = index * -0x61c8864f;
+      iVar9 = 1;
+      uVar7 = (uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | index * -0x4f000000
+              ) & iVar8 - 1U;
+      iVar2 = *(int *)(lVar3 + (longlong)(int)uVar7 * 4);
       do {
         if (iVar2 == -1) {
-LAB_142bdcd3a:
+LAB_142bdd065:
           piVar1 = &(this->m_patchIndices).m_numElems;
-          *piVar1 = *piVar1 + iVar10;
-          *(int *)(lVar3 + (longlong)(int)uVar9 * 4) = iVar6;
+          *piVar1 = *piVar1 + iVar9;
+          *(int *)(lVar3 + (longlong)(int)uVar7 * 4) = index;
           pPVar4 = this->m_reg;
-          if (iVar10 != 0) {
-            lVar3 = *(longlong *)(*(longlong *)&pPVar4->m_patchInfos + (longlong)iVar6 * 8);
+          if (iVar9 != 0) {
+            lVar3 = *(longlong *)(*(longlong *)&pPVar4->m_patchInfos + (longlong)index * 8);
             if ((this->m_containsCompatPatches == false) && (*(char *)(lVar3 + 0x24) != '\0')) {
               bVar5 = false;
             }
@@ -2580,14 +2497,89 @@ LAB_142bdcd3a:
             this->m_containsV2Patches = bVar5;
             *(undefined4 *)&(this->m_patchList).field_0x8 = 0;
           }
-          return *(PatchInfo **)(*(longlong *)&pPVar4->m_patchInfos + (longlong)iVar6 * 8);
+          return *(PatchInfo **)(*(longlong *)&pPVar4->m_patchInfos + (longlong)index * 8);
         }
-        if (iVar2 == iVar6) {
-          iVar10 = 0;
+        if (iVar2 == index) {
+          iVar9 = 0;
+          goto LAB_142bdd065;
+        }
+        uVar7 = uVar7 + 1 & iVar8 - 1U;
+        iVar2 = *(int *)(lVar3 + (longlong)(int)uVar7 * 4);
+      } while( true );
+    }
+  }
+  return (PatchInfo *)0x0;
+}
+
+
+// 142BDCC80  addClassAddedPatchFor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:813)
+
+PatchInfo * __thiscall
+hkReflect::Version::PatchSet::addClassAddedPatchFor(PatchSet *this,char *name,int version)
+
+{
+  int *piVar1;
+  int iVar2;
+  longlong lVar3;
+  PatchRegistry *pPVar4;
+  bool bVar5;
+  int index;
+  int iVar6;
+  ulong64 uid;
+  uint uVar7;
+  int iVar8;
+  undefined1 local_res10 [8];
+  
+  if (name != (char *)0x0) {
+    uid = PatchRegistry::getUid(this->m_reg,name,version);
+    index = PatchRegistry::getPatchAddedIndexFromLaterVersion(this->m_reg,uid);
+    if (-1 < index) {
+      PatchInfoCache::addPatch((this->m_cache).m_ptr,index);
+      iVar6 = *(int *)&(this->m_patchIndices).m_elem.field_0x8;
+      if (iVar6 + -1 < (this->m_patchIndices).m_numElems * 2) {
+        hkSet<int,hkContainerHeapAllocator,hkMapOperations<int>_>::resizeTable
+                  (&this->m_patchIndices,(int)local_res10);
+        iVar6 = *(int *)&(this->m_patchIndices).m_elem.field_0x8;
+      }
+      lVar3 = *(longlong *)&(this->m_patchIndices).m_elem;
+      uVar7 = index * -0x61c8864f;
+      iVar8 = 1;
+      uVar7 = (uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | index * -0x4f000000
+              ) & iVar6 - 1U;
+      iVar2 = *(int *)(lVar3 + (longlong)(int)uVar7 * 4);
+      do {
+        if (iVar2 == -1) {
+LAB_142bdcd3a:
+          piVar1 = &(this->m_patchIndices).m_numElems;
+          *piVar1 = *piVar1 + iVar8;
+          *(int *)(lVar3 + (longlong)(int)uVar7 * 4) = index;
+          pPVar4 = this->m_reg;
+          if (iVar8 != 0) {
+            lVar3 = *(longlong *)(*(longlong *)&pPVar4->m_patchInfos + (longlong)index * 8);
+            if ((this->m_containsCompatPatches == false) && (*(char *)(lVar3 + 0x24) != '\0')) {
+              bVar5 = false;
+            }
+            else {
+              bVar5 = true;
+            }
+            this->m_containsCompatPatches = bVar5;
+            if ((this->m_containsV2Patches == false) && (*(char *)(lVar3 + 0x24) == '\0')) {
+              bVar5 = false;
+            }
+            else {
+              bVar5 = true;
+            }
+            this->m_containsV2Patches = bVar5;
+            *(undefined4 *)&(this->m_patchList).field_0x8 = 0;
+          }
+          return *(PatchInfo **)(*(longlong *)&pPVar4->m_patchInfos + (longlong)index * 8);
+        }
+        if (iVar2 == index) {
+          iVar8 = 0;
           goto LAB_142bdcd3a;
         }
-        uVar9 = uVar9 + 1 & iVar7 - 1U;
-        iVar2 = *(int *)(lVar3 + (longlong)(int)uVar9 * 4);
+        uVar7 = uVar7 + 1 & iVar6 - 1U;
+        iVar2 = *(int *)(lVar3 + (longlong)(int)uVar7 * 4);
       } while( true );
     }
   }
@@ -2611,60 +2603,60 @@ hkReflect::Version::PatchSet::getPatchList
   longlong lVar6;
   uint uVar7;
   uint uVar8;
-  hkMemoryAllocator *phVar9;
-  int iVar10;
-  uint uVar11;
-  int iVar12;
-  longlong lVar13;
-  uint uVar14;
+  hkMemoryAllocator *mem;
+  int iVar9;
+  uint uVar10;
+  int iVar11;
+  longlong lVar12;
+  uint uVar13;
   PatchInfo **local_38;
   PatchInfo **ppPStack_30;
   
   if (*(int *)&(this->m_patchList).field_0x8 != 0) {
     ppPVar4 = *(PatchInfo ***)&this->m_patchList;
-    iVar10 = *(int *)&(this->m_patchList).field_0x8;
+    iVar9 = *(int *)&(this->m_patchList).field_0x8;
     __return_storage_ptr__->m_begin = ppPVar4;
-    __return_storage_ptr__->m_end = ppPVar4 + iVar10;
+    __return_storage_ptr__->m_end = ppPVar4 + iVar9;
     return __return_storage_ptr__;
   }
   pPVar5 = this->m_reg;
-  iVar12 = 0;
+  iVar11 = 0;
   *(undefined4 *)&(this->m_patchList).field_0x8 = 0;
-  iVar10 = (int)(((longlong)*(int *)&(pPVar5->m_patchInfos).field_0x8 << 3) >> 3);
-  if (0 < iVar10) {
-    lVar13 = 0;
-    uVar14 = 0;
+  iVar9 = (int)(((longlong)*(int *)&(pPVar5->m_patchInfos).field_0x8 << 3) >> 3);
+  if (0 < iVar9) {
+    lVar12 = 0;
+    uVar13 = 0;
     do {
       uVar2 = *(uint *)&(this->m_patchIndices).m_elem.field_0x8;
-      uVar11 = uVar2 - 1;
+      uVar10 = uVar2 - 1;
       uVar8 = uVar2;
-      if (0 < (int)uVar11) {
+      if (0 < (int)uVar10) {
         lVar6 = *(longlong *)&(this->m_patchIndices).m_elem;
-        uVar7 = (uVar14 >> 0x18 | (uVar14 & 0xff0000) >> 8 | (uVar14 & 0xff00) << 8 | uVar14 << 0x18
-                ) & uVar11;
+        uVar7 = (uVar13 >> 0x18 | (uVar13 & 0xff0000) >> 8 | (uVar13 & 0xff00) << 8 | uVar13 << 0x18
+                ) & uVar10;
         iVar3 = *(int *)(lVar6 + (longlong)(int)uVar7 * 4);
-        while ((uVar8 = uVar2, iVar3 != -1 && (uVar8 = uVar7, iVar3 != iVar12))) {
-          uVar7 = uVar7 + 1 & uVar11;
+        while ((uVar8 = uVar2, iVar3 != -1 && (uVar8 = uVar7, iVar3 != iVar11))) {
+          uVar7 = uVar7 + 1 & uVar10;
           iVar3 = *(int *)(lVar6 + (longlong)(int)uVar7 * 4);
         }
       }
-      if (((int)uVar8 <= (int)uVar11) &&
-         (lVar6 = *(longlong *)(*(longlong *)&this->m_reg->m_patchInfos + lVar13 * 8),
+      if (((int)uVar8 <= (int)uVar10) &&
+         (lVar6 = *(longlong *)(*(longlong *)&this->m_reg->m_patchInfos + lVar12 * 8),
          *(char *)(lVar6 + 0x24) == '\0')) {
-        phVar9 = hkMemHeapAllocator();
-        uVar11 = *(uint *)&(this->m_patchList).field_0x8;
-        if (uVar11 == (*(uint *)&(this->m_patchList).field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar9,&this->m_patchList,8);
-          uVar11 = *(uint *)&(this->m_patchList).field_0x8;
+        mem = hkMemHeapAllocator();
+        uVar10 = *(uint *)&(this->m_patchList).field_0x8;
+        if (uVar10 == (*(uint *)&(this->m_patchList).field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,&this->m_patchList,8);
+          uVar10 = *(uint *)&(this->m_patchList).field_0x8;
         }
-        *(longlong *)(*(longlong *)&this->m_patchList + (longlong)(int)uVar11 * 8) = lVar6;
+        *(longlong *)(*(longlong *)&this->m_patchList + (longlong)(int)uVar10 * 8) = lVar6;
         puVar1 = &(this->m_patchList).field_0x8;
         *(int *)puVar1 = *(int *)puVar1 + 1;
       }
-      iVar12 = iVar12 + 1;
-      uVar14 = uVar14 + 0x9e3779b1;
-      lVar13 = lVar13 + 1;
-    } while (lVar13 < iVar10);
+      iVar11 = iVar11 + 1;
+      uVar13 = uVar13 + 0x9e3779b1;
+      lVar12 = lVar12 + 1;
+    } while (lVar12 < iVar9);
     if (*(int *)&(this->m_patchList).field_0x8 != 0) {
       local_38 = *(PatchInfo ***)&this->m_patchList;
       ppPStack_30 = local_38 + *(int *)&(this->m_patchList).field_0x8;
@@ -2686,7 +2678,7 @@ LAB_142bde752:
 
 hkResult __thiscall
 hkReflect::Version::PatchSet::addPatchesNeededFor
-          (PatchSet *this,hkArrayView<hkReflect::Type_const_*> *param_1)
+          (PatchSet *this,hkArrayView<hkReflect::Type_const_*> *types)
 
 {
   longlong lVar1;
@@ -2699,7 +2691,7 @@ hkReflect::Version::PatchSet::addPatchesNeededFor
   lVar5 = *in_R8;
   uVar2 = 0;
   lVar1 = in_R8[1];
-  *(undefined4 *)&param_1->m_begin = 0;
+  *(undefined4 *)&types->m_begin = 0;
   uVar4 = uVar2;
   if (0 < (int)(lVar1 - lVar5 >> 3)) {
     do {
@@ -2718,18 +2710,19 @@ hkReflect::Version::PatchSet::addPatchesNeededFor
     } while ((int)uVar3 < (int)(in_R8[1] - lVar5 >> 3));
   }
   hkMemHeapAllocator();
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)types;
 }
 
 
 // 142BDE7F0  getUid  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:880)
 
-ulong64 __thiscall hkReflect::Version::PatchSet::getUid(PatchSet *this,char *param_1,int param_2)
+ulong64 __thiscall
+hkReflect::Version::PatchSet::getUid(PatchSet *this,char *typeName,int typeVersion)
 
 {
   ulong64 uVar1;
   
-  uVar1 = PatchRegistry::getUid(this->m_reg,param_1,param_2);
+  uVar1 = PatchRegistry::getUid(this->m_reg,typeName,typeVersion);
   return uVar1;
 }
 
@@ -2741,9 +2734,9 @@ ulong64 __thiscall hkReflect::Version::PatchSet::getUid(PatchSet *this,char *par
 
 hkResult __thiscall
 hkReflect::Version::PatchSet::addPatchesNeededFor
-          (PatchSet *this,Type *param_1,
+          (PatchSet *this,Type *thisType,
           hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
-          *param_2)
+          *typesAlreadyProcessed)
 
 {
   int *piVar1;
@@ -2762,20 +2755,20 @@ hkReflect::Version::PatchSet::addPatchesNeededFor
   DeclFlags DVar12;
   hkArray<int,hkContainerHeapAllocator> *phVar13;
   ulong64 *puVar14;
-  char *pcVar15;
-  hkMemoryAllocator *phVar16;
+  char *string;
+  hkMemoryAllocator *mem;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
   undefined4 extraout_var_01;
   undefined4 extraout_var_02;
-  uint uVar17;
+  uint uVar15;
   hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
   *in_R9;
-  int iVar18;
-  ulonglong uVar19;
-  ulonglong uVar20;
+  int iVar16;
+  ulonglong uVar17;
+  ulonglong uVar18;
   hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
-  *phVar21;
+  *phVar19;
   undefined1 auStack_148 [32];
   char local_128 [8];
   Type *local_120;
@@ -2785,30 +2778,32 @@ hkReflect::Version::PatchSet::addPatchesNeededFor
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_148;
-  if (param_2 !=
+  if (typesAlreadyProcessed !=
       (hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
        *)0x0) {
-    bVar2 = *(byte *)&param_2->m_elem;
+    bVar2 = *(byte *)&typesAlreadyProcessed->m_elem;
     while ((~bVar2 & 1) != 0) {
-      param_2 = *(hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
-                  **)&(param_2->m_elem).field_0x8;
-      bVar2 = *(byte *)&param_2->m_elem;
+      typesAlreadyProcessed =
+           *(hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
+             **)&(typesAlreadyProcessed->m_elem).field_0x8;
+      bVar2 = *(byte *)&typesAlreadyProcessed->m_elem;
     }
   }
-  local_120 = param_1;
-  phVar13 = PatchInfoCache::enterTypePointerIfUnseen((this->m_cache).m_ptr,(Type *)param_2);
+  local_120 = thisType;
+  phVar13 = PatchInfoCache::enterTypePointerIfUnseen
+                      ((this->m_cache).m_ptr,(Type *)typesAlreadyProcessed);
   if (phVar13 == (hkArray<int,hkContainerHeapAllocator> *)0x0) {
-    puVar14 = Type::addressGlobal((Type *)param_2,FORMAT);
+    puVar14 = Type::addressGlobal((Type *)typesAlreadyProcessed,FORMAT);
     iVar10 = 0;
     if (puVar14 != (ulong64 *)0x0) {
       iVar10 = (int)*puVar14;
     }
-    phVar21 = (hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
+    phVar19 = (hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
                *)0x0;
     if (((byte)iVar10 & 0xf) == 7) {
-      phVar21 = param_2;
+      phVar19 = typesAlreadyProcessed;
     }
-    if (phVar21 !=
+    if (phVar19 !=
         (hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
          *)0x0) {
       iVar10 = *(int *)&(in_R9->m_elem).field_0x8;
@@ -2817,39 +2812,39 @@ hkReflect::Version::PatchSet::addPatchesNeededFor
         ::resizeTable(in_R9,(int)local_128);
         iVar10 = *(int *)&(in_R9->m_elem).field_0x8;
       }
-      uVar17 = (int)param_2 * -0x61c8864f;
-      iVar9 = (int)((ulonglong)param_2 >> 0x20);
+      uVar15 = (int)typesAlreadyProcessed * -0x61c8864f;
+      iVar9 = (int)((ulonglong)typesAlreadyProcessed >> 0x20);
       uVar8 = iVar9 * -0x61c8864f;
-      uVar17 = uVar17 >> 0x18 | (uVar17 & 0xff0000) >> 8 | (uVar17 & 0xff00) << 8 |
-               (int)param_2 * -0x4f000000;
+      uVar15 = uVar15 >> 0x18 | (uVar15 & 0xff0000) >> 8 | (uVar15 & 0xff00) << 8 |
+               (int)typesAlreadyProcessed * -0x4f000000;
       uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | iVar9 * -0x4f000000;
       lVar4 = *(longlong *)&in_R9->m_elem;
-      uVar8 = ((uVar17 >> 2) + 0x9e3779b9 + uVar8 * 0x40 + uVar17 ^ uVar8) & iVar10 - 1U;
+      uVar8 = ((uVar15 >> 2) + 0x9e3779b9 + uVar8 * 0x40 + uVar15 ^ uVar8) & iVar10 - 1U;
       phVar5 = *(hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
                  **)(lVar4 + (longlong)(int)uVar8 * 8);
       while ((iVar9 = 1,
              phVar5 != (hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
-                        *)0xffffffffffffffff && (iVar9 = 0, phVar5 != param_2))) {
+                        *)0xffffffffffffffff && (iVar9 = 0, phVar5 != typesAlreadyProcessed))) {
         uVar8 = uVar8 + 1 & iVar10 - 1U;
         phVar5 = *(hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
                    **)(lVar4 + (longlong)(int)uVar8 * 8);
       }
       in_R9->m_numElems = in_R9->m_numElems + iVar9;
       *(hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
-        **)(lVar4 + (longlong)(int)uVar8 * 8) = param_2;
+        **)(lVar4 + (longlong)(int)uVar8 * 8) = typesAlreadyProcessed;
       if (iVar9 != 0) {
         local_e8.m_string._padding_ = (longlong)&local_e8.m_string.m_storage;
         local_e8.m_string._padding_._4_4_ = 0x80000080;
         local_e8.m_string._padding_._0_4_ = 1;
         local_e8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-        pcVar15 = Type::getFullName((Type *)param_2,&local_e8,
-                                    (_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0,
-                                    (_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0);
-        hkStringPtr::hkStringPtr((hkStringPtr *)&local_118,pcVar15);
-        phVar16 = hkMemHeapAllocator();
+        string = Type::getFullName((Type *)typesAlreadyProcessed,&local_e8,
+                                   (_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0,
+                                   (_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0);
+        hkStringPtr::hkStringPtr((hkStringPtr *)&local_118,string);
+        mem = hkMemHeapAllocator();
         uVar8 = *(uint *)&(this->m_names).field_0x8;
         if (uVar8 == (*(uint *)&(this->m_names).field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar16,&this->m_names,8);
+          hkArrayUtil::_reserveMore(mem,&this->m_names,8);
           uVar8 = *(uint *)&(this->m_names).field_0x8;
         }
         this_00 = (hkStringPtr *)(*(longlong *)&this->m_names + (longlong)(int)uVar8 * 8);
@@ -2860,41 +2855,41 @@ hkReflect::Version::PatchSet::addPatchesNeededFor
         *(uint *)&(this->m_names).field_0x8 = uVar8 + 1;
         hkStringPtr::~hkStringPtr((hkStringPtr *)&local_118);
         if (this->m_namedVersionBehavior == USE_OLDEST_VERSION) {
-          uVar20 = *(ulonglong *)
+          uVar18 = *(ulonglong *)
                     (*(longlong *)&this->m_names + -8 +
                     (longlong)*(int *)&(this->m_names).field_0x8 * 8);
-          iVar10 = Type::getVersion((Type *)param_2);
+          iVar10 = Type::getVersion((Type *)typesAlreadyProcessed);
           hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getOrInsert
-                    (&(this->m_oldestVersionEncountered).m_map,uVar20 & 0xfffffffffffffffe,
+                    (&(this->m_oldestVersionEncountered).m_map,uVar18 & 0xfffffffffffffffe,
                      (longlong)iVar10);
         }
         else {
-          Type::getVersion((Type *)param_2);
+          Type::getVersion((Type *)typesAlreadyProcessed);
         }
-        hVar11 = addPatchesNeededFor(this,local_128,(int)pcVar15);
+        hVar11 = addPatchesNeededFor(this,local_128,(int)string);
         if (-1 < *(int *)CONCAT44(extraout_var,hVar11.m_code)) {
-          DeclIterAll::DeclIterAll(&local_108,(Type *)phVar21,(Type *)0x0);
+          DeclIterAll::DeclIterAll(&local_108,(Type *)phVar19,(Type *)0x0);
           do {
             do {
               pDVar6 = local_108.m_declCur + 1;
               if ((local_108.m_declEnd <= local_108.m_declCur + 1) &&
                  (bVar7 = DeclIterAll::advance2(&local_108), pDVar6 = local_108.m_declCur, !bVar7))
               {
-                phVar21 = *(hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
-                            **)&(param_2->m_elem).field_0x8;
-                if ((phVar21 ==
+                phVar19 = *(hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
+                            **)&(typesAlreadyProcessed->m_elem).field_0x8;
+                if ((phVar19 ==
                      (hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
                       *)0x0) ||
-                   (hVar11 = addPatchesNeededFor(this,&local_118,phVar21),
+                   (hVar11 = addPatchesNeededFor(this,&local_118,phVar19),
                    -1 < *(int *)CONCAT44(extraout_var_02,hVar11.m_code))) {
                   local_e8.m_string._padding_._0_4_ = 0;
-                  param_1 = local_120;
+                  thisType = local_120;
                   if (-1 < (int)local_e8.m_string._padding_._4_4_) {
                     hkMemoryAllocator::bufFree2
                               ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,
                                (void *)local_e8.m_string._padding_,1,
                                local_e8.m_string._padding_._4_4_ & 0x3fffffff);
-                    param_1 = local_120;
+                    thisType = local_120;
                   }
                   goto LAB_142bdd5a6;
                 }
@@ -2911,7 +2906,7 @@ hkReflect::Version::PatchSet::addPatchesNeededFor
         }
 LAB_142bdd531:
         PatchInfoCache::leaveTypePointer((this->m_cache).m_ptr);
-        param_1 = local_120;
+        thisType = local_120;
         local_e8.m_string._padding_._0_4_ = 0;
         *(undefined4 *)&local_120->m_optional = 0x80040200;
         if (-1 < (int)local_e8.m_string._padding_._4_4_) {
@@ -2927,12 +2922,12 @@ LAB_142bdd5a6:
     PatchInfoCache::leaveTypePointer((this->m_cache).m_ptr);
   }
   else {
-    uVar19 = 0;
-    uVar20 = uVar19;
+    uVar17 = 0;
+    uVar18 = uVar17;
     if (0 < *(int *)&phVar13->field_0x8) {
       do {
         iVar10 = *(int *)&(this->m_patchIndices).m_elem.field_0x8;
-        iVar9 = *(int *)(uVar19 + *(longlong *)phVar13);
+        iVar9 = *(int *)(uVar17 + *(longlong *)phVar13);
         if (iVar10 + -1 < (this->m_patchIndices).m_numElems * 2) {
           hkSet<int,hkContainerHeapAllocator,hkMapOperations<int>_>::resizeTable
                     (&this->m_patchIndices,(int)local_128);
@@ -2943,14 +2938,14 @@ LAB_142bdd5a6:
         uVar8 = (uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 |
                 iVar9 * -0x4f000000) & iVar10 - 1U;
         iVar3 = *(int *)(lVar4 + (longlong)(int)uVar8 * 4);
-        while ((iVar18 = 1, iVar3 != -1 && (iVar18 = 0, iVar3 != iVar9))) {
+        while ((iVar16 = 1, iVar3 != -1 && (iVar16 = 0, iVar3 != iVar9))) {
           uVar8 = uVar8 + 1 & iVar10 - 1U;
           iVar3 = *(int *)(lVar4 + (longlong)(int)uVar8 * 4);
         }
         piVar1 = &(this->m_patchIndices).m_numElems;
-        *piVar1 = *piVar1 + iVar18;
+        *piVar1 = *piVar1 + iVar16;
         *(int *)(lVar4 + (longlong)(int)uVar8 * 4) = iVar9;
-        if (iVar18 != 0) {
+        if (iVar16 != 0) {
           lVar4 = *(longlong *)(*(longlong *)&this->m_reg->m_patchInfos + (longlong)iVar9 * 8);
           if ((this->m_containsCompatPatches == false) && (*(char *)(lVar4 + 0x24) != '\0')) {
             bVar7 = false;
@@ -2968,16 +2963,16 @@ LAB_142bdd5a6:
           this->m_containsV2Patches = bVar7;
           *(undefined4 *)&(this->m_patchList).field_0x8 = 0;
         }
-        uVar8 = (int)uVar20 + 1;
-        uVar19 = uVar19 + 4;
-        param_1 = local_120;
-        uVar20 = (ulonglong)uVar8;
+        uVar8 = (int)uVar18 + 1;
+        uVar17 = uVar17 + 4;
+        thisType = local_120;
+        uVar18 = (ulonglong)uVar8;
       } while ((int)uVar8 < *(int *)&phVar13->field_0x8);
     }
   }
-  *(undefined4 *)&param_1->m_optional = 0;
+  *(undefined4 *)&thisType->m_optional = 0;
 LAB_142bdd5b2:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)thisType;
 }
 
 
@@ -2987,19 +2982,19 @@ LAB_142bdd5b2:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkResult __thiscall
-hkReflect::Version::PatchSet::addPatchesNeededFor(PatchSet *this,char *param_1,int param_2)
+hkReflect::Version::PatchSet::addPatchesNeededFor(PatchSet *this,char *className,int version)
 
 {
   hkStringPtr *this_00;
   undefined8 *puVar1;
   int iVar2;
   PatchInfo *pPVar3;
-  char *pcVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  longlong lVar7;
-  char *pcVar8;
-  longlong lVar9;
+  char *s;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  longlong lVar5;
+  char *name;
+  longlong lVar6;
   undefined4 in_register_00000084;
   int in_R9D;
   undefined1 auStack_108 [32];
@@ -3008,54 +3003,53 @@ hkReflect::Version::PatchSet::addPatchesNeededFor(PatchSet *this,char *param_1,i
   hkStringBuf local_d8;
   ulonglong local_48;
   
-  pcVar8 = (char *)CONCAT44(in_register_00000084,param_2);
+  name = (char *)CONCAT44(in_register_00000084,version);
   local_48 = __security_cookie ^ (ulonglong)auStack_108;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  for (pPVar3 = addPatchFor(this,pcVar8,in_R9D); pPVar3 != (PatchInfo *)0x0;
+  className[0] = '\0';
+  className[1] = '\0';
+  className[2] = '\0';
+  className[3] = '\0';
+  for (pPVar3 = addPatchFor(this,name,in_R9D); pPVar3 != (PatchInfo *)0x0;
       pPVar3 = addPatchFor(this,pPVar3->newName,pPVar3->newVersion)) {
     if (pPVar3->oldVersion != -1) {
       iVar2 = pPVar3->numComponent + -1;
-      lVar7 = (longlong)iVar2;
+      lVar5 = (longlong)iVar2;
       if (-1 < iVar2) {
-        lVar9 = lVar7 << 4;
+        lVar6 = lVar5 << 4;
         do {
-          if ((*(int *)((longlong)&pPVar3->component->type + lVar9) == 7) &&
-             (puVar1 = *(undefined8 **)((longlong)&pPVar3->component->patch + lVar9),
+          if ((*(int *)((longlong)&pPVar3->component->type + lVar6) == 7) &&
+             (puVar1 = *(undefined8 **)((longlong)&pPVar3->component->patch + lVar6),
              puVar1 != (undefined8 *)0x0)) {
             addPatchesNeededFor(this,local_e0,(int)*puVar1);
           }
-          lVar9 = lVar9 + -0x10;
-          lVar7 = lVar7 + -1;
-        } while (-1 < lVar7);
+          lVar6 = lVar6 + -0x10;
+          lVar5 = lVar5 + -1;
+        } while (-1 < lVar5);
       }
-      if (((pPVar3->newName != (char *)0x0) && (pcVar8 != (char *)0x0)) &&
-         (iVar2 = hkString::strCmp(pPVar3->newName,pcVar8), iVar2 != 0)) {
-        pcVar4 = hkString::strStr(pcVar8,"<");
-        pcVar8 = pPVar3->newName;
-        if (pcVar4 != (char *)0x0) {
-          hkStringBuf::hkStringBuf(&local_d8,pcVar8);
-          hkStringBuf::append(&local_d8,pcVar4,-1);
+      if (((pPVar3->newName != (char *)0x0) && (name != (char *)0x0)) &&
+         (iVar2 = hkString::strCmp(pPVar3->newName,name), iVar2 != 0)) {
+        s = hkString::strStr(name,"<");
+        name = pPVar3->newName;
+        if (s != (char *)0x0) {
+          hkStringBuf::hkStringBuf(&local_d8,name);
+          hkStringBuf::append(&local_d8,s,-1);
           hkStringPtr::hkStringPtr(&local_e8,(char *)local_d8.m_string._padding_);
-          phVar5 = hkMemHeapAllocator();
-          uVar6 = *(uint *)&(this->m_names).field_0x8;
-          if (uVar6 == (*(uint *)&(this->m_names).field_0xc & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar5,&this->m_names,8);
-            uVar6 = *(uint *)&(this->m_names).field_0x8;
+          mem = hkMemHeapAllocator();
+          uVar4 = *(uint *)&(this->m_names).field_0x8;
+          if (uVar4 == (*(uint *)&(this->m_names).field_0xc & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(mem,&this->m_names,8);
+            uVar4 = *(uint *)&(this->m_names).field_0x8;
           }
-          this_00 = (hkStringPtr *)(*(longlong *)&this->m_names + (longlong)(int)uVar6 * 8);
+          this_00 = (hkStringPtr *)(*(longlong *)&this->m_names + (longlong)(int)uVar4 * 8);
           if (this_00 != (hkStringPtr *)0x0) {
             hkStringPtr::hkStringPtr(this_00,&local_e8);
-            uVar6 = *(uint *)&(this->m_names).field_0x8;
+            uVar4 = *(uint *)&(this->m_names).field_0x8;
           }
-          *(uint *)&(this->m_names).field_0x8 = uVar6 + 1;
+          *(uint *)&(this->m_names).field_0x8 = uVar4 + 1;
           hkStringPtr::~hkStringPtr(&local_e8);
-          pcVar8 = (char *)(*(ulonglong *)
-                             (*(longlong *)&this->m_names + -8 +
-                             (longlong)*(int *)&(this->m_names).field_0x8 * 8) & 0xfffffffffffffffe)
-          ;
+          name = (char *)(*(ulonglong *)
+                           (*(longlong *)&this->m_names + -8 +
+                           (longlong)*(int *)&(this->m_names).field_0x8 * 8) & 0xfffffffffffffffe);
           local_d8.m_string._padding_._0_4_ = 0;
           if (-1 < (int)local_d8.m_string._padding_._4_4_) {
             hkMemoryAllocator::bufFree2
@@ -3070,7 +3064,7 @@ hkReflect::Version::PatchSet::addPatchesNeededFor(PatchSet *this,char *param_1,i
     }
     if (pPVar3->newName == (char *)0x0) break;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)className;
 }
 
 
@@ -3151,7 +3145,7 @@ void __thiscall hkReflect::Version::PatchSet::addAllPatchesFromRegistry(PatchSet
 
 // 142BDE510  getPatch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:1037)
 
-PatchInfo * __thiscall hkReflect::Version::PatchSet::getPatch(PatchSet *this,ulong64 param_1)
+PatchInfo * __thiscall hkReflect::Version::PatchSet::getPatch(PatchSet *this,ulong64 uid)
 
 {
   ulong64 *puVar1;
@@ -3159,7 +3153,7 @@ PatchInfo * __thiscall hkReflect::Version::PatchSet::getPatch(PatchSet *this,ulo
   ulong64 local_res10 [3];
   
   local_res8 = 0xffffffffffffffff;
-  local_res10[0] = param_1;
+  local_res10[0] = uid;
   puVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_reg->m_patchIndexFromUid,local_res10,&local_res8);
@@ -3172,33 +3166,33 @@ PatchInfo * __thiscall hkReflect::Version::PatchSet::getPatch(PatchSet *this,ulo
 
 // 142BDCE10  addPatch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:1047)
 
-void __thiscall hkReflect::Version::PatchInfoCache::addPatch(PatchInfoCache *this,int param_1)
+void __thiscall hkReflect::Version::PatchInfoCache::addPatch(PatchInfoCache *this,int index)
 
 {
-  hkMemoryAllocator *phVar1;
-  uint uVar2;
-  longlong *plVar3;
-  longlong lVar4;
-  int iVar5;
+  hkMemoryAllocator *mem;
+  uint uVar1;
+  longlong *array;
+  longlong lVar2;
+  int iVar3;
   
-  iVar5 = 0;
+  iVar3 = 0;
   if (0 < *(int *)&(this->m_currentActiveTypes).field_0x8) {
-    lVar4 = 0;
+    lVar2 = 0;
     do {
-      plVar3 = (longlong *)
-               ((longlong)*(int *)(*(longlong *)&this->m_currentActiveTypes + lVar4) * 0x10 +
-               *(longlong *)&this->m_patchesNeeded);
-      phVar1 = hkMemHeapAllocator();
-      uVar2 = *(uint *)(plVar3 + 1);
-      if (uVar2 == (*(uint *)((longlong)plVar3 + 0xc) & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar1,plVar3,4);
-        uVar2 = *(uint *)(plVar3 + 1);
+      array = (longlong *)
+              ((longlong)*(int *)(*(longlong *)&this->m_currentActiveTypes + lVar2) * 0x10 +
+              *(longlong *)&this->m_patchesNeeded);
+      mem = hkMemHeapAllocator();
+      uVar1 = *(uint *)(array + 1);
+      if (uVar1 == (*(uint *)((longlong)array + 0xc) & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,array,4);
+        uVar1 = *(uint *)(array + 1);
       }
-      iVar5 = iVar5 + 1;
-      lVar4 = lVar4 + 4;
-      *(int *)(*plVar3 + (longlong)(int)uVar2 * 4) = param_1;
-      *(int *)(plVar3 + 1) = (int)plVar3[1] + 1;
-    } while (iVar5 < *(int *)&(this->m_currentActiveTypes).field_0x8);
+      iVar3 = iVar3 + 1;
+      lVar2 = lVar2 + 4;
+      *(int *)(*array + (longlong)(int)uVar1 * 4) = index;
+      *(int *)(array + 1) = (int)array[1] + 1;
+    } while (iVar3 < *(int *)&(this->m_currentActiveTypes).field_0x8);
   }
   return;
 }
@@ -3207,7 +3201,7 @@ void __thiscall hkReflect::Version::PatchInfoCache::addPatch(PatchInfoCache *thi
 // 142BDDDF0  enterTypePointerIfUnseen  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectpatchregistry.cpp:1056)
 
 hkArray<int,hkContainerHeapAllocator> * __thiscall
-hkReflect::Version::PatchInfoCache::enterTypePointerIfUnseen(PatchInfoCache *this,Type *param_1)
+hkReflect::Version::PatchInfoCache::enterTypePointerIfUnseen(PatchInfoCache *this,Type *type)
 
 {
   undefined1 *puVar1;
@@ -3222,7 +3216,7 @@ hkReflect::Version::PatchInfoCache::enterTypePointerIfUnseen(PatchInfoCache *thi
   
   iVar2 = *(int *)&(this->m_patchesNeeded).field_0x8;
   local_res8 = (ulong64)iVar2;
-  local_res10 = param_1;
+  local_res10 = type;
   phVar4 = hkMemHeapAllocator();
   pDVar5 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            findOrInsertKey((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>

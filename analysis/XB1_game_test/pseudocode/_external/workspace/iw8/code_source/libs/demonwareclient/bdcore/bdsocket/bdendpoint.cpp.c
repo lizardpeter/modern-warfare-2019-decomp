@@ -14,7 +14,7 @@ bdEndpoint * __thiscall bdEndpoint::bdEndpoint(bdEndpoint *this)
 // 143A90170  bdEndpoint  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdendpoint.cpp:22)
 
 bdEndpoint * __thiscall
-bdEndpoint::bdEndpoint(bdEndpoint *this,bdReference<bdCommonAddr> param_1,bdSecurityID *param_2)
+bdEndpoint::bdEndpoint(bdEndpoint *this,bdReference<bdCommonAddr> addr,bdSecurityID *secID)
 
 {
   int *piVar1;
@@ -22,26 +22,26 @@ bdEndpoint::bdEndpoint(bdEndpoint *this,bdReference<bdCommonAddr> param_1,bdSecu
   bdCommonAddr *pbVar3;
   undefined8 *puVar4;
   
-  pbVar3 = (bdCommonAddr *)(param_1.m_ptr)->_padding_;
+  pbVar3 = (bdCommonAddr *)(addr.m_ptr)->_padding_;
   (this->m_ca).m_ptr = pbVar3;
   if (pbVar3 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  bdSecurityID::bdSecurityID(&this->m_secID,param_2);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bdSecurityID::bdSecurityID(&this->m_secID,secID);
+  if ((addr.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((addr.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(addr.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addr.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -50,33 +50,33 @@ bdEndpoint::bdEndpoint(bdEndpoint *this,bdReference<bdCommonAddr> param_1,bdSecu
 
 // 143A90110  bdEndpoint  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdendpoint.cpp:28)
 
-bdEndpoint * __thiscall bdEndpoint::bdEndpoint(bdEndpoint *this,bdEndpoint *param_1)
+bdEndpoint * __thiscall bdEndpoint::bdEndpoint(bdEndpoint *this,bdEndpoint *other)
 
 {
   bdCommonAddr *pbVar1;
   
-  pbVar1 = (param_1->m_ca).m_ptr;
+  pbVar1 = (other->m_ca).m_ptr;
   (this->m_ca).m_ptr = pbVar1;
   if (pbVar1 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&pbVar1->_padding_ = (int)pbVar1->_padding_ + 1;
     UNLOCK();
   }
-  bdSecurityID::bdSecurityID(&this->m_secID,&param_1->m_secID);
+  bdSecurityID::bdSecurityID(&this->m_secID,&other->m_secID);
   return this;
 }
 
 
 // 143A90260  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdendpoint.cpp:32)
 
-bdEndpoint * __thiscall bdEndpoint::operator=(bdEndpoint *this,bdEndpoint *param_1)
+bdEndpoint * __thiscall bdEndpoint::operator=(bdEndpoint *this,bdEndpoint *other)
 
 {
   longlong *plVar1;
   bdCommonAddr *pbVar2;
   longlong lVar3;
   
-  if (param_1 != this) {
+  if (other != this) {
     pbVar2 = (this->m_ca).m_ptr;
     if (pbVar2 != (bdCommonAddr *)0x0) {
       LOCK();
@@ -88,7 +88,7 @@ bdEndpoint * __thiscall bdEndpoint::operator=(bdEndpoint *this,bdEndpoint *param
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar2 = (param_1->m_ca).m_ptr;
+    pbVar2 = (other->m_ca).m_ptr;
     (this->m_ca).m_ptr = pbVar2;
     if (pbVar2 != (bdCommonAddr *)0x0) {
       LOCK();
@@ -96,14 +96,14 @@ bdEndpoint * __thiscall bdEndpoint::operator=(bdEndpoint *this,bdEndpoint *param
       UNLOCK();
     }
   }
-  *(undefined8 *)(this->m_secID).ab = *(undefined8 *)(param_1->m_secID).ab;
+  *(undefined8 *)(this->m_secID).ab = *(undefined8 *)(other->m_secID).ab;
   return this;
 }
 
 
 // 143A902F0  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdendpoint.cpp:39)
 
-bool __thiscall bdEndpoint::operator==(bdEndpoint *this,bdEndpoint *param_1)
+bool __thiscall bdEndpoint::operator==(bdEndpoint *this,bdEndpoint *other)
 
 {
   bdCommonAddr *pbVar1;
@@ -111,13 +111,13 @@ bool __thiscall bdEndpoint::operator==(bdEndpoint *this,bdEndpoint *param_1)
   bool bVar3;
   
   pbVar1 = (this->m_ca).m_ptr;
-  pbVar2 = (param_1->m_ca).m_ptr;
+  pbVar2 = (other->m_ca).m_ptr;
   if (pbVar1 == (bdCommonAddr *)0x0) {
     return pbVar2 == (bdCommonAddr *)0x0;
   }
   if (pbVar2 != (bdCommonAddr *)0x0) {
     if ((pbVar1 == pbVar2) &&
-       (bVar3 = bdSecurityID::operator==(&this->m_secID,&param_1->m_secID), bVar3)) {
+       (bVar3 = bdSecurityID::operator==(&this->m_secID,&other->m_secID), bVar3)) {
       return true;
     }
     return false;
@@ -157,24 +157,24 @@ uint __thiscall bdEndpoint::getSerializedLength(bdEndpoint *this)
 // 143A90670  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdendpoint.cpp:90)
 
 bool __thiscall
-bdEndpoint::serialize(bdEndpoint *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdEndpoint::serialize(bdEndpoint *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   
-  *param_4 = param_3;
-  bdHandleAssert(param_3 <= param_2,"offset <= size",
+  *newOffset = offset;
+  bdHandleAssert(offset <= size,"offset <= size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdendpoint.cpp"
                  ,"bdEndpoint::serialize",0x5d,"Offset is past the end of the destination buffer.");
-  bVar1 = param_2 - param_3 < 0x5c;
+  bVar1 = size - offset < 0x5c;
   if (bVar1) {
-    *param_4 = param_3;
+    *newOffset = offset;
   }
   else {
-    bdCommonAddr::serialize((this->m_ca).m_ptr,(uchar *)((ulonglong)*param_4 + (longlong)param_1));
-    *param_4 = *param_4 + 0x54;
-    *(undefined8 *)((ulonglong)*param_4 + (longlong)param_1) = *(undefined8 *)(this->m_secID).ab;
-    *param_4 = *param_4 + 8;
+    bdCommonAddr::serialize((this->m_ca).m_ptr,(uchar *)((ulonglong)*newOffset + (longlong)data));
+    *newOffset = *newOffset + 0x54;
+    *(undefined8 *)((ulonglong)*newOffset + (longlong)data) = *(undefined8 *)(this->m_secID).ab;
+    *newOffset = *newOffset + 8;
   }
   return !bVar1;
 }
@@ -184,8 +184,8 @@ bdEndpoint::serialize(bdEndpoint *this,void *param_1,uint param_2,uint param_3,u
 
 bool __thiscall
 bdEndpoint::deserialize
-          (bdEndpoint *this,bdReference<bdCommonAddr> param_1,void *param_2,uint param_3,
-          uint param_4,uint *param_5)
+          (bdEndpoint *this,bdReference<bdCommonAddr> me,void *data,uint size,uint offset,
+          uint *newOffset)
 
 {
   longlong *plVar1;
@@ -199,18 +199,18 @@ bdEndpoint::deserialize
   bdCommonAddr *pbVar9;
   bool bVar10;
   
-  puVar7 = param_5;
+  puVar7 = newOffset;
   bVar10 = true;
-  *param_5 = param_4;
-  if ((ulonglong)param_4 + 0x54 <= (ulonglong)param_3) {
+  *newOffset = offset;
+  if ((ulonglong)offset + 0x54 <= (ulonglong)size) {
     pbVar9 = (this->m_ca).m_ptr;
     if (pbVar9 == (bdCommonAddr *)0x0) {
-      param_5 = bdMemory::allocate(0x4e0);
-      if ((bdCommonAddr *)param_5 == (bdCommonAddr *)0x0) {
+      newOffset = bdMemory::allocate(0x4e0);
+      if ((bdCommonAddr *)newOffset == (bdCommonAddr *)0x0) {
         pbVar8 = (bdCommonAddr *)0x0;
       }
       else {
-        pbVar8 = bdCommonAddr::bdCommonAddr((bdCommonAddr *)param_5);
+        pbVar8 = bdCommonAddr::bdCommonAddr((bdCommonAddr *)newOffset);
       }
       pbVar9 = (this->m_ca).m_ptr;
       if (pbVar9 != (bdCommonAddr *)0x0) {
@@ -233,36 +233,36 @@ bdEndpoint::deserialize
       }
     }
     uVar4 = *puVar7;
-    param_5 = (uint *)(param_1.m_ptr)->_padding_;
-    if (param_5 != (uint *)0x0) {
+    newOffset = (uint *)(me.m_ptr)->_padding_;
+    if (newOffset != (uint *)0x0) {
       LOCK();
-      param_5[2] = param_5[2] + 1;
+      newOffset[2] = newOffset[2] + 1;
       UNLOCK();
     }
     bdCommonAddr::deserialize
-              (pbVar9,(bdCommonAddr *)&param_5,(uchar *)((ulonglong)uVar4 + (longlong)param_2));
+              (pbVar9,(bdCommonAddr *)&newOffset,(uchar *)((ulonglong)uVar4 + (longlong)data));
     *puVar7 = *puVar7 + 0x54;
-    if (*puVar7 + 8 <= param_3) {
-      *(undefined8 *)(this->m_secID).ab = *(undefined8 *)((ulonglong)*puVar7 + (longlong)param_2);
+    if (*puVar7 + 8 <= size) {
+      *(undefined8 *)(this->m_secID).ab = *(undefined8 *)((ulonglong)*puVar7 + (longlong)data);
       *puVar7 = *puVar7 + 8;
       goto LAB_143a9047d;
     }
   }
   bVar10 = false;
-  *puVar7 = param_4;
+  *puVar7 = offset;
 LAB_143a9047d:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((me.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((me.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(me.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (me.m_ptr)->_padding_ = 0;
     }
   }
   return bVar10;
@@ -271,19 +271,19 @@ LAB_143a9047d:
 
 // 143A905C0  getHash  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdendpoint.cpp:162)
 
-uint __thiscall bdEndpointHashingClass::getHash(bdEndpointHashingClass *this,bdEndpoint *param_1)
+uint __thiscall bdEndpointHashingClass::getHash(bdEndpointHashingClass *this,bdEndpoint *other)
 
 {
   bdCommonAddr *pbVar1;
   
-  pbVar1 = (param_1->m_ca).m_ptr;
+  pbVar1 = (other->m_ca).m_ptr;
   if (pbVar1 != (bdCommonAddr *)0x0) {
-    return ((uint)(param_1->m_secID).ab[7] ^
-           (((((((uint)(param_1->m_secID).ab[0] * 0x1000193 ^ (uint)(param_1->m_secID).ab[1]) *
-                0x1000193 ^ (uint)(param_1->m_secID).ab[2]) * 0x1000193 ^
-              (uint)(param_1->m_secID).ab[3]) * 0x1000193 ^ (uint)(param_1->m_secID).ab[4]) *
-             0x1000193 ^ (uint)(param_1->m_secID).ab[5]) * 0x1000193 ^
-           (uint)(param_1->m_secID).ab[6]) * 0x1000193) + pbVar1->m_hash;
+    return ((uint)(other->m_secID).ab[7] ^
+           (((((((uint)(other->m_secID).ab[0] * 0x1000193 ^ (uint)(other->m_secID).ab[1]) *
+                0x1000193 ^ (uint)(other->m_secID).ab[2]) * 0x1000193 ^ (uint)(other->m_secID).ab[3]
+              ) * 0x1000193 ^ (uint)(other->m_secID).ab[4]) * 0x1000193 ^
+            (uint)(other->m_secID).ab[5]) * 0x1000193 ^ (uint)(other->m_secID).ab[6]) * 0x1000193) +
+           pbVar1->m_hash;
   }
   return 0;
 }

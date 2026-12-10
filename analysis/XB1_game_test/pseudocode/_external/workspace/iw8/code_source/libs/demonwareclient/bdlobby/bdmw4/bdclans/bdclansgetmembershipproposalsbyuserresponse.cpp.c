@@ -58,16 +58,16 @@ bdClansGetMembershipProposalsByUserResponse::getProposals
 
 {
   uint uVar1;
-  bdClansGroupMembershipProposal *pbVar2;
+  bdClansGroupMembershipProposal *dest;
   
   __return_storage_ptr__->m_capacity = (this->m_proposals).m_capacity;
   __return_storage_ptr__->m_size = (this->m_proposals).m_size;
   uVar1 = (this->m_proposals).m_capacity;
   if (uVar1 != 0) {
-    pbVar2 = bdMemory::allocate((ulonglong)uVar1 * 0x5c0);
+    dest = bdMemory::allocate((ulonglong)uVar1 * 0x5c0);
     bdArray<bdClansGroupMembershipProposal>::copyConstructArrayArray
-              (__return_storage_ptr__,pbVar2,(this->m_proposals).m_data,(this->m_proposals).m_size);
-    __return_storage_ptr__->m_data = pbVar2;
+              (__return_storage_ptr__,dest,(this->m_proposals).m_data,(this->m_proposals).m_size);
+    __return_storage_ptr__->m_data = dest;
     return __return_storage_ptr__;
   }
   __return_storage_ptr__->m_data = (bdClansGroupMembershipProposal *)0x0;
@@ -141,7 +141,7 @@ bdClansGetMembershipProposalsByUserResponse::reset
 
 bool __thiscall
 bdClansGetMembershipProposalsByUserResponse::serialize
-          (bdClansGetMembershipProposalsByUserResponse *this,bdStructBufferSerializer *param_1)
+          (bdClansGetMembershipProposalsByUserResponse *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -155,15 +155,17 @@ bdClansGetMembershipProposalsByUserResponse::serialize
 
 bool __thiscall
 bdClansGetMembershipProposalsByUserResponse::deserialize
-          (bdClansGetMembershipProposalsByUserResponse *this,bdStructBufferDeserializer *param_1)
+          (bdClansGetMembershipProposalsByUserResponse *this,
+          bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObjectArray<bdClansGroupMembershipProposal>
-                    (param_1,1,&this->m_proposals);
+                    (deserializer,1,&this->m_proposals);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readString(param_1,2,(this->m_nextPageToken).m_buffer,0x80);
+    bVar1 = bdStructBufferDeserializer::readString
+                      (deserializer,2,(this->m_nextPageToken).m_buffer,0x80);
     if (bVar1) {
       return true;
     }

@@ -19,7 +19,7 @@ s_alloc__(void)
 
 void * __thiscall
 hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::blockAlloc
-          (Allocator *this,int param_1)
+          (Allocator *this,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -29,7 +29,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::blo
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  pvVar2 = hkMemoryRouter::alignedAlloc(phVar1->m_heap,param_1,0x40);
+  pvVar2 = hkMemoryRouter::alignedAlloc(phVar1->m_heap,numBytes,0x40);
   return pvVar2;
 }
 
@@ -40,7 +40,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::blo
 
 void __thiscall
 hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::blockFree
-          (Allocator *this,void *param_1,int param_2)
+          (Allocator *this,void *p,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -49,7 +49,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::blo
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  hkMemoryRouter::alignedFree(phVar1->m_heap,param_1);
+  hkMemoryRouter::alignedFree(phVar1->m_heap,p);
   return;
 }
 
@@ -60,7 +60,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::blo
 
 void * __thiscall
 hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::bufAlloc
-          (Allocator *this,int *param_1)
+          (Allocator *this,int *reqNumBytesInOut)
 
 {
   hkMemoryRouter *phVar1;
@@ -70,7 +70,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::buf
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  pvVar2 = hkMemoryRouter::alignedAlloc(phVar1->m_heap,*param_1,0x40);
+  pvVar2 = hkMemoryRouter::alignedAlloc(phVar1->m_heap,*reqNumBytesInOut,0x40);
   return pvVar2;
 }
 
@@ -81,7 +81,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::buf
 
 void __thiscall
 hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::bufFree
-          (Allocator *this,void *param_1,int param_2)
+          (Allocator *this,void *p,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -90,7 +90,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::buf
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  hkMemoryRouter::alignedFree(phVar1->m_heap,param_1);
+  hkMemoryRouter::alignedFree(phVar1->m_heap,p);
   return;
 }
 
@@ -101,7 +101,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::buf
 
 void * __thiscall
 hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::bufRealloc
-          (Allocator *this,void *param_1,int param_2,int *param_3)
+          (Allocator *this,void *pold,int oldNumBytes,int *reqNumBytesInOut)
 
 {
   hkMemoryRouter *phVar1;
@@ -111,7 +111,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::buf
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  pvVar2 = hkMemoryRouter::alignedRealloc(phVar1->m_heap,param_1,param_2,*param_3,0x40);
+  pvVar2 = hkMemoryRouter::alignedRealloc(phVar1->m_heap,pold,oldNumBytes,*reqNumBytesInOut,0x40);
   return pvVar2;
 }
 
@@ -122,7 +122,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::buf
 
 void __thiscall
 hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::getMemoryStatistics
-          (Allocator *this,MemoryStatistics *param_1)
+          (Allocator *this,MemoryStatistics *u)
 
 {
   hkMemoryRouter *phVar1;
@@ -133,7 +133,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::get
   }
                     /* WARNING: Could not recover jumptable at 0x000142baca2f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_heap + 0x40))(phVar1->m_heap,param_1);
+  (**(code **)((longlong)*phVar1->m_heap + 0x40))(phVar1->m_heap,u);
   return;
 }
 
@@ -144,7 +144,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::get
 
 int __thiscall
 hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::getAllocatedSize
-          (Allocator *this,void *param_1,int param_2)
+          (Allocator *this,void *obj,int nbytes)
 
 {
   int iVar1;
@@ -154,7 +154,7 @@ hkContainerAlignedHeapAllocator<hkAsyncThreadPool::WorkerThread>::Allocator::get
   if (phVar2 == (hkMemoryRouter *)0x0) {
     phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  iVar1 = hkMemoryRouter::getAlignedAllocatedSize(phVar2->m_heap,param_1,param_2);
+  iVar1 = hkMemoryRouter::getAlignedAllocatedSize(phVar2->m_heap,obj,nbytes);
   return iVar1;
 }
 
@@ -189,7 +189,7 @@ Cinfo * __thiscall hkAsyncThreadPool::Cinfo::Cinfo(Cinfo *this)
 // global singleton 1564aec70 HighGlobal RefPtrNoDtor<hkHardwareInfo> (8)
 
 hkAsyncThreadPool * __thiscall
-hkAsyncThreadPool::hkAsyncThreadPool(hkAsyncThreadPool *this,Cinfo *param_1)
+hkAsyncThreadPool::hkAsyncThreadPool(hkAsyncThreadPool *this,Cinfo *cinfo)
 
 {
   uint uVar1;
@@ -210,10 +210,10 @@ hkAsyncThreadPool::hkAsyncThreadPool(hkAsyncThreadPool *this,Cinfo *param_1)
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
-  this->m_normalPriority = param_1->m_normalPriority;
-  this->m_lowPriority = param_1->m_lowPriority;
+  this->m_normalPriority = cinfo->m_normalPriority;
+  this->m_lowPriority = cinfo->m_lowPriority;
   this->m_threadsRunning = false;
-  uVar1 = param_1->m_numThreads;
+  uVar1 = cinfo->m_numThreads;
   uVar7 = (ulonglong)uVar1;
   *(undefined8 *)&this->m_workerThreads = 0;
   *(undefined4 *)&(this->m_workerThreads).field_0x8 = 0;
@@ -246,33 +246,33 @@ hkAsyncThreadPool::hkAsyncThreadPool(hkAsyncThreadPool *this,Cinfo *param_1)
     } while (uVar7 != 0);
   }
   (this->m_toBackgroundQueue).m_object = (ToBackgroundQueue *)0x0;
-  this->m_timerBufferPerThreadAllocation = param_1->m_timerBufferPerThreadAllocation;
+  this->m_timerBufferPerThreadAllocation = cinfo->m_timerBufferPerThreadAllocation;
   uVar4 = hkSystemClock::getTicksPerSecond();
   this->m_ticksPerSecond = uVar4;
   iVar2 = *(int *)((longlong)hkHardwareInfo::singleton + 0x18);
   pvVar3 = pvVar9;
   pvVar11 = pvVar9;
-  if (0 < param_1->m_numThreads) {
+  if (0 < cinfo->m_numThreads) {
     do {
       puVar10 = (undefined8 *)(*(longlong *)&this->m_workerThreads + (longlong)pvVar11);
       *puVar10 = this;
       iVar8 = (int)pvVar9;
       *(int *)(puVar10 + 1) = iVar8;
-      if (*(int *)&(param_1->m_hardwareThreadMasksOrIds).field_0x8 < 1) {
+      if (*(int *)&(cinfo->m_hardwareThreadMasksOrIds).field_0x8 < 1) {
         *(undefined1 *)((longlong)puVar10 + 0x24) = 1;
         iVar5 = iVar8 % iVar2;
       }
       else {
-        *(HardwareThreadBinding *)((longlong)puVar10 + 0x24) = param_1->m_hardwareThreadBinding;
-        iVar5 = *(int *)(*(longlong *)&param_1->m_hardwareThreadMasksOrIds + (longlong)pvVar3 * 4);
+        *(HardwareThreadBinding *)((longlong)puVar10 + 0x24) = cinfo->m_hardwareThreadBinding;
+        iVar5 = *(int *)(*(longlong *)&cinfo->m_hardwareThreadMasksOrIds + (longlong)pvVar3 * 4);
       }
       *(int *)(puVar10 + 4) = iVar5;
       pvVar9 = (void *)(ulonglong)(iVar8 + 1U);
       *(undefined1 *)((longlong)puVar10 + 0x25) =
-           *(undefined1 *)((longlong)pvVar3 + *(longlong *)&param_1->m_threadBackgroundPriorities);
+           *(undefined1 *)((longlong)pvVar3 + *(longlong *)&cinfo->m_threadBackgroundPriorities);
       pvVar3 = (void *)((longlong)pvVar3 + 1);
       pvVar11 = (void *)((longlong)pvVar11 + 0x80);
-    } while ((int)(iVar8 + 1U) < param_1->m_numThreads);
+    } while ((int)(iVar8 + 1U) < cinfo->m_numThreads);
   }
   return this;
 }
@@ -289,7 +289,7 @@ void __thiscall hkAsyncThreadPool::~hkAsyncThreadPool(hkAsyncThreadPool *this)
   ToBackgroundQueue *this_00;
   hkMemoryAllocator *this_01;
   hkMemoryRouter *phVar2;
-  LPCRITICAL_SECTION lpCriticalSection;
+  LPCRITICAL_SECTION this_02;
   int iVar3;
   
   this_00 = (this->m_toBackgroundQueue).m_object;
@@ -312,13 +312,13 @@ void __thiscall hkAsyncThreadPool::~hkAsyncThreadPool(hkAsyncThreadPool *this)
   }
   iVar3 = *(int *)&(this->m_workerThreads).field_0x8 + -1;
   if (-1 < iVar3) {
-    lpCriticalSection =
-         (LPCRITICAL_SECTION)((longlong)iVar3 * 0x80 + 0x30 + *(longlong *)&this->m_workerThreads);
+    this_02 = (LPCRITICAL_SECTION)
+              ((longlong)iVar3 * 0x80 + 0x30 + *(longlong *)&this->m_workerThreads);
     do {
-      hkSemaphore::~hkSemaphore((hkSemaphore *)&lpCriticalSection[1].LockCount);
-      hkCriticalSection::~hkCriticalSection(lpCriticalSection);
-      hkThread::~hkThread((hkThread *)&lpCriticalSection[-1].LockCount);
-      lpCriticalSection = (LPCRITICAL_SECTION)&lpCriticalSection[-4].SpinCount;
+      hkSemaphore::~hkSemaphore((hkSemaphore *)&this_02[1].LockCount);
+      hkCriticalSection::~hkCriticalSection(this_02);
+      hkThread::~hkThread((hkThread *)&this_02[-1].LockCount);
+      this_02 = (LPCRITICAL_SECTION)&this_02[-4].SpinCount;
       iVar3 = iVar3 + -1;
     } while (-1 < iVar3);
   }
@@ -341,7 +341,7 @@ void __thiscall hkAsyncThreadPool::~hkAsyncThreadPool(hkAsyncThreadPool *this)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkAsyncThreadPool::startThreads(hkAsyncThreadPool *this,Cinfo *param_1)
+void __thiscall hkAsyncThreadPool::startThreads(hkAsyncThreadPool *this,Cinfo *cinfo)
 
 {
   int iVar1;
@@ -350,11 +350,11 @@ void __thiscall hkAsyncThreadPool::startThreads(hkAsyncThreadPool *this,Cinfo *p
   ToBackgroundQueue *pTVar4;
   ToBackgroundQueue *pTVar5;
   hkMemoryAllocator *this_00;
+  char *name;
   char *pcVar6;
-  char *pcVar7;
   undefined1 local_res8 [8];
   
-  (this->m_toForegroundIdx).m_val = param_1->m_numThreads;
+  (this->m_toForegroundIdx).m_val = cinfo->m_numThreads;
   pTVar5 = (ToBackgroundQueue *)0x0;
   iVar1 = *(int *)&(this->m_workerThreads).field_0x8;
   this->m_toBackgroundTicks = 0;
@@ -366,7 +366,7 @@ void __thiscall hkAsyncThreadPool::startThreads(hkAsyncThreadPool *this,Cinfo *p
   pTVar4 = (ToBackgroundQueue *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pTVar4 != (ToBackgroundQueue *)0x0) {
     pTVar5 = hkAsyncThreadPoolDetail::ToBackgroundQueue::ToBackgroundQueue
-                       (pTVar4,param_1->m_numThreads);
+                       (pTVar4,cinfo->m_numThreads);
   }
   pTVar4 = (this->m_toBackgroundQueue).m_object;
   if (pTVar4 != (ToBackgroundQueue *)0x0) {
@@ -386,30 +386,29 @@ void __thiscall hkAsyncThreadPool::startThreads(hkAsyncThreadPool *this,Cinfo *p
     (**(code **)((longlong)*phVar3->m_heap + 0x10))(phVar3->m_heap,pTVar4,0x28);
   }
   (this->m_toBackgroundQueue).m_object = pTVar5;
-  pcVar6 = *(char **)&this->m_workerThreads;
-  pcVar7 = pcVar6 + (longlong)*(int *)&(this->m_workerThreads).field_0x8 * 0x80;
-  for (; pcVar6 != pcVar7; pcVar6 = pcVar6 + 0x80) {
-    pcVar6[0x28] = '\x01';
-    pcVar6[0x29] = '\0';
-    pcVar6[0x2a] = '\0';
-    pcVar6[0x2b] = '\0';
-    pcVar6[0x2c] = '\x01';
-    pcVar6[0x2d] = '\0';
-    pcVar6[0x2e] = '\0';
-    pcVar6[0x2f] = '\0';
-    pcVar6[0x58] = '\0';
-    pcVar6[0x68] = '\0';
-    pcVar6[0x69] = '\0';
-    pcVar6[0x6a] = '\0';
-    pcVar6[0x6b] = '\0';
-    pcVar6[0x6c] = '\0';
-    pcVar6[0x6d] = '\0';
-    pcVar6[0x6e] = '\0';
-    pcVar6[0x6f] = '\0';
+  name = *(char **)&this->m_workerThreads;
+  pcVar6 = name + (longlong)*(int *)&(this->m_workerThreads).field_0x8 * 0x80;
+  for (; name != pcVar6; name = name + 0x80) {
+    name[0x28] = '\x01';
+    name[0x29] = '\0';
+    name[0x2a] = '\0';
+    name[0x2b] = '\0';
+    name[0x2c] = '\x01';
+    name[0x2d] = '\0';
+    name[0x2e] = '\0';
+    name[0x2f] = '\0';
+    name[0x58] = '\0';
+    name[0x68] = '\0';
+    name[0x69] = '\0';
+    name[0x6a] = '\0';
+    name[0x6b] = '\0';
+    name[0x6c] = '\0';
+    name[0x6d] = '\0';
+    name[0x6e] = '\0';
+    name[0x6f] = '\0';
     hkThread::startThread
-              ((hkThread *)(pcVar6 + 0x10),(_func___cdecl_void_ptr_void_ptr *)local_res8,
-               threadMainForwarder,pcVar6,(uint)(param_1->m_threadName).m_stringAndFlag & 0xfffffffe
-              );
+              ((hkThread *)(name + 0x10),(_func___cdecl_void_ptr_void_ptr *)local_res8,
+               threadMainForwarder,name,(uint)(cinfo->m_threadName).m_stringAndFlag & 0xfffffffe);
   }
   driveToBackground(this);
   this->m_threadsRunning = true;
@@ -471,10 +470,10 @@ void __thiscall hkAsyncThreadPool::stopThreads(hkAsyncThreadPool *this)
 
 // 142BAE490  threadMainForwarder  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpool.cpp:308)
 
-void * __cdecl hkAsyncThreadPool::threadMainForwarder(void *param_1)
+void * __cdecl hkAsyncThreadPool::threadMainForwarder(void *threadDataAsVoid)
 
 {
-  threadMain(*(hkAsyncThreadPool **)param_1,*(int *)((longlong)param_1 + 8));
+  threadMain(*(hkAsyncThreadPool **)threadDataAsVoid,*(int *)((longlong)threadDataAsVoid + 8));
   return (void *)0x0;
 }
 
@@ -484,7 +483,7 @@ void * __cdecl hkAsyncThreadPool::threadMainForwarder(void *param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __thiscall hkAsyncThreadPool::threadMain(hkAsyncThreadPool *this,int param_1)
+void __thiscall hkAsyncThreadPool::threadMain(hkAsyncThreadPool *this,int threadIdx)
 
 {
   Variable<int> *pVVar1;
@@ -497,8 +496,8 @@ void __thiscall hkAsyncThreadPool::threadMain(hkAsyncThreadPool *this,int param_
   longlong lVar7;
   hkWorkerThreadContext local_88;
   
-  hkWorkerThreadContext::hkWorkerThreadContext(&local_88,param_1 + 1000);
-  lVar7 = (longlong)param_1 * 0x80 + *(longlong *)&this->m_workerThreads;
+  hkWorkerThreadContext::hkWorkerThreadContext(&local_88,threadIdx + 1000);
+  lVar7 = (longlong)threadIdx * 0x80 + *(longlong *)&this->m_workerThreads;
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if ((this_00 != (hkMonitorStream *)0x0) && (0 < this->m_timerBufferPerThreadAllocation)) {
     hkMonitorStream::resize(this_00,this->m_timerBufferPerThreadAllocation);
@@ -508,7 +507,7 @@ void __thiscall hkAsyncThreadPool::threadMain(hkAsyncThreadPool *this,int param_
   uVar6 = (ulonglong)_tls_index;
   *(hkMonitorStream **)(lVar7 + 0x68) = this_00;
   lVar4 = *(longlong *)((longlong)pvVar5 + uVar6 * 8);
-  *(int *)(lVar4 + 0x6d8) = param_1;
+  *(int *)(lVar4 + 0x6d8) = threadIdx;
   *(hkAsyncThreadPool **)(lVar4 + 0x6e0) = this;
   if (cVar2 == '\x02') {
     hkThread::setThreadAffinityMask((hkThread *)(lVar7 + 0x10),*(uint *)(lVar7 + 0x20));
@@ -520,7 +519,7 @@ void __thiscall hkAsyncThreadPool::threadMain(hkAsyncThreadPool *this,int param_
     hkThread::setPriority((hkThread *)(lVar7 + 0x10),this->m_normalPriority);
   }
   tendToThreadPool(this,0xb90a045c);
-  (**(code **)(this->_padding_ + 0x20))(this,param_1);
+  (**(code **)(this->_padding_ + 0x20))(this,threadIdx);
   EnterCriticalSection((LPCRITICAL_SECTION)(lVar7 + 0x30));
   iVar3 = *(int *)(lVar7 + 0x28);
   *(undefined4 *)(lVar7 + 0x28) = 5;
@@ -539,7 +538,7 @@ void __thiscall hkAsyncThreadPool::threadMain(hkAsyncThreadPool *this,int param_
                 ((this->m_toBackgroundQueue).m_object);
     }
     hkAsyncThreadPoolDetail::ToBackgroundQueue::pushToBackground
-              ((this->m_toBackgroundQueue).m_object,param_1);
+              ((this->m_toBackgroundQueue).m_object,threadIdx);
   }
   hkWorkerThreadContext::~hkWorkerThreadContext(&local_88);
   return;
@@ -556,50 +555,50 @@ void __thiscall hkAsyncThreadPool::driveToForeground(hkAsyncThreadPool *this)
   uint uVar3;
   ulong64 uVar4;
   ulonglong uVar5;
-  uint uVar6;
-  longlong lVar7;
-  bool bVar8;
+  uint threadIdx;
+  longlong lVar6;
+  bool bVar7;
   
   LOCK();
   UNLOCK();
-  uVar6 = (this->m_toForegroundIdx).m_val;
-  if (uVar6 != *(uint *)&(this->m_workerThreads).field_0x8) {
+  threadIdx = (this->m_toForegroundIdx).m_val;
+  if (threadIdx != *(uint *)&(this->m_workerThreads).field_0x8) {
     do {
-      uVar1 = uVar6 + 1;
+      uVar1 = threadIdx + 1;
       LOCK();
       uVar3 = (this->m_toForegroundIdx).m_val;
-      bVar8 = uVar6 == uVar3;
-      if (bVar8) {
+      bVar7 = threadIdx == uVar3;
+      if (bVar7) {
         (this->m_toForegroundIdx).m_val = uVar1;
-        uVar3 = uVar6;
+        uVar3 = threadIdx;
       }
       UNLOCK();
-      if (bVar8) {
-        lVar7 = (longlong)(int)uVar6 * 0x80 + *(longlong *)&this->m_workerThreads;
-        EnterCriticalSection((LPCRITICAL_SECTION)(lVar7 + 0x30));
-        if (*(int *)(lVar7 + 0x28) == 0) {
-          *(undefined4 *)(lVar7 + 0x28) = 1;
+      if (bVar7) {
+        lVar6 = (longlong)(int)threadIdx * 0x80 + *(longlong *)&this->m_workerThreads;
+        EnterCriticalSection((LPCRITICAL_SECTION)(lVar6 + 0x30));
+        if (*(int *)(lVar6 + 0x28) == 0) {
+          *(undefined4 *)(lVar6 + 0x28) = 1;
           LOCK();
           (this->m_numInForeground).m_val = (this->m_numInForeground).m_val + 1;
           UNLOCK();
-          if (*(char *)(lVar7 + 0x25) == '\x01') {
-            hkThread::setPriority((hkThread *)(lVar7 + 0x10),this->m_normalPriority);
+          if (*(char *)(lVar6 + 0x25) == '\x01') {
+            hkThread::setPriority((hkThread *)(lVar6 + 0x10),this->m_normalPriority);
           }
-          else if (*(char *)(lVar7 + 0x25) == '\x02') {
-            hkSemaphore::release((hkSemaphore *)(lVar7 + 0x60),1);
+          else if (*(char *)(lVar6 + 0x25) == '\x02') {
+            hkSemaphore::release((hkSemaphore *)(lVar6 + 0x60),1);
           }
         }
-        else if (*(int *)(lVar7 + 0x28) == 3) {
-          *(undefined4 *)(lVar7 + 0x28) = 4;
-          if (*(char *)(lVar7 + 0x25) == '\x01') {
-            hkThread::setPriority((hkThread *)(lVar7 + 0x10),this->m_normalPriority);
+        else if (*(int *)(lVar6 + 0x28) == 3) {
+          *(undefined4 *)(lVar6 + 0x28) = 4;
+          if (*(char *)(lVar6 + 0x25) == '\x01') {
+            hkThread::setPriority((hkThread *)(lVar6 + 0x10),this->m_normalPriority);
           }
         }
         else {
           hkAsyncThreadPoolDetail::ToBackgroundQueue::pushToBackground
-                    ((this->m_toBackgroundQueue).m_object,uVar6);
+                    ((this->m_toBackgroundQueue).m_object,threadIdx);
         }
-        LeaveCriticalSection((LPCRITICAL_SECTION)(lVar7 + 0x30));
+        LeaveCriticalSection((LPCRITICAL_SECTION)(lVar6 + 0x30));
         uVar3 = uVar1;
         if (this->m_toForegroundStartTicks != 0) {
           uVar4 = hkSystemClock::getTickCounter();
@@ -608,18 +607,18 @@ void __thiscall hkAsyncThreadPool::driveToForeground(hkAsyncThreadPool *this)
             if (uVar4 <= uVar2) break;
             LOCK();
             uVar5 = this->m_toForegroundEndTicks;
-            bVar8 = uVar2 == uVar5;
-            if (bVar8) {
+            bVar7 = uVar2 == uVar5;
+            if (bVar7) {
               this->m_toForegroundEndTicks = uVar4;
               uVar5 = uVar2;
             }
             UNLOCK();
             uVar2 = uVar5;
-          } while (!bVar8);
+          } while (!bVar7);
         }
       }
-      uVar6 = uVar3;
-    } while (uVar6 != *(uint *)&(this->m_workerThreads).field_0x8);
+      threadIdx = uVar3;
+    } while (threadIdx != *(uint *)&(this->m_workerThreads).field_0x8);
   }
   return;
 }
@@ -699,7 +698,8 @@ LAB_142bad3b6:
 
 // 142BAD780  processForeground  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpool.cpp:568)
 
-void __thiscall hkAsyncThreadPool::processForeground(hkAsyncThreadPool *this,float param_1)
+void __thiscall
+hkAsyncThreadPool::processForeground(hkAsyncThreadPool *this,float processingTimeSeconds)
 
 {
   ulong64 uVar1;
@@ -711,7 +711,7 @@ void __thiscall hkAsyncThreadPool::processForeground(hkAsyncThreadPool *this,flo
   if ((longlong)this->m_ticksPerSecond < 0) {
     dVar3 = dVar3 + 1.8446744073709552e+19;
   }
-  dVar3 = dVar3 * (double)param_1;
+  dVar3 = dVar3 * (double)processingTimeSeconds;
   lVar2 = 0;
   if ((9.223372036854776e+18 <= dVar3) &&
      (dVar3 = dVar3 - 9.223372036854776e+18, dVar3 < 9.223372036854776e+18)) {
@@ -735,7 +735,8 @@ void __thiscall hkAsyncThreadPool::processForegroundIndefinitely(hkAsyncThreadPo
 // 142BAD830  processForegroundImpl  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpool.cpp:579)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
-void __thiscall hkAsyncThreadPool::processForegroundImpl(hkAsyncThreadPool *this,ulong64 param_1)
+void __thiscall
+hkAsyncThreadPool::processForegroundImpl(hkAsyncThreadPool *this,ulong64 toBackgroundTicks)
 
 {
   ulong64 uVar1;
@@ -751,7 +752,7 @@ void __thiscall hkAsyncThreadPool::processForegroundImpl(hkAsyncThreadPool *this
   uVar1 = hkSystemClock::getTickCounter();
   this->m_toForegroundStartTicks = uVar1;
   this->m_toForegroundEndTicks = uVar1;
-  this->m_toBackgroundTicks = param_1;
+  this->m_toBackgroundTicks = toBackgroundTicks;
   LOCK();
   UNLOCK();
   uVar3 = 0;
@@ -762,12 +763,12 @@ void __thiscall hkAsyncThreadPool::processForegroundImpl(hkAsyncThreadPool *this
   uVar2 = hkSystemClock::getTickCounter();
   uVar1 = this->m_toForegroundEndTicks;
   uVar4 = uVar1 - this->m_toForegroundStartTicks;
-  if (uVar2 < param_1) {
+  if (uVar2 < toBackgroundTicks) {
     uVar1 = uVar2 - uVar1;
   }
   else {
-    uVar1 = param_1 - uVar1;
-    uVar3 = uVar2 - param_1;
+    uVar1 = toBackgroundTicks - uVar1;
+    uVar3 = uVar2 - toBackgroundTicks;
   }
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -812,33 +813,33 @@ void __thiscall hkAsyncThreadPool::cancelForeground(hkAsyncThreadPool *this)
 
 // 142BAE220  tendToThreadPool  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpool.cpp:638)
 
-void __thiscall hkAsyncThreadPool::tendToThreadPool(hkAsyncThreadPool *this,uint param_1)
+void __thiscall hkAsyncThreadPool::tendToThreadPool(hkAsyncThreadPool *this,uint id)
 
 {
-  int iVar1;
-  ulong64 uVar2;
-  longlong lVar3;
+  int threadIdx;
+  ulong64 uVar1;
+  longlong lVar2;
   
-  iVar1 = getCurrentThreadIndex();
-  lVar3 = (longlong)iVar1 * 0x80 + *(longlong *)&this->m_workerThreads;
+  threadIdx = getCurrentThreadIndex();
+  lVar2 = (longlong)threadIdx * 0x80 + *(longlong *)&this->m_workerThreads;
   driveToForeground(this);
-  if ((*(int *)(lVar3 + 0x28) == 1) &&
-     (uVar2 = hkSystemClock::getTickCounter(), this->m_toBackgroundTicks < uVar2)) {
-    EnterCriticalSection((LPCRITICAL_SECTION)(lVar3 + 0x30));
-    if (*(int *)(lVar3 + 0x28) == 1) {
-      *(undefined4 *)(lVar3 + 0x28) = 2;
-      LeaveCriticalSection((LPCRITICAL_SECTION)(lVar3 + 0x30));
+  if ((*(int *)(lVar2 + 0x28) == 1) &&
+     (uVar1 = hkSystemClock::getTickCounter(), this->m_toBackgroundTicks < uVar1)) {
+    EnterCriticalSection((LPCRITICAL_SECTION)(lVar2 + 0x30));
+    if (*(int *)(lVar2 + 0x28) == 1) {
+      *(undefined4 *)(lVar2 + 0x28) = 2;
+      LeaveCriticalSection((LPCRITICAL_SECTION)(lVar2 + 0x30));
       hkAsyncThreadPoolDetail::ToBackgroundQueue::pushToBackground
-                ((this->m_toBackgroundQueue).m_object,iVar1);
-      *(undefined1 *)(lVar3 + 0x58) = 1;
-      hkSemaphore::acquire((hkSemaphore *)(lVar3 + 0x60));
-      *(undefined1 *)(lVar3 + 0x58) = 0;
-      if (*(char *)(lVar3 + 0x25) == '\x02') {
+                ((this->m_toBackgroundQueue).m_object,threadIdx);
+      *(undefined1 *)(lVar2 + 0x58) = 1;
+      hkSemaphore::acquire((hkSemaphore *)(lVar2 + 0x60));
+      *(undefined1 *)(lVar2 + 0x58) = 0;
+      if (*(char *)(lVar2 + 0x25) == '\x02') {
         driveToForeground(this);
       }
     }
     else {
-      LeaveCriticalSection((LPCRITICAL_SECTION)(lVar3 + 0x30));
+      LeaveCriticalSection((LPCRITICAL_SECTION)(lVar2 + 0x30));
     }
   }
   return;
@@ -859,14 +860,14 @@ hkAsyncThreadPool * __cdecl hkAsyncThreadPool::getCurrentThreadPool(void)
 
 // 142BAE1F0  tendToCurrentThreadPool  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpool.cpp:703)
 
-void __cdecl hkAsyncThreadPool::tendToCurrentThreadPool(uint param_1)
+void __cdecl hkAsyncThreadPool::tendToCurrentThreadPool(uint id)
 
 {
   hkAsyncThreadPool *this;
   
   this = getCurrentThreadPool();
   if (this != (hkAsyncThreadPool *)0x0) {
-    tendToThreadPool(this,param_1);
+    tendToThreadPool(this,id);
     return;
   }
   return;
@@ -878,7 +879,8 @@ void __cdecl hkAsyncThreadPool::tendToCurrentThreadPool(uint param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ThreadPriority __thiscall hkAsyncThreadPool::getThreadPriority(hkAsyncThreadPool *this,int param_1)
+ThreadPriority __thiscall
+hkAsyncThreadPool::getThreadPriority(hkAsyncThreadPool *this,int threadIdx)
 
 {
   code *pcVar1;
@@ -892,7 +894,7 @@ ThreadPriority __thiscall hkAsyncThreadPool::getThreadPriority(hkAsyncThreadPool
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_258;
-  lVar4 = (longlong)param_1 * 0x80 + *(longlong *)&this->m_workerThreads;
+  lVar4 = (longlong)threadIdx * 0x80 + *(longlong *)&this->m_workerThreads;
   if (*(char *)(lVar4 + 0x58) == '\0') {
     iVar3 = hkThread::getPriority((hkThread *)(lVar4 + 0x10));
     if (iVar3 != this->m_normalPriority) {
@@ -922,14 +924,14 @@ ThreadPriority __thiscall hkAsyncThreadPool::getThreadPriority(hkAsyncThreadPool
 
 // 142BAD760  getThreadStatus  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpool.cpp:739)
 
-Status __thiscall hkAsyncThreadPool::getThreadStatus(hkAsyncThreadPool *this,int param_1)
+Status __thiscall hkAsyncThreadPool::getThreadStatus(hkAsyncThreadPool *this,int threadIdx)
 
 {
   Status SVar1;
   
   SVar1 = hkThread::getStatus((hkThread *)
-                              ((longlong)param_1 * 0x80 + *(longlong *)&this->m_workerThreads + 0x10
-                              ));
+                              ((longlong)threadIdx * 0x80 + *(longlong *)&this->m_workerThreads +
+                              0x10));
   return SVar1;
 }
 
@@ -949,7 +951,8 @@ int __cdecl hkAsyncThreadPool::getCurrentThreadIndex(void)
 // 142BADE00  setBackgroundPriorities  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpool.cpp:755)
 
 void __thiscall
-hkAsyncThreadPool::setBackgroundPriorities(hkAsyncThreadPool *this,ThreadPriority *param_1)
+hkAsyncThreadPool::setBackgroundPriorities
+          (hkAsyncThreadPool *this,ThreadPriority *backgroundPriorities)
 
 {
   ThreadPriority TVar1;
@@ -967,8 +970,8 @@ hkAsyncThreadPool::setBackgroundPriorities(hkAsyncThreadPool *this,ThreadPriorit
   if (0 < *(int *)&(this->m_workerThreads).field_0x8) {
     lVar2 = 0;
     do {
-      TVar1 = *param_1;
-      param_1 = param_1 + 1;
+      TVar1 = *backgroundPriorities;
+      backgroundPriorities = backgroundPriorities + 1;
       iVar3 = iVar3 + 1;
       *(ThreadPriority *)(lVar2 + 0x25 + *(longlong *)&this->m_workerThreads) = TVar1;
       lVar2 = lVar2 + 0x80;
@@ -986,7 +989,7 @@ void __thiscall hkAsyncThreadPool::acquireThreadSemaphore(hkAsyncThreadPool *thi
 
 {
   int *piVar1;
-  LPCRITICAL_SECTION lpCriticalSection;
+  LPCRITICAL_SECTION this_00;
   Variable<int> *pVVar2;
   int iVar3;
   longlong lVar4;
@@ -996,15 +999,15 @@ void __thiscall hkAsyncThreadPool::acquireThreadSemaphore(hkAsyncThreadPool *thi
   EnterCriticalSection((LPCRITICAL_SECTION)(lVar4 + 0x30));
   piVar1 = (int *)(lVar4 + 0x2c);
   *piVar1 = *piVar1 + -1;
-  lpCriticalSection = (LPCRITICAL_SECTION)(lVar4 + 0x30);
+  this_00 = (LPCRITICAL_SECTION)(lVar4 + 0x30);
   if (*piVar1 == 0) {
     if (*(int *)(lVar4 + 0x28) == 0) {
       *(undefined4 *)(lVar4 + 0x28) = 3;
-      LeaveCriticalSection(lpCriticalSection);
+      LeaveCriticalSection(this_00);
     }
     else {
       *(undefined4 *)(lVar4 + 0x28) = 4;
-      LeaveCriticalSection(lpCriticalSection);
+      LeaveCriticalSection(this_00);
       LOCK();
       pVVar2 = &this->m_numInForeground;
       iVar3 = pVVar2->m_val;
@@ -1023,14 +1026,14 @@ void __thiscall hkAsyncThreadPool::acquireThreadSemaphore(hkAsyncThreadPool *thi
   }
                     /* WARNING: Could not recover jumptable at 0x000142bad26c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  LeaveCriticalSection(lpCriticalSection);
+  LeaveCriticalSection(this_00);
   return;
 }
 
 
 // 142BADC70  releaseThreadSemaphore  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpool.cpp:843)
 
-void __thiscall hkAsyncThreadPool::releaseThreadSemaphore(hkAsyncThreadPool *this,int param_1)
+void __thiscall hkAsyncThreadPool::releaseThreadSemaphore(hkAsyncThreadPool *this,int threadIdx)
 
 {
   hkCriticalSection *lpCriticalSection;
@@ -1041,17 +1044,17 @@ void __thiscall hkAsyncThreadPool::releaseThreadSemaphore(hkAsyncThreadPool *thi
   int iVar3;
   longlong lVar4;
   longlong lVar5;
-  WorkerThread *pWVar6;
-  longlong lVar7;
+  WorkerThread *semaphoreThread;
+  longlong lVar6;
   
   lVar2 = *(longlong *)&this->m_workerThreads;
-  lVar7 = (longlong)param_1;
-  pWVar6 = (WorkerThread *)(lVar7 * 0x80 + lVar2);
+  lVar6 = (longlong)threadIdx;
+  semaphoreThread = (WorkerThread *)(lVar6 * 0x80 + lVar2);
   iVar3 = getCurrentThreadIndex();
-  lpCriticalSection = &pWVar6->m_lock;
+  lpCriticalSection = &semaphoreThread->m_lock;
   if (iVar3 == -1) {
     EnterCriticalSection((LPCRITICAL_SECTION)lpCriticalSection);
-    releaseThreadSemaphoreImpl(this,pWVar6);
+    releaseThreadSemaphoreImpl(this,semaphoreThread);
     LeaveCriticalSection((LPCRITICAL_SECTION)lpCriticalSection);
   }
   else {
@@ -1059,16 +1062,16 @@ void __thiscall hkAsyncThreadPool::releaseThreadSemaphore(hkAsyncThreadPool *thi
     puVar1 = (undefined1 *)(lVar5 * 0x80 + 0x30 + lVar2);
     lVar4 = lVar5;
     if (lpCriticalSection <= puVar1) {
-      lVar4 = lVar7;
+      lVar4 = lVar6;
     }
     if (lpCriticalSection <= puVar1) {
-      lVar7 = lVar5;
+      lVar6 = lVar5;
     }
     lpCriticalSection_00 = (LPCRITICAL_SECTION)(lVar4 * 0x80 + 0x30 + lVar2);
-    lpCriticalSection_01 = (LPCRITICAL_SECTION)(lVar7 * 0x80 + 0x30 + lVar2);
+    lpCriticalSection_01 = (LPCRITICAL_SECTION)(lVar6 * 0x80 + 0x30 + lVar2);
     EnterCriticalSection(lpCriticalSection_00);
     EnterCriticalSection(lpCriticalSection_01);
-    releaseThreadSemaphoreImpl(this,pWVar6);
+    releaseThreadSemaphoreImpl(this,semaphoreThread);
     LeaveCriticalSection(lpCriticalSection_00);
     LeaveCriticalSection(lpCriticalSection_01);
   }
@@ -1079,27 +1082,27 @@ void __thiscall hkAsyncThreadPool::releaseThreadSemaphore(hkAsyncThreadPool *thi
 // 142BADD80  releaseThreadSemaphoreImpl  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpool.cpp:874)
 
 void __thiscall
-hkAsyncThreadPool::releaseThreadSemaphoreImpl(hkAsyncThreadPool *this,WorkerThread *param_1)
+hkAsyncThreadPool::releaseThreadSemaphoreImpl(hkAsyncThreadPool *this,WorkerThread *semaphoreThread)
 
 {
-  if (param_1->m_semaphoreCount == 0) {
-    param_1->m_semaphoreCount = 1;
-    if (param_1->m_state != STATE_BACKGROUND_ACQUIRE_SEMAPHORE) {
-      param_1->m_state = STATE_FOREGROUND;
+  if (semaphoreThread->m_semaphoreCount == 0) {
+    semaphoreThread->m_semaphoreCount = 1;
+    if (semaphoreThread->m_state != STATE_BACKGROUND_ACQUIRE_SEMAPHORE) {
+      semaphoreThread->m_state = STATE_FOREGROUND;
       LOCK();
       (this->m_numInForeground).m_val = (this->m_numInForeground).m_val + 1;
       UNLOCK();
-      hkSemaphore::release(&param_1->m_resumeSemaphore,1);
+      hkSemaphore::release(&semaphoreThread->m_resumeSemaphore,1);
       return;
     }
-    param_1->m_state = STATE_BACKGROUND;
-    if (param_1->m_backgroundPriority != SUSPENDED) {
-      hkSemaphore::release(&param_1->m_resumeSemaphore,1);
+    semaphoreThread->m_state = STATE_BACKGROUND;
+    if (semaphoreThread->m_backgroundPriority != SUSPENDED) {
+      hkSemaphore::release(&semaphoreThread->m_resumeSemaphore,1);
       return;
     }
   }
   else {
-    param_1->m_semaphoreCount = param_1->m_semaphoreCount + 1;
+    semaphoreThread->m_semaphoreCount = semaphoreThread->m_semaphoreCount + 1;
   }
   return;
 }
@@ -1110,14 +1113,14 @@ hkAsyncThreadPool::releaseThreadSemaphoreImpl(hkAsyncThreadPool *this,WorkerThre
 void __thiscall hkAsyncThreadPool::releaseAllThreadSemaphores(hkAsyncThreadPool *this)
 
 {
-  int iVar1;
+  int threadIdx;
   
-  iVar1 = 0;
+  threadIdx = 0;
   if (0 < *(int *)&(this->m_workerThreads).field_0x8) {
     do {
-      releaseThreadSemaphore(this,iVar1);
-      iVar1 = iVar1 + 1;
-    } while (iVar1 < *(int *)&(this->m_workerThreads).field_0x8);
+      releaseThreadSemaphore(this,threadIdx);
+      threadIdx = threadIdx + 1;
+    } while (threadIdx < *(int *)&(this->m_workerThreads).field_0x8);
   }
   return;
 }
@@ -1135,8 +1138,8 @@ void __thiscall hkAsyncThreadPool::releaseAllWaitingForSemaphore(hkAsyncThreadPo
   WorkerThread *pWVar4;
   longlong lVar5;
   WorkerThread *pWVar6;
-  WorkerThread *pWVar7;
-  longlong lVar8;
+  WorkerThread *semaphoreThread;
+  longlong lVar7;
   
   iVar1 = getCurrentThreadIndex();
   if (iVar1 == -1) {
@@ -1161,27 +1164,27 @@ void __thiscall hkAsyncThreadPool::releaseAllWaitingForSemaphore(hkAsyncThreadPo
     pWVar6 = (WorkerThread *)((longlong)iVar1 * 0x80 + *(longlong *)&this->m_workerThreads);
     if (0 < *(int *)&(this->m_workerThreads).field_0x8) {
       lVar5 = 0;
-      lVar8 = 0;
+      lVar7 = 0;
       do {
         if (lVar5 != iVar1) {
-          pWVar7 = (WorkerThread *)(*(longlong *)&this->m_workerThreads + lVar8);
-          pWVar4 = pWVar7;
+          semaphoreThread = (WorkerThread *)(*(longlong *)&this->m_workerThreads + lVar7);
+          pWVar4 = semaphoreThread;
           pWVar3 = pWVar6;
-          if (&pWVar7->m_lock <= &pWVar6->m_lock) {
+          if (&semaphoreThread->m_lock <= &pWVar6->m_lock) {
             pWVar4 = pWVar6;
-            pWVar3 = pWVar7;
+            pWVar3 = semaphoreThread;
           }
           EnterCriticalSection((LPCRITICAL_SECTION)&pWVar3->m_lock);
           EnterCriticalSection((LPCRITICAL_SECTION)&pWVar4->m_lock);
-          if (pWVar7->m_state - STATE_BACKGROUND_ACQUIRE_SEMAPHORE < 2) {
-            releaseThreadSemaphoreImpl(this,pWVar7);
+          if (semaphoreThread->m_state - STATE_BACKGROUND_ACQUIRE_SEMAPHORE < 2) {
+            releaseThreadSemaphoreImpl(this,semaphoreThread);
           }
           LeaveCriticalSection((LPCRITICAL_SECTION)&pWVar3->m_lock);
           LeaveCriticalSection((LPCRITICAL_SECTION)&pWVar4->m_lock);
         }
         iVar2 = iVar2 + 1;
         lVar5 = lVar5 + 1;
-        lVar8 = lVar8 + 0x80;
+        lVar7 = lVar7 + 0x80;
       } while (iVar2 < *(int *)&(this->m_workerThreads).field_0x8);
     }
   }
@@ -1192,7 +1195,7 @@ void __thiscall hkAsyncThreadPool::releaseAllWaitingForSemaphore(hkAsyncThreadPo
 // 142BAD620  getInstrumentationReport  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpool.cpp:967)
 
 void __thiscall
-hkAsyncThreadPool::getInstrumentationReport(hkAsyncThreadPool *this,hkStringBuf *param_1)
+hkAsyncThreadPool::getInstrumentationReport(hkAsyncThreadPool *this,hkStringBuf *reportOut)
 
 {
   return;
@@ -1205,7 +1208,7 @@ hkAsyncThreadPool::getInstrumentationReport(hkAsyncThreadPool *this,hkStringBuf 
 
 hkAsyncTaskQueueThreadPool * __thiscall
 hkAsyncTaskQueueThreadPool::hkAsyncTaskQueueThreadPool
-          (hkAsyncTaskQueueThreadPool *this,Cinfo *param_1)
+          (hkAsyncTaskQueueThreadPool *this,Cinfo *cinfo)
 
 {
   hkMemoryRouter *phVar1;
@@ -1213,13 +1216,13 @@ hkAsyncTaskQueueThreadPool::hkAsyncTaskQueueThreadPool
   hkDefaultTaskQueue *phVar3;
   Cinfo local_28;
   
-  hkAsyncThreadPool::hkAsyncThreadPool((hkAsyncThreadPool *)this,param_1);
+  hkAsyncThreadPool::hkAsyncThreadPool((hkAsyncThreadPool *)this,cinfo);
   local_28.m_schedulingMode = MODE_ASYNC_THREAD_POOL;
   local_28.m_spinCount = 0;
   this->_padding_ = (longlong)vftable;
   phVar3 = (hkDefaultTaskQueue *)0x0;
   (this->m_taskQueue).m_ptr = (hkDefaultTaskQueue *)0x0;
-  local_28.m_maxNumThreads = param_1->m_numThreads;
+  local_28.m_maxNumThreads = cinfo->m_numThreads;
   local_28.m_asyncThreadPool = (hkAsyncThreadPool *)this;
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
@@ -1237,8 +1240,8 @@ hkAsyncTaskQueueThreadPool::hkAsyncTaskQueueThreadPool
     (this->m_taskQueue).m_ptr = phVar3;
     phVar2 = phVar3;
   }
-  phVar2->m_numThreadsHint = param_1->m_numThreads;
-  hkAsyncThreadPool::startThreads((hkAsyncThreadPool *)this,param_1);
+  phVar2->m_numThreadsHint = cinfo->m_numThreads;
+  hkAsyncThreadPool::startThreads((hkAsyncThreadPool *)this,cinfo);
   return this;
 }
 
@@ -1276,7 +1279,7 @@ void __thiscall hkAsyncTaskQueueThreadPool::stopThreads(hkAsyncTaskQueueThreadPo
 // 142BAE4B0  workerThreadMain  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpool.cpp:1013)
 
 void __thiscall
-hkAsyncTaskQueueThreadPool::workerThreadMain(hkAsyncTaskQueueThreadPool *this,int param_1)
+hkAsyncTaskQueueThreadPool::workerThreadMain(hkAsyncTaskQueueThreadPool *this,int threadIdx)
 
 {
   float local_res8 [4];
@@ -1293,14 +1296,14 @@ hkAsyncTaskQueueThreadPool::workerThreadMain(hkAsyncTaskQueueThreadPool *this,in
 
 void __thiscall
 hkAsyncTaskQueueThreadPool::processUntilFinished
-          (hkAsyncTaskQueueThreadPool *this,float *param_1,float *param_2,_Handle *param_3)
+          (hkAsyncTaskQueueThreadPool *this,float *timeTaken,float *timeWaiting,_Handle *handle)
 
 {
   longlong *plVar1;
   
   hkAsyncThreadPool::processForegroundIndefinitely((hkAsyncThreadPool *)this);
   plVar1 = &((this->m_taskQueue).m_ptr)->_padding_;
-  (**(code **)(*plVar1 + 0x50))(plVar1,param_1,param_2,param_3);
+  (**(code **)(*plVar1 + 0x50))(plVar1,timeTaken,timeWaiting,handle);
   hkAsyncThreadPool::cancelForeground((hkAsyncThreadPool *)this);
   return;
 }
@@ -1327,10 +1330,11 @@ hkTaskQueue * __thiscall hkAsyncTaskQueueThreadPool::getTaskQueue(hkAsyncTaskQue
 
 void __thiscall
 hkAsyncTaskQueueThreadPool::appendTimerData
-          (hkAsyncTaskQueueThreadPool *this,hkArray<hkTimerData,hkContainerHeapAllocator> *param_1)
+          (hkAsyncTaskQueueThreadPool *this,
+          hkArray<hkTimerData,hkContainerHeapAllocator> *timerDataOut)
 
 {
-  hkDefaultTaskQueue::getTimerData((this->m_taskQueue).m_ptr,param_1);
+  hkDefaultTaskQueue::getTimerData((this->m_taskQueue).m_ptr,timerDataOut);
   return;
 }
 

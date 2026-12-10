@@ -16,13 +16,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140FA5E10  BG_Customization_GetModelCount  (bgame/bg_customization_mp.cpp:221)
 
-uint __cdecl BG_Customization_GetModelCount(CustomizationModelType param_1)
+uint __cdecl BG_Customization_GetModelCount(CustomizationModelType customizationType)
 
 {
   uint uVar1;
   undefined7 in_register_00000009;
   
-  uVar1 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar1 = (uint)CONCAT71(in_register_00000009,customizationType);
   if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0xde,
@@ -37,17 +37,17 @@ uint __cdecl BG_Customization_GetModelCount(CustomizationModelType param_1)
 
 // 140FA6680  BG_Customization_GetTableFilePath  (bgame/bg_customization_mp.cpp:230)
 
-void __cdecl BG_Customization_GetTableFilePath(char *param_1,char *param_2)
+void __cdecl BG_Customization_GetTableFilePath(char *tableName,char *outTablePath)
 
 {
   bool bVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (tableName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(tableName)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (outTablePath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(outTablePath)","%s");
@@ -63,7 +63,7 @@ void __cdecl BG_Customization_GetTableFilePath(char *param_1,char *param_2)
                        "%s\n\tCustomization is not supported in the current game mode(%s). The customization asset %s/%s may not exist for this mode."
                       );
   }
-  Com_sprintf(param_2,0x40,"%s/%s");
+  Com_sprintf(outTablePath,0x40,"%s/%s");
   return;
 }
 
@@ -72,10 +72,10 @@ void __cdecl BG_Customization_GetTableFilePath(char *param_1,char *param_2)
 
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
-CustomizationPackageData * __cdecl BG_Customization_GetPackageData(ushort param_1)
+CustomizationPackageData * __cdecl BG_Customization_GetPackageData(ushort packageIndex)
 
 {
-  if (0x1ffe < param_1) {
+  if (0x1ffe < packageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,
@@ -84,7 +84,7 @@ CustomizationPackageData * __cdecl BG_Customization_GetPackageData(ushort param_
                        "packageIndex doesn\'t index S_CUSTOMIZATION_MAX_PACKAGE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  return s_customizationPackageData + param_1;
+  return s_customizationPackageData + packageIndex;
 }
 
 
@@ -92,12 +92,12 @@ CustomizationPackageData * __cdecl BG_Customization_GetPackageData(ushort param_
 
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
-ushort __cdecl BG_Customization_FindPackageByHash(uint param_1)
+ushort __cdecl BG_Customization_FindPackageByHash(uint hashName)
 
 {
   ushort uVar1;
   
-  uVar1 = s_customizationHashTable[param_1 % 0x185];
+  uVar1 = s_customizationHashTable[hashName % 0x185];
   while( true ) {
     if (uVar1 == 0xffff) {
       return 0xffff;
@@ -117,7 +117,7 @@ ushort __cdecl BG_Customization_FindPackageByHash(uint param_1)
                          0x105,ASSERT_TYPE_ASSERT,"(package->nameHash != 0)",
                          "%s\n\tAccessing uninitialized hash table entry");
     }
-    if (s_customizationPackageData[uVar1].nameHash == param_1) break;
+    if (s_customizationPackageData[uVar1].nameHash == hashName) break;
     if (s_customizationPackageData[uVar1].nextHashTablePackageIndex == uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
@@ -137,7 +137,7 @@ ushort __cdecl BG_Customization_FindPackageByHash(uint param_1)
 
 ushort __cdecl
 BG_Customization_FindPackageByPlayerDataIndex
-          (CustomizationModelType param_1,uint param_2,uint param_3)
+          (CustomizationModelType customizationType,uint primaryIndex,uint secondaryIndex)
 
 {
   uint uVar1;
@@ -145,7 +145,7 @@ BG_Customization_FindPackageByPlayerDataIndex
   ushort uVar2;
   uint uVar3;
   
-  uVar1 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar1 = (uint)CONCAT71(in_register_00000009,customizationType);
   if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x116,
@@ -168,8 +168,8 @@ BG_Customization_FindPackageByPlayerDataIndex
                            "packageIndex doesn\'t index S_CUSTOMIZATION_MAX_PACKAGE_COUNT\n\t%i not in [0, %i)"
                           );
       }
-      if ((s_customizationPackageData[uVar2].primaryIndex == param_2) &&
-         (s_customizationPackageData[uVar2].secondaryIndex == param_3)) {
+      if ((s_customizationPackageData[uVar2].primaryIndex == primaryIndex) &&
+         (s_customizationPackageData[uVar2].secondaryIndex == secondaryIndex)) {
         return uVar2;
       }
       uVar3 = uVar3 + 1;
@@ -186,15 +186,15 @@ BG_Customization_FindPackageByPlayerDataIndex
 
 char * __cdecl
 BG_Customization_GetModelNameForPackage
-          (CustomizationPackageData *param_1,BGCustomizationModelType param_2)
+          (CustomizationPackageData *package,BGCustomizationModelType modelType)
 
 {
-  if (param_1 == (CustomizationPackageData *)0x0) {
+  if (package == (CustomizationPackageData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x128,
                        ASSERT_TYPE_ASSERT,"( ( package != nullptr ) )","( package ) = %p");
   }
-  if (Default < param_2) {
+  if (Default < modelType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x12a,
                        ASSERT_TYPE_ASSERT,
@@ -203,7 +203,7 @@ BG_Customization_GetModelNameForPackage
                        "static_cast<uint>(modelType) doesn\'t index ARRAY_COUNT( package->modelNames )\n\t%i not in [0, %i)"
                       );
   }
-  return param_1->modelNames[param_2];
+  return package->modelNames[modelType];
 }
 
 
@@ -211,15 +211,15 @@ BG_Customization_GetModelNameForPackage
 
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
-char * __cdecl BG_Customization_GetPackageName(CustomizationPackageData *param_1)
+char * __cdecl BG_Customization_GetPackageName(CustomizationPackageData *package)
 
 {
-  if (param_1 == (CustomizationPackageData *)0x0) {
+  if (package == (CustomizationPackageData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x128,
                        ASSERT_TYPE_ASSERT,"( ( package != nullptr ) )","( package ) = %p");
   }
-  return param_1->modelNames[0];
+  return package->modelNames[0];
 }
 
 
@@ -230,77 +230,78 @@ char * __cdecl BG_Customization_GetPackageName(CustomizationPackageData *param_1
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
 ushort __cdecl
-BG_Customization_RegisterPackage(char *param_1,char *param_2,CustomizationModelType param_3)
+BG_Customization_RegisterPackage
+          (char *packageName,char *defaultModel,CustomizationModelType modelType)
 
 {
   bool bVar1;
-  StreamSyncClientType SVar2;
-  byte bVar3;
+  StreamSyncClientType clientStreamType;
+  byte bVar2;
+  ushort uVar3;
   ushort uVar4;
-  ushort uVar5;
-  uint uVar6;
-  CustomizationPackageData *pCVar7;
-  byte *pbVar8;
-  uint uVar9;
-  ushort uVar10;
+  uint uVar5;
+  CustomizationPackageData *pCVar6;
+  byte *pbVar7;
+  uint uVar8;
+  ushort uVar9;
   undefined7 in_register_00000081;
   
-  uVar9 = (uint)CONCAT71(in_register_00000081,param_3);
-  if (param_1 == (char *)0x0) {
+  uVar8 = (uint)CONCAT71(in_register_00000081,modelType);
+  if (packageName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x153,
                        ASSERT_TYPE_ASSERT,"(packageName)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*packageName == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"(packageName[0])","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (defaultModel == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(defaultModel)","%s");
   }
-  if (*param_2 == '\0') {
+  if (*defaultModel == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"(defaultModel[0])","%s");
   }
-  if (2 < uVar9) {
+  if (2 < uVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x157,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( modelType ) < (unsigned)( CUSTOMIZATION_TYPE_COUNT )",
                        "modelType doesn\'t index CUSTOMIZATION_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = DB_IsAssetNameValid(param_1);
+  bVar1 = DB_IsAssetNameValid(packageName);
   if (!bVar1) {
     Sys_Error((ObfuscateErrorText)0x143ef4d20);
   }
-  bVar1 = DB_IsAssetNameValid(param_2);
+  bVar1 = DB_IsAssetNameValid(defaultModel);
   if (!bVar1) {
     Sys_Error((ObfuscateErrorText)0x143ef4dd0);
   }
-  SVar2 = Com_StreamSync_GetStreamTypeForCustomization(param_3);
-  uVar6 = Com_StreamSync_GetModelLimit(SVar2);
-  if (s_customizationPackageLists[(int)uVar9].packageCount == uVar6) {
-    Com_StreamSync_GetModelLimit(SVar2);
+  clientStreamType = Com_StreamSync_GetStreamTypeForCustomization(modelType);
+  uVar5 = Com_StreamSync_GetModelLimit(clientStreamType);
+  if (s_customizationPackageLists[(int)uVar8].packageCount == uVar5) {
+    Com_StreamSync_GetModelLimit(clientStreamType);
     Sys_Error((ObfuscateErrorText)0x143ef4e80);
   }
-  bVar3 = *param_1;
-  uVar6 = 0;
-  pbVar8 = (byte *)param_1;
-  if (bVar3 != 0) {
+  bVar2 = *packageName;
+  uVar5 = 0;
+  pbVar7 = (byte *)packageName;
+  if (bVar2 != 0) {
     do {
-      uVar6 = uVar6 * 0x1000193 ^ (uint)bVar3;
-      bVar3 = pbVar8[1];
-      pbVar8 = pbVar8 + 1;
-    } while (bVar3 != 0);
-    if (uVar6 != 0) {
-      uVar4 = BG_Customization_FindPackageByHash(uVar6);
-      if (uVar4 != 0xffff) {
-        if (uVar9 == 2) {
-          return uVar4;
+      uVar5 = uVar5 * 0x1000193 ^ (uint)bVar2;
+      bVar2 = pbVar7[1];
+      pbVar7 = pbVar7 + 1;
+    } while (bVar2 != 0);
+    if (uVar5 != 0) {
+      uVar3 = BG_Customization_FindPackageByHash(uVar5);
+      if (uVar3 != 0xffff) {
+        if (uVar8 == 2) {
+          return uVar3;
         }
         Sys_Error((ObfuscateErrorText)0x143ef4f30);
       }
@@ -314,38 +315,38 @@ BG_Customization_RegisterPackage(char *param_1,char *param_2,CustomizationModelT
                           );
       }
       s_customizationTotalPackageCount = s_customizationTotalPackageCount + 1;
-      uVar4 = (short)s_customizationPackageLists[(int)uVar9].packageCount +
-              s_customizationPackageLists[(int)uVar9].firstAssetIndex;
-      s_customizationPackageLists[(int)uVar9].packageCount =
-           s_customizationPackageLists[(int)uVar9].packageCount + 1;
-      s_customizationPackageLists[(int)uVar9].availableRandomPackageCount[0] =
-           s_customizationPackageLists[(int)uVar9].availableRandomPackageCount[0] + 1;
-      pCVar7 = BG_Customization_GetPackageData(uVar4);
-      if (pCVar7 == (CustomizationPackageData *)0x0) {
+      uVar3 = (short)s_customizationPackageLists[(int)uVar8].packageCount +
+              s_customizationPackageLists[(int)uVar8].firstAssetIndex;
+      s_customizationPackageLists[(int)uVar8].packageCount =
+           s_customizationPackageLists[(int)uVar8].packageCount + 1;
+      s_customizationPackageLists[(int)uVar8].availableRandomPackageCount[0] =
+           s_customizationPackageLists[(int)uVar8].availableRandomPackageCount[0] + 1;
+      pCVar6 = BG_Customization_GetPackageData(uVar3);
+      if (pCVar6 == (CustomizationPackageData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                            0x145,ASSERT_TYPE_ASSERT,"( ( customization != nullptr ) )",
                            "( customization ) = %p");
       }
-      pCVar7->modelNames[0] = param_1;
-      pCVar7->modelNames[1] = param_2;
-      pCVar7->primaryIndex = 0xffff;
-      pCVar7->secondaryIndex = 0xffff;
-      pCVar7->category = CUSTOMIZATION_CATEGORY_MALE;
-      pCVar7->otherPackageIndex = 0xffff;
-      pCVar7->availableForRandom = true;
-      pCVar7->nameHash = uVar6;
-      uVar9 = uVar6 % 0x185;
-      pCVar7->nextHashTablePackageIndex = 0xffff;
-      if (uVar9 < 0x185) {
-        uVar5 = s_customizationHashTable[uVar9];
-        if (s_customizationHashTable[uVar9] == 0xffff) {
-          s_customizationHashTable[uVar9] = uVar4;
+      pCVar6->modelNames[0] = packageName;
+      pCVar6->modelNames[1] = defaultModel;
+      pCVar6->primaryIndex = 0xffff;
+      pCVar6->secondaryIndex = 0xffff;
+      pCVar6->category = CUSTOMIZATION_CATEGORY_MALE;
+      pCVar6->otherPackageIndex = 0xffff;
+      pCVar6->availableForRandom = true;
+      pCVar6->nameHash = uVar5;
+      uVar8 = uVar5 % 0x185;
+      pCVar6->nextHashTablePackageIndex = 0xffff;
+      if (uVar8 < 0x185) {
+        uVar4 = s_customizationHashTable[uVar8];
+        if (s_customizationHashTable[uVar8] == 0xffff) {
+          s_customizationHashTable[uVar8] = uVar3;
         }
         else {
           do {
-            uVar10 = uVar5;
-            if (0x1ffe < uVar10) {
+            uVar9 = uVar4;
+            if (0x1ffe < uVar9) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp"
                                  ,0xf5,ASSERT_TYPE_ASSERT,
@@ -354,25 +355,25 @@ BG_Customization_RegisterPackage(char *param_1,char *param_2,CustomizationModelT
                                  "packageIndex doesn\'t index S_CUSTOMIZATION_MAX_PACKAGE_COUNT\n\t%i not in [0, %i)"
                                 );
             }
-            if (s_customizationPackageData[uVar10].nameHash == uVar6) {
+            if (s_customizationPackageData[uVar9].nameHash == uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp"
                                  ,0x1ab,ASSERT_TYPE_ASSERT,
                                  "(lookupPackage->nameHash != newNameHash)","%s\n\tHash collision");
             }
-            uVar5 = s_customizationPackageData[uVar10].nextHashTablePackageIndex;
-          } while (s_customizationPackageData[uVar10].nextHashTablePackageIndex != 0xffff);
-          s_customizationPackageData[uVar10].nextHashTablePackageIndex = uVar4;
-          if (uVar9 == 0xffff) {
+            uVar4 = s_customizationPackageData[uVar9].nextHashTablePackageIndex;
+          } while (s_customizationPackageData[uVar9].nextHashTablePackageIndex != 0xffff);
+          s_customizationPackageData[uVar9].nextHashTablePackageIndex = uVar3;
+          if (uVar8 == 0xffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp"
                                ,0x1b5,ASSERT_TYPE_ASSERT,
                                "(hashTableIndex != S_UNUSED_PACKAGE_INDEX)","%s");
           }
         }
-        uVar5 = BG_Customization_FindPackageByHash(uVar6);
-        if (uVar5 == uVar4) {
-          return uVar4;
+        uVar4 = BG_Customization_FindPackageByHash(uVar5);
+        if (uVar4 == uVar3) {
+          return uVar3;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
@@ -398,7 +399,8 @@ BG_Customization_RegisterPackage(char *param_1,char *param_2,CustomizationModelT
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
 void __cdecl
-BG_Customization_DisablePackageRandomAvailability(CustomizationModelType param_1,ushort param_2)
+BG_Customization_DisablePackageRandomAvailability
+          (CustomizationModelType customizationType,ushort customizationAssetIndex)
 
 {
   int *piVar1;
@@ -407,7 +409,7 @@ BG_Customization_DisablePackageRandomAvailability(CustomizationModelType param_1
   undefined7 in_register_00000009;
   longlong lVar4;
   
-  uVar3 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar3 = (uint)CONCAT71(in_register_00000009,customizationType);
   if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x1c8,
@@ -417,7 +419,7 @@ BG_Customization_DisablePackageRandomAvailability(CustomizationModelType param_1
                        "customizationType doesn\'t index ARRAY_COUNT( s_customizationPackageLists )\n\t%i not in [0, %i)"
                       );
   }
-  pCVar2 = BG_Customization_GetPackageData(param_2);
+  pCVar2 = BG_Customization_GetPackageData(customizationAssetIndex);
   lVar4 = (longlong)(int)uVar3 * 0x10;
   if (pCVar2->availableForRandom == false) {
                     /* WARNING: Subroutine does not return */
@@ -453,7 +455,9 @@ BG_Customization_DisablePackageRandomAvailability(CustomizationModelType param_1
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
 void __cdecl
-BG_Customization_SetPackageCategory(CustomizationModelType param_1,ushort param_2,char *param_3)
+BG_Customization_SetPackageCategory
+          (CustomizationModelType customizationType,ushort customizationAssetIndex,char *categoryStr
+          )
 
 {
   int *piVar1;
@@ -464,8 +468,8 @@ BG_Customization_SetPackageCategory(CustomizationModelType param_1,ushort param_
   CustomizationCategory CVar5;
   longlong lVar6;
   
-  uVar4 = (uint)CONCAT71(in_register_00000009,param_1);
-  if (param_3 == (char *)0x0) {
+  uVar4 = (uint)CONCAT71(in_register_00000009,customizationType);
+  if (categoryStr == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x1da,
                        ASSERT_TYPE_ASSERT,"(categoryStr)","%s");
@@ -479,7 +483,7 @@ BG_Customization_SetPackageCategory(CustomizationModelType param_1,ushort param_
                        "customizationType doesn\'t index ARRAY_COUNT( s_customizationPackageLists )\n\t%i not in [0, %i)"
                       );
   }
-  pCVar2 = BG_Customization_GetPackageData(param_2);
+  pCVar2 = BG_Customization_GetPackageData(customizationAssetIndex);
   if (pCVar2 == (CustomizationPackageData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x1de,
@@ -488,7 +492,7 @@ BG_Customization_SetPackageCategory(CustomizationModelType param_1,ushort param_
   pcVar3 = "mfb123456789";
   CVar5 = CUSTOMIZATION_CATEGORY_MALE;
   do {
-    if (*param_3 == *pcVar3) break;
+    if (*categoryStr == *pcVar3) break;
     CVar5 = CVar5 + CUSTOMIZATION_CATEGORY_FEMALE;
     pcVar3 = pcVar3 + 1;
   } while (CVar5 < CUSTOMIZATION_CATEGORY_COUNT);
@@ -531,19 +535,20 @@ BG_Customization_SetPackageCategory(CustomizationModelType param_1,ushort param_
 
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
-void __cdecl BG_Customization_SetPackagePrimaryIndex(ushort param_1,char *param_2)
+void __cdecl
+BG_Customization_SetPackagePrimaryIndex(ushort customizationAssetIndex,char *primaryIndexStr)
 
 {
   uint uVar1;
   CustomizationPackageData *pCVar2;
   
-  pCVar2 = BG_Customization_GetPackageData(param_1);
+  pCVar2 = BG_Customization_GetPackageData(customizationAssetIndex);
   if (pCVar2 == (CustomizationPackageData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x20a,
                        ASSERT_TYPE_ASSERT,"(customizationPackage)","%s");
   }
-  uVar1 = atoi(param_2);
+  uVar1 = atoi(primaryIndexStr);
   if (0xfffe < uVar1) {
     Sys_Error((ObfuscateErrorText)0x143ef5810);
   }
@@ -561,50 +566,51 @@ void __cdecl BG_Customization_SetPackagePrimaryIndex(ushort param_1,char *param_
 
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
-void __cdecl BG_Customization_RegisterHeadPackagesInternal(char *param_1)
+void __cdecl BG_Customization_RegisterHeadPackagesInternal(char *headTablePath)
 
 {
   char *pcVar1;
-  ushort uVar2;
+  ushort customizationAssetIndex;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
-  char *pcVar6;
-  char *pcVar7;
-  char *pcVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  char *primaryIndexStr;
+  char *packageName;
+  char *pcVar4;
+  char *defaultModel;
+  ulonglong uVar5;
+  uint row;
   StringTable *local_res10;
   char *local_res18;
   char *local_res20;
   
-  StringTable_GetAsset(param_1,&local_res10);
-  uVar3 = StringTable_GetRowCount(local_res10);
-  uVar10 = 0;
-  if (uVar3 != 0) {
+  StringTable_GetAsset(headTablePath,&local_res10);
+  uVar2 = StringTable_GetRowCount(local_res10);
+  row = 0;
+  if (uVar2 != 0) {
     do {
-      pcVar5 = StringTable_GetColumnValueForRow(local_res10,uVar10,0);
-      pcVar6 = StringTable_GetColumnValueForRow(local_res10,uVar10,1);
-      pcVar7 = StringTable_GetColumnValueForRow(local_res10,uVar10,8);
-      local_res18 = StringTable_GetColumnValueForRow(local_res10,uVar10,3);
-      local_res20 = StringTable_GetColumnValueForRow(local_res10,uVar10,4);
-      pcVar8 = StringTable_GetColumnValueForRow(local_res10,uVar10,9);
+      primaryIndexStr = StringTable_GetColumnValueForRow(local_res10,row,0);
+      packageName = StringTable_GetColumnValueForRow(local_res10,row,1);
+      pcVar4 = StringTable_GetColumnValueForRow(local_res10,row,8);
+      local_res18 = StringTable_GetColumnValueForRow(local_res10,row,3);
+      local_res20 = StringTable_GetColumnValueForRow(local_res10,row,4);
+      defaultModel = StringTable_GetColumnValueForRow(local_res10,row,9);
       pcVar1 = S_CUSTOMIZATION_FALLBACK_MODEL_NAMES[0];
-      if (*pcVar6 == '\0') {
+      if (*packageName == '\0') {
         Com_Printf(0x10,
                    "BG_Customization_RegisterHeadPackagesInternal: Empty head model name at index %d\n"
                   );
       }
       else {
-        if (*pcVar8 == '\0') {
+        if (*defaultModel == '\0') {
           Com_PrintError(0x10,
                          "BG_Customization_RegisterHeadPackagesInternal: Empty head default model specified for %s at index %d. Fallback model %s will be used.\n"
                         );
-          pcVar8 = pcVar1;
+          defaultModel = pcVar1;
         }
-        uVar2 = BG_Customization_RegisterPackage(pcVar6,pcVar8,CUSTOMIZATION_TYPE_HEAD);
-        BG_Customization_SetPackagePrimaryIndex(uVar2,pcVar5);
-        if (0x1ffe < uVar2) {
+        customizationAssetIndex =
+             BG_Customization_RegisterPackage(packageName,defaultModel,CUSTOMIZATION_TYPE_HEAD);
+        BG_Customization_SetPackagePrimaryIndex(customizationAssetIndex,primaryIndexStr);
+        if (0x1ffe < customizationAssetIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                              0xf5,ASSERT_TYPE_ASSERT,
@@ -613,30 +619,32 @@ void __cdecl BG_Customization_RegisterHeadPackagesInternal(char *param_1)
                              "packageIndex doesn\'t index S_CUSTOMIZATION_MAX_PACKAGE_COUNT\n\t%i not in [0, %i)"
                             );
         }
-        uVar9 = (ulonglong)uVar2;
-        if (uVar9 * 0x28 == -0x14ba03290) {
+        uVar5 = (ulonglong)customizationAssetIndex;
+        if (uVar5 * 0x28 == -0x14ba03290) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                              0x21a,ASSERT_TYPE_ASSERT,"(customizationPackage)","%s");
         }
-        uVar4 = atoi("0");
-        if (0xfffe < uVar4) {
+        uVar3 = atoi("0");
+        if (0xfffe < uVar3) {
           Sys_Error((ObfuscateErrorText)0x143ef5910);
         }
-        if (s_customizationPackageData[uVar9].secondaryIndex != 0xffff) {
+        if (s_customizationPackageData[uVar5].secondaryIndex != 0xffff) {
           Sys_Error((ObfuscateErrorText)0x143ef59a0);
         }
-        s_customizationPackageData[uVar9].secondaryIndex = (ushort)uVar4;
-        if (*pcVar7 == '1') {
-          BG_Customization_DisablePackageRandomAvailability(CUSTOMIZATION_TYPE_HEAD,uVar2);
+        s_customizationPackageData[uVar5].secondaryIndex = (ushort)uVar3;
+        if (*pcVar4 == '1') {
+          BG_Customization_DisablePackageRandomAvailability
+                    (CUSTOMIZATION_TYPE_HEAD,customizationAssetIndex);
         }
-        BG_Customization_SetPackageCategory(CUSTOMIZATION_TYPE_HEAD,uVar2,local_res18);
+        BG_Customization_SetPackageCategory
+                  (CUSTOMIZATION_TYPE_HEAD,customizationAssetIndex,local_res18);
         if (*local_res20 == '1') {
           Sys_Error((ObfuscateErrorText)0x143ef5b40);
         }
       }
-      uVar10 = uVar10 + 1;
-    } while (uVar10 < uVar3);
+      row = row + 1;
+    } while (row < uVar2);
   }
   if (s_customizationPackageLists[0].packageCount == 0) {
     Sys_Error((ObfuscateErrorText)0x143ef5ba0);
@@ -652,53 +660,55 @@ void __cdecl BG_Customization_RegisterHeadPackagesInternal(char *param_1)
 
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
-void __cdecl BG_Customization_RegisterBodyAndViewhandPackagesInternal(char *param_1)
+void __cdecl BG_Customization_RegisterBodyAndViewhandPackagesInternal(char *bodyTablePath)
 
 {
   char *pcVar1;
+  ushort customizationAssetIndex;
   ushort uVar2;
-  ushort uVar3;
-  uint uVar4;
-  char *pcVar5;
-  char *pcVar6;
-  char *pcVar7;
-  char *pcVar8;
-  char *pcVar9;
-  char *pcVar10;
-  uint uVar11;
+  uint uVar3;
+  char *primaryIndexStr;
+  char *packageName;
+  char *packageName_00;
+  char *pcVar4;
+  char *defaultModel;
+  char *defaultModel_00;
+  uint row;
   StringTable *local_res10;
   char *local_res18;
   
-  StringTable_GetAsset(param_1,&local_res10);
-  uVar4 = StringTable_GetRowCount(local_res10);
-  uVar11 = 0;
-  if (uVar4 != 0) {
+  StringTable_GetAsset(bodyTablePath,&local_res10);
+  uVar3 = StringTable_GetRowCount(local_res10);
+  row = 0;
+  if (uVar3 != 0) {
     do {
-      pcVar5 = StringTable_GetColumnValueForRow(local_res10,uVar11,0);
-      pcVar6 = StringTable_GetColumnValueForRow(local_res10,uVar11,1);
-      pcVar7 = StringTable_GetColumnValueForRow(local_res10,uVar11,3);
-      local_res18 = StringTable_GetColumnValueForRow(local_res10,uVar11,4);
-      pcVar8 = StringTable_GetColumnValueForRow(local_res10,uVar11,9);
-      pcVar9 = StringTable_GetColumnValueForRow(local_res10,uVar11,10);
-      pcVar10 = StringTable_GetColumnValueForRow(local_res10,uVar11,0xb);
+      primaryIndexStr = StringTable_GetColumnValueForRow(local_res10,row,0);
+      packageName = StringTable_GetColumnValueForRow(local_res10,row,1);
+      packageName_00 = StringTable_GetColumnValueForRow(local_res10,row,3);
+      local_res18 = StringTable_GetColumnValueForRow(local_res10,row,4);
+      pcVar4 = StringTable_GetColumnValueForRow(local_res10,row,9);
+      defaultModel = StringTable_GetColumnValueForRow(local_res10,row,10);
+      defaultModel_00 = StringTable_GetColumnValueForRow(local_res10,row,0xb);
       pcVar1 = S_CUSTOMIZATION_FALLBACK_MODEL_NAMES[1];
-      if ((*pcVar6 != '\0') && (*pcVar7 != '\0')) {
-        if (*pcVar9 == '\0') {
+      if ((*packageName != '\0') && (*packageName_00 != '\0')) {
+        if (*defaultModel == '\0') {
           Com_PrintError(0x10,
                          "BG_Customization_RegisterBodyAndViewhandPackagesInternal: Empty body default model specified for %s at index %d. Fallback model %s will be used.\n"
                         );
-          pcVar9 = pcVar1;
+          defaultModel = pcVar1;
         }
         pcVar1 = S_CUSTOMIZATION_FALLBACK_MODEL_NAMES[2];
-        if (*pcVar10 == '\0') {
+        if (*defaultModel_00 == '\0') {
           Com_PrintError(0x10,
                          "BG_Customization_RegisterBodyAndViewhandPackagesInternal: Empty viewhands default model specified for %s at index %d. Fallback model %s will be used.\n"
                         );
-          pcVar10 = pcVar1;
+          defaultModel_00 = pcVar1;
         }
-        uVar2 = BG_Customization_RegisterPackage(pcVar6,pcVar9,CUSTOMIZATION_TYPE_BODY);
-        uVar3 = BG_Customization_RegisterPackage(pcVar7,pcVar10,CUSTOMIZATION_TYPE_VIEWHANDS);
-        if (0x1ffe < uVar3) {
+        customizationAssetIndex =
+             BG_Customization_RegisterPackage(packageName,defaultModel,CUSTOMIZATION_TYPE_BODY);
+        uVar2 = BG_Customization_RegisterPackage
+                          (packageName_00,defaultModel_00,CUSTOMIZATION_TYPE_VIEWHANDS);
+        if (0x1ffe < uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                              0x1bf,ASSERT_TYPE_ASSERT,
@@ -707,7 +717,7 @@ void __cdecl BG_Customization_RegisterBodyAndViewhandPackagesInternal(char *para
                              "otherPackageIndex doesn\'t index ARRAY_COUNT( s_customizationPackageData )\n\t%i not in [0, %i)"
                             );
         }
-        if (0x1ffe < uVar2) {
+        if (0x1ffe < customizationAssetIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                              0xf5,ASSERT_TYPE_ASSERT,
@@ -716,15 +726,17 @@ void __cdecl BG_Customization_RegisterBodyAndViewhandPackagesInternal(char *para
                              "packageIndex doesn\'t index S_CUSTOMIZATION_MAX_PACKAGE_COUNT\n\t%i not in [0, %i)"
                             );
         }
-        s_customizationPackageData[uVar2].otherPackageIndex = uVar3;
-        BG_Customization_SetPackagePrimaryIndex(uVar2,pcVar5);
-        if (*pcVar8 == '1') {
-          BG_Customization_DisablePackageRandomAvailability(CUSTOMIZATION_TYPE_BODY,uVar2);
+        s_customizationPackageData[customizationAssetIndex].otherPackageIndex = uVar2;
+        BG_Customization_SetPackagePrimaryIndex(customizationAssetIndex,primaryIndexStr);
+        if (*pcVar4 == '1') {
+          BG_Customization_DisablePackageRandomAvailability
+                    (CUSTOMIZATION_TYPE_BODY,customizationAssetIndex);
         }
-        BG_Customization_SetPackageCategory(CUSTOMIZATION_TYPE_BODY,uVar2,local_res18);
+        BG_Customization_SetPackageCategory
+                  (CUSTOMIZATION_TYPE_BODY,customizationAssetIndex,local_res18);
       }
-      uVar11 = uVar11 + 1;
-    } while (uVar11 < uVar4);
+      row = row + 1;
+    } while (row < uVar3);
   }
   if (s_customizationPackageLists[1].packageCount == 0) {
     Sys_Error((ObfuscateErrorText)0x143ef5ba0);
@@ -749,34 +761,34 @@ void __cdecl BG_Customization_RegisterBodyAndViewhandPackagesInternal(char *para
 void __cdecl BG_Customization_Reset(void)
 
 {
-  StreamSyncClientType SVar1;
-  uint uVar2;
-  longlong lVar3;
-  CustomizationPackageList *pCVar4;
+  StreamSyncClientType clientStreamType;
+  uint uVar1;
+  longlong lVar2;
+  CustomizationPackageList *pCVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  ushort *puVar7;
-  uint *puVar8;
+  ushort *puVar6;
+  uint *puVar7;
   
-  pCVar4 = s_customizationPackageLists;
+  pCVar3 = s_customizationPackageLists;
   s_customizationTotalPackageCount = 0;
   DebugWipe(s_customizationPackageLists,0x30);
   DebugWipe(s_customizationHashTable,0x30a);
   DebugWipe(s_customizationPackageData,0x4ffd8);
   s_customizationEnabled = 0;
-  puVar8 = s_customizationPackageLists[0].availableRandomPackageCount;
-  puVar7 = s_customizationHashTable;
-  for (lVar3 = 0x185; lVar3 != 0; lVar3 = lVar3 + -1) {
-    *puVar7 = 0xffff;
-    puVar7 = puVar7 + 1;
+  puVar7 = s_customizationPackageLists[0].availableRandomPackageCount;
+  puVar6 = s_customizationHashTable;
+  for (lVar2 = 0x185; lVar2 != 0; lVar2 = lVar2 + -1) {
+    *puVar6 = 0xffff;
+    puVar6 = puVar6 + 1;
   }
-  uVar6 = 0;
   uVar5 = 0;
+  uVar4 = 0;
   do {
-    pCVar4->packageCount = 0;
-    puVar8[0] = 0;
-    puVar8[1] = 0;
-    if (0x1ffe < uVar6) {
+    pCVar3->packageCount = 0;
+    puVar7[0] = 0;
+    puVar7[1] = 0;
+    if (0x1ffe < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                          0x2eb,ASSERT_TYPE_ASSERT,
@@ -785,15 +797,15 @@ void __cdecl BG_Customization_Reset(void)
                          "customizationAssetOffset doesn\'t index ARRAY_COUNT( s_customizationPackageData )\n\t%i not in [0, %i)"
                         );
     }
-    pCVar4->firstAssetIndex = (ushort)uVar6;
-    SVar1 = Com_StreamSync_GetStreamTypeForCustomization((CustomizationModelType)uVar5);
-    uVar2 = Com_StreamSync_GetModelLimit(SVar1);
-    uVar6 = uVar6 + uVar2;
-    uVar5 = uVar5 + 1;
-    puVar8 = puVar8 + 4;
-    pCVar4 = pCVar4 + 1;
-  } while (uVar5 < 3);
-  if (uVar6 != 0x1fff) {
+    pCVar3->firstAssetIndex = (ushort)uVar5;
+    clientStreamType = Com_StreamSync_GetStreamTypeForCustomization((CustomizationModelType)uVar4);
+    uVar1 = Com_StreamSync_GetModelLimit(clientStreamType);
+    uVar5 = uVar5 + uVar1;
+    uVar4 = uVar4 + 1;
+    puVar7 = puVar7 + 4;
+    pCVar3 = pCVar3 + 1;
+  } while (uVar4 < 3);
+  if (uVar5 != 0x1fff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x2f2,
                        ASSERT_TYPE_ASSERT,
@@ -928,13 +940,13 @@ void __cdecl BG_Customization_Shutdown(void)
 // 140FA8670  BG_Customization_SetIsEnabled  (bgame/bg_customization_mp.cpp:813)
 // global s_customizationEnabled 14ba02f68 HighGlobal int (4)
 
-void __cdecl BG_Customization_SetIsEnabled(int param_1)
+void __cdecl BG_Customization_SetIsEnabled(int enabled)
 
 {
-  if (s_customizationEnabled != param_1) {
+  if (s_customizationEnabled != enabled) {
     Com_Printf(0x10,"BG_Customization SetIsEnabled: %d -> %d\n");
   }
-  s_customizationEnabled = param_1;
+  s_customizationEnabled = enabled;
   return;
 }
 
@@ -980,33 +992,34 @@ int __cdecl BG_Customization_IsEnabled(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl BG_Customization_BindPackageAsset(CustomizationModelType param_1,ushort param_2)
+void __cdecl
+BG_Customization_BindPackageAsset(CustomizationModelType customizationType,ushort packageIndex)
 
 {
   bool bVar1;
-  CustomizationPackageData *pCVar2;
-  XAssetHeader XVar3;
-  char *pcVar4;
+  CustomizationPackageData *package;
+  XAssetHeader XVar2;
+  char *pcVar3;
   
   if (s_customizationEnabled == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x3a2,
                        ASSERT_TYPE_ASSERT,"(s_customizationEnabled)","%s");
   }
-  pCVar2 = BG_Customization_GetPackageData(param_2);
-  if (pCVar2 == (CustomizationPackageData *)0x0) {
+  package = BG_Customization_GetPackageData(packageIndex);
+  if (package == (CustomizationPackageData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x36e,
                        ASSERT_TYPE_ASSERT,"(customizationPackage)","%s");
   }
-  pcVar4 = pCVar2->modelNames[1];
-  bVar1 = CL_TransientsMP_IsRegisteredAsset(pcVar4,ASSET_TYPE_XMODEL);
+  pcVar3 = package->modelNames[1];
+  bVar1 = CL_TransientsMP_IsRegisteredAsset(pcVar3,ASSET_TYPE_XMODEL);
   if (((bVar1) ||
-      (XVar3 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar4,0),
-      XVar3.physicsLibrary == (PhysicsLibrary *)0x0)) ||
-     ((((XVar3.physicsFXPipeline)->integrator).type & 0x18000) !=
+      (XVar2 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar3,0),
+      XVar2.physicsLibrary == (PhysicsLibrary *)0x0)) ||
+     ((((XVar2.physicsFXPipeline)->integrator).type & 0x18000) !=
       Types_PhysicsFXPipelineIntegrator_Basic)) {
-    pcVar4 = 
+    pcVar3 = 
     "Customization: Initialization failure. Default model \'%s\' for package \'%s\' is not alwaysloaded. Default models cannot be placed in transient fastfiles.\n"
     ;
   }
@@ -1016,8 +1029,8 @@ void __cdecl BG_Customization_BindPackageAsset(CustomizationModelType param_1,us
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                          0x381,ASSERT_TYPE_ASSERT,"(s_customizationEnabled)","%s");
     }
-    pcVar4 = pCVar2->modelNames[0];
-    if (pcVar4 == (char *)0x0) {
+    pcVar3 = package->modelNames[0];
+    if (pcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",900,
                          ASSERT_TYPE_ASSERT,"( ( modelName != nullptr ) )","( modelName ) = %p");
@@ -1030,22 +1043,22 @@ void __cdecl BG_Customization_BindPackageAsset(CustomizationModelType param_1,us
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRANSIENT_CUSTOMIZATION ))"
                          ,"%s");
     }
-    bVar1 = CL_TransientsMP_IsRegisteredAsset(pcVar4,ASSET_TYPE_XMODEL);
-    if (((bVar1) || (bVar1 = CL_TransientsMP_IsRegisteredAsset(pcVar4,ASSET_TYPE_XMODEL), bVar1)) ||
-       ((XVar3 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar4,0),
-        XVar3.physicsLibrary != (PhysicsLibrary *)0x0 &&
-        ((((XVar3.physicsFXPipeline)->integrator).type & 0x18000) ==
+    bVar1 = CL_TransientsMP_IsRegisteredAsset(pcVar3,ASSET_TYPE_XMODEL);
+    if (((bVar1) || (bVar1 = CL_TransientsMP_IsRegisteredAsset(pcVar3,ASSET_TYPE_XMODEL), bVar1)) ||
+       ((XVar2 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar3,0),
+        XVar2.physicsLibrary != (PhysicsLibrary *)0x0 &&
+        ((((XVar2.physicsFXPipeline)->integrator).type & 0x18000) ==
          Types_PhysicsFXPipelineIntegrator_Basic)))) {
-      pCVar2->bindingError = false;
+      package->bindingError = false;
       return;
     }
-    BG_Customization_GetPackageName(pCVar2);
-    pcVar4 = 
+    BG_Customization_GetPackageName(package);
+    pcVar3 = 
     "Customization: Initialization failure. InGame model \'%s\' for package \'%s\' is neither transiented nor alwaysloaded. InGame models must be transiented or alwaysloaded. They are not allowed to be loose streamed.\n"
     ;
   }
-  Com_PrintError(0x10,pcVar4);
-  pCVar2->bindingError = true;
+  Com_PrintError(0x10,pcVar3);
+  package->bindingError = true;
   return;
 }
 
@@ -1054,7 +1067,7 @@ void __cdecl BG_Customization_BindPackageAsset(CustomizationModelType param_1,us
 // global s_customizationEnabled 14ba02f68 HighGlobal int (4)
 // global s_customizationTotalPackageCount 14ba02f6c HighGlobal uint (4)
 
-void __cdecl BG_Customization_UpdatePackageBindings(char *param_1)
+void __cdecl BG_Customization_UpdatePackageBindings(char *mapName)
 
 {
   bool bVar1;
@@ -1111,12 +1124,12 @@ void __cdecl BG_Customization_UpdatePackageBindings(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl BG_Customization_GetChecksum(uint param_1)
+uint __cdecl BG_Customization_GetChecksum(uint initialCrc)
 
 {
   bool bVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint initialCrc_00;
+  char *pcVar2;
   undefined1 auStack_88 [32];
   StringTable *local_68 [2];
   char local_58 [64];
@@ -1126,23 +1139,23 @@ uint __cdecl BG_Customization_GetChecksum(uint param_1)
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   if (bVar1) {
     bVar1 = Com_FastFile_IsAltLaunchMode();
-    pcVar3 = "cac/alt_heads.csv";
+    pcVar2 = "cac/alt_heads.csv";
     if (!bVar1) {
-      pcVar3 = "cac/heads.csv";
+      pcVar2 = "cac/heads.csv";
     }
-    BG_Customization_GetTableFilePath(pcVar3,local_58);
+    BG_Customization_GetTableFilePath(pcVar2,local_58);
     StringTable_GetAsset(local_58,local_68);
-    uVar2 = StringTable_Checksum(local_68[0],param_1);
+    initialCrc_00 = StringTable_Checksum(local_68[0],initialCrc);
     bVar1 = Com_FastFile_IsAltLaunchMode();
-    pcVar3 = "cac/alt_bodies.csv";
+    pcVar2 = "cac/alt_bodies.csv";
     if (!bVar1) {
-      pcVar3 = "cac/bodies.csv";
+      pcVar2 = "cac/bodies.csv";
     }
-    BG_Customization_GetTableFilePath(pcVar3,local_58);
+    BG_Customization_GetTableFilePath(pcVar2,local_58);
     StringTable_GetAsset(local_58,local_68);
-    param_1 = StringTable_Checksum(local_68[0],uVar2);
+    initialCrc = StringTable_Checksum(local_68[0],initialCrc_00);
   }
-  return param_1;
+  return initialCrc;
 }
 
 
@@ -1151,46 +1164,46 @@ uint __cdecl BG_Customization_GetChecksum(uint param_1)
 
 int __cdecl
 BG_Customization_FindGlobalModelIndexByName
-          (CustomizationModelType param_1,char *param_2,ushort *param_3)
+          (CustomizationModelType customizationType,char *modelName,ushort *outPackageIndex)
 
 {
   byte bVar1;
   ushort uVar2;
   undefined7 in_register_00000009;
-  uint uVar3;
+  uint hashName;
   
-  if (param_2 == (char *)0x0) {
+  if (modelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x410,
                        ASSERT_TYPE_ASSERT,"(modelName)","%s");
   }
-  if (*param_2 == '\0') {
+  if (*modelName == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x411,
                        ASSERT_TYPE_ASSERT,"(modelName[0])","%s");
   }
-  if (param_3 == (ushort *)0x0) {
+  if (outPackageIndex == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x412,
                        ASSERT_TYPE_ASSERT,"(outPackageIndex)","%s");
   }
-  if ((uint)CONCAT71(in_register_00000009,param_1) < 3) {
+  if ((uint)CONCAT71(in_register_00000009,customizationType) < 3) {
     if (s_customizationEnabled == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                          0x414,ASSERT_TYPE_ASSERT,"(s_customizationEnabled)","%s");
     }
-    bVar1 = *param_2;
-    uVar3 = 0;
+    bVar1 = *modelName;
+    hashName = 0;
     if (bVar1 != 0) {
       do {
-        param_2 = param_2 + 1;
-        uVar3 = uVar3 * 0x1000193 ^ (uint)bVar1;
-        bVar1 = *param_2;
+        modelName = modelName + 1;
+        hashName = hashName * 0x1000193 ^ (uint)bVar1;
+        bVar1 = *modelName;
       } while (bVar1 != 0);
-      if (uVar3 != 0) {
-        uVar2 = BG_Customization_FindPackageByHash(uVar3);
-        *param_3 = uVar2;
+      if (hashName != 0) {
+        uVar2 = BG_Customization_FindPackageByHash(hashName);
+        *outPackageIndex = uVar2;
         return (int)(uVar2 != 0xffff);
       }
     }
@@ -1213,7 +1226,8 @@ BG_Customization_FindGlobalModelIndexByName
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
 ushort __cdecl
-BG_Customization_GetGlobalIndexForModelIndex(CustomizationModelType param_1,uint param_2)
+BG_Customization_GetGlobalIndexForModelIndex
+          (CustomizationModelType customizationType,uint modelIndex)
 
 {
   StreamSyncClientType SVar1;
@@ -1221,11 +1235,11 @@ BG_Customization_GetGlobalIndexForModelIndex(CustomizationModelType param_1,uint
   int iVar3;
   undefined7 in_register_00000009;
   
-  iVar3 = (int)CONCAT71(in_register_00000009,param_1);
-  SVar1 = Com_StreamSync_GetStreamTypeForCustomization(param_1);
+  iVar3 = (int)CONCAT71(in_register_00000009,customizationType);
+  SVar1 = Com_StreamSync_GetStreamTypeForCustomization(customizationType);
   uVar2 = Com_StreamSync_GetModelLimit(SVar1);
-  if (uVar2 <= param_2) {
-    SVar1 = Com_StreamSync_GetStreamTypeForCustomization(param_1);
+  if (uVar2 <= modelIndex) {
+    SVar1 = Com_StreamSync_GetStreamTypeForCustomization(customizationType);
     Com_StreamSync_GetModelLimit(SVar1);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x423,
@@ -1241,32 +1255,33 @@ BG_Customization_GetGlobalIndexForModelIndex(CustomizationModelType param_1,uint
                        ASSERT_TYPE_ASSERT,"(customizationList->packageCount)",
                        "%s\n\tMissing models, lists should not be empty");
   }
-  if (s_customizationPackageLists[iVar3].packageCount <= param_2) {
+  if (s_customizationPackageLists[iVar3].packageCount <= modelIndex) {
     Com_PrintWarning(0x10,
                      "BG_Customization_GetGlobalIndexForModelIndex: Index \'%i\' is not valid (%i max). Using default.\n"
                     );
     return s_customizationPackageLists[iVar3].firstAssetIndex;
   }
-  return s_customizationPackageLists[iVar3].firstAssetIndex + (short)param_2;
+  return s_customizationPackageLists[iVar3].firstAssetIndex + (short)modelIndex;
 }
 
 
 // 140FA6A90  BG_Customization_IsCustomizationModel  (bgame/bg_customization_mp.cpp:1079)
 // global s_customizationEnabled 14ba02f68 HighGlobal int (4)
 
-int __cdecl BG_Customization_IsCustomizationModel(CustomizationModelType param_1,char *param_2)
+int __cdecl
+BG_Customization_IsCustomizationModel(CustomizationModelType customizationType,char *modelName)
 
 {
   int iVar1;
   ushort local_res10 [12];
   
-  if (param_2 == (char *)0x0) {
+  if (modelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x43a,
                        ASSERT_TYPE_ASSERT,"(modelName)","%s");
   }
-  if ((s_customizationEnabled != 0) && (*param_2 != '\0')) {
-    iVar1 = BG_Customization_FindGlobalModelIndexByName(param_1,param_2,local_res10);
+  if ((s_customizationEnabled != 0) && (*modelName != '\0')) {
+    iVar1 = BG_Customization_FindGlobalModelIndexByName(customizationType,modelName,local_res10);
     return iVar1;
   }
   return 0;
@@ -1279,12 +1294,13 @@ int __cdecl BG_Customization_IsCustomizationModel(CustomizationModelType param_1
 
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
-int __cdecl BG_Customization_IsFemaleModelIndex(CustomizationModelType param_1,uint param_2)
+int __cdecl
+BG_Customization_IsFemaleModelIndex(CustomizationModelType customizationType,uint modelIndex)
 
 {
   dvar_t *pdVar1;
-  ushort uVar2;
-  CustomizationPackageData *pCVar3;
+  ushort packageIndex;
+  CustomizationPackageData *pCVar2;
   
   pdVar1 = DVARBOOL_bg_customization_forceFemale;
   if (s_customizationEnabled == 0) {
@@ -1299,9 +1315,9 @@ int __cdecl BG_Customization_IsFemaleModelIndex(CustomizationModelType param_1,u
   if ((pdVar1->current).enabled != false) {
     return 1;
   }
-  uVar2 = BG_Customization_GetGlobalIndexForModelIndex(param_1,param_2);
-  pCVar3 = BG_Customization_GetPackageData(uVar2);
-  return (int)(pCVar3->category == CUSTOMIZATION_CATEGORY_FEMALE);
+  packageIndex = BG_Customization_GetGlobalIndexForModelIndex(customizationType,modelIndex);
+  pCVar2 = BG_Customization_GetPackageData(packageIndex);
+  return (int)(pCVar2->category == CUSTOMIZATION_CATEGORY_FEMALE);
 }
 
 
@@ -1311,7 +1327,7 @@ int __cdecl BG_Customization_IsFemaleModelIndex(CustomizationModelType param_1,u
 
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
-int __cdecl BG_Customization_IsFemaleCustomization(ClientCustomizationInfo *param_1)
+int __cdecl BG_Customization_IsFemaleCustomization(ClientCustomizationInfo *customization)
 
 {
   dvar_t *pdVar1;
@@ -1319,7 +1335,7 @@ int __cdecl BG_Customization_IsFemaleCustomization(ClientCustomizationInfo *para
   CustomizationPackageData *pCVar3;
   
   pdVar1 = DVARBOOL_bg_customization_forceFemale;
-  if (param_1 == (ClientCustomizationInfo *)0x0) {
+  if (customization == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x458,
                        ASSERT_TYPE_ASSERT,"(customization)","%s");
@@ -1336,7 +1352,7 @@ int __cdecl BG_Customization_IsFemaleCustomization(ClientCustomizationInfo *para
   if ((pdVar1->current).enabled != false) {
     return 1;
   }
-  uVar2 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_BODY,param_1);
+  uVar2 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_BODY,customization);
   uVar2 = BG_Customization_GetGlobalIndexForModelIndex(CUSTOMIZATION_TYPE_BODY,(uint)uVar2);
   pCVar3 = BG_Customization_GetPackageData(uVar2);
   return (int)(pCVar3->category == CUSTOMIZATION_CATEGORY_FEMALE);
@@ -1348,20 +1364,21 @@ int __cdecl BG_Customization_IsFemaleCustomization(ClientCustomizationInfo *para
 
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
-int __cdecl BG_Customization_IsFullbodyModel(char *param_1)
+int __cdecl BG_Customization_IsFullbodyModel(char *modelName)
 
 {
   int iVar1;
   CustomizationPackageData *pCVar2;
   ushort local_res8 [16];
   
-  if (param_1 == (char *)0x0) {
+  if (modelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x46e,
                        ASSERT_TYPE_ASSERT,"(modelName)","%s");
   }
-  if ((s_customizationEnabled != 0) && (*param_1 != '\0')) {
-    iVar1 = BG_Customization_FindGlobalModelIndexByName(CUSTOMIZATION_TYPE_BODY,param_1,local_res8);
+  if ((s_customizationEnabled != 0) && (*modelName != '\0')) {
+    iVar1 = BG_Customization_FindGlobalModelIndexByName
+                      (CUSTOMIZATION_TYPE_BODY,modelName,local_res8);
     if (iVar1 != 0) {
       pCVar2 = BG_Customization_GetPackageData(local_res8[0]);
       return (int)(pCVar2->category == CUSTOMIZATION_CATEGORY_FULLBODY);
@@ -1378,7 +1395,8 @@ int __cdecl BG_Customization_IsFullbodyModel(char *param_1)
 
 int __cdecl
 BG_Customization_ModelMatchesCategory
-          (CustomizationModelType param_1,ClientCustomizationInfo *param_2,uint param_3)
+          (CustomizationModelType customizationType,ClientCustomizationInfo *customization,
+          uint modelIndex)
 
 {
   ushort uVar1;
@@ -1390,15 +1408,15 @@ BG_Customization_ModelMatchesCategory
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x480,
                        ASSERT_TYPE_ASSERT,"(s_customizationEnabled)","%s");
   }
-  if (param_2 == (ClientCustomizationInfo *)0x0) {
+  if (customization == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x481,
                        ASSERT_TYPE_ASSERT,"(customization)","%s");
   }
-  uVar1 = BG_Customization_GetModelIndex(param_1,param_2);
-  uVar1 = BG_Customization_GetGlobalIndexForModelIndex(param_1,(uint)uVar1);
+  uVar1 = BG_Customization_GetModelIndex(customizationType,customization);
+  uVar1 = BG_Customization_GetGlobalIndexForModelIndex(customizationType,(uint)uVar1);
   pCVar2 = BG_Customization_GetPackageData(uVar1);
-  uVar1 = BG_Customization_GetGlobalIndexForModelIndex(param_1,param_3);
+  uVar1 = BG_Customization_GetGlobalIndexForModelIndex(customizationType,modelIndex);
   pCVar3 = BG_Customization_GetPackageData(uVar1);
   return (int)(pCVar2->category == pCVar3->category);
 }
@@ -1412,18 +1430,19 @@ BG_Customization_ModelMatchesCategory
 
 char * __cdecl
 BG_Customization_GetModelNameForType
-          (CustomizationModelType param_1,uint param_2,BGCustomizationModelType param_3)
+          (CustomizationModelType customizationType,uint modelIndex,
+          BGCustomizationModelType modelType)
 
 {
-  ushort uVar1;
-  CustomizationPackageData *pCVar2;
-  uint uVar3;
+  ushort packageIndex;
+  CustomizationPackageData *package;
+  uint uVar1;
   undefined7 in_register_00000009;
-  int iVar4;
-  char *pcVar5;
+  int line;
+  char *pcVar2;
   
-  uVar3 = (uint)CONCAT71(in_register_00000009,param_1);
-  if (2 < uVar3) {
+  uVar1 = (uint)CONCAT71(in_register_00000009,customizationType);
+  if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x491,
                        ASSERT_TYPE_ASSERT,
@@ -1432,31 +1451,31 @@ BG_Customization_GetModelNameForType
                       );
   }
   if (s_customizationEnabled == 0) {
-    if (S_CUSTOMIZATION_FALLBACK_MODEL_NAMES[(int)uVar3] != (char *)0x0) {
-      return S_CUSTOMIZATION_FALLBACK_MODEL_NAMES[(int)uVar3];
+    if (S_CUSTOMIZATION_FALLBACK_MODEL_NAMES[(int)uVar1] != (char *)0x0) {
+      return S_CUSTOMIZATION_FALLBACK_MODEL_NAMES[(int)uVar1];
     }
-    iVar4 = 0x496;
-    pcVar5 = "(fallbackModelName)";
+    line = 0x496;
+    pcVar2 = "(fallbackModelName)";
   }
   else {
-    uVar1 = BG_Customization_GetGlobalIndexForModelIndex(param_1,param_2);
-    pCVar2 = BG_Customization_GetPackageData(uVar1);
-    if (pCVar2 == (CustomizationPackageData *)0x0) {
+    packageIndex = BG_Customization_GetGlobalIndexForModelIndex(customizationType,modelIndex);
+    package = BG_Customization_GetPackageData(packageIndex);
+    if (package == (CustomizationPackageData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                          0x49d,ASSERT_TYPE_ASSERT,"( ( customizationPackage != nullptr ) )",
                          "( customizationPackage ) = %p");
     }
-    pcVar5 = BG_Customization_GetModelNameForPackage(pCVar2,param_3);
-    if (pcVar5 != (char *)0x0) {
-      return pcVar5;
+    pcVar2 = BG_Customization_GetModelNameForPackage(package,modelType);
+    if (pcVar2 != (char *)0x0) {
+      return pcVar2;
     }
-    iVar4 = 0x4a0;
-    pcVar5 = "(modelName)";
+    line = 0x4a0;
+    pcVar2 = "(modelName)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",iVar4,
-                     ASSERT_TYPE_ASSERT,pcVar5,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",line,
+                     ASSERT_TYPE_ASSERT,pcVar2,"%s");
 }
 
 
@@ -1464,12 +1483,13 @@ BG_Customization_GetModelNameForType
 
 /* WARNING: Enum "BGCustomizationModelType": Some values do not have unique names */
 
-char * __cdecl BG_Customization_GetModelName(CustomizationModelType param_1,uint param_2)
+char * __cdecl
+BG_Customization_GetModelName(CustomizationModelType customizationType,uint modelIndex)
 
 {
   char *pcVar1;
   
-  pcVar1 = BG_Customization_GetModelNameForType(param_1,param_2,InGame);
+  pcVar1 = BG_Customization_GetModelNameForType(customizationType,modelIndex,InGame);
   return pcVar1;
 }
 
@@ -1478,12 +1498,13 @@ char * __cdecl BG_Customization_GetModelName(CustomizationModelType param_1,uint
 
 /* WARNING: Enum "BGCustomizationModelType": Some values do not have unique names */
 
-char * __cdecl BG_Customization_GetDefaultModelName(CustomizationModelType param_1,uint param_2)
+char * __cdecl
+BG_Customization_GetDefaultModelName(CustomizationModelType customizationType,uint modelIndex)
 
 {
   char *pcVar1;
   
-  pcVar1 = BG_Customization_GetModelNameForType(param_1,param_2,Default);
+  pcVar1 = BG_Customization_GetModelNameForType(customizationType,modelIndex,Default);
   return pcVar1;
 }
 
@@ -1494,17 +1515,17 @@ char * __cdecl BG_Customization_GetDefaultModelName(CustomizationModelType param
 
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
-ushort __cdecl BG_Customization_GetViewhandIndexForBody(uint param_1)
+ushort __cdecl BG_Customization_GetViewhandIndexForBody(uint bodyIndex)
 
 {
   CustomizationPackageData *pCVar1;
   ushort uVar2;
   
-  if (s_customizationPackageLists[1].packageCount <= param_1) {
+  if (s_customizationPackageLists[1].packageCount <= bodyIndex) {
     return 0;
   }
   pCVar1 = BG_Customization_GetPackageData
-                     (s_customizationPackageLists[1].firstAssetIndex + (short)param_1);
+                     (s_customizationPackageLists[1].firstAssetIndex + (short)bodyIndex);
   uVar2 = pCVar1->otherPackageIndex - s_customizationPackageLists[2].firstAssetIndex;
   if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1522,31 +1543,31 @@ ushort __cdecl BG_Customization_GetViewhandIndexForBody(uint param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-void __cdecl BG_Customization_Write(msg_t *param_1,ClientCustomizationInfo *param_2)
+void __cdecl BG_Customization_Write(msg_t *msg,ClientCustomizationInfo *customizationInfo)
 
 {
-  StreamSyncClientType SVar1;
-  uint uVar2;
-  uint uVar3;
+  StreamSyncClientType clientStreamType;
+  uint width;
+  uint uVar1;
   
-  if (param_2 == (ClientCustomizationInfo *)0x0) {
+  if (customizationInfo == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x4ce,
                        ASSERT_TYPE_ASSERT,"(customizationInfo)","%s");
   }
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x4cf,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  uVar3 = 0;
+  uVar1 = 0;
   do {
-    SVar1 = Com_StreamSync_GetStreamTypeForCustomization((CustomizationModelType)uVar3);
-    uVar2 = Com_StreamSync_GetBitCount(SVar1);
-    MSG_WriteBits(param_1,(ulonglong)param_2->modelIndex[0],uVar2);
-    uVar3 = uVar3 + 1;
-    param_2 = (ClientCustomizationInfo *)(param_2->modelIndex + 1);
-  } while (uVar3 < 3);
+    clientStreamType = Com_StreamSync_GetStreamTypeForCustomization((CustomizationModelType)uVar1);
+    width = Com_StreamSync_GetBitCount(clientStreamType);
+    MSG_WriteBits(msg,(ulonglong)customizationInfo->modelIndex[0],width);
+    uVar1 = uVar1 + 1;
+    customizationInfo = (ClientCustomizationInfo *)(customizationInfo->modelIndex + 1);
+  } while (uVar1 < 3);
   return;
 }
 
@@ -1556,45 +1577,46 @@ void __cdecl BG_Customization_Write(msg_t *param_1,ClientCustomizationInfo *para
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-void __cdecl BG_Customization_Read(msg_t *param_1,ClientCustomizationInfo *param_2)
+void __cdecl BG_Customization_Read(msg_t *msg,ClientCustomizationInfo *outCustomizationInfo)
 
 {
-  StreamSyncClientType SVar1;
+  StreamSyncClientType clientStreamType;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  longlong lVar5;
-  uint uVar6;
+  ulonglong uVar3;
+  longlong lVar4;
+  uint uVar5;
   
-  if (param_2 == (ClientCustomizationInfo *)0x0) {
+  if (outCustomizationInfo == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x4dd,
                        ASSERT_TYPE_ASSERT,"(outCustomizationInfo)","%s");
   }
-  if (param_1 != (msg_t *)0x0) {
-    uVar6 = 0;
+  if (msg != (msg_t *)0x0) {
+    uVar5 = 0;
     while( true ) {
-      SVar1 = Com_StreamSync_GetStreamTypeForCustomization((CustomizationModelType)uVar6);
-      uVar2 = Com_StreamSync_GetBitCount(SVar1);
-      uVar4 = MSG_ReadBits(param_1,uVar2);
-      uVar2 = (uint)uVar4;
-      if (((longlong)uVar4 < 0) || (0xffffffff < uVar4)) {
+      clientStreamType = Com_StreamSync_GetStreamTypeForCustomization((CustomizationModelType)uVar5)
+      ;
+      uVar1 = Com_StreamSync_GetBitCount(clientStreamType);
+      uVar3 = MSG_ReadBits(msg,uVar1);
+      uVar1 = (uint)uVar3;
+      if (((longlong)uVar3 < 0) || (0xffffffff < uVar3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      uVar3 = Com_StreamSync_GetModelLimit(SVar1);
-      if (uVar3 <= uVar2) {
-        Com_StreamSync_GetTypeName(SVar1);
+      uVar2 = Com_StreamSync_GetModelLimit(clientStreamType);
+      if (uVar2 <= uVar1) {
+        Com_StreamSync_GetTypeName(clientStreamType);
         Com_PrintError(0x10,"BG_Customization_Read: Invalid item index \'%i\' for type %s\n");
-        MSG_Discard(param_1);
+        MSG_Discard(msg);
         return;
       }
-      if (0xffff < uVar2) break;
-      lVar5 = (longlong)(int)uVar6;
-      uVar6 = uVar6 + 1;
-      param_2->modelIndex[lVar5] = uVar2 & 0xffff;
-      if (2 < uVar6) {
+      if (0xffff < uVar1) break;
+      lVar4 = (longlong)(int)uVar5;
+      uVar5 = uVar5 + 1;
+      outCustomizationInfo->modelIndex[lVar4] = uVar1 & 0xffff;
+      if (2 < uVar5) {
         return;
       }
     }
@@ -1610,64 +1632,66 @@ void __cdecl BG_Customization_Read(msg_t *param_1,ClientCustomizationInfo *param
 
 // 140FA8550  BG_Customization_SetDefaultCustomization  (bgame/bg_customization_mp.cpp:1268)
 
-void __cdecl BG_Customization_SetDefaultCustomization(ClientCustomizationInfo *param_1)
+void __cdecl BG_Customization_SetDefaultCustomization(ClientCustomizationInfo *outCustomizationInfo)
 
 {
-  if (param_1 == (ClientCustomizationInfo *)0x0) {
+  if (outCustomizationInfo == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x4f7,
                        ASSERT_TYPE_ASSERT,"(outCustomizationInfo)","%s");
   }
-  param_1->modelIndex[0] = 0;
-  param_1->modelIndex[1] = 0;
-  param_1->modelIndex[2] = 0;
+  outCustomizationInfo->modelIndex[0] = 0;
+  outCustomizationInfo->modelIndex[1] = 0;
+  outCustomizationInfo->modelIndex[2] = 0;
   return;
 }
 
 
 // 140FA85C0  BG_Customization_SetHeadCustomization  (bgame/bg_customization_mp.cpp:1279)
 
-int __cdecl BG_Customization_SetHeadCustomization(ClientCustomizationInfo *param_1,uint param_2)
+int __cdecl
+BG_Customization_SetHeadCustomization(ClientCustomizationInfo *outCustomizationInfo,uint headIndex)
 
 {
   ushort uVar1;
   
-  if (param_1 == (ClientCustomizationInfo *)0x0) {
+  if (outCustomizationInfo == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x500,
                        ASSERT_TYPE_ASSERT,"(outCustomizationInfo)","%s");
   }
-  if (0x17fe < param_2) {
-    param_1->modelIndex[0] = 0;
+  if (0x17fe < headIndex) {
+    outCustomizationInfo->modelIndex[0] = 0;
     return 0;
   }
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-  param_1->modelIndex[0] = (uint)uVar1;
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(headIndex);
+  outCustomizationInfo->modelIndex[0] = (uint)uVar1;
   return 1;
 }
 
 
 // 140FA8240  BG_Customization_SetBodyCustomization  (bgame/bg_customization_mp.cpp:1296)
 
-int __cdecl BG_Customization_SetBodyCustomization(ClientCustomizationInfo *param_1,uint param_2)
+int __cdecl
+BG_Customization_SetBodyCustomization(ClientCustomizationInfo *outCustomizationInfo,uint bodyIndex)
 
 {
   ushort uVar1;
   
-  if (param_1 == (ClientCustomizationInfo *)0x0) {
+  if (outCustomizationInfo == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x511,
                        ASSERT_TYPE_ASSERT,"(outCustomizationInfo)","%s");
   }
-  if (0x3ff < param_2) {
-    param_1->modelIndex[1] = 0;
-    param_1->modelIndex[2] = 0;
+  if (0x3ff < bodyIndex) {
+    outCustomizationInfo->modelIndex[1] = 0;
+    outCustomizationInfo->modelIndex[2] = 0;
     return 0;
   }
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-  param_1->modelIndex[1] = (uint)uVar1;
-  uVar1 = BG_Customization_GetViewhandIndexForBody(param_2);
-  param_1->modelIndex[2] = (uint)uVar1;
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(bodyIndex);
+  outCustomizationInfo->modelIndex[1] = (uint)uVar1;
+  uVar1 = BG_Customization_GetViewhandIndexForBody(bodyIndex);
+  outCustomizationInfo->modelIndex[2] = (uint)uVar1;
   return 1;
 }
 
@@ -1678,30 +1702,31 @@ int __cdecl BG_Customization_SetBodyCustomization(ClientCustomizationInfo *param
 
 uint __cdecl
 BG_Customization_GetAvailableRandomIndex
-          (CustomizationCategory param_1,CustomizationPackageList *param_2,uint *param_3)
+          (CustomizationCategory category,CustomizationPackageList *customizationList,uint *randSeed
+          )
 
 {
   int iVar1;
   uint uVar2;
   ushort uVar3;
   
-  if (param_2 == (CustomizationPackageList *)0x0) {
+  if (customizationList == (CustomizationPackageList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x54c,
                        ASSERT_TYPE_ASSERT,"(customizationList)","%s");
   }
-  if (param_2->availableRandomPackageCount[(int)param_1] == 0) {
+  if (customizationList->availableRandomPackageCount[(int)category] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x54d,
                        ASSERT_TYPE_ASSERT,
                        "(customizationList->availableRandomPackageCount[category])",
                        "%s\n\tNo packages available for the category specified");
   }
-  iVar1 = BG_irand(0,param_2->availableRandomPackageCount[(int)param_1],param_3);
+  iVar1 = BG_irand(0,customizationList->availableRandomPackageCount[(int)category],randSeed);
   uVar2 = 0;
-  if (param_2->packageCount != 0) {
+  if (customizationList->packageCount != 0) {
     do {
-      uVar3 = param_2->firstAssetIndex + (short)uVar2;
+      uVar3 = customizationList->firstAssetIndex + (short)uVar2;
       if (0x1ffe < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
@@ -1712,14 +1737,14 @@ BG_Customization_GetAvailableRandomIndex
                           );
       }
       if ((s_customizationPackageData[uVar3].availableForRandom != false) &&
-         (s_customizationPackageData[uVar3].category == param_1)) {
+         (s_customizationPackageData[uVar3].category == category)) {
         if (iVar1 == 0) break;
         iVar1 = iVar1 + -1;
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_2->packageCount);
+    } while (uVar2 < customizationList->packageCount);
   }
-  if (uVar2 < param_2->packageCount) {
+  if (uVar2 < customizationList->packageCount) {
     return uVar2;
   }
                     /* WARNING: Subroutine does not return */
@@ -1735,30 +1760,32 @@ BG_Customization_GetAvailableRandomIndex
 
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
-void __cdecl BG_Customization_SetRandomCustomization(ClientCustomizationInfo *param_1,uint *param_2)
+void __cdecl
+BG_Customization_SetRandomCustomization
+          (ClientCustomizationInfo *outCustomizationInfo,uint *randSeed)
 
 {
   ushort uVar1;
   uint uVar2;
-  uint uVar3;
+  uint bodyIndex;
+  CustomizationPackageData *pCVar3;
   CustomizationPackageData *pCVar4;
-  CustomizationPackageData *pCVar5;
-  CustomizationCategory CVar6;
+  CustomizationCategory category;
   
-  if (param_1 == (ClientCustomizationInfo *)0x0) {
+  if (outCustomizationInfo == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x582,
                        ASSERT_TYPE_ASSERT,"(outCustomizationInfo)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (randSeed == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x583,
                        ASSERT_TYPE_ASSERT,"(randSeed)","%s");
   }
-  BG_srand(param_2);
-  uVar2 = BG_irand(0,100,param_2);
+  BG_srand(randSeed);
+  uVar2 = BG_irand(0,100,randSeed);
   if (uVar2 < 0x46) {
-    CVar6 = CUSTOMIZATION_CATEGORY_MALE;
+    category = CUSTOMIZATION_CATEGORY_MALE;
   }
   else {
     if (99 < uVar2) {
@@ -1767,36 +1794,37 @@ void __cdecl BG_Customization_SetRandomCustomization(ClientCustomizationInfo *pa
                          0x578,ASSERT_TYPE_ASSERT,"( categoryRoll ) < ( CATEGORY_FEMALE_ROLL )",
                          "%s < %s\n\t%i, %i");
     }
-    CVar6 = CUSTOMIZATION_CATEGORY_FEMALE;
+    category = CUSTOMIZATION_CATEGORY_FEMALE;
   }
-  uVar2 = BG_Customization_GetAvailableRandomIndex(CVar6,s_customizationPackageLists,param_2);
-  uVar3 = BG_Customization_GetAvailableRandomIndex(CVar6,s_customizationPackageLists + 1,param_2);
-  param_1->modelIndex[0] = uVar2;
-  param_1->modelIndex[1] = uVar3;
-  uVar1 = BG_Customization_GetViewhandIndexForBody(uVar3);
-  param_1->modelIndex[2] = (uint)uVar1;
+  uVar2 = BG_Customization_GetAvailableRandomIndex(category,s_customizationPackageLists,randSeed);
+  bodyIndex = BG_Customization_GetAvailableRandomIndex
+                        (category,s_customizationPackageLists + 1,randSeed);
+  outCustomizationInfo->modelIndex[0] = uVar2;
+  outCustomizationInfo->modelIndex[1] = bodyIndex;
+  uVar1 = BG_Customization_GetViewhandIndexForBody(bodyIndex);
+  outCustomizationInfo->modelIndex[2] = (uint)uVar1;
   uVar1 = BG_Customization_GetGlobalIndexForModelIndex(CUSTOMIZATION_TYPE_HEAD,uVar2);
+  pCVar3 = BG_Customization_GetPackageData(uVar1);
+  uVar1 = BG_Customization_GetGlobalIndexForModelIndex(CUSTOMIZATION_TYPE_BODY,bodyIndex);
   pCVar4 = BG_Customization_GetPackageData(uVar1);
-  uVar1 = BG_Customization_GetGlobalIndexForModelIndex(CUSTOMIZATION_TYPE_BODY,uVar3);
-  pCVar5 = BG_Customization_GetPackageData(uVar1);
-  if (CVar6 != pCVar4->category) {
+  if (category != pCVar3->category) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x59d,
                        ASSERT_TYPE_ASSERT,"( category ) == ( headPackage->category )",
                        "%s == %s\n\t%i, %i");
   }
-  if (pCVar4->category != pCVar5->category) {
+  if (pCVar3->category != pCVar4->category) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x59e,
                        ASSERT_TYPE_ASSERT,"( headPackage->category ) == ( bodyPackage->category )",
                        "%s == %s\n\t%i, %i");
   }
-  if (pCVar4->availableForRandom == false) {
+  if (pCVar3->availableForRandom == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x59f,
                        ASSERT_TYPE_ASSERT,"(headPackage->availableForRandom)","%s");
   }
-  if (pCVar5->availableForRandom == false) {
+  if (pCVar4->availableForRandom == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x5a0,
                        ASSERT_TYPE_ASSERT,"(bodyPackage->availableForRandom)","%s");
@@ -1811,8 +1839,8 @@ void __cdecl BG_Customization_SetRandomCustomization(ClientCustomizationInfo *pa
 
 int __cdecl
 BG_Customization_SetByName_LookupInternalIndex
-          (ClientCustomizationInfo *param_1,char *param_2,ushort param_3,
-          CustomizationModelType param_4)
+          (ClientCustomizationInfo *outCustomizationInfo,char *modelName,ushort globalPackageIndex,
+          CustomizationModelType customizationType)
 
 {
   StreamSyncClientType SVar1;
@@ -1821,8 +1849,8 @@ BG_Customization_SetByName_LookupInternalIndex
   uint uVar4;
   undefined7 in_register_00000089;
   
-  uVar4 = (uint)CONCAT71(in_register_00000089,param_4);
-  if (param_1 == (ClientCustomizationInfo *)0x0) {
+  uVar4 = (uint)CONCAT71(in_register_00000089,customizationType);
+  if (outCustomizationInfo == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x5a8,
                        ASSERT_TYPE_ASSERT,"(outCustomizationInfo)","%s");
@@ -1837,14 +1865,15 @@ BG_Customization_SetByName_LookupInternalIndex
                       );
   }
   uVar3 = s_customizationPackageLists[(int)uVar4].firstAssetIndex;
-  if ((uVar3 <= param_3) &&
-     ((uint)param_3 < (uint)uVar3 + s_customizationPackageLists[(int)uVar4].packageCount)) {
+  if ((uVar3 <= globalPackageIndex) &&
+     ((uint)globalPackageIndex < (uint)uVar3 + s_customizationPackageLists[(int)uVar4].packageCount)
+     ) {
     if (uVar4 != 2) {
-      uVar3 = param_3 - uVar3;
-      SVar1 = Com_StreamSync_GetStreamTypeForCustomization(param_4);
+      uVar3 = globalPackageIndex - uVar3;
+      SVar1 = Com_StreamSync_GetStreamTypeForCustomization(customizationType);
       uVar2 = Com_StreamSync_GetModelLimit(SVar1);
       if (uVar2 <= uVar3) {
-        SVar1 = Com_StreamSync_GetStreamTypeForCustomization(param_4);
+        SVar1 = Com_StreamSync_GetStreamTypeForCustomization(customizationType);
         Com_StreamSync_GetModelLimit(SVar1);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
@@ -1855,13 +1884,13 @@ BG_Customization_SetByName_LookupInternalIndex
                           );
       }
       if (uVar4 < 3) {
-        if (param_1->modelIndex[(int)uVar4] != (uint)uVar3) {
-          SVar1 = Com_StreamSync_GetStreamTypeForCustomization(param_4);
+        if (outCustomizationInfo->modelIndex[(int)uVar4] != (uint)uVar3) {
+          SVar1 = Com_StreamSync_GetStreamTypeForCustomization(customizationType);
           Com_StreamSync_GetTypeName(SVar1);
           Com_Printf(0x10,
                      "BG_Customization: SetByName changed to model \'%s\' for type %s (id %d).\n");
         }
-        param_1->modelIndex[(int)uVar4] = (uint)uVar3;
+        outCustomizationInfo->modelIndex[(int)uVar4] = (uint)uVar3;
         return 1;
       }
                     /* WARNING: Subroutine does not return */
@@ -1883,50 +1912,52 @@ BG_Customization_SetByName_LookupInternalIndex
 // 140FA8D40  BG_Customization_SetSpecifiedCustomization  (bgame/bg_customization_mp.cpp:1526)
 
 void __cdecl
-BG_Customization_SetSpecifiedCustomization(ClientCustomizationInfo *param_1,char *param_2)
+BG_Customization_SetSpecifiedCustomization
+          (ClientCustomizationInfo *outCustomizationInfo,char *modelName)
 
 {
   byte bVar1;
-  ushort uVar2;
-  int iVar3;
-  byte *pbVar4;
-  uint uVar5;
-  uint uVar6;
+  ushort globalPackageIndex;
+  int iVar2;
+  byte *pbVar3;
+  uint uVar4;
+  uint hashName;
   
-  if (param_1 == (ClientCustomizationInfo *)0x0) {
+  if (outCustomizationInfo == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x5cf,
                        ASSERT_TYPE_ASSERT,"(outCustomizationInfo)","%s");
   }
-  if (param_2 != (char *)0x0) {
-    bVar1 = *param_2;
+  if (modelName != (char *)0x0) {
+    bVar1 = *modelName;
     if (bVar1 != 0) {
-      uVar5 = 0;
-      uVar6 = 0;
-      pbVar4 = (byte *)param_2;
+      uVar4 = 0;
+      hashName = 0;
+      pbVar3 = (byte *)modelName;
       do {
-        pbVar4 = pbVar4 + 1;
-        uVar6 = uVar6 * 0x1000193 ^ (uint)bVar1;
-        bVar1 = *pbVar4;
+        pbVar3 = pbVar3 + 1;
+        hashName = hashName * 0x1000193 ^ (uint)bVar1;
+        bVar1 = *pbVar3;
       } while (bVar1 != 0);
-      if (uVar6 == 0) {
+      if (hashName == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                            0x5d6,ASSERT_TYPE_ASSERT,"(modelNameHash != 0)","%s");
       }
-      uVar2 = BG_Customization_FindPackageByHash(uVar6);
-      if (uVar2 == 0xffff) {
+      globalPackageIndex = BG_Customization_FindPackageByHash(hashName);
+      if (globalPackageIndex == 0xffff) {
         Com_PrintError(0x10,"BG_Customization: SetByName model \'%s\' not fund.\n");
       }
       else {
         do {
-          iVar3 = BG_Customization_SetByName_LookupInternalIndex
-                            (param_1,param_2,uVar2,(CustomizationModelType)uVar5);
-          if (iVar3 != 0) {
+          iVar2 = BG_Customization_SetByName_LookupInternalIndex
+                            (outCustomizationInfo,modelName,globalPackageIndex,
+                             (CustomizationModelType)uVar4);
+          if (iVar2 != 0) {
             return;
           }
-          uVar5 = uVar5 + 1;
-        } while (uVar5 < 3);
+          uVar4 = uVar4 + 1;
+        } while (uVar4 < 3);
         Com_PrintError(0x10,"BG_Customization: SetByName model \'%s\' invalid index %d.\n");
       }
     }
@@ -1942,20 +1973,22 @@ BG_Customization_SetSpecifiedCustomization(ClientCustomizationInfo *param_1,char
 
 /* WARNING: Enum "CustomizationCategory": Some values do not have unique names */
 
-bool __cdecl BG_Customization_Validate(uint param_1,uint param_2,uint param_3)
+bool __cdecl BG_Customization_Validate(uint headIndex,uint helmetIndex,uint bodyIndex)
 
 {
-  ushort uVar1;
-  ushort uVar2;
-  CustomizationPackageData *pCVar3;
-  CustomizationPackageData *pCVar4;
+  ushort packageIndex;
+  ushort packageIndex_00;
+  CustomizationPackageData *pCVar1;
+  CustomizationPackageData *pCVar2;
   
-  uVar1 = BG_Customization_FindPackageByPlayerDataIndex(CUSTOMIZATION_TYPE_BODY,param_3,0xffff);
-  uVar2 = BG_Customization_FindPackageByPlayerDataIndex(CUSTOMIZATION_TYPE_HEAD,param_1,param_2);
-  if ((uVar1 != 0xffff) && (uVar2 != 0xffff)) {
-    pCVar3 = BG_Customization_GetPackageData(uVar1);
-    pCVar4 = BG_Customization_GetPackageData(uVar2);
-    if (pCVar3->category == pCVar4->category) {
+  packageIndex = BG_Customization_FindPackageByPlayerDataIndex
+                           (CUSTOMIZATION_TYPE_BODY,bodyIndex,0xffff);
+  packageIndex_00 =
+       BG_Customization_FindPackageByPlayerDataIndex(CUSTOMIZATION_TYPE_HEAD,headIndex,helmetIndex);
+  if ((packageIndex != 0xffff) && (packageIndex_00 != 0xffff)) {
+    pCVar1 = BG_Customization_GetPackageData(packageIndex);
+    pCVar2 = BG_Customization_GetPackageData(packageIndex_00);
+    if (pCVar1->category == pCVar2->category) {
       return true;
     }
   }
@@ -1972,43 +2005,44 @@ bool __cdecl BG_Customization_Validate(uint param_1,uint param_2,uint param_3)
 
 void __cdecl
 BG_Customization_BuildClientCustomization
-          (ClientCustomizationInfo *param_1,uint param_2,uint param_3,uint param_4,
-          PartyMember *param_5)
+          (ClientCustomizationInfo *outCustomizationInfo,uint headIndex,uint helmetIndex,
+          uint bodyIndex,PartyMember *member)
 
 {
   ushort uVar1;
-  ushort uVar2;
-  CustomizationPackageData *pCVar3;
-  CustomizationPackageData *pCVar4;
-  uint uVar5;
-  uint uVar6;
+  ushort packageIndex;
+  CustomizationPackageData *package;
+  CustomizationPackageData *package_00;
+  uint val;
+  uint uVar2;
   
-  if (param_1 == (ClientCustomizationInfo *)0x0) {
+  if (outCustomizationInfo == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x679,
                        ASSERT_TYPE_ASSERT,"(outCustomizationInfo)","%s");
   }
-  uVar1 = BG_Customization_FindPackageByPlayerDataIndex(CUSTOMIZATION_TYPE_BODY,param_4,0xffff);
-  uVar2 = BG_Customization_FindPackageByPlayerDataIndex(CUSTOMIZATION_TYPE_HEAD,param_2,param_3);
-  if ((uVar1 == 0xffff) || (uVar2 == 0xffff)) {
+  uVar1 = BG_Customization_FindPackageByPlayerDataIndex(CUSTOMIZATION_TYPE_BODY,bodyIndex,0xffff);
+  packageIndex = BG_Customization_FindPackageByPlayerDataIndex
+                           (CUSTOMIZATION_TYPE_HEAD,headIndex,helmetIndex);
+  if ((uVar1 == 0xffff) || (packageIndex == 0xffff)) {
     Com_PrintError(0x10,
                    "BG_Customization: BuildClientCustomization couldn\'t find head and body at indices specified (%d %d %d). Using default.\n"
                   );
-    if (param_1 == (ClientCustomizationInfo *)0x0) {
+    if (outCustomizationInfo == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                          0x4f7,ASSERT_TYPE_ASSERT,"(outCustomizationInfo)","%s");
     }
-    param_1->modelIndex[0] = 0;
-    param_1->modelIndex[1] = 0;
-    param_1->modelIndex[2] = 0;
+    outCustomizationInfo->modelIndex[0] = 0;
+    outCustomizationInfo->modelIndex[1] = 0;
+    outCustomizationInfo->modelIndex[2] = 0;
   }
   else {
-    pCVar3 = BG_Customization_GetPackageData(uVar1);
-    pCVar4 = BG_Customization_GetPackageData(uVar2);
-    if (pCVar3->category == pCVar4->category) {
-      uVar6 = (uint)uVar1 - (uint)s_customizationPackageLists[1].firstAssetIndex;
-      if (0x3ff < uVar6) {
+    package = BG_Customization_GetPackageData(uVar1);
+    package_00 = BG_Customization_GetPackageData(packageIndex);
+    if (package->category == package_00->category) {
+      uVar2 = (uint)uVar1 - (uint)s_customizationPackageLists[1].firstAssetIndex;
+      if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                            0x69c,ASSERT_TYPE_ASSERT,
@@ -2016,8 +2050,8 @@ BG_Customization_BuildClientCustomization
                            "bodyCustomizationIndex doesn\'t index STREAM_SYNC_BODY_MODEL_COUNT\n\t%i not in [0, %i)"
                           );
       }
-      uVar5 = (uint)uVar2 - (uint)s_customizationPackageLists[0].firstAssetIndex;
-      if (0x17fe < uVar5) {
+      val = (uint)packageIndex - (uint)s_customizationPackageLists[0].firstAssetIndex;
+      if (0x17fe < val) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                            0x69f,ASSERT_TYPE_ASSERT,
@@ -2025,37 +2059,37 @@ BG_Customization_BuildClientCustomization
                            "headCustomizationIndex doesn\'t index STREAM_SYNC_HEAD_MODEL_COUNT\n\t%i not in [0, %i)"
                           );
       }
-      if (param_1 == (ClientCustomizationInfo *)0x0) {
+      if (outCustomizationInfo == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
                            0x511,ASSERT_TYPE_ASSERT,"(outCustomizationInfo)","%s");
       }
-      if (uVar6 < 0x400) {
-        uVar1 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
-        param_1->modelIndex[1] = (uint)uVar1;
-        uVar1 = BG_Customization_GetViewhandIndexForBody(uVar6);
-        uVar6 = (uint)uVar1;
+      if (uVar2 < 0x400) {
+        uVar1 = truncate_cast<unsigned_short,unsigned_int>(uVar2);
+        outCustomizationInfo->modelIndex[1] = (uint)uVar1;
+        uVar1 = BG_Customization_GetViewhandIndexForBody(uVar2);
+        uVar2 = (uint)uVar1;
       }
       else {
-        param_1->modelIndex[1] = 0;
-        uVar6 = 0;
+        outCustomizationInfo->modelIndex[1] = 0;
+        uVar2 = 0;
       }
-      param_1->modelIndex[2] = uVar6;
-      if (uVar5 < 0x17ff) {
-        uVar1 = truncate_cast<unsigned_short,unsigned_int>(uVar5);
-        param_1->modelIndex[0] = (uint)uVar1;
+      outCustomizationInfo->modelIndex[2] = uVar2;
+      if (val < 0x17ff) {
+        uVar1 = truncate_cast<unsigned_short,unsigned_int>(val);
+        outCustomizationInfo->modelIndex[0] = (uint)uVar1;
       }
       else {
-        param_1->modelIndex[0] = 0;
+        outCustomizationInfo->modelIndex[0] = 0;
       }
     }
     else {
-      BG_Customization_GetPackageName(pCVar3);
-      BG_Customization_GetPackageName(pCVar4);
+      BG_Customization_GetPackageName(package);
+      BG_Customization_GetPackageName(package_00);
       Com_PrintError(0x10,
                      "BG_Customization: BuildClientCustomization body category (%d) does not match head category (%d)). Body name=\'%s\' Head name=\'%s\'. Using default.\n"
                     );
-      BG_Customization_SetDefaultCustomization(param_1);
+      BG_Customization_SetDefaultCustomization(outCustomizationInfo);
     }
   }
   return;
@@ -2065,15 +2099,16 @@ BG_Customization_BuildClientCustomization
 // 140FA5E90  BG_Customization_GetModelIndex  (bgame/bg_customization_mp.cpp:1715)
 
 ushort __cdecl
-BG_Customization_GetModelIndex(CustomizationModelType param_1,ClientCustomizationInfo *param_2)
+BG_Customization_GetModelIndex
+          (CustomizationModelType customizationType,ClientCustomizationInfo *customization)
 
 {
   ushort uVar1;
   uint uVar2;
   undefined7 in_register_00000009;
   
-  uVar2 = (uint)CONCAT71(in_register_00000009,param_1);
-  if (param_2 == (ClientCustomizationInfo *)0x0) {
+  uVar2 = (uint)CONCAT71(in_register_00000009,customizationType);
+  if (customization == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x6b4,
                        ASSERT_TYPE_ASSERT,"(customization)","%s");
@@ -2087,7 +2122,7 @@ BG_Customization_GetModelIndex(CustomizationModelType param_1,ClientCustomizatio
                        "customizationType doesn\'t index ARRAY_COUNT( customization->modelIndex )\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_2->modelIndex[(int)uVar2]);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(customization->modelIndex[(int)uVar2]);
   if (s_customizationPackageLists[(int)uVar2].packageCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x6bb,
@@ -2103,7 +2138,8 @@ BG_Customization_GetModelIndex(CustomizationModelType param_1,ClientCustomizatio
 // 140FA5FC0  BG_Customization_GetModelIndexForName  (bgame/bg_customization_mp.cpp:1749)
 
 bool __cdecl
-BG_Customization_GetModelIndexForName(CustomizationModelType param_1,char *param_2,ushort *param_3)
+BG_Customization_GetModelIndexForName
+          (CustomizationModelType customizationType,char *modelName,ushort *outModelIndex)
 
 {
   ushort uVar1;
@@ -2112,18 +2148,18 @@ BG_Customization_GetModelIndexForName(CustomizationModelType param_1,char *param
   undefined7 in_register_00000009;
   ushort local_res10 [4];
   
-  iVar3 = (int)CONCAT71(in_register_00000009,param_1);
-  if (param_2 == (char *)0x0) {
+  iVar3 = (int)CONCAT71(in_register_00000009,customizationType);
+  if (modelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x6d8,
                        ASSERT_TYPE_ASSERT,"(modelName)","%s");
   }
-  iVar2 = BG_Customization_FindGlobalModelIndexByName(param_1,param_2,local_res10);
+  iVar2 = BG_Customization_FindGlobalModelIndexByName(customizationType,modelName,local_res10);
   if (iVar2 != 0) {
     uVar1 = truncate_cast<unsigned_short,int>
                       ((uint)local_res10[0] -
                        (uint)s_customizationPackageLists[iVar3].firstAssetIndex);
-    *param_3 = uVar1;
+    *outModelIndex = uVar1;
     if (s_customizationPackageLists[iVar3].packageCount < (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
@@ -2134,7 +2170,7 @@ BG_Customization_GetModelIndexForName(CustomizationModelType param_1,char *param
     }
     return true;
   }
-  *param_3 = 0;
+  *outModelIndex = 0;
   return false;
 }
 
@@ -2145,15 +2181,15 @@ BG_Customization_GetModelIndexForName(CustomizationModelType param_1,char *param
 
 char * __cdecl
 BG_Customization_GetModelNameForCustomization
-          (CustomizationModelType param_1,ClientCustomizationInfo *param_2)
+          (CustomizationModelType customizationType,ClientCustomizationInfo *customization)
 
 {
   char *pcVar1;
   uint uVar2;
   undefined7 in_register_00000009;
   
-  uVar2 = (uint)CONCAT71(in_register_00000009,param_1);
-  if (param_2 == (ClientCustomizationInfo *)0x0) {
+  uVar2 = (uint)CONCAT71(in_register_00000009,customizationType);
+  if (customization == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x6ed,
                        ASSERT_TYPE_ASSERT,"(customization)","%s");
@@ -2167,7 +2203,8 @@ BG_Customization_GetModelNameForCustomization
                        "customizationType doesn\'t index ARRAY_COUNT( customization->modelIndex)\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = BG_Customization_GetModelNameForType(param_1,param_2->modelIndex[(int)uVar2],InGame);
+  pcVar1 = BG_Customization_GetModelNameForType
+                     (customizationType,customization->modelIndex[(int)uVar2],InGame);
   return pcVar1;
 }
 
@@ -2178,15 +2215,15 @@ BG_Customization_GetModelNameForCustomization
 
 char * __cdecl
 BG_Customization_GetDefaultModelNameForCustomization
-          (CustomizationModelType param_1,ClientCustomizationInfo *param_2)
+          (CustomizationModelType customizationType,ClientCustomizationInfo *customization)
 
 {
   char *pcVar1;
   uint uVar2;
   undefined7 in_register_00000009;
   
-  uVar2 = (uint)CONCAT71(in_register_00000009,param_1);
-  if (param_2 == (ClientCustomizationInfo *)0x0) {
+  uVar2 = (uint)CONCAT71(in_register_00000009,customizationType);
+  if (customization == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x6fc,
                        ASSERT_TYPE_ASSERT,"(customization)","%s");
@@ -2200,7 +2237,8 @@ BG_Customization_GetDefaultModelNameForCustomization
                        "customizationType doesn\'t index ARRAY_COUNT( customization->modelIndex )\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = BG_Customization_GetModelNameForType(param_1,param_2->modelIndex[(int)uVar2],Default);
+  pcVar1 = BG_Customization_GetModelNameForType
+                     (customizationType,customization->modelIndex[(int)uVar2],Default);
   return pcVar1;
 }
 
@@ -2222,23 +2260,23 @@ BG_Customization_GetDefaultModelNameForCustomization
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_Customization_GetModelPartClassifications(XModel *param_1,uchar *param_2)
+void __cdecl BG_Customization_GetModelPartClassifications(XModel *model,uchar *outClassifications)
 
 {
   byte bVar1;
   byte bVar2;
   byte bVar3;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x70e,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (param_2 != (uchar *)0x0) {
+  if (outClassifications != (uchar *)0x0) {
     bVar2 = 0;
-    if (param_1->numBones != '\0') {
+    if (model->numBones != '\0') {
       do {
-        bVar1 = param_1->partClassification[bVar2];
+        bVar1 = model->partClassification[bVar2];
         if (0x15 < bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
@@ -2248,17 +2286,17 @@ void __cdecl BG_Customization_GetModelPartClassifications(XModel *param_1,uchar 
                             );
         }
         if (bVar1 == 1) {
-          if (param_1->parentList[bVar2] == 0xff) {
+          if (model->parentList[bVar2] == 0xff) {
             bVar1 = 0;
           }
           else {
-            bVar1 = param_2[param_1->parentList[bVar2]];
+            bVar1 = outClassifications[model->parentList[bVar2]];
           }
         }
         bVar3 = bVar2 + 1;
-        param_2[bVar2] = bVar1;
+        outClassifications[bVar2] = bVar1;
         bVar2 = bVar3;
-      } while (bVar3 < param_1->numBones);
+      } while (bVar3 < model->numBones);
     }
     return;
   }
@@ -2300,52 +2338,53 @@ void __cdecl BG_Customization_GetModelPartClassifications(XModel *param_1,uchar 
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl BG_Customization_ValidateModelEquivolence(CustomizationModelType param_1,uint param_2)
+void __cdecl
+BG_Customization_ValidateModelEquivolence(CustomizationModelType customizationType,uint modelIndex)
 
 {
   byte bVar1;
-  scr_string_t sVar2;
-  bool bVar3;
-  char *pcVar4;
-  char *pcVar5;
-  XAssetHeader XVar6;
-  XAssetHeader XVar7;
-  byte bVar8;
-  ulonglong uVar9;
+  scr_string_t stringValue;
+  bool bVar2;
+  char *xmodelName;
+  char *givenName;
+  XAssetHeader model;
+  XAssetHeader model_00;
+  byte bVar3;
+  ulonglong uVar4;
   undefined1 auStackY_298 [32];
   byte local_248 [256];
   byte local_148 [256];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_298;
-  pcVar4 = BG_Customization_GetModelNameForType(param_1,param_2,InGame);
-  pcVar5 = BG_Customization_GetModelNameForType(param_1,param_2,Default);
-  bVar3 = CL_TransientsMP_IsXModelNameLoaded(pcVar4);
-  if (!bVar3) {
+  xmodelName = BG_Customization_GetModelNameForType(customizationType,modelIndex,InGame);
+  givenName = BG_Customization_GetModelNameForType(customizationType,modelIndex,Default);
+  bVar2 = CL_TransientsMP_IsXModelNameLoaded(xmodelName);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x72e,
                        ASSERT_TYPE_ASSERT,"(CL_TransientsMP_IsXModelNameLoaded( loadedModelName ))",
                        "%s");
   }
-  XVar6 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar5,0);
-  if (XVar6.physicsLibrary == (PhysicsLibrary *)0x0) {
+  model = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,givenName,0);
+  if (model.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x732,
                        ASSERT_TYPE_ASSERT,"(defaultHeader.data != nullptr)","%s");
   }
-  XVar7 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar4,0);
-  if (XVar7.physicsLibrary == (PhysicsLibrary *)0x0) {
+  model_00 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,xmodelName,0);
+  if (model_00.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",0x735,
                        ASSERT_TYPE_ASSERT,"(loadedHeader.data != nullptr)","%s");
   }
-  BG_Customization_GetModelPartClassifications(XVar6.model,local_248);
-  BG_Customization_GetModelPartClassifications(XVar7.model,local_148);
-  bVar8 = 0;
-  if ((XVar6.physicsFXPipeline)->particleParticleCollisions != false) {
+  BG_Customization_GetModelPartClassifications(model.model,local_248);
+  BG_Customization_GetModelPartClassifications(model_00.model,local_148);
+  bVar3 = 0;
+  if ((model.physicsFXPipeline)->particleParticleCollisions != false) {
     do {
-      uVar9 = (ulonglong)bVar8;
-      bVar1 = local_248[uVar9];
+      uVar4 = (ulonglong)bVar3;
+      bVar1 = local_248[uVar4];
       if (0x15 < bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_customization_mp.cpp",
@@ -2354,28 +2393,28 @@ void __cdecl BG_Customization_ValidateModelEquivolence(CustomizationModelType pa
                            "modelBonePartClassification doesn\'t index HITLOC_NUM\n\t%i not in [0, %i)"
                           );
       }
-      if (((XVar6.model)->boneInfo[uVar9].field1_0x18.radiusSquaredAsInt != 0) && (1 < bVar1)) {
-        sVar2 = *(scr_string_t *)((XVar6.parts)->blendShapeWeights + uVar9 * 2);
-        if ((XVar7.model)->numBones <= bVar8) {
-          SL_ConvertToString(sVar2);
+      if (((model.model)->boneInfo[uVar4].field1_0x18.radiusSquaredAsInt != 0) && (1 < bVar1)) {
+        stringValue = *(scr_string_t *)((model.parts)->blendShapeWeights + uVar4 * 2);
+        if ((model_00.model)->numBones <= bVar3) {
+          SL_ConvertToString(stringValue);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ef7970);
           return;
         }
-        if (sVar2 != *(scr_string_t *)((XVar7.parts)->blendShapeWeights + uVar9 * 2)) {
-          SL_ConvertToString(sVar2);
-          SL_ConvertToString(*(scr_string_t *)((XVar7.parts)->blendShapeWeights + uVar9 * 2));
+        if (stringValue != *(scr_string_t *)((model_00.parts)->blendShapeWeights + uVar4 * 2)) {
+          SL_ConvertToString(stringValue);
+          SL_ConvertToString(*(scr_string_t *)((model_00.parts)->blendShapeWeights + uVar4 * 2));
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ef7a60);
           return;
         }
-        if (bVar1 != local_148[uVar9]) {
-          SL_ConvertToString(sVar2);
-          SL_ConvertToString(*(scr_string_t *)((XVar7.parts)->blendShapeWeights + uVar9 * 2));
+        if (bVar1 != local_148[uVar4]) {
+          SL_ConvertToString(stringValue);
+          SL_ConvertToString(*(scr_string_t *)((model_00.parts)->blendShapeWeights + uVar4 * 2));
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ef7b60);
           return;
         }
       }
-      bVar8 = bVar8 + 1;
-    } while (bVar8 < (XVar6.model)->numBones);
+      bVar3 = bVar3 + 1;
+    } while (bVar3 < (model.model)->numBones);
   }
   return;
 }

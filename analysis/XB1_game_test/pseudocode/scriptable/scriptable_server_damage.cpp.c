@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -155,41 +155,41 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl ScriptableSv_UpdateDamageOwner(uint param_1,gentity_s *param_2)
+void __cdecl ScriptableSv_UpdateDamageOwner(uint scriptableIndex,gentity_s *attacker)
 
 {
   entityType_s eVar1;
   bool bVar2;
   ScriptableServerSpecificContext *pSVar3;
-  int iVar4;
+  int entityIndex;
   
-  if (param_2 == (gentity_s *)0x0) {
-    pSVar3 = ScriptableSv_GetInstanceServerContext(param_1);
+  if (attacker == (gentity_s *)0x0) {
+    pSVar3 = ScriptableSv_GetInstanceServerContext(scriptableIndex);
     EntHandle::setEnt(&pSVar3->damageOwnerEntHandle,(gentity_s *)0x0);
     return;
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (attacker->client == (gclient_s *)0x0) {
     bVar2 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
     if (!bVar2) {
       return;
     }
-    eVar1 = (param_2->s).eType;
+    eVar1 = (attacker->s).eType;
     if ((3 < (ushort)(eVar1 - ET_TURRET)) && (eVar1 != ET_AGENT)) {
       return;
     }
-    iVar4 = (int)(param_2->s).otherEntityNum;
-    if (level.maxclients <= iVar4) {
+    entityIndex = (int)(attacker->s).otherEntityNum;
+    if (level.maxclients <= entityIndex) {
       return;
     }
-    param_2 = G_GetGEntity(iVar4);
-    if (param_2->client == (gclient_s *)0x0) {
+    attacker = G_GetGEntity(entityIndex);
+    if (attacker->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                          ,99,ASSERT_TYPE_ASSERT,"( clientOwner->client )","%s");
     }
   }
-  pSVar3 = ScriptableSv_GetInstanceServerContext(param_1);
-  EntHandle::setEnt(&pSVar3->damageOwnerEntHandle,param_2);
+  pSVar3 = ScriptableSv_GetInstanceServerContext(scriptableIndex);
+  EntHandle::setEnt(&pSVar3->damageOwnerEntHandle,attacker);
   return;
 }
 
@@ -211,13 +211,13 @@ void __cdecl ScriptableSv_UpdateDamageOwner(uint param_1,gentity_s *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableSv_SetDamageOwner(uint param_1,gentity_s *param_2)
+void __cdecl ScriptableSv_SetDamageOwner(uint scriptableIndex,gentity_s *attacker)
 
 {
   ScriptableServerSpecificContext *this;
   
-  this = ScriptableSv_GetInstanceServerContext(param_1);
-  EntHandle::setEnt(&this->damageOwnerEntHandle,param_2);
+  this = ScriptableSv_GetInstanceServerContext(scriptableIndex);
+  EntHandle::setEnt(&this->damageOwnerEntHandle,attacker);
   return;
 }
 
@@ -247,19 +247,19 @@ void __cdecl ScriptableSv_SetDamageOwner(uint param_1,gentity_s *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl ScriptableSv_GetDamageOwner(uint param_1,uint *param_2)
+bool __cdecl ScriptableSv_GetDamageOwner(uint scriptableIndex,uint *outEntNum)
 
 {
   ushort uVar1;
   ScriptableServerSpecificContext *pSVar2;
   longlong lVar3;
   
-  if (param_2 == (uint *)0x0) {
+  if (outEntNum == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                        ,0x7d,ASSERT_TYPE_ASSERT,"( outEntNum )","%s");
   }
-  pSVar2 = ScriptableSv_GetInstanceServerContext(param_1);
+  pSVar2 = ScriptableSv_GetInstanceServerContext(scriptableIndex);
   uVar1 = (pSVar2->damageOwnerEntHandle).number;
   if (uVar1 != 0) {
     if (0x7ff < uVar1 - 1) {
@@ -311,7 +311,7 @@ bool __cdecl ScriptableSv_GetDamageOwner(uint param_1,uint *param_2)
       lVar3 = (ulonglong)uVar1 - 1;
       if (g_entities[lVar3].r.isInUse == g_entityIsInUse[lVar3]) {
         if (g_entityIsInUse[lVar3] != '\0') {
-          *param_2 = (int)(short)((pSVar2->damageOwnerEntHandle).number - 1);
+          *outEntNum = (int)(short)((pSVar2->damageOwnerEntHandle).number - 1);
           return true;
         }
                     /* WARNING: Subroutine does not return */
@@ -326,7 +326,7 @@ bool __cdecl ScriptableSv_GetDamageOwner(uint param_1,uint *param_2)
                          "%s");
     }
   }
-  *param_2 = 0x7ff;
+  *outEntNum = 0x7ff;
   return false;
 }
 
@@ -363,9 +363,9 @@ bool __cdecl ScriptableSv_GetDamageOwner(uint param_1,uint *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-ScriptableSv_Damage(gentity_s *param_1,gentity_s *param_2,uint param_3,vec3_t *param_4,
-                   vec3_t *param_5,int param_6,Weapon *param_7,int param_8,scr_string_t param_9,
-                   int param_10,int param_11,uint param_12)
+ScriptableSv_Damage(gentity_s *inflictor,gentity_s *attacker,uint scriptableIndex,vec3_t *hitPos,
+                   vec3_t *hitDir,int mod,Weapon *weapon,int isAlternate,scr_string_t partName,
+                   int providedDmg,int dFlags,uint modelIndex)
 
 {
   dvar_t *pdVar1;
@@ -386,73 +386,73 @@ ScriptableSv_Damage(gentity_s *param_1,gentity_s *param_2,uint param_3,vec3_t *p
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_enable);
   if ((pdVar1->current).enabled != false) {
-    if (param_1 == (gentity_s *)0x0) {
+    if (inflictor == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                          ,0x9a,ASSERT_TYPE_ASSERT,"( inflictor )","%s");
     }
-    if (param_2 == (gentity_s *)0x0) {
+    if (attacker == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                          ,0x9b,ASSERT_TYPE_ASSERT,"( attacker )","%s");
     }
-    iVar3 = ScriptableBg_IsSplashDamage(param_6);
+    iVar3 = ScriptableBg_IsSplashDamage(mod);
     if (iVar3 == 0) {
       bVar2 = Com_GameMode_SupportsFeature(EVENT_SCRIPTABLE_DAMAGE);
-      if (((bVar2) && (param_6 == 0xc)) && (param_2->vehicle != (Vehicle *)0x0)) {
-        G_Utils_AddEvent(param_2,199,param_3);
+      if (((bVar2) && (mod == 0xc)) && (attacker->vehicle != (Vehicle *)0x0)) {
+        G_Utils_AddEvent(attacker,199,scriptableIndex);
       }
       local_f8.context = SBL_CONTEXT_SERVER;
       local_f8.callbacks = ScriptableSv_GetCallbackTable();
-      pSVar4 = ScriptableSv_GetInstanceCommonContext(param_3);
+      pSVar4 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
       local_f8.def = *(ScriptableDef **)pSVar4;
-      local_f8.inflictorEntNum = (uint)(param_1->s).number;
-      local_f8.scriptableIndex = param_3;
-      ScriptableSv_TryGetIndexForEntity(param_1,&local_f8.inflictorScriptableIndex);
-      local_f8.attackerEntNum = (uint)(param_2->s).number;
+      local_f8.inflictorEntNum = (uint)(inflictor->s).number;
+      local_f8.scriptableIndex = scriptableIndex;
+      ScriptableSv_TryGetIndexForEntity(inflictor,&local_f8.inflictorScriptableIndex);
+      local_f8.attackerEntNum = (uint)(attacker->s).number;
       pvVar5 = &vec3_origin;
-      if (param_4 != (vec3_t *)0x0) {
-        pvVar5 = param_4;
+      if (hitPos != (vec3_t *)0x0) {
+        pvVar5 = hitPos;
       }
-      local_f8.mod = param_6;
+      local_f8.mod = mod;
       local_f8.end.v[0] = pvVar5->v[0];
       local_f8.end.v[1] = pvVar5->v[1];
       local_f8.end.v[2] = pvVar5->v[2];
       pvVar5 = &vec3_origin;
-      if (param_5 != (vec3_t *)0x0) {
-        pvVar5 = param_5;
+      if (hitDir != (vec3_t *)0x0) {
+        pvVar5 = hitDir;
       }
-      local_f8.partName = param_9;
+      local_f8.partName = partName;
       local_f8.start.v[0] = local_f8.end.v[0] - pvVar5->v[0];
       local_f8.start.v[1] = local_f8.end.v[1] - pvVar5->v[1];
       local_f8.start.v[2] = local_f8.end.v[2] - pvVar5->v[2];
-      local_f8.inflictorEntState = &param_1->s;
-      local_f8.attackerEntState = &param_2->s;
-      if (param_10 < 1) {
-        param_10 = ScriptableBg_GetDamageForWeapon(param_7,param_8,param_6);
+      local_f8.inflictorEntState = &inflictor->s;
+      local_f8.attackerEntState = &attacker->s;
+      if (providedDmg < 1) {
+        providedDmg = ScriptableBg_GetDamageForWeapon(weapon,isAlternate,mod);
       }
-      local_f8.weapon.weaponIdx = param_7->weaponIdx;
-      local_f8.weapon.stickerIndices[0] = param_7->stickerIndices[0];
-      local_f8.weapon.stickerIndices[1] = param_7->stickerIndices[1];
-      local_f8.weapon.stickerIndices[2] = param_7->stickerIndices[2];
-      local_f8.weapon._8_8_ = *(undefined8 *)(param_7->stickerIndices + 3);
-      local_f8.weapon.weaponAttachments._2_8_ = *(undefined8 *)(param_7->weaponAttachments + 2);
-      local_f8.weapon._24_8_ = *(undefined8 *)(param_7->weaponAttachments + 10);
+      local_f8.weapon.weaponIdx = weapon->weaponIdx;
+      local_f8.weapon.stickerIndices[0] = weapon->stickerIndices[0];
+      local_f8.weapon.stickerIndices[1] = weapon->stickerIndices[1];
+      local_f8.weapon.stickerIndices[2] = weapon->stickerIndices[2];
+      local_f8.weapon._8_8_ = *(undefined8 *)(weapon->stickerIndices + 3);
+      local_f8.weapon.weaponAttachments._2_8_ = *(undefined8 *)(weapon->weaponAttachments + 2);
+      local_f8.weapon._24_8_ = *(undefined8 *)(weapon->weaponAttachments + 10);
       local_f8.weapon.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)(param_7->attachmentVariationIndices + 5);
+           *(undefined8 *)(weapon->attachmentVariationIndices + 5);
       local_f8.weapon.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)(param_7->attachmentVariationIndices + 0xd);
-      local_f8.dFlags = param_11;
+           *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+      local_f8.dFlags = dFlags;
       local_f8.weapon.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)(param_7->attachmentVariationIndices + 0x15);
-      local_f8.modelIndex = param_12;
-      local_f8.weapon.weaponCamo = param_7->weaponCamo;
-      local_f8.weapon.weaponLootId = param_7->weaponLootId;
-      local_f8.weapon.scopeVariation = param_7->scopeVariation;
-      local_f8.weapon.visualAttachmentHighAddr = param_7->visualAttachmentHighAddr;
-      local_f8.isAlternate = param_8;
-      local_f8.damage = param_10;
-      ScriptableSv_UpdateDamageOwner(param_3,param_2);
+           *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+      local_f8.modelIndex = modelIndex;
+      local_f8.weapon.weaponCamo = weapon->weaponCamo;
+      local_f8.weapon.weaponLootId = weapon->weaponLootId;
+      local_f8.weapon.scopeVariation = weapon->scopeVariation;
+      local_f8.weapon.visualAttachmentHighAddr = weapon->visualAttachmentHighAddr;
+      local_f8.isAlternate = isAlternate;
+      local_f8.damage = providedDmg;
+      ScriptableSv_UpdateDamageOwner(scriptableIndex,attacker);
       ScriptableBg_ProcessDamageEvent(&local_f8);
     }
   }
@@ -491,13 +491,14 @@ ScriptableSv_Damage(gentity_s *param_1,gentity_s *param_2,uint param_3,vec3_t *p
 
 void __cdecl
 ScriptableSv_RadiusDamage
-          (gentity_s *param_1,gentity_s *param_2,Weapon *param_3,int param_4,vec3_t *param_5,
-          float param_6,float param_7,float param_8,meansOfDeath_t param_9,int param_10)
+          (gentity_s *inflictor,gentity_s *attacker,Weapon *weapon,int isAlternate,vec3_t *position,
+          float outerRadius,float explosionInnerDamage,float explosionOuterDamage,meansOfDeath_t mod
+          ,int runOcclusionTraces)
 
 {
   dvar_t *pdVar1;
-  uint uVar2;
-  uint uVar3;
+  uint inflictorEntNum;
+  uint attackerEntNum;
   
   pdVar1 = DCONST_DVARBOOL_scriptable_enable;
   if (DCONST_DVARBOOL_scriptable_enable == (dvar_t *)0x0) {
@@ -507,19 +508,20 @@ ScriptableSv_RadiusDamage
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_enable);
   if ((pdVar1->current).enabled != false) {
-    uVar3 = 0x7fe;
-    if (param_1 == (gentity_s *)0x0) {
-      uVar2 = 0x7fe;
+    attackerEntNum = 0x7fe;
+    if (inflictor == (gentity_s *)0x0) {
+      inflictorEntNum = 0x7fe;
     }
     else {
-      uVar2 = (uint)(param_1->s).number;
+      inflictorEntNum = (uint)(inflictor->s).number;
     }
-    if (param_2 != (gentity_s *)0x0) {
-      uVar3 = (uint)(param_2->s).number;
+    if (attacker != (gentity_s *)0x0) {
+      attackerEntNum = (uint)(attacker->s).number;
     }
     ScriptableBg_RadiusDamageEvent
-              (SBL_CONTEXT_SERVER,&s_svRadiusCallbackTable,uVar2,uVar3,param_3,param_4,param_5,
-               param_6,param_7,param_8,param_9,param_10);
+              (SBL_CONTEXT_SERVER,&s_svRadiusCallbackTable,inflictorEntNum,attackerEntNum,weapon,
+               isAlternate,position,outerRadius,explosionInnerDamage,explosionOuterDamage,mod,
+               runOcclusionTraces);
   }
   return;
 }
@@ -568,21 +570,23 @@ ScriptableSv_RadiusDamage
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-ScriptableSv_DamageNotify(ScriptableEventParams *param_1,uint param_2,uint param_3,uint param_4)
+ScriptableSv_DamageNotify
+          (ScriptableEventParams *eventParams,uint damageDone,uint initialStateIndex,
+          uint finalStateIndex)
 
 {
   ScriptableDamageEvent *pSVar1;
   ScriptableInstanceContext *pSVar2;
-  gentity_s *pgVar3;
-  vec3_t *pvVar4;
-  int iVar5;
-  int iVar6;
-  gentity_s *pgVar7;
-  gentity_s *pgVar8;
-  uint uVar9;
-  uint uVar10;
-  scr_string_t sVar11;
-  bool bVar12;
+  gentity_s *targ;
+  vec3_t *pvVar3;
+  int mod;
+  int dFlags;
+  gentity_s *attacker;
+  gentity_s *inflictor;
+  uint uVar4;
+  uint uVar5;
+  scr_string_t partName;
+  bool isAlternate;
   undefined1 auStackY_108 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -590,19 +594,19 @@ ScriptableSv_DamageNotify(ScriptableEventParams *param_1,uint param_2,uint param
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                        ,0xf0,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  if (param_1->partDef == (ScriptablePartDef *)0x0) {
+  if (eventParams->partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                        ,0xf1,ASSERT_TYPE_ASSERT,"( eventParams->partDef )","%s");
   }
-  uVar10 = param_1->scriptableIndex;
+  uVar5 = eventParams->scriptableIndex;
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= uVar10) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= uVar5) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
@@ -623,11 +627,11 @@ ScriptableSv_DamageNotify(ScriptableEventParams *param_1,uint param_2,uint param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                        ,0x6a,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
   }
-  uVar9 = ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
+  uVar4 = ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
           g_scriptableWorldCounts.runtimeInstanceCount;
-  if (uVar9 <= uVar10) {
-    uVar9 = uVar10 - uVar9;
-    if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= uVar9) {
+  if (uVar4 <= uVar5) {
+    uVar4 = uVar5 - uVar4;
+    if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                          ,0x8e,ASSERT_TYPE_ASSERT,
@@ -636,20 +640,20 @@ ScriptableSv_DamageNotify(ScriptableEventParams *param_1,uint param_2,uint param
                          "mapInstanceIndex doesn\'t index cm.mapEnts->scriptableMapEnts.mapInstanceCount\n\t%i not in [0, %i)"
                         );
     }
-    if (((cm.mapEnts)->scriptableMapEnts).mapInstances[uVar9].targetname != 0) {
-      pSVar2 = ScriptableSv_GetInstanceCommonContext(uVar10);
+    if (((cm.mapEnts)->scriptableMapEnts).mapInstances[uVar4].targetname != 0) {
+      pSVar2 = ScriptableSv_GetInstanceCommonContext(uVar5);
       if (pSVar2->field_0x5f == '\x01') {
-        pgVar3 = ScriptableSv_GetEntity(uVar10);
-        pSVar1 = param_1->damageEvent;
+        targ = ScriptableSv_GetEntity(uVar5);
+        pSVar1 = eventParams->damageEvent;
         if (pSVar1 == (ScriptableDamageEvent *)0x0) {
-          pvVar4 = ScriptableSv_GetInstanceOrigin(uVar10);
-          iVar5 = 0;
-          iVar6 = 0;
-          uVar10 = 0;
-          sVar11 = 0;
-          local_98.v[0] = pvVar4->v[0];
-          local_98.v[1] = pvVar4->v[1];
-          local_98.v[2] = pvVar4->v[2];
+          pvVar3 = ScriptableSv_GetInstanceOrigin(uVar5);
+          mod = 0;
+          dFlags = 0;
+          uVar5 = 0;
+          partName = 0;
+          local_98.v[0] = pvVar3->v[0];
+          local_98.v[1] = pvVar3->v[1];
+          local_98.v[2] = pvVar3->v[2];
           local_78.weaponIdx = 0;
           local_78.stickerIndices[0] = 0;
           local_78.stickerIndices[1] = 0;
@@ -682,7 +686,7 @@ ScriptableSv_DamageNotify(ScriptableEventParams *param_1,uint param_2,uint param
           local_78.weaponLootId = '\0';
           local_78.scopeVariation = '\0';
           local_78.visualAttachmentHighAddr = '\0';
-          bVar12 = false;
+          isAlternate = false;
           local_78.attachmentVariationIndices[0x15] = '\0';
           local_78.attachmentVariationIndices[0x16] = '\0';
           local_78.attachmentVariationIndices[0x17] = '\0';
@@ -707,8 +711,8 @@ ScriptableSv_DamageNotify(ScriptableEventParams *param_1,uint param_2,uint param
           local_78.attachmentVariationIndices[0x12] = '\0';
           local_78.attachmentVariationIndices[0x13] = '\0';
           local_78.attachmentVariationIndices[0x14] = '\0';
-          pgVar7 = pgVar3;
-          pgVar8 = pgVar3;
+          attacker = targ;
+          inflictor = targ;
         }
         else {
           if (0x7ff < pSVar1->attackerEntNum) {
@@ -720,10 +724,10 @@ ScriptableSv_DamageNotify(ScriptableEventParams *param_1,uint param_2,uint param
                               );
           }
           if (pSVar1->inflictorEntNum < 0x7ff) {
-            pgVar8 = g_entities + pSVar1->inflictorEntNum;
+            inflictor = g_entities + pSVar1->inflictorEntNum;
           }
           else {
-            pgVar8 = (gentity_s *)0x0;
+            inflictor = (gentity_s *)0x0;
           }
           local_98.v[0] = (pSVar1->end).v[0];
           local_98.v[1] = (pSVar1->end).v[1];
@@ -739,10 +743,10 @@ ScriptableSv_DamageNotify(ScriptableEventParams *param_1,uint param_2,uint param
           local_78.weaponAttachments._2_8_ = *(undefined8 *)((pSVar1->weapon).weaponAttachments + 2)
           ;
           local_78._24_8_ = *(undefined8 *)((pSVar1->weapon).weaponAttachments + 10);
-          iVar5 = pSVar1->mod;
-          iVar6 = pSVar1->dFlags;
-          uVar10 = pSVar1->modelIndex;
-          sVar11 = pSVar1->partName;
+          mod = pSVar1->mod;
+          dFlags = pSVar1->dFlags;
+          uVar5 = pSVar1->modelIndex;
+          partName = pSVar1->partName;
           local_78.attachmentVariationIndices._5_8_ =
                *(undefined8 *)((pSVar1->weapon).attachmentVariationIndices + 5);
           local_78.attachmentVariationIndices._13_8_ =
@@ -753,12 +757,12 @@ ScriptableSv_DamageNotify(ScriptableEventParams *param_1,uint param_2,uint param
           local_78.weaponLootId = (pSVar1->weapon).weaponLootId;
           local_78.scopeVariation = (pSVar1->weapon).scopeVariation;
           local_78.visualAttachmentHighAddr = (pSVar1->weapon).visualAttachmentHighAddr;
-          bVar12 = pSVar1->isAlternate == 1;
-          pgVar7 = g_entities + pSVar1->attackerEntNum;
+          isAlternate = pSVar1->isAlternate == 1;
+          attacker = g_entities + pSVar1->attackerEntNum;
         }
         G_Combat_DamageNotify
-                  (scr_const.damage,pgVar3,pgVar7,pgVar8,&local_88,&local_98,param_2,iVar5,iVar6,
-                   uVar10,sVar11,&local_78,bVar12,(vec3_t *)0x0);
+                  (scr_const.damage,targ,attacker,inflictor,&local_88,&local_98,damageDone,mod,
+                   dFlags,uVar5,partName,&local_78,isAlternate,(vec3_t *)0x0);
       }
       else {
         Com_PrintError(0x1d,
@@ -804,43 +808,43 @@ ScriptableSv_DamageNotify(ScriptableEventParams *param_1,uint param_2,uint param
 
 void __cdecl
 ScriptableSv_DamagePart
-          (ScriptableEventParams *param_1,ScriptablePartDef *param_2,ScriptablePartDef *param_3,
-          ScriptablePartDef *param_4,uint param_5,uint param_6)
+          (ScriptableEventParams *eventParams,ScriptablePartDef *def,ScriptablePartDef *parentDef,
+          ScriptablePartDef *childDef,uint damageTypeFlags,uint damage)
 
 {
-  uint uVar1;
-  ScriptableDamageEvent *pSVar2;
-  undefined1 auVar3 [16];
+  uint scriptableIndex;
+  ScriptableDamageEvent *pSVar1;
+  undefined1 auVar2 [16];
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  bool bVar7;
-  int iVar8;
-  ScriptablePartRuntime *pSVar9;
-  ScriptableInstanceContext *pSVar10;
-  gentity_s *pgVar11;
-  DObj *pDVar12;
-  XModel *pXVar13;
-  uint uVar14;
-  ScriptablePartDef *pSVar15;
-  uint uVar16;
-  ScriptableStateDef *pSVar17;
-  ulonglong uVar18;
-  ulonglong uVar19;
-  uint uVar20;
+  bool bVar6;
+  int iVar7;
+  ScriptablePartRuntime *pSVar8;
+  ScriptableInstanceContext *pSVar9;
+  gentity_s *ent;
+  DObj *obj;
+  XModel *pXVar10;
+  uint uVar11;
+  ScriptablePartDef *pSVar12;
+  uint damageDone;
+  ScriptableStateDef *stateDef;
+  ulonglong uVar13;
+  ulonglong uVar14;
+  uint uVar15;
+  float fVar16;
+  undefined1 auVar17 [16];
+  float fVar18;
+  float fVar19;
+  undefined1 auVar20 [64];
   float fVar21;
-  undefined1 auVar22 [16];
-  float fVar23;
+  float fVar22;
+  undefined1 auVar23 [64];
   float fVar24;
-  undefined1 auVar25 [64];
+  float fVar25;
   float fVar26;
-  float fVar27;
-  undefined1 auVar28 [64];
-  float fVar29;
-  float fVar30;
-  float fVar31;
-  undefined1 auVar32 [64];
-  float fVar33;
+  undefined1 auVar27 [64];
+  float fVar28;
   undefined1 auStackY_1b8 [32];
   uint local_188;
   byte local_184 [4];
@@ -863,237 +867,241 @@ ScriptableSv_DamagePart
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  local_180 = param_4;
-  local_148 = param_3;
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  local_180 = childDef;
+  local_148 = parentDef;
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                        ,0x148,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar1 = param_1->scriptableIndex;
-  local_150 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(uVar1);
-  g_damageProcessingScriptable = uVar1;
-  pSVar9 = ScriptableSv_GetPartRuntime(uVar1,param_2);
-  if (pSVar9 == (ScriptablePartRuntime *)0x0) {
+  scriptableIndex = eventParams->scriptableIndex;
+  local_150 = (ScriptableInstanceContextSecure *)
+              ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  g_damageProcessingScriptable = scriptableIndex;
+  pSVar8 = ScriptableSv_GetPartRuntime(scriptableIndex,def);
+  if (pSVar8 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                        ,0x150,ASSERT_TYPE_ASSERT,"( partRuntime )","%s");
   }
-  uVar19 = 0;
+  uVar14 = 0;
   local_188 = 0;
-  uVar14 = (uint)pSVar9->stateId;
-  local_178 = param_6;
-  local_174 = (uint)pSVar9->stateId;
-  auVar32 = ZEXT464(0x3f800000);
-  fVar33 = 0.0;
-  fVar30 = 0.0;
-  uVar16 = 0;
-  local_154 = uVar14;
-  if (param_6 != 0) {
+  uVar11 = (uint)pSVar8->stateId;
+  local_178 = damage;
+  local_174 = (uint)pSVar8->stateId;
+  auVar27 = ZEXT464(0x3f800000);
+  fVar28 = 0.0;
+  fVar25 = 0.0;
+  damageDone = 0;
+  local_154 = uVar11;
+  if (damage != 0) {
     do {
-      param_4 = local_180;
-      uVar16 = local_188;
-      if ((param_2->numStates <= uVar14) ||
-         (pSVar17 = param_2->states + uVar14, ((pSVar17->base).flags & 0x80) == 0)) break;
-      if (pSVar17->type != Scriptable_StateType_Health) {
+      childDef = local_180;
+      damageDone = local_188;
+      if ((def->numStates <= uVar11) ||
+         (stateDef = def->states + uVar11, ((stateDef->base).flags & 0x80) == 0)) break;
+      if (stateDef->type != Scriptable_StateType_Health) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                            ,0x15f,ASSERT_TYPE_ASSERT,
                            "( stateDef->type == Scriptable_StateType_Health )","%s");
       }
-      bVar7 = ScriptableBg_IsValidAttacker(param_5,(pSVar17->data).health.validAttackers);
-      param_4 = local_180;
-      if (!bVar7) break;
-      if ((pSVar17->data).health.validAttackerTeams != Scriptable_Team_Filter_All) {
-        if (param_1->damageEvent == (ScriptableDamageEvent *)0x0) {
+      bVar6 = ScriptableBg_IsValidAttacker(damageTypeFlags,(stateDef->data).health.validAttackers);
+      childDef = local_180;
+      if (!bVar6) break;
+      if ((stateDef->data).health.validAttackerTeams != Scriptable_Team_Filter_All) {
+        if (eventParams->damageEvent == (ScriptableDamageEvent *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                              ,0x168,ASSERT_TYPE_ASSERT,"( eventParams->damageEvent )","%s");
         }
-        pSVar10 = ScriptableSv_GetInstanceCommonContext(uVar1);
-        if (pSVar10->field_0x5f != '\x01') {
+        pSVar9 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+        if (pSVar9->field_0x5f != '\x01') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                              ,0x169,ASSERT_TYPE_ASSERT,
                              "( ScriptableSv_GetLinkTypeEquals( scriptableIndex, SCRIPTABLE_LINK_ENTITY ) )"
                              ,"%s");
         }
-        ScriptableSv_GetTeam(param_1->damageEvent->attackerEntNum,local_164,&local_16c);
-        pSVar10 = ScriptableSv_GetInstanceCommonContext(uVar1);
-        ScriptableSv_GetTeam(*(uint *)&pSVar10->field_0x40,local_168,&local_170);
-        bVar7 = ScriptableBg_IsValidAttackerTeam
-                          ((pSVar17->data).health.validAttackerTeams,local_164[0],local_168[0],
+        ScriptableSv_GetTeam(eventParams->damageEvent->attackerEntNum,local_164,&local_16c);
+        pSVar9 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+        ScriptableSv_GetTeam(*(uint *)&pSVar9->field_0x40,local_168,&local_170);
+        bVar6 = ScriptableBg_IsValidAttackerTeam
+                          ((stateDef->data).health.validAttackerTeams,local_164[0],local_168[0],
                            local_16c,local_170);
-        param_4 = local_180;
-        if (!bVar7) break;
+        childDef = local_180;
+        if (!bVar6) break;
       }
-      bVar7 = ScriptableBg_IsValidDamageCause(param_5,(pSVar17->data).health.validDamageCause);
-      param_4 = local_180;
-      if (((!bVar7) ||
-          (((pSVar17->data).health.numWeaponClasses != 0 &&
-           (bVar7 = ScriptableBg_IsValidWeaponClass(param_1,pSVar17), param_4 = local_180, !bVar7)))
-          ) || (((pSVar17->data).health.numWeapons != 0 &&
-                (bVar7 = ScriptableBg_IsValidWeapon(param_1,pSVar17), param_4 = local_180, !bVar7)))
+      bVar6 = ScriptableBg_IsValidDamageCause
+                        (damageTypeFlags,(stateDef->data).health.validDamageCause);
+      childDef = local_180;
+      if (((!bVar6) ||
+          (((stateDef->data).health.numWeaponClasses != 0 &&
+           (bVar6 = ScriptableBg_IsValidWeaponClass(eventParams,stateDef), childDef = local_180,
+           !bVar6)))) ||
+         (((stateDef->data).health.numWeapons != 0 &&
+          (bVar6 = ScriptableBg_IsValidWeapon(eventParams,stateDef), childDef = local_180, !bVar6)))
          ) break;
-      auVar25 = ZEXT1664(auVar32._0_16_);
+      auVar20 = ZEXT1664(auVar27._0_16_);
       if (local_148 == (ScriptablePartDef *)0x0) {
         if (local_180 != (ScriptablePartDef *)0x0) {
-          auVar25 = ZEXT464((uint)(pSVar17->data).health.damagePropagationFromChild);
+          auVar20 = ZEXT464((uint)(stateDef->data).health.damagePropagationFromChild);
         }
       }
       else {
-        auVar25 = ZEXT464((pSVar17->data).usable.hintHoldDuration);
+        auVar20 = ZEXT464((stateDef->data).usable.hintHoldDuration);
       }
-      fVar24 = auVar25._0_4_;
-      auVar28 = ZEXT1664(auVar32._0_16_);
-      fVar27 = auVar32._0_4_;
-      uVar20 = uVar14;
-      if (param_1->damageEvent != (ScriptableDamageEvent *)0x0) {
-        iVar8 = ScriptableBg_IsSplashDamage(param_1->damageEvent->mod);
-        fVar27 = auVar28._0_4_;
-        fVar24 = auVar25._0_4_;
-        if ((iVar8 != 0) && ((pSVar17->data).health.localizeSplashDamage != false)) {
-          pSVar2 = param_1->damageEvent;
-          fVar21 = pSVar2->explosionRadius;
-          fVar26 = pSVar2->explosionOuterDamage;
-          fVar29 = pSVar2->explosionInnerDamage;
-          fVar23 = fVar21 * fVar21;
-          pgVar11 = ScriptableSv_GetEntity(uVar1);
-          if (pgVar11 == (gentity_s *)0x0) {
+      fVar19 = auVar20._0_4_;
+      auVar23 = ZEXT1664(auVar27._0_16_);
+      fVar22 = auVar27._0_4_;
+      uVar15 = uVar11;
+      if (eventParams->damageEvent != (ScriptableDamageEvent *)0x0) {
+        iVar7 = ScriptableBg_IsSplashDamage(eventParams->damageEvent->mod);
+        fVar22 = auVar23._0_4_;
+        fVar19 = auVar20._0_4_;
+        if ((iVar7 != 0) && ((stateDef->data).health.localizeSplashDamage != false)) {
+          pSVar1 = eventParams->damageEvent;
+          fVar16 = pSVar1->explosionRadius;
+          fVar21 = pSVar1->explosionOuterDamage;
+          fVar24 = pSVar1->explosionInnerDamage;
+          fVar18 = fVar16 * fVar16;
+          ent = ScriptableSv_GetEntity(scriptableIndex);
+          if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                                ,0x19e,ASSERT_TYPE_ASSERT,"(entity)","%s");
           }
-          pDVar12 = Com_GetServerDObjForEnt(pgVar11);
-          if (pDVar12 == (DObj *)0x0) {
-            ScriptableSv_GetInstanceCommonContext(uVar1);
+          obj = Com_GetServerDObjForEnt(ent);
+          if (obj == (DObj *)0x0) {
+            ScriptableSv_GetInstanceCommonContext(scriptableIndex);
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14408ef50);
           }
           local_184[0] = 0xfe;
-          iVar8 = DObjGetBoneIndexInternal(pDVar12,param_2->scrTagName,local_184,local_140);
-          if (iVar8 == 0) {
-            pXVar13 = BG_XCompositeModel_GetScriptableModel(local_150);
-            if (pXVar13 == (XModel *)0x0) {
-              ScriptableSv_GetInstanceCommonContext(uVar1);
+          iVar7 = DObjGetBoneIndexInternal(obj,def->scrTagName,local_184,local_140);
+          if (iVar7 == 0) {
+            pXVar10 = BG_XCompositeModel_GetScriptableModel(local_150);
+            if (pXVar10 == (XModel *)0x0) {
+              ScriptableSv_GetInstanceCommonContext(scriptableIndex);
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14408f020);
-              fVar27 = auVar28._0_4_;
-              fVar24 = auVar25._0_4_;
+              fVar22 = auVar23._0_4_;
+              fVar19 = auVar20._0_4_;
             }
             else {
-              ScriptableSv_GetInstanceCommonContext(uVar1);
+              ScriptableSv_GetInstanceCommonContext(scriptableIndex);
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14408efc0);
-              fVar27 = auVar28._0_4_;
-              fVar24 = auVar25._0_4_;
+              fVar22 = auVar23._0_4_;
+              fVar19 = auVar20._0_4_;
             }
           }
           else {
-            G_Utils_DObjGetWorldBoneIndexMatrix(pgVar11,(uint)local_184[0],&local_110);
-            fVar27 = auVar28._0_4_;
-            fVar24 = auVar25._0_4_;
+            G_Utils_DObjGetWorldBoneIndexMatrix(ent,(uint)local_184[0],&local_110);
+            fVar22 = auVar23._0_4_;
+            fVar19 = auVar20._0_4_;
             local_160 = (float)local_110._36_4_;
             local_15c = (float)local_110._40_4_;
             local_158 = (float)local_110._44_4_;
           }
-          pSVar2 = param_1->damageEvent;
-          fVar4 = (pSVar2->start).v[1] - local_15c;
-          fVar5 = (pSVar2->start).v[0] - local_160;
-          fVar6 = (pSVar2->start).v[2] - local_158;
-          fVar4 = fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6;
-          param_4 = local_180;
-          if (fVar23 < fVar4) break;
-          fVar23 = (pSVar2->end).v[0] - (pSVar2->start).v[0];
-          fVar5 = (pSVar2->end).v[2] - (pSVar2->start).v[2];
-          fVar6 = (pSVar2->end).v[1] - (pSVar2->start).v[1];
-          fVar31 = auVar32._0_4_;
-          uVar14 = (uint)((fVar31 - SQRT(fVar4) * (fVar31 / fVar21)) * (fVar29 - fVar26) + fVar26);
-          uVar20 = local_174;
-          if (uVar14 != 0) {
-            auVar22 = vcvtdq2ps_avx(ZEXT416((uint)(int)((fVar31 - SQRT(fVar6 * fVar6 +
-                                                                       fVar23 * fVar23 +
-                                                                       fVar5 * fVar5) *
-                                                                  (fVar31 / fVar21)) *
-                                                        (fVar29 - fVar26) + fVar26)));
-            auVar3 = vcvtdq2ps_avx(ZEXT416(uVar14));
-            fVar27 = auVar22._0_4_ / auVar3._0_4_;
+          pSVar1 = eventParams->damageEvent;
+          fVar3 = (pSVar1->start).v[1] - local_15c;
+          fVar4 = (pSVar1->start).v[0] - local_160;
+          fVar5 = (pSVar1->start).v[2] - local_158;
+          fVar3 = fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5;
+          childDef = local_180;
+          if (fVar18 < fVar3) break;
+          fVar18 = (pSVar1->end).v[0] - (pSVar1->start).v[0];
+          fVar4 = (pSVar1->end).v[2] - (pSVar1->start).v[2];
+          fVar5 = (pSVar1->end).v[1] - (pSVar1->start).v[1];
+          fVar26 = auVar27._0_4_;
+          uVar11 = (uint)((fVar26 - SQRT(fVar3) * (fVar26 / fVar16)) * (fVar24 - fVar21) + fVar21);
+          uVar15 = local_174;
+          if (uVar11 != 0) {
+            auVar17 = vcvtdq2ps_avx(ZEXT416((uint)(int)((fVar26 - SQRT(fVar5 * fVar5 +
+                                                                       fVar18 * fVar18 +
+                                                                       fVar4 * fVar4) *
+                                                                  (fVar26 / fVar16)) *
+                                                        (fVar24 - fVar21) + fVar21)));
+            auVar2 = vcvtdq2ps_avx(ZEXT416(uVar11));
+            fVar22 = auVar17._0_4_ / auVar2._0_4_;
           }
         }
       }
-      fVar27 = fVar27 * fVar24;
-      param_4 = local_180;
-      if ((fVar27 <= 0.0) ||
-         (auVar22._0_4_ = (float)local_178, auVar22._4_8_ = SUB128(ZEXT812(0),4), auVar22._12_4_ = 0
-         , auVar22._0_4_ * fVar27 < (float)(pSVar17->data).health.minimumDamage)) break;
-      uVar18 = (ulonglong)param_2->eventStreamBufferOffsetServer;
-      if ((ulonglong)local_150->eventStreamBufferSize < uVar18 + 4) {
+      fVar22 = fVar22 * fVar19;
+      childDef = local_180;
+      if ((fVar22 <= 0.0) ||
+         (auVar17._0_4_ = (float)local_178, auVar17._4_8_ = SUB128(ZEXT812(0),4), auVar17._12_4_ = 0
+         , auVar17._0_4_ * fVar22 < (float)(stateDef->data).health.minimumDamage)) break;
+      uVar13 = (ulonglong)def->eventStreamBufferOffsetServer;
+      if ((ulonglong)local_150->eventStreamBufferSize < uVar13 + 4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                            ,0x1e3,ASSERT_TYPE_ASSERT,
                            "(eventBufferOffset + sizeof( float ) <= r_context.eventStreamBufferSize)"
                            ,"%s");
       }
-      fVar24 = *(float *)(local_150->eventStreamBuffer + uVar18);
-      auVar22 = vminss_avx(ZEXT416((uint)(fVar24 / fVar27)),auVar22);
-      iVar8 = (int)(longlong)auVar22._0_4_;
-      uVar16 = local_188 + iVar8;
-      local_178 = local_178 - iVar8;
-      fVar21 = auVar22._0_4_ * fVar27;
-      fVar24 = fVar24 - fVar21;
-      *(float *)(local_150->eventStreamBuffer + uVar18) = fVar24;
-      if (0.0 < fVar24) {
+      fVar19 = *(float *)(local_150->eventStreamBuffer + uVar13);
+      auVar17 = vminss_avx(ZEXT416((uint)(fVar19 / fVar22)),auVar17);
+      iVar7 = (int)(longlong)auVar17._0_4_;
+      damageDone = local_188 + iVar7;
+      local_178 = local_178 - iVar7;
+      fVar16 = auVar17._0_4_ * fVar22;
+      fVar19 = fVar19 - fVar16;
+      *(float *)(local_150->eventStreamBuffer + uVar13) = fVar19;
+      if (0.0 < fVar19) {
 LAB_141505aa0:
-        fVar30 = fVar30 + fVar21 * fVar27 * (pSVar17->data).health.damagePropagationToChild;
-        fVar33 = fVar33 + fVar21 * fVar27 * (pSVar17->data).health.damagePropagationToParent;
+        fVar25 = fVar25 + fVar16 * fVar22 * (stateDef->data).health.damagePropagationToChild;
+        fVar28 = fVar28 + fVar16 * fVar22 * (stateDef->data).health.damagePropagationToParent;
         break;
       }
-      uVar14 = uVar20 + 1;
-      if (param_2->numStates <= uVar14) {
-        if ((0.0 < fVar24) || (uVar20 + 1 != param_2->numStates)) goto LAB_141505aa0;
-        fVar33 = fVar33 + (float)local_178 * fVar27 *
-                          (pSVar17->data).health.damagePropagationToParent;
-        fVar30 = fVar30 + (float)local_178 * fVar27 *
-                          (pSVar17->data).health.damagePropagationToChild;
+      uVar11 = uVar15 + 1;
+      if (def->numStates <= uVar11) {
+        if ((0.0 < fVar19) || (uVar15 + 1 != def->numStates)) goto LAB_141505aa0;
+        fVar28 = fVar28 + (float)local_178 * fVar22 *
+                          (stateDef->data).health.damagePropagationToParent;
+        fVar25 = fVar25 + (float)local_178 * fVar22 *
+                          (stateDef->data).health.damagePropagationToChild;
         break;
       }
-      fVar30 = fVar30 + fVar21 * fVar27 * (pSVar17->data).health.damagePropagationToChild;
-      fVar33 = fVar33 + fVar21 * fVar27 * (pSVar17->data).health.damagePropagationToParent;
-      ScriptableSv_InitEventParams((ScriptableEventParams *)&local_110._s_1,uVar1,param_2);
-      local_110._24_8_ = param_1->damageEvent;
-      local_174 = uVar14;
-      ScriptableBg_ChangePartState((ScriptableEventParams *)&local_110._s_1,uVar14,true);
-      param_4 = local_180;
-      local_188 = uVar16;
-    } while (uVar16 < param_6);
+      fVar25 = fVar25 + fVar16 * fVar22 * (stateDef->data).health.damagePropagationToChild;
+      fVar28 = fVar28 + fVar16 * fVar22 * (stateDef->data).health.damagePropagationToParent;
+      ScriptableSv_InitEventParams((ScriptableEventParams *)&local_110._s_1,scriptableIndex,def);
+      local_110._24_8_ = eventParams->damageEvent;
+      local_174 = uVar11;
+      ScriptableBg_ChangePartState((ScriptableEventParams *)&local_110._s_1,uVar11,true);
+      childDef = local_180;
+      local_188 = damageDone;
+    } while (damageDone < damage);
   }
-  ScriptableSv_InitEventParams(&local_138,uVar1,param_2);
-  local_138.damageEvent = param_1->damageEvent;
-  ScriptableSv_DamageNotify(&local_138,uVar16,local_154,local_174);
-  fVar27 = auVar32._0_4_;
-  if (((fVar27 <= fVar33) && (pSVar15 = param_2->parentPart, pSVar15 != (ScriptablePartDef *)0x0))
-     && (local_148 != pSVar15)) {
-    if ((pSVar15->flags & 2) == 0) {
+  ScriptableSv_InitEventParams(&local_138,scriptableIndex,def);
+  local_138.damageEvent = eventParams->damageEvent;
+  ScriptableSv_DamageNotify(&local_138,damageDone,local_154,local_174);
+  fVar22 = auVar27._0_4_;
+  if (((fVar22 <= fVar28) && (pSVar12 = def->parentPart, pSVar12 != (ScriptablePartDef *)0x0)) &&
+     (local_148 != pSVar12)) {
+    if ((pSVar12->flags & 2) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                          ,0x21c,ASSERT_TYPE_ASSERT,"(def->parentPart->flags & (1 << 1))","%s");
     }
     ScriptableSv_DamagePart
-              (param_1,param_2->parentPart,(ScriptablePartDef *)0x0,param_2,param_5,
-               (uint)(longlong)fVar33);
-    fVar27 = auVar32._0_4_;
+              (eventParams,def->parentPart,(ScriptablePartDef *)0x0,def,damageTypeFlags,
+               (uint)(longlong)fVar28);
+    fVar22 = auVar27._0_4_;
   }
-  if ((fVar27 <= fVar30) && (param_2->numChildParts != 0)) {
+  if ((fVar22 <= fVar25) && (def->numChildParts != 0)) {
     do {
-      pSVar15 = param_2->childParts + uVar19;
-      if ((pSVar15 != param_4) && ((pSVar15->flags & 2) != 0)) {
+      pSVar12 = def->childParts + uVar14;
+      if ((pSVar12 != childDef) && ((pSVar12->flags & 2) != 0)) {
         ScriptableSv_DamagePart
-                  (param_1,pSVar15,param_2,(ScriptablePartDef *)0x0,param_5,(uint)(longlong)fVar30);
+                  (eventParams,pSVar12,def,(ScriptablePartDef *)0x0,damageTypeFlags,
+                   (uint)(longlong)fVar25);
       }
-      uVar14 = (int)uVar19 + 1;
-      uVar19 = (ulonglong)uVar14;
-    } while (uVar14 < param_2->numChildParts);
+      uVar11 = (int)uVar14 + 1;
+      uVar14 = (ulonglong)uVar11;
+    } while (uVar11 < def->numChildParts);
   }
-  bVar7 = G_Door_ScriptableIsDoor(uVar1);
-  if (bVar7) {
-    G_Door_ProcessDamageEvent(param_1->damageEvent);
+  bVar6 = G_Door_ScriptableIsDoor(scriptableIndex);
+  if (bVar6) {
+    G_Door_ProcessDamageEvent(eventParams->damageEvent);
   }
   g_damageProcessingScriptable = 0xffffffff;
   return;
@@ -1120,31 +1128,31 @@ LAB_141505aa0:
 
 void __cdecl
 ScriptableSv_GetInstanceIndexCallback
-          (ScriptableContext param_1,uint param_2,ScriptableLinkType param_3,uint *param_4)
+          (ScriptableContext context,uint id,ScriptableLinkType type,uint *outScriptableIndex)
 
 {
   uint uVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
-  if (param_4 == (uint *)0x0) {
+  if (outScriptableIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                        ,0x243,ASSERT_TYPE_ASSERT,"( outScriptableIndex )","%s");
   }
-  if (param_3 == SCRIPTABLE_LINK_ENTITY) {
-    pgVar2 = G_GetGEntity(param_2);
-    uVar1 = ScriptableSv_GetScriptableIndexForEntity(pgVar2);
-    *param_4 = uVar1;
+  if (type == SCRIPTABLE_LINK_ENTITY) {
+    ent = G_GetGEntity(id);
+    uVar1 = ScriptableSv_GetScriptableIndexForEntity(ent);
+    *outScriptableIndex = uVar1;
   }
   else {
-    if (param_3 != SCRIPTABLE_LINK_NONE) {
+    if (type != SCRIPTABLE_LINK_NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                          ,0x244,ASSERT_TYPE_ASSERT,
                          "( type == SCRIPTABLE_LINK_ENTITY || type == SCRIPTABLE_LINK_NONE )","%s");
     }
     ScriptableCommon_AssertCountsInitialized();
-    if (g_scriptableWorldCounts.serverInstanceCount <= param_2) {
+    if (g_scriptableWorldCounts.serverInstanceCount <= id) {
       ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
@@ -1154,7 +1162,7 @@ ScriptableSv_GetInstanceIndexCallback
                          "id doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                         );
     }
-    *param_4 = param_2;
+    *outScriptableIndex = id;
   }
   return;
 }
@@ -1178,18 +1186,18 @@ ScriptableSv_GetInstanceIndexCallback
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-ScriptableSv_GetDefCallback(ScriptableContext param_1,uint param_2,ScriptableDef **param_3)
+ScriptableSv_GetDefCallback(ScriptableContext context,uint scriptableIndex,ScriptableDef **outDef)
 
 {
   ScriptableInstanceContext *pSVar1;
   
-  if (param_3 == (ScriptableDef **)0x0) {
+  if (outDef == (ScriptableDef **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                        ,599,ASSERT_TYPE_ASSERT,"(outDef)","%s");
   }
-  pSVar1 = ScriptableSv_GetInstanceCommonContext(param_2);
-  *param_3 = *(ScriptableDef **)pSVar1;
+  pSVar1 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  *outDef = *(ScriptableDef **)pSVar1;
   return;
 }
 
@@ -1198,18 +1206,18 @@ ScriptableSv_GetDefCallback(ScriptableContext param_1,uint param_2,ScriptableDef
 
 void __cdecl
 ScriptableSv_GetOriginAnglesCallback
-          (ScriptableContext param_1,uint param_2,vec3_t *param_3,vec3_t *param_4)
+          (ScriptableContext context,uint scriptableIndex,vec3_t *outOrigin,vec3_t *outAngles)
 
 {
   ScriptableInstanceContext *pSVar1;
   
-  pSVar1 = ScriptableSv_GetInstanceCommonContext(param_2);
-  param_3->v[0] = *(float *)&pSVar1->field_0x20;
-  param_3->v[1] = *(float *)&pSVar1->field_0x24;
-  param_3->v[2] = *(float *)&pSVar1->field_0x28;
-  param_4->v[0] = *(float *)&pSVar1->field_0x2c;
-  param_4->v[1] = *(float *)&pSVar1->field_0x30;
-  param_4->v[2] = *(float *)&pSVar1->field_0x34;
+  pSVar1 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  outOrigin->v[0] = *(float *)&pSVar1->field_0x20;
+  outOrigin->v[1] = *(float *)&pSVar1->field_0x24;
+  outOrigin->v[2] = *(float *)&pSVar1->field_0x28;
+  outAngles->v[0] = *(float *)&pSVar1->field_0x2c;
+  outAngles->v[1] = *(float *)&pSVar1->field_0x30;
+  outAngles->v[2] = *(float *)&pSVar1->field_0x34;
   return;
 }
 
@@ -1245,53 +1253,54 @@ ScriptableSv_GetOriginAnglesCallback
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-ScriptableSv_GetAbsBoundsCallback(ScriptableContext param_1,uint param_2,Bounds *param_3)
+ScriptableSv_GetAbsBoundsCallback(ScriptableContext context,uint scriptableIndex,Bounds *bounds)
 
 {
-  ScriptableInstanceContextSecure *pSVar1;
-  XModel *pXVar2;
-  gentity_s *pgVar3;
-  DObj *pDVar4;
-  float fVar5;
+  ScriptableInstanceContextSecure *instanceContext;
+  XModel *pXVar1;
+  gentity_s *ent;
+  DObj *pDVar2;
+  float fVar3;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   vec4_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_3 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                        ,0x269,ASSERT_TYPE_ASSERT,"( bounds )","%s");
   }
-  pSVar1 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(param_2);
-  pXVar2 = BG_XCompositeModel_GetScriptableModel(pSVar1);
-  if (pXVar2 == (XModel *)0x0) {
-    pgVar3 = ScriptableSv_GetEntity(param_2);
-    pDVar4 = Com_GetServerDObjForEnt(pgVar3);
-    if ((pDVar4 != (DObj *)0x0) && (pDVar4->numModels != '\0')) {
-      pXVar2 = *pDVar4->models;
+  instanceContext =
+       (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  pXVar1 = BG_XCompositeModel_GetScriptableModel(instanceContext);
+  if (pXVar1 == (XModel *)0x0) {
+    ent = ScriptableSv_GetEntity(scriptableIndex);
+    pDVar2 = Com_GetServerDObjForEnt(ent);
+    if ((pDVar2 != (DObj *)0x0) && (pDVar2->numModels != '\0')) {
+      pXVar1 = *pDVar2->models;
     }
   }
-  if (pXVar2 == (XModel *)0x0) {
-    fVar5 = 1.0;
-    (param_3->midPoint).v[0] = (pSVar1->origin).v[0];
-    (param_3->midPoint).v[1] = (pSVar1->origin).v[1];
-    (param_3->midPoint).v[2] = (pSVar1->origin).v[2];
-    (param_3->halfSize).v[0] = 1.0;
-    (param_3->halfSize).v[1] = 1.0;
+  if (pXVar1 == (XModel *)0x0) {
+    fVar3 = 1.0;
+    (bounds->midPoint).v[0] = (instanceContext->origin).v[0];
+    (bounds->midPoint).v[1] = (instanceContext->origin).v[1];
+    (bounds->midPoint).v[2] = (instanceContext->origin).v[2];
+    (bounds->halfSize).v[0] = 1.0;
+    (bounds->halfSize).v[1] = 1.0;
   }
   else {
-    AnglesToQuat(&pSVar1->angles,&local_38);
-    QuatTransform(&local_38,&(pXVar2->bounds).midPoint,&local_48);
-    (param_3->midPoint).v[0] = local_48.v[0] + (pSVar1->origin).v[0];
-    (param_3->midPoint).v[1] = local_48.v[1] + (pSVar1->origin).v[1];
-    (param_3->midPoint).v[2] = local_48.v[2] + (pSVar1->origin).v[2];
-    (param_3->halfSize).v[0] = (pXVar2->bounds).halfSize.v[0];
-    (param_3->halfSize).v[1] = (pXVar2->bounds).halfSize.v[1];
-    fVar5 = (pXVar2->bounds).halfSize.v[2];
+    AnglesToQuat(&instanceContext->angles,&local_38);
+    QuatTransform(&local_38,&(pXVar1->bounds).midPoint,&local_48);
+    (bounds->midPoint).v[0] = local_48.v[0] + (instanceContext->origin).v[0];
+    (bounds->midPoint).v[1] = local_48.v[1] + (instanceContext->origin).v[1];
+    (bounds->midPoint).v[2] = local_48.v[2] + (instanceContext->origin).v[2];
+    (bounds->halfSize).v[0] = (pXVar1->bounds).halfSize.v[0];
+    (bounds->halfSize).v[1] = (pXVar1->bounds).halfSize.v[1];
+    fVar3 = (pXVar1->bounds).halfSize.v[2];
   }
-  (param_3->halfSize).v[2] = fVar5;
+  (bounds->halfSize).v[2] = fVar3;
   return;
 }
 
@@ -1332,9 +1341,9 @@ ScriptableSv_GetAbsBoundsCallback(ScriptableContext param_1,uint param_2,Bounds 
 
 void __cdecl
 ScriptableSv_RadiusDamageCallback
-          (ScriptableContext param_1,uint param_2,uint param_3,uint param_4,vec3_t *param_5,
-          vec3_t *param_6,int param_7,Weapon *param_8,int param_9,int param_10,float param_11,
-          float param_12,float param_13)
+          (ScriptableContext context,uint scriptableIndex,uint inflictorEntNum,uint attackerEntNum,
+          vec3_t *startPos,vec3_t *hitPos,int mod,Weapon *weapon,int isAlternate,int damagePoints,
+          float explosionOuterDamage,float explosionInnerDamage,float explosionRadius)
 
 {
   entityType_s eVar1;
@@ -1342,44 +1351,44 @@ ScriptableSv_RadiusDamageCallback
   uint uVar3;
   uint uVar4;
   ScriptableInstanceContext *pSVar5;
-  gentity_s *pgVar6;
-  gentity_s *pgVar7;
+  gentity_s *ent;
+  gentity_s *attacker;
   undefined1 auStackY_148 [32];
   uint local_108 [4];
   ScriptableDamageEvent local_f8;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (0x7ff < param_3) {
+  if (0x7ff < inflictorEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                        ,0x28f,ASSERT_TYPE_ASSERT,
                        "(unsigned)( inflictorEntNum ) < (unsigned)( ( 2048 ) )",
                        "inflictorEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < param_4) {
+  if (0x7ff < attackerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                        ,0x290,ASSERT_TYPE_ASSERT,
                        "(unsigned)( attackerEntNum ) < (unsigned)( ( 2048 ) )",
                        "attackerEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar6 = g_entities + param_3;
-  pgVar7 = g_entities + param_4;
-  uVar3 = ScriptableSv_GetScriptableIndexForEntity(pgVar6);
+  ent = g_entities + inflictorEntNum;
+  attacker = g_entities + attackerEntNum;
+  uVar3 = ScriptableSv_GetScriptableIndexForEntity(ent);
   if (uVar3 != 0xffffffff) {
     ScriptableCommon_AssertCountsInitialized();
     uVar3 = g_scriptableWorldCounts.runtimeInstanceCount;
-    uVar4 = ScriptableSv_GetScriptableIndexForEntity(pgVar6);
+    uVar4 = ScriptableSv_GetScriptableIndexForEntity(ent);
     if (uVar3 <= uVar4) {
-      if (pgVar6 == (gentity_s *)0x0) {
+      if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                            ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      eVar1 = (pgVar6->s).eType;
+      eVar1 = (ent->s).eType;
       if (((eVar1 - ET_PLAYER & 0xffed) != 0) || (eVar1 == ET_ITEM)) {
-        bVar2 = ScriptableSv_TryGetIndexForEntity(pgVar6,local_108);
+        bVar2 = ScriptableSv_TryGetIndexForEntity(ent,local_108);
         if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
@@ -1394,7 +1403,7 @@ ScriptableSv_RadiusDamageCallback
                              ,0x29e,ASSERT_TYPE_ASSERT,"( inflictorDef )","%s");
         }
         if ((*(uint *)(*(longlong *)pSVar5 + 0x10) >> 0xc & 1) == 0) {
-          pSVar5 = ScriptableSv_GetInstanceCommonContext(param_2);
+          pSVar5 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
           if (*(longlong *)pSVar5 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
@@ -1409,47 +1418,47 @@ ScriptableSv_RadiusDamageCallback
   }
   local_f8.context = SBL_CONTEXT_SERVER;
   local_f8.callbacks = ScriptableSv_GetCallbackTable();
-  pSVar5 = ScriptableSv_GetInstanceCommonContext(param_2);
+  pSVar5 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
   local_f8.def = *(ScriptableDef **)pSVar5;
-  local_f8.scriptableIndex = param_2;
-  local_f8.inflictorEntNum = param_3;
-  ScriptableSv_TryGetIndexForEntity(pgVar6,&local_f8.inflictorScriptableIndex);
-  local_f8.start.v[0] = param_5->v[0];
-  local_f8.start.v[1] = param_5->v[1];
-  local_f8.start.v[2] = param_5->v[2];
+  local_f8.scriptableIndex = scriptableIndex;
+  local_f8.inflictorEntNum = inflictorEntNum;
+  ScriptableSv_TryGetIndexForEntity(ent,&local_f8.inflictorScriptableIndex);
+  local_f8.start.v[0] = startPos->v[0];
+  local_f8.start.v[1] = startPos->v[1];
+  local_f8.start.v[2] = startPos->v[2];
   local_f8.partName = 0;
-  local_f8.end.v[1] = param_6->v[1];
-  local_f8.end.v[0] = param_6->v[0];
-  local_f8.weapon.weaponIdx = param_8->weaponIdx;
-  local_f8.weapon.stickerIndices[0] = param_8->stickerIndices[0];
-  local_f8.weapon.stickerIndices[1] = param_8->stickerIndices[1];
-  local_f8.weapon.stickerIndices[2] = param_8->stickerIndices[2];
-  local_f8.weapon._8_8_ = *(undefined8 *)(param_8->stickerIndices + 3);
-  local_f8.weapon.weaponAttachments._2_8_ = *(undefined8 *)(param_8->weaponAttachments + 2);
-  local_f8.weapon._24_8_ = *(undefined8 *)(param_8->weaponAttachments + 10);
+  local_f8.end.v[1] = hitPos->v[1];
+  local_f8.end.v[0] = hitPos->v[0];
+  local_f8.weapon.weaponIdx = weapon->weaponIdx;
+  local_f8.weapon.stickerIndices[0] = weapon->stickerIndices[0];
+  local_f8.weapon.stickerIndices[1] = weapon->stickerIndices[1];
+  local_f8.weapon.stickerIndices[2] = weapon->stickerIndices[2];
+  local_f8.weapon._8_8_ = *(undefined8 *)(weapon->stickerIndices + 3);
+  local_f8.weapon.weaponAttachments._2_8_ = *(undefined8 *)(weapon->weaponAttachments + 2);
+  local_f8.weapon._24_8_ = *(undefined8 *)(weapon->weaponAttachments + 10);
   local_f8.weapon.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(param_8->attachmentVariationIndices + 0x15);
-  local_f8.end.v[2] = param_6->v[2];
-  local_f8.mod = param_7;
+       *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+  local_f8.end.v[2] = hitPos->v[2];
+  local_f8.mod = mod;
   local_f8.weapon.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(param_8->attachmentVariationIndices + 5);
+       *(undefined8 *)(weapon->attachmentVariationIndices + 5);
   local_f8.weapon.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(param_8->attachmentVariationIndices + 0xd);
-  local_f8.damage = param_10;
-  local_f8.weapon.weaponCamo = param_8->weaponCamo;
-  local_f8.weapon.weaponLootId = param_8->weaponLootId;
-  local_f8.weapon.scopeVariation = param_8->scopeVariation;
-  local_f8.weapon.visualAttachmentHighAddr = param_8->visualAttachmentHighAddr;
-  local_f8.explosionOuterDamage = param_11;
-  local_f8.explosionRadius = param_13;
-  local_f8.explosionInnerDamage = param_12;
+       *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+  local_f8.damage = damagePoints;
+  local_f8.weapon.weaponCamo = weapon->weaponCamo;
+  local_f8.weapon.weaponLootId = weapon->weaponLootId;
+  local_f8.weapon.scopeVariation = weapon->scopeVariation;
+  local_f8.weapon.visualAttachmentHighAddr = weapon->visualAttachmentHighAddr;
+  local_f8.explosionOuterDamage = explosionOuterDamage;
+  local_f8.explosionRadius = explosionRadius;
+  local_f8.explosionInnerDamage = explosionInnerDamage;
   local_f8.dFlags = 5;
   local_f8.modelIndex = 0;
-  local_f8.isAlternate = param_9;
-  local_f8.inflictorEntState = &pgVar6->s;
-  local_f8.attackerEntNum = param_4;
-  local_f8.attackerEntState = &pgVar7->s;
-  ScriptableSv_UpdateDamageOwner(param_2,pgVar7);
+  local_f8.isAlternate = isAlternate;
+  local_f8.inflictorEntState = &ent->s;
+  local_f8.attackerEntNum = attackerEntNum;
+  local_f8.attackerEntState = &attacker->s;
+  ScriptableSv_UpdateDamageOwner(scriptableIndex,attacker);
   ScriptableBg_ProcessDamageEvent(&local_f8);
   return;
 }
@@ -1480,22 +1489,22 @@ ScriptableSv_RadiusDamageCallback
 
 uint __cdecl
 ScriptableSv_AreaScriptables
-          (ScriptableContext param_1,Bounds *param_2,uint *param_3,ScriptableLinkType *param_4,
-          vec3_t *param_5,uint param_6)
+          (ScriptableContext context,Bounds *bounds,uint *objectIdList,ScriptableLinkType *typeList,
+          vec3_t *closestPoints,uint maxcount)
 
 {
   ushort uVar1;
   uint uVar2;
   Physics_RefSystem PVar3;
-  hknpShape *phVar4;
-  HavokPhysics_CollisionQueryResult *this;
-  ScriptableInstanceContext *pSVar5;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
+  hknpShape *shape;
+  HavokPhysics_CollisionQueryResult *result;
+  ScriptableInstanceContext *pSVar4;
+  hkMemoryAllocator *phVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  int hitId;
   ulonglong uVar8;
-  int iVar9;
-  ulonglong uVar10;
-  float fVar11;
+  float maxDistance;
   undefined1 auStackY_2b8 [32];
   undefined1 local_278 [16];
   undefined4 local_268;
@@ -1510,32 +1519,32 @@ ScriptableSv_AreaScriptables
   
   local_218 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  phVar4 = Physics_CreateShapeSphere(&vec3_origin,(param_2->halfSize).v[0],local_208,0x1b0);
+  shape = Physics_CreateShapeSphere(&vec3_origin,(bounds->halfSize).v[0],local_208,0x1b0);
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies((HavokPhysics_IgnoreBodies *)local_278,0,0);
   HavokPhysics_IgnoreBodies::SetIgnoreRefs((HavokPhysics_IgnoreBodies *)local_278,-0x105);
   local_240.contents = -1;
-  fVar11 = 0.0;
+  maxDistance = 0.0;
   local_240.collisionBuffer = 0.0;
-  uVar8 = 0;
   uVar7 = 0;
+  uVar6 = 0;
   local_240.nonBrushShape = (hknpShape *)0x0;
   local_240.phaseSelection = All;
   local_240.simplify = true;
   local_240.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_278;
-  this = Physics_AllocateCollisionQueryResult
-                   (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ALL);
+  result = Physics_AllocateCollisionQueryResult
+                     (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ALL);
   Physics_GetClosestPoints
-            (PHYSICS_WORLD_ID_FIRST,phVar4,&param_2->midPoint,&quat_identity,fVar11,&local_240,this)
-  ;
-  HavokPhysics_CollisionQueryResult::SortResults(this);
-  uVar2 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-  uVar10 = uVar8;
+            (PHYSICS_WORLD_ID_FIRST,shape,&bounds->midPoint,&quat_identity,maxDistance,&local_240,
+             result);
+  HavokPhysics_CollisionQueryResult::SortResults(result);
+  uVar2 = HavokPhysics_CollisionQueryResult::GetNumHits(result);
+  uVar8 = uVar7;
   if (uVar2 != 0) {
     do {
-      uVar7 = (uint)uVar8;
-      if (param_6 <= uVar7) break;
-      iVar9 = (int)uVar10;
-      uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitBodyId(this,iVar9);
+      uVar6 = (uint)uVar7;
+      if (maxcount <= uVar6) break;
+      hitId = (int)uVar8;
+      uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitBodyId(result,hitId);
       if ((uVar2 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
@@ -1552,41 +1561,41 @@ ScriptableSv_AreaScriptables
         }
         uVar2 = ScriptableSv_GetScriptableIndexForEntity(g_entities + uVar1);
         if (uVar2 != 0xffffffff) {
-          param_4[uVar8] = SCRIPTABLE_LINK_ENTITY;
-          param_3[uVar8] = (uint)uVar1;
+          typeList[uVar7] = SCRIPTABLE_LINK_ENTITY;
+          objectIdList[uVar7] = (uint)uVar1;
 LAB_1415045c1:
           HavokPhysics_CollisionQueryResult::GetClosestPointHitHitPosition
-                    (this,iVar9,param_5 + uVar8);
-          uVar8 = (ulonglong)(uVar7 + 1);
+                    (result,hitId,closestPoints + uVar7);
+          uVar7 = (ulonglong)(uVar6 + 1);
         }
       }
       else if (PVar3 == Physics_RefSystem_Scriptable) {
-        pSVar5 = ScriptableSv_GetInstanceCommonContext(uVar2 & 0x3fffff);
-        if (pSVar5->field_0x5f == '\0') {
-          param_4[uVar8] = SCRIPTABLE_LINK_NONE;
-          param_3[uVar8] = uVar2 & 0x3fffff;
+        pSVar4 = ScriptableSv_GetInstanceCommonContext(uVar2 & 0x3fffff);
+        if (pSVar4->field_0x5f == '\0') {
+          typeList[uVar7] = SCRIPTABLE_LINK_NONE;
+          objectIdList[uVar7] = uVar2 & 0x3fffff;
           goto LAB_1415045c1;
         }
       }
-      uVar7 = (uint)uVar8;
-      uVar2 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-      uVar10 = (ulonglong)(iVar9 + 1U);
-    } while (iVar9 + 1U < uVar2);
+      uVar6 = (uint)uVar7;
+      uVar2 = HavokPhysics_CollisionQueryResult::GetNumHits(result);
+      uVar8 = (ulonglong)(hitId + 1U);
+    } while (hitId + 1U < uVar2);
   }
-  Physics_FreeCollisionQueryResult(this);
-  phVar6 = hkMemHeapAllocator();
+  Physics_FreeCollisionQueryResult(result);
+  phVar5 = hkMemHeapAllocator();
   local_258 = 0;
   if (-1 < (int)local_254) {
-    hkMemoryAllocator::bufFree2(phVar6,local_260,4,local_254 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar5,local_260,4,local_254 & 0x3fffffff);
   }
   local_260 = (void *)0x0;
   local_254 = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
+  phVar5 = hkMemHeapAllocator();
   local_268 = 0;
   if (-1 < (int)local_264) {
-    hkMemoryAllocator::bufFree2(phVar6,(void *)local_278._8_8_,8,local_264 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar5,(void *)local_278._8_8_,8,local_264 & 0x3fffffff);
   }
-  return uVar7;
+  return uVar6;
 }
 
 
@@ -1609,39 +1618,39 @@ LAB_1415045c1:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableSv_DevDestroyEverything(uint param_1)
+void __cdecl ScriptableSv_DevDestroyEverything(uint maxDamage)
 
 {
   bool bVar1;
   int iVar2;
   ScriptableInstanceContext *pSVar3;
-  uint uVar4;
+  uint scriptableIndex;
   
-  if (param_1 != 0) {
+  if (maxDamage != 0) {
     ScriptableCommon_AssertCountsInitialized();
-    uVar4 = g_scriptableWorldCounts.runtimeInstanceCount;
+    scriptableIndex = g_scriptableWorldCounts.runtimeInstanceCount;
     ScriptableCommon_AssertCountsInitialized();
-    if (uVar4 < g_scriptableWorldCounts.serverInstanceCount) {
+    if (scriptableIndex < g_scriptableWorldCounts.serverInstanceCount) {
       do {
-        bVar1 = ScriptableSv_GetInstanceInUse(uVar4);
+        bVar1 = ScriptableSv_GetInstanceInUse(scriptableIndex);
         if (bVar1) {
-          iVar2 = ScriptableSv_IsServerInstance(uVar4);
+          iVar2 = ScriptableSv_IsServerInstance(scriptableIndex);
           if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_damage.cpp"
                                ,0x34a,ASSERT_TYPE_ASSERT,
                                "( ScriptableSv_IsServerInstance( scriptableIndex ) )","%s");
           }
-          pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar4);
+          pSVar3 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
           if ((byte)pSVar3->field_0x5f < 2) {
-            pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar4);
-            ScriptableSv_Damage(g_entities,g_entities,uVar4,(vec3_t *)&pSVar3->field_0x20,
-                                (vec3_t *)0x0,0,&NULL_WEAPON,0,0,param_1,0,0);
+            pSVar3 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+            ScriptableSv_Damage(g_entities,g_entities,scriptableIndex,(vec3_t *)&pSVar3->field_0x20,
+                                (vec3_t *)0x0,0,&NULL_WEAPON,0,0,maxDamage,0,0);
           }
         }
-        uVar4 = uVar4 + 1;
+        scriptableIndex = scriptableIndex + 1;
         ScriptableCommon_AssertCountsInitialized();
-      } while (uVar4 < g_scriptableWorldCounts.serverInstanceCount);
+      } while (scriptableIndex < g_scriptableWorldCounts.serverInstanceCount);
     }
     Com_Printf(0xf,"ScriptableSv_DevDestroyEverything: Applied %i\n");
   }

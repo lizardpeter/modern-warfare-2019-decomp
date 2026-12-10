@@ -4,13 +4,13 @@
 // global s_gFrontEndSceneData 1491b6034 HighGlobal BgScriptedCameraFadeState (4)
 // global s_gFrontEndSceneData 1491b6044 HighGlobal int (4)
 
-void __cdecl G_FrontEndScene_Init(bool param_1)
+void __cdecl G_FrontEndScene_Init(bool isFrontEnd)
 
 {
   memset(&s_gFrontEndSceneData,0,0xc4);
   s_gFrontEndSceneData.m_cameraState.m_fadeTarget = VISIBLE;
   s_gFrontEndSceneData.m_cameraState.m_fovTarget = 0x41;
-  if (param_1) {
+  if (isFrontEnd) {
     CG_FrontEndScene_GetActiveSectionNameAndParam
               (s_gFrontEndSceneData.m_activeSectionName,0x40,
                &s_gFrontEndSceneData.m_activeSectionParam);
@@ -79,12 +79,12 @@ uint __cdecl G_FrontEndScene_GetActiveSectionParam(void)
 // global s_gFrontEndSceneData 1491b6038 HighGlobal int (4)
 
 void __cdecl
-G_FrontEndScene_SetCameraFade(BgScriptedCameraFadeState param_1,int param_2,int param_3)
+G_FrontEndScene_SetCameraFade(BgScriptedCameraFadeState targetState,int startTime,int endTime)
 
 {
-  s_gFrontEndSceneData.m_cameraState.m_fadeTarget = param_1;
-  s_gFrontEndSceneData.m_cameraState.m_fadeStartTime = param_2;
-  s_gFrontEndSceneData.m_cameraState.m_fadeEndTime = param_3;
+  s_gFrontEndSceneData.m_cameraState.m_fadeTarget = targetState;
+  s_gFrontEndSceneData.m_cameraState.m_fadeStartTime = startTime;
+  s_gFrontEndSceneData.m_cameraState.m_fadeEndTime = endTime;
   return;
 }
 
@@ -92,13 +92,13 @@ G_FrontEndScene_SetCameraFade(BgScriptedCameraFadeState param_1,int param_2,int 
 // 140A3E460  G_FrontEndScene_SetCameraFov  (game/g_frontend_scene.cpp:70)
 // global s_gFrontEndSceneData 1491b6040 HighGlobal int (4)
 
-void __cdecl G_FrontEndScene_SetCameraFov(int param_1,int param_2,int param_3)
+void __cdecl G_FrontEndScene_SetCameraFov(int targetFov,int startTime,int endtime)
 
 {
   s_gFrontEndSceneData.m_cameraState.m_fovSource = s_gFrontEndSceneData.m_cameraState.m_fovTarget;
-  s_gFrontEndSceneData.m_cameraState.m_fovTarget = param_1;
-  s_gFrontEndSceneData.m_cameraState.m_fovStartTime = param_2;
-  s_gFrontEndSceneData.m_cameraState.m_fovEndTime = param_3;
+  s_gFrontEndSceneData.m_cameraState.m_fovTarget = targetFov;
+  s_gFrontEndSceneData.m_cameraState.m_fovStartTime = startTime;
+  s_gFrontEndSceneData.m_cameraState.m_fovEndTime = endtime;
   return;
 }
 
@@ -107,18 +107,20 @@ void __cdecl G_FrontEndScene_SetCameraFov(int param_1,int param_2,int param_3)
 // global s_gFrontEndSceneData 1491b6050 HighGlobal undefined8 (8)
 // global s_gFrontEndSceneData 1491b6068 HighGlobal int (4)
 
-void __cdecl G_FrontEndScene_SetCameraCharacters(bool *param_1,int param_2)
+void __cdecl G_FrontEndScene_SetCameraCharacters(bool *requiredCharacters,int activateTime)
 
 {
-  if (param_1 == (bool *)0x0) {
+  if (requiredCharacters == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_frontend_scene.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"( requiredCharacters )","%s");
   }
-  s_gFrontEndSceneData.m_cameraState.m_requiredCharacters._0_8_ = *(undefined8 *)param_1;
-  s_gFrontEndSceneData.m_cameraState.m_requiredCharacters._8_8_ = *(undefined8 *)(param_1 + 8);
-  s_gFrontEndSceneData.m_cameraState.m_requiredCharacters._16_8_ = *(undefined8 *)(param_1 + 0x10);
-  s_gFrontEndSceneData.m_cameraState.m_requiredCharacersTime = param_2;
+  s_gFrontEndSceneData.m_cameraState.m_requiredCharacters._0_8_ = *(undefined8 *)requiredCharacters;
+  s_gFrontEndSceneData.m_cameraState.m_requiredCharacters._8_8_ =
+       *(undefined8 *)(requiredCharacters + 8);
+  s_gFrontEndSceneData.m_cameraState.m_requiredCharacters._16_8_ =
+       *(undefined8 *)(requiredCharacters + 0x10);
+  s_gFrontEndSceneData.m_cameraState.m_requiredCharacersTime = activateTime;
   return;
 }
 
@@ -127,12 +129,13 @@ void __cdecl G_FrontEndScene_SetCameraCharacters(bool *param_1,int param_2)
 // global s_gFrontEndSceneData 1491b60ac HighGlobal bool (1)
 // global s_gFrontEndSceneData 1491b60b0 HighGlobal int (4)
 
-void __cdecl G_FrontEndScene_SetCameraCinematicPlayback(char *param_1,bool param_2,int param_3)
+void __cdecl
+G_FrontEndScene_SetCameraCinematicPlayback(char *binkName,bool isLooping,int activateTime)
 
 {
-  Core_strcpy(s_gFrontEndSceneData.m_cameraState.m_cinematicPlaybackName,0x40,param_1);
-  s_gFrontEndSceneData.m_cameraState.m_cinematicPlaybackLooping = param_2;
-  s_gFrontEndSceneData.m_cameraState.m_cinematicPlaybackTime = param_3;
+  Core_strcpy(s_gFrontEndSceneData.m_cameraState.m_cinematicPlaybackName,0x40,binkName);
+  s_gFrontEndSceneData.m_cameraState.m_cinematicPlaybackLooping = isLooping;
+  s_gFrontEndSceneData.m_cameraState.m_cinematicPlaybackTime = activateTime;
   return;
 }
 

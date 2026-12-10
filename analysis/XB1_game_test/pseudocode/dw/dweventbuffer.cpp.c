@@ -45,7 +45,7 @@ void __thiscall dwEventBuffer::~dwEventBuffer(dwEventBuffer *this)
 
 // 1409AEE90  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdeventlog/bdeventinfo.h:19)
 
-void __cdecl bdEventInfo::operator_delete(void *param_1,void *param_2)
+void __cdecl bdEventInfo::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -138,7 +138,7 @@ LAB_1409aef2d:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __thiscall dwEventBuffer::Flush(dwEventBuffer *this,int param_1)
+int __thiscall dwEventBuffer::Flush(dwEventBuffer *this,int controllerIndex)
 
 {
   int *piVar1;
@@ -157,7 +157,7 @@ int __thiscall dwEventBuffer::Flush(dwEventBuffer *this,int param_1)
   bVar9 = false;
   local_res8 = 0;
   pDVar6 = DWServicesAccess::GetInstance();
-  bVar5 = DWServicesAccess::isReady(pDVar6,param_1);
+  bVar5 = DWServicesAccess::isReady(pDVar6,controllerIndex);
   if ((this->m_eventInfos == (bdEventInfo *)0x0) || (this->m_eventCount == '\0')) {
     bVar4 = false;
   }
@@ -166,7 +166,7 @@ int __thiscall dwEventBuffer::Flush(dwEventBuffer *this,int param_1)
   }
   if ((bVar5) && (bVar4)) {
     pDVar6 = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetEventLog(pDVar6,param_1);
+    this_00 = DWServicesAccess::GetEventLog(pDVar6,controllerIndex);
     bVar7 = DWEventLog::recordEventsMixed
                       (this_00,(bdEventInfo *)&local_res8,(uint)this->m_eventInfos,
                        (bdEventLogID *)(ulonglong)this->m_eventCount);
@@ -202,8 +202,7 @@ LAB_1409af00f:
 
 // 1409AF170  Init  (dw/dweventbuffer.cpp:69)
 
-void __thiscall
-dwEventBuffer::Init(dwEventBuffer *this,uchar *param_1,ulong64 param_2,uchar param_3)
+void __thiscall dwEventBuffer::Init(dwEventBuffer *this,uchar *buffer,ulong64 len,uchar eventCount)
 
 {
   bdEventInfo *pbVar1;
@@ -222,21 +221,21 @@ dwEventBuffer::Init(dwEventBuffer *this,uchar *param_1,ulong64 param_2,uchar par
     this->m_end = (uchar *)0x0;
     this->m_eventCount = '\0';
   }
-  if (param_1 != (uchar *)0x0) {
-    this->m_eventInfos = (bdEventInfo *)param_1;
-    this->m_buffer = param_1 + (ulonglong)param_3 * 0x48;
-    this->m_end = param_1 + param_2;
+  if (buffer != (uchar *)0x0) {
+    this->m_eventInfos = (bdEventInfo *)buffer;
+    this->m_buffer = buffer + (ulonglong)eventCount * 0x48;
+    this->m_end = buffer + len;
     this->m_eventCount = '\0';
-    if (param_1 < param_1 + (ulonglong)param_3 * 0x48) {
+    if (buffer < buffer + (ulonglong)eventCount * 0x48) {
       do {
-        if ((bdEventInfo *)param_1 != (bdEventInfo *)0x0) {
-          bdEventInfo::bdEventInfo((bdEventInfo *)param_1);
+        if ((bdEventInfo *)buffer != (bdEventInfo *)0x0) {
+          bdEventInfo::bdEventInfo((bdEventInfo *)buffer);
         }
-        param_1 = (uchar *)((longlong)param_1 + 0x48);
-      } while (param_1 < (bdEventInfo *)this->m_buffer);
-      param_1 = (uchar *)this->m_eventInfos;
+        buffer = (uchar *)((longlong)buffer + 0x48);
+      } while (buffer < (bdEventInfo *)this->m_buffer);
+      buffer = (uchar *)this->m_eventInfos;
     }
-    ((bdEventInfo *)param_1)->m_isBinary = true;
+    ((bdEventInfo *)buffer)->m_isBinary = true;
     this->m_eventInfos->m_category = 0;
     this->m_eventInfos->m_eventDesc = this->m_buffer;
     this->m_eventInfos->m_length = *(int *)&this->m_end - *(int *)&this->m_buffer;

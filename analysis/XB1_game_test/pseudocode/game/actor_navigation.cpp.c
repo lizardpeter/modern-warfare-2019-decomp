@@ -16,48 +16,47 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1411C8450  Path_Get3DPathDir  (game/actor_navigation.cpp:113)
 
-float __cdecl Path_Get3DPathDir(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+float __cdecl Path_Get3DPathDir(vec3_t *delta,vec3_t *vFrom,vec3_t *vTo)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar2 = param_3->v[0];
-  fVar1 = param_2->v[0];
-  param_1->v[0] = fVar2 - fVar1;
-  param_1->v[1] = param_3->v[1] - param_2->v[1];
-  param_1->v[2] = param_3->v[2] - param_2->v[2];
+  fVar2 = vTo->v[0];
+  fVar1 = vFrom->v[0];
+  delta->v[0] = fVar2 - fVar1;
+  delta->v[1] = vTo->v[1] - vFrom->v[1];
+  delta->v[2] = vTo->v[2] - vFrom->v[2];
   if (((uint)(fVar2 - fVar1) & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x7a,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( delta[0] ) )","%s");
   }
-  if (((uint)param_1->v[1] & 0x7f800000) == 0x7f800000) {
+  if (((uint)delta->v[1] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x7b,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( delta[1] ) )","%s");
   }
-  if (((uint)param_1->v[2] & 0x7f800000) == 0x7f800000) {
+  if (((uint)delta->v[2] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x7c,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( delta[2] ) )","%s");
   }
-  if (((param_1->v[0] == 0.0) && (param_1->v[1] == 0.0)) && (param_1->v[2] == 0.0)) {
+  if (((delta->v[0] == 0.0) && (delta->v[1] == 0.0)) && (delta->v[2] == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(delta[0] || delta[1] || delta[2])","%s");
   }
-  fVar2 = SQRT(param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-               param_1->v[2] * param_1->v[2]);
+  fVar2 = SQRT(delta->v[0] * delta->v[0] + delta->v[1] * delta->v[1] + delta->v[2] * delta->v[2]);
   if (fVar2 <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(fDist > 0)","%s");
   }
   fVar1 = 1.0 / fVar2;
-  param_1->v[0] = fVar1 * param_1->v[0];
-  param_1->v[2] = fVar1 * param_1->v[2];
-  param_1->v[1] = fVar1 * param_1->v[1];
+  delta->v[0] = fVar1 * delta->v[0];
+  delta->v[2] = fVar1 * delta->v[2];
+  delta->v[1] = fVar1 * delta->v[1];
   return fVar2;
 }
 
@@ -82,35 +81,35 @@ float __cdecl Path_Get3DPathDir(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Path_LocalizePos(path_t *param_1,vec3_t *param_2)
+void __cdecl Path_LocalizePos(path_t *pPath,vec3_t *inOutPos)
 
 {
-  uint uVar1;
-  gentity_s *pgVar2;
-  int iVar3;
+  uint entityIndex;
+  gentity_s *pgVar1;
+  int iVar2;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   tmat33_t<vec3_t> local_68;
   tmat33_t<vec3_t> local_40;
   ulonglong local_18;
   
-  pgVar2 = g_entities;
+  pgVar1 = g_entities;
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1->parentIndex != 0) {
-    if (0x7ff < param_1->parentIndex) {
+  if (pPath->parentIndex != 0) {
+    if (0x7ff < pPath->parentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x8f,
                          ASSERT_TYPE_ASSERT,"(pPath->parentIndex < ( 2048 ))","%s");
     }
-    uVar1 = param_1->parentIndex;
-    iVar3 = G_IsEntityInUse(uVar1);
-    if (iVar3 != 0) {
-      local_78.v[0] = param_2->v[0] - pgVar2[uVar1].r.currentOrigin.v[0];
-      local_78.v[1] = param_2->v[1] - pgVar2[uVar1].r.currentOrigin.v[1];
-      local_78.v[2] = param_2->v[2] - pgVar2[uVar1].r.currentOrigin.v[2];
-      AnglesToAxis(&pgVar2[uVar1].r.currentAngles,&local_68);
+    entityIndex = pPath->parentIndex;
+    iVar2 = G_IsEntityInUse(entityIndex);
+    if (iVar2 != 0) {
+      local_78.v[0] = inOutPos->v[0] - pgVar1[entityIndex].r.currentOrigin.v[0];
+      local_78.v[1] = inOutPos->v[1] - pgVar1[entityIndex].r.currentOrigin.v[1];
+      local_78.v[2] = inOutPos->v[2] - pgVar1[entityIndex].r.currentOrigin.v[2];
+      AnglesToAxis(&pgVar1[entityIndex].r.currentAngles,&local_68);
       MatrixTranspose(&local_68,&local_40);
-      MatrixTransformVector(&local_78,&local_40,param_2);
+      MatrixTransformVector(&local_78,&local_40,inOutPos);
     }
   }
   return;
@@ -137,33 +136,33 @@ void __cdecl Path_LocalizePos(path_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Path_WorldifyPos(path_t *param_1,vec3_t *param_2)
+void __cdecl Path_WorldifyPos(path_t *pPath,vec3_t *inOutPos)
 
 {
-  uint uVar1;
-  gentity_s *pgVar2;
-  int iVar3;
+  uint entityIndex;
+  gentity_s *pgVar1;
+  int iVar2;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   tmat33_t<vec3_t> local_38;
   ulonglong local_10;
   
-  pgVar2 = g_entities;
+  pgVar1 = g_entities;
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1->parentIndex != 0) {
-    if (0x7ff < param_1->parentIndex) {
+  if (pPath->parentIndex != 0) {
+    if (0x7ff < pPath->parentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa3,
                          ASSERT_TYPE_ASSERT,"(pPath->parentIndex < ( 2048 ))","%s");
     }
-    uVar1 = param_1->parentIndex;
-    iVar3 = G_IsEntityInUse(uVar1);
-    if (iVar3 != 0) {
-      AnglesToAxis(&pgVar2[uVar1].r.currentAngles,&local_38);
-      MatrixTransformVector(param_2,&local_38,&local_48);
-      param_2->v[0] = local_48.v[0] + pgVar2[uVar1].r.currentOrigin.v[0];
-      param_2->v[1] = local_48.v[1] + pgVar2[uVar1].r.currentOrigin.v[1];
-      param_2->v[2] = local_48.v[2] + pgVar2[uVar1].r.currentOrigin.v[2];
+    entityIndex = pPath->parentIndex;
+    iVar2 = G_IsEntityInUse(entityIndex);
+    if (iVar2 != 0) {
+      AnglesToAxis(&pgVar1[entityIndex].r.currentAngles,&local_38);
+      MatrixTransformVector(inOutPos,&local_38,&local_48);
+      inOutPos->v[0] = local_48.v[0] + pgVar1[entityIndex].r.currentOrigin.v[0];
+      inOutPos->v[1] = local_48.v[1] + pgVar1[entityIndex].r.currentOrigin.v[1];
+      inOutPos->v[2] = local_48.v[2] + pgVar1[entityIndex].r.currentOrigin.v[2];
     }
   }
   return;
@@ -190,12 +189,12 @@ void __cdecl Path_WorldifyPos(path_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Path_LocalizeAngles(path_t *param_1,vec3_t *param_2)
+void __cdecl Path_LocalizeAngles(path_t *pPath,vec3_t *inOutAngles)
 
 {
-  uint uVar1;
-  gentity_s *pgVar2;
-  int iVar3;
+  uint entityIndex;
+  gentity_s *pgVar1;
+  int iVar2;
   undefined1 auStackY_e8 [32];
   tmat33_t<vec3_t> local_b8;
   tmat33_t<vec3_t> local_90;
@@ -203,22 +202,22 @@ void __cdecl Path_LocalizeAngles(path_t *param_1,vec3_t *param_2)
   tmat33_t<vec3_t> local_40;
   ulonglong local_18;
   
-  pgVar2 = g_entities;
+  pgVar1 = g_entities;
   local_18 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1->parentIndex != 0) {
-    if (0x7ff < param_1->parentIndex) {
+  if (pPath->parentIndex != 0) {
+    if (0x7ff < pPath->parentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xbd,
                          ASSERT_TYPE_ASSERT,"(pPath->parentIndex < ( 2048 ))","%s");
     }
-    uVar1 = param_1->parentIndex;
-    iVar3 = G_IsEntityInUse(uVar1);
-    if (iVar3 != 0) {
-      AnglesToAxis(&pgVar2[uVar1].r.currentAngles,&local_b8);
-      AnglesToAxis(param_2,&local_90);
+    entityIndex = pPath->parentIndex;
+    iVar2 = G_IsEntityInUse(entityIndex);
+    if (iVar2 != 0) {
+      AnglesToAxis(&pgVar1[entityIndex].r.currentAngles,&local_b8);
+      AnglesToAxis(inOutAngles,&local_90);
       MatrixInverse(&local_b8,&local_68);
       MatrixMultiply(&local_68,&local_90,&local_40);
-      AxisToAngles(&local_40,param_2);
+      AxisToAngles(&local_40,inOutAngles);
     }
   }
   return;
@@ -245,33 +244,33 @@ void __cdecl Path_LocalizeAngles(path_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Path_WorldifyAngles(path_t *param_1,vec3_t *param_2)
+void __cdecl Path_WorldifyAngles(path_t *pPath,vec3_t *inOutAngles)
 
 {
-  uint uVar1;
-  gentity_s *pgVar2;
-  int iVar3;
+  uint entityIndex;
+  gentity_s *pgVar1;
+  int iVar2;
   undefined1 auStackY_b8 [32];
   tmat33_t<vec3_t> local_88;
   tmat33_t<vec3_t> local_60;
   tmat33_t<vec3_t> local_38;
   ulonglong local_10;
   
-  pgVar2 = g_entities;
+  pgVar1 = g_entities;
   local_10 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1->parentIndex != 0) {
-    if (0x7ff < param_1->parentIndex) {
+  if (pPath->parentIndex != 0) {
+    if (0x7ff < pPath->parentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xd3,
                          ASSERT_TYPE_ASSERT,"(pPath->parentIndex < ( 2048 ))","%s");
     }
-    uVar1 = param_1->parentIndex;
-    iVar3 = G_IsEntityInUse(uVar1);
-    if (iVar3 != 0) {
-      AnglesToAxis(&pgVar2[uVar1].r.currentAngles,&local_88);
-      AnglesToAxis(param_2,&local_60);
+    entityIndex = pPath->parentIndex;
+    iVar2 = G_IsEntityInUse(entityIndex);
+    if (iVar2 != 0) {
+      AnglesToAxis(&pgVar1[entityIndex].r.currentAngles,&local_88);
+      AnglesToAxis(inOutAngles,&local_60);
       MatrixMultiply(&local_60,&local_88,&local_38);
-      AxisToAngles(&local_38,param_2);
+      AxisToAngles(&local_38,inOutAngles);
     }
   }
   return;
@@ -298,35 +297,35 @@ void __cdecl Path_WorldifyAngles(path_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Path_LocalizeDir(path_t *param_1,vec3_t *param_2)
+void __cdecl Path_LocalizeDir(path_t *pPath,vec3_t *inOutDir)
 
 {
-  uint uVar1;
-  gentity_s *pgVar2;
-  int iVar3;
+  uint entityIndex;
+  gentity_s *pgVar1;
+  int iVar2;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   tmat33_t<vec3_t> local_68;
   tmat33_t<vec3_t> local_40;
   ulonglong local_18;
   
-  pgVar2 = g_entities;
+  pgVar1 = g_entities;
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1->parentIndex != 0) {
-    if (0x7ff < param_1->parentIndex) {
+  if (pPath->parentIndex != 0) {
+    if (0x7ff < pPath->parentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xed,
                          ASSERT_TYPE_ASSERT,"(pPath->parentIndex < ( 2048 ))","%s");
     }
-    uVar1 = param_1->parentIndex;
-    iVar3 = G_IsEntityInUse(uVar1);
-    if (iVar3 != 0) {
-      local_78.v[0] = param_2->v[0];
-      local_78.v[1] = param_2->v[1];
-      local_78.v[2] = param_2->v[2];
-      AnglesToAxis(&pgVar2[uVar1].r.currentAngles,&local_68);
+    entityIndex = pPath->parentIndex;
+    iVar2 = G_IsEntityInUse(entityIndex);
+    if (iVar2 != 0) {
+      local_78.v[0] = inOutDir->v[0];
+      local_78.v[1] = inOutDir->v[1];
+      local_78.v[2] = inOutDir->v[2];
+      AnglesToAxis(&pgVar1[entityIndex].r.currentAngles,&local_68);
       MatrixInverse(&local_68,&local_40);
-      MatrixTransformVector(&local_78,&local_40,param_2);
+      MatrixTransformVector(&local_78,&local_40,inOutDir);
     }
   }
   return;
@@ -353,33 +352,33 @@ void __cdecl Path_LocalizeDir(path_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Path_WorldifyDir(path_t *param_1,vec3_t *param_2)
+void __cdecl Path_WorldifyDir(path_t *pPath,vec3_t *inOutDir)
 
 {
-  uint uVar1;
-  gentity_s *pgVar2;
-  int iVar3;
+  uint entityIndex;
+  gentity_s *pgVar1;
+  int iVar2;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   tmat33_t<vec3_t> local_38;
   ulonglong local_10;
   
-  pgVar2 = g_entities;
+  pgVar1 = g_entities;
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1->parentIndex != 0) {
-    if (0x7ff < param_1->parentIndex) {
+  if (pPath->parentIndex != 0) {
+    if (0x7ff < pPath->parentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x101,
                          ASSERT_TYPE_ASSERT,"(pPath->parentIndex < ( 2048 ))","%s");
     }
-    uVar1 = param_1->parentIndex;
-    iVar3 = G_IsEntityInUse(uVar1);
-    if (iVar3 != 0) {
-      local_48.v[0] = param_2->v[0];
-      local_48.v[1] = param_2->v[1];
-      local_48.v[2] = param_2->v[2];
-      AnglesToAxis(&pgVar2[uVar1].r.currentAngles,&local_38);
-      MatrixTransformVector(&local_48,&local_38,param_2);
+    entityIndex = pPath->parentIndex;
+    iVar2 = G_IsEntityInUse(entityIndex);
+    if (iVar2 != 0) {
+      local_48.v[0] = inOutDir->v[0];
+      local_48.v[1] = inOutDir->v[1];
+      local_48.v[2] = inOutDir->v[2];
+      AnglesToAxis(&pgVar1[entityIndex].r.currentAngles,&local_38);
+      MatrixTransformVector(&local_48,&local_38,inOutDir);
     }
   }
   return;
@@ -392,7 +391,7 @@ void __cdecl Path_WorldifyDir(path_t *param_1,vec3_t *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_WorldifyDir2D(path_t *param_1,vec2_t *param_2)
+void __cdecl Path_WorldifyDir2D(path_t *pPath,vec2_t *inOutDir)
 
 {
   undefined1 auStack_48 [32];
@@ -400,12 +399,12 @@ void __cdecl Path_WorldifyDir2D(path_t *param_1,vec2_t *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_28.v[0] = param_2->v[0];
-  local_28.v[1] = param_2->v[1];
+  local_28.v[0] = inOutDir->v[0];
+  local_28.v[1] = inOutDir->v[1];
   local_28.v[2] = 0.0;
-  Path_WorldifyDir(param_1,&local_28);
-  param_2->v[0] = local_28.v[0];
-  param_2->v[1] = local_28.v[1];
+  Path_WorldifyDir(pPath,&local_28);
+  inOutDir->v[0] = local_28.v[0];
+  inOutDir->v[1] = local_28.v[1];
   return;
 }
 
@@ -414,13 +413,13 @@ void __cdecl Path_WorldifyDir2D(path_t *param_1,vec2_t *param_2)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_GetLookaheadDir(path_t *param_1,vec3_t *param_2)
+void __cdecl Path_GetLookaheadDir(path_t *pPath,vec3_t *outLookaheadDir)
 
 {
-  param_2->v[0] = (param_1->lookaheadDir).v[0];
-  param_2->v[1] = (param_1->lookaheadDir).v[1];
-  param_2->v[2] = (param_1->lookaheadDir).v[2];
-  Path_WorldifyDir(param_1,param_2);
+  outLookaheadDir->v[0] = (pPath->lookaheadDir).v[0];
+  outLookaheadDir->v[1] = (pPath->lookaheadDir).v[1];
+  outLookaheadDir->v[2] = (pPath->lookaheadDir).v[2];
+  Path_WorldifyDir(pPath,outLookaheadDir);
   return;
 }
 
@@ -429,13 +428,13 @@ void __cdecl Path_GetLookaheadDir(path_t *param_1,vec3_t *param_2)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_GetPoint(path_t *param_1,int param_2,vec3_t *param_3)
+void __cdecl Path_GetPoint(path_t *pPath,int iPoint,vec3_t *outOrigPoint)
 
 {
-  param_3->v[0] = param_1->pts[param_2].vOrigPoint.v[0];
-  param_3->v[1] = param_1->pts[param_2].vOrigPoint.v[1];
-  param_3->v[2] = param_1->pts[param_2].vOrigPoint.v[2];
-  Path_WorldifyPos(param_1,param_3);
+  outOrigPoint->v[0] = pPath->pts[iPoint].vOrigPoint.v[0];
+  outOrigPoint->v[1] = pPath->pts[iPoint].vOrigPoint.v[1];
+  outOrigPoint->v[2] = pPath->pts[iPoint].vOrigPoint.v[2];
+  Path_WorldifyPos(pPath,outOrigPoint);
   return;
 }
 
@@ -444,17 +443,17 @@ void __cdecl Path_GetPoint(path_t *param_1,int param_2,vec3_t *param_3)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-pathnode_t * __cdecl Path_GetNegotiationNode(path_t *param_1)
+pathnode_t * __cdecl Path_GetNegotiationNode(path_t *pPath)
 
 {
   pathnode_t *ppVar1;
   
-  if (param_1->wNegotiationStartNode < '\x01') {
+  if (pPath->wNegotiationStartNode < '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x149,
                        ASSERT_TYPE_ASSERT,"(pPath->wNegotiationStartNode > 0)","%s");
   }
-  ppVar1 = Path_ConvertIndexToNode(param_1->pts[(byte)param_1->wNegotiationStartNode].iNodeNum);
+  ppVar1 = Path_ConvertIndexToNode(pPath->pts[(byte)pPath->wNegotiationStartNode].iNodeNum);
   return ppVar1;
 }
 
@@ -465,7 +464,7 @@ pathnode_t * __cdecl Path_GetNegotiationNode(path_t *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_AddTrimmedAmount(path_t *param_1,vec3_t *param_2)
+void __cdecl Path_AddTrimmedAmount(path_t *pPath,vec3_t *vStartPos)
 
 {
   char cVar1;
@@ -483,35 +482,35 @@ void __cdecl Path_AddTrimmedAmount(path_t *param_1,vec3_t *param_2)
   ulonglong local_d0;
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_138;
-  cVar1 = param_1->wPathLen;
+  cVar1 = pPath->wPathLen;
   iVar5 = cVar1 + -1;
-  if (param_1->wNegotiationStartNode < '\0') {
+  if (pPath->wNegotiationStartNode < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x17b,
                        ASSERT_TYPE_ASSERT,"(pPath->wNegotiationStartNode >= 0)","%s");
   }
-  if ((iVar5 != -1) && (iVar5 < param_1->wNegotiationStartNode)) {
+  if ((iVar5 != -1) && (iVar5 < pPath->wNegotiationStartNode)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x17c,
                        ASSERT_TYPE_ASSERT,"(i == -1 || pPath->wNegotiationStartNode <= i)","%s");
   }
-  if (param_1->wNegotiationStartNode < iVar5) {
-    local_e0.v[0] = param_2->v[0];
-    local_e0.v[1] = param_2->v[1];
-    local_e0.v[2] = param_2->v[2];
-    Path_LocalizePos(param_1,&local_e0);
+  if (pPath->wNegotiationStartNode < iVar5) {
+    local_e0.v[0] = vStartPos->v[0];
+    local_e0.v[1] = vStartPos->v[1];
+    local_e0.v[2] = vStartPos->v[2];
+    Path_LocalizePos(pPath,&local_e0);
     auVar8 = ZEXT1264(ZEXT812(0));
     auVar10._0_12_ = ZEXT812(0);
     auVar10._12_4_ = 0;
-    fVar3 = local_e0.v[0] - param_1->pts[(longlong)cVar1 + -2].vOrigPoint.v[0];
-    fVar4 = local_e0.v[1] - param_1->pts[(longlong)cVar1 + -2].vOrigPoint.v[1];
+    fVar3 = local_e0.v[0] - pPath->pts[(longlong)cVar1 + -2].vOrigPoint.v[0];
+    fVar4 = local_e0.v[1] - pPath->pts[(longlong)cVar1 + -2].vOrigPoint.v[1];
     auVar9 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3));
-    if (param_1->wOrigPathLen < cVar1) {
+    if (pPath->wOrigPathLen < cVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x189,
                          ASSERT_TYPE_ASSERT,"(i < pPath->wOrigPathLen)","%s");
     }
-    ppVar6 = param_1->pts + iVar5;
+    ppVar6 = pPath->pts + iVar5;
     do {
       fVar3 = (ppVar6->vOrigPoint).v[0] - local_e0.v[0];
       fVar4 = (ppVar6->vOrigPoint).v[1] - local_e0.v[1];
@@ -520,9 +519,9 @@ void __cdecl Path_AddTrimmedAmount(path_t *param_1,vec3_t *param_2)
       auVar10 = vblendvps_avx(auVar10,auVar8._0_16_,auVar2);
       iVar5 = iVar5 + 1;
       auVar9 = vminss_avx(auVar7,auVar9);
-      if (param_1->wOrigPathLen <= iVar5) break;
+      if (pPath->wOrigPathLen <= iVar5) break;
       if ((((ppVar6->fDir2D).v[0] == 0.0) && ((ppVar6->fDir2D).v[1] == 0.0)) &&
-         ((param_1->flags & 0x10000U) == 0)) {
+         ((pPath->flags & 0x10000U) == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x19a,
                            ASSERT_TYPE_ASSERT,
@@ -539,7 +538,7 @@ void __cdecl Path_AddTrimmedAmount(path_t *param_1,vec3_t *param_2)
       auVar8 = ZEXT464((uint)fVar3);
       ppVar6 = ppVar6 + 1;
     } while (fVar3 <= 32768.0);
-    ppVar6 = param_1->pts + (longlong)param_1->wPathLen + -2;
+    ppVar6 = pPath->pts + (longlong)pPath->wPathLen + -2;
     if (ppVar6 == (pathpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x15c,
@@ -550,18 +549,18 @@ void __cdecl Path_AddTrimmedAmount(path_t *param_1,vec3_t *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1a3,
                          ASSERT_TYPE_ASSERT,"(pt->fOrigLength > 0)","%s");
     }
-    if (param_1->fCurrLength <= 0.0) {
+    if (pPath->fCurrLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1a4,
                          ASSERT_TYPE_ASSERT,"(pPath->fCurrLength > 0)","%s");
     }
-    if (ppVar6->fOrigLength < param_1->fCurrLength) {
+    if (ppVar6->fOrigLength < pPath->fCurrLength) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1a5,
                          ASSERT_TYPE_ASSERT,"( pt->fOrigLength ) >= ( pPath->fCurrLength )",
                          "%s >= %s\n\t%g, %g");
     }
-    fVar3 = (ppVar6->fOrigLength - param_1->fCurrLength) *
+    fVar3 = (ppVar6->fOrigLength - pPath->fCurrLength) *
             ABS(((ppVar6->vOrigPoint).v[1] - local_e0.v[1]) * (ppVar6->fDir2D).v[0] -
                 ((ppVar6->vOrigPoint).v[0] - local_e0.v[0]) * (ppVar6->fDir2D).v[1]) + auVar10._0_4_
     ;
@@ -570,7 +569,7 @@ void __cdecl Path_AddTrimmedAmount(path_t *param_1,vec3_t *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1a8,
                          ASSERT_TYPE_ASSERT,"( ( closestAmount >= 0 ) )","( closestAmount ) = %g");
     }
-    param_1->fLookaheadAmount = fVar3 + param_1->fLookaheadAmount;
+    pPath->fLookaheadAmount = fVar3 + pPath->fLookaheadAmount;
   }
   return;
 }
@@ -578,7 +577,7 @@ void __cdecl Path_AddTrimmedAmount(path_t *param_1,vec3_t *param_2)
 
 // 1411C87A0  Path_GetNumClaimedOverlapNodes  (game/pathnode.h:399)
 
-int __cdecl Path_GetNumClaimedOverlapNodes(pathnode_t *param_1,int param_2)
+int __cdecl Path_GetNumClaimedOverlapNodes(pathnode_t *node,int nodeTeam)
 
 {
   int iVar1;
@@ -599,9 +598,9 @@ int __cdecl Path_GetNumClaimedOverlapNodes(pathnode_t *param_1,int param_2)
     bVar4 = uVar3 == 0;
   }
   if (bVar4) {
-    param_2 = 0;
+    nodeTeam = 0;
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x192,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -618,8 +617,8 @@ int __cdecl Path_GetNumClaimedOverlapNodes(pathnode_t *param_1,int param_2)
     }
     uVar3 = (uVar3 != 0) + 1;
   }
-  if (uVar3 <= (uint)param_2) {
-    if (param_1 == (pathnode_t *)0x0) {
+  if (uVar3 <= (uint)nodeTeam) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -636,7 +635,7 @@ int __cdecl Path_GetNumClaimedOverlapNodes(pathnode_t *param_1,int param_2)
                        "nodeTeamAdjusted doesn\'t index Path_NodeMaxNumTeamOwners( node )\n\t%i not in [0, %i)"
                       );
   }
-  return (int)(param_1->dynamic).wOverlapCount[param_2];
+  return (int)(node->dynamic).wOverlapCount[nodeTeam];
 }
 
 
@@ -646,7 +645,7 @@ int __cdecl Path_GetNumClaimedOverlapNodes(pathnode_t *param_1,int param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_SubtractTrimmedAmount(path_t *param_1,vec3_t *param_2)
+void __cdecl Path_SubtractTrimmedAmount(path_t *pPath,vec3_t *vStartPos)
 
 {
   float *pfVar1;
@@ -664,17 +663,17 @@ void __cdecl Path_SubtractTrimmedAmount(path_t *param_1,vec3_t *param_2)
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1->wPathLen != param_1->wOrigPathLen) {
-    local_a8.v[0] = param_2->v[0];
-    local_a8.v[1] = param_2->v[1];
-    local_a8.v[2] = param_2->v[2];
-    Path_LocalizePos(param_1,&local_a8);
-    if (param_1->wPathLen < '\x02') {
+  if (pPath->wPathLen != pPath->wOrigPathLen) {
+    local_a8.v[0] = vStartPos->v[0];
+    local_a8.v[1] = vStartPos->v[1];
+    local_a8.v[2] = vStartPos->v[2];
+    Path_LocalizePos(pPath,&local_a8);
+    if (pPath->wPathLen < '\x02') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1c5,
                          ASSERT_TYPE_ASSERT,"(pPath->wPathLen > 1)","%s");
     }
-    ppVar7 = param_1->pts + (longlong)param_1->wPathLen + -2;
+    ppVar7 = pPath->pts + (longlong)pPath->wPathLen + -2;
     if (ppVar7 == (pathpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x15c,
@@ -685,23 +684,23 @@ void __cdecl Path_SubtractTrimmedAmount(path_t *param_1,vec3_t *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1c9,
                          ASSERT_TYPE_ASSERT,"(pt->fOrigLength > 0)","%s");
     }
-    if (param_1->fCurrLength <= 0.0) {
+    if (pPath->fCurrLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1ca,
                          ASSERT_TYPE_ASSERT,"(pPath->fCurrLength > 0)","%s");
     }
-    if (ppVar7->fOrigLength < param_1->fCurrLength) {
+    if (ppVar7->fOrigLength < pPath->fCurrLength) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1cb,
                          ASSERT_TYPE_ASSERT,"( pt->fOrigLength ) >= ( pPath->fCurrLength )",
                          "%s >= %s\n\t%g, %g");
     }
-    iVar9 = param_1->wPathLen + -1;
-    fVar10 = (ppVar7->fOrigLength - param_1->fCurrLength) *
+    iVar9 = pPath->wPathLen + -1;
+    fVar10 = (ppVar7->fOrigLength - pPath->fCurrLength) *
              ABS(((ppVar7->vOrigPoint).v[1] - local_a8.v[1]) * (ppVar7->fDir2D).v[0] -
                  ((ppVar7->vOrigPoint).v[0] - local_a8.v[0]) * (ppVar7->fDir2D).v[1]);
-    if (iVar9 < param_1->wOrigPathLen + -1) {
-      pvVar8 = &param_1->pts[iVar9].fDir2D;
+    if (iVar9 < pPath->wOrigPathLen + -1) {
+      pvVar8 = &pPath->pts[iVar9].fDir2D;
       do {
         pfVar1 = pvVar8->v + -3;
         if (pfVar1 == (float *)0x0) {
@@ -722,10 +721,10 @@ void __cdecl Path_SubtractTrimmedAmount(path_t *param_1,vec3_t *param_2)
         pvVar8 = (vec2_t *)(pvVar8->v + 7);
         fVar10 = fVar10 + ABS((*pfVar2 - local_a8.v[1]) * fVar5 -
                               (*pfVar1 - local_a8.v[0]) * *pfVar3) * *pfVar4;
-      } while (iVar9 < param_1->wOrigPathLen + -1);
+      } while (iVar9 < pPath->wOrigPathLen + -1);
     }
-    auVar6 = vmaxss_avx(ZEXT416((uint)(param_1->fLookaheadAmount - fVar10)),ZEXT416(0x42800000));
-    param_1->fLookaheadAmount = auVar6._0_4_;
+    auVar6 = vmaxss_avx(ZEXT416((uint)(pPath->fLookaheadAmount - fVar10)),ZEXT416(0x42800000));
+    pPath->fLookaheadAmount = auVar6._0_4_;
   }
   return;
 }
@@ -737,7 +736,7 @@ void __cdecl Path_SubtractTrimmedAmount(path_t *param_1,vec3_t *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_SetLookaheadToStart(path_t *param_1,vec3_t *param_2,int param_3)
+void __cdecl Path_SetLookaheadToStart(path_t *pPath,vec3_t *vStartPos,int bTrimAmount)
 
 {
   undefined1 auVar1 [16];
@@ -749,31 +748,31 @@ void __cdecl Path_SetLookaheadToStart(path_t *param_1,vec3_t *param_2,int param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  local_28.v[0] = param_2->v[0];
-  local_28.v[1] = param_2->v[1];
-  local_28.v[2] = param_2->v[2];
-  Path_LocalizePos(param_1,&local_28);
-  fVar2 = (param_1->vCurrPoint).v[0] - local_28.v[0];
-  (param_1->lookaheadDir).v[0] = fVar2;
-  fVar3 = (param_1->vCurrPoint).v[1] - local_28.v[1];
-  (param_1->lookaheadDir).v[1] = fVar3;
-  (param_1->lookaheadDir).v[2] = (param_1->vCurrPoint).v[2] - local_28.v[2];
+  local_28.v[0] = vStartPos->v[0];
+  local_28.v[1] = vStartPos->v[1];
+  local_28.v[2] = vStartPos->v[2];
+  Path_LocalizePos(pPath,&local_28);
+  fVar2 = (pPath->vCurrPoint).v[0] - local_28.v[0];
+  (pPath->lookaheadDir).v[0] = fVar2;
+  fVar3 = (pPath->vCurrPoint).v[1] - local_28.v[1];
+  (pPath->lookaheadDir).v[1] = fVar3;
+  (pPath->lookaheadDir).v[2] = (pPath->vCurrPoint).v[2] - local_28.v[2];
   fVar4 = SQRT(fVar2 * fVar2 + fVar3 * fVar3);
   auVar1 = vcmpss_avx(ZEXT416((uint)fVar4),ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(ZEXT416((uint)fVar4),SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar3 = 1.0 / auVar1._0_4_;
-  (param_1->lookaheadDir).v[0] = fVar2 * fVar3;
+  (pPath->lookaheadDir).v[0] = fVar2 * fVar3;
   fVar2 = 0.0;
-  (param_1->lookaheadDir).v[1] = fVar3 * (param_1->lookaheadDir).v[1];
-  param_1->fLookaheadDist = fVar4;
+  (pPath->lookaheadDir).v[1] = fVar3 * (pPath->lookaheadDir).v[1];
+  pPath->fLookaheadDist = fVar4;
   if (fVar4 != 0.0) {
-    fVar2 = (param_1->lookaheadDir).v[2] / fVar4;
+    fVar2 = (pPath->lookaheadDir).v[2] / fVar4;
   }
-  (param_1->lookaheadDir).v[2] = fVar2;
-  param_1->fLookaheadDistToNextNode = 0.0;
-  param_1->lookaheadNextNode = param_1->wPathLen + -1;
-  param_1->pathChangeNotifyNode = -1;
-  Path_UpdateLookaheadExtended(param_1,param_2,0,param_3,1,(vec3_t *)0x0,(Bounds *)0x0);
+  (pPath->lookaheadDir).v[2] = fVar2;
+  pPath->fLookaheadDistToNextNode = 0.0;
+  pPath->lookaheadNextNode = pPath->wPathLen + -1;
+  pPath->pathChangeNotifyNode = -1;
+  Path_UpdateLookaheadExtended(pPath,vStartPos,0,bTrimAmount,1,(vec3_t *)0x0,(Bounds *)0x0);
   return;
 }
 
@@ -784,7 +783,7 @@ void __cdecl Path_SetLookaheadToStart(path_t *param_1,vec3_t *param_2,int param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_TransferLookahead(path_t *param_1,vec3_t *param_2)
+void __cdecl Path_TransferLookahead(path_t *pPath,vec3_t *vStartPos)
 
 {
   float fVar1;
@@ -809,17 +808,17 @@ void __cdecl Path_TransferLookahead(path_t *param_1,vec3_t *param_2)
   ulonglong local_d0;
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1 == (path_t *)0x0) {
+  if (pPath == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x210,
                        ASSERT_TYPE_ASSERT,"(pPath)","%s");
   }
-  if (param_1->wOrigPathLen != param_1->wPathLen) {
+  if (pPath->wOrigPathLen != pPath->wPathLen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x211,
                        ASSERT_TYPE_ASSERT,"(pPath->wOrigPathLen == pPath->wPathLen)","%s");
   }
-  if ((byte)param_1->wPathLen <= (byte)param_1->wNegotiationStartNode) {
+  if ((byte)pPath->wPathLen <= (byte)pPath->wNegotiationStartNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x212,
                        ASSERT_TYPE_ASSERT,
@@ -827,8 +826,8 @@ void __cdecl Path_TransferLookahead(path_t *param_1,vec3_t *param_2)
                        "pPath->wNegotiationStartNode doesn\'t index pPath->wPathLen\n\t%i not in [0, %i)"
                       );
   }
-  if (('\x01' < param_1->wPathLen) &&
-     (param_1->pts[(longlong)param_1->wPathLen + -2].fOrigLength < param_1->fCurrLength)) {
+  if (('\x01' < pPath->wPathLen) &&
+     (pPath->pts[(longlong)pPath->wPathLen + -2].fOrigLength < pPath->fCurrLength)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x213,
                        ASSERT_TYPE_ASSERT,
@@ -837,31 +836,31 @@ void __cdecl Path_TransferLookahead(path_t *param_1,vec3_t *param_2)
                        "%s\n\tpPath->fCurrLength: %g, pPath->pts[pPath->wPathLen - 2].fOrigLength: %g"
                       );
   }
-  local_e0.v[0] = param_2->v[0];
-  local_e0.v[1] = param_2->v[1];
-  local_e0.v[2] = param_2->v[2];
-  Path_LocalizePos(param_1,&local_e0);
-  if ((param_1->fLookaheadDist != 0.0) &&
-     (((param_1->lookaheadDir).v[0] != 0.0 || ((param_1->lookaheadDir).v[1] != 0.0)))) {
-    fVar1 = param_1->fLookaheadAmount;
+  local_e0.v[0] = vStartPos->v[0];
+  local_e0.v[1] = vStartPos->v[1];
+  local_e0.v[2] = vStartPos->v[2];
+  Path_LocalizePos(pPath,&local_e0);
+  if ((pPath->fLookaheadDist != 0.0) &&
+     (((pPath->lookaheadDir).v[0] != 0.0 || ((pPath->lookaheadDir).v[1] != 0.0)))) {
+    fVar1 = pPath->fLookaheadAmount;
     fVar14 = 0.0;
     if (fVar1 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x220,
                          ASSERT_TYPE_ASSERT,"( ( amount > 0 ) )","( amount ) = %g");
     }
-    fVar2 = (param_1->lookaheadDir).v[0];
-    fVar3 = (param_1->lookaheadDir).v[1];
-    if (((fVar2 == 0.0) && (fVar3 == 0.0)) && ((param_1->flags & 0x10000U) == 0)) {
+    fVar2 = (pPath->lookaheadDir).v[0];
+    fVar3 = (pPath->lookaheadDir).v[1];
+    if (((fVar2 == 0.0) && (fVar3 == 0.0)) && ((pPath->flags & 0x10000U) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x222,
                          ASSERT_TYPE_ASSERT,"(Vec2NotZero( vDir ) || pPath->flags & (1 << 16))","%s"
                         );
     }
     bVar8 = true;
-    iVar9 = param_1->wPathLen + -2;
-    fVar5 = (param_1->vCurrPoint).v[1] - local_e0.v[1];
-    fVar12 = (param_1->vCurrPoint).v[0] - local_e0.v[0];
+    iVar9 = pPath->wPathLen + -2;
+    fVar5 = (pPath->vCurrPoint).v[1] - local_e0.v[1];
+    fVar12 = (pPath->vCurrPoint).v[0] - local_e0.v[0];
     fVar15 = SQRT(fVar5 * fVar5 + fVar12 * fVar12);
     auVar4 = vcmpss_avx(ZEXT416((uint)fVar15),ZEXT416(0x80000000),2);
     auVar4 = vblendvps_avx(ZEXT416((uint)fVar15),SUB6416(ZEXT464(0x3f800000),0),auVar4);
@@ -870,19 +869,19 @@ void __cdecl Path_TransferLookahead(path_t *param_1,vec3_t *param_2)
     fVar5 = fVar5 * fVar11;
     local_f4 = fVar3 * fVar5 + fVar2 * fVar12;
     auVar16 = ZEXT1264(ZEXT812(0));
-    if (param_1->wNegotiationStartNode <= iVar9) {
-      pfVar10 = param_1->pts[iVar9].fDir2D.v + 1;
+    if (pPath->wNegotiationStartNode <= iVar9) {
+      pfVar10 = pPath->pts[iVar9].fDir2D.v + 1;
       fVar12 = (fVar2 * fVar5 - fVar3 * fVar12) * fVar15;
       do {
         fVar5 = pfVar10[-4] - local_e0.v[0];
         fVar11 = pfVar10[-3] - local_e0.v[1];
         if (bVar8) {
-          fVar15 = param_1->fCurrLength;
+          fVar15 = pPath->fCurrLength;
         }
         else {
           fVar15 = pfVar10[1];
         }
-        if (((pfVar10[-1] == 0.0) && (*pfVar10 == 0.0)) && ((param_1->flags & 0x10000U) == 0)) {
+        if (((pfVar10[-1] == 0.0) && (*pfVar10 == 0.0)) && ((pPath->flags & 0x10000U) == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                              0x232,ASSERT_TYPE_ASSERT,
@@ -891,7 +890,7 @@ void __cdecl Path_TransferLookahead(path_t *param_1,vec3_t *param_2)
         fVar6 = fVar11 * pfVar10[-1] - fVar5 * *pfVar10;
         fVar7 = fVar2 * fVar11 - fVar3 * fVar5;
         if ((0.0 < (fVar3 * pfVar10[-1] - fVar2 * *pfVar10) * fVar6) && (fVar7 * fVar12 < 0.0)) {
-          Path_UpdateLookaheadExtended(param_1,param_2,0,1,1,(vec3_t *)0x0,(Bounds *)0x0);
+          Path_UpdateLookaheadExtended(pPath,vStartPos,0,1,1,(vec3_t *)0x0,(Bounds *)0x0);
           return;
         }
         if (fVar15 <= 0.0) {
@@ -911,7 +910,7 @@ void __cdecl Path_TransferLookahead(path_t *param_1,vec3_t *param_2)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                0x243,ASSERT_TYPE_ASSERT,"(fLength > 0)","%s");
           }
-          if (((pfVar10[-1] == 0.0) && (*pfVar10 == 0.0)) && ((param_1->flags & 0x10000U) == 0)) {
+          if (((pfVar10[-1] == 0.0) && (*pfVar10 == 0.0)) && ((pPath->flags & 0x10000U) == 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                0x247,ASSERT_TYPE_ASSERT,
@@ -941,24 +940,24 @@ void __cdecl Path_TransferLookahead(path_t *param_1,vec3_t *param_2)
         auVar16 = ZEXT1664(auVar4);
         local_f4 = auVar13._0_4_;
         fVar12 = fVar7;
-      } while (param_1->wNegotiationStartNode <= iVar9);
+      } while (pPath->wNegotiationStartNode <= iVar9);
       if (auVar4._0_4_ != fVar14) {
 LAB_1411cbc3e:
-        Path_SetLookaheadToStart(param_1,param_2,1);
-        if ((param_1->flags & 2) != 0) {
+        Path_SetLookaheadToStart(pPath,vStartPos,1);
+        if ((pPath->flags & 2) != 0) {
           return;
         }
-        if (param_1->fLookaheadAmount <= auVar16._0_4_) {
+        if (pPath->fLookaheadAmount <= auVar16._0_4_) {
           return;
         }
         auVar4 = vmaxss_avx(auVar16._0_16_,ZEXT416(0x42800000));
-        param_1->fLookaheadAmount = auVar4._0_4_;
+        pPath->fLookaheadAmount = auVar4._0_4_;
         return;
       }
     }
   }
 LAB_1411cbdad:
-  Path_SetLookaheadToStart(param_1,param_2,0);
+  Path_SetLookaheadToStart(pPath,vStartPos,0);
   return;
 }
 
@@ -996,8 +995,9 @@ LAB_1411cbdad:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *param_4,
-                 pathnode_t *param_5,int param_6,int param_7,int param_8)
+Path_GeneratePath(path_t *pPath,vec3_t *vStartPos,vec3_t *vGoalPos,pathnode_t *pNodeFrom,
+                 pathnode_t *pNodeTo,int bIncludeGoalPos,int bAllowNegotiationLinks,
+                 int useChokePoints)
 
 {
   ushort uVar1;
@@ -1036,58 +1036,58 @@ Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *pa
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_1 == (path_t *)0x0) {
+  if (pPath == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x28d,
                        ASSERT_TYPE_ASSERT,"(pPath)","%s");
   }
-  if (param_4 == (pathnode_t *)0x0) {
+  if (pNodeFrom == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x28e,
                        ASSERT_TYPE_ASSERT,"(pNodeFrom)","%s");
   }
-  if (param_5 == (pathnode_t *)0x0) {
+  if (pNodeTo == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x28f,
                        ASSERT_TYPE_ASSERT,"(pNodeTo)","%s");
   }
-  if ((param_3 == (vec3_t *)0x0) && (param_6 != 0)) {
+  if ((vGoalPos == (vec3_t *)0x0) && (bIncludeGoalPos != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x290,
                        ASSERT_TYPE_ASSERT,"(vGoalPos || !bIncludeGoalPos)","%s");
   }
-  Path_AddTrimmedAmount(param_1,param_2);
-  uVar1 = (param_4->constant).parent.index;
-  fVar20 = (param_5->constant).vLocalOrigin.v[0];
-  fVar19 = (param_5->constant).vLocalOrigin.v[1];
-  fVar21 = (param_5->constant).vLocalOrigin.v[2];
-  param_1->parentIndex = (uint)uVar1;
-  local_108.v[0] = param_2->v[0];
-  local_108.v[1] = param_2->v[1];
-  local_108.v[2] = param_2->v[2];
+  Path_AddTrimmedAmount(pPath,vStartPos);
+  uVar1 = (pNodeFrom->constant).parent.index;
+  fVar20 = (pNodeTo->constant).vLocalOrigin.v[0];
+  fVar19 = (pNodeTo->constant).vLocalOrigin.v[1];
+  fVar21 = (pNodeTo->constant).vLocalOrigin.v[2];
+  pPath->parentIndex = (uint)uVar1;
+  local_108.v[0] = vStartPos->v[0];
+  local_108.v[1] = vStartPos->v[1];
+  local_108.v[2] = vStartPos->v[2];
   local_138 = 0;
-  Path_LocalizePos(param_1,&local_108);
-  if (param_6 == 0) {
+  Path_LocalizePos(pPath,&local_108);
+  if (bIncludeGoalPos == 0) {
     bVar4 = false;
-    param_1->pts[0].vOrigPoint.v[0] = fVar20;
-    param_1->pts[0].vOrigPoint.v[1] = fVar19;
-    param_1->pts[0].vOrigPoint.v[2] = fVar21;
-    uVar8 = Path_ConvertNodeToIndex(param_5);
+    pPath->pts[0].vOrigPoint.v[0] = fVar20;
+    pPath->pts[0].vOrigPoint.v[1] = fVar19;
+    pPath->pts[0].vOrigPoint.v[2] = fVar21;
+    uVar8 = Path_ConvertNodeToIndex(pNodeTo);
   }
   else {
-    if (param_3 == (vec3_t *)0x0) {
+    if (vGoalPos == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x2a8,
                          ASSERT_TYPE_ASSERT,"(vGoalPos)","%s");
     }
-    local_118._0_8_ = *(undefined8 *)param_3;
-    local_118.v[2] = param_3->v[2];
-    Path_LocalizePos(param_1,&local_118);
+    local_118._0_8_ = *(undefined8 *)vGoalPos;
+    local_118.v[2] = vGoalPos->v[2];
+    Path_LocalizePos(pPath,&local_118);
     bVar4 = true;
-    param_1->pts[0].vOrigPoint.v[0] = local_118.v[0];
-    param_1->pts[0].vOrigPoint.v[1] = local_118.v[1];
-    param_1->pts[0].vOrigPoint.v[2] = local_118.v[2];
-    uVar9 = 1 << ((byte)(param_5->constant).type & 0x1f);
+    pPath->pts[0].vOrigPoint.v[0] = local_118.v[0];
+    pPath->pts[0].vOrigPoint.v[1] = local_118.v[1];
+    pPath->pts[0].vOrigPoint.v[2] = local_118.v[2];
+    uVar9 = 1 << ((byte)(pNodeTo->constant).type & 0x1f);
     if (((uVar9 & 0x1e300000) == 0) && ((uVar9 >> 0x16 & 1) == 0)) {
       fVar19 = (fVar19 - local_118.v[1]) * (fVar19 - local_118.v[1]);
       fVar20 = (fVar20 - local_118.v[0]) * (fVar20 - local_118.v[0]);
@@ -1103,62 +1103,62 @@ Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *pa
       local_138 = 1;
     }
     else {
-      uVar8 = Path_ConvertNodeToIndex(param_5);
+      uVar8 = Path_ConvertNodeToIndex(pNodeTo);
       local_138 = local_138 ^ 1;
     }
   }
-  param_1->pts[0].iNodeNum = uVar8;
-  uVar9 = param_1->flags;
-  param_1->flags = 0;
-  (param_1->vStartPos).v[0] = local_108.v[0];
-  (param_1->vStartPos).v[2] = local_108.v[2];
-  (param_1->vStartPos).v[1] = local_108.v[1];
-  if (((((param_1->wPathLen == '\0') || ((uVar9 >> 0x11 & 1) != 0)) || (uVar1 != 0)) ||
-      (((param_1->vFinalGoal).v[0] != param_1->pts[0].vOrigPoint.v[0] ||
-       ((param_1->vFinalGoal).v[1] != param_1->pts[0].vOrigPoint.v[1])))) ||
-     ((param_1->vFinalGoal).v[2] != param_1->pts[0].vOrigPoint.v[2])) {
-    param_1->iPathEndTime = 0;
-    (param_1->vFinalGoal).v[0] = param_1->pts[0].vOrigPoint.v[0];
-    (param_1->vFinalGoal).v[1] = param_1->pts[0].vOrigPoint.v[1];
-    (param_1->vFinalGoal).v[2] = param_1->pts[0].vOrigPoint.v[2];
+  pPath->pts[0].iNodeNum = uVar8;
+  uVar9 = pPath->flags;
+  pPath->flags = 0;
+  (pPath->vStartPos).v[0] = local_108.v[0];
+  (pPath->vStartPos).v[2] = local_108.v[2];
+  (pPath->vStartPos).v[1] = local_108.v[1];
+  if (((((pPath->wPathLen == '\0') || ((uVar9 >> 0x11 & 1) != 0)) || (uVar1 != 0)) ||
+      (((pPath->vFinalGoal).v[0] != pPath->pts[0].vOrigPoint.v[0] ||
+       ((pPath->vFinalGoal).v[1] != pPath->pts[0].vOrigPoint.v[1])))) ||
+     ((pPath->vFinalGoal).v[2] != pPath->pts[0].vOrigPoint.v[2])) {
+    pPath->iPathEndTime = 0;
+    (pPath->vFinalGoal).v[0] = pPath->pts[0].vOrigPoint.v[0];
+    (pPath->vFinalGoal).v[1] = pPath->pts[0].vOrigPoint.v[1];
+    (pPath->vFinalGoal).v[2] = pPath->pts[0].vOrigPoint.v[2];
     if (bVar4) {
-      Path_WorldifyPos(param_1,&param_1->vFinalGoal);
+      Path_WorldifyPos(pPath,&pPath->vFinalGoal);
     }
     else {
-      uVar8 = param_1->pts[0].iNodeNum;
+      uVar8 = pPath->pts[0].iNodeNum;
       if (uVar8 != 0xffff) {
         ppVar12 = Path_ConvertIndexToNode(uVar8);
-        pathnode_t::WorldifyPosFromParent(ppVar12,&param_1->vFinalGoal);
+        pathnode_t::WorldifyPosFromParent(ppVar12,&pPath->vFinalGoal);
       }
     }
   }
-  if ('\0' < param_1->wNegotiationStartNode) {
-    param_1->wNegotiationStartNode = '\0';
+  if ('\0' < pPath->wNegotiationStartNode) {
+    pPath->wNegotiationStartNode = '\0';
   }
-  if ('\0' < param_1->wPathLen) {
-    param_1->iPathClearedTime = level.time;
+  if ('\0' < pPath->wPathLen) {
+    pPath->iPathClearedTime = level.time;
   }
   uVar15 = 0;
-  *(undefined8 *)&param_1->lookaheadPos = 0;
-  (param_1->lookaheadPos).v[2] = 0.0;
-  param_1->parentIndex = 0;
-  param_1->wPathLen = '\0';
-  param_1->wOrigPathLen = '\0';
-  param_1->pathChangeNotifyNode = -1;
-  param_1->pathEndAnimNotified = false;
-  param_1->lookaheadHitsStairs = false;
-  param_1->wDodgeCount = '\0';
-  param_1->parentIndex = (uint)(param_4->constant).parent.index;
-  if (param_5 != (pathnode_t *)0x0) {
-    ppVar12 = (param_5->transient).pParent;
-    ppVar6 = param_5;
-    while (ppVar5 = ppVar12, local_138 = local_138 + 1, ppVar6 != param_4) {
+  *(undefined8 *)&pPath->lookaheadPos = 0;
+  (pPath->lookaheadPos).v[2] = 0.0;
+  pPath->parentIndex = 0;
+  pPath->wPathLen = '\0';
+  pPath->wOrigPathLen = '\0';
+  pPath->pathChangeNotifyNode = -1;
+  pPath->pathEndAnimNotified = false;
+  pPath->lookaheadHitsStairs = false;
+  pPath->wDodgeCount = '\0';
+  pPath->parentIndex = (uint)(pNodeFrom->constant).parent.index;
+  if (pNodeTo != (pathnode_t *)0x0) {
+    ppVar12 = (pNodeTo->transient).pParent;
+    ppVar6 = pNodeTo;
+    while (ppVar5 = ppVar12, local_138 = local_138 + 1, ppVar6 != pNodeFrom) {
       uVar8 = (ppVar5->constant).type;
       if (((((1 << ((byte)uVar8 & 0x1f) & 0x68010000U) != 0) &&
            (uVar2 = (ppVar6->constant).type, (1 << ((byte)uVar2 & 0x1f) & 0x70020000U) != 0)) &&
           (((ppVar5->constant).target == (ppVar6->constant).targetname ||
            (((ushort)(uVar8 - 0x1d) < 2 && ((ushort)(uVar2 - 0x1d) < 2)))))) &&
-         (uVar15 = local_138, param_7 == 0)) {
+         (uVar15 = local_138, bAllowNegotiationLinks == 0)) {
         return 0;
       }
       ppVar12 = (ppVar5->transient).pParent;
@@ -1180,7 +1180,7 @@ Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *pa
     }
   }
   else {
-    param_1->flags = param_1->flags | 4;
+    pPath->flags = pPath->flags | 4;
     uVar15 = uVar15 - iVar10;
     local_138 = 0x20;
     if ((int)uVar15 < 0) {
@@ -1188,10 +1188,10 @@ Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *pa
     }
   }
   lVar17 = (longlong)(int)local_138 + -1;
-  ppVar12 = param_4;
+  ppVar12 = pNodeFrom;
   local_118._0_8_ = lVar17;
   if (0 < lVar17) {
-    pfVar13 = param_1->pts[(longlong)(int)local_138 + -1].vOrigPoint.v + 2;
+    pfVar13 = pPath->pts[(longlong)(int)local_138 + -1].vOrigPoint.v + 2;
     do {
       pfVar13[-2] = (ppVar12->constant).vLocalOrigin.v[0];
       pfVar13[-1] = (ppVar12->constant).vLocalOrigin.v[1];
@@ -1199,7 +1199,7 @@ Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *pa
       uVar8 = Path_ConvertNodeToIndex(ppVar12);
       *(ushort *)(pfVar13 + 4) = uVar8;
       if (((ushort)((ppVar12->constant).type - 0x1d) < 2) && ((ppVar12->constant).target != 0)) {
-        param_1->flags = param_1->flags | 0x10000;
+        pPath->flags = pPath->flags | 0x10000;
       }
       ppVar12 = (ppVar12->transient).pParent;
       lVar17 = lVar17 + -1;
@@ -1207,46 +1207,46 @@ Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *pa
     } while (0 < lVar17);
   }
   if (0 < iVar10) {
-    param_1->pts[0].vOrigPoint.v[0] = (ppVar12->constant).vLocalOrigin.v[0];
-    param_1->pts[0].vOrigPoint.v[1] = (ppVar12->constant).vLocalOrigin.v[1];
-    param_1->pts[0].vOrigPoint.v[2] = (ppVar12->constant).vLocalOrigin.v[2];
+    pPath->pts[0].vOrigPoint.v[0] = (ppVar12->constant).vLocalOrigin.v[0];
+    pPath->pts[0].vOrigPoint.v[1] = (ppVar12->constant).vLocalOrigin.v[1];
+    pPath->pts[0].vOrigPoint.v[2] = (ppVar12->constant).vLocalOrigin.v[2];
     uVar8 = Path_ConvertNodeToIndex(ppVar12);
-    param_1->pts[0].iNodeNum = uVar8;
+    pPath->pts[0].iNodeNum = uVar8;
   }
-  uVar11 = 1 << ((byte)(param_5->constant).type & 0x1f);
+  uVar11 = 1 << ((byte)(pNodeTo->constant).type & 0x1f);
   if (((((uVar11 & 0x1e300000) != 0) || ((uVar11 >> 0x16 & 1) != 0)) ||
-      (uVar11 = 1 << ((byte)(param_4->constant).type & 0x1f), (uVar11 & 0x1e300000) != 0)) ||
+      (uVar11 = 1 << ((byte)(pNodeFrom->constant).type & 0x1f), (uVar11 & 0x1e300000) != 0)) ||
      ((uVar11 >> 0x16 & 1) != 0)) {
-    param_1->flags = param_1->flags | 0x10000;
+    pPath->flags = pPath->flags | 0x10000;
   }
   if (uVar1 != 0) {
-    param_1->flags = param_1->flags | 0x20000;
+    pPath->flags = pPath->flags | 0x20000;
   }
-  if (param_1->wNegotiationStartNode != '\0') {
+  if (pPath->wNegotiationStartNode != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x32d,
                        ASSERT_TYPE_ASSERT,"(pPath->wNegotiationStartNode == 0)","%s");
   }
-  param_1->wNegotiationStartNode = (char)uVar15;
+  pPath->wNegotiationStartNode = (char)uVar15;
   if ((char)uVar15 < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x32f,
                        ASSERT_TYPE_ASSERT,"(pPath->wNegotiationStartNode >= 0)","%s");
   }
   fVar20 = 0.0;
-  *(undefined8 *)((longlong)&param_1->pts[local_118._0_8_].fDir2D + 4) = 0;
-  param_1->pts[local_118._0_8_].fDir2D.v[0] = 0.0;
-  (param_1->vCurrPoint).v[0] = param_1->pts[local_118._0_8_].vOrigPoint.v[0];
-  (param_1->vCurrPoint).v[1] = param_1->pts[local_118._0_8_].vOrigPoint.v[1];
-  (param_1->vCurrPoint).v[2] = param_1->pts[local_118._0_8_].vOrigPoint.v[2];
+  *(undefined8 *)((longlong)&pPath->pts[local_118._0_8_].fDir2D + 4) = 0;
+  pPath->pts[local_118._0_8_].fDir2D.v[0] = 0.0;
+  (pPath->vCurrPoint).v[0] = pPath->pts[local_118._0_8_].vOrigPoint.v[0];
+  (pPath->vCurrPoint).v[1] = pPath->pts[local_118._0_8_].vOrigPoint.v[1];
+  (pPath->vCurrPoint).v[2] = pPath->pts[local_118._0_8_].vOrigPoint.v[2];
   if (0 < (int)(local_138 - 1)) {
     auVar25 = ZEXT464(0x80000000);
     auVar24 = ZEXT464(0x3f800000);
     uVar18 = (ulonglong)(local_138 - 1);
-    pfVar13 = param_1->pts[0].fDir2D.v + 1;
-    pvVar14 = (vec3_t *)param_1;
+    pfVar13 = pPath->pts[0].fDir2D.v + 1;
+    pvVar14 = (vec3_t *)pPath;
     do {
-      if ((param_1->flags & 0x10000U) == 0) {
+      if ((pPath->flags & 0x10000U) == 0) {
         pfVar13[-1] = pfVar13[-4] - pfVar13[3];
         *pfVar13 = pfVar13[-3] - pfVar13[4];
         if (((uint)(pfVar13[-4] - pfVar13[3]) & 0x7f800000) == 0x7f800000) {
@@ -1293,9 +1293,9 @@ Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *pa
   }
   fVar19 = fVar20;
   if (1 < (int)local_138) {
-    fVar19 = param_1->pts[(longlong)(int)local_138 + -2].fOrigLength;
+    fVar19 = pPath->pts[(longlong)(int)local_138 + -2].fOrigLength;
   }
-  param_1->fCurrLength = fVar19;
+  pPath->fCurrLength = fVar19;
   if ((int)local_138 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x349,
@@ -1307,19 +1307,19 @@ Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *pa
                        ASSERT_TYPE_ASSERT,"(iTotal <= 32)","%s");
   }
   cVar16 = (char)local_138;
-  param_1->wPathLen = cVar16;
-  param_1->wOrigPathLen = cVar16;
-  if (param_7 != 0) {
-    param_1->flags = param_1->flags | 0x10;
+  pPath->wPathLen = cVar16;
+  pPath->wOrigPathLen = cVar16;
+  if (bAllowNegotiationLinks != 0) {
+    pPath->flags = pPath->flags | 0x10;
   }
-  if (param_8 != 0) {
-    param_1->flags = param_1->flags | 0x800;
+  if (useChokePoints != 0) {
+    pPath->flags = pPath->flags | 0x800;
   }
-  param_1->iPathTime = level.time;
-  uVar1 = param_1->pts[0].iNodeNum;
+  pPath->iPathTime = level.time;
+  uVar1 = pPath->pts[0].iNodeNum;
   if (uVar1 == 0xffff) {
-    if ((cVar16 < '\x02') || (uVar1 = param_1->pts[1].iNodeNum, uVar1 == 0xffff)) {
-      uVar15 = param_1->parentIndex;
+    if ((cVar16 < '\x02') || (uVar1 = pPath->pts[1].iNodeNum, uVar1 == 0xffff)) {
+      uVar15 = pPath->parentIndex;
     }
     else {
       ppVar12 = Path_ConvertIndexToNode(uVar1);
@@ -1339,10 +1339,10 @@ Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *pa
     }
     iVar10 = G_IsEntityInUse(uVar15);
     if (iVar10 != 0) {
-      pvVar14 = &param_1->vFinalGoal;
+      pvVar14 = &pPath->vFinalGoal;
       fVar19 = pvVar14->v[0] - pgVar7[(int)uVar15].r.currentOrigin.v[0];
-      fVar21 = (param_1->vFinalGoal).v[2] - pgVar7[(int)uVar15].r.currentOrigin.v[2];
-      fVar23 = (param_1->vFinalGoal).v[1] - pgVar7[(int)uVar15].r.currentOrigin.v[1];
+      fVar21 = (pPath->vFinalGoal).v[2] - pgVar7[(int)uVar15].r.currentOrigin.v[2];
+      fVar23 = (pPath->vFinalGoal).v[1] - pgVar7[(int)uVar15].r.currentOrigin.v[1];
       AnglesToAxis(&pgVar7[(int)uVar15].r.currentAngles,&local_b0);
       MatrixTranspose(&local_b0,&local_f8);
       if ((vec3_t *)local_c0 == pvVar14) {
@@ -1353,57 +1353,56 @@ Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *pa
       pvVar14->v[0] =
            fVar23 * (float)local_f8._12_4_ + fVar19 * (float)local_f8._0_4_ +
            fVar21 * (float)local_f8._24_4_;
-      (param_1->vFinalGoal).v[1] =
+      (pPath->vFinalGoal).v[1] =
            fVar23 * (float)local_f8._16_4_ + fVar19 * (float)local_f8._4_4_ +
            fVar21 * (float)local_f8._28_4_;
-      (param_1->vFinalGoal).v[2] =
+      (pPath->vFinalGoal).v[2] =
            fVar23 * (float)local_f8._20_4_ + fVar19 * (float)local_f8._8_4_ +
            fVar21 * (float)local_f8._32_4_;
     }
   }
-  if (fVar20 != param_1->fLookaheadAmount) {
+  if (fVar20 != pPath->fLookaheadAmount) {
     if ((uVar9 & 0x380) == 0) {
-      Path_TransferLookahead(param_1,param_2);
+      Path_TransferLookahead(pPath,vStartPos);
     }
     else {
       iVar10 = 0;
-      param_1->minLookAheadNodes = 0;
+      pPath->minLookAheadNodes = 0;
       if ((char)uVar9 < '\0') {
-        param_1->fLookaheadAmount = 32768.0;
+        pPath->fLookaheadAmount = 32768.0;
       }
       else {
-        param_1->fLookaheadAmount = 4096.0;
+        pPath->fLookaheadAmount = 4096.0;
         if ((uVar9 >> 8 & 1) != 0) {
           iVar10 = 2;
         }
-        param_1->minLookAheadNodes = iVar10;
+        pPath->minLookAheadNodes = iVar10;
       }
-      *(undefined8 *)&param_1->lookaheadDir = 0;
-      (param_1->lookaheadDir).v[2] = 0.0;
-      Path_UpdateLookaheadExtended(param_1,param_2,0,0,1,(vec3_t *)0x0,(Bounds *)0x0);
-      param_1->minLookAheadNodes = 0;
+      *(undefined8 *)&pPath->lookaheadDir = 0;
+      (pPath->lookaheadDir).v[2] = 0.0;
+      Path_UpdateLookaheadExtended(pPath,vStartPos,0,0,1,(vec3_t *)0x0,(Bounds *)0x0);
+      pPath->minLookAheadNodes = 0;
     }
-    if (param_1->lookaheadNextNode < param_1->wNegotiationStartNode) {
+    if (pPath->lookaheadNextNode < pPath->wNegotiationStartNode) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x373,
                          ASSERT_TYPE_ASSERT,
                          "(pPath->wNegotiationStartNode <= pPath->lookaheadNextNode)","%s");
     }
-    if (param_1->wPathLen <= param_1->lookaheadNextNode) {
+    if (pPath->wPathLen <= pPath->lookaheadNextNode) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x374,
                          ASSERT_TYPE_ASSERT,"(pPath->lookaheadNextNode < pPath->wPathLen)","%s");
     }
-    if (param_1->pts[(byte)param_1->lookaheadNextNode].fOrigLength <
-        param_1->fLookaheadDistToNextNode) {
+    if (pPath->pts[(byte)pPath->lookaheadNextNode].fOrigLength < pPath->fLookaheadDistToNextNode) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x375,
                          ASSERT_TYPE_ASSERT,
                          "(pPath->fLookaheadDistToNextNode <= pPath->pts[static_cast<unsigned char>( pPath->lookaheadNextNode )].fOrigLength)"
                          ,"%s");
     }
-    if (('\x01' < param_1->wPathLen) &&
-       (param_1->pts[(longlong)param_1->wPathLen + -2].fOrigLength < param_1->fCurrLength)) {
+    if (('\x01' < pPath->wPathLen) &&
+       (pPath->pts[(longlong)pPath->wPathLen + -2].fOrigLength < pPath->fCurrLength)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x376,
                          ASSERT_TYPE_ASSERT,
@@ -1412,8 +1411,8 @@ Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *pa
                          "%s\n\tpPath->fCurrLength: %g, pPath->pts[pPath->wPathLen - 2].fOrigLength: %g"
                         );
     }
-    if ((fVar20 != param_1->fLookaheadDistToNextNode) &&
-       (param_1->wPathLen + -1 <= (int)param_1->lookaheadNextNode)) {
+    if ((fVar20 != pPath->fLookaheadDistToNextNode) &&
+       (pPath->wPathLen + -1 <= (int)pPath->lookaheadNextNode)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x378,
                          ASSERT_TYPE_ASSERT,
@@ -1430,13 +1429,13 @@ Path_GeneratePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *pa
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Debug_DisplaySearchCount(PathFindInput *param_1,int param_2)
+void __cdecl Debug_DisplaySearchCount(PathFindInput *pathFindInput,int count)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_ai_showPathFindNodes;
-  if (param_1 == (PathFindInput *)0x0) {
+  if (pathFindInput == (PathFindInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x38f,
                        ASSERT_TYPE_ASSERT,"(pathFindInput)","%s");
@@ -1471,23 +1470,23 @@ void __cdecl Debug_DisplaySearchCount(PathFindInput *param_1,int param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl Path_NodeOccupiedByOther(int param_1,pathnode_t *param_2,int param_3)
+bool __cdecl Path_NodeOccupiedByOther(int searchEntNum,pathnode_t *node,int nodeTeam)
 
 {
   sentient_s *psVar1;
-  int iVar2;
+  int ownerIndex;
   
-  if (param_2 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x39f,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if ((uint)param_1 < 0x7ff) {
-    iVar2 = 0;
-    while ((psVar1 = Path_GetNodeOwner(param_2,iVar2,param_3), psVar1 == (sentient_s *)0x0 ||
-           ((psVar1->ent->s).number == param_1))) {
-      iVar2 = iVar2 + 1;
-      if (2 < iVar2) {
+  if ((uint)searchEntNum < 0x7ff) {
+    ownerIndex = 0;
+    while ((psVar1 = Path_GetNodeOwner(node,ownerIndex,nodeTeam), psVar1 == (sentient_s *)0x0 ||
+           ((psVar1->ent->s).number == searchEntNum))) {
+      ownerIndex = ownerIndex + 1;
+      if (2 < ownerIndex) {
         return false;
       }
     }
@@ -1502,16 +1501,16 @@ bool __cdecl Path_NodeOccupiedByOther(int param_1,pathnode_t *param_2,int param_
 
 // 1411C8CA0  Path_IsNodeUseableBy  (game/actor_navigation.cpp:945)
 
-bool __cdecl Path_IsNodeUseableBy(pathnode_t *param_1,uint param_2)
+bool __cdecl Path_IsNodeUseableBy(pathnode_t *pNode,uint entNum)
 
 {
-  if (param_2 != 0x7ff) {
-    if (0x7ff < param_2) {
+  if (entNum != 0x7ff) {
+    if (0x7ff < entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x3b7,
                          ASSERT_TYPE_ASSERT,"(entNum < ( 2048 ))","%s");
     }
-    G_IsEntityInUse(param_2);
+    G_IsEntityInUse(entNum);
   }
   return true;
 }
@@ -1536,38 +1535,39 @@ bool __cdecl Path_IsNodeUseableBy(pathnode_t *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl Path_IsTraversalNodePairUseableBy(pathnode_t *param_1,pathnode_t *param_2,uint param_3)
+bool __cdecl
+Path_IsTraversalNodePairUseableBy(pathnode_t *pStartNode,pathnode_t *pEndNode,uint entNum)
 
 {
   bool bVar1;
   int iVar2;
-  gentity_s *pgVar3;
+  gentity_s *ent;
   
-  if ((1 << ((byte)(param_1->constant).type & 0x1f) & 0x68010000U) == 0) {
+  if ((1 << ((byte)(pStartNode->constant).type & 0x1f) & 0x68010000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x3c2,
                        ASSERT_TYPE_ASSERT,"(Path_IsNegotiationBegin( pStartNode ))","%s");
   }
-  if ((1 << ((byte)(param_2->constant).type & 0x1f) & 0x70020000U) == 0) {
+  if ((1 << ((byte)(pEndNode->constant).type & 0x1f) & 0x70020000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x3c3,
                        ASSERT_TYPE_ASSERT,"(Path_IsNegotiationEnd( pEndNode ))","%s");
   }
-  if ((param_1->constant).target != (param_2->constant).targetname) {
+  if ((pStartNode->constant).target != (pEndNode->constant).targetname) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x3c4,
                        ASSERT_TYPE_ASSERT,
                        "(pStartNode->constant.target == pEndNode->constant.targetname)","%s");
   }
-  if (param_3 != 0x7ff) {
-    if (0x7ff < param_3) {
+  if (entNum != 0x7ff) {
+    if (0x7ff < entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x3c9,
                          ASSERT_TYPE_ASSERT,"(entNum < ( 2048 ))","%s");
     }
-    pgVar3 = g_entities + param_3;
-    if ((((pgVar3->r).isInUse != '\0') && (iVar2 = SV_BotIsBotEnt(pgVar3), iVar2 != 0)) &&
-       (bVar1 = SV_BotCanUseTraversalLink(param_1,param_2,pgVar3), !bVar1)) {
+    ent = g_entities + entNum;
+    if ((((ent->r).isInUse != '\0') && (iVar2 = SV_BotIsBotEnt(ent), iVar2 != 0)) &&
+       (bVar1 = SV_BotCanUseTraversalLink(pStartNode,pEndNode,ent), !bVar1)) {
       return bVar1;
     }
   }
@@ -1581,50 +1581,50 @@ bool __cdecl Path_IsTraversalNodePairUseableBy(pathnode_t *param_1,pathnode_t *p
 // ptradd PTRADD 14c8f17c0 -1 192
 // ptradd PTRADD 14c8f17c0 -1 192
 
-int __cdecl PathHeap_Compare(PathHeap *param_1,uint param_2,uint param_3)
+int __cdecl PathHeap_Compare(PathHeap *heap,uint node1,uint node2)
 
 {
   pathnode_t *ppVar1;
   pathnode_t *ppVar2;
   
-  if (param_1 == (PathHeap *)0x0) {
+  if (heap == (PathHeap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x3ef,
                        ASSERT_TYPE_ASSERT,"( heap )","%s");
   }
-  if (param_1->size <= param_2) {
+  if (heap->size <= node1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x3f0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( node1 ) < (unsigned)( heap->size )",
                        "node1 doesn\'t index heap->size\n\t%i not in [0, %i)");
   }
-  if (param_1->size <= param_3) {
+  if (heap->size <= node2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x3f1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( node2 ) < (unsigned)( heap->size )",
                        "node2 doesn\'t index heap->size\n\t%i not in [0, %i)");
   }
-  if (pathData.nodeCount <= param_1->nodes[param_2]) {
+  if (pathData.nodeCount <= heap->nodes[node1]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x3f2,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( heap->nodes[node1] ) < (unsigned)( pathData.nodeCount )",
                        "heap->nodes[node1] doesn\'t index pathData.nodeCount\n\t%i not in [0, %i)");
   }
-  if (pathData.nodeCount <= param_1->nodes[param_3]) {
+  if (pathData.nodeCount <= heap->nodes[node2]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x3f3,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( heap->nodes[node2] ) < (unsigned)( pathData.nodeCount )",
                        "heap->nodes[node2] doesn\'t index pathData.nodeCount\n\t%i not in [0, %i)");
   }
-  ppVar2 = pathData.nodes + param_1->nodes[param_2];
+  ppVar2 = pathData.nodes + heap->nodes[node1];
   if (ppVar2 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x3f6,
                        ASSERT_TYPE_ASSERT,"( pathNode1 )","%s");
   }
-  ppVar1 = pathData.nodes + param_1->nodes[param_3];
+  ppVar1 = pathData.nodes + heap->nodes[node2];
   if (ppVar1 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x3f8,
@@ -1637,73 +1637,72 @@ int __cdecl PathHeap_Compare(PathHeap *param_1,uint param_2,uint param_3)
 
 // 1411C44F0  PathHeap_SwapNodes  (game/actor_navigation.cpp:1026)
 
-void __cdecl PathHeap_SwapNodes(PathHeap *param_1,uint param_2,uint param_3)
+void __cdecl PathHeap_SwapNodes(PathHeap *heap,uint node1,uint node2)
 
 {
   ushort uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  if (param_1 == (PathHeap *)0x0) {
+  if (heap == (PathHeap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x403,
                        ASSERT_TYPE_ASSERT,"( heap )","%s");
   }
-  if (param_1->size <= param_2) {
+  if (heap->size <= node1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x404,
                        ASSERT_TYPE_ASSERT,"(unsigned)( node1 ) < (unsigned)( heap->size )",
                        "node1 doesn\'t index heap->size\n\t%i not in [0, %i)");
   }
-  if (param_1->size <= param_3) {
+  if (heap->size <= node2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x405,
                        ASSERT_TYPE_ASSERT,"(unsigned)( node2 ) < (unsigned)( heap->size )",
                        "node2 doesn\'t index heap->size\n\t%i not in [0, %i)");
   }
-  uVar1 = param_1->nodes[param_3];
-  uVar3 = param_1->nodes[param_2];
-  param_1->nodes[param_2] = uVar1;
-  param_1->nodes[param_3] = uVar3;
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_3);
-  param_1->index[uVar3] = uVar2;
-  uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-  param_1->index[uVar1] = uVar3;
+  uVar1 = heap->nodes[node2];
+  uVar3 = heap->nodes[node1];
+  heap->nodes[node1] = uVar1;
+  heap->nodes[node2] = uVar3;
+  uVar2 = truncate_cast<unsigned_short,unsigned_int>(node2);
+  heap->index[uVar3] = uVar2;
+  uVar3 = truncate_cast<unsigned_short,unsigned_int>(node1);
+  heap->index[uVar1] = uVar3;
   return;
 }
 
 
 // 1411C4380  PathHeap_PercolateUp  (game/actor_navigation.cpp:1075)
 
-uint __cdecl PathHeap_PercolateUp(PathHeap *param_1,uint param_2)
+uint __cdecl PathHeap_PercolateUp(PathHeap *heap,uint node)
 
 {
   uint uVar1;
   int iVar2;
-  uint uVar3;
+  uint node2;
   
-  if (param_1 == (PathHeap *)0x0) {
+  if (heap == (PathHeap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x436,
                        ASSERT_TYPE_ASSERT,"( heap )","%s");
   }
-  if (param_2 < param_1->size) {
-    if (param_2 == 0) {
+  if (node < heap->size) {
+    if (node == 0) {
       return 0;
     }
     do {
-      uVar1 = param_2 - 1;
-      uVar3 = uVar1 >> 1;
-      if (param_1->size <= uVar3) {
+      uVar1 = node - 1;
+      node2 = uVar1 >> 1;
+      if (heap->size <= node2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x441,
                            ASSERT_TYPE_ASSERT,"(unsigned)( parent ) < (unsigned)( heap->size )",
                            "parent doesn\'t index heap->size\n\t%i not in [0, %i)");
       }
-      iVar2 = PathHeap_Compare(param_1,param_2,uVar3);
-    } while ((iVar2 == 0) &&
-            (PathHeap_SwapNodes(param_1,param_2,uVar3), param_2 = uVar3, uVar1 >> 1 != 0));
-    return param_2;
+      iVar2 = PathHeap_Compare(heap,node,node2);
+    } while ((iVar2 == 0) && (PathHeap_SwapNodes(heap,node,node2), node = node2, uVar1 >> 1 != 0));
+    return node;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x437,
@@ -1717,16 +1716,16 @@ uint __cdecl PathHeap_PercolateUp(PathHeap *param_1,uint param_2)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-pathnode_t * __cdecl Path_OpenSet_Front(PathHeap *param_1)
+pathnode_t * __cdecl Path_OpenSet_Front(PathHeap *openSet)
 
 {
-  if (param_1 == (PathHeap *)0x0) {
+  if (openSet == (PathHeap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x450,
                        ASSERT_TYPE_ASSERT,"( openSet )","%s");
   }
-  if (param_1->size != 0) {
-    if (pathData.nodeCount <= param_1->nodes[0]) {
+  if (openSet->size != 0) {
+    if (pathData.nodeCount <= openSet->nodes[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x454,
                          ASSERT_TYPE_ASSERT,
@@ -1734,7 +1733,7 @@ pathnode_t * __cdecl Path_OpenSet_Front(PathHeap *param_1)
                          "openSet->nodes[0] doesn\'t index pathData.nodeCount\n\t%i not in [0, %i)")
       ;
     }
-    return pathData.nodes + param_1->nodes[0];
+    return pathData.nodes + openSet->nodes[0];
   }
   return (pathnode_t *)0x0;
 }
@@ -1742,57 +1741,58 @@ pathnode_t * __cdecl Path_OpenSet_Front(PathHeap *param_1)
 
 // 1411C9CE0  Path_OpenSet_Remove  (game/actor_navigation.cpp:1116)
 
-void __cdecl Path_OpenSet_Remove(PathHeap *param_1)
+void __cdecl Path_OpenSet_Remove(PathHeap *openSet)
 
 {
-  uint uVar1;
-  uint uVar2;
-  ushort uVar3;
-  int iVar4;
-  uint uVar5;
-  uint uVar6;
+  uint node2;
+  uint node2_00;
+  ushort uVar1;
+  int iVar2;
+  uint node1;
+  uint node1_00;
   
-  if (param_1 == (PathHeap *)0x0) {
+  if (openSet == (PathHeap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x45d,
                        ASSERT_TYPE_ASSERT,"( openSet )","%s");
   }
-  if (param_1->size == 0) {
+  if (openSet->size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x45e,
                        ASSERT_TYPE_ASSERT,"( openSet->size > 0 )","%s");
   }
-  param_1->index[param_1->nodes[0]] = 0xffff;
-  param_1->size = param_1->size - 1;
-  uVar3 = param_1->nodes[param_1->size];
-  param_1->index[uVar3] = 0;
-  param_1->nodes[0] = uVar3;
-  if (1 < param_1->size) {
-    if (param_1->size == 0) {
+  openSet->index[openSet->nodes[0]] = 0xffff;
+  openSet->size = openSet->size - 1;
+  uVar1 = openSet->nodes[openSet->size];
+  openSet->index[uVar1] = 0;
+  openSet->nodes[0] = uVar1;
+  if (1 < openSet->size) {
+    if (openSet->size == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x418,
                          ASSERT_TYPE_ASSERT,"( heap->size )","%s");
     }
-    uVar5 = 0;
-    if (param_1->size == 0) {
+    node1 = 0;
+    if (openSet->size == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x419,
                          ASSERT_TYPE_ASSERT,"(unsigned)( node ) < (unsigned)( heap->size )",
                          "node doesn\'t index heap->size\n\t%i not in [0, %i)");
     }
     while( true ) {
-      uVar1 = uVar5 * 2 + 1;
-      uVar2 = uVar5 * 2 + 2;
-      uVar6 = uVar5;
-      if ((uVar1 < param_1->size) && (iVar4 = PathHeap_Compare(param_1,uVar5,uVar1), iVar4 != 0)) {
-        uVar6 = uVar1;
+      node2 = node1 * 2 + 1;
+      node2_00 = node1 * 2 + 2;
+      node1_00 = node1;
+      if ((node2 < openSet->size) && (iVar2 = PathHeap_Compare(openSet,node1,node2), iVar2 != 0)) {
+        node1_00 = node2;
       }
-      if ((uVar2 < param_1->size) && (iVar4 = PathHeap_Compare(param_1,uVar6,uVar2), iVar4 != 0)) {
-        uVar6 = uVar2;
+      if ((node2_00 < openSet->size) &&
+         (iVar2 = PathHeap_Compare(openSet,node1_00,node2_00), iVar2 != 0)) {
+        node1_00 = node2_00;
       }
-      if (uVar6 == uVar5) break;
-      PathHeap_SwapNodes(param_1,uVar6,uVar5);
-      uVar5 = uVar6;
+      if (node1_00 == node1) break;
+      PathHeap_SwapNodes(openSet,node1_00,node1);
+      node1 = node1_00;
     }
   }
   return;
@@ -1802,25 +1802,24 @@ void __cdecl Path_OpenSet_Remove(PathHeap *param_1)
 // 1411C9F10  Path_OpenSet_Update  (game/actor_navigation.cpp:1139)
 // global pathData 14c8f17b8 HighGlobal uint (4)
 
-int __cdecl
-Path_OpenSet_Update(PathHeap *param_1,pathnode_t *param_2,pathnode_t *param_3,float param_4)
+int __cdecl Path_OpenSet_Update(PathHeap *openSet,pathnode_t *node,pathnode_t *parent,float cost)
 
 {
   ushort uVar1;
   int iVar2;
-  uint uVar3;
+  uint node_00;
   
-  if (param_1 == (PathHeap *)0x0) {
+  if (openSet == (PathHeap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x474,
                        ASSERT_TYPE_ASSERT,"( openSet )","%s");
   }
-  if (param_2 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x475,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  uVar1 = Path_ConvertNodeToIndex(param_2);
+  uVar1 = Path_ConvertNodeToIndex(node);
   if (pathData.nodeCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x478,
@@ -1828,24 +1827,24 @@ Path_OpenSet_Update(PathHeap *param_1,pathnode_t *param_2,pathnode_t *param_3,fl
                        "(unsigned)( nodeIndex ) < (unsigned)( pathData.nodeCount )",
                        "nodeIndex doesn\'t index pathData.nodeCount\n\t%i not in [0, %i)");
   }
-  uVar3 = (uint)param_1->index[uVar1];
-  if (uVar3 < param_1->size) {
-    if (param_1->nodes[param_1->index[uVar1]] != uVar1) {
+  node_00 = (uint)openSet->index[uVar1];
+  if (node_00 < openSet->size) {
+    if (openSet->nodes[openSet->index[uVar1]] != uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x47e,
                          ASSERT_TYPE_ASSERT,"( openSet->nodes[heapIndex] == nodeIndex )","%s");
     }
-    (param_2->transient).fCost = param_4;
-    (param_2->transient).pParent = param_3;
-    if (1 < param_1->size) {
-      if (param_1->size <= uVar3) {
+    (node->transient).fCost = cost;
+    (node->transient).pParent = parent;
+    if (1 < openSet->size) {
+      if (openSet->size <= node_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x485,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( heapIndex ) < (unsigned)( openSet->size )",
                            "heapIndex doesn\'t index openSet->size\n\t%i not in [0, %i)");
       }
-      PathHeap_PercolateUp(param_1,uVar3);
+      PathHeap_PercolateUp(openSet,node_00);
     }
     iVar2 = 1;
   }
@@ -1859,31 +1858,30 @@ Path_OpenSet_Update(PathHeap *param_1,pathnode_t *param_2,pathnode_t *param_3,fl
 // 1411C9A00  Path_OpenSet_Add  (game/actor_navigation.cpp:1169)
 // global pathData 14c8f17b8 HighGlobal uint (4)
 
-void __cdecl
-Path_OpenSet_Add(PathHeap *param_1,pathnode_t *param_2,pathnode_t *param_3,float param_4)
+void __cdecl Path_OpenSet_Add(PathHeap *openSet,pathnode_t *node,pathnode_t *parent,float cost)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  if (param_1 == (PathHeap *)0x0) {
+  if (openSet == (PathHeap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x492,
                        ASSERT_TYPE_ASSERT,"( openSet )","%s");
   }
-  if (param_2 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x493,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  if (0xfffe < param_1->size) {
+  if (0xfffe < openSet->size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x494,
                        ASSERT_TYPE_ASSERT,"( openSet->size < 65535 )","%s");
   }
-  (param_2->transient).pParent = param_3;
-  (param_2->transient).fCost = param_4;
-  uVar1 = Path_ConvertNodeToIndex(param_2);
+  (node->transient).pParent = parent;
+  (node->transient).fCost = cost;
+  uVar1 = Path_ConvertNodeToIndex(node);
   if (pathData.nodeCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x49c,
@@ -1891,12 +1889,12 @@ Path_OpenSet_Add(PathHeap *param_1,pathnode_t *param_2,pathnode_t *param_3,float
                        "(unsigned)( nodeIndex ) < (unsigned)( pathData.nodeCount )",
                        "nodeIndex doesn\'t index pathData.nodeCount\n\t%i not in [0, %i)");
   }
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_1->size);
-  param_1->index[uVar1] = uVar2;
-  param_1->nodes[uVar2] = uVar1;
-  param_1->size = param_1->size + 1;
-  if (1 < param_1->size) {
-    PathHeap_PercolateUp(param_1,(uint)uVar2);
+  uVar2 = truncate_cast<unsigned_short,unsigned_int>(openSet->size);
+  openSet->index[uVar1] = uVar2;
+  openSet->nodes[uVar2] = uVar1;
+  openSet->size = openSet->size + 1;
+  if (1 < openSet->size) {
+    PathHeap_PercolateUp(openSet,(uint)uVar2);
   }
   return;
 }
@@ -1939,35 +1937,36 @@ Path_OpenSet_Add(PathHeap *param_1,pathnode_t *param_2,pathnode_t *param_3,float
 
 int __cdecl
 Path_AStarAlgorithm<CustomSearchInfo_FindPath>
-          (PathFindInput *param_1,team_t param_2,int param_3,CustomSearchInfo_FindPath *param_4)
+          (PathFindInput *pathFindInput,team_t eTeam,int bIncludeGoalInPath,
+          CustomSearchInfo_FindPath *custom)
 
 {
   ushort uVar1;
   ushort uVar2;
-  uint uVar3;
-  scr_string_t sVar4;
-  path_t *ppVar5;
-  vec3_t *pvVar6;
-  pathnode_t *ppVar7;
-  pathlink_s *ppVar8;
-  float fVar9;
-  bool bVar10;
-  int iVar11;
-  int iVar12;
-  int iVar13;
-  pathnode_t *ppVar14;
-  pathnode_t *ppVar15;
-  pathnode_t *ppVar16;
+  uint entityIndex;
+  scr_string_t sVar3;
+  path_t *pPath;
+  vec3_t *vGoalPos;
+  pathnode_t *node;
+  pathlink_s *ppVar4;
+  float fVar5;
+  bool bVar6;
+  int iVar7;
+  int iVar8;
+  int iVar9;
+  pathnode_t *ppVar10;
+  pathnode_t *pEndNode;
+  pathnode_t *ppVar11;
   undefined7 in_register_00000011;
-  uint uVar17;
-  gentity_s *pgVar18;
-  int iVar19;
-  longlong lVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
+  uint uVar12;
+  gentity_s *pgVar13;
+  int count;
+  longlong lVar14;
+  float fVar15;
+  float fVar16;
+  float fVar17;
+  float fVar18;
+  float fVar19;
   undefined1 auStackY_178 [32];
   int local_12c;
   Mem_LargeLocal local_100;
@@ -1980,26 +1979,26 @@ Path_AStarAlgorithm<CustomSearchInfo_FindPath>
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_178;
   Mem_LargeLocal::Mem_LargeLocal(&local_100,0x40000,"PathHeap pathHeap");
-  iVar19 = 0;
+  count = 0;
   Profile_Begin(0x112);
-  ppVar5 = param_1->pPath;
-  pvVar6 = param_1->vGoalPos;
-  if ((pvVar6 == (vec3_t *)0x0) && (param_3 != 0)) {
+  pPath = pathFindInput->pPath;
+  vGoalPos = pathFindInput->vGoalPos;
+  if ((vGoalPos == (vec3_t *)0x0) && (bIncludeGoalInPath != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x4c5,
                        ASSERT_TYPE_ASSERT,"(vGoalPos || !bIncludeGoalInPath)","%s");
   }
-  if (ppVar5 != (path_t *)0x0) {
-    ppVar5->ownerEntNum = param_1->searchEntNum;
+  if (pPath != (path_t *)0x0) {
+    pPath->ownerEntNum = pathFindInput->searchEntNum;
   }
-  bVar10 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-  iVar11 = (int)CONCAT71(in_register_00000011,param_2);
-  iVar13 = bVar10 + 2;
-  if (iVar11 <= (int)(bVar10 + 2)) {
-    iVar13 = iVar11;
+  bVar6 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
+  iVar7 = (int)CONCAT71(in_register_00000011,eTeam);
+  iVar9 = bVar6 + 2;
+  if (iVar7 <= (int)(bVar6 + 2)) {
+    iVar9 = iVar7;
   }
-  uVar17 = iVar13 - 1;
-  if (2 < uVar17) {
+  uVar12 = iVar9 - 1;
+  if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x4cb,
                        ASSERT_TYPE_ASSERT,
@@ -2008,46 +2007,47 @@ Path_AStarAlgorithm<CustomSearchInfo_FindPath>
                        "teamIndex doesn\'t index ARRAY_COUNT( ((pathlink_t *) 0)->ubBadPlaceCount )\n\t%i not in [0, %i)"
                       );
   }
-  fVar23 = 0.0;
-  if (pvVar6 == (vec3_t *)0x0) {
+  fVar17 = 0.0;
+  if (vGoalPos == (vec3_t *)0x0) {
     g_pathAttemptGoalPos.v[0] = 0.0;
     g_pathAttemptGoalPos.v[1] = 0.0;
     g_pathAttemptGoalPos.v[2] = 0.0;
   }
   else {
-    g_pathAttemptGoalPos.v[0] = pvVar6->v[0];
-    g_pathAttemptGoalPos.v[1] = pvVar6->v[1];
-    g_pathAttemptGoalPos.v[2] = pvVar6->v[2];
-    local_e8.v[0] = pvVar6->v[0];
-    local_e8.v[1] = pvVar6->v[1];
-    local_e8.v[2] = pvVar6->v[2];
-    pathnode_t::LocalizePosToParent(param_1->pNodeFrom,&local_e8);
+    g_pathAttemptGoalPos.v[0] = vGoalPos->v[0];
+    g_pathAttemptGoalPos.v[1] = vGoalPos->v[1];
+    g_pathAttemptGoalPos.v[2] = vGoalPos->v[2];
+    local_e8.v[0] = vGoalPos->v[0];
+    local_e8.v[1] = vGoalPos->v[1];
+    local_e8.v[2] = vGoalPos->v[2];
+    pathnode_t::LocalizePosToParent(pathFindInput->pNodeFrom,&local_e8);
   }
   level.iSearchFrame = level.iSearchFrame + 1;
-  ppVar7 = param_1->pNodeFrom;
-  (ppVar7->transient).iSearchFrame = level.iSearchFrame;
+  node = pathFindInput->pNodeFrom;
+  (node->transient).iSearchFrame = level.iSearchFrame;
   memset(local_100.m_ptr,0,0x40000);
-  Path_OpenSet_Add(local_100.m_ptr,ppVar7,(pathnode_t *)0x0,0.0);
-  ppVar14 = Path_OpenSet_Front(local_100.m_ptr);
-  if (ppVar14 != (pathnode_t *)0x0) {
-    iVar13 = 1;
-    fVar24 = 1.0;
-    fVar25 = 256000.0;
+  Path_OpenSet_Add(local_100.m_ptr,node,(pathnode_t *)0x0,0.0);
+  ppVar10 = Path_OpenSet_Front(local_100.m_ptr);
+  if (ppVar10 != (pathnode_t *)0x0) {
+    iVar9 = 1;
+    fVar18 = 1.0;
+    fVar19 = 256000.0;
     do {
-      iVar19 = iVar19 + 1;
-      ppVar14 = Path_OpenSet_Front(local_100.m_ptr);
-      if (ppVar14 == param_4->m_pNodeTo) {
-        Debug_DisplaySearchCount(param_1,iVar19);
-        if (ppVar5 != (path_t *)0x0) {
-          iVar13 = Path_GeneratePath(ppVar5,param_1->vStartPos,pvVar6,ppVar7,ppVar14,param_3,
-                                     param_1->bAllowNegotiationLinks,param_1->useChokePoints);
-          if (ppVar5->wOrigPathLen < ppVar5->wPathLen) {
+      count = count + 1;
+      ppVar10 = Path_OpenSet_Front(local_100.m_ptr);
+      if (ppVar10 == custom->m_pNodeTo) {
+        Debug_DisplaySearchCount(pathFindInput,count);
+        if (pPath != (path_t *)0x0) {
+          iVar9 = Path_GeneratePath(pPath,pathFindInput->vStartPos,vGoalPos,node,ppVar10,
+                                    bIncludeGoalInPath,pathFindInput->bAllowNegotiationLinks,
+                                    pathFindInput->useChokePoints);
+          if (pPath->wOrigPathLen < pPath->wPathLen) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                0x4f5,ASSERT_TYPE_ASSERT,"(pPath->wPathLen <= pPath->wOrigPathLen)",
                                "%s");
           }
-          if ((iVar13 == 0) && (ppVar5->wOrigPathLen != '\0')) {
+          if ((iVar9 == 0) && (pPath->wOrigPathLen != '\0')) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                0x4f6,ASSERT_TYPE_ASSERT,"(success || !pPath->wOrigPathLen)","%s");
@@ -2056,145 +2056,147 @@ Path_AStarAlgorithm<CustomSearchInfo_FindPath>
         goto LAB_1411beb01;
       }
       Path_OpenSet_Remove(local_100.m_ptr);
-      lVar20 = 0;
+      lVar14 = 0;
       local_12c = 0;
-      if (0 < (ppVar14->dynamic).wLinkCount) {
+      if (0 < (ppVar10->dynamic).wLinkCount) {
         do {
-          bVar10 = Com_GameMode_SupportsFeature(BOTS);
-          if (((!bVar10) || (param_1->badplacePercent < fVar24)) ||
-             (((ppVar14->constant).Links)->ubBadPlaceCount[(ulonglong)uVar17 + lVar20] == '\0')) {
-            ppVar15 = Path_ConvertIndexToNode
-                                (*(ushort *)
-                                  (((ppVar14->constant).Links)->ubBadPlaceCount + lVar20 + -5));
-            if (ppVar15 == ppVar14) {
+          bVar6 = Com_GameMode_SupportsFeature(BOTS);
+          if (((!bVar6) || (pathFindInput->badplacePercent < fVar18)) ||
+             (((ppVar10->constant).Links)->ubBadPlaceCount[(ulonglong)uVar12 + lVar14] == '\0')) {
+            pEndNode = Path_ConvertIndexToNode
+                                 (*(ushort *)
+                                   (((ppVar10->constant).Links)->ubBadPlaceCount + lVar14 + -5));
+            if (pEndNode == ppVar10) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                  0x507,ASSERT_TYPE_ASSERT,"(pSuccessor != pCurrent)","%s");
             }
-            uVar3 = param_1->searchEntNum;
-            if (uVar3 != 0x7ff) {
-              if (0x7ff < uVar3) {
+            entityIndex = pathFindInput->searchEntNum;
+            if (entityIndex != 0x7ff) {
+              if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp"
                                    ,0x3b7,ASSERT_TYPE_ASSERT,"(entNum < ( 2048 ))","%s");
               }
-              G_IsEntityInUse(uVar3);
+              G_IsEntityInUse(entityIndex);
             }
-            uVar1 = (ppVar14->constant).type;
+            uVar1 = (ppVar10->constant).type;
             if (((1 << ((byte)uVar1 & 0x1f) & 0x68010000U) != 0) &&
-               (uVar2 = (ppVar15->constant).type, (1 << ((byte)uVar2 & 0x1f) & 0x70020000U) != 0)) {
-              if (((param_1->bAllowJumpLinks == 0) &&
+               (uVar2 = (pEndNode->constant).type, (1 << ((byte)uVar2 & 0x1f) & 0x70020000U) != 0))
+            {
+              if (((pathFindInput->bAllowJumpLinks == 0) &&
                   ((uVar1 == 0x1d || uVar1 == 0x1e && (uVar2 == 0x1d || uVar2 == 0x1e)))) ||
-                 (((ppVar14->constant).target == (ppVar15->constant).targetname &&
-                  ((param_1->bAllowNegotiationLinks == 0 ||
-                   (((param_1->bAllowLadderNodes == 0 &&
-                     ((sVar4 = (ppVar14->constant).animscript, sVar4 == scr_const.ladder_up ||
-                      (sVar4 == scr_const.ladder_down)))) ||
-                    (bVar10 = Path_IsTraversalNodePairUseableBy
-                                        (ppVar14,ppVar15,param_1->searchEntNum), !bVar10))))))))
-              goto LAB_1411beaba;
-              if (param_1->searchEntNum != 0x7ff) {
-                pgVar18 = g_entities + param_1->searchEntNum;
-                if (pgVar18 == (gentity_s *)0x0) {
+                 (((ppVar10->constant).target == (pEndNode->constant).targetname &&
+                  ((pathFindInput->bAllowNegotiationLinks == 0 ||
+                   (((pathFindInput->bAllowLadderNodes == 0 &&
+                     ((sVar3 = (ppVar10->constant).animscript, sVar3 == scr_const.ladder_up ||
+                      (sVar3 == scr_const.ladder_down)))) ||
+                    (bVar6 = Path_IsTraversalNodePairUseableBy
+                                       (ppVar10,pEndNode,pathFindInput->searchEntNum), !bVar6)))))))
+                 ) goto LAB_1411beaba;
+              if (pathFindInput->searchEntNum != 0x7ff) {
+                pgVar13 = g_entities + pathFindInput->searchEntNum;
+                if (pgVar13 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp"
                                      ,0x52e,ASSERT_TYPE_ASSERT,"(pEnt)","%s");
                 }
-                if ((pgVar18->r).isInUse != '\0') {
-                  iVar11 = Path_GetNodeTeam((team_t)*(undefined4 *)&pgVar18->sentient->eTeam);
-                  iVar12 = Path_GetNumClaimedOverlapNodes(ppVar14,iVar11);
-                  if (((0 < iVar12) &&
-                      (bVar10 = Path_NodeOccupiedByOther(param_1->searchEntNum,ppVar14,iVar11),
-                      bVar10)) ||
-                     ((iVar12 = Path_GetNumClaimedOverlapNodes(ppVar15,iVar11), 0 < iVar12 &&
-                      (bVar10 = Path_NodeOccupiedByOther(param_1->searchEntNum,ppVar15,iVar11),
-                      bVar10)))) goto LAB_1411beaba;
+                if ((pgVar13->r).isInUse != '\0') {
+                  iVar7 = Path_GetNodeTeam((team_t)*(undefined4 *)&pgVar13->sentient->eTeam);
+                  iVar8 = Path_GetNumClaimedOverlapNodes(ppVar10,iVar7);
+                  if (((0 < iVar8) &&
+                      (bVar6 = Path_NodeOccupiedByOther(pathFindInput->searchEntNum,ppVar10,iVar7),
+                      bVar6)) ||
+                     ((iVar8 = Path_GetNumClaimedOverlapNodes(pEndNode,iVar7), 0 < iVar8 &&
+                      (bVar6 = Path_NodeOccupiedByOther(pathFindInput->searchEntNum,pEndNode,iVar7),
+                      bVar6)))) goto LAB_1411beaba;
                 }
               }
             }
-            if ((ppVar15->transient).iSearchFrame == level.iSearchFrame) {
-              ppVar8 = (ppVar14->constant).Links;
-              bVar10 = Com_GameMode_SupportsFeature(BOTS);
-              if ((((bVar10) && (fVar23 != param_4->traversalCostPercent)) &&
-                  (ppVar16 = Path_ConvertIndexToNode
-                                       (*(ushort *)(ppVar8->ubBadPlaceCount + lVar20 + -5)),
-                  (1 << ((byte)(ppVar14->constant).type & 0x1f) & 0x68010000U) != 0)) &&
-                 (((1 << ((byte)(ppVar16->constant).type & 0x1f) & 0x70020000U) != 0 &&
-                  ((ppVar14->constant).target == (ppVar16->constant).targetname)))) {
-                pathnode_t::GetPos(ppVar14,&local_d8);
-                pathnode_t::GetPos(ppVar16,&local_c8);
-                fVar22 = local_d8.v[2] - local_c8.v[2];
-                fVar21 = Jump_GetJumpHeightClassic();
-                if (fVar21 <= fVar22) goto LAB_1411be8e5;
-                fVar22 = param_4->traversalCostPercent *
-                         *(float *)(ppVar8->ubBadPlaceCount + lVar20 + -9);
+            if ((pEndNode->transient).iSearchFrame == level.iSearchFrame) {
+              ppVar4 = (ppVar10->constant).Links;
+              bVar6 = Com_GameMode_SupportsFeature(BOTS);
+              if ((((bVar6) && (fVar17 != custom->traversalCostPercent)) &&
+                  (ppVar11 = Path_ConvertIndexToNode
+                                       (*(ushort *)(ppVar4->ubBadPlaceCount + lVar14 + -5)),
+                  (1 << ((byte)(ppVar10->constant).type & 0x1f) & 0x68010000U) != 0)) &&
+                 (((1 << ((byte)(ppVar11->constant).type & 0x1f) & 0x70020000U) != 0 &&
+                  ((ppVar10->constant).target == (ppVar11->constant).targetname)))) {
+                pathnode_t::GetPos(ppVar10,&local_d8);
+                pathnode_t::GetPos(ppVar11,&local_c8);
+                fVar16 = local_d8.v[2] - local_c8.v[2];
+                fVar15 = Jump_GetJumpHeightClassic();
+                if (fVar15 <= fVar16) goto LAB_1411be8e5;
+                fVar16 = custom->traversalCostPercent *
+                         *(float *)(ppVar4->ubBadPlaceCount + lVar14 + -9);
               }
               else {
 LAB_1411be8e5:
-                fVar22 = *(float *)(ppVar8->ubBadPlaceCount + lVar20 + -9);
+                fVar16 = *(float *)(ppVar4->ubBadPlaceCount + lVar14 + -9);
               }
-              fVar22 = fVar22 + (ppVar14->transient).fCost +
-                       (ppVar15->transient).field6_0x28.nodeCost;
-              if (fVar22 < (ppVar15->transient).fCost) {
-                Path_OpenSet_Update(local_100.m_ptr,ppVar15,ppVar14,fVar22);
+              fVar16 = fVar16 + (ppVar10->transient).fCost +
+                       (pEndNode->transient).field6_0x28.nodeCost;
+              if (fVar16 < (pEndNode->transient).fCost) {
+                Path_OpenSet_Update(local_100.m_ptr,pEndNode,ppVar10,fVar16);
               }
             }
             else {
-              (ppVar15->transient).iSearchFrame = level.iSearchFrame;
-              fVar22 = CustomSearchInfo_FindPath::GetNodeCost(param_4,ppVar15,&local_e8);
-              (ppVar15->transient).field6_0x28.nodeCost = fVar22;
-              bVar10 = Com_GameMode_SupportsFeature(BOTS);
-              if (((bVar10) && (param_1->badplacePercent < fVar24)) &&
-                 (((ppVar14->constant).Links)->ubBadPlaceCount[(ulonglong)uVar17 + lVar20] != '\0'))
+              (pEndNode->transient).iSearchFrame = level.iSearchFrame;
+              fVar16 = CustomSearchInfo_FindPath::GetNodeCost(custom,pEndNode,&local_e8);
+              (pEndNode->transient).field6_0x28.nodeCost = fVar16;
+              bVar6 = Com_GameMode_SupportsFeature(BOTS);
+              if (((bVar6) && (pathFindInput->badplacePercent < fVar18)) &&
+                 (((ppVar10->constant).Links)->ubBadPlaceCount[(ulonglong)uVar12 + lVar14] != '\0'))
               {
-                (ppVar15->transient).field6_0x28.nodeCost =
-                     param_1->badplacePercent * fVar25 + (ppVar15->transient).field6_0x28.nodeCost;
+                (pEndNode->transient).field6_0x28.nodeCost =
+                     pathFindInput->badplacePercent * fVar19 +
+                     (pEndNode->transient).field6_0x28.nodeCost;
               }
-              fVar22 = local_e8.v[0] - (ppVar15->constant).vLocalOrigin.v[0];
-              fVar21 = local_e8.v[1] - (ppVar15->constant).vLocalOrigin.v[1];
-              fVar9 = local_e8.v[2] - (ppVar15->constant).vLocalOrigin.v[2];
-              (ppVar15->transient).fHeuristic =
-                   SQRT(fVar21 * fVar21 + fVar22 * fVar22 + fVar9 * fVar9);
-              ppVar8 = (ppVar14->constant).Links;
-              bVar10 = Com_GameMode_SupportsFeature(BOTS);
-              if (((bVar10) && (fVar23 != param_4->traversalCostPercent)) &&
-                 ((ppVar16 = Path_ConvertIndexToNode
-                                       (*(ushort *)(ppVar8->ubBadPlaceCount + lVar20 + -5)),
-                  (1 << ((byte)(ppVar14->constant).type & 0x1f) & 0x68010000U) != 0 &&
-                  (((1 << ((byte)(ppVar16->constant).type & 0x1f) & 0x70020000U) != 0 &&
-                   ((ppVar14->constant).target == (ppVar16->constant).targetname)))))) {
-                pathnode_t::GetPos(ppVar14,&local_b8);
-                pathnode_t::GetPos(ppVar16,&local_a8);
-                fVar22 = local_b8.v[2] - local_a8.v[2];
-                fVar21 = Jump_GetJumpHeightClassic();
-                if (fVar21 <= fVar22) goto LAB_1411bea7b;
-                fVar22 = param_4->traversalCostPercent *
-                         *(float *)(ppVar8->ubBadPlaceCount + lVar20 + -9);
+              fVar16 = local_e8.v[0] - (pEndNode->constant).vLocalOrigin.v[0];
+              fVar15 = local_e8.v[1] - (pEndNode->constant).vLocalOrigin.v[1];
+              fVar5 = local_e8.v[2] - (pEndNode->constant).vLocalOrigin.v[2];
+              (pEndNode->transient).fHeuristic =
+                   SQRT(fVar15 * fVar15 + fVar16 * fVar16 + fVar5 * fVar5);
+              ppVar4 = (ppVar10->constant).Links;
+              bVar6 = Com_GameMode_SupportsFeature(BOTS);
+              if (((bVar6) && (fVar17 != custom->traversalCostPercent)) &&
+                 ((ppVar11 = Path_ConvertIndexToNode
+                                       (*(ushort *)(ppVar4->ubBadPlaceCount + lVar14 + -5)),
+                  (1 << ((byte)(ppVar10->constant).type & 0x1f) & 0x68010000U) != 0 &&
+                  (((1 << ((byte)(ppVar11->constant).type & 0x1f) & 0x70020000U) != 0 &&
+                   ((ppVar10->constant).target == (ppVar11->constant).targetname)))))) {
+                pathnode_t::GetPos(ppVar10,&local_b8);
+                pathnode_t::GetPos(ppVar11,&local_a8);
+                fVar16 = local_b8.v[2] - local_a8.v[2];
+                fVar15 = Jump_GetJumpHeightClassic();
+                if (fVar15 <= fVar16) goto LAB_1411bea7b;
+                fVar16 = custom->traversalCostPercent *
+                         *(float *)(ppVar4->ubBadPlaceCount + lVar14 + -9);
               }
               else {
 LAB_1411bea7b:
-                fVar22 = *(float *)(ppVar8->ubBadPlaceCount + lVar20 + -9);
+                fVar16 = *(float *)(ppVar4->ubBadPlaceCount + lVar14 + -9);
               }
-              Path_OpenSet_Add(local_100.m_ptr,ppVar15,ppVar14,
-                               fVar22 + (ppVar14->transient).fCost +
-                               (ppVar15->transient).field6_0x28.nodeCost);
+              Path_OpenSet_Add(local_100.m_ptr,pEndNode,ppVar10,
+                               fVar16 + (ppVar10->transient).fCost +
+                               (pEndNode->transient).field6_0x28.nodeCost);
             }
           }
 LAB_1411beaba:
           local_12c = local_12c + 1;
-          lVar20 = lVar20 + 0xc;
-        } while (local_12c < (ppVar14->dynamic).wLinkCount);
+          lVar14 = lVar14 + 0xc;
+        } while (local_12c < (ppVar10->dynamic).wLinkCount);
       }
-      (ppVar14->transient).pPrevOpen = (pathnode_t *)0x0;
-      ppVar14 = Path_OpenSet_Front(local_100.m_ptr);
-    } while (ppVar14 != (pathnode_t *)0x0);
+      (ppVar10->transient).pPrevOpen = (pathnode_t *)0x0;
+      ppVar10 = Path_OpenSet_Front(local_100.m_ptr);
+    } while (ppVar10 != (pathnode_t *)0x0);
   }
-  iVar13 = 0;
-  Debug_DisplaySearchCount(param_1,iVar19);
+  iVar9 = 0;
+  Debug_DisplaySearchCount(pathFindInput,count);
 LAB_1411beb01:
   Profile_EndInternal((double *)0x0);
   Mem_LargeLocal::~Mem_LargeLocal(&local_100);
-  return iVar13;
+  return iVar9;
 }
 
 
@@ -2235,33 +2237,33 @@ LAB_1411beb01:
 
 int __cdecl
 Path_AStarAlgorithm<CustomSearchInfo_FindPathWithinRadius>
-          (PathFindInput *param_1,team_t param_2,int param_3,
-          CustomSearchInfo_FindPathWithinRadius *param_4)
+          (PathFindInput *pathFindInput,team_t eTeam,int bIncludeGoalInPath,
+          CustomSearchInfo_FindPathWithinRadius *custom)
 
 {
   ushort uVar1;
   ushort uVar2;
   scr_string_t sVar3;
-  path_t *ppVar4;
-  vec3_t *pvVar5;
-  pathnode_t *ppVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  bool bVar10;
-  int iVar11;
-  int iVar12;
-  pathnode_t *ppVar13;
-  pathnode_t *ppVar14;
+  path_t *pPath;
+  vec3_t *vGoalPos;
+  pathnode_t *node;
+  float fVar4;
+  float fVar5;
+  float fVar6;
+  bool bVar7;
+  int iVar8;
+  int iVar9;
+  pathnode_t *ppVar10;
+  pathnode_t *ppVar11;
   undefined7 in_register_00000011;
-  gentity_s *pgVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  int iVar18;
-  uint uVar19;
-  ulonglong uVar20;
-  float fVar21;
-  float fVar22;
+  gentity_s *pgVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  int count;
+  uint uVar15;
+  ulonglong uVar16;
+  float fVar17;
+  float fVar18;
   undefined1 auStackY_f8 [32];
   Mem_LargeLocal local_88;
   vec3_t local_70;
@@ -2269,26 +2271,26 @@ Path_AStarAlgorithm<CustomSearchInfo_FindPathWithinRadius>
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
   Mem_LargeLocal::Mem_LargeLocal(&local_88,0x40000,"PathHeap pathHeap");
-  iVar18 = 0;
+  count = 0;
   Profile_Begin(0x112);
-  ppVar4 = param_1->pPath;
-  pvVar5 = param_1->vGoalPos;
-  if ((pvVar5 == (vec3_t *)0x0) && (param_3 != 0)) {
+  pPath = pathFindInput->pPath;
+  vGoalPos = pathFindInput->vGoalPos;
+  if ((vGoalPos == (vec3_t *)0x0) && (bIncludeGoalInPath != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x4c5,
                        ASSERT_TYPE_ASSERT,"(vGoalPos || !bIncludeGoalInPath)","%s");
   }
-  if (ppVar4 != (path_t *)0x0) {
-    ppVar4->ownerEntNum = param_1->searchEntNum;
+  if (pPath != (path_t *)0x0) {
+    pPath->ownerEntNum = pathFindInput->searchEntNum;
   }
-  bVar10 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-  iVar12 = (int)CONCAT71(in_register_00000011,param_2);
-  iVar11 = bVar10 + 2;
-  if (iVar12 <= (int)(bVar10 + 2)) {
-    iVar11 = iVar12;
+  bVar7 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
+  iVar9 = (int)CONCAT71(in_register_00000011,eTeam);
+  iVar8 = bVar7 + 2;
+  if (iVar9 <= (int)(bVar7 + 2)) {
+    iVar8 = iVar9;
   }
-  uVar16 = iVar11 - 1;
-  if (2 < uVar16) {
+  uVar13 = iVar8 - 1;
+  if (2 < uVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x4cb,
                        ASSERT_TYPE_ASSERT,
@@ -2297,169 +2299,169 @@ Path_AStarAlgorithm<CustomSearchInfo_FindPathWithinRadius>
                        "teamIndex doesn\'t index ARRAY_COUNT( ((pathlink_t *) 0)->ubBadPlaceCount )\n\t%i not in [0, %i)"
                       );
   }
-  if (pvVar5 == (vec3_t *)0x0) {
+  if (vGoalPos == (vec3_t *)0x0) {
     g_pathAttemptGoalPos.v[0] = 0.0;
     g_pathAttemptGoalPos.v[1] = 0.0;
     g_pathAttemptGoalPos.v[2] = 0.0;
   }
   else {
-    g_pathAttemptGoalPos.v[0] = pvVar5->v[0];
-    g_pathAttemptGoalPos.v[1] = pvVar5->v[1];
-    g_pathAttemptGoalPos.v[2] = pvVar5->v[2];
-    local_70.v[0] = pvVar5->v[0];
-    local_70.v[1] = pvVar5->v[1];
-    local_70.v[2] = pvVar5->v[2];
-    pathnode_t::LocalizePosToParent(param_1->pNodeFrom,&local_70);
+    g_pathAttemptGoalPos.v[0] = vGoalPos->v[0];
+    g_pathAttemptGoalPos.v[1] = vGoalPos->v[1];
+    g_pathAttemptGoalPos.v[2] = vGoalPos->v[2];
+    local_70.v[0] = vGoalPos->v[0];
+    local_70.v[1] = vGoalPos->v[1];
+    local_70.v[2] = vGoalPos->v[2];
+    pathnode_t::LocalizePosToParent(pathFindInput->pNodeFrom,&local_70);
   }
   level.iSearchFrame = level.iSearchFrame + 1;
-  ppVar6 = param_1->pNodeFrom;
-  (ppVar6->transient).iSearchFrame = level.iSearchFrame;
+  node = pathFindInput->pNodeFrom;
+  (node->transient).iSearchFrame = level.iSearchFrame;
   memset(local_88.m_ptr,0,0x40000);
-  Path_OpenSet_Add(local_88.m_ptr,ppVar6,(pathnode_t *)0x0,0.0);
-  ppVar13 = Path_OpenSet_Front(local_88.m_ptr);
-  if (ppVar13 != (pathnode_t *)0x0) {
-    fVar21 = 1.0;
-    fVar22 = 256000.0;
+  Path_OpenSet_Add(local_88.m_ptr,node,(pathnode_t *)0x0,0.0);
+  ppVar10 = Path_OpenSet_Front(local_88.m_ptr);
+  if (ppVar10 != (pathnode_t *)0x0) {
+    fVar17 = 1.0;
+    fVar18 = 256000.0;
     do {
-      uVar17 = 0;
-      iVar18 = iVar18 + 1;
-      ppVar13 = Path_OpenSet_Front(local_88.m_ptr);
-      if (ppVar13 == param_4->m_pNodeTo) {
-        fVar21 = local_70.v[0] - (ppVar13->constant).vLocalOrigin.v[0];
-        fVar22 = local_70.v[1] - (ppVar13->constant).vLocalOrigin.v[1];
-        fVar7 = local_70.v[2] - (ppVar13->constant).vLocalOrigin.v[2];
-        fVar21 = SQRT(fVar22 * fVar22 + fVar21 * fVar21 + fVar7 * fVar7);
-        param_4->m_PathLength = fVar21;
-        fVar21 = fVar21 + (ppVar13->transient).fCost;
-        param_4->m_PathLength = fVar21;
-        ppVar14 = ppVar13;
+      uVar14 = 0;
+      count = count + 1;
+      ppVar10 = Path_OpenSet_Front(local_88.m_ptr);
+      if (ppVar10 == custom->m_pNodeTo) {
+        fVar17 = local_70.v[0] - (ppVar10->constant).vLocalOrigin.v[0];
+        fVar18 = local_70.v[1] - (ppVar10->constant).vLocalOrigin.v[1];
+        fVar4 = local_70.v[2] - (ppVar10->constant).vLocalOrigin.v[2];
+        fVar17 = SQRT(fVar18 * fVar18 + fVar17 * fVar17 + fVar4 * fVar4);
+        custom->m_PathLength = fVar17;
+        fVar17 = fVar17 + (ppVar10->transient).fCost;
+        custom->m_PathLength = fVar17;
+        ppVar11 = ppVar10;
         goto LAB_1411bf520;
       }
       Path_OpenSet_Remove(local_88.m_ptr);
-      uVar20 = uVar17;
-      if (0 < (ppVar13->dynamic).wLinkCount) {
+      uVar16 = uVar14;
+      if (0 < (ppVar10->dynamic).wLinkCount) {
         do {
-          bVar10 = Com_GameMode_SupportsFeature(BOTS);
-          if (((!bVar10) || (param_1->badplacePercent < fVar21)) ||
-             (((ppVar13->constant).Links)->ubBadPlaceCount[uVar17 + uVar16] == '\0')) {
-            ppVar14 = Path_ConvertIndexToNode
+          bVar7 = Com_GameMode_SupportsFeature(BOTS);
+          if (((!bVar7) || (pathFindInput->badplacePercent < fVar17)) ||
+             (((ppVar10->constant).Links)->ubBadPlaceCount[uVar14 + uVar13] == '\0')) {
+            ppVar11 = Path_ConvertIndexToNode
                                 (*(ushort *)
-                                  (((ppVar13->constant).Links)->ubBadPlaceCount + (uVar17 - 5)));
-            if (ppVar14 == ppVar13) {
+                                  (((ppVar10->constant).Links)->ubBadPlaceCount + (uVar14 - 5)));
+            if (ppVar11 == ppVar10) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                  0x507,ASSERT_TYPE_ASSERT,"(pSuccessor != pCurrent)","%s");
             }
-            fVar7 = (param_4->m_vStartPos).v[0] - (ppVar14->constant).vLocalOrigin.v[0];
-            fVar8 = (param_4->m_vStartPos).v[1] - (ppVar14->constant).vLocalOrigin.v[1];
-            fVar9 = (param_4->m_vStartPos).v[2] - (ppVar14->constant).vLocalOrigin.v[2];
-            if (fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9 <= param_4->m_RadiusSq) {
-              uVar19 = param_1->searchEntNum;
-              if (uVar19 != 0x7ff) {
-                if (0x7ff < uVar19) {
+            fVar4 = (custom->m_vStartPos).v[0] - (ppVar11->constant).vLocalOrigin.v[0];
+            fVar5 = (custom->m_vStartPos).v[1] - (ppVar11->constant).vLocalOrigin.v[1];
+            fVar6 = (custom->m_vStartPos).v[2] - (ppVar11->constant).vLocalOrigin.v[2];
+            if (fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6 <= custom->m_RadiusSq) {
+              uVar15 = pathFindInput->searchEntNum;
+              if (uVar15 != 0x7ff) {
+                if (0x7ff < uVar15) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp"
                                      ,0x3b7,ASSERT_TYPE_ASSERT,"(entNum < ( 2048 ))","%s");
                 }
-                G_IsEntityInUse(uVar19);
+                G_IsEntityInUse(uVar15);
               }
-              uVar1 = (ppVar13->constant).type;
+              uVar1 = (ppVar10->constant).type;
               if (((1 << ((byte)uVar1 & 0x1f) & 0x68010000U) != 0) &&
-                 (uVar2 = (ppVar14->constant).type, (1 << ((byte)uVar2 & 0x1f) & 0x70020000U) != 0))
+                 (uVar2 = (ppVar11->constant).type, (1 << ((byte)uVar2 & 0x1f) & 0x70020000U) != 0))
               {
-                if (((param_1->bAllowJumpLinks == 0) &&
+                if (((pathFindInput->bAllowJumpLinks == 0) &&
                     ((uVar1 == 0x1d || uVar1 == 0x1e && (uVar2 == 0x1d || uVar2 == 0x1e)))) ||
-                   (((ppVar13->constant).target == (ppVar14->constant).targetname &&
-                    ((param_1->bAllowNegotiationLinks == 0 ||
-                     (((param_1->bAllowLadderNodes == 0 &&
-                       ((sVar3 = (ppVar13->constant).animscript, sVar3 == scr_const.ladder_up ||
+                   (((ppVar10->constant).target == (ppVar11->constant).targetname &&
+                    ((pathFindInput->bAllowNegotiationLinks == 0 ||
+                     (((pathFindInput->bAllowLadderNodes == 0 &&
+                       ((sVar3 = (ppVar10->constant).animscript, sVar3 == scr_const.ladder_up ||
                         (sVar3 == scr_const.ladder_down)))) ||
-                      (bVar10 = Path_IsTraversalNodePairUseableBy
-                                          (ppVar13,ppVar14,param_1->searchEntNum), !bVar10))))))))
-                goto LAB_1411bf42f;
-                if (param_1->searchEntNum != 0x7ff) {
-                  pgVar15 = g_entities + param_1->searchEntNum;
-                  if (pgVar15 == (gentity_s *)0x0) {
+                      (bVar7 = Path_IsTraversalNodePairUseableBy
+                                         (ppVar10,ppVar11,pathFindInput->searchEntNum), !bVar7))))))
+                   )) goto LAB_1411bf42f;
+                if (pathFindInput->searchEntNum != 0x7ff) {
+                  pgVar12 = g_entities + pathFindInput->searchEntNum;
+                  if (pgVar12 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp"
                                        ,0x52e,ASSERT_TYPE_ASSERT,"(pEnt)","%s");
                   }
-                  if ((pgVar15->r).isInUse != '\0') {
-                    iVar11 = Path_GetNodeTeam((team_t)*(undefined4 *)&pgVar15->sentient->eTeam);
-                    iVar12 = Path_GetNumClaimedOverlapNodes(ppVar13,iVar11);
-                    if (((0 < iVar12) &&
-                        (bVar10 = Path_NodeOccupiedByOther(param_1->searchEntNum,ppVar13,iVar11),
-                        bVar10)) ||
-                       ((iVar12 = Path_GetNumClaimedOverlapNodes(ppVar14,iVar11), 0 < iVar12 &&
-                        (bVar10 = Path_NodeOccupiedByOther(param_1->searchEntNum,ppVar14,iVar11),
-                        bVar10)))) goto LAB_1411bf42f;
+                  if ((pgVar12->r).isInUse != '\0') {
+                    iVar8 = Path_GetNodeTeam((team_t)*(undefined4 *)&pgVar12->sentient->eTeam);
+                    iVar9 = Path_GetNumClaimedOverlapNodes(ppVar10,iVar8);
+                    if (((0 < iVar9) &&
+                        (bVar7 = Path_NodeOccupiedByOther(pathFindInput->searchEntNum,ppVar10,iVar8)
+                        , bVar7)) ||
+                       ((iVar9 = Path_GetNumClaimedOverlapNodes(ppVar11,iVar8), 0 < iVar9 &&
+                        (bVar7 = Path_NodeOccupiedByOther(pathFindInput->searchEntNum,ppVar11,iVar8)
+                        , bVar7)))) goto LAB_1411bf42f;
                   }
                 }
               }
-              if ((ppVar14->transient).iSearchFrame == level.iSearchFrame) {
-                fVar7 = *(float *)(((ppVar13->constant).Links)->ubBadPlaceCount + (uVar17 - 9)) +
-                        (ppVar13->transient).fCost + (ppVar14->transient).field6_0x28.nodeCost;
-                if (fVar7 < (ppVar14->transient).fCost) {
-                  Path_OpenSet_Update(local_88.m_ptr,ppVar14,ppVar13,fVar7);
+              if ((ppVar11->transient).iSearchFrame == level.iSearchFrame) {
+                fVar4 = *(float *)(((ppVar10->constant).Links)->ubBadPlaceCount + (uVar14 - 9)) +
+                        (ppVar10->transient).fCost + (ppVar11->transient).field6_0x28.nodeCost;
+                if (fVar4 < (ppVar11->transient).fCost) {
+                  Path_OpenSet_Update(local_88.m_ptr,ppVar11,ppVar10,fVar4);
                 }
               }
               else {
-                (ppVar14->transient).iSearchFrame = level.iSearchFrame;
-                (ppVar14->transient).field6_0x28.nodeCost = 0.0;
-                bVar10 = Com_GameMode_SupportsFeature(BOTS);
-                if (((bVar10) && (param_1->badplacePercent < fVar21)) &&
-                   (((ppVar13->constant).Links)->ubBadPlaceCount[uVar17 + uVar16] != '\0')) {
-                  (ppVar14->transient).field6_0x28.nodeCost =
-                       param_1->badplacePercent * fVar22 + (ppVar14->transient).field6_0x28.nodeCost
-                  ;
+                (ppVar11->transient).iSearchFrame = level.iSearchFrame;
+                (ppVar11->transient).field6_0x28.nodeCost = 0.0;
+                bVar7 = Com_GameMode_SupportsFeature(BOTS);
+                if (((bVar7) && (pathFindInput->badplacePercent < fVar17)) &&
+                   (((ppVar10->constant).Links)->ubBadPlaceCount[uVar14 + uVar13] != '\0')) {
+                  (ppVar11->transient).field6_0x28.nodeCost =
+                       pathFindInput->badplacePercent * fVar18 +
+                       (ppVar11->transient).field6_0x28.nodeCost;
                 }
-                fVar7 = local_70.v[0] - (ppVar14->constant).vLocalOrigin.v[0];
-                fVar8 = local_70.v[1] - (ppVar14->constant).vLocalOrigin.v[1];
-                fVar9 = local_70.v[2] - (ppVar14->constant).vLocalOrigin.v[2];
-                (ppVar14->transient).fHeuristic =
-                     SQRT(fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9);
-                Path_OpenSet_Add(local_88.m_ptr,ppVar14,ppVar13,
-                                 *(float *)(((ppVar13->constant).Links)->ubBadPlaceCount +
-                                           (uVar17 - 9)) + (ppVar13->transient).fCost +
-                                 (ppVar14->transient).field6_0x28.nodeCost);
+                fVar4 = local_70.v[0] - (ppVar11->constant).vLocalOrigin.v[0];
+                fVar5 = local_70.v[1] - (ppVar11->constant).vLocalOrigin.v[1];
+                fVar6 = local_70.v[2] - (ppVar11->constant).vLocalOrigin.v[2];
+                (ppVar11->transient).fHeuristic =
+                     SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6);
+                Path_OpenSet_Add(local_88.m_ptr,ppVar11,ppVar10,
+                                 *(float *)(((ppVar10->constant).Links)->ubBadPlaceCount +
+                                           (uVar14 - 9)) + (ppVar10->transient).fCost +
+                                 (ppVar11->transient).field6_0x28.nodeCost);
               }
             }
           }
 LAB_1411bf42f:
-          uVar19 = (int)uVar20 + 1;
-          uVar17 = uVar17 + 0xc;
-          uVar20 = (ulonglong)uVar19;
-        } while ((int)uVar19 < (int)(ppVar13->dynamic).wLinkCount);
+          uVar15 = (int)uVar16 + 1;
+          uVar14 = uVar14 + 0xc;
+          uVar16 = (ulonglong)uVar15;
+        } while ((int)uVar15 < (int)(ppVar10->dynamic).wLinkCount);
       }
-      (ppVar13->transient).pPrevOpen = (pathnode_t *)0x0;
-      ppVar13 = Path_OpenSet_Front(local_88.m_ptr);
-    } while (ppVar13 != (pathnode_t *)0x0);
+      (ppVar10->transient).pPrevOpen = (pathnode_t *)0x0;
+      ppVar10 = Path_OpenSet_Front(local_88.m_ptr);
+    } while (ppVar10 != (pathnode_t *)0x0);
   }
-  iVar11 = 0;
-  Debug_DisplaySearchCount(param_1,iVar18);
+  iVar8 = 0;
+  Debug_DisplaySearchCount(pathFindInput,count);
   goto LAB_1411bf46d;
-  while (ppVar14 = (ppVar14->transient).pParent, ppVar14 != (pathnode_t *)0x0) {
+  while (ppVar11 = (ppVar11->transient).pParent, ppVar11 != (pathnode_t *)0x0) {
 LAB_1411bf520:
-    if (ppVar14 == param_4->m_pNodeFrom) break;
+    if (ppVar11 == custom->m_pNodeFrom) break;
   }
-  fVar22 = (param_4->m_vStartPos).v[0] - (ppVar14->constant).vLocalOrigin.v[0];
-  fVar7 = (param_4->m_vStartPos).v[1] - (ppVar14->constant).vLocalOrigin.v[1];
-  fVar8 = (param_4->m_vStartPos).v[2] - (ppVar14->constant).vLocalOrigin.v[2];
-  param_4->m_PathLength = SQRT(fVar7 * fVar7 + fVar22 * fVar22 + fVar8 * fVar8) + fVar21;
-  Debug_DisplaySearchCount(param_1,iVar18);
-  if (ppVar4 == (path_t *)0x0) {
+  fVar18 = (custom->m_vStartPos).v[0] - (ppVar11->constant).vLocalOrigin.v[0];
+  fVar4 = (custom->m_vStartPos).v[1] - (ppVar11->constant).vLocalOrigin.v[1];
+  fVar5 = (custom->m_vStartPos).v[2] - (ppVar11->constant).vLocalOrigin.v[2];
+  custom->m_PathLength = SQRT(fVar4 * fVar4 + fVar18 * fVar18 + fVar5 * fVar5) + fVar17;
+  Debug_DisplaySearchCount(pathFindInput,count);
+  if (pPath == (path_t *)0x0) {
     Profile_EndInternal((double *)0x0);
-    iVar11 = 1;
+    iVar8 = 1;
     goto LAB_1411bf475;
   }
-  iVar11 = Path_GeneratePath(ppVar4,param_1->vStartPos,pvVar5,ppVar6,ppVar13,param_3,
-                             param_1->bAllowNegotiationLinks,param_1->useChokePoints);
-  if (ppVar4->wOrigPathLen < ppVar4->wPathLen) {
+  iVar8 = Path_GeneratePath(pPath,pathFindInput->vStartPos,vGoalPos,node,ppVar10,bIncludeGoalInPath,
+                            pathFindInput->bAllowNegotiationLinks,pathFindInput->useChokePoints);
+  if (pPath->wOrigPathLen < pPath->wPathLen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x4f5,
                        ASSERT_TYPE_ASSERT,"(pPath->wPathLen <= pPath->wOrigPathLen)","%s");
   }
-  if ((iVar11 == 0) && (ppVar4->wOrigPathLen != '\0')) {
+  if ((iVar8 == 0) && (pPath->wOrigPathLen != '\0')) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x4f6,
                        ASSERT_TYPE_ASSERT,"(success || !pPath->wOrigPathLen)","%s");
@@ -2468,7 +2470,7 @@ LAB_1411bf46d:
   Profile_EndInternal((double *)0x0);
 LAB_1411bf475:
   Mem_LargeLocal::~Mem_LargeLocal(&local_88);
-  return iVar11;
+  return iVar8;
 }
 
 
@@ -2476,38 +2478,38 @@ LAB_1411bf475:
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl Path_CheckFromAndToNodes(PathFindInput *param_1,PathBlockPlanes *param_2)
+int __cdecl Path_CheckFromAndToNodes(PathFindInput *pathFindInput,PathBlockPlanes *blockPlanes)
 
 {
   pathnode_t *ppVar1;
-  int iVar2;
-  int iVar3;
+  int traceMask;
+  int traceMask_00;
   
-  if (param_1 == (PathFindInput *)0x0) {
+  if (pathFindInput == (PathFindInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x578,
                        ASSERT_TYPE_ASSERT,"(pathFindInput)","%s");
   }
-  iVar3 = 0x2020011;
-  if (param_1->pNodeTo == (pathnode_t *)0x0) {
-    if (param_1->pPath == (path_t *)0x0) {
-      iVar2 = 0x2020011;
+  traceMask_00 = 0x2020011;
+  if (pathFindInput->pNodeTo == (pathnode_t *)0x0) {
+    if (pathFindInput->pPath == (path_t *)0x0) {
+      traceMask = 0x2020011;
     }
     else {
-      iVar2 = param_1->pPath->iTraceMask;
+      traceMask = pathFindInput->pPath->iTraceMask;
     }
-    ppVar1 = Path_NearestNode(param_1->vGoalPos,iVar2,(PathBlockPlanes *)0x0);
-    param_1->pNodeTo = ppVar1;
+    ppVar1 = Path_NearestNode(pathFindInput->vGoalPos,traceMask,(PathBlockPlanes *)0x0);
+    pathFindInput->pNodeTo = ppVar1;
     if (ppVar1 == (pathnode_t *)0x0) {
       return 0;
     }
   }
-  if (param_1->pNodeFrom == (pathnode_t *)0x0) {
-    if (param_1->pPath != (path_t *)0x0) {
-      iVar3 = param_1->pPath->iTraceMask;
+  if (pathFindInput->pNodeFrom == (pathnode_t *)0x0) {
+    if (pathFindInput->pPath != (path_t *)0x0) {
+      traceMask_00 = pathFindInput->pPath->iTraceMask;
     }
-    ppVar1 = Path_NearestNode(param_1->vStartPos,iVar3,(PathBlockPlanes *)0x0);
-    param_1->pNodeFrom = ppVar1;
+    ppVar1 = Path_NearestNode(pathFindInput->vStartPos,traceMask_00,(PathBlockPlanes *)0x0);
+    pathFindInput->pNodeFrom = ppVar1;
     if (ppVar1 == (pathnode_t *)0x0) {
       return 0;
     }
@@ -2526,7 +2528,7 @@ int __cdecl Path_CheckFromAndToNodes(PathFindInput *param_1,PathBlockPlanes *par
 
 CustomSearchInfo_FindPath * __thiscall
 CustomSearchInfo_FindPath::CustomSearchInfo_FindPath
-          (CustomSearchInfo_FindPath *this,PathFindInput *param_1)
+          (CustomSearchInfo_FindPath *this,PathFindInput *pathFindInput)
 
 {
   int iVar1;
@@ -2555,92 +2557,94 @@ CustomSearchInfo_FindPath::CustomSearchInfo_FindPath
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (PathFindInput *)0x0) {
+  if (pathFindInput == (PathFindInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x599,
                        ASSERT_TYPE_ASSERT,"( pathFindInput )","%s");
   }
-  if (param_1->pNodeTo != (pathnode_t *)0x0) {
-    if (param_1->vStartPos == (vec3_t *)0x0) {
+  if (pathFindInput->pNodeTo != (pathnode_t *)0x0) {
+    if (pathFindInput->vStartPos == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x568,
                          ASSERT_TYPE_ASSERT,"(pathFindInput->vStartPos)","%s");
     }
-    pathnode_t::GetPos(param_1->pNodeTo,&local_68);
-    pvVar2 = param_1->vStartPos;
+    pathnode_t::GetPos(pathFindInput->pNodeTo,&local_68);
+    pvVar2 = pathFindInput->vStartPos;
     if ((local_68.v[1] - pvVar2->v[1]) * (local_68.v[1] - pvVar2->v[1]) +
         (local_68.v[0] - pvVar2->v[0]) * (local_68.v[0] - pvVar2->v[0]) +
         (local_68.v[2] - pvVar2->v[2]) * (local_68.v[2] - pvVar2->v[2]) <= 262144.0) {
       iVar16 = 0;
     }
     else {
-      iVar16 = param_1->pPath->randomPercent;
+      iVar16 = pathFindInput->pPath->randomPercent;
     }
-    iVar1 = param_1->useChokePoints;
+    iVar1 = pathFindInput->useChokePoints;
     this->randomWeightIndex = 0;
     bVar11 = Com_GameMode_SupportsFeature(BOTS);
     auVar21 = ZEXT1264(ZEXT812(0));
     if (bVar11) {
-      uVar4 = *(undefined8 *)(param_1->avoidExpPosPercent + 2);
-      *(undefined8 *)this->avoidExpPosPercent = *(undefined8 *)param_1->avoidExpPosPercent;
+      uVar4 = *(undefined8 *)(pathFindInput->avoidExpPosPercent + 2);
+      *(undefined8 *)this->avoidExpPosPercent = *(undefined8 *)pathFindInput->avoidExpPosPercent;
       *(undefined8 *)(this->avoidExpPosPercent + 2) = uVar4;
-      this->avoidExpPosPercent[4] = param_1->avoidExpPosPercent[4];
+      this->avoidExpPosPercent[4] = pathFindInput->avoidExpPosPercent[4];
       if (this->avoidExpPosPercent[0] != 0.0) {
-        ppVar5 = param_1->avoidExpPosNode[1];
-        ppVar6 = param_1->avoidExpPosNode[2];
-        ppVar7 = param_1->avoidExpPosNode[3];
-        this->avoidExpPosNode[0] = param_1->avoidExpPosNode[0];
+        ppVar5 = pathFindInput->avoidExpPosNode[1];
+        ppVar6 = pathFindInput->avoidExpPosNode[2];
+        ppVar7 = pathFindInput->avoidExpPosNode[3];
+        this->avoidExpPosNode[0] = pathFindInput->avoidExpPosNode[0];
         this->avoidExpPosNode[1] = ppVar5;
         this->avoidExpPosNode[2] = ppVar6;
         this->avoidExpPosNode[3] = ppVar7;
-        this->avoidExpPosNode[4] = param_1->avoidExpPosNode[4];
-        uVar4 = *(undefined8 *)((longlong)param_1->avoidExpPosDir + 8);
-        uVar8 = *(undefined8 *)((longlong)param_1->avoidExpPosDir + 0x10);
-        uVar9 = *(undefined8 *)(param_1->avoidExpPosDir + 2);
-        *(undefined8 *)this->avoidExpPosDir = *(undefined8 *)param_1->avoidExpPosDir;
+        this->avoidExpPosNode[4] = pathFindInput->avoidExpPosNode[4];
+        uVar4 = *(undefined8 *)((longlong)pathFindInput->avoidExpPosDir + 8);
+        uVar8 = *(undefined8 *)((longlong)pathFindInput->avoidExpPosDir + 0x10);
+        uVar9 = *(undefined8 *)(pathFindInput->avoidExpPosDir + 2);
+        *(undefined8 *)this->avoidExpPosDir = *(undefined8 *)pathFindInput->avoidExpPosDir;
         *(undefined8 *)((longlong)this->avoidExpPosDir + 8) = uVar4;
         *(undefined8 *)((longlong)this->avoidExpPosDir + 0x10) = uVar8;
         *(undefined8 *)(this->avoidExpPosDir + 2) = uVar9;
-        uVar4 = *(undefined8 *)((longlong)param_1->avoidExpPosDir + 0x28);
+        uVar4 = *(undefined8 *)((longlong)pathFindInput->avoidExpPosDir + 0x28);
         *(undefined8 *)((longlong)this->avoidExpPosDir + 0x20) =
-             *(undefined8 *)((longlong)param_1->avoidExpPosDir + 0x20);
+             *(undefined8 *)((longlong)pathFindInput->avoidExpPosDir + 0x20);
         *(undefined8 *)((longlong)this->avoidExpPosDir + 0x28) = uVar4;
-        *(undefined8 *)(this->avoidExpPosDir + 4) = *(undefined8 *)(param_1->avoidExpPosDir + 4);
+        *(undefined8 *)(this->avoidExpPosDir + 4) =
+             *(undefined8 *)(pathFindInput->avoidExpPosDir + 4);
         *(undefined4 *)((longlong)this->avoidExpPosDir + 0x38) =
-             *(undefined4 *)((longlong)param_1->avoidExpPosDir + 0x38);
-        uVar4 = *(undefined8 *)(param_1->avoidExpPosDot + 2);
-        *(undefined8 *)this->avoidExpPosDot = *(undefined8 *)param_1->avoidExpPosDot;
+             *(undefined4 *)((longlong)pathFindInput->avoidExpPosDir + 0x38);
+        uVar4 = *(undefined8 *)(pathFindInput->avoidExpPosDot + 2);
+        *(undefined8 *)this->avoidExpPosDot = *(undefined8 *)pathFindInput->avoidExpPosDot;
         *(undefined8 *)(this->avoidExpPosDot + 2) = uVar4;
-        this->avoidExpPosDot[4] = param_1->avoidExpPosDot[4];
-        uVar4 = *(undefined8 *)(param_1->avoidExpPosRadiusSq + 2);
-        *(undefined8 *)this->avoidExpPosRadiusSq = *(undefined8 *)param_1->avoidExpPosRadiusSq;
+        this->avoidExpPosDot[4] = pathFindInput->avoidExpPosDot[4];
+        uVar4 = *(undefined8 *)(pathFindInput->avoidExpPosRadiusSq + 2);
+        *(undefined8 *)this->avoidExpPosRadiusSq = *(undefined8 *)pathFindInput->avoidExpPosRadiusSq
+        ;
         *(undefined8 *)(this->avoidExpPosRadiusSq + 2) = uVar4;
-        this->avoidExpPosRadiusSq[4] = param_1->avoidExpPosRadiusSq[4];
+        this->avoidExpPosRadiusSq[4] = pathFindInput->avoidExpPosRadiusSq[4];
       }
-      this->avoidExpStances = param_1->avoidExpStances;
-      this->avoidExpSkyPercent = param_1->avoidExpSkyPercent;
-      this->avoidExpGenPercent = param_1->avoidExpGenPercent;
-      this->avoidExpLOSPercent = param_1->avoidExpLOSPercent;
-      this->avoidExpTrafficPercent = param_1->avoidExpTrafficPercent;
+      this->avoidExpStances = pathFindInput->avoidExpStances;
+      this->avoidExpSkyPercent = pathFindInput->avoidExpSkyPercent;
+      this->avoidExpGenPercent = pathFindInput->avoidExpGenPercent;
+      this->avoidExpLOSPercent = pathFindInput->avoidExpLOSPercent;
+      this->avoidExpTrafficPercent = pathFindInput->avoidExpTrafficPercent;
     }
     bVar11 = Com_GameMode_SupportsFeature(BOTS);
     if (bVar11) {
-      this->pathSpreadPercent = param_1->pathSpreadPercent;
-      if (param_1->pPath == (path_t *)0x0) {
+      this->pathSpreadPercent = pathFindInput->pathSpreadPercent;
+      if (pathFindInput->pPath == (path_t *)0x0) {
         uVar15 = 0;
       }
       else {
-        uVar15 = *(undefined4 *)&param_1->pPath->eTeam;
+        uVar15 = *(undefined4 *)&pathFindInput->pPath->eTeam;
       }
       *(undefined4 *)&this->pathSpreadTeam = uVar15;
-      (this->avoidLocationPos).v[0] = (param_1->avoidLocationPos).v[0];
-      (this->avoidLocationPos).v[1] = (param_1->avoidLocationPos).v[1];
-      (this->avoidLocationPos).v[2] = (param_1->avoidLocationPos).v[2];
-      this->avoidLocationPercent = param_1->avoidLocationPercent;
-      this->avoidLocationMaxDist = param_1->avoidLocationMaxDist;
-      this->pathZoneCosts = param_1->pathZoneCosts;
-      this->pathZoneCostsCount = param_1->pathZoneCostsCount;
-      this->traversalCostPercent = param_1->traversalCostPercent;
+      (this->avoidLocationPos).v[0] = (pathFindInput->avoidLocationPos).v[0];
+      (this->avoidLocationPos).v[1] = (pathFindInput->avoidLocationPos).v[1];
+      (this->avoidLocationPos).v[2] = (pathFindInput->avoidLocationPos).v[2];
+      this->avoidLocationPercent = pathFindInput->avoidLocationPercent;
+      this->avoidLocationMaxDist = pathFindInput->avoidLocationMaxDist;
+      this->pathZoneCosts = pathFindInput->pathZoneCosts;
+      this->pathZoneCostsCount = pathFindInput->pathZoneCostsCount;
+      this->traversalCostPercent = pathFindInput->traversalCostPercent;
     }
     pfVar18 = this->randomNodeCosts;
     if (iVar16 == 0) {
@@ -2718,7 +2722,7 @@ CustomSearchInfo_FindPath::CustomSearchInfo_FindPath
 
 float __thiscall
 CustomSearchInfo_FindPath::ExposureCost
-          (CustomSearchInfo_FindPath *this,float param_1,float param_2,float param_3)
+          (CustomSearchInfo_FindPath *this,float value,float maxValue,float percent)
 
 {
   bool bVar1;
@@ -2727,7 +2731,7 @@ CustomSearchInfo_FindPath::ExposureCost
   undefined1 auVar3 [64];
   
   auVar3._4_60_ = in_register_00001244;
-  auVar3._0_4_ = param_1;
+  auVar3._0_4_ = value;
   auVar3 = ZEXT1664(auVar3._0_16_);
   bVar1 = Com_GameMode_SupportsFeature(BOTS);
   fVar2 = auVar3._0_4_;
@@ -2741,18 +2745,18 @@ CustomSearchInfo_FindPath::ExposureCost
                          "( G_Bot_UsePathExposureCost() || G_Bot_SystemActive() )","%s");
     }
   }
-  if (param_2 == 0.0) {
+  if (maxValue == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x5f2,
                        ASSERT_TYPE_ASSERT,"( maxValue != 0 )","%s");
   }
-  if (0.0 <= param_3) {
-    fVar2 = (fVar2 / param_2) * 256.0;
+  if (0.0 <= percent) {
+    fVar2 = (fVar2 / maxValue) * 256.0;
   }
   else {
-    fVar2 = (1.0 - fVar2 / param_2) * -256.0;
+    fVar2 = (1.0 - fVar2 / maxValue) * -256.0;
   }
-  return fVar2 * param_3;
+  return fVar2 * percent;
 }
 
 
@@ -2764,7 +2768,7 @@ CustomSearchInfo_FindPath::ExposureCost
 
 float __thiscall
 CustomSearchInfo_FindPath::GetNodeCost
-          (CustomSearchInfo_FindPath *this,pathnode_t *param_1,vec3_t *param_2)
+          (CustomSearchInfo_FindPath *this,pathnode_t *pSuccessor,vec3_t *vGoalPos)
 
 {
   float fVar1;
@@ -2791,27 +2795,27 @@ CustomSearchInfo_FindPath::GetNodeCost
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_148;
-  fVar11 = (param_1->constant).vLocalOrigin.v[0];
+  fVar11 = (pSuccessor->constant).vLocalOrigin.v[0];
   fVar10 = (this->startPos).v[0] - fVar11;
-  fVar17 = (param_1->constant).vLocalOrigin.v[1];
+  fVar17 = (pSuccessor->constant).vLocalOrigin.v[1];
   fVar16 = (this->startPos).v[1] - fVar17;
-  fVar18 = (param_1->constant).vLocalOrigin.v[2];
+  fVar18 = (pSuccessor->constant).vLocalOrigin.v[2];
   fVar1 = (this->startPos).v[2] - fVar18;
   fVar10 = fVar16 * fVar16 + fVar10 * fVar10 + fVar1 * fVar1;
   auVar14 = ZEXT1264(ZEXT812(0));
   auVar13 = ZEXT1264(ZEXT812(0));
   if ((65536.0 < fVar10) &&
-     (65536.0 < (param_2->v[1] - fVar17) * (param_2->v[1] - fVar17) +
-                (param_2->v[0] - fVar11) * (param_2->v[0] - fVar11) +
-                (param_2->v[2] - fVar18) * (param_2->v[2] - fVar18))) {
+     (65536.0 < (vGoalPos->v[1] - fVar17) * (vGoalPos->v[1] - fVar17) +
+                (vGoalPos->v[0] - fVar11) * (vGoalPos->v[0] - fVar11) +
+                (vGoalPos->v[2] - fVar18) * (vGoalPos->v[2] - fVar18))) {
     auVar13 = ZEXT464((uint)this->randomNodeCosts[this->randomWeightIndex]);
   }
-  fVar16 = (param_1->constant).field11_0x3c.minUseDistSq;
+  fVar16 = (pSuccessor->constant).field11_0x3c.minUseDistSq;
   auVar15 = ZEXT464(0x3f800000);
   if ((1.0 < fVar16) && (fVar10 < fVar16)) {
     auVar13 = ZEXT464((uint)(auVar13._0_4_ + this->negotiationOverlapCost));
   }
-  if (((param_1->constant).spawnflags & 0x20) != 0) {
+  if (((pSuccessor->constant).spawnflags & 0x20) != 0) {
     auVar13 = ZEXT464((uint)(auVar13._0_4_ + this->chokePointWeights[this->randomWeightIndex]));
   }
   bVar3 = Com_GameMode_SupportsFeature(BOTS);
@@ -2819,7 +2823,7 @@ CustomSearchInfo_FindPath::GetNodeCost
     iVar9 = 0;
     fVar10 = this->avoidExpSkyPercent;
     if (fVar10 != auVar14._0_4_) {
-      bVar3 = Path_IsExposedSky(param_1);
+      bVar3 = Path_IsExposedSky(pSuccessor);
       auVar12 = vpcmpeqd_avx(ZEXT116(bVar3),ZEXT416(0));
       auVar12 = vblendvps_avx(auVar15._0_16_,auVar14._0_16_,auVar12);
       fVar10 = ExposureCost(this,auVar12._0_4_,auVar15._0_4_,fVar10);
@@ -2827,34 +2831,34 @@ CustomSearchInfo_FindPath::GetNodeCost
     }
     fVar10 = this->avoidExpGenPercent;
     if (fVar10 != auVar14._0_4_) {
-      uVar4 = Path_NodeExposureGeneral(param_1,this->avoidExpStances);
+      uVar4 = Path_NodeExposureGeneral(pSuccessor,this->avoidExpStances);
       fVar10 = ExposureCost(this,(float)uVar4,2040.0,fVar10);
       auVar13 = ZEXT464((uint)(auVar13._0_4_ + fVar10));
     }
     fVar10 = this->avoidExpLOSPercent;
     fVar16 = 255.0;
     if (fVar10 != auVar14._0_4_) {
-      uVar4 = Path_NodeExposureGetRawArcMax(param_1,0.0,180.0,this->avoidExpStances);
+      uVar4 = Path_NodeExposureGetRawArcMax(pSuccessor,0.0,180.0,this->avoidExpStances);
       fVar10 = ExposureCost(this,(float)uVar4,fVar16,fVar10);
       auVar13 = ZEXT464((uint)(auVar13._0_4_ + fVar10));
     }
     fVar10 = this->avoidExpTrafficPercent;
     if (fVar10 != auVar14._0_4_) {
-      uVar4 = Path_NodeExposureGetTraffic(param_1);
+      uVar4 = Path_NodeExposureGetTraffic(pSuccessor);
       fVar10 = ExposureCost(this,(float)uVar4,fVar16,fVar10);
       auVar13 = ZEXT464((uint)(auVar13._0_4_ + fVar10));
     }
     pfVar6 = this->avoidExpPosPercent;
     if (auVar14._0_4_ != *pfVar6) {
-      pathnode_t::GetPos(param_1,&local_f0);
+      pathnode_t::GetPos(pSuccessor,&local_f0);
       pppVar8 = this->avoidExpPosNode;
       pfVar7 = this->avoidExpPosDir[0].v + 2;
       do {
         if ((*pppVar8 == (pathnode_t *)0x0) || (auVar14._0_4_ == *pfVar6)) break;
         pathnode_t::GetPos(*pppVar8,&local_100);
-        iVar5 = Path_NodeExposedToPoint_Fast(param_1,&local_f0,&local_100,this->avoidExpStances);
+        iVar5 = Path_NodeExposedToPoint_Fast(pSuccessor,&local_f0,&local_100,this->avoidExpStances);
         uVar4 = 0;
-        if ((iVar5 != 0) && (uVar4 = (uint)(param_1 == *pppVar8), param_1 != *pppVar8)) {
+        if ((iVar5 != 0) && (uVar4 = (uint)(pSuccessor == *pppVar8), pSuccessor != *pppVar8)) {
           fVar16 = local_f0.v[0] - local_100.v[0];
           fVar1 = local_f0.v[1] - local_100.v[1];
           fVar2 = local_f0.v[2] - local_100.v[2];
@@ -2902,7 +2906,7 @@ CustomSearchInfo_FindPath::GetNodeCost
       auVar13 = ZEXT464((uint)(auVar13._0_4_ + fVar11));
     }
     if (this->pathZoneCostsCount != 0) {
-      uVar4 = Path_NodeZoneFromNode(param_1);
+      uVar4 = Path_NodeZoneFromNode(pSuccessor);
       if (uVar4 != 0xff) {
         if (this->pathZoneCosts == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2922,7 +2926,8 @@ CustomSearchInfo_FindPath::GetNodeCost
   }
   bVar3 = Com_GameMode_SupportsFeature(PATH_STANCE);
   auVar12 = auVar13._0_16_;
-  if (((bVar3) && (((param_1->constant).spawnflags & 4) != 0)) && ((param_1->constant).type == 1)) {
+  if (((bVar3) && (((pSuccessor->constant).spawnflags & 4) != 0)) &&
+     ((pSuccessor->constant).type == 1)) {
     auVar12 = vmaxss_avx(auVar12,ZEXT416(0x43800000));
     auVar12 = ZEXT416((uint)(auVar12._0_4_ * 2.0));
   }
@@ -2941,7 +2946,7 @@ CustomSearchInfo_FindPath::GetNodeCost
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl Path_FindPath(PathFindInput *param_1)
+int __cdecl Path_FindPath(PathFindInput *pathFindInput)
 
 {
   vec3_t *pvVar1;
@@ -2952,31 +2957,32 @@ int __cdecl Path_FindPath(PathFindInput *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
-  iVar2 = Path_CheckFromAndToNodes(param_1,(PathBlockPlanes *)0x0);
+  iVar2 = Path_CheckFromAndToNodes(pathFindInput,(PathBlockPlanes *)0x0);
   iVar3 = 0;
   if (iVar2 != 0) {
-    CustomSearchInfo_FindPath::CustomSearchInfo_FindPath(&local_138,param_1);
-    if (((param_1->pNodeFrom->constant).spawnflags & 1) != 0) {
+    CustomSearchInfo_FindPath::CustomSearchInfo_FindPath(&local_138,pathFindInput);
+    if (((pathFindInput->pNodeFrom->constant).spawnflags & 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x6d1,
                          ASSERT_TYPE_ASSERT,
                          "((pathFindInput->pNodeFrom->constant.spawnflags & PNF_DONTLINK) == 0)",
                          "%s");
     }
-    if (((param_1->pNodeTo->constant).spawnflags & 1) != 0) {
+    if (((pathFindInput->pNodeTo->constant).spawnflags & 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x6d2,
                          ASSERT_TYPE_ASSERT,
                          "((pathFindInput->pNodeTo->constant.spawnflags & PNF_DONTLINK) == 0)","%s")
       ;
     }
-    local_138.m_pNodeTo = param_1->pNodeTo;
-    pvVar1 = param_1->vStartPos;
+    local_138.m_pNodeTo = pathFindInput->pNodeTo;
+    pvVar1 = pathFindInput->vStartPos;
     local_138.startPos.v[0] = pvVar1->v[0];
     local_138.startPos.v[1] = pvVar1->v[1];
     local_138.startPos.v[2] = pvVar1->v[2];
     iVar3 = Path_AStarAlgorithm<CustomSearchInfo_FindPath>
-                      (param_1,(team_t)*(undefined4 *)&param_1->pPath->eTeam,1,&local_138);
+                      (pathFindInput,(team_t)*(undefined4 *)&pathFindInput->pPath->eTeam,1,
+                       &local_138);
   }
   return iVar3;
 }
@@ -2988,7 +2994,7 @@ int __cdecl Path_FindPath(PathFindInput *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl Path_GetPathFindDist(vec3_t *param_1,vec3_t *param_2,float param_3)
+float __cdecl Path_GetPathFindDist(vec3_t *vStartPos,vec3_t *vEndPos,float maxRadius)
 
 {
   pathnode_t *ppVar1;
@@ -3009,22 +3015,22 @@ float __cdecl Path_GetPathFindDist(vec3_t *param_1,vec3_t *param_2,float param_3
   local_188.bAllowNegotiationLinks = 1;
   local_188.pPath = (path_t *)0x0;
   local_188.badplacePercent = 1.0;
-  local_188.vStartPos = param_1;
-  local_188.vGoalPos = param_2;
+  local_188.vStartPos = vStartPos;
+  local_188.vGoalPos = vEndPos;
   if (((local_188.pNodeTo != (pathnode_t *)0x0) ||
-      (local_188.pNodeTo = Path_NearestNode(param_2,0x2020011,(PathBlockPlanes *)0x0),
+      (local_188.pNodeTo = Path_NearestNode(vEndPos,0x2020011,(PathBlockPlanes *)0x0),
       local_188.pNodeTo != (pathnode_t *)0x0)) &&
      ((ppVar1 = local_188.pNodeTo, local_188.pNodeFrom != (pathnode_t *)0x0 ||
-      (local_188.pNodeFrom = Path_NearestNode(param_1,0x2020011,(PathBlockPlanes *)0x0),
+      (local_188.pNodeFrom = Path_NearestNode(vStartPos,0x2020011,(PathBlockPlanes *)0x0),
       local_188.pNodeFrom != (pathnode_t *)0x0)))) {
     local_68.m_PathLength = 0.0;
-    local_68.m_vGoalPos.v[1] = param_2->v[1];
-    local_68.m_RadiusSq = param_3 * param_3;
-    local_68.m_vGoalPos.v[0] = param_2->v[0];
-    local_68.m_vGoalPos.v[2] = param_2->v[2];
-    local_68.m_vStartPos.v[0] = param_1->v[0];
-    local_68.m_vStartPos.v[1] = param_1->v[1];
-    local_68.m_vStartPos.v[2] = param_1->v[2];
+    local_68.m_vGoalPos.v[1] = vEndPos->v[1];
+    local_68.m_RadiusSq = maxRadius * maxRadius;
+    local_68.m_vGoalPos.v[0] = vEndPos->v[0];
+    local_68.m_vGoalPos.v[2] = vEndPos->v[2];
+    local_68.m_vStartPos.v[0] = vStartPos->v[0];
+    local_68.m_vStartPos.v[1] = vStartPos->v[1];
+    local_68.m_vStartPos.v[2] = vStartPos->v[2];
     local_68.m_pNodeFrom = local_188.pNodeFrom;
     local_68.m_pNodeTo = ppVar1;
     iVar2 = Path_AStarAlgorithm<CustomSearchInfo_FindPathWithinRadius>
@@ -3041,12 +3047,12 @@ float __cdecl Path_GetPathFindDist(vec3_t *param_1,vec3_t *param_2,float param_3
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_Begin(path_t *param_1)
+void __cdecl Path_Begin(path_t *pPath)
 
 {
-  memset(param_1,0,0x40c);
-  param_1->fLookaheadAmount = 32768.0;
-  param_1->wDodgeEntity = 0x7ff;
+  memset(pPath,0,0x40c);
+  pPath->fLookaheadAmount = 32768.0;
+  pPath->wDodgeEntity = 0x7ff;
   return;
 }
 
@@ -3080,28 +3086,28 @@ void __cdecl Path_Begin(path_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Path_Clear(path_t *param_1)
+void __cdecl Path_Clear(path_t *pPath)
 
 {
-  if (param_1 == (path_t *)0x0) {
+  if (pPath == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x7cd,
                        ASSERT_TYPE_ASSERT,"(pPath)","%s");
   }
-  if ('\0' < param_1->wNegotiationStartNode) {
-    param_1->wNegotiationStartNode = '\0';
+  if ('\0' < pPath->wNegotiationStartNode) {
+    pPath->wNegotiationStartNode = '\0';
   }
-  if ('\0' < param_1->wPathLen) {
-    param_1->iPathClearedTime = level.time;
+  if ('\0' < pPath->wPathLen) {
+    pPath->iPathClearedTime = level.time;
   }
-  *(undefined8 *)&param_1->lookaheadPos = 0;
-  (param_1->lookaheadPos).v[2] = 0.0;
-  param_1->wPathLen = '\0';
-  param_1->wOrigPathLen = '\0';
-  param_1->pathChangeNotifyNode = -1;
-  param_1->pathEndAnimNotified = false;
-  param_1->lookaheadHitsStairs = false;
-  param_1->parentIndex = 0;
+  *(undefined8 *)&pPath->lookaheadPos = 0;
+  (pPath->lookaheadPos).v[2] = 0.0;
+  pPath->wPathLen = '\0';
+  pPath->wOrigPathLen = '\0';
+  pPath->pathChangeNotifyNode = -1;
+  pPath->pathEndAnimNotified = false;
+  pPath->lookaheadHitsStairs = false;
+  pPath->parentIndex = 0;
   return;
 }
 
@@ -3110,15 +3116,15 @@ void __cdecl Path_Clear(path_t *param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Path_Exists(path_t *param_1)
+bool __cdecl Path_Exists(path_t *pPath)
 
 {
-  if (param_1 == (path_t *)0x0) {
+  if (pPath == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x7ea,
                        ASSERT_TYPE_ASSERT,"(pPath)","%s");
   }
-  return '\0' < param_1->wPathLen;
+  return '\0' < pPath->wPathLen;
 }
 
 
@@ -3126,18 +3132,18 @@ bool __cdecl Path_Exists(path_t *param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Path_HasNegotiationNode(path_t *param_1)
+bool __cdecl Path_HasNegotiationNode(path_t *path)
 
 {
-  if (param_1 == (path_t *)0x0) {
+  if (path == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x7ea,
                        ASSERT_TYPE_ASSERT,"(pPath)","%s");
   }
-  if (param_1->wPathLen < '\x01') {
+  if (path->wPathLen < '\x01') {
     return false;
   }
-  return '\0' < param_1->wNegotiationStartNode;
+  return '\0' < path->wNegotiationStartNode;
 }
 
 
@@ -3145,7 +3151,7 @@ bool __cdecl Path_HasNegotiationNode(path_t *param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Path_NeedsReevaluation(path_t *param_1)
+bool __cdecl Path_NeedsReevaluation(path_t *pPath)
 
 {
   char cVar1;
@@ -3154,25 +3160,25 @@ bool __cdecl Path_NeedsReevaluation(path_t *param_1)
   pathlink_s *ppVar4;
   longlong lVar5;
   
-  if (param_1 == (path_t *)0x0) {
+  if (pPath == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x831,
                        ASSERT_TYPE_ASSERT,"(pPath)","%s");
   }
-  if (param_1->wPathLen < '\x01') {
+  if (pPath->wPathLen < '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x834,
                        ASSERT_TYPE_ASSERT,"(pPath->wPathLen > 0)","%s");
   }
-  cVar1 = param_1->wPathLen;
+  cVar1 = pPath->wPathLen;
   if ('\0' < cVar1) {
-    ppVar3 = Path_ConvertIndexToNode(param_1->pts[(longlong)cVar1 + -1].iNodeNum);
+    ppVar3 = Path_ConvertIndexToNode(pPath->pts[(longlong)cVar1 + -1].iNodeNum);
     uVar2 = (ppVar3->constant).totalLinkCount;
     if (((int)(ppVar3->dynamic).wLinkCount != (uint)uVar2) && (uVar2 != 0)) {
       ppVar4 = (ppVar3->constant).Links;
       lVar5 = 0;
       do {
-        if (ppVar4->nodeNum == param_1->pts[(longlong)cVar1 + -2].iNodeNum) {
+        if (ppVar4->nodeNum == pPath->pts[(longlong)cVar1 + -2].iNodeNum) {
           if (ppVar4->disconnectCount != '\0') {
             return true;
           }
@@ -3183,7 +3189,7 @@ bool __cdecl Path_NeedsReevaluation(path_t *param_1)
       } while (lVar5 < (longlong)(ulonglong)uVar2);
     }
   }
-  if (((param_1->flags & 4) != 0) && (param_1->wPathLen < '\t')) {
+  if (((pPath->flags & 4) != 0) && (pPath->wPathLen < '\t')) {
     return true;
   }
   return false;
@@ -3194,35 +3200,35 @@ bool __cdecl Path_NeedsReevaluation(path_t *param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_ReduceLookaheadAmount(path_t *param_1,float param_2)
+void __cdecl Path_ReduceLookaheadAmount(path_t *pPath,float maxLookaheadAmountIfReduce)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   float fVar3;
   
-  uVar2 = param_1->flags;
+  uVar2 = pPath->flags;
   if ((uVar2 >> 0xc & 1) == 0) {
-    if (param_1->wDodgeEntity == 0x7ff) {
+    if (pPath->wDodgeEntity == 0x7ff) {
       fVar3 = 0.8;
     }
     else {
       fVar3 = 0.5625;
     }
-    fVar3 = param_2 * fVar3;
-    param_1->fLookaheadAmount = fVar3;
+    fVar3 = maxLookaheadAmountIfReduce * fVar3;
+    pPath->fLookaheadAmount = fVar3;
   }
   else {
     auVar1 = vpcmpeqd_avx(ZEXT416(uVar2 & 2),ZEXT416(0));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3f400000),0),SUB6416(ZEXT464(0x3f100000),0),auVar1);
-    fVar3 = auVar1._0_4_ * param_2;
-    param_1->fLookaheadAmount = fVar3;
-    uVar2 = param_1->flags;
+    fVar3 = auVar1._0_4_ * maxLookaheadAmountIfReduce;
+    pPath->fLookaheadAmount = fVar3;
+    uVar2 = pPath->flags;
   }
   if (fVar3 < 0.001) {
-    param_1->fLookaheadAmount = 0.001;
+    pPath->fLookaheadAmount = 0.001;
   }
-  param_1->flags = uVar2 & 0xfffffbfc;
+  pPath->flags = uVar2 & 0xfffffbfc;
   return;
 }
 
@@ -3235,16 +3241,16 @@ void __cdecl Path_ReduceLookaheadAmount(path_t *param_1,float param_2)
 
 PredictionTraceResult __cdecl
 Path_PredictionTraceCheckForEntities
-          (vec3_t *param_1,vec3_t *param_2,int *param_3,int param_4,int param_5,int param_6,
-          bool param_7,vec3_t *param_8,ushort param_9)
+          (vec3_t *vStartPos,vec3_t *vEndPos,int *entities,int entityCount,int entityIgnore,int mask
+          ,bool b3D,vec3_t *vTraceEndPos,ushort groundEnt)
 
 {
   bool bVar1;
-  uint uVar2;
-  int iVar3;
-  longlong lVar4;
+  uint physicsInstanceId;
+  int iVar2;
+  longlong lVar3;
+  undefined4 uVar4;
   undefined4 uVar5;
-  undefined4 uVar6;
   undefined1 auStackY_e8 [32];
   vec3_t local_88;
   undefined1 local_78 [20];
@@ -3254,36 +3260,36 @@ Path_PredictionTraceCheckForEntities
   local_60 = __security_cookie ^ (ulonglong)auStackY_e8;
   local_78._0_8_ = 0;
   local_78._8_8_ = 0x4170000042100000;
-  if (param_7) {
+  if (b3D) {
     local_78._8_8_ = 0x4170000000000000;
   }
   stack0xffffffffffffff98 = 0x4210000041700000;
-  local_88.v[0] = param_2->v[0];
-  local_88.v[1] = param_2->v[1];
-  lVar4 = 0;
-  local_88.v[2] = param_1->v[2];
-  if (0 < param_4) {
-    uVar5 = 0x42240000;
-    uVar6 = 0x41f80000;
+  local_88.v[0] = vEndPos->v[0];
+  local_88.v[1] = vEndPos->v[1];
+  lVar3 = 0;
+  local_88.v[2] = vStartPos->v[2];
+  if (0 < entityCount) {
+    uVar4 = 0x42240000;
+    uVar5 = 0x41f80000;
     do {
-      local_78._8_4_ = uVar5;
-      uStack_64 = uVar6;
-      uVar2 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_3[lVar4]);
-      iVar3 = PhysicsQuery_LegacyEntitySightTrace
-                        (PHYSICS_WORLD_ID_FIRST,param_1,&local_88,(Bounds *)local_78,-1,uVar2,
-                         param_3[lVar4]);
-      if (iVar3 != 0) {
-        param_8->v[0] = param_1->v[0];
-        param_8->v[1] = param_1->v[1];
-        param_8->v[2] = param_1->v[2];
+      local_78._8_4_ = uVar4;
+      uStack_64 = uVar5;
+      physicsInstanceId = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,entities[lVar3]);
+      iVar2 = PhysicsQuery_LegacyEntitySightTrace
+                        (PHYSICS_WORLD_ID_FIRST,vStartPos,&local_88,(Bounds *)local_78,-1,
+                         physicsInstanceId,entities[lVar3]);
+      if (iVar2 != 0) {
+        vTraceEndPos->v[0] = vStartPos->v[0];
+        vTraceEndPos->v[1] = vStartPos->v[1];
+        vTraceEndPos->v[2] = vStartPos->v[2];
         return PTR_HIT_ENTITY;
       }
-      lVar4 = lVar4 + 1;
-    } while (lVar4 < param_4);
+      lVar3 = lVar3 + 1;
+    } while (lVar3 < entityCount);
   }
   bVar1 = Path_PredictionTrace
-                    (param_1,param_2,param_5,param_6,param_8,10.0,1,param_7,(bool *)0x0,
-                     (Bounds *)0x0,param_9);
+                    (vStartPos,vEndPos,entityIgnore,mask,vTraceEndPos,10.0,1,b3D,(bool *)0x0,
+                     (Bounds *)0x0,groundEnt);
   return (uint)!bVar1;
 }
 
@@ -3294,7 +3300,8 @@ Path_PredictionTraceCheckForEntities
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-bool __cdecl Path_CheckDrop(vec3_t *param_1,int param_2,int param_3,bool *param_4,ushort param_5)
+bool __cdecl
+Path_CheckDrop(vec3_t *pathEndPos,int entityIgnore,int mask,bool *hitStairs,ushort groundEnt)
 
 {
   bool bVar1;
@@ -3305,13 +3312,13 @@ bool __cdecl Path_CheckDrop(vec3_t *param_1,int param_2,int param_3,bool *param_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  local_a8.v[1] = param_1->v[1];
-  local_a8.v[0] = param_1->v[0];
-  local_a8.v[2] = param_1->v[2] + 18.0;
+  local_a8.v[1] = pathEndPos->v[1];
+  local_a8.v[0] = pathEndPos->v[0];
+  local_a8.v[2] = pathEndPos->v[2] + 18.0;
   local_98.v[2] = local_a8.v[2] - 72.0;
   local_98.v[0] = local_a8.v[0];
   local_98.v[1] = local_a8.v[1];
-  G_Main_TraceCapsule(&local_88,&local_a8,&local_98,&actorBox,param_2,param_3);
+  G_Main_TraceCapsule(&local_88,&local_a8,&local_98,&actorBox,entityIgnore,mask);
   if (local_88.fraction == 1.0) {
     bVar1 = false;
   }
@@ -3320,8 +3327,8 @@ bool __cdecl Path_CheckDrop(vec3_t *param_1,int param_2,int param_3,bool *param_
     bVar1 = 0.7 < local_88.normal.v[2];
   }
   else {
-    if (param_4 != (bool *)0x0) {
-      *param_4 = true;
+    if (hitStairs != (bool *)0x0) {
+      *hitStairs = true;
     }
     bVar1 = true;
   }
@@ -3364,18 +3371,20 @@ bool __cdecl Path_CheckDrop(vec3_t *param_1,int param_2,int param_3,bool *param_
 
 bool __cdecl
 Path_PredictionTrace
-          (vec3_t *param_1,vec3_t *param_2,int param_3,int param_4,vec3_t *param_5,float param_6,
-          int param_7,bool param_8,bool *param_9,Bounds *param_10,ushort param_11)
+          (vec3_t *vStartPos,vec3_t *vEndPos,int entityIgnore,int mask,vec3_t *vTraceEndPos,
+          float stepheight,int allowStartSolid,bool b3D,bool *hitStairs,Bounds *useTraceBox,
+          ushort groundEnt)
 
 {
-  gentity_s *pgVar1;
-  actor_s *paVar2;
+  gentity_s *ent;
+  actor_s *paVar1;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  ushort uVar5;
-  int iVar6;
-  playerState_s *ppVar7;
-  bool bVar8;
+  ushort uVar4;
+  int iVar5;
+  playerState_s *ppVar6;
+  bool bVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
@@ -3383,7 +3392,6 @@ Path_PredictionTrace
   float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
   undefined1 auStackY_1f8 [32];
   vec3_t local_1a8;
   vec3_t *local_198;
@@ -3396,121 +3404,123 @@ Path_PredictionTrace
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_198 = param_2;
-  if (param_8) {
-    iVar6 = Path_PredictionTraceSimpleInternal
-                      (param_1,param_2,param_3,param_4,param_9,true,param_10,param_5,param_11);
-    bVar8 = iVar6 == 1;
+  local_198 = vEndPos;
+  if (b3D) {
+    iVar5 = Path_PredictionTraceSimpleInternal
+                      (vStartPos,vEndPos,entityIgnore,mask,hitStairs,true,useTraceBox,vTraceEndPos,
+                       groundEnt);
+    bVar7 = iVar5 == 1;
   }
   else {
     local_170 = (undefined1  [8])0;
     auStack_168._0_8_ = 0x4170000042100000;
     stack0xfffffffffffffea0 = 0x4210000041700000;
-    bVar8 = Com_GameMode_SupportsFeature(PATH_STANCE);
-    if ((bVar8) && (param_10 != (Bounds *)0x0)) {
-      local_170 = *(undefined1 (*) [8])&param_10->midPoint;
-      auStack_168._0_8_ = *(undefined8 *)((longlong)&param_10->midPoint + 8);
-      unique0x0000d400 = *(undefined8 *)((longlong)&param_10->halfSize + 4);
+    bVar7 = Com_GameMode_SupportsFeature(PATH_STANCE);
+    if ((bVar7) && (useTraceBox != (Bounds *)0x0)) {
+      local_170 = *(undefined1 (*) [8])&useTraceBox->midPoint;
+      auStack_168._0_8_ = *(undefined8 *)((longlong)&useTraceBox->midPoint + 8);
+      unique0x0000d400 = *(undefined8 *)((longlong)&useTraceBox->halfSize + 4);
     }
-    bVar8 = Com_GameMode_SupportsFeature(PATH_STANCE);
-    if (((bVar8) && (param_10 != (Bounds *)0x0)) && (param_10 != &actorBox)) {
-      fVar10 = (float)auStack_168._4_4_ * 2.0 + param_6;
-      auStack_168._0_4_ = (fVar10 + param_6) * 0.5;
-      fStack_15c = (fVar10 - param_6) * 0.5;
+    bVar7 = Com_GameMode_SupportsFeature(PATH_STANCE);
+    if (((bVar7) && (useTraceBox != (Bounds *)0x0)) && (useTraceBox != &actorBox)) {
+      fVar9 = (float)auStack_168._4_4_ * 2.0 + stepheight;
+      auStack_168._0_4_ = (fVar9 + stepheight) * 0.5;
+      fStack_15c = (fVar9 - stepheight) * 0.5;
     }
     else {
-      auStack_168._0_4_ = param_6 * 0.5 + (float)auStack_168._0_4_;
-      fStack_15c = fStack_15c - param_6 * 0.5;
+      auStack_168._0_4_ = stepheight * 0.5 + (float)auStack_168._0_4_;
+      fStack_15c = fStack_15c - stepheight * 0.5;
     }
-    local_180.v[0] = param_2->v[0];
-    local_180.v[1] = param_2->v[1];
-    local_180.v[2] = param_1->v[2];
-    local_190.v[0] = param_1->v[0];
-    local_190.v[1] = param_1->v[1];
-    if (param_9 != (bool *)0x0) {
-      *param_9 = false;
+    local_180.v[0] = vEndPos->v[0];
+    local_180.v[1] = vEndPos->v[1];
+    local_180.v[2] = vStartPos->v[2];
+    local_190.v[0] = vStartPos->v[0];
+    local_190.v[1] = vStartPos->v[1];
+    if (hitStairs != (bool *)0x0) {
+      *hitStairs = false;
     }
-    fVar16 = 0.99;
-    fVar12 = 1.0;
-    fVar10 = 0.999;
-    fVar15 = 0.01;
-    fVar14 = 225.0;
-    fVar11 = 30.0;
-    fVar13 = 0.0;
-    bVar8 = false;
+    fVar15 = 0.99;
+    fVar11 = 1.0;
+    fVar9 = 0.999;
+    fVar14 = 0.01;
+    fVar13 = 225.0;
+    fVar10 = 30.0;
+    fVar12 = 0.0;
+    bVar7 = false;
     while( true ) {
       local_190.v[2] = local_180.v[2];
-      G_Main_TraceCapsule(&local_158,&local_190,&local_180,(Bounds *)local_170,param_3,param_4);
-      if ((local_158.startsolid != false) && (param_7 == 0)) goto LAB_1411ca4a4;
-      fVar9 = local_158.fraction * fVar16;
-      param_5->v[0] = (local_180.v[0] - local_190.v[0]) * fVar9 + local_190.v[0];
-      param_5->v[1] = (local_180.v[1] - local_190.v[1]) * fVar9 + local_190.v[1];
-      fVar9 = (local_180.v[2] - local_190.v[2]) * fVar9 + local_190.v[2];
-      param_5->v[2] = fVar9;
-      if ((local_158.allsolid == false) && (local_158.fraction == fVar12)) break;
-      if ((((local_158.surfaceFlags & 0x200U) == 0) || (local_158.normal.v[2] < fVar13)) ||
-         (fVar10 <= local_158.normal.v[2])) {
-        bVar3 = false;
+      G_Main_TraceCapsule(&local_158,&local_190,&local_180,(Bounds *)local_170,entityIgnore,mask);
+      if ((local_158.startsolid != false) && (allowStartSolid == 0)) goto LAB_1411ca4a4;
+      fVar8 = local_158.fraction * fVar15;
+      vTraceEndPos->v[0] = (local_180.v[0] - local_190.v[0]) * fVar8 + local_190.v[0];
+      vTraceEndPos->v[1] = (local_180.v[1] - local_190.v[1]) * fVar8 + local_190.v[1];
+      fVar8 = (local_180.v[2] - local_190.v[2]) * fVar8 + local_190.v[2];
+      vTraceEndPos->v[2] = fVar8;
+      if ((local_158.allsolid == false) && (local_158.fraction == fVar11)) break;
+      if ((((local_158.surfaceFlags & 0x200U) == 0) || (local_158.normal.v[2] < fVar12)) ||
+         (fVar9 <= local_158.normal.v[2])) {
+        bVar2 = false;
       }
       else {
-        bVar3 = true;
+        bVar2 = true;
       }
-      uVar5 = Trace_GetEntityHitId(&local_158);
-      pgVar1 = level.gentities + uVar5;
-      if (pgVar1->sentient == (sentient_s *)0x0) {
-        if (fVar14 <= (local_190.v[1] - param_5->v[1]) * (local_190.v[1] - param_5->v[1]) +
-                      (local_190.v[0] - param_5->v[0]) * (local_190.v[0] - param_5->v[0])) {
-          bVar4 = false;
+      uVar4 = Trace_GetEntityHitId(&local_158);
+      ent = level.gentities + uVar4;
+      if (ent->sentient == (sentient_s *)0x0) {
+        if (fVar13 <= (local_190.v[1] - vTraceEndPos->v[1]) * (local_190.v[1] - vTraceEndPos->v[1])
+                      + (local_190.v[0] - vTraceEndPos->v[0]) *
+                        (local_190.v[0] - vTraceEndPos->v[0])) {
+          bVar3 = false;
         }
-        else if ((!bVar3) || (bVar4 = bVar3, bVar8)) goto LAB_1411ca4a4;
+        else if ((!bVar2) || (bVar3 = bVar2, bVar7)) goto LAB_1411ca4a4;
       }
       else {
-        paVar2 = pgVar1->actor;
-        if (paVar2 == (actor_s *)0x0) {
-          iVar6 = SV_BotIsBotEntClient(pgVar1);
-          if (iVar6 == 0) goto LAB_1411ca4a4;
-          ppVar7 = G_GetEntityPlayerState(level.gentities + uVar5);
-          if (ppVar7 == (playerState_s *)0x0) {
+        paVar1 = ent->actor;
+        if (paVar1 == (actor_s *)0x0) {
+          iVar5 = SV_BotIsBotEntClient(ent);
+          if (iVar5 == 0) goto LAB_1411ca4a4;
+          ppVar6 = G_GetEntityPlayerState(level.gentities + uVar4);
+          if (ppVar6 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                0x91b,ASSERT_TYPE_ASSERT,"(ps)","%s");
           }
-          if ((ppVar7->velocity).v[0] * (ppVar7->velocity).v[0] +
-              (ppVar7->velocity).v[1] * (ppVar7->velocity).v[1] +
-              (ppVar7->velocity).v[2] * (ppVar7->velocity).v[2] <= fVar15) goto LAB_1411ca4a4;
+          if ((ppVar6->velocity).v[0] * (ppVar6->velocity).v[0] +
+              (ppVar6->velocity).v[1] * (ppVar6->velocity).v[1] +
+              (ppVar6->velocity).v[2] * (ppVar6->velocity).v[2] <= fVar14) goto LAB_1411ca4a4;
         }
-        else if ((*(char *)((longlong)&paVar2->_padding_ + 3) == '\0') &&
-                ((paVar2->pPileUpActor == (actor_s *)0x0 ||
-                 (*(short *)paVar2->pPileUpActor->_padding_ != param_3)))) goto LAB_1411ca4a4;
-        param_4 = param_4 & 0xfdffbfff;
-        bVar4 = bVar8;
+        else if ((*(char *)((longlong)&paVar1->_padding_ + 3) == '\0') &&
+                ((paVar1->pPileUpActor == (actor_s *)0x0 ||
+                 (*(short *)paVar1->pPileUpActor->_padding_ != entityIgnore)))) goto LAB_1411ca4a4;
+        mask = mask & 0xfdffbfff;
+        bVar3 = bVar7;
       }
-      local_1a8._0_8_ = *(undefined8 *)param_5;
-      local_1a8.v[2] = param_5->v[2];
-      bVar8 = Path_CheckDrop(&local_1a8,param_3,param_4,param_9,param_11);
-      if (!bVar8) goto LAB_1411ca4a4;
-      fVar9 = param_6;
-      if ((bVar3) && (fVar9 = fVar11, param_9 != (bool *)0x0)) {
-        *param_9 = true;
+      local_1a8._0_8_ = *(undefined8 *)vTraceEndPos;
+      local_1a8.v[2] = vTraceEndPos->v[2];
+      bVar7 = Path_CheckDrop(&local_1a8,entityIgnore,mask,hitStairs,groundEnt);
+      if (!bVar7) goto LAB_1411ca4a4;
+      fVar8 = stepheight;
+      if ((bVar2) && (fVar8 = fVar10, hitStairs != (bool *)0x0)) {
+        *hitStairs = true;
       }
-      local_190.v[0] = param_5->v[0];
-      local_190.v[1] = param_5->v[1];
-      local_180.v[2] = param_5->v[2];
-      bVar8 = bVar4;
+      local_190.v[0] = vTraceEndPos->v[0];
+      local_190.v[1] = vTraceEndPos->v[1];
+      local_180.v[2] = vTraceEndPos->v[2];
+      bVar7 = bVar3;
       if (local_190.v[2] <= local_180.v[2]) {
-        local_180.v[2] = local_190.v[2] + fVar9;
+        local_180.v[2] = local_190.v[2] + fVar8;
       }
     }
-    if (local_198->v[2] - fVar9 <= 72.0) {
-      local_1a8._0_8_ = *(undefined8 *)param_5;
-      local_1a8.v[2] = param_5->v[2];
-      bVar8 = Path_CheckDrop(&local_1a8,param_3,param_4,param_9,param_11);
-      return bVar8;
+    if (local_198->v[2] - fVar8 <= 72.0) {
+      local_1a8._0_8_ = *(undefined8 *)vTraceEndPos;
+      local_1a8.v[2] = vTraceEndPos->v[2];
+      bVar7 = Path_CheckDrop(&local_1a8,entityIgnore,mask,hitStairs,groundEnt);
+      return bVar7;
     }
 LAB_1411ca4a4:
-    bVar8 = false;
+    bVar7 = false;
   }
-  return bVar8;
+  return bVar7;
 }
 
 
@@ -3522,8 +3532,8 @@ LAB_1411ca4a4:
 
 int __cdecl
 Path_PredictionTraceSimpleInternal
-          (vec3_t *param_1,vec3_t *param_2,int param_3,int param_4,bool *param_5,bool param_6,
-          Bounds *param_7,vec3_t *param_8,ushort param_9)
+          (vec3_t *vStartPos,vec3_t *vEndPos,int entityIgnore,int mask,bool *hitStairs,bool b3D,
+          Bounds *useTraceBox,vec3_t *vTraceEndPos,ushort groundEnt)
 
 {
   float fVar1;
@@ -3543,26 +3553,26 @@ Path_PredictionTraceSimpleInternal
   auStack_e0._0_8_ = 0x4170000042100000;
   stack0xffffffffffffff28 = 0x4210000041700000;
   bVar2 = Com_GameMode_SupportsFeature(PATH_STANCE);
-  if ((bVar2) && (param_7 != (Bounds *)0x0)) {
-    local_e8 = *(undefined1 (*) [8])&param_7->midPoint;
-    auStack_e0._0_8_ = *(undefined8 *)((longlong)&param_7->midPoint + 8);
-    unique0x0000d400 = *(undefined8 *)((longlong)&param_7->halfSize + 4);
+  if ((bVar2) && (useTraceBox != (Bounds *)0x0)) {
+    local_e8 = *(undefined1 (*) [8])&useTraceBox->midPoint;
+    auStack_e0._0_8_ = *(undefined8 *)((longlong)&useTraceBox->midPoint + 8);
+    unique0x0000d400 = *(undefined8 *)((longlong)&useTraceBox->halfSize + 4);
   }
   bVar2 = Com_GameMode_SupportsFeature(PATH_STANCE);
   fVar4 = 0.0;
-  if (((bVar2) && (param_7 != (Bounds *)0x0)) && (param_7 != &actorBox)) {
+  if (((bVar2) && (useTraceBox != (Bounds *)0x0)) && (useTraceBox != &actorBox)) {
     fVar1 = (float)auStack_e0._4_4_ * 2.0 + 10.0;
     fStack_d4 = (fVar1 - 10.0) * 0.5;
     auStack_e0._0_4_ = fVar1 * 0.5 + 5.0;
 LAB_1411cab88:
-    if (param_6) {
-      local_f8.v[0] = param_2->v[0];
-      local_f8.v[2] = param_2->v[2];
+    if (b3D) {
+      local_f8.v[0] = vEndPos->v[0];
+      local_f8.v[2] = vEndPos->v[2];
       goto LAB_1411cabda;
     }
   }
   else {
-    if (param_6) {
+    if (b3D) {
       fStack_d4 = 36.0;
       auStack_e0._0_8_ = (ulonglong)(uint)auStack_e0._4_4_ << 0x20;
       goto LAB_1411cab88;
@@ -3570,15 +3580,16 @@ LAB_1411cab88:
     fStack_d4 = fStack_d4 + -5.0;
     auStack_e0._0_4_ = (float)auStack_e0._0_4_ + 5.0;
   }
-  local_f8.v[0] = param_2->v[0];
-  local_f8.v[2] = param_1->v[2];
+  local_f8.v[0] = vEndPos->v[0];
+  local_f8.v[2] = vStartPos->v[2];
 LAB_1411cabda:
-  local_f8.v[1] = param_2->v[1];
-  G_Main_TraceCapsule(&local_c8,param_1,&local_f8,(Bounds *)local_e8,param_3,param_4 & 0xfdffffff);
-  if (param_8 != (vec3_t *)0x0) {
-    param_8->v[0] = (local_f8.v[0] - param_1->v[0]) * local_c8.fraction + param_1->v[0];
-    param_8->v[1] = (local_f8.v[1] - param_1->v[1]) * local_c8.fraction + param_1->v[1];
-    param_8->v[2] = (local_f8.v[2] - param_1->v[2]) * local_c8.fraction + param_1->v[2];
+  local_f8.v[1] = vEndPos->v[1];
+  G_Main_TraceCapsule(&local_c8,vStartPos,&local_f8,(Bounds *)local_e8,entityIgnore,
+                      mask & 0xfdffffff);
+  if (vTraceEndPos != (vec3_t *)0x0) {
+    vTraceEndPos->v[0] = (local_f8.v[0] - vStartPos->v[0]) * local_c8.fraction + vStartPos->v[0];
+    vTraceEndPos->v[1] = (local_f8.v[1] - vStartPos->v[1]) * local_c8.fraction + vStartPos->v[1];
+    vTraceEndPos->v[2] = (local_f8.v[2] - vStartPos->v[2]) * local_c8.fraction + vStartPos->v[2];
   }
   if ((((local_c8.surfaceFlags & 0x200U) == 0) || (local_c8.normal.v[2] < fVar4)) ||
      (0.999 <= local_c8.normal.v[2])) {
@@ -3587,8 +3598,8 @@ LAB_1411cabda:
   else {
     bVar2 = true;
   }
-  if (param_5 != (bool *)0x0) {
-    *param_5 = bVar2;
+  if (hitStairs != (bool *)0x0) {
+    *hitStairs = bVar2;
   }
   if ((local_c8.allsolid == false) && ((local_c8.fraction == 1.0 || (bVar2 != false)))) {
     iVar3 = 1;
@@ -3635,24 +3646,24 @@ LAB_1411cabda:
 
 int __cdecl
 Path_LookaheadPredictionTraceExtended
-          (path_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4)
+          (path_t *pPath,vec3_t *vStartPos,vec3_t *vEndPos,Bounds *bounds)
 
 {
   short sVar1;
   bool bVar2;
   bool bVar3;
-  ushort uVar4;
-  uint uVar5;
-  int iVar6;
-  int iVar7;
-  pathnode_t *ppVar8;
-  char *pcVar9;
-  uint uVar10;
-  char cVar11;
-  undefined4 uVar12;
+  ushort groundEnt;
+  uint physicsInstanceId;
+  int iVar4;
+  int iVar5;
+  pathnode_t *pNode;
+  char *pcVar6;
+  uint mask;
+  char cVar7;
+  undefined4 uVar8;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
-  undefined4 uVar13;
+  undefined4 uVar9;
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
   undefined1 auStackY_118 [32];
@@ -3668,53 +3679,52 @@ Path_LookaheadPredictionTraceExtended
   undefined8 uStack_50;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar4 = truncate_cast<unsigned_short,unsigned_int>(param_1->parentIndex);
-  ppVar8 = (pathnode_t *)0x0;
-  uVar10 = param_1->iTraceMask & 0xfdffffff;
-  bVar2 = (bool)(*(byte *)((longlong)&param_1->flags + 2) & 1);
+  groundEnt = truncate_cast<unsigned_short,unsigned_int>(pPath->parentIndex);
+  pNode = (pathnode_t *)0x0;
+  mask = pPath->iTraceMask & 0xfdffffff;
+  bVar2 = (bool)(*(byte *)((longlong)&pPath->flags + 2) & 1);
   bVar3 = Com_GameMode_SupportsFeature(ACTORS);
-  iVar6 = 0x7ff;
-  if (((bVar3) && (param_1->wDodgeCount != '\0')) && (sVar1 = param_1->wDodgeEntity, sVar1 != 0x7ff)
-     ) {
+  iVar4 = 0x7ff;
+  if (((bVar3) && (pPath->wDodgeCount != '\0')) && (sVar1 = pPath->wDodgeEntity, sVar1 != 0x7ff)) {
     if (level.gentities[sVar1].actor != (actor_s *)0x0) {
       local_a0._0_8_ = 0;
       local_a0._8_8_ = 0x4170000042100000;
       local_58 = unaff_XMM6_Qa;
       uStack_50 = unaff_XMM6_Qb;
-      uVar12 = 0x42240000;
-      local_b0.v[0] = param_3->v[0];
+      uVar8 = 0x42240000;
+      local_b0.v[0] = vEndPos->v[0];
       stack0xffffffffffffff70 = 0x4210000041700000;
       local_68 = unaff_XMM7_Qa;
       uStack_60 = unaff_XMM7_Qb;
-      uVar13 = 0x41f80000;
-      local_b0.v[2] = param_2->v[2];
-      local_b0.v[1] = param_3->v[1];
+      uVar9 = 0x41f80000;
+      local_b0.v[2] = vStartPos->v[2];
+      local_b0.v[1] = vEndPos->v[1];
       local_b4 = (int)sVar1;
       do {
-        iVar6 = (&local_b4)[(longlong)ppVar8];
-        local_a0._8_4_ = uVar12;
-        uStack_8c = uVar13;
-        uVar5 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,iVar6);
-        iVar6 = PhysicsQuery_LegacyEntitySightTrace
-                          (PHYSICS_WORLD_ID_FIRST,param_2,&local_b0,(Bounds *)local_a0,-1,uVar5,
-                           iVar6);
-        if (iVar6 != 0) {
-          cVar11 = '\x02';
+        iVar4 = (&local_b4)[(longlong)pNode];
+        local_a0._8_4_ = uVar8;
+        uStack_8c = uVar9;
+        physicsInstanceId = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,iVar4);
+        iVar4 = PhysicsQuery_LegacyEntitySightTrace
+                          (PHYSICS_WORLD_ID_FIRST,vStartPos,&local_b0,(Bounds *)local_a0,-1,
+                           physicsInstanceId,iVar4);
+        if (iVar4 != 0) {
+          cVar7 = '\x02';
           goto LAB_1411c94dc;
         }
-        ppVar8 = (pathnode_t *)((longlong)&(ppVar8->constant).spawnflags + 1);
-      } while ((longlong)ppVar8 < 1);
+        pNode = (pathnode_t *)((longlong)&(pNode->constant).spawnflags + 1);
+      } while ((longlong)pNode < 1);
       bVar2 = Path_PredictionTrace
-                        (param_2,param_3,0x7ff,uVar10,&local_88,10.0,1,bVar2,(bool *)0x0,
-                         (Bounds *)0x0,uVar4);
-      cVar11 = !bVar2;
+                        (vStartPos,vEndPos,0x7ff,mask,&local_88,10.0,1,bVar2,(bool *)0x0,
+                         (Bounds *)0x0,groundEnt);
+      cVar7 = !bVar2;
 LAB_1411c94dc:
-      return (uint)(cVar11 == '\0');
+      return (uint)(cVar7 == '\0');
     }
-    uVar10 = 0x2020011;
+    mask = 0x2020011;
   }
-  if (((param_1->flags & 0x2000U) == 0) && (param_1->lookaheadNextNode != 0)) {
-    ppVar8 = Path_ConvertIndexToNode(param_1->pts[(byte)param_1->lookaheadNextNode].iNodeNum);
+  if (((pPath->flags & 0x2000U) == 0) && (pPath->lookaheadNextNode != 0)) {
+    pNode = Path_ConvertIndexToNode(pPath->pts[(byte)pPath->lookaheadNextNode].iNodeNum);
     bVar3 = Com_GameMode_SupportsFeature(BOTS);
     if (bVar3) {
       bVar3 = Com_GameMode_SupportsFeature(BOTS);
@@ -3725,31 +3735,31 @@ LAB_1411c94dc:
                            "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::BOTS ))",
                            "%s\n\tAccess to pathnode_dynamic::bots");
       }
-      iVar7 = BG_BotSystemEnabled();
-      if ((iVar7 == 0) ||
-         (((pcVar9 = SV_GameMP_GetGameType(), *pcVar9 == 'b' && (pcVar9[1] == 'r')) &&
-          (pcVar9[2] == '\0')))) {
+      iVar5 = BG_BotSystemEnabled();
+      if ((iVar5 == 0) ||
+         (((pcVar6 = SV_GameMP_GetGameType(), *pcVar6 == 'b' && (pcVar6[1] == 'r')) &&
+          (pcVar6[2] == '\0')))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x9b5,
                            ASSERT_TYPE_ASSERT,"(!Path_MapUsesScriptedAIData())",
                            "%s\n\tmap/mode is only set up to use scripted soldier data, should not be accessing pathnode_dynamic::bots"
                           );
       }
-      if ((ppVar8->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink != '\0') {
+      if ((pNode->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink != '\0') {
         return 0;
       }
     }
   }
   bVar3 = Com_GameMode_SupportsFeature(BOTS);
   if (bVar3) {
-    iVar6 = param_1->ownerEntNum;
+    iVar4 = pPath->ownerEntNum;
   }
-  if (param_4 == (Bounds *)0x0) {
-    param_4 = Path_GetActorBounds(ppVar8);
+  if (bounds == (Bounds *)0x0) {
+    bounds = Path_GetActorBounds(pNode);
   }
   bVar2 = Path_PredictionTrace
-                    (param_2,param_3,iVar6,uVar10,&local_88,10.0,1,bVar2,
-                     &param_1->lookaheadHitsStairs,param_4,uVar4);
+                    (vStartPos,vEndPos,iVar4,mask,&local_88,10.0,1,bVar2,&pPath->lookaheadHitsStairs
+                     ,bounds,groundEnt);
   return (uint)bVar2;
 }
 
@@ -3758,16 +3768,16 @@ LAB_1411c94dc:
 
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-bool __cdecl Path_TraceHitStairs(trace_t *param_1)
+bool __cdecl Path_TraceHitStairs(trace_t *trace)
 
 {
-  if (param_1 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x9c9,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
-  if ((((param_1->surfaceFlags & 0x200U) != 0) && (0.0 <= (param_1->normal).v[2])) &&
-     ((param_1->normal).v[2] < 0.999)) {
+  if ((((trace->surfaceFlags & 0x200U) != 0) && (0.0 <= (trace->normal).v[2])) &&
+     ((trace->normal).v[2] < 0.999)) {
     return true;
   }
   return false;
@@ -3782,8 +3792,8 @@ bool __cdecl Path_TraceHitStairs(trace_t *param_1)
 
 void __cdecl
 Path_UpdateLookaheadAmount
-          (path_t *param_1,vec3_t *param_2,vec3_t *param_3,int param_4,float param_5,int param_6,
-          float param_7,Bounds *param_8)
+          (path_t *pPath,vec3_t *vStartPos,vec3_t *vLookaheadPos,int bReduceLookaheadAmount,
+          float dist,int lookaheadNextNode,float maxLookaheadAmountIfReduce,Bounds *bounds)
 
 {
   byte bVar1;
@@ -3805,170 +3815,169 @@ Path_UpdateLookaheadAmount
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1->wPathLen < '\x01') {
+  if (pPath->wPathLen < '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x9e0,
                        ASSERT_TYPE_ASSERT,"(pPath->wPathLen > 0)","%s");
   }
-  local_c8.v[0] = param_2->v[0];
-  local_c8.v[1] = param_2->v[1];
-  local_c8.v[2] = param_2->v[2];
-  Path_LocalizePos(param_1,&local_c8);
-  if (param_1->wPathLen + -1 <= (int)param_1->lookaheadNextNode) {
-    param_1->fLookaheadDistToNextNode = 0.0;
-    param_1->lookaheadNextNode = param_1->wPathLen + -1;
+  local_c8.v[0] = vStartPos->v[0];
+  local_c8.v[1] = vStartPos->v[1];
+  local_c8.v[2] = vStartPos->v[2];
+  Path_LocalizePos(pPath,&local_c8);
+  if (pPath->wPathLen + -1 <= (int)pPath->lookaheadNextNode) {
+    pPath->fLookaheadDistToNextNode = 0.0;
+    pPath->lookaheadNextNode = pPath->wPathLen + -1;
   }
   auVar13 = ZEXT464(0x3f800000);
   fVar8 = 0.0;
   fVar6 = local_c8.v[1];
   fVar7 = local_c8.v[0];
-  if (param_4 == 0) {
-    local_b8.v[0] = param_3->v[0];
-    local_b8.v[1] = param_3->v[1];
-    local_b8.v[2] = param_3->v[2];
-    Path_WorldifyPos(param_1,&local_b8);
-    iVar3 = Path_LookaheadPredictionTraceExtended(param_1,param_2,&local_b8,param_8);
+  if (bReduceLookaheadAmount == 0) {
+    local_b8.v[0] = vLookaheadPos->v[0];
+    local_b8.v[1] = vLookaheadPos->v[1];
+    local_b8.v[2] = vLookaheadPos->v[2];
+    Path_WorldifyPos(pPath,&local_b8);
+    iVar3 = Path_LookaheadPredictionTraceExtended(pPath,vStartPos,&local_b8,bounds);
     auVar12 = auVar13._0_16_;
     if (iVar3 == 0) {
-      fVar9 = (param_1->lookaheadPos).v[0];
-      if (((fVar9 == fVar8) && (fVar8 == (param_1->lookaheadPos).v[1])) ||
-         (fVar10 = (param_1->lookaheadPos).v[1],
+      fVar9 = (pPath->lookaheadPos).v[0];
+      if (((fVar9 == fVar8) && (fVar8 == (pPath->lookaheadPos).v[1])) ||
+         (fVar10 = (pPath->lookaheadPos).v[1],
          (fVar6 - fVar10) * (fVar6 - fVar10) + (fVar7 - fVar9) * (fVar7 - fVar9) <= auVar13._0_4_))
       {
-        fVar9 = param_3->v[0];
-        fVar10 = param_3->v[1];
-        fVar11 = param_3->v[2];
-        *(undefined8 *)&param_1->lookaheadPos = 0;
-        (param_1->lookaheadPos).v[2] = 0.0;
+        fVar9 = vLookaheadPos->v[0];
+        fVar10 = vLookaheadPos->v[1];
+        fVar11 = vLookaheadPos->v[2];
+        *(undefined8 *)&pPath->lookaheadPos = 0;
+        (pPath->lookaheadPos).v[2] = 0.0;
       }
       else {
-        fVar11 = (param_1->lookaheadPos).v[2];
+        fVar11 = (pPath->lookaheadPos).v[2];
       }
-      if (param_1->lookaheadNextNode < '\0') {
+      if (pPath->lookaheadNextNode < '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa03,
                            ASSERT_TYPE_ASSERT,"(pPath->lookaheadNextNode >= 0)","%s");
       }
-      bVar1 = param_1->lookaheadNextNode;
-      if ((int)(char)bVar1 == param_1->wPathLen + -2) {
-        fVar5 = param_1->fCurrLength;
+      bVar1 = pPath->lookaheadNextNode;
+      if ((int)(char)bVar1 == pPath->wPathLen + -2) {
+        fVar5 = pPath->fCurrLength;
       }
       else {
-        fVar5 = param_1->pts[bVar1].fOrigLength;
+        fVar5 = pPath->pts[bVar1].fOrigLength;
       }
-      if ((((param_1->flags & 2) != 0) && ((char)bVar1 < param_1->wPathLen)) &&
-         (param_1->fLookaheadDistToNextNode <= fVar5)) {
-        Path_ReduceLookaheadAmount(param_1,param_7);
-        if (param_1->wPathLen <= param_1->lookaheadNextNode) {
+      if ((((pPath->flags & 2) != 0) && ((char)bVar1 < pPath->wPathLen)) &&
+         (pPath->fLookaheadDistToNextNode <= fVar5)) {
+        Path_ReduceLookaheadAmount(pPath,maxLookaheadAmountIfReduce);
+        if (pPath->wPathLen <= pPath->lookaheadNextNode) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                              0xa09,ASSERT_TYPE_ASSERT,"(pPath->lookaheadNextNode < pPath->wPathLen)"
                              ,"%s");
         }
-        if (fVar8 == param_1->fLookaheadDistToNextNode) {
+        if (fVar8 == pPath->fLookaheadDistToNextNode) {
           return;
         }
-        if ((int)param_1->lookaheadNextNode < param_1->wPathLen + -1) {
+        if ((int)pPath->lookaheadNextNode < pPath->wPathLen + -1) {
           return;
         }
         iVar3 = 0xa0a;
         goto LAB_1411cd46e;
       }
-      Path_ReduceLookaheadAmount(param_1,param_7);
+      Path_ReduceLookaheadAmount(pPath,maxLookaheadAmountIfReduce);
       auVar12 = auVar13._0_16_;
     }
     else {
-      (param_1->lookaheadPos).v[0] = param_3->v[0];
-      (param_1->lookaheadPos).v[1] = param_3->v[1];
-      (param_1->lookaheadPos).v[2] = param_3->v[2];
-      auVar2 = vminss_avx(ZEXT416((uint)(param_1->fLookaheadAmount * 1.1764705 + 6.4)),
+      (pPath->lookaheadPos).v[0] = vLookaheadPos->v[0];
+      (pPath->lookaheadPos).v[1] = vLookaheadPos->v[1];
+      (pPath->lookaheadPos).v[2] = vLookaheadPos->v[2];
+      auVar2 = vminss_avx(ZEXT416((uint)(pPath->fLookaheadAmount * 1.1764705 + 6.4)),
                           ZEXT416(0x47800000));
-      uVar4 = param_1->flags;
-      fVar9 = param_3->v[0];
-      fVar10 = param_3->v[1];
-      fVar11 = param_3->v[2];
-      param_1->fLookaheadAmount = auVar2._0_4_;
+      uVar4 = pPath->flags;
+      fVar9 = vLookaheadPos->v[0];
+      fVar10 = vLookaheadPos->v[1];
+      fVar11 = vLookaheadPos->v[2];
+      pPath->fLookaheadAmount = auVar2._0_4_;
       if ((uVar4 & 2) == 0) {
         uVar4 = uVar4 | 0x40002;
       }
       else {
         uVar4 = uVar4 | 0x40400;
       }
-      param_1->flags = uVar4;
+      pPath->flags = uVar4;
     }
   }
   else {
-    Path_ReduceLookaheadAmount(param_1,param_7);
+    Path_ReduceLookaheadAmount(pPath,maxLookaheadAmountIfReduce);
     auVar12 = auVar13._0_16_;
-    fVar9 = param_3->v[0];
-    fVar10 = param_3->v[1];
-    fVar11 = param_3->v[2];
-    *(undefined8 *)&param_1->lookaheadPos = 0;
-    (param_1->lookaheadPos).v[2] = 0.0;
+    fVar9 = vLookaheadPos->v[0];
+    fVar10 = vLookaheadPos->v[1];
+    fVar11 = vLookaheadPos->v[2];
+    *(undefined8 *)&pPath->lookaheadPos = 0;
+    (pPath->lookaheadPos).v[2] = 0.0;
   }
   fVar11 = fVar11 - local_c8.v[2];
   fVar10 = fVar10 - fVar6;
   fVar9 = fVar9 - fVar7;
-  (param_1->lookaheadDir).v[1] = fVar10;
-  (param_1->lookaheadDir).v[0] = fVar9;
-  (param_1->lookaheadDir).v[2] = fVar11;
+  (pPath->lookaheadDir).v[1] = fVar10;
+  (pPath->lookaheadDir).v[0] = fVar9;
+  (pPath->lookaheadDir).v[2] = fVar11;
   fVar6 = fVar9 * fVar9 + fVar10 * fVar10;
-  if ((param_1->flags & 0x10000U) == 0) {
+  if ((pPath->flags & 0x10000U) == 0) {
     fVar6 = SQRT(fVar6);
     auVar2 = vcmpss_avx(ZEXT416((uint)fVar6),ZEXT416(0x80000000),2);
     auVar2 = vblendvps_avx(ZEXT416((uint)fVar6),auVar12,auVar2);
     fVar7 = auVar12._0_4_ / auVar2._0_4_;
-    (param_1->lookaheadDir).v[0] = fVar9 * fVar7;
-    (param_1->lookaheadDir).v[1] = fVar7 * (param_1->lookaheadDir).v[1];
-    param_1->fLookaheadDist = fVar6;
+    (pPath->lookaheadDir).v[0] = fVar9 * fVar7;
+    (pPath->lookaheadDir).v[1] = fVar7 * (pPath->lookaheadDir).v[1];
+    pPath->fLookaheadDist = fVar6;
     if (fVar6 == fVar8) {
       fVar6 = 0.0;
     }
     else {
-      fVar6 = (param_1->lookaheadDir).v[2] / fVar6;
+      fVar6 = (pPath->lookaheadDir).v[2] / fVar6;
     }
-    (param_1->lookaheadDir).v[2] = fVar6;
+    (pPath->lookaheadDir).v[2] = fVar6;
   }
   else {
     fVar7 = SQRT(fVar11 * fVar11 + fVar6);
     auVar2 = vcmpss_avx(ZEXT416((uint)fVar7),ZEXT416(0x80000000),2);
     auVar2 = vblendvps_avx(ZEXT416((uint)fVar7),auVar12,auVar2);
     fVar6 = auVar12._0_4_ / auVar2._0_4_;
-    (param_1->lookaheadDir).v[0] = fVar9 * fVar6;
-    (param_1->lookaheadDir).v[1] = fVar6 * (param_1->lookaheadDir).v[1];
-    (param_1->lookaheadDir).v[2] = fVar6 * (param_1->lookaheadDir).v[2];
-    param_1->fLookaheadDist = fVar7;
+    (pPath->lookaheadDir).v[0] = fVar9 * fVar6;
+    (pPath->lookaheadDir).v[1] = fVar6 * (pPath->lookaheadDir).v[1];
+    (pPath->lookaheadDir).v[2] = fVar6 * (pPath->lookaheadDir).v[2];
+    pPath->fLookaheadDist = fVar7;
   }
-  param_1->fLookaheadDistToNextNode = param_5;
-  param_1->lookaheadNextNode = (char)param_6;
-  if ((char)param_6 < param_1->wNegotiationStartNode) {
+  pPath->fLookaheadDistToNextNode = dist;
+  pPath->lookaheadNextNode = (char)lookaheadNextNode;
+  if ((char)lookaheadNextNode < pPath->wNegotiationStartNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa27,
                        ASSERT_TYPE_ASSERT,
                        "(pPath->wNegotiationStartNode <= pPath->lookaheadNextNode)","%s");
   }
-  if (param_1->wPathLen <= param_1->lookaheadNextNode) {
+  if (pPath->wPathLen <= pPath->lookaheadNextNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa28,
                        ASSERT_TYPE_ASSERT,"(pPath->lookaheadNextNode < pPath->wPathLen)","%s");
   }
-  if (param_1->pts[(byte)param_1->lookaheadNextNode].fOrigLength <= fVar8) {
+  if (pPath->pts[(byte)pPath->lookaheadNextNode].fOrigLength <= fVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa29,
                        ASSERT_TYPE_ASSERT,
                        "(pPath->pts[static_cast<unsigned char>( pPath->lookaheadNextNode )].fOrigLength > 0)"
                        ,"%s");
   }
-  if (param_1->pts[(byte)param_1->lookaheadNextNode].fOrigLength < param_1->fLookaheadDistToNextNode
-     ) {
+  if (pPath->pts[(byte)pPath->lookaheadNextNode].fOrigLength < pPath->fLookaheadDistToNextNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa2a,
                        ASSERT_TYPE_ASSERT,
                        "(pPath->fLookaheadDistToNextNode <= pPath->pts[static_cast<unsigned char>( pPath->lookaheadNextNode )].fOrigLength)"
                        ,"%s");
   }
-  if (('\x01' < param_1->wPathLen) &&
-     (param_1->pts[(longlong)param_1->wPathLen + -2].fOrigLength < param_1->fCurrLength)) {
+  if (('\x01' < pPath->wPathLen) &&
+     (pPath->pts[(longlong)pPath->wPathLen + -2].fOrigLength < pPath->fCurrLength)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa2b,
                        ASSERT_TYPE_ASSERT,
@@ -3977,21 +3986,21 @@ Path_UpdateLookaheadAmount
                        "%s\n\tpPath->fCurrLength: %g, pPath->pts[pPath->wPathLen - 2].fOrigLength: %g"
                       );
   }
-  if ((fVar8 != param_1->fLookaheadDistToNextNode) &&
-     (param_1->wPathLen + -1 <= (int)param_1->lookaheadNextNode)) {
+  if ((fVar8 != pPath->fLookaheadDistToNextNode) &&
+     (pPath->wPathLen + -1 <= (int)pPath->lookaheadNextNode)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa2c,
                        ASSERT_TYPE_ASSERT,
                        "(!pPath->fLookaheadDistToNextNode || (pPath->lookaheadNextNode < pPath->wPathLen - 1))"
                        ,"%s");
   }
-  if (param_1->wPathLen <= param_1->lookaheadNextNode) {
+  if (pPath->wPathLen <= pPath->lookaheadNextNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa2d,
                        ASSERT_TYPE_ASSERT,"(pPath->lookaheadNextNode < pPath->wPathLen)","%s");
   }
-  if ((fVar8 == param_1->fLookaheadDistToNextNode) ||
-     ((int)param_1->lookaheadNextNode < param_1->wPathLen + -1)) {
+  if ((fVar8 == pPath->fLookaheadDistToNextNode) ||
+     ((int)pPath->lookaheadNextNode < pPath->wPathLen + -1)) {
     return;
   }
   iVar3 = 0xa2e;
@@ -4008,27 +4017,27 @@ LAB_1411cd46e:
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_RemoveCompletedPathPoints(path_t *param_1,int param_2)
+void __cdecl Path_RemoveCompletedPathPoints(path_t *pPath,int pathPointIndex)
 
 {
   char cVar1;
   char cVar2;
-  int iVar3;
+  int line;
   
-  if (param_1 == (path_t *)0x0) {
+  if (pPath == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa3b,
                        ASSERT_TYPE_ASSERT,"(pPath)","%s");
   }
-  cVar2 = (char)param_2 + '\x02';
-  if (param_1->wDodgeCount < '\0') {
-    param_1->wPathLen = cVar2;
+  cVar2 = (char)pathPointIndex + '\x02';
+  if (pPath->wDodgeCount < '\0') {
+    pPath->wPathLen = cVar2;
     if ('\x01' < cVar2) {
-      if (param_1->pts[(char)param_2].fOrigLength < param_1->fCurrLength) {
-        iVar3 = 0xa40;
+      if (pPath->pts[(char)pathPointIndex].fOrigLength < pPath->fCurrLength) {
+        line = 0xa40;
 LAB_1411caf1f:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",iVar3,
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",line,
                            ASSERT_TYPE_ASSERT,
                            "(pPath->wPathLen <= 1 || pPath->fCurrLength <= pPath->pts[pPath->wPathLen - 2].fOrigLength)"
                            ,
@@ -4038,16 +4047,16 @@ LAB_1411caf1f:
     }
   }
   else {
-    cVar1 = param_1->wPathLen;
-    param_1->wPathLen = cVar2;
-    cVar1 = (cVar2 - cVar1) + param_1->wDodgeCount;
+    cVar1 = pPath->wPathLen;
+    pPath->wPathLen = cVar2;
+    cVar1 = (cVar2 - cVar1) + pPath->wDodgeCount;
     if (cVar1 < '\0') {
       cVar1 = '\0';
     }
-    param_1->wDodgeCount = cVar1;
+    pPath->wDodgeCount = cVar1;
     if ('\x01' < cVar2) {
-      if (param_1->pts[(longlong)cVar2 + -2].fOrigLength < param_1->fCurrLength) {
-        iVar3 = 0xa4c;
+      if (pPath->pts[(longlong)cVar2 + -2].fOrigLength < pPath->fCurrLength) {
+        line = 0xa4c;
         goto LAB_1411caf1f;
       }
     }
@@ -4062,7 +4071,7 @@ LAB_1411caf1f:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_TrimCompletedPath(path_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl Path_TrimCompletedPath(path_t *pPath,vec3_t *vStartPos,vec3_t *vLocalWishDelta)
 
 {
   float fVar1;
@@ -4086,28 +4095,28 @@ void __cdecl Path_TrimCompletedPath(path_t *param_1,vec3_t *param_2,vec3_t *para
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (path_t *)0x0) {
+  if (pPath == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa69,
                        ASSERT_TYPE_ASSERT,"(pPath)","%s");
   }
-  if (param_1->wPathLen < '\x01') {
+  if (pPath->wPathLen < '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa6a,
                        ASSERT_TYPE_ASSERT,"(pPath->wPathLen > 0)","%s");
   }
-  if (param_1->wNegotiationStartNode < '\0') {
+  if (pPath->wNegotiationStartNode < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa6b,
                        ASSERT_TYPE_ASSERT,"(pPath->wNegotiationStartNode >= 0)","%s");
   }
-  if (param_1->wPathLen <= param_1->wNegotiationStartNode) {
+  if (pPath->wPathLen <= pPath->wNegotiationStartNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa6c,
                        ASSERT_TYPE_ASSERT,"(pPath->wNegotiationStartNode < pPath->wPathLen)","%s");
   }
-  if (('\x01' < param_1->wPathLen) &&
-     (param_1->pts[(longlong)param_1->wPathLen + -2].fOrigLength < param_1->fCurrLength)) {
+  if (('\x01' < pPath->wPathLen) &&
+     (pPath->pts[(longlong)pPath->wPathLen + -2].fOrigLength < pPath->fCurrLength)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa6d,
                        ASSERT_TYPE_ASSERT,
@@ -4117,15 +4126,15 @@ void __cdecl Path_TrimCompletedPath(path_t *param_1,vec3_t *param_2,vec3_t *para
                       );
   }
   auVar16 = ZEXT464(0x3f800000);
-  if (param_3 == (vec3_t *)0x0) {
-    fVar14 = (param_1->lookaheadDir).v[0];
-    fVar13 = (param_1->lookaheadDir).v[1];
-    fVar12 = (param_1->lookaheadDir).v[2];
+  if (vLocalWishDelta == (vec3_t *)0x0) {
+    fVar14 = (pPath->lookaheadDir).v[0];
+    fVar13 = (pPath->lookaheadDir).v[1];
+    fVar12 = (pPath->lookaheadDir).v[2];
   }
   else {
-    fVar14 = param_3->v[0];
-    fVar13 = param_3->v[1];
-    fVar12 = param_3->v[2];
+    fVar14 = vLocalWishDelta->v[0];
+    fVar13 = vLocalWishDelta->v[1];
+    fVar12 = vLocalWishDelta->v[2];
     auVar11 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar14 * fVar14 + fVar12 * fVar12));
     auVar15 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
     auVar15 = vblendvps_avx(auVar11,auVar16._0_16_,auVar15);
@@ -4134,41 +4143,41 @@ void __cdecl Path_TrimCompletedPath(path_t *param_1,vec3_t *param_2,vec3_t *para
     fVar13 = fVar13 * fVar8;
     fVar12 = fVar12 * fVar8;
   }
-  local_a0.v[0] = param_2->v[0];
-  local_a0.v[1] = param_2->v[1];
-  local_a0.v[2] = param_2->v[2];
-  Path_LocalizePos(param_1,&local_a0);
+  local_a0.v[0] = vStartPos->v[0];
+  local_a0.v[1] = vStartPos->v[1];
+  local_a0.v[2] = vStartPos->v[2];
+  Path_LocalizePos(pPath,&local_a0);
   auVar15 = auVar16._0_16_;
   iVar7 = 0;
-  iVar6 = param_1->wPathLen + -2;
+  iVar6 = pPath->wPathLen + -2;
   fVar8 = 0.0;
-  if (param_1->wNegotiationStartNode <= iVar6) {
-    pfVar4 = param_1->pts[iVar6].vOrigPoint.v + 2;
+  if (pPath->wNegotiationStartNode <= iVar6) {
+    pfVar4 = pPath->pts[iVar6].vOrigPoint.v + 2;
     do {
       if (0.0 < fVar13 * (pfVar4[-1] - local_a0.v[1]) + fVar14 * (pfVar4[-2] - local_a0.v[0]) +
                 fVar12 * (*pfVar4 - local_a0.v[2])) break;
       iVar7 = iVar7 + 1;
       iVar6 = iVar6 + -1;
       pfVar4 = pfVar4 + -7;
-    } while (param_1->wNegotiationStartNode <= iVar6);
+    } while (pPath->wNegotiationStartNode <= iVar6);
     if (iVar7 != 0) {
-      iVar7 = param_1->wPathLen - iVar7;
-      if (iVar7 + -2 < (int)param_1->wNegotiationStartNode) {
+      iVar7 = pPath->wPathLen - iVar7;
+      if (iVar7 + -2 < (int)pPath->wNegotiationStartNode) {
         return;
       }
-      (param_1->vCurrPoint).v[0] = param_1->pts[(longlong)iVar7 + -1].vOrigPoint.v[0];
-      (param_1->vCurrPoint).v[1] = param_1->pts[(longlong)iVar7 + -1].vOrigPoint.v[1];
-      (param_1->vCurrPoint).v[2] = param_1->pts[(longlong)iVar7 + -1].vOrigPoint.v[2];
-      param_1->fCurrLength = param_1->pts[(longlong)iVar7 + -2].fOrigLength;
+      (pPath->vCurrPoint).v[0] = pPath->pts[(longlong)iVar7 + -1].vOrigPoint.v[0];
+      (pPath->vCurrPoint).v[1] = pPath->pts[(longlong)iVar7 + -1].vOrigPoint.v[1];
+      (pPath->vCurrPoint).v[2] = pPath->pts[(longlong)iVar7 + -1].vOrigPoint.v[2];
+      pPath->fCurrLength = pPath->pts[(longlong)iVar7 + -2].fOrigLength;
       fVar8 = 0.0;
-      Path_RemoveCompletedPathPoints(param_1,iVar7 + -2);
+      Path_RemoveCompletedPathPoints(pPath,iVar7 + -2);
       auVar15 = auVar16._0_16_;
     }
   }
-  cVar2 = param_1->wPathLen;
+  cVar2 = pPath->wPathLen;
   iVar7 = cVar2 + -2;
-  if (param_1->wNegotiationStartNode <= iVar7) {
-    ppVar5 = param_1->pts + (longlong)cVar2 + -2;
+  if (pPath->wNegotiationStartNode <= iVar7) {
+    ppVar5 = pPath->pts + (longlong)cVar2 + -2;
     fVar3 = ((ppVar5->vOrigPoint).v[0] - local_a0.v[0]) * fVar14 +
             ((ppVar5->vOrigPoint).v[1] - local_a0.v[1]) * fVar13 +
             ((ppVar5->vOrigPoint).v[2] - local_a0.v[2]) * fVar12;
@@ -4177,10 +4186,10 @@ void __cdecl Path_TrimCompletedPath(path_t *param_1,vec3_t *param_2,vec3_t *para
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xa98,
                          ASSERT_TYPE_ASSERT,"( ( d2 > 0 ) )","( d2 ) = %g");
     }
-    fVar1 = param_1->fCurrLength;
-    fVar14 = (((param_1->vCurrPoint).v[0] - local_a0.v[0]) * fVar14 +
-              ((param_1->vCurrPoint).v[1] - local_a0.v[1]) * fVar13 +
-             ((param_1->vCurrPoint).v[2] - local_a0.v[2]) * fVar12) - 0.0001;
+    fVar1 = pPath->fCurrLength;
+    fVar14 = (((pPath->vCurrPoint).v[0] - local_a0.v[0]) * fVar14 +
+              ((pPath->vCurrPoint).v[1] - local_a0.v[1]) * fVar13 +
+             ((pPath->vCurrPoint).v[2] - local_a0.v[2]) * fVar12) - 0.0001;
     if (fVar8 < fVar14) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xaa0,
@@ -4227,7 +4236,7 @@ void __cdecl Path_TrimCompletedPath(path_t *param_1,vec3_t *param_2,vec3_t *para
     }
     if (fVar13 < fVar1) {
       if (((fVar8 == (ppVar5->fDir2D).v[0]) && (fVar8 == (ppVar5->fDir2D).v[1])) &&
-         ((param_1->flags & 0x10000U) == 0)) {
+         ((pPath->flags & 0x10000U) == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xabf,
                            ASSERT_TYPE_ASSERT,
@@ -4238,38 +4247,38 @@ void __cdecl Path_TrimCompletedPath(path_t *param_1,vec3_t *param_2,vec3_t *para
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xac0,
                            ASSERT_TYPE_ASSERT,"(dist >= 0)","%s");
       }
-      if ((param_1->flags & 0x10000U) == 0) {
-        (param_1->vCurrPoint).v[0] = fVar13 * (ppVar5->fDir2D).v[0] + (param_1->vCurrPoint).v[0];
-        (param_1->vCurrPoint).v[1] = fVar13 * (ppVar5->fDir2D).v[1] + (param_1->vCurrPoint).v[1];
-        (param_1->vCurrPoint).v[2] =
-             ((ppVar5->vOrigPoint).v[2] - (param_1->vCurrPoint).v[2]) * fVar14 +
-             (param_1->vCurrPoint).v[2];
+      if ((pPath->flags & 0x10000U) == 0) {
+        (pPath->vCurrPoint).v[0] = fVar13 * (ppVar5->fDir2D).v[0] + (pPath->vCurrPoint).v[0];
+        (pPath->vCurrPoint).v[1] = fVar13 * (ppVar5->fDir2D).v[1] + (pPath->vCurrPoint).v[1];
+        (pPath->vCurrPoint).v[2] =
+             ((ppVar5->vOrigPoint).v[2] - (pPath->vCurrPoint).v[2]) * fVar14 +
+             (pPath->vCurrPoint).v[2];
       }
       else {
-        fVar14 = (ppVar5->vOrigPoint).v[1] - (param_1->vCurrPoint).v[1];
-        fVar12 = (ppVar5->vOrigPoint).v[0] - (param_1->vCurrPoint).v[0];
-        fVar3 = (ppVar5->vOrigPoint).v[2] - (param_1->vCurrPoint).v[2];
+        fVar14 = (ppVar5->vOrigPoint).v[1] - (pPath->vCurrPoint).v[1];
+        fVar12 = (ppVar5->vOrigPoint).v[0] - (pPath->vCurrPoint).v[0];
+        fVar3 = (ppVar5->vOrigPoint).v[2] - (pPath->vCurrPoint).v[2];
         auVar9 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar12 * fVar12 + fVar3 * fVar3));
         auVar11 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
         auVar11 = vblendvps_avx(auVar9,auVar15,auVar11);
         fVar10 = auVar15._0_4_ / auVar11._0_4_;
-        (param_1->vCurrPoint).v[0] = fVar12 * fVar10 * fVar13 + (param_1->vCurrPoint).v[0];
-        (param_1->vCurrPoint).v[1] = fVar14 * fVar10 * fVar13 + (param_1->vCurrPoint).v[1];
-        (param_1->vCurrPoint).v[2] = fVar3 * fVar10 * fVar13 + (param_1->vCurrPoint).v[2];
+        (pPath->vCurrPoint).v[0] = fVar12 * fVar10 * fVar13 + (pPath->vCurrPoint).v[0];
+        (pPath->vCurrPoint).v[1] = fVar14 * fVar10 * fVar13 + (pPath->vCurrPoint).v[1];
+        (pPath->vCurrPoint).v[2] = fVar3 * fVar10 * fVar13 + (pPath->vCurrPoint).v[2];
       }
-      param_1->fCurrLength = fVar1 - fVar13;
+      pPath->fCurrLength = fVar1 - fVar13;
       if (((uint)(fVar1 - fVar13) & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xad1,
                            ASSERT_TYPE_SANITY,"( !IS_NAN( pPath->fCurrLength ) )","%s");
       }
-      if (param_1->fCurrLength <= fVar8) {
+      if (pPath->fCurrLength <= fVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xad2,
                            ASSERT_TYPE_ASSERT,"(pPath->fCurrLength > 0)",
                            "%s\n\tfCurrLength: %f, fLength: %f, dist: %f, fraction: %f");
       }
-      if (ppVar5->fOrigLength < param_1->fCurrLength) {
+      if (ppVar5->fOrigLength < pPath->fCurrLength) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xad3,
                            ASSERT_TYPE_ASSERT,"( pt->fOrigLength ) >= ( pPath->fCurrLength )",
@@ -4277,16 +4286,16 @@ void __cdecl Path_TrimCompletedPath(path_t *param_1,vec3_t *param_2,vec3_t *para
       }
     }
     else {
-      if (iVar7 <= param_1->wNegotiationStartNode) {
+      if (iVar7 <= pPath->wNegotiationStartNode) {
         return;
       }
-      (param_1->vCurrPoint).v[0] = (ppVar5->vOrigPoint).v[0];
-      (param_1->vCurrPoint).v[1] = (ppVar5->vOrigPoint).v[1];
-      (param_1->vCurrPoint).v[2] = (ppVar5->vOrigPoint).v[2];
-      param_1->fCurrLength = param_1->pts[(longlong)cVar2 + -3].fOrigLength;
+      (pPath->vCurrPoint).v[0] = (ppVar5->vOrigPoint).v[0];
+      (pPath->vCurrPoint).v[1] = (ppVar5->vOrigPoint).v[1];
+      (pPath->vCurrPoint).v[2] = (ppVar5->vOrigPoint).v[2];
+      pPath->fCurrLength = pPath->pts[(longlong)cVar2 + -3].fOrigLength;
       iVar7 = cVar2 + -3;
     }
-    Path_RemoveCompletedPathPoints(param_1,iVar7);
+    Path_RemoveCompletedPathPoints(pPath,iVar7);
   }
   return;
 }
@@ -4296,22 +4305,22 @@ void __cdecl Path_TrimCompletedPath(path_t *param_1,vec3_t *param_2,vec3_t *para
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_BackTrack(path_t *param_1,int param_2,float param_3)
+void __cdecl Path_BackTrack(path_t *pPath,int newPathLength,float lookaheadIncreaseAmount)
 
 {
   uint uVar1;
   undefined1 auVar2 [16];
   char cVar3;
   
-  if (param_1 == (path_t *)0x0) {
+  if (pPath == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xadd,
                        ASSERT_TYPE_ASSERT,"(pPath)","%s");
   }
-  cVar3 = (char)param_2;
-  param_1->wPathLen = cVar3;
+  cVar3 = (char)newPathLength;
+  pPath->wPathLen = cVar3;
   if ('\x01' < cVar3) {
-    if (param_1->pts[(longlong)cVar3 + -2].fOrigLength < param_1->fCurrLength) {
+    if (pPath->pts[(longlong)cVar3 + -2].fOrigLength < pPath->fCurrLength) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xae0,
                          ASSERT_TYPE_ASSERT,
@@ -4321,14 +4330,15 @@ void __cdecl Path_BackTrack(path_t *param_1,int param_2,float param_3)
                         );
     }
   }
-  uVar1 = param_1->flags;
-  param_1->flags = uVar1 | 0x8000;
-  if (0.0 < param_3) {
+  uVar1 = pPath->flags;
+  pPath->flags = uVar1 | 0x8000;
+  if (0.0 < lookaheadIncreaseAmount) {
     if ((uVar1 & 2) == 0) {
-      param_3 = param_3 * 0.75;
+      lookaheadIncreaseAmount = lookaheadIncreaseAmount * 0.75;
     }
-    auVar2 = vminss_avx(ZEXT416((uint)(param_3 + param_1->fLookaheadAmount)),ZEXT416(0x47800000));
-    param_1->fLookaheadAmount = auVar2._0_4_;
+    auVar2 = vminss_avx(ZEXT416((uint)(lookaheadIncreaseAmount + pPath->fLookaheadAmount)),
+                        ZEXT416(0x47800000));
+    pPath->fLookaheadAmount = auVar2._0_4_;
   }
   return;
 }
@@ -4340,7 +4350,7 @@ void __cdecl Path_BackTrack(path_t *param_1,int param_2,float param_3)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_BacktrackCompletedPath(path_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl Path_BacktrackCompletedPath(path_t *pPath,vec3_t *vStartPos,vec3_t *vLocalWishDelta)
 
 {
   uint uVar1;
@@ -4348,102 +4358,102 @@ void __cdecl Path_BacktrackCompletedPath(path_t *param_1,vec3_t *param_2,vec3_t 
   float fVar3;
   float fVar4;
   char cVar5;
-  int iVar6;
+  int newPathLength;
+  pathpoint_t *ppVar6;
   pathpoint_t *ppVar7;
-  pathpoint_t *ppVar8;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
+  undefined1 auVar10 [16];
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
   undefined1 auStackY_138 [32];
   float local_e8;
   vec3_t local_e0;
   ulonglong local_d0;
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_138;
-  cVar5 = param_1->wPathLen;
-  iVar6 = cVar5 + -1;
-  if (param_3 == (vec3_t *)0x0) {
-    local_e8 = (param_1->lookaheadDir).v[1];
-    fVar10 = (param_1->lookaheadDir).v[0];
+  cVar5 = pPath->wPathLen;
+  newPathLength = cVar5 + -1;
+  if (vLocalWishDelta == (vec3_t *)0x0) {
+    local_e8 = (pPath->lookaheadDir).v[1];
+    fVar9 = (pPath->lookaheadDir).v[0];
   }
   else {
-    fVar10 = param_3->v[0];
-    local_e8 = param_3->v[1];
-    auVar11 = ZEXT416((uint)SQRT(local_e8 * local_e8 + fVar10 * fVar10 +
-                                 param_3->v[2] * param_3->v[2]));
-    auVar2 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-    auVar2 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-    fVar9 = 1.0 / auVar2._0_4_;
-    local_e8 = local_e8 * fVar9;
-    fVar10 = fVar10 * fVar9;
+    fVar9 = vLocalWishDelta->v[0];
+    local_e8 = vLocalWishDelta->v[1];
+    auVar10 = ZEXT416((uint)SQRT(local_e8 * local_e8 + fVar9 * fVar9 +
+                                 vLocalWishDelta->v[2] * vLocalWishDelta->v[2]));
+    auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+    auVar2 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+    fVar8 = 1.0 / auVar2._0_4_;
+    local_e8 = local_e8 * fVar8;
+    fVar9 = fVar9 * fVar8;
   }
-  local_e0.v[0] = param_2->v[0];
-  local_e0.v[1] = param_2->v[1];
-  local_e0.v[2] = param_2->v[2];
-  Path_LocalizePos(param_1,&local_e0);
-  if (iVar6 <= param_1->wNegotiationStartNode) {
+  local_e0.v[0] = vStartPos->v[0];
+  local_e0.v[1] = vStartPos->v[1];
+  local_e0.v[2] = vStartPos->v[2];
+  Path_LocalizePos(pPath,&local_e0);
+  if (newPathLength <= pPath->wNegotiationStartNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb14,
                        ASSERT_TYPE_ASSERT,"(i > pPath->wNegotiationStartNode)","%s");
   }
-  fVar9 = param_1->fLookaheadAmount * 0.17647055;
-  ppVar7 = param_1->pts + (cVar5 + -2);
-  if ((((ppVar7->fDir2D).v[0] == 0.0) && ((ppVar7->fDir2D).v[1] == 0.0)) &&
-     ((param_1->flags & 0x10000U) == 0)) {
+  fVar8 = pPath->fLookaheadAmount * 0.17647055;
+  ppVar6 = pPath->pts + (cVar5 + -2);
+  if ((((ppVar6->fDir2D).v[0] == 0.0) && ((ppVar6->fDir2D).v[1] == 0.0)) &&
+     ((pPath->flags & 0x10000U) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb1a,
                        ASSERT_TYPE_ASSERT,
                        "(Vec2NotZero( nextPt->fDir2D ) || pPath->flags & (1 << 16))","%s");
   }
-  fVar13 = ABS(((ppVar7->vOrigPoint).v[1] - local_e0.v[1]) * (ppVar7->fDir2D).v[0] -
-               ((ppVar7->vOrigPoint).v[0] - local_e0.v[0]) * (ppVar7->fDir2D).v[1]);
-  fVar14 = -(param_1->fCurrLength * fVar13);
-  if (ppVar7->fOrigLength < param_1->fCurrLength) {
+  fVar12 = ABS(((ppVar6->vOrigPoint).v[1] - local_e0.v[1]) * (ppVar6->fDir2D).v[0] -
+               ((ppVar6->vOrigPoint).v[0] - local_e0.v[0]) * (ppVar6->fDir2D).v[1]);
+  fVar13 = -(pPath->fCurrLength * fVar12);
+  if (ppVar6->fOrigLength < pPath->fCurrLength) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb1f,
                        ASSERT_TYPE_ASSERT,"( pPath->fCurrLength ) <= ( nextPt->fOrigLength )",
                        "%s <= %s\n\t%g, %g");
   }
   do {
-    if (param_1->wOrigPathLen <= iVar6) {
+    if (pPath->wOrigPathLen <= newPathLength) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb23,
                          ASSERT_TYPE_ASSERT,"(i < pPath->wOrigPathLen)","%s");
     }
-    ppVar8 = param_1->pts + iVar6;
-    fVar3 = (ppVar8->vOrigPoint).v[0] - local_e0.v[0];
-    fVar4 = (ppVar8->vOrigPoint).v[1] - local_e0.v[1];
+    ppVar7 = pPath->pts + newPathLength;
+    fVar3 = (ppVar7->vOrigPoint).v[0] - local_e0.v[0];
+    fVar4 = (ppVar7->vOrigPoint).v[1] - local_e0.v[1];
     if ((65536.0 < fVar4 * fVar4 + fVar3 * fVar3) ||
-       (((param_1->flags & 0x10000U) == 0 && (72.0 < ABS((ppVar8->vOrigPoint).v[2] - local_e0.v[2]))
-        ))) {
-      param_1->flags = param_1->flags | 0x20;
+       (((pPath->flags & 0x10000U) == 0 && (72.0 < ABS((ppVar7->vOrigPoint).v[2] - local_e0.v[2]))))
+       ) {
+      pPath->flags = pPath->flags | 0x20;
 LAB_1411c5c0f:
-      (param_1->vCurrPoint).v[0] = (ppVar7->vOrigPoint).v[0];
-      (param_1->vCurrPoint).v[1] = (ppVar7->vOrigPoint).v[1];
-      (param_1->vCurrPoint).v[2] = (ppVar7->vOrigPoint).v[2];
-      if (ppVar7->fOrigLength <= 0.0) {
+      (pPath->vCurrPoint).v[0] = (ppVar6->vOrigPoint).v[0];
+      (pPath->vCurrPoint).v[1] = (ppVar6->vOrigPoint).v[1];
+      (pPath->vCurrPoint).v[2] = (ppVar6->vOrigPoint).v[2];
+      if (ppVar6->fOrigLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb8c,
                            ASSERT_TYPE_ASSERT,"(nextPt->fOrigLength > 0)","%s");
       }
-      if (iVar6 <= param_1->wNegotiationStartNode) {
+      if (newPathLength <= pPath->wNegotiationStartNode) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb8e,
                            ASSERT_TYPE_ASSERT,"(i > pPath->wNegotiationStartNode)","%s");
       }
-      if (param_1->wNegotiationStartNode + 1 < iVar6) {
-        fVar10 = param_1->pts[(longlong)iVar6 + -2].fOrigLength;
+      if (pPath->wNegotiationStartNode + 1 < newPathLength) {
+        fVar9 = pPath->pts[(longlong)newPathLength + -2].fOrigLength;
       }
       else {
-        fVar10 = 0.0;
+        fVar9 = 0.0;
       }
-      cVar5 = (char)iVar6;
-      param_1->wPathLen = cVar5;
-      param_1->fCurrLength = fVar10;
-      if (('\x01' < cVar5) && (param_1->pts[(longlong)cVar5 + -2].fOrigLength < fVar10)) {
+      cVar5 = (char)newPathLength;
+      pPath->wPathLen = cVar5;
+      pPath->fCurrLength = fVar9;
+      if (('\x01' < cVar5) && (pPath->pts[(longlong)cVar5 + -2].fOrigLength < fVar9)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb92,
                            ASSERT_TYPE_ASSERT,
@@ -4452,142 +4462,142 @@ LAB_1411c5c0f:
                            "%s\n\tpPath->fCurrLength: %g, pPath->pts[pPath->wPathLen - 2].fOrigLength: %g"
                           );
       }
-      uVar1 = param_1->flags;
+      uVar1 = pPath->flags;
       if ((uVar1 >> 0xe & 1) != 0) {
         return;
       }
-      fVar14 = fVar14 + fVar13 * ppVar7->fOrigLength;
-      if (fVar14 <= 0.0) {
+      fVar13 = fVar13 + fVar12 * ppVar6->fOrigLength;
+      if (fVar13 <= 0.0) {
         return;
       }
       if ((uVar1 & 2) == 0) {
-        fVar14 = fVar14 * 0.75;
+        fVar13 = fVar13 * 0.75;
       }
       if ((uVar1 & 0x20) != 0) {
-        fVar14 = fVar14 * 0.75;
+        fVar13 = fVar13 * 0.75;
       }
-      auVar11 = ZEXT416((uint)(fVar14 + param_1->fLookaheadAmount));
-      auVar2 = vcmpss_avx(SUB6416(ZEXT464(0x47800000),0),auVar11,1);
-      auVar2 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x47800000),0),auVar2);
-      param_1->fLookaheadAmount = auVar2._0_4_;
+      auVar10 = ZEXT416((uint)(fVar13 + pPath->fLookaheadAmount));
+      auVar2 = vcmpss_avx(SUB6416(ZEXT464(0x47800000),0),auVar10,1);
+      auVar2 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x47800000),0),auVar2);
+      pPath->fLookaheadAmount = auVar2._0_4_;
       return;
     }
-    fVar12 = fVar4 * local_e8 + fVar3 * fVar10;
-    if (fVar12 <= 0.0) {
-      fVar10 = ((ppVar7->vOrigPoint).v[1] - local_e0.v[1]) * local_e8 +
-               ((ppVar7->vOrigPoint).v[0] - local_e0.v[0]) * fVar10;
-      if (fVar10 <= 0.0) {
-        if (0.0 < fVar12) {
+    fVar11 = fVar4 * local_e8 + fVar3 * fVar9;
+    if (fVar11 <= 0.0) {
+      fVar9 = ((ppVar6->vOrigPoint).v[1] - local_e0.v[1]) * local_e8 +
+              ((ppVar6->vOrigPoint).v[0] - local_e0.v[0]) * fVar9;
+      if (fVar9 <= 0.0) {
+        if (0.0 < fVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                              0xb86,ASSERT_TYPE_ASSERT,"(d1 <= 0)","%s");
         }
         goto LAB_1411c5c0f;
       }
-      if (0.0 < fVar12) {
+      if (0.0 < fVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb59,
                            ASSERT_TYPE_ASSERT,"(d1 <= 0)","%s");
       }
-      fVar10 = fVar12 - fVar10;
-      if (fVar10 == 0.0) {
+      fVar9 = fVar11 - fVar9;
+      if (fVar9 == 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb5a,
                            ASSERT_TYPE_ASSERT,"(d1 - d2)","%s");
       }
-      fVar12 = fVar12 / fVar10;
-      if (fVar12 < 0.0) {
+      fVar11 = fVar11 / fVar9;
+      if (fVar11 < 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb5e,
                            ASSERT_TYPE_ASSERT,"(fraction >= 0)",
                            "%s\n\ti: %d, d1: %f, d2: %f, fraction: %f");
       }
-      fVar10 = fVar14;
-      if (1.0 < fVar12) {
+      fVar9 = fVar13;
+      if (1.0 < fVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb61,
                            ASSERT_TYPE_ASSERT,"(fraction <= 1.f)",
                            "%s\n\ti: %d, d1: %f, d2: %f, fraction: %f");
       }
 LAB_1411c5950:
-      if (ppVar7->fOrigLength <= 0.0) {
+      if (ppVar6->fOrigLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb64,
                            ASSERT_TYPE_ASSERT,"(nextPt->fOrigLength > 0)","%s");
       }
-      fVar9 = fVar12 * ppVar7->fOrigLength;
-      if (ppVar7->fOrigLength < fVar9) {
+      fVar8 = fVar11 * ppVar6->fOrigLength;
+      if (ppVar6->fOrigLength < fVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb67,
                            ASSERT_TYPE_ASSERT,"(dist <= nextPt->fOrigLength)","%s");
       }
-      if (fVar9 < ppVar7->fOrigLength) {
-        if (fVar9 < 0.0) {
+      if (fVar8 < ppVar6->fOrigLength) {
+        if (fVar8 < 0.0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                              0xb75,ASSERT_TYPE_ASSERT,"(dist >= 0)","%s");
         }
-        if (ppVar7->fOrigLength <= 0.0) {
+        if (ppVar6->fOrigLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                              0xb76,ASSERT_TYPE_ASSERT,"(nextPt->fOrigLength > 0)","%s");
         }
-        fVar14 = ppVar7->fOrigLength - fVar9;
-        param_1->fCurrLength = fVar14;
-        if (fVar14 <= 0.0) {
+        fVar13 = ppVar6->fOrigLength - fVar8;
+        pPath->fCurrLength = fVar13;
+        if (fVar13 <= 0.0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                              0xb79,ASSERT_TYPE_ASSERT,"(pPath->fCurrLength > 0)","%s");
         }
-        if (ppVar7->fOrigLength < param_1->fCurrLength) {
+        if (ppVar6->fOrigLength < pPath->fCurrLength) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                              0xb7a,ASSERT_TYPE_ASSERT,
                              "( nextPt->fOrigLength ) >= ( pPath->fCurrLength )",
                              "%s >= %s\n\t%g, %g");
         }
-        fVar14 = param_1->fCurrLength;
-        if (((ppVar7->fDir2D).v[0] == 0.0) && ((ppVar7->fDir2D).v[1] == 0.0)) {
+        fVar13 = pPath->fCurrLength;
+        if (((ppVar6->fDir2D).v[0] == 0.0) && ((ppVar6->fDir2D).v[1] == 0.0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                              0xb7d,ASSERT_TYPE_ASSERT,"(Vec2NotZero( nextPt->fDir2D ))","%s");
         }
-        (param_1->vCurrPoint).v[0] = fVar9 * (ppVar7->fDir2D).v[0] + (ppVar8->vOrigPoint).v[0];
-        (param_1->vCurrPoint).v[1] = fVar9 * (ppVar7->fDir2D).v[1] + (ppVar8->vOrigPoint).v[1];
-        (param_1->vCurrPoint).v[2] =
-             (1.0 - fVar12) * (ppVar8->vOrigPoint).v[2] + fVar12 * (ppVar7->vOrigPoint).v[2];
-        Path_BackTrack(param_1,iVar6 + 1,fVar10 + fVar13 * fVar14);
+        (pPath->vCurrPoint).v[0] = fVar8 * (ppVar6->fDir2D).v[0] + (ppVar7->vOrigPoint).v[0];
+        (pPath->vCurrPoint).v[1] = fVar8 * (ppVar6->fDir2D).v[1] + (ppVar7->vOrigPoint).v[1];
+        (pPath->vCurrPoint).v[2] =
+             (1.0 - fVar11) * (ppVar7->vOrigPoint).v[2] + fVar11 * (ppVar6->vOrigPoint).v[2];
+        Path_BackTrack(pPath,newPathLength + 1,fVar9 + fVar12 * fVar13);
       }
-      else if ((int)param_1->wNegotiationStartNode < iVar6 + -1) {
-        (param_1->vCurrPoint).v[0] = (ppVar7->vOrigPoint).v[0];
-        (param_1->vCurrPoint).v[1] = (ppVar7->vOrigPoint).v[1];
-        (param_1->vCurrPoint).v[2] = (ppVar7->vOrigPoint).v[2];
-        param_1->fCurrLength = param_1->pts[(longlong)iVar6 + -2].fOrigLength;
-        Path_BackTrack(param_1,iVar6,fVar10);
+      else if ((int)pPath->wNegotiationStartNode < newPathLength + -1) {
+        (pPath->vCurrPoint).v[0] = (ppVar6->vOrigPoint).v[0];
+        (pPath->vCurrPoint).v[1] = (ppVar6->vOrigPoint).v[1];
+        (pPath->vCurrPoint).v[2] = (ppVar6->vOrigPoint).v[2];
+        pPath->fCurrLength = pPath->pts[(longlong)newPathLength + -2].fOrigLength;
+        Path_BackTrack(pPath,newPathLength,fVar9);
       }
       return;
     }
-    if (ppVar7->fOrigLength <= 0.0) {
+    if (ppVar6->fOrigLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb32,
                          ASSERT_TYPE_ASSERT,"(nextPt->fOrigLength > 0)","%s");
     }
-    fVar12 = ppVar7->fOrigLength * fVar13;
-    fVar14 = fVar14 + fVar12;
-    if (fVar9 <= fVar14) {
-      fVar10 = fVar14 - fVar12;
-      if (fVar9 <= fVar10) {
+    fVar11 = ppVar6->fOrigLength * fVar12;
+    fVar13 = fVar13 + fVar11;
+    if (fVar8 <= fVar13) {
+      fVar9 = fVar13 - fVar11;
+      if (fVar8 <= fVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb38,
                            ASSERT_TYPE_ASSERT,"(amount - amountInc < largestAmount)","%s");
       }
-      if (fVar12 <= 0.0) {
+      if (fVar11 <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb39,
                            ASSERT_TYPE_ASSERT,"(amountInc > 0)","%s");
       }
-      fVar12 = (fVar14 - fVar9) / fVar12;
-      if ((fVar12 < 0.0) || (1.0 < fVar12)) {
+      fVar11 = (fVar13 - fVar8) / fVar11;
+      if ((fVar11 < 0.0) || (1.0 < fVar11)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb3b,
                            ASSERT_TYPE_ASSERT,"( 0.f ) <= ( fraction ) && ( fraction ) <= ( 1.f )",
@@ -4595,34 +4605,34 @@ LAB_1411c5950:
       }
       goto LAB_1411c5950;
     }
-    if (ppVar7->fOrigLength <= 0.0) {
+    if (ppVar6->fOrigLength <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb41,
                          ASSERT_TYPE_ASSERT,"(nextPt->fOrigLength > 0)","%s");
     }
-    iVar6 = iVar6 + 1;
-    if (param_1->wOrigPathLen < iVar6) {
+    newPathLength = newPathLength + 1;
+    if (pPath->wOrigPathLen < newPathLength) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb44,
                          ASSERT_TYPE_ASSERT,"(i <= pPath->wOrigPathLen)","%s");
     }
-    if (param_1->wOrigPathLen <= iVar6) {
-      param_1->fCurrLength = ppVar7->fOrigLength;
-      (param_1->vCurrPoint).v[0] = (ppVar8->vOrigPoint).v[0];
-      (param_1->vCurrPoint).v[1] = (ppVar8->vOrigPoint).v[1];
-      (param_1->vCurrPoint).v[2] = (ppVar8->vOrigPoint).v[2];
-      Path_BackTrack(param_1,(int)param_1->wOrigPathLen,fVar14);
+    if (pPath->wOrigPathLen <= newPathLength) {
+      pPath->fCurrLength = ppVar6->fOrigLength;
+      (pPath->vCurrPoint).v[0] = (ppVar7->vOrigPoint).v[0];
+      (pPath->vCurrPoint).v[1] = (ppVar7->vOrigPoint).v[1];
+      (pPath->vCurrPoint).v[2] = (ppVar7->vOrigPoint).v[2];
+      Path_BackTrack(pPath,(int)pPath->wOrigPathLen,fVar13);
       return;
     }
-    if ((((ppVar8->fDir2D).v[0] == 0.0) && ((ppVar8->fDir2D).v[1] == 0.0)) &&
-       ((param_1->flags & 0x10000U) == 0)) {
+    if ((((ppVar7->fDir2D).v[0] == 0.0) && ((ppVar7->fDir2D).v[1] == 0.0)) &&
+       ((pPath->flags & 0x10000U) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xb4f,
                          ASSERT_TYPE_ASSERT,
                          "(Vec2NotZero( nextPt->fDir2D ) || pPath->flags & (1 << 16))","%s");
     }
-    fVar13 = ABS(fVar4 * (ppVar8->fDir2D).v[0] - fVar3 * (ppVar8->fDir2D).v[1]);
-    ppVar7 = ppVar8;
+    fVar12 = ABS(fVar4 * (ppVar7->fDir2D).v[0] - fVar3 * (ppVar7->fDir2D).v[1]);
+    ppVar6 = ppVar7;
   } while( true );
 }
 
@@ -4633,7 +4643,8 @@ LAB_1411c5950:
 
 void __cdecl
 Path_CalcLookahead_Completed
-          (path_t *param_1,vec3_t *param_2,int param_3,float param_4,Bounds *param_5)
+          (path_t *pPath,vec3_t *vStartPos,int bReduceLookaheadAmount,float totalArea,Bounds *bounds
+          )
 
 {
   byte bVar1;
@@ -4642,26 +4653,26 @@ Path_CalcLookahead_Completed
   undefined1 in_register_000012c4 [12];
   undefined1 auVar4 [64];
   
-  auVar4 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  if (param_1 == (path_t *)0x0) {
+  auVar4 = ZEXT1664(CONCAT124(in_register_000012c4,totalArea));
+  if (pPath == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xbb6,
                        ASSERT_TYPE_ASSERT,"(pPath)","%s");
   }
-  bVar1 = param_1->wNegotiationStartNode;
-  param_1->flags = param_1->flags | 0x41;
-  if (param_1->wPathLen + -1 == (int)(char)bVar1) {
+  bVar1 = pPath->wNegotiationStartNode;
+  pPath->flags = pPath->flags | 0x41;
+  if (pPath->wPathLen + -1 == (int)(char)bVar1) {
     lVar3 = 0x3dc;
   }
   else {
     lVar3 = (ulonglong)bVar1 * 0x1c;
   }
   Path_UpdateLookaheadAmount
-            (param_1,param_2,(vec3_t *)((longlong)&param_1->pts[0].vOrigPoint + lVar3),param_3,0.0,
-             (int)(char)bVar1,param_4,param_5);
+            (pPath,vStartPos,(vec3_t *)((longlong)&pPath->pts[0].vOrigPoint + lVar3),
+             bReduceLookaheadAmount,0.0,(int)(char)bVar1,totalArea,bounds);
   auVar2 = vmaxss_avx(auVar4._0_16_,ZEXT416(0x47000000));
-  auVar2 = vminss_avx(auVar2,ZEXT416((uint)param_1->fLookaheadAmount));
-  param_1->fLookaheadAmount = auVar2._0_4_;
+  auVar2 = vminss_avx(auVar2,ZEXT416((uint)pPath->fLookaheadAmount));
+  pPath->fLookaheadAmount = auVar2._0_4_;
   return;
 }
 
@@ -4672,7 +4683,8 @@ Path_CalcLookahead_Completed
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_CalcLookahead(path_t *param_1,vec3_t *param_2,int param_3,Bounds *param_4)
+void __cdecl
+Path_CalcLookahead(path_t *pPath,vec3_t *vStartPos,int bReduceLookaheadAmount,Bounds *bounds)
 
 {
   float fVar1;
@@ -4681,41 +4693,41 @@ void __cdecl Path_CalcLookahead(path_t *param_1,vec3_t *param_2,int param_3,Boun
   bool bVar4;
   vec3_t *pvVar5;
   int iVar6;
-  int iVar7;
-  float *pfVar8;
+  int lookaheadNextNode;
+  float *pfVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
-  float fVar12;
+  undefined1 auVar10 [16];
+  float fVar11;
   undefined1 in_ZMM7 [64];
+  float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
+  float maxLookaheadAmountIfReduce;
   undefined1 auStackY_158 [32];
   vec3_t local_f0;
   ulonglong local_e0;
   undefined1 local_58 [16];
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_1 == (path_t *)0x0) {
+  if (pPath == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xc09,
                        ASSERT_TYPE_ASSERT,"(pPath)","%s");
   }
-  if (param_1->wPathLen < '\x01') {
+  if (pPath->wPathLen < '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xc0a,
                        ASSERT_TYPE_ASSERT,"(pPath->wPathLen > 0)","%s");
   }
-  if (param_1->wNegotiationStartNode < '\0') {
+  if (pPath->wNegotiationStartNode < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xc0b,
                        ASSERT_TYPE_ASSERT,"(pPath->wNegotiationStartNode >= 0)","%s");
   }
-  if (param_1->wNegotiationStartNode < param_1->wPathLen) {
-    if (('\x01' < param_1->wPathLen) &&
-       (param_1->pts[(longlong)param_1->wPathLen + -2].fOrigLength < param_1->fCurrLength)) {
+  if (pPath->wNegotiationStartNode < pPath->wPathLen) {
+    if (('\x01' < pPath->wPathLen) &&
+       (pPath->pts[(longlong)pPath->wPathLen + -2].fOrigLength < pPath->fCurrLength)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xc0d,
                          ASSERT_TYPE_ASSERT,
@@ -4724,109 +4736,111 @@ void __cdecl Path_CalcLookahead(path_t *param_1,vec3_t *param_2,int param_3,Boun
                          "%s\n\tpPath->fCurrLength: %g, pPath->pts[pPath->wPathLen - 2].fOrigLength: %g"
                         );
     }
-    fVar16 = param_1->fLookaheadAmount;
+    maxLookaheadAmountIfReduce = pPath->fLookaheadAmount;
+    fVar13 = 0.0;
     fVar14 = 0.0;
-    fVar15 = 0.0;
-    if (((uint)fVar16 & 0x7f800000) == 0x7f800000) {
+    if (((uint)maxLookaheadAmountIfReduce & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xc12,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( lookaheadAmount ) )","%s");
     }
-    if (fVar16 <= 0.0) {
+    if (maxLookaheadAmountIfReduce <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xc13,
                          ASSERT_TYPE_ASSERT,"( ( lookaheadAmount > 0 ) )","( lookaheadAmount ) = %g"
                         );
     }
-    if ((param_1->fCurrLength <= 0.0) || (param_1->wPathLen < '\x02')) {
-      Path_CalcLookahead_Completed(param_1,param_2,param_3,0.0,param_4);
+    if ((pPath->fCurrLength <= 0.0) || (pPath->wPathLen < '\x02')) {
+      Path_CalcLookahead_Completed(pPath,vStartPos,bReduceLookaheadAmount,0.0,bounds);
     }
     else {
-      local_f0.v[0] = param_2->v[0];
-      local_f0.v[1] = param_2->v[1];
-      uVar2 = param_1->flags;
+      local_f0.v[0] = vStartPos->v[0];
+      local_f0.v[1] = vStartPos->v[1];
+      uVar2 = pPath->flags;
       bVar4 = true;
       local_58 = in_ZMM7._0_16_;
-      local_f0.v[2] = param_2->v[2];
-      Path_LocalizePos(param_1,&local_f0);
-      iVar7 = param_1->wPathLen + -2;
-      if (param_1->wNegotiationStartNode <= iVar7) {
-        iVar6 = param_1->wPathLen + 1;
-        pfVar8 = param_1->pts[(longlong)iVar7 + -1].vOrigPoint.v + 1;
+      local_f0.v[2] = vStartPos->v[2];
+      Path_LocalizePos(pPath,&local_f0);
+      lookaheadNextNode = pPath->wPathLen + -2;
+      if (pPath->wNegotiationStartNode <= lookaheadNextNode) {
+        iVar6 = pPath->wPathLen + 1;
+        pfVar7 = pPath->pts[(longlong)lookaheadNextNode + -1].vOrigPoint.v + 1;
         do {
-          if (((((uint)pfVar8[6] & 0x7f800000) == 0x7f800000) ||
-              (((uint)pfVar8[7] & 0x7f800000) == 0x7f800000)) ||
-             (((uint)pfVar8[8] & 0x7f800000) == 0x7f800000)) {
+          if (((((uint)pfVar7[6] & 0x7f800000) == 0x7f800000) ||
+              (((uint)pfVar7[7] & 0x7f800000) == 0x7f800000)) ||
+             (((uint)pfVar7[8] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                0xc29,ASSERT_TYPE_SANITY,
                                "( !IS_NAN( ( pt->vOrigPoint )[0] ) && !IS_NAN( ( pt->vOrigPoint )[1] ) && !IS_NAN( ( pt->vOrigPoint )[2] ) )"
                                ,"%s");
           }
-          fVar13 = ABS((pfVar8[7] - local_f0.v[1]) * pfVar8[9] -
-                       (pfVar8[6] - local_f0.v[0]) * pfVar8[10]);
+          fVar12 = ABS((pfVar7[7] - local_f0.v[1]) * pfVar7[9] -
+                       (pfVar7[6] - local_f0.v[0]) * pfVar7[10]);
           if (bVar4) {
-            fVar1 = param_1->fCurrLength;
+            fVar1 = pPath->fCurrLength;
           }
           else {
-            fVar1 = pfVar8[0xb];
+            fVar1 = pfVar7[0xb];
           }
-          if (fVar1 <= fVar14) {
+          if (fVar1 <= fVar13) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                0xc2d,ASSERT_TYPE_ASSERT,"(fLength > 0)",
                                "%s\n\tbAtStart:%d fLength:%f fOrigLength:%f fCurrLength:%f index:%d"
                               );
           }
-          fVar15 = fVar15 + fVar1 * fVar13;
-          if ((param_1->minLookAheadNodes == 2) && (iVar6 == param_1->wPathLen)) {
-            if (param_1->wPathLen + -2 <= iVar7) {
+          fVar14 = fVar14 + fVar1 * fVar12;
+          if ((pPath->minLookAheadNodes == 2) && (iVar6 == pPath->wPathLen)) {
+            if (pPath->wPathLen + -2 <= lookaheadNextNode) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                  0xbe6,ASSERT_TYPE_ASSERT,"(currentNode < pPath->wPathLen - 2)","%s"
                                 );
             }
-            fVar10 = pfVar8[-1] - pfVar8[0xd];
-            fVar12 = *pfVar8 - pfVar8[0xe];
-            auVar11 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar10 * fVar10));
-            auVar3 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-            auVar3 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-            fVar9 = 1.0 / auVar3._0_4_;
-            if ((0.866 <= fVar9 * fVar10 * pfVar8[2] + fVar9 * fVar12 * pfVar8[3]) &&
-               (0.173 <= pfVar8[2] * pfVar8[9] + pfVar8[3] * pfVar8[10])) {
-              param_1->minLookAheadNodes = param_1->minLookAheadNodes + 1;
+            fVar9 = pfVar7[-1] - pfVar7[0xd];
+            fVar11 = *pfVar7 - pfVar7[0xe];
+            auVar10 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar9 * fVar9));
+            auVar3 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+            auVar3 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+            fVar8 = 1.0 / auVar3._0_4_;
+            if ((0.866 <= fVar8 * fVar9 * pfVar7[2] + fVar8 * fVar11 * pfVar7[3]) &&
+               (0.173 <= pfVar7[2] * pfVar7[9] + pfVar7[3] * pfVar7[10])) {
+              pPath->minLookAheadNodes = pPath->minLookAheadNodes + 1;
             }
           }
-          if ((param_1->minLookAheadNodes + iVar7 <= param_1->wPathLen + -2) && (fVar16 <= fVar15))
-          {
-            if (fVar1 <= pfVar8[0xb]) {
-              pvVar5 = (vec3_t *)(pfVar8 + 0xd);
+          if ((pPath->minLookAheadNodes + lookaheadNextNode <= pPath->wPathLen + -2) &&
+             (maxLookaheadAmountIfReduce <= fVar14)) {
+            if (fVar1 <= pfVar7[0xb]) {
+              pvVar5 = (vec3_t *)(pfVar7 + 0xd);
               if (bVar4) {
-                pvVar5 = &param_1->vCurrPoint;
+                pvVar5 = &pPath->vCurrPoint;
               }
-              auVar3 = vminss_avx(ZEXT416((uint)((fVar15 - fVar16) / fVar13)),ZEXT416((uint)fVar1));
-              fVar15 = auVar3._0_4_;
+              auVar3 = vminss_avx(ZEXT416((uint)((fVar14 - maxLookaheadAmountIfReduce) / fVar12)),
+                                  ZEXT416((uint)fVar1));
+              fVar14 = auVar3._0_4_;
               if ((uVar2 & 0x10000) == 0) {
-                local_f0.v[0] = -fVar15 * pfVar8[9] + pfVar8[6];
-                local_f0.v[1] = -fVar15 * pfVar8[10] + pfVar8[7];
-                local_f0.v[2] = pfVar8[8] - ((pfVar8[8] - pvVar5->v[2]) * fVar15) / fVar1;
+                local_f0.v[0] = -fVar14 * pfVar7[9] + pfVar7[6];
+                local_f0.v[1] = -fVar14 * pfVar7[10] + pfVar7[7];
+                local_f0.v[2] = pfVar7[8] - ((pfVar7[8] - pvVar5->v[2]) * fVar14) / fVar1;
               }
               else {
-                fVar14 = pfVar8[6] - pvVar5->v[0];
-                fVar13 = pfVar8[7] - pvVar5->v[1];
-                fVar1 = pfVar8[8] - pvVar5->v[2];
-                auVar11 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar14 * fVar14 + fVar1 * fVar1));
-                auVar3 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-                auVar3 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-                fVar10 = -fVar15;
-                fVar12 = 1.0 / auVar3._0_4_;
-                local_f0.v[0] = fVar14 * fVar12 * fVar10 + pfVar8[6];
-                local_f0.v[1] = fVar13 * fVar12 * fVar10 + pfVar8[7];
-                local_f0.v[2] = fVar1 * fVar12 * fVar10 + pfVar8[8];
+                fVar13 = pfVar7[6] - pvVar5->v[0];
+                fVar12 = pfVar7[7] - pvVar5->v[1];
+                fVar1 = pfVar7[8] - pvVar5->v[2];
+                auVar10 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar13 * fVar13 + fVar1 * fVar1));
+                auVar3 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+                auVar3 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+                fVar9 = -fVar14;
+                fVar11 = 1.0 / auVar3._0_4_;
+                local_f0.v[0] = fVar13 * fVar11 * fVar9 + pfVar7[6];
+                local_f0.v[1] = fVar12 * fVar11 * fVar9 + pfVar7[7];
+                local_f0.v[2] = fVar1 * fVar11 * fVar9 + pfVar7[8];
               }
-              param_1->flags = param_1->flags & 0xffffffbe;
+              pPath->flags = pPath->flags & 0xffffffbe;
               Path_UpdateLookaheadAmount
-                        (param_1,param_2,&local_f0,param_3,fVar15,iVar7,fVar16,param_4);
+                        (pPath,vStartPos,&local_f0,bReduceLookaheadAmount,fVar14,lookaheadNextNode,
+                         maxLookaheadAmountIfReduce,bounds);
               return;
             }
                     /* WARNING: Subroutine does not return */
@@ -4834,13 +4848,13 @@ void __cdecl Path_CalcLookahead(path_t *param_1,vec3_t *param_2,int param_3,Boun
                                0xc3e,ASSERT_TYPE_ASSERT,"( fLength ) <= ( pt->fOrigLength )",
                                "%s <= %s\n\t%g, %g");
           }
-          iVar7 = iVar7 + -1;
+          lookaheadNextNode = lookaheadNextNode + -1;
           iVar6 = iVar6 + -1;
-          pfVar8 = pfVar8 + -7;
+          pfVar7 = pfVar7 + -7;
           bVar4 = false;
-        } while (param_1->wNegotiationStartNode <= iVar7);
+        } while (pPath->wNegotiationStartNode <= lookaheadNextNode);
       }
-      Path_CalcLookahead_Completed(param_1,param_2,param_3,fVar15,param_4);
+      Path_CalcLookahead_Completed(pPath,vStartPos,bReduceLookaheadAmount,fVar14,bounds);
     }
     return;
   }
@@ -4884,8 +4898,8 @@ void __cdecl Path_CalcLookahead(path_t *param_1,vec3_t *param_2,int param_3,Boun
 
 void __cdecl
 Path_UpdateLookaheadExtended
-          (path_t *param_1,vec3_t *param_2,int param_3,int param_4,int param_5,vec3_t *param_6,
-          Bounds *param_7)
+          (path_t *pPath,vec3_t *vStartPos,int bReduceLookaheadAmount,int bTrimAmount,
+          int bAllowBacktrack,vec3_t *vWishDelta,Bounds *bounds)
 
 {
   char cVar1;
@@ -4898,20 +4912,20 @@ Path_UpdateLookaheadExtended
   pathnode_t *ppVar8;
   pathlink_s *ppVar9;
   uint uVar10;
-  vec3_t *pvVar11;
-  longlong lVar12;
+  vec3_t *vLocalWishDelta;
+  longlong lVar11;
+  float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  undefined1 auVar16 [16];
-  float fVar17;
-  undefined1 auVar18 [64];
+  undefined1 auVar15 [16];
+  float fVar16;
+  undefined1 auVar17 [64];
+  float fVar18;
   float fVar19;
   float fVar20;
-  float fVar21;
-  undefined1 auVar22 [16];
-  float fVar24;
-  undefined1 auVar25 [64];
+  undefined1 auVar21 [16];
+  float fVar23;
+  undefined1 auVar24 [64];
   undefined1 auStackY_3b8 [32];
   PathFindInput local_368;
   CustomSearchInfo_FindPath local_248;
@@ -4919,22 +4933,22 @@ Path_UpdateLookaheadExtended
   tmat33_t<vec3_t> local_118;
   tmat33_t<vec3_t> local_f0;
   ulonglong local_c8;
-  undefined1 auVar23 [64];
+  undefined1 auVar22 [64];
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_3b8;
   Profile_Begin(0x103);
-  if (param_1->wNegotiationStartNode < '\0') {
+  if (pPath->wNegotiationStartNode < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xc6a,
                        ASSERT_TYPE_ASSERT,"(pPath->wNegotiationStartNode >= 0)","%s");
   }
-  if (param_1->wPathLen <= param_1->wNegotiationStartNode) {
+  if (pPath->wPathLen <= pPath->wNegotiationStartNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xc6b,
                        ASSERT_TYPE_ASSERT,"(pPath->wPathLen > pPath->wNegotiationStartNode)","%s");
   }
-  if ('\x01' < param_1->wPathLen) {
-    if (param_1->pts[(longlong)param_1->wPathLen + -2].fOrigLength < param_1->fCurrLength) {
+  if ('\x01' < pPath->wPathLen) {
+    if (pPath->pts[(longlong)pPath->wPathLen + -2].fOrigLength < pPath->fCurrLength) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xc6c,
                          ASSERT_TYPE_ASSERT,
@@ -4944,169 +4958,169 @@ Path_UpdateLookaheadExtended
                         );
     }
   }
-  local_128.v[0] = param_2->v[0];
-  local_128.v[1] = param_2->v[1];
-  local_128.v[2] = param_2->v[2];
-  Path_LocalizePos(param_1,&local_128);
-  uVar7 = param_1->flags;
+  local_128.v[0] = vStartPos->v[0];
+  local_128.v[1] = vStartPos->v[1];
+  local_128.v[2] = vStartPos->v[2];
+  Path_LocalizePos(pPath,&local_128);
+  uVar7 = pPath->flags;
   uVar10 = uVar7 & 0xffff7fdf;
-  param_1->flags = uVar10;
+  pPath->flags = uVar10;
   pgVar5 = g_entities;
-  if ((int)param_1->wNegotiationStartNode == param_1->wPathLen + -1) {
-    fVar14 = (param_1->vCurrPoint).v[0] - local_128.v[0];
-    (param_1->lookaheadDir).v[0] = fVar14;
-    fVar15 = (param_1->vCurrPoint).v[1] - local_128.v[1];
-    (param_1->lookaheadDir).v[1] = fVar15;
-    fVar17 = (param_1->vCurrPoint).v[2] - local_128.v[2];
-    fVar15 = fVar15 * fVar15 + fVar14 * fVar14;
-    (param_1->lookaheadDir).v[2] = fVar17;
+  if ((int)pPath->wNegotiationStartNode == pPath->wPathLen + -1) {
+    fVar13 = (pPath->vCurrPoint).v[0] - local_128.v[0];
+    (pPath->lookaheadDir).v[0] = fVar13;
+    fVar14 = (pPath->vCurrPoint).v[1] - local_128.v[1];
+    (pPath->lookaheadDir).v[1] = fVar14;
+    fVar16 = (pPath->vCurrPoint).v[2] - local_128.v[2];
+    fVar14 = fVar14 * fVar14 + fVar13 * fVar13;
+    (pPath->lookaheadDir).v[2] = fVar16;
     if ((uVar7 >> 0x10 & 1) == 0) {
-      fVar15 = SQRT(fVar15);
-      auVar22 = vcmpss_avx(ZEXT416((uint)fVar15),ZEXT416(0x80000000),2);
-      auVar22 = vblendvps_avx(ZEXT416((uint)fVar15),SUB6416(ZEXT464(0x3f800000),0),auVar22);
-      fVar17 = 1.0 / auVar22._0_4_;
-      (param_1->lookaheadDir).v[0] = fVar14 * fVar17;
-      fVar14 = 0.0;
-      (param_1->lookaheadDir).v[1] = fVar17 * (param_1->lookaheadDir).v[1];
-      param_1->fLookaheadDist = fVar15;
-      if (fVar15 != 0.0) {
-        fVar14 = (param_1->lookaheadDir).v[2] / fVar15;
+      fVar14 = SQRT(fVar14);
+      auVar21 = vcmpss_avx(ZEXT416((uint)fVar14),ZEXT416(0x80000000),2);
+      auVar21 = vblendvps_avx(ZEXT416((uint)fVar14),SUB6416(ZEXT464(0x3f800000),0),auVar21);
+      fVar16 = 1.0 / auVar21._0_4_;
+      (pPath->lookaheadDir).v[0] = fVar13 * fVar16;
+      fVar13 = 0.0;
+      (pPath->lookaheadDir).v[1] = fVar16 * (pPath->lookaheadDir).v[1];
+      pPath->fLookaheadDist = fVar14;
+      if (fVar14 != 0.0) {
+        fVar13 = (pPath->lookaheadDir).v[2] / fVar14;
       }
-      (param_1->lookaheadDir).v[2] = fVar14;
+      (pPath->lookaheadDir).v[2] = fVar13;
     }
     else {
-      fVar17 = SQRT(fVar17 * fVar17 + fVar15);
-      auVar22 = vcmpss_avx(ZEXT416((uint)fVar17),ZEXT416(0x80000000),2);
-      auVar22 = vblendvps_avx(ZEXT416((uint)fVar17),SUB6416(ZEXT464(0x3f800000),0),auVar22);
-      fVar15 = 1.0 / auVar22._0_4_;
-      (param_1->lookaheadDir).v[0] = fVar14 * fVar15;
-      (param_1->lookaheadDir).v[1] = fVar15 * (param_1->lookaheadDir).v[1];
-      (param_1->lookaheadDir).v[2] = fVar15 * (param_1->lookaheadDir).v[2];
-      param_1->fLookaheadDist = fVar17;
+      fVar16 = SQRT(fVar16 * fVar16 + fVar14);
+      auVar21 = vcmpss_avx(ZEXT416((uint)fVar16),ZEXT416(0x80000000),2);
+      auVar21 = vblendvps_avx(ZEXT416((uint)fVar16),SUB6416(ZEXT464(0x3f800000),0),auVar21);
+      fVar14 = 1.0 / auVar21._0_4_;
+      (pPath->lookaheadDir).v[0] = fVar13 * fVar14;
+      (pPath->lookaheadDir).v[1] = fVar14 * (pPath->lookaheadDir).v[1];
+      (pPath->lookaheadDir).v[2] = fVar14 * (pPath->lookaheadDir).v[2];
+      pPath->fLookaheadDist = fVar16;
     }
-    param_1->flags = param_1->flags | 0x41;
-    param_1->fLookaheadDistToNextNode = 0.0;
-    param_1->lookaheadNextNode = param_1->wNegotiationStartNode;
+    pPath->flags = pPath->flags | 0x41;
+    pPath->fLookaheadDistToNextNode = 0.0;
+    pPath->lookaheadNextNode = pPath->wNegotiationStartNode;
   }
   else {
     bVar4 = false;
-    fVar15 = (param_1->vCurrPoint).v[0] - local_128.v[0];
-    fVar14 = (param_1->vCurrPoint).v[2] - local_128.v[2];
-    fVar17 = (param_1->vCurrPoint).v[1] - local_128.v[1];
-    auVar25 = ZEXT464(0x3f800000);
-    auVar18 = ZEXT1264(ZEXT812(0));
-    if ((param_6 == (vec3_t *)0x0) ||
-       (((fVar20 = param_6->v[0], fVar20 == 0.0 && (param_6->v[1] == 0.0)) && (param_6->v[2] == 0.0)
-        ))) {
-      local_128.v[2] = (param_1->lookaheadDir).v[2];
-      local_128.v[0] = (param_1->lookaheadDir).v[0];
-      local_128.v[1] = (param_1->lookaheadDir).v[1];
-      pvVar11 = (vec3_t *)0x0;
+    fVar14 = (pPath->vCurrPoint).v[0] - local_128.v[0];
+    fVar13 = (pPath->vCurrPoint).v[2] - local_128.v[2];
+    fVar16 = (pPath->vCurrPoint).v[1] - local_128.v[1];
+    auVar24 = ZEXT464(0x3f800000);
+    auVar17 = ZEXT1264(ZEXT812(0));
+    if ((vWishDelta == (vec3_t *)0x0) ||
+       (((fVar19 = vWishDelta->v[0], fVar19 == 0.0 && (vWishDelta->v[1] == 0.0)) &&
+        (vWishDelta->v[2] == 0.0)))) {
+      local_128.v[2] = (pPath->lookaheadDir).v[2];
+      local_128.v[0] = (pPath->lookaheadDir).v[0];
+      local_128.v[1] = (pPath->lookaheadDir).v[1];
+      vLocalWishDelta = (vec3_t *)0x0;
     }
     else {
-      auVar23 = ZEXT464((uint)param_6->v[2]);
-      auVar22 = ZEXT416((uint)param_6->v[2]);
-      fVar24 = param_6->v[1];
-      if (param_1->parentIndex != 0) {
-        if (0x7ff < param_1->parentIndex) {
+      auVar22 = ZEXT464((uint)vWishDelta->v[2]);
+      auVar21 = ZEXT416((uint)vWishDelta->v[2]);
+      fVar23 = vWishDelta->v[1];
+      if (pPath->parentIndex != 0) {
+        if (0x7ff < pPath->parentIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xed
                              ,ASSERT_TYPE_ASSERT,"(pPath->parentIndex < ( 2048 ))","%s");
         }
-        uVar7 = param_1->parentIndex;
+        uVar7 = pPath->parentIndex;
         iVar6 = G_IsEntityInUse(uVar7);
-        auVar22 = auVar23._0_16_;
+        auVar21 = auVar22._0_16_;
         if (iVar6 != 0) {
           AnglesToAxis(&pgVar5[uVar7].r.currentAngles,&local_f0);
-          fVar19 = fVar20;
+          fVar18 = fVar19;
           MatrixInverse(&local_f0,&local_118);
-          fVar21 = auVar23._0_4_;
-          fVar20 = fVar24 * (float)local_118._12_4_ + fVar19 * (float)local_118._0_4_ +
-                   fVar21 * (float)local_118._24_4_;
-          fVar13 = fVar24 * (float)local_118._20_4_;
-          fVar24 = fVar19 * (float)local_118._4_4_ + fVar24 * (float)local_118._16_4_ +
-                   fVar21 * (float)local_118._28_4_;
-          auVar22 = ZEXT416((uint)(fVar19 * (float)local_118._8_4_ + fVar13 +
-                                  fVar21 * (float)local_118._32_4_));
+          fVar20 = auVar22._0_4_;
+          fVar19 = fVar23 * (float)local_118._12_4_ + fVar18 * (float)local_118._0_4_ +
+                   fVar20 * (float)local_118._24_4_;
+          fVar12 = fVar23 * (float)local_118._20_4_;
+          fVar23 = fVar18 * (float)local_118._4_4_ + fVar23 * (float)local_118._16_4_ +
+                   fVar20 * (float)local_118._28_4_;
+          auVar21 = ZEXT416((uint)(fVar18 * (float)local_118._8_4_ + fVar12 +
+                                  fVar20 * (float)local_118._32_4_));
         }
       }
-      uVar10 = param_1->flags;
-      pvVar11 = &local_128;
-      auVar16 = ZEXT416((uint)SQRT(fVar24 * fVar24 + fVar20 * fVar20));
-      auVar3 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
-      auVar3 = vblendvps_avx(auVar16,auVar25._0_16_,auVar3);
-      fVar13 = auVar25._0_4_ / auVar3._0_4_;
-      local_128.v[0] = fVar13 * fVar20;
-      local_128.v[1] = fVar13 * fVar24;
-      auVar3 = vpcmpeqd_avx(ZEXT416(param_1->parentIndex),ZEXT416(0));
-      auVar22 = vblendvps_avx(auVar18._0_16_,auVar22,auVar3);
-      local_128.v[2] = (float)auVar22._0_4_;
-      bVar4 = local_128.v[1] * (param_1->lookaheadDir).v[1] +
-              local_128.v[0] * (param_1->lookaheadDir).v[0] <= 0.08;
+      uVar10 = pPath->flags;
+      vLocalWishDelta = &local_128;
+      auVar15 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar19 * fVar19));
+      auVar3 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
+      auVar3 = vblendvps_avx(auVar15,auVar24._0_16_,auVar3);
+      fVar12 = auVar24._0_4_ / auVar3._0_4_;
+      local_128.v[0] = fVar12 * fVar19;
+      local_128.v[1] = fVar12 * fVar23;
+      auVar3 = vpcmpeqd_avx(ZEXT416(pPath->parentIndex),ZEXT416(0));
+      auVar21 = vblendvps_avx(auVar17._0_16_,auVar21,auVar3);
+      local_128.v[2] = (float)auVar21._0_4_;
+      bVar4 = local_128.v[1] * (pPath->lookaheadDir).v[1] +
+              local_128.v[0] * (pPath->lookaheadDir).v[0] <= 0.08;
     }
-    lVar12 = 0;
-    if (((uVar10 >> 0x12 & 1) == 0) && (level.time - param_1->iPathTime < 0xfb)) {
+    lVar11 = 0;
+    if (((uVar10 >> 0x12 & 1) == 0) && (level.time - pPath->iPathTime < 0xfb)) {
       bVar4 = true;
     }
-    if (auVar18._0_4_ < local_128.v[1] * fVar17 + local_128.v[0] * fVar15 + local_128.v[2] * fVar14)
+    if (auVar17._0_4_ < local_128.v[1] * fVar16 + local_128.v[0] * fVar14 + local_128.v[2] * fVar13)
     {
-      if ((param_5 != 0) && (64.0 <= param_1->fLookaheadAmount)) {
-        Path_BacktrackCompletedPath(param_1,param_2,pvVar11);
+      if ((bAllowBacktrack != 0) && (64.0 <= pPath->fLookaheadAmount)) {
+        Path_BacktrackCompletedPath(pPath,vStartPos,vLocalWishDelta);
       }
     }
     else {
-      if (param_1->wPathLen < '\x01') {
+      if (pPath->wPathLen < '\x01') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x834,
                            ASSERT_TYPE_ASSERT,"(pPath->wPathLen > 0)","%s");
       }
-      cVar1 = param_1->wPathLen;
+      cVar1 = pPath->wPathLen;
       if ('\0' < cVar1) {
-        ppVar8 = Path_ConvertIndexToNode(param_1->pts[(longlong)cVar1 + -1].iNodeNum);
+        ppVar8 = Path_ConvertIndexToNode(pPath->pts[(longlong)cVar1 + -1].iNodeNum);
         uVar2 = (ppVar8->constant).totalLinkCount;
         if (((int)(ppVar8->dynamic).wLinkCount != (uint)uVar2) && (uVar2 != 0)) {
           ppVar9 = (ppVar8->constant).Links;
           do {
-            if (ppVar9->nodeNum == param_1->pts[(longlong)cVar1 + -2].iNodeNum) {
+            if (ppVar9->nodeNum == pPath->pts[(longlong)cVar1 + -2].iNodeNum) {
               if (ppVar9->disconnectCount != '\0') {
-                uVar7 = param_1->flags;
+                uVar7 = pPath->flags;
                 goto LAB_1411cdc05;
               }
               break;
             }
-            lVar12 = lVar12 + 1;
+            lVar11 = lVar11 + 1;
             ppVar9 = ppVar9 + 1;
-          } while (lVar12 < (longlong)(ulonglong)uVar2);
+          } while (lVar11 < (longlong)(ulonglong)uVar2);
         }
       }
-      uVar7 = param_1->flags;
-      if (((uVar7 & 4) != 0) && (param_1->wPathLen < '\t')) {
+      uVar7 = pPath->flags;
+      if (((uVar7 & 4) != 0) && (pPath->wPathLen < '\t')) {
 LAB_1411cdc05:
         if ((uVar7 >> 0x13 & 1) == 0) {
-          local_128.v[0] = (param_1->vFinalGoal).v[0];
-          local_128.v[1] = (param_1->vFinalGoal).v[1];
-          local_128.v[2] = (param_1->vFinalGoal).v[2];
-          Path_WorldifyPos(param_1,&local_128);
+          local_128.v[0] = (pPath->vFinalGoal).v[0];
+          local_128.v[1] = (pPath->vFinalGoal).v[1];
+          local_128.v[2] = (pPath->vFinalGoal).v[2];
+          Path_WorldifyPos(pPath,&local_128);
           local_368.pNodeFrom = (pathnode_t *)0x0;
           local_368.pNodeTo = (pathnode_t *)0x0;
           local_368.bAllowJumpLinks = 0;
           local_368.bAllowLadderNodes = 0;
           memset(&local_368.avoidExpStances,0,0xe0);
           local_368.vGoalPos = &local_128;
-          local_368.bAllowNegotiationLinks = (uint)param_1->flags >> 4 & 1;
-          local_368.useChokePoints = (uint)param_1->flags >> 0xb & 1;
-          local_368.badplacePercent = auVar25._0_4_;
+          local_368.bAllowNegotiationLinks = (uint)pPath->flags >> 4 & 1;
+          local_368.useChokePoints = (uint)pPath->flags >> 0xb & 1;
+          local_368.badplacePercent = auVar24._0_4_;
           local_368.searchEntNum = 0x7ff;
-          local_368.pPath = param_1;
-          local_368.vStartPos = param_2;
+          local_368.pPath = pPath;
+          local_368.vStartPos = vStartPos;
           if (local_368.pNodeTo == (pathnode_t *)0x0) {
             local_368.pNodeTo =
-                 Path_NearestNode(&local_128,param_1->iTraceMask,(PathBlockPlanes *)0x0);
+                 Path_NearestNode(&local_128,pPath->iTraceMask,(PathBlockPlanes *)0x0);
             if (local_368.pNodeTo == (pathnode_t *)0x0) goto LAB_1411cdf9c;
           }
           if (local_368.pNodeFrom == (pathnode_t *)0x0) {
             local_368.pNodeFrom =
-                 Path_NearestNode(param_2,param_1->iTraceMask,(PathBlockPlanes *)0x0);
+                 Path_NearestNode(vStartPos,pPath->iTraceMask,(PathBlockPlanes *)0x0);
             if (local_368.pNodeFrom == (pathnode_t *)0x0) goto LAB_1411cdf9c;
           }
           CustomSearchInfo_FindPath::CustomSearchInfo_FindPath(&local_248,&local_368);
@@ -5133,16 +5147,16 @@ LAB_1411cdc05:
           goto LAB_1411cdf9c;
         }
         uVar7 = uVar7 | 0x100000;
-        param_1->flags = uVar7;
+        pPath->flags = uVar7;
       }
-      if ((!bVar4) && (((uVar7 & 2) != 0 || (param_1->fLookaheadAmount <= 16384.0)))) {
-        Path_TrimCompletedPath(param_1,param_2,pvVar11);
+      if ((!bVar4) && (((uVar7 & 2) != 0 || (pPath->fLookaheadAmount <= 16384.0)))) {
+        Path_TrimCompletedPath(pPath,vStartPos,vLocalWishDelta);
       }
-      if (param_4 != 0) {
-        Path_SubtractTrimmedAmount(param_1,param_2);
+      if (bTrimAmount != 0) {
+        Path_SubtractTrimmedAmount(pPath,vStartPos);
       }
     }
-    Path_CalcLookahead(param_1,param_2,param_3,param_7);
+    Path_CalcLookahead(pPath,vStartPos,bReduceLookaheadAmount,bounds);
   }
 LAB_1411cdf9c:
   Profile_EndInternal((double *)0x0);
@@ -5156,10 +5170,13 @@ LAB_1411cdf9c:
 
 void __cdecl
 Path_UpdateLookahead
-          (path_t *param_1,vec3_t *param_2,int param_3,int param_4,int param_5,vec3_t *param_6)
+          (path_t *pPath,vec3_t *vStartPos,int bReduceLookaheadAmount,int bTrimAmount,
+          int bAllowBacktrack,vec3_t *vWishDelta)
 
 {
-  Path_UpdateLookaheadExtended(param_1,param_2,param_3,param_4,param_5,param_6,(Bounds *)0x0);
+  Path_UpdateLookaheadExtended
+            (pPath,vStartPos,bReduceLookaheadAmount,bTrimAmount,bAllowBacktrack,vWishDelta,
+             (Bounds *)0x0);
   return;
 }
 
@@ -5183,11 +5200,11 @@ Path_UpdateLookahead
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Path_DebugDrawSnappedPositions(AINavigator *param_1,gentity_s *param_2)
+void __cdecl Path_DebugDrawSnappedPositions(AINavigator *pNav,gentity_s *ent)
 
 {
-  vec3_t *pvVar1;
-  float fVar2;
+  vec3_t *start;
+  float fontsize;
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   vec3_t local_48;
@@ -5195,26 +5212,26 @@ void __cdecl Path_DebugDrawSnappedPositions(AINavigator *param_1,gentity_s *para
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xcef,
                        ASSERT_TYPE_ASSERT,"(pNav)","%s");
   }
-  (**(code **)(param_1->_padding_ + 0x10))(param_1,&local_58);
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,&local_48);
-  (**(code **)(param_1->_padding_ + 0x28))(param_1,&local_38);
-  fVar2 = 0.25;
-  pvVar1 = &(param_2->r).currentOrigin;
-  if (((local_58.v[0] != pvVar1->v[0]) || (local_58.v[1] != (param_2->r).currentOrigin.v[1])) ||
-     (local_58.v[2] != (param_2->r).currentOrigin.v[2])) {
-    G_DebugLine(pvVar1,&local_58,&colorGreen,0);
-    G_DebugStarWithText(&local_58,&colorGreen,&colorGreen,"Snapped Ent Pos",fVar2);
+  (**(code **)(pNav->_padding_ + 0x10))(pNav,&local_58);
+  (**(code **)(pNav->_padding_ + 0x30))(pNav,&local_48);
+  (**(code **)(pNav->_padding_ + 0x28))(pNav,&local_38);
+  fontsize = 0.25;
+  start = &(ent->r).currentOrigin;
+  if (((local_58.v[0] != start->v[0]) || (local_58.v[1] != (ent->r).currentOrigin.v[1])) ||
+     (local_58.v[2] != (ent->r).currentOrigin.v[2])) {
+    G_DebugLine(start,&local_58,&colorGreen,0);
+    G_DebugStarWithText(&local_58,&colorGreen,&colorGreen,"Snapped Ent Pos",fontsize);
   }
   if (((local_38.v[0] != local_48.v[0]) || (local_38.v[1] != local_48.v[1])) ||
      (local_38.v[2] != local_48.v[2])) {
     G_DebugLine(&local_48,&local_38,&colorMagenta,0);
-    G_DebugStarWithText(&local_48,&colorMagenta,&colorMagenta,"Requested Goal Pos",fVar2);
-    G_DebugStarWithText(&local_38,&colorMagenta,&colorMagenta,"Snapped Goal Pos",fVar2);
+    G_DebugStarWithText(&local_48,&colorMagenta,&colorMagenta,"Requested Goal Pos",fontsize);
+    G_DebugStarWithText(&local_38,&colorMagenta,&colorMagenta,"Snapped Goal Pos",fontsize);
   }
   return;
 }
@@ -5224,7 +5241,7 @@ void __cdecl Path_DebugDrawSnappedPositions(AINavigator *param_1,gentity_s *para
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-ai_stance_e __cdecl Path_AllowedStancesForPath(path_t *param_1)
+ai_stance_e __cdecl Path_AllowedStancesForPath(path_t *pPath)
 
 {
   ai_stance_e aVar1;
@@ -5232,34 +5249,34 @@ ai_stance_e __cdecl Path_AllowedStancesForPath(path_t *param_1)
   ushort *puVar3;
   int iVar4;
   
-  if (param_1 == (path_t *)0x0) {
+  if (pPath == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xd13,
                        ASSERT_TYPE_ASSERT,"(pPath)","%s");
   }
-  if (param_1->wPathLen < '\x01') {
+  if (pPath->wPathLen < '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xd14,
                        ASSERT_TYPE_ASSERT,"(pPath->wPathLen > 0)","%s");
   }
-  if (param_1->wNegotiationStartNode < '\0') {
+  if (pPath->wNegotiationStartNode < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xd15,
                        ASSERT_TYPE_ASSERT,"(pPath->wNegotiationStartNode >= 0)","%s");
   }
-  if (param_1->lookaheadNextNode < param_1->wNegotiationStartNode) {
+  if (pPath->lookaheadNextNode < pPath->wNegotiationStartNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xd16,
                        ASSERT_TYPE_ASSERT,
                        "(pPath->wNegotiationStartNode <= pPath->lookaheadNextNode)","%s");
   }
-  if (param_1->wPathLen <= param_1->lookaheadNextNode) {
+  if (pPath->wPathLen <= pPath->lookaheadNextNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xd17,
                        ASSERT_TYPE_ASSERT,"(pPath->lookaheadNextNode < pPath->wPathLen)","%s");
   }
-  if (('\x01' < param_1->wPathLen) &&
-     (param_1->pts[(longlong)param_1->wPathLen + -2].fOrigLength < param_1->fCurrLength)) {
+  if (('\x01' < pPath->wPathLen) &&
+     (pPath->pts[(longlong)pPath->wPathLen + -2].fOrigLength < pPath->fCurrLength)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xd18,
                        ASSERT_TYPE_ASSERT,
@@ -5268,36 +5285,36 @@ ai_stance_e __cdecl Path_AllowedStancesForPath(path_t *param_1)
                        "%s\n\tpPath->fCurrLength: %g, pPath->pts[pPath->wPathLen - 2].fOrigLength: %g"
                       );
   }
-  iVar4 = param_1->wPathLen + -1;
-  if (iVar4 < param_1->wNegotiationStartNode) {
+  iVar4 = pPath->wPathLen + -1;
+  if (iVar4 < pPath->wNegotiationStartNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xd1b,
                        ASSERT_TYPE_ASSERT,"(i >= pPath->wNegotiationStartNode)","%s");
   }
-  if (((param_1->pts[iVar4].vOrigPoint.v[0] != (param_1->vCurrPoint).v[0]) ||
-      (param_1->pts[iVar4].vOrigPoint.v[1] != (param_1->vCurrPoint).v[1])) ||
-     (param_1->pts[iVar4].vOrigPoint.v[2] != (param_1->vCurrPoint).v[2])) {
-    iVar4 = param_1->wPathLen + -2;
+  if (((pPath->pts[iVar4].vOrigPoint.v[0] != (pPath->vCurrPoint).v[0]) ||
+      (pPath->pts[iVar4].vOrigPoint.v[1] != (pPath->vCurrPoint).v[1])) ||
+     (pPath->pts[iVar4].vOrigPoint.v[2] != (pPath->vCurrPoint).v[2])) {
+    iVar4 = pPath->wPathLen + -2;
   }
-  if (param_1->wNegotiationStartNode <= iVar4) {
-    puVar3 = &param_1->pts[iVar4].iNodeNum;
+  if (pPath->wNegotiationStartNode <= iVar4) {
+    puVar3 = &pPath->pts[iVar4].iNodeNum;
     do {
       ppVar2 = Path_ConvertIndexToNode(*puVar3);
       if ((1 << ((byte)(ppVar2->constant).type & 0x1f) & 0x866c9ffcU) == 0) break;
       iVar4 = iVar4 + -1;
       puVar3 = puVar3 + -0xe;
-    } while (param_1->wNegotiationStartNode <= iVar4);
+    } while (pPath->wNegotiationStartNode <= iVar4);
   }
-  if (iVar4 < param_1->wNegotiationStartNode) {
-    iVar4 = param_1->wPathLen + -1;
-    ppVar2 = Path_ConvertIndexToNode(param_1->pts[iVar4].iNodeNum);
+  if (iVar4 < pPath->wNegotiationStartNode) {
+    iVar4 = pPath->wPathLen + -1;
+    ppVar2 = Path_ConvertIndexToNode(pPath->pts[iVar4].iNodeNum);
     if ((1 << ((byte)(ppVar2->constant).type & 0x1f) & 0x866c9ffcU) != 0) {
       return STANCE_ANY;
     }
   }
-  ppVar2 = Path_ConvertIndexToNode(param_1->pts[iVar4].iNodeNum);
+  ppVar2 = Path_ConvertIndexToNode(pPath->pts[iVar4].iNodeNum);
   if ((1 << ((byte)(ppVar2->constant).type & 0x1f) & 0x866c9ffcU) == 0) {
-    ppVar2 = Path_ConvertIndexToNode(param_1->pts[iVar4].iNodeNum);
+    ppVar2 = Path_ConvertIndexToNode(pPath->pts[iVar4].iNodeNum);
     aVar1 = Path_AllowedStancesForNode(ppVar2);
     return aVar1;
   }
@@ -5314,7 +5331,7 @@ ai_stance_e __cdecl Path_AllowedStancesForPath(path_t *param_1)
 
 void __cdecl
 AI_FindEntrances_AddNodeToEntranceResults
-          (ushort *param_1,int *param_2,ushort param_3,pathnode_t *param_4)
+          (ushort *results,int *curNumResults,ushort nodeToAddIndex,pathnode_t *lastNodeInPath)
 
 {
   dvar_t *pdVar1;
@@ -5324,9 +5341,9 @@ AI_FindEntrances_AddNodeToEntranceResults
   ushort *puVar5;
   int iVar6;
   
-  bVar2 = Path_NodeValid(param_3);
+  bVar2 = Path_NodeValid(nodeToAddIndex);
   if (bVar2) {
-    ppVar4 = Path_ConvertIndexToNode(param_3);
+    ppVar4 = Path_ConvertIndexToNode(nodeToAddIndex);
     pdVar1 = DVARINT_ai_showNodes;
     if (ppVar4 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5334,15 +5351,15 @@ AI_FindEntrances_AddNodeToEntranceResults
                          ASSERT_TYPE_ASSERT,"( nodeToAdd )","%s");
     }
     iVar6 = 0;
-    puVar5 = param_1;
-    if (0 < *param_2) {
+    puVar5 = results;
+    if (0 < *curNumResults) {
       do {
-        if (*puVar5 == param_3) {
+        if (*puVar5 == nodeToAddIndex) {
           return;
         }
         iVar6 = iVar6 + 1;
         puVar5 = puVar5 + 1;
-      } while (iVar6 < *param_2);
+      } while (iVar6 < *curNumResults);
     }
     if (DVARINT_ai_showNodes == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5351,11 +5368,11 @@ AI_FindEntrances_AddNodeToEntranceResults
     }
     Dvar_CheckFrontendServerThread(DVARINT_ai_showNodes);
     if ((pdVar1->current).integer == 10) {
-      uVar3 = Path_ConvertNodeToIndex(param_4);
+      uVar3 = Path_ConvertNodeToIndex(lastNodeInPath);
       (ppVar4->transient).iSearchFrame = (uint)uVar3;
     }
-    param_1[*param_2] = param_3;
-    *param_2 = *param_2 + 1;
+    results[*curNumResults] = nodeToAddIndex;
+    *curNumResults = *curNumResults + 1;
   }
   return;
 }
@@ -5367,7 +5384,7 @@ AI_FindEntrances_AddNodeToEntranceResults
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-pathnode_t * __cdecl AI_FindEntrances_FindNearestNode(vec3_t *param_1,float param_2)
+pathnode_t * __cdecl AI_FindEntrances_FindNearestNode(vec3_t *point,float searchDistance)
 
 {
   pathnode_t *ppVar1;
@@ -5378,7 +5395,7 @@ pathnode_t * __cdecl AI_FindEntrances_FindNearestNode(vec3_t *param_1,float para
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_30a8;
-  if (param_2 <= 0.0) {
+  if (searchDistance <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xd73,
                        ASSERT_TYPE_ASSERT,"( searchDistance ) > ( 0 )",
@@ -5393,11 +5410,11 @@ pathnode_t * __cdecl AI_FindEntrances_FindNearestNode(vec3_t *param_1,float para
   local_3060.bAllowFailedUnuseable = true;
   local_3060.traceMask = 0x2020011;
   local_3060.typeFlags = -0x1e700002;
-  local_3060.vOrigin = param_1;
-  local_3060.fMaxDist = param_2;
+  local_3060.vOrigin = point;
+  local_3060.fMaxDist = searchDistance;
   ppVar1 = Path_NearestNodeExtended(&local_3060,local_3028,0x300,local_3068,false);
   if (ppVar1 == (pathnode_t *)0x0) {
-    ppVar1 = Path_NearestNodeByDistanceOnly(param_1,param_2);
+    ppVar1 = Path_NearestNodeByDistanceOnly(point,searchDistance);
   }
   return ppVar1;
 }
@@ -5416,7 +5433,7 @@ pathnode_t * __cdecl AI_FindEntrances_FindNearestNode(vec3_t *param_1,float para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl AI_FindEntrances_DrawEntranceAndPathDebug(pathnode_t *param_1,int param_2)
+void __cdecl AI_FindEntrances_DrawEntranceAndPathDebug(pathnode_t *node,int resultsIndex)
 
 {
   dvar_t *pdVar1;
@@ -5446,7 +5463,7 @@ void __cdecl AI_FindEntrances_DrawEntranceAndPathDebug(pathnode_t *param_1,int p
   }
   Dvar_CheckFrontendServerThread(DVARINT_ai_showNodes);
   if ((pdVar1->current).integer == 10) {
-    iVar3 = param_2 % 7;
+    iVar3 = resultsIndex % 7;
     vVar4 = colorBlue;
     if ((((iVar3 == 0) || (vVar4 = colorGreen, iVar3 == 1)) || (vVar4 = colorRed, iVar3 == 2)) ||
        (((vVar4 = colorYellow, iVar3 == 3 || (vVar4 = colorMagenta, iVar3 == 4)) ||
@@ -5457,14 +5474,14 @@ void __cdecl AI_FindEntrances_DrawEntranceAndPathDebug(pathnode_t *param_1,int p
     local_38._20_4_ = 16.0;
     local_38._0_8_ = 0;
     local_38._8_8_ = 0x4180000041800000;
-    pathnode_t::GetPos(param_1,&local_98);
+    pathnode_t::GetPos(node,&local_98);
     local_88.v[0] = local_98.v[0];
     fVar5 = (float)(iVar3 * 4);
     local_88.v[2] = fVar5 + local_98.v[2];
     local_88.v[1] = local_98.v[1];
     G_DebugBox(&local_88,(Bounds *)local_38,0.0,&local_a8,0,0);
-    this = Path_ConvertIndexToNode((ushort)(param_1->transient).iSearchFrame);
-    if (param_1 != this) {
+    this = Path_ConvertIndexToNode((ushort)(node->transient).iSearchFrame);
+    if (node != this) {
       pathnode_t::GetPos(this,&local_78);
       local_38._0_8_ = 0;
       local_38._8_8_ = 0x40a0000040a00000;
@@ -5513,7 +5530,7 @@ void __cdecl AI_FindEntrances_DrawEntranceAndPathDebug(pathnode_t *param_1,int p
 
 int __cdecl
 AI_FindEntrances_GetNumOverlappingEntrancesForNode
-          (ushort *param_1,int param_2,pathnode_t *param_3,vec3_t *param_4)
+          (ushort *results,int curNumResults,pathnode_t *nodeTesting,vec3_t *startOrigin)
 
 {
   undefined1 auVar1 [16];
@@ -5542,17 +5559,17 @@ AI_FindEntrances_GetNumOverlappingEntrancesForNode
   ulonglong local_c0;
   
   local_c0 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (ushort *)0x0) {
+  if (results == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xde1,
                        ASSERT_TYPE_ASSERT,"( results )","%s");
   }
-  if (param_3 != (pathnode_t *)0x0) {
-    pathnode_t::GetPos(param_3,&local_e0);
+  if (nodeTesting != (pathnode_t *)0x0) {
+    pathnode_t::GetPos(nodeTesting,&local_e0);
     auVar12 = ZEXT464(0x3f800000);
-    fVar14 = param_4->v[0];
-    fVar15 = param_4->v[1];
-    fVar16 = param_4->v[2];
+    fVar14 = startOrigin->v[0];
+    fVar15 = startOrigin->v[1];
+    fVar16 = startOrigin->v[2];
     auVar17 = ZEXT464(0x80000000);
     fVar18 = local_e0.v[0] - fVar14;
     fVar19 = local_e0.v[1] - fVar15;
@@ -5565,12 +5582,12 @@ AI_FindEntrances_GetNumOverlappingEntrancesForNode
     iVar7 = 0;
     fVar18 = fVar18 * fVar9;
     fVar19 = fVar19 * fVar9;
-    if (0 < (longlong)param_2) {
+    if (0 < (longlong)curNumResults) {
       fVar13 = 0.985;
       uVar8 = uVar6;
       do {
-        this = Path_ConvertIndexToNode(param_1[uVar6]);
-        if (this != param_3) {
+        this = Path_ConvertIndexToNode(results[uVar6]);
+        if (this != nodeTesting) {
           pathnode_t::GetPos(this,&local_d0);
           fVar3 = local_d0.v[0] - fVar14;
           fVar4 = local_d0.v[1] - fVar15;
@@ -5586,7 +5603,7 @@ AI_FindEntrances_GetNumOverlappingEntrancesForNode
         }
         iVar7 = (int)uVar8;
         uVar6 = uVar6 + 1;
-      } while ((longlong)uVar6 < (longlong)param_2);
+      } while ((longlong)uVar6 < (longlong)curNumResults);
     }
     return iVar7;
   }
@@ -5603,68 +5620,69 @@ AI_FindEntrances_GetNumOverlappingEntrancesForNode
 
 void __cdecl
 AI_FindEntrances_RemoveOverlappingEntrancesInternal
-          (ushort *param_1,int *param_2,pathnode_t *param_3,ushort *param_4,int *param_5)
+          (ushort *results,int *curNumResults,pathnode_t *startNode,ushort *removedResultsOut,
+          int *numRemovedResultsOut)
 
 {
   int iVar1;
-  pathnode_t *ppVar2;
+  pathnode_t *nodeTesting;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
+  int iVar4;
   int iVar5;
-  int iVar6;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   vec3_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (ushort *)0x0) {
+  if (results == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xe0e,
                        ASSERT_TYPE_ASSERT,"( results )","%s");
   }
-  if (param_2 != (int *)0x0) {
-    if (param_3 == (pathnode_t *)0x0) {
+  if (curNumResults != (int *)0x0) {
+    if (startNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xe10,
                          ASSERT_TYPE_ASSERT,"( startNode )","%s");
     }
-    pathnode_t::GetPos(param_3,&local_68);
+    pathnode_t::GetPos(startNode,&local_68);
     while( true ) {
-      iVar6 = 0;
       iVar5 = 0;
-      lVar3 = 0;
-      lVar4 = -1;
-      if (*param_2 < 1) {
+      iVar4 = 0;
+      lVar2 = 0;
+      lVar3 = -1;
+      if (*curNumResults < 1) {
         return;
       }
       do {
-        ppVar2 = Path_ConvertIndexToNode(param_1[lVar3]);
+        nodeTesting = Path_ConvertIndexToNode(results[lVar2]);
         local_78.v[2] = local_68.v[2];
         local_78._0_8_ = local_68._0_8_;
         iVar1 = AI_FindEntrances_GetNumOverlappingEntrancesForNode
-                          (param_1,*param_2,ppVar2,&local_78);
-        if (iVar6 < iVar1) {
-          lVar4 = lVar3;
-          iVar6 = iVar1;
+                          (results,*curNumResults,nodeTesting,&local_78);
+        if (iVar5 < iVar1) {
+          lVar3 = lVar2;
+          iVar5 = iVar1;
         }
-        iVar1 = *param_2;
-        iVar5 = iVar5 + 1;
-        lVar3 = lVar3 + 1;
-      } while (iVar5 < iVar1);
-      if (lVar4 == -1) break;
-      if (param_4 != (ushort *)0x0) {
-        if (param_5 == (int *)0x0) {
+        iVar1 = *curNumResults;
+        iVar4 = iVar4 + 1;
+        lVar2 = lVar2 + 1;
+      } while (iVar4 < iVar1);
+      if (lVar3 == -1) break;
+      if (removedResultsOut != (ushort *)0x0) {
+        if (numRemovedResultsOut == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                              0xe2e,ASSERT_TYPE_ASSERT,"( numRemovedResultsOut )","%s");
         }
-        param_4[*param_5] = param_1[lVar4];
-        *param_5 = *param_5 + 1;
-        iVar1 = *param_2;
+        removedResultsOut[*numRemovedResultsOut] = results[lVar3];
+        *numRemovedResultsOut = *numRemovedResultsOut + 1;
+        iVar1 = *curNumResults;
       }
-      param_1[lVar4] = param_1[(longlong)iVar1 + -1];
-      *param_2 = *param_2 + -1;
+      results[lVar3] = results[(longlong)iVar1 + -1];
+      *curNumResults = *curNumResults + -1;
     }
     return;
   }
@@ -5676,18 +5694,18 @@ AI_FindEntrances_RemoveOverlappingEntrancesInternal
 
 // 1411C21C0  AI_FindEntrances_GetLastVisibleNodeIndex  (game/actor_navigation.cpp:3670)
 
-ushort __cdecl AI_FindEntrances_GetLastVisibleNodeIndex(pathnode_t *param_1)
+ushort __cdecl AI_FindEntrances_GetLastVisibleNodeIndex(pathnode_t *currentNode)
 
 {
-  if ((param_1->transient).field6_0x28.linkIndex !=
-      (uint)*(ushort *)&(param_1->transient).field6_0x28) {
+  if ((currentNode->transient).field6_0x28.linkIndex !=
+      (uint)*(ushort *)&(currentNode->transient).field6_0x28) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xe57,
                        ASSERT_TYPE_ASSERT,
                        "(currentNode->transient.linkIndex == static_cast<pathnode_id>( currentNode->transient.linkIndex ))"
                        ,"%s");
   }
-  return *(ushort *)&(param_1->transient).field6_0x28;
+  return *(ushort *)&(currentNode->transient).field6_0x28;
 }
 
 
@@ -5723,7 +5741,8 @@ ushort __cdecl AI_FindEntrances_GetLastVisibleNodeIndex(pathnode_t *param_1)
 
 int __cdecl
 AI_FindEntrancesByNodeInternal
-          (pathnode_t *param_1,ushort *param_2,int param_3,ushort *param_4,int *param_5)
+          (pathnode_t *startNode,ushort *results,int maxNumResults,ushort *removedResultsOut,
+          int *numRemovedResultsOut)
 
 {
   undefined1 auVar1 [16];
@@ -5752,18 +5771,18 @@ AI_FindEntrancesByNodeInternal
   pathnode_t *local_80;
   ulonglong uVar17;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (startNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xe94,
                        ASSERT_TYPE_ASSERT,"( startNode )","%s");
   }
-  if (param_2 == (ushort *)0x0) {
+  if (results == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xe95,
                        ASSERT_TYPE_ASSERT,"( results )","%s");
   }
   iVar18 = 0;
-  if (param_3 < 1) {
+  if (maxNumResults < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xe96,
                        ASSERT_TYPE_ASSERT,"( maxNumResults ) > ( 0 )","maxNumResults > 0\n\t%i, %i")
@@ -5773,8 +5792,8 @@ AI_FindEntrancesByNodeInternal
   local_88[0] = 0;
   Path_ClearAllNodeTransientData();
   Path_ResetAllNodeTransientLinkIndex();
-  (param_1->transient).fCost = 0.5;
-  iVar8 = Path_NodesVisibleNoPeek(param_1,param_1);
+  (startNode->transient).fCost = 0.5;
+  iVar8 = Path_NodesVisibleNoPeek(startNode,startNode);
   if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xeb1,
@@ -5783,8 +5802,8 @@ AI_FindEntrancesByNodeInternal
   }
   fVar20 = (level.pathnodeWorldSize.v[0] + level.pathnodeWorldSize.v[1]) * 0.5;
   fVar21 = 0.0;
-  ppVar11 = param_1;
-  local_80 = param_1;
+  ppVar11 = startNode;
+  local_80 = startNode;
   if (fVar20 == 0.0) {
     auVar22 = ZEXT464(0x44fa0000);
   }
@@ -5794,10 +5813,10 @@ AI_FindEntrancesByNodeInternal
   }
   do {
     uVar17 = 0;
-    if (param_3 <= iVar18) break;
+    if (maxNumResults <= iVar18) break;
     ppVar12 = local_80;
     if ((1 << ((byte)(ppVar11->constant).type & 0x1f) & 0x1e700000U) == 0) {
-      iVar8 = Path_NodesVisibleNoPeek(param_1,ppVar11);
+      iVar8 = Path_NodesVisibleNoPeek(startNode,ppVar11);
       if (iVar8 == 0) {
         uVar6 = *(ushort *)&(ppVar11->transient).field6_0x28;
         uVar16 = (ppVar11->transient).field6_0x28.linkIndex;
@@ -5826,9 +5845,10 @@ AI_FindEntrancesByNodeInternal
             ppVar9 = Path_ConvertIndexToNode(uVar7);
             ppVar10 = Path_ConvertIndexToNode(uVar7);
             if (fVar21 < (ppVar10->transient).fCost) {
-              iVar18 = Path_NodesVisibleNoPeek(param_1,ppVar9);
-              if (((iVar18 == 0) && (iVar18 = Path_NodesVisibleNoPeek(param_1,ppVar11), iVar18 == 0)
-                  ) && (uVar7 = AI_FindEntrances_GetLastVisibleNodeIndex(ppVar9), uVar6 != uVar7)) {
+              iVar18 = Path_NodesVisibleNoPeek(startNode,ppVar9);
+              if (((iVar18 == 0) &&
+                  (iVar18 = Path_NodesVisibleNoPeek(startNode,ppVar11), iVar18 == 0)) &&
+                 (uVar7 = AI_FindEntrances_GetLastVisibleNodeIndex(ppVar9), uVar6 != uVar7)) {
                 ppVar9 = Path_ConvertIndexToNode(uVar6);
                 ppVar10 = Path_ConvertIndexToNode(uVar7);
                 if (ppVar9 == (pathnode_t *)0x0) {
@@ -5906,7 +5926,7 @@ LAB_1411c1765:
         }
       }
       else {
-        AI_FindEntrances_AddNodeToEntranceResults(param_2,local_88,uVar6,ppVar11);
+        AI_FindEntrances_AddNodeToEntranceResults(results,local_88,uVar6,ppVar11);
         iVar18 = local_88[0];
         ppVar12 = local_80;
       }
@@ -5915,10 +5935,10 @@ LAB_1411c1765:
     ppVar11 = (ppVar11->transient).pNextOpen;
   } while (ppVar11 != (pathnode_t *)0x0);
   local_res18 = 0;
-  puVar15 = param_2;
+  puVar15 = results;
   if (0 < iVar18) {
     do {
-      if (param_3 <= iVar18) break;
+      if (maxNumResults <= iVar18) break;
       ppVar11 = Path_ConvertIndexToNode(*puVar15);
       do {
         if (ppVar11 == (pathnode_t *)0x0) {
@@ -5927,17 +5947,18 @@ LAB_1411c1765:
                              0xf0d,ASSERT_TYPE_ASSERT,"( nodeTesting )","%s");
         }
         uVar6 = Path_ConvertNodeToIndex(ppVar11);
-        AI_FindEntrances_AddNodeToEntranceResults(param_2,local_88,uVar6,ppVar11);
+        AI_FindEntrances_AddNodeToEntranceResults(results,local_88,uVar6,ppVar11);
         ppVar11 = (ppVar11->transient).pParent;
         ppVar12 = Path_ConvertIndexToNode(*puVar15);
-      } while ((ppVar11 != ppVar12) && (local_88[0] < param_3));
+      } while ((ppVar11 != ppVar12) && (local_88[0] < maxNumResults));
       local_res18 = local_res18 + 1;
       puVar15 = puVar15 + 1;
       iVar18 = local_88[0];
     } while (local_res18 < local_88[0]);
   }
   iVar18 = 0;
-  AI_FindEntrances_RemoveOverlappingEntrancesInternal(param_2,local_88,param_1,param_4,param_5);
+  AI_FindEntrances_RemoveOverlappingEntrancesInternal
+            (results,local_88,startNode,removedResultsOut,numRemovedResultsOut);
   pdVar4 = DVARINT_ai_showNodes;
   if (DVARINT_ai_showNodes == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5948,10 +5969,10 @@ LAB_1411c1765:
   iVar8 = local_88[0];
   if (((pdVar4->current).integer == 10) && (0 < local_88[0])) {
     do {
-      ppVar11 = Path_ConvertIndexToNode(*param_2);
+      ppVar11 = Path_ConvertIndexToNode(*results);
       AI_FindEntrances_DrawEntranceAndPathDebug(ppVar11,iVar18);
       iVar18 = iVar18 + 1;
-      param_2 = param_2 + 1;
+      results = results + 1;
     } while (iVar18 < iVar8);
   }
   Profile_EndInternal((double *)0x0);
@@ -5991,7 +6012,7 @@ LAB_1411c1765:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl AI_FindEntrances(vec3_t *param_1,ushort *param_2,int param_3)
+int __cdecl AI_FindEntrances(vec3_t *point,ushort *results,int maxNumResults)
 
 {
   undefined1 auVar1 [16];
@@ -6002,12 +6023,12 @@ int __cdecl AI_FindEntrances(vec3_t *param_1,ushort *param_2,int param_3)
   pathnode_t *ppVar6;
   char *pcVar7;
   ulonglong uVar8;
-  int iVar9;
-  longlong lVar10;
-  ushort *puVar11;
-  ulonglong uVar12;
-  float fVar13;
-  float fVar14;
+  int curNumResults;
+  longlong lVar9;
+  ushort *puVar10;
+  ulonglong uVar11;
+  float fVar12;
+  float yaw;
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
   undefined1 auStackY_228 [32];
@@ -6023,28 +6044,28 @@ int __cdecl AI_FindEntrances(vec3_t *param_1,ushort *param_2,int param_3)
   undefined8 uStack_50;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_228;
-  if (param_2 == (ushort *)0x0) {
+  if (results == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xf29,
                        ASSERT_TYPE_ASSERT,"( results )","%s");
   }
   uVar8 = 0;
-  if (param_3 < 1) {
+  if (maxNumResults < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xf2a,
                        ASSERT_TYPE_ASSERT,"( maxNumResults ) > ( 0 )","maxNumResults > 0\n\t%i, %i")
     ;
   }
-  fVar13 = (level.pathnodeWorldSize.v[0] + level.pathnodeWorldSize.v[1]) * 0.5;
-  fVar14 = 0.0;
-  if (fVar13 == 0.0) {
-    fVar13 = 2000.0;
+  fVar12 = (level.pathnodeWorldSize.v[0] + level.pathnodeWorldSize.v[1]) * 0.5;
+  yaw = 0.0;
+  if (fVar12 == 0.0) {
+    fVar12 = 2000.0;
   }
   else {
-    auVar1 = vminss_avx(ZEXT416((uint)(fVar13 * 0.8)),ZEXT416(0x44fa0000));
-    fVar13 = auVar1._0_4_;
+    auVar1 = vminss_avx(ZEXT416((uint)(fVar12 * 0.8)),ZEXT416(0x44fa0000));
+    fVar12 = auVar1._0_4_;
   }
-  ppVar6 = AI_FindEntrances_FindNearestNode(param_1,fVar13);
+  ppVar6 = AI_FindEntrances_FindNearestNode(point,fVar12);
   pdVar2 = DVARINT_ai_showNodes;
   if (ppVar6 == (pathnode_t *)0x0) {
     return 0;
@@ -6065,19 +6086,20 @@ int __cdecl AI_FindEntrances(vec3_t *param_1,ushort *param_2,int param_3)
     }
     Dvar_CheckFrontendServerThread(DVARINT_ai_showNodes);
     if ((pdVar3->current).integer < 10) {
-      if (0x20 < param_3) {
+      if (0x20 < maxNumResults) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0xf3e,
                            ASSERT_TYPE_ASSERT,"( maxNumResults ) <= ( MAX_NUM_REMOVED_RESULTS )",
                            "maxNumResults <= MAX_NUM_REMOVED_RESULTS\n\t%i, %i");
       }
-      iVar4 = AI_FindEntrancesByNodeInternal(ppVar6,param_2,param_3,local_178,(int *)local_1d8);
-      uVar12 = (ulonglong)local_1d8[0];
+      iVar4 = AI_FindEntrancesByNodeInternal
+                        (ppVar6,results,maxNumResults,local_178,(int *)local_1d8);
+      uVar11 = (ulonglong)local_1d8[0];
       goto LAB_1411c0c7b;
     }
   }
-  iVar4 = AI_FindEntrancesByNodeInternal(ppVar6,param_2,param_3,(ushort *)0x0,(int *)0x0);
-  uVar12 = uVar8;
+  iVar4 = AI_FindEntrancesByNodeInternal(ppVar6,results,maxNumResults,(ushort *)0x0,(int *)0x0);
+  uVar11 = uVar8;
 LAB_1411c0c7b:
   pdVar2 = DVARINT_ai_showNodes;
   if (DVARINT_ai_showNodes == (dvar_t *)0x0) {
@@ -6109,21 +6131,21 @@ LAB_1411c0c7b:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_ai_showNodes);
-      lVar10 = (longlong)iVar4;
+      lVar9 = (longlong)iVar4;
       if ((pdVar2->current).integer == 8) {
         if (0 < iVar4) {
           do {
-            ppVar6 = Path_ConvertIndexToNode(param_2[uVar8]);
+            ppVar6 = Path_ConvertIndexToNode(results[uVar8]);
             pathnode_t::GetPos(ppVar6,&local_1c8);
-            G_DebugBox(&local_1c8,(Bounds *)local_198,fVar14,&colorGreen,0,0);
+            G_DebugBox(&local_1c8,(Bounds *)local_198,yaw,&colorGreen,0,0);
             uVar8 = uVar8 + 1;
-          } while ((longlong)uVar8 < lVar10);
+          } while ((longlong)uVar8 < lVar9);
         }
       }
       else {
         iVar5 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes");
         if (iVar5 == 9) {
-          iVar5 = (int)uVar12;
+          iVar5 = (int)uVar11;
           local_58 = unaff_XMM7_Qa;
           uStack_50 = unaff_XMM7_Qb;
           if (100 < iVar4 + iVar5) {
@@ -6133,43 +6155,45 @@ LAB_1411c0c7b:
                                "( entrancesCount + entrancesRemoved ) <= ( 100 )",
                                "%s <= %s\n\t%i, %i");
           }
-          iVar9 = 0;
+          curNumResults = 0;
           if (0 < iVar4) {
-            memcpy(local_138,param_2,lVar10 * 2);
-            iVar9 = iVar4;
+            memcpy(local_138,results,lVar9 * 2);
+            curNumResults = iVar4;
           }
           if (0 < iVar5) {
-            memcpy(local_138 + iVar9,local_178,uVar12 * 2);
-            iVar9 = iVar9 + iVar5;
+            memcpy(local_138 + curNumResults,local_178,uVar11 * 2);
+            curNumResults = curNumResults + iVar5;
           }
-          fVar13 = 1.0;
+          fVar12 = 1.0;
           if (0 < iVar4) {
             do {
-              ppVar6 = Path_ConvertIndexToNode(param_2[uVar8]);
+              ppVar6 = Path_ConvertIndexToNode(results[uVar8]);
               pathnode_t::GetPos(ppVar6,&local_1c8);
-              G_DebugBox(&local_1c8,(Bounds *)local_198,fVar14,&colorGreen,0,0);
+              G_DebugBox(&local_1c8,(Bounds *)local_198,yaw,&colorGreen,0,0);
               local_1a8.v[2] = local_1b8.v[2];
               local_1a8._0_8_ = local_1b8._0_8_;
-              AI_FindEntrances_GetNumOverlappingEntrancesForNode(local_138,iVar9,ppVar6,&local_1a8);
+              AI_FindEntrances_GetNumOverlappingEntrancesForNode
+                        (local_138,curNumResults,ppVar6,&local_1a8);
               pcVar7 = va("%i");
-              G_Main_AddDebugStringWithDuration(&local_1c8,&colorGreen,fVar13,pcVar7,0);
+              G_Main_AddDebugStringWithDuration(&local_1c8,&colorGreen,fVar12,pcVar7,0);
               uVar8 = uVar8 + 1;
-            } while ((longlong)uVar8 < lVar10);
+            } while ((longlong)uVar8 < lVar9);
           }
           if (0 < iVar5) {
-            puVar11 = local_178;
+            puVar10 = local_178;
             do {
-              ppVar6 = Path_ConvertIndexToNode(*puVar11);
+              ppVar6 = Path_ConvertIndexToNode(*puVar10);
               pathnode_t::GetPos(ppVar6,&local_1a8);
-              G_DebugBox(&local_1a8,(Bounds *)local_198,fVar14,&colorWhite,0,0);
+              G_DebugBox(&local_1a8,(Bounds *)local_198,yaw,&colorWhite,0,0);
               local_1c8.v[2] = local_1b8.v[2];
               local_1c8._0_8_ = local_1b8._0_8_;
-              AI_FindEntrances_GetNumOverlappingEntrancesForNode(local_138,iVar9,ppVar6,&local_1c8);
+              AI_FindEntrances_GetNumOverlappingEntrancesForNode
+                        (local_138,curNumResults,ppVar6,&local_1c8);
               pcVar7 = va("%i");
-              G_Main_AddDebugStringWithDuration(&local_1a8,&colorWhite,fVar13,pcVar7,0);
-              puVar11 = puVar11 + 1;
-              uVar12 = uVar12 - 1;
-            } while (uVar12 != 0);
+              G_Main_AddDebugStringWithDuration(&local_1a8,&colorWhite,fVar12,pcVar7,0);
+              puVar10 = puVar10 + 1;
+              uVar11 = uVar11 - 1;
+            } while (uVar11 != 0);
           }
         }
       }
@@ -6199,8 +6223,8 @@ LAB_1411c0c7b:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-AI_BuildSearchArea(ai_search_t *param_1,vec3_t *param_2,float param_3,int param_4,
-                  ai_common_t *param_5,bool param_6,ai_search_type_t param_7)
+AI_BuildSearchArea(ai_search_t *search,vec3_t *targetDirection,float targetVelocity,int time,
+                  ai_common_t *aiCommon,bool ignoreNodesBehind,ai_search_type_t mode)
 
 {
   undefined1 auVar1 [16];
@@ -6227,11 +6251,11 @@ AI_BuildSearchArea(ai_search_t *param_1,vec3_t *param_2,float param_3,int param_
   undefined1 auVar20 [64];
   float fVar21;
   undefined1 auVar22 [64];
+  float min;
   float fVar23;
-  float fVar24;
-  uint uVar25;
+  uint uVar24;
+  float fVar25;
   float fVar26;
-  float fVar27;
   undefined1 auStackY_158 [32];
   float local_104;
   float local_100;
@@ -6239,42 +6263,42 @@ AI_BuildSearchArea(ai_search_t *param_1,vec3_t *param_2,float param_3,int param_
   ulonglong local_e0;
   
   auVar20._4_60_ = in_register_00001284;
-  auVar20._0_4_ = param_3;
+  auVar20._0_4_ = targetVelocity;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_158;
   auVar20 = ZEXT1664(auVar20._0_16_);
-  if (param_1 == (ai_search_t *)0x0) {
+  if (search == (ai_search_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1002,
                        ASSERT_TYPE_ASSERT,"( search )","%s");
   }
-  if (param_4 < 1) {
+  if (time < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1003,
                        ASSERT_TYPE_ASSERT,"( time ) > ( 0 )","time > 0\n\t%i, %i");
   }
-  fVar23 = 0.0;
-  if (param_3 < 0.0) {
+  min = 0.0;
+  if (targetVelocity < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1004,
                        ASSERT_TYPE_ASSERT,"( targetVelocity ) >= ( 0 )",
                        "targetVelocity >= 0\n\t%g, %g");
   }
-  if (param_1->nodeNearestSearchOrigin == (pathnode_t *)0x0) {
+  if (search->nodeNearestSearchOrigin == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1005,
                        ASSERT_TYPE_ASSERT,"( search->nodeNearestSearchOrigin )","%s");
   }
-  memset(param_1->nodes,0,0x300);
-  uVar25 = 0x7fffffff;
+  memset(search->nodes,0,0x300);
+  uVar24 = 0x7fffffff;
   auVar22 = ZEXT464(0x3f800000);
-  param_1->totalNodeCount = 0;
-  param_1->currentNodeCount = 0;
-  param_1->currentNodePicked = 0xffff;
-  param_1->mode = param_7;
-  param_1->percentofNodesToSearch = 0.9;
-  fVar26 = param_2->v[0];
-  fVar27 = param_2->v[1];
-  fVar16 = SQRT(fVar27 * fVar27 + fVar26 * fVar26);
+  search->totalNodeCount = 0;
+  search->currentNodeCount = 0;
+  search->currentNodePicked = 0xffff;
+  search->mode = mode;
+  search->percentofNodesToSearch = 0.9;
+  fVar25 = targetDirection->v[0];
+  fVar26 = targetDirection->v[1];
+  fVar16 = SQRT(fVar26 * fVar26 + fVar25 * fVar25);
   if (fVar16 <= 0.1) {
     bVar4 = false;
   }
@@ -6283,12 +6307,12 @@ AI_BuildSearchArea(ai_search_t *param_1,vec3_t *param_2,float param_3,int param_
       auVar1 = vcmpss_avx(ZEXT416((uint)fVar16),SUB6416(ZEXT464(0x80000000),0),2);
       auVar1 = vblendvps_avx(ZEXT416((uint)fVar16),auVar22._0_16_,auVar1);
       fVar16 = 1.0 / auVar1._0_4_;
+      fVar25 = fVar25 * fVar16;
       fVar26 = fVar26 * fVar16;
-      fVar27 = fVar27 * fVar16;
     }
     bVar4 = true;
   }
-  if ((param_1->highestPriorityDistScalar < fVar23) || (1.0 < param_1->highestPriorityDistScalar)) {
+  if ((search->highestPriorityDistScalar < min) || (1.0 < search->highestPriorityDistScalar)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1029,
                        ASSERT_TYPE_ASSERT,
@@ -6297,13 +6321,13 @@ AI_BuildSearchArea(ai_search_t *param_1,vec3_t *param_2,float param_3,int param_
                        "search->highestPriorityDistScalar not in [0.0f, 1.0f]\n\t%g not in [%g, %g]"
                       );
   }
-  if (param_1->maxSearchDistScalar <= fVar23) {
+  if (search->maxSearchDistScalar <= min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x102a,
                        ASSERT_TYPE_ASSERT,"( search->maxSearchDistScalar ) > ( 0.0f )",
                        "search->maxSearchDistScalar > 0.0f\n\t%g, %g");
   }
-  if (1.0 < param_1->maxSearchDistScalar) {
+  if (1.0 < search->maxSearchDistScalar) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x102b,
                        ASSERT_TYPE_ASSERT,"( search->maxSearchDistScalar ) <= ( 1.0f )",
@@ -6311,20 +6335,20 @@ AI_BuildSearchArea(ai_search_t *param_1,vec3_t *param_2,float param_3,int param_
   }
   auVar1 = vminss_avx(auVar20._0_16_,ZEXT416(0x432a0000));
   auVar20 = ZEXT1664(auVar1);
-  ppVar7 = param_1->nodeNearestSearchOrigin;
+  ppVar7 = search->nodeNearestSearchOrigin;
   fVar19 = auVar1._0_4_;
-  fVar16 = (float)param_4 * 0.001 * 170.0 * param_1->maxSearchDistScalar;
-  fVar24 = (float)param_4 * 0.001 * fVar19 * param_1->highestPriorityDistScalar;
+  fVar16 = (float)time * 0.001 * 170.0 * search->maxSearchDistScalar;
+  fVar23 = (float)time * 0.001 * fVar19 * search->highestPriorityDistScalar;
   local_104 = fVar19;
   local_100 = fVar19;
-  if (param_6) {
-    if (param_5 == (ai_common_t *)0x0) {
+  if (ignoreNodesBehind) {
+    if (aiCommon == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x1034,
                          ASSERT_TYPE_ASSERT,"( aiCommon )","%s");
     }
-    fVar21 = (param_1->searchOrigin).v[0] - (param_5->ent->r).currentOrigin.v[0];
-    fVar13 = (param_1->searchOrigin).v[1] - (param_5->ent->r).currentOrigin.v[1];
+    fVar21 = (search->searchOrigin).v[0] - (aiCommon->ent->r).currentOrigin.v[0];
+    fVar13 = (search->searchOrigin).v[1] - (aiCommon->ent->r).currentOrigin.v[1];
     auVar17 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar21 * fVar21));
     auVar1 = vcmpss_avx(auVar17,SUB6416(ZEXT464(0x80000000),0),2);
     auVar1 = vblendvps_avx(auVar17,auVar22._0_16_,auVar1);
@@ -6342,45 +6366,44 @@ AI_BuildSearchArea(ai_search_t *param_1,vec3_t *param_2,float param_3,int param_
       pathnode_t::GetPos(this,&local_f0);
       bVar3 = true;
       fVar13 = auVar22._0_4_;
-      if (param_6) {
-        fVar14 = local_f0.v[0] - (param_5->ent->r).currentOrigin.v[0];
-        fVar2 = local_f0.v[1] - (param_5->ent->r).currentOrigin.v[1];
+      if (ignoreNodesBehind) {
+        fVar14 = local_f0.v[0] - (aiCommon->ent->r).currentOrigin.v[0];
+        fVar2 = local_f0.v[1] - (aiCommon->ent->r).currentOrigin.v[1];
         auVar17 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar14 * fVar14));
         auVar1 = vcmpss_avx(auVar17,auVar18._0_16_,2);
         auVar1 = vblendvps_avx(auVar17,auVar22._0_16_,auVar1);
         fVar15 = fVar13 / auVar1._0_4_;
         bVar3 = -0.1 < fVar2 * fVar15 * local_104 + fVar14 * fVar15 * local_100;
       }
-      if ((param_1->totalNodeCount < 0x80) && (bVar3)) {
-        if (fVar21 < fVar23) {
+      if ((search->totalNodeCount < 0x80) && (bVar3)) {
+        if (fVar21 < min) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                              0xfa3,ASSERT_TYPE_ASSERT,
                              "( currentDistance >= 0 && currentDistance <= maxDistance )","%s");
         }
-        fVar14 = fVar24;
-        if (fVar24 < fVar21) {
-          if (fVar16 <= fVar24) {
+        fVar14 = fVar23;
+        if (fVar23 < fVar21) {
+          if (fVar16 <= fVar23) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                0xfb2,ASSERT_TYPE_ASSERT,"( optimalDistance < maxDistance )","%s");
           }
-          fVar14 = fVar16 - fVar24;
+          fVar14 = fVar16 - fVar23;
         }
-        fVar13 = I_fclamp(fVar13 - (float)((uint)(fVar21 - fVar24) & uVar25) / fVar14,fVar23,fVar13)
-        ;
+        fVar13 = I_fclamp(fVar13 - (float)((uint)(fVar21 - fVar23) & uVar24) / fVar14,min,fVar13);
         fVar14 = 1000.0;
         uVar8 = (uint)(fVar13 * 1000.0);
         if (bVar4) {
-          fVar13 = local_f0.v[0] - (param_1->searchOrigin).v[0];
-          fVar2 = local_f0.v[1] - (param_1->searchOrigin).v[1];
+          fVar13 = local_f0.v[0] - (search->searchOrigin).v[0];
+          fVar2 = local_f0.v[1] - (search->searchOrigin).v[1];
           auVar17 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar13 * fVar13));
           auVar1 = vcmpss_avx(auVar17,ZEXT416(0x80000000),2);
           auVar1 = vblendvps_avx(auVar17,auVar22._0_16_,auVar1);
           fVar15 = auVar22._0_4_ / auVar1._0_4_;
-          fVar13 = I_fclamp((fVar15 * fVar2 * fVar27 + fVar15 * fVar13 * fVar26) - 0.7,fVar23,
+          fVar13 = I_fclamp((fVar15 * fVar2 * fVar26 + fVar15 * fVar13 * fVar25) - 0.7,min,
                             auVar22._0_4_);
-          fVar13 = I_fclamp(fVar13 * 3.3333333,fVar23,auVar22._0_4_);
+          fVar13 = I_fclamp(fVar13 * 3.3333333,min,auVar22._0_4_);
           uVar11 = (uint)(fVar13 * fVar14);
           auVar1 = vpcmpgtd_avx(ZEXT416(uVar11),ZEXT416(0));
           auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3f0ccccd),0),SUB6416(ZEXT464(0x3ecccccd),0),
@@ -6396,7 +6419,7 @@ AI_BuildSearchArea(ai_search_t *param_1,vec3_t *param_2,float param_3,int param_
           fVar14 = 0.2 - auVar20._0_4_ * 0.0011764707;
           fVar13 = fVar14 + auVar17._0_4_;
           fVar14 = auVar1._0_4_ - fVar14;
-          if (0.001 < (float)((uint)((fVar14 + fVar13) - auVar22._0_4_) & uVar25)) {
+          if (0.001 < (float)((uint)((fVar14 + fVar13) - auVar22._0_4_) & uVar24)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                0xfe7,ASSERT_TYPE_ASSERT,
@@ -6423,15 +6446,15 @@ AI_BuildSearchArea(ai_search_t *param_1,vec3_t *param_2,float param_3,int param_
                              "currentOpenNodePriority < AI_SEARCH_NODE_MAX_PRIORITY\n\t%i, %i");
         }
         uVar5 = Path_ConvertNodeToIndex(this);
-        param_1->nodes[param_1->totalNodeCount].nodeIndex = uVar5;
+        search->nodes[search->totalNodeCount].nodeIndex = uVar5;
         if (((int)uVar8 < 0) || (0xffff < uVar8)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        param_1->nodes[param_1->totalNodeCount].priority = (ushort)uVar8;
-        param_1->totalNodeCount = param_1->totalNodeCount + 1;
-        param_1->currentNodeCount = param_1->currentNodeCount + 1;
+        search->nodes[search->totalNodeCount].priority = (ushort)uVar8;
+        search->totalNodeCount = search->totalNodeCount + 1;
+        search->currentNodeCount = search->currentNodeCount + 1;
       }
       iVar12 = 0;
       if (0 < (this->dynamic).wLinkCount) {
@@ -6441,7 +6464,7 @@ AI_BuildSearchArea(ai_search_t *param_1,vec3_t *param_2,float param_3,int param_
           ppVar6 = Path_ConvertIndexToNode
                              (*(ushort *)(((this->constant).Links)->ubBadPlaceCount + lVar9 + -5));
           ppVar7 = ppVar10;
-          if ((ppVar6->transient).fCost <= fVar23) {
+          if ((ppVar6->transient).fCost <= min) {
             ppVar7 = Path_ConvertIndexToNode
                                (*(ushort *)(((this->constant).Links)->ubBadPlaceCount + lVar9 + -5))
             ;
@@ -6481,37 +6504,39 @@ AI_BuildSearchArea(ai_search_t *param_1,vec3_t *param_2,float param_3,int param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl AI_SearchNodeVisible(ai_common_t *param_1,pathnode_t *param_2,pathnode_t *param_3)
+bool __cdecl
+AI_SearchNodeVisible(ai_common_t *aiCommon,pathnode_t *nodeTesting,pathnode_t *nodeNearestAI)
 
 {
   int iVar1;
   int iVar2;
-  pathnode_t *ppVar3;
-  longlong lVar4;
+  pathnode_t *node0;
+  longlong lVar3;
   
-  if (param_2 == (pathnode_t *)0x0) {
+  if (nodeTesting == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x107b,
                        ASSERT_TYPE_ASSERT,"( nodeTesting )","%s");
   }
-  if (param_3 != (pathnode_t *)0x0) {
-    iVar1 = Path_NodesVisibleNoPeek(param_2,param_3);
+  if (nodeNearestAI != (pathnode_t *)0x0) {
+    iVar1 = Path_NodesVisibleNoPeek(nodeTesting,nodeNearestAI);
     if (iVar1 != 0) {
       return true;
     }
     iVar1 = 0;
-    if (0 < (param_2->dynamic).wLinkCount) {
-      lVar4 = 0;
+    if (0 < (nodeTesting->dynamic).wLinkCount) {
+      lVar3 = 0;
       do {
-        ppVar3 = Path_ConvertIndexToNode
-                           (*(ushort *)(((param_2->constant).Links)->ubBadPlaceCount + lVar4 + -5));
-        iVar2 = Path_NodesVisibleNoPeek(ppVar3,param_3);
+        node0 = Path_ConvertIndexToNode
+                          (*(ushort *)
+                            (((nodeTesting->constant).Links)->ubBadPlaceCount + lVar3 + -5));
+        iVar2 = Path_NodesVisibleNoPeek(node0,nodeNearestAI);
         if (iVar2 == 0) {
           return false;
         }
         iVar1 = iVar1 + 1;
-        lVar4 = lVar4 + 0xc;
-      } while (iVar1 < (param_2->dynamic).wLinkCount);
+        lVar3 = lVar3 + 0xc;
+      } while (iVar1 < (nodeTesting->dynamic).wLinkCount);
     }
     return true;
   }
@@ -6541,8 +6566,8 @@ bool __cdecl AI_SearchNodeVisible(ai_common_t *param_1,pathnode_t *param_2,pathn
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 ushort __cdecl
-AI_UpdateSearchArea(ai_search_t *param_1,ai_common_t *param_2,bool param_3,bool param_4,bool param_5
-                   )
+AI_UpdateSearchArea(ai_search_t *search,ai_common_t *aiCommon,bool prioritizeForward,
+                   bool needsNodeReturn,bool slowSearch)
 
 {
   ushort *puVar1;
@@ -6560,24 +6585,24 @@ AI_UpdateSearchArea(ai_search_t *param_1,ai_common_t *param_2,bool param_3,bool 
   ushort uVar12;
   int iVar13;
   int iVar14;
-  pathnode_t *ppVar15;
+  pathnode_t *node1;
   pathnode_t *this_00;
-  pathnode_t *ppVar16;
-  ulonglong uVar17;
+  pathnode_t *node0;
+  ulonglong uVar15;
+  ushort uVar16;
+  longlong lVar17;
   ushort uVar18;
-  longlong lVar19;
+  ushort uVar19;
   ushort uVar20;
-  ushort uVar21;
-  ushort uVar22;
-  float fVar23;
-  float fVar24;
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [64];
-  float fVar27;
+  float fVar21;
+  float fVar22;
+  undefined1 auVar23 [16];
+  undefined1 auVar24 [64];
+  float fVar25;
+  float fVar26;
+  undefined1 auVar27 [64];
   float fVar28;
-  undefined1 auVar29 [64];
-  float fVar30;
-  float fVar31;
+  float fVar29;
   undefined1 auStackY_1f8 [32];
   uint local_1b4;
   ushort local_1ae;
@@ -6594,33 +6619,33 @@ AI_UpdateSearchArea(ai_search_t *param_1,ai_common_t *param_2,bool param_3,bool 
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  if (param_1 == (ai_search_t *)0x0) {
+  if (search == (ai_search_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x109b,
                        ASSERT_TYPE_ASSERT,"( search )","%s");
   }
-  if (param_2 == (ai_common_t *)0x0) {
+  if (aiCommon == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x109c,
                        ASSERT_TYPE_ASSERT,"( aiCommon )","%s");
   }
-  if (param_2->ent == (gentity_s *)0x0) {
+  if (aiCommon->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x109d,
                        ASSERT_TYPE_ASSERT,"( aiCommon->ent )","%s");
   }
-  if (param_2->ent->sentient == (sentient_s *)0x0) {
+  if (aiCommon->ent->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x109e,
                        ASSERT_TYPE_ASSERT,"( aiCommon->ent->sentient )","%s");
   }
-  if (0x80 < param_1->currentNodeCount) {
+  if (0x80 < search->currentNodeCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x109f,
                        ASSERT_TYPE_ASSERT,"( search->currentNodeCount ) <= ( 128 )",
                        "search->currentNodeCount <= PATH_MAX_AI_SEARCH_NODES\n\t%i, %i");
   }
-  if (0x80 < param_1->totalNodeCount) {
+  if (0x80 < search->totalNodeCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x10a0,
                        ASSERT_TYPE_ASSERT,"( search->totalNodeCount ) <= ( 128 )",
@@ -6631,12 +6656,12 @@ AI_UpdateSearchArea(ai_search_t *param_1,ai_common_t *param_2,bool param_3,bool 
   local_1ac = 0xffff;
   local_1aa = 0xffff;
   uVar10 = 0;
-  uVar20 = 0;
+  uVar18 = 0;
   uVar8 = 0;
   uVar9 = 0;
   bVar6 = true;
-  ppVar15 = Sentient_NearestNode(param_2->ent->sentient);
-  if (ppVar15 == (pathnode_t *)0x0) {
+  node1 = Sentient_NearestNode(aiCommon->ent->sentient);
+  if (node1 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x10c2,
                        ASSERT_TYPE_ASSERT,"( nodeNearestAI )","%s");
@@ -6649,107 +6674,107 @@ AI_UpdateSearchArea(ai_search_t *param_1,ai_common_t *param_2,bool param_3,bool 
   AICommonInterface::AICommonInterface(&local_120);
   local_120._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
   local_108 = (AICommonInterface *)0x0;
-  AICommonWrapper::Setup((AICommonWrapper *)local_178,param_2->ent);
+  AICommonWrapper::Setup((AICommonWrapper *)local_178,aiCommon->ent);
   this = local_108;
   if (local_108 == (AICommonInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x10c4,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  uVar18 = param_1->currentNodeCount;
-  auVar26 = ZEXT464(0x3f800000);
-  if (param_1->percentofNodesToSearch < 1.0 - (float)uVar18 / (float)param_1->totalNodeCount) {
-    param_1->currentNodeCount = 0;
-    param_1->currentNodePicked = 0xffff;
-    uVar18 = 0;
+  uVar16 = search->currentNodeCount;
+  auVar24 = ZEXT464(0x3f800000);
+  if (search->percentofNodesToSearch < 1.0 - (float)uVar16 / (float)search->totalNodeCount) {
+    search->currentNodeCount = 0;
+    search->currentNodePicked = 0xffff;
+    uVar16 = 0;
   }
-  auVar29 = ZEXT464(0x80000000);
-  if (param_3) {
-    AngleVectors(&(param_2->ent->r).currentAngles,&local_f8,(vec3_t *)0x0,(vec3_t *)0x0);
-    uVar18 = param_1->currentNodeCount;
-    auVar25 = ZEXT416((uint)SQRT(local_f8.v[0] * local_f8.v[0] + local_f8.v[1] * local_f8.v[1]));
-    auVar3 = vcmpss_avx(auVar25,auVar29._0_16_,2);
-    auVar3 = vblendvps_avx(auVar25,auVar26._0_16_,auVar3);
-    fVar23 = auVar26._0_4_ / auVar3._0_4_;
-    local_f8.v[0] = local_f8.v[0] * fVar23;
-    local_f8.v[1] = local_f8.v[1] * fVar23;
+  auVar27 = ZEXT464(0x80000000);
+  if (prioritizeForward) {
+    AngleVectors(&(aiCommon->ent->r).currentAngles,&local_f8,(vec3_t *)0x0,(vec3_t *)0x0);
+    uVar16 = search->currentNodeCount;
+    auVar23 = ZEXT416((uint)SQRT(local_f8.v[0] * local_f8.v[0] + local_f8.v[1] * local_f8.v[1]));
+    auVar3 = vcmpss_avx(auVar23,auVar27._0_16_,2);
+    auVar3 = vblendvps_avx(auVar23,auVar24._0_16_,auVar3);
+    fVar21 = auVar24._0_4_ / auVar3._0_4_;
+    local_f8.v[0] = local_f8.v[0] * fVar21;
+    local_f8.v[1] = local_f8.v[1] * fVar21;
   }
   uVar12 = 0xf;
-  if (!param_5) {
+  if (!slowSearch) {
     uVar12 = 6;
   }
-  uVar17 = 0;
+  uVar15 = 0;
   local_1b4 = 0;
-  uVar22 = 0xffff;
-  uVar21 = 0xffff;
+  uVar20 = 0xffff;
+  uVar19 = 0xffff;
   bVar7 = true;
-  if (uVar18 != 0) {
-    fVar23 = 0.1;
-    fVar27 = -0.4;
-    fVar28 = 40.0;
-    fVar30 = 2025.0;
-    fVar31 = 0.77;
+  if (uVar16 != 0) {
+    fVar21 = 0.1;
+    fVar25 = -0.4;
+    fVar26 = 40.0;
+    fVar28 = 2025.0;
+    fVar29 = 0.77;
     do {
-      if (0x7f < (uint)uVar17) {
+      if (0x7f < (uint)uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x10d9
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( searchNodesIndex ) < (unsigned)( 128 )",
                            "searchNodesIndex doesn\'t index PATH_MAX_AI_SEARCH_NODES\n\t%i not in [0, %i)"
                           );
       }
-      this_00 = Path_ConvertIndexToNode(param_1->nodes[uVar17].nodeIndex);
+      this_00 = Path_ConvertIndexToNode(search->nodes[uVar15].nodeIndex);
       pathnode_t::GetPos(this_00,&local_e8);
       if (this_00 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x107b
                            ,ASSERT_TYPE_ASSERT,"( nodeTesting )","%s");
       }
-      if (ppVar15 == (pathnode_t *)0x0) {
+      if (node1 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x107c
                            ,ASSERT_TYPE_ASSERT,"( nodeNearestAI )","%s");
       }
-      iVar13 = Path_NodesVisibleNoPeek(this_00,ppVar15);
+      iVar13 = Path_NodesVisibleNoPeek(this_00,node1);
       if ((iVar13 == 0) && (iVar13 = 0, 0 < (this_00->dynamic).wLinkCount)) {
-        lVar19 = 0;
+        lVar17 = 0;
         do {
-          ppVar16 = Path_ConvertIndexToNode
-                              (*(ushort *)
-                                (((this_00->constant).Links)->ubBadPlaceCount + lVar19 + -5));
-          iVar14 = Path_NodesVisibleNoPeek(ppVar16,ppVar15);
+          node0 = Path_ConvertIndexToNode
+                            (*(ushort *)(((this_00->constant).Links)->ubBadPlaceCount + lVar17 + -5)
+                            );
+          iVar14 = Path_NodesVisibleNoPeek(node0,node1);
           if (iVar14 == 0) goto LAB_1411c30a3;
           iVar13 = iVar13 + 1;
-          lVar19 = lVar19 + 0xc;
+          lVar17 = lVar17 + 0xc;
         } while (iVar13 < (this_00->dynamic).wLinkCount);
       }
-      pgVar2 = param_2->ent;
+      pgVar2 = aiCommon->ent;
       fVar4 = local_e8.v[1] - (pgVar2->r).currentOrigin.v[1];
       fVar5 = local_e8.v[0] - (pgVar2->r).currentOrigin.v[0];
-      fVar24 = local_e8.v[2] - (pgVar2->r).currentOrigin.v[2];
-      if (fVar30 <= fVar4 * fVar4 + fVar5 * fVar5 + fVar24 * fVar24) {
-        local_d8.v[2] = local_e8.v[2] + fVar28;
+      fVar22 = local_e8.v[2] - (pgVar2->r).currentOrigin.v[2];
+      if (fVar28 <= fVar4 * fVar4 + fVar5 * fVar5 + fVar22 * fVar22) {
+        local_d8.v[2] = local_e8.v[2] + fVar26;
         local_d8.v[0] = local_e8.v[0];
         local_d8.v[1] = local_e8.v[1];
         iVar13 = AICommonInterface::PointInFov(this,&local_d8);
         if (iVar13 != 0) {
-          if (0xfffd < param_1->nodes[uVar17].framesVisible) {
+          if (0xfffd < search->nodes[uVar15].framesVisible) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                                0x10e9,ASSERT_TYPE_ASSERT,
                                "( search->nodes[searchNodesIndex].framesVisible < 0xffff - 1 )","%s"
                               );
           }
-          puVar1 = &param_1->nodes[uVar17].framesVisible;
+          puVar1 = &search->nodes[uVar15].framesVisible;
           *puVar1 = *puVar1 + 1;
         }
       }
       else {
-        param_1->nodes[uVar17].framesVisible = uVar12 + 1;
+        search->nodes[uVar15].framesVisible = uVar12 + 1;
       }
 LAB_1411c30a3:
-      uVar18 = param_1->nodes[uVar17].framesVisible;
-      if (uVar12 < uVar18) {
-        if (0x7f < param_1->currentNodeCount - 1) {
+      uVar16 = search->nodes[uVar15].framesVisible;
+      if (uVar12 < uVar16) {
+        if (0x7f < search->currentNodeCount - 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",
                              0x10f1,ASSERT_TYPE_ASSERT,
@@ -6757,97 +6782,96 @@ LAB_1411c30a3:
                              "(search->currentNodeCount-1) doesn\'t index PATH_MAX_AI_SEARCH_NODES\n\t%i not in [0, %i)"
                             );
         }
-        uVar18 = param_1->currentNodeCount;
-        uVar22 = param_1->nodes[(ulonglong)uVar18 - 1].priority;
-        param_1->nodes[uVar17].nodeIndex = param_1->nodes[(ulonglong)uVar18 - 1].nodeIndex;
-        param_1->nodes[uVar17].priority = uVar22;
-        param_1->nodes[uVar17].framesVisible = param_1->nodes[(ulonglong)uVar18 - 1].framesVisible;
-        param_1->currentNodeCount = param_1->currentNodeCount - 1;
+        uVar16 = search->currentNodeCount;
+        uVar20 = search->nodes[(ulonglong)uVar16 - 1].priority;
+        search->nodes[uVar15].nodeIndex = search->nodes[(ulonglong)uVar16 - 1].nodeIndex;
+        search->nodes[uVar15].priority = uVar20;
+        search->nodes[uVar15].framesVisible = search->nodes[(ulonglong)uVar16 - 1].framesVisible;
+        search->currentNodeCount = search->currentNodeCount - 1;
         local_1b4 = local_1b4 - 1;
       }
-      else if ((param_4) && (bVar6)) {
-        uVar22 = param_1->nodes[uVar17].nodeIndex;
-        if (param_1->currentNodePicked == uVar22) {
+      else if ((needsNodeReturn) && (bVar6)) {
+        uVar20 = search->nodes[uVar15].nodeIndex;
+        if (search->currentNodePicked == uVar20) {
           bVar6 = false;
-          uVar11 = uVar22;
+          uVar11 = uVar20;
         }
-        else if (((param_1->mode != AI_SEARCH_QUICK) || (uVar18 == 0)) &&
-                (iVar13 = Path_NodesVisibleNoPeek(this_00,ppVar15), iVar13 == 0)) {
-          if (param_3) {
-            fVar4 = local_e8.v[0] - (param_2->ent->r).currentOrigin.v[0];
-            fVar5 = local_e8.v[1] - (param_2->ent->r).currentOrigin.v[1];
-            auVar25 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4));
-            auVar3 = vcmpss_avx(auVar25,auVar29._0_16_,2);
-            auVar3 = vblendvps_avx(auVar25,auVar26._0_16_,auVar3);
-            fVar24 = auVar26._0_4_ / auVar3._0_4_;
-            fVar4 = fVar5 * fVar24 * local_f8.v[1] + fVar4 * fVar24 * local_f8.v[0];
-            if (fVar4 <= fVar31) {
-              if (fVar4 <= fVar23) {
-                if ((fVar27 < fVar4) && (uVar18 = param_1->nodes[uVar17].priority, uVar9 < uVar18))
-                {
-                  local_1aa = param_1->nodes[uVar17].nodeIndex;
-                  uVar9 = uVar18;
+        else if (((search->mode != AI_SEARCH_QUICK) || (uVar16 == 0)) &&
+                (iVar13 = Path_NodesVisibleNoPeek(this_00,node1), iVar13 == 0)) {
+          if (prioritizeForward) {
+            fVar4 = local_e8.v[0] - (aiCommon->ent->r).currentOrigin.v[0];
+            fVar5 = local_e8.v[1] - (aiCommon->ent->r).currentOrigin.v[1];
+            auVar23 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4));
+            auVar3 = vcmpss_avx(auVar23,auVar27._0_16_,2);
+            auVar3 = vblendvps_avx(auVar23,auVar24._0_16_,auVar3);
+            fVar22 = auVar24._0_4_ / auVar3._0_4_;
+            fVar4 = fVar5 * fVar22 * local_f8.v[1] + fVar4 * fVar22 * local_f8.v[0];
+            if (fVar4 <= fVar29) {
+              if (fVar4 <= fVar21) {
+                if ((fVar25 < fVar4) && (uVar16 = search->nodes[uVar15].priority, uVar9 < uVar16)) {
+                  local_1aa = search->nodes[uVar15].nodeIndex;
+                  uVar9 = uVar16;
                 }
               }
               else {
-                uVar18 = param_1->nodes[uVar17].priority;
-                if (uVar8 < uVar18) {
-                  local_1ac = param_1->nodes[uVar17].nodeIndex;
-                  uVar8 = uVar18;
+                uVar16 = search->nodes[uVar15].priority;
+                if (uVar8 < uVar16) {
+                  local_1ac = search->nodes[uVar15].nodeIndex;
+                  uVar8 = uVar16;
                 }
               }
             }
             else {
-              uVar18 = param_1->nodes[uVar17].priority;
-              if (uVar20 < uVar18) {
-                local_1ae = param_1->nodes[uVar17].nodeIndex;
-                uVar20 = uVar18;
+              uVar16 = search->nodes[uVar15].priority;
+              if (uVar18 < uVar16) {
+                local_1ae = search->nodes[uVar15].nodeIndex;
+                uVar18 = uVar16;
               }
             }
           }
-          uVar18 = param_1->nodes[uVar17].priority;
-          if (uVar10 < uVar18) {
-            uVar11 = param_1->nodes[uVar17].nodeIndex;
-            uVar10 = uVar18;
+          uVar16 = search->nodes[uVar15].priority;
+          if (uVar10 < uVar16) {
+            uVar11 = search->nodes[uVar15].nodeIndex;
+            uVar10 = uVar16;
           }
         }
       }
       local_1b4 = local_1b4 + 1;
-      uVar17 = (ulonglong)local_1b4;
-      uVar22 = local_1ae;
-      uVar21 = local_1ac;
+      uVar15 = (ulonglong)local_1b4;
+      uVar20 = local_1ae;
+      uVar19 = local_1ac;
       bVar7 = bVar6;
-    } while (local_1b4 < param_1->currentNodeCount);
+    } while (local_1b4 < search->currentNodeCount);
   }
-  if (!param_4) {
+  if (!needsNodeReturn) {
     return uVar11;
   }
-  uVar20 = uVar11;
+  uVar18 = uVar11;
   if (bVar7) {
-    if ((param_1->mode != AI_SEARCH_QUICK) || (param_1->currentNodePicked == 0xffff)) {
-      if ((param_3) &&
-         (((uVar20 = uVar22, uVar22 == 0xffff && (uVar20 = uVar21, uVar21 == 0xffff)) &&
-          (uVar20 = uVar11, local_1aa != 0xffff)))) {
-        uVar20 = local_1aa;
+    if ((search->mode != AI_SEARCH_QUICK) || (search->currentNodePicked == 0xffff)) {
+      if ((prioritizeForward) &&
+         (((uVar18 = uVar20, uVar20 == 0xffff && (uVar18 = uVar19, uVar19 == 0xffff)) &&
+          (uVar18 = uVar11, local_1aa != 0xffff)))) {
+        uVar18 = local_1aa;
       }
       goto LAB_1411c3395;
     }
-    uVar20 = 0xffff;
+    uVar18 = 0xffff;
   }
   else {
 LAB_1411c3395:
-    if (uVar20 != 0xffff) goto LAB_1411c33a5;
+    if (uVar18 != 0xffff) goto LAB_1411c33a5;
   }
-  param_1->currentNodeCount = 0;
+  search->currentNodeCount = 0;
 LAB_1411c33a5:
-  param_1->currentNodePicked = uVar20;
-  return uVar20;
+  search->currentNodePicked = uVar18;
+  return uVar18;
 }
 
 
 // 1411C27D0  AI_SearchGetBestNode  (game/actor_navigation.cpp:4438)
 
-pathnode_t * __cdecl AI_SearchGetBestNode(ai_search_t *param_1)
+pathnode_t * __cdecl AI_SearchGetBestNode(ai_search_t *search)
 
 {
   pathnode_t *ppVar1;
@@ -6857,22 +6881,22 @@ pathnode_t * __cdecl AI_SearchGetBestNode(ai_search_t *param_1)
   
   ppVar3 = (pathnode_t *)0x0;
   uVar4 = 0;
-  if (param_1 == (ai_search_t *)0x0) {
+  if (search == (ai_search_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_navigation.cpp",0x115e,
                        ASSERT_TYPE_ASSERT,"( search )","%s");
   }
-  if (param_1->currentNodeCount < 0x81) {
+  if (search->currentNodeCount < 0x81) {
     ppVar1 = ppVar3;
-    if (param_1->currentNodeCount != 0) {
+    if (search->currentNodeCount != 0) {
       do {
-        if (uVar4 < param_1->nodes[(longlong)ppVar3].priority) {
-          ppVar1 = Path_ConvertIndexToNode(param_1->nodes[(longlong)ppVar3].nodeIndex);
-          uVar4 = param_1->nodes[(longlong)ppVar3].priority;
+        if (uVar4 < search->nodes[(longlong)ppVar3].priority) {
+          ppVar1 = Path_ConvertIndexToNode(search->nodes[(longlong)ppVar3].nodeIndex);
+          uVar4 = search->nodes[(longlong)ppVar3].priority;
         }
         uVar2 = (int)ppVar3 + 1;
         ppVar3 = (pathnode_t *)(ulonglong)uVar2;
-      } while (uVar2 < param_1->currentNodeCount);
+      } while (uVar2 < search->currentNodeCount);
     }
     return ppVar1;
   }

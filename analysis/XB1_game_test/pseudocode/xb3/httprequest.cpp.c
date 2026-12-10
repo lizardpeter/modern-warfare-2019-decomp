@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ReportFailureAndStop(char *param_1,char *param_2,ulong param_3)
+void __cdecl ReportFailureAndStop(char *pFmt,char *strFileName,ulong dwLineNumber)
 
 {
   code *pcVar1;
@@ -23,7 +23,7 @@ void __cdecl ReportFailureAndStop(char *param_1,char *param_2,ulong param_3)
   puVar3 = __local_stdio_printf_options();
   local_848 = (undefined1 *)0x0;
   local_840 = local_res20;
-  __stdio_common_vsprintf_s(*puVar3,local_428,0x400,param_1);
+  __stdio_common_vsprintf_s(*puVar3,local_428,0x400,pFmt);
   local_848 = local_428;
   sprintf_s<1024>(&local_828,"XDK failure: %s(%d): %s\n");
   Com_Printf(0x19,local_828);
@@ -43,7 +43,7 @@ void __cdecl ReportFailureAndStop(char *param_1,char *param_2,ulong param_3)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void * __cdecl HttpCallback::operator_new(ulong64 param_1)
+void * __cdecl HttpCallback::operator_new(ulong64 size)
 
 {
   void *pvVar1;
@@ -54,7 +54,7 @@ void * __cdecl HttpCallback::operator_new(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\httpheap.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(s_httpHeapIsInited)","%s");
   }
-  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_httpHeap,param_1,0x10,false);
+  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_httpHeap,size,0x10,false);
   Sys_LeaveCriticalSection(CRITSECT_HTTP_HEAP);
   if (pvVar1 == (void *)0x0) {
     Com_Printf(0,"HTTP Malloc: failed to allocate %zu bytes\n");
@@ -74,26 +74,26 @@ void * __cdecl HttpCallback::operator_new(ulong64 param_1)
 
 // 1428238A0  operator_new  (xb3/httprequest.cpp:66)
 
-void * __cdecl HttpCallback::operator_new(ulong64 param_1,void *param_2)
+void * __cdecl HttpCallback::operator_new(ulong64 size,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
 // 1428238F0  operator_delete  (xb3/httprequest.cpp:72)
 
-void __cdecl HttpCallback::operator_delete(void *param_1)
+void __cdecl HttpCallback::operator_delete(void *p_addr)
 
 {
-  HttpHeapFree(param_1);
+  HttpHeapFree(p_addr);
   return;
 }
 
 
 // 1428238E0  operator_delete  (xb3/httprequest.cpp:78)
 
-void __cdecl HttpCallback::operator_delete(void *param_1,void *param_2)
+void __cdecl HttpCallback::operator_delete(void *ptr,void *p)
 
 {
   return;
@@ -162,7 +162,8 @@ void __thiscall HttpCallback::~HttpCallback(HttpCallback *this)
 // 1428268A0  RuntimeClassInitialize  (xb3/httprequest.cpp:129)
 
 uint __thiscall
-HttpCallback::RuntimeClassInitialize(HttpCallback *this,wchar_t *param_1,ulong64 param_2)
+HttpCallback::RuntimeClassInitialize
+          (HttpCallback *this,wchar_t *pAppBuffer,ulong64 AppBufferByteLength)
 
 {
   DWORD DVar1;
@@ -177,9 +178,9 @@ HttpCallback::RuntimeClassInitialize(HttpCallback *this,wchar_t *param_1,ulong64
   }
   else {
     this->m_hComplete = pvVar2;
-    if (param_1 != (wchar_t *)0x0) {
-      this->m_pBuffer = param_1;
-      this->m_bufferMaxByteLength = param_2;
+    if (pAppBuffer != (wchar_t *)0x0) {
+      this->m_pBuffer = pAppBuffer;
+      this->m_bufferMaxByteLength = AppBufferByteLength;
       this->m_hasApplicationSuppliedBuffer = true;
     }
     DVar1 = 0;
@@ -191,7 +192,7 @@ HttpCallback::RuntimeClassInitialize(HttpCallback *this,wchar_t *param_1,ulong64
 // 142824B60  OnRedirect  (xb3/httprequest.cpp:162)
 
 undefined4 __thiscall
-HttpCallback::OnRedirect(HttpCallback *this,IXMLHTTPRequest2 *param_1,wchar_t *param_2)
+HttpCallback::OnRedirect(HttpCallback *this,IXMLHTTPRequest2 *pXHR,wchar_t *pRedirectUrl)
 
 {
   return 0;
@@ -202,38 +203,38 @@ HttpCallback::OnRedirect(HttpCallback *this,IXMLHTTPRequest2 *param_1,wchar_t *p
 
 undefined4 __thiscall
 HttpCallback::OnHeadersAvailable
-          (HttpCallback *this,IXMLHTTPRequest2 *param_1,ulong param_2,wchar_t *param_3)
+          (HttpCallback *this,IXMLHTTPRequest2 *pXHR,ulong dwStatus,wchar_t *pwszStatus)
 
 {
   int iVar1;
   int iVar2;
   wchar_t *pwVar3;
-  ulong64 uVar4;
+  ulong64 _Count;
   wchar_t *local_res10;
   wchar_t *local_18 [2];
   
-  if (param_1 == (IXMLHTTPRequest2 *)0x0) {
+  if (pXHR == (IXMLHTTPRequest2 *)0x0) {
     return 0x80070057;
   }
   local_res10 = (wchar_t *)0x0;
-  iVar1 = (**(code **)((longlong)*param_1 + 0x50))(param_1,&local_res10);
+  iVar1 = (**(code **)((longlong)*pXHR + 0x50))(pXHR,&local_res10);
   if (-1 < iVar1) {
-    uVar4 = 0xffffffffffffffff;
+    _Count = 0xffffffffffffffff;
     do {
-      uVar4 = uVar4 + 1;
-    } while (local_res10[uVar4] != L'\0');
+      _Count = _Count + 1;
+    } while (local_res10[_Count] != L'\0');
     std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::append
-              (&this->m_headers,local_res10,uVar4);
+              (&this->m_headers,local_res10,_Count);
     iVar1 = 0;
   }
   if (local_res10 != (wchar_t *)0x0) {
     CoTaskMemFree(local_res10);
     local_res10 = (wchar_t *)0x0;
   }
-  this->m_httpStatus = param_2;
+  this->m_httpStatus = dwStatus;
   Com_Printf(0x19,"IXMLHTTP: Headers available. Status code: %u\n");
   local_18[0] = (wchar_t *)0x0;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,L"Content-Length",local_18);
+  (**(code **)((longlong)*pXHR + 0x60))(pXHR,L"Content-Length",local_18);
   if (local_18[0] != (wchar_t *)0x0) {
     iVar2 = _wtoi(local_18[0]);
     iVar2 = iVar2 + 1;
@@ -347,7 +348,7 @@ Microsoft::WRL::ComPtr<RequestStream>::~ComPtr<RequestStream>(ComPtr<RequestStre
 
 undefined4 __thiscall
 HttpCallback::OnDataAvailable
-          (HttpCallback *this,IXMLHTTPRequest2 *param_1,ISequentialStream *param_2)
+          (HttpCallback *this,IXMLHTTPRequest2 *pXHR,ISequentialStream *pResponseStream)
 
 {
   uint uVar1;
@@ -359,7 +360,7 @@ HttpCallback::OnDataAvailable
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_258;
-  if (param_2 == (ISequentialStream *)0x0) {
+  if (pResponseStream == (ISequentialStream *)0x0) {
     uVar3 = 0x80070057;
   }
   else {
@@ -370,8 +371,8 @@ HttpCallback::OnDataAvailable
       if (uVar1 != 0) {
         memcpy(local_228,this->m_remainingBytesForConversion,(ulonglong)uVar1);
       }
-      iVar2 = (**(code **)((longlong)*param_2 + 0x18))
-                        (param_2,local_228 + uVar1,0x1ff - uVar1,local_238);
+      iVar2 = (**(code **)((longlong)*pResponseStream + 0x18))
+                        (pResponseStream,local_228 + uVar1,0x1ff - uVar1,local_238);
       local_238[0] = local_238[0] + uVar1;
       if ((iVar2 < 0) || (local_238[0] == 0)) break;
       this->m_countBytesRemainingForDecode = 0;
@@ -397,7 +398,7 @@ HttpCallback::OnDataAvailable
 
 undefined4 __thiscall
 HttpCallback::OnResponseReceived
-          (HttpCallback *this,IXMLHTTPRequest2 *param_1,ISequentialStream *param_2)
+          (HttpCallback *this,IXMLHTTPRequest2 *pXHR,ISequentialStream *pResponseStream)
 
 {
   SetEvent(this->m_hComplete);
@@ -409,11 +410,11 @@ HttpCallback::OnResponseReceived
 // 142824940  OnError  (xb3/httprequest.cpp:316)
 
 undefined4 __thiscall
-HttpCallback::OnError(HttpCallback *this,IXMLHTTPRequest2 *param_1,undefined4 param_2)
+HttpCallback::OnError(HttpCallback *this,IXMLHTTPRequest2 *pXHR,undefined4 hrError)
 
 {
   SetEvent(this->m_hComplete);
-  this->m_hr = param_2;
+  this->m_hr = hrError;
   Com_PrintError(0x19,"!!!!!!!!!!!! IXMLHTTP: Error: 0x%x.!!!!!!!!!!!!\n");
   return 0;
 }
@@ -421,7 +422,8 @@ HttpCallback::OnError(HttpCallback *this,IXMLHTTPRequest2 *param_1,undefined4 pa
 
 // 1428243C0  DetermineByteCountLeftDanglingFromUTF8Conversion  (xb3/httprequest.cpp:330)
 
-uint __cdecl DetermineByteCountLeftDanglingFromUTF8Conversion(char *param_1,ulong param_2)
+uint __cdecl
+DetermineByteCountLeftDanglingFromUTF8Conversion(char *bufferToConvert,ulong bytesToConvert)
 
 {
   byte bVar1;
@@ -432,8 +434,8 @@ uint __cdecl DetermineByteCountLeftDanglingFromUTF8Conversion(char *param_1,ulon
   iVar2 = 0;
   uVar4 = 1;
   while( true ) {
-    param_2 = param_2 - 1;
-    bVar1 = param_1[param_2];
+    bytesToConvert = bytesToConvert - 1;
+    bVar1 = bufferToConvert[bytesToConvert];
     if (((bVar1 & 0xc0) == 0xc0) || (-1 < (char)bVar1)) break;
     iVar2 = iVar2 + 1;
   }
@@ -462,7 +464,8 @@ uint __cdecl DetermineByteCountLeftDanglingFromUTF8Conversion(char *param_1,ulon
 
 // 1428240A0  ConvertAndStoreData  (xb3/httprequest.cpp:364)
 
-void __thiscall HttpCallback::ConvertAndStoreData(HttpCallback *this,char *param_1,ulong param_2)
+void __thiscall
+HttpCallback::ConvertAndStoreData(HttpCallback *this,char *bufferToConvert,ulong bytesToConvert)
 
 {
   byte bVar1;
@@ -474,10 +477,10 @@ void __thiscall HttpCallback::ConvertAndStoreData(HttpCallback *this,char *param
   ulonglong uVar7;
   
   iVar6 = 0;
-  uVar5 = param_2;
+  uVar5 = bytesToConvert;
   while( true ) {
     uVar5 = uVar5 - 1;
-    bVar1 = param_1[uVar5];
+    bVar1 = bufferToConvert[uVar5];
     if (((bVar1 & 0xc0) == 0xc0) || (-1 < (char)bVar1)) break;
     iVar6 = iVar6 + 1;
   }
@@ -507,15 +510,15 @@ void __thiscall HttpCallback::ConvertAndStoreData(HttpCallback *this,char *param
                          ASSERT_TYPE_ASSERT,"(BytesToCopy <= sizeof(m_remainingBytesForConversion))"
                          ,"%s");
     }
-    param_2 = param_2 - iVar4;
-    memcpy(this->m_remainingBytesForConversion,param_1 + param_2,uVar7);
+    bytesToConvert = bytesToConvert - iVar4;
+    memcpy(this->m_remainingBytesForConversion,bufferToConvert + bytesToConvert,uVar7);
     this->m_countBytesRemainingForDecode = uVar7;
-    param_1[param_2] = '\0';
-    if (param_2 == 0) {
+    bufferToConvert[bytesToConvert] = '\0';
+    if (bytesToConvert == 0) {
       return;
     }
   }
-  uVar3 = MultiByteToWideChar(0xfde9,8,param_1,param_2,(LPWSTR)0x0,0);
+  uVar3 = MultiByteToWideChar(0xfde9,8,bufferToConvert,bytesToConvert,(LPWSTR)0x0,0);
   if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\httprequest.cpp",0x18a,
@@ -527,7 +530,7 @@ void __thiscall HttpCallback::ConvertAndStoreData(HttpCallback *this,char *param
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144512ee0);
       uVar7 = this->m_bufferMaxByteLength;
     }
-    uVar3 = MultiByteToWideChar(0xfde9,8,param_1,param_2,
+    uVar3 = MultiByteToWideChar(0xfde9,8,bufferToConvert,bytesToConvert,
                                 this->m_pBuffer + this->m_bufferWritePosition,
                                 (int)(uVar7 >> 1) - this->m_bufferWritePosition);
     if (uVar3 != 0) {
@@ -555,14 +558,14 @@ void __thiscall HttpCallback::ConvertAndStoreData(HttpCallback *this,char *param
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
           (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142822d98. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -575,7 +578,7 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 undefined4 __thiscall
-HttpCallback::ReadDataFromStream(HttpCallback *this,ISequentialStream *param_1)
+HttpCallback::ReadDataFromStream(HttpCallback *this,ISequentialStream *pStream)
 
 {
   uint uVar1;
@@ -587,7 +590,7 @@ HttpCallback::ReadDataFromStream(HttpCallback *this,ISequentialStream *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_258;
-  if (param_1 == (ISequentialStream *)0x0) {
+  if (pStream == (ISequentialStream *)0x0) {
     uVar2 = 0x80070057;
   }
   else {
@@ -597,8 +600,8 @@ HttpCallback::ReadDataFromStream(HttpCallback *this,ISequentialStream *param_1)
       if (uVar1 != 0) {
         memcpy(local_228,this->m_remainingBytesForConversion,(ulonglong)uVar1);
       }
-      iVar3 = (**(code **)((longlong)*param_1 + 0x18))
-                        (param_1,local_228 + uVar1,0x1ff - uVar1,local_238);
+      iVar3 = (**(code **)((longlong)*pStream + 0x18))
+                        (pStream,local_228 + uVar1,0x1ff - uVar1,local_238);
       local_238[0] = local_238[0] + uVar1;
       if ((iVar3 < 0) || (local_238[0] == 0)) break;
       this->m_countBytesRemainingForDecode = 0;
@@ -626,7 +629,7 @@ std::
 _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>
 ::_Lrotate(_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>
            *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-                 *param_1)
+                 *_Wherenode)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
@@ -634,28 +637,28 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
   *p_Var2;
   
-  p_Var1 = param_1->_Right;
-  param_1->_Right = p_Var1->_Left;
+  p_Var1 = _Wherenode->_Right;
+  _Wherenode->_Right = p_Var1->_Left;
   if (p_Var1->_Left->_Isnil == '\0') {
-    p_Var1->_Left->_Parent = param_1;
+    p_Var1->_Left->_Parent = _Wherenode;
   }
-  p_Var1->_Parent = param_1->_Parent;
-  if (param_1 == this->_Myhead->_Parent) {
+  p_Var1->_Parent = _Wherenode->_Parent;
+  if (_Wherenode == this->_Myhead->_Parent) {
     this->_Myhead->_Parent = p_Var1;
-    p_Var1->_Left = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Left = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
-  p_Var2 = param_1->_Parent;
-  if (param_1 == p_Var2->_Left) {
+  p_Var2 = _Wherenode->_Parent;
+  if (_Wherenode == p_Var2->_Left) {
     p_Var2->_Left = p_Var1;
-    p_Var1->_Left = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Left = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
   p_Var2->_Right = p_Var1;
-  p_Var1->_Left = param_1;
-  param_1->_Parent = p_Var1;
+  p_Var1->_Left = _Wherenode;
+  _Wherenode->_Parent = p_Var1;
   return;
 }
 
@@ -667,7 +670,7 @@ std::
 _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>
 ::_Rrotate(_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>
            *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-                 *param_1)
+                 *_Wherenode)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
@@ -675,28 +678,28 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
   *p_Var2;
   
-  p_Var1 = param_1->_Left;
-  param_1->_Left = p_Var1->_Right;
+  p_Var1 = _Wherenode->_Left;
+  _Wherenode->_Left = p_Var1->_Right;
   if (p_Var1->_Right->_Isnil == '\0') {
-    p_Var1->_Right->_Parent = param_1;
+    p_Var1->_Right->_Parent = _Wherenode;
   }
-  p_Var1->_Parent = param_1->_Parent;
-  if (param_1 == this->_Myhead->_Parent) {
+  p_Var1->_Parent = _Wherenode->_Parent;
+  if (_Wherenode == this->_Myhead->_Parent) {
     this->_Myhead->_Parent = p_Var1;
-    p_Var1->_Right = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Right = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
-  p_Var2 = param_1->_Parent;
-  if (param_1 == p_Var2->_Right) {
+  p_Var2 = _Wherenode->_Parent;
+  if (_Wherenode == p_Var2->_Right) {
     p_Var2->_Right = p_Var1;
-    p_Var1->_Right = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Right = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
   p_Var2->_Left = p_Var1;
-  p_Var1->_Right = param_1;
-  param_1->_Parent = p_Var1;
+  p_Var1->_Right = _Wherenode;
+  _Wherenode->_Parent = p_Var1;
   return;
 }
 
@@ -729,7 +732,7 @@ std::
 _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>
 ::_Extract(_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>
            *this,_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                 param_1)
+                 _Where)
 
 {
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
@@ -749,9 +752,9 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
   _Var8;
   
   _Var6 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-            *)((longlong)param_1 + 0x10);
+            *)((longlong)_Where + 0x10);
   p_Var1 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-            *)((longlong)param_1 + 0x10);
+            *)((longlong)_Where + 0x10);
   if (*(char *)((longlong)_Var6 + 0x19) == '\0') {
     cVar2 = *(char *)((longlong)
                       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
@@ -770,10 +773,10 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
   else {
     cVar2 = *(char *)((longlong)
                       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                        *)((longlong)param_1 + 8) + 0x19);
+                        *)((longlong)_Where + 8) + 0x19);
     _Var8 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-              *)((longlong)param_1 + 8);
-    _Var7 = param_1;
+              *)((longlong)_Where + 8);
+    _Var7 = _Where;
     while ((_Var6 = _Var8, cVar2 == '\0' &&
            (_Var7 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
                        *)((longlong)_Var6 + 0x10)))) {
@@ -786,15 +789,15 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
     }
   }
   _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-            *)param_1;
+            *)_Where;
   _Var8 = *p_Var1;
   if (((*(char *)((longlong)_Var7 + 0x19) == '\0') &&
       (_Var8 = _Var7, *(char *)((longlong)*p_Var1 + 0x19) == '\0')) &&
      (_Var8 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                *)((longlong)_Var6 + 0x10), _Var6 != param_1)) {
+                *)((longlong)_Var6 + 0x10), _Var6 != _Where)) {
     *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
       *)((longlong)_Var7 + 8) = _Var6;
-    *(longlong *)_Var6 = *(longlong *)param_1;
+    *(longlong *)_Var6 = *(longlong *)_Where;
     _Var7 = _Var6;
     if (_Var6 != *p_Var1) {
       _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
@@ -811,15 +814,15 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
         *)((longlong)*p_Var1 + 8) = _Var6;
     }
     if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-         )this->_Myhead->_Parent == param_1) {
+         )this->_Myhead->_Parent == _Where) {
       this->_Myhead->_Parent =
            (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
             *)_Var6;
     }
     else {
       p_Var1 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                 **)((longlong)param_1 + 8);
-      if (*p_Var1 == param_1) {
+                 **)((longlong)_Where + 8);
+      if (*p_Var1 == _Where) {
         *p_Var1 = _Var6;
       }
       else {
@@ -829,26 +832,26 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
     *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
       **)((longlong)_Var6 + 8) =
          *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-           **)((longlong)param_1 + 8);
+           **)((longlong)_Where + 8);
     cVar2 = *(char *)((longlong)_Var6 + 0x18);
-    *(char *)((longlong)_Var6 + 0x18) = *(char *)((longlong)param_1 + 0x18);
-    *(char *)((longlong)param_1 + 0x18) = cVar2;
+    *(char *)((longlong)_Var6 + 0x18) = *(char *)((longlong)_Where + 0x18);
+    *(char *)((longlong)_Where + 0x18) = cVar2;
   }
   else {
     _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-              *)((longlong)param_1 + 8);
+              *)((longlong)_Where + 8);
     if (*(char *)((longlong)_Var8 + 0x19) == '\0') {
       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
         *)((longlong)_Var8 + 8) = _Var7;
     }
     if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-         )this->_Myhead->_Parent == param_1) {
+         )this->_Myhead->_Parent == _Where) {
       this->_Myhead->_Parent =
            (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
             *)_Var8;
     }
     else if (*(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-               *)_Var7 == param_1) {
+               *)_Var7 == _Where) {
       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
         *)_Var7 = _Var8;
     }
@@ -857,7 +860,7 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
         *)((longlong)_Var7 + 0x10) = _Var8;
     }
     if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-         )this->_Myhead->_Left == param_1) {
+         )this->_Myhead->_Left == _Where) {
       _Var6 = _Var7;
       if (*(char *)((longlong)_Var8 + 0x19) == '\0') {
         cVar2 = *(char *)((longlong)
@@ -879,7 +882,7 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
     }
     p_Var4 = this->_Myhead;
     if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-         )p_Var4->_Right == param_1) {
+         )p_Var4->_Right == _Where) {
       if (*(char *)((longlong)_Var8 + 0x19) == '\0') {
         cVar2 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
@@ -904,7 +907,7 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
       }
     }
   }
-  if (*(char *)((longlong)param_1 + 0x18) == '\x01') {
+  if (*(char *)((longlong)_Where + 0x18) == '\x01') {
     if (_Var8 != (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
                   )this->_Myhead->_Parent) {
       do {
@@ -1019,16 +1022,16 @@ LAB_142826e69:
     this->_Mysize = this->_Mysize - 1;
   }
   return (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-          *)param_1;
+          *)_Where;
 }
 
 
 // 142822270  operator==<HttpCallback>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/winrt/wrl/client.h:573)
 
-bool __cdecl Microsoft::WRL::operator==<HttpCallback>(ComPtr<HttpCallback> *param_1,void *param_2)
+bool __cdecl Microsoft::WRL::operator==<HttpCallback>(ComPtr<HttpCallback> *a,void *__formal)
 
 {
-  return param_1->ptr_ == (HttpCallback *)0x0;
+  return a->ptr_ == (HttpCallback *)0x0;
 }
 
 
@@ -1057,7 +1060,7 @@ int __thiscall HttpCallback::WaitForFinish(HttpCallback *this)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void * __cdecl HttpRequest::operator_new(ulong64 param_1)
+void * __cdecl HttpRequest::operator_new(ulong64 size)
 
 {
   void *pvVar1;
@@ -1068,7 +1071,7 @@ void * __cdecl HttpRequest::operator_new(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\httpheap.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(s_httpHeapIsInited)","%s");
   }
-  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_httpHeap,param_1,0x10,false);
+  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_httpHeap,size,0x10,false);
   Sys_LeaveCriticalSection(CRITSECT_HTTP_HEAP);
   if (pvVar1 == (void *)0x0) {
     Com_Printf(0,"HTTP Malloc: failed to allocate %zu bytes\n");
@@ -1088,10 +1091,10 @@ void * __cdecl HttpRequest::operator_new(ulong64 param_1)
 
 // 142823910  operator_delete  (xb3/httprequest.cpp:610)
 
-void __cdecl HttpRequest::operator_delete(void *param_1)
+void __cdecl HttpRequest::operator_delete(void *p_addr)
 
 {
-  HttpHeapFree(param_1);
+  HttpHeapFree(p_addr);
   return;
 }
 
@@ -1099,7 +1102,8 @@ void __cdecl HttpRequest::operator_delete(void *param_1)
 // 142823170  HttpRequest  (xb3/httprequest.cpp:624)
 
 HttpRequest * __thiscall
-HttpRequest::HttpRequest(HttpRequest *this,wchar_t *param_1,ulong64 param_2,int param_3)
+HttpRequest::HttpRequest
+          (HttpRequest *this,wchar_t *pAppBuffer,ulong64 AppBufferLength,int XContractType)
 
 {
   IXMLHTTPRequest2 *pIVar1;
@@ -1116,10 +1120,10 @@ HttpRequest::HttpRequest(HttpRequest *this,wchar_t *param_1,ulong64 param_2,int 
   (this->m_pHttpCallback).ptr_ = (HttpCallback *)0x0;
   (this->m_requestStream).ptr_ = (RequestStream *)0x0;
   (this->m_sequentialStream).ptr_ = (ISequentialStream *)0x0;
-  this->m_XContractType = param_3;
+  this->m_XContractType = XContractType;
   pIVar1 = (this->m_pXHR).ptr_;
-  local_res10 = param_1;
-  local_res18[0] = param_2;
+  local_res10 = pAppBuffer;
+  local_res18[0] = AppBufferLength;
   if (pIVar1 != (IXMLHTTPRequest2 *)0x0) {
     (this->m_pXHR).ptr_ = (IXMLHTTPRequest2 *)0x0;
     (**(code **)((longlong)*pIVar1 + 0x10))();
@@ -1204,12 +1208,12 @@ void __thiscall HttpRequest::~HttpRequest(HttpRequest *this)
 // 142824BB0  Open  (xb3/httprequest.cpp:659)
 
 T_HRESULT __thiscall
-HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,User *param_3)
+HttpRequest::Open(HttpRequest *this,wchar_t *verb,wchar_t *url,User *currentUser)
 
 {
   T_HRESULT TVar1;
   
-  TVar1 = Open(this,param_1,param_2,(char *)0x0,0,false,param_3);
+  TVar1 = Open(this,verb,url,(char *)0x0,0,false,currentUser);
   return TVar1;
 }
 
@@ -1217,13 +1221,13 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,User *para
 // 142824BE0  Open  (xb3/httprequest.cpp:672)
 
 undefined4 __thiscall
-HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *param_3,uint param_4,
-                 User *param_5)
+HttpRequest::Open(HttpRequest *this,wchar_t *verb,wchar_t *url,char *data,uint dataLength,
+                 User *currentUser)
 
 {
   T_HRESULT TVar1;
   
-  TVar1 = Open(this,param_1,param_2,param_3,param_4,false,param_5);
+  TVar1 = Open(this,verb,url,data,dataLength,false,currentUser);
   return TVar1;
 }
 
@@ -1231,12 +1235,13 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
 // 142825A70  Open  (xb3/httprequest.cpp:685)
 
 undefined4 __thiscall
-HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,bool param_3,User *param_4)
+HttpRequest::Open(HttpRequest *this,wchar_t *verb,wchar_t *url,bool ignoreCacheAndETag,
+                 User *currentUser)
 
 {
   T_HRESULT TVar1;
   
-  TVar1 = Open(this,param_1,param_2,(char *)0x0,0,param_3,param_4);
+  TVar1 = Open(this,verb,url,(char *)0x0,0,ignoreCacheAndETag,currentUser);
   return TVar1;
 }
 
@@ -1249,12 +1254,12 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,bool param
 undefined4 __thiscall
 HttpRequest::RequestAuthToken
           (HttpRequest *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *param_3,
-          char *param_4,uint param_5,
-          basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *param_6,
-          User *param_7)
+          basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *httpMethod,
+          basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *url,
+          basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>
+          *authTokenHeaderString,char *data,uint dataLength,
+          basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *AuthTokenOut,
+          User *currentUser)
 
 {
   bool bVar1;
@@ -1294,9 +1299,9 @@ HttpRequest::RequestAuthToken
   
   local_78 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_138;
-  local_c8 = param_6;
+  local_c8 = AuthTokenOut;
   local_e8 = (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *)
-             param_7;
+             currentUser;
   pAVar9 = (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *)
            0x0;
   local_d8 = (Array<unsigned_char,1> *)((ulonglong)local_d8 & 0xffffffff00000000);
@@ -1305,14 +1310,14 @@ HttpRequest::RequestAuthToken
   local_b8 = (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *)
              0x0;
   local_d0 = this;
-  local_b0 = param_1;
-  local_a8 = param_2;
-  local_58 = param_1;
-  local_50 = param_3;
-  local_48 = param_2;
+  local_b0 = httpMethod;
+  local_a8 = url;
+  local_58 = httpMethod;
+  local_50 = authTokenHeaderString;
+  local_48 = url;
   local_f0 = Platform::Details::Heap::Allocate(0x58,0x88);
   pAVar6 = pAVar9;
-  if (param_4 == (char *)0x0) {
+  if (data == (char *)0x0) {
     pAVar5 = (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *)
              Platform::Array<unsigned_char,1>::Array<unsigned_char,1>
                        ((Array<unsigned_char,1> *)local_f0,(uchar *)"",1);
@@ -1341,7 +1346,7 @@ HttpRequest::RequestAuthToken
   else {
     pAVar5 = (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *)
              Platform::Array<unsigned_char,1>::Array<unsigned_char,1>
-                       ((Array<unsigned_char,1> *)local_f0,(uchar *)param_4,param_5);
+                       ((Array<unsigned_char,1> *)local_f0,(uchar *)data,dataLength);
     local_f0 = pAVar5;
     if (pAVar5 != (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__>
                    *)0x0) {
@@ -1366,20 +1371,19 @@ HttpRequest::RequestAuthToken
   }
   local_f0 = (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *)
              0x0;
-  pbVar10 = param_3;
-  if (7 < *(ulonglong *)&param_3->field_0x18) {
+  pbVar10 = authTokenHeaderString;
+  if (7 < *(ulonglong *)&authTokenHeaderString->field_0x18) {
     pbVar10 = *(basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> **)
-               param_3;
+               authTokenHeaderString;
   }
   local_d8 = (Array<unsigned_char,1> *)Platform::String::String((String *)0x0,(wchar_t *)pbVar10);
   local_f0 = (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *)
              0x0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    param_2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> **)
-               param_2;
+  if (7 < *(ulonglong *)&url->field_0x18) {
+    url = *(basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> **)url;
   }
   local_70 = (String *)local_d8;
-  pSVar7 = Platform::String::String((String *)0x0,(wchar_t *)param_2);
+  pSVar7 = Platform::String::String((String *)0x0,(wchar_t *)url);
   local_f0 = (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *)
              0x0;
   pbVar10 = local_b0;
@@ -1524,12 +1528,12 @@ HttpRequest::RequestAuthToken
   *(undefined8 *)&pbVar3->field_0x10 = 0;
   *(undefined8 *)&pbVar3->field_0x18 = 7;
   *(undefined2 *)pbVar3 = 0;
-  if (7 < *(ulonglong *)&param_3->field_0x18) {
-    HttpHeapFree(*(void **)param_3);
+  if (7 < *(ulonglong *)&authTokenHeaderString->field_0x18) {
+    HttpHeapFree(*(void **)authTokenHeaderString);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
+  *(undefined8 *)&authTokenHeaderString->field_0x10 = 0;
+  *(undefined8 *)&authTokenHeaderString->field_0x18 = 7;
+  *(undefined2 *)authTokenHeaderString = 0;
   return uVar2;
 }
 
@@ -1538,8 +1542,9 @@ HttpRequest::RequestAuthToken
 
 void __thiscall
 <lambda_d739ad2abf72538a023998f430cc57bb>::operator()
-          (void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_1,
-          AsyncStatus param_2)
+          (void *this,
+          IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *operation,
+          AsyncStatus status)
 
 {
   GetTokenAndSignatureResult *pGVar1;
@@ -1554,39 +1559,39 @@ void __thiscall
   GetTokenAndSignatureResult *pGVar7;
   String *pSVar8;
   void *pvVar9;
-  wchar_t *pwVar10;
-  char *pcVar11;
-  ulonglong uVar12;
+  wchar_t *_Ptr;
+  char *fmt;
+  ulonglong uVar10;
   undefined4 local_res18 [2];
   GetTokenAndSignatureResult *local_res20;
   
-  if (param_2 == Completed) {
+  if (status == Completed) {
     _Dst = (undefined8 *)**(undefined8 **)((longlong)this + 8);
     pGVar7 = Windows::Foundation::
              IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>::GetResults
-                       (param_1);
+                       (operation);
     pSVar8 = Windows::Xbox::System::IGetTokenAndSignatureResult::Token::get(pGVar7);
     uVar5 = __Platform_WindowsGetStringLen(pSVar8);
-    uVar12 = (ulonglong)uVar5 + 8;
+    uVar10 = (ulonglong)uVar5 + 8;
     uVar2 = _Dst[2];
-    if (uVar2 <= uVar12) {
+    if (uVar2 <= uVar10) {
       uVar3 = _Dst[3];
-      if (uVar3 != uVar12) {
-        if (uVar3 < uVar12) {
+      if (uVar3 != uVar10) {
+        if (uVar3 < uVar10) {
           local_res20 = (GetTokenAndSignatureResult *)0x7ffffffffffffffe;
-          if (0x7ffffffffffffffe - uVar2 < uVar12 - uVar2) {
+          if (0x7ffffffffffffffe - uVar2 < uVar10 - uVar2) {
                     /* WARNING: Subroutine does not return */
             std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::_Xlen()
             ;
           }
           if ((uVar3 <= 0x7ffffffffffffffe - (uVar3 >> 1)) &&
              (pGVar1 = (GetTokenAndSignatureResult *)((uVar3 >> 1) + uVar3),
-             local_res20 = (GetTokenAndSignatureResult *)(uVar12 | 7),
-             (GetTokenAndSignatureResult *)(uVar12 | 7) < pGVar1)) {
+             local_res20 = (GetTokenAndSignatureResult *)(uVar10 | 7),
+             (GetTokenAndSignatureResult *)(uVar10 | 7) < pGVar1)) {
             local_res20 = pGVar1;
           }
           pvVar9 = HttpHeapMalloc((longlong)local_res20 * 2 + 2);
-          _Dst[2] = uVar12;
+          _Dst[2] = uVar10;
           _Dst[3] = local_res20;
           _Size = uVar2 * 2 + 2;
           if (uVar3 < 8) {
@@ -1602,7 +1607,7 @@ void __thiscall
             _Dst[2] = uVar2;
           }
         }
-        else if ((uVar12 < 8) && (7 < uVar3)) {
+        else if ((uVar10 < 8) && (7 < uVar3)) {
           pvVar9 = (void *)*_Dst;
           memcpy(_Dst,pvVar9,uVar2 * 2 + 2);
           HttpHeapFree(pvVar9);
@@ -1616,13 +1621,13 @@ void __thiscall
     }
     pGVar7 = Windows::Foundation::
              IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>::GetResults
-                       (param_1);
+                       (operation);
     local_res20 = pGVar7;
     pSVar8 = Windows::Xbox::System::IGetTokenAndSignatureResult::Token::get(pGVar7);
-    pwVar10 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar8,0);
+    _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar8,0);
     std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
               ((basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
-               **(undefined8 **)((longlong)this + 8),pwVar10);
+               **(undefined8 **)((longlong)this + 8),_Ptr);
     __Platform_WindowsDeleteString(pSVar8);
     if (pGVar7 != (GetTokenAndSignatureResult *)0x0) {
       (**(code **)(*(longlong *)pGVar7 + 0x10))(pGVar7);
@@ -1637,10 +1642,10 @@ void __thiscall
   else {
     **(undefined1 **)((longlong)this + 0x18) = 0;
     local_res20 = (GetTokenAndSignatureResult *)0x0;
-    if ((param_1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
-       (iVar6 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
-       iVar6 < 0)) {
+    if ((operation != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0)
+       && (iVar6 = (*(code *)**(undefined8 **)operation)
+                             (operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
+          iVar6 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar6);
     }
@@ -1654,14 +1659,14 @@ void __thiscall
     **(undefined4 **)((longlong)this + 0x10) = local_res18[0];
     (**(code **)(*(longlong *)pGVar7 + 0x10))(pGVar7);
     if (**(int **)((longlong)this + 0x10) == -0x7822fff5) {
-      pcVar11 = 
+      fmt = 
       "Auth Error: 0x%x - Permission or auth issue with this account or Title for the service you are trying to call. Also verify that you have set the Sandbox via xbconfig\n"
       ;
     }
     else {
-      pcVar11 = "Auth Error: 0x%x\n";
+      fmt = "Auth Error: 0x%x\n";
     }
-    Com_Printf(0x19,pcVar11);
+    Com_Printf(0x19,fmt);
   }
   return;
 }
@@ -1713,8 +1718,8 @@ undefined * `HttpRequest::RequestAuthToken'::__l1::catch_36(undefined8 param_1,l
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *param_3,uint param_4,
-                 bool param_5,User *param_6)
+HttpRequest::Open(HttpRequest *this,wchar_t *verb,wchar_t *url,char *data,uint dataLength,
+                 bool ignoreCacheAndETag,User *currentUser)
 
 {
   char cVar1;
@@ -1726,15 +1731,15 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
   int iVar7;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
   *p_Var8;
-  String *pSVar9;
+  String *srcRef;
+  basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *pbVar9;
   basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *pbVar10;
-  basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *pbVar11;
-  basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *pbVar12;
-  RequestStream *pRVar13;
-  size_t sVar14;
+  basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *httpMethod;
+  RequestStream *pRVar11;
+  size_t sVar12;
   char *_Dst;
-  RequestStream *pRVar15;
-  ulong64 uVar16;
+  RequestStream *pRVar13;
+  ulong64 uVar14;
   undefined1 auStackY_738 [32];
   _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
   local_6f8;
@@ -1780,7 +1785,7 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
   
   local_6c8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_738;
-  local_6e0 = param_6;
+  local_6e0 = currentUser;
   local_6f8 = (_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
                )0x0;
   local_6c0 = HttpHeapMalloc(0x60);
@@ -1796,7 +1801,7 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
   local_5b0._24_8_ = 7;
   local_5b0._0_2_ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
-            (&local_5b0,param_2);
+            (&local_5b0,url);
   local_528._16_8_ = 0;
   local_528._24_8_ = 7;
   local_528._0_2_ = 0;
@@ -1810,10 +1815,9 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
   local_5d0._24_8_ = 7;
   local_5d0._0_2_ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
-            (&local_5d0,param_1);
+            (&local_5d0,verb);
   pIVar2 = (this->m_pXHR).ptr_;
-  iVar7 = (**(code **)((longlong)*pIVar2 + 0x18))
-                    (pIVar2,param_1,param_2,(this->m_pXHRCallback).ptr_);
+  iVar7 = (**(code **)((longlong)*pIVar2 + 0x18))(pIVar2,verb,url,(this->m_pXHRCallback).ptr_);
   if (-1 < iVar7) {
     p_Var8 = HttpHeapMalloc(0x60);
     p_Var8->_Left =
@@ -1832,12 +1836,12 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
     *(undefined2 *)&(p_Var8->_Myval).first = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
               (&(p_Var8->_Myval).first,L"User-Agent");
-    pbVar10 = &(p_Var8->_Myval).second;
+    pbVar9 = &(p_Var8->_Myval).second;
     *(undefined8 *)&(p_Var8->_Myval).second.field_0x10 = 0;
     *(undefined8 *)&(p_Var8->_Myval).second.field_0x18 = 7;
-    *(undefined2 *)pbVar10 = 0;
+    *(undefined2 *)pbVar9 = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
-              (pbVar10,USER_AGENT);
+              (pbVar9,USER_AGENT);
     std::
     _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
     ::
@@ -1860,12 +1864,12 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
     *(undefined2 *)&(p_Var8->_Myval).first = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
               (&(p_Var8->_Myval).first,L"Content-Type");
-    pbVar10 = &(p_Var8->_Myval).second;
+    pbVar9 = &(p_Var8->_Myval).second;
     *(undefined8 *)&(p_Var8->_Myval).second.field_0x10 = 0;
     *(undefined8 *)&(p_Var8->_Myval).second.field_0x18 = 7;
-    *(undefined2 *)pbVar10 = 0;
+    *(undefined2 *)pbVar9 = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
-              (pbVar10,L"application/json\r\n");
+              (pbVar9,L"application/json\r\n");
     std::
     _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
     ::
@@ -1874,12 +1878,12 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
     swprintf(local_498,0x20,L"%d\r\n");
     std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
               (&local_548,local_498);
-    pbVar10 = &local_548;
+    pbVar9 = &local_548;
     if (7 < (ulonglong)local_548._24_8_) {
-      pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
-                CONCAT62(local_548._2_6_,local_548._0_2_);
+      pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
+               CONCAT62(local_548._2_6_,local_548._0_2_);
     }
-    local_6b8 = pbVar10;
+    local_6b8 = pbVar9;
     p_Var8 = HttpHeapMalloc(0x60);
     p_Var8->_Left =
          (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
@@ -1897,18 +1901,18 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
     *(undefined2 *)&(p_Var8->_Myval).first = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
               (&(p_Var8->_Myval).first,L"x-xbl-contract-version");
-    pbVar11 = &(p_Var8->_Myval).second;
+    pbVar10 = &(p_Var8->_Myval).second;
     *(undefined8 *)&(p_Var8->_Myval).second.field_0x10 = 0;
     *(undefined8 *)&(p_Var8->_Myval).second.field_0x18 = 7;
-    *(undefined2 *)pbVar11 = 0;
+    *(undefined2 *)pbVar10 = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
-              (pbVar11,(wchar_t *)pbVar10);
+              (pbVar10,(wchar_t *)pbVar9);
     std::
     _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
     ::
     _Insert_nohint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>_*>
               (&local_6f8,&local_680,false,&p_Var8->_Myval,p_Var8);
-    if (param_5) {
+    if (ignoreCacheAndETag) {
       p_Var8 = HttpHeapMalloc(0x60);
       p_Var8->_Left =
            (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
@@ -1926,12 +1930,12 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
       *(undefined2 *)&(p_Var8->_Myval).first = 0;
       std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
                 (&(p_Var8->_Myval).first,L"If-Modified-Since");
-      pbVar10 = &(p_Var8->_Myval).second;
+      pbVar9 = &(p_Var8->_Myval).second;
       *(undefined8 *)&(p_Var8->_Myval).second.field_0x10 = 0;
       *(undefined8 *)&(p_Var8->_Myval).second.field_0x18 = 7;
-      *(undefined2 *)pbVar10 = 0;
+      *(undefined2 *)pbVar9 = 0;
       std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
-                (pbVar10,L"Sat, 29 Oct 1994 19:43:31 GMT\r\n");
+                (pbVar9,L"Sat, 29 Oct 1994 19:43:31 GMT\r\n");
       std::
       _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
       ::
@@ -1993,34 +1997,34 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
                 (&local_568,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
                  (puVar3 + 8));
+      pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
+               local_588;
+      if (7 < local_570) {
+        pbVar9 = local_588[0];
+      }
+      std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::append
+                (&local_5f0,(wchar_t *)pbVar9,local_578);
+      std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::append
+                (&local_5f0,L": ",2);
+      pbVar9 = &local_568;
+      if (7 < (ulonglong)local_568._24_8_) {
+        pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
+                 CONCAT62(local_568._2_6_,local_568._0_2_);
+      }
+      std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::append
+                (&local_5f0,(wchar_t *)pbVar9,local_568._16_8_);
+      pIVar2 = (this->m_pXHR).ptr_;
+      pbVar9 = &local_568;
+      if (7 < (ulonglong)local_568._24_8_) {
+        pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
+                 CONCAT62(local_568._2_6_,local_568._0_2_);
+      }
       pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
                 local_588;
       if (7 < local_570) {
         pbVar10 = local_588[0];
       }
-      std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::append
-                (&local_5f0,(wchar_t *)pbVar10,local_578);
-      std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::append
-                (&local_5f0,L": ",2);
-      pbVar10 = &local_568;
-      if (7 < (ulonglong)local_568._24_8_) {
-        pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
-                  CONCAT62(local_568._2_6_,local_568._0_2_);
-      }
-      std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::append
-                (&local_5f0,(wchar_t *)pbVar10,local_568._16_8_);
-      pIVar2 = (this->m_pXHR).ptr_;
-      pbVar10 = &local_568;
-      if (7 < (ulonglong)local_568._24_8_) {
-        pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
-                  CONCAT62(local_568._2_6_,local_568._0_2_);
-      }
-      pbVar11 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
-                local_588;
-      if (7 < local_570) {
-        pbVar11 = local_588[0];
-      }
-      iVar7 = (**(code **)((longlong)*pIVar2 + 0x48))(pIVar2,pbVar11,pbVar10);
+      iVar7 = (**(code **)((longlong)*pIVar2 + 0x48))(pIVar2,pbVar10,pbVar9);
       if (iVar7 < 0) {
         if (7 < (ulonglong)local_568._24_8_) {
           HttpHeapFree((void *)CONCAT62(local_568._2_6_,local_568._0_2_));
@@ -2064,72 +2068,72 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
         }
       }
     }
-    pRVar15 = (RequestStream *)0x0;
+    pRVar13 = (RequestStream *)0x0;
     local_6e8 = (String *)0x0;
-    pbVar10 = &local_5d0;
+    pbVar9 = &local_5d0;
     if (7 < (ulonglong)local_5d0._24_8_) {
-      pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
-                CONCAT62(local_5d0._2_6_,local_5d0._0_2_);
+      pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
+               CONCAT62(local_5d0._2_6_,local_5d0._0_2_);
     }
-    local_6e8 = Platform::String::String((String *)0x0,(wchar_t *)pbVar10);
+    local_6e8 = Platform::String::String((String *)0x0,(wchar_t *)pbVar9);
     ConvertPlatformStringToCharArray(local_6e8,local_4c0,0x20);
     __Platform_WindowsDeleteString();
     local_6e8 = (String *)0x0;
-    pbVar10 = &local_5b0;
+    pbVar9 = &local_5b0;
     if (7 < (ulonglong)local_5b0._24_8_) {
-      pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
-                CONCAT62(local_5b0._2_6_,local_5b0._0_2_);
+      pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
+               CONCAT62(local_5b0._2_6_,local_5b0._0_2_);
     }
-    local_6e8 = Platform::String::String((String *)0x0,(wchar_t *)pbVar10);
+    local_6e8 = Platform::String::String((String *)0x0,(wchar_t *)pbVar9);
     ConvertPlatformStringToCharArray(local_6e8,local_258,0x200);
     __Platform_WindowsDeleteString();
     local_6e8 = (String *)0x0;
-    pbVar10 = &local_5f0;
+    pbVar9 = &local_5f0;
     if (7 < (ulonglong)local_5f0._24_8_) {
-      pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
-                CONCAT62(local_5f0._2_6_,local_5f0._0_2_);
+      pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
+               CONCAT62(local_5f0._2_6_,local_5f0._0_2_);
     }
-    pSVar9 = Platform::String::String((String *)0x0,(wchar_t *)pbVar10);
-    local_6e8 = pSVar9;
-    ConvertPlatformStringToCharArray(pSVar9,local_458,0x200);
-    __Platform_WindowsDeleteString(pSVar9);
+    srcRef = Platform::String::String((String *)0x0,(wchar_t *)pbVar9);
+    local_6e8 = srcRef;
+    ConvertPlatformStringToCharArray(srcRef,local_458,0x200);
+    __Platform_WindowsDeleteString(srcRef);
     Com_Printf(0x19,"HttpRequest::Open - making %s request to URL [%s]\nheaders=[%s]\n");
     local_6e8 = (String *)&local_650;
+    pbVar9 = std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::
+             basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>
+                       (&local_650,&local_5f0);
+    local_6d8 = &local_630;
     pbVar10 = std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::
               basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>
-                        (&local_650,&local_5f0);
-    local_6d8 = &local_630;
-    pbVar11 = std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::
-              basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>
                         (&local_630,&local_5b0);
-    pbVar12 = std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::
-              basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>
-                        (&local_610,&local_5d0);
-    iVar7 = RequestAuthToken(this,pbVar12,pbVar11,pbVar10,param_3,param_4,&local_528,local_6e0);
+    httpMethod = std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::
+                 basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>
+                           (&local_610,&local_5d0);
+    iVar7 = RequestAuthToken(this,httpMethod,pbVar10,pbVar9,data,dataLength,&local_528,local_6e0);
     if (-1 < iVar7) {
       pIVar2 = (this->m_pXHR).ptr_;
-      pbVar10 = &local_528;
+      pbVar9 = &local_528;
       if (7 < (ulonglong)local_528._24_8_) {
-        pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
-                  CONCAT62(local_528._2_6_,local_528._0_2_);
+        pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *)
+                 CONCAT62(local_528._2_6_,local_528._0_2_);
       }
-      iVar7 = (**(code **)((longlong)*pIVar2 + 0x48))(pIVar2,L"Authorization",pbVar10);
+      iVar7 = (**(code **)((longlong)*pIVar2 + 0x48))(pIVar2,L"Authorization",pbVar9);
       if (-1 < iVar7) {
-        if (param_3 == (char *)0x0) {
-          uVar16 = 0;
-          pRVar15 = (RequestStream *)0x0;
+        if (data == (char *)0x0) {
+          uVar14 = 0;
+          pRVar13 = (RequestStream *)0x0;
         }
         else {
           local_6d0 = 0;
-          pRVar13 = HttpHeapMalloc(0x38);
-          if (pRVar13 != (RequestStream *)0x0) {
-            *(undefined4 *)((longlong)&pRVar13->_padding_ + 4) = 1;
-            pRVar13->_padding_ =
+          pRVar11 = HttpHeapMalloc(0x38);
+          if (pRVar11 != (RequestStream *)0x0) {
+            *(undefined4 *)((longlong)&pRVar11->_padding_ + 4) = 1;
+            pRVar11->_padding_ =
                  (longlong)
                  &Microsoft::WRL::
                   RuntimeClass<Microsoft::WRL::RuntimeClassFlags<2>,ISequentialStream,IDispatch,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
                   ::_vftable__for__ISequentialStream__;
-            pRVar13->_padding_ =
+            pRVar11->_padding_ =
                  (longlong)
                  &Microsoft::WRL::
                   RuntimeClass<Microsoft::WRL::RuntimeClassFlags<2>,ISequentialStream,IDispatch,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
@@ -2139,39 +2143,39 @@ HttpRequest::Open(HttpRequest *this,wchar_t *param_1,wchar_t *param_2,char *para
             if (Microsoft::WRL::Details::ModuleBase::module_ != (ModuleBase *)0x0) {
               (**(code **)((longlong)*Microsoft::WRL::Details::ModuleBase::module_ + 8))();
             }
-            pRVar13->_padding_ = (longlong)&RequestStream::_vftable__for__ISequentialStream__;
-            pRVar13->_padding_ =
+            pRVar11->_padding_ = (longlong)&RequestStream::_vftable__for__ISequentialStream__;
+            pRVar11->_padding_ =
                  (longlong)
                  &RequestStream::
                   _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<2>,Microsoft::WRL::Details::InterfaceList<IDispatch,Microsoft::WRL::Details::Nil>,1,0>__
             ;
-            pRVar13->m_cRef = 1;
-            pRVar13->m_buffer = (char *)0x0;
-            pRVar13->m_buffSize = 0;
+            pRVar11->m_cRef = 1;
+            pRVar11->m_buffer = (char *)0x0;
+            pRVar11->m_buffSize = 0;
+            pRVar11->m_buffSeekIndex = 0;
+            pRVar13 = pRVar11;
+          }
+          pRVar11 = (this->m_requestStream).ptr_;
+          (this->m_requestStream).ptr_ = pRVar13;
+          if (pRVar11 != (RequestStream *)0x0) {
+            (**(code **)(pRVar11->_padding_ + 0x10))();
+            pRVar13 = (this->m_requestStream).ptr_;
+          }
+          sVar12 = strnlen(data,0x200);
+          if ((uint)sVar12 < 0x200) {
+            pRVar13->m_buffSize = sVar12 & 0xffffffff;
             pRVar13->m_buffSeekIndex = 0;
-            pRVar15 = pRVar13;
-          }
-          pRVar13 = (this->m_requestStream).ptr_;
-          (this->m_requestStream).ptr_ = pRVar15;
-          if (pRVar13 != (RequestStream *)0x0) {
-            (**(code **)(pRVar13->_padding_ + 0x10))();
-            pRVar15 = (this->m_requestStream).ptr_;
-          }
-          sVar14 = strnlen(param_3,0x200);
-          if ((uint)sVar14 < 0x200) {
-            pRVar15->m_buffSize = sVar14 & 0xffffffff;
-            pRVar15->m_buffSeekIndex = 0;
-            _Dst = HttpHeapMalloc((ulonglong)((uint)sVar14 + 1));
-            pRVar15->m_buffer = _Dst;
+            _Dst = HttpHeapMalloc((ulonglong)((uint)sVar12 + 1));
+            pRVar13->m_buffer = _Dst;
             if (_Dst != (char *)0x0) {
-              strncpy_s(_Dst,pRVar15->m_buffSize + 1,param_3,pRVar15->m_buffSize);
+              strncpy_s(_Dst,pRVar13->m_buffSize + 1,data,pRVar13->m_buffSize);
             }
           }
-          pRVar15 = (this->m_requestStream).ptr_;
-          uVar16 = pRVar15->m_buffSize;
+          pRVar13 = (this->m_requestStream).ptr_;
+          uVar14 = pRVar13->m_buffSize;
         }
         pIVar2 = (this->m_pXHR).ptr_;
-        iVar7 = (**(code **)((longlong)*pIVar2 + 0x20))(pIVar2,pRVar15,uVar16);
+        iVar7 = (**(code **)((longlong)*pIVar2 + 0x20))(pIVar2,pRVar13,uVar14);
 LAB_142825510:
         if (-1 < iVar7) {
           Com_Printf(0x19,"IXMLHTTP: Opened request [%S] for \"%S\", result: %x\n");
@@ -2273,12 +2277,12 @@ LAB_142825510:
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_d739ad2abf72538a023998f430cc57bb>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_1,
-        AsyncStatus param_2)
+::Invoke(void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *<__args_0>
+        ,AsyncStatus <__args_1>)
 
 {
   <lambda_d739ad2abf72538a023998f430cc57bb>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -2392,7 +2396,7 @@ void __thiscall HttpRequest::CancelTransaction(HttpRequest *this)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void * __cdecl RequestStream::operator_new(ulong64 param_1)
+void * __cdecl RequestStream::operator_new(ulong64 size)
 
 {
   void *pvVar1;
@@ -2403,7 +2407,7 @@ void * __cdecl RequestStream::operator_new(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\httpheap.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(s_httpHeapIsInited)","%s");
   }
-  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_httpHeap,param_1,0x10,false);
+  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_httpHeap,size,0x10,false);
   Sys_LeaveCriticalSection(CRITSECT_HTTP_HEAP);
   if (pvVar1 == (void *)0x0) {
     Com_Printf(0,"HTTP Malloc: failed to allocate %zu bytes\n");
@@ -2423,26 +2427,26 @@ void * __cdecl RequestStream::operator_new(ulong64 param_1)
 
 // 1428238D0  operator_new  (xb3/httprequest.cpp:982)
 
-void * __cdecl RequestStream::operator_new(ulong64 param_1,void *param_2)
+void * __cdecl RequestStream::operator_new(ulong64 size,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
 // 142823940  operator_delete  (xb3/httprequest.cpp:988)
 
-void __cdecl RequestStream::operator_delete(void *param_1)
+void __cdecl RequestStream::operator_delete(void *p_addr)
 
 {
-  HttpHeapFree(param_1);
+  HttpHeapFree(p_addr);
   return;
 }
 
 
 // 142823930  operator_delete  (xb3/httprequest.cpp:993)
 
-void __cdecl RequestStream::operator_delete(void *param_1,void *param_2)
+void __cdecl RequestStream::operator_delete(void *ptr,void *p)
 
 {
   return;
@@ -2526,20 +2530,20 @@ void __thiscall RequestStream::~RequestStream(RequestStream *this)
 
 // 142825AB0  Open  (xb3/httprequest.cpp:1026)
 
-undefined4 __thiscall RequestStream::Open(RequestStream *this,char *param_1,ulong param_2)
+undefined4 __thiscall RequestStream::Open(RequestStream *this,char *psBuffer,ulong cbBufferSize)
 
 {
   char *_Dst;
   
-  if ((param_1 != (char *)0x0) && (param_2 < 0x200)) {
-    this->m_buffSize = (ulonglong)param_2;
+  if ((psBuffer != (char *)0x0) && (cbBufferSize < 0x200)) {
+    this->m_buffSize = (ulonglong)cbBufferSize;
     this->m_buffSeekIndex = 0;
-    _Dst = HttpHeapMalloc((ulonglong)(param_2 + 1));
+    _Dst = HttpHeapMalloc((ulonglong)(cbBufferSize + 1));
     this->m_buffer = _Dst;
     if (_Dst == (char *)0x0) {
       return 0x8007000e;
     }
-    strncpy_s(_Dst,this->m_buffSize + 1,param_1,this->m_buffSize);
+    strncpy_s(_Dst,this->m_buffSize + 1,psBuffer,this->m_buffSize);
     return 0;
   }
   return 0x80070057;
@@ -2549,28 +2553,28 @@ undefined4 __thiscall RequestStream::Open(RequestStream *this,char *param_1,ulon
 // 142822CF0  __abi_winrt_ptrto_array_assign<unsigned_char,1>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:1027)
 
 void * __cdecl
-__abi_winrt_ptrto_array_assign<unsigned_char,1>(void **param_1,Array<unsigned_char,1> *param_2)
+__abi_winrt_ptrto_array_assign<unsigned_char,1>(void **__ppTarget,Array<unsigned_char,1> *__arrArg)
 
 {
   Array<unsigned_char,1> *this;
   
-  if (param_2 != *param_1) {
-    if (param_2 != (Array<unsigned_char,1> *)0x0) {
-      if (*(char *)((longlong)&param_2->_padding_ + 4) == '\0') {
-        (**(code **)(param_2->_padding_ + 8))(param_2);
+  if (__arrArg != *__ppTarget) {
+    if (__arrArg != (Array<unsigned_char,1> *)0x0) {
+      if (*(char *)((longlong)&__arrArg->_padding_ + 4) == '\0') {
+        (**(code **)(__arrArg->_padding_ + 8))(__arrArg);
       }
       else {
         this = Platform::Details::Heap::Allocate(0x58,0x88);
-        param_2 = Platform::Array<unsigned_char,1>::Array<unsigned_char,1>
-                            (this,(uchar *)param_2->_padding_,(uint)param_2->_padding_);
+        __arrArg = Platform::Array<unsigned_char,1>::Array<unsigned_char,1>
+                             (this,(uchar *)__arrArg->_padding_,(uint)__arrArg->_padding_);
       }
     }
-    if (*param_1 != (longlong *)0x0) {
-      (**(code **)(*(longlong *)*param_1 + 0x10))();
+    if (*__ppTarget != (longlong *)0x0) {
+      (**(code **)(*(longlong *)*__ppTarget + 0x10))();
     }
-    *param_1 = param_2;
+    *__ppTarget = __arrArg;
   }
-  return param_2;
+  return __arrArg;
 }
 
 
@@ -2586,24 +2590,24 @@ ulong64 __thiscall RequestStream::Size(RequestStream *this)
 // 142825DA0  Read  (xb3/httprequest.cpp:1067)
 
 undefined4 __thiscall
-RequestStream::Read(RequestStream *this,void *param_1,ulong param_2,ulong *param_3)
+RequestStream::Read(RequestStream *this,void *pv,ulong cb,ulong *pcbNumReadBytes)
 
 {
   char *pcVar1;
   undefined4 uVar2;
   
   uVar2 = 0;
-  if (param_1 == (void *)0x0) {
+  if (pv == (void *)0x0) {
     return 0x80070057;
   }
   pcVar1 = this->m_buffer;
-  *param_3 = 0;
-  if (param_2 != 0) {
+  *pcbNumReadBytes = 0;
+  if (cb != 0) {
     while (this->m_buffSeekIndex != this->m_buffSize) {
-      *(char *)((ulonglong)*param_3 + (longlong)param_1) = pcVar1[this->m_buffSeekIndex];
+      *(char *)((ulonglong)*pcbNumReadBytes + (longlong)pv) = pcVar1[this->m_buffSeekIndex];
       this->m_buffSeekIndex = this->m_buffSeekIndex + 1;
-      *param_3 = *param_3 + 1;
-      if (param_2 <= *param_3) {
+      *pcbNumReadBytes = *pcbNumReadBytes + 1;
+      if (cb <= *pcbNumReadBytes) {
         return 0;
       }
     }
@@ -2615,8 +2619,7 @@ RequestStream::Read(RequestStream *this,void *param_1,ulong param_2,ulong *param
 
 // 142826A20  Write  (xb3/httprequest.cpp:1100)
 
-undefined4 __thiscall
-RequestStream::Write(RequestStream *this,void *param_1,ulong param_2,ulong *param_3)
+undefined4 __thiscall RequestStream::Write(RequestStream *this,void *pv,ulong cb,ulong *pcbWritten)
 
 {
   return 0x80004001;
@@ -2626,7 +2629,7 @@ RequestStream::Write(RequestStream *this,void *param_1,ulong param_2,ulong *para
 // 142825CA0  QueryInterface  (xb3/httprequest.cpp:1114)
 
 undefined4 __thiscall
-RequestStream::QueryInterface(RequestStream *this,_GUID *param_1,void **param_2)
+RequestStream::QueryInterface(RequestStream *this,_GUID *riid,void **ppvObject)
 
 {
   longlong lVar1;
@@ -2634,22 +2637,22 @@ RequestStream::QueryInterface(RequestStream *this,_GUID *param_1,void **param_2)
   longlong lVar3;
   longlong *plVar4;
   
-  if (param_2 == (void **)0x0) {
+  if (ppvObject == (void **)0x0) {
     return 0x80070057;
   }
-  *param_2 = (void *)0x0;
-  lVar1._0_4_ = param_1->Data1;
-  lVar1._4_2_ = param_1->Data2;
-  lVar1._6_2_ = param_1->Data3;
-  if (((lVar1 != 0) || (*&param_1->Data4 != (uchar  [8])0x46000000000000c0)) &&
-     ((lVar2._0_4_ = param_1->Data1, lVar2._4_2_ = param_1->Data2, lVar2._6_2_ = param_1->Data3,
-      lVar2 != 0x20400 || (*&param_1->Data4 != (uchar  [8])0x46000000000000c0)))) {
-    lVar3._0_4_ = param_1->Data1;
-    lVar3._4_2_ = param_1->Data2;
-    lVar3._6_2_ = param_1->Data3;
-    if ((lVar3 == 0x11ce2a1c0c733a30) && (*&param_1->Data4 == (uchar  [8])0x3d774400aa00e5ad)) {
+  *ppvObject = (void *)0x0;
+  lVar1._0_4_ = riid->Data1;
+  lVar1._4_2_ = riid->Data2;
+  lVar1._6_2_ = riid->Data3;
+  if (((lVar1 != 0) || (*&riid->Data4 != (uchar  [8])0x46000000000000c0)) &&
+     ((lVar2._0_4_ = riid->Data1, lVar2._4_2_ = riid->Data2, lVar2._6_2_ = riid->Data3,
+      lVar2 != 0x20400 || (*&riid->Data4 != (uchar  [8])0x46000000000000c0)))) {
+    lVar3._0_4_ = riid->Data1;
+    lVar3._4_2_ = riid->Data2;
+    lVar3._6_2_ = riid->Data3;
+    if ((lVar3 == 0x11ce2a1c0c733a30) && (*&riid->Data4 == (uchar  [8])0x3d774400aa00e5ad)) {
       (**(code **)(this->_padding_ + 8))();
-      *param_2 = this;
+      *ppvObject = this;
       return 0;
     }
     return 0x80004002;
@@ -2659,7 +2662,7 @@ RequestStream::QueryInterface(RequestStream *this,_GUID *param_1,void **param_2)
     plVar4 = (longlong *)0x0;
   }
   (**(code **)(this->_padding_ + 8))();
-  *param_2 = plVar4;
+  *ppvObject = plVar4;
   return 0;
 }
 
@@ -2705,11 +2708,11 @@ ulong __thiscall RequestStream::Release(RequestStream *this)
 
 // 142824590  GetTypeInfoCount  (xb3/httprequest.cpp:1184)
 
-undefined4 __thiscall RequestStream::GetTypeInfoCount(RequestStream *this,uint *param_1)
+undefined4 __thiscall RequestStream::GetTypeInfoCount(RequestStream *this,uint *pctinfo)
 
 {
-  if (param_1 != (uint *)0x0) {
-    *param_1 = 0;
+  if (pctinfo != (uint *)0x0) {
+    *pctinfo = 0;
   }
   return 0x80004001;
 }
@@ -2718,11 +2721,11 @@ undefined4 __thiscall RequestStream::GetTypeInfoCount(RequestStream *this,uint *
 // 142824570  GetTypeInfo  (xb3/httprequest.cpp:1200)
 
 undefined4 __thiscall
-RequestStream::GetTypeInfo(RequestStream *this,uint param_1,ulong param_2,ITypeInfo **param_3)
+RequestStream::GetTypeInfo(RequestStream *this,uint iTInfo,ulong lcid,ITypeInfo **ppTInfo)
 
 {
-  if (param_3 != (ITypeInfo **)0x0) {
-    *param_3 = (ITypeInfo *)0x0;
+  if (ppTInfo != (ITypeInfo **)0x0) {
+    *ppTInfo = (ITypeInfo *)0x0;
   }
   return 0x80004001;
 }
@@ -2732,8 +2735,8 @@ RequestStream::GetTypeInfo(RequestStream *this,uint param_1,ulong param_2,ITypeI
 
 undefined4 __thiscall
 RequestStream::GetIDsOfNames
-          (RequestStream *this,_GUID *param_1,wchar_t **param_2,uint param_3,ulong param_4,
-          long *param_5)
+          (RequestStream *this,_GUID *riid,wchar_t **rgszNames,uint cNames,ulong lcid,long *rgDispId
+          )
 
 {
   return 0x80020006;
@@ -2744,8 +2747,8 @@ RequestStream::GetIDsOfNames
 
 undefined4 __thiscall
 RequestStream::Invoke
-          (RequestStream *this,long param_1,_GUID *param_2,ulong param_3,ushort param_4,
-          tagDISPPARAMS *param_5,tagVARIANT *param_6,tagEXCEPINFO *param_7,uint *param_8)
+          (RequestStream *this,long dispIdMember,_GUID *riid,ulong lcid,ushort wFlags,
+          tagDISPPARAMS *pDispParams,tagVARIANT *pVarResult,tagEXCEPINFO *pExcepInfo,uint *puArgErr)
 
 {
   return 0;
@@ -2760,9 +2763,9 @@ std::
 _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
 ::erase(_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
         *this,_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-              param_1,
+              _First,
        _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-       param_2)
+       _Last)
 
 {
   char cVar1;
@@ -2774,17 +2777,16 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLH
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
   _Var5;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-  *p_Var6;
+  *p_addr;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-  _Var7;
+  _Var6;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
   in_R9;
   
   _Var2 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
             *)this;
-  if ((param_2 ==
-       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-         *)_Var2) && (in_R9 == _Var2)) {
+  if ((_Last == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
+                  *)_Var2) && (in_R9 == _Var2)) {
     _Erase(this,*(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
                   **)((longlong)_Var2 + 8));
     *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
@@ -2794,24 +2796,24 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLH
     *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
       *)(*(longlong *)this + 0x10) = _Var2;
     *(undefined8 *)&this->field_0x8 = 0;
-    *(undefined8 *)param_1 = **(undefined8 **)this;
+    *(undefined8 *)_First = **(undefined8 **)this;
   }
   else {
-    while (param_2 != in_R9) {
+    while (_Last != in_R9) {
       _Var2 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                *)((longlong)param_2 + 0x10);
+                *)((longlong)_Last + 0x10);
       if (*(char *)((longlong)_Var2 + 0x19) == '\0') {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
                             *)_Var2 + 0x19);
-        _Var7 = _Var2;
+        _Var6 = _Var2;
         _Var4 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
                   *)_Var2;
         while (cVar1 == '\0') {
           cVar1 = *(char *)((longlong)
                             *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
                               *)_Var4 + 0x19);
-          _Var7 = _Var4;
+          _Var6 = _Var4;
           _Var4 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
                     *)_Var4;
         }
@@ -2819,19 +2821,19 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLH
       else {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                            *)((longlong)param_2 + 8) + 0x19);
+                            *)((longlong)_Last + 8) + 0x19);
         _Var5 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                  *)((longlong)param_2 + 8);
-        _Var4 = param_2;
-        while ((_Var7 = _Var5, cVar1 == '\0' &&
+                  *)((longlong)_Last + 8);
+        _Var4 = _Last;
+        while ((_Var6 = _Var5, cVar1 == '\0' &&
                (_Var4 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                           *)((longlong)_Var7 + 0x10)))) {
+                           *)((longlong)_Var6 + 0x10)))) {
           cVar1 = *(char *)((longlong)
                             *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                              *)((longlong)_Var7 + 8) + 0x19);
+                              *)((longlong)_Var6 + 8) + 0x19);
           _Var5 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                    *)((longlong)_Var7 + 8);
-          _Var4 = _Var7;
+                    *)((longlong)_Var6 + 8);
+          _Var4 = _Var6;
         }
       }
       if (*(char *)((longlong)_Var2 + 0x19) == '\0') {
@@ -2845,10 +2847,10 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLH
       else {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                            *)((longlong)param_2 + 8) + 0x19);
+                            *)((longlong)_Last + 8) + 0x19);
         _Var4 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                  *)((longlong)param_2 + 8);
-        _Var2 = param_2;
+                  *)((longlong)_Last + 8);
+        _Var2 = _Last;
         while ((_Var5 = _Var4, cVar1 == '\0' &&
                (_Var2 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
                            *)((longlong)_Var5 + 0x10)))) {
@@ -2860,29 +2862,29 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLH
           _Var2 = _Var5;
         }
       }
-      p_Var6 = _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>
+      p_addr = _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>
                ::_Extract((_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>
-                           *)this,param_2);
-      if (7 < *(ulonglong *)&(p_Var6->_Myval).second.field_0x18) {
-        HttpHeapFree(*(void **)&(p_Var6->_Myval).second);
+                           *)this,_Last);
+      if (7 < *(ulonglong *)&(p_addr->_Myval).second.field_0x18) {
+        HttpHeapFree(*(void **)&(p_addr->_Myval).second);
       }
-      *(undefined8 *)&(p_Var6->_Myval).second.field_0x10 = 0;
-      *(undefined8 *)&(p_Var6->_Myval).second.field_0x18 = 7;
-      *(undefined2 *)&(p_Var6->_Myval).second = 0;
-      if (7 < *(ulonglong *)&(p_Var6->_Myval).first.field_0x18) {
-        HttpHeapFree(*(void **)&(p_Var6->_Myval).first);
+      *(undefined8 *)&(p_addr->_Myval).second.field_0x10 = 0;
+      *(undefined8 *)&(p_addr->_Myval).second.field_0x18 = 7;
+      *(undefined2 *)&(p_addr->_Myval).second = 0;
+      if (7 < *(ulonglong *)&(p_addr->_Myval).first.field_0x18) {
+        HttpHeapFree(*(void **)&(p_addr->_Myval).first);
       }
-      *(undefined8 *)&(p_Var6->_Myval).first.field_0x10 = 0;
-      *(undefined8 *)&(p_Var6->_Myval).first.field_0x18 = 7;
-      *(undefined2 *)&(p_Var6->_Myval).first = 0;
-      HttpHeapFree(p_Var6);
-      param_2 = _Var7;
+      *(undefined8 *)&(p_addr->_Myval).first.field_0x10 = 0;
+      *(undefined8 *)&(p_addr->_Myval).first.field_0x18 = 7;
+      *(undefined2 *)&(p_addr->_Myval).first = 0;
+      HttpHeapFree(p_addr);
+      _Last = _Var6;
     }
     *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-      *)param_1 = param_2;
+      *)_First = _Last;
   }
   return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-          )param_1;
+          )_First;
 }
 
 
@@ -2892,7 +2894,7 @@ undefined4 __thiscall
 Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<ISequentialStream,Microsoft::WRL::Details::InterfaceList<IDispatch,Microsoft::WRL::Details::Nil>_>,Microsoft::WRL::RuntimeClassFlags<2>,1,0,1>
 ::QueryInterface(RuntimeClass<Microsoft::WRL::Details::InterfaceList<ISequentialStream,Microsoft::WRL::Details::InterfaceList<IDispatch,Microsoft::WRL::Details::Nil>_>,Microsoft::WRL::RuntimeClassFlags<2>,1,0,1>
-                 *this,_GUID *param_1,void **param_2)
+                 *this,_GUID *riid,void **ppvObject)
 
 {
   longlong lVar1;
@@ -2901,24 +2903,24 @@ RuntimeClass<Microsoft::WRL::Details::InterfaceList<ISequentialStream,Microsoft:
   undefined4 uVar4;
   
   uVar4 = 0;
-  *param_2 = (void *)0x0;
-  lVar1._0_4_ = param_1->Data1;
-  lVar1._4_2_ = param_1->Data2;
-  lVar1._6_2_ = param_1->Data3;
-  if ((lVar1 == 0) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) {
-    *param_2 = this;
+  *ppvObject = (void *)0x0;
+  lVar1._0_4_ = riid->Data1;
+  lVar1._4_2_ = riid->Data2;
+  lVar1._6_2_ = riid->Data3;
+  if ((lVar1 == 0) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+    *ppvObject = this;
     (**(code **)(this->_padding_ + 8))();
   }
   else {
-    lVar2._0_4_ = param_1->Data1;
-    lVar2._4_2_ = param_1->Data2;
-    lVar2._6_2_ = param_1->Data3;
-    if (((lVar2 == 0x11ce2a1c0c733a30) && (*(longlong *)param_1->Data4 == 0x3d774400aa00e5ad)) ||
+    lVar2._0_4_ = riid->Data1;
+    lVar2._4_2_ = riid->Data2;
+    lVar2._6_2_ = riid->Data3;
+    if (((lVar2 == 0x11ce2a1c0c733a30) && (*(longlong *)riid->Data4 == 0x3d774400aa00e5ad)) ||
        ((this = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ISequentialStream,Microsoft::WRL::Details::InterfaceList<IDispatch,Microsoft::WRL::Details::Nil>_>,Microsoft::WRL::RuntimeClassFlags<2>,1,0,1>
-                 *)&this->_padding_, lVar3._0_4_ = param_1->Data1, lVar3._4_2_ = param_1->Data2,
-        lVar3._6_2_ = param_1->Data3, lVar3 == 0x20400 &&
-        (*(longlong *)param_1->Data4 == 0x46000000000000c0)))) {
-      *param_2 = this;
+                 *)&this->_padding_, lVar3._0_4_ = riid->Data1, lVar3._4_2_ = riid->Data2,
+        lVar3._6_2_ = riid->Data3, lVar3 == 0x20400 &&
+        (*(longlong *)riid->Data4 == 0x46000000000000c0)))) {
+      *ppvObject = this;
       (**(code **)(this->_padding_ + 8))();
     }
     else {
@@ -2935,7 +2937,7 @@ undefined4 __thiscall
 Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<IXMLHTTPRequest2Callback,Microsoft::WRL::Details::Nil>,Microsoft::WRL::RuntimeClassFlags<2>,1,0,1>
 ::QueryInterface(RuntimeClass<Microsoft::WRL::Details::InterfaceList<IXMLHTTPRequest2Callback,Microsoft::WRL::Details::Nil>,Microsoft::WRL::RuntimeClassFlags<2>,1,0,1>
-                 *this,_GUID *param_1,void **param_2)
+                 *this,_GUID *riid,void **ppvObject)
 
 {
   longlong lVar1;
@@ -2943,20 +2945,20 @@ RuntimeClass<Microsoft::WRL::Details::InterfaceList<IXMLHTTPRequest2Callback,Mic
   undefined4 uVar3;
   
   uVar3 = 0;
-  *param_2 = (void *)0x0;
-  lVar1._0_4_ = param_1->Data1;
-  lVar1._4_2_ = param_1->Data2;
-  lVar1._6_2_ = param_1->Data3;
-  if ((lVar1 == 0) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) {
-    *param_2 = this;
+  *ppvObject = (void *)0x0;
+  lVar1._0_4_ = riid->Data1;
+  lVar1._4_2_ = riid->Data2;
+  lVar1._6_2_ = riid->Data3;
+  if ((lVar1 == 0) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+    *ppvObject = this;
     (**(code **)(this->_padding_ + 8))();
   }
   else {
-    lVar2._0_4_ = param_1->Data1;
-    lVar2._4_2_ = param_1->Data2;
-    lVar2._6_2_ = param_1->Data3;
-    if ((lVar2 == 0x40dee321a44a9299) && (*(longlong *)param_1->Data4 == 0x629166411b346688)) {
-      *param_2 = this;
+    lVar2._0_4_ = riid->Data1;
+    lVar2._4_2_ = riid->Data2;
+    lVar2._6_2_ = riid->Data3;
+    if ((lVar2 == 0x40dee321a44a9299) && (*(longlong *)riid->Data4 == 0x629166411b346688)) {
+      *ppvObject = this;
       (**(code **)(this->_padding_ + 8))();
     }
     else {
@@ -3114,22 +3116,22 @@ std::
 _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
 ::_Destroy_if_node(_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
                    *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-                         *param_1)
+                         *_Newnode)
 
 {
-  if (7 < *(ulonglong *)&(param_1->_Myval).second.field_0x18) {
-    HttpHeapFree(*(void **)&(param_1->_Myval).second);
+  if (7 < *(ulonglong *)&(_Newnode->_Myval).second.field_0x18) {
+    HttpHeapFree(*(void **)&(_Newnode->_Myval).second);
   }
-  *(undefined8 *)&(param_1->_Myval).second.field_0x10 = 0;
-  *(undefined8 *)&(param_1->_Myval).second.field_0x18 = 7;
-  *(undefined2 *)&(param_1->_Myval).second = 0;
-  if (7 < *(ulonglong *)&(param_1->_Myval).first.field_0x18) {
-    HttpHeapFree(*(void **)&(param_1->_Myval).first);
+  *(undefined8 *)&(_Newnode->_Myval).second.field_0x10 = 0;
+  *(undefined8 *)&(_Newnode->_Myval).second.field_0x18 = 7;
+  *(undefined2 *)&(_Newnode->_Myval).second = 0;
+  if (7 < *(ulonglong *)&(_Newnode->_Myval).first.field_0x18) {
+    HttpHeapFree(*(void **)&(_Newnode->_Myval).first);
   }
-  *(undefined8 *)&(param_1->_Myval).first.field_0x10 = 0;
-  *(undefined8 *)&(param_1->_Myval).first.field_0x18 = 7;
-  *(undefined2 *)&(param_1->_Myval).first = 0;
-  HttpHeapFree(param_1);
+  *(undefined8 *)&(_Newnode->_Myval).first.field_0x10 = 0;
+  *(undefined8 *)&(_Newnode->_Myval).first.field_0x18 = 7;
+  *(undefined2 *)&(_Newnode->_Myval).first = 0;
+  HttpHeapFree(_Newnode);
   return;
 }
 
@@ -3165,17 +3167,17 @@ _Insert_nohint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STL
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
   _Var10;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-  _Var11;
-  uint uVar12;
+  _Val;
+  uint uVar11;
   undefined7 in_register_00000081;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-  *p_Var13;
+  *_Wherenode;
   
   _Var7 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
             *)this;
-  p_Var13 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-             *)CONCAT71(in_register_00000081,1);
-  _Var11 = _Var7;
+  _Wherenode = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
+                *)CONCAT71(in_register_00000081,1);
+  _Val = _Var7;
   if (*(char *)((longlong)
                 *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
                   *)((longlong)_Var7 + 8) + 0x19) == '\0') {
@@ -3183,15 +3185,15 @@ _Insert_nohint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STL
     _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
                *)((longlong)_Var7 + 8);
     do {
-      _Var11 = _Var10;
-      puVar6 = (ushort *)((longlong)_Var11 + 0x20);
+      _Val = _Var10;
+      puVar6 = (ushort *)((longlong)_Val + 0x20);
       if (param_1) {
         ppVar8 = param_2;
         if (7 < uVar4) {
           ppVar8 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
                      **)&param_2->first;
         }
-        if (7 < (ulonglong)*(undefined8 *)((longlong)_Var11 + 0x38)) {
+        if (7 < (ulonglong)*(undefined8 *)((longlong)_Val + 0x38)) {
           puVar6 = *(ushort **)puVar6;
         }
         lVar9 = (longlong)ppVar8 - (longlong)puVar6;
@@ -3199,15 +3201,15 @@ _Insert_nohint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STL
           uVar2 = *puVar6;
           uVar3 = *(ushort *)((longlong)puVar6 + lVar9);
           if (uVar2 != uVar3) {
-            uVar12 = ~(-(uint)(uVar2 < uVar3) | 1);
+            uVar11 = ~(-(uint)(uVar2 < uVar3) | 1);
             goto LAB_14282299e;
           }
           puVar6 = puVar6 + 1;
         } while (uVar2 != 0);
-        uVar12 = 0xffffffff;
+        uVar11 = 0xffffffff;
       }
       else {
-        if (7 < (ulonglong)*(undefined8 *)((longlong)_Var11 + 0x38)) {
+        if (7 < (ulonglong)*(undefined8 *)((longlong)_Val + 0x38)) {
           puVar6 = *(ushort **)puVar6;
         }
         ppVar8 = param_2;
@@ -3220,48 +3222,47 @@ _Insert_nohint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STL
           uVar2 = *(ushort *)&ppVar8->first;
           uVar3 = *(ushort *)((longlong)ppVar8 + lVar9);
           if (uVar2 != uVar3) {
-            uVar12 = -(uint)(uVar2 < uVar3) | 1;
+            uVar11 = -(uint)(uVar2 < uVar3) | 1;
             goto LAB_14282299e;
           }
           ppVar8 = (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
                     *)&(ppVar8->first).field_0x2;
         } while (uVar2 != 0);
-        uVar12 = 0;
+        uVar11 = 0;
       }
 LAB_14282299e:
-      p_Var13 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-                 *)(ulonglong)(uVar12 >> 0x1f);
-      if ((int)uVar12 < 0) {
+      _Wherenode = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
+                    *)(ulonglong)(uVar11 >> 0x1f);
+      if ((int)uVar11 < 0) {
         _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                   *)_Var11;
+                   *)_Val;
       }
       else {
         _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                   *)((longlong)_Var11 + 0x10);
+                   *)((longlong)_Val + 0x10);
       }
     } while (*(char *)((longlong)_Var10 + 0x19) == '\0');
   }
-  _Var10 = _Var11;
-  if ((char)p_Var13 != '\0') {
-    if (_Var11 == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                    *)_Var7) {
+  _Var10 = _Val;
+  if ((char)_Wherenode != '\0') {
+    if (_Val == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
+                  *)_Var7) {
       _Var7 = _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>_*>
                         (this,true,
                          (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-                          *)CONCAT71((int7)((ulonglong)p_Var13 >> 8),1),
+                          *)CONCAT71((int7)((ulonglong)_Wherenode >> 8),1),
                          (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
-                          *)_Var11,
-                         (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-                          *)param_2);
+                          *)_Val,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
+                                  *)param_2);
       __return_storage_ptr__->second = true;
       __return_storage_ptr__->first =
            *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
              *)_Var7;
       return __return_storage_ptr__;
     }
-    if (*(char *)((longlong)_Var11 + 0x19) == '\0') {
+    if (*(char *)((longlong)_Val + 0x19) == '\0') {
       _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                 *)_Var11;
+                 *)_Val;
       if (*(char *)((longlong)_Var10 + 0x19) == '\0') {
         cVar1 = *(char *)((longlong)
                           *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
@@ -3280,10 +3281,10 @@ LAB_14282299e:
       else {
         cVar1 = *(char *)((longlong)
                           *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                            *)((longlong)_Var11 + 8) + 0x19);
+                            *)((longlong)_Val + 8) + 0x19);
         _Var7 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                  *)((longlong)_Var11 + 8);
-        _Var10 = _Var11;
+                  *)((longlong)_Val + 8);
+        _Var10 = _Val;
         while ((_Var5 = _Var7, cVar1 == '\0' &&
                (_Var10 == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
                             *)_Var5))) {
@@ -3301,7 +3302,7 @@ LAB_14282299e:
     }
     else {
       _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
-                 *)((longlong)_Var11 + 0x10);
+                 *)((longlong)_Val + 0x10);
     }
   }
   puVar6 = (ushort *)((longlong)_Var10 + 0x20);
@@ -3316,17 +3317,16 @@ LAB_14282299e:
   lVar9 = (longlong)ppVar8 - (longlong)puVar6;
   do {
     uVar2 = *puVar6;
-    uVar12 = (uint)*(ushort *)((longlong)puVar6 + lVar9);
-    if (uVar2 != uVar12) break;
+    uVar11 = (uint)*(ushort *)((longlong)puVar6 + lVar9);
+    if (uVar2 != uVar11) break;
     puVar6 = puVar6 + 1;
-  } while (uVar12 != 0);
-  if ((int)(uVar2 - uVar12) < 0) {
+  } while (uVar11 != 0);
+  if ((int)(uVar2 - uVar11) < 0) {
     _Var7 = _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>_*>
-                      (this,true,p_Var13,
+                      (this,true,_Wherenode,
                        (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
-                        *)_Var11,
-                       (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-                        *)param_2);
+                        *)_Val,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
+                                *)param_2);
     __return_storage_ptr__->second = true;
     __return_storage_ptr__->first =
          *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>_>_>
@@ -3350,12 +3350,12 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLH
 ::
 _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>_*>
           (_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
-           *this,bool param_1,
+           *this,bool _Addleft,
           _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-          *param_2,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
-                   *param_3,
-          _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-          *param_4)
+          *_Wherenode,
+          pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
+          *_Val,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
+                *_Node)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
@@ -3381,7 +3381,7 @@ _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeap
   *in_stack_00000030;
   
   _Var7._1_7_ = in_register_00000011;
-  _Var7._0_1_ = param_1;
+  _Var7._0_1_ = _Addleft;
   if (0x2aaaaaaaaaaaaa8 < *(ulonglong *)&this->field_0x8) {
     _Destroy_if_node(this,in_stack_00000030);
     _Xlength_error("map/set<T> too long");
@@ -3390,10 +3390,9 @@ _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeap
   *(ulonglong *)&this->field_0x8 = *(ulonglong *)&this->field_0x8 + 1;
   in_stack_00000030->_Parent =
        (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-        *)param_3;
-  if (param_3 ==
-      *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
-        **)this) {
+        *)_Val;
+  if (_Val == *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
+                **)this) {
     *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
       **)&((*(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
               **)this)->first).field_0x8 = in_stack_00000030;
@@ -3401,22 +3400,20 @@ _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeap
     lVar3 = *(longlong *)this;
   }
   else {
-    if ((char)param_2 != '\0') {
+    if ((char)_Wherenode != '\0') {
       *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-        **)&param_3->first = in_stack_00000030;
-      if (param_3 ==
-          (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
-           *)**(longlong **)this) {
+        **)&_Val->first = in_stack_00000030;
+      if (_Val == (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
+                   *)**(longlong **)this) {
         **(longlong **)this = (longlong)in_stack_00000030;
       }
       goto LAB_14282262f;
     }
     *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-      **)&(param_3->first).field_0x10 = in_stack_00000030;
+      **)&(_Val->first).field_0x10 = in_stack_00000030;
     lVar3 = *(longlong *)this;
-    if (param_3 !=
-        *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
-          **)(lVar3 + 0x10)) goto LAB_14282262f;
+    if (_Val != *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>
+                  **)(lVar3 + 0x10)) goto LAB_14282262f;
   }
   *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
     **)(lVar3 + 0x10) = in_stack_00000030;
@@ -3548,7 +3545,7 @@ LAB_1428227d5:
 
 // 142822DA0  sprintf_s<1024>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/stdio.h:1850)
 
-int __cdecl sprintf_s<1024>(char (*param_1) [1024],char *param_2)
+int __cdecl sprintf_s<1024>(char (*_Buffer) [1024],char *_Format)
 
 {
   int iVar1;
@@ -3556,7 +3553,7 @@ int __cdecl sprintf_s<1024>(char (*param_1) [1024],char *param_2)
   undefined1 local_res18 [16];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf_s(*puVar2,param_1,0x400,param_2,0,local_res18);
+  iVar1 = __stdio_common_vsprintf_s(*puVar2,_Buffer,0x400,_Format,0,local_res18);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -3620,31 +3617,31 @@ std::
 _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
 ::_Erase(_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>,ltstr,STLHeapAllocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>_>,0>_>
          *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
-               *param_1)
+               *_Rootnode)
 
 {
   char cVar1;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>_>,void_*>
   *p_Var2;
   
-  cVar1 = param_1->_Isnil;
+  cVar1 = _Rootnode->_Isnil;
   while (cVar1 == '\0') {
-    _Erase(this,param_1->_Right);
-    p_Var2 = param_1->_Left;
-    if (7 < *(ulonglong *)&(param_1->_Myval).second.field_0x18) {
-      HttpHeapFree(*(void **)&(param_1->_Myval).second);
+    _Erase(this,_Rootnode->_Right);
+    p_Var2 = _Rootnode->_Left;
+    if (7 < *(ulonglong *)&(_Rootnode->_Myval).second.field_0x18) {
+      HttpHeapFree(*(void **)&(_Rootnode->_Myval).second);
     }
-    *(undefined8 *)&(param_1->_Myval).second.field_0x10 = 0;
-    *(undefined8 *)&(param_1->_Myval).second.field_0x18 = 7;
-    *(undefined2 *)&(param_1->_Myval).second = 0;
-    if (7 < *(ulonglong *)&(param_1->_Myval).first.field_0x18) {
-      HttpHeapFree(*(void **)&(param_1->_Myval).first);
+    *(undefined8 *)&(_Rootnode->_Myval).second.field_0x10 = 0;
+    *(undefined8 *)&(_Rootnode->_Myval).second.field_0x18 = 7;
+    *(undefined2 *)&(_Rootnode->_Myval).second = 0;
+    if (7 < *(ulonglong *)&(_Rootnode->_Myval).first.field_0x18) {
+      HttpHeapFree(*(void **)&(_Rootnode->_Myval).first);
     }
-    *(undefined8 *)&(param_1->_Myval).first.field_0x10 = 0;
-    *(undefined8 *)&(param_1->_Myval).first.field_0x18 = 7;
-    *(undefined2 *)&(param_1->_Myval).first = 0;
-    HttpHeapFree(param_1);
-    param_1 = p_Var2;
+    *(undefined8 *)&(_Rootnode->_Myval).first.field_0x10 = 0;
+    *(undefined8 *)&(_Rootnode->_Myval).first.field_0x18 = 7;
+    *(undefined2 *)&(_Rootnode->_Myval).first = 0;
+    HttpHeapFree(_Rootnode);
+    _Rootnode = p_Var2;
     cVar1 = p_Var2->_Isnil;
   }
   return;
@@ -3655,53 +3652,53 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,STLH
 
 void __cdecl
 Platform::Details::__abi_array_copy_to_and_release<unsigned_char,1>
-          (Array<unsigned_char,1> *param_1,void **param_2,uint *param_3)
+          (Array<unsigned_char,1> *__arrArg,void **__destArg,uint *__sizeArg)
 
 {
   code *pcVar1;
   uchar *puVar2;
   
-  if (param_1 == (Array<unsigned_char,1> *)0x0) {
-    *param_2 = (void *)0x0;
-    *param_3 = 0;
+  if (__arrArg == (Array<unsigned_char,1> *)0x0) {
+    *__destArg = (void *)0x0;
+    *__sizeArg = 0;
     return;
   }
-  if ((param_2 == (void **)0x0) || (param_3 == (uint *)0x0)) {
+  if ((__destArg == (void **)0x0) || (__sizeArg == (uint *)0x0)) {
     __abi_WinRTraiseNullReferenceException();
     pcVar1 = (code *)swi(3);
     (*pcVar1)();
     return;
   }
-  if ((int)param_1->_padding_ == 0) {
-    *param_2 = (void *)0x0;
-    *param_3 = 0;
+  if ((int)__arrArg->_padding_ == 0) {
+    *__destArg = (void *)0x0;
+    *__sizeArg = 0;
                     /* WARNING: Could not recover jumptable at 0x000142822bda. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))(param_1);
+    (**(code **)(__arrArg->_padding_ + 0x10))(__arrArg);
     return;
   }
-  if (param_1->_padding_ != 0) {
-    if (((*(char *)((longlong)&param_1->_padding_ + 4) == '\0') && (param_1->_padding_ != 0)) &&
-       (*(int *)(param_1->_padding_ + 0xc) == 1)) {
-      *param_2 = (void *)param_1->_padding_;
-      *param_3 = (uint)param_1->_padding_;
-      *(undefined4 *)&param_1->_padding_ = 0;
-      *(undefined1 *)((longlong)&param_1->_padding_ + 4) = 0;
-      param_1->_padding_ = 0;
+  if (__arrArg->_padding_ != 0) {
+    if (((*(char *)((longlong)&__arrArg->_padding_ + 4) == '\0') && (__arrArg->_padding_ != 0)) &&
+       (*(int *)(__arrArg->_padding_ + 0xc) == 1)) {
+      *__destArg = (void *)__arrArg->_padding_;
+      *__sizeArg = (uint)__arrArg->_padding_;
+      *(undefined4 *)&__arrArg->_padding_ = 0;
+      *(undefined1 *)((longlong)&__arrArg->_padding_ + 4) = 0;
+      __arrArg->_padding_ = 0;
                     /* WARNING: Could not recover jumptable at 0x000142822c32. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (**(code **)(param_1->_padding_ + 0x10))(param_1);
+      (**(code **)(__arrArg->_padding_ + 0x10))(__arrArg);
       return;
     }
-    if ((*(char *)((longlong)&param_1->_padding_ + 4) != '\0') ||
-       ((param_1->_padding_ != 0 && (1 < *(int *)(param_1->_padding_ + 0xc))))) {
+    if ((*(char *)((longlong)&__arrArg->_padding_ + 4) != '\0') ||
+       ((__arrArg->_padding_ != 0 && (1 < *(int *)(__arrArg->_padding_ + 0xc))))) {
       puVar2 = WriteOnlyArray<unsigned_char,1>::AllocateAndCopyElements
-                         ((uchar *)param_1->_padding_,(uint)param_1->_padding_);
-      *param_2 = puVar2;
-      *param_3 = (uint)param_1->_padding_;
+                         ((uchar *)__arrArg->_padding_,(uint)__arrArg->_padding_);
+      *__destArg = puVar2;
+      *__sizeArg = (uint)__arrArg->_padding_;
                     /* WARNING: Could not recover jumptable at 0x000142822c7a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (**(code **)(param_1->_padding_ + 0x10))(param_1);
+      (**(code **)(__arrArg->_padding_ + 0x10))(__arrArg);
       return;
     }
   }
@@ -3716,13 +3713,13 @@ Platform::Details::__abi_array_copy_to_and_release<unsigned_char,1>
 
 uchar * __cdecl
 Platform::Details::__abi_array_to_raw<unsigned_char,unsigned_char,1>
-          (Array<unsigned_char,1> *param_1)
+          (Array<unsigned_char,1> *__arrArg)
 
 {
-  if (param_1 == (Array<unsigned_char,1> *)0x0) {
+  if (__arrArg == (Array<unsigned_char,1> *)0x0) {
     return (uchar *)0x0;
   }
-  return (uchar *)param_1->_padding_;
+  return (uchar *)__arrArg->_padding_;
 }
 
 
@@ -3732,7 +3729,7 @@ basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> * __t
 std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::
 basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>
           (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *_Right)
 
 {
   ulonglong uVar1;
@@ -3742,14 +3739,13 @@ basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>
   
   *(undefined8 *)&this->field_0x10 = 0;
   *(undefined8 *)&this->field_0x18 = 0;
-  uVar1 = *(ulonglong *)&param_1->field_0x10;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> **)
-               param_1;
+  uVar1 = *(ulonglong *)&_Right->field_0x10;
+  if (7 < *(ulonglong *)&_Right->field_0x18) {
+    _Right = *(basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> **)_Right;
   }
   if (uVar1 < 8) {
-    uVar2 = *(undefined8 *)&param_1->field_0x8;
-    *(undefined8 *)this = *(undefined8 *)param_1;
+    uVar2 = *(undefined8 *)&_Right->field_0x8;
+    *(undefined8 *)this = *(undefined8 *)_Right;
     *(undefined8 *)&this->field_0x8 = uVar2;
     uVar3 = 7;
   }
@@ -3760,7 +3756,7 @@ basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>
     }
     _Dst = HttpHeapMalloc(uVar3 * 2 + 2);
     *(void **)this = _Dst;
-    memcpy(_Dst,param_1,uVar1 * 2 + 2);
+    memcpy(_Dst,_Right,uVar1 * 2 + 2);
   }
   *(ulonglong *)&this->field_0x10 = uVar1;
   *(ulonglong *)&this->field_0x18 = uVar3;
@@ -3773,7 +3769,7 @@ basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>
 
 undefined4 __cdecl
 Microsoft::WRL::Details::MakeAndInitialize<HttpCallback,HttpCallback,wchar_t_*_&,unsigned___int64_&>
-          (HttpCallback **param_1,wchar_t **param_2,ulong64 *param_3)
+          (HttpCallback **ppvObject,wchar_t **arg1,ulong64 *arg2)
 
 {
   ulong64 uVar1;
@@ -3783,7 +3779,7 @@ Microsoft::WRL::Details::MakeAndInitialize<HttpCallback,HttpCallback,wchar_t_*_&
   HttpCallback *pHVar5;
   HANDLE pvVar6;
   
-  *param_1 = (HttpCallback *)0x0;
+  *ppvObject = (HttpCallback *)0x0;
   pHVar5 = HttpHeapMalloc(0x70);
   if (pHVar5 == (HttpCallback *)0x0) {
     uVar3 = 0x8007000e;
@@ -3813,8 +3809,8 @@ Microsoft::WRL::Details::MakeAndInitialize<HttpCallback,HttpCallback,wchar_t_*_&
     pHVar5->m_remainingBytesForConversion[0] = '\0';
     pHVar5->m_remainingBytesForConversion[1] = '\0';
     pHVar5->m_remainingBytesForConversion[2] = '\0';
-    uVar1 = *param_3;
-    pwVar2 = *param_2;
+    uVar1 = *arg2;
+    pwVar2 = *arg1;
     pvVar6 = CreateEventExW((LPSECURITY_ATTRIBUTES)0x0,(LPCWSTR)0x0,1,0x1f0003);
     if (pvVar6 == (HANDLE)0x0) {
       DVar4 = GetLastError();
@@ -3835,7 +3831,7 @@ Microsoft::WRL::Details::MakeAndInitialize<HttpCallback,HttpCallback,wchar_t_*_&
       }
     }
     (**(code **)(pHVar5->_padding_ + 8))(pHVar5);
-    *param_1 = pHVar5;
+    *ppvObject = pHVar5;
     (**(code **)(pHVar5->_padding_ + 0x10))(pHVar5);
     uVar3 = 0;
   }
@@ -3848,7 +3844,7 @@ Microsoft::WRL::Details::MakeAndInitialize<HttpCallback,HttpCallback,wchar_t_*_&
 
 WriteOnlyArray<unsigned_char,1> * __thiscall
 Platform::WriteOnlyArray<unsigned_char,1>::WriteOnlyArray<unsigned_char,1>
-          (WriteOnlyArray<unsigned_char,1> *this,uchar *param_1,uint param_2)
+          (WriteOnlyArray<unsigned_char,1> *this,uchar *__dataArg,uint __sizeArg)
 
 {
   uchar *puVar1;
@@ -3867,10 +3863,10 @@ Platform::WriteOnlyArray<unsigned_char,1>::WriteOnlyArray<unsigned_char,1>
   this->__size = 0;
   this->__fastpassflag = false;
   this->__data = (uchar *)0x0;
-  if (param_2 != 0) {
-    puVar1 = AllocateAndCopyElements(param_1,param_2);
+  if (__sizeArg != 0) {
+    puVar1 = AllocateAndCopyElements(__dataArg,__sizeArg);
     this->__data = puVar1;
-    this->__size = param_2;
+    this->__size = __sizeArg;
   }
   return this;
 }
@@ -3897,20 +3893,19 @@ Platform::WriteOnlyArray<unsigned_char,1>::~WriteOnlyArray<unsigned_char,1>
 
 undefined4 __cdecl
 Microsoft::WRL::Details::MakeAndInitialize<HttpCallback,HttpCallback,wchar_t_*_&,unsigned___int64_&>
-          (ComPtrRef<Microsoft::WRL::ComPtr<HttpCallback>_> param_1,wchar_t **param_2,
-          ulong64 *param_3)
+          (ComPtrRef<Microsoft::WRL::ComPtr<HttpCallback>_> ppvObject,wchar_t **arg1,ulong64 *arg2)
 
 {
   longlong *plVar1;
   T_HRESULT TVar2;
   
-  plVar1 = *(longlong **)param_1;
+  plVar1 = *(longlong **)ppvObject;
   if (plVar1 != (longlong *)0x0) {
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)ppvObject = 0;
     (**(code **)(*plVar1 + 0x10))();
   }
   TVar2 = MakeAndInitialize<HttpCallback,HttpCallback,wchar_t_*_&,unsigned___int64_&>
-                    ((HttpCallback **)param_1,param_2,param_3);
+                    ((HttpCallback **)ppvObject,arg1,arg2);
   return TVar2;
 }
 
@@ -3918,7 +3913,7 @@ Microsoft::WRL::Details::MakeAndInitialize<HttpCallback,HttpCallback,wchar_t_*_&
 // 142823FB0  AllocateAndCopyElements  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:2332)
 
 uchar * __cdecl
-Platform::WriteOnlyArray<unsigned_char,1>::AllocateAndCopyElements(uchar *param_1,uint param_2)
+Platform::WriteOnlyArray<unsigned_char,1>::AllocateAndCopyElements(uchar *__srcArg,uint __countArg)
 
 {
   code *pcVar1;
@@ -3926,8 +3921,8 @@ Platform::WriteOnlyArray<unsigned_char,1>::AllocateAndCopyElements(uchar *param_
   uchar *puVar3;
   ulonglong cb;
   
-  cb = (ulonglong)param_2;
-  if (param_2 == 0) {
+  cb = (ulonglong)__countArg;
+  if (__countArg == 0) {
     puVar2 = (uchar *)0x0;
   }
   else {
@@ -3939,10 +3934,10 @@ Platform::WriteOnlyArray<unsigned_char,1>::AllocateAndCopyElements(uchar *param_
       return puVar2;
     }
     memset(puVar2,0,cb);
-    if (param_2 != 0) {
+    if (__countArg != 0) {
       puVar3 = puVar2;
       do {
-        *puVar3 = puVar3[(longlong)param_1 - (longlong)puVar2];
+        *puVar3 = puVar3[(longlong)__srcArg - (longlong)puVar2];
         puVar3 = puVar3 + 1;
         cb = cb - 1;
       } while (cb != 0);
@@ -3956,13 +3951,13 @@ Platform::WriteOnlyArray<unsigned_char,1>::AllocateAndCopyElements(uchar *param_
 
 Array<unsigned_char,1> * __thiscall
 Platform::Array<unsigned_char,1>::Array<unsigned_char,1>
-          (Array<unsigned_char,1> *this,uchar *param_1,uint param_2)
+          (Array<unsigned_char,1> *this,uchar *__dataArg,uint __sizeArg)
 
 {
   void *pvVar1;
   
   WriteOnlyArray<unsigned_char,1>::WriteOnlyArray<unsigned_char,1>
-            ((WriteOnlyArray<unsigned_char,1> *)&this->_padding_,param_1,param_2);
+            ((WriteOnlyArray<unsigned_char,1> *)&this->_padding_,__dataArg,__sizeArg);
   this->_padding_ = (longlong)vftable_for_Platform__Objects_Platform__IBoxArray<unsigned_char>_;
   this->_padding_ = (longlong)vftable_for_Platform__IValueType_;
   this->_padding_ = (longlong)vftable;
@@ -4032,7 +4027,7 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>:
 basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> * __thiscall
 std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::append
           (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *this,
-          wchar_t *param_1,ulong64 param_2)
+          wchar_t *_Ptr,ulong64 _Count)
 
 {
   ulonglong uVar1;
@@ -4048,12 +4043,12 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>:
   
   uVar3 = *(ulonglong *)&this->field_0x18;
   lVar4 = *(longlong *)&this->field_0x10;
-  if (uVar3 - lVar4 < param_2) {
-    if (0x7ffffffffffffffeU - lVar4 < param_2) {
+  if (uVar3 - lVar4 < _Count) {
+    if (0x7ffffffffffffffeU - lVar4 < _Count) {
                     /* WARNING: Subroutine does not return */
       _Xlen();
     }
-    uVar1 = lVar4 + param_2;
+    uVar1 = lVar4 + _Count;
     uVar5 = uVar1 | 7;
     uVar7 = 0x7ffffffffffffffe;
     if (((uVar5 < 0x7fffffffffffffff) && (uVar3 <= 0x7ffffffffffffffe - (uVar3 >> 1))) &&
@@ -4066,26 +4061,26 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>:
     _Size = lVar4 * 2;
     if (uVar3 < 8) {
       memcpy(_Dst,this,_Size);
-      memcpy((void *)(_Size + (longlong)_Dst),param_1,param_2 * 2);
+      memcpy((void *)(_Size + (longlong)_Dst),_Ptr,_Count * 2);
       *(undefined2 *)((longlong)_Dst + uVar1 * 2) = 0;
     }
     else {
       _Src = *(void **)this;
       memcpy(_Dst,_Src,_Size);
-      memcpy((void *)(_Size + (longlong)_Dst),param_1,param_2 * 2);
+      memcpy((void *)(_Size + (longlong)_Dst),_Ptr,_Count * 2);
       *(undefined2 *)((longlong)_Dst + uVar1 * 2) = 0;
       HttpHeapFree(_Src);
     }
     *(void **)this = _Dst;
   }
   else {
-    *(ulong64 *)&this->field_0x10 = lVar4 + param_2;
+    *(ulong64 *)&this->field_0x10 = lVar4 + _Count;
     pbVar6 = this;
     if (7 < uVar3) {
       pbVar6 = *(basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> **)this;
     }
-    memmove(&pbVar6->field_0x0 + lVar4 * 2,param_1,param_2 * 2);
-    *(undefined2 *)(&pbVar6->field_0x0 + (lVar4 + param_2) * 2) = 0;
+    memmove(&pbVar6->field_0x0 + lVar4 * 2,_Ptr,_Count * 2);
+    *(undefined2 *)(&pbVar6->field_0x0 + (lVar4 + _Count) * 2) = 0;
   }
   return this;
 }
@@ -4096,7 +4091,7 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>:
 basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> * __thiscall
 std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>::assign
           (basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_> *this,
-          wchar_t *param_1)
+          wchar_t *_Ptr)
 
 {
   ulonglong uVar1;
@@ -4112,7 +4107,7 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>:
   do {
     uVar6 = uVar5;
     uVar5 = uVar6 + 1;
-  } while (param_1[uVar5] != L'\0');
+  } while (_Ptr[uVar5] != L'\0');
   uVar2 = *(ulonglong *)&this->field_0x18;
   if (uVar2 < uVar5) {
     if (0x7ffffffffffffffe < uVar5) {
@@ -4128,7 +4123,7 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>:
     _Dst = HttpHeapMalloc(uVar6 * 2 + 2);
     *(ulonglong *)&this->field_0x10 = uVar5;
     *(ulonglong *)&this->field_0x18 = uVar6;
-    memcpy(_Dst,param_1,uVar5 * 2);
+    memcpy(_Dst,_Ptr,uVar5 * 2);
     *(undefined2 *)(uVar5 * 2 + (longlong)_Dst) = 0;
     if (7 < uVar2) {
       HttpHeapFree(*(void **)this);
@@ -4143,7 +4138,7 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,STLHeapAllocator<wchar_t>_>:
     }
     *(ulonglong *)&this->field_0x10 = uVar5;
     lVar3 = uVar6 * 2;
-    memmove(_Dst_00,param_1,lVar3 + 2);
+    memmove(_Dst_00,_Ptr,lVar3 + 2);
     *(undefined2 *)(&_Dst_00->field_0x2 + lVar3) = 0;
   }
   return this;
@@ -4255,7 +4250,8 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_d739ad2abf72538a023998f430cc57bb>_>
           (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *this
-          ,<lambda_d739ad2abf72538a023998f430cc57bb> *param_1,CallbackContext param_2,bool param_3)
+          ,<lambda_d739ad2abf72538a023998f430cc57bb> *__param0,CallbackContext __param_context,
+          bool __formal)
 
 {
   __abi_CaptureBase _Var1;
@@ -4277,17 +4273,18 @@ AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult
        (longlong)
        AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64>::
        vftable;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   (this->__capture).ptr = (__abi_CaptureBase *)&this->__capture;
   p_Var5 = Platform::Details::Heap::Allocate(0x28);
   if (p_Var5 != (__abi_CaptureBase *)0x0) {
-    _Var1 = (__abi_CaptureBase)param_1->__this;
-    _Var2 = (__abi_CaptureBase)param_1->AuthTokenOut;
-    _Var3 = (__abi_CaptureBase)param_1->hr;
-    _Var4 = (__abi_CaptureBase)param_1->isAsynchOpPending;
+    _Var1 = (__abi_CaptureBase)__param0->__this;
+    _Var2 = (__abi_CaptureBase)__param0->AuthTokenOut;
+    _Var3 = (__abi_CaptureBase)__param0->hr;
+    _Var4 = (__abi_CaptureBase)__param0->isAsynchOpPending;
     *p_Var5 = (__abi_CaptureBase)
               &Platform::Details::
                __abi_FunctorCapture<<lambda_d739ad2abf72538a023998f430cc57bb>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>_^,enum_Windows::Foundation::AsyncStatus>
@@ -4524,14 +4521,14 @@ ulong __thiscall RequestStream::AddRef_adjustor_8__(RequestStream *this)
 void __thiscall Windows::Foundation::IAsyncInfo::Close(IAsyncInfo *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x50))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x50))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4542,16 +4539,16 @@ void __thiscall Windows::Foundation::IAsyncInfo::Close(IAsyncInfo *this)
 
 IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Windows::Xbox::System::IUser::GetTokenAndSignatureAsync
-          (IUser *this,String *param_1,String *param_2,String *param_3,
-          Array<unsigned_char,1> *param_4)
+          (IUser *this,String *__param0,String *__param1,String *__param2,
+          Array<unsigned_char,1> *__param3)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x88))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x88))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
 }
@@ -4657,11 +4654,11 @@ void __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^>::Invoke
           (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *this
-          ,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_1,
-          AsyncStatus param_2)
+          ,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64>::
@@ -4671,10 +4668,10 @@ AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -4686,18 +4683,18 @@ void __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^>::__abi_IDelegate
 ::Invoke(__abi_IDelegate *this,
-        IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_1,
-        AsyncStatus param_2)
+        IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *__param0,
+        AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -5142,7 +5139,7 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^>::__abi_GetIids
           (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *this
-          ,ulong *param_1,Guid **param_2)
+          ,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -5162,7 +5159,7 @@ AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -5220,7 +5217,7 @@ __abi_GetIids_adjustor_16__
 
 long __thiscall
 Platform::Array<unsigned_char,1>::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -5262,7 +5259,7 @@ Platform::Array<unsigned_char,1>::[Platform::Object]::__abi_GetIids
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(4,param_1,&local_58,param_2);
+  lVar1 = __winRT::__getIids(4,__param0,&local_58,__param1);
   return lVar1;
 }
 
@@ -5418,7 +5415,7 @@ Platform::Array<unsigned_char,1>::[Platform::Object]::__abi_GetIids_adjustor_120
 
 long __thiscall
 Platform::WriteOnlyArray<unsigned_char,1>::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -5452,7 +5449,7 @@ Platform::WriteOnlyArray<unsigned_char,1>::[Platform::Object]::__abi_GetIids
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -5521,14 +5518,14 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 __abi_GetRuntimeClassName
           (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *this
-          ,HSTRING__ **param_1)
+          ,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Windows.Xbox.System.GetTokenAndSignatureResult>"
-                     ,99,param_1);
+                     ,99,__param0);
   return lVar1;
 }
 
@@ -5587,13 +5584,13 @@ __abi_GetRuntimeClassName_adjustor_16__
 
 long __thiscall
 Platform::Array<unsigned_char,1>::[Platform::Object]::__abi_GetRuntimeClassName
-          (void *this,HSTRING__ **param_1)
+          (void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.IReferenceArray`1<UInt8>",0x2b,param_1);
+                    (L"Windows.Foundation.IReferenceArray`1<UInt8>",0x2b,__param0);
   return lVar1;
 }
 
@@ -5753,12 +5750,12 @@ Platform::Array<unsigned_char,1>::[Platform::Object]::__abi_GetRuntimeClassName_
 
 long __thiscall
 Platform::WriteOnlyArray<unsigned_char,1>::[Platform::Object]::__abi_GetRuntimeClassName
-          (void *this,HSTRING__ **param_1)
+          (void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
-  lVar1 = __winRT::__windowsCreateString(L"Platform.?$WriteOnlyArray@E$00",0x1e,param_1);
+  lVar1 = __winRT::__windowsCreateString(L"Platform.?$WriteOnlyArray@E$00",0x1e,__param0);
   return lVar1;
 }
 
@@ -5826,10 +5823,10 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 __abi_GetTrustLevel(AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__>
-                    *this,__abi_TrustLevel *param_1)
+                    *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -5884,10 +5881,10 @@ __abi_GetTrustLevel_adjustor_16__
 
 long __thiscall
 Platform::Array<unsigned_char,1>::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -6040,10 +6037,10 @@ Platform::Array<unsigned_char,1>::[Platform::Object]::__abi_GetTrustLevel_adjust
 
 long __thiscall
 Platform::WriteOnlyArray<unsigned_char,1>::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -6109,7 +6106,7 @@ Platform::WriteOnlyArray<unsigned_char,1>::[Platform::Object]::__abi_GetTrustLev
 
 long __thiscall
 ___abi_Platform___IBoxArray_E____abi_get_Value__Q__IBoxArray_E_Platform____Array_E_00_2_UE_AAAJPEAIPEAPEAE_Z
-          (void *this,uint *param_1,uchar **param_2)
+          (void *this,uint *__abi_returnValue_length,uchar **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -6125,17 +6122,17 @@ ___abi_Platform___IBoxArray_E____abi_get_Value__Q__IBoxArray_E_Platform____Array
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
-  *param_2 = (uchar *)0x0;
+  *__abi_returnValue_length = 0;
+  *__abi_returnValue = (uchar *)0x0;
   plVar3 = (longlong *)(**(code **)(*(longlong *)this + 0x38))();
   if (plVar3 == (longlong *)0x0) {
-    *param_2 = (uchar *)0x0;
-    *param_1 = 0;
+    *__abi_returnValue = (uchar *)0x0;
+    *__abi_returnValue_length = 0;
   }
   else {
     if ((int)plVar3[9] == 0) {
-      *param_2 = (uchar *)0x0;
-      *param_1 = 0;
+      *__abi_returnValue = (uchar *)0x0;
+      *__abi_returnValue_length = 0;
     }
     else {
       plVar4 = plVar3;
@@ -6145,8 +6142,8 @@ ___abi_Platform___IBoxArray_E____abi_get_Value__Q__IBoxArray_E_Platform____Array
       }
       if (((*(char *)((longlong)plVar4 + 0x4c) == '\0') && (plVar4[0xb] != 0)) &&
          (*(int *)(plVar3[0xb] + 0xc) == 1)) {
-        *param_2 = (uchar *)plVar3[10];
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = (uchar *)plVar3[10];
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
         *(undefined4 *)(plVar3 + 9) = 0;
         *(undefined1 *)((longlong)plVar3 + 0x4c) = 0;
         plVar3[10] = 0;
@@ -6158,8 +6155,8 @@ ___abi_Platform___IBoxArray_E____abi_get_Value__Q__IBoxArray_E_Platform____Array
         }
         puVar5 = Platform::WriteOnlyArray<unsigned_char,1>::AllocateAndCopyElements
                            ((uchar *)plVar3[10],*(uint *)(plVar3 + 9));
-        *param_2 = puVar5;
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = puVar5;
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
       }
     }
     (**(code **)(*plVar3 + 0x10))(plVar3);
@@ -6173,7 +6170,7 @@ ___abi_Platform___IBoxArray_E____abi_get_Value__Q__IBoxArray_E_Platform____Array
 long __thiscall
 Platform::Array<unsigned_char,1>::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -6186,14 +6183,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -6243,7 +6240,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_112
 long __thiscall
 Platform::WriteOnlyArray<unsigned_char,1>::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -6256,9 +6253,9 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar3 = (IWeakReference *)(**(code **)(*(longlong *)((longlong)this + 0x18) + 0x20))();
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -6382,7 +6379,7 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 __abi_QueryInterface
           (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *this
-          ,Guid *param_1,void **param_2)
+          ,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -6401,32 +6398,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xe1ad0eb8 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5a781b01)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x23353d9d &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x3d9ccd3b)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xe1ad0eb8 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5a781b01)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x23353d9d &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x3d9ccd3b)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -6442,7 +6439,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -6503,7 +6500,7 @@ __abi_QueryInterface_adjustor_16__
 
 long __thiscall
 Platform::Array<unsigned_char,1>::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -6539,32 +6536,32 @@ Platform::Array<unsigned_char,1>::[Platform::Object]::__abi_QueryInterface
   void *pvVar31;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if ((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-        (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-        iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-       (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-       iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if ((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+        (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+        iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+       (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+       iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
       ((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x2af22683 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x56d03734)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x7397f15a &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == 0x19165dc8)))))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x56d03734)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x7397f15a &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == 0x19165dc8)))))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -6575,66 +6572,66 @@ Platform::Array<unsigned_char,1>::[Platform::Object]::__abi_QueryInterface
     }
   }
   else {
-    uVar2 = param_1->__a;
+    uVar2 = __param0->__a;
     if (((uVar2 != 0x4bd682dd) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40e97554)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x65829b9a ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x627ede4e)))) {
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40e97554)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x65829b9a ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x627ede4e)))) {
       if ((((uVar2 == 0x30d5a829) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x40267fa4)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x5bd7bb83)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x6156b152)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x40267fa4)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x5bd7bb83)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x6156b152)) {
         pvVar31 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x38) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0xc0 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x46000000)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0xc0 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x46000000)))) {
         pvVar31 = (void *)((longlong)this + 0x70);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x7c90c688) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x39f68a7d)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == 0x7e5610b0 &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == -0x515edfc1)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x39f68a7d)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == 0x7e5610b0 &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == -0x515edfc1)))) {
         pvVar31 = (void *)((longlong)this + 0x20);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if ((((uVar2 == 0xa667e337) &&
-           (iVar27._0_2_ = param_1->__b, iVar27._2_2_ = param_1->__c, iVar27 == 0x3120c2bb)) &&
-          (iVar28._0_1_ = param_1->__d, iVar28._1_1_ = param_1->__e, iVar28._2_1_ = param_1->__f,
-          iVar28._3_1_ = param_1->__g, iVar28 == 0x4a9bfcbd)) &&
-         (iVar29._0_1_ = param_1->__h, iVar29._1_1_ = param_1->__i, iVar29._2_1_ = param_1->__j,
-         iVar29._3_1_ = param_1->__k, iVar29 == -0x643bb784)) {
+           (iVar27._0_2_ = __param0->__b, iVar27._2_2_ = __param0->__c, iVar27 == 0x3120c2bb)) &&
+          (iVar28._0_1_ = __param0->__d, iVar28._1_1_ = __param0->__e, iVar28._2_1_ = __param0->__f,
+          iVar28._3_1_ = __param0->__g, iVar28 == 0x4a9bfcbd)) &&
+         (iVar29._0_1_ = __param0->__h, iVar29._1_1_ = __param0->__i, iVar29._2_1_ = __param0->__j,
+         iVar29._3_1_ = __param0->__k, iVar29 == -0x643bb784)) {
         pvVar31 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -6642,20 +6639,20 @@ Platform::Array<unsigned_char,1>::[Platform::Object]::__abi_QueryInterface
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar30 == 0) {
           return 0;
         }
       }
       lVar30 = WriteOnlyArray<unsigned_char,1>::[Platform::Object]::__abi_QueryInterface
-                         ((void *)((longlong)this + 0x20),param_1,param_2);
+                         ((void *)((longlong)this + 0x20),__param0,__param1);
       return lVar30;
     }
     pvVar31 = (void *)((longlong)this + 8);
     if (this == (void *)0x0) {
       pvVar31 = (void *)0x0;
     }
-    *param_2 = pvVar31;
+    *__param1 = pvVar31;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -6856,7 +6853,7 @@ Platform::Array<unsigned_char,1>::[Platform::Object]::__abi_QueryInterface_adjus
 
 long __thiscall
 Platform::WriteOnlyArray<unsigned_char,1>::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -6883,32 +6880,32 @@ Platform::WriteOnlyArray<unsigned_char,1>::[Platform::Object]::__abi_QueryInterf
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x7c90c688 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x39f68a7d)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == 0x7e5610b0 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0x515edfc1)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x39f68a7d)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == 0x7e5610b0 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0x515edfc1)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x38),
-         *(longlong *)((longlong)this + 0x40) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x40) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x38) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x38) + 0xc))) {
       LOCK();
@@ -6919,23 +6916,23 @@ Platform::WriteOnlyArray<unsigned_char,1>::[Platform::Object]::__abi_QueryInterf
     }
   }
   else {
-    if (((param_1->__a != 0x30d5a829) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40267fa4)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x5bd7bb83 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != -0x6156b152)))) {
-      if ((((param_1->__a == 0x38) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0xc0)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x46000000)) {
+    if (((__param0->__a != 0x30d5a829) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40267fa4)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x5bd7bb83 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != -0x6156b152)))) {
+      if ((((__param0->__a == 0x38) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0xc0)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x46000000)) {
         pvVar22 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -6943,7 +6940,7 @@ Platform::WriteOnlyArray<unsigned_char,1>::[Platform::Object]::__abi_QueryInterf
         if (*(longlong *)((longlong)this + 0x40) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -6954,7 +6951,7 @@ Platform::WriteOnlyArray<unsigned_char,1>::[Platform::Object]::__abi_QueryInterf
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -7459,11 +7456,11 @@ Platform::WriteOnlyArray<unsigned_char,1>::[Platform::Object]::__abi_Release_adj
 
 long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVGetTokenAndSignatureResult_System_Xbox_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAVGetTokenAndSignatureResult_System_Xbox_Windows___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAVGetTokenAndSignatureResult_System_Xbox_Windows___34_W4AsyncStatus_34__Z
-          (void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_1,
-          AsyncStatus param_2)
+          (void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *__param0
+          ,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       Windows::Foundation::
@@ -7472,10 +7469,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVGetTokenAndSign
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -7487,17 +7484,17 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVGetTokenAndSign
 void __thiscall
 Windows::Foundation::IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>::Completed
 ::set(void *this,
-     AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_1)
+     AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

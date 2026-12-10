@@ -2,7 +2,7 @@
 
 // 14021BA10  addDvarEntry  (anticheat/dvar_text.cpp:7203)
 
-bool __cdecl addDvarEntry(DvarMap *param_1,char *param_2,char *param_3)
+bool __cdecl addDvarEntry(DvarMap *map,char *key,char *value)
 
 {
   byte *pbVar1;
@@ -14,10 +14,10 @@ bool __cdecl addDvarEntry(DvarMap *param_1,char *param_2,char *param_3)
   
   uVar5 = 0;
   uVar6 = uVar5;
-  if (param_2 != (char *)0x0) {
-    bVar2 = *param_2;
+  if (key != (char *)0x0) {
+    bVar2 = *key;
     uVar6 = 0;
-    pbVar1 = (byte *)param_2;
+    pbVar1 = (byte *)key;
     while (bVar2 != 0) {
       pbVar1 = pbVar1 + 1;
       bVar3 = bVar2 | 0x20;
@@ -30,9 +30,9 @@ bool __cdecl addDvarEntry(DvarMap *param_1,char *param_2,char *param_3)
   }
   do {
     uVar4 = (uVar5 + uVar6) % 10000;
-    if (param_1->m_pairs[uVar4].m_key == (char *)0x0) {
-      param_1->m_pairs[uVar4].m_key = param_2;
-      param_1->m_pairs[uVar4].m_value = param_3;
+    if (map->m_pairs[uVar4].m_key == (char *)0x0) {
+      map->m_pairs[uVar4].m_key = key;
+      map->m_pairs[uVar4].m_value = value;
       return true;
     }
     uVar5 = uVar5 + 1;
@@ -45,7 +45,7 @@ bool __cdecl addDvarEntry(DvarMap *param_1,char *param_2,char *param_3)
 
 // 14021BB50  findDvarValue  (anticheat/dvar_text.cpp:7225)
 
-char * __cdecl findDvarValue(DvarMap *param_1,char *param_2)
+char * __cdecl findDvarValue(DvarMap *map,char *key)
 
 {
   byte bVar1;
@@ -60,9 +60,9 @@ char * __cdecl findDvarValue(DvarMap *param_1,char *param_2)
   ulonglong uVar10;
   
   uVar9 = 0;
-  if (param_2 != (char *)0x0) {
-    bVar1 = *param_2;
-    pbVar5 = (byte *)param_2;
+  if (key != (char *)0x0) {
+    bVar1 = *key;
+    pbVar5 = (byte *)key;
     uVar9 = 0;
     while (bVar1 != 0) {
       pbVar5 = pbVar5 + 1;
@@ -77,11 +77,11 @@ char * __cdecl findDvarValue(DvarMap *param_1,char *param_2)
   uVar10 = 0;
 LAB_14021bbd9:
   uVar6 = (uVar10 + uVar9) % 10000;
-  pbVar5 = (byte *)param_1->m_pairs[uVar6].m_key;
+  pbVar5 = (byte *)map->m_pairs[uVar6].m_key;
   if (pbVar5 == (byte *)0x0) {
     return (char *)0x0;
   }
-  if (param_2 == (char *)0x0) {
+  if (key == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -91,7 +91,7 @@ LAB_14021bbd9:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_2 - (longlong)pbVar5;
+  lVar8 = (longlong)key - (longlong)pbVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar8];
@@ -113,7 +113,7 @@ LAB_14021bbd9:
     lVar7 = lVar7 + -1;
     if (uVar2 == 0) {
 LAB_14021bcb2:
-      return param_1->m_pairs[uVar6].m_value;
+      return map->m_pairs[uVar6].m_value;
     }
   } while( true );
   uVar10 = uVar10 + 1;
@@ -32971,7 +32971,7 @@ dvarHashToText_s * __thiscall dvarHashToText_s::dvarHashToText_s(dvarHashToText_
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_1489b05f0 1489b05f0 HighGlobal int (4)
 
-char * __cdecl Dvar_DevGetUnobfuscatedName(char *param_1)
+char * __cdecl Dvar_DevGetUnobfuscatedName(char *inputName)
 
 {
   char *pcVar1;
@@ -32984,11 +32984,11 @@ char * __cdecl Dvar_DevGetUnobfuscatedName(char *param_1)
       _Init_thread_footer(&DAT_1489b05f0);
     }
   }
-  pcVar1 = findDvarValue(&theOneAndOnlyInstance.dvarHashToText,param_1);
+  pcVar1 = findDvarValue(&theOneAndOnlyInstance.dvarHashToText,inputName);
   if (pcVar1 != (char *)0x0) {
-    param_1 = pcVar1;
+    inputName = pcVar1;
   }
-  return param_1;
+  return inputName;
 }
 
 
@@ -32997,7 +32997,7 @@ char * __cdecl Dvar_DevGetUnobfuscatedName(char *param_1)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_1489817e0 1489817e0 HighGlobal int (4)
 
-char * __cdecl Dvar_DevGetObfuscatedName(char *param_1)
+char * __cdecl Dvar_DevGetObfuscatedName(char *inputName)
 
 {
   char *pcVar1;
@@ -33010,11 +33010,11 @@ char * __cdecl Dvar_DevGetObfuscatedName(char *param_1)
       _Init_thread_footer(&DAT_1489817e0);
     }
   }
-  pcVar1 = findDvarValue(&theOneAndOnlyInstance.dvarTextToHash,param_1);
+  pcVar1 = findDvarValue(&theOneAndOnlyInstance.dvarTextToHash,inputName);
   if (pcVar1 != (char *)0x0) {
-    param_1 = pcVar1;
+    inputName = pcVar1;
   }
-  return param_1;
+  return inputName;
 }
 
 

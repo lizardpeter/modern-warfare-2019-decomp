@@ -48,18 +48,18 @@ bdCommsViewedMessage::bdCommsViewedMessage(bdCommsViewedMessage *this)
 // 1435D7B10  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketingcomms/bdcommsviewedmessage.cpp:21)
 
 bool __thiscall
-bdCommsViewedMessage::serialize(bdCommsViewedMessage *this,bdStructBufferSerializer *param_1)
+bdCommsViewedMessage::serialize(bdCommsViewedMessage *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeUInt64(param_1,1,this->m_messageID);
+  bVar1 = bdStructBufferSerializer::writeUInt64(serializer,1,this->m_messageID);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt32(param_1,2,this->m_locationID);
+    bVar1 = bdStructBufferSerializer::writeUInt32(serializer,2,this->m_locationID);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt64(param_1,3,this->m_assignmentID);
+      bVar1 = bdStructBufferSerializer::writeUInt64(serializer,3,this->m_assignmentID);
       if (bVar1) {
-        bVar1 = bdStructBufferSerializer::writeString(param_1,4,this->m_languageCode,0x14);
+        bVar1 = bdStructBufferSerializer::writeString(serializer,4,this->m_languageCode,0x14);
         if (bVar1) {
           return true;
         }
@@ -73,7 +73,8 @@ bdCommsViewedMessage::serialize(bdCommsViewedMessage *this,bdStructBufferSeriali
 // 1435D7AE0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketingcomms/bdcommsviewedmessage.cpp:33)
 
 bool __thiscall
-bdCommsViewedMessage::deserialize(bdCommsViewedMessage *this,bdStructBufferDeserializer *param_1)
+bdCommsViewedMessage::deserialize
+          (bdCommsViewedMessage *this,bdStructBufferDeserializer *deserializer)
 
 {
   return false;

@@ -28,35 +28,35 @@
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_Heat_FireWeapon(LocalClientNum_t param_1,entityState_t *param_2,PlayerHandIndex param_3)
+CG_Heat_FireWeapon(LocalClientNum_t localClientNum,entityState_t *es,PlayerHandIndex hand)
 
 {
   cg_t *pcVar1;
   
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_heat.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if ((param_2->eType - ET_PLAYER & 0xffef) == 0) {
-    pcVar1 = CG_GetLocalClientGlobals(param_1);
-    if (0xf7 < (ushort)param_2->number) {
+  if ((es->eType - ET_PLAYER & 0xffef) == 0) {
+    pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+    if (0xf7 < (ushort)es->number) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_heat.cpp",0x1a,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( es->number ) < (unsigned)( (((1) >= (200 + 48)) ? (1) : (200 + 48)) )"
                          ,"es->number doesn\'t index MAX_CHARACTERS_STATIC\n\t%i not in [0, %i)");
     }
-    if (WEAPON_HAND_LEFT < param_3) {
+    if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_heat.cpp",0x1b,
                          ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                          "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
     }
-    if ((int)param_2->number == (pcVar1->predictedPlayerState).clientNum) {
-      pcVar1->viewmodelSmokeInfo[(int)param_3].lastFireTime = pcVar1->time;
+    if ((int)es->number == (pcVar1->predictedPlayerState).clientNum) {
+      pcVar1->viewmodelSmokeInfo[(int)hand].lastFireTime = pcVar1->time;
     }
-    pcVar1->worldmodelSmokeInfo[param_2->number][(int)param_3].lastFireTime = pcVar1->time;
+    pcVar1->worldmodelSmokeInfo[es->number][(int)hand].lastFireTime = pcVar1->time;
   }
   return;
 }
@@ -97,19 +97,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-bool __cdecl CG_EffectIsNotDead(LocalClientNum_t param_1,ParticleSystemHandle param_2)
+bool __cdecl CG_EffectIsNotDead(LocalClientNum_t localClientNum,ParticleSystemHandle handle)
 
 {
   ParticleSystemHandle PVar1;
   ParticleSystem *pPVar2;
   
   PVar1 = PARTICLE_SYSTEM_INVALID_HANDLE;
-  if (g_particleSystemsGeneration[(int)param_1][param_2 & 0xfff].__all32 == param_2) {
-    PVar1 = param_2 & 0xfff;
+  if (g_particleSystemsGeneration[(int)localClientNum][handle & 0xfff].__all32 == handle) {
+    PVar1 = handle & 0xfff;
   }
   pPVar2 = (ParticleSystem *)0x0;
-  if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar1]) {
-    pPVar2 = g_particleSystems[(int)param_1][PVar1];
+  if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar1]) {
+    pPVar2 = g_particleSystems[(int)localClientNum][PVar1];
   }
   if ((pPVar2 != (ParticleSystem *)0x0) && (((byte)(char)pPVar2->m_flags >> 4 & 1) == 0)) {
     return true;
@@ -147,38 +147,38 @@ bool __cdecl CG_EffectIsNotDead(LocalClientNum_t param_1,ParticleSystemHandle pa
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_Heat_UpdateViewmodel(LocalClientNum_t param_1)
+void __cdecl CG_Heat_UpdateViewmodel(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  int iVar2;
-  FxCombinedDef FVar3;
+  playerState_s *ps;
+  int time;
+  FxCombinedDef particleSystemDef;
+  bool bVar1;
+  bool bVar2;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  bool bVar6;
-  bool bVar7;
-  PlayerHandIndex PVar8;
-  ParticleSystemHandle PVar9;
-  ParticleSystemHandle PVar10;
-  CgHandler *pCVar11;
-  cg_t *pcVar12;
-  Weapon *pWVar13;
-  cg_t *pcVar14;
-  longlong lVar15;
-  TagPair *pTVar16;
-  ParticleSystem *pPVar17;
-  int *piVar18;
+  PlayerHandIndex PVar5;
+  ParticleSystemHandle PVar6;
+  ParticleSystemHandle PVar7;
+  CgHandler *pCVar8;
+  cg_t *pcVar9;
+  Weapon *r_weapon;
+  cg_t *pcVar10;
+  longlong lVar11;
+  TagPair *pTVar12;
+  ParticleSystem *pPVar13;
+  int *piVar14;
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this;
-  PlayerHandIndex PVar19;
-  ParticleSystemHandle *pPVar20;
-  uchar uVar21;
+  PlayerHandIndex handIndex;
+  ParticleSystemHandle *pPVar15;
+  uchar uVar16;
   ParticleManager *this_00;
-  WeaponHand *pWVar22;
-  float fVar23;
+  WeaponHand *viewmodelHand;
+  float fVar17;
   undefined1 in_ZMM6 [64];
-  float fVar24;
-  float fVar25;
-  float fVar26;
+  float fVar18;
+  float fVar19;
+  float fVar20;
   FxCombinedDef local_100;
   FxCombinedDef local_f8;
   WeaponHeat *local_f0;
@@ -200,240 +200,240 @@ void __cdecl CG_Heat_UpdateViewmodel(LocalClientNum_t param_1)
   local_c8[7] = 0xff;
   local_58 = in_ZMM6._0_16_;
   Sys_ProfBeginNamedEvent(0xff000000,"CG_Heat_UpdateViewmodel");
-  pCVar11 = CgHandler::getHandler(param_1);
-  local_e8 = pCVar11;
-  pcVar12 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar12->predictedPlayerState;
-  (**(code **)(pCVar11->_padding_ + 0xa0))(pCVar11,ppVar1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pCVar8 = CgHandler::getHandler(localClientNum);
+  local_e8 = pCVar8;
+  pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar9->predictedPlayerState;
+  (**(code **)(pCVar8->_padding_ + 0xa0))(pCVar8,ps);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar13 = BG_GetViewmodelWeapon((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],ppVar1);
-  if (ppVar1 == (playerState_s *)0x0) {
+  r_weapon = BG_GetViewmodelWeapon((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],ps);
+  if (ps == (playerState_s *)0x0) {
     this = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)0x728;
 LAB_141ce670c:
-    if ((ppVar1 != (playerState_s *)0x0) &&
-       ((bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                 ::TestFlagInternal(this,ACTIVE,0x11), bVar4 ||
-        ((ppVar1 != (playerState_s *)0x0 &&
-         (bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                  ::TestFlagInternal(this,ACTIVE,0x1b), bVar4)))))) {
-      bVar4 = true;
+    if ((ps != (playerState_s *)0x0) &&
+       ((bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                 ::TestFlagInternal(this,ACTIVE,0x11), bVar1 ||
+        ((ps != (playerState_s *)0x0 &&
+         (bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                  ::TestFlagInternal(this,ACTIVE,0x1b), bVar1)))))) {
+      bVar1 = true;
       goto LAB_141ce64c8;
     }
   }
   else {
-    this = &(pcVar12->predictedPlayerState).weapCommon.weapFlags;
-    bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+    this = &(pcVar9->predictedPlayerState).weapCommon.weapFlags;
+    bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
             ::TestFlagInternal(this,ACTIVE,0x22);
-    if (!bVar4) goto LAB_141ce670c;
+    if (!bVar1) goto LAB_141ce670c;
   }
-  bVar4 = false;
+  bVar1 = false;
 LAB_141ce64c8:
-  BG_HeatSmokeEffect(pWVar13,bVar4,true,&local_100,&local_f8,&local_d0);
-  if (LOCAL_CLIENT_1 < param_1) {
+  BG_HeatSmokeEffect(r_weapon,bVar1,true,&local_100,&local_f8,&local_d0);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  this_00 = g_particleManager + (int)param_1;
-  pcVar14 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  this_00 = g_particleManager + (int)localClientNum;
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  PVar8 = BG_PlayerLastWeaponHand((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],ppVar1);
-  if (WEAPON_HAND_LEFT < PVar8) {
+  PVar5 = BG_PlayerLastWeaponHand((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],ps);
+  if (WEAPON_HAND_LEFT < PVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_heat.cpp",0x41,
                        ASSERT_TYPE_ASSERT,"(lastHand >= 0 && lastHand < NUM_WEAPON_HANDS)","%s");
   }
-  PVar19 = WEAPON_HAND_DEFAULT;
-  if (-1 < (int)PVar8) {
-    piVar18 = &(pcVar12->predictedPlayerState).weapState[0].weaponState;
-    pWVar22 = pcVar14->m_weaponHand;
-    pPVar20 = &pcVar14->viewmodelSmokeInfo[0].ejectionPort;
-    lVar15 = (longlong)(int)PVar8 + 1;
-    fVar25 = 0.0;
-    fVar24 = 1.0;
-    fVar26 = 255.0;
+  handIndex = WEAPON_HAND_DEFAULT;
+  if (-1 < (int)PVar5) {
+    piVar14 = &(pcVar9->predictedPlayerState).weapState[0].weaponState;
+    viewmodelHand = pcVar10->m_weaponHand;
+    pPVar15 = &pcVar10->viewmodelSmokeInfo[0].ejectionPort;
+    lVar11 = (longlong)(int)PVar5 + 1;
+    fVar19 = 0.0;
+    fVar18 = 1.0;
+    fVar20 = 255.0;
     do {
-      if (WEAPON_HAND_LEFT < PVar19) {
+      if (WEAPON_HAND_LEFT < handIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4b0,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( handIndex ) < (unsigned)( NUM_WEAPON_HANDS )",
                            "handIndex doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
       }
-      if (pWVar22->viewModelDObj != (DObj *)0x0) {
+      if (viewmodelHand->viewModelDObj != (DObj *)0x0) {
         local_f0 = (WeaponHeat *)
-                   (**(code **)(local_e8->_padding_ + 0x98))(local_e8,ppVar1,pWVar13,PVar19);
-        PVar10 = ((ClientWeaponSmokeInfo *)(pPVar20 + -2))->muzzle;
-        PVar9 = PARTICLE_SYSTEM_INVALID_HANDLE;
-        if (g_particleSystemsGeneration[(int)param_1][PVar10 & 0xfff].__all32 == PVar10) {
-          PVar9 = PVar10 & 0xfff;
+                   (**(code **)(local_e8->_padding_ + 0x98))(local_e8,ps,r_weapon,handIndex);
+        PVar7 = ((ClientWeaponSmokeInfo *)(pPVar15 + -2))->muzzle;
+        PVar6 = PARTICLE_SYSTEM_INVALID_HANDLE;
+        if (g_particleSystemsGeneration[(int)localClientNum][PVar7 & 0xfff].__all32 == PVar7) {
+          PVar6 = PVar7 & 0xfff;
         }
-        pPVar17 = (ParticleSystem *)0x0;
-        if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar9]) {
-          pPVar17 = g_particleSystems[(int)param_1][PVar9];
+        pPVar13 = (ParticleSystem *)0x0;
+        if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar6]) {
+          pPVar13 = g_particleSystems[(int)localClientNum][PVar6];
         }
-        if ((pPVar17 == (ParticleSystem *)0x0) || (((byte)(char)pPVar17->m_flags >> 4 & 1) != 0)) {
-          bVar7 = false;
+        if ((pPVar13 == (ParticleSystem *)0x0) || (((byte)(char)pPVar13->m_flags >> 4 & 1) != 0)) {
+          bVar4 = false;
         }
         else {
-          bVar7 = true;
+          bVar4 = true;
         }
-        if (*piVar18 == 0x10) {
+        if (*piVar14 == 0x10) {
 LAB_141ce67e9:
-          bVar5 = false;
-          if (bVar7) {
-            ParticleManager::StopSystem(this_00,PVar10);
-            ((ClientWeaponSmokeInfo *)(pPVar20 + -2))->muzzle = PARTICLE_SYSTEM_INVALID_HANDLE;
+          bVar2 = false;
+          if (bVar4) {
+            ParticleManager::StopSystem(this_00,PVar7);
+            ((ClientWeaponSmokeInfo *)(pPVar15 + -2))->muzzle = PARTICLE_SYSTEM_INVALID_HANDLE;
           }
         }
         else {
-          bVar5 = BG_Heat_GetIsSmoking(local_f0,pWVar13);
-          if (!bVar5) {
-            PVar10 = ((ClientWeaponSmokeInfo *)(pPVar20 + -2))->muzzle;
+          bVar2 = BG_Heat_GetIsSmoking(local_f0,r_weapon);
+          if (!bVar2) {
+            PVar7 = ((ClientWeaponSmokeInfo *)(pPVar15 + -2))->muzzle;
             goto LAB_141ce67e9;
           }
-          bVar5 = true;
-          if ((!bVar7) && (local_100.particleSystemDef != (ParticleSystemDef *)0x0)) {
-            BG_GetWeaponFlashTagname((Weapon *)&local_e0,SUB81(pWVar13,0),(uint)bVar4);
-            PVar10 = CG_Heat_PlaySmokeEffect
-                               (param_1,pWVar22->viewModelDObj,local_e0,false,this_00,
-                                local_100.particleSystemDef,pcVar14->time,PVar19 + 0x800);
-            ((ClientWeaponSmokeInfo *)(pPVar20 + -2))->muzzle = PVar10;
+          bVar2 = true;
+          if ((!bVar4) && (local_100.particleSystemDef != (ParticleSystemDef *)0x0)) {
+            BG_GetWeaponFlashTagname((Weapon *)&local_e0,SUB81(r_weapon,0),(uint)bVar1);
+            PVar7 = CG_Heat_PlaySmokeEffect
+                              (localClientNum,viewmodelHand->viewModelDObj,local_e0,false,this_00,
+                               local_100.particleSystemDef,pcVar10->time,handIndex + 0x800);
+            ((ClientWeaponSmokeInfo *)(pPVar15 + -2))->muzzle = PVar7;
           }
         }
-        PVar10 = pPVar20[-1];
-        PVar9 = PARTICLE_SYSTEM_INVALID_HANDLE;
-        if (g_particleSystemsGeneration[(int)param_1][PVar10 & 0xfff].__all32 == PVar10) {
-          PVar9 = PVar10 & 0xfff;
+        PVar7 = pPVar15[-1];
+        PVar6 = PARTICLE_SYSTEM_INVALID_HANDLE;
+        if (g_particleSystemsGeneration[(int)localClientNum][PVar7 & 0xfff].__all32 == PVar7) {
+          PVar6 = PVar7 & 0xfff;
         }
-        pPVar17 = (ParticleSystem *)0x0;
-        if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar9]) {
-          pPVar17 = g_particleSystems[(int)param_1][PVar9];
+        pPVar13 = (ParticleSystem *)0x0;
+        if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar6]) {
+          pPVar13 = g_particleSystems[(int)localClientNum][PVar6];
         }
-        if ((pPVar17 == (ParticleSystem *)0x0) || (((byte)(char)pPVar17->m_flags >> 4 & 1) != 0)) {
-          bVar7 = false;
+        if ((pPVar13 == (ParticleSystem *)0x0) || (((byte)(char)pPVar13->m_flags >> 4 & 1) != 0)) {
+          bVar4 = false;
         }
         else {
-          bVar7 = true;
+          bVar4 = true;
         }
-        bVar6 = BG_Heat_GetIsSmoking(local_f0,pWVar13);
-        if (bVar6) {
-          if ((!bVar7) && (local_f8.particleSystemDef != (ParticleSystemDef *)0x0)) {
-            BG_GetWeaponFlashTagname((Weapon *)&local_d8,SUB81(pWVar13,0),(uint)bVar4);
-            PVar10 = CG_Heat_PlaySmokeEffect
-                               (param_1,pWVar22->viewModelDObj,local_d8,false,this_00,
-                                local_f8.particleSystemDef,pcVar14->time,PVar19 + 0x800);
-            pPVar20[-1] = PVar10;
+        bVar3 = BG_Heat_GetIsSmoking(local_f0,r_weapon);
+        if (bVar3) {
+          if ((!bVar4) && (local_f8.particleSystemDef != (ParticleSystemDef *)0x0)) {
+            BG_GetWeaponFlashTagname((Weapon *)&local_d8,SUB81(r_weapon,0),(uint)bVar1);
+            PVar7 = CG_Heat_PlaySmokeEffect
+                              (localClientNum,viewmodelHand->viewModelDObj,local_d8,false,this_00,
+                               local_f8.particleSystemDef,pcVar10->time,handIndex + 0x800);
+            pPVar15[-1] = PVar7;
           }
         }
-        else if (bVar7) {
-          ParticleManager::StopSystem(this_00,pPVar20[-1]);
-          pPVar20[-1] = PARTICLE_SYSTEM_INVALID_HANDLE;
+        else if (bVar4) {
+          ParticleManager::StopSystem(this_00,pPVar15[-1]);
+          pPVar15[-1] = PARTICLE_SYSTEM_INVALID_HANDLE;
         }
-        if ((bVar5) &&
-           (bVar7 = CG_Heat_IsBoltOpenViewmodel(param_1,ppVar1,pWVar13,bVar4,PVar19,pWVar22), bVar7)
-           ) {
-          bVar7 = true;
-        }
-        else {
-          bVar7 = false;
-        }
-        FVar3.particleSystemDef = local_d0.particleSystemDef;
-        PVar10 = *pPVar20;
-        PVar9 = PARTICLE_SYSTEM_INVALID_HANDLE;
-        if (g_particleSystemsGeneration[(int)param_1][PVar10 & 0xfff].__all32 == PVar10) {
-          PVar9 = PVar10 & 0xfff;
-        }
-        pPVar17 = (ParticleSystem *)0x0;
-        if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar9]) {
-          pPVar17 = g_particleSystems[(int)param_1][PVar9];
-        }
-        if ((pPVar17 == (ParticleSystem *)0x0) || (((byte)(char)pPVar17->m_flags >> 4 & 1) != 0)) {
-          bVar5 = false;
+        if ((bVar2) &&
+           (bVar4 = CG_Heat_IsBoltOpenViewmodel
+                              (localClientNum,ps,r_weapon,bVar1,handIndex,viewmodelHand), bVar4)) {
+          bVar4 = true;
         }
         else {
-          bVar5 = true;
+          bVar4 = false;
         }
-        if (bVar7) {
-          if ((!bVar5) && (local_d0.particleSystemDef != (ParticleSystemDef *)0x0)) {
-            iVar2 = pcVar14->time;
-            pTVar16 = TagPair::TagPair(local_c0,scr_const.tag_brass,0);
-            PVar10 = CG_Heat_PlaySmokeEffect
-                               (param_1,pWVar22->viewModelDObj,*pTVar16,false,this_00,
-                                FVar3.particleSystemDef,iVar2,PVar19 + 0x800);
-            *pPVar20 = PVar10;
+        particleSystemDef.particleSystemDef = local_d0.particleSystemDef;
+        PVar7 = *pPVar15;
+        PVar6 = PARTICLE_SYSTEM_INVALID_HANDLE;
+        if (g_particleSystemsGeneration[(int)localClientNum][PVar7 & 0xfff].__all32 == PVar7) {
+          PVar6 = PVar7 & 0xfff;
+        }
+        pPVar13 = (ParticleSystem *)0x0;
+        if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar6]) {
+          pPVar13 = g_particleSystems[(int)localClientNum][PVar6];
+        }
+        if ((pPVar13 == (ParticleSystem *)0x0) || (((byte)(char)pPVar13->m_flags >> 4 & 1) != 0)) {
+          bVar2 = false;
+        }
+        else {
+          bVar2 = true;
+        }
+        if (bVar4) {
+          if ((!bVar2) && (local_d0.particleSystemDef != (ParticleSystemDef *)0x0)) {
+            time = pcVar10->time;
+            pTVar12 = TagPair::TagPair(local_c0,scr_const.tag_brass,0);
+            PVar7 = CG_Heat_PlaySmokeEffect
+                              (localClientNum,viewmodelHand->viewModelDObj,*pTVar12,false,this_00,
+                               particleSystemDef.particleSystemDef,time,handIndex + 0x800);
+            *pPVar15 = PVar7;
           }
         }
-        else if (bVar5) {
-          ParticleManager::StopSystem(this_00,PVar10);
-          *pPVar20 = PARTICLE_SYSTEM_INVALID_HANDLE;
+        else if (bVar2) {
+          ParticleManager::StopSystem(this_00,PVar7);
+          *pPVar15 = PARTICLE_SYSTEM_INVALID_HANDLE;
         }
-        if (((((ClientWeaponSmokeInfo *)(pPVar20 + -2))->muzzle != PARTICLE_SYSTEM_INVALID_HANDLE)
-            || (pPVar20[-1] != PARTICLE_SYSTEM_INVALID_HANDLE)) ||
-           (*pPVar20 != PARTICLE_SYSTEM_INVALID_HANDLE)) {
-          fVar23 = BG_Heat_GetHeat(local_f0,pWVar13,false,(pcVar12->predictedPlayerState).serverTime
+        if (((((ClientWeaponSmokeInfo *)(pPVar15 + -2))->muzzle != PARTICLE_SYSTEM_INVALID_HANDLE)
+            || (pPVar15[-1] != PARTICLE_SYSTEM_INVALID_HANDLE)) ||
+           (*pPVar15 != PARTICLE_SYSTEM_INVALID_HANDLE)) {
+          fVar17 = BG_Heat_GetHeat(local_f0,r_weapon,false,(pcVar9->predictedPlayerState).serverTime
                                   );
-          if ((fVar23 < fVar25) || (fVar24 < fVar23)) {
+          if ((fVar17 < fVar19) || (fVar18 < fVar17)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_heat.cpp",0x7f,
                                ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( heat ) && ( heat ) <= ( 1.0f )",
                                "heat not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
           }
-          PVar10 = ((ClientWeaponSmokeInfo *)(pPVar20 + -2))->muzzle;
-          PVar9 = PARTICLE_SYSTEM_INVALID_HANDLE;
-          if (g_particleSystemsGeneration[(int)param_1][PVar10 & 0xfff].__all32 == PVar10) {
-            PVar9 = PVar10 & 0xfff;
+          PVar7 = ((ClientWeaponSmokeInfo *)(pPVar15 + -2))->muzzle;
+          PVar6 = PARTICLE_SYSTEM_INVALID_HANDLE;
+          if (g_particleSystemsGeneration[(int)localClientNum][PVar7 & 0xfff].__all32 == PVar7) {
+            PVar6 = PVar7 & 0xfff;
           }
-          pPVar17 = (ParticleSystem *)0x0;
-          if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar9]) {
-            pPVar17 = g_particleSystems[(int)param_1][PVar9];
+          pPVar13 = (ParticleSystem *)0x0;
+          if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar6]) {
+            pPVar13 = g_particleSystems[(int)localClientNum][PVar6];
           }
-          uVar21 = (uchar)(int)(fVar23 * fVar26);
-          if (pPVar17 != (ParticleSystem *)0x0) {
-            pPVar17->m_weaponHeat = uVar21;
+          uVar16 = (uchar)(int)(fVar17 * fVar20);
+          if (pPVar13 != (ParticleSystem *)0x0) {
+            pPVar13->m_weaponHeat = uVar16;
           }
-          PVar10 = pPVar20[-1];
-          PVar9 = PARTICLE_SYSTEM_INVALID_HANDLE;
-          if (g_particleSystemsGeneration[(int)param_1][PVar10 & 0xfff].__all32 == PVar10) {
-            PVar9 = PVar10 & 0xfff;
+          PVar7 = pPVar15[-1];
+          PVar6 = PARTICLE_SYSTEM_INVALID_HANDLE;
+          if (g_particleSystemsGeneration[(int)localClientNum][PVar7 & 0xfff].__all32 == PVar7) {
+            PVar6 = PVar7 & 0xfff;
           }
-          pPVar17 = (ParticleSystem *)0x0;
-          if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar9]) {
-            pPVar17 = g_particleSystems[(int)param_1][PVar9];
+          pPVar13 = (ParticleSystem *)0x0;
+          if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar6]) {
+            pPVar13 = g_particleSystems[(int)localClientNum][PVar6];
           }
-          if (pPVar17 != (ParticleSystem *)0x0) {
-            pPVar17->m_weaponHeat = uVar21;
+          if (pPVar13 != (ParticleSystem *)0x0) {
+            pPVar13->m_weaponHeat = uVar16;
           }
-          PVar10 = *pPVar20;
-          PVar9 = PARTICLE_SYSTEM_INVALID_HANDLE;
-          if (g_particleSystemsGeneration[(int)param_1][PVar10 & 0xfff].__all32 == PVar10) {
-            PVar9 = PVar10 & 0xfff;
+          PVar7 = *pPVar15;
+          PVar6 = PARTICLE_SYSTEM_INVALID_HANDLE;
+          if (g_particleSystemsGeneration[(int)localClientNum][PVar7 & 0xfff].__all32 == PVar7) {
+            PVar6 = PVar7 & 0xfff;
           }
-          pPVar17 = (ParticleSystem *)0x0;
-          if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar9]) {
-            pPVar17 = g_particleSystems[(int)param_1][PVar9];
+          pPVar13 = (ParticleSystem *)0x0;
+          if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar6]) {
+            pPVar13 = g_particleSystems[(int)localClientNum][PVar6];
           }
-          if (pPVar17 != (ParticleSystem *)0x0) {
-            pPVar17->m_weaponHeat = uVar21;
+          if (pPVar13 != (ParticleSystem *)0x0) {
+            pPVar13->m_weaponHeat = uVar16;
           }
         }
       }
-      PVar19 = PVar19 + WEAPON_HAND_LEFT;
-      pPVar20 = pPVar20 + 4;
-      pWVar22 = pWVar22 + 1;
-      piVar18 = piVar18 + 0x14;
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
+      handIndex = handIndex + WEAPON_HAND_LEFT;
+      pPVar15 = pPVar15 + 4;
+      viewmodelHand = viewmodelHand + 1;
+      piVar14 = piVar14 + 0x14;
+      lVar11 = lVar11 + -1;
+    } while (lVar11 != 0);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -479,33 +479,33 @@ LAB_141ce67e9:
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_Heat_UpdateWorldmodel(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Heat_UpdateWorldmodel(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  entityState_t *peVar1;
+  entityState_t *es;
+  short sVar1;
   short sVar2;
-  short sVar3;
+  int iVar3;
   int iVar4;
-  int iVar5;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
-  dvar_t *pdVar8;
-  FxCombinedDef FVar9;
+  dvar_t *pdVar7;
+  FxCombinedDef particleSystemDef;
+  bool bVar8;
+  char cVar9;
   bool bVar10;
-  char cVar11;
-  bool bVar12;
-  ParticleSystemHandle PVar13;
+  ParticleSystemHandle PVar11;
   CgGlobalsSP *this;
-  BgWeaponMap *pBVar14;
-  characterInfo_t *pcVar15;
+  BgWeaponMap *pBVar12;
+  characterInfo_t *ci;
   ParticleManager *this_00;
-  DObj *pDVar16;
-  TagPair *pTVar17;
-  ParticleSystem *pPVar18;
-  ParticleSystemHandle PVar19;
-  uint uVar20;
-  ParticleSystemHandle *pPVar21;
-  bool bVar22;
+  DObj *obj;
+  TagPair *pTVar13;
+  ParticleSystem *pPVar14;
+  ParticleSystemHandle PVar15;
+  uint uVar16;
+  ParticleSystemHandle *pPVar17;
+  bool useSecondBone;
   undefined1 auStackY_288 [32];
   int local_234;
   int *local_220;
@@ -527,33 +527,33 @@ void __cdecl CG_Heat_UpdateWorldmodel(LocalClientNum_t param_1,centity_t *param_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_288;
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
     return;
   }
-  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(param_1);
-  peVar1 = &param_2->nextState;
-  if (*(int *)&this->field_0x1d4 == (int)peVar1->number) {
-    pBVar14 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    bVar10 = BG_IsThirdPersonMode(pBVar14,(playerState_s *)&this->field_0x8);
-    if ((!bVar10) && (bVar10 = true, *(int *)&this->field_0x7d308 == 0)) goto LAB_141ce6ec9;
+  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum);
+  es = &cent->nextState;
+  if (*(int *)&this->field_0x1d4 == (int)es->number) {
+    pBVar12 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    bVar8 = BG_IsThirdPersonMode(pBVar12,(playerState_s *)&this->field_0x8);
+    if ((!bVar8) && (bVar8 = true, *(int *)&this->field_0x7d308 == 0)) goto LAB_141ce6ec9;
   }
-  bVar10 = false;
+  bVar8 = false;
 LAB_141ce6ec9:
-  sVar2 = peVar1->number;
-  if (0xf7 < (uint)(int)sVar2) {
+  sVar1 = es->number;
+  if (0xf7 < (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_heat.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( characterIndex ) < (unsigned)( (((1) >= (200 + 48)) ? (1) : (200 + 48)) )"
                        ,"characterIndex doesn\'t index MAX_CHARACTERS_STATIC\n\t%i not in [0, %i)");
   }
-  cVar11 = (**(code **)(*(longlong *)this + 0x50))(this);
-  if (cVar11 == '\0') {
-    pcVar15 = CgGlobalsSP::GetCharacterInfo(this,(int)sVar2);
+  cVar9 = (**(code **)(*(longlong *)this + 0x50))(this);
+  if (cVar9 == '\0') {
+    ci = CgGlobalsSP::GetCharacterInfo(this,(int)sVar1);
   }
   else {
     if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-        (uint)(int)sVar2) {
+        (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                          0xc,ASSERT_TYPE_ASSERT,
@@ -562,20 +562,19 @@ LAB_141ce6ec9:
                          "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                         );
     }
-    pcVar15 = (characterInfo_t *)
-              ((longlong)sVar2 * 0x39c8 +
-              *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+    ci = (characterInfo_t *)
+         ((longlong)sVar1 * 0x39c8 +
+         *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
   }
-  if (pcVar15 != (characterInfo_t *)0x0) {
-    pBVar14 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+  if (ci != (characterInfo_t *)0x0) {
+    pBVar12 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
     BG_GetCharacterWeapons
-              (pBVar14,peVar1,pcVar15,&local_1c8,&local_88,&local_c8,&local_108,&local_148,
-               &local_188);
+              (pBVar12,es,ci,&local_1c8,&local_88,&local_c8,&local_108,&local_148,&local_188);
     local_1e8 = BG_WeaponDef(&local_1c8,false);
-    this_00 = ParticleManager::GetParticleManager(param_1);
-    BG_HeatSmokeEffect(&local_1c8,pcVar15->isUsingWeaponAltMode != 0,false,&local_210,&local_208,
+    this_00 = ParticleManager::GetParticleManager(localClientNum);
+    BG_HeatSmokeEffect(&local_1c8,ci->isUsingWeaponAltMode != 0,false,&local_210,&local_208,
                        &local_1e0);
-    if (0x9e4 < (uint)(int)peVar1->number) {
+    if (0x9e4 < (uint)(int)es->number) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                          ASSERT_TYPE_ASSERT,
@@ -583,38 +582,38 @@ LAB_141ce6ec9:
                          ,"%s\n\t( handle ) = %i");
     }
     local_200 = 2;
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                          "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
     }
-    uVar20 = (int)peVar1->number + param_1 * 0x9e5;
-    if (0x13c9 < uVar20) {
+    uVar16 = (int)es->number + localClientNum * 0x9e5;
+    if (0x13c9 < uVar16) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                          ASSERT_TYPE_ASSERT,
                          "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    sVar3 = clientObjMap[(int)uVar20];
-    if (sVar3 != 0) {
-      if (s_objCount <= (uint)(int)sVar3) {
+    sVar2 = clientObjMap[(int)uVar16];
+    if (sVar2 != 0) {
+      if (s_objCount <= (uint)(int)sVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x40,
                            ASSERT_TYPE_ASSERT,
                            "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                            "%s\n\t( objIndex ) = %i");
       }
-      pDVar16 = (DObj *)(s_objBuf + (uint)(int)sVar3);
-      if (pDVar16 != (DObj *)0x0) {
-        local_1d8 = (longlong)(int)param_1 << 0xc;
-        local_220 = pcVar15->isWeaponSmoking;
+      obj = (DObj *)(s_objBuf + (uint)(int)sVar2);
+      if (obj != (DObj *)0x0) {
+        local_1d8 = (longlong)(int)localClientNum << 0xc;
+        local_220 = ci->isWeaponSmoking;
         local_234 = 0;
-        pPVar21 = (ParticleSystemHandle *)(&this->field_0x75ee4 + (longlong)sVar2 * 0x20);
+        pPVar17 = (ParticleSystemHandle *)(&this->field_0x75ee4 + (longlong)sVar1 * 0x20);
         do {
-          pdVar8 = DCONST_DVARINT_cg_wmSmokeDelayAfterShot;
-          iVar4 = pcVar15->dualWielding;
+          pdVar7 = DCONST_DVARINT_cg_wmSmokeDelayAfterShot;
+          iVar3 = ci->dualWielding;
           if (DCONST_DVARINT_cg_wmSmokeDelayAfterShot == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -622,115 +621,115 @@ LAB_141ce6ec9:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_wmSmokeDelayAfterShot);
-          PVar13 = pPVar21[2];
-          iVar5 = (pdVar8->current).integer;
-          bVar22 = local_234 == 1;
-          if ((((int)(uint)(iVar4 != 0) < local_234) || (bVar10)) || (*local_220 == 0)) {
-            bVar6 = false;
+          PVar11 = pPVar17[2];
+          iVar4 = (pdVar7->current).integer;
+          useSecondBone = local_234 == 1;
+          if ((((int)(uint)(iVar3 != 0) < local_234) || (bVar8)) || (*local_220 == 0)) {
+            bVar5 = false;
           }
           else {
-            bVar6 = true;
+            bVar5 = true;
           }
-          bVar12 = CG_EffectIsNotDead(param_1,pPVar21[-1]);
-          if ((*(int *)&this->field_0x65ec < (int)(PVar13 + iVar5)) || (!bVar6)) {
-            bVar7 = false;
-            if (bVar12) {
-              ParticleManager::StopSystem(this_00,pPVar21[-1]);
-              pPVar21[-1] = PARTICLE_SYSTEM_INVALID_HANDLE;
+          bVar10 = CG_EffectIsNotDead(localClientNum,pPVar17[-1]);
+          if ((*(int *)&this->field_0x65ec < (int)(PVar11 + iVar4)) || (!bVar5)) {
+            bVar6 = false;
+            if (bVar10) {
+              ParticleManager::StopSystem(this_00,pPVar17[-1]);
+              pPVar17[-1] = PARTICLE_SYSTEM_INVALID_HANDLE;
             }
           }
           else {
-            bVar7 = true;
-            if ((!bVar12) && (local_210.particleSystemDef != (ParticleSystemDef *)0x0)) {
+            bVar6 = true;
+            if ((!bVar10) && (local_210.particleSystemDef != (ParticleSystemDef *)0x0)) {
               BG_GetWeaponFlashTagname((Weapon *)&local_1f8,SUB81(&local_1c8,0),0);
-              PVar13 = CG_Heat_PlaySmokeEffect
-                                 (param_1,pDVar16,local_1f8,bVar22,this_00,
+              PVar11 = CG_Heat_PlaySmokeEffect
+                                 (localClientNum,obj,local_1f8,useSecondBone,this_00,
                                   local_210.particleSystemDef,*(int *)&this->field_0x65ec,
-                                  (int)peVar1->number);
-              pPVar21[-1] = PVar13;
-              bVar7 = true;
+                                  (int)es->number);
+              pPVar17[-1] = PVar11;
+              bVar6 = true;
             }
           }
-          bVar12 = CG_EffectIsNotDead(param_1,*pPVar21);
-          if (bVar6) {
-            if ((!bVar12) && (local_208.particleSystemDef != (ParticleSystemDef *)0x0)) {
+          bVar10 = CG_EffectIsNotDead(localClientNum,*pPVar17);
+          if (bVar5) {
+            if ((!bVar10) && (local_208.particleSystemDef != (ParticleSystemDef *)0x0)) {
               BG_GetWeaponFlashTagname((Weapon *)&local_1f0,SUB81(&local_1c8,0),0);
-              PVar13 = CG_Heat_PlaySmokeEffect
-                                 (param_1,pDVar16,local_1f0,bVar22,this_00,
+              PVar11 = CG_Heat_PlaySmokeEffect
+                                 (localClientNum,obj,local_1f0,useSecondBone,this_00,
                                   local_208.particleSystemDef,*(int *)&this->field_0x65ec,
-                                  (int)peVar1->number);
-              *pPVar21 = PVar13;
+                                  (int)es->number);
+              *pPVar17 = PVar11;
             }
           }
-          else if (bVar12) {
-            ParticleManager::StopSystem(this_00,*pPVar21);
-            *pPVar21 = PARTICLE_SYSTEM_INVALID_HANDLE;
+          else if (bVar10) {
+            ParticleManager::StopSystem(this_00,*pPVar17);
+            *pPVar17 = PARTICLE_SYSTEM_INVALID_HANDLE;
           }
-          if ((bVar7) && (local_1e8->heatIsOpenBolt != false)) {
-            bVar6 = true;
+          if ((bVar6) && (local_1e8->heatIsOpenBolt != false)) {
+            bVar5 = true;
           }
           else {
-            bVar6 = false;
+            bVar5 = false;
           }
-          bVar12 = CG_EffectIsNotDead(param_1,pPVar21[1]);
-          FVar9.particleSystemDef = local_1e0.particleSystemDef;
-          if (bVar6) {
-            if ((!bVar12) && (local_1e0.particleSystemDef != (ParticleSystemDef *)0x0)) {
-              sVar2 = peVar1->number;
-              iVar4 = *(int *)&this->field_0x65ec;
-              pTVar17 = TagPair::TagPair(&local_1d0,scr_const.tag_brass,0);
-              PVar13 = CG_Heat_PlaySmokeEffect
-                                 (param_1,pDVar16,*pTVar17,bVar22,this_00,FVar9.particleSystemDef,
-                                  iVar4,(int)sVar2);
-              pPVar21[1] = PVar13;
+          bVar10 = CG_EffectIsNotDead(localClientNum,pPVar17[1]);
+          particleSystemDef.particleSystemDef = local_1e0.particleSystemDef;
+          if (bVar5) {
+            if ((!bVar10) && (local_1e0.particleSystemDef != (ParticleSystemDef *)0x0)) {
+              sVar1 = es->number;
+              iVar3 = *(int *)&this->field_0x65ec;
+              pTVar13 = TagPair::TagPair(&local_1d0,scr_const.tag_brass,0);
+              PVar11 = CG_Heat_PlaySmokeEffect
+                                 (localClientNum,obj,*pTVar13,useSecondBone,this_00,
+                                  particleSystemDef.particleSystemDef,iVar3,(int)sVar1);
+              pPVar17[1] = PVar11;
             }
           }
-          else if (bVar12) {
-            ParticleManager::StopSystem(this_00,pPVar21[1]);
-            pPVar21[1] = PARTICLE_SYSTEM_INVALID_HANDLE;
+          else if (bVar10) {
+            ParticleManager::StopSystem(this_00,pPVar17[1]);
+            pPVar17[1] = PARTICLE_SYSTEM_INVALID_HANDLE;
           }
-          PVar13 = pPVar21[-1];
-          PVar19 = PARTICLE_SYSTEM_INVALID_HANDLE;
-          if (g_particleSystemsGeneration[0][(ulonglong)(PVar13 & 0xfff) + local_1d8].__all32 ==
-              PVar13) {
-            PVar19 = PVar13 & 0xfff;
+          PVar11 = pPVar17[-1];
+          PVar15 = PARTICLE_SYSTEM_INVALID_HANDLE;
+          if (g_particleSystemsGeneration[0][(ulonglong)(PVar11 & 0xfff) + local_1d8].__all32 ==
+              PVar11) {
+            PVar15 = PVar11 & 0xfff;
           }
-          pPVar18 = (ParticleSystem *)0x0;
-          if ((ParticleSystem *)0xfff < g_particleSystems[0][(ulonglong)PVar19 + local_1d8]) {
-            pPVar18 = g_particleSystems[0][(ulonglong)PVar19 + local_1d8];
+          pPVar14 = (ParticleSystem *)0x0;
+          if ((ParticleSystem *)0xfff < g_particleSystems[0][(ulonglong)PVar15 + local_1d8]) {
+            pPVar14 = g_particleSystems[0][(ulonglong)PVar15 + local_1d8];
           }
-          if (pPVar18 != (ParticleSystem *)0x0) {
-            pPVar18->m_weaponHeat = 0xff;
+          if (pPVar14 != (ParticleSystem *)0x0) {
+            pPVar14->m_weaponHeat = 0xff;
           }
-          PVar13 = *pPVar21;
-          PVar19 = PARTICLE_SYSTEM_INVALID_HANDLE;
-          if (g_particleSystemsGeneration[0][(ulonglong)(PVar13 & 0xfff) + local_1d8].__all32 ==
-              PVar13) {
-            PVar19 = PVar13 & 0xfff;
+          PVar11 = *pPVar17;
+          PVar15 = PARTICLE_SYSTEM_INVALID_HANDLE;
+          if (g_particleSystemsGeneration[0][(ulonglong)(PVar11 & 0xfff) + local_1d8].__all32 ==
+              PVar11) {
+            PVar15 = PVar11 & 0xfff;
           }
-          pPVar18 = (ParticleSystem *)0x0;
-          if ((ParticleSystem *)0xfff < g_particleSystems[0][(ulonglong)PVar19 + local_1d8]) {
-            pPVar18 = g_particleSystems[0][(ulonglong)PVar19 + local_1d8];
+          pPVar14 = (ParticleSystem *)0x0;
+          if ((ParticleSystem *)0xfff < g_particleSystems[0][(ulonglong)PVar15 + local_1d8]) {
+            pPVar14 = g_particleSystems[0][(ulonglong)PVar15 + local_1d8];
           }
-          if (pPVar18 != (ParticleSystem *)0x0) {
-            pPVar18->m_weaponHeat = 0xff;
+          if (pPVar14 != (ParticleSystem *)0x0) {
+            pPVar14->m_weaponHeat = 0xff;
           }
-          PVar13 = pPVar21[1];
-          PVar19 = PARTICLE_SYSTEM_INVALID_HANDLE;
-          if (g_particleSystemsGeneration[0][(ulonglong)(PVar13 & 0xfff) + local_1d8].__all32 ==
-              PVar13) {
-            PVar19 = PVar13 & 0xfff;
+          PVar11 = pPVar17[1];
+          PVar15 = PARTICLE_SYSTEM_INVALID_HANDLE;
+          if (g_particleSystemsGeneration[0][(ulonglong)(PVar11 & 0xfff) + local_1d8].__all32 ==
+              PVar11) {
+            PVar15 = PVar11 & 0xfff;
           }
-          pPVar18 = (ParticleSystem *)0x0;
-          if ((ParticleSystem *)0xfff < g_particleSystems[0][(ulonglong)PVar19 + local_1d8]) {
-            pPVar18 = g_particleSystems[0][(ulonglong)PVar19 + local_1d8];
+          pPVar14 = (ParticleSystem *)0x0;
+          if ((ParticleSystem *)0xfff < g_particleSystems[0][(ulonglong)PVar15 + local_1d8]) {
+            pPVar14 = g_particleSystems[0][(ulonglong)PVar15 + local_1d8];
           }
-          if (pPVar18 != (ParticleSystem *)0x0) {
-            pPVar18->m_weaponHeat = 0xff;
+          if (pPVar14 != (ParticleSystem *)0x0) {
+            pPVar14->m_weaponHeat = 0xff;
           }
           local_220 = local_220 + 1;
           local_234 = local_234 + 1;
-          pPVar21 = pPVar21 + 4;
+          pPVar17 = pPVar17 + 4;
           local_200 = local_200 + -1;
         } while (local_200 != 0);
       }
@@ -767,113 +766,114 @@ LAB_141ce6ec9:
 
 bool __cdecl
 CG_Heat_IsBoltOpenViewmodel
-          (LocalClientNum_t param_1,playerState_s *param_2,Weapon *param_3,bool param_4,
-          PlayerHandIndex param_5,WeaponHand *param_6)
+          (LocalClientNum_t localClientNum,playerState_s *ps,Weapon *r_weapon,bool isAlternate,
+          PlayerHandIndex handIndex,WeaponHand *viewmodelHand)
 
 {
-  XAnimTree *pXVar1;
-  bool bVar2;
-  int iVar3;
-  weapAnimFiles_t wVar4;
-  CgHandler *pCVar5;
-  WeaponDef *pWVar6;
-  AmmoStore *pAVar7;
-  BgWeaponMap *pBVar8;
-  XAnimParts *pXVar9;
-  uint uVar10;
-  PlayerHandIndex PVar11;
-  longlong lVar12;
-  float fVar13;
-  float fVar14;
+  XAnimTree *tree;
+  bool bVar1;
+  int iVar2;
+  weapAnimFiles_t eWeaponAnim;
+  CgHandler *pmoveHandler;
+  WeaponDef *pWVar3;
+  AmmoStore *pAVar4;
+  BgWeaponMap *weaponMap;
+  XAnimParts *animParts;
+  uint uVar5;
+  PlayerHandIndex PVar6;
+  longlong lVar7;
+  float fVar8;
+  float fVar9;
   undefined1 auStackY_148 [32];
   AmmoStore local_f0;
   AmmoStore local_a8;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_148;
-  lVar12 = (longlong)(int)param_5;
-  pCVar5 = CgHandler::getHandler(param_1);
-  if (param_2->weapState[lVar12].weaponState != 0x10) {
-    pWVar6 = BG_WeaponDef(param_3,param_4);
-    if (pWVar6->heatIsOpenBolt != false) {
+  lVar7 = (longlong)(int)handIndex;
+  pmoveHandler = CgHandler::getHandler(localClientNum);
+  if (ps->weapState[lVar7].weaponState != 0x10) {
+    pWVar3 = BG_WeaponDef(r_weapon,isAlternate);
+    if (pWVar3->heatIsOpenBolt != false) {
       return true;
     }
-    if (param_2 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4e0,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    pAVar7 = BG_AmmoStoreForWeapon(&local_f0,param_3,param_4);
-    local_a8.weapon.weaponIdx = (pAVar7->weapon).weaponIdx;
-    local_a8.weapon.stickerIndices[0] = (pAVar7->weapon).stickerIndices[0];
-    local_a8.weapon.stickerIndices[1] = (pAVar7->weapon).stickerIndices[1];
-    local_a8.weapon.stickerIndices[2] = (pAVar7->weapon).stickerIndices[2];
-    local_a8.weapon._8_8_ = *(undefined8 *)((pAVar7->weapon).stickerIndices + 3);
+    pAVar4 = BG_AmmoStoreForWeapon(&local_f0,r_weapon,isAlternate);
+    local_a8.weapon.weaponIdx = (pAVar4->weapon).weaponIdx;
+    local_a8.weapon.stickerIndices[0] = (pAVar4->weapon).stickerIndices[0];
+    local_a8.weapon.stickerIndices[1] = (pAVar4->weapon).stickerIndices[1];
+    local_a8.weapon.stickerIndices[2] = (pAVar4->weapon).stickerIndices[2];
+    local_a8.weapon._8_8_ = *(undefined8 *)((pAVar4->weapon).stickerIndices + 3);
     local_a8.weapon.weaponAttachments._2_8_ =
-         *(undefined8 *)((pAVar7->weapon).weaponAttachments + 2);
-    local_a8.weapon._24_8_ = *(undefined8 *)((pAVar7->weapon).weaponAttachments + 10);
+         *(undefined8 *)((pAVar4->weapon).weaponAttachments + 2);
+    local_a8.weapon._24_8_ = *(undefined8 *)((pAVar4->weapon).weaponAttachments + 10);
     local_a8.weapon.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 5);
+         *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 5);
     local_a8.weapon.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0xd);
+         *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0xd);
     local_a8.weapon.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0x15);
-    local_a8._56_8_ = *(undefined8 *)&(pAVar7->weapon).weaponCamo;
-    if (param_2 == (playerState_s *)0x0) {
+         *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0x15);
+    local_a8._56_8_ = *(undefined8 *)&(pAVar4->weapon).weaponCamo;
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4cd,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    bVar2 = BG_HasLadderHand(param_2);
-    PVar11 = param_5;
-    uVar10 = 0;
-    if ((bVar2) && (uVar10 = 0, param_5 == WEAPON_HAND_LEFT)) {
-      PVar11 = WEAPON_HAND_DEFAULT;
+    bVar1 = BG_HasLadderHand(ps);
+    PVar6 = handIndex;
+    uVar5 = 0;
+    if ((bVar1) && (uVar5 = 0, handIndex == WEAPON_HAND_LEFT)) {
+      PVar6 = WEAPON_HAND_DEFAULT;
     }
     do {
-      pAVar7 = &(param_2->weapCommon).ammoInClip[(int)uVar10].clipIndex;
-      iVar3 = BG_IsClipCompatible(pAVar7,&local_a8);
-      if (iVar3 != 0) {
-        if (0 < *(int *)(pAVar7[1].weapon.weaponAttachments + (longlong)(int)PVar11 * 4 + 2)) {
+      pAVar4 = &(ps->weapCommon).ammoInClip[(int)uVar5].clipIndex;
+      iVar2 = BG_IsClipCompatible(pAVar4,&local_a8);
+      if (iVar2 != 0) {
+        if (0 < *(int *)(pAVar4[1].weapon.weaponAttachments + (longlong)(int)PVar6 * 4 + 2)) {
           return false;
         }
         break;
       }
-      uVar10 = uVar10 + 1;
-    } while (uVar10 < 0xf);
-    uVar10 = param_2->weapState[lVar12].weapAnim;
-    pBVar8 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    wVar4 = BG_MapWeaponAnimStateToAnimIndex
-                      (pBVar8,param_2,uVar10 & 0xffffff7f,false,param_3,param_4,param_5,
-                       (BgHandler *)pCVar5);
-    if ((wVar4 == WEAP_ANIM_EMPTY_IDLE) || (wVar4 - WEAP_ANIM_EMPTY_RAISE < 2)) {
-      bVar2 = true;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 0xf);
+    uVar5 = ps->weapState[lVar7].weapAnim;
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    eWeaponAnim = BG_MapWeaponAnimStateToAnimIndex
+                            (weaponMap,ps,uVar5 & 0xffffff7f,false,r_weapon,isAlternate,handIndex,
+                             (BgHandler *)pmoveHandler);
+    if ((eWeaponAnim == WEAP_ANIM_EMPTY_IDLE) || (eWeaponAnim - WEAP_ANIM_EMPTY_RAISE < 2)) {
+      bVar1 = true;
     }
     else {
-      bVar2 = false;
+      bVar1 = false;
     }
-    if (param_2->weapState[lVar12].weaponState - 0x12U < 4) {
-      pXVar9 = BG_WeaponGetAnimParts(param_2,param_5,param_4,wVar4,(BgHandler *)pCVar5);
-      if (pXVar9 != (XAnimParts *)0x0) {
-        fVar13 = XAnimGetNotetrackTimeFromParts(pXVar9,scr_const.close_bolt);
-        if (param_6->viewModelDObj == (DObj *)0x0) {
+    if (ps->weapState[lVar7].weaponState - 0x12U < 4) {
+      animParts = BG_WeaponGetAnimParts
+                            (ps,handIndex,isAlternate,eWeaponAnim,(BgHandler *)pmoveHandler);
+      if (animParts != (XAnimParts *)0x0) {
+        fVar8 = XAnimGetNotetrackTimeFromParts(animParts,scr_const.close_bolt);
+        if (viewmodelHand->viewModelDObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_heat.cpp",0x131,
                              ASSERT_TYPE_ASSERT,"(viewmodelHand->viewModelDObj)","%s");
         }
-        pXVar1 = param_6->viewModelDObj->tree;
-        if (pXVar1 != (XAnimTree *)0x0) {
-          fVar14 = XAnimGetTime(pXVar1,0,XANIM_SUBTREE_DEFAULT,wVar4);
-          if (fVar13 < 0.0) {
+        tree = viewmodelHand->viewModelDObj->tree;
+        if (tree != (XAnimTree *)0x0) {
+          fVar9 = XAnimGetTime(tree,0,XANIM_SUBTREE_DEFAULT,eWeaponAnim);
+          if (fVar8 < 0.0) {
             return true;
           }
-          if (fVar14 < fVar13) {
+          if (fVar9 < fVar8) {
             return true;
           }
         }
       }
     }
-    else if (bVar2) {
+    else if (bVar1) {
       return true;
     }
   }
@@ -916,8 +916,9 @@ CG_Heat_IsBoltOpenViewmodel
 
 ParticleSystemHandle __cdecl
 CG_Heat_PlaySmokeEffect
-          (LocalClientNum_t param_1,DObj *param_2,TagPair param_3,bool param_4,
-          ParticleManager *param_5,ParticleSystemDef *param_6,int param_7,int param_8)
+          (LocalClientNum_t localClientNum,DObj *obj,TagPair tagPair,bool useSecondBone,
+          ParticleManager *particleManager,ParticleSystemDef *particleSystemDef,int time,
+          int dobjHandle)
 
 {
   ushort uVar1;
@@ -926,8 +927,8 @@ CG_Heat_PlaySmokeEffect
   bool bVar4;
   ParticleSystemHandle PVar5;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar6;
-  uint uVar7;
+  characterInfo_t *ci;
+  uint characterIndex;
   TagPair local_res18;
   undefined1 auStackY_108 [32];
   byte local_a8 [4];
@@ -941,37 +942,38 @@ CG_Heat_PlaySmokeEffect
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_98 = param_5;
-  local_res18 = param_3;
-  if (param_2 == (DObj *)0x0) {
+  local_98 = particleManager;
+  local_res18 = tagPair;
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_heat.cpp",0x14a,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_6 == (ParticleSystemDef *)0x0) {
+  if (particleSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_heat.cpp",0x14b,
                        ASSERT_TYPE_ASSERT,"(particleSystemDef)","%s");
   }
-  uVar1 = param_2->entnum;
-  uVar7 = uVar1 - 1;
-  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(param_1);
+  uVar1 = obj->entnum;
+  characterIndex = uVar1 - 1;
+  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum);
   if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_heat.cpp",0x150,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  cVar3 = (**(code **)(*(longlong *)this + 0x48))(this,uVar7);
+  cVar3 = (**(code **)(*(longlong *)this + 0x48))(this,characterIndex);
   if (cVar3 == '\0') {
-    pcVar6 = (characterInfo_t *)0x0;
+    ci = (characterInfo_t *)0x0;
   }
   else {
     cVar3 = (**(code **)(*(longlong *)this + 0x50))(this);
     if (cVar3 == '\0') {
-      pcVar6 = CgGlobalsSP::GetCharacterInfo(this,uVar7);
+      ci = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
     }
     else {
-      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar7) {
+      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+          characterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0x13,ASSERT_TYPE_ASSERT,
@@ -980,9 +982,9 @@ CG_Heat_PlaySmokeEffect
                            "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar6 = (characterInfo_t *)
-               ((ulonglong)uVar1 * 0x39c8 + -0x39c8 +
-               *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+      ci = (characterInfo_t *)
+           ((ulonglong)uVar1 * 0x39c8 + -0x39c8 +
+           *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
   }
   local_a8[0] = 0xfe;
@@ -995,20 +997,20 @@ CG_Heat_PlaySmokeEffect
   local_a0[5] = CHAR_MODEL_UNKNOWN;
   local_a0[6] = CHAR_MODEL_UNKNOWN;
   local_a0[7] = CHAR_MODEL_UNKNOWN;
-  if (pcVar6 == (characterInfo_t *)0x0) {
-    bVar4 = TagPair::GetTagNameAndBoneIndex(&local_res18,param_2,&local_a4,local_a8);
+  if (ci == (characterInfo_t *)0x0) {
+    bVar4 = TagPair::GetTagNameAndBoneIndex(&local_res18,obj,&local_a4,local_a8);
   }
   else {
     bVar4 = TagPair::GetTagNameAndBoneIndexForCharacter
-                      (&local_res18,param_2,pcVar6,local_a0,2,&local_a4,local_a8);
+                      (&local_res18,obj,ci,local_a0,2,&local_a4,local_a8);
   }
   if (bVar4 == false) {
 LAB_141ce620f:
     PVar5 = PARTICLE_SYSTEM_INVALID_HANDLE;
   }
   else {
-    if (param_4) {
-      local_a8[0] = DObjGetNextBoneIndex(param_2,local_a4,local_a8[0]);
+    if (useSecondBone) {
+      local_a8[0] = DObjGetNextBoneIndex(obj,local_a4,local_a8[0]);
       if (local_a8[0] == 0xff) goto LAB_141ce620f;
     }
     auVar2._8_8_ = 0;
@@ -1019,9 +1021,10 @@ LAB_141ce620f:
     local_68 = vshufps_avx((undefined1  [16])local_78,(undefined1  [16])local_78,0x51);
     local_58 = vshufps_avx((undefined1  [16])local_78,(undefined1  [16])local_78,0x45);
     PVar5 = ParticleManager::AddSystem
-                      (local_98,param_1,param_6,(float4 *)&local_88,(vector3 *)&local_78,param_7,
-                       PARTICLE_SYSTEM_FLAG_NO_SAVE,param_8,(uint)local_a8[0],(orientation_t *)0x0,
-                       (FxCamera *)0x0,(FxMarkSpawnData *)0x0);
+                      (local_98,localClientNum,particleSystemDef,(float4 *)&local_88,
+                       (vector3 *)&local_78,time,PARTICLE_SYSTEM_FLAG_NO_SAVE,dobjHandle,
+                       (uint)local_a8[0],(orientation_t *)0x0,(FxCamera *)0x0,(FxMarkSpawnData *)0x0
+                      );
   }
   return PVar5;
 }

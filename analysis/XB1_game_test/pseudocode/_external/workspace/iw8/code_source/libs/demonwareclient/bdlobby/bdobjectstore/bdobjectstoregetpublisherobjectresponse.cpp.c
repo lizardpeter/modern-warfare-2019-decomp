@@ -32,7 +32,7 @@ bdObjectStoreGetPublisherObjectResponse::bdObjectStoreGetPublisherObjectResponse
 
 bdObjectStoreGetPublisherObjectResponse * __thiscall
 bdObjectStoreGetPublisherObjectResponse::bdObjectStoreGetPublisherObjectResponse
-          (bdObjectStoreGetPublisherObjectResponse *this,bdObjectStoreObject *param_1)
+          (bdObjectStoreGetPublisherObjectResponse *this,bdObjectStoreObject *object)
 
 {
   int in_R8D;
@@ -50,7 +50,7 @@ bdObjectStoreGetPublisherObjectResponse::bdObjectStoreGetPublisherObjectResponse
   *(undefined ***)
    (this->m_authorizationHeaderValue + (longlong)*(int *)(*(longlong *)&this->field_0x10 + 4) + -8)
        = &_vftable__for__bdReferencable__;
-  this->m_object = param_1;
+  this->m_object = object;
   return this;
 }
 
@@ -71,13 +71,13 @@ bdObjectStoreGetPublisherObjectResponse::reset(bdObjectStoreGetPublisherObjectRe
 
 bool __thiscall
 bdObjectStoreGetPublisherObjectResponse::deserialize
-          (bdObjectStoreGetPublisherObjectResponse *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreGetPublisherObjectResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdObjectStoreJSONResponseBase::deserializeLargeObjectMetadataResponse
-                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x1028,param_1,
+                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x1028,deserializer,
                      PUBLISHER_OWNER_TYPE,&this->field_0x10,
                      *(bdObjectStoreObject **)(this->m_authorizationHeaderValue + 0xff8));
   return bVar1;
@@ -88,7 +88,7 @@ bdObjectStoreGetPublisherObjectResponse::deserialize
 
 bool __thiscall
 bdObjectStoreGetPublisherObjectResponse::serialize
-          (bdObjectStoreGetPublisherObjectResponse *this,bdStructBufferSerializer *param_1)
+          (bdObjectStoreGetPublisherObjectResponse *this,bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",
@@ -128,10 +128,10 @@ bdObjectStoreGetPublisherObjectResponse::getAuthorizationHeaderValue
 
 void __thiscall
 bdObjectStoreGetPublisherObjectResponse::setObject
-          (bdObjectStoreGetPublisherObjectResponse *this,bdObjectStoreObject *param_1)
+          (bdObjectStoreGetPublisherObjectResponse *this,bdObjectStoreObject *object)
 
 {
-  this->m_object = param_1;
+  this->m_object = object;
   return;
 }
 

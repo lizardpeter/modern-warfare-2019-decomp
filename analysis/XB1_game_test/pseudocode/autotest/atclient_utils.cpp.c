@@ -36,7 +36,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl Trajectory_GetTrBase(trajectory_t_secure *param_1,vec3_t *param_2)
+void __cdecl Trajectory_GetTrBase(trajectory_t_secure *traj,vec3_t *trBase)
 
 {
   uint uVar1;
@@ -45,30 +45,30 @@ void __cdecl Trajectory_GetTrBase(trajectory_t_secure *param_1,vec3_t *param_2)
   vec3_t **ppvVar4;
   vec3_t *local_res8;
   
-  if (param_1 == (trajectory_t_secure *)0x0) {
+  if (traj == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",0x6b,
                        ASSERT_TYPE_ASSERT,"(traj)","%s");
   }
-  if (*(int *)param_1 == 4) {
-    uVar1 = *(uint *)((longlong)&param_1->trBase + 4);
-    uVar2 = *(uint *)&param_1->trBase;
-    param_2->v[2] = (float)((uint)(param_1->trBase).v[2] ^ s_trbase_aab_Z ^ uVar1);
-    param_2->v[1] = (float)(s_trbase_aab_Y ^ uVar1 ^ uVar2);
-    param_2->v[0] = (float)(~s_trbase_aab_X ^ uVar2);
-    uVar1 = *(uint *)param_2;
+  if (*(int *)traj == 4) {
+    uVar1 = *(uint *)((longlong)&traj->trBase + 4);
+    uVar2 = *(uint *)&traj->trBase;
+    trBase->v[2] = (float)((uint)(traj->trBase).v[2] ^ s_trbase_aab_Z ^ uVar1);
+    trBase->v[1] = (float)(s_trbase_aab_Y ^ uVar1 ^ uVar2);
+    trBase->v[0] = (float)(~s_trbase_aab_X ^ uVar2);
+    uVar1 = *(uint *)trBase;
     ppvVar4 = &local_res8;
-    local_res8 = param_2;
+    local_res8 = trBase;
     for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
       *(undefined1 *)ppvVar4 = 0;
       ppvVar4 = (vec3_t **)((longlong)ppvVar4 + 1);
     }
     local_res8 = (vec3_t *)CONCAT44(local_res8._4_4_,uVar1);
     if ((((uVar1 & 0x7f800000) == 0x7f800000) ||
-        (local_res8 = (vec3_t *)CONCAT44(local_res8._4_4_,param_2->v[1]),
-        ((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-       (local_res8 = (vec3_t *)CONCAT44(local_res8._4_4_,param_2->v[2]),
-       ((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+        (local_res8 = (vec3_t *)CONCAT44(local_res8._4_4_,trBase->v[1]),
+        ((uint)trBase->v[1] & 0x7f800000) == 0x7f800000)) ||
+       (local_res8 = (vec3_t *)CONCAT44(local_res8._4_4_,trBase->v[2]),
+       ((uint)trBase->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",0x4a,
                          ASSERT_TYPE_SANITY,
@@ -77,9 +77,9 @@ void __cdecl Trajectory_GetTrBase(trajectory_t_secure *param_1,vec3_t *param_2)
     }
   }
   else {
-    param_2->v[0] = (param_1->trBase).v[0];
-    param_2->v[1] = (param_1->trBase).v[1];
-    param_2->v[2] = (param_1->trBase).v[2];
+    trBase->v[0] = (traj->trBase).v[0];
+    trBase->v[1] = (traj->trBase).v[1];
+    trBase->v[2] = (traj->trBase).v[2];
   }
   return;
 }
@@ -90,7 +90,8 @@ void __cdecl Trajectory_GetTrBase(trajectory_t_secure *param_1,vec3_t *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-ATClient_GetOmnvarValueInt32(LocalClientNum_t param_1,char *param_2,int param_3,int *param_4)
+ATClient_GetOmnvarValueInt32
+          (LocalClientNum_t localClientNum,char *omnvarName,int defaultValue,int *outResult)
 
 {
   bool bVar1;
@@ -99,11 +100,11 @@ ATClient_GetOmnvarValueInt32(LocalClientNum_t param_1,char *param_2,int param_3,
   bVar1 = Com_GameMode_SupportsFeature(OMNVARS_MULTIPLAYER);
   if ((bVar1) &&
      (iVar2 = CG_GetOmnvar_IntegerByName
-                        (param_1,param_2,param_4,(OmnvarDef **)0x0,(OmnvarData **)0x0), iVar2 == 1))
-  {
+                        (localClientNum,omnvarName,outResult,(OmnvarDef **)0x0,(OmnvarData **)0x0),
+     iVar2 == 1)) {
     return true;
   }
-  *param_4 = param_3;
+  *outResult = defaultValue;
   return false;
 }
 
@@ -122,12 +123,12 @@ ATClient_GetOmnvarValueInt32(LocalClientNum_t param_1,char *param_2,int param_3,
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-ClActiveClientMP * __cdecl ClActiveClientMP::GetClientMP(LocalClientNum_t param_1)
+ClActiveClientMP * __cdecl ClActiveClientMP::GetClientMP(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",0xa6
                        ,ASSERT_TYPE_ASSERT,
@@ -141,12 +142,12 @@ ClActiveClientMP * __cdecl ClActiveClientMP::GetClientMP(LocalClientNum_t param_
                        ,ASSERT_TYPE_ASSERT,"(BG_GameInterface_GameModeIsMP( ms_activeClientType ))",
                        "%s");
   }
-  if (ClActiveClient::ms_activeClients[(int)param_1] == (ClActiveClient *)0x0) {
+  if (ClActiveClient::ms_activeClients[(int)localClientNum] == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",0xa8
                        ,ASSERT_TYPE_ASSERT,"(ms_activeClients[localClientNum])","%s");
   }
-  return (ClActiveClientMP *)ClActiveClient::ms_activeClients[(int)param_1];
+  return (ClActiveClientMP *)ClActiveClient::ms_activeClients[(int)localClientNum];
 }
 
 
@@ -155,7 +156,8 @@ ClActiveClientMP * __cdecl ClActiveClientMP::GetClientMP(LocalClientNum_t param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-ATClient_GetOmnvarValueBool(LocalClientNum_t param_1,char *param_2,bool param_3,bool *param_4)
+ATClient_GetOmnvarValueBool
+          (LocalClientNum_t localClientNum,char *omnvarName,bool defaultValue,bool *outResult)
 
 {
   bool bVar1;
@@ -165,18 +167,18 @@ ATClient_GetOmnvarValueBool(LocalClientNum_t param_1,char *param_2,bool param_3,
   uVar2 = BG_Omnvar_GetDataChecksum();
   if (((uVar2 != 0) && (bVar1 = Com_GameMode_SupportsFeature(OMNVARS_MULTIPLAYER), bVar1)) &&
      (iVar3 = CG_GetOmnvar_BooleanByName
-                        (param_1,param_2,param_4,(OmnvarDef **)0x0,(OmnvarData **)0x0), iVar3 == 1))
-  {
+                        (localClientNum,omnvarName,outResult,(OmnvarDef **)0x0,(OmnvarData **)0x0),
+     iVar3 == 1)) {
     return true;
   }
-  *param_4 = param_3;
+  *outResult = defaultValue;
   return false;
 }
 
 
 // 1402227A0  NOWARN_UNUSED_VARIABLE<bool>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<bool>(bool *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<bool>(bool *__formal)
 
 {
   return;
@@ -188,15 +190,15 @@ void __cdecl NOWARN_UNUSED_VARIABLE<bool>(bool *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl ATClient_IsClientAlive(clientState_t *param_1)
+bool __cdecl ATClient_IsClientAlive(clientState_t *clientState)
 
 {
-  if (param_1 == (clientState_t *)0x0) {
+  if (clientState == (clientState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utils.cpp",0xbf,
                        ASSERT_TYPE_ASSERT,"(clientState != nullptr)","%s");
   }
-  return 0.0 < (float)param_1->healthRatio;
+  return 0.0 < (float)clientState->healthRatio;
 }
 
 
@@ -212,13 +214,13 @@ bool __cdecl ATClient_IsClientAlive(clientState_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl ATClient_IsLocalClientWounded(LocalClientNum_t param_1)
+bool __cdecl ATClient_IsLocalClientWounded(LocalClientNum_t localClientNum)
 
 {
   ClActiveClientMP *pCVar1;
   longlong lVar2;
   
-  pCVar1 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar1 = ClActiveClientMP::GetClientMP(localClientNum);
   if (pCVar1 != (ClActiveClientMP *)0x0) {
     lVar2 = (**(code **)(pCVar1->_padding_ + 8))(pCVar1);
     if (lVar2 != 0) {
@@ -241,20 +243,20 @@ bool __cdecl ATClient_IsLocalClientWounded(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl ATClient_IsLocalClientInVehicle(LocalClientNum_t param_1)
+bool __cdecl ATClient_IsLocalClientInVehicle(LocalClientNum_t localClientNum)
 
 {
-  short sVar1;
-  bool bVar2;
-  ClActiveClientMP *pCVar3;
-  entityState_t *peVar4;
+  short entityNum;
+  bool bVar1;
+  ClActiveClientMP *pCVar2;
+  entityState_t *peVar3;
   
-  pCVar3 = ClActiveClientMP::GetClientMP(param_1);
-  bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(pCVar3->snap).ps.pm_flags,ACTIVE,0x1c);
-  if ((bVar2) && (sVar1 = (pCVar3->snap).ps.remoteControlEnt, 0xf7 < sVar1)) {
-    peVar4 = ATClient_GetEntityState(param_1,sVar1);
-    if ((peVar4 != (entityState_t *)0x0) && (peVar4->eType == ET_VEHICLE)) {
+  pCVar2 = ClActiveClientMP::GetClientMP(localClientNum);
+  bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&(pCVar2->snap).ps.pm_flags,ACTIVE,0x1c);
+  if ((bVar1) && (entityNum = (pCVar2->snap).ps.remoteControlEnt, 0xf7 < entityNum)) {
+    peVar3 = ATClient_GetEntityState(localClientNum,entityNum);
+    if ((peVar3 != (entityState_t *)0x0) && (peVar3->eType == ET_VEHICLE)) {
       return true;
     }
   }
@@ -273,7 +275,7 @@ bool __cdecl ATClient_IsLocalClientInVehicle(LocalClientNum_t param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl ATClient_GetDistSqToEntity(playerState_s *param_1,entityState_t *param_2)
+float __cdecl ATClient_GetDistSqToEntity(playerState_s *playerState,entityState_t *entity)
 
 {
   float fVar1;
@@ -284,20 +286,20 @@ float __cdecl ATClient_GetDistSqToEntity(playerState_s *param_1,entityState_t *p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (playerState_s *)0x0) {
+  if (playerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utils.cpp",0xec,
                        ASSERT_TYPE_ASSERT,"(playerState)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (entity == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utils.cpp",0xed,
                        ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  Trajectory_GetTrBase(&(param_2->lerp).pos,&local_28);
-  fVar1 = local_28.v[0] - (param_1->origin).v[0];
-  fVar2 = local_28.v[1] - (param_1->origin).v[1];
-  fVar3 = local_28.v[2] - (param_1->origin).v[2];
+  Trajectory_GetTrBase(&(entity->lerp).pos,&local_28);
+  fVar1 = local_28.v[0] - (playerState->origin).v[0];
+  fVar2 = local_28.v[1] - (playerState->origin).v[1];
+  fVar3 = local_28.v[2] - (playerState->origin).v[2];
   return fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
 }
 
@@ -314,22 +316,22 @@ float __cdecl ATClient_GetDistSqToEntity(playerState_s *param_1,entityState_t *p
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-entityState_t * __cdecl ATClient_GetEntityState(LocalClientNum_t param_1,short param_2)
+entityState_t * __cdecl ATClient_GetEntityState(LocalClientNum_t localClientNum,short entityNum)
 
 {
   ClActiveClientMP *pCVar1;
   longlong lVar2;
   ulonglong uVar3;
   
-  if (param_2 != 0x7ff) {
-    pCVar1 = ClActiveClientMP::GetClientMP(param_1);
+  if (entityNum != 0x7ff) {
+    pCVar1 = ClActiveClientMP::GetClientMP(localClientNum);
     lVar2 = 0;
     uVar3 = (ulonglong)(pCVar1->snap).numEntities;
     if (uVar3 != 0) {
       do {
         if (pCVar1->parseEntities
             [((pCVar1->snap).parseEntitiesIndex + lVar2) %
-             (longlong)(ulonglong)pCVar1->parseEntitiesCount].number == param_2) {
+             (longlong)(ulonglong)pCVar1->parseEntitiesCount].number == entityNum) {
           return pCVar1->parseEntities +
                  ((pCVar1->snap).parseEntitiesIndex + lVar2) %
                  (longlong)(ulonglong)pCVar1->parseEntitiesCount;
@@ -346,16 +348,16 @@ entityState_t * __cdecl ATClient_GetEntityState(LocalClientNum_t param_1,short p
 
 bool __thiscall
 GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-TestFlagInternal(void *this,FlagMode param_1,uint param_2)
+TestFlagInternal(void *this,FlagMode modeValue,uint index)
 
 {
-  if (0x3f < param_2) {
+  if (0x3f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x100,
                        ASSERT_TYPE_ASSERT,"(index < BIT_COUNT)","%s");
   }
-  return (*(uint *)((longlong)this + (ulonglong)(param_2 >> 5) * 4) &
-         param_1 << ((byte)param_2 & 0x1f)) != 0;
+  return (*(uint *)((longlong)this + (ulonglong)(index >> 5) * 4) &
+         modeValue << ((byte)index & 0x1f)) != 0;
 }
 
 
@@ -363,33 +365,32 @@ TestFlagInternal(void *this,FlagMode param_1,uint param_2)
 
 bool __thiscall
 GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
-TestFlagInternal(void *this,FlagMode param_1,uint param_2)
+TestFlagInternal(void *this,FlagMode modeValue,uint index)
 
 {
-  if (0x3f < param_2) {
+  if (0x3f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x100,
                        ASSERT_TYPE_ASSERT,"(index < BIT_COUNT)","%s");
   }
-  return (*(uint *)((longlong)this + (ulonglong)(param_2 >> 5) * 4) &
-         param_1 << ((byte)param_2 & 0x1f)) != 0;
+  return (*(uint *)((longlong)this + (ulonglong)(index >> 5) * 4) &
+         modeValue << ((byte)index & 0x1f)) != 0;
 }
 
 
 // 140227AB0  setBit  (qcommon/bitarray.h:262)
 
-void __thiscall
-bitarray_base<bitarray<224>_>::setBit(bitarray_base<bitarray<224>_> *this,uint param_1)
+void __thiscall bitarray_base<bitarray<224>_>::setBit(bitarray_base<bitarray<224>_> *this,uint pos)
 
 {
-  if (0xdf < param_1) {
+  if (0xdf < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -398,26 +399,27 @@ bitarray_base<bitarray<224>_>::setBit(bitarray_base<bitarray<224>_> *this,uint p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ClActiveClient_GetCLViewangles(ClActiveClient *param_1,vec3_t *param_2)
+void __cdecl ClActiveClient_GetCLViewangles(ClActiveClient *activeClient,vec3_t *clViewangles)
 
 {
   float *pfVar1;
   float *pfVar2;
   uint uVar3;
   
-  if (param_1 == (ClActiveClient *)0x0) {
+  if (activeClient == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0x108,
                        ASSERT_TYPE_ASSERT,"(activeClient)","%s");
   }
-  uVar3 = param_1->clviewangles_aab ^ (uint)&param_1->clViewangles;
-  pfVar1 = (param_1->clViewangles).clViewangles.v + 1;
-  param_2->v[0] = (float)((uVar3 + 2) * uVar3 ^ (uint)(param_1->clViewangles).clViewangles.v[0]);
-  uVar3 = param_1->clviewangles_aab ^ (uint)pfVar1;
-  pfVar2 = (param_1->clViewangles).clViewangles.v + 2;
-  param_2->v[1] = (float)((uVar3 + 2) * uVar3 ^ (uint)*pfVar1);
-  uVar3 = param_1->clviewangles_aab ^ (uint)pfVar2;
-  param_2->v[2] = (float)((uVar3 + 2) * uVar3 ^ (uint)*pfVar2);
+  uVar3 = activeClient->clviewangles_aab ^ (uint)&activeClient->clViewangles;
+  pfVar1 = (activeClient->clViewangles).clViewangles.v + 1;
+  clViewangles->v[0] =
+       (float)((uVar3 + 2) * uVar3 ^ (uint)(activeClient->clViewangles).clViewangles.v[0]);
+  uVar3 = activeClient->clviewangles_aab ^ (uint)pfVar1;
+  pfVar2 = (activeClient->clViewangles).clViewangles.v + 2;
+  clViewangles->v[1] = (float)((uVar3 + 2) * uVar3 ^ (uint)*pfVar1);
+  uVar3 = activeClient->clviewangles_aab ^ (uint)pfVar2;
+  clViewangles->v[2] = (float)((uVar3 + 2) * uVar3 ^ (uint)*pfVar2);
   return;
 }
 
@@ -436,7 +438,8 @@ void __cdecl ClActiveClient_GetCLViewangles(ClActiveClient *param_1,vec3_t *para
 
 int __cdecl
 ATClient_GetObjectivesWithState
-          (LocalClientNum_t param_1,objectiveState_t param_2,ObjectiveView *param_3,int param_4)
+          (LocalClientNum_t localClientNum,objectiveState_t state,ObjectiveView *objectives,
+          int maxObjectives)
 
 {
   undefined8 uVar1;
@@ -447,13 +450,13 @@ ATClient_GetObjectivesWithState
   undefined8 *puVar6;
   uint uVar7;
   
-  if (param_4 < 1) {
+  if (maxObjectives < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utils.cpp",0x10e,
                        ASSERT_TYPE_ASSERT,"(maxObjectives > 0)","%s");
   }
-  if (param_3 != (ObjectiveView *)0x0) {
-    pCVar3 = ClActiveClientMP::GetClientMP(param_1);
+  if (objectives != (ObjectiveView *)0x0) {
+    pCVar3 = ClActiveClientMP::GetClientMP(localClientNum);
     iVar5 = 0;
     if ((pCVar3 != (ClActiveClientMP *)0x0) &&
        (lVar4 = (**(code **)(pCVar3->_padding_ + 8))(pCVar3), iVar5 = 0, lVar4 != 0)) {
@@ -462,58 +465,58 @@ ATClient_GetObjectivesWithState
       lVar4 = 0;
       iVar5 = 0;
       do {
-        if (*(objectiveState_t *)((longlong)puVar6 + 0x9f) == param_2) {
-          if (param_4 <= lVar4) {
+        if (*(objectiveState_t *)((longlong)puVar6 + 0x9f) == state) {
+          if (maxObjectives <= lVar4) {
             return iVar5;
           }
           uVar1 = puVar6[1];
-          *(undefined8 *)param_3->entNum = *puVar6;
-          *(undefined8 *)(param_3->entNum + 2) = uVar1;
+          *(undefined8 *)objectives->entNum = *puVar6;
+          *(undefined8 *)(objectives->entNum + 2) = uVar1;
           uVar1 = puVar6[3];
-          *(undefined8 *)(param_3->entNum + 4) = puVar6[2];
-          *(undefined8 *)(param_3->entNum + 6) = uVar1;
+          *(undefined8 *)(objectives->entNum + 4) = puVar6[2];
+          *(undefined8 *)(objectives->entNum + 6) = uVar1;
           uVar1 = puVar6[5];
-          *(undefined8 *)param_3->origin = puVar6[4];
-          *(undefined8 *)((longlong)param_3->origin + 8) = uVar1;
+          *(undefined8 *)objectives->origin = puVar6[4];
+          *(undefined8 *)((longlong)objectives->origin + 8) = uVar1;
           uVar1 = puVar6[7];
-          *(undefined8 *)((longlong)param_3->origin + 0x10) = puVar6[6];
-          *(undefined8 *)(param_3->origin + 2) = uVar1;
+          *(undefined8 *)((longlong)objectives->origin + 0x10) = puVar6[6];
+          *(undefined8 *)(objectives->origin + 2) = uVar1;
           uVar1 = puVar6[9];
-          *(undefined8 *)((longlong)param_3->origin + 0x20) = puVar6[8];
-          *(undefined8 *)((longlong)param_3->origin + 0x28) = uVar1;
+          *(undefined8 *)((longlong)objectives->origin + 0x20) = puVar6[8];
+          *(undefined8 *)((longlong)objectives->origin + 0x28) = uVar1;
           uVar1 = puVar6[0xb];
-          *(undefined8 *)(param_3->origin + 4) = puVar6[10];
-          *(undefined8 *)((longlong)param_3->origin + 0x38) = uVar1;
+          *(undefined8 *)(objectives->origin + 4) = puVar6[10];
+          *(undefined8 *)((longlong)objectives->origin + 0x38) = uVar1;
           uVar1 = puVar6[0xd];
-          *(undefined8 *)((longlong)param_3->origin + 0x40) = puVar6[0xc];
-          *(undefined8 *)(param_3->origin + 6) = uVar1;
+          *(undefined8 *)((longlong)objectives->origin + 0x40) = puVar6[0xc];
+          *(undefined8 *)(objectives->origin + 6) = uVar1;
           uVar1 = puVar6[0xf];
-          *(undefined8 *)((longlong)param_3->origin + 0x50) = puVar6[0xe];
-          *(undefined8 *)((longlong)param_3->origin + 0x58) = uVar1;
+          *(undefined8 *)((longlong)objectives->origin + 0x50) = puVar6[0xe];
+          *(undefined8 *)((longlong)objectives->origin + 0x58) = uVar1;
           uVar1 = puVar6[0x10];
           uVar2 = puVar6[0x11];
-          param_3->validLocations = (int)uVar1;
-          param_3->zOffset = (int)((ulonglong)uVar1 >> 0x20);
-          param_3->label = (int)uVar2;
-          param_3->description = (int)((ulonglong)uVar2 >> 0x20);
+          objectives->validLocations = (int)uVar1;
+          objectives->zOffset = (int)((ulonglong)uVar1 >> 0x20);
+          objectives->label = (int)uVar2;
+          objectives->description = (int)((ulonglong)uVar2 >> 0x20);
           uVar1 = puVar6[0x12];
           uVar2 = puVar6[0x13];
-          param_3->icon = (int)uVar1;
-          param_3->progress = (float)(int)((ulonglong)uVar1 >> 0x20);
-          param_3->pingTime = (int)uVar2;
-          param_3->flags = (short)((ulonglong)uVar2 >> 0x20);
-          param_3->background = (char)((ulonglong)uVar2 >> 0x30);
-          param_3->state = (char)((ulonglong)uVar2 >> 0x38);
+          objectives->icon = (int)uVar1;
+          objectives->progress = (float)(int)((ulonglong)uVar1 >> 0x20);
+          objectives->pingTime = (int)uVar2;
+          objectives->flags = (short)((ulonglong)uVar2 >> 0x20);
+          objectives->background = (char)((ulonglong)uVar2 >> 0x30);
+          objectives->state = (char)((ulonglong)uVar2 >> 0x38);
           uVar1 = puVar6[0x14];
           iVar5 = iVar5 + 1;
-          param_3->size = (char)uVar1;
-          param_3->side = (char)((ulonglong)uVar1 >> 8);
-          param_3->progressSide = (char)((ulonglong)uVar1 >> 0x10);
-          param_3->field_0xa3 = (char)((ulonglong)uVar1 >> 0x18);
-          param_3->mlgIcon = (int)((ulonglong)uVar1 >> 0x20);
+          objectives->size = (char)uVar1;
+          objectives->side = (char)((ulonglong)uVar1 >> 8);
+          objectives->progressSide = (char)((ulonglong)uVar1 >> 0x10);
+          objectives->field_0xa3 = (char)((ulonglong)uVar1 >> 0x18);
+          objectives->mlgIcon = (int)((ulonglong)uVar1 >> 0x20);
           lVar4 = lVar4 + 1;
-          *(undefined4 *)&param_3->mlgBackground = *(undefined4 *)(puVar6 + 0x15);
-          param_3 = param_3 + 1;
+          *(undefined4 *)&objectives->mlgBackground = *(undefined4 *)(puVar6 + 0x15);
+          objectives = objectives + 1;
         }
         uVar7 = uVar7 + 1;
         puVar6 = (undefined8 *)((longlong)puVar6 + 0xac);
@@ -589,7 +592,7 @@ LAB_140224fc1:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl ATClient_GetClosestObjective(LocalClientNum_t param_1,int param_2)
+int __cdecl ATClient_GetClosestObjective(LocalClientNum_t localClientNum,int sideFlags)
 
 {
   int iVar1;
@@ -612,7 +615,7 @@ int __cdecl ATClient_GetClosestObjective(LocalClientNum_t param_1,int param_2)
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
   fVar11 = 3.4028235e+38;
   uVar8 = 0xffffffff;
-  pCVar4 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar4 = ClActiveClientMP::GetClientMP(localClientNum);
   if (pCVar4 == (ClActiveClientMP *)0x0) {
     uVar8 = 0xffffffff;
   }
@@ -626,7 +629,7 @@ int __cdecl ATClient_GetClosestObjective(LocalClientNum_t param_1,int param_2)
       uVar9 = 0;
       do {
         if (((pbVar7[-2] == 1) || (pbVar7[-2] == 4)) &&
-           (((uint)param_2 >> (*pbVar7 & 0x1f) & 1) != 0)) {
+           (((uint)sideFlags >> (*pbVar7 & 0x1f) & 1) != 0)) {
           iVar1 = *(int *)(pbVar7 + -0xa1);
           if (iVar1 == 0x7ff) {
 LAB_1402246c9:
@@ -640,7 +643,7 @@ LAB_1402246c9:
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            peVar6 = ATClient_GetEntityState(param_1,(short)iVar1);
+            peVar6 = ATClient_GetEntityState(localClientNum,(short)iVar1);
             if (peVar6 == (entityState_t *)0x0) goto LAB_1402246c9;
             Trajectory_GetTrBase(&(peVar6->lerp).pos,local_68);
             uVar3 = local_68[0].v[2];
@@ -680,7 +683,7 @@ LAB_1402246c9:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl ATClient_GetRandomObjective(LocalClientNum_t param_1,int param_2)
+int __cdecl ATClient_GetRandomObjective(LocalClientNum_t localClientNum,int sideFlags)
 
 {
   int iVar1;
@@ -696,15 +699,15 @@ int __cdecl ATClient_GetRandomObjective(LocalClientNum_t param_1,int param_2)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
   uVar4 = 0;
-  pCVar2 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar2 = ClActiveClientMP::GetClientMP(localClientNum);
   if ((pCVar2 != (ClActiveClientMP *)0x0) &&
      (lVar3 = (**(code **)(pCVar2->_padding_ + 8))(pCVar2), lVar3 != 0)) {
     puVar7 = local_98;
     pbVar5 = (byte *)(lVar3 + 0x1311);
     uVar6 = uVar4;
     do {
-      if (((pbVar5[-2] == 1) || (pbVar5[-2] == 4)) && (((uint)param_2 >> (*pbVar5 & 0x1f) & 1) != 0)
-         ) {
+      if (((pbVar5[-2] == 1) || (pbVar5[-2] == 4)) &&
+         (((uint)sideFlags >> (*pbVar5 & 0x1f) & 1) != 0)) {
         if (0x1f < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utils.cpp",
@@ -728,11 +731,11 @@ int __cdecl ATClient_GetRandomObjective(LocalClientNum_t param_1,int param_2)
 
 // 1402227B0  truncate_cast<int,unsigned___int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-int __cdecl truncate_cast<int,unsigned___int64>(ulong64 param_1)
+int __cdecl truncate_cast<int,unsigned___int64>(ulong64 val)
 
 {
-  if ((param_1 < 0x8000000000000000) && (param_1 + 0x80000000 < 0x100000000)) {
-    return (int)param_1;
+  if ((val < 0x8000000000000000) && (val + 0x80000000 < 0x100000000)) {
+    return (int)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -752,19 +755,19 @@ int __cdecl truncate_cast<int,unsigned___int64>(ulong64 param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-ObjectiveView * __cdecl ATClient_GetLocalPlayerObjective(LocalClientNum_t param_1,int param_2)
+ObjectiveView * __cdecl ATClient_GetLocalPlayerObjective(LocalClientNum_t localClientNum,int index)
 
 {
   ClActiveClientMP *pCVar1;
   longlong lVar2;
   
-  pCVar1 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar1 = ClActiveClientMP::GetClientMP(localClientNum);
   if (pCVar1 == (ClActiveClientMP *)0x0) {
     return (ObjectiveView *)0x0;
   }
   lVar2 = (**(code **)(pCVar1->_padding_ + 8))(pCVar1);
   if (lVar2 != 0) {
-    if (0x1f < (uint)param_2) {
+    if (0x1f < (uint)index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utils.cpp",0x19b,
                          ASSERT_TYPE_ASSERT,
@@ -772,7 +775,7 @@ ObjectiveView * __cdecl ATClient_GetLocalPlayerObjective(LocalClientNum_t param_
                          ,"index doesn\'t index ARRAY_COUNT( ps->objectives )\n\t%i not in [0, %i)")
       ;
     }
-    return (ObjectiveView *)((longlong)param_2 * 0xac + 0x1270 + lVar2);
+    return (ObjectiveView *)((longlong)index * 0xac + 0x1270 + lVar2);
   }
   return (ObjectiveView *)0x0;
 }
@@ -790,16 +793,16 @@ ObjectiveView * __cdecl ATClient_GetLocalPlayerObjective(LocalClientNum_t param_
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl ATClient_IsLocalClientSkydiving(LocalClientNum_t param_1)
+bool __cdecl ATClient_IsLocalClientSkydiving(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   ClActiveClientMP *pCVar2;
-  playerState_s *ppVar3;
+  playerState_s *ps;
   
-  pCVar2 = ClActiveClientMP::GetClientMP(param_1);
-  ppVar3 = (playerState_s *)(**(code **)(pCVar2->_padding_ + 8))(pCVar2);
-  bVar1 = BG_Skydive_IsSkydiving(ppVar3);
+  pCVar2 = ClActiveClientMP::GetClientMP(localClientNum);
+  ps = (playerState_s *)(**(code **)(pCVar2->_padding_ + 8))(pCVar2);
+  bVar1 = BG_Skydive_IsSkydiving(ps);
   return bVar1;
 }
 
@@ -808,7 +811,7 @@ bool __cdecl ATClient_IsLocalClientSkydiving(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_IsLocalClientInInfil(LocalClientNum_t param_1)
+bool __cdecl ATClient_IsLocalClientInInfil(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -820,8 +823,8 @@ bool __cdecl ATClient_IsLocalClientInInfil(LocalClientNum_t param_1)
   bVar1 = Com_GameMode_SupportsFeature(OMNVARS_MULTIPLAYER);
   if (bVar1) {
     iVar2 = CG_GetOmnvar_IntegerByName
-                      (param_1,"ui_br_infil_started",local_res8,(OmnvarDef **)0x0,(OmnvarData **)0x0
-                      );
+                      (localClientNum,"ui_br_infil_started",local_res8,(OmnvarDef **)0x0,
+                       (OmnvarData **)0x0);
     if (iVar2 == 1) goto LAB_140225e70;
   }
   local_res8[0] = 0;
@@ -830,7 +833,8 @@ LAB_140225e70:
   iVar2 = 0;
   if (bVar1) {
     iVar3 = CG_GetOmnvar_IntegerByName
-                      (param_1,"ui_br_infiled",local_res10,(OmnvarDef **)0x0,(OmnvarData **)0x0);
+                      (localClientNum,"ui_br_infiled",local_res10,(OmnvarDef **)0x0,
+                       (OmnvarData **)0x0);
     if (iVar3 == 1) {
       iVar2 = local_res10[0];
     }
@@ -854,26 +858,27 @@ LAB_140225e70:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-clientState_t * __cdecl ATClient_GetRemotePlayerClientState(LocalClientNum_t param_1,int param_2)
+clientState_t * __cdecl
+ATClient_GetRemotePlayerClientState(LocalClientNum_t localClientNum,int clientNum)
 
 {
   ClActiveClientMP *pCVar1;
   longlong lVar2;
   ulonglong uVar3;
   
-  if (param_2 == -1) {
+  if (clientNum == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utils.cpp",0x1bd,
                        ASSERT_TYPE_ASSERT,"(clientNum != -1)","%s");
   }
-  pCVar1 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar1 = ClActiveClientMP::GetClientMP(localClientNum);
   lVar2 = 0;
   uVar3 = (ulonglong)(pCVar1->snap).numClients;
   if (uVar3 != 0) {
     do {
       if (pCVar1->parseClients
           [((pCVar1->snap).parseClientsIndex + lVar2) %
-           (longlong)(ulonglong)pCVar1->parseClientsCount].clientIndex == param_2) {
+           (longlong)(ulonglong)pCVar1->parseClientsCount].clientIndex == clientNum) {
         return pCVar1->parseClients +
                ((pCVar1->snap).parseClientsIndex + lVar2) %
                (longlong)(ulonglong)pCVar1->parseClientsCount;
@@ -897,7 +902,7 @@ clientState_t * __cdecl ATClient_GetRemotePlayerClientState(LocalClientNum_t par
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl ATClient_GetEnemyList(LocalClientNum_t param_1,int *param_2,int param_3)
+int __cdecl ATClient_GetEnemyList(LocalClientNum_t localClientNum,int *clientNums,int maxClientNums)
 
 {
   team_t tVar1;
@@ -909,19 +914,19 @@ int __cdecl ATClient_GetEnemyList(LocalClientNum_t param_1,int *param_2,int para
   longlong lVar6;
   longlong lVar7;
   
-  if (param_2 == (int *)0x0) {
+  if (clientNums == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utils.cpp",0x1d0,
                        ASSERT_TYPE_ASSERT,"(clientNums != nullptr)","%s");
   }
-  if (param_3 < 1) {
+  if (maxClientNums < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utils.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"(maxClientNums > 0)","%s");
   }
   iVar5 = 0;
-  pCVar2 = ClActiveClientMP::GetClientMP(param_1);
-  tVar1 = ATClient_GetLocalPlayerTeam(param_1);
+  pCVar2 = ClActiveClientMP::GetClientMP(localClientNum);
+  tVar1 = ATClient_GetLocalPlayerTeam(localClientNum);
   lVar3 = (**(code **)(pCVar2->_padding_ + 8))(pCVar2);
   lVar7 = 0;
   if ((pCVar2->snap).numClients != 0) {
@@ -932,10 +937,10 @@ int __cdecl ATClient_GetEnemyList(LocalClientNum_t param_1,int *param_2,int para
                (longlong)(ulonglong)pCVar2->parseClientsCount;
       if ((((pcVar4->clientIndex != *(int *)(lVar3 + 0x1cc)) && (0.0 < (float)pcVar4->healthRatio))
           && ((*(int *)&pcVar4->team == 0 ||
-              (*(int *)&pcVar4->team != (int)CONCAT71(extraout_var,tVar1))))) && (lVar6 < param_3))
-      {
+              (*(int *)&pcVar4->team != (int)CONCAT71(extraout_var,tVar1))))) &&
+         (lVar6 < maxClientNums)) {
         iVar5 = iVar5 + 1;
-        param_2[lVar6] = pcVar4->clientIndex;
+        clientNums[lVar6] = pcVar4->clientIndex;
         lVar6 = lVar6 + 1;
       }
       lVar7 = lVar7 + 1;
@@ -951,7 +956,7 @@ int __cdecl ATClient_GetEnemyList(LocalClientNum_t param_1,int *param_2,int para
 
 /* WARNING: Removing unreachable block (ram,0x000140227026) */
 
-bool __cdecl Cmd_ExecuteCommandFunctions(char *param_1,char *param_2,cmd_function_s **param_3)
+bool __cdecl Cmd_ExecuteCommandFunctions(char *arg0,char *text,cmd_function_s **functions)
 
 {
   byte bVar1;
@@ -969,15 +974,15 @@ bool __cdecl Cmd_ExecuteCommandFunctions(char *param_1,char *param_2,cmd_functio
   longlong lVar13;
   cmd_function_s **ppcVar14;
   
-  pcVar11 = *param_3;
-  pcVar5 = (cmd_function_s *)param_3;
+  pcVar11 = *functions;
+  pcVar5 = (cmd_function_s *)functions;
   do {
     pcVar4 = pcVar11;
     if (pcVar4 == (cmd_function_s *)0x0) {
       return false;
     }
     pbVar10 = (byte *)pcVar4->name;
-    if (param_1 == (char *)0x0) {
+    if (arg0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -987,7 +992,7 @@ bool __cdecl Cmd_ExecuteCommandFunctions(char *param_1,char *param_2,cmd_functio
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar13 = (longlong)param_1 - (longlong)pbVar10;
+    lVar13 = (longlong)arg0 - (longlong)pbVar10;
     lVar12 = 0x7fffffff;
     while( true ) {
       bVar1 = pbVar10[lVar13];
@@ -1010,8 +1015,8 @@ LAB_140226fe1:
       if (uVar9 == 0) {
 LAB_140226fe5:
         pcVar5->next = pcVar4->next;
-        pcVar4->next = *param_3;
-        *param_3 = pcVar4;
+        pcVar4->next = *functions;
+        *functions = pcVar4;
         p_Var3 = pcVar4->function;
         if (p_Var3 == (_func___cdecl_void *)0x0) {
           return false;
@@ -1042,7 +1047,7 @@ LAB_140226fe5:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x20c,
                              ASSERT_TYPE_ASSERT,"(!SV_Main_InServerFrame())","%s");
         }
-        SV_Cmd_TokenizeString(param_2);
+        SV_Cmd_TokenizeString(text);
         iVar6 = SV_Cmd_Argc();
         if (iVar6 == 0) goto LAB_1402271f0;
         pcVar7 = SV_Cmd_Argv(0);
@@ -1125,7 +1130,7 @@ LAB_1402271f0:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl ATClient_GetRandomEnemy(LocalClientNum_t param_1)
+int __cdecl ATClient_GetRandomEnemy(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -1146,8 +1151,8 @@ int __cdecl ATClient_GetRandomEnemy(LocalClientNum_t param_1)
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_388;
   uVar8 = 0;
-  pCVar6 = ClActiveClientMP::GetClientMP(param_1);
-  tVar4 = ATClient_GetLocalPlayerTeam(param_1);
+  pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
+  tVar4 = ATClient_GetLocalPlayerTeam(localClientNum);
   lVar7 = (**(code **)(pCVar6->_padding_ + 8))(pCVar6);
   uVar5 = (pCVar6->snap).numClients;
   if (uVar5 != 0) {
@@ -1200,7 +1205,7 @@ int __cdecl ATClient_GetRandomEnemy(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl ATClient_GetClosestEnemyToLocalPlayer(LocalClientNum_t param_1)
+int __cdecl ATClient_GetClosestEnemyToLocalPlayer(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -1222,13 +1227,13 @@ int __cdecl ATClient_GetClosestEnemyToLocalPlayer(LocalClientNum_t param_1)
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_a8;
-  pCVar3 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar3 = ClActiveClientMP::GetClientMP(localClientNum);
   lVar4 = (**(code **)(pCVar3->_padding_ + 8))(pCVar3);
   iVar7 = -1;
   local_88._0_8_ = *(undefined8 *)(lVar4 + 0x30);
   local_88.v[2] = *(float *)(lVar4 + 0x38);
-  pCVar3 = ClActiveClientMP::GetClientMP(param_1);
-  tVar2 = ATClient_GetLocalPlayerTeam(param_1);
+  pCVar3 = ClActiveClientMP::GetClientMP(localClientNum);
+  tVar2 = ATClient_GetLocalPlayerTeam(localClientNum);
   lVar4 = (**(code **)(pCVar3->_padding_ + 8))(pCVar3);
   fVar9 = 3.4028235e+38;
   lVar8 = 0;
@@ -1277,56 +1282,54 @@ int __cdecl ATClient_GetClosestEnemyToLocalPlayer(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl ATClient_GetClosestEnemyToPos(LocalClientNum_t param_1,vec3_t *param_2)
+int __cdecl ATClient_GetClosestEnemyToPos(LocalClientNum_t localClientNum,vec3_t *pos)
 
 {
   float fVar1;
   team_t tVar2;
-  ClActiveClientMP *pCVar3;
+  ClActiveClientMP *cl;
   undefined7 extraout_var;
-  longlong lVar4;
-  entityState_t *peVar5;
-  clientState_t *pcVar6;
-  int iVar7;
-  longlong lVar8;
+  longlong lVar3;
+  entityState_t *peVar4;
+  clientState_t *pcVar5;
+  int iVar6;
+  longlong lVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
   undefined1 auStack_88 [32];
   vec3_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_88;
-  iVar7 = -1;
-  pCVar3 = ClActiveClientMP::GetClientMP(param_1);
-  tVar2 = ATClient_GetLocalPlayerTeam(param_1);
-  lVar4 = (**(code **)(pCVar3->_padding_ + 8))(pCVar3);
-  fVar9 = 3.4028235e+38;
-  lVar8 = 0;
-  if ((pCVar3->snap).numClients != 0) {
-    fVar10 = 0.0;
+  iVar6 = -1;
+  cl = ClActiveClientMP::GetClientMP(localClientNum);
+  tVar2 = ATClient_GetLocalPlayerTeam(localClientNum);
+  lVar3 = (**(code **)(cl->_padding_ + 8))(cl);
+  fVar8 = 3.4028235e+38;
+  lVar7 = 0;
+  if ((cl->snap).numClients != 0) {
+    fVar9 = 0.0;
     do {
-      pcVar6 = pCVar3->parseClients +
-               ((pCVar3->snap).parseClientsIndex + lVar8) %
-               (longlong)(ulonglong)pCVar3->parseClientsCount;
-      if ((((pcVar6->clientIndex != *(int *)(lVar4 + 0x1cc)) &&
-           (fVar10 < (float)pcVar6->healthRatio)) &&
-          (peVar5 = ATClient_GetRemotePlayerEntityState(pCVar3,pcVar6->clientIndex),
-          peVar5 != (entityState_t *)0x0)) &&
-         ((*(int *)&pcVar6->team == 0 ||
-          (*(int *)&pcVar6->team != (int)CONCAT71(extraout_var,tVar2))))) {
-        Trajectory_GetTrBase(&(peVar5->lerp).pos,&local_68);
-        fVar1 = (local_68.v[1] - param_2->v[1]) * (local_68.v[1] - param_2->v[1]) +
-                (local_68.v[0] - param_2->v[0]) * (local_68.v[0] - param_2->v[0]) +
-                (local_68.v[2] - param_2->v[2]) * (local_68.v[2] - param_2->v[2]);
-        if (fVar1 < fVar9) {
-          iVar7 = pcVar6->clientIndex;
-          fVar9 = fVar1;
+      pcVar5 = cl->parseClients +
+               ((cl->snap).parseClientsIndex + lVar7) % (longlong)(ulonglong)cl->parseClientsCount;
+      if ((((pcVar5->clientIndex != *(int *)(lVar3 + 0x1cc)) && (fVar9 < (float)pcVar5->healthRatio)
+           ) && (peVar4 = ATClient_GetRemotePlayerEntityState(cl,pcVar5->clientIndex),
+                peVar4 != (entityState_t *)0x0)) &&
+         ((*(int *)&pcVar5->team == 0 ||
+          (*(int *)&pcVar5->team != (int)CONCAT71(extraout_var,tVar2))))) {
+        Trajectory_GetTrBase(&(peVar4->lerp).pos,&local_68);
+        fVar1 = (local_68.v[1] - pos->v[1]) * (local_68.v[1] - pos->v[1]) +
+                (local_68.v[0] - pos->v[0]) * (local_68.v[0] - pos->v[0]) +
+                (local_68.v[2] - pos->v[2]) * (local_68.v[2] - pos->v[2]);
+        if (fVar1 < fVar8) {
+          iVar6 = pcVar5->clientIndex;
+          fVar8 = fVar1;
         }
       }
-      lVar8 = lVar8 + 1;
-    } while (lVar8 < (longlong)(ulonglong)(pCVar3->snap).numClients);
+      lVar7 = lVar7 + 1;
+    } while (lVar7 < (longlong)(ulonglong)(cl->snap).numClients);
   }
-  return iVar7;
+  return iVar6;
 }
 
 
@@ -1336,12 +1339,13 @@ int __cdecl ATClient_GetClosestEnemyToPos(LocalClientNum_t param_1,vec3_t *param
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Cmd_ExecuteSingleCommand_Internal(LocalClientNum_t param_1,int param_2,char *param_3,bool param_4)
+Cmd_ExecuteSingleCommand_Internal
+          (LocalClientNum_t localClientNum,int controllerIndex,char *text,bool isSuperUser)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *arg0;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -1349,32 +1353,32 @@ Cmd_ExecuteSingleCommand_Internal(LocalClientNum_t param_1,int param_2,char *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x228,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x22b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  Cmd_TokenizeString(param_3);
+  Cmd_TokenizeString(text);
   iVar2 = Cmd_Argc();
   if (iVar2 != 0) {
-    cmd_args.localClientNum[cmd_args.nesting] = param_1;
-    cmd_args.controllerIndex[cmd_args.nesting] = param_2;
-    pcVar3 = Cmd_Argv(0);
-    if (param_4) {
-      bVar1 = Cmd_ExecuteCommandFunctions(pcVar3,param_3,&s_cmd_superuser_functions);
+    cmd_args.localClientNum[cmd_args.nesting] = localClientNum;
+    cmd_args.controllerIndex[cmd_args.nesting] = controllerIndex;
+    arg0 = Cmd_Argv(0);
+    if (isSuperUser) {
+      bVar1 = Cmd_ExecuteCommandFunctions(arg0,text,&s_cmd_superuser_functions);
       if (bVar1) goto LAB_140227459;
     }
-    bVar1 = Cmd_ExecuteCommandFunctions(pcVar3,param_3,&s_cmd_functions);
+    bVar1 = Cmd_ExecuteCommandFunctions(arg0,text,&s_cmd_functions);
     if (!bVar1) {
-      iVar2 = Dvar_Command(param_4);
+      iVar2 = Dvar_Command(isSuperUser);
       if (iVar2 == 0) {
-        if (param_4) {
-          CL_Main_ForwardSuperUserCommandToServer(param_1,param_3);
+        if (isSuperUser) {
+          CL_Main_ForwardSuperUserCommandToServer(localClientNum,text);
         }
         else {
-          CL_Main_ForwardCommandToServer(param_1,param_3);
+          CL_Main_ForwardCommandToServer(localClientNum,text);
         }
       }
     }
@@ -1397,7 +1401,8 @@ LAB_140227459:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl ATClient_GetVehicleList(LocalClientNum_t param_1,entityState_t *param_2,int param_3)
+int __cdecl
+ATClient_GetVehicleList(LocalClientNum_t localClientNum,entityState_t *vehicles,int maxVehicles)
 
 {
   undefined8 uVar1;
@@ -1423,14 +1428,14 @@ int __cdecl ATClient_GetVehicleList(LocalClientNum_t param_1,entityState_t *para
   longlong lVar21;
   longlong lVar22;
   
-  if (param_2 == (entityState_t *)0x0) {
+  if (vehicles == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utils.cpp",0x23f,
                        ASSERT_TYPE_ASSERT,"(vehicles != nullptr)","%s");
   }
-  if (0 < param_3) {
+  if (0 < maxVehicles) {
     iVar20 = 0;
-    pCVar18 = ClActiveClientMP::GetClientMP(param_1);
+    pCVar18 = ClActiveClientMP::GetClientMP(localClientNum);
     lVar21 = 0;
     if ((pCVar18->snap).numEntities != 0) {
       lVar22 = 0;
@@ -1439,7 +1444,7 @@ int __cdecl ATClient_GetVehicleList(LocalClientNum_t param_1,entityState_t *para
                   ((pCVar18->snap).parseEntitiesIndex + lVar21) %
                   (longlong)(ulonglong)pCVar18->parseEntitiesCount;
         if (peVar19->eType == ET_VEHICLE) {
-          if (param_3 <= lVar22) {
+          if (maxVehicles <= lVar22) {
             return iVar20;
           }
           sVar4 = peVar19->otherEntityNum;
@@ -1449,86 +1454,86 @@ int __cdecl ATClient_GetVehicleList(LocalClientNum_t param_1,entityState_t *para
           uVar8 = peVar19->surfType;
           bVar9 = peVar19->inAltWeaponMode;
           GVar10.m_flags[0] = (peVar19->lerp).eFlags.m_flags[0];
-          param_2->number = peVar19->number;
-          param_2->otherEntityNum = sVar4;
-          param_2->attackerEntityNum = sVar5;
-          param_2->groundEntityNum = sVar6;
-          param_2->eType = eVar7;
-          param_2->surfType = uVar8;
-          param_2->inAltWeaponMode = bVar9;
-          (param_2->lerp).eFlags =
+          vehicles->number = peVar19->number;
+          vehicles->otherEntityNum = sVar4;
+          vehicles->attackerEntityNum = sVar5;
+          vehicles->groundEntityNum = sVar6;
+          vehicles->eType = eVar7;
+          vehicles->surfType = uVar8;
+          vehicles->inAltWeaponMode = bVar9;
+          (vehicles->lerp).eFlags =
                (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
                 )GVar10.m_flags[0];
           uVar11 = *(undefined3 *)&(peVar19->lerp).pos.field_0x1;
           iVar12 = (peVar19->lerp).pos.trTime;
           uVar1 = *(undefined8 *)&(peVar19->lerp).pos.trDuration;
-          (param_2->lerp).pos.trType = (peVar19->lerp).pos.trType;
-          *(undefined3 *)&(param_2->lerp).pos.field_0x1 = uVar11;
-          (param_2->lerp).pos.trTime = iVar12;
-          *(undefined8 *)&(param_2->lerp).pos.trDuration = uVar1;
+          (vehicles->lerp).pos.trType = (peVar19->lerp).pos.trType;
+          *(undefined3 *)&(vehicles->lerp).pos.field_0x1 = uVar11;
+          (vehicles->lerp).pos.trTime = iVar12;
+          *(undefined8 *)&(vehicles->lerp).pos.trDuration = uVar1;
           uVar1 = *(undefined8 *)&(peVar19->lerp).pos.trDelta;
-          *(undefined8 *)((longlong)&(param_2->lerp).pos.trBase + 4) =
+          *(undefined8 *)((longlong)&(vehicles->lerp).pos.trBase + 4) =
                *(undefined8 *)((longlong)&(peVar19->lerp).pos.trBase + 4);
-          *(undefined8 *)&(param_2->lerp).pos.trDelta = uVar1;
+          *(undefined8 *)&(vehicles->lerp).pos.trDelta = uVar1;
           uVar1 = *(undefined8 *)&(peVar19->lerp).apos.field_0x4;
-          *(undefined8 *)((longlong)&(param_2->lerp).pos.trDelta + 8) =
+          *(undefined8 *)((longlong)&(vehicles->lerp).pos.trDelta + 8) =
                *(undefined8 *)((longlong)&(peVar19->lerp).pos.trDelta + 8);
-          *(undefined8 *)&(param_2->lerp).apos.field_0x4 = uVar1;
+          *(undefined8 *)&(vehicles->lerp).apos.field_0x4 = uVar1;
           uVar1 = *(undefined8 *)&(peVar19->lerp).apos.field_0x14;
-          *(undefined8 *)&(param_2->lerp).apos.field_0xc =
+          *(undefined8 *)&(vehicles->lerp).apos.field_0xc =
                *(undefined8 *)&(peVar19->lerp).apos.field_0xc;
-          *(undefined8 *)&(param_2->lerp).apos.field_0x14 = uVar1;
+          *(undefined8 *)&(vehicles->lerp).apos.field_0x14 = uVar1;
           LVar2 = (peVar19->lerp).u.loopFx;
-          *(undefined8 *)&(param_2->lerp).apos.field_0x1c =
+          *(undefined8 *)&(vehicles->lerp).apos.field_0x1c =
                *(undefined8 *)&(peVar19->lerp).apos.field_0x1c;
-          (param_2->lerp).u.loopFx = LVar2;
+          (vehicles->lerp).u.loopFx = LVar2;
           uVar1 = *(undefined8 *)((longlong)&(peVar19->lerp).u + 0x10);
-          *(undefined8 *)((longlong)&(param_2->lerp).u + 8) =
+          *(undefined8 *)((longlong)&(vehicles->lerp).u + 8) =
                *(undefined8 *)((longlong)&(peVar19->lerp).u + 8);
-          *(undefined8 *)((longlong)&(param_2->lerp).u + 0x10) = uVar1;
+          *(undefined8 *)((longlong)&(vehicles->lerp).u + 0x10) = uVar1;
           uVar1 = *(undefined8 *)((longlong)&(peVar19->lerp).u + 0x20);
-          *(undefined8 *)((longlong)&(param_2->lerp).u + 0x18) =
+          *(undefined8 *)((longlong)&(vehicles->lerp).u + 0x18) =
                *(undefined8 *)((longlong)&(peVar19->lerp).u + 0x18);
-          *(undefined8 *)((longlong)&(param_2->lerp).u + 0x20) = uVar1;
+          *(undefined8 *)((longlong)&(vehicles->lerp).u + 0x20) = uVar1;
           iVar12 = peVar19->time2;
           iVar13 = peVar19->loopSound;
-          *(undefined8 *)((longlong)&param_2->staticState + 4) =
+          *(undefined8 *)((longlong)&vehicles->staticState + 4) =
                *(undefined8 *)((longlong)&peVar19->staticState + 4);
-          param_2->time2 = iVar12;
-          param_2->loopSound = iVar13;
+          vehicles->time2 = iVar12;
+          vehicles->loopSound = iVar13;
           HVar14 = peVar19->hudData;
           EVar15 = peVar19->eventSequence;
           uVar16 = peVar19->eventParm;
-          param_2->clientNum = peVar19->clientNum;
-          param_2->hudData = HVar14;
-          param_2->eventSequence = EVar15;
-          param_2->eventParm = uVar16;
+          vehicles->clientNum = peVar19->clientNum;
+          vehicles->hudData = HVar14;
+          vehicles->eventSequence = EVar15;
+          vehicles->eventParm = uVar16;
           EVar3 = peVar19->events[1];
-          param_2->events[0] = peVar19->events[0];
-          param_2->events[1] = EVar3;
+          vehicles->events[0] = peVar19->events[0];
+          vehicles->events[1] = EVar3;
           EVar3 = peVar19->events[3];
-          param_2->events[2] = peVar19->events[2];
-          param_2->events[3] = EVar3;
+          vehicles->events[2] = peVar19->events[2];
+          vehicles->events[3] = EVar3;
           uVar16 = peVar19->eventParm2;
           uVar17 = peVar19->un;
           iVar12 = (peVar19->animInfo).animTime;
-          param_2->index = peVar19->index;
-          param_2->eventParm2 = uVar16;
-          param_2->un = uVar17;
-          (param_2->animInfo).animTime = iVar12;
+          vehicles->index = peVar19->index;
+          vehicles->eventParm2 = uVar16;
+          vehicles->un = uVar17;
+          (vehicles->animInfo).animTime = iVar12;
           uVar1 = *(undefined8 *)&peVar19->partBits;
-          *(undefined8 *)&(param_2->animInfo).field1_0x4 =
+          *(undefined8 *)&(vehicles->animInfo).field1_0x4 =
                *(undefined8 *)&(peVar19->animInfo).field1_0x4;
-          *(undefined8 *)&param_2->partBits = uVar1;
+          *(undefined8 *)&vehicles->partBits = uVar1;
           uVar1 = *(undefined8 *)&(peVar19->partBits).field_0x10;
-          *(undefined8 *)&(param_2->partBits).field_0x8 =
+          *(undefined8 *)&(vehicles->partBits).field_0x8 =
                *(undefined8 *)&(peVar19->partBits).field_0x8;
-          *(undefined8 *)&(param_2->partBits).field_0x10 = uVar1;
+          *(undefined8 *)&(vehicles->partBits).field_0x10 = uVar1;
           iVar20 = iVar20 + 1;
           lVar22 = lVar22 + 1;
-          *(undefined8 *)&(param_2->partBits).field_0x18 =
+          *(undefined8 *)&(vehicles->partBits).field_0x18 =
                *(undefined8 *)&(peVar19->partBits).field_0x18;
-          param_2 = param_2 + 1;
+          vehicles = vehicles + 1;
         }
         lVar21 = lVar21 + 1;
       } while (lVar21 < (longlong)(ulonglong)(pCVar18->snap).numEntities);
@@ -1556,7 +1561,7 @@ int __cdecl ATClient_GetVehicleList(LocalClientNum_t param_1,entityState_t *para
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-short __cdecl ATClient_GetClosestEnemyVehicle(LocalClientNum_t param_1)
+short __cdecl ATClient_GetClosestEnemyVehicle(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -1593,12 +1598,12 @@ short __cdecl ATClient_GetClosestEnemyVehicle(LocalClientNum_t param_1)
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_6168;
   sVar24 = 0x7ff;
-  pCVar14 = ClActiveClientMP::GetClientMP(param_1);
-  tVar13 = ATClient_GetLocalPlayerTeam(param_1);
+  pCVar14 = ClActiveClientMP::GetClientMP(localClientNum);
+  tVar13 = ATClient_GetLocalPlayerTeam(localClientNum);
   lVar15 = (**(code **)(pCVar14->_padding_ + 8))(pCVar14);
   fVar25 = 3.4028235e+38;
   iVar19 = 0;
-  pCVar14 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar14 = ClActiveClientMP::GetClientMP(localClientNum);
   lVar21 = 0;
   uVar22 = (ulonglong)(pCVar14->snap).numEntities;
   if (uVar22 != 0) {
@@ -1683,7 +1688,7 @@ short __cdecl ATClient_GetClosestEnemyVehicle(LocalClientNum_t param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utils.cpp",
                              0x1bd,ASSERT_TYPE_ASSERT,"(clientNum != -1)","%s");
         }
-        pCVar14 = ClActiveClientMP::GetClientMP(param_1);
+        pCVar14 = ClActiveClientMP::GetClientMP(localClientNum);
         lVar17 = 0;
         uVar22 = (ulonglong)(pCVar14->snap).numClients;
         if (uVar22 != 0) {
@@ -1735,26 +1740,25 @@ short __cdecl ATClient_GetClosestEnemyVehicle(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-entityState_t * __cdecl ATClient_GetRemotePlayerEntityState(ClActiveClientMP *param_1,int param_2)
+entityState_t * __cdecl ATClient_GetRemotePlayerEntityState(ClActiveClientMP *cl,int clientNum)
 
 {
   entityState_t *peVar1;
   longlong lVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)(param_1->snap).numClients;
+  uVar3 = (ulonglong)(cl->snap).numClients;
   lVar2 = 0;
   if (uVar3 == 0) {
     return (entityState_t *)0x0;
   }
   while( true ) {
-    peVar1 = param_1->parseEntities +
-             ((param_1->snap).parseEntitiesIndex + lVar2) %
-             (longlong)(ulonglong)param_1->parseEntitiesCount;
+    peVar1 = cl->parseEntities +
+             ((cl->snap).parseEntitiesIndex + lVar2) % (longlong)(ulonglong)cl->parseEntitiesCount;
     if (peVar1->eType != ET_PLAYER) {
       return (entityState_t *)0x0;
     }
-    if (peVar1->number == param_2) break;
+    if (peVar1->number == clientNum) break;
     lVar2 = lVar2 + 1;
     if ((longlong)uVar3 <= lVar2) {
       return (entityState_t *)0x0;
@@ -1770,10 +1774,10 @@ entityState_t * __cdecl ATClient_GetRemotePlayerEntityState(ClActiveClientMP *pa
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ATClient_OnSnapshotApplied(LocalClientNum_t param_1)
+void __cdecl ATClient_OnSnapshotApplied(LocalClientNum_t localClientNum)
 
 {
-  s_localClientState[(int)param_1] = (clientState_t *)0x0;
+  s_localClientState[(int)localClientNum] = (clientState_t *)0x0;
   return;
 }
 
@@ -1790,7 +1794,7 @@ void __cdecl ATClient_OnSnapshotApplied(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-clientState_t * __cdecl ATClient_GetLocalClientState(LocalClientNum_t param_1)
+clientState_t * __cdecl ATClient_GetLocalClientState(LocalClientNum_t localClientNum)
 
 {
   clientState_t **ppcVar1;
@@ -1800,11 +1804,11 @@ clientState_t * __cdecl ATClient_GetLocalClientState(LocalClientNum_t param_1)
   clientState_t *pcVar5;
   ulonglong uVar6;
   
-  ppcVar1 = s_localClientState + (int)param_1;
-  if (s_localClientState[(int)param_1] != (clientState_t *)0x0) {
+  ppcVar1 = s_localClientState + (int)localClientNum;
+  if (s_localClientState[(int)localClientNum] != (clientState_t *)0x0) {
     return *ppcVar1;
   }
-  pCVar2 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar2 = ClActiveClientMP::GetClientMP(localClientNum);
   lVar3 = (**(code **)(pCVar2->_padding_ + 8))();
   uVar6 = (ulonglong)(pCVar2->snap).numClients;
   lVar4 = 0;
@@ -1835,71 +1839,72 @@ clientState_t * __cdecl ATClient_GetLocalClientState(LocalClientNum_t param_1)
 
 void __cdecl
 Cbuf_ExecuteBufferInternal
-          (LocalClientNum_t param_1,int param_2,char *param_3,bool param_4,bool param_5)
+          (LocalClientNum_t localClientNum,int controllerIndex,char *buffer,bool isSuperUser,
+          bool isFromDisk)
 
 {
   char cVar1;
   bool bVar2;
   int iVar3;
-  char *pcVar4;
-  bool bVar5;
-  int iVar6;
-  ulong64 uVar7;
-  ulonglong uVar8;
-  int iVar9;
+  char *arg0;
+  bool bVar4;
+  int iVar5;
+  ulong64 val;
+  ulonglong uVar6;
+  int iVar7;
   undefined1 auStackY_1088 [32];
   char local_1048 [4096];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1088;
-  if (param_3 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x2b1,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  uVar7 = 0xffffffffffffffff;
+  val = 0xffffffffffffffff;
   do {
-    uVar7 = uVar7 + 1;
-  } while (param_3[uVar7] != '\0');
-  iVar3 = truncate_cast<int,unsigned___int64>(uVar7);
+    val = val + 1;
+  } while (buffer[val] != '\0');
+  iVar3 = truncate_cast<int,unsigned___int64>(val);
   do {
     if (iVar3 == 0) {
       return;
     }
-    iVar9 = 0;
-    uVar8 = 0;
+    iVar7 = 0;
+    uVar6 = 0;
     bVar2 = false;
     if (0 < iVar3) {
       do {
-        cVar1 = param_3[uVar8];
-        bVar5 = (bool)(bVar2 ^ 1);
+        cVar1 = buffer[uVar6];
+        bVar4 = (bool)(bVar2 ^ 1);
         if (cVar1 != '\"') {
-          bVar5 = bVar2;
+          bVar4 = bVar2;
         }
-        if ((((!bVar5) && (cVar1 == ';')) || (cVar1 == '\n')) || (cVar1 == '\r')) break;
-        iVar9 = iVar9 + 1;
-        uVar8 = uVar8 + 1;
-        bVar2 = bVar5;
-      } while ((longlong)uVar8 < (longlong)iVar3);
-      if (0xffe < iVar9) {
-        iVar9 = 0xfff;
-        uVar8 = 0xfff;
+        if ((((!bVar4) && (cVar1 == ';')) || (cVar1 == '\n')) || (cVar1 == '\r')) break;
+        iVar7 = iVar7 + 1;
+        uVar6 = uVar6 + 1;
+        bVar2 = bVar4;
+      } while ((longlong)uVar6 < (longlong)iVar3);
+      if (0xffe < iVar7) {
+        iVar7 = 0xfff;
+        uVar6 = 0xfff;
       }
     }
-    memcpy(local_1048,param_3,(longlong)iVar9);
-    if (0xfff < uVar8) {
+    memcpy(local_1048,buffer,(longlong)iVar7);
+    if (0xfff < uVar6) {
                     /* WARNING: Subroutine does not return */
       __report_rangecheckfailure();
     }
-    local_1048[uVar8] = '\0';
-    iVar6 = iVar9 + 1;
-    if (iVar9 == iVar3) {
-      iVar6 = iVar9;
+    local_1048[uVar6] = '\0';
+    iVar5 = iVar7 + 1;
+    if (iVar7 == iVar3) {
+      iVar5 = iVar7;
     }
-    iVar3 = iVar3 - iVar6;
-    param_3 = param_3 + iVar6;
-    if (param_4) {
-      Cmd_ExecuteSingleCommand_Internal(param_1,param_2,local_1048,true);
+    iVar3 = iVar3 - iVar5;
+    buffer = buffer + iVar5;
+    if (isSuperUser) {
+      Cmd_ExecuteSingleCommand_Internal(localClientNum,controllerIndex,local_1048,true);
     }
     else {
       bVar2 = Sys_IsMainThread();
@@ -1908,7 +1913,7 @@ Cbuf_ExecuteBufferInternal
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x228,
                            ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
       }
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x22b,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -1916,14 +1921,14 @@ Cbuf_ExecuteBufferInternal
                           );
       }
       Cmd_TokenizeString(local_1048);
-      iVar9 = Cmd_Argc();
-      if (iVar9 != 0) {
-        cmd_args.localClientNum[cmd_args.nesting] = param_1;
-        cmd_args.controllerIndex[cmd_args.nesting] = param_2;
-        pcVar4 = Cmd_Argv(0);
-        bVar2 = Cmd_ExecuteCommandFunctions(pcVar4,local_1048,&s_cmd_functions);
-        if ((!bVar2) && (iVar9 = Dvar_Command(false), iVar9 == 0)) {
-          CL_Main_ForwardCommandToServer(param_1,local_1048);
+      iVar7 = Cmd_Argc();
+      if (iVar7 != 0) {
+        cmd_args.localClientNum[cmd_args.nesting] = localClientNum;
+        cmd_args.controllerIndex[cmd_args.nesting] = controllerIndex;
+        arg0 = Cmd_Argv(0);
+        bVar2 = Cmd_ExecuteCommandFunctions(arg0,local_1048,&s_cmd_functions);
+        if ((!bVar2) && (iVar7 = Dvar_Command(false), iVar7 == 0)) {
+          CL_Main_ForwardCommandToServer(localClientNum,local_1048);
         }
       }
       Cmd_EndTokenizedString();
@@ -1944,7 +1949,7 @@ Cbuf_ExecuteBufferInternal
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-team_t __cdecl ATClient_GetLocalPlayerTeam(LocalClientNum_t param_1)
+team_t __cdecl ATClient_GetLocalPlayerTeam(LocalClientNum_t localClientNum)
 
 {
   clientState_t *pcVar1;
@@ -1953,8 +1958,8 @@ team_t __cdecl ATClient_GetLocalPlayerTeam(LocalClientNum_t param_1)
   longlong lVar4;
   ulonglong uVar5;
   
-  if (s_localClientState[(int)param_1] == (clientState_t *)0x0) {
-    pCVar2 = ClActiveClientMP::GetClientMP(param_1);
+  if (s_localClientState[(int)localClientNum] == (clientState_t *)0x0) {
+    pCVar2 = ClActiveClientMP::GetClientMP(localClientNum);
     lVar3 = (**(code **)(pCVar2->_padding_ + 8))();
     uVar5 = (ulonglong)(pCVar2->snap).numClients;
     lVar4 = 0;
@@ -1964,7 +1969,7 @@ team_t __cdecl ATClient_GetLocalPlayerTeam(LocalClientNum_t param_1)
             [((pCVar2->snap).parseClientsIndex + lVar4) %
              (longlong)(ulonglong)pCVar2->parseClientsCount].clientIndex == *(int *)(lVar3 + 0x1cc))
         {
-          s_localClientState[(int)param_1] =
+          s_localClientState[(int)localClientNum] =
                pCVar2->parseClients +
                ((pCVar2->snap).parseClientsIndex + lVar4) %
                (longlong)(ulonglong)pCVar2->parseClientsCount;
@@ -1974,7 +1979,7 @@ team_t __cdecl ATClient_GetLocalPlayerTeam(LocalClientNum_t param_1)
       } while (lVar4 < (longlong)uVar5);
     }
   }
-  pcVar1 = s_localClientState[(int)param_1];
+  pcVar1 = s_localClientState[(int)localClientNum];
   if (pcVar1 == (clientState_t *)0x0) {
     return TEAM_BAD;
   }
@@ -1991,7 +1996,7 @@ team_t __cdecl ATClient_GetLocalPlayerTeam(LocalClientNum_t param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl ATClient_AmmoAvailableForWeapon(playerState_s *param_1,Weapon *param_2)
+bool __cdecl ATClient_AmmoAvailableForWeapon(playerState_s *playerState,Weapon *weapon)
 
 {
   bool bVar1;
@@ -2006,11 +2011,11 @@ bool __cdecl ATClient_AmmoAvailableForWeapon(playerState_s *param_1,Weapon *para
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (playerState == (playerState_s *)0x0) {
 LAB_140222ae6:
-    if ((param_1 != (playerState_s *)0x0) &&
+    if ((playerState != (playerState_s *)0x0) &&
        (bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                ::TestFlagInternal(&(param_1->weapCommon).weapFlags,ACTIVE,0x1b), bVar1)) {
+                ::TestFlagInternal(&(playerState->weapCommon).weapFlags,ACTIVE,0x1b), bVar1)) {
 LAB_140222b04:
       bVar1 = true;
       goto LAB_140222b0c;
@@ -2018,22 +2023,22 @@ LAB_140222b04:
   }
   else {
     bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-            ::TestFlagInternal(&(param_1->weapCommon).weapFlags,ACTIVE,0x22);
+            ::TestFlagInternal(&(playerState->weapCommon).weapFlags,ACTIVE,0x22);
     if (!bVar1) {
       bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&(param_1->weapCommon).weapFlags,ACTIVE,0x11);
+              ::TestFlagInternal(&(playerState->weapCommon).weapFlags,ACTIVE,0x11);
       if (!bVar1) goto LAB_140222ae6;
       goto LAB_140222b04;
     }
   }
   bVar1 = false;
 LAB_140222b0c:
-  if (param_1 == (playerState_s *)0x0) {
+  if (playerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x52a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pAVar4 = BG_AmmoStoreForWeapon(&local_c8,param_2,bVar1);
+  pAVar4 = BG_AmmoStoreForWeapon(&local_c8,weapon,bVar1);
   local_88.weapon.weaponIdx = (pAVar4->weapon).weaponIdx;
   local_88.weapon.stickerIndices[0] = (pAVar4->weapon).stickerIndices[0];
   local_88.weapon.stickerIndices[1] = (pAVar4->weapon).stickerIndices[1];
@@ -2048,7 +2053,7 @@ LAB_140222b0c:
   local_88.weapon.attachmentVariationIndices._21_8_ =
        *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0x15);
   local_88._56_8_ = *(undefined8 *)&(pAVar4->weapon).weaponCamo;
-  if (param_1 == (playerState_s *)0x0) {
+  if (playerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x518,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -2056,7 +2061,7 @@ LAB_140222b0c:
   uVar5 = 0;
   uVar6 = 0;
   do {
-    pAVar4 = &(param_1->weapCommon).ammoNotInClip[(int)uVar6].ammoType;
+    pAVar4 = &(playerState->weapCommon).ammoNotInClip[(int)uVar6].ammoType;
     iVar2 = BG_IsAmmoCompatible(pAVar4,&local_88);
     if (iVar2 != 0) {
       if (pAVar4 != (AmmoStore *)0x0) {
@@ -2070,12 +2075,12 @@ LAB_140222b0c:
   } while (uVar6 < 0xf);
   iVar2 = 0;
 LAB_140222bd2:
-  if (param_1 == (playerState_s *)0x0) {
+  if (playerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4e9,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pAVar4 = BG_AmmoStoreForWeapon(&local_c8,param_2,bVar1);
+  pAVar4 = BG_AmmoStoreForWeapon(&local_c8,weapon,bVar1);
   local_88.weapon.weaponIdx = (pAVar4->weapon).weaponIdx;
   local_88.weapon.stickerIndices[0] = (pAVar4->weapon).stickerIndices[0];
   local_88.weapon.stickerIndices[1] = (pAVar4->weapon).stickerIndices[1];
@@ -2091,7 +2096,7 @@ LAB_140222bd2:
        *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0x15);
   local_88._56_8_ = *(undefined8 *)&(pAVar4->weapon).weaponCamo;
   do {
-    pAVar4 = &(param_1->weapCommon).ammoInClip[(int)uVar5].clipIndex;
+    pAVar4 = &(playerState->weapCommon).ammoInClip[(int)uVar5].clipIndex;
     iVar3 = BG_IsClipCompatible(pAVar4,&local_88);
     if (iVar3 != 0) {
       if (0 < *(int *)(pAVar4[1].weapon.weaponAttachments + 6) +
@@ -2130,28 +2135,28 @@ LAB_140222c76:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-VehicleDef * __cdecl ATClient_GetVehicleDef(entityState_t *param_1)
+VehicleDef * __cdecl ATClient_GetVehicleDef(entityState_t *vehicleES)
 
 {
   VehicleDef *pVVar1;
   
-  pVVar1 = CgVehicleSystem::GetClientDef((param_1->lerp).u.primaryLight.packedColorRG >> 7);
+  pVVar1 = CgVehicleSystem::GetClientDef((vehicleES->lerp).u.primaryLight.packedColorRG >> 7);
   return pVVar1;
 }
 
 
 // 1402274D0  Dvar_GetFloat_Internal_DebugName  (universal/dvar.h:719)
 
-float __cdecl Dvar_GetFloat_Internal_DebugName(dvar_t *param_1,char *param_2)
+float __cdecl Dvar_GetFloat_Internal_DebugName(dvar_t *dvar,char *dvarName)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(param_1);
-  return (param_1->current).value;
+  Dvar_CheckFrontendServerThread(dvar);
+  return (dvar->current).value;
 }
 
 
@@ -2173,9 +2178,9 @@ vec3_t * __cdecl
 ATClient_GetPlayerForwardVector(vec3_t *__return_storage_ptr__,LocalClientNum_t param_1)
 
 {
-  ClActiveClientMP *pCVar1;
-  longlong lVar2;
-  vec3_t *pvVar3;
+  ClActiveClientMP *activeClient;
+  longlong lVar1;
+  vec3_t *pvVar2;
   undefined1 auStack_68 [32];
   vec3_t local_48;
   undefined8 local_38;
@@ -2185,19 +2190,19 @@ ATClient_GetPlayerForwardVector(vec3_t *__return_storage_ptr__,LocalClientNum_t 
   
   local_38 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  pCVar1 = ClActiveClientMP::GetClientMP(param_1);
-  lVar2 = (**(code **)(pCVar1->_padding_ + 8))(pCVar1);
-  ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar1,&local_48);
-  local_30.v[0] = local_48.v[0] + *(float *)(lVar2 + 0xb4);
-  local_30.v[1] = local_48.v[1] + *(float *)(lVar2 + 0xb8);
-  local_30.v[2] = local_48.v[2] + *(float *)(lVar2 + 0xbc);
+  activeClient = ClActiveClientMP::GetClientMP(param_1);
+  lVar1 = (**(code **)(activeClient->_padding_ + 8))(activeClient);
+  ClActiveClient_GetCLViewangles((ClActiveClient *)activeClient,&local_48);
+  local_30.v[0] = local_48.v[0] + *(float *)(lVar1 + 0xb4);
+  local_30.v[1] = local_48.v[1] + *(float *)(lVar1 + 0xb8);
+  local_30.v[2] = local_48.v[2] + *(float *)(lVar1 + 0xbc);
   AngleVectors(&local_30,&local_20,(vec3_t *)0x0,(vec3_t *)0x0);
   *(undefined8 *)__return_storage_ptr__ = local_20._0_8_;
   __return_storage_ptr__->v[2] = local_20.v[2];
-  pvVar3 = &local_48;
-  for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
-    *(undefined1 *)pvVar3 = 0;
-    pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
+  pvVar2 = &local_48;
+  for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
+    *(undefined1 *)pvVar2 = 0;
+    pvVar2 = (vec3_t *)((longlong)&(pvVar2->_s_1).x + 1);
   }
   return __return_storage_ptr__;
 }
@@ -2222,9 +2227,9 @@ vec3_t * __cdecl ATClient_GetPlayerAngles(vec3_t *__return_storage_ptr__,LocalCl
 {
   float fVar1;
   undefined1 auVar2 [16];
-  ClActiveClientMP *pCVar3;
-  longlong lVar4;
-  vec3_t *pvVar5;
+  ClActiveClientMP *activeClient;
+  longlong lVar3;
+  vec3_t *pvVar4;
   undefined1 auStack_58 [32];
   vec3_t local_38;
   undefined8 local_28;
@@ -2232,18 +2237,18 @@ vec3_t * __cdecl ATClient_GetPlayerAngles(vec3_t *__return_storage_ptr__,LocalCl
   
   local_28 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
-  pCVar3 = ClActiveClientMP::GetClientMP(param_1);
-  lVar4 = (**(code **)(pCVar3->_padding_ + 8))(pCVar3);
-  ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar3,&local_38);
-  fVar1 = *(float *)(lVar4 + 0xbc);
-  auVar2 = vunpcklps_avx(ZEXT416((uint)(local_38.v[0] + *(float *)(lVar4 + 0xb4))),
-                         ZEXT416((uint)(local_38.v[1] + *(float *)(lVar4 + 0xb8))));
+  activeClient = ClActiveClientMP::GetClientMP(param_1);
+  lVar3 = (**(code **)(activeClient->_padding_ + 8))(activeClient);
+  ClActiveClient_GetCLViewangles((ClActiveClient *)activeClient,&local_38);
+  fVar1 = *(float *)(lVar3 + 0xbc);
+  auVar2 = vunpcklps_avx(ZEXT416((uint)(local_38.v[0] + *(float *)(lVar3 + 0xb4))),
+                         ZEXT416((uint)(local_38.v[1] + *(float *)(lVar3 + 0xb8))));
   *(longlong *)__return_storage_ptr__ = auVar2._0_8_;
   __return_storage_ptr__->v[2] = local_38.v[2] + fVar1;
-  pvVar5 = &local_38;
-  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
-    *(undefined1 *)pvVar5 = 0;
-    pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
+  pvVar4 = &local_38;
+  for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+    *(undefined1 *)pvVar4 = 0;
+    pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
   }
   return __return_storage_ptr__;
 }
@@ -2265,7 +2270,7 @@ vec3_t * __cdecl ATClient_GetPlayerAngles(vec3_t *__return_storage_ptr__,LocalCl
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl ATClient_IsTargetingEnemy(LocalClientNum_t param_1)
+bool __cdecl ATClient_IsTargetingEnemy(LocalClientNum_t localClientNum)
 
 {
   undefined8 uVar1;
@@ -2299,10 +2304,10 @@ bool __cdecl ATClient_IsTargetingEnemy(LocalClientNum_t param_1)
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_128;
-  pCVar8 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar8 = ClActiveClientMP::GetClientMP(localClientNum);
   lVar9 = (**(code **)(pCVar8->_padding_ + 8))(pCVar8);
-  tVar7 = ATClient_GetLocalPlayerTeam(param_1);
-  pvVar10 = ATClient_GetPlayerForwardVector(&local_e8,param_1);
+  tVar7 = ATClient_GetLocalPlayerTeam(localClientNum);
+  pvVar10 = ATClient_GetPlayerForwardVector(&local_e8,localClientNum);
   uVar2 = (pCVar8->snap).numClients;
   lVar12 = 0;
   uVar1 = *(undefined8 *)pvVar10;
@@ -2399,8 +2404,8 @@ bool __cdecl ATClient_IsTargetingEnemy(LocalClientNum_t param_1)
 
 void __cdecl
 ATClient_GenerateInputsToMoveToPos
-          (LocalClientNum_t param_1,vec3_t *param_2,int param_3,ATClient_MoveInput param_4,
-          bool param_5,bool param_6)
+          (LocalClientNum_t localClientNum,vec3_t *targetPos,int durationMS,
+          ATClient_MoveInput moveInput,bool scaleDownInputsBasedOnTargetProximity,bool jump)
 
 {
   dvar_t *pdVar1;
@@ -2426,12 +2431,12 @@ ATClient_GenerateInputsToMoveToPos
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_138;
-  pCVar2 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar2 = ClActiveClientMP::GetClientMP(localClientNum);
   lVar3 = (**(code **)(pCVar2->_padding_ + 8))(pCVar2);
   fVar11 = 1.0000001e-06;
-  fVar10 = param_2->v[0] - *(float *)(lVar3 + 0x30);
-  fVar5 = param_2->v[1] - *(float *)(lVar3 + 0x34);
-  fVar6 = param_2->v[2] - *(float *)(lVar3 + 0x38);
+  fVar10 = targetPos->v[0] - *(float *)(lVar3 + 0x30);
+  fVar5 = targetPos->v[1] - *(float *)(lVar3 + 0x34);
+  fVar6 = targetPos->v[2] - *(float *)(lVar3 + 0x38);
   if ((1.0000001e-06 < fVar10 * fVar10) || (1.0000001e-06 < fVar5 * fVar5)) {
     fVar9 = fVar10 * fVar10 + fVar5 * fVar5;
     fVar8 = 0.0;
@@ -2444,7 +2449,7 @@ ATClient_GenerateInputsToMoveToPos
     fVar5 = fVar5 * auVar7._0_4_;
     fVar9 = fVar6 * fVar6 + fVar9;
     fVar10 = fVar10 * auVar7._0_4_;
-    pvVar4 = ATClient_GetPlayerForwardVector(&local_f0,param_1);
+    pvVar4 = ATClient_GetPlayerForwardVector(&local_f0,localClientNum);
     auVar7._8_8_ = 0;
     auVar7._0_8_ = *(ulonglong *)pvVar4;
     auVar7 = vshufps_avx(auVar7,auVar7,0x55);
@@ -2452,7 +2457,7 @@ ATClient_GenerateInputsToMoveToPos
     local_e0.v[0] = (float)(int)*(ulonglong *)pvVar4;
     if ((fVar11 < local_e0.v[0] * local_e0.v[0]) || (fVar11 < local_e0.v[1] * local_e0.v[1])) {
       Vec2NormalizeFast(&local_e0);
-      local_d8._4_4_ = (float)param_3 * 0.001;
+      local_d8._4_4_ = (float)durationMS * 0.001;
       local_d0[0] = 0;
       local_d0[1] = 0;
       local_d0[2] = 0;
@@ -2466,10 +2471,10 @@ ATClient_GenerateInputsToMoveToPos
       FastSinCos(fVar5,&local_f4,&local_f8);
       local_b4.v[0] = fVar8;
       local_b4.v[1] = fVar8;
-      if (param_4 < ATClient_MoveInput_Orientation) {
+      if (moveInput < ATClient_MoveInput_Orientation) {
         local_b4.v[0] = local_f8;
         local_b4.v[1] = local_f4;
-        if (((param_5) &&
+        if (((scaleDownInputsBasedOnTargetProximity) &&
             (fVar10 = Dvar_GetFloat_Internal_DebugName
                                 (DVARFLT_ATClient_MoveToTargetInputScaleDistanceSq,
                                  "ATClient_MoveToTargetInputScaleDistanceSq"), fVar9 < fVar10)) &&
@@ -2488,14 +2493,14 @@ ATClient_GenerateInputsToMoveToPos
         if ((pdVar1->current).value < fVar9) {
           bitarray_base<bitarray<224>_>::setBit((bitarray_base<bitarray<224>_> *)local_d0,0x10);
         }
-        if (param_6) {
+        if (jump) {
           bitarray_base<bitarray<224>_>::setBit((bitarray_base<bitarray<224>_> *)local_d0,1);
         }
       }
       local_ac.v[1] = fVar8;
-      if ((param_4 & ~ATClient_MoveInput_Orientation) == ATClient_MoveInput_All) {
+      if ((moveInput & ~ATClient_MoveInput_Orientation) == ATClient_MoveInput_All) {
         fVar10 = 1.0;
-        if (param_5) {
+        if (scaleDownInputsBasedOnTargetProximity) {
           fVar6 = Dvar_GetFloat_Internal_DebugName
                             (DVARFLT_ATClient_MoveToTargetInputScaleAngle,
                              "ATClient_MoveToTargetInputScaleAngle");
@@ -2515,7 +2520,7 @@ ATClient_GenerateInputsToMoveToPos
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_ATClient_MoveToTargetGenerateInput);
       if ((pdVar1->current).enabled != false) {
-        CL_Input_AddAutomatedSequence(param_1,(AutomatedInput_Record *)local_d8,1);
+        CL_Input_AddAutomatedSequence(localClientNum,(AutomatedInput_Record *)local_d8,1);
       }
     }
   }
@@ -2544,24 +2549,24 @@ ATClient_GenerateInputsToMoveToPos
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ATClient_WalkTo(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl ATClient_WalkTo(LocalClientNum_t localClientNum,vec3_t *destination)
 
 {
-  vec3_t *pvVar1;
-  bool bVar2;
-  dvar_t *pdVar3;
+  vec3_t *goalPos;
+  bool bVar1;
+  dvar_t *pdVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  ClActiveClientMP *pCVar6;
+  ClActiveClientMP *pCVar5;
+  longlong lVar6;
+  vec3_t *startPos;
+  PolylinePathRCPtr path;
   longlong lVar7;
-  vec3_t *pvVar8;
-  PolylinePathRCPtr PVar9;
-  longlong lVar10;
-  bool bVar11;
-  bool bVar12;
-  float fVar13;
-  float fVar14;
-  undefined8 uVar15;
+  bool jump;
+  bool scaleDownInputsBasedOnTargetProximity;
+  float fVar8;
+  float fVar9;
+  undefined8 uVar10;
   undefined1 auStackY_6d8 [32];
   float local_698;
   undefined1 local_690 [8];
@@ -2574,35 +2579,35 @@ void __cdecl ATClient_WalkTo(LocalClientNum_t param_1,vec3_t *param_2)
   
   local_678 = (void *)0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_6d8;
-  lVar10 = (longlong)(int)param_1;
-  uVar15 = *(undefined8 *)param_2;
-  local_698 = param_2->v[2];
-  bVar12 = true;
-  bVar11 = false;
-  bVar2 = false;
-  pCVar6 = ClActiveClientMP::GetClientMP(param_1);
-  lVar7 = (**(code **)(pCVar6->_padding_ + 8))(pCVar6);
-  pdVar3 = DVARBOOL_ATClient_Pathing;
-  pvVar1 = (vec3_t *)(lVar7 + 0x30);
-  fVar14 = *(float *)(lVar7 + 0x34) -
-           *(float *)((longlong)s_previousClientPosition + lVar10 * 0xc + 4);
-  fVar13 = *(float *)(lVar7 + 0x38) -
-           *(float *)((longlong)s_previousClientPosition + lVar10 * 0xc + 8);
-  fVar14 = fVar14 * fVar14 +
-           (pvVar1->v[0] - s_previousClientPosition[lVar10].v[0]) *
-           (pvVar1->v[0] - s_previousClientPosition[lVar10].v[0]) + fVar13 * fVar13;
+  lVar7 = (longlong)(int)localClientNum;
+  uVar10 = *(undefined8 *)destination;
+  local_698 = destination->v[2];
+  scaleDownInputsBasedOnTargetProximity = true;
+  jump = false;
+  bVar1 = false;
+  pCVar5 = ClActiveClientMP::GetClientMP(localClientNum);
+  lVar6 = (**(code **)(pCVar5->_padding_ + 8))(pCVar5);
+  pdVar2 = DVARBOOL_ATClient_Pathing;
+  goalPos = (vec3_t *)(lVar6 + 0x30);
+  fVar9 = *(float *)(lVar6 + 0x34) -
+          *(float *)((longlong)s_previousClientPosition + lVar7 * 0xc + 4);
+  fVar8 = *(float *)(lVar6 + 0x38) -
+          *(float *)((longlong)s_previousClientPosition + lVar7 * 0xc + 8);
+  fVar9 = fVar9 * fVar9 +
+          (goalPos->v[0] - s_previousClientPosition[lVar7].v[0]) *
+          (goalPos->v[0] - s_previousClientPosition[lVar7].v[0]) + fVar8 * fVar8;
   if (DVARBOOL_ATClient_Pathing == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ATClient_Pathing);
-  if (((pdVar3->current).enabled != false) && (s_ATClientNavPathInitialized != false)) {
-    pvVar8 = (vec3_t *)Nav_GetDefaultSpace();
-    Nav_FindPath((nav_space_s *)local_690,pvVar8,pvVar1,(uint)param_2);
-    iVar4 = bfx::PolylinePathRCPtr::GetNumSegments((PolylinePathRCPtr *)local_690);
-    pdVar3 = DVARFLT_ATClient_NegligeableMovementSq;
-    if (iVar4 < 1) {
+  if (((pdVar2->current).enabled != false) && (s_ATClientNavPathInitialized != false)) {
+    startPos = (vec3_t *)Nav_GetDefaultSpace();
+    Nav_FindPath((nav_space_s *)local_690,startPos,goalPos,(uint)destination);
+    iVar3 = bfx::PolylinePathRCPtr::GetNumSegments((PolylinePathRCPtr *)local_690);
+    pdVar2 = DVARFLT_ATClient_NegligeableMovementSq;
+    if (iVar3 < 1) {
       if (DVARFLT_ATClient_NegligeableMovementSq == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2610,47 +2615,47 @@ void __cdecl ATClient_WalkTo(LocalClientNum_t param_1,vec3_t *param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_ATClient_NegligeableMovementSq);
-      if (fVar14 < (pdVar3->current).value) {
-        fVar14 = param_2->v[1] - *(float *)(lVar7 + 0x34);
-        fVar13 = param_2->v[2] - *(float *)(lVar7 + 0x38);
-        fVar14 = fVar14 * fVar14 + (param_2->v[0] - pvVar1->v[0]) * (param_2->v[0] - pvVar1->v[0]) +
-                 fVar13 * fVar13;
-        fVar13 = Dvar_GetFloat_Internal_DebugName
-                           (DVARFLT_ATClient_MinDistSqToReachDestination,
-                            "ATClient_MinDistSqToReachDestination");
-        bVar2 = false;
-        if (fVar13 <= fVar14) {
-          bVar2 = true;
+      if (fVar9 < (pdVar2->current).value) {
+        fVar9 = destination->v[1] - *(float *)(lVar6 + 0x34);
+        fVar8 = destination->v[2] - *(float *)(lVar6 + 0x38);
+        fVar9 = fVar9 * fVar9 +
+                (destination->v[0] - goalPos->v[0]) * (destination->v[0] - goalPos->v[0]) +
+                fVar8 * fVar8;
+        fVar8 = Dvar_GetFloat_Internal_DebugName
+                          (DVARFLT_ATClient_MinDistSqToReachDestination,
+                           "ATClient_MinDistSqToReachDestination");
+        bVar1 = false;
+        if (fVar8 <= fVar9) {
+          bVar1 = true;
         }
       }
     }
     else {
-      PVar9.m_pProxy =
+      path.m_pProxy =
            bfx::PolylinePathRCPtr::PolylinePathRCPtr
                      ((PolylinePathRCPtr *)(local_690 + 8),(PolylinePathRCPtr *)local_690);
-      iVar4 = Nav_SimplifyPath((nav_space_s *)&pvVar8->_s_1,pvVar1,PVar9,NAV_LAYER_DOG,
+      iVar3 = Nav_SimplifyPath((nav_space_s *)&startPos->_s_1,goalPos,path,NAV_LAYER_DOG,
                                (PathSpec *)0x0,0x80,&local_668);
-      if (1 < iVar4) {
+      if (1 < iVar3) {
         local_698 = local_654;
-        uVar15 = local_65c;
-        fVar13 = Dvar_GetFloat_Internal_DebugName
-                           (DVARFLT_ATClient_NegligeableMovementSq,"ATClient_NegligeableMovementSq")
-        ;
-        if ((fVar14 < fVar13) && (2 < iVar4)) {
-          bVar2 = true;
+        uVar10 = local_65c;
+        fVar8 = Dvar_GetFloat_Internal_DebugName
+                          (DVARFLT_ATClient_NegligeableMovementSq,"ATClient_NegligeableMovementSq");
+        if ((fVar9 < fVar8) && (2 < iVar3)) {
+          bVar1 = true;
         }
       }
     }
     bfx::PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)local_690);
-    if (bVar2) {
-      bVar12 = false;
-      if (s_stuckStartTimeInMs[lVar10] == 0) {
-        iVar4 = Sys_Milliseconds();
-        s_stuckStartTimeInMs[lVar10] = iVar4;
+    if (bVar1) {
+      scaleDownInputsBasedOnTargetProximity = false;
+      if (s_stuckStartTimeInMs[lVar7] == 0) {
+        iVar3 = Sys_Milliseconds();
+        s_stuckStartTimeInMs[lVar7] = iVar3;
       }
-      iVar5 = Sys_Milliseconds();
-      pdVar3 = DVARINT_ATClient_JumpWhenStuckForXMs;
-      iVar4 = s_stuckStartTimeInMs[lVar10];
+      iVar4 = Sys_Milliseconds();
+      pdVar2 = DVARINT_ATClient_JumpWhenStuckForXMs;
+      iVar3 = s_stuckStartTimeInMs[lVar7];
       if (DVARINT_ATClient_JumpWhenStuckForXMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2658,21 +2663,21 @@ void __cdecl ATClient_WalkTo(LocalClientNum_t param_1,vec3_t *param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_ATClient_JumpWhenStuckForXMs);
-      if ((pdVar3->current).integer <= iVar5 - iVar4) {
-        bVar11 = true;
-        s_stuckStartTimeInMs[lVar10] = 0;
+      if ((pdVar2->current).integer <= iVar4 - iVar3) {
+        jump = true;
+        s_stuckStartTimeInMs[lVar7] = 0;
       }
       goto LAB_140226921;
     }
   }
-  s_stuckStartTimeInMs[lVar10] = 0;
+  s_stuckStartTimeInMs[lVar7] = 0;
 LAB_140226921:
-  *(undefined8 *)(s_previousClientPosition + lVar10) = *(undefined8 *)pvVar1;
-  *(undefined4 *)((longlong)s_previousClientPosition + lVar10 * 0xc + 8) =
-       *(undefined4 *)(lVar7 + 0x38);
-  pdVar3 = DVARINT_ATClient_MoveToTargetInputDurationMS;
+  *(undefined8 *)(s_previousClientPosition + lVar7) = *(undefined8 *)goalPos;
+  *(undefined4 *)((longlong)s_previousClientPosition + lVar7 * 0xc + 8) =
+       *(undefined4 *)(lVar6 + 0x38);
+  pdVar2 = DVARINT_ATClient_MoveToTargetInputDurationMS;
   local_688._8_4_ = local_698;
-  local_688._0_8_ = uVar15;
+  local_688._0_8_ = uVar10;
   if (DVARINT_ATClient_MoveToTargetInputDurationMS == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2680,8 +2685,8 @@ LAB_140226921:
   }
   Dvar_CheckFrontendServerThread(DVARINT_ATClient_MoveToTargetInputDurationMS);
   ATClient_GenerateInputsToMoveToPos
-            (param_1,(vec3_t *)(local_690 + 8),(pdVar3->current).integer,ATClient_MoveInput_All,
-             bVar12,bVar11);
+            (localClientNum,(vec3_t *)(local_690 + 8),(pdVar2->current).integer,
+             ATClient_MoveInput_All,scaleDownInputsBasedOnTargetProximity,jump);
   return;
 }
 
@@ -2718,28 +2723,29 @@ LAB_140226921:
 
 void __cdecl
 ATClient_GenerateInputsToDriveToPos
-          (LocalClientNum_t param_1,vec3_t *param_2,int param_3,bool param_4)
+          (LocalClientNum_t localClientNum,vec3_t *targetPos,int durationMS,
+          bool scaleDownInputsBasedOnTargetProximity)
 
 {
-  short sVar1;
-  undefined1 auVar2 [16];
-  dvar_t *pdVar3;
-  ClActiveClientMP *pCVar4;
-  longlong lVar5;
-  entityState_t *peVar6;
-  VehicleDef *pVVar7;
-  vec3_t *pvVar8;
+  short entityNum;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  ClActiveClientMP *pCVar3;
+  longlong lVar4;
+  entityState_t *peVar5;
+  VehicleDef *pVVar6;
+  vec3_t *pvVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
-  float fVar14;
-  undefined1 auVar15 [16];
-  float fVar16;
-  undefined1 auVar17 [64];
-  float fVar18;
-  undefined1 auVar19 [64];
+  float fVar13;
+  undefined1 auVar14 [16];
+  float fVar15;
+  undefined1 auVar16 [64];
+  float fVar17;
+  undefined1 auVar18 [64];
   undefined1 auStackY_158 [32];
   float local_118;
   float local_114;
@@ -2751,20 +2757,20 @@ ATClient_GenerateInputsToDriveToPos
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_158;
-  pCVar4 = ClActiveClientMP::GetClientMP(param_1);
-  lVar5 = (**(code **)(pCVar4->_padding_ + 8))(pCVar4);
-  sVar1 = (pCVar4->snap).ps.remoteControlEnt;
-  peVar6 = (entityState_t *)0x0;
-  if (0xf7 < sVar1) {
-    peVar6 = ATClient_GetEntityState(param_1,sVar1);
+  pCVar3 = ClActiveClientMP::GetClientMP(localClientNum);
+  lVar4 = (**(code **)(pCVar3->_padding_ + 8))(pCVar3);
+  entityNum = (pCVar3->snap).ps.remoteControlEnt;
+  peVar5 = (entityState_t *)0x0;
+  if (0xf7 < entityNum) {
+    peVar5 = ATClient_GetEntityState(localClientNum,entityNum);
   }
-  fVar18 = param_2->v[0] - *(float *)(lVar5 + 0x30);
-  fVar10 = param_2->v[1] - *(float *)(lVar5 + 0x34);
-  fVar9 = param_2->v[2] - *(float *)(lVar5 + 0x38);
-  if ((1.0000001e-06 < fVar18 * fVar18) || (1.0000001e-06 < fVar10 * fVar10)) {
-    fVar16 = fVar10 * fVar10 + fVar18 * fVar18;
-    auVar17 = ZEXT1264(ZEXT812(0));
-    if (fVar16 <= 0.0) {
+  fVar17 = targetPos->v[0] - *(float *)(lVar4 + 0x30);
+  fVar9 = targetPos->v[1] - *(float *)(lVar4 + 0x34);
+  fVar8 = targetPos->v[2] - *(float *)(lVar4 + 0x38);
+  if ((1.0000001e-06 < fVar17 * fVar17) || (1.0000001e-06 < fVar9 * fVar9)) {
+    fVar15 = fVar9 * fVar9 + fVar17 * fVar17;
+    auVar16 = ZEXT1264(ZEXT812(0));
+    if (fVar15 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
                          ASSERT_TYPE_SANITY,"( val > 0 )","%s");
@@ -2776,43 +2782,43 @@ ATClient_GenerateInputsToDriveToPos
     local_f0.keys.keyBits.array[4] = 0;
     local_f0.keys.keyBits.array[5] = 0;
     local_f0.keys.keyBits.array[6] = 0;
-    auVar11 = vrsqrtss_avx(ZEXT416((uint)fVar16),ZEXT416((uint)fVar16));
-    fVar10 = fVar10 * auVar11._0_4_;
-    fVar16 = fVar9 * fVar9 + fVar16;
-    auVar19 = ZEXT464(0x3f800000);
-    local_f0.holdTimeSeconds = (float)param_3 * 0.001;
+    auVar10 = vrsqrtss_avx(ZEXT416((uint)fVar15),ZEXT416((uint)fVar15));
+    fVar9 = fVar9 * auVar10._0_4_;
+    fVar15 = fVar8 * fVar8 + fVar15;
+    auVar18 = ZEXT464(0x3f800000);
+    local_f0.holdTimeSeconds = (float)durationMS * 0.001;
     local_f0.deferTimeSeconds = 0.0;
-    fVar18 = fVar18 * auVar11._0_4_;
-    if (peVar6 != (entityState_t *)0x0) {
-      pVVar7 = CgVehicleSystem::GetClientDef((peVar6->lerp).u.primaryLight.packedColorRG >> 7);
-      if (pVVar7 != (VehicleDef *)0x0) {
-        AngleVectors((vec3_t *)&(peVar6->lerp).apos.field_0xc,&local_100,(vec3_t *)0x0,(vec3_t *)0x0
+    fVar17 = fVar17 * auVar10._0_4_;
+    if (peVar5 != (entityState_t *)0x0) {
+      pVVar6 = CgVehicleSystem::GetClientDef((peVar5->lerp).u.primaryLight.packedColorRG >> 7);
+      if (pVVar6 != (VehicleDef *)0x0) {
+        AngleVectors((vec3_t *)&(peVar5->lerp).apos.field_0xc,&local_100,(vec3_t *)0x0,(vec3_t *)0x0
                     );
         local_108.v[0] = local_100.v[0];
         local_108.v[1] = local_100.v[1];
         Vec2NormalizeFast(&local_108);
-        fVar9 = atan2f(fVar18 * local_108.v[1] - fVar10 * local_108.v[0],
-                       fVar18 * local_108.v[0] + fVar10 * local_108.v[1]);
-        FastSinCos(fVar9,&local_114,&local_118);
+        fVar8 = atan2f(fVar17 * local_108.v[1] - fVar9 * local_108.v[0],
+                       fVar17 * local_108.v[0] + fVar9 * local_108.v[1]);
+        FastSinCos(fVar8,&local_114,&local_118);
         local_f0.moveStick.v[0] = local_118;
         local_f0.moveStick.v[1] = local_114;
-        if (pVVar7->type == VEH_CAR) {
-          auVar11 = vcmpss_avx(auVar17._0_16_,ZEXT416((uint)local_118),1);
-          auVar11 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar19._0_16_,auVar11);
-          local_f0.moveStick.v[0] = (float)auVar11._0_4_;
-          fVar9 = atan2f(fVar10,fVar18);
-          auVar13._4_8_ = SUB128(ZEXT812(0),4);
-          auVar13._0_4_ = fVar9 * 0.15915494 + 0.5;
-          auVar13._12_4_ = 0;
-          auVar11._0_12_ = ZEXT412(0);
-          auVar11._12_4_ = 0;
-          auVar11 = vroundss_avx(auVar11,auVar13,1);
-          local_f0.moveStick.v[1] = (fVar9 * 0.15915494 - auVar11._0_4_) * 2.0;
+        if (pVVar6->type == VEH_CAR) {
+          auVar10 = vcmpss_avx(auVar16._0_16_,ZEXT416((uint)local_118),1);
+          auVar10 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar18._0_16_,auVar10);
+          local_f0.moveStick.v[0] = (float)auVar10._0_4_;
+          fVar8 = atan2f(fVar9,fVar17);
+          auVar12._4_8_ = SUB128(ZEXT812(0),4);
+          auVar12._0_4_ = fVar8 * 0.15915494 + 0.5;
+          auVar12._12_4_ = 0;
+          auVar10._0_12_ = ZEXT412(0);
+          auVar10._12_4_ = 0;
+          auVar10 = vroundss_avx(auVar10,auVar12,1);
+          local_f0.moveStick.v[1] = (fVar8 * 0.15915494 - auVar10._0_4_) * 2.0;
         }
       }
     }
-    pdVar3 = DVARFLT_ATClient_DriveToTargetInputScaleDistanceSq;
-    if (param_4) {
+    pdVar2 = DVARFLT_ATClient_DriveToTargetInputScaleDistanceSq;
+    if (scaleDownInputsBasedOnTargetProximity) {
       if (DVARFLT_ATClient_DriveToTargetInputScaleDistanceSq == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2820,37 +2826,37 @@ ATClient_GenerateInputsToDriveToPos
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_ATClient_DriveToTargetInputScaleDistanceSq);
-      fVar9 = (pdVar3->current).value;
-      if ((fVar16 < fVar9) && (auVar17._0_4_ < fVar9)) {
-        local_f0.moveStick.v[0] = (fVar16 / fVar9) * local_f0.moveStick.v[0];
-        local_f0.moveStick.v[1] = (fVar16 / fVar9) * local_f0.moveStick.v[1];
+      fVar8 = (pdVar2->current).value;
+      if ((fVar15 < fVar8) && (auVar16._0_4_ < fVar8)) {
+        local_f0.moveStick.v[0] = (fVar15 / fVar8) * local_f0.moveStick.v[0];
+        local_f0.moveStick.v[1] = (fVar15 / fVar8) * local_f0.moveStick.v[1];
       }
     }
-    pvVar8 = ATClient_GetPlayerForwardVector(&local_100,param_1);
-    auVar15._8_8_ = 0;
-    auVar15._0_8_ = *(ulonglong *)pvVar8;
-    auVar11 = vshufps_avx(auVar15,auVar15,0x55);
-    fVar16 = auVar11._0_4_;
-    fVar14 = (float)*(ulonglong *)pvVar8;
-    fVar9 = fVar16 * fVar16 + fVar14 * fVar14;
-    if (fVar9 <= auVar17._0_4_) {
+    pvVar7 = ATClient_GetPlayerForwardVector(&local_100,localClientNum);
+    auVar14._8_8_ = 0;
+    auVar14._0_8_ = *(ulonglong *)pvVar7;
+    auVar10 = vshufps_avx(auVar14,auVar14,0x55);
+    fVar15 = auVar10._0_4_;
+    fVar13 = (float)*(ulonglong *)pvVar7;
+    fVar8 = fVar15 * fVar15 + fVar13 * fVar13;
+    if (fVar8 <= auVar16._0_4_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
                          ASSERT_TYPE_SANITY,"( val > 0 )","%s");
     }
-    auVar2._8_8_ = 0;
-    auVar2._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-    auVar12._4_12_ = SUB1612(auVar2 << 0x40,4);
-    auVar12._0_4_ = fVar9;
-    auVar11 = vrsqrtss_avx(auVar12,auVar12);
-    fVar16 = auVar11._0_4_ * fVar16;
-    fVar14 = fVar14 * auVar11._0_4_;
-    fVar10 = atan2f(fVar16 * fVar18 - fVar14 * fVar10,fVar14 * fVar18 + fVar16 * fVar10);
-    FastSinCos(fVar10,&local_10c,&local_110);
-    pdVar3 = DVARFLT_ATClient_MoveToTargetInputScaleAngle;
-    fVar18 = auVar19._0_4_;
-    local_f0.lookStick.v[0] = (float)auVar17._0_4_;
-    if (param_4) {
+    auVar1._8_8_ = 0;
+    auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
+    auVar11._4_12_ = SUB1612(auVar1 << 0x40,4);
+    auVar11._0_4_ = fVar8;
+    auVar10 = vrsqrtss_avx(auVar11,auVar11);
+    fVar15 = auVar10._0_4_ * fVar15;
+    fVar13 = fVar13 * auVar10._0_4_;
+    fVar9 = atan2f(fVar15 * fVar17 - fVar13 * fVar9,fVar13 * fVar17 + fVar15 * fVar9);
+    FastSinCos(fVar9,&local_10c,&local_110);
+    pdVar2 = DVARFLT_ATClient_MoveToTargetInputScaleAngle;
+    fVar17 = auVar18._0_4_;
+    local_f0.lookStick.v[0] = (float)auVar16._0_4_;
+    if (scaleDownInputsBasedOnTargetProximity) {
       if (DVARFLT_ATClient_MoveToTargetInputScaleAngle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2858,23 +2864,23 @@ ATClient_GenerateInputsToDriveToPos
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_ATClient_MoveToTargetInputScaleAngle);
-      fVar18 = auVar19._0_4_;
-      local_f0.lookStick.v[0] = (float)auVar17._0_4_;
-      fVar9 = (pdVar3->current).value;
-      if ((ABS(fVar10) < fVar9) && (local_f0.lookStick.v[0] < fVar9)) {
-        fVar18 = ABS(fVar10) / fVar9;
+      fVar17 = auVar18._0_4_;
+      local_f0.lookStick.v[0] = (float)auVar16._0_4_;
+      fVar8 = (pdVar2->current).value;
+      if ((ABS(fVar9) < fVar8) && (local_f0.lookStick.v[0] < fVar8)) {
+        fVar17 = ABS(fVar9) / fVar8;
       }
     }
-    pdVar3 = DVARBOOL_ATClient_DriveToTargetGenerateInput;
-    local_f0.lookStick.v[1] = fVar18 * fVar10 * 0.31830987;
+    pdVar2 = DVARBOOL_ATClient_DriveToTargetGenerateInput;
+    local_f0.lookStick.v[1] = fVar17 * fVar9 * 0.31830987;
     if (DVARBOOL_ATClient_DriveToTargetGenerateInput == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_ATClient_DriveToTargetGenerateInput);
-    if ((pdVar3->current).enabled != false) {
-      CL_Input_AddAutomatedSequence(param_1,&local_f0,1);
+    if ((pdVar2->current).enabled != false) {
+      CL_Input_AddAutomatedSequence(localClientNum,&local_f0,1);
     }
   }
   return;
@@ -2883,21 +2889,21 @@ ATClient_GenerateInputsToDriveToPos
 
 // 1402279F0  Vec2NormalizeFast  (<external>/workspace/iw8/shared/codware/core/core_vector.h:1082)
 
-void __cdecl Vec2NormalizeFast(vec2_t *param_1)
+void __cdecl Vec2NormalizeFast(vec2_t *v)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   
-  fVar1 = param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1];
+  fVar1 = v->v[0] * v->v[0] + v->v[1] * v->v[1];
   if (fVar1 <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
                        ASSERT_TYPE_SANITY,"( val > 0 )","%s");
   }
   auVar2 = vrsqrtss_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar1));
-  param_1->v[0] = auVar2._0_4_ * param_1->v[0];
-  param_1->v[1] = auVar2._0_4_ * param_1->v[1];
+  v->v[0] = auVar2._0_4_ * v->v[0];
+  v->v[1] = auVar2._0_4_ * v->v[1];
   return;
 }
 
@@ -2920,7 +2926,7 @@ void __cdecl Vec2NormalizeFast(vec2_t *param_1)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ATClient_DriveTo(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl ATClient_DriveTo(LocalClientNum_t localClientNum,vec3_t *destination)
 
 {
   float fVar1;
@@ -2928,12 +2934,12 @@ void __cdecl ATClient_DriveTo(LocalClientNum_t param_1,vec3_t *param_2)
   int iVar3;
   ClActiveClientMP *pCVar4;
   longlong lVar5;
-  vec3_t *pvVar6;
-  PolylinePathRCPtr PVar7;
-  longlong lVar8;
-  bool bVar9;
-  float fVar10;
-  undefined8 uVar11;
+  vec3_t *startPos;
+  PolylinePathRCPtr path;
+  longlong lVar6;
+  bool scaleDownInputsBasedOnTargetProximity;
+  float fVar7;
+  undefined8 uVar8;
   undefined1 auStackY_6c8 [32];
   undefined1 local_688 [16];
   void *local_678;
@@ -2946,10 +2952,10 @@ void __cdecl ATClient_DriveTo(LocalClientNum_t param_1,vec3_t *param_2)
   pdVar2 = DVARBOOL_ATClient_Pathing;
   local_678 = (void *)0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_6c8;
-  lVar8 = (longlong)(int)param_1;
-  uVar11 = *(undefined8 *)param_2;
-  fVar10 = param_2->v[2];
-  bVar9 = true;
+  lVar6 = (longlong)(int)localClientNum;
+  uVar8 = *(undefined8 *)destination;
+  fVar7 = destination->v[2];
+  scaleDownInputsBasedOnTargetProximity = true;
   if (DVARBOOL_ATClient_Pathing == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2957,50 +2963,52 @@ void __cdecl ATClient_DriveTo(LocalClientNum_t param_1,vec3_t *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ATClient_Pathing);
   if (((pdVar2->current).enabled != false) && (s_ATClientNavPathInitialized != false)) {
-    pCVar4 = ClActiveClientMP::GetClientMP(param_1);
+    pCVar4 = ClActiveClientMP::GetClientMP(localClientNum);
     lVar5 = (**(code **)(pCVar4->_padding_ + 8))(pCVar4);
     Com_Printf(0xe,"player: %f, %f, %f\n");
     local_668._0_8_ = *(undefined8 *)(lVar5 + 0x30);
     local_668.v[2] = *(float *)(lVar5 + 0x38);
-    pvVar6 = (vec3_t *)Nav_GetDefaultSpace();
-    Nav_FindPath((nav_space_s *)local_688,pvVar6,&local_668,(uint)param_2);
+    startPos = (vec3_t *)Nav_GetDefaultSpace();
+    Nav_FindPath((nav_space_s *)local_688,startPos,&local_668,(uint)destination);
     iVar3 = bfx::PolylinePathRCPtr::GetNumSegments((PolylinePathRCPtr *)local_688);
-    bVar9 = true;
+    scaleDownInputsBasedOnTargetProximity = true;
     if (0 < iVar3) {
-      PVar7.m_pProxy =
+      path.m_pProxy =
            bfx::PolylinePathRCPtr::PolylinePathRCPtr
                      ((PolylinePathRCPtr *)(local_688 + 8),(PolylinePathRCPtr *)local_688);
-      iVar3 = Nav_SimplifyPath((nav_space_s *)&pvVar6->_s_1,&local_668,PVar7,NAV_LAYER_DOG,
+      iVar3 = Nav_SimplifyPath((nav_space_s *)&startPos->_s_1,&local_668,path,NAV_LAYER_DOG,
                                (PathSpec *)0x0,0x80,&local_658);
       Com_Printf(0xe,"segmentCount %d, numPathPoints %d\n");
       if (1 < iVar3) {
-        fVar10 = local_668.v[1] - *(float *)((longlong)s_previousClientPosition + lVar8 * 0xc + 4);
-        fVar1 = local_668.v[2] - *(float *)((longlong)s_previousClientPosition + lVar8 * 0xc + 8);
-        bVar9 = true;
-        if ((fVar10 * fVar10 +
-             (local_668.v[0] - s_previousClientPosition[lVar8].v[0]) *
-             (local_668.v[0] - s_previousClientPosition[lVar8].v[0]) + fVar1 * fVar1 < 10.0) &&
-           (bVar9 = true, 2 < iVar3)) {
-          bVar9 = false;
+        fVar7 = local_668.v[1] - *(float *)((longlong)s_previousClientPosition + lVar6 * 0xc + 4);
+        fVar1 = local_668.v[2] - *(float *)((longlong)s_previousClientPosition + lVar6 * 0xc + 8);
+        scaleDownInputsBasedOnTargetProximity = true;
+        if ((fVar7 * fVar7 +
+             (local_668.v[0] - s_previousClientPosition[lVar6].v[0]) *
+             (local_668.v[0] - s_previousClientPosition[lVar6].v[0]) + fVar1 * fVar1 < 10.0) &&
+           (scaleDownInputsBasedOnTargetProximity = true, 2 < iVar3)) {
+          scaleDownInputsBasedOnTargetProximity = false;
         }
-        *(undefined8 *)(s_previousClientPosition + lVar8) = local_668._0_8_;
-        *(float *)((longlong)s_previousClientPosition + lVar8 * 0xc + 8) = local_668.v[2];
-        fVar10 = local_644;
-        uVar11 = local_64c;
+        *(undefined8 *)(s_previousClientPosition + lVar6) = local_668._0_8_;
+        *(float *)((longlong)s_previousClientPosition + lVar6 * 0xc + 8) = local_668.v[2];
+        fVar7 = local_644;
+        uVar8 = local_64c;
       }
     }
     bfx::PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)local_688);
   }
   pdVar2 = DVARINT_ATClient_DriveToTargetInputDurationMS;
-  local_668._0_8_ = uVar11;
-  local_668.v[2] = fVar10;
+  local_668._0_8_ = uVar8;
+  local_668.v[2] = fVar7;
   if (DVARINT_ATClient_DriveToTargetInputDurationMS == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_ATClient_DriveToTargetInputDurationMS);
-  ATClient_GenerateInputsToDriveToPos(param_1,&local_668,(pdVar2->current).integer,bVar9);
+  ATClient_GenerateInputsToDriveToPos
+            (localClientNum,&local_668,(pdVar2->current).integer,
+             scaleDownInputsBasedOnTargetProximity);
   return;
 }
 
@@ -3012,7 +3020,7 @@ void __cdecl ATClient_DriveTo(LocalClientNum_t param_1,vec3_t *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_AimAt(LocalClientNum_t param_1,vec3_t *param_2,bool param_3)
+void __cdecl ATClient_AimAt(LocalClientNum_t localClientNum,vec3_t *destination,bool ads)
 
 {
   dvar_t *pdVar1;
@@ -3029,13 +3037,13 @@ void __cdecl ATClient_AimAt(LocalClientNum_t param_1,vec3_t *param_2,bool param_
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_ATClient_MoveToTargetInputDurationMS);
-  local_78._0_8_ = *(undefined8 *)param_2;
-  local_78.v[2] = param_2->v[2];
+  local_78._0_8_ = *(undefined8 *)destination;
+  local_78.v[2] = destination->v[2];
   ATClient_GenerateInputsToMoveToPos
-            (param_1,&local_78,(pdVar1->current).integer,ATClient_MoveInput_Orientation,false,false)
-  ;
+            (localClientNum,&local_78,(pdVar1->current).integer,ATClient_MoveInput_Orientation,false
+             ,false);
   pdVar1 = DVARINT_ATClient_MoveToTargetInputDurationMS;
-  if (param_3) {
+  if (ads) {
     local_68.deferTimeSeconds = 0.0;
     if (DVARINT_ATClient_MoveToTargetInputDurationMS == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3053,7 +3061,7 @@ void __cdecl ATClient_AimAt(LocalClientNum_t param_1,vec3_t *param_2,bool param_
     local_68.keys.keyBits.array[5] = 0;
     local_68.keys.keyBits.array[6] = 0;
     local_68.keys.keyBits.array[0] = 0x2000;
-    CL_Input_AddAutomatedSequence(param_1,&local_68,1);
+    CL_Input_AddAutomatedSequence(localClientNum,&local_68,1);
   }
   return;
 }
@@ -3066,7 +3074,7 @@ void __cdecl ATClient_AimAt(LocalClientNum_t param_1,vec3_t *param_2,bool param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_CutParachute(LocalClientNum_t param_1)
+void __cdecl ATClient_CutParachute(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -3093,7 +3101,7 @@ void __cdecl ATClient_CutParachute(LocalClientNum_t param_1)
   local_48.keys.keyBits.array[5] = 0;
   local_48.keys.keyBits.array[6] = 0;
   local_48.keys.keyBits.array[0] = 0x20000000;
-  CL_Input_AddAutomatedSequence(param_1,&local_48,1);
+  CL_Input_AddAutomatedSequence(localClientNum,&local_48,1);
   return;
 }
 
@@ -3207,10 +3215,10 @@ bool __cdecl ATClient_DevHost_ShouldSendStates(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ATClientBlackboard * __cdecl ATClient_GetBlackboard(LocalClientNum_t param_1)
+ATClientBlackboard * __cdecl ATClient_GetBlackboard(LocalClientNum_t localClientNum)
 
 {
-  return s_blackboards + (int)param_1;
+  return s_blackboards + (int)localClientNum;
 }
 
 
@@ -3218,10 +3226,10 @@ ATClientBlackboard * __cdecl ATClient_GetBlackboard(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_ResetBlackboard(LocalClientNum_t param_1)
+void __cdecl ATClient_ResetBlackboard(LocalClientNum_t localClientNum)
 
 {
-  s_blackboards[(int)param_1].targetEnemyClientNum = -1;
+  s_blackboards[(int)localClientNum].targetEnemyClientNum = -1;
   return;
 }
 

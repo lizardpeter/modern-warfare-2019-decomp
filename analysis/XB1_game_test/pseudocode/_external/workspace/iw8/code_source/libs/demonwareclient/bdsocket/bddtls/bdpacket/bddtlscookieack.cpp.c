@@ -30,8 +30,7 @@ void __thiscall bdDTLSCookieAck::~bdDTLSCookieAck(bdDTLSCookieAck *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bdDTLSCookieAck * __thiscall
-bdDTLSCookieAck::bdDTLSCookieAck
-          (bdDTLSCookieAck *this,ushort param_1,uchar *param_2,bdSecurityID param_3)
+bdDTLSCookieAck::bdDTLSCookieAck(bdDTLSCookieAck *this,ushort vtag,uchar *key,bdSecurityID secID)
 
 {
   undefined8 uVar1;
@@ -46,33 +45,33 @@ bdDTLSCookieAck::bdDTLSCookieAck
   local_38 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStack_58;
   local_30 = this;
-  local_28 = param_3.ab;
-  bdDTLSHeader::bdDTLSHeader((bdDTLSHeader *)this,BD_DTLS_COOKIE_ACK,param_1,0);
+  local_28 = secID.ab;
+  bdDTLSHeader::bdDTLSHeader((bdDTLSHeader *)this,BD_DTLS_COOKIE_ACK,vtag,0);
   this->_padding_ = (longlong)&_vftable_;
-  bdSecurityID::bdSecurityID(&this->m_secID,(bdSecurityID *)param_3.ab);
-  uVar1 = *(undefined8 *)(param_2 + 8);
-  uVar2 = *(undefined8 *)(param_2 + 0x10);
-  uVar3 = *(undefined8 *)(param_2 + 0x18);
-  *(undefined8 *)this->m_ECCKey = *(undefined8 *)param_2;
+  bdSecurityID::bdSecurityID(&this->m_secID,(bdSecurityID *)secID.ab);
+  uVar1 = *(undefined8 *)(key + 8);
+  uVar2 = *(undefined8 *)(key + 0x10);
+  uVar3 = *(undefined8 *)(key + 0x18);
+  *(undefined8 *)this->m_ECCKey = *(undefined8 *)key;
   *(undefined8 *)(this->m_ECCKey + 8) = uVar1;
   *(undefined8 *)(this->m_ECCKey + 0x10) = uVar2;
   *(undefined8 *)(this->m_ECCKey + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_2 + 0x28);
-  uVar2 = *(undefined8 *)(param_2 + 0x30);
-  uVar3 = *(undefined8 *)(param_2 + 0x38);
-  *(undefined8 *)(this->m_ECCKey + 0x20) = *(undefined8 *)(param_2 + 0x20);
+  uVar1 = *(undefined8 *)(key + 0x28);
+  uVar2 = *(undefined8 *)(key + 0x30);
+  uVar3 = *(undefined8 *)(key + 0x38);
+  *(undefined8 *)(this->m_ECCKey + 0x20) = *(undefined8 *)(key + 0x20);
   *(undefined8 *)(this->m_ECCKey + 0x28) = uVar1;
   *(undefined8 *)(this->m_ECCKey + 0x30) = uVar2;
   *(undefined8 *)(this->m_ECCKey + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_2 + 0x48);
-  uVar2 = *(undefined8 *)(param_2 + 0x50);
-  uVar3 = *(undefined8 *)(param_2 + 0x58);
-  *(undefined8 *)(this->m_ECCKey + 0x40) = *(undefined8 *)(param_2 + 0x40);
+  uVar1 = *(undefined8 *)(key + 0x48);
+  uVar2 = *(undefined8 *)(key + 0x50);
+  uVar3 = *(undefined8 *)(key + 0x58);
+  *(undefined8 *)(this->m_ECCKey + 0x40) = *(undefined8 *)(key + 0x40);
   *(undefined8 *)(this->m_ECCKey + 0x48) = uVar1;
   *(undefined8 *)(this->m_ECCKey + 0x50) = uVar2;
   *(undefined8 *)(this->m_ECCKey + 0x58) = uVar3;
-  *(undefined4 *)(this->m_ECCKey + 0x60) = *(undefined4 *)(param_2 + 0x60);
-  bdSecurityID::~bdSecurityID((bdSecurityID *)param_3.ab);
+  *(undefined4 *)(this->m_ECCKey + 0x60) = *(undefined4 *)(key + 0x60);
+  bdSecurityID::~bdSecurityID((bdSecurityID *)secID.ab);
   return this;
 }
 
@@ -80,22 +79,20 @@ bdDTLSCookieAck::bdDTLSCookieAck
 // 143764EB0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlscookieack.cpp:33)
 
 bool __thiscall
-bdDTLSCookieAck::serialize
-          (bdDTLSCookieAck *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdDTLSCookieAck::serialize(bdDTLSCookieAck *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   
-  *param_4 = param_3;
-  bVar1 = bdDTLSHeader::serialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+  *newOffset = offset;
+  bVar1 = bdDTLSHeader::serialize((bdDTLSHeader *)this,data,size,offset,newOffset);
   if (((bVar1) &&
-      (bVar1 = bdBytePacker::appendBuffer(param_1,param_2,*param_4,param_4,this->m_ECCKey,100),
-      bVar1)) &&
-     (bVar1 = bdBytePacker::appendBuffer(param_1,param_2,*param_4,param_4,&this->m_secID,8), bVar1))
-  {
+      (bVar1 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,this->m_ECCKey,100), bVar1)
+      ) && (bVar1 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,&this->m_secID,8),
+           bVar1)) {
     return true;
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -103,22 +100,20 @@ bdDTLSCookieAck::serialize
 // 143764DB0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlscookieack.cpp:53)
 
 bool __thiscall
-bdDTLSCookieAck::deserialize
-          (bdDTLSCookieAck *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdDTLSCookieAck::deserialize(bdDTLSCookieAck *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   
-  *param_4 = param_3;
-  bVar1 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+  *newOffset = offset;
+  bVar1 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,data,size,offset,newOffset);
   if (((bVar1) &&
-      (bVar1 = bdBytePacker::removeBuffer(param_1,param_2,*param_4,param_4,this->m_ECCKey,100),
-      bVar1)) &&
-     (bVar1 = bdBytePacker::removeBuffer(param_1,param_2,*param_4,param_4,&this->m_secID,8), bVar1))
-  {
+      (bVar1 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,this->m_ECCKey,100), bVar1)
+      ) && (bVar1 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,&this->m_secID,8),
+           bVar1)) {
     return true;
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -134,10 +129,10 @@ uchar * __thiscall bdDTLSCookieAck::getECCKey(bdDTLSCookieAck *this)
 
 // 143764EA0  getSecID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlscookieack.cpp:74)
 
-void __thiscall bdDTLSCookieAck::getSecID(bdDTLSCookieAck *this,bdSecurityID *param_1)
+void __thiscall bdDTLSCookieAck::getSecID(bdDTLSCookieAck *this,bdSecurityID *secID)
 
 {
-  *(undefined8 *)param_1->ab = *(undefined8 *)(this->m_secID).ab;
+  *(undefined8 *)secID->ab = *(undefined8 *)(this->m_secID).ab;
   return;
 }
 

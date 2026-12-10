@@ -5,14 +5,14 @@
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkResult __cdecl
-hkSingletonUtil::initWith<hkLog::Registry,hkLog::Registry>(hkRefPtr<hkLog::Registry> *param_1)
+hkSingletonUtil::initWith<hkLog::Registry,hkLog::Registry>(hkRefPtr<hkLog::Registry> *ptr)
 
 {
   Registry *this;
   hkMemoryRouter *phVar1;
   Registry *pRVar2;
   
-  if (param_1->m_ptr == (Registry *)0x0) {
+  if (ptr->m_ptr == (Registry *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -24,12 +24,12 @@ hkSingletonUtil::initWith<hkLog::Registry,hkLog::Registry>(hkRefPtr<hkLog::Regis
     else {
       pRVar2 = hkLog::Registry::Registry(pRVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (pRVar2 != this) {
       if (this != (Registry *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = pRVar2;
+      ptr->m_ptr = pRVar2;
     }
     return (hkResult)0;
   }
@@ -52,16 +52,16 @@ char * __thiscall hkLog::Origin::getName(Origin *this)
 // 142BB2F20  InstanceOrigin  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:28)
 
 InstanceOrigin * __thiscall
-hkLog::InstanceOrigin::InstanceOrigin(InstanceOrigin *this,RegisteredOrigin *param_1)
+hkLog::InstanceOrigin::InstanceOrigin(InstanceOrigin *this,RegisteredOrigin *p)
 
 {
   this->_padding_ = 0;
   *(undefined1 *)&this->_padding_ = 2;
   *(undefined2 *)((longlong)&this->_padding_ + 2) = 2;
-  this->m_parent = param_1;
-  if (param_1 != (RegisteredOrigin *)0x0) {
-    *(char *)&this->_padding_ = (char)param_1->_padding_;
-    this->_padding_ = param_1->_padding_;
+  this->m_parent = p;
+  if (p != (RegisteredOrigin *)0x0) {
+    *(char *)&this->_padding_ = (char)p->_padding_;
+    this->_padding_ = p->_padding_;
   }
   return this;
 }
@@ -71,14 +71,14 @@ hkLog::InstanceOrigin::InstanceOrigin(InstanceOrigin *this,RegisteredOrigin *par
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkResult __cdecl hkSingletonUtil::init<hkLog::Registry>(hkRefPtr<hkLog::Registry> *param_1)
+hkResult __cdecl hkSingletonUtil::init<hkLog::Registry>(hkRefPtr<hkLog::Registry> *ptr)
 
 {
   Registry *this;
   hkMemoryRouter *phVar1;
   Registry *pRVar2;
   
-  if (param_1->m_ptr == (Registry *)0x0) {
+  if (ptr->m_ptr == (Registry *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -90,12 +90,12 @@ hkResult __cdecl hkSingletonUtil::init<hkLog::Registry>(hkRefPtr<hkLog::Registry
     else {
       pRVar2 = hkLog::Registry::Registry(pRVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (pRVar2 != this) {
       if (this != (Registry *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = pRVar2;
+      ptr->m_ptr = pRVar2;
     }
     return (hkResult)0;
   }
@@ -107,14 +107,14 @@ hkResult __cdecl hkSingletonUtil::init<hkLog::Registry>(hkRefPtr<hkLog::Registry
 // global s_moduleLocalList 1564ae310 HighGlobal ModuleLocalList (8)
 
 RegisteredOrigin * __thiscall
-hkLog::RegisteredOrigin::RegisteredOrigin(RegisteredOrigin *this,char *param_1,Enum param_2)
+hkLog::RegisteredOrigin::RegisteredOrigin(RegisteredOrigin *this,char *name,Enum level)
 
 {
   this->_padding_ = 0;
-  *(char *)&this->_padding_ = (char)param_2;
+  *(char *)&this->_padding_ = (char)level;
   *(undefined2 *)((longlong)&this->_padding_ + 2) = 1;
   MultiOutput::MultiOutput(&this->m_multi);
-  this->m_name = param_1;
+  this->m_name = name;
   this->m_next = Detail::s_moduleLocalList.entries;
   this->_padding_ = (longlong)&this->m_multi;
   Detail::s_moduleLocalList.entries = this;
@@ -131,27 +131,24 @@ hkStorageStringMap<hkLog::Registry::RegOutput_*,hkContainerHeapAllocator>::
 
 {
   uint uVar1;
-  Dummy *pDVar2;
-  char *pcVar3;
-  hkMemoryAllocator *phVar4;
+  Dummy *it;
+  char *s;
+  hkMemoryAllocator *alloc;
   
-  pDVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getIterator
-                     ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this);
+  it = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getIterator
+                 ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this);
   uVar1 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
-                    ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this,pDVar2)
-  ;
+                    ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this,it);
   while (uVar1 != 0) {
-    pcVar3 = (char *)hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getKey
-                               ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)
-                                this,pDVar2);
-    phVar4 = hkMemHeapAllocator();
-    hkString::strFree(pcVar3,phVar4);
-    pDVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getNext
-                       ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this,
-                        pDVar2);
+    s = (char *)hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getKey
+                          ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this,
+                           it);
+    alloc = hkMemHeapAllocator();
+    hkString::strFree(s,alloc);
+    it = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getNext
+                   ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this,it);
     uVar1 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
-                      ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this,
-                       pDVar2);
+                      ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this,it);
   }
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::clear
             ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this);
@@ -176,22 +173,22 @@ void __cdecl _dynamic_initializer_for__s_registerDebugLogs__(void)
 
 // 142BB2E50  quit<hkLog::Registry>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
-hkResult __cdecl hkSingletonUtil::quit<hkLog::Registry>(hkRefPtr<hkLog::Registry> *param_1)
+hkResult __cdecl hkSingletonUtil::quit<hkLog::Registry>(hkRefPtr<hkLog::Registry> *ptr)
 
 {
   Registry *this;
   Registry *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (Registry *)0x0;
   if (this != (Registry *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (Registry *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (Registry *)0x0;
+  ptr->m_ptr = (Registry *)0x0;
   if (this != (Registry *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -201,12 +198,12 @@ hkResult __cdecl hkSingletonUtil::quit<hkLog::Registry>(hkRefPtr<hkLog::Registry
 
 // 142BB2F60  Message  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:46)
 
-Message * __thiscall hkLog::Message::Message(Message *this,Origin *param_1,Enum param_2)
+Message * __thiscall hkLog::Message::Message(Message *this,Origin *origin,Enum level)
 
 {
-  this->m_origin = param_1;
+  this->m_origin = origin;
   this->m_id = 0;
-  this->m_level = param_2;
+  this->m_level = level;
   (this->m_txt).m_stringAndFlag = (char *)0x0;
   (this->m_data).m_ptr = (hkReferencedObject *)0x0;
   this->m_locFilename = (char *)0x0;
@@ -222,8 +219,7 @@ Message * __thiscall hkLog::Message::Message(Message *this,Origin *param_1,Enum 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-Message * __thiscall
-hkLog::Message::setText(Message *this,char *param_1,VarArgsTypeArray<0> *param_2)
+Message * __thiscall hkLog::Message::setText(Message *this,char *fmt,VarArgsTypeArray<0> *argTypes)
 
 {
   code *pcVar1;
@@ -243,7 +239,7 @@ hkLog::Message::setText(Message *this,char *param_1,VarArgsTypeArray<0> *param_2
   local_d8.m_begin = local_c8;
   local_d8.m_end = &local_28;
   local_180 = local_res20;
-  uVar3 = hkVarArgs::Vector::unpack(&local_d8,param_2,&local_180);
+  uVar3 = hkVarArgs::Vector::unpack(&local_d8,argTypes,&local_180);
   if (10 < uVar3) {
     local_178 = 10;
     bVar2 = hkAssert::Detail::assertFailed
@@ -280,7 +276,7 @@ hkLog::Message::setText(Message *this,char *param_1,VarArgsTypeArray<0> *param_2
   local_168.m_string._padding_._4_4_ = 0x80000080;
   local_168.m_string._padding_._0_4_ = 1;
   local_168.m_string.m_storage.m_storage.m_storage[0] = '\0';
-  hkStringBuf::formatV(&local_168,param_1,&local_d8);
+  hkStringBuf::formatV(&local_168,fmt,&local_d8);
   hkStringPtr::operator=(&this->m_txt,&local_168);
   local_168.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_168.m_string._padding_._4_4_) {
@@ -371,7 +367,7 @@ void __thiscall hkLog::MultiOutput::~MultiOutput(MultiOutput *this)
 
 // 142BB4780  put  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:79)
 
-Action __thiscall hkLog::MultiOutput::put(MultiOutput *this,Message *param_1)
+Action __thiscall hkLog::MultiOutput::put(MultiOutput *this,Message *message)
 
 {
   longlong *plVar1;
@@ -385,7 +381,7 @@ Action __thiscall hkLog::MultiOutput::put(MultiOutput *this,Message *param_1)
   if (-1 < iVar2) {
     do {
       plVar1 = *(longlong **)(*(longlong *)&this->m_outputs + lVar4 * 8);
-      iVar2 = (**(code **)(*plVar1 + 0x18))(plVar1,param_1);
+      iVar2 = (**(code **)(*plVar1 + 0x18))(plVar1,message);
       if (iVar2 == 1) {
         AVar3 = StopMessagePropagation;
         goto LAB_142bb47cd;
@@ -423,62 +419,62 @@ void __thiscall hkLog::MultiOutput::flush(MultiOutput *this)
 
 // 142BB3DE0  addOutput  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:101)
 
-void __thiscall hkLog::MultiOutput::addOutput(MultiOutput *this,Output *param_1)
+void __thiscall hkLog::MultiOutput::addOutput(MultiOutput *this,Output *o)
 
 {
   undefined1 *puVar1;
   undefined8 *puVar2;
-  hkMemoryAllocator *phVar3;
-  longlong lVar4;
-  uint uVar5;
-  Enum EVar6;
-  longlong *plVar7;
-  int iVar8;
+  hkMemoryAllocator *mem;
+  longlong lVar3;
+  uint uVar4;
+  Enum EVar5;
+  longlong *plVar6;
+  int iVar7;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
-  if (param_1 != (Output *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (o != (Output *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)o);
   }
-  iVar8 = *(int *)&(this->m_outputs).field_0x8 + -1;
-  if (-1 < iVar8) {
-    lVar4 = (longlong)iVar8;
-    plVar7 = (longlong *)(*(longlong *)&this->m_outputs + lVar4 * 8);
+  iVar7 = *(int *)&(this->m_outputs).field_0x8 + -1;
+  if (-1 < iVar7) {
+    lVar3 = (longlong)iVar7;
+    plVar6 = (longlong *)(*(longlong *)&this->m_outputs + lVar3 * 8);
     do {
-      if ((Output *)*plVar7 == param_1) goto LAB_142bb3e40;
-      iVar8 = iVar8 + -1;
-      plVar7 = plVar7 + -1;
-      lVar4 = lVar4 + -1;
-    } while (-1 < lVar4);
+      if ((Output *)*plVar6 == o) goto LAB_142bb3e40;
+      iVar7 = iVar7 + -1;
+      plVar6 = plVar6 + -1;
+      lVar3 = lVar3 + -1;
+    } while (-1 < lVar3);
   }
-  iVar8 = -1;
+  iVar7 = -1;
 LAB_142bb3e40:
-  if (param_1 != (Output *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+  if (o != (Output *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)o);
   }
-  if (iVar8 < 0) {
-    if (param_1 != (Output *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (iVar7 < 0) {
+    if (o != (Output *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)o);
     }
-    phVar3 = hkMemHeapAllocator();
-    uVar5 = *(uint *)&(this->m_outputs).field_0x8;
-    if (uVar5 == (*(uint *)&(this->m_outputs).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,&this->m_outputs,8);
-      uVar5 = *(uint *)&(this->m_outputs).field_0x8;
+    mem = hkMemHeapAllocator();
+    uVar4 = *(uint *)&(this->m_outputs).field_0x8;
+    if (uVar4 == (*(uint *)&(this->m_outputs).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_outputs,8);
+      uVar4 = *(uint *)&(this->m_outputs).field_0x8;
     }
-    puVar2 = (undefined8 *)(*(longlong *)&this->m_outputs + (longlong)(int)uVar5 * 8);
-    if ((puVar2 != (undefined8 *)0x0) && (*puVar2 = param_1, param_1 != (Output *)0x0)) {
-      hkReferencedObject::addReference((hkReferencedObject *)param_1);
+    puVar2 = (undefined8 *)(*(longlong *)&this->m_outputs + (longlong)(int)uVar4 * 8);
+    if ((puVar2 != (undefined8 *)0x0) && (*puVar2 = o, o != (Output *)0x0)) {
+      hkReferencedObject::addReference((hkReferencedObject *)o);
     }
     puVar1 = &(this->m_outputs).field_0x8;
     *(int *)puVar1 = *(int *)puVar1 + 1;
-    if (param_1 != (Output *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+    if (o != (Output *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)o);
     }
-    EVar6 = param_1->m_level;
-    if ((int)param_1->m_level < (int)this->_padding_) {
-      EVar6 = (Enum)this->_padding_;
+    EVar5 = o->m_level;
+    if ((int)o->m_level < (int)this->_padding_) {
+      EVar5 = (Enum)this->_padding_;
     }
-    *(Enum *)&this->_padding_ = EVar6;
+    *(Enum *)&this->_padding_ = EVar5;
   }
                     /* WARNING: Could not recover jumptable at 0x000142bb3ee7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -489,7 +485,7 @@ LAB_142bb3e40:
 
 // 142BB5280  removeOutput  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:112)
 
-void __thiscall hkLog::MultiOutput::removeOutput(MultiOutput *this,Output *param_1)
+void __thiscall hkLog::MultiOutput::removeOutput(MultiOutput *this,Output *o)
 
 {
   undefined1 *puVar1;
@@ -506,15 +502,15 @@ void __thiscall hkLog::MultiOutput::removeOutput(MultiOutput *this,Output *param
   longlong lVar11;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
-  if (param_1 != (Output *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (o != (Output *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)o);
   }
   iVar10 = *(int *)&(this->m_outputs).field_0x8 + -1;
   if (-1 < iVar10) {
     lVar5 = (longlong)iVar10;
     plVar8 = (longlong *)(*(longlong *)&this->m_outputs + lVar5 * 8);
     do {
-      if ((Output *)*plVar8 == param_1) goto LAB_142bb52d6;
+      if ((Output *)*plVar8 == o) goto LAB_142bb52d6;
       iVar10 = iVar10 + -1;
       plVar8 = plVar8 + -1;
       lVar5 = lVar5 + -1;
@@ -522,8 +518,8 @@ void __thiscall hkLog::MultiOutput::removeOutput(MultiOutput *this,Output *param
   }
   iVar10 = -1;
 LAB_142bb52d6:
-  if (param_1 != (Output *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+  if (o != (Output *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)o);
   }
   if (-1 < iVar10) {
     lVar5 = *(longlong *)&this->m_outputs;
@@ -544,15 +540,15 @@ LAB_142bb52d6:
         puVar6 = puVar6 + 1;
       } while ((int)EVar7 < lVar5);
     }
-    if (param_1->m_level == (Enum)this->_padding_) {
+    if (o->m_level == (Enum)this->_padding_) {
       uVar2 = *(uint *)&(this->m_outputs).field_0x8;
       *(undefined4 *)&this->_padding_ = 0;
       if (0 < (int)uVar2) {
         uVar9 = (ulonglong)uVar2;
         EVar7 = Disabled;
         do {
-          EVar4 = param_1->m_level;
-          if ((int)param_1->m_level < (int)EVar7) {
+          EVar4 = o->m_level;
+          if ((int)o->m_level < (int)EVar7) {
             EVar4 = EVar7;
           }
           *(Enum *)&this->_padding_ = EVar4;
@@ -642,16 +638,16 @@ void __cdecl `anonymous_namespace'::_dynamic_initializer_for__hkLog_threadLocalO
 
 // 142BB42F0  fireMessage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:152)
 
-bool __cdecl `anonymous_namespace'::fireMessage(Message *param_1,Output *param_2,AutoScope *param_3)
+bool __cdecl `anonymous_namespace'::fireMessage(Message *msg,Output *out,AutoScope *aut)
 
 {
   int iVar1;
   
-  if ((param_2 != (Output *)0x0) && ((int)param_1->m_level <= (int)param_2->m_level)) {
-    if (param_3 != (AutoScope *)0x0) {
-      hkLog::Raii::AutoScope::show(param_3,param_2);
+  if ((out != (Output *)0x0) && ((int)msg->m_level <= (int)out->m_level)) {
+    if (aut != (AutoScope *)0x0) {
+      hkLog::Raii::AutoScope::show(aut,out);
     }
-    iVar1 = (**(code **)(param_2->_padding_ + 0x18))(param_2,param_1);
+    iVar1 = (**(code **)(out->_padding_ + 0x18))(out,msg);
     if (iVar1 == 1) {
       return true;
     }
@@ -668,20 +664,20 @@ void __thiscall hkLog::AutoMessage::~AutoMessage(AutoMessage *this)
 
 {
   bool bVar1;
-  AutoScope *this_00;
-  Output *pOVar2;
-  MultiOutput *pMVar3;
+  AutoScope *aut;
+  Output *out;
+  MultiOutput *out_00;
   
-  this_00 = TlsGetValue(Raii::AutoScope::s_currentLogAuto.m_slotID);
-  pOVar2 = TlsGetValue(_anon_AA5686EB::hkLog_threadLocalOutput.m_slotID);
-  bVar1 = `anonymous_namespace'::fireMessage((Message *)this,pOVar2,this_00);
+  aut = TlsGetValue(Raii::AutoScope::s_currentLogAuto.m_slotID);
+  out = TlsGetValue(_anon_AA5686EB::hkLog_threadLocalOutput.m_slotID);
+  bVar1 = `anonymous_namespace'::fireMessage((Message *)this,out,aut);
   if (!bVar1) {
-    `anonymous_namespace'::fireMessage((Message *)this,(Output *)**(undefined8 **)this,this_00);
-    pMVar3 = accessGlobalOutput();
-    `anonymous_namespace'::fireMessage((Message *)this,(Output *)pMVar3,this_00);
+    `anonymous_namespace'::fireMessage((Message *)this,(Output *)**(undefined8 **)this,aut);
+    out_00 = accessGlobalOutput();
+    `anonymous_namespace'::fireMessage((Message *)this,(Output *)out_00,aut);
   }
-  if (this_00 != (AutoScope *)0x0) {
-    Raii::AutoScope::markFired(this_00,*(Enum *)&this->field_0x8);
+  if (aut != (AutoScope *)0x0) {
+    Raii::AutoScope::markFired(aut,*(Enum *)&this->field_0x8);
   }
   if (*(hkReferencedObject **)&this->field_0x18 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(*(hkReferencedObject **)&this->field_0x18);
@@ -694,11 +690,11 @@ void __thiscall hkLog::AutoMessage::~AutoMessage(AutoMessage *this)
 // 142BB31E0  ThreadHookOutput  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:200)
 
 ThreadHookOutput * __thiscall
-hkLog::Raii::ThreadHookOutput::ThreadHookOutput(ThreadHookOutput *this,Output *param_1)
+hkLog::Raii::ThreadHookOutput::ThreadHookOutput(ThreadHookOutput *this,Output *o)
 
 {
   this->m_orig = (Output *)0x0;
-  hook(this,param_1);
+  hook(this,o);
   return this;
 }
 
@@ -707,7 +703,7 @@ hkLog::Raii::ThreadHookOutput::ThreadHookOutput(ThreadHookOutput *this,Output *p
 // global hkLog_threadLocalOutput 1564ae340 HighGlobal hkThreadLocalData<hkLog::Output_*> (4)
 // global s_currentLogAuto 1564ae344 HighGlobal hkThreadLocalData<hkLog::Raii::AutoScope_*> (4)
 
-void __thiscall hkLog::Raii::ThreadHookOutput::hook(ThreadHookOutput *this,Output *param_1)
+void __thiscall hkLog::Raii::ThreadHookOutput::hook(ThreadHookOutput *this,Output *o)
 
 {
   Output *pOVar1;
@@ -715,7 +711,7 @@ void __thiscall hkLog::Raii::ThreadHookOutput::hook(ThreadHookOutput *this,Outpu
   
   pOVar1 = TlsGetValue(_anon_AA5686EB::hkLog_threadLocalOutput.m_slotID);
   this->m_orig = pOVar1;
-  TlsSetValue(_anon_AA5686EB::hkLog_threadLocalOutput.m_slotID,param_1);
+  TlsSetValue(_anon_AA5686EB::hkLog_threadLocalOutput.m_slotID,o);
   pAVar2 = TlsGetValue(AutoScope::s_currentLogAuto.m_slotID);
   this->m_autoScope = pAVar2;
                     /* WARNING: Could not recover jumptable at 0x000142bb4740. Too many branches */
@@ -756,19 +752,18 @@ void __cdecl `dynamic_initializer_for_'hkLog::Raii::AutoScope::s_currentLogAuto_
 // global s_currentLogAuto 1564ae344 HighGlobal hkThreadLocalData<hkLog::Raii::AutoScope_*> (4)
 
 AutoScope * __thiscall
-hkLog::Raii::AutoScope::AutoScope
-          (AutoScope *this,Origin *param_1,LwVar *param_2,char *param_3,int param_4)
+hkLog::Raii::AutoScope::AutoScope(AutoScope *this,Origin *origin,LwVar *args,char *file,int line)
 
 {
   Type *pTVar1;
   AutoScope *pAVar2;
   
-  pTVar1 = param_2->t;
-  (this->m_args).p = param_2->p;
+  pTVar1 = args->t;
+  (this->m_args).p = args->p;
   (this->m_args).t = pTVar1;
-  this->m_origin = param_1;
-  this->m_file = param_3;
-  this->m_line = param_4;
+  this->m_origin = origin;
+  this->m_file = file;
+  this->m_line = line;
   this->m_lowestFired = MaxLevel;
   pAVar2 = TlsGetValue(s_currentLogAuto.m_slotID);
   this->m_prev = pAVar2;
@@ -803,19 +798,19 @@ void __thiscall hkLog::Raii::AutoScope::~AutoScope(AutoScope *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkLog::Raii::AutoScope::show(AutoScope *this,Output *param_1)
+void __thiscall hkLog::Raii::AutoScope::show(AutoScope *this,Output *output)
 
 {
-  char *pcVar1;
-  Decl *pDVar2;
-  bool bVar3;
-  DeclFlags DVar4;
+  char *format;
+  Decl *pDVar1;
+  bool bVar2;
+  DeclFlags DVar3;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
-  ulonglong uVar5;
-  uint uVar6;
-  Type **ppTVar8;
-  Enum EVar9;
+  ulonglong uVar4;
+  uint uVar5;
+  Type **ppTVar7;
+  Enum level;
   undefined1 auStack_218 [40];
   DeclIterAll local_1f0;
   Var local_1d0;
@@ -824,72 +819,72 @@ void __thiscall hkLog::Raii::AutoScope::show(AutoScope *this,Output *param_1)
   hkStringBuf local_168;
   AddrAndType local_d8 [10];
   ulonglong local_38;
-  ulonglong uVar7;
+  ulonglong uVar6;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_218;
-  EVar9 = param_1->m_level;
-  if ((int)EVar9 < (int)this->m_lowestFired) {
+  level = output->m_level;
+  if ((int)level < (int)this->m_lowestFired) {
     if (this->m_prev != (AutoScope *)0x0) {
-      show(this->m_prev,param_1);
-      EVar9 = param_1->m_level;
+      show(this->m_prev,output);
+      level = output->m_level;
     }
-    Message::Message(&local_1a0,this->m_origin,EVar9);
+    Message::Message(&local_1a0,this->m_origin,level);
     local_1a0.m_locFilename = this->m_file;
     local_1b8.m_type.m_type = (this->m_args).t;
-    uVar5 = 0;
+    uVar4 = 0;
     local_1a0.m_locLine = this->m_line;
     local_1b8.m_addr = (this->m_args).p;
     local_1a0.m_scopeDelta = 1;
     local_1a0.m_locColumn = 0;
-    pcVar1 = *(char **)local_1b8.m_addr;
+    format = *(char **)local_1b8.m_addr;
     local_1b8.m_impl = (ImplPtr)0x0;
     hkReflect::DeclIterAll::DeclIterAll(&local_1f0,local_1b8.m_type.m_type,(Type *)0x0);
     do {
-      pDVar2 = local_1f0.m_declCur + 1;
+      pDVar1 = local_1f0.m_declCur + 1;
       if ((local_1f0.m_declEnd <= local_1f0.m_declCur + 1) &&
-         (bVar3 = hkReflect::DeclIterAll::advance2(&local_1f0), pDVar2 = local_1f0.m_declCur, !bVar3
+         (bVar2 = hkReflect::DeclIterAll::advance2(&local_1f0), pDVar1 = local_1f0.m_declCur, !bVar2
          )) break;
-      local_1f0.m_declCur = pDVar2;
-      DVar4 = hkReflect::Decl::getFlags(local_1f0.m_declCur);
-    } while ((*(byte *)CONCAT44(extraout_var,DVar4) & 0x20) == 0);
-    ppTVar8 = &local_d8[0].m_type;
-    uVar7 = uVar5;
+      local_1f0.m_declCur = pDVar1;
+      DVar3 = hkReflect::Decl::getFlags(local_1f0.m_declCur);
+    } while ((*(byte *)CONCAT44(extraout_var,DVar3) & 0x20) == 0);
+    ppTVar7 = &local_d8[0].m_type;
+    uVar6 = uVar4;
 LAB_142bb5b3f:
     do {
-      uVar6 = (uint)uVar7;
-      pDVar2 = local_1f0.m_declCur + 1;
+      uVar5 = (uint)uVar6;
+      pDVar1 = local_1f0.m_declCur + 1;
       if ((local_1f0.m_declCur + 1 < local_1f0.m_declEnd) ||
-         (bVar3 = hkReflect::DeclIterAll::advance2(&local_1f0), pDVar2 = local_1f0.m_declCur, bVar3)
+         (bVar2 = hkReflect::DeclIterAll::advance2(&local_1f0), pDVar1 = local_1f0.m_declCur, bVar2)
          ) {
-        local_1f0.m_declCur = pDVar2;
-        DVar4 = hkReflect::Decl::getFlags(local_1f0.m_declCur);
-        if ((*(byte *)CONCAT44(extraout_var_00,DVar4) & 0x20) == 0) goto LAB_142bb5b3f;
-        bVar3 = true;
+        local_1f0.m_declCur = pDVar1;
+        DVar3 = hkReflect::Decl::getFlags(local_1f0.m_declCur);
+        if ((*(byte *)CONCAT44(extraout_var_00,DVar3) & 0x20) == 0) goto LAB_142bb5b3f;
+        bVar2 = true;
       }
       else {
-        bVar3 = false;
+        bVar2 = false;
       }
-      if (!bVar3) break;
+      if (!bVar2) break;
       hkReflect::Var::operator[](&local_1b8,&local_1d0,(Decl)((local_1f0.m_declCur)->m_type).m_type)
       ;
-      ((AddrAndType *)(ppTVar8 + -1))->m_addr = local_1d0.m_addr;
-      *ppTVar8 = local_1d0.m_type.m_type;
+      ((AddrAndType *)(ppTVar7 + -1))->m_addr = local_1d0.m_addr;
+      *ppTVar7 = local_1d0.m_type.m_type;
       if (((ulonglong)local_1d0.m_impl & 1) != 0) {
         hkReflect::Detail::Impl::removeReference
                   ((Impl *)((ulonglong)local_1d0.m_impl & 0xfffffffffffffffe));
       }
-      uVar6 = uVar6 + 1;
-      uVar7 = (ulonglong)uVar6;
       uVar5 = uVar5 + 1;
-      ppTVar8 = ppTVar8 + 2;
-    } while ((longlong)uVar5 < 10);
+      uVar6 = (ulonglong)uVar5;
+      uVar4 = uVar4 + 1;
+      ppTVar7 = ppTVar7 + 2;
+    } while ((longlong)uVar4 < 10);
     local_168.m_string._padding_ = (longlong)&local_168.m_string.m_storage;
     local_168.m_string._padding_._4_4_ = 0x80000080;
     local_1d0.m_addr = local_d8;
     local_168.m_string._padding_._0_4_ = 1;
     local_168.m_string.m_storage.m_storage.m_storage[0] = '\0';
-    local_1d0.m_type.m_type = (Type *)(local_d8 + (int)uVar6);
-    hkStringBuf::formatV(&local_168,pcVar1,(Vector *)&local_1d0);
+    local_1d0.m_type.m_type = (Type *)(local_d8 + (int)uVar5);
+    hkStringBuf::formatV(&local_168,format,(Vector *)&local_1d0);
     hkStringPtr::operator=(&local_1a0.m_txt,(char *)local_168.m_string._padding_);
     local_168.m_string._padding_._0_4_ = 0;
     if (-1 < (int)local_168.m_string._padding_._4_4_) {
@@ -904,7 +899,7 @@ LAB_142bb5b3f:
       hkReflect::Detail::Impl::removeReference
                 ((Impl *)((ulonglong)local_1b8.m_impl & 0xfffffffffffffffe));
     }
-    (**(code **)(param_1->_padding_ + 0x18))(param_1,&local_1a0);
+    (**(code **)(output->_padding_ + 0x18))(output,&local_1a0);
     if (local_1a0.m_data.m_ptr != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(local_1a0.m_data.m_ptr);
     }
@@ -916,12 +911,12 @@ LAB_142bb5b3f:
 
 // 142BB4760  markFired  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:280)
 
-void __thiscall hkLog::Raii::AutoScope::markFired(AutoScope *this,Enum param_1)
+void __thiscall hkLog::Raii::AutoScope::markFired(AutoScope *this,Enum level)
 
 {
-  for (; (this != (AutoScope *)0x0 && ((int)param_1 < (int)this->m_lowestFired));
-      this = this->m_prev) {
-    this->m_lowestFired = param_1;
+  for (; (this != (AutoScope *)0x0 && ((int)level < (int)this->m_lowestFired)); this = this->m_prev)
+  {
+    this->m_lowestFired = level;
   }
   return;
 }
@@ -929,13 +924,13 @@ void __thiscall hkLog::Raii::AutoScope::markFired(AutoScope *this,Enum param_1)
 
 // 142BB31A0  TextOutput  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:291)
 
-TextOutput * __thiscall hkLog::TextOutput::TextOutput(TextOutput *this,Enum param_1)
+TextOutput * __thiscall hkLog::TextOutput::TextOutput(TextOutput *this,Enum level)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  *(Enum *)&this->_padding_ = param_1;
+  *(Enum *)&this->_padding_ = level;
   *(undefined8 *)&this->m_items = 0;
   *(undefined4 *)&(this->m_items).field_0x8 = 0;
   *(undefined4 *)&(this->m_items).field_0xc = 0x80000000;
@@ -949,7 +944,7 @@ TextOutput * __thiscall hkLog::TextOutput::TextOutput(TextOutput *this,Enum para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-Action __thiscall hkLog::TextOutput::put(TextOutput *this,Message *param_1)
+Action __thiscall hkLog::TextOutput::put(TextOutput *this,Message *msg)
 
 {
   undefined1 *puVar1;
@@ -969,9 +964,9 @@ Action __thiscall hkLog::TextOutput::put(TextOutput *this,Message *param_1)
   local_a8.m_string._padding_._4_4_ = 0x80000080;
   local_a8.m_string._padding_._0_4_ = 1;
   local_a8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-  getMessageText(this,param_1,&local_a8);
-  if (param_1->m_scopeDelta < 1) {
-    if ((uint)param_1->m_scopeDelta < 0x80000000) {
+  getMessageText(this,msg,&local_a8);
+  if (msg->m_scopeDelta < 1) {
+    if ((uint)msg->m_scopeDelta < 0x80000000) {
       iVar2 = *(int *)&(this->m_items).field_0x8 + -1;
       lVar5 = (longlong)iVar2;
       if (-1 < iVar2) {
@@ -1065,27 +1060,27 @@ Action __thiscall hkLog::TextOutput::put(TextOutput *this,Message *param_1)
 
 // 142BB4650  getText  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:335)
 
-char * __thiscall hkLog::TextOutput::getText(TextOutput *this,hkStringBuf *param_1)
+char * __thiscall hkLog::TextOutput::getText(TextOutput *this,hkStringBuf *buf)
 
 {
   int iVar1;
   longlong lVar2;
   
-  hkStringBuf::clear(param_1);
+  hkStringBuf::clear(buf);
   iVar1 = 0;
   if (0 < *(int *)&(this->m_items).field_0x8) {
     lVar2 = 0;
     do {
-      hkStringBuf::append(param_1,(char *)(*(ulonglong *)(lVar2 + *(longlong *)&this->m_items) &
-                                          0xfffffffffffffffe),-1);
+      hkStringBuf::append(buf,(char *)(*(ulonglong *)(lVar2 + *(longlong *)&this->m_items) &
+                                      0xfffffffffffffffe),-1);
       iVar1 = iVar1 + 1;
       lVar2 = lVar2 + 0x10;
     } while (iVar1 < *(int *)&(this->m_items).field_0x8);
   }
-  if ((int)(param_1->m_string)._padding_ == 1) {
+  if ((int)(buf->m_string)._padding_ == 1) {
     return (char *)0x0;
   }
-  return (char *)(param_1->m_string)._padding_;
+  return (char *)(buf->m_string)._padding_;
 }
 
 
@@ -1094,8 +1089,7 @@ char * __thiscall hkLog::TextOutput::getText(TextOutput *this,hkStringBuf *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall
-hkLog::TextOutput::getMessageText(TextOutput *this,Message *param_1,hkStringBuf *param_2)
+bool __thiscall hkLog::TextOutput::getMessageText(TextOutput *this,Message *msg,hkStringBuf *buf)
 
 {
   undefined1 auVar1 [16];
@@ -1116,7 +1110,7 @@ hkLog::TextOutput::getMessageText(TextOutput *this,Message *param_1,hkStringBuf 
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_b8;
-  pcVar2 = (param_1->m_txt).m_stringAndFlag;
+  pcVar2 = (msg->m_txt).m_stringAndFlag;
   if (((ulonglong)pcVar2 & 0xfffffffffffffffe) != 0) {
     local_40 = 0x20202020;
     local_3c = 0x20;
@@ -1131,14 +1125,14 @@ hkLog::TextOutput::getMessageText(TextOutput *this,Message *param_1,hkStringBuf 
     local_48 = 0x2020202020202020;
     auVar1 = vpmaxsd_avx(ZEXT416((uint)this->m_indent),ZEXT416(0));
     vpminsd_avx(auVar1,ZEXT416(0x4d));
-    Origin::getName(param_1->m_origin);
+    Origin::getName(msg->m_origin);
     local_98 = (ulonglong)pcVar2 & 0xfffffffffffffffe;
-    hkStringBuf::printf(param_2,"%s[%s] %s");
-    if (param_1->m_locFilename != (char *)0x0) {
-      hkStringBuf::appendPrintf(param_2," (%s:%i)");
+    hkStringBuf::printf(buf,"%s[%s] %s");
+    if (msg->m_locFilename != (char *)0x0) {
+      hkStringBuf::appendPrintf(buf," (%s:%i)");
     }
-    hkStringBuf::append(param_2,"\n",-1);
-    pcVar2 = (param_1->m_txt).m_stringAndFlag;
+    hkStringBuf::append(buf,"\n",-1);
+    pcVar2 = (msg->m_txt).m_stringAndFlag;
   }
   return ((ulonglong)pcVar2 & 0xfffffffffffffffe) != 0;
 }
@@ -1148,16 +1142,15 @@ hkLog::TextOutput::getMessageText(TextOutput *this,Message *param_1,hkStringBuf 
 
 PrintOutput * __thiscall
 hkLog::PrintOutput::PrintOutput
-          (PrintOutput *this,_func___cdecl_void_char_ptr_void_ptr *param_1,void *param_2,
-          Enum param_3)
+          (PrintOutput *this,_func___cdecl_void_char_ptr_void_ptr *func,void *arg,Enum l)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  *(Enum *)&this->_padding_ = param_3;
-  this->m_func = param_1;
-  this->m_arg = param_2;
+  *(Enum *)&this->_padding_ = l;
+  this->m_func = func;
+  this->m_arg = arg;
   this->m_scopeDepth = 0;
   return this;
 }
@@ -1168,7 +1161,7 @@ hkLog::PrintOutput::PrintOutput
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-Action __thiscall hkLog::PrintOutput::put(PrintOutput *this,Message *param_1)
+Action __thiscall hkLog::PrintOutput::put(PrintOutput *this,Message *msg)
 
 {
   int *piVar1;
@@ -1194,13 +1187,13 @@ Action __thiscall hkLog::PrintOutput::put(PrintOutput *this,Message *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_148;
-  if ((int)param_1->m_level <= (int)this->_padding_) {
+  if ((int)msg->m_level <= (int)this->_padding_) {
     LOCK();
     piVar1 = &this->m_scopeDepth;
     uVar2 = *piVar1;
-    *piVar1 = *piVar1 + param_1->m_scopeDelta;
+    *piVar1 = *piVar1 + msg->m_scopeDelta;
     UNLOCK();
-    pcVar3 = (param_1->m_txt).m_stringAndFlag;
+    pcVar3 = (msg->m_txt).m_stringAndFlag;
     if (((ulonglong)pcVar3 & 0xfffffffffffffffe) != 0) {
       local_88 = 0x2020202020202020;
       uStack_80 = 0x2020202020202020;
@@ -1219,18 +1212,18 @@ Action __thiscall hkLog::PrintOutput::put(PrintOutput *this,Message *param_1)
       local_118.m_string._padding_._4_4_ = 0x80000080;
       local_118.m_string._padding_._0_4_ = 1;
       local_118.m_string.m_storage.m_storage.m_storage[0] = '\0';
-      Origin::getName(param_1->m_origin);
+      Origin::getName(msg->m_origin);
       uVar5 = (ulonglong)pcVar3 & 0xfffffffffffffffe;
-      if (param_1->m_id == 0) {
+      if (msg->m_id == 0) {
         local_128 = uVar5;
         hkStringBuf::printf(&local_118,"%s[%s] %s");
       }
       else {
-        local_128 = CONCAT44(local_128._4_4_,param_1->m_id);
+        local_128 = CONCAT44(local_128._4_4_,msg->m_id);
         local_120 = uVar5;
         hkStringBuf::printf(&local_118,"%s[%s] [0x%08x] %s");
       }
-      if (param_1->m_locFilename != (char *)0x0) {
+      if (msg->m_locFilename != (char *)0x0) {
         hkStringBuf::appendPrintf(&local_118," (%s:%i)");
       }
       hkStringBuf::append(&local_118,"\n",-1);
@@ -1253,7 +1246,7 @@ Action __thiscall hkLog::PrintOutput::put(PrintOutput *this,Message *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-Action __thiscall hkLog::Registry::RegOutput::put(RegOutput *this,Message *param_1)
+Action __thiscall hkLog::Registry::RegOutput::put(RegOutput *this,Message *msg)
 
 {
   hkStreamWriter *phVar1;
@@ -1278,8 +1271,8 @@ Action __thiscall hkLog::Registry::RegOutput::put(RegOutput *this,Message *param
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_138;
-  if (((ulonglong)(param_1->m_txt).m_stringAndFlag & 0xfffffffffffffffe) != 0) {
-    pcVar6 = Origin::getName(param_1->m_origin);
+  if (((ulonglong)(msg->m_txt).m_stringAndFlag & 0xfffffffffffffffe) != 0) {
+    pcVar6 = Origin::getName(msg->m_origin);
     if (pcVar6 == (char *)0x0) {
       iVar5 = 0;
     }
@@ -1309,7 +1302,7 @@ Action __thiscall hkLog::Registry::RegOutput::put(RegOutput *this,Message *param
     (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,&local_88,auVar3._0_4_);
     phVar1 = (this->m_writer).m_ptr;
     (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,&local_88,auVar3._0_4_);
-    if (param_1->m_id != 0) {
+    if (msg->m_id != 0) {
       local_118.m_string._padding_ = (longlong)&local_118.m_string.m_storage;
       local_118.m_string._padding_._4_4_ = 0x80000080;
       local_118.m_string._padding_._0_4_ = 1;
@@ -1327,14 +1320,14 @@ Action __thiscall hkLog::Registry::RegOutput::put(RegOutput *this,Message *param
       }
     }
     phVar1 = (this->m_writer).m_ptr;
-    pcVar6 = (param_1->m_txt).m_stringAndFlag;
+    pcVar6 = (msg->m_txt).m_stringAndFlag;
     lVar2 = *(longlong *)phVar1;
-    iVar5 = hkStringPtr::getLength(&param_1->m_txt);
+    iVar5 = hkStringPtr::getLength(&msg->m_txt);
     (**(code **)(lVar2 + 0x20))(phVar1,(ulonglong)pcVar6 & 0xfffffffffffffffe,iVar5);
     phVar1 = (this->m_writer).m_ptr;
     (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,&::s__,1);
   }
-  this->m_indent = this->m_indent + param_1->m_scopeDelta;
+  this->m_indent = this->m_indent + msg->m_scopeDelta;
   return PropagateToNextOutput;
 }
 
@@ -1465,32 +1458,32 @@ void __thiscall hkLog::Registry::~Registry(Registry *this)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
+  Dummy *it;
   hkReferencedObject *this_00;
   hkMemoryAllocator *this_01;
   
   this->_padding_ = (longlong)vftable;
   reset(this);
-  pDVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getIterator
-                     ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)
-                      &this->m_outputFromFname);
+  it = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getIterator
+                 ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)
+                  &this->m_outputFromFname);
   uVar1 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
                     ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)
-                     &this->m_outputFromFname,pDVar2);
+                     &this->m_outputFromFname,it);
   while (uVar1 != 0) {
     this_00 = (hkReferencedObject *)
               hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getValue
                         ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)
-                         &this->m_outputFromFname,pDVar2);
+                         &this->m_outputFromFname,it);
     if (this_00 != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(this_00);
     }
-    pDVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getNext
-                       ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)
-                        &this->m_outputFromFname,pDVar2);
+    it = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getNext
+                   ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)
+                    &this->m_outputFromFname,it);
     uVar1 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
                       ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)
-                       &this->m_outputFromFname,pDVar2);
+                       &this->m_outputFromFname,it);
   }
   this_01 = hkMemHeapAllocator();
   uVar1 = *(uint *)&(this->m_heads).field_0xc;
@@ -1565,7 +1558,7 @@ void __thiscall hkLog::Registry::reset(Registry *this)
 // 142BB4040  connectToOutput  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:602)
 
 void __thiscall
-hkLog::Registry::connectToOutput(Registry *this,char *param_1,Output *param_2,Enum param_3)
+hkLog::Registry::connectToOutput(Registry *this,char *pattern,Output *output,Enum level)
 
 {
   longlong lVar1;
@@ -1579,11 +1572,11 @@ hkLog::Registry::connectToOutput(Registry *this,char *param_1,Output *param_2,En
     do {
       for (lVar1 = **(longlong **)(lVar4 + *(longlong *)&this->m_heads); lVar1 != 0;
           lVar1 = *(longlong *)(lVar1 + 0x70)) {
-        pcVar2 = hkString::strStr(*(char **)(lVar1 + 0x68),param_1);
+        pcVar2 = hkString::strStr(*(char **)(lVar1 + 0x68),pattern);
         if ((pcVar2 != (char *)0x0) &&
-           (MultiOutput::addOutput((MultiOutput *)(lVar1 + 0x10),param_2),
-           (int)(uint)*(byte *)(lVar1 + 8) < (int)param_3)) {
-          *(char *)(lVar1 + 8) = (char)param_3;
+           (MultiOutput::addOutput((MultiOutput *)(lVar1 + 0x10),output),
+           (int)(uint)*(byte *)(lVar1 + 8) < (int)level)) {
+          *(char *)(lVar1 + 8) = (char)level;
         }
       }
       iVar3 = iVar3 + 1;
@@ -1597,22 +1590,22 @@ hkLog::Registry::connectToOutput(Registry *this,char *param_1,Output *param_2,En
 // 142BB3FB0  connectToFile  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:621)
 
 Output * __thiscall
-hkLog::Registry::connectToFile(Registry *this,char *param_1,char *param_2,Enum param_3)
+hkLog::Registry::connectToFile(Registry *this,char *pattern,char *filename,Enum level)
 
 {
-  RegOutput *pRVar1;
+  RegOutput *output;
   
-  pRVar1 = reuseOrOpen(this,param_2);
-  if (pRVar1 != (RegOutput *)0x0) {
-    connectToOutput(this,param_1,(Output *)pRVar1,param_3);
+  output = reuseOrOpen(this,filename);
+  if (output != (RegOutput *)0x0) {
+    connectToOutput(this,pattern,(Output *)output,level);
   }
-  return (Output *)pRVar1;
+  return (Output *)output;
 }
 
 
 // 142BB4150  disconnect  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:631)
 
-void __thiscall hkLog::Registry::disconnect(Registry *this,char *param_1,Output *param_2)
+void __thiscall hkLog::Registry::disconnect(Registry *this,char *pattern,Output *output)
 
 {
   longlong lVar1;
@@ -1626,9 +1619,9 @@ void __thiscall hkLog::Registry::disconnect(Registry *this,char *param_1,Output 
     do {
       for (lVar1 = **(longlong **)(lVar4 + *(longlong *)&this->m_heads); lVar1 != 0;
           lVar1 = *(longlong *)(lVar1 + 0x70)) {
-        pcVar2 = hkString::strStr(*(char **)(lVar1 + 0x68),param_1);
+        pcVar2 = hkString::strStr(*(char **)(lVar1 + 0x68),pattern);
         if (pcVar2 != (char *)0x0) {
-          MultiOutput::removeOutput((MultiOutput *)(lVar1 + 0x10),param_2);
+          MultiOutput::removeOutput((MultiOutput *)(lVar1 + 0x10),output);
         }
       }
       iVar3 = iVar3 + 1;
@@ -1641,7 +1634,7 @@ void __thiscall hkLog::Registry::disconnect(Registry *this,char *param_1,Output 
 
 // 142BB4220  enableLogs  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:645)
 
-void __thiscall hkLog::Registry::enableLogs(Registry *this,char *param_1,Enum param_2)
+void __thiscall hkLog::Registry::enableLogs(Registry *this,char *pattern,Enum level)
 
 {
   longlong lVar1;
@@ -1655,9 +1648,9 @@ void __thiscall hkLog::Registry::enableLogs(Registry *this,char *param_1,Enum pa
     do {
       for (lVar1 = **(longlong **)(lVar4 + *(longlong *)&this->m_heads); lVar1 != 0;
           lVar1 = *(longlong *)(lVar1 + 0x70)) {
-        pcVar2 = hkString::strStr(*(char **)(lVar1 + 0x68),param_1);
+        pcVar2 = hkString::strStr(*(char **)(lVar1 + 0x68),pattern);
         if (pcVar2 != (char *)0x0) {
-          *(char *)(lVar1 + 8) = (char)param_2;
+          *(char *)(lVar1 + 8) = (char)level;
         }
       }
       iVar3 = iVar3 + 1;
@@ -1670,12 +1663,12 @@ void __thiscall hkLog::Registry::enableLogs(Registry *this,char *param_1,Enum pa
 
 // 142BB5760  setBaseSystemLogLevel  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:659)
 
-void __thiscall hkLog::Registry::setBaseSystemLogLevel(Registry *this,Enum param_1)
+void __thiscall hkLog::Registry::setBaseSystemLogLevel(Registry *this,Enum level)
 
 {
-  if (*(Enum *)&(this->m_baseSystemOutput).field_0x18 != param_1) {
+  if (*(Enum *)&(this->m_baseSystemOutput).field_0x18 != level) {
     MultiOutput::removeOutput(&this->m_multi,(Output *)&this->m_baseSystemOutput);
-    *(Enum *)&(this->m_baseSystemOutput).field_0x18 = param_1;
+    *(Enum *)&(this->m_baseSystemOutput).field_0x18 = level;
     MultiOutput::addOutput(&this->m_multi,(Output *)&this->m_baseSystemOutput);
   }
   return;
@@ -1684,43 +1677,43 @@ void __thiscall hkLog::Registry::setBaseSystemLogLevel(Registry *this,Enum param
 
 // 142BB3CE0  add  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:669)
 
-void __thiscall hkLog::Registry::add(Registry *this,ModuleLocalList *param_1)
+void __thiscall hkLog::Registry::add(Registry *this,ModuleLocalList *e)
 
 {
   undefined1 *puVar1;
-  hkArray<hkLog::Detail::ModuleLocalList_*,hkContainerHeapAllocator> *phVar2;
-  int iVar3;
-  longlong *plVar4;
-  hkMemoryAllocator *phVar5;
+  hkArray<hkLog::Detail::ModuleLocalList_*,hkContainerHeapAllocator> *array;
+  int iVar2;
+  longlong *plVar3;
+  hkMemoryAllocator *mem;
+  ulonglong uVar4;
+  uint uVar5;
   ulonglong uVar6;
-  uint uVar7;
-  ulonglong uVar8;
   
-  phVar2 = &this->m_heads;
-  uVar6 = 0;
-  iVar3 = *(int *)&(this->m_heads).field_0x8;
-  if (0 < iVar3) {
-    plVar4 = *(longlong **)phVar2;
-    uVar8 = uVar6;
+  array = &this->m_heads;
+  uVar4 = 0;
+  iVar2 = *(int *)&(this->m_heads).field_0x8;
+  if (0 < iVar2) {
+    plVar3 = *(longlong **)array;
+    uVar6 = uVar4;
     do {
-      if ((ModuleLocalList *)*plVar4 == param_1) {
-        if (-1 < (int)uVar8) {
+      if ((ModuleLocalList *)*plVar3 == e) {
+        if (-1 < (int)uVar6) {
           return;
         }
         break;
       }
-      uVar8 = (ulonglong)((int)uVar8 + 1);
-      uVar6 = uVar6 + 1;
-      plVar4 = plVar4 + 1;
-    } while ((longlong)uVar6 < (longlong)iVar3);
+      uVar6 = (ulonglong)((int)uVar6 + 1);
+      uVar4 = uVar4 + 1;
+      plVar3 = plVar3 + 1;
+    } while ((longlong)uVar4 < (longlong)iVar2);
   }
-  phVar5 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&(this->m_heads).field_0x8;
-  if (uVar7 == (*(uint *)&(this->m_heads).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar5,phVar2,8);
-    uVar7 = *(uint *)&(this->m_heads).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar5 = *(uint *)&(this->m_heads).field_0x8;
+  if (uVar5 == (*(uint *)&(this->m_heads).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,array,8);
+    uVar5 = *(uint *)&(this->m_heads).field_0x8;
   }
-  *(ModuleLocalList **)(*(longlong *)phVar2 + (longlong)(int)uVar7 * 8) = param_1;
+  *(ModuleLocalList **)(*(longlong *)array + (longlong)(int)uVar5 * 8) = e;
   puVar1 = &(this->m_heads).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   return;
@@ -1729,7 +1722,7 @@ void __thiscall hkLog::Registry::add(Registry *this,ModuleLocalList *param_1)
 
 // 142BB50A0  remove  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:677)
 
-void __thiscall hkLog::Registry::remove(Registry *this,ModuleLocalList *param_1)
+void __thiscall hkLog::Registry::remove(Registry *this,ModuleLocalList *e)
 
 {
   int iVar1;
@@ -1744,7 +1737,7 @@ void __thiscall hkLog::Registry::remove(Registry *this,ModuleLocalList *param_1)
   if (0 < iVar1) {
     lVar6 = 0;
     plVar4 = *(longlong **)&this->m_heads;
-    while ((ModuleLocalList *)*plVar4 != param_1) {
+    while ((ModuleLocalList *)*plVar4 != e) {
       iVar5 = iVar5 + 1;
       lVar6 = lVar6 + 1;
       plVar4 = plVar4 + 1;
@@ -1753,7 +1746,7 @@ void __thiscall hkLog::Registry::remove(Registry *this,ModuleLocalList *param_1)
       }
     }
     if (-1 < iVar5) {
-      for (pRVar2 = param_1->entries; pRVar2 != (RegisteredOrigin *)0x0; pRVar2 = pRVar2->m_next) {
+      for (pRVar2 = e->entries; pRVar2 != (RegisteredOrigin *)0x0; pRVar2 = pRVar2->m_next) {
         MultiOutput::removeAllOutputs(&pRVar2->m_multi);
       }
       iVar1 = *(int *)&(this->m_heads).field_0x8;
@@ -1776,7 +1769,7 @@ void __thiscall hkLog::Registry::remove(Registry *this,ModuleLocalList *param_1)
 
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
-RegOutput * __thiscall hkLog::Registry::reuseOrOpen(Registry *this,char *param_1)
+RegOutput * __thiscall hkLog::Registry::reuseOrOpen(Registry *this,char *fname)
 
 {
   hkStorageStringMap<hkLog::Registry::RegOutput_*,hkContainerHeapAllocator> *this_00;
@@ -1789,27 +1782,27 @@ RegOutput * __thiscall hkLog::Registry::reuseOrOpen(Registry *this,char *param_1
   hkMemoryRouter *phVar5;
   hkMemoryAllocator *phVar6;
   char *pcVar7;
-  RegOutput *pRVar8;
+  RegOutput *val;
   char local_res8 [8];
   
   this_00 = &this->m_outputFromFname;
   pDVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findKey
                      ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this_00,
-                      (ulong64)param_1);
+                      (ulong64)fname);
   uVar1 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
                     ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this_00,
                      pDVar2);
-  pRVar8 = (RegOutput *)0x0;
+  val = (RegOutput *)0x0;
   if (uVar1 == 0) {
     pDVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findKey
                        ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this_00,
-                        (ulong64)param_1);
+                        (ulong64)fname);
     uVar1 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
                       ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this_00,
                        pDVar2);
     if (uVar1 == 0) {
       phVar6 = hkMemHeapAllocator();
-      pcVar7 = hkString::strDup(param_1,phVar6);
+      pcVar7 = hkString::strDup(fname,phVar6);
       hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert
                 ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this_00,
                  (ulong64)pcVar7,0);
@@ -1832,7 +1825,7 @@ RegOutput * __thiscall hkLog::Registry::reuseOrOpen(Registry *this,char *param_1
     }
   }
   hVar4 = hkFileSystem::openWriter
-                    ((hkFileSystem *)hkFileSystem::singleton,local_res8,(OpenFlags)param_1);
+                    ((hkFileSystem *)hkFileSystem::singleton,local_res8,(OpenFlags)fname);
   this_01 = *(hkReferencedObject **)hVar4.m_ptr;
   *(undefined8 *)hVar4.m_ptr = 0;
   pRVar3 = (RegOutput *)0x0;
@@ -1848,36 +1841,36 @@ RegOutput * __thiscall hkLog::Registry::reuseOrOpen(Registry *this,char *param_1
       *(undefined4 *)&pRVar3->_padding_ = 4;
       pRVar3->_padding_ = (longlong)RegOutput::vftable;
       (pRVar3->m_writer).m_ptr = (hkStreamWriter *)0x0;
-      pRVar8 = pRVar3;
+      val = pRVar3;
     }
     hkReferencedObject::addReference(this_01);
-    this_02 = (hkReferencedObject *)(pRVar8->m_writer).m_ptr;
+    this_02 = (hkReferencedObject *)(val->m_writer).m_ptr;
     if (this_02 != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(this_02);
     }
-    (pRVar8->m_writer).m_ptr = (hkStreamWriter *)this_01;
-    pRVar8->m_indent = 0;
+    (val->m_writer).m_ptr = (hkStreamWriter *)this_01;
+    val->m_indent = 0;
     hkReferencedObject::removeReference(this_01);
     pDVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findKey
                        ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this_00,
-                        (ulong64)param_1);
+                        (ulong64)fname);
     uVar1 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
                       ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this_00,
                        pDVar2);
-    pRVar3 = pRVar8;
+    pRVar3 = val;
     if (uVar1 == 0) {
       phVar6 = hkMemHeapAllocator();
-      pcVar7 = hkString::strDup(param_1,phVar6);
+      pcVar7 = hkString::strDup(fname,phVar6);
       hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert
                 ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this_00,
-                 (ulong64)pcVar7,(ulong64)pRVar8);
+                 (ulong64)pcVar7,(ulong64)val);
     }
     else {
       hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getKey
                 ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this_00,pDVar2);
       hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::setValue
                 ((hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)this_00,pDVar2,
-                 (ulong64)pRVar8);
+                 (ulong64)val);
     }
   }
   return pRVar3;
@@ -1887,11 +1880,11 @@ RegOutput * __thiscall hkLog::Registry::reuseOrOpen(Registry *this,char *param_1
 // 142BB3D90  addModuleLocalList  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:709)
 // global singleton 1564ae348 HighGlobal RefPtrNoDtor<hkLog::Registry> (8)
 
-hkResult __cdecl hkLog::Detail::addModuleLocalList(ModuleLocalList *param_1)
+hkResult __cdecl hkLog::Detail::addModuleLocalList(ModuleLocalList *e)
 
 {
   if (Registry::singleton != (RefPtrNoDtor<hkLog::Registry>)0x0) {
-    Registry::add((Registry *)Registry::singleton,param_1);
+    Registry::add((Registry *)Registry::singleton,e);
     return (hkResult)0;
   }
   return (hkResult)-0x7ffbfe00;
@@ -1901,11 +1894,11 @@ hkResult __cdecl hkLog::Detail::addModuleLocalList(ModuleLocalList *param_1)
 // 142BB5230  removeModuleLocalList  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:719)
 // global singleton 1564ae348 HighGlobal RefPtrNoDtor<hkLog::Registry> (8)
 
-hkResult __cdecl hkLog::Detail::removeModuleLocalList(ModuleLocalList *param_1)
+hkResult __cdecl hkLog::Detail::removeModuleLocalList(ModuleLocalList *e)
 
 {
   if (Registry::singleton != (RefPtrNoDtor<hkLog::Registry>)0x0) {
-    Registry::remove((Registry *)Registry::singleton,param_1);
+    Registry::remove((Registry *)Registry::singleton,e);
     return (hkResult)0;
   }
   return (hkResult)-0x7ffbfe00;
@@ -1937,12 +1930,12 @@ void __cdecl hkLog::reset(void)
 // 142BB4020  connectToFile  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:739)
 // global singleton 1564ae348 HighGlobal RefPtrNoDtor<hkLog::Registry> (8)
 
-Output * __cdecl hkLog::connectToFile(char *param_1,char *param_2,Enum param_3)
+Output * __cdecl hkLog::connectToFile(char *pattern,char *filename,Enum level)
 
 {
   Output *pOVar1;
   
-  pOVar1 = Registry::connectToFile((Registry *)Registry::singleton,param_1,param_2,param_3);
+  pOVar1 = Registry::connectToFile((Registry *)Registry::singleton,pattern,filename,level);
   return pOVar1;
 }
 
@@ -1950,10 +1943,10 @@ Output * __cdecl hkLog::connectToFile(char *param_1,char *param_2,Enum param_3)
 // 142BB4120  connectToOutput  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:744)
 // global singleton 1564ae348 HighGlobal RefPtrNoDtor<hkLog::Registry> (8)
 
-void __cdecl hkLog::connectToOutput(char *param_1,Output *param_2,Enum param_3)
+void __cdecl hkLog::connectToOutput(char *pattern,Output *output,Enum level)
 
 {
-  Registry::connectToOutput((Registry *)Registry::singleton,param_1,param_2,param_3);
+  Registry::connectToOutput((Registry *)Registry::singleton,pattern,output,level);
   return;
 }
 
@@ -1961,10 +1954,10 @@ void __cdecl hkLog::connectToOutput(char *param_1,Output *param_2,Enum param_3)
 // 142BB4200  disconnect  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:749)
 // global singleton 1564ae348 HighGlobal RefPtrNoDtor<hkLog::Registry> (8)
 
-void __cdecl hkLog::disconnect(char *param_1,Output *param_2)
+void __cdecl hkLog::disconnect(char *pattern,Output *output)
 
 {
-  Registry::disconnect((Registry *)Registry::singleton,param_1,param_2);
+  Registry::disconnect((Registry *)Registry::singleton,pattern,output);
   return;
 }
 
@@ -1972,10 +1965,10 @@ void __cdecl hkLog::disconnect(char *param_1,Output *param_2)
 // 142BB42D0  enableLogs  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:754)
 // global singleton 1564ae348 HighGlobal RefPtrNoDtor<hkLog::Registry> (8)
 
-void __cdecl hkLog::enableLogs(char *param_1,Enum param_2)
+void __cdecl hkLog::enableLogs(char *pattern,Enum level)
 
 {
-  Registry::enableLogs((Registry *)Registry::singleton,param_1,param_2);
+  Registry::enableLogs((Registry *)Registry::singleton,pattern,level);
   return;
 }
 
@@ -1983,10 +1976,10 @@ void __cdecl hkLog::enableLogs(char *param_1,Enum param_2)
 // 142BB57D0  setBaseSystemLogLevel  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/log/hklog.cpp:759)
 // global singleton 1564ae348 HighGlobal RefPtrNoDtor<hkLog::Registry> (8)
 
-void __cdecl hkLog::setBaseSystemLogLevel(Enum param_1)
+void __cdecl hkLog::setBaseSystemLogLevel(Enum level)
 
 {
-  Registry::setBaseSystemLogLevel((Registry *)Registry::singleton,param_1);
+  Registry::setBaseSystemLogLevel((Registry *)Registry::singleton,level);
   return;
 }
 

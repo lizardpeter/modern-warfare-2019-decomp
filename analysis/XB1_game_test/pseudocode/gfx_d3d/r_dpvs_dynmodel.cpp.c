@@ -4,8 +4,8 @@
 
 void __cdecl
 R_CullDynModelInCell
-          (uint *param_1,uint param_2,DynEntityPose *param_3,DpvsPlane *param_4,int param_5,
-          uchar *param_6)
+          (uint *dynEntCellBits,uint dynEntClientWordCount,DynEntityPose *dynModelList,
+          DpvsPlane *planes,int planeCount,uchar *dynEntVisData)
 
 {
   uint uVar1;
@@ -15,10 +15,10 @@ R_CullDynModelInCell
   uint uVar5;
   uint local_d8;
   
-  if (param_2 != 0) {
+  if (dynEntClientWordCount != 0) {
     local_d8 = 0;
     do {
-      uVar5 = *param_1;
+      uVar5 = *dynEntCellBits;
       uVar4 = LZCOUNT(uVar5);
       if (uVar4 < 0x20) {
         do {
@@ -36,31 +36,31 @@ R_CullDynModelInCell
                                0x20,ASSERT_TYPE_ASSERT,"(bits & bit)","%s");
           }
           uVar5 = uVar5 & ~uVar4;
-          if (param_6[uVar1] == '\0') {
+          if (dynEntVisData[uVar1] == '\0') {
             iVar2 = 0;
-            if (0 < param_5) {
-              pfVar3 = (param_4->coeffs).v + 3;
+            if (0 < planeCount) {
+              pfVar3 = (planes->coeffs).v + 3;
               do {
-                if (ABS(pfVar3[-3]) * param_3[uVar1].bounds.halfSize.v[0] +
-                    param_3[uVar1].bounds.midPoint.v[0] * pfVar3[-3] + *pfVar3 +
-                    param_3[uVar1].bounds.midPoint.v[1] * pfVar3[-2] +
-                    ABS(pfVar3[-2]) * param_3[uVar1].bounds.halfSize.v[1] +
-                    param_3[uVar1].bounds.midPoint.v[2] * pfVar3[-1] +
-                    ABS(pfVar3[-1]) * param_3[uVar1].bounds.halfSize.v[2] <= 0.0)
+                if (ABS(pfVar3[-3]) * dynModelList[uVar1].bounds.halfSize.v[0] +
+                    dynModelList[uVar1].bounds.midPoint.v[0] * pfVar3[-3] + *pfVar3 +
+                    dynModelList[uVar1].bounds.midPoint.v[1] * pfVar3[-2] +
+                    ABS(pfVar3[-2]) * dynModelList[uVar1].bounds.halfSize.v[1] +
+                    dynModelList[uVar1].bounds.midPoint.v[2] * pfVar3[-1] +
+                    ABS(pfVar3[-1]) * dynModelList[uVar1].bounds.halfSize.v[2] <= 0.0)
                 goto LAB_142244942;
                 iVar2 = iVar2 + 1;
                 pfVar3 = pfVar3 + 4;
-              } while (iVar2 < param_5);
+              } while (iVar2 < planeCount);
             }
-            param_6[uVar1] = '\x01';
+            dynEntVisData[uVar1] = '\x01';
           }
 LAB_142244942:
           uVar4 = LZCOUNT(uVar5);
         } while (uVar4 < 0x20);
       }
       local_d8 = local_d8 + 1;
-      param_1 = param_1 + 1;
-    } while (local_d8 < param_2);
+      dynEntCellBits = dynEntCellBits + 1;
+    } while (local_d8 < dynEntClientWordCount);
   }
   return;
 }
@@ -116,12 +116,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_AddCellDynModelSurfacesInFrustumCmd(void *param_1)
+void __cdecl R_AddCellDynModelSurfacesInFrustumCmd(void *data)
 
 {
   uint uVar1;
   uint uVar2;
-  uint uVar3;
+  uint dynEntClientWordCount;
   
   if ((r_drawDynEnts->current).enabled != false) {
     if (frontEndDataOut == (GfxBackEndData *)0x0) {
@@ -130,13 +130,13 @@ void __cdecl R_AddCellDynModelSurfacesInFrustumCmd(void *param_1)
                          ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
     }
     uVar1 = frontEndDataOut->localClientNum;
-    if (uVar1 != *(uint *)((longlong)param_1 + 0x10)) {
+    if (uVar1 != *(uint *)((longlong)data + 0x10)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs_dynmodel.cpp",0x46,
                          ASSERT_TYPE_ASSERT,"( localClientNum ) == ( dpvsCell->localClientNum )",
                          "%s == %s\n\t%i, %i");
     }
-    if (((rgp.world)->dpvsPlanes).cellCount <= *(uint *)((longlong)param_1 + 8)) {
+    if (((rgp.world)->dpvsPlanes).cellCount <= *(uint *)((longlong)data + 8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs_dynmodel.cpp",0x49,
                          ASSERT_TYPE_ASSERT,
@@ -146,7 +146,7 @@ void __cdecl R_AddCellDynModelSurfacesInFrustumCmd(void *param_1)
                         );
     }
     uVar2 = ((rgp.world)->dpvsDyn).dynEntClientCount[0];
-    uVar3 = ((rgp.world)->dpvsDyn).dynEntClientWordCount[0];
+    dynEntClientWordCount = ((rgp.world)->dpvsDyn).dynEntClientWordCount[0];
     if (1 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0xad,
@@ -157,11 +157,11 @@ void __cdecl R_AddCellDynModelSurfacesInFrustumCmd(void *param_1)
     R_CullDynModelInCell
               (((rgp.world)->dpvsDyn).dynEntCellBits[0] +
                (ulonglong)((uVar2 + 0x1f >> 5) * uVar1) +
-               (ulonglong)(uVar3 * *(int *)((longlong)param_1 + 8)),uVar3,
-               g_dynEntPoseLists[(int)uVar1][0],*(DpvsPlane **)param_1,
-               (uint)*(byte *)((longlong)param_1 + 0xc),
+               (ulonglong)(dynEntClientWordCount * *(int *)((longlong)data + 8)),
+               dynEntClientWordCount,g_dynEntPoseLists[(int)uVar1][0],*(DpvsPlane **)data,
+               (uint)*(byte *)((longlong)data + 0xc),
                ((GfxWorldDpvsDynamic *)(&(rgp.world)->dpvs + 1))->dynEntVisData[0]
-               [*(ushort *)((longlong)param_1 + 0xe)] + uVar2 * uVar1);
+               [*(ushort *)((longlong)data + 0xe)] + uVar2 * uVar1);
   }
   return;
 }

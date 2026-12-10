@@ -2,7 +2,7 @@
 
 // 142C88640  getClothState  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:52)
 
-hclClothState * __cdecl hclClothUtils::getClothState(hclClothData *param_1,char *param_2)
+hclClothState * __cdecl hclClothUtils::getClothState(hclClothData *clothData,char *stateName)
 
 {
   longlong *plVar1;
@@ -10,8 +10,8 @@ hclClothState * __cdecl hclClothUtils::getClothState(hclClothData *param_1,char 
   int iVar3;
   longlong *plVar4;
   
-  plVar4 = *(longlong **)&param_1->m_clothStateDatas;
-  plVar1 = plVar4 + *(int *)&(param_1->m_clothStateDatas).field_0x8;
+  plVar4 = *(longlong **)&clothData->m_clothStateDatas;
+  plVar1 = plVar4 + *(int *)&(clothData->m_clothStateDatas).field_0x8;
   while( true ) {
     if (plVar4 == plVar1) {
       return (hclClothState *)0x0;
@@ -19,7 +19,7 @@ hclClothState * __cdecl hclClothUtils::getClothState(hclClothData *param_1,char 
     phVar2 = (hclClothState *)*plVar4;
     iVar3 = hkString::strCasecmp
                       ((char *)((ulonglong)(phVar2->m_name).m_stringAndFlag & 0xfffffffffffffffe),
-                       param_2);
+                       stateName);
     if (iVar3 == 0) break;
     plVar4 = plVar4 + 1;
   }
@@ -29,7 +29,7 @@ hclClothState * __cdecl hclClothUtils::getClothState(hclClothData *param_1,char 
 
 // 142C886C0  getClothStateIndex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:65)
 
-int __cdecl hclClothUtils::getClothStateIndex(hclClothData *param_1,char *param_2)
+int __cdecl hclClothUtils::getClothStateIndex(hclClothData *clothData,char *stateName)
 
 {
   int iVar1;
@@ -37,19 +37,20 @@ int __cdecl hclClothUtils::getClothStateIndex(hclClothData *param_1,char *param_
   longlong lVar3;
   
   iVar2 = 0;
-  if (0 < *(int *)&(param_1->m_clothStateDatas).field_0x8) {
+  if (0 < *(int *)&(clothData->m_clothStateDatas).field_0x8) {
     lVar3 = 0;
     do {
       iVar1 = hkString::strCasecmp
                         ((char *)(*(ulonglong *)
-                                   (*(longlong *)(*(longlong *)&param_1->m_clothStateDatas + lVar3)
-                                   + 0x18) & 0xfffffffffffffffe),param_2);
+                                   (*(longlong *)
+                                     (*(longlong *)&clothData->m_clothStateDatas + lVar3) + 0x18) &
+                                 0xfffffffffffffffe),stateName);
       if (iVar1 == 0) {
         return iVar2;
       }
       iVar2 = iVar2 + 1;
       lVar3 = lVar3 + 8;
-    } while (iVar2 < *(int *)&(param_1->m_clothStateDatas).field_0x8);
+    } while (iVar2 < *(int *)&(clothData->m_clothStateDatas).field_0x8);
   }
   return -1;
 }
@@ -59,14 +60,14 @@ int __cdecl hclClothUtils::getClothStateIndex(hclClothData *param_1,char *param_
 
 bool __cdecl
 hclClothUtils::getSimulatedClothStates
-          (hclClothData *param_1,hkArray<int,hkContainerHeapAllocator> *param_2)
+          (hclClothData *clothData,hkArray<int,hkContainerHeapAllocator> *statesOut)
 
 {
   int iVar1;
   bool bVar2;
   hkMemoryAllocator *phVar3;
   uint uVar4;
-  uint uVar5;
+  uint stateId;
   void *local_28;
   undefined4 local_20;
   uint local_1c;
@@ -74,9 +75,9 @@ hclClothUtils::getSimulatedClothStates
   undefined4 local_10;
   uint local_c;
   
-  iVar1 = *(int *)&param_2->field_0x8;
-  uVar5 = 0;
-  if (0 < *(int *)&(param_1->m_clothStateDatas).field_0x8) {
+  iVar1 = *(int *)&statesOut->field_0x8;
+  stateId = 0;
+  if (0 < *(int *)&(clothData->m_clothStateDatas).field_0x8) {
     do {
       local_18 = (void *)0x0;
       local_10 = 0;
@@ -85,18 +86,18 @@ hclClothUtils::getSimulatedClothStates
       local_20 = 0;
       local_1c = 0x80000000;
       bVar2 = getOperatorsInClothState
-                        (param_1,uVar5,HCL_OPERATOR_SIMULATE,
+                        (clothData,stateId,HCL_OPERATOR_SIMULATE,
                          (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_18,
                          (hkArray<int,hkContainerHeapAllocator> *)&local_28,false);
       if (bVar2) {
         phVar3 = hkMemHeapAllocator();
-        uVar4 = *(uint *)&param_2->field_0x8;
-        if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar3,param_2,4);
-          uVar4 = *(uint *)&param_2->field_0x8;
+        uVar4 = *(uint *)&statesOut->field_0x8;
+        if (uVar4 == (*(uint *)&statesOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar3,statesOut,4);
+          uVar4 = *(uint *)&statesOut->field_0x8;
         }
-        *(uint *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4) = uVar5;
-        *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
+        *(uint *)(*(longlong *)statesOut + (longlong)(int)uVar4 * 4) = stateId;
+        *(int *)&statesOut->field_0x8 = *(int *)&statesOut->field_0x8 + 1;
       }
       phVar3 = hkMemHeapAllocator();
       local_20 = 0;
@@ -110,10 +111,10 @@ hclClothUtils::getSimulatedClothStates
       if (-1 < (int)local_c) {
         hkMemoryAllocator::bufFree2(phVar3,local_18,8,local_c & 0x3fffffff);
       }
-      uVar5 = uVar5 + 1;
-    } while ((int)uVar5 < *(int *)&(param_1->m_clothStateDatas).field_0x8);
+      stateId = stateId + 1;
+    } while ((int)stateId < *(int *)&(clothData->m_clothStateDatas).field_0x8);
   }
-  return iVar1 < *(int *)&param_2->field_0x8;
+  return iVar1 < *(int *)&statesOut->field_0x8;
 }
 
 
@@ -121,8 +122,8 @@ hclClothUtils::getSimulatedClothStates
 
 bool __cdecl
 hclClothUtils::getTransitioningClothStates
-          (hclClothData *param_1,hkArray<int,hkContainerHeapAllocator> *param_2,
-          hkArray<int,hkContainerHeapAllocator> *param_3)
+          (hclClothData *clothData,hkArray<int,hkContainerHeapAllocator> *statesFromOut,
+          hkArray<int,hkContainerHeapAllocator> *statesToOut)
 
 {
   undefined8 *puVar1;
@@ -134,34 +135,34 @@ hclClothUtils::getTransitioningClothStates
   uint uVar6;
   undefined8 *puVar7;
   
-  puVar7 = *(undefined8 **)&param_1->m_stateTransitions;
-  iVar2 = *(int *)&param_2->field_0x8;
-  puVar1 = puVar7 + *(int *)&(param_1->m_stateTransitions).field_0x8;
+  puVar7 = *(undefined8 **)&clothData->m_stateTransitions;
+  iVar2 = *(int *)&statesFromOut->field_0x8;
+  puVar1 = puVar7 + *(int *)&(clothData->m_stateTransitions).field_0x8;
   iVar4 = iVar2;
   if (puVar7 != puVar1) {
     do {
       this = (hclStateTransition *)*puVar7;
       uVar3 = hclStateTransition::getFromState(this);
       phVar5 = hkMemHeapAllocator();
-      uVar6 = *(uint *)&param_2->field_0x8;
-      if (uVar6 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar5,param_2,4);
-        uVar6 = *(uint *)&param_2->field_0x8;
+      uVar6 = *(uint *)&statesFromOut->field_0x8;
+      if (uVar6 == (*(uint *)&statesFromOut->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar5,statesFromOut,4);
+        uVar6 = *(uint *)&statesFromOut->field_0x8;
       }
-      *(uint *)(*(longlong *)param_2 + (longlong)(int)uVar6 * 4) = uVar3;
-      *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
+      *(uint *)(*(longlong *)statesFromOut + (longlong)(int)uVar6 * 4) = uVar3;
+      *(int *)&statesFromOut->field_0x8 = *(int *)&statesFromOut->field_0x8 + 1;
       uVar3 = hclStateTransition::getToState(this);
       phVar5 = hkMemHeapAllocator();
-      uVar6 = *(uint *)&param_3->field_0x8;
-      if (uVar6 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar5,param_3,4);
-        uVar6 = *(uint *)&param_3->field_0x8;
+      uVar6 = *(uint *)&statesToOut->field_0x8;
+      if (uVar6 == (*(uint *)&statesToOut->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar5,statesToOut,4);
+        uVar6 = *(uint *)&statesToOut->field_0x8;
       }
       puVar7 = puVar7 + 1;
-      *(uint *)(*(longlong *)param_3 + (longlong)(int)uVar6 * 4) = uVar3;
-      *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+      *(uint *)(*(longlong *)statesToOut + (longlong)(int)uVar6 * 4) = uVar3;
+      *(int *)&statesToOut->field_0x8 = *(int *)&statesToOut->field_0x8 + 1;
     } while (puVar7 != puVar1);
-    iVar4 = *(int *)&param_2->field_0x8;
+    iVar4 = *(int *)&statesFromOut->field_0x8;
   }
   hkMemHeapAllocator();
   hkMemHeapAllocator();
@@ -173,37 +174,38 @@ hclClothUtils::getTransitioningClothStates
 
 bool __cdecl
 hclClothUtils::getStateTransitions
-          (hclClothData *param_1,int param_2,int param_3,
-          hkArray<int,hkContainerHeapAllocator> *param_4)
+          (hclClothData *clothData,int fromStateIdx,int toStateIdx,
+          hkArray<int,hkContainerHeapAllocator> *transitionIdsOut)
 
 {
   hclStateTransition *this;
   uint uVar1;
-  hkMemoryAllocator *phVar2;
-  int iVar3;
-  longlong lVar4;
+  hkMemoryAllocator *mem;
+  int iVar2;
+  longlong lVar3;
   
-  iVar3 = 0;
-  if (0 < *(int *)&(param_1->m_stateTransitions).field_0x8) {
-    lVar4 = 0;
+  iVar2 = 0;
+  if (0 < *(int *)&(clothData->m_stateTransitions).field_0x8) {
+    lVar3 = 0;
     do {
-      this = *(hclStateTransition **)(lVar4 + *(longlong *)&param_1->m_stateTransitions);
+      this = *(hclStateTransition **)(lVar3 + *(longlong *)&clothData->m_stateTransitions);
       uVar1 = hclStateTransition::getFromState(this);
-      if ((uVar1 == param_2) && (uVar1 = hclStateTransition::getToState(this), uVar1 == param_3)) {
-        phVar2 = hkMemHeapAllocator();
-        uVar1 = *(uint *)&param_4->field_0x8;
-        if (uVar1 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar2,param_4,4);
-          uVar1 = *(uint *)&param_4->field_0x8;
+      if ((uVar1 == fromStateIdx) &&
+         (uVar1 = hclStateTransition::getToState(this), uVar1 == toStateIdx)) {
+        mem = hkMemHeapAllocator();
+        uVar1 = *(uint *)&transitionIdsOut->field_0x8;
+        if (uVar1 == (*(uint *)&transitionIdsOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,transitionIdsOut,4);
+          uVar1 = *(uint *)&transitionIdsOut->field_0x8;
         }
-        *(int *)(*(longlong *)param_4 + (longlong)(int)uVar1 * 4) = iVar3;
-        *(int *)&param_4->field_0x8 = *(int *)&param_4->field_0x8 + 1;
+        *(int *)(*(longlong *)transitionIdsOut + (longlong)(int)uVar1 * 4) = iVar2;
+        *(int *)&transitionIdsOut->field_0x8 = *(int *)&transitionIdsOut->field_0x8 + 1;
       }
-      iVar3 = iVar3 + 1;
-      lVar4 = lVar4 + 8;
-    } while (iVar3 < *(int *)&(param_1->m_stateTransitions).field_0x8);
+      iVar2 = iVar2 + 1;
+      lVar3 = lVar3 + 8;
+    } while (iVar2 < *(int *)&(clothData->m_stateTransitions).field_0x8);
   }
-  return *(int *)&param_4->field_0x8 != 0;
+  return *(int *)&transitionIdsOut->field_0x8 != 0;
 }
 
 
@@ -211,36 +213,37 @@ hclClothUtils::getStateTransitions
 
 bool __cdecl
 hclClothUtils::getStateTransitions
-          (hclClothData *param_1,int param_2,hkArray<int,hkContainerHeapAllocator> *param_3)
+          (hclClothData *clothData,int fromStateIdx,
+          hkArray<int,hkContainerHeapAllocator> *transitionIdsOut)
 
 {
   uint uVar1;
-  hkMemoryAllocator *phVar2;
-  int iVar3;
-  longlong lVar4;
+  hkMemoryAllocator *mem;
+  int iVar2;
+  longlong lVar3;
   
-  iVar3 = 0;
-  if (0 < *(int *)&(param_1->m_stateTransitions).field_0x8) {
-    lVar4 = 0;
+  iVar2 = 0;
+  if (0 < *(int *)&(clothData->m_stateTransitions).field_0x8) {
+    lVar3 = 0;
     do {
       uVar1 = hclStateTransition::getFromState
-                        (*(hclStateTransition **)(lVar4 + *(longlong *)&param_1->m_stateTransitions)
-                        );
-      if (uVar1 == param_2) {
-        phVar2 = hkMemHeapAllocator();
-        uVar1 = *(uint *)&param_3->field_0x8;
-        if (uVar1 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar2,param_3,4);
-          uVar1 = *(uint *)&param_3->field_0x8;
+                        (*(hclStateTransition **)
+                          (lVar3 + *(longlong *)&clothData->m_stateTransitions));
+      if (uVar1 == fromStateIdx) {
+        mem = hkMemHeapAllocator();
+        uVar1 = *(uint *)&transitionIdsOut->field_0x8;
+        if (uVar1 == (*(uint *)&transitionIdsOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,transitionIdsOut,4);
+          uVar1 = *(uint *)&transitionIdsOut->field_0x8;
         }
-        *(int *)(*(longlong *)param_3 + (longlong)(int)uVar1 * 4) = iVar3;
-        *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+        *(int *)(*(longlong *)transitionIdsOut + (longlong)(int)uVar1 * 4) = iVar2;
+        *(int *)&transitionIdsOut->field_0x8 = *(int *)&transitionIdsOut->field_0x8 + 1;
       }
-      iVar3 = iVar3 + 1;
-      lVar4 = lVar4 + 8;
-    } while (iVar3 < *(int *)&(param_1->m_stateTransitions).field_0x8);
+      iVar2 = iVar2 + 1;
+      lVar3 = lVar3 + 8;
+    } while (iVar2 < *(int *)&(clothData->m_stateTransitions).field_0x8);
   }
-  return *(int *)&param_3->field_0x8 != 0;
+  return *(int *)&transitionIdsOut->field_0x8 != 0;
 }
 
 
@@ -248,7 +251,8 @@ hclClothUtils::getStateTransitions
 
 bool __cdecl
 hclClothUtils::getNonIntermediateOnlyClothStates
-          (hclClothData *param_1,hkArray<int,hkContainerHeapAllocator> *param_2)
+          (hclClothData *clothData,
+          hkArray<int,hkContainerHeapAllocator> *nonIntermediateOnlyStatesOut)
 
 {
   undefined8 *puVar1;
@@ -276,11 +280,11 @@ hclClothUtils::getNonIntermediateOnlyClothStates
   uint local_40;
   uint local_3c;
   
-  puVar17 = *(undefined8 **)&param_1->m_stateTransitions;
+  puVar17 = *(undefined8 **)&clothData->m_stateTransitions;
   pvVar14 = (void *)0x0;
-  iVar2 = *(int *)&param_2->field_0x8;
+  iVar2 = *(int *)&nonIntermediateOnlyStatesOut->field_0x8;
   local_58 = (void *)0x0;
-  puVar1 = puVar17 + *(int *)&(param_1->m_stateTransitions).field_0x8;
+  puVar1 = puVar17 + *(int *)&(clothData->m_stateTransitions).field_0x8;
   local_50 = 0;
   local_4c = 0x80000000;
   local_48 = (void *)0x0;
@@ -367,12 +371,12 @@ LAB_142c89b47:
       }
       puVar17 = puVar17 + 1;
     } while (puVar17 != puVar1);
-    iVar12 = *(int *)&param_2->field_0x8;
+    iVar12 = *(int *)&nonIntermediateOnlyStatesOut->field_0x8;
   }
   uVar16 = 0;
   uVar7 = uVar16;
   pvVar13 = local_58;
-  if (0 < *(int *)&(param_1->m_clothStateDatas).field_0x8) {
+  if (0 < *(int *)&(clothData->m_clothStateDatas).field_0x8) {
     do {
       iVar12 = (int)uVar7;
       uVar7 = uVar16;
@@ -400,8 +404,8 @@ LAB_142c89b47:
         } while ((longlong)uVar7 < (longlong)(int)pvVar15);
       }
 LAB_142c89bda:
-      if (0 < *(int *)&param_2->field_0x8) {
-        piVar8 = *(int **)param_2;
+      if (0 < *(int *)&nonIntermediateOnlyStatesOut->field_0x8) {
+        piVar8 = *(int **)nonIntermediateOnlyStatesOut;
         uVar7 = uVar16;
         uVar11 = uVar16;
         do {
@@ -412,23 +416,24 @@ LAB_142c89bda:
           uVar11 = (ulonglong)((int)uVar11 + 1);
           uVar7 = uVar7 + 1;
           piVar8 = piVar8 + 1;
-        } while ((longlong)uVar7 < (longlong)*(int *)&param_2->field_0x8);
+        } while ((longlong)uVar7 < (longlong)*(int *)&nonIntermediateOnlyStatesOut->field_0x8);
       }
       phVar5 = hkMemHeapAllocator();
-      uVar4 = *(uint *)&param_2->field_0x8;
-      if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar5,param_2,4);
-        uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&nonIntermediateOnlyStatesOut->field_0x8;
+      if (uVar4 == (*(uint *)&nonIntermediateOnlyStatesOut->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar5,nonIntermediateOnlyStatesOut,4);
+        uVar4 = *(uint *)&nonIntermediateOnlyStatesOut->field_0x8;
       }
-      *(int *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4) = iVar12;
-      *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
+      *(int *)(*(longlong *)nonIntermediateOnlyStatesOut + (longlong)(int)uVar4 * 4) = iVar12;
+      *(int *)&nonIntermediateOnlyStatesOut->field_0x8 =
+           *(int *)&nonIntermediateOnlyStatesOut->field_0x8 + 1;
       pvVar15 = (void *)(ulonglong)local_40;
       pvVar13 = local_58;
       pvVar14 = local_48;
 LAB_142c89c52:
       uVar7 = (ulonglong)(iVar12 + 1U);
-    } while ((int)(iVar12 + 1U) < *(int *)&(param_1->m_clothStateDatas).field_0x8);
-    iVar12 = *(int *)&param_2->field_0x8;
+    } while ((int)(iVar12 + 1U) < *(int *)&(clothData->m_clothStateDatas).field_0x8);
+    iVar12 = *(int *)&nonIntermediateOnlyStatesOut->field_0x8;
   }
   phVar5 = hkMemHeapAllocator();
   local_40 = 0;
@@ -448,7 +453,7 @@ LAB_142c89c52:
 
 // 142C89DD0  getOperator  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:183)
 
-hclOperator * __cdecl hclClothUtils::getOperator(hclClothData *param_1,char *param_2)
+hclOperator * __cdecl hclClothUtils::getOperator(hclClothData *clothData,char *opName)
 
 {
   longlong *plVar1;
@@ -456,8 +461,8 @@ hclOperator * __cdecl hclClothUtils::getOperator(hclClothData *param_1,char *par
   int iVar3;
   longlong *plVar4;
   
-  plVar4 = *(longlong **)&param_1->m_operators;
-  plVar1 = plVar4 + *(int *)&(param_1->m_operators).field_0x8;
+  plVar4 = *(longlong **)&clothData->m_operators;
+  plVar1 = plVar4 + *(int *)&(clothData->m_operators).field_0x8;
   while( true ) {
     if (plVar4 == plVar1) {
       return (hclOperator *)0x0;
@@ -465,7 +470,7 @@ hclOperator * __cdecl hclClothUtils::getOperator(hclClothData *param_1,char *par
     phVar2 = (hclOperator *)*plVar4;
     iVar3 = hkString::strCasecmp
                       ((char *)((ulonglong)(phVar2->m_name).m_stringAndFlag & 0xfffffffffffffffe),
-                       param_2);
+                       opName);
     if (iVar3 == 0) break;
     plVar4 = plVar4 + 1;
   }
@@ -475,7 +480,7 @@ hclOperator * __cdecl hclClothUtils::getOperator(hclClothData *param_1,char *par
 
 // 142C89E50  getOperatorIndex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:196)
 
-uint __cdecl hclClothUtils::getOperatorIndex(hclClothData *param_1,char *param_2)
+uint __cdecl hclClothUtils::getOperatorIndex(hclClothData *clothData,char *opName)
 
 {
   longlong *plVar1;
@@ -483,15 +488,15 @@ uint __cdecl hclClothUtils::getOperatorIndex(hclClothData *param_1,char *param_2
   int iVar3;
   longlong *plVar4;
   
-  plVar4 = *(longlong **)&param_1->m_operators;
-  plVar1 = plVar4 + *(int *)&(param_1->m_operators).field_0x8;
+  plVar4 = *(longlong **)&clothData->m_operators;
+  plVar1 = plVar4 + *(int *)&(clothData->m_operators).field_0x8;
   while( true ) {
     if (plVar4 == plVar1) {
       return 0x7fffffff;
     }
     lVar2 = *plVar4;
-    iVar3 = hkString::strCasecmp
-                      ((char *)(*(ulonglong *)(lVar2 + 0x18) & 0xfffffffffffffffe),param_2);
+    iVar3 = hkString::strCasecmp((char *)(*(ulonglong *)(lVar2 + 0x18) & 0xfffffffffffffffe),opName)
+    ;
     if (iVar3 == 0) break;
     plVar4 = plVar4 + 1;
   }
@@ -503,8 +508,8 @@ uint __cdecl hclClothUtils::getOperatorIndex(hclClothData *param_1,char *param_2
 
 bool __cdecl
 hclClothUtils::getOperators
-          (hclClothData *param_1,hclOperatorType param_2,
-          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *param_3,bool param_4)
+          (hclClothData *clothData,hclOperatorType opType,
+          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *opsOut,bool checkVariants)
 
 {
   undefined8 *puVar1;
@@ -526,14 +531,14 @@ hclClothUtils::getOperators
   int local_30;
   int local_2c;
   
-  iVar2 = *(int *)&param_3->field_0x8;
-  if (param_4) {
+  iVar2 = *(int *)&opsOut->field_0x8;
+  if (checkVariants) {
     local_48 = (void *)0x0;
     local_40 = 0;
     local_3c = 0x80000000;
-    getOperatorTypeVariants(param_2,(hkArray<hclOperatorType,hkContainerHeapAllocator> *)&local_48);
-    puVar11 = *(undefined8 **)&param_1->m_operators;
-    puVar1 = puVar11 + *(int *)&(param_1->m_operators).field_0x8;
+    getOperatorTypeVariants(opType,(hkArray<hclOperatorType,hkContainerHeapAllocator> *)&local_48);
+    puVar11 = *(undefined8 **)&clothData->m_operators;
+    puVar1 = puVar11 + *(int *)&(clothData->m_operators).field_0x8;
     iVar4 = local_40;
     for (; local_40 = iVar4, puVar11 != puVar1; puVar11 = puVar11 + 1) {
       phVar3 = (hclOperator *)*puVar11;
@@ -566,13 +571,13 @@ hclClothUtils::getOperators
                                        &local_38);
       if (bVar6) {
         phVar7 = hkMemHeapAllocator();
-        uVar9 = *(uint *)&param_3->field_0x8;
-        if (uVar9 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar7,param_3,8);
-          uVar9 = *(uint *)&param_3->field_0x8;
+        uVar9 = *(uint *)&opsOut->field_0x8;
+        if (uVar9 == (*(uint *)&opsOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar7,opsOut,8);
+          uVar9 = *(uint *)&opsOut->field_0x8;
         }
-        *(hclOperator **)(*(longlong *)param_3 + (longlong)(int)uVar9 * 8) = phVar3;
-        *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+        *(hclOperator **)(*(longlong *)opsOut + (longlong)(int)uVar9 * 8) = phVar3;
+        *(int *)&opsOut->field_0x8 = *(int *)&opsOut->field_0x8 + 1;
       }
       iVar4 = local_40;
     }
@@ -583,24 +588,24 @@ hclClothUtils::getOperators
     }
   }
   else {
-    puVar11 = *(undefined8 **)&param_1->m_operators;
-    puVar1 = puVar11 + *(int *)&(param_1->m_operators).field_0x8;
+    puVar11 = *(undefined8 **)&clothData->m_operators;
+    puVar1 = puVar11 + *(int *)&(clothData->m_operators).field_0x8;
     for (; puVar11 != puVar1; puVar11 = puVar11 + 1) {
       phVar3 = (hclOperator *)*puVar11;
-      bVar6 = checkOperatorType(phVar3,param_2,false);
+      bVar6 = checkOperatorType(phVar3,opType,false);
       if (bVar6) {
         phVar7 = hkMemHeapAllocator();
-        uVar9 = *(uint *)&param_3->field_0x8;
-        if (uVar9 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar7,param_3,8);
-          uVar9 = *(uint *)&param_3->field_0x8;
+        uVar9 = *(uint *)&opsOut->field_0x8;
+        if (uVar9 == (*(uint *)&opsOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar7,opsOut,8);
+          uVar9 = *(uint *)&opsOut->field_0x8;
         }
-        *(hclOperator **)(*(longlong *)param_3 + (longlong)(int)uVar9 * 8) = phVar3;
-        *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+        *(hclOperator **)(*(longlong *)opsOut + (longlong)(int)uVar9 * 8) = phVar3;
+        *(int *)&opsOut->field_0x8 = *(int *)&opsOut->field_0x8 + 1;
       }
     }
   }
-  return iVar2 < *(int *)&param_3->field_0x8;
+  return iVar2 < *(int *)&opsOut->field_0x8;
 }
 
 
@@ -608,7 +613,7 @@ hclClothUtils::getOperators
 
 bool __cdecl
 hclClothUtils::getTransferSimulationOperators
-          (hclClothData *param_1,hkArray<hclOperator_const_*,hkContainerHeapAllocator> *param_2)
+          (hclClothData *clothData,hkArray<hclOperator_const_*,hkContainerHeapAllocator> *opsOut)
 
 {
   longlong *plVar1;
@@ -622,27 +627,27 @@ hclClothUtils::getTransferSimulationOperators
   int local_10;
   uint local_c;
   
-  iVar2 = *(int *)&param_2->field_0x8;
+  iVar2 = *(int *)&opsOut->field_0x8;
   local_18 = (longlong *)0x0;
   local_10 = 0;
   local_c = 0x80000000;
-  getOperators(param_1,HCL_OPERATOR_MESH_MESH_DEFORM,
+  getOperators(clothData,HCL_OPERATOR_MESH_MESH_DEFORM,
                (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_18,true);
   plVar1 = local_18 + local_10;
   for (plVar7 = local_18; plVar7 != plVar1; plVar7 = plVar7 + 1) {
     lVar4 = *plVar7;
     if (*(int *)(lVar4 + 0x24) - 0x22U < 2) {
       phVar5 = hkMemHeapAllocator();
-      uVar6 = *(uint *)&param_2->field_0x8;
-      if (uVar6 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar5,param_2,8);
-        uVar6 = *(uint *)&param_2->field_0x8;
+      uVar6 = *(uint *)&opsOut->field_0x8;
+      if (uVar6 == (*(uint *)&opsOut->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar5,opsOut,8);
+        uVar6 = *(uint *)&opsOut->field_0x8;
       }
-      *(longlong *)(*(longlong *)param_2 + (longlong)(int)uVar6 * 8) = lVar4;
-      *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
+      *(longlong *)(*(longlong *)opsOut + (longlong)(int)uVar6 * 8) = lVar4;
+      *(int *)&opsOut->field_0x8 = *(int *)&opsOut->field_0x8 + 1;
     }
   }
-  iVar3 = *(int *)&param_2->field_0x8;
+  iVar3 = *(int *)&opsOut->field_0x8;
   phVar5 = hkMemHeapAllocator();
   local_10 = 0;
   if (-1 < (int)local_c) {
@@ -656,44 +661,44 @@ hclClothUtils::getTransferSimulationOperators
 
 bool __cdecl
 hclClothUtils::getOperatorsInClothState
-          (hclClothData *param_1,uint param_2,hclOperatorType param_3,
-          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *param_4,bool param_5)
+          (hclClothData *clothData,uint stateId,hclOperatorType opType,
+          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *opsOut,bool checkVariants)
 
 {
   int *piVar1;
   int iVar2;
   longlong lVar3;
-  hclOperator *phVar4;
-  bool bVar5;
-  int iVar6;
-  hkMemoryAllocator *phVar7;
-  uint uVar8;
-  int *piVar9;
+  hclOperator *op;
+  bool bVar4;
+  int iVar5;
+  hkMemoryAllocator *mem;
+  uint uVar6;
+  int *piVar7;
   
-  iVar2 = *(int *)&param_4->field_0x8;
-  lVar3 = *(longlong *)(*(longlong *)&param_1->m_clothStateDatas + (longlong)(int)param_2 * 8);
-  piVar9 = *(int **)(lVar3 + 0x20);
-  piVar1 = piVar9 + *(int *)(lVar3 + 0x28);
-  iVar6 = iVar2;
-  for (; piVar9 != piVar1; piVar9 = piVar9 + 1) {
-    phVar4 = *(hclOperator **)(*(longlong *)&param_1->m_operators + (longlong)*piVar9 * 8);
-    bVar5 = checkOperatorType(phVar4,param_3,param_5);
-    if (bVar5) {
-      phVar7 = hkMemHeapAllocator();
-      uVar8 = *(uint *)&param_4->field_0x8;
-      if (uVar8 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar7,param_4,8);
-        uVar8 = *(uint *)&param_4->field_0x8;
+  iVar2 = *(int *)&opsOut->field_0x8;
+  lVar3 = *(longlong *)(*(longlong *)&clothData->m_clothStateDatas + (longlong)(int)stateId * 8);
+  piVar7 = *(int **)(lVar3 + 0x20);
+  piVar1 = piVar7 + *(int *)(lVar3 + 0x28);
+  iVar5 = iVar2;
+  for (; piVar7 != piVar1; piVar7 = piVar7 + 1) {
+    op = *(hclOperator **)(*(longlong *)&clothData->m_operators + (longlong)*piVar7 * 8);
+    bVar4 = checkOperatorType(op,opType,checkVariants);
+    if (bVar4) {
+      mem = hkMemHeapAllocator();
+      uVar6 = *(uint *)&opsOut->field_0x8;
+      if (uVar6 == (*(uint *)&opsOut->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,opsOut,8);
+        uVar6 = *(uint *)&opsOut->field_0x8;
       }
-      *(hclOperator **)(*(longlong *)param_4 + (longlong)(int)uVar8 * 8) = phVar4;
-      iVar6 = *(int *)&param_4->field_0x8 + 1;
-      *(int *)&param_4->field_0x8 = iVar6;
+      *(hclOperator **)(*(longlong *)opsOut + (longlong)(int)uVar6 * 8) = op;
+      iVar5 = *(int *)&opsOut->field_0x8 + 1;
+      *(int *)&opsOut->field_0x8 = iVar5;
     }
     else {
-      iVar6 = *(int *)&param_4->field_0x8;
+      iVar5 = *(int *)&opsOut->field_0x8;
     }
   }
-  return iVar2 < iVar6;
+  return iVar2 < iVar5;
 }
 
 
@@ -701,22 +706,22 @@ hclClothUtils::getOperatorsInClothState
 
 bool __cdecl
 hclClothUtils::getOperatorsInClothState
-          (hclClothData *param_1,uint param_2,hclOperatorType param_3,
-          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *param_4,
-          hkArray<int,hkContainerHeapAllocator> *param_5,bool param_6)
+          (hclClothData *clothData,uint stateId,hclOperatorType opType,
+          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *opsOut,
+          hkArray<int,hkContainerHeapAllocator> *stateOpIndicesOut,bool checkVariants)
 
 {
   longlong lVar1;
-  hclOperator *phVar2;
+  hclOperator *op;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  bool bVar5;
-  hkMemoryAllocator *phVar6;
-  undefined4 *puVar7;
-  uint uVar8;
+  bool bVar4;
+  hkMemoryAllocator *phVar5;
+  undefined4 *puVar6;
+  uint uVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
-  int iVar11;
+  int iVar10;
   int local_res10 [2];
   hclOperatorType local_res18;
   int local_res20;
@@ -727,84 +732,84 @@ hclClothUtils::getOperatorsInClothState
   int local_50;
   int local_4c;
   
-  local_res20 = *(int *)&param_4->field_0x8;
-  lVar1 = *(longlong *)(*(longlong *)&param_1->m_clothStateDatas + (longlong)(int)param_2 * 8);
+  local_res20 = *(int *)&opsOut->field_0x8;
+  lVar1 = *(longlong *)(*(longlong *)&clothData->m_clothStateDatas + (longlong)(int)stateId * 8);
   local_68 = (void *)0x0;
   local_60 = 0;
   local_5c = 0x80000000;
-  local_res18 = param_3;
-  if (param_6) {
-    getOperatorTypeVariants(param_3,(hkArray<hclOperatorType,hkContainerHeapAllocator> *)&local_68);
+  local_res18 = opType;
+  if (checkVariants) {
+    getOperatorTypeVariants(opType,(hkArray<hclOperatorType,hkContainerHeapAllocator> *)&local_68);
   }
-  iVar11 = 0;
+  iVar10 = 0;
   if (0 < *(int *)(lVar1 + 0x28)) {
-    lVar10 = 0;
+    lVar9 = 0;
     do {
-      iVar4 = local_60;
-      phVar2 = *(hclOperator **)
-                (*(longlong *)&param_1->m_operators +
-                (longlong)*(int *)(lVar10 + *(longlong *)(lVar1 + 0x20)) * 8);
-      if (param_6) {
+      iVar3 = local_60;
+      op = *(hclOperator **)
+            (*(longlong *)&clothData->m_operators +
+            (longlong)*(int *)(lVar9 + *(longlong *)(lVar1 + 0x20)) * 8);
+      if (checkVariants) {
         local_res10[0] = local_60;
-        phVar6 = hkMemHeapAllocator();
-        iVar3 = local_res10[0];
+        phVar5 = hkMemHeapAllocator();
+        iVar2 = local_res10[0];
         if (local_res10[0] == 0) {
           local_58 = (undefined4 *)0x0;
         }
         else {
-          local_58 = hkMemoryAllocator::bufAlloc2(phVar6,4,local_res10);
+          local_58 = hkMemoryAllocator::bufAlloc2(phVar5,4,local_res10);
         }
         local_4c = -0x80000000;
         if (local_res10[0] != 0) {
           local_4c = local_res10[0];
         }
-        local_50 = iVar3;
-        lVar9 = 0;
-        puVar7 = local_58;
-        if (0 < iVar4) {
+        local_50 = iVar2;
+        lVar8 = 0;
+        puVar6 = local_58;
+        if (0 < iVar3) {
           do {
-            if (puVar7 != (undefined4 *)0x0) {
-              *puVar7 = *(undefined4 *)((longlong)local_68 + lVar9 * 4);
+            if (puVar6 != (undefined4 *)0x0) {
+              *puVar6 = *(undefined4 *)((longlong)local_68 + lVar8 * 4);
             }
-            lVar9 = lVar9 + 1;
-            puVar7 = puVar7 + 1;
-          } while (lVar9 < iVar4);
+            lVar8 = lVar8 + 1;
+            puVar6 = puVar6 + 1;
+          } while (lVar8 < iVar3);
         }
-        bVar5 = checkOperatorType(phVar2,(hkArray<hclOperatorType,hkContainerHeapAllocator> *)
-                                         &local_58);
+        bVar4 = checkOperatorType(op,(hkArray<hclOperatorType,hkContainerHeapAllocator> *)&local_58)
+        ;
       }
       else {
-        bVar5 = checkOperatorType(phVar2,local_res18,false);
+        bVar4 = checkOperatorType(op,local_res18,false);
       }
-      if (bVar5 != false) {
-        phVar6 = hkMemHeapAllocator();
-        uVar8 = *(uint *)&param_4->field_0x8;
-        if (uVar8 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar6,param_4,8);
-          uVar8 = *(uint *)&param_4->field_0x8;
+      if (bVar4 != false) {
+        phVar5 = hkMemHeapAllocator();
+        uVar7 = *(uint *)&opsOut->field_0x8;
+        if (uVar7 == (*(uint *)&opsOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar5,opsOut,8);
+          uVar7 = *(uint *)&opsOut->field_0x8;
         }
-        *(hclOperator **)(*(longlong *)param_4 + (longlong)(int)uVar8 * 8) = phVar2;
-        *(int *)&param_4->field_0x8 = *(int *)&param_4->field_0x8 + 1;
-        phVar6 = hkMemHeapAllocator();
-        uVar8 = *(uint *)&param_5->field_0x8;
-        if (uVar8 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar6,param_5,4);
-          uVar8 = *(uint *)&param_5->field_0x8;
+        *(hclOperator **)(*(longlong *)opsOut + (longlong)(int)uVar7 * 8) = op;
+        *(int *)&opsOut->field_0x8 = *(int *)&opsOut->field_0x8 + 1;
+        phVar5 = hkMemHeapAllocator();
+        uVar7 = *(uint *)&stateOpIndicesOut->field_0x8;
+        if (uVar7 == (*(uint *)&stateOpIndicesOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar5,stateOpIndicesOut,4);
+          uVar7 = *(uint *)&stateOpIndicesOut->field_0x8;
         }
-        *(int *)(*(longlong *)param_5 + (longlong)(int)uVar8 * 4) = iVar11;
-        *(int *)&param_5->field_0x8 = *(int *)&param_5->field_0x8 + 1;
+        *(int *)(*(longlong *)stateOpIndicesOut + (longlong)(int)uVar7 * 4) = iVar10;
+        *(int *)&stateOpIndicesOut->field_0x8 = *(int *)&stateOpIndicesOut->field_0x8 + 1;
       }
-      iVar11 = iVar11 + 1;
-      lVar10 = lVar10 + 4;
-    } while (iVar11 < *(int *)(lVar1 + 0x28));
+      iVar10 = iVar10 + 1;
+      lVar9 = lVar9 + 4;
+    } while (iVar10 < *(int *)(lVar1 + 0x28));
   }
-  bVar5 = local_res20 < *(int *)&param_4->field_0x8;
-  phVar6 = hkMemHeapAllocator();
+  bVar4 = local_res20 < *(int *)&opsOut->field_0x8;
+  phVar5 = hkMemHeapAllocator();
   local_60 = 0;
   if (-1 < (int)local_5c) {
-    hkMemoryAllocator::bufFree2(phVar6,local_68,4,local_5c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar5,local_68,4,local_5c & 0x3fffffff);
   }
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -812,8 +817,8 @@ hclClothUtils::getOperatorsInClothState
 
 bool __cdecl
 hclClothUtils::getTransferSimulationOperatorsInState
-          (hclClothData *param_1,uint param_2,
-          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *param_3)
+          (hclClothData *clothData,uint stateId,
+          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *opsOut)
 
 {
   longlong *plVar1;
@@ -827,28 +832,28 @@ hclClothUtils::getTransferSimulationOperatorsInState
   int local_10;
   uint local_c;
   
-  iVar2 = *(int *)&param_3->field_0x8;
+  iVar2 = *(int *)&opsOut->field_0x8;
   local_18 = (longlong *)0x0;
   local_10 = 0;
   local_c = 0x80000000;
   getOperatorsInClothState
-            (param_1,param_2,HCL_OPERATOR_MESH_MESH_DEFORM,
+            (clothData,stateId,HCL_OPERATOR_MESH_MESH_DEFORM,
              (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_18,true);
   plVar1 = local_18 + local_10;
   for (plVar7 = local_18; plVar7 != plVar1; plVar7 = plVar7 + 1) {
     lVar4 = *plVar7;
     if (*(int *)(lVar4 + 0x24) - 0x22U < 2) {
       phVar5 = hkMemHeapAllocator();
-      uVar6 = *(uint *)&param_3->field_0x8;
-      if (uVar6 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar5,param_3,8);
-        uVar6 = *(uint *)&param_3->field_0x8;
+      uVar6 = *(uint *)&opsOut->field_0x8;
+      if (uVar6 == (*(uint *)&opsOut->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar5,opsOut,8);
+        uVar6 = *(uint *)&opsOut->field_0x8;
       }
-      *(longlong *)(*(longlong *)param_3 + (longlong)(int)uVar6 * 8) = lVar4;
-      *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+      *(longlong *)(*(longlong *)opsOut + (longlong)(int)uVar6 * 8) = lVar4;
+      *(int *)&opsOut->field_0x8 = *(int *)&opsOut->field_0x8 + 1;
     }
   }
-  iVar3 = *(int *)&param_3->field_0x8;
+  iVar3 = *(int *)&opsOut->field_0x8;
   phVar5 = hkMemHeapAllocator();
   local_10 = 0;
   if (-1 < (int)local_c) {
@@ -862,9 +867,9 @@ hclClothUtils::getTransferSimulationOperatorsInState
 
 bool __cdecl
 hclClothUtils::getTransferSimulationOperatorsInState
-          (hclClothData *param_1,uint param_2,
-          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *param_3,
-          hkArray<int,hkContainerHeapAllocator> *param_4)
+          (hclClothData *clothData,uint stateId,
+          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *opsOut,
+          hkArray<int,hkContainerHeapAllocator> *stateOpIndicesOut)
 
 {
   int iVar1;
@@ -883,7 +888,7 @@ hclClothUtils::getTransferSimulationOperatorsInState
   uint local_2c;
   ulonglong uVar7;
   
-  iVar1 = *(int *)&param_3->field_0x8;
+  iVar1 = *(int *)&opsOut->field_0x8;
   uVar7 = 0;
   local_38 = (void *)0x0;
   local_30 = 0;
@@ -892,7 +897,7 @@ hclClothUtils::getTransferSimulationOperatorsInState
   local_40 = 0;
   local_3c = 0x80000000;
   getOperatorsInClothState
-            (param_1,param_2,HCL_OPERATOR_MESH_MESH_DEFORM,
+            (clothData,stateId,HCL_OPERATOR_MESH_MESH_DEFORM,
              (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_38,
              (hkArray<int,hkContainerHeapAllocator> *)&local_48,true);
   uVar8 = uVar7;
@@ -903,24 +908,24 @@ hclClothUtils::getTransferSimulationOperatorsInState
       pvVar3 = local_38;
       if (*(int *)(*(longlong *)((longlong)local_38 + uVar8) + 0x24) - 0x22U < 2) {
         phVar4 = hkMemHeapAllocator();
-        uVar6 = *(uint *)&param_3->field_0x8;
-        if (uVar6 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar4,param_3,8);
-          uVar6 = *(uint *)&param_3->field_0x8;
+        uVar6 = *(uint *)&opsOut->field_0x8;
+        if (uVar6 == (*(uint *)&opsOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar4,opsOut,8);
+          uVar6 = *(uint *)&opsOut->field_0x8;
         }
         pvVar2 = local_48;
-        *(undefined8 *)(*(longlong *)param_3 + (longlong)(int)uVar6 * 8) =
+        *(undefined8 *)(*(longlong *)opsOut + (longlong)(int)uVar6 * 8) =
              *(undefined8 *)((longlong)pvVar3 + uVar8);
-        *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+        *(int *)&opsOut->field_0x8 = *(int *)&opsOut->field_0x8 + 1;
         phVar4 = hkMemHeapAllocator();
-        uVar6 = *(uint *)&param_4->field_0x8;
-        if (uVar6 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar4,param_4,4);
-          uVar6 = *(uint *)&param_4->field_0x8;
+        uVar6 = *(uint *)&stateOpIndicesOut->field_0x8;
+        if (uVar6 == (*(uint *)&stateOpIndicesOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar4,stateOpIndicesOut,4);
+          uVar6 = *(uint *)&stateOpIndicesOut->field_0x8;
         }
-        *(undefined4 *)(*(longlong *)param_4 + (longlong)(int)uVar6 * 4) =
+        *(undefined4 *)(*(longlong *)stateOpIndicesOut + (longlong)(int)uVar6 * 4) =
              *(undefined4 *)((longlong)pvVar2 + uVar9);
-        *(int *)&param_4->field_0x8 = *(int *)&param_4->field_0x8 + 1;
+        *(int *)&stateOpIndicesOut->field_0x8 = *(int *)&stateOpIndicesOut->field_0x8 + 1;
         iVar5 = local_30;
       }
       uVar6 = (int)uVar7 + 1;
@@ -929,7 +934,7 @@ hclClothUtils::getTransferSimulationOperatorsInState
       uVar9 = uVar9 + 4;
     } while ((int)uVar6 < iVar5);
   }
-  iVar5 = *(int *)&param_3->field_0x8;
+  iVar5 = *(int *)&opsOut->field_0x8;
   phVar4 = hkMemHeapAllocator();
   local_40 = 0;
   if (-1 < (int)local_3c) {
@@ -949,7 +954,7 @@ hclClothUtils::getTransferSimulationOperatorsInState
 // 142C87FE0  checkOperatorType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:378)
 
 bool __cdecl
-hclClothUtils::checkOperatorType(hclOperator *param_1,hclOperatorType param_2,bool param_3)
+hclClothUtils::checkOperatorType(hclOperator *op,hclOperatorType opType,bool checkVariants)
 
 {
   bool bVar1;
@@ -965,12 +970,12 @@ hclClothUtils::checkOperatorType(hclOperator *param_1,hclOperatorType param_2,bo
   int local_10;
   int local_c;
   
-  if (param_3) {
+  if (checkVariants) {
     puVar4 = (undefined4 *)0x0;
     local_28 = (void *)0x0;
     local_20 = 0;
     local_1c = 0x80000000;
-    getOperatorTypeVariants(param_2,(hkArray<hclOperatorType,hkContainerHeapAllocator> *)&local_28);
+    getOperatorTypeVariants(opType,(hkArray<hclOperatorType,hkContainerHeapAllocator> *)&local_28);
     lVar5 = (longlong)local_20;
     local_res18[0] = local_20;
     phVar2 = hkMemHeapAllocator();
@@ -993,8 +998,7 @@ hclClothUtils::checkOperatorType(hclOperator *param_1,hclOperatorType param_2,bo
         puVar3 = puVar3 + 1;
       } while ((longlong)puVar4 < lVar5);
     }
-    bVar1 = checkOperatorType(param_1,(hkArray<hclOperatorType,hkContainerHeapAllocator> *)&local_18
-                             );
+    bVar1 = checkOperatorType(op,(hkArray<hclOperatorType,hkContainerHeapAllocator> *)&local_18);
     phVar2 = hkMemHeapAllocator();
     local_20 = 0;
     if (!bVar1) {
@@ -1008,7 +1012,7 @@ hclClothUtils::checkOperatorType(hclOperator *param_1,hclOperatorType param_2,bo
       return true;
     }
   }
-  else if ((param_1->m_type).m_storage != param_2) {
+  else if ((op->m_type).m_storage != opType) {
     return false;
   }
   return true;
@@ -1019,7 +1023,7 @@ hclClothUtils::checkOperatorType(hclOperator *param_1,hclOperatorType param_2,bo
 
 bool __cdecl
 hclClothUtils::checkOperatorType
-          (hclOperator *param_1,hkArray<hclOperatorType,hkContainerHeapAllocator> *param_2)
+          (hclOperator *op,hkArray<hclOperatorType,hkContainerHeapAllocator> *opTypes)
 
 {
   uint *puVar1;
@@ -1027,16 +1031,16 @@ hclClothUtils::checkOperatorType
   uint *puVar3;
   hkMemoryAllocator *phVar4;
   
-  puVar3 = *(uint **)param_2;
-  puVar1 = puVar3 + *(int *)&param_2->field_0x8;
+  puVar3 = *(uint **)opTypes;
+  puVar1 = puVar3 + *(int *)&opTypes->field_0x8;
   if (puVar3 != puVar1) {
     do {
-      if ((param_1->m_type).m_storage == *puVar3) {
+      if ((op->m_type).m_storage == *puVar3) {
         phVar4 = hkMemHeapAllocator();
-        *(undefined4 *)&param_2->field_0x8 = 0;
-        if (-1 < (int)*(uint *)&param_2->field_0xc) {
+        *(undefined4 *)&opTypes->field_0x8 = 0;
+        if (-1 < (int)*(uint *)&opTypes->field_0xc) {
           hkMemoryAllocator::bufFree2
-                    (phVar4,*(void **)param_2,4,*(uint *)&param_2->field_0xc & 0x3fffffff);
+                    (phVar4,*(void **)opTypes,4,*(uint *)&opTypes->field_0xc & 0x3fffffff);
         }
         bVar2 = true;
         goto LAB_142c87f6c;
@@ -1045,15 +1049,15 @@ hclClothUtils::checkOperatorType
     } while (puVar3 != puVar1);
   }
   phVar4 = hkMemHeapAllocator();
-  *(undefined4 *)&param_2->field_0x8 = 0;
-  if (-1 < (int)*(uint *)&param_2->field_0xc) {
+  *(undefined4 *)&opTypes->field_0x8 = 0;
+  if (-1 < (int)*(uint *)&opTypes->field_0xc) {
     hkMemoryAllocator::bufFree2
-              (phVar4,*(void **)param_2,4,*(uint *)&param_2->field_0xc & 0x3fffffff);
+              (phVar4,*(void **)opTypes,4,*(uint *)&opTypes->field_0xc & 0x3fffffff);
   }
   bVar2 = false;
 LAB_142c87f6c:
-  *(undefined4 *)&param_2->field_0xc = 0x80000000;
-  *(undefined8 *)param_2 = 0;
+  *(undefined4 *)&opTypes->field_0xc = 0x80000000;
+  *(undefined8 *)opTypes = 0;
   return bVar2;
 }
 
@@ -1062,7 +1066,8 @@ LAB_142c87f6c:
 
 void __cdecl
 hclClothUtils::getOperatorTypeVariants
-          (hclOperatorType param_1,hkArray<hclOperatorType,hkContainerHeapAllocator> *param_2)
+          (hclOperatorType opType,
+          hkArray<hclOperatorType,hkContainerHeapAllocator> *opsVariantTypesOut)
 
 {
   undefined4 *puVar1;
@@ -1070,47 +1075,47 @@ hclClothUtils::getOperatorTypeVariants
   hkMemoryAllocator *phVar3;
   uint uVar4;
   
-  switch(param_1) {
+  switch(opType) {
   case HCL_OPERATOR_GATHER_ALL_VERTICES:
   case HCL_OPERATOR_GATHER_SOME_VERTICES:
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 2;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 3;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     return;
   default:
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    phVar2 = (hclOperatorType *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    phVar2 = (hclOperatorType *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (phVar2 != (hclOperatorType *)0x0) {
-      *phVar2 = param_1;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      *phVar2 = opType;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     return;
   case HCL_OPERATOR_MESH_MESH_DEFORM:
   case HCL_OPERATOR_BONESPACE_MESH_MESH_DEFORM_P:
@@ -1134,301 +1139,301 @@ hclClothUtils::getOperatorTypeVariants
   case HCL_OPERATOR_OBJECTSPACE_SKIN_PNT:
   case HCL_OPERATOR_OBJECTSPACE_SKIN_PNTB:
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 8;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x12;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x13;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x14;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x15;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x16;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x17;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x18;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x19;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     return;
   case HCL_OPERATOR_UPDATE_ALL_VERTEX_FRAMES:
   case HCL_OPERATOR_UPDATE_SOME_VERTEX_FRAMES:
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0xc;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0xd;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     return;
   case HCL_OPERATOR_MESH_BONE_DEFORM:
   case HCL_OPERATOR_SIMPLE_MESH_BONE_DEFORM:
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x10;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x11;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
     return;
   }
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 5;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 0x1a;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 0x1b;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 0x1c;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 0x1d;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 0x22;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 0x1e;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 0x1f;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 0x20;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 0x21;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&opsVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,opsVariantTypesOut,4);
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)opsVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 0x23;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&opsVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&opsVariantTypesOut->field_0x8 = uVar4 + 1;
   return;
 }
 
@@ -1437,7 +1442,7 @@ hclClothUtils::getOperatorTypeVariants
 
 bool __cdecl
 hclClothUtils::getMeshBoneDeformBoneIndices
-          (hclOperator *param_1,hkArray<unsigned_short,hkContainerHeapAllocator> *param_2)
+          (hclOperator *op,hkArray<unsigned_short,hkContainerHeapAllocator> *deformedBoneIndices)
 
 {
   char *pcVar1;
@@ -1452,17 +1457,17 @@ hclClothUtils::getMeshBoneDeformBoneIndices
   ushort *puVar10;
   ushort uVar11;
   
-  bVar2 = checkOperatorType(param_1,HCL_OPERATOR_MESH_BONE_DEFORM,false);
+  bVar2 = checkOperatorType(op,HCL_OPERATOR_MESH_BONE_DEFORM,false);
   if (bVar2) {
-    iVar9 = param_1[1].m_operatorID - 1;
+    iVar9 = op[1].m_operatorID - 1;
     uVar11 = 0;
     if (0 < iVar9) {
       do {
-        pcVar1 = param_1[1].m_name.m_stringAndFlag;
+        pcVar1 = op[1].m_name.m_stringAndFlag;
         if (0 < (int)((uint)*(ushort *)(pcVar1 + (ulonglong)uVar11 * 2 + 2) -
                      (uint)*(ushort *)(pcVar1 + (ulonglong)uVar11 * 2))) {
-          if (0 < *(int *)&param_2->field_0x8) {
-            puVar3 = *(ushort **)param_2;
+          if (0 < *(int *)&deformedBoneIndices->field_0x8) {
+            puVar3 = *(ushort **)deformedBoneIndices;
             uVar6 = 0;
             uVar8 = 0;
             do {
@@ -1473,16 +1478,16 @@ hclClothUtils::getMeshBoneDeformBoneIndices
               uVar8 = (ulonglong)((int)uVar8 + 1);
               uVar6 = uVar6 + 1;
               puVar3 = puVar3 + 1;
-            } while ((longlong)uVar6 < (longlong)*(int *)&param_2->field_0x8);
+            } while ((longlong)uVar6 < (longlong)*(int *)&deformedBoneIndices->field_0x8);
           }
           phVar4 = hkMemHeapAllocator();
-          uVar7 = *(uint *)&param_2->field_0x8;
-          if (uVar7 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar4,param_2,2);
-            uVar7 = *(uint *)&param_2->field_0x8;
+          uVar7 = *(uint *)&deformedBoneIndices->field_0x8;
+          if (uVar7 == (*(uint *)&deformedBoneIndices->field_0xc & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar4,deformedBoneIndices,2);
+            uVar7 = *(uint *)&deformedBoneIndices->field_0x8;
           }
-          *(ushort *)(*(longlong *)param_2 + (longlong)(int)uVar7 * 2) = uVar11;
-          *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
+          *(ushort *)(*(longlong *)deformedBoneIndices + (longlong)(int)uVar7 * 2) = uVar11;
+          *(int *)&deformedBoneIndices->field_0x8 = *(int *)&deformedBoneIndices->field_0x8 + 1;
         }
 LAB_142c894cf:
         uVar11 = uVar11 + 1;
@@ -1493,17 +1498,17 @@ LAB_142c894cf:
     }
   }
   else {
-    bVar2 = checkOperatorType(param_1,HCL_OPERATOR_SIMPLE_MESH_BONE_DEFORM,false);
+    bVar2 = checkOperatorType(op,HCL_OPERATOR_SIMPLE_MESH_BONE_DEFORM,false);
     if (!bVar2) {
       return false;
     }
-    puVar10 = (ushort *)param_1[1]._padding_;
-    puVar3 = puVar10 + (longlong)(int)param_1[1]._padding_ * 2;
+    puVar10 = (ushort *)op[1]._padding_;
+    puVar3 = puVar10 + (longlong)(int)op[1]._padding_ * 2;
     if (puVar10 != puVar3) {
       do {
         uVar11 = *puVar10;
-        if (0 < *(int *)&param_2->field_0x8) {
-          puVar5 = *(ushort **)param_2;
+        if (0 < *(int *)&deformedBoneIndices->field_0x8) {
+          puVar5 = *(ushort **)deformedBoneIndices;
           uVar6 = 0;
           uVar8 = 0;
           do {
@@ -1514,16 +1519,16 @@ LAB_142c894cf:
             uVar8 = (ulonglong)((int)uVar8 + 1);
             uVar6 = uVar6 + 1;
             puVar5 = puVar5 + 1;
-          } while ((longlong)uVar6 < (longlong)*(int *)&param_2->field_0x8);
+          } while ((longlong)uVar6 < (longlong)*(int *)&deformedBoneIndices->field_0x8);
         }
         phVar4 = hkMemHeapAllocator();
-        uVar7 = *(uint *)&param_2->field_0x8;
-        if (uVar7 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar4,param_2,2);
-          uVar7 = *(uint *)&param_2->field_0x8;
+        uVar7 = *(uint *)&deformedBoneIndices->field_0x8;
+        if (uVar7 == (*(uint *)&deformedBoneIndices->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar4,deformedBoneIndices,2);
+          uVar7 = *(uint *)&deformedBoneIndices->field_0x8;
         }
-        *(ushort *)(*(longlong *)param_2 + (longlong)(int)uVar7 * 2) = uVar11 >> 6;
-        *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
+        *(ushort *)(*(longlong *)deformedBoneIndices + (longlong)(int)uVar7 * 2) = uVar11 >> 6;
+        *(int *)&deformedBoneIndices->field_0x8 = *(int *)&deformedBoneIndices->field_0x8 + 1;
 LAB_142c8957e:
         puVar10 = puVar10 + 2;
       } while (puVar10 != puVar3);
@@ -1536,7 +1541,8 @@ LAB_142c8957e:
 // 142C89620  getMeshBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:536)
 
 hclBufferDefinition * __cdecl
-hclClothUtils::getMeshBuffer(hclClothData *param_1,char *param_2,int param_3,int param_4)
+hclClothUtils::getMeshBuffer
+          (hclClothData *clothData,char *meshName,int bufferType,int bufferSubType)
 
 {
   longlong *plVar1;
@@ -1544,17 +1550,18 @@ hclClothUtils::getMeshBuffer(hclClothData *param_1,char *param_2,int param_3,int
   int iVar3;
   longlong *plVar4;
   
-  plVar4 = *(longlong **)&param_1->m_bufferDefinitions;
-  plVar1 = plVar4 + *(int *)&(param_1->m_bufferDefinitions).field_0x8;
+  plVar4 = *(longlong **)&clothData->m_bufferDefinitions;
+  plVar1 = plVar4 + *(int *)&(clothData->m_bufferDefinitions).field_0x8;
   while( true ) {
     if (plVar4 == plVar1) {
       return (hclBufferDefinition *)0x0;
     }
     phVar2 = (hclBufferDefinition *)*plVar4;
     iVar3 = hkString::strCasecmp
-                      (param_2,(char *)((ulonglong)(phVar2->m_name).m_stringAndFlag &
-                                       0xfffffffffffffffe));
-    if (((iVar3 == 0) && (phVar2->m_type == param_3)) && (phVar2->m_subType == param_4)) break;
+                      (meshName,(char *)((ulonglong)(phVar2->m_name).m_stringAndFlag &
+                                        0xfffffffffffffffe));
+    if (((iVar3 == 0) && (phVar2->m_type == bufferType)) && (phVar2->m_subType == bufferSubType))
+    break;
     plVar4 = plVar4 + 1;
   }
   return phVar2;
@@ -1564,7 +1571,8 @@ hclClothUtils::getMeshBuffer(hclClothData *param_1,char *param_2,int param_3,int
 // 142C896C0  getMeshBufferIndex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:557)
 
 int __cdecl
-hclClothUtils::getMeshBufferIndex(hclClothData *param_1,char *param_2,int param_3,int param_4)
+hclClothUtils::getMeshBufferIndex
+          (hclClothData *clothData,char *meshName,int bufferType,int bufferSubType)
 
 {
   longlong lVar1;
@@ -1573,19 +1581,19 @@ hclClothUtils::getMeshBufferIndex(hclClothData *param_1,char *param_2,int param_
   longlong lVar4;
   
   iVar3 = 0;
-  if (0 < *(int *)&(param_1->m_bufferDefinitions).field_0x8) {
+  if (0 < *(int *)&(clothData->m_bufferDefinitions).field_0x8) {
     lVar4 = 0;
     do {
-      lVar1 = *(longlong *)(lVar4 + *(longlong *)&param_1->m_bufferDefinitions);
+      lVar1 = *(longlong *)(lVar4 + *(longlong *)&clothData->m_bufferDefinitions);
       iVar2 = hkString::strCasecmp
-                        (param_2,(char *)(*(ulonglong *)(lVar1 + 0x18) & 0xfffffffffffffffe));
-      if (((iVar2 == 0) && (*(int *)(lVar1 + 0x20) == param_3)) &&
-         (*(int *)(lVar1 + 0x24) == param_4)) {
+                        (meshName,(char *)(*(ulonglong *)(lVar1 + 0x18) & 0xfffffffffffffffe));
+      if (((iVar2 == 0) && (*(int *)(lVar1 + 0x20) == bufferType)) &&
+         (*(int *)(lVar1 + 0x24) == bufferSubType)) {
         return iVar3;
       }
       iVar3 = iVar3 + 1;
       lVar4 = lVar4 + 8;
-    } while (iVar3 < *(int *)&(param_1->m_bufferDefinitions).field_0x8);
+    } while (iVar3 < *(int *)&(clothData->m_bufferDefinitions).field_0x8);
   }
   return -1;
 }
@@ -1595,35 +1603,35 @@ hclClothUtils::getMeshBufferIndex(hclClothData *param_1,char *param_2,int param_
 
 bool __cdecl
 hclClothUtils::getMeshBuffers
-          (hclClothData *param_1,char *param_2,int param_3,
-          hkArray<hclBufferDefinition_const_*,hkContainerHeapAllocator> *param_4)
+          (hclClothData *clothData,char *meshName,int bufferType,
+          hkArray<hclBufferDefinition_const_*,hkContainerHeapAllocator> *buffersOut)
 
 {
   longlong *plVar1;
   longlong lVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  longlong *plVar6;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  longlong *plVar5;
   
-  plVar6 = *(longlong **)&param_1->m_bufferDefinitions;
-  plVar1 = plVar6 + *(int *)&(param_1->m_bufferDefinitions).field_0x8;
-  for (; plVar6 != plVar1; plVar6 = plVar6 + 1) {
-    lVar2 = *plVar6;
+  plVar5 = *(longlong **)&clothData->m_bufferDefinitions;
+  plVar1 = plVar5 + *(int *)&(clothData->m_bufferDefinitions).field_0x8;
+  for (; plVar5 != plVar1; plVar5 = plVar5 + 1) {
+    lVar2 = *plVar5;
     iVar3 = hkString::strCasecmp
-                      ((char *)(*(ulonglong *)(lVar2 + 0x18) & 0xfffffffffffffffe),param_2);
-    if ((iVar3 == 0) && (*(int *)(lVar2 + 0x20) == param_3)) {
-      phVar4 = hkMemHeapAllocator();
-      uVar5 = *(uint *)&param_4->field_0x8;
-      if (uVar5 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar4,param_4,8);
-        uVar5 = *(uint *)&param_4->field_0x8;
+                      ((char *)(*(ulonglong *)(lVar2 + 0x18) & 0xfffffffffffffffe),meshName);
+    if ((iVar3 == 0) && (*(int *)(lVar2 + 0x20) == bufferType)) {
+      mem = hkMemHeapAllocator();
+      uVar4 = *(uint *)&buffersOut->field_0x8;
+      if (uVar4 == (*(uint *)&buffersOut->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,buffersOut,8);
+        uVar4 = *(uint *)&buffersOut->field_0x8;
       }
-      *(longlong *)(*(longlong *)param_4 + (longlong)(int)uVar5 * 8) = lVar2;
-      *(int *)&param_4->field_0x8 = *(int *)&param_4->field_0x8 + 1;
+      *(longlong *)(*(longlong *)buffersOut + (longlong)(int)uVar4 * 8) = lVar2;
+      *(int *)&buffersOut->field_0x8 = *(int *)&buffersOut->field_0x8 + 1;
     }
   }
-  return 0 < *(int *)&param_4->field_0x8;
+  return 0 < *(int *)&buffersOut->field_0x8;
 }
 
 
@@ -1631,46 +1639,47 @@ hclClothUtils::getMeshBuffers
 
 bool __cdecl
 hclClothUtils::getMeshBufferIndices
-          (hclClothData *param_1,char *param_2,int param_3,
-          hkArray<int,hkContainerHeapAllocator> *param_4)
+          (hclClothData *clothData,char *meshName,int bufferType,
+          hkArray<int,hkContainerHeapAllocator> *bufferIndicesOut)
 
 {
   longlong lVar1;
   int iVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  longlong lVar5;
-  int iVar6;
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  longlong lVar4;
+  int iVar5;
   
-  iVar6 = 0;
-  if (0 < *(int *)&(param_1->m_bufferDefinitions).field_0x8) {
-    lVar5 = 0;
+  iVar5 = 0;
+  if (0 < *(int *)&(clothData->m_bufferDefinitions).field_0x8) {
+    lVar4 = 0;
     do {
-      lVar1 = *(longlong *)(lVar5 + *(longlong *)&param_1->m_bufferDefinitions);
+      lVar1 = *(longlong *)(lVar4 + *(longlong *)&clothData->m_bufferDefinitions);
       iVar2 = hkString::strCasecmp
-                        ((char *)(*(ulonglong *)(lVar1 + 0x18) & 0xfffffffffffffffe),param_2);
-      if ((iVar2 == 0) && (*(int *)(lVar1 + 0x20) == param_3)) {
-        phVar3 = hkMemHeapAllocator();
-        uVar4 = *(uint *)&param_4->field_0x8;
-        if (uVar4 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar3,param_4,4);
-          uVar4 = *(uint *)&param_4->field_0x8;
+                        ((char *)(*(ulonglong *)(lVar1 + 0x18) & 0xfffffffffffffffe),meshName);
+      if ((iVar2 == 0) && (*(int *)(lVar1 + 0x20) == bufferType)) {
+        mem = hkMemHeapAllocator();
+        uVar3 = *(uint *)&bufferIndicesOut->field_0x8;
+        if (uVar3 == (*(uint *)&bufferIndicesOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,bufferIndicesOut,4);
+          uVar3 = *(uint *)&bufferIndicesOut->field_0x8;
         }
-        *(int *)(*(longlong *)param_4 + (longlong)(int)uVar4 * 4) = iVar6;
-        *(int *)&param_4->field_0x8 = *(int *)&param_4->field_0x8 + 1;
+        *(int *)(*(longlong *)bufferIndicesOut + (longlong)(int)uVar3 * 4) = iVar5;
+        *(int *)&bufferIndicesOut->field_0x8 = *(int *)&bufferIndicesOut->field_0x8 + 1;
       }
-      iVar6 = iVar6 + 1;
-      lVar5 = lVar5 + 8;
-    } while (iVar6 < *(int *)&(param_1->m_bufferDefinitions).field_0x8);
+      iVar5 = iVar5 + 1;
+      lVar4 = lVar4 + 8;
+    } while (iVar5 < *(int *)&(clothData->m_bufferDefinitions).field_0x8);
   }
-  return 0 < *(int *)&param_4->field_0x8;
+  return 0 < *(int *)&bufferIndicesOut->field_0x8;
 }
 
 
 // 142C8BE00  getStateOperatorBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:618)
 
 int __cdecl
-hclClothUtils::getStateOperatorBuffer(hclClothData *param_1,uint param_2,int param_3,int param_4)
+hclClothUtils::getStateOperatorBuffer
+          (hclClothData *clothData,uint stateId,int stateOpIdxA,int stateOpIdxB)
 
 {
   longlong lVar1;
@@ -1704,11 +1713,11 @@ hclClothUtils::getStateOperatorBuffer(hclClothData *param_1,uint param_2,int par
   int local_48;
   uint local_44;
   
-  if (param_4 < param_3) {
+  if (stateOpIdxB < stateOpIdxA) {
     return -1;
   }
   iVar18 = 0;
-  lVar1 = *(longlong *)(*(longlong *)&param_1->m_clothStateDatas + (longlong)(int)param_2 * 8);
+  lVar1 = *(longlong *)(*(longlong *)&clothData->m_clothStateDatas + (longlong)(int)stateId * 8);
   local_70 = (void *)0x0;
   local_68 = 0;
   local_64 = 0x80000000;
@@ -1716,9 +1725,9 @@ hclClothUtils::getStateOperatorBuffer(hclClothData *param_1,uint param_2,int par
   local_60 = (void *)0x0;
   local_58 = 0;
   local_54 = 0x80000000;
-  local_res20 = param_4;
+  local_res20 = stateOpIdxB;
   hclStateDependencyGraph::getParents
-            (this,param_4,(hkArray<int,hkContainerHeapAllocator> *)&local_60);
+            (this,stateOpIdxB,(hkArray<int,hkContainerHeapAllocator> *)&local_60);
   iVar16 = local_58;
   pvVar3 = local_60;
   lVar15 = (longlong)local_58;
@@ -1757,7 +1766,7 @@ hclClothUtils::getStateOperatorBuffer(hclClothData *param_1,uint param_2,int par
     if (0 < (int)uVar12) {
       lVar15 = 0;
       do {
-        if (param_3 < *(int *)(lVar15 + (longlong)local_70)) {
+        if (stateOpIdxA < *(int *)(lVar15 + (longlong)local_70)) {
           local_50 = (void *)0x0;
           local_48 = 0;
           local_44 = 0x80000000;
@@ -1809,10 +1818,10 @@ hclClothUtils::getStateOperatorBuffer(hclClothData *param_1,uint param_2,int par
       hkMemoryAllocator::bufFree2(phVar5,local_60,4,local_54 & 0x3fffffff);
     }
     iVar18 = local_res20;
-    lVar15 = (longlong)param_3 * 4;
+    lVar15 = (longlong)stateOpIdxA * 4;
     iVar16 = -1;
     lVar17 = *(longlong *)
-              (*(longlong *)&param_1->m_operators +
+              (*(longlong *)&clothData->m_operators +
               (longlong)*(int *)(*(longlong *)(lVar1 + 0x20) + lVar15) * 8);
     piVar6 = *(int **)(lVar17 + 0x28);
     piVar8 = piVar6 + (longlong)*(int *)(lVar17 + 0x30) * 4;
@@ -1822,7 +1831,7 @@ hclClothUtils::getStateOperatorBuffer(hclClothData *param_1,uint param_2,int par
         break;
       }
     }
-    iVar13 = param_3 + 1;
+    iVar13 = stateOpIdxA + 1;
     lVar17 = (longlong)local_res20;
     if (iVar13 < local_res20) {
       lVar14 = (longlong)iVar13;
@@ -1834,12 +1843,12 @@ hclClothUtils::getStateOperatorBuffer(hclClothData *param_1,uint param_2,int par
             if (*(int *)((longlong)local_70 + lVar9 * 4) == iVar13) {
               if (iVar10 != -1) {
                 lVar9 = *(longlong *)
-                         (*(longlong *)&param_1->m_operators +
+                         (*(longlong *)&clothData->m_operators +
                          (longlong)*(int *)(lVar14 * 4 + *(longlong *)(lVar1 + 0x20)) * 8);
                 hVar4 = hclBufferUsageTracker::checkBufferUsageBetweenOperators
-                                  ((hclClothData *)&local_res20,(hclOperator *)param_1,
+                                  ((hclClothData *)&local_res20,(hclOperator *)clothData,
                                    *(hclOperator **)
-                                    (*(longlong *)&param_1->m_operators +
+                                    (*(longlong *)&clothData->m_operators +
                                     (longlong)*(int *)(lVar15 + *(longlong *)(lVar1 + 0x20)) * 8));
                 if (*(char *)CONCAT71(extraout_var,hVar4.m_bool) != '\0') {
                   piVar6 = *(int **)(lVar9 + 0x28);
@@ -1864,7 +1873,7 @@ hclClothUtils::getStateOperatorBuffer(hclClothData *param_1,uint param_2,int par
     iVar18 = -1;
     if (iVar16 != -1) {
       lVar1 = *(longlong *)
-               (*(longlong *)&param_1->m_operators +
+               (*(longlong *)&clothData->m_operators +
                (longlong)*(int *)(*(longlong *)(lVar1 + 0x20) + lVar17 * 4) * 8);
       piVar6 = *(int **)(lVar1 + 0x28);
       piVar8 = piVar6 + (longlong)*(int *)(lVar1 + 0x30) * 4;
@@ -1887,46 +1896,47 @@ hclClothUtils::getStateOperatorBuffer(hclClothData *param_1,uint param_2,int par
 
 bool __cdecl
 hclClothUtils::getActiveBufferIndices
-          (hclClothData *param_1,uint param_2,int param_3,
-          hkArray<int,hkContainerHeapAllocator> *param_4)
+          (hclClothData *clothData,uint stateId,int bufferType,
+          hkArray<int,hkContainerHeapAllocator> *bufferIndices)
 
 {
   int iVar1;
   longlong lVar2;
   bool bVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  int *piVar5;
   int *piVar6;
-  int *piVar7;
   
-  lVar2 = *(longlong *)(*(longlong *)&param_1->m_clothStateDatas + (longlong)(int)param_2 * 8);
-  if (param_3 == 1) {
-    bVar3 = hclSimClothUtils::getActiveSimClothBufferIndices(param_1,param_2,param_4);
+  lVar2 = *(longlong *)(*(longlong *)&clothData->m_clothStateDatas + (longlong)(int)stateId * 8);
+  if (bufferType == 1) {
+    bVar3 = hclSimClothUtils::getActiveSimClothBufferIndices(clothData,stateId,bufferIndices);
     return bVar3;
   }
-  piVar6 = *(int **)(lVar2 + 0x30);
-  piVar7 = piVar6 + (longlong)*(int *)(lVar2 + 0x38) * 4;
-  for (; piVar6 != piVar7; piVar6 = piVar6 + 4) {
-    iVar1 = *piVar6;
-    if (*(int *)(*(longlong *)(*(longlong *)&param_1->m_bufferDefinitions + (longlong)iVar1 * 8) +
-                0x20) == param_3) {
-      phVar4 = hkMemHeapAllocator();
-      uVar5 = *(uint *)&param_4->field_0x8;
-      if (uVar5 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar4,param_4,4);
-        uVar5 = *(uint *)&param_4->field_0x8;
+  piVar5 = *(int **)(lVar2 + 0x30);
+  piVar6 = piVar5 + (longlong)*(int *)(lVar2 + 0x38) * 4;
+  for (; piVar5 != piVar6; piVar5 = piVar5 + 4) {
+    iVar1 = *piVar5;
+    if (*(int *)(*(longlong *)(*(longlong *)&clothData->m_bufferDefinitions + (longlong)iVar1 * 8) +
+                0x20) == bufferType) {
+      mem = hkMemHeapAllocator();
+      uVar4 = *(uint *)&bufferIndices->field_0x8;
+      if (uVar4 == (*(uint *)&bufferIndices->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,bufferIndices,4);
+        uVar4 = *(uint *)&bufferIndices->field_0x8;
       }
-      *(int *)(*(longlong *)param_4 + (longlong)(int)uVar5 * 4) = iVar1;
-      *(int *)&param_4->field_0x8 = *(int *)&param_4->field_0x8 + 1;
+      *(int *)(*(longlong *)bufferIndices + (longlong)(int)uVar4 * 4) = iVar1;
+      *(int *)&bufferIndices->field_0x8 = *(int *)&bufferIndices->field_0x8 + 1;
     }
   }
-  return *(int *)&param_4->field_0x8 != 0;
+  return *(int *)&bufferIndices->field_0x8 != 0;
 }
 
 
 // 142C8B220  getSimClothData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:750)
 
-hclSimClothData * __cdecl hclSimClothUtils::getSimClothData(hclClothData *param_1,char *param_2)
+hclSimClothData * __cdecl
+hclSimClothUtils::getSimClothData(hclClothData *clothData,char *simClothName)
 
 {
   longlong *plVar1;
@@ -1934,8 +1944,8 @@ hclSimClothData * __cdecl hclSimClothUtils::getSimClothData(hclClothData *param_
   int iVar3;
   longlong *plVar4;
   
-  plVar4 = *(longlong **)&param_1->m_simClothDatas;
-  plVar1 = plVar4 + *(int *)&(param_1->m_simClothDatas).field_0x8;
+  plVar4 = *(longlong **)&clothData->m_simClothDatas;
+  plVar1 = plVar4 + *(int *)&(clothData->m_simClothDatas).field_0x8;
   while( true ) {
     if (plVar4 == plVar1) {
       return (hclSimClothData *)0x0;
@@ -1943,7 +1953,7 @@ hclSimClothData * __cdecl hclSimClothUtils::getSimClothData(hclClothData *param_
     phVar2 = (hclSimClothData *)*plVar4;
     iVar3 = hkString::strCasecmp
                       ((char *)((ulonglong)(phVar2->m_name).m_stringAndFlag & 0xfffffffffffffffe),
-                       param_2);
+                       simClothName);
     if (iVar3 == 0) break;
     plVar4 = plVar4 + 1;
   }
@@ -1953,7 +1963,7 @@ hclSimClothData * __cdecl hclSimClothUtils::getSimClothData(hclClothData *param_
 
 // 142C8B2A0  getSimClothDataIndex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:763)
 
-int __cdecl hclSimClothUtils::getSimClothDataIndex(hclClothData *param_1,char *param_2)
+int __cdecl hclSimClothUtils::getSimClothDataIndex(hclClothData *clothData,char *simClothName)
 
 {
   int iVar1;
@@ -1961,19 +1971,19 @@ int __cdecl hclSimClothUtils::getSimClothDataIndex(hclClothData *param_1,char *p
   longlong lVar3;
   
   iVar2 = 0;
-  if (0 < *(int *)&(param_1->m_simClothDatas).field_0x8) {
+  if (0 < *(int *)&(clothData->m_simClothDatas).field_0x8) {
     lVar3 = 0;
     do {
       iVar1 = hkString::strCasecmp
                         ((char *)(*(ulonglong *)
-                                   (*(longlong *)(*(longlong *)&param_1->m_simClothDatas + lVar3) +
-                                   0x18) & 0xfffffffffffffffe),param_2);
+                                   (*(longlong *)(*(longlong *)&clothData->m_simClothDatas + lVar3)
+                                   + 0x18) & 0xfffffffffffffffe),simClothName);
       if (iVar1 == 0) {
         return iVar2;
       }
       iVar2 = iVar2 + 1;
       lVar3 = lVar3 + 8;
-    } while (iVar2 < *(int *)&(param_1->m_simClothDatas).field_0x8);
+    } while (iVar2 < *(int *)&(clothData->m_simClothDatas).field_0x8);
   }
   return -1;
 }
@@ -1985,7 +1995,7 @@ int __cdecl hclSimClothUtils::getSimClothDataIndex(hclClothData *param_1,char *p
 
 bool __cdecl
 hclSimClothUtils::checkConstraintType
-          (hclConstraintSet *param_1,hclConstraintSetType param_2,bool param_3)
+          (hclConstraintSet *constraint,hclConstraintSetType constraintType,bool checkVariants)
 
 {
   bool bVar1;
@@ -1994,14 +2004,15 @@ hclSimClothUtils::checkConstraintType
   undefined4 local_10;
   uint local_c;
   
-  if (param_3) {
+  if (checkVariants) {
     local_c = 0x80000000;
     local_18 = (void *)0x0;
     local_10 = 0;
     getConstraintTypeVariants
-              (param_2,(hkArray<hclConstraintSetType,hkContainerHeapAllocator> *)&local_18);
-    bVar1 = checkConstraintType(param_1,(hkArray<hclConstraintSetType,hkContainerHeapAllocator> *)
-                                        &local_18);
+              (constraintType,(hkArray<hclConstraintSetType,hkContainerHeapAllocator> *)&local_18);
+    bVar1 = checkConstraintType(constraint,
+                                (hkArray<hclConstraintSetType,hkContainerHeapAllocator> *)&local_18)
+    ;
     this = hkMemHeapAllocator();
     local_10 = 0;
     if (!bVar1) {
@@ -2015,7 +2026,7 @@ hclSimClothUtils::checkConstraintType
       return true;
     }
   }
-  else if ((param_1->m_type).m_storage != param_2) {
+  else if ((constraint->m_type).m_storage != constraintType) {
     return false;
   }
   return true;
@@ -2026,18 +2037,18 @@ hclSimClothUtils::checkConstraintType
 
 bool __cdecl
 hclSimClothUtils::checkConstraintType
-          (hclConstraintSet *param_1,hkArray<hclConstraintSetType,hkContainerHeapAllocator> *param_2
-          )
+          (hclConstraintSet *constraint,
+          hkArray<hclConstraintSetType,hkContainerHeapAllocator> *constraintTypes)
 
 {
   uint *puVar1;
   uint *puVar2;
   
-  puVar2 = *(uint **)param_2;
-  puVar1 = puVar2 + *(int *)&param_2->field_0x8;
+  puVar2 = *(uint **)constraintTypes;
+  puVar1 = puVar2 + *(int *)&constraintTypes->field_0x8;
   if (puVar2 != puVar1) {
     do {
-      if ((param_1->m_type).m_storage == *puVar2) {
+      if ((constraint->m_type).m_storage == *puVar2) {
         return true;
       }
       puVar2 = puVar2 + 1;
@@ -2053,8 +2064,8 @@ hclSimClothUtils::checkConstraintType
 
 void __cdecl
 hclSimClothUtils::getConstraintTypeVariants
-          (hclConstraintSetType param_1,
-          hkArray<hclConstraintSetType,hkContainerHeapAllocator> *param_2)
+          (hclConstraintSetType constraintType,
+          hkArray<hclConstraintSetType,hkContainerHeapAllocator> *constraintVariantTypesOut)
 
 {
   undefined4 *puVar1;
@@ -2062,33 +2073,33 @@ hclSimClothUtils::getConstraintTypeVariants
   hkMemoryAllocator *phVar3;
   uint uVar4;
   
-  switch(param_1) {
+  switch(constraintType) {
   case HCL_CONSTRAINTSET_STANDARD_LINK:
   case HCL_CONSTRAINTSET_STANDARD_LINK_MX:
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 1;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0xd;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
     return;
   case HCL_CONSTRAINTSET_STRETCH_LINK:
   case HCL_CONSTRAINTSET_STRETCH_LINK_MX:
@@ -2096,150 +2107,151 @@ hclSimClothUtils::getConstraintTypeVariants
   case HCL_CONSTRAINTSET_BEND_LINK:
   case HCL_CONSTRAINTSET_BEND_LINK_MX:
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 3;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0xe;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
     return;
   case HCL_CONSTRAINTSET_BEND_STIFFNESS:
   case HCL_CONSTRAINTSET_BEND_STIFFNESS_MX:
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 4;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x10;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
     return;
   default:
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    phVar2 = (hclConstraintSetType *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    phVar2 = (hclConstraintSetType *)
+             (*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (phVar2 != (hclConstraintSetType *)0x0) {
-      *phVar2 = param_1;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      *phVar2 = constraintType;
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
     return;
   case HCL_CONSTRAINTSET_VOLUME:
   case HCL_CONSTRAINTSET_VOLUME_MX:
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 6;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x11;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
     return;
   case HCL_CONSTRAINTSET_COMPRESSIBLE_LINK:
   case HCL_CONSTRAINTSET_COMPRESSIBLE_LINK_MX:
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x14;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
     phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&param_2->field_0x8;
-    if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,param_2,4);
-      uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+    if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+    puVar1 = (undefined4 *)(*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0x15;
-      uVar4 = *(uint *)&param_2->field_0x8;
+      uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
     }
-    *(uint *)&param_2->field_0x8 = uVar4 + 1;
+    *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
     return;
   }
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 2;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_2->field_0x8;
-  if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_2,4);
-    uVar4 = *(uint *)&param_2->field_0x8;
+  uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
+  if (uVar4 == (*(uint *)&constraintVariantTypesOut->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar3,constraintVariantTypesOut,4);
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
   }
-  puVar1 = (undefined4 *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 4);
+  puVar1 = (undefined4 *)(*(longlong *)constraintVariantTypesOut + (longlong)(int)uVar4 * 4);
   if (puVar1 != (undefined4 *)0x0) {
     *puVar1 = 0xf;
-    uVar4 = *(uint *)&param_2->field_0x8;
+    uVar4 = *(uint *)&constraintVariantTypesOut->field_0x8;
   }
-  *(uint *)&param_2->field_0x8 = uVar4 + 1;
+  *(uint *)&constraintVariantTypesOut->field_0x8 = uVar4 + 1;
   return;
 }
 
@@ -2250,96 +2262,99 @@ hclSimClothUtils::getConstraintTypeVariants
 
 bool __cdecl
 hclSimClothUtils::getConstraints
-          (hclSimClothData *param_1,hclConstraintSetType param_2,
-          hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *param_3,bool param_4)
+          (hclSimClothData *simClothData,hclConstraintSetType constraintType,
+          hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *constraintsOut,
+          bool checkVariants)
 
 {
   int iVar1;
   int iVar2;
-  hclConstraintSet *phVar3;
-  uint uVar4;
-  bool bVar5;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
-  int iVar8;
-  undefined8 *puVar9;
-  longlong lVar10;
-  uint uVar11;
-  undefined8 *puVar12;
-  longlong lVar13;
+  hclConstraintSet *constraint;
+  uint numElem;
+  bool bVar3;
+  hkMemoryAllocator *phVar4;
+  uint uVar5;
+  int iVar6;
+  undefined8 *puVar7;
+  longlong lVar8;
+  uint uVar9;
+  undefined8 *puVar10;
+  longlong lVar11;
   void *local_28;
   undefined4 local_20;
   uint local_1c;
   
-  iVar1 = *(int *)&param_3->field_0x8;
-  if (param_2 == HCL_CONSTRAINTSET_ANTI_PINCH) {
-    iVar2 = *(int *)&(param_1->m_antiPinchConstraintSets).field_0x8;
-    lVar10 = (longlong)iVar2;
-    lVar13 = *(longlong *)&param_1->m_antiPinchConstraintSets;
-    phVar6 = hkMemHeapAllocator();
-    iVar8 = *(int *)&param_3->field_0x8;
-    uVar7 = *(uint *)&param_3->field_0xc & 0x3fffffff;
-    uVar11 = iVar8 + iVar2;
-    if ((int)uVar7 < (int)uVar11) {
-      uVar7 = uVar7 * 2;
-      if (0x3ffffffe < uVar7) {
-        uVar7 = 0x3ffffffe;
+  iVar1 = *(int *)&constraintsOut->field_0x8;
+  if (constraintType == HCL_CONSTRAINTSET_ANTI_PINCH) {
+    iVar2 = *(int *)&(simClothData->m_antiPinchConstraintSets).field_0x8;
+    lVar8 = (longlong)iVar2;
+    lVar11 = *(longlong *)&simClothData->m_antiPinchConstraintSets;
+    phVar4 = hkMemHeapAllocator();
+    iVar6 = *(int *)&constraintsOut->field_0x8;
+    uVar5 = *(uint *)&constraintsOut->field_0xc & 0x3fffffff;
+    uVar9 = iVar6 + iVar2;
+    if ((int)uVar5 < (int)uVar9) {
+      uVar5 = uVar5 * 2;
+      if (0x3ffffffe < uVar5) {
+        uVar5 = 0x3ffffffe;
       }
-      uVar4 = uVar11;
-      if ((int)uVar11 < (int)uVar7) {
-        uVar4 = uVar7;
+      numElem = uVar9;
+      if ((int)uVar9 < (int)uVar5) {
+        numElem = uVar5;
       }
-      hkArrayUtil::_reserve(phVar6,param_3,uVar4,8);
-      iVar8 = *(int *)&param_3->field_0x8;
+      hkArrayUtil::_reserve(phVar4,constraintsOut,numElem,8);
+      iVar6 = *(int *)&constraintsOut->field_0x8;
     }
-    puVar9 = (undefined8 *)(*(longlong *)param_3 + (longlong)iVar8 * 8);
+    puVar7 = (undefined8 *)(*(longlong *)constraintsOut + (longlong)iVar6 * 8);
     if (0 < iVar2) {
-      lVar13 = lVar13 - (longlong)puVar9;
+      lVar11 = lVar11 - (longlong)puVar7;
       do {
-        *puVar9 = *(undefined8 *)(lVar13 + (longlong)puVar9);
-        puVar9 = puVar9 + 1;
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
+        *puVar7 = *(undefined8 *)(lVar11 + (longlong)puVar7);
+        puVar7 = puVar7 + 1;
+        lVar8 = lVar8 + -1;
+      } while (lVar8 != 0);
     }
-    *(uint *)&param_3->field_0x8 = uVar11;
+    *(uint *)&constraintsOut->field_0x8 = uVar9;
   }
   else {
     local_28 = (void *)0x0;
     local_20 = 0;
     local_1c = 0x80000000;
-    if (param_4) {
+    if (checkVariants) {
       getConstraintTypeVariants
-                (param_2,(hkArray<hclConstraintSetType,hkContainerHeapAllocator> *)&local_28);
+                (constraintType,(hkArray<hclConstraintSetType,hkContainerHeapAllocator> *)&local_28)
+      ;
     }
-    puVar12 = *(undefined8 **)&param_1->m_staticConstraintSets;
-    puVar9 = puVar12 + *(int *)&(param_1->m_staticConstraintSets).field_0x8;
-    for (; puVar12 != puVar9; puVar12 = puVar12 + 1) {
-      phVar3 = (hclConstraintSet *)*puVar12;
-      if (param_4) {
-        bVar5 = checkConstraintType(phVar3,(hkArray<hclConstraintSetType,hkContainerHeapAllocator> *
-                                           )&local_28);
+    puVar10 = *(undefined8 **)&simClothData->m_staticConstraintSets;
+    puVar7 = puVar10 + *(int *)&(simClothData->m_staticConstraintSets).field_0x8;
+    for (; puVar10 != puVar7; puVar10 = puVar10 + 1) {
+      constraint = (hclConstraintSet *)*puVar10;
+      if (checkVariants) {
+        bVar3 = checkConstraintType(constraint,
+                                    (hkArray<hclConstraintSetType,hkContainerHeapAllocator> *)
+                                    &local_28);
       }
       else {
-        bVar5 = checkConstraintType(phVar3,param_2,false);
+        bVar3 = checkConstraintType(constraint,constraintType,false);
       }
-      if (bVar5 != false) {
-        phVar6 = hkMemHeapAllocator();
-        uVar7 = *(uint *)&param_3->field_0x8;
-        if (uVar7 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar6,param_3,8);
-          uVar7 = *(uint *)&param_3->field_0x8;
+      if (bVar3 != false) {
+        phVar4 = hkMemHeapAllocator();
+        uVar5 = *(uint *)&constraintsOut->field_0x8;
+        if (uVar5 == (*(uint *)&constraintsOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar4,constraintsOut,8);
+          uVar5 = *(uint *)&constraintsOut->field_0x8;
         }
-        *(hclConstraintSet **)(*(longlong *)param_3 + (longlong)(int)uVar7 * 8) = phVar3;
-        *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+        *(hclConstraintSet **)(*(longlong *)constraintsOut + (longlong)(int)uVar5 * 8) = constraint;
+        *(int *)&constraintsOut->field_0x8 = *(int *)&constraintsOut->field_0x8 + 1;
       }
     }
-    phVar6 = hkMemHeapAllocator();
+    phVar4 = hkMemHeapAllocator();
     local_20 = 0;
     if (-1 < (int)local_1c) {
-      hkMemoryAllocator::bufFree2(phVar6,local_28,4,local_1c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar4,local_28,4,local_1c & 0x3fffffff);
     }
   }
-  return iVar1 < *(int *)&param_3->field_0x8;
+  return iVar1 < *(int *)&constraintsOut->field_0x8;
 }
 
 
@@ -2349,15 +2364,17 @@ hclSimClothUtils::getConstraints
 
 bool __cdecl
 hclSimClothUtils::getConstraints
-          (hclClothData *param_1,int param_2,hclConstraintSetType param_3,
-          hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *param_4,bool param_5)
+          (hclClothData *clothData,int simClothDataIndex,hclConstraintSetType constraintType,
+          hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *constraintsOut,
+          bool checkVariants)
 
 {
   bool bVar1;
   
   bVar1 = getConstraints(*(hclSimClothData **)
-                          (*(longlong *)&param_1->m_simClothDatas + (longlong)param_2 * 8),param_3,
-                         param_4,param_5);
+                          (*(longlong *)&clothData->m_simClothDatas +
+                          (longlong)simClothDataIndex * 8),constraintType,constraintsOut,
+                         checkVariants);
   return bVar1;
 }
 
@@ -2367,7 +2384,8 @@ hclSimClothUtils::getConstraints
 /* WARNING: Enum "hclConstraintSetType": Some values do not have unique names */
 
 bool __cdecl
-hclSimClothUtils::usesConstraint(hclSimClothData *param_1,hclConstraintSetType param_2,bool param_3)
+hclSimClothUtils::usesConstraint
+          (hclSimClothData *simClothData,hclConstraintSetType constraintType,bool checkVariants)
 
 {
   undefined8 *puVar1;
@@ -2378,18 +2396,18 @@ hclSimClothUtils::usesConstraint(hclSimClothData *param_1,hclConstraintSetType p
   undefined4 local_10;
   uint local_c;
   
-  if (param_2 == HCL_CONSTRAINTSET_ANTI_PINCH) {
-    return *(int *)&(param_1->m_antiPinchConstraintSets).field_0x8 != 0;
+  if (constraintType == HCL_CONSTRAINTSET_ANTI_PINCH) {
+    return *(int *)&(simClothData->m_antiPinchConstraintSets).field_0x8 != 0;
   }
   local_18 = (void *)0x0;
   local_10 = 0;
   local_c = 0x80000000;
-  if (param_3) {
+  if (checkVariants) {
     getConstraintTypeVariants
-              (param_2,(hkArray<hclConstraintSetType,hkContainerHeapAllocator> *)&local_18);
+              (constraintType,(hkArray<hclConstraintSetType,hkContainerHeapAllocator> *)&local_18);
   }
-  puVar4 = *(undefined8 **)&param_1->m_staticConstraintSets;
-  puVar1 = puVar4 + *(int *)&(param_1->m_staticConstraintSets).field_0x8;
+  puVar4 = *(undefined8 **)&simClothData->m_staticConstraintSets;
+  puVar1 = puVar4 + *(int *)&(simClothData->m_staticConstraintSets).field_0x8;
   while( true ) {
     if (puVar4 == puVar1) {
       phVar3 = hkMemHeapAllocator();
@@ -2399,13 +2417,13 @@ hclSimClothUtils::usesConstraint(hclSimClothData *param_1,hclConstraintSetType p
       }
       return false;
     }
-    if (param_3) {
+    if (checkVariants) {
       bVar2 = checkConstraintType((hclConstraintSet *)*puVar4,
                                   (hkArray<hclConstraintSetType,hkContainerHeapAllocator> *)
                                   &local_18);
     }
     else {
-      bVar2 = checkConstraintType((hclConstraintSet *)*puVar4,param_2,false);
+      bVar2 = checkConstraintType((hclConstraintSet *)*puVar4,constraintType,false);
     }
     if (bVar2 != false) break;
     puVar4 = puVar4 + 1;
@@ -2424,20 +2442,21 @@ hclSimClothUtils::usesConstraint(hclSimClothData *param_1,hclConstraintSetType p
 /* WARNING: Enum "hclConstraintSetType": Some values do not have unique names */
 
 bool __cdecl
-hclSimClothUtils::usesConstraint(hclClothData *param_1,hclConstraintSetType param_2,bool param_3)
+hclSimClothUtils::usesConstraint
+          (hclClothData *clothData,hclConstraintSetType constraintType,bool checkVariants)
 
 {
   undefined8 *puVar1;
   bool bVar2;
   undefined8 *puVar3;
   
-  puVar3 = *(undefined8 **)&param_1->m_simClothDatas;
-  puVar1 = puVar3 + *(int *)&(param_1->m_simClothDatas).field_0x8;
+  puVar3 = *(undefined8 **)&clothData->m_simClothDatas;
+  puVar1 = puVar3 + *(int *)&(clothData->m_simClothDatas).field_0x8;
   while( true ) {
     if (puVar3 == puVar1) {
       return false;
     }
-    bVar2 = usesConstraint((hclSimClothData *)*puVar3,param_2,param_3);
+    bVar2 = usesConstraint((hclSimClothData *)*puVar3,constraintType,checkVariants);
     if (bVar2) break;
     puVar3 = puVar3 + 1;
   }
@@ -2449,8 +2468,8 @@ hclSimClothUtils::usesConstraint(hclClothData *param_1,hclConstraintSetType para
 
 bool __cdecl
 hclSimClothUtils::getSimulateOperators
-          (hclClothData *param_1,int param_2,
-          hkArray<hclSimulateOperator_const_*,hkContainerHeapAllocator> *param_3)
+          (hclClothData *clothData,int simClothDataIndex,
+          hkArray<hclSimulateOperator_const_*,hkContainerHeapAllocator> *opsOut)
 
 {
   longlong *plVar1;
@@ -2465,30 +2484,30 @@ hclSimClothUtils::getSimulateOperators
   int local_20;
   uint local_1c;
   
-  iVar2 = *(int *)&param_3->field_0x8;
+  iVar2 = *(int *)&opsOut->field_0x8;
   local_28 = (longlong *)0x0;
   local_20 = 0;
   local_1c = 0x80000000;
   bVar5 = hclClothUtils::getOperators
-                    (param_1,HCL_OPERATOR_SIMULATE,
+                    (clothData,HCL_OPERATOR_SIMULATE,
                      (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_28,false);
   if (bVar5) {
     plVar1 = local_28 + local_20;
     for (plVar8 = local_28; plVar8 != plVar1; plVar8 = plVar8 + 1) {
       lVar4 = *plVar8;
-      if (*(int *)(lVar4 + 0x48) == param_2) {
+      if (*(int *)(lVar4 + 0x48) == simClothDataIndex) {
         phVar6 = hkMemHeapAllocator();
-        uVar7 = *(uint *)&param_3->field_0x8;
-        if (uVar7 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar6,param_3,8);
-          uVar7 = *(uint *)&param_3->field_0x8;
+        uVar7 = *(uint *)&opsOut->field_0x8;
+        if (uVar7 == (*(uint *)&opsOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar6,opsOut,8);
+          uVar7 = *(uint *)&opsOut->field_0x8;
         }
-        *(longlong *)(*(longlong *)param_3 + (longlong)(int)uVar7 * 8) = lVar4;
-        *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+        *(longlong *)(*(longlong *)opsOut + (longlong)(int)uVar7 * 8) = lVar4;
+        *(int *)&opsOut->field_0x8 = *(int *)&opsOut->field_0x8 + 1;
       }
     }
   }
-  iVar3 = *(int *)&param_3->field_0x8;
+  iVar3 = *(int *)&opsOut->field_0x8;
   phVar6 = hkMemHeapAllocator();
   local_20 = 0;
   if (-1 < (int)local_1c) {
@@ -2502,9 +2521,9 @@ hclSimClothUtils::getSimulateOperators
 
 bool __cdecl
 hclSimClothUtils::getSimulateOperatorInState
-          (hclClothData *param_1,int param_2,int param_3,
-          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *param_4,
-          hkArray<int,hkContainerHeapAllocator> *param_5)
+          (hclClothData *clothData,int stateIndex,int simClothDataIndex,
+          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *opsOut,
+          hkArray<int,hkContainerHeapAllocator> *stateOpIndicesOut)
 
 {
   int iVar1;
@@ -2524,7 +2543,7 @@ hclSimClothUtils::getSimulateOperatorInState
   ulonglong uVar7;
   
   uVar7 = 0;
-  iVar1 = *(int *)&param_4->field_0x8;
+  iVar1 = *(int *)&opsOut->field_0x8;
   local_38 = (void *)0x0;
   local_30 = 0;
   local_2c = 0x80000000;
@@ -2532,7 +2551,7 @@ hclSimClothUtils::getSimulateOperatorInState
   local_40 = 0;
   local_3c = 0x80000000;
   hclClothUtils::getOperatorsInClothState
-            (param_1,param_2,HCL_OPERATOR_SIMULATE,
+            (clothData,stateIndex,HCL_OPERATOR_SIMULATE,
              (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_38,
              (hkArray<int,hkContainerHeapAllocator> *)&local_48,false);
   uVar8 = uVar7;
@@ -2541,26 +2560,26 @@ hclSimClothUtils::getSimulateOperatorInState
   if (0 < local_30) {
     do {
       pvVar3 = local_38;
-      if (*(int *)(*(longlong *)((longlong)local_38 + uVar8) + 0x48) == param_3) {
+      if (*(int *)(*(longlong *)((longlong)local_38 + uVar8) + 0x48) == simClothDataIndex) {
         phVar4 = hkMemHeapAllocator();
-        uVar6 = *(uint *)&param_4->field_0x8;
-        if (uVar6 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar4,param_4,8);
-          uVar6 = *(uint *)&param_4->field_0x8;
+        uVar6 = *(uint *)&opsOut->field_0x8;
+        if (uVar6 == (*(uint *)&opsOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar4,opsOut,8);
+          uVar6 = *(uint *)&opsOut->field_0x8;
         }
         pvVar2 = local_48;
-        *(undefined8 *)(*(longlong *)param_4 + (longlong)(int)uVar6 * 8) =
+        *(undefined8 *)(*(longlong *)opsOut + (longlong)(int)uVar6 * 8) =
              *(undefined8 *)((longlong)pvVar3 + uVar8);
-        *(int *)&param_4->field_0x8 = *(int *)&param_4->field_0x8 + 1;
+        *(int *)&opsOut->field_0x8 = *(int *)&opsOut->field_0x8 + 1;
         phVar4 = hkMemHeapAllocator();
-        uVar6 = *(uint *)&param_5->field_0x8;
-        if (uVar6 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar4,param_5,4);
-          uVar6 = *(uint *)&param_5->field_0x8;
+        uVar6 = *(uint *)&stateOpIndicesOut->field_0x8;
+        if (uVar6 == (*(uint *)&stateOpIndicesOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar4,stateOpIndicesOut,4);
+          uVar6 = *(uint *)&stateOpIndicesOut->field_0x8;
         }
-        *(undefined4 *)(*(longlong *)param_5 + (longlong)(int)uVar6 * 4) =
+        *(undefined4 *)(*(longlong *)stateOpIndicesOut + (longlong)(int)uVar6 * 4) =
              *(undefined4 *)((longlong)pvVar2 + uVar9);
-        *(int *)&param_5->field_0x8 = *(int *)&param_5->field_0x8 + 1;
+        *(int *)&stateOpIndicesOut->field_0x8 = *(int *)&stateOpIndicesOut->field_0x8 + 1;
         iVar5 = local_30;
       }
       uVar6 = (int)uVar7 + 1;
@@ -2569,7 +2588,7 @@ hclSimClothUtils::getSimulateOperatorInState
       uVar9 = uVar9 + 4;
     } while ((int)uVar6 < iVar5);
   }
-  iVar5 = *(int *)&param_4->field_0x8;
+  iVar5 = *(int *)&opsOut->field_0x8;
   phVar4 = hkMemHeapAllocator();
   local_40 = 0;
   if (-1 < (int)local_3c) {
@@ -2588,7 +2607,8 @@ hclSimClothUtils::getSimulateOperatorInState
 
 // 142C8D540  isSimClothSimulated  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:1014)
 
-bool __cdecl hclSimClothUtils::isSimClothSimulated(hclClothData *param_1,uint param_2,int param_3)
+bool __cdecl
+hclSimClothUtils::isSimClothSimulated(hclClothData *clothData,uint stateId,int simClothDataIndex)
 
 {
   longlong *plVar1;
@@ -2608,7 +2628,7 @@ bool __cdecl hclSimClothUtils::isSimClothSimulated(hclClothData *param_1,uint pa
   local_20 = 0;
   local_1c = 0x80000000;
   hclClothUtils::getOperatorsInClothState
-            (param_1,param_2,HCL_OPERATOR_SIMULATE,
+            (clothData,stateId,HCL_OPERATOR_SIMULATE,
              (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_18,
              (hkArray<int,hkContainerHeapAllocator> *)&local_28,false);
   plVar1 = local_18;
@@ -2630,7 +2650,7 @@ LAB_142c8d5b7:
       }
       return bVar3;
     }
-    if (*(int *)(*plVar1 + 0x48) == param_3) {
+    if (*(int *)(*plVar1 + 0x48) == simClothDataIndex) {
       bVar3 = true;
       goto LAB_142c8d5b7;
     }
@@ -2643,10 +2663,10 @@ LAB_142c8d5b7:
 
 bool __cdecl
 hclSimClothUtils::getSimulateOperatorConfigsInState
-          (hclClothInstance *param_1,int param_2,int param_3,
-          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *param_4,
-          hkArray<int,hkContainerHeapAllocator> *param_5,
-          hkArray<int,hkContainerHeapAllocator> *param_6)
+          (hclClothInstance *clothInstance,int stateIndex,int simClothDataIndex,
+          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *opsOut,
+          hkArray<int,hkContainerHeapAllocator> *simConfigs,
+          hkArray<int,hkContainerHeapAllocator> *stateOpIndicesOut)
 
 {
   longlong *plVar1;
@@ -2654,66 +2674,67 @@ hclSimClothUtils::getSimulateOperatorConfigsInState
   uint uVar3;
   longlong lVar4;
   longlong lVar5;
-  hkMemoryAllocator *phVar6;
-  int *piVar7;
+  hkMemoryAllocator *mem;
+  int *piVar6;
   hclSimulateOperatorInstanceData *this;
-  uint uVar8;
-  int iVar9;
-  longlong *plVar10;
+  uint uVar7;
+  int iVar8;
+  longlong *plVar9;
   
-  iVar2 = *(int *)&param_4->field_0x8;
-  *(undefined4 *)&param_6->field_0x8 = 0;
-  getSimulateOperatorInState(param_1->m_clothData,param_2,param_3,param_4,param_6);
-  plVar10 = *(longlong **)param_4;
-  iVar9 = *(int *)&param_4->field_0x8;
-  plVar1 = plVar10 + iVar9;
-  if (plVar10 != plVar1) {
+  iVar2 = *(int *)&opsOut->field_0x8;
+  *(undefined4 *)&stateOpIndicesOut->field_0x8 = 0;
+  getSimulateOperatorInState
+            (clothInstance->m_clothData,stateIndex,simClothDataIndex,opsOut,stateOpIndicesOut);
+  plVar9 = *(longlong **)opsOut;
+  iVar8 = *(int *)&opsOut->field_0x8;
+  plVar1 = plVar9 + iVar8;
+  if (plVar9 != plVar1) {
     do {
-      iVar9 = *(int *)&(param_1->m_statesInstanceData).field_0x8;
+      iVar8 = *(int *)&(clothInstance->m_statesInstanceData).field_0x8;
       lVar4 = 0;
-      if (0 < iVar9) {
-        piVar7 = *(int **)&param_1->m_statesInstanceData;
+      if (0 < iVar8) {
+        piVar6 = *(int **)&clothInstance->m_statesInstanceData;
         do {
-          if (*piVar7 == param_2) {
-            lVar4 = *(longlong *)(*(int **)&param_1->m_statesInstanceData + lVar4 * 4 + 2);
+          if (*piVar6 == stateIndex) {
+            lVar4 = *(longlong *)(*(int **)&clothInstance->m_statesInstanceData + lVar4 * 4 + 2);
             goto LAB_142c8b776;
           }
           lVar4 = lVar4 + 1;
-          piVar7 = piVar7 + 4;
-        } while (lVar4 < iVar9);
+          piVar6 = piVar6 + 4;
+        } while (lVar4 < iVar8);
       }
       lVar4 = 0;
 LAB_142c8b776:
-      if (*(int *)(*plVar10 + 0x20) != 0x7fffffff) {
+      if (*(int *)(*plVar9 + 0x20) != 0x7fffffff) {
         lVar5 = 0;
         if (0 < *(int *)(lVar4 + 0x28)) {
-          piVar7 = *(int **)(lVar4 + 0x20);
+          piVar6 = *(int **)(lVar4 + 0x20);
           do {
-            if (*piVar7 == *(int *)(*plVar10 + 0x20)) {
+            if (*piVar6 == *(int *)(*plVar9 + 0x20)) {
               this = *(hclSimulateOperatorInstanceData **)(*(int **)(lVar4 + 0x20) + lVar5 * 4 + 2);
               goto LAB_142c8b7b6;
             }
             lVar5 = lVar5 + 1;
-            piVar7 = piVar7 + 4;
+            piVar6 = piVar6 + 4;
           } while (lVar5 < *(int *)(lVar4 + 0x28));
         }
       }
       this = (hclSimulateOperatorInstanceData *)0x0;
 LAB_142c8b7b6:
       uVar3 = hclSimulateOperatorInstanceData::getConfigIndex(this);
-      phVar6 = hkMemHeapAllocator();
-      uVar8 = *(uint *)&param_5->field_0x8;
-      if (uVar8 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar6,param_5,4);
-        uVar8 = *(uint *)&param_5->field_0x8;
+      mem = hkMemHeapAllocator();
+      uVar7 = *(uint *)&simConfigs->field_0x8;
+      if (uVar7 == (*(uint *)&simConfigs->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,simConfigs,4);
+        uVar7 = *(uint *)&simConfigs->field_0x8;
       }
-      plVar10 = plVar10 + 1;
-      *(uint *)(*(longlong *)param_5 + (longlong)(int)uVar8 * 4) = uVar3;
-      *(int *)&param_5->field_0x8 = *(int *)&param_5->field_0x8 + 1;
-    } while (plVar10 != plVar1);
-    iVar9 = *(int *)&param_4->field_0x8;
+      plVar9 = plVar9 + 1;
+      *(uint *)(*(longlong *)simConfigs + (longlong)(int)uVar7 * 4) = uVar3;
+      *(int *)&simConfigs->field_0x8 = *(int *)&simConfigs->field_0x8 + 1;
+    } while (plVar9 != plVar1);
+    iVar8 = *(int *)&opsOut->field_0x8;
   }
-  return iVar2 < iVar9;
+  return iVar2 < iVar8;
 }
 
 
@@ -2721,9 +2742,9 @@ LAB_142c8b7b6:
 
 bool __cdecl
 hclSimClothUtils::getSimClothDeformOperatorsInState
-          (hclClothData *param_1,uint param_2,int param_3,
-          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *param_4,
-          hkArray<int,hkContainerHeapAllocator> *param_5)
+          (hclClothData *clothData,uint stateId,int simClothIdx,
+          hkArray<hclOperator_const_*,hkContainerHeapAllocator> *simClothDeformOpsOut,
+          hkArray<int,hkContainerHeapAllocator> *stateOpIndicesOut)
 
 {
   undefined4 *puVar1;
@@ -2749,22 +2770,22 @@ hclSimClothUtils::getSimClothDeformOperatorsInState
   local_40 = 0;
   local_3c = 0x80000000;
   hclClothUtils::getOperatorsInClothState
-            (param_1,param_2,HCL_OPERATOR_MESH_MESH_DEFORM,
+            (clothData,stateId,HCL_OPERATOR_MESH_MESH_DEFORM,
              (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_38,
              (hkArray<int,hkContainerHeapAllocator> *)&local_48,true);
   hclClothUtils::getOperatorsInClothState
-            (param_1,param_2,HCL_OPERATOR_GATHER_ALL_VERTICES,
+            (clothData,stateId,HCL_OPERATOR_GATHER_ALL_VERTICES,
              (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_38,
              (hkArray<int,hkContainerHeapAllocator> *)&local_48,true);
   hclClothUtils::getOperatorsInClothState
-            (param_1,param_2,HCL_OPERATOR_MESH_BONE_DEFORM,
+            (clothData,stateId,HCL_OPERATOR_MESH_BONE_DEFORM,
              (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_38,
              (hkArray<int,hkContainerHeapAllocator> *)&local_48,true);
   hclClothUtils::getOperatorsInClothState
-            (param_1,param_2,HCL_OPERATOR_COPY_VERTICES,
+            (clothData,stateId,HCL_OPERATOR_COPY_VERTICES,
              (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_38,
              (hkArray<int,hkContainerHeapAllocator> *)&local_48,true);
-  iVar4 = getSimClothBufferIndex(param_1,param_3,HCL_BUFFER_TYPE_CLOTH_CURRENT_POSITIONS);
+  iVar4 = getSimClothBufferIndex(clothData,simClothIdx,HCL_BUFFER_TYPE_CLOTH_CURRENT_POSITIONS);
   uVar8 = uVar6;
   if (0 < local_30) {
     do {
@@ -2792,22 +2813,22 @@ hclSimClothUtils::getSimClothDeformOperatorsInState
       }
       if (iVar4 == iVar2) {
         phVar5 = hkMemHeapAllocator();
-        uVar7 = *(uint *)&param_4->field_0x8;
-        if (uVar7 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar5,param_4,8);
-          uVar7 = *(uint *)&param_4->field_0x8;
+        uVar7 = *(uint *)&simClothDeformOpsOut->field_0x8;
+        if (uVar7 == (*(uint *)&simClothDeformOpsOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar5,simClothDeformOpsOut,8);
+          uVar7 = *(uint *)&simClothDeformOpsOut->field_0x8;
         }
-        *(longlong *)(*(longlong *)param_4 + (longlong)(int)uVar7 * 8) = lVar3;
-        *(int *)&param_4->field_0x8 = *(int *)&param_4->field_0x8 + 1;
+        *(longlong *)(*(longlong *)simClothDeformOpsOut + (longlong)(int)uVar7 * 8) = lVar3;
+        *(int *)&simClothDeformOpsOut->field_0x8 = *(int *)&simClothDeformOpsOut->field_0x8 + 1;
         puVar1 = (undefined4 *)((longlong)local_48 + uVar6 * 4);
         phVar5 = hkMemHeapAllocator();
-        uVar7 = *(uint *)&param_5->field_0x8;
-        if (uVar7 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar5,param_5,4);
-          uVar7 = *(uint *)&param_5->field_0x8;
+        uVar7 = *(uint *)&stateOpIndicesOut->field_0x8;
+        if (uVar7 == (*(uint *)&stateOpIndicesOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar5,stateOpIndicesOut,4);
+          uVar7 = *(uint *)&stateOpIndicesOut->field_0x8;
         }
-        *(undefined4 *)(*(longlong *)param_5 + (longlong)(int)uVar7 * 4) = *puVar1;
-        *(int *)&param_5->field_0x8 = *(int *)&param_5->field_0x8 + 1;
+        *(undefined4 *)(*(longlong *)stateOpIndicesOut + (longlong)(int)uVar7 * 4) = *puVar1;
+        *(int *)&stateOpIndicesOut->field_0x8 = *(int *)&stateOpIndicesOut->field_0x8 + 1;
       }
 switchD_142c8b44f_caseD_5:
       uVar7 = (int)uVar8 + 1;
@@ -2815,7 +2836,7 @@ switchD_142c8b44f_caseD_5:
       uVar8 = (ulonglong)uVar7;
     } while ((int)uVar7 < local_30);
   }
-  iVar4 = *(int *)&param_4->field_0x8;
+  iVar4 = *(int *)&simClothDeformOpsOut->field_0x8;
   phVar5 = hkMemHeapAllocator();
   local_40 = 0;
   if (-1 < (int)local_3c) {
@@ -2835,7 +2856,7 @@ switchD_142c8b44f_caseD_5:
 // 142C8B650  getSimulateOperatorConfigIndexByName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:1169)
 
 int __cdecl
-hclSimClothUtils::getSimulateOperatorConfigIndexByName(hclSimulateOperator *param_1,char *param_2)
+hclSimClothUtils::getSimulateOperatorConfigIndexByName(hclSimulateOperator *simOp,char *configName)
 
 {
   int iVar1;
@@ -2843,18 +2864,18 @@ hclSimClothUtils::getSimulateOperatorConfigIndexByName(hclSimulateOperator *para
   longlong lVar3;
   
   iVar2 = 0;
-  if (0 < *(int *)&(param_1->m_simulateOpConfigs).field_0x8) {
+  if (0 < *(int *)&(simOp->m_simulateOpConfigs).field_0x8) {
     lVar3 = 0;
     do {
       iVar1 = hkString::strCasecmp
-                        ((char *)(*(ulonglong *)(lVar3 + *(longlong *)&param_1->m_simulateOpConfigs)
-                                 & 0xfffffffffffffffe),param_2);
+                        ((char *)(*(ulonglong *)(lVar3 + *(longlong *)&simOp->m_simulateOpConfigs) &
+                                 0xfffffffffffffffe),configName);
       if (iVar1 == 0) {
         return iVar2;
       }
       iVar2 = iVar2 + 1;
       lVar3 = lVar3 + 0x30;
-    } while (iVar2 < *(int *)&(param_1->m_simulateOpConfigs).field_0x8);
+    } while (iVar2 < *(int *)&(simOp->m_simulateOpConfigs).field_0x8);
   }
   return -1;
 }
@@ -2866,94 +2887,95 @@ hclSimClothUtils::getSimulateOperatorConfigIndexByName(hclSimulateOperator *para
 
 bool __cdecl
 hclSimClothUtils::getConstraintsInSimulateOperator
-          (hclClothData *param_1,hclSimulateOperator *param_2,int param_3,
-          hclConstraintSetType param_4,
-          hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *param_5,bool param_6,
-          bool param_7)
+          (hclClothData *clothData,hclSimulateOperator *simOp,int simConfigIdx,
+          hclConstraintSetType constraintType,
+          hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *constraintsOut,
+          bool checkVariants,bool ignoreIterations)
 
 {
   hclConstraintSetType *phVar1;
   int *piVar2;
   int iVar3;
   longlong lVar4;
-  hclConstraintSet *phVar5;
-  bool bVar6;
-  undefined8 *puVar7;
-  hkMemoryAllocator *phVar8;
-  longlong lVar9;
-  int iVar10;
-  uint uVar11;
-  int *piVar12;
+  hclConstraintSet *constraint;
+  bool bVar5;
+  undefined8 *puVar6;
+  hkMemoryAllocator *phVar7;
+  longlong lVar8;
+  int iVar9;
+  uint uVar10;
+  int *piVar11;
   hkArray<hclConstraintSetType,hkContainerHeapAllocator> local_38;
   
   lVar4 = *(longlong *)
-           (*(longlong *)&param_1->m_simClothDatas + (longlong)(int)param_2->m_simClothIndex * 8);
-  iVar3 = *(int *)&param_5->field_0x8;
+           (*(longlong *)&clothData->m_simClothDatas + (longlong)(int)simOp->m_simClothIndex * 8);
+  iVar3 = *(int *)&constraintsOut->field_0x8;
   local_38._0_8_ = (void *)0x0;
   local_38._8_4_ = 0;
   local_38._12_4_ = 0x80000000;
-  if (param_6) {
-    getConstraintTypeVariants(param_4,&local_38);
+  if (checkVariants) {
+    getConstraintTypeVariants(constraintType,&local_38);
   }
   else {
-    phVar8 = hkMemHeapAllocator();
+    phVar7 = hkMemHeapAllocator();
     if (local_38._8_4_ == (local_38._12_4_ & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar8,&local_38,4);
+      hkArrayUtil::_reserveMore(phVar7,&local_38,4);
     }
     phVar1 = (hclConstraintSetType *)(local_38._0_8_ + (longlong)(int)local_38._8_4_ * 4);
     if (phVar1 != (hclConstraintSetType *)0x0) {
-      *phVar1 = param_4;
+      *phVar1 = constraintType;
     }
     local_38._8_4_ = local_38._8_4_ + 1;
   }
-  lVar9 = (longlong)param_3 * 0x30 + *(longlong *)&param_2->m_simulateOpConfigs;
-  if (*(int *)(lVar9 + 0x10) < 1) {
-    getConstraints(param_1,param_2->m_simClothIndex,param_4,param_5,param_6);
+  lVar8 = (longlong)simConfigIdx * 0x30 + *(longlong *)&simOp->m_simulateOpConfigs;
+  if (*(int *)(lVar8 + 0x10) < 1) {
+    getConstraints(clothData,simOp->m_simClothIndex,constraintType,constraintsOut,checkVariants);
   }
   else {
-    piVar12 = *(int **)(lVar9 + 8);
-    piVar2 = piVar12 + *(int *)(lVar9 + 0x10);
-    for (; piVar12 != piVar2; piVar12 = piVar12 + 1) {
-      if (*piVar12 != -1) {
-        phVar5 = *(hclConstraintSet **)(*(longlong *)(lVar4 + 0x88) + (longlong)*piVar12 * 8);
-        bVar6 = checkConstraintType(phVar5,&local_38);
-        if (bVar6) {
-          if (param_7) {
-            iVar10 = 0;
-            lVar9 = 0;
-            if (0 < *(int *)&param_5->field_0x8) {
-              puVar7 = *(undefined8 **)param_5;
+    piVar11 = *(int **)(lVar8 + 8);
+    piVar2 = piVar11 + *(int *)(lVar8 + 0x10);
+    for (; piVar11 != piVar2; piVar11 = piVar11 + 1) {
+      if (*piVar11 != -1) {
+        constraint = *(hclConstraintSet **)(*(longlong *)(lVar4 + 0x88) + (longlong)*piVar11 * 8);
+        bVar5 = checkConstraintType(constraint,&local_38);
+        if (bVar5) {
+          if (ignoreIterations) {
+            iVar9 = 0;
+            lVar8 = 0;
+            if (0 < *(int *)&constraintsOut->field_0x8) {
+              puVar6 = *(undefined8 **)constraintsOut;
               do {
-                if ((hclConstraintSet *)*puVar7 == phVar5) {
-                  if (iVar10 != -1) goto LAB_142c89170;
+                if ((hclConstraintSet *)*puVar6 == constraint) {
+                  if (iVar9 != -1) goto LAB_142c89170;
                   break;
                 }
-                iVar10 = iVar10 + 1;
-                lVar9 = lVar9 + 1;
-                puVar7 = puVar7 + 1;
-              } while (lVar9 < *(int *)&param_5->field_0x8);
+                iVar9 = iVar9 + 1;
+                lVar8 = lVar8 + 1;
+                puVar6 = puVar6 + 1;
+              } while (lVar8 < *(int *)&constraintsOut->field_0x8);
             }
           }
-          phVar8 = hkMemHeapAllocator();
-          uVar11 = *(uint *)&param_5->field_0x8;
-          if (uVar11 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar8,param_5,8);
-            uVar11 = *(uint *)&param_5->field_0x8;
+          phVar7 = hkMemHeapAllocator();
+          uVar10 = *(uint *)&constraintsOut->field_0x8;
+          if (uVar10 == (*(uint *)&constraintsOut->field_0xc & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar7,constraintsOut,8);
+            uVar10 = *(uint *)&constraintsOut->field_0x8;
           }
-          *(hclConstraintSet **)(*(longlong *)param_5 + (longlong)(int)uVar11 * 8) = phVar5;
-          *(int *)&param_5->field_0x8 = *(int *)&param_5->field_0x8 + 1;
+          *(hclConstraintSet **)(*(longlong *)constraintsOut + (longlong)(int)uVar10 * 8) =
+               constraint;
+          *(int *)&constraintsOut->field_0x8 = *(int *)&constraintsOut->field_0x8 + 1;
         }
       }
 LAB_142c89170:
     }
   }
-  iVar10 = *(int *)&param_5->field_0x8;
-  phVar8 = hkMemHeapAllocator();
+  iVar9 = *(int *)&constraintsOut->field_0x8;
+  phVar7 = hkMemHeapAllocator();
   local_38._8_4_ = 0;
   if (-1 < (int)local_38._12_4_) {
-    hkMemoryAllocator::bufFree2(phVar8,(void *)local_38._0_8_,4,local_38._12_4_ & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar7,(void *)local_38._0_8_,4,local_38._12_4_ & 0x3fffffff);
   }
-  return iVar3 < iVar10;
+  return iVar3 < iVar9;
 }
 
 
@@ -2963,60 +2985,63 @@ LAB_142c89170:
 
 bool __cdecl
 hclSimClothUtils::getConstraintsInSimulateOperator
-          (hclClothInstance *param_1,hclSimulateOperator *param_2,hclConstraintSetType param_3,
-          hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *param_4,bool param_5,
-          bool param_6)
+          (hclClothInstance *clothInstance,hclSimulateOperator *simOp,
+          hclConstraintSetType constraintType,
+          hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *constraintsOut,
+          bool checkVariants,bool ignoreIterations)
 
 {
   int iVar1;
-  hclClothData *phVar2;
-  bool bVar3;
-  uint uVar4;
-  uint *puVar5;
-  int *piVar6;
+  hclClothData *clothData;
+  bool bVar2;
+  uint simConfigIdx;
+  uint *puVar3;
+  int *piVar4;
+  hclSimulateOperatorInstanceData *phVar5;
+  hclSimulateOperatorInstanceData *phVar6;
   hclSimulateOperatorInstanceData *phVar7;
-  hclSimulateOperatorInstanceData *phVar8;
-  hclSimulateOperatorInstanceData *phVar9;
   hclSimulateOperatorInstanceData *this;
   
-  iVar1 = *(int *)&(param_1->m_statesInstanceData).field_0x8;
+  iVar1 = *(int *)&(clothInstance->m_statesInstanceData).field_0x8;
   this = (hclSimulateOperatorInstanceData *)0x0;
-  phVar2 = param_1->m_clothData;
-  phVar7 = this;
+  clothData = clothInstance->m_clothData;
+  phVar5 = this;
   if (0 < iVar1) {
-    puVar5 = *(uint **)&param_1->m_statesInstanceData;
-    phVar8 = this;
-    phVar9 = this;
+    puVar3 = *(uint **)&clothInstance->m_statesInstanceData;
+    phVar6 = this;
+    phVar7 = this;
     do {
-      if (*puVar5 == param_1->m_currentState) {
-        phVar7 = *(hclSimulateOperatorInstanceData **)
-                  (*(uint **)&param_1->m_statesInstanceData + (longlong)(int)phVar9 * 4 + 2);
+      if (*puVar3 == clothInstance->m_currentState) {
+        phVar5 = *(hclSimulateOperatorInstanceData **)
+                  (*(uint **)&clothInstance->m_statesInstanceData + (longlong)(int)phVar7 * 4 + 2);
         break;
       }
-      phVar9 = (hclSimulateOperatorInstanceData *)(ulonglong)((int)phVar9 + 1);
-      phVar8 = (hclSimulateOperatorInstanceData *)((longlong)&phVar8->_padding_ + 1);
-      puVar5 = puVar5 + 4;
-    } while ((longlong)phVar8 < (longlong)iVar1);
+      phVar7 = (hclSimulateOperatorInstanceData *)(ulonglong)((int)phVar7 + 1);
+      phVar6 = (hclSimulateOperatorInstanceData *)((longlong)&phVar6->_padding_ + 1);
+      puVar3 = puVar3 + 4;
+    } while ((longlong)phVar6 < (longlong)iVar1);
   }
-  iVar1 = (int)param_2->_padding_;
-  if ((iVar1 != 0x7fffffff) && (0 < (int)phVar7->m_overriddenSubSteps)) {
-    piVar6 = *(int **)&phVar7->m_stateId;
-    phVar8 = this;
-    phVar9 = this;
+  iVar1 = (int)simOp->_padding_;
+  if ((iVar1 != 0x7fffffff) && (0 < (int)phVar5->m_overriddenSubSteps)) {
+    piVar4 = *(int **)&phVar5->m_stateId;
+    phVar6 = this;
+    phVar7 = this;
     do {
-      if (*piVar6 == iVar1) {
+      if (*piVar4 == iVar1) {
         this = *(hclSimulateOperatorInstanceData **)
-                (*(int **)&phVar7->m_stateId + (longlong)(int)phVar9 * 4 + 2);
+                (*(int **)&phVar5->m_stateId + (longlong)(int)phVar7 * 4 + 2);
         break;
       }
-      phVar9 = (hclSimulateOperatorInstanceData *)(ulonglong)((int)phVar9 + 1);
-      phVar8 = (hclSimulateOperatorInstanceData *)((longlong)&phVar8->_padding_ + 1);
-      piVar6 = piVar6 + 4;
-    } while ((longlong)phVar8 < (longlong)(int)phVar7->m_overriddenSubSteps);
+      phVar7 = (hclSimulateOperatorInstanceData *)(ulonglong)((int)phVar7 + 1);
+      phVar6 = (hclSimulateOperatorInstanceData *)((longlong)&phVar6->_padding_ + 1);
+      piVar4 = piVar4 + 4;
+    } while ((longlong)phVar6 < (longlong)(int)phVar5->m_overriddenSubSteps);
   }
-  uVar4 = hclSimulateOperatorInstanceData::getConfigIndex(this);
-  bVar3 = getConstraintsInSimulateOperator(phVar2,param_2,uVar4,param_3,param_4,param_5,param_6);
-  return bVar3;
+  simConfigIdx = hclSimulateOperatorInstanceData::getConfigIndex(this);
+  bVar2 = getConstraintsInSimulateOperator
+                    (clothData,simOp,simConfigIdx,constraintType,constraintsOut,checkVariants,
+                     ignoreIterations);
+  return bVar2;
 }
 
 
@@ -3024,7 +3049,8 @@ hclSimClothUtils::getConstraintsInSimulateOperator
 
 void __cdecl
 hclSimClothUtils::setStiffnessModel
-          (hclSimClothInstance *param_1,Type param_2,float param_3,float param_4)
+          (hclSimClothInstance *simClothInstance,Type stiffnessModel,float slowMotionFactor,
+          float worldSteppingFactor)
 
 {
   undefined1 auVar1 [16];
@@ -3034,16 +3060,16 @@ hclSimClothUtils::setStiffnessModel
   undefined1 in_register_000012c4 [12];
   
   auVar3._4_60_ = in_register_00001284;
-  auVar3._0_4_ = param_3;
-  auVar1 = vpcmpeqd_avx(ZEXT416(param_2),ZEXT416(1));
+  auVar3._0_4_ = slowMotionFactor;
+  auVar1 = vpcmpeqd_avx(ZEXT416(stiffnessModel),ZEXT416(1));
   auVar2._4_12_ = in_register_000012c4;
-  auVar2._0_4_ = param_4;
+  auVar2._0_4_ = worldSteppingFactor;
   auVar1 = vblendvps_avx(auVar2,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-  auVar2 = vpcmpeqd_avx(ZEXT416(param_2),ZEXT416(1));
+  auVar2 = vpcmpeqd_avx(ZEXT416(stiffnessModel),ZEXT416(1));
   auVar2 = vblendvps_avx(auVar3._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  param_1->m_constraintStiffnessModelType = param_2;
-  param_1->m_slowMotionFactor = auVar2._0_4_;
-  param_1->m_worldSteppingFactor = auVar1._0_4_;
+  simClothInstance->m_constraintStiffnessModelType = stiffnessModel;
+  simClothInstance->m_slowMotionFactor = auVar2._0_4_;
+  simClothInstance->m_worldSteppingFactor = auVar1._0_4_;
   return;
 }
 
@@ -3052,7 +3078,8 @@ hclSimClothUtils::setStiffnessModel
 
 void __cdecl
 hclSimClothUtils::setStiffnessModel
-          (hclClothInstance *param_1,Type param_2,float param_3,float param_4)
+          (hclClothInstance *clothInstance,Type stiffnessModel,float slowMotionFactor,
+          float worldSteppingFactor)
 
 {
   ulonglong uVar1;
@@ -3060,16 +3087,17 @@ hclSimClothUtils::setStiffnessModel
   ulonglong uVar3;
   ulonglong uVar4;
   
-  uVar1 = (ulonglong)*(int *)&(param_1->m_simClothInstances).field_0x8;
+  uVar1 = (ulonglong)*(int *)&(clothInstance->m_simClothInstances).field_0x8;
   uVar4 = 0;
-  puVar2 = *(undefined8 **)&param_1->m_simClothInstances;
+  puVar2 = *(undefined8 **)&clothInstance->m_simClothInstances;
   uVar3 = uVar1 & 0x1fffffffffffffff;
   if (puVar2 + uVar1 < puVar2) {
     uVar3 = uVar4;
   }
   if (uVar3 != 0) {
     do {
-      setStiffnessModel((hclSimClothInstance *)*puVar2,param_2,param_3,param_4);
+      setStiffnessModel((hclSimClothInstance *)*puVar2,stiffnessModel,slowMotionFactor,
+                        worldSteppingFactor);
       uVar4 = uVar4 + 1;
       puVar2 = puVar2 + 1;
     } while (uVar4 != uVar3);
@@ -3081,21 +3109,22 @@ hclSimClothUtils::setStiffnessModel
 // 142C8B170  getSimClothBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:1285)
 
 hclBufferDefinition * __cdecl
-hclSimClothUtils::getSimClothBuffer(hclClothData *param_1,int param_2,hclBufferType param_3)
+hclSimClothUtils::getSimClothBuffer
+          (hclClothData *clothData,int simClothDataIdx,hclBufferType bufferType)
 
 {
   longlong *plVar1;
   hclBufferDefinition *phVar2;
   longlong *plVar3;
   
-  plVar3 = *(longlong **)&param_1->m_bufferDefinitions;
-  plVar1 = plVar3 + *(int *)&(param_1->m_bufferDefinitions).field_0x8;
+  plVar3 = *(longlong **)&clothData->m_bufferDefinitions;
+  plVar1 = plVar3 + *(int *)&(clothData->m_bufferDefinitions).field_0x8;
   while( true ) {
     if (plVar3 == plVar1) {
       return (hclBufferDefinition *)0x0;
     }
     phVar2 = (hclBufferDefinition *)*plVar3;
-    if ((phVar2->m_type == param_3) && (phVar2->m_subType == param_2)) break;
+    if ((phVar2->m_type == bufferType) && (phVar2->m_subType == simClothDataIdx)) break;
     plVar3 = plVar3 + 1;
   }
   return phVar2;
@@ -3105,7 +3134,8 @@ hclSimClothUtils::getSimClothBuffer(hclClothData *param_1,int param_2,hclBufferT
 // 142C8B1C0  getSimClothBufferIndex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:1302)
 
 int __cdecl
-hclSimClothUtils::getSimClothBufferIndex(hclClothData *param_1,int param_2,hclBufferType param_3)
+hclSimClothUtils::getSimClothBufferIndex
+          (hclClothData *clothData,int simClothDataIdx,hclBufferType bufferType)
 
 {
   int iVar1;
@@ -3113,14 +3143,14 @@ hclSimClothUtils::getSimClothBufferIndex(hclClothData *param_1,int param_2,hclBu
   longlong *plVar3;
   ulonglong uVar4;
   
-  iVar1 = *(int *)&(param_1->m_bufferDefinitions).field_0x8;
+  iVar1 = *(int *)&(clothData->m_bufferDefinitions).field_0x8;
   uVar2 = 0;
   if (0 < iVar1) {
-    plVar3 = *(longlong **)&param_1->m_bufferDefinitions;
+    plVar3 = *(longlong **)&clothData->m_bufferDefinitions;
     uVar4 = uVar2;
     do {
-      if ((*(hclBufferType *)(*plVar3 + 0x20) == param_3) && (*(int *)(*plVar3 + 0x24) == param_2))
-      {
+      if ((*(hclBufferType *)(*plVar3 + 0x20) == bufferType) &&
+         (*(int *)(*plVar3 + 0x24) == simClothDataIdx)) {
         return (int)uVar4;
       }
       uVar4 = (ulonglong)((int)uVar4 + 1);
@@ -3135,7 +3165,7 @@ hclSimClothUtils::getSimClothBufferIndex(hclClothData *param_1,int param_2,hclBu
 // 142C8B0E0  getPerInstanceCollidable  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/cloth/hclclothutils.cpp:1321)
 
 hclCollidable * __cdecl
-hclSimClothUtils::getPerInstanceCollidable(hclSimClothInstance *param_1,char *param_2)
+hclSimClothUtils::getPerInstanceCollidable(hclSimClothInstance *simClothInstance,char *name)
 
 {
   longlong *plVar1;
@@ -3143,15 +3173,15 @@ hclSimClothUtils::getPerInstanceCollidable(hclSimClothInstance *param_1,char *pa
   int iVar3;
   longlong *plVar4;
   
-  plVar4 = *(longlong **)&param_1->m_instanceCollidables;
-  plVar1 = plVar4 + *(int *)&(param_1->m_instanceCollidables).field_0x8;
+  plVar4 = *(longlong **)&simClothInstance->m_instanceCollidables;
+  plVar1 = plVar4 + *(int *)&(simClothInstance->m_instanceCollidables).field_0x8;
   while( true ) {
     if (plVar4 == plVar1) {
       return (hclCollidable *)0x0;
     }
     phVar2 = (hclCollidable *)*plVar4;
     iVar3 = hkString::strCmp((char *)((ulonglong)(phVar2->m_name).m_stringAndFlag &
-                                     0xfffffffffffffffe),param_2);
+                                     0xfffffffffffffffe),name);
     if (iVar3 == 0) break;
     plVar4 = plVar4 + 1;
   }
@@ -3165,26 +3195,26 @@ hclSimClothUtils::getPerInstanceCollidable(hclSimClothInstance *param_1,char *pa
 
 bool __cdecl
 hclSimClothUtils::getTransitionConstraintsUsedForSimulationLOD
-          (hclClothData *param_1,uint param_2,int param_3,
-          hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *param_4)
+          (hclClothData *clothData,uint stateId,int simClothDataIdx,
+          hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *transitionConstraintsOut)
 
 {
   longlong lVar1;
-  uint uVar2;
-  bool bVar3;
-  int *piVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  int iVar7;
+  uint numElem;
+  bool bVar2;
+  int *piVar3;
+  hkMemoryAllocator *phVar4;
+  uint uVar5;
+  int iVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  int iVar12;
-  undefined1 *puVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  int iVar16;
+  ulonglong uVar9;
+  longlong lVar10;
+  int iVar11;
+  undefined1 *puVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  int iVar15;
   void *local_a8;
   uint local_a0;
   uint local_9c;
@@ -3207,27 +3237,27 @@ hclSimClothUtils::getTransitionConstraintsUsedForSimulationLOD
   uint local_3c;
   longlong local_38;
   
-  uVar10 = 0;
+  uVar9 = 0;
   local_48 = (void *)0x0;
   local_40 = 0;
   local_3c = 0x80000000;
   local_70 = (int *)0x0;
   local_68 = 0;
   local_64 = 0x80000000;
-  bVar3 = getSimulateOperatorInState
-                    (param_1,param_2,param_3,
+  bVar2 = getSimulateOperatorInState
+                    (clothData,stateId,simClothDataIdx,
                      (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_48,
                      (hkArray<int,hkContainerHeapAllocator> *)&local_70);
-  if ((bVar3) && (local_68 != 0)) {
-    iVar16 = *local_70;
+  if ((bVar2) && (local_68 != 0)) {
+    iVar15 = *local_70;
     local_98 = (void *)0x0;
     local_90 = 0;
     local_8c = 0x80000000;
-    local_50 = iVar16;
-    getConstraints(param_1,param_3,HCL_CONSTRAINTSET_TRANSITION,
+    local_50 = iVar15;
+    getConstraints(clothData,simClothDataIdx,HCL_CONSTRAINTSET_TRANSITION,
                    (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)&local_98,false);
     if (local_90 == 0) {
-      bVar3 = false;
+      bVar2 = false;
     }
     else {
       local_60 = (void *)0x0;
@@ -3236,140 +3266,144 @@ hclSimClothUtils::getTransitionConstraintsUsedForSimulationLOD
       local_80 = (void *)0x0;
       local_78 = 0;
       local_74 = 0x80000000;
-      bVar3 = hclClothUtils::getOperatorsInClothState
-                        (param_1,param_2,HCL_OPERATOR_MESH_MESH_DEFORM,
+      bVar2 = hclClothUtils::getOperatorsInClothState
+                        (clothData,stateId,HCL_OPERATOR_MESH_MESH_DEFORM,
                          (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_60,
                          (hkArray<int,hkContainerHeapAllocator> *)&local_80,true);
-      uVar14 = local_90;
-      if (bVar3) {
+      uVar13 = local_90;
+      if (bVar2) {
         local_a8 = (void *)0x0;
         local_a0 = 0;
         local_9c = 0x80000000;
-        phVar5 = hkMemHeapAllocator();
-        if ((int)(local_9c & 0x3fffffff) < (int)uVar14) {
-          uVar6 = (local_9c & 0x3fffffff) * 2;
-          if (0x3ffffffe < uVar6) {
-            uVar6 = 0x3ffffffe;
+        phVar4 = hkMemHeapAllocator();
+        if ((int)(local_9c & 0x3fffffff) < (int)uVar13) {
+          uVar5 = (local_9c & 0x3fffffff) * 2;
+          if (0x3ffffffe < uVar5) {
+            uVar5 = 0x3ffffffe;
           }
-          uVar2 = uVar14;
-          if ((int)uVar14 < (int)uVar6) {
-            uVar2 = uVar6;
+          numElem = uVar13;
+          if ((int)uVar13 < (int)uVar5) {
+            numElem = uVar5;
           }
-          hkArrayUtil::_reserve(phVar5,&local_a8,uVar2,1);
+          hkArrayUtil::_reserve(phVar4,&local_a8,numElem,1);
         }
-        if (0 < (int)(uVar14 - local_a0)) {
-          puVar13 = (undefined1 *)((longlong)(int)local_a0 + (longlong)local_a8);
-          for (lVar8 = (longlong)(int)(uVar14 - local_a0); lVar8 != 0; lVar8 = lVar8 + -1) {
-            *puVar13 = 0;
-            puVar13 = puVar13 + 1;
+        if (0 < (int)(uVar13 - local_a0)) {
+          puVar12 = (undefined1 *)((longlong)(int)local_a0 + (longlong)local_a8);
+          for (lVar7 = (longlong)(int)(uVar13 - local_a0); lVar7 != 0; lVar7 = lVar7 + -1) {
+            *puVar12 = 0;
+            puVar12 = puVar12 + 1;
           }
         }
         local_88 = 0;
-        local_a0 = uVar14;
+        local_a0 = uVar13;
         if (0 < local_78) {
           local_38 = 0;
-          uVar15 = uVar10;
-          uVar14 = local_90;
-          iVar7 = local_78;
+          uVar14 = uVar9;
+          uVar13 = local_90;
+          iVar6 = local_78;
           do {
-            uVar6 = (uint)uVar10;
-            if (*(int *)((longlong)local_80 + uVar15) <= iVar16) {
-              iVar12 = 0;
-              lVar11 = 0;
-              lVar8 = *(longlong *)((longlong)local_60 + local_38);
-              if (0 < (int)uVar14) {
+            uVar5 = (uint)uVar9;
+            if (*(int *)((longlong)local_80 + uVar14) <= iVar15) {
+              iVar11 = 0;
+              lVar10 = 0;
+              lVar7 = *(longlong *)((longlong)local_60 + local_38);
+              if (0 < (int)uVar13) {
                 do {
-                  if (*(char *)((longlong)local_a8 + lVar11) == '\0') {
-                    lVar9 = 0;
-                    lVar1 = *(longlong *)((longlong)local_98 + lVar11 * 8);
-                    iVar16 = *(int *)(lVar8 + 0x30);
-                    if (0 < iVar16) {
-                      piVar4 = *(int **)(lVar8 + 0x28);
+                  if (*(char *)((longlong)local_a8 + lVar10) == '\0') {
+                    lVar8 = 0;
+                    lVar1 = *(longlong *)((longlong)local_98 + lVar10 * 8);
+                    iVar15 = *(int *)(lVar7 + 0x30);
+                    if (0 < iVar15) {
+                      piVar3 = *(int **)(lVar7 + 0x28);
                       do {
-                        if ((*piVar4 == *(int *)(lVar1 + 0x48)) &&
-                           ((*(byte *)(piVar4 + 1) & 2) != 0)) {
-                          *(undefined1 *)((longlong)local_a8 + lVar11) = 1;
-                          phVar5 = hkMemHeapAllocator();
-                          uVar14 = *(uint *)&param_4->field_0x8;
-                          if (uVar14 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-                            hkArrayUtil::_reserveMore(phVar5,param_4,8);
-                            uVar14 = *(uint *)&param_4->field_0x8;
+                        if ((*piVar3 == *(int *)(lVar1 + 0x48)) &&
+                           ((*(byte *)(piVar3 + 1) & 2) != 0)) {
+                          *(undefined1 *)((longlong)local_a8 + lVar10) = 1;
+                          phVar4 = hkMemHeapAllocator();
+                          uVar13 = *(uint *)&transitionConstraintsOut->field_0x8;
+                          if (uVar13 == (*(uint *)&transitionConstraintsOut->field_0xc & 0x3fffffff)
+                             ) {
+                            hkArrayUtil::_reserveMore(phVar4,transitionConstraintsOut,8);
+                            uVar13 = *(uint *)&transitionConstraintsOut->field_0x8;
                           }
-                          *(longlong *)(*(longlong *)param_4 + (longlong)(int)uVar14 * 8) = lVar1;
-                          *(int *)&param_4->field_0x8 = *(int *)&param_4->field_0x8 + 1;
-                          uVar14 = local_90;
+                          *(longlong *)
+                           (*(longlong *)transitionConstraintsOut + (longlong)(int)uVar13 * 8) =
+                               lVar1;
+                          *(int *)&transitionConstraintsOut->field_0x8 =
+                               *(int *)&transitionConstraintsOut->field_0x8 + 1;
+                          uVar13 = local_90;
                           break;
                         }
-                        lVar9 = lVar9 + 1;
-                        piVar4 = piVar4 + 4;
-                      } while (lVar9 < iVar16);
+                        lVar8 = lVar8 + 1;
+                        piVar3 = piVar3 + 4;
+                      } while (lVar8 < iVar15);
                     }
                   }
-                  iVar12 = iVar12 + 1;
-                  lVar11 = lVar11 + 1;
-                  iVar16 = local_50;
-                  uVar6 = local_88;
-                  iVar7 = local_78;
-                } while (iVar12 < (int)uVar14);
+                  iVar11 = iVar11 + 1;
+                  lVar10 = lVar10 + 1;
+                  iVar15 = local_50;
+                  uVar5 = local_88;
+                  iVar6 = local_78;
+                } while (iVar11 < (int)uVar13);
               }
             }
-            local_88 = uVar6 + 1;
-            uVar10 = (ulonglong)local_88;
+            local_88 = uVar5 + 1;
+            uVar9 = (ulonglong)local_88;
             local_38 = local_38 + 8;
-            uVar15 = uVar15 + 4;
-          } while ((int)local_88 < iVar7);
+            uVar14 = uVar14 + 4;
+          } while ((int)local_88 < iVar6);
         }
-        bVar3 = 0 < *(int *)&param_4->field_0x8;
-        phVar5 = hkMemHeapAllocator();
+        bVar2 = 0 < *(int *)&transitionConstraintsOut->field_0x8;
+        phVar4 = hkMemHeapAllocator();
         local_a0 = 0;
         if (-1 < (int)local_9c) {
-          hkMemoryAllocator::bufFree2(phVar5,local_a8,1,local_9c & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar4,local_a8,1,local_9c & 0x3fffffff);
         }
         local_a8 = (void *)0x0;
         local_9c = 0x80000000;
       }
       else {
-        bVar3 = false;
+        bVar2 = false;
       }
-      phVar5 = hkMemHeapAllocator();
+      phVar4 = hkMemHeapAllocator();
       local_78 = 0;
       if (-1 < (int)local_74) {
-        hkMemoryAllocator::bufFree2(phVar5,local_80,4,local_74 & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar4,local_80,4,local_74 & 0x3fffffff);
       }
       local_80 = (void *)0x0;
       local_74 = 0x80000000;
-      phVar5 = hkMemHeapAllocator();
+      phVar4 = hkMemHeapAllocator();
       local_58 = 0;
       if (-1 < (int)local_54) {
-        hkMemoryAllocator::bufFree2(phVar5,local_60,8,local_54 & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar4,local_60,8,local_54 & 0x3fffffff);
       }
       local_60 = (void *)0x0;
       local_54 = 0x80000000;
     }
-    phVar5 = hkMemHeapAllocator();
+    phVar4 = hkMemHeapAllocator();
     local_90 = 0;
     if (-1 < (int)local_8c) {
-      hkMemoryAllocator::bufFree2(phVar5,local_98,8,local_8c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar4,local_98,8,local_8c & 0x3fffffff);
     }
     local_98 = (void *)0x0;
     local_8c = 0x80000000;
   }
   else {
-    bVar3 = false;
+    bVar2 = false;
   }
-  phVar5 = hkMemHeapAllocator();
+  phVar4 = hkMemHeapAllocator();
   local_68 = 0;
   if (-1 < (int)local_64) {
-    hkMemoryAllocator::bufFree2(phVar5,local_70,4,local_64 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,local_70,4,local_64 & 0x3fffffff);
   }
   local_70 = (int *)0x0;
   local_64 = 0x80000000;
-  phVar5 = hkMemHeapAllocator();
+  phVar4 = hkMemHeapAllocator();
   local_40 = 0;
   if (-1 < (int)local_3c) {
-    hkMemoryAllocator::bufFree2(phVar5,local_48,8,local_3c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,local_48,8,local_3c & 0x3fffffff);
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -3379,26 +3413,26 @@ hclSimClothUtils::getTransitionConstraintsUsedForSimulationLOD
 
 bool __cdecl
 hclSimClothUtils::getTransitionConstraintsUsedForAnimation
-          (hclClothData *param_1,uint param_2,int param_3,
-          hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *param_4)
+          (hclClothData *clothData,uint stateId,int simClothDataIdx,
+          hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *transitionConstraintsOut)
 
 {
   longlong lVar1;
-  uint uVar2;
-  bool bVar3;
-  int *piVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  int iVar7;
+  uint numElem;
+  bool bVar2;
+  int *piVar3;
+  hkMemoryAllocator *phVar4;
+  uint uVar5;
+  int iVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  int iVar12;
-  undefined1 *puVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  int iVar16;
+  ulonglong uVar9;
+  longlong lVar10;
+  int iVar11;
+  undefined1 *puVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  int iVar15;
   void *local_a8;
   uint local_a0;
   uint local_9c;
@@ -3421,27 +3455,27 @@ hclSimClothUtils::getTransitionConstraintsUsedForAnimation
   uint local_3c;
   longlong local_38;
   
-  uVar10 = 0;
+  uVar9 = 0;
   local_48 = (void *)0x0;
   local_40 = 0;
   local_3c = 0x80000000;
   local_60 = (int *)0x0;
   local_58 = 0;
   local_54 = 0x80000000;
-  bVar3 = getSimulateOperatorInState
-                    (param_1,param_2,param_3,
+  bVar2 = getSimulateOperatorInState
+                    (clothData,stateId,simClothDataIdx,
                      (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_48,
                      (hkArray<int,hkContainerHeapAllocator> *)&local_60);
-  if (bVar3) {
-    iVar16 = *local_60;
+  if (bVar2) {
+    iVar15 = *local_60;
     local_98 = (void *)0x0;
     local_90 = 0;
     local_8c = 0x80000000;
-    local_50 = iVar16;
-    getConstraints(param_1,param_3,HCL_CONSTRAINTSET_TRANSITION,
+    local_50 = iVar15;
+    getConstraints(clothData,simClothDataIdx,HCL_CONSTRAINTSET_TRANSITION,
                    (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)&local_98,false);
     if (local_90 == 0) {
-      bVar3 = false;
+      bVar2 = false;
     }
     else {
       local_70 = (void *)0x0;
@@ -3450,140 +3484,144 @@ hclSimClothUtils::getTransitionConstraintsUsedForAnimation
       local_80 = (void *)0x0;
       local_78 = 0;
       local_74 = 0x80000000;
-      bVar3 = hclClothUtils::getOperatorsInClothState
-                        (param_1,param_2,HCL_OPERATOR_SKIN,
+      bVar2 = hclClothUtils::getOperatorsInClothState
+                        (clothData,stateId,HCL_OPERATOR_SKIN,
                          (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_70,
                          (hkArray<int,hkContainerHeapAllocator> *)&local_80,true);
-      uVar14 = local_90;
-      if (bVar3) {
+      uVar13 = local_90;
+      if (bVar2) {
         local_a8 = (void *)0x0;
         local_a0 = 0;
         local_9c = 0x80000000;
-        phVar5 = hkMemHeapAllocator();
-        if ((int)(local_9c & 0x3fffffff) < (int)uVar14) {
-          uVar6 = (local_9c & 0x3fffffff) * 2;
-          if (0x3ffffffe < uVar6) {
-            uVar6 = 0x3ffffffe;
+        phVar4 = hkMemHeapAllocator();
+        if ((int)(local_9c & 0x3fffffff) < (int)uVar13) {
+          uVar5 = (local_9c & 0x3fffffff) * 2;
+          if (0x3ffffffe < uVar5) {
+            uVar5 = 0x3ffffffe;
           }
-          uVar2 = uVar14;
-          if ((int)uVar14 < (int)uVar6) {
-            uVar2 = uVar6;
+          numElem = uVar13;
+          if ((int)uVar13 < (int)uVar5) {
+            numElem = uVar5;
           }
-          hkArrayUtil::_reserve(phVar5,&local_a8,uVar2,1);
+          hkArrayUtil::_reserve(phVar4,&local_a8,numElem,1);
         }
-        if (0 < (int)(uVar14 - local_a0)) {
-          puVar13 = (undefined1 *)((longlong)(int)local_a0 + (longlong)local_a8);
-          for (lVar8 = (longlong)(int)(uVar14 - local_a0); lVar8 != 0; lVar8 = lVar8 + -1) {
-            *puVar13 = 0;
-            puVar13 = puVar13 + 1;
+        if (0 < (int)(uVar13 - local_a0)) {
+          puVar12 = (undefined1 *)((longlong)(int)local_a0 + (longlong)local_a8);
+          for (lVar7 = (longlong)(int)(uVar13 - local_a0); lVar7 != 0; lVar7 = lVar7 + -1) {
+            *puVar12 = 0;
+            puVar12 = puVar12 + 1;
           }
         }
         local_88 = 0;
-        local_a0 = uVar14;
+        local_a0 = uVar13;
         if (0 < local_78) {
           local_38 = 0;
-          uVar15 = uVar10;
-          uVar14 = local_90;
-          iVar7 = local_78;
+          uVar14 = uVar9;
+          uVar13 = local_90;
+          iVar6 = local_78;
           do {
-            uVar6 = (uint)uVar10;
-            if (*(int *)((longlong)local_80 + uVar15) <= iVar16) {
-              iVar12 = 0;
-              lVar11 = 0;
-              lVar8 = *(longlong *)((longlong)local_70 + local_38);
-              if (0 < (int)uVar14) {
+            uVar5 = (uint)uVar9;
+            if (*(int *)((longlong)local_80 + uVar14) <= iVar15) {
+              iVar11 = 0;
+              lVar10 = 0;
+              lVar7 = *(longlong *)((longlong)local_70 + local_38);
+              if (0 < (int)uVar13) {
                 do {
-                  if (*(char *)((longlong)local_a8 + lVar11) == '\0') {
-                    lVar9 = 0;
-                    lVar1 = *(longlong *)((longlong)local_98 + lVar11 * 8);
-                    iVar16 = *(int *)(lVar8 + 0x30);
-                    if (0 < iVar16) {
-                      piVar4 = *(int **)(lVar8 + 0x28);
+                  if (*(char *)((longlong)local_a8 + lVar10) == '\0') {
+                    lVar8 = 0;
+                    lVar1 = *(longlong *)((longlong)local_98 + lVar10 * 8);
+                    iVar15 = *(int *)(lVar7 + 0x30);
+                    if (0 < iVar15) {
+                      piVar3 = *(int **)(lVar7 + 0x28);
                       do {
-                        if ((*piVar4 == *(int *)(lVar1 + 0x48)) &&
-                           ((*(byte *)(piVar4 + 1) & 2) != 0)) {
-                          *(undefined1 *)((longlong)local_a8 + lVar11) = 1;
-                          phVar5 = hkMemHeapAllocator();
-                          uVar14 = *(uint *)&param_4->field_0x8;
-                          if (uVar14 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-                            hkArrayUtil::_reserveMore(phVar5,param_4,8);
-                            uVar14 = *(uint *)&param_4->field_0x8;
+                        if ((*piVar3 == *(int *)(lVar1 + 0x48)) &&
+                           ((*(byte *)(piVar3 + 1) & 2) != 0)) {
+                          *(undefined1 *)((longlong)local_a8 + lVar10) = 1;
+                          phVar4 = hkMemHeapAllocator();
+                          uVar13 = *(uint *)&transitionConstraintsOut->field_0x8;
+                          if (uVar13 == (*(uint *)&transitionConstraintsOut->field_0xc & 0x3fffffff)
+                             ) {
+                            hkArrayUtil::_reserveMore(phVar4,transitionConstraintsOut,8);
+                            uVar13 = *(uint *)&transitionConstraintsOut->field_0x8;
                           }
-                          *(longlong *)(*(longlong *)param_4 + (longlong)(int)uVar14 * 8) = lVar1;
-                          *(int *)&param_4->field_0x8 = *(int *)&param_4->field_0x8 + 1;
-                          uVar14 = local_90;
+                          *(longlong *)
+                           (*(longlong *)transitionConstraintsOut + (longlong)(int)uVar13 * 8) =
+                               lVar1;
+                          *(int *)&transitionConstraintsOut->field_0x8 =
+                               *(int *)&transitionConstraintsOut->field_0x8 + 1;
+                          uVar13 = local_90;
                           break;
                         }
-                        lVar9 = lVar9 + 1;
-                        piVar4 = piVar4 + 4;
-                      } while (lVar9 < iVar16);
+                        lVar8 = lVar8 + 1;
+                        piVar3 = piVar3 + 4;
+                      } while (lVar8 < iVar15);
                     }
                   }
-                  iVar12 = iVar12 + 1;
-                  lVar11 = lVar11 + 1;
-                  iVar16 = local_50;
-                  uVar6 = local_88;
-                  iVar7 = local_78;
-                } while (iVar12 < (int)uVar14);
+                  iVar11 = iVar11 + 1;
+                  lVar10 = lVar10 + 1;
+                  iVar15 = local_50;
+                  uVar5 = local_88;
+                  iVar6 = local_78;
+                } while (iVar11 < (int)uVar13);
               }
             }
-            local_88 = uVar6 + 1;
-            uVar10 = (ulonglong)local_88;
+            local_88 = uVar5 + 1;
+            uVar9 = (ulonglong)local_88;
             local_38 = local_38 + 8;
-            uVar15 = uVar15 + 4;
-          } while ((int)local_88 < iVar7);
+            uVar14 = uVar14 + 4;
+          } while ((int)local_88 < iVar6);
         }
-        bVar3 = 0 < *(int *)&param_4->field_0x8;
-        phVar5 = hkMemHeapAllocator();
+        bVar2 = 0 < *(int *)&transitionConstraintsOut->field_0x8;
+        phVar4 = hkMemHeapAllocator();
         local_a0 = 0;
         if (-1 < (int)local_9c) {
-          hkMemoryAllocator::bufFree2(phVar5,local_a8,1,local_9c & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar4,local_a8,1,local_9c & 0x3fffffff);
         }
         local_a8 = (void *)0x0;
         local_9c = 0x80000000;
       }
       else {
-        bVar3 = false;
+        bVar2 = false;
       }
-      phVar5 = hkMemHeapAllocator();
+      phVar4 = hkMemHeapAllocator();
       local_78 = 0;
       if (-1 < (int)local_74) {
-        hkMemoryAllocator::bufFree2(phVar5,local_80,4,local_74 & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar4,local_80,4,local_74 & 0x3fffffff);
       }
       local_80 = (void *)0x0;
       local_74 = 0x80000000;
-      phVar5 = hkMemHeapAllocator();
+      phVar4 = hkMemHeapAllocator();
       local_68 = 0;
       if (-1 < (int)local_64) {
-        hkMemoryAllocator::bufFree2(phVar5,local_70,8,local_64 & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar4,local_70,8,local_64 & 0x3fffffff);
       }
       local_70 = (void *)0x0;
       local_64 = 0x80000000;
     }
-    phVar5 = hkMemHeapAllocator();
+    phVar4 = hkMemHeapAllocator();
     local_90 = 0;
     if (-1 < (int)local_8c) {
-      hkMemoryAllocator::bufFree2(phVar5,local_98,8,local_8c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar4,local_98,8,local_8c & 0x3fffffff);
     }
     local_98 = (void *)0x0;
     local_8c = 0x80000000;
   }
   else {
-    bVar3 = false;
+    bVar2 = false;
   }
-  phVar5 = hkMemHeapAllocator();
+  phVar4 = hkMemHeapAllocator();
   local_58 = 0;
   if (-1 < (int)local_54) {
-    hkMemoryAllocator::bufFree2(phVar5,local_60,4,local_54 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,local_60,4,local_54 & 0x3fffffff);
   }
   local_60 = (int *)0x0;
   local_54 = 0x80000000;
-  phVar5 = hkMemHeapAllocator();
+  phVar4 = hkMemHeapAllocator();
   local_40 = 0;
   if (-1 < (int)local_3c) {
-    hkMemoryAllocator::bufFree2(phVar5,local_48,8,local_3c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,local_48,8,local_3c & 0x3fffffff);
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -3591,7 +3629,8 @@ hclSimClothUtils::getTransitionConstraintsUsedForAnimation
 
 bool __cdecl
 hclSimClothUtils::getActiveSimClothBufferIndices
-          (hclClothData *param_1,uint param_2,hkArray<int,hkContainerHeapAllocator> *param_3)
+          (hclClothData *clothData,uint stateId,
+          hkArray<int,hkContainerHeapAllocator> *simBufferIndices)
 
 {
   int iVar1;
@@ -3603,35 +3642,35 @@ hclSimClothUtils::getActiveSimClothBufferIndices
   int *piVar7;
   int iVar8;
   
-  lVar5 = *(longlong *)(*(longlong *)&param_1->m_clothStateDatas + (longlong)(int)param_2 * 8);
+  lVar5 = *(longlong *)(*(longlong *)&clothData->m_clothStateDatas + (longlong)(int)stateId * 8);
   piVar7 = *(int **)(lVar5 + 0x30);
   piVar6 = piVar7 + (longlong)*(int *)(lVar5 + 0x38) * 4;
   for (; piVar7 != piVar6; piVar7 = piVar7 + 4) {
     iVar1 = *piVar7;
-    if (*(int *)(*(longlong *)(*(longlong *)&param_1->m_bufferDefinitions + (longlong)iVar1 * 8) +
+    if (*(int *)(*(longlong *)(*(longlong *)&clothData->m_bufferDefinitions + (longlong)iVar1 * 8) +
                 0x20) == 1) {
       phVar2 = hkMemHeapAllocator();
-      uVar4 = *(uint *)&param_3->field_0x8;
-      if (uVar4 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar2,param_3,4);
-        uVar4 = *(uint *)&param_3->field_0x8;
+      uVar4 = *(uint *)&simBufferIndices->field_0x8;
+      if (uVar4 == (*(uint *)&simBufferIndices->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar2,simBufferIndices,4);
+        uVar4 = *(uint *)&simBufferIndices->field_0x8;
       }
-      *(int *)(*(longlong *)param_3 + (longlong)(int)uVar4 * 4) = iVar1;
-      *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+      *(int *)(*(longlong *)simBufferIndices + (longlong)(int)uVar4 * 4) = iVar1;
+      *(int *)&simBufferIndices->field_0x8 = *(int *)&simBufferIndices->field_0x8 + 1;
     }
   }
   piVar6 = *(int **)(lVar5 + 0x50);
   piVar7 = piVar6 + *(int *)(lVar5 + 0x58);
   do {
     if (piVar6 == piVar7) {
-      return 0 < *(int *)&param_3->field_0x8;
+      return 0 < *(int *)&simBufferIndices->field_0x8;
     }
-    iVar1 = getSimClothBufferIndex(param_1,*piVar6,HCL_BUFFER_TYPE_CLOTH_CURRENT_POSITIONS);
+    iVar1 = getSimClothBufferIndex(clothData,*piVar6,HCL_BUFFER_TYPE_CLOTH_CURRENT_POSITIONS);
     if (-1 < iVar1) {
       iVar8 = 0;
       lVar5 = 0;
-      if (0 < *(int *)&param_3->field_0x8) {
-        piVar3 = *(int **)param_3;
+      if (0 < *(int *)&simBufferIndices->field_0x8) {
+        piVar3 = *(int **)simBufferIndices;
         do {
           if (*piVar3 == iVar1) {
             if (-1 < iVar8) goto LAB_142c883b2;
@@ -3640,16 +3679,16 @@ hclSimClothUtils::getActiveSimClothBufferIndices
           iVar8 = iVar8 + 1;
           lVar5 = lVar5 + 1;
           piVar3 = piVar3 + 1;
-        } while (lVar5 < *(int *)&param_3->field_0x8);
+        } while (lVar5 < *(int *)&simBufferIndices->field_0x8);
       }
       phVar2 = hkMemHeapAllocator();
-      uVar4 = *(uint *)&param_3->field_0x8;
-      if (uVar4 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar2,param_3,4);
-        uVar4 = *(uint *)&param_3->field_0x8;
+      uVar4 = *(uint *)&simBufferIndices->field_0x8;
+      if (uVar4 == (*(uint *)&simBufferIndices->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar2,simBufferIndices,4);
+        uVar4 = *(uint *)&simBufferIndices->field_0x8;
       }
-      *(int *)(*(longlong *)param_3 + (longlong)(int)uVar4 * 4) = iVar1;
-      *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+      *(int *)(*(longlong *)simBufferIndices + (longlong)(int)uVar4 * 4) = iVar1;
+      *(int *)&simBufferIndices->field_0x8 = *(int *)&simBufferIndices->field_0x8 + 1;
     }
 LAB_142c883b2:
     piVar6 = piVar6 + 1;
@@ -3661,8 +3700,8 @@ LAB_142c883b2:
 
 bool __cdecl
 hclSimClothUtils::getActiveSimClothBuffers
-          (hclClothInstance *param_1,uint param_2,hkLocalArray<int> *param_3,
-          hkLocalArray<hclBuffer_const_*> *param_4)
+          (hclClothInstance *cloth,uint stateId,hkLocalArray<int> *simClothIndicesOut,
+          hkLocalArray<hclBuffer_const_*> *buffersOut)
 
 {
   longlong lVar1;
@@ -3681,7 +3720,7 @@ hclSimClothUtils::getActiveSimClothBuffers
   local_20 = 0;
   local_1c = 0x80000000;
   getActiveSimClothBufferIndices
-            (param_1->m_clothData,param_2,(hkArray<int,hkContainerHeapAllocator> *)&local_28);
+            (cloth->m_clothData,stateId,(hkArray<int,hkContainerHeapAllocator> *)&local_28);
   iVar6 = 0;
   if (0 < local_20) {
     lVar8 = 0;
@@ -3689,37 +3728,37 @@ hclSimClothUtils::getActiveSimClothBuffers
     do {
       lVar1 = (longlong)*(int *)(lVar8 + (longlong)local_28) * 8;
       lVar3 = *(longlong *)
-               (*(longlong *)&param_1->m_buffers +
-               (longlong)*(int *)(*(longlong *)(lVar1 + *(longlong *)&param_1->m_buffers) + 0x110) *
-               8);
+               (*(longlong *)&cloth->m_buffers +
+               (longlong)*(int *)(*(longlong *)(lVar1 + *(longlong *)&cloth->m_buffers) + 0x110) * 8
+               );
       if ((((*(longlong *)(lVar3 + 0x18) != 0) && (*(longlong *)(lVar3 + 0x30) != 0)) &&
           (*(int *)(lVar3 + 0x20) != 0)) && (*(int *)(lVar3 + 0x38) != 0)) {
         uVar2 = *(undefined4 *)
-                 (*(longlong *)(*(longlong *)&param_1->m_clothData->m_bufferDefinitions + lVar1) +
+                 (*(longlong *)(*(longlong *)&cloth->m_clothData->m_bufferDefinitions + lVar1) +
                  0x24);
         phVar4 = hkMemHeapAllocator();
-        uVar5 = (uint)param_3->_padding_;
-        if (uVar5 == (*(uint *)((longlong)&param_3->_padding_ + 4) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar4,param_3,4);
-          uVar5 = (uint)param_3->_padding_;
+        uVar5 = (uint)simClothIndicesOut->_padding_;
+        if (uVar5 == (*(uint *)((longlong)&simClothIndicesOut->_padding_ + 4) & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar4,simClothIndicesOut,4);
+          uVar5 = (uint)simClothIndicesOut->_padding_;
         }
-        *(undefined4 *)(param_3->_padding_ + (longlong)(int)uVar5 * 4) = uVar2;
-        *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 1;
+        *(undefined4 *)(simClothIndicesOut->_padding_ + (longlong)(int)uVar5 * 4) = uVar2;
+        *(int *)&simClothIndicesOut->_padding_ = (int)simClothIndicesOut->_padding_ + 1;
         phVar4 = hkMemHeapAllocator();
-        uVar5 = (uint)param_4->_padding_;
-        if (uVar5 == (*(uint *)((longlong)&param_4->_padding_ + 4) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar4,param_4,8);
-          uVar5 = (uint)param_4->_padding_;
+        uVar5 = (uint)buffersOut->_padding_;
+        if (uVar5 == (*(uint *)((longlong)&buffersOut->_padding_ + 4) & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar4,buffersOut,8);
+          uVar5 = (uint)buffersOut->_padding_;
         }
-        *(longlong *)(param_4->_padding_ + (longlong)(int)uVar5 * 8) = lVar3;
-        *(int *)&param_4->_padding_ = (int)param_4->_padding_ + 1;
+        *(longlong *)(buffersOut->_padding_ + (longlong)(int)uVar5 * 8) = lVar3;
+        *(int *)&buffersOut->_padding_ = (int)buffersOut->_padding_ + 1;
         iVar7 = local_20;
       }
       iVar6 = iVar6 + 1;
       lVar8 = lVar8 + 4;
     } while (iVar6 < iVar7);
   }
-  lVar8 = param_3->_padding_;
+  lVar8 = simClothIndicesOut->_padding_;
   phVar4 = hkMemHeapAllocator();
   local_20 = 0;
   if (-1 < (int)local_1c) {

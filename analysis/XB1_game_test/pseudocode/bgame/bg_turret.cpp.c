@@ -17,18 +17,18 @@
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl BG_Turret_HasPmoveMovement(WeaponDef *param_1)
+bool __cdecl BG_Turret_HasPmoveMovement(WeaponDef *weapDef)
 
 {
-  if (param_1 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  if (param_1->weapClass != WEAPCLASS_TURRET) {
+  if (weapDef->weapClass != WEAPCLASS_TURRET) {
     return false;
   }
-  return 1 < param_1->turret3pAnimType - TURRET_3PANIM_MOUNTED_INPLACE;
+  return 1 < weapDef->turret3pAnimType - TURRET_3PANIM_MOUNTED_INPLACE;
 }
 
 
@@ -67,7 +67,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl BG_Turret_HasPmoveMovement(BgWeaponMap *param_1,playerState_s *param_2)
+bool __cdecl BG_Turret_HasPmoveMovement(BgWeaponMap *weaponMap,playerState_s *ps)
 
 {
   ushort uVar1;
@@ -76,12 +76,12 @@ bool __cdecl BG_Turret_HasPmoveMovement(BgWeaponMap *param_1,playerState_s *para
   Weapon *pWVar4;
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -90,20 +90,19 @@ bool __cdecl BG_Turret_HasPmoveMovement(BgWeaponMap *param_1,playerState_s *para
   if (!bVar3) {
     return false;
   }
-  pWVar4 = BG_GetViewmodelWeapon(param_1,param_2);
-  if (param_2 == (playerState_s *)0x0) {
+  pWVar4 = BG_GetViewmodelWeapon(weaponMap,ps);
+  if (ps == (playerState_s *)0x0) {
     this = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)0x728;
   }
   else {
-    this = &(param_2->weapCommon).weapFlags;
+    this = &(ps->weapCommon).weapFlags;
     bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
             ::TestFlagInternal(this,ACTIVE,0x22);
     if (bVar3) goto LAB_1403228e1;
   }
-  if (((param_2 != (playerState_s *)0x0) &&
+  if (((ps != (playerState_s *)0x0) &&
       (bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-               ::TestFlagInternal(this,ACTIVE,0x11), !bVar3)) && (param_2 != (playerState_s *)0x0))
-  {
+               ::TestFlagInternal(this,ACTIVE,0x11), !bVar3)) && (ps != (playerState_s *)0x0)) {
     GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
     TestFlagInternal(this,ACTIVE,0x1b);
   }
@@ -152,7 +151,8 @@ LAB_1403228e1:
 
 void __cdecl
 BG_Turret_UpdateAnimParams
-          (characterInfo_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+          (characterInfo_t *ci,vec3_t *playerOrigin,vec3_t *playerAngles,vec3_t *turretOrigin,
+          vec3_t *turretAngles)
 
 {
   undefined1 auVar1 [16];
@@ -162,17 +162,17 @@ BG_Turret_UpdateAnimParams
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x3d,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  AnglesSubtract(param_3,param_5,&local_38);
+  AnglesSubtract(playerAngles,turretAngles,&local_38);
   auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(local_38.v[0] * 0.0027777778 + 0.5)),1);
-  (param_1->turretPlayerAngles).v[0] = (local_38.v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
+  (ci->turretPlayerAngles).v[0] = (local_38.v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
   fVar2 = AngleNormalize360(local_38.v[1]);
-  (param_1->turretPlayerAngles).v[1] = fVar2;
-  param_1->turretPlayerHeight = param_2->v[2] - param_4->v[2];
+  (ci->turretPlayerAngles).v[1] = fVar2;
+  ci->turretPlayerHeight = playerOrigin->v[2] - turretOrigin->v[2];
   return;
 }
 
@@ -189,7 +189,8 @@ BG_Turret_UpdateAnimParams
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_Turret_ApplyVelocity(pmove_t *param_1,pml_t *param_2,vec3_t *param_3)
+void __cdecl
+PM_Turret_ApplyVelocity(pmove_t *pm,pml_t *pml,vec3_t *inOutAppliedInstantaneousVelocity)
 
 {
   float fVar1;
@@ -200,30 +201,33 @@ void __cdecl PM_Turret_ApplyVelocity(pmove_t *param_1,pml_t *param_2,vec3_t *par
   float fVar6;
   float fVar7;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if ((0.001 <= param_2->frametime) && (param_2->applyTurretVelocity != false)) {
-    ppVar5 = param_1->ps;
-    fVar1 = (param_2->turretTargetOrigin).v[1];
-    fVar7 = 1.0 / param_2->frametime;
+  if ((0.001 <= pml->frametime) && (pml->applyTurretVelocity != false)) {
+    ppVar5 = pm->ps;
+    fVar1 = (pml->turretTargetOrigin).v[1];
+    fVar7 = 1.0 / pml->frametime;
     fVar2 = (ppVar5->origin).v[1];
     fVar3 = (ppVar5->origin).v[2];
-    fVar6 = ((param_2->turretTargetOrigin).v[0] - (ppVar5->origin).v[0]) * fVar7 + param_3->v[0];
-    fVar4 = (param_2->turretTargetOrigin).v[2];
-    param_3->v[0] = fVar6;
-    param_3->v[1] = (fVar1 - fVar2) * fVar7 + param_3->v[1];
-    param_3->v[2] = (fVar4 - fVar3) * fVar7 + param_3->v[2];
+    fVar6 = ((pml->turretTargetOrigin).v[0] - (ppVar5->origin).v[0]) * fVar7 +
+            inOutAppliedInstantaneousVelocity->v[0];
+    fVar4 = (pml->turretTargetOrigin).v[2];
+    inOutAppliedInstantaneousVelocity->v[0] = fVar6;
+    inOutAppliedInstantaneousVelocity->v[1] =
+         (fVar1 - fVar2) * fVar7 + inOutAppliedInstantaneousVelocity->v[1];
+    inOutAppliedInstantaneousVelocity->v[2] =
+         (fVar4 - fVar3) * fVar7 + inOutAppliedInstantaneousVelocity->v[2];
     (ppVar5->velocity).v[0] = fVar6 + (ppVar5->velocity).v[0];
-    (ppVar5->velocity).v[1] = (ppVar5->velocity).v[1] + param_3->v[1];
-    (ppVar5->velocity).v[2] = (ppVar5->velocity).v[2] + param_3->v[2];
+    (ppVar5->velocity).v[1] = (ppVar5->velocity).v[1] + inOutAppliedInstantaneousVelocity->v[1];
+    (ppVar5->velocity).v[2] = (ppVar5->velocity).v[2] + inOutAppliedInstantaneousVelocity->v[2];
   }
   return;
 }
@@ -245,105 +249,105 @@ void __cdecl PM_Turret_ApplyVelocity(pmove_t *param_1,pml_t *param_2,vec3_t *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-entityState_t * __cdecl BG_Turret_GetTurretEntityState(pmove_t *param_1,bool *param_2)
+entityState_t * __cdecl BG_Turret_GetTurretEntityState(pmove_t *pm,bool *isUsingRemoteTurret)
 
 {
   short sVar1;
-  playerState_s *ppVar2;
+  playerState_s *ps;
   GHandler *this;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  char cVar5;
-  centity_t *pcVar6;
-  entityState_t *peVar7;
-  char *pcVar8;
-  int iVar9;
-  char *pcVar10;
+  char cVar4;
+  centity_t *pcVar5;
+  entityState_t *peVar6;
+  char *fmt;
+  int line;
+  char *expr;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar3 = BG_IsTurretActive(ppVar2);
-  if ((bVar3) && (ppVar2->viewlocked_entNum != 0x7ff)) {
-    bVar3 = true;
+  bVar2 = BG_IsTurretActive(ps);
+  if ((bVar2) && (ps->viewlocked_entNum != 0x7ff)) {
+    bVar2 = true;
   }
   else {
-    bVar3 = false;
+    bVar2 = false;
   }
-  if (ppVar2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x959,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar4 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&ppVar2->otherFlags,ACTIVE,0x18);
-  if (bVar4) {
-    bVar4 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
-    if (!bVar4) {
+  bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0x18);
+  if (bVar3) {
+    bVar3 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
+    if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x95c,
                          ASSERT_TYPE_ASSERT,
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TURRET_REMOTE_CONTROL ))"
                          ,"%s");
     }
-    if (ppVar2->remoteTurretEnt == 0x7ff) goto LAB_140322591;
-    bVar4 = true;
+    if (ps->remoteTurretEnt == 0x7ff) goto LAB_140322591;
+    bVar3 = true;
   }
   else {
 LAB_140322591:
-    bVar4 = false;
+    bVar3 = false;
   }
-  *param_2 = bVar4;
-  if (bVar3) {
-    sVar1 = ppVar2->viewlocked_entNum;
-    this = (GHandler *)param_1->m_bgHandler;
-    cVar5 = (**(code **)((longlong)*this + 0x1b8))(this);
-    if (cVar5 == '\0') {
-      peVar7 = GHandler::GetEntityState(this,(int)sVar1);
+  *isUsingRemoteTurret = bVar3;
+  if (bVar2) {
+    sVar1 = ps->viewlocked_entNum;
+    this = (GHandler *)pm->m_bgHandler;
+    cVar4 = (**(code **)((longlong)*this + 0x1b8))(this);
+    if (cVar4 == '\0') {
+      peVar6 = GHandler::GetEntityState(this,(int)sVar1);
     }
     else {
-      pcVar6 = CG_GetEntity(*(LocalClientNum_t *)(this + 1),(int)sVar1);
-      if (pcVar6 == (centity_t *)0x0) {
-        peVar7 = (entityState_t *)0x0;
+      pcVar5 = CG_GetEntity(*(LocalClientNum_t *)(this + 1),(int)sVar1);
+      if (pcVar5 == (centity_t *)0x0) {
+        peVar6 = (entityState_t *)0x0;
       }
       else {
-        peVar7 = &pcVar6->nextState;
+        peVar6 = &pcVar5->nextState;
       }
     }
-    if (peVar7->eType != ET_TURRET) {
-      pcVar10 = "(turretEntState->eType == ET_TURRET)";
-      iVar9 = 0xa0;
-      pcVar8 = "%s\n\tPM_UpdateTurretFire: unexpected turret entity type %i";
+    if (peVar6->eType != ET_TURRET) {
+      expr = "(turretEntState->eType == ET_TURRET)";
+      line = 0xa0;
+      fmt = "%s\n\tPM_UpdateTurretFire: unexpected turret entity type %i";
 LAB_14032266d:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",iVar9,
-                         ASSERT_TYPE_ASSERT,pcVar10,pcVar8);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",line,
+                         ASSERT_TYPE_ASSERT,expr,fmt);
     }
   }
   else {
-    if (bVar4 == false) {
+    if (bVar3 == false) {
       return (entityState_t *)0x0;
     }
-    peVar7 = BG_GetEntityState(param_1->m_bgHandler,(int)ppVar2->remoteTurretEnt);
-    if (((peVar7->eType - ET_TURRET & 0xfffc) != 0) || (peVar7->eType == ET_PLANE)) {
-      pcVar10 = "(turretEntState->eType == ET_TURRET || BG_IsVehicleEntity( turretEntState ))";
-      iVar9 = 0xa5;
-      pcVar8 = "%s\n\tPM_UpdateTurretFire: unexpected remote turret entity type %i";
+    peVar6 = BG_GetEntityState(pm->m_bgHandler,(int)ps->remoteTurretEnt);
+    if (((peVar6->eType - ET_TURRET & 0xfffc) != 0) || (peVar6->eType == ET_PLANE)) {
+      expr = "(turretEntState->eType == ET_TURRET || BG_IsVehicleEntity( turretEntState ))";
+      line = 0xa5;
+      fmt = "%s\n\tPM_UpdateTurretFire: unexpected remote turret entity type %i";
       goto LAB_14032266d;
     }
   }
-  if (peVar7->eType != ET_TURRET) {
+  if (peVar6->eType != ET_TURRET) {
     return (entityState_t *)0x0;
   }
-  return peVar7;
+  return peVar6;
 }
 
 
@@ -362,7 +366,7 @@ LAB_14032266d:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "WeaponAnimNumber": Some values do not have unique names */
 
-void __cdecl PM_Turret_UpdateFire(pmove_t *param_1,pml_t *param_2,bool param_3)
+void __cdecl PM_Turret_UpdateFire(pmove_t *pm,pml_t *pml,bool isUsingTurretViewarms)
 
 {
   uint uVar1;
@@ -372,8 +376,8 @@ void __cdecl PM_Turret_UpdateFire(pmove_t *param_1,pml_t *param_2,bool param_3)
   weapFireType_t wVar5;
   int iVar6;
   entityState_t *peVar7;
-  Weapon *pWVar8;
-  int iVar9;
+  Weapon *r_weapon;
+  int iVar8;
   bool local_res8 [8];
   uint local_res20 [2];
   bool local_58;
@@ -383,36 +387,36 @@ void __cdecl PM_Turret_UpdateFire(pmove_t *param_1,pml_t *param_2,bool param_3)
   int local_4c;
   Weapon *local_48;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
+  ppVar2 = pm->ps;
   if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   local_res20[0] = local_res20[0] & 0xffffff00;
-  peVar7 = BG_Turret_GetTurretEntityState(param_1,(bool *)local_res20);
+  peVar7 = BG_Turret_GetTurretEntityState(pm,(bool *)local_res20);
   if (peVar7 == (entityState_t *)0x0) {
     return;
   }
-  if (param_1->weaponMap == (BgWeaponMap *)0x0) {
+  if (pm->weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  pWVar8 = BgWeaponMap::GetWeapon
-                     (param_1->weaponMap,(BgWeaponHandle)(peVar7->weaponHandle).m_mapEntryId);
+  r_weapon = BgWeaponMap::GetWeapon
+                       (pm->weaponMap,(BgWeaponHandle)(peVar7->weaponHandle).m_mapEntryId);
   bVar4 = peVar7->inAltWeaponMode;
-  local_48 = pWVar8;
-  PM_Weapon_GetFireButtonPressedState(param_1,pWVar8,WEAPON_HAND_DEFAULT,&local_58,local_res8);
-  BG_GetFireTime(param_1->weaponMap,ppVar2,pWVar8,bVar4,false,0,&local_54,&local_50);
+  local_48 = r_weapon;
+  PM_Weapon_GetFireButtonPressedState(pm,r_weapon,WEAPON_HAND_DEFAULT,&local_58,local_res8);
+  BG_GetFireTime(pm->weaponMap,ppVar2,r_weapon,bVar4,false,0,&local_54,&local_50);
   local_57 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
              ::TestFlagInternal(&ppVar2->otherFlags,ACTIVE,0x17);
-  iVar9 = local_54 + ppVar2->turretLastFireTime;
+  iVar8 = local_54 + ppVar2->turretLastFireTime;
   bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0x10);
   uVar1 = (peVar7->lerp).u.coverWall.coverGrid[5];
@@ -420,8 +424,8 @@ void __cdecl PM_Turret_UpdateFire(pmove_t *param_1,pml_t *param_2,bool param_3)
 LAB_140323d29:
     bVar4 = false;
 LAB_140323d2c:
-    if ((local_res8[0] != false) &&
-       ((param_1->cmd).serverTime < ppVar2->turretLastFireTime + local_54)) {
+    if ((local_res8[0] != false) && ((pm->cmd).serverTime < ppVar2->turretLastFireTime + local_54))
+    {
       bVar3 = true;
       goto LAB_140323dbc;
     }
@@ -442,14 +446,14 @@ LAB_140323d2c:
     wVar5 = BG_GetWeaponFireType(local_48,false);
     if ((wVar5 == WEAPON_FIRETYPE_SINGLESHOT) && (local_58 != false)) goto LAB_140323d2c;
     if (local_res8[0] != false) {
-      iVar6 = (param_1->cmd).serverTime;
-      if (iVar9 <= iVar6) {
+      iVar6 = (pm->cmd).serverTime;
+      if (iVar8 <= iVar6) {
         BG_AddPredictableEventToPlayerstate
-                  (EV_SV_FIRE_TURRET,(int)peVar7->number,iVar6,param_1->weaponMap,ppVar2);
+                  (EV_SV_FIRE_TURRET,(int)peVar7->number,iVar6,pm->weaponMap,ppVar2);
         GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
         SetFlagInternal(&ppVar2->otherFlags,ACTIVE,0x17);
         bVar4 = true;
-        ppVar2->turretLastFireTime = (param_1->cmd).serverTime;
+        ppVar2->turretLastFireTime = (pm->cmd).serverTime;
       }
       goto LAB_140323d2c;
     }
@@ -458,12 +462,11 @@ LAB_140323d2c:
 LAB_140323dbc:
   if ((local_57 != '\0') && (!bVar3)) {
     BG_AddPredictableEventToPlayerstate
-              (EV_SV_FIRE_TURRET_END,(int)peVar7->number,(param_1->cmd).serverTime,
-               param_1->weaponMap,ppVar2);
+              (EV_SV_FIRE_TURRET_END,(int)peVar7->number,(pm->cmd).serverTime,pm->weaponMap,ppVar2);
     GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
     ClearFlagInternal(&ppVar2->otherFlags,ACTIVE,0x17);
   }
-  if (!param_3) {
+  if (!isUsingTurretViewarms) {
     return;
   }
   if (local_res20[0]._0_1_ != false) {
@@ -471,23 +474,23 @@ LAB_140323dbc:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0xfb,
                        ASSERT_TYPE_ASSERT,"(!isUsingRemoteTurret)","%s");
   }
-  if (param_2 != (pml_t *)0x0) {
-    ppVar2 = param_1->ps;
+  if (pml != (pml_t *)0x0) {
+    ppVar2 = pm->ps;
     if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x6d,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    BG_GetFireTime(param_1->weaponMap,ppVar2,local_48,false,false,0,(int *)local_res20,&local_4c);
-    iVar6 = ppVar2->weapState[0].weaponTime - param_2->msec;
+    BG_GetFireTime(pm->weaponMap,ppVar2,local_48,false,false,0,(int *)local_res20,&local_4c);
+    iVar6 = ppVar2->weapState[0].weaponTime - pml->msec;
     uVar1 = ppVar2->weapState[0].weaponState;
-    iVar9 = 0;
+    iVar8 = 0;
     if (0 < iVar6) {
-      iVar9 = iVar6;
+      iVar8 = iVar6;
     }
-    ppVar2->weapState[0].weaponTime = iVar9;
+    ppVar2->weapState[0].weaponTime = iVar8;
     if (uVar1 - 1 < 5) {
-      if (0 < iVar9) {
+      if (0 < iVar8) {
         return;
       }
     }
@@ -498,14 +501,14 @@ LAB_140323dbc:
         PM_StartWeaponAnim(ppVar2,WEAP_ATTACK,WEAPON_HAND_DEFAULT);
         return;
       }
-      if ((param_1->cmd).serverTime < (int)(ppVar2->turretLastFireTime + local_res20[0])) {
+      if ((pm->cmd).serverTime < (int)(ppVar2->turretLastFireTime + local_res20[0])) {
         return;
       }
       if ((uVar1 < 0x3c) && ((0xc01000000000001U >> ((longlong)(int)uVar1 & 0x3fU) & 1) != 0)) {
         return;
       }
     }
-    PM_Weapon_Idle(param_1,WEAPON_HAND_DEFAULT);
+    PM_Weapon_Idle(pm,WEAPON_HAND_DEFAULT);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -535,7 +538,7 @@ LAB_140323dbc:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl PM_TurretMove(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_TurretMove(pmove_t *pm,pml_t *pml)
 
 {
   uint uVar1;
@@ -578,24 +581,24 @@ void __cdecl PM_TurretMove(pmove_t *param_1,pml_t *param_2)
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_268;
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x103,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x105,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar4 = param_1->ps;
+  ppVar4 = pm->ps;
   if (ppVar4 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x105,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   local_218[0] = false;
-  peVar11 = BG_Turret_GetTurretEntityState(param_1,local_218);
+  peVar11 = BG_Turret_GetTurretEntityState(pm,local_218);
   if (peVar11 == (entityState_t *)0x0) {
     return;
   }
@@ -620,24 +623,23 @@ void __cdecl PM_TurretMove(pmove_t *param_1,pml_t *param_2)
   local_1b8.boneInfo.boneList.m_usedSize = 0;
   local_1b8.boneInfo.boneList.m_maxSize = 0;
   BgAntiLag::GetEntityInfoAtTime
-            (param_1->antiLag,ppVar4->clientNum,(int)peVar11->number,1,(param_1->cmd).serverTime,
-             &local_1b8);
+            (pm->antiLag,ppVar4->clientNum,(int)peVar11->number,1,(pm->cmd).serverTime,&local_1b8);
   BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)&local_1b8,&local_200);
-  param_2->applyTurretVelocity = true;
+  pml->applyTurretVelocity = true;
   fVar13 = MSG_UnpackUnsignedFloat(ppVar4->turretOffset,200.0,6);
   uVar22 = 0x80000000;
   uVar24 = 0;
   uVar25 = 0;
   uVar26 = 0;
   fVar13 = -fVar13;
-  (param_2->turretTargetOrigin).v[0] = fVar13 * local_210.v[0] + local_200.v[0];
-  (param_2->turretTargetOrigin).v[1] = fVar13 * local_210.v[1] + local_200.v[1];
-  (param_2->turretTargetOrigin).v[2] = fVar13 * local_210.v[2] + local_200.v[2];
-  (param_2->turretTargetOrigin).v[2] = (ppVar4->origin).v[2];
+  (pml->turretTargetOrigin).v[0] = fVar13 * local_210.v[0] + local_200.v[0];
+  (pml->turretTargetOrigin).v[1] = fVar13 * local_210.v[1] + local_200.v[1];
+  (pml->turretTargetOrigin).v[2] = fVar13 * local_210.v[2] + local_200.v[2];
+  (pml->turretTargetOrigin).v[2] = (ppVar4->origin).v[2];
   fVar13 = (ppVar4->origin).v[0];
   fVar27 = (ppVar4->origin).v[1];
   fVar14 = (ppVar4->origin).v[2];
-  PM_UpdatePlayerCollision(param_1,param_2,1,1,0,true);
+  PM_UpdatePlayerCollision(pm,pml,1,1,0,true);
   pdVar9 = DCONST_DVARVEC2_turretMaxHeighOffset;
   fVar19 = (ppVar4->origin).v[2] - local_200.v[2];
   if (DCONST_DVARVEC2_turretMaxHeighOffset == (dvar_t *)0x0) {
@@ -654,38 +656,38 @@ void __cdecl PM_TurretMove(pmove_t *param_1,pml_t *param_2)
     fVar12 = (pdVar9->current).value;
     bVar10 = fVar19 < fVar12;
   }
-  if (((param_1->cmd).pitchmove == '\0') && ((param_1->cmd).yawmove == '\0')) {
+  if (((pm->cmd).pitchmove == '\0') && ((pm->cmd).yawmove == '\0')) {
     bVar8 = true;
   }
   else {
     bVar8 = false;
   }
   bVar7 = false;
-  if ((param_2->hadSlideContact != false) && (cVar3 = (param_1->cmd).yawmove, cVar3 != '\0')) {
-    uVar1 = *(uint *)((longlong)&param_2->right + 4);
-    uVar2 = *(uint *)((longlong)&param_2->right + 8);
-    if ((param_2->slideFirstContactNormal).v[2] < TURRET_MIN_WALL_NORMAL) {
+  if ((pml->hadSlideContact != false) && (cVar3 = (pm->cmd).yawmove, cVar3 != '\0')) {
+    uVar1 = *(uint *)((longlong)&pml->right + 4);
+    uVar2 = *(uint *)((longlong)&pml->right + 8);
+    if ((pml->slideFirstContactNormal).v[2] < TURRET_MIN_WALL_NORMAL) {
       auVar15._0_4_ = uVar1 ^ uVar22;
       auVar15._4_4_ = uVar24;
       auVar15._8_4_ = uVar25;
       auVar15._12_4_ = uVar26;
       auVar20 = vpcmpgtd_avx(ZEXT416((uint)(int)cVar3),ZEXT416(0));
       auVar20 = vblendvps_avx(auVar15,ZEXT416(uVar1),auVar20);
-      auVar17._0_4_ = *(uint *)&param_2->right ^ uVar22;
+      auVar17._0_4_ = *(uint *)&pml->right ^ uVar22;
       auVar17._4_4_ = uVar24;
       auVar17._8_4_ = uVar25;
       auVar17._12_4_ = uVar26;
       auVar15 = vpcmpgtd_avx(ZEXT416((uint)(int)cVar3),ZEXT416(0));
-      auVar15 = vblendvps_avx(auVar17,ZEXT416(*(uint *)&param_2->right),auVar15);
+      auVar15 = vblendvps_avx(auVar17,ZEXT416(*(uint *)&pml->right),auVar15);
       auVar16._0_4_ = uVar2 ^ uVar22;
       auVar16._4_4_ = uVar24;
       auVar16._8_4_ = uVar25;
       auVar16._12_4_ = uVar26;
       auVar17 = vpcmpgtd_avx(ZEXT416((uint)(int)cVar3),ZEXT416(0));
       auVar17 = vblendvps_avx(auVar16,ZEXT416(uVar2),auVar17);
-      if (auVar20._0_4_ * (param_2->slideFirstContactNormal).v[1] +
-          auVar15._0_4_ * (param_2->slideFirstContactNormal).v[0] +
-          auVar17._0_4_ * (param_2->slideFirstContactNormal).v[2] < fVar18) {
+      if (auVar20._0_4_ * (pml->slideFirstContactNormal).v[1] +
+          auVar15._0_4_ * (pml->slideFirstContactNormal).v[0] +
+          auVar17._0_4_ * (pml->slideFirstContactNormal).v[2] < fVar18) {
         bVar7 = true;
         goto LAB_140323477;
       }
@@ -700,20 +702,20 @@ LAB_140323477:
   local_1d0[0]._0_4_ = local_1e0.v[0];
   local_1d0[0]._4_4_ = local_1e0.v[1];
   BgTrace::LegacyPlayerTrace
-            (param_1->m_trace,param_1,&local_128,local_1d0,&local_1e0,&bounds_origin,
-             param_1->ps->clientNum,param_1->tracemask,true);
+            (pm->m_trace,pm,&local_128,local_1d0,&local_1e0,&bounds_origin,pm->ps->clientNum,
+             pm->tracemask,true);
   auVar20 = auVar21._0_16_;
   auVar15 = auVar28._0_16_;
   bVar5 = local_128.fraction == auVar21._0_4_;
   if (((bVar7) || (!bVar10 && fVar19 != fVar12)) || (bVar5)) {
     if (!bVar8) {
-      PM_AddEvent(param_1,EV_TURRET_BLOCKED_HINT);
+      PM_AddEvent(pm,EV_TURRET_BLOCKED_HINT);
       auVar20 = auVar21._0_16_;
       auVar15 = auVar28._0_16_;
     }
-    fVar19 = (param_2->slideFirstContactPos).v[0] - fVar13;
-    fVar12 = (param_2->slideFirstContactPos).v[1] - fVar27;
-    fVar6 = (param_2->slideFirstContactPos).v[2] - fVar14;
+    fVar19 = (pml->slideFirstContactPos).v[0] - fVar13;
+    fVar12 = (pml->slideFirstContactPos).v[1] - fVar27;
+    fVar6 = (pml->slideFirstContactPos).v[2] - fVar14;
     if ((!bVar7) ||
        (fVar19 * fVar19 + fVar12 * fVar12 + fVar6 * fVar6 <=
         TURRET_MIN_DIST_FOR_PREVIOUS_POSITION_SQ)) {
@@ -724,12 +726,12 @@ LAB_140323477:
       }
     }
     else {
-      (ppVar4->origin).v[0] = (param_2->slideFirstContactPos).v[0];
-      (ppVar4->origin).v[1] = (param_2->slideFirstContactPos).v[1];
-      (ppVar4->origin).v[2] = (param_2->slideFirstContactPos).v[2];
+      (ppVar4->origin).v[0] = (pml->slideFirstContactPos).v[0];
+      (ppVar4->origin).v[1] = (pml->slideFirstContactPos).v[1];
+      (ppVar4->origin).v[2] = (pml->slideFirstContactPos).v[2];
     }
   }
-  if ((param_1->cmd).yawmove != '\0') {
+  if ((pm->cmd).yawmove != '\0') {
     fVar13 = local_200.v[0] - (ppVar4->origin).v[0];
     fVar27 = local_200.v[1] - (ppVar4->origin).v[1];
     auVar17 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar27 * fVar27));
@@ -758,8 +760,8 @@ LAB_140323477:
     (ppVar4->viewangles).v[2] = fVar27;
     Vec3AngleNormalize180(&ppVar4->viewangles);
   }
-  param_2->applyTurretVelocity = false;
-  param_2->hadSlideContact = false;
+  pml->applyTurretVelocity = false;
+  pml->hadSlideContact = false;
   return;
 }
 
@@ -768,18 +770,18 @@ LAB_140323477:
 
 void __thiscall
 GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-::ClearFlagInternal(void *this,FlagMode param_1,uint param_2)
+::ClearFlagInternal(void *this,FlagMode modeValue,uint index)
 
 {
   uint *puVar1;
   
-  if (0x1f < param_2) {
+  if (0x1f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x10c,
                        ASSERT_TYPE_ASSERT,"(index < BIT_COUNT)","%s");
   }
-  puVar1 = (uint *)((longlong)this + (ulonglong)(param_2 >> 5) * 4);
-  *puVar1 = *puVar1 & ~(param_1 << ((byte)param_2 & 0x1f));
+  puVar1 = (uint *)((longlong)this + (ulonglong)(index >> 5) * 4);
+  *puVar1 = *puVar1 & ~(modeValue << ((byte)index & 0x1f));
   return;
 }
 
@@ -791,17 +793,17 @@ GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_E
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_Turret_ClearPlayerstateOwnedTurret(playerState_s *param_1)
+void __cdecl BG_Turret_ClearPlayerstateOwnedTurret(playerState_s *ps)
 
 {
   GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *this;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x17a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  this = &param_1->eFlags;
+  this = &ps->eFlags;
   if (this == (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
                *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -814,8 +816,8 @@ void __cdecl BG_Turret_ClearPlayerstateOwnedTurret(playerState_s *param_1)
   ::ClearFlagInternal(this,ACTIVE,6);
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::ClearFlagInternal(this,ACTIVE,7);
-  param_1->viewlocked_entNum = 0x7ff;
-  param_1->viewlocked = PLAYERVIEWLOCK_NONE;
+  ps->viewlocked_entNum = 0x7ff;
+  ps->viewlocked = PLAYERVIEWLOCK_NONE;
   return;
 }
 
@@ -827,24 +829,24 @@ void __cdecl BG_Turret_ClearPlayerstateOwnedTurret(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Turret_IsUsingNonRemoteTurret(playerState_s *param_1)
+bool __cdecl BG_Turret_IsUsingNonRemoteTurret(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x184,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_IsTurretActive(param_1);
+  bVar1 = BG_IsTurretActive(ps);
   if (bVar1) {
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x876,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (&param_1->eFlags ==
+    if (&ps->eFlags ==
         (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *)
         0x0) {
                     /* WARNING: Subroutine does not return */
@@ -852,7 +854,7 @@ bool __cdecl BG_Turret_IsUsingNonRemoteTurret(playerState_s *param_1)
                          ASSERT_TYPE_ASSERT,"(esFlags)","%s");
     }
     bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&param_1->eFlags,ACTIVE,7);
+            ::TestFlagInternal(&ps->eFlags,ACTIVE,7);
     if (!bVar1) {
       return true;
     }
@@ -876,24 +878,24 @@ bool __cdecl BG_Turret_IsUsingNonRemoteTurret(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Turret_IsUsingNonRemoteTurretAndUnlinked(playerState_s *param_1)
+bool __cdecl BG_Turret_IsUsingNonRemoteTurretAndUnlinked(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turret.cpp",0x18c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_IsTurretActive(param_1);
+  bVar1 = BG_IsTurretActive(ps);
   if (bVar1) {
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x876,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (&param_1->eFlags ==
+    if (&ps->eFlags ==
         (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *)
         0x0) {
                     /* WARNING: Subroutine does not return */
@@ -901,7 +903,7 @@ bool __cdecl BG_Turret_IsUsingNonRemoteTurretAndUnlinked(playerState_s *param_1)
                          ASSERT_TYPE_ASSERT,"(esFlags)","%s");
     }
     bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&param_1->eFlags,ACTIVE,7);
+            ::TestFlagInternal(&ps->eFlags,ACTIVE,7);
     if (bVar1) {
       bVar1 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
       if (!bVar1) {
@@ -913,12 +915,12 @@ bool __cdecl BG_Turret_IsUsingNonRemoteTurretAndUnlinked(playerState_s *param_1)
       }
     }
     else {
-      if (param_1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa6f,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if ((param_1->pm_type != 1) && (param_1->pm_type != 8)) {
+      if ((ps->pm_type != 1) && (ps->pm_type != 8)) {
         return true;
       }
     }
@@ -929,7 +931,7 @@ bool __cdecl BG_Turret_IsUsingNonRemoteTurretAndUnlinked(playerState_s *param_1)
 
 // 1403240B0  Vec3AngleNormalize180  (universal/com_math.h:1170)
 
-void __cdecl Vec3AngleNormalize180(vec3_t *param_1)
+void __cdecl Vec3AngleNormalize180(vec3_t *angles)
 
 {
   undefined1 auVar1 [16];
@@ -938,12 +940,12 @@ void __cdecl Vec3AngleNormalize180(vec3_t *param_1)
   
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  auVar1 = vroundss_avx(auVar3,ZEXT416((uint)(param_1->v[0] * 0.0027777778 + 0.5)),1);
-  auVar2 = vroundss_avx(auVar3,ZEXT416((uint)(param_1->v[1] * 0.0027777778 + 0.5)),1);
-  param_1->v[0] = (param_1->v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
-  auVar1 = vroundss_avx(auVar3,ZEXT416((uint)(param_1->v[2] * 0.0027777778 + 0.5)),1);
-  param_1->v[1] = (param_1->v[1] * 0.0027777778 - auVar2._0_4_) * 360.0;
-  param_1->v[2] = (param_1->v[2] * 0.0027777778 - auVar1._0_4_) * 360.0;
+  auVar1 = vroundss_avx(auVar3,ZEXT416((uint)(angles->v[0] * 0.0027777778 + 0.5)),1);
+  auVar2 = vroundss_avx(auVar3,ZEXT416((uint)(angles->v[1] * 0.0027777778 + 0.5)),1);
+  angles->v[0] = (angles->v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
+  auVar1 = vroundss_avx(auVar3,ZEXT416((uint)(angles->v[2] * 0.0027777778 + 0.5)),1);
+  angles->v[1] = (angles->v[1] * 0.0027777778 - auVar2._0_4_) * 360.0;
+  angles->v[2] = (angles->v[2] * 0.0027777778 - auVar1._0_4_) * 360.0;
   return;
 }
 
@@ -955,18 +957,18 @@ void __cdecl Vec3AngleNormalize180(vec3_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_IsTurretActive(playerState_s *param_1)
+bool __cdecl BG_IsTurretActive(playerState_s *ps)
 
 {
   bool bVar1;
   GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *this;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x868,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  this = &param_1->eFlags;
+  this = &ps->eFlags;
   if (this == (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
                *)0x0) {
                     /* WARNING: Subroutine does not return */

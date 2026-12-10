@@ -23,22 +23,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl NET_InitDebug(scrContext_t *param_1)
+void __cdecl NET_InitDebug(scrContext_t *scrContext)
 
 {
-  (param_1->m_debugSys).debugServer = 0;
-  (param_1->m_debugSys).debugClient = 0;
-  (param_1->m_debugSys).ip_debugServerSocket = 0;
-  (param_1->m_debugSys).ip_debugSocket = 0;
-  debug_message__free_unpacked((param_1->m_debugSys).debugMessage,&s_debugMessageAllocator);
-  (param_1->m_debugSys).debugMessage = (_DebugMessage *)0x0;
-  if (param_1 == (scrContext_t *)0xfffffffffff0fb40) {
+  (scrContext->m_debugSys).debugServer = 0;
+  (scrContext->m_debugSys).debugClient = 0;
+  (scrContext->m_debugSys).ip_debugServerSocket = 0;
+  (scrContext->m_debugSys).ip_debugSocket = 0;
+  debug_message__free_unpacked((scrContext->m_debugSys).debugMessage,&s_debugMessageAllocator);
+  (scrContext->m_debugSys).debugMessage = (_DebugMessage *)0x0;
+  if (scrContext == (scrContext_t *)0xfffffffffff0fb40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_debugSys.debugPacket)","%s");
   }
-  (param_1->m_debugSys).debugPacketPos = 0;
-  (param_1->m_debugSys).debugWriteInProcess = false;
+  (scrContext->m_debugSys).debugPacketPos = 0;
+  (scrContext->m_debugSys).debugWriteInProcess = false;
   return;
 }
 
@@ -52,10 +52,10 @@ void __cdecl NET_InitDebug(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Sys_IsRemoteDebugServer(scrContext_t *param_1)
+int __cdecl Sys_IsRemoteDebugServer(scrContext_t *scrContext)
 
 {
-  return (param_1->m_debugSys).debugServer;
+  return (scrContext->m_debugSys).debugServer;
 }
 
 
@@ -68,15 +68,15 @@ int __cdecl Sys_IsRemoteDebugServer(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Sys_StartRemoteDebugServer(scrContext_t *param_1)
+bool __cdecl Sys_StartRemoteDebugServer(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_debugSys).debugServer != 0) {
+  if ((scrContext->m_debugSys).debugServer != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"(!scrContext.m_debugSys.debugServer)","%s");
   }
-  (param_1->m_debugSys).debugServer = 1;
+  (scrContext->m_debugSys).debugServer = 1;
   return true;
 }
 
@@ -90,39 +90,39 @@ bool __cdecl Sys_StartRemoteDebugServer(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Com_DevhostScriptDBCallbackServer(ComDevhostReadHandle *param_1)
+bool __cdecl Com_DevhostScriptDBCallbackServer(ComDevhostReadHandle *handle)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   _DebugMessage *local_res8;
   
-  psVar2 = ScriptContext_Server();
-  (psVar2->m_debugSys).m_rscvHandle = param_1;
-  if (param_1->m_command != 0) {
-    (psVar2->m_debugSys).m_rscvHandle = (ComDevhostReadHandle *)0x0;
+  scrContext = ScriptContext_Server();
+  (scrContext->m_debugSys).m_rscvHandle = handle;
+  if (handle->m_command != 0) {
+    (scrContext->m_debugSys).m_rscvHandle = (ComDevhostReadHandle *)0x0;
     return true;
   }
-  iVar1 = Sys_ReadDebugSocketMessage(psVar2,&local_res8,0);
+  iVar1 = Sys_ReadDebugSocketMessage(scrContext,&local_res8,0);
   if (iVar1 != 0) {
     if (local_res8 == (_DebugMessage *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x5c,
                          ASSERT_TYPE_ASSERT,"(message)","%s");
     }
-    debug_message__free_unpacked((psVar2->m_debugSys).debugMessage,&s_debugMessageAllocator);
-    (psVar2->m_debugSys).debugMessage = local_res8;
-    (psVar2->m_debugSys).m_rscvHandle = (ComDevhostReadHandle *)0x0;
+    debug_message__free_unpacked((scrContext->m_debugSys).debugMessage,&s_debugMessageAllocator);
+    (scrContext->m_debugSys).debugMessage = local_res8;
+    (scrContext->m_debugSys).m_rscvHandle = (ComDevhostReadHandle *)0x0;
     return false;
   }
-  (psVar2->m_debugSys).m_rscvHandle = (ComDevhostReadHandle *)0x0;
+  (scrContext->m_debugSys).m_rscvHandle = (ComDevhostReadHandle *)0x0;
   return true;
 }
 
 
 // 141400420  Com_DevhostScriptDBCallbackClient  (qcommon/sys_debugmessage.cpp:110)
 
-bool __cdecl Com_DevhostScriptDBCallbackClient(ComDevhostReadHandle *param_1)
+bool __cdecl Com_DevhostScriptDBCallbackClient(ComDevhostReadHandle *handle)
 
 {
   return true;
@@ -138,32 +138,32 @@ bool __cdecl Com_DevhostScriptDBCallbackClient(ComDevhostReadHandle *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl NET_BeginDebug(scrContext_t *param_1)
+void __cdecl NET_BeginDebug(scrContext_t *scrContext)
 
 {
-  ComDevhostSystemApp CVar1;
-  code *pcVar2;
+  ComDevhostSystemApp system;
+  code *callback;
   
-  debug_message__free_unpacked((param_1->m_debugSys).debugMessage,&s_debugMessageAllocator);
-  (param_1->m_debugSys).debugMessage = (_DebugMessage *)0x0;
-  if (param_1 == (scrContext_t *)0xfffffffffff0fb40) {
+  debug_message__free_unpacked((scrContext->m_debugSys).debugMessage,&s_debugMessageAllocator);
+  (scrContext->m_debugSys).debugMessage = (_DebugMessage *)0x0;
+  if (scrContext == (scrContext_t *)0xfffffffffff0fb40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_debugSys.debugPacket)","%s");
   }
-  if ((param_1->m_debugSys).usingDevHost != false) {
-    CVar1 = (param_1->m_debugSys).m_DHSystem;
-    pcVar2 = Com_DevhostScriptDBCallbackClient;
-    if (CVar1 == COM_DEVHOST_SYSTEM_SCRIPT_DEBUGGER_SERVER) {
-      pcVar2 = Com_DevhostScriptDBCallbackServer;
+  if ((scrContext->m_debugSys).usingDevHost != false) {
+    system = (scrContext->m_debugSys).m_DHSystem;
+    callback = Com_DevhostScriptDBCallbackClient;
+    if (system == COM_DEVHOST_SYSTEM_SCRIPT_DEBUGGER_SERVER) {
+      callback = Com_DevhostScriptDBCallbackServer;
     }
-    Com_DevhostRegisterCallback(CVar1,pcVar2);
-    Scr_ConnectRemote(param_1);
+    Com_DevhostRegisterCallback(system,callback);
+    Scr_ConnectRemote(scrContext);
     return;
   }
-  (param_1->m_debugSys).debugPacketPos = 0;
-  (param_1->m_debugSys).debugWriteInProcess = false;
-  Scr_ConnectRemote(param_1);
+  (scrContext->m_debugSys).debugPacketPos = 0;
+  (scrContext->m_debugSys).debugWriteInProcess = false;
+  Scr_ConnectRemote(scrContext);
   return;
 }
 
@@ -178,34 +178,34 @@ void __cdecl NET_BeginDebug(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_UpdateRemoteDebugListenServer(scrContext_t *param_1)
+void __cdecl Sys_UpdateRemoteDebugListenServer(scrContext_t *scrContext)
 
 {
   bool bVar1;
   int iVar2;
   ulong64 uVar3;
   char *pcVar4;
-  ComDevhostSystemApp CVar5;
+  ComDevhostSystemApp system;
   bool local_res8 [8];
   
-  CVar5 = (param_1->m_Instance != SCRIPTINSTANCE_SERVER) + COM_DEVHOST_SYSTEM_SCRIPT_DEBUGGER_SERVER
-  ;
-  bVar1 = Com_DevhostSystemActive(CVar5);
-  if ((bVar1) && ((param_1->m_debugSys).debugServer == 0)) {
-    (param_1->m_debugSys).usingDevHost = true;
-    (param_1->m_debugSys).m_DHSystem = CVar5;
+  system = (scrContext->m_Instance != SCRIPTINSTANCE_SERVER) +
+           COM_DEVHOST_SYSTEM_SCRIPT_DEBUGGER_SERVER;
+  bVar1 = Com_DevhostSystemActive(system);
+  if ((bVar1) && ((scrContext->m_debugSys).debugServer == 0)) {
+    (scrContext->m_debugSys).usingDevHost = true;
+    (scrContext->m_debugSys).m_DHSystem = system;
     Com_Printf(0x19,"Script Debugger Connect on Devhost\n");
-    NET_BeginDebug(param_1);
+    NET_BeginDebug(scrContext);
   }
-  if ((param_1->m_debugSys).port == 0) {
+  if ((scrContext->m_debugSys).port == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_debugSys.port)","%s");
   }
-  if (((param_1->m_debugSys).ip_debugServerSocket == 0) &&
+  if (((scrContext->m_debugSys).ip_debugServerSocket == 0) &&
      (iVar2 = DAT_14d1cdfbc + 1, bVar1 = DAT_14d1cdfbc < 6, DAT_14d1cdfbc = iVar2, bVar1)) {
-    uVar3 = NET_TCPIPSocket("localhost",(param_1->m_debugSys).port,0);
-    (param_1->m_debugSys).ip_debugServerSocket = uVar3;
+    uVar3 = NET_TCPIPSocket("localhost",(scrContext->m_debugSys).port,0);
+    (scrContext->m_debugSys).ip_debugServerSocket = uVar3;
     if (uVar3 == 0) {
       pcVar4 = "Sys_OpenDebugListenServerSocket: failed to connect";
     }
@@ -215,32 +215,32 @@ void __cdecl Sys_UpdateRemoteDebugListenServer(scrContext_t *param_1)
       NET_ErrorString();
       pcVar4 = va("Sys_OpenDebugListenServerSocket: listen: %s\n");
     }
-    Sys_DebugSocketError(param_1,pcVar4);
+    Sys_DebugSocketError(scrContext,pcVar4);
   }
 LAB_14140161c:
-  uVar3 = (param_1->m_debugSys).ip_debugServerSocket;
+  uVar3 = (scrContext->m_debugSys).ip_debugServerSocket;
   if (uVar3 != 0) {
-    if ((param_1->m_debugSys).ip_debugSocket == 0) {
+    if ((scrContext->m_debugSys).ip_debugSocket == 0) {
       uVar3 = NET_TCPIPAccept(uVar3,local_res8);
-      (param_1->m_debugSys).ip_debugSocket = uVar3;
+      (scrContext->m_debugSys).ip_debugSocket = uVar3;
       if (uVar3 == 0xffffffffffffffff) {
         uVar3 = 0;
-        (param_1->m_debugSys).ip_debugSocket = 0;
+        (scrContext->m_debugSys).ip_debugSocket = 0;
         if (local_res8[0] == false) {
           NET_ErrorString();
           pcVar4 = va("Sys_AcceptDebugListenServerSocket: %s\n");
-          Sys_DebugSocketError(param_1,pcVar4);
-          uVar3 = (param_1->m_debugSys).ip_debugSocket;
+          Sys_DebugSocketError(scrContext,pcVar4);
+          uVar3 = (scrContext->m_debugSys).ip_debugSocket;
         }
       }
       if (uVar3 == 0) {
         return;
       }
     }
-    if ((param_1->m_debugSys).debugServer == 0) {
-      (param_1->m_debugSys).usingDevHost = false;
+    if ((scrContext->m_debugSys).debugServer == 0) {
+      (scrContext->m_debugSys).usingDevHost = false;
       Com_Printf(0x19,"Script Debugger Connect on deprecated socket\n");
-      NET_BeginDebug(param_1);
+      NET_BeginDebug(scrContext);
     }
   }
   return;
@@ -256,35 +256,35 @@ LAB_14140161c:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_DebugSocketError(scrContext_t *param_1,char *param_2)
+void __cdecl Sys_DebugSocketError(scrContext_t *scrContext,char *message)
 
 {
   ulong64 uVar1;
   
-  if ((param_1->m_debugSys).usingDevHost == false) {
-    uVar1 = (param_1->m_debugSys).ip_debugSocket;
+  if ((scrContext->m_debugSys).usingDevHost == false) {
+    uVar1 = (scrContext->m_debugSys).ip_debugSocket;
     if (uVar1 != 0) {
       NET_TCPIPClose(uVar1);
-      (param_1->m_debugSys).ip_debugSocket = 0;
+      (scrContext->m_debugSys).ip_debugSocket = 0;
     }
-    uVar1 = (param_1->m_debugSys).ip_debugServerSocket;
+    uVar1 = (scrContext->m_debugSys).ip_debugServerSocket;
     if (uVar1 != 0) {
       NET_TCPIPClose(uVar1);
     }
   }
-  (param_1->m_debugSys).debugServer = 0;
-  (param_1->m_debugSys).debugClient = 0;
-  (param_1->m_debugSys).ip_debugServerSocket = 0;
-  (param_1->m_debugSys).ip_debugSocket = 0;
-  debug_message__free_unpacked((param_1->m_debugSys).debugMessage,&s_debugMessageAllocator);
-  (param_1->m_debugSys).debugMessage = (_DebugMessage *)0x0;
-  if (param_1 == (scrContext_t *)0xfffffffffff0fb40) {
+  (scrContext->m_debugSys).debugServer = 0;
+  (scrContext->m_debugSys).debugClient = 0;
+  (scrContext->m_debugSys).ip_debugServerSocket = 0;
+  (scrContext->m_debugSys).ip_debugSocket = 0;
+  debug_message__free_unpacked((scrContext->m_debugSys).debugMessage,&s_debugMessageAllocator);
+  (scrContext->m_debugSys).debugMessage = (_DebugMessage *)0x0;
+  if (scrContext == (scrContext_t *)0xfffffffffff0fb40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_debugSys.debugPacket)","%s");
   }
-  (param_1->m_debugSys).debugPacketPos = 0;
-  (param_1->m_debugSys).debugWriteInProcess = false;
+  (scrContext->m_debugSys).debugPacketPos = 0;
+  (scrContext->m_debugSys).debugWriteInProcess = false;
   Com_Printf(0x19,"%s\n");
   return;
 }
@@ -299,10 +299,10 @@ void __cdecl Sys_DebugSocketError(scrContext_t *param_1,char *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Sys_IsRemoteDebugClient(scrContext_t *param_1)
+int __cdecl Sys_IsRemoteDebugClient(scrContext_t *scrContext)
 
 {
-  return (param_1->m_debugSys).debugClient;
+  return (scrContext->m_debugSys).debugClient;
 }
 
 
@@ -315,21 +315,21 @@ int __cdecl Sys_IsRemoteDebugClient(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl NET_ShutdownDebug(scrContext_t *param_1)
+void __cdecl NET_ShutdownDebug(scrContext_t *scrContext)
 
 {
   ulong64 uVar1;
   
-  if ((param_1->m_debugSys).usingDevHost == false) {
-    uVar1 = (param_1->m_debugSys).ip_debugSocket;
+  if ((scrContext->m_debugSys).usingDevHost == false) {
+    uVar1 = (scrContext->m_debugSys).ip_debugSocket;
     if (uVar1 != 0) {
       NET_TCPIPClose(uVar1);
-      (param_1->m_debugSys).ip_debugSocket = 0;
+      (scrContext->m_debugSys).ip_debugSocket = 0;
     }
-    uVar1 = (param_1->m_debugSys).ip_debugServerSocket;
+    uVar1 = (scrContext->m_debugSys).ip_debugServerSocket;
     if (uVar1 != 0) {
       NET_TCPIPClose(uVar1);
-      (param_1->m_debugSys).ip_debugServerSocket = 0;
+      (scrContext->m_debugSys).ip_debugServerSocket = 0;
     }
   }
   return;
@@ -345,35 +345,35 @@ void __cdecl NET_ShutdownDebug(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl NET_RestartDebug(scrContext_t *param_1)
+void __cdecl NET_RestartDebug(scrContext_t *scrContext)
 
 {
   ulong64 uVar1;
   
-  if ((param_1->m_debugSys).usingDevHost == false) {
-    uVar1 = (param_1->m_debugSys).ip_debugSocket;
+  if ((scrContext->m_debugSys).usingDevHost == false) {
+    uVar1 = (scrContext->m_debugSys).ip_debugSocket;
     if (uVar1 != 0) {
       NET_TCPIPClose(uVar1);
-      (param_1->m_debugSys).ip_debugSocket = 0;
+      (scrContext->m_debugSys).ip_debugSocket = 0;
     }
-    uVar1 = (param_1->m_debugSys).ip_debugServerSocket;
+    uVar1 = (scrContext->m_debugSys).ip_debugServerSocket;
     if (uVar1 != 0) {
       NET_TCPIPClose(uVar1);
     }
   }
-  (param_1->m_debugSys).debugServer = 0;
-  (param_1->m_debugSys).debugClient = 0;
-  (param_1->m_debugSys).ip_debugServerSocket = 0;
-  (param_1->m_debugSys).ip_debugSocket = 0;
-  debug_message__free_unpacked((param_1->m_debugSys).debugMessage,&s_debugMessageAllocator);
-  (param_1->m_debugSys).debugMessage = (_DebugMessage *)0x0;
-  if (param_1 == (scrContext_t *)0xfffffffffff0fb40) {
+  (scrContext->m_debugSys).debugServer = 0;
+  (scrContext->m_debugSys).debugClient = 0;
+  (scrContext->m_debugSys).ip_debugServerSocket = 0;
+  (scrContext->m_debugSys).ip_debugSocket = 0;
+  debug_message__free_unpacked((scrContext->m_debugSys).debugMessage,&s_debugMessageAllocator);
+  (scrContext->m_debugSys).debugMessage = (_DebugMessage *)0x0;
+  if (scrContext == (scrContext_t *)0xfffffffffff0fb40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_debugSys.debugPacket)","%s");
   }
-  (param_1->m_debugSys).debugPacketPos = 0;
-  (param_1->m_debugSys).debugWriteInProcess = false;
+  (scrContext->m_debugSys).debugPacketPos = 0;
+  (scrContext->m_debugSys).debugWriteInProcess = false;
   return;
 }
 
@@ -387,56 +387,56 @@ void __cdecl NET_RestartDebug(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Sys_ReadDebugSocketData(scrContext_t *param_1,void *param_2,int param_3,int param_4)
+int __cdecl Sys_ReadDebugSocketData(scrContext_t *scrContext,void *buffer,int len,int blocking)
 
 {
-  ulong64 uVar1;
-  int iVar2;
-  char *pcVar3;
+  ulong64 socket;
+  int iVar1;
+  char *message;
   bool local_res8 [8];
   
-  if ((param_1->m_debugSys).usingDevHost == false) {
-    while (param_3 != 0) {
-      uVar1 = (param_1->m_debugSys).ip_debugSocket;
-      if (uVar1 == 0) {
-        Sys_DebugSocketError(param_1,"Sys_ReadDebugSocketData: Socket not opened");
+  if ((scrContext->m_debugSys).usingDevHost == false) {
+    while (len != 0) {
+      socket = (scrContext->m_debugSys).ip_debugSocket;
+      if (socket == 0) {
+        Sys_DebugSocketError(scrContext,"Sys_ReadDebugSocketData: Socket not opened");
         return 0;
       }
-      iVar2 = NET_TCPIPRecvfrom(uVar1,param_2,param_3,local_res8);
-      if (iVar2 == 0) {
-        Sys_DebugSocketError(param_1,"Socket_ReadData: recvfrom() returned 0");
+      iVar1 = NET_TCPIPRecvfrom(socket,buffer,len,local_res8);
+      if (iVar1 == 0) {
+        Sys_DebugSocketError(scrContext,"Socket_ReadData: recvfrom() returned 0");
         return 0;
       }
-      if (iVar2 < 0) {
+      if (iVar1 < 0) {
         if (local_res8[0] == false) {
           NET_ErrorString();
-          pcVar3 = va("Sys_ReadDebugSocketData: %s");
-          Sys_DebugSocketError(param_1,pcVar3);
+          message = va("Sys_ReadDebugSocketData: %s");
+          Sys_DebugSocketError(scrContext,message);
           return 0;
         }
-        if (param_4 == 0) {
+        if (blocking == 0) {
           return 0;
         }
         NET_Sleep(1);
       }
       else {
-        if (param_3 < iVar2) {
+        if (len < iVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",
                              0x180,ASSERT_TYPE_ASSERT,"(read <= remaining)","%s");
         }
-        param_3 = param_3 - iVar2;
-        param_2 = (void *)((longlong)param_2 + (longlong)iVar2);
+        len = len - iVar1;
+        buffer = (void *)((longlong)buffer + (longlong)iVar1);
       }
     }
   }
   else {
-    if ((param_1->m_debugSys).m_rscvHandle == (ComDevhostReadHandle *)0x0) {
+    if ((scrContext->m_debugSys).m_rscvHandle == (ComDevhostReadHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x14f
                          ,ASSERT_TYPE_ASSERT,"(scrContext.m_debugSys.m_rscvHandle)","%s");
     }
-    ComDevhostReadHandle::Read((param_1->m_debugSys).m_rscvHandle,param_2,param_3);
+    ComDevhostReadHandle::Read((scrContext->m_debugSys).m_rscvHandle,buffer,len);
   }
   return 1;
 }
@@ -451,12 +451,12 @@ int __cdecl Sys_ReadDebugSocketData(scrContext_t *param_1,void *param_2,int para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Sys_ReadDebugSocketInt(scrContext_t *param_1)
+int __cdecl Sys_ReadDebugSocketInt(scrContext_t *scrContext)
 
 {
   int local_res10 [6];
   
-  Sys_ReadDebugSocketData(param_1,local_res10,4,1);
+  Sys_ReadDebugSocketData(scrContext,local_res10,4,1);
   return local_res10[0];
 }
 
@@ -473,7 +473,7 @@ int __cdecl Sys_ReadDebugSocketInt(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Sys_ReadDebugSocketString(scrContext_t *param_1)
+char * __cdecl Sys_ReadDebugSocketString(scrContext_t *scrContext)
 
 {
   char *pcVar1;
@@ -485,13 +485,13 @@ char * __cdecl Sys_ReadDebugSocketString(scrContext_t *param_1)
   
   uStack_10 = 0x14140109c;
   local_18 = __security_cookie ^ (ulonglong)auStackY_1058;
-  Sys_ReadDebugSocketData(param_1,local_1028,4,1);
+  Sys_ReadDebugSocketData(scrContext,local_1028,4,1);
   if (0xfff < local_1028[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x1a4,
                        ASSERT_TYPE_ASSERT,"( ( len < sizeof( text ) ) )","( len ) = %i");
   }
-  Sys_ReadDebugSocketData(param_1,local_1018,local_1028[0],1);
+  Sys_ReadDebugSocketData(scrContext,local_1018,local_1028[0],1);
   if ((ulonglong)(longlong)(int)local_1028[0] < 0x1000) {
     local_1018[(int)local_1028[0]] = '\0';
     pcVar1 = SL_AllocString_Copy(local_1018);
@@ -514,10 +514,10 @@ char * __cdecl Sys_ReadDebugSocketString(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_ReadDebugSocketStringBuffer(scrContext_t *param_1,void *param_2,int param_3)
+void __cdecl Sys_ReadDebugSocketStringBuffer(scrContext_t *scrContext,void *buffer,int len)
 
 {
-  char *pcVar1;
+  char *src;
   undefined1 auStackY_1068 [32];
   uint local_1038 [4];
   char local_1028 [4096];
@@ -526,18 +526,18 @@ void __cdecl Sys_ReadDebugSocketStringBuffer(scrContext_t *param_1,void *param_2
   
   uStack_20 = 0x14140119e;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1068;
-  Sys_ReadDebugSocketData(param_1,local_1038,4,1);
+  Sys_ReadDebugSocketData(scrContext,local_1038,4,1);
   if (0xfff < local_1038[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x1a4,
                        ASSERT_TYPE_ASSERT,"( ( len < sizeof( text ) ) )","( len ) = %i");
   }
-  Sys_ReadDebugSocketData(param_1,local_1028,local_1038[0],1);
+  Sys_ReadDebugSocketData(scrContext,local_1028,local_1038[0],1);
   if ((ulonglong)(longlong)(int)local_1038[0] < 0x1000) {
     local_1028[(int)local_1038[0]] = '\0';
-    pcVar1 = SL_AllocString_Copy(local_1028);
-    Core_strcpy_truncate(param_2,(longlong)param_3,pcVar1);
-    SL_AllocString_Free(pcVar1);
+    src = SL_AllocString_Copy(local_1028);
+    Core_strcpy_truncate(buffer,(longlong)len,src);
+    SL_AllocString_Free(src);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -554,37 +554,37 @@ void __cdecl Sys_ReadDebugSocketStringBuffer(scrContext_t *param_1,void *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_DebugSend(scrContext_t *param_1,char *param_2,int param_3,char *param_4)
+void __cdecl Sys_DebugSend(scrContext_t *scrContext,char *buf,int len,char *name)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *message;
   bool local_res8 [8];
   
-  if ((param_1->m_debugSys).ip_debugSocket == 0) {
-    Sys_DebugSocketError(param_1,"Sys_DebugSend: Socket closed");
+  if ((scrContext->m_debugSys).ip_debugSocket == 0) {
+    Sys_DebugSocketError(scrContext,"Sys_DebugSend: Socket closed");
   }
   else {
-    (param_1->m_debugSys).debugWriteInProcess = true;
-    while (0 < param_3) {
-      iVar1 = NET_TCPIPSend((param_1->m_debugSys).ip_debugSocket,param_2,param_3,local_res8);
+    (scrContext->m_debugSys).debugWriteInProcess = true;
+    while (0 < len) {
+      iVar1 = NET_TCPIPSend((scrContext->m_debugSys).ip_debugSocket,buf,len,local_res8);
       if (iVar1 < 1) {
         if (iVar1 < 0) {
           if (local_res8[0] == false) {
             NET_ErrorString();
-            pcVar2 = va("%s: %s");
-            Sys_DebugSocketError(param_1,pcVar2);
+            message = va("%s: %s");
+            Sys_DebugSocketError(scrContext,message);
             return;
           }
           NET_Sleep(1);
         }
       }
       else {
-        param_2 = param_2 + iVar1;
-        param_3 = param_3 - iVar1;
+        buf = buf + iVar1;
+        len = len - iVar1;
       }
     }
-    (param_1->m_debugSys).debugWriteInProcess = false;
+    (scrContext->m_debugSys).debugWriteInProcess = false;
   }
   return;
 }
@@ -599,51 +599,51 @@ void __cdecl Sys_DebugSend(scrContext_t *param_1,char *param_2,int param_3,char 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_WriteDebugSocketData(scrContext_t *param_1,void *param_2,int param_3)
+void __cdecl Sys_WriteDebugSocketData(scrContext_t *scrContext,void *buffer,int len)
 
 {
-  uchar *puVar1;
-  bool bVar2;
+  uchar *buf;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
   
-  bVar2 = Com_ErrorEntered();
-  if ((!bVar2) && ((param_1->m_debugSys).debugServer != 0)) {
-    if ((param_1->m_debugSys).usingDevHost != false) {
-      Com_DevhostSendBody((param_1->m_debugSys).m_DHSystem,param_3,param_2);
+  bVar1 = Com_ErrorEntered();
+  if ((!bVar1) && ((scrContext->m_debugSys).debugServer != 0)) {
+    if ((scrContext->m_debugSys).usingDevHost != false) {
+      Com_DevhostSendBody((scrContext->m_debugSys).m_DHSystem,len,buffer);
       return;
     }
-    puVar1 = (param_1->m_debugSys).debugPacket;
-    if (puVar1 == (uchar *)0x0) {
+    buf = (scrContext->m_debugSys).debugPacket;
+    if (buf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x213
                          ,ASSERT_TYPE_ASSERT,"(scrContext.m_debugSys.debugPacket)","%s");
     }
-    iVar4 = (param_1->m_debugSys).debugPacketPos;
-    while (param_3 != 0) {
-      if (param_3 < 1) {
+    iVar3 = (scrContext->m_debugSys).debugPacketPos;
+    while (len != 0) {
+      if (len < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",
                            0x219,ASSERT_TYPE_ASSERT,"(len > 0)","%s");
       }
-      iVar3 = 0x2000 - iVar4;
-      if (param_3 <= 0x2000 - iVar4) {
-        iVar3 = param_3;
+      iVar2 = 0x2000 - iVar3;
+      if (len <= 0x2000 - iVar3) {
+        iVar2 = len;
       }
-      memcpy(puVar1 + iVar4,param_2,(longlong)iVar3);
-      iVar4 = iVar4 + iVar3;
-      param_2 = (void *)((longlong)param_2 + (longlong)iVar3);
-      param_3 = param_3 - iVar3;
-      (param_1->m_debugSys).debugPacketPos = iVar4;
-      if (0x2000 < iVar4) {
+      memcpy(buf + iVar3,buffer,(longlong)iVar2);
+      iVar3 = iVar3 + iVar2;
+      buffer = (void *)((longlong)buffer + (longlong)iVar2);
+      len = len - iVar2;
+      (scrContext->m_debugSys).debugPacketPos = iVar3;
+      if (0x2000 < iVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",
                            0x226,ASSERT_TYPE_ASSERT,"(pos <= 8192)","%s");
       }
-      if (iVar4 == 0x2000) {
-        iVar4 = 0;
-        (param_1->m_debugSys).debugPacketPos = 0;
-        Sys_DebugSend(param_1,(char *)puVar1,0x2000,"Sys_WriteDebugSocketData");
+      if (iVar3 == 0x2000) {
+        iVar3 = 0;
+        (scrContext->m_debugSys).debugPacketPos = 0;
+        Sys_DebugSend(scrContext,(char *)buf,0x2000,"Sys_WriteDebugSocketData");
       }
     }
   }
@@ -660,13 +660,13 @@ void __cdecl Sys_WriteDebugSocketData(scrContext_t *param_1,void *param_2,int pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_WriteDebugSocketInt(scrContext_t *param_1,int param_2)
+void __cdecl Sys_WriteDebugSocketInt(scrContext_t *scrContext,int value)
 
 {
   int local_res10 [6];
   
-  local_res10[0] = param_2;
-  Sys_WriteDebugSocketData(param_1,local_res10,4);
+  local_res10[0] = value;
+  Sys_WriteDebugSocketData(scrContext,local_res10,4);
   return;
 }
 
@@ -680,26 +680,26 @@ void __cdecl Sys_WriteDebugSocketInt(scrContext_t *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_FlushDebugSocketData(scrContext_t *param_1)
+void __cdecl Sys_FlushDebugSocketData(scrContext_t *scrContext)
 
 {
-  uchar *puVar1;
-  int iVar2;
+  uchar *buf;
+  int len;
   
-  if ((param_1->m_debugSys).usingDevHost == false) {
-    Sys_EnterCriticalSection((CriticalSection)*(undefined4 *)&param_1->m_debugSys);
-    puVar1 = (param_1->m_debugSys).debugPacket;
-    if (puVar1 == (uchar *)0x0) {
+  if ((scrContext->m_debugSys).usingDevHost == false) {
+    Sys_EnterCriticalSection((CriticalSection)*(undefined4 *)&scrContext->m_debugSys);
+    buf = (scrContext->m_debugSys).debugPacket;
+    if (buf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x251
                          ,ASSERT_TYPE_ASSERT,"(scrContext.m_debugSys.debugPacket)","%s");
     }
-    iVar2 = (param_1->m_debugSys).debugPacketPos;
-    if (iVar2 != 0) {
-      (param_1->m_debugSys).debugPacketPos = 0;
-      Sys_DebugSend(param_1,(char *)puVar1,iVar2,"Sys_FlushDebugSocketData");
+    len = (scrContext->m_debugSys).debugPacketPos;
+    if (len != 0) {
+      (scrContext->m_debugSys).debugPacketPos = 0;
+      Sys_DebugSend(scrContext,(char *)buf,len,"Sys_FlushDebugSocketData");
     }
-    Sys_LeaveCriticalSection((CriticalSection)*(undefined4 *)&param_1->m_debugSys);
+    Sys_LeaveCriticalSection((CriticalSection)*(undefined4 *)&scrContext->m_debugSys);
   }
   return;
 }
@@ -714,12 +714,12 @@ void __cdecl Sys_FlushDebugSocketData(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Sys_DebugSocketReady(scrContext_t *param_1)
+int __cdecl Sys_DebugSocketReady(scrContext_t *scrContext)
 
 {
-  if (((param_1->m_debugSys).usingDevHost == false) &&
-     (((param_1->m_debugSys).ip_debugSocket == 0 ||
-      ((param_1->m_debugSys).debugWriteInProcess != false)))) {
+  if (((scrContext->m_debugSys).usingDevHost == false) &&
+     (((scrContext->m_debugSys).ip_debugSocket == 0 ||
+      ((scrContext->m_debugSys).debugWriteInProcess != false)))) {
     return 0;
   }
   return 1;
@@ -735,19 +735,19 @@ int __cdecl Sys_DebugSocketReady(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_WriteDebugSocketString(scrContext_t *param_1,void *param_2)
+void __cdecl Sys_WriteDebugSocketString(scrContext_t *scrContext,void *text)
 
 {
-  ulong64 uVar1;
+  ulong64 val;
   int local_res18 [4];
   
-  uVar1 = 0xffffffffffffffff;
+  val = 0xffffffffffffffff;
   do {
-    uVar1 = uVar1 + 1;
-  } while (*(char *)((longlong)param_2 + uVar1) != '\0');
-  local_res18[0] = truncate_cast<int,unsigned___int64>(uVar1);
-  Sys_WriteDebugSocketData(param_1,local_res18,4);
-  Sys_WriteDebugSocketData(param_1,param_2,local_res18[0]);
+    val = val + 1;
+  } while (*(char *)((longlong)text + val) != '\0');
+  local_res18[0] = truncate_cast<int,unsigned___int64>(val);
+  Sys_WriteDebugSocketData(scrContext,local_res18,4);
+  Sys_WriteDebugSocketData(scrContext,text,local_res18[0]);
   return;
 }
 
@@ -761,55 +761,56 @@ void __cdecl Sys_WriteDebugSocketString(scrContext_t *param_1,void *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-_DebugMessage * __cdecl Sys_UpdateDebugSocket(scrContext_t *param_1)
+_DebugMessage * __cdecl Sys_UpdateDebugSocket(scrContext_t *scrContext)
 
 {
   int iVar1;
   ulong64 uVar2;
-  char *pcVar3;
-  _DebugMessage *p_Var4;
+  char *message;
+  _DebugMessage *p_Var3;
   bool local_res8 [8];
   _DebugMessage *local_res10;
   
-  p_Var4 = (param_1->m_debugSys).debugMessage;
-  if (p_Var4 == (_DebugMessage *)0x0) {
-    if ((param_1->m_debugSys).usingDevHost != false) {
+  p_Var3 = (scrContext->m_debugSys).debugMessage;
+  if (p_Var3 == (_DebugMessage *)0x0) {
+    if ((scrContext->m_debugSys).usingDevHost != false) {
       iVar1 = 0x100;
-      if (param_1->m_Instance == SCRIPTINSTANCE_SERVER) {
+      if (scrContext->m_Instance == SCRIPTINSTANCE_SERVER) {
         iVar1 = 0x80;
       }
       Com_DevhostUpdate(iVar1);
-      return (param_1->m_debugSys).debugMessage;
+      return (scrContext->m_debugSys).debugMessage;
     }
-    uVar2 = (param_1->m_debugSys).ip_debugServerSocket;
+    uVar2 = (scrContext->m_debugSys).ip_debugServerSocket;
     if (uVar2 != 0) {
-      if ((param_1->m_debugSys).ip_debugSocket != 0) {
+      if ((scrContext->m_debugSys).ip_debugSocket != 0) {
 LAB_14140142d:
-        iVar1 = Sys_ReadDebugSocketMessage(param_1,&local_res10,0);
+        iVar1 = Sys_ReadDebugSocketMessage(scrContext,&local_res10,0);
         if (iVar1 != 0) {
           if (local_res10 == (_DebugMessage *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp"
                                ,0x2b4,ASSERT_TYPE_ASSERT,"(message)","%s");
           }
-          debug_message__free_unpacked((param_1->m_debugSys).debugMessage,&s_debugMessageAllocator);
-          (param_1->m_debugSys).debugMessage = local_res10;
+          debug_message__free_unpacked
+                    ((scrContext->m_debugSys).debugMessage,&s_debugMessageAllocator);
+          (scrContext->m_debugSys).debugMessage = local_res10;
         }
-        return (param_1->m_debugSys).debugMessage;
+        return (scrContext->m_debugSys).debugMessage;
       }
       uVar2 = NET_TCPIPAccept(uVar2,local_res8);
-      (param_1->m_debugSys).ip_debugSocket = uVar2;
+      (scrContext->m_debugSys).ip_debugSocket = uVar2;
       if (uVar2 != 0xffffffffffffffff) goto LAB_14140142d;
-      (param_1->m_debugSys).ip_debugSocket = 0;
+      (scrContext->m_debugSys).ip_debugSocket = 0;
       if (local_res8[0] == false) {
         NET_ErrorString();
-        pcVar3 = va("Sys_UpdateDebugSocket: %s\n");
-        Sys_DebugSocketError(param_1,pcVar3);
+        message = va("Sys_UpdateDebugSocket: %s\n");
+        Sys_DebugSocketError(scrContext,message);
       }
     }
-    p_Var4 = (_DebugMessage *)0x0;
+    p_Var3 = (_DebugMessage *)0x0;
   }
-  return p_Var4;
+  return p_Var3;
 }
 
 
@@ -822,11 +823,11 @@ LAB_14140142d:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_AckDebugSocket(scrContext_t *param_1)
+void __cdecl Sys_AckDebugSocket(scrContext_t *scrContext)
 
 {
-  debug_message__free_unpacked((param_1->m_debugSys).debugMessage,&s_debugMessageAllocator);
-  (param_1->m_debugSys).debugMessage = (_DebugMessage *)0x0;
+  debug_message__free_unpacked((scrContext->m_debugSys).debugMessage,&s_debugMessageAllocator);
+  (scrContext->m_debugSys).debugMessage = (_DebugMessage *)0x0;
   return;
 }
 
@@ -861,33 +862,33 @@ void __cdecl _dynamic_initializer_for__s_ntlDebugMessageHeap__(void)
 
 // 1414003F0  DebugMessage_alloc  (qcommon/sys_debugmessage.cpp:732)
 
-void * __cdecl DebugMessage_alloc(void *param_1,ulong64 param_2)
+void * __cdecl DebugMessage_alloc(void *allocator_data,ulong64 size)
 
 {
   void *pvVar1;
   
-  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_ntlDebugMessageHeap,param_2,4,true);
+  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_ntlDebugMessageHeap,size,4,true);
   return pvVar1;
 }
 
 
 // 141400410  DebugMessage_free  (qcommon/sys_debugmessage.cpp:738)
 
-void __cdecl DebugMessage_free(void *param_1,void *param_2)
+void __cdecl DebugMessage_free(void *allocator_data,void *pointer)
 
 {
-  ntl::nxheap::free((nxheap *)&s_ntlDebugMessageHeap,param_2);
+  ntl::nxheap::free((nxheap *)&s_ntlDebugMessageHeap,pointer);
   return;
 }
 
 
 // 1414012C0  Sys_ResetDebugMessage  (qcommon/sys_debugmessage.cpp:744)
 
-void __cdecl Sys_ResetDebugMessage(_DebugMessage **param_1)
+void __cdecl Sys_ResetDebugMessage(_DebugMessage **message)
 
 {
-  debug_message__free_unpacked(*param_1,&s_debugMessageAllocator);
-  *param_1 = (_DebugMessage *)0x0;
+  debug_message__free_unpacked(*message,&s_debugMessageAllocator);
+  *message = (_DebugMessage *)0x0;
   return;
 }
 
@@ -901,12 +902,12 @@ void __cdecl Sys_ResetDebugMessage(_DebugMessage **param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_WriteDebugSocketProto(ProtobufCBuffer *param_1,ulong64 param_2,uchar *param_3)
+void __cdecl Sys_WriteDebugSocketProto(ProtobufCBuffer *buffer,ulong64 len,uchar *data)
 
 {
-  int iVar1;
+  int len_00;
   
-  if (param_1[1].append[0xf04a4] != (_func___cdecl_void_ProtobufCBuffer_ptr_ulong64_uchar_ptr)0x0) {
+  if (buffer[1].append[0xf04a4] != (_func___cdecl_void_ProtobufCBuffer_ptr_ulong64_uchar_ptr)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x2f9,
                        ASSERT_TYPE_ASSERT,
@@ -915,8 +916,8 @@ void __cdecl Sys_WriteDebugSocketProto(ProtobufCBuffer *param_1,ulong64 param_2,
                        "sysbuffer->scrContext.m_Instance doesn\'t index SCRIPTINSTANCE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  iVar1 = truncate_cast<int,unsigned___int64>(param_2);
-  Sys_WriteDebugSocketData((scrContext_t *)param_1[1].append,param_3,iVar1);
+  len_00 = truncate_cast<int,unsigned___int64>(len);
+  Sys_WriteDebugSocketData((scrContext_t *)buffer[1].append,data,len_00);
   return;
 }
 
@@ -930,7 +931,7 @@ void __cdecl Sys_WriteDebugSocketProto(ProtobufCBuffer *param_1,ulong64 param_2,
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_WriteDebugSocketMessage(scrContext_t *param_1,_DebugMessage *param_2)
+void __cdecl Sys_WriteDebugSocketMessage(scrContext_t *scrContext,_DebugMessage *message)
 
 {
   int iVar1;
@@ -942,18 +943,18 @@ void __cdecl Sys_WriteDebugSocketMessage(scrContext_t *param_1,_DebugMessage *pa
   ProtobufCBuffer local_30;
   scrContext_t *local_28;
   
-  local_28 = param_1;
-  if ((param_1->m_debugSys).usingDevHost != false) {
-    uVar2 = debug_message__get_packed_size(param_2);
+  local_28 = scrContext;
+  if ((scrContext->m_debugSys).usingDevHost != false) {
+    uVar2 = debug_message__get_packed_size(message);
     iVar1 = truncate_cast<int,unsigned___int64>(uVar2);
     local_res8[0] = 0xcc;
     ScopedDevHostMessage::ScopedDevHostMessage
-              (local_res20,(param_1->m_debugSys).m_DHSystem,1,iVar1 + 5);
-    Sys_WriteDebugSocketData(param_1,local_res8,1);
+              (local_res20,(scrContext->m_debugSys).m_DHSystem,1,iVar1 + 5);
+    Sys_WriteDebugSocketData(scrContext,local_res8,1);
     local_res18[0] = iVar1;
-    Sys_WriteDebugSocketData(param_1,local_res18,4);
+    Sys_WriteDebugSocketData(scrContext,local_res18,4);
     local_30.append = Sys_WriteDebugSocketProto;
-    uVar2 = debug_message__pack_to_buffer(param_2,&local_30);
+    uVar2 = debug_message__pack_to_buffer(message,&local_30);
     if (uVar2 != (longlong)iVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x314
@@ -962,10 +963,10 @@ void __cdecl Sys_WriteDebugSocketMessage(scrContext_t *param_1,_DebugMessage *pa
     ScopedDevHostMessage::~ScopedDevHostMessage(local_res20);
     return;
   }
-  Sys_EnterCriticalSection((CriticalSection)*(undefined4 *)&param_1->m_debugSys);
+  Sys_EnterCriticalSection((CriticalSection)*(undefined4 *)&scrContext->m_debugSys);
   local_res8[0] = 0xcc;
-  Sys_WriteDebugSocketData(param_1,local_res8,1);
-  uVar2 = debug_message__get_packed_size(param_2);
+  Sys_WriteDebugSocketData(scrContext,local_res8,1);
+  uVar2 = debug_message__get_packed_size(message);
   local_res18[0] = truncate_cast<int,unsigned___int64>(uVar2);
   uVar2 = (ulong64)local_res18[0];
   if (0xfffff < local_res18[0]) {
@@ -973,15 +974,15 @@ void __cdecl Sys_WriteDebugSocketMessage(scrContext_t *param_1,_DebugMessage *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x321,
                        ASSERT_TYPE_ASSERT,"(size < SIGNATURE__SIG_MAX_MESSAGE_SIZE)","%s");
   }
-  Sys_WriteDebugSocketData(param_1,local_res18,4);
+  Sys_WriteDebugSocketData(scrContext,local_res18,4);
   local_30.append = Sys_WriteDebugSocketProto;
-  uVar3 = debug_message__pack_to_buffer(param_2,&local_30);
+  uVar3 = debug_message__pack_to_buffer(message,&local_30);
   if (uVar3 != uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x328,
                        ASSERT_TYPE_ASSERT,"(written == size)","%s");
   }
-  Sys_LeaveCriticalSection((CriticalSection)*(undefined4 *)&param_1->m_debugSys);
+  Sys_LeaveCriticalSection((CriticalSection)*(undefined4 *)&scrContext->m_debugSys);
   return;
 }
 
@@ -995,17 +996,18 @@ void __cdecl Sys_WriteDebugSocketMessage(scrContext_t *param_1,_DebugMessage *pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Sys_ReadDebugSocketMessage(scrContext_t *param_1,_DebugMessage **param_2,int param_3)
+int __cdecl
+Sys_ReadDebugSocketMessage(scrContext_t *scrContext,_DebugMessage **message,int blocking)
 
 {
   int iVar1;
   uint uVar2;
-  uchar *puVar3;
-  _DebugMessage *p_Var4;
+  uchar *data;
+  _DebugMessage *p_Var3;
   char local_res20 [8];
   int local_28 [4];
   
-  iVar1 = Sys_ReadDebugSocketData(param_1,local_res20,1,param_3);
+  iVar1 = Sys_ReadDebugSocketData(scrContext,local_res20,1,blocking);
   if (iVar1 == 0) {
     return 0;
   }
@@ -1015,7 +1017,7 @@ int __cdecl Sys_ReadDebugSocketMessage(scrContext_t *param_1,_DebugMessage **par
                        ASSERT_TYPE_ASSERT,"( magic ) == ( SIGNATURE__SIG_MAGIC )",
                        "%s == %s\n\t%i, %i");
   }
-  Sys_ReadDebugSocketData(param_1,local_28,4,1);
+  Sys_ReadDebugSocketData(scrContext,local_28,4,1);
   if (0xfffff < local_28[0] - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x33d,
@@ -1023,22 +1025,22 @@ int __cdecl Sys_ReadDebugSocketMessage(scrContext_t *param_1,_DebugMessage **par
                        "( 1 ) <= ( size ) && ( size ) <= ( SIGNATURE__SIG_MAX_MESSAGE_SIZE )",
                        "size not in [1, SIGNATURE__SIG_MAX_MESSAGE_SIZE]\n\t%i not in [%i, %i]");
   }
-  puVar3 = ntl::nxheap::allocate((nxheap *)&s_ntlDebugMessageHeap,(longlong)local_28[0],4,true);
-  iVar1 = Sys_ReadDebugSocketData(param_1,puVar3,local_28[0],1);
+  data = ntl::nxheap::allocate((nxheap *)&s_ntlDebugMessageHeap,(longlong)local_28[0],4,true);
+  iVar1 = Sys_ReadDebugSocketData(scrContext,data,local_28[0],1);
   if (iVar1 == 0) {
-    ntl::nxheap::free((nxheap *)&s_ntlDebugMessageHeap,puVar3);
+    ntl::nxheap::free((nxheap *)&s_ntlDebugMessageHeap,data);
     uVar2 = 0;
   }
   else {
-    p_Var4 = debug_message__unpack(&s_debugMessageAllocator,(longlong)local_28[0],puVar3);
-    if (p_Var4 == (_DebugMessage *)0x0) {
+    p_Var3 = debug_message__unpack(&s_debugMessageAllocator,(longlong)local_28[0],data);
+    if (p_Var3 == (_DebugMessage *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_debugmessage.cpp",0x347
                          ,ASSERT_TYPE_ASSERT,"(unpacked)","%s");
     }
-    ntl::nxheap::free((nxheap *)&s_ntlDebugMessageHeap,puVar3);
-    *param_2 = p_Var4;
-    uVar2 = (uint)(p_Var4 != (_DebugMessage *)0x0);
+    ntl::nxheap::free((nxheap *)&s_ntlDebugMessageHeap,data);
+    *message = p_Var3;
+    uVar2 = (uint)(p_Var3 != (_DebugMessage *)0x0);
   }
   return uVar2;
 }

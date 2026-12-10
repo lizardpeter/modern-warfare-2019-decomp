@@ -27,7 +27,7 @@ void __cdecl UI_BrowserStateClear(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UI_ExecuteBrowserCallback(bool param_1)
+void __cdecl UI_ExecuteBrowserCallback(bool bBrowserSuccess)
 
 {
   _func___cdecl_void_LocalClientNum_t_bool *p_Var1;
@@ -37,7 +37,7 @@ void __cdecl UI_ExecuteBrowserCallback(bool param_1)
   if ((s_browserState.callback != (_func___cdecl_void_LocalClientNum_t_bool *)0x0) &&
      (s_browserState.active)) {
     LVar2 = CL_Mgr_GetClientFromController(s_browserState.owningController);
-    (*p_Var1)(LVar2,param_1);
+    (*p_Var1)(LVar2,bBrowserSuccess);
   }
   return;
 }
@@ -61,17 +61,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UI_SampleBrowserCallback(LocalClientNum_t param_1,bool param_2)
+void __cdecl UI_SampleBrowserCallback(LocalClientNum_t localClientNum,bool bBrowserSuccess)
 
 {
-  char *pcVar1;
+  char *fmt;
   
-  CL_Mgr_GetClientFromController(param_1);
-  pcVar1 = "Browser callback called after browser successfully open and closed for controller %d\n";
-  if (!param_2) {
-    pcVar1 = "Browser callback called after failed browser open for controller %d\n";
+  CL_Mgr_GetClientFromController(localClientNum);
+  fmt = "Browser callback called after browser successfully open and closed for controller %d\n";
+  if (!bBrowserSuccess) {
+    fmt = "Browser callback called after failed browser open for controller %d\n";
   }
-  Com_Printf(0x10,pcVar1);
+  Com_Printf(0x10,fmt);
   return;
 }
 
@@ -84,8 +84,8 @@ void __cdecl UI_ShowBrowser_f(void)
 
 {
   int iVar1;
-  UI_BROWSER_TYPE UVar2;
-  char *pcVar3;
+  UI_BROWSER_TYPE browserType;
+  char *startURL;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 2) {
@@ -93,9 +93,9 @@ void __cdecl UI_ShowBrowser_f(void)
     return;
   }
   iVar1 = Cmd_LocalControllerIndex();
-  UVar2 = Cmd_ArgInt(1);
-  pcVar3 = Cmd_Argv(2);
-  UI_ShowBrowser(iVar1,pcVar3,"",UVar2,UI_SampleBrowserCallback);
+  browserType = Cmd_ArgInt(1);
+  startURL = Cmd_Argv(2);
+  UI_ShowBrowser(iVar1,startURL,"",browserType,UI_SampleBrowserCallback);
   return;
 }
 

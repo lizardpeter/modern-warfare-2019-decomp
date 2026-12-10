@@ -55,14 +55,14 @@ void __thiscall ClGameModeApplicationSP::ShutdownGameMode(ClGameModeApplicationS
 void __thiscall ClGameModeApplicationSP::InitAllGameModeClients(ClGameModeApplicationSP *this)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
   CL_MainSP_InitGameMode();
-  LVar1 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    CL_MainSP_InitGameModeClient(LVar1);
-    LVar1 = LVar1 + LOCAL_CLIENT_1;
-  } while ((int)LVar1 < 2);
+    CL_MainSP_InitGameModeClient(localClientNum);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   return;
 }
 
@@ -74,13 +74,13 @@ void __thiscall ClGameModeApplicationSP::InitAllGameModeClients(ClGameModeApplic
 void __thiscall ClGameModeApplicationSP::ShutdownAllGameModeClients(ClGameModeApplicationSP *this)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    CL_MainSP_ShutdownGameModeClient(LVar1);
-    LVar1 = LVar1 + LOCAL_CLIENT_1;
-  } while ((int)LVar1 < 2);
+    CL_MainSP_ShutdownGameModeClient(localClientNum);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   CL_MainSP_ShutdownGameMode();
   return;
 }
@@ -89,10 +89,10 @@ void __thiscall ClGameModeApplicationSP::ShutdownAllGameModeClients(ClGameModeAp
 // 141AF3760  RegisterGameModeFunctions  (client_sp/cl_gamemode_app_sp.cpp:79)
 
 void __thiscall
-ClGameModeApplicationSP::RegisterGameModeFunctions(ClGameModeApplicationSP *this,lua_State *param_1)
+ClGameModeApplicationSP::RegisterGameModeFunctions(ClGameModeApplicationSP *this,lua_State *luaVM)
 
 {
-  LUI_CoD_GameSP_RegisterFunctions(param_1);
+  LUI_CoD_GameSP_RegisterFunctions(luaVM);
   return;
 }
 
@@ -113,7 +113,7 @@ void __thiscall ClGameModeApplicationSP::ShutdownHunkUsers(ClGameModeApplication
 
 bool __thiscall
 ClGameModeApplicationSP::HandleSplitscreenSignIn
-          (ClGameModeApplicationSP *this,int param_1,bool param_2)
+          (ClGameModeApplicationSP *this,int controllerIndex,bool isJoining)
 
 {
   return false;
@@ -124,12 +124,12 @@ ClGameModeApplicationSP::HandleSplitscreenSignIn
 
 bool __thiscall
 ClGameModeApplicationSP::DrawGameScene
-          (ClGameModeApplicationSP *this,Scr_UpdateFrame_State param_1,bool *param_2)
+          (ClGameModeApplicationSP *this,Scr_UpdateFrame_State state,bool *outFrameToggled)
 
 {
   bool bVar1;
   
-  bVar1 = CL_ScreenSP_DrawGameScene(param_1,param_2);
+  bVar1 = CL_ScreenSP_DrawGameScene(state,outFrameToggled);
   return bVar1;
 }
 
@@ -140,10 +140,10 @@ ClGameModeApplicationSP::DrawGameScene
 
 void __thiscall
 ClGameModeApplicationSP::DrawUIScene
-          (ClGameModeApplicationSP *this,LocalClientNum_t param_1,bool param_2)
+          (ClGameModeApplicationSP *this,LocalClientNum_t localClientNum,bool runLUI)
 
 {
-  CL_ScreenSP_DrawUI(param_2);
+  CL_ScreenSP_DrawUI(runLUI);
   return;
 }
 
@@ -153,10 +153,10 @@ ClGameModeApplicationSP::DrawUIScene
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ClGameModeApplicationSP::DrawOverlay(ClGameModeApplicationSP *this,LocalClientNum_t param_1)
+ClGameModeApplicationSP::DrawOverlay(ClGameModeApplicationSP *this,LocalClientNum_t localClientNum)
 
 {
-  CL_ScreenSP_DrawOverlay(param_1);
+  CL_ScreenSP_DrawOverlay(localClientNum);
   return;
 }
 
@@ -169,7 +169,8 @@ ClGameModeApplicationSP::DrawOverlay(ClGameModeApplicationSP *this,LocalClientNu
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ClGameModeApplicationSP::UpdateSkinningCache(ClGameModeApplicationSP *this,LocalClientNum_t param_1)
+ClGameModeApplicationSP::UpdateSkinningCache
+          (ClGameModeApplicationSP *this,LocalClientNum_t localClientNum)
 
 {
   ClConnection **ppCVar1;
@@ -178,15 +179,15 @@ ClGameModeApplicationSP::UpdateSkinningCache(ClGameModeApplicationSP *this,Local
   
   iVar3 = R_SkinCacheReachedCorpseThreshold();
   if ((iVar3 != 0) && (g_allowRemoveCorpse != 0)) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    ppCVar1 = ClConnection::ms_connections + (int)param_1;
-    if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+    ppCVar1 = ClConnection::ms_connections + (int)localClientNum;
+    if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
       if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6b,
@@ -203,9 +204,9 @@ ClGameModeApplicationSP::UpdateSkinningCache(ClGameModeApplicationSP *this,Local
                           );
       }
     }
-    bVar2 = CL_Demo_IsPlayingServer(param_1);
+    bVar2 = CL_Demo_IsPlayingServer(localClientNum);
     if (!bVar2) {
-      if ((uint)cl_maxLocalClients <= param_1) {
+      if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x61,
                            ASSERT_TYPE_ASSERT,
@@ -236,26 +237,27 @@ ClGameModeApplicationSP::UpdateSkinningCache(ClGameModeApplicationSP *this,Local
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ClGameModeApplicationSP::ControlRemoved(ClGameModeApplicationSP *this,LocalClientNum_t param_1)
+ClGameModeApplicationSP::ControlRemoved
+          (ClGameModeApplicationSP *this,LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (clientUIActives[(int)param_1].connectionState != CA_DISCONNECTED) {
-      CL_MainSP_Pause(param_1,true,PAUSE_FOR_KEY_INPUT);
+    if (clientUIActives[(int)localClientNum].connectionState != CA_DISCONNECTED) {
+      CL_MainSP_Pause(localClientNum,true,PAUSE_FOR_KEY_INPUT);
     }
   }
   return;
@@ -267,10 +269,10 @@ ClGameModeApplicationSP::ControlRemoved(ClGameModeApplicationSP *this,LocalClien
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ClGameModeApplicationSP::Disconnect(ClGameModeApplicationSP *this,LocalClientNum_t param_1)
+ClGameModeApplicationSP::Disconnect(ClGameModeApplicationSP *this,LocalClientNum_t localClientNum)
 
 {
-  CL_MainSP_Disconnect(param_1);
+  CL_MainSP_Disconnect(localClientNum);
   return;
 }
 
@@ -281,10 +283,10 @@ ClGameModeApplicationSP::Disconnect(ClGameModeApplicationSP *this,LocalClientNum
 
 void __thiscall
 ClGameModeApplicationSP::DisconnectLocalClient
-          (ClGameModeApplicationSP *this,LocalClientNum_t param_1,bool param_2)
+          (ClGameModeApplicationSP *this,LocalClientNum_t localClientNum,bool declineInvite)
 
 {
-  CL_MainSP_DisconnectLocalClient(param_1);
+  CL_MainSP_DisconnectLocalClient(localClientNum);
   return;
 }
 
@@ -292,7 +294,7 @@ ClGameModeApplicationSP::DisconnectLocalClient
 // 141AF3780  RunAuthenticationManager  (client_sp/cl_gamemode_app_sp.cpp:150)
 
 void __thiscall
-ClGameModeApplicationSP::RunAuthenticationManager(ClGameModeApplicationSP *this,int param_1)
+ClGameModeApplicationSP::RunAuthenticationManager(ClGameModeApplicationSP *this,int msec)
 
 {
   return;
@@ -351,10 +353,11 @@ void __thiscall ClGameModeApplicationSP::RunTransientProcessing(ClGameModeApplic
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ClGameModeApplicationSP::RunClientFrame(ClGameModeApplicationSP *this,LocalClientNum_t param_1)
+ClGameModeApplicationSP::RunClientFrame
+          (ClGameModeApplicationSP *this,LocalClientNum_t localClientNum)
 
 {
-  CL_MainSP_ClientFrame(param_1);
+  CL_MainSP_ClientFrame(localClientNum);
   return;
 }
 
@@ -431,7 +434,8 @@ void __thiscall ClGameModeApplicationSP::ClearWaitingForServer(ClGameModeApplica
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ClGameModeApplicationSP::RenderSceneCallback(ClGameModeApplicationSP *this,LocalClientNum_t param_1)
+ClGameModeApplicationSP::RenderSceneCallback
+          (ClGameModeApplicationSP *this,LocalClientNum_t localClientNum)
 
 {
   return;
@@ -445,8 +449,8 @@ ClGameModeApplicationSP::RenderSceneCallback(ClGameModeApplicationSP *this,Local
 
 bool __thiscall
 ClGameModeApplicationSP::ConnectionLessPacketDispatch
-          (ClGameModeApplicationSP *this,LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_3,
-          int param_4)
+          (ClGameModeApplicationSP *this,LocalClientNum_t localClientNum,netadr_t *from,msg_t *msg,
+          int time)
 
 {
   return false;
@@ -457,7 +461,7 @@ ClGameModeApplicationSP::ConnectionLessPacketDispatch
 
 bool __thiscall
 ClGameModeApplicationSP::LoadModel
-          (ClGameModeApplicationSP *this,char *param_1,AssetStreamingPriority param_2)
+          (ClGameModeApplicationSP *this,char *modelName,AssetStreamingPriority priority)
 
 {
   Com_Printf(0xe,"Transient load request for model %s ignored in SP.\n");
@@ -469,7 +473,7 @@ ClGameModeApplicationSP::LoadModel
 
 void __thiscall
 ClGameModeApplicationSP::SetLoadPriority
-          (ClGameModeApplicationSP *this,char *param_1,AssetStreamingPriority param_2)
+          (ClGameModeApplicationSP *this,char *modelName,AssetStreamingPriority priority)
 
 {
   Com_Printf(0xe,"Transient priority request for model %s ignored in SP.\n");
@@ -479,7 +483,7 @@ ClGameModeApplicationSP::SetLoadPriority
 
 // 141AF3900  UnloadModel  (client_sp/cl_gamemode_app_sp.cpp:238)
 
-void __thiscall ClGameModeApplicationSP::UnloadModel(ClGameModeApplicationSP *this,char *param_1)
+void __thiscall ClGameModeApplicationSP::UnloadModel(ClGameModeApplicationSP *this,char *modelName)
 
 {
   Com_Printf(0xe,"Transient unload request for model %s ignored in SP.\n");
@@ -504,8 +508,7 @@ void __thiscall ClGameModeApplicationSP::UnloadModel(ClGameModeApplicationSP *th
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall
-ClGameModeApplicationSP::IsModelLoaded(ClGameModeApplicationSP *this,XModel *param_1)
+bool __thiscall ClGameModeApplicationSP::IsModelLoaded(ClGameModeApplicationSP *this,XModel *model)
 
 {
   return true;
@@ -515,7 +518,7 @@ ClGameModeApplicationSP::IsModelLoaded(ClGameModeApplicationSP *this,XModel *par
 // 141AF3720  IsModelNameLoaded  (client_sp/cl_gamemode_app_sp.cpp:252)
 
 bool __thiscall
-ClGameModeApplicationSP::IsModelNameLoaded(ClGameModeApplicationSP *this,char *param_1)
+ClGameModeApplicationSP::IsModelNameLoaded(ClGameModeApplicationSP *this,char *modelName)
 
 {
   return true;

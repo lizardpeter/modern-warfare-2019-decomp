@@ -2,18 +2,17 @@
 
 // 142AFE560  rgbFromFloats  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/color/hkcolor.cpp:224)
 
-uint __cdecl hkColor::rgbFromFloats(float param_1,float param_2,float param_3,float param_4)
+uint __cdecl hkColor::rgbFromFloats(float red,float green,float blue,float alpha)
 
 {
-  return (((int)(param_1 * 255.0) & 0xffU | ((int)(param_4 * 255.0) & 0xffU) << 8) << 8 |
-         (int)(param_2 * 255.0) & 0xffU) << 8 | (int)(param_3 * 255.0) & 0xffU;
+  return (((int)(red * 255.0) & 0xffU | ((int)(alpha * 255.0) & 0xffU) << 8) << 8 |
+         (int)(green * 255.0) & 0xffU) << 8 | (int)(blue * 255.0) & 0xffU;
 }
 
 
 // 142AFD9F0  _HSVtoRGB  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/color/hkcolor.cpp:241)
 
-void __cdecl
-_HSVtoRGB(float *param_1,float *param_2,float *param_3,float param_4,float param_5,float param_6)
+void __cdecl _HSVtoRGB(float *r,float *g,float *b,float h,float s,float v)
 
 {
   float fVar1;
@@ -22,18 +21,18 @@ _HSVtoRGB(float *param_1,float *param_2,float *param_3,float param_4,float param
   undefined1 auVar4 [16];
   float fVar5;
   
-  if (param_5 == 0.0) {
-    *param_3 = param_6;
-    *param_2 = param_6;
-    *param_1 = param_6;
+  if (s == 0.0) {
+    *b = v;
+    *g = v;
+    *r = v;
     return;
   }
-  if (param_4 == 1.0) {
+  if (h == 1.0) {
     fVar5 = 6.0;
     uVar3 = 5;
   }
   else {
-    fVar5 = param_4 * 6.0;
+    fVar5 = h * 6.0;
     auVar4._4_8_ = SUB128(ZEXT812(0),4);
     auVar4._0_4_ = fVar5;
     auVar4._12_4_ = 0;
@@ -42,49 +41,49 @@ _HSVtoRGB(float *param_1,float *param_2,float *param_3,float param_4,float param
   }
   auVar4 = vcvtdq2ps_avx(ZEXT416(uVar3));
   fVar5 = fVar5 - auVar4._0_4_;
-  fVar1 = (1.0 - param_5) * param_6;
-  fVar2 = (1.0 - fVar5 * param_5) * param_6;
-  fVar5 = (1.0 - (1.0 - fVar5) * param_5) * param_6;
+  fVar1 = (1.0 - s) * v;
+  fVar2 = (1.0 - fVar5 * s) * v;
+  fVar5 = (1.0 - (1.0 - fVar5) * s) * v;
   if (uVar3 == 0) {
-    *param_1 = param_6;
-    *param_2 = fVar5;
-    *param_3 = fVar1;
+    *r = v;
+    *g = fVar5;
+    *b = fVar1;
     return;
   }
   if (uVar3 == 1) {
-    *param_1 = fVar2;
-    *param_2 = param_6;
-    *param_3 = fVar1;
+    *r = fVar2;
+    *g = v;
+    *b = fVar1;
     return;
   }
   if (uVar3 != 2) {
     if (uVar3 == 3) {
-      *param_1 = fVar1;
-      *param_2 = fVar2;
-      *param_3 = param_6;
+      *r = fVar1;
+      *g = fVar2;
+      *b = v;
       return;
     }
     if (uVar3 != 4) {
-      *param_1 = param_6;
-      *param_2 = fVar1;
-      *param_3 = fVar2;
+      *r = v;
+      *g = fVar1;
+      *b = fVar2;
       return;
     }
-    *param_1 = fVar5;
-    *param_2 = fVar1;
-    *param_3 = param_6;
+    *r = fVar5;
+    *g = fVar1;
+    *b = v;
     return;
   }
-  *param_1 = fVar1;
-  *param_2 = param_6;
-  *param_3 = fVar5;
+  *r = fVar1;
+  *g = v;
+  *b = fVar5;
   return;
 }
 
 
 // 142AFE5D0  rgbFromHSV  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/color/hkcolor.cpp:276)
 
-uint __cdecl hkColor::rgbFromHSV(float param_1,float param_2,float param_3,float param_4)
+uint __cdecl hkColor::rgbFromHSV(float h,float s,float v,float alpha)
 
 {
   uint uVar1;
@@ -92,8 +91,8 @@ uint __cdecl hkColor::rgbFromHSV(float param_1,float param_2,float param_3,float
   float local_24;
   float local_20 [8];
   
-  _HSVtoRGB(local_20,&local_24,&local_28,param_1,param_2,param_3);
-  uVar1 = rgbFromFloats(local_20[0],local_24,local_28,param_4);
+  _HSVtoRGB(local_20,&local_24,&local_28,h,s,v);
+  uVar1 = rgbFromFloats(local_20[0],local_24,local_28,alpha);
   return uVar1;
 }
 
@@ -102,25 +101,25 @@ uint __cdecl hkColor::rgbFromHSV(float param_1,float param_2,float param_3,float
 
 void __cdecl
 hkColor::generateRandomColors
-          (hkArray<unsigned_int,hkContainerHeapAllocator> *param_1,float param_2,float param_3,
-          float param_4)
+          (hkArray<unsigned_int,hkContainerHeapAllocator> *colorsOut,float initialHue,
+          float saturation,float value)
 
 {
   int iVar1;
   uint uVar2;
   longlong lVar3;
   float fVar4;
-  float fVar5;
+  float alpha;
   
-  iVar1 = *(int *)&param_1->field_0x8;
+  iVar1 = *(int *)&colorsOut->field_0x8;
   if (0 < (longlong)iVar1) {
     lVar3 = 0;
     fVar4 = 0.618034;
-    fVar5 = 1.0;
+    alpha = 1.0;
     do {
-      param_2 = (param_2 + fVar4) - (float)(int)(param_2 + fVar4);
-      uVar2 = rgbFromHSV(param_2,param_3,param_4,fVar5);
-      *(uint *)(*(longlong *)param_1 + lVar3 * 4) = uVar2;
+      initialHue = (initialHue + fVar4) - (float)(int)(initialHue + fVar4);
+      uVar2 = rgbFromHSV(initialHue,saturation,value,alpha);
+      *(uint *)(*(longlong *)colorsOut + lVar3 * 4) = uVar2;
       lVar3 = lVar3 + 1;
     } while (lVar3 < iVar1);
   }
@@ -135,8 +134,8 @@ hkColor::generateRandomColors
 
 void __cdecl
 hkColor::generateRandomColors
-          (hkArray<hkColorf,hkContainerHeapAllocator> *param_1,float param_2,float param_3,
-          float param_4)
+          (hkArray<hkColorf,hkContainerHeapAllocator> *colorsOut,float initialHue,float saturation,
+          float value)
 
 {
   float fVar1;
@@ -153,28 +152,28 @@ hkColor::generateRandomColors
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   
-  lVar6 = (longlong)*(int *)&param_1->field_0x8;
+  lVar6 = (longlong)*(int *)&colorsOut->field_0x8;
   if (0 < lVar6) {
     lVar5 = 0;
     do {
-      param_2 = (param_2 + 0.618034) - (float)(int)(param_2 + 0.618034);
-      if (param_3 == 0.0) {
+      initialHue = (initialHue + 0.618034) - (float)(int)(initialHue + 0.618034);
+      if (saturation == 0.0) {
         auVar11._4_12_ = in_register_000012c4;
-        auVar11._0_4_ = param_4;
+        auVar11._0_4_ = value;
         auVar12._4_12_ = in_register_000012c4;
-        auVar12._0_4_ = param_4;
+        auVar12._0_4_ = value;
 LAB_142afdfbb:
         auVar10._4_12_ = in_register_000012c4;
-        auVar10._0_4_ = param_4;
+        auVar10._0_4_ = value;
         auVar8 = auVar12;
       }
       else {
-        if (param_2 == 1.0) {
+        if (initialHue == 1.0) {
           uVar4 = 5;
           fVar9 = 6.0;
         }
         else {
-          fVar9 = param_2 * 6.0;
+          fVar9 = initialHue * 6.0;
           auVar7._4_8_ = SUB128(ZEXT812(0),4);
           auVar7._0_4_ = fVar9;
           auVar7._12_4_ = 0;
@@ -183,26 +182,26 @@ LAB_142afdfbb:
         }
         auVar7 = vcvtdq2ps_avx(ZEXT416(uVar4));
         fVar9 = fVar9 - auVar7._0_4_;
-        fVar1 = (1.0 - fVar9 * param_3) * param_4;
-        fVar2 = (1.0 - param_3) * param_4;
-        fVar9 = (1.0 - (1.0 - fVar9) * param_3) * param_4;
+        fVar1 = (1.0 - fVar9 * saturation) * value;
+        fVar2 = (1.0 - saturation) * value;
+        fVar9 = (1.0 - (1.0 - fVar9) * saturation) * value;
         auVar11 = ZEXT416((uint)fVar2);
         auVar12 = ZEXT416((uint)fVar9);
         if (uVar4 == 0) goto LAB_142afdfbb;
         auVar10 = ZEXT416((uint)fVar1);
         if (uVar4 == 1) {
           auVar8._4_12_ = in_register_000012c4;
-          auVar8._0_4_ = param_4;
+          auVar8._0_4_ = value;
         }
         else if (uVar4 == 2) {
           auVar8._4_12_ = in_register_000012c4;
-          auVar8._0_4_ = param_4;
+          auVar8._0_4_ = value;
           auVar10 = auVar11;
           auVar11 = auVar12;
         }
         else if (uVar4 == 3) {
           auVar3._4_12_ = in_register_000012c4;
-          auVar3._0_4_ = param_4;
+          auVar3._0_4_ = value;
           auVar8 = auVar10;
           auVar10 = auVar11;
           auVar11 = auVar3;
@@ -212,7 +211,7 @@ LAB_142afdfbb:
           auVar11 = ZEXT416((uint)fVar1);
           if (uVar4 != 4) goto LAB_142afdfbb;
           auVar11._4_12_ = in_register_000012c4;
-          auVar11._0_4_ = param_4;
+          auVar11._0_4_ = value;
           auVar8 = auVar12;
           auVar10 = ZEXT416((uint)fVar9);
         }
@@ -220,7 +219,7 @@ LAB_142afdfbb:
       auVar7 = vinsertps_avx(___xmm_3f800000000000000000000000000000,auVar10,0);
       auVar7 = vinsertps_avx(auVar7,auVar8,0x10);
       auVar7 = vinsertps_avx(auVar7,auVar11,0x20);
-      *(undefined1 (*) [16])(lVar5 + *(longlong *)param_1) = auVar7;
+      *(undefined1 (*) [16])(lVar5 + *(longlong *)colorsOut) = auVar7;
       lVar5 = lVar5 + 0x10;
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
@@ -243,18 +242,18 @@ uint __cdecl hkColor::getRandomColor(void)
 
 // 142AFE110  getRandomColor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/color/hkcolor.cpp:339)
 
-uint __cdecl hkColor::getRandomColor(hkPseudoRandomGenerator *param_1)
+uint __cdecl hkColor::getRandomColor(hkPseudoRandomGenerator *rand)
 
 {
   uint uVar1;
-  float fVar2;
-  float fVar3;
-  float fVar4;
+  float red;
+  float green;
+  float blue;
   
-  fVar2 = hkPseudoRandomGenerator::getRandReal01(param_1);
-  fVar3 = hkPseudoRandomGenerator::getRandReal01(param_1);
-  fVar4 = hkPseudoRandomGenerator::getRandReal01(param_1);
-  uVar1 = rgbFromFloats(fVar2,fVar3,fVar4,1.0);
+  red = hkPseudoRandomGenerator::getRandReal01(rand);
+  green = hkPseudoRandomGenerator::getRandReal01(rand);
+  blue = hkPseudoRandomGenerator::getRandReal01(rand);
+  uVar1 = rgbFromFloats(red,green,blue,1.0);
   return uVar1;
 }
 
@@ -264,7 +263,7 @@ uint __cdecl hkColor::getRandomColor(hkPseudoRandomGenerator *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl hkColor::getSpectrumColor(float param_1)
+uint __cdecl hkColor::getSpectrumColor(float value)
 
 {
   undefined1 auVar1 [16];
@@ -299,11 +298,11 @@ uint __cdecl hkColor::getSpectrumColor(float param_1)
   uStack_60 = 0x3f8000003f800000;
   local_28 = 0x3f800000;
   uStack_20 = 0x3f80000000000000;
-  if (0.0 < param_1) {
-    if (param_1 < 1.0) {
-      iVar3 = (int)(param_1 * 4.0);
+  if (0.0 < value) {
+    if (value < 1.0) {
+      iVar3 = (int)(value * 4.0);
       auVar5._4_12_ = SUB1612(ZEXT416(0),0);
-      auVar5._0_4_ = param_1 * 4.0 - (float)iVar3;
+      auVar5._0_4_ = value * 4.0 - (float)iVar3;
       auVar1 = vshufps_avx(auVar5,auVar5,0);
       auVar5 = *(undefined1 (*) [16])(&local_68 + (longlong)iVar3 * 2);
       auVar2 = vsubps_avx(*(undefined1 (*) [16])(&local_58 + (longlong)iVar3 * 2),auVar5);
@@ -330,66 +329,65 @@ uint __cdecl hkColor::getSpectrumColor(float param_1)
 
 // 142AFE080  getPaletteColor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/color/hkcolor.cpp:370)
 
-uint __cdecl hkColor::getPaletteColor(int param_1,uchar param_2)
+uint __cdecl hkColor::getPaletteColor(int i,uchar alpha)
 
 {
   uint uVar1;
   
-  uVar1 = param_1 & 0x8000001f;
+  uVar1 = i & 0x8000001f;
   if ((int)uVar1 < 0) {
     uVar1 = (uVar1 - 1 | 0xffffffe0) + 1;
   }
-  return s_colorTable[(int)uVar1] & 0xffffff | (uint)param_2 << 0x18;
+  return s_colorTable[(int)uVar1] & 0xffffff | (uint)alpha << 0x18;
 }
 
 
 // 142AFE640  setFromHSV  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/color/hkcolor.cpp:379)
 
-void __thiscall
-hkColorf::setFromHSV(hkColorf *this,float param_1,float param_2,float param_3,float param_4)
+void __thiscall hkColorf::setFromHSV(hkColorf *this,float h,float s,float v,float alpha)
 
 {
   hkColorf hVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
+  float h_00;
+  undefined1 auVar2 [16];
   undefined1 in_register_00001284 [60];
-  undefined1 auVar4 [16];
+  undefined1 auVar3 [16];
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar5 [64];
-  undefined1 auVar6 [16];
+  undefined1 auVar4 [64];
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [64];
   undefined1 auVar7 [64];
-  undefined1 auVar8 [64];
   float local_res10 [2];
   float local_res18 [2];
   float local_res20 [2];
   
-  auVar5._4_60_ = in_register_000012c4;
-  auVar5._0_4_ = param_3;
-  auVar7._4_60_ = in_register_00001284;
-  auVar7._0_4_ = param_2;
-  auVar8 = ZEXT1664(auVar7._0_16_);
-  auVar7 = ZEXT1664(auVar5._0_16_);
-  fVar2 = modff(param_1,local_res10);
-  auVar6._0_12_ = ZEXT812(0);
-  auVar6._12_4_ = 0;
-  if (fVar2 < 0.0) {
-    fVar2 = fVar2 + 1.0;
+  auVar4._4_60_ = in_register_000012c4;
+  auVar4._0_4_ = v;
+  auVar6._4_60_ = in_register_00001284;
+  auVar6._0_4_ = s;
+  auVar7 = ZEXT1664(auVar6._0_16_);
+  auVar6 = ZEXT1664(auVar4._0_16_);
+  h_00 = modff(h,local_res10);
+  auVar5._0_12_ = ZEXT812(0);
+  auVar5._12_4_ = 0;
+  if (h_00 < 0.0) {
+    h_00 = h_00 + 1.0;
   }
-  auVar4._4_8_ = SUB128(ZEXT812(0),4);
-  auVar4._0_4_ = auVar7._0_4_;
-  auVar4._12_4_ = 0;
-  auVar4 = vmaxss_avx(auVar4,auVar6);
-  auVar4 = vminss_avx(auVar4,SUB6416(ZEXT464(0x3f800000),0));
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
-  auVar3._0_4_ = auVar8._0_4_;
+  auVar3._0_4_ = auVar6._0_4_;
   auVar3._12_4_ = 0;
-  auVar6 = vmaxss_avx(auVar3,auVar6);
-  auVar6 = vminss_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0));
+  auVar3 = vmaxss_avx(auVar3,auVar5);
+  auVar3 = vminss_avx(auVar3,SUB6416(ZEXT464(0x3f800000),0));
+  auVar2._4_8_ = SUB128(ZEXT812(0),4);
+  auVar2._0_4_ = auVar7._0_4_;
+  auVar2._12_4_ = 0;
+  auVar5 = vmaxss_avx(auVar2,auVar5);
+  auVar5 = vminss_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0));
   local_res10[0] = 1.0;
-  _HSVtoRGB(local_res10,local_res18,local_res20,fVar2,auVar6._0_4_,auVar4._0_4_);
-  auVar6 = vinsertps_avx(ZEXT416((uint)local_res10[0]),ZEXT416((uint)local_res18[0]),0x10);
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)local_res20[0]),0x20);
-  hVar1 = (hkColorf)vinsertps_avx(auVar6,ZEXT416((uint)param_4),0x30);
+  _HSVtoRGB(local_res10,local_res18,local_res20,h_00,auVar5._0_4_,auVar3._0_4_);
+  auVar5 = vinsertps_avx(ZEXT416((uint)local_res10[0]),ZEXT416((uint)local_res18[0]),0x10);
+  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)local_res20[0]),0x20);
+  hVar1 = (hkColorf)vinsertps_avx(auVar5,ZEXT416((uint)alpha),0x30);
   *this = hVar1;
   return;
 }
@@ -401,7 +399,7 @@ hkColorf::setFromHSV(hkColorf *this,float param_1,float param_2,float param_3,fl
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall hkColorf::lighten(hkColorf *this,float param_1)
+void __thiscall hkColorf::lighten(hkColorf *this,float amount)
 
 {
   hkColorf hVar1;
@@ -409,7 +407,7 @@ void __thiscall hkColorf::lighten(hkColorf *this,float param_1)
   undefined1 auVar3 [16];
   
   auVar2._4_8_ = SUB128(ZEXT812(0),4);
-  auVar2._0_4_ = param_1 + 1.0;
+  auVar2._0_4_ = amount + 1.0;
   auVar2._12_4_ = 0;
   auVar3 = vmaxss_avx(SUB6416(ZEXT464(0x3f800000),0),auVar2);
   auVar2 = vinsertps_avx(___xmm_3f800000000000000000000000000000,auVar3,0);
@@ -433,7 +431,7 @@ void __thiscall hkColorf::lighten(hkColorf *this,float param_1)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall hkColorf::darken(hkColorf *this,float param_1)
+void __thiscall hkColorf::darken(hkColorf *this,float amount)
 
 {
   hkColorf hVar1;
@@ -442,7 +440,7 @@ void __thiscall hkColorf::darken(hkColorf *this,float param_1)
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vmaxss_avx(ZEXT416((uint)(1.0 - param_1)),auVar2);
+  auVar2 = vmaxss_avx(ZEXT416((uint)(1.0 - amount)),auVar2);
   auVar3 = vminss_avx(auVar2,SUB6416(ZEXT464(0x3f800000),0));
   auVar2 = vinsertps_avx(___xmm_3f800000000000000000000000000000,auVar3,0);
   auVar2 = vinsertps_avx(auVar2,auVar3,0x10);
@@ -493,17 +491,17 @@ float __thiscall hkColorf::calcAverage(hkColorf *this)
 
 // 142AFDC80  gammaToLinear  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/color/hkcolor.cpp:422)
 
-float __cdecl hkColorf::gammaToLinear(float param_1)
+float __cdecl hkColorf::gammaToLinear(float f)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if (param_1 <= 0.04045) {
-    return param_1 * 0.07739938;
+  if (f <= 0.04045) {
+    return f * 0.07739938;
   }
-  fVar1 = param_1 + 0.055;
+  fVar1 = f + 0.055;
   fVar3 = (float)(int)((float)(uint)(fVar1 * 3.6116227e+09) * 0.8);
   fVar2 = fVar1 * fVar1 * fVar1 * fVar1;
   fVar1 = fVar2 / (fVar3 * fVar3 * fVar3 * fVar3) + fVar3 * 4.0;
@@ -515,30 +513,30 @@ float __cdecl hkColorf::gammaToLinear(float param_1)
 
 // 142AFE470  linearToGamma  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/color/hkcolor.cpp:486)
 
-float __cdecl hkColorf::linearToGamma(float param_1)
+float __cdecl hkColorf::linearToGamma(float f)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if (param_1 <= 0.0031308) {
-    return param_1 * 12.92;
+  if (f <= 0.0031308) {
+    return f * 12.92;
   }
-  fVar2 = (float)(((int)param_1 + 0x7f000000U) / 3);
+  fVar2 = (float)(((int)f + 0x7f000000U) / 3);
   fVar1 = fVar2 * fVar2 * fVar2;
-  fVar3 = fVar1 + param_1;
-  fVar2 = ((fVar3 + param_1) / (fVar3 + fVar1)) * fVar2;
+  fVar3 = fVar1 + f;
+  fVar2 = ((fVar3 + f) / (fVar3 + fVar1)) * fVar2;
   fVar1 = fVar2 * fVar2 * fVar2;
-  fVar3 = fVar1 + param_1;
-  fVar3 = SQRT(SQRT(((fVar3 + param_1) / (fVar3 + fVar1)) * fVar2));
+  fVar3 = fVar1 + f;
+  fVar3 = SQRT(SQRT(((fVar3 + f) / (fVar3 + fVar1)) * fVar2));
   return fVar3 * fVar3 * fVar3 * fVar3 * fVar3 * 1.055 - 0.055;
 }
 
 
 // 142AFE0C0  getPaletteColor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/color/hkcolor.cpp:612)
 
-hkColorUbGamma __cdecl hkColorUbGamma::getPaletteColor(int param_1,uchar param_2)
+hkColorUbGamma __cdecl hkColorUbGamma::getPaletteColor(int i,uchar alpha)
 
 {
   undefined4 in_register_0000000c;
@@ -546,21 +544,21 @@ hkColorUbGamma __cdecl hkColorUbGamma::getPaletteColor(int param_1,uchar param_2
   undefined7 in_register_00000011;
   undefined1 in_R8B;
   
-  uVar1 = (uint)CONCAT71(in_register_00000011,param_2) & 0x8000001f;
+  uVar1 = (uint)CONCAT71(in_register_00000011,alpha) & 0x8000001f;
   if ((int)uVar1 < 0) {
     uVar1 = (uVar1 - 1 | 0xffffffe0) + 1;
   }
-  *(undefined1 *)(CONCAT44(in_register_0000000c,param_1) + 3) = in_R8B;
-  *(undefined1 *)CONCAT44(in_register_0000000c,param_1) = *(undefined1 *)(s_palette + (int)uVar1);
-  *(undefined1 *)(CONCAT44(in_register_0000000c,param_1) + 1) = s_palette[(int)uVar1].field_0x1;
-  *(undefined1 *)(CONCAT44(in_register_0000000c,param_1) + 2) = s_palette[(int)uVar1].field_0x2;
-  return (hkColorUbGamma)param_1;
+  *(undefined1 *)(CONCAT44(in_register_0000000c,i) + 3) = in_R8B;
+  *(undefined1 *)CONCAT44(in_register_0000000c,i) = *(undefined1 *)(s_palette + (int)uVar1);
+  *(undefined1 *)(CONCAT44(in_register_0000000c,i) + 1) = s_palette[(int)uVar1].field_0x1;
+  *(undefined1 *)(CONCAT44(in_register_0000000c,i) + 2) = s_palette[(int)uVar1].field_0x2;
+  return (hkColorUbGamma)i;
 }
 
 
 // 142AFE1A0  getRandomColor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/color/hkcolor.cpp:617)
 
-hkColorUbGamma __cdecl hkColorUbGamma::getRandomColor(hkPseudoRandomGenerator *param_1)
+hkColorUbGamma __cdecl hkColorUbGamma::getRandomColor(hkPseudoRandomGenerator *rand)
 
 {
   undefined1 auVar1 [16];
@@ -592,18 +590,18 @@ hkColorUbGamma __cdecl hkColorUbGamma::getRandomColor(hkPseudoRandomGenerator *p
   auVar1 = vmaxss_avx(auVar8,auVar9);
   auVar8 = auVar12._0_16_;
   auVar1 = vminss_avx(auVar1,auVar8);
-  *(char *)&param_1->m_seed = (char)(int)auVar1._0_4_;
+  *(char *)&rand->m_seed = (char)(int)auVar1._0_4_;
   auVar6._4_12_ = auVar5;
   auVar6._0_4_ = fVar3 * fVar11 + 0.5;
   auVar1 = vmaxss_avx(auVar6,auVar9);
   auVar1 = vminss_avx(auVar1,auVar8);
-  *(char *)((longlong)&param_1->m_seed + 1) = (char)(int)auVar1._0_4_;
+  *(char *)((longlong)&rand->m_seed + 1) = (char)(int)auVar1._0_4_;
   auVar7._4_12_ = auVar5;
   auVar7._0_4_ = fVar4 * fVar11 + 0.5;
   auVar1 = vmaxss_avx(auVar7,auVar9);
   auVar1 = vminss_avx(auVar1,auVar8);
-  *(char *)((longlong)&param_1->m_seed + 2) = (char)(int)auVar1._0_4_;
-  *(undefined1 *)((longlong)&param_1->m_seed + 3) = 0xff;
-  return SUB84(param_1,0);
+  *(char *)((longlong)&rand->m_seed + 2) = (char)(int)auVar1._0_4_;
+  *(undefined1 *)((longlong)&rand->m_seed + 3) = 0xff;
+  return SUB84(rand,0);
 }
 

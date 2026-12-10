@@ -50,20 +50,21 @@ bdObjectStoreUploadMultipleLargeObjectsResponse::reset
 
 bool __thiscall
 bdObjectStoreUploadMultipleLargeObjectsResponse::deserialize
-          (bdObjectStoreUploadMultipleLargeObjectsResponse *this,bdStructBufferDeserializer *param_1
-          )
+          (bdObjectStoreUploadMultipleLargeObjectsResponse *this,
+          bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *authorizationHeaderValue;
   bdJSONDeserializer local_30;
   
   bdJSONDeserializer::bdJSONDeserializer(&local_30);
-  pcVar2 = bdObjectStoreCompleteUploadSessionsRequest::getAuthorizationHeaderValue
-                     ((bdObjectStoreCompleteUploadSessionsRequest *)&this->field_0x10);
+  authorizationHeaderValue =
+       bdObjectStoreCompleteUploadSessionsRequest::getAuthorizationHeaderValue
+                 ((bdObjectStoreCompleteUploadSessionsRequest *)&this->field_0x10);
   bVar1 = bdObjectStoreJSONResponseBase::getJSONObjectFromJSONResponse
-                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x3a28,&local_30,param_1,
-                     pcVar2);
+                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x3a28,&local_30,deserializer,
+                     authorizationHeaderValue);
   if (bVar1) {
     bVar1 = bdObjectStoreCompleteUploadSessionsRequest::deserializeFromJSON
                       ((bdObjectStoreCompleteUploadSessionsRequest *)&this->field_0x10,&local_30);
@@ -83,7 +84,8 @@ LAB_1436e73d8:
 
 bool __thiscall
 bdObjectStoreUploadMultipleLargeObjectsResponse::serialize
-          (bdObjectStoreUploadMultipleLargeObjectsResponse *this,bdStructBufferSerializer *param_1)
+          (bdObjectStoreUploadMultipleLargeObjectsResponse *this,
+          bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",
@@ -153,27 +155,27 @@ bdObjectStoreCompleteUploadSessionsResponse::_vbase_destructor_
 
 {
   uint uVar1;
-  bdObjectStoreMetadata *pbVar2;
-  bdArray<bdObjectStoreTag> *pbVar3;
-  ulonglong uVar4;
+  bdObjectStoreMetadata *p;
+  bdArray<bdObjectStoreTag> *pbVar2;
+  ulonglong uVar3;
   
   uVar1 = (this->m_metadataList).m_size;
-  pbVar2 = (this->m_metadataList).m_data;
+  p = (this->m_metadataList).m_data;
   if (uVar1 != 0) {
-    pbVar3 = &pbVar2->m_tags;
-    uVar4 = (ulonglong)uVar1;
+    pbVar2 = &p->m_tags;
+    uVar3 = (ulonglong)uVar1;
     do {
-      bdMemory::deallocate(pbVar3->m_data);
-      pbVar3->m_data = (bdObjectStoreTag *)0x0;
-      pbVar3->m_capacity = 0;
-      pbVar3->m_size = 0;
-      bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar3 + -0xc9));
-      pbVar3 = pbVar3 + 0xda;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
-    pbVar2 = (this->m_metadataList).m_data;
+      bdMemory::deallocate(pbVar2->m_data);
+      pbVar2->m_data = (bdObjectStoreTag *)0x0;
+      pbVar2->m_capacity = 0;
+      pbVar2->m_size = 0;
+      bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar2 + -0xc9));
+      pbVar2 = pbVar2 + 0xda;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
+    p = (this->m_metadataList).m_data;
   }
-  bdMemory::deallocate(pbVar2);
+  bdMemory::deallocate(p);
   (this->m_metadataList).m_data = (bdObjectStoreMetadata *)0x0;
   (this->m_metadataList).m_capacity = 0;
   (this->m_metadataList).m_size = 0;

@@ -24,60 +24,60 @@ xbox::services::presence::title_presence_change_event_args::title_presence_chang
 title_presence_change_event_args * __thiscall
 xbox::services::presence::title_presence_change_event_args::title_presence_change_event_args
           (title_presence_change_event_args *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          uint param_2,title_presence_state param_3)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId,
+          uint titleId,title_presence_state titleState)
 
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
-  ulonglong uVar5;
-  ulong64 uVar6;
+  void *ptr;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
+  ulonglong size;
+  ulong64 _Count;
   undefined1 auStack_58 [32];
   undefined8 local_38;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *local_30;
   ulonglong local_28;
-  ulong64 uVar7;
+  ulong64 uVar3;
   
   local_38 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  pbVar4 = param_1;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+  _Ptr = xboxUserId;
+  if (7 < *(ulonglong *)&xboxUserId->field_0x18) {
+    _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)xboxUserId;
   }
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = 7;
   *(undefined2 *)&this->m_xboxUserId = 0;
-  uVar7 = 0xffffffffffffffff;
+  uVar3 = 0xffffffffffffffff;
   do {
-    uVar6 = uVar7 + 1;
-    lVar2 = uVar7 * 2;
-    uVar7 = uVar6;
-  } while (*(short *)(&pbVar4->field_0x2 + lVar2) != 0);
-  local_30 = param_1;
+    _Count = uVar3 + 1;
+    lVar2 = uVar3 * 2;
+    uVar3 = _Count;
+  } while (*(short *)(&_Ptr->field_0x2 + lVar2) != 0);
+  local_30 = xboxUserId;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&this->m_xboxUserId,(wchar_t *)pbVar4,uVar6);
-  this->m_titleId = param_2;
-  this->m_titleState = param_3;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar5 = lVar2 + 2;
-    pvVar1 = *(void **)param_1;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar5) {
-      uVar5 = lVar2 + 0x29;
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+            (&this->m_xboxUserId,(wchar_t *)_Ptr,_Count);
+  this->m_titleId = titleId;
+  this->m_titleState = titleState;
+  if (7 < *(ulonglong *)&xboxUserId->field_0x18) {
+    lVar2 = *(ulonglong *)&xboxUserId->field_0x18 * 2;
+    size = lVar2 + 2;
+    pvVar1 = *(void **)xboxUserId;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar5);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
   return this;
 }
 

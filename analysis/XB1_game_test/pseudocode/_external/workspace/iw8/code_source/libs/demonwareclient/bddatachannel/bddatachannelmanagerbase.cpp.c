@@ -67,10 +67,10 @@ void __thiscall bdDataChannelManagerBase::~bdDataChannelManagerBase(bdDataChanne
 // 14355CBA0  setMaxMessageQueueSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelmanagerbase.cpp:45)
 
 void __thiscall
-bdDataChannelManagerBase::setMaxMessageQueueSize(bdDataChannelManagerBase *this,uint param_1)
+bdDataChannelManagerBase::setMaxMessageQueueSize(bdDataChannelManagerBase *this,uint maxSizeInBytes)
 
 {
-  this->m_maxMessageQueueSize = param_1;
+  this->m_maxMessageQueueSize = maxSizeInBytes;
   return;
 }
 
@@ -105,11 +105,12 @@ char * __thiscall bdDataChannelManagerBase::getEndpoint(bdDataChannelManagerBase
 // 14355CB30  setAuthToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelmanagerbase.cpp:66)
 
 void __thiscall
-bdDataChannelManagerBase::setAuthToken(bdDataChannelManagerBase *this,char *param_1,ulong64 param_2)
+bdDataChannelManagerBase::setAuthToken
+          (bdDataChannelManagerBase *this,char *authToken,ulong64 tokenExpiry)
 
 {
-  bdDataChannelUtilities::buildAuthToken(this->m_authToken,param_1,0x1030);
-  this->m_tokenExpiry = param_2;
+  bdDataChannelUtilities::buildAuthToken(this->m_authToken,authToken,0x1030);
+  this->m_tokenExpiry = tokenExpiry;
   return;
 }
 
@@ -191,17 +192,18 @@ bool __thiscall bdDataChannelManagerBase::allowWrite(bdDataChannelManagerBase *t
 // 14355C610  flushAllMessageQueues  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelmanagerbase.cpp:125)
 
 bool __thiscall
-bdDataChannelManagerBase::flushAllMessageQueues(bdDataChannelManagerBase *this,float param_1)
+bdDataChannelManagerBase::flushAllMessageQueues
+          (bdDataChannelManagerBase *this,float timeoutInSeconds)
 
 {
-  ulong64 uVar1;
-  ulong64 uVar2;
-  bdDataChannelStatus bVar3;
-  float fVar4;
+  ulong64 time1;
+  ulong64 time2;
+  bdDataChannelStatus bVar1;
+  float fVar2;
   
   this->m_allowWrite = false;
-  uVar1 = bdPlatformTiming::getHiResTimeStamp();
-  uVar2 = uVar1;
+  time1 = bdPlatformTiming::getHiResTimeStamp();
+  time2 = time1;
   if (this->m_currentMessageQueueSize == 0) {
     this->m_allowWrite = true;
   }
@@ -209,7 +211,7 @@ bdDataChannelManagerBase::flushAllMessageQueues(bdDataChannelManagerBase *this,f
     do {
       if (this->m_http == (bdHTTP *)0x0) {
 LAB_14355c709:
-        bdPlatformTiming::getElapsedTime(uVar1,uVar2);
+        bdPlatformTiming::getElapsedTime(time1,time2);
         bdLogMessage(BD_LOG_WARNING,"warn/","bdOutOfBand/bdDataChannelEventManagerImpl",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerbase.cpp"
                      ,"bdDataChannelManagerBase::flushAllMessageQueues",0x97,
@@ -218,27 +220,27 @@ LAB_14355c709:
         this->m_allowWrite = true;
         return false;
       }
-      bVar3 = this->m_currentStatus;
-      if ((0 < (int)bVar3) && ((int)bVar3 < 3)) {
+      bVar1 = this->m_currentStatus;
+      if ((0 < (int)bVar1) && ((int)bVar1 < 3)) {
         (**(code **)(this->_padding_ + 8))(this);
-        bVar3 = this->m_currentStatus;
+        bVar1 = this->m_currentStatus;
       }
-      while ((bVar3 == BD_DATACHANNEL_STATUS_PENDING &&
-             (fVar4 = bdPlatformTiming::getElapsedTime(uVar1,uVar2), fVar4 <= param_1))) {
+      while ((bVar1 == BD_DATACHANNEL_STATUS_PENDING &&
+             (fVar2 = bdPlatformTiming::getElapsedTime(time1,time2), fVar2 <= timeoutInSeconds))) {
         bdPlatformTiming::sleep(0);
         if (this->m_http == (bdHTTP *)0x0) {
-          bVar3 = BD_DATACHANNEL_STATUS_NOT_READY;
+          bVar1 = BD_DATACHANNEL_STATUS_NOT_READY;
         }
         else {
-          bVar3 = this->m_currentStatus;
-          if ((0 < (int)bVar3) && ((int)bVar3 < 3)) {
+          bVar1 = this->m_currentStatus;
+          if ((0 < (int)bVar1) && ((int)bVar1 < 3)) {
             (**(code **)(this->_padding_ + 8))(this);
-            bVar3 = this->m_currentStatus;
+            bVar1 = this->m_currentStatus;
           }
         }
-        uVar2 = bdPlatformTiming::getHiResTimeStamp();
+        time2 = bdPlatformTiming::getHiResTimeStamp();
       }
-      if (bVar3 != BD_DATACHANNEL_STATUS_OK) goto LAB_14355c709;
+      if (bVar1 != BD_DATACHANNEL_STATUS_OK) goto LAB_14355c709;
     } while (this->m_currentMessageQueueSize != 0);
     this->m_allowWrite = true;
   }
@@ -250,8 +252,7 @@ LAB_14355c709:
 
 bool __thiscall
 bdDataChannelManagerBase::populateEndpointAndClient
-          (bdDataChannelManagerBase *this,char *param_1,char *param_2,ulong64 param_3,
-          bdHTTP *param_4)
+          (bdDataChannelManagerBase *this,char *endpoint,char *client,ulong64 userId,bdHTTP *http)
 
 {
   ulong64 uVar1;
@@ -259,16 +260,16 @@ bdDataChannelManagerBase::populateEndpointAndClient
   
   memset(this->m_httpDownloadBuffer,0,0x400);
   if (this->m_http == (bdHTTP *)0x0) {
-    if (param_4 == (bdHTTP *)0x0) {
-      param_4 = bdHTTPUtility::newHTTP(0,0);
+    if (http == (bdHTTP *)0x0) {
+      http = bdHTTPUtility::newHTTP(0,0);
       this->m_deleteHttp = true;
     }
     else {
       this->m_deleteHttp = false;
     }
-    this->m_http = param_4;
+    this->m_http = http;
   }
-  uVar1 = bdStrlcpy(this->m_gluttonEndpoint,param_1,0x400);
+  uVar1 = bdStrlcpy(this->m_gluttonEndpoint,endpoint,0x400);
   bVar2 = uVar1 < 0x40;
   if (!bVar2) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdOutOfBand/bdDataChannelEventManagerImpl",
@@ -278,7 +279,7 @@ bdDataChannelManagerBase::populateEndpointAndClient
     this->m_currentStatus = BD_DATACHANNEL_STATUS_FAILED;
     this->m_currentFailure = BD_DATACHANNEL_FAILURE_SET_ENDPOINT;
   }
-  uVar1 = bdStrlcpy(this->m_client,param_2,0x40);
+  uVar1 = bdStrlcpy(this->m_client,client,0x40);
   if ((bVar2) && (0x3f < uVar1)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdOutOfBand/bdDataChannelEventManagerImpl",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerbase.cpp"
@@ -286,7 +287,7 @@ bdDataChannelManagerBase::populateEndpointAndClient
                  "Failed to copy the client string.");
     bVar2 = false;
   }
-  this->m_userid = param_3;
+  this->m_userid = userId;
   this->m_currentStatus = BD_DATACHANNEL_STATUS_OK;
   this->m_currentFailure = BD_DATACHANNEL_FAILURE_NONE;
   return bVar2;
@@ -297,7 +298,7 @@ bdDataChannelManagerBase::populateEndpointAndClient
 
 void __thiscall
 bdDataChannelManagerBase::setUserInfo
-          (bdDataChannelManagerBase *this,bdDataChannelUserInfoV2 *param_1)
+          (bdDataChannelManagerBase *this,bdDataChannelUserInfoV2 *userInfo)
 
 {
   int iVar1;
@@ -308,7 +309,7 @@ bdDataChannelManagerBase::setUserInfo
     iVar1 = *(int *)(*(longlong *)&pbVar2->field_0x8 + 4);
     (*(code *)**(undefined8 **)(&pbVar2->field_0x8 + iVar1))(&pbVar2->field_0x8 + iVar1,1);
   }
-  pbVar2 = (bdDataChannelUserInfo *)(**(code **)(*(longlong *)param_1 + 0x20))(param_1);
+  pbVar2 = (bdDataChannelUserInfo *)(**(code **)(*(longlong *)userInfo + 0x20))(userInfo);
   this->m_userInfo = pbVar2;
   return;
 }
@@ -339,11 +340,11 @@ void __thiscall bdDataChannelManagerBase::setSuccessfulOperation(bdDataChannelMa
 
 void __thiscall
 bdDataChannelManagerBase::setFailedOperation
-          (bdDataChannelManagerBase *this,bdDataChannelFailureCode param_1)
+          (bdDataChannelManagerBase *this,bdDataChannelFailureCode reason)
 
 {
   this->m_currentStatus = BD_DATACHANNEL_STATUS_FAILED;
-  this->m_currentFailure = param_1;
+  this->m_currentFailure = reason;
   return;
 }
 
@@ -386,26 +387,25 @@ void __thiscall bdDataChannelManagerBase::destroy(bdDataChannelManagerBase *this
 
 bool __thiscall
 bdDataChannelManagerBase::canIncrementCurrentMessageQueueSize
-          (bdDataChannelManagerBase *this,uint param_1)
+          (bdDataChannelManagerBase *this,uint size)
 
 {
-  return param_1 + this->m_currentMessageQueueSize <= this->m_maxMessageQueueSize;
+  return size + this->m_currentMessageQueueSize <= this->m_maxMessageQueueSize;
 }
 
 
 // 14355C870  incrementCurrentMessageQueueSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelmanagerbase.cpp:271)
 
 void __thiscall
-bdDataChannelManagerBase::incrementCurrentMessageQueueSize
-          (bdDataChannelManagerBase *this,uint param_1)
+bdDataChannelManagerBase::incrementCurrentMessageQueueSize(bdDataChannelManagerBase *this,uint size)
 
 {
-  bdHandleAssert(this->m_currentMessageQueueSize + param_1 <= this->m_maxMessageQueueSize,
+  bdHandleAssert(this->m_currentMessageQueueSize + size <= this->m_maxMessageQueueSize,
                  "canIncrementCurrentMessageQueueSize(size)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerbase.cpp"
                  ,"bdDataChannelManagerBase::incrementCurrentMessageQueueSize",0x110,
                  "canIncrementCurrentMessageQueueSize failed");
-  this->m_currentMessageQueueSize = this->m_currentMessageQueueSize + param_1;
+  this->m_currentMessageQueueSize = this->m_currentMessageQueueSize + size;
   return;
 }
 
@@ -413,15 +413,14 @@ bdDataChannelManagerBase::incrementCurrentMessageQueueSize
 // 14355C4B0  decrementCurrentMessageQueueSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelmanagerbase.cpp:277)
 
 void __thiscall
-bdDataChannelManagerBase::decrementCurrentMessageQueueSize
-          (bdDataChannelManagerBase *this,uint param_1)
+bdDataChannelManagerBase::decrementCurrentMessageQueueSize(bdDataChannelManagerBase *this,uint size)
 
 {
-  bdHandleAssert(param_1 <= this->m_currentMessageQueueSize,"size <= m_currentMessageQueueSize",
+  bdHandleAssert(size <= this->m_currentMessageQueueSize,"size <= m_currentMessageQueueSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerbase.cpp"
                  ,"bdDataChannelManagerBase::decrementCurrentMessageQueueSize",0x116,
                  "m_currentMessageQueueSize underflow");
-  this->m_currentMessageQueueSize = this->m_currentMessageQueueSize - param_1;
+  this->m_currentMessageQueueSize = this->m_currentMessageQueueSize - size;
   return;
 }
 

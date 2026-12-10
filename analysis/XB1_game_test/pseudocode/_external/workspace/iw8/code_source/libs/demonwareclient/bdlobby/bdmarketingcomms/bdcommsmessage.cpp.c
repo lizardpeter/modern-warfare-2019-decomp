@@ -98,7 +98,7 @@ bdCommsMessage * __thiscall bdCommsMessage::bdCommsMessage(bdCommsMessage *this)
 
 // 1435D7470  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketingcomms/bdcommsmessage.cpp:21)
 
-bool __thiscall bdCommsMessage::serialize(bdCommsMessage *this,bdStructBufferSerializer *param_1)
+bool __thiscall bdCommsMessage::serialize(bdCommsMessage *this,bdStructBufferSerializer *serializer)
 
 {
   return false;
@@ -108,31 +108,31 @@ bool __thiscall bdCommsMessage::serialize(bdCommsMessage *this,bdStructBufferSer
 // 1435D71F0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketingcomms/bdcommsmessage.cpp:30)
 
 bool __thiscall
-bdCommsMessage::deserialize(bdCommsMessage *this,bdStructBufferDeserializer *param_1)
+bdCommsMessage::deserialize(bdCommsMessage *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt64(param_1,1,&this->m_messageID);
+  bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,1,&this->m_messageID);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readString(param_1,2,this->m_languageCode,0x14);
+    bVar1 = bdStructBufferDeserializer::readString(deserializer,2,this->m_languageCode,0x14);
     if (bVar1) {
       bVar1 = bdStructBufferDeserializer::readBlob
-                        (param_1,3,this->m_content,0x1000,&this->m_contentSize);
+                        (deserializer,3,this->m_content,0x1000,&this->m_contentSize);
       if (bVar1) {
         bVar1 = bdStructBufferDeserializer::readBlob
-                          (param_1,4,this->m_metadata,0x800,&this->m_metadataSize);
+                          (deserializer,4,this->m_metadata,0x800,&this->m_metadataSize);
         if (bVar1) {
           bVar1 = bdStructBufferDeserializer::readBlob
-                            (param_1,5,this->m_payload,0x400,&this->m_payloadSize);
+                            (deserializer,5,this->m_payload,0x400,&this->m_payloadSize);
           if (bVar1) {
             bVar1 = bdStructBufferDeserializer::readBlob
-                              (param_1,6,this->m_payloadSignature,0x41,&this->m_payloadSignatureSize
-                              );
+                              (deserializer,6,this->m_payloadSignature,0x41,
+                               &this->m_payloadSignatureSize);
             if (bVar1) {
-              bVar1 = bdStructBufferDeserializer::readUInt64(param_1,7,&this->m_assignmentID);
+              bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,7,&this->m_assignmentID);
               if (bVar1) {
-                bVar1 = bdStructBufferDeserializer::readUInt32(param_1,8,&this->m_locationID);
+                bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,8,&this->m_locationID);
                 if (bVar1) {
                   return true;
                 }

@@ -2,10 +2,10 @@
 
 // 1438AC290  Scr_OpaqueStrings_GetCompileString  (script/scr_opaque_strings.cpp:66)
 
-char * __cdecl Scr_OpaqueStrings_GetCompileString(uint param_1)
+char * __cdecl Scr_OpaqueStrings_GetCompileString(uint stringIndex)
 
 {
-  if (0x1194c < param_1) {
+  if (0x1194c < stringIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_opaque_strings.cpp",0x43,
                        ASSERT_TYPE_ASSERT,
@@ -14,6 +14,6 @@ char * __cdecl Scr_OpaqueStrings_GetCompileString(uint param_1)
                        "stringIndex doesn\'t index ARRAY_COUNT( s_scrCompile_opaqueStringNames )\n\t%i not in [0, %i)"
                       );
   }
-  return s_scrCompile_opaqueStringNames[param_1];
+  return s_scrCompile_opaqueStringNames[stringIndex];
 }
 

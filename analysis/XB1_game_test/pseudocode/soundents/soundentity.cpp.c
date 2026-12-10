@@ -2,34 +2,34 @@
 
 // 1416FCD10  BG_SoundEntity_PackScaleVolumeEventParam  (soundents/soundentity.cpp:16)
 
-int __cdecl BG_SoundEntity_PackScaleVolumeEventParam(float param_1,int param_2)
+int __cdecl BG_SoundEntity_PackScaleVolumeEventParam(float volume,int blendMsec)
 
 {
   int iVar1;
-  float fVar2;
+  float value;
   
-  fVar2 = I_fclamp(param_1,0.0,4.0);
-  if (0xffff < param_2) {
-    param_2 = 0xffff;
+  value = I_fclamp(volume,0.0,4.0);
+  if (0xffff < blendMsec) {
+    blendMsec = 0xffff;
   }
-  iVar1 = MSG_PackUnsignedFloat(fVar2,4.0,0x10);
-  if (param_2 < 0) {
-    param_2 = 0;
+  iVar1 = MSG_PackUnsignedFloat(value,4.0,0x10);
+  if (blendMsec < 0) {
+    blendMsec = 0;
   }
-  return iVar1 << 0x10 | param_2;
+  return iVar1 << 0x10 | blendMsec;
 }
 
 
 // 1416FCDB0  BG_SoundEntity_UnpackScaleVolumeEventParam  (soundents/soundentity.cpp:31)
 
-void __cdecl BG_SoundEntity_UnpackScaleVolumeEventParam(int param_1,float *param_2,int *param_3)
+void __cdecl BG_SoundEntity_UnpackScaleVolumeEventParam(int parm,float *volume,int *blendMsec)
 
 {
   float fVar1;
   
-  *param_3 = param_1 & 0xffff;
-  fVar1 = MSG_UnpackUnsignedFloat(param_1 >> 0x10 & 0xffff,4.0,0x10);
-  *param_2 = fVar1;
+  *blendMsec = parm & 0xffff;
+  fVar1 = MSG_UnpackUnsignedFloat(parm >> 0x10 & 0xffff,4.0,0x10);
+  *volume = fVar1;
   return;
 }
 
@@ -50,34 +50,34 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1416FCCB0  BG_SoundEntity_PackScalePitchEventParam  (soundents/soundentity.cpp:41)
 
-int __cdecl BG_SoundEntity_PackScalePitchEventParam(float param_1,int param_2)
+int __cdecl BG_SoundEntity_PackScalePitchEventParam(float pitch,int blendMsec)
 
 {
   int iVar1;
-  float fVar2;
+  float value;
   
-  fVar2 = I_fclamp(param_1,0.001,2.0);
-  if (0xffff < param_2) {
-    param_2 = 0xffff;
+  value = I_fclamp(pitch,0.001,2.0);
+  if (0xffff < blendMsec) {
+    blendMsec = 0xffff;
   }
-  iVar1 = MSG_PackUnsignedFloat(fVar2,2.0,0x10);
-  if (param_2 < 0) {
-    param_2 = 0;
+  iVar1 = MSG_PackUnsignedFloat(value,2.0,0x10);
+  if (blendMsec < 0) {
+    blendMsec = 0;
   }
-  return iVar1 << 0x10 | param_2;
+  return iVar1 << 0x10 | blendMsec;
 }
 
 
 // 1416FCD70  BG_SoundEntity_UnpackScalePitchEventParam  (soundents/soundentity.cpp:56)
 
-void __cdecl BG_SoundEntity_UnpackScalePitchEventParam(int param_1,float *param_2,int *param_3)
+void __cdecl BG_SoundEntity_UnpackScalePitchEventParam(int parm,float *pitch,int *blendMsec)
 
 {
   float fVar1;
   
-  *param_3 = param_1 & 0xffff;
-  fVar1 = MSG_UnpackUnsignedFloat(param_1 >> 0x10 & 0xffff,2.0,0x10);
-  *param_2 = fVar1;
+  *blendMsec = parm & 0xffff;
+  fVar1 = MSG_UnpackUnsignedFloat(parm >> 0x10 & 0xffff,2.0,0x10);
+  *pitch = fVar1;
   return;
 }
 

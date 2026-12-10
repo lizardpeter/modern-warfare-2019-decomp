@@ -4,13 +4,13 @@
 
 hkMultipleVertexBuffer * __thiscall
 hkMultipleVertexBuffer::hkMultipleVertexBuffer
-          (hkMultipleVertexBuffer *this,hkVertexFormat *param_1,int param_2)
+          (hkMultipleVertexBuffer *this,hkVertexFormat *format,int numVertices)
 
 {
   uint uVar1;
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
   
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
@@ -26,24 +26,24 @@ hkMultipleVertexBuffer::hkMultipleVertexBuffer
   *(undefined8 *)&this->m_vertexBufferInfos = 0;
   *(undefined4 *)&(this->m_vertexBufferInfos).field_0x8 = 0;
   *(undefined4 *)&(this->m_vertexBufferInfos).field_0xc = 0x80000000;
-  hkVertexFormat::operator=(&this->m_vertexFormat,param_1);
-  this->m_numVertices = param_2;
+  hkVertexFormat::operator=(&this->m_vertexFormat,format);
+  this->m_numVertices = numVertices;
   (this->m_isLocked).m_bool = '\0';
   this->m_updateCount = 1;
   (this->m_constructionComplete).m_bool = '\0';
-  uVar1 = param_1->m_numElements;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_lockedElements).field_0xc & 0x3fffffff;
-  if ((int)uVar4 < (int)uVar1) {
-    uVar4 = uVar4 * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  uVar1 = format->m_numElements;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_lockedElements).field_0xc & 0x3fffffff;
+  if ((int)uVar2 < (int)uVar1) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    uVar2 = uVar1;
-    if ((int)uVar1 < (int)uVar4) {
-      uVar2 = uVar4;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar2) {
+      numElem = uVar2;
     }
-    hkArrayUtil::_reserve(phVar3,&this->m_lockedElements,uVar2,7);
+    hkArrayUtil::_reserve(mem,&this->m_lockedElements,numElem,7);
   }
   *(uint *)&(this->m_lockedElements).field_0x8 = uVar1;
   return this;
@@ -54,27 +54,27 @@ hkMultipleVertexBuffer::hkMultipleVertexBuffer
 
 hkMultipleVertexBuffer * __thiscall
 hkMultipleVertexBuffer::hkMultipleVertexBuffer
-          (hkMultipleVertexBuffer *this,hkMultipleVertexBuffer *param_1)
+          (hkMultipleVertexBuffer *this,hkMultipleVertexBuffer *rhs)
 
 {
   int iVar1;
   uint uVar2;
-  ElementInfo *pEVar3;
-  VertexBufferInfo *pVVar4;
-  uint uVar5;
-  int iVar6;
-  hkMemoryAllocator *phVar7;
-  hkReferencedObject *phVar8;
-  uint uVar9;
-  undefined2 *puVar10;
-  longlong lVar11;
-  int iVar12;
-  hkBool *phVar13;
-  VertexBufferInfo *pVVar14;
-  longlong lVar15;
-  longlong lVar16;
+  ElementInfo *src;
+  VertexBufferInfo *src_00;
+  uint numElem;
+  int iVar3;
+  hkMemoryAllocator *phVar4;
+  hkReferencedObject *phVar5;
+  uint uVar6;
+  undefined2 *puVar7;
+  longlong lVar8;
+  int iVar9;
+  hkBool *phVar10;
+  VertexBufferInfo *pVVar11;
+  longlong lVar12;
+  longlong lVar13;
   
-  lVar16 = 0;
+  lVar13 = 0;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
@@ -90,112 +90,112 @@ hkMultipleVertexBuffer::hkMultipleVertexBuffer
   *(undefined4 *)&(this->m_vertexBufferInfos).field_0x8 = 0;
   *(undefined4 *)&(this->m_vertexBufferInfos).field_0xc = 0x80000000;
   (this->m_isLocked).m_bool = '\0';
-  this->m_numVertices = param_1->m_numVertices;
-  hkVertexFormat::operator=(&this->m_vertexFormat,&param_1->m_vertexFormat);
-  iVar1 = *(int *)&(param_1->m_elementInfos).field_0x8;
-  pEVar3 = *(ElementInfo **)&param_1->m_elementInfos;
-  phVar7 = hkMemHeapAllocator();
+  this->m_numVertices = rhs->m_numVertices;
+  hkVertexFormat::operator=(&this->m_vertexFormat,&rhs->m_vertexFormat);
+  iVar1 = *(int *)&(rhs->m_elementInfos).field_0x8;
+  src = *(ElementInfo **)&rhs->m_elementInfos;
+  phVar4 = hkMemHeapAllocator();
   if ((int)(*(uint *)&(this->m_elementInfos).field_0xc & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar7,&this->m_elementInfos,iVar1,2);
+    hkArrayUtil::_reserve(phVar4,&this->m_elementInfos,iVar1,2);
   }
-  iVar12 = iVar1;
+  iVar9 = iVar1;
   if (*(int *)&(this->m_elementInfos).field_0x8 < iVar1) {
-    iVar12 = *(int *)&(this->m_elementInfos).field_0x8;
+    iVar9 = *(int *)&(this->m_elementInfos).field_0x8;
   }
   hkArrayBase<hkMultipleVertexBuffer::ElementInfo>::copy<hkMultipleVertexBuffer::ElementInfo>
-            (*(ElementInfo **)&this->m_elementInfos,pEVar3,iVar12);
-  puVar10 = (undefined2 *)(*(longlong *)&this->m_elementInfos + (longlong)iVar12 * 2);
-  lVar11 = (longlong)(iVar1 - iVar12);
-  if (0 < iVar1 - iVar12) {
-    lVar15 = (longlong)iVar12 * 2 - (longlong)puVar10;
+            (*(ElementInfo **)&this->m_elementInfos,src,iVar9);
+  puVar7 = (undefined2 *)(*(longlong *)&this->m_elementInfos + (longlong)iVar9 * 2);
+  lVar8 = (longlong)(iVar1 - iVar9);
+  if (0 < iVar1 - iVar9) {
+    lVar12 = (longlong)iVar9 * 2 - (longlong)puVar7;
     do {
-      if (puVar10 != (undefined2 *)0x0) {
-        *puVar10 = *(undefined2 *)(lVar15 + (longlong)pEVar3 + (longlong)puVar10);
+      if (puVar7 != (undefined2 *)0x0) {
+        *puVar7 = *(undefined2 *)(lVar12 + (longlong)src + (longlong)puVar7);
       }
-      puVar10 = puVar10 + 1;
-      lVar11 = lVar11 + -1;
-    } while (lVar11 != 0);
+      puVar7 = puVar7 + 1;
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
   }
   *(int *)&(this->m_elementInfos).field_0x8 = iVar1;
-  iVar1 = *(int *)&(param_1->m_vertexBufferInfos).field_0x8;
-  pVVar4 = *(VertexBufferInfo **)&param_1->m_vertexBufferInfos;
-  phVar7 = hkMemHeapAllocator();
+  iVar1 = *(int *)&(rhs->m_vertexBufferInfos).field_0x8;
+  src_00 = *(VertexBufferInfo **)&rhs->m_vertexBufferInfos;
+  phVar4 = hkMemHeapAllocator();
   if ((int)(*(uint *)&(this->m_vertexBufferInfos).field_0xc & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar7,&this->m_vertexBufferInfos,iVar1,0x18);
+    hkArrayUtil::_reserve(phVar4,&this->m_vertexBufferInfos,iVar1,0x18);
   }
-  iVar12 = *(int *)&(this->m_vertexBufferInfos).field_0x8;
-  pVVar14 = *(VertexBufferInfo **)&this->m_vertexBufferInfos;
-  iVar6 = (iVar12 - iVar1) + -1;
-  lVar11 = (longlong)iVar6;
-  if (-1 < iVar6) {
-    pVVar14 = pVVar14 + iVar1 + lVar11;
+  iVar9 = *(int *)&(this->m_vertexBufferInfos).field_0x8;
+  pVVar11 = *(VertexBufferInfo **)&this->m_vertexBufferInfos;
+  iVar3 = (iVar9 - iVar1) + -1;
+  lVar8 = (longlong)iVar3;
+  if (-1 < iVar3) {
+    pVVar11 = pVVar11 + iVar1 + lVar8;
     do {
-      phVar8 = (hkReferencedObject *)(pVVar14->m_vertexBuffer).m_ptr;
-      if (phVar8 != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(phVar8);
+      phVar5 = (hkReferencedObject *)(pVVar11->m_vertexBuffer).m_ptr;
+      if (phVar5 != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(phVar5);
       }
-      pVVar14 = pVVar14 + -1;
-      lVar11 = lVar11 + -1;
-    } while (-1 < lVar11);
-    iVar12 = *(int *)&(this->m_vertexBufferInfos).field_0x8;
-    pVVar14 = *(VertexBufferInfo **)&this->m_vertexBufferInfos;
+      pVVar11 = pVVar11 + -1;
+      lVar8 = lVar8 + -1;
+    } while (-1 < lVar8);
+    iVar9 = *(int *)&(this->m_vertexBufferInfos).field_0x8;
+    pVVar11 = *(VertexBufferInfo **)&this->m_vertexBufferInfos;
   }
-  iVar6 = iVar1;
-  if (iVar12 < iVar1) {
-    iVar6 = iVar12;
+  iVar3 = iVar1;
+  if (iVar9 < iVar1) {
+    iVar3 = iVar9;
   }
   hkArrayBase<hkMultipleVertexBuffer::VertexBufferInfo>::
-  copy<hkMultipleVertexBuffer::VertexBufferInfo>(pVVar14,pVVar4,iVar6);
-  lVar11 = (longlong)(iVar1 - iVar6);
-  if (0 < iVar1 - iVar6) {
-    phVar13 = &pVVar4[iVar6].m_isLocked;
-    lVar15 = *(longlong *)&this->m_vertexBufferInfos - (longlong)pVVar4;
+  copy<hkMultipleVertexBuffer::VertexBufferInfo>(pVVar11,src_00,iVar3);
+  lVar8 = (longlong)(iVar1 - iVar3);
+  if (0 < iVar1 - iVar3) {
+    phVar10 = &src_00[iVar3].m_isLocked;
+    lVar12 = *(longlong *)&this->m_vertexBufferInfos - (longlong)src_00;
     do {
-      if (phVar13 + lVar15 + -0x10 != (hkBool *)0x0) {
-        phVar8 = (hkReferencedObject *)
-                 (((VertexBufferInfo *)(phVar13 + -0x10))->m_vertexBuffer).m_ptr;
-        *(hkReferencedObject **)(phVar13 + lVar15 + -0x10) = phVar8;
-        if (phVar8 != (hkReferencedObject *)0x0) {
-          hkReferencedObject::addReference(phVar8);
+      if (phVar10 + lVar12 + -0x10 != (hkBool *)0x0) {
+        phVar5 = (hkReferencedObject *)
+                 (((VertexBufferInfo *)(phVar10 + -0x10))->m_vertexBuffer).m_ptr;
+        *(hkReferencedObject **)(phVar10 + lVar12 + -0x10) = phVar5;
+        if (phVar5 != (hkReferencedObject *)0x0) {
+          hkReferencedObject::addReference(phVar5);
         }
-        *(LockedVertices **)(phVar13 + lVar15 + -8) = *(LockedVertices **)(phVar13 + -8);
-        phVar13[lVar15].m_bool = phVar13->m_bool;
+        *(LockedVertices **)(phVar10 + lVar12 + -8) = *(LockedVertices **)(phVar10 + -8);
+        phVar10[lVar12].m_bool = phVar10->m_bool;
       }
-      phVar13 = phVar13 + 0x18;
-      lVar11 = lVar11 + -1;
-    } while (lVar11 != 0);
+      phVar10 = phVar10 + 0x18;
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
   }
-  lVar11 = (longlong)iVar1;
+  lVar8 = (longlong)iVar1;
   *(int *)&(this->m_vertexBufferInfos).field_0x8 = iVar1;
-  if (0 < lVar11) {
+  if (0 < lVar8) {
     do {
-      lVar15 = *(longlong *)&this->m_vertexBufferInfos;
-      phVar8 = (hkReferencedObject *)(**(code **)(**(longlong **)(lVar15 + lVar16) + 0x18))();
-      if (phVar8 != (hkReferencedObject *)0x0) {
-        hkReferencedObject::addReference(phVar8);
+      lVar12 = *(longlong *)&this->m_vertexBufferInfos;
+      phVar5 = (hkReferencedObject *)(**(code **)(**(longlong **)(lVar12 + lVar13) + 0x18))();
+      if (phVar5 != (hkReferencedObject *)0x0) {
+        hkReferencedObject::addReference(phVar5);
       }
-      if (*(hkReferencedObject **)(lVar15 + lVar16) != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(*(hkReferencedObject **)(lVar15 + lVar16));
+      if (*(hkReferencedObject **)(lVar12 + lVar13) != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(*(hkReferencedObject **)(lVar12 + lVar13));
       }
-      *(hkReferencedObject **)(lVar15 + lVar16) = phVar8;
-      hkReferencedObject::removeReference(phVar8);
-      lVar16 = lVar16 + 0x18;
-      lVar11 = lVar11 + -1;
-    } while (lVar11 != 0);
+      *(hkReferencedObject **)(lVar12 + lVar13) = phVar5;
+      hkReferencedObject::removeReference(phVar5);
+      lVar13 = lVar13 + 0x18;
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
   }
   uVar2 = (this->m_vertexFormat).m_numElements;
-  phVar7 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_lockedElements).field_0xc & 0x3fffffff;
-  if ((int)uVar9 < (int)uVar2) {
-    uVar9 = uVar9 * 2;
-    if (0x3ffffffe < uVar9) {
-      uVar9 = 0x3ffffffe;
+  phVar4 = hkMemHeapAllocator();
+  uVar6 = *(uint *)&(this->m_lockedElements).field_0xc & 0x3fffffff;
+  if ((int)uVar6 < (int)uVar2) {
+    uVar6 = uVar6 * 2;
+    if (0x3ffffffe < uVar6) {
+      uVar6 = 0x3ffffffe;
     }
-    uVar5 = uVar2;
-    if ((int)uVar2 < (int)uVar9) {
-      uVar5 = uVar9;
+    numElem = uVar2;
+    if ((int)uVar2 < (int)uVar6) {
+      numElem = uVar6;
     }
-    hkArrayUtil::_reserve(phVar7,&this->m_lockedElements,uVar5,7);
+    hkArrayUtil::_reserve(phVar4,&this->m_lockedElements,numElem,7);
   }
   *(uint *)&(this->m_lockedElements).field_0x8 = uVar2;
   (this->m_constructionComplete).m_bool = '\0';
@@ -237,7 +237,7 @@ hkMeshVertexBuffer * __thiscall hkMultipleVertexBuffer::clone(hkMultipleVertexBu
 
 LockResult __thiscall
 hkMultipleVertexBuffer::lock
-          (hkMultipleVertexBuffer *this,LockInput *param_1,LockedVertices *param_2)
+          (hkMultipleVertexBuffer *this,LockInput *inputIn,LockedVertices *lockedVerticesOut)
 
 {
   int iVar1;
@@ -253,7 +253,7 @@ hkMultipleVertexBuffer::lock
     return RESULT_FAILURE;
   }
   iVar6 = 0;
-  (this->m_writeLock).m_bool = (byte)((uint)param_1->m_lockFlags >> 1) & 1;
+  (this->m_writeLock).m_bool = (byte)((uint)inputIn->m_lockFlags >> 1) & 1;
   iVar1 = (this->m_vertexFormat).m_numElements;
   *(int *)&(this->m_lockedElements).field_0x8 = iVar1;
   if (0 < iVar1) {
@@ -266,14 +266,14 @@ hkMultipleVertexBuffer::lock
       lVar7 = lVar7 + 7;
       *puVar5 = *(undefined1 *)(lVar2 + -2 + lVar8);
       puVar5[1] = *(undefined1 *)(lVar2 + -1 + lVar8);
-      iVar3 = param_1->m_lockFlags;
+      iVar3 = inputIn->m_lockFlags;
       puVar5[5] = (char)iVar6;
       puVar5[3] = (char)iVar6;
       iVar6 = iVar6 + 1;
       puVar5[4] = (char)iVar3;
     } while (iVar6 < iVar1);
   }
-  LVar4 = _lockElements(this,param_1,param_2);
+  LVar4 = _lockElements(this,inputIn,lockedVerticesOut);
   return LVar4;
 }
 
@@ -283,12 +283,13 @@ hkMultipleVertexBuffer::lock
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<hkMultipleVertexBuffer::LockedElement,bool_(__cdecl*)(hkMultipleVertexBuffer::LockedElement_const_&,hkMultipleVertexBuffer::LockedElement_const_&)>
-          (LockedElement *param_1,int param_2,int param_3,
-          _func___cdecl_bool_LockedElement_ptr_LockedElement_ptr *param_4)
+          (LockedElement *pArr,int d,int h,
+          _func___cdecl_bool_LockedElement_ptr_LockedElement_ptr *cmpLess)
 
 {
   schar sVar1;
-  int iVar2;
+  int d_00;
+  uchar uVar2;
   uchar uVar3;
   uchar uVar4;
   uchar uVar5;
@@ -297,92 +298,91 @@ quickSortRecursive<hkMultipleVertexBuffer::LockedElement,bool_(__cdecl*)(hkMulti
   uchar uVar8;
   uchar uVar9;
   uchar uVar10;
-  uchar uVar11;
-  bool bVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  uint uVar15;
-  longlong lVar16;
-  LockedElement *pLVar17;
-  LockedElement *pLVar18;
-  ulonglong uVar19;
+  bool bVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  uint h_00;
+  longlong lVar14;
+  LockedElement *pLVar15;
+  LockedElement *pLVar16;
+  ulonglong uVar17;
   LockedElement local_res8;
   
-  uVar19 = (ulonglong)param_2;
-  uVar14 = uVar19;
+  uVar17 = (ulonglong)d;
+  uVar13 = uVar17;
   do {
-    iVar2 = (int)uVar14;
-    uVar14 = uVar14 & 0xffffffff;
-    lVar16 = (longlong)(iVar2 + param_3) >> 1;
-    pLVar17 = param_1 + lVar16;
-    local_res8.m_vertexBufferIndex = pLVar17->m_vertexBufferIndex;
-    local_res8.m_elementIndex = pLVar17->m_elementIndex;
-    local_res8.m_lockedBufferIndex = pLVar17->m_lockedBufferIndex;
-    local_res8.m_vertexFormatIndex = pLVar17->m_vertexFormatIndex;
-    local_res8.m_lockFlags = param_1[lVar16].m_lockFlags;
-    local_res8.m_outputBufferIndex = param_1[lVar16].m_outputBufferIndex;
-    local_res8.m_emulatedIndex = param_1[lVar16].m_emulatedIndex;
-    lVar16 = (longlong)param_3;
-    uVar15 = param_3;
+    d_00 = (int)uVar13;
+    uVar13 = uVar13 & 0xffffffff;
+    lVar14 = (longlong)(d_00 + h) >> 1;
+    pLVar15 = pArr + lVar14;
+    local_res8.m_vertexBufferIndex = pLVar15->m_vertexBufferIndex;
+    local_res8.m_elementIndex = pLVar15->m_elementIndex;
+    local_res8.m_lockedBufferIndex = pLVar15->m_lockedBufferIndex;
+    local_res8.m_vertexFormatIndex = pLVar15->m_vertexFormatIndex;
+    local_res8.m_lockFlags = pArr[lVar14].m_lockFlags;
+    local_res8.m_outputBufferIndex = pArr[lVar14].m_outputBufferIndex;
+    local_res8.m_emulatedIndex = pArr[lVar14].m_emulatedIndex;
+    lVar14 = (longlong)h;
+    h_00 = h;
     do {
-      uVar13 = (uint)uVar14;
-      bVar12 = (*param_4)(param_1 + (int)uVar13,&local_res8);
-      while (bVar12 != false) {
-        uVar13 = (int)uVar14 + 1;
-        uVar14 = (ulonglong)uVar13;
-        uVar19 = uVar19 + 1;
-        bVar12 = (*param_4)(param_1 + (int)uVar13,&local_res8);
+      uVar12 = (uint)uVar13;
+      bVar11 = (*cmpLess)(pArr + (int)uVar12,&local_res8);
+      while (bVar11 != false) {
+        uVar12 = (int)uVar13 + 1;
+        uVar13 = (ulonglong)uVar12;
+        uVar17 = uVar17 + 1;
+        bVar11 = (*cmpLess)(pArr + (int)uVar12,&local_res8);
       }
-      bVar12 = (*param_4)(&local_res8,param_1 + (int)uVar15);
-      while (bVar12 != false) {
-        uVar15 = uVar15 - 1;
-        lVar16 = lVar16 + -1;
-        bVar12 = (*param_4)(&local_res8,param_1 + (int)uVar15);
+      bVar11 = (*cmpLess)(&local_res8,pArr + (int)h_00);
+      while (bVar11 != false) {
+        h_00 = h_00 - 1;
+        lVar14 = lVar14 + -1;
+        bVar11 = (*cmpLess)(&local_res8,pArr + (int)h_00);
       }
-      if ((int)uVar15 < (int)uVar13) break;
-      if (uVar15 != uVar13) {
-        pLVar17 = param_1 + lVar16;
-        uVar6 = pLVar17->m_vertexBufferIndex;
-        uVar7 = pLVar17->m_elementIndex;
-        uVar8 = pLVar17->m_lockedBufferIndex;
-        uVar9 = pLVar17->m_vertexFormatIndex;
-        uVar10 = pLVar17->m_lockFlags;
-        uVar11 = pLVar17->m_outputBufferIndex;
-        pLVar18 = param_1 + uVar19;
-        sVar1 = pLVar17->m_emulatedIndex;
-        uVar3 = pLVar18->m_elementIndex;
-        uVar4 = pLVar18->m_lockedBufferIndex;
-        uVar5 = pLVar18->m_vertexFormatIndex;
-        pLVar17->m_vertexBufferIndex = pLVar18->m_vertexBufferIndex;
-        pLVar17->m_elementIndex = uVar3;
-        pLVar17->m_lockedBufferIndex = uVar4;
-        pLVar17->m_vertexFormatIndex = uVar5;
-        uVar3 = pLVar18->m_outputBufferIndex;
-        pLVar17->m_lockFlags = pLVar18->m_lockFlags;
-        pLVar17->m_outputBufferIndex = uVar3;
-        pLVar17->m_emulatedIndex = pLVar18->m_emulatedIndex;
-        pLVar18->m_vertexBufferIndex = uVar6;
-        pLVar18->m_elementIndex = uVar7;
-        pLVar18->m_lockedBufferIndex = uVar8;
-        pLVar18->m_vertexFormatIndex = uVar9;
-        pLVar18->m_lockFlags = uVar10;
-        pLVar18->m_outputBufferIndex = uVar11;
-        pLVar18->m_emulatedIndex = sVar1;
+      if ((int)h_00 < (int)uVar12) break;
+      if (h_00 != uVar12) {
+        pLVar15 = pArr + lVar14;
+        uVar5 = pLVar15->m_vertexBufferIndex;
+        uVar6 = pLVar15->m_elementIndex;
+        uVar7 = pLVar15->m_lockedBufferIndex;
+        uVar8 = pLVar15->m_vertexFormatIndex;
+        uVar9 = pLVar15->m_lockFlags;
+        uVar10 = pLVar15->m_outputBufferIndex;
+        pLVar16 = pArr + uVar17;
+        sVar1 = pLVar15->m_emulatedIndex;
+        uVar2 = pLVar16->m_elementIndex;
+        uVar3 = pLVar16->m_lockedBufferIndex;
+        uVar4 = pLVar16->m_vertexFormatIndex;
+        pLVar15->m_vertexBufferIndex = pLVar16->m_vertexBufferIndex;
+        pLVar15->m_elementIndex = uVar2;
+        pLVar15->m_lockedBufferIndex = uVar3;
+        pLVar15->m_vertexFormatIndex = uVar4;
+        uVar2 = pLVar16->m_outputBufferIndex;
+        pLVar15->m_lockFlags = pLVar16->m_lockFlags;
+        pLVar15->m_outputBufferIndex = uVar2;
+        pLVar15->m_emulatedIndex = pLVar16->m_emulatedIndex;
+        pLVar16->m_vertexBufferIndex = uVar5;
+        pLVar16->m_elementIndex = uVar6;
+        pLVar16->m_lockedBufferIndex = uVar7;
+        pLVar16->m_vertexFormatIndex = uVar8;
+        pLVar16->m_lockFlags = uVar9;
+        pLVar16->m_outputBufferIndex = uVar10;
+        pLVar16->m_emulatedIndex = sVar1;
       }
-      uVar15 = uVar15 - 1;
-      lVar16 = lVar16 + -1;
-      uVar13 = uVar13 + 1;
-      uVar14 = (ulonglong)uVar13;
-      uVar19 = uVar19 + 1;
-    } while ((int)uVar13 <= (int)uVar15);
-    if (iVar2 < (int)uVar15) {
+      h_00 = h_00 - 1;
+      lVar14 = lVar14 + -1;
+      uVar12 = uVar12 + 1;
+      uVar13 = (ulonglong)uVar12;
+      uVar17 = uVar17 + 1;
+    } while ((int)uVar12 <= (int)h_00);
+    if (d_00 < (int)h_00) {
       quickSortRecursive<hkMultipleVertexBuffer::LockedElement,bool_(__cdecl*)(hkMultipleVertexBuffer::LockedElement_const_&,hkMultipleVertexBuffer::LockedElement_const_&)>
-                (param_1,iVar2,uVar15,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar13) {
+    if (h <= (int)uVar12) {
       return;
     }
-    uVar14 = (ulonglong)uVar13;
+    uVar13 = (ulonglong)uVar12;
   } while( true );
 }
 
@@ -431,8 +431,8 @@ void __thiscall hkMultipleVertexBuffer::_unlockVertexBuffers(hkMultipleVertexBuf
 
 LockResult __thiscall
 hkMultipleVertexBuffer::partialLock
-          (hkMultipleVertexBuffer *this,LockInput *param_1,PartialLockInput *param_2,
-          LockedVertices *param_3)
+          (hkMultipleVertexBuffer *this,LockInput *input,PartialLockInput *partialInput,
+          LockedVertices *lockedOut)
 
 {
   undefined1 *puVar1;
@@ -447,15 +447,16 @@ hkMultipleVertexBuffer::partialLock
   
   if ((this->m_isLocked).m_bool == '\0') {
     uVar4 = 0;
-    iVar3 = param_2->m_numLockFlags;
+    iVar3 = partialInput->m_numLockFlags;
     iVar9 = 0;
     *(int *)&(this->m_lockedElements).field_0x8 = iVar3;
     if (0 < iVar3) {
       lVar7 = 0;
-      puVar8 = param_2->m_lockFlags;
+      puVar8 = partialInput->m_lockFlags;
       do {
-        param_2 = (PartialLockInput *)param_2->m_elementIndices;
-        puVar1 = (undefined1 *)(*(longlong *)&this->m_elementInfos + (longlong)*(int *)param_2 * 2);
+        partialInput = (PartialLockInput *)partialInput->m_elementIndices;
+        puVar1 = (undefined1 *)
+                 (*(longlong *)&this->m_elementInfos + (longlong)*(int *)partialInput * 2);
         puVar6 = (undefined1 *)(*(longlong *)&this->m_lockedElements + lVar7);
         lVar7 = lVar7 + 7;
         *puVar6 = *puVar1;
@@ -465,12 +466,12 @@ hkMultipleVertexBuffer::partialLock
         uVar4 = uVar4 | bVar2;
         puVar6[4] = bVar2;
         iVar9 = iVar9 + 1;
-        puVar6[3] = (char)*(int *)param_2;
+        puVar6[3] = (char)*(int *)partialInput;
         puVar8 = puVar8 + 1;
       } while (iVar9 < iVar3);
     }
     (this->m_writeLock).m_bool = (byte)(uVar4 >> 1) & 1;
-    LVar5 = _lockElements(this,param_1,param_3);
+    LVar5 = _lockElements(this,input,lockedOut);
     return LVar5;
   }
   return RESULT_FAILURE;
@@ -481,18 +482,18 @@ hkMultipleVertexBuffer::partialLock
 
 void __cdecl
 hkArrayBase<hkMultipleVertexBuffer::ElementInfo>::copy<hkMultipleVertexBuffer::ElementInfo>
-          (ElementInfo *param_1,ElementInfo *param_2,int param_3)
+          (ElementInfo *dst,ElementInfo *src,int n)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)n;
+  if (0 < n) {
+    lVar1 = (longlong)src - (longlong)dst;
     do {
-      *param_1 = *(ElementInfo *)(lVar1 + (longlong)param_1);
-      param_1 = param_1 + 1;
+      *dst = *(ElementInfo *)(lVar1 + (longlong)dst);
+      dst = dst + 1;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -504,8 +505,7 @@ hkArrayBase<hkMultipleVertexBuffer::ElementInfo>::copy<hkMultipleVertexBuffer::E
 
 void __cdecl
 hkArrayBase<hkMultipleVertexBuffer::VertexBufferInfo>::
-copy<hkMultipleVertexBuffer::VertexBufferInfo>
-          (VertexBufferInfo *param_1,VertexBufferInfo *param_2,int param_3)
+copy<hkMultipleVertexBuffer::VertexBufferInfo>(VertexBufferInfo *dst,VertexBufferInfo *src,int n)
 
 {
   hkReferencedObject *phVar1;
@@ -513,10 +513,10 @@ copy<hkMultipleVertexBuffer::VertexBufferInfo>
   longlong lVar3;
   longlong lVar4;
   
-  if (0 < param_3) {
-    lVar3 = (longlong)param_2 - (longlong)param_1;
-    lVar4 = (longlong)param_3;
-    ppLVar2 = &param_1->m_lockedVertices;
+  if (0 < n) {
+    lVar3 = (longlong)src - (longlong)dst;
+    lVar4 = (longlong)n;
+    ppLVar2 = &dst->m_lockedVertices;
     do {
       phVar1 = *(hkReferencedObject **)(lVar3 + -8 + (longlong)ppLVar2);
       if (phVar1 != (hkReferencedObject *)0x0) {
@@ -540,14 +540,14 @@ copy<hkMultipleVertexBuffer::VertexBufferInfo>
 
 // 142DFC970  _less  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/multiplevertexbuffer/hkmultiplevertexbuffer.h:152)
 
-bool __cdecl hkMultipleVertexBuffer::_less(LockedElement *param_1,LockedElement *param_2)
+bool __cdecl hkMultipleVertexBuffer::_less(LockedElement *a,LockedElement *b)
 
 {
   bool bVar1;
   
-  bVar1 = param_1->m_vertexBufferIndex < param_2->m_vertexBufferIndex;
-  if (param_1->m_vertexBufferIndex == param_2->m_vertexBufferIndex) {
-    bVar1 = param_1->m_elementIndex < param_2->m_elementIndex;
+  bVar1 = a->m_vertexBufferIndex < b->m_vertexBufferIndex;
+  if (a->m_vertexBufferIndex == b->m_vertexBufferIndex) {
+    bVar1 = a->m_elementIndex < b->m_elementIndex;
   }
   return bVar1;
 }
@@ -562,32 +562,32 @@ bool __cdecl hkMultipleVertexBuffer::_less(LockedElement *param_1,LockedElement 
 
 LockResult __thiscall
 hkMultipleVertexBuffer::_lockElements
-          (hkMultipleVertexBuffer *this,LockInput *param_1,LockedVertices *param_2)
+          (hkMultipleVertexBuffer *this,LockInput *input,LockedVertices *lockedOut)
 
 {
   undefined8 *puVar1;
   Buffer *pBVar2;
-  Element *pEVar3;
-  byte bVar4;
-  uchar uVar5;
-  undefined8 uVar6;
-  byte *pbVar7;
-  LockedVertices *pLVar8;
-  int iVar9;
-  LockResult LVar10;
-  int iVar11;
-  hkMemoryRouter *phVar12;
+  Element *element;
+  byte bVar3;
+  uchar uVar4;
+  undefined8 uVar5;
+  byte *pbVar6;
+  LockedVertices *pLVar7;
+  int iVar8;
+  LockResult LVar9;
+  int iVar10;
+  hkMemoryRouter *phVar11;
   hkMemoryMeshVertexBuffer *_Dst;
+  hkMemoryMeshVertexBuffer *phVar12;
   hkMemoryMeshVertexBuffer *phVar13;
-  hkMemoryMeshVertexBuffer *phVar14;
-  byte *pbVar15;
-  uint *puVar16;
-  hkMemoryMeshVertexBuffer *phVar17;
-  uint uVar18;
+  byte *pbVar14;
+  uint *puVar15;
+  hkMemoryMeshVertexBuffer *phVar16;
+  uint uVar17;
+  byte *pbVar18;
   byte *pbVar19;
-  byte *pbVar20;
-  hkMemoryMeshVertexBuffer *phVar21;
-  longlong lVar22;
+  hkMemoryMeshVertexBuffer *phVar20;
+  longlong lVar21;
   undefined1 auStack_258 [32];
   int local_238;
   LockedVertices *local_230;
@@ -600,216 +600,216 @@ hkMultipleVertexBuffer::_lockElements
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_258;
-  phVar21 = (hkMemoryMeshVertexBuffer *)0x0;
-  phVar14 = phVar21;
-  phVar13 = phVar21;
-  local_230 = param_2;
+  phVar20 = (hkMemoryMeshVertexBuffer *)0x0;
+  phVar13 = phVar20;
+  phVar12 = phVar20;
+  local_230 = lockedOut;
   if (0 < *(int *)&(this->m_vertexBufferInfos).field_0x8) {
     do {
-      phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar12 == (hkMemoryRouter *)0x0) {
-        phVar12 = hkMemoryRouter::s_fallbackRouter;
+      phVar11 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar11 == (hkMemoryRouter *)0x0) {
+        phVar11 = hkMemoryRouter::s_fallbackRouter;
       }
-      _Dst = (hkMemoryMeshVertexBuffer *)(**(code **)((longlong)*phVar12->m_heap + 8))();
-      phVar17 = phVar21;
+      _Dst = (hkMemoryMeshVertexBuffer *)(**(code **)((longlong)*phVar11->m_heap + 8))();
+      phVar16 = phVar20;
       if (_Dst != (hkMemoryMeshVertexBuffer *)0x0) {
         memset(_Dst,0,0x310);
-        phVar17 = _Dst;
+        phVar16 = _Dst;
       }
-      uVar18 = (int)phVar14 + 1;
+      uVar17 = (int)phVar13 + 1;
       *(hkMemoryMeshVertexBuffer **)
-       ((longlong)((phVar13->m_format).m_elements + -2) + *(longlong *)&this->m_vertexBufferInfos) =
-           phVar17;
-      phVar14 = (hkMemoryMeshVertexBuffer *)(ulonglong)uVar18;
-      phVar13 = (hkMemoryMeshVertexBuffer *)&phVar13->m_format;
-    } while ((int)uVar18 < *(int *)&(this->m_vertexBufferInfos).field_0x8);
+       ((longlong)((phVar12->m_format).m_elements + -2) + *(longlong *)&this->m_vertexBufferInfos) =
+           phVar16;
+      phVar13 = (hkMemoryMeshVertexBuffer *)(ulonglong)uVar17;
+      phVar12 = (hkMemoryMeshVertexBuffer *)&phVar12->m_format;
+    } while ((int)uVar17 < *(int *)&(this->m_vertexBufferInfos).field_0x8);
   }
-  local_238 = param_1->m_numVertices;
-  iVar11 = *(int *)&(this->m_lockedElements).field_0x8;
-  lVar22 = (longlong)iVar11;
+  local_238 = input->m_numVertices;
+  iVar10 = *(int *)&(this->m_lockedElements).field_0x8;
+  lVar21 = (longlong)iVar10;
   if (local_238 < 0) {
-    local_238 = this->m_numVertices - param_1->m_startVertex;
+    local_238 = this->m_numVertices - input->m_startVertex;
   }
-  iVar9 = iVar11;
-  if (1 < iVar11) {
+  iVar8 = iVar10;
+  if (1 < iVar10) {
     hkAlgorithm::
     quickSortRecursive<hkMultipleVertexBuffer::LockedElement,bool_(__cdecl*)(hkMultipleVertexBuffer::LockedElement_const_&,hkMultipleVertexBuffer::LockedElement_const_&)>
-              (*(LockedElement **)&this->m_lockedElements,0,iVar11 + -1,_less);
-    iVar9 = *(int *)&(this->m_lockedElements).field_0x8;
+              (*(LockedElement **)&this->m_lockedElements,0,iVar10 + -1,_less);
+    iVar8 = *(int *)&(this->m_lockedElements).field_0x8;
   }
-  pbVar19 = *(byte **)&this->m_lockedElements + (longlong)iVar9 * 7;
-  pbVar15 = *(byte **)&this->m_lockedElements;
-  iVar9 = local_238;
+  pbVar18 = *(byte **)&this->m_lockedElements + (longlong)iVar8 * 7;
+  pbVar14 = *(byte **)&this->m_lockedElements;
+  iVar8 = local_238;
   do {
-    local_238 = iVar9;
-    if (pbVar19 <= pbVar15) {
-      param_2->m_numVertices = iVar9;
-      param_2->m_numBuffers = iVar11;
-      (param_2->m_isInterleaved).m_bool = '\0';
+    local_238 = iVar8;
+    if (pbVar18 <= pbVar14) {
+      lockedOut->m_numVertices = iVar8;
+      lockedOut->m_numBuffers = iVar10;
+      (lockedOut->m_isInterleaved).m_bool = '\0';
       hkVertexFormat::hkVertexFormat(&local_158);
-      pLVar8 = local_230;
-      phVar14 = phVar21;
-      local_228 = lVar22;
-      if (0 < lVar22) {
+      pLVar7 = local_230;
+      phVar13 = phVar20;
+      local_228 = lVar21;
+      if (0 < lVar21) {
         do {
-          pbVar15 = (byte *)((longlong)((phVar14->m_format).m_elements + -3) +
+          pbVar14 = (byte *)((longlong)((phVar13->m_format).m_elements + -3) +
                             *(longlong *)&this->m_lockedElements);
           puVar1 = (undefined8 *)
                    (*(longlong *)
-                     (*(longlong *)&this->m_vertexBufferInfos + 8 + (ulonglong)*pbVar15 * 0x18) +
-                   (ulonglong)pbVar15[2] * 0x18);
-          uVar5 = (this->m_vertexFormat).m_elements[pbVar15[3]].m_dataType.m_storage;
-          pEVar3 = (this->m_vertexFormat).m_elements + pbVar15[3];
-          pBVar2 = pLVar8->m_buffers + pbVar15[5];
-          if ((uVar5 == *(uchar *)((longlong)puVar1 + 0xc)) &&
-             (pEVar3->m_numValues == *(uchar *)((longlong)puVar1 + 0xd))) {
-            uVar6 = puVar1[1];
+                     (*(longlong *)&this->m_vertexBufferInfos + 8 + (ulonglong)*pbVar14 * 0x18) +
+                   (ulonglong)pbVar14[2] * 0x18);
+          uVar4 = (this->m_vertexFormat).m_elements[pbVar14[3]].m_dataType.m_storage;
+          element = (this->m_vertexFormat).m_elements + pbVar14[3];
+          pBVar2 = pLVar7->m_buffers + pbVar14[5];
+          if ((uVar4 == *(uchar *)((longlong)puVar1 + 0xc)) &&
+             (element->m_numValues == *(uchar *)((longlong)puVar1 + 0xd))) {
+            uVar5 = puVar1[1];
             pBVar2->m_start = (void *)*puVar1;
-            pBVar2->m_stride = (int)uVar6;
+            pBVar2->m_stride = (int)uVar5;
             (pBVar2->m_element).m_dataType =
                  (hkEnum<hkVertexFormat::ComponentType,unsigned_char>)
-                 (char)((ulonglong)uVar6 >> 0x20);
-            (pBVar2->m_element).m_numValues = (char)((ulonglong)uVar6 >> 0x28);
+                 (char)((ulonglong)uVar5 >> 0x20);
+            (pBVar2->m_element).m_numValues = (char)((ulonglong)uVar5 >> 0x28);
             (pBVar2->m_element).m_usage =
                  (hkEnum<hkVertexFormat::ComponentUsage,unsigned_char>)
-                 (char)((ulonglong)uVar6 >> 0x30);
-            (pBVar2->m_element).m_subUsage = (char)((ulonglong)uVar6 >> 0x38);
+                 (char)((ulonglong)uVar5 >> 0x30);
+            (pBVar2->m_element).m_subUsage = (char)((ulonglong)uVar5 >> 0x38);
             *(undefined8 *)&(pBVar2->m_element).m_flags = puVar1[2];
-            pbVar15[6] = 0xff;
+            pbVar14[6] = 0xff;
           }
           else if ((*(uchar *)((longlong)puVar1 + 0xc) == '\v') &&
-                  (((*(char *)((longlong)puVar1 + 0xd) == '\x01' && (uVar5 == '\n')) &&
-                   (pEVar3->m_numValues < 5)))) {
-            uVar6 = puVar1[1];
+                  (((*(char *)((longlong)puVar1 + 0xd) == '\x01' && (uVar4 == '\n')) &&
+                   (element->m_numValues < 5)))) {
+            uVar5 = puVar1[1];
             pBVar2->m_start = (void *)*puVar1;
-            pBVar2->m_stride = (int)uVar6;
+            pBVar2->m_stride = (int)uVar5;
             (pBVar2->m_element).m_dataType =
                  (hkEnum<hkVertexFormat::ComponentType,unsigned_char>)
-                 (char)((ulonglong)uVar6 >> 0x20);
-            (pBVar2->m_element).m_numValues = (char)((ulonglong)uVar6 >> 0x28);
+                 (char)((ulonglong)uVar5 >> 0x20);
+            (pBVar2->m_element).m_numValues = (char)((ulonglong)uVar5 >> 0x28);
             (pBVar2->m_element).m_usage =
                  (hkEnum<hkVertexFormat::ComponentUsage,unsigned_char>)
-                 (char)((ulonglong)uVar6 >> 0x30);
-            (pBVar2->m_element).m_subUsage = (char)((ulonglong)uVar6 >> 0x38);
+                 (char)((ulonglong)uVar5 >> 0x30);
+            (pBVar2->m_element).m_subUsage = (char)((ulonglong)uVar5 >> 0x38);
             *(undefined8 *)&(pBVar2->m_element).m_flags = puVar1[2];
-            (pBVar2->m_element).m_dataType.m_storage = (pEVar3->m_dataType).m_storage;
-            (pBVar2->m_element).m_numValues = pEVar3->m_numValues;
-            pbVar15[6] = 0xff;
+            (pBVar2->m_element).m_dataType.m_storage = (element->m_dataType).m_storage;
+            (pBVar2->m_element).m_numValues = element->m_numValues;
+            pbVar14[6] = 0xff;
           }
           else {
-            hkVertexFormat::addElement(&local_158,pEVar3);
-            pbVar15[6] = 0;
-            pBVar2->m_element = *pEVar3;
+            hkVertexFormat::addElement(&local_158,element);
+            pbVar14[6] = 0;
+            pBVar2->m_element = *element;
           }
-          lVar22 = lVar22 + -1;
-          param_2 = local_230;
-          phVar14 = (hkMemoryMeshVertexBuffer *)((longlong)&phVar14->_padding_ + 7);
-          iVar9 = local_238;
-        } while (lVar22 != 0);
+          lVar21 = lVar21 + -1;
+          lockedOut = local_230;
+          phVar13 = (hkMemoryMeshVertexBuffer *)((longlong)&phVar13->_padding_ + 7);
+          iVar8 = local_238;
+        } while (lVar21 != 0);
       }
-      lVar22 = local_228;
+      lVar21 = local_228;
       if (0 < local_158.m_numElements) {
         hkVertexFormat::makeCanonicalOrder(&local_158);
-        phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar12 == (hkMemoryRouter *)0x0) {
-          phVar12 = hkMemoryRouter::s_fallbackRouter;
+        phVar11 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar11 == (hkMemoryRouter *)0x0) {
+          phVar11 = hkMemoryRouter::s_fallbackRouter;
         }
-        phVar13 = (hkMemoryMeshVertexBuffer *)
-                  (**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0x1f0);
-        phVar14 = phVar21;
+        phVar12 = (hkMemoryMeshVertexBuffer *)
+                  (**(code **)((longlong)*phVar11->m_heap + 8))(phVar11->m_heap,0x1f0);
+        phVar13 = phVar20;
+        if (phVar12 != (hkMemoryMeshVertexBuffer *)0x0) {
+          phVar13 = hkMemoryMeshVertexBuffer::hkMemoryMeshVertexBuffer(phVar12,&local_158,iVar8);
+        }
         if (phVar13 != (hkMemoryMeshVertexBuffer *)0x0) {
-          phVar14 = hkMemoryMeshVertexBuffer::hkMemoryMeshVertexBuffer(phVar13,&local_158,iVar9);
+          hkReferencedObject::addReference((hkReferencedObject *)phVar13);
         }
-        if (phVar14 != (hkMemoryMeshVertexBuffer *)0x0) {
-          hkReferencedObject::addReference((hkReferencedObject *)phVar14);
+        phVar12 = (this->m_lockedBuffer).m_ptr;
+        if (phVar12 != (hkMemoryMeshVertexBuffer *)0x0) {
+          hkReferencedObject::removeReference((hkReferencedObject *)phVar12);
         }
-        phVar13 = (this->m_lockedBuffer).m_ptr;
-        if (phVar13 != (hkMemoryMeshVertexBuffer *)0x0) {
-          hkReferencedObject::removeReference((hkReferencedObject *)phVar13);
-        }
-        (this->m_lockedBuffer).m_ptr = phVar14;
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar14);
-        if (0 < lVar22) {
+        (this->m_lockedBuffer).m_ptr = phVar13;
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar13);
+        if (0 < lVar21) {
           do {
-            pbVar15 = (byte *)((longlong)((phVar21->m_format).m_elements + -3) +
+            pbVar14 = (byte *)((longlong)((phVar20->m_format).m_elements + -3) +
                               *(longlong *)&this->m_lockedElements);
-            if (-1 < (char)pbVar15[6]) {
-              iVar11 = hkVertexFormat::findElementIndex
+            if (-1 < (char)pbVar14[6]) {
+              iVar10 = hkVertexFormat::findElementIndex
                                  (&local_158,
-                                  (uint)(this->m_vertexFormat).m_elements[pbVar15[3]].m_usage.
+                                  (uint)(this->m_vertexFormat).m_elements[pbVar14[3]].m_usage.
                                         m_storage,
-                                  (uint)(this->m_vertexFormat).m_elements[pbVar15[3]].m_subUsage);
-              pbVar15[6] = (byte)iVar11;
+                                  (uint)(this->m_vertexFormat).m_elements[pbVar14[3]].m_subUsage);
+              pbVar14[6] = (byte)iVar10;
               hkMemoryMeshVertexBuffer::getLockedVerticesBuffer
-                        ((this->m_lockedBuffer).m_ptr,(int)(char)(byte)iVar11,&local_220);
-              if ((pbVar15[4] & 4) == 0) {
+                        ((this->m_lockedBuffer).m_ptr,(int)(char)(byte)iVar10,&local_220);
+              if ((pbVar14[4] & 4) == 0) {
                 hkMeshVertexBufferUtil::convert
                           ((Buffer *)
                            (*(longlong *)
                              (*(longlong *)&this->m_vertexBufferInfos + 8 +
-                             (ulonglong)*pbVar15 * 0x18) + (ulonglong)pbVar15[2] * 0x18),&local_220,
-                           iVar9);
+                             (ulonglong)*pbVar14 * 0x18) + (ulonglong)pbVar14[2] * 0x18),&local_220,
+                           iVar8);
               }
-              bVar4 = pbVar15[5];
-              param_2->m_buffers[bVar4].m_start = local_220.m_start;
-              param_2->m_buffers[bVar4].m_stride = local_220.m_stride;
+              bVar3 = pbVar14[5];
+              lockedOut->m_buffers[bVar3].m_start = local_220.m_start;
+              lockedOut->m_buffers[bVar3].m_stride = local_220.m_stride;
             }
-            phVar21 = (hkMemoryMeshVertexBuffer *)((longlong)&phVar21->_padding_ + 7);
-            lVar22 = lVar22 + -1;
-          } while (lVar22 != 0);
+            phVar20 = (hkMemoryMeshVertexBuffer *)((longlong)&phVar20->_padding_ + 7);
+            lVar21 = lVar21 + -1;
+          } while (lVar21 != 0);
         }
       }
       (this->m_isLocked).m_bool = '\x01';
       return RESULT_SUCCESS;
     }
-    pbVar7 = pbVar15;
+    pbVar6 = pbVar14;
     do {
-      pbVar7 = pbVar7 + 7;
-      if (pbVar19 <= pbVar7) break;
-    } while (*pbVar7 == *pbVar15);
-    puVar1 = (undefined8 *)(*(longlong *)&this->m_vertexBufferInfos + (ulonglong)*pbVar15 * 0x18);
-    local_208 = (int)(((longlong)pbVar7 - (longlong)pbVar15) / 7);
+      pbVar6 = pbVar6 + 7;
+      if (pbVar18 <= pbVar6) break;
+    } while (*pbVar6 == *pbVar14);
+    puVar1 = (undefined8 *)(*(longlong *)&this->m_vertexBufferInfos + (ulonglong)*pbVar14 * 0x18);
+    local_208 = (int)(((longlong)pbVar6 - (longlong)pbVar14) / 7);
     if (0 < local_208) {
-      puVar16 = local_204;
-      pbVar15 = pbVar15 + 4;
-      phVar14 = phVar21;
-      pbVar20 = local_184;
+      puVar15 = local_204;
+      pbVar14 = pbVar14 + 4;
+      phVar13 = phVar20;
+      pbVar19 = local_184;
       do {
-        *puVar16 = (uint)pbVar15[-3];
-        puVar16 = puVar16 + 1;
-        bVar4 = *pbVar15;
-        pbVar15[-2] = (byte)phVar14;
-        pbVar15 = pbVar15 + 7;
-        uVar18 = (int)phVar14 + 1;
-        phVar14 = (hkMemoryMeshVertexBuffer *)(ulonglong)uVar18;
-        *pbVar20 = bVar4;
-        pbVar20 = pbVar20 + 1;
-      } while ((int)uVar18 < local_208);
+        *puVar15 = (uint)pbVar14[-3];
+        puVar15 = puVar15 + 1;
+        bVar3 = *pbVar14;
+        pbVar14[-2] = (byte)phVar13;
+        pbVar14 = pbVar14 + 7;
+        uVar17 = (int)phVar13 + 1;
+        phVar13 = (hkMemoryMeshVertexBuffer *)(ulonglong)uVar17;
+        *pbVar19 = bVar3;
+        pbVar19 = pbVar19 + 1;
+      } while ((int)uVar17 < local_208);
     }
-    phVar14 = (hkMemoryMeshVertexBuffer *)puVar1[1];
-    if (phVar14 == (hkMemoryMeshVertexBuffer *)0x0) {
-      phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar12 == (hkMemoryRouter *)0x0) {
-        phVar12 = hkMemoryRouter::s_fallbackRouter;
+    phVar13 = (hkMemoryMeshVertexBuffer *)puVar1[1];
+    if (phVar13 == (hkMemoryMeshVertexBuffer *)0x0) {
+      phVar11 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar11 == (hkMemoryRouter *)0x0) {
+        phVar11 = hkMemoryRouter::s_fallbackRouter;
       }
-      phVar13 = (hkMemoryMeshVertexBuffer *)(**(code **)((longlong)*phVar12->m_heap + 8))();
-      phVar14 = phVar21;
-      if (phVar13 != (hkMemoryMeshVertexBuffer *)0x0) {
-        memset(phVar13,0,0x310);
-        phVar14 = phVar13;
+      phVar12 = (hkMemoryMeshVertexBuffer *)(**(code **)((longlong)*phVar11->m_heap + 8))();
+      phVar13 = phVar20;
+      if (phVar12 != (hkMemoryMeshVertexBuffer *)0x0) {
+        memset(phVar12,0,0x310);
+        phVar13 = phVar12;
       }
-      puVar1[1] = phVar14;
+      puVar1[1] = phVar13;
     }
-    LVar10 = (**(code **)(*(longlong *)*puVar1 + 0x40))
-                       ((longlong *)*puVar1,param_1,&local_208,phVar14);
-    if (LVar10 != RESULT_SUCCESS) {
+    LVar9 = (**(code **)(*(longlong *)*puVar1 + 0x40))((longlong *)*puVar1,input,&local_208,phVar13)
+    ;
+    if (LVar9 != RESULT_SUCCESS) {
       _unlockVertexBuffers(this);
-      return LVar10;
+      return LVar9;
     }
     *(undefined1 *)(puVar1 + 2) = 1;
-    pbVar15 = pbVar7;
-    param_2 = local_230;
-    iVar9 = local_238;
+    pbVar14 = pbVar6;
+    lockedOut = local_230;
+    iVar8 = local_238;
   } while( true );
 }
 
@@ -819,15 +819,16 @@ hkMultipleVertexBuffer::_lockElements
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkMultipleVertexBuffer::unlock(hkMultipleVertexBuffer *this,LockedVertices *param_1)
+void __thiscall
+hkMultipleVertexBuffer::unlock(hkMultipleVertexBuffer *this,LockedVertices *lockedVertices)
 
 {
   hkMemoryMeshVertexBuffer *phVar1;
-  int iVar2;
-  uint uVar3;
+  int numVertices;
+  uint uVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
-  byte *pbVar6;
+  byte *pbVar5;
   undefined1 auStack_58 [32];
   Buffer local_38;
   ulonglong local_20;
@@ -836,25 +837,25 @@ void __thiscall hkMultipleVertexBuffer::unlock(hkMultipleVertexBuffer *this,Lock
   if ((this->m_isLocked).m_bool != '\0') {
     phVar1 = (this->m_lockedBuffer).m_ptr;
     if (phVar1 != (hkMemoryMeshVertexBuffer *)0x0) {
-      iVar2 = (**(code **)(phVar1->_padding_ + 0x30))();
-      lVar4 = (longlong)*(int *)&(this->m_lockedElements).field_0x8;
-      if (0 < lVar4) {
-        lVar5 = 0;
+      numVertices = (**(code **)(phVar1->_padding_ + 0x30))();
+      lVar3 = (longlong)*(int *)&(this->m_lockedElements).field_0x8;
+      if (0 < lVar3) {
+        lVar4 = 0;
         do {
-          pbVar6 = (byte *)(*(longlong *)&this->m_lockedElements + lVar5);
-          if (((pbVar6[4] & 2) != 0) && (-1 < (char)pbVar6[6])) {
+          pbVar5 = (byte *)(*(longlong *)&this->m_lockedElements + lVar4);
+          if (((pbVar5[4] & 2) != 0) && (-1 < (char)pbVar5[6])) {
             hkMemoryMeshVertexBuffer::getLockedVerticesBuffer
-                      ((this->m_lockedBuffer).m_ptr,(int)(char)pbVar6[6],&local_38);
+                      ((this->m_lockedBuffer).m_ptr,(int)(char)pbVar5[6],&local_38);
             hkMeshVertexBufferUtil::convert
                       (&local_38,
                        (Buffer *)
                        (*(longlong *)
-                         (*(longlong *)&this->m_vertexBufferInfos + 8 + (ulonglong)*pbVar6 * 0x18) +
-                       (ulonglong)pbVar6[2] * 0x18),iVar2);
+                         (*(longlong *)&this->m_vertexBufferInfos + 8 + (ulonglong)*pbVar5 * 0x18) +
+                       (ulonglong)pbVar5[2] * 0x18),numVertices);
           }
-          lVar5 = lVar5 + 7;
-          lVar4 = lVar4 + -1;
-        } while (lVar4 != 0);
+          lVar4 = lVar4 + 7;
+          lVar3 = lVar3 + -1;
+        } while (lVar3 != 0);
       }
       phVar1 = (this->m_lockedBuffer).m_ptr;
       if (phVar1 != (hkMemoryMeshVertexBuffer *)0x0) {
@@ -864,11 +865,11 @@ void __thiscall hkMultipleVertexBuffer::unlock(hkMultipleVertexBuffer *this,Lock
     }
     _unlockVertexBuffers(this);
     if ((this->m_writeLock).m_bool != '\0') {
-      uVar3 = this->m_updateCount + 1;
-      if (uVar3 == 0) {
-        uVar3 = 1;
+      uVar2 = this->m_updateCount + 1;
+      if (uVar2 == 0) {
+        uVar2 = 1;
       }
-      this->m_updateCount = uVar3;
+      this->m_updateCount = uVar2;
     }
     (this->m_isLocked).m_bool = '\0';
   }
@@ -880,10 +881,10 @@ void __thiscall hkMultipleVertexBuffer::unlock(hkMultipleVertexBuffer *this,Lock
 
 void __thiscall
 hkMultipleVertexBuffer::getElementVectorArray
-          (hkMultipleVertexBuffer *this,LockedVertices *param_1,int param_2,float *param_3)
+          (hkMultipleVertexBuffer *this,LockedVertices *lockedVertices,int elementIndex,float *data)
 
 {
-  hkMeshVertexBufferUtil::getElementVectorArray(param_1,param_2,param_3);
+  hkMeshVertexBufferUtil::getElementVectorArray(lockedVertices,elementIndex,data);
   return;
 }
 
@@ -892,10 +893,10 @@ hkMultipleVertexBuffer::getElementVectorArray
 
 void __thiscall
 hkMultipleVertexBuffer::setElementVectorArray
-          (hkMultipleVertexBuffer *this,LockedVertices *param_1,int param_2,float *param_3)
+          (hkMultipleVertexBuffer *this,LockedVertices *lockedVertices,int elementIndex,float *data)
 
 {
-  hkMeshVertexBufferUtil::setElementVectorArray(param_1,param_2,param_3);
+  hkMeshVertexBufferUtil::setElementVectorArray(lockedVertices,elementIndex,data);
   return;
 }
 
@@ -904,10 +905,10 @@ hkMultipleVertexBuffer::setElementVectorArray
 
 void __thiscall
 hkMultipleVertexBuffer::getElementIntArray
-          (hkMultipleVertexBuffer *this,LockedVertices *param_1,int param_2,int *param_3)
+          (hkMultipleVertexBuffer *this,LockedVertices *lockedVertices,int elementIndex,int *data)
 
 {
-  hkMeshVertexBufferUtil::getElementIntArray(param_1,param_2,param_3);
+  hkMeshVertexBufferUtil::getElementIntArray(lockedVertices,elementIndex,data);
   return;
 }
 
@@ -916,10 +917,10 @@ hkMultipleVertexBuffer::getElementIntArray
 
 void __thiscall
 hkMultipleVertexBuffer::setElementIntArray
-          (hkMultipleVertexBuffer *this,LockedVertices *param_1,int param_2,int *param_3)
+          (hkMultipleVertexBuffer *this,LockedVertices *lockedVertices,int elementIndex,int *data)
 
 {
-  hkMeshVertexBufferUtil::setElementIntArray(param_1,param_2,param_3);
+  hkMeshVertexBufferUtil::setElementIntArray(lockedVertices,elementIndex,data);
   return;
 }
 
@@ -927,23 +928,24 @@ hkMultipleVertexBuffer::setElementIntArray
 // 142DFD080  addElement  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/multiplevertexbuffer/hkmultiplevertexbuffer.cpp:395)
 
 void __thiscall
-hkMultipleVertexBuffer::addElement(hkMultipleVertexBuffer *this,int param_1,int param_2)
+hkMultipleVertexBuffer::addElement
+          (hkMultipleVertexBuffer *this,int vertexBufferIndex,int elementIndex)
 
 {
   undefined1 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_elementInfos).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_elementInfos).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_elementInfos,2);
-    uVar3 = *(uint *)&(this->m_elementInfos).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_elementInfos).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_elementInfos).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_elementInfos,2);
+    uVar2 = *(uint *)&(this->m_elementInfos).field_0x8;
   }
-  puVar1 = (undefined1 *)(*(longlong *)&this->m_elementInfos + (longlong)(int)uVar3 * 2);
-  *(uint *)&(this->m_elementInfos).field_0x8 = uVar3 + 1;
-  *puVar1 = (char)param_1;
-  puVar1[1] = (char)param_2;
+  puVar1 = (undefined1 *)(*(longlong *)&this->m_elementInfos + (longlong)(int)uVar2 * 2);
+  *(uint *)&(this->m_elementInfos).field_0x8 = uVar2 + 1;
+  *puVar1 = (char)vertexBufferIndex;
+  puVar1[1] = (char)elementIndex;
   return;
 }
 
@@ -951,41 +953,42 @@ hkMultipleVertexBuffer::addElement(hkMultipleVertexBuffer *this,int param_1,int 
 // 142DFD110  addVertexBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/multiplevertexbuffer/hkmultiplevertexbuffer.cpp:404)
 
 void __thiscall
-hkMultipleVertexBuffer::addVertexBuffer(hkMultipleVertexBuffer *this,hkMeshVertexBuffer *param_1)
+hkMultipleVertexBuffer::addVertexBuffer
+          (hkMultipleVertexBuffer *this,hkMeshVertexBuffer *vertexBuffer)
 
 {
-  hkArray<hkMultipleVertexBuffer::VertexBufferInfo,hkContainerHeapAllocator> *phVar1;
-  undefined8 *puVar2;
+  hkArray<hkMultipleVertexBuffer::VertexBufferInfo,hkContainerHeapAllocator> *array;
+  undefined8 *puVar1;
   hkReferencedObject *this_00;
-  hkMemoryAllocator *phVar3;
-  longlong lVar4;
-  uint uVar5;
+  hkMemoryAllocator *mem;
+  longlong lVar2;
+  uint uVar3;
   
-  phVar1 = &this->m_vertexBufferInfos;
-  phVar3 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_vertexBufferInfos).field_0x8;
-  if (uVar5 == (*(uint *)&(this->m_vertexBufferInfos).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,phVar1,0x18);
-    uVar5 = *(uint *)&(this->m_vertexBufferInfos).field_0x8;
+  array = &this->m_vertexBufferInfos;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_vertexBufferInfos).field_0x8;
+  if (uVar3 == (*(uint *)&(this->m_vertexBufferInfos).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,array,0x18);
+    uVar3 = *(uint *)&(this->m_vertexBufferInfos).field_0x8;
   }
-  lVar4 = *(longlong *)phVar1;
-  puVar2 = (undefined8 *)(lVar4 + (longlong)(int)uVar5 * 0x18);
-  if (puVar2 != (undefined8 *)0x0) {
-    *puVar2 = 0;
-    *(undefined1 *)(puVar2 + 2) = 0;
-    uVar5 = *(uint *)&(this->m_vertexBufferInfos).field_0x8;
-    lVar4 = *(longlong *)phVar1;
+  lVar2 = *(longlong *)array;
+  puVar1 = (undefined8 *)(lVar2 + (longlong)(int)uVar3 * 0x18);
+  if (puVar1 != (undefined8 *)0x0) {
+    *puVar1 = 0;
+    *(undefined1 *)(puVar1 + 2) = 0;
+    uVar3 = *(uint *)&(this->m_vertexBufferInfos).field_0x8;
+    lVar2 = *(longlong *)array;
   }
-  *(uint *)&(this->m_vertexBufferInfos).field_0x8 = uVar5 + 1;
-  puVar2 = (undefined8 *)(lVar4 + (longlong)(int)uVar5 * 0x18);
-  if (param_1 != (hkMeshVertexBuffer *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  *(uint *)&(this->m_vertexBufferInfos).field_0x8 = uVar3 + 1;
+  puVar1 = (undefined8 *)(lVar2 + (longlong)(int)uVar3 * 0x18);
+  if (vertexBuffer != (hkMeshVertexBuffer *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)vertexBuffer);
   }
-  this_00 = (hkReferencedObject *)*puVar2;
+  this_00 = (hkReferencedObject *)*puVar1;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  *puVar2 = param_1;
+  *puVar1 = vertexBuffer;
   return;
 }
 

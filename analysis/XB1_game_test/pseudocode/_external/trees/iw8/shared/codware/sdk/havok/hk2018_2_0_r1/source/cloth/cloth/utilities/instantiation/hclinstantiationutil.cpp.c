@@ -6,13 +6,13 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hclInstantiationUtil::handleBufferInstantiationError(hclInstantiationUtil *this,uint param_1)
+hclInstantiationUtil::handleBufferInstantiationError(hclInstantiationUtil *this,uint bufferIndex)
 
 {
   longlong lVar1;
   hkOstream *phVar2;
-  int iVar3;
-  int iVar4;
+  int id;
+  int line;
   undefined1 auStack_258 [32];
   hkOstream hStack_238;
   char acStack_218 [512];
@@ -21,23 +21,23 @@ hclInstantiationUtil::handleBufferInstantiationError(hclInstantiationUtil *this,
   local_18 = __security_cookie ^ (ulonglong)auStack_258;
   lVar1 = *(longlong *)
            (*(longlong *)&this->m_input->m_clothInstance->m_clothData->m_bufferDefinitions +
-           (longlong)(int)param_1 * 8);
+           (longlong)(int)bufferIndex * 8);
   switch(*(undefined4 *)(lVar1 + 0x20)) {
   case 1:
     hkErrStream::hkErrStream((hkErrStream *)&hStack_238,acStack_218,0x200);
     phVar2 = hkOstream::operator<<(&hStack_238,"Particle buffer \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" failed to instantiate");
-    iVar4 = 0x24;
-    iVar3 = -0x5445e906;
+    line = 0x24;
+    id = -0x5445e906;
     break;
   case 2:
     hkErrStream::hkErrStream((hkErrStream *)&hStack_238,acStack_218,0x200);
     phVar2 = hkOstream::operator<<(&hStack_238,"Particle buffer \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" failed to instantiate");
-    iVar4 = 0x29;
-    iVar3 = -0x5445e905;
+    line = 0x29;
+    id = -0x5445e905;
     break;
   default:
     goto switchD_142c7e3a5_caseD_3;
@@ -46,43 +46,43 @@ hclInstantiationUtil::handleBufferInstantiationError(hclInstantiationUtil *this,
     phVar2 = hkOstream::operator<<(&hStack_238,"Display buffer \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" failed to instantiate");
-    iVar4 = 0x2e;
-    iVar3 = -0x5445e904;
+    line = 0x2e;
+    id = -0x5445e904;
     break;
   case 5:
     hkErrStream::hkErrStream((hkErrStream *)&hStack_238,acStack_218,0x200);
     phVar2 = hkOstream::operator<<(&hStack_238,"Static buffer \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" failed to instantiate");
-    iVar4 = 0x33;
-    iVar3 = -0x5445e903;
+    line = 0x33;
+    id = -0x5445e903;
     break;
   case 6:
     hkErrStream::hkErrStream((hkErrStream *)&hStack_238,acStack_218,0x200);
     phVar2 = hkOstream::operator<<(&hStack_238,"Scratch buffer \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" failed to instantiate");
-    iVar4 = 0x38;
-    iVar3 = -0x5445e902;
+    line = 0x38;
+    id = -0x5445e902;
     break;
   case 7:
     hkErrStream::hkErrStream((hkErrStream *)&hStack_238,acStack_218,0x200);
     phVar2 = hkOstream::operator<<(&hStack_238,"Shadow buffer \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" failed to instantiate");
-    iVar4 = 0x3d;
-    iVar3 = -0x5445e901;
+    line = 0x3d;
+    id = -0x5445e901;
     break;
   case 8:
     hkErrStream::hkErrStream((hkErrStream *)&hStack_238,acStack_218,0x200);
     phVar2 = hkOstream::operator<<(&hStack_238,"Static shadow buffer \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" failed to instantiate");
-    iVar4 = 0x42;
-    iVar3 = -0x5445ea00;
+    line = 0x42;
+    id = -0x5445ea00;
   }
   hkErrorFwd::messageWarning
-            (iVar3,acStack_218,"Utilities\\Instantiation\\hclInstantiationUtil.cpp",iVar4);
+            (id,acStack_218,"Utilities\\Instantiation\\hclInstantiationUtil.cpp",line);
   hkErrStream::~hkErrStream((hkErrStream *)&hStack_238);
 switchD_142c7e3a5_caseD_3:
   (this->m_output->m_result).m_code = -0x7ffbfe00;
@@ -96,13 +96,13 @@ switchD_142c7e3a5_caseD_3:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hclInstantiationUtil::handleBufferVerificationError(hclInstantiationUtil *this,uint param_1)
+hclInstantiationUtil::handleBufferVerificationError(hclInstantiationUtil *this,uint bufferIndex)
 
 {
   longlong lVar1;
   hkOstream *phVar2;
-  int iVar3;
-  int iVar4;
+  int id;
+  int line;
   undefined1 auStack_258 [32];
   hkOstream hStack_238;
   char acStack_218 [512];
@@ -111,23 +111,23 @@ hclInstantiationUtil::handleBufferVerificationError(hclInstantiationUtil *this,u
   local_18 = __security_cookie ^ (ulonglong)auStack_258;
   lVar1 = *(longlong *)
            (*(longlong *)&this->m_input->m_clothInstance->m_clothData->m_bufferDefinitions +
-           (longlong)(int)param_1 * 8);
+           (longlong)(int)bufferIndex * 8);
   switch(*(undefined4 *)(lVar1 + 0x20)) {
   case 1:
     hkErrStream::hkErrStream((hkErrStream *)&hStack_238,acStack_218,0x200);
     phVar2 = hkOstream::operator<<(&hStack_238,"Particle buffer definition \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" does not match generated buffer");
-    iVar4 = 0x57;
-    iVar3 = -0x5445b906;
+    line = 0x57;
+    id = -0x5445b906;
     break;
   case 2:
     hkErrStream::hkErrStream((hkErrStream *)&hStack_238,acStack_218,0x200);
     phVar2 = hkOstream::operator<<(&hStack_238,"Particle buffer definition \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" does not match generated buffer");
-    iVar4 = 0x5c;
-    iVar3 = -0x5445b905;
+    line = 0x5c;
+    id = -0x5445b905;
     break;
   default:
     goto switchD_142c7e765_caseD_3;
@@ -136,43 +136,43 @@ hclInstantiationUtil::handleBufferVerificationError(hclInstantiationUtil *this,u
     phVar2 = hkOstream::operator<<(&hStack_238,"Display buffer definition \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" does not match generated buffer");
-    iVar4 = 0x61;
-    iVar3 = -0x5445b904;
+    line = 0x61;
+    id = -0x5445b904;
     break;
   case 5:
     hkErrStream::hkErrStream((hkErrStream *)&hStack_238,acStack_218,0x200);
     phVar2 = hkOstream::operator<<(&hStack_238,"Static buffer definition \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" does not match generated buffer");
-    iVar4 = 0x66;
-    iVar3 = -0x5445b903;
+    line = 0x66;
+    id = -0x5445b903;
     break;
   case 6:
     hkErrStream::hkErrStream((hkErrStream *)&hStack_238,acStack_218,0x200);
     phVar2 = hkOstream::operator<<(&hStack_238,"Scratch buffer definition \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" does not match generated buffer");
-    iVar4 = 0x6b;
-    iVar3 = -0x5445b902;
+    line = 0x6b;
+    id = -0x5445b902;
     break;
   case 7:
     hkErrStream::hkErrStream((hkErrStream *)&hStack_238,acStack_218,0x200);
     phVar2 = hkOstream::operator<<(&hStack_238,"Shadow buffer definition \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" does not match generated buffer");
-    iVar4 = 0x70;
-    iVar3 = -0x5445b901;
+    line = 0x70;
+    id = -0x5445b901;
     break;
   case 8:
     hkErrStream::hkErrStream((hkErrStream *)&hStack_238,acStack_218,0x200);
     phVar2 = hkOstream::operator<<(&hStack_238,"Static shadow buffer definition \"");
     phVar2 = hkOstream::operator<<(phVar2,(hkStringPtr *)(lVar1 + 0x18));
     hkOstream::operator<<(phVar2,"\" does not match generated buffer");
-    iVar4 = 0x75;
-    iVar3 = -0x5445ba00;
+    line = 0x75;
+    id = -0x5445ba00;
   }
   hkErrorFwd::messageWarning
-            (iVar3,acStack_218,"Utilities\\Instantiation\\hclInstantiationUtil.cpp",iVar4);
+            (id,acStack_218,"Utilities\\Instantiation\\hclInstantiationUtil.cpp",line);
   hkErrStream::~hkErrStream((hkErrStream *)&hStack_238);
 switchD_142c7e765_caseD_3:
   (this->m_output->m_result).m_code = -0x7ffbfe00;
@@ -183,11 +183,12 @@ switchD_142c7e765_caseD_3:
 // 142C7E170  addDisplayBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/instantiation/hclinstantiationutil.cpp:129)
 
 void __thiscall
-hclInstantiationUtil::addDisplayBuffer(hclInstantiationUtil *this,uint param_1,hclBuffer *param_2)
+hclInstantiationUtil::addDisplayBuffer
+          (hclInstantiationUtil *this,uint bufferIndex,hclBuffer *displayBuffer)
 
 {
-  hclClothInstance::setBuffer(this->m_input->m_clothInstance,param_1,param_2);
-  hkReferencedObject::removeReference((hkReferencedObject *)param_2);
+  hclClothInstance::setBuffer(this->m_input->m_clothInstance,bufferIndex,displayBuffer);
+  hkReferencedObject::removeReference((hkReferencedObject *)displayBuffer);
   return;
 }
 
@@ -195,11 +196,12 @@ hclInstantiationUtil::addDisplayBuffer(hclInstantiationUtil *this,uint param_1,h
 // 142C7E2E0  addStaticBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/instantiation/hclinstantiationutil.cpp:136)
 
 void __thiscall
-hclInstantiationUtil::addStaticBuffer(hclInstantiationUtil *this,uint param_1,hclBuffer *param_2)
+hclInstantiationUtil::addStaticBuffer
+          (hclInstantiationUtil *this,uint bufferIndex,hclBuffer *staticBuffer)
 
 {
-  hclClothInstance::setBuffer(this->m_input->m_clothInstance,param_1,param_2);
-  hkReferencedObject::removeReference((hkReferencedObject *)param_2);
+  hclClothInstance::setBuffer(this->m_input->m_clothInstance,bufferIndex,staticBuffer);
+  hkReferencedObject::removeReference((hkReferencedObject *)staticBuffer);
   return;
 }
 
@@ -207,11 +209,12 @@ hclInstantiationUtil::addStaticBuffer(hclInstantiationUtil *this,uint param_1,hc
 // 142C7E280  addScratchBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/instantiation/hclinstantiationutil.cpp:143)
 
 void __thiscall
-hclInstantiationUtil::addScratchBuffer(hclInstantiationUtil *this,uint param_1,hclBuffer *param_2)
+hclInstantiationUtil::addScratchBuffer
+          (hclInstantiationUtil *this,uint bufferIndex,hclBuffer *scratchBuffer)
 
 {
-  hclClothInstance::setBuffer(this->m_input->m_clothInstance,param_1,param_2);
-  hkReferencedObject::removeReference((hkReferencedObject *)param_2);
+  hclClothInstance::setBuffer(this->m_input->m_clothInstance,bufferIndex,scratchBuffer);
+  hkReferencedObject::removeReference((hkReferencedObject *)scratchBuffer);
   return;
 }
 
@@ -221,22 +224,22 @@ hclInstantiationUtil::addScratchBuffer(hclInstantiationUtil *this,uint param_1,h
 
 void __thiscall
 hclInstantiationUtil::addCurrentPositionsBuffer
-          (hclInstantiationUtil *this,uint param_1,hclBuffer *param_2)
+          (hclInstantiationUtil *this,uint bufferIndex,hclBuffer *positionsBuffer)
 
 {
   hclClothInstance *this_00;
   
   this_00 = this->m_input->m_clothInstance;
-  (param_2->m_worldFromMesh).m_col0.m_quad = g_vectorfConstants[0x20];
-  (param_2->m_worldFromMesh).m_col1.m_quad = g_vectorfConstants[0x21];
-  (param_2->m_worldFromMesh).m_col2.m_quad = g_vectorfConstants[0x22];
-  (param_2->m_worldFromMesh).m_col3.m_quad = g_vectorfConstants[0x23];
-  (param_2->m_meshFromWorld).m_col0.m_quad = g_vectorfConstants[0x20];
-  (param_2->m_meshFromWorld).m_col1.m_quad = g_vectorfConstants[0x21];
-  (param_2->m_meshFromWorld).m_col2.m_quad = g_vectorfConstants[0x22];
-  (param_2->m_meshFromWorld).m_col3.m_quad = g_vectorfConstants[0x23];
-  hclClothInstance::setBuffer(this_00,param_1,param_2);
-  hkReferencedObject::removeReference((hkReferencedObject *)param_2);
+  (positionsBuffer->m_worldFromMesh).m_col0.m_quad = g_vectorfConstants[0x20];
+  (positionsBuffer->m_worldFromMesh).m_col1.m_quad = g_vectorfConstants[0x21];
+  (positionsBuffer->m_worldFromMesh).m_col2.m_quad = g_vectorfConstants[0x22];
+  (positionsBuffer->m_worldFromMesh).m_col3.m_quad = g_vectorfConstants[0x23];
+  (positionsBuffer->m_meshFromWorld).m_col0.m_quad = g_vectorfConstants[0x20];
+  (positionsBuffer->m_meshFromWorld).m_col1.m_quad = g_vectorfConstants[0x21];
+  (positionsBuffer->m_meshFromWorld).m_col2.m_quad = g_vectorfConstants[0x22];
+  (positionsBuffer->m_meshFromWorld).m_col3.m_quad = g_vectorfConstants[0x23];
+  hclClothInstance::setBuffer(this_00,bufferIndex,positionsBuffer);
+  hkReferencedObject::removeReference((hkReferencedObject *)positionsBuffer);
   return;
 }
 
@@ -246,22 +249,22 @@ hclInstantiationUtil::addCurrentPositionsBuffer
 
 void __thiscall
 hclInstantiationUtil::addPreviousPositionsBuffer
-          (hclInstantiationUtil *this,uint param_1,hclBuffer *param_2)
+          (hclInstantiationUtil *this,uint bufferIndex,hclBuffer *positionsBuffer)
 
 {
   hclClothInstance *this_00;
   
   this_00 = this->m_input->m_clothInstance;
-  (param_2->m_worldFromMesh).m_col0.m_quad = g_vectorfConstants[0x20];
-  (param_2->m_worldFromMesh).m_col1.m_quad = g_vectorfConstants[0x21];
-  (param_2->m_worldFromMesh).m_col2.m_quad = g_vectorfConstants[0x22];
-  (param_2->m_worldFromMesh).m_col3.m_quad = g_vectorfConstants[0x23];
-  (param_2->m_meshFromWorld).m_col0.m_quad = g_vectorfConstants[0x20];
-  (param_2->m_meshFromWorld).m_col1.m_quad = g_vectorfConstants[0x21];
-  (param_2->m_meshFromWorld).m_col2.m_quad = g_vectorfConstants[0x22];
-  (param_2->m_meshFromWorld).m_col3.m_quad = g_vectorfConstants[0x23];
-  hclClothInstance::setBuffer(this_00,param_1,param_2);
-  hkReferencedObject::removeReference((hkReferencedObject *)param_2);
+  (positionsBuffer->m_worldFromMesh).m_col0.m_quad = g_vectorfConstants[0x20];
+  (positionsBuffer->m_worldFromMesh).m_col1.m_quad = g_vectorfConstants[0x21];
+  (positionsBuffer->m_worldFromMesh).m_col2.m_quad = g_vectorfConstants[0x22];
+  (positionsBuffer->m_worldFromMesh).m_col3.m_quad = g_vectorfConstants[0x23];
+  (positionsBuffer->m_meshFromWorld).m_col0.m_quad = g_vectorfConstants[0x20];
+  (positionsBuffer->m_meshFromWorld).m_col1.m_quad = g_vectorfConstants[0x21];
+  (positionsBuffer->m_meshFromWorld).m_col2.m_quad = g_vectorfConstants[0x22];
+  (positionsBuffer->m_meshFromWorld).m_col3.m_quad = g_vectorfConstants[0x23];
+  hclClothInstance::setBuffer(this_00,bufferIndex,positionsBuffer);
+  hkReferencedObject::removeReference((hkReferencedObject *)positionsBuffer);
   return;
 }
 
@@ -269,11 +272,12 @@ hclInstantiationUtil::addPreviousPositionsBuffer
 // 142C7E2B0  addShadowBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/instantiation/hclinstantiationutil.cpp:174)
 
 void __thiscall
-hclInstantiationUtil::addShadowBuffer(hclInstantiationUtil *this,uint param_1,hclBuffer *param_2)
+hclInstantiationUtil::addShadowBuffer
+          (hclInstantiationUtil *this,uint bufferIndex,hclBuffer *shadowBuffer)
 
 {
-  hclClothInstance::setBuffer(this->m_input->m_clothInstance,param_1,param_2);
-  hkReferencedObject::removeReference((hkReferencedObject *)param_2);
+  hclClothInstance::setBuffer(this->m_input->m_clothInstance,bufferIndex,shadowBuffer);
+  hkReferencedObject::removeReference((hkReferencedObject *)shadowBuffer);
   return;
 }
 
@@ -282,11 +286,11 @@ hclInstantiationUtil::addShadowBuffer(hclInstantiationUtil *this,uint param_1,hc
 
 void __thiscall
 hclInstantiationUtil::addStaticShadowBuffer
-          (hclInstantiationUtil *this,uint param_1,hclBuffer *param_2)
+          (hclInstantiationUtil *this,uint bufferIndex,hclBuffer *staticShadowBuffer)
 
 {
-  hclClothInstance::setBuffer(this->m_input->m_clothInstance,param_1,param_2);
-  hkReferencedObject::removeReference((hkReferencedObject *)param_2);
+  hclClothInstance::setBuffer(this->m_input->m_clothInstance,bufferIndex,staticShadowBuffer);
+  hkReferencedObject::removeReference((hkReferencedObject *)staticShadowBuffer);
   return;
 }
 
@@ -303,16 +307,16 @@ void __thiscall hclInstantiationUtil::instantiateBuffers(hclInstantiationUtil *t
 {
   hclClothInstance *phVar1;
   hclClothData *phVar2;
-  hclStaticShadowBufferDefinition *phVar3;
-  longlong lVar4;
+  hclStaticShadowBufferDefinition *bufferDefinition;
+  longlong lVar3;
   hclScratchBuffer *this_00;
-  char *pcVar5;
-  hkMemoryRouter *phVar6;
+  char *pcVar4;
+  hkMemoryRouter *phVar5;
   hclStaticShadowBuffer *this_01;
-  hclShadowBuffer *phVar7;
-  undefined1 *puVar8;
-  uint uVar9;
-  longlong lVar10;
+  hclShadowBuffer *phVar6;
+  undefined1 *puVar7;
+  uint bufferIndex;
+  longlong lVar8;
   undefined1 auStack_288 [32];
   undefined1 uStack_268;
   undefined1 uStack_267;
@@ -327,42 +331,43 @@ void __thiscall hclInstantiationUtil::instantiateBuffers(hclInstantiationUtil *t
   
   local_38 = __security_cookie ^ (ulonglong)auStack_288;
   (**(code **)(this->_padding_ + 0x38))();
-  uVar9 = 0;
+  bufferIndex = 0;
   phVar1 = this->m_input->m_clothInstance;
   phVar2 = phVar1->m_clothData;
   (this->m_output->m_result).m_code = 0;
   if (0 < *(int *)&(phVar2->m_bufferDefinitions).field_0x8) {
-    lVar10 = 0;
+    lVar8 = 0;
     do {
-      phVar3 = *(hclStaticShadowBufferDefinition **)
-                (lVar10 + *(longlong *)&phVar2->m_bufferDefinitions);
-      switch((int)phVar3->_padding_) {
+      bufferDefinition =
+           *(hclStaticShadowBufferDefinition **)(lVar8 + *(longlong *)&phVar2->m_bufferDefinitions);
+      switch((int)bufferDefinition->_padding_) {
       case 1:
-        phVar7 = (hclShadowBuffer *)
+        phVar6 = (hclShadowBuffer *)
                  hclSimClothInstance::createCurrentPositionsPlug
                            (*(hclSimClothInstance **)
                              (*(longlong *)&phVar1->m_simClothInstances +
-                             (longlong)*(int *)((longlong)&phVar3->_padding_ + 4) * 8));
-        puVar8 = &uStack_268;
+                             (longlong)*(int *)((longlong)&bufferDefinition->_padding_ + 4) * 8));
+        puVar7 = &uStack_268;
         goto LAB_142c7eb6f;
       case 2:
-        phVar7 = (hclShadowBuffer *)
+        phVar6 = (hclShadowBuffer *)
                  hclSimClothInstance::createPreviousPositionsPlug
                            (*(hclSimClothInstance **)
                              (*(longlong *)&phVar1->m_simClothInstances +
-                             (longlong)*(int *)((longlong)&phVar3->_padding_ + 4) * 8));
-        puVar8 = &uStack_267;
+                             (longlong)*(int *)((longlong)&bufferDefinition->_padding_ + 4) * 8));
+        puVar7 = &uStack_267;
 LAB_142c7eb6f:
-        pcVar5 = (char *)(**(code **)(phVar3->_padding_ + 0x20))(phVar3,puVar8,phVar7);
-        if (*pcVar5 == '\0') {
+        pcVar4 = (char *)(**(code **)(bufferDefinition->_padding_ + 0x20))
+                                   (bufferDefinition,puVar7,phVar6);
+        if (*pcVar4 == '\0') {
 LAB_142c7eb96:
-          lVar4 = this->_padding_;
+          lVar3 = this->_padding_;
 LAB_142c7eb99:
-          (**(code **)(lVar4 + 0x48))();
-          hkReferencedObject::removeReference((hkReferencedObject *)phVar7);
+          (**(code **)(lVar3 + 0x48))();
+          hkReferencedObject::removeReference((hkReferencedObject *)phVar6);
         }
         else {
-          addCurrentPositionsBuffer(this,uVar9,(hclBuffer *)phVar7);
+          addCurrentPositionsBuffer(this,bufferIndex,(hclBuffer *)phVar6);
         }
         break;
       default:
@@ -375,82 +380,89 @@ LAB_142c7eb99:
         (this->m_output->m_result).m_code = -0x7ffbfe00;
         break;
       case 4:
-        phVar7 = (hclShadowBuffer *)(**(code **)(this->_padding_ + 0x18))(this,phVar3);
-        if (phVar7 == (hclShadowBuffer *)0x0) goto LAB_142c7ebd5;
-        pcVar5 = (char *)(**(code **)(phVar3->_padding_ + 0x20))(phVar3,&uStack_266,phVar7);
-        lVar4 = this->_padding_;
-        if (*pcVar5 != '\0') {
-          (**(code **)(lVar4 + 0x28))(this,uVar9,phVar7);
+        phVar6 = (hclShadowBuffer *)(**(code **)(this->_padding_ + 0x18))(this,bufferDefinition);
+        if (phVar6 == (hclShadowBuffer *)0x0) goto LAB_142c7ebd5;
+        pcVar4 = (char *)(**(code **)(bufferDefinition->_padding_ + 0x20))
+                                   (bufferDefinition,&uStack_266,phVar6);
+        lVar3 = this->_padding_;
+        if (*pcVar4 != '\0') {
+          (**(code **)(lVar3 + 0x28))(this,bufferIndex,phVar6);
           break;
         }
         goto LAB_142c7eb99;
       case 5:
-        phVar7 = (hclShadowBuffer *)(**(code **)(this->_padding_ + 0x20))(this,phVar3);
-        if (phVar7 == (hclShadowBuffer *)0x0) {
-          (**(code **)(this->_padding_ + 0x50))(this,uVar9);
+        phVar6 = (hclShadowBuffer *)(**(code **)(this->_padding_ + 0x20))(this,bufferDefinition);
+        if (phVar6 == (hclShadowBuffer *)0x0) {
+          (**(code **)(this->_padding_ + 0x50))(this,bufferIndex);
         }
         else {
-          pcVar5 = (char *)(**(code **)(phVar3->_padding_ + 0x20))(phVar3,&uStack_265,phVar7);
-          lVar4 = this->_padding_;
-          if (*pcVar5 == '\0') goto LAB_142c7eb99;
-          (**(code **)(lVar4 + 0x30))(this,uVar9,phVar7);
+          pcVar4 = (char *)(**(code **)(bufferDefinition->_padding_ + 0x20))
+                                     (bufferDefinition,&uStack_265,phVar6);
+          lVar3 = this->_padding_;
+          if (*pcVar4 == '\0') goto LAB_142c7eb99;
+          (**(code **)(lVar3 + 0x30))(this,bufferIndex,phVar6);
         }
         break;
       case 6:
-        phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar6 == (hkMemoryRouter *)0x0) {
-          phVar6 = hkMemoryRouter::s_fallbackRouter;
+        phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar5 == (hkMemoryRouter *)0x0) {
+          phVar5 = hkMemoryRouter::s_fallbackRouter;
         }
         this_00 = (hclScratchBuffer *)
-                  (**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x130);
+                  (**(code **)((longlong)*phVar5->m_heap + 8))(phVar5->m_heap,0x130);
         if (this_00 == (hclScratchBuffer *)0x0) {
-          phVar7 = (hclShadowBuffer *)0x0;
+          phVar6 = (hclShadowBuffer *)0x0;
         }
         else {
-          phVar7 = (hclShadowBuffer *)
-                   hclScratchBuffer::hclScratchBuffer(this_00,(hclScratchBufferDefinition *)phVar3);
+          phVar6 = (hclShadowBuffer *)
+                   hclScratchBuffer::hclScratchBuffer
+                             (this_00,(hclScratchBufferDefinition *)bufferDefinition);
         }
-        pcVar5 = (char *)(**(code **)(phVar3->_padding_ + 0x20))(phVar3,&uStack_264,phVar7);
-        if (*pcVar5 != '\0') {
-          addScratchBuffer(this,uVar9,(hclBuffer *)phVar7);
+        pcVar4 = (char *)(**(code **)(bufferDefinition->_padding_ + 0x20))
+                                   (bufferDefinition,&uStack_264,phVar6);
+        if (*pcVar4 != '\0') {
+          addScratchBuffer(this,bufferIndex,(hclBuffer *)phVar6);
           break;
         }
         goto LAB_142c7eb96;
       case 7:
-        phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar6 == (hkMemoryRouter *)0x0) {
-          phVar6 = hkMemoryRouter::s_fallbackRouter;
+        phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar5 == (hkMemoryRouter *)0x0) {
+          phVar5 = hkMemoryRouter::s_fallbackRouter;
         }
-        phVar7 = (hclShadowBuffer *)
-                 (**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x130);
-        if ((phVar7 == (hclShadowBuffer *)0x0) ||
-           (phVar7 = hclShadowBuffer::hclShadowBuffer(phVar7,(hclShadowBufferDefinition *)phVar3),
-           phVar7 == (hclShadowBuffer *)0x0)) goto LAB_142c7ebd5;
-        puVar8 = &uStack_263;
+        phVar6 = (hclShadowBuffer *)
+                 (**(code **)((longlong)*phVar5->m_heap + 8))(phVar5->m_heap,0x130);
+        if ((phVar6 == (hclShadowBuffer *)0x0) ||
+           (phVar6 = hclShadowBuffer::hclShadowBuffer
+                               (phVar6,(hclShadowBufferDefinition *)bufferDefinition),
+           phVar6 == (hclShadowBuffer *)0x0)) goto LAB_142c7ebd5;
+        puVar7 = &uStack_263;
 LAB_142c7ed13:
-        pcVar5 = (char *)(**(code **)(phVar3->_padding_ + 0x20))(phVar3,puVar8,phVar7);
-        if (*pcVar5 == '\0') goto LAB_142c7eb96;
-        addShadowBuffer(this,uVar9,(hclBuffer *)phVar7);
+        pcVar4 = (char *)(**(code **)(bufferDefinition->_padding_ + 0x20))
+                                   (bufferDefinition,puVar7,phVar6);
+        if (*pcVar4 == '\0') goto LAB_142c7eb96;
+        addShadowBuffer(this,bufferIndex,(hclBuffer *)phVar6);
         break;
       case 8:
-        phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar6 == (hkMemoryRouter *)0x0) {
-          phVar6 = hkMemoryRouter::s_fallbackRouter;
+        phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar5 == (hkMemoryRouter *)0x0) {
+          phVar5 = hkMemoryRouter::s_fallbackRouter;
         }
         this_01 = (hclStaticShadowBuffer *)
-                  (**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x120);
+                  (**(code **)((longlong)*phVar5->m_heap + 8))(phVar5->m_heap,0x120);
         if ((this_01 != (hclStaticShadowBuffer *)0x0) &&
-           (phVar7 = (hclShadowBuffer *)hclStaticShadowBuffer::hclStaticShadowBuffer(this_01,phVar3)
-           , phVar7 != (hclShadowBuffer *)0x0)) {
-          puVar8 = auStack_262;
+           (phVar6 = (hclShadowBuffer *)
+                     hclStaticShadowBuffer::hclStaticShadowBuffer(this_01,bufferDefinition),
+           phVar6 != (hclShadowBuffer *)0x0)) {
+          puVar7 = auStack_262;
           goto LAB_142c7ed13;
         }
 LAB_142c7ebd5:
-        (**(code **)(this->_padding_ + 0x50))(this,uVar9);
+        (**(code **)(this->_padding_ + 0x50))(this,bufferIndex);
       }
-      uVar9 = uVar9 + 1;
-      lVar10 = lVar10 + 8;
-    } while ((int)uVar9 < *(int *)&(phVar2->m_bufferDefinitions).field_0x8);
+      bufferIndex = bufferIndex + 1;
+      lVar8 = lVar8 + 8;
+    } while ((int)bufferIndex < *(int *)&(phVar2->m_bufferDefinitions).field_0x8);
   }
   (**(code **)(this->_padding_ + 0x40))(this);
   return;

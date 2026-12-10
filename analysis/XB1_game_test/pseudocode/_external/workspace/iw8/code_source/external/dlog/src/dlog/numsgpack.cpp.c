@@ -2,12 +2,12 @@
 
 // 14378B020  MsgPack_Move  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:13)
 
-uchar * __cdecl MsgPack_Move(uchar *param_1,ulong64 param_2,void *param_3,ulong64 param_4)
+uchar * __cdecl MsgPack_Move(uchar *dest,ulong64 destSize,void *src,ulong64 srcSize)
 
 {
-  if ((param_1 != (uchar *)0x0) && (param_4 <= param_2)) {
-    memmove(param_1,param_3,param_4);
-    return param_1 + param_4;
+  if ((dest != (uchar *)0x0) && (srcSize <= destSize)) {
+    memmove(dest,src,srcSize);
+    return dest + srcSize;
   }
   return (uchar *)0x0;
 }
@@ -15,15 +15,15 @@ uchar * __cdecl MsgPack_Move(uchar *param_1,ulong64 param_2,void *param_3,ulong6
 
 // 14378B410  MsgPack_WriteUInt32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:48)
 
-uchar * __cdecl MsgPack_WriteUInt32(uchar *param_1,ulong64 param_2,uint param_3)
+uchar * __cdecl MsgPack_WriteUInt32(uchar *dest,ulong64 destSize,uint v)
 
 {
-  if ((param_1 != (uchar *)0x0) && (3 < param_2)) {
-    *param_1 = (uchar)(param_3 >> 0x18);
-    param_1[1] = (uchar)(param_3 >> 0x10);
-    param_1[2] = (uchar)(param_3 >> 8);
-    param_1[3] = (uchar)param_3;
-    return param_1 + 4;
+  if ((dest != (uchar *)0x0) && (3 < destSize)) {
+    *dest = (uchar)(v >> 0x18);
+    dest[1] = (uchar)(v >> 0x10);
+    dest[2] = (uchar)(v >> 8);
+    dest[3] = (uchar)v;
+    return dest + 4;
   }
   return (uchar *)0x0;
 }
@@ -31,19 +31,19 @@ uchar * __cdecl MsgPack_WriteUInt32(uchar *param_1,ulong64 param_2,uint param_3)
 
 // 14378B450  MsgPack_WriteUInt64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:62)
 
-uchar * __cdecl MsgPack_WriteUInt64(uchar *param_1,ulong64 param_2,ulong64 param_3)
+uchar * __cdecl MsgPack_WriteUInt64(uchar *dest,ulong64 destSize,ulong64 v)
 
 {
-  if ((param_1 != (uchar *)0x0) && (7 < param_2)) {
-    *param_1 = (uchar)(param_3 >> 0x38);
-    param_1[1] = (uchar)(param_3 >> 0x30);
-    param_1[2] = (uchar)(param_3 >> 0x28);
-    param_1[3] = (uchar)(param_3 >> 0x20);
-    param_1[4] = (uchar)(param_3 >> 0x18);
-    param_1[5] = (uchar)(param_3 >> 0x10);
-    param_1[6] = (uchar)(param_3 >> 8);
-    param_1[7] = (uchar)param_3;
-    return param_1 + 8;
+  if ((dest != (uchar *)0x0) && (7 < destSize)) {
+    *dest = (uchar)(v >> 0x38);
+    dest[1] = (uchar)(v >> 0x30);
+    dest[2] = (uchar)(v >> 0x28);
+    dest[3] = (uchar)(v >> 0x20);
+    dest[4] = (uchar)(v >> 0x18);
+    dest[5] = (uchar)(v >> 0x10);
+    dest[6] = (uchar)(v >> 8);
+    dest[7] = (uchar)v;
+    return dest + 8;
   }
   return (uchar *)0x0;
 }
@@ -51,60 +51,59 @@ uchar * __cdecl MsgPack_WriteUInt64(uchar *param_1,ulong64 param_2,ulong64 param
 
 // 14378AEF0  MsgPack_EncodeUInt  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:86)
 
-uchar * __cdecl MsgPack_EncodeUInt(uchar *param_1,ulong64 param_2,ulong64 param_3)
+uchar * __cdecl MsgPack_EncodeUInt(uchar *dest,ulong64 destSize,ulong64 value)
 
 {
   byte *pbVar1;
   uchar *puVar2;
-  byte *pbVar3;
-  byte bVar4;
+  byte *destSize_00;
+  byte bVar3;
   
-  bVar4 = (byte)param_3;
-  pbVar3 = param_1 + param_2;
-  if (param_3 < 0x80) {
-    if ((param_1 != (uchar *)0x0) && (pbVar3 != param_1)) {
-      *param_1 = bVar4 & 0x7f;
-      return param_1 + 1;
+  bVar3 = (byte)value;
+  destSize_00 = dest + destSize;
+  if (value < 0x80) {
+    if ((dest != (uchar *)0x0) && (destSize_00 != dest)) {
+      *dest = bVar3 & 0x7f;
+      return dest + 1;
     }
   }
-  else if (param_3 < 0x100) {
-    if ((param_1 != (uchar *)0x0) && (pbVar3 != param_1)) {
-      *param_1 = 0xcc;
-      pbVar1 = param_1 + 1;
-      if ((pbVar1 != (byte *)0x0) && (pbVar3 != pbVar1)) {
-        *pbVar1 = bVar4;
-        return param_1 + 2;
+  else if (value < 0x100) {
+    if ((dest != (uchar *)0x0) && (destSize_00 != dest)) {
+      *dest = 0xcc;
+      pbVar1 = dest + 1;
+      if ((pbVar1 != (byte *)0x0) && (destSize_00 != pbVar1)) {
+        *pbVar1 = bVar3;
+        return dest + 2;
       }
     }
   }
   else {
-    if (0xffff < param_3) {
-      if (0xffffffff < param_3) {
-        if ((param_1 != (uchar *)0x0) && (param_2 != 0)) {
-          *param_1 = 0xcf;
-          puVar2 = MsgPack_WriteUInt64(param_1 + 1,(longlong)pbVar3 - (longlong)(param_1 + 1),
-                                       param_3);
+    if (0xffff < value) {
+      if (0xffffffff < value) {
+        if ((dest != (uchar *)0x0) && (destSize != 0)) {
+          *dest = 0xcf;
+          puVar2 = MsgPack_WriteUInt64(dest + 1,(longlong)destSize_00 - (longlong)(dest + 1),value);
           return puVar2;
         }
-        puVar2 = MsgPack_WriteUInt64((uchar *)0x0,(ulong64)pbVar3,param_3);
+        puVar2 = MsgPack_WriteUInt64((uchar *)0x0,(ulong64)destSize_00,value);
         return puVar2;
       }
-      if ((param_1 != (uchar *)0x0) && (param_2 != 0)) {
-        *param_1 = 0xce;
-        puVar2 = MsgPack_WriteUInt32(param_1 + 1,(longlong)pbVar3 - (longlong)(param_1 + 1),
-                                     (uint)param_3);
+      if ((dest != (uchar *)0x0) && (destSize != 0)) {
+        *dest = 0xce;
+        puVar2 = MsgPack_WriteUInt32(dest + 1,(longlong)destSize_00 - (longlong)(dest + 1),
+                                     (uint)value);
         return puVar2;
       }
-      puVar2 = MsgPack_WriteUInt32((uchar *)0x0,(ulong64)pbVar3,(uint)param_3);
+      puVar2 = MsgPack_WriteUInt32((uchar *)0x0,(ulong64)destSize_00,(uint)value);
       return puVar2;
     }
-    if ((param_1 != (uchar *)0x0) && (param_2 != 0)) {
-      *param_1 = 0xcd;
-      puVar2 = param_1 + 1;
-      if ((puVar2 != (uchar *)0x0) && (1 < (ulonglong)((longlong)pbVar3 - (longlong)puVar2))) {
-        *puVar2 = (uchar)(param_3 >> 8);
-        param_1[2] = bVar4;
-        return param_1 + 3;
+    if ((dest != (uchar *)0x0) && (destSize != 0)) {
+      *dest = 0xcd;
+      puVar2 = dest + 1;
+      if ((puVar2 != (uchar *)0x0) && (1 < (ulonglong)((longlong)destSize_00 - (longlong)puVar2))) {
+        *puVar2 = (uchar)(value >> 8);
+        dest[2] = bVar3;
+        return dest + 3;
       }
     }
   }
@@ -114,64 +113,65 @@ uchar * __cdecl MsgPack_EncodeUInt(uchar *param_1,ulong64 param_2,ulong64 param_
 
 // 14378ABC0  MsgPack_EncodeInt  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:117)
 
-uchar * __cdecl MsgPack_EncodeInt(uchar *param_1,ulong64 param_2,long64 param_3)
+uchar * __cdecl MsgPack_EncodeInt(uchar *dest,ulong64 destSize,long64 value)
 
 {
   uchar *puVar1;
   byte *pbVar2;
-  byte *pbVar3;
-  byte bVar4;
+  byte *destSize_00;
+  byte bVar3;
   
-  bVar4 = (byte)param_3;
-  if (-1 < param_3) {
-    puVar1 = MsgPack_EncodeUInt(param_1,param_2,param_3);
+  bVar3 = (byte)value;
+  if (-1 < value) {
+    puVar1 = MsgPack_EncodeUInt(dest,destSize,value);
     return puVar1;
   }
-  pbVar3 = param_1 + param_2;
-  if (param_3 < -0x20) {
-    if (param_3 < -0x80) {
-      if (param_3 < -0x8000) {
-        if (param_3 < -0x80000000) {
-          if ((param_1 != (uchar *)0x0) && (param_2 != 0)) {
-            *param_1 = 0xd3;
-            puVar1 = MsgPack_WriteUInt64(param_1 + 1,(longlong)pbVar3 - (longlong)(param_1 + 1),
-                                         param_3);
+  destSize_00 = dest + destSize;
+  if (value < -0x20) {
+    if (value < -0x80) {
+      if (value < -0x8000) {
+        if (value < -0x80000000) {
+          if ((dest != (uchar *)0x0) && (destSize != 0)) {
+            *dest = 0xd3;
+            puVar1 = MsgPack_WriteUInt64(dest + 1,(longlong)destSize_00 - (longlong)(dest + 1),value
+                                        );
             return puVar1;
           }
-          puVar1 = MsgPack_WriteUInt64((uchar *)0x0,(ulong64)pbVar3,param_3);
+          puVar1 = MsgPack_WriteUInt64((uchar *)0x0,(ulong64)destSize_00,value);
           return puVar1;
         }
-        if ((param_1 != (uchar *)0x0) && (param_2 != 0)) {
-          *param_1 = 0xd2;
-          puVar1 = MsgPack_WriteUInt32(param_1 + 1,(longlong)pbVar3 - (longlong)(param_1 + 1),
-                                       (uint)param_3);
+        if ((dest != (uchar *)0x0) && (destSize != 0)) {
+          *dest = 0xd2;
+          puVar1 = MsgPack_WriteUInt32(dest + 1,(longlong)destSize_00 - (longlong)(dest + 1),
+                                       (uint)value);
           return puVar1;
         }
-        puVar1 = MsgPack_WriteUInt32((uchar *)0x0,(ulong64)pbVar3,(uint)param_3);
+        puVar1 = MsgPack_WriteUInt32((uchar *)0x0,(ulong64)destSize_00,(uint)value);
         return puVar1;
       }
-      if ((param_1 != (uchar *)0x0) && (param_2 != 0)) {
-        *param_1 = 0xd1;
-        puVar1 = param_1 + 1;
-        if ((puVar1 != (uchar *)0x0) && (1 < (ulonglong)((longlong)pbVar3 - (longlong)puVar1))) {
-          *puVar1 = (uchar)((ulonglong)param_3 >> 8);
-          param_1[2] = bVar4;
-          return param_1 + 3;
+      if ((dest != (uchar *)0x0) && (destSize != 0)) {
+        *dest = 0xd1;
+        puVar1 = dest + 1;
+        if ((puVar1 != (uchar *)0x0) && (1 < (ulonglong)((longlong)destSize_00 - (longlong)puVar1)))
+        {
+          *puVar1 = (uchar)((ulonglong)value >> 8);
+          dest[2] = bVar3;
+          return dest + 3;
         }
       }
     }
-    else if ((param_1 != (uchar *)0x0) && (pbVar3 != param_1)) {
-      *param_1 = 0xd0;
-      pbVar2 = param_1 + 1;
-      if ((pbVar2 != (byte *)0x0) && (pbVar3 != pbVar2)) {
-        *pbVar2 = bVar4;
-        return param_1 + 2;
+    else if ((dest != (uchar *)0x0) && (destSize_00 != dest)) {
+      *dest = 0xd0;
+      pbVar2 = dest + 1;
+      if ((pbVar2 != (byte *)0x0) && (destSize_00 != pbVar2)) {
+        *pbVar2 = bVar3;
+        return dest + 2;
       }
     }
   }
-  else if ((param_1 != (uchar *)0x0) && (pbVar3 != param_1)) {
-    *param_1 = bVar4 | 0xe0;
-    return param_1 + 1;
+  else if ((dest != (uchar *)0x0) && (destSize_00 != dest)) {
+    *dest = bVar3 | 0xe0;
+    return dest + 1;
   }
   return (uchar *)0x0;
 }
@@ -179,36 +179,36 @@ uchar * __cdecl MsgPack_EncodeInt(uchar *param_1,ulong64 param_2,long64 param_3)
 
 // 143788840  GetKey<128>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.h:158)
 
-bool __thiscall MsgPack::GetKey<128>(MsgPack *this,char (*param_1) [128])
+bool __thiscall MsgPack::GetKey<128>(MsgPack *this,char (*value) [128])
 
 {
   bool bVar1;
   
-  bVar1 = MsgPack_DecodeString(this->m_key,*param_1,0x80);
+  bVar1 = MsgPack_DecodeString(this->m_key,*value,0x80);
   return bVar1;
 }
 
 
 // 14378AB20  MsgPack_EncodeFloat64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:162)
 
-uchar * __cdecl MsgPack_EncodeFloat64(uchar *param_1,ulong64 param_2,double param_3)
+uchar * __cdecl MsgPack_EncodeFloat64(uchar *dest,ulong64 destSize,double value)
 
 {
   uchar *puVar1;
   
-  if ((param_1 != (uchar *)0x0) && (param_2 != 0)) {
-    *param_1 = 0xcb;
-    puVar1 = param_1 + 1;
-    if ((puVar1 != (uchar *)0x0) && ((uchar *)0x7 < param_1 + (param_2 - (longlong)puVar1))) {
-      *puVar1 = (uchar)((ulonglong)param_3 >> 0x38);
-      param_1[2] = (uchar)((ulonglong)param_3 >> 0x30);
-      param_1[3] = (uchar)((ulonglong)param_3 >> 0x28);
-      param_1[4] = (uchar)((ulonglong)param_3 >> 0x20);
-      param_1[5] = (uchar)((ulonglong)param_3 >> 0x18);
-      param_1[6] = (uchar)((ulonglong)param_3 >> 0x10);
-      param_1[7] = (uchar)((ulonglong)param_3 >> 8);
-      param_1[8] = SUB81(param_3,0);
-      return param_1 + 9;
+  if ((dest != (uchar *)0x0) && (destSize != 0)) {
+    *dest = 0xcb;
+    puVar1 = dest + 1;
+    if ((puVar1 != (uchar *)0x0) && ((uchar *)0x7 < dest + (destSize - (longlong)puVar1))) {
+      *puVar1 = (uchar)((ulonglong)value >> 0x38);
+      dest[2] = (uchar)((ulonglong)value >> 0x30);
+      dest[3] = (uchar)((ulonglong)value >> 0x28);
+      dest[4] = (uchar)((ulonglong)value >> 0x20);
+      dest[5] = (uchar)((ulonglong)value >> 0x18);
+      dest[6] = (uchar)((ulonglong)value >> 0x10);
+      dest[7] = (uchar)((ulonglong)value >> 8);
+      dest[8] = SUB81(value,0);
+      return dest + 9;
     }
   }
   return (uchar *)0x0;
@@ -217,7 +217,7 @@ uchar * __cdecl MsgPack_EncodeFloat64(uchar *param_1,ulong64 param_2,double para
 
 // 14378AD60  MsgPack_EncodeString  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:179)
 
-uchar * __cdecl MsgPack_EncodeString(uchar *param_1,ulong64 param_2,char *param_3)
+uchar * __cdecl MsgPack_EncodeString(uchar *dest,ulong64 destSize,char *value)
 
 {
   uchar *puVar1;
@@ -226,28 +226,28 @@ uchar * __cdecl MsgPack_EncodeString(uchar *param_1,ulong64 param_2,char *param_
   ulonglong _Size;
   byte *pbVar4;
   
-  if (param_1 == (uchar *)0x0) {
+  if (dest == (uchar *)0x0) {
     return (uchar *)0x0;
   }
-  pbVar4 = param_1 + param_2;
+  pbVar4 = dest + destSize;
   _Size = 0xffffffffffffffff;
   do {
     _Size = _Size + 1;
-  } while (param_3[_Size] != '\0');
+  } while (value[_Size] != '\0');
   bVar3 = (byte)_Size;
   if (_Size < 0x20) {
-    if (pbVar4 == param_1) {
+    if (pbVar4 == dest) {
       return (uchar *)0x0;
     }
-    *param_1 = bVar3 & 0x1f | 0xa0;
-    puVar1 = param_1 + 1;
+    *dest = bVar3 & 0x1f | 0xa0;
+    puVar1 = dest + 1;
   }
   else if (_Size < 0x100) {
-    if (pbVar4 == param_1) {
+    if (pbVar4 == dest) {
       return (uchar *)0x0;
     }
-    *param_1 = 0xd9;
-    pbVar2 = param_1 + 1;
+    *dest = 0xd9;
+    pbVar2 = dest + 1;
     if (pbVar2 == (byte *)0x0) {
       return (uchar *)0x0;
     }
@@ -255,14 +255,14 @@ uchar * __cdecl MsgPack_EncodeString(uchar *param_1,ulong64 param_2,char *param_
       return (uchar *)0x0;
     }
     *pbVar2 = bVar3;
-    puVar1 = param_1 + 2;
+    puVar1 = dest + 2;
   }
   else if (_Size < 0x10000) {
-    if (param_2 == 0) {
+    if (destSize == 0) {
       return (uchar *)0x0;
     }
-    *param_1 = 0xda;
-    puVar1 = param_1 + 1;
+    *dest = 0xda;
+    puVar1 = dest + 1;
     if (puVar1 == (uchar *)0x0) {
       return (uchar *)0x0;
     }
@@ -270,24 +270,24 @@ uchar * __cdecl MsgPack_EncodeString(uchar *param_1,ulong64 param_2,char *param_
       return (uchar *)0x0;
     }
     *puVar1 = (uchar)(_Size >> 8);
-    param_1[2] = bVar3;
-    puVar1 = param_1 + 3;
+    dest[2] = bVar3;
+    puVar1 = dest + 3;
   }
   else {
     if (0xffffffff < _Size) {
       return (uchar *)0x0;
     }
-    if (param_2 == 0) {
+    if (destSize == 0) {
       puVar1 = (uchar *)0x0;
     }
     else {
-      *param_1 = 0xdb;
-      puVar1 = param_1 + 1;
+      *dest = 0xdb;
+      puVar1 = dest + 1;
     }
     puVar1 = MsgPack_WriteUInt32(puVar1,(longlong)pbVar4 - (longlong)puVar1,(uint)_Size);
   }
   if ((puVar1 != (uchar *)0x0) && (_Size < (ulonglong)(longlong)((int)pbVar4 - (int)puVar1))) {
-    memcpy(puVar1,param_3,_Size);
+    memcpy(puVar1,value,_Size);
     return puVar1 + _Size;
   }
   return (uchar *)0x0;
@@ -296,65 +296,65 @@ uchar * __cdecl MsgPack_EncodeString(uchar *param_1,ulong64 param_2,char *param_
 
 // 14378A9F0  MsgPack_EncodeBytes  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:225)
 
-uchar * __cdecl MsgPack_EncodeBytes(uchar *param_1,ulong64 param_2,void *param_3,ulong64 param_4)
+uchar * __cdecl MsgPack_EncodeBytes(uchar *dest,ulong64 destSize,void *value,ulong64 valueSize)
 
 {
   uchar *puVar1;
   uchar *puVar2;
   
-  if (param_1 == (uchar *)0x0) {
+  if (dest == (uchar *)0x0) {
     return (uchar *)0x0;
   }
-  puVar1 = param_1 + param_2;
-  if (param_4 < 0x100) {
-    if (param_2 == 0) {
+  puVar1 = dest + destSize;
+  if (valueSize < 0x100) {
+    if (destSize == 0) {
       return (uchar *)0x0;
     }
-    *param_1 = 0xc4;
-    puVar2 = param_1 + 1;
+    *dest = 0xc4;
+    puVar2 = dest + 1;
     if (puVar2 == (uchar *)0x0) {
       return (uchar *)0x0;
     }
     if (puVar1 == puVar2) {
       return (uchar *)0x0;
     }
-    *puVar2 = (uchar)param_4;
-    puVar1 = param_1 + 2;
+    *puVar2 = (uchar)valueSize;
+    puVar1 = dest + 2;
   }
-  else if (param_4 < 0x10000) {
-    if (param_2 == 0) {
+  else if (valueSize < 0x10000) {
+    if (destSize == 0) {
       return (uchar *)0x0;
     }
-    *param_1 = 0xc5;
-    puVar2 = param_1 + 1;
+    *dest = 0xc5;
+    puVar2 = dest + 1;
     if (puVar2 == (uchar *)0x0) {
       return (uchar *)0x0;
     }
     if ((ulonglong)((longlong)puVar1 - (longlong)puVar2) < 2) {
       return (uchar *)0x0;
     }
-    *puVar2 = (uchar)(param_4 >> 8);
-    param_1[2] = (uchar)param_4;
-    puVar1 = param_1 + 3;
+    *puVar2 = (uchar)(valueSize >> 8);
+    dest[2] = (uchar)valueSize;
+    puVar1 = dest + 3;
   }
   else {
-    if (0xffffffff < param_4) {
+    if (0xffffffff < valueSize) {
       return (uchar *)0x0;
     }
-    if (param_2 == 0) {
+    if (destSize == 0) {
       puVar2 = (uchar *)0x0;
     }
     else {
-      *param_1 = 0xc6;
-      puVar2 = param_1 + 1;
+      *dest = 0xc6;
+      puVar2 = dest + 1;
     }
-    puVar1 = MsgPack_WriteUInt32(puVar2,(longlong)puVar1 - (longlong)puVar2,(uint)param_4);
+    puVar1 = MsgPack_WriteUInt32(puVar2,(longlong)puVar1 - (longlong)puVar2,(uint)valueSize);
   }
   if (puVar1 == (uchar *)0x0) {
     return (uchar *)0x0;
   }
-  memcpy(puVar1,param_3,param_4);
-  return puVar1 + param_4;
+  memcpy(puVar1,value,valueSize);
+  return puVar1 + valueSize;
 }
 
 
@@ -375,7 +375,7 @@ uchar * __thiscall MsgPackSerializer::Key(MsgPackSerializer *this)
 
 // 14378A520  Key  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:272)
 
-uchar * __thiscall MsgPackSerializer::Key(MsgPackSerializer *this,char *param_1)
+uchar * __thiscall MsgPackSerializer::Key(MsgPackSerializer *this,char *key)
 
 {
   ulong64 *puVar1;
@@ -385,10 +385,9 @@ uchar * __thiscall MsgPackSerializer::Key(MsgPackSerializer *this,char *param_1)
     puVar1 = &this->m_parents[(longlong)this->m_parentCount + -1].childCount;
     *puVar1 = *puVar1 + 1;
   }
-  if (((param_1 != (char *)0x0) && (0 < this->m_parentCount)) &&
+  if (((key != (char *)0x0) && (0 < this->m_parentCount)) &&
      (this->m_parents[(longlong)this->m_parentCount + -1].type == PARENT_MAP)) {
-    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-    ;
+    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
     this->m_pos = puVar2;
     return puVar2;
   }
@@ -399,7 +398,7 @@ uchar * __thiscall MsgPackSerializer::Key(MsgPackSerializer *this,char *param_1)
 
 // 14378A5C0  Key  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:288)
 
-uchar * __thiscall MsgPackSerializer::Key(MsgPackSerializer *this,long64 param_1)
+uchar * __thiscall MsgPackSerializer::Key(MsgPackSerializer *this,long64 key)
 
 {
   ulong64 *puVar1;
@@ -410,8 +409,7 @@ uchar * __thiscall MsgPackSerializer::Key(MsgPackSerializer *this,long64 param_1
     *puVar1 = *puVar1 + 1;
     if ((0 < this->m_parentCount) &&
        (this->m_parents[(longlong)this->m_parentCount + -1].type == PARENT_MAP)) {
-      puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-      ;
+      puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
       this->m_pos = puVar2;
       return puVar2;
     }
@@ -424,13 +422,13 @@ uchar * __thiscall MsgPackSerializer::Key(MsgPackSerializer *this,long64 param_1
 // 1437888A0  MsgPackSerializer  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:304)
 
 MsgPackSerializer * __thiscall
-MsgPackSerializer::MsgPackSerializer(MsgPackSerializer *this,void *param_1,ulong64 param_2)
+MsgPackSerializer::MsgPackSerializer(MsgPackSerializer *this,void *output,ulong64 outputSize)
 
 {
   memset(this->m_parents,0,0x300);
-  this->m_buffer = param_1;
-  this->m_end = (uchar *)((longlong)param_1 + param_2);
-  this->m_pos = param_1;
+  this->m_buffer = output;
+  this->m_end = (uchar *)((longlong)output + outputSize);
+  this->m_pos = output;
   this->m_parentCount = 0;
   return this;
 }
@@ -604,10 +602,10 @@ bool __thiscall MsgPackSerializer::EndArray(MsgPackSerializer *this)
   int iVar1;
   undefined1 *puVar2;
   byte bVar3;
-  byte *pbVar4;
-  byte bVar5;
-  byte *pbVar6;
-  uchar *puVar7;
+  byte *dest;
+  byte bVar4;
+  byte *pbVar5;
+  uchar *puVar6;
   
   iVar1 = this->m_parentCount;
   if ((iVar1 < 1) || (this->m_parents[(longlong)iVar1 + -1].type != PARENT_ARRAY)) {
@@ -615,46 +613,46 @@ bool __thiscall MsgPackSerializer::EndArray(MsgPackSerializer *this)
   }
   else {
     this->m_parentCount = iVar1 + -1;
-    pbVar6 = this->m_parents[(longlong)iVar1 + -1].offset;
-    if (pbVar6 != (byte *)0x0) {
+    pbVar5 = this->m_parents[(longlong)iVar1 + -1].offset;
+    if (pbVar5 != (byte *)0x0) {
       puVar2 = (undefined1 *)this->m_parents[(longlong)iVar1 + -1].childCount;
-      bVar5 = (byte)puVar2;
+      bVar4 = (byte)puVar2;
       if (puVar2 < (undefined1 *)0x10) {
-        *pbVar6 = bVar5 & 0xf | 0x90;
-        pbVar4 = pbVar6 + 1;
-        puVar7 = this->m_pos + (-4 - (longlong)pbVar4);
-        pbVar6 = pbVar6 + 5;
+        *pbVar5 = bVar4 & 0xf | 0x90;
+        dest = pbVar5 + 1;
+        puVar6 = this->m_pos + (-4 - (longlong)dest);
+        pbVar5 = pbVar5 + 5;
       }
       else {
         bVar3 = (byte)((ulonglong)puVar2 >> 8);
         if ((undefined1 *)0xffff < puVar2) {
           if (puVar2 < &DAT_100000000) {
-            *pbVar6 = 0xdd;
-            if (pbVar6 + 1 != (byte *)0x0) {
-              pbVar6[1] = (byte)((ulonglong)puVar2 >> 0x18);
-              pbVar6[2] = (byte)((ulonglong)puVar2 >> 0x10);
-              pbVar6[3] = bVar3;
-              pbVar6[4] = bVar5;
+            *pbVar5 = 0xdd;
+            if (pbVar5 + 1 != (byte *)0x0) {
+              pbVar5[1] = (byte)((ulonglong)puVar2 >> 0x18);
+              pbVar5[2] = (byte)((ulonglong)puVar2 >> 0x10);
+              pbVar5[3] = bVar3;
+              pbVar5[4] = bVar4;
               return this->m_pos != (uchar *)0x0;
             }
           }
           goto LAB_1437897cd;
         }
-        *pbVar6 = 0xdc;
-        if (pbVar6 + 1 == (byte *)0x0) {
-          pbVar4 = (byte *)0x0;
+        *pbVar5 = 0xdc;
+        if (pbVar5 + 1 == (byte *)0x0) {
+          dest = (byte *)0x0;
         }
         else {
-          pbVar6[1] = bVar3;
-          pbVar6[2] = bVar5;
-          pbVar4 = pbVar6 + 3;
+          pbVar5[1] = bVar3;
+          pbVar5[2] = bVar4;
+          dest = pbVar5 + 3;
         }
-        pbVar6 = pbVar4 + 2;
-        puVar7 = this->m_pos + (-2 - (longlong)pbVar4);
+        pbVar5 = dest + 2;
+        puVar6 = this->m_pos + (-2 - (longlong)dest);
       }
-      puVar7 = MsgPack_Move(pbVar4,(longlong)this->m_end - (longlong)pbVar4,pbVar6,(ulong64)puVar7);
-      this->m_pos = puVar7;
-      return puVar7 != (uchar *)0x0;
+      puVar6 = MsgPack_Move(dest,(longlong)this->m_end - (longlong)dest,pbVar5,(ulong64)puVar6);
+      this->m_pos = puVar6;
+      return puVar6 != (uchar *)0x0;
     }
   }
 LAB_1437897cd:
@@ -687,7 +685,7 @@ bool __thiscall MsgPackSerializer::Null(MsgPackSerializer *this)
 
 // 14378A4D0  Int  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:426)
 
-bool __thiscall MsgPackSerializer::Int(MsgPackSerializer *this,long64 param_1)
+bool __thiscall MsgPackSerializer::Int(MsgPackSerializer *this,long64 value)
 
 {
   ulong64 *puVar1;
@@ -697,7 +695,7 @@ bool __thiscall MsgPackSerializer::Int(MsgPackSerializer *this,long64 param_1)
     puVar1 = &this->m_parents[(longlong)this->m_parentCount + -1].childCount;
     *puVar1 = *puVar1 + 1;
   }
-  puVar2 = MsgPack_EncodeInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1);
+  puVar2 = MsgPack_EncodeInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,value);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -705,7 +703,7 @@ bool __thiscall MsgPackSerializer::Int(MsgPackSerializer *this,long64 param_1)
 
 // 14378BBA0  UInt  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:434)
 
-bool __thiscall MsgPackSerializer::UInt(MsgPackSerializer *this,ulong64 param_1)
+bool __thiscall MsgPackSerializer::UInt(MsgPackSerializer *this,ulong64 value)
 
 {
   ulong64 *puVar1;
@@ -715,7 +713,7 @@ bool __thiscall MsgPackSerializer::UInt(MsgPackSerializer *this,ulong64 param_1)
     puVar1 = &this->m_parents[(longlong)this->m_parentCount + -1].childCount;
     *puVar1 = *puVar1 + 1;
   }
-  puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1);
+  puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,value);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -723,7 +721,7 @@ bool __thiscall MsgPackSerializer::UInt(MsgPackSerializer *this,ulong64 param_1)
 
 // 1437899C0  Float32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:442)
 
-bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,float param_1)
+bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,float value)
 
 {
   ulong64 *puVar1;
@@ -741,10 +739,10 @@ bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,float param_1
     *puVar2 = 0xca;
     puVar4 = puVar2 + 1;
     if ((puVar4 != (uchar *)0x0) && (3 < (ulonglong)((longlong)puVar3 - (longlong)puVar4))) {
-      *puVar4 = (uchar)((uint)param_1 >> 0x18);
-      puVar2[2] = (uchar)((uint)param_1 >> 0x10);
-      puVar2[3] = (uchar)((uint)param_1 >> 8);
-      puVar2[4] = SUB41(param_1,0);
+      *puVar4 = (uchar)((uint)value >> 0x18);
+      puVar2[2] = (uchar)((uint)value >> 0x10);
+      puVar2[3] = (uchar)((uint)value >> 8);
+      puVar2[4] = SUB41(value,0);
       this->m_pos = puVar2 + 5;
       return puVar2 + 5 != (uchar *)0x0;
     }
@@ -756,7 +754,7 @@ bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,float param_1
 
 // 143789C80  Float64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:450)
 
-bool __thiscall MsgPackSerializer::Float64(MsgPackSerializer *this,double param_1)
+bool __thiscall MsgPackSerializer::Float64(MsgPackSerializer *this,double value)
 
 {
   ulong64 *puVar1;
@@ -766,7 +764,7 @@ bool __thiscall MsgPackSerializer::Float64(MsgPackSerializer *this,double param_
     puVar1 = &this->m_parents[(longlong)this->m_parentCount + -1].childCount;
     *puVar1 = *puVar1 + 1;
   }
-  puVar2 = MsgPack_EncodeFloat64(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1);
+  puVar2 = MsgPack_EncodeFloat64(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,value);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -774,7 +772,7 @@ bool __thiscall MsgPackSerializer::Float64(MsgPackSerializer *this,double param_
 
 // 1437894A0  Bool  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:458)
 
-bool __thiscall MsgPackSerializer::Bool(MsgPackSerializer *this,bool param_1)
+bool __thiscall MsgPackSerializer::Bool(MsgPackSerializer *this,bool value)
 
 {
   ulong64 *puVar1;
@@ -786,7 +784,7 @@ bool __thiscall MsgPackSerializer::Bool(MsgPackSerializer *this,bool param_1)
   }
   puVar2 = this->m_pos;
   if ((puVar2 != (uchar *)0x0) && (this->m_end != puVar2)) {
-    *puVar2 = param_1 + 0xc2;
+    *puVar2 = value + 0xc2;
     this->m_pos = puVar2 + 1;
     return puVar2 + 1 != (uchar *)0x0;
   }
@@ -797,7 +795,7 @@ bool __thiscall MsgPackSerializer::Bool(MsgPackSerializer *this,bool param_1)
 
 // 14378B730  String  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:466)
 
-bool __thiscall MsgPackSerializer::String(MsgPackSerializer *this,char *param_1)
+bool __thiscall MsgPackSerializer::String(MsgPackSerializer *this,char *value)
 
 {
   ulong64 *puVar1;
@@ -807,7 +805,7 @@ bool __thiscall MsgPackSerializer::String(MsgPackSerializer *this,char *param_1)
     puVar1 = &this->m_parents[(longlong)this->m_parentCount + -1].childCount;
     *puVar1 = *puVar1 + 1;
   }
-  puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1);
+  puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,value);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -815,7 +813,7 @@ bool __thiscall MsgPackSerializer::String(MsgPackSerializer *this,char *param_1)
 
 // 1437895C0  Bytes  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:474)
 
-bool __thiscall MsgPackSerializer::Bytes(MsgPackSerializer *this,void *param_1,ulong64 param_2)
+bool __thiscall MsgPackSerializer::Bytes(MsgPackSerializer *this,void *value,ulong64 valueSize)
 
 {
   ulong64 *puVar1;
@@ -825,8 +823,8 @@ bool __thiscall MsgPackSerializer::Bytes(MsgPackSerializer *this,void *param_1,u
     puVar1 = &this->m_parents[(longlong)this->m_parentCount + -1].childCount;
     *puVar1 = *puVar1 + 1;
   }
-  puVar2 = MsgPack_EncodeBytes(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1,
-                               param_2);
+  puVar2 = MsgPack_EncodeBytes(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,value,
+                               valueSize);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -834,7 +832,7 @@ bool __thiscall MsgPackSerializer::Bytes(MsgPackSerializer *this,void *param_1,u
 
 // 143789010  BeginMap  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:483)
 
-bool __thiscall MsgPackSerializer::BeginMap(MsgPackSerializer *this,char *param_1)
+bool __thiscall MsgPackSerializer::BeginMap(MsgPackSerializer *this,char *key)
 
 {
   ulong64 *puVar1;
@@ -848,10 +846,9 @@ bool __thiscall MsgPackSerializer::BeginMap(MsgPackSerializer *this,char *param_
   }
   puVar4 = (uchar *)0x0;
   puVar2 = puVar4;
-  if (((param_1 != (char *)0x0) && (0 < this->m_parentCount)) &&
+  if (((key != (char *)0x0) && (0 < this->m_parentCount)) &&
      (this->m_parents[(longlong)this->m_parentCount + -1].type == PARENT_MAP)) {
-    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-    ;
+    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
   this->m_pos = puVar2;
   this->m_parents[this->m_parentCount].offset = puVar2;
@@ -878,7 +875,7 @@ bool __thiscall MsgPackSerializer::BeginMap(MsgPackSerializer *this,char *param_
 
 // 143788CF0  BeginArray  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:497)
 
-bool __thiscall MsgPackSerializer::BeginArray(MsgPackSerializer *this,char *param_1)
+bool __thiscall MsgPackSerializer::BeginArray(MsgPackSerializer *this,char *key)
 
 {
   ulong64 *puVar1;
@@ -892,10 +889,9 @@ bool __thiscall MsgPackSerializer::BeginArray(MsgPackSerializer *this,char *para
   }
   puVar4 = (uchar *)0x0;
   puVar2 = puVar4;
-  if (((param_1 != (char *)0x0) && (0 < this->m_parentCount)) &&
+  if (((key != (char *)0x0) && (0 < this->m_parentCount)) &&
      (this->m_parents[(longlong)this->m_parentCount + -1].type == PARENT_MAP)) {
-    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-    ;
+    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
   this->m_pos = puVar2;
   this->m_parents[this->m_parentCount].offset = puVar2;
@@ -922,7 +918,7 @@ bool __thiscall MsgPackSerializer::BeginArray(MsgPackSerializer *this,char *para
 
 // 14378B4D0  Null  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:511)
 
-bool __thiscall MsgPackSerializer::Null(MsgPackSerializer *this,char *param_1)
+bool __thiscall MsgPackSerializer::Null(MsgPackSerializer *this,char *key)
 
 {
   ulong64 *puVar1;
@@ -935,10 +931,9 @@ bool __thiscall MsgPackSerializer::Null(MsgPackSerializer *this,char *param_1)
   }
   puVar3 = (uchar *)0x0;
   puVar2 = puVar3;
-  if (((param_1 != (char *)0x0) && (0 < this->m_parentCount)) &&
+  if (((key != (char *)0x0) && (0 < this->m_parentCount)) &&
      (this->m_parents[(longlong)this->m_parentCount + -1].type == PARENT_MAP)) {
-    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-    ;
+    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
   if ((puVar2 != (uchar *)0x0) && (this->m_end != puVar2)) {
     *puVar2 = 0xc0;
@@ -951,7 +946,7 @@ bool __thiscall MsgPackSerializer::Null(MsgPackSerializer *this,char *param_1)
 
 // 14378A3A0  Int  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:519)
 
-bool __thiscall MsgPackSerializer::Int(MsgPackSerializer *this,char *param_1,long64 param_2)
+bool __thiscall MsgPackSerializer::Int(MsgPackSerializer *this,char *key,long64 value)
 
 {
   ulong64 *puVar1;
@@ -961,15 +956,14 @@ bool __thiscall MsgPackSerializer::Int(MsgPackSerializer *this,char *param_1,lon
     puVar1 = &this->m_parents[(longlong)this->m_parentCount + -1].childCount;
     *puVar1 = *puVar1 + 1;
   }
-  if (((param_1 == (char *)0x0) || (this->m_parentCount < 1)) ||
+  if (((key == (char *)0x0) || (this->m_parentCount < 1)) ||
      (this->m_parents[(longlong)this->m_parentCount + -1].type != PARENT_MAP)) {
     puVar2 = (uchar *)0x0;
   }
   else {
-    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-    ;
+    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
-  puVar2 = MsgPack_EncodeInt(puVar2,(longlong)this->m_end - (longlong)puVar2,param_2);
+  puVar2 = MsgPack_EncodeInt(puVar2,(longlong)this->m_end - (longlong)puVar2,value);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -977,7 +971,7 @@ bool __thiscall MsgPackSerializer::Int(MsgPackSerializer *this,char *param_1,lon
 
 // 14378BA70  UInt  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:527)
 
-bool __thiscall MsgPackSerializer::UInt(MsgPackSerializer *this,char *param_1,ulong64 param_2)
+bool __thiscall MsgPackSerializer::UInt(MsgPackSerializer *this,char *key,ulong64 value)
 
 {
   ulong64 *puVar1;
@@ -987,15 +981,14 @@ bool __thiscall MsgPackSerializer::UInt(MsgPackSerializer *this,char *param_1,ul
     puVar1 = &this->m_parents[(longlong)this->m_parentCount + -1].childCount;
     *puVar1 = *puVar1 + 1;
   }
-  if (((param_1 == (char *)0x0) || (this->m_parentCount < 1)) ||
+  if (((key == (char *)0x0) || (this->m_parentCount < 1)) ||
      (this->m_parents[(longlong)this->m_parentCount + -1].type != PARENT_MAP)) {
     puVar2 = (uchar *)0x0;
   }
   else {
-    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-    ;
+    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
-  puVar2 = MsgPack_EncodeUInt(puVar2,(longlong)this->m_end - (longlong)puVar2,param_2);
+  puVar2 = MsgPack_EncodeUInt(puVar2,(longlong)this->m_end - (longlong)puVar2,value);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -1003,7 +996,7 @@ bool __thiscall MsgPackSerializer::UInt(MsgPackSerializer *this,char *param_1,ul
 
 // 143789A70  Float32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:535)
 
-bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,char *param_1,float param_2)
+bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,char *key,float value)
 
 {
   uchar *puVar1;
@@ -1018,10 +1011,9 @@ bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,char *param_1
   }
   puVar5 = (uchar *)0x0;
   puVar4 = puVar5;
-  if (((param_1 != (char *)0x0) && (0 < this->m_parentCount)) &&
+  if (((key != (char *)0x0) && (0 < this->m_parentCount)) &&
      (this->m_parents[(longlong)this->m_parentCount + -1].type == PARENT_MAP)) {
-    puVar4 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-    ;
+    puVar4 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
   puVar3 = this->m_end;
   if ((puVar4 != (uchar *)0x0) && (puVar3 != puVar4)) {
@@ -1030,10 +1022,10 @@ bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,char *param_1
     if ((puVar1 != (uchar *)0x0) &&
        (puVar5 = (uchar *)0x0, 3 < (ulonglong)((longlong)puVar3 - (longlong)puVar1))) {
       puVar5 = puVar4 + 5;
-      *puVar1 = (uchar)((uint)param_2 >> 0x18);
-      puVar4[2] = (uchar)((uint)param_2 >> 0x10);
-      puVar4[3] = (uchar)((uint)param_2 >> 8);
-      puVar4[4] = SUB41(param_2,0);
+      *puVar1 = (uchar)((uint)value >> 0x18);
+      puVar4[2] = (uchar)((uint)value >> 0x10);
+      puVar4[3] = (uchar)((uint)value >> 8);
+      puVar4[4] = SUB41(value,0);
     }
   }
   this->m_pos = puVar5;
@@ -1043,7 +1035,7 @@ bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,char *param_1
 
 // 143789CD0  Float64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:543)
 
-bool __thiscall MsgPackSerializer::Float64(MsgPackSerializer *this,char *param_1,double param_2)
+bool __thiscall MsgPackSerializer::Float64(MsgPackSerializer *this,char *key,double value)
 
 {
   ulong64 *puVar1;
@@ -1053,15 +1045,14 @@ bool __thiscall MsgPackSerializer::Float64(MsgPackSerializer *this,char *param_1
     puVar1 = &this->m_parents[(longlong)this->m_parentCount + -1].childCount;
     *puVar1 = *puVar1 + 1;
   }
-  if (((param_1 == (char *)0x0) || (this->m_parentCount < 1)) ||
+  if (((key == (char *)0x0) || (this->m_parentCount < 1)) ||
      (this->m_parents[(longlong)this->m_parentCount + -1].type != PARENT_MAP)) {
     puVar2 = (uchar *)0x0;
   }
   else {
-    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-    ;
+    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
-  puVar2 = MsgPack_EncodeFloat64(puVar2,(longlong)this->m_end - (longlong)puVar2,param_2);
+  puVar2 = MsgPack_EncodeFloat64(puVar2,(longlong)this->m_end - (longlong)puVar2,value);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -1069,7 +1060,7 @@ bool __thiscall MsgPackSerializer::Float64(MsgPackSerializer *this,char *param_1
 
 // 143789330  Bool  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:551)
 
-bool __thiscall MsgPackSerializer::Bool(MsgPackSerializer *this,char *param_1,bool param_2)
+bool __thiscall MsgPackSerializer::Bool(MsgPackSerializer *this,char *key,bool value)
 
 {
   ulong64 *puVar1;
@@ -1082,14 +1073,13 @@ bool __thiscall MsgPackSerializer::Bool(MsgPackSerializer *this,char *param_1,bo
   }
   puVar3 = (uchar *)0x0;
   puVar2 = puVar3;
-  if (((param_1 != (char *)0x0) && (0 < this->m_parentCount)) &&
+  if (((key != (char *)0x0) && (0 < this->m_parentCount)) &&
      (this->m_parents[(longlong)this->m_parentCount + -1].type == PARENT_MAP)) {
-    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-    ;
+    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
   if ((puVar2 != (uchar *)0x0) && (this->m_end != puVar2)) {
     puVar3 = puVar2 + 1;
-    *puVar2 = param_2 + 0xc2;
+    *puVar2 = value + 0xc2;
   }
   this->m_pos = puVar3;
   return puVar3 != (uchar *)0x0;
@@ -1098,7 +1088,7 @@ bool __thiscall MsgPackSerializer::Bool(MsgPackSerializer *this,char *param_1,bo
 
 // 14378B690  String  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:559)
 
-bool __thiscall MsgPackSerializer::String(MsgPackSerializer *this,char *param_1,char *param_2)
+bool __thiscall MsgPackSerializer::String(MsgPackSerializer *this,char *key,char *value)
 
 {
   ulong64 *puVar1;
@@ -1108,16 +1098,15 @@ bool __thiscall MsgPackSerializer::String(MsgPackSerializer *this,char *param_1,
     puVar1 = &this->m_parents[(longlong)this->m_parentCount + -1].childCount;
     *puVar1 = *puVar1 + 1;
   }
-  if (((param_1 == (char *)0x0) || (this->m_parentCount < 1)) ||
+  if (((key == (char *)0x0) || (this->m_parentCount < 1)) ||
      (this->m_parents[(longlong)this->m_parentCount + -1].type != PARENT_MAP)) {
     puVar2 = (uchar *)0x0;
   }
   else {
-    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-    ;
+    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
   this->m_pos = puVar2;
-  puVar2 = MsgPack_EncodeString(puVar2,(longlong)this->m_end - (longlong)puVar2,param_2);
+  puVar2 = MsgPack_EncodeString(puVar2,(longlong)this->m_end - (longlong)puVar2,value);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -1126,7 +1115,7 @@ bool __thiscall MsgPackSerializer::String(MsgPackSerializer *this,char *param_1,
 // 143789500  Bytes  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:567)
 
 bool __thiscall
-MsgPackSerializer::Bytes(MsgPackSerializer *this,char *param_1,void *param_2,ulong64 param_3)
+MsgPackSerializer::Bytes(MsgPackSerializer *this,char *key,void *value,ulong64 valueSize)
 
 {
   ulong64 *puVar1;
@@ -1136,16 +1125,15 @@ MsgPackSerializer::Bytes(MsgPackSerializer *this,char *param_1,void *param_2,ulo
     puVar1 = &this->m_parents[(longlong)this->m_parentCount + -1].childCount;
     *puVar1 = *puVar1 + 1;
   }
-  if (((param_1 == (char *)0x0) || (this->m_parentCount < 1)) ||
+  if (((key == (char *)0x0) || (this->m_parentCount < 1)) ||
      (this->m_parents[(longlong)this->m_parentCount + -1].type != PARENT_MAP)) {
     puVar2 = (uchar *)0x0;
   }
   else {
-    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-    ;
+    puVar2 = MsgPack_EncodeString(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
   this->m_pos = puVar2;
-  puVar2 = MsgPack_EncodeBytes(puVar2,(longlong)this->m_end - (longlong)puVar2,param_2,param_3);
+  puVar2 = MsgPack_EncodeBytes(puVar2,(longlong)this->m_end - (longlong)puVar2,value,valueSize);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -1153,7 +1141,7 @@ MsgPackSerializer::Bytes(MsgPackSerializer *this,char *param_1,void *param_2,ulo
 
 // 143789210  BeginMap  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:576)
 
-bool __thiscall MsgPackSerializer::BeginMap(MsgPackSerializer *this,long64 param_1)
+bool __thiscall MsgPackSerializer::BeginMap(MsgPackSerializer *this,long64 key)
 
 {
   ulong64 *puVar1;
@@ -1171,7 +1159,7 @@ bool __thiscall MsgPackSerializer::BeginMap(MsgPackSerializer *this,long64 param
   puVar3 = (uchar *)0x0;
   puVar5 = puVar3;
   if ((0 < iVar2) && (this->m_parents[(longlong)iVar2 + -1].type == PARENT_MAP)) {
-    puVar3 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1);
+    puVar3 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
   this->m_pos = puVar3;
   this->m_parents[this->m_parentCount].offset = puVar3;
@@ -1198,7 +1186,7 @@ bool __thiscall MsgPackSerializer::BeginMap(MsgPackSerializer *this,long64 param
 
 // 143788EF0  BeginArray  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:590)
 
-bool __thiscall MsgPackSerializer::BeginArray(MsgPackSerializer *this,long64 param_1)
+bool __thiscall MsgPackSerializer::BeginArray(MsgPackSerializer *this,long64 key)
 
 {
   ulong64 *puVar1;
@@ -1216,7 +1204,7 @@ bool __thiscall MsgPackSerializer::BeginArray(MsgPackSerializer *this,long64 par
   puVar3 = (uchar *)0x0;
   puVar5 = puVar3;
   if ((0 < iVar2) && (this->m_parents[(longlong)iVar2 + -1].type == PARENT_MAP)) {
-    puVar3 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1);
+    puVar3 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
   this->m_pos = puVar3;
   this->m_parents[this->m_parentCount].offset = puVar3;
@@ -1243,7 +1231,7 @@ bool __thiscall MsgPackSerializer::BeginArray(MsgPackSerializer *this,long64 par
 
 // 14378B5E0  Null  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:604)
 
-bool __thiscall MsgPackSerializer::Null(MsgPackSerializer *this,long64 param_1)
+bool __thiscall MsgPackSerializer::Null(MsgPackSerializer *this,long64 key)
 
 {
   ulong64 *puVar1;
@@ -1260,7 +1248,7 @@ bool __thiscall MsgPackSerializer::Null(MsgPackSerializer *this,long64 param_1)
   puVar4 = (uchar *)0x0;
   puVar3 = puVar4;
   if ((0 < iVar2) && (this->m_parents[(longlong)iVar2 + -1].type == PARENT_MAP)) {
-    puVar3 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1);
+    puVar3 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
   if ((puVar3 != (uchar *)0x0) && (this->m_end != puVar3)) {
     *puVar3 = 0xc0;
@@ -1273,7 +1261,7 @@ bool __thiscall MsgPackSerializer::Null(MsgPackSerializer *this,long64 param_1)
 
 // 14378A440  Int  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:612)
 
-bool __thiscall MsgPackSerializer::Int(MsgPackSerializer *this,long64 param_1,long64 param_2)
+bool __thiscall MsgPackSerializer::Int(MsgPackSerializer *this,long64 key,long64 value)
 
 {
   ulong64 *puVar1;
@@ -1284,14 +1272,13 @@ bool __thiscall MsgPackSerializer::Int(MsgPackSerializer *this,long64 param_1,lo
     *puVar1 = *puVar1 + 1;
     if ((0 < this->m_parentCount) &&
        (this->m_parents[(longlong)this->m_parentCount + -1].type == PARENT_MAP)) {
-      puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-      ;
+      puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
       goto LAB_14378a48c;
     }
   }
   puVar2 = (uchar *)0x0;
 LAB_14378a48c:
-  puVar2 = MsgPack_EncodeInt(puVar2,(longlong)this->m_end - (longlong)puVar2,param_2);
+  puVar2 = MsgPack_EncodeInt(puVar2,(longlong)this->m_end - (longlong)puVar2,value);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -1299,7 +1286,7 @@ LAB_14378a48c:
 
 // 14378BB10  UInt  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:620)
 
-bool __thiscall MsgPackSerializer::UInt(MsgPackSerializer *this,long64 param_1,ulong64 param_2)
+bool __thiscall MsgPackSerializer::UInt(MsgPackSerializer *this,long64 key,ulong64 value)
 
 {
   ulong64 *puVar1;
@@ -1310,14 +1297,13 @@ bool __thiscall MsgPackSerializer::UInt(MsgPackSerializer *this,long64 param_1,u
     *puVar1 = *puVar1 + 1;
     if ((0 < this->m_parentCount) &&
        (this->m_parents[(longlong)this->m_parentCount + -1].type == PARENT_MAP)) {
-      puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-      ;
+      puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
       goto LAB_14378bb5c;
     }
   }
   puVar2 = (uchar *)0x0;
 LAB_14378bb5c:
-  puVar2 = MsgPack_EncodeUInt(puVar2,(longlong)this->m_end - (longlong)puVar2,param_2);
+  puVar2 = MsgPack_EncodeUInt(puVar2,(longlong)this->m_end - (longlong)puVar2,value);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -1325,7 +1311,7 @@ LAB_14378bb5c:
 
 // 143789B80  Float32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:628)
 
-bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,long64 param_1,float param_2)
+bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,long64 key,float value)
 
 {
   uchar *puVar1;
@@ -1344,7 +1330,7 @@ bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,long64 param_
   puVar5 = (uchar *)0x0;
   puVar6 = puVar5;
   if ((0 < iVar4) && (this->m_parents[(longlong)iVar4 + -1].type == PARENT_MAP)) {
-    puVar5 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1);
+    puVar5 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
   puVar3 = this->m_end;
   if ((puVar5 != (uchar *)0x0) && (puVar3 != puVar5)) {
@@ -1352,10 +1338,10 @@ bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,long64 param_
     *puVar5 = 0xca;
     if ((puVar1 != (uchar *)0x0) && (3 < (ulonglong)((longlong)puVar3 - (longlong)puVar1))) {
       puVar6 = puVar5 + 5;
-      *puVar1 = (uchar)((uint)param_2 >> 0x18);
-      puVar5[2] = (uchar)((uint)param_2 >> 0x10);
-      puVar5[3] = (uchar)((uint)param_2 >> 8);
-      puVar5[4] = SUB41(param_2,0);
+      *puVar1 = (uchar)((uint)value >> 0x18);
+      puVar5[2] = (uchar)((uint)value >> 0x10);
+      puVar5[3] = (uchar)((uint)value >> 8);
+      puVar5[4] = SUB41(value,0);
     }
   }
   this->m_pos = puVar6;
@@ -1365,7 +1351,7 @@ bool __thiscall MsgPackSerializer::Float32(MsgPackSerializer *this,long64 param_
 
 // 143789D80  Float64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:636)
 
-bool __thiscall MsgPackSerializer::Float64(MsgPackSerializer *this,long64 param_1,double param_2)
+bool __thiscall MsgPackSerializer::Float64(MsgPackSerializer *this,long64 key,double value)
 
 {
   ulong64 *puVar1;
@@ -1376,14 +1362,13 @@ bool __thiscall MsgPackSerializer::Float64(MsgPackSerializer *this,long64 param_
     *puVar1 = *puVar1 + 1;
     if ((0 < this->m_parentCount) &&
        (this->m_parents[(longlong)this->m_parentCount + -1].type == PARENT_MAP)) {
-      puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-      ;
+      puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
       goto LAB_143789dd6;
     }
   }
   puVar2 = (uchar *)0x0;
 LAB_143789dd6:
-  puVar2 = MsgPack_EncodeFloat64(puVar2,(longlong)this->m_end - (longlong)puVar2,param_2);
+  puVar2 = MsgPack_EncodeFloat64(puVar2,(longlong)this->m_end - (longlong)puVar2,value);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -1391,7 +1376,7 @@ LAB_143789dd6:
 
 // 1437893F0  Bool  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:644)
 
-bool __thiscall MsgPackSerializer::Bool(MsgPackSerializer *this,long64 param_1,bool param_2)
+bool __thiscall MsgPackSerializer::Bool(MsgPackSerializer *this,long64 key,bool value)
 
 {
   ulong64 *puVar1;
@@ -1408,11 +1393,11 @@ bool __thiscall MsgPackSerializer::Bool(MsgPackSerializer *this,long64 param_1,b
   puVar4 = (uchar *)0x0;
   puVar3 = puVar4;
   if ((0 < iVar2) && (this->m_parents[(longlong)iVar2 + -1].type == PARENT_MAP)) {
-    puVar3 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1);
+    puVar3 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
   }
   if ((puVar3 != (uchar *)0x0) && (this->m_end != puVar3)) {
     puVar4 = puVar3 + 1;
-    *puVar3 = param_2 + 0xc2;
+    *puVar3 = value + 0xc2;
   }
   this->m_pos = puVar4;
   return puVar4 != (uchar *)0x0;
@@ -1421,7 +1406,7 @@ bool __thiscall MsgPackSerializer::Bool(MsgPackSerializer *this,long64 param_1,b
 
 // 14378B790  String  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:652)
 
-bool __thiscall MsgPackSerializer::String(MsgPackSerializer *this,long64 param_1,char *param_2)
+bool __thiscall MsgPackSerializer::String(MsgPackSerializer *this,long64 key,char *value)
 
 {
   ulong64 *puVar1;
@@ -1432,15 +1417,14 @@ bool __thiscall MsgPackSerializer::String(MsgPackSerializer *this,long64 param_1
     *puVar1 = *puVar1 + 1;
     if ((0 < this->m_parentCount) &&
        (this->m_parents[(longlong)this->m_parentCount + -1].type == PARENT_MAP)) {
-      puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-      ;
+      puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
       goto LAB_14378b7dd;
     }
   }
   puVar2 = (uchar *)0x0;
 LAB_14378b7dd:
   this->m_pos = puVar2;
-  puVar2 = MsgPack_EncodeString(puVar2,(longlong)this->m_end - (longlong)puVar2,param_2);
+  puVar2 = MsgPack_EncodeString(puVar2,(longlong)this->m_end - (longlong)puVar2,value);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -1449,7 +1433,7 @@ LAB_14378b7dd:
 // 143789620  Bytes  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:660)
 
 bool __thiscall
-MsgPackSerializer::Bytes(MsgPackSerializer *this,long64 param_1,void *param_2,ulong64 param_3)
+MsgPackSerializer::Bytes(MsgPackSerializer *this,long64 key,void *value,ulong64 valueSize)
 
 {
   ulong64 *puVar1;
@@ -1460,15 +1444,14 @@ MsgPackSerializer::Bytes(MsgPackSerializer *this,long64 param_1,void *param_2,ul
     *puVar1 = *puVar1 + 1;
     if ((0 < this->m_parentCount) &&
        (this->m_parents[(longlong)this->m_parentCount + -1].type == PARENT_MAP)) {
-      puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1)
-      ;
+      puVar2 = MsgPack_EncodeUInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,key);
       goto LAB_143789674;
     }
   }
   puVar2 = (uchar *)0x0;
 LAB_143789674:
   this->m_pos = puVar2;
-  puVar2 = MsgPack_EncodeBytes(puVar2,(longlong)this->m_end - (longlong)puVar2,param_2,param_3);
+  puVar2 = MsgPack_EncodeBytes(puVar2,(longlong)this->m_end - (longlong)puVar2,value,valueSize);
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
 }
@@ -1476,72 +1459,70 @@ LAB_143789674:
 
 // 14378B080  MsgPack_Skip  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:734)
 
-uchar * __cdecl MsgPack_Skip(uchar *param_1)
+uchar * __cdecl MsgPack_Skip(uchar *p)
 
 {
   byte bVar1;
   uchar uVar2;
   uchar *puVar3;
-  byte *pbVar4;
-  uint uVar5;
-  int iVar6;
-  ulonglong uVar7;
+  byte *p_00;
+  uint uVar4;
+  int iVar5;
+  ulonglong uVar6;
   
-  bVar1 = *param_1;
-  pbVar4 = param_1 + 1;
+  bVar1 = *p;
+  p_00 = p + 1;
   if (0x7f < bVar1) {
     if (bVar1 < 0x90) {
       if ((bVar1 & 0xf) != 0) {
-        uVar7 = (ulonglong)(bVar1 & 0xf);
+        uVar6 = (ulonglong)(bVar1 & 0xf);
         do {
-          puVar3 = MsgPack_Skip(pbVar4);
-          pbVar4 = MsgPack_Skip(puVar3);
-          uVar7 = uVar7 - 1;
-        } while (uVar7 != 0);
-        return pbVar4;
+          puVar3 = MsgPack_Skip(p_00);
+          p_00 = MsgPack_Skip(puVar3);
+          uVar6 = uVar6 - 1;
+        } while (uVar6 != 0);
+        return p_00;
       }
     }
     else if (bVar1 < 0xa0) {
       if ((bVar1 & 0xf) != 0) {
-        uVar7 = (ulonglong)(bVar1 & 0xf);
+        uVar6 = (ulonglong)(bVar1 & 0xf);
         do {
-          pbVar4 = MsgPack_Skip(pbVar4);
-          uVar7 = uVar7 - 1;
-        } while (uVar7 != 0);
-        return pbVar4;
+          p_00 = MsgPack_Skip(p_00);
+          uVar6 = uVar6 - 1;
+        } while (uVar6 != 0);
+        return p_00;
       }
     }
     else {
       if (bVar1 < 0xc0) {
-        return pbVar4 + (bVar1 & 0x1f);
+        return p_00 + (bVar1 & 0x1f);
       }
       if (((bVar1 + 0x40 & 0xfc) != 0) || (bVar1 == 0xc1)) {
         if (bVar1 == 0xc4) {
 LAB_14378b1b6:
-          return param_1 + (ulonglong)*pbVar4 + 2;
+          return p + (ulonglong)*p_00 + 2;
         }
         if (bVar1 == 0xc5) {
 LAB_14378b1d0:
-          return param_1 + (ulonglong)CONCAT11(*pbVar4,param_1[2]) + 3;
+          return p + (ulonglong)CONCAT11(*p_00,p[2]) + 3;
         }
         if (bVar1 == 0xc6) {
 LAB_14378b1f5:
-          return param_1 + (ulonglong)
-                           CONCAT31(CONCAT21(CONCAT11(*pbVar4,param_1[2]),param_1[3]),param_1[4]) +
-                           5;
+          return p + (ulonglong)CONCAT31(CONCAT21(CONCAT11(*p_00,p[2]),p[3]),p[4]) + 5;
         }
         if (bVar1 == 0xca) {
 LAB_14378b18a:
-          return param_1 + 5;
+          return p + 5;
         }
         if (bVar1 != 0xcb) {
           if (bVar1 == 0xcc) {
 LAB_14378b15f:
-            return param_1 + 2;
+            return p + 2;
           }
           if (bVar1 == 0xcd) {
 LAB_14378b174:
-            return param_1 + 3;
+            return p + 3;
           }
           if (bVar1 == 0xce) goto LAB_14378b18a;
           if (bVar1 != 0xcf) {
@@ -1553,78 +1534,78 @@ LAB_14378b174:
               if (bVar1 == 0xda) goto LAB_14378b1d0;
               if (bVar1 != 0xdb) {
                 if (bVar1 == 0xdc) {
-                  bVar1 = *pbVar4;
-                  uVar2 = param_1[2];
-                  puVar3 = param_1 + 3;
-                  iVar6 = 0;
+                  bVar1 = *p_00;
+                  uVar2 = p[2];
+                  puVar3 = p + 3;
+                  iVar5 = 0;
                   if (CONCAT11(bVar1,uVar2) == 0) {
                     return puVar3;
                   }
                   do {
                     puVar3 = MsgPack_Skip(puVar3);
-                    iVar6 = iVar6 + 1;
-                  } while (iVar6 < (int)(uint)CONCAT11(bVar1,uVar2));
+                    iVar5 = iVar5 + 1;
+                  } while (iVar5 < (int)(uint)CONCAT11(bVar1,uVar2));
                   return puVar3;
                 }
                 if (bVar1 == 0xdd) {
-                  puVar3 = param_1 + 5;
-                  uVar5 = CONCAT31(CONCAT21(CONCAT11(*pbVar4,param_1[2]),param_1[3]),param_1[4]);
-                  if (uVar5 == 0) {
+                  puVar3 = p + 5;
+                  uVar4 = CONCAT31(CONCAT21(CONCAT11(*p_00,p[2]),p[3]),p[4]);
+                  if (uVar4 == 0) {
                     return puVar3;
                   }
-                  uVar7 = (ulonglong)uVar5;
+                  uVar6 = (ulonglong)uVar4;
                   do {
                     puVar3 = MsgPack_Skip(puVar3);
-                    uVar7 = uVar7 - 1;
-                  } while (uVar7 != 0);
+                    uVar6 = uVar6 - 1;
+                  } while (uVar6 != 0);
                   return puVar3;
                 }
                 if (bVar1 == 0xde) {
-                  bVar1 = *pbVar4;
-                  uVar2 = param_1[2];
-                  puVar3 = param_1 + 3;
-                  iVar6 = 0;
+                  bVar1 = *p_00;
+                  uVar2 = p[2];
+                  puVar3 = p + 3;
+                  iVar5 = 0;
                   if (CONCAT11(bVar1,uVar2) == 0) {
                     return puVar3;
                   }
                   do {
                     puVar3 = MsgPack_Skip(puVar3);
                     puVar3 = MsgPack_Skip(puVar3);
-                    iVar6 = iVar6 + 1;
-                  } while (iVar6 < (int)(uint)CONCAT11(bVar1,uVar2));
+                    iVar5 = iVar5 + 1;
+                  } while (iVar5 < (int)(uint)CONCAT11(bVar1,uVar2));
                   return puVar3;
                 }
                 if (bVar1 != 0xdf) {
-                  return pbVar4;
+                  return p_00;
                 }
-                puVar3 = param_1 + 5;
-                uVar5 = CONCAT31(CONCAT21(CONCAT11(*pbVar4,param_1[2]),param_1[3]),param_1[4]);
-                if (uVar5 == 0) {
+                puVar3 = p + 5;
+                uVar4 = CONCAT31(CONCAT21(CONCAT11(*p_00,p[2]),p[3]),p[4]);
+                if (uVar4 == 0) {
                   return puVar3;
                 }
-                uVar7 = (ulonglong)uVar5;
+                uVar6 = (ulonglong)uVar4;
                 do {
                   puVar3 = MsgPack_Skip(puVar3);
                   puVar3 = MsgPack_Skip(puVar3);
-                  uVar7 = uVar7 - 1;
-                } while (uVar7 != 0);
+                  uVar6 = uVar6 - 1;
+                } while (uVar6 != 0);
                 return puVar3;
               }
               goto LAB_14378b1f5;
             }
           }
         }
-        return param_1 + 9;
+        return p + 9;
       }
     }
   }
-  return pbVar4;
+  return p_00;
 }
 
 
 // 14378A900  MsgPack_DecodeString  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:899)
 
-bool __cdecl MsgPack_DecodeString(uchar *param_1,char *param_2,ulong64 param_3)
+bool __cdecl MsgPack_DecodeString(uchar *p,char *value,ulong64 size)
 
 {
   byte bVar1;
@@ -1632,35 +1613,35 @@ bool __cdecl MsgPack_DecodeString(uchar *param_1,char *param_2,ulong64 param_3)
   size_t _Size;
   byte *_Src;
   
-  _Src = param_1 + 1;
+  _Src = p + 1;
   _Size = 0;
-  bVar1 = *param_1;
+  bVar1 = *p;
   if ((byte)(bVar1 + 0x60) < 0x20) {
     _Size = (size_t)(bVar1 & 0x1f);
   }
   else if (bVar1 == 0xd9) {
     _Size = (size_t)*_Src;
-    _Src = param_1 + 2;
+    _Src = p + 2;
   }
   else {
     if (bVar1 == 0xda) {
       uVar2 = (ulonglong)*_Src;
-      bVar1 = param_1[2];
-      _Src = param_1 + 3;
+      bVar1 = p[2];
+      _Src = p + 3;
     }
     else {
       if (bVar1 != 0xdb) goto LAB_14378a984;
       bVar1 = *_Src;
-      _Src = param_1 + 5;
-      uVar2 = (ulonglong)CONCAT21(CONCAT11(bVar1,param_1[2]),param_1[3]);
-      bVar1 = param_1[4];
+      _Src = p + 5;
+      uVar2 = (ulonglong)CONCAT21(CONCAT11(bVar1,p[2]),p[3]);
+      bVar1 = p[4];
     }
     _Size = uVar2 << 8 | (ulonglong)bVar1;
   }
 LAB_14378a984:
-  if (_Size + 1 <= param_3) {
-    memcpy(param_2,_Src,_Size);
-    param_2[_Size] = '\0';
+  if (_Size + 1 <= size) {
+    memcpy(value,_Src,_Size);
+    value[_Size] = '\0';
     return true;
   }
   return false;
@@ -1669,53 +1650,52 @@ LAB_14378a984:
 
 // 14378A760  MsgPack_DecodeInt  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:961)
 
-bool __cdecl MsgPack_DecodeInt(uchar *param_1,long64 *param_2)
+bool __cdecl MsgPack_DecodeInt(uchar *p,long64 *value)
 
 {
   byte bVar1;
   
-  bVar1 = *param_1;
+  bVar1 = *p;
   if (bVar1 < 0x80) {
-    *param_2 = (ulonglong)(bVar1 & 0x7f);
+    *value = (ulonglong)(bVar1 & 0x7f);
     return true;
   }
   if (0xdf < bVar1) {
-    *param_2 = (ulonglong)bVar1 | 0xffffffffffffffe0;
+    *value = (ulonglong)bVar1 | 0xffffffffffffffe0;
     return true;
   }
   if (bVar1 == 0xcc) {
-    *param_2 = (ulonglong)param_1[1];
+    *value = (ulonglong)p[1];
     return true;
   }
   if (bVar1 == 0xcd) {
-    *param_2 = (ulonglong)CONCAT11(param_1[1],param_1[2]);
+    *value = (ulonglong)CONCAT11(p[1],p[2]);
     return true;
   }
   if (bVar1 == 0xce) {
-    *param_2 = (ulonglong)CONCAT31(CONCAT21(CONCAT11(param_1[1],param_1[2]),param_1[3]),param_1[4]);
+    *value = (ulonglong)CONCAT31(CONCAT21(CONCAT11(p[1],p[2]),p[3]),p[4]);
     return true;
   }
   if (bVar1 != 0xcf) {
     if (bVar1 == 0xd0) {
-      *param_2 = (longlong)(char)param_1[1];
+      *value = (longlong)(char)p[1];
       return true;
     }
     if (bVar1 == 0xd1) {
-      *param_2 = (longlong)(short)((ushort)param_1[1] << 8) | (ulonglong)param_1[2];
+      *value = (longlong)(short)((ushort)p[1] << 8) | (ulonglong)p[2];
       return true;
     }
     if (bVar1 == 0xd2) {
-      *param_2 = (ulonglong)CONCAT11(param_1[2],param_1[3]) << 8 |
-                 (longlong)(int)((uint)param_1[1] << 0x18) | (ulonglong)param_1[4];
+      *value = (ulonglong)CONCAT11(p[2],p[3]) << 8 | (longlong)(int)((uint)p[1] << 0x18) |
+               (ulonglong)p[4];
       return true;
     }
     if (bVar1 != 0xd3) {
       return false;
     }
   }
-  *param_2 = CONCAT71(CONCAT61(CONCAT51(CONCAT41(CONCAT31(CONCAT21(CONCAT11(param_1[1],param_1[2]),
-                                                                   param_1[3]),param_1[4]),
-                                                 param_1[5]),param_1[6]),param_1[7]),param_1[8]);
+  *value = CONCAT71(CONCAT61(CONCAT51(CONCAT41(CONCAT31(CONCAT21(CONCAT11(p[1],p[2]),p[3]),p[4]),
+                                               p[5]),p[6]),p[7]),p[8]);
   return true;
 }
 
@@ -1734,10 +1714,10 @@ MsgPack * __thiscall MsgPack::MsgPack(MsgPack *this)
 
 // 143788860  MsgPack  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1097)
 
-MsgPack * __thiscall MsgPack::MsgPack(MsgPack *this,void *param_1)
+MsgPack * __thiscall MsgPack::MsgPack(MsgPack *this,void *buffer)
 
 {
-  this->m_value = param_1;
+  this->m_value = buffer;
   this->m_key = (uchar *)0x0;
   this->m_count = 0;
   return this;
@@ -1749,69 +1729,69 @@ MsgPack * __thiscall MsgPack::MsgPack(MsgPack *this,void *param_1)
 MsgPack * __thiscall MsgPack::begin(MsgPack *this,MsgPack *__return_storage_ptr__)
 
 {
-  byte *pbVar1;
-  byte bVar2;
-  byte *pbVar3;
-  uchar *puVar4;
-  byte *pbVar5;
-  ulonglong uVar6;
+  byte *p;
+  byte bVar1;
+  byte *pbVar2;
+  uchar *puVar3;
+  byte *p_00;
+  ulonglong uVar4;
   
-  pbVar3 = this->m_value;
-  bVar2 = *pbVar3;
-  pbVar1 = pbVar3 + 1;
+  pbVar2 = this->m_value;
+  bVar1 = *pbVar2;
+  p = pbVar2 + 1;
   __return_storage_ptr__->m_key = (uchar *)0x0;
   __return_storage_ptr__->m_value = (uchar *)0x0;
   __return_storage_ptr__->m_count = 0;
-  if ((byte)(bVar2 + 0x70) < 0x10) {
-    __return_storage_ptr__->m_count = (ulonglong)(bVar2 & 0xf);
-    if ((bVar2 & 0xf) != 0) {
-      __return_storage_ptr__->m_value = pbVar1;
+  if ((byte)(bVar1 + 0x70) < 0x10) {
+    __return_storage_ptr__->m_count = (ulonglong)(bVar1 & 0xf);
+    if ((bVar1 & 0xf) != 0) {
+      __return_storage_ptr__->m_value = p;
       return __return_storage_ptr__;
     }
   }
   else {
-    if (bVar2 == 0xdc) {
-      bVar2 = *pbVar1;
-      __return_storage_ptr__->m_value = pbVar3 + 3;
-      __return_storage_ptr__->m_count = (ulonglong)CONCAT11(bVar2,pbVar3[2]);
+    if (bVar1 == 0xdc) {
+      bVar1 = *p;
+      __return_storage_ptr__->m_value = pbVar2 + 3;
+      __return_storage_ptr__->m_count = (ulonglong)CONCAT11(bVar1,pbVar2[2]);
       return __return_storage_ptr__;
     }
-    if (bVar2 == 0xdd) {
-      bVar2 = *pbVar1;
-      __return_storage_ptr__->m_value = pbVar3 + 5;
+    if (bVar1 == 0xdd) {
+      bVar1 = *p;
+      __return_storage_ptr__->m_value = pbVar2 + 5;
       __return_storage_ptr__->m_count =
-           (ulonglong)CONCAT31(CONCAT21(CONCAT11(bVar2,pbVar3[2]),pbVar3[3]),pbVar3[4]);
+           (ulonglong)CONCAT31(CONCAT21(CONCAT11(bVar1,pbVar2[2]),pbVar2[3]),pbVar2[4]);
       return __return_storage_ptr__;
     }
-    if ((byte)(bVar2 + 0x80) < 0x10) {
-      __return_storage_ptr__->m_count = (ulonglong)(bVar2 & 0xf);
-      if ((bVar2 & 0xf) != 0) {
-        __return_storage_ptr__->m_key = pbVar1;
-        puVar4 = MsgPack_Skip(pbVar1);
-        __return_storage_ptr__->m_value = puVar4;
+    if ((byte)(bVar1 + 0x80) < 0x10) {
+      __return_storage_ptr__->m_count = (ulonglong)(bVar1 & 0xf);
+      if ((bVar1 & 0xf) != 0) {
+        __return_storage_ptr__->m_key = p;
+        puVar3 = MsgPack_Skip(p);
+        __return_storage_ptr__->m_value = puVar3;
         return __return_storage_ptr__;
       }
     }
     else {
-      if (bVar2 == 0xde) {
-        bVar2 = pbVar3[2];
-        pbVar5 = pbVar3 + 3;
-        __return_storage_ptr__->m_key = pbVar5;
-        uVar6 = (ulonglong)*pbVar1;
+      if (bVar1 == 0xde) {
+        bVar1 = pbVar2[2];
+        p_00 = pbVar2 + 3;
+        __return_storage_ptr__->m_key = p_00;
+        uVar4 = (ulonglong)*p;
       }
       else {
-        if (bVar2 != 0xdf) {
+        if (bVar1 != 0xdf) {
           return __return_storage_ptr__;
         }
-        bVar2 = pbVar3[2];
-        pbVar5 = pbVar3 + 5;
-        __return_storage_ptr__->m_key = pbVar5;
-        uVar6 = (ulonglong)CONCAT21(CONCAT11(*pbVar1,bVar2),pbVar3[3]);
-        bVar2 = pbVar3[4];
+        bVar1 = pbVar2[2];
+        p_00 = pbVar2 + 5;
+        __return_storage_ptr__->m_key = p_00;
+        uVar4 = (ulonglong)CONCAT21(CONCAT11(*p,bVar1),pbVar2[3]);
+        bVar1 = pbVar2[4];
       }
-      __return_storage_ptr__->m_count = uVar6 << 8 | (ulonglong)bVar2;
-      puVar4 = MsgPack_Skip(pbVar5);
-      __return_storage_ptr__->m_value = puVar4;
+      __return_storage_ptr__->m_count = uVar4 << 8 | (ulonglong)bVar1;
+      puVar3 = MsgPack_Skip(p_00);
+      __return_storage_ptr__->m_value = puVar3;
     }
   }
   return __return_storage_ptr__;
@@ -1862,11 +1842,11 @@ MsgPack * __thiscall MsgPack::operator++(MsgPack *this,MsgPack *__return_storage
 
 // 143788910  operator==  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1194)
 
-bool __thiscall MsgPack::operator==(MsgPack *this,MsgPack *param_1)
+bool __thiscall MsgPack::operator==(MsgPack *this,MsgPack *rhs)
 
 {
-  if (((this->m_key == param_1->m_key) && (this->m_value == param_1->m_value)) &&
-     (this->m_count == param_1->m_count)) {
+  if (((this->m_key == rhs->m_key) && (this->m_value == rhs->m_value)) &&
+     (this->m_count == rhs->m_count)) {
     return true;
   }
   return false;
@@ -1875,11 +1855,11 @@ bool __thiscall MsgPack::operator==(MsgPack *this,MsgPack *param_1)
 
 // 143788940  operator!=  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1200)
 
-bool __thiscall MsgPack::operator!=(MsgPack *this,MsgPack *param_1)
+bool __thiscall MsgPack::operator!=(MsgPack *this,MsgPack *rhs)
 
 {
-  if (((this->m_key == param_1->m_key) && (this->m_value == param_1->m_value)) &&
-     (this->m_count == param_1->m_count)) {
+  if (((this->m_key == rhs->m_key) && (this->m_value == rhs->m_value)) &&
+     (this->m_count == rhs->m_count)) {
     return false;
   }
   return true;
@@ -1912,7 +1892,7 @@ MsgPackType __thiscall MsgPack::Type(MsgPack *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall MsgPack::KeyCmp(MsgPack *this,char *param_1)
+bool __thiscall MsgPack::KeyCmp(MsgPack *this,char *key)
 
 {
   char cVar1;
@@ -1928,7 +1908,7 @@ bool __thiscall MsgPack::KeyCmp(MsgPack *this,char *param_1)
   bVar3 = MsgPack_DecodeString(this->m_key,local_98,0x80);
   if (bVar3) {
     pcVar4 = local_98;
-    lVar5 = (longlong)param_1 - (longlong)pcVar4;
+    lVar5 = (longlong)key - (longlong)pcVar4;
     do {
       cVar1 = *pcVar4;
       cVar2 = pcVar4[lVar5];
@@ -1946,7 +1926,7 @@ bool __thiscall MsgPack::KeyCmp(MsgPack *this,char *param_1)
 
 // 14378A6E0  KeyCmp  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1234)
 
-bool __thiscall MsgPack::KeyCmp(MsgPack *this,long64 param_1)
+bool __thiscall MsgPack::KeyCmp(MsgPack *this,long64 key)
 
 {
   bool bVar1;
@@ -1954,7 +1934,7 @@ bool __thiscall MsgPack::KeyCmp(MsgPack *this,long64 param_1)
   
   bVar1 = MsgPack_DecodeInt(this->m_key,local_res8);
   if (bVar1) {
-    return local_res8[0] == param_1;
+    return local_res8[0] == key;
   }
   return false;
 }
@@ -1962,24 +1942,24 @@ bool __thiscall MsgPack::KeyCmp(MsgPack *this,long64 param_1)
 
 // 14378A320  GetKey  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1245)
 
-bool __thiscall MsgPack::GetKey(MsgPack *this,char *param_1,ulong64 param_2)
+bool __thiscall MsgPack::GetKey(MsgPack *this,char *value,ulong64 size)
 
 {
   bool bVar1;
   
-  bVar1 = MsgPack_DecodeString(this->m_key,param_1,param_2);
+  bVar1 = MsgPack_DecodeString(this->m_key,value,size);
   return bVar1;
 }
 
 
 // 14378A330  GetKey  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1251)
 
-bool __thiscall MsgPack::GetKey(MsgPack *this,long64 *param_1)
+bool __thiscall MsgPack::GetKey(MsgPack *this,long64 *value)
 
 {
   bool bVar1;
   
-  bVar1 = MsgPack_DecodeInt(this->m_key,param_1);
+  bVar1 = MsgPack_DecodeInt(this->m_key,value);
   return bVar1;
 }
 
@@ -1989,18 +1969,18 @@ bool __thiscall MsgPack::GetKey(MsgPack *this,long64 *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall MsgPack::GetChild(MsgPack *this,char *param_1,MsgPack *param_2)
+bool __thiscall MsgPack::GetChild(MsgPack *this,char *key,MsgPack *child)
 
 {
   char cVar1;
   char cVar2;
   bool bVar3;
   char *pcVar4;
-  uchar *puVar5;
-  uchar *puVar6;
-  ulong64 uVar7;
-  uchar *puVar8;
-  longlong lVar9;
+  uchar *p;
+  uchar *p_00;
+  ulong64 uVar5;
+  uchar *p_01;
+  longlong lVar6;
   undefined1 auStack_e8 [32];
   undefined1 local_c8 [16];
   uchar *puStack_b8;
@@ -2013,41 +1993,41 @@ bool __thiscall MsgPack::GetChild(MsgPack *this,char *param_1,MsgPack *param_2)
   }
   begin(this,(MsgPack *)local_c8);
 LAB_143789f9d:
-  puVar6 = puStack_b8;
-  uVar7 = local_c8._0_8_;
-  puVar8 = (uchar *)local_c8._8_8_;
+  p_00 = puStack_b8;
+  uVar5 = local_c8._0_8_;
+  p_01 = (uchar *)local_c8._8_8_;
   do {
-    if (((puVar8 == (uchar *)0x0) && (puVar6 == (uchar *)0x0)) && (uVar7 == 0)) {
+    if (((p_01 == (uchar *)0x0) && (p_00 == (uchar *)0x0)) && (uVar5 == 0)) {
       return false;
     }
-    bVar3 = MsgPack_DecodeString(puVar8,local_a8,0x80);
+    bVar3 = MsgPack_DecodeString(p_01,local_a8,0x80);
     if (bVar3) {
       pcVar4 = local_a8;
-      lVar9 = (longlong)param_1 - (longlong)pcVar4;
+      lVar6 = (longlong)key - (longlong)pcVar4;
       do {
         cVar1 = *pcVar4;
-        cVar2 = pcVar4[lVar9];
+        cVar2 = pcVar4[lVar6];
         if (cVar1 != cVar2) break;
         pcVar4 = pcVar4 + 1;
       } while (cVar2 != '\0');
       if (cVar1 == cVar2) {
-        param_2->m_count = local_c8._0_8_;
-        param_2->m_key = (uchar *)local_c8._8_8_;
-        param_2->m_value = puStack_b8;
+        child->m_count = local_c8._0_8_;
+        child->m_key = (uchar *)local_c8._8_8_;
+        child->m_value = puStack_b8;
         return true;
       }
     }
-    uVar7 = uVar7 - 1;
-    local_c8._0_8_ = uVar7;
-    if (uVar7 == 0) break;
-    puVar5 = MsgPack_Skip(puVar6);
-    puVar6 = puVar5;
-    if (puVar8 != (uchar *)0x0) {
-      local_c8._8_8_ = puVar5;
-      puVar6 = MsgPack_Skip(puVar5);
-      puVar8 = puVar5;
+    uVar5 = uVar5 - 1;
+    local_c8._0_8_ = uVar5;
+    if (uVar5 == 0) break;
+    p = MsgPack_Skip(p_00);
+    p_00 = p;
+    if (p_01 != (uchar *)0x0) {
+      local_c8._8_8_ = p;
+      p_00 = MsgPack_Skip(p);
+      p_01 = p;
     }
-    puStack_b8 = puVar6;
+    puStack_b8 = p_00;
   } while( true );
   stack0xffffffffffffff40 = (undefined1  [16])0x0;
   goto LAB_143789f9d;
@@ -2056,13 +2036,13 @@ LAB_143789f9d:
 
 // 14378A0D0  GetChild  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1275)
 
-bool __thiscall MsgPack::GetChild(MsgPack *this,long64 param_1,MsgPack *param_2)
+bool __thiscall MsgPack::GetChild(MsgPack *this,long64 key,MsgPack *child)
 
 {
   bool bVar1;
-  uchar *puVar2;
-  ulong64 uVar3;
-  uchar *puVar4;
+  uchar *p;
+  ulong64 uVar2;
+  uchar *p_00;
   longlong local_res8;
   undefined1 local_28 [16];
   uchar *puStack_18;
@@ -2072,32 +2052,32 @@ bool __thiscall MsgPack::GetChild(MsgPack *this,long64 param_1,MsgPack *param_2)
   }
   begin(this,(MsgPack *)local_28);
   do {
-    uVar3 = local_28._0_8_;
-    puVar2 = puStack_18;
-    puVar4 = (uchar *)local_28._8_8_;
+    uVar2 = local_28._0_8_;
+    p = puStack_18;
+    p_00 = (uchar *)local_28._8_8_;
     while( true ) {
-      if (((puVar4 == (uchar *)0x0) && (puVar2 == (uchar *)0x0)) && (uVar3 == 0)) {
+      if (((p_00 == (uchar *)0x0) && (p == (uchar *)0x0)) && (uVar2 == 0)) {
         return false;
       }
-      bVar1 = MsgPack_DecodeInt(puVar4,&local_res8);
-      if ((bVar1) && (local_res8 == param_1)) {
-        param_2->m_count = local_28._0_8_;
-        param_2->m_key = (uchar *)local_28._8_8_;
-        param_2->m_value = puStack_18;
+      bVar1 = MsgPack_DecodeInt(p_00,&local_res8);
+      if ((bVar1) && (local_res8 == key)) {
+        child->m_count = local_28._0_8_;
+        child->m_key = (uchar *)local_28._8_8_;
+        child->m_value = puStack_18;
         return true;
       }
-      uVar3 = uVar3 - 1;
-      local_28._0_8_ = uVar3;
-      if (uVar3 == 0) break;
-      puVar2 = MsgPack_Skip(puVar2);
-      bVar1 = puVar4 != (uchar *)0x0;
-      puVar4 = (uchar *)0x0;
+      uVar2 = uVar2 - 1;
+      local_28._0_8_ = uVar2;
+      if (uVar2 == 0) break;
+      p = MsgPack_Skip(p);
+      bVar1 = p_00 != (uchar *)0x0;
+      p_00 = (uchar *)0x0;
       if (bVar1) {
-        local_28._8_8_ = puVar2;
-        puVar4 = puVar2;
-        puVar2 = MsgPack_Skip(puVar2);
+        local_28._8_8_ = p;
+        p_00 = p;
+        p = MsgPack_Skip(p);
       }
-      puStack_18 = puVar2;
+      puStack_18 = p;
     }
     stack0xffffffffffffffe0 = (undefined1  [16])0x0;
   } while( true );
@@ -2106,16 +2086,16 @@ bool __thiscall MsgPack::GetChild(MsgPack *this,long64 param_1,MsgPack *param_2)
 
 // 14378A340  GetMap  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1293)
 
-bool __thiscall MsgPack::GetMap(MsgPack *this,MsgPack *param_1)
+bool __thiscall MsgPack::GetMap(MsgPack *this,MsgPack *value)
 
 {
   uchar *puVar1;
   
   if ((this->m_value != (byte *)0x0) && (typemap[*this->m_value] == MSGPACK_MAP)) {
     puVar1 = this->m_key;
-    param_1->m_count = this->m_count;
-    param_1->m_key = puVar1;
-    param_1->m_value = this->m_value;
+    value->m_count = this->m_count;
+    value->m_key = puVar1;
+    value->m_value = this->m_value;
     return true;
   }
   return false;
@@ -2124,16 +2104,16 @@ bool __thiscall MsgPack::GetMap(MsgPack *this,MsgPack *param_1)
 
 // 143789E20  GetArray  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1304)
 
-bool __thiscall MsgPack::GetArray(MsgPack *this,MsgPack *param_1)
+bool __thiscall MsgPack::GetArray(MsgPack *this,MsgPack *value)
 
 {
   uchar *puVar1;
   
   if ((this->m_value != (byte *)0x0) && (typemap[*this->m_value] == MSGPACK_ARRAY)) {
     puVar1 = this->m_key;
-    param_1->m_count = this->m_count;
-    param_1->m_key = puVar1;
-    param_1->m_value = this->m_value;
+    value->m_count = this->m_count;
+    value->m_key = puVar1;
+    value->m_value = this->m_value;
     return true;
   }
   return false;
@@ -2142,15 +2122,15 @@ bool __thiscall MsgPack::GetArray(MsgPack *this,MsgPack *param_1)
 
 // 143789E60  GetBool  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1315)
 
-bool __thiscall MsgPack::GetBool(MsgPack *this,bool *param_1)
+bool __thiscall MsgPack::GetBool(MsgPack *this,bool *value)
 
 {
   if (*this->m_value == 0xc2) {
-    *param_1 = false;
+    *value = false;
     return true;
   }
   if (*this->m_value == 0xc3) {
-    *param_1 = true;
+    *value = true;
     return true;
   }
   return false;
@@ -2159,31 +2139,31 @@ bool __thiscall MsgPack::GetBool(MsgPack *this,bool *param_1)
 
 // 14378A310  GetInt  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1321)
 
-bool __thiscall MsgPack::GetInt(MsgPack *this,long64 *param_1)
+bool __thiscall MsgPack::GetInt(MsgPack *this,long64 *value)
 
 {
   bool bVar1;
   
-  bVar1 = MsgPack_DecodeInt(this->m_value,param_1);
+  bVar1 = MsgPack_DecodeInt(this->m_value,value);
   return bVar1;
 }
 
 
 // 14378A390  GetUInt  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1327)
 
-bool __thiscall MsgPack::GetUInt(MsgPack *this,ulong64 *param_1)
+bool __thiscall MsgPack::GetUInt(MsgPack *this,ulong64 *value)
 
 {
   bool bVar1;
   
-  bVar1 = MsgPack_DecodeInt(this->m_value,(long64 *)param_1);
+  bVar1 = MsgPack_DecodeInt(this->m_value,(long64 *)value);
   return bVar1;
 }
 
 
 // 14378A210  GetFloat  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1333)
 
-bool __thiscall MsgPack::GetFloat(MsgPack *this,double *param_1)
+bool __thiscall MsgPack::GetFloat(MsgPack *this,double *value)
 
 {
   byte bVar1;
@@ -2192,26 +2172,26 @@ bool __thiscall MsgPack::GetFloat(MsgPack *this,double *param_1)
   
   puVar2 = this->m_value;
   if (*puVar2 == 0xca) {
-    *param_1 = (double)(float)CONCAT31(CONCAT21(CONCAT11(puVar2[1],puVar2[2]),puVar2[3]),puVar2[4]);
+    *value = (double)(float)CONCAT31(CONCAT21(CONCAT11(puVar2[1],puVar2[2]),puVar2[3]),puVar2[4]);
     return true;
   }
   if (*puVar2 == 0xcb) {
-    *param_1 = 0.0;
+    *value = 0.0;
     bVar1 = puVar2[1];
-    *param_1 = (double)((ulonglong)bVar1 << 0x38);
+    *value = (double)((ulonglong)bVar1 << 0x38);
     dVar3 = (double)((ulonglong)puVar2[2] << 0x30 | (ulonglong)bVar1 << 0x38);
-    *param_1 = dVar3;
+    *value = dVar3;
     dVar3 = (double)((ulonglong)puVar2[3] << 0x28 | (ulonglong)dVar3);
-    *param_1 = dVar3;
+    *value = dVar3;
     dVar3 = (double)((ulonglong)puVar2[4] << 0x20 | (ulonglong)dVar3);
-    *param_1 = dVar3;
+    *value = dVar3;
     dVar3 = (double)((ulonglong)puVar2[5] << 0x18 | (ulonglong)dVar3);
-    *param_1 = dVar3;
+    *value = dVar3;
     dVar3 = (double)((ulonglong)puVar2[6] << 0x10 | (ulonglong)dVar3);
-    *param_1 = dVar3;
+    *value = dVar3;
     dVar3 = (double)((ulonglong)puVar2[7] << 8 | (ulonglong)dVar3);
-    *param_1 = dVar3;
-    *param_1 = (double)((ulonglong)puVar2[8] | (ulonglong)dVar3);
+    *value = dVar3;
+    *value = (double)((ulonglong)puVar2[8] | (ulonglong)dVar3);
     return true;
   }
   return false;
@@ -2220,19 +2200,19 @@ bool __thiscall MsgPack::GetFloat(MsgPack *this,double *param_1)
 
 // 14378A380  GetString  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1339)
 
-bool __thiscall MsgPack::GetString(MsgPack *this,char *param_1,ulong64 param_2)
+bool __thiscall MsgPack::GetString(MsgPack *this,char *value,ulong64 size)
 
 {
   bool bVar1;
   
-  bVar1 = MsgPack_DecodeString(this->m_value,param_1,param_2);
+  bVar1 = MsgPack_DecodeString(this->m_value,value,size);
   return bVar1;
 }
 
 
 // 143789E90  GetBytes  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1345)
 
-int __thiscall MsgPack::GetBytes(MsgPack *this,void *param_1,int param_2)
+int __thiscall MsgPack::GetBytes(MsgPack *this,void *value,int size)
 
 {
   uchar uVar1;
@@ -2258,8 +2238,8 @@ int __thiscall MsgPack::GetBytes(MsgPack *this,void *param_1,int param_2)
     uVar4 = CONCAT31(CONCAT21(CONCAT11(*_Src,puVar3[2]),puVar3[3]),puVar3[4]);
     _Src = puVar3 + 5;
   }
-  if ((int)uVar4 <= param_2) {
-    memcpy(param_1,_Src,(longlong)(int)uVar4);
+  if ((int)uVar4 <= size) {
+    memcpy(value,_Src,(longlong)(int)uVar4);
   }
   return uVar4;
 }
@@ -2299,11 +2279,11 @@ MsgPack::operator[](MsgPack *this,MsgPack *__return_storage_ptr__,char *param_1)
   char cVar2;
   bool bVar3;
   char *pcVar4;
-  uchar *puVar5;
-  uchar *puVar6;
-  ulong64 uVar7;
-  uchar *puVar8;
-  longlong lVar9;
+  uchar *p;
+  uchar *p_00;
+  ulong64 uVar5;
+  uchar *p_01;
+  longlong lVar6;
   undefined1 auStack_e8 [32];
   undefined1 local_c8 [16];
   uchar *puStack_b8;
@@ -2319,20 +2299,20 @@ MsgPack::operator[](MsgPack *this,MsgPack *__return_storage_ptr__,char *param_1)
   }
   begin(this,(MsgPack *)local_c8);
 LAB_1437889ee:
-  puVar6 = puStack_b8;
-  uVar7 = local_c8._0_8_;
-  puVar8 = (uchar *)local_c8._8_8_;
+  p_00 = puStack_b8;
+  uVar5 = local_c8._0_8_;
+  p_01 = (uchar *)local_c8._8_8_;
   do {
-    if (((puVar8 == (uchar *)0x0) && (puVar6 == (uchar *)0x0)) && (uVar7 == 0)) {
+    if (((p_01 == (uchar *)0x0) && (p_00 == (uchar *)0x0)) && (uVar5 == 0)) {
       return __return_storage_ptr__;
     }
-    bVar3 = MsgPack_DecodeString(puVar8,local_a8,0x80);
+    bVar3 = MsgPack_DecodeString(p_01,local_a8,0x80);
     if (bVar3) {
       pcVar4 = local_a8;
-      lVar9 = (longlong)param_1 - (longlong)pcVar4;
+      lVar6 = (longlong)param_1 - (longlong)pcVar4;
       do {
         cVar1 = *pcVar4;
-        cVar2 = pcVar4[lVar9];
+        cVar2 = pcVar4[lVar6];
         if (cVar1 != cVar2) break;
         pcVar4 = pcVar4 + 1;
       } while (cVar2 != '\0');
@@ -2343,17 +2323,17 @@ LAB_1437889ee:
         return __return_storage_ptr__;
       }
     }
-    uVar7 = uVar7 - 1;
-    local_c8._0_8_ = uVar7;
-    if (uVar7 == 0) break;
-    puVar5 = MsgPack_Skip(puVar6);
-    puVar6 = puVar5;
-    if (puVar8 != (uchar *)0x0) {
-      local_c8._8_8_ = puVar5;
-      puVar6 = MsgPack_Skip(puVar5);
-      puVar8 = puVar5;
+    uVar5 = uVar5 - 1;
+    local_c8._0_8_ = uVar5;
+    if (uVar5 == 0) break;
+    p = MsgPack_Skip(p_00);
+    p_00 = p;
+    if (p_01 != (uchar *)0x0) {
+      local_c8._8_8_ = p;
+      p_00 = MsgPack_Skip(p);
+      p_01 = p;
     }
-    puStack_b8 = puVar6;
+    puStack_b8 = p_00;
   } while( true );
   stack0xffffffffffffff40 = (undefined1  [16])0x0;
   goto LAB_1437889ee;
@@ -2367,9 +2347,9 @@ MsgPack::operator[](MsgPack *this,MsgPack *__return_storage_ptr__,long64 param_1
 
 {
   bool bVar1;
-  uchar *puVar2;
-  ulong64 uVar3;
-  uchar *puVar4;
+  uchar *p;
+  ulong64 uVar2;
+  uchar *p_00;
   longlong local_res8;
   undefined1 local_28 [16];
   uchar *puStack_18;
@@ -2382,32 +2362,32 @@ MsgPack::operator[](MsgPack *this,MsgPack *__return_storage_ptr__,long64 param_1
   }
   begin(this,(MsgPack *)local_28);
   do {
-    uVar3 = local_28._0_8_;
-    puVar2 = puStack_18;
-    puVar4 = (uchar *)local_28._8_8_;
+    uVar2 = local_28._0_8_;
+    p = puStack_18;
+    p_00 = (uchar *)local_28._8_8_;
     while( true ) {
-      if (((puVar4 == (uchar *)0x0) && (puVar2 == (uchar *)0x0)) && (uVar3 == 0)) {
+      if (((p_00 == (uchar *)0x0) && (p == (uchar *)0x0)) && (uVar2 == 0)) {
         return __return_storage_ptr__;
       }
-      bVar1 = MsgPack_DecodeInt(puVar4,&local_res8);
+      bVar1 = MsgPack_DecodeInt(p_00,&local_res8);
       if ((bVar1) && (local_res8 == param_1)) {
         __return_storage_ptr__->m_count = local_28._0_8_;
         __return_storage_ptr__->m_key = (uchar *)local_28._8_8_;
         __return_storage_ptr__->m_value = puStack_18;
         return __return_storage_ptr__;
       }
-      uVar3 = uVar3 - 1;
-      local_28._0_8_ = uVar3;
-      if (uVar3 == 0) break;
-      puVar2 = MsgPack_Skip(puVar2);
-      bVar1 = puVar4 != (uchar *)0x0;
-      puVar4 = (uchar *)0x0;
+      uVar2 = uVar2 - 1;
+      local_28._0_8_ = uVar2;
+      if (uVar2 == 0) break;
+      p = MsgPack_Skip(p);
+      bVar1 = p_00 != (uchar *)0x0;
+      p_00 = (uchar *)0x0;
       if (bVar1) {
-        local_28._8_8_ = puVar2;
-        puVar4 = puVar2;
-        puVar2 = MsgPack_Skip(puVar2);
+        local_28._8_8_ = p;
+        p_00 = p;
+        p = MsgPack_Skip(p);
       }
-      puStack_18 = puVar2;
+      puStack_18 = p;
     }
     stack0xffffffffffffffe0 = (undefined1  [16])0x0;
   } while( true );
@@ -2462,7 +2442,7 @@ MsgPack * __thiscall MsgPack::ToArray(MsgPack *this,MsgPack *__return_storage_pt
 
 // 14378B8A0  ToFloat  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1401)
 
-double __thiscall MsgPack::ToFloat(MsgPack *this,double param_1)
+double __thiscall MsgPack::ToFloat(MsgPack *this,double defaultValue)
 
 {
   uchar *puVar1;
@@ -2477,13 +2457,13 @@ double __thiscall MsgPack::ToFloat(MsgPack *this,double param_1)
                                                                          puVar1[3]),puVar1[4]),
                                                        puVar1[5]),puVar1[6]),puVar1[7]),puVar1[8]);
   }
-  return param_1;
+  return defaultValue;
 }
 
 
 // 14378B970  ToInt  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1412)
 
-long64 __thiscall MsgPack::ToInt(MsgPack *this,long64 param_1)
+long64 __thiscall MsgPack::ToInt(MsgPack *this,long64 defaultValue)
 
 {
   bool bVar1;
@@ -2492,7 +2472,7 @@ long64 __thiscall MsgPack::ToInt(MsgPack *this,long64 param_1)
   local_res8[0] = 0;
   bVar1 = MsgPack_DecodeInt(this->m_value,local_res8);
   if (!bVar1) {
-    local_res8[0] = param_1;
+    local_res8[0] = defaultValue;
   }
   return local_res8[0];
 }
@@ -2500,7 +2480,7 @@ long64 __thiscall MsgPack::ToInt(MsgPack *this,long64 param_1)
 
 // 14378BA10  ToUInt  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1423)
 
-ulong64 __thiscall MsgPack::ToUInt(MsgPack *this,ulong64 param_1)
+ulong64 __thiscall MsgPack::ToUInt(MsgPack *this,ulong64 defaultValue)
 
 {
   bool bVar1;
@@ -2509,7 +2489,7 @@ ulong64 __thiscall MsgPack::ToUInt(MsgPack *this,ulong64 param_1)
   local_res8[0] = 0;
   bVar1 = MsgPack_DecodeInt(this->m_value,(long64 *)local_res8);
   if (!bVar1) {
-    local_res8[0] = param_1;
+    local_res8[0] = defaultValue;
   }
   return local_res8[0];
 }
@@ -2517,7 +2497,7 @@ ulong64 __thiscall MsgPack::ToUInt(MsgPack *this,ulong64 param_1)
 
 // 14378B880  ToBool  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/numsgpack.cpp:1434)
 
-bool __thiscall MsgPack::ToBool(MsgPack *this,bool param_1)
+bool __thiscall MsgPack::ToBool(MsgPack *this,bool defaultValue)
 
 {
   bool bVar1;
@@ -2527,7 +2507,7 @@ bool __thiscall MsgPack::ToBool(MsgPack *this,bool param_1)
   }
   bVar1 = true;
   if (*this->m_value != 0xc3) {
-    bVar1 = param_1;
+    bVar1 = defaultValue;
   }
   return bVar1;
 }

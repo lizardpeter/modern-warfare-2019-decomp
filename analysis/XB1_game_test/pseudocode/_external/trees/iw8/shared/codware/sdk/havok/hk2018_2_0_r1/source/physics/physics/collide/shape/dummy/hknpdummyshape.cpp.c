@@ -3,7 +3,7 @@
 // 142F9A5B0  hknpDummyShape  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/dummy/hknpdummyshape.cpp:15)
 
 hknpDummyShape * __thiscall
-hknpDummyShape::hknpDummyShape(hknpDummyShape *this,hkAabb *param_1,float param_2,bool param_3)
+hknpDummyShape::hknpDummyShape(hknpDummyShape *this,hkAabb *aabb,float convexRadius,bool isMutable)
 
 {
   ulong64 uVar1;
@@ -16,28 +16,28 @@ hknpDummyShape::hknpDummyShape(hknpDummyShape *this,hkAabb *param_1,float param_
   *(undefined8 *)&this->field_0x28 = 0;
   *(undefined8 *)&this->field_0x30 = 0;
   *(undefined ***)this = vftable;
-  (this->m_isMutable).m_bool = param_3;
+  (this->m_isMutable).m_bool = isMutable;
   (this->m_signals).m_shapeMutated = (ShapeMutatedSignal)0x0;
   (this->m_signals).m_shapeDestroyed = (ShapeDestroyedSignal)0x0;
-  uVar1 = (param_1->m_min).m_quad.m128_u64[1];
-  (this->m_aabb).m_min.m_quad.m128_u64[0] = (param_1->m_min).m_quad.m128_u64[0];
+  uVar1 = (aabb->m_min).m_quad.m128_u64[1];
+  (this->m_aabb).m_min.m_quad.m128_u64[0] = (aabb->m_min).m_quad.m128_u64[0];
   (this->m_aabb).m_min.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_max).m_quad.m128_u64[1];
-  (this->m_aabb).m_max.m_quad.m128_u64[0] = (param_1->m_max).m_quad.m128_u64[0];
+  uVar1 = (aabb->m_max).m_quad.m128_u64[1];
+  (this->m_aabb).m_max.m_quad.m128_u64[0] = (aabb->m_max).m_quad.m128_u64[0];
   (this->m_aabb).m_max.m_quad.m128_u64[1] = uVar1;
-  *(float *)&this->field_0x20 = param_2;
+  *(float *)&this->field_0x20 = convexRadius;
   return this;
 }
 
 
 // 142F9A6F0  create  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/dummy/hknpdummyshape.cpp:21)
 
-hknpDummyShape * __cdecl hknpDummyShape::create(bool param_1)
+hknpDummyShape * __cdecl hknpDummyShape::create(bool isMutable)
 
 {
   hknpDummyShape *phVar1;
   
-  phVar1 = createFromSphere((hkVector4f *)(g_vectorfConstants + 5),1.0,param_1);
+  phVar1 = createFromSphere((hkVector4f *)(g_vectorfConstants + 5),1.0,isMutable);
   return phVar1;
 }
 
@@ -46,7 +46,7 @@ hknpDummyShape * __cdecl hknpDummyShape::create(bool param_1)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hknpDummyShape * __cdecl hknpDummyShape::createFromAabb(hkAabb *param_1,bool param_2)
+hknpDummyShape * __cdecl hknpDummyShape::createFromAabb(hkAabb *aabb,bool isMutable)
 
 {
   hkMemoryRouter *phVar1;
@@ -58,7 +58,7 @@ hknpDummyShape * __cdecl hknpDummyShape::createFromAabb(hkAabb *param_1,bool par
   }
   phVar2 = (hknpDummyShape *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x80);
   if (phVar2 != (hknpDummyShape *)0x0) {
-    phVar2 = hknpDummyShape(phVar2,param_1,0.0,param_2);
+    phVar2 = hknpDummyShape(phVar2,aabb,0.0,isMutable);
     return phVar2;
   }
   return (hknpDummyShape *)0x0;
@@ -69,7 +69,8 @@ hknpDummyShape * __cdecl hknpDummyShape::createFromAabb(hkAabb *param_1,bool par
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hknpDummyShape * __cdecl hknpDummyShape::createFromHalfExtents(hkVector4f *param_1,bool param_2)
+hknpDummyShape * __cdecl
+hknpDummyShape::createFromHalfExtents(hkVector4f *halfExtents,bool isMutable)
 
 {
   undefined1 auVar1 [16];
@@ -78,7 +79,7 @@ hknpDummyShape * __cdecl hknpDummyShape::createFromHalfExtents(hkVector4f *param
   __m128 local_28;
   undefined1 local_18 [16];
   
-  local_18 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  local_18 = *(undefined1 (*) [16])(halfExtents->m_quad).m128_f32;
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
   local_28._0_4_ = auVar1._0_4_ ^ local_18._0_4_;
@@ -91,7 +92,7 @@ hknpDummyShape * __cdecl hknpDummyShape::createFromHalfExtents(hkVector4f *param
   }
   phVar3 = (hknpDummyShape *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x80);
   if (phVar3 != (hknpDummyShape *)0x0) {
-    phVar3 = hknpDummyShape(phVar3,(hkAabb *)&local_28,0.0,param_2);
+    phVar3 = hknpDummyShape(phVar3,(hkAabb *)&local_28,0.0,isMutable);
     return phVar3;
   }
   return (hknpDummyShape *)0x0;
@@ -103,7 +104,7 @@ hknpDummyShape * __cdecl hknpDummyShape::createFromHalfExtents(hkVector4f *param
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hknpDummyShape * __cdecl
-hknpDummyShape::createFromSphere(hkVector4f *param_1,float param_2,bool param_3)
+hknpDummyShape::createFromSphere(hkVector4f *position,float radius,bool isMutable)
 
 {
   hkMemoryRouter *phVar1;
@@ -112,8 +113,8 @@ hknpDummyShape::createFromSphere(hkVector4f *param_1,float param_2,bool param_3)
   ulong64 uStack_28;
   ulong64 uStack_20;
   
-  local_38.m128_u64[0] = (param_1->m_quad).m128_u64[0];
-  local_38.m128_u64[1] = (param_1->m_quad).m128_u64[1];
+  local_38.m128_u64[0] = (position->m_quad).m128_u64[0];
+  local_38.m128_u64[1] = (position->m_quad).m128_u64[1];
   uStack_28 = local_38.m128_u64[0];
   uStack_20 = local_38.m128_u64[1];
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -124,7 +125,7 @@ hknpDummyShape::createFromSphere(hkVector4f *param_1,float param_2,bool param_3)
   if (phVar2 == (hknpDummyShape *)0x0) {
     return (hknpDummyShape *)0x0;
   }
-  phVar2 = hknpDummyShape(phVar2,(hkAabb *)&local_38,param_2,param_3);
+  phVar2 = hknpDummyShape(phVar2,(hkAabb *)&local_38,radius,isMutable);
   return phVar2;
 }
 
@@ -162,7 +163,7 @@ void __thiscall hknpDummyShape::~hknpDummyShape(hknpDummyShape *this)
 
 // 142F9A950  setHalfExtents  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/dummy/hknpdummyshape.cpp:59)
 
-void __thiscall hknpDummyShape::setHalfExtents(hknpDummyShape *this,hkVector4f *param_1)
+void __thiscall hknpDummyShape::setHalfExtents(hknpDummyShape *this,hkVector4f *halfExtents)
 
 {
   undefined1 auVar1 [16];
@@ -172,10 +173,10 @@ void __thiscall hknpDummyShape::setHalfExtents(hknpDummyShape *this,hkVector4f *
   uint uStack_10;
   uint uStack_c;
   
-  local_18 = (param_1->m_quad).m128_u32[0];
-  uStack_14 = (param_1->m_quad).m128_u32[1];
-  uStack_10 = (param_1->m_quad).m128_u32[2];
-  uStack_c = (param_1->m_quad).m128_u32[3];
+  local_18 = (halfExtents->m_quad).m128_u32[0];
+  uStack_14 = (halfExtents->m_quad).m128_u32[1];
+  uStack_10 = (halfExtents->m_quad).m128_u32[2];
+  uStack_c = (halfExtents->m_quad).m128_u32[3];
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
   local_28.m128_u32[0] = auVar1._0_4_ ^ local_18;
@@ -189,7 +190,7 @@ void __thiscall hknpDummyShape::setHalfExtents(hknpDummyShape *this,hkVector4f *
 
 // 142F9A8D0  setAabb  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/dummy/hknpdummyshape.cpp:69)
 
-void __thiscall hknpDummyShape::setAabb(hknpDummyShape *this,hkAabb *param_1)
+void __thiscall hknpDummyShape::setAabb(hknpDummyShape *this,hkAabb *aabb)
 
 {
   __m128 _Var1;
@@ -200,8 +201,8 @@ void __thiscall hknpDummyShape::setAabb(hknpDummyShape *this,hkAabb *param_1)
   undefined1 auVar6 [16];
   
   auVar2 = vcmpps_avx((undefined1  [16])(this->m_aabb).m_max.m_quad,
-                      (undefined1  [16])(param_1->m_max).m_quad,0);
-  _Var1 = (param_1->m_min).m_quad;
+                      (undefined1  [16])(aabb->m_max).m_quad,0);
+  _Var1 = (aabb->m_min).m_quad;
   auVar3 = vcmpps_avx((undefined1  [16])(this->m_aabb).m_min.m_quad,(undefined1  [16])_Var1,0);
   auVar4 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
   auVar6._0_4_ = auVar2._0_4_ & auVar3._0_4_;
@@ -214,8 +215,8 @@ void __thiscall hknpDummyShape::setAabb(hknpDummyShape *this,hkAabb *param_1)
     return;
   }
   (this->m_aabb).m_min.m_quad = _Var1;
-  uVar5 = (param_1->m_max).m_quad.m128_u64[1];
-  (this->m_aabb).m_max.m_quad.m128_u64[0] = (param_1->m_max).m_quad.m128_u64[0];
+  uVar5 = (aabb->m_max).m_quad.m128_u64[1];
+  (this->m_aabb).m_max.m_quad.m128_u64[0] = (aabb->m_max).m_quad.m128_u64[0];
   (this->m_aabb).m_max.m_quad.m128_u64[1] = uVar5;
   *(undefined4 *)&this->field_0x20 = 0;
   hkSignal2<hknpShape_const_*,unsigned_char>::fire
@@ -227,7 +228,7 @@ void __thiscall hknpDummyShape::setAabb(hknpDummyShape *this,hkAabb *param_1)
 
 // 142F9A9A0  setSphere  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/dummy/hknpdummyshape.cpp:81)
 
-void __thiscall hknpDummyShape::setSphere(hknpDummyShape *this,hkVector4f *param_1,float param_2)
+void __thiscall hknpDummyShape::setSphere(hknpDummyShape *this,hkVector4f *position,float radius)
 
 {
   __m128 _Var1;
@@ -237,21 +238,21 @@ void __thiscall hknpDummyShape::setSphere(hknpDummyShape *this,hkVector4f *param
   
   auVar3 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
   auVar3 = vblendps_avx((undefined1  [16])0x0,auVar3,7);
-  _Var1 = param_1->m_quad;
+  _Var1 = position->m_quad;
   auVar2 = vcmpps_avx((undefined1  [16])_Var1,(undefined1  [16])(this->m_aabb).m_min.m_quad,0);
   auVar2 = vpand_avx(auVar2,auVar3);
   if ((auVar3 & ~auVar2) == (undefined1  [16])0x0) {
     auVar2 = vcmpps_avx((undefined1  [16])(this->m_aabb).m_max.m_quad,(undefined1  [16])_Var1,0);
     auVar2 = vpand_avx(auVar2,auVar3);
-    if (((auVar3 & ~auVar2) == (undefined1  [16])0x0) && (param_2 == *(float *)&this->field_0x20)) {
+    if (((auVar3 & ~auVar2) == (undefined1  [16])0x0) && (radius == *(float *)&this->field_0x20)) {
       return;
     }
   }
   (this->m_aabb).m_min.m_quad = _Var1;
-  uVar4 = (param_1->m_quad).m128_u64[1];
-  (this->m_aabb).m_max.m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar4 = (position->m_quad).m128_u64[1];
+  (this->m_aabb).m_max.m_quad.m128_u64[0] = (position->m_quad).m128_u64[0];
   (this->m_aabb).m_max.m_quad.m128_u64[1] = uVar4;
-  *(float *)&this->field_0x20 = param_2;
+  *(float *)&this->field_0x20 = radius;
   hkSignal2<hknpShape_const_*,unsigned_char>::fire
             ((hkSignal2<hknpShape_const_*,unsigned_char> *)&this->m_signals,(hknpShape *)this,'\x01'
             );
@@ -261,7 +262,8 @@ void __thiscall hknpDummyShape::setSphere(hknpDummyShape *this,hkVector4f *param
 
 // 142F9A690  calcAabb  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/dummy/hknpdummyshape.cpp:93)
 
-void __thiscall hknpDummyShape::calcAabb(hknpDummyShape *this,hkTransformf *param_1,hkAabb *param_2)
+void __thiscall
+hknpDummyShape::calcAabb(hknpDummyShape *this,hkTransformf *transform,hkAabb *aabbOut)
 
 {
   float fVar1;
@@ -271,21 +273,21 @@ void __thiscall hknpDummyShape::calcAabb(hknpDummyShape *this,hkTransformf *para
   float fVar5;
   undefined1 auVar6 [16];
   
-  hkAabbUtil::calcAabb(param_1,&this->m_aabb,param_2);
+  hkAabbUtil::calcAabb(transform,&this->m_aabb,aabbOut);
   fVar1 = *(float *)&this->field_0x20;
   auVar6._4_4_ = fVar1;
   auVar6._0_4_ = fVar1;
   auVar6._8_4_ = fVar1;
   auVar6._12_4_ = fVar1;
-  fVar3 = (param_2->m_max).m_quad.m128_f32[1];
-  fVar4 = (param_2->m_max).m_quad.m128_f32[2];
-  fVar5 = (param_2->m_max).m_quad.m128_f32[3];
-  _Var2.m128_f32 = (float  [4])vsubps_avx((param_2->m_min).m_quad,auVar6);
-  (param_2->m_max).m_quad.m128_f32[0] = fVar1 + (param_2->m_max).m_quad.m128_f32[0];
-  (param_2->m_max).m_quad.m128_f32[1] = fVar1 + fVar3;
-  (param_2->m_max).m_quad.m128_f32[2] = fVar1 + fVar4;
-  (param_2->m_max).m_quad.m128_f32[3] = fVar1 + fVar5;
-  (param_2->m_min).m_quad = _Var2;
+  fVar3 = (aabbOut->m_max).m_quad.m128_f32[1];
+  fVar4 = (aabbOut->m_max).m_quad.m128_f32[2];
+  fVar5 = (aabbOut->m_max).m_quad.m128_f32[3];
+  _Var2.m128_f32 = (float  [4])vsubps_avx((aabbOut->m_min).m_quad,auVar6);
+  (aabbOut->m_max).m_quad.m128_f32[0] = fVar1 + (aabbOut->m_max).m_quad.m128_f32[0];
+  (aabbOut->m_max).m_quad.m128_f32[1] = fVar1 + fVar3;
+  (aabbOut->m_max).m_quad.m128_f32[2] = fVar1 + fVar4;
+  (aabbOut->m_max).m_quad.m128_f32[3] = fVar1 + fVar5;
+  (aabbOut->m_min).m_quad = _Var2;
   return;
 }
 

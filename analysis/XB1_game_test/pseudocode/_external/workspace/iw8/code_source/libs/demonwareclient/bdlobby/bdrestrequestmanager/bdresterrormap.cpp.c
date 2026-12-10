@@ -3,20 +3,20 @@
 // 1436B3750  bdRESTErrorMap  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresterrormap.cpp:17)
 
 bdRESTErrorMap * __thiscall
-bdRESTErrorMap::bdRESTErrorMap(bdRESTErrorMap *this,bdEntry *param_1,uint param_2)
+bdRESTErrorMap::bdRESTErrorMap(bdRESTErrorMap *this,bdEntry *entries,uint length)
 
 {
-  bool bVar1;
+  bool expr;
   
-  this->m_entries = param_1;
-  this->m_length = param_2;
-  if ((param_1 == (bdEntry *)0x0) && (param_2 != 0)) {
-    bVar1 = false;
+  this->m_entries = entries;
+  this->m_length = length;
+  if ((entries == (bdEntry *)0x0) && (length != 0)) {
+    expr = false;
   }
   else {
-    bVar1 = true;
+    expr = true;
   }
-  bdHandleAssert(bVar1,"BD_NULL != entries || length == 0",
+  bdHandleAssert(expr,"BD_NULL != entries || length == 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresterrormap.cpp"
                  ,"bdRESTErrorMap::bdRESTErrorMap",0x12,"NULL entries must have a length of 0");
   return this;
@@ -44,7 +44,7 @@ bdEntry * __thiscall bdRESTErrorMap::end(bdRESTErrorMap *this)
 // 1436B37E0  errorNameToCode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresterrormap.cpp:32)
 
 bool __cdecl
-bdRESTErrorMap::errorNameToCode(bdRESTErrorMap *param_1,uint param_2,char *param_3,uint *param_4)
+bdRESTErrorMap::errorNameToCode(bdRESTErrorMap *maps,uint mapsCount,char *errName,uint *code)
 
 {
   char *_Str1;
@@ -63,20 +63,20 @@ bdRESTErrorMap::errorNameToCode(bdRESTErrorMap *param_1,uint param_2,char *param
   uVar3 = 0;
   local_res18 = false;
   uVar4 = uVar3;
-  if (param_3 != (char *)0x0) {
+  if (errName != (char *)0x0) {
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
     uVar4 = 0xffffffffffffffff;
     do {
       uVar4 = uVar4 + 1;
-    } while (param_3[uVar4] != '\0');
+    } while (errName[uVar4] != '\0');
   }
   local_58 = 0;
   uVar8 = uVar3;
-  if (param_1 != (bdRESTErrorMap *)0x0) {
-    while ((uint)uVar3 < param_2) {
-      pbVar7 = param_1 + uVar3;
+  if (maps != (bdRESTErrorMap *)0x0) {
+    while ((uint)uVar3 < mapsCount) {
+      pbVar7 = maps + uVar3;
       pbVar5 = pbVar7->m_entries;
       uVar6 = (uint)uVar3;
       if (pbVar5 != pbVar5 + pbVar7->m_length) {
@@ -90,9 +90,9 @@ bdRESTErrorMap::errorNameToCode(bdRESTErrorMap *param_1,uint param_2,char *param
             uVar3 = uVar3 + 1;
           } while (_Str1[uVar3] != '\0');
           if ((((uVar3 <= uVar4) && (uVar8 < uVar3)) &&
-              (iVar1 = strncmp(_Str1,param_3,(longlong)(int)uVar3), iVar1 == 0)) &&
-             ((uVar4 <= uVar3 || (param_3[uVar3] == ':')))) {
-            *param_4 = pbVar5->m_errCode;
+              (iVar1 = strncmp(_Str1,errName,(longlong)(int)uVar3), iVar1 == 0)) &&
+             ((uVar4 <= uVar3 || (errName[uVar3] == ':')))) {
+            *code = pbVar5->m_errCode;
             local_res18 = true;
             uVar8 = uVar3;
           }

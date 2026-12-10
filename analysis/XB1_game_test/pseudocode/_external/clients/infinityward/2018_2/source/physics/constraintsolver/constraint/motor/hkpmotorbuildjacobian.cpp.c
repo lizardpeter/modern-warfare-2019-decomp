@@ -3,8 +3,8 @@
 // 143A1DC30  hkCalcMotorData  (<external>/clients/infinityward/2018_2/source/physics/constraintsolver/constraint/motor/hkpmotorbuildjacobian.cpp:32)
 
 void __cdecl
-hkCalcMotorData(hkpConstraintMotor *param_1,hkpConstraintMotorInput *param_2,
-               hkpConstraintMotorOutput *param_3)
+hkCalcMotorData(hkpConstraintMotor *someMotor,hkpConstraintMotorInput *input,
+               hkpConstraintMotorOutput *output)
 
 {
   float fVar1;
@@ -21,12 +21,12 @@ hkCalcMotorData(hkpConstraintMotor *param_1,hkpConstraintMotorInput *param_2,
   undefined1 auVar12 [16];
   float fVar13;
   
-  cVar3 = (param_1->m_type).m_storage;
+  cVar3 = (someMotor->m_type).m_storage;
   if (cVar3 == '\x01') {
-    fVar11 = param_2->m_positionError;
-    fVar13 = param_2->m_stepInfo->m_frameDeltaTime;
-    fVar1 = fVar13 * *(float *)((longlong)&param_1[1]._padding_ + 4);
-    fVar13 = fVar11 * *(float *)&param_1[1]._padding_ * fVar13;
+    fVar11 = input->m_positionError;
+    fVar13 = input->m_stepInfo->m_frameDeltaTime;
+    fVar1 = fVar13 * *(float *)((longlong)&someMotor[1]._padding_ + 4);
+    fVar13 = fVar11 * *(float *)&someMotor[1]._padding_ * fVar13;
     fVar10 = fVar11 - fVar13;
     fVar5 = fVar11;
     if (fVar1 < ABS(fVar10)) {
@@ -38,11 +38,11 @@ hkCalcMotorData(hkpConstraintMotor *param_1,hkpConstraintMotorInput *param_2,
       auVar4 = vblendvps_avx(auVar8,ZEXT416((uint)fVar1),auVar4);
       fVar5 = fVar13 + auVar4._0_4_;
     }
-    fVar13 = (param_2->m_lastResults).m_internalSolverData;
+    fVar13 = (input->m_lastResults).m_internalSolverData;
     auVar4 = vmaxss_avx(ZEXT416((uint)fVar5),ZEXT416((uint)(-ABS(fVar11) - fVar13)));
     auVar4 = vminss_avx(auVar4,ZEXT416((uint)(ABS(fVar11) - fVar13)));
-    fVar11 = (auVar4._0_4_ + param_2->m_deltaTarget) * param_2->m_stepInfo->m_frameInvDeltaTime;
-    uVar2 = *(uint *)((longlong)&param_1[1]._padding_ + 4);
+    fVar11 = (auVar4._0_4_ + input->m_deltaTarget) * input->m_stepInfo->m_frameInvDeltaTime;
+    uVar2 = *(uint *)((longlong)&someMotor[1]._padding_ + 4);
     uVar6 = uVar2 ^ 0x80000000;
   }
   else {
@@ -53,47 +53,47 @@ hkCalcMotorData(hkpConstraintMotor *param_1,hkpConstraintMotorInput *param_2,
         }
                     /* WARNING: Could not recover jumptable at 0x000143a1dc7a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-        (*(code *)param_1[1]._padding_)(param_1);
+        (*(code *)someMotor[1]._padding_)(someMotor);
         return;
       }
-      fVar13 = param_2->m_positionError + param_2->m_deltaTarget;
-      fVar10 = 1.0 / *(float *)&param_2->_padding_;
+      fVar13 = input->m_positionError + input->m_deltaTarget;
+      fVar10 = 1.0 / *(float *)&input->_padding_;
       auVar12._0_12_ = ZEXT812(0);
       auVar12._12_4_ = 0;
       fVar11 = 0.0;
-      fVar1 = param_2->m_stepInfo->m_subStepDeltaTime;
-      uVar2 = *(uint *)((longlong)&param_1[1]._padding_ + 4);
-      auVar4 = vmaxss_avx(ZEXT416((uint)(fVar1 * *(float *)((longlong)&param_1[1]._padding_ + 4) *
+      fVar1 = input->m_stepInfo->m_subStepDeltaTime;
+      uVar2 = *(uint *)((longlong)&someMotor[1]._padding_ + 4);
+      auVar4 = vmaxss_avx(ZEXT416((uint)(fVar1 * *(float *)((longlong)&someMotor[1]._padding_ + 4) *
                                         fVar10)),auVar12);
-      uVar6 = (uint)param_1[1]._padding_;
-      auVar8 = vmaxss_avx(ZEXT416((uint)(fVar1 * *(float *)&param_1[1]._padding_ * fVar1 * fVar10)),
-                          auVar12);
+      uVar6 = (uint)someMotor[1]._padding_;
+      auVar8 = vmaxss_avx(ZEXT416((uint)(fVar1 * *(float *)&someMotor[1]._padding_ * fVar1 * fVar10)
+                                 ),auVar12);
       auVar4 = vminss_avx(auVar4,SUB6416(ZEXT464(0x3f800000),0));
       uVar9 = auVar4._0_4_;
       auVar4 = vminss_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0));
       uVar7 = auVar4._0_4_;
       goto LAB_143a1ddb3;
     }
-    if (*(char *)((longlong)&param_1[1]._padding_ + 4) == '\0') {
-      fVar11 = *(float *)&param_1[1]._padding_;
+    if (*(char *)((longlong)&someMotor[1]._padding_ + 4) == '\0') {
+      fVar11 = *(float *)&someMotor[1]._padding_;
     }
     else {
-      fVar11 = (param_2->m_positionError + param_2->m_deltaTarget) *
-               param_2->m_stepInfo->m_frameInvDeltaTime;
+      fVar11 = (input->m_positionError + input->m_deltaTarget) *
+               input->m_stepInfo->m_frameInvDeltaTime;
     }
-    fVar13 = (param_2->m_lastResults).m_internalSolverData;
-    uVar2 = *(uint *)((longlong)&param_1[1]._padding_ + 4);
-    uVar6 = (uint)param_1[1]._padding_;
+    fVar13 = (input->m_lastResults).m_internalSolverData;
+    uVar2 = *(uint *)((longlong)&someMotor[1]._padding_ + 4);
+    uVar6 = (uint)someMotor[1]._padding_;
   }
-  uVar9 = *(undefined4 *)((longlong)&param_1[1]._padding_ + 4);
-  uVar7 = (undefined4)param_1[1]._padding_;
+  uVar9 = *(undefined4 *)((longlong)&someMotor[1]._padding_ + 4);
+  uVar7 = (undefined4)someMotor[1]._padding_;
 LAB_143a1ddb3:
-  *(float *)&param_3->field_0x4 = fVar11;
-  *(float *)param_3 = fVar13;
-  *(uint *)&param_3->field_0x8 = uVar2;
-  *(uint *)&param_3->field_0xc = uVar6;
-  *(undefined4 *)&param_3->field_0x10 = uVar7;
-  *(undefined4 *)&param_3->field_0x14 = uVar9;
+  *(float *)&output->field_0x4 = fVar11;
+  *(float *)output = fVar13;
+  *(uint *)&output->field_0x8 = uVar2;
+  *(uint *)&output->field_0xc = uVar6;
+  *(undefined4 *)&output->field_0x10 = uVar7;
+  *(undefined4 *)&output->field_0x14 = uVar9;
   return;
 }
 
@@ -104,8 +104,8 @@ LAB_143a1ddb3:
 
 void __cdecl
 hk1dLinearVelocityMotorBeginJacobian
-          (hkVector4f *param_1,hkVector4f *param_2,hkpConstraintQueryIn *param_3,
-          hkp1Lin2AngJacobian *param_4,hkp1dBilateralConstraintStatus *param_5)
+          (hkVector4f *directionOfConstraint,hkVector4f *pivot,hkpConstraintQueryIn *in,
+          hkp1Lin2AngJacobian *jac,hkp1dBilateralConstraintStatus *statusOut)
 
 {
   undefined1 auVar1 [16];
@@ -128,14 +128,14 @@ hk1dLinearVelocityMotorBeginJacobian
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
   
-  phVar2 = param_3->m_bodyA;
-  phVar3 = param_3->m_bodyB;
-  auVar15 = vsubps_avx((undefined1  [16])param_2->m_quad,
-                       (undefined1  [16])(phVar2->m_scratch3).m_quad);
-  auVar10 = vsubps_avx((undefined1  [16])param_2->m_quad,
-                       (undefined1  [16])(phVar3->m_scratch3).m_quad);
+  phVar2 = in->m_bodyA;
+  phVar3 = in->m_bodyB;
+  auVar15 = vsubps_avx((undefined1  [16])pivot->m_quad,(undefined1  [16])(phVar2->m_scratch3).m_quad
+                      );
+  auVar10 = vsubps_avx((undefined1  [16])pivot->m_quad,(undefined1  [16])(phVar3->m_scratch3).m_quad
+                      );
   auVar14 = vshufps_avx(auVar15,auVar15,0xc9);
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(directionOfConstraint->m_quad).m128_f32;
   auVar16._0_4_ = auVar14._0_4_ * auVar1._0_4_;
   auVar16._4_4_ = auVar14._4_4_ * auVar1._4_4_;
   auVar16._8_4_ = auVar14._8_4_ * auVar1._8_4_;
@@ -151,7 +151,7 @@ hk1dLinearVelocityMotorBeginJacobian
   auVar13._4_4_ = auVar14._4_4_ * auVar10._4_4_;
   auVar13._8_4_ = auVar14._8_4_ * auVar10._8_4_;
   auVar13._12_4_ = auVar14._12_4_ * auVar10._12_4_;
-  *(undefined1 (*) [16])(param_4->m_linear0).m_quad.m128_f32 = auVar1;
+  *(undefined1 (*) [16])(jac->m_linear0).m_quad.m128_f32 = auVar1;
   auVar14 = vshufps_avx(auVar10,auVar10,0xc9);
   auVar17._0_4_ = auVar14._0_4_ * auVar1._0_4_;
   auVar17._4_4_ = auVar14._4_4_ * auVar1._4_4_;
@@ -222,7 +222,7 @@ hk1dLinearVelocityMotorBeginJacobian
   auVar1 = vhaddps_avx(auVar1,auVar1);
   auVar1 = vhaddps_avx(auVar1,auVar1);
   hVar4.m_quad = (__m128)vblendps_avx(auVar18,auVar1,8);
-  param_4->m_angular[1].m_quad = hVar4.m_quad;
+  jac->m_angular[1].m_quad = hVar4.m_quad;
   auVar14 = vrcpps_avx(auVar1);
   auVar15._0_4_ = auVar1._0_4_ * auVar14._0_4_;
   auVar15._4_4_ = auVar1._4_4_ * auVar14._4_4_;
@@ -235,8 +235,8 @@ hk1dLinearVelocityMotorBeginJacobian
   auVar11._8_4_ = auVar15._8_4_ * auVar14._8_4_ * auVar1._8_4_;
   auVar11._12_4_ = auVar15._12_4_ * auVar14._12_4_ * auVar1._12_4_;
   _Var5 = (__m128)vblendps_avx(auVar19,auVar11,8);
-  param_4->m_angular[0].m_quad = _Var5;
-  param_5->m_effMass = param_4->m_angular[0].m_quad.m128_f32[3];
+  jac->m_angular[0].m_quad = _Var5;
+  statusOut->m_effMass = jac->m_angular[0].m_quad.m128_f32[3];
   return;
 }
 
@@ -245,23 +245,22 @@ hk1dLinearVelocityMotorBeginJacobian
 
 void __cdecl
 hk1dLinearVelocityMotorCommitJacobian
-          (hkp1dConstraintMotorInfo *param_1,hkpConstraintQueryIn *param_2,
-          hkp1Lin2AngJacobian *param_3,hkpConstraintQueryOut *param_4)
+          (hkp1dConstraintMotorInfo *info,hkpConstraintQueryIn *in,hkp1Lin2AngJacobian *jac,
+          hkpConstraintQueryOut *out)
 
 {
   hkpJacobianSchema *phVar1;
   
-  (param_3->m_linear0).m_quad.m128_f32[3] =
-       *(float *)&param_2->field_0x8 * param_1->m_targetPosition;
-  phVar1 = param_4->m_jacobianSchemas;
+  (jac->m_linear0).m_quad.m128_f32[3] = *(float *)&in->field_0x8 * info->m_targetPosition;
+  phVar1 = out->m_jacobianSchemas;
   *(float *)phVar1 = *(float *)phVar1 + 1.1920929e-07;
   *phVar1 = (hkpJacobianSchema)0xa;
-  *(float *)(phVar1 + 0x30) = param_1->m_maxForce * *(float *)&param_2->field_0x4;
-  *(float *)(phVar1 + 0x34) = param_1->m_minForce * *(float *)&param_2->field_0x4;
-  *(float *)(phVar1 + 0x38) = param_1->m_targetVelocity;
-  *(float *)(phVar1 + 0x3c) = param_1->m_tau;
-  *(float *)(phVar1 + 0x40) = param_1->m_damping;
-  param_4->m_jacobianSchemas = phVar1 + 0x50;
+  *(float *)(phVar1 + 0x30) = info->m_maxForce * *(float *)&in->field_0x4;
+  *(float *)(phVar1 + 0x34) = info->m_minForce * *(float *)&in->field_0x4;
+  *(float *)(phVar1 + 0x38) = info->m_targetVelocity;
+  *(float *)(phVar1 + 0x3c) = info->m_tau;
+  *(float *)(phVar1 + 0x40) = info->m_damping;
+  out->m_jacobianSchemas = phVar1 + 0x50;
   return;
 }
 

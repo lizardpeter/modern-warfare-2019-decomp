@@ -65,30 +65,31 @@ void __cdecl CL_UIWeapon_Shutdown(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_SetWeapon(LocalClientNum_t param_1,uint param_2,char *param_3)
+void __cdecl
+CL_UIWeapon_SetWeapon(LocalClientNum_t localClientNum,uint weaponIndex,char *weaponName)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x3d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x3e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  if (param_3 == (char *)0x0) {
+  if (weaponName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"(weaponName)","%s");
   }
-  Core_strcpy(s_weaponData[(int)param_1][param_2].weaponName,0x200,param_3);
-  s_weaponData[(int)param_1][param_2].weaponIsWristwatch = false;
-  CL_UIWeapon_ClearPlayVFX(s_weaponData[(int)param_1] + param_2);
+  Core_strcpy(s_weaponData[(int)localClientNum][weaponIndex].weaponName,0x200,weaponName);
+  s_weaponData[(int)localClientNum][weaponIndex].weaponIsWristwatch = false;
+  CL_UIWeapon_ClearPlayVFX(s_weaponData[(int)localClientNum] + weaponIndex);
   return;
 }
 
@@ -97,23 +98,23 @@ void __cdecl CL_UIWeapon_SetWeapon(LocalClientNum_t param_1,uint param_2,char *p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl CL_UIWeapon_GetWeapon(LocalClientNum_t param_1,uint param_2)
+char * __cdecl CL_UIWeapon_GetWeapon(LocalClientNum_t localClientNum,uint weaponIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  return s_weaponData[(int)param_1][param_2].weaponName;
+  return s_weaponData[(int)localClientNum][weaponIndex].weaponName;
 }
 
 
@@ -121,25 +122,26 @@ char * __cdecl CL_UIWeapon_GetWeapon(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_SetOriginOffset(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl
+CL_UIWeapon_SetOriginOffset(LocalClientNum_t localClientNum,uint weaponIndex,vec3_t *offset)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  s_weaponData[(int)param_1][param_2].weaponOriginOffset.v[0] = param_3->v[0];
-  s_weaponData[(int)param_1][param_2].weaponOriginOffset.v[1] = param_3->v[1];
-  s_weaponData[(int)param_1][param_2].weaponOriginOffset.v[2] = param_3->v[2];
+  s_weaponData[(int)localClientNum][weaponIndex].weaponOriginOffset.v[0] = offset->v[0];
+  s_weaponData[(int)localClientNum][weaponIndex].weaponOriginOffset.v[1] = offset->v[1];
+  s_weaponData[(int)localClientNum][weaponIndex].weaponOriginOffset.v[2] = offset->v[2];
   return;
 }
 
@@ -148,25 +150,26 @@ void __cdecl CL_UIWeapon_SetOriginOffset(LocalClientNum_t param_1,uint param_2,v
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_GetOriginOffset(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl
+CL_UIWeapon_GetOriginOffset(LocalClientNum_t localClientNum,uint weaponIndex,vec3_t *outOffset)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  param_3->v[0] = s_weaponData[(int)param_1][param_2].weaponOriginOffset.v[0];
-  param_3->v[1] = s_weaponData[(int)param_1][param_2].weaponOriginOffset.v[1];
-  param_3->v[2] = s_weaponData[(int)param_1][param_2].weaponOriginOffset.v[2];
+  outOffset->v[0] = s_weaponData[(int)localClientNum][weaponIndex].weaponOriginOffset.v[0];
+  outOffset->v[1] = s_weaponData[(int)localClientNum][weaponIndex].weaponOriginOffset.v[1];
+  outOffset->v[2] = s_weaponData[(int)localClientNum][weaponIndex].weaponOriginOffset.v[2];
   return;
 }
 
@@ -175,25 +178,26 @@ void __cdecl CL_UIWeapon_GetOriginOffset(LocalClientNum_t param_1,uint param_2,v
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_SetAngleOffset(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl
+CL_UIWeapon_SetAngleOffset(LocalClientNum_t localClientNum,uint weaponIndex,vec3_t *offset)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  s_weaponData[(int)param_1][param_2].weaponAngleOffset.v[0] = param_3->v[0];
-  s_weaponData[(int)param_1][param_2].weaponAngleOffset.v[1] = param_3->v[1];
-  s_weaponData[(int)param_1][param_2].weaponAngleOffset.v[2] = param_3->v[2];
+  s_weaponData[(int)localClientNum][weaponIndex].weaponAngleOffset.v[0] = offset->v[0];
+  s_weaponData[(int)localClientNum][weaponIndex].weaponAngleOffset.v[1] = offset->v[1];
+  s_weaponData[(int)localClientNum][weaponIndex].weaponAngleOffset.v[2] = offset->v[2];
   return;
 }
 
@@ -202,25 +206,26 @@ void __cdecl CL_UIWeapon_SetAngleOffset(LocalClientNum_t param_1,uint param_2,ve
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_GetAngleOffset(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl
+CL_UIWeapon_GetAngleOffset(LocalClientNum_t localClientNum,uint weaponIndex,vec3_t *outOffset)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  param_3->v[0] = s_weaponData[(int)param_1][param_2].weaponAngleOffset.v[0];
-  param_3->v[1] = s_weaponData[(int)param_1][param_2].weaponAngleOffset.v[1];
-  param_3->v[2] = s_weaponData[(int)param_1][param_2].weaponAngleOffset.v[2];
+  outOffset->v[0] = s_weaponData[(int)localClientNum][weaponIndex].weaponAngleOffset.v[0];
+  outOffset->v[1] = s_weaponData[(int)localClientNum][weaponIndex].weaponAngleOffset.v[1];
+  outOffset->v[2] = s_weaponData[(int)localClientNum][weaponIndex].weaponAngleOffset.v[2];
   return;
 }
 
@@ -229,25 +234,26 @@ void __cdecl CL_UIWeapon_GetAngleOffset(LocalClientNum_t param_1,uint param_2,ve
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_SetAngleOffsetGoal(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl
+CL_UIWeapon_SetAngleOffsetGoal(LocalClientNum_t localClientNum,uint weaponIndex,vec3_t *goal)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  s_weaponData[(int)param_1][param_2].weaponAngleOffsetGoal.v[0] = param_3->v[0];
-  s_weaponData[(int)param_1][param_2].weaponAngleOffsetGoal.v[1] = param_3->v[1];
-  s_weaponData[(int)param_1][param_2].weaponAngleOffsetGoal.v[2] = param_3->v[2];
+  s_weaponData[(int)localClientNum][weaponIndex].weaponAngleOffsetGoal.v[0] = goal->v[0];
+  s_weaponData[(int)localClientNum][weaponIndex].weaponAngleOffsetGoal.v[1] = goal->v[1];
+  s_weaponData[(int)localClientNum][weaponIndex].weaponAngleOffsetGoal.v[2] = goal->v[2];
   return;
 }
 
@@ -256,25 +262,26 @@ void __cdecl CL_UIWeapon_SetAngleOffsetGoal(LocalClientNum_t param_1,uint param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_GetAngleOffsetGoal(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl
+CL_UIWeapon_GetAngleOffsetGoal(LocalClientNum_t localClientNum,uint weaponIndex,vec3_t *outGoal)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  param_3->v[0] = s_weaponData[(int)param_1][param_2].weaponAngleOffsetGoal.v[0];
-  param_3->v[1] = s_weaponData[(int)param_1][param_2].weaponAngleOffsetGoal.v[1];
-  param_3->v[2] = s_weaponData[(int)param_1][param_2].weaponAngleOffsetGoal.v[2];
+  outGoal->v[0] = s_weaponData[(int)localClientNum][weaponIndex].weaponAngleOffsetGoal.v[0];
+  outGoal->v[1] = s_weaponData[(int)localClientNum][weaponIndex].weaponAngleOffsetGoal.v[1];
+  outGoal->v[2] = s_weaponData[(int)localClientNum][weaponIndex].weaponAngleOffsetGoal.v[2];
   return;
 }
 
@@ -283,25 +290,26 @@ void __cdecl CL_UIWeapon_GetAngleOffsetGoal(LocalClientNum_t param_1,uint param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_SetRotationCenter(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl
+CL_UIWeapon_SetRotationCenter(LocalClientNum_t localClientNum,uint weaponIndex,vec3_t *center)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  s_weaponData[(int)param_1][param_2].weaponRotationCenter.v[0] = param_3->v[0];
-  s_weaponData[(int)param_1][param_2].weaponRotationCenter.v[1] = param_3->v[1];
-  s_weaponData[(int)param_1][param_2].weaponRotationCenter.v[2] = param_3->v[2];
+  s_weaponData[(int)localClientNum][weaponIndex].weaponRotationCenter.v[0] = center->v[0];
+  s_weaponData[(int)localClientNum][weaponIndex].weaponRotationCenter.v[1] = center->v[1];
+  s_weaponData[(int)localClientNum][weaponIndex].weaponRotationCenter.v[2] = center->v[2];
   return;
 }
 
@@ -310,25 +318,26 @@ void __cdecl CL_UIWeapon_SetRotationCenter(LocalClientNum_t param_1,uint param_2
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_GetRotationCenter(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl
+CL_UIWeapon_GetRotationCenter(LocalClientNum_t localClientNum,uint weaponIndex,vec3_t *outOffset)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  param_3->v[0] = s_weaponData[(int)param_1][param_2].weaponRotationCenter.v[0];
-  param_3->v[1] = s_weaponData[(int)param_1][param_2].weaponRotationCenter.v[1];
-  param_3->v[2] = s_weaponData[(int)param_1][param_2].weaponRotationCenter.v[2];
+  outOffset->v[0] = s_weaponData[(int)localClientNum][weaponIndex].weaponRotationCenter.v[0];
+  outOffset->v[1] = s_weaponData[(int)localClientNum][weaponIndex].weaponRotationCenter.v[1];
+  outOffset->v[2] = s_weaponData[(int)localClientNum][weaponIndex].weaponRotationCenter.v[2];
   return;
 }
 
@@ -337,23 +346,24 @@ void __cdecl CL_UIWeapon_GetRotationCenter(LocalClientNum_t param_1,uint param_2
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_SetVisible(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl CL_UIWeapon_SetVisible(LocalClientNum_t localClientNum,uint weaponIndex,bool isVisible)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_1 * 0x32 + (ulonglong)param_2) * 0x248 + 0x150b57210) = !param_3;
+  *(bool *)(((longlong)(int)localClientNum * 0x32 + (ulonglong)weaponIndex) * 0x248 + 0x150b57210) =
+       !isVisible;
   return;
 }
 
@@ -362,23 +372,23 @@ void __cdecl CL_UIWeapon_SetVisible(LocalClientNum_t param_1,uint param_2,bool p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_UIWeapon_GetVisible(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CL_UIWeapon_GetVisible(LocalClientNum_t localClientNum,uint weaponIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  return s_weaponData[(int)param_1][param_2].weaponIsHidden == false;
+  return s_weaponData[(int)localClientNum][weaponIndex].weaponIsHidden == false;
 }
 
 
@@ -386,23 +396,25 @@ bool __cdecl CL_UIWeapon_GetVisible(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_SetIsWristwatch(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl
+CL_UIWeapon_SetIsWristwatch(LocalClientNum_t localClientNum,uint weaponIndex,bool isWristwatch)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xb1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_1 * 0x32 + (ulonglong)param_2) * 0x248 + 0x150b57211) = param_3;
+  *(bool *)(((longlong)(int)localClientNum * 0x32 + (ulonglong)weaponIndex) * 0x248 + 0x150b57211) =
+       isWristwatch;
   return;
 }
 
@@ -411,23 +423,23 @@ void __cdecl CL_UIWeapon_SetIsWristwatch(LocalClientNum_t param_1,uint param_2,b
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_UIWeapon_GetIsWristwatch(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CL_UIWeapon_GetIsWristwatch(LocalClientNum_t localClientNum,uint weaponIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  return s_weaponData[(int)param_1][param_2].weaponIsWristwatch;
+  return s_weaponData[(int)localClientNum][weaponIndex].weaponIsWristwatch;
 }
 
 
@@ -435,23 +447,25 @@ bool __cdecl CL_UIWeapon_GetIsWristwatch(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_SetIsViewModel(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl
+CL_UIWeapon_SetIsViewModel(LocalClientNum_t localClientNum,uint weaponIndex,bool isViewModel)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xc2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xc3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_1 * 0x32 + (ulonglong)param_2) * 0x248 + 0x150b57212) = !param_3;
+  *(bool *)(((longlong)(int)localClientNum * 0x32 + (ulonglong)weaponIndex) * 0x248 + 0x150b57212) =
+       !isViewModel;
   return;
 }
 
@@ -460,23 +474,23 @@ void __cdecl CL_UIWeapon_SetIsViewModel(LocalClientNum_t param_1,uint param_2,bo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_UIWeapon_GetIsViewModel(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CL_UIWeapon_GetIsViewModel(LocalClientNum_t localClientNum,uint weaponIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  return s_weaponData[(int)param_1][param_2].weaponIsWorldModel == false;
+  return s_weaponData[(int)localClientNum][weaponIndex].weaponIsWorldModel == false;
 }
 
 
@@ -484,23 +498,25 @@ bool __cdecl CL_UIWeapon_GetIsViewModel(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_SetAllowDefault(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl
+CL_UIWeapon_SetAllowDefault(LocalClientNum_t localClientNum,uint weaponIndex,bool allowDefault)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_1 * 0x32 + (ulonglong)param_2) * 0x248 + 0x150b57213) = param_3;
+  *(bool *)(((longlong)(int)localClientNum * 0x32 + (ulonglong)weaponIndex) * 0x248 + 0x150b57213) =
+       allowDefault;
   return;
 }
 
@@ -509,23 +525,23 @@ void __cdecl CL_UIWeapon_SetAllowDefault(LocalClientNum_t param_1,uint param_2,b
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_UIWeapon_GetAllowDefault(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CL_UIWeapon_GetAllowDefault(LocalClientNum_t localClientNum,uint weaponIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  return s_weaponData[(int)param_1][param_2].weaponAllowDefault;
+  return s_weaponData[(int)localClientNum][weaponIndex].weaponAllowDefault;
 }
 
 
@@ -533,23 +549,25 @@ bool __cdecl CL_UIWeapon_GetAllowDefault(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_SetShowDanglyBits(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl
+CL_UIWeapon_SetShowDanglyBits(LocalClientNum_t localClientNum,uint weaponIndex,bool showDanglyBits)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xe6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_1 * 0x32 + (ulonglong)param_2) * 0x248 + 0x150b57214) = param_3;
+  *(bool *)(((longlong)(int)localClientNum * 0x32 + (ulonglong)weaponIndex) * 0x248 + 0x150b57214) =
+       showDanglyBits;
   return;
 }
 
@@ -558,23 +576,23 @@ void __cdecl CL_UIWeapon_SetShowDanglyBits(LocalClientNum_t param_1,uint param_2
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_UIWeapon_GetShowDanglyBits(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CL_UIWeapon_GetShowDanglyBits(LocalClientNum_t localClientNum,uint weaponIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xf0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  return s_weaponData[(int)param_1][param_2].weaponShowDanglyBits;
+  return s_weaponData[(int)localClientNum][weaponIndex].weaponShowDanglyBits;
 }
 
 
@@ -582,23 +600,24 @@ bool __cdecl CL_UIWeapon_GetShowDanglyBits(LocalClientNum_t param_1,uint param_2
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_SetEntityNum(LocalClientNum_t param_1,uint param_2,short param_3)
+void __cdecl
+CL_UIWeapon_SetEntityNum(LocalClientNum_t localClientNum,uint weaponIndex,short entityNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xf8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  s_weaponData[(int)param_1][param_2].entityNum = param_3;
+  s_weaponData[(int)localClientNum][weaponIndex].entityNum = entityNum;
   return;
 }
 
@@ -607,23 +626,23 @@ void __cdecl CL_UIWeapon_SetEntityNum(LocalClientNum_t param_1,uint param_2,shor
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-short __cdecl CL_UIWeapon_GetEntityNum(LocalClientNum_t param_1,uint param_2)
+short __cdecl CL_UIWeapon_GetEntityNum(LocalClientNum_t localClientNum,uint weaponIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x102,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  return s_weaponData[(int)param_1][param_2].entityNum;
+  return s_weaponData[(int)localClientNum][weaponIndex].entityNum;
 }
 
 
@@ -633,7 +652,7 @@ short __cdecl CL_UIWeapon_GetEntityNum(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_UIWeapon_GetLoaded(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CL_UIWeapon_GetLoaded(LocalClientNum_t localClientNum,uint weaponIndex)
 
 {
   bool bVar1;
@@ -644,24 +663,25 @@ bool __cdecl CL_UIWeapon_GetLoaded(LocalClientNum_t param_1,uint param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  if (s_weaponData[(int)param_1][param_2].weaponName[0] == '\0') {
+  if (s_weaponData[(int)localClientNum][weaponIndex].weaponName[0] == '\0') {
     bVar1 = true;
   }
   else {
-    pWVar2 = CG_Weapons_GetWeaponForName(&local_b8,s_weaponData[(int)param_1][param_2].weaponName);
+    pWVar2 = CG_Weapons_GetWeaponForName
+                       (&local_b8,s_weaponData[(int)localClientNum][weaponIndex].weaponName);
     local_78.weaponIdx = pWVar2->weaponIdx;
     local_78.stickerIndices[0] = pWVar2->stickerIndices[0];
     local_78.stickerIndices[1] = pWVar2->stickerIndices[1];
@@ -679,14 +699,14 @@ bool __cdecl CL_UIWeapon_GetLoaded(LocalClientNum_t param_1,uint param_2)
     local_78.weaponLootId = pWVar2->weaponLootId;
     local_78.scopeVariation = pWVar2->scopeVariation;
     local_78.visualAttachmentHighAddr = pWVar2->visualAttachmentHighAddr;
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x11c,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (0x31 < param_2) {
+    if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x11d,
                          ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
@@ -696,21 +716,21 @@ bool __cdecl CL_UIWeapon_GetLoaded(LocalClientNum_t param_1,uint param_2)
       bVar1 = false;
     }
     else {
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xcb,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (0x31 < param_2) {
+      if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xcc,
                            ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                            "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
       }
-      if (s_weaponData[(int)param_1][param_2].weaponIsWorldModel == false) {
-        bVar1 = CL_Streaming_IsWeaponViewRequestLoaded(param_1,&local_78);
+      if (s_weaponData[(int)localClientNum][weaponIndex].weaponIsWorldModel == false) {
+        bVar1 = CL_Streaming_IsWeaponViewRequestLoaded(localClientNum,&local_78);
       }
       else {
         bVar1 = CL_Streaming_IsWeaponWorldRequestLoaded(&local_78);
@@ -725,46 +745,47 @@ bool __cdecl CL_UIWeapon_GetLoaded(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_UIWeapon_GetWeaponLoaded(LocalClientNum_t param_1,uint param_2,Weapon *param_3)
+bool __cdecl
+CL_UIWeapon_GetWeaponLoaded(LocalClientNum_t localClientNum,uint weaponIndex,Weapon *weapon)
 
 {
   bool bVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x11d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  if (param_3->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
     bVar1 = false;
   }
   else {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xcb,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (0x31 < param_2) {
+    if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0xcc,
                          ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                          "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
     }
-    if (s_weaponData[(int)param_1][param_2].weaponIsWorldModel == false) {
-      bVar1 = CL_Streaming_IsWeaponViewRequestLoaded(param_1,param_3);
+    if (s_weaponData[(int)localClientNum][weaponIndex].weaponIsWorldModel == false) {
+      bVar1 = CL_Streaming_IsWeaponViewRequestLoaded(localClientNum,weapon);
     }
     else {
-      bVar1 = CL_Streaming_IsWeaponWorldRequestLoaded(param_3);
+      bVar1 = CL_Streaming_IsWeaponWorldRequestLoaded(weapon);
     }
   }
   return bVar1;
@@ -775,23 +796,23 @@ bool __cdecl CL_UIWeapon_GetWeaponLoaded(LocalClientNum_t param_1,uint param_2,W
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_UIWeapon_GetCollisionPlaneEnabled(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CL_UIWeapon_GetCollisionPlaneEnabled(LocalClientNum_t localClientNum,uint weaponIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",300,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x12d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  return s_weaponData[(int)param_1][param_2].weaponCollisionPlaneEnabled;
+  return s_weaponData[(int)localClientNum][weaponIndex].weaponCollisionPlaneEnabled;
 }
 
 
@@ -800,23 +821,25 @@ bool __cdecl CL_UIWeapon_GetCollisionPlaneEnabled(LocalClientNum_t param_1,uint 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_UIWeapon_SetCollisionPlaneEnabled(LocalClientNum_t param_1,uint param_2,bool param_3)
+CL_UIWeapon_SetCollisionPlaneEnabled
+          (LocalClientNum_t localClientNum,uint weaponIndex,bool collisionPlaneEnabled)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x135,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x136,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_1 * 0x32 + (ulonglong)param_2) * 0x248 + 0x150b57215) = param_3;
+  *(bool *)(((longlong)(int)localClientNum * 0x32 + (ulonglong)weaponIndex) * 0x248 + 0x150b57215) =
+       collisionPlaneEnabled;
   return;
 }
 
@@ -825,23 +848,23 @@ CL_UIWeapon_SetCollisionPlaneEnabled(LocalClientNum_t param_1,uint param_2,bool 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_UIWeapon_GetResetDynBones(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CL_UIWeapon_GetResetDynBones(LocalClientNum_t localClientNum,uint weaponIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x13d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x13e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  return s_weaponData[(int)param_1][param_2].weaponResetDynBones;
+  return s_weaponData[(int)localClientNum][weaponIndex].weaponResetDynBones;
 }
 
 
@@ -849,23 +872,25 @@ bool __cdecl CL_UIWeapon_GetResetDynBones(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_SetResetDynBones(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl
+CL_UIWeapon_SetResetDynBones(LocalClientNum_t localClientNum,uint weaponIndex,bool resetDynBones)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x146,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x147,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_1 * 0x32 + (ulonglong)param_2) * 0x248 + 0x150b57216) = param_3;
+  *(bool *)(((longlong)(int)localClientNum * 0x32 + (ulonglong)weaponIndex) * 0x248 + 0x150b57216) =
+       resetDynBones;
   return;
 }
 
@@ -875,23 +900,24 @@ void __cdecl CL_UIWeapon_SetResetDynBones(LocalClientNum_t param_1,uint param_2,
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_UIWeapon_SetCollisionPlaneHeightOffset(LocalClientNum_t param_1,uint param_2,float param_3)
+CL_UIWeapon_SetCollisionPlaneHeightOffset
+          (LocalClientNum_t localClientNum,uint weaponIndex,float offset)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x14f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x150,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  s_weaponData[(int)param_1][param_2].weaponCollisionPlaneHeightOffset = param_3;
+  s_weaponData[(int)localClientNum][weaponIndex].weaponCollisionPlaneHeightOffset = offset;
   return;
 }
 
@@ -900,23 +926,24 @@ CL_UIWeapon_SetCollisionPlaneHeightOffset(LocalClientNum_t param_1,uint param_2,
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl CL_UIWeapon_GetCollisionPlaneHeightOffset(LocalClientNum_t param_1,uint param_2)
+float __cdecl
+CL_UIWeapon_GetCollisionPlaneHeightOffset(LocalClientNum_t localClientNum,uint weaponIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  return s_weaponData[(int)param_1][param_2].weaponCollisionPlaneHeightOffset;
+  return s_weaponData[(int)localClientNum][weaponIndex].weaponCollisionPlaneHeightOffset;
 }
 
 
@@ -938,45 +965,46 @@ float __cdecl CL_UIWeapon_GetCollisionPlaneHeightOffset(LocalClientNum_t param_1
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __cdecl CL_UIWeapon_PlayVFX(LocalClientNum_t param_1,uint param_2,char *param_3,char *param_4)
+bool __cdecl
+CL_UIWeapon_PlayVFX(LocalClientNum_t localClientNum,uint weaponIndex,char *vfxName,char *tagName)
 
 {
   bool bVar1;
   scr_string_t sVar2;
   FXRegisteredDef local_res18 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x161,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x162,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  if (param_3 == (char *)0x0) {
+  if (vfxName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x163,
                        ASSERT_TYPE_ASSERT,"(vfxName)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (tagName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(tagName)","%s");
   }
-  CL_UIWeapon_ClearPlayVFX(s_weaponData[(int)param_1] + param_2);
+  CL_UIWeapon_ClearPlayVFX(s_weaponData[(int)localClientNum] + weaponIndex);
   local_res18[0].m_particleSystemDef = (ParticleSystemDef *)0x0;
-  FX_LoadEffect(param_3,local_res18);
+  FX_LoadEffect(vfxName,local_res18);
   if (local_res18[0].m_particleSystemDef == (ParticleSystemDef *)0x0) {
     bVar1 = false;
   }
   else {
-    sVar2 = SL_GetString(param_3,0);
-    s_weaponData[(int)param_1][param_2].weaponVfxName = sVar2;
+    sVar2 = SL_GetString(vfxName,0);
+    s_weaponData[(int)localClientNum][weaponIndex].weaponVfxName = sVar2;
     if (sVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x175,
@@ -984,8 +1012,8 @@ bool __cdecl CL_UIWeapon_PlayVFX(LocalClientNum_t param_1,uint param_2,char *par
                          "(weaponInfo->weaponVfxName != ( static_cast< scr_string_t >( 0 ) ))","%s")
       ;
     }
-    sVar2 = SL_GetString(param_4,0);
-    s_weaponData[(int)param_1][param_2].weaponVfxTag = sVar2;
+    sVar2 = SL_GetString(tagName,0);
+    s_weaponData[(int)localClientNum][weaponIndex].weaponVfxTag = sVar2;
     if (sVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x177,
@@ -1004,45 +1032,46 @@ bool __cdecl CL_UIWeapon_PlayVFX(LocalClientNum_t param_1,uint param_2,char *par
 
 void __cdecl
 CL_UIWeapon_GetPlayVFX
-          (LocalClientNum_t param_1,uint param_2,scr_string_t *param_3,scr_string_t *param_4)
+          (LocalClientNum_t localClientNum,uint weaponIndex,scr_string_t *outVfxName,
+          scr_string_t *outTagName)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x180,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  *param_3 = s_weaponData[(int)param_1][param_2].weaponVfxName;
-  *param_4 = s_weaponData[(int)param_1][param_2].weaponVfxTag;
+  *outVfxName = s_weaponData[(int)localClientNum][weaponIndex].weaponVfxName;
+  *outTagName = s_weaponData[(int)localClientNum][weaponIndex].weaponVfxTag;
   return;
 }
 
 
 // 141A52690  CL_UIWeapon_ClearPlayVFX  (client/cl_ui_weapon.cpp:393)
 
-void __cdecl CL_UIWeapon_ClearPlayVFX(UIWeaponInfo *param_1)
+void __cdecl CL_UIWeapon_ClearPlayVFX(UIWeaponInfo *info)
 
 {
-  if (param_1 == (UIWeaponInfo *)0x0) {
+  if (info == (UIWeaponInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x18a,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if (param_1->weaponVfxName != 0) {
-    SL_RemoveRefToString(param_1->weaponVfxName);
-    param_1->weaponVfxName = 0;
+  if (info->weaponVfxName != 0) {
+    SL_RemoveRefToString(info->weaponVfxName);
+    info->weaponVfxName = 0;
   }
-  if (param_1->weaponVfxTag != 0) {
-    SL_RemoveRefToString(param_1->weaponVfxTag);
-    param_1->weaponVfxTag = 0;
+  if (info->weaponVfxTag != 0) {
+    SL_RemoveRefToString(info->weaponVfxTag);
+    info->weaponVfxTag = 0;
   }
   return;
 }
@@ -1052,23 +1081,23 @@ void __cdecl CL_UIWeapon_ClearPlayVFX(UIWeaponInfo *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UIWeapon_ClearPlayVFX(LocalClientNum_t param_1,uint param_2)
+void __cdecl CL_UIWeapon_ClearPlayVFX(LocalClientNum_t localClientNum,uint weaponIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x19c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x31 < param_2) {
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_weapon.cpp",0x19d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  CL_UIWeapon_ClearPlayVFX(s_weaponData[(int)param_1] + param_2);
+  CL_UIWeapon_ClearPlayVFX(s_weaponData[(int)localClientNum] + weaponIndex);
   return;
 }
 

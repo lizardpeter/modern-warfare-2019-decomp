@@ -4,12 +4,13 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdStreamingTask * __thiscall bdStreamingTask::bdStreamingTask(bdStreamingTask *this,bool param_1)
+bdStreamingTask * __thiscall
+bdStreamingTask::bdStreamingTask(bdStreamingTask *this,bool failOnPartialError)
 
 {
   bdRemoteTask::bdRemoteTask((bdRemoteTask *)this);
   this->_padding_ = (longlong)&_vftable_;
-  this->m_failOnPartialError = param_1;
+  this->m_failOnPartialError = failOnPartialError;
   this->m_partsFailed = 0;
   bdStopwatch::bdStopwatch(&this->m_streamingTimer);
   this->m_streamingTimeout = 0.0;
@@ -80,20 +81,20 @@ float __thiscall bdStreamingTask::getStreamingTimeout(bdStreamingTask *this)
 
 // 1436B98F0  setStreamingTimeout  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdremotetaskmanager/bdstreamingtask.cpp:54)
 
-void __thiscall bdStreamingTask::setStreamingTimeout(bdStreamingTask *this,float param_1)
+void __thiscall bdStreamingTask::setStreamingTimeout(bdStreamingTask *this,float timeout)
 
 {
-  this->m_streamingTimeout = param_1;
+  this->m_streamingTimeout = timeout;
   return;
 }
 
 
 // 1436B98E0  setFailBehavior  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdremotetaskmanager/bdstreamingtask.cpp:59)
 
-void __thiscall bdStreamingTask::setFailBehavior(bdStreamingTask *this,bool param_1)
+void __thiscall bdStreamingTask::setFailBehavior(bdStreamingTask *this,bool failOnPartialError)
 
 {
-  this->m_failOnPartialError = param_1;
+  this->m_failOnPartialError = failOnPartialError;
   return;
 }
 
@@ -101,7 +102,7 @@ void __thiscall bdStreamingTask::setFailBehavior(bdStreamingTask *this,bool para
 // 1436B95F0  handleAsyncTaskReply  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdremotetaskmanager/bdstreamingtask.cpp:64)
 
 void __thiscall
-bdStreamingTask::handleAsyncTaskReply(bdStreamingTask *this,bdReference<bdByteBuffer> param_1)
+bdStreamingTask::handleAsyncTaskReply(bdStreamingTask *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -116,12 +117,12 @@ bdStreamingTask::handleAsyncTaskReply(bdStreamingTask *this,bdReference<bdByteBu
   longlong local_res18 [2];
   
   local_res8[0] = 4;
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bdLogMessage(BD_LOG_INFO,"info/","streaming task",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdstreamingtask.cpp"
                ,"bdStreamingTask::handleAsyncTaskReply",0x44,
                "Received asynchronous task reply (transaction ID: %I64u).");
-  bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res8);
+  bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res8);
   if (!bVar5) {
     *(undefined4 *)&this->_padding_ = 4;
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 3;
@@ -134,7 +135,7 @@ bdStreamingTask::handleAsyncTaskReply(bdStreamingTask *this,bdReference<bdByteBu
   bdStopwatch::start(&this->m_streamingTimer);
   if (local_res8[0] == 0) {
     pcVar3 = *(code **)(this->_padding_ + 0x28);
-    local_res18[0] = (param_1.m_ptr)->_padding_;
+    local_res18[0] = (buffer.m_ptr)->_padding_;
     if (local_res18[0] != 0) {
       LOCK();
       *(int *)(local_res18[0] + 8) = *(int *)(local_res18[0] + 8) + 1;
@@ -183,18 +184,18 @@ LAB_1436b96ce:
                  "Remote task failed (transaction ID: %I64u, error code: %u).");
   }
 LAB_1436b980f:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -204,7 +205,7 @@ LAB_1436b980f:
 // 1436B9250  deserializeTaskReply  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdremotetaskmanager/bdstreamingtask.cpp:121)
 
 bool __thiscall
-bdStreamingTask::deserializeTaskReply(bdStreamingTask *this,bdReference<bdByteBuffer> param_1)
+bdStreamingTask::deserializeTaskReply(bdStreamingTask *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -223,10 +224,10 @@ bdStreamingTask::deserializeTaskReply(bdStreamingTask *this,bdReference<bdByteBu
   local_40[1] = 0xfffffffffffffffe;
   local_res18[0] = 0;
   local_res20[0] = 0;
-  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18);
+  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res18);
   if ((bVar4) &&
-     (bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res20),
-     bVar4)) {
+     (bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res20), bVar4
+     )) {
     bVar4 = true;
     if (local_res20[0] != 0) {
       *(uint *)&this->_padding_ = local_res20[0];
@@ -241,7 +242,7 @@ bdStreamingTask::deserializeTaskReply(bdStreamingTask *this,bdReference<bdByteBu
           if (*(uint *)((longlong)&this->_padding_ + 4) <= uVar2) break;
           puVar7 = (undefined8 *)((ulonglong)(uVar2 * iVar6) + this->_padding_);
           pcVar3 = *(code **)*puVar7;
-          local_48 = (param_1.m_ptr)->_padding_;
+          local_48 = (buffer.m_ptr)->_padding_;
           if (local_48 != 0) {
             LOCK();
             *(int *)(local_48 + 8) = *(int *)(local_48 + 8) + 1;
@@ -264,7 +265,7 @@ bdStreamingTask::deserializeTaskReply(bdStreamingTask *this,bdReference<bdByteBu
           if (*(uint *)((longlong)&this->_padding_ + 4) <= uVar2) break;
           puVar7 = *(undefined8 **)(this->_padding_ + (ulonglong)uVar2 * 8);
           pcVar3 = *(code **)*puVar7;
-          local_40[0] = (param_1.m_ptr)->_padding_;
+          local_40[0] = (buffer.m_ptr)->_padding_;
           if (local_40[0] != 0) {
             LOCK();
             *(int *)(local_40[0] + 8) = *(int *)(local_40[0] + 8) + 1;
@@ -290,18 +291,18 @@ bdStreamingTask::deserializeTaskReply(bdStreamingTask *this,bdReference<bdByteBu
                "Failed to deserialize task results (transaction ID: %I64u)!");
   bVar4 = false;
 LAB_1436b941b:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar6 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar6 == 1) {
-      puVar7 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar7 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar7 != (undefined8 *)0x0) {
         (**(code **)*puVar7)(puVar7,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -312,10 +313,10 @@ LAB_1436b941b:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdStreamingTask::start(bdStreamingTask *this,float param_1)
+void __thiscall bdStreamingTask::start(bdStreamingTask *this,float timeout)
 
 {
-  bdRemoteTask::start((bdRemoteTask *)this,param_1);
+  bdRemoteTask::start((bdRemoteTask *)this,timeout);
   bdStopwatch::start(&this->m_streamingTimer);
   return;
 }

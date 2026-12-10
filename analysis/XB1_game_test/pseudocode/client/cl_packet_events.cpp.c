@@ -22,7 +22,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 bool __cdecl
 CL_PacketEvents_HandleConnectionlessPacket_Cmd
-          (LocalClientNum_t param_1,netadr_t *param_2,char *param_3,msg_t *param_4,int param_5)
+          (LocalClientNum_t localClientNum,netadr_t *from,char *cmd,msg_t *msg,int time)
 
 {
   undefined8 uVar1;
@@ -33,32 +33,32 @@ CL_PacketEvents_HandleConnectionlessPacket_Cmd
   undefined1 uVar6;
   int iVar7;
   char *pcVar8;
-  PartyData *pPVar9;
-  ClGameModeApplication *pCVar10;
-  int iVar11;
+  PartyData *party;
+  ClGameModeApplication *pCVar9;
+  int iVar10;
   undefined1 local_58 [24];
   ulonglong uStack_40;
   int local_38;
   netadr_t local_28;
   
-  Cmd_TokenizeString(param_3);
-  local_58._0_4_ = param_2->type;
-  local_58[4] = param_2->ip[0];
-  local_58[5] = param_2->ip[1];
-  local_58[6] = param_2->ip[2];
-  local_58[7] = param_2->ip[3];
-  local_58._8_2_ = param_2->port;
-  local_58._10_2_ = param_2->flags;
-  local_58[0xc] = param_2->localNetID;
-  local_58._13_3_ = *(undefined3 *)&param_2->field_0xd;
-  iVar11 = param_2->addrHandleIndex;
+  Cmd_TokenizeString(cmd);
+  local_58._0_4_ = from->type;
+  local_58[4] = from->ip[0];
+  local_58[5] = from->ip[1];
+  local_58[6] = from->ip[2];
+  local_58[7] = from->ip[3];
+  local_58._8_2_ = from->port;
+  local_58._10_2_ = from->flags;
+  local_58[0xc] = from->localNetID;
+  local_58._13_3_ = *(undefined3 *)&from->field_0xd;
+  iVar10 = from->addrHandleIndex;
   local_58._16_8_ = local_58._0_8_;
   uStack_40 = local_58._8_8_;
-  local_38 = iVar11;
+  local_38 = iVar10;
   if (((ulonglong)local_58._8_8_ >> 0x10 & 1) == 0) {
     pcVar8 = Cmd_Argv(0);
-    iVar7 = RMsg_HandleAckMessage((netadr_t *)(local_58 + 0x10),pcVar8,param_4);
-    iVar11 = local_38;
+    iVar7 = RMsg_HandleAckMessage((netadr_t *)(local_58 + 0x10),pcVar8,msg);
+    iVar10 = local_38;
     uVar3 = uStack_40;
     uVar1 = local_58._16_8_;
     if (iVar7 == 0) {
@@ -74,12 +74,12 @@ CL_PacketEvents_HandleConnectionlessPacket_Cmd
       local_28.localNetID = uStack_40._4_1_;
       local_28._13_3_ = uStack_40._5_3_;
       local_28.addrHandleIndex = local_38;
-      pPVar9 = Lobby_GetPartyData();
-      iVar7 = Party_HandlePacket(pPVar9,pcVar8,param_1,&local_28,param_4);
+      party = Lobby_GetPartyData();
+      iVar7 = Party_HandlePacket(party,pcVar8,localClientNum,&local_28,msg);
       uVar4 = uStack_40;
       uVar2 = local_58._16_8_;
       if (iVar7 == 0) {
-        local_28.addrHandleIndex = iVar11;
+        local_28.addrHandleIndex = iVar10;
         local_58._16_4_ = (undefined4)uVar1;
         local_58[0x14] = SUB81(uVar1,4);
         local_58[0x15] = SUB81(uVar1,5);
@@ -100,7 +100,7 @@ CL_PacketEvents_HandleConnectionlessPacket_Cmd
         local_28._13_3_ = uStack_40._5_3_;
         local_58._16_8_ = uVar2;
         uStack_40 = uVar4;
-        iVar7 = Party_HandlePacket(&g_partyData,pcVar8,param_1,&local_28,param_4);
+        iVar7 = Party_HandlePacket(&g_partyData,pcVar8,localClientNum,&local_28,msg);
         if (iVar7 == 0) goto LAB_141a33400;
       }
     }
@@ -121,15 +121,15 @@ LAB_141a33400:
       local_28.flags = local_58._10_2_;
       local_28.localNetID = local_58[0xc];
       local_28._13_3_ = local_58._13_3_;
-      local_28.addrHandleIndex = iVar11;
-      bVar5 = CL_Main_ConnectionlessPacket_Universal(param_1,&local_28,param_4,param_5,pcVar8);
+      local_28.addrHandleIndex = iVar10;
+      bVar5 = CL_Main_ConnectionlessPacket_Universal(localClientNum,&local_28,msg,time,pcVar8);
       if (bVar5) goto LAB_141a3338e;
     }
     bVar5 = ClGameModeApplication::HasActiveApplicationGameMode();
     if (bVar5) {
-      pCVar10 = ClGameModeApplication::GetActiveClientApplication();
-      uVar6 = (**(code **)((longlong)*pCVar10 + 0xa8))
-                        (pCVar10,param_1,local_58 + 0x10,param_4,param_5);
+      pCVar9 = ClGameModeApplication::GetActiveClientApplication();
+      uVar6 = (**(code **)((longlong)*pCVar9 + 0xa8))
+                        (pCVar9,localClientNum,local_58 + 0x10,msg,time);
     }
     else {
       uVar6 = 0;
@@ -152,13 +152,13 @@ LAB_141a33400:
 
 bool __cdecl
 CL_PacketEvents_HandleConnectionlessPacket
-          (LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_3,int param_4)
+          (LocalClientNum_t localClientNum,netadr_t *from,msg_t *msg,int time)
 
 {
   connstate_t cVar1;
   int iVar2;
   ClConnection *pCVar3;
-  char *pcVar4;
+  char *cmd;
   undefined1 auStackY_4b8 [32];
   bool local_478 [16];
   netadr_t local_468;
@@ -166,25 +166,25 @@ CL_PacketEvents_HandleConnectionlessPacket
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4b8;
-  MSG_BeginReading(param_3);
-  MSG_ReadLong(param_3);
-  if (LOCAL_CLIENT_1 < param_1) {
+  MSG_BeginReading(msg);
+  MSG_ReadLong(msg);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) &&
-     (cVar1 = CL_GetLocalClientAnyConnectionState(param_1), 2 < (int)cVar1)) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if ((clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) &&
+     (cVar1 = CL_GetLocalClientAnyConnectionState(localClientNum), 2 < (int)cVar1)) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+    if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
       if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6b,
@@ -192,57 +192,57 @@ CL_PacketEvents_HandleConnectionlessPacket
                            "(ms_connections[localClientNum] || ms_activeConnectionType == GameModeType::NONE)"
                            ,"%s");
       }
-      if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+      if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp",0x79
                            ,ASSERT_TYPE_ASSERT,
                            "(ClConnection::HasClientConnection( localClientNum ))","%s");
       }
     }
-    pCVar3 = ClConnection::GetClientConnection(param_1);
-    (**(code **)(pCVar3->_padding_ + 0x28))(pCVar3,param_3->cursize);
+    pCVar3 = ClConnection::GetClientConnection(localClientNum);
+    (**(code **)(pCVar3->_padding_ + 0x28))(pCVar3,msg->cursize);
   }
-  pcVar4 = MSG_ReadStringLine(param_3,local_448,0x400);
+  cmd = MSG_ReadStringLine(msg,local_448,0x400);
   if ((showpackets != (dvar_t *)0x0) && ((showpackets->current).integer != 0)) {
-    local_468.addrHandleIndex = param_2->addrHandleIndex;
-    local_468.type = param_2->type;
-    local_468.ip[0] = param_2->ip[0];
-    local_468.ip[1] = param_2->ip[1];
-    local_468.ip[2] = param_2->ip[2];
-    local_468.ip[3] = param_2->ip[3];
-    local_468.port = param_2->port;
-    local_468.flags = param_2->flags;
-    local_468.localNetID = param_2->localNetID;
-    local_468._13_3_ = *(undefined3 *)&param_2->field_0xd;
+    local_468.addrHandleIndex = from->addrHandleIndex;
+    local_468.type = from->type;
+    local_468.ip[0] = from->ip[0];
+    local_468.ip[1] = from->ip[1];
+    local_468.ip[2] = from->ip[2];
+    local_468.ip[3] = from->ip[3];
+    local_468.port = from->port;
+    local_468.flags = from->flags;
+    local_468.localNetID = from->localNetID;
+    local_468._13_3_ = *(undefined3 *)&from->field_0xd;
     NET_AdrToString(&local_468);
     Com_Printf(0x10,"recv: %s->\'%s\'\n");
   }
-  local_468.addrHandleIndex = param_2->addrHandleIndex;
-  local_468.type = param_2->type;
-  local_468.ip[0] = param_2->ip[0];
-  local_468.ip[1] = param_2->ip[1];
-  local_468.ip[2] = param_2->ip[2];
-  local_468.ip[3] = param_2->ip[3];
-  local_468.port = param_2->port;
-  local_468.flags = param_2->flags;
-  local_468.localNetID = param_2->localNetID;
-  local_468._13_3_ = *(undefined3 *)&param_2->field_0xd;
+  local_468.addrHandleIndex = from->addrHandleIndex;
+  local_468.type = from->type;
+  local_468.ip[0] = from->ip[0];
+  local_468.ip[1] = from->ip[1];
+  local_468.ip[2] = from->ip[2];
+  local_468.ip[3] = from->ip[3];
+  local_468.port = from->port;
+  local_468.flags = from->flags;
+  local_468.localNetID = from->localNetID;
+  local_468._13_3_ = *(undefined3 *)&from->field_0xd;
   iVar2 = RMsg_HandleReliablePacket
-                    (param_1,pcVar4,&local_468,param_3,param_4,
+                    (localClientNum,cmd,&local_468,msg,time,
                      CL_PacketEvents_HandleConnectionlessPacket_Cmd,local_478);
   if (iVar2 == 0) {
-    local_468.type = param_2->type;
-    local_468.ip[0] = param_2->ip[0];
-    local_468.ip[1] = param_2->ip[1];
-    local_468.ip[2] = param_2->ip[2];
-    local_468.ip[3] = param_2->ip[3];
-    local_468.port = param_2->port;
-    local_468.flags = param_2->flags;
-    local_468.localNetID = param_2->localNetID;
-    local_468._13_3_ = *(undefined3 *)&param_2->field_0xd;
-    local_468.addrHandleIndex = param_2->addrHandleIndex;
+    local_468.type = from->type;
+    local_468.ip[0] = from->ip[0];
+    local_468.ip[1] = from->ip[1];
+    local_468.ip[2] = from->ip[2];
+    local_468.ip[3] = from->ip[3];
+    local_468.port = from->port;
+    local_468.flags = from->flags;
+    local_468.localNetID = from->localNetID;
+    local_468._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_468.addrHandleIndex = from->addrHandleIndex;
     local_478[0] = CL_PacketEvents_HandleConnectionlessPacket_Cmd
-                             (param_1,&local_468,pcVar4,param_3,param_4);
+                             (localClientNum,&local_468,cmd,msg,time);
   }
   return local_478[0];
 }
@@ -255,42 +255,43 @@ CL_PacketEvents_HandleConnectionlessPacket
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-CL_PacketEvents_Process(LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_3,bool param_4)
+CL_PacketEvents_Process
+          (LocalClientNum_t localClientNum,netadr_t *from,msg_t *msg,bool isLoopbackPacket)
 
 {
-  LocalClientNum_t LVar1;
-  undefined1 uVar2;
-  ClFrontEndSceneState CVar3;
-  int iVar4;
-  ClConnection *pCVar5;
+  LocalClientNum_t localClientNum_00;
+  undefined1 uVar1;
+  ClFrontEndSceneState CVar2;
+  int time;
+  ClConnection *pCVar3;
   netadr_t local_48;
   
-  if (param_3 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  iVar4 = Sys_Milliseconds();
-  if ((param_3->cursize < 4) || (*(int *)param_3->data != -1)) {
-    if (*(uint *)&param_3->targetLocalNetID == 2) {
-      local_48.type = param_2->type;
-      local_48.ip[0] = param_2->ip[0];
-      local_48.ip[1] = param_2->ip[1];
-      local_48.ip[2] = param_2->ip[2];
-      local_48.ip[3] = param_2->ip[3];
-      local_48.port = param_2->port;
-      local_48.flags = param_2->flags;
-      local_48.localNetID = param_2->localNetID;
-      local_48._13_3_ = *(undefined3 *)&param_2->field_0xd;
-      local_48.addrHandleIndex = param_2->addrHandleIndex;
+  time = Sys_Milliseconds();
+  if ((msg->cursize < 4) || (*(int *)msg->data != -1)) {
+    if (*(uint *)&msg->targetLocalNetID == 2) {
+      local_48.type = from->type;
+      local_48.ip[0] = from->ip[0];
+      local_48.ip[1] = from->ip[1];
+      local_48.ip[2] = from->ip[2];
+      local_48.ip[3] = from->ip[3];
+      local_48.port = from->port;
+      local_48.flags = from->flags;
+      local_48.localNetID = from->localNetID;
+      local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_48.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_48);
       Com_PrintWarning(0xe,
                        "CL_PacketEvents_Process: %s: Got msg sequence %i but destination netId is not a client. This is okay if we just recently left a game.\n"
                       );
-      uVar2 = 0;
+      uVar1 = 0;
     }
     else {
-      if (1 < *(uint *)&param_3->targetLocalNetID) {
+      if (1 < *(uint *)&msg->targetLocalNetID) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp",0x99
                            ,ASSERT_TYPE_ASSERT,
@@ -298,8 +299,8 @@ CL_PacketEvents_Process(LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_
                            "msg->targetLocalNetID doesn\'t index NS_MAXCLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      LVar1 = *(LocalClientNum_t *)&param_3->targetLocalNetID;
-      if (LOCAL_CLIENT_1 < LVar1) {
+      localClientNum_00 = *(LocalClientNum_t *)&msg->targetLocalNetID;
+      if (LOCAL_CLIENT_1 < localClientNum_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp",0x9c
                            ,ASSERT_TYPE_ASSERT,
@@ -307,37 +308,38 @@ CL_PacketEvents_Process(LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_
                            "(*outLocalClientNum) doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (LOCAL_CLIENT_1 < LVar1) {
+      if (LOCAL_CLIENT_1 < localClientNum_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0xae,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if ((int)clientUIActives[(int)LVar1].connectionState < 3) {
-        local_48.type = param_2->type;
-        local_48.ip[0] = param_2->ip[0];
-        local_48.ip[1] = param_2->ip[1];
-        local_48.ip[2] = param_2->ip[2];
-        local_48.ip[3] = param_2->ip[3];
-        local_48.port = param_2->port;
-        local_48.flags = param_2->flags;
-        local_48.localNetID = param_2->localNetID;
-        local_48._13_3_ = *(undefined3 *)&param_2->field_0xd;
-        local_48.addrHandleIndex = param_2->addrHandleIndex;
+      if ((int)clientUIActives[(int)localClientNum_00].connectionState < 3) {
+        local_48.type = from->type;
+        local_48.ip[0] = from->ip[0];
+        local_48.ip[1] = from->ip[1];
+        local_48.ip[2] = from->ip[2];
+        local_48.ip[3] = from->ip[3];
+        local_48.port = from->port;
+        local_48.flags = from->flags;
+        local_48.localNetID = from->localNetID;
+        local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+        local_48.addrHandleIndex = from->addrHandleIndex;
         NET_AdrToString(&local_48);
         Com_Printf(0xe,"CL_Main_PacketEvent: %s: Got msg sequence %i but not connected\n");
-        uVar2 = 0;
+        uVar1 = 0;
       }
-      else if ((param_4) || (CVar3 = CL_GetLocalClientFrontEntState(LVar1), CVar3 == INACTIVE)) {
-        if (LOCAL_CLIENT_1 < LVar1) {
+      else if ((isLoopbackPacket) ||
+              (CVar2 = CL_GetLocalClientFrontEntState(localClientNum_00), CVar2 == INACTIVE)) {
+        if (LOCAL_CLIENT_1 < localClientNum_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6a,
                              ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (ClConnection::ms_connections[(int)LVar1] == (ClConnection *)0x0) {
+        if (ClConnection::ms_connections[(int)localClientNum_00] == (ClConnection *)0x0) {
           if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6b,
@@ -345,7 +347,7 @@ CL_PacketEvents_Process(LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_
                                "(ms_connections[localClientNum] || ms_activeConnectionType == GameModeType::NONE)"
                                ,"%s");
           }
-          if (ClConnection::ms_connections[(int)LVar1] == (ClConnection *)0x0) {
+          if (ClConnection::ms_connections[(int)localClientNum_00] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp",
                                0xc4,ASSERT_TYPE_ASSERT,
@@ -354,52 +356,52 @@ CL_PacketEvents_Process(LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_
                               );
           }
         }
-        pCVar5 = ClConnection::GetClientConnection(LVar1);
-        local_48.type = param_2->type;
-        local_48.ip[0] = param_2->ip[0];
-        local_48.ip[1] = param_2->ip[1];
-        local_48.ip[2] = param_2->ip[2];
-        local_48.ip[3] = param_2->ip[3];
-        local_48.port = param_2->port;
-        local_48.flags = param_2->flags;
-        local_48.localNetID = param_2->localNetID;
-        local_48._13_3_ = *(undefined3 *)&param_2->field_0xd;
-        local_48.addrHandleIndex = param_2->addrHandleIndex;
-        uVar2 = (**(code **)(pCVar5->_padding_ + 0x20))(pCVar5,&local_48,param_3,iVar4);
+        pCVar3 = ClConnection::GetClientConnection(localClientNum_00);
+        local_48.type = from->type;
+        local_48.ip[0] = from->ip[0];
+        local_48.ip[1] = from->ip[1];
+        local_48.ip[2] = from->ip[2];
+        local_48.ip[3] = from->ip[3];
+        local_48.port = from->port;
+        local_48.flags = from->flags;
+        local_48.localNetID = from->localNetID;
+        local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+        local_48.addrHandleIndex = from->addrHandleIndex;
+        uVar1 = (**(code **)(pCVar3->_padding_ + 0x20))(pCVar3,&local_48,msg,time);
       }
       else {
-        local_48.type = param_2->type;
-        local_48.ip[0] = param_2->ip[0];
-        local_48.ip[1] = param_2->ip[1];
-        local_48.ip[2] = param_2->ip[2];
-        local_48.ip[3] = param_2->ip[3];
-        local_48.port = param_2->port;
-        local_48.flags = param_2->flags;
-        local_48.localNetID = param_2->localNetID;
-        local_48._13_3_ = *(undefined3 *)&param_2->field_0xd;
-        local_48.addrHandleIndex = param_2->addrHandleIndex;
+        local_48.type = from->type;
+        local_48.ip[0] = from->ip[0];
+        local_48.ip[1] = from->ip[1];
+        local_48.ip[2] = from->ip[2];
+        local_48.ip[3] = from->ip[3];
+        local_48.port = from->port;
+        local_48.flags = from->flags;
+        local_48.localNetID = from->localNetID;
+        local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+        local_48.addrHandleIndex = from->addrHandleIndex;
         NET_AdrToString(&local_48);
         Com_Printf(0xe,
                    "CL_Main_PacketEvent: %s: Got remote packet %i but we\'re not allowed to forward remote packets to the front-end server\n"
                   );
-        uVar2 = 0;
+        uVar1 = 0;
       }
     }
   }
   else {
-    local_48.addrHandleIndex = param_2->addrHandleIndex;
-    local_48.type = param_2->type;
-    local_48.ip[0] = param_2->ip[0];
-    local_48.ip[1] = param_2->ip[1];
-    local_48.ip[2] = param_2->ip[2];
-    local_48.ip[3] = param_2->ip[3];
-    local_48.port = param_2->port;
-    local_48.flags = param_2->flags;
-    local_48.localNetID = param_2->localNetID;
-    local_48._13_3_ = *(undefined3 *)&param_2->field_0xd;
-    uVar2 = CL_PacketEvents_HandleConnectionlessPacket(param_1,&local_48,param_3,iVar4);
+    local_48.addrHandleIndex = from->addrHandleIndex;
+    local_48.type = from->type;
+    local_48.ip[0] = from->ip[0];
+    local_48.ip[1] = from->ip[1];
+    local_48.ip[2] = from->ip[2];
+    local_48.ip[3] = from->ip[3];
+    local_48.port = from->port;
+    local_48.flags = from->flags;
+    local_48.localNetID = from->localNetID;
+    local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+    uVar1 = CL_PacketEvents_HandleConnectionlessPacket(localClientNum,&local_48,msg,time);
   }
-  return (bool)uVar2;
+  return (bool)uVar1;
 }
 
 
@@ -411,12 +413,12 @@ CL_PacketEvents_Process(LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_PacketEvents_LoopbackForClient(LocalClientNum_t param_1,msg_t *param_2)
+void __cdecl CL_PacketEvents_LoopbackForClient(LocalClientNum_t localClientNum,msg_t *netmsg)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  ClConnection *pCVar3;
+  LocalClientNum_t localClientNum_00;
+  int iVar1;
+  ClConnection *pCVar2;
   undefined1 auStackY_108 [32];
   netadr_t local_c8;
   undefined1 local_a8 [48];
@@ -425,23 +427,23 @@ void __cdecl CL_PacketEvents_LoopbackForClient(LocalClientNum_t param_1,msg_t *p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  iVar2 = NET_GetLoopPacket((netsrc_t)param_1,&local_78,param_2,&local_60);
+  iVar1 = NET_GetLoopPacket((netsrc_t)localClientNum,&local_78,netmsg,&local_60);
   local_a8._0_8_ = local_78._0_8_;
   local_a8._8_8_ = local_78._8_8_;
   do {
-    if (iVar2 == 0) {
+    if (iVar1 == 0) {
       return;
     }
-    if (param_2 == (msg_t *)0x0) {
+    if (netmsg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp",0xa8,
                          ASSERT_TYPE_ASSERT,"(msg)","%s");
     }
     local_78._0_8_ = local_a8._0_8_;
     local_78._8_8_ = local_a8._8_8_;
-    iVar2 = Sys_Milliseconds();
-    if ((param_2->cursize < 4) || (*(int *)param_2->data != -1)) {
-      if (*(uint *)&param_2->targetLocalNetID == 2) {
+    iVar1 = Sys_Milliseconds();
+    if ((netmsg->cursize < 4) || (*(int *)netmsg->data != -1)) {
+      if (*(uint *)&netmsg->targetLocalNetID == 2) {
         local_c8.type = local_a8._0_4_;
         local_c8.ip[0] = local_a8[4];
         local_c8.ip[1] = local_a8[5];
@@ -457,7 +459,7 @@ void __cdecl CL_PacketEvents_LoopbackForClient(LocalClientNum_t param_1,msg_t *p
                         );
       }
       else {
-        if (1 < *(uint *)&param_2->targetLocalNetID) {
+        if (1 < *(uint *)&netmsg->targetLocalNetID) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp",
                              0x99,ASSERT_TYPE_ASSERT,
@@ -465,8 +467,8 @@ void __cdecl CL_PacketEvents_LoopbackForClient(LocalClientNum_t param_1,msg_t *p
                              "msg->targetLocalNetID doesn\'t index NS_MAXCLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        LVar1 = *(LocalClientNum_t *)&param_2->targetLocalNetID;
-        if (LOCAL_CLIENT_1 < LVar1) {
+        localClientNum_00 = *(LocalClientNum_t *)&netmsg->targetLocalNetID;
+        if (LOCAL_CLIENT_1 < localClientNum_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp",
                              0x9c,ASSERT_TYPE_ASSERT,
@@ -474,7 +476,7 @@ void __cdecl CL_PacketEvents_LoopbackForClient(LocalClientNum_t param_1,msg_t *p
                              "(*outLocalClientNum) doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if ((int)clientUIActives[(int)LVar1].connectionState < 3) {
+        if ((int)clientUIActives[(int)localClientNum_00].connectionState < 3) {
           local_c8.type = local_a8._0_4_;
           local_c8.ip[0] = local_a8[4];
           local_c8.ip[1] = local_a8[5];
@@ -488,14 +490,14 @@ void __cdecl CL_PacketEvents_LoopbackForClient(LocalClientNum_t param_1,msg_t *p
           Com_Printf(0xe,"CL_Main_PacketEvent: %s: Got msg sequence %i but not connected\n");
         }
         else {
-          if (LOCAL_CLIENT_1 < LVar1) {
+          if (LOCAL_CLIENT_1 < localClientNum_00) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6a,
                                ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                                "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          if (ClConnection::ms_connections[(int)LVar1] == (ClConnection *)0x0) {
+          if (ClConnection::ms_connections[(int)localClientNum_00] == (ClConnection *)0x0) {
             if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",
@@ -503,7 +505,7 @@ void __cdecl CL_PacketEvents_LoopbackForClient(LocalClientNum_t param_1,msg_t *p
                                  "(ms_connections[localClientNum] || ms_activeConnectionType == GameModeType::NONE)"
                                  ,"%s");
             }
-            if (ClConnection::ms_connections[(int)LVar1] == (ClConnection *)0x0) {
+            if (ClConnection::ms_connections[(int)localClientNum_00] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp"
                                  ,0xc4,ASSERT_TYPE_ASSERT,
@@ -512,10 +514,10 @@ void __cdecl CL_PacketEvents_LoopbackForClient(LocalClientNum_t param_1,msg_t *p
                                 );
             }
           }
-          pCVar3 = ClConnection::GetClientConnection(LVar1);
+          pCVar2 = ClConnection::GetClientConnection(localClientNum_00);
           local_a8._16_8_ = local_a8._0_8_;
           local_a8._24_8_ = local_a8._8_8_;
-          (**(code **)(pCVar3->_padding_ + 0x20))(pCVar3,local_a8 + 0x10,param_2,iVar2);
+          (**(code **)(pCVar2->_padding_ + 0x20))(pCVar2,local_a8 + 0x10,netmsg,iVar1);
         }
       }
     }
@@ -529,9 +531,9 @@ void __cdecl CL_PacketEvents_LoopbackForClient(LocalClientNum_t param_1,msg_t *p
       local_c8.flags = local_a8._10_2_;
       local_c8.localNetID = local_a8[0xc];
       local_c8._13_3_ = local_a8._13_3_;
-      CL_PacketEvents_HandleConnectionlessPacket(param_1,&local_c8,param_2,iVar2);
+      CL_PacketEvents_HandleConnectionlessPacket(localClientNum,&local_c8,netmsg,iVar1);
     }
-    iVar2 = NET_GetLoopPacket((netsrc_t)param_1,&local_78,param_2,&local_60);
+    iVar1 = NET_GetLoopPacket((netsrc_t)localClientNum,&local_78,netmsg,&local_60);
     local_a8._0_8_ = local_78._0_8_;
     local_a8._8_8_ = local_78._8_8_;
   } while( true );
@@ -544,60 +546,60 @@ void __cdecl CL_PacketEvents_LoopbackForClient(LocalClientNum_t param_1,msg_t *p
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_PacketEvents_Dispatch(netadr_t *param_1,msg_t *param_2)
+void __cdecl CL_PacketEvents_Dispatch(netadr_t *adr,msg_t *netmsg)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  bool bVar3;
-  char cVar4;
-  ClFrontEndSceneState CVar5;
-  CLIENT_MANAGER_MODE CVar6;
-  int iVar7;
-  ClConnection *pCVar8;
-  LocalClientNum_t LVar9;
+  LocalClientNum_t localClientNum;
+  bool bVar2;
+  char cVar3;
+  ClFrontEndSceneState CVar4;
+  CLIENT_MANAGER_MODE CVar5;
+  int time;
+  ClConnection *pCVar6;
+  LocalClientNum_t localClientNum_00;
   netadr_t local_68;
   netadr_t local_48;
   
-  if (param_2 == (msg_t *)0x0) {
+  if (netmsg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"(netmsg)","%s");
   }
-  CVar6 = CL_Mgr_GetMode();
-  if (CVar6 != CLIENT_MANAGER_MODE_MULTIPLE_CLIENTS) {
-    local_48.type = param_1->type;
-    local_48.ip[0] = param_1->ip[0];
-    local_48.ip[1] = param_1->ip[1];
-    local_48.ip[2] = param_1->ip[2];
-    local_48.ip[3] = param_1->ip[3];
-    local_48.port = param_1->port;
-    local_48.flags = param_1->flags;
-    local_48.localNetID = param_1->localNetID;
-    local_48._13_3_ = *(undefined3 *)&param_1->field_0xd;
-    local_48.addrHandleIndex = param_1->addrHandleIndex;
-    CL_PacketEvents_Process(LOCAL_CLIENT_0,&local_48,param_2,false);
+  CVar5 = CL_Mgr_GetMode();
+  if (CVar5 != CLIENT_MANAGER_MODE_MULTIPLE_CLIENTS) {
+    local_48.type = adr->type;
+    local_48.ip[0] = adr->ip[0];
+    local_48.ip[1] = adr->ip[1];
+    local_48.ip[2] = adr->ip[2];
+    local_48.ip[3] = adr->ip[3];
+    local_48.port = adr->port;
+    local_48.flags = adr->flags;
+    local_48.localNetID = adr->localNetID;
+    local_48._13_3_ = *(undefined3 *)&adr->field_0xd;
+    local_48.addrHandleIndex = adr->addrHandleIndex;
+    CL_PacketEvents_Process(LOCAL_CLIENT_0,&local_48,netmsg,false);
     return;
   }
-  LVar9 = LOCAL_CLIENT_0;
+  localClientNum_00 = LOCAL_CLIENT_0;
   do {
-    if (((*(LocalClientNum_t *)&param_2->targetLocalNetID == LVar9) ||
-        (*(LocalClientNum_t *)&param_2->targetLocalNetID == LOCAL_CLIENT_COUNT)) &&
-       ((bVar3 = CL_AllLocalClientsInactive(), bVar3 ||
-        (bVar3 = CL_IsLocalClientActive(LVar9), bVar3)))) {
-      iVar1 = param_1->addrHandleIndex;
-      iVar7 = Sys_Milliseconds();
-      if ((param_2->cursize < 4) || (*(int *)param_2->data != -1)) {
-        if (*(uint *)&param_2->targetLocalNetID == 2) {
-          local_68.type = param_1->type;
-          local_68.ip[0] = param_1->ip[0];
-          local_68.ip[1] = param_1->ip[1];
-          local_68.ip[2] = param_1->ip[2];
-          local_68.ip[3] = param_1->ip[3];
-          local_68.port = param_1->port;
-          local_68.flags = param_1->flags;
-          local_68.localNetID = param_1->localNetID;
-          local_68._13_3_ = *(undefined3 *)&param_1->field_0xd;
+    if (((*(LocalClientNum_t *)&netmsg->targetLocalNetID == localClientNum_00) ||
+        (*(LocalClientNum_t *)&netmsg->targetLocalNetID == LOCAL_CLIENT_COUNT)) &&
+       ((bVar2 = CL_AllLocalClientsInactive(), bVar2 ||
+        (bVar2 = CL_IsLocalClientActive(localClientNum_00), bVar2)))) {
+      iVar1 = adr->addrHandleIndex;
+      time = Sys_Milliseconds();
+      if ((netmsg->cursize < 4) || (*(int *)netmsg->data != -1)) {
+        if (*(uint *)&netmsg->targetLocalNetID == 2) {
+          local_68.type = adr->type;
+          local_68.ip[0] = adr->ip[0];
+          local_68.ip[1] = adr->ip[1];
+          local_68.ip[2] = adr->ip[2];
+          local_68.ip[3] = adr->ip[3];
+          local_68.port = adr->port;
+          local_68.flags = adr->flags;
+          local_68.localNetID = adr->localNetID;
+          local_68._13_3_ = *(undefined3 *)&adr->field_0xd;
           local_68.addrHandleIndex = iVar1;
           NET_AdrToString(&local_68);
           Com_PrintWarning(0xe,
@@ -605,7 +607,7 @@ void __cdecl CL_PacketEvents_Dispatch(netadr_t *param_1,msg_t *param_2)
                           );
         }
         else {
-          if (1 < *(uint *)&param_2->targetLocalNetID) {
+          if (1 < *(uint *)&netmsg->targetLocalNetID) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp",
                                0x99,ASSERT_TYPE_ASSERT,
@@ -613,8 +615,8 @@ void __cdecl CL_PacketEvents_Dispatch(netadr_t *param_1,msg_t *param_2)
                                "msg->targetLocalNetID doesn\'t index NS_MAXCLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          LVar2 = *(LocalClientNum_t *)&param_2->targetLocalNetID;
-          if (LOCAL_CLIENT_1 < LVar2) {
+          localClientNum = *(LocalClientNum_t *)&netmsg->targetLocalNetID;
+          if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp",
                                0x9c,ASSERT_TYPE_ASSERT,
@@ -622,24 +624,24 @@ void __cdecl CL_PacketEvents_Dispatch(netadr_t *param_1,msg_t *param_2)
                                "(*outLocalClientNum) doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          if ((int)clientUIActives[(int)LVar2].connectionState < 3) {
-            local_68.type = param_1->type;
-            local_68.ip[0] = param_1->ip[0];
-            local_68.ip[1] = param_1->ip[1];
-            local_68.ip[2] = param_1->ip[2];
-            local_68.ip[3] = param_1->ip[3];
-            local_68.port = param_1->port;
-            local_68.flags = param_1->flags;
-            local_68.localNetID = param_1->localNetID;
-            local_68._13_3_ = *(undefined3 *)&param_1->field_0xd;
+          if ((int)clientUIActives[(int)localClientNum].connectionState < 3) {
+            local_68.type = adr->type;
+            local_68.ip[0] = adr->ip[0];
+            local_68.ip[1] = adr->ip[1];
+            local_68.ip[2] = adr->ip[2];
+            local_68.ip[3] = adr->ip[3];
+            local_68.port = adr->port;
+            local_68.flags = adr->flags;
+            local_68.localNetID = adr->localNetID;
+            local_68._13_3_ = *(undefined3 *)&adr->field_0xd;
             local_68.addrHandleIndex = iVar1;
             NET_AdrToString(&local_68);
             Com_Printf(0xe,"CL_Main_PacketEvent: %s: Got msg sequence %i but not connected\n");
           }
           else {
-            CVar5 = CL_GetLocalClientFrontEntState(LVar2);
-            if (CVar5 == INACTIVE) {
-              if (LOCAL_CLIENT_1 < LVar2) {
+            CVar4 = CL_GetLocalClientFrontEntState(localClientNum);
+            if (CVar4 == INACTIVE) {
+              if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",
                                    0x6a,ASSERT_TYPE_ASSERT,
@@ -647,7 +649,7 @@ void __cdecl CL_PacketEvents_Dispatch(netadr_t *param_1,msg_t *param_2)
                                    "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                   );
               }
-              if (ClConnection::ms_connections[(int)LVar2] == (ClConnection *)0x0) {
+              if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                 if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h"
@@ -655,7 +657,7 @@ void __cdecl CL_PacketEvents_Dispatch(netadr_t *param_1,msg_t *param_2)
                                      "(ms_connections[localClientNum] || ms_activeConnectionType == GameModeType::NONE)"
                                      ,"%s");
                 }
-                if (ClConnection::ms_connections[(int)LVar2] == (ClConnection *)0x0) {
+                if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_packet_events.cpp"
                                      ,0xc4,ASSERT_TYPE_ASSERT,
@@ -664,29 +666,29 @@ void __cdecl CL_PacketEvents_Dispatch(netadr_t *param_1,msg_t *param_2)
                                     );
                 }
               }
-              pCVar8 = ClConnection::GetClientConnection(LVar2);
-              local_48.type = param_1->type;
-              local_48.ip[0] = param_1->ip[0];
-              local_48.ip[1] = param_1->ip[1];
-              local_48.ip[2] = param_1->ip[2];
-              local_48.ip[3] = param_1->ip[3];
-              local_48.port = param_1->port;
-              local_48.flags = param_1->flags;
-              local_48.localNetID = param_1->localNetID;
-              local_48._13_3_ = *(undefined3 *)&param_1->field_0xd;
+              pCVar6 = ClConnection::GetClientConnection(localClientNum);
+              local_48.type = adr->type;
+              local_48.ip[0] = adr->ip[0];
+              local_48.ip[1] = adr->ip[1];
+              local_48.ip[2] = adr->ip[2];
+              local_48.ip[3] = adr->ip[3];
+              local_48.port = adr->port;
+              local_48.flags = adr->flags;
+              local_48.localNetID = adr->localNetID;
+              local_48._13_3_ = *(undefined3 *)&adr->field_0xd;
               local_48.addrHandleIndex = iVar1;
-              cVar4 = (**(code **)(pCVar8->_padding_ + 0x20))(pCVar8,&local_48,param_2,iVar7);
+              cVar3 = (**(code **)(pCVar6->_padding_ + 0x20))(pCVar6,&local_48,netmsg,time);
               goto LAB_141a32e4d;
             }
-            local_68.type = param_1->type;
-            local_68.ip[0] = param_1->ip[0];
-            local_68.ip[1] = param_1->ip[1];
-            local_68.ip[2] = param_1->ip[2];
-            local_68.ip[3] = param_1->ip[3];
-            local_68.port = param_1->port;
-            local_68.flags = param_1->flags;
-            local_68.localNetID = param_1->localNetID;
-            local_68._13_3_ = *(undefined3 *)&param_1->field_0xd;
+            local_68.type = adr->type;
+            local_68.ip[0] = adr->ip[0];
+            local_68.ip[1] = adr->ip[1];
+            local_68.ip[2] = adr->ip[2];
+            local_68.ip[3] = adr->ip[3];
+            local_68.port = adr->port;
+            local_68.flags = adr->flags;
+            local_68.localNetID = adr->localNetID;
+            local_68._13_3_ = *(undefined3 *)&adr->field_0xd;
             local_68.addrHandleIndex = iVar1;
             NET_AdrToString(&local_68);
             Com_Printf(0xe,
@@ -696,25 +698,25 @@ void __cdecl CL_PacketEvents_Dispatch(netadr_t *param_1,msg_t *param_2)
         }
       }
       else {
-        local_68.type = param_1->type;
-        local_68.ip[0] = param_1->ip[0];
-        local_68.ip[1] = param_1->ip[1];
-        local_68.ip[2] = param_1->ip[2];
-        local_68.ip[3] = param_1->ip[3];
-        local_68.port = param_1->port;
-        local_68.flags = param_1->flags;
-        local_68.localNetID = param_1->localNetID;
-        local_68._13_3_ = *(undefined3 *)&param_1->field_0xd;
+        local_68.type = adr->type;
+        local_68.ip[0] = adr->ip[0];
+        local_68.ip[1] = adr->ip[1];
+        local_68.ip[2] = adr->ip[2];
+        local_68.ip[3] = adr->ip[3];
+        local_68.port = adr->port;
+        local_68.flags = adr->flags;
+        local_68.localNetID = adr->localNetID;
+        local_68._13_3_ = *(undefined3 *)&adr->field_0xd;
         local_68.addrHandleIndex = iVar1;
-        cVar4 = CL_PacketEvents_HandleConnectionlessPacket(LVar9,&local_68,param_2,iVar7);
+        cVar3 = CL_PacketEvents_HandleConnectionlessPacket(localClientNum_00,&local_68,netmsg,time);
 LAB_141a32e4d:
-        if (cVar4 != '\0') {
+        if (cVar3 != '\0') {
           return;
         }
       }
     }
-    LVar9 = LVar9 + LOCAL_CLIENT_1;
-    if (1 < (int)LVar9) {
+    localClientNum_00 = localClientNum_00 + LOCAL_CLIENT_1;
+    if (1 < (int)localClientNum_00) {
       return;
     }
   } while( true );
@@ -740,10 +742,10 @@ void __cdecl CL_PacketEvents_Receive(void)
   bool bVar6;
   CLIENT_MANAGER_MODE CVar7;
   int iVar8;
-  ThreadContext TVar9;
-  int iVar10;
-  void *pvVar11;
-  LocalClientNum_t LVar12;
+  ThreadContext threadContext;
+  int iVar9;
+  void *pvVar10;
+  LocalClientNum_t localClientNum;
   undefined1 auStackY_f8 [32];
   netadr_t local_b8;
   msg_t local_98;
@@ -770,8 +772,8 @@ void __cdecl CL_PacketEvents_Receive(void)
     }
   }
   else {
-    pvVar11 = Sys_GetValue(0);
-    puVar1 = (uint *)((longlong)pvVar11 + 0xa60);
+    pvVar10 = Sys_GetValue(0);
+    puVar1 = (uint *)((longlong)pvVar10 + 0xa60);
     if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -792,8 +794,8 @@ void __cdecl CL_PacketEvents_Receive(void)
                          "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                         );
     }
-    puVar2 = (ulonglong *)((longlong)pvVar11 + 0x828);
-    if (*puVar2 < (longlong)pvVar11 + 0x28U) {
+    puVar2 = (ulonglong *)((longlong)pvVar10 + 0x828);
+    if (*puVar2 < (longlong)pvVar10 + 0x28U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                          ASSERT_TYPE_ASSERT,
@@ -807,23 +809,23 @@ void __cdecl CL_PacketEvents_Receive(void)
                          "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
     }
     *(uint **)*puVar2 = puVar1;
-    if (*puVar2 <= (longlong)pvVar11 + 0x28U) {
+    if (*puVar2 <= (longlong)pvVar10 + 0x28U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                          ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )"
                          ,"%s");
     }
     uVar4 = rdtsc();
-    *(int *)((longlong)pvVar11 + (longlong)(int)*puVar1 * 4 + 0xa68) = (int)uVar4;
+    *(int *)((longlong)pvVar10 + (longlong)(int)*puVar1 * 4 + 0xa68) = (int)uVar4;
     bVar6 = Sys_HasValidCurrentThreadContext();
     if (bVar6) {
-      TVar9 = Sys_GetCurrentThreadContext();
+      threadContext = Sys_GetCurrentThreadContext();
     }
     else {
-      TVar9 = THREAD_CONTEXT_COUNT;
+      threadContext = THREAD_CONTEXT_COUNT;
     }
-    LVar12 = LOCAL_CLIENT_0;
-    CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar9,0xe,(char *)0x0,0);
+    localClientNum = LOCAL_CLIENT_0;
+    CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0xe,(char *)0x0,0);
     MSG_Init(&local_98,local_58.m_ptr,0x243d8);
     bVar6 = Com_FrontEndScene_IsActive();
     if (bVar6) {
@@ -831,12 +833,12 @@ void __cdecl CL_PacketEvents_Receive(void)
     }
     else {
       do {
-        bVar6 = CL_IsLocalClientActive(LVar12);
+        bVar6 = CL_IsLocalClientActive(localClientNum);
         if (bVar6) {
-          CL_PacketEvents_LoopbackForClient(LVar12,&local_98);
+          CL_PacketEvents_LoopbackForClient(localClientNum,&local_98);
         }
-        LVar12 = LVar12 + LOCAL_CLIENT_1;
-      } while ((int)LVar12 < 2);
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
+      } while ((int)localClientNum < 2);
     }
     bVar6 = Com_IsGameLocalServerRunning();
     if (bVar6) {
@@ -865,19 +867,19 @@ void __cdecl CL_PacketEvents_Receive(void)
       }
     }
     else {
-      iVar10 = NET_GetClientPacket(&local_40,&local_98);
+      iVar9 = NET_GetClientPacket(&local_40,&local_98);
       uVar4 = local_b8._0_8_;
       uVar5 = local_b8._8_8_;
       iVar8 = local_b8.addrHandleIndex;
       local_b8._0_8_ = local_40._0_8_;
       local_b8._8_8_ = local_40._8_8_;
       local_b8.addrHandleIndex = local_40.addrHandleIndex;
-      while (iVar10 != 0) {
+      while (iVar9 != 0) {
         local_40._0_8_ = local_b8._0_8_;
         local_40._8_8_ = local_b8._8_8_;
         local_40.addrHandleIndex = local_b8.addrHandleIndex;
         CL_PacketEvents_Dispatch(&local_b8,&local_98);
-        iVar10 = NET_GetClientPacket(&local_40,&local_98);
+        iVar9 = NET_GetClientPacket(&local_40,&local_98);
         uVar4 = local_b8._0_8_;
         uVar5 = local_b8._8_8_;
         iVar8 = local_b8.addrHandleIndex;

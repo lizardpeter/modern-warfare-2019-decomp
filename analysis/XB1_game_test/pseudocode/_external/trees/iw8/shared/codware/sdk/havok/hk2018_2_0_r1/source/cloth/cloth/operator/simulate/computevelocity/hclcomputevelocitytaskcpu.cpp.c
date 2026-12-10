@@ -5,7 +5,8 @@
 
 void __thiscall
 hclSimulateOperator::_computeVelocityTaskCpu
-          (hclSimulateOperator *this,hclSimClothInstance *param_1,float param_2,hkVector4f *param_3)
+          (hclSimulateOperator *this,hclSimClothInstance *simClothInstance,float timeStep,
+          hkVector4f *averageVelocity)
 
 {
   int iVar1;
@@ -28,17 +29,17 @@ hclSimulateOperator::_computeVelocityTaskCpu
     hkMonitorStream::timerBegin(phVar5,"TtCompute Velocity");
   }
   iVar1 = *(int *)&(this->m_computeVelocityParticles).field_0x8;
-  lVar2 = *(longlong *)&param_1->m_particlePositions;
-  lVar3 = *(longlong *)&param_1->m_particlePositionsPrevious;
+  lVar2 = *(longlong *)&simClothInstance->m_particlePositions;
+  lVar3 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
   lVar4 = *(longlong *)&this->m_computeVelocityParticles;
   fVar10 = 0.0;
   fVar11 = 0.0;
   fVar12 = 0.0;
   fVar13 = 0.0;
-  (param_3->m_quad).m128_f32[0] = 0.0;
-  (param_3->m_quad).m128_f32[1] = 0.0;
-  (param_3->m_quad).m128_f32[2] = 0.0;
-  (param_3->m_quad).m128_f32[3] = 0.0;
+  (averageVelocity->m_quad).m128_f32[0] = 0.0;
+  (averageVelocity->m_quad).m128_f32[1] = 0.0;
+  (averageVelocity->m_quad).m128_f32[2] = 0.0;
+  (averageVelocity->m_quad).m128_f32[3] = 0.0;
   if (0 < iVar1) {
     lVar7 = 0;
     do {
@@ -46,23 +47,23 @@ hclSimulateOperator::_computeVelocityTaskCpu
       lVar7 = lVar7 + 1;
       auVar9 = vsubps_avx(*(undefined1 (*) [16])(lVar2 + uVar6 * 0x10),
                           *(undefined1 (*) [16])(lVar3 + uVar6 * 0x10));
-      fVar10 = auVar9._0_4_ + (param_3->m_quad).m128_f32[0];
-      fVar11 = auVar9._4_4_ + (param_3->m_quad).m128_f32[1];
-      fVar12 = auVar9._8_4_ + (param_3->m_quad).m128_f32[2];
-      fVar13 = auVar9._12_4_ + (param_3->m_quad).m128_f32[3];
-      (param_3->m_quad).m128_f32[0] = fVar10;
-      (param_3->m_quad).m128_f32[1] = fVar11;
-      (param_3->m_quad).m128_f32[2] = fVar12;
-      (param_3->m_quad).m128_f32[3] = fVar13;
+      fVar10 = auVar9._0_4_ + (averageVelocity->m_quad).m128_f32[0];
+      fVar11 = auVar9._4_4_ + (averageVelocity->m_quad).m128_f32[1];
+      fVar12 = auVar9._8_4_ + (averageVelocity->m_quad).m128_f32[2];
+      fVar13 = auVar9._12_4_ + (averageVelocity->m_quad).m128_f32[3];
+      (averageVelocity->m_quad).m128_f32[0] = fVar10;
+      (averageVelocity->m_quad).m128_f32[1] = fVar11;
+      (averageVelocity->m_quad).m128_f32[2] = fVar12;
+      (averageVelocity->m_quad).m128_f32[3] = fVar13;
     } while (lVar7 < iVar1);
   }
-  auVar9 = ZEXT416((uint)(1.0 / ((float)iVar1 * param_2)));
+  auVar9 = ZEXT416((uint)(1.0 / ((float)iVar1 * timeStep)));
   auVar9 = vshufps_avx(auVar9,auVar9,0);
   _Var8._0_4_ = auVar9._0_4_ * fVar10;
   _Var8._4_4_ = auVar9._4_4_ * fVar11;
   _Var8._8_4_ = auVar9._8_4_ * fVar12;
   _Var8._12_4_ = auVar9._12_4_ * fVar13;
-  param_3->m_quad = _Var8;
+  averageVelocity->m_quad = _Var8;
   phVar5 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (phVar5 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(phVar5,"Et");

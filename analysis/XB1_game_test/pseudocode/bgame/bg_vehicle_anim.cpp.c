@@ -23,20 +23,20 @@
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-DObj * __cdecl BG_GetDObjFromEntityNumber(BGVehicles *param_1,int param_2)
+DObj * __cdecl BG_GetDObjFromEntityNumber(BGVehicles *bgVehicles,int entityNum)
 
 {
-  centity_t *pcVar1;
-  uint uVar2;
-  char cVar3;
-  DObj *pDVar4;
+  centity_t *cent;
+  uint uVar1;
+  char cVar2;
+  DObj *pDVar3;
   
-  cVar3 = (**(code **)((longlong)*param_1 + 0x1d0))();
-  if (cVar3 == '\0') {
-    pDVar4 = GVehicles::GetDObjFromEntityNumber((GVehicles *)param_1,param_2);
-    return pDVar4;
+  cVar2 = (**(code **)((longlong)*bgVehicles + 0x1d0))();
+  if (cVar2 == '\0') {
+    pDVar3 = GVehicles::GetDObjFromEntityNumber((GVehicles *)bgVehicles,entityNum);
+    return pDVar3;
   }
-  uVar2 = *(uint *)(param_1 + 1);
+  uVar1 = *(uint *)(bgVehicles + 1);
   if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -44,36 +44,36 @@ DObj * __cdecl BG_GetDObjFromEntityNumber(BGVehicles *param_1,int param_2)
                        "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                       );
   }
-  if ((uint)CgEntitySystem::ms_allocatedCount <= uVar2) {
+  if ((uint)CgEntitySystem::ms_allocatedCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgEntitySystem::ms_entitySystemArray[(int)uVar2] == (CgEntitySystem *)0x0) {
+  if (CgEntitySystem::ms_entitySystemArray[(int)uVar1] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                        ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated entity system for localClientNum %d\n");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )"
                        ,"entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)uVar2]->m_entities + param_2;
-  if (pcVar1 == (centity_t *)0x0) {
+  cent = CgEntitySystem::ms_entitySystemArray[(int)uVar1]->m_entities + entityNum;
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_inline.h",0x1f,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((pcVar1->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
     return (DObj *)0x0;
   }
-  pDVar4 = CG_Vehicle_GetEntityDObj((CgVehicleSystem *)param_1,pcVar1);
-  return pDVar4;
+  pDVar3 = CG_Vehicle_GetEntityDObj((CgVehicleSystem *)bgVehicles,cent);
+  return pDVar3;
 }
 
 
@@ -103,33 +103,33 @@ DObj * __cdecl BG_GetDObjFromEntityNumber(BGVehicles *param_1,int param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObj * __cdecl CG_Vehicle_GetEntityDObj(CgVehicleSystem *param_1,centity_t *param_2)
+DObj * __cdecl CG_Vehicle_GetEntityDObj(CgVehicleSystem *vehicleSystem,centity_t *cent)
 
 {
   short sVar1;
   char cVar2;
   uint uVar3;
-  XCompositeModelDef *pXVar4;
-  DObj *pDVar5;
-  XModel *pXVar6;
+  XCompositeModelDef *compositeModel;
+  DObj *pDVar4;
+  XModel *model;
   undefined1 auStackY_b8 [32];
   DObjModel local_78;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  cVar2 = (**(code **)(param_1->_padding_ + 0x1e0))();
+  cVar2 = (**(code **)(vehicleSystem->_padding_ + 0x1e0))();
   if (cVar2 == '\0') {
-    if (param_2 == (centity_t *)0x0) {
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.h",0x6d,
                          ASSERT_TYPE_ASSERT,"(cent)","%s");
     }
-    if ((param_2->flags & 1) == 0) {
+    if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.h",0x6e,
                          ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
     }
-    uVar3 = (uint)(param_2->nextState).number;
+    uVar3 = (uint)(cent->nextState).number;
     if (0x9e4 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
@@ -137,13 +137,13 @@ DObj * __cdecl CG_Vehicle_GetEntityDObj(CgVehicleSystem *param_1,centity_t *para
                          "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    if (LOCAL_CLIENT_1 < param_1->m_localClientNum) {
+    if (LOCAL_CLIENT_1 < vehicleSystem->m_localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                          "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
     }
-    uVar3 = uVar3 + param_1->m_localClientNum * 0x9e5;
+    uVar3 = uVar3 + vehicleSystem->m_localClientNum * 0x9e5;
     if (0x13c9 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
@@ -153,7 +153,7 @@ DObj * __cdecl CG_Vehicle_GetEntityDObj(CgVehicleSystem *param_1,centity_t *para
     }
     sVar1 = clientObjMap[(int)uVar3];
     if (sVar1 == 0) {
-      pDVar5 = (DObj *)0x0;
+      pDVar4 = (DObj *)0x0;
     }
     else {
       if (s_objCount <= (uint)(int)sVar1) {
@@ -163,39 +163,41 @@ DObj * __cdecl CG_Vehicle_GetEntityDObj(CgVehicleSystem *param_1,centity_t *para
                            "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                            "%s\n\t( objIndex ) = %i");
       }
-      pDVar5 = (DObj *)(s_objBuf + (uint)(int)sVar1);
+      pDVar4 = (DObj *)(s_objBuf + (uint)(int)sVar1);
     }
   }
   else {
-    if (param_2 == (centity_t *)0x0) {
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_vehicle_mp.h",0x7d,
                          ASSERT_TYPE_ASSERT,"(cent)","%s");
     }
-    if ((param_2->flags & 1) == 0) {
+    if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_vehicle_mp.h",0x7e,
                          ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
     }
-    uVar3 = CG_XCompositeModel_GetXCompositeModelIndex(param_1->m_localClientNum,param_2);
+    uVar3 = CG_XCompositeModel_GetXCompositeModelIndex(vehicleSystem->m_localClientNum,cent);
     if ((int)uVar3 < 1) {
-      pXVar6 = CG_EntityMP_GetXModelFromIndex
-                         (param_1->m_localClientNum,(param_2->nextState).un.actorFlags);
-      DObjInitModel(pXVar6,0,true,false,(DObjCamoParams *)0x0,&local_78);
-      pDVar5 = CG_EntityMP_GetDObj(param_1->m_localClientNum,(int)(param_2->nextState).number,
-                                   (int)(short)(param_2->nextState).eType,&local_78,1,(bool *)0x0);
+      model = CG_EntityMP_GetXModelFromIndex
+                        (vehicleSystem->m_localClientNum,(cent->nextState).un.actorFlags);
+      DObjInitModel(model,0,true,false,(DObjCamoParams *)0x0,&local_78);
+      pDVar4 = CG_EntityMP_GetDObj(vehicleSystem->m_localClientNum,(int)(cent->nextState).number,
+                                   (int)(short)(cent->nextState).eType,&local_78,1,(bool *)0x0);
     }
     else {
-      pXVar4 = CG_XCompositeModel_GetXCompositeModelFromIndex(param_1->m_localClientNum,uVar3);
-      if (pXVar4 == (XCompositeModelDef *)0x0) {
+      compositeModel =
+           CG_XCompositeModel_GetXCompositeModelFromIndex(vehicleSystem->m_localClientNum,uVar3);
+      if (compositeModel == (XCompositeModelDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_vehicle_mp.h",0x84,
                            ASSERT_TYPE_ASSERT,"(compositeModel)","%s");
       }
-      pDVar5 = CG_XCompositeModel_GetDObj(pXVar4,param_1->m_localClientNum,param_2,(bool *)0x0);
+      pDVar4 = CG_XCompositeModel_GetDObj
+                         (compositeModel,vehicleSystem->m_localClientNum,cent,(bool *)0x0);
     }
   }
-  return pDVar5;
+  return pDVar4;
 }
 
 
@@ -234,16 +236,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_VehicleAnim_FindAnims(BGVehicles *param_1)
+void __cdecl BG_VehicleAnim_FindAnims(BGVehicles *vehicleSystem)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint animUser;
   
   bVar1 = Com_GameMode_SupportsFeature(VEHICLE_ALWAYS_LOADED_ANIMS);
   if (bVar1) {
-    uVar2 = (**(code **)((longlong)*param_1 + 8))(param_1);
-    if (1 < uVar2) {
+    animUser = (**(code **)((longlong)*vehicleSystem + 8))(vehicleSystem);
+    if (1 < animUser) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x3f,
                          ASSERT_TYPE_ASSERT,"(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )"
@@ -257,17 +259,17 @@ void __cdecl BG_VehicleAnim_FindAnims(BGVehicles *param_1)
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_ALWAYS_LOADED_ANIMS ))"
                          ,"%s");
     }
-    if (1 < uVar2) {
+    if (1 < animUser) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x37,
                          ASSERT_TYPE_ASSERT,"(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )"
                          ,"animUser doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
     }
-    BG_ClearAtrData(s_vehicleAlwaysLoadedAnimData + (int)uVar2);
-    s_bh_rotors_idx[(int)uVar2] = -1;
+    BG_ClearAtrData(s_vehicleAlwaysLoadedAnimData + (int)animUser);
+    s_bh_rotors_idx[(int)animUser] = -1;
     BG_FindAnimsInAtr("animtrees/mp_vehicles_always_loaded.atr","mp_vehicles_always_loaded",
-                      s_vehicleAlwaysLoadedAnimData + (int)uVar2,600,uVar2);
-    if (0xff < *(ulonglong *)&s_vehicleAlwaysLoadedAnimData[(int)uVar2].anims.field_0xf3e8) {
+                      s_vehicleAlwaysLoadedAnimData + (int)animUser,600,animUser);
+    if (0xff < *(ulonglong *)&s_vehicleAlwaysLoadedAnimData[(int)animUser].anims.field_0xf3e8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x4a,
                          ASSERT_TYPE_ASSERT,
@@ -284,7 +286,7 @@ void __cdecl BG_VehicleAnim_FindAnims(BGVehicles *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_VehicleAnim_FindTrees_AlwaysLoaded(int param_1)
+void __cdecl BG_VehicleAnim_FindTrees_AlwaysLoaded(int animUser)
 
 {
   char cVar1;
@@ -294,7 +296,7 @@ void __cdecl BG_VehicleAnim_FindTrees_AlwaysLoaded(int param_1)
   longlong lVar4;
   char *pcVar5;
   
-  if (1 < (uint)param_1) {
+  if (1 < (uint)animUser) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )",
@@ -309,13 +311,13 @@ void __cdecl BG_VehicleAnim_FindTrees_AlwaysLoaded(int param_1)
                        ,"%s");
   }
   BG_FindTreeForAtr("animtrees/mp_vehicles_always_loaded.atr","mp_vehicles_always_loaded",
-                    s_vehicleAlwaysLoadedAnimData + param_1,param_1);
+                    s_vehicleAlwaysLoadedAnimData + animUser,animUser);
   bVar3 = BG_HasAnimFile("animtrees/mp_vehicles_always_loaded.atr");
   if (bVar3) {
     for (this = *(red_black_tree_node_base **)
-                 &s_vehicleAlwaysLoadedAnimData[param_1].anims.field_0xf3d8;
+                 &s_vehicleAlwaysLoadedAnimData[animUser].anims.field_0xf3d8;
         this != (red_black_tree_node_base *)
-                &s_vehicleAlwaysLoadedAnimData[param_1].anims.field_0xf3c8;
+                &s_vehicleAlwaysLoadedAnimData[animUser].anims.field_0xf3c8;
         this = ntl::red_black_tree_node_base::get_next(this)) {
       if (this == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -339,7 +341,7 @@ void __cdecl BG_VehicleAnim_FindTrees_AlwaysLoaded(int param_1)
         if (cVar1 == '\0') {
 LAB_1403254a0:
           if (this != (red_black_tree_node_base *)0x0) {
-            s_bh_rotors_idx[param_1] = (uint)(ushort)(short)this[3].m_color;
+            s_bh_rotors_idx[animUser] = (uint)(ushort)(short)this[3].m_color;
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -361,16 +363,16 @@ LAB_1403254a0:
 
 // 140325290  BG_VehicleAnim_FindTrees  (bgame/bg_vehicle_anim.cpp:113)
 
-void __cdecl BG_VehicleAnim_FindTrees(BGVehicles *param_1)
+void __cdecl BG_VehicleAnim_FindTrees(BGVehicles *vehicleSystem)
 
 {
   bool bVar1;
-  int iVar2;
+  int animUser;
   
   bVar1 = Com_GameMode_SupportsFeature(VEHICLE_ALWAYS_LOADED_ANIMS);
   if (bVar1) {
-    iVar2 = (**(code **)((longlong)*param_1 + 8))(param_1);
-    BG_VehicleAnim_FindTrees_AlwaysLoaded(iVar2);
+    animUser = (**(code **)((longlong)*vehicleSystem + 8))(vehicleSystem);
+    BG_VehicleAnim_FindTrees_AlwaysLoaded(animUser);
     return;
   }
   return;
@@ -382,12 +384,12 @@ void __cdecl BG_VehicleAnim_FindTrees(BGVehicles *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_Vehicle_HasAnimAssets(int param_1)
+bool __cdecl BG_Vehicle_HasAnimAssets(int animUser)
 
 {
   bool bVar1;
   
-  if (1 < (uint)param_1) {
+  if (1 < (uint)animUser) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )",
@@ -401,7 +403,7 @@ bool __cdecl BG_Vehicle_HasAnimAssets(int param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_ALWAYS_LOADED_ANIMS ))"
                        ,"%s");
   }
-  return *(longlong *)&s_vehicleAlwaysLoadedAnimData[param_1].anims.field_0xf3e8 != 0;
+  return *(longlong *)&s_vehicleAlwaysLoadedAnimData[animUser].anims.field_0xf3e8 != 0;
 }
 
 
@@ -412,46 +414,46 @@ bool __cdecl BG_Vehicle_HasAnimAssets(int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_Vehicle_SetAnimTree_AlwaysLoaded(BGVehicles *param_1,entityState_t *param_2)
+void __cdecl BG_Vehicle_SetAnimTree_AlwaysLoaded(BGVehicles *vehicleSystem,entityState_t *es)
 
 {
   bool bVar1;
-  uint uVar2;
-  longlong lVar3;
+  uint animUser;
+  longlong lVar2;
   
-  if (param_1 == (BGVehicles *)0x0) {
+  if (vehicleSystem == (BGVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  uVar2 = (**(code **)((longlong)*param_1 + 8))(param_1);
-  lVar3 = (longlong)(int)uVar2;
-  if (1 < uVar2) {
+  animUser = (**(code **)((longlong)*vehicleSystem + 8))(vehicleSystem);
+  lVar2 = (longlong)(int)animUser;
+  if (1 < animUser) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )",
                        "animUser doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = BG_Vehicle_HasAnimAssets(uVar2);
+  bVar1 = BG_Vehicle_HasAnimAssets(animUser);
   if (bVar1) {
-    if (lVar3 * 0xf400 != -0x148badf60) {
-      if (s_vehicleAlwaysLoadedAnimData[lVar3].animTree.anims == (XAnim_s *)0x0) {
+    if (lVar2 * 0xf400 != -0x148badf60) {
+      if (s_vehicleAlwaysLoadedAnimData[lVar2].animTree.anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0xa5,
                            ASSERT_TYPE_ASSERT,"(animData->animTree.anims)","%s");
       }
-      (**(code **)((longlong)*param_1 + 0x10))
-                (param_1,param_2,s_vehicleAlwaysLoadedAnimData[lVar3].animTree.anims);
+      (**(code **)((longlong)*vehicleSystem + 0x10))
+                (vehicleSystem,es,s_vehicleAlwaysLoadedAnimData[lVar2].animTree.anims);
     }
   }
   else {
-    lVar3 = (**(code **)((longlong)*param_1 + 0x20))(param_1,param_2);
-    if (lVar3 == 0) {
+    lVar2 = (**(code **)((longlong)*vehicleSystem + 0x20))(vehicleSystem,es);
+    if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x9b,
                          ASSERT_TYPE_ASSERT,"(vehDef)","%s");
@@ -483,60 +485,60 @@ void __cdecl BG_Vehicle_SetAnimTree_AlwaysLoaded(BGVehicles *param_1,entityState
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-BG_VehicleAnim_Reset_AlwaysLoaded(BGVehicles *param_1,entityState_t *param_2,BGVehicleInfo *param_3)
+BG_VehicleAnim_Reset_AlwaysLoaded(BGVehicles *vehicleSystem,entityState_t *es,BGVehicleInfo *info)
 
 {
   bool bVar1;
   char cVar2;
-  uint uVar3;
-  longlong lVar4;
-  DObj *pDVar5;
+  uint animUser;
+  longlong lVar3;
+  DObj *obj;
   
-  if (param_1 == (BGVehicles *)0x0) {
+  if (vehicleSystem == (BGVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0xad,
                        ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_3 == (BGVehicleInfo *)0x0) {
+  if (info == (BGVehicleInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if (((param_1 != (BGVehicles *)0x0) && (param_2 != (entityState_t *)0x0)) &&
-     (param_3 != (BGVehicleInfo *)0x0)) {
-    lVar4 = (**(code **)((longlong)*param_1 + 0x20))(param_1,param_2);
-    if (lVar4 == 0) {
+  if (((vehicleSystem != (BGVehicles *)0x0) && (es != (entityState_t *)0x0)) &&
+     (info != (BGVehicleInfo *)0x0)) {
+    lVar3 = (**(code **)((longlong)*vehicleSystem + 0x20))(vehicleSystem,es);
+    if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0xbd,
                          ASSERT_TYPE_ASSERT,"(vehDef)","%s");
     }
-    uVar3 = (**(code **)((longlong)*param_1 + 8))(param_1);
-    if (1 < uVar3) {
+    animUser = (**(code **)((longlong)*vehicleSystem + 8))(vehicleSystem);
+    if (1 < animUser) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0xc6,
                          ASSERT_TYPE_ASSERT,"(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )"
                          ,"animUser doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
     }
-    if (uVar3 < 2) {
-      bVar1 = BG_Vehicle_HasAnimAssets(uVar3);
+    if (animUser < 2) {
+      bVar1 = BG_Vehicle_HasAnimAssets(animUser);
       if (bVar1) {
-        pDVar5 = BG_GetDObjFromEntityNumber(param_1,(int)param_2->number);
-        cVar2 = (**(code **)((longlong)*param_1 + 0x1d8))(param_1,pDVar5);
+        obj = BG_GetDObjFromEntityNumber(vehicleSystem,(int)es->number);
+        cVar2 = (**(code **)((longlong)*vehicleSystem + 0x1d8))(vehicleSystem,obj);
         if (cVar2 != '\0') {
-          if (pDVar5 == (DObj *)0x0) {
+          if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",
                                0xd9,ASSERT_TYPE_ASSERT,"(obj)","%s");
           }
-          BG_Vehicle_SetAnimTree_AlwaysLoaded(param_1,param_2);
-          if ((*(char *)(lVar4 + 8) == '\x04') && (s_bh_rotors_idx[(int)uVar3] != 0xffffffff)) {
+          BG_Vehicle_SetAnimTree_AlwaysLoaded(vehicleSystem,es);
+          if ((*(char *)(lVar3 + 8) == '\x04') && (s_bh_rotors_idx[(int)animUser] != 0xffffffff)) {
             XAnimSetCompleteGoalWeight
-                      (pDVar5,0,XANIM_SUBTREE_DEFAULT,s_bh_rotors_idx[(int)uVar3],1.0,0.2,1.5,0,0,1,
+                      (obj,0,XANIM_SUBTREE_DEFAULT,s_bh_rotors_idx[(int)animUser],1.0,0.2,1.5,0,0,1,
                        DEFAULT,(XModelNameMap *)0x0);
           }
         }
@@ -558,14 +560,14 @@ BG_VehicleAnim_Reset_AlwaysLoaded(BGVehicles *param_1,entityState_t *param_2,BGV
 
 void __cdecl
 BG_VehicleAnim_Reset
-          (BGVehicles *param_1,entityState_t *param_2,BGVehicleInfo *param_3,BgHandler *param_4)
+          (BGVehicles *vehicleSystem,entityState_t *es,BGVehicleInfo *info,BgHandler *handler)
 
 {
   bool bVar1;
   
   bVar1 = Com_GameMode_SupportsFeature(VEHICLE_ALWAYS_LOADED_ANIMS);
   if (bVar1) {
-    BG_VehicleAnim_Reset_AlwaysLoaded(param_1,param_2,param_3);
+    BG_VehicleAnim_Reset_AlwaysLoaded(vehicleSystem,es,info);
   }
   return;
 }
@@ -576,14 +578,14 @@ BG_VehicleAnim_Reset
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl BG_VehicleAnim_OnDobjUpdate(BGVehicles *param_1,entityState_t *param_2)
+void __cdecl BG_VehicleAnim_OnDobjUpdate(BGVehicles *vehicleSystem,entityState_t *es)
 
 {
   bool bVar1;
   
   bVar1 = Com_GameMode_SupportsFeature(VEHICLE_ALWAYS_LOADED_ANIMS);
   if (bVar1) {
-    BG_Vehicle_SetAnimTree_AlwaysLoaded(param_1,param_2);
+    BG_Vehicle_SetAnimTree_AlwaysLoaded(vehicleSystem,es);
   }
   return;
 }
@@ -599,7 +601,7 @@ void __cdecl BG_VehicleAnim_OnDobjUpdate(BGVehicles *param_1,entityState_t *para
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-BG_VehicleAnim_PlayerToEntity(BGVehicles *param_1,playerState_s *param_2,entityState_t *param_3)
+BG_VehicleAnim_PlayerToEntity(BGVehicles *vehicleSystem,playerState_s *ps,entityState_t *es)
 
 {
   return;
@@ -628,43 +630,43 @@ BG_VehicleAnim_PlayerToEntity(BGVehicles *param_1,playerState_s *param_2,entityS
 
 void __cdecl
 BG_VehicleAnim_Update_AlwaysLoadedAnims
-          (BGVehicles *param_1,entityState_t *param_2,BGVehicleInfo *param_3,BGVehicleInfo *param_4)
+          (BGVehicles *vehicleSystem,entityState_t *es,BGVehicleInfo *info,BGVehicleInfo *prevInfo)
 
 {
   char cVar1;
   int iVar2;
-  float fVar3;
-  int iVar4;
+  float goalWeight;
+  int iVar3;
+  uint bRestart;
+  longlong lVar4;
+  DObj *obj;
   uint uVar5;
-  longlong lVar6;
-  DObj *pDVar7;
-  uint uVar8;
-  uint uVar9;
-  uint uVar10;
-  float fVar11;
-  float fVar12;
+  uint uVar6;
+  uint uVar7;
+  float fVar8;
+  float fVar9;
   
-  iVar4 = (**(code **)((longlong)*param_1 + 8))();
-  lVar6 = (**(code **)((longlong)*param_1 + 0x20))(param_1,param_2);
-  uVar9 = (param_3->m_animInfo).field1_0x4.animData;
-  cVar1 = *(char *)(lVar6 + 8);
-  uVar10 = uVar9 >> 1;
-  if (uVar10 != (param_4->m_animInfo).field1_0x4.animData >> 1) {
-    pDVar7 = BG_GetDObjFromEntityNumber(param_1,(int)param_2->number);
-    if (pDVar7 == (DObj *)0x0) {
+  iVar3 = (**(code **)((longlong)*vehicleSystem + 8))();
+  lVar4 = (**(code **)((longlong)*vehicleSystem + 0x20))(vehicleSystem,es);
+  uVar6 = (info->m_animInfo).field1_0x4.animData;
+  cVar1 = *(char *)(lVar4 + 8);
+  uVar7 = uVar6 >> 1;
+  if (uVar7 != (prevInfo->m_animInfo).field1_0x4.animData >> 1) {
+    obj = BG_GetDObjFromEntityNumber(vehicleSystem,(int)es->number);
+    if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x12a,
                          ASSERT_TYPE_ASSERT,"(obj)","%s");
     }
-    if (pDVar7->tree == (XAnimTree *)0x0) {
+    if (obj->tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",299,
                          ASSERT_TYPE_ASSERT,"(obj->tree)","%s");
     }
-    iVar2 = *(int *)&s_vehicleAlwaysLoadedAnimData[iVar4].anims.field_0xf3e8;
-    uVar8 = iVar2 + 1;
-    if (uVar9 >> 1 == 0) {
-      uVar9 = 0;
+    iVar2 = *(int *)&s_vehicleAlwaysLoadedAnimData[iVar3].anims.field_0xf3e8;
+    uVar5 = iVar2 + 1;
+    if (uVar6 >> 1 == 0) {
+      uVar6 = 0;
       if (iVar2 == -1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x138,
@@ -672,44 +674,44 @@ BG_VehicleAnim_Update_AlwaysLoadedAnims
                            "animIndex doesn\'t index numAnims\n\t%i not in [0, %i)");
       }
       if (iVar2 != -1) {
-        fVar12 = 1.0;
-        fVar11 = 0.0;
+        fVar9 = 1.0;
+        fVar8 = 0.0;
         do {
-          if ((cVar1 != '\x04') || (uVar9 != s_bh_rotors_idx[iVar4])) {
-            XAnimSetGoalWeight(pDVar7,0,XANIM_SUBTREE_DEFAULT,uVar9,fVar11,fVar11,fVar12,0,0,0,
-                               DEFAULT,(XModelNameMap *)0x0);
+          if ((cVar1 != '\x04') || (uVar6 != s_bh_rotors_idx[iVar3])) {
+            XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,uVar6,fVar8,fVar8,fVar9,0,0,0,DEFAULT,
+                               (XModelNameMap *)0x0);
           }
-          uVar9 = uVar9 + 1;
-        } while (uVar9 < uVar8);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < uVar5);
       }
     }
     else {
-      if (uVar8 <= uVar10) {
+      if (uVar5 <= uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x14a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( numAnims )",
                            "animIndex doesn\'t index numAnims\n\t%i not in [0, %i)");
       }
-      uVar9 = 0;
+      uVar6 = 0;
       if (iVar2 != -1) {
-        fVar12 = 1.0;
-        fVar11 = 0.0;
+        fVar9 = 1.0;
+        fVar8 = 0.0;
         do {
-          if (uVar10 == uVar9) {
-            uVar5 = ~(param_3->m_animInfo).field1_0x4.animData & 1;
-            fVar3 = fVar12;
+          if (uVar7 == uVar6) {
+            bRestart = ~(info->m_animInfo).field1_0x4.animData & 1;
+            goalWeight = fVar9;
 LAB_140325e96:
-            XAnimSetGoalWeight(pDVar7,0,XANIM_SUBTREE_DEFAULT,uVar9,fVar3,fVar11,fVar12,0,0,uVar5,
-                               DEFAULT,(XModelNameMap *)0x0);
+            XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,uVar6,goalWeight,fVar8,fVar9,0,0,bRestart
+                               ,DEFAULT,(XModelNameMap *)0x0);
           }
-          else if (((*(byte *)&(param_3->m_animInfo).field1_0x4 & 1) != 0) &&
-                  ((cVar1 != '\x04' || (uVar9 != s_bh_rotors_idx[iVar4])))) {
-            uVar5 = 0;
-            fVar3 = fVar11;
+          else if (((*(byte *)&(info->m_animInfo).field1_0x4 & 1) != 0) &&
+                  ((cVar1 != '\x04' || (uVar6 != s_bh_rotors_idx[iVar3])))) {
+            bRestart = 0;
+            goalWeight = fVar8;
             goto LAB_140325e96;
           }
-          uVar9 = uVar9 + 1;
-        } while (uVar9 < uVar8);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < uVar5);
       }
     }
   }
@@ -724,7 +726,7 @@ LAB_140325e96:
 
 void __cdecl
 BG_VehicleAnim_Update
-          (BGVehicles *param_1,entityState_t *param_2,BGVehicleInfo *param_3,float param_4)
+          (BGVehicles *vehicleSystem,entityState_t *es,BGVehicleInfo *info,float deltaTime)
 
 {
   uint uVar1;
@@ -750,7 +752,7 @@ BG_VehicleAnim_Update
   BGVehicleInfo local_138;
   
   lVar20 = 2;
-  pBVar15 = param_3;
+  pBVar15 = info;
   pBVar16 = &local_138;
   do {
     pBVar19 = pBVar16;
@@ -800,7 +802,7 @@ BG_VehicleAnim_Update
   iVar12 = pBVar18->m_baseAnimState;
   iVar13 = pBVar18->m_thrustAnimState;
   iVar14 = pBVar18->m_weaponSwitchAnimState;
-  param_3->m_deltaTime = param_4;
+  info->m_deltaTime = deltaTime;
   pBVar16->m_animInfo = aVar4;
   *(undefined8 *)pBVar19->m_attachTags = uVar2;
   pBVar19->m_dobjDirty = bVar17;
@@ -811,15 +813,15 @@ BG_VehicleAnim_Update
   pBVar19->m_baseAnimState = iVar12;
   pBVar19->m_thrustAnimState = iVar13;
   pBVar19->m_weaponSwitchAnimState = iVar14;
-  param_3->m_vignetteAnim = 0;
-  param_3->m_vignetteAnimSecondary = 0;
-  uVar1 = (param_2->lerp).u.primaryLight.packedColorB_Fov;
-  param_3->m_animRate = 1.0;
-  param_3->m_desiredRemoveCodeAnims = (bool)((byte)(uVar1 >> 0xe) & 1);
-  (**(code **)((longlong)*param_1 + 0x28))();
+  info->m_vignetteAnim = 0;
+  info->m_vignetteAnimSecondary = 0;
+  uVar1 = (es->lerp).u.primaryLight.packedColorB_Fov;
+  info->m_animRate = 1.0;
+  info->m_desiredRemoveCodeAnims = (bool)((byte)(uVar1 >> 0xe) & 1);
+  (**(code **)((longlong)*vehicleSystem + 0x28))();
   bVar17 = Com_GameMode_SupportsFeature(VEHICLE_ALWAYS_LOADED_ANIMS);
   if (bVar17) {
-    BG_VehicleAnim_Update_AlwaysLoadedAnims(param_1,param_2,param_3,&local_138);
+    BG_VehicleAnim_Update_AlwaysLoadedAnims(vehicleSystem,es,info,&local_138);
   }
   return;
 }
@@ -832,21 +834,21 @@ BG_VehicleAnim_Update
 
 void __cdecl
 BG_VehicleAnim_UpdateDObj
-          (BGVehicles *param_1,entityState_t *param_2,BGVehicleInfo *param_3,BgHandler *param_4)
+          (BGVehicles *vehicleSystem,entityState_t *es,BGVehicleInfo *info,BgHandler *handler)
 
 {
   bool bVar1;
   
-  if (param_3->m_dobjDirty != false) {
-    (**(code **)*param_1)(param_1,(int)param_2->number);
-    if (param_3->m_dobjDirty != false) {
+  if (info->m_dobjDirty != false) {
+    (**(code **)*vehicleSystem)(vehicleSystem,(int)es->number);
+    if (info->m_dobjDirty != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_anim.cpp",0x18a,
                          ASSERT_TYPE_ASSERT,"(info->m_dobjDirty == false)","%s");
     }
     bVar1 = Com_GameMode_SupportsFeature(VEHICLE_ALWAYS_LOADED_ANIMS);
     if (bVar1) {
-      BG_VehicleAnim_Reset_AlwaysLoaded(param_1,param_2,param_3);
+      BG_VehicleAnim_Reset_AlwaysLoaded(vehicleSystem,es,info);
     }
   }
   return;

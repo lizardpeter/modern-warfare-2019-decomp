@@ -9,8 +9,8 @@
 
 void __cdecl
 BG_Slope_CalcProperties
-          (vec3_t *param_1,bool param_2,bool param_3,vec3_t *param_4,vec3_t *param_5,float *param_6,
-          float *param_7)
+          (vec3_t *wishDir,bool isOnSlope,bool isOnStairs,vec3_t *entityUp,vec3_t *groundNormal,
+          float *outAscentRatio,float *outSteepnessRatio)
 
 {
   float fVar1;
@@ -30,7 +30,7 @@ BG_Slope_CalcProperties
   uint uVar15;
   undefined1 auVar16 [64];
   undefined1 auVar17 [64];
-  float fVar18;
+  float min;
   undefined1 auStackY_168 [32];
   vec3_t local_118;
   vec3_t local_108;
@@ -40,42 +40,43 @@ BG_Slope_CalcProperties
   auVar13 = ZEXT464(0x3f800000);
   auVar16 = ZEXT464(0x7fffffff);
   uVar15 = 0x7fffffff;
-  if (0.002 <= ABS((param_4->v[0] * param_4->v[0] + param_4->v[1] * param_4->v[1] +
-                   param_4->v[2] * param_4->v[2]) - 1.0)) {
+  if (0.002 <= ABS((entityUp->v[0] * entityUp->v[0] + entityUp->v[1] * entityUp->v[1] +
+                   entityUp->v[2] * entityUp->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( entityUp ) )","(%g, %g, %g) len %g");
   }
-  if (0.002 <= ABS((param_5->v[0] * param_5->v[0] + param_5->v[1] * param_5->v[1] +
-                   param_5->v[2] * param_5->v[2]) - 1.0)) {
+  if (0.002 <= ABS((groundNormal->v[0] * groundNormal->v[0] +
+                    groundNormal->v[1] * groundNormal->v[1] +
+                   groundNormal->v[2] * groundNormal->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( groundNormal ) )",
                        "(%g, %g, %g) len %g");
   }
-  if (param_6 == (float *)0x0) {
+  if (outAscentRatio == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(outAscentRatio)","%s");
   }
-  if (param_7 != (float *)0x0) {
-    *param_6 = 0.0;
-    *param_7 = 0.0;
-    if ((param_2) || (param_3)) {
-      fVar10 = param_5->v[0] * param_4->v[0] + param_5->v[1] * param_4->v[1] +
-               param_5->v[2] * param_4->v[2];
+  if (outSteepnessRatio != (float *)0x0) {
+    *outAscentRatio = 0.0;
+    *outSteepnessRatio = 0.0;
+    if ((isOnSlope) || (isOnStairs)) {
+      fVar10 = groundNormal->v[0] * entityUp->v[0] + groundNormal->v[1] * entityUp->v[1] +
+               groundNormal->v[2] * entityUp->v[2];
       auVar17 = ZEXT464((uint)fVar10);
       fVar8 = 0.999;
       if (ABS(fVar10) < 0.999) {
-        if (param_3 == param_2) {
+        if (isOnStairs == isOnSlope) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x23
                              ,ASSERT_TYPE_ASSERT,"( isOnStairs ) != ( isOnSlope )",
                              "%s != %s\n\t%i, %i");
         }
-        fVar18 = -1.0;
+        min = -1.0;
         fVar12 = 0.0;
-        if (param_3) {
+        if (isOnStairs) {
           fVar6 = 1.0;
         }
         else {
@@ -110,12 +111,12 @@ BG_Slope_CalcProperties
                                "%s < %s\n\t%g, %g");
           }
           fVar5 = (fVar10 - fVar6) / fVar5;
-          *param_7 = fVar5;
+          *outSteepnessRatio = fVar5;
           fVar6 = I_fclamp(fVar5,0.0,auVar13._0_4_);
           uVar15 = auVar16._0_4_;
           fVar10 = auVar17._0_4_;
         }
-        *param_7 = fVar6;
+        *outSteepnessRatio = fVar6;
         if ((fVar6 < fVar12) || (fVar12 = auVar13._0_4_, fVar12 < fVar6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x31
@@ -124,9 +125,9 @@ BG_Slope_CalcProperties
                              ,"*outSteepnessRatio not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
         }
         fVar10 = -fVar10;
-        fVar6 = fVar10 * param_5->v[0] + param_4->v[0];
-        fVar5 = fVar10 * param_5->v[1] + param_4->v[1];
-        fVar10 = fVar10 * param_5->v[2] + param_4->v[2];
+        fVar6 = fVar10 * groundNormal->v[0] + entityUp->v[0];
+        fVar5 = fVar10 * groundNormal->v[1] + entityUp->v[1];
+        fVar10 = fVar10 * groundNormal->v[2] + entityUp->v[2];
         auVar9 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar6 * fVar6 + fVar10 * fVar10));
         auVar2 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
         auVar2 = vblendvps_avx(auVar9,auVar13._0_16_,auVar2);
@@ -141,18 +142,19 @@ BG_Slope_CalcProperties
                              ,ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( steepestAscentDir ) )",
                              "(%g, %g, %g) len %g");
         }
-        fVar12 = param_1->v[1];
-        fVar7 = param_1->v[0];
-        fVar1 = param_1->v[2];
+        fVar12 = wishDir->v[1];
+        fVar7 = wishDir->v[0];
+        fVar1 = wishDir->v[2];
         fVar14 = 0.001;
         fVar11 = SQRT(fVar7 * fVar7 + fVar12 * fVar12 + fVar1 * fVar1);
         if (0.001 < fVar11) {
           local_108.v[1] = fVar12 / fVar11;
           local_108.v[0] = fVar7 / fVar11;
           local_108.v[2] = fVar1 / fVar11;
-          if ((float)((uint)(local_108.v[1] * param_5->v[1] + local_108.v[0] * param_5->v[0] +
-                            local_108.v[2] * param_5->v[2]) & uVar15) < fVar8) {
-            ProjectPointOnPlane(&local_108,param_5,&local_118);
+          if ((float)((uint)(local_108.v[1] * groundNormal->v[1] +
+                             local_108.v[0] * groundNormal->v[0] +
+                            local_108.v[2] * groundNormal->v[2]) & uVar15) < fVar8) {
+            ProjectPointOnPlane(&local_108,groundNormal,&local_118);
             if (local_118.v[0] * local_118.v[0] + local_118.v[1] * local_118.v[1] +
                 local_118.v[2] * local_118.v[2] <= fVar14) {
                     /* WARNING: Subroutine does not return */
@@ -171,11 +173,11 @@ BG_Slope_CalcProperties
             local_118.v[1] = local_118.v[1] * fVar8;
             local_118.v[2] = local_118.v[2] * fVar8;
             fVar10 = I_fclamp(fVar5 * local_118.v[1] + local_118.v[0] * fVar6 +
-                              local_118.v[2] * fVar10,fVar18,auVar13._0_4_);
+                              local_118.v[2] * fVar10,min,auVar13._0_4_);
             fVar10 = acosf(fVar10);
             fVar10 = auVar13._0_4_ - fVar10 * 0.63661975;
-            *param_6 = fVar10;
-            if ((fVar10 < fVar18) || (auVar13._0_4_ < fVar10)) {
+            *outAscentRatio = fVar10;
+            if ((fVar10 < min) || (auVar13._0_4_ < fVar10)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",
                                  0x58,ASSERT_TYPE_SANITY,
@@ -222,57 +224,58 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_Slope_CalcProperties(vec3_t *param_1,pmove_t *param_2,float *param_3,float *param_4)
+void __cdecl
+PM_Slope_CalcProperties(vec3_t *wishDir,pmove_t *pm,float *outAscentRatio,float *outSteepnessRatio)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   BgGroundState *pBVar4;
-  bool bVar5;
-  bool bVar6;
+  bool isOnSlope;
+  bool isOnStairs;
   GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *this;
   undefined1 auStackY_a8 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2->ps == (playerState_s *)0x0) {
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (outAscentRatio == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"(outAscentRatio)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (outSteepnessRatio == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(outSteepnessRatio)","%s");
   }
-  this = &param_2->ps->pm_flags;
-  *param_3 = 0.0;
-  *param_4 = 0.0;
-  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(this,ACTIVE,7);
-  bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(this,ACTIVE,8);
-  if ((bVar5) || (bVar6)) {
-    if (param_2->ground == (BgGroundState *)0x0) {
+  this = &pm->ps->pm_flags;
+  *outAscentRatio = 0.0;
+  *outSteepnessRatio = 0.0;
+  isOnSlope = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(this,ACTIVE,7);
+  isOnStairs = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+               TestFlagInternal(this,ACTIVE,8);
+  if ((isOnSlope) || (isOnStairs)) {
+    if (pm->ground == (BgGroundState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x6e,
                          ASSERT_TYPE_ASSERT,"( pm->ground ) != ( nullptr )","%s != %s\n\t%p, %p");
     }
-    if (param_2->ground->groundPlane != false) {
-      WorldUpReferenceFrame::GetUpVector((WorldUpReferenceFrame *)&param_2->refFrame,&local_58);
-      pBVar4 = param_2->ground;
+    if (pm->ground->groundPlane != false) {
+      WorldUpReferenceFrame::GetUpVector((WorldUpReferenceFrame *)&pm->refFrame,&local_58);
+      pBVar4 = pm->ground;
       fVar1 = (pBVar4->trace).normal.v[1];
       fVar2 = (pBVar4->trace).normal.v[0];
       fVar3 = (pBVar4->trace).normal.v[2];
@@ -283,7 +286,8 @@ void __cdecl PM_Slope_CalcProperties(vec3_t *param_1,pmove_t *param_2,float *par
                            "(%g, %g, %g) len %g");
       }
       BG_Slope_CalcProperties
-                (param_1,bVar5,bVar6,&local_58,&(param_2->ground->trace).normal,param_3,param_4);
+                (wishDir,isOnSlope,isOnStairs,&local_58,&(pm->ground->trace).normal,outAscentRatio,
+                 outSteepnessRatio);
     }
   }
   return;
@@ -294,27 +298,29 @@ void __cdecl PM_Slope_CalcProperties(vec3_t *param_1,pmove_t *param_2,float *par
 
 float __cdecl
 PM_Slope_BlendAscentAndSteepness
-          (float param_1,float param_2,float param_3,float param_4,float param_5,float param_6)
+          (float ascentRatio,float steepnessRatio,float levelGroundValue,float upSlopeValue,
+          float lateralSlopeValue,float downSlopeValue)
 
 {
   float fVar1;
   
-  if ((param_2 < 0.0) || (1.0 < param_2)) {
+  if ((steepnessRatio < 0.0) || (1.0 < steepnessRatio)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,
                        "( 0.0f ) <= ( steepnessRatio ) && ( steepnessRatio ) <= ( 1.0f )",
                        "steepnessRatio not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if ((-1.0 <= param_1) && (param_1 <= 1.0)) {
-    if (param_1 < 0.0) {
-      param_1 = -param_1;
-      fVar1 = param_1 * param_6;
+  if ((-1.0 <= ascentRatio) && (ascentRatio <= 1.0)) {
+    if (ascentRatio < 0.0) {
+      ascentRatio = -ascentRatio;
+      fVar1 = ascentRatio * downSlopeValue;
     }
     else {
-      fVar1 = param_1 * param_4;
+      fVar1 = ascentRatio * upSlopeValue;
     }
-    return (1.0 - param_2) * param_3 + ((1.0 - param_1) * param_5 + fVar1) * param_2;
+    return (1.0 - steepnessRatio) * levelGroundValue +
+           ((1.0 - ascentRatio) * lateralSlopeValue + fVar1) * steepnessRatio;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x7e,
@@ -342,7 +348,7 @@ PM_Slope_BlendAscentAndSteepness
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl PM_Slope_GetSpeedScale(vec3_t *param_1,pmove_t *param_2)
+float __cdecl PM_Slope_GetSpeedScale(vec3_t *wishDir,pmove_t *pm)
 
 {
   dvar_t *pdVar1;
@@ -351,21 +357,21 @@ float __cdecl PM_Slope_GetSpeedScale(vec3_t *param_1,pmove_t *param_2)
   bool bVar4;
   GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *this;
   float fVar5;
-  float fVar6;
+  float lateralSlopeValue;
   float local_res10 [2];
   float local_res18 [4];
   
-  if (param_2 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2->ps == (playerState_s *)0x0) {
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  this = &param_2->ps->pm_flags;
+  this = &pm->ps->pm_flags;
   bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(this,ACTIVE,7);
   bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
@@ -373,7 +379,7 @@ float __cdecl PM_Slope_GetSpeedScale(vec3_t *param_1,pmove_t *param_2)
   if ((!bVar3) && (!bVar4)) {
     return 1.0;
   }
-  PM_Slope_CalcProperties(param_1,param_2,local_res18,local_res10);
+  PM_Slope_CalcProperties(wishDir,pm,local_res18,local_res10);
   pdVar2 = DCONST_DVARFLT_player_stairs_downSpeedScale;
   pdVar1 = DCONST_DVARFLT_player_slope_downSpeedScale;
   if (bVar3 == bVar4) {
@@ -396,7 +402,7 @@ float __cdecl PM_Slope_GetSpeedScale(vec3_t *param_1,pmove_t *param_2)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_lateralSpeedScale);
-    fVar6 = (pdVar2->current).value;
+    lateralSlopeValue = (pdVar2->current).value;
     pdVar1 = DCONST_DVARFLT_player_slope_upSpeedScale;
   }
   else {
@@ -414,7 +420,7 @@ float __cdecl PM_Slope_GetSpeedScale(vec3_t *param_1,pmove_t *param_2)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_lateralSpeedScale);
-    fVar6 = (pdVar1->current).value;
+    lateralSlopeValue = (pdVar1->current).value;
     pdVar1 = DCONST_DVARFLT_player_stairs_upSpeedScale;
   }
   if (pdVar1 == (dvar_t *)0x0) {
@@ -424,7 +430,8 @@ float __cdecl PM_Slope_GetSpeedScale(vec3_t *param_1,pmove_t *param_2)
   }
   Dvar_CheckFrontendServerThread(pdVar1);
   fVar5 = PM_Slope_BlendAscentAndSteepness
-                    (local_res18[0],local_res10[0],1.0,(pdVar1->current).value,fVar6,fVar5);
+                    (local_res18[0],local_res10[0],1.0,(pdVar1->current).value,lateralSlopeValue,
+                     fVar5);
   return fVar5;
 }
 
@@ -468,19 +475,21 @@ float __cdecl PM_Slope_GetSpeedScale(vec3_t *param_1,pmove_t *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-PM_Slope_GetBobCycleScale(pmove_t *param_1,float *param_2,float *param_3,float *param_4)
+PM_Slope_GetBobCycleScale
+          (pmove_t *pm,float *outStairsAscentRatio,float *outFrequencyScale,float *outAmplitudeScale
+          )
 
 {
   longlong lVar1;
-  float fVar2;
-  float fVar3;
-  playerState_s *ppVar4;
-  dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  bool bVar8;
-  float fVar9;
-  float fVar10;
+  float lateralSlopeValue;
+  float upSlopeValue;
+  playerState_s *ps;
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  bool bVar5;
+  float fVar6;
+  float fVar7;
   undefined1 auStackY_138 [32];
   float local_e8;
   float local_e4;
@@ -508,197 +517,197 @@ PM_Slope_GetBobCycleScale(pmove_t *param_1,float *param_2,float *param_3,float *
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_e0 = param_3;
-  local_d8 = param_4;
-  if (param_1 == (pmove_t *)0x0) {
+  local_e0 = outFrequencyScale;
+  local_d8 = outAmplitudeScale;
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0xd3,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar4 = param_1->ps;
-  if (ppVar4 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0xd3,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (outStairsAscentRatio == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"(outStairsAscentRatio)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (outFrequencyScale == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,"(outFrequencyScale)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (outAmplitudeScale == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(outAmplitudeScale)","%s");
   }
-  *param_2 = 0.0;
-  *param_3 = 1.0;
-  *param_4 = 1.0;
-  bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar4->pm_flags,ACTIVE,7);
-  bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar4->pm_flags,ACTIVE,8);
-  if (bVar7) {
-    if (bVar8) {
+  *outStairsAscentRatio = 0.0;
+  *outFrequencyScale = 1.0;
+  *outAmplitudeScale = 1.0;
+  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,7);
+  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,8);
+  if (bVar4) {
+    if (bVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0xe2,
                          ASSERT_TYPE_ASSERT,"( isOnSlope ) != ( isOnStairs )","%s != %s\n\t%i, %i");
     }
   }
-  else if (!bVar8) {
+  else if (!bVar5) {
     return;
   }
-  bVar7 = PM_IsSprinting(ppVar4);
-  pdVar6 = DCONST_DVARFLT_player_slope_upBobFrequencyScale;
+  bVar4 = PM_IsSprinting(ps);
+  pdVar3 = DCONST_DVARFLT_player_slope_upBobFrequencyScale;
   if (DCONST_DVARFLT_player_slope_upBobFrequencyScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_upBobFrequencyScale);
-  pdVar5 = DCONST_DVARFLT_player_slope_lateralBobFrequencyScale;
-  local_c8[0] = (float)(pdVar6->current).integer;
+  pdVar2 = DCONST_DVARFLT_player_slope_lateralBobFrequencyScale;
+  local_c8[0] = (float)(pdVar3->current).integer;
   if (DCONST_DVARFLT_player_slope_lateralBobFrequencyScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_lateralBobFrequencyScale);
-  pdVar6 = DCONST_DVARFLT_player_slope_downBobFrequencyScale;
-  local_c8[1] = (float)(pdVar5->current).integer;
+  pdVar3 = DCONST_DVARFLT_player_slope_downBobFrequencyScale;
+  local_c8[1] = (float)(pdVar2->current).integer;
   if (DCONST_DVARFLT_player_slope_downBobFrequencyScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_downBobFrequencyScale);
-  pdVar5 = DCONST_DVARFLT_player_slope_upBobAmplitudeScale;
-  local_c8[2] = (float)(pdVar6->current).integer;
+  pdVar2 = DCONST_DVARFLT_player_slope_upBobAmplitudeScale;
+  local_c8[2] = (float)(pdVar3->current).integer;
   if (DCONST_DVARFLT_player_slope_upBobAmplitudeScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_upBobAmplitudeScale);
-  pdVar6 = DCONST_DVARFLT_player_slope_lateralBobAmplitudeScale;
-  local_c8[3] = (float)(pdVar5->current).integer;
+  pdVar3 = DCONST_DVARFLT_player_slope_lateralBobAmplitudeScale;
+  local_c8[3] = (float)(pdVar2->current).integer;
   if (DCONST_DVARFLT_player_slope_lateralBobAmplitudeScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_lateralBobAmplitudeScale);
-  pdVar5 = DCONST_DVARFLT_player_slope_downBobAmplitudeScale;
-  local_c8[4] = (float)(pdVar6->current).integer;
+  pdVar2 = DCONST_DVARFLT_player_slope_downBobAmplitudeScale;
+  local_c8[4] = (float)(pdVar3->current).integer;
   if (DCONST_DVARFLT_player_slope_downBobAmplitudeScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_downBobAmplitudeScale);
-  pdVar6 = DCONST_DVARFLT_player_stairs_upBobFrequencyScale;
-  local_c8[5] = (float)(pdVar5->current).integer;
+  pdVar3 = DCONST_DVARFLT_player_stairs_upBobFrequencyScale;
+  local_c8[5] = (float)(pdVar2->current).integer;
   if (DCONST_DVARFLT_player_stairs_upBobFrequencyScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_upBobFrequencyScale);
-  pdVar5 = DCONST_DVARFLT_player_stairs_lateralBobFrequencyScale;
-  local_b0 = (pdVar6->current).integer;
+  pdVar2 = DCONST_DVARFLT_player_stairs_lateralBobFrequencyScale;
+  local_b0 = (pdVar3->current).integer;
   if (DCONST_DVARFLT_player_stairs_lateralBobFrequencyScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_lateralBobFrequencyScale);
-  pdVar6 = DCONST_DVARFLT_player_stairs_downBobFrequencyScale;
-  local_ac = (pdVar5->current).integer;
+  pdVar3 = DCONST_DVARFLT_player_stairs_downBobFrequencyScale;
+  local_ac = (pdVar2->current).integer;
   if (DCONST_DVARFLT_player_stairs_downBobFrequencyScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_downBobFrequencyScale);
-  pdVar5 = DCONST_DVARFLT_player_stairs_upBobAmplitudeScale;
-  local_a8 = (pdVar6->current).integer;
+  pdVar2 = DCONST_DVARFLT_player_stairs_upBobAmplitudeScale;
+  local_a8 = (pdVar3->current).integer;
   if (DCONST_DVARFLT_player_stairs_upBobAmplitudeScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_upBobAmplitudeScale);
-  pdVar6 = DCONST_DVARFLT_player_stairs_lateralBobAmplitudeScale;
-  local_a4 = (pdVar5->current).integer;
+  pdVar3 = DCONST_DVARFLT_player_stairs_lateralBobAmplitudeScale;
+  local_a4 = (pdVar2->current).integer;
   if (DCONST_DVARFLT_player_stairs_lateralBobAmplitudeScale != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_lateralBobAmplitudeScale);
-    pdVar5 = DCONST_DVARFLT_player_stairs_downBobAmplitudeScale;
-    local_a0 = (pdVar6->current).integer;
+    pdVar2 = DCONST_DVARFLT_player_stairs_downBobAmplitudeScale;
+    local_a0 = (pdVar3->current).integer;
     if (DCONST_DVARFLT_player_stairs_downBobAmplitudeScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_downBobAmplitudeScale);
-    pdVar6 = DCONST_DVARFLT_player_slope_sprint_upBobFrequencyScale;
-    local_9c = (pdVar5->current).integer;
+    pdVar3 = DCONST_DVARFLT_player_slope_sprint_upBobFrequencyScale;
+    local_9c = (pdVar2->current).integer;
     if (DCONST_DVARFLT_player_slope_sprint_upBobFrequencyScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_sprint_upBobFrequencyScale);
-    pdVar5 = DCONST_DVARFLT_player_slope_sprint_lateralBobFrequencyScale;
-    local_98 = (pdVar6->current).integer;
+    pdVar2 = DCONST_DVARFLT_player_slope_sprint_lateralBobFrequencyScale;
+    local_98 = (pdVar3->current).integer;
     if (DCONST_DVARFLT_player_slope_sprint_lateralBobFrequencyScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_sprint_lateralBobFrequencyScale);
-    pdVar6 = DCONST_DVARFLT_player_slope_sprint_downBobFrequencyScale;
-    local_94 = (pdVar5->current).integer;
+    pdVar3 = DCONST_DVARFLT_player_slope_sprint_downBobFrequencyScale;
+    local_94 = (pdVar2->current).integer;
     if (DCONST_DVARFLT_player_slope_sprint_downBobFrequencyScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_sprint_downBobFrequencyScale);
-    pdVar5 = DCONST_DVARFLT_player_slope_sprint_upBobAmplitudeScale;
-    local_90 = (pdVar6->current).integer;
+    pdVar2 = DCONST_DVARFLT_player_slope_sprint_upBobAmplitudeScale;
+    local_90 = (pdVar3->current).integer;
     if (DCONST_DVARFLT_player_slope_sprint_upBobAmplitudeScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_sprint_upBobAmplitudeScale);
-    pdVar6 = DCONST_DVARFLT_player_slope_sprint_lateralBobAmplitudeScale;
-    local_8c = (pdVar5->current).integer;
+    pdVar3 = DCONST_DVARFLT_player_slope_sprint_lateralBobAmplitudeScale;
+    local_8c = (pdVar2->current).integer;
     if (DCONST_DVARFLT_player_slope_sprint_lateralBobAmplitudeScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_sprint_lateralBobAmplitudeScale);
-    pdVar5 = DCONST_DVARFLT_player_slope_sprint_downBobAmplitudeScale;
-    local_88 = (pdVar6->current).integer;
+    pdVar2 = DCONST_DVARFLT_player_slope_sprint_downBobAmplitudeScale;
+    local_88 = (pdVar3->current).integer;
     if (DCONST_DVARFLT_player_slope_sprint_downBobAmplitudeScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_slope_sprint_downBobAmplitudeScale);
-    pdVar6 = DCONST_DVARFLT_player_stairs_sprint_upBobFrequencyScale;
-    local_84 = (pdVar5->current).integer;
+    pdVar3 = DCONST_DVARFLT_player_stairs_sprint_upBobFrequencyScale;
+    local_84 = (pdVar2->current).integer;
     if (DCONST_DVARFLT_player_stairs_sprint_upBobFrequencyScale != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_sprint_upBobFrequencyScale);
-      pdVar5 = DCONST_DVARFLT_player_stairs_sprint_lateralBobFrequencyScale;
-      local_80 = (pdVar6->current).integer;
+      pdVar2 = DCONST_DVARFLT_player_stairs_sprint_lateralBobFrequencyScale;
+      local_80 = (pdVar3->current).integer;
       if (DCONST_DVARFLT_player_stairs_sprint_lateralBobFrequencyScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -706,8 +715,8 @@ PM_Slope_GetBobCycleScale(pmove_t *param_1,float *param_2,float *param_3,float *
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_sprint_lateralBobFrequencyScale);
-      pdVar6 = DCONST_DVARFLT_player_stairs_sprint_downBobFrequencyScale;
-      local_7c = (pdVar5->current).integer;
+      pdVar3 = DCONST_DVARFLT_player_stairs_sprint_downBobFrequencyScale;
+      local_7c = (pdVar2->current).integer;
       if (DCONST_DVARFLT_player_stairs_sprint_downBobFrequencyScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -715,8 +724,8 @@ PM_Slope_GetBobCycleScale(pmove_t *param_1,float *param_2,float *param_3,float *
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_sprint_downBobFrequencyScale);
-      pdVar5 = DCONST_DVARFLT_player_stairs_sprint_upBobAmplitudeScale;
-      local_78 = (pdVar6->current).integer;
+      pdVar2 = DCONST_DVARFLT_player_stairs_sprint_upBobAmplitudeScale;
+      local_78 = (pdVar3->current).integer;
       if (DCONST_DVARFLT_player_stairs_sprint_upBobAmplitudeScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -724,30 +733,31 @@ PM_Slope_GetBobCycleScale(pmove_t *param_1,float *param_2,float *param_3,float *
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_sprint_upBobAmplitudeScale);
-      pdVar6 = DCONST_DVARFLT_player_stairs_sprint_lateralBobAmplitudeScale;
-      local_74 = (pdVar5->current).integer;
+      pdVar3 = DCONST_DVARFLT_player_stairs_sprint_lateralBobAmplitudeScale;
+      local_74 = (pdVar2->current).integer;
       if (DCONST_DVARFLT_player_stairs_sprint_lateralBobAmplitudeScale != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_sprint_lateralBobAmplitudeScale)
         ;
-        pdVar5 = DCONST_DVARFLT_player_stairs_sprint_downBobAmplitudeScale;
-        local_70 = (pdVar6->current).integer;
+        pdVar2 = DCONST_DVARFLT_player_stairs_sprint_downBobAmplitudeScale;
+        local_70 = (pdVar3->current).integer;
         if (DCONST_DVARFLT_player_stairs_sprint_downBobAmplitudeScale != (dvar_t *)0x0) {
           Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_stairs_sprint_downBobAmplitudeScale);
-          local_6c = (pdVar5->current).integer;
-          lVar1 = (ulonglong)bVar8 + (ulonglong)bVar7 * 2;
-          PM_Slope_CalcProperties(&ppVar4->velocity,param_1,&local_e4,&local_e8);
-          if (bVar8) {
-            *param_2 = local_e4;
+          local_6c = (pdVar2->current).integer;
+          lVar1 = (ulonglong)bVar5 + (ulonglong)bVar4 * 2;
+          PM_Slope_CalcProperties(&ps->velocity,pm,&local_e4,&local_e8);
+          if (bVar5) {
+            *outStairsAscentRatio = local_e4;
           }
-          fVar9 = PM_Slope_BlendAscentAndSteepness
+          fVar6 = PM_Slope_BlendAscentAndSteepness
                             (local_e4,local_e8,1.0,local_c8[lVar1 * 6],local_c8[lVar1 * 6 + 1],
                              local_c8[lVar1 * 6 + 2]);
-          fVar10 = local_c8[lVar1 * 6 + 5];
-          fVar2 = local_c8[lVar1 * 6 + 4];
-          fVar3 = local_c8[lVar1 * 6 + 3];
-          *local_e0 = fVar9;
-          fVar10 = PM_Slope_BlendAscentAndSteepness(local_e4,local_e8,1.0,fVar3,fVar2,fVar10);
-          *local_d8 = fVar10;
+          fVar7 = local_c8[lVar1 * 6 + 5];
+          lateralSlopeValue = local_c8[lVar1 * 6 + 4];
+          upSlopeValue = local_c8[lVar1 * 6 + 3];
+          *local_e0 = fVar6;
+          fVar7 = PM_Slope_BlendAscentAndSteepness
+                            (local_e4,local_e8,1.0,upSlopeValue,lateralSlopeValue,fVar7);
+          *local_d8 = fVar7;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -793,7 +803,7 @@ PM_Slope_GetBobCycleScale(pmove_t *param_1,float *param_2,float *param_3,float *
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_SlopeWorldmodel_Update(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_SlopeWorldmodel_Update(pmove_t *pm,pml_t *pml)
 
 {
   undefined4 uVar1;
@@ -801,30 +811,30 @@ void __cdecl PM_SlopeWorldmodel_Update(pmove_t *param_1,pml_t *param_2)
   playerState_s *ppVar3;
   BgGroundState *pBVar4;
   BgGroundPersistentState *pBVar5;
-  vec3_t *pvVar6;
-  undefined1 auVar7 [16];
-  dvar_t *pdVar8;
+  vec3_t *vec;
+  undefined1 auVar6 [16];
+  dvar_t *pdVar7;
+  bool bVar8;
   bool bVar9;
-  bool bVar10;
-  char cVar11;
+  char cVar10;
+  ushort uVar11;
   ushort uVar12;
-  ushort uVar13;
-  int iVar14;
+  int iVar13;
+  float fVar14;
   float fVar15;
-  float fVar16;
+  undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
-  undefined1 auVar22 [16];
+  float fVar22;
   float fVar23;
-  float fVar24;
-  double dVar25;
-  undefined4 uVar26;
+  double dVar24;
+  undefined4 uVar25;
+  undefined1 auVar26 [64];
   undefined1 auVar27 [64];
-  undefined1 auVar28 [64];
-  float fVar29;
+  float fVar28;
   undefined1 auStackY_158 [32];
   undefined1 local_108 [8];
   float fStack_100;
@@ -836,71 +846,71 @@ void __cdecl PM_SlopeWorldmodel_Update(pmove_t *param_1,pml_t *param_2)
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_1->groundPersistent != (BgGroundPersistentState *)0x0) {
-    ppVar3 = param_1->ps;
+  if (pm->groundPersistent != (BgGroundPersistentState *)0x0) {
+    ppVar3 = pm->ps;
     if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x11f,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (param_2->ranSlopeUpdate != 0) {
+    if (pml->ranSlopeUpdate != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x120,
                          ASSERT_TYPE_ASSERT,"(!pml->ranSlopeUpdate)","%s");
     }
-    param_2->ranSlopeUpdate = 1;
-    bVar9 = PM_IsInAir(param_1);
-    bVar10 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-             TestFlagInternal(&ppVar3->pm_flags,ACTIVE,6);
-    pdVar8 = DCONST_DVARFLT_bg_slope_blend_movespeed_min_threshold;
-    if (param_1->ground == (BgGroundState *)0x0) {
+    pml->ranSlopeUpdate = 1;
+    bVar8 = PM_IsInAir(pm);
+    bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&ppVar3->pm_flags,ACTIVE,6);
+    pdVar7 = DCONST_DVARFLT_bg_slope_blend_movespeed_min_threshold;
+    if (pm->ground == (BgGroundState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x126,
                          ASSERT_TYPE_ASSERT,"( pm->ground ) != ( nullptr )","%s != %s\n\t%p, %p");
     }
-    if (((bVar9) || (bVar10)) || (param_1->ground->groundPlane == false)) {
-      bVar9 = true;
+    if (((bVar8) || (bVar9)) || (pm->ground->groundPlane == false)) {
+      bVar8 = true;
     }
     else {
-      bVar9 = false;
+      bVar8 = false;
     }
-    uVar26 = worldUp.v[0];
+    uVar25 = worldUp.v[0];
     uVar1 = worldUp.v[1];
     uVar2 = worldUp.v[2];
-    if (!bVar9) {
-      pBVar4 = param_1->ground;
-      uVar26 = (pBVar4->trace).normal.v[0];
+    if (!bVar8) {
+      pBVar4 = pm->ground;
+      uVar25 = (pBVar4->trace).normal.v[0];
       uVar1 = (pBVar4->trace).normal.v[1];
       uVar2 = (pBVar4->trace).normal.v[2];
     }
-    auVar28 = ZEXT464((uint)uVar2);
-    auVar27 = ZEXT464((uint)uVar1);
-    pBVar5 = param_1->groundPersistent;
-    fVar29 = 1.0;
-    fVar23 = (pBVar5->smoothedNormal).v[0] * (pBVar5->smoothedNormal).v[0] +
+    auVar27 = ZEXT464((uint)uVar2);
+    auVar26 = ZEXT464((uint)uVar1);
+    pBVar5 = pm->groundPersistent;
+    fVar28 = 1.0;
+    fVar22 = (pBVar5->smoothedNormal).v[0] * (pBVar5->smoothedNormal).v[0] +
              (pBVar5->smoothedNormal).v[1] * (pBVar5->smoothedNormal).v[1] +
              (pBVar5->smoothedNormal).v[2] * (pBVar5->smoothedNormal).v[2];
-    fVar24 = 0.0;
-    if (0.999 <= SQRT(fVar23)) {
-      dVar25 = 1e-06;
-      if (1e-06 < param_2->frametime) {
-        if (0.002 <= ABS(fVar23 - 1.0)) {
+    fVar23 = 0.0;
+    if (0.999 <= SQRT(fVar22)) {
+      dVar24 = 1e-06;
+      if (1e-06 < pml->frametime) {
+        if (0.002 <= ABS(fVar22 - 1.0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",
                              0x13b,ASSERT_TYPE_ASSERT,
                              "( Vec3IsNormalized( pm->groundPersistent->smoothedNormal ) )",
                              "(%g, %g, %g) len %g");
         }
-        fVar23 = (ppVar3->origin).v[0] - (param_2->previous_origin).v[0];
-        fVar15 = (ppVar3->origin).v[1] - (param_2->previous_origin).v[1];
-        fVar16 = (ppVar3->origin).v[2] - (param_2->previous_origin).v[2];
-        if (param_2->frametime <= 1e-06) {
+        fVar22 = (ppVar3->origin).v[0] - (pml->previous_origin).v[0];
+        fVar14 = (ppVar3->origin).v[1] - (pml->previous_origin).v[1];
+        fVar15 = (ppVar3->origin).v[2] - (pml->previous_origin).v[2];
+        if (pml->frametime <= 1e-06) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",
                              0x13e,ASSERT_TYPE_ASSERT,"( 1.0E-6 ) < ( pml->frametime )",
                              "%s < %s\n\t%g, %g");
         }
-        fVar23 = SQRT(fVar15 * fVar15 + fVar23 * fVar23 + fVar16 * fVar16) / param_2->frametime;
+        fVar22 = SQRT(fVar14 * fVar14 + fVar22 * fVar22 + fVar15 * fVar15) / pml->frametime;
         if (DCONST_DVARFLT_bg_slope_blend_movespeed_min_threshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -908,135 +918,133 @@ void __cdecl PM_SlopeWorldmodel_Update(pmove_t *param_1,pml_t *param_2)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_slope_blend_movespeed_min_threshold);
-        if ((pdVar8->current).value <= fVar23) {
-          fVar15 = Dvar_GetFloat_Internal_DebugName
+        if ((pdVar7->current).value <= fVar22) {
+          fVar14 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_bg_slope_blend_movespeed_min,
                               "bg_slope_blend_movespeed_min");
-          fVar16 = Dvar_GetFloat_Internal_DebugName
+          fVar15 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_bg_slope_blend_movespeed_max,
                               "bg_slope_blend_movespeed_max");
-          if (fVar16 - fVar15 <= fVar24) {
-            fVar23 = 0.0;
+          if (fVar15 - fVar14 <= fVar23) {
+            fVar22 = 0.0;
           }
           else {
-            fVar23 = (fVar23 - fVar15) / (fVar16 - fVar15);
+            fVar22 = (fVar22 - fVar14) / (fVar15 - fVar14);
           }
-          fVar15 = Dvar_GetFloat_Internal_DebugName
+          fVar14 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_bg_slope_blend_time_min,"bg_slope_blend_time_min");
-          fVar16 = Dvar_GetFloat_Internal_DebugName
+          fVar15 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_bg_slope_blend_time_max,"bg_slope_blend_time_max");
-          if ((double)param_2->frametime <= dVar25) {
+          if ((double)pml->frametime <= dVar24) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",
                                0x14e,ASSERT_TYPE_ASSERT,"( 1.0E-6 ) < ( pml->frametime )",
                                "%s < %s\n\t%g, %g");
           }
-          auVar17 = ZEXT416((uint)((fVar16 * (fVar29 - fVar23) + fVar15 * fVar23) /
-                                  param_2->frametime));
-          pBVar5 = param_1->groundPersistent;
-          auVar21 = vshufps_avx(auVar17,auVar17,0);
-          auVar19 = vrcpps_avx(auVar21);
-          auVar22._4_8_ = local_108._4_8_;
-          auVar22._0_4_ = uVar26;
-          auVar22._12_4_ = 0;
-          auVar17 = vinsertps_avx(auVar22,auVar27._0_16_,0x10);
-          auVar22 = vinsertps_avx(auVar17,auVar28._0_16_,0x20);
-          auVar20._4_8_ = auVar22._4_8_;
-          auVar20._0_4_ = (pBVar5->smoothedNormal).v[0];
-          auVar20._12_4_ = 0;
-          auVar17 = vinsertps_avx(auVar20,ZEXT416((uint)(pBVar5->smoothedNormal).v[1]),0x10);
-          _local_108 = vinsertps_avx(auVar17,ZEXT416((uint)(pBVar5->smoothedNormal).v[2]),0x20);
-          auVar17._0_4_ = auVar19._0_4_ * local_108._0_4_;
-          auVar17._4_4_ = auVar19._4_4_ * local_108._4_4_;
-          auVar17._8_4_ = auVar19._8_4_ * local_108._8_4_;
-          auVar17._12_4_ = auVar19._12_4_ * local_108._12_4_;
-          auVar20 = vsubps_avx(_local_108,auVar17);
-          auVar17 = vcmpps_avx(auVar21,(undefined1  [16])g_one.v,2);
-          auVar21._0_4_ = auVar22._0_4_ * auVar19._0_4_ + auVar20._0_4_;
-          auVar21._4_4_ = auVar22._4_4_ * auVar19._4_4_ + auVar20._4_4_;
-          auVar21._8_4_ = auVar22._8_4_ * auVar19._8_4_ + auVar20._8_4_;
-          auVar21._12_4_ = auVar22._12_4_ * auVar19._12_4_ + auVar20._12_4_;
-          auVar17 = vblendvps_avx(auVar21,auVar22,auVar17);
-          auVar19._0_4_ = auVar17._0_4_ * auVar17._0_4_;
-          auVar19._4_4_ = auVar17._4_4_ * auVar17._4_4_;
-          auVar19._8_4_ = auVar17._8_4_ * auVar17._8_4_;
-          auVar19._12_4_ = auVar17._12_4_ * auVar17._12_4_;
-          auVar22 = vhaddps_avx(auVar19,auVar19);
-          auVar22 = vhaddps_avx(auVar22,auVar22);
-          auVar22 = vsqrtps_avx(auVar22);
-          if (dVar25 <= (double)auVar22._0_4_) {
-            auVar22 = vinsertps_avx(auVar19,auVar19,8);
-            auVar22 = vhaddps_avx(auVar22,auVar22);
-            auVar22 = vhaddps_avx(auVar22,auVar22);
-            auVar22 = vsqrtps_avx(auVar22);
-            auVar17 = vdivps_avx(auVar17,auVar22);
-            (pBVar5->smoothedNormal).v[0] = auVar17._0_4_;
-            fVar23 = (float)vextractps_avx(auVar17,1);
-            (pBVar5->smoothedNormal).v[1] = fVar23;
-            fVar23 = (float)vextractps_avx(auVar17,2);
-            (pBVar5->smoothedNormal).v[2] = fVar23;
+          auVar16 = ZEXT416((uint)((fVar15 * (fVar28 - fVar22) + fVar14 * fVar22) / pml->frametime))
+          ;
+          pBVar5 = pm->groundPersistent;
+          auVar20 = vshufps_avx(auVar16,auVar16,0);
+          auVar18 = vrcpps_avx(auVar20);
+          auVar21._4_8_ = local_108._4_8_;
+          auVar21._0_4_ = uVar25;
+          auVar21._12_4_ = 0;
+          auVar16 = vinsertps_avx(auVar21,auVar26._0_16_,0x10);
+          auVar21 = vinsertps_avx(auVar16,auVar27._0_16_,0x20);
+          auVar19._4_8_ = auVar21._4_8_;
+          auVar19._0_4_ = (pBVar5->smoothedNormal).v[0];
+          auVar19._12_4_ = 0;
+          auVar16 = vinsertps_avx(auVar19,ZEXT416((uint)(pBVar5->smoothedNormal).v[1]),0x10);
+          _local_108 = vinsertps_avx(auVar16,ZEXT416((uint)(pBVar5->smoothedNormal).v[2]),0x20);
+          auVar16._0_4_ = auVar18._0_4_ * local_108._0_4_;
+          auVar16._4_4_ = auVar18._4_4_ * local_108._4_4_;
+          auVar16._8_4_ = auVar18._8_4_ * local_108._8_4_;
+          auVar16._12_4_ = auVar18._12_4_ * local_108._12_4_;
+          auVar19 = vsubps_avx(_local_108,auVar16);
+          auVar16 = vcmpps_avx(auVar20,(undefined1  [16])g_one.v,2);
+          auVar20._0_4_ = auVar21._0_4_ * auVar18._0_4_ + auVar19._0_4_;
+          auVar20._4_4_ = auVar21._4_4_ * auVar18._4_4_ + auVar19._4_4_;
+          auVar20._8_4_ = auVar21._8_4_ * auVar18._8_4_ + auVar19._8_4_;
+          auVar20._12_4_ = auVar21._12_4_ * auVar18._12_4_ + auVar19._12_4_;
+          auVar16 = vblendvps_avx(auVar20,auVar21,auVar16);
+          auVar18._0_4_ = auVar16._0_4_ * auVar16._0_4_;
+          auVar18._4_4_ = auVar16._4_4_ * auVar16._4_4_;
+          auVar18._8_4_ = auVar16._8_4_ * auVar16._8_4_;
+          auVar18._12_4_ = auVar16._12_4_ * auVar16._12_4_;
+          auVar21 = vhaddps_avx(auVar18,auVar18);
+          auVar21 = vhaddps_avx(auVar21,auVar21);
+          auVar21 = vsqrtps_avx(auVar21);
+          if (dVar24 <= (double)auVar21._0_4_) {
+            auVar21 = vinsertps_avx(auVar18,auVar18,8);
+            auVar21 = vhaddps_avx(auVar21,auVar21);
+            auVar21 = vhaddps_avx(auVar21,auVar21);
+            auVar21 = vsqrtps_avx(auVar21);
+            auVar16 = vdivps_avx(auVar16,auVar21);
+            (pBVar5->smoothedNormal).v[0] = auVar16._0_4_;
+            fVar22 = (float)vextractps_avx(auVar16,1);
+            (pBVar5->smoothedNormal).v[1] = fVar22;
+            fVar22 = (float)vextractps_avx(auVar16,2);
+            (pBVar5->smoothedNormal).v[2] = fVar22;
           }
         }
       }
     }
     else {
-      (pBVar5->smoothedNormal).v[0] = (float)uVar26;
+      (pBVar5->smoothedNormal).v[0] = (float)uVar25;
       *(undefined4 *)((longlong)&pBVar5->smoothedNormal + 4) = uVar1;
       *(undefined4 *)((longlong)&pBVar5->smoothedNormal + 8) = uVar2;
     }
-    pdVar8 = DCONST_DVARINT_bg_slope_debug;
-    fVar23 = 0.002;
+    pdVar7 = DCONST_DVARINT_bg_slope_debug;
+    fVar22 = 0.002;
     if (DCONST_DVARINT_bg_slope_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_slope_debug);
-    if ((((pdVar8->current).integer == ppVar3->clientNum) && (param_1->isExtrapolation == false)) &&
-       (cVar11 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1b8))(), cVar11 == '\0')) {
-      pBVar5 = param_1->groundPersistent;
+    if ((((pdVar7->current).integer == ppVar3->clientNum) && (pm->isExtrapolation == false)) &&
+       (cVar10 = (**(code **)((longlong)*pm->m_bgHandler + 0x1b8))(), cVar10 == '\0')) {
+      pBVar5 = pm->groundPersistent;
       local_e8 = length * (pBVar5->smoothedNormal).v[0] + (ppVar3->origin).v[0];
       local_e4 = length * (pBVar5->smoothedNormal).v[1] + (ppVar3->origin).v[1];
       local_e0 = length * (pBVar5->smoothedNormal).v[2] + (ppVar3->origin).v[2];
-      (**(code **)((longlong)*param_1->m_bgHandler + 0x128))
-                (param_1->m_bgHandler,&ppVar3->origin,&local_e8);
-      pvVar6 = &param_1->groundPersistent->smoothedNormal;
-      if (1e-12 < pvVar6->v[0] * pvVar6->v[0] + pvVar6->v[1] * pvVar6->v[1] +
-                  pvVar6->v[2] * pvVar6->v[2]) {
-        vectoangles(pvVar6,(vec3_t *)local_108);
-        fVar15 = (float)local_108._0_4_;
+      (**(code **)((longlong)*pm->m_bgHandler + 0x128))(pm->m_bgHandler,&ppVar3->origin,&local_e8);
+      vec = &pm->groundPersistent->smoothedNormal;
+      if (1e-12 < vec->v[0] * vec->v[0] + vec->v[1] * vec->v[1] + vec->v[2] * vec->v[2]) {
+        vectoangles(vec,(vec3_t *)local_108);
+        fVar14 = (float)local_108._0_4_;
       }
       else {
-        auVar7._4_4_ = fVar24;
-        auVar7._0_4_ = fVar24;
-        auVar7._8_4_ = uStack_fc;
-        auVar7._12_4_ = 0;
-        _local_108 = auVar7 << 0x20;
-        fVar15 = 0.0;
+        auVar6._4_4_ = fVar23;
+        auVar6._0_4_ = fVar23;
+        auVar6._8_4_ = uStack_fc;
+        auVar6._12_4_ = 0;
+        _local_108 = auVar6 << 0x20;
+        fVar14 = 0.0;
       }
-      fVar16 = 360.0;
-      auVar18._0_12_ = ZEXT812(0);
-      auVar18._12_4_ = 0;
-      auVar17 = vroundss_avx(auVar18,ZEXT416((uint)(fVar15 * 0.0027777778 + 0.5)),1);
-      fVar15 = I_fclamp((fVar15 * 0.0027777778 - auVar17._0_4_) * 360.0 + 90.0,0.0,
+      fVar15 = 360.0;
+      auVar17._0_12_ = ZEXT812(0);
+      auVar17._12_4_ = 0;
+      auVar16 = vroundss_avx(auVar17,ZEXT416((uint)(fVar14 * 0.0027777778 + 0.5)),1);
+      fVar14 = I_fclamp((fVar14 * 0.0027777778 - auVar16._0_4_) * 360.0 + 90.0,0.0,
                         s_maxWalkablePitchValue);
-      iVar14 = MSG_PackUnsignedFloat(fVar15,s_maxWalkablePitchValue,5);
-      uVar12 = truncate_cast<unsigned_short,int>(iVar14);
-      iVar14 = MSG_PackUnsignedFloat((float)local_108._4_4_,fVar16,6);
-      uVar13 = truncate_cast<unsigned_short,int>(iVar14);
-      fVar15 = MSG_UnpackUnsignedFloat(uVar13 & 0x3f,fVar16,6);
-      fVar16 = MSG_UnpackUnsignedFloat
-                         (((ushort)(uVar12 << 6) & 0x7c0) >> 6,s_maxWalkablePitchValue,5);
-      auVar17 = _local_108;
-      local_108._0_4_ = fVar16 - 90.0;
-      auVar22 = _local_108;
-      uStack_fc = auVar17._12_4_;
-      local_108 = auVar22._0_8_;
-      fStack_100 = fVar24;
-      local_108._4_4_ = fVar15;
+      iVar13 = MSG_PackUnsignedFloat(fVar14,s_maxWalkablePitchValue,5);
+      uVar11 = truncate_cast<unsigned_short,int>(iVar13);
+      iVar13 = MSG_PackUnsignedFloat((float)local_108._4_4_,fVar15,6);
+      uVar12 = truncate_cast<unsigned_short,int>(iVar13);
+      fVar14 = MSG_UnpackUnsignedFloat(uVar12 & 0x3f,fVar15,6);
+      fVar15 = MSG_UnpackUnsignedFloat
+                         (((ushort)(uVar11 << 6) & 0x7c0) >> 6,s_maxWalkablePitchValue,5);
+      auVar16 = _local_108;
+      local_108._0_4_ = fVar15 - 90.0;
+      auVar21 = _local_108;
+      uStack_fc = auVar16._12_4_;
+      local_108 = auVar21._0_8_;
+      fStack_100 = fVar23;
+      local_108._4_4_ = fVar14;
       AngleVectors((vec3_t *)local_108,&local_f8,(vec3_t *)0x0,(vec3_t *)0x0);
-      if (fVar23 <= ABS((local_f8.v[0] * local_f8.v[0] + local_f8.v[1] * local_f8.v[1] +
-                        local_f8.v[2] * local_f8.v[2]) - fVar29)) {
+      if (fVar22 <= ABS((local_f8.v[0] * local_f8.v[0] + local_f8.v[1] * local_f8.v[1] +
+                        local_f8.v[2] * local_f8.v[2]) - fVar28)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x1cb,
                            ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( outSlopeNormal ) )",
@@ -1045,8 +1053,7 @@ void __cdecl PM_SlopeWorldmodel_Update(pmove_t *param_1,pml_t *param_2)
       local_e8 = local_f8.v[0] * length + (ppVar3->origin).v[0];
       local_e4 = local_f8.v[1] * length + (ppVar3->origin).v[1];
       local_e0 = local_f8.v[2] * length + (ppVar3->origin).v[2];
-      (**(code **)((longlong)*param_1->m_bgHandler + 0x128))
-                (param_1->m_bgHandler,&ppVar3->origin,&local_e8);
+      (**(code **)((longlong)*pm->m_bgHandler + 0x128))(pm->m_bgHandler,&ppVar3->origin,&local_e8);
     }
   }
   return;
@@ -1075,7 +1082,7 @@ void __cdecl PM_SlopeWorldmodel_Update(pmove_t *param_1,pml_t *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-float __cdecl BG_SlopeWorldmodel_GetZAdjustment(int param_1,vec3_t *param_2)
+float __cdecl BG_SlopeWorldmodel_GetZAdjustment(int suitIndex,vec3_t *slopeNormal)
 
 {
   dvar_t *pdVar1;
@@ -1083,13 +1090,13 @@ float __cdecl BG_SlopeWorldmodel_GetZAdjustment(int param_1,vec3_t *param_2)
   float fVar3;
   float fVar4;
   
-  pSVar2 = BG_GetSuitDef(param_1);
+  pSVar2 = BG_GetSuitDef(suitIndex);
   if (pSVar2 == (SuitDef *)0x0) {
     return 0.0;
   }
   fVar4 = 1.0;
-  fVar3 = I_fclamp(worldUp.v[1] * param_2->v[1] + worldUp.v[0] * param_2->v[0] +
-                   worldUp.v[2] * param_2->v[2],-1.0,1.0);
+  fVar3 = I_fclamp(worldUp.v[1] * slopeNormal->v[1] + worldUp.v[0] * slopeNormal->v[0] +
+                   worldUp.v[2] * slopeNormal->v[2],-1.0,1.0);
   pdVar1 = DCONST_DVARFLT_bg_slope_max_offset;
   if (1e-06 <= ABS(fVar3)) {
     fVar3 = (SQRT(fVar4 - fVar3 * fVar3) * (float)pSVar2->bounds_radius) / fVar3;
@@ -1126,41 +1133,41 @@ void __cdecl _dynamic_initializer_for__s_maxWalkablePitchValue__(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BG_SlopeWorldmodel_Pack(vec3_t *param_1,ushort *param_2)
+void __cdecl BG_SlopeWorldmodel_Pack(vec3_t *slopeNormal,ushort *slopePacked)
 
 {
-  float fVar1;
-  ushort uVar2;
-  int iVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
+  float maxAbsValueSize;
+  ushort uVar1;
+  int iVar2;
+  float value;
+  undefined1 auVar3 [16];
   undefined1 auStack_58 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  if (1e-12 < param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-              param_1->v[2] * param_1->v[2]) {
-    vectoangles(param_1,&local_38);
+  if (1e-12 < slopeNormal->v[0] * slopeNormal->v[0] + slopeNormal->v[1] * slopeNormal->v[1] +
+              slopeNormal->v[2] * slopeNormal->v[2]) {
+    vectoangles(slopeNormal,&local_38);
   }
   else {
     local_38.v[0] = 0.0;
     local_38.v[1] = 0.0;
     local_38.v[2] = 0.0;
   }
-  auVar5._0_12_ = ZEXT812(0);
-  auVar5._12_4_ = 0;
-  auVar5 = vroundss_avx(auVar5,ZEXT416((uint)(local_38.v[0] * 0.0027777778 + 0.5)),1);
-  fVar4 = I_fclamp((local_38.v[0] * 0.0027777778 - auVar5._0_4_) * 360.0 + 90.0,0.0,
+  auVar3._0_12_ = ZEXT812(0);
+  auVar3._12_4_ = 0;
+  auVar3 = vroundss_avx(auVar3,ZEXT416((uint)(local_38.v[0] * 0.0027777778 + 0.5)),1);
+  value = I_fclamp((local_38.v[0] * 0.0027777778 - auVar3._0_4_) * 360.0 + 90.0,0.0,
                    s_maxWalkablePitchValue);
-  fVar1 = s_maxWalkablePitchValue;
-  *param_2 = 0;
-  iVar3 = MSG_PackUnsignedFloat(fVar4,fVar1,5);
-  uVar2 = truncate_cast<unsigned_short,int>(iVar3);
-  *param_2 = (uVar2 & 0x1f | *param_2) << 6;
-  iVar3 = MSG_PackUnsignedFloat(local_38.v[1],360.0,6);
-  uVar2 = truncate_cast<unsigned_short,int>(iVar3);
-  *param_2 = *param_2 | uVar2 & 0x3f;
+  maxAbsValueSize = s_maxWalkablePitchValue;
+  *slopePacked = 0;
+  iVar2 = MSG_PackUnsignedFloat(value,maxAbsValueSize,5);
+  uVar1 = truncate_cast<unsigned_short,int>(iVar2);
+  *slopePacked = (uVar1 & 0x1f | *slopePacked) << 6;
+  iVar2 = MSG_PackUnsignedFloat(local_38.v[1],360.0,6);
+  uVar1 = truncate_cast<unsigned_short,int>(iVar2);
+  *slopePacked = *slopePacked | uVar1 & 0x3f;
   return;
 }
 
@@ -1171,7 +1178,7 @@ void __cdecl BG_SlopeWorldmodel_Pack(vec3_t *param_1,ushort *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BG_SlopeWorldmodel_Unpack(ushort *param_1,vec3_t *param_2)
+void __cdecl BG_SlopeWorldmodel_Unpack(ushort *slopePacked,vec3_t *outSlopeNormal)
 
 {
   ushort uVar1;
@@ -1182,15 +1189,16 @@ void __cdecl BG_SlopeWorldmodel_Unpack(ushort *param_1,vec3_t *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar1 = *param_1;
+  uVar1 = *slopePacked;
   fVar2 = MSG_UnpackUnsignedFloat(uVar1 & 0x3f,360.0,6);
   fVar3 = MSG_UnpackUnsignedFloat(uVar1 >> 6 & 0x1f,s_maxWalkablePitchValue,5);
   local_38.v[0] = fVar3 - 90.0;
   local_38.v[2] = 0.0;
   local_38.v[1] = fVar2;
-  AngleVectors(&local_38,param_2,(vec3_t *)0x0,(vec3_t *)0x0);
-  if (0.002 <= ABS((param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-                   param_2->v[2] * param_2->v[2]) - 1.0)) {
+  AngleVectors(&local_38,outSlopeNormal,(vec3_t *)0x0,(vec3_t *)0x0);
+  if (0.002 <= ABS((outSlopeNormal->v[0] * outSlopeNormal->v[0] +
+                    outSlopeNormal->v[1] * outSlopeNormal->v[1] +
+                   outSlopeNormal->v[2] * outSlopeNormal->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slope_stairs.cpp",0x1cb,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( outSlopeNormal ) )",
@@ -1206,7 +1214,8 @@ void __cdecl BG_SlopeWorldmodel_Unpack(ushort *param_1,vec3_t *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-BG_SlopeWorldmodel_GetBSCoord(float param_1,vec3_t *param_2,float *param_3,float *param_4)
+BG_SlopeWorldmodel_GetBSCoord
+          (float legsYaw,vec3_t *groundNormal,float *outForwardSlope,float *outRightSlope)
 
 {
   float fVar1;
@@ -1219,20 +1228,22 @@ BG_SlopeWorldmodel_GetBSCoord(float param_1,vec3_t *param_2,float *param_3,float
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  YawToAxis(param_1,&local_60);
+  YawToAxis(legsYaw,&local_60);
   MatrixTranspose(&local_60,&local_98);
-  if (param_2 == &local_70) {
+  if (groundNormal == &local_70) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  fVar1 = param_2->v[1];
-  fVar2 = param_2->v[0];
-  fVar3 = param_2->v[2];
-  *param_3 = -(fVar2 * (float)local_98._0_4_ + fVar1 * (float)local_98._12_4_ +
-              fVar3 * (float)local_98._24_4_);
-  *param_4 = fVar2 * (float)local_98._4_4_ + fVar1 * (float)local_98._16_4_ +
-             fVar3 * (float)local_98._28_4_;
+  fVar1 = groundNormal->v[1];
+  fVar2 = groundNormal->v[0];
+  fVar3 = groundNormal->v[2];
+  *outForwardSlope =
+       -(fVar2 * (float)local_98._0_4_ + fVar1 * (float)local_98._12_4_ +
+        fVar3 * (float)local_98._24_4_);
+  *outRightSlope =
+       fVar2 * (float)local_98._4_4_ + fVar1 * (float)local_98._16_4_ +
+       fVar3 * (float)local_98._28_4_;
   return;
 }
 

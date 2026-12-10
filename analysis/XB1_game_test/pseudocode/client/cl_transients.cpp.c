@@ -230,7 +230,7 @@ void __cdecl CL_Transients_OnClosePostUnload(void)
 
 // 141A4B500  CL_Transients_GameSystemsTransientSP_LoadDB  (client/cl_transients.cpp:138)
 
-void __cdecl CL_Transients_GameSystemsTransientSP_LoadDB(uint param_1)
+void __cdecl CL_Transients_GameSystemsTransientSP_LoadDB(uint worldTransientIndex)
 
 {
   bool bVar1;
@@ -241,14 +241,14 @@ void __cdecl CL_Transients_GameSystemsTransientSP_LoadDB(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_transients.cpp",0x8b,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  StaticModels_TransientZoneLoadedDB(param_1);
+  StaticModels_TransientZoneLoadedDB(worldTransientIndex);
   return;
 }
 
 
 // 141A4B570  CL_Transients_GameSystemsTransientSP_UnloadDB  (client/cl_transients.cpp:146)
 
-void __cdecl CL_Transients_GameSystemsTransientSP_UnloadDB(uint param_1)
+void __cdecl CL_Transients_GameSystemsTransientSP_UnloadDB(uint worldTransientIndex)
 
 {
   bool bVar1;
@@ -259,7 +259,7 @@ void __cdecl CL_Transients_GameSystemsTransientSP_UnloadDB(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_transients.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  StaticModels_TransientZoneUnloadingDB(param_1);
+  StaticModels_TransientZoneUnloadingDB(worldTransientIndex);
   return;
 }
 

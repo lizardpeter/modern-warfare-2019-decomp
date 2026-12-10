@@ -20,7 +20,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl Sys_SendTo(ulong64 param_1,void *param_2,int param_3,netadr_t *param_4)
+int __cdecl Sys_SendTo(ulong64 socket,void *data,int length,netadr_t *to)
 
 {
   int iVar1;
@@ -32,20 +32,20 @@ int __cdecl Sys_SendTo(ulong64 param_1,void *param_2,int param_3,netadr_t *param
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_78;
-  local_48.type = param_4->type;
-  local_48.ip[0] = param_4->ip[0];
-  local_48.ip[1] = param_4->ip[1];
-  local_48.ip[2] = param_4->ip[2];
-  local_48.ip[3] = param_4->ip[3];
-  local_48.port = param_4->port;
-  local_48.flags = param_4->flags;
-  local_48.localNetID = param_4->localNetID;
-  local_48._13_3_ = *(undefined3 *)&param_4->field_0xd;
-  local_48.addrHandleIndex = param_4->addrHandleIndex;
+  local_48.type = to->type;
+  local_48.ip[0] = to->ip[0];
+  local_48.ip[1] = to->ip[1];
+  local_48.ip[2] = to->ip[2];
+  local_48.ip[3] = to->ip[3];
+  local_48.port = to->port;
+  local_48.flags = to->flags;
+  local_48.localNetID = to->localNetID;
+  local_48._13_3_ = *(undefined3 *)&to->field_0xd;
+  local_48.addrHandleIndex = to->addrHandleIndex;
   NetadrToSockadr(&local_48,&local_30);
   local_58 = &local_30;
   local_50 = 0x10;
-  iVar1 = Ordinal_20(param_1,param_2,param_3,0);
+  iVar1 = Ordinal_20(socket,data,length,0);
   return iVar1;
 }
 
@@ -56,7 +56,7 @@ int __cdecl Sys_SendTo(ulong64 param_1,void *param_2,int param_3,netadr_t *param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl Sys_RecvFrom(ulong64 param_1,netadr_t *param_2,msg_t *param_3)
+int __cdecl Sys_RecvFrom(ulong64 socket,netadr_t *net_from,msg_t *net_message)
 
 {
   int iVar1;
@@ -65,24 +65,24 @@ int __cdecl Sys_RecvFrom(ulong64 param_1,netadr_t *param_2,msg_t *param_3)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == 0) {
+  if (socket == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_net.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"(socket)","%s");
   }
-  if (param_2 == (netadr_t *)0x0) {
+  if (net_from == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_net.cpp",0x41,
                        ASSERT_TYPE_ASSERT,"(net_from)","%s");
   }
-  if (param_3 == (msg_t *)0x0) {
+  if (net_message == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_net.cpp",0x42,
                        ASSERT_TYPE_ASSERT,"(net_message)","%s");
   }
-  iVar1 = Ordinal_17(param_1,param_3->data,param_3->maxsize,0);
+  iVar1 = Ordinal_17(socket,net_message->data,net_message->maxsize,0);
   if (iVar1 != -1) {
-    SockadrToNetadr(&local_30,param_2);
+    SockadrToNetadr(&local_30,net_from);
   }
   return iVar1;
 }
@@ -92,7 +92,7 @@ int __cdecl Sys_RecvFrom(ulong64 param_1,netadr_t *param_2,msg_t *param_3)
 
 /* void __cdecl Sys_CloseSocket(unsigned __int64) */
 
-void __cdecl Sys_CloseSocket(ulong64 param_1)
+void __cdecl Sys_CloseSocket(ulong64 socket)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001428b2c30. Too many branches */
@@ -104,16 +104,16 @@ void __cdecl Sys_CloseSocket(ulong64 param_1)
 
 // 1428B2C40  Sys_GetLocalIP  (xb3/xb3_net.cpp:87)
 
-uint * __cdecl Sys_GetLocalIP(int param_1)
+uint * __cdecl Sys_GetLocalIP(int ipNumber)
 
 {
-  if (0xf < (uint)param_1) {
+  if (0xf < (uint)ipNumber) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_net.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(unsigned)( ipNumber ) < (unsigned)( 16 )",
                        "ipNumber doesn\'t index MAX_IPS\n\t%i not in [0, %i)");
   }
-  return (uint *)(localIP + param_1);
+  return (uint *)(localIP + ipNumber);
 }
 
 
@@ -151,12 +151,12 @@ void __cdecl Sys_ShowIP(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong64 __cdecl NET_IPSocket(char *param_1,int param_2)
+ulong64 __cdecl NET_IPSocket(char *net_interface,int srcPort)
 
 {
   int iVar1;
   ulong64 uVar2;
-  char *pcVar3;
+  char *fmt;
   undefined1 auStack_68 [32];
   undefined4 local_48;
   undefined4 local_38;
@@ -167,7 +167,7 @@ ulong64 __cdecl NET_IPSocket(char *param_1,int param_2)
   local_20 = __security_cookie ^ (ulonglong)auStack_68;
   local_38 = 1;
   local_34 = 1;
-  if (param_1 == (char *)0x0) {
+  if (net_interface == (char *)0x0) {
     Com_Printf(0x19,"Opening IP socket: localhost:%i\n");
   }
   else {
@@ -180,34 +180,34 @@ ulong64 __cdecl NET_IPSocket(char *param_1,int param_2)
       return 0xffffffffffffffff;
     }
     NET_ErrorString();
-    pcVar3 = "WARNING: UDP_OpenSocket: socket: %s\n";
+    fmt = "WARNING: UDP_OpenSocket: socket: %s\n";
   }
   else {
     iVar1 = Ordinal_10(uVar2,0x8004667e,&local_38);
     if (iVar1 == -1) {
       NET_ErrorString();
-      pcVar3 = "WARNING: UDP_OpenSocket: ioctl FIONBIO: %s\n";
+      fmt = "WARNING: UDP_OpenSocket: ioctl FIONBIO: %s\n";
     }
     else {
       local_48 = 4;
       iVar1 = Ordinal_21(uVar2,0xffff,0x20,&local_34);
       if (iVar1 != -1) {
-        if (((param_1 == (char *)0x0) || (*param_1 == '\0')) ||
-           (iVar1 = I_stricmp(param_1,"localhost"), iVar1 == 0)) {
+        if (((net_interface == (char *)0x0) || (*net_interface == '\0')) ||
+           (iVar1 = I_stricmp(net_interface,"localhost"), iVar1 == 0)) {
           local_30.sa_data[2] = '\0';
           local_30.sa_data[3] = '\0';
           local_30.sa_data[4] = '\0';
           local_30.sa_data[5] = '\0';
         }
         else {
-          Sys_StringToSockaddr(param_1,&local_30);
+          Sys_StringToSockaddr(net_interface,&local_30);
         }
-        if (param_2 == -1) {
+        if (srcPort == -1) {
           local_30.sa_data[0] = '\0';
           local_30.sa_data[1] = '\0';
         }
         else {
-          local_30.sa_data._0_2_ = Ordinal_9(param_2 & 0xffff);
+          local_30.sa_data._0_2_ = Ordinal_9(srcPort & 0xffff);
         }
         local_30.sa_family = 2;
         iVar1 = Ordinal_2(uVar2,&local_30,0x10);
@@ -220,10 +220,10 @@ ulong64 __cdecl NET_IPSocket(char *param_1,int param_2)
         return uVar2;
       }
       NET_ErrorString();
-      pcVar3 = "WARNING: UDP_OpenSocket: setsockopt SO_BROADCAST: %s\n";
+      fmt = "WARNING: UDP_OpenSocket: setsockopt SO_BROADCAST: %s\n";
     }
   }
-  Com_PrintWarning(0x19,pcVar3);
+  Com_PrintWarning(0x19,fmt);
   return 0xffffffffffffffff;
 }
 
@@ -269,20 +269,20 @@ void __cdecl NET_GetLocalAddress(void)
 
 // 1428B2540  NET_LoadDeviceAssociationTemplate  (xb3/xb3_net.cpp:333)
 
-bool __cdecl NET_LoadDeviceAssociationTemplate(String *param_1)
+bool __cdecl NET_LoadDeviceAssociationTemplate(String *name)
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   undefined8 in_R9;
   longlong *local_res8;
   longlong *local_res10;
   undefined8 local_res18;
-  undefined8 uVar4;
+  undefined8 uVar2;
   Guid local_18;
   
-  uVar4 = 0xfffffffffffffffe;
+  uVar2 = 0xfffffffffffffffe;
   local_18.__a = 0x46745a18;
   local_18.__b = 0x697a;
   local_18.__c = 0x47e1;
@@ -295,17 +295,17 @@ bool __cdecl NET_LoadDeviceAssociationTemplate(String *param_1)
   local_18.__j = 0xdd;
   local_18.__k = 0x8c;
   local_res10 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Networking.SecureDeviceAssociationTemplate",&local_18,
-                     &local_res10);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Networking.SecureDeviceAssociationTemplate",&local_18,
+                       &local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (longlong *)0x0;
-  iVar3 = (**(code **)(*local_res10 + 0x30))(local_res10,param_1,&local_res8,in_R9,uVar4);
+  __hrArg_00 = (**(code **)(*local_res10 + 0x30))(local_res10,name,&local_res8,in_R9,uVar2);
   plVar1 = local_res8;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res8 != (longlong *)0x0) {
       (**(code **)(*local_res8 + 8))();
     }
@@ -323,7 +323,7 @@ bool __cdecl NET_LoadDeviceAssociationTemplate(String *param_1)
     return true;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -409,13 +409,13 @@ void __cdecl NET_RegisterDvarsPlatform(void)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl NET_Sleep(int param_1)
+void __cdecl NET_Sleep(int msec)
 
 {
   DWORD DVar1;
-  uint uVar2;
+  uint color;
   
-  if ((param_1 != 0) &&
+  if ((msec != 0) &&
      (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x3f0) != 0)) {
     DVar1 = GetCurrentProcessorNumber();
@@ -427,12 +427,12 @@ void __cdecl NET_Sleep(int param_1)
                          "Sys_Sleep( %d ) on DB core while g_blockDatabaseThread set");
     }
   }
-  uVar2 = 0xffff0000;
-  if (param_1 != 0) {
-    uVar2 = 0xffffff00;
+  color = 0xffff0000;
+  if (msec != 0) {
+    color = 0xffffff00;
   }
-  Sys_ProfBeginNamedEvent(uVar2,"Sys_Sleep");
-  Sleep(param_1);
+  Sys_ProfBeginNamedEvent(color,"Sys_Sleep");
+  Sleep(msec);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -443,14 +443,14 @@ void __cdecl NET_Sleep(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong64 __cdecl NET_TCPIPSocket(char *param_1,int param_2,int param_3)
+ulong64 __cdecl NET_TCPIPSocket(char *net_interface,int dstPort,int type)
 
 {
   bool bVar1;
   int iVar2;
   char *pcVar3;
-  String *pSVar4;
-  ulong64 uVar5;
+  String *name;
+  ulong64 uVar4;
   undefined1 auStackY_5b8 [32];
   undefined4 local_580 [2];
   undefined8 local_578;
@@ -467,84 +467,84 @@ ulong64 __cdecl NET_TCPIPSocket(char *param_1,int param_2,int param_3)
   local_580[0] = 1;
   pcVar3 = va("ScriptDebuggerTraffic%i");
   MultiByteToWideChar(0xfde9,0,pcVar3,-1,local_138,0x80);
-  pSVar4 = Platform::String::String((String *)0x0,local_138);
-  bVar1 = NET_LoadDeviceAssociationTemplate(pSVar4);
-  __Platform_WindowsDeleteString(pSVar4);
+  name = Platform::String::String((String *)0x0,local_138);
+  bVar1 = NET_LoadDeviceAssociationTemplate(name);
+  __Platform_WindowsDeleteString(name);
   if (bVar1) {
-    if (param_1 == (char *)0x0) {
+    if (net_interface == (char *)0x0) {
       Com_Printf(0x19,"Opening IP socket: localhost:%i\n");
     }
     else {
       Com_Printf(0x19,"Opening IP socket: %s:%i\n");
     }
-    uVar5 = Ordinal_23(2,1,6);
-    if (uVar5 != 0xffffffffffffffff) {
-      iVar2 = Ordinal_10(uVar5,0x8004667e,local_580);
+    uVar4 = Ordinal_23(2,1,6);
+    if (uVar4 != 0xffffffffffffffff) {
+      iVar2 = Ordinal_10(uVar4,0x8004667e,local_580);
       if (iVar2 == -1) {
         NET_ErrorString();
         Com_PrintWarning(0x19,"WARNING: NET_TCPIPSocket: ioctl FIONBIO: %s\n");
         return 0;
       }
-      if (((param_1 == (char *)0x0) || (*param_1 == '\0')) ||
-         (iVar2 = I_stricmp(param_1,"localhost"), iVar2 == 0)) {
+      if (((net_interface == (char *)0x0) || (*net_interface == '\0')) ||
+         (iVar2 = I_stricmp(net_interface,"localhost"), iVar2 == 0)) {
         local_570.sa_data[2] = '\0';
         local_570.sa_data[3] = '\0';
         local_570.sa_data[4] = '\0';
         local_570.sa_data[5] = '\0';
       }
       else {
-        Sys_StringToSockaddr(param_1,&local_570);
+        Sys_StringToSockaddr(net_interface,&local_570);
       }
-      if (param_2 == -1) {
+      if (dstPort == -1) {
         local_570.sa_data[0] = '\0';
         local_570.sa_data[1] = '\0';
       }
       else {
-        local_570.sa_data._0_2_ = Ordinal_9(param_2 & 0xffff);
+        local_570.sa_data._0_2_ = Ordinal_9(dstPort & 0xffff);
       }
       local_570.sa_family = 2;
-      if (param_3 == 0) {
-        iVar2 = Ordinal_2(uVar5,&local_570,0x10);
+      if (type == 0) {
+        iVar2 = Ordinal_2(uVar4,&local_570,0x10);
         if (iVar2 != -1) {
-          return uVar5;
+          return uVar4;
         }
         NET_ErrorString();
         pcVar3 = "WARNING: NET_TCPIPSocket: bind: %s\n";
       }
       else {
-        if (param_3 != 1) {
-          return uVar5;
+        if (type != 1) {
+          return uVar4;
         }
-        iVar2 = Ordinal_4(uVar5,&local_570,0x10);
+        iVar2 = Ordinal_4(uVar4,&local_570,0x10);
         if (iVar2 != -1) {
-          return uVar5;
+          return uVar4;
         }
         iVar2 = Ordinal_111();
         if (iVar2 == 0x2733) {
           local_348[0] = 1;
           local_558[0] = 1;
-          local_550 = uVar5;
-          local_340 = uVar5;
+          local_550 = uVar4;
+          local_340 = uVar4;
           iVar2 = Ordinal_18(0,local_348,local_558,0);
           if (iVar2 == 0) {
             Com_Printf(0x19,"NET_Select: NET_Select: timeout\n");
           }
           else {
             if (iVar2 != -1) {
-              return uVar5;
+              return uVar4;
             }
             NET_ErrorString();
             Com_PrintWarning(0x19,"WARNING: NET_Select: connect: %s\n");
           }
           Com_PrintWarning(0x19,"WARNING: NET_TCPIPSocket: connect failed\n");
-          Ordinal_3(uVar5);
+          Ordinal_3(uVar4);
           return 0;
         }
         NET_ErrorString();
         pcVar3 = "WARNING: NET_TCPIPSocket: connect: %s\n";
       }
       Com_PrintWarning(0x19,pcVar3);
-      Ordinal_3(uVar5);
+      Ordinal_3(uVar4);
       return 0;
     }
     iVar2 = Ordinal_111();
@@ -555,7 +555,7 @@ ulong64 __cdecl NET_TCPIPSocket(char *param_1,int param_2,int param_3)
     }
   }
   else {
-    if (param_1 != (char *)0x0) {
+    if (net_interface != (char *)0x0) {
       Com_Printf(0x19,"WARNING: Failed to load SDA (%s) for IP socket: %s:%i\n");
       return 0;
     }
@@ -567,33 +567,33 @@ ulong64 __cdecl NET_TCPIPSocket(char *param_1,int param_2,int param_3)
 
 // 1428B2720  NET_TCPIPListen  (xb3/xb3_net.cpp:568)
 
-bool __cdecl NET_TCPIPListen(ulong64 param_1)
+bool __cdecl NET_TCPIPListen(ulong64 socket)
 
 {
   int iVar1;
   
-  iVar1 = Ordinal_13(param_1,0x7fffffff);
+  iVar1 = Ordinal_13(socket,0x7fffffff);
   return iVar1 != -1;
 }
 
 
 // 1428B26A0  NET_TCPIPAccept  (xb3/xb3_net.cpp:574)
 
-ulong64 __cdecl NET_TCPIPAccept(ulong64 param_1,bool *param_2)
+ulong64 __cdecl NET_TCPIPAccept(ulong64 socket,bool *wouldBlock)
 
 {
   int iVar1;
   ulong64 uVar2;
   
-  uVar2 = Ordinal_1(param_1,0,0);
+  uVar2 = Ordinal_1(socket,0,0);
   if (uVar2 == 0xffffffffffffffff) {
     iVar1 = Ordinal_111();
     if (iVar1 == 0x2733) {
-      *param_2 = true;
+      *wouldBlock = true;
       return 0xffffffffffffffff;
     }
   }
-  *param_2 = false;
+  *wouldBlock = false;
   return uVar2;
 }
 
@@ -602,7 +602,7 @@ ulong64 __cdecl NET_TCPIPAccept(ulong64 param_1,bool *param_2)
 
 /* void __cdecl NET_TCPIPClose(unsigned __int64) */
 
-void __cdecl NET_TCPIPClose(ulong64 param_1)
+void __cdecl NET_TCPIPClose(ulong64 socket)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001428b2710. Too many branches */
@@ -614,7 +614,7 @@ void __cdecl NET_TCPIPClose(ulong64 param_1)
 
 // 1428B2740  NET_TCPIPRecvfrom  (xb3/xb3_net.cpp:586)
 
-int __cdecl NET_TCPIPRecvfrom(ulong64 param_1,char *param_2,int param_3,bool *param_4)
+int __cdecl NET_TCPIPRecvfrom(ulong64 socket,char *buf,int remaining,bool *wouldBlock)
 
 {
   int iVar1;
@@ -624,18 +624,18 @@ int __cdecl NET_TCPIPRecvfrom(ulong64 param_1,char *param_2,int param_3,bool *pa
   if (iVar1 == -1) {
     iVar2 = Ordinal_111();
     if (iVar2 == 0x2733) {
-      *param_4 = true;
+      *wouldBlock = true;
       return -1;
     }
   }
-  *param_4 = false;
+  *wouldBlock = false;
   return iVar1;
 }
 
 
 // 1428B27B0  NET_TCPIPSend  (xb3/xb3_net.cpp:593)
 
-int __cdecl NET_TCPIPSend(ulong64 param_1,char *param_2,int param_3,bool *param_4)
+int __cdecl NET_TCPIPSend(ulong64 socket,char *buf,int remaining,bool *wouldBlock)
 
 {
   int iVar1;
@@ -645,11 +645,11 @@ int __cdecl NET_TCPIPSend(ulong64 param_1,char *param_2,int param_3,bool *param_
   if (iVar1 == -1) {
     iVar2 = Ordinal_111();
     if (iVar2 == 0x2733) {
-      *param_4 = true;
+      *wouldBlock = true;
       return -1;
     }
   }
-  *param_4 = false;
+  *wouldBlock = false;
   return iVar1;
 }
 

@@ -2,7 +2,7 @@
 
 // 1437BBDF0  mp_div_2d  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_div_2d.c:20)
 
-int __cdecl mp_div_2d(mp_int *param_1,int param_2,mp_int *param_3,mp_int *param_4)
+int __cdecl mp_div_2d(mp_int *a,int b,mp_int *c,mp_int *d)
 
 {
   uint *puVar1;
@@ -11,23 +11,21 @@ int __cdecl mp_div_2d(mp_int *param_1,int param_2,mp_int *param_3,mp_int *param_
   uint uVar4;
   uint uVar5;
   
-  iVar2 = mp_copy(param_1,param_3);
-  if (param_2 < 1) {
-    if (param_4 != (mp_int *)0x0) {
-      mp_zero(param_4);
+  iVar2 = mp_copy(a,c);
+  if (b < 1) {
+    if (d != (mp_int *)0x0) {
+      mp_zero(d);
     }
   }
-  else if ((iVar2 == 0) &&
-          ((param_4 == (mp_int *)0x0 || (iVar2 = mp_mod_2d(param_1,param_2,param_4), iVar2 == 0))))
-  {
-    if (0x1b < param_2) {
-      mp_rshd(param_3,param_2 / 0x1c);
+  else if ((iVar2 == 0) && ((d == (mp_int *)0x0 || (iVar2 = mp_mod_2d(a,b,d), iVar2 == 0)))) {
+    if (0x1b < b) {
+      mp_rshd(c,b / 0x1c);
     }
-    if (param_2 % 0x1c != 0) {
-      bVar3 = (byte)(param_2 % 0x1c);
+    if (b % 0x1c != 0) {
+      bVar3 = (byte)(b % 0x1c);
       uVar5 = 0;
-      iVar2 = param_3->used + -1;
-      puVar1 = param_3->dp + iVar2;
+      iVar2 = c->used + -1;
+      puVar1 = c->dp + iVar2;
       for (; -1 < iVar2; iVar2 = iVar2 + -1) {
         uVar4 = uVar5 << (0x1c - bVar3 & 0x1f);
         uVar5 = *puVar1 & (1 << (bVar3 & 0x1f)) - 1U;
@@ -35,7 +33,7 @@ int __cdecl mp_div_2d(mp_int *param_1,int param_2,mp_int *param_3,mp_int *param_
         puVar1 = puVar1 + -1;
       }
     }
-    mp_clamp(param_3);
+    mp_clamp(c);
     iVar2 = 0;
   }
   return iVar2;

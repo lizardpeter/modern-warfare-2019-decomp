@@ -5,7 +5,7 @@
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<hkReferencedObject_*,hkRefPtr<hkWeakPtrDetail::Status>_>_>::
 _findEntry(hkHashBase<hkHashMapDetail::MapTuple<hkReferencedObject_*,hkRefPtr<hkWeakPtrDetail::Status>_>_>
-           *this,hkReferencedObject **param_1)
+           *this,hkReferencedObject **item)
 
 {
   hkReferencedObject *phVar1;
@@ -15,7 +15,7 @@ _findEntry(hkHashBase<hkHashMapDetail::MapTuple<hkReferencedObject_*,hkRefPtr<hk
   uint uVar5;
   uint uVar6;
   
-  phVar1 = *param_1;
+  phVar1 = *item;
   uVar6 = (int)phVar1 * -0x61c8864f;
   iVar3 = (int)((ulonglong)phVar1 >> 0x20);
   uVar5 = iVar3 * -0x61c8864f;
@@ -45,84 +45,84 @@ _findEntry(hkHashBase<hkHashMapDetail::MapTuple<hkReferencedObject_*,hkRefPtr<hk
 bool __thiscall
 hkHashMap<hkReferencedObject_*,hkRefPtr<hkWeakPtrDetail::Status>_>::insert
           (hkHashMap<hkReferencedObject_*,hkRefPtr<hkWeakPtrDetail::Status>_> *this,
-          hkReferencedObject **param_1,hkRefPtr<hkWeakPtrDetail::Status> *param_2)
+          hkReferencedObject **key,hkRefPtr<hkWeakPtrDetail::Status> *val)
 
 {
   hkReferencedObject *phVar1;
   uint *puVar2;
-  hkMemoryAllocator *phVar3;
-  longlong lVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  int iVar7;
-  uint uVar8;
-  undefined8 *puVar9;
+  hkMemoryAllocator *mem;
+  longlong lVar3;
+  ulonglong uVar4;
+  longlong lVar5;
+  int iVar6;
+  uint uVar7;
+  undefined8 *puVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
   
-  uVar11 = *(uint *)&this->field_0x18;
-  iVar7 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar11 * 2) < iVar7 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar7);
-    uVar11 = *(uint *)&this->field_0x18;
+  uVar10 = *(uint *)&this->field_0x18;
+  iVar6 = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar10 * 2) < iVar6 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar6);
+    uVar10 = *(uint *)&this->field_0x18;
   }
-  phVar1 = *param_1;
-  lVar6 = *(longlong *)&this->field_0x10;
-  iVar7 = (int)((ulonglong)phVar1 >> 0x20);
-  uVar8 = iVar7 * -0x61c8864f;
-  uVar10 = (int)phVar1 * -0x61c8864f;
-  uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | iVar7 * -0x4f000000;
-  uVar10 = uVar10 >> 0x18 | (uVar10 & 0xff0000) >> 8 | (uVar10 & 0xff00) << 8 |
-           (int)phVar1 * -0x4f000000;
-  uVar8 = (uVar10 >> 2) + 0x9e3779b9 + uVar8 * 0x40 + uVar10 ^ uVar8;
-  uVar5 = (ulonglong)(uVar8 & uVar11);
-  puVar2 = (uint *)(lVar6 + uVar5 * 8);
-  iVar7 = *(int *)(lVar6 + 4 + uVar5 * 8);
-  if (-1 < iVar7) {
+  phVar1 = *key;
+  lVar5 = *(longlong *)&this->field_0x10;
+  iVar6 = (int)((ulonglong)phVar1 >> 0x20);
+  uVar7 = iVar6 * -0x61c8864f;
+  uVar9 = (int)phVar1 * -0x61c8864f;
+  uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | iVar6 * -0x4f000000;
+  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 |
+          (int)phVar1 * -0x4f000000;
+  uVar7 = (uVar9 >> 2) + 0x9e3779b9 + uVar7 * 0x40 + uVar9 ^ uVar7;
+  uVar4 = (ulonglong)(uVar7 & uVar10);
+  puVar2 = (uint *)(lVar5 + uVar4 * 8);
+  iVar6 = *(int *)(lVar5 + 4 + uVar4 * 8);
+  if (-1 < iVar6) {
     do {
-      if (*(hkReferencedObject **)(*(longlong *)this + (longlong)iVar7 * 0x10) == phVar1) {
-        puVar9 = (undefined8 *)(*(longlong *)this + 8 + (longlong)iVar7 * 0x10);
-        if (param_2->m_ptr != (Status *)0x0) {
-          hkReferencedObject::addReference((hkReferencedObject *)param_2->m_ptr);
+      if (*(hkReferencedObject **)(*(longlong *)this + (longlong)iVar6 * 0x10) == phVar1) {
+        puVar8 = (undefined8 *)(*(longlong *)this + 8 + (longlong)iVar6 * 0x10);
+        if (val->m_ptr != (Status *)0x0) {
+          hkReferencedObject::addReference((hkReferencedObject *)val->m_ptr);
         }
-        phVar1 = (hkReferencedObject *)*puVar9;
+        phVar1 = (hkReferencedObject *)*puVar8;
         if (phVar1 != (hkReferencedObject *)0x0) {
           hkReferencedObject::removeReference(phVar1);
         }
-        *puVar9 = param_2->m_ptr;
+        *puVar8 = val->m_ptr;
         return false;
       }
-      uVar5 = ((longlong)puVar2 - lVar6 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
-      iVar7 = *(int *)(lVar6 + 4 + uVar5 * 8);
-      puVar2 = (uint *)(lVar6 + uVar5 * 8);
-    } while (-1 < iVar7);
+      uVar4 = ((longlong)puVar2 - lVar5 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
+      iVar6 = *(int *)(lVar5 + 4 + uVar4 * 8);
+      puVar2 = (uint *)(lVar5 + uVar4 * 8);
+    } while (-1 < iVar6);
   }
-  uVar11 = *(uint *)&this->field_0x8;
-  *puVar2 = uVar8;
-  puVar2[1] = uVar11;
-  phVar3 = hkMemHeapAllocator();
-  uVar11 = *(uint *)&this->field_0x8;
-  if (uVar11 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,this,0x10);
-    uVar11 = *(uint *)&this->field_0x8;
+  uVar10 = *(uint *)&this->field_0x8;
+  *puVar2 = uVar7;
+  puVar2[1] = uVar10;
+  mem = hkMemHeapAllocator();
+  uVar10 = *(uint *)&this->field_0x8;
+  if (uVar10 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x10);
+    uVar10 = *(uint *)&this->field_0x8;
   }
-  lVar6 = *(longlong *)this;
-  lVar4 = (longlong)(int)uVar11 * 0x10 + lVar6;
-  if (lVar4 != 0) {
-    *(undefined8 *)(lVar4 + 8) = 0;
-    uVar11 = *(uint *)&this->field_0x8;
-    lVar6 = *(longlong *)this;
+  lVar5 = *(longlong *)this;
+  lVar3 = (longlong)(int)uVar10 * 0x10 + lVar5;
+  if (lVar3 != 0) {
+    *(undefined8 *)(lVar3 + 8) = 0;
+    uVar10 = *(uint *)&this->field_0x8;
+    lVar5 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar11 + 1;
-  puVar9 = (undefined8 *)((longlong)(int)uVar11 * 0x10 + lVar6);
-  *puVar9 = *param_1;
-  if (param_2->m_ptr != (Status *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_2->m_ptr);
+  *(uint *)&this->field_0x8 = uVar10 + 1;
+  puVar8 = (undefined8 *)((longlong)(int)uVar10 * 0x10 + lVar5);
+  *puVar8 = *key;
+  if (val->m_ptr != (Status *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)val->m_ptr);
   }
-  if ((hkReferencedObject *)puVar9[1] != (hkReferencedObject *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)puVar9[1]);
+  if ((hkReferencedObject *)puVar8[1] != (hkReferencedObject *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)puVar8[1]);
   }
-  puVar9[1] = param_2->m_ptr;
+  puVar8[1] = val->m_ptr;
   return true;
 }
 
@@ -132,32 +132,32 @@ hkHashMap<hkReferencedObject_*,hkRefPtr<hkWeakPtrDetail::Status>_>::insert
 
 hkResult __thiscall
 hkWeakPtrDetail::WeakReferencedObjectPointerImpl::getValue
-          (WeakReferencedObjectPointerImpl *this,void *param_1,PointerType *param_2,Var *param_3)
+          (WeakReferencedObjectPointerImpl *this,void *vself,PointerType *__formal,Var *val)
 
 {
   hkReferencedObject *this_00;
   bool bVar1;
-  hkReferencedObject *this_01;
+  hkReferencedObject *addr;
   UnusedType local_res18 [16];
   undefined8 *in_stack_00000028;
   Var local_38;
   
-  if (*(longlong *)param_2 != 0) {
+  if (*(longlong *)__formal != 0) {
     StatusRegistry::ReadLock::ReadLock
               ((ReadLock *)local_res18,
                *(hkReadersWriterLock **)((longlong)StatusRegistry::singleton + 0x38));
-    this_00 = *(hkReferencedObject **)(*(longlong *)param_2 + 0x18);
-    this_01 = (hkReferencedObject *)0x0;
+    this_00 = *(hkReferencedObject **)(*(longlong *)__formal + 0x18);
+    addr = (hkReferencedObject *)0x0;
     if (this_00 != (hkReferencedObject *)0x0) {
       bVar1 = hkReferencedObject::addReferenceIfNotZero(this_00);
-      this_01 = (hkReferencedObject *)0x0;
+      addr = (hkReferencedObject *)0x0;
       if (bVar1) {
-        this_01 = this_00;
+        addr = this_00;
       }
     }
     StatusRegistry::ReadLock::~ReadLock((ReadLock *)local_res18);
-    if (this_01 != (hkReferencedObject *)0x0) {
-      hkReflect::Var::Var<hkReferencedObject>(&local_38,this_01,local_res18[0]);
+    if (addr != (hkReferencedObject *)0x0) {
+      hkReflect::Var::Var<hkReferencedObject>(&local_38,addr,local_res18[0]);
       *in_stack_00000028 = local_38.m_addr;
       in_stack_00000028[1] = local_38.m_type.m_type;
       if ((*(byte *)(in_stack_00000028 + 2) & 1) != 0) {
@@ -165,9 +165,9 @@ hkWeakPtrDetail::WeakReferencedObjectPointerImpl::getValue
                   ((Impl *)(in_stack_00000028[2] & 0xfffffffffffffffe));
       }
       *(ImplPtr *)(in_stack_00000028 + 2) = local_38.m_impl;
-      *(undefined4 *)param_1 = 0;
-      hkReferencedObject::removeReference(this_01);
-      return (hkResult)(int)param_1;
+      *(undefined4 *)vself = 0;
+      hkReferencedObject::removeReference(addr);
+      return (hkResult)(int)vself;
     }
   }
   *in_stack_00000028 = 0;
@@ -176,15 +176,15 @@ hkWeakPtrDetail::WeakReferencedObjectPointerImpl::getValue
     hkReflect::Detail::Impl::removeReference((Impl *)(in_stack_00000028[2] & 0xfffffffffffffffe));
   }
   in_stack_00000028[2] = 0;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)vself = 0;
+  return (hkResult)(int)vself;
 }
 
 
 // 142B810B0  Var<hkReferencedObject>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hkReferencedObject>(Var *this,hkReferencedObject *param_1,UnusedType param_2)
+hkReflect::Var::Var<hkReferencedObject>(Var *this,hkReferencedObject *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -196,12 +196,12 @@ hkReflect::Var::Var<hkReferencedObject>(Var *this,hkReferencedObject *param_1,Un
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hkReferencedObject *)0x0) {
+  if (addr == (hkReferencedObject *)0x0) {
     local_18 = (undefined1  [16])0x0;
     puVar2 = (undefined8 *)local_18;
   }
   else {
-    puVar2 = (undefined8 *)(**(code **)param_1->_padding_)(param_1,local_18);
+    puVar2 = (undefined8 *)(**(code **)addr->_padding_)(addr,local_18);
   }
   pvVar1 = (void *)*puVar2;
   this_00 = (Type *)puVar2[1];
@@ -227,14 +227,14 @@ hkReflect::Var::Var<hkReferencedObject>(Var *this,hkReferencedObject *param_1,Un
 
 hkResult __cdecl
 hkSingletonUtil::initWith<hkWeakPtrDetail::StatusRegistry,hkWeakPtrDetail::StatusRegistry>
-          (hkRefPtr<hkWeakPtrDetail::StatusRegistry> *param_1)
+          (hkRefPtr<hkWeakPtrDetail::StatusRegistry> *ptr)
 
 {
   StatusRegistry *this;
   hkMemoryRouter *phVar1;
   StatusRegistry *pSVar2;
   
-  if (param_1->m_ptr == (StatusRegistry *)0x0) {
+  if (ptr->m_ptr == (StatusRegistry *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -246,12 +246,12 @@ hkSingletonUtil::initWith<hkWeakPtrDetail::StatusRegistry,hkWeakPtrDetail::Statu
     else {
       pSVar2 = hkWeakPtrDetail::StatusRegistry::StatusRegistry(pSVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (pSVar2 != this) {
       if (this != (StatusRegistry *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = pSVar2;
+      ptr->m_ptr = pSVar2;
     }
     return (hkResult)0;
   }
@@ -264,7 +264,7 @@ hkSingletonUtil::initWith<hkWeakPtrDetail::StatusRegistry,hkWeakPtrDetail::Statu
 
 hkResult __thiscall
 hkWeakPtrDetail::WeakReferencedObjectPointerImpl::setValue
-          (WeakReferencedObjectPointerImpl *this,void *param_1,PointerType *param_2,Var *param_3)
+          (WeakReferencedObjectPointerImpl *this,void *vself,PointerType *type,Var *var)
 
 {
   ushort uVar1;
@@ -280,7 +280,7 @@ hkWeakPtrDetail::WeakReferencedObjectPointerImpl::setValue
   longlong *in_stack_00000028;
   hkRefPtr<hkReferencedObject> local_28 [2];
   
-  puVar4 = hkReflect::Type::addressDecorator((Type *)param_3,SUBTYPE);
+  puVar4 = hkReflect::Type::addressDecorator((Type *)var,SUBTYPE);
   this_02 = (Type *)0x0;
   if (puVar4 != (ulong64 *)0x0) {
     this_02 = (Type *)*puVar4;
@@ -314,10 +314,10 @@ hkWeakPtrDetail::WeakReferencedObjectPointerImpl::setValue
     hVar6 = StatusRegistry::getOrCreateStatus((StatusRegistry *)StatusRegistry::singleton,local_28);
     lVar2 = (hVar6.m_ptr)->_padding_;
     (hVar6.m_ptr)->_padding_ = 0;
-    if (*(hkReferencedObject **)param_2 != (hkReferencedObject *)0x0) {
-      hkReferencedObject::removeReference(*(hkReferencedObject **)param_2);
+    if (*(hkReferencedObject **)type != (hkReferencedObject *)0x0) {
+      hkReferencedObject::removeReference(*(hkReferencedObject **)type);
     }
-    *(longlong *)param_2 = lVar2;
+    *(longlong *)type = lVar2;
     if (local_28[0].m_ptr != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(local_28[0].m_ptr);
     }
@@ -329,18 +329,18 @@ hkWeakPtrDetail::WeakReferencedObjectPointerImpl::setValue
   }
   else {
     if (*in_stack_00000028 != 0) {
-      *(undefined4 *)param_1 = 0x80040200;
+      *(undefined4 *)vself = 0x80040200;
       goto LAB_142b80f8c;
     }
 LAB_142b80f79:
-    if (*(hkReferencedObject **)param_2 != (hkReferencedObject *)0x0) {
-      hkReferencedObject::removeReference(*(hkReferencedObject **)param_2);
+    if (*(hkReferencedObject **)type != (hkReferencedObject *)0x0) {
+      hkReferencedObject::removeReference(*(hkReferencedObject **)type);
     }
-    *(undefined8 *)param_2 = 0;
+    *(undefined8 *)type = 0;
   }
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)vself = 0;
 LAB_142b80f8c:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)vself;
 }
 
 
@@ -350,14 +350,14 @@ LAB_142b80f8c:
 
 hkResult __cdecl
 hkSingletonUtil::init<hkWeakPtrDetail::StatusRegistry>
-          (hkRefPtr<hkWeakPtrDetail::StatusRegistry> *param_1)
+          (hkRefPtr<hkWeakPtrDetail::StatusRegistry> *ptr)
 
 {
   StatusRegistry *this;
   hkMemoryRouter *phVar1;
   StatusRegistry *pSVar2;
   
-  if (param_1->m_ptr == (StatusRegistry *)0x0) {
+  if (ptr->m_ptr == (StatusRegistry *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -369,12 +369,12 @@ hkSingletonUtil::init<hkWeakPtrDetail::StatusRegistry>
     else {
       pSVar2 = hkWeakPtrDetail::StatusRegistry::StatusRegistry(pSVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (pSVar2 != this) {
       if (this != (StatusRegistry *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = pSVar2;
+      ptr->m_ptr = pSVar2;
     }
     return (hkResult)0;
   }
@@ -386,22 +386,22 @@ hkSingletonUtil::init<hkWeakPtrDetail::StatusRegistry>
 
 hkResult __cdecl
 hkSingletonUtil::quit<hkWeakPtrDetail::StatusRegistry>
-          (hkRefPtr<hkWeakPtrDetail::StatusRegistry> *param_1)
+          (hkRefPtr<hkWeakPtrDetail::StatusRegistry> *ptr)
 
 {
   StatusRegistry *this;
   StatusRegistry *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (StatusRegistry *)0x0;
   if (this != (StatusRegistry *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (StatusRegistry *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (StatusRegistry *)0x0;
+  ptr->m_ptr = (StatusRegistry *)0x0;
   if (this != (StatusRegistry *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -463,7 +463,7 @@ StatusRegistry * __thiscall hkWeakPtrDetail::StatusRegistry::StatusRegistry(Stat
 
 void __thiscall
 hkWeakPtr<hkReferencedObject>::set<hkReferencedObject>
-          (hkWeakPtr<hkReferencedObject> *this,hkRefPtr<hkReferencedObject> *param_1)
+          (hkWeakPtr<hkReferencedObject> *this,hkRefPtr<hkReferencedObject> *obj)
 
 {
   hkReferencedObject *this_00;
@@ -472,7 +472,7 @@ hkWeakPtr<hkReferencedObject>::set<hkReferencedObject>
   hkRefPtr<hkWeakPtrDetail::Status> hVar2;
   hkRefPtr<hkReferencedObject> local_res18;
   
-  this_00 = param_1->m_ptr;
+  this_00 = obj->m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(this_00);
     hVar2 = hkWeakPtrDetail::StatusRegistry::getOrCreateStatus
@@ -554,7 +554,7 @@ void __thiscall hkWeakPtrDetail::StatusRegistry::~StatusRegistry(StatusRegistry 
 
 hkRefPtr<hkWeakPtrDetail::Status> __thiscall
 hkWeakPtrDetail::StatusRegistry::getOrCreateStatus
-          (StatusRegistry *this,hkRefPtr<hkReferencedObject> *param_1)
+          (StatusRegistry *this,hkRefPtr<hkReferencedObject> *obj)
 
 {
   hkHashMap<hkReferencedObject_*,hkRefPtr<hkWeakPtrDetail::Status>_> *this_00;
@@ -599,19 +599,19 @@ hkWeakPtrDetail::StatusRegistry::getOrCreateStatus
     local_res18.m_ptr = pSVar5;
     hkHashMap<hkReferencedObject_*,hkRefPtr<hkWeakPtrDetail::Status>_>::insert
               (this_00,&local_res8,&local_res18);
-    param_1->m_ptr = (hkReferencedObject *)pSVar5;
+    obj->m_ptr = (hkReferencedObject *)pSVar5;
     hkReadersWriterLock::leaveRW((LPCRITICAL_SECTION)phVar2);
   }
   else {
     phVar1 = *(hkReferencedObject **)
               (*(longlong *)&this_00->field_0x0 + 8 + (longlong)pEVar3->idx * 0x10);
-    param_1->m_ptr = phVar1;
+    obj->m_ptr = phVar1;
     if (phVar1 != (hkReferencedObject *)0x0) {
       hkReferencedObject::addReference(phVar1);
     }
     hkReadersWriterLock::leaveRO(phVar2);
   }
-  return (hkRefPtr<hkWeakPtrDetail::Status>)(Status *)param_1;
+  return (hkRefPtr<hkWeakPtrDetail::Status>)(Status *)obj;
 }
 
 
@@ -620,7 +620,7 @@ hkWeakPtrDetail::StatusRegistry::getOrCreateStatus
 
 void __thiscall
 hkWeakPtr<hkReferencedObject>::set<hkReferencedObject>
-          (hkWeakPtr<hkReferencedObject> *this,hkReferencedObject *param_1)
+          (hkWeakPtr<hkReferencedObject> *this,hkReferencedObject *obj)
 
 {
   Status *pSVar1;
@@ -628,9 +628,9 @@ hkWeakPtr<hkReferencedObject>::set<hkReferencedObject>
   hkRefPtr<hkWeakPtrDetail::Status> hVar2;
   hkRefPtr<hkReferencedObject> local_res18;
   
-  if (param_1 != (hkReferencedObject *)0x0) {
-    hkReferencedObject::addReference(param_1);
-    hkReferencedObject::addReference(param_1);
+  if (obj != (hkReferencedObject *)0x0) {
+    hkReferencedObject::addReference(obj);
+    hkReferencedObject::addReference(obj);
     hVar2 = hkWeakPtrDetail::StatusRegistry::getOrCreateStatus
                       ((StatusRegistry *)hkWeakPtrDetail::StatusRegistry::singleton,&local_res18);
     pSVar1 = (Status *)(hVar2.m_ptr)->_padding_;
@@ -643,8 +643,8 @@ hkWeakPtr<hkReferencedObject>::set<hkReferencedObject>
     if (local_res18.m_ptr != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(local_res18.m_ptr);
     }
-    hkReferencedObject::removeReference(param_1);
-    hkReferencedObject::removeReference(param_1);
+    hkReferencedObject::removeReference(obj);
+    hkReferencedObject::removeReference(obj);
     return;
   }
   pSVar1 = (this->m_status).m_ptr;
@@ -661,7 +661,7 @@ hkWeakPtr<hkReferencedObject>::set<hkReferencedObject>
 void __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<hkReferencedObject_*,hkRefPtr<hkWeakPtrDetail::Status>_>_>::
 _remove(hkHashBase<hkHashMapDetail::MapTuple<hkReferencedObject_*,hkRefPtr<hkWeakPtrDetail::Status>_>_>
-        *this,Entry *param_1)
+        *this,Entry *emptySlot)
 
 {
   int iVar1;
@@ -676,7 +676,7 @@ _remove(hkHashBase<hkHashMapDetail::MapTuple<hkReferencedObject_*,hkRefPtr<hkWea
   longlong lVar9;
   ulonglong uVar10;
   
-  iVar1 = param_1->idx;
+  iVar1 = emptySlot->idx;
   iVar2 = *(int *)&(this->m_items).field_0x8;
   if (iVar1 != iVar2 + -1) {
     pEVar5 = _findEntry(this,(hkReferencedObject **)
@@ -702,17 +702,17 @@ _remove(hkHashBase<hkHashMapDetail::MapTuple<hkReferencedObject_*,hkRefPtr<hkWea
   }
   pEVar3 = (this->m_index).m_entries;
   uVar10 = (ulonglong)(this->m_index).m_hashMod;
-  uVar7 = ((longlong)param_1 - (longlong)pEVar3 >> 3) + 1U & uVar10;
+  uVar7 = ((longlong)emptySlot - (longlong)pEVar3 >> 3) + 1U & uVar10;
   pEVar5 = pEVar3 + uVar7;
   iVar1 = pEVar3[uVar7].idx;
   while (-1 < iVar1) {
     uVar7 = (ulonglong)(this->m_index).m_hashMod;
-    if (((longlong)param_1 - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar10 & 0xffffffff)) >>
-         3 & uVar7) <
+    if (((longlong)emptySlot - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar10 & 0xffffffff))
+         >> 3 & uVar7) <
         ((longlong)pEVar5 - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar10 & 0xffffffff)) >>
          3 & uVar7)) {
-      *param_1 = *pEVar5;
-      param_1 = pEVar5;
+      *emptySlot = *pEVar5;
+      emptySlot = pEVar5;
     }
     pEVar3 = (this->m_index).m_entries;
     uVar10 = (ulonglong)(this->m_index).m_hashMod;
@@ -720,7 +720,7 @@ _remove(hkHashBase<hkHashMapDetail::MapTuple<hkReferencedObject_*,hkRefPtr<hkWea
     pEVar5 = pEVar3 + uVar7;
     iVar1 = pEVar3[uVar7].idx;
   }
-  param_1->idx = -1;
+  emptySlot->idx = -1;
   return;
 }
 
@@ -728,7 +728,7 @@ _remove(hkHashBase<hkHashMapDetail::MapTuple<hkReferencedObject_*,hkRefPtr<hkWea
 // 142B81EB0  setDead  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkweakptr.cpp:107)
 
 void __thiscall
-hkWeakPtrDetail::StatusRegistry::setDead(StatusRegistry *this,hkReferencedObject *param_1)
+hkWeakPtrDetail::StatusRegistry::setDead(StatusRegistry *this,hkReferencedObject *obj)
 
 {
   hkHashMap<hkReferencedObject_*,hkRefPtr<hkWeakPtrDetail::Status>_> *this_00;
@@ -741,9 +741,9 @@ hkWeakPtrDetail::StatusRegistry::setDead(StatusRegistry *this,hkReferencedObject
   uint uVar6;
   hkReferencedObject *local_res10;
   
-  if (this != (StatusRegistry *)param_1) {
+  if (this != (StatusRegistry *)obj) {
     phVar1 = (this->m_lock).m_object;
-    local_res10 = param_1;
+    local_res10 = obj;
     hkReadersWriterLock::enterRO(phVar1);
     this_00 = &this->m_objectStatusMap;
     pEVar3 = hkHashBase<hkHashMapDetail::MapTuple<hkReferencedObject_*,hkRefPtr<hkWeakPtrDetail::Status>_>_>
@@ -800,11 +800,11 @@ hkWeakPtrDetail::StatusRegistry::setDead(StatusRegistry *this,hkReferencedObject
 // 142B81450  ReadLock  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkweakptr.cpp:138)
 
 ReadLock * __thiscall
-hkWeakPtrDetail::StatusRegistry::ReadLock::ReadLock(ReadLock *this,hkReadersWriterLock *param_1)
+hkWeakPtrDetail::StatusRegistry::ReadLock::ReadLock(ReadLock *this,hkReadersWriterLock *lock)
 
 {
-  this->m_lock = param_1;
-  hkReadersWriterLock::enterRO(param_1);
+  this->m_lock = lock;
+  hkReadersWriterLock::enterRO(lock);
   return this;
 }
 
@@ -849,13 +849,13 @@ hkReferencedObject * __thiscall
 hkReflect::Detail::AutoCast::operator<hkReferencedObject>_hkReferencedObject__(AutoCast *this)
 
 {
-  void *pvVar1;
-  hkReferencedObject *phVar2;
+  void *object;
+  hkReferencedObject *phVar1;
   
-  pvVar1 = (this->m_addrAndType).m_addr;
-  if (pvVar1 != (void *)0x0) {
-    phVar2 = upCast<hkReferencedObject,void>(pvVar1,(this->m_addrAndType).m_type);
-    return phVar2;
+  object = (this->m_addrAndType).m_addr;
+  if (object != (void *)0x0) {
+    phVar1 = upCast<hkReferencedObject,void>(object,(this->m_addrAndType).m_type);
+    return phVar1;
   }
   return (hkReferencedObject *)0x0;
 }

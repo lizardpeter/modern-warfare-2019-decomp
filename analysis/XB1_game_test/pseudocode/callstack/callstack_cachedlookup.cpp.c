@@ -8,14 +8,14 @@
 // ptradd PTRSUB 148c10fc8 4718592 1
 // ptradd PTRSUB 148c10fc8 0 1
 
-void __cdecl Callstack_CachedLookup_SymbolCallback(ulong64 param_1,char *param_2)
+void __cdecl Callstack_CachedLookup_SymbolCallback(ulong64 address,char *p_funcName)
 
 {
   CachedLookup *pCVar1;
   StringBuffer<10485760> *pSVar2;
   int iVar3;
   longlong lVar4;
-  char *pcVar6;
+  char *dest;
   longlong lVar5;
   
   pSVar2 = s_cachedLookupGlob.stringBuffer;
@@ -33,23 +33,23 @@ void __cdecl Callstack_CachedLookup_SymbolCallback(ulong64 param_1,char *param_2
   do {
     lVar5 = lVar4;
     lVar4 = lVar5 + 1;
-  } while (param_2[lVar4] != '\0');
+  } while (p_funcName[lVar4] != '\0');
   iVar3 = 0x9fffff - (s_cachedLookupGlob.stringBuffer)->m_bufferInsertOffset;
   if ((int)lVar4 < iVar3) {
-    pcVar6 = (s_cachedLookupGlob.stringBuffer)->m_buffer +
-             (s_cachedLookupGlob.stringBuffer)->m_bufferInsertOffset;
-    Core_strcpy(pcVar6,(longlong)iVar3,param_2);
+    dest = (s_cachedLookupGlob.stringBuffer)->m_buffer +
+           (s_cachedLookupGlob.stringBuffer)->m_bufferInsertOffset;
+    Core_strcpy(dest,(longlong)iVar3,p_funcName);
     pSVar2->m_bufferInsertOffset = pSVar2->m_bufferInsertOffset + (int)lVar5 + 2;
   }
   else {
     Sys_Error((ObfuscateErrorText)0x143cea150);
-    pcVar6 = (char *)0x0;
+    dest = (char *)0x0;
   }
   pCVar1 = s_cachedLookupGlob.lookup;
   if ((s_cachedLookupGlob.lookup)->m_numEntries < 0x48000) {
     (s_cachedLookupGlob.lookup)->m_entries[(s_cachedLookupGlob.lookup)->m_numEntries].address =
-         param_1;
-    pCVar1->m_entries[pCVar1->m_numEntries].p_function = pcVar6;
+         address;
+    pCVar1->m_entries[pCVar1->m_numEntries].p_function = dest;
     pCVar1->m_numEntries = pCVar1->m_numEntries + 1;
     return;
   }
@@ -167,7 +167,7 @@ void __cdecl Callstack_CachedLookup_Pop(void)
 // ptradd PTRSUB 148c10fc8 0 1
 // ptradd PTRSUB 148c10fc8 0 1
 
-char * __cdecl Callstack_CachedLookup_GetFunctionName(ulong64 param_1)
+char * __cdecl Callstack_CachedLookup_GetFunctionName(ulong64 address)
 
 {
   uint uVar1;
@@ -191,12 +191,12 @@ char * __cdecl Callstack_CachedLookup_GetFunctionName(ulong64 param_1)
                            "(unsigned)( halfIndex ) < (unsigned)( m_numEntries )",
                            "halfIndex doesn\'t index m_numEntries\n\t%i not in [0, %i)");
       }
-      if (param_1 < (s_cachedLookupGlob.lookup)->m_entries[uVar1].address) {
+      if (address < (s_cachedLookupGlob.lookup)->m_entries[uVar1].address) {
         if (uVar1 == 0) break;
         uVar2 = uVar1 - 1;
       }
       else if (((s_cachedLookupGlob.lookup)->m_numEntries - 1 <= uVar1) ||
-              (uVar3 = uVar1 + 1, param_1 < (s_cachedLookupGlob.lookup)->m_entries[uVar3].address))
+              (uVar3 = uVar1 + 1, address < (s_cachedLookupGlob.lookup)->m_entries[uVar3].address))
       {
         return (s_cachedLookupGlob.lookup)->m_entries[uVar1].p_function;
       }
@@ -284,7 +284,7 @@ void __cdecl Callstack_CachedLookup_PrintCurrentCallstack(void)
 
 void __cdecl
 ntl::internal::introsort_loop<CachedLookup::Entry_*,CachedLookup::SortFunc>
-          (Entry **param_1,Entry *param_2,ulong64 param_3,SortFunc param_4)
+          (Entry **r_iBegin,Entry *iEnd,ulong64 depthLimit,SortFunc predicate)
 
 {
   ulonglong *puVar1;
@@ -309,15 +309,15 @@ ntl::internal::introsort_loop<CachedLookup::Entry_*,CachedLookup::SortFunc>
   bool bVar20;
   Entry *local_res8;
   
-  pEVar13 = *param_1;
-  if ((longlong)((longlong)param_2 - (longlong)pEVar13 & 0xfffffffffffffff0U) < 0x101) {
+  pEVar13 = *r_iBegin;
+  if ((longlong)((longlong)iEnd - (longlong)pEVar13 & 0xfffffffffffffff0U) < 0x101) {
     return;
   }
-  while (param_3 != 0) {
-    param_3 = param_3 - 1;
+  while (depthLimit != 0) {
+    depthLimit = depthLimit - 1;
     uVar2 = pEVar13->address;
-    pEVar9 = pEVar13 + (((longlong)param_2 - (longlong)pEVar13 >> 4) -
-                        ((longlong)param_2 - (longlong)pEVar13 >> 0x3f) >> 1);
+    pEVar9 = pEVar13 + (((longlong)iEnd - (longlong)pEVar13 >> 4) -
+                        ((longlong)iEnd - (longlong)pEVar13 >> 0x3f) >> 1);
     uVar3 = pEVar9->address;
     pEVar16 = pEVar9;
     uVar8 = uVar3;
@@ -329,12 +329,12 @@ ntl::internal::introsort_loop<CachedLookup::Entry_*,CachedLookup::SortFunc>
       pEVar10 = pEVar9;
       uVar4 = uVar3;
     }
-    if ((param_2[-1].address <= uVar4) && (pEVar10 = pEVar16, uVar8 < param_2[-1].address)) {
-      pEVar10 = param_2 + -1;
+    if ((iEnd[-1].address <= uVar4) && (pEVar10 = pEVar16, uVar8 < iEnd[-1].address)) {
+      pEVar10 = iEnd + -1;
     }
     uVar3 = pEVar10->address;
     local_res8 = pEVar13;
-    pEVar13 = param_2;
+    pEVar13 = iEnd;
     while( true ) {
       while (uVar2 < uVar3) {
         uVar2 = local_res8[1].address;
@@ -358,26 +358,26 @@ ntl::internal::introsort_loop<CachedLookup::Entry_*,CachedLookup::SortFunc>
       uVar2 = local_res8->address;
     }
     introsort_loop<CachedLookup::Entry_*,CachedLookup::SortFunc>
-              (&local_res8,param_2,param_3,param_4);
-    pEVar13 = *param_1;
-    param_2 = local_res8;
+              (&local_res8,iEnd,depthLimit,predicate);
+    pEVar13 = *r_iBegin;
+    iEnd = local_res8;
     if ((longlong)((longlong)local_res8 - (longlong)pEVar13 & 0xfffffffffffffff0U) < 0x101) {
       return;
     }
   }
-  if (param_2 < pEVar13) {
+  if (iEnd < pEVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\utility\\sort.h",0x79,
                        ASSERT_TYPE_ASSERT,"( r_iBegin <= r_iMid )","%s");
   }
-  pEVar13 = *param_1;
-  lVar15 = (longlong)param_2 - (longlong)pEVar13 >> 4;
+  pEVar13 = *r_iBegin;
+  lVar15 = (longlong)iEnd - (longlong)pEVar13 >> 4;
   if (1 < lVar15) {
     lVar11 = (lVar15 + -2) / 2;
     lVar17 = lVar11 << 4;
     lVar18 = lVar11 * 2 + 2;
     do {
-      pEVar13 = *param_1;
+      pEVar13 = *r_iBegin;
       puVar1 = (ulonglong *)((longlong)&pEVar13->address + lVar17);
       uVar3 = *puVar1;
       pcVar5 = (char *)puVar1[1];
@@ -386,7 +386,7 @@ ntl::internal::introsort_loop<CachedLookup::Entry_*,CachedLookup::SortFunc>
       lVar12 = lVar18;
       if (lVar18 < lVar15) {
         do {
-          pEVar13 = *param_1;
+          pEVar13 = *r_iBegin;
           lVar14 = lVar12 + -1;
           if (pEVar13[lVar12 + -1].address <= pEVar13[lVar12].address) {
             lVar14 = lVar12;
@@ -397,7 +397,7 @@ ntl::internal::introsort_loop<CachedLookup::Entry_*,CachedLookup::SortFunc>
           pEVar13[lVar19].p_function = pcVar6;
           lVar19 = lVar14;
         } while (lVar12 < lVar15);
-        pEVar13 = *param_1;
+        pEVar13 = *r_iBegin;
       }
       if (lVar12 == lVar15) {
         pcVar6 = pEVar13[lVar12 + -1].p_function;
@@ -407,14 +407,14 @@ ntl::internal::introsort_loop<CachedLookup::Entry_*,CachedLookup::SortFunc>
       }
       while (lVar11 < lVar14) {
         lVar12 = (lVar14 + -1) / 2;
-        pEVar13 = *param_1;
+        pEVar13 = *r_iBegin;
         if (uVar3 <= pEVar13[lVar12].address) break;
         pcVar6 = pEVar13[lVar12].p_function;
         pEVar13[lVar14].address = pEVar13[lVar12].address;
         pEVar13[lVar14].p_function = pcVar6;
         lVar14 = lVar12;
       }
-      pEVar13 = *param_1;
+      pEVar13 = *r_iBegin;
       pEVar13[lVar14].address = uVar3;
       pEVar13[lVar14].p_function = pcVar5;
       if (lVar11 == 0) goto LAB_1403b744b;
@@ -425,29 +425,29 @@ ntl::internal::introsort_loop<CachedLookup::Entry_*,CachedLookup::SortFunc>
   }
 LAB_1403b744e:
   do {
-    if (param_2 <= pEVar13 + 1) {
+    if (iEnd <= pEVar13 + 1) {
       return;
     }
-    pEVar16 = param_2 + -1;
+    pEVar16 = iEnd + -1;
     uVar3 = pEVar16->address;
-    pcVar5 = param_2[-1].p_function;
-    if (pEVar16 < *param_1) {
+    pcVar5 = iEnd[-1].p_function;
+    if (pEVar16 < *r_iBegin) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\utility\\heap_sort.h",
                          0xce,ASSERT_TYPE_ASSERT,"( r_iEnd >= r_iBegin )","%s");
     }
     lVar15 = 0;
     lVar18 = 2;
-    pcVar6 = (*param_1)->p_function;
-    pEVar16->address = (*param_1)->address;
-    param_2[-1].p_function = pcVar6;
-    pEVar10 = *param_1;
+    pcVar6 = (*r_iBegin)->p_function;
+    pEVar16->address = (*r_iBegin)->address;
+    iEnd[-1].p_function = pcVar6;
+    pEVar10 = *r_iBegin;
     lVar17 = (longlong)pEVar16 - (longlong)pEVar10 >> 4;
     bVar20 = lVar17 == 2;
     lVar11 = lVar15;
     if (2 < lVar17) {
       do {
-        pEVar16 = *param_1;
+        pEVar16 = *r_iBegin;
         lVar15 = lVar18 + -1;
         if (pEVar16[lVar18 + -1].address <= pEVar16[lVar18].address) {
           lVar15 = lVar18;
@@ -459,7 +459,7 @@ LAB_1403b744e:
         bVar20 = lVar18 == lVar17;
         lVar11 = lVar15;
       } while (lVar18 < lVar17);
-      pEVar10 = *param_1;
+      pEVar10 = *r_iBegin;
     }
     if (bVar20) {
       pcVar6 = pEVar10[lVar18 + -1].p_function;
@@ -469,20 +469,20 @@ LAB_1403b744e:
     }
     while (0 < lVar15) {
       lVar18 = (lVar15 + -1) / 2;
-      pEVar16 = *param_1;
+      pEVar16 = *r_iBegin;
       if (uVar3 <= pEVar16[lVar18].address) break;
       pcVar6 = pEVar16[lVar18].p_function;
       pEVar16[lVar15].address = pEVar16[lVar18].address;
       pEVar16[lVar15].p_function = pcVar6;
       lVar15 = lVar18;
     }
-    pEVar16 = *param_1;
+    pEVar16 = *r_iBegin;
     pEVar16[lVar15].address = uVar3;
     pEVar16[lVar15].p_function = pcVar5;
-    param_2 = param_2 + -1;
+    iEnd = iEnd + -1;
   } while( true );
 LAB_1403b744b:
-  pEVar13 = *param_1;
+  pEVar13 = *r_iBegin;
   goto LAB_1403b744e;
 }
 
@@ -491,7 +491,7 @@ LAB_1403b744b:
 
 void __cdecl
 ntl::sort<CachedLookup::Entry_*,CachedLookup::SortFunc>
-          (Entry *param_1,Entry *param_2,SortFunc param_3,random_access_iterator_tag param_4)
+          (Entry *first,Entry *last,SortFunc compare,random_access_iterator_tag __formal)
 
 {
   ulonglong uVar1;
@@ -506,31 +506,31 @@ ntl::sort<CachedLookup::Entry_*,CachedLookup::SortFunc>
   longlong lVar10;
   Entry *local_res8;
   
-  if (param_1 != param_2) {
-    lVar9 = (longlong)param_2 - (longlong)param_1 >> 4;
+  if (first != last) {
+    lVar9 = (longlong)last - (longlong)first >> 4;
     if (lVar9 == 0) {
       lVar10 = 0;
     }
     else {
       lVar10 = 0x3f - LZCOUNT(lVar9);
     }
-    local_res8 = param_1;
+    local_res8 = first;
     internal::introsort_loop<CachedLookup::Entry_*,CachedLookup::SortFunc>
-              (&local_res8,param_2,lVar10 * 2,param_3);
-    pEVar8 = param_1;
+              (&local_res8,last,lVar10 * 2,compare);
+    pEVar8 = first;
     if (lVar9 < 0x11) {
-      while (pEVar5 = pEVar8 + 1, pEVar5 != param_2) {
+      while (pEVar5 = pEVar8 + 1, pEVar5 != last) {
         uVar2 = pEVar5->address;
         pcVar3 = pEVar8[1].p_function;
         pEVar7 = pEVar5;
-        if (uVar2 < param_1->address) {
-          for (; pEVar7 != param_1; pEVar7 = pEVar7 + -1) {
+        if (uVar2 < first->address) {
+          for (; pEVar7 != first; pEVar7 = pEVar7 + -1) {
             pcVar4 = pEVar7[-1].p_function;
             pEVar7->address = pEVar7[-1].address;
             pEVar7->p_function = pcVar4;
           }
-          param_1->address = uVar2;
-          param_1->p_function = pcVar3;
+          first->address = uVar2;
+          first->p_function = pcVar3;
           pEVar8 = pEVar5;
         }
         else {
@@ -550,21 +550,21 @@ ntl::sort<CachedLookup::Entry_*,CachedLookup::SortFunc>
       }
     }
     else {
-      pEVar8 = param_1 + 0x10;
-      pEVar5 = param_1;
-      if (param_1 != pEVar8) {
+      pEVar8 = first + 0x10;
+      pEVar5 = first;
+      if (first != pEVar8) {
         while (pEVar7 = pEVar5 + 1, pEVar7 != pEVar8) {
           uVar2 = pEVar7->address;
           pcVar3 = pEVar5[1].p_function;
           pEVar6 = pEVar7;
-          if (uVar2 < param_1->address) {
-            for (; pEVar6 != param_1; pEVar6 = pEVar6 + -1) {
+          if (uVar2 < first->address) {
+            for (; pEVar6 != first; pEVar6 = pEVar6 + -1) {
               pcVar4 = pEVar6[-1].p_function;
               pEVar6->address = pEVar6[-1].address;
               pEVar6->p_function = pcVar4;
             }
-            param_1->address = uVar2;
-            param_1->p_function = pcVar3;
+            first->address = uVar2;
+            first->p_function = pcVar3;
             pEVar5 = pEVar7;
           }
           else {
@@ -583,7 +583,7 @@ ntl::sort<CachedLookup::Entry_*,CachedLookup::SortFunc>
           }
         }
       }
-      if (pEVar8 != param_2) {
+      if (pEVar8 != last) {
         do {
           uVar1 = pEVar8->address;
           pcVar3 = pEVar8->p_function;
@@ -601,7 +601,7 @@ ntl::sort<CachedLookup::Entry_*,CachedLookup::SortFunc>
           pEVar8 = pEVar8 + 1;
           pEVar5->address = uVar1;
           pEVar5->p_function = pcVar3;
-        } while (pEVar8 != param_2);
+        } while (pEVar8 != last);
         return;
       }
     }
@@ -613,13 +613,12 @@ ntl::sort<CachedLookup::Entry_*,CachedLookup::SortFunc>
 // 1403B76A0  sort<CachedLookup::Entry_*,CachedLookup::SortFunc>  (<external>/workspace/iw8/code_source/libs/ntl/ntl/utility/sort.h:622)
 
 void __cdecl
-ntl::sort<CachedLookup::Entry_*,CachedLookup::SortFunc>
-          (Entry *param_1,Entry *param_2,SortFunc param_3)
+ntl::sort<CachedLookup::Entry_*,CachedLookup::SortFunc>(Entry *first,Entry *last,SortFunc compare)
 
 {
   undefined1 local_res20;
   
-  sort<CachedLookup::Entry_*,CachedLookup::SortFunc>(param_1,param_2,param_3,local_res20);
+  sort<CachedLookup::Entry_*,CachedLookup::SortFunc>(first,last,compare,local_res20);
   return;
 }
 

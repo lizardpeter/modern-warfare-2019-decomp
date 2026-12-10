@@ -19,29 +19,33 @@
 
 void __cdecl
 Particle_ParseToScriptedInputNodeDef
-          (ParticleSystemDef *param_1,ParticleScriptedInputNodeDef *param_2,char *param_3)
+          (ParticleSystemDef *pParticleSystemDef,ParticleScriptedInputNodeDef *pScriptedInputNodeDef
+          ,char *pData)
 
 {
-  if (param_1 == (ParticleSystemDef *)0x0) {
+  if (pParticleSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlescriptedinput.cpp"
                        ,0xc,ASSERT_TYPE_ASSERT,"(pParticleSystemDef)","%s");
   }
-  if (param_2 == (ParticleScriptedInputNodeDef *)0x0) {
+  if (pScriptedInputNodeDef == (ParticleScriptedInputNodeDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlescriptedinput.cpp"
                        ,0xd,ASSERT_TYPE_ASSERT,"(pScriptedInputNodeDef)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (pData == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlescriptedinput.cpp"
                        ,0xe,ASSERT_TYPE_ASSERT,"(pData)","%s");
   }
-  if ((param_2->nodeBase).m_type == PARTICLE_SCRIPTED_INPUT_NODE_KVP) {
-    ParticleScriptedInputNodeKVP::Parse(param_1,param_3,&param_2->nodeBase,false);
+  if ((pScriptedInputNodeDef->nodeBase).m_type == PARTICLE_SCRIPTED_INPUT_NODE_KVP) {
+    ParticleScriptedInputNodeKVP::Parse
+              (pParticleSystemDef,pData,&pScriptedInputNodeDef->nodeBase,false);
   }
-  else if ((param_2->nodeBase).m_type == PARTICLE_SCRIPTED_INPUT_NODE_EMITTER_DISABLE) {
-    ParticleScriptedInputNodeEmitterDisable::Parse(param_1,param_3,&param_2->nodeBase,false);
+  else if ((pScriptedInputNodeDef->nodeBase).m_type == PARTICLE_SCRIPTED_INPUT_NODE_EMITTER_DISABLE)
+  {
+    ParticleScriptedInputNodeEmitterDisable::Parse
+              (pParticleSystemDef,pData,&pScriptedInputNodeDef->nodeBase,false);
   }
   return;
 }

@@ -16,7 +16,7 @@ void __thiscall IndyFsLockGuard::~IndyFsLockGuard(IndyFsLockGuard *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 IndyFsFileCache * __cdecl
-indyfs_filecache_init(char *param_1,int param_2,void *param_3,ulong64 param_4)
+indyfs_filecache_init(char *baseDir,int fileHandleCount,void *buffer,ulong64 bufferSize)
 
 {
   int iVar1;
@@ -34,21 +34,21 @@ indyfs_filecache_init(char *param_1,int param_2,void *param_3,ulong64 param_4)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_178;
-  lVar9 = (longlong)param_2;
-  if (param_4 < lVar9 * 0xb0 + 0x180U) {
+  lVar9 = (longlong)fileHandleCount;
+  if (bufferSize < lVar9 * 0xb0 + 0x180U) {
     indyfs_log_message(Error,"Buffer is too small for FileCache init");
   }
   else {
-    indyfs_mutex_init((IndyFsMutex *)((longlong)param_3 + 0xe0));
-    if (param_1 == (char *)0x0) {
+    indyfs_mutex_init((IndyFsMutex *)((longlong)buffer + 0xe0));
+    if (baseDir == (char *)0x0) {
       indyfs_log_message(Error,
                          "baseDir is not defined: \n Expected: \'/path/to/file/cache/base/directory\' \nRecieved: %s"
                         );
     }
     else {
-      uVar4 = indyfs_strlcpy(param_3,param_1,0xd7);
+      uVar4 = indyfs_strlcpy(buffer,baseDir,0xd7);
       if (uVar4 + 1 < 0xd8) {
-        iVar1 = indyfs_dir_mkdir(param_3);
+        iVar1 = indyfs_dir_mkdir(buffer);
         if ((iVar1 == 0) || (iVar1 == 0xb7)) {
           iVar1 = 0;
           while (local_158 = iVar1, uVar2 = snprintf(local_148,0x104,"%s/%02x"), uVar2 < 0x104) {
@@ -56,12 +56,12 @@ indyfs_filecache_init(char *param_1,int param_2,void *param_3,ulong64 param_4)
             if ((iVar3 != 0) && (iVar3 != 0xb7)) goto LAB_14388036d;
             iVar1 = iVar1 + 1;
             if (0xff < iVar1) {
-              *(longlong *)((longlong)param_3 + 0x160) = (longlong)param_3 + 0x180;
-              if (0 < param_2) {
+              *(longlong *)((longlong)buffer + 0x160) = (longlong)buffer + 0x180;
+              if (0 < fileHandleCount) {
                 lVar7 = 0;
                 lVar6 = lVar9;
                 do {
-                  puVar5 = (undefined8 *)(*(longlong *)((longlong)param_3 + 0x160) + lVar7);
+                  puVar5 = (undefined8 *)(*(longlong *)((longlong)buffer + 0x160) + lVar7);
                   indyfs_mutex_init((IndyFsMutex *)(puVar5 + 4));
                   lVar7 = lVar7 + 0xb0;
                   puVar5[1] = 0;
@@ -70,28 +70,28 @@ indyfs_filecache_init(char *param_1,int param_2,void *param_3,ulong64 param_4)
                   *puVar5 = 0xffffffffffffffff;
                   lVar6 = lVar6 + -1;
                 } while (lVar6 != 0);
-                *(longlong *)((longlong)param_3 + 0x170) = *(longlong *)((longlong)param_3 + 0x160);
-                *(undefined8 *)(*(longlong *)((longlong)param_3 + 0x160) + 0xa0) = 0;
-                if (0 < (int)(param_2 - 1U)) {
-                  uVar8 = (ulonglong)(param_2 - 1U);
+                *(longlong *)((longlong)buffer + 0x170) = *(longlong *)((longlong)buffer + 0x160);
+                *(undefined8 *)(*(longlong *)((longlong)buffer + 0x160) + 0xa0) = 0;
+                if (0 < (int)(fileHandleCount - 1U)) {
+                  uVar8 = (ulonglong)(fileHandleCount - 1U);
                   lVar6 = 0;
                   lVar7 = 0;
                   do {
-                    *(longlong *)(lVar7 + 0xa8 + *(longlong *)((longlong)param_3 + 0x160)) =
-                         lVar6 + 0xb0 + *(longlong *)((longlong)param_3 + 0x160);
-                    *(longlong *)(lVar7 + 0x150 + *(longlong *)((longlong)param_3 + 0x160)) =
-                         lVar6 + *(longlong *)((longlong)param_3 + 0x160);
+                    *(longlong *)(lVar7 + 0xa8 + *(longlong *)((longlong)buffer + 0x160)) =
+                         lVar6 + 0xb0 + *(longlong *)((longlong)buffer + 0x160);
+                    *(longlong *)(lVar7 + 0x150 + *(longlong *)((longlong)buffer + 0x160)) =
+                         lVar6 + *(longlong *)((longlong)buffer + 0x160);
                     lVar6 = lVar6 + 0xb0;
                     uVar8 = uVar8 - 1;
                     lVar7 = lVar7 + 0xb0;
                   } while (uVar8 != 0);
                 }
-                lVar9 = lVar9 * 0xb0 + -0xb0 + *(longlong *)((longlong)param_3 + 0x160);
-                *(longlong *)((longlong)param_3 + 0x178) = lVar9;
+                lVar9 = lVar9 * 0xb0 + -0xb0 + *(longlong *)((longlong)buffer + 0x160);
+                *(longlong *)((longlong)buffer + 0x178) = lVar9;
                 *(undefined8 *)(lVar9 + 0xa8) = 0;
               }
-              *(int *)((longlong)param_3 + 0x168) = param_2;
-              return param_3;
+              *(int *)((longlong)buffer + 0x168) = fileHandleCount;
+              return buffer;
             }
           }
           indyfs_log_message(Error,
@@ -114,7 +114,7 @@ LAB_14388036d:
 
 // 143880DB0  indyfs_filecache_term  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_filecache.cpp:225)
 
-int __cdecl indyfs_filecache_term(IndyFsFileCache *param_1)
+int __cdecl indyfs_filecache_term(IndyFsFileCache *fileCache)
 
 {
   IndyFsFileHandle *pIVar1;
@@ -122,16 +122,16 @@ int __cdecl indyfs_filecache_term(IndyFsFileCache *param_1)
   longlong lVar2;
   int iVar3;
   
-  if (param_1 == (IndyFsFileCache *)0x0) {
+  if (fileCache == (IndyFsFileCache *)0x0) {
     return 0;
   }
-  param_1->baseDir[0] = '\0';
-  indyfs_mutex_term(&param_1->lock);
+  fileCache->baseDir[0] = '\0';
+  indyfs_mutex_term(&fileCache->lock);
   iVar3 = 0;
-  if (0 < param_1->fileHandleCount) {
+  if (0 < fileCache->fileHandleCount) {
     lVar2 = 0;
     do {
-      pIVar1 = param_1->fileHandles;
+      pIVar1 = fileCache->fileHandles;
       hObject = *(HANDLE *)(pIVar1->chunkSha1 + lVar2 + -8);
       if (hObject != (HANDLE)0xffffffffffffffff) {
         CloseHandle(hObject);
@@ -139,7 +139,7 @@ int __cdecl indyfs_filecache_term(IndyFsFileCache *param_1)
       indyfs_mutex_term((IndyFsMutex *)((pIVar1->lock).impl + lVar2));
       iVar3 = iVar3 + 1;
       lVar2 = lVar2 + 0xb0;
-    } while (iVar3 < param_1->fileHandleCount);
+    } while (iVar3 < fileCache->fileHandleCount);
     return 0;
   }
   return 0;
@@ -148,10 +148,10 @@ int __cdecl indyfs_filecache_term(IndyFsFileCache *param_1)
 
 // 143880D90  indyfs_filecache_size  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_filecache.cpp:242)
 
-ulong64 __cdecl indyfs_filecache_size(int param_1)
+ulong64 __cdecl indyfs_filecache_size(int fileHandleCount)
 
 {
-  return (longlong)param_1 * 0xb0 + 0x180;
+  return (longlong)fileHandleCount * 0xb0 + 0x180;
 }
 
 
@@ -160,7 +160,7 @@ ulong64 __cdecl indyfs_filecache_size(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl indyfs_filecache_resolve_path(IndyFsFileCache *param_1,uchar *param_2,char *param_3)
+int __cdecl indyfs_filecache_resolve_path(IndyFsFileCache *fileCache,uchar *digest,char *out_path)
 
 {
   int iVar1;
@@ -195,32 +195,32 @@ int __cdecl indyfs_filecache_resolve_path(IndyFsFileCache *param_1,uchar *param_
   
   local_268 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_358;
-  local_288 = param_2;
-  local_278 = param_1;
-  local_270 = param_3;
+  local_288 = digest;
+  local_278 = fileCache;
+  local_270 = out_path;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_258,"FileCache","ResolvePath");
-  if (param_1->baseDir[0] == '\0') {
-    *param_3 = '\0';
+  if (fileCache->baseDir[0] == '\0') {
+    *out_path = '\0';
     indyfs_log_message(Error,
                        "Failed to get local cache path for chunk %s. FileCache::BaseDir is empty");
     iVar1 = -1;
   }
   else {
-    local_298 = (uint)param_2[0x13];
-    local_2a0 = (uint)param_2[0x12];
-    local_2a8 = (uint)param_2[0x11];
-    local_2b0 = (uint)param_2[0x10];
-    local_2b8 = (uint)param_2[0xf];
-    local_2c0 = (uint)param_2[0xe];
-    local_2c8 = (uint)param_2[0xd];
-    local_2d0 = (uint)param_2[0xc];
-    local_2d8 = (uint)param_2[0xb];
-    local_2e0 = (uint)param_2[10];
-    local_2e8 = (uint)param_2[9];
-    local_2f0 = (uint)param_2[8];
-    local_2f8 = (uint)param_2[7];
-    local_300 = (uint)param_2[6];
-    local_308 = (uint)param_2[5];
+    local_298 = (uint)digest[0x13];
+    local_2a0 = (uint)digest[0x12];
+    local_2a8 = (uint)digest[0x11];
+    local_2b0 = (uint)digest[0x10];
+    local_2b8 = (uint)digest[0xf];
+    local_2c0 = (uint)digest[0xe];
+    local_2c8 = (uint)digest[0xd];
+    local_2d0 = (uint)digest[0xc];
+    local_2d8 = (uint)digest[0xb];
+    local_2e0 = (uint)digest[10];
+    local_2e8 = (uint)digest[9];
+    local_2f0 = (uint)digest[8];
+    local_2f8 = (uint)digest[7];
+    local_300 = (uint)digest[6];
+    local_308 = (uint)digest[5];
     local_310 = (uint)local_288[4];
     local_318 = (uint)local_288[3];
     local_320 = (uint)local_288[2];
@@ -268,21 +268,21 @@ int __cdecl indyfs_filecache_resolve_path(IndyFsFileCache *param_1,uchar *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl indyfs_filecache_fetch_chunks(IndyFsFile *param_1,ulong64 param_2,ulong64 param_3)
+int __cdecl indyfs_filecache_fetch_chunks(IndyFsFile *file,ulong64 startIndex,ulong64 endIndex)
 
 {
   IndyFsChunk *pIVar1;
   int iVar2;
   IndyFsHttpTaskStatus IVar3;
-  IndyFsHttpTaskQueue *pIVar4;
-  uint uVar5;
+  IndyFsHttpTaskQueue *taskQueue;
+  uint uVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
   ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  IndyFsHttpTaskHandle *pIVar10;
-  int iVar11;
-  longlong lVar12;
+  IndyFsHttpTaskHandle *waitHandle;
+  int iVar9;
+  longlong lVar10;
   undefined1 auStack_498 [32];
   IndyFsFile *local_478;
   undefined8 local_470;
@@ -293,53 +293,54 @@ int __cdecl indyfs_filecache_fetch_chunks(IndyFsFile *param_1,ulong64 param_2,ul
   
   local_470 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_498;
-  local_478 = param_1;
+  local_478 = file;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_458,"FileCache","FetchChunks");
-  pIVar4 = indyfs_get_http_task_queue();
-  uVar7 = 0;
-  iVar11 = 0;
-  uVar9 = uVar7;
-  if (param_2 <= param_3) {
-    lVar12 = param_2 << 5;
+  taskQueue = indyfs_get_http_task_queue();
+  uVar6 = 0;
+  iVar9 = 0;
+  uVar8 = uVar6;
+  if (startIndex <= endIndex) {
+    lVar10 = startIndex << 5;
     do {
-      pIVar1 = param_1->chunks;
-      indyfs_http_queue_task_init(local_248 + uVar9);
-      uVar8 = uVar9 + 1;
+      pIVar1 = file->chunks;
+      indyfs_http_queue_task_init(local_248 + uVar8);
+      uVar7 = uVar8 + 1;
       iVar2 = indyfs_http_queue_push
-                        (pIVar4,(IndyFsChunk *)(pIVar1->sha1 + lVar12),local_248 + uVar9,local_468);
+                        (taskQueue,(IndyFsChunk *)(pIVar1->sha1 + lVar10),local_248 + uVar8,
+                         local_468);
       if (iVar2 != 0) goto LAB_1438801e6;
-      uVar6 = uVar7;
-      uVar9 = uVar8;
-      if (uVar8 == 0x40) {
+      uVar5 = uVar6;
+      uVar8 = uVar7;
+      if (uVar7 == 0x40) {
         do {
-          IVar3 = indyfs_http_queue_wait(pIVar4,local_248 + (int)uVar6);
+          IVar3 = indyfs_http_queue_wait(taskQueue,local_248 + (int)uVar5);
           if (IVar3 == Error) goto LAB_1438801d0;
-          uVar5 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar5;
-          uVar9 = uVar7;
-        } while ((int)uVar5 < 0x40);
+          uVar4 = (int)uVar5 + 1;
+          uVar5 = (ulonglong)uVar4;
+          uVar8 = uVar6;
+        } while ((int)uVar4 < 0x40);
       }
-      param_2 = param_2 + 1;
-      lVar12 = lVar12 + 0x20;
-      param_1 = local_478;
-    } while (param_2 <= param_3);
+      startIndex = startIndex + 1;
+      lVar10 = lVar10 + 0x20;
+      file = local_478;
+    } while (startIndex <= endIndex);
   }
-  if (uVar9 != 0) {
-    pIVar10 = local_248;
+  if (uVar8 != 0) {
+    waitHandle = local_248;
     do {
-      IVar3 = indyfs_http_queue_wait(pIVar4,pIVar10);
+      IVar3 = indyfs_http_queue_wait(taskQueue,waitHandle);
       if (IVar3 == Error) goto LAB_1438801d0;
-      uVar7 = uVar7 + 1;
-      pIVar10 = pIVar10 + 1;
-    } while (uVar7 < uVar9);
+      uVar6 = uVar6 + 1;
+      waitHandle = waitHandle + 1;
+    } while (uVar6 < uVar8);
   }
 LAB_1438801ec:
   IndyFsScopedEvent::~IndyFsScopedEvent(&local_458);
-  return iVar11;
+  return iVar9;
 LAB_1438801d0:
   indyfs_log_message(Error,"Failed to complete http fetch of %s. Chunk %d failed to download.");
 LAB_1438801e6:
-  iVar11 = -1;
+  iVar9 = -1;
   goto LAB_1438801ec;
 }
 
@@ -350,8 +351,8 @@ LAB_1438801e6:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-read_chunk_data(IndyFsFileCache *param_1,IndyFsFileHandle *param_2,IndyFsChunk *param_3,
-               void *param_4,ulong64 param_5,ulong64 param_6)
+read_chunk_data(IndyFsFileCache *fileCache,IndyFsFileHandle *handle,IndyFsChunk *chunk,void *dest,
+               ulong64 offset,ulong64 size)
 
 {
   undefined8 uVar1;
@@ -360,9 +361,9 @@ read_chunk_data(IndyFsFileCache *param_1,IndyFsFileHandle *param_2,IndyFsChunk *
   HANDLE pvVar4;
   ulonglong uVar5;
   DWORD nNumberOfBytesToRead;
-  IndyFsMutex *pIVar6;
-  double dVar7;
-  double dVar8;
+  IndyFsMutex *mutex;
+  double start;
+  double dVar6;
   undefined1 auStackY_6b8 [32];
   uint local_5f4 [3];
   IndyFsChunk *local_5e8;
@@ -377,29 +378,29 @@ read_chunk_data(IndyFsFileCache *param_1,IndyFsFileHandle *param_2,IndyFsChunk *
   
   local_5b0 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_6b8;
-  local_5e8 = param_3;
+  local_5e8 = chunk;
   indyfs_statistics_internal_add_count("HandleCache","TotalReads",1);
-  pIVar6 = &param_2->lock;
-  local_5d8 = pIVar6;
-  indyfs_mutex_lock(pIVar6);
+  mutex = &handle->lock;
+  local_5d8 = mutex;
+  indyfs_mutex_lock(mutex);
   uVar5 = 0;
-  if ((((*(longlong *)param_3->sha1 != *(longlong *)param_2->chunkSha1) ||
-       (*(longlong *)(param_3->sha1 + 8) != *(longlong *)(param_2->chunkSha1 + 8))) ||
-      (*(int *)(param_3->sha1 + 0x10) != *(int *)(param_2->chunkSha1 + 0x10))) ||
-     (param_2->fd == (void *)0xffffffffffffffff)) {
+  if ((((*(longlong *)chunk->sha1 != *(longlong *)handle->chunkSha1) ||
+       (*(longlong *)(chunk->sha1 + 8) != *(longlong *)(handle->chunkSha1 + 8))) ||
+      (*(int *)(chunk->sha1 + 0x10) != *(int *)(handle->chunkSha1 + 0x10))) ||
+     (handle->fd == (void *)0xffffffffffffffff)) {
     indyfs_statistics_internal_add_count("HandleCache","Miss",1);
-    if (param_2->fd != (void *)0xffffffffffffffff) {
+    if (handle->fd != (void *)0xffffffffffffffff) {
       IndyFsScopedDuration::IndyFsScopedDuration(&local_5a8,"FileCache","FileClose");
       IndyFsScopedEvent::IndyFsScopedEvent(&local_398,"FileCache","FileClose");
-      CloseHandle(param_2->fd);
+      CloseHandle(handle->fd);
       IndyFsScopedEvent::~IndyFsScopedEvent(&local_398);
       IndyFsScopedDuration::~IndyFsScopedDuration(&local_5a8);
     }
-    uVar1 = *(undefined8 *)(param_3->sha1 + 8);
-    *(undefined8 *)param_2->chunkSha1 = *(undefined8 *)param_3->sha1;
-    *(undefined8 *)(param_2->chunkSha1 + 8) = uVar1;
-    *(undefined4 *)(param_2->chunkSha1 + 0x10) = *(undefined4 *)(param_3->sha1 + 0x10);
-    iVar2 = indyfs_filecache_resolve_path(param_1,param_3->sha1,local_188);
+    uVar1 = *(undefined8 *)(chunk->sha1 + 8);
+    *(undefined8 *)handle->chunkSha1 = *(undefined8 *)chunk->sha1;
+    *(undefined8 *)(handle->chunkSha1 + 8) = uVar1;
+    *(undefined4 *)(handle->chunkSha1 + 0x10) = *(undefined4 *)(chunk->sha1 + 0x10);
+    iVar2 = indyfs_filecache_resolve_path(fileCache,chunk->sha1,local_188);
     if (iVar2 != 0) {
       indyfs_log_message(Error,"Failed to open \"%s\"");
       iVar2 = -1;
@@ -410,7 +411,7 @@ read_chunk_data(IndyFsFileCache *param_1,IndyFsFileHandle *param_2,IndyFsChunk *
     IndyFsScopedEvent::IndyFsScopedEvent((IndyFsScopedEvent *)&local_5a8,"FileCache","FileOpen");
     pvVar4 = CreateFileA(local_188,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x10000080,(HANDLE)0x0)
     ;
-    param_2->fd = pvVar4;
+    handle->fd = pvVar4;
     if (pvVar4 == (HANDLE)0xffffffffffffffff) {
       GetLastError();
       indyfs_log_message(Error,"Failed to open \"%s\" - Error: %d");
@@ -425,36 +426,36 @@ read_chunk_data(IndyFsFileCache *param_1,IndyFsFileHandle *param_2,IndyFsChunk *
   local_5d0.Internal = 0;
   local_5d0.InternalHigh = 0;
   local_5d0.hEvent = (HANDLE)0x0;
-  local_5d0.u = (_union_540)param_5;
-  dVar7 = indyfs_time_now_us();
+  local_5d0.u = (_union_540)offset;
+  start = indyfs_time_now_us();
   local_5e0 = 0;
-  if (param_6 != 0) {
+  if (size != 0) {
     while( true ) {
       uVar5 = local_5e0;
       nNumberOfBytesToRead = 0x7fffffff;
-      if (param_6 - local_5e0 < 0x7fffffff) {
-        nNumberOfBytesToRead = (DWORD)(param_6 - local_5e0);
+      if (size - local_5e0 < 0x7fffffff) {
+        nNumberOfBytesToRead = (DWORD)(size - local_5e0);
       }
-      BVar3 = ReadFile(param_2->fd,(LPVOID)((longlong)param_4 + local_5e0),nNumberOfBytesToRead,
+      BVar3 = ReadFile(handle->fd,(LPVOID)((longlong)dest + local_5e0),nNumberOfBytesToRead,
                        local_5f4,&local_5d0);
       if (BVar3 == 0) break;
-      if ((local_5f4[0] == 0) || (uVar5 = uVar5 + local_5f4[0], local_5e0 = uVar5, param_6 <= uVar5)
-         ) goto LAB_143881467;
+      if ((local_5f4[0] == 0) || (uVar5 = uVar5 + local_5f4[0], local_5e0 = uVar5, size <= uVar5))
+      goto LAB_143881467;
     }
     GetLastError();
     uVar5 = local_5e0;
-    param_3 = local_5e8;
+    chunk = local_5e8;
     indyfs_log_message(Error,
                        "Tried to read %llu bytes from chunk [%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x] but got an error: %d."
                       );
-    pIVar6 = local_5d8;
+    mutex = local_5d8;
   }
 LAB_143881467:
-  if (uVar5 == param_6) {
-    dVar8 = indyfs_time_now_us();
-    dVar8 = dVar8 - dVar7;
-    indyfs_statistics_internal_add_chunk_read(param_3->sha1,param_6,dVar8);
-    indyfs_profiler_internal_duration_event("FileCache","FileRead",dVar7,dVar8);
+  if (uVar5 == size) {
+    dVar6 = indyfs_time_now_us();
+    dVar6 = dVar6 - start;
+    indyfs_statistics_internal_add_chunk_read(chunk->sha1,size,dVar6);
+    indyfs_profiler_internal_duration_event("FileCache","FileRead",start,dVar6);
     iVar2 = 0;
   }
   else {
@@ -462,10 +463,10 @@ LAB_143881467:
                        "Tried to read %llu bytes from chunk [%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x] but requested %zu."
                       );
     iVar2 = -1;
-    pIVar6 = local_5d8;
+    mutex = local_5d8;
   }
 LAB_1438815a7:
-  indyfs_mutex_unlock(pIVar6);
+  indyfs_mutex_unlock(mutex);
   return iVar2;
 }
 
@@ -477,72 +478,71 @@ LAB_1438815a7:
 
 int __cdecl
 indyfs_filecache_load
-          (IndyFsFileCache *param_1,IndyFsChunk *param_2,void *param_3,ulong64 param_4,
-          ulong64 param_5)
+          (IndyFsFileCache *fileCache,IndyFsChunk *chunk,void *dest,ulong64 offset,ulong64 size)
 
 {
   IndyFsFileHandle *pIVar1;
   int iVar2;
-  IndyFsFileHandle *pIVar3;
-  longlong lVar4;
+  IndyFsFileHandle *handle;
+  longlong lVar3;
   undefined1 auStackY_368 [32];
   IndyFsScopedEvent local_268;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_368;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_268,"FileCache","Load");
-  if (param_2->size < param_5 + param_4) {
+  if (chunk->size < size + offset) {
     indyfs_log_message(Error,
                        "Failed to load from chunk. Offset and size are too big. \nChunk: %02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x \nChunk size: %llu  Offest: %llu  Size: %llu"
                       );
     iVar2 = -1;
     goto LAB_1438808ed;
   }
-  pIVar3 = (IndyFsFileHandle *)0x0;
-  indyfs_mutex_lock(&param_1->lock);
+  handle = (IndyFsFileHandle *)0x0;
+  indyfs_mutex_lock(&fileCache->lock);
   iVar2 = 0;
-  if (param_1->fileHandleCount < 1) {
+  if (fileCache->fileHandleCount < 1) {
 LAB_143880869:
-    pIVar3 = param_1->tail;
-    pIVar1 = pIVar3->previous;
-    param_1->tail = pIVar1;
+    handle = fileCache->tail;
+    pIVar1 = handle->previous;
+    fileCache->tail = pIVar1;
     pIVar1->next = (IndyFsFileHandle *)0x0;
-    pIVar3->previous = (IndyFsFileHandle *)0x0;
-    pIVar3->next = param_1->head;
-    param_1->head->previous = pIVar3;
-    param_1->head = pIVar3;
+    handle->previous = (IndyFsFileHandle *)0x0;
+    handle->next = fileCache->head;
+    fileCache->head->previous = handle;
+    fileCache->head = handle;
   }
   else {
-    lVar4 = 0;
+    lVar3 = 0;
     do {
-      pIVar1 = (IndyFsFileHandle *)(param_1->fileHandles->chunkSha1 + lVar4 + -8);
-      if (((*(longlong *)param_2->sha1 == *(longlong *)pIVar1->chunkSha1) &&
-          (*(longlong *)(param_2->sha1 + 8) == *(longlong *)(pIVar1->chunkSha1 + 8))) &&
-         (*(int *)(param_2->sha1 + 0x10) ==
-          *(int *)((IndyFsMutex *)(pIVar1->chunkSha1 + 0x10))->impl)) {
+      pIVar1 = (IndyFsFileHandle *)(fileCache->fileHandles->chunkSha1 + lVar3 + -8);
+      if (((*(longlong *)chunk->sha1 == *(longlong *)pIVar1->chunkSha1) &&
+          (*(longlong *)(chunk->sha1 + 8) == *(longlong *)(pIVar1->chunkSha1 + 8))) &&
+         (*(int *)(chunk->sha1 + 0x10) == *(int *)((IndyFsMutex *)(pIVar1->chunkSha1 + 0x10))->impl)
+         ) {
         indyfs_statistics_internal_add_count("HandleCache","DirectHit",1);
-        pIVar3 = pIVar1;
-        if (pIVar1 != param_1->head) {
+        handle = pIVar1;
+        if (pIVar1 != fileCache->head) {
           pIVar1->previous->next = pIVar1->next;
-          if (pIVar1 == param_1->tail) {
-            param_1->tail = pIVar1->previous;
+          if (pIVar1 == fileCache->tail) {
+            fileCache->tail = pIVar1->previous;
           }
           else {
             pIVar1->next->previous = pIVar1->previous;
           }
           pIVar1->previous = (IndyFsFileHandle *)0x0;
-          pIVar1->next = param_1->head;
-          param_1->head->previous = pIVar1;
-          param_1->head = pIVar1;
+          pIVar1->next = fileCache->head;
+          fileCache->head->previous = pIVar1;
+          fileCache->head = pIVar1;
         }
       }
       iVar2 = iVar2 + 1;
-      lVar4 = lVar4 + 0xb0;
-    } while (iVar2 < param_1->fileHandleCount);
-    if (pIVar3 == (IndyFsFileHandle *)0x0) goto LAB_143880869;
+      lVar3 = lVar3 + 0xb0;
+    } while (iVar2 < fileCache->fileHandleCount);
+    if (handle == (IndyFsFileHandle *)0x0) goto LAB_143880869;
   }
-  indyfs_mutex_unlock(&param_1->lock);
-  iVar2 = read_chunk_data(param_1,pIVar3,param_2,param_3,param_4,param_5);
+  indyfs_mutex_unlock(&fileCache->lock);
+  iVar2 = read_chunk_data(fileCache,handle,chunk,dest,offset,size);
 LAB_1438808ed:
   IndyFsScopedEvent::~IndyFsScopedEvent(&local_268);
   return iVar2;
@@ -553,8 +553,8 @@ LAB_1438808ed:
 
 int __cdecl
 indyfs_prune_filecache_folder
-          (char *param_1,ulong64 param_2,ulong64 param_3,void *param_4,ulong64 param_5,
-          ulong64 param_6,ulong64 *param_7)
+          (char *localFileCachePath,ulong64 highWaterMarkGB,ulong64 lowWaterMarkGB,void *memoryBlock
+          ,ulong64 memoryBlockSize,ulong64 freeSpace,ulong64 *bytesDeleted)
 
 {
   ulong64 uVar1;
@@ -567,28 +567,29 @@ indyfs_prune_filecache_folder
   ulonglong local_40;
   ulonglong local_38;
   
-  *param_7 = 0;
-  bVar3 = indyfs_dir_exists(param_1);
+  *bytesDeleted = 0;
+  bVar3 = indyfs_dir_exists(localFileCachePath);
   if (bVar3) {
-    if (param_5 < 0xaf0) {
+    if (memoryBlockSize < 0xaf0) {
       indyfs_log_message(Error,
                          "Failed to prune FileCache folder. Memory block is too small. Given: %zu  Required: >=%zu"
                         );
       return -1;
     }
-    if (param_6 == 0xffffffffffffffff) {
+    if (freeSpace == 0xffffffffffffffff) {
       indyfs_log_message(Error,
                          "indyfs_get_free_disk_space() is not implemented for this platform. You must provide free space remaining."
                         );
       return -1;
     }
-    if (param_6 <= param_3 << 0x1e) {
-      local_40 = param_5 / 0x118;
-      local_48 = param_4;
+    if (freeSpace <= lowWaterMarkGB << 0x1e) {
+      local_40 = memoryBlockSize / 0x118;
+      local_48 = memoryBlock;
       do {
         local_38 = 0;
-        iVar4 = indyfs_dir_walk(param_1,<lambda_99e153cc34a92c1a57f26a74a4169cf8>::
-                                        <lambda_invoker_cdecl>,&local_48,false);
+        iVar4 = indyfs_dir_walk(localFileCachePath,
+                                <lambda_99e153cc34a92c1a57f26a74a4169cf8>::<lambda_invoker_cdecl>,
+                                &local_48,false);
         if (iVar4 == -1) {
           indyfs_log_message(Error,"Failed to walk directory in purge of %s");
           return -1;
@@ -598,24 +599,25 @@ indyfs_prune_filecache_folder
         }
         std::_Sort_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
                   (local_48,local_48 + local_38,
-                   ((longlong)(local_48 + local_38) - (longlong)local_48) / 0x118,param_7._0_1_);
+                   ((longlong)(local_48 + local_38) - (longlong)local_48) / 0x118,bytesDeleted._0_1_
+                  );
         uVar5 = 0;
         if (local_38 != 0) {
           lVar6 = 0;
           do {
-            if (param_2 << 0x1e <= param_6) {
+            if (highWaterMarkGB << 0x1e <= freeSpace) {
               return 0;
             }
             pcVar2 = local_48->path;
             indyfs_file_delete(pcVar2 + lVar6);
             uVar1 = *(ulong64 *)(pcVar2 + lVar6 + 0x110);
             uVar5 = uVar5 + 1;
-            *param_7 = *param_7 + uVar1;
-            param_6 = param_6 + uVar1;
+            *bytesDeleted = *bytesDeleted + uVar1;
+            freeSpace = freeSpace + uVar1;
             lVar6 = lVar6 + 0x118;
           } while (uVar5 < local_38);
         }
-      } while (param_6 < param_2 << 0x1e);
+      } while (freeSpace < highWaterMarkGB << 0x1e);
     }
   }
   return 0;
@@ -629,7 +631,7 @@ indyfs_prune_filecache_folder
 
 int __thiscall
 <lambda_99e153cc34a92c1a57f26a74a4169cf8>::operator()
-          (void *this,void *param_1,char *param_2,bool param_3)
+          (void *this,void *userData,char *path,bool isFile)
 
 {
   ulonglong uVar1;
@@ -643,16 +645,16 @@ int __thiscall
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_178;
-  if (param_3) {
-    uVar3 = indyfs_strlcpy(local_128,param_2,0x104);
+  if (isFile) {
+    uVar3 = indyfs_strlcpy(local_128,path,0x104);
     if (uVar3 < 0x104) {
       indyfs_path_to_unix(local_128);
       iVar2 = indyfs_file_stat(local_128,&local_148);
       if (iVar2 == 0) {
-        uVar1 = *(ulonglong *)((longlong)param_1 + 0x10);
-        if (uVar1 < *(ulonglong *)((longlong)param_1 + 8)) {
-          _Dst = (void *)(uVar1 * 0x118 + *(longlong *)param_1);
-          *(ulonglong *)((longlong)param_1 + 0x10) = uVar1 + 1;
+        uVar1 = *(ulonglong *)((longlong)userData + 0x10);
+        if (uVar1 < *(ulonglong *)((longlong)userData + 8)) {
+          _Dst = (void *)(uVar1 * 0x118 + *(longlong *)userData);
+          *(ulonglong *)((longlong)userData + 0x10) = uVar1 + 1;
           memcpy(_Dst,local_128,uVar3 + 1);
           *(ulong64 *)((longlong)_Dst + 0x108) = local_148.accessTime;
           *(ulong64 *)((longlong)_Dst + 0x110) = local_148.fileSize;
@@ -668,7 +670,7 @@ int __thiscall
       }
     }
     else {
-      local_158 = param_2;
+      local_158 = path;
       indyfs_log_message(Error,
                          "Path is too big to fit in FileInfo. We have space for %zu chars, but given %zu. [%s]"
                         );
@@ -686,12 +688,12 @@ int __thiscall
 
 int __cdecl
 <lambda_99e153cc34a92c1a57f26a74a4169cf8>::<lambda_invoker_cdecl>
-          (void *param_1,char *param_2,bool param_3)
+          (void *userData,char *path,bool isFile)
 
 {
   int iVar1;
   
-  iVar1 = operator()((void *)0x0,param_1,param_2,param_3);
+  iVar1 = operator()((void *)0x0,userData,path,isFile);
   return iVar1;
 }
 
@@ -700,8 +702,8 @@ int __cdecl
 
 void __cdecl
 std::_Pop_heap_hole_by_index<FileInfo_*,FileInfo,<lambda_fc6bd4472bd482766859a044848547dd>_>
-          (FileInfo *param_1,long64 param_2,long64 param_3,FileInfo *param_4,
-          <lambda_fc6bd4472bd482766859a044848547dd> param_5)
+          (FileInfo *_First,long64 _Hole,long64 _Bottom,FileInfo *_Val,
+          <lambda_fc6bd4472bd482766859a044848547dd> _Pred)
 
 {
   longlong lVar1;
@@ -715,15 +717,15 @@ std::_Pop_heap_hole_by_index<FileInfo_*,FileInfo,<lambda_fc6bd4472bd482766859a04
   longlong lVar9;
   longlong lVar10;
   
-  lVar8 = param_3 + -1 >> 1;
+  lVar8 = _Bottom + -1 >> 1;
   lVar9 = 2;
-  lVar1 = param_2;
+  lVar1 = _Hole;
   while (lVar1 < lVar8) {
     lVar5 = 2;
     lVar10 = (lVar1 * 2 + 2) -
-             (ulonglong)(param_1[lVar1 * 2 + 2].accessTime < param_1[lVar1 * 2 + 1].accessTime);
-    pFVar3 = param_1 + lVar10;
-    pFVar6 = param_1 + lVar1;
+             (ulonglong)(_First[lVar1 * 2 + 2].accessTime < _First[lVar1 * 2 + 1].accessTime);
+    pFVar3 = _First + lVar10;
+    pFVar6 = _First + lVar1;
     do {
       pFVar7 = pFVar6;
       pFVar4 = pFVar3;
@@ -762,10 +764,10 @@ std::_Pop_heap_hole_by_index<FileInfo_*,FileInfo,<lambda_fc6bd4472bd482766859a04
     *(undefined8 *)(pFVar7->path + 0x90) = *(undefined8 *)(pFVar4->path + 0x90);
     lVar1 = lVar10;
   }
-  if ((lVar1 == lVar8) && ((param_3 & 1U) == 0)) {
+  if ((lVar1 == lVar8) && ((_Bottom & 1U) == 0)) {
     lVar8 = 2;
-    pFVar3 = param_1 + param_3 + -1;
-    pFVar6 = param_1 + lVar1;
+    pFVar3 = _First + _Bottom + -1;
+    pFVar6 = _First + lVar1;
     do {
       pFVar7 = pFVar6;
       pFVar4 = pFVar3;
@@ -801,15 +803,15 @@ std::_Pop_heap_hole_by_index<FileInfo_*,FileInfo,<lambda_fc6bd4472bd482766859a04
     *(undefined8 *)((FileInfo *)(pFVar7->path + 0x80))->path =
          *(undefined8 *)((FileInfo *)(pFVar4->path + 0x80))->path;
     *(undefined8 *)(pFVar7->path + 0x88) = uVar2;
-    lVar1 = param_3 + -1;
+    lVar1 = _Bottom + -1;
     *(undefined8 *)(pFVar7->path + 0x90) = *(undefined8 *)(pFVar4->path + 0x90);
   }
-  while (param_2 < lVar1) {
+  while (_Hole < lVar1) {
     lVar8 = lVar1 + -1 >> 1;
-    if (param_4->accessTime <= param_1[lVar8].accessTime) break;
+    if (_Val->accessTime <= _First[lVar8].accessTime) break;
     lVar5 = 2;
-    pFVar3 = param_1 + lVar8;
-    pFVar6 = param_1 + lVar1;
+    pFVar3 = _First + lVar8;
+    pFVar6 = _First + lVar1;
     do {
       pFVar7 = pFVar6;
       pFVar4 = pFVar3;
@@ -848,9 +850,9 @@ std::_Pop_heap_hole_by_index<FileInfo_*,FileInfo,<lambda_fc6bd4472bd482766859a04
     *(undefined8 *)(pFVar7->path + 0x90) = *(undefined8 *)(pFVar4->path + 0x90);
     lVar1 = lVar8;
   }
-  pFVar3 = param_1 + lVar1;
+  pFVar3 = _First + lVar1;
   do {
-    pFVar4 = param_4;
+    pFVar4 = _Val;
     pFVar6 = pFVar3;
     uVar2 = *(undefined8 *)(pFVar4->path + 8);
     *(undefined8 *)pFVar6->path = *(undefined8 *)pFVar4->path;
@@ -878,7 +880,7 @@ std::_Pop_heap_hole_by_index<FileInfo_*,FileInfo,<lambda_fc6bd4472bd482766859a04
     *(undefined8 *)(pFVar6->path + 0x78) = uVar2;
     lVar9 = lVar9 + -1;
     pFVar3 = (FileInfo *)(pFVar6->path + 0x80);
-    param_4 = (FileInfo *)(pFVar4->path + 0x80);
+    _Val = (FileInfo *)(pFVar4->path + 0x80);
   } while (lVar9 != 0);
   uVar2 = *(undefined8 *)(pFVar4->path + 0x88);
   *(undefined8 *)((FileInfo *)(pFVar6->path + 0x80))->path =
@@ -896,7 +898,7 @@ std::_Pop_heap_hole_by_index<FileInfo_*,FileInfo,<lambda_fc6bd4472bd482766859a04
 
 void __cdecl
 std::_Make_heap_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
-          (FileInfo *param_1,FileInfo *param_2,<lambda_fc6bd4472bd482766859a044848547dd> param_3)
+          (FileInfo *_First,FileInfo *_Last,<lambda_fc6bd4472bd482766859a044848547dd> _Pred)
 
 {
   undefined8 uVar1;
@@ -922,11 +924,11 @@ std::_Make_heap_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)local_148;
-  uVar2 = ((longlong)param_2 - (longlong)param_1) / 0x118;
+  uVar2 = ((longlong)_Last - (longlong)_First) / 0x118;
   lVar15 = (longlong)uVar2 >> 1;
   if (0 < lVar15) {
     lVar17 = (longlong)(uVar2 - 1) >> 1;
-    pFVar16 = param_1 + lVar15;
+    pFVar16 = _First + lVar15;
     do {
       lVar15 = lVar15 + -1;
       pFVar16 = pFVar16 + -1;
@@ -977,10 +979,9 @@ std::_Make_heap_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
       while (lVar13 < lVar17) {
         lVar12 = 2;
         lVar18 = (lVar13 * 2 + 2) -
-                 (ulonglong)
-                 (param_1[lVar13 * 2 + 2].accessTime < param_1[lVar13 * 2 + 1].accessTime);
-        pFVar8 = param_1 + lVar18;
-        pFVar9 = param_1 + lVar13;
+                 (ulonglong)(_First[lVar13 * 2 + 2].accessTime < _First[lVar13 * 2 + 1].accessTime);
+        pFVar8 = _First + lVar18;
+        pFVar9 = _First + lVar13;
         do {
           pFVar14 = pFVar9;
           pFVar10 = pFVar8;
@@ -1021,8 +1022,8 @@ std::_Make_heap_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
       }
       if ((lVar13 == lVar17) && ((uVar2 & 1) == 0)) {
         lVar12 = 2;
-        pFVar8 = param_1 + (uVar2 - 1);
-        pFVar9 = param_1 + lVar13;
+        pFVar8 = _First + (uVar2 - 1);
+        pFVar9 = _First + lVar13;
         do {
           pFVar14 = pFVar9;
           pFVar10 = pFVar8;
@@ -1063,10 +1064,10 @@ std::_Make_heap_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
       }
       while (lVar15 < lVar13) {
         lVar12 = lVar13 + -1 >> 1;
-        if (uStack_40 <= param_1[lVar12].accessTime) break;
+        if (uStack_40 <= _First[lVar12].accessTime) break;
         lVar18 = 2;
-        pFVar8 = param_1 + lVar12;
-        pFVar9 = param_1 + lVar13;
+        pFVar8 = _First + lVar12;
+        pFVar9 = _First + lVar13;
         do {
           pFVar14 = pFVar9;
           pFVar10 = pFVar8;
@@ -1107,7 +1108,7 @@ std::_Make_heap_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
       }
       lVar12 = 2;
       puVar7 = local_148;
-      pFVar8 = param_1 + lVar13;
+      pFVar8 = _First + lVar13;
       do {
         pFVar9 = pFVar8;
         puVar11 = puVar7;
@@ -1158,8 +1159,8 @@ std::_Make_heap_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
 
 void __cdecl
 std::_Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
-          (FileInfo *param_1,FileInfo *param_2,FileInfo *param_3,
-          <lambda_fc6bd4472bd482766859a044848547dd> param_4)
+          (FileInfo *_First,FileInfo *_Mid,FileInfo *_Last,
+          <lambda_fc6bd4472bd482766859a044848547dd> _Pred)
 
 {
   undefined8 uVar1;
@@ -1178,11 +1179,11 @@ std::_Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
   longlong lVar14;
   undefined8 local_128 [37];
   
-  uVar8 = param_2->accessTime;
+  uVar8 = _Mid->accessTime;
   lVar13 = 2;
-  if (uVar8 < param_1->accessTime) {
+  if (uVar8 < _First->accessTime) {
     lVar14 = 2;
-    pFVar11 = param_2;
+    pFVar11 = _Mid;
     puVar6 = local_128;
     do {
       puVar10 = puVar6;
@@ -1225,8 +1226,8 @@ std::_Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
     puVar10[0x10] = *(undefined8 *)((FileInfo *)(pFVar9->path + 0x80))->path;
     puVar10[0x11] = uVar2;
     puVar10[0x12] = uVar1;
-    pFVar11 = param_1;
-    pFVar9 = param_2;
+    pFVar11 = _First;
+    pFVar9 = _Mid;
     do {
       pFVar12 = pFVar9;
       pFVar7 = pFVar11;
@@ -1265,7 +1266,7 @@ std::_Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
     lVar14 = 2;
     *(undefined8 *)(pFVar12->path + 0x90) = *(undefined8 *)(pFVar7->path + 0x90);
     puVar6 = local_128;
-    pFVar11 = param_1;
+    pFVar11 = _First;
     do {
       pFVar9 = pFVar11;
       puVar10 = puVar6;
@@ -1306,11 +1307,11 @@ std::_Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
     *(undefined8 *)((FileInfo *)(pFVar9->path + 0x80))->path = puVar10[0x10];
     *(undefined8 *)(pFVar9->path + 0x88) = uVar2;
     *(undefined8 *)(pFVar9->path + 0x90) = uVar1;
-    uVar8 = param_2->accessTime;
+    uVar8 = _Mid->accessTime;
   }
-  if (param_3->accessTime < uVar8) {
+  if (_Last->accessTime < uVar8) {
     lVar14 = 2;
-    pFVar11 = param_3;
+    pFVar11 = _Last;
     puVar6 = local_128;
     do {
       puVar10 = puVar6;
@@ -1353,9 +1354,9 @@ std::_Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
     puVar10[0x11] = uVar2;
     puVar10[0x12] = uVar1;
     lVar14 = 2;
-    pFVar11 = param_2;
+    pFVar11 = _Mid;
     do {
-      pFVar7 = param_3;
+      pFVar7 = _Last;
       pFVar9 = pFVar11;
       uVar1 = *(undefined8 *)(pFVar9->path + 8);
       *(undefined8 *)pFVar7->path = *(undefined8 *)pFVar9->path;
@@ -1383,7 +1384,7 @@ std::_Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
       *(undefined8 *)(pFVar7->path + 0x78) = uVar1;
       lVar14 = lVar14 + -1;
       pFVar11 = (FileInfo *)(pFVar9->path + 0x80);
-      param_3 = (FileInfo *)(pFVar7->path + 0x80);
+      _Last = (FileInfo *)(pFVar7->path + 0x80);
     } while (lVar14 != 0);
     uVar1 = *(undefined8 *)(pFVar9->path + 0x88);
     *(undefined8 *)((FileInfo *)(pFVar7->path + 0x80))->path =
@@ -1392,7 +1393,7 @@ std::_Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
     lVar14 = 2;
     *(undefined8 *)(pFVar7->path + 0x90) = *(undefined8 *)(pFVar9->path + 0x90);
     puVar6 = local_128;
-    pFVar11 = param_2;
+    pFVar11 = _Mid;
     do {
       pFVar9 = pFVar11;
       puVar10 = puVar6;
@@ -1433,11 +1434,11 @@ std::_Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
     *(undefined8 *)((FileInfo *)(pFVar9->path + 0x80))->path = puVar10[0x10];
     *(undefined8 *)(pFVar9->path + 0x88) = uVar2;
     *(undefined8 *)(pFVar9->path + 0x90) = uVar1;
-    if (param_2->accessTime < param_1->accessTime) {
+    if (_Mid->accessTime < _First->accessTime) {
       lVar14 = 2;
-      pFVar11 = param_1;
+      pFVar11 = _First;
       do {
-        pFVar7 = param_2;
+        pFVar7 = _Mid;
         pFVar9 = pFVar11;
         uVar1 = *(undefined8 *)(pFVar9->path + 8);
         *(undefined8 *)pFVar7->path = *(undefined8 *)pFVar9->path;
@@ -1465,7 +1466,7 @@ std::_Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
         *(undefined8 *)(pFVar7->path + 0x78) = uVar1;
         lVar14 = lVar14 + -1;
         pFVar11 = (FileInfo *)(pFVar9->path + 0x80);
-        param_2 = (FileInfo *)(pFVar7->path + 0x80);
+        _Mid = (FileInfo *)(pFVar7->path + 0x80);
       } while (lVar14 != 0);
       uVar1 = *(undefined8 *)(pFVar9->path + 0x88);
       *(undefined8 *)((FileInfo *)(pFVar7->path + 0x80))->path =
@@ -1474,7 +1475,7 @@ std::_Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
       *(undefined8 *)(pFVar7->path + 0x90) = *(undefined8 *)(pFVar9->path + 0x90);
       puVar6 = local_128;
       do {
-        pFVar11 = param_1;
+        pFVar11 = _First;
         puVar10 = puVar6;
         uVar3 = puVar10[1];
         uVar4 = puVar10[2];
@@ -1506,7 +1507,7 @@ std::_Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
         *(undefined8 *)(pFVar11->path + 0x78) = uVar2;
         lVar13 = lVar13 + -1;
         puVar6 = puVar10 + 0x10;
-        param_1 = (FileInfo *)(pFVar11->path + 0x80);
+        _First = (FileInfo *)(pFVar11->path + 0x80);
       } while (lVar13 != 0);
       uVar2 = puVar10[0x11];
       uVar1 = puVar10[0x12];
@@ -1543,7 +1544,7 @@ std::_Partition_by_median_guess_unchecked<FileInfo_*,<lambda_fc6bd4472bd48276685
   FileInfo *pFVar14;
   FileInfo *pFVar15;
   FileInfo *pFVar16;
-  FileInfo *pFVar17;
+  FileInfo *_Mid;
   undefined8 local_818 [36];
   undefined8 local_6f8 [36];
   undefined8 local_5d8 [36];
@@ -1552,34 +1553,34 @@ std::_Partition_by_median_guess_unchecked<FileInfo_*,<lambda_fc6bd4472bd48276685
   undefined8 local_278 [36];
   undefined8 local_158 [36];
   
-  pFVar17 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x118 >> 1);
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x118 >> 1);
   lVar9 = ((longlong)param_2 + (-0x118 - (longlong)param_1)) / 0x118;
   if (lVar9 < 0x29) {
     _Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
-              (param_1,pFVar17,param_2 + -1,param_3);
+              (param_1,_Mid,param_2 + -1,param_3);
   }
   else {
     lVar9 = lVar9 + 1 >> 3;
     _Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
               (param_1,param_1 + lVar9,param_1 + lVar9 * 2,param_3);
     _Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
-              (pFVar17 + -lVar9,pFVar17,pFVar17 + lVar9,param_3);
+              (_Mid + -lVar9,_Mid,_Mid + lVar9,param_3);
     _Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
               (param_2 + lVar9 * -2 + -1,param_2 + (-1 - lVar9),param_2 + -1,param_3);
     _Med3_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
-              (param_1 + lVar9,pFVar17,param_2 + (-1 - lVar9),param_3);
+              (param_1 + lVar9,_Mid,param_2 + (-1 - lVar9),param_3);
   }
-  pFVar15 = pFVar17 + 1;
-  for (; ((param_1 < pFVar17 && (pFVar17->accessTime <= pFVar17[-1].accessTime)) &&
-         (pFVar17[-1].accessTime == pFVar17->accessTime)); pFVar17 = pFVar17 + -1) {
+  pFVar15 = _Mid + 1;
+  for (; ((param_1 < _Mid && (_Mid->accessTime <= _Mid[-1].accessTime)) &&
+         (_Mid[-1].accessTime == _Mid->accessTime)); _Mid = _Mid + -1) {
   }
   pFVar6 = pFVar15;
-  pFVar16 = pFVar17;
+  pFVar16 = _Mid;
   if (pFVar15 < param_2) {
     do {
       pFVar6 = pFVar15;
-      if ((pFVar15->accessTime < pFVar17->accessTime) ||
-         (pFVar15->accessTime != pFVar17->accessTime)) break;
+      if ((pFVar15->accessTime < _Mid->accessTime) || (pFVar15->accessTime != _Mid->accessTime))
+      break;
       pFVar15 = pFVar15 + 1;
       pFVar6 = pFVar15;
     } while (pFVar15 < param_2);
@@ -1591,12 +1592,12 @@ joined_r0x00014387e807:
 joined_r0x00014387e98c:
       for (; param_1 < pFVar16; pFVar16 = pFVar16 + -1) {
         pFVar14 = pFVar8 + -1;
-        if (pFVar17->accessTime <= pFVar8[-1].accessTime) {
-          if (pFVar8[-1].accessTime != pFVar17->accessTime) break;
-          pFVar17 = pFVar17 + -1;
-          if (pFVar17 != pFVar14) {
+        if (_Mid->accessTime <= pFVar8[-1].accessTime) {
+          if (pFVar8[-1].accessTime != _Mid->accessTime) break;
+          _Mid = _Mid + -1;
+          if (_Mid != pFVar14) {
             lVar9 = 2;
-            pFVar8 = pFVar17;
+            pFVar8 = _Mid;
             puVar7 = local_6f8;
             do {
               puVar11 = puVar7;
@@ -1640,7 +1641,7 @@ joined_r0x00014387e98c:
             puVar11[0x11] = uVar2;
             puVar11[0x12] = uVar1;
             pFVar8 = pFVar14;
-            pFVar12 = pFVar17;
+            pFVar12 = _Mid;
             do {
               pFVar13 = pFVar12;
               pFVar10 = pFVar8;
@@ -1726,13 +1727,13 @@ joined_r0x00014387e98c:
       }
       if (pFVar16 == param_1) {
         if (pFVar6 == param_2) {
-          __return_storage_ptr__->first = pFVar17;
+          __return_storage_ptr__->first = _Mid;
           __return_storage_ptr__->second = pFVar15;
           return __return_storage_ptr__;
         }
         if (pFVar15 != pFVar6) {
           lVar9 = 2;
-          pFVar8 = pFVar17;
+          pFVar8 = _Mid;
           puVar7 = local_5d8;
           do {
             puVar11 = puVar7;
@@ -1776,7 +1777,7 @@ joined_r0x00014387e98c:
           puVar11[0x11] = uVar2;
           puVar11[0x12] = uVar1;
           pFVar8 = pFVar15;
-          pFVar14 = pFVar17;
+          pFVar14 = _Mid;
           do {
             pFVar10 = pFVar14;
             pFVar12 = pFVar8;
@@ -1859,7 +1860,7 @@ joined_r0x00014387e98c:
         }
         pFVar15 = pFVar15 + 1;
         lVar9 = 2;
-        pFVar8 = pFVar17;
+        pFVar8 = _Mid;
         puVar7 = local_4b8;
         do {
           puVar11 = puVar7;
@@ -1903,7 +1904,7 @@ joined_r0x00014387e98c:
         puVar11[0x11] = uVar2;
         puVar11[0x12] = uVar1;
         pFVar8 = pFVar6;
-        pFVar14 = pFVar17;
+        pFVar14 = _Mid;
         do {
           pFVar10 = pFVar14;
           pFVar12 = pFVar8;
@@ -1980,7 +1981,7 @@ joined_r0x00014387e98c:
         } while (lVar9 != 0);
         uVar2 = puVar11[0x11];
         uVar1 = puVar11[0x12];
-        pFVar17 = pFVar17 + 1;
+        _Mid = _Mid + 1;
         *(undefined8 *)((FileInfo *)(pFVar14->path + 0x80))->path = puVar11[0x10];
         *(undefined8 *)(pFVar14->path + 0x88) = uVar2;
         *(undefined8 *)(pFVar14->path + 0x90) = uVar1;
@@ -1989,8 +1990,8 @@ joined_r0x00014387e98c:
       else {
         pFVar16 = pFVar16 + -1;
         if (pFVar6 == param_2) {
-          pFVar17 = pFVar17 + -1;
-          if (pFVar16 != pFVar17) {
+          _Mid = _Mid + -1;
+          if (pFVar16 != _Mid) {
             lVar9 = 2;
             pFVar8 = pFVar16;
             puVar7 = local_398;
@@ -2035,7 +2036,7 @@ joined_r0x00014387e98c:
             puVar11[0x10] = *(undefined8 *)((FileInfo *)(pFVar14->path + 0x80))->path;
             puVar11[0x11] = uVar2;
             puVar11[0x12] = uVar1;
-            pFVar8 = pFVar17;
+            pFVar8 = _Mid;
             pFVar14 = pFVar16;
             do {
               pFVar10 = pFVar14;
@@ -2075,7 +2076,7 @@ joined_r0x00014387e98c:
             lVar9 = 2;
             *(undefined8 *)(pFVar10->path + 0x90) = *(undefined8 *)(pFVar12->path + 0x90);
             puVar7 = local_398;
-            pFVar8 = pFVar17;
+            pFVar8 = _Mid;
             do {
               pFVar14 = pFVar8;
               puVar11 = puVar7;
@@ -2119,7 +2120,7 @@ joined_r0x00014387e98c:
           }
           pFVar15 = pFVar15 + -1;
           lVar9 = 2;
-          pFVar8 = pFVar17;
+          pFVar8 = _Mid;
           puVar7 = local_278;
           do {
             puVar11 = puVar7;
@@ -2163,7 +2164,7 @@ joined_r0x00014387e98c:
           puVar11[0x11] = uVar2;
           puVar11[0x12] = uVar1;
           pFVar8 = pFVar15;
-          pFVar14 = pFVar17;
+          pFVar14 = _Mid;
           do {
             pFVar10 = pFVar14;
             pFVar12 = pFVar8;
@@ -2375,8 +2376,8 @@ joined_r0x00014387e98c:
       }
       goto joined_r0x00014387e807;
     }
-    if (pFVar6->accessTime <= pFVar17->accessTime) {
-      if (pFVar17->accessTime != pFVar6->accessTime) goto joined_r0x00014387e98c;
+    if (pFVar6->accessTime <= _Mid->accessTime) {
+      if (_Mid->accessTime != pFVar6->accessTime) goto joined_r0x00014387e98c;
       if (pFVar15 != pFVar6) {
         lVar9 = 2;
         pFVar8 = pFVar15;
@@ -2518,8 +2519,8 @@ joined_r0x00014387e98c:
 
 void __cdecl
 std::_Sort_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
-          (FileInfo *param_1,FileInfo *param_2,long64 param_3,
-          <lambda_fc6bd4472bd482766859a044848547dd> param_4)
+          (FileInfo *_First,FileInfo *_Last,long64 _Ideal,
+          <lambda_fc6bd4472bd482766859a044848547dd> _Pred)
 
 {
   undefined8 uVar1;
@@ -2543,12 +2544,12 @@ std::_Sort_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_1a8;
-  lVar11 = (longlong)param_2 - (longlong)param_1;
+  lVar11 = (longlong)_Last - (longlong)_First;
   do {
     lVar11 = lVar11 / 0x118;
     if (lVar11 < 0x21) {
 LAB_14387f9c8:
-      if (((1 < lVar11) && (param_1 != param_2)) && (pFVar14 = param_1 + 1, pFVar14 != param_2)) {
+      if (((1 < lVar11) && (_First != _Last)) && (pFVar14 = _First + 1, pFVar14 != _Last)) {
         _Size = 0x118;
         pFVar13 = pFVar14;
         do {
@@ -2596,11 +2597,11 @@ LAB_14387f9c8:
                *(undefined8 *)((FileInfo *)(pFVar10->path + 0x80))->path;
           *(undefined8 *)(pFVar9->path + 0x88) = uVar3;
           *(undefined8 *)(pFVar9->path + 0x90) = uVar1;
-          if (local_168.accessTime < param_1->accessTime) {
-            memmove(pFVar14,param_1,_Size);
+          if (local_168.accessTime < _First->accessTime) {
+            memmove(pFVar14,_First,_Size);
             lVar11 = 2;
             pFVar7 = &local_168;
-            pFVar8 = param_1;
+            pFVar8 = _First;
             do {
               pFVar9 = pFVar8;
               pFVar10 = pFVar7;
@@ -2645,7 +2646,7 @@ LAB_14387f9c8:
           }
           else {
             uVar2 = *(ulonglong *)((_Size - 0x128) + (longlong)pFVar14);
-            pFVar8 = (FileInfo *)(param_1[-1].path + _Size);
+            pFVar8 = (FileInfo *)(_First[-1].path + _Size);
             pFVar7 = pFVar13;
             while (pFVar10 = pFVar8, local_168.accessTime < uVar2) {
               lVar11 = 2;
@@ -2736,18 +2737,18 @@ LAB_14387f9c8:
           }
           pFVar13 = pFVar13 + 1;
           _Size = _Size + 0x118;
-        } while (pFVar13 != param_2);
+        } while (pFVar13 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar11) {
         _Make_heap_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
-                  (param_1,param_2,param_4);
-        if (((longlong)param_2 - (longlong)param_1) / 0x118 < 2) {
+                  (_First,_Last,_Pred);
+        if (((longlong)_Last - (longlong)_First) / 0x118 < 2) {
           return;
         }
-        pFVar14 = param_2 + -1;
+        pFVar14 = _Last + -1;
         do {
           lVar11 = 2;
           pFVar13 = pFVar14;
@@ -2794,7 +2795,7 @@ LAB_14387f9c8:
                *(undefined8 *)((FileInfo *)(pFVar8->path + 0x80))->path;
           *(undefined8 *)(pFVar10->path + 0x88) = uVar3;
           *(undefined8 *)(pFVar10->path + 0x90) = uVar1;
-          pFVar13 = param_1;
+          pFVar13 = _First;
           pFVar7 = pFVar14;
           do {
             pFVar10 = pFVar7;
@@ -2833,31 +2834,31 @@ LAB_14387f9c8:
           *(undefined8 *)(pFVar10->path + 0x88) = uVar1;
           *(undefined8 *)(pFVar10->path + 0x90) = *(undefined8 *)(pFVar8->path + 0x90);
           _Pop_heap_hole_by_index<FileInfo_*,FileInfo,<lambda_fc6bd4472bd482766859a044848547dd>_>
-                    (param_1,0,((longlong)pFVar14 - (longlong)param_1) / 0x118,&local_168,param_4);
+                    (_First,0,((longlong)pFVar14 - (longlong)_First) / 0x118,&local_168,_Pred);
           pFVar14 = pFVar14 + -1;
-        } while (1 < ((longlong)pFVar14 + (0x118 - (longlong)param_1)) / 0x118);
+        } while (1 < ((longlong)pFVar14 + (0x118 - (longlong)_First)) / 0x118);
         return;
       }
       goto LAB_14387f9c8;
     }
     _Partition_by_median_guess_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
-              (&local_178,param_1,param_2,param_4);
+              (&local_178,_First,_Last,_Pred);
     pFVar13 = local_178.second;
     pFVar14 = local_178.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if (((longlong)local_178.first - (longlong)param_1) / 0x118 <
-        ((longlong)param_2 - (longlong)local_178.second) / 0x118) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if (((longlong)local_178.first - (longlong)_First) / 0x118 <
+        ((longlong)_Last - (longlong)local_178.second) / 0x118) {
       _Sort_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
-                (param_1,local_178.first,param_3,param_4);
-      param_1 = pFVar13;
-      pFVar14 = param_2;
+                (_First,local_178.first,_Ideal,_Pred);
+      _First = pFVar13;
+      pFVar14 = _Last;
     }
     else {
       _Sort_unchecked<FileInfo_*,<lambda_fc6bd4472bd482766859a044848547dd>_>
-                (local_178.second,param_2,param_3,param_4);
+                (local_178.second,_Last,_Ideal,_Pred);
     }
-    lVar11 = (longlong)pFVar14 - (longlong)param_1;
-    param_2 = pFVar14;
+    lVar11 = (longlong)pFVar14 - (longlong)_First;
+    _Last = pFVar14;
   } while( true );
 }
 

@@ -5,7 +5,7 @@
 // ptradd PTRADD 14d1b5c20 -1 152
 // ptradd PTRADD 14d1b5c20 -1 152
 
-int __cdecl LightUpdate_CompareLightID(void *param_1,void *param_2)
+int __cdecl LightUpdate_CompareLightID(void *p0,void *p1)
 
 {
   int iVar1;
@@ -16,8 +16,7 @@ int __cdecl LightUpdate_CompareLightID(void *param_1,void *param_2)
                        0x1e,ASSERT_TYPE_ASSERT,"(s_primaryLightArray)","%s");
   }
   iVar1 = 1;
-  if (s_primaryLightArray[*(uint *)param_1].entityId <
-      s_primaryLightArray[*(uint *)param_2].entityId) {
+  if (s_primaryLightArray[*(uint *)p0].entityId < s_primaryLightArray[*(uint *)p1].entityId) {
     iVar1 = -1;
   }
   return iVar1;
@@ -57,7 +56,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl LightUpdate_FindLight(GfxLight *param_1,uint param_2,uint *param_3,uint param_4)
+int __cdecl
+LightUpdate_FindLight(GfxLight *lightArray,uint lightCount,uint *sortedLightIndex,uint id)
 
 {
   int iVar1;
@@ -70,16 +70,16 @@ int __cdecl LightUpdate_FindLight(GfxLight *param_1,uint param_2,uint *param_3,u
                        0x28,ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
   iVar3 = 0;
-  iVar2 = param_2 - 1;
+  iVar2 = lightCount - 1;
   if (-1 < iVar2) {
     do {
       iVar1 = (iVar2 + iVar3) / 2;
-      if (param_4 < param_1[param_3[iVar1]].entityId) {
+      if (id < lightArray[sortedLightIndex[iVar1]].entityId) {
         iVar2 = iVar1 + -1;
       }
       else {
-        if (param_4 <= param_1[param_3[iVar1]].entityId) {
-          return param_3[iVar1];
+        if (id <= lightArray[sortedLightIndex[iVar1]].entityId) {
+          return sortedLightIndex[iVar1];
         }
         iVar3 = iVar1 + 1;
       }
@@ -91,7 +91,7 @@ int __cdecl LightUpdate_FindLight(GfxLight *param_1,uint param_2,uint *param_3,u
 
 // 1413FF560  LightUpdate_RadiantLightToGfxLight  (qcommon/radiant_remote_lighting.cpp:98)
 
-void __cdecl LightUpdate_RadiantLightToGfxLight(RadiantLight *param_1,GfxLight *param_2)
+void __cdecl LightUpdate_RadiantLightToGfxLight(RadiantLight *lightSrc,GfxLight *lightOut)
 
 {
   vec3_t *pvVar1;
@@ -106,62 +106,62 @@ void __cdecl LightUpdate_RadiantLightToGfxLight(RadiantLight *param_1,GfxLight *
   undefined1 auVar10 [16];
   undefined1 auVar11 [64];
   
-  if ((char)(param_1->isSun << 7) < '\0') {
+  if ((char)(lightSrc->isSun << 7) < '\0') {
     bVar6 = 1;
   }
   else {
-    bVar6 = ~param_1->isSpot & 1 | 2;
+    bVar6 = ~lightSrc->isSpot & 1 | 2;
   }
-  param_2->type = bVar6;
-  if (param_1->isGameEntity == 0) {
-    param_2->flags = param_2->flags | 0x40;
+  lightOut->type = bVar6;
+  if (lightSrc->isGameEntity == 0) {
+    lightOut->flags = lightOut->flags | 0x40;
   }
   auVar11 = ZEXT464(0x3f800000);
-  param_2->entityId = param_1->uniqueLightID;
-  param_2->canUseShadowMap = param_1->useShadowmap;
-  param_2->needsDynamicShadows = param_1->needsDynamicShadows;
-  param_2->isVolumetric = param_1->isVolumetric;
-  param_2->uvIntensity = param_1->uvIntensity;
+  lightOut->entityId = lightSrc->uniqueLightID;
+  lightOut->canUseShadowMap = lightSrc->useShadowmap;
+  lightOut->needsDynamicShadows = lightSrc->needsDynamicShadows;
+  lightOut->isVolumetric = lightSrc->isVolumetric;
+  lightOut->uvIntensity = lightSrc->uvIntensity;
   fVar8 = 0.0;
-  if (param_1->distanceFalloff == 0.0) {
+  if (lightSrc->distanceFalloff == 0.0) {
     fVar9 = 0.2;
   }
   else {
-    fVar9 = I_fclamp(param_1->distanceFalloff,0.1,1.0);
+    fVar9 = I_fclamp(lightSrc->distanceFalloff,0.1,1.0);
   }
-  param_2->distanceFalloff = fVar9;
-  pvVar1 = &param_2->dir;
-  param_2->intensity = param_1->directIntensity;
-  pvVar2 = &param_2->up;
-  (param_2->colorLinearSrgb).v[0] = (param_1->directColorLinearSrgb).v[0];
-  (param_2->colorLinearSrgb).v[1] = (param_1->directColorLinearSrgb).v[1];
-  (param_2->colorLinearSrgb).v[2] = (param_1->directColorLinearSrgb).v[2];
-  pvVar1->v[0] = *(float *)&param_1->field12_0x58;
-  (param_2->dir).v[1] = *(float *)((longlong)&param_1->field12_0x58 + 4);
-  (param_2->dir).v[2] = *(float *)((longlong)&param_1->field12_0x58 + 8);
+  lightOut->distanceFalloff = fVar9;
+  pvVar1 = &lightOut->dir;
+  lightOut->intensity = lightSrc->directIntensity;
+  pvVar2 = &lightOut->up;
+  (lightOut->colorLinearSrgb).v[0] = (lightSrc->directColorLinearSrgb).v[0];
+  (lightOut->colorLinearSrgb).v[1] = (lightSrc->directColorLinearSrgb).v[1];
+  (lightOut->colorLinearSrgb).v[2] = (lightSrc->directColorLinearSrgb).v[2];
+  pvVar1->v[0] = *(float *)&lightSrc->field12_0x58;
+  (lightOut->dir).v[1] = *(float *)((longlong)&lightSrc->field12_0x58 + 4);
+  (lightOut->dir).v[2] = *(float *)((longlong)&lightSrc->field12_0x58 + 8);
   pvVar2->v[0] = 0.0;
-  *(undefined8 *)((longlong)&param_2->up + 4) = 0x3f800000;
-  if (param_1->isSun == 0) {
-    (param_2->origin).v[0] = (param_1->origin).v[0];
-    (param_2->origin).v[1] = (param_1->origin).v[1];
-    (param_2->origin).v[2] = (param_1->origin).v[2];
-    auVar4 = vmaxss_avx(ZEXT416((uint)param_1->radius),ZEXT416(0x3f8147ae));
-    param_2->radius = auVar4._0_4_;
-    (param_2->fadeOffsetRt).v[0] = (param_1->fadeOffset).v[0];
-    (param_2->fadeOffsetRt).v[1] = (param_1->fadeOffset).v[1];
-    R_LightFadeOffsetRuntimeEncoding(&param_2->fadeOffsetRt,param_2->type);
-    pvVar3 = &param_2->bulbLength;
-    auVar4 = vmaxss_avx(ZEXT416((uint)param_1->bulbRadius),auVar11._0_16_);
-    param_2->bulbRadius = auVar4._0_4_;
-    fVar9 = (param_1->bulbLength).v[0];
+  *(undefined8 *)((longlong)&lightOut->up + 4) = 0x3f800000;
+  if (lightSrc->isSun == 0) {
+    (lightOut->origin).v[0] = (lightSrc->origin).v[0];
+    (lightOut->origin).v[1] = (lightSrc->origin).v[1];
+    (lightOut->origin).v[2] = (lightSrc->origin).v[2];
+    auVar4 = vmaxss_avx(ZEXT416((uint)lightSrc->radius),ZEXT416(0x3f8147ae));
+    lightOut->radius = auVar4._0_4_;
+    (lightOut->fadeOffsetRt).v[0] = (lightSrc->fadeOffset).v[0];
+    (lightOut->fadeOffsetRt).v[1] = (lightSrc->fadeOffset).v[1];
+    R_LightFadeOffsetRuntimeEncoding(&lightOut->fadeOffsetRt,lightOut->type);
+    pvVar3 = &lightOut->bulbLength;
+    auVar4 = vmaxss_avx(ZEXT416((uint)lightSrc->bulbRadius),auVar11._0_16_);
+    lightOut->bulbRadius = auVar4._0_4_;
+    fVar9 = (lightSrc->bulbLength).v[0];
     pvVar3->v[0] = fVar9;
-    (param_2->bulbLength).v[1] = (param_1->bulbLength).v[1];
-    (param_2->bulbLength).v[2] = (param_1->bulbLength).v[2];
-    if (((fVar9 == fVar8) && (fVar8 == (param_2->bulbLength).v[1])) &&
-       (fVar8 == (param_2->bulbLength).v[2])) {
+    (lightOut->bulbLength).v[1] = (lightSrc->bulbLength).v[1];
+    (lightOut->bulbLength).v[2] = (lightSrc->bulbLength).v[2];
+    if (((fVar9 == fVar8) && (fVar8 == (lightOut->bulbLength).v[1])) &&
+       (fVar8 == (lightOut->bulbLength).v[2])) {
       pvVar3->v[0] = 0.003921569;
-      (param_2->bulbLength).v[1] = 0.003921569;
-      (param_2->bulbLength).v[2] = 0.003921569;
+      (lightOut->bulbLength).v[1] = 0.003921569;
+      (lightOut->bulbLength).v[2] = 0.003921569;
     }
     else {
       if (pvVar1 == pvVar2) {
@@ -174,32 +174,32 @@ void __cdecl LightUpdate_RadiantLightToGfxLight(RadiantLight *param_1,GfxLight *
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x684,
                            ASSERT_TYPE_ASSERT,"( &v1 != &cross )","%s");
       }
-      fVar8 = (param_2->dir).v[1] * (param_2->bulbLength).v[2] -
-              (param_2->bulbLength).v[1] * (param_2->dir).v[2];
+      fVar8 = (lightOut->dir).v[1] * (lightOut->bulbLength).v[2] -
+              (lightOut->bulbLength).v[1] * (lightOut->dir).v[2];
       pvVar2->v[0] = fVar8;
-      fVar9 = (param_2->dir).v[2] * pvVar3->v[0] - pvVar1->v[0] * (param_2->bulbLength).v[2];
-      (param_2->up).v[1] = fVar9;
-      fVar5 = (param_2->bulbLength).v[1] * pvVar1->v[0] - (param_2->dir).v[1] * pvVar3->v[0];
-      (param_2->up).v[2] = fVar5;
+      fVar9 = (lightOut->dir).v[2] * pvVar3->v[0] - pvVar1->v[0] * (lightOut->bulbLength).v[2];
+      (lightOut->up).v[1] = fVar9;
+      fVar5 = (lightOut->bulbLength).v[1] * pvVar1->v[0] - (lightOut->dir).v[1] * pvVar3->v[0];
+      (lightOut->up).v[2] = fVar5;
       auVar10 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar5 * fVar5));
       auVar4 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
       auVar4 = vblendvps_avx(auVar10,auVar11._0_16_,auVar4);
       fVar9 = auVar11._0_4_ / auVar4._0_4_;
       pvVar2->v[0] = fVar8 * fVar9;
-      (param_2->up).v[1] = fVar9 * (param_2->up).v[1];
-      (param_2->up).v[2] = fVar9 * (param_2->up).v[2];
+      (lightOut->up).v[1] = fVar9 * (lightOut->up).v[1];
+      (lightOut->up).v[2] = fVar9 * (lightOut->up).v[2];
     }
-    param_2->cosHalfFovCollimation = param_1->fovCollimation;
-    fVar8 = I_fclamp(param_1->fovOuter,0.001,0.999);
-    param_2->cosHalfFovOuter = fVar8;
-    auVar4 = vmaxss_avx(ZEXT416((uint)(fVar8 + 0.001)),ZEXT416((uint)param_1->fovInner));
-    param_2->cosHalfFovInner = auVar4._0_4_;
-    param_2->shadowSoftness = param_1->shadowSoftness;
-    param_2->shadowBias = param_1->shadowBias;
-    param_2->shadowArea = param_1->shadowArea;
-    param_2->shadowNearPlaneBias = param_1->shadowNearPlaneBias;
-    pGVar7 = R_RegisterLightDef(param_1->lightDef);
-    param_2->def = pGVar7;
+    lightOut->cosHalfFovCollimation = lightSrc->fovCollimation;
+    fVar8 = I_fclamp(lightSrc->fovOuter,0.001,0.999);
+    lightOut->cosHalfFovOuter = fVar8;
+    auVar4 = vmaxss_avx(ZEXT416((uint)(fVar8 + 0.001)),ZEXT416((uint)lightSrc->fovInner));
+    lightOut->cosHalfFovInner = auVar4._0_4_;
+    lightOut->shadowSoftness = lightSrc->shadowSoftness;
+    lightOut->shadowBias = lightSrc->shadowBias;
+    lightOut->shadowArea = lightSrc->shadowArea;
+    lightOut->shadowNearPlaneBias = lightSrc->shadowNearPlaneBias;
+    pGVar7 = R_RegisterLightDef(lightSrc->lightDef);
+    lightOut->def = pGVar7;
   }
   return;
 }
@@ -235,7 +235,8 @@ void __cdecl LightUpdate_RadiantLightToGfxLight(RadiantLight *param_1,GfxLight *
 
 void __cdecl
 LightUpdate_SetTempLight
-          (cg_t *param_1,int param_2,int param_3,GfxLight *param_4,RadiantLight *param_5)
+          (cg_t *cgameGlob,int compiledLightIndex,int tempLightIndex,GfxLight *lightSrc,
+          RadiantLight *lightRadiant)
 
 {
   RadiantLight *pRVar1;
@@ -263,92 +264,94 @@ LightUpdate_SetTempLight
   uchar uVar23;
   ColorMode CVar24;
   
-  uVar8 = *(undefined8 *)((longlong)&param_5->origin + 4);
-  pRVar1 = (param_1->refdef).radiantLiveLightsRaw + param_3;
-  *(undefined8 *)pRVar1 = *(undefined8 *)param_5;
+  uVar8 = *(undefined8 *)((longlong)&lightRadiant->origin + 4);
+  pRVar1 = (cgameGlob->refdef).radiantLiveLightsRaw + tempLightIndex;
+  *(undefined8 *)pRVar1 = *(undefined8 *)lightRadiant;
   *(undefined8 *)((longlong)&pRVar1->origin + 4) = uVar8;
-  uVar8 = *(undefined8 *)&param_5->bulbRadius;
+  uVar8 = *(undefined8 *)&lightRadiant->bulbRadius;
   *(undefined8 *)((longlong)&pRVar1->origin + 0xc) =
-       *(undefined8 *)((longlong)&param_5->origin + 0xc);
+       *(undefined8 *)((longlong)&lightRadiant->origin + 0xc);
   *(undefined8 *)&pRVar1->bulbRadius = uVar8;
-  vVar9 = param_5->fadeOffset;
+  vVar9 = lightRadiant->fadeOffset;
   *(undefined8 *)((longlong)&pRVar1->bulbLength + 4) =
-       *(undefined8 *)((longlong)&param_5->bulbLength + 4);
+       *(undefined8 *)((longlong)&lightRadiant->bulbLength + 4);
   pRVar1->fadeOffset = vVar9;
-  uVar8 = *(undefined8 *)((longlong)&param_5->directColorLinearSrgb + 8);
-  *(undefined8 *)&pRVar1->directColorLinearSrgb = *(undefined8 *)&param_5->directColorLinearSrgb;
+  uVar8 = *(undefined8 *)((longlong)&lightRadiant->directColorLinearSrgb + 8);
+  *(undefined8 *)&pRVar1->directColorLinearSrgb =
+       *(undefined8 *)&lightRadiant->directColorLinearSrgb;
   *(undefined8 *)((longlong)&pRVar1->directColorLinearSrgb + 8) = uVar8;
-  fVar13 = param_5->directIntensity;
-  fVar14 = param_5->bounceIntensity;
+  fVar13 = lightRadiant->directIntensity;
+  fVar14 = lightRadiant->bounceIntensity;
   *(undefined8 *)((longlong)&pRVar1->bounceColorLinearSrgb + 4) =
-       *(undefined8 *)((longlong)&param_5->bounceColorLinearSrgb + 4);
+       *(undefined8 *)((longlong)&lightRadiant->bounceColorLinearSrgb + 4);
   pRVar1->directIntensity = fVar13;
   pRVar1->bounceIntensity = fVar14;
-  fVar13 = param_5->distanceFalloff;
-  uVar8 = *(undefined8 *)&param_5->field12_0x58;
-  pRVar1->uvIntensity = param_5->uvIntensity;
+  fVar13 = lightRadiant->distanceFalloff;
+  uVar8 = *(undefined8 *)&lightRadiant->field12_0x58;
+  pRVar1->uvIntensity = lightRadiant->uvIntensity;
   pRVar1->distanceFalloff = fVar13;
   *(undefined8 *)&pRVar1->field12_0x58 = uVar8;
-  fVar13 = param_5->fovOuter;
-  fVar14 = param_5->fovCollimation;
+  fVar13 = lightRadiant->fovOuter;
+  fVar14 = lightRadiant->fovCollimation;
   *(undefined8 *)((longlong)&pRVar1->field12_0x58 + 8) =
-       *(undefined8 *)((longlong)&param_5->field12_0x58 + 8);
+       *(undefined8 *)((longlong)&lightRadiant->field12_0x58 + 8);
   pRVar1->fovOuter = fVar13;
   pRVar1->fovCollimation = fVar14;
-  fVar13 = param_5->spotDotScale;
-  fVar14 = param_5->spotDotBias;
-  fVar15 = param_5->shadowSoftness;
-  pRVar1->cutoffDot = param_5->cutoffDot;
+  fVar13 = lightRadiant->spotDotScale;
+  fVar14 = lightRadiant->spotDotBias;
+  fVar15 = lightRadiant->shadowSoftness;
+  pRVar1->cutoffDot = lightRadiant->cutoffDot;
   pRVar1->spotDotScale = fVar13;
   pRVar1->spotDotBias = fVar14;
   pRVar1->shadowSoftness = fVar15;
-  fVar13 = param_5->shadowArea;
-  fVar14 = param_5->shadowNearPlaneBias;
-  cVar16 = param_5->lightDef[0];
-  cVar17 = param_5->lightDef[1];
-  cVar18 = param_5->lightDef[2];
-  cVar19 = param_5->lightDef[3];
-  pRVar1->shadowBias = param_5->shadowBias;
+  fVar13 = lightRadiant->shadowArea;
+  fVar14 = lightRadiant->shadowNearPlaneBias;
+  cVar16 = lightRadiant->lightDef[0];
+  cVar17 = lightRadiant->lightDef[1];
+  cVar18 = lightRadiant->lightDef[2];
+  cVar19 = lightRadiant->lightDef[3];
+  pRVar1->shadowBias = lightRadiant->shadowBias;
   pRVar1->shadowArea = fVar13;
   pRVar1->shadowNearPlaneBias = fVar14;
   pRVar1->lightDef[0] = cVar16;
   pRVar1->lightDef[1] = cVar17;
   pRVar1->lightDef[2] = cVar18;
   pRVar1->lightDef[3] = cVar19;
-  uVar8 = *(undefined8 *)(param_5->lightDef + 0xc);
-  *(undefined8 *)(pRVar1->lightDef + 4) = *(undefined8 *)(param_5->lightDef + 4);
+  uVar8 = *(undefined8 *)(lightRadiant->lightDef + 0xc);
+  *(undefined8 *)(pRVar1->lightDef + 4) = *(undefined8 *)(lightRadiant->lightDef + 4);
   *(undefined8 *)(pRVar1->lightDef + 0xc) = uVar8;
-  uVar8 = *(undefined8 *)(param_5->lightDef + 0x1c);
-  *(undefined8 *)(pRVar1->lightDef + 0x14) = *(undefined8 *)(param_5->lightDef + 0x14);
+  uVar8 = *(undefined8 *)(lightRadiant->lightDef + 0x1c);
+  *(undefined8 *)(pRVar1->lightDef + 0x14) = *(undefined8 *)(lightRadiant->lightDef + 0x14);
   *(undefined8 *)(pRVar1->lightDef + 0x1c) = uVar8;
-  PVar20 = (param_5->effect).positionMode;
-  fVar13 = (param_5->effect).speed_scale;
-  fVar14 = (param_5->effect).wait_min[0];
-  (pRVar1->effect).colorMode = (param_5->effect).colorMode;
+  PVar20 = (lightRadiant->effect).positionMode;
+  fVar13 = (lightRadiant->effect).speed_scale;
+  fVar14 = (lightRadiant->effect).wait_min[0];
+  (pRVar1->effect).colorMode = (lightRadiant->effect).colorMode;
   (pRVar1->effect).positionMode = PVar20;
   (pRVar1->effect).speed_scale = fVar13;
   (pRVar1->effect).wait_min[0] = fVar14;
-  uVar8 = *(undefined8 *)((param_5->effect).wait_max + 1);
-  *(undefined8 *)((pRVar1->effect).wait_min + 1) = *(undefined8 *)((param_5->effect).wait_min + 1);
+  uVar8 = *(undefined8 *)((lightRadiant->effect).wait_max + 1);
+  *(undefined8 *)((pRVar1->effect).wait_min + 1) =
+       *(undefined8 *)((lightRadiant->effect).wait_min + 1);
   *(undefined8 *)((pRVar1->effect).wait_max + 1) = uVar8;
-  uVar8 = *(undefined8 *)((longlong)(param_5->effect).color + 4);
-  *(undefined8 *)((pRVar1->effect).intensity + 1) = *(undefined8 *)((param_5->effect).intensity + 1)
-  ;
+  uVar8 = *(undefined8 *)((longlong)(lightRadiant->effect).color + 4);
+  *(undefined8 *)((pRVar1->effect).intensity + 1) =
+       *(undefined8 *)((lightRadiant->effect).intensity + 1);
   *(undefined8 *)((longlong)(pRVar1->effect).color + 4) = uVar8;
-  uVar8 = *(undefined8 *)((longlong)(param_5->effect).color + 0x14);
-  *(undefined8 *)((pRVar1->effect).color + 1) = *(undefined8 *)((param_5->effect).color + 1);
+  uVar8 = *(undefined8 *)((longlong)(lightRadiant->effect).color + 0x14);
+  *(undefined8 *)((pRVar1->effect).color + 1) = *(undefined8 *)((lightRadiant->effect).color + 1);
   *(undefined8 *)((longlong)(pRVar1->effect).color + 0x14) = uVar8;
-  pRVar1->action = param_5->action;
-  uVar21 = param_4->canUseShadowMap;
-  uVar22 = param_4->needsDynamicShadows;
-  uVar23 = param_4->isVolumetric;
-  fVar13 = param_4->uvIntensity;
-  fVar14 = param_4->irIntensity;
-  fVar15 = param_4->heatIntensity;
-  uVar8 = *(undefined8 *)&param_4->intensity;
-  uVar10 = *(undefined8 *)((longlong)&param_4->colorLinearSrgb + 4);
-  pGVar2 = (param_1->refdef).radiantLiveLights + param_3;
-  pGVar2->type = param_4->type;
+  pRVar1->action = lightRadiant->action;
+  uVar21 = lightSrc->canUseShadowMap;
+  uVar22 = lightSrc->needsDynamicShadows;
+  uVar23 = lightSrc->isVolumetric;
+  fVar13 = lightSrc->uvIntensity;
+  fVar14 = lightSrc->irIntensity;
+  fVar15 = lightSrc->heatIntensity;
+  uVar8 = *(undefined8 *)&lightSrc->intensity;
+  uVar10 = *(undefined8 *)((longlong)&lightSrc->colorLinearSrgb + 4);
+  pGVar2 = (cgameGlob->refdef).radiantLiveLights + tempLightIndex;
+  pGVar2->type = lightSrc->type;
   pGVar2->canUseShadowMap = uVar21;
   pGVar2->needsDynamicShadows = uVar22;
   pGVar2->isVolumetric = uVar23;
@@ -357,69 +360,72 @@ LightUpdate_SetTempLight
   pGVar2->heatIntensity = fVar15;
   *(undefined8 *)&pGVar2->intensity = uVar8;
   *(undefined8 *)((longlong)&pGVar2->colorLinearSrgb + 4) = uVar10;
-  uVar8 = *(undefined8 *)((longlong)&param_4->dir + 8);
-  uVar10 = *(undefined8 *)((longlong)&param_4->up + 4);
-  uVar11 = *(undefined8 *)&param_4->origin;
-  pvVar3 = &(param_1->refdef).radiantLiveLights[param_3].dir;
-  *(undefined8 *)pvVar3 = *(undefined8 *)&param_4->dir;
+  uVar8 = *(undefined8 *)((longlong)&lightSrc->dir + 8);
+  uVar10 = *(undefined8 *)((longlong)&lightSrc->up + 4);
+  uVar11 = *(undefined8 *)&lightSrc->origin;
+  pvVar3 = &(cgameGlob->refdef).radiantLiveLights[tempLightIndex].dir;
+  *(undefined8 *)pvVar3 = *(undefined8 *)&lightSrc->dir;
   *(undefined8 *)((longlong)pvVar3 + 8) = uVar8;
   *(undefined8 *)((longlong)pvVar3 + 0x10) = uVar10;
   *(undefined8 *)(pvVar3 + 2) = uVar11;
-  vVar9 = param_4->fadeOffsetRt;
-  uVar8 = *(undefined8 *)&param_4->bulbRadius;
-  uVar10 = *(undefined8 *)((longlong)&param_4->bulbLength + 4);
-  puVar4 = (undefined8 *)((longlong)&(param_1->refdef).radiantLiveLights[param_3].origin + 8);
-  *puVar4 = *(undefined8 *)((longlong)&param_4->origin + 8);
+  vVar9 = lightSrc->fadeOffsetRt;
+  uVar8 = *(undefined8 *)&lightSrc->bulbRadius;
+  uVar10 = *(undefined8 *)((longlong)&lightSrc->bulbLength + 4);
+  puVar4 = (undefined8 *)
+           ((longlong)&(cgameGlob->refdef).radiantLiveLights[tempLightIndex].origin + 8);
+  *puVar4 = *(undefined8 *)((longlong)&lightSrc->origin + 8);
   *(vec2_t *)(puVar4 + 1) = vVar9;
   puVar4[2] = uVar8;
   puVar4[3] = uVar10;
-  fVar13 = param_4->cosHalfFovInner;
-  uVar8 = *(undefined8 *)&param_4->entityId;
-  uVar10 = *(undefined8 *)&param_4->tonemappingScaleFactor;
-  uVar11 = *(undefined8 *)&param_4->shadowSoftness;
-  pGVar2 = (param_1->refdef).radiantLiveLights + param_3;
+  fVar13 = lightSrc->cosHalfFovInner;
+  uVar8 = *(undefined8 *)&lightSrc->entityId;
+  uVar10 = *(undefined8 *)&lightSrc->tonemappingScaleFactor;
+  uVar11 = *(undefined8 *)&lightSrc->shadowSoftness;
+  pGVar2 = (cgameGlob->refdef).radiantLiveLights + tempLightIndex;
   pfVar5 = &pGVar2->cosHalfFovOuter;
-  pGVar2->cosHalfFovOuter = param_4->cosHalfFovOuter;
+  pGVar2->cosHalfFovOuter = lightSrc->cosHalfFovOuter;
   pGVar2->cosHalfFovInner = fVar13;
   *(undefined8 *)(pfVar5 + 2) = uVar8;
   *(undefined8 *)(pfVar5 + 4) = uVar10;
   *(undefined8 *)(pfVar5 + 6) = uVar11;
-  fVar13 = param_4->distanceFalloff;
-  uVar8 = *(undefined8 *)&param_4->cosHalfFovCollimation;
-  pGVar2 = (param_1->refdef).radiantLiveLights + param_3;
-  pGVar2->shadowArea = param_4->shadowArea;
+  fVar13 = lightSrc->distanceFalloff;
+  uVar8 = *(undefined8 *)&lightSrc->cosHalfFovCollimation;
+  pGVar2 = (cgameGlob->refdef).radiantLiveLights + tempLightIndex;
+  pGVar2->shadowArea = lightSrc->shadowArea;
   pGVar2->distanceFalloff = fVar13;
   *(undefined8 *)(&pGVar2->shadowArea + 2) = uVar8;
-  (param_1->refdef).radiantLiveLights[param_3].def = param_4->def;
-  CVar24 = (param_5->effect).colorMode;
-  PVar20 = (param_5->effect).positionMode;
-  fVar13 = (param_5->effect).speed_scale;
-  uVar8 = *(undefined8 *)(param_5->effect).wait_min;
-  uVar10 = *(undefined8 *)(param_5->effect).wait_max;
-  pRVar6 = (param_1->refdef).radiantLiveLightsAnim + param_3;
-  (pRVar6->effect).isdefined = (param_5->effect).isdefined;
+  (cgameGlob->refdef).radiantLiveLights[tempLightIndex].def = lightSrc->def;
+  CVar24 = (lightRadiant->effect).colorMode;
+  PVar20 = (lightRadiant->effect).positionMode;
+  fVar13 = (lightRadiant->effect).speed_scale;
+  uVar8 = *(undefined8 *)(lightRadiant->effect).wait_min;
+  uVar10 = *(undefined8 *)(lightRadiant->effect).wait_max;
+  pRVar6 = (cgameGlob->refdef).radiantLiveLightsAnim + tempLightIndex;
+  (pRVar6->effect).isdefined = (lightRadiant->effect).isdefined;
   (pRVar6->effect).colorMode = CVar24;
   (pRVar6->effect).positionMode = PVar20;
   (pRVar6->effect).speed_scale = fVar13;
   *(undefined8 *)(pRVar6->effect).wait_min = uVar8;
   *(undefined8 *)(pRVar6->effect).wait_max = uVar10;
-  uVar8 = *(undefined8 *)(param_5->effect).color;
-  uVar10 = *(undefined8 *)((longlong)(param_5->effect).color + 8);
-  uVar11 = *(undefined8 *)((longlong)(param_5->effect).color + 0x10);
-  pRVar12 = &(param_1->refdef).radiantLiveLightsAnim[param_3].effect;
-  *(undefined8 *)pRVar12->intensity = *(undefined8 *)(param_5->effect).intensity;
+  uVar8 = *(undefined8 *)(lightRadiant->effect).color;
+  uVar10 = *(undefined8 *)((longlong)(lightRadiant->effect).color + 8);
+  uVar11 = *(undefined8 *)((longlong)(lightRadiant->effect).color + 0x10);
+  pRVar12 = &(cgameGlob->refdef).radiantLiveLightsAnim[tempLightIndex].effect;
+  *(undefined8 *)pRVar12->intensity = *(undefined8 *)(lightRadiant->effect).intensity;
   *(undefined8 *)pRVar12->color = uVar8;
   *(undefined8 *)((longlong)pRVar12->color + 8) = uVar10;
   *(undefined8 *)((longlong)pRVar12->color + 0x10) = uVar11;
-  (param_1->refdef).radiantLiveLightsAnim[param_3].compiledLightIndex = param_2;
-  puVar7 = &(param_1->refdef).radiantLiveLightsAnim[param_3].field_0x78;
+  (cgameGlob->refdef).radiantLiveLightsAnim[tempLightIndex].compiledLightIndex = compiledLightIndex;
+  puVar7 = &(cgameGlob->refdef).radiantLiveLightsAnim[tempLightIndex].field_0x78;
   *(uint *)puVar7 =
        *(uint *)puVar7 ^
-       (param_5->isGameEntity ^ (param_1->refdef).radiantLiveLightsAnim[param_3].isGameEntity) & 1;
-  (param_1->refdef).radiantLiveLightsAnim[param_3].activationTime = (float)param_1->time * 0.001;
-  (param_1->refdef).radiantLiveLightsAnim[param_3].waitTime = 0.0;
-  (param_1->refdef).radiantLiveLightsAnim[param_3].phase = -1;
-  CG_RadiantLightAnim_Update(param_1,param_3);
+       (lightRadiant->isGameEntity ^
+       (cgameGlob->refdef).radiantLiveLightsAnim[tempLightIndex].isGameEntity) & 1;
+  (cgameGlob->refdef).radiantLiveLightsAnim[tempLightIndex].activationTime =
+       (float)cgameGlob->time * 0.001;
+  (cgameGlob->refdef).radiantLiveLightsAnim[tempLightIndex].waitTime = 0.0;
+  (cgameGlob->refdef).radiantLiveLightsAnim[tempLightIndex].phase = -1;
+  CG_RadiantLightAnim_Update(cgameGlob,tempLightIndex);
   return;
 }
 
@@ -453,7 +459,8 @@ LightUpdate_SetTempLight
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 int __cdecl
-LightUpdate_AddTempLight(cg_t *param_1,int param_2,GfxLight *param_3,RadiantLight *param_4)
+LightUpdate_AddTempLight
+          (cg_t *cgameGlob,int compiledLightIndex,GfxLight *lightSrc,RadiantLight *lightRadiant)
 
 {
   undefined8 uVar1;
@@ -498,21 +505,21 @@ LightUpdate_AddTempLight(cg_t *param_1,int param_2,GfxLight *param_3,RadiantLigh
   ulonglong uVar40;
   RadiantLight *pRVar41;
   
-  if (param_3->type == '\x01') {
+  if (lightSrc->type == '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote_lighting.cpp",
                        0xef,ASSERT_TYPE_ASSERT,"(lightSrc->type != 1)","%s");
   }
-  uVar37 = (param_1->refdef).radiantLiveLightCount;
+  uVar37 = (cgameGlob->refdef).radiantLiveLightCount;
   uVar38 = (ulonglong)(int)uVar37;
   if (uVar37 < 0x80) {
-    (param_1->refdef).radiantLiveLightCount = uVar37 + 1;
-    LightUpdate_SetTempLight(param_1,param_2,uVar37,param_3,param_4);
+    (cgameGlob->refdef).radiantLiveLightCount = uVar37 + 1;
+    LightUpdate_SetTempLight(cgameGlob,compiledLightIndex,uVar37,lightSrc,lightRadiant);
     if (0 < (int)uVar37) {
-      pRVar41 = (param_1->refdef).radiantLiveLightsRaw + uVar38;
-      pRVar39 = (param_1->refdef).radiantLiveLightsAnim + uVar38;
+      pRVar41 = (cgameGlob->refdef).radiantLiveLightsRaw + uVar38;
+      pRVar39 = (cgameGlob->refdef).radiantLiveLightsAnim + uVar38;
       puVar36 = (undefined8 *)
-                ((longlong)&(param_1->refdef).dofPhysicalFocusState + uVar38 * 0x98 + 4);
+                ((longlong)&(cgameGlob->refdef).dofPhysicalFocusState + uVar38 * 0x98 + 4);
       uVar40 = uVar38;
       do {
         if (*(uint *)(puVar36 + 0xd) <= *(uint *)(puVar36 + 0x20)) {
@@ -818,7 +825,8 @@ LightUpdate_AddTempLight(cg_t *param_1,int param_2,GfxLight *param_3,RadiantLigh
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LightUpdate_AddTempLight(cg_t *param_1,int param_2,RadiantLight *param_3)
+int __cdecl
+LightUpdate_AddTempLight(cg_t *cgameGlob,int compiledLightIndex,RadiantLight *lightRadiant)
 
 {
   int iVar1;
@@ -827,8 +835,8 @@ int __cdecl LightUpdate_AddTempLight(cg_t *param_1,int param_2,RadiantLight *par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_d8;
-  LightUpdate_RadiantLightToGfxLight(param_3,&local_b8);
-  iVar1 = LightUpdate_AddTempLight(param_1,param_2,&local_b8,param_3);
+  LightUpdate_RadiantLightToGfxLight(lightRadiant,&local_b8);
+  iVar1 = LightUpdate_AddTempLight(cgameGlob,compiledLightIndex,&local_b8,lightRadiant);
   return iVar1;
 }
 
@@ -860,7 +868,7 @@ int __cdecl LightUpdate_AddTempLight(cg_t *param_1,int param_2,RadiantLight *par
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl LightUpdate_DelTempLight(cg_t *param_1,int param_2)
+void __cdecl LightUpdate_DelTempLight(cg_t *cgameGlob,int tempLightIndex)
 
 {
   uint *puVar1;
@@ -868,18 +876,18 @@ void __cdecl LightUpdate_DelTempLight(cg_t *param_1,int param_2)
   int iVar3;
   ulonglong uVar4;
   
-  puVar1 = &(param_1->refdef).radiantLiveLightCount;
+  puVar1 = &(cgameGlob->refdef).radiantLiveLightCount;
   *puVar1 = *puVar1 - 1;
-  uVar2 = (param_1->refdef).radiantLiveLightCount - param_2;
+  uVar2 = (cgameGlob->refdef).radiantLiveLightCount - tempLightIndex;
   if (uVar2 != 0) {
     uVar4 = (ulonglong)uVar2;
-    iVar3 = param_2 + 1;
-    memcpy((param_1->refdef).radiantLiveLights + param_2,(param_1->refdef).radiantLiveLights + iVar3
-           ,uVar4 * 0x98);
-    memcpy((param_1->refdef).radiantLiveLightsRaw + param_2,
-           (param_1->refdef).radiantLiveLightsRaw + iVar3,uVar4 * 0xf4);
-    memcpy((param_1->refdef).radiantLiveLightsAnim + param_2,
-           (param_1->refdef).radiantLiveLightsAnim + iVar3,uVar4 * 0x7c);
+    iVar3 = tempLightIndex + 1;
+    memcpy((cgameGlob->refdef).radiantLiveLights + tempLightIndex,
+           (cgameGlob->refdef).radiantLiveLights + iVar3,uVar4 * 0x98);
+    memcpy((cgameGlob->refdef).radiantLiveLightsRaw + tempLightIndex,
+           (cgameGlob->refdef).radiantLiveLightsRaw + iVar3,uVar4 * 0xf4);
+    memcpy((cgameGlob->refdef).radiantLiveLightsAnim + tempLightIndex,
+           (cgameGlob->refdef).radiantLiveLightsAnim + iVar3,uVar4 * 0x7c);
   }
   return;
 }
@@ -913,42 +921,43 @@ void __cdecl LightUpdate_DelTempLight(cg_t *param_1,int param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_LiveUpdateFindLight(uint param_1,GfxLight **param_2,RadiantLight **param_3)
+bool __cdecl
+CG_LiveUpdateFindLight(uint id,GfxLight **radiantLiveLight,RadiantLight **radiantLiveLightRaw)
 
 {
   uint uVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  cg_t *pcVar5;
+  LocalClientNum_t localClientNum;
+  int iVar3;
+  cg_t *pcVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
   
-  LVar3 = ClStatic::GetFirstActiveGameLocalClient(&cls);
-  bVar2 = CL_IsLocalClientConnectedToAnyServer(LVar3);
+  localClientNum = ClStatic::GetFirstActiveGameLocalClient(&cls);
+  bVar2 = CL_IsLocalClientConnectedToAnyServer(localClientNum);
   if (bVar2) {
-    pcVar5 = CG_GetLocalClientGlobals(LVar3);
-    iVar7 = 0;
-    iVar6 = (pcVar5->refdef).radiantLiveLightCount - 1;
-    if (-1 < iVar6) {
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+    iVar6 = 0;
+    iVar5 = (pcVar4->refdef).radiantLiveLightCount - 1;
+    if (-1 < iVar5) {
       do {
-        iVar4 = (iVar6 + iVar7) / 2;
-        uVar1 = (pcVar5->refdef).radiantLiveLights[iVar4].entityId;
-        if (param_1 < uVar1) {
-          iVar6 = iVar4 + -1;
+        iVar3 = (iVar5 + iVar6) / 2;
+        uVar1 = (pcVar4->refdef).radiantLiveLights[iVar3].entityId;
+        if (id < uVar1) {
+          iVar5 = iVar3 + -1;
         }
         else {
-          if (param_1 <= uVar1) {
-            if (iVar4 == -1) {
+          if (id <= uVar1) {
+            if (iVar3 == -1) {
               return false;
             }
-            *param_3 = (pcVar5->refdef).radiantLiveLightsRaw + iVar4;
-            *param_2 = (pcVar5->refdef).radiantLiveLights + iVar4;
+            *radiantLiveLightRaw = (pcVar4->refdef).radiantLiveLightsRaw + iVar3;
+            *radiantLiveLight = (pcVar4->refdef).radiantLiveLights + iVar3;
             return true;
           }
-          iVar7 = iVar4 + 1;
+          iVar6 = iVar3 + 1;
         }
-      } while (iVar7 <= iVar6);
+      } while (iVar6 <= iVar5);
     }
   }
   return false;
@@ -989,24 +998,24 @@ bool __cdecl CG_LiveUpdateFindLight(uint param_1,GfxLight **param_2,RadiantLight
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-void __cdecl CG_ProcessLightCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessLightCommand(RadiantCommandData *commandData)
 
 {
-  RadiantLight *pRVar1;
-  uint *puVar2;
+  RadiantLight *lightSrc;
+  uint *puVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  RadiantCommand *pRVar5;
-  GfxWorld *pGVar6;
-  bool bVar7;
-  LocalClientNum_t LVar8;
-  uint uVar9;
-  int iVar10;
-  cg_t *pcVar11;
-  char *pcVar12;
-  GfxLight *pGVar13;
-  int iVar14;
-  int iVar15;
+  RadiantCommand *pRVar4;
+  GfxWorld *pGVar5;
+  bool bVar6;
+  LocalClientNum_t localClientNum;
+  uint firstLight;
+  int tempLightIndex;
+  cg_t *cgameGlob;
+  char *fmt;
+  GfxLight *pGVar7;
+  int iVar8;
+  int iVar9;
   undefined1 auStackY_108 [32];
   undefined1 local_d8 [32];
   float local_b8 [6];
@@ -1027,146 +1036,147 @@ void __cdecl CG_ProcessLightCommand(RadiantCommandData *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  pRVar5 = param_1->radiantCommand;
-  iVar14 = *(int *)pRVar5->command;
-  pRVar1 = (RadiantLight *)(pRVar5->command + 4);
+  pRVar4 = commandData->radiantCommand;
+  iVar8 = *(int *)pRVar4->command;
+  lightSrc = (RadiantLight *)(pRVar4->command + 4);
   memset(local_d8,0,0x98);
-  if (iVar14 != 0xf4) {
+  if (iVar8 != 0xf4) {
     Com_Printf(8,"WARNING - ignore light update command because game and radiant are out of sync\n")
     ;
   }
-  LVar8 = ClStatic::GetFirstActiveGameLocalClient(&cls);
-  bVar7 = CL_IsLocalClientConnectedToAnyServer(LVar8);
-  if (bVar7) {
-    pcVar11 = CG_GetLocalClientGlobals(LVar8);
-    pGVar6 = rgp.world;
+  localClientNum = ClStatic::GetFirstActiveGameLocalClient(&cls);
+  bVar6 = CL_IsLocalClientConnectedToAnyServer(localClientNum);
+  if (bVar6) {
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+    pGVar5 = rgp.world;
     if (rgp.world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote_lighting.cpp"
                          ,0x15b,ASSERT_TYPE_ASSERT,"(gfxWorld)","%s");
     }
-    LightUpdate_RadiantLightToGfxLight(pRVar1,(GfxLight *)local_d8);
-    uVar9 = LightUpdate_FindLight
-                      (pGVar6->primaryLights,pGVar6->primaryLightCount,s_primaryLightsSorted,
-                       local_70);
-    iVar15 = 0;
-    iVar14 = (pcVar11->refdef).radiantLiveLightCount - 1;
-    if (-1 < iVar14) {
+    LightUpdate_RadiantLightToGfxLight(lightSrc,(GfxLight *)local_d8);
+    firstLight = LightUpdate_FindLight
+                           (pGVar5->primaryLights,pGVar5->primaryLightCount,s_primaryLightsSorted,
+                            local_70);
+    iVar9 = 0;
+    iVar8 = (cgameGlob->refdef).radiantLiveLightCount - 1;
+    if (-1 < iVar8) {
       do {
-        iVar10 = (iVar14 + iVar15) / 2;
-        uVar3 = (pcVar11->refdef).radiantLiveLights[iVar10].entityId;
-        if (local_70 < uVar3) {
-          iVar14 = iVar10 + -1;
+        tempLightIndex = (iVar8 + iVar9) / 2;
+        uVar2 = (cgameGlob->refdef).radiantLiveLights[tempLightIndex].entityId;
+        if (local_70 < uVar2) {
+          iVar8 = tempLightIndex + -1;
         }
         else {
-          if (local_70 <= uVar3) goto LAB_1413fce16;
-          iVar15 = iVar10 + 1;
+          if (local_70 <= uVar2) goto LAB_1413fce16;
+          iVar9 = tempLightIndex + 1;
         }
-      } while (iVar15 <= iVar14);
+      } while (iVar9 <= iVar8);
     }
-    iVar10 = -1;
+    tempLightIndex = -1;
 LAB_1413fce16:
-    if ((pRVar5->command[0xf0] & 0x20U) == 0) {
-      if (uVar9 == 0xffffffff) {
-        if (iVar10 == -1) {
-          LightUpdate_AddTempLight(pcVar11,-1,(GfxLight *)local_d8,pRVar1);
+    if ((pRVar4->command[0xf0] & 0x20U) == 0) {
+      if (firstLight == 0xffffffff) {
+        if (tempLightIndex == -1) {
+          LightUpdate_AddTempLight(cgameGlob,-1,(GfxLight *)local_d8,lightSrc);
           return;
         }
-        LightUpdate_SetTempLight(pcVar11,-1,iVar10,(GfxLight *)local_d8,pRVar1);
+        LightUpdate_SetTempLight(cgameGlob,-1,tempLightIndex,(GfxLight *)local_d8,lightSrc);
         return;
       }
-      uVar3 = (rgp.world)->primaryLightCount;
-      uVar4 = (rgp.world)->movingScriptablePrimaryLightCount;
-      pGVar13 = pGVar6->primaryLights + (int)uVar9;
-      R_InitSelectedPrimaryLights(uVar9,uVar9,pGVar6->primaryLights);
-      if (((((((int)uVar9 < (int)(uVar3 - uVar4)) && (pGVar13->type == local_d8[0])) &&
-            (bVar7 = VecNCompareCustomEpsilon
-                               ((pGVar13->colorLinearSrgb).v,(float *)(local_d8 + 0x14),0.001,3),
-            bVar7)) &&
-           ((bVar7 = VecNCompareCustomEpsilon((pGVar13->dir).v,local_b8,0.005,3), bVar7 &&
-            (bVar7 = VecNCompareCustomEpsilon((pGVar13->origin).v,local_a0,0.1,3), bVar7)))) &&
-          ((local_94 == pGVar13->radius &&
-           ((local_88 == pGVar13->bulbRadius &&
-            (bVar7 = VecNCompareCustomEpsilon((pGVar13->bulbLength).v,local_84,0.001,3), bVar7))))))
-         && ((local_78 == pGVar13->cosHalfFovOuter &&
-             ((*(int *)(pRVar5->command + 0xb4) == 0 && (*(int *)(pRVar5->command + 0xb8) == 0))))))
+      uVar2 = (rgp.world)->primaryLightCount;
+      uVar3 = (rgp.world)->movingScriptablePrimaryLightCount;
+      pGVar7 = pGVar5->primaryLights + (int)firstLight;
+      R_InitSelectedPrimaryLights(firstLight,firstLight,pGVar5->primaryLights);
+      if (((((((int)firstLight < (int)(uVar2 - uVar3)) && (pGVar7->type == local_d8[0])) &&
+            (bVar6 = VecNCompareCustomEpsilon
+                               ((pGVar7->colorLinearSrgb).v,(float *)(local_d8 + 0x14),0.001,3),
+            bVar6)) &&
+           ((bVar6 = VecNCompareCustomEpsilon((pGVar7->dir).v,local_b8,0.005,3), bVar6 &&
+            (bVar6 = VecNCompareCustomEpsilon((pGVar7->origin).v,local_a0,0.1,3), bVar6)))) &&
+          ((local_94 == pGVar7->radius &&
+           ((local_88 == pGVar7->bulbRadius &&
+            (bVar6 = VecNCompareCustomEpsilon((pGVar7->bulbLength).v,local_84,0.001,3), bVar6))))))
+         && ((local_78 == pGVar7->cosHalfFovOuter &&
+             ((*(int *)(pRVar4->command + 0xb4) == 0 && (*(int *)(pRVar4->command + 0xb8) == 0))))))
       {
-        if (pGVar13->entityId != local_70) {
+        if (pGVar7->entityId != local_70) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote_lighting.cpp"
                              ,0xaf,ASSERT_TYPE_SANITY,"( lightOut->entityId == lightSrc->entityId )"
                              ,"%s");
         }
-        if (pGVar13->canUseShadowMap != local_d8[1]) {
-          pGVar13->canUseShadowMap = local_d8[1];
+        if (pGVar7->canUseShadowMap != local_d8[1]) {
+          pGVar7->canUseShadowMap = local_d8[1];
         }
-        if (pGVar13->needsDynamicShadows != local_d8[2]) {
-          pGVar13->needsDynamicShadows = local_d8[2];
+        if (pGVar7->needsDynamicShadows != local_d8[2]) {
+          pGVar7->needsDynamicShadows = local_d8[2];
         }
-        if (pGVar13->isVolumetric != local_d8[3]) {
-          pGVar13->isVolumetric = local_d8[3];
+        if (pGVar7->isVolumetric != local_d8[3]) {
+          pGVar7->isVolumetric = local_d8[3];
         }
-        if ((float)local_d8._4_4_ != pGVar13->uvIntensity) {
-          pGVar13->uvIntensity = (float)local_d8._4_4_;
+        if ((float)local_d8._4_4_ != pGVar7->uvIntensity) {
+          pGVar7->uvIntensity = (float)local_d8._4_4_;
         }
-        if (local_54 != pGVar13->distanceFalloff) {
-          pGVar13->distanceFalloff = local_54;
+        if (local_54 != pGVar7->distanceFalloff) {
+          pGVar7->distanceFalloff = local_54;
         }
-        if ((float)local_d8._16_4_ != pGVar13->intensity) {
-          pGVar13->intensity = (float)local_d8._16_4_;
+        if ((float)local_d8._16_4_ != pGVar7->intensity) {
+          pGVar7->intensity = (float)local_d8._16_4_;
         }
         if (local_d8[0] != '\x01') {
-          if ((local_90.v[0] != (pGVar13->fadeOffsetRt).v[0]) ||
-             (local_90.v[1] != (pGVar13->fadeOffsetRt).v[1])) {
-            (pGVar13->fadeOffsetRt).v[0] = local_90.v[0];
-            (pGVar13->fadeOffsetRt).v[1] = local_90.v[1];
+          if ((local_90.v[0] != (pGVar7->fadeOffsetRt).v[0]) ||
+             (local_90.v[1] != (pGVar7->fadeOffsetRt).v[1])) {
+            (pGVar7->fadeOffsetRt).v[0] = local_90.v[0];
+            (pGVar7->fadeOffsetRt).v[1] = local_90.v[1];
           }
-          if (local_74 != pGVar13->cosHalfFovInner) {
-            pGVar13->cosHalfFovInner = local_74;
+          if (local_74 != pGVar7->cosHalfFovInner) {
+            pGVar7->cosHalfFovInner = local_74;
           }
-          if (local_60 != pGVar13->shadowSoftness) {
-            pGVar13->shadowSoftness = local_60;
+          if (local_60 != pGVar7->shadowSoftness) {
+            pGVar7->shadowSoftness = local_60;
           }
-          if (local_5c != pGVar13->shadowBias) {
-            pGVar13->shadowBias = local_5c;
+          if (local_5c != pGVar7->shadowBias) {
+            pGVar7->shadowBias = local_5c;
           }
-          if (local_58 != pGVar13->shadowArea) {
-            pGVar13->shadowArea = local_58;
+          if (local_58 != pGVar7->shadowArea) {
+            pGVar7->shadowArea = local_58;
           }
-          if (local_64 != pGVar13->shadowNearPlaneBias) {
-            pGVar13->shadowNearPlaneBias = local_64;
+          if (local_64 != pGVar7->shadowNearPlaneBias) {
+            pGVar7->shadowNearPlaneBias = local_64;
           }
-          if (pGVar13->def != local_48) {
-            pGVar13->def = local_48;
+          if (pGVar7->def != local_48) {
+            pGVar7->def = local_48;
           }
         }
-        if (iVar10 != -1) {
-          LightUpdate_DelTempLight(pcVar11,iVar10);
+        if (tempLightIndex != -1) {
+          LightUpdate_DelTempLight(cgameGlob,tempLightIndex);
         }
-        pcVar12 = "Update primary light(%d) at (%3.0f,%3.0f,%3.0f)\n";
+        fmt = "Update primary light(%d) at (%3.0f,%3.0f,%3.0f)\n";
       }
       else {
-        pGVar13->flags = pGVar13->flags | 0x10;
-        if (iVar10 == -1) {
-          LightUpdate_AddTempLight(pcVar11,uVar9,(GfxLight *)local_d8,pRVar1);
+        pGVar7->flags = pGVar7->flags | 0x10;
+        if (tempLightIndex == -1) {
+          LightUpdate_AddTempLight(cgameGlob,firstLight,(GfxLight *)local_d8,lightSrc);
         }
         else {
-          LightUpdate_SetTempLight(pcVar11,uVar9,iVar10,(GfxLight *)local_d8,pRVar1);
+          LightUpdate_SetTempLight
+                    (cgameGlob,firstLight,tempLightIndex,(GfxLight *)local_d8,lightSrc);
         }
-        pcVar12 = "Create a new temp light for primary light(%d) at (%3.0f,%3.0f,%3.0f)\n";
+        fmt = "Create a new temp light for primary light(%d) at (%3.0f,%3.0f,%3.0f)\n";
       }
     }
     else {
-      if (uVar9 != 0xffffffff) {
-        puVar2 = &pGVar6->primaryLights[(int)uVar9].flags;
-        *puVar2 = *puVar2 | 0x10;
+      if (firstLight != 0xffffffff) {
+        puVar1 = &pGVar5->primaryLights[(int)firstLight].flags;
+        *puVar1 = *puVar1 | 0x10;
       }
-      if (iVar10 != -1) {
-        LightUpdate_DelTempLight(pcVar11,iVar10);
+      if (tempLightIndex != -1) {
+        LightUpdate_DelTempLight(cgameGlob,tempLightIndex);
       }
-      pcVar12 = "Turn off pirmary light(%d) at (%3.0f,%3.0f,%3.0f)\n";
+      fmt = "Turn off pirmary light(%d) at (%3.0f,%3.0f,%3.0f)\n";
     }
-    Com_Printf(8,pcVar12);
+    Com_Printf(8,fmt);
   }
   return;
 }
@@ -1203,7 +1213,7 @@ LAB_1413fce16:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_InitLightUpdate(LocalClientNum_t param_1)
+void __cdecl CG_InitLightUpdate(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -1222,7 +1232,7 @@ void __cdecl CG_InitLightUpdate(LocalClientNum_t param_1)
                        0x1e8,ASSERT_TYPE_ASSERT,"(gfxWorld)","%s");
   }
   uVar2 = (rgp.world)->primaryLightCount;
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   uVar8 = 0;
   (pcVar5->refdef).radiantLiveLightCount = 0;
   if (uVar2 != 0) {
@@ -1274,16 +1284,16 @@ void __cdecl CG_InitLightUpdate(LocalClientNum_t param_1)
 
 // 1413FFBF0  R_RadiantLive_IsModifiedLight  (qcommon/radiant_remote_lighting.cpp:519)
 
-bool __cdecl R_RadiantLive_IsModifiedLight(uint param_1)
+bool __cdecl R_RadiantLive_IsModifiedLight(uint lightIndex)
 
 {
-  if (0x197f < param_1) {
+  if (0x197f < lightIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                        "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
   }
-  return (s_primaryLightsModified[(longlong)(int)param_1 >> 5] >> (param_1 & 0x1f) & 1) != 0;
+  return (s_primaryLightsModified[(longlong)(int)lightIndex >> 5] >> (lightIndex & 0x1f) & 1) != 0;
 }
 
 
@@ -1318,67 +1328,68 @@ bool __cdecl R_RadiantLive_IsModifiedLight(uint param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-void __cdecl CG_ProcessLightSyncCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessLightSyncCommand(RadiantCommandData *commandData)
 
 {
   short sVar1;
   RadiantCommand *pRVar2;
-  GfxLight *pGVar3;
-  GfxWorld *pGVar4;
-  bool bVar5;
-  LocalClientNum_t LVar6;
-  uint uVar7;
-  cg_t *pcVar8;
-  RadiantLight *pRVar9;
-  GfxLight *pGVar10;
-  ulonglong uVar11;
+  GfxLight *lightArray;
+  GfxWorld *pGVar3;
+  bool bVar4;
+  LocalClientNum_t localClientNum;
+  uint uVar5;
+  cg_t *cgameGlob;
+  RadiantLight *lightSrc;
+  GfxLight *lightOut;
+  ulonglong uVar6;
   
-  pRVar2 = param_1->radiantCommand;
-  uVar7 = *(uint *)(pRVar2->command + 4);
-  uVar11 = (ulonglong)uVar7;
-  pRVar9 = (RadiantLight *)(pRVar2->command + 0xc);
+  pRVar2 = commandData->radiantCommand;
+  uVar5 = *(uint *)(pRVar2->command + 4);
+  uVar6 = (ulonglong)uVar5;
+  lightSrc = (RadiantLight *)(pRVar2->command + 0xc);
   sVar1 = *(short *)(pRVar2->command + 10);
-  LVar6 = ClStatic::GetFirstActiveGameLocalClient(&cls);
-  bVar5 = CL_IsLocalClientConnectedToAnyServer(LVar6);
-  if ((bVar5) &&
-     (pcVar8 = CG_GetLocalClientGlobals(LVar6), pGVar4 = rgp.world, rgp.world != (GfxWorld *)0x0)) {
-    pGVar3 = (rgp.world)->primaryLights;
+  localClientNum = ClStatic::GetFirstActiveGameLocalClient(&cls);
+  bVar4 = CL_IsLocalClientConnectedToAnyServer(localClientNum);
+  if ((bVar4) &&
+     (cgameGlob = CG_GetLocalClientGlobals(localClientNum), pGVar3 = rgp.world,
+     rgp.world != (GfxWorld *)0x0)) {
+    lightArray = (rgp.world)->primaryLights;
     if (sVar1 == 0) {
       R_InitPrimaryLights();
-      (pcVar8->refdef).radiantLiveLightCount = 0;
+      (cgameGlob->refdef).radiantLiveLightCount = 0;
     }
     Com_Printf(8,"Sync %d lights\n");
-    if (uVar7 != 0) {
+    if (uVar5 != 0) {
       do {
-        if (pRVar9->action == 4) {
-          LightUpdate_AddTempLight(pcVar8,-1,pRVar9);
+        if (lightSrc->action == 4) {
+          LightUpdate_AddTempLight(cgameGlob,-1,lightSrc);
         }
         else {
-          uVar7 = LightUpdate_FindLight
-                            (pGVar3,pGVar4->primaryLightCount,s_primaryLightsSorted,
-                             pRVar9->uniqueLightID);
-          if (uVar7 != 0xffffffff) {
-            pGVar10 = pGVar4->primaryLights + (int)uVar7;
-            if (0x197f < uVar7) {
+          uVar5 = LightUpdate_FindLight
+                            (lightArray,pGVar3->primaryLightCount,s_primaryLightsSorted,
+                             lightSrc->uniqueLightID);
+          if (uVar5 != 0xffffffff) {
+            lightOut = pGVar3->primaryLights + (int)uVar5;
+            if (0x197f < uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x16,
                                  ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                                  "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
             }
-            s_primaryLightsModified[(longlong)(int)uVar7 >> 5] =
-                 s_primaryLightsModified[(longlong)(int)uVar7 >> 5] | 1 << ((byte)uVar7 & 0x1f);
-            if (pRVar9->action == 1) {
+            s_primaryLightsModified[(longlong)(int)uVar5 >> 5] =
+                 s_primaryLightsModified[(longlong)(int)uVar5 >> 5] | 1 << ((byte)uVar5 & 0x1f);
+            if (lightSrc->action == 1) {
               Com_Printf(8,"Update pirmary light(%d) at (%3.0f,%3.0f,%3.0f)\n");
-              LightUpdate_RadiantLightToGfxLight(pRVar9,pGVar10);
+              LightUpdate_RadiantLightToGfxLight(lightSrc,lightOut);
             }
-            else if (pRVar9->action == 2) {
-              if (pGVar10->type == '\x01') {
-                LightUpdate_RadiantLightToGfxLight(pRVar9,pGVar10);
+            else if (lightSrc->action == 2) {
+              if (lightOut->type == '\x01') {
+                LightUpdate_RadiantLightToGfxLight(lightSrc,lightOut);
                 Dvar_SetBoolByName("LRTMOMKOLS",false);
               }
               else {
-                pGVar10->intensity = 0.0;
-                LightUpdate_AddTempLight(pcVar8,-1,pRVar9);
+                lightOut->intensity = 0.0;
+                LightUpdate_AddTempLight(cgameGlob,-1,lightSrc);
                 Com_Printf(8,
                            "Create a new temp light(%d) for pirmary light(%d) at (%3.0f,%3.0f,%3.0f)\n"
                           );
@@ -1386,9 +1397,9 @@ void __cdecl CG_ProcessLightSyncCommand(RadiantCommandData *param_1)
             }
           }
         }
-        pRVar9 = pRVar9 + 1;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        lightSrc = lightSrc + 1;
+        uVar6 = uVar6 - 1;
+      } while (uVar6 != 0);
     }
   }
   return;
@@ -1425,7 +1436,7 @@ void __cdecl CG_ProcessLightSyncCommand(RadiantCommandData *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-void __cdecl CG_ProcessLightDeleteCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessLightDeleteCommand(RadiantCommandData *commandData)
 
 {
   uint uVar1;
@@ -1433,21 +1444,21 @@ void __cdecl CG_ProcessLightDeleteCommand(RadiantCommandData *param_1)
   uint uVar3;
   GfxWorld *pGVar4;
   bool bVar5;
-  LocalClientNum_t LVar6;
+  LocalClientNum_t localClientNum;
+  int iVar6;
+  cg_t *cgameGlob;
   int iVar7;
-  cg_t *pcVar8;
-  int iVar9;
-  int iVar10;
-  ulonglong uVar11;
-  char *pcVar12;
+  int iVar8;
+  ulonglong uVar9;
+  char *pcVar10;
   
-  uVar1 = *(uint *)(param_1->radiantCommand->command + 4);
-  uVar11 = (ulonglong)uVar1;
-  pcVar12 = param_1->radiantCommand->command + 8;
-  LVar6 = ClStatic::GetFirstActiveGameLocalClient(&cls);
-  bVar5 = CL_IsLocalClientConnectedToAnyServer(LVar6);
+  uVar1 = *(uint *)(commandData->radiantCommand->command + 4);
+  uVar9 = (ulonglong)uVar1;
+  pcVar10 = commandData->radiantCommand->command + 8;
+  localClientNum = ClStatic::GetFirstActiveGameLocalClient(&cls);
+  bVar5 = CL_IsLocalClientConnectedToAnyServer(localClientNum);
   if (bVar5) {
-    pcVar8 = CG_GetLocalClientGlobals(LVar6);
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
     pGVar4 = rgp.world;
     if (rgp.world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1457,21 +1468,21 @@ void __cdecl CG_ProcessLightDeleteCommand(RadiantCommandData *param_1)
     Com_Printf(8,"%d lights to delete\n");
     if (uVar1 != 0) {
       do {
-        uVar1 = *(uint *)pcVar12;
+        uVar1 = *(uint *)pcVar10;
         if (rgp.world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote_lighting.cpp"
                              ,0x28,ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
         }
-        iVar10 = pGVar4->primaryLightCount - 1;
-        iVar9 = 0;
-        if (-1 < iVar10) {
+        iVar8 = pGVar4->primaryLightCount - 1;
+        iVar7 = 0;
+        if (-1 < iVar8) {
           do {
-            iVar7 = (iVar10 + iVar9) / 2;
-            uVar2 = s_primaryLightsSorted[iVar7];
+            iVar6 = (iVar8 + iVar7) / 2;
+            uVar2 = s_primaryLightsSorted[iVar6];
             uVar3 = pGVar4->primaryLights[uVar2].entityId;
             if (uVar1 < uVar3) {
-              iVar10 = iVar7 + -1;
+              iVar8 = iVar6 + -1;
             }
             else {
               if (uVar1 <= uVar3) {
@@ -1481,34 +1492,34 @@ void __cdecl CG_ProcessLightDeleteCommand(RadiantCommandData *param_1)
                 }
                 break;
               }
-              iVar9 = iVar7 + 1;
+              iVar7 = iVar6 + 1;
             }
-          } while (iVar9 <= iVar10);
+          } while (iVar7 <= iVar8);
         }
-        iVar9 = (pcVar8->refdef).radiantLiveLightCount - 1;
-        iVar10 = 0;
-        if (-1 < iVar9) {
+        iVar7 = (cgameGlob->refdef).radiantLiveLightCount - 1;
+        iVar8 = 0;
+        if (-1 < iVar7) {
           do {
-            iVar7 = (iVar9 + iVar10) / 2;
-            uVar2 = (pcVar8->refdef).radiantLiveLights[iVar7].entityId;
+            iVar6 = (iVar7 + iVar8) / 2;
+            uVar2 = (cgameGlob->refdef).radiantLiveLights[iVar6].entityId;
             if (uVar1 < uVar2) {
-              iVar9 = iVar7 + -1;
+              iVar7 = iVar6 + -1;
             }
             else {
               if (uVar1 <= uVar2) {
-                if (iVar7 != -1) {
-                  LightUpdate_DelTempLight(pcVar8,iVar7);
+                if (iVar6 != -1) {
+                  LightUpdate_DelTempLight(cgameGlob,iVar6);
                   Com_Printf(8,"Remove temp light(%d) at (%3.0f,%3.0f,%3.0f)\n");
                 }
                 break;
               }
-              iVar10 = iVar7 + 1;
+              iVar8 = iVar6 + 1;
             }
-          } while (iVar10 <= iVar9);
+          } while (iVar8 <= iVar7);
         }
-        pcVar12 = pcVar12 + 4;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        pcVar10 = pcVar10 + 4;
+        uVar9 = uVar9 - 1;
+      } while (uVar9 != 0);
     }
   }
   return;
@@ -1517,51 +1528,51 @@ void __cdecl CG_ProcessLightDeleteCommand(RadiantCommandData *param_1)
 
 // 1413FDA10  CG_ProcessLightmapCommand  (qcommon/radiant_remote_lighting.cpp:643)
 
-void __cdecl CG_ProcessLightmapCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessLightmapCommand(RadiantCommandData *commandData)
 
 {
-  char *pcVar1;
-  uint uVar2;
-  uint uVar3;
+  char *buffer;
+  uint index;
+  uint x;
+  uint y;
+  RadiantCommand *pRVar1;
+  char *pcVar2;
+  ulonglong uVar3;
   uint uVar4;
-  RadiantCommand *pRVar5;
-  char *pcVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  ulonglong uVar5;
+  uint bufferSize;
   
-  pRVar5 = param_1->radiantCommand;
-  pcVar1 = pRVar5->command + 0x1c;
-  uVar2 = *(uint *)(pRVar5->command + 0x14);
-  uVar3 = *(uint *)(pRVar5->command + 4);
-  uVar4 = *(uint *)(pRVar5->command + 8);
-  if ((*(int *)(pRVar5->command + 0xc) != 0x40) || (*(int *)(pRVar5->command + 0x10) != 0x40)) {
+  pRVar1 = commandData->radiantCommand;
+  buffer = pRVar1->command + 0x1c;
+  index = *(uint *)(pRVar1->command + 0x14);
+  x = *(uint *)(pRVar1->command + 4);
+  y = *(uint *)(pRVar1->command + 8);
+  if ((*(int *)(pRVar1->command + 0xc) != 0x40) || (*(int *)(pRVar1->command + 0x10) != 0x40)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote_lighting.cpp",
                        0x296,ASSERT_TYPE_ASSERT,
                        "(width == MAX_LIVE_LIGHTMAP_SECTION_WIDTH && height == MAX_LIVE_LIGHTMAP_SECTION_HEIGHT)"
                        ,"%s");
   }
-  uVar9 = 0xffffffff;
-  uVar8 = 0xffffffff;
-  uVar7 = (longlong)pcVar1 - (longlong)(pRVar5->command + 4);
-  if ((-1 < (longlong)uVar7) && (uVar7 < 0x100000000)) {
-    uVar10 = *(int *)pRVar5->command - (int)uVar7;
-    uVar7 = (ulonglong)uVar10;
-    pcVar6 = pcVar1;
-    if (uVar10 != 0) {
+  uVar5 = 0xffffffff;
+  uVar4 = 0xffffffff;
+  uVar3 = (longlong)buffer - (longlong)(pRVar1->command + 4);
+  if ((-1 < (longlong)uVar3) && (uVar3 < 0x100000000)) {
+    bufferSize = *(int *)pRVar1->command - (int)uVar3;
+    uVar3 = (ulonglong)bufferSize;
+    pcVar2 = buffer;
+    if (bufferSize != 0) {
       do {
-        uVar8 = (uint)(uVar9 >> 8) ^ g_crc32Table[uVar9 & 0xff ^ (ulonglong)(byte)*pcVar6];
-        uVar9 = (ulonglong)uVar8;
-        uVar7 = uVar7 - 1;
-        pcVar6 = pcVar6 + 1;
-      } while (uVar7 != 0);
+        uVar4 = (uint)(uVar5 >> 8) ^ g_crc32Table[uVar5 & 0xff ^ (ulonglong)(byte)*pcVar2];
+        uVar5 = (ulonglong)uVar4;
+        uVar3 = uVar3 - 1;
+        pcVar2 = pcVar2 + 1;
+      } while (uVar3 != 0);
     }
-    if (~uVar8 != *(uint *)(pRVar5->command + 0x18)) {
+    if (~uVar4 != *(uint *)(pRVar1->command + 0x18)) {
       Com_Printf(8,"Error: lightmap(%d) channel(%d) tile(%d,%d) checksum %x != %x\n");
     }
-    R_UpdateLightmapsCPU(uVar3,uVar4,0x40,0x40,uVar2,pcVar1,uVar10);
+    R_UpdateLightmapsCPU(x,y,0x40,0x40,index,buffer,bufferSize);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1572,34 +1583,34 @@ void __cdecl CG_ProcessLightmapCommand(RadiantCommandData *param_1)
 
 // 1413FD940  CG_ProcessLightgridCommand  (qcommon/radiant_remote_lighting.cpp:685)
 
-void __cdecl CG_ProcessLightgridCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessLightgridCommand(RadiantCommandData *commandData)
 
 {
   int iVar1;
   RadiantCommand *pRVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  uint probeCount;
+  ulonglong uVar3;
   
-  pRVar2 = param_1->radiantCommand;
+  pRVar2 = commandData->radiantCommand;
   iVar1 = *(int *)pRVar2->command;
   if (iVar1 == 0) {
-    uVar4 = 0;
     uVar3 = 0;
+    probeCount = 0;
   }
   else {
-    uVar4 = (ulonglong)(iVar1 - 4) / 0x44;
-    uVar3 = (uint)uVar4;
-    if (iVar1 != uVar3 * 0x44 + 4) {
+    uVar3 = (ulonglong)(iVar1 - 4) / 0x44;
+    probeCount = (uint)uVar3;
+    if (iVar1 != probeCount * 0x44 + 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote_lighting.cpp"
                          ,0x2b3,ASSERT_TYPE_ASSERT,
                          "(commandSize == 0 || ( commandSize == 4 + probeCount * elemSize ))","%s");
     }
   }
-  if (uVar3 != 0) {
+  if (probeCount != 0) {
     R_UpdateLightgridsCPU
-              (*(uint *)(pRVar2->command + 4),uVar3,(uint *)(pRVar2->command + 8),
-               (GfxSHProbeData *)(pRVar2->command + 8 + uVar4 * 4));
+              (*(uint *)(pRVar2->command + 4),probeCount,(uint *)(pRVar2->command + 8),
+               (GfxSHProbeData *)(pRVar2->command + 8 + uVar3 * 4));
   }
   return;
 }
@@ -1607,7 +1618,10 @@ void __cdecl CG_ProcessLightgridCommand(RadiantCommandData *param_1)
 
 // 1413FEB30  GetGameColorAndIntensity  (qcommon/radiant_remote_lighting.cpp:730)
 
-void __cdecl GetGameColorAndIntensity(vec3_t *param_1,float param_2,vec3_t *param_3,float *param_4)
+void __cdecl
+GetGameColorAndIntensity
+          (vec3_t *inColorGammaSrgb,float inIntensity,vec3_t *outColorLinearSrgb,float *outIntensity
+          )
 
 {
   float fVar1;
@@ -1615,40 +1629,40 @@ void __cdecl GetGameColorAndIntensity(vec3_t *param_1,float param_2,vec3_t *para
   float fVar3;
   float fVar4;
   
-  fVar1 = param_1->v[0];
-  param_3->v[0] = fVar1;
-  fVar2 = param_1->v[1];
-  param_3->v[1] = fVar2;
-  fVar3 = param_1->v[2];
+  fVar1 = inColorGammaSrgb->v[0];
+  outColorLinearSrgb->v[0] = fVar1;
+  fVar2 = inColorGammaSrgb->v[1];
+  outColorLinearSrgb->v[1] = fVar2;
+  fVar3 = inColorGammaSrgb->v[2];
   if (0.03928 < fVar1) {
     fVar1 = powf(fVar1 * 0.94786733 + 0.052132703,2.4);
   }
   else {
     fVar1 = fVar1 * 0.07739938;
   }
-  param_3->v[0] = fVar1;
+  outColorLinearSrgb->v[0] = fVar1;
   if (0.03928 < fVar2) {
     fVar2 = powf(fVar2 * 0.94786733 + 0.052132703,2.4);
   }
   else {
     fVar2 = fVar2 * 0.07739938;
   }
-  param_3->v[1] = fVar2;
+  outColorLinearSrgb->v[1] = fVar2;
   if (0.03928 < fVar3) {
     fVar3 = powf(fVar3 * 0.94786733 + 0.052132703,2.4);
   }
   else {
     fVar3 = fVar3 * 0.07739938;
   }
-  param_3->v[2] = fVar3;
+  outColorLinearSrgb->v[2] = fVar3;
   fVar4 = fVar1 * 0.2126 + fVar2 * 0.7152 + fVar3 * 0.0722;
   if (0.0 < fVar4) {
     fVar4 = 1.0 / fVar4;
-    param_3->v[0] = fVar1 * fVar4;
-    param_3->v[2] = fVar3 * fVar4;
-    param_3->v[1] = fVar2 * fVar4;
+    outColorLinearSrgb->v[0] = fVar1 * fVar4;
+    outColorLinearSrgb->v[2] = fVar3 * fVar4;
+    outColorLinearSrgb->v[1] = fVar2 * fVar4;
   }
-  *param_4 = param_2 * 493.38132;
+  *outIntensity = inIntensity * 493.38132;
   return;
 }
 
@@ -1686,8 +1700,7 @@ void __cdecl GetGameColorAndIntensity(vec3_t *param_1,float param_2,vec3_t *para
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
 void __cdecl
-CG_RadiantLightAnim_UpdateColorAndIntensity
-          (cg_t *param_1,RadiantLightAnim *param_2,GfxLight *param_3)
+CG_RadiantLightAnim_UpdateColorAndIntensity(cg_t *cgameGlob,RadiantLightAnim *anim,GfxLight *light)
 
 {
   ColorMode CVar1;
@@ -1720,27 +1733,27 @@ CG_RadiantLightAnim_UpdateColorAndIntensity
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_b8;
-  fVar6 = (float)param_1->time * 0.001;
+  fVar6 = (float)cgameGlob->time * 0.001;
   auVar23._0_12_ = ZEXT812(0);
   auVar23._12_4_ = 0;
-  if (param_2->waitTime == 0.0) {
+  if (anim->waitTime == 0.0) {
     fVar22 = 0.0;
   }
   else {
-    fVar22 = param_2->waitTime - fVar6;
+    fVar22 = anim->waitTime - fVar6;
   }
-  CVar1 = (param_2->effect).colorMode;
+  CVar1 = (anim->effect).colorMode;
   if (CVar1 == COLOR_FROM_SCRIPT) {
-    if (param_2->compiledLightIndex == -1) {
+    if (anim->compiledLightIndex == -1) {
       return;
     }
     if (rgp.world != (GfxWorld *)0x0) {
-      iVar4 = param_2->compiledLightIndex;
+      iVar4 = anim->compiledLightIndex;
       pGVar3 = (rgp.world)->primaryLights;
-      (param_3->colorLinearSrgb).v[0] = pGVar3[iVar4].colorLinearSrgb.v[0];
-      (param_3->colorLinearSrgb).v[1] = pGVar3[iVar4].colorLinearSrgb.v[1];
-      (param_3->colorLinearSrgb).v[2] = pGVar3[iVar4].colorLinearSrgb.v[2];
-      param_3->intensity = pGVar3[iVar4].intensity;
+      (light->colorLinearSrgb).v[0] = pGVar3[iVar4].colorLinearSrgb.v[0];
+      (light->colorLinearSrgb).v[1] = pGVar3[iVar4].colorLinearSrgb.v[1];
+      (light->colorLinearSrgb).v[2] = pGVar3[iVar4].colorLinearSrgb.v[2];
+      light->intensity = pGVar3[iVar4].intensity;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1748,7 +1761,7 @@ CG_RadiantLightAnim_UpdateColorAndIntensity
                        0x316,ASSERT_TYPE_ASSERT,"(gfxWorld)","%s");
   }
   if (CVar1 == COLOR_OFF) {
-    param_3->intensity = 0.0;
+    light->intensity = 0.0;
     return;
   }
   if (CVar1 == COLOR_COLOR) {
@@ -1756,20 +1769,20 @@ CG_RadiantLightAnim_UpdateColorAndIntensity
   }
   if (CVar1 == COLOR_COLOR_01) {
     GetGameColorAndIntensity
-              ((param_2->effect).color,(param_2->effect).intensity[0],&param_3->colorLinearSrgb,
-               &param_3->intensity);
+              ((anim->effect).color,(anim->effect).intensity[0],&light->colorLinearSrgb,
+               &light->intensity);
     return;
   }
   if (CVar1 == COLOR_COLOR_02) {
     GetGameColorAndIntensity
-              ((param_2->effect).color + 1,(param_2->effect).intensity[1],&param_3->colorLinearSrgb,
-               &param_3->intensity);
+              ((anim->effect).color + 1,(anim->effect).intensity[1],&light->colorLinearSrgb,
+               &light->intensity);
     return;
   }
   if (CVar1 != COLOR_TOGGLE) {
     if (CVar1 != COLOR_FLICKER) {
       if (CVar1 != COLOR_PULSE) {
-        fVar6 = fVar6 - param_2->activationTime;
+        fVar6 = fVar6 - anim->activationTime;
         local_70.v[0] = 1.0;
         local_88[0] = 1.0;
         local_70.v[1] = 0.0;
@@ -1777,110 +1790,106 @@ CG_RadiantLightAnim_UpdateColorAndIntensity
         GetGameColorAndIntensity(&local_70,1.0,&local_70,local_88);
         fVar6 = fmodf(fVar6,4.0);
         if (fVar6 < 2.0) {
-          (param_3->colorLinearSrgb).v[0] = local_70.v[0];
-          (param_3->colorLinearSrgb).v[1] = local_70.v[1];
-          (param_3->colorLinearSrgb).v[2] = local_70.v[2];
-          param_3->intensity = local_88[0];
+          (light->colorLinearSrgb).v[0] = local_70.v[0];
+          (light->colorLinearSrgb).v[1] = local_70.v[1];
+          (light->colorLinearSrgb).v[2] = local_70.v[2];
+          light->intensity = local_88[0];
           return;
         }
-        *(undefined8 *)&param_3->colorLinearSrgb = 0;
-        (param_3->colorLinearSrgb).v[2] = 0.0;
-        param_3->intensity = 0.0;
+        *(undefined8 *)&light->colorLinearSrgb = 0;
+        (light->colorLinearSrgb).v[2] = 0.0;
+        light->intensity = 0.0;
         return;
       }
       if (0.0 < fVar22) {
         return;
       }
-      iVar4 = param_2->phase;
+      iVar4 = anim->phase;
       if (iVar4 == 0) {
         GetGameColorAndIntensity
-                  ((param_2->effect).color,(param_2->effect).intensity[0],&param_3->colorLinearSrgb,
-                   &param_3->intensity);
-        fVar5 = G_flrand(param_2->wait_min[0],param_2->wait_max[0]);
-        param_2->waitTime = fVar5 + fVar22 + fVar6;
-        fVar6 = G_flrand(param_2->wait_min[1],param_2->wait_max[1]);
+                  ((anim->effect).color,(anim->effect).intensity[0],&light->colorLinearSrgb,
+                   &light->intensity);
+        fVar5 = G_flrand(anim->wait_min[0],anim->wait_max[0]);
+        anim->waitTime = fVar5 + fVar22 + fVar6;
+        fVar6 = G_flrand(anim->wait_min[1],anim->wait_max[1]);
         iVar4 = (int)(fVar6 * 10.0);
-        param_2->steps = iVar4;
-        param_2->phase = 1;
+        anim->steps = iVar4;
+        anim->phase = 1;
         if (1 < iVar4) {
           iVar4 = 1;
         }
-        param_2->step_i = iVar4;
+        anim->step_i = iVar4;
         return;
       }
       if (iVar4 == 1) {
-        fVar5 = (float)param_2->step_i * param_2->step_inc;
+        fVar5 = (float)anim->step_i * anim->step_inc;
         local_80.v[0] =
-             ((param_2->effect).color[1].v[0] - (param_2->effect).color[0].v[0]) * fVar5 +
-             (param_2->effect).color[0].v[0];
+             ((anim->effect).color[1].v[0] - (anim->effect).color[0].v[0]) * fVar5 +
+             (anim->effect).color[0].v[0];
         local_80.v[1] =
-             (*(float *)((longlong)(param_2->effect).color + 0x10) - (param_2->effect).color[0].v[1]
-             ) * fVar5 + (param_2->effect).color[0].v[1];
+             (*(float *)((longlong)(anim->effect).color + 0x10) - (anim->effect).color[0].v[1]) *
+             fVar5 + (anim->effect).color[0].v[1];
         local_80.v[2] =
-             (*(float *)((longlong)(param_2->effect).color + 0x14) - (param_2->effect).color[0].v[2]
-             ) * fVar5 + (param_2->effect).color[0].v[2];
-        auVar23 = vmaxss_avx(ZEXT416((uint)((param_2->effect).intensity[0] -
-                                           (float)param_2->step_i * param_2->intensity_inc)),auVar23
-                            );
-        GetGameColorAndIntensity
-                  (&local_80,auVar23._0_4_,&param_3->colorLinearSrgb,&param_3->intensity);
-        param_2->waitTime = fVar22 + fVar6 + 0.05;
-        if (param_2->step_i == param_2->steps) {
-          param_2->phase = 2;
+             (*(float *)((longlong)(anim->effect).color + 0x14) - (anim->effect).color[0].v[2]) *
+             fVar5 + (anim->effect).color[0].v[2];
+        auVar23 = vmaxss_avx(ZEXT416((uint)((anim->effect).intensity[0] -
+                                           (float)anim->step_i * anim->intensity_inc)),auVar23);
+        GetGameColorAndIntensity(&local_80,auVar23._0_4_,&light->colorLinearSrgb,&light->intensity);
+        anim->waitTime = fVar22 + fVar6 + 0.05;
+        if (anim->step_i == anim->steps) {
+          anim->phase = 2;
           return;
         }
-        iVar4 = param_2->step_i + 1;
+        iVar4 = anim->step_i + 1;
 LAB_1413fe657:
-        param_2->step_i = iVar4;
+        anim->step_i = iVar4;
         return;
       }
       if (iVar4 == 2) {
-        fVar5 = (float)param_2->step_i * param_2->step_inc;
+        fVar5 = (float)anim->step_i * anim->step_inc;
         local_80.v[0] =
-             ((param_2->effect).color[1].v[0] - (param_2->effect).color[0].v[0]) * fVar5 +
-             (param_2->effect).color[0].v[0];
+             ((anim->effect).color[1].v[0] - (anim->effect).color[0].v[0]) * fVar5 +
+             (anim->effect).color[0].v[0];
         local_80.v[1] =
-             (*(float *)((longlong)(param_2->effect).color + 0x10) - (param_2->effect).color[0].v[1]
-             ) * fVar5 + (param_2->effect).color[0].v[1];
+             (*(float *)((longlong)(anim->effect).color + 0x10) - (anim->effect).color[0].v[1]) *
+             fVar5 + (anim->effect).color[0].v[1];
         local_80.v[2] =
-             (*(float *)((longlong)(param_2->effect).color + 0x14) - (param_2->effect).color[0].v[2]
-             ) * fVar5 + (param_2->effect).color[0].v[2];
-        auVar23 = vmaxss_avx(ZEXT416((uint)((param_2->effect).intensity[0] -
-                                           (float)param_2->step_i * param_2->intensity_inc)),auVar23
-                            );
-        GetGameColorAndIntensity
-                  (&local_80,auVar23._0_4_,&param_3->colorLinearSrgb,&param_3->intensity);
-        param_2->waitTime = fVar22 + fVar6 + 0.05;
-        if (param_2->step_i != 1) {
-          iVar4 = param_2->step_i + -1;
+             (*(float *)((longlong)(anim->effect).color + 0x14) - (anim->effect).color[0].v[2]) *
+             fVar5 + (anim->effect).color[0].v[2];
+        auVar23 = vmaxss_avx(ZEXT416((uint)((anim->effect).intensity[0] -
+                                           (float)anim->step_i * anim->intensity_inc)),auVar23);
+        GetGameColorAndIntensity(&local_80,auVar23._0_4_,&light->colorLinearSrgb,&light->intensity);
+        anim->waitTime = fVar22 + fVar6 + 0.05;
+        if (anim->step_i != 1) {
+          iVar4 = anim->step_i + -1;
           goto LAB_1413fe657;
         }
         goto LAB_1413fe5af;
       }
-      uVar2 = (param_2->effect).isdefined;
+      uVar2 = (anim->effect).isdefined;
       if ((uVar2 & 1) == 0) {
         fVar5 = 1.0;
       }
       else {
-        fVar5 = (param_2->effect).speed_scale;
+        fVar5 = (anim->effect).speed_scale;
       }
       auVar21._0_4_ = 1.0 / fVar5;
       auVar21._4_12_ = SUB6012((undefined1  [60])0x0,0);
-      param_2->speed_scale = fVar5;
+      anim->speed_scale = fVar5;
       auVar23 = vmaxss_avx(auVar21,ZEXT416(0x40400000));
-      param_2->on_off_time = auVar23._0_4_;
+      anim->on_off_time = auVar23._0_4_;
       auVar23 = SUB6416(ZEXT464(0x3dcccccd),0);
       if (((byte)uVar2 & 6) == 2) {
 LAB_1413fe493:
         if ((uVar2 & 2) == 0) {
-          fVar5 = (param_2->effect).wait_max[0];
+          fVar5 = (anim->effect).wait_max[0];
         }
         else {
-          fVar5 = (param_2->effect).wait_min[0];
+          fVar5 = (anim->effect).wait_min[0];
         }
         auVar21 = vmaxss_avx(ZEXT416((uint)(auVar21._0_4_ * fVar5)),SUB6416(ZEXT464(0x3d4ccccd),0));
         fVar5 = auVar21._0_4_;
-        param_2->wait_min[0] = fVar5;
+        anim->wait_min[0] = fVar5;
       }
       else {
         if ((uVar2 & 2) == 0) {
@@ -1888,37 +1897,37 @@ LAB_1413fe493:
           fVar5 = 0.05;
         }
         else {
-          fVar5 = (param_2->effect).wait_min[0];
+          fVar5 = (anim->effect).wait_min[0];
         }
         auVar21 = vmaxss_avx(ZEXT416((uint)(fVar5 * auVar21._0_4_)),SUB6416(ZEXT464(0x3d4ccccd),0));
-        param_2->wait_min[0] = auVar21._0_4_;
-        if (((param_2->effect).isdefined & 4) == 0) {
-          auVar15._0_4_ = 0.5 / param_2->speed_scale;
+        anim->wait_min[0] = auVar21._0_4_;
+        if (((anim->effect).isdefined & 4) == 0) {
+          auVar15._0_4_ = 0.5 / anim->speed_scale;
           auVar15._4_12_ = SUB6012((undefined1  [60])0x0,0);
           auVar21 = vmaxss_avx(auVar15,auVar23);
           fVar5 = auVar21._0_4_;
         }
         else {
-          auVar14._0_4_ = (param_2->effect).wait_max[0] / param_2->speed_scale;
+          auVar14._0_4_ = (anim->effect).wait_max[0] / anim->speed_scale;
           auVar14._4_12_ = SUB6012((undefined1  [60])0x0,0);
           auVar21 = vmaxss_avx(auVar14,auVar23);
           fVar5 = auVar21._0_4_;
         }
       }
-      param_2->wait_max[0] = fVar5;
-      uVar2 = (param_2->effect).isdefined;
+      anim->wait_max[0] = fVar5;
+      uVar2 = (anim->effect).isdefined;
       if (((byte)uVar2 & 0x18) == 8) {
 LAB_1413fe51a:
         if ((uVar2 & 8) == 0) {
-          fVar5 = (param_2->effect).wait_max[1];
+          fVar5 = (anim->effect).wait_max[1];
         }
         else {
-          fVar5 = (param_2->effect).wait_min[1];
+          fVar5 = (anim->effect).wait_min[1];
         }
-        auVar23 = vmaxss_avx(ZEXT416((uint)(fVar5 / param_2->speed_scale)),
+        auVar23 = vmaxss_avx(ZEXT416((uint)(fVar5 / anim->speed_scale)),
                              SUB6416(ZEXT464(0x3d4ccccd),0));
         fVar5 = auVar23._0_4_;
-        param_2->wait_min[1] = fVar5;
+        anim->wait_min[1] = fVar5;
       }
       else {
         if ((uVar2 & 8) == 0) {
@@ -1926,86 +1935,85 @@ LAB_1413fe51a:
           auVar21 = SUB6416(ZEXT464(0x3e800000),0);
         }
         else {
-          auVar21 = ZEXT416((uint)(param_2->effect).wait_min[1]);
+          auVar21 = ZEXT416((uint)(anim->effect).wait_min[1]);
         }
-        auVar16._0_4_ = auVar21._0_4_ / param_2->speed_scale;
+        auVar16._0_4_ = auVar21._0_4_ / anim->speed_scale;
         auVar16._4_12_ = auVar21._4_12_;
         auVar21 = vmaxss_avx(auVar16,SUB6416(ZEXT464(0x3d4ccccd),0));
-        param_2->wait_min[1] = auVar21._0_4_;
-        if (((param_2->effect).isdefined & 0x10) == 0) {
-          auVar18._0_4_ = 0.75 / param_2->speed_scale;
+        anim->wait_min[1] = auVar21._0_4_;
+        if (((anim->effect).isdefined & 0x10) == 0) {
+          auVar18._0_4_ = 0.75 / anim->speed_scale;
           auVar18._4_12_ = SUB6012((undefined1  [60])0x0,0);
           auVar23 = vmaxss_avx(auVar18,auVar23);
           fVar5 = auVar23._0_4_;
         }
         else {
-          auVar17._0_4_ = (param_2->effect).wait_max[1] / param_2->speed_scale;
+          auVar17._0_4_ = (anim->effect).wait_max[1] / anim->speed_scale;
           auVar17._4_12_ = SUB6012((undefined1  [60])0x0,0);
           auVar23 = vmaxss_avx(auVar17,auVar23);
           fVar5 = auVar23._0_4_;
         }
       }
-      param_2->wait_max[1] = fVar5;
+      anim->wait_max[1] = fVar5;
       GetGameColorAndIntensity
-                ((param_2->effect).color,(param_2->effect).intensity[0],&param_3->colorLinearSrgb,
-                 &param_3->intensity);
-      iVar4 = (int)(param_2->wait_max[1] * 20.0);
+                ((anim->effect).color,(anim->effect).intensity[0],&light->colorLinearSrgb,
+                 &light->intensity);
+      iVar4 = (int)(anim->wait_max[1] * 20.0);
       fVar5 = 2.0 / (float)iVar4;
-      param_2->step_inc = fVar5;
-      param_2->steps = iVar4;
-      param_2->intensity_inc =
-           ((param_2->effect).intensity[0] - (param_2->effect).intensity[1]) * fVar5;
-      fVar5 = G_flrand(0.0,param_2->on_off_time);
-      param_2->waitTime = fVar5 + fVar22 + fVar6;
+      anim->step_inc = fVar5;
+      anim->steps = iVar4;
+      anim->intensity_inc = ((anim->effect).intensity[0] - (anim->effect).intensity[1]) * fVar5;
+      fVar5 = G_flrand(0.0,anim->on_off_time);
+      anim->waitTime = fVar5 + fVar22 + fVar6;
 LAB_1413fe5af:
-      param_2->phase = 0;
+      anim->phase = 0;
       return;
     }
     if (0.0 < fVar22) {
       return;
     }
-    if (param_2->phase == 0) {
+    if (anim->phase == 0) {
       GetGameColorAndIntensity
-                ((param_2->effect).color,(param_2->effect).intensity[0],&param_3->colorLinearSrgb,
-                 &param_3->intensity);
-      fVar5 = G_flrand(param_2->wait_min[0],param_2->wait_max[0]);
-      param_2->phase = 1;
-      param_2->waitTime = fVar5 + fVar22 + fVar6;
+                ((anim->effect).color,(anim->effect).intensity[0],&light->colorLinearSrgb,
+                 &light->intensity);
+      fVar5 = G_flrand(anim->wait_min[0],anim->wait_max[0]);
+      anim->phase = 1;
+      anim->waitTime = fVar5 + fVar22 + fVar6;
       return;
     }
-    if (param_2->phase == 1) {
+    if (anim->phase == 1) {
       GetGameColorAndIntensity
-                ((param_2->effect).color + 1,(param_2->effect).intensity[1],
-                 &param_3->colorLinearSrgb,&param_3->intensity);
-      fVar5 = G_flrand(param_2->wait_min[1],param_2->wait_max[1]);
-      param_2->phase = 0;
-      param_2->waitTime = fVar5 + fVar22 + fVar6;
+                ((anim->effect).color + 1,(anim->effect).intensity[1],&light->colorLinearSrgb,
+                 &light->intensity);
+      fVar5 = G_flrand(anim->wait_min[1],anim->wait_max[1]);
+      anim->phase = 0;
+      anim->waitTime = fVar5 + fVar22 + fVar6;
       return;
     }
-    uVar2 = (param_2->effect).isdefined;
+    uVar2 = (anim->effect).isdefined;
     if ((uVar2 & 1) == 0) {
       fVar5 = 1.0;
     }
     else {
-      fVar5 = (param_2->effect).speed_scale;
+      fVar5 = (anim->effect).speed_scale;
     }
     auVar20._0_4_ = 1.0 / fVar5;
     auVar20._4_12_ = SUB6012((undefined1  [60])0x0,0);
-    param_2->speed_scale = fVar5;
+    anim->speed_scale = fVar5;
     auVar23 = vmaxss_avx(auVar20,ZEXT416(0x3e800000));
-    param_2->on_off_time = auVar23._0_4_;
+    anim->on_off_time = auVar23._0_4_;
     auVar23 = SUB6416(ZEXT464(0x3dcccccd),0);
     if (((byte)uVar2 & 6) == 2) {
 LAB_1413fe25b:
       if ((uVar2 & 2) == 0) {
-        fVar5 = (param_2->effect).wait_max[0];
+        fVar5 = (anim->effect).wait_max[0];
       }
       else {
-        fVar5 = (param_2->effect).wait_min[0];
+        fVar5 = (anim->effect).wait_min[0];
       }
       auVar21 = vmaxss_avx(ZEXT416((uint)(auVar20._0_4_ * fVar5)),SUB6416(ZEXT464(0x3d4ccccd),0));
       fVar5 = auVar21._0_4_;
-      param_2->wait_min[0] = fVar5;
+      anim->wait_min[0] = fVar5;
     }
     else {
       if ((uVar2 & 2) == 0) {
@@ -2013,35 +2021,35 @@ LAB_1413fe25b:
         fVar5 = 0.05;
       }
       else {
-        fVar5 = (param_2->effect).wait_min[0];
+        fVar5 = (anim->effect).wait_min[0];
       }
       auVar21 = vmaxss_avx(ZEXT416((uint)(auVar20._0_4_ * fVar5)),SUB6416(ZEXT464(0x3d4ccccd),0));
-      param_2->wait_min[0] = auVar21._0_4_;
-      if (((param_2->effect).isdefined & 4) == 0) {
-        auVar21 = vmaxss_avx(ZEXT416((uint)(0.1 / param_2->speed_scale)),auVar23);
+      anim->wait_min[0] = auVar21._0_4_;
+      if (((anim->effect).isdefined & 4) == 0) {
+        auVar21 = vmaxss_avx(ZEXT416((uint)(0.1 / anim->speed_scale)),auVar23);
         fVar5 = auVar21._0_4_;
       }
       else {
-        auVar10._0_4_ = (param_2->effect).wait_max[0] / param_2->speed_scale;
+        auVar10._0_4_ = (anim->effect).wait_max[0] / anim->speed_scale;
         auVar10._4_12_ = SUB6012((undefined1  [60])0x0,0);
         auVar21 = vmaxss_avx(auVar10,auVar23);
         fVar5 = auVar21._0_4_;
       }
     }
-    param_2->wait_max[0] = fVar5;
-    uVar2 = (param_2->effect).isdefined;
+    anim->wait_max[0] = fVar5;
+    uVar2 = (anim->effect).isdefined;
     auVar21 = SUB6416(ZEXT464(0x3d4ccccd),0);
     if (((byte)uVar2 & 0x18) == 8) {
 LAB_1413fe2de:
       if ((uVar2 & 8) == 0) {
-        fVar5 = (param_2->effect).wait_max[1];
+        fVar5 = (anim->effect).wait_max[1];
       }
       else {
-        fVar5 = (param_2->effect).wait_min[1];
+        fVar5 = (anim->effect).wait_min[1];
       }
-      auVar23 = vmaxss_avx(ZEXT416((uint)(fVar5 / param_2->speed_scale)),auVar21);
+      auVar23 = vmaxss_avx(ZEXT416((uint)(fVar5 / anim->speed_scale)),auVar21);
       fVar5 = auVar23._0_4_;
-      param_2->wait_min[1] = fVar5;
+      anim->wait_min[1] = fVar5;
     }
     else {
       if ((uVar2 & 8) == 0) {
@@ -2049,80 +2057,80 @@ LAB_1413fe2de:
         if ((uVar2 & 0x10) != 0) goto LAB_1413fe2de;
       }
       else {
-        auVar15 = ZEXT416((uint)(param_2->effect).wait_min[1]);
+        auVar15 = ZEXT416((uint)(anim->effect).wait_min[1]);
       }
-      auVar11._0_4_ = auVar15._0_4_ / param_2->speed_scale;
+      auVar11._0_4_ = auVar15._0_4_ / anim->speed_scale;
       auVar11._4_12_ = auVar15._4_12_;
       auVar21 = vmaxss_avx(auVar11,auVar21);
-      param_2->wait_min[1] = auVar21._0_4_;
-      if (((param_2->effect).isdefined & 0x10) == 0) {
-        auVar13._0_4_ = 0.75 / param_2->speed_scale;
+      anim->wait_min[1] = auVar21._0_4_;
+      if (((anim->effect).isdefined & 0x10) == 0) {
+        auVar13._0_4_ = 0.75 / anim->speed_scale;
         auVar13._4_12_ = SUB6012((undefined1  [60])0x0,0);
         auVar23 = vmaxss_avx(auVar13,auVar23);
         fVar5 = auVar23._0_4_;
       }
       else {
-        auVar12._0_4_ = (param_2->effect).wait_max[1] / param_2->speed_scale;
+        auVar12._0_4_ = (anim->effect).wait_max[1] / anim->speed_scale;
         auVar12._4_12_ = SUB6012((undefined1  [60])0x0,0);
         auVar23 = vmaxss_avx(auVar12,auVar23);
         fVar5 = auVar23._0_4_;
       }
     }
-    param_2->wait_max[1] = fVar5;
+    anim->wait_max[1] = fVar5;
     GetGameColorAndIntensity
-              ((param_2->effect).color,(param_2->effect).intensity[0],&param_3->colorLinearSrgb,
-               &param_3->intensity);
-    fVar5 = G_flrand(0.0,param_2->on_off_time);
-    param_2->phase = 0;
-    param_2->waitTime = fVar5 + fVar22 + fVar6;
+              ((anim->effect).color,(anim->effect).intensity[0],&light->colorLinearSrgb,
+               &light->intensity);
+    fVar5 = G_flrand(0.0,anim->on_off_time);
+    anim->phase = 0;
+    anim->waitTime = fVar5 + fVar22 + fVar6;
     return;
   }
   if (0.0 < fVar22) {
     return;
   }
-  if (param_2->phase == 0) {
+  if (anim->phase == 0) {
     GetGameColorAndIntensity
-              ((param_2->effect).color,(param_2->effect).intensity[0],&param_3->colorLinearSrgb,
-               &param_3->intensity);
-    param_2->phase = 1;
-    auVar23 = vmaxss_avx(ZEXT416((uint)param_2->wait_min[0]),ZEXT416((uint)param_2->wait_max[0]));
-    param_2->waitTime = auVar23._0_4_ + fVar22 + fVar6;
+              ((anim->effect).color,(anim->effect).intensity[0],&light->colorLinearSrgb,
+               &light->intensity);
+    anim->phase = 1;
+    auVar23 = vmaxss_avx(ZEXT416((uint)anim->wait_min[0]),ZEXT416((uint)anim->wait_max[0]));
+    anim->waitTime = auVar23._0_4_ + fVar22 + fVar6;
     return;
   }
-  if (param_2->phase == 1) {
+  if (anim->phase == 1) {
     GetGameColorAndIntensity
-              ((param_2->effect).color + 1,(param_2->effect).intensity[1],&param_3->colorLinearSrgb,
-               &param_3->intensity);
-    fVar5 = param_2->wait_max[1];
-    param_2->phase = 0;
-    auVar23 = vmaxss_avx(ZEXT416((uint)fVar5),ZEXT416((uint)param_2->wait_min[1]));
-    param_2->waitTime = auVar23._0_4_ + fVar22 + fVar6;
+              ((anim->effect).color + 1,(anim->effect).intensity[1],&light->colorLinearSrgb,
+               &light->intensity);
+    fVar5 = anim->wait_max[1];
+    anim->phase = 0;
+    auVar23 = vmaxss_avx(ZEXT416((uint)fVar5),ZEXT416((uint)anim->wait_min[1]));
+    anim->waitTime = auVar23._0_4_ + fVar22 + fVar6;
     return;
   }
-  uVar2 = (param_2->effect).isdefined;
+  uVar2 = (anim->effect).isdefined;
   if ((uVar2 & 1) == 0) {
     fVar5 = 1.0;
   }
   else {
-    fVar5 = (param_2->effect).speed_scale;
+    fVar5 = (anim->effect).speed_scale;
   }
   auVar19._0_4_ = 1.0 / fVar5;
   auVar19._4_12_ = SUB6012((undefined1  [60])0x0,0);
-  param_2->speed_scale = fVar5;
+  anim->speed_scale = fVar5;
   auVar23 = vmaxss_avx(auVar19,ZEXT416(0x3e800000));
-  param_2->on_off_time = auVar23._0_4_;
+  anim->on_off_time = auVar23._0_4_;
   auVar23 = SUB6416(ZEXT464(0x40000000),0);
   if (((byte)uVar2 & 6) == 2) {
 LAB_1413fe05f:
     if ((uVar2 & 2) == 0) {
-      fVar5 = (param_2->effect).wait_max[0];
+      fVar5 = (anim->effect).wait_max[0];
     }
     else {
-      fVar5 = (param_2->effect).wait_min[0];
+      fVar5 = (anim->effect).wait_min[0];
     }
     auVar21 = vmaxss_avx(ZEXT416((uint)(auVar19._0_4_ * fVar5)),SUB6416(ZEXT464(0x3d4ccccd),0));
     fVar5 = auVar21._0_4_;
-    param_2->wait_min[0] = fVar5;
+    anim->wait_min[0] = fVar5;
   }
   else {
     if ((uVar2 & 2) == 0) {
@@ -2130,36 +2138,36 @@ LAB_1413fe05f:
       fVar5 = 2.0;
     }
     else {
-      fVar5 = (param_2->effect).wait_min[0];
+      fVar5 = (anim->effect).wait_min[0];
     }
     auVar15 = SUB6416(ZEXT464(0x3d4ccccd),0);
     auVar21 = vmaxss_avx(ZEXT416((uint)(auVar19._0_4_ * fVar5)),auVar15);
-    param_2->wait_min[0] = auVar21._0_4_;
-    if (((param_2->effect).isdefined & 4) == 0) {
-      auVar21 = vmaxss_avx(ZEXT416((uint)(2.0 / param_2->speed_scale)),auVar15);
+    anim->wait_min[0] = auVar21._0_4_;
+    if (((anim->effect).isdefined & 4) == 0) {
+      auVar21 = vmaxss_avx(ZEXT416((uint)(2.0 / anim->speed_scale)),auVar15);
       fVar5 = auVar21._0_4_;
     }
     else {
-      auVar7._0_4_ = (param_2->effect).wait_max[0] / param_2->speed_scale;
+      auVar7._0_4_ = (anim->effect).wait_max[0] / anim->speed_scale;
       auVar7._4_12_ = SUB6012((undefined1  [60])0x0,0);
       auVar21 = vmaxss_avx(auVar7,auVar15);
       fVar5 = auVar21._0_4_;
     }
   }
-  param_2->wait_max[0] = fVar5;
-  uVar2 = (param_2->effect).isdefined;
+  anim->wait_max[0] = fVar5;
+  uVar2 = (anim->effect).isdefined;
   auVar21 = SUB6416(ZEXT464(0x3d4ccccd),0);
   if (((byte)uVar2 & 0x18) == 8) {
 LAB_1413fe0cf:
     if ((uVar2 & 8) == 0) {
-      fVar5 = (param_2->effect).wait_max[1];
+      fVar5 = (anim->effect).wait_max[1];
     }
     else {
-      fVar5 = (param_2->effect).wait_min[1];
+      fVar5 = (anim->effect).wait_min[1];
     }
-    auVar23 = vmaxss_avx(ZEXT416((uint)(fVar5 / param_2->speed_scale)),auVar21);
+    auVar23 = vmaxss_avx(ZEXT416((uint)(fVar5 / anim->speed_scale)),auVar21);
     fVar5 = auVar23._0_4_;
-    param_2->wait_min[1] = fVar5;
+    anim->wait_min[1] = fVar5;
   }
   else {
     if ((uVar2 & 8) == 0) {
@@ -2167,27 +2175,27 @@ LAB_1413fe0cf:
       if ((uVar2 & 0x10) != 0) goto LAB_1413fe0cf;
     }
     else {
-      auVar15 = ZEXT416((uint)(param_2->effect).wait_min[1]);
+      auVar15 = ZEXT416((uint)(anim->effect).wait_min[1]);
     }
-    auVar8._0_4_ = auVar15._0_4_ / param_2->speed_scale;
+    auVar8._0_4_ = auVar15._0_4_ / anim->speed_scale;
     auVar8._4_12_ = auVar15._4_12_;
     auVar15 = vmaxss_avx(auVar8,auVar21);
-    param_2->wait_min[1] = auVar15._0_4_;
-    if (((param_2->effect).isdefined & 0x10) != 0) {
-      auVar23 = ZEXT416((uint)(param_2->effect).wait_max[1]);
+    anim->wait_min[1] = auVar15._0_4_;
+    if (((anim->effect).isdefined & 0x10) != 0) {
+      auVar23 = ZEXT416((uint)(anim->effect).wait_max[1]);
     }
-    auVar9._0_4_ = auVar23._0_4_ / param_2->speed_scale;
+    auVar9._0_4_ = auVar23._0_4_ / anim->speed_scale;
     auVar9._4_12_ = auVar23._4_12_;
     auVar23 = vmaxss_avx(auVar9,auVar21);
     fVar5 = auVar23._0_4_;
   }
-  param_2->wait_max[1] = fVar5;
+  anim->wait_max[1] = fVar5;
   GetGameColorAndIntensity
-            ((param_2->effect).color,(param_2->effect).intensity[0],&param_3->colorLinearSrgb,
-             &param_3->intensity);
-  fVar5 = G_flrand(0.0,param_2->on_off_time);
-  param_2->phase = 0;
-  param_2->waitTime = fVar5 + fVar22 + fVar6;
+            ((anim->effect).color,(anim->effect).intensity[0],&light->colorLinearSrgb,
+             &light->intensity);
+  fVar5 = G_flrand(0.0,anim->on_off_time);
+  anim->phase = 0;
+  anim->waitTime = fVar5 + fVar22 + fVar6;
   return;
 }
 
@@ -2221,49 +2229,49 @@ LAB_1413fe0cf:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-void __cdecl CG_RadiantLightAnim_Update(cg_t *param_1,int param_2)
+void __cdecl CG_RadiantLightAnim_Update(cg_t *cgameGlob,int radiantLightIndex)
 
 {
-  GfxLight *pGVar1;
-  RadiantLightAnim *pRVar2;
-  int iVar3;
-  GfxLight *pGVar4;
-  GfxWorld *pGVar5;
+  GfxLight *light;
+  RadiantLightAnim *anim;
+  int iVar1;
+  GfxLight *pGVar2;
+  GfxWorld *pGVar3;
   
-  pGVar5 = rgp.world;
-  if (param_2 < 0) {
+  pGVar3 = rgp.world;
+  if (radiantLightIndex < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote_lighting.cpp",
                        0x3fe,ASSERT_TYPE_ASSERT,"(radiantLightIndex >= 0)","%s");
   }
-  if (param_2 < (int)(param_1->refdef).radiantLiveLightCount) {
-    pGVar1 = (param_1->refdef).radiantLiveLights + param_2;
-    pRVar2 = (param_1->refdef).radiantLiveLightsAnim + param_2;
-    if (pRVar2->isGameEntity != 0) {
+  if (radiantLightIndex < (int)(cgameGlob->refdef).radiantLiveLightCount) {
+    light = (cgameGlob->refdef).radiantLiveLights + radiantLightIndex;
+    anim = (cgameGlob->refdef).radiantLiveLightsAnim + radiantLightIndex;
+    if (anim->isGameEntity != 0) {
       if (rgp.world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote_lighting.cpp"
                            ,0x40b,ASSERT_TYPE_ASSERT,"(gfxWorld)","%s");
       }
-      CG_RadiantLightAnim_UpdateColorAndIntensity(param_1,pRVar2,pGVar1);
-      if (((pRVar2->effect).positionMode == POSITION_FROM_SCRIPT) &&
-         (pRVar2->compiledLightIndex != -1)) {
-        if (pGVar5 == (GfxWorld *)0x0) {
+      CG_RadiantLightAnim_UpdateColorAndIntensity(cgameGlob,anim,light);
+      if (((anim->effect).positionMode == POSITION_FROM_SCRIPT) && (anim->compiledLightIndex != -1))
+      {
+        if (pGVar3 == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote_lighting.cpp"
                              ,0x3ec,ASSERT_TYPE_ASSERT,"(gfxWorld)","%s");
         }
-        iVar3 = pRVar2->compiledLightIndex;
-        pGVar4 = pGVar5->primaryLights;
-        (pGVar1->origin).v[0] = pGVar4[iVar3].origin.v[0];
-        (pGVar1->origin).v[1] = pGVar4[iVar3].origin.v[1];
-        (pGVar1->origin).v[2] = pGVar4[iVar3].origin.v[2];
-        (pGVar1->dir).v[0] = pGVar4[iVar3].dir.v[0];
-        (pGVar1->dir).v[1] = pGVar4[iVar3].dir.v[1];
-        (pGVar1->dir).v[2] = pGVar4[iVar3].dir.v[2];
-        (pGVar1->up).v[0] = pGVar4[iVar3].up.v[0];
-        (pGVar1->up).v[1] = pGVar4[iVar3].up.v[1];
-        (pGVar1->up).v[2] = pGVar4[iVar3].up.v[2];
+        iVar1 = anim->compiledLightIndex;
+        pGVar2 = pGVar3->primaryLights;
+        (light->origin).v[0] = pGVar2[iVar1].origin.v[0];
+        (light->origin).v[1] = pGVar2[iVar1].origin.v[1];
+        (light->origin).v[2] = pGVar2[iVar1].origin.v[2];
+        (light->dir).v[0] = pGVar2[iVar1].dir.v[0];
+        (light->dir).v[1] = pGVar2[iVar1].dir.v[1];
+        (light->dir).v[2] = pGVar2[iVar1].dir.v[2];
+        (light->up).v[0] = pGVar2[iVar1].up.v[0];
+        (light->up).v[1] = pGVar2[iVar1].up.v[1];
+        (light->up).v[2] = pGVar2[iVar1].up.v[2];
       }
     }
     return;
@@ -2307,20 +2315,20 @@ void __cdecl CG_UpdateRadiantLightEffects(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  cg_t *pcVar3;
-  uint uVar4;
+  LocalClientNum_t localClientNum;
+  cg_t *cgameGlob;
+  uint radiantLightIndex;
   
-  LVar2 = ClStatic::GetFirstActiveGameLocalClient(&cls);
-  bVar1 = CL_IsLocalClientConnectedToAnyServer(LVar2);
+  localClientNum = ClStatic::GetFirstActiveGameLocalClient(&cls);
+  bVar1 = CL_IsLocalClientConnectedToAnyServer(localClientNum);
   if (bVar1) {
-    pcVar3 = CG_GetLocalClientGlobals(LVar2);
-    uVar4 = 0;
-    if ((pcVar3->refdef).radiantLiveLightCount != 0) {
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+    radiantLightIndex = 0;
+    if ((cgameGlob->refdef).radiantLiveLightCount != 0) {
       do {
-        CG_RadiantLightAnim_Update(pcVar3,uVar4);
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < (pcVar3->refdef).radiantLiveLightCount);
+        CG_RadiantLightAnim_Update(cgameGlob,radiantLightIndex);
+        radiantLightIndex = radiantLightIndex + 1;
+      } while (radiantLightIndex < (cgameGlob->refdef).radiantLiveLightCount);
     }
   }
   return;

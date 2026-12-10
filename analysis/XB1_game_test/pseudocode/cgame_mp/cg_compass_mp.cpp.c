@@ -20,7 +20,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgSoundSystemMP * __cdecl CgSoundSystemMP::GetSoundSystemMP(LocalClientNum_t param_1)
+CgSoundSystemMP * __cdecl CgSoundSystemMP::GetSoundSystemMP(LocalClientNum_t localClientNum)
 
 {
   if (CgSoundSystem::ms_allocatedType != MP) {
@@ -30,58 +30,58 @@ CgSoundSystemMP * __cdecl CgSoundSystemMP::GetSoundSystemMP(LocalClientNum_t par
                        "%s\n\tTrying to access the sound system for localClientNum %d but the sound system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)CgSoundSystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgSoundSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xbf,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgSoundSystem::ms_soundSystemArray[(int)param_1] == (CgSoundSystem *)0x0) {
+  if (CgSoundSystem::ms_soundSystemArray[(int)localClientNum] == (CgSoundSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xc0,
                        ASSERT_TYPE_ASSERT,"(ms_soundSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated sound system for localClientNum %d\n");
   }
-  return (CgSoundSystemMP *)CgSoundSystem::ms_soundSystemArray[(int)param_1];
+  return (CgSoundSystemMP *)CgSoundSystem::ms_soundSystemArray[(int)localClientNum];
 }
 
 
 // 141E6D320  Sys_CreateReadWriteLock  (qcommon/threads_rwlock.h:116)
 
-void __cdecl Sys_CreateReadWriteLock(RWLock *param_1)
+void __cdecl Sys_CreateReadWriteLock(RWLock *lock)
 
 {
-  if (param_1 == (RWLock *)0x0) {
+  if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x75,
                        ASSERT_TYPE_ASSERT,"(lock)","%s");
   }
-  InitializeSRWLock((PSRWLOCK)param_1);
-  param_1->initialized = 0xabcd1234;
-  param_1->acquireLock = 0;
-  param_1->writeThreadId = 0;
+  InitializeSRWLock((PSRWLOCK)lock);
+  lock->initialized = 0xabcd1234;
+  lock->acquireLock = 0;
+  lock->writeThreadId = 0;
   return;
 }
 
 
 // 141E6D1D0  Sys_CloseReadWriteLock  (qcommon/threads_rwlock.h:131)
 
-void __cdecl Sys_CloseReadWriteLock(RWLock *param_1)
+void __cdecl Sys_CloseReadWriteLock(RWLock *lock)
 
 {
-  if (param_1 == (RWLock *)0x0) {
+  if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x84,
                        ASSERT_TYPE_ASSERT,"(lock)","%s");
   }
-  param_1->initialized = 0;
-  if (param_1->acquireLock != 0) {
+  lock->initialized = 0;
+  if (lock->acquireLock != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x8a,
                        ASSERT_TYPE_ASSERT,"( lock->acquireLock ) == ( 0 )","%s == %s\n\t%i, %i");
   }
-  if (param_1->writeThreadId != 0) {
+  if (lock->writeThreadId != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x8b,
                        ASSERT_TYPE_ASSERT,"( lock->writeThreadId ) == ( INVALID_THREAD_ID )",
@@ -93,18 +93,18 @@ void __cdecl Sys_CloseReadWriteLock(RWLock *param_1)
 
 // 141E6D150  Sys_AcquireReadLock  (qcommon/threads_rwlock.h:145)
 
-void __cdecl Sys_AcquireReadLock(RWLock *param_1)
+void __cdecl Sys_AcquireReadLock(RWLock *lock)
 
 {
-  if (param_1 == (RWLock *)0x0) {
+  if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x92,
                        ASSERT_TYPE_ASSERT,"(lock)","%s");
   }
-  Sys_CheckAcquireLock(param_1);
+  Sys_CheckAcquireLock(lock);
                     /* WARNING: Could not recover jumptable at 0x000141e6d1a6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  AcquireSRWLockShared((PSRWLOCK)param_1);
+  AcquireSRWLockShared((PSRWLOCK)lock);
   return;
 }
 
@@ -112,27 +112,27 @@ void __cdecl Sys_AcquireReadLock(RWLock *param_1)
 // 141E55340  CompassActor_GetLastPosValue  (cgame/cg_compass.h:168)
 // global s_aab_get_pointer_lastpos 147f9f088 HighGlobal uint (4)
 
-void __cdecl CompassActor_GetLastPosValue(CompassActor *param_1,vec3_t *param_2)
+void __cdecl CompassActor_GetLastPosValue(CompassActor *actor,vec3_t *pos)
 
 {
   code *UNRECOVERED_JUMPTABLE;
   
-  if (param_1 == (CompassActor *)0x0) {
+  if (actor == (CompassActor *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0xa9,
                        ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
-  if ((param_1->lastPos).Get_lastPos == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+  if ((actor->lastPos).Get_lastPos == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0xb1,
                        ASSERT_TYPE_ASSERT,"(actor->lastPos.Get_lastPos)","%s");
   }
   UNRECOVERED_JUMPTABLE =
-       (code *)((ulonglong)&param_1->lastPos ^ (ulonglong)s_aab_get_pointer_lastpos ^
-               (ulonglong)(param_1->lastPos).Get_lastPos);
+       (code *)((ulonglong)&actor->lastPos ^ (ulonglong)s_aab_get_pointer_lastpos ^
+               (ulonglong)(actor->lastPos).Get_lastPos);
                     /* WARNING: Could not recover jumptable at 0x000141e553f1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*UNRECOVERED_JUMPTABLE)(&(param_1->lastPos).lastPos,param_2,UNRECOVERED_JUMPTABLE);
+  (*UNRECOVERED_JUMPTABLE)(&(actor->lastPos).lastPos,pos,UNRECOVERED_JUMPTABLE);
   return;
 }
 
@@ -144,7 +144,7 @@ void __cdecl CompassActor_GetLastPosValue(CompassActor *param_1,vec3_t *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 CgSoundSystemMP * __cdecl
-CgSoundSystem::GetSoundSystemCommon<CgSoundSystemMP>(LocalClientNum_t param_1)
+CgSoundSystem::GetSoundSystemCommon<CgSoundSystemMP>(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType != MP) {
@@ -154,20 +154,20 @@ CgSoundSystem::GetSoundSystemCommon<CgSoundSystemMP>(LocalClientNum_t param_1)
                        "%s\n\tTrying to access the sound system for localClientNum %d but the sound system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xbf,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_soundSystemArray[(int)param_1] == (CgSoundSystem *)0x0) {
+  if (ms_soundSystemArray[(int)localClientNum] == (CgSoundSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xc0,
                        ASSERT_TYPE_ASSERT,"(ms_soundSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated sound system for localClientNum %d\n");
   }
-  return (CgSoundSystemMP *)ms_soundSystemArray[(int)param_1];
+  return (CgSoundSystemMP *)ms_soundSystemArray[(int)localClientNum];
 }
 
 
@@ -177,10 +177,10 @@ CgSoundSystem::GetSoundSystemCommon<CgSoundSystemMP>(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl CgCompassSystemMP::SetDebugCamSelectedIndex(int param_1)
+void __cdecl CgCompassSystemMP::SetDebugCamSelectedIndex(int debugCamSelectedIndex)
 
 {
-  staticMLGCameras.m_debugCamSelectedIndex = param_1;
+  staticMLGCameras.m_debugCamSelectedIndex = debugCamSelectedIndex;
   return;
 }
 
@@ -188,27 +188,27 @@ void __cdecl CgCompassSystemMP::SetDebugCamSelectedIndex(int param_1)
 // 141E55590  CompassActor_SetLastPosValue  (cgame/cg_compass.h:196)
 // global s_aab_set_pointer_lastpos 147f9f084 HighGlobal uint (4)
 
-void __cdecl CompassActor_SetLastPosValue(CompassActor *param_1,vec3_t *param_2)
+void __cdecl CompassActor_SetLastPosValue(CompassActor *actor,vec3_t *pos)
 
 {
   code *UNRECOVERED_JUMPTABLE;
   
-  if (param_1 == (CompassActor *)0x0) {
+  if (actor == (CompassActor *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0xc5,
                        ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
-  if ((param_1->lastPos).Set_lastPos == (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) {
+  if ((actor->lastPos).Set_lastPos == (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0xcd,
                        ASSERT_TYPE_ASSERT,"(actor->lastPos.Set_lastPos)","%s");
   }
   UNRECOVERED_JUMPTABLE =
-       (code *)((ulonglong)&(param_1->lastPos).Get_lastPos ^ (ulonglong)s_aab_set_pointer_lastpos ^
-               (ulonglong)(param_1->lastPos).Set_lastPos);
+       (code *)((ulonglong)&(actor->lastPos).Get_lastPos ^ (ulonglong)s_aab_set_pointer_lastpos ^
+               (ulonglong)(actor->lastPos).Set_lastPos);
                     /* WARNING: Could not recover jumptable at 0x000141e55641. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*UNRECOVERED_JUMPTABLE)(param_2,&(param_1->lastPos).lastPos,UNRECOVERED_JUMPTABLE);
+  (*UNRECOVERED_JUMPTABLE)(pos,&(actor->lastPos).lastPos,UNRECOVERED_JUMPTABLE);
   return;
 }
 
@@ -246,7 +246,7 @@ CompassDecoyActorMP * __thiscall CompassDecoyActorMP::CompassDecoyActorMP(Compas
 // global auVar2 register:00001280 HighGlobal undefined4 (4)
 // global auVar3 register:000012c0 HighGlobal undefined4 (4)
 // global enemyColors 147fa8a10 HighGlobal undefined4 (4)
-// global auVar13 register:00001280 HighGlobal undefined4 (4)
+// global auVar11 register:00001280 HighGlobal undefined4 (4)
 
 /* WARNING: Enum "MaterialTechniqueType": Some values do not have unique names */
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
@@ -262,15 +262,15 @@ void __thiscall CgCompassSystemMP::InitCompassColors(CgCompassSystemMP *this)
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   bool bVar4;
-  int iVar5;
+  int controllerIndex;
+  uint uVar5;
   uint uVar6;
   uint uVar7;
   uint uVar8;
-  uint uVar9;
-  DDLContext *pDVar10;
-  DDLState *pDVar11;
-  float *pfVar12;
-  undefined1 auVar13 [16];
+  DDLContext *ddlContext;
+  DDLState *pDVar9;
+  float *pfVar10;
+  undefined1 auVar11 [16];
   float local_res10 [2];
   float local_res18 [2];
   float local_res20 [2];
@@ -291,8 +291,8 @@ void __thiscall CgCompassSystemMP::InitCompassColors(CgCompassSystemMP *this)
   if (!bVar4) {
     bVar4 = Com_FrontEnd_IsInFrontEnd();
     if (!bVar4) {
-      iVar5 = CL_Mgr_GetControllerFromClient((LocalClientNum_t)this->_padding_);
-      bVar4 = GamerProfile_IsProfileLoggedIn(iVar5);
+      controllerIndex = CL_Mgr_GetControllerFromClient((LocalClientNum_t)this->_padding_);
+      bVar4 = GamerProfile_IsProfileLoggedIn(controllerIndex);
       if (!bVar4) {
         Com_PrintError(0xd,
                        "Attempting to InitCompassColors without a profile logged in.  Aborting.\n");
@@ -307,87 +307,87 @@ void __thiscall CgCompassSystemMP::InitCompassColors(CgCompassSystemMP *this)
       LUI_COD_GetSwatchRGBColor((LocalClientNum_t)this->_padding_,"HUD.contested",&contestColor.xyz)
       ;
       LUI_COD_GetSwatchRGBColor((LocalClientNum_t)this->_padding_,"HUD.you",&playerColors[0].xyz);
-      pDVar10 = GamerProfile_GetDDLContext(iVar5,MLG_SETTINGS);
-      pDVar11 = DDL_GetRootState(local_70,pDVar10->def);
-      local_90[0] = pDVar11->isValid;
-      local_90._1_3_ = *(undefined3 *)&pDVar11->field_0x1;
-      local_90._4_4_ = pDVar11->offset;
-      local_90._8_4_ = pDVar11->arrayIndex;
-      local_90._12_4_ = *(undefined4 *)&pDVar11->field_0xc;
-      auStack_80._0_8_ = pDVar11->member;
-      auStack_80._8_8_ = pDVar11->ddlDef;
+      ddlContext = GamerProfile_GetDDLContext(controllerIndex,MLG_SETTINGS);
+      pDVar9 = DDL_GetRootState(local_70,ddlContext->def);
+      local_90[0] = pDVar9->isValid;
+      local_90._1_3_ = *(undefined3 *)&pDVar9->field_0x1;
+      local_90._4_4_ = pDVar9->offset;
+      local_90._8_4_ = pDVar9->arrayIndex;
+      local_90._12_4_ = *(undefined4 *)&pDVar9->field_0xc;
+      auStack_80._0_8_ = pDVar9->member;
+      auStack_80._8_8_ = pDVar9->ddlDef;
       DDL_MoveToName((DDLState *)local_90,(DDLState *)local_b0,"shoutcaster_fe_team_identity");
-      uVar6 = DDL_GetUInt((DDLState *)local_b0,pDVar10);
-      bVar4 = uVar6 == 1;
+      uVar5 = DDL_GetUInt((DDLState *)local_b0,ddlContext);
+      bVar4 = uVar5 == 1;
       this->m_isUsingCustomCodCasterColor = bVar4;
       this->m_isUsingCustomCodCasterFriendlyColor = bVar4;
       this->m_isUsingCustomCodCasterEnemyColor = bVar4;
       DDL_MoveToName((DDLState *)local_90,(DDLState *)local_b0,"shoutcaster_fe_team1_color");
-      uVar6 = DDL_GetUInt((DDLState *)local_b0,pDVar10);
+      uVar5 = DDL_GetUInt((DDLState *)local_b0,ddlContext);
       DDL_MoveToName((DDLState *)local_90,(DDLState *)local_b0,
                      "shoutcaster_fe_team1_secondary_color");
-      uVar7 = DDL_GetUInt((DDLState *)local_b0,pDVar10);
+      uVar6 = DDL_GetUInt((DDLState *)local_b0,ddlContext);
       DDL_MoveToName((DDLState *)local_90,(DDLState *)local_b0,"shoutcaster_fe_team2_color");
-      uVar8 = DDL_GetUInt((DDLState *)local_b0,pDVar10);
+      uVar7 = DDL_GetUInt((DDLState *)local_b0,ddlContext);
       DDL_MoveToName((DDLState *)local_90,(DDLState *)local_b0,
                      "shoutcaster_fe_team2_secondary_color");
-      uVar9 = DDL_GetUInt((DDLState *)local_b0,pDVar10);
+      uVar8 = DDL_GetUInt((DDLState *)local_b0,ddlContext);
       local_res18[0] = 1.0;
-      auVar13 = SUB6416(ZEXT464(0x3f800000),0);
-      auVar1 = vminss_avx(ZEXT416((uint)((float)friendlyColors[0]._0_4_ + 0.2)),auVar13);
+      auVar11 = SUB6416(ZEXT464(0x3f800000),0);
+      auVar1 = vminss_avx(ZEXT416((uint)((float)friendlyColors[0]._0_4_ + 0.2)),auVar11);
       friendlyColors[5]._0_4_ = auVar1._0_4_;
       local_res10[0] = (float)friendlyColors[0]._4_4_ + 0.2;
-      pfVar12 = local_res10;
+      pfVar10 = local_res10;
       if (1.0 <= (float)friendlyColors[0]._4_4_ + 0.2) {
-        pfVar12 = local_res18;
+        pfVar10 = local_res18;
       }
       local_b8[0] = 1.0;
-      friendlyColors[5]._4_4_ = *pfVar12;
-      pfVar12 = local_res20;
+      friendlyColors[5]._4_4_ = *pfVar10;
+      pfVar10 = local_res20;
       if (1.0 <= (float)friendlyColors[0]._8_4_ + 0.2) {
-        pfVar12 = local_b8;
+        pfVar10 = local_b8;
       }
-      friendlyColors[5]._8_4_ = *pfVar12;
-      friendlyColors[1]._0_4_ = (float)(uVar6 >> 0x10 & 0xff) * 0.003921569;
-      friendlyColors[1]._4_4_ = (float)(uVar6 >> 8 & 0xff) * 0.003921569;
-      auVar1 = vminss_avx(ZEXT416((uint)((float)friendlyColors[1]._0_4_ + 0.2)),auVar13);
-      friendlyColors[1]._8_4_ = (float)(uVar6 & 0xff) * 0.003921569;
-      auVar2 = vminss_avx(ZEXT416((uint)((float)friendlyColors[1]._8_4_ + 0.2)),auVar13);
-      auVar3 = vminss_avx(ZEXT416((uint)((float)friendlyColors[1]._4_4_ + 0.2)),auVar13);
+      friendlyColors[5]._8_4_ = *pfVar10;
+      friendlyColors[1]._0_4_ = (float)(uVar5 >> 0x10 & 0xff) * 0.003921569;
+      friendlyColors[1]._4_4_ = (float)(uVar5 >> 8 & 0xff) * 0.003921569;
+      auVar1 = vminss_avx(ZEXT416((uint)((float)friendlyColors[1]._0_4_ + 0.2)),auVar11);
+      friendlyColors[1]._8_4_ = (float)(uVar5 & 0xff) * 0.003921569;
+      auVar2 = vminss_avx(ZEXT416((uint)((float)friendlyColors[1]._8_4_ + 0.2)),auVar11);
+      auVar3 = vminss_avx(ZEXT416((uint)((float)friendlyColors[1]._4_4_ + 0.2)),auVar11);
       friendlyColors[3]._8_4_ = auVar2._0_4_;
       friendlyColors[3]._0_4_ = auVar1._0_4_;
       friendlyColors[3]._4_4_ = auVar3._0_4_;
-      friendlyColors[2]._0_4_ = (float)(uVar7 >> 0x10 & 0xff) * 0.003921569;
-      friendlyColors[2]._4_4_ = (float)(uVar7 >> 8 & 0xff) * 0.003921569;
-      friendlyColors[2]._8_4_ = (float)(uVar7 & 0xff) * 0.003921569;
-      auVar1 = vminss_avx(ZEXT416((uint)((float)friendlyColors[2]._0_4_ + 0.2)),auVar13);
-      auVar2 = vminss_avx(ZEXT416((uint)((float)friendlyColors[2]._8_4_ + 0.2)),auVar13);
+      friendlyColors[2]._0_4_ = (float)(uVar6 >> 0x10 & 0xff) * 0.003921569;
+      friendlyColors[2]._4_4_ = (float)(uVar6 >> 8 & 0xff) * 0.003921569;
+      friendlyColors[2]._8_4_ = (float)(uVar6 & 0xff) * 0.003921569;
+      auVar1 = vminss_avx(ZEXT416((uint)((float)friendlyColors[2]._0_4_ + 0.2)),auVar11);
+      auVar2 = vminss_avx(ZEXT416((uint)((float)friendlyColors[2]._8_4_ + 0.2)),auVar11);
       friendlyColors[4]._8_4_ = auVar2._0_4_;
-      auVar2 = vminss_avx(ZEXT416((uint)((float)friendlyColors[2]._4_4_ + 0.2)),auVar13);
-      auVar3 = vminss_avx(ZEXT416((uint)((float)enemyColors[0]._0_4_ + 0.2)),auVar13);
+      auVar2 = vminss_avx(ZEXT416((uint)((float)friendlyColors[2]._4_4_ + 0.2)),auVar11);
+      auVar3 = vminss_avx(ZEXT416((uint)((float)enemyColors[0]._0_4_ + 0.2)),auVar11);
       enemyColors[5]._0_4_ = auVar3._0_4_;
-      auVar3 = vminss_avx(ZEXT416((uint)((float)enemyColors[0]._4_4_ + 0.2)),auVar13);
+      auVar3 = vminss_avx(ZEXT416((uint)((float)enemyColors[0]._4_4_ + 0.2)),auVar11);
       friendlyColors[4]._0_4_ = auVar1._0_4_;
       friendlyColors[4]._4_4_ = auVar2._0_4_;
-      enemyColors[1]._0_4_ = (float)(uVar8 >> 0x10 & 0xff) * 0.003921569;
+      enemyColors[1]._0_4_ = (float)(uVar7 >> 0x10 & 0xff) * 0.003921569;
       enemyColors[5]._4_4_ = auVar3._0_4_;
-      auVar1 = vminss_avx(ZEXT416((uint)((float)enemyColors[0]._8_4_ + 0.2)),auVar13);
+      auVar1 = vminss_avx(ZEXT416((uint)((float)enemyColors[0]._8_4_ + 0.2)),auVar11);
       enemyColors[5]._8_4_ = auVar1._0_4_;
-      enemyColors[1]._4_4_ = (float)(uVar8 >> 8 & 0xff) * 0.003921569;
-      auVar1 = vminss_avx(ZEXT416((uint)((float)enemyColors[1]._0_4_ + 0.2)),auVar13);
-      enemyColors[1]._8_4_ = (float)(uVar8 & 0xff) * 0.003921569;
-      auVar2 = vminss_avx(ZEXT416((uint)((float)enemyColors[1]._8_4_ + 0.2)),auVar13);
-      auVar3 = vminss_avx(ZEXT416((uint)((float)enemyColors[1]._4_4_ + 0.2)),auVar13);
+      enemyColors[1]._4_4_ = (float)(uVar7 >> 8 & 0xff) * 0.003921569;
+      auVar1 = vminss_avx(ZEXT416((uint)((float)enemyColors[1]._0_4_ + 0.2)),auVar11);
+      enemyColors[1]._8_4_ = (float)(uVar7 & 0xff) * 0.003921569;
+      auVar2 = vminss_avx(ZEXT416((uint)((float)enemyColors[1]._8_4_ + 0.2)),auVar11);
+      auVar3 = vminss_avx(ZEXT416((uint)((float)enemyColors[1]._4_4_ + 0.2)),auVar11);
       enemyColors[3]._0_4_ = auVar1._0_4_;
       enemyColors[3]._4_4_ = auVar3._0_4_;
       enemyColors[3]._8_4_ = auVar2._0_4_;
-      enemyColors[2]._0_4_ = (float)(uVar9 >> 0x10 & 0xff) * 0.003921569;
-      enemyColors[2]._4_4_ = (float)(uVar9 >> 8 & 0xff) * 0.003921569;
-      enemyColors[2]._8_4_ = (float)(uVar9 & 0xff) * 0.003921569;
-      auVar1 = vminss_avx(ZEXT416((uint)((float)enemyColors[2]._0_4_ + 0.2)),auVar13);
-      auVar2 = vminss_avx(ZEXT416((uint)((float)enemyColors[2]._4_4_ + 0.2)),auVar13);
-      auVar13 = vminss_avx(ZEXT416((uint)((float)enemyColors[2]._8_4_ + 0.2)),auVar13);
-      enemyColors[4]._8_4_ = auVar13._0_4_;
+      enemyColors[2]._0_4_ = (float)(uVar8 >> 0x10 & 0xff) * 0.003921569;
+      enemyColors[2]._4_4_ = (float)(uVar8 >> 8 & 0xff) * 0.003921569;
+      enemyColors[2]._8_4_ = (float)(uVar8 & 0xff) * 0.003921569;
+      auVar1 = vminss_avx(ZEXT416((uint)((float)enemyColors[2]._0_4_ + 0.2)),auVar11);
+      auVar2 = vminss_avx(ZEXT416((uint)((float)enemyColors[2]._4_4_ + 0.2)),auVar11);
+      auVar11 = vminss_avx(ZEXT416((uint)((float)enemyColors[2]._8_4_ + 0.2)),auVar11);
+      enemyColors[4]._8_4_ = auVar11._0_4_;
       enemyColors[4]._0_4_ = auVar1._0_4_;
       enemyColors[4]._4_4_ = auVar2._0_4_;
     }
@@ -451,36 +451,36 @@ void __thiscall CgCompassSystemMP::ShutdownLocks(CgCompassSystemMP *this)
 
 bool __thiscall
 CgCompassSystemMP::GetTeamCompassColor
-          (CgCompassSystemMP *this,CgGlobalsMP *param_1,team_t param_2,vec4_t *param_3)
+          (CgCompassSystemMP *this,CgGlobalsMP *cgameGlob,team_t team,vec4_t *color)
 
 {
   int iVar1;
   undefined7 in_register_00000081;
   
-  iVar1 = (int)CONCAT71(in_register_00000081,param_2);
+  iVar1 = (int)CONCAT71(in_register_00000081,team);
   if (iVar1 == 2) {
-    GetFriendlyCompassColor(this,param_3,param_1);
+    GetFriendlyCompassColor(this,color,cgameGlob);
     return true;
   }
   if (iVar1 == 1) {
-    GetEnemyCompassColor(this,param_3,param_1);
+    GetEnemyCompassColor(this,color,cgameGlob);
     return true;
   }
   if (iVar1 != 0) {
     return false;
   }
-  if ((this->m_isUsingCustomCodCasterColor != (bool)param_2) &&
-     (*(team_t *)((longlong)&param_1->_padding_ + 7) != param_2)) {
-    param_3->v[0] = 0.5;
-    param_3->v[1] = 0.5;
-    param_3->v[2] = 0.5;
-    param_3->v[3] = 1.0;
+  if ((this->m_isUsingCustomCodCasterColor != (bool)team) &&
+     (*(team_t *)((longlong)&cgameGlob->_padding_ + 7) != team)) {
+    color->v[0] = 0.5;
+    color->v[1] = 0.5;
+    color->v[2] = 0.5;
+    color->v[3] = 1.0;
     return true;
   }
-  param_3->v[0] = 1.0;
-  param_3->v[1] = 1.0;
-  param_3->v[2] = 1.0;
-  param_3->v[3] = 1.0;
+  color->v[0] = 1.0;
+  color->v[1] = 1.0;
+  color->v[2] = 1.0;
+  color->v[3] = 1.0;
   return true;
 }
 
@@ -505,21 +505,21 @@ CgCompassSystemMP::GetTeamCompassColor
 
 void __thiscall
 CgCompassSystemMP::GetFriendlyCompassColor
-          (CgCompassSystemMP *this,vec4_t *param_1,CgGlobalsMP *param_2)
+          (CgCompassSystemMP *this,vec4_t *color,CgGlobalsMP *cgameGlob)
 
 {
   if ((this->m_isUsingCustomCodCasterFriendlyColor != false) &&
-     (*(char *)((longlong)&param_2->_padding_ + 7) != '\0')) {
-    param_1->v[0] = (float)friendlyColors[1]._0_4_;
-    param_1->v[1] = (float)friendlyColors[1]._4_4_;
-    param_1->v[2] = (float)friendlyColors[1]._8_4_;
-    param_1->v[3] = (float)friendlyColors[1]._12_4_;
+     (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+    color->v[0] = (float)friendlyColors[1]._0_4_;
+    color->v[1] = (float)friendlyColors[1]._4_4_;
+    color->v[2] = (float)friendlyColors[1]._8_4_;
+    color->v[3] = (float)friendlyColors[1]._12_4_;
     return;
   }
-  param_1->v[0] = (float)friendlyColors[0]._0_4_;
-  param_1->v[1] = (float)friendlyColors[0]._4_4_;
-  param_1->v[2] = (float)friendlyColors[0]._8_4_;
-  param_1->v[3] = (float)friendlyColors[0]._12_4_;
+  color->v[0] = (float)friendlyColors[0]._0_4_;
+  color->v[1] = (float)friendlyColors[0]._4_4_;
+  color->v[2] = (float)friendlyColors[0]._8_4_;
+  color->v[3] = (float)friendlyColors[0]._12_4_;
   return;
 }
 
@@ -544,21 +544,21 @@ CgCompassSystemMP::GetFriendlyCompassColor
 
 void __thiscall
 CgCompassSystemMP::GetFriendlyCompassSecondaryColor
-          (CgCompassSystemMP *this,vec4_t *param_1,CgGlobalsMP *param_2)
+          (CgCompassSystemMP *this,vec4_t *color,CgGlobalsMP *cgameGlob)
 
 {
   if ((this->m_isUsingCustomCodCasterFriendlyColor != false) &&
-     (*(char *)((longlong)&param_2->_padding_ + 7) != '\0')) {
-    param_1->v[0] = (float)friendlyColors[2]._0_4_;
-    param_1->v[1] = (float)friendlyColors[2]._4_4_;
-    param_1->v[2] = (float)friendlyColors[2]._8_4_;
-    param_1->v[3] = (float)friendlyColors[2]._12_4_;
+     (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+    color->v[0] = (float)friendlyColors[2]._0_4_;
+    color->v[1] = (float)friendlyColors[2]._4_4_;
+    color->v[2] = (float)friendlyColors[2]._8_4_;
+    color->v[3] = (float)friendlyColors[2]._12_4_;
     return;
   }
-  param_1->v[0] = 1.0;
-  param_1->v[1] = 1.0;
-  param_1->v[2] = 1.0;
-  param_1->v[3] = 1.0;
+  color->v[0] = 1.0;
+  color->v[1] = 1.0;
+  color->v[2] = 1.0;
+  color->v[3] = 1.0;
   return;
 }
 
@@ -583,27 +583,27 @@ CgCompassSystemMP::GetFriendlyCompassSecondaryColor
 
 void __thiscall
 CgCompassSystemMP::GetFriendlyCompassLightColor
-          (CgCompassSystemMP *this,vec4_t *param_1,CgGlobalsMP *param_2)
+          (CgCompassSystemMP *this,vec4_t *color,CgGlobalsMP *cgameGlob)
 
 {
-  if (*(char *)((longlong)&param_2->_padding_ + 7) == '\0') {
-    param_1->v[0] = (float)friendlyColors[0]._0_4_;
-    param_1->v[1] = (float)friendlyColors[0]._4_4_;
-    param_1->v[2] = (float)friendlyColors[0]._8_4_;
-    param_1->v[3] = (float)friendlyColors[0]._12_4_;
+  if (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0') {
+    color->v[0] = (float)friendlyColors[0]._0_4_;
+    color->v[1] = (float)friendlyColors[0]._4_4_;
+    color->v[2] = (float)friendlyColors[0]._8_4_;
+    color->v[3] = (float)friendlyColors[0]._12_4_;
     return;
   }
   if (this->m_isUsingCustomCodCasterFriendlyColor != false) {
-    param_1->v[0] = (float)friendlyColors[3]._0_4_;
-    param_1->v[1] = (float)friendlyColors[3]._4_4_;
-    param_1->v[2] = (float)friendlyColors[3]._8_4_;
-    param_1->v[3] = (float)friendlyColors[3]._12_4_;
+    color->v[0] = (float)friendlyColors[3]._0_4_;
+    color->v[1] = (float)friendlyColors[3]._4_4_;
+    color->v[2] = (float)friendlyColors[3]._8_4_;
+    color->v[3] = (float)friendlyColors[3]._12_4_;
     return;
   }
-  param_1->v[0] = (float)friendlyColors[5]._0_4_;
-  param_1->v[1] = (float)friendlyColors[5]._4_4_;
-  param_1->v[2] = (float)friendlyColors[5]._8_4_;
-  param_1->v[3] = (float)friendlyColors[5]._12_4_;
+  color->v[0] = (float)friendlyColors[5]._0_4_;
+  color->v[1] = (float)friendlyColors[5]._4_4_;
+  color->v[2] = (float)friendlyColors[5]._8_4_;
+  color->v[3] = (float)friendlyColors[5]._12_4_;
   return;
 }
 
@@ -628,21 +628,21 @@ CgCompassSystemMP::GetFriendlyCompassLightColor
 
 void __thiscall
 CgCompassSystemMP::GetFriendlyCompassSecondaryLightColor
-          (CgCompassSystemMP *this,vec4_t *param_1,CgGlobalsMP *param_2)
+          (CgCompassSystemMP *this,vec4_t *color,CgGlobalsMP *cgameGlob)
 
 {
   if ((this->m_isUsingCustomCodCasterFriendlyColor != false) &&
-     (*(char *)((longlong)&param_2->_padding_ + 7) != '\0')) {
-    param_1->v[0] = (float)friendlyColors[4]._0_4_;
-    param_1->v[1] = (float)friendlyColors[4]._4_4_;
-    param_1->v[2] = (float)friendlyColors[4]._8_4_;
-    param_1->v[3] = (float)friendlyColors[4]._12_4_;
+     (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+    color->v[0] = (float)friendlyColors[4]._0_4_;
+    color->v[1] = (float)friendlyColors[4]._4_4_;
+    color->v[2] = (float)friendlyColors[4]._8_4_;
+    color->v[3] = (float)friendlyColors[4]._12_4_;
     return;
   }
-  param_1->v[0] = 1.0;
-  param_1->v[1] = 1.0;
-  param_1->v[2] = 1.0;
-  param_1->v[3] = 1.0;
+  color->v[0] = 1.0;
+  color->v[1] = 1.0;
+  color->v[2] = 1.0;
+  color->v[3] = 1.0;
   return;
 }
 
@@ -666,21 +666,21 @@ CgCompassSystemMP::GetFriendlyCompassSecondaryLightColor
 
 void __thiscall
 CgCompassSystemMP::GetNeutralCompassColor
-          (CgCompassSystemMP *this,vec4_t *param_1,CgGlobalsMP *param_2)
+          (CgCompassSystemMP *this,vec4_t *color,CgGlobalsMP *cgameGlob)
 
 {
   if ((this->m_isUsingCustomCodCasterColor != false) &&
-     (*(char *)((longlong)&param_2->_padding_ + 7) != '\0')) {
-    param_1->v[0] = 0.5;
-    param_1->v[1] = 0.5;
-    param_1->v[2] = 0.5;
-    param_1->v[3] = 1.0;
+     (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+    color->v[0] = 0.5;
+    color->v[1] = 0.5;
+    color->v[2] = 0.5;
+    color->v[3] = 1.0;
     return;
   }
-  param_1->v[0] = 1.0;
-  param_1->v[1] = 1.0;
-  param_1->v[2] = 1.0;
-  param_1->v[3] = 1.0;
+  color->v[0] = 1.0;
+  color->v[1] = 1.0;
+  color->v[2] = 1.0;
+  color->v[3] = 1.0;
   return;
 }
 
@@ -705,21 +705,21 @@ CgCompassSystemMP::GetNeutralCompassColor
 
 void __thiscall
 CgCompassSystemMP::GetEnemyCompassColor
-          (CgCompassSystemMP *this,vec4_t *param_1,CgGlobalsMP *param_2)
+          (CgCompassSystemMP *this,vec4_t *color,CgGlobalsMP *cgameGlob)
 
 {
   if ((this->m_isUsingCustomCodCasterEnemyColor != false) &&
-     (*(char *)((longlong)&param_2->_padding_ + 7) != '\0')) {
-    param_1->v[0] = (float)enemyColors[1]._0_4_;
-    param_1->v[1] = (float)enemyColors[1]._4_4_;
-    param_1->v[2] = (float)enemyColors[1]._8_4_;
-    param_1->v[3] = (float)enemyColors[1]._12_4_;
+     (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+    color->v[0] = (float)enemyColors[1]._0_4_;
+    color->v[1] = (float)enemyColors[1]._4_4_;
+    color->v[2] = (float)enemyColors[1]._8_4_;
+    color->v[3] = (float)enemyColors[1]._12_4_;
     return;
   }
-  param_1->v[0] = (float)enemyColors[0]._0_4_;
-  param_1->v[1] = (float)enemyColors[0]._4_4_;
-  param_1->v[2] = (float)enemyColors[0]._8_4_;
-  param_1->v[3] = (float)enemyColors[0]._12_4_;
+  color->v[0] = (float)enemyColors[0]._0_4_;
+  color->v[1] = (float)enemyColors[0]._4_4_;
+  color->v[2] = (float)enemyColors[0]._8_4_;
+  color->v[3] = (float)enemyColors[0]._12_4_;
   return;
 }
 
@@ -744,21 +744,21 @@ CgCompassSystemMP::GetEnemyCompassColor
 
 void __thiscall
 CgCompassSystemMP::GetEnemyCompassSecondaryColor
-          (CgCompassSystemMP *this,vec4_t *param_1,CgGlobalsMP *param_2)
+          (CgCompassSystemMP *this,vec4_t *color,CgGlobalsMP *cgameGlob)
 
 {
   if ((this->m_isUsingCustomCodCasterEnemyColor != false) &&
-     (*(char *)((longlong)&param_2->_padding_ + 7) != '\0')) {
-    param_1->v[0] = (float)enemyColors[2]._0_4_;
-    param_1->v[1] = (float)enemyColors[2]._4_4_;
-    param_1->v[2] = (float)enemyColors[2]._8_4_;
-    param_1->v[3] = (float)enemyColors[2]._12_4_;
+     (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+    color->v[0] = (float)enemyColors[2]._0_4_;
+    color->v[1] = (float)enemyColors[2]._4_4_;
+    color->v[2] = (float)enemyColors[2]._8_4_;
+    color->v[3] = (float)enemyColors[2]._12_4_;
     return;
   }
-  param_1->v[0] = 1.0;
-  param_1->v[1] = 1.0;
-  param_1->v[2] = 1.0;
-  param_1->v[3] = 1.0;
+  color->v[0] = 1.0;
+  color->v[1] = 1.0;
+  color->v[2] = 1.0;
+  color->v[3] = 1.0;
   return;
 }
 
@@ -783,27 +783,27 @@ CgCompassSystemMP::GetEnemyCompassSecondaryColor
 
 void __thiscall
 CgCompassSystemMP::GetEnemyCompassLightColor
-          (CgCompassSystemMP *this,vec4_t *param_1,CgGlobalsMP *param_2)
+          (CgCompassSystemMP *this,vec4_t *color,CgGlobalsMP *cgameGlob)
 
 {
-  if (*(char *)((longlong)&param_2->_padding_ + 7) == '\0') {
-    param_1->v[0] = (float)enemyColors[0]._0_4_;
-    param_1->v[1] = (float)enemyColors[0]._4_4_;
-    param_1->v[2] = (float)enemyColors[0]._8_4_;
-    param_1->v[3] = (float)enemyColors[0]._12_4_;
+  if (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0') {
+    color->v[0] = (float)enemyColors[0]._0_4_;
+    color->v[1] = (float)enemyColors[0]._4_4_;
+    color->v[2] = (float)enemyColors[0]._8_4_;
+    color->v[3] = (float)enemyColors[0]._12_4_;
     return;
   }
   if (this->m_isUsingCustomCodCasterEnemyColor != false) {
-    param_1->v[0] = (float)enemyColors[3]._0_4_;
-    param_1->v[1] = (float)enemyColors[3]._4_4_;
-    param_1->v[2] = (float)enemyColors[3]._8_4_;
-    param_1->v[3] = (float)enemyColors[3]._12_4_;
+    color->v[0] = (float)enemyColors[3]._0_4_;
+    color->v[1] = (float)enemyColors[3]._4_4_;
+    color->v[2] = (float)enemyColors[3]._8_4_;
+    color->v[3] = (float)enemyColors[3]._12_4_;
     return;
   }
-  param_1->v[0] = (float)enemyColors[5]._0_4_;
-  param_1->v[1] = (float)enemyColors[5]._4_4_;
-  param_1->v[2] = (float)enemyColors[5]._8_4_;
-  param_1->v[3] = (float)enemyColors[5]._12_4_;
+  color->v[0] = (float)enemyColors[5]._0_4_;
+  color->v[1] = (float)enemyColors[5]._4_4_;
+  color->v[2] = (float)enemyColors[5]._8_4_;
+  color->v[3] = (float)enemyColors[5]._12_4_;
   return;
 }
 
@@ -828,21 +828,21 @@ CgCompassSystemMP::GetEnemyCompassLightColor
 
 void __thiscall
 CgCompassSystemMP::GetEnemyCompassSecondaryLightColor
-          (CgCompassSystemMP *this,vec4_t *param_1,CgGlobalsMP *param_2)
+          (CgCompassSystemMP *this,vec4_t *color,CgGlobalsMP *cgameGlob)
 
 {
   if ((this->m_isUsingCustomCodCasterEnemyColor != false) &&
-     (*(char *)((longlong)&param_2->_padding_ + 7) != '\0')) {
-    param_1->v[0] = (float)enemyColors[4]._0_4_;
-    param_1->v[1] = (float)enemyColors[4]._4_4_;
-    param_1->v[2] = (float)enemyColors[4]._8_4_;
-    param_1->v[3] = (float)enemyColors[4]._12_4_;
+     (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+    color->v[0] = (float)enemyColors[4]._0_4_;
+    color->v[1] = (float)enemyColors[4]._4_4_;
+    color->v[2] = (float)enemyColors[4]._8_4_;
+    color->v[3] = (float)enemyColors[4]._12_4_;
     return;
   }
-  param_1->v[0] = 1.0;
-  param_1->v[1] = 1.0;
-  param_1->v[2] = 1.0;
-  param_1->v[3] = 1.0;
+  color->v[0] = 1.0;
+  color->v[1] = 1.0;
+  color->v[2] = 1.0;
+  color->v[3] = 1.0;
   return;
 }
 
@@ -857,13 +857,13 @@ CgCompassSystemMP::GetEnemyCompassSecondaryLightColor
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __thiscall
-CgCompassSystemMP::GetDefaultFriendlyCompassColor(CgCompassSystemMP *this,vec4_t *param_1)
+CgCompassSystemMP::GetDefaultFriendlyCompassColor(CgCompassSystemMP *this,vec4_t *color)
 
 {
-  param_1->v[0] = (float)friendlyColors[0]._0_4_;
-  param_1->v[1] = (float)friendlyColors[0]._4_4_;
-  param_1->v[2] = (float)friendlyColors[0]._8_4_;
-  param_1->v[3] = (float)friendlyColors[0]._12_4_;
+  color->v[0] = (float)friendlyColors[0]._0_4_;
+  color->v[1] = (float)friendlyColors[0]._4_4_;
+  color->v[2] = (float)friendlyColors[0]._8_4_;
+  color->v[3] = (float)friendlyColors[0]._12_4_;
   return;
 }
 
@@ -878,13 +878,13 @@ CgCompassSystemMP::GetDefaultFriendlyCompassColor(CgCompassSystemMP *this,vec4_t
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __thiscall
-CgCompassSystemMP::GetDefaultEnemyCompassColor(CgCompassSystemMP *this,vec4_t *param_1)
+CgCompassSystemMP::GetDefaultEnemyCompassColor(CgCompassSystemMP *this,vec4_t *color)
 
 {
-  param_1->v[0] = (float)enemyColors[0]._0_4_;
-  param_1->v[1] = (float)enemyColors[0]._4_4_;
-  param_1->v[2] = (float)enemyColors[0]._8_4_;
-  param_1->v[3] = (float)enemyColors[0]._12_4_;
+  color->v[0] = (float)enemyColors[0]._0_4_;
+  color->v[1] = (float)enemyColors[0]._4_4_;
+  color->v[2] = (float)enemyColors[0]._8_4_;
+  color->v[3] = (float)enemyColors[0]._12_4_;
   return;
 }
 
@@ -918,20 +918,20 @@ CgCompassSystemMP::GetDefaultEnemyCompassColor(CgCompassSystemMP *this,vec4_t *p
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgCompassSystemMP::GetPlayerCompassColor(CgCompassSystemMP *this,vec4_t *param_1,cg_t *param_2)
+CgCompassSystemMP::GetPlayerCompassColor(CgCompassSystemMP *this,vec4_t *color,cg_t *cgameGlob)
 
 {
-  if ((this->m_isUsingCustomCodCasterColor != false) && (param_2->m_isMLGSpectator != false)) {
-    param_1->v[0] = (float)playerColors[1]._0_4_;
-    param_1->v[1] = (float)playerColors[1]._4_4_;
-    param_1->v[2] = (float)playerColors[1]._8_4_;
-    param_1->v[3] = (float)playerColors[1]._12_4_;
+  if ((this->m_isUsingCustomCodCasterColor != false) && (cgameGlob->m_isMLGSpectator != false)) {
+    color->v[0] = (float)playerColors[1]._0_4_;
+    color->v[1] = (float)playerColors[1]._4_4_;
+    color->v[2] = (float)playerColors[1]._8_4_;
+    color->v[3] = (float)playerColors[1]._12_4_;
     return;
   }
-  param_1->v[0] = (float)playerColors[0]._0_4_;
-  param_1->v[1] = (float)playerColors[0]._4_4_;
-  param_1->v[2] = (float)playerColors[0]._8_4_;
-  param_1->v[3] = (float)playerColors[0]._12_4_;
+  color->v[0] = (float)playerColors[0]._0_4_;
+  color->v[1] = (float)playerColors[0]._4_4_;
+  color->v[2] = (float)playerColors[0]._8_4_;
+  color->v[3] = (float)playerColors[0]._12_4_;
   return;
 }
 
@@ -956,21 +956,21 @@ CgCompassSystemMP::GetPlayerCompassColor(CgCompassSystemMP *this,vec4_t *param_1
 
 void __thiscall
 CgCompassSystemMP::GetPartyCompassColor
-          (CgCompassSystemMP *this,vec4_t *param_1,CgGlobalsMP *param_2)
+          (CgCompassSystemMP *this,vec4_t *color,CgGlobalsMP *cgameGlob)
 
 {
   if ((this->m_isUsingCustomCodCasterFriendlyColor != false) &&
-     (*(char *)((longlong)&param_2->_padding_ + 7) != '\0')) {
-    param_1->v[0] = (float)friendlyColors[1]._0_4_;
-    param_1->v[1] = (float)friendlyColors[1]._4_4_;
-    param_1->v[2] = (float)friendlyColors[1]._8_4_;
-    param_1->v[3] = (float)friendlyColors[1]._12_4_;
+     (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+    color->v[0] = (float)friendlyColors[1]._0_4_;
+    color->v[1] = (float)friendlyColors[1]._4_4_;
+    color->v[2] = (float)friendlyColors[1]._8_4_;
+    color->v[3] = (float)friendlyColors[1]._12_4_;
     return;
   }
-  param_1->v[0] = (float)friendlyColors[6]._0_4_;
-  param_1->v[1] = (float)friendlyColors[6]._4_4_;
-  param_1->v[2] = (float)friendlyColors[6]._8_4_;
-  param_1->v[3] = (float)friendlyColors[6]._12_4_;
+  color->v[0] = (float)friendlyColors[6]._0_4_;
+  color->v[1] = (float)friendlyColors[6]._4_4_;
+  color->v[2] = (float)friendlyColors[6]._8_4_;
+  color->v[3] = (float)friendlyColors[6]._12_4_;
   return;
 }
 
@@ -1231,7 +1231,7 @@ vec2_t __thiscall CgCompassSystemMP::MapOffset(CgCompassSystemMP *this)
 
 CompassMissile * __thiscall
 CgCompassSystem::FindItemInfo<CompassMissile>
-          (CgCompassSystem *this,int param_1,CompassMissile *param_2,uint param_3,RWLock *param_4)
+          (CgCompassSystem *this,int entityNum,CompassMissile *list,uint listMax,RWLock *lock)
 
 {
   char cVar1;
@@ -1245,19 +1245,19 @@ CgCompassSystem::FindItemInfo<CompassMissile>
   cVar1 = *(char *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                    0x680);
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x2ac,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    Sys_AcquireReadLock(param_4);
+    Sys_AcquireReadLock(lock);
   }
-  pCVar2 = param_2;
+  pCVar2 = list;
   pCVar5 = pCVar6;
-  if (param_3 != 0) {
+  if (listMax != 0) {
     do {
-      if (pCVar2->entityNum == param_1) {
-        pCVar6 = param_2 + (longlong)pCVar5;
+      if (pCVar2->entityNum == entityNum) {
+        pCVar6 = list + (longlong)pCVar5;
         pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
         pCVar6->lastAccessTime = pcVar3->time;
         break;
@@ -1265,16 +1265,16 @@ CgCompassSystem::FindItemInfo<CompassMissile>
       uVar4 = (int)pCVar5 + 1;
       pCVar2 = pCVar2 + 1;
       pCVar5 = (CompassMissile *)(ulonglong)uVar4;
-    } while (uVar4 < param_3);
+    } while (uVar4 < listMax);
   }
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x9d,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    ReleaseSRWLockShared((PSRWLOCK)param_4);
-    Sys_CheckReleaseLock(param_4);
+    ReleaseSRWLockShared((PSRWLOCK)lock);
+    Sys_CheckReleaseLock(lock);
   }
   return pCVar6;
 }
@@ -1311,7 +1311,7 @@ CgCompassSystem::FindItemInfo<CompassMissile>
 
 CompassPlane * __thiscall
 CgCompassSystem::FindItemInfo<CompassPlane>
-          (CgCompassSystem *this,int param_1,CompassPlane *param_2,uint param_3,RWLock *param_4)
+          (CgCompassSystem *this,int entityNum,CompassPlane *list,uint listMax,RWLock *lock)
 
 {
   char cVar1;
@@ -1325,19 +1325,19 @@ CgCompassSystem::FindItemInfo<CompassPlane>
   cVar1 = *(char *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                    0x680);
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x2ac,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    Sys_AcquireReadLock(param_4);
+    Sys_AcquireReadLock(lock);
   }
-  pCVar2 = param_2;
+  pCVar2 = list;
   pCVar5 = pCVar6;
-  if (param_3 != 0) {
+  if (listMax != 0) {
     do {
-      if (pCVar2->entityNum == param_1) {
-        pCVar6 = param_2 + (longlong)pCVar5;
+      if (pCVar2->entityNum == entityNum) {
+        pCVar6 = list + (longlong)pCVar5;
         pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
         pCVar6->lastAccessTime = pcVar3->time;
         break;
@@ -1345,16 +1345,16 @@ CgCompassSystem::FindItemInfo<CompassPlane>
       uVar4 = (int)pCVar5 + 1;
       pCVar2 = pCVar2 + 1;
       pCVar5 = (CompassPlane *)(ulonglong)uVar4;
-    } while (uVar4 < param_3);
+    } while (uVar4 < listMax);
   }
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x9d,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    ReleaseSRWLockShared((PSRWLOCK)param_4);
-    Sys_CheckReleaseLock(param_4);
+    ReleaseSRWLockShared((PSRWLOCK)lock);
+    Sys_CheckReleaseLock(lock);
   }
   return pCVar6;
 }
@@ -1391,7 +1391,7 @@ CgCompassSystem::FindItemInfo<CompassPlane>
 
 CompassTurretMP * __thiscall
 CgCompassSystem::FindItemInfo<CompassTurretMP>
-          (CgCompassSystem *this,int param_1,CompassTurretMP *param_2,uint param_3,RWLock *param_4)
+          (CgCompassSystem *this,int entityNum,CompassTurretMP *list,uint listMax,RWLock *lock)
 
 {
   char cVar1;
@@ -1405,19 +1405,19 @@ CgCompassSystem::FindItemInfo<CompassTurretMP>
   cVar1 = *(char *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                    0x680);
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x2ac,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    Sys_AcquireReadLock(param_4);
+    Sys_AcquireReadLock(lock);
   }
-  pCVar2 = param_2;
+  pCVar2 = list;
   pCVar5 = pCVar6;
-  if (param_3 != 0) {
+  if (listMax != 0) {
     do {
-      if ((int)pCVar2->_padding_ == param_1) {
-        pCVar6 = param_2 + (longlong)pCVar5;
+      if ((int)pCVar2->_padding_ == entityNum) {
+        pCVar6 = list + (longlong)pCVar5;
         pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
         *(int *)&pCVar6->_padding_ = pcVar3->time;
         break;
@@ -1425,16 +1425,16 @@ CgCompassSystem::FindItemInfo<CompassTurretMP>
       uVar4 = (int)pCVar5 + 1;
       pCVar2 = pCVar2 + 1;
       pCVar5 = (CompassTurretMP *)(ulonglong)uVar4;
-    } while (uVar4 < param_3);
+    } while (uVar4 < listMax);
   }
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x9d,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    ReleaseSRWLockShared((PSRWLOCK)param_4);
-    Sys_CheckReleaseLock(param_4);
+    ReleaseSRWLockShared((PSRWLOCK)lock);
+    Sys_CheckReleaseLock(lock);
   }
   return pCVar6;
 }
@@ -1471,11 +1471,11 @@ CgCompassSystem::FindItemInfo<CompassTurretMP>
 
 void __thiscall
 CgCompassSystemMP::ComputeWorldToScreenScale
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,LUIElement *param_6,lua_State *param_7)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,float boundsRadius,LUIElement *element,lua_State *luaVM)
 
 {
-  cg_t *pcVar1;
+  cg_t *cgameGlob;
   undefined1 auStackY_f8 [32];
   float local_a8 [2];
   vec2_t local_a0;
@@ -1489,10 +1489,11 @@ CgCompassSystemMP::ComputeWorldToScreenScale
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pcVar1 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  cgameGlob = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   CG_CompassCalcDimensions
-            (param_1,pcVar1,param_3,param_4,&local_68.x,&local_68.y,&local_68.w,&local_68.h);
-  CgCompassSystem::GetCompassYaw((CgCompassSystem *)this,param_1,param_2,pcVar1,local_a8,&local_90);
+            (compassType,cgameGlob,parentRect,rect,&local_68.x,&local_68.y,&local_68.w,&local_68.h);
+  CgCompassSystem::GetCompassYaw
+            ((CgCompassSystem *)this,compassType,cropPartialMap,cgameGlob,local_a8,&local_90);
   local_a0.v[0] = 0.0;
   local_a0.v[1] = 0.0;
   local_98 = 0;
@@ -1500,11 +1501,11 @@ CgCompassSystemMP::ComputeWorldToScreenScale
   local_70 = 0;
   local_78.v[0] = 10000.0;
   CgCompassSystem::WorldPosToCompass
-            ((CgCompassSystem *)this,param_1,param_2,&local_68,param_5,&local_90,&local_a0,&local_a0
-             ,&local_80,(vec2_t *)0x0);
+            ((CgCompassSystem *)this,compassType,cropPartialMap,&local_68,boundsRadius,&local_90,
+             &local_a0,&local_a0,&local_80,(vec2_t *)0x0);
   CgCompassSystem::WorldPosToCompass
-            ((CgCompassSystem *)this,param_1,param_2,&local_68,param_5,&local_90,&local_a0,&local_78
-             ,&local_88,(vec2_t *)0x0);
+            ((CgCompassSystem *)this,compassType,cropPartialMap,&local_68,boundsRadius,&local_90,
+             &local_a0,&local_78,&local_88,(vec2_t *)0x0);
   this->m_uiWorldToScreenScale =
        SQRT((local_88.v[1] - local_80.v[1]) * (local_88.v[1] - local_80.v[1]) +
             (local_88.v[0] - local_80.v[0]) * (local_88.v[0] - local_80.v[0])) * 0.0001;
@@ -1558,7 +1559,7 @@ float __thiscall CgCompassSystemMP::GetWorldToScreenScale(CgCompassSystemMP *thi
 
 CompassMissile * __thiscall
 CgCompassSystem::GetItemInfo<CompassMissile>
-          (CgCompassSystem *this,int param_1,CompassMissile *param_2,uint param_3,RWLock *param_4)
+          (CgCompassSystem *this,int entityNum,CompassMissile *list,uint listMax,RWLock *lock)
 
 {
   char cVar1;
@@ -1575,71 +1576,71 @@ CgCompassSystem::GetItemInfo<CompassMissile>
   pCVar8 = (CompassMissile *)0x0;
   cVar1 = *(char *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x680);
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x2ac,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    Sys_AcquireReadLock(param_4);
+    Sys_AcquireReadLock(lock);
   }
-  pCVar3 = param_2;
+  pCVar3 = list;
   pCVar6 = pCVar8;
   pCVar7 = pCVar8;
-  if (param_3 != 0) {
+  if (listMax != 0) {
     do {
-      if (pCVar3->entityNum == param_1) {
+      if (pCVar3->entityNum == entityNum) {
         pcVar4 = CG_GetLocalClientGlobals(this->m_localClientNum);
-        param_2[(longlong)pCVar6].lastAccessTime = pcVar4->time;
-        pCVar7 = param_2 + (longlong)pCVar6;
+        list[(longlong)pCVar6].lastAccessTime = pcVar4->time;
+        pCVar7 = list + (longlong)pCVar6;
         break;
       }
       uVar5 = (int)pCVar6 + 1;
       pCVar3 = pCVar3 + 1;
       pCVar6 = (CompassMissile *)(ulonglong)uVar5;
       pCVar7 = (CompassMissile *)0x0;
-    } while (uVar5 < param_3);
+    } while (uVar5 < listMax);
   }
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x9d,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    ReleaseSRWLockShared((PSRWLOCK)param_4);
-    Sys_CheckReleaseLock(param_4);
+    ReleaseSRWLockShared((PSRWLOCK)lock);
+    Sys_CheckReleaseLock(lock);
   }
   if (pCVar7 != (CompassMissile *)0x0) {
     return pCVar7;
   }
   cVar1 = *(char *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x680);
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x2da,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    Sys_AcquireWriteLock(param_4);
+    Sys_AcquireWriteLock(lock);
   }
   pcVar4 = CG_GetLocalClientGlobals(this->m_localClientNum);
   iVar2 = pcVar4->time;
   pCVar3 = (CompassMissile *)0x0;
   pCVar6 = pCVar3;
-  if (param_3 != 0) {
+  if (listMax != 0) {
     do {
       pCVar3 = pCVar6;
-      if (param_2->lastAccessTime != iVar2) {
-        pCVar3 = param_2;
-        if (param_2->lastUpdateTime == 0) break;
+      if (list->lastAccessTime != iVar2) {
+        pCVar3 = list;
+        if (list->lastUpdateTime == 0) break;
         if ((pCVar6 == (CompassMissile *)0x0) ||
-           (pCVar3 = pCVar6, param_2->lastUpdateTime < pCVar6->lastUpdateTime)) {
-          pCVar3 = param_2;
+           (pCVar3 = pCVar6, list->lastUpdateTime < pCVar6->lastUpdateTime)) {
+          pCVar3 = list;
         }
       }
       uVar5 = (int)pCVar8 + 1;
       pCVar8 = (CompassMissile *)(ulonglong)uVar5;
-      param_2 = param_2 + 1;
+      list = list + 1;
       pCVar6 = pCVar3;
-    } while (uVar5 < param_3);
+    } while (uVar5 < listMax);
     if (pCVar3 != (CompassMissile *)0x0) {
       if (iVar2 - pCVar3->lastUpdateTime < 0x1f5) {
         Com_PrintWarning(0xe,
@@ -1652,7 +1653,7 @@ CgCompassSystem::GetItemInfo<CompassMissile>
       *(undefined8 *)((longlong)&pCVar3->pos + 4) = 0;
       pCVar3->yaw = 0.0;
       pCVar3->ownerNum = 0;
-      pCVar3->entityNum = param_1;
+      pCVar3->entityNum = entityNum;
       pCVar3->lastAccessTime = iVar2;
       goto LAB_141e527e5;
     }
@@ -1660,7 +1661,7 @@ CgCompassSystem::GetItemInfo<CompassMissile>
   Com_PrintError(0xe,"CgCompassSystem::GetItemInfo: Failed to get item info, list is full (%d)\n");
 LAB_141e527e5:
   if (cVar1 != '\0') {
-    Sys_ReleaseWriteLock(param_4);
+    Sys_ReleaseWriteLock(lock);
   }
   return pCVar3;
 }
@@ -1697,7 +1698,7 @@ LAB_141e527e5:
 
 CompassPlane * __thiscall
 CgCompassSystem::GetItemInfo<CompassPlane>
-          (CgCompassSystem *this,int param_1,CompassPlane *param_2,uint param_3,RWLock *param_4)
+          (CgCompassSystem *this,int entityNum,CompassPlane *list,uint listMax,RWLock *lock)
 
 {
   char cVar1;
@@ -1714,71 +1715,71 @@ CgCompassSystem::GetItemInfo<CompassPlane>
   pCVar8 = (CompassPlane *)0x0;
   cVar1 = *(char *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x680);
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x2ac,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    Sys_AcquireReadLock(param_4);
+    Sys_AcquireReadLock(lock);
   }
-  pCVar3 = param_2;
+  pCVar3 = list;
   pCVar6 = pCVar8;
   pCVar7 = pCVar8;
-  if (param_3 != 0) {
+  if (listMax != 0) {
     do {
-      if (pCVar3->entityNum == param_1) {
+      if (pCVar3->entityNum == entityNum) {
         pcVar4 = CG_GetLocalClientGlobals(this->m_localClientNum);
-        param_2[(longlong)pCVar6].lastAccessTime = pcVar4->time;
-        pCVar7 = param_2 + (longlong)pCVar6;
+        list[(longlong)pCVar6].lastAccessTime = pcVar4->time;
+        pCVar7 = list + (longlong)pCVar6;
         break;
       }
       uVar5 = (int)pCVar6 + 1;
       pCVar3 = pCVar3 + 1;
       pCVar6 = (CompassPlane *)(ulonglong)uVar5;
       pCVar7 = (CompassPlane *)0x0;
-    } while (uVar5 < param_3);
+    } while (uVar5 < listMax);
   }
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x9d,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    ReleaseSRWLockShared((PSRWLOCK)param_4);
-    Sys_CheckReleaseLock(param_4);
+    ReleaseSRWLockShared((PSRWLOCK)lock);
+    Sys_CheckReleaseLock(lock);
   }
   if (pCVar7 != (CompassPlane *)0x0) {
     return pCVar7;
   }
   cVar1 = *(char *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x680);
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x2da,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    Sys_AcquireWriteLock(param_4);
+    Sys_AcquireWriteLock(lock);
   }
   pcVar4 = CG_GetLocalClientGlobals(this->m_localClientNum);
   iVar2 = pcVar4->time;
   pCVar3 = (CompassPlane *)0x0;
   pCVar6 = pCVar3;
-  if (param_3 != 0) {
+  if (listMax != 0) {
     do {
       pCVar3 = pCVar6;
-      if (param_2->lastAccessTime != iVar2) {
-        pCVar3 = param_2;
-        if (param_2->lastUpdateTime == 0) break;
+      if (list->lastAccessTime != iVar2) {
+        pCVar3 = list;
+        if (list->lastUpdateTime == 0) break;
         if ((pCVar6 == (CompassPlane *)0x0) ||
-           (pCVar3 = pCVar6, param_2->lastUpdateTime < pCVar6->lastUpdateTime)) {
-          pCVar3 = param_2;
+           (pCVar3 = pCVar6, list->lastUpdateTime < pCVar6->lastUpdateTime)) {
+          pCVar3 = list;
         }
       }
       uVar5 = (int)pCVar8 + 1;
       pCVar8 = (CompassPlane *)(ulonglong)uVar5;
-      param_2 = param_2 + 1;
+      list = list + 1;
       pCVar6 = pCVar3;
-    } while (uVar5 < param_3);
+    } while (uVar5 < listMax);
     if (pCVar3 != (CompassPlane *)0x0) {
       if (iVar2 - pCVar3->lastUpdateTime < 0x1f5) {
         Com_PrintWarning(0xe,
@@ -1793,7 +1794,7 @@ CgCompassSystem::GetItemInfo<CompassPlane>
       pCVar3->ownerNum = 0;
       (pCVar3->planeMedia).friendly = (GfxImage *)0x0;
       (pCVar3->planeMedia).enemy = (GfxImage *)0x0;
-      pCVar3->entityNum = param_1;
+      pCVar3->entityNum = entityNum;
       pCVar3->lastAccessTime = iVar2;
       goto LAB_141e52af1;
     }
@@ -1801,7 +1802,7 @@ CgCompassSystem::GetItemInfo<CompassPlane>
   Com_PrintError(0xe,"CgCompassSystem::GetItemInfo: Failed to get item info, list is full (%d)\n");
 LAB_141e52af1:
   if (cVar1 != '\0') {
-    Sys_ReleaseWriteLock(param_4);
+    Sys_ReleaseWriteLock(lock);
   }
   return pCVar3;
 }
@@ -1838,7 +1839,7 @@ LAB_141e52af1:
 
 CompassTurretMP * __thiscall
 CgCompassSystem::GetItemInfo<CompassTurretMP>
-          (CgCompassSystem *this,int param_1,CompassTurretMP *param_2,uint param_3,RWLock *param_4)
+          (CgCompassSystem *this,int entityNum,CompassTurretMP *list,uint listMax,RWLock *lock)
 
 {
   char cVar1;
@@ -1849,41 +1850,41 @@ CgCompassSystem::GetItemInfo<CompassTurretMP>
   cg_t *pcVar6;
   CompassTurretMP *pCVar7;
   
-  pCVar5 = FindItemInfo<CompassTurretMP>(this,param_1,param_2,param_3,param_4);
+  pCVar5 = FindItemInfo<CompassTurretMP>(this,entityNum,list,listMax,lock);
   if (pCVar5 != (CompassTurretMP *)0x0) {
     return pCVar5;
   }
   cVar1 = *(char *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                    0x680);
   if (cVar1 != '\0') {
-    if (param_4 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x2da,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    Sys_AcquireWriteLock(param_4);
+    Sys_AcquireWriteLock(lock);
   }
   pcVar6 = CG_GetLocalClientGlobals(this->m_localClientNum);
   iVar2 = pcVar6->time;
   uVar4 = 0;
   pCVar5 = (CompassTurretMP *)0x0;
   pCVar7 = pCVar5;
-  if (param_3 != 0) {
+  if (listMax != 0) {
     do {
       pCVar5 = pCVar7;
-      if ((int)param_2->_padding_ != iVar2) {
-        iVar3 = *(int *)((longlong)&param_2->_padding_ + 4);
-        pCVar5 = param_2;
+      if ((int)list->_padding_ != iVar2) {
+        iVar3 = *(int *)((longlong)&list->_padding_ + 4);
+        pCVar5 = list;
         if (iVar3 == 0) break;
         if ((pCVar7 == (CompassTurretMP *)0x0) ||
            (pCVar5 = pCVar7, iVar3 < *(int *)((longlong)&pCVar7->_padding_ + 4))) {
-          pCVar5 = param_2;
+          pCVar5 = list;
         }
       }
       uVar4 = uVar4 + 1;
-      param_2 = param_2 + 1;
+      list = list + 1;
       pCVar7 = pCVar5;
-    } while (uVar4 < param_3);
+    } while (uVar4 < listMax);
     if (pCVar5 != (CompassTurretMP *)0x0) {
       if (iVar2 - *(int *)((longlong)&pCVar5->_padding_ + 4) < 0x1f5) {
         Com_PrintWarning(0xe,
@@ -1898,7 +1899,7 @@ CgCompassSystem::GetItemInfo<CompassTurretMP>
       pCVar5->_padding_ = 0;
       pCVar5->_padding_ = 0;
       pCVar5->radarPingTime = 0;
-      *(int *)&pCVar5->_padding_ = param_1;
+      *(int *)&pCVar5->_padding_ = entityNum;
       *(int *)&pCVar5->_padding_ = iVar2;
       goto LAB_141e52d05;
     }
@@ -1906,7 +1907,7 @@ CgCompassSystem::GetItemInfo<CompassTurretMP>
   Com_PrintError(0xe,"CgCompassSystem::GetItemInfo: Failed to get item info, list is full (%d)\n");
 LAB_141e52d05:
   if (cVar1 != '\0') {
-    Sys_ReleaseWriteLock(param_4);
+    Sys_ReleaseWriteLock(lock);
   }
   return pCVar5;
 }
@@ -2011,7 +2012,7 @@ float __thiscall CgCompassSystemMP::GetRadarLineMargin(CgCompassSystemMP *this)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 float __thiscall
-CgCompassSystemMP::GetRadarLineEastWestPercentage(CgCompassSystemMP *this,float param_1)
+CgCompassSystemMP::GetRadarLineEastWestPercentage(CgCompassSystemMP *this,float radarProgress)
 
 {
   cg_t *pcVar1;
@@ -2020,7 +2021,7 @@ CgCompassSystemMP::GetRadarLineEastWestPercentage(CgCompassSystemMP *this,float 
   pcVar1 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   fVar2 = GetRadarLineMargin(this);
   fVar2 = fVar2 / (pcVar1->compassMapWorldSize).v[0];
-  return (fVar2 * 2.0 + 1.0) * param_1 - fVar2;
+  return (fVar2 * 2.0 + 1.0) * radarProgress - fVar2;
 }
 
 
@@ -2052,7 +2053,7 @@ CgCompassSystemMP::GetRadarLineEastWestPercentage(CgCompassSystemMP *this,float 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgCompassSystemMP::GetRadarLine(CgCompassSystemMP *this,float param_1,vec3_t *param_2)
+CgCompassSystemMP::GetRadarLine(CgCompassSystemMP *this,float radarProgress,vec3_t *outLine)
 
 {
   float fVar1;
@@ -2063,12 +2064,12 @@ CgCompassSystemMP::GetRadarLine(CgCompassSystemMP *this,float param_1,vec3_t *pa
   pcVar3 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   fVar4 = GetRadarLineMargin(this);
   fVar1 = (pcVar3->compassNorth).v[1];
-  param_2->v[0] = fVar1;
+  outLine->v[0] = fVar1;
   fVar2 = (pcVar3->compassNorth).v[0];
-  param_2->v[1] = -fVar2;
-  param_2->v[2] =
+  outLine->v[1] = -fVar2;
+  outLine->v[2] =
        (-fVar2 * (pcVar3->compassMapUpperLeft).v[1] + fVar1 * (pcVar3->compassMapUpperLeft).v[0] +
-       (fVar4 * 2.0 + (pcVar3->compassMapWorldSize).v[0]) * param_1) - fVar4;
+       (fVar4 * 2.0 + (pcVar3->compassMapWorldSize).v[0]) * radarProgress) - fVar4;
   return;
 }
 
@@ -2102,7 +2103,7 @@ CgCompassSystemMP::GetRadarLine(CgCompassSystemMP *this,float param_1,vec3_t *pa
 
 bool __thiscall
 CgCompassSystemMP::DoesMovementCrossRadar
-          (CgCompassSystemMP *this,float param_1,vec2_t *param_2,vec2_t *param_3)
+          (CgCompassSystemMP *this,float radarProgress,vec2_t *p1,vec2_t *p2)
 
 {
   float fVar1;
@@ -2115,9 +2116,9 @@ CgCompassSystemMP::DoesMovementCrossRadar
   fVar1 = (pcVar2->compassNorth).v[1];
   fVar4 = -(pcVar2->compassNorth).v[0];
   fVar3 = (fVar4 * (pcVar2->compassMapUpperLeft).v[1] + fVar1 * (pcVar2->compassMapUpperLeft).v[0] +
-          (fVar3 * 2.0 + (pcVar2->compassMapWorldSize).v[0]) * param_1) - fVar3;
-  return (fVar4 * param_3->v[1] + fVar1 * param_3->v[0]) - fVar3 < 0.0 !=
-         (fVar4 * param_2->v[1] + fVar1 * param_2->v[0]) - fVar3 < 0.0;
+          (fVar3 * 2.0 + (pcVar2->compassMapWorldSize).v[0]) * radarProgress) - fVar3;
+  return (fVar4 * p2->v[1] + fVar1 * p2->v[0]) - fVar3 < 0.0 !=
+         (fVar4 * p1->v[1] + fVar1 * p1->v[0]) - fVar3 < 0.0;
 }
 
 
@@ -2129,39 +2130,40 @@ CgCompassSystemMP::DoesMovementCrossRadar
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl CG_CompassMP_RadarPingEnemyPlayer(CompassActorMP *param_1,int param_2,uint param_3)
+bool __cdecl
+CG_CompassMP_RadarPingEnemyPlayer(CompassActorMP *actor,int time,uint perkImmunityOverrideIndex)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (CompassActorMP *)0x0) {
+  if (actor == (CompassActorMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x317,
                        ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
-  iVar2 = *(int *)((longlong)&param_1->_padding_ + 4);
-  if (param_2 < iVar2) {
+  iVar2 = *(int *)((longlong)&actor->_padding_ + 4);
+  if (time < iVar2) {
     iVar2 = 0;
-    *(undefined4 *)((longlong)&param_1->_padding_ + 4) = 0;
+    *(undefined4 *)((longlong)&actor->_padding_ + 4) = 0;
   }
-  if (param_2 + -500 <= iVar2) {
-    if ((param_1->_padding_ & 0x10) == 0) {
-      if (param_3 == 0x44) {
-        if ((param_1->_padding_ & 8) != 0) {
+  if (time + -500 <= iVar2) {
+    if ((actor->_padding_ & 0x10) == 0) {
+      if (perkImmunityOverrideIndex == 0x44) {
+        if ((actor->_padding_ & 8) != 0) {
           return false;
         }
       }
       else {
-        bVar1 = BG_HasPerk((bitarray<64> *)&param_1->_padding_,param_3);
+        bVar1 = BG_HasPerk((bitarray<64> *)&actor->_padding_,perkImmunityOverrideIndex);
         if (bVar1) {
           return false;
         }
       }
     }
-    CompassActor_SetLastEnemyPosFromLastPos((CompassActor *)param_1);
-    param_1->lastEnemyYaw = *(float *)&param_1->_padding_;
-    param_1->beginRadarFadeTime = param_2;
+    CompassActor_SetLastEnemyPosFromLastPos((CompassActor *)actor);
+    actor->lastEnemyYaw = *(float *)&actor->_padding_;
+    actor->beginRadarFadeTime = time;
     return true;
   }
   return false;
@@ -2188,19 +2190,20 @@ bool __cdecl CG_CompassMP_RadarPingEnemyPlayer(CompassActorMP *param_1,int param
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-CG_CompassMP_TurretIsAlwaysVisibleAndValid(LocalClientNum_t param_1,CompassTurretMP *param_2)
+CG_CompassMP_TurretIsAlwaysVisibleAndValid
+          (LocalClientNum_t localClientNum,CompassTurretMP *turretInfo)
 
 {
   dvar_t *pdVar1;
   CgGlobalsMP *pCVar2;
   
-  if (param_2 == (CompassTurretMP *)0x0) {
+  if (turretInfo == (CompassTurretMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x33b,
                        ASSERT_TYPE_ASSERT,"(turretInfo)","%s");
   }
-  if ((char)param_2->_padding_ == '\0') {
-    pCVar2 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  if ((char)turretInfo->_padding_ == '\0') {
+    pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
     pdVar1 = DVARBOOL_bg_compassShowEnemies;
     if (DVARBOOL_bg_compassShowEnemies == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2219,15 +2222,15 @@ CG_CompassMP_TurretIsAlwaysVisibleAndValid(LocalClientNum_t param_1,CompassTurre
 
 // 141E552F0  CompassActor_GetLastPos  (cgame/cg_compass.h:846)
 
-void __cdecl CompassActor_GetLastPos(CompassActor *param_1,vec2_t *param_2)
+void __cdecl CompassActor_GetLastPos(CompassActor *actor,vec2_t *outPos)
 
 {
   longlong lVar1;
   vec3_t *pvVar2;
   vec3_t local_20 [2];
   
-  CompassActor_GetLastPosValue(param_1,local_20);
-  *param_2 = (vec2_t)local_20[0]._0_8_;
+  CompassActor_GetLastPosValue(actor,local_20);
+  *outPos = (vec2_t)local_20[0]._0_8_;
   pvVar2 = local_20;
   for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)pvVar2 = 0;
@@ -2239,26 +2242,26 @@ void __cdecl CompassActor_GetLastPos(CompassActor *param_1,vec2_t *param_2)
 
 // 141E54E80  CG_CompassMP_TurretRadarPingEnemy  (cgame_mp/cg_compass_mp.cpp:853)
 
-void __cdecl CG_CompassMP_TurretRadarPingEnemy(CompassTurretMP *param_1,int param_2)
+void __cdecl CG_CompassMP_TurretRadarPingEnemy(CompassTurretMP *turretInfo,int currentTime)
 
 {
   int iVar1;
   
-  if (param_1 == (CompassTurretMP *)0x0) {
+  if (turretInfo == (CompassTurretMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x356,
                        ASSERT_TYPE_ASSERT,"(turretInfo)","%s");
   }
-  iVar1 = *(int *)((longlong)&param_1->_padding_ + 4);
-  if (param_2 < iVar1) {
-    *(undefined4 *)((longlong)&param_1->_padding_ + 4) = 0;
+  iVar1 = *(int *)((longlong)&turretInfo->_padding_ + 4);
+  if (currentTime < iVar1) {
+    *(undefined4 *)((longlong)&turretInfo->_padding_ + 4) = 0;
   }
-  else if ((iVar1 != 0) && (param_2 + -500 <= iVar1)) {
-    *(int *)((longlong)&param_1->_padding_ + 4) = (int)param_1->_padding_;
-    param_1->radarPingTime = param_2;
-    *(int *)((longlong)&param_1->_padding_ + 4) = (int)param_1->_padding_;
-    *(undefined4 *)&param_1->_padding_ = *(undefined4 *)((longlong)&param_1->_padding_ + 4);
-    *(int *)((longlong)&param_1->_padding_ + 4) = (int)param_1->_padding_;
+  else if ((iVar1 != 0) && (currentTime + -500 <= iVar1)) {
+    *(int *)((longlong)&turretInfo->_padding_ + 4) = (int)turretInfo->_padding_;
+    turretInfo->radarPingTime = currentTime;
+    *(int *)((longlong)&turretInfo->_padding_ + 4) = (int)turretInfo->_padding_;
+    *(undefined4 *)&turretInfo->_padding_ = *(undefined4 *)((longlong)&turretInfo->_padding_ + 4);
+    *(int *)((longlong)&turretInfo->_padding_ + 4) = (int)turretInfo->_padding_;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2278,68 +2281,68 @@ void __cdecl CG_CompassMP_TurretRadarPingEnemy(CompassTurretMP *param_1,int para
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-float __thiscall CgCompassSystemMP::GetBigMapRange(CgCompassSystemMP *this,bool param_1)
+float __thiscall CgCompassSystemMP::GetBigMapRange(CgCompassSystemMP *this,bool useExtendedRange)
 
 {
-  dvar_t *pdVar1;
-  float fVar2;
+  dvar_t *dvar;
+  float fVar1;
   
   if ((*(char *)((longlong)&this->_padding_ + 1) == '\0') ||
-     (fVar2 = this->m_bigMapTabletRange, fVar2 == 0.0)) {
-    if (param_1) {
-      fVar2 = this->m_bigMapExtendedRange;
-      pdVar1 = DVARFLT_compassExpandedMaxRangeBR;
+     (fVar1 = this->m_bigMapTabletRange, fVar1 == 0.0)) {
+    if (useExtendedRange) {
+      fVar1 = this->m_bigMapExtendedRange;
+      dvar = DVARFLT_compassExpandedMaxRangeBR;
     }
     else {
-      fVar2 = this->m_bigMapRange;
-      pdVar1 = DVARFLT_compassMaxRange;
+      fVar1 = this->m_bigMapRange;
+      dvar = DVARFLT_compassMaxRange;
     }
-    if (fVar2 == 0.0) {
-      if (pdVar1 == (dvar_t *)0x0) {
+    if (fVar1 == 0.0) {
+      if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
                           );
       }
-      Dvar_CheckFrontendServerThread(pdVar1);
-      fVar2 = (pdVar1->current).value;
+      Dvar_CheckFrontendServerThread(dvar);
+      fVar1 = (dvar->current).value;
     }
   }
-  return fVar2;
+  return fVar1;
 }
 
 
 // 141E55430  CompassActor_SetLastEnemyPosFromLastPos  (cgame/cg_compass.h:878)
 // global s_aab_set_pointer_lastenemypos 147f9f08c HighGlobal uint (4)
 
-void __cdecl CompassActor_SetLastEnemyPosFromLastPos(CompassActor *param_1)
+void __cdecl CompassActor_SetLastEnemyPosFromLastPos(CompassActor *actor)
 
 {
   longlong lVar1;
   vec3_t *pvVar2;
   vec3_t local_20 [2];
   
-  if (param_1 == (CompassActor *)0x0) {
+  if (actor == (CompassActor *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x36f,
                        ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
-  CompassActor_GetLastPosValue(param_1,local_20);
-  if (param_1 == (CompassActor *)0x0) {
+  CompassActor_GetLastPosValue(actor,local_20);
+  if (actor == (CompassActor *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0xfd,
                        ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
-  if ((param_1->lastEnemyPos).Set_lastEnemyPos == (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) {
+  if ((actor->lastEnemyPos).Set_lastEnemyPos == (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x105,
                        ASSERT_TYPE_ASSERT,"(actor->lastEnemyPos.Set_lastEnemyPos)","%s");
   }
   (*(code *)((ulonglong)s_aab_set_pointer_lastenemypos ^
-             (ulonglong)(param_1->lastEnemyPos).Set_lastEnemyPos ^
-            (ulonglong)&(param_1->lastEnemyPos).Get_lastEnemyPos))
-            (local_20,&(param_1->lastEnemyPos).lastEnemyPos);
-  param_1->lastEnemyPosZ = param_1->lastPosZ;
+             (ulonglong)(actor->lastEnemyPos).Set_lastEnemyPos ^
+            (ulonglong)&(actor->lastEnemyPos).Get_lastEnemyPos))
+            (local_20,&(actor->lastEnemyPos).lastEnemyPos);
+  actor->lastEnemyPosZ = actor->lastPosZ;
   pvVar2 = local_20;
   for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)pvVar2 = 0;
@@ -2454,13 +2457,14 @@ float __thiscall CgCompassSystemMP::GetRange(CgCompassSystemMP *this)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-float __thiscall CgCompassSystemMP::GetCompassScaler(CgCompassSystemMP *this,CompassType param_1)
+float __thiscall
+CgCompassSystemMP::GetCompassScaler(CgCompassSystemMP *this,CompassType compassType)
 
 {
   CgGlobalsMP *pCVar1;
   float fVar2;
   
-  if (param_1 == COMPASS_TYPE_PARTIAL) {
+  if (compassType == COMPASS_TYPE_PARTIAL) {
     pCVar1 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
     fVar2 = (float)(**(code **)(this->_padding_ + 0x48))(this);
     return (1.0 / fVar2) * *(float *)((longlong)&pCVar1->_padding_ + 4);
@@ -2492,7 +2496,8 @@ float __thiscall CgCompassSystemMP::GetCompassScaler(CgCompassSystemMP *this,Com
 
 float __thiscall
 CgCompassSystemMP::GetDrawnItemScaler
-          (CgCompassSystemMP *this,CompassType param_1,LocationSelectorType param_2,bool param_3)
+          (CgCompassSystemMP *this,CompassType compassType,LocationSelectorType locationSelectorType
+          ,bool useDirection)
 
 {
   dvar_t *pdVar1;
@@ -2508,7 +2513,7 @@ CgCompassSystemMP::GetDrawnItemScaler
   pdVar2 = DVARBOOL_compassDynamicSelectorSizeEnabled;
   local_res20[0] = 0.0;
   local_res8[0] = 1.0;
-  if (param_3) {
+  if (useDirection) {
     if (DVARBOOL_compassDynamicSelectorSizeEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2536,7 +2541,7 @@ CgCompassSystemMP::GetDrawnItemScaler
     local_res8[0] = this->m_locSelSizeMulDirectional;
   }
   else {
-    (**(code **)(this->_padding_ + 0xf0))(this,param_2,local_res20,local_res8);
+    (**(code **)(this->_padding_ + 0xf0))(this,locationSelectorType,local_res20,local_res8);
   }
   pdVar2 = DVARBOOL_compassDynamicSelectorSizeEnabled;
   if (DVARBOOL_compassDynamicSelectorSizeEnabled == (dvar_t *)0x0) {
@@ -2550,7 +2555,7 @@ CgCompassSystemMP::GetDrawnItemScaler
   }
   fVar6 = 0.5;
   fVar5 = *(float *)((longlong)&pCVar4->_padding_ + 4) * 0.5;
-  if (param_1 == COMPASS_TYPE_PARTIAL) {
+  if (compassType == COMPASS_TYPE_PARTIAL) {
     fVar5 = (float)(**(code **)(this->_padding_ + 0x48))(this);
     fVar5 = fVar5 * fVar6;
   }
@@ -2579,7 +2584,8 @@ CgCompassSystemMP::GetDrawnItemScaler
 
 void __thiscall
 CgCompassSystemMP::GetDrawnItemScalerRadiusAndMultiplier
-          (CgCompassSystemMP *this,LocationSelectorType param_1,float *param_2,float *param_3)
+          (CgCompassSystemMP *this,LocationSelectorType locationSelectorType,
+          float *outSelectorRadius,float *outLocationSelectorSizeMultiplier)
 
 {
   dvar_t *pdVar1;
@@ -2590,30 +2596,30 @@ CgCompassSystemMP::GetDrawnItemScalerRadiusAndMultiplier
   pdVar3 = DCONST_DVARFLT_compassEMPDroneRadius;
   pdVar2 = DCONST_DVARFLT_compassScramblerRadius;
   pdVar1 = DCONST_DVARFLT_compassCUAVRadius;
-  if (param_1 == SCRAMBLER) {
+  if (locationSelectorType == SCRAMBLER) {
     if (DCONST_DVARFLT_compassScramblerRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_compassScramblerRadius);
-    *param_2 = (float)(pdVar2->current).integer;
+    *outSelectorRadius = (float)(pdVar2->current).integer;
     fVar4 = this->m_locSelSizeMulScrambler;
   }
-  else if (param_1 == CUAV) {
+  else if (locationSelectorType == CUAV) {
     if (DCONST_DVARFLT_compassCUAVRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_compassCUAVRadius);
-    *param_2 = (float)(pdVar1->current).integer;
+    *outSelectorRadius = (float)(pdVar1->current).integer;
     fVar4 = this->m_locSelSizeMulCUAV;
   }
   else {
-    if (param_1 != EMPDRONE) {
-      *param_2 = 1000.0;
-      *param_3 = this->m_locSelSizeMulDefault;
+    if (locationSelectorType != EMPDRONE) {
+      *outSelectorRadius = 1000.0;
+      *outLocationSelectorSizeMultiplier = this->m_locSelSizeMulDefault;
       return;
     }
     if (DCONST_DVARFLT_compassEMPDroneRadius == (dvar_t *)0x0) {
@@ -2622,10 +2628,10 @@ CgCompassSystemMP::GetDrawnItemScalerRadiusAndMultiplier
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_compassEMPDroneRadius);
-    *param_2 = (float)(pdVar3->current).integer;
+    *outSelectorRadius = (float)(pdVar3->current).integer;
     fVar4 = this->m_locSelSizeMulEMPDrone;
   }
-  *param_3 = fVar4;
+  *outLocationSelectorSizeMultiplier = fVar4;
   return;
 }
 
@@ -2681,7 +2687,7 @@ float __thiscall CgCompassSystemMP::GetGhostAlphaScale(CgCompassSystemMP *this)
 
 bool __cdecl
 CG_CompassMP_CanLocalPlayerHearActorFootsteps
-          (LocalClientNum_t param_1,vec3_t *param_2,centity_t *param_3)
+          (LocalClientNum_t localClientNum,vec3_t *actorPos,centity_t *actorEntity)
 
 {
   longlong lVar1;
@@ -2709,10 +2715,10 @@ CG_CompassMP_CanLocalPlayerHearActorFootsteps
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_compassEnemyFootstepEnabled);
   if (((pdVar3->current).enabled != false) &&
-     (pCVar5 = CgGlobalsMP::GetLocalClientGlobals(param_1),
+     (pCVar5 = CgGlobalsMP::GetLocalClientGlobals(localClientNum),
      *(int *)((longlong)&pCVar5->_padding_ + 4) == 0)) {
-    this = CgStatic::GetLocalClientStatics(param_1);
-    pcVar6 = CgStatic::GetCharacterInfo(this,(param_3->nextState).clientNum);
+    this = CgStatic::GetLocalClientStatics(localClientNum);
+    pcVar6 = CgStatic::GetCharacterInfo(this,(actorEntity->nextState).clientNum);
     if ((pcVar6 == (characterInfo_t *)0x0) || (pcVar6->infoValid == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x401,
@@ -2721,9 +2727,9 @@ CG_CompassMP_CanLocalPlayerHearActorFootsteps
     bVar4 = BG_HasPerk(&pcVar6->perks,0x1f);
     pdVar3 = DVARFLT_compassEnemyFootstepMaxRange;
     if (!bVar4) {
-      fVar7 = param_2->v[0] - *(float *)&pCVar5->_padding_;
-      fVar8 = param_2->v[1] - *(float *)((longlong)&pCVar5->_padding_ + 4);
-      fVar9 = param_2->v[2] - *(float *)&pCVar5->_padding_;
+      fVar7 = actorPos->v[0] - *(float *)&pCVar5->_padding_;
+      fVar8 = actorPos->v[1] - *(float *)((longlong)&pCVar5->_padding_ + 4);
+      fVar9 = actorPos->v[2] - *(float *)&pCVar5->_padding_;
       fVar7 = fVar8 * fVar8 + fVar7 * fVar7;
       if (DVARFLT_compassEnemyFootstepMaxRange == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2741,10 +2747,11 @@ CG_CompassMP_CanLocalPlayerHearActorFootsteps
           lVar2 = pCVar5->_padding_;
           fVar7 = (float)(*(int *)(lVar2 + 0xc) - *(int *)(lVar1 + 0xc)) * 0.001;
           if (0.0 < fVar7) {
-            CgTrajectory::CgTrajectory(&local_98,param_1,param_3,&param_3->prevState);
+            CgTrajectory::CgTrajectory(&local_98,localClientNum,actorEntity,&actorEntity->prevState)
+            ;
             BgTrajectory::EvaluatePosTrajectory
                       ((BgTrajectory *)&local_98,*(int *)(lVar1 + 0xc),&local_60);
-            local_98._padding_ = (longlong)&(param_3->nextState).lerp;
+            local_98._padding_ = (longlong)&(actorEntity->nextState).lerp;
             BgTrajectory::EvaluatePosTrajectory
                       ((BgTrajectory *)&local_98,*(int *)(lVar2 + 0xc),&local_70);
             fVar9 = (local_70.v[0] - local_60.v[0]) / fVar7;
@@ -2791,28 +2798,28 @@ CG_CompassMP_CanLocalPlayerHearActorFootsteps
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_CompassMP_GetRadarUpdateTime(cg_t *param_1)
+float __cdecl CG_CompassMP_GetRadarUpdateTime(cg_t *cgameGlob)
 
 {
   RadarMode RVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
+  dvar_t *dvar;
   
   pdVar2 = DCONST_DVARFLT_compassRadarUpdateTime;
-  if ((((param_1->predictedPlayerState).radarEnabled == false) ||
-      (RVar1 = (param_1->predictedPlayerState).radarMode,
+  if ((((cgameGlob->predictedPlayerState).radarEnabled == false) ||
+      (RVar1 = (cgameGlob->predictedPlayerState).radarMode,
       pdVar2 = DCONST_DVARFLT_compassSlowRadarUpdateTime, RVar1 == RADAR_MODE_SLOW)) ||
      (pdVar2 = DCONST_DVARFLT_compassRadarUpdateTime,
-     pdVar3 = DCONST_DVARFLT_compassFastRadarUpdateTime, RVar1 == RADAR_MODE_NORMAL)) {
-    pdVar3 = pdVar2;
+     dvar = DCONST_DVARFLT_compassFastRadarUpdateTime, RVar1 == RADAR_MODE_NORMAL)) {
+    dvar = pdVar2;
   }
-  if (pdVar3 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar3);
-  return (pdVar3->current).value * 1000.0;
+  Dvar_CheckFrontendServerThread(dvar);
+  return (dvar->current).value * 1000.0;
 }
 
 
@@ -2844,20 +2851,20 @@ float __cdecl CG_CompassMP_GetRadarUpdateTime(cg_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __thiscall CgCompassSystemMP::GetUAVPingIntervalTime(CgCompassSystemMP *this,cg_t *param_1)
+int __thiscall CgCompassSystemMP::GetUAVPingIntervalTime(CgCompassSystemMP *this,cg_t *cgameGlob)
 
 {
   RadarMode RVar1;
   GameTypeQuick_t GVar2;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x435,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
   GVar2 = ClStatic::GetActiveGameTypeQuick(&cls);
-  if ((GVar2 == BR) && ((param_1->predictedPlayerState).radarEnabled != false)) {
-    RVar1 = (param_1->predictedPlayerState).radarMode;
+  if ((GVar2 == BR) && ((cgameGlob->predictedPlayerState).radarEnabled != false)) {
+    RVar1 = (cgameGlob->predictedPlayerState).radarMode;
     if (RVar1 == RADAR_MODE_SLOW) {
       return this->m_bigMapUAVPingIntervalTimeSlow;
     }
@@ -2899,20 +2906,21 @@ int __thiscall CgCompassSystemMP::GetUAVPingIntervalTime(CgCompassSystemMP *this
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-bool __thiscall CgCompassSystemMP::IsRadarSweepEnabled(CgCompassSystemMP *this,CgGlobalsMP *param_1)
+bool __thiscall
+CgCompassSystemMP::IsRadarSweepEnabled(CgCompassSystemMP *this,CgGlobalsMP *cgameGlob)
 
 {
   float fVar1;
   
-  if ((*(char *)((longlong)&param_1->_padding_ + 7) == '\0') && (this->m_radarSweepEnabled != false)
-     ) {
-    if ((char)param_1->_padding_ != '\0') {
+  if ((*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0') &&
+     (this->m_radarSweepEnabled != false)) {
+    if ((char)cgameGlob->_padding_ != '\0') {
       return true;
     }
-    if (0 < *(int *)((longlong)&param_1->_padding_ + 4)) {
-      fVar1 = CG_CompassMP_GetRadarUpdateTime((cg_t *)param_1);
-      return (float)*(int *)((longlong)&param_1->_padding_ + 4) <
-             fVar1 + (float)*(int *)((longlong)&param_1->_padding_ + 4);
+    if (0 < *(int *)((longlong)&cgameGlob->_padding_ + 4)) {
+      fVar1 = CG_CompassMP_GetRadarUpdateTime((cg_t *)cgameGlob);
+      return (float)*(int *)((longlong)&cgameGlob->_padding_ + 4) <
+             fVar1 + (float)*(int *)((longlong)&cgameGlob->_padding_ + 4);
     }
   }
   return false;
@@ -2950,54 +2958,53 @@ bool __thiscall CgCompassSystemMP::IsRadarSweepEnabled(CgCompassSystemMP *this,C
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
 void __thiscall
-CgCompassSystemMP::ActorUpdateEnemyPos
-          (CgCompassSystemMP *this,CompassActorMP *param_1,vec2_t *param_2)
+CgCompassSystemMP::ActorUpdateEnemyPos(CgCompassSystemMP *this,CompassActorMP *actor,vec2_t *newPos)
 
 {
   float fVar1;
   bool bVar2;
-  CgGlobalsMP *pCVar3;
-  cg_t *pcVar4;
-  longlong lVar5;
-  vec2_t *pvVar6;
+  CgGlobalsMP *cgameGlob;
+  cg_t *pcVar3;
+  longlong lVar4;
+  vec2_t *pvVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
   vec2_t local_58;
   undefined8 local_50;
   
   local_50 = 0xfffffffffffffffe;
-  if (param_1 == (CompassActorMP *)0x0) {
+  if (actor == (CompassActorMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x461,
                        ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (*(char *)((longlong)&pCVar3->_padding_ + 3) == '\x02') {
-    CG_CompassMP_RadarPingEnemyPlayer(param_1,*(int *)((longlong)&pCVar3->_padding_ + 4),0x44);
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (*(char *)((longlong)&cgameGlob->_padding_ + 3) == '\x02') {
+    CG_CompassMP_RadarPingEnemyPlayer(actor,*(int *)((longlong)&cgameGlob->_padding_ + 4),0x44);
   }
   else if (this->m_isBigMapMinimap == false) {
-    bVar2 = IsRadarSweepEnabled(this,pCVar3);
+    bVar2 = IsRadarSweepEnabled(this,cgameGlob);
     if ((bVar2) &&
-       (*(int *)((longlong)&pCVar3->_padding_ + 4) + -500 <
-        *(int *)((longlong)&param_1->_padding_ + 4))) {
-      CompassActor_GetLastPos((CompassActor *)param_1,&local_58);
-      fVar9 = *(float *)((longlong)&pCVar3->_padding_ + 4);
-      pcVar4 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-      fVar7 = GetRadarLineMargin(this);
-      fVar1 = (pcVar4->compassNorth).v[1];
-      fVar8 = -(pcVar4->compassNorth).v[0];
-      fVar7 = (fVar8 * (pcVar4->compassMapUpperLeft).v[1] +
-               fVar1 * (pcVar4->compassMapUpperLeft).v[0] +
-              (fVar7 * 2.0 + (pcVar4->compassMapWorldSize).v[0]) * fVar9) - fVar7;
-      if ((fVar8 * local_58.v[1] + fVar1 * local_58.v[0]) - fVar7 < 0.0 !=
-          (fVar8 * param_2->v[1] + fVar1 * param_2->v[0]) - fVar7 < 0.0) {
-        CG_CompassMP_RadarPingEnemyPlayer(param_1,*(int *)((longlong)&pCVar3->_padding_ + 4),0x44);
+       (*(int *)((longlong)&cgameGlob->_padding_ + 4) + -500 <
+        *(int *)((longlong)&actor->_padding_ + 4))) {
+      CompassActor_GetLastPos((CompassActor *)actor,&local_58);
+      fVar8 = *(float *)((longlong)&cgameGlob->_padding_ + 4);
+      pcVar3 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+      fVar6 = GetRadarLineMargin(this);
+      fVar1 = (pcVar3->compassNorth).v[1];
+      fVar7 = -(pcVar3->compassNorth).v[0];
+      fVar6 = (fVar7 * (pcVar3->compassMapUpperLeft).v[1] +
+               fVar1 * (pcVar3->compassMapUpperLeft).v[0] +
+              (fVar6 * 2.0 + (pcVar3->compassMapWorldSize).v[0]) * fVar8) - fVar6;
+      if ((fVar7 * local_58.v[1] + fVar1 * local_58.v[0]) - fVar6 < 0.0 !=
+          (fVar7 * newPos->v[1] + fVar1 * newPos->v[0]) - fVar6 < 0.0) {
+        CG_CompassMP_RadarPingEnemyPlayer(actor,*(int *)((longlong)&cgameGlob->_padding_ + 4),0x44);
       }
-      pvVar6 = &local_58;
-      for (lVar5 = 8; lVar5 != 0; lVar5 = lVar5 + -1) {
-        *(undefined1 *)pvVar6 = 0;
-        pvVar6 = (vec2_t *)((longlong)&(pvVar6->_s_1).x + 1);
+      pvVar5 = &local_58;
+      for (lVar4 = 8; lVar4 != 0; lVar4 = lVar4 + -1) {
+        *(undefined1 *)pvVar5 = 0;
+        pvVar5 = (vec2_t *)((longlong)&(pvVar5->_s_1).x + 1);
       }
     }
   }
@@ -3037,34 +3044,34 @@ CgCompassSystemMP::ActorUpdateEnemyPos
 
 void __thiscall
 CgCompassSystemMP::ActorUpdatePos
-          (CgCompassSystemMP *this,CompassActorMP *param_1,vec3_t *param_2,centity_t *param_3)
+          (CgCompassSystemMP *this,CompassActorMP *actor,vec3_t *newPos,centity_t *actorEntity)
 
 {
   bool bVar1;
   CompassEnemyElevation CVar2;
-  CgGlobalsMP *pCVar3;
+  CgGlobalsMP *cgameGlob;
   
-  if (param_1 == (CompassActorMP *)0x0) {
+  if (actor == (CompassActorMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x479,
                        ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if ((param_1->_padding_ & 1) != 0) {
-    ActorUpdateEnemyPos(this,param_1,(vec2_t *)param_2);
-    bVar1 = BG_IsCharacterEntity(&param_3->nextState);
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if ((actor->_padding_ & 1) != 0) {
+    ActorUpdateEnemyPos(this,actor,(vec2_t *)newPos);
+    bVar1 = BG_IsCharacterEntity(&actorEntity->nextState);
     if (bVar1) {
       bVar1 = CG_CompassMP_CanLocalPlayerHearActorFootsteps
-                        ((LocalClientNum_t)this->_padding_,param_2,param_3);
+                        ((LocalClientNum_t)this->_padding_,newPos,actorEntity);
       if (bVar1) {
-        CG_CompassMP_RadarPingEnemyPlayer(param_1,*(int *)((longlong)&pCVar3->_padding_ + 4),0x44);
+        CG_CompassMP_RadarPingEnemyPlayer(actor,*(int *)((longlong)&cgameGlob->_padding_ + 4),0x44);
       }
     }
   }
-  CVar2 = CG_Compass_CalcElevation((cg_t *)pCVar3,param_2);
-  *(CompassEnemyElevation *)((longlong)&param_1->_padding_ + 5) = CVar2;
-  *(undefined1 *)((longlong)&param_1->_padding_ + 4) = 1;
-  CompassActor_SetLastPosValue((CompassActor *)param_1,param_2);
+  CVar2 = CG_Compass_CalcElevation((cg_t *)cgameGlob,newPos);
+  *(CompassEnemyElevation *)((longlong)&actor->_padding_ + 5) = CVar2;
+  *(undefined1 *)((longlong)&actor->_padding_ + 4) = 1;
+  CompassActor_SetLastPosValue((CompassActor *)actor,newPos);
   return;
 }
 
@@ -3086,8 +3093,8 @@ CgCompassSystemMP::ActorUpdatePos
 
 void __thiscall
 CgCompassSystemMP::ActorUpdatePosAndElevation
-          (CgCompassSystemMP *this,CompassActorMP *param_1,vec2_t *param_2,
-          CompassEnemyElevation param_3,centity_t *param_4)
+          (CgCompassSystemMP *this,CompassActorMP *actor,vec2_t *newPos,
+          CompassEnemyElevation elevation,centity_t *actorEntity)
 
 {
   undefined1 auVar1 [16];
@@ -3097,16 +3104,16 @@ CgCompassSystemMP::ActorUpdatePosAndElevation
   vec3_t local_30 [2];
   float local_18;
   
-  if (param_1 == (CompassActorMP *)0x0) {
+  if (actor == (CompassActorMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x48c,
                        ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
-  if ((param_1->_padding_ & 1) != 0) {
-    ActorUpdateEnemyPos(this,param_1,param_2);
+  if ((actor->_padding_ & 1) != 0) {
+    ActorUpdateEnemyPos(this,actor,newPos);
   }
-  *(CompassEnemyElevation *)((longlong)&param_1->_padding_ + 5) = param_3;
-  *(undefined1 *)((longlong)&param_1->_padding_ + 4) = 0;
+  *(CompassEnemyElevation *)((longlong)&actor->_padding_ + 5) = elevation;
+  *(undefined1 *)((longlong)&actor->_padding_ + 4) = 0;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) <
       `void___cdecl_CompassActor_SetLastPosAndElevation(CompassActor*___ptr64_const,vec2_t_const&___ptr64,CompassEnemyElevation)'
@@ -3125,10 +3132,10 @@ CgCompassSystemMP::ActorUpdatePosAndElevation
   uVar2 = bdRandom::nextUInt(&`void___cdecl_CompassActor_SetLastPosAndElevation(CompassActor*___ptr64_const,vec2_t_const&___ptr64,CompassEnemyElevation)'
                               ::__l2::rand);
   local_30[0]._8_4_ = (undefined4)uVar2;
-  auVar1 = vunpcklps_avx(ZEXT416((uint)param_2->v[0]),ZEXT416((uint)param_2->v[1]));
+  auVar1 = vunpcklps_avx(ZEXT416((uint)newPos->v[0]),ZEXT416((uint)newPos->v[1]));
   local_30[0]._0_8_ = auVar1._0_8_;
   local_18 = (float)local_30[0]._8_4_;
-  CompassActor_SetLastPosValue((CompassActor *)param_1,local_30);
+  CompassActor_SetLastPosValue((CompassActor *)actor,local_30);
   pvVar4 = local_30;
   for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)pvVar4 = 0;
@@ -3147,13 +3154,14 @@ CgCompassSystemMP::ActorUpdatePosAndElevation
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CompassTurretMP * __thiscall CgCompassSystemMP::FindTurretInfo(CgCompassSystemMP *this,int param_1)
+CompassTurretMP * __thiscall
+CgCompassSystemMP::FindTurretInfo(CgCompassSystemMP *this,int entityNum)
 
 {
   CompassTurretMP *pCVar1;
   
   pCVar1 = CgCompassSystem::FindItemInfo<CompassTurretMP>
-                     ((CgCompassSystem *)this,param_1,this->m_compassTurrets,0x20,
+                     ((CgCompassSystem *)this,entityNum,this->m_compassTurrets,0x20,
                       &this->m_compassTurretLock);
   return pCVar1;
 }
@@ -3188,79 +3196,79 @@ CompassTurretMP * __thiscall CgCompassSystemMP::FindTurretInfo(CgCompassSystemMP
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-CompassTurretMP * __thiscall CgCompassSystemMP::GetTurretInfo(CgCompassSystemMP *this,int param_1)
+CompassTurretMP * __thiscall CgCompassSystemMP::GetTurretInfo(CgCompassSystemMP *this,int entityNum)
 
 {
-  RWLock *pRVar1;
-  char cVar2;
+  RWLock *lock;
+  char cVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  uint uVar5;
-  CompassTurretMP *pCVar6;
-  cg_t *pcVar7;
-  CompassTurretMP *pCVar8;
-  CompassTurretMP *pCVar9;
+  uint uVar4;
+  CompassTurretMP *pCVar5;
+  cg_t *pcVar6;
+  CompassTurretMP *pCVar7;
+  CompassTurretMP *list;
   
-  pCVar9 = this->m_compassTurrets;
-  pRVar1 = &this->m_compassTurretLock;
-  pCVar6 = CgCompassSystem::FindItemInfo<CompassTurretMP>
-                     ((CgCompassSystem *)this,param_1,pCVar9,0x20,pRVar1);
-  if (pCVar6 == (CompassTurretMP *)0x0) {
-    cVar2 = *(char *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8)
+  list = this->m_compassTurrets;
+  lock = &this->m_compassTurretLock;
+  pCVar5 = CgCompassSystem::FindItemInfo<CompassTurretMP>
+                     ((CgCompassSystem *)this,entityNum,list,0x20,lock);
+  if (pCVar5 == (CompassTurretMP *)0x0) {
+    cVar1 = *(char *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8)
                      + 0x680);
-    if (cVar2 != '\0') {
-      if (pRVar1 == (RWLock *)0x0) {
+    if (cVar1 != '\0') {
+      if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x2da,
                            ASSERT_TYPE_ASSERT,"(lock)","%s");
       }
-      Sys_AcquireWriteLock(pRVar1);
+      Sys_AcquireWriteLock(lock);
     }
-    pcVar7 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-    iVar3 = pcVar7->time;
-    uVar5 = 0;
-    pCVar8 = pCVar6;
+    pcVar6 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+    iVar2 = pcVar6->time;
+    uVar4 = 0;
+    pCVar7 = pCVar5;
     do {
-      pCVar6 = pCVar8;
-      if ((int)pCVar9->_padding_ != iVar3) {
-        iVar4 = *(int *)((longlong)&pCVar9->_padding_ + 4);
-        pCVar6 = pCVar9;
-        if (iVar4 == 0) break;
-        if ((pCVar8 == (CompassTurretMP *)0x0) ||
-           (pCVar6 = pCVar8, iVar4 < *(int *)((longlong)&pCVar8->_padding_ + 4))) {
-          pCVar6 = pCVar9;
+      pCVar5 = pCVar7;
+      if ((int)list->_padding_ != iVar2) {
+        iVar3 = *(int *)((longlong)&list->_padding_ + 4);
+        pCVar5 = list;
+        if (iVar3 == 0) break;
+        if ((pCVar7 == (CompassTurretMP *)0x0) ||
+           (pCVar5 = pCVar7, iVar3 < *(int *)((longlong)&pCVar7->_padding_ + 4))) {
+          pCVar5 = list;
         }
       }
-      uVar5 = uVar5 + 1;
-      pCVar9 = pCVar9 + 1;
-      pCVar8 = pCVar6;
-    } while (uVar5 < 0x20);
-    if (pCVar6 == (CompassTurretMP *)0x0) {
+      uVar4 = uVar4 + 1;
+      list = list + 1;
+      pCVar7 = pCVar5;
+    } while (uVar4 < 0x20);
+    if (pCVar5 == (CompassTurretMP *)0x0) {
       Com_PrintError(0xe,
                      "CgCompassSystem::GetItemInfo: Failed to get item info, list is full (%d)\n");
     }
     else {
-      if (iVar3 - *(int *)((longlong)&pCVar6->_padding_ + 4) < 0x1f5) {
+      if (iVar2 - *(int *)((longlong)&pCVar5->_padding_ + 4) < 0x1f5) {
         Com_PrintWarning(0xe,
                          "CgCompassSystem::GetItemInfo: Recycling old compass items pretty quickly.  Need to raise max? (current max: %d)"
                         );
       }
-      pCVar6->_padding_ = 0;
-      pCVar6->_padding_ = 0;
-      pCVar6->_padding_ = 0;
-      pCVar6->_padding_ = 0;
-      pCVar6->_padding_ = 0;
-      pCVar6->_padding_ = 0;
-      pCVar6->_padding_ = 0;
-      pCVar6->radarPingTime = 0;
-      *(int *)&pCVar6->_padding_ = param_1;
-      *(int *)&pCVar6->_padding_ = iVar3;
+      pCVar5->_padding_ = 0;
+      pCVar5->_padding_ = 0;
+      pCVar5->_padding_ = 0;
+      pCVar5->_padding_ = 0;
+      pCVar5->_padding_ = 0;
+      pCVar5->_padding_ = 0;
+      pCVar5->_padding_ = 0;
+      pCVar5->radarPingTime = 0;
+      *(int *)&pCVar5->_padding_ = entityNum;
+      *(int *)&pCVar5->_padding_ = iVar2;
     }
-    if (cVar2 != '\0') {
-      Sys_ReleaseWriteLock(pRVar1);
+    if (cVar1 != '\0') {
+      Sys_ReleaseWriteLock(lock);
     }
   }
-  return pCVar6;
+  return pCVar5;
 }
 
 
@@ -3272,12 +3280,12 @@ CompassTurretMP * __thiscall CgCompassSystemMP::GetTurretInfo(CgCompassSystemMP 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl CgCompassSystemMP::CompassTurretIsPingType(centity_t *param_1)
+int __cdecl CgCompassSystemMP::CompassTurretIsPingType(centity_t *cent)
 
 {
   bool bVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x4b0,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
@@ -3289,7 +3297,7 @@ int __cdecl CgCompassSystemMP::CompassTurretIsPingType(centity_t *param_1)
                        "%s\n\tThis function must be used in a MP-only context");
   }
   bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(param_1->nextState).lerp,ACTIVE,0x13);
+          ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,0x13);
   return (int)bVar1;
 }
 
@@ -3304,7 +3312,7 @@ int __cdecl CgCompassSystemMP::CompassTurretIsPingType(centity_t *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 CgCompassSystemMP * __thiscall
-CgCompassSystemMP::CgCompassSystemMP(CgCompassSystemMP *this,LocalClientNum_t param_1)
+CgCompassSystemMP::CgCompassSystemMP(CgCompassSystemMP *this,LocalClientNum_t localClientNum)
 
 {
   int *piVar1;
@@ -3312,7 +3320,7 @@ CgCompassSystemMP::CgCompassSystemMP(CgCompassSystemMP *this,LocalClientNum_t pa
   CompassActorMP *this_00;
   CompassDecoyActorMP *this_01;
   
-  *(LocalClientNum_t *)&this->_padding_ = param_1;
+  *(LocalClientNum_t *)&this->_padding_ = localClientNum;
   *(undefined8 *)((longlong)&this->_padding_ + 4) = 0;
   *(undefined2 *)&this->_padding_ = 0;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 1;
@@ -3536,147 +3544,147 @@ void __thiscall CgCompassSystemMP::ShutdownCompass(CgCompassSystemMP *this)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-void __thiscall CgCompassSystemMP::UpdateTurretInfo(CgCompassSystemMP *this,centity_t *param_1)
+void __thiscall CgCompassSystemMP::UpdateTurretInfo(CgCompassSystemMP *this,centity_t *cent)
 
 {
-  RWLock *pRVar1;
-  char cVar2;
+  RWLock *lock;
+  char cVar1;
+  int iVar2;
   int iVar3;
   int iVar4;
-  int iVar5;
-  CgGlobalsMP *pCVar6;
-  CompassTurretMP *pCVar7;
-  cg_t *pcVar8;
+  CgGlobalsMP *pCVar5;
+  CompassTurretMP *turretInfo;
+  cg_t *pcVar6;
   CgStatic *this_00;
-  characterInfo_t *pcVar9;
-  uint uVar10;
-  CompassTurretMP *pCVar11;
-  CompassTurretMP *pCVar12;
+  characterInfo_t *pcVar7;
+  uint uVar8;
+  CompassTurretMP *pCVar9;
+  CompassTurretMP *list;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x540,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_1->flags & 1) != 0) {
-    if ((param_1->nextState).eType != ET_TURRET) {
+  if ((cent->flags & 1) != 0) {
+    if ((cent->nextState).eType != ET_TURRET) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x545,
                          ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_TURRET)","%s");
     }
-    pCVar6 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-    if (pCVar6 == (CgGlobalsMP *)0x0) {
+    pCVar5 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+    if (pCVar5 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x548,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    if (pCVar6->_padding_ == 0) {
+    if (pCVar5->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x549,
                          ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
     }
-    if (((int)pCVar6->_padding_ == 0) && (iVar5 = CompassTurretIsPingType(param_1), iVar5 != 0)) {
-      iVar5 = (int)(param_1->nextState).number;
-      pCVar12 = this->m_compassTurrets;
-      pRVar1 = &this->m_compassTurretLock;
-      pCVar7 = CgCompassSystem::FindItemInfo<CompassTurretMP>
-                         ((CgCompassSystem *)this,iVar5,pCVar12,0x20,pRVar1);
-      if (pCVar7 == (CompassTurretMP *)0x0) {
-        cVar2 = *(char *)(*(longlong *)
+    if (((int)pCVar5->_padding_ == 0) && (iVar4 = CompassTurretIsPingType(cent), iVar4 != 0)) {
+      iVar4 = (int)(cent->nextState).number;
+      list = this->m_compassTurrets;
+      lock = &this->m_compassTurretLock;
+      turretInfo = CgCompassSystem::FindItemInfo<CompassTurretMP>
+                             ((CgCompassSystem *)this,iVar4,list,0x20,lock);
+      if (turretInfo == (CompassTurretMP *)0x0) {
+        cVar1 = *(char *)(*(longlong *)
                            ((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x680
                          );
-        if (cVar2 != '\0') {
-          if (pRVar1 == (RWLock *)0x0) {
+        if (cVar1 != '\0') {
+          if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x2da,
                                ASSERT_TYPE_ASSERT,"(lock)","%s");
           }
-          Sys_AcquireWriteLock(pRVar1);
+          Sys_AcquireWriteLock(lock);
         }
-        pcVar8 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-        uVar10 = 0;
-        iVar3 = pcVar8->time;
-        pCVar11 = pCVar7;
+        pcVar6 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+        uVar8 = 0;
+        iVar2 = pcVar6->time;
+        pCVar9 = turretInfo;
         do {
-          pCVar7 = pCVar11;
-          if ((int)pCVar12->_padding_ != iVar3) {
-            iVar4 = *(int *)((longlong)&pCVar12->_padding_ + 4);
-            pCVar7 = pCVar12;
-            if (iVar4 == 0) break;
-            if ((pCVar11 == (CompassTurretMP *)0x0) ||
-               (pCVar7 = pCVar11, iVar4 < *(int *)((longlong)&pCVar11->_padding_ + 4))) {
-              pCVar7 = pCVar12;
+          turretInfo = pCVar9;
+          if ((int)list->_padding_ != iVar2) {
+            iVar3 = *(int *)((longlong)&list->_padding_ + 4);
+            turretInfo = list;
+            if (iVar3 == 0) break;
+            if ((pCVar9 == (CompassTurretMP *)0x0) ||
+               (turretInfo = pCVar9, iVar3 < *(int *)((longlong)&pCVar9->_padding_ + 4))) {
+              turretInfo = list;
             }
           }
-          uVar10 = uVar10 + 1;
-          pCVar12 = pCVar12 + 1;
-          pCVar11 = pCVar7;
-        } while (uVar10 < 0x20);
-        if (pCVar7 == (CompassTurretMP *)0x0) {
+          uVar8 = uVar8 + 1;
+          list = list + 1;
+          pCVar9 = turretInfo;
+        } while (uVar8 < 0x20);
+        if (turretInfo == (CompassTurretMP *)0x0) {
           Com_PrintError(0xe,
                          "CgCompassSystem::GetItemInfo: Failed to get item info, list is full (%d)\n"
                         );
         }
         else {
-          if (iVar3 - *(int *)((longlong)&pCVar7->_padding_ + 4) < 0x1f5) {
+          if (iVar2 - *(int *)((longlong)&turretInfo->_padding_ + 4) < 0x1f5) {
             Com_PrintWarning(0xe,
                              "CgCompassSystem::GetItemInfo: Recycling old compass items pretty quickly.  Need to raise max? (current max: %d)"
                             );
           }
-          pCVar7->_padding_ = 0;
-          pCVar7->_padding_ = 0;
-          pCVar7->_padding_ = 0;
-          pCVar7->_padding_ = 0;
-          pCVar7->_padding_ = 0;
-          pCVar7->_padding_ = 0;
-          pCVar7->_padding_ = 0;
-          pCVar7->radarPingTime = 0;
-          *(int *)&pCVar7->_padding_ = iVar5;
-          *(int *)&pCVar7->_padding_ = iVar3;
+          turretInfo->_padding_ = 0;
+          turretInfo->_padding_ = 0;
+          turretInfo->_padding_ = 0;
+          turretInfo->_padding_ = 0;
+          turretInfo->_padding_ = 0;
+          turretInfo->_padding_ = 0;
+          turretInfo->_padding_ = 0;
+          turretInfo->radarPingTime = 0;
+          *(int *)&turretInfo->_padding_ = iVar4;
+          *(int *)&turretInfo->_padding_ = iVar2;
         }
-        if (cVar2 != '\0') {
-          Sys_ReleaseWriteLock(pRVar1);
+        if (cVar1 != '\0') {
+          Sys_ReleaseWriteLock(lock);
         }
-        if (pCVar7 == (CompassTurretMP *)0x0) {
+        if (turretInfo == (CompassTurretMP *)0x0) {
           return;
         }
       }
       CgCompassSystem::UpdateTurretInfoCommon
-                ((CgCompassSystem *)this,(CompassTurret *)pCVar7,(LocalClientNum_t)this->_padding_,
-                 param_1);
-      iVar5 = *(int *)((longlong)&pCVar6->_padding_ + 4);
-      if ((param_1->nextState).otherEntityNum == iVar5) {
-        *(undefined1 *)&pCVar7->_padding_ = 1;
+                ((CgCompassSystem *)this,(CompassTurret *)turretInfo,
+                 (LocalClientNum_t)this->_padding_,cent);
+      iVar4 = *(int *)((longlong)&pCVar5->_padding_ + 4);
+      if ((cent->nextState).otherEntityNum == iVar4) {
+        *(undefined1 *)&turretInfo->_padding_ = 1;
       }
       else {
         this_00 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-        pcVar9 = CgStatic::GetCharacterInfo(this_00,(param_1->nextState).clientNum);
-        if (pcVar9 == (characterInfo_t *)0x0) {
+        pcVar7 = CgStatic::GetCharacterInfo(this_00,(cent->nextState).clientNum);
+        if (pcVar7 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                              0x56d,ASSERT_TYPE_ASSERT,"(ownerCI)","%s");
         }
-        iVar3._0_1_ = pcVar9->team;
-        iVar3._1_1_ = pcVar9->field_0xd;
-        iVar3._2_2_ = pcVar9->_padding_;
-        if ((iVar3 == 0) || (iVar3 == 0xc9)) {
-          *(undefined1 *)&pCVar7->_padding_ = 0;
+        iVar2._0_1_ = pcVar7->team;
+        iVar2._1_1_ = pcVar7->field_0xd;
+        iVar2._2_2_ = pcVar7->_padding_;
+        if ((iVar2 == 0) || (iVar2 == 0xc9)) {
+          *(undefined1 *)&turretInfo->_padding_ = 0;
         }
         else {
-          pcVar9 = CgStatic::GetCharacterInfo(this_00,iVar5);
-          if (pcVar9 == (characterInfo_t *)0x0) {
+          pcVar7 = CgStatic::GetCharacterInfo(this_00,iVar4);
+          if (pcVar7 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                                0x577,ASSERT_TYPE_ASSERT,"(playerCI)","%s");
           }
-          if (*(char *)((longlong)&pCVar6->_padding_ + 7) == '\0') {
-            iVar5._0_1_ = pcVar9->team;
-            iVar5._1_1_ = pcVar9->field_0xd;
-            iVar5._2_2_ = pcVar9->_padding_;
-            *(bool *)&pCVar7->_padding_ = iVar5 == iVar3;
+          if (*(char *)((longlong)&pCVar5->_padding_ + 7) == '\0') {
+            iVar4._0_1_ = pcVar7->team;
+            iVar4._1_1_ = pcVar7->field_0xd;
+            iVar4._2_2_ = pcVar7->_padding_;
+            *(bool *)&turretInfo->_padding_ = iVar4 == iVar2;
           }
           else {
-            *(bool *)&pCVar7->_padding_ = iVar3 == 2;
+            *(bool *)&turretInfo->_padding_ = iVar2 == 2;
           }
         }
       }
@@ -3695,13 +3703,13 @@ void __thiscall CgCompassSystemMP::UpdateTurretInfo(CgCompassSystemMP *this,cent
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CompassPlane * __thiscall CgCompassSystemMP::GetPlaneInfo(CgCompassSystemMP *this,int param_1)
+CompassPlane * __thiscall CgCompassSystemMP::GetPlaneInfo(CgCompassSystemMP *this,int entityNum)
 
 {
   CompassPlane *pCVar1;
   
   pCVar1 = CgCompassSystem::GetItemInfo<CompassPlane>
-                     ((CgCompassSystem *)this,param_1,this->m_compassPlanes,0x80,
+                     ((CgCompassSystem *)this,entityNum,this->m_compassPlanes,0x80,
                       &this->m_compassPlaneLock);
   return pCVar1;
 }
@@ -3737,15 +3745,15 @@ CompassPlane * __thiscall CgCompassSystemMP::GetPlaneInfo(CgCompassSystemMP *thi
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __thiscall CgCompassSystemMP::UpdatePlaneInfo(CgCompassSystemMP *this,int param_1)
+void __thiscall CgCompassSystemMP::UpdatePlaneInfo(CgCompassSystemMP *this,int entityIndex)
 
 {
   uint uVar1;
   bool bVar2;
   cg_t *pcVar3;
-  centity_t *pcVar4;
-  CompassPlane *pCVar5;
-  GfxImage *pGVar6;
+  centity_t *pose;
+  CompassPlane *pCVar4;
+  GfxImage *pGVar5;
   char *local_res8;
   
   pcVar3 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
@@ -3754,26 +3762,26 @@ void __thiscall CgCompassSystemMP::UpdatePlaneInfo(CgCompassSystemMP *this,int p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x59d,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
-  pcVar4 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
-  if ((pcVar4->nextState).eType != ET_PLANE) {
+  pose = CG_GetEntity((LocalClientNum_t)this->_padding_,entityIndex);
+  if ((pose->nextState).eType != ET_PLANE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x5a0,
                        ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_PLANE)","%s");
   }
-  pCVar5 = CgCompassSystem::GetItemInfo<CompassPlane>
-                     ((CgCompassSystem *)this,param_1,this->m_compassPlanes,0x80,
+  pCVar4 = CgCompassSystem::GetItemInfo<CompassPlane>
+                     ((CgCompassSystem *)this,entityIndex,this->m_compassPlanes,0x80,
                       &this->m_compassPlaneLock);
-  if (pCVar5 != (CompassPlane *)0x0) {
-    pCVar5->lastUpdateTime = pcVar3->time;
-    CG_GetPoseOrigin(&pcVar4->pose,&pCVar5->lastPos);
-    pCVar5->lastYaw = (pcVar4->pose).angles.v[1];
-    pCVar5->ownerNum = (pcVar4->nextState).lerp.u.anonymous.data[0];
+  if (pCVar4 != (CompassPlane *)0x0) {
+    pCVar4->lastUpdateTime = pcVar3->time;
+    CG_GetPoseOrigin(&pose->pose,&pCVar4->lastPos);
+    pCVar4->lastYaw = (pose->pose).angles.v[1];
+    pCVar4->ownerNum = (pose->nextState).lerp.u.anonymous.data[0];
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)pCVar5->ownerNum) {
+    if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)pCVar4->ownerNum) {
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -3787,24 +3795,24 @@ void __thiscall CgCompassSystemMP::UpdatePlaneInfo(CgCompassSystemMP *this,int p
                          "plane->ownerNum doesn\'t index ComCharacterLimits::GetCharacterMaxCount()\n\t%i not in [0, %i)"
                         );
     }
-    (pCVar5->planeMedia).friendly = (GfxImage *)0x0;
-    (pCVar5->planeMedia).enemy = (GfxImage *)0x0;
-    uVar1 = (pcVar4->nextState).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
+    (pCVar4->planeMedia).friendly = (GfxImage *)0x0;
+    (pCVar4->planeMedia).enemy = (GfxImage *)0x0;
+    uVar1 = (pose->nextState).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
     if (uVar1 != 0) {
       bVar2 = NetConstStrings_GetNameFromIndexPlusOne
                         (NETCONSTSTRINGTYPE_MINIMAPICON,uVar1,&local_res8);
       if (bVar2) {
-        pGVar6 = Image_Register(local_res8,IMAGE_TRACK_HUD);
-        (pCVar5->planeMedia).friendly = pGVar6;
+        pGVar5 = Image_Register(local_res8,IMAGE_TRACK_HUD);
+        (pCVar4->planeMedia).friendly = pGVar5;
       }
     }
-    uVar1 = (pcVar4->nextState).lerp.u.primaryLight.packedColorB_Fov;
+    uVar1 = (pose->nextState).lerp.u.primaryLight.packedColorB_Fov;
     if (uVar1 != 0) {
       bVar2 = NetConstStrings_GetNameFromIndexPlusOne
                         (NETCONSTSTRINGTYPE_MINIMAPICON,uVar1,&local_res8);
       if (bVar2) {
-        pGVar6 = Image_Register(local_res8,IMAGE_TRACK_HUD);
-        (pCVar5->planeMedia).enemy = pGVar6;
+        pGVar5 = Image_Register(local_res8,IMAGE_TRACK_HUD);
+        (pCVar4->planeMedia).enemy = pGVar5;
       }
     }
   }
@@ -3821,13 +3829,13 @@ void __thiscall CgCompassSystemMP::UpdatePlaneInfo(CgCompassSystemMP *this,int p
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CompassMissile * __thiscall CgCompassSystemMP::GetMissileInfo(CgCompassSystemMP *this,int param_1)
+CompassMissile * __thiscall CgCompassSystemMP::GetMissileInfo(CgCompassSystemMP *this,int entityNum)
 
 {
   CompassMissile *pCVar1;
   
   pCVar1 = CgCompassSystem::GetItemInfo<CompassMissile>
-                     ((CgCompassSystem *)this,param_1,this->m_compassMissiles,8,
+                     ((CgCompassSystem *)this,entityNum,this->m_compassMissiles,8,
                       &this->m_compassMissileLock);
   return pCVar1;
 }
@@ -3863,7 +3871,7 @@ CompassMissile * __thiscall CgCompassSystemMP::GetMissileInfo(CgCompassSystemMP 
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgCompassSystemMP::UpdateMissileInfo(CgCompassSystemMP *this,centity_t *param_1)
+void __thiscall CgCompassSystemMP::UpdateMissileInfo(CgCompassSystemMP *this,centity_t *cent)
 
 {
   bool bVar1;
@@ -3884,12 +3892,12 @@ void __thiscall CgCompassSystemMP::UpdateMissileInfo(CgCompassSystemMP *this,cen
   
   local_38 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x5e0,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_1->flags & 1) != 0) {
+  if ((cent->flags & 1) != 0) {
     pcVar3 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
     if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3903,28 +3911,28 @@ void __thiscall CgCompassSystemMP::UpdateMissileInfo(CgCompassSystemMP *this,cen
     }
     if ((((pcVar3->inKillCam == 0) &&
          (bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                  ::TestFlagStrict(&(param_1->nextState).lerp,COMPASS_PING), bVar1)) &&
-        (iVar6 = (int)(param_1->nextState).otherEntityNum, iVar6 != 0x7ff)) &&
+                  ::TestFlagStrict(&(cent->nextState).lerp,COMPASS_PING), bVar1)) &&
+        (iVar6 = (int)(cent->nextState).otherEntityNum, iVar6 != 0x7ff)) &&
        (iVar2 = ComCharacterLimits::GetCharacterMaxCount(), iVar6 < iVar2)) {
-      if ((param_1->nextState).eType != ET_MISSILE) {
+      if ((cent->nextState).eType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x5f9
                            ,ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_MISSILE)","%s");
       }
       pCVar4 = CgCompassSystem::GetItemInfo<CompassMissile>
-                         ((CgCompassSystem *)this,(int)(param_1->nextState).number,
+                         ((CgCompassSystem *)this,(int)(cent->nextState).number,
                           this->m_compassMissiles,8,&this->m_compassMissileLock);
       if (pCVar4 != (CompassMissile *)0x0) {
         pCVar4->lastUpdateTime = pcVar3->time;
         pCVar4->ownerNum = iVar6;
-        fVar9 = AngleNormalize360((param_1->pose).angles.v[1]);
+        fVar9 = AngleNormalize360((cent->pose).angles.v[1]);
         pCVar4->yaw = fVar9;
         bVar1 = Dvar_GetBool_Internal_DebugName
                           (DCONST_DVARBOOL_bg_compassHellfireTargetSpot,
                            "bg_compassHellfireTargetSpot");
         if (bVar1) {
-          AngleVectors(&(param_1->pose).angles,&local_30,(vec3_t *)0x0,(vec3_t *)0x0);
-          CG_GetPoseOrigin(&param_1->pose,&local_58);
+          AngleVectors(&(cent->pose).angles,&local_30,(vec3_t *)0x0,(vec3_t *)0x0);
+          CG_GetPoseOrigin(&cent->pose,&local_58);
           CG_CalcPlayerPos(&local_48,(LocalClientNum_t)this->_padding_);
           if (ABS(local_30.v[2]) < 0.001) {
             (pCVar4->pos).v[0] = local_58.v[0];
@@ -3944,7 +3952,7 @@ void __thiscall CgCompassSystemMP::UpdateMissileInfo(CgCompassSystemMP *this,cen
           }
         }
         else {
-          CG_GetPoseOrigin(&param_1->pose,&pCVar4->pos);
+          CG_GetPoseOrigin(&cent->pose,&pCVar4->pos);
         }
       }
     }
@@ -3987,8 +3995,8 @@ void __thiscall CgCompassSystemMP::UpdateMissileInfo(CgCompassSystemMP *this,cen
 
 int __thiscall
 CgCompassSystemMP::TriggerPortableRadarPing
-          (CgCompassSystemMP *this,cg_t *param_1,vec3_t *param_2,int param_3,float param_4,
-          uint param_5)
+          (CgCompassSystemMP *this,cg_t *cgameGlob,vec3_t *pos,int duration,float radius,
+          uint perkImmunityOverrideIndex)
 
 {
   int iVar1;
@@ -4038,19 +4046,20 @@ CgCompassSystemMP::TriggerPortableRadarPing
                        "minTimePingIdx doesn\'t index COMPASS_MAX_PORTABLE_RADAR_PINGS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3 < 1) {
+  if (duration < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x63f,
                        ASSERT_TYPE_ASSERT,"(duration > 0)","%s");
   }
-  if (0.0 < param_4) {
-    this->m_compassPortableRadarPingsList[(int)uVar4].radius = param_4;
-    this->m_compassPortableRadarPingsList[(int)uVar4].duration = param_3;
-    this->m_compassPortableRadarPingsList[(int)uVar4].startTime = param_1->time;
-    this->m_compassPortableRadarPingsList[(int)uVar4].perkImmunityOverrideIndex = param_5;
-    this->m_compassPortableRadarPingsList[(int)uVar4].pos.v[0] = param_2->v[0];
-    this->m_compassPortableRadarPingsList[(int)uVar4].pos.v[1] = param_2->v[1];
-    this->m_compassPortableRadarPingsList[(int)uVar4].pos.v[2] = param_2->v[2];
+  if (0.0 < radius) {
+    this->m_compassPortableRadarPingsList[(int)uVar4].radius = radius;
+    this->m_compassPortableRadarPingsList[(int)uVar4].duration = duration;
+    this->m_compassPortableRadarPingsList[(int)uVar4].startTime = cgameGlob->time;
+    this->m_compassPortableRadarPingsList[(int)uVar4].perkImmunityOverrideIndex =
+         perkImmunityOverrideIndex;
+    this->m_compassPortableRadarPingsList[(int)uVar4].pos.v[0] = pos->v[0];
+    this->m_compassPortableRadarPingsList[(int)uVar4].pos.v[1] = pos->v[1];
+    this->m_compassPortableRadarPingsList[(int)uVar4].pos.v[2] = pos->v[2];
     memset(this->m_compassPortableRadarPingsList[(int)uVar4].actorPinged,0,0x120);
     return uVar4;
   }
@@ -4068,7 +4077,7 @@ CgCompassSystemMP::TriggerPortableRadarPing
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __thiscall CgCompassSystemMP::UpdatePingedActor(CgCompassSystemMP *this,int param_1)
+void __thiscall CgCompassSystemMP::UpdatePingedActor(CgCompassSystemMP *this,int clientNum)
 
 {
   uint uVar1;
@@ -4086,7 +4095,7 @@ void __thiscall CgCompassSystemMP::UpdatePingedActor(CgCompassSystemMP *this,int
                          "actorIndex doesn\'t index ARRAY_COUNT( m_compassActors )\n\t%i not in [0, %i)"
                         );
     }
-    if (*(int *)(pbVar2 + -10) == param_1) {
+    if (*(int *)(pbVar2 + -10) == clientNum) {
       *pbVar2 = true;
     }
     uVar1 = uVar1 + 1;
@@ -4128,8 +4137,8 @@ void __thiscall CgCompassSystemMP::UpdatePingedActor(CgCompassSystemMP *this,int
 
 void __thiscall
 CgCompassSystemMP::CreateDecoyActor
-          (CgCompassSystemMP *this,cg_t *param_1,vec3_t *param_2,short *param_3,int *param_4,
-          float *param_5)
+          (CgCompassSystemMP *this,cg_t *cgameGlob,vec3_t *pos,short *entityNum,int *numDecoys,
+          float *magnitude)
 
 {
   short sVar1;
@@ -4153,23 +4162,23 @@ CgCompassSystemMP::CreateDecoyActor
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_d8;
-  local_98 = param_1->time;
-  sVar1 = *param_3;
+  local_98 = cgameGlob->time;
+  sVar1 = *entityNum;
   local_80 = this;
   BG_srand(&local_98);
   iVar5 = 0;
-  if (0 < *param_4) {
+  if (0 < *numDecoys) {
     local_88 = this->m_compassDecoyActors;
     fVar9 = 6.2831855;
     do {
       pCVar6 = local_88;
       fVar7 = BG_random(&local_98);
-      fVar8 = fVar7 * *param_5;
+      fVar8 = fVar7 * *magnitude;
       FastSinCos(fVar7 * fVar9,local_90,&local_94);
       pdVar2 = DCONST_DVARINT_bg_compassDecoyPingBeginFadeTime;
-      local_78 = fVar8 * local_94 + param_2->v[0];
-      local_70 = param_2->v[2];
-      fStack_74 = fVar8 * local_90[0] + param_2->v[1];
+      local_78 = fVar8 * local_94 + pos->v[0];
+      local_70 = pos->v[2];
+      fStack_74 = fVar8 * local_90[0] + pos->v[1];
       uVar3 = 0;
       do {
         if (0xe < uVar3) {
@@ -4181,7 +4190,7 @@ CgCompassSystemMP::CreateDecoyActor
                              "actorIndex doesn\'t index ARRAY_COUNT( m_compassDecoyActors )\n\t%i not in [0, %i)"
                             );
         }
-        if (pCVar6->pingTime <= param_1->time) {
+        if (pCVar6->pingTime <= cgameGlob->time) {
           if (DCONST_DVARINT_bg_compassDecoyPingBeginFadeTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4189,8 +4198,8 @@ CgCompassSystemMP::CreateDecoyActor
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_compassDecoyPingBeginFadeTime);
-          pCVar6->beginFadeTime = (pdVar2->current).integer + param_1->time;
-          pCVar6->pingTime = param_1->time + 3000;
+          pCVar6->beginFadeTime = (pdVar2->current).integer + cgameGlob->time;
+          pCVar6->pingTime = cgameGlob->time + 3000;
           *(ulonglong *)&pCVar6->pos = CONCAT44(fStack_74,local_78);
           (pCVar6->pos).v[2] = local_70;
           if (sVar1 == 0x7ff) {
@@ -4199,7 +4208,7 @@ CgCompassSystemMP::CreateDecoyActor
           }
           else {
             pCVar6->wasJustUpdated = true;
-            pCVar6->currentEntityNum = *param_3;
+            pCVar6->currentEntityNum = *entityNum;
           }
           break;
         }
@@ -4208,7 +4217,7 @@ CgCompassSystemMP::CreateDecoyActor
       } while ((int)uVar3 < 0xf);
       iVar5 = iVar5 + 1;
       this = local_80;
-    } while (iVar5 < *param_4);
+    } while (iVar5 < *numDecoys);
   }
   if (sVar1 != 0x7ff) {
     uVar3 = 0;
@@ -4223,7 +4232,7 @@ CgCompassSystemMP::CreateDecoyActor
                            "actorIndex doesn\'t index ARRAY_COUNT( m_compassDecoyActors )\n\t%i not in [0, %i)"
                           );
       }
-      if (*(short *)(pbVar4 + -2) == *param_3) {
+      if (*(short *)(pbVar4 + -2) == *entityNum) {
         if (*pbVar4 == false) {
           if (((CompassDecoyActorMP *)(pbVar4 + -0x1a))->pingTime != 0) {
             ((CompassDecoyActorMP *)(pbVar4 + -0x1a))->pingTime = 0;
@@ -4272,8 +4281,8 @@ CgCompassSystemMP::CreateDecoyActor
 
 void __thiscall
 CgCompassSystemMP::ActorSweep
-          (CgCompassSystemMP *this,cg_t *param_1,CompassPortableRadarPing *param_2,float param_3,
-          vec3_t *param_4)
+          (CgCompassSystemMP *this,cg_t *cgameGlob,CompassPortableRadarPing *pingInfo,float maxDist,
+          vec3_t *localUsersPosition)
 
 {
   float fVar1;
@@ -4281,26 +4290,26 @@ CgCompassSystemMP::ActorSweep
   bool bVar3;
   longlong lVar4;
   char *pcVar5;
-  uint uVar6;
-  vec3_t *pvVar7;
-  longlong lVar8;
+  uint entitynum;
+  vec3_t *pvVar6;
+  longlong lVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
   vec3_t local_a8;
   CgSoundSystemMP *local_98;
   vec3_t local_90;
   undefined8 local_80;
   
   local_80 = 0xfffffffffffffffe;
-  local_98 = CgSoundSystemMP::GetSoundSystemMP(param_1->localClientNum);
-  uVar6 = 0;
-  lVar8 = 0;
+  local_98 = CgSoundSystemMP::GetSoundSystemMP(cgameGlob->localClientNum);
+  entitynum = 0;
+  lVar7 = 0;
   pcVar5 = (char *)((longlong)&this->m_compassActors[0]._padding_ + 4);
-  fVar10 = 0.0;
-  fVar11 = 2.0;
+  fVar9 = 0.0;
+  fVar10 = 2.0;
   do {
-    if (0xff < uVar6) {
+    if (0xff < entitynum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x6b1,
                          ASSERT_TYPE_ASSERT,
@@ -4313,19 +4322,19 @@ CgCompassSystemMP::ActorSweep
       if (*pcVar5 == '\0') {
         CompassActor_GetLastPosValue((CompassActor *)(pcVar5 + -0xc),&local_90);
         local_a8._0_8_ = local_90._0_8_;
-        pvVar7 = &local_90;
+        pvVar6 = &local_90;
         for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
-          *(undefined1 *)pvVar7 = 0;
-          pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+          *(undefined1 *)pvVar6 = 0;
+          pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
         }
       }
       else {
         CompassActor_GetLastPosValue((CompassActor *)(pcVar5 + -0xc),&local_a8);
       }
       pdVar2 = DCONST_DVARFLT_bg_compassPortableRadarMinVelocity;
-      fVar1 = local_a8.v[0] - (param_2->pos).v[0];
-      fVar9 = local_a8.v[1] - (param_2->pos).v[1];
-      if (SQRT(fVar9 * fVar9 + fVar1 * fVar1) < param_3) {
+      fVar1 = local_a8.v[0] - (pingInfo->pos).v[0];
+      fVar8 = local_a8.v[1] - (pingInfo->pos).v[1];
+      if (SQRT(fVar8 * fVar8 + fVar1 * fVar1) < maxDist) {
         if (DCONST_DVARFLT_bg_compassPortableRadarMinVelocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -4333,7 +4342,7 @@ CgCompassSystemMP::ActorSweep
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_compassPortableRadarMinVelocity);
-        if ((pdVar2->current).value != fVar10) {
+        if ((pdVar2->current).value != fVar9) {
           if (pcVar5[0x6f] == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
@@ -4342,38 +4351,41 @@ CgCompassSystemMP::ActorSweep
           }
           if (*(float *)(pcVar5 + 0x50) < (pdVar2->current).value) goto LAB_141e53402;
         }
-        if (param_2->actorPinged[lVar8] == false) {
-          param_2->actorPinged[lVar8] = true;
+        if (pingInfo->actorPinged[lVar7] == false) {
+          pingInfo->actorPinged[lVar7] = true;
           bVar3 = CG_CompassMP_RadarPingEnemyPlayer
-                            ((CompassActorMP *)(pcVar5 + -0xc),param_1->time,
-                             param_2->perkImmunityOverrideIndex);
+                            ((CompassActorMP *)(pcVar5 + -0xc),cgameGlob->time,
+                             pingInfo->perkImmunityOverrideIndex);
           if (bVar3) {
             if (*pcVar5 == '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp"
                                  ,0x6d1,ASSERT_TYPE_ASSERT,"(actor->lastPosZ.zIsValid)","%s");
             }
-            fVar1 = fVar11 * param_2->radius;
-            fVar9 = SQRT((local_a8.v[1] - param_4->v[1]) * (local_a8.v[1] - param_4->v[1]) +
-                         (local_a8.v[0] - param_4->v[0]) * (local_a8.v[0] - param_4->v[0]) +
-                         (local_a8.v[2] - param_4->v[2]) * (local_a8.v[2] - param_4->v[2]));
-            if (fVar9 < fVar1) {
+            fVar1 = fVar10 * pingInfo->radius;
+            fVar8 = SQRT((local_a8.v[1] - localUsersPosition->v[1]) *
+                         (local_a8.v[1] - localUsersPosition->v[1]) +
+                         (local_a8.v[0] - localUsersPosition->v[0]) *
+                         (local_a8.v[0] - localUsersPosition->v[0]) +
+                         (local_a8.v[2] - localUsersPosition->v[2]) *
+                         (local_a8.v[2] - localUsersPosition->v[2]));
+            if (fVar8 < fVar1) {
               CgSoundSystemMP::PlayEntitySoundAliasCompassPing
-                        (local_98,uVar6,&local_a8,fVar9 / fVar1);
+                        (local_98,entitynum,&local_a8,fVar8 / fVar1);
             }
           }
         }
       }
     }
 LAB_141e53402:
-    uVar6 = uVar6 + 1;
-    lVar8 = lVar8 + 1;
+    entitynum = entitynum + 1;
+    lVar7 = lVar7 + 1;
     pcVar5 = pcVar5 + 0x88;
-    if (0xf7 < (int)uVar6) {
-      pvVar7 = &local_a8;
-      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-        *(undefined1 *)pvVar7 = 0;
-        pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+    if (0xf7 < (int)entitynum) {
+      pvVar6 = &local_a8;
+      for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+        *(undefined1 *)pvVar6 = 0;
+        pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
       }
       return;
     }
@@ -4411,8 +4423,8 @@ LAB_141e53402:
 
 void __thiscall
 CgCompassSystemMP::TurretSweep
-          (CgCompassSystemMP *this,cg_t *param_1,CompassPortableRadarPing *param_2,float param_3,
-          vec3_t *param_4)
+          (CgCompassSystemMP *this,cg_t *cgameGlob,CompassPortableRadarPing *pingInfo,float maxDist,
+          vec3_t *localUsersPosition)
 
 {
   float fVar1;
@@ -4421,46 +4433,48 @@ CgCompassSystemMP::TurretSweep
   CgSoundSystemMP *this_00;
   int *piVar4;
   longlong lVar5;
-  int iVar6;
+  int entitynum;
+  float fVar6;
   float fVar7;
-  float fVar8;
   
   pdVar2 = DCONST_DVARFLT_bg_compassPortableRadarMinVelocity;
   if (DCONST_DVARFLT_bg_compassPortableRadarMinVelocity != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_compassPortableRadarMinVelocity);
     if ((pdVar2->current).value == 0.0) {
-      this_00 = CgSoundSystemMP::GetSoundSystemMP(param_1->localClientNum);
-      fVar8 = 2.0;
-      iVar6 = 0;
+      this_00 = CgSoundSystemMP::GetSoundSystemMP(cgameGlob->localClientNum);
+      fVar7 = 2.0;
+      entitynum = 0;
       lVar5 = 0;
       piVar4 = (int *)((longlong)&this->m_compassTurrets[0]._padding_ + 4);
       do {
         iVar3 = *piVar4;
-        if (param_1->time < iVar3) {
+        if (cgameGlob->time < iVar3) {
           *piVar4 = 0;
         }
-        else if ((((iVar3 != 0) && (param_1->time + -500 <= iVar3)) &&
+        else if ((((iVar3 != 0) && (cgameGlob->time + -500 <= iVar3)) &&
                  (iVar3 = CG_CompassMP_TurretIsAlwaysVisibleAndValid
                                     ((LocalClientNum_t)this->_padding_,
                                      (CompassTurretMP *)(piVar4 + -1)), iVar3 == 0)) &&
-                ((fVar1 = (float)piVar4[3] - (param_2->pos).v[0],
-                 fVar7 = (float)piVar4[4] - (param_2->pos).v[1],
-                 SQRT(fVar7 * fVar7 + fVar1 * fVar1) < param_3 &&
-                 (param_2->turretPinged[lVar5] == false)))) {
-          param_2->turretPinged[lVar5] = true;
-          CG_CompassMP_TurretRadarPingEnemy((CompassTurretMP *)(piVar4 + -1),param_1->time);
-          fVar1 = fVar8 * param_2->radius;
-          fVar7 = SQRT(((float)piVar4[4] - param_4->v[1]) * ((float)piVar4[4] - param_4->v[1]) +
-                       ((float)piVar4[3] - param_4->v[0]) * ((float)piVar4[3] - param_4->v[0]));
-          if (fVar7 < fVar1) {
+                ((fVar1 = (float)piVar4[3] - (pingInfo->pos).v[0],
+                 fVar6 = (float)piVar4[4] - (pingInfo->pos).v[1],
+                 SQRT(fVar6 * fVar6 + fVar1 * fVar1) < maxDist &&
+                 (pingInfo->turretPinged[lVar5] == false)))) {
+          pingInfo->turretPinged[lVar5] = true;
+          CG_CompassMP_TurretRadarPingEnemy((CompassTurretMP *)(piVar4 + -1),cgameGlob->time);
+          fVar1 = fVar7 * pingInfo->radius;
+          fVar6 = SQRT(((float)piVar4[4] - localUsersPosition->v[1]) *
+                       ((float)piVar4[4] - localUsersPosition->v[1]) +
+                       ((float)piVar4[3] - localUsersPosition->v[0]) *
+                       ((float)piVar4[3] - localUsersPosition->v[0]));
+          if (fVar6 < fVar1) {
             CgSoundSystemMP::PlayEntitySoundAliasCompassPing
-                      (this_00,iVar6,(vec3_t *)(piVar4 + 3),fVar7 / fVar1);
+                      (this_00,entitynum,(vec3_t *)(piVar4 + 3),fVar6 / fVar1);
           }
         }
-        iVar6 = iVar6 + 1;
+        entitynum = entitynum + 1;
         lVar5 = lVar5 + 1;
         piVar4 = piVar4 + 0xe;
-      } while (iVar6 < 0x20);
+      } while (entitynum < 0x20);
     }
     return;
   }
@@ -4505,18 +4519,18 @@ void __thiscall CgCompassSystemMP::UpdatePortableRadarPings(CgCompassSystemMP *t
 {
   dvar_t *pdVar1;
   int iVar2;
-  cg_t *pcVar3;
+  cg_t *cgameGlob;
   CgSoundSystemMP *this_00;
-  int *piVar4;
-  longlong lVar5;
-  int *piVar6;
-  int iVar7;
+  int *piVar3;
+  longlong lVar4;
+  int *piVar5;
+  int entitynum;
+  float fVar6;
+  float maxDist;
+  float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
   undefined1 auStackY_e8 [32];
   longlong local_a8;
   vec3_t local_98;
@@ -4530,34 +4544,34 @@ void __thiscall CgCompassSystemMP::UpdatePortableRadarPings(CgCompassSystemMP *t
                        "m_localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar3 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (pcVar3 == (cg_t *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x715,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (pcVar3->inKillCam == 0) {
-    local_98.v[2] = (pcVar3->predictedPlayerState).origin.v[2];
-    piVar6 = &this->m_compassPortableRadarPingsList[0].startTime;
-    fVar10 = (pcVar3->predictedPlayerState).origin.v[0];
-    fVar11 = (pcVar3->predictedPlayerState).origin.v[1];
-    fVar12 = 2.0;
-    fVar13 = 0.0;
+  if (cgameGlob->inKillCam == 0) {
+    local_98.v[2] = (cgameGlob->predictedPlayerState).origin.v[2];
+    piVar5 = &this->m_compassPortableRadarPingsList[0].startTime;
+    fVar7 = (cgameGlob->predictedPlayerState).origin.v[0];
+    fVar8 = (cgameGlob->predictedPlayerState).origin.v[1];
+    fVar9 = 2.0;
+    fVar10 = 0.0;
     local_a8 = 10;
-    local_98.v[0] = fVar10;
-    local_98.v[1] = fVar11;
+    local_98.v[0] = fVar7;
+    local_98.v[1] = fVar8;
     do {
-      if ((piVar6[1] + *piVar6 < pcVar3->time) || (pcVar3->time < *piVar6)) {
-        *piVar6 = 0;
+      if ((piVar5[1] + *piVar5 < cgameGlob->time) || (cgameGlob->time < *piVar5)) {
+        *piVar5 = 0;
       }
       else {
-        if (piVar6[1] == 0) {
+        if (piVar5[1] == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                              0x731,ASSERT_TYPE_ASSERT,"(pingInfo->duration)","%s");
         }
-        fVar9 = ((float)(pcVar3->time - *piVar6) / (float)piVar6[1]) * (float)piVar6[2];
-        ActorSweep(this,pcVar3,(CompassPortableRadarPing *)(piVar6 + -3),fVar9,&local_98);
+        maxDist = ((float)(cgameGlob->time - *piVar5) / (float)piVar5[1]) * (float)piVar5[2];
+        ActorSweep(this,cgameGlob,(CompassPortableRadarPing *)(piVar5 + -3),maxDist,&local_98);
         pdVar1 = DCONST_DVARFLT_bg_compassPortableRadarMinVelocity;
         if (DCONST_DVARFLT_bg_compassPortableRadarMinVelocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4566,42 +4580,42 @@ void __thiscall CgCompassSystemMP::UpdatePortableRadarPings(CgCompassSystemMP *t
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_compassPortableRadarMinVelocity);
-        if (fVar13 == (pdVar1->current).value) {
-          this_00 = CgSoundSystemMP::GetSoundSystemMP(pcVar3->localClientNum);
-          iVar7 = 0;
-          lVar5 = 0;
-          piVar4 = (int *)((longlong)&this->m_compassTurrets[0]._padding_ + 4);
+        if (fVar10 == (pdVar1->current).value) {
+          this_00 = CgSoundSystemMP::GetSoundSystemMP(cgameGlob->localClientNum);
+          entitynum = 0;
+          lVar4 = 0;
+          piVar3 = (int *)((longlong)&this->m_compassTurrets[0]._padding_ + 4);
           do {
-            iVar2 = *piVar4;
-            if (pcVar3->time < iVar2) {
-              *piVar4 = 0;
+            iVar2 = *piVar3;
+            if (cgameGlob->time < iVar2) {
+              *piVar3 = 0;
             }
-            else if ((((iVar2 != 0) && (pcVar3->time + -500 <= iVar2)) &&
+            else if ((((iVar2 != 0) && (cgameGlob->time + -500 <= iVar2)) &&
                      (iVar2 = CG_CompassMP_TurretIsAlwaysVisibleAndValid
                                         ((LocalClientNum_t)this->_padding_,
-                                         (CompassTurretMP *)(piVar4 + -1)), iVar2 == 0)) &&
-                    ((fVar8 = (float)piVar4[3] -
-                              (((CompassPortableRadarPing *)(piVar6 + -3))->pos).v[0],
-                     SQRT(((float)piVar4[4] - (float)piVar6[-2]) *
-                          ((float)piVar4[4] - (float)piVar6[-2]) + fVar8 * fVar8) < fVar9 &&
-                     (*(char *)((longlong)piVar6 + lVar5 + 0x110) == '\0')))) {
-              *(undefined1 *)((longlong)piVar6 + lVar5 + 0x110) = 1;
-              CG_CompassMP_TurretRadarPingEnemy((CompassTurretMP *)(piVar4 + -1),pcVar3->time);
-              fVar8 = SQRT(((float)piVar4[4] - fVar11) * ((float)piVar4[4] - fVar11) +
-                           ((float)piVar4[3] - fVar10) * ((float)piVar4[3] - fVar10));
-              if (fVar8 < fVar12 * (float)piVar6[2]) {
+                                         (CompassTurretMP *)(piVar3 + -1)), iVar2 == 0)) &&
+                    ((fVar6 = (float)piVar3[3] -
+                              (((CompassPortableRadarPing *)(piVar5 + -3))->pos).v[0],
+                     SQRT(((float)piVar3[4] - (float)piVar5[-2]) *
+                          ((float)piVar3[4] - (float)piVar5[-2]) + fVar6 * fVar6) < maxDist &&
+                     (*(char *)((longlong)piVar5 + lVar4 + 0x110) == '\0')))) {
+              *(undefined1 *)((longlong)piVar5 + lVar4 + 0x110) = 1;
+              CG_CompassMP_TurretRadarPingEnemy((CompassTurretMP *)(piVar3 + -1),cgameGlob->time);
+              fVar6 = SQRT(((float)piVar3[4] - fVar8) * ((float)piVar3[4] - fVar8) +
+                           ((float)piVar3[3] - fVar7) * ((float)piVar3[3] - fVar7));
+              if (fVar6 < fVar9 * (float)piVar5[2]) {
                 CgSoundSystemMP::PlayEntitySoundAliasCompassPing
-                          (this_00,iVar7,(vec3_t *)(piVar4 + 3),fVar8 / (fVar12 * (float)piVar6[2]))
-                ;
+                          (this_00,entitynum,(vec3_t *)(piVar3 + 3),
+                           fVar6 / (fVar9 * (float)piVar5[2]));
               }
             }
-            iVar7 = iVar7 + 1;
-            lVar5 = lVar5 + 1;
-            piVar4 = piVar4 + 0xe;
-          } while (iVar7 < 0x20);
+            entitynum = entitynum + 1;
+            lVar4 = lVar4 + 1;
+            piVar3 = piVar3 + 0xe;
+          } while (entitynum < 0x20);
         }
       }
-      piVar6 = piVar6 + 0x4f;
+      piVar5 = piVar5 + 0x4f;
       local_a8 = local_a8 + -1;
     } while (local_a8 != 0);
     if (this->m_compassPortableRadarList[0].isActive == false) {
@@ -4642,7 +4656,7 @@ void __thiscall CgCompassSystemMP::UpdatePortableRadarPings(CgCompassSystemMP *t
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 CompassPortableRadar * __thiscall
-CgCompassSystemMP::GetPortableRadarForEnt(CgCompassSystemMP *this,int param_1)
+CgCompassSystemMP::GetPortableRadarForEnt(CgCompassSystemMP *this,int radarEntNum)
 
 {
   CompassPortableRadar *pCVar1;
@@ -4653,7 +4667,7 @@ CgCompassSystemMP::GetPortableRadarForEnt(CgCompassSystemMP *this,int param_1)
   lVar3 = 0;
   pCVar2 = this->m_compassPortableRadarList;
   do {
-    if (pCVar2->entIndex == param_1) {
+    if (pCVar2->entIndex == radarEntNum) {
       return pCVar2;
     }
     if ((pCVar1 == (CompassPortableRadar *)0x0) && (pCVar2->entIndex == 0x7ff)) {
@@ -4665,7 +4679,7 @@ CgCompassSystemMP::GetPortableRadarForEnt(CgCompassSystemMP *this,int param_1)
   if (pCVar1 == (CompassPortableRadar *)0x0) {
     return (CompassPortableRadar *)0x0;
   }
-  pCVar1->entIndex = param_1;
+  pCVar1->entIndex = radarEntNum;
   pCVar1->nextPing = 0;
   pCVar1->pingIdx = -1;
   return pCVar1;
@@ -4702,19 +4716,19 @@ CgCompassSystemMP::GetPortableRadarForEnt(CgCompassSystemMP *this,int param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgCompassSystemMP::UpdatePortableRadar(CgCompassSystemMP *this,int param_1,vec3_t *param_2)
+CgCompassSystemMP::UpdatePortableRadar(CgCompassSystemMP *this,int radarEntNum,vec3_t *origin)
 
 {
-  float fVar1;
+  float radius;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  int iVar4;
-  cg_t *pcVar5;
+  int iVar3;
+  cg_t *cgameGlob;
+  CompassPortableRadar *pCVar4;
+  longlong lVar5;
   CompassPortableRadar *pCVar6;
-  longlong lVar7;
-  CompassPortableRadar *pCVar8;
   
-  pdVar3 = DCONST_DVARINT_bg_compassPortableRadarSweepTime;
+  pdVar2 = DCONST_DVARINT_bg_compassPortableRadarSweepTime;
   if (1 < (uint)this->_padding_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x76b,
@@ -4728,49 +4742,49 @@ CgCompassSystemMP::UpdatePortableRadar(CgCompassSystemMP *this,int param_1,vec3_
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_compassPortableRadarSweepTime);
-  if ((pdVar3->current).integer == 0) {
+  if ((pdVar2->current).integer == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x76c,
                        ASSERT_TYPE_ASSERT,
                        "(Dvar_GetInt_Internal_DebugName( DCONST_DVARINT_bg_compassPortableRadarSweepTime, \"bg_compassPortableRadarSweepTime\" ))"
                        ,"%s");
   }
-  pcVar5 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (pcVar5 == (cg_t *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x76f,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (pcVar5->inKillCam == 0) {
-    pCVar8 = (CompassPortableRadar *)0x0;
-    pCVar6 = this->m_compassPortableRadarList;
-    lVar7 = 0;
+  if (cgameGlob->inKillCam == 0) {
+    pCVar6 = (CompassPortableRadar *)0x0;
+    pCVar4 = this->m_compassPortableRadarList;
+    lVar5 = 0;
     do {
-      if (pCVar6->entIndex == param_1) goto LAB_141e6ee5f;
-      if ((pCVar8 == (CompassPortableRadar *)0x0) && (pCVar6->entIndex == 0x7ff)) {
-        pCVar8 = pCVar6;
+      if (pCVar4->entIndex == radarEntNum) goto LAB_141e6ee5f;
+      if ((pCVar6 == (CompassPortableRadar *)0x0) && (pCVar4->entIndex == 0x7ff)) {
+        pCVar6 = pCVar4;
       }
-      lVar7 = lVar7 + 1;
-      pCVar6 = pCVar6 + 1;
-    } while (lVar7 < 4);
-    if (pCVar8 != (CompassPortableRadar *)0x0) {
-      pCVar8->entIndex = param_1;
-      pCVar8->nextPing = 0;
-      pCVar8->pingIdx = -1;
-      pCVar6 = pCVar8;
+      lVar5 = lVar5 + 1;
+      pCVar4 = pCVar4 + 1;
+    } while (lVar5 < 4);
+    if (pCVar6 != (CompassPortableRadar *)0x0) {
+      pCVar6->entIndex = radarEntNum;
+      pCVar6->nextPing = 0;
+      pCVar6->pingIdx = -1;
+      pCVar4 = pCVar6;
 LAB_141e6ee5f:
-      if (pCVar6 != (CompassPortableRadar *)0x0) {
-        pCVar6->isActive = true;
-        pdVar3 = DCONST_DVARINT_bg_compassPortableRadarSweepTime;
-        if (pcVar5->time <= pCVar6->nextPing) {
-          if (pCVar6->pingIdx == 0xffffffff) {
+      if (pCVar4 != (CompassPortableRadar *)0x0) {
+        pCVar4->isActive = true;
+        pdVar2 = DCONST_DVARINT_bg_compassPortableRadarSweepTime;
+        if (cgameGlob->time <= pCVar4->nextPing) {
+          if (pCVar4->pingIdx == 0xffffffff) {
             return;
           }
-          if ((uint)pCVar6->pingIdx < 10) {
-            iVar4 = pCVar6->pingIdx;
-            this->m_compassPortableRadarPingsList[iVar4].pos.v[0] = param_2->v[0];
-            this->m_compassPortableRadarPingsList[iVar4].pos.v[1] = param_2->v[1];
-            this->m_compassPortableRadarPingsList[iVar4].pos.v[2] = param_2->v[2];
+          if ((uint)pCVar4->pingIdx < 10) {
+            iVar3 = pCVar4->pingIdx;
+            this->m_compassPortableRadarPingsList[iVar3].pos.v[0] = origin->v[0];
+            this->m_compassPortableRadarPingsList[iVar3].pos.v[1] = origin->v[1];
+            this->m_compassPortableRadarPingsList[iVar3].pos.v[2] = origin->v[2];
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -4788,14 +4802,14 @@ LAB_141e6ee5f:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_compassPortableRadarSweepTime);
-        pdVar2 = DCONST_DVARFLT_bg_compassPortableRadarRadius;
-        iVar4 = (pdVar3->current).integer;
+        pdVar1 = DCONST_DVARFLT_bg_compassPortableRadarRadius;
+        iVar3 = (pdVar2->current).integer;
         if (DCONST_DVARFLT_bg_compassPortableRadarRadius != (dvar_t *)0x0) {
           Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_compassPortableRadarRadius);
-          fVar1 = (pdVar2->current).value;
-          pCVar6->nextPing = pcVar5->time + iVar4;
-          iVar4 = TriggerPortableRadarPing(this,pcVar5,param_2,iVar4,fVar1,0x44);
-          pCVar6->pingIdx = iVar4;
+          radius = (pdVar1->current).value;
+          pCVar4->nextPing = cgameGlob->time + iVar3;
+          iVar3 = TriggerPortableRadarPing(this,cgameGlob,origin,iVar3,radius,0x44);
+          pCVar4->pingIdx = iVar3;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -4841,7 +4855,8 @@ LAB_141e6ee5f:
 
 void __thiscall
 CgCompassSystemMP::UpdateScrambler
-          (CgCompassSystemMP *this,uint param_1,uint param_2,vec3_t *param_3,JammingType param_4)
+          (CgCompassSystemMP *this,uint _scramblerEntNum,uint ownerEntNum,vec3_t *origin,
+          JammingType jammingType)
 
 {
   int iVar1;
@@ -4869,7 +4884,7 @@ CgCompassSystemMP::UpdateScrambler
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if (ComCharacterLimits::ms_gameData.m_characterCount <= param_2) {
+    if (ComCharacterLimits::ms_gameData.m_characterCount <= ownerEntNum) {
       if (ComCharacterLimits::ms_isGameDataValid != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x79d
@@ -4885,7 +4900,7 @@ CgCompassSystemMP::UpdateScrambler
     }
     iVar3 = 0;
     iVar4 = -1;
-    piVar5 = &this->m_compassScramblers[param_2][0].scramblerEntNum;
+    piVar5 = &this->m_compassScramblers[ownerEntNum][0].scramblerEntNum;
     do {
       if (*piVar5 == 0x7ff) {
         iVar1 = iVar3;
@@ -4896,7 +4911,7 @@ CgCompassSystemMP::UpdateScrambler
       else {
         iVar1 = iVar4;
         iVar4 = iVar3;
-        if (*piVar5 == param_1) break;
+        if (*piVar5 == _scramblerEntNum) break;
       }
       iVar4 = iVar1;
       iVar3 = iVar3 + 1;
@@ -4909,14 +4924,14 @@ CgCompassSystemMP::UpdateScrambler
                          "%s\n\tCould not update scrambler, not enough available slots in CgCompassSystemMP. Increase COMPASS_MAX_SCRAMBLERS_PER_ENT. ScramblerEnt=%d, OwnerEnt=%d"
                         );
     }
-    if (this->m_compassScramblers[param_2][iVar4].isActive == false) {
+    if (this->m_compassScramblers[ownerEntNum][iVar4].isActive == false) {
       this->m_scramblersUpdated = this->m_scramblersUpdated + 1;
     }
-    this->m_compassScramblers[param_2][iVar4].jammingType = param_4;
-    this->m_compassScramblers[param_2][iVar4].isActive = true;
-    this->m_compassScramblers[param_2][iVar4].scramblerEntNum = param_1;
-    this->m_compassScramblers[param_2][iVar4].pos.v[0] = param_3->v[0];
-    this->m_compassScramblers[param_2][iVar4].pos.v[1] = param_3->v[1];
+    this->m_compassScramblers[ownerEntNum][iVar4].jammingType = jammingType;
+    this->m_compassScramblers[ownerEntNum][iVar4].isActive = true;
+    this->m_compassScramblers[ownerEntNum][iVar4].scramblerEntNum = _scramblerEntNum;
+    this->m_compassScramblers[ownerEntNum][iVar4].pos.v[0] = origin->v[0];
+    this->m_compassScramblers[ownerEntNum][iVar4].pos.v[1] = origin->v[1];
   }
   return;
 }
@@ -4932,13 +4947,13 @@ CgCompassSystemMP::UpdateScrambler
 
 void __thiscall
 CgCompassSystemMP::SetCompassActorIcon
-          (CgCompassSystemMP *this,int param_1,ScriptableEventCompassIconDef *param_2)
+          (CgCompassSystemMP *this,int actorIndex,ScriptableEventCompassIconDef *icon)
 
 {
   longlong lVar1;
   
   lVar1 = (**(code **)this->_padding_)();
-  *(ScriptableEventCompassIconDef **)(lVar1 + 0x80) = param_2;
+  *(ScriptableEventCompassIconDef **)(lVar1 + 0x80) = icon;
   return;
 }
 
@@ -4978,7 +4993,8 @@ CgCompassSystemMP::SetCompassActorIcon
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
 void __thiscall
-CgCompassSystemMP::PingEnemyPlayers(CgCompassSystemMP *this,float param_1,float param_2)
+CgCompassSystemMP::PingEnemyPlayers
+          (CgCompassSystemMP *this,float oldRadarProgress,float newRadarProgress)
 
 {
   int iVar1;
@@ -4992,24 +5008,24 @@ CgCompassSystemMP::PingEnemyPlayers(CgCompassSystemMP *this,float param_1,float 
   CgGlobalsSP *this_01;
   characterInfo_t *pcVar8;
   longlong lVar9;
-  CompassActorMP *pCVar10;
-  uint uVar11;
-  vec3_t *pvVar12;
-  CompassTurretMP *pCVar13;
-  float fVar14;
+  CompassActorMP *actor;
+  uint characterIndex;
+  vec3_t *pvVar10;
+  CompassTurretMP *turretInfo;
+  float fVar11;
+  undefined4 uVar12;
+  undefined4 uVar13;
+  undefined4 uVar14;
   undefined4 uVar15;
   undefined4 uVar16;
   undefined4 uVar17;
-  undefined4 uVar18;
-  undefined4 uVar19;
-  undefined4 uVar20;
   undefined1 auStackY_128 [32];
   vec3_t local_c8;
   vec3_t local_b8;
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 <= param_2) {
+  if (oldRadarProgress <= newRadarProgress) {
     pCVar6 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
     if (pCVar6 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5024,8 +5040,8 @@ CgCompassSystemMP::PingEnemyPlayers(CgCompassSystemMP *this,float param_1,float 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x7e8
                            ,ASSERT_TYPE_ASSERT,"(localClientInfo)","%s");
       }
-      GetRadarLine(this,param_1,&local_c8);
-      GetRadarLine(this,param_2,&local_b8);
+      GetRadarLine(this,oldRadarProgress,&local_c8);
+      GetRadarLine(this,newRadarProgress,&local_b8);
       if (1 < (uint)this->_padding_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x7ef
@@ -5033,7 +5049,7 @@ CgCompassSystemMP::PingEnemyPlayers(CgCompassSystemMP *this,float param_1,float 
                            "m_localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      pCVar10 = this->m_compassActors;
+      actor = this->m_compassActors;
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -5051,21 +5067,21 @@ CgCompassSystemMP::PingEnemyPlayers(CgCompassSystemMP *this,float param_1,float 
                            "( ComCharacterLimits::GetCharacterMaxCount() ) <= ( ((200 + 48)) )",
                            "%s <= %s\n\t%i, %i");
       }
-      uVar11 = 0;
-      fVar14 = 0.0;
-      uVar15 = local_c8.v[2];
-      uVar16 = local_c8.v[1];
-      uVar17 = local_c8.v[0];
-      uVar18 = local_b8.v[2];
-      uVar19 = local_b8.v[1];
-      uVar20 = local_b8.v[0];
+      characterIndex = 0;
+      fVar11 = 0.0;
+      uVar12 = local_c8.v[2];
+      uVar13 = local_c8.v[1];
+      uVar14 = local_c8.v[0];
+      uVar15 = local_b8.v[2];
+      uVar16 = local_b8.v[1];
+      uVar17 = local_b8.v[0];
       while( true ) {
         if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)uVar11) break;
+        if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)characterIndex) break;
         this_01 = (CgGlobalsSP *)CG_GetLocalClientGlobals(this_00->m_localClientNum);
         if (this_01 == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5074,11 +5090,11 @@ CgCompassSystemMP::PingEnemyPlayers(CgCompassSystemMP *this,float param_1,float 
         }
         cVar4 = (**(code **)(*(longlong *)this_01 + 0x50))(this_01);
         if (cVar4 == '\0') {
-          pcVar8 = CgGlobalsSP::GetCharacterInfo(this_01,uVar11);
+          pcVar8 = CgGlobalsSP::GetCharacterInfo(this_01,characterIndex);
         }
         else {
           if (*(uint *)(this_01->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-              uVar11) {
+              characterIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                ,0xc,ASSERT_TYPE_ASSERT,
@@ -5088,7 +5104,7 @@ CgCompassSystemMP::PingEnemyPlayers(CgCompassSystemMP *this,float param_1,float 
                               );
           }
           pcVar8 = (characterInfo_t *)
-                   ((longlong)(int)uVar11 * 0x39c8 +
+                   ((longlong)(int)characterIndex * 0x39c8 +
                    *(longlong *)
                     (this_01->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
         }
@@ -5104,59 +5120,60 @@ CgCompassSystemMP::PingEnemyPlayers(CgCompassSystemMP *this,float param_1,float 
           if ((iVar5 == 0) ||
              (iVar1._0_1_ = pcVar8->team, iVar1._1_1_ = pcVar8->field_0xd,
              iVar1._2_2_ = pcVar8->_padding_, iVar1 != iVar5)) {
-            *(uint *)&pCVar10->_padding_ = (uint)pCVar10->_padding_ | 1;
+            *(uint *)&actor->_padding_ = (uint)actor->_padding_ | 1;
           }
           else {
-            *(uint *)&pCVar10->_padding_ = (uint)pCVar10->_padding_ & 0xfffffffe;
+            *(uint *)&actor->_padding_ = (uint)actor->_padding_ & 0xfffffffe;
           }
-          *(uint *)&pCVar10->_padding_ = (pcVar8->perks).array[0];
-          *(uint *)((longlong)&pCVar10->_padding_ + 4) = (pcVar8->perks).array[1];
-          if (((byte)(int)pCVar10->_padding_ & 3) == 1) {
-            CompassActor_GetLastPosValue((CompassActor *)pCVar10,&local_b8);
+          *(uint *)&actor->_padding_ = (pcVar8->perks).array[0];
+          *(uint *)((longlong)&actor->_padding_ + 4) = (pcVar8->perks).array[1];
+          if (((byte)(int)actor->_padding_ & 3) == 1) {
+            CompassActor_GetLastPosValue((CompassActor *)actor,&local_b8);
             uVar3 = local_b8.v[1];
             uVar2 = local_b8.v[0];
-            pvVar12 = &local_b8;
+            pvVar10 = &local_b8;
             for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-              *(undefined1 *)pvVar12 = 0;
-              pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+              *(undefined1 *)pvVar10 = 0;
+              pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
             }
-            if (((float)uVar17 * (float)uVar2 + (float)uVar16 * (float)uVar3) - (float)uVar15 <
-                fVar14 != ((float)uVar20 * (float)uVar2 + (float)uVar19 * (float)uVar3) -
-                          (float)uVar18 < fVar14) {
+            if (((float)uVar14 * (float)uVar2 + (float)uVar13 * (float)uVar3) - (float)uVar12 <
+                fVar11 != ((float)uVar17 * (float)uVar2 + (float)uVar16 * (float)uVar3) -
+                          (float)uVar15 < fVar11) {
               CG_CompassMP_RadarPingEnemyPlayer
-                        (pCVar10,*(int *)((longlong)&pCVar6->_padding_ + 4),0x44);
+                        (actor,*(int *)((longlong)&pCVar6->_padding_ + 4),0x44);
             }
-            pvVar12 = &local_c8;
+            pvVar10 = &local_c8;
             for (lVar9 = 8; lVar9 != 0; lVar9 = lVar9 + -1) {
-              *(undefined1 *)pvVar12 = 0;
-              pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+              *(undefined1 *)pvVar10 = 0;
+              pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
             }
           }
         }
-        uVar11 = uVar11 + 1;
-        pCVar10 = pCVar10 + 1;
+        characterIndex = characterIndex + 1;
+        actor = actor + 1;
       }
-      pCVar13 = this->m_compassTurrets;
+      turretInfo = this->m_compassTurrets;
       lVar9 = 0x20;
       do {
         iVar5 = *(int *)((longlong)&pCVar6->_padding_ + 4);
-        iVar1 = *(int *)((longlong)&pCVar13->_padding_ + 4);
+        iVar1 = *(int *)((longlong)&turretInfo->_padding_ + 4);
         if (iVar5 < iVar1) {
-          *(undefined4 *)((longlong)&pCVar13->_padding_ + 4) = 0;
+          *(undefined4 *)((longlong)&turretInfo->_padding_ + 4) = 0;
         }
         else if ((iVar1 != 0) && (iVar5 + -500 <= iVar1)) {
           iVar5 = CG_CompassMP_TurretIsAlwaysVisibleAndValid
-                            ((LocalClientNum_t)this->_padding_,pCVar13);
+                            ((LocalClientNum_t)this->_padding_,turretInfo);
           if ((iVar5 == 0) &&
-             (((float)uVar17 * *(float *)&pCVar13->_padding_ +
-              (float)uVar16 * *(float *)((longlong)&pCVar13->_padding_ + 4)) - (float)uVar15 <
-              fVar14 != ((float)uVar20 * *(float *)&pCVar13->_padding_ +
-                        (float)uVar19 * *(float *)((longlong)&pCVar13->_padding_ + 4)) -
-                        (float)uVar18 < fVar14)) {
-            CG_CompassMP_TurretRadarPingEnemy(pCVar13,*(int *)((longlong)&pCVar6->_padding_ + 4));
+             (((float)uVar14 * *(float *)&turretInfo->_padding_ +
+              (float)uVar13 * *(float *)((longlong)&turretInfo->_padding_ + 4)) - (float)uVar12 <
+              fVar11 != ((float)uVar17 * *(float *)&turretInfo->_padding_ +
+                        (float)uVar16 * *(float *)((longlong)&turretInfo->_padding_ + 4)) -
+                        (float)uVar15 < fVar11)) {
+            CG_CompassMP_TurretRadarPingEnemy(turretInfo,*(int *)((longlong)&pCVar6->_padding_ + 4))
+            ;
           }
         }
-        pCVar13 = pCVar13 + 1;
+        turretInfo = turretInfo + 1;
         lVar9 = lVar9 + -1;
       } while (lVar9 != 0);
     }
@@ -5200,30 +5217,30 @@ void __thiscall CgCompassSystemMP::IncreaseRadarTime(CgCompassSystemMP *this)
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  CgGlobalsMP *pCVar3;
-  float fVar4;
-  float fVar5;
+  CgGlobalsMP *cgameGlob;
+  float fVar3;
+  float oldRadarProgress;
   
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (pCVar3 == (CgGlobalsMP *)0x0) {
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (cgameGlob == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x825,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  bVar2 = IsRadarSweepEnabled(this,pCVar3);
+  bVar2 = IsRadarSweepEnabled(this,cgameGlob);
   if (!bVar2) {
-    *(undefined4 *)((longlong)&pCVar3->_padding_ + 4) = 0;
+    *(undefined4 *)((longlong)&cgameGlob->_padding_ + 4) = 0;
     return;
   }
   if (this->m_isBigMapMinimap == false) {
-    fVar5 = *(float *)((longlong)&pCVar3->_padding_ + 4);
-    fVar4 = CG_CompassMP_GetRadarUpdateTime((cg_t *)pCVar3);
-    auVar1 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar3->_padding_ + 4)));
-    fVar4 = auVar1._0_4_ / fVar4 + *(float *)((longlong)&pCVar3->_padding_ + 4);
-    auVar1 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)fVar4),1);
-    fVar4 = fVar4 - auVar1._0_4_;
-    *(float *)((longlong)&pCVar3->_padding_ + 4) = fVar4;
-    PingEnemyPlayers(this,fVar5,fVar4);
+    oldRadarProgress = *(float *)((longlong)&cgameGlob->_padding_ + 4);
+    fVar3 = CG_CompassMP_GetRadarUpdateTime((cg_t *)cgameGlob);
+    auVar1 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&cgameGlob->_padding_ + 4)));
+    fVar3 = auVar1._0_4_ / fVar3 + *(float *)((longlong)&cgameGlob->_padding_ + 4);
+    auVar1 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)fVar3),1);
+    fVar3 = fVar3 - auVar1._0_4_;
+    *(float *)((longlong)&cgameGlob->_padding_ + 4) = fVar3;
+    PingEnemyPlayers(this,oldRadarProgress,fVar3);
   }
   return;
 }
@@ -5249,72 +5266,72 @@ void __thiscall CgCompassSystemMP::IncreaseRadarTime(CgCompassSystemMP *this)
 
 void __thiscall
 CgCompassSystemMP::AddClientWeaponPingInfo
-          (CgCompassSystemMP *this,centity_t *param_1,vec3_t *param_2,int param_3)
+          (CgCompassSystemMP *this,centity_t *cent,vec3_t *origin,int msec)
 
 {
-  CompassActorMP *pCVar1;
-  entityType_s eVar2;
-  ushort uVar3;
+  CompassActorMP *actor;
+  entityType_s eVar1;
+  ushort uVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  bool bVar6;
-  int iVar7;
-  CgGlobalsMP *pCVar8;
+  bool bVar5;
+  int iVar6;
+  CgGlobalsMP *pCVar7;
   CgStatic *this_00;
+  characterInfo_t *pcVar8;
   characterInfo_t *pcVar9;
-  characterInfo_t *pcVar10;
   
-  bVar6 = Sys_IsMainThread();
-  if ((!bVar6) && (bVar6 = Sys_IsMainThreadEntityWorker(), !bVar6)) {
+  bVar5 = Sys_IsMainThread();
+  if ((!bVar5) && (bVar5 = Sys_IsMainThreadEntityWorker(), !bVar5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x83a,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsMainThreadEntityWorker())",
                        "%s");
   }
-  pCVar8 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if ((param_1->flags & 1) == 0) {
+  pCVar7 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x83e,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (&param_1->nextState != (entityState_t *)0x0) {
-    eVar2 = (param_1->nextState).eType;
-    if (((eVar2 - ET_PLAYER & 0xffed) != 0) || (eVar2 == ET_ITEM)) {
+  if (&cent->nextState != (entityState_t *)0x0) {
+    eVar1 = (cent->nextState).eType;
+    if (((eVar1 - ET_PLAYER & 0xffed) != 0) || (eVar1 == ET_ITEM)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x83f,
                          ASSERT_TYPE_ASSERT,"(BG_IsCharacterEntity( &cent->nextState ))","%s");
     }
-    if ((int)pCVar8->_padding_ == 0) {
+    if ((int)pCVar7->_padding_ == 0) {
       this_00 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-      pcVar9 = CgStatic::GetCharacterInfo(this_00,*(int *)((longlong)&pCVar8->_padding_ + 4));
-      if (pcVar9 == (characterInfo_t *)0x0) {
+      pcVar8 = CgStatic::GetCharacterInfo(this_00,*(int *)((longlong)&pCVar7->_padding_ + 4));
+      if (pcVar8 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x848
                            ,ASSERT_TYPE_ASSERT,"(localClientInfo)","%s");
       }
-      if (pcVar9->infoValid != 0) {
-        pcVar10 = CgStatic::GetCharacterInfo(this_00,(param_1->nextState).clientNum);
-        if (pcVar10 == (characterInfo_t *)0x0) {
+      if (pcVar8->infoValid != 0) {
+        pcVar9 = CgStatic::GetCharacterInfo(this_00,(cent->nextState).clientNum);
+        if (pcVar9 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                              0x84e,ASSERT_TYPE_ASSERT,"(clientInfo)","%s");
         }
-        if (pcVar10->infoValid != 0) {
-          uVar4._0_1_ = pcVar10->team;
-          uVar4._1_1_ = pcVar10->field_0xd;
-          uVar4._2_2_ = pcVar10->_padding_;
-          uVar3 = (param_1->nextState).number;
-          if ((uVar4 != 0xc9) &&
-             (bVar6 = CG_Players_ShouldHidePlayerFromLocalPlayer
-                                ((LocalClientNum_t)this->_padding_,(param_1->nextState).clientNum),
-             !bVar6)) {
-            if (200 < uVar4) {
+        if (pcVar9->infoValid != 0) {
+          uVar3._0_1_ = pcVar9->team;
+          uVar3._1_1_ = pcVar9->field_0xd;
+          uVar3._2_2_ = pcVar9->_padding_;
+          uVar2 = (cent->nextState).number;
+          if ((uVar3 != 0xc9) &&
+             (bVar5 = CG_Players_ShouldHidePlayerFromLocalPlayer
+                                ((LocalClientNum_t)this->_padding_,(cent->nextState).clientNum),
+             !bVar5)) {
+            if (200 < uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp"
                                  ,0x85d,ASSERT_TYPE_ASSERT,
                                  "(playerTeam >= TEAM_FREE && playerTeam < TEAM_SPECTATOR)","%s");
             }
-            if (0xff < uVar3) {
+            if (0xff < uVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp"
                                  ,0x85e,ASSERT_TYPE_ASSERT,
@@ -5323,28 +5340,28 @@ CgCompassSystemMP::AddClientWeaponPingInfo
                                  "playerIndex doesn\'t index ARRAY_COUNT( m_compassActors )\n\t%i not in [0, %i)"
                                 );
             }
-            iVar7 = *(int *)((longlong)&pCVar8->_padding_ + 4);
-            pCVar1 = this->m_compassActors + (short)uVar3;
-            if (pCVar1->beginFadeTime < iVar7 + param_3) {
-              pCVar1->beginFadeTime = iVar7 + param_3;
-              iVar7 = *(int *)((longlong)&pCVar8->_padding_ + 4);
+            iVar6 = *(int *)((longlong)&pCVar7->_padding_ + 4);
+            actor = this->m_compassActors + (short)uVar2;
+            if (actor->beginFadeTime < iVar6 + msec) {
+              actor->beginFadeTime = iVar6 + msec;
+              iVar6 = *(int *)((longlong)&pCVar7->_padding_ + 4);
             }
-            pCVar1->lastShotFiredTime = iVar7;
-            uVar5._0_1_ = pcVar9->team;
-            uVar5._1_1_ = pcVar9->field_0xd;
-            uVar5._2_2_ = pcVar9->_padding_;
-            if ((uVar5 == 0) || (uVar4 != uVar5)) {
-              *(uint *)&pCVar1->_padding_ = (uint)pCVar1->_padding_ | 1;
+            actor->lastShotFiredTime = iVar6;
+            uVar4._0_1_ = pcVar8->team;
+            uVar4._1_1_ = pcVar8->field_0xd;
+            uVar4._2_2_ = pcVar8->_padding_;
+            if ((uVar4 == 0) || (uVar3 != uVar4)) {
+              *(uint *)&actor->_padding_ = (uint)actor->_padding_ | 1;
             }
             else {
-              *(uint *)&pCVar1->_padding_ = (uint)pCVar1->_padding_ & 0xfffffffe;
+              *(uint *)&actor->_padding_ = (uint)actor->_padding_ & 0xfffffffe;
             }
-            *(uint *)&pCVar1->_padding_ = (pcVar10->perks).array[0];
-            *(uint *)((longlong)&pCVar1->_padding_ + 4) = (pcVar10->perks).array[1];
-            if ((pCVar1->_padding_ & 1) != 0) {
-              ActorUpdatePos(this,pCVar1,param_2,param_1);
-              CompassActor_SetLastEnemyPosFromLastPos((CompassActor *)pCVar1);
-              pCVar1->lastEnemyYaw = *(float *)&pCVar1->_padding_;
+            *(uint *)&actor->_padding_ = (pcVar9->perks).array[0];
+            *(uint *)((longlong)&actor->_padding_ + 4) = (pcVar9->perks).array[1];
+            if ((actor->_padding_ & 1) != 0) {
+              ActorUpdatePos(this,actor,origin,cent);
+              CompassActor_SetLastEnemyPosFromLastPos((CompassActor *)actor);
+              actor->lastEnemyYaw = *(float *)&actor->_padding_;
             }
           }
         }
@@ -5387,7 +5404,7 @@ CgCompassSystemMP::AddClientWeaponPingInfo
 
 void __thiscall
 CgCompassSystemMP::AddTurretWeaponPingInfo
-          (CgCompassSystemMP *this,centity_t *param_1,vec3_t *param_2,int param_3)
+          (CgCompassSystemMP *this,centity_t *cent,vec3_t *origin,int msec)
 
 {
   int iVar1;
@@ -5395,22 +5412,22 @@ CgCompassSystemMP::AddTurretWeaponPingInfo
   cg_t *pcVar3;
   CompassTurretMP *pCVar4;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x881,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x883,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if ((param_1->nextState).eType != ET_TURRET) {
+  if ((cent->nextState).eType != ET_TURRET) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x884,
                        ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_TURRET)","%s");
   }
-  iVar2 = CompassTurretIsPingType(param_1);
+  iVar2 = CompassTurretIsPingType(cent);
   if (iVar2 != 0) {
     pcVar3 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
     if (pcVar3 == (cg_t *)0x0) {
@@ -5424,8 +5441,8 @@ CgCompassSystemMP::AddTurretWeaponPingInfo
                          ASSERT_TYPE_SANITY,"( cgameGlob->nextSnap )","%s");
     }
     pCVar4 = CgCompassSystem::FindItemInfo<CompassTurretMP>
-                       ((CgCompassSystem *)this,(int)(param_1->nextState).number,
-                        this->m_compassTurrets,0x20,&this->m_compassTurretLock);
+                       ((CgCompassSystem *)this,(int)(cent->nextState).number,this->m_compassTurrets
+                        ,0x20,&this->m_compassTurretLock);
     if (pCVar4 != (CompassTurretMP *)0x0) {
       iVar2 = pcVar3->time;
       iVar1 = *(int *)((longlong)&pCVar4->_padding_ + 4);
@@ -5454,10 +5471,10 @@ CgCompassSystemMP::AddTurretWeaponPingInfo
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 CompassDecoyActorMP * __thiscall
-CgCompassSystemMP::GetDecoyCompassActor(CgCompassSystemMP *this,int param_1)
+CgCompassSystemMP::GetDecoyCompassActor(CgCompassSystemMP *this,int actorIndex)
 
 {
-  if (0xe < (uint)param_1) {
+  if (0xe < (uint)actorIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x8a2,
                        ASSERT_TYPE_ASSERT,
@@ -5466,7 +5483,7 @@ CgCompassSystemMP::GetDecoyCompassActor(CgCompassSystemMP *this,int param_1)
                        "actorIndex doesn\'t index ARRAY_COUNT( m_compassDecoyActors )\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_compassDecoyActors + param_1;
+  return this->m_compassDecoyActors + actorIndex;
 }
 
 
@@ -5478,10 +5495,10 @@ CgCompassSystemMP::GetDecoyCompassActor(CgCompassSystemMP *this,int param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-CompassActor * __thiscall CgCompassSystemMP::GetCompassActor(CgCompassSystemMP *this,int param_1)
+CompassActor * __thiscall CgCompassSystemMP::GetCompassActor(CgCompassSystemMP *this,int actorIndex)
 
 {
-  if (0xff < (uint)param_1) {
+  if (0xff < (uint)actorIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x8a9,
                        ASSERT_TYPE_ASSERT,
@@ -5490,7 +5507,7 @@ CompassActor * __thiscall CgCompassSystemMP::GetCompassActor(CgCompassSystemMP *
                        "actorIndex doesn\'t index ARRAY_COUNT( m_compassActors )\n\t%i not in [0, %i)"
                       );
   }
-  return (CompassActor *)(this->m_compassActors + param_1);
+  return (CompassActor *)(this->m_compassActors + actorIndex);
 }
 
 
@@ -5554,7 +5571,7 @@ int __thiscall CgCompassSystemMP::GetFriendlyTimeout(CgCompassSystemMP *this)
 
 void __thiscall
 CgCompassSystemMP::AddWeaponPingInfo
-          (CgCompassSystemMP *this,centity_t *param_1,vec3_t *param_2,int param_3)
+          (CgCompassSystemMP *this,centity_t *cent,vec3_t *origin,int msec)
 
 {
   entityType_s eVar1;
@@ -5564,12 +5581,12 @@ CgCompassSystemMP::AddWeaponPingInfo
   float fVar5;
   float fVar6;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x8bc,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_1->flags & 1) != 0) {
+  if ((cent->flags & 1) != 0) {
     pcVar4 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
     if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5598,13 +5615,13 @@ CgCompassSystemMP::AddWeaponPingInfo
           return;
         }
       }
-      eVar1 = (param_1->nextState).eType;
+      eVar1 = (cent->nextState).eType;
       if (eVar1 != ET_PLAYER) {
         if (eVar1 == ET_PLAYER_CORPSE) {
           return;
         }
         if (eVar1 == ET_TURRET) {
-          AddTurretWeaponPingInfo(this,param_1,param_2,param_3);
+          AddTurretWeaponPingInfo(this,cent,origin,msec);
           return;
         }
         if (eVar1 != ET_AGENT) {
@@ -5617,7 +5634,7 @@ CgCompassSystemMP::AddWeaponPingInfo
                              "Compass weapon-ping unhandled for entity with eType \'%i\'.");
         }
       }
-      AddClientWeaponPingInfo(this,param_1,param_2,param_3);
+      AddClientWeaponPingInfo(this,cent,origin,msec);
     }
   }
   return;
@@ -5660,32 +5677,32 @@ CgCompassSystemMP::AddWeaponPingInfo
 void __thiscall CgCompassSystemMP::UpdateActors(CgCompassSystemMP *this)
 
 {
-  centity_t *pcVar1;
+  centity_t *actorEntity;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  dvar_t *pdVar4;
-  undefined8 uVar5;
-  team_t tVar6;
-  bool bVar7;
-  ClFrontEndSceneState CVar8;
-  uint uVar9;
-  CgGlobalsMP *pCVar10;
+  dvar_t *pdVar3;
+  undefined8 uVar4;
+  team_t tVar5;
+  bool bVar6;
+  ClFrontEndSceneState CVar7;
+  uint uVar8;
+  CgGlobalsMP *pCVar9;
   CgStatic *this_00;
-  characterInfo_t *pcVar11;
+  characterInfo_t *pcVar10;
   CgMLGSpectator *this_01;
   undefined7 extraout_var;
-  PartyData *pPVar12;
-  longlong lVar13;
-  CompassActorMP *pCVar14;
-  uint uVar15;
-  char *pcVar16;
-  int iVar17;
-  bool *pbVar18;
-  vec3_t *pvVar19;
-  longlong *plVar20;
-  undefined8 *puVar21;
-  float fVar22;
-  float fVar23;
+  PartyData *party;
+  longlong lVar11;
+  CompassActorMP *actor;
+  uint uVar12;
+  char *pcVar13;
+  int iVar14;
+  bool *pbVar15;
+  vec3_t *pvVar16;
+  longlong *plVar17;
+  undefined8 *puVar18;
+  float fVar19;
+  float fVar20;
   undefined1 auStackY_218 [32];
   char *local_1a8;
   longlong local_1a0;
@@ -5699,23 +5716,23 @@ void __thiscall CgCompassSystemMP::UpdateActors(CgCompassSystemMP *this)
   
   local_168 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_218;
-  pCVar10 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (pCVar10->_padding_ == 0) {
+  pCVar9 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (pCVar9->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x8fa,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
   this_00 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-  pcVar11 = CgStatic::GetCharacterInfo(this_00,*(int *)((longlong)&pCVar10->_padding_ + 4));
-  if (pcVar11 == (characterInfo_t *)0x0) {
+  pcVar10 = CgStatic::GetCharacterInfo(this_00,*(int *)((longlong)&pCVar9->_padding_ + 4));
+  if (pcVar10 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x8ff,
                        ASSERT_TYPE_ASSERT,"(localClientInfo)","%s");
   }
-  if ((pcVar11->infoValid == 0) ||
-     ((iVar17._0_1_ = pcVar11->team, iVar17._1_1_ = pcVar11->field_0xd,
-      iVar17._2_2_ = pcVar11->_padding_, *(char *)((longlong)&pCVar10->_padding_ + 7) == '\0' &&
-      (iVar17 == 0xc9)))) {
+  if ((pcVar10->infoValid == 0) ||
+     ((iVar14._0_1_ = pcVar10->team, iVar14._1_1_ = pcVar10->field_0xd,
+      iVar14._2_2_ = pcVar10->_padding_, *(char *)((longlong)&pCVar9->_padding_ + 7) == '\0' &&
+      (iVar14 == 0xc9)))) {
     return;
   }
   memset(local_158,0,0xf8);
@@ -5736,76 +5753,76 @@ void __thiscall CgCompassSystemMP::UpdateActors(CgCompassSystemMP *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  uVar15 = 0;
+  uVar12 = 0;
   local_1a8 = local_158;
   local_1a0 = 0;
-  pbVar18 = &this->m_compassActors[0].hadPerkRedBlip;
-  fVar23 = 1000.0;
-  fVar22 = local_180;
+  pbVar15 = &this->m_compassActors[0].hadPerkRedBlip;
+  fVar20 = 1000.0;
+  fVar19 = local_180;
   do {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)uVar15) {
-      iVar17 = 0;
-      pcVar16 = local_158;
-      pbVar18 = &this->m_compassActors[0].wasSighted;
+    if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)uVar12) {
+      iVar14 = 0;
+      pcVar13 = local_158;
+      pbVar15 = &this->m_compassActors[0].wasSighted;
       while( true ) {
         if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= iVar17) break;
-        if (*pcVar16 == '\0') {
-          uVar15 = BG_GetPerkNetworkPriorityIndex(0x2e);
-          if ((int)uVar15 < 0) {
+        if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= iVar14) break;
+        if (*pcVar13 == '\0') {
+          uVar12 = BG_GetPerkNetworkPriorityIndex(0x2e);
+          if ((int)uVar12 < 0) {
             BG_GetPerkNameForCodeIndex(0x2e);
             Com_PrintWarning(0,
                              "WARNING: BG_UnsetPerk: Attempting to unset invalid perk \'%s\' - ensure perk is registered as valid networked perk\n"
                             );
           }
           else {
-            if (0x3f < uVar15) {
+            if (0x3f < uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            *(uint *)(pbVar18 + (ulonglong)(uVar15 >> 5) * 4 + -0x29) =
-                 *(uint *)(pbVar18 + (ulonglong)(uVar15 >> 5) * 4 + -0x29) &
-                 ~(0x80000000U >> ((byte)uVar15 & 0x1f));
+            *(uint *)(pbVar15 + (ulonglong)(uVar12 >> 5) * 4 + -0x29) =
+                 *(uint *)(pbVar15 + (ulonglong)(uVar12 >> 5) * 4 + -0x29) &
+                 ~(0x80000000U >> ((byte)uVar12 & 0x1f));
           }
-          *(undefined2 *)(pbVar18 + -1) = 0;
-          *(undefined8 *)(pbVar18 + -0x15) = 0;
-          *(uint *)&((CompassActorMP *)(pbVar18 + -0x79))->_padding_ =
-               (uint)((CompassActorMP *)(pbVar18 + -0x79))->_padding_ | 2;
+          *(undefined2 *)(pbVar15 + -1) = 0;
+          *(undefined8 *)(pbVar15 + -0x15) = 0;
+          *(uint *)&((CompassActorMP *)(pbVar15 + -0x79))->_padding_ =
+               (uint)((CompassActorMP *)(pbVar15 + -0x79))->_padding_ | 2;
         }
-        iVar17 = iVar17 + 1;
-        pcVar16 = pcVar16 + 1;
-        pbVar18 = pbVar18 + 0x88;
+        iVar14 = iVar14 + 1;
+        pcVar13 = pcVar13 + 1;
+        pbVar15 = pbVar15 + 0x88;
       }
       UpdatePortableRadarPings(this);
-      plVar20 = &local_1a0;
-      for (lVar13 = 8; lVar13 != 0; lVar13 = lVar13 + -1) {
-        *(undefined1 *)plVar20 = 0;
-        plVar20 = (longlong *)((longlong)plVar20 + 1);
+      plVar17 = &local_1a0;
+      for (lVar11 = 8; lVar11 != 0; lVar11 = lVar11 + -1) {
+        *(undefined1 *)plVar17 = 0;
+        plVar17 = (longlong *)((longlong)plVar17 + 1);
       }
-      puVar21 = &local_188;
-      for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-        *(undefined1 *)puVar21 = 0;
-        puVar21 = (undefined8 *)((longlong)puVar21 + 1);
+      puVar18 = &local_188;
+      for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+        *(undefined1 *)puVar18 = 0;
+        puVar18 = (undefined8 *)((longlong)puVar18 + 1);
       }
-      pvVar19 = &local_198;
-      for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-        *(undefined1 *)pvVar19 = 0;
-        pvVar19 = (vec3_t *)((longlong)&(pvVar19->_s_1).x + 1);
+      pvVar16 = &local_198;
+      for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+        *(undefined1 *)pvVar16 = 0;
+        pvVar16 = (vec3_t *)((longlong)&(pvVar16->_s_1).x + 1);
       }
       return;
     }
-    uVar9 = (uint)this->_padding_;
+    uVar8 = (uint)this->_padding_;
     if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -5813,42 +5830,42 @@ void __thiscall CgCompassSystemMP::UpdateActors(CgCompassSystemMP *this)
                          "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                         );
     }
-    if ((uint)CgEntitySystem::ms_allocatedCount <= uVar9) {
+    if ((uint)CgEntitySystem::ms_allocatedCount <= uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgEntitySystem::ms_entitySystemArray[(int)uVar9] == (CgEntitySystem *)0x0) {
+    if (CgEntitySystem::ms_entitySystemArray[(int)uVar8] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                          ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated entity system for localClientNum %d\n")
       ;
     }
-    if (0x7ff < uVar15) {
+    if (0x7ff < uVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                          "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
     }
-    pcVar1 = (centity_t *)
-             (&CgEntitySystem::ms_entitySystemArray[(int)uVar9]->m_entities[0].pose.eType +
-             local_1a0);
-    if ((pcVar1->flags & 1) != 0) {
-      pcVar11 = CgStatic::GetCharacterInfo(this_00,(pcVar1->nextState).clientNum);
-      if (pcVar11 == (characterInfo_t *)0x0) {
+    actorEntity = (centity_t *)
+                  (&CgEntitySystem::ms_entitySystemArray[(int)uVar8]->m_entities[0].pose.eType +
+                  local_1a0);
+    if ((actorEntity->flags & 1) != 0) {
+      pcVar10 = CgStatic::GetCharacterInfo(this_00,(actorEntity->nextState).clientNum);
+      if (pcVar10 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x921
                            ,ASSERT_TYPE_ASSERT,"(playerInfo)","%s");
       }
-      if (pcVar11->infoValid != 0) {
+      if (pcVar10->infoValid != 0) {
         *local_1a8 = '\x01';
-        iVar3._0_1_ = pcVar11->team;
-        iVar3._1_1_ = pcVar11->field_0xd;
-        iVar3._2_2_ = pcVar11->_padding_;
+        iVar2._0_1_ = pcVar10->team;
+        iVar2._1_1_ = pcVar10->field_0xd;
+        iVar2._2_2_ = pcVar10->_padding_;
         if (1 < (uint)this->_padding_) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
@@ -5857,7 +5874,7 @@ void __thiscall CgCompassSystemMP::UpdateActors(CgCompassSystemMP *this)
                              "m_localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (0xff < uVar15) {
+        if (0xff < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                              0x92d,ASSERT_TYPE_ASSERT,
@@ -5866,44 +5883,44 @@ void __thiscall CgCompassSystemMP::UpdateActors(CgCompassSystemMP *this)
                              "index doesn\'t index ARRAY_COUNT( m_compassActors )\n\t%i not in [0, %i)"
                             );
         }
-        iVar2 = (pcVar1->nextState).clientNum;
-        *(int *)(pbVar18 + -8) = iVar2;
-        if (iVar2 == *(int *)((longlong)&pCVar10->_padding_ + 4)) {
+        iVar1 = (actorEntity->nextState).clientNum;
+        *(int *)(pbVar15 + -8) = iVar1;
+        if (iVar1 == *(int *)((longlong)&pCVar9->_padding_ + 4)) {
 LAB_141e6dd99:
-          *(uint *)&((CompassActorMP *)(pbVar18 + -0x78))->_padding_ =
-               (uint)((CompassActorMP *)(pbVar18 + -0x78))->_padding_ & 0xfffffffe;
+          *(uint *)&((CompassActorMP *)(pbVar15 + -0x78))->_padding_ =
+               (uint)((CompassActorMP *)(pbVar15 + -0x78))->_padding_ & 0xfffffffe;
         }
         else {
-          iVar2 = iVar17;
-          if (*(char *)((longlong)&pCVar10->_padding_ + 7) == '\0') {
-            bVar7 = BG_IsAgentEntity(&pcVar1->nextState);
-            if ((bVar7) &&
-               ((int)(pcVar1->nextState).otherEntityNum ==
-                *(int *)((longlong)&pCVar10->_padding_ + 4))) {
-              bVar7 = true;
+          iVar1 = iVar14;
+          if (*(char *)((longlong)&pCVar9->_padding_ + 7) == '\0') {
+            bVar6 = BG_IsAgentEntity(&actorEntity->nextState);
+            if ((bVar6) &&
+               ((int)(actorEntity->nextState).otherEntityNum ==
+                *(int *)((longlong)&pCVar9->_padding_ + 4))) {
+              bVar6 = true;
             }
             else {
-              bVar7 = false;
+              bVar6 = false;
             }
-            if (iVar17 != 0) goto joined_r0x000141e6deab;
-            if (bVar7) goto LAB_141e6dd99;
+            if (iVar14 != 0) goto joined_r0x000141e6deab;
+            if (bVar6) goto LAB_141e6dd99;
           }
           else {
             this_01 = CgMLGSpectator::GetMLGSpectator((LocalClientNum_t)this->_padding_);
-            if (iVar17 == 0xc9) {
-              tVar6 = CgMLGSpectator::GetTeam(this_01);
-              iVar2 = (int)CONCAT71(extraout_var,tVar6);
+            if (iVar14 == 0xc9) {
+              tVar5 = CgMLGSpectator::GetTeam(this_01);
+              iVar1 = (int)CONCAT71(extraout_var,tVar5);
             }
 joined_r0x000141e6deab:
-            if (iVar3 == iVar2) goto LAB_141e6dd99;
+            if (iVar2 == iVar1) goto LAB_141e6dd99;
           }
-          *(uint *)&((CompassActorMP *)(pbVar18 + -0x78))->_padding_ =
-               (uint)((CompassActorMP *)(pbVar18 + -0x78))->_padding_ | 1;
+          *(uint *)&((CompassActorMP *)(pbVar15 + -0x78))->_padding_ =
+               (uint)((CompassActorMP *)(pbVar15 + -0x78))->_padding_ | 1;
         }
-        pCVar14 = (CompassActorMP *)(pbVar18 + -0x78);
-        if ((pCVar14->_padding_ & 1) != 0) {
-          bVar7 = BG_HasPerk((bitarray<64> *)(pbVar18 + -0x28),0x2e);
-          pdVar4 = DCONST_DVARBOOL_compassEnemyRedBlipPerkFadeEnabled;
+        actor = (CompassActorMP *)(pbVar15 + -0x78);
+        if ((actor->_padding_ & 1) != 0) {
+          bVar6 = BG_HasPerk((bitarray<64> *)(pbVar15 + -0x28),0x2e);
+          pdVar3 = DCONST_DVARBOOL_compassEnemyRedBlipPerkFadeEnabled;
           if (DCONST_DVARBOOL_compassEnemyRedBlipPerkFadeEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5911,119 +5928,119 @@ joined_r0x000141e6deab:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_compassEnemyRedBlipPerkFadeEnabled);
-          if ((((pdVar4->current).enabled != false) && (bVar7 != *pbVar18)) &&
-             (*pbVar18 = bVar7, !bVar7)) {
-            CompassActor_SetLastEnemyPosFromLastPos((CompassActor *)pCVar14);
-            *(float *)(pbVar18 + -0x20) = *(float *)(pbVar18 + -0x70);
-            *(int *)(pbVar18 + -0x10) = *(int *)((longlong)&pCVar10->_padding_ + 4);
+          if ((((pdVar3->current).enabled != false) && (bVar6 != *pbVar15)) &&
+             (*pbVar15 = bVar6, !bVar6)) {
+            CompassActor_SetLastEnemyPosFromLastPos((CompassActor *)actor);
+            *(float *)(pbVar15 + -0x20) = *(float *)(pbVar15 + -0x70);
+            *(int *)(pbVar15 + -0x10) = *(int *)((longlong)&pCVar9->_padding_ + 4);
           }
-          bVar7 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                  ::TestFlagStrict((void *)((longlong)&pCVar10->_padding_ + 4),
+          bVar6 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                  ::TestFlagStrict((void *)((longlong)&pCVar9->_padding_ + 4),
                                    COMPASS_EYES_ON_ENABLED);
-          if ((bVar7) &&
-             (bVar7 = bitarray_base<bitarray<224>_>::testBit
-                                ((bitarray_base<bitarray<224>_> *)
-                                 ((longlong)&pCVar10->_padding_ + 4),uVar15), bVar7)) {
-            bVar7 = true;
+          if ((bVar6) &&
+             (bVar6 = bitarray_base<bitarray<224>_>::testBit
+                                ((bitarray_base<bitarray<224>_> *)((longlong)&pCVar9->_padding_ + 4)
+                                 ,uVar12), bVar6)) {
+            bVar6 = true;
           }
           else {
-            bVar7 = false;
+            bVar6 = false;
           }
-          if ((bVar7 != pbVar18[1]) && (pbVar18[1] = bVar7, bVar7 == false)) {
-            CompassActor_SetLastEnemyPosFromLastPos((CompassActor *)pCVar14);
-            *(float *)(pbVar18 + -0x20) = *(float *)(pbVar18 + -0x70);
-            *(int *)(pbVar18 + -0x10) = *(int *)((longlong)&pCVar10->_padding_ + 4);
+          if ((bVar6 != pbVar15[1]) && (pbVar15[1] = bVar6, bVar6 == false)) {
+            CompassActor_SetLastEnemyPosFromLastPos((CompassActor *)actor);
+            *(float *)(pbVar15 + -0x20) = *(float *)(pbVar15 + -0x70);
+            *(int *)(pbVar15 + -0x10) = *(int *)((longlong)&pCVar9->_padding_ + 4);
           }
         }
-        *(uint *)&pCVar14->_padding_ = (uint)pCVar14->_padding_ | 2;
-        *(uint *)(pbVar18 + -0x28) = (pcVar11->perks).array[0];
-        *(uint *)(pbVar18 + -0x24) = (pcVar11->perks).array[1];
-        bVar7 = BG_IsCharacterEntity(&pcVar1->nextState);
-        if ((bVar7) &&
-           (bVar7 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                    ::TestFlagInternal(&(pcVar1->nextState).lerp,ACTIVE,0x11), !bVar7)) {
-          if ((pcVar1->nextState).clientNum != uVar15) {
+        *(uint *)&actor->_padding_ = (uint)actor->_padding_ | 2;
+        *(uint *)(pbVar15 + -0x28) = (pcVar10->perks).array[0];
+        *(uint *)(pbVar15 + -0x24) = (pcVar10->perks).array[1];
+        bVar6 = BG_IsCharacterEntity(&actorEntity->nextState);
+        if ((bVar6) &&
+           (bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                    ::TestFlagInternal(&(actorEntity->nextState).lerp,ACTIVE,0x11), !bVar6)) {
+          if ((actorEntity->nextState).clientNum != uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                                0x983,ASSERT_TYPE_ASSERT,"(cent->nextState.clientNum == index)","%s")
             ;
           }
-          bVar7 = CG_Entity_IsNoDraw((LocalClientNum_t)this->_padding_,&pcVar1->nextState,
+          bVar6 = CG_Entity_IsNoDraw((LocalClientNum_t)this->_padding_,&actorEntity->nextState,
                                      (playerState_s *)0x0);
-          if (!bVar7) {
-            bVar7 = BG_HasPerk((bitarray<64> *)(pbVar18 + -0x28),0x1b);
-            if ((bVar7) &&
-               (bVar7 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                        ::TestFlagInternal(&(pcVar1->nextState).lerp,GameModeFlagValues::ms_mpValue,
-                                           0x1a), bVar7)) {
-              *(uint *)&pCVar14->_padding_ = (uint)pCVar14->_padding_ | 8;
+          if (!bVar6) {
+            bVar6 = BG_HasPerk((bitarray<64> *)(pbVar15 + -0x28),0x1b);
+            if ((bVar6) &&
+               (bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                        ::TestFlagInternal(&(actorEntity->nextState).lerp,
+                                           GameModeFlagValues::ms_mpValue,0x1a), bVar6)) {
+              *(uint *)&actor->_padding_ = (uint)actor->_padding_ | 8;
             }
             else {
-              *(uint *)&pCVar14->_padding_ = (uint)pCVar14->_padding_ & 0xfffffff7;
+              *(uint *)&actor->_padding_ = (uint)actor->_padding_ & 0xfffffff7;
             }
-            uVar9 = (uint)pCVar14->_padding_;
-            if (((pcVar1->nextState).lerp.u.player.playerFlags & 0x4000U) == 0) {
-              uVar9 = uVar9 & 0xffffffef;
+            uVar8 = (uint)actor->_padding_;
+            if (((actorEntity->nextState).lerp.u.player.playerFlags & 0x4000U) == 0) {
+              uVar8 = uVar8 & 0xffffffef;
             }
             else {
-              uVar9 = uVar9 | 0x10;
+              uVar8 = uVar8 | 0x10;
             }
-            *(uint *)&pCVar14->_padding_ = uVar9;
-            *(uint *)&pCVar14->_padding_ = uVar9 & 0xfffffffd;
-            CG_GetPoseOrigin((cpose_t *)pcVar1,&local_198);
-            if ((*(int *)(pbVar18 + -0x74) != 0) &&
-               (*(int *)(pbVar18 + -0x74) != *(int *)((longlong)&pCVar10->_padding_ + 4))) {
-              if (pbVar18[-0x6c] == false) {
-                pbVar18[3] = false;
+            *(uint *)&actor->_padding_ = uVar8;
+            *(uint *)&actor->_padding_ = uVar8 & 0xfffffffd;
+            CG_GetPoseOrigin((cpose_t *)actorEntity,&local_198);
+            if ((*(int *)(pbVar15 + -0x74) != 0) &&
+               (*(int *)(pbVar15 + -0x74) != *(int *)((longlong)&pCVar9->_padding_ + 4))) {
+              if (pbVar15[-0x6c] == false) {
+                pbVar15[3] = false;
               }
               else {
-                CompassActor_GetLastPosValue((CompassActor *)pCVar14,&local_178);
-                uVar5 = local_178._0_8_;
+                CompassActor_GetLastPosValue((CompassActor *)actor,&local_178);
+                uVar4 = local_178._0_8_;
                 local_188 = local_178._0_8_;
-                pvVar19 = &local_178;
-                for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-                  *(undefined1 *)pvVar19 = 0;
-                  pvVar19 = (vec3_t *)((longlong)&(pvVar19->_s_1).x + 1);
+                pvVar16 = &local_178;
+                for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+                  *(undefined1 *)pvVar16 = 0;
+                  pvVar16 = (vec3_t *)((longlong)&(pvVar16->_s_1).x + 1);
                 }
-                local_188._0_4_ = (float)uVar5;
-                local_188._4_4_ = (float)((ulonglong)uVar5 >> 0x20);
-                *(float *)(pbVar18 + -0x1c) =
+                local_188._0_4_ = (float)uVar4;
+                local_188._4_4_ = (float)((ulonglong)uVar4 >> 0x20);
+                *(float *)(pbVar15 + -0x1c) =
                      SQRT((local_188._4_4_ - local_198.v[1]) * (local_188._4_4_ - local_198.v[1]) +
                           ((float)local_188 - local_198.v[0]) * ((float)local_188 - local_198.v[0])
-                          + (fVar22 - local_198.v[2]) * (fVar22 - local_198.v[2])) *
-                     (fVar23 / (float)(*(int *)((longlong)&pCVar10->_padding_ + 4) -
-                                      *(int *)(pbVar18 + -0x74)));
-                pbVar18[3] = true;
-                local_188 = uVar5;
+                          + (fVar19 - local_198.v[2]) * (fVar19 - local_198.v[2])) *
+                     (fVar20 / (float)(*(int *)((longlong)&pCVar9->_padding_ + 4) -
+                                      *(int *)(pbVar15 + -0x74)));
+                pbVar15[3] = true;
+                local_188 = uVar4;
               }
             }
-            ActorUpdatePos(this,pCVar14,&local_198,pcVar1);
-            *(undefined4 *)(pbVar18 + -0x74) = *(undefined4 *)((longlong)&pCVar10->_padding_ + 4);
-            *(float *)(pbVar18 + -0x70) = (pcVar1->pose).angles.v[1];
-            if (((int)uVar15 < cls.maxClients) &&
-               (CVar8 = CL_GetLocalClientFrontEntState((LocalClientNum_t)this->_padding_),
-               CVar8 == INACTIVE)) {
-              pPVar12 = Live_GetGameParty();
-              bVar7 = CL_IsPlayerTalking(pPVar12,uVar15);
-              if (bVar7) {
-                *(int *)(pbVar18 + -0xc) = *(int *)((longlong)&pCVar10->_padding_ + 4) + 0x32;
+            ActorUpdatePos(this,actor,&local_198,actorEntity);
+            *(undefined4 *)(pbVar15 + -0x74) = *(undefined4 *)((longlong)&pCVar9->_padding_ + 4);
+            *(float *)(pbVar15 + -0x70) = (actorEntity->pose).angles.v[1];
+            if (((int)uVar12 < cls.maxClients) &&
+               (CVar7 = CL_GetLocalClientFrontEntState((LocalClientNum_t)this->_padding_),
+               CVar7 == INACTIVE)) {
+              party = Live_GetGameParty();
+              bVar6 = CL_IsPlayerTalking(party,uVar12);
+              if (bVar6) {
+                *(int *)(pbVar15 + -0xc) = *(int *)((longlong)&pCVar9->_padding_ + 4) + 0x32;
               }
             }
-            bVar7 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                    ::TestFlagStrict(&(pcVar1->nextState).lerp,COMPASS_PING);
-            if ((bVar7) &&
-               (iVar3 = *(int *)((longlong)&pCVar10->_padding_ + 4),
-               *(int *)(pbVar18 + -0x18) <= iVar3)) {
-              *(int *)(pbVar18 + -0x18) = iVar3 + 3000;
+            bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                    ::TestFlagStrict(&(actorEntity->nextState).lerp,COMPASS_PING);
+            if ((bVar6) &&
+               (iVar2 = *(int *)((longlong)&pCVar9->_padding_ + 4),
+               *(int *)(pbVar15 + -0x18) <= iVar2)) {
+              *(int *)(pbVar15 + -0x18) = iVar2 + 3000;
             }
           }
         }
       }
     }
-    uVar15 = uVar15 + 1;
+    uVar12 = uVar12 + 1;
     local_1a0 = local_1a0 + 0x2f8;
     local_1a8 = local_1a8 + 1;
-    pbVar18 = pbVar18 + 0x88;
+    pbVar15 = pbVar15 + 0x88;
   } while( true );
 }
 
@@ -6061,51 +6078,52 @@ joined_r0x000141e6deab:
 
 void __thiscall
 CgCompassSystemMP::ComputeFriendlyCompassColor
-          (CgCompassSystemMP *this,clientInfo_t *param_1,clientInfo_t *param_2,vec4_t *param_3)
+          (CgCompassSystemMP *this,clientInfo_t *myClientInfo,clientInfo_t *clientInfo,
+          vec4_t *fadedColor)
 
 {
   bool bVar1;
   char cVar2;
   int iVar3;
-  CgGlobalsMP *pCVar4;
+  CgGlobalsMP *cgameGlob;
   CgStatic *this_00;
-  characterInfo_t *pcVar5;
+  characterInfo_t *pcVar4;
   
   bVar1 = CG_GameInterface_PlayingArena();
-  if ((bVar1) && ((param_2->game_extrainfo & 7) != 0)) {
-    LUI_CoD_GameMP_GetBrColorForClientNum(param_2->clientNum,param_3);
+  if ((bVar1) && ((clientInfo->game_extrainfo & 7) != 0)) {
+    LUI_CoD_GameMP_GetBrColorForClientNum(clientInfo->clientNum,fadedColor);
     return;
   }
-  pCVar4 = (CgGlobalsMP *)CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  cgameGlob = (CgGlobalsMP *)CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   this_00 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-  cVar2 = (**(code **)(this_00->_padding_ + 0x18))(this_00,param_2->clientNum);
+  cVar2 = (**(code **)(this_00->_padding_ + 0x18))(this_00,clientInfo->clientNum);
   if (cVar2 != '\0') {
-    pcVar5 = CgStatic::GetCharacterInfo(this_00,param_2->clientNum);
-    if (pcVar5 == (characterInfo_t *)0x0) {
+    pcVar4 = CgStatic::GetCharacterInfo(this_00,clientInfo->clientNum);
+    if (pcVar4 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x9f2,
                          ASSERT_TYPE_ASSERT,"(ownerCi)","%s");
     }
-    if ((pcVar5->infoValid != 0) &&
-       (iVar3 = Party_ClientIsInMyParty(param_2->clientNum), iVar3 != 0)) goto LAB_141e5587a;
+    if ((pcVar4->infoValid != 0) &&
+       (iVar3 = Party_ClientIsInMyParty(clientInfo->clientNum), iVar3 != 0)) goto LAB_141e5587a;
   }
-  if ((pCVar4->m_useSquads == false) || (param_1->squadIndex != param_2->squadIndex)) {
-    GetFriendlyCompassColor(this,param_3,pCVar4);
+  if ((cgameGlob->m_useSquads == false) || (myClientInfo->squadIndex != clientInfo->squadIndex)) {
+    GetFriendlyCompassColor(this,fadedColor,cgameGlob);
     return;
   }
 LAB_141e5587a:
   if ((this->m_isUsingCustomCodCasterFriendlyColor == false) ||
-     (*(char *)((longlong)&pCVar4->_padding_ + 7) == '\0')) {
-    param_3->v[0] = (float)friendlyColors[6]._0_4_;
-    param_3->v[1] = (float)friendlyColors[6]._4_4_;
-    param_3->v[2] = (float)friendlyColors[6]._8_4_;
-    param_3->v[3] = (float)friendlyColors[6]._12_4_;
+     (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0')) {
+    fadedColor->v[0] = (float)friendlyColors[6]._0_4_;
+    fadedColor->v[1] = (float)friendlyColors[6]._4_4_;
+    fadedColor->v[2] = (float)friendlyColors[6]._8_4_;
+    fadedColor->v[3] = (float)friendlyColors[6]._12_4_;
   }
   else {
-    param_3->v[0] = (float)friendlyColors[1]._0_4_;
-    param_3->v[1] = (float)friendlyColors[1]._4_4_;
-    param_3->v[2] = (float)friendlyColors[1]._8_4_;
-    param_3->v[3] = (float)friendlyColors[1]._12_4_;
+    fadedColor->v[0] = (float)friendlyColors[1]._0_4_;
+    fadedColor->v[1] = (float)friendlyColors[1]._4_4_;
+    fadedColor->v[2] = (float)friendlyColors[1]._8_4_;
+    fadedColor->v[3] = (float)friendlyColors[1]._12_4_;
   }
   return;
 }
@@ -6143,13 +6161,14 @@ LAB_141e5587a:
 
 void __thiscall
 CgCompassSystemMP::ComputeEnemyCompassColor
-          (CgCompassSystemMP *this,clientInfo_t *param_1,clientInfo_t *param_2,vec4_t *param_3)
+          (CgCompassSystemMP *this,clientInfo_t *myClientInfo,clientInfo_t *clientInfo,
+          vec4_t *fadedColor)
 
 {
-  CgGlobalsMP *pCVar1;
+  CgGlobalsMP *cgameGlob;
   
-  pCVar1 = (CgGlobalsMP *)CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  GetEnemyCompassColor(this,param_3,pCVar1);
+  cgameGlob = (CgGlobalsMP *)CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  GetEnemyCompassColor(this,fadedColor,cgameGlob);
   return;
 }
 
@@ -6184,11 +6203,11 @@ CgCompassSystemMP::ComputeEnemyCompassColor
 
 void __thiscall
 CgCompassSystemMP::GetPlayerCompassMaterial
-          (CgCompassSystemMP *this,cg_t *param_1,GfxImage **param_2)
+          (CgCompassSystemMP *this,cg_t *cgameGlob,GfxImage **outMaterial)
 
 {
-  if (param_2 != (GfxImage **)0x0) {
-    *param_2 = cgMedia.compass.friendly_arrow;
+  if (outMaterial != (GfxImage **)0x0) {
+    *outMaterial = cgMedia.compass.friendly_arrow;
   }
   return;
 }
@@ -6223,15 +6242,15 @@ CgCompassSystemMP::GetPlayerCompassMaterial
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl GetBombCarrierEntityNum(cg_t *param_1)
+int __cdecl GetBombCarrierEntityNum(cg_t *cgameGlob)
 
 {
-  GameModeType GVar1;
-  bool bVar2;
-  int iVar3;
-  uint uVar4;
-  OmnvarDef *pOVar5;
-  OmnvarData *pOVar6;
+  GameModeType gameMode;
+  bool bVar1;
+  int iVar2;
+  uint idx;
+  OmnvarDef *def;
+  OmnvarData *data;
   
   if (cls.m_activeGameTypeName[0] == '\0') {
                     /* WARNING: Subroutine does not return */
@@ -6239,22 +6258,22 @@ int __cdecl GetBombCarrierEntityNum(cg_t *param_1)
                        ASSERT_TYPE_ASSERT,"(m_activeGameTypeName[0])",
                        "%s\n\tRequested gametype before it was set");
   }
-  iVar3 = I_strcmp(cls.m_activeGameTypeName,"cyber");
-  if (iVar3 != 0) {
-    iVar3 = I_strcmp(cls.m_activeGameTypeName,"sd");
-    if (iVar3 == 0) {
-      GVar1 = Com_GameMode_GetActiveGameMode();
-      bVar2 = BG_GameInterface_GameModeIsMP(GVar1);
-      if (bVar2) goto LAB_141e67334;
+  iVar2 = I_strcmp(cls.m_activeGameTypeName,"cyber");
+  if (iVar2 != 0) {
+    iVar2 = I_strcmp(cls.m_activeGameTypeName,"sd");
+    if (iVar2 == 0) {
+      gameMode = Com_GameMode_GetActiveGameMode();
+      bVar1 = BG_GameInterface_GameModeIsMP(gameMode);
+      if (bVar1) goto LAB_141e67334;
     }
     return -1;
   }
 LAB_141e67334:
-  uVar4 = BG_Omnvar_GetIndexByName("ui_bomb_carrier");
-  pOVar5 = BG_Omnvar_GetDef(uVar4);
-  pOVar6 = CG_Omnvar_GetData(param_1->localClientNum,uVar4);
-  iVar3 = Omnvar_GetInteger(pOVar5,pOVar6);
-  return iVar3;
+  idx = BG_Omnvar_GetIndexByName("ui_bomb_carrier");
+  def = BG_Omnvar_GetDef(idx);
+  data = CG_Omnvar_GetData(cgameGlob->localClientNum,idx);
+  iVar2 = Omnvar_GetInteger(def,data);
+  return iVar2;
 }
 
 
@@ -6287,16 +6306,16 @@ LAB_141e67334:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl GetFlagCarrierEntityNum(cg_t *param_1,team_t param_2)
+int __cdecl GetFlagCarrierEntityNum(cg_t *cgameGlob,team_t team)
 
 {
-  GameModeType GVar1;
-  bool bVar2;
-  int iVar3;
-  uint uVar4;
-  OmnvarDef *pOVar5;
-  OmnvarData *pOVar6;
-  char *pcVar7;
+  GameModeType gameMode;
+  bool bVar1;
+  int iVar2;
+  uint idx;
+  OmnvarDef *def;
+  OmnvarData *data;
+  char *name;
   undefined7 in_register_00000011;
   
   if (cls.m_activeGameTypeName[0] == '\0') {
@@ -6305,20 +6324,20 @@ int __cdecl GetFlagCarrierEntityNum(cg_t *param_1,team_t param_2)
                        ASSERT_TYPE_ASSERT,"(m_activeGameTypeName[0])",
                        "%s\n\tRequested gametype before it was set");
   }
-  iVar3 = I_strcmp(cls.m_activeGameTypeName,"ctf");
-  if (iVar3 == 0) {
-    GVar1 = Com_GameMode_GetActiveGameMode();
-    bVar2 = BG_GameInterface_GameModeIsMP(GVar1);
-    if ((bVar2) && (iVar3 = (int)CONCAT71(in_register_00000011,param_2), iVar3 - 1U < 2)) {
-      pcVar7 = "ui_ctf_flag_allies";
-      if (iVar3 == 2) {
-        pcVar7 = "ui_ctf_flag_axis";
+  iVar2 = I_strcmp(cls.m_activeGameTypeName,"ctf");
+  if (iVar2 == 0) {
+    gameMode = Com_GameMode_GetActiveGameMode();
+    bVar1 = BG_GameInterface_GameModeIsMP(gameMode);
+    if ((bVar1) && (iVar2 = (int)CONCAT71(in_register_00000011,team), iVar2 - 1U < 2)) {
+      name = "ui_ctf_flag_allies";
+      if (iVar2 == 2) {
+        name = "ui_ctf_flag_axis";
       }
-      uVar4 = BG_Omnvar_GetIndexByName(pcVar7);
-      pOVar5 = BG_Omnvar_GetDef(uVar4);
-      pOVar6 = CG_Omnvar_GetData(param_1->localClientNum,uVar4);
-      iVar3 = Omnvar_GetInteger(pOVar5,pOVar6);
-      return iVar3;
+      idx = BG_Omnvar_GetIndexByName(name);
+      def = BG_Omnvar_GetDef(idx);
+      data = CG_Omnvar_GetData(cgameGlob->localClientNum,idx);
+      iVar2 = Omnvar_GetInteger(def,data);
+      return iVar2;
     }
   }
   return -1;
@@ -6387,10 +6406,10 @@ GfxImage * __thiscall CgCompassSystemMP::GetObjectiveImage(CgCompassSystemMP *th
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __thiscall CgCompassSystemMP::SetLastStandEnabled(CgCompassSystemMP *this,bool param_1)
+void __thiscall CgCompassSystemMP::SetLastStandEnabled(CgCompassSystemMP *this,bool enabled)
 
 {
-  this->m_lastStandEnabled = param_1;
+  this->m_lastStandEnabled = enabled;
   return;
 }
 
@@ -6418,10 +6437,11 @@ bool __thiscall CgCompassSystemMP::GetRadarSweepEnabled(CgCompassSystemMP *this)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __thiscall CgCompassSystemMP::SetRadarSweepEnabled(CgCompassSystemMP *this,bool param_1)
+void __thiscall
+CgCompassSystemMP::SetRadarSweepEnabled(CgCompassSystemMP *this,bool radarSweepEnabled)
 
 {
-  this->m_radarSweepEnabled = param_1;
+  this->m_radarSweepEnabled = radarSweepEnabled;
   return;
 }
 
@@ -6474,67 +6494,68 @@ void __thiscall CgCompassSystemMP::SetRadarSweepEnabled(CgCompassSystemMP *this,
 
 void __thiscall
 CgCompassSystemMP::DrawFriendlies
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,bool param_3,rectDef_s *param_4,
-          rectDef_s *param_5,float param_6,vec4_t *param_7,LUIElement *param_8,lua_State *param_9)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,bool largeMap,
+          rectDef_s *parentRect,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element
+          ,lua_State *luaVM)
 
 {
   int *piVar1;
-  CompassActor *pCVar2;
+  CompassActor *actor;
+  byte bVar2;
   byte bVar3;
-  byte bVar4;
-  undefined1 uVar5;
-  int iVar6;
-  LocalClientNum_t LVar7;
-  dvar_t *pdVar8;
-  CompassType CVar9;
-  lua_State *plVar10;
-  undefined4 uVar11;
-  undefined1 auVar12 [12];
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
-  undefined4 uVar15;
-  undefined4 uVar16;
-  bool bVar17;
-  bool bVar18;
-  char cVar19;
-  bool bVar20;
-  int iVar21;
-  int iVar22;
-  uint uVar23;
-  CgGlobalsMP *pCVar24;
-  CgHandler *pCVar25;
+  undefined1 team;
+  int characterIndex;
+  LocalClientNum_t localClientNum;
+  dvar_t *pdVar4;
+  CompassType compassType_00;
+  lua_State *luaVM_00;
+  undefined4 uVar5;
+  undefined1 auVar6 [12];
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [16];
+  undefined4 uVar9;
+  undefined4 uVar10;
+  bool bVar11;
+  bool bVar12;
+  char cVar13;
+  bool bVar14;
+  int iVar15;
+  int iVar16;
+  uint uVar17;
+  CgGlobalsMP *cgameGlob;
+  CgHandler *handler;
   CgStatic *this_00;
-  characterInfo_t *pcVar26;
-  centity_t *pcVar27;
-  clientInfo_t *pcVar28;
-  ScreenPlacement *pSVar29;
-  CgMLGSpectator *pCVar30;
-  GfxImage *pGVar31;
-  int iVar32;
-  longlong lVar33;
-  GfxImage *pGVar34;
-  GfxImage *pGVar35;
-  LUIElement *pLVar36;
-  vec2_t *pvVar37;
-  float fVar38;
-  float fVar39;
-  float fVar40;
-  float fVar41;
-  undefined1 auVar42 [64];
-  float fVar43;
-  float fVar44;
-  float fVar45;
+  characterInfo_t *pcVar18;
+  centity_t *pcVar19;
+  clientInfo_t *clientInfo;
+  ScreenPlacement *scrPlace;
+  CgMLGSpectator *pCVar20;
+  GfxImage *pGVar21;
+  int iVar22;
+  longlong lVar23;
+  GfxImage *material;
+  GfxImage *material_00;
+  LUIElement *element_00;
+  vec2_t *pvVar24;
+  float fVar25;
+  float fVar26;
+  float fVar27;
+  float fVar28;
+  undefined1 auVar29 [64];
+  float fVar30;
+  float fVar31;
+  float fVar32;
   undefined1 in_ZMM12 [64];
-  undefined1 auVar46 [64];
-  float fVar47;
-  undefined1 auVar48 [64];
-  float fVar49;
-  undefined1 auVar50 [64];
-  float fVar51;
+  undefined1 auVar33 [64];
+  float uMin;
+  undefined1 auVar34 [64];
+  float uMax;
+  undefined1 auVar35 [64];
+  float fVar36;
   undefined1 auStackY_2c8 [32];
-  float fVar52;
-  float fVar53;
-  float fVar54;
+  float width;
+  float height;
+  float blue;
   float local_234;
   float local_230;
   float local_22c;
@@ -6575,569 +6596,570 @@ CgCompassSystemMP::DrawFriendlies
   local_198 = 0xfffffffffffffffe;
   local_b8 = in_ZMM12._0_16_;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  local_1c8 = param_5;
-  local_218 = param_8;
-  local_208 = param_9;
-  local_228 = param_2;
-  local_224 = param_3;
-  local_21c = param_1;
-  pCVar24 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (pCVar24->_padding_ == 0) {
+  local_1c8 = rect;
+  local_218 = element;
+  local_208 = luaVM;
+  local_228 = cropPartialMap;
+  local_224 = largeMap;
+  local_21c = compassType;
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (cgameGlob->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xa81,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
-  iVar6 = *(int *)((longlong)&pCVar24->_padding_ + 4);
-  if (*(int *)((longlong)&pCVar24->_padding_ + 4) == 5) {
+  characterIndex = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+  if (*(int *)((longlong)&cgameGlob->_padding_ + 4) == 5) {
 LAB_141e58d26:
     local_226 = '\x01';
   }
   else {
-    bVar17 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-             ::TestFlagInternal((void *)((longlong)&pCVar24->_padding_ + 4),
+    bVar11 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+             ::TestFlagInternal((void *)((longlong)&cgameGlob->_padding_ + 4),
                                 GameModeFlagValues::ms_mpValue,0x21);
     local_226 = '\0';
-    if (bVar17) goto LAB_141e58d26;
+    if (bVar11) goto LAB_141e58d26;
   }
-  pCVar25 = CgHandler::getHandler((LocalClientNum_t)this->_padding_);
-  local_227 = BG_IsGameTypeQuick_BR((BgHandler *)pCVar25);
-  if (((*(char *)((longlong)&pCVar24->_padding_ + 7) == '\0') && (!(bool)local_227)) &&
-     (bVar17 = BG_HasPerk((bitarray<64> *)&pCVar24->_padding_,0x2c),
-     pdVar8 = DCONST_DVARFLT_bg_counterUAVRadarJamLevelShowMapOnly, !bVar17)) {
+  handler = CgHandler::getHandler((LocalClientNum_t)this->_padding_);
+  local_227 = BG_IsGameTypeQuick_BR((BgHandler *)handler);
+  if (((*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0') && (!(bool)local_227)) &&
+     (bVar11 = BG_HasPerk((bitarray<64> *)&cgameGlob->_padding_,0x2c),
+     pdVar4 = DCONST_DVARFLT_bg_counterUAVRadarJamLevelShowMapOnly, !bVar11)) {
     if (DCONST_DVARFLT_bg_counterUAVRadarJamLevelShowMapOnly == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_counterUAVRadarJamLevelShowMapOnly);
-    fVar39 = (pdVar8->current).value;
-    fVar38 = CG_Radar_GetJammingLevel((LocalClientNum_t)this->_padding_);
-    if (fVar39 <= fVar38) goto LAB_141e59e4d;
+    fVar26 = (pdVar4->current).value;
+    fVar25 = CG_Radar_GetJammingLevel((LocalClientNum_t)this->_padding_);
+    if (fVar26 <= fVar25) goto LAB_141e59e4d;
   }
   this_00 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
   local_1f8 = this_00;
-  pcVar26 = CgStatic::GetCharacterInfo(this_00,iVar6);
+  pcVar18 = CgStatic::GetCharacterInfo(this_00,characterIndex);
   CgCompassSystem::GetCompassYaw
-            ((CgCompassSystem *)this,local_21c,local_228,(cg_t *)pCVar24,&local_1d0,local_148);
-  auVar50 = ZEXT464(0x3f800000);
+            ((CgCompassSystem *)this,local_21c,local_228,(cg_t *)cgameGlob,&local_1d0,local_148);
+  auVar35 = ZEXT464(0x3f800000);
   if (local_227 == '\0') {
-    fVar39 = CgCompassSystem::GetIconFadeAlpha
+    fVar26 = CgCompassSystem::GetIconFadeAlpha
                        ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,local_21c);
   }
   else {
-    fVar39 = 1.0;
+    fVar26 = 1.0;
   }
-  fVar39 = fVar39 * param_7->v[3];
-  auVar48 = ZEXT1264(ZEXT812(0));
-  if (((fVar39 != 0.0) && (pcVar26->infoValid != 0)) &&
-     ((local_1cc._0_1_ = pcVar26->team, local_1cc._1_1_ = pcVar26->field_0xd,
-      local_1cc._2_2_ = pcVar26->_padding_, *(char *)((longlong)&pCVar24->_padding_ + 7) != '\0' ||
-      (local_1cc != 0xc9)))) {
-    local_20c = fVar39;
+  fVar26 = fVar26 * color->v[3];
+  auVar34 = ZEXT1264(ZEXT812(0));
+  if (((fVar26 != 0.0) && (pcVar18->infoValid != 0)) &&
+     ((local_1cc._0_1_ = pcVar18->team, local_1cc._1_1_ = pcVar18->field_0xd,
+      local_1cc._2_2_ = pcVar18->_padding_, *(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0'
+      || (local_1cc != 0xc9)))) {
+    local_20c = fVar26;
     CG_CompassCalcDimensions
-              (local_21c,(cg_t *)pCVar24,param_4,local_1c8,&local_170.x,&local_170.y,&local_170.w,
-               &local_170.h);
-    fVar38 = local_170.w * 0.5 + local_170.x;
-    fVar40 = local_170.h * 0.5 + local_170.y;
-    local_188._0_12_ = (undefined1  [12])param_7->xyz;
-    local_1e4 = fVar38;
-    local_1e0 = fVar40;
+              (local_21c,(cg_t *)cgameGlob,parentRect,local_1c8,&local_170.x,&local_170.y,
+               &local_170.w,&local_170.h);
+    fVar25 = local_170.w * 0.5 + local_170.x;
+    fVar27 = local_170.h * 0.5 + local_170.y;
+    local_188._0_12_ = (undefined1  [12])color->xyz;
+    local_1e4 = fVar25;
+    local_1e0 = fVar27;
     ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-    iVar21 = GetBombCarrierEntityNum((cg_t *)pCVar24);
+    iVar15 = GetBombCarrierEntityNum((cg_t *)cgameGlob);
     local_220 = 0;
-    local_1c0 = (longlong)iVar21;
+    local_1c0 = (longlong)iVar15;
     local_1d8 = 0;
-    fVar43 = 1000.0;
-    fVar51 = 0.8;
+    fVar30 = 1000.0;
+    fVar36 = 0.8;
     do {
-      iVar21 = local_220;
-      if (*(char *)((longlong)&pCVar24->_padding_ + 7) == '\0') {
-        pcVar27 = CG_GetEntity((LocalClientNum_t)this->_padding_,local_220);
+      iVar15 = local_220;
+      if (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0') {
+        pcVar19 = CG_GetEntity((LocalClientNum_t)this->_padding_,local_220);
         if (((local_1cc != 0) ||
-            ((bVar17 = BG_IsAgentEntity(&pcVar27->nextState), bVar17 &&
-             ((pcVar27->nextState).otherEntityNum == iVar6)))) &&
-           ((local_227 == '\0' || (bVar17 = BG_IsAgentEntity(&pcVar27->nextState), !bVar17))))
+            ((bVar11 = BG_IsAgentEntity(&pcVar19->nextState), bVar11 &&
+             ((pcVar19->nextState).otherEntityNum == characterIndex)))) &&
+           ((local_227 == '\0' || (bVar11 = BG_IsAgentEntity(&pcVar19->nextState), !bVar11))))
         goto LAB_141e58f85;
       }
       else {
 LAB_141e58f85:
-        pCVar2 = (CompassActor *)(this->m_compassActors + local_1d8);
-        iVar32 = pCVar2->lastUpdate;
-        iVar22 = *(int *)((longlong)&pCVar24->_padding_ + 4);
-        if (iVar22 < iVar32) {
-          pCVar2->lastUpdate = 0;
-          iVar22 = *(int *)((longlong)&pCVar24->_padding_ + 4);
-          iVar32 = 0;
+        actor = (CompassActor *)(this->m_compassActors + local_1d8);
+        iVar22 = actor->lastUpdate;
+        iVar16 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+        if (iVar16 < iVar22) {
+          actor->lastUpdate = 0;
+          iVar16 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+          iVar22 = 0;
         }
-        if ((500 < iVar22) && (iVar22 + -500 <= iVar32)) {
+        if ((500 < iVar16) && (iVar16 + -500 <= iVar22)) {
           local_188 = (undefined1  [16])friendlyColors[0];
           if ((this->m_isUsingCustomCodCasterFriendlyColor != false) &&
-             (*(char *)((longlong)&pCVar24->_padding_ + 7) != '\0')) {
+             (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
             local_188 = (undefined1  [16])friendlyColors[1];
           }
-          GetFriendlyCompassLightColor(this,&local_158,pCVar24);
-          pcVar26 = CgStatic::GetCharacterInfo(this_00,*(int *)&pCVar2[1].lastPos.Get_lastPos);
-          local_1b8._0_8_ = pcVar26;
-          uVar5 = pcVar26->team;
-          iVar32 = GetFlagCarrierEntityNum((cg_t *)pCVar24,uVar5);
-          if (*(char *)((longlong)&pCVar24->_padding_ + 7) == '\0') {
-            if ((pCVar2->flags & 1) == 0) goto LAB_141e59053;
+          GetFriendlyCompassLightColor(this,&local_158,cgameGlob);
+          pcVar18 = CgStatic::GetCharacterInfo(this_00,*(int *)&actor[1].lastPos.Get_lastPos);
+          local_1b8._0_8_ = pcVar18;
+          team = pcVar18->team;
+          iVar22 = GetFlagCarrierEntityNum((cg_t *)cgameGlob,team);
+          if (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0') {
+            if ((actor->flags & 1) == 0) goto LAB_141e59053;
           }
           else {
-            iVar22._0_1_ = pcVar26->team;
-            iVar22._1_1_ = pcVar26->field_0xd;
-            iVar22._2_2_ = pcVar26->_padding_;
-            if ((iVar22 == 2) && (*(int *)((longlong)&pCVar24->_padding_ + 4) != iVar21)) {
+            iVar16._0_1_ = pcVar18->team;
+            iVar16._1_1_ = pcVar18->field_0xd;
+            iVar16._2_2_ = pcVar18->_padding_;
+            if ((iVar16 == 2) && (*(int *)((longlong)&cgameGlob->_padding_ + 4) != iVar15)) {
 LAB_141e59053:
-              if ((((iVar6 != iVar21) || (local_226 != '\0')) &&
-                  (bVar17 = CG_Players_IsPlayerIconHidden
+              if ((((characterIndex != iVar15) || (local_226 != '\0')) &&
+                  (bVar11 = CG_Players_IsPlayerIconHidden
                                       ((LocalClientNum_t)this->_padding_,
-                                       *(int *)&pCVar2[1].lastPos.Get_lastPos), !bVar17)) &&
+                                       *(int *)&actor[1].lastPos.Get_lastPos), !bVar11)) &&
                  (((local_1c0 == -1 || (local_1c0 != local_1d8)) &&
-                  ((iVar32 != iVar21 || (*(char *)((longlong)&pCVar24->_padding_ + 7) == '\0'))))))
-              {
+                  ((iVar22 != iVar15 || (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0')))))
+                 ) {
                 CG_CalcPlayerPos((SecureVec3 *)&local_1a8[0]._s_1,(LocalClientNum_t)this->_padding_)
                 ;
-                CompassActor_GetLastPos(pCVar2,&local_1f0);
-                local_190._0_4_ = auVar48._0_4_;
+                CompassActor_GetLastPos(actor,&local_1f0);
+                local_190._0_4_ = auVar34._0_4_;
                 local_190._4_4_ = (undefined4)local_190;
-                bVar17 = CgCompassSystem::WorldPosToCompass
-                                   ((CgCompassSystem *)this,local_21c,local_228,&local_170,param_6,
-                                    local_148,local_1a8,&local_1f0,&local_178,(vec2_t *)&local_190);
-                if ((!bVar17) ||
-                   (bVar18 = Dvar_GetBool_Internal_DebugName
-                                       (DVARBOOL_compassClampIcons,"compassClampIcons"), bVar18)) {
-                  cVar19 = (**(code **)(this_00->_padding_ + 0x18))(this_00,iVar21);
-                  if (cVar19 == '\0') {
+                bVar11 = CgCompassSystem::WorldPosToCompass
+                                   ((CgCompassSystem *)this,local_21c,local_228,&local_170,
+                                    boundsRadius,local_148,local_1a8,&local_1f0,&local_178,
+                                    (vec2_t *)&local_190);
+                if ((!bVar11) ||
+                   (bVar12 = Dvar_GetBool_Internal_DebugName
+                                       (DVARBOOL_compassClampIcons,"compassClampIcons"), bVar12)) {
+                  cVar13 = (**(code **)(this_00->_padding_ + 0x18))(this_00,iVar15);
+                  if (cVar13 == '\0') {
 LAB_141e591ae:
-                    bVar18 = false;
+                    bVar12 = false;
                   }
                   else {
-                    pcVar26 = CgStatic::GetCharacterInfo(this_00,iVar21);
-                    if (pcVar26 == (characterInfo_t *)0x0) {
+                    pcVar18 = CgStatic::GetCharacterInfo(this_00,iVar15);
+                    if (pcVar18 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp"
                                          ,0xb12,ASSERT_TYPE_ASSERT,"(ci)","%s");
                     }
-                    if (((cls.maxClients <= iVar21) || (pcVar26->infoValid == 0)) ||
-                       (iVar32 = Party_ClientIsInMyParty(iVar21), iVar32 == 0)) goto LAB_141e591ae;
-                    bVar18 = true;
+                    if (((cls.maxClients <= iVar15) || (pcVar18->infoValid == 0)) ||
+                       (iVar22 = Party_ClientIsInMyParty(iVar15), iVar22 == 0)) goto LAB_141e591ae;
+                    bVar12 = true;
                   }
-                  if (((!bVar17) || (bVar18)) ||
-                     (bVar20 = Dvar_GetBool_Internal_DebugName
+                  if (((!bVar11) || (bVar12)) ||
+                     (bVar14 = Dvar_GetBool_Internal_DebugName
                                          (DVARBOOL_compassHideClippedFriendlies,
                                           "compassHideClippedFriendlies"), this_00 = local_1f8,
-                     !bVar20)) {
-                    local_1e8 = *(int *)&pCVar2[1].lastPos.Get_lastPos;
-                    lVar33 = (**(code **)(local_1f8->_padding_ + 0xd8))(local_1f8,iVar6);
-                    if (lVar33 == 0) {
+                     !bVar14)) {
+                    local_1e8 = *(int *)&actor[1].lastPos.Get_lastPos;
+                    lVar23 = (**(code **)(local_1f8->_padding_ + 0xd8))(local_1f8,characterIndex);
+                    if (lVar23 == 0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp"
                                          ,0xb25,ASSERT_TYPE_ASSERT,"(myClientInfo)","%s");
                     }
-                    pcVar28 = (clientInfo_t *)
-                              (**(code **)(local_1f8->_padding_ + 0xd8))(local_1f8,iVar21);
-                    if (pcVar28 == (clientInfo_t *)0x0) {
+                    clientInfo = (clientInfo_t *)
+                                 (**(code **)(local_1f8->_padding_ + 0xd8))(local_1f8,iVar15);
+                    if (clientInfo == (clientInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp"
                                          ,0xb27,ASSERT_TYPE_ASSERT,"(clientInfo)","%s");
                     }
-                    (**(code **)(this->_padding_ + 0x60))(this,lVar33,pcVar28,local_188);
-                    if ((pCVar24->m_useSquads == false) ||
-                       (*(int *)(lVar33 + 0xa0) != pcVar28->squadIndex)) {
-                      bVar20 = false;
+                    (**(code **)(this->_padding_ + 0x60))(this,lVar23,clientInfo,local_188);
+                    if ((cgameGlob->m_useSquads == false) ||
+                       (*(int *)(lVar23 + 0xa0) != clientInfo->squadIndex)) {
+                      bVar14 = false;
                     }
                     else {
-                      bVar20 = true;
+                      bVar14 = true;
                     }
-                    if ((((!bVar17) || (pCVar24->m_useSquads == false)) || (bVar20)) ||
-                       (bVar20 = Dvar_GetBool_Internal_DebugName
+                    if ((((!bVar11) || (cgameGlob->m_useSquads == false)) || (bVar14)) ||
+                       (bVar14 = Dvar_GetBool_Internal_DebugName
                                            (DVARBOOL_compassHideClippedNonSquad,
                                             "compassHideClippedNonSquad"), this_00 = local_1f8,
-                       iVar21 = local_220, !bVar20)) {
+                       iVar15 = local_220, !bVar14)) {
                       CalcCompassFriendlySize(local_21c,&local_230,&local_234);
-                      local_178.v[0] = fVar38 + local_178.v[0];
-                      local_178.v[1] = fVar40 + local_178.v[1];
-                      local_190._0_4_ = fVar38 + (float)(undefined4)local_190;
-                      local_190._4_4_ = fVar40 + (float)local_190._4_4_;
-                      if (bVar17) {
-                        fVar38 = CalcCompassClippedDistanceScale
+                      local_178.v[0] = fVar25 + local_178.v[0];
+                      local_178.v[1] = fVar27 + local_178.v[1];
+                      local_190._0_4_ = fVar25 + (float)(undefined4)local_190;
+                      local_190._4_4_ = fVar27 + (float)local_190._4_4_;
+                      if (bVar11) {
+                        fVar25 = CalcCompassClippedDistanceScale
                                            (&local_178,(vec2_t *)&local_190,false);
-                        local_230 = fVar38 * local_230;
-                        local_234 = fVar38 * local_234;
+                        local_230 = fVar25 * local_230;
+                        local_234 = fVar25 * local_234;
                       }
-                      bVar3 = local_1c8->vertAlign;
-                      bVar4 = local_1c8->horzAlign;
-                      pSVar29 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-                      ScrPlace_ApplyRect(pSVar29,(float *)&local_190,
+                      bVar2 = local_1c8->vertAlign;
+                      bVar3 = local_1c8->horzAlign;
+                      scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+                      ScrPlace_ApplyRect(scrPlace,(float *)&local_190,
                                          (float *)((longlong)&local_190 + 4),&local_230,&local_234,
-                                         (uint)bVar4,(uint)bVar3);
-                      local_22c = AngleNormalize360(local_1d0 - pCVar2->lastYaw);
-                      if ((*(char *)((longlong)&pCVar24->_padding_ + 7) != '\0') &&
+                                         (uint)bVar3,(uint)bVar2);
+                      local_22c = AngleNormalize360(local_1d0 - actor->lastYaw);
+                      if ((*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0') &&
                          (local_224 != false)) {
-                        fVar38 = Dvar_GetFloat_Internal_DebugName
+                        fVar25 = Dvar_GetFloat_Internal_DebugName
                                            (DVARFLT_compassIconMLGSpectatorScale,
                                             "compassIconMLGSpectatorScale");
-                        local_230 = fVar38 * local_230;
-                        fVar38 = Dvar_GetFloat_Internal_DebugName
+                        local_230 = fVar25 * local_230;
+                        fVar25 = Dvar_GetFloat_Internal_DebugName
                                            (DVARFLT_compassIconMLGSpectatorScale,
                                             "compassIconMLGSpectatorScale");
-                        local_234 = fVar38 * local_234;
+                        local_234 = fVar25 * local_234;
                       }
-                      CVar9 = local_21c;
+                      compassType_00 = local_21c;
                       if ((((local_228 != false) || (local_21c != COMPASS_TYPE_PARTIAL)) ||
-                          (bVar17 = Dvar_GetBool_Internal_DebugName
-                                              (DVARBOOL_compassRotation,"compassRotation"), !bVar17)
-                          ) && ((*(char *)((longlong)&pCVar24->_padding_ + 7) != '\0' &&
-                                (cVar19 = (**(code **)(this->_padding_ + 0x28))(this),
-                                cVar19 != '\0')))) {
-                        fVar38 = (float)(**(code **)(this->_padding_ + 0x30))(this);
-                        local_22c = local_22c - fVar38;
+                          (bVar11 = Dvar_GetBool_Internal_DebugName
+                                              (DVARBOOL_compassRotation,"compassRotation"), !bVar11)
+                          ) && ((*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0' &&
+                                (cVar13 = (**(code **)(this->_padding_ + 0x28))(this),
+                                cVar13 != '\0')))) {
+                        fVar25 = (float)(**(code **)(this->_padding_ + 0x30))(this);
+                        local_22c = local_22c - fVar25;
                       }
                       CgCompassSystem::WorldYawToCompass
-                                ((CgCompassSystem *)this,CVar9,(cg_t *)pCVar24,local_22c,&local_22c)
-                      ;
-                      iVar21 = *(int *)((longlong)&pCVar24->_padding_ + 4);
-                      fVar38 = pCVar2[1].lastYaw;
-                      if (iVar21 < (int)fVar38) {
-                        cVar19 = *(char *)((longlong)&pCVar2[1].lastPos.lastPos + 2);
+                                ((CgCompassSystem *)this,compassType_00,(cg_t *)cgameGlob,local_22c,
+                                 &local_22c);
+                      iVar15 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+                      fVar25 = actor[1].lastYaw;
+                      if (iVar15 < (int)fVar25) {
+                        cVar13 = *(char *)((longlong)&actor[1].lastPos.lastPos + 2);
                       }
                       else {
-                        *(undefined1 *)((longlong)&pCVar2[1].lastPos.lastPos + 2) = 0;
-                        cVar19 = '\0';
-                        iVar21 = *(int *)((longlong)&pCVar24->_padding_ + 4);
+                        *(undefined1 *)((longlong)&actor[1].lastPos.lastPos + 2) = 0;
+                        cVar13 = '\0';
+                        iVar15 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
                       }
                       local_225 = '\x01';
-                      if ((cVar19 == '\0') || (((int)fVar38 - iVar21) % 500 < 0xfa)) {
+                      if ((cVar13 == '\0') || (((int)fVar25 - iVar15) % 500 < 0xfa)) {
                         local_210 = 0;
-                        lVar33 = *(longlong *)((longlong)&pCVar2[1].lastPos.lastPos + 8);
-                        if (iVar6 == local_1e8) {
-                          pGVar31 = cgMedia.compass.squad_arrow;
-                          if (lVar33 != 0) {
-                            pGVar31 = *(GfxImage **)
-                                       (*(longlong *)(*(longlong *)(lVar33 + 0x50) + 0x48) + 8);
+                        lVar23 = *(longlong *)((longlong)&actor[1].lastPos.lastPos + 8);
+                        if (characterIndex == local_1e8) {
+                          pGVar21 = cgMedia.compass.squad_arrow;
+                          if (lVar23 != 0) {
+                            pGVar21 = *(GfxImage **)
+                                       (*(longlong *)(*(longlong *)(lVar23 + 0x50) + 0x48) + 8);
                           }
                         }
-                        else if (bVar18) {
-                          pGVar31 = cgMedia.compass.party_arrow;
-                          if (lVar33 != 0) {
-                            pGVar31 = *(GfxImage **)
-                                       (*(longlong *)(*(longlong *)(lVar33 + 0x30) + 0x48) + 8);
+                        else if (bVar12) {
+                          pGVar21 = cgMedia.compass.party_arrow;
+                          if (lVar23 != 0) {
+                            pGVar21 = *(GfxImage **)
+                                       (*(longlong *)(*(longlong *)(lVar23 + 0x30) + 0x48) + 8);
                           }
                         }
                         else {
-                          pGVar31 = cgMedia.compass.friendly_arrow;
-                          if (lVar33 != 0) {
-                            pGVar31 = *(GfxImage **)
-                                       (*(longlong *)(*(longlong *)(lVar33 + 0x10) + 0x48) + 8);
+                          pGVar21 = cgMedia.compass.friendly_arrow;
+                          if (lVar23 != 0) {
+                            pGVar21 = *(GfxImage **)
+                                       (*(longlong *)(*(longlong *)(lVar23 + 0x10) + 0x48) + 8);
                           }
                         }
                         if ((local_227 != '\0') &&
-                           (uVar23 = GetBRPlayerFlags(pcVar28), (uVar23 >> 3 & 1) != 0)) {
+                           (uVar17 = GetBRPlayerFlags(clientInfo), (uVar17 >> 3 & 1) != 0)) {
                           local_225 = '\0';
-                          pGVar31 = cgMedia.compass.last_stand;
+                          pGVar21 = cgMedia.compass.last_stand;
                         }
                       }
                       else {
                         local_210 = 1;
-                        local_22c = auVar48._0_4_;
-                        pGVar31 = cgMedia.compass.friendly_chatting;
-                        if (bVar18) {
-                          pGVar31 = cgMedia.compass.party_chatting;
+                        local_22c = auVar34._0_4_;
+                        pGVar21 = cgMedia.compass.friendly_chatting;
+                        if (bVar12) {
+                          pGVar21 = cgMedia.compass.party_chatting;
                         }
                       }
-                      auVar46 = ZEXT1664(auVar48._0_16_);
-                      fVar38 = Dvar_GetFloat_Internal_DebugName
+                      auVar33 = ZEXT1664(auVar34._0_16_);
+                      fVar25 = Dvar_GetFloat_Internal_DebugName
                                          (DVARFLT_compassSoundPingFadeTime,
                                           "compassSoundPingFadeTime");
-                      if (fVar38 <= auVar48._0_4_) {
+                      if (fVar25 <= auVar34._0_4_) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp"
                                            ,0xb82,ASSERT_TYPE_ASSERT,
                                            "(Dvar_GetFloat_Internal_DebugName( DVARFLT_compassSoundPingFadeTime, \"compassSoundPingFadeTime\" ) > 0.0f)"
                                            ,"%s");
                       }
-                      fVar38 = Dvar_GetFloat_Internal_DebugName
+                      fVar25 = Dvar_GetFloat_Internal_DebugName
                                          (DVARFLT_compassSoundPingFadeTime,
                                           "compassSoundPingFadeTime");
-                      iVar21 = *(int *)&pCVar2[1].lastPosZ;
-                      iVar32 = *(int *)((longlong)&pCVar24->_padding_ + 4);
-                      pGVar34 = (GfxImage *)0x0;
-                      if ((float)iVar32 <= (float)iVar21 + fVar38 * fVar43) {
-                        if (iVar21 < iVar32) {
-                          fVar40 = (float)(iVar32 - iVar21);
-                          fVar38 = Dvar_GetFloat_Internal_DebugName
+                      iVar15 = *(int *)&actor[1].lastPosZ;
+                      iVar22 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+                      material = (GfxImage *)0x0;
+                      if ((float)iVar22 <= (float)iVar15 + fVar25 * fVar30) {
+                        if (iVar15 < iVar22) {
+                          fVar27 = (float)(iVar22 - iVar15);
+                          fVar25 = Dvar_GetFloat_Internal_DebugName
                                              (DVARFLT_compassSoundPingFadeTime,
                                               "compassSoundPingFadeTime");
-                          auVar46 = ZEXT464((uint)(auVar50._0_4_ - fVar40 / (fVar38 * fVar43)));
+                          auVar33 = ZEXT464((uint)(auVar35._0_4_ - fVar27 / (fVar25 * fVar30)));
                         }
                         else {
-                          auVar46 = ZEXT1664(auVar50._0_16_);
+                          auVar33 = ZEXT1664(auVar35._0_16_);
                         }
-                        lVar33 = *(longlong *)((longlong)&pCVar2[1].lastPos.lastPos + 8);
-                        if (iVar6 == local_1e8) {
-                          pGVar34 = cgMedia.compass.squad_firing;
-                          if (lVar33 != 0) {
-                            pGVar34 = *(GfxImage **)
-                                       (*(longlong *)(*(longlong *)(lVar33 + 0x58) + 0x48) + 8);
+                        lVar23 = *(longlong *)((longlong)&actor[1].lastPos.lastPos + 8);
+                        if (characterIndex == local_1e8) {
+                          material = cgMedia.compass.squad_firing;
+                          if (lVar23 != 0) {
+                            material = *(GfxImage **)
+                                        (*(longlong *)(*(longlong *)(lVar23 + 0x58) + 0x48) + 8);
                           }
                         }
-                        else if (bVar18) {
-                          pGVar34 = cgMedia.compass.party_firing;
-                          if (lVar33 != 0) {
-                            pGVar34 = *(GfxImage **)
-                                       (*(longlong *)(*(longlong *)(lVar33 + 0x38) + 0x48) + 8);
+                        else if (bVar12) {
+                          material = cgMedia.compass.party_firing;
+                          if (lVar23 != 0) {
+                            material = *(GfxImage **)
+                                        (*(longlong *)(*(longlong *)(lVar23 + 0x38) + 0x48) + 8);
                           }
                         }
                         else {
-                          pGVar34 = cgMedia.compass.friendly_firing;
-                          if (lVar33 != 0) {
-                            pGVar34 = *(GfxImage **)
-                                       (*(longlong *)(*(longlong *)(lVar33 + 0x18) + 0x48) + 8);
+                          material = cgMedia.compass.friendly_firing;
+                          if (lVar23 != 0) {
+                            material = *(GfxImage **)
+                                        (*(longlong *)(*(longlong *)(lVar23 + 0x18) + 0x48) + 8);
                           }
                         }
                       }
-                      auVar42 = ZEXT1664(auVar48._0_16_);
-                      fVar38 = Dvar_GetFloat_Internal_DebugName
+                      auVar29 = ZEXT1664(auVar34._0_16_);
+                      fVar25 = Dvar_GetFloat_Internal_DebugName
                                          (DVARFLT_compassSoundPingFadeTime,
                                           "compassSoundPingFadeTime");
-                      iVar21 = *(int *)((longlong)&pCVar2[1].lastPos.Set_lastPos + 4);
-                      iVar32 = *(int *)((longlong)&pCVar24->_padding_ + 4);
-                      pGVar35 = (GfxImage *)0x0;
-                      if ((float)iVar32 <= (float)iVar21 + fVar38 * fVar43) {
-                        if (iVar21 < iVar32) {
-                          fVar40 = (float)(iVar32 - iVar21);
-                          fVar38 = Dvar_GetFloat_Internal_DebugName
+                      iVar15 = *(int *)((longlong)&actor[1].lastPos.Set_lastPos + 4);
+                      iVar22 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+                      material_00 = (GfxImage *)0x0;
+                      if ((float)iVar22 <= (float)iVar15 + fVar25 * fVar30) {
+                        if (iVar15 < iVar22) {
+                          fVar27 = (float)(iVar22 - iVar15);
+                          fVar25 = Dvar_GetFloat_Internal_DebugName
                                              (DVARFLT_compassSoundPingFadeTime,
                                               "compassSoundPingFadeTime");
-                          auVar42 = ZEXT464((uint)(auVar50._0_4_ - fVar40 / (fVar38 * fVar43)));
+                          auVar29 = ZEXT464((uint)(auVar35._0_4_ - fVar27 / (fVar25 * fVar30)));
                         }
                         else {
-                          auVar42 = ZEXT1664(auVar50._0_16_);
+                          auVar29 = ZEXT1664(auVar35._0_16_);
                         }
-                        pGVar35 = cgMedia.compass.friendly_yelling;
-                        if (bVar18) {
-                          pGVar35 = cgMedia.compass.party_yelling;
+                        material_00 = cgMedia.compass.friendly_yelling;
+                        if (bVar12) {
+                          material_00 = cgMedia.compass.party_yelling;
                         }
                       }
-                      bVar17 = BG_HasPerk(&pCVar2->perks,0x2f);
-                      iVar32 = local_210;
-                      fVar41 = auVar42._0_4_;
-                      fVar47 = auVar48._0_4_;
-                      fVar49 = auVar50._0_4_;
-                      auVar12 = local_188._0_12_;
-                      fVar38 = (float)local_188._0_4_;
-                      fVar40 = (float)local_188._4_4_;
-                      fVar54 = (float)local_188._8_4_;
-                      if (bVar17) {
-                        local_188._12_4_ = fVar39;
-                        local_188 = CONCAT412(local_188._12_4_,auVar12);
-                        local_22c = fVar47;
+                      bVar11 = BG_HasPerk(&actor->perks,0x2f);
+                      iVar22 = local_210;
+                      fVar28 = auVar29._0_4_;
+                      uMin = auVar34._0_4_;
+                      uMax = auVar35._0_4_;
+                      auVar6 = local_188._0_12_;
+                      fVar25 = (float)local_188._0_4_;
+                      fVar27 = (float)local_188._4_4_;
+                      blue = (float)local_188._8_4_;
+                      if (bVar11) {
+                        local_188._12_4_ = fVar26;
+                        local_188 = CONCAT412(local_188._12_4_,auVar6);
+                        local_22c = uMin;
                         LUI_Render_DrawQuadRotated
                                   ((LocalClientNum_t)this->_padding_,local_218,
                                    (float)(undefined4)local_190,(float)local_190._4_4_,local_230,
-                                   local_234,fVar47,fVar47,fVar49,fVar49,fVar47,fVar38,fVar40,fVar54
-                                   ,fVar39,cgMedia.compass.friendly_juggernaut,local_208);
+                                   local_234,uMin,uMin,uMax,uMax,uMin,fVar25,fVar27,blue,fVar26,
+                                   cgMedia.compass.friendly_juggernaut,local_208);
                         this_00 = local_1f8;
-                        iVar21 = local_220;
-                        fVar38 = local_1e4;
-                        fVar40 = local_1e0;
+                        iVar15 = local_220;
+                        fVar25 = local_1e4;
+                        fVar27 = local_1e0;
                       }
                       else {
-                        fVar39 = local_158.v[2];
-                        fVar43 = local_158.v[1];
-                        fVar44 = local_158.v[0];
-                        fVar45 = local_158.v[3];
-                        if ((((pGVar34 == (GfxImage *)0x0) || (auVar46._0_4_ != fVar49)) &&
-                            ((pGVar35 == (GfxImage *)0x0 || (fVar41 != fVar49)))) ||
+                        fVar26 = local_158.v[2];
+                        fVar30 = local_158.v[1];
+                        fVar31 = local_158.v[0];
+                        fVar32 = local_158.v[3];
+                        if ((((material == (GfxImage *)0x0) || (auVar33._0_4_ != uMax)) &&
+                            ((material_00 == (GfxImage *)0x0 || (fVar28 != uMax)))) ||
                            ((local_210 != 0 ||
-                            ((lVar33 = *(longlong *)((longlong)&pCVar2[1].lastPos.lastPos + 8),
-                             lVar33 != 0 && (*(char *)(lVar33 + 9) != '\0')))))) {
-                          if (*(char *)((longlong)&pCVar24->_padding_ + 7) == '\0') {
-                            pLVar36 = local_218;
-                            if (pGVar31 != (GfxImage *)0x0) {
+                            ((lVar23 = *(longlong *)((longlong)&actor[1].lastPos.lastPos + 8),
+                             lVar23 != 0 && (*(char *)(lVar23 + 9) != '\0')))))) {
+                          if (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0') {
+                            element_00 = local_218;
+                            if (pGVar21 != (GfxImage *)0x0) {
                               local_188._12_4_ = local_20c;
-                              local_188 = CONCAT412(local_188._12_4_,auVar12);
-                              fVar41 = local_20c;
-                              fVar53 = local_234;
-                              fVar52 = local_230;
+                              local_188 = CONCAT412(local_188._12_4_,auVar6);
+                              fVar28 = local_20c;
+                              height = local_234;
+                              width = local_230;
                               if (local_225 != '\0') goto LAB_141e599e1;
                               LUI_CoD_GenerateQuadVerts
                                         ((float)(undefined4)local_190 - local_230 * 0.5,
                                          (float)local_190._4_4_ - local_234 * 0.5,
                                          local_230 * 0.5 + (float)(undefined4)local_190,
                                          local_234 * 0.5 + (float)local_190._4_4_,&local_138);
-                              pLVar36 = local_218;
+                              element_00 = local_218;
                               LUI_Render_DrawImage
                                         ((LocalClientNum_t)this->_padding_,local_218,local_208,
-                                         &local_138,auVar48._0_4_,auVar48._0_4_,auVar50._0_4_,
-                                         auVar50._0_4_,(vec4_t *)local_188,pGVar31);
-                              fVar41 = auVar42._0_4_;
+                                         &local_138,auVar34._0_4_,auVar34._0_4_,auVar35._0_4_,
+                                         auVar35._0_4_,(vec4_t *)local_188,pGVar21);
+                              fVar28 = auVar29._0_4_;
                             }
                           }
                           else {
-                            pCVar30 = CgMLGSpectator::GetMLGSpectator
+                            pCVar20 = CgMLGSpectator::GetMLGSpectator
                                                 ((LocalClientNum_t)this->_padding_);
-                            iVar21 = CgMLGSpectator::GetSelectedClientNum(pCVar30);
-                            pGVar31 = cgMedia.compass.
+                            iVar15 = CgMLGSpectator::GetSelectedClientNum(pCVar20);
+                            pGVar21 = cgMedia.compass.
                                       minimap_codcaster_player_arrow_fullmap_border_bold;
-                            if (local_220 != iVar21) {
-                              pGVar31 = cgMedia.compass.
+                            if (local_220 != iVar15) {
+                              pGVar21 = cgMedia.compass.
                                         minimap_codcaster_player_arrow_fullmap_border;
                             }
                             LUI_Render_DrawQuadRotated
                                       ((LocalClientNum_t)this->_padding_,local_218,
                                        (float)(undefined4)local_190,(float)local_190._4_4_,
-                                       fVar51 * local_230,fVar51 * local_234,auVar48._0_4_,
-                                       auVar48._0_4_,auVar50._0_4_,auVar50._0_4_,local_22c,fVar44,
-                                       fVar43,fVar39,fVar45,pGVar31,local_208);
-                            pGVar31 = cgMedia.compass.minimap_codcaster_player_arrow_fullmap_bg;
-                            fVar38 = Dvar_GetFloat_Internal_DebugName
+                                       fVar36 * local_230,fVar36 * local_234,auVar34._0_4_,
+                                       auVar34._0_4_,auVar35._0_4_,auVar35._0_4_,local_22c,fVar31,
+                                       fVar30,fVar26,fVar32,pGVar21,local_208);
+                            pGVar21 = cgMedia.compass.minimap_codcaster_player_arrow_fullmap_bg;
+                            fVar25 = Dvar_GetFloat_Internal_DebugName
                                                (DVARFLT_compassMLGLargeMapInnerArrowOpacity,
                                                 "compassMLGLargeMapInnerArrowOpacity");
-                            fVar49 = auVar50._0_4_;
-                            fVar47 = auVar48._0_4_;
-                            fVar40 = (float)local_188._4_4_;
-                            fVar54 = (float)local_188._8_4_;
-                            fVar41 = fVar38 * (float)local_188._12_4_;
-                            fVar38 = (float)local_188._0_4_;
-                            fVar53 = fVar51 * local_234;
-                            fVar52 = fVar51 * local_230;
+                            uMax = auVar35._0_4_;
+                            uMin = auVar34._0_4_;
+                            fVar27 = (float)local_188._4_4_;
+                            blue = (float)local_188._8_4_;
+                            fVar28 = fVar25 * (float)local_188._12_4_;
+                            fVar25 = (float)local_188._0_4_;
+                            height = fVar36 * local_234;
+                            width = fVar36 * local_230;
 LAB_141e599e1:
-                            pLVar36 = local_218;
+                            element_00 = local_218;
                             LUI_Render_DrawQuadRotated
                                       ((LocalClientNum_t)this->_padding_,local_218,
-                                       (float)(undefined4)local_190,(float)local_190._4_4_,fVar52,
-                                       fVar53,fVar47,fVar47,fVar49,fVar49,local_22c,fVar38,fVar40,
-                                       fVar54,fVar41,pGVar31,local_208);
-                            fVar41 = auVar42._0_4_;
+                                       (float)(undefined4)local_190,(float)local_190._4_4_,width,
+                                       height,uMin,uMin,uMax,uMax,local_22c,fVar25,fVar27,blue,
+                                       fVar28,pGVar21,local_208);
+                            fVar28 = auVar29._0_4_;
                           }
-                          iVar21 = local_220;
-                          if (iVar32 == 0) goto LAB_141e59a8d;
+                          iVar15 = local_220;
+                          if (iVar22 == 0) goto LAB_141e59a8d;
                         }
                         else {
 LAB_141e59a8d:
-                          auVar13 = local_188;
-                          plVar10 = local_208;
-                          pLVar36 = local_218;
-                          fVar38 = local_20c;
-                          if (pGVar35 != (GfxImage *)0x0) {
-                            local_188._12_4_ = fVar41 * local_20c;
-                            auVar14 = local_188;
-                            local_188._8_4_ = auVar13._8_4_;
-                            uVar16 = local_188._8_4_;
-                            local_188._4_4_ = auVar13._4_4_;
-                            uVar15 = local_188._4_4_;
-                            local_188._0_4_ = auVar13._0_4_;
-                            uVar11 = local_188._0_4_;
-                            local_188 = auVar14;
+                          auVar7 = local_188;
+                          luaVM_00 = local_208;
+                          element_00 = local_218;
+                          fVar25 = local_20c;
+                          if (material_00 != (GfxImage *)0x0) {
+                            local_188._12_4_ = fVar28 * local_20c;
+                            auVar8 = local_188;
+                            local_188._8_4_ = auVar7._8_4_;
+                            uVar10 = local_188._8_4_;
+                            local_188._4_4_ = auVar7._4_4_;
+                            uVar9 = local_188._4_4_;
+                            local_188._0_4_ = auVar7._0_4_;
+                            uVar5 = local_188._0_4_;
+                            local_188 = auVar8;
                             LUI_Render_DrawQuadRotated
                                       ((LocalClientNum_t)this->_padding_,local_218,
                                        (float)(undefined4)local_190,(float)local_190._4_4_,local_230
-                                       ,local_234,auVar48._0_4_,auVar48._0_4_,auVar50._0_4_,
-                                       auVar50._0_4_,local_22c,(float)uVar11,(float)uVar15,
-                                       (float)uVar16,fVar41 * local_20c,pGVar35,local_208);
+                                       ,local_234,auVar34._0_4_,auVar34._0_4_,auVar35._0_4_,
+                                       auVar35._0_4_,local_22c,(float)uVar5,(float)uVar9,
+                                       (float)uVar10,fVar28 * local_20c,material_00,local_208);
                           }
-                          auVar13 = local_188;
-                          iVar21 = local_220;
-                          if (pGVar34 != (GfxImage *)0x0) {
-                            LVar7 = (LocalClientNum_t)this->_padding_;
-                            if (*(char *)((longlong)&pCVar24->_padding_ + 7) == '\0') {
-                              fVar38 = auVar46._0_4_ * fVar38;
-                              local_188._12_4_ = fVar38;
-                              auVar14 = local_188;
-                              local_188._8_4_ = auVar13._8_4_;
-                              uVar16 = local_188._8_4_;
-                              local_188._4_4_ = auVar13._4_4_;
-                              uVar15 = local_188._4_4_;
-                              local_188._0_4_ = auVar13._0_4_;
-                              uVar11 = local_188._0_4_;
-                              local_188 = auVar14;
+                          auVar7 = local_188;
+                          iVar15 = local_220;
+                          if (material != (GfxImage *)0x0) {
+                            localClientNum = (LocalClientNum_t)this->_padding_;
+                            if (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0') {
+                              fVar25 = auVar33._0_4_ * fVar25;
+                              local_188._12_4_ = fVar25;
+                              auVar8 = local_188;
+                              local_188._8_4_ = auVar7._8_4_;
+                              uVar10 = local_188._8_4_;
+                              local_188._4_4_ = auVar7._4_4_;
+                              uVar9 = local_188._4_4_;
+                              local_188._0_4_ = auVar7._0_4_;
+                              uVar5 = local_188._0_4_;
+                              local_188 = auVar8;
                               LUI_Render_DrawQuadRotated
-                                        (LVar7,pLVar36,(float)(undefined4)local_190,
-                                         (float)local_190._4_4_,local_230,local_234,auVar48._0_4_,
-                                         auVar48._0_4_,auVar50._0_4_,auVar50._0_4_,local_22c,
-                                         (float)uVar11,(float)uVar15,(float)uVar16,fVar38,pGVar34,
-                                         plVar10);
-                              iVar21 = local_220;
+                                        (localClientNum,element_00,(float)(undefined4)local_190,
+                                         (float)local_190._4_4_,local_230,local_234,auVar34._0_4_,
+                                         auVar34._0_4_,auVar35._0_4_,auVar35._0_4_,local_22c,
+                                         (float)uVar5,(float)uVar9,(float)uVar10,fVar25,material,
+                                         luaVM_00);
+                              iVar15 = local_220;
                             }
                             else {
-                              pCVar30 = CgMLGSpectator::GetMLGSpectator(LVar7);
+                              pCVar20 = CgMLGSpectator::GetMLGSpectator(localClientNum);
                               LUI_Render_DrawQuadRotated
-                                        ((LocalClientNum_t)this->_padding_,pLVar36,
+                                        ((LocalClientNum_t)this->_padding_,element_00,
                                          (float)(undefined4)local_190,(float)local_190._4_4_,
-                                         fVar51 * local_230,fVar51 * local_234,auVar48._0_4_,
-                                         auVar48._0_4_,auVar50._0_4_,auVar50._0_4_,local_22c,fVar44,
-                                         fVar43,fVar39,fVar45,
+                                         fVar36 * local_230,fVar36 * local_234,auVar34._0_4_,
+                                         auVar34._0_4_,auVar35._0_4_,auVar35._0_4_,local_22c,fVar31,
+                                         fVar30,fVar26,fVar32,
                                          cgMedia.compass.
-                                         minimap_codcaster_player_arrow_fullmap_border,plVar10);
-                              pGVar31 = cgMedia.compass.minimap_codcaster_player_arrow_fullmap_bg;
-                              fVar40 = Dvar_GetFloat_Internal_DebugName
+                                         minimap_codcaster_player_arrow_fullmap_border,luaVM_00);
+                              pGVar21 = cgMedia.compass.minimap_codcaster_player_arrow_fullmap_bg;
+                              fVar27 = Dvar_GetFloat_Internal_DebugName
                                                  (DVARFLT_compassMLGLargeMapInnerArrowOpacity,
                                                   "compassMLGLargeMapInnerArrowOpacity");
-                              pLVar36 = local_218;
+                              element_00 = local_218;
                               LUI_Render_DrawQuadRotated
                                         ((LocalClientNum_t)this->_padding_,local_218,
                                          (float)(undefined4)local_190,(float)local_190._4_4_,
-                                         fVar51 * local_230,fVar51 * local_234,auVar48._0_4_,
-                                         auVar48._0_4_,auVar50._0_4_,auVar50._0_4_,local_22c,
+                                         fVar36 * local_230,fVar36 * local_234,auVar34._0_4_,
+                                         auVar34._0_4_,auVar35._0_4_,auVar35._0_4_,local_22c,
                                          (float)local_188._0_4_,(float)local_188._4_4_,
-                                         (float)local_188._8_4_,fVar40 * (float)local_188._12_4_,
-                                         pGVar31,plVar10);
-                              iVar32 = CgMLGSpectator::GetSelectedClientNum(pCVar30);
-                              iVar21 = local_220;
-                              pGVar31 = cgMedia.compass.
+                                         (float)local_188._8_4_,fVar27 * (float)local_188._12_4_,
+                                         pGVar21,luaVM_00);
+                              iVar22 = CgMLGSpectator::GetSelectedClientNum(pCVar20);
+                              iVar15 = local_220;
+                              pGVar21 = cgMedia.compass.
                                         minimap_codcaster_player_arrow_fullmap_border_bold_shooting;
-                              if (local_220 != iVar32) {
-                                pGVar31 = cgMedia.compass.
+                              if (local_220 != iVar22) {
+                                pGVar21 = cgMedia.compass.
                                           minimap_codcaster_player_arrow_fullmap_border_shooting;
                               }
                               LUI_Render_DrawQuadRotated
-                                        ((LocalClientNum_t)this->_padding_,pLVar36,
+                                        ((LocalClientNum_t)this->_padding_,element_00,
                                          (float)(undefined4)local_190,(float)local_190._4_4_,
-                                         fVar51 * local_230,fVar51 * local_234,auVar48._0_4_,
-                                         auVar48._0_4_,auVar50._0_4_,auVar50._0_4_,local_22c,fVar44,
-                                         fVar43,fVar39,auVar46._0_4_ * fVar38,pGVar31,plVar10);
+                                         fVar36 * local_230,fVar36 * local_234,auVar34._0_4_,
+                                         auVar34._0_4_,auVar35._0_4_,auVar35._0_4_,local_22c,fVar31,
+                                         fVar30,fVar26,auVar33._0_4_ * fVar25,pGVar21,luaVM_00);
                             }
                           }
                         }
                         this_00 = local_1f8;
-                        if (*(char *)((longlong)&pCVar24->_padding_ + 7) != '\0') {
+                        if (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0') {
                           piVar1 = (int *)(local_1b8._0_8_ + 0xc);
                           local_1b8 = colorWhite;
                           CgCompassSystem::DrawPlayerNumber
-                                    ((CgCompassSystem *)this,*(int *)&pCVar2[1].lastPos.Get_lastPos,
+                                    ((CgCompassSystem *)this,*(int *)&actor[1].lastPos.Get_lastPos,
                                      (float)(undefined4)local_190,(float)local_190._4_4_,local_22c,
-                                     *piVar1,false,local_224,&local_1b8,local_1f8,pLVar36,local_208)
-                          ;
+                                     *piVar1,false,local_224,&local_1b8,local_1f8,element_00,
+                                     local_208);
                         }
-                        fVar43 = 1000.0;
-                        fVar38 = local_1e4;
-                        fVar40 = local_1e0;
-                        fVar39 = local_20c;
+                        fVar30 = 1000.0;
+                        fVar25 = local_1e4;
+                        fVar27 = local_1e0;
+                        fVar26 = local_20c;
                       }
                     }
                   }
                 }
-                pvVar37 = &local_1f0;
-                for (lVar33 = 8; lVar33 != 0; lVar33 = lVar33 + -1) {
-                  *(undefined1 *)pvVar37 = 0;
-                  pvVar37 = (vec2_t *)((longlong)pvVar37 + 1);
+                pvVar24 = &local_1f0;
+                for (lVar23 = 8; lVar23 != 0; lVar23 = lVar23 + -1) {
+                  *(undefined1 *)pvVar24 = 0;
+                  pvVar24 = (vec2_t *)((longlong)pvVar24 + 1);
                 }
               }
             }
           }
         }
       }
-      local_220 = iVar21 + 1;
+      local_220 = iVar15 + 1;
       local_1d8 = local_1d8 + 1;
     } while (local_220 < 0xf8);
   }
 LAB_141e59e4d:
-  pvVar37 = local_1a8;
-  for (lVar33 = 0xc; lVar33 != 0; lVar33 = lVar33 + -1) {
-    *(undefined1 *)pvVar37 = 0;
-    pvVar37 = (vec2_t *)((longlong)pvVar37 + 1);
+  pvVar24 = local_1a8;
+  for (lVar23 = 0xc; lVar23 != 0; lVar23 = lVar23 + -1) {
+    *(undefined1 *)pvVar24 = 0;
+    pvVar24 = (vec2_t *)((longlong)pvVar24 + 1);
   }
   return;
 }
@@ -7182,45 +7204,46 @@ LAB_141e59e4d:
 
 void __thiscall
 CgCompassSystemMP::DrawDead
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,bool param_3,rectDef_s *param_4,
-          rectDef_s *param_5,float param_6,LUIElement *param_7,lua_State *param_8)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,bool largeMap,
+          rectDef_s *parentRect,rectDef_s *rect,float boundsRadius,LUIElement *element,
+          lua_State *luaVM)
 
 {
   char cVar1;
   byte bVar2;
   byte bVar3;
-  int iVar4;
-  undefined1 auVar5 [16];
+  int team;
+  undefined1 auVar4 [16];
+  dvar_t *pdVar5;
   dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  GfxImage *pGVar8;
-  CompassType CVar9;
-  int iVar10;
-  CgGlobalsMP *pCVar11;
+  GfxImage *material;
+  CompassType compassType_00;
+  int iVar7;
+  CgGlobalsMP *cgameGlob;
   CgStatic *this_00;
-  characterInfo_t *pcVar12;
-  ScreenPlacement *pSVar13;
-  longlong lVar14;
-  longlong lVar15;
-  vec3_t *pvVar16;
-  vec2_t *pvVar17;
-  int *piVar18;
-  undefined4 uVar19;
-  undefined4 uVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
-  undefined4 uVar24;
-  float fVar25;
-  undefined4 uVar26;
-  undefined4 uVar27;
-  float fVar28;
-  undefined4 uVar29;
-  undefined4 uVar30;
-  undefined4 uVar31;
-  float fVar32;
+  characterInfo_t *pcVar8;
+  ScreenPlacement *scrPlace;
+  longlong lVar9;
+  longlong lVar10;
+  vec3_t *pvVar11;
+  vec2_t *pvVar12;
+  int *piVar13;
+  undefined4 uVar14;
+  undefined4 uVar15;
+  float fVar16;
+  float uMax;
+  float uMin;
+  undefined4 red;
+  float fVar17;
+  undefined4 green;
+  undefined4 blue;
+  float fVar18;
+  undefined4 red_00;
+  undefined4 green_00;
+  undefined4 blue_00;
+  float fVar19;
   undefined1 auStackY_238 [32];
-  GfxImage *pGVar33;
+  GfxImage *pGVar20;
   float local_1a4;
   float local_1a0 [2];
   lua_State *local_198;
@@ -7243,118 +7266,118 @@ CgCompassSystemMP::DrawDead
   
   local_140 = 0xfffffffffffffffe;
   local_f0 = __security_cookie ^ (ulonglong)auStackY_238;
-  local_170 = param_5;
-  local_198 = param_8;
-  local_190 = param_1;
-  pCVar11 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (pCVar11->_padding_ == 0) {
+  local_170 = rect;
+  local_198 = luaVM;
+  local_190 = compassType;
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (cgameGlob->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xc06,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
   this_00 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
   local_168 = this_00;
-  pcVar12 = CgStatic::GetCharacterInfo(this_00,*(int *)((longlong)&pCVar11->_padding_ + 4));
-  if (pcVar12->infoValid != 0) {
+  pcVar8 = CgStatic::GetCharacterInfo(this_00,*(int *)((longlong)&cgameGlob->_padding_ + 4));
+  if (pcVar8->infoValid != 0) {
     CG_CompassCalcDimensions
-              (param_1,(cg_t *)pCVar11,param_4,param_5,&local_130.x,&local_130.y,&local_130.w,
+              (compassType,(cg_t *)cgameGlob,parentRect,rect,&local_130.x,&local_130.y,&local_130.w,
                &local_130.h);
     local_18c = local_130.w * 0.5 + local_130.x;
     local_188 = local_130.h * 0.5 + local_130.y;
     CG_CalcPlayerPos((SecureVec3 *)&local_150[0]._s_1,(LocalClientNum_t)this->_padding_);
-    piVar18 = &this->m_compassActors[0].ownerNum;
+    piVar13 = &this->m_compassActors[0].ownerNum;
     local_178 = 0xf8;
     do {
-      lVar14 = local_178;
-      iVar10 = *(int *)((longlong)&pCVar11->_padding_ + 4) + -500;
-      if ((piVar18[-0x1b] < iVar10) &&
-         ((((float)iVar10 - 7000.0 <= (float)piVar18[-0x1b] || (this->m_lastStandEnabled != false))
-          && (pcVar12 = CgStatic::GetCharacterInfo(this_00,*piVar18),
-             *(int *)&pcVar12->team - 1U < 2)))) {
-        CompassActor_GetLastPosValue((CompassActor *)(piVar18 + -0x1c),&local_160);
-        CVar9 = local_190;
+      lVar9 = local_178;
+      iVar7 = *(int *)((longlong)&cgameGlob->_padding_ + 4) + -500;
+      if ((piVar13[-0x1b] < iVar7) &&
+         ((((float)iVar7 - 7000.0 <= (float)piVar13[-0x1b] || (this->m_lastStandEnabled != false))
+          && (pcVar8 = CgStatic::GetCharacterInfo(this_00,*piVar13), *(int *)&pcVar8->team - 1U < 2)
+          ))) {
+        CompassActor_GetLastPosValue((CompassActor *)(piVar13 + -0x1c),&local_160);
+        compassType_00 = local_190;
         local_180 = (vec2_t)local_160._0_8_;
-        pvVar16 = &local_160;
-        for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-          *(undefined1 *)pvVar16 = 0;
-          pvVar16 = (vec3_t *)((longlong)&(pvVar16->_s_1).x + 1);
+        pvVar11 = &local_160;
+        for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+          *(undefined1 *)pvVar11 = 0;
+          pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
         }
         CgCompassSystem::WorldPosToCompass
-                  ((CgCompassSystem *)this,local_190,param_2,&local_130,param_6,&local_f8,local_150,
-                   &local_180,(vec2_t *)&local_138,(vec2_t *)&local_138);
-        iVar10._0_1_ = pcVar12->team;
-        iVar10._1_1_ = pcVar12->field_0xd;
-        iVar10._2_2_ = pcVar12->_padding_;
-        if (iVar10 == 2) {
-          uVar20 = friendlyColors[0].v[3];
-          uVar29 = friendlyColors[0].v[0];
-          uVar30 = friendlyColors[0].v[1];
-          uVar31 = friendlyColors[0].v[2];
+                  ((CgCompassSystem *)this,local_190,cropPartialMap,&local_130,boundsRadius,
+                   &local_f8,local_150,&local_180,(vec2_t *)&local_138,(vec2_t *)&local_138);
+        iVar7._0_1_ = pcVar8->team;
+        iVar7._1_1_ = pcVar8->field_0xd;
+        iVar7._2_2_ = pcVar8->_padding_;
+        if (iVar7 == 2) {
+          uVar15 = friendlyColors[0].v[3];
+          red_00 = friendlyColors[0].v[0];
+          green_00 = friendlyColors[0].v[1];
+          blue_00 = friendlyColors[0].v[2];
           if ((this->m_isUsingCustomCodCasterFriendlyColor != false) &&
-             (*(char *)((longlong)&pCVar11->_padding_ + 7) != '\0')) {
-            uVar20 = friendlyColors[1].v[3];
-            uVar29 = friendlyColors[1].v[0];
-            uVar30 = friendlyColors[1].v[1];
-            uVar31 = friendlyColors[1].v[2];
+             (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+            uVar15 = friendlyColors[1].v[3];
+            red_00 = friendlyColors[1].v[0];
+            green_00 = friendlyColors[1].v[1];
+            blue_00 = friendlyColors[1].v[2];
           }
-          GetFriendlyCompassLightColor(this,&local_118,pCVar11);
+          GetFriendlyCompassLightColor(this,&local_118,cgameGlob);
           if (this->m_isUsingCustomCodCasterFriendlyColor == false) goto LAB_141e56af5;
-          cVar1 = *(char *)((longlong)&pCVar11->_padding_ + 7);
-          uVar24 = friendlyColors[2].v[0];
-          uVar26 = friendlyColors[2].v[1];
-          uVar27 = friendlyColors[2].v[2];
-          uVar19 = friendlyColors[2].v[3];
+          cVar1 = *(char *)((longlong)&cgameGlob->_padding_ + 7);
+          red = friendlyColors[2].v[0];
+          green = friendlyColors[2].v[1];
+          blue = friendlyColors[2].v[2];
+          uVar14 = friendlyColors[2].v[3];
 joined_r0x000141e56ad1:
           if (cVar1 == '\0') goto LAB_141e56af5;
         }
         else {
-          uVar20 = enemyColors[0].v[3];
-          uVar29 = enemyColors[0].v[0];
-          uVar30 = enemyColors[0].v[1];
-          uVar31 = enemyColors[0].v[2];
+          uVar15 = enemyColors[0].v[3];
+          red_00 = enemyColors[0].v[0];
+          green_00 = enemyColors[0].v[1];
+          blue_00 = enemyColors[0].v[2];
           if ((this->m_isUsingCustomCodCasterEnemyColor != false) &&
-             (*(char *)((longlong)&pCVar11->_padding_ + 7) != '\0')) {
-            uVar20 = enemyColors[1].v[3];
-            uVar29 = enemyColors[1].v[0];
-            uVar30 = enemyColors[1].v[1];
-            uVar31 = enemyColors[1].v[2];
+             (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+            uVar15 = enemyColors[1].v[3];
+            red_00 = enemyColors[1].v[0];
+            green_00 = enemyColors[1].v[1];
+            blue_00 = enemyColors[1].v[2];
           }
-          GetEnemyCompassLightColor(this,&local_118,pCVar11);
+          GetEnemyCompassLightColor(this,&local_118,cgameGlob);
           if (this->m_isUsingCustomCodCasterEnemyColor != false) {
-            cVar1 = *(char *)((longlong)&pCVar11->_padding_ + 7);
-            uVar24 = enemyColors[2].v[0];
-            uVar26 = enemyColors[2].v[1];
-            uVar27 = enemyColors[2].v[2];
-            uVar19 = enemyColors[2].v[3];
+            cVar1 = *(char *)((longlong)&cgameGlob->_padding_ + 7);
+            red = enemyColors[2].v[0];
+            green = enemyColors[2].v[1];
+            blue = enemyColors[2].v[2];
+            uVar14 = enemyColors[2].v[3];
             goto joined_r0x000141e56ad1;
           }
 LAB_141e56af5:
-          uVar19 = 1.0;
-          uVar27 = 1.0;
-          uVar26 = 1.0;
-          uVar24 = 1.0;
+          uVar14 = 1.0;
+          blue = 1.0;
+          green = 1.0;
+          red = 1.0;
         }
-        fVar28 = (float)(*(int *)((longlong)&pCVar11->_padding_ + 4) + -500) - 5000.0;
-        if ((fVar28 < (float)piVar18[-0x1b]) || (this->m_lastStandEnabled != false)) {
-          fVar28 = 1.0;
+        fVar18 = (float)(*(int *)((longlong)&cgameGlob->_padding_ + 4) + -500) - 5000.0;
+        if ((fVar18 < (float)piVar13[-0x1b]) || (this->m_lastStandEnabled != false)) {
+          fVar18 = 1.0;
         }
         else {
-          fVar28 = 1.0 - (fVar28 - (float)piVar18[-0x1b]) * 0.0005;
+          fVar18 = 1.0 - (fVar18 - (float)piVar13[-0x1b]) * 0.0005;
         }
-        fVar32 = (float)uVar20 * fVar28;
-        fVar21 = fVar28 * local_118.v[3];
-        fVar25 = (float)uVar19 * fVar28;
-        local_118.v[3] = fVar21;
-        CalcCompassFriendlySize(CVar9,local_1a0,&local_1a4);
+        fVar19 = (float)uVar15 * fVar18;
+        fVar16 = fVar18 * local_118.v[3];
+        fVar17 = (float)uVar14 * fVar18;
+        local_118.v[3] = fVar16;
+        CalcCompassFriendlySize(compassType_00,local_1a0,&local_1a4);
         local_138._0_4_ = (float)(undefined4)local_138 + local_18c;
         local_138._4_4_ = (float)local_138._4_4_ + local_188;
         bVar2 = local_170->vertAlign;
         bVar3 = local_170->horzAlign;
-        pSVar13 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-        ScrPlace_ApplyRect(pSVar13,(float *)&local_138,(float *)((longlong)&local_138 + 4),local_1a0
-                           ,&local_1a4,(uint)bVar3,(uint)bVar2);
-        pdVar6 = DVARFLT_compassIconMLGSpectatorScale;
-        if (param_3) {
+        scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+        ScrPlace_ApplyRect(scrPlace,(float *)&local_138,(float *)((longlong)&local_138 + 4),
+                           local_1a0,&local_1a4,(uint)bVar3,(uint)bVar2);
+        pdVar5 = DVARFLT_compassIconMLGSpectatorScale;
+        if (largeMap) {
           if (DVARFLT_compassIconMLGSpectatorScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7362,8 +7385,8 @@ LAB_141e56af5:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassIconMLGSpectatorScale);
-          pdVar7 = DVARFLT_compassIconMLGSpectatorScale;
-          local_1a0[0] = local_1a0[0] * (pdVar6->current).value;
+          pdVar6 = DVARFLT_compassIconMLGSpectatorScale;
+          local_1a0[0] = local_1a0[0] * (pdVar5->current).value;
           if (DVARFLT_compassIconMLGSpectatorScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7371,11 +7394,11 @@ LAB_141e56af5:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassIconMLGSpectatorScale);
-          local_1a4 = local_1a4 * (pdVar7->current).value;
+          local_1a4 = local_1a4 * (pdVar6->current).value;
         }
-        pGVar8 = cgMedia.compass.codcaster_objective_circle_bg;
-        pGVar33 = cgMedia.compass.codcaster_death_skull_outline;
-        pdVar6 = DVARFLT_compassMLGLargeMapInnerArrowOpacity;
+        material = cgMedia.compass.codcaster_objective_circle_bg;
+        pGVar20 = cgMedia.compass.codcaster_death_skull_outline;
+        pdVar5 = DVARFLT_compassMLGLargeMapInnerArrowOpacity;
         if (this->m_lastStandEnabled == false) {
           if (DVARFLT_compassMLGLargeMapInnerArrowOpacity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7384,16 +7407,16 @@ LAB_141e56af5:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassMLGLargeMapInnerArrowOpacity);
-          fVar25 = 0.6666667;
-          fVar23 = 0.0;
-          fVar22 = 1.0;
+          fVar17 = 0.6666667;
+          uMin = 0.0;
+          uMax = 1.0;
           LUI_Render_DrawQuadRotated
-                    ((LocalClientNum_t)this->_padding_,param_7,(float)(undefined4)local_138,
+                    ((LocalClientNum_t)this->_padding_,element,(float)(undefined4)local_138,
                      (float)local_138._4_4_,local_1a0[0] * 0.6666667,local_1a4 * 0.6666667,0.0,0.0,
                      1.0,1.0,0.0,local_118.v[0],local_118.v[1],local_118.v[2],
-                     fVar21 * (pdVar6->current).value,pGVar33,local_198);
-          pGVar33 = cgMedia.compass.codcaster_death_skull;
-          pdVar6 = DVARFLT_compassMLGLargeMapInnerArrowOpacity;
+                     fVar16 * (pdVar5->current).value,pGVar20,local_198);
+          pGVar20 = cgMedia.compass.codcaster_death_skull;
+          pdVar5 = DVARFLT_compassMLGLargeMapInnerArrowOpacity;
           if (DVARFLT_compassMLGLargeMapInnerArrowOpacity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7401,12 +7424,12 @@ LAB_141e56af5:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassMLGLargeMapInnerArrowOpacity);
-          fVar32 = fVar32 * (pdVar6->current).value;
-          fVar21 = fVar25 * local_1a4;
-          fVar25 = fVar25 * local_1a0[0];
-          uVar26 = uVar30;
-          uVar27 = uVar31;
-          uVar24 = uVar29;
+          fVar19 = fVar19 * (pdVar5->current).value;
+          fVar16 = fVar17 * local_1a4;
+          fVar17 = fVar17 * local_1a0[0];
+          green = green_00;
+          blue = blue_00;
+          red = red_00;
         }
         else {
           if (DVARFLT_compassMLGLargeMapInnerArrowOpacity == (dvar_t *)0x0) {
@@ -7416,15 +7439,15 @@ LAB_141e56af5:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassMLGLargeMapInnerArrowOpacity);
-          fVar23 = 0.0;
-          fVar22 = 1.0;
+          uMin = 0.0;
+          uMax = 1.0;
           LUI_Render_DrawQuadRotated
-                    ((LocalClientNum_t)this->_padding_,param_7,(float)(undefined4)local_138,
+                    ((LocalClientNum_t)this->_padding_,element,(float)(undefined4)local_138,
                      (float)local_138._4_4_,local_1a0[0] * 0.6666667,local_1a4 * 0.6666667,0.0,0.0,
-                     1.0,1.0,0.0,(float)uVar29,(float)uVar30,(float)uVar31,
-                     fVar32 * (pdVar6->current).value,pGVar8,local_198);
-          pGVar33 = cgMedia.compass.codcaster_objective_revive_cross;
-          pdVar6 = DVARFLT_compassMLGLargeMapInnerArrowOpacity;
+                     1.0,1.0,0.0,(float)red_00,(float)green_00,(float)blue_00,
+                     fVar19 * (pdVar5->current).value,material,local_198);
+          pGVar20 = cgMedia.compass.codcaster_objective_revive_cross;
+          pdVar5 = DVARFLT_compassMLGLargeMapInnerArrowOpacity;
           if (DVARFLT_compassMLGLargeMapInnerArrowOpacity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7432,39 +7455,39 @@ LAB_141e56af5:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassMLGLargeMapInnerArrowOpacity);
-          fVar32 = fVar25 * (pdVar6->current).value * fVar28;
-          fVar21 = local_1a4 * 0.5;
-          fVar25 = local_1a0[0] * 0.5;
+          fVar19 = fVar17 * (pdVar5->current).value * fVar18;
+          fVar16 = local_1a4 * 0.5;
+          fVar17 = local_1a0[0] * 0.5;
         }
         LUI_Render_DrawQuadRotated
-                  ((LocalClientNum_t)this->_padding_,param_7,(float)(undefined4)local_138,
-                   (float)local_138._4_4_,fVar25,fVar21,fVar23,fVar23,fVar22,fVar22,fVar23,
-                   (float)uVar24,(float)uVar26,(float)uVar27,fVar32,pGVar33,local_198);
+                  ((LocalClientNum_t)this->_padding_,element,(float)(undefined4)local_138,
+                   (float)local_138._4_4_,fVar17,fVar16,uMin,uMin,uMax,uMax,uMin,(float)red,
+                   (float)green,(float)blue,fVar19,pGVar20,local_198);
         this_00 = local_168;
-        iVar4._0_1_ = pcVar12->team;
-        iVar4._1_1_ = pcVar12->field_0xd;
-        iVar4._2_2_ = pcVar12->_padding_;
-        auVar5 = vinsertps_avx(SUB6416(ZEXT464((uint)0x3f800000),0),ZEXT416((uint)0x3f800000),0x10);
-        auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)0x3f800000),0x20);
-        local_108 = (vec4_t)vinsertps_avx(auVar5,ZEXT416((uint)(fVar28 * 1.0)),0x30);
+        team._0_1_ = pcVar8->team;
+        team._1_1_ = pcVar8->field_0xd;
+        team._2_2_ = pcVar8->_padding_;
+        auVar4 = vinsertps_avx(SUB6416(ZEXT464((uint)0x3f800000),0),ZEXT416((uint)0x3f800000),0x10);
+        auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)0x3f800000),0x20);
+        local_108 = (vec4_t)vinsertps_avx(auVar4,ZEXT416((uint)(fVar18 * 1.0)),0x30);
         CgCompassSystem::DrawPlayerNumber
-                  ((CgCompassSystem *)this,*piVar18,(float)(undefined4)local_138,
-                   (float)local_138._4_4_,220.0,iVar4,false,param_3,&local_108,local_168,param_7,
+                  ((CgCompassSystem *)this,*piVar13,(float)(undefined4)local_138,
+                   (float)local_138._4_4_,220.0,team,false,largeMap,&local_108,local_168,element,
                    local_198);
-        pvVar17 = &local_180;
-        for (lVar15 = 8; lVar14 = local_178, lVar15 != 0; lVar15 = lVar15 + -1) {
-          *(undefined1 *)pvVar17 = 0;
-          pvVar17 = (vec2_t *)((longlong)&(pvVar17->_s_1).x + 1);
+        pvVar12 = &local_180;
+        for (lVar10 = 8; lVar9 = local_178, lVar10 != 0; lVar10 = lVar10 + -1) {
+          *(undefined1 *)pvVar12 = 0;
+          pvVar12 = (vec2_t *)((longlong)&(pvVar12->_s_1).x + 1);
         }
       }
-      piVar18 = piVar18 + 0x22;
-      local_178 = lVar14 + -1;
+      piVar13 = piVar13 + 0x22;
+      local_178 = lVar9 + -1;
     } while (local_178 != 0);
   }
-  pvVar17 = local_150;
-  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-    *(undefined1 *)pvVar17 = 0;
-    pvVar17 = (vec2_t *)((longlong)pvVar17 + 1);
+  pvVar12 = local_150;
+  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+    *(undefined1 *)pvVar12 = 0;
+    pvVar12 = (vec2_t *)((longlong)pvVar12 + 1);
   }
   return;
 }
@@ -7505,36 +7528,36 @@ LAB_141e56af5:
 
 void __thiscall
 CgCompassSystemMP::DrawDecoys
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,vec4_t *param_6,LUIElement *param_7,lua_State *param_8)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
   byte bVar1;
   byte bVar2;
   int iVar3;
-  CompassType CVar4;
-  GfxImage *pGVar5;
-  LUIElement *pLVar6;
-  lua_State *plVar7;
-  bool bVar8;
-  bool bVar9;
-  CgGlobalsMP *pCVar10;
+  CompassType compassType_00;
+  GfxImage *material;
+  LUIElement *element_00;
+  lua_State *luaVM_00;
+  bool bVar4;
+  bool bVar5;
+  CgGlobalsMP *cgameGlob;
   CgStatic *this_00;
-  characterInfo_t *pcVar11;
-  OmnvarData *pOVar12;
-  ScreenPlacement *pSVar13;
-  vec2_t *pvVar14;
-  longlong lVar15;
-  int *piVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
+  characterInfo_t *pcVar6;
+  OmnvarData *pOVar7;
+  ScreenPlacement *scrPlace;
+  vec2_t *pvVar8;
+  longlong lVar9;
+  int *beginRadarFadeTime;
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  float uMin;
+  float uMax;
+  float blue;
+  float green;
+  float red;
+  float fVar13;
   undefined1 auStackY_208 [32];
   float local_174;
   float local_170;
@@ -7555,110 +7578,112 @@ CgCompassSystemMP::DrawDecoys
   
   local_128 = 0xfffffffffffffffe;
   local_f0 = __security_cookie ^ (ulonglong)auStackY_208;
-  local_160 = param_4;
-  local_150 = param_7;
-  local_148 = param_8;
-  local_164 = param_1;
-  pCVar10 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (pCVar10->_padding_ == 0) {
+  local_160 = rect;
+  local_150 = element;
+  local_148 = luaVM;
+  local_164 = compassType;
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (cgameGlob->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xc74,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
   this_00 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-  pcVar11 = CgStatic::GetCharacterInfo(this_00,*(int *)((longlong)&pCVar10->_padding_ + 4));
-  if (pcVar11 != (characterInfo_t *)0x0) {
-    if ((pCVar10->m_omnvarCompassHideWeaponPings == 0xffffffff) ||
-       (pOVar12 = CG_Omnvar_GetData((LocalClientNum_t)this->_padding_,
-                                    pCVar10->m_omnvarCompassHideWeaponPings),
-       pOVar12 == (OmnvarData *)0x0)) {
+  pcVar6 = CgStatic::GetCharacterInfo(this_00,*(int *)((longlong)&cgameGlob->_padding_ + 4));
+  if (pcVar6 != (characterInfo_t *)0x0) {
+    if ((cgameGlob->m_omnvarCompassHideWeaponPings == 0xffffffff) ||
+       (pOVar7 = CG_Omnvar_GetData((LocalClientNum_t)this->_padding_,
+                                   cgameGlob->m_omnvarCompassHideWeaponPings),
+       pOVar7 == (OmnvarData *)0x0)) {
       local_16c = 0;
     }
     else {
-      local_16c = (pOVar12->current).integer;
-      param_4 = local_160;
+      local_16c = (pOVar7->current).integer;
+      rect = local_160;
       if (local_16c == 1) {
         return;
       }
     }
     CgCompassSystem::GetCompassYaw
-              ((CgCompassSystem *)this,param_1,param_2,(cg_t *)pCVar10,local_140,&local_f8);
-    fVar17 = CgCompassSystem::GetIconFadeAlpha
-                       ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,param_1);
-    fVar17 = fVar17 * param_6->v[3];
-    fVar20 = 0.0;
-    if (((fVar17 != 0.0) && (pcVar11->infoValid != 0)) &&
-       ((*(char *)((longlong)&pCVar10->_padding_ + 7) != '\0' ||
-        (iVar3._0_1_ = pcVar11->team, iVar3._1_1_ = pcVar11->field_0xd,
-        iVar3._2_2_ = pcVar11->_padding_, iVar3 != 0xc9)))) {
+              ((CgCompassSystem *)this,compassType,cropPartialMap,(cg_t *)cgameGlob,local_140,
+               &local_f8);
+    fVar10 = CgCompassSystem::GetIconFadeAlpha
+                       ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,compassType);
+    fVar10 = fVar10 * color->v[3];
+    uMin = 0.0;
+    if (((fVar10 != 0.0) && (pcVar6->infoValid != 0)) &&
+       ((*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0' ||
+        (iVar3._0_1_ = pcVar6->team, iVar3._1_1_ = pcVar6->field_0xd,
+        iVar3._2_2_ = pcVar6->_padding_, iVar3 != 0xc9)))) {
       CG_CompassCalcDimensions
-                (param_1,(cg_t *)pCVar10,param_3,param_4,&local_110.x,&local_110.y,&local_110.w,
-                 &local_110.h);
-      fVar25 = local_110.w * 0.5 + local_110.x;
-      fVar18 = local_110.h * 0.5 + local_110.y;
-      local_120._0_4_ = param_6->v[0];
-      local_120._4_4_ = param_6->v[1];
-      local_120._8_4_ = param_6->v[2];
-      local_168 = fVar18;
-      GetEnemyCompassColor(this,(vec4_t *)local_120,pCVar10);
+                (compassType,(cg_t *)cgameGlob,parentRect,rect,&local_110.x,&local_110.y,
+                 &local_110.w,&local_110.h);
+      fVar13 = local_110.w * 0.5 + local_110.x;
+      fVar11 = local_110.h * 0.5 + local_110.y;
+      local_120._0_4_ = color->v[0];
+      local_120._4_4_ = color->v[1];
+      local_120._8_4_ = color->v[2];
+      local_168 = fVar11;
+      GetEnemyCompassColor(this,(vec4_t *)local_120,cgameGlob);
       local_158 = Image_Register("icon_minimap_enemy",IMAGE_TRACK_HUD);
       CG_CalcPlayerPos((SecureVec3 *)&local_138[0]._s_1,(LocalClientNum_t)this->_padding_);
-      piVar16 = &this->m_compassDecoyActors[0].beginRadarFadeTime;
-      lVar15 = 0xf;
-      fVar21 = 1.0;
-      fVar22 = (float)local_120._8_4_;
-      fVar23 = (float)local_120._4_4_;
-      fVar24 = (float)local_120._0_4_;
+      beginRadarFadeTime = &this->m_compassDecoyActors[0].beginRadarFadeTime;
+      lVar9 = 0xf;
+      uMax = 1.0;
+      blue = (float)local_120._8_4_;
+      green = (float)local_120._4_4_;
+      red = (float)local_120._0_4_;
       do {
-        if (*(int *)((longlong)&pCVar10->_padding_ + 4) <
-            ((CompassDecoyActorMP *)(piVar16 + -2))->pingTime) {
-          bVar8 = IsActorWithinFadeTime(this,piVar16 + -1);
-          bVar9 = IsActorWithinPingTime(this,piVar16);
-          CVar4 = local_164;
-          if ((((bVar8) || (bVar9)) &&
-              ((local_16c != 2 || (((char)pCVar10->_padding_ != '\0' || (bVar9)))))) &&
-             ((bVar8 = CgCompassSystem::WorldPosToCompass
-                                 ((CgCompassSystem *)this,local_164,param_2,&local_110,param_5,
-                                  &local_f8,local_138,(vec2_t *)(piVar16 + 1),(vec2_t *)0x0,
-                                  (vec2_t *)local_120), !bVar8 ||
-              (bVar8 = Dvar_GetBool_Internal_DebugName
-                                 (DVARBOOL_compassClampIcons,"compassClampIcons"), bVar8)))) {
-            CalcCompassFriendlySize(CVar4,&local_170,&local_174);
-            local_120._0_4_ = fVar25 + (float)local_120._0_4_;
-            local_120._4_4_ = fVar18 + (float)local_120._4_4_;
+        if (*(int *)((longlong)&cgameGlob->_padding_ + 4) <
+            ((CompassDecoyActorMP *)(beginRadarFadeTime + -2))->pingTime) {
+          bVar4 = IsActorWithinFadeTime(this,beginRadarFadeTime + -1);
+          bVar5 = IsActorWithinPingTime(this,beginRadarFadeTime);
+          compassType_00 = local_164;
+          if ((((bVar4) || (bVar5)) &&
+              ((local_16c != 2 || (((char)cgameGlob->_padding_ != '\0' || (bVar5)))))) &&
+             ((bVar4 = CgCompassSystem::WorldPosToCompass
+                                 ((CgCompassSystem *)this,local_164,cropPartialMap,&local_110,
+                                  boundsRadius,&local_f8,local_138,
+                                  (vec2_t *)(beginRadarFadeTime + 1),(vec2_t *)0x0,
+                                  (vec2_t *)local_120), !bVar4 ||
+              (bVar4 = Dvar_GetBool_Internal_DebugName
+                                 (DVARBOOL_compassClampIcons,"compassClampIcons"), bVar4)))) {
+            CalcCompassFriendlySize(compassType_00,&local_170,&local_174);
+            local_120._0_4_ = fVar13 + (float)local_120._0_4_;
+            local_120._4_4_ = fVar11 + (float)local_120._4_4_;
             bVar1 = local_160->vertAlign;
             bVar2 = local_160->horzAlign;
-            pSVar13 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-            ScrPlace_ApplyRect(pSVar13,(float *)local_120,(float *)(local_120 + 4),&local_170,
+            scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+            ScrPlace_ApplyRect(scrPlace,(float *)local_120,(float *)(local_120 + 4),&local_170,
                                &local_174,(uint)bVar2,(uint)bVar1);
-            fVar18 = GetActorPingFadeAmount(this,piVar16);
-            fVar19 = GetActorFadeAmount(this,piVar16 + -1);
-            plVar7 = local_148;
-            pLVar6 = local_150;
-            pGVar5 = local_158;
-            if (fVar20 <= fVar18) {
+            fVar11 = GetActorPingFadeAmount(this,beginRadarFadeTime);
+            fVar12 = GetActorFadeAmount(this,beginRadarFadeTime + -1);
+            luaVM_00 = local_148;
+            element_00 = local_150;
+            material = local_158;
+            if (uMin <= fVar11) {
               LUI_Render_DrawQuadRotated
                         ((LocalClientNum_t)this->_padding_,local_150,(float)local_120._0_4_,
-                         (float)local_120._4_4_,local_170,local_174,fVar20,fVar20,fVar21,fVar21,
-                         fVar20,fVar24,fVar23,fVar22,fVar18 * fVar17,local_158,local_148);
+                         (float)local_120._4_4_,local_170,local_174,uMin,uMin,uMax,uMax,uMin,red,
+                         green,blue,fVar11 * fVar10,local_158,local_148);
             }
-            fVar18 = local_168;
-            if (fVar20 <= fVar19) {
+            fVar11 = local_168;
+            if (uMin <= fVar12) {
               LUI_Render_DrawQuadRotated
-                        ((LocalClientNum_t)this->_padding_,pLVar6,(float)local_120._0_4_,
-                         (float)local_120._4_4_,local_170,local_174,fVar20,fVar20,fVar21,fVar21,
-                         fVar20,fVar24,fVar23,fVar22,fVar19 * fVar17,pGVar5,plVar7);
-              fVar18 = local_168;
+                        ((LocalClientNum_t)this->_padding_,element_00,(float)local_120._0_4_,
+                         (float)local_120._4_4_,local_170,local_174,uMin,uMin,uMax,uMax,uMin,red,
+                         green,blue,fVar12 * fVar10,material,luaVM_00);
+              fVar11 = local_168;
             }
           }
         }
-        piVar16 = piVar16 + 7;
-        lVar15 = lVar15 + -1;
-      } while (lVar15 != 0);
-      pvVar14 = local_138;
-      for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
-        *(undefined1 *)pvVar14 = 0;
-        pvVar14 = (vec2_t *)((longlong)pvVar14 + 1);
+        beginRadarFadeTime = beginRadarFadeTime + 7;
+        lVar9 = lVar9 + -1;
+      } while (lVar9 != 0);
+      pvVar8 = local_138;
+      for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+        *(undefined1 *)pvVar8 = 0;
+        pvVar8 = (vec2_t *)((longlong)pvVar8 + 1);
       }
     }
     return;
@@ -7688,7 +7713,8 @@ CgCompassSystemMP::DrawDecoys
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-GfxImage * __cdecl CG_CompassMP_GetEnemyMaterial(CompassActorMP *param_1,bool param_2,float param_3)
+GfxImage * __cdecl
+CG_CompassMP_GetEnemyMaterial(CompassActorMP *actor,bool alwaysShowActor,float fadeTimeAmount)
 
 {
   ScriptableEventCompassIconDef *pSVar1;
@@ -7710,11 +7736,11 @@ GfxImage * __cdecl CG_CompassMP_GetEnemyMaterial(CompassActorMP *param_1,bool pa
   pdVar4 = DVARBOOL_compassPrototypeFiring;
   uVar7 = 0;
   if ((pdVar3->current).enabled != false) {
-    if (param_2) {
-      uVar7 = (ulonglong)*(byte *)((longlong)&param_1->_padding_ + 5);
+    if (alwaysShowActor) {
+      uVar7 = (ulonglong)*(byte *)((longlong)&actor->_padding_ + 5);
     }
     else {
-      uVar7 = (ulonglong)*(byte *)((longlong)&param_1->_padding_ + 7);
+      uVar7 = (ulonglong)*(byte *)((longlong)&actor->_padding_ + 7);
     }
   }
   if (DVARBOOL_compassPrototypeFiring == (dvar_t *)0x0) {
@@ -7724,11 +7750,11 @@ GfxImage * __cdecl CG_CompassMP_GetEnemyMaterial(CompassActorMP *param_1,bool pa
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_compassPrototypeFiring);
   lVar6 = 1;
-  if (((pdVar4->current).enabled != false) && (param_3 <= 0.0)) {
+  if (((pdVar4->current).enabled != false) && (fadeTimeAmount <= 0.0)) {
     bVar2 = false;
     lVar6 = 0;
   }
-  pSVar1 = param_1->iconState;
+  pSVar1 = actor->iconState;
   if (bVar2) {
     if (pSVar1 == (ScriptableEventCompassIconDef *)0x0) {
       pGVar5 = cgMedia.compass.enemy_blip[1][uVar7];
@@ -7790,53 +7816,54 @@ GfxImage * __cdecl CG_CompassMP_GetEnemyMaterial(CompassActorMP *param_1,bool pa
 
 void __thiscall
 CgCompassSystemMP::DrawEnemies
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,bool param_3,rectDef_s *param_4,
-          rectDef_s *param_5,float param_6,vec4_t *param_7,LUIElement *param_8,lua_State *param_9)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,bool largeMap,
+          rectDef_s *parentRect,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element
+          ,lua_State *luaVM)
 
 {
   int *piVar1;
-  CompassActorMP *pCVar2;
+  CompassActorMP *actor;
+  byte bVar2;
   byte bVar3;
-  byte bVar4;
-  undefined1 uVar5;
-  dvar_t *pdVar6;
-  vec4_t vVar7;
-  vec4_t vVar8;
-  bool bVar9;
-  char cVar11;
+  undefined1 team;
+  dvar_t *pdVar4;
+  vec4_t vVar5;
+  vec4_t vVar6;
+  bool bVar7;
+  char cVar9;
+  int iVar10;
+  bool bVar8;
+  uint uVar11;
   int iVar12;
-  bool bVar10;
-  uint uVar13;
-  int iVar14;
-  CgGlobalsMP *pCVar15;
-  CgStatic *pCVar16;
-  characterInfo_t *pcVar17;
-  OmnvarData *pOVar18;
-  longlong lVar19;
-  vec2_t *pvVar20;
-  ScreenPlacement *pSVar21;
+  CgGlobalsMP *pCVar13;
+  CgStatic *pCVar14;
+  characterInfo_t *pcVar15;
+  OmnvarData *pOVar16;
+  longlong lVar17;
+  vec2_t *pvVar18;
+  ScreenPlacement *scrPlace;
   CgMLGSpectator *this_00;
-  GfxImage *pGVar22;
-  undefined1 uVar23;
-  lua_State *plVar24;
-  CompassType CVar25;
-  uint uVar26;
-  longlong lVar27;
-  LUIElement *pLVar28;
-  bool bVar29;
-  float fVar30;
-  float fVar31;
-  float fVar32;
+  GfxImage *pGVar19;
+  undefined1 alwaysShowActor;
+  lua_State *luaVM_00;
+  CompassType CVar20;
+  uint uVar21;
+  longlong lVar22;
+  LUIElement *element_00;
+  bool bVar23;
+  float fVar24;
+  float fVar25;
+  float fVar26;
   undefined1 extraout_var [60];
-  float fVar33;
-  undefined4 uVar34;
-  undefined4 uVar35;
-  undefined4 uVar36;
+  float fVar27;
+  undefined4 uVar28;
+  undefined4 uVar29;
+  undefined4 red;
   undefined1 in_ZMM10 [64];
-  undefined1 auVar37 [64];
-  float fVar38;
-  float fVar39;
-  float fVar40;
+  undefined1 auVar30 [64];
+  float uMin;
+  float uMax;
+  float fVar31;
   undefined1 auStackY_288 [32];
   float local_1f4;
   undefined1 local_1f0;
@@ -7875,115 +7902,116 @@ CgCompassSystemMP::DrawEnemies
   local_148 = 0xfffffffffffffffe;
   local_98 = in_ZMM10._0_16_;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_288;
-  local_190 = param_5;
-  local_1c0 = param_8;
-  local_1d8 = param_9;
-  local_1ef = param_3;
-  local_1e0 = param_1;
-  pCVar15 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  local_1c8 = pCVar15;
-  if (pCVar15->_padding_ == 0) {
+  local_190 = rect;
+  local_1c0 = element;
+  local_1d8 = luaVM;
+  local_1ef = largeMap;
+  local_1e0 = compassType;
+  pCVar13 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  local_1c8 = pCVar13;
+  if (pCVar13->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xd24,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
-  pCVar16 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-  local_1b8 = pCVar16;
-  pcVar17 = CgStatic::GetCharacterInfo(pCVar16,*(int *)((longlong)&pCVar15->_padding_ + 4));
-  if (pcVar17 == (characterInfo_t *)0x0) {
+  pCVar14 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
+  local_1b8 = pCVar14;
+  pcVar15 = CgStatic::GetCharacterInfo(pCVar14,*(int *)((longlong)&pCVar13->_padding_ + 4));
+  if (pcVar15 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xd28,
                        ASSERT_TYPE_ASSERT,"(localClientInfo)","%s");
   }
-  if ((pCVar15->m_omnvarCompassHideWeaponPings == 0xffffffff) ||
-     (pOVar18 = CG_Omnvar_GetData((LocalClientNum_t)this->_padding_,
-                                  pCVar15->m_omnvarCompassHideWeaponPings),
-     pOVar18 == (OmnvarData *)0x0)) {
+  if ((pCVar13->m_omnvarCompassHideWeaponPings == 0xffffffff) ||
+     (pOVar16 = CG_Omnvar_GetData((LocalClientNum_t)this->_padding_,
+                                  pCVar13->m_omnvarCompassHideWeaponPings),
+     pOVar16 == (OmnvarData *)0x0)) {
     local_1a8 = 0;
   }
   else {
-    local_1a8 = (pOVar18->current).integer;
+    local_1a8 = (pOVar16->current).integer;
   }
   if (local_1a8 != 1) {
     CgCompassSystem::GetCompassYaw
-              ((CgCompassSystem *)this,param_1,param_2,(cg_t *)pCVar15,&local_1a4,&local_100);
-    fVar30 = CgCompassSystem::GetIconFadeAlpha
-                       ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,param_1);
-    fVar30 = fVar30 * param_7->v[3];
-    fVar38 = 0.0;
-    if (((fVar30 != 0.0) && (pcVar17->infoValid != 0)) &&
-       ((*(char *)((longlong)&pCVar15->_padding_ + 7) != '\0' ||
-        (iVar12._0_1_ = pcVar17->team, iVar12._1_1_ = pcVar17->field_0xd,
-        iVar12._2_2_ = pcVar17->_padding_, iVar12 != 0xc9)))) {
-      iVar12 = GetBombCarrierEntityNum((cg_t *)pCVar15);
-      lVar27 = (longlong)iVar12;
+              ((CgCompassSystem *)this,compassType,cropPartialMap,(cg_t *)pCVar13,&local_1a4,
+               &local_100);
+    fVar24 = CgCompassSystem::GetIconFadeAlpha
+                       ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,compassType);
+    fVar24 = fVar24 * color->v[3];
+    uMin = 0.0;
+    if (((fVar24 != 0.0) && (pcVar15->infoValid != 0)) &&
+       ((*(char *)((longlong)&pCVar13->_padding_ + 7) != '\0' ||
+        (iVar10._0_1_ = pcVar15->team, iVar10._1_1_ = pcVar15->field_0xd,
+        iVar10._2_2_ = pcVar15->_padding_, iVar10 != 0xc9)))) {
+      iVar10 = GetBombCarrierEntityNum((cg_t *)pCVar13);
+      lVar22 = (longlong)iVar10;
       CG_CompassCalcDimensions
-                (param_1,(cg_t *)pCVar15,param_4,local_190,&local_118.x,&local_118.y,&local_118.w,
-                 &local_118.h);
-      fVar32 = local_118.w * 0.5 + local_118.x;
-      fVar33 = local_118.h * 0.5 + local_118.y;
-      _local_138 = param_7->xyz;
-      local_1d0 = fVar33;
-      local_1a0 = fVar32;
+                (compassType,(cg_t *)pCVar13,parentRect,local_190,&local_118.x,&local_118.y,
+                 &local_118.w,&local_118.h);
+      fVar26 = local_118.w * 0.5 + local_118.x;
+      fVar27 = local_118.h * 0.5 + local_118.y;
+      _local_138 = color->xyz;
+      local_1d0 = fVar27;
+      local_1a0 = fVar26;
       ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
       Dvar_GetBool_Internal_DebugName(DVARBOOL_bg_compassShowEnemies,"bg_compassShowEnemies");
       CG_CalcPlayerPos((SecureVec3 *)&local_178[0]._s_1,(LocalClientNum_t)this->_padding_);
       local_1e4 = 0;
       local_198 = 0;
-      fVar39 = 1.0;
-      fVar40 = 0.8;
-      local_1b0 = lVar27;
+      uMax = 1.0;
+      fVar31 = 0.8;
+      local_1b0 = lVar22;
       do {
-        lVar19 = local_198;
-        uVar26 = local_1e4;
+        lVar17 = local_198;
+        uVar21 = local_1e4;
         _local_138 = enemyColors[0];
         if ((this->m_isUsingCustomCodCasterEnemyColor != false) &&
-           (*(char *)((longlong)&pCVar15->_padding_ + 7) != '\0')) {
+           (*(char *)((longlong)&pCVar13->_padding_ + 7) != '\0')) {
           _local_138 = enemyColors[1];
         }
-        GetEnemyCompassLightColor(this,&local_128,pCVar15);
-        pCVar2 = this->m_compassActors + lVar19;
-        pcVar17 = CgStatic::GetCharacterInfo(pCVar16,pCVar2->ownerNum);
-        local_168._0_8_ = pcVar17;
-        uVar5 = pcVar17->team;
-        uVar13 = GetFlagCarrierEntityNum((cg_t *)pCVar15,uVar5);
-        if (*(char *)((longlong)&pCVar15->_padding_ + 7) == '\0') {
-          bVar29 = (pCVar2->_padding_ & 1) == 0;
+        GetEnemyCompassLightColor(this,&local_128,pCVar13);
+        actor = this->m_compassActors + lVar17;
+        pcVar15 = CgStatic::GetCharacterInfo(pCVar14,actor->ownerNum);
+        local_168._0_8_ = pcVar15;
+        team = pcVar15->team;
+        uVar11 = GetFlagCarrierEntityNum((cg_t *)pCVar13,team);
+        if (*(char *)((longlong)&pCVar13->_padding_ + 7) == '\0') {
+          bVar23 = (actor->_padding_ & 1) == 0;
 LAB_141e57e59:
-          if ((!bVar29) &&
-             (bVar29 = CG_Players_ShouldHidePlayerFromLocalPlayer
-                                 ((LocalClientNum_t)this->_padding_,pCVar2->ownerNum), !bVar29)) {
-            bVar29 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                     ::TestFlagStrict((void *)((longlong)&pCVar15->_padding_ + 4),
+          if ((!bVar23) &&
+             (bVar23 = CG_Players_ShouldHidePlayerFromLocalPlayer
+                                 ((LocalClientNum_t)this->_padding_,actor->ownerNum), !bVar23)) {
+            bVar23 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                     ::TestFlagStrict((void *)((longlong)&pCVar13->_padding_ + 4),
                                       COMPASS_EYES_ON_ENABLED);
-            if ((bVar29) &&
-               (bVar29 = bitarray_base<bitarray<224>_>::testBit
+            if ((bVar23) &&
+               (bVar23 = bitarray_base<bitarray<224>_>::testBit
                                    ((bitarray_base<bitarray<224>_> *)
-                                    ((longlong)&pCVar15->_padding_ + 4),uVar26), bVar29)) {
-              bVar29 = true;
+                                    ((longlong)&pCVar13->_padding_ + 4),uVar21), bVar23)) {
+              bVar23 = true;
             }
             else {
-              bVar29 = false;
+              bVar23 = false;
             }
-            if (pCVar2->pingTime <= *(int *)((longlong)&local_1c8->_padding_ + 4)) {
-              pCVar2->wasPinged = false;
+            if (actor->pingTime <= *(int *)((longlong)&local_1c8->_padding_ + 4)) {
+              actor->wasPinged = false;
             }
-            lVar27 = (**(code **)(pCVar16->_padding_ + 0xd8))
-                               (pCVar16,*(undefined4 *)((longlong)&local_1c8->_padding_ + 4));
-            if (lVar27 == 0) {
+            lVar22 = (**(code **)(pCVar14->_padding_ + 0xd8))
+                               (pCVar14,*(undefined4 *)((longlong)&local_1c8->_padding_ + 4));
+            if (lVar22 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp"
                                  ,0xd92,ASSERT_TYPE_ASSERT,"(myClientInfo)","%s");
             }
-            lVar19 = (**(code **)(pCVar16->_padding_ + 0xd8))(pCVar16,uVar26);
-            if (lVar19 == 0) {
+            lVar17 = (**(code **)(pCVar14->_padding_ + 0xd8))(pCVar14,uVar21);
+            if (lVar17 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp"
                                  ,0xd94,ASSERT_TYPE_ASSERT,"(clientInfo)","%s");
             }
-            (**(code **)(this->_padding_ + 0xf8))(this,lVar27,lVar19,local_138);
-            pCVar15 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-            pdVar6 = DVARBOOL_bg_compassShowEnemies;
+            (**(code **)(this->_padding_ + 0xf8))(this,lVar22,lVar17,local_138);
+            pCVar13 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+            pdVar4 = DVARBOOL_bg_compassShowEnemies;
             if (DVARBOOL_bg_compassShowEnemies == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -7991,297 +8019,298 @@ LAB_141e57e59:
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARBOOL_bg_compassShowEnemies);
-            if (((pdVar6->current).enabled == false) &&
-               (*(char *)((longlong)&pCVar15->_padding_ + 7) == '\0')) {
-              bVar9 = BG_HasPerk((bitarray<64> *)&pCVar2->_padding_,0x2e);
-              bVar10 = BG_HasPerk((bitarray<64> *)&pCVar2->_padding_,0x2f);
-              if (((bVar10) || (bVar9)) ||
-                 ((((pCVar2->iconState != (ScriptableEventCompassIconDef *)0x0 &&
-                    (pCVar2->iconState->enemyCompassIconAlwaysVisible != false)) ||
-                   (pCVar2->wasPinged != false)) || (bVar29)))) goto LAB_141e58025;
-              bVar29 = false;
+            if (((pdVar4->current).enabled == false) &&
+               (*(char *)((longlong)&pCVar13->_padding_ + 7) == '\0')) {
+              bVar7 = BG_HasPerk((bitarray<64> *)&actor->_padding_,0x2e);
+              bVar8 = BG_HasPerk((bitarray<64> *)&actor->_padding_,0x2f);
+              if (((bVar8) || (bVar7)) ||
+                 ((((actor->iconState != (ScriptableEventCompassIconDef *)0x0 &&
+                    (actor->iconState->enemyCompassIconAlwaysVisible != false)) ||
+                   (actor->wasPinged != false)) || (bVar23)))) goto LAB_141e58025;
+              bVar23 = false;
               local_1f0 = 0;
             }
             else {
 LAB_141e58025:
-              bVar29 = true;
+              bVar23 = true;
               local_1f0 = 1;
             }
-            uVar13 = (uint)pCVar2->_padding_ >> 4;
-            if (bVar29) {
-              iVar12 = *(int *)((longlong)&pCVar2->_padding_ + 4);
-              iVar14 = *(int *)((longlong)&local_1c8->_padding_ + 4);
-              if (iVar14 < iVar12) {
-                iVar12 = 0;
-                *(undefined4 *)((longlong)&pCVar2->_padding_ + 4) = 0;
-                iVar14 = *(int *)((longlong)&local_1c8->_padding_ + 4);
+            uVar11 = (uint)actor->_padding_ >> 4;
+            if (bVar23) {
+              iVar10 = *(int *)((longlong)&actor->_padding_ + 4);
+              iVar12 = *(int *)((longlong)&local_1c8->_padding_ + 4);
+              if (iVar12 < iVar10) {
+                iVar10 = 0;
+                *(undefined4 *)((longlong)&actor->_padding_ + 4) = 0;
+                iVar12 = *(int *)((longlong)&local_1c8->_padding_ + 4);
               }
-              lVar27 = local_1b0;
-              pCVar16 = local_1b8;
-              pCVar15 = local_1c8;
-              uVar26 = local_1e4;
-              if (iVar12 < iVar14 + -500) goto LAB_141e587dc;
+              lVar22 = local_1b0;
+              pCVar14 = local_1b8;
+              pCVar13 = local_1c8;
+              uVar21 = local_1e4;
+              if (iVar10 < iVar12 + -500) goto LAB_141e587dc;
             }
-            bVar9 = IsActorWithinFadeTime(this,&pCVar2->beginFadeTime);
-            if (bVar29) {
-              bVar10 = true;
+            bVar7 = IsActorWithinFadeTime(this,&actor->beginFadeTime);
+            if (bVar23) {
+              bVar8 = true;
             }
             else {
-              bVar10 = IsActorWithinPingTime(this,&pCVar2->beginRadarFadeTime);
+              bVar8 = IsActorWithinPingTime(this,&actor->beginRadarFadeTime);
             }
-            uVar26 = local_1e4;
-            pCVar15 = local_1c8;
-            pCVar16 = local_1b8;
-            lVar27 = local_1b0;
-            if (((bVar9) || (bVar10 != false)) &&
-               ((local_1a8 != 2 || (((char)local_1c8->_padding_ != '\0' || (bVar10 != false)))))) {
-              if (bVar29) {
-                CompassActor_GetLastPos((CompassActor *)pCVar2,&local_180);
-                pvVar20 = &local_180;
+            uVar21 = local_1e4;
+            pCVar13 = local_1c8;
+            pCVar14 = local_1b8;
+            lVar22 = local_1b0;
+            if (((bVar7) || (bVar8 != false)) &&
+               ((local_1a8 != 2 || (((char)local_1c8->_padding_ != '\0' || (bVar8 != false)))))) {
+              if (bVar23) {
+                CompassActor_GetLastPos((CompassActor *)actor,&local_180);
+                pvVar18 = &local_180;
               }
               else {
-                if (pCVar2->_padding_ == 0) {
+                if (actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",
                                      0xe9,ASSERT_TYPE_ASSERT,
                                      "(actor->lastEnemyPos.Get_lastEnemyPos)","%s");
                 }
-                (*(code *)((ulonglong)s_aab_get_pointer_lastenemypos ^ (ulonglong)&pCVar2->_padding_
-                          ^ pCVar2->_padding_))(&pCVar2->_padding_,local_158);
+                (*(code *)((ulonglong)s_aab_get_pointer_lastenemypos ^ (ulonglong)&actor->_padding_
+                          ^ actor->_padding_))(&actor->_padding_,local_158);
                 local_188 = local_158[0];
-                pvVar20 = local_158;
-                for (lVar27 = 0xc; lVar27 != 0; lVar27 = lVar27 + -1) {
-                  *(undefined1 *)pvVar20 = 0;
-                  pvVar20 = (vec2_t *)((longlong)&(pvVar20->_s_1).x + 1);
+                pvVar18 = local_158;
+                for (lVar22 = 0xc; lVar22 != 0; lVar22 = lVar22 + -1) {
+                  *(undefined1 *)pvVar18 = 0;
+                  pvVar18 = (vec2_t *)((longlong)&(pvVar18->_s_1).x + 1);
                 }
-                pvVar20 = &local_188;
+                pvVar18 = &local_188;
               }
-              CVar25 = local_1e0;
-              bVar9 = CgCompassSystem::WorldPosToCompass
-                                ((CgCompassSystem *)this,local_1e0,param_2,&local_118,param_6,
-                                 &local_100,local_178,pvVar20,(vec2_t *)0x0,(vec2_t *)&local_140);
-              if ((!bVar9) ||
-                 (bVar9 = Dvar_GetBool_Internal_DebugName
+              CVar20 = local_1e0;
+              bVar7 = CgCompassSystem::WorldPosToCompass
+                                ((CgCompassSystem *)this,local_1e0,cropPartialMap,&local_118,
+                                 boundsRadius,&local_100,local_178,pvVar18,(vec2_t *)0x0,
+                                 (vec2_t *)&local_140);
+              if ((!bVar7) ||
+                 (bVar7 = Dvar_GetBool_Internal_DebugName
                                     (DVARBOOL_compassClampIcons,"compassClampIcons"),
-                 lVar27 = local_1b0, pCVar16 = local_1b8, pCVar15 = local_1c8, uVar26 = local_1e4,
-                 bVar9)) {
-                CalcCompassFriendlySize(CVar25,&local_1e8,&local_1ec);
-                local_140._0_4_ = fVar32 + (float)(undefined4)local_140;
-                local_140._4_4_ = fVar33 + (float)local_140._4_4_;
-                bVar3 = local_190->vertAlign;
-                bVar4 = local_190->horzAlign;
-                fVar32 = fVar39;
-                pSVar21 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-                ScrPlace_ApplyRect(pSVar21,(float *)&local_140,(float *)((longlong)&local_140 + 4),
-                                   &local_1e8,&local_1ec,(uint)bVar4,(uint)bVar3);
-                fVar39 = fVar32;
-                if (!bVar29) {
-                  fVar32 = GetActorPingFadeAmount(this,&pCVar2->beginRadarFadeTime);
+                 lVar22 = local_1b0, pCVar14 = local_1b8, pCVar13 = local_1c8, uVar21 = local_1e4,
+                 bVar7)) {
+                CalcCompassFriendlySize(CVar20,&local_1e8,&local_1ec);
+                local_140._0_4_ = fVar26 + (float)(undefined4)local_140;
+                local_140._4_4_ = fVar27 + (float)local_140._4_4_;
+                bVar2 = local_190->vertAlign;
+                bVar3 = local_190->horzAlign;
+                fVar26 = uMax;
+                scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+                ScrPlace_ApplyRect(scrPlace,(float *)&local_140,(float *)((longlong)&local_140 + 4),
+                                   &local_1e8,&local_1ec,(uint)bVar3,(uint)bVar2);
+                uMax = fVar26;
+                if (!bVar23) {
+                  fVar26 = GetActorPingFadeAmount(this,&actor->beginRadarFadeTime);
                 }
-                auVar37._0_4_ = GetActorFadeAmount(this,&pCVar2->beginFadeTime);
-                pCVar15 = local_1c8;
-                auVar37._4_60_ = extraout_var;
-                auVar37 = ZEXT1664(auVar37._0_16_);
-                if (((*(char *)((longlong)&local_1c8->_padding_ + 2) != '\0') && ((uVar13 & 1) == 0)
-                    ) || (CVar25 = local_1e0, fVar31 = fVar38,
+                auVar30._0_4_ = GetActorFadeAmount(this,&actor->beginFadeTime);
+                pCVar13 = local_1c8;
+                auVar30._4_60_ = extraout_var;
+                auVar30 = ZEXT1664(auVar30._0_16_);
+                if (((*(char *)((longlong)&local_1c8->_padding_ + 2) != '\0') && ((uVar11 & 1) == 0)
+                    ) || (CVar20 = local_1e0, fVar25 = uMin,
                          *(char *)((longlong)&local_1c8->_padding_ + 7) != '\0')) {
-                  if (bVar29) {
-                    fVar31 = *(float *)&pCVar2->_padding_;
+                  if (bVar23) {
+                    fVar25 = *(float *)&actor->_padding_;
                   }
                   else {
-                    fVar31 = pCVar2->lastEnemyYaw;
+                    fVar25 = actor->lastEnemyYaw;
                   }
-                  local_1f4 = AngleNormalize360(local_1a4 - fVar31);
-                  CVar25 = local_1e0;
-                  if ((((param_2) || (local_1e0 != COMPASS_TYPE_PARTIAL)) ||
-                      (bVar9 = Dvar_GetBool_Internal_DebugName
+                  local_1f4 = AngleNormalize360(local_1a4 - fVar25);
+                  CVar20 = local_1e0;
+                  if ((((cropPartialMap) || (local_1e0 != COMPASS_TYPE_PARTIAL)) ||
+                      (bVar7 = Dvar_GetBool_Internal_DebugName
                                          (DVARBOOL_compassRotation,"compassRotation"),
-                      fVar31 = local_1f4, !bVar9)) &&
-                     ((fVar31 = local_1f4, *(char *)((longlong)&pCVar15->_padding_ + 7) != '\0' &&
-                      (cVar11 = (**(code **)(this->_padding_ + 0x28))(this), fVar31 = local_1f4,
-                      cVar11 != '\0')))) {
-                    fVar31 = (float)(**(code **)(this->_padding_ + 0x30))(this);
-                    fVar31 = local_1f4 - fVar31;
+                      fVar25 = local_1f4, !bVar7)) &&
+                     ((fVar25 = local_1f4, *(char *)((longlong)&pCVar13->_padding_ + 7) != '\0' &&
+                      (cVar9 = (**(code **)(this->_padding_ + 0x28))(this), fVar25 = local_1f4,
+                      cVar9 != '\0')))) {
+                    fVar25 = (float)(**(code **)(this->_padding_ + 0x30))(this);
+                    fVar25 = local_1f4 - fVar25;
                   }
                 }
-                local_1f4 = fVar31;
+                local_1f4 = fVar25;
                 CgCompassSystem::WorldYawToCompass
-                          ((CgCompassSystem *)this,CVar25,(cg_t *)pCVar15,local_1f4,&local_1f4);
-                if (*(char *)((longlong)&pCVar15->_padding_ + 7) == '\0') {
-                  bVar9 = BG_HasPerk((bitarray<64> *)&pCVar2->_padding_,0x2f);
-                  pGVar22 = cgMedia.compass.enemy_juggernaut;
-                  fVar31 = fVar38;
-                  if (!bVar9) {
-                    uVar23 = local_1f0;
-                    if ((*(char *)((longlong)&pCVar15->_padding_ + 2) == '\0') ||
-                       (uVar23 = bVar29, (uVar13 & 1) != 0)) {
-                      pGVar22 = CG_CompassMP_GetEnemyMaterial(pCVar2,(bool)uVar23,auVar37._0_4_);
-                      fVar31 = local_1f4;
+                          ((CgCompassSystem *)this,CVar20,(cg_t *)pCVar13,local_1f4,&local_1f4);
+                if (*(char *)((longlong)&pCVar13->_padding_ + 7) == '\0') {
+                  bVar7 = BG_HasPerk((bitarray<64> *)&actor->_padding_,0x2f);
+                  pGVar19 = cgMedia.compass.enemy_juggernaut;
+                  fVar25 = uMin;
+                  if (!bVar7) {
+                    alwaysShowActor = local_1f0;
+                    if ((*(char *)((longlong)&pCVar13->_padding_ + 2) == '\0') ||
+                       (alwaysShowActor = bVar23, (uVar11 & 1) != 0)) {
+                      pGVar19 = CG_CompassMP_GetEnemyMaterial
+                                          (actor,(bool)alwaysShowActor,auVar30._0_4_);
+                      fVar25 = local_1f4;
                     }
                     else {
-                      pGVar22 = cgMedia.compass.enemy_arrow;
-                      fVar31 = local_1f4;
-                      if (pCVar2->iconState != (ScriptableEventCompassIconDef *)0x0) {
-                        pGVar22 = pCVar2->iconState->enemyCompassIconDirectional->textureTable->
-                                  image;
+                      pGVar19 = cgMedia.compass.enemy_arrow;
+                      fVar25 = local_1f4;
+                      if (actor->iconState != (ScriptableEventCompassIconDef *)0x0) {
+                        pGVar19 = actor->iconState->enemyCompassIconDirectional->textureTable->image
+                        ;
                       }
                     }
                   }
-                  local_1f4 = fVar31;
-                  vVar7 = _local_138;
-                  pLVar28 = local_1c0;
-                  plVar24 = local_1d8;
-                  fVar31 = auVar37._0_4_;
-                  if (pGVar22 != (GfxImage *)0x0) {
-                    if ((fVar38 <= fVar32) ||
-                       ((pCVar2->iconState != (ScriptableEventCompassIconDef *)0x0 &&
-                        (pCVar2->iconState->enemyCompassIconAlwaysVisible != false)))) {
-                      fStack_12c = fVar32 * fVar30;
-                      vVar8 = _local_138;
-                      fStack_130 = vVar7.v[2];
-                      fVar31 = fStack_130;
-                      local_138._4_4_ = vVar7.v[1];
-                      uVar35 = local_138._4_4_;
-                      local_138._0_4_ = vVar7.v[0];
-                      uVar34 = local_138._0_4_;
-                      _local_138 = vVar8;
+                  local_1f4 = fVar25;
+                  vVar5 = _local_138;
+                  element_00 = local_1c0;
+                  luaVM_00 = local_1d8;
+                  fVar25 = auVar30._0_4_;
+                  if (pGVar19 != (GfxImage *)0x0) {
+                    if ((uMin <= fVar26) ||
+                       ((actor->iconState != (ScriptableEventCompassIconDef *)0x0 &&
+                        (actor->iconState->enemyCompassIconAlwaysVisible != false)))) {
+                      fStack_12c = fVar26 * fVar24;
+                      vVar6 = _local_138;
+                      fStack_130 = vVar5.v[2];
+                      fVar25 = fStack_130;
+                      local_138._4_4_ = vVar5.v[1];
+                      uVar29 = local_138._4_4_;
+                      local_138._0_4_ = vVar5.v[0];
+                      uVar28 = local_138._0_4_;
+                      _local_138 = vVar6;
                       LUI_Render_DrawQuadRotated
                                 ((LocalClientNum_t)this->_padding_,local_1c0,
                                  (float)(undefined4)local_140,(float)local_140._4_4_,local_1e8,
-                                 local_1ec,fVar38,fVar38,fVar39,fVar39,local_1f4,(float)uVar34,
-                                 (float)uVar35,fVar31,fVar32 * fVar30,pGVar22,local_1d8);
-                      fVar31 = auVar37._0_4_;
+                                 local_1ec,uMin,uMin,uMax,uMax,local_1f4,(float)uVar28,(float)uVar29
+                                 ,fVar25,fVar26 * fVar24,pGVar19,local_1d8);
+                      fVar25 = auVar30._0_4_;
                     }
-                    vVar7 = _local_138;
-                    if ((fVar38 <= fVar31) ||
-                       ((pCVar2->iconState != (ScriptableEventCompassIconDef *)0x0 &&
-                        (pCVar2->iconState->enemyCompassIconAlwaysVisible != false)))) {
-                      fStack_12c = fVar31 * fVar30;
-                      vVar8 = _local_138;
-                      fStack_130 = vVar7.v[2];
-                      fVar32 = fStack_130;
-                      local_138._4_4_ = vVar7.v[1];
-                      uVar35 = local_138._4_4_;
-                      local_138._0_4_ = vVar7.v[0];
-                      uVar34 = local_138._0_4_;
-                      _local_138 = vVar8;
+                    vVar5 = _local_138;
+                    if ((uMin <= fVar25) ||
+                       ((actor->iconState != (ScriptableEventCompassIconDef *)0x0 &&
+                        (actor->iconState->enemyCompassIconAlwaysVisible != false)))) {
+                      fStack_12c = fVar25 * fVar24;
+                      vVar6 = _local_138;
+                      fStack_130 = vVar5.v[2];
+                      fVar26 = fStack_130;
+                      local_138._4_4_ = vVar5.v[1];
+                      uVar29 = local_138._4_4_;
+                      local_138._0_4_ = vVar5.v[0];
+                      uVar28 = local_138._0_4_;
+                      _local_138 = vVar6;
                       LUI_Render_DrawQuadRotated
-                                ((LocalClientNum_t)this->_padding_,pLVar28,
+                                ((LocalClientNum_t)this->_padding_,element_00,
                                  (float)(undefined4)local_140,(float)local_140._4_4_,local_1e8,
-                                 local_1ec,fVar38,fVar38,fVar39,fVar39,local_1f4,(float)uVar34,
-                                 (float)uVar35,fVar32,fVar31 * fVar30,pGVar22,plVar24);
+                                 local_1ec,uMin,uMin,uMax,uMax,local_1f4,(float)uVar28,(float)uVar29
+                                 ,fVar26,fVar25 * fVar24,pGVar19,luaVM_00);
                     }
                   }
                 }
                 else {
                   if (local_1ef != false) {
-                    fVar32 = Dvar_GetFloat_Internal_DebugName
+                    fVar26 = Dvar_GetFloat_Internal_DebugName
                                        (DVARFLT_compassIconMLGSpectatorScale,
                                         "compassIconMLGSpectatorScale");
-                    local_1e8 = fVar32 * local_1e8;
-                    fVar32 = Dvar_GetFloat_Internal_DebugName
+                    local_1e8 = fVar26 * local_1e8;
+                    fVar26 = Dvar_GetFloat_Internal_DebugName
                                        (DVARFLT_compassIconMLGSpectatorScale,
                                         "compassIconMLGSpectatorScale");
-                    local_1ec = fVar32 * local_1ec;
+                    local_1ec = fVar26 * local_1ec;
                   }
                   this_00 = CgMLGSpectator::GetMLGSpectator((LocalClientNum_t)this->_padding_);
-                  fStack_12c = fVar39;
-                  uVar13 = CgMLGSpectator::GetSelectedClientNum(this_00);
-                  pLVar28 = local_1c0;
-                  uVar26 = local_1e4;
-                  pGVar22 = cgMedia.compass.minimap_codcaster_player_arrow_fullmap_border;
-                  if (local_1e4 == uVar13) {
-                    pGVar22 = cgMedia.compass.minimap_codcaster_player_arrow_fullmap_border_bold;
+                  fStack_12c = uMax;
+                  uVar11 = CgMLGSpectator::GetSelectedClientNum(this_00);
+                  element_00 = local_1c0;
+                  uVar21 = local_1e4;
+                  pGVar19 = cgMedia.compass.minimap_codcaster_player_arrow_fullmap_border;
+                  if (local_1e4 == uVar11) {
+                    pGVar19 = cgMedia.compass.minimap_codcaster_player_arrow_fullmap_border_bold;
                   }
-                  uVar34 = local_128.v[2];
-                  uVar35 = local_128.v[1];
-                  uVar36 = local_128.v[0];
+                  uVar28 = local_128.v[2];
+                  uVar29 = local_128.v[1];
+                  red = local_128.v[0];
                   LUI_Render_DrawQuadRotated
                             ((LocalClientNum_t)this->_padding_,local_1c0,
-                             (float)(undefined4)local_140,(float)local_140._4_4_,fVar40 * local_1e8,
-                             fVar40 * local_1ec,fVar38,fVar38,fVar39,fVar39,local_1f4,local_128.v[0]
-                             ,local_128.v[1],local_128.v[2],local_128.v[3],pGVar22,local_1d8);
-                  pGVar22 = cgMedia.compass.minimap_codcaster_player_arrow_fullmap_bg;
-                  fVar32 = Dvar_GetFloat_Internal_DebugName
+                             (float)(undefined4)local_140,(float)local_140._4_4_,fVar31 * local_1e8,
+                             fVar31 * local_1ec,uMin,uMin,uMax,uMax,local_1f4,local_128.v[0],
+                             local_128.v[1],local_128.v[2],local_128.v[3],pGVar19,local_1d8);
+                  pGVar19 = cgMedia.compass.minimap_codcaster_player_arrow_fullmap_bg;
+                  fVar26 = Dvar_GetFloat_Internal_DebugName
                                      (DVARFLT_compassMLGLargeMapInnerArrowOpacity,
                                       "compassMLGLargeMapInnerArrowOpacity");
                   LUI_Render_DrawQuadRotated
-                            ((LocalClientNum_t)this->_padding_,pLVar28,(float)(undefined4)local_140,
-                             (float)local_140._4_4_,fVar40 * local_1e8,fVar40 * local_1ec,fVar38,
-                             fVar38,fVar39,fVar39,local_1f4,(float)local_138._0_4_,
-                             (float)local_138._4_4_,fStack_130,fVar32 * fStack_12c,pGVar22,local_1d8
-                            );
-                  plVar24 = local_1d8;
-                  fVar33 = local_1d0;
-                  if (fVar38 < auVar37._0_4_) {
-                    fVar32 = auVar37._0_4_ * fVar30;
-                    local_128.v[3] = fVar32;
-                    uVar13 = CgMLGSpectator::GetSelectedClientNum(this_00);
-                    plVar24 = local_1d8;
-                    pGVar22 = cgMedia.compass.
+                            ((LocalClientNum_t)this->_padding_,element_00,
+                             (float)(undefined4)local_140,(float)local_140._4_4_,fVar31 * local_1e8,
+                             fVar31 * local_1ec,uMin,uMin,uMax,uMax,local_1f4,(float)local_138._0_4_
+                             ,(float)local_138._4_4_,fStack_130,fVar26 * fStack_12c,pGVar19,
+                             local_1d8);
+                  luaVM_00 = local_1d8;
+                  fVar27 = local_1d0;
+                  if (uMin < auVar30._0_4_) {
+                    fVar26 = auVar30._0_4_ * fVar24;
+                    local_128.v[3] = fVar26;
+                    uVar11 = CgMLGSpectator::GetSelectedClientNum(this_00);
+                    luaVM_00 = local_1d8;
+                    pGVar19 = cgMedia.compass.
                               minimap_codcaster_player_arrow_fullmap_border_bold_shooting;
-                    if (uVar26 != uVar13) {
-                      pGVar22 = cgMedia.compass.
+                    if (uVar21 != uVar11) {
+                      pGVar19 = cgMedia.compass.
                                 minimap_codcaster_player_arrow_fullmap_border_shooting;
                     }
                     LUI_Render_DrawQuadRotated
-                              ((LocalClientNum_t)this->_padding_,pLVar28,
+                              ((LocalClientNum_t)this->_padding_,element_00,
                                (float)(undefined4)local_140,(float)local_140._4_4_,
-                               fVar40 * local_1e8,fVar40 * local_1ec,fVar38,fVar38,fVar39,fVar39,
-                               local_1f4,(float)uVar36,(float)uVar35,(float)uVar34,fVar32,pGVar22,
-                               local_1d8);
-                    fVar33 = local_1d0;
+                               fVar31 * local_1e8,fVar31 * local_1ec,uMin,uMin,uMax,uMax,local_1f4,
+                               (float)red,(float)uVar29,(float)uVar28,fVar26,pGVar19,local_1d8);
+                    fVar27 = local_1d0;
                   }
                 }
-                pCVar16 = local_1b8;
-                lVar27 = local_1b0;
-                uVar26 = local_1e4;
-                fVar32 = local_1a0;
-                if (*(char *)((longlong)&pCVar15->_padding_ + 7) != '\0') {
+                pCVar14 = local_1b8;
+                lVar22 = local_1b0;
+                uVar21 = local_1e4;
+                fVar26 = local_1a0;
+                if (*(char *)((longlong)&pCVar13->_padding_ + 7) != '\0') {
                   piVar1 = (int *)(local_168._0_8_ + 0xc);
                   local_168 = colorWhite;
                   CgCompassSystem::DrawPlayerNumber
-                            ((CgCompassSystem *)this,pCVar2->ownerNum,(float)(undefined4)local_140,
+                            ((CgCompassSystem *)this,actor->ownerNum,(float)(undefined4)local_140,
                              (float)local_140._4_4_,local_1f4,*piVar1,false,local_1ef,&local_168,
-                             local_1b8,pLVar28,plVar24);
-                  lVar27 = local_1b0;
-                  uVar26 = local_1e4;
-                  fVar32 = local_1a0;
+                             local_1b8,element_00,luaVM_00);
+                  lVar22 = local_1b0;
+                  uVar21 = local_1e4;
+                  fVar26 = local_1a0;
                 }
               }
             }
           }
         }
         else {
-          iVar14._0_1_ = pcVar17->team;
-          iVar14._1_1_ = pcVar17->field_0xd;
-          iVar14._2_2_ = pcVar17->_padding_;
-          if (((iVar14 == 1) && (*(uint *)((longlong)&pCVar15->_padding_ + 4) != uVar26)) &&
-             (lVar27 != local_198)) {
-            bVar29 = uVar13 == uVar26;
+          iVar12._0_1_ = pcVar15->team;
+          iVar12._1_1_ = pcVar15->field_0xd;
+          iVar12._2_2_ = pcVar15->_padding_;
+          if (((iVar12 == 1) && (*(uint *)((longlong)&pCVar13->_padding_ + 4) != uVar21)) &&
+             (lVar22 != local_198)) {
+            bVar23 = uVar11 == uVar21;
             goto LAB_141e57e59;
           }
         }
 LAB_141e587dc:
-        local_1e4 = uVar26 + 1;
+        local_1e4 = uVar21 + 1;
         local_198 = local_198 + 1;
       } while ((int)local_1e4 < 0xf8);
     }
   }
-  pvVar20 = local_178;
-  for (lVar27 = 0xc; lVar27 != 0; lVar27 = lVar27 + -1) {
-    *(undefined1 *)pvVar20 = 0;
-    pvVar20 = (vec2_t *)((longlong)&(pvVar20->_s_1).x + 1);
+  pvVar18 = local_178;
+  for (lVar22 = 0xc; lVar22 != 0; lVar22 = lVar22 + -1) {
+    *(undefined1 *)pvVar18 = 0;
+    pvVar18 = (vec2_t *)((longlong)&(pvVar18->_s_1).x + 1);
   }
-  pvVar20 = &local_188;
-  for (lVar27 = 8; lVar27 != 0; lVar27 = lVar27 + -1) {
-    *(undefined1 *)pvVar20 = 0;
-    pvVar20 = (vec2_t *)((longlong)&(pvVar20->_s_1).x + 1);
+  pvVar18 = &local_188;
+  for (lVar22 = 8; lVar22 != 0; lVar22 = lVar22 + -1) {
+    *(undefined1 *)pvVar18 = 0;
+    pvVar18 = (vec2_t *)((longlong)&(pvVar18->_s_1).x + 1);
   }
-  pvVar20 = &local_180;
-  for (lVar27 = 8; lVar27 != 0; lVar27 = lVar27 + -1) {
-    *(undefined1 *)pvVar20 = 0;
-    pvVar20 = (vec2_t *)((longlong)pvVar20 + 1);
+  pvVar18 = &local_180;
+  for (lVar22 = 8; lVar22 != 0; lVar22 = lVar22 + -1) {
+    *(undefined1 *)pvVar18 = 0;
+    pvVar18 = (vec2_t *)((longlong)pvVar18 + 1);
   }
   return;
 }
@@ -8333,46 +8362,47 @@ LAB_141e587dc:
 
 void __thiscall
 CgCompassSystemMP::DrawObjectiveHolders
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,bool param_3,rectDef_s *param_4,
-          rectDef_s *param_5,float param_6,LUIElement *param_7,lua_State *param_8)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,bool largeMap,
+          rectDef_s *parentRect,rectDef_s *rect,float boundsRadius,LUIElement *element,
+          lua_State *luaVM)
 
 {
   byte bVar1;
   byte bVar2;
-  uint uVar3;
+  uint characterIndex;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  CompassType CVar6;
-  undefined8 uVar7;
-  LUIElement *pLVar8;
-  char cVar9;
-  bool bVar10;
+  CompassType CVar5;
+  undefined8 uVar6;
+  LUIElement *element_00;
+  char cVar7;
+  bool bVar8;
+  int iVar9;
+  int iVar10;
   int iVar11;
-  int iVar12;
-  int iVar13;
-  CgGlobalsMP *pCVar14;
-  characterInfo_t *pcVar15;
+  CgGlobalsMP *cgameGlob;
+  characterInfo_t *pcVar12;
   CgGlobalsSP *this_00;
-  ScreenPlacement *pSVar16;
-  GfxImage *pGVar17;
-  longlong lVar18;
-  vec3_t *pvVar19;
-  longlong *plVar20;
-  vec2_t *pvVar21;
-  longlong lVar22;
-  int *piVar23;
-  float fVar24;
-  float fVar25;
-  undefined4 uVar26;
-  float fVar27;
-  undefined4 uVar28;
-  undefined4 uVar29;
-  undefined4 uVar30;
-  float fVar31;
+  ScreenPlacement *scrPlace;
+  GfxImage *material;
+  longlong lVar13;
+  vec3_t *pvVar14;
+  longlong *plVar15;
+  vec2_t *pvVar16;
+  longlong lVar17;
+  int *piVar18;
+  float fVar19;
+  float fVar20;
+  undefined4 alpha;
+  float fVar21;
+  undefined4 blue;
+  undefined4 green;
+  undefined4 red;
+  float centerX;
   undefined1 in_ZMM13 [64];
-  undefined1 auVar32 [64];
-  float fVar33;
-  float fVar34;
+  undefined1 auVar22 [64];
+  float fVar23;
+  float uMin;
   undefined1 auStackY_298 [32];
   float local_204;
   float local_200;
@@ -8410,62 +8440,63 @@ CgCompassSystemMP::DrawObjectiveHolders
   local_160 = 0xfffffffffffffffe;
   local_c8 = in_ZMM13._0_16_;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_298;
-  local_1c8 = param_5;
-  local_188 = param_7;
-  local_1e8 = param_8;
-  local_1fc = param_3;
-  local_1f4 = param_1;
-  pCVar14 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (pCVar14->_padding_ == 0) {
+  local_1c8 = rect;
+  local_188 = element;
+  local_1e8 = luaVM;
+  local_1fc = largeMap;
+  local_1f4 = compassType;
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (cgameGlob->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xe68,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
   local_1b0 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-  pcVar15 = CgStatic::GetCharacterInfo(local_1b0,*(int *)((longlong)&pCVar14->_padding_ + 4));
-  if (pcVar15 == (characterInfo_t *)0x0) {
+  pcVar12 = CgStatic::GetCharacterInfo(local_1b0,*(int *)((longlong)&cgameGlob->_padding_ + 4));
+  if (pcVar12 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xe6c,
                        ASSERT_TYPE_ASSERT,"(localClientInfo)","%s");
   }
-  iVar11 = GetBombCarrierEntityNum((cg_t *)pCVar14);
-  iVar12 = GetFlagCarrierEntityNum((cg_t *)pCVar14,TEAM_AXIS);
-  iVar13 = GetFlagCarrierEntityNum((cg_t *)pCVar14,TEAM_ALLIES);
+  iVar9 = GetBombCarrierEntityNum((cg_t *)cgameGlob);
+  iVar10 = GetFlagCarrierEntityNum((cg_t *)cgameGlob,TEAM_AXIS);
+  iVar11 = GetFlagCarrierEntityNum((cg_t *)cgameGlob,TEAM_ALLIES);
   CgCompassSystem::GetCompassYaw
-            ((CgCompassSystem *)this,local_1f4,param_2,(cg_t *)pCVar14,&local_1e0,&local_100);
-  if (pcVar15->infoValid != 0) {
+            ((CgCompassSystem *)this,local_1f4,cropPartialMap,(cg_t *)cgameGlob,&local_1e0,
+             &local_100);
+  if (pcVar12->infoValid != 0) {
     CG_CompassCalcDimensions
-              (local_1f4,(cg_t *)pCVar14,param_4,local_1c8,&local_138.x,&local_138.y,&local_138.w,
-               &local_138.h);
-    fVar24 = local_138.w * 0.5 + local_138.x;
-    fVar25 = local_138.h * 0.5 + local_138.y;
-    local_1d4 = fVar24;
-    local_1d0 = fVar25;
-    GetEnemyCompassLightColor(this,&local_110,pCVar14);
+              (local_1f4,(cg_t *)cgameGlob,parentRect,local_1c8,&local_138.x,&local_138.y,
+               &local_138.w,&local_138.h);
+    fVar19 = local_138.w * 0.5 + local_138.x;
+    fVar20 = local_138.h * 0.5 + local_138.y;
+    local_1d4 = fVar19;
+    local_1d0 = fVar20;
+    GetEnemyCompassLightColor(this,&local_110,cgameGlob);
     ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
     CG_CalcPlayerPos((SecureVec3 *)&local_170[0]._s_1,(LocalClientNum_t)this->_padding_);
     local_1f0 = 0;
-    lVar22 = 0;
-    piVar23 = (int *)((longlong)&this->m_compassActors[0]._padding_ + 4);
-    local_1c0 = (longlong)iVar12;
-    local_1b8 = (longlong)iVar13;
-    local_1a0 = (longlong)iVar11;
+    lVar17 = 0;
+    piVar18 = (int *)((longlong)&this->m_compassActors[0]._padding_ + 4);
+    local_1c0 = (longlong)iVar10;
+    local_1b8 = (longlong)iVar11;
+    local_1a0 = (longlong)iVar9;
     do {
-      iVar11 = local_1f0;
-      uVar3 = piVar23[0x1b];
+      iVar9 = local_1f0;
+      characterIndex = piVar18[0x1b];
       this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(local_1b0->m_localClientNum);
       if (this_00 == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x19,
                            ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
-      cVar9 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
-      if (cVar9 == '\0') {
-        pcVar15 = CgGlobalsSP::GetCharacterInfo(this_00,uVar3);
+      cVar7 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
+      if (cVar7 == '\0') {
+        pcVar12 = CgGlobalsSP::GetCharacterInfo(this_00,characterIndex);
       }
       else {
         if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-            uVar3) {
+            characterIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0xc,ASSERT_TYPE_ASSERT,
@@ -8474,41 +8505,42 @@ CgCompassSystemMP::DrawObjectiveHolders
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar15 = (characterInfo_t *)
-                  ((longlong)(int)uVar3 * 0x39c8 +
+        pcVar12 = (characterInfo_t *)
+                  ((longlong)(int)characterIndex * 0x39c8 +
                   *(longlong *)
                    (this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
-      local_198._0_8_ = pcVar15;
-      if ((((local_1a0 == lVar22) || (local_1c0 == lVar22)) || (local_1b8 == lVar22)) &&
-         ((*(int *)&pcVar15->team - 1U < 2 &&
-          (*(int *)((longlong)&pCVar14->_padding_ + 4) != iVar11)))) {
-        iVar12 = *(int *)((longlong)&pCVar14->_padding_ + 4);
-        if (piVar23[0x17] <= iVar12) {
-          *(undefined1 *)((longlong)piVar23 + 0x76) = 0;
-          iVar12 = *(int *)((longlong)&pCVar14->_padding_ + 4);
+      local_198._0_8_ = pcVar12;
+      if ((((local_1a0 == lVar17) || (local_1c0 == lVar17)) || (local_1b8 == lVar17)) &&
+         ((*(int *)&pcVar12->team - 1U < 2 &&
+          (*(int *)((longlong)&cgameGlob->_padding_ + 4) != iVar9)))) {
+        iVar10 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+        if (piVar18[0x17] <= iVar10) {
+          *(undefined1 *)((longlong)piVar18 + 0x76) = 0;
+          iVar10 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
         }
-        iVar13 = *piVar23;
-        if (iVar12 < iVar13) {
-          *piVar23 = 0;
-          iVar12 = *(int *)((longlong)&pCVar14->_padding_ + 4);
-          iVar13 = 0;
+        iVar11 = *piVar18;
+        if (iVar10 < iVar11) {
+          *piVar18 = 0;
+          iVar10 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+          iVar11 = 0;
         }
-        if (iVar12 + -500 <= iVar13) {
-          IsActorWithinFadeTime(this,piVar23 + 0x18);
-          CompassActor_GetLastPosValue((CompassActor *)(piVar23 + -1),&local_180);
-          CVar6 = local_1f4;
+        if (iVar10 + -500 <= iVar11) {
+          IsActorWithinFadeTime(this,piVar18 + 0x18);
+          CompassActor_GetLastPosValue((CompassActor *)(piVar18 + -1),&local_180);
+          CVar5 = local_1f4;
           local_1a8 = (vec2_t)local_180._0_8_;
-          pvVar19 = &local_180;
-          for (lVar18 = 0xc; lVar18 != 0; lVar18 = lVar18 + -1) {
-            *(undefined1 *)pvVar19 = 0;
-            pvVar19 = (vec3_t *)((longlong)&(pvVar19->_s_1).x + 1);
+          pvVar14 = &local_180;
+          for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
+            *(undefined1 *)pvVar14 = 0;
+            pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
           }
-          bVar10 = CgCompassSystem::WorldPosToCompass
-                             ((CgCompassSystem *)this,local_1f4,param_2,&local_138,param_6,
-                              &local_100,local_170,&local_1a8,(vec2_t *)0x0,(vec2_t *)&local_158);
-          pdVar4 = DVARBOOL_compassClampIcons;
-          if (bVar10) {
+          bVar8 = CgCompassSystem::WorldPosToCompass
+                            ((CgCompassSystem *)this,local_1f4,cropPartialMap,&local_138,
+                             boundsRadius,&local_100,local_170,&local_1a8,(vec2_t *)0x0,
+                             (vec2_t *)&local_158);
+          pdVar3 = DVARBOOL_compassClampIcons;
+          if (bVar8) {
             if (DVARBOOL_compassClampIcons == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -8516,29 +8548,29 @@ CgCompassSystemMP::DrawObjectiveHolders
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARBOOL_compassClampIcons);
-            iVar11 = local_1f0;
-            if ((pdVar4->current).enabled == false) goto LAB_141e5fc90;
+            iVar9 = local_1f0;
+            if ((pdVar3->current).enabled == false) goto LAB_141e5fc90;
           }
-          CalcCompassFriendlySize(CVar6,&local_200,&local_204);
-          local_158._0_4_ = fVar24 + (float)(undefined4)local_158;
-          local_158._4_4_ = fVar25 + (float)local_158._4_4_;
+          CalcCompassFriendlySize(CVar5,&local_200,&local_204);
+          local_158._0_4_ = fVar19 + (float)(undefined4)local_158;
+          local_158._4_4_ = fVar20 + (float)local_158._4_4_;
           bVar1 = local_1c8->vertAlign;
           bVar2 = local_1c8->horzAlign;
-          pSVar16 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-          ScrPlace_ApplyRect(pSVar16,(float *)&local_158,(float *)((longlong)&local_158 + 4),
+          scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+          ScrPlace_ApplyRect(scrPlace,(float *)&local_158,(float *)((longlong)&local_158 + 4),
                              &local_200,&local_204,(uint)bVar2,(uint)bVar1);
-          GetActorFadeAmount(this,piVar23 + 0x18);
-          local_1f8 = AngleNormalize360(local_1e0 - (float)piVar23[1]);
-          CVar6 = local_1f4;
-          if ((((param_2) || (local_1f4 != COMPASS_TYPE_PARTIAL)) ||
-              (bVar10 = Dvar_GetBool_Internal_DebugName(DVARBOOL_compassRotation,"compassRotation"),
-              !bVar10)) && (cVar9 = (**(code **)(this->_padding_ + 0x28))(this), cVar9 != '\0')) {
-            fVar24 = (float)(**(code **)(this->_padding_ + 0x30))(this);
-            local_1f8 = local_1f8 - fVar24;
+          GetActorFadeAmount(this,piVar18 + 0x18);
+          local_1f8 = AngleNormalize360(local_1e0 - (float)piVar18[1]);
+          CVar5 = local_1f4;
+          if ((((cropPartialMap) || (local_1f4 != COMPASS_TYPE_PARTIAL)) ||
+              (bVar8 = Dvar_GetBool_Internal_DebugName(DVARBOOL_compassRotation,"compassRotation"),
+              !bVar8)) && (cVar7 = (**(code **)(this->_padding_ + 0x28))(this), cVar7 != '\0')) {
+            fVar19 = (float)(**(code **)(this->_padding_ + 0x30))(this);
+            local_1f8 = local_1f8 - fVar19;
           }
           CgCompassSystem::WorldYawToCompass
-                    ((CgCompassSystem *)this,CVar6,(cg_t *)pCVar14,local_1f8,&local_1f8);
-          pdVar4 = DVARFLT_compassPlayerObjectiveHolderOverallSize;
+                    ((CgCompassSystem *)this,CVar5,(cg_t *)cgameGlob,local_1f8,&local_1f8);
+          pdVar3 = DVARFLT_compassPlayerObjectiveHolderOverallSize;
           local_150 = CONCAT44(local_158._4_4_,(undefined4)local_158);
           if (DVARFLT_compassPlayerObjectiveHolderOverallSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8547,8 +8579,8 @@ CgCompassSystemMP::DrawObjectiveHolders
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassPlayerObjectiveHolderOverallSize);
-          pdVar5 = DVARFLT_compassPlayerObjectiveArrowRadius;
-          fVar24 = (pdVar4->current).value;
+          pdVar4 = DVARFLT_compassPlayerObjectiveArrowRadius;
+          fVar19 = (pdVar3->current).value;
           if (DVARFLT_compassPlayerObjectiveArrowRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -8556,8 +8588,8 @@ CgCompassSystemMP::DrawObjectiveHolders
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassPlayerObjectiveArrowRadius);
-          pdVar4 = DVARFLT_compassPlayerObjectiveHolderCicleSize;
-          fVar25 = (pdVar5->current).value * fVar24;
+          pdVar3 = DVARFLT_compassPlayerObjectiveHolderCicleSize;
+          fVar20 = (pdVar4->current).value * fVar19;
           if (DVARFLT_compassPlayerObjectiveHolderCicleSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -8565,8 +8597,8 @@ CgCompassSystemMP::DrawObjectiveHolders
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassPlayerObjectiveHolderCicleSize);
-          pdVar5 = DVARFLT_compassPlayerObjectiveHolderArrowSize;
-          fVar27 = (float)(pdVar4->current).integer;
+          pdVar4 = DVARFLT_compassPlayerObjectiveHolderArrowSize;
+          fVar21 = (float)(pdVar3->current).integer;
           if (DVARFLT_compassPlayerObjectiveHolderArrowSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -8574,9 +8606,9 @@ CgCompassSystemMP::DrawObjectiveHolders
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassPlayerObjectiveHolderArrowSize);
-          bVar10 = local_1fc;
-          pdVar4 = DVARFLT_compassIconMLGSpectatorScale;
-          fVar33 = (float)(pdVar5->current).integer;
+          bVar8 = local_1fc;
+          pdVar3 = DVARFLT_compassIconMLGSpectatorScale;
+          fVar23 = (float)(pdVar4->current).integer;
           if (local_1fc != false) {
             if (DVARFLT_compassIconMLGSpectatorScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8585,17 +8617,8 @@ CgCompassSystemMP::DrawObjectiveHolders
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARFLT_compassIconMLGSpectatorScale);
-            pdVar5 = DVARFLT_compassIconMLGSpectatorScale;
-            fVar25 = fVar25 * (pdVar4->current).value;
-            if (DVARFLT_compassIconMLGSpectatorScale == (dvar_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-              CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
-                                 ASSERT_TYPE_ASSERT,"(dvar)",
-                                 "%s\n\tDvar %s accessed after deregistration");
-            }
-            Dvar_CheckFrontendServerThread(DVARFLT_compassIconMLGSpectatorScale);
             pdVar4 = DVARFLT_compassIconMLGSpectatorScale;
-            local_200 = local_200 * (pdVar5->current).value;
+            fVar20 = fVar20 * (pdVar3->current).value;
             if (DVARFLT_compassIconMLGSpectatorScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -8603,115 +8626,124 @@ CgCompassSystemMP::DrawObjectiveHolders
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARFLT_compassIconMLGSpectatorScale);
-            local_204 = local_204 * (pdVar4->current).value;
+            pdVar3 = DVARFLT_compassIconMLGSpectatorScale;
+            local_200 = local_200 * (pdVar4->current).value;
+            if (DVARFLT_compassIconMLGSpectatorScale == (dvar_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+              CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
+                                 ASSERT_TYPE_ASSERT,"(dvar)",
+                                 "%s\n\tDvar %s accessed after deregistration");
+            }
+            Dvar_CheckFrontendServerThread(DVARFLT_compassIconMLGSpectatorScale);
+            local_204 = local_204 * (pdVar3->current).value;
           }
           FastSinCos(local_1f8 * 0.017453292,&local_1dc,&local_1d8);
-          fVar31 = fVar25 * local_1dc * (float)vidConfig.displayHeight * 0.0009259259 +
-                   (float)local_150;
-          fVar25 = fVar25 * local_1d8 * (float)vidConfig.displayHeight * -0.0009259259 +
+          centerX = fVar20 * local_1dc * (float)vidConfig.displayHeight * 0.0009259259 +
+                    (float)local_150;
+          fVar20 = fVar20 * local_1d8 * (float)vidConfig.displayHeight * -0.0009259259 +
                    local_150._4_4_;
-          local_150 = CONCAT44(fVar25,fVar31);
-          auVar32 = ZEXT1664((undefined1  [16])colorWhite);
-          uVar7 = local_198._0_8_;
+          local_150 = CONCAT44(fVar20,centerX);
+          auVar22 = ZEXT1664((undefined1  [16])colorWhite);
+          uVar6 = local_198._0_8_;
           if (*(int *)(local_198._0_8_ + 0xc) == 1) {
-            uVar26 = enemyColors[0].v[3];
-            uVar28 = enemyColors[0].v[2];
-            uVar29 = enemyColors[0].v[1];
-            uVar30 = enemyColors[0].v[0];
+            alpha = enemyColors[0].v[3];
+            blue = enemyColors[0].v[2];
+            green = enemyColors[0].v[1];
+            red = enemyColors[0].v[0];
             if ((this->m_isUsingCustomCodCasterEnemyColor != false) &&
-               (*(char *)((longlong)&pCVar14->_padding_ + 7) != '\0')) {
-              uVar26 = enemyColors[1].v[3];
-              uVar28 = enemyColors[1].v[2];
-              uVar29 = enemyColors[1].v[1];
-              uVar30 = enemyColors[1].v[0];
+               (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+              alpha = enemyColors[1].v[3];
+              blue = enemyColors[1].v[2];
+              green = enemyColors[1].v[1];
+              red = enemyColors[1].v[0];
             }
-            GetEnemyCompassLightColor(this,&local_110,pCVar14);
-            if (local_1c0 == lVar22) {
+            GetEnemyCompassLightColor(this,&local_110,cgameGlob);
+            if (local_1c0 == lVar17) {
 LAB_141e5f8f5:
-              GetFriendlyCompassColor(this,&local_148,pCVar14);
-              GetFriendlyCompassSecondaryColor(this,&local_120,pCVar14);
+              GetFriendlyCompassColor(this,&local_148,cgameGlob);
+              GetFriendlyCompassSecondaryColor(this,&local_120,cgameGlob);
             }
             else {
-              GetEnemyCompassColor(this,&local_148,pCVar14);
-              GetEnemyCompassSecondaryColor(this,&local_120,pCVar14);
+              GetEnemyCompassColor(this,&local_148,cgameGlob);
+              GetEnemyCompassSecondaryColor(this,&local_120,cgameGlob);
             }
           }
           else {
-            uVar26 = friendlyColors[0].v[3];
-            uVar28 = friendlyColors[0].v[2];
-            uVar29 = friendlyColors[0].v[1];
-            uVar30 = friendlyColors[0].v[0];
+            alpha = friendlyColors[0].v[3];
+            blue = friendlyColors[0].v[2];
+            green = friendlyColors[0].v[1];
+            red = friendlyColors[0].v[0];
             if ((this->m_isUsingCustomCodCasterFriendlyColor != false) &&
-               (*(char *)((longlong)&pCVar14->_padding_ + 7) != '\0')) {
-              uVar26 = friendlyColors[1].v[3];
-              uVar28 = friendlyColors[1].v[2];
-              uVar29 = friendlyColors[1].v[1];
-              uVar30 = friendlyColors[1].v[0];
+               (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+              alpha = friendlyColors[1].v[3];
+              blue = friendlyColors[1].v[2];
+              green = friendlyColors[1].v[1];
+              red = friendlyColors[1].v[0];
             }
-            GetFriendlyCompassLightColor(this,&local_110,pCVar14);
-            if (local_1b8 != lVar22) goto LAB_141e5f8f5;
-            GetEnemyCompassColor(this,&local_148,pCVar14);
-            GetEnemyCompassSecondaryColor(this,&local_120,pCVar14);
+            GetFriendlyCompassLightColor(this,&local_110,cgameGlob);
+            if (local_1b8 != lVar17) goto LAB_141e5f8f5;
+            GetEnemyCompassColor(this,&local_148,cgameGlob);
+            GetEnemyCompassSecondaryColor(this,&local_120,cgameGlob);
           }
-          pLVar8 = local_188;
+          element_00 = local_188;
           LUI_Render_DrawQuadRotated
                     ((LocalClientNum_t)this->_padding_,local_188,(float)(undefined4)local_158,
-                     (float)local_158._4_4_,fVar24 * local_200 * fVar27,fVar24 * local_204 * fVar27,
+                     (float)local_158._4_4_,fVar19 * local_200 * fVar21,fVar19 * local_204 * fVar21,
                      0.0,0.0,1.0,1.0,0.0,local_148.v[0],local_148.v[1],local_148.v[2],local_148.v[3]
                      ,cgMedia.compass.minimap_codcaster_objective_circle_bg,local_1e8);
           LUI_Render_DrawQuadRotated
-                    ((LocalClientNum_t)this->_padding_,pLVar8,(float)(undefined4)local_158,
-                     (float)local_158._4_4_,fVar24 * local_200 * fVar27,fVar24 * local_204 * fVar27,
+                    ((LocalClientNum_t)this->_padding_,element_00,(float)(undefined4)local_158,
+                     (float)local_158._4_4_,fVar19 * local_200 * fVar21,fVar19 * local_204 * fVar21,
                      0.0,0.0,1.0,1.0,0.0,1.0,1.0,1.0,1.0,
                      cgMedia.compass.minimap_codcaster_objective_circle_outline,local_1e8);
-          pGVar17 = GetObjectiveImage(this);
-          fVar34 = 0.0;
+          material = GetObjectiveImage(this);
+          uMin = 0.0;
           LUI_Render_DrawQuadRotated
-                    ((LocalClientNum_t)this->_padding_,pLVar8,(float)(undefined4)local_158,
-                     (float)local_158._4_4_,fVar24 * local_200 * fVar27,fVar24 * local_204 * fVar27,
-                     0.0,0.0,1.0,1.0,0.0,local_120.v[0],local_120.v[1],local_120.v[2],1.0,pGVar17,
+                    ((LocalClientNum_t)this->_padding_,element_00,(float)(undefined4)local_158,
+                     (float)local_158._4_4_,fVar19 * local_200 * fVar21,fVar19 * local_204 * fVar21,
+                     0.0,0.0,1.0,1.0,0.0,local_120.v[0],local_120.v[1],local_120.v[2],1.0,material,
                      local_1e8);
-          fVar27 = 1.0;
+          fVar21 = 1.0;
           LUI_Render_DrawQuadRotated
-                    ((LocalClientNum_t)this->_padding_,pLVar8,fVar31,fVar25,
-                     fVar24 * local_200 * fVar33,fVar24 * local_204 * fVar33,fVar34,fVar34,1.0,1.0,
-                     local_1f8,(float)uVar30,(float)uVar29,(float)uVar28,(float)uVar26,
+                    ((LocalClientNum_t)this->_padding_,element_00,centerX,fVar20,
+                     fVar19 * local_200 * fVar23,fVar19 * local_204 * fVar23,uMin,uMin,1.0,1.0,
+                     local_1f8,(float)red,(float)green,(float)blue,(float)alpha,
                      cgMedia.compass.minimap_codcaster_objective_arrow_bg,local_1e8);
           LUI_Render_DrawQuadRotated
-                    ((LocalClientNum_t)this->_padding_,pLVar8,fVar31,fVar25,
-                     fVar24 * local_200 * fVar33,fVar24 * local_204 * fVar33,fVar34,fVar34,fVar27,
-                     fVar27,local_1f8,local_110.v[0],local_110.v[1],local_110.v[2],local_110.v[3],
+                    ((LocalClientNum_t)this->_padding_,element_00,centerX,fVar20,
+                     fVar19 * local_200 * fVar23,fVar19 * local_204 * fVar23,uMin,uMin,fVar21,fVar21
+                     ,local_1f8,local_110.v[0],local_110.v[1],local_110.v[2],local_110.v[3],
                      cgMedia.compass.minimap_codcaster_objective_arrow_outline,local_1e8);
-          local_198 = auVar32._0_16_;
+          local_198 = auVar22._0_16_;
           CgCompassSystem::DrawPlayerNumber
-                    ((CgCompassSystem *)this,piVar23[0x1b],(float)(undefined4)local_158,
-                     (float)local_158._4_4_,fVar34,*(int *)(uVar7 + 0xc),true,bVar10,&local_198,
-                     local_1b0,pLVar8,local_1e8);
-          iVar11 = local_1f0;
-          fVar24 = local_1d4;
-          fVar25 = local_1d0;
+                    ((CgCompassSystem *)this,piVar18[0x1b],(float)(undefined4)local_158,
+                     (float)local_158._4_4_,uMin,*(int *)(uVar6 + 0xc),true,bVar8,&local_198,
+                     local_1b0,element_00,local_1e8);
+          iVar9 = local_1f0;
+          fVar19 = local_1d4;
+          fVar20 = local_1d0;
         }
       }
 LAB_141e5fc90:
-      local_1f0 = iVar11 + 1;
-      lVar22 = lVar22 + 1;
-      piVar23 = piVar23 + 0x22;
-    } while (lVar22 < 0xf8);
+      local_1f0 = iVar9 + 1;
+      lVar17 = lVar17 + 1;
+      piVar18 = piVar18 + 0x22;
+    } while (lVar17 < 0xf8);
   }
-  pvVar21 = local_170;
-  for (lVar22 = 0xc; lVar22 != 0; lVar22 = lVar22 + -1) {
-    *(undefined1 *)pvVar21 = 0;
-    pvVar21 = (vec2_t *)((longlong)pvVar21 + 1);
+  pvVar16 = local_170;
+  for (lVar17 = 0xc; lVar17 != 0; lVar17 = lVar17 + -1) {
+    *(undefined1 *)pvVar16 = 0;
+    pvVar16 = (vec2_t *)((longlong)pvVar16 + 1);
   }
-  plVar20 = &local_1a0;
-  for (lVar22 = 8; lVar22 != 0; lVar22 = lVar22 + -1) {
-    *(undefined1 *)plVar20 = 0;
-    plVar20 = (longlong *)((longlong)plVar20 + 1);
+  plVar15 = &local_1a0;
+  for (lVar17 = 8; lVar17 != 0; lVar17 = lVar17 + -1) {
+    *(undefined1 *)plVar15 = 0;
+    plVar15 = (longlong *)((longlong)plVar15 + 1);
   }
-  pvVar21 = &local_1a8;
-  for (lVar22 = 8; lVar22 != 0; lVar22 = lVar22 + -1) {
-    *(undefined1 *)pvVar21 = 0;
-    pvVar21 = (vec2_t *)((longlong)&(pvVar21->_s_1).x + 1);
+  pvVar16 = &local_1a8;
+  for (lVar17 = 8; lVar17 != 0; lVar17 = lVar17 + -1) {
+    *(undefined1 *)pvVar16 = 0;
+    pvVar16 = (vec2_t *)((longlong)&(pvVar16->_s_1).x + 1);
   }
   return;
 }
@@ -8753,21 +8785,22 @@ LAB_141e5fc90:
 
 void __thiscall
 CgCompassSystemMP::DrawPlayerMP
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,bool param_3,rectDef_s *param_4,
-          rectDef_s *param_5,float param_6,vec4_t *param_7,LUIElement *param_8,lua_State *param_9)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,bool largeMap,
+          rectDef_s *parentRect,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element
+          ,lua_State *luaVM)
 
 {
-  undefined1 uVar1;
-  bool bVar2;
+  undefined1 team;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  cg_t *pcVar5;
-  CgGlobalsMP *pCVar6;
-  CgHandler *pCVar7;
-  CgStatic *pCVar8;
-  characterInfo_t *pcVar9;
-  CgGlobalsMP *pCVar10;
-  float fVar11;
+  cg_t *cgameGlob;
+  CgGlobalsMP *cgameGlob_00;
+  CgHandler *handler;
+  CgStatic *pCVar4;
+  characterInfo_t *pcVar5;
+  CgGlobalsMP *objectiveIcon;
+  float fVar6;
   undefined1 auStackY_178 [32];
   bool local_e8;
   vec4_t local_b8;
@@ -8778,60 +8811,61 @@ CgCompassSystemMP::DrawPlayerMP
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_178;
-  pcVar5 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  pCVar10 = (CgGlobalsMP *)0x0;
+  cgameGlob = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  objectiveIcon = (CgGlobalsMP *)0x0;
   local_e8 = false;
-  pCVar6 = pCVar10;
+  cgameGlob_00 = objectiveIcon;
   if (cg_t::ms_allocatedType == GLOB_TYPE_MP) {
-    pCVar6 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+    cgameGlob_00 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   }
-  pCVar7 = CgHandler::getHandler((LocalClientNum_t)this->_padding_);
-  bVar2 = BG_IsGameTypeQuick_BR((BgHandler *)pCVar7);
-  if (bVar2) {
-    fVar11 = 1.0;
+  handler = CgHandler::getHandler((LocalClientNum_t)this->_padding_);
+  bVar1 = BG_IsGameTypeQuick_BR((BgHandler *)handler);
+  if (bVar1) {
+    fVar6 = 1.0;
   }
   else {
-    fVar11 = CgCompassSystem::GetIconFadeAlpha
-                       ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,param_1);
+    fVar6 = CgCompassSystem::GetIconFadeAlpha
+                      ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,compassType);
   }
-  if ((fVar11 * param_7->v[3] != 0.0) &&
-     (bVar2 = CG_Players_IsPlayerIconHidden
-                        ((LocalClientNum_t)this->_padding_,(pcVar5->predictedPlayerState).clientNum)
-     , !bVar2)) {
-    local_98._0_8_ = *(undefined8 *)param_7;
-    local_98._8_8_ = *(undefined8 *)(param_7->v + 2);
+  if ((fVar6 * color->v[3] != 0.0) &&
+     (bVar1 = CG_Players_IsPlayerIconHidden
+                        ((LocalClientNum_t)this->_padding_,
+                         (cgameGlob->predictedPlayerState).clientNum), !bVar1)) {
+    local_98._0_8_ = *(undefined8 *)color;
+    local_98._8_8_ = *(undefined8 *)(color->v + 2);
     (**(code **)(this->_padding_ + 0x68))(this,&local_98);
     local_b8._0_8_ = local_98._0_8_;
     local_b8._8_8_ = local_98._8_8_;
-    pCVar8 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-    pcVar9 = CgStatic::GetCharacterInfo(pCVar8,(pcVar5->predictedPlayerState).clientNum);
-    iVar3 = GetBombCarrierEntityNum((cg_t *)pCVar6);
-    uVar1 = pcVar9->team;
-    iVar4 = GetFlagCarrierEntityNum(pcVar5,uVar1);
-    if (((*(char *)((longlong)&pCVar6->_padding_ + 7) != '\0') &&
-        ((iVar3 != -1 && (iVar3 == (pcVar5->predictedPlayerState).clientNum)))) ||
-       (iVar4 == (pcVar5->predictedPlayerState).clientNum)) {
+    pCVar4 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
+    pcVar5 = CgStatic::GetCharacterInfo(pCVar4,(cgameGlob->predictedPlayerState).clientNum);
+    iVar2 = GetBombCarrierEntityNum((cg_t *)cgameGlob_00);
+    team = pcVar5->team;
+    iVar3 = GetFlagCarrierEntityNum(cgameGlob,team);
+    if (((*(char *)((longlong)&cgameGlob_00->_padding_ + 7) != '\0') &&
+        ((iVar2 != -1 && (iVar2 == (cgameGlob->predictedPlayerState).clientNum)))) ||
+       (iVar3 == (cgameGlob->predictedPlayerState).clientNum)) {
       local_e8 = true;
     }
-    pCVar8 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-    pcVar9 = CgStatic::GetCharacterInfo(pCVar8,(pcVar5->predictedPlayerState).clientNum);
-    if (pcVar9 == (characterInfo_t *)0x0) {
+    pCVar4 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
+    pcVar5 = CgStatic::GetCharacterInfo(pCVar4,(cgameGlob->predictedPlayerState).clientNum);
+    if (pcVar5 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xf43,
                          ASSERT_TYPE_ASSERT,"(localClientInfo)","%s");
     }
-    iVar3 = (pcVar5->predictedPlayerState).clientNum;
-    fVar11 = GetActorFadeAmount(this,&this->m_compassActors[iVar3].beginFadeTime);
-    if (*(char *)((longlong)&pCVar6->_padding_ + 7) != '\0') {
-      if (*(int *)((longlong)&this->m_compassActors[iVar3]._padding_ + 4) < pcVar5->time + -500) {
+    iVar2 = (cgameGlob->predictedPlayerState).clientNum;
+    fVar6 = GetActorFadeAmount(this,&this->m_compassActors[iVar2].beginFadeTime);
+    if (*(char *)((longlong)&cgameGlob_00->_padding_ + 7) != '\0') {
+      if (*(int *)((longlong)&this->m_compassActors[iVar2]._padding_ + 4) < cgameGlob->time + -500)
+      {
         return;
       }
       local_78 = colorWhite;
-      iVar3._0_1_ = pcVar9->team;
-      iVar3._1_1_ = pcVar9->field_0xd;
-      iVar3._2_2_ = pcVar9->_padding_;
-      if (iVar3 == 2) {
-        GetFriendlyCompassColor(this,&local_98,pCVar6);
+      iVar2._0_1_ = pcVar5->team;
+      iVar2._1_1_ = pcVar5->field_0xd;
+      iVar2._2_2_ = pcVar5->_padding_;
+      if (iVar2 == 2) {
+        GetFriendlyCompassColor(this,&local_98,cgameGlob_00);
         local_88.v[0] = local_98.v[0];
         local_88.v[2] = local_98.v[2];
         local_88.v[1] = local_98.v[1];
@@ -8843,18 +8877,18 @@ CgCompassSystemMP::DrawPlayerMP
           local_a8.v[0] = 1.0;
         }
         else {
-          GetFriendlyCompassSecondaryColor(this,&local_b8,pCVar6);
+          GetFriendlyCompassSecondaryColor(this,&local_b8,cgameGlob_00);
           local_a8.v[0] = local_b8.v[0];
           local_a8.v[2] = local_b8.v[2];
         }
         local_a8.v[1] = local_b8.v[1];
-        if (iVar4 == (pcVar5->predictedPlayerState).clientNum) {
-          GetEnemyCompassColor(this,&local_88,pCVar6);
-          GetEnemyCompassSecondaryColor(this,&local_a8,pCVar6);
+        if (iVar3 == (cgameGlob->predictedPlayerState).clientNum) {
+          GetEnemyCompassColor(this,&local_88,cgameGlob_00);
+          GetEnemyCompassSecondaryColor(this,&local_a8,cgameGlob_00);
         }
       }
       else {
-        GetEnemyCompassColor(this,&local_98,pCVar6);
+        GetEnemyCompassColor(this,&local_98,cgameGlob_00);
         local_88.v[0] = local_98.v[0];
         local_88.v[2] = local_98.v[2];
         local_88.v[1] = local_98.v[1];
@@ -8866,22 +8900,22 @@ CgCompassSystemMP::DrawPlayerMP
           local_a8.v[0] = 1.0;
         }
         else {
-          GetEnemyCompassSecondaryColor(this,&local_b8,pCVar6);
+          GetEnemyCompassSecondaryColor(this,&local_b8,cgameGlob_00);
           local_a8.v[0] = local_b8.v[0];
           local_a8.v[2] = local_b8.v[2];
         }
         local_a8.v[1] = local_b8.v[1];
-        if (iVar4 == (pcVar5->predictedPlayerState).clientNum) {
-          GetFriendlyCompassColor(this,&local_88,pCVar6);
-          GetFriendlyCompassSecondaryColor(this,&local_a8,pCVar6);
+        if (iVar3 == (cgameGlob->predictedPlayerState).clientNum) {
+          GetFriendlyCompassColor(this,&local_88,cgameGlob_00);
+          GetFriendlyCompassSecondaryColor(this,&local_a8,cgameGlob_00);
         }
       }
-      pCVar10 = (CgGlobalsMP *)GetObjectiveImage(this);
+      objectiveIcon = (CgGlobalsMP *)GetObjectiveImage(this);
     }
     CgCompassSystem::DrawPlayer
-              ((CgCompassSystem *)this,param_1,param_2,param_3,local_e8,(GfxImage *)pCVar10,param_4,
-               param_5,param_6,&local_98,&local_b8,&local_88,&local_a8,&local_78,fVar11,param_8,
-               param_9);
+              ((CgCompassSystem *)this,compassType,cropPartialMap,largeMap,local_e8,
+               (GfxImage *)objectiveIcon,parentRect,rect,boundsRadius,&local_98,&local_b8,&local_88,
+               &local_a8,&local_78,fVar6,element,luaVM);
   }
                     /* WARNING: Read-only address (ram,0x00014468da78) is written */
   return;
@@ -8920,21 +8954,21 @@ CgCompassSystemMP::DrawPlayerMP
 
 void __thiscall
 CgCompassSystemMP::DrawMinimapPlayerPing
-          (CgCompassSystemMP *this,MinimapOptions *param_1,rectDef_s *param_2,rectDef_s *param_3,
-          vec4_t *param_4,LUIElement *param_5,lua_State *param_6)
+          (CgCompassSystemMP *this,MinimapOptions *minimapOptions,rectDef_s *parentRect,
+          rectDef_s *rect,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   undefined1 auVar3 [16];
-  GfxImage *pGVar4;
+  GfxImage *material;
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  CgGlobalsMP *pCVar8;
-  longlong lVar9;
-  SecureVec3_u_0 *pSVar10;
-  float fVar11;
+  bool bVar6;
+  CgGlobalsMP *pCVar7;
+  longlong lVar8;
+  SecureVec3_u_0 *pSVar9;
+  float fVar10;
   undefined1 auStackY_138 [32];
   float local_d8;
   float local_d4;
@@ -8948,20 +8982,20 @@ CgCompassSystemMP::DrawMinimapPlayerPing
   
   local_b8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1->drawPlayerPingCircle != false) {
-    local_d0 = param_3;
+  if (minimapOptions->drawPlayerPingCircle != false) {
+    local_d0 = rect;
     CG_CalcPlayerPos((SecureVec3 *)&local_c8._s_0,(LocalClientNum_t)this->_padding_);
-    pCVar8 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-    pdVar5 = DVARINT_minimapPlayerCirclePingDuration;
+    pCVar7 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+    pdVar4 = DVARINT_minimapPlayerCirclePingDuration;
     if (DVARINT_minimapPlayerCirclePingDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_minimapPlayerCirclePingDuration);
-    pdVar6 = DCONST_DVARINT_minimapPlayerCirclePinRepeatCount;
-    iVar1 = (pdVar5->current).integer;
-    if (param_1->isMapInitialized != false) {
+    pdVar5 = DCONST_DVARINT_minimapPlayerCirclePinRepeatCount;
+    iVar1 = (pdVar4->current).integer;
+    if (minimapOptions->isMapInitialized != false) {
       if (DCONST_DVARINT_minimapPlayerCirclePinRepeatCount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -8969,31 +9003,31 @@ CgCompassSystemMP::DrawMinimapPlayerPing
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_minimapPlayerCirclePinRepeatCount);
-      this->m_playerPingRepeatCount = (pdVar6->current).integer;
-      this->m_playerPingStartTime = iVar1 - *(int *)((longlong)&pCVar8->_padding_ + 4);
-      param_1->isMapInitialized = false;
+      this->m_playerPingRepeatCount = (pdVar5->current).integer;
+      this->m_playerPingStartTime = iVar1 - *(int *)((longlong)&pCVar7->_padding_ + 4);
+      minimapOptions->isMapInitialized = false;
     }
-    iVar2 = *(int *)((longlong)&pCVar8->_padding_ + 4);
+    iVar2 = *(int *)((longlong)&pCVar7->_padding_ + 4);
     if (iVar1 < iVar2 - this->m_playerPingStartTime) {
       this->m_playerPingStartTime = iVar2;
       if (-1 < this->m_playerPingRepeatCount) {
         this->m_playerPingRepeatCount = this->m_playerPingRepeatCount + -1;
       }
     }
-    pdVar5 = DCONST_DVARINT_minimapPlayerCirclePinRepeatCount;
+    pdVar4 = DCONST_DVARINT_minimapPlayerCirclePinRepeatCount;
     if (DCONST_DVARINT_minimapPlayerCirclePinRepeatCount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_minimapPlayerCirclePinRepeatCount);
-    if (((pdVar5->current).integer == -1) || (-1 < this->m_playerPingRepeatCount)) {
+    if (((pdVar4->current).integer == -1) || (-1 < this->m_playerPingRepeatCount)) {
       local_d8 = 0.0;
       local_d4 = 0.0;
       CgCompassSystem::GetPlayerDrawSize
-                ((CgCompassSystem *)this,param_1->compassType,param_1->largeMap,&local_d4,&local_d8)
-      ;
-      pdVar5 = DVARFLT_minimapPlayerCirclePingRadius;
+                ((CgCompassSystem *)this,minimapOptions->compassType,minimapOptions->largeMap,
+                 &local_d4,&local_d8);
+      pdVar4 = DVARFLT_minimapPlayerCirclePingRadius;
       auVar3 = vcmpss_avx(ZEXT416((uint)local_d8),ZEXT416((uint)local_d4),1);
       auVar3 = vblendvps_avx(ZEXT416((uint)local_d8),ZEXT416((uint)local_d4),auVar3);
       local_b0.v[0] = (float)auVar3._0_4_;
@@ -9004,25 +9038,26 @@ CgCompassSystemMP::DrawMinimapPlayerPing
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_minimapPlayerCirclePingRadius);
-      pGVar4 = cgMedia.compassping_portable_radar_sweep;
-      fVar11 = (float)(*(int *)((longlong)&pCVar8->_padding_ + 4) - this->m_playerPingStartTime) /
+      material = cgMedia.compassping_portable_radar_sweep;
+      fVar10 = (float)(*(int *)((longlong)&pCVar7->_padding_ + 4) - this->m_playerPingStartTime) /
                (float)iVar1;
-      bVar7 = CalculateAreaMarker(this,param_1->compassType,param_1->cropPartialMap,param_2,local_d0
-                                  ,param_1->boundsRadius,(vec2_t)local_c8._0_8_,
-                                  (1.0 - fVar11 * fVar11 * fVar11) *
-                                  (((pdVar5->current).value + local_b0.v[0]) /
+      bVar6 = CalculateAreaMarker(this,minimapOptions->compassType,minimapOptions->cropPartialMap,
+                                  parentRect,local_d0,minimapOptions->boundsRadius,
+                                  (vec2_t)local_c8._0_8_,
+                                  (1.0 - fVar10 * fVar10 * fVar10) *
+                                  (((pdVar4->current).value + local_b0.v[0]) /
                                   this->m_uiWorldToScreenScale),false,local_a8,&local_b0,&local_98);
-      if (bVar7) {
+      if (bVar6) {
         LUI_Render_DrawImage
-                  ((LocalClientNum_t)this->_padding_,param_5,param_6,&local_98,
+                  ((LocalClientNum_t)this->_padding_,element,luaVM,&local_98,
                    (float)local_a8[0]._0_4_,(float)local_a8[0]._4_4_,local_b0.v[0],local_b0.v[1],
-                   &colorWhite,pGVar4);
+                   &colorWhite,material);
       }
     }
-    pSVar10 = &local_c8;
-    for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-      *(undefined1 *)pSVar10 = 0;
-      pSVar10 = (SecureVec3_u_0 *)((longlong)&(pSVar10->_s_0).x + 1);
+    pSVar9 = &local_c8;
+    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+      *(undefined1 *)pSVar9 = 0;
+      pSVar9 = (SecureVec3_u_0 *)((longlong)&(pSVar9->_s_0).x + 1);
     }
   }
   return;
@@ -9068,47 +9103,47 @@ CgCompassSystemMP::DrawMinimapPlayerPing
 
 void __thiscall
 CgCompassSystemMP::DrawTurrets
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,vec4_t *param_6,LUIElement *param_7,lua_State *param_8)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
-  CompassTurretMP *pCVar1;
+  CompassTurretMP *turretInfo;
+  byte bVar1;
   byte bVar2;
-  byte bVar3;
-  int iVar4;
-  uint uVar5;
+  int iVar3;
+  uint uVar4;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
+  dvar_t *pdVar7;
   dvar_t *pdVar8;
-  dvar_t *pdVar9;
-  LUIElement *pLVar10;
-  lua_State *plVar11;
-  bool bVar12;
-  char cVar13;
-  int iVar14;
-  CgGlobalsMP *pCVar15;
+  LUIElement *element_00;
+  lua_State *luaVM_00;
+  bool bVar9;
+  char cVar10;
+  int iVar11;
+  CgGlobalsMP *cgameGlob;
   CgStatic *this_00;
-  characterInfo_t *pcVar16;
-  centity_t *pcVar17;
-  longlong lVar18;
-  ScreenPlacement *pSVar19;
-  GfxImage **ppGVar20;
-  ulonglong uVar21;
-  vec2_t *pvVar22;
+  characterInfo_t *pcVar12;
+  centity_t *pcVar13;
+  longlong lVar14;
+  ScreenPlacement *scrPlace;
+  GfxImage **ppGVar15;
+  ulonglong uVar16;
+  vec2_t *pvVar17;
+  float fVar18;
+  float fVar19;
+  undefined4 red;
+  undefined4 green;
+  undefined4 blue;
+  float fVar20;
+  undefined1 in_ZMM9 [64];
+  undefined1 auVar21 [64];
+  float uMin;
+  undefined1 auVar22 [64];
+  float uMax;
   float fVar23;
   float fVar24;
-  undefined4 uVar25;
-  undefined4 uVar26;
-  undefined4 uVar27;
-  float fVar28;
-  undefined1 in_ZMM9 [64];
-  undefined1 auVar29 [64];
-  float fVar30;
-  undefined1 auVar31 [64];
-  float fVar32;
-  float fVar33;
-  float fVar34;
-  float fVar35;
+  float fVar25;
   undefined1 auStackY_248 [32];
   float local_1b8;
   bool local_1b4;
@@ -9140,90 +9175,91 @@ CgCompassSystemMP::DrawTurrets
   local_138 = 0xfffffffffffffffe;
   local_88 = in_ZMM9._0_16_;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_248;
-  local_150 = param_4;
-  local_1a0 = param_7;
-  local_198 = param_8;
-  local_1b4 = param_2;
-  local_1ac = param_1;
-  if (param_3 == (rectDef_s *)0x0) {
+  local_150 = rect;
+  local_1a0 = element;
+  local_198 = luaVM;
+  local_1b4 = cropPartialMap;
+  local_1ac = compassType;
+  if (parentRect == (rectDef_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xfca,
                        ASSERT_TYPE_ASSERT,"(parentRect)","%s");
   }
-  if (param_4 == (rectDef_s *)0x0) {
+  if (rect == (rectDef_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xfcb,
                        ASSERT_TYPE_ASSERT,"(rect)","%s");
   }
-  pCVar15 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  local_168 = pCVar15;
-  if (pCVar15 == (CgGlobalsMP *)0x0) {
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  local_168 = cgameGlob;
+  if (cgameGlob == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xfce,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (pCVar15->_padding_ == 0) {
+  if (cgameGlob->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xfcf,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
   this_00 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-  pcVar16 = CgStatic::GetCharacterInfo(this_00,*(int *)((longlong)&pCVar15->_padding_ + 4));
-  if (pcVar16 == (characterInfo_t *)0x0) {
+  pcVar12 = CgStatic::GetCharacterInfo(this_00,*(int *)((longlong)&cgameGlob->_padding_ + 4));
+  if (pcVar12 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0xfd4,
                        ASSERT_TYPE_ASSERT,"(localClientInfo)","%s");
   }
-  if ((pcVar16->infoValid != 0) &&
-     ((*(char *)((longlong)&pCVar15->_padding_ + 7) != '\0' ||
-      (iVar14._0_1_ = pcVar16->team, iVar14._1_1_ = pcVar16->field_0xd,
-      iVar14._2_2_ = pcVar16->_padding_, iVar14 != 0xc9)))) {
-    fVar23 = CgCompassSystem::GetIconFadeAlpha
-                       ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,param_1);
-    fVar23 = fVar23 * param_6->v[3];
-    auVar31 = ZEXT1264(ZEXT812(0));
-    if (0.0 < fVar23) {
+  if ((pcVar12->infoValid != 0) &&
+     ((*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0' ||
+      (iVar11._0_1_ = pcVar12->team, iVar11._1_1_ = pcVar12->field_0xd,
+      iVar11._2_2_ = pcVar12->_padding_, iVar11 != 0xc9)))) {
+    fVar18 = CgCompassSystem::GetIconFadeAlpha
+                       ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,compassType);
+    fVar18 = fVar18 * color->v[3];
+    auVar22 = ZEXT1264(ZEXT812(0));
+    if (0.0 < fVar18) {
       CgCompassSystem::GetCompassYaw
-                ((CgCompassSystem *)this,param_1,param_2,(cg_t *)pCVar15,local_190,&local_108);
+                ((CgCompassSystem *)this,compassType,cropPartialMap,(cg_t *)cgameGlob,local_190,
+                 &local_108);
       CG_CompassCalcDimensions
-                (param_1,(cg_t *)pCVar15,param_3,param_4,&local_120.x,&local_120.y,&local_120.w,
-                 &local_120.h);
-      fVar35 = local_120.w * 0.5 + local_120.x;
-      fVar24 = local_120.h * 0.5 + local_120.y;
-      local_1b0 = fVar24;
+                (compassType,(cg_t *)cgameGlob,parentRect,rect,&local_120.x,&local_120.y,
+                 &local_120.w,&local_120.h);
+      fVar25 = local_120.w * 0.5 + local_120.x;
+      fVar19 = local_120.h * 0.5 + local_120.y;
+      local_1b0 = fVar19;
       ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
       CG_CalcPlayerPos((SecureVec3 *)&local_148[0]._s_1,(LocalClientNum_t)this->_padding_);
       local_160 = 0;
       local_158 = 0x20;
-      fVar33 = 1000.0;
-      fVar34 = 0.001;
-      fVar32 = 1.0;
+      fVar23 = 1000.0;
+      fVar24 = 0.001;
+      uMax = 1.0;
       do {
-        pCVar1 = this->m_compassTurrets + local_160;
-        iVar14 = CG_CompassMP_TurretIsAlwaysVisibleAndValid
-                           ((LocalClientNum_t)this->_padding_,pCVar1);
-        if (iVar14 == 0) {
+        turretInfo = this->m_compassTurrets + local_160;
+        iVar11 = CG_CompassMP_TurretIsAlwaysVisibleAndValid
+                           ((LocalClientNum_t)this->_padding_,turretInfo);
+        if (iVar11 == 0) {
 LAB_141e661e4:
-          uVar21 = 0;
+          uVar16 = 0;
         }
         else {
-          iVar14 = *(int *)((longlong)&pCVar15->_padding_ + 4);
-          iVar4 = *(int *)((longlong)&pCVar1->_padding_ + 4);
-          if (iVar14 < iVar4) {
-            *(undefined4 *)((longlong)&pCVar1->_padding_ + 4) = 0;
+          iVar11 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+          iVar3 = *(int *)((longlong)&turretInfo->_padding_ + 4);
+          if (iVar11 < iVar3) {
+            *(undefined4 *)((longlong)&turretInfo->_padding_ + 4) = 0;
             goto LAB_141e661e4;
           }
-          if ((iVar4 == 0) || (iVar4 < iVar14 + -500)) goto LAB_141e661e4;
-          uVar21 = 1;
+          if ((iVar3 == 0) || (iVar3 < iVar11 + -500)) goto LAB_141e661e4;
+          uVar16 = 1;
         }
-        iVar14 = (int)uVar21;
-        local_1a8 = iVar14;
-        pcVar17 = CG_GetEntity((LocalClientNum_t)this->_padding_,(int)pCVar1->_padding_);
-        pdVar9 = DVARFLT_compassSoundPingFadeTime;
-        if ((pcVar17->flags & 1) != 0) {
-          uVar5 = (pcVar17->nextState).lerp.u.coverWall.coverGrid[5];
-          if ((uVar5 & 8) == 0) {
-            if ((uVar5 & 0x10) == 0) {
+        iVar11 = (int)uVar16;
+        local_1a8 = iVar11;
+        pcVar13 = CG_GetEntity((LocalClientNum_t)this->_padding_,(int)turretInfo->_padding_);
+        pdVar8 = DVARFLT_compassSoundPingFadeTime;
+        if ((pcVar13->flags & 1) != 0) {
+          uVar4 = (pcVar13->nextState).lerp.u.coverWall.coverGrid[5];
+          if ((uVar4 & 8) == 0) {
+            if ((uVar4 & 0x10) == 0) {
               local_188 = &cgMedia.compass.turretMedia[0].friendly;
               local_180 = &cgMedia.compass.turretMedia[0].friendly_firing;
               local_178 = cgMedia.compass.turretMedia;
@@ -9249,8 +9285,8 @@ LAB_141e661e4:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassSoundPingFadeTime);
-          pdVar8 = DVARFLT_compassRadarPingFadeTime;
-          if ((pdVar9->current).value <= auVar31._0_4_) {
+          pdVar7 = DVARFLT_compassRadarPingFadeTime;
+          if ((pdVar8->current).value <= auVar22._0_4_) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                                0x1003,ASSERT_TYPE_ASSERT,
@@ -9264,18 +9300,18 @@ LAB_141e661e4:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassRadarPingFadeTime);
-          pdVar9 = DVARFLT_compassSoundPingFadeTime;
-          if ((pdVar8->current).value <= auVar31._0_4_) {
+          pdVar8 = DVARFLT_compassSoundPingFadeTime;
+          if ((pdVar7->current).value <= auVar22._0_4_) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                                0x1004,ASSERT_TYPE_ASSERT,
                                "(Dvar_GetFloat_Internal_DebugName( DVARFLT_compassRadarPingFadeTime, \"compassRadarPingFadeTime\" ) > 0.0f)"
                                ,"%s");
           }
-          iVar4 = *(int *)((longlong)&pCVar1->_padding_ + 4);
-          if ((iVar4 < 1) || (*(int *)((longlong)&pCVar15->_padding_ + 4) < iVar4)) {
+          iVar3 = *(int *)((longlong)&turretInfo->_padding_ + 4);
+          if ((iVar3 < 1) || (*(int *)((longlong)&cgameGlob->_padding_ + 4) < iVar3)) {
 LAB_141e66447:
-            bVar6 = false;
+            bVar5 = false;
           }
           else {
             if (DVARFLT_compassSoundPingFadeTime == (dvar_t *)0x0) {
@@ -9285,15 +9321,16 @@ LAB_141e66447:
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARFLT_compassSoundPingFadeTime);
-            if (fVar33 * (pdVar9->current).value + (float)*(int *)((longlong)&pCVar1->_padding_ + 4)
-                < (float)*(int *)((longlong)&pCVar15->_padding_ + 4)) goto LAB_141e66447;
-            bVar6 = true;
+            if (fVar23 * (pdVar8->current).value +
+                (float)*(int *)((longlong)&turretInfo->_padding_ + 4) <
+                (float)*(int *)((longlong)&cgameGlob->_padding_ + 4)) goto LAB_141e66447;
+            bVar5 = true;
           }
-          pdVar9 = DVARFLT_compassRadarPingFadeTime;
-          if ((pCVar1->radarPingTime < 1) ||
-             (*(int *)((longlong)&pCVar15->_padding_ + 4) < pCVar1->radarPingTime)) {
+          pdVar8 = DVARFLT_compassRadarPingFadeTime;
+          if ((turretInfo->radarPingTime < 1) ||
+             (*(int *)((longlong)&cgameGlob->_padding_ + 4) < turretInfo->radarPingTime)) {
 LAB_141e664de:
-            bVar7 = false;
+            bVar6 = false;
           }
           else {
             if (DVARFLT_compassRadarPingFadeTime == (dvar_t *)0x0) {
@@ -9303,22 +9340,22 @@ LAB_141e664de:
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARFLT_compassRadarPingFadeTime);
-            if (fVar33 * (pdVar9->current).value + (float)pCVar1->radarPingTime <
-                (float)*(int *)((longlong)&pCVar15->_padding_ + 4)) goto LAB_141e664de;
-            bVar7 = true;
+            if (fVar23 * (pdVar8->current).value + (float)turretInfo->radarPingTime <
+                (float)*(int *)((longlong)&cgameGlob->_padding_ + 4)) goto LAB_141e664de;
+            bVar6 = true;
           }
-          if (((bVar6) || (bVar7)) || (iVar14 != 0)) {
-            lVar18 = 0x10;
-            if (iVar14 == 0) {
-              lVar18 = 0x1c;
+          if (((bVar5) || (bVar6)) || (iVar11 != 0)) {
+            lVar14 = 0x10;
+            if (iVar11 == 0) {
+              lVar14 = 0x1c;
             }
-            bVar12 = CgCompassSystem::WorldPosToCompass
-                               ((CgCompassSystem *)this,local_1ac,local_1b4,&local_120,param_5,
-                                &local_108,local_148,
-                                (vec2_t *)((longlong)&pCVar1->_padding_ + lVar18),&local_100,
-                                (vec2_t *)&local_128);
-            pdVar9 = DVARBOOL_compassClampIcons;
-            if (bVar12) {
+            bVar9 = CgCompassSystem::WorldPosToCompass
+                              ((CgCompassSystem *)this,local_1ac,local_1b4,&local_120,boundsRadius,
+                               &local_108,local_148,
+                               (vec2_t *)((longlong)&turretInfo->_padding_ + lVar14),&local_100,
+                               (vec2_t *)&local_128);
+            pdVar8 = DVARBOOL_compassClampIcons;
+            if (bVar9) {
               if (DVARBOOL_compassClampIcons == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -9326,35 +9363,35 @@ LAB_141e664de:
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DVARBOOL_compassClampIcons);
-              pCVar15 = local_168;
-              if ((pdVar9->current).enabled == false) goto LAB_141e66a52;
+              cgameGlob = local_168;
+              if ((pdVar8->current).enabled == false) goto LAB_141e66a52;
             }
             CalcCompassFriendlySize(local_1ac,&local_130,&local_12c);
-            local_128._0_4_ = fVar35 + (float)(undefined4)local_128;
-            local_128._4_4_ = fVar24 + (float)local_128._4_4_;
-            if (bVar12) {
-              fVar24 = CalcCompassClippedDistanceScale(&local_100,(vec2_t *)&local_128,false);
-              local_130 = fVar24 * local_130;
-              local_12c = fVar24 * local_12c;
+            local_128._0_4_ = fVar25 + (float)(undefined4)local_128;
+            local_128._4_4_ = fVar19 + (float)local_128._4_4_;
+            if (bVar9) {
+              fVar19 = CalcCompassClippedDistanceScale(&local_100,(vec2_t *)&local_128,false);
+              local_130 = fVar19 * local_130;
+              local_12c = fVar19 * local_12c;
             }
-            bVar2 = local_150->vertAlign;
-            bVar3 = local_150->horzAlign;
-            pSVar19 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-            ScrPlace_ApplyRect(pSVar19,(float *)&local_128,(float *)((longlong)&local_128 + 4),
-                               &local_130,&local_12c,(uint)bVar3,(uint)bVar2);
+            bVar1 = local_150->vertAlign;
+            bVar2 = local_150->horzAlign;
+            scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+            ScrPlace_ApplyRect(scrPlace,(float *)&local_128,(float *)((longlong)&local_128 + 4),
+                               &local_130,&local_12c,(uint)bVar2,(uint)bVar1);
             local_1b8 = AngleNormalize360(local_190[0] -
-                                          *(float *)((longlong)&pCVar1->_padding_ + (uVar21 ^ 1) * 4
-                                                    ));
-            pCVar15 = local_168;
+                                          *(float *)((longlong)&turretInfo->_padding_ +
+                                                    (uVar16 ^ 1) * 4));
+            cgameGlob = local_168;
             if ((*(char *)((longlong)&local_168->_padding_ + 7) != '\0') &&
-               (cVar13 = (**(code **)(this->_padding_ + 0x28))(this), cVar13 != '\0')) {
-              fVar24 = (float)(**(code **)(this->_padding_ + 0x30))(this);
-              local_1b8 = local_1b8 - fVar24;
+               (cVar10 = (**(code **)(this->_padding_ + 0x28))(this), cVar10 != '\0')) {
+              fVar19 = (float)(**(code **)(this->_padding_ + 0x30))(this);
+              local_1b8 = local_1b8 - fVar19;
             }
             CgCompassSystem::WorldYawToCompass
-                      ((CgCompassSystem *)this,local_1ac,(cg_t *)pCVar15,local_1b8,&local_1b8);
-            pdVar9 = DVARFLT_compassSoundPingFadeTime;
-            if (bVar6) {
+                      ((CgCompassSystem *)this,local_1ac,(cg_t *)cgameGlob,local_1b8,&local_1b8);
+            pdVar8 = DVARFLT_compassSoundPingFadeTime;
+            if (bVar5) {
               if (DVARFLT_compassSoundPingFadeTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -9362,15 +9399,16 @@ LAB_141e664de:
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DVARFLT_compassSoundPingFadeTime);
-              auVar29 = ZEXT464((uint)(fVar32 - (float)(*(int *)((longlong)&pCVar15->_padding_ + 4)
-                                                       - *(int *)((longlong)&pCVar1->_padding_ + 4))
-                                                * (fVar34 / (pdVar9->current).value)));
+              auVar21 = ZEXT464((uint)(uMax - (float)(*(int *)((longlong)&cgameGlob->_padding_ + 4)
+                                                     - *(int *)((longlong)&turretInfo->_padding_ + 4
+                                                               )) *
+                                              (fVar24 / (pdVar8->current).value)));
             }
             else {
-              auVar29 = ZEXT1664(auVar31._0_16_);
+              auVar21 = ZEXT1664(auVar22._0_16_);
             }
-            pdVar9 = DVARFLT_compassRadarPingFadeTime;
-            if (bVar7) {
+            pdVar8 = DVARFLT_compassRadarPingFadeTime;
+            if (bVar6) {
               if (DVARFLT_compassRadarPingFadeTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -9378,70 +9416,69 @@ LAB_141e664de:
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DVARFLT_compassRadarPingFadeTime);
-              fVar24 = fVar32 - (float)(*(int *)((longlong)&pCVar15->_padding_ + 4) -
-                                       pCVar1->radarPingTime) * (fVar34 / (pdVar9->current).value);
+              fVar19 = uMax - (float)(*(int *)((longlong)&cgameGlob->_padding_ + 4) -
+                                     turretInfo->radarPingTime) * (fVar24 / (pdVar8->current).value)
+              ;
             }
             else {
-              fVar24 = auVar31._0_4_;
+              fVar19 = auVar22._0_4_;
             }
-            plVar11 = local_198;
-            pLVar10 = local_1a0;
-            fVar28 = auVar29._0_4_;
-            fVar30 = auVar31._0_4_;
-            if ((char)pCVar1->_padding_ == '\0') {
-              uVar25 = enemyColors[0].v[0];
-              uVar26 = enemyColors[0].v[1];
-              uVar27 = enemyColors[0].v[2];
+            luaVM_00 = local_198;
+            element_00 = local_1a0;
+            fVar20 = auVar21._0_4_;
+            uMin = auVar22._0_4_;
+            if ((char)turretInfo->_padding_ == '\0') {
+              red = enemyColors[0].v[0];
+              green = enemyColors[0].v[1];
+              blue = enemyColors[0].v[2];
               if ((this->m_isUsingCustomCodCasterEnemyColor != false) &&
-                 (*(char *)((longlong)&pCVar15->_padding_ + 7) != '\0')) {
-                uVar25 = enemyColors[1].v[0];
-                uVar26 = enemyColors[1].v[1];
-                uVar27 = enemyColors[1].v[2];
+                 (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+                red = enemyColors[1].v[0];
+                green = enemyColors[1].v[1];
+                blue = enemyColors[1].v[2];
               }
-              if (((local_1a8 != 0) || (bVar7)) && (fVar28 < fVar32)) {
-                fVar28 = fVar23;
+              if (((local_1a8 != 0) || (bVar6)) && (fVar20 < uMax)) {
+                fVar20 = fVar18;
                 if (local_1a8 == 0) {
-                  fVar28 = fVar24 * fVar23;
+                  fVar20 = fVar19 * fVar18;
                 }
                 LUI_Render_DrawQuadRotated
                           ((LocalClientNum_t)this->_padding_,local_1a0,(float)(undefined4)local_128,
-                           (float)local_128._4_4_,local_130,local_12c,fVar30,fVar30,fVar32,fVar32,
-                           local_1b8,(float)uVar25,(float)uVar26,(float)uVar27,fVar28,
-                           local_178->enemy,local_198);
-                fVar28 = auVar29._0_4_;
+                           (float)local_128._4_4_,local_130,local_12c,uMin,uMin,uMax,uMax,local_1b8,
+                           (float)red,(float)green,(float)blue,fVar20,local_178->enemy,local_198);
+                fVar20 = auVar21._0_4_;
               }
-              ppGVar20 = local_170;
-              fVar24 = local_1b0;
-              if (auVar31._0_4_ < fVar28) goto LAB_141e668a2;
+              ppGVar15 = local_170;
+              fVar19 = local_1b0;
+              if (auVar22._0_4_ < fVar20) goto LAB_141e668a2;
             }
             else {
-              uVar25 = friendlyColors[0].v[0];
-              uVar26 = friendlyColors[0].v[1];
-              uVar27 = friendlyColors[0].v[2];
+              red = friendlyColors[0].v[0];
+              green = friendlyColors[0].v[1];
+              blue = friendlyColors[0].v[2];
               if ((this->m_isUsingCustomCodCasterFriendlyColor != false) &&
-                 (*(char *)((longlong)&pCVar15->_padding_ + 7) != '\0')) {
-                uVar25 = friendlyColors[1].v[0];
-                uVar26 = friendlyColors[1].v[1];
-                uVar27 = friendlyColors[1].v[2];
+                 (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
+                red = friendlyColors[1].v[0];
+                green = friendlyColors[1].v[1];
+                blue = friendlyColors[1].v[2];
               }
-              if (fVar28 < fVar32) {
+              if (fVar20 < uMax) {
                 LUI_Render_DrawQuadRotated
                           ((LocalClientNum_t)this->_padding_,local_1a0,(float)(undefined4)local_128,
-                           (float)local_128._4_4_,local_130,local_12c,fVar30,fVar30,fVar32,fVar32,
-                           local_1b8,(float)uVar25,(float)uVar26,(float)uVar27,fVar23,*local_188,
-                           local_198);
-                fVar28 = auVar29._0_4_;
+                           (float)local_128._4_4_,local_130,local_12c,uMin,uMin,uMax,uMax,local_1b8,
+                           (float)red,(float)green,(float)blue,fVar18,*local_188,local_198);
+                fVar20 = auVar21._0_4_;
               }
-              ppGVar20 = local_180;
-              fVar24 = local_1b0;
-              if (auVar31._0_4_ < fVar28) {
+              ppGVar15 = local_180;
+              fVar19 = local_1b0;
+              if (auVar22._0_4_ < fVar20) {
 LAB_141e668a2:
                 LUI_Render_DrawQuadRotated
-                          ((LocalClientNum_t)this->_padding_,pLVar10,(float)(undefined4)local_128,
-                           (float)local_128._4_4_,local_130,local_12c,auVar31._0_4_,auVar31._0_4_,
-                           fVar32,fVar32,local_1b8,(float)uVar25,(float)uVar26,(float)uVar27,
-                           fVar28 * fVar23,*ppGVar20,plVar11);
-                fVar24 = local_1b0;
+                          ((LocalClientNum_t)this->_padding_,element_00,(float)(undefined4)local_128
+                           ,(float)local_128._4_4_,local_130,local_12c,auVar22._0_4_,auVar22._0_4_,
+                           uMax,uMax,local_1b8,(float)red,(float)green,(float)blue,fVar20 * fVar18,
+                           *ppGVar15,luaVM_00);
+                fVar19 = local_1b0;
               }
             }
           }
@@ -9452,10 +9489,10 @@ LAB_141e66a52:
       } while (local_158 != 0);
     }
   }
-  pvVar22 = local_148;
-  for (lVar18 = 0xc; lVar18 != 0; lVar18 = lVar18 + -1) {
-    *(undefined1 *)pvVar22 = 0;
-    pvVar22 = (vec2_t *)((longlong)pvVar22 + 1);
+  pvVar17 = local_148;
+  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
+    *(undefined1 *)pvVar17 = 0;
+    pvVar17 = (vec2_t *)((longlong)pvVar17 + 1);
   }
   return;
 }
@@ -9465,8 +9502,8 @@ LAB_141e66a52:
 
 void __cdecl
 CG_CompassMP_ClipUVToViewRect
-          (rectDef_s *param_1,vec2_t *param_2,float *param_3,float *param_4,vec2_t *param_5,
-          vec2_t *param_6)
+          (rectDef_s *pScaledRect,vec2_t *graphic_x1y1,float *outW,float *outH,vec2_t *s1t1,
+          vec2_t *s2t2)
 
 {
   float fVar1;
@@ -9476,72 +9513,72 @@ CG_CompassMP_ClipUVToViewRect
   float fVar5;
   float fVar6;
   
-  if (param_1 == (rectDef_s *)0x0) {
+  if (pScaledRect == (rectDef_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x1070,
                        ASSERT_TYPE_ASSERT,"(pScaledRect)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (outW == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x1071,
                        ASSERT_TYPE_ASSERT,"(outW)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (outH == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x1072,
                        ASSERT_TYPE_ASSERT,"(outH)","%s");
   }
-  fVar5 = *param_3;
-  fVar6 = *param_4;
-  *param_5 = (vec2_t)0x0;
-  param_6->v[0] = 1.0;
-  param_6->v[1] = 1.0;
-  fVar1 = *param_4;
-  fVar2 = *param_3;
-  fVar3 = param_2->v[1];
-  fVar4 = param_1->w + param_1->x;
-  if (fVar4 < fVar2 + param_2->v[0]) {
-    fVar4 = (fVar2 + param_2->v[0]) - fVar4;
+  fVar5 = *outW;
+  fVar6 = *outH;
+  *s1t1 = (vec2_t)0x0;
+  s2t2->v[0] = 1.0;
+  s2t2->v[1] = 1.0;
+  fVar1 = *outH;
+  fVar2 = *outW;
+  fVar3 = graphic_x1y1->v[1];
+  fVar4 = pScaledRect->w + pScaledRect->x;
+  if (fVar4 < fVar2 + graphic_x1y1->v[0]) {
+    fVar4 = (fVar2 + graphic_x1y1->v[0]) - fVar4;
     if (fVar2 != 0.0) {
-      param_6->v[0] = (fVar2 - fVar4) / fVar2;
+      s2t2->v[0] = (fVar2 - fVar4) / fVar2;
     }
     fVar5 = fVar5 - fVar4;
   }
-  fVar2 = param_1->h + param_1->y;
+  fVar2 = pScaledRect->h + pScaledRect->y;
   if (fVar2 < fVar1 + fVar3) {
     fVar2 = (fVar1 + fVar3) - fVar2;
-    fVar1 = *param_4;
+    fVar1 = *outH;
     if (fVar1 != 0.0) {
-      param_6->v[1] = (fVar1 - fVar2) / fVar1;
+      s2t2->v[1] = (fVar1 - fVar2) / fVar1;
     }
     fVar6 = fVar6 - fVar2;
   }
-  fVar1 = param_2->v[0];
-  fVar2 = param_1->x;
+  fVar1 = graphic_x1y1->v[0];
+  fVar2 = pScaledRect->x;
   if (fVar1 < fVar2) {
-    param_2->v[0] = fVar2;
+    graphic_x1y1->v[0] = fVar2;
     fVar2 = fVar2 - fVar1;
-    fVar1 = *param_3;
+    fVar1 = *outW;
     if (fVar1 != 0.0) {
-      param_5->v[0] = 1.0 - (fVar1 - fVar2) / fVar1;
+      s1t1->v[0] = 1.0 - (fVar1 - fVar2) / fVar1;
     }
     fVar5 = fVar5 - fVar2;
   }
-  fVar1 = param_2->v[1];
-  fVar2 = param_1->y;
+  fVar1 = graphic_x1y1->v[1];
+  fVar2 = pScaledRect->y;
   if (fVar2 <= fVar1) {
-    *param_3 = fVar5;
-    *param_4 = fVar6;
+    *outW = fVar5;
+    *outH = fVar6;
   }
   else {
-    param_2->v[1] = fVar2;
+    graphic_x1y1->v[1] = fVar2;
     fVar2 = fVar2 - fVar1;
-    fVar1 = *param_4;
+    fVar1 = *outH;
     if (fVar1 != 0.0) {
-      param_5->v[1] = 1.0 - (fVar1 - fVar2) / fVar1;
+      s1t1->v[1] = 1.0 - (fVar1 - fVar2) / fVar1;
     }
-    *param_3 = fVar5;
-    *param_4 = fVar6 - fVar2;
+    *outW = fVar5;
+    *outH = fVar6 - fVar2;
   }
   return;
 }
@@ -9581,21 +9618,21 @@ CG_CompassMP_ClipUVToViewRect
 
 bool __thiscall
 CgCompassSystemMP::CalculateAreaMarker
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,vec2_t param_6,float param_7,bool param_8,vec2_t *param_9
-          ,vec2_t *param_10,vec4_t (*param_11) [4])
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,float boundsRadius,vec2_t position,float radius,bool isPixelShapeCircle,
+          vec2_t *out_s1t1,vec2_t *out_s2t2,vec4_t (*outVerts) [4])
 
 {
   byte bVar1;
   byte bVar2;
-  CgGlobalsMP *pCVar3;
-  ScreenPlacement *pSVar4;
-  longlong lVar5;
-  bool bVar6;
-  vec2_t *pvVar7;
+  CgGlobalsMP *cgameGlob;
+  ScreenPlacement *scrPlace;
+  longlong lVar3;
+  bool bVar4;
+  vec2_t *pvVar5;
+  float fVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
   undefined1 auStackY_138 [32];
   float local_e8;
   float local_e4;
@@ -9612,54 +9649,55 @@ CgCompassSystemMP::CalculateAreaMarker
   
   local_b8 = 0xfffffffffffffffe;
   local_80 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_90 = param_6;
-  local_d8 = param_10;
-  local_d0 = param_11;
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  local_90 = position;
+  local_d8 = out_s2t2;
+  local_d0 = outVerts;
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   CgCompassSystem::GetCompassYaw
-            ((CgCompassSystem *)this,param_1,param_2,(cg_t *)pCVar3,local_e0,&local_88);
+            ((CgCompassSystem *)this,compassType,cropPartialMap,(cg_t *)cgameGlob,local_e0,&local_88
+            );
   CG_CompassCalcDimensions
-            (param_1,(cg_t *)pCVar3,param_3,param_4,&local_a8.x,&local_a8.y,&local_a8.w,&local_a8.h)
-  ;
-  fVar8 = 0.5;
-  fVar9 = local_a8.w * 0.5 + local_a8.x;
-  fVar10 = local_a8.h * 0.5 + local_a8.y;
+            (compassType,(cg_t *)cgameGlob,parentRect,rect,&local_a8.x,&local_a8.y,&local_a8.w,
+             &local_a8.h);
+  fVar6 = 0.5;
+  fVar7 = local_a8.w * 0.5 + local_a8.x;
+  fVar8 = local_a8.h * 0.5 + local_a8.y;
   CG_CalcPlayerPos((SecureVec3 *)&local_c8[0]._s_1,(LocalClientNum_t)this->_padding_);
   CgCompassSystem::WorldPosToCompass
-            ((CgCompassSystem *)this,param_1,param_2,&local_a8,param_5,&local_88,local_c8,&local_90,
-             (vec2_t *)&local_b0,(vec2_t *)0x0);
-  if (param_8) {
-    param_7 = param_7 * 1.025641;
+            ((CgCompassSystem *)this,compassType,cropPartialMap,&local_a8,boundsRadius,&local_88,
+             local_c8,&local_90,(vec2_t *)&local_b0,(vec2_t *)0x0);
+  if (isPixelShapeCircle) {
+    radius = radius * 1.025641;
   }
-  local_e8 = param_7 * 2.0 * this->m_uiWorldToScreenScale;
-  local_b0._0_4_ = (fVar9 - local_e8 * fVar8) + (float)(undefined4)local_b0;
-  local_b0._4_4_ = (fVar10 - local_e8 * fVar8) + (float)local_b0._4_4_;
+  local_e8 = radius * 2.0 * this->m_uiWorldToScreenScale;
+  local_b0._0_4_ = (fVar7 - local_e8 * fVar6) + (float)(undefined4)local_b0;
+  local_b0._4_4_ = (fVar8 - local_e8 * fVar6) + (float)local_b0._4_4_;
   if (((((float)(undefined4)local_b0 + local_e8 < local_a8.x) ||
        (local_a8.x + local_a8.w < (float)(undefined4)local_b0)) ||
       ((float)local_b0._4_4_ + local_e8 < local_a8.y)) ||
      (local_a8.y + local_a8.h < (float)local_b0._4_4_)) {
-    bVar6 = false;
+    bVar4 = false;
   }
   else {
     local_e4 = local_e8;
     CG_CompassMP_ClipUVToViewRect
-              (&local_a8,(vec2_t *)&local_b0,&local_e4,&local_e8,param_9,local_d8);
-    bVar1 = param_4->vertAlign;
-    bVar2 = param_4->horzAlign;
-    pSVar4 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-    ScrPlace_ApplyRect(pSVar4,(float *)&local_b0,(float *)((longlong)&local_b0 + 4),&local_e4,
+              (&local_a8,(vec2_t *)&local_b0,&local_e4,&local_e8,out_s1t1,local_d8);
+    bVar1 = rect->vertAlign;
+    bVar2 = rect->horzAlign;
+    scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+    ScrPlace_ApplyRect(scrPlace,(float *)&local_b0,(float *)((longlong)&local_b0 + 4),&local_e4,
                        &local_e8,(uint)bVar2,(uint)bVar1);
     LUI_CoD_GenerateQuadVerts
               ((float)(undefined4)local_b0,(float)local_b0._4_4_,
                (float)(undefined4)local_b0 + local_e4,(float)local_b0._4_4_ + local_e8,local_d0);
-    bVar6 = true;
+    bVar4 = true;
   }
-  pvVar7 = local_c8;
-  for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-    *(undefined1 *)pvVar7 = 0;
-    pvVar7 = (vec2_t *)((longlong)pvVar7 + 1);
+  pvVar5 = local_c8;
+  for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+    *(undefined1 *)pvVar5 = 0;
+    pvVar5 = (vec2_t *)((longlong)pvVar5 + 1);
   }
-  return bVar6;
+  return bVar4;
 }
 
 
@@ -9710,14 +9748,15 @@ float __thiscall CgCompassSystemMP::GetCompassCircleOutlineThickness(CgCompassSy
 
 void __thiscall
 CgCompassSystemMP::DrawAreaMarker
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,vec4_t *param_6,int param_7,int param_8,vec2_t param_9,
-          float param_10,GfxImage *param_11,bool param_12,LUIElement *param_13,lua_State *param_14)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,float boundsRadius,vec4_t *color,int startTime,int duration,
+          vec2_t position,float radius,GfxImage *image,bool isPixelCircle,LUIElement *element,
+          lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
+  LocalClientNum_t localClientNum;
+  dvar_t *pdVar1;
+  bool bVar2;
   undefined1 auStackY_108 [32];
   vec2_t local_a8;
   vec2_t local_a0;
@@ -9726,13 +9765,13 @@ CgCompassSystemMP::DrawAreaMarker
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  bVar3 = CalculateAreaMarker(this,param_1,param_2,param_3,param_4,param_5,param_9,param_10,param_12
-                              ,&local_a0,&local_a8,&local_88);
-  if (bVar3) {
-    LVar1 = (LocalClientNum_t)this->_padding_;
-    if (param_12) {
-      LUI_Render_GetViewportSize(LVar1,local_98);
-      pdVar2 = DVARFLT_compassCircleOutlineThickness;
+  bVar2 = CalculateAreaMarker(this,compassType,cropPartialMap,parentRect,rect,boundsRadius,position,
+                              radius,isPixelCircle,&local_a0,&local_a8,&local_88);
+  if (bVar2) {
+    localClientNum = (LocalClientNum_t)this->_padding_;
+    if (isPixelCircle) {
+      LUI_Render_GetViewportSize(localClientNum,local_98);
+      pdVar1 = DVARFLT_compassCircleOutlineThickness;
       if (DVARFLT_compassCircleOutlineThickness == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -9741,15 +9780,14 @@ CgCompassSystemMP::DrawAreaMarker
       }
       Dvar_CheckFrontendServerThread(DVARFLT_compassCircleOutlineThickness);
       LUI_Render_DrawImage_PixelShape
-                ((LocalClientNum_t)this->_padding_,param_13,param_14,&local_88,local_a0.v[0],
-                 local_a0.v[1],local_a8.v[0],local_a8.v[1],param_6,param_11,
-                 GFX_PIXEL_SHAPE_TYPE_CIRCLE,
-                 (float)local_98[0]._4_4_ * (pdVar2->current).value * 0.0013888889);
+                ((LocalClientNum_t)this->_padding_,element,luaVM,&local_88,local_a0.v[0],
+                 local_a0.v[1],local_a8.v[0],local_a8.v[1],color,image,GFX_PIXEL_SHAPE_TYPE_CIRCLE,
+                 (float)local_98[0]._4_4_ * (pdVar1->current).value * 0.0013888889);
     }
     else {
       LUI_Render_DrawImage
-                (LVar1,param_13,param_14,&local_88,local_a0.v[0],local_a0.v[1],local_a8.v[0],
-                 local_a8.v[1],param_6,param_11);
+                (localClientNum,element,luaVM,&local_88,local_a0.v[0],local_a0.v[1],local_a8.v[0],
+                 local_a8.v[1],color,image);
     }
   }
   return;
@@ -9794,27 +9832,27 @@ CgCompassSystemMP::DrawAreaMarker
 
 void __thiscall
 CgCompassSystemMP::DrawPortableRadar
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,vec4_t *param_6,GfxImage *param_7,LUIElement *param_8,
-          lua_State *param_9)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,float boundsRadius,vec4_t *color,GfxImage *mapMask,LUIElement *element,
+          lua_State *luaVM)
 
 {
   byte bVar1;
   byte bVar2;
-  uint uVar3;
-  int iVar4;
-  bool bVar5;
-  dvar_t *pdVar6;
-  rectDef_s *prVar7;
-  CgGlobalsMP *pCVar8;
+  uint characterIndex;
+  int iVar3;
+  bool bVar4;
+  dvar_t *pdVar5;
+  rectDef_s *parentRect_00;
+  CgGlobalsMP *cgameGlob;
   CgStatic *this_00;
-  characterInfo_t *pcVar9;
-  ScreenPlacement *pSVar10;
-  int *piVar11;
-  longlong lVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
+  characterInfo_t *pcVar6;
+  ScreenPlacement *scrPlace;
+  int *piVar7;
+  longlong lVar8;
+  float fVar9;
+  float fVar10;
+  float alphaScale;
   undefined1 auStackY_1a8 [32];
   float local_124;
   float local_120 [2];
@@ -9830,100 +9868,100 @@ CgCompassSystemMP::DrawPortableRadar
   float local_b4;
   ulonglong local_98;
   
-  pdVar6 = DCONST_DVARINT_bg_compassPortableRadarSweepTime;
+  pdVar5 = DCONST_DVARINT_bg_compassPortableRadarSweepTime;
   local_98 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_108 = param_8;
-  local_110 = param_9;
-  local_118 = param_3;
+  local_108 = element;
+  local_110 = luaVM;
+  local_118 = parentRect;
   if (DCONST_DVARINT_bg_compassPortableRadarSweepTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_compassPortableRadarSweepTime);
-  if ((pdVar6->current).integer == 0) {
+  if ((pdVar5->current).integer == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x111b,
                        ASSERT_TYPE_ASSERT,
                        "(Dvar_GetInt_Internal_DebugName( DCONST_DVARINT_bg_compassPortableRadarSweepTime, \"bg_compassPortableRadarSweepTime\" ))"
                        ,"%s");
   }
-  pCVar8 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  uVar3 = *(uint *)((longlong)&pCVar8->_padding_ + 4);
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  characterIndex = *(uint *)((longlong)&cgameGlob->_padding_ + 4);
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (uVar3 < ComCharacterLimits::ms_gameData.m_characterCount) {
+  if (characterIndex < ComCharacterLimits::ms_gameData.m_characterCount) {
     this_00 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-    pcVar9 = CgStatic::GetCharacterInfo(this_00,uVar3);
-    if ((pcVar9->infoValid != 0) &&
-       (iVar4._0_1_ = pcVar9->team, iVar4._1_1_ = pcVar9->field_0xd, iVar4._2_2_ = pcVar9->_padding_
-       , iVar4 != 0xc9)) {
-      fVar13 = CgCompassSystem::GetIconFadeAlpha
-                         ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,param_1);
-      fVar14 = 0.0;
-      fVar13 = fVar13 * param_6->v[3];
-      if (fVar13 != 0.0) {
-        local_f8.v[0] = param_6->v[0];
-        local_f8.v[1] = param_6->v[1];
-        local_f8.v[2] = param_6->v[2];
+    pcVar6 = CgStatic::GetCharacterInfo(this_00,characterIndex);
+    if ((pcVar6->infoValid != 0) &&
+       (iVar3._0_1_ = pcVar6->team, iVar3._1_1_ = pcVar6->field_0xd, iVar3._2_2_ = pcVar6->_padding_
+       , iVar3 != 0xc9)) {
+      fVar9 = CgCompassSystem::GetIconFadeAlpha
+                        ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,compassType);
+      fVar10 = 0.0;
+      fVar9 = fVar9 * color->v[3];
+      if (fVar9 != 0.0) {
+        local_f8.v[0] = color->v[0];
+        local_f8.v[1] = color->v[1];
+        local_f8.v[2] = color->v[2];
         CG_CompassCalcDimensions
-                  (param_1,(cg_t *)pCVar8,param_3,param_4,&local_100,&local_fc,local_120,&local_124)
-        ;
-        if (local_120[0] <= fVar14) {
+                  (compassType,(cg_t *)cgameGlob,parentRect,rect,&local_100,&local_fc,local_120,
+                   &local_124);
+        if (local_120[0] <= fVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                              0x113f,ASSERT_TYPE_SANITY,"( w > 0.0f )","%s");
         }
-        if (local_124 <= fVar14) {
+        if (local_124 <= fVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                              0x1140,ASSERT_TYPE_SANITY,"( h > 0.0f )","%s");
         }
-        fVar15 = 1.0;
-        if ((param_1 == COMPASS_TYPE_PARTIAL) && (param_7 != (GfxImage *)0x0)) {
-          bVar5 = true;
+        alphaScale = 1.0;
+        if ((compassType == COMPASS_TYPE_PARTIAL) && (mapMask != (GfxImage *)0x0)) {
+          bVar4 = true;
           LUI_Render_GetViewportSize((LocalClientNum_t)this->_padding_,local_e8);
-          bVar1 = param_4->vertAlign;
-          bVar2 = param_4->horzAlign;
-          pSVar10 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-          ScrPlace_ApplyRect(pSVar10,&local_100,&local_fc,local_120,&local_124,(uint)bVar2,
+          bVar1 = rect->vertAlign;
+          bVar2 = rect->horzAlign;
+          scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+          ScrPlace_ApplyRect(scrPlace,&local_100,&local_fc,local_120,&local_124,(uint)bVar2,
                              (uint)bVar1);
           LUI_CoD_GenerateQuadVerts
                     (local_100,local_fc,local_100 + local_120[0],local_fc + local_124,
                      (vec4_t (*) [4])&local_d8);
           LUI_Render_PushMask((LocalClientNum_t)this->_padding_,(local_c8 + local_d8.v[0]) * 0.5,
                               (local_b4 + local_d8.v[1]) * 0.5,ABS(local_c8 - local_d8.v[0]),
-                              ABS(local_b4 - local_d8.v[1]),fVar14,fVar15,fVar14,false,fVar14,fVar14
-                              ,fVar15,fVar15,local_e8,param_7);
+                              ABS(local_b4 - local_d8.v[1]),fVar10,alphaScale,fVar10,false,fVar10,
+                              fVar10,alphaScale,alphaScale,local_e8,mapMask);
         }
         else {
-          bVar5 = false;
+          bVar4 = false;
         }
-        prVar7 = local_118;
-        piVar11 = &this->m_compassPortableRadarPingsList[0].duration;
-        lVar12 = 10;
+        parentRect_00 = local_118;
+        piVar7 = &this->m_compassPortableRadarPingsList[0].duration;
+        lVar8 = 10;
         do {
-          iVar4 = *(int *)((longlong)&pCVar8->_padding_ + 4);
-          if ((iVar4 <= piVar11[-1] + *piVar11) && (piVar11[-1] <= iVar4)) {
-            if (*piVar11 == 0) {
+          iVar3 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+          if ((iVar3 <= piVar7[-1] + *piVar7) && (piVar7[-1] <= iVar3)) {
+            if (*piVar7 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp"
                                  ,0x115f,ASSERT_TYPE_ASSERT,"(pingInfo->duration)","%s");
             }
-            fVar14 = (float)(*(int *)((longlong)&pCVar8->_padding_ + 4) - piVar11[-1]) /
-                     (float)*piVar11;
-            local_f8.v[3] = (fVar15 - fVar14) * fVar13;
-            DrawAreaMarker(this,param_1,param_2,prVar7,param_4,param_5,&local_f8,piVar11[-1],
-                           *piVar11,*(vec2_t *)(piVar11 + -4),fVar14 * (float)piVar11[1],
+            fVar10 = (float)(*(int *)((longlong)&cgameGlob->_padding_ + 4) - piVar7[-1]) /
+                     (float)*piVar7;
+            local_f8.v[3] = (alphaScale - fVar10) * fVar9;
+            DrawAreaMarker(this,compassType,cropPartialMap,parentRect_00,rect,boundsRadius,&local_f8
+                           ,piVar7[-1],*piVar7,*(vec2_t *)(piVar7 + -4),fVar10 * (float)piVar7[1],
                            cgMedia.compassping_portable_radar_sweep,false,local_108,local_110);
           }
-          piVar11 = piVar11 + 0x4f;
-          lVar12 = lVar12 + -1;
-        } while (lVar12 != 0);
-        if (bVar5) {
+          piVar7 = piVar7 + 0x4f;
+          lVar8 = lVar8 + -1;
+        } while (lVar8 != 0);
+        if (bVar4) {
           LUI_Render_PopMask((LocalClientNum_t)this->_padding_);
         }
       }
@@ -9986,9 +10024,9 @@ CgCompassSystemMP::DrawPortableRadar
 
 void __thiscall
 CgCompassSystemMP::DrawScramblers
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,vec4_t *param_6,GfxImage *param_7,LUIElement *param_8,
-          lua_State *param_9)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,float boundsRadius,vec4_t *color,GfxImage *mapMask,LUIElement *element,
+          lua_State *luaVM)
 
 {
   byte bVar1;
@@ -10000,23 +10038,23 @@ CgCompassSystemMP::DrawScramblers
   CgEntitySystem *pCVar7;
   dvar_t *pdVar8;
   dvar_t *pdVar9;
-  CompassType CVar10;
-  rectDef_s *prVar11;
-  char cVar12;
-  CgGlobalsMP *pCVar13;
-  characterInfo_t *pcVar14;
+  CompassType compassType_00;
+  rectDef_s *rect_00;
+  char cVar10;
+  CgGlobalsMP *cgameGlob;
+  characterInfo_t *pcVar11;
   CgGlobalsSP *this_00;
-  ScreenPlacement *pSVar15;
-  longlong lVar16;
+  ScreenPlacement *scrPlace;
+  longlong lVar12;
+  uint uVar13;
+  vec2_t *pvVar14;
+  bool *pbVar15;
+  float fVar16;
+  float glitchAmount;
+  float maskRotation;
+  float alphaScale;
   uint uVar17;
-  vec2_t *pvVar18;
-  bool *pbVar19;
-  float fVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
-  uint uVar24;
-  float fVar25;
+  float fVar18;
   undefined1 auStackY_248 [32];
   longlong local_1c0;
   float local_1b8;
@@ -10045,22 +10083,22 @@ CgCompassSystemMP::DrawScramblers
   
   local_148 = 0xfffffffffffffffe;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_248;
-  local_198 = param_4;
-  local_1a0 = param_6;
-  local_160 = param_7;
-  local_188 = param_8;
-  local_190 = param_9;
-  local_1b0 = param_1;
-  local_180 = param_3;
-  pCVar13 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  uVar17 = *(uint *)((longlong)&pCVar13->_padding_ + 4);
-  local_168 = pCVar13;
+  local_198 = rect;
+  local_1a0 = color;
+  local_160 = mapMask;
+  local_188 = element;
+  local_190 = luaVM;
+  local_1b0 = compassType;
+  local_180 = parentRect;
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  uVar13 = *(uint *)((longlong)&cgameGlob->_padding_ + 4);
+  local_168 = cgameGlob;
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar17) {
+  if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar13) {
     if (ComCharacterLimits::ms_isGameDataValid != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x1189,
@@ -10076,31 +10114,32 @@ CgCompassSystemMP::DrawScramblers
   }
   if (this->m_scramblersUpdated != 0) {
     local_1a8 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-    pcVar14 = CgStatic::GetCharacterInfo(local_1a8,uVar17);
-    if (pcVar14 == (characterInfo_t *)0x0) {
+    pcVar11 = CgStatic::GetCharacterInfo(local_1a8,uVar13);
+    if (pcVar11 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x1192,
                          ASSERT_TYPE_ASSERT,"(localClientInfo)","%s");
     }
-    if ((pcVar14->infoValid != 0) &&
-       ((iVar3._0_1_ = pcVar14->team, iVar3._1_1_ = pcVar14->field_0xd,
-        iVar3._2_2_ = pcVar14->_padding_, iVar3 != 0xc9 ||
-        (*(char *)((longlong)&pCVar13->_padding_ + 7) != '\0')))) {
+    if ((pcVar11->infoValid != 0) &&
+       ((iVar3._0_1_ = pcVar11->team, iVar3._1_1_ = pcVar11->field_0xd,
+        iVar3._2_2_ = pcVar11->_padding_, iVar3 != 0xc9 ||
+        (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')))) {
       CgCompassSystem::GetCompassYaw
-                ((CgCompassSystem *)this,param_1,param_2,(cg_t *)pCVar13,local_178,&local_120);
-      fVar20 = CgCompassSystem::GetIconFadeAlpha
-                         ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,param_1);
-      fVar22 = 0.0;
-      if (fVar20 * local_1a0->v[3] != 0.0) {
+                ((CgCompassSystem *)this,compassType,cropPartialMap,(cg_t *)cgameGlob,local_178,
+                 &local_120);
+      fVar16 = CgCompassSystem::GetIconFadeAlpha
+                         ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,compassType);
+      maskRotation = 0.0;
+      if (fVar16 * local_1a0->v[3] != 0.0) {
         CG_CompassCalcDimensions
-                  (param_1,(cg_t *)pCVar13,param_3,param_4,&local_138.x,&local_138.y,&local_138.w,
-                   &local_138.h);
-        fVar21 = 0.5;
-        fVar20 = local_138.w * 0.5 + local_138.x;
-        fVar25 = local_138.h * 0.5 + local_138.y;
+                  (compassType,(cg_t *)cgameGlob,parentRect,rect,&local_138.x,&local_138.y,
+                   &local_138.w,&local_138.h);
+        glitchAmount = 0.5;
+        fVar16 = local_138.w * 0.5 + local_138.x;
+        fVar18 = local_138.h * 0.5 + local_138.y;
         ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
         local_170 = CgStatic::GetCharacterInfo
-                              (local_1a8,*(int *)((longlong)&pCVar13->_padding_ + 4));
+                              (local_1a8,*(int *)((longlong)&cgameGlob->_padding_ + 4));
         CG_CalcPlayerPos((SecureVec3 *)&local_158[0]._s_1,(LocalClientNum_t)this->_padding_);
         if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
@@ -10119,22 +10158,22 @@ CgCompassSystemMP::DrawScramblers
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        uVar17 = 0;
-        pbVar19 = &this->m_compassScramblers[0][0].isActive;
-        uVar24 = 0x7fffffff;
-        fVar23 = 1.0;
+        uVar13 = 0;
+        pbVar15 = &this->m_compassScramblers[0][0].isActive;
+        uVar17 = 0x7fffffff;
+        alphaScale = 1.0;
         while( true ) {
           if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
           }
-          if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)uVar17) break;
+          if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)uVar13) break;
           local_1c0 = 4;
           do {
-            if (*pbVar19 != false) {
-              *pbVar19 = false;
-              *(int *)(pbVar19 + -5) = 0x7ff;
+            if (*pbVar15 != false) {
+              *pbVar15 = false;
+              *(int *)(pbVar15 + -5) = 0x7ff;
               uVar4 = (uint)this->_padding_;
               if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -10159,7 +10198,7 @@ CgCompassSystemMP::DrawScramblers
                                   );
               }
               pCVar7 = CgEntitySystem::ms_entitySystemArray[(int)uVar4];
-              if (0x7ff < uVar17) {
+              if (0x7ff < uVar13) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                                    ASSERT_TYPE_ASSERT,
@@ -10173,13 +10212,13 @@ CgCompassSystemMP::DrawScramblers
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h"
                                    ,0x19,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
               }
-              cVar12 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
-              if (cVar12 == '\0') {
-                pcVar14 = CgGlobalsSP::GetCharacterInfo(this_00,uVar17);
+              cVar10 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
+              if (cVar10 == '\0') {
+                pcVar11 = CgGlobalsSP::GetCharacterInfo(this_00,uVar13);
               }
               else {
                 if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c
-                             ) <= uVar17) {
+                             ) <= uVar13) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                      ,0xc,ASSERT_TYPE_ASSERT,
@@ -10188,15 +10227,15 @@ CgCompassSystemMP::DrawScramblers
                                      "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                                     );
                 }
-                pcVar14 = (characterInfo_t *)
-                          ((longlong)(int)uVar17 * 0x39c8 +
+                pcVar11 = (characterInfo_t *)
+                          ((longlong)(int)uVar13 * 0x39c8 +
                           *(longlong *)
                            (this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
               }
-              CVar10 = local_1b0;
-              iVar5._0_1_ = pcVar14->team;
-              iVar5._1_1_ = pcVar14->field_0xd;
-              iVar5._2_2_ = pcVar14->_padding_;
+              compassType_00 = local_1b0;
+              iVar5._0_1_ = pcVar11->team;
+              iVar5._1_1_ = pcVar11->field_0xd;
+              iVar5._2_2_ = pcVar11->_padding_;
               iVar6._0_1_ = local_170->team;
               iVar6._1_1_ = local_170->field_0xd;
               iVar6._2_2_ = local_170->_padding_;
@@ -10205,24 +10244,26 @@ CgCompassSystemMP::DrawScramblers
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa3
                                    ,ASSERT_TYPE_ASSERT,"(playerState)","%s");
               }
-              if (&pCVar7->m_entities[(int)uVar17].nextState == (entityState_t *)0x0) {
+              if (&pCVar7->m_entities[(int)uVar13].nextState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa4
                                    ,ASSERT_TYPE_ASSERT,"(otherEntityState)","%s");
               }
               if ((iVar6 != 0) && (iVar6 == iVar5)) {
                 CgCompassSystem::WorldPosToCompass
-                          ((CgCompassSystem *)this,local_1b0,param_2,&local_138,param_5,&local_120,
-                           local_158,(vec2_t *)(pbVar19 + -0xd),(vec2_t *)&local_140,(vec2_t *)0x0);
-                local_1b8 = (float)(**(code **)(this->_padding_ + 0x58))(this,CVar10,1);
+                          ((CgCompassSystem *)this,local_1b0,cropPartialMap,&local_138,boundsRadius,
+                           &local_120,local_158,(vec2_t *)(pbVar15 + -0xd),(vec2_t *)&local_140,
+                           (vec2_t *)0x0);
+                local_1b8 = (float)(**(code **)(this->_padding_ + 0x58))(this,compassType_00,1);
                 local_1b8 = local_1b8 * local_138.h;
-                local_140._0_4_ = (fVar20 - local_1b8 * fVar21) + (float)(undefined4)local_140;
-                local_140._4_4_ = (fVar25 - local_1b8 * fVar21) + (float)local_140._4_4_;
+                local_140._0_4_ = (fVar16 - local_1b8 * glitchAmount) + (float)(undefined4)local_140
+                ;
+                local_140._4_4_ = (fVar18 - local_1b8 * glitchAmount) + (float)local_140._4_4_;
                 bVar1 = local_198->vertAlign;
                 bVar2 = local_198->horzAlign;
                 local_1b4 = local_1b8;
-                pSVar15 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-                ScrPlace_ApplyRect(pSVar15,(float *)&local_140,(float *)((longlong)&local_140 + 4),
+                scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+                ScrPlace_ApplyRect(scrPlace,(float *)&local_140,(float *)((longlong)&local_140 + 4),
                                    &local_1b4,&local_1b8,(uint)bVar2,(uint)bVar1);
                 LUI_CoD_GenerateQuadVerts
                           ((float)(undefined4)local_140,(float)local_140._4_4_,
@@ -10230,17 +10271,18 @@ CgCompassSystemMP::DrawScramblers
                            (float)local_140._4_4_ + local_1b8,(vec4_t (*) [4])&local_108);
                 LUI_Render_GetViewportSize((LocalClientNum_t)this->_padding_,local_118);
                 LUI_Render_PushMask((LocalClientNum_t)this->_padding_,
-                                    (local_f8 + local_108.v[0]) * fVar21,
-                                    (local_e4 + local_108.v[1]) * fVar21,
-                                    (float)((uint)(local_f8 - local_108.v[0]) & uVar24),
-                                    (float)((uint)(local_e4 - local_108.v[1]) & uVar24),fVar22,
-                                    fVar23,fVar22,true,fVar22,fVar22,fVar23,fVar23,local_118,
+                                    (local_f8 + local_108.v[0]) * glitchAmount,
+                                    (local_e4 + local_108.v[1]) * glitchAmount,
+                                    (float)((uint)(local_f8 - local_108.v[0]) & uVar17),
+                                    (float)((uint)(local_e4 - local_108.v[1]) & uVar17),maskRotation
+                                    ,alphaScale,maskRotation,true,maskRotation,maskRotation,
+                                    alphaScale,alphaScale,local_118,
                                     cgMedia.compassping_scrambler_friendly);
-                LUI_Render_PushGlitch(fVar21);
-                prVar11 = local_198;
+                LUI_Render_PushGlitch(glitchAmount);
+                rect_00 = local_198;
                 CgCompassSystem::DrawPlayerMap
-                          ((CgCompassSystem *)this,CVar10,param_2,local_180,local_198,
-                           (Material *)0x0,local_1a0,local_160,(GfxImage *)0x0,(GfxImage *)0x0,
+                          ((CgCompassSystem *)this,compassType_00,cropPartialMap,local_180,local_198
+                           ,(Material *)0x0,local_1a0,local_160,(GfxImage *)0x0,(GfxImage *)0x0,
                            local_188,local_190);
                 LUI_Render_PopGlitch();
                 LUI_Render_PopMask((LocalClientNum_t)this->_padding_);
@@ -10261,25 +10303,25 @@ CgCompassSystemMP::DrawScramblers
                                        "%s\n\tDvar %s accessed after deregistration");
                   }
                   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_compassCUAVRadius);
-                  DrawAreaMarker(this,CVar10,param_2,local_180,prVar11,param_5,&colorWhite,1,1,
-                                 *(vec2_t *)(pbVar19 + -0xd),(pdVar8->current).value,
-                                 cgMedia.compass_bounding_circle,false,local_188,local_190);
+                  DrawAreaMarker(this,compassType_00,cropPartialMap,local_180,rect_00,boundsRadius,
+                                 &colorWhite,1,1,*(vec2_t *)(pbVar15 + -0xd),(pdVar8->current).value
+                                 ,cgMedia.compass_bounding_circle,false,local_188,local_190);
                 }
               }
             }
-            pbVar19 = pbVar19 + 0x10;
+            pbVar15 = pbVar15 + 0x10;
             local_1c0 = local_1c0 + -1;
           } while (local_1c0 != 0);
-          uVar17 = uVar17 + 1;
+          uVar13 = uVar13 + 1;
         }
         this->m_scramblersUpdated = 0;
       }
     }
   }
-  pvVar18 = local_158;
-  for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
-    *(undefined1 *)pvVar18 = 0;
-    pvVar18 = (vec2_t *)((longlong)pvVar18 + 1);
+  pvVar14 = local_158;
+  for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+    *(undefined1 *)pvVar14 = 0;
+    pvVar14 = (vec2_t *)((longlong)pvVar14 + 1);
   }
   return;
 }
@@ -10296,23 +10338,23 @@ CgCompassSystemMP::DrawScramblers
 
 void __thiscall
 CgCompassSystemMP::DrawMapLayer
-          (CgCompassSystemMP *this,MinimapOptions *param_1,rectDef_s *param_2,rectDef_s *param_3,
-          vec4_t *param_4,vec4_t *param_5,LUIElement *param_6,lua_State *param_7)
+          (CgCompassSystemMP *this,MinimapOptions *minimapOptions,rectDef_s *parentRect,
+          rectDef_s *rect,vec4_t *color,vec4_t *mapColor,LUIElement *element,lua_State *luaVM)
 
 {
   CgCompassSystem::DrawPlayerMap
-            ((CgCompassSystem *)this,param_1->compassType,param_1->cropPartialMap,param_2,param_3,
-             (Material *)0x0,param_5,param_1->mapMask,param_1->mapOverlay,param_1->mapRotOverlay,
-             param_6,param_7);
-  DrawGlitchOnMinimap(this,param_1->compassType,param_1->cropPartialMap,param_2,param_3,param_5,
-                      param_1->mapMask,param_6,param_7);
+            ((CgCompassSystem *)this,minimapOptions->compassType,minimapOptions->cropPartialMap,
+             parentRect,rect,(Material *)0x0,mapColor,minimapOptions->mapMask,
+             minimapOptions->mapOverlay,minimapOptions->mapRotOverlay,element,luaVM);
+  DrawGlitchOnMinimap(this,minimapOptions->compassType,minimapOptions->cropPartialMap,parentRect,
+                      rect,mapColor,minimapOptions->mapMask,element,luaVM);
   if (this->m_isBigMapMinimap == false) {
-    DrawRadarEffects(this,param_1->compassType,param_1->cropPartialMap,param_2,param_3,param_5,
-                     param_1->mapMask,param_6,param_7);
+    DrawRadarEffects(this,minimapOptions->compassType,minimapOptions->cropPartialMap,parentRect,rect
+                     ,mapColor,minimapOptions->mapMask,element,luaVM);
   }
   else {
-    DrawBigMapUAV(this,param_1->compassType,param_1->cropPartialMap,param_2,param_3,
-                  param_1->boundsRadius,param_4,param_6,param_7);
+    DrawBigMapUAV(this,minimapOptions->compassType,minimapOptions->cropPartialMap,parentRect,rect,
+                  minimapOptions->boundsRadius,color,element,luaVM);
   }
   return;
 }
@@ -10329,8 +10371,8 @@ CgCompassSystemMP::DrawMapLayer
 
 void __thiscall
 CgCompassSystemMP::DrawCursorLayer
-          (CgCompassSystemMP *this,MinimapOptions *param_1,rectDef_s *param_2,rectDef_s *param_3,
-          vec4_t *param_4,LUIElement *param_5,lua_State *param_6)
+          (CgCompassSystemMP *this,MinimapOptions *minimapOptions,rectDef_s *parentRect,
+          rectDef_s *rect,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
@@ -10340,17 +10382,17 @@ CgCompassSystemMP::DrawCursorLayer
   
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
-  auVar1 = vmaxss_avx(ZEXT416((uint)param_5->bottom),auVar4);
-  auVar2 = vmaxss_avx(ZEXT416((uint)param_5->right),auVar4);
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_5->top),auVar4);
-  auVar4 = vmaxss_avx(ZEXT416((uint)param_5->left),auVar4);
+  auVar1 = vmaxss_avx(ZEXT416((uint)element->bottom),auVar4);
+  auVar2 = vmaxss_avx(ZEXT416((uint)element->right),auVar4);
+  auVar3 = vmaxss_avx(ZEXT416((uint)element->top),auVar4);
+  auVar4 = vmaxss_avx(ZEXT416((uint)element->left),auVar4);
   LUI_Render_PushStencilRectangle
             ((LocalClientNum_t)this->_padding_,auVar4._0_4_,auVar3._0_4_,auVar2._0_4_,auVar1._0_4_);
   CgCompassSystem::DrawPlayerMapLocationSelector
-            ((CgCompassSystem *)this,param_1->compassType,param_2,param_3,(Material *)0x0,param_4,
-             param_5,param_6);
-  DrawSelectionCursor(this,param_1->compassType,param_2,param_3,(Material *)0x0,param_4,param_5,
-                      param_6);
+            ((CgCompassSystem *)this,minimapOptions->compassType,parentRect,rect,(Material *)0x0,
+             color,element,luaVM);
+  DrawSelectionCursor(this,minimapOptions->compassType,parentRect,rect,(Material *)0x0,color,element
+                      ,luaVM);
   LUI_Render_PopStencilRectangle((LocalClientNum_t)this->_padding_);
   return;
 }
@@ -10368,8 +10410,8 @@ CgCompassSystemMP::DrawCursorLayer
 
 void __thiscall
 CgCompassSystemMP::GetQuadInfoForPoints
-          (CgCompassSystemMP *this,vec2_t param_1,vec2_t param_2,float *param_3,float *param_4,
-          float *param_5,float *param_6)
+          (CgCompassSystemMP *this,vec2_t position1,vec2_t position2,float *quadPositionX,
+          float *quadPositionY,float *quadLength,float *quadAngle)
 
 {
   undefined1 auVar1 [16];
@@ -10384,36 +10426,36 @@ CgCompassSystemMP::GetQuadInfoForPoints
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_78;
-  local_58._0_4_ = param_1.v[0];
-  local_58._4_4_ = param_1.v[1];
-  local_50._0_4_ = param_2.v[0];
-  local_50._4_4_ = param_2.v[1];
+  local_58._0_4_ = position1.v[0];
+  local_58._4_4_ = position1.v[1];
+  local_50._0_4_ = position2.v[0];
+  local_50._4_4_ = position2.v[1];
   auVar2 = vminss_avx(ZEXT416((uint)(float)local_58),ZEXT416((uint)(float)local_50));
   fVar5 = (float)local_50 - (float)local_58;
   auVar1 = vmaxss_avx(ZEXT416((uint)(float)local_58),ZEXT416((uint)(float)local_50));
-  *param_3 = (auVar1._0_4_ - auVar2._0_4_) * 0.5 + auVar2._0_4_;
+  *quadPositionX = (auVar1._0_4_ - auVar2._0_4_) * 0.5 + auVar2._0_4_;
   auVar2 = vmaxss_avx(ZEXT416((uint)local_58._4_4_),ZEXT416((uint)local_50._4_4_));
   auVar3 = vminss_avx(ZEXT416((uint)local_58._4_4_),ZEXT416((uint)local_50._4_4_));
   fVar6 = SQRT((local_50._4_4_ - local_58._4_4_) * (local_50._4_4_ - local_58._4_4_) + fVar5 * fVar5
               );
   auVar1 = vcmpss_avx(ZEXT416((uint)fVar6),ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(ZEXT416((uint)fVar6),SUB6416(ZEXT464(0x3f800000),0),auVar1);
-  *param_4 = (auVar2._0_4_ - auVar3._0_4_) * 0.5 + auVar3._0_4_;
-  *param_5 = fVar6;
+  *quadPositionY = (auVar2._0_4_ - auVar3._0_4_) * 0.5 + auVar3._0_4_;
+  *quadLength = fVar6;
   fVar6 = local_58._4_4_;
-  local_58 = param_1;
+  local_58 = position1;
   fVar4 = local_50._4_4_;
-  local_50 = param_2;
+  local_50 = position2;
   fVar5 = acosf(fVar5 / auVar1._0_4_);
   fVar5 = fVar5 * 57.295776;
-  *param_6 = fVar5;
+  *quadAngle = fVar5;
   if (local_50._4_4_ < local_58._4_4_) {
     fVar5 = -fVar5;
-    *param_6 = fVar5;
+    *quadAngle = fVar5;
   }
   while (fVar5 < 0.0) {
-    fVar5 = *param_6 + 360.0;
-    *param_6 = fVar5;
+    fVar5 = *quadAngle + 360.0;
+    *quadAngle = fVar5;
   }
   return;
 }
@@ -10450,34 +10492,34 @@ CgCompassSystemMP::GetQuadInfoForPoints
 
 void __thiscall
 CgCompassSystemMP::DrawSelectionCursor
-          (CgCompassSystemMP *this,CompassType param_1,rectDef_s *param_2,rectDef_s *param_3,
-          Material *param_4,vec4_t *param_5,LUIElement *param_6,lua_State *param_7)
+          (CgCompassSystemMP *this,CompassType compassType,rectDef_s *parentRect,rectDef_s *rect,
+          Material *material,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
   byte bVar1;
   byte bVar2;
-  vec2_t vVar3;
-  vec2_t vVar4;
-  vec2_t vVar5;
-  vec2_t vVar6;
-  vec2_t vVar7;
-  vec2_t vVar8;
-  vec2_t vVar9;
-  bool bVar10;
-  cg_t *pcVar11;
+  vec2_t position1;
+  vec2_t position2;
+  vec2_t position1_00;
+  vec2_t position1_01;
+  vec2_t position2_00;
+  vec2_t position1_02;
+  vec2_t position2_01;
+  bool bVar3;
+  cg_t *cgameGlob;
   CgCompassSystem *this_00;
-  vec2_t vVar12;
-  ScreenPlacement *pSVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
+  vec2_t vVar4;
+  ScreenPlacement *pSVar5;
+  float fVar6;
+  float fVar7;
+  float fVar8;
+  float fVar9;
+  float height;
+  float uMax;
+  float uMin;
+  float fVar10;
+  float fVar11;
+  float blue;
   undefined1 auStackY_228 [32];
   float local_198;
   float local_194;
@@ -10501,133 +10543,134 @@ CgCompassSystemMP::DrawSelectionCursor
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_228;
-  if (param_2 == (rectDef_s *)0x0) {
+  if (parentRect == (rectDef_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x122b,
                        ASSERT_TYPE_ASSERT,"(parentRect)","%s");
   }
-  if (param_3 == (rectDef_s *)0x0) {
+  if (rect == (rectDef_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x122c,
                        ASSERT_TYPE_ASSERT,"(rect)","%s");
   }
-  pcVar11 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  bVar10 = CL_Keys_IsCatcherActive((LocalClientNum_t)this->_padding_,0x10);
-  if (bVar10) {
+  cgameGlob = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  bVar3 = CL_Keys_IsCatcherActive((LocalClientNum_t)this->_padding_,0x10);
+  if (bVar3) {
     CG_CompassCalcDimensions
-              (param_1,pcVar11,param_2,param_3,&local_160,&local_15c,&local_158,local_154);
-    fVar18 = 2.0;
-    fVar19 = 1.0;
-    fVar22 = 0.5;
-    local_148._0_8_ = *(undefined8 *)param_5;
-    local_148._8_8_ = *(undefined8 *)(param_5->v + 2);
+              (compassType,cgameGlob,parentRect,rect,&local_160,&local_15c,&local_158,local_154);
+    height = 2.0;
+    uMax = 1.0;
+    fVar11 = 0.5;
+    local_148._0_8_ = *(undefined8 *)color;
+    local_148._8_8_ = *(undefined8 *)(color->v + 2);
     local_184 = 32.0;
     local_180[0] = 32.0;
-    if (param_1 == COMPASS_TYPE_TACMAP) {
-      fVar14 = *(float *)&this->_padding_;
+    if (compassType == COMPASS_TYPE_TACMAP) {
+      fVar6 = *(float *)&this->_padding_;
       this_00 = CgCompassSystem::GetCompassSystem((LocalClientNum_t)this->_padding_);
-      vVar12 = CgCompassSystem::GetTacmapMapCenter(this_00);
-      fVar15 = (((pcVar11->locationSelectorCursor).v[0] - *(float *)vVar12) * (fVar18 / fVar14) +
-               fVar19) * fVar22;
-      fVar14 = (((pcVar11->locationSelectorCursor).v[1] - *(float *)((longlong)vVar12 + 4)) *
-                (fVar18 / fVar14) + fVar19) * fVar22;
+      vVar4 = CgCompassSystem::GetTacmapMapCenter(this_00);
+      fVar7 = (((cgameGlob->locationSelectorCursor).v[0] - *(float *)vVar4) * (height / fVar6) +
+              uMax) * fVar11;
+      fVar6 = (((cgameGlob->locationSelectorCursor).v[1] - *(float *)((longlong)vVar4 + 4)) *
+               (height / fVar6) + uMax) * fVar11;
     }
     else {
-      fVar15 = (pcVar11->locationSelectorCursor).v[0];
-      fVar14 = (pcVar11->locationSelectorCursor).v[1];
+      fVar7 = (cgameGlob->locationSelectorCursor).v[0];
+      fVar6 = (cgameGlob->locationSelectorCursor).v[1];
     }
-    fVar21 = local_184 * fVar22;
-    local_188 = (fVar15 * local_158 + local_160) - fVar21;
-    fVar22 = local_180[0] * fVar22;
-    local_18c = (fVar14 * local_154[0] + local_15c) - fVar22;
-    fStack_16c = local_18c + fVar22;
-    fVar16 = local_188 - fVar18;
+    fVar10 = local_184 * fVar11;
+    local_188 = (fVar7 * local_158 + local_160) - fVar10;
+    fVar11 = local_180[0] * fVar11;
+    local_18c = (fVar6 * local_154[0] + local_15c) - fVar11;
+    fStack_16c = local_18c + fVar11;
+    fVar8 = local_188 - height;
     local_168 = local_160;
-    fVar17 = local_160;
-    local_194 = fVar18;
-    local_170 = fVar16;
+    fVar9 = local_160;
+    local_194 = height;
+    local_170 = fVar8;
     fStack_164 = fStack_16c;
-    pSVar13 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-    fVar15 = param_5->v[0];
-    fVar14 = param_5->v[1];
-    fVar23 = param_5->v[2];
-    fVar20 = 0.0;
-    if (fVar17 < fVar16) {
-      vVar12.v[1] = fStack_16c;
-      vVar12.v[0] = local_170;
-      vVar6.v[1] = fStack_164;
-      vVar6.v[0] = local_168;
-      GetQuadInfoForPoints(this,vVar6,vVar12,&local_178,&local_174,&local_198,&local_190);
-      ScrPlace_ApplyRect(pSVar13,&local_178,&local_174,&local_198,&local_194,
-                         (uint)param_3->horzAlign,(uint)param_3->vertAlign);
-      LUI_Render_DrawQuadRotated
-                ((LocalClientNum_t)this->_padding_,param_6,local_178,local_174,local_198,fVar18,
-                 fVar20,fVar20,fVar19,fVar19,local_190,fVar15,fVar14,fVar23,fVar19,
-                 this->m_uiTravelLineMaterial,param_7);
-    }
-    local_170 = local_188 + local_184 + fVar18;
-    local_168 = local_158 + local_160;
-    fStack_16c = fVar22 + local_18c;
-    if (local_170 < local_168) {
-      vVar7.v[1] = fStack_16c;
-      vVar7.v[0] = local_168;
-      vVar3.v[1] = fStack_16c;
-      vVar3.v[0] = local_170;
-      fStack_164 = fStack_16c;
-      GetQuadInfoForPoints(this,vVar3,vVar7,&local_178,&local_174,&local_198,&local_190);
-      local_194 = fVar18;
-      ScrPlace_ApplyRect(pSVar13,&local_178,&local_174,&local_198,&local_194,
-                         (uint)param_3->horzAlign,(uint)param_3->vertAlign);
-      LUI_Render_DrawQuadRotated
-                ((LocalClientNum_t)this->_padding_,param_6,local_178,local_174,local_198,fVar18,
-                 fVar20,fVar20,fVar19,fVar19,local_190,fVar15,fVar14,fVar23,fVar19,
-                 this->m_uiTravelLineMaterial,param_7);
-    }
-    fStack_16c = local_18c - fVar18;
-    local_170 = fVar21 + local_188;
-    fStack_164 = local_15c;
-    if (local_15c < fStack_16c) {
+    pSVar5 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+    fVar7 = color->v[0];
+    fVar6 = color->v[1];
+    blue = color->v[2];
+    uMin = 0.0;
+    if (fVar9 < fVar8) {
       vVar4.v[1] = fStack_16c;
       vVar4.v[0] = local_170;
-      vVar8.v[1] = local_15c;
-      vVar8.v[0] = local_170;
-      local_168 = local_170;
-      GetQuadInfoForPoints(this,vVar8,vVar4,&local_178,&local_174,&local_198,&local_190);
-      local_194 = fVar18;
-      ScrPlace_ApplyRect(pSVar13,&local_178,&local_174,&local_198,&local_194,
-                         (uint)param_3->horzAlign,(uint)param_3->vertAlign);
+      position1_01.v[1] = fStack_164;
+      position1_01.v[0] = local_168;
+      GetQuadInfoForPoints(this,position1_01,vVar4,&local_178,&local_174,&local_198,&local_190);
+      ScrPlace_ApplyRect(pSVar5,&local_178,&local_174,&local_198,&local_194,(uint)rect->horzAlign,
+                         (uint)rect->vertAlign);
       LUI_Render_DrawQuadRotated
-                ((LocalClientNum_t)this->_padding_,param_6,local_178,local_174,local_198,fVar18,
-                 fVar20,fVar20,fVar19,fVar19,local_190,fVar15,fVar14,fVar23,fVar19,
-                 this->m_uiTravelLineMaterial,param_7);
+                ((LocalClientNum_t)this->_padding_,element,local_178,local_174,local_198,height,uMin
+                 ,uMin,uMax,uMax,local_190,fVar7,fVar6,blue,uMax,this->m_uiTravelLineMaterial,luaVM)
+      ;
     }
-    local_170 = fVar21 + local_188;
-    fStack_16c = local_18c + local_184 + fVar18;
+    local_170 = local_188 + local_184 + height;
+    local_168 = local_158 + local_160;
+    fStack_16c = fVar11 + local_18c;
+    if (local_170 < local_168) {
+      position2_00.v[1] = fStack_16c;
+      position2_00.v[0] = local_168;
+      position1.v[1] = fStack_16c;
+      position1.v[0] = local_170;
+      fStack_164 = fStack_16c;
+      GetQuadInfoForPoints(this,position1,position2_00,&local_178,&local_174,&local_198,&local_190);
+      local_194 = height;
+      ScrPlace_ApplyRect(pSVar5,&local_178,&local_174,&local_198,&local_194,(uint)rect->horzAlign,
+                         (uint)rect->vertAlign);
+      LUI_Render_DrawQuadRotated
+                ((LocalClientNum_t)this->_padding_,element,local_178,local_174,local_198,height,uMin
+                 ,uMin,uMax,uMax,local_190,fVar7,fVar6,blue,uMax,this->m_uiTravelLineMaterial,luaVM)
+      ;
+    }
+    fStack_16c = local_18c - height;
+    local_170 = fVar10 + local_188;
+    fStack_164 = local_15c;
+    if (local_15c < fStack_16c) {
+      position2.v[1] = fStack_16c;
+      position2.v[0] = local_170;
+      position1_02.v[1] = local_15c;
+      position1_02.v[0] = local_170;
+      local_168 = local_170;
+      GetQuadInfoForPoints(this,position1_02,position2,&local_178,&local_174,&local_198,&local_190);
+      local_194 = height;
+      ScrPlace_ApplyRect(pSVar5,&local_178,&local_174,&local_198,&local_194,(uint)rect->horzAlign,
+                         (uint)rect->vertAlign);
+      LUI_Render_DrawQuadRotated
+                ((LocalClientNum_t)this->_padding_,element,local_178,local_174,local_198,height,uMin
+                 ,uMin,uMax,uMax,local_190,fVar7,fVar6,blue,uMax,this->m_uiTravelLineMaterial,luaVM)
+      ;
+    }
+    local_170 = fVar10 + local_188;
+    fStack_16c = local_18c + local_184 + height;
     fStack_164 = local_15c + local_154[0];
     local_168 = local_170;
     if (fStack_16c < fStack_164) {
-      vVar9.v[1] = fStack_164;
-      vVar9.v[0] = local_170;
-      vVar5.v[1] = fStack_16c;
-      vVar5.v[0] = local_170;
-      GetQuadInfoForPoints(this,vVar5,vVar9,&local_178,&local_174,&local_198,&local_190);
-      local_194 = fVar18;
-      ScrPlace_ApplyRect(pSVar13,&local_178,&local_174,&local_198,&local_194,
-                         (uint)param_3->horzAlign,(uint)param_3->vertAlign);
+      position2_01.v[1] = fStack_164;
+      position2_01.v[0] = local_170;
+      position1_00.v[1] = fStack_16c;
+      position1_00.v[0] = local_170;
+      GetQuadInfoForPoints
+                (this,position1_00,position2_01,&local_178,&local_174,&local_198,&local_190);
+      local_194 = height;
+      ScrPlace_ApplyRect(pSVar5,&local_178,&local_174,&local_198,&local_194,(uint)rect->horzAlign,
+                         (uint)rect->vertAlign);
       LUI_Render_DrawQuadRotated
-                ((LocalClientNum_t)this->_padding_,param_6,local_178,local_174,local_198,fVar18,
-                 fVar20,fVar20,fVar19,fVar19,local_190,fVar15,fVar14,fVar23,fVar19,
-                 this->m_uiTravelLineMaterial,param_7);
+                ((LocalClientNum_t)this->_padding_,element,local_178,local_174,local_198,height,uMin
+                 ,uMin,uMax,uMax,local_190,fVar7,fVar6,blue,uMax,this->m_uiTravelLineMaterial,luaVM)
+      ;
     }
-    bVar1 = param_3->vertAlign;
-    bVar2 = param_3->horzAlign;
-    pSVar13 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-    ScrPlace_ApplyRect(pSVar13,&local_188,&local_18c,&local_184,local_180,(uint)bVar2,(uint)bVar1);
+    bVar1 = rect->vertAlign;
+    bVar2 = rect->horzAlign;
+    pSVar5 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+    ScrPlace_ApplyRect(pSVar5,&local_188,&local_18c,&local_184,local_180,(uint)bVar2,(uint)bVar1);
     LUI_CoD_GenerateQuadVerts
               (local_188,local_18c,local_188 + local_184,local_18c + local_180[0],&local_138);
     LUI_Render_DrawImage
-              ((LocalClientNum_t)this->_padding_,param_6,param_7,&local_138,fVar20,fVar20,fVar19,
-               fVar19,&local_148,this->m_uiMapPingCrosshair);
+              ((LocalClientNum_t)this->_padding_,element,luaVM,&local_138,uMin,uMin,uMax,uMax,
+               &local_148,this->m_uiMapPingCrosshair);
   }
   return;
 }
@@ -10646,41 +10689,38 @@ CgCompassSystemMP::DrawSelectionCursor
 
 void __thiscall
 CgCompassSystemMP::DrawText
-          (CgCompassSystemMP *this,CompassType param_1,rectDef_s *param_2,char *param_3,int param_4,
-          float param_5,float param_6,float param_7,vec4_t *param_8,LUIElement *param_9,
-          lua_State *param_10)
+          (CgCompassSystemMP *this,CompassType compassType,rectDef_s *rect,char *locString,
+          int fontIndex,float x,float y,float h,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
   byte bVar1;
   byte bVar2;
-  LUIElement *pLVar3;
-  lua_State *plVar4;
-  int iVar5;
-  char *pcVar6;
-  ScreenPlacement *pSVar7;
-  GfxFont *pGVar8;
+  LUIElement *element_00;
+  lua_State *luaVM_00;
+  int iVar3;
+  char *text;
+  ScreenPlacement *pSVar4;
+  GfxFont *font;
   undefined1 auStackY_108 [32];
   float local_98 [4];
   vec4_t local_88 [4];
   ulonglong local_48;
   
-  plVar4 = param_10;
-  pLVar3 = param_9;
+  luaVM_00 = luaVM;
+  element_00 = element;
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  pcVar6 = SEH_StringEd_GetString(param_3);
-  pSVar7 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-  pGVar8 = UI_GetFontHandle(pSVar7,param_4,1.0);
-  iVar5 = R_TextWidth(pcVar6,0,pGVar8,(int)param_7);
-  bVar1 = param_2->vertAlign;
-  bVar2 = param_2->horzAlign;
-  local_98[0] = (float)iVar5;
-  pSVar7 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-  ScrPlace_ApplyRect(pSVar7,&param_5,&param_6,local_98,&param_7,(uint)bVar2,(uint)bVar1);
-  LUI_CoD_GenerateQuadVerts
-            (param_5 - local_98[0] * 0.5,param_6,local_98[0] * 0.5 + param_5,param_6 + param_7,
-             &local_88);
-  LUI_Render_DrawText((LocalClientNum_t)this->_padding_,plVar4,pLVar3,&local_88,&colorWhite,pGVar8,
-                      pcVar6,0,'\0',0.0,(int)param_7,(FontDecodeStyle *)0x0,(FontGlowStyle *)0x0);
+  text = SEH_StringEd_GetString(locString);
+  pSVar4 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+  font = UI_GetFontHandle(pSVar4,fontIndex,1.0);
+  iVar3 = R_TextWidth(text,0,font,(int)h);
+  bVar1 = rect->vertAlign;
+  bVar2 = rect->horzAlign;
+  local_98[0] = (float)iVar3;
+  pSVar4 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+  ScrPlace_ApplyRect(pSVar4,&x,&y,local_98,&h,(uint)bVar2,(uint)bVar1);
+  LUI_CoD_GenerateQuadVerts(x - local_98[0] * 0.5,y,local_98[0] * 0.5 + x,y + h,&local_88);
+  LUI_Render_DrawText((LocalClientNum_t)this->_padding_,luaVM_00,element_00,&local_88,&colorWhite,
+                      font,text,0,'\0',0.0,(int)h,(FontDecodeStyle *)0x0,(FontGlowStyle *)0x0);
   return;
 }
 
@@ -10716,15 +10756,15 @@ CgCompassSystemMP::DrawText
 
 void __thiscall
 CgCompassSystemMP::DrawItemsLayer
-          (CgCompassSystemMP *this,MinimapOptions *param_1,rectDef_s *param_2,rectDef_s *param_3,
-          vec4_t *param_4,LUIElement *param_5,lua_State *param_6)
+          (CgCompassSystemMP *this,MinimapOptions *minimapOptions,rectDef_s *parentRect,
+          rectDef_s *rect,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
-  bool bVar1;
-  CompassType CVar2;
-  MinimapOptions *pMVar3;
-  cg_t *pcVar4;
-  float fVar5;
+  bool cropPartialMap;
+  CompassType compassType;
+  MinimapOptions *pMVar1;
+  cg_t *cgameGlob;
+  float boundsRadius;
   undefined1 auStackY_138 [32];
   float local_c8 [2];
   MinimapOptions *local_c0;
@@ -10739,14 +10779,15 @@ CgCompassSystemMP::DrawItemsLayer
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_138;
-  fVar5 = param_1->boundsRadius;
-  bVar1 = param_1->cropPartialMap;
-  CVar2 = param_1->compassType;
-  local_c0 = param_1;
-  pcVar4 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  boundsRadius = minimapOptions->boundsRadius;
+  cropPartialMap = minimapOptions->cropPartialMap;
+  compassType = minimapOptions->compassType;
+  local_c0 = minimapOptions;
+  cgameGlob = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   CG_CompassCalcDimensions
-            (CVar2,pcVar4,param_2,param_3,&local_80.x,&local_80.y,&local_80.w,&local_80.h);
-  CgCompassSystem::GetCompassYaw((CgCompassSystem *)this,CVar2,bVar1,pcVar4,local_c8,&local_a8);
+            (compassType,cgameGlob,parentRect,rect,&local_80.x,&local_80.y,&local_80.w,&local_80.h);
+  CgCompassSystem::GetCompassYaw
+            ((CgCompassSystem *)this,compassType,cropPartialMap,cgameGlob,local_c8,&local_a8);
   local_b8.v[0] = 0.0;
   local_b8.v[1] = 0.0;
   local_b0 = 0;
@@ -10754,39 +10795,39 @@ CgCompassSystemMP::DrawItemsLayer
   local_88 = 0;
   local_90.v[0] = 10000.0;
   CgCompassSystem::WorldPosToCompass
-            ((CgCompassSystem *)this,CVar2,bVar1,&local_80,fVar5,&local_a8,&local_b8,&local_b8,
-             &local_98,(vec2_t *)0x0);
+            ((CgCompassSystem *)this,compassType,cropPartialMap,&local_80,boundsRadius,&local_a8,
+             &local_b8,&local_b8,&local_98,(vec2_t *)0x0);
   CgCompassSystem::WorldPosToCompass
-            ((CgCompassSystem *)this,CVar2,bVar1,&local_80,fVar5,&local_a8,&local_b8,&local_90,
-             &local_a0,(vec2_t *)0x0);
-  pMVar3 = local_c0;
+            ((CgCompassSystem *)this,compassType,cropPartialMap,&local_80,boundsRadius,&local_a8,
+             &local_b8,&local_90,&local_a0,(vec2_t *)0x0);
+  pMVar1 = local_c0;
   this->m_uiWorldToScreenScale =
        SQRT((local_a0.v[1] - local_98.v[1]) * (local_a0.v[1] - local_98.v[1]) +
             (local_a0.v[0] - local_98.v[0]) * (local_a0.v[0] - local_98.v[0])) * 0.0001;
-  (**(code **)(this->_padding_ + 0xb0))(this,local_c0->compassType,local_c0->cropPartialMap,param_2)
-  ;
-  DrawPortableRadar(this,pMVar3->compassType,pMVar3->cropPartialMap,param_2,param_3,
-                    pMVar3->boundsRadius,param_4,pMVar3->mapMask,param_5,param_6);
+  (**(code **)(this->_padding_ + 0xb0))
+            (this,local_c0->compassType,local_c0->cropPartialMap,parentRect);
+  DrawPortableRadar(this,pMVar1->compassType,pMVar1->cropPartialMap,parentRect,rect,
+                    pMVar1->boundsRadius,color,pMVar1->mapMask,element,luaVM);
   DrawScriptableObjectives
-            (this,pMVar3->compassType,pMVar3->cropPartialMap,pMVar3->largeMap,param_2,param_3,
-             pMVar3->boundsRadius,param_4,param_5,param_6);
+            (this,pMVar1->compassType,pMVar1->cropPartialMap,pMVar1->largeMap,parentRect,rect,
+             pMVar1->boundsRadius,color,element,luaVM);
   CG_VehicleHudMP_DrawCompass
-            ((LocalClientNum_t)this->_padding_,pMVar3->compassType,pMVar3->cropPartialMap,param_2,
-             param_3,pMVar3->boundsRadius,param_4,pMVar3->largeMap,pMVar3->mapMask,param_5,param_6);
-  DrawPlayerPointers(this,pMVar3->compassType,pMVar3->cropPartialMap,pMVar3->largeMap,param_2,
-                     param_3,pMVar3->boundsRadius,param_4,param_5,param_6);
-  DrawTurrets(this,pMVar3->compassType,pMVar3->cropPartialMap,param_2,param_3,pMVar3->boundsRadius,
-              param_4,param_5,param_6);
-  DrawPlanes(this,pMVar3->compassType,pMVar3->cropPartialMap,param_2,param_3,pMVar3->boundsRadius,
-             param_4,param_5,param_6);
-  DrawHeadIcons(this,pMVar3->compassType,pMVar3->cropPartialMap,param_2,param_3,pMVar3->boundsRadius
-                ,param_4,param_5,param_6);
+            ((LocalClientNum_t)this->_padding_,pMVar1->compassType,pMVar1->cropPartialMap,parentRect
+             ,rect,pMVar1->boundsRadius,color,pMVar1->largeMap,pMVar1->mapMask,element,luaVM);
+  DrawPlayerPointers(this,pMVar1->compassType,pMVar1->cropPartialMap,pMVar1->largeMap,parentRect,
+                     rect,pMVar1->boundsRadius,color,element,luaVM);
+  DrawTurrets(this,pMVar1->compassType,pMVar1->cropPartialMap,parentRect,rect,pMVar1->boundsRadius,
+              color,element,luaVM);
+  DrawPlanes(this,pMVar1->compassType,pMVar1->cropPartialMap,parentRect,rect,pMVar1->boundsRadius,
+             color,element,luaVM);
+  DrawHeadIcons(this,pMVar1->compassType,pMVar1->cropPartialMap,parentRect,rect,pMVar1->boundsRadius
+                ,color,element,luaVM);
   DrawPlayerCalloutMarkerPings
-            (this,false,pMVar3->compassType,pMVar3->cropPartialMap,param_2,param_3,
-             pMVar3->boundsRadius,param_4,param_5,param_6);
-  DrawMLGCameras(this,pMVar3->compassType,pMVar3->cropPartialMap,param_2,param_3,
-                 pMVar3->boundsRadius,param_4,param_5,param_6);
-  DrawGridLabels(this,pMVar3->compassType,param_2,param_3,param_4,param_5,param_6);
+            (this,false,pMVar1->compassType,pMVar1->cropPartialMap,parentRect,rect,
+             pMVar1->boundsRadius,color,element,luaVM);
+  DrawMLGCameras(this,pMVar1->compassType,pMVar1->cropPartialMap,parentRect,rect,
+                 pMVar1->boundsRadius,color,element,luaVM);
+  DrawGridLabels(this,pMVar1->compassType,parentRect,rect,color,element,luaVM);
   return;
 }
 
@@ -10811,27 +10852,29 @@ CgCompassSystemMP::DrawItemsLayer
 
 void __thiscall
 CgCompassSystemMP::DrawOthersLayer
-          (CgCompassSystemMP *this,MinimapOptions *param_1,rectDef_s *param_2,rectDef_s *param_3,
-          vec4_t *param_4,LUIElement *param_5,lua_State *param_6)
+          (CgCompassSystemMP *this,MinimapOptions *minimapOptions,rectDef_s *parentRect,
+          rectDef_s *rect,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
   CgGlobalsMP *pCVar1;
   
   pCVar1 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   if (*(char *)((longlong)&pCVar1->_padding_ + 7) != '\0') {
-    DrawDead(this,param_1->compassType,param_1->cropPartialMap,param_1->largeMap,param_2,param_3,
-             param_1->boundsRadius,param_5,param_6);
+    DrawDead(this,minimapOptions->compassType,minimapOptions->cropPartialMap,
+             minimapOptions->largeMap,parentRect,rect,minimapOptions->boundsRadius,element,luaVM);
   }
-  DrawFriendlies(this,param_1->compassType,param_1->cropPartialMap,param_1->largeMap,param_2,param_3
-                 ,param_1->boundsRadius,param_4,param_5,param_6);
-  DrawEnemies(this,param_1->compassType,param_1->cropPartialMap,param_1->largeMap,param_2,param_3,
-              param_1->boundsRadius,param_4,param_5,param_6);
-  DrawDecoys(this,param_1->compassType,param_1->cropPartialMap,param_2,param_3,param_1->boundsRadius
-             ,param_4,param_5,param_6);
+  DrawFriendlies(this,minimapOptions->compassType,minimapOptions->cropPartialMap,
+                 minimapOptions->largeMap,parentRect,rect,minimapOptions->boundsRadius,color,element
+                 ,luaVM);
+  DrawEnemies(this,minimapOptions->compassType,minimapOptions->cropPartialMap,
+              minimapOptions->largeMap,parentRect,rect,minimapOptions->boundsRadius,color,element,
+              luaVM);
+  DrawDecoys(this,minimapOptions->compassType,minimapOptions->cropPartialMap,parentRect,rect,
+             minimapOptions->boundsRadius,color,element,luaVM);
   if (*(char *)((longlong)&pCVar1->_padding_ + 7) != '\0') {
     DrawObjectiveHolders
-              (this,param_1->compassType,param_1->cropPartialMap,param_1->largeMap,param_2,param_3,
-               param_1->boundsRadius,param_5,param_6);
+              (this,minimapOptions->compassType,minimapOptions->cropPartialMap,
+               minimapOptions->largeMap,parentRect,rect,minimapOptions->boundsRadius,element,luaVM);
   }
   return;
 }
@@ -10848,13 +10891,14 @@ CgCompassSystemMP::DrawOthersLayer
 
 void __thiscall
 CgCompassSystemMP::DrawPlayerLayer
-          (CgCompassSystemMP *this,MinimapOptions *param_1,rectDef_s *param_2,rectDef_s *param_3,
-          vec4_t *param_4,LUIElement *param_5,lua_State *param_6)
+          (CgCompassSystemMP *this,MinimapOptions *minimapOptions,rectDef_s *parentRect,
+          rectDef_s *rect,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
-  DrawPlayerMP(this,param_1->compassType,param_1->cropPartialMap,param_1->largeMap,param_2,param_3,
-               param_1->boundsRadius,param_4,param_5,param_6);
-  DrawMinimapPlayerPing(this,param_1,param_2,param_3,param_4,param_5,param_6);
+  DrawPlayerMP(this,minimapOptions->compassType,minimapOptions->cropPartialMap,
+               minimapOptions->largeMap,parentRect,rect,minimapOptions->boundsRadius,color,element,
+               luaVM);
+  DrawMinimapPlayerPing(this,minimapOptions,parentRect,rect,color,element,luaVM);
   return;
 }
 
@@ -10896,27 +10940,26 @@ CgCompassSystemMP::DrawPlayerLayer
 
 void __thiscall
 CgCompassSystemMP::DrawRadarEffects
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,vec4_t *param_5,GfxImage *param_6,LUIElement *param_7,
-          lua_State *param_8)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,vec4_t *color,GfxImage *mapMask,LUIElement *element,lua_State *luaVM)
 
 {
   byte bVar1;
   byte bVar2;
   dvar_t *pdVar3;
   bool bVar4;
-  CgGlobalsMP *pCVar5;
-  ScreenPlacement *pSVar6;
-  cg_t *pcVar7;
-  longlong lVar8;
-  SecureVec3_u_0 *pSVar9;
+  CgGlobalsMP *cgameGlob;
+  ScreenPlacement *pSVar5;
+  cg_t *pcVar6;
+  longlong lVar7;
+  SecureVec3_u_0 *pSVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
+  float uvAngle;
   float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
   undefined1 auStackY_1f8 [32];
   float local_174;
   float local_170;
@@ -10936,30 +10979,31 @@ CgCompassSystemMP::DrawRadarEffects
   
   local_148 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_150 = param_7;
-  local_158 = param_8;
-  if (param_4 == (rectDef_s *)0x0) {
+  local_150 = element;
+  local_158 = luaVM;
+  if (rect == (rectDef_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x12fd,
                        ASSERT_TYPE_ASSERT,"(rect)","%s");
   }
-  if (param_3 == (rectDef_s *)0x0) {
+  if (parentRect == (rectDef_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x12fe,
                        ASSERT_TYPE_ASSERT,"(parentRect)","%s");
   }
-  pCVar5 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (pCVar5 == (CgGlobalsMP *)0x0) {
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (cgameGlob == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x1301,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  bVar4 = IsRadarSweepEnabled(this,pCVar5);
+  bVar4 = IsRadarSweepEnabled(this,cgameGlob);
   if (bVar4) {
     ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
     CG_CompassCalcDimensions
-              (param_1,(cg_t *)pCVar5,param_3,param_4,&local_140,&local_13c,&local_170,&local_174);
-    fVar13 = 0.0;
+              (compassType,(cg_t *)cgameGlob,parentRect,rect,&local_140,&local_13c,&local_170,
+               &local_174);
+    uvAngle = 0.0;
     if (local_170 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x1311,
@@ -10970,8 +11014,8 @@ CgCompassSystemMP::DrawRadarEffects
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x1312,
                          ASSERT_TYPE_SANITY,"( h > 0.0f )","%s");
     }
-    if (param_1 == COMPASS_TYPE_PARTIAL) {
-      GetRadarLine(this,*(float *)((longlong)&pCVar5->_padding_ + 4),&local_138);
+    if (compassType == COMPASS_TYPE_PARTIAL) {
+      GetRadarLine(this,*(float *)((longlong)&cgameGlob->_padding_ + 4),&local_138);
       pdVar3 = DVARFLT_compassRadarLineThickness;
       if (DVARFLT_compassRadarLineThickness == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -10980,57 +11024,57 @@ CgCompassSystemMP::DrawRadarEffects
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_compassRadarLineThickness);
-      fVar12 = (pdVar3->current).value;
+      fVar11 = (pdVar3->current).value;
       CG_CalcPlayerPos((SecureVec3 *)&local_168._s_0,(LocalClientNum_t)this->_padding_);
-      fVar11 = (local_168._s_0.x * local_138.v[0] + local_138.v[1] * local_168._s_0.y) -
+      fVar10 = (local_168._s_0.x * local_138.v[0] + local_138.v[1] * local_168._s_0.y) -
                local_138.v[2];
-      fVar10 = (float)(**(code **)(this->_padding_ + 0x48))(this);
-      fVar16 = 1.0;
-      fVar12 = 1.0 / fVar12;
-      fVar14 = 0.5;
-      fVar11 = fVar12 * (fVar11 / fVar10) + 0.5;
+      fVar9 = (float)(**(code **)(this->_padding_ + 0x48))(this);
+      fVar14 = 1.0;
+      fVar11 = 1.0 / fVar11;
+      fVar12 = 0.5;
+      fVar10 = fVar11 * (fVar10 / fVar9) + 0.5;
       CgCompassSystem::GetCompassYaw
-                ((CgCompassSystem *)this,COMPASS_TYPE_PARTIAL,param_2,(cg_t *)pCVar5,&local_16c,
-                 local_128);
-      fVar10 = *(float *)((longlong)&pCVar5->_padding_ + 4) - local_16c;
-      fVar12 = fVar12 * fVar14;
-      bVar1 = param_4->vertAlign;
-      bVar2 = param_4->horzAlign;
-      pSVar6 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-      ScrPlace_ApplyRect(pSVar6,&local_140,&local_13c,&local_170,&local_174,(uint)bVar2,(uint)bVar1)
+                ((CgCompassSystem *)this,COMPASS_TYPE_PARTIAL,cropPartialMap,(cg_t *)cgameGlob,
+                 &local_16c,local_128);
+      fVar9 = *(float *)((longlong)&cgameGlob->_padding_ + 4) - local_16c;
+      fVar11 = fVar11 * fVar12;
+      bVar1 = rect->vertAlign;
+      bVar2 = rect->horzAlign;
+      pSVar5 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+      ScrPlace_ApplyRect(pSVar5,&local_140,&local_13c,&local_170,&local_174,(uint)bVar2,(uint)bVar1)
       ;
       LUI_CoD_GenerateQuadVerts
                 (local_140,local_13c,local_140 + local_170,local_13c + local_174,
                  (vec4_t (*) [4])&local_118);
-      if (param_6 != (GfxImage *)0x0) {
+      if (mapMask != (GfxImage *)0x0) {
         LUI_Render_GetViewportSize((LocalClientNum_t)this->_padding_,(vec2_t *)&local_138);
-        LUI_Render_PushMask((LocalClientNum_t)this->_padding_,(local_108 + local_118.v[0]) * fVar14,
-                            (local_f4 + local_118.v[1]) * fVar14,ABS(local_108 - local_118.v[0]),
-                            ABS(local_f4 - local_118.v[1]),fVar13,fVar16,fVar13,false,fVar13,fVar13,
-                            fVar16,fVar16,(vec2_t *)&local_138,param_6);
+        LUI_Render_PushMask((LocalClientNum_t)this->_padding_,(local_108 + local_118.v[0]) * fVar12,
+                            (local_f4 + local_118.v[1]) * fVar12,ABS(local_108 - local_118.v[0]),
+                            ABS(local_f4 - local_118.v[1]),uvAngle,fVar14,uvAngle,false,uvAngle,
+                            uvAngle,fVar14,fVar14,(vec2_t *)&local_138,mapMask);
       }
       LUI_Render_DrawImageRotatedUV
                 ((LocalClientNum_t)this->_padding_,local_150,local_158,(vec4_t (*) [4])&local_118,
-                 fVar11,fVar14,fVar12,fVar14,fVar10,param_5,cgMedia.compass_radarline);
-      if (param_6 != (GfxImage *)0x0) {
+                 fVar10,fVar12,fVar11,fVar12,fVar9,color,cgMedia.compass_radarline);
+      if (mapMask != (GfxImage *)0x0) {
         LUI_Render_PopMask((LocalClientNum_t)this->_padding_);
       }
     }
     else {
-      if (1 < param_1 - COMPASS_TYPE_FULL) {
+      if (1 < compassType - COMPASS_TYPE_FULL) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                            0x133b,ASSERT_TYPE_ASSERT,
                            "(compassType == CompassType::COMPASS_TYPE_FULL || compassType == CompassType::COMPASS_TYPE_TACMAP)"
                            ,"%s");
       }
-      fVar12 = *(float *)((longlong)&pCVar5->_padding_ + 4);
-      pcVar7 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-      fVar11 = GetRadarLineMargin(this);
+      fVar11 = *(float *)((longlong)&cgameGlob->_padding_ + 4);
+      pcVar6 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+      fVar10 = GetRadarLineMargin(this);
       pdVar3 = DVARFLT_cg_hudMapRadarLineThickness;
-      fVar11 = fVar11 / (pcVar7->compassMapWorldSize).v[0];
-      fVar10 = 1.0;
-      fVar11 = (fVar11 * 2.0 + 1.0) * fVar12 - fVar11;
+      fVar10 = fVar10 / (pcVar6->compassMapWorldSize).v[0];
+      fVar9 = 1.0;
+      fVar10 = (fVar10 * 2.0 + 1.0) * fVar11 - fVar10;
       if (DVARFLT_cg_hudMapRadarLineThickness == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -11038,37 +11082,37 @@ CgCompassSystemMP::DrawRadarEffects
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cg_hudMapRadarLineThickness);
-      fVar12 = (pdVar3->current).value;
-      if (fVar13 < fVar12) {
-        fVar15 = 0.5;
-        fVar16 = 0.5 - (fVar10 / fVar12) * fVar11;
-        fVar11 = (fVar10 - fVar11) * (fVar10 / fVar12) + 0.5;
-        fVar14 = (fVar11 + fVar16) * 0.5;
-        if (local_174 == fVar13) {
+      fVar11 = (pdVar3->current).value;
+      if (uvAngle < fVar11) {
+        fVar13 = 0.5;
+        fVar14 = 0.5 - (fVar9 / fVar11) * fVar10;
+        fVar10 = (fVar9 - fVar10) * (fVar9 / fVar11) + 0.5;
+        fVar12 = (fVar10 + fVar14) * 0.5;
+        if (local_174 == uvAngle) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                              0x1349,ASSERT_TYPE_ASSERT,"(h)","%s");
         }
-        fVar10 = fVar10 / ((fVar12 * local_170) / local_174);
-        fVar12 = fVar10 * 0.5;
-        bVar1 = param_4->vertAlign;
-        bVar2 = param_4->horzAlign;
-        pSVar6 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-        ScrPlace_ApplyRect(pSVar6,&local_140,&local_13c,&local_170,&local_174,(uint)bVar2,
+        fVar9 = fVar9 / ((fVar11 * local_170) / local_174);
+        fVar11 = fVar9 * 0.5;
+        bVar1 = rect->vertAlign;
+        bVar2 = rect->horzAlign;
+        pSVar5 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+        ScrPlace_ApplyRect(pSVar5,&local_140,&local_13c,&local_170,&local_174,(uint)bVar2,
                            (uint)bVar1);
         LUI_CoD_GenerateQuadVerts
                   (local_140,local_13c,local_140 + local_170,local_13c + local_174,
                    (vec4_t (*) [4])&local_118);
         LUI_Render_DrawImageRotatedUV
                   ((LocalClientNum_t)this->_padding_,local_150,local_158,(vec4_t (*) [4])&local_118,
-                   fVar14,fVar12,ABS(fVar11 - fVar16) * fVar15,ABS(fVar10) * fVar15,fVar13,param_5,
+                   fVar12,fVar11,ABS(fVar10 - fVar14) * fVar13,ABS(fVar9) * fVar13,uvAngle,color,
                    cgMedia.compass_radarline);
       }
     }
-    pSVar9 = &local_168;
-    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-      *(undefined1 *)pSVar9 = 0;
-      pSVar9 = (SecureVec3_u_0 *)((longlong)&(pSVar9->_s_0).x + 1);
+    pSVar8 = &local_168;
+    for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+      *(undefined1 *)pSVar8 = 0;
+      pSVar8 = (SecureVec3_u_0 *)((longlong)&(pSVar8->_s_0).x + 1);
     }
   }
   return;
@@ -11128,9 +11172,8 @@ bool __thiscall CgCompassSystemMP::IsBigMapMinimap(CgCompassSystemMP *this)
 
 void __thiscall
 CgCompassSystemMP::DrawGlitchOnMinimap
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,vec4_t *param_5,GfxImage *param_6,LUIElement *param_7,
-          lua_State *param_8)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,vec4_t *color,GfxImage *mapMask,LUIElement *element,lua_State *luaVM)
 
 {
   uint uVar1;
@@ -11146,13 +11189,13 @@ CgCompassSystemMP::DrawGlitchOnMinimap
   CgGlobalsSP *this_00;
   characterInfo_t *pcVar11;
   longlong lVar12;
-  uint uVar13;
-  float *pfVar14;
-  float fVar15;
+  uint characterIndex;
+  float *pfVar13;
+  float fVar14;
+  undefined1 auVar15 [64];
+  float max;
   undefined1 auVar16 [64];
-  float fVar17;
-  undefined1 auVar18 [64];
-  float fVar19;
+  float min;
   float local_e4;
   CgGlobalsMP *local_e0;
   undefined1 local_d8 [8];
@@ -11165,13 +11208,13 @@ CgCompassSystemMP::DrawGlitchOnMinimap
   GfxImage *local_a0;
   vec4_t *local_98;
   
-  local_98 = param_5;
-  local_a0 = param_6;
-  local_a8 = param_7;
-  local_b0 = param_8;
-  local_b8 = param_4;
-  if (param_1 == COMPASS_TYPE_PARTIAL) {
-    local_c0 = param_3;
+  local_98 = color;
+  local_a0 = mapMask;
+  local_a8 = element;
+  local_b0 = luaVM;
+  local_b8 = rect;
+  if (compassType == COMPASS_TYPE_PARTIAL) {
+    local_c0 = parentRect;
     pCVar10 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
     local_e0 = pCVar10;
     local_d0 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
@@ -11193,11 +11236,11 @@ CgCompassSystemMP::DrawGlitchOnMinimap
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_compassCUAVGlitchAmount);
-      fVar15 = (pdVar8->current).value;
-      auVar16 = ZEXT464((uint)fVar15);
-      uVar13 = 0;
+      fVar14 = (pdVar8->current).value;
+      auVar15 = ZEXT464((uint)fVar14);
+      characterIndex = 0;
       if (this->m_isBigMapMinimap != false) {
-        auVar18 = ZEXT464(0x7f7fffff);
+        auVar16 = ZEXT464(0x7f7fffff);
         if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
@@ -11215,22 +11258,22 @@ CgCompassSystemMP::DrawGlitchOnMinimap
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        fVar17 = 1.0;
-        pfVar14 = this->m_compassScramblers[0][0].pos.v + 1;
-        fVar19 = 0.0;
+        max = 1.0;
+        pfVar13 = this->m_compassScramblers[0][0].pos.v + 1;
+        min = 0.0;
         while( true ) {
-          fVar15 = auVar16._0_4_;
+          fVar14 = auVar15._0_4_;
           if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
           }
-          param_3 = local_c0;
-          param_4 = local_b8;
-          if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)uVar13) break;
+          parentRect = local_c0;
+          rect = local_b8;
+          if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)characterIndex) break;
           lVar12 = 4;
           do {
-            if (pfVar14[1] != 2.86846e-42) {
+            if (pfVar13[1] != 2.86846e-42) {
               uVar1 = (uint)this->_padding_;
               if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -11255,7 +11298,7 @@ CgCompassSystemMP::DrawGlitchOnMinimap
                                   );
               }
               pCVar4 = CgEntitySystem::ms_entitySystemArray[(int)uVar1];
-              if (0x7ff < uVar13) {
+              if (0x7ff < characterIndex) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                                    ASSERT_TYPE_ASSERT,
@@ -11271,11 +11314,11 @@ CgCompassSystemMP::DrawGlitchOnMinimap
               }
               cVar9 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
               if (cVar9 == '\0') {
-                pcVar11 = CgGlobalsSP::GetCharacterInfo(this_00,uVar13);
+                pcVar11 = CgGlobalsSP::GetCharacterInfo(this_00,characterIndex);
               }
               else {
                 if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c
-                             ) <= uVar13) {
+                             ) <= characterIndex) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                      ,0x13,ASSERT_TYPE_ASSERT,
@@ -11285,7 +11328,7 @@ CgCompassSystemMP::DrawGlitchOnMinimap
                                     );
                 }
                 pcVar11 = (characterInfo_t *)
-                          ((longlong)(int)uVar13 * 0x39c8 +
+                          ((longlong)(int)characterIndex * 0x39c8 +
                           *(longlong *)
                            (this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
               }
@@ -11300,23 +11343,23 @@ CgCompassSystemMP::DrawGlitchOnMinimap
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa3
                                    ,ASSERT_TYPE_ASSERT,"(playerState)","%s");
               }
-              if (&pCVar4->m_entities[(int)uVar13].nextState == (entityState_t *)0x0) {
+              if (&pCVar4->m_entities[(int)characterIndex].nextState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa4
                                    ,ASSERT_TYPE_ASSERT,"(otherEntityState)","%s");
               }
               if ((iVar3 == 0) || (iVar3 != iVar2)) {
-                fVar15 = pfVar14[-1] - *(float *)&local_e0->_padding_;
-                fVar6 = *pfVar14 - *(float *)((longlong)&local_e0->_padding_ + 4);
-                auVar5 = vminss_avx(ZEXT416((uint)SQRT(fVar15 * fVar15 + fVar6 * fVar6)),
-                                    auVar18._0_16_);
-                auVar18 = ZEXT1664(auVar5);
-                if (local_e4 <= fVar19) {
+                fVar14 = pfVar13[-1] - *(float *)&local_e0->_padding_;
+                fVar6 = *pfVar13 - *(float *)((longlong)&local_e0->_padding_ + 4);
+                auVar5 = vminss_avx(ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar6 * fVar6)),
+                                    auVar16._0_16_);
+                auVar16 = ZEXT1664(auVar5);
+                if (local_e4 <= min) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp"
                                      ,0x1395,ASSERT_TYPE_ASSERT,"(compassCUAVRadius > 0.0f)","%s");
                 }
-                fVar15 = I_fclamp(auVar5._0_4_ / local_e4,fVar19,fVar17);
+                fVar14 = I_fclamp(auVar5._0_4_ / local_e4,min,max);
                 pdVar7 = DCONST_DVARFLT_compassCUAVGlitchAmount;
                 if (DCONST_DVARFLT_compassCUAVGlitchAmount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -11325,18 +11368,18 @@ CgCompassSystemMP::DrawGlitchOnMinimap
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DCONST_DVARFLT_compassCUAVGlitchAmount);
-                auVar16 = ZEXT464((uint)((fVar17 - fVar15) * (pdVar7->current).value));
+                auVar15 = ZEXT464((uint)((max - fVar14) * (pdVar7->current).value));
               }
             }
-            pfVar14 = pfVar14 + 4;
+            pfVar13 = pfVar13 + 4;
             lVar12 = lVar12 + -1;
           } while (lVar12 != 0);
-          uVar13 = uVar13 + 1;
+          characterIndex = characterIndex + 1;
         }
       }
-      LUI_Render_PushGlitch(fVar15);
+      LUI_Render_PushGlitch(fVar14);
       CgCompassSystem::DrawPlayerMap
-                ((CgCompassSystem *)this,COMPASS_TYPE_PARTIAL,param_2,param_3,param_4,
+                ((CgCompassSystem *)this,COMPASS_TYPE_PARTIAL,cropPartialMap,parentRect,rect,
                  (Material *)0x0,local_98,local_a0,(GfxImage *)0x0,(GfxImage *)0x0,local_a8,local_b0
                 );
       LUI_Render_PopGlitch();
@@ -11381,65 +11424,66 @@ CgCompassSystemMP::DrawGlitchOnMinimap
 
 void __thiscall
 CgCompassSystemMP::DrawBigMapUAV
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,vec4_t *param_6,LUIElement *param_7,lua_State *param_8)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
   char cVar1;
-  int iVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  GameTypeQuick_t GVar5;
-  CgGlobalsMP *pCVar6;
-  int iVar7;
-  float fVar8;
+  int startTime;
+  dvar_t *pdVar2;
+  bool bVar3;
+  GameTypeQuick_t GVar4;
+  CgGlobalsMP *cgameGlob;
+  int iVar5;
+  float radius;
   
-  pCVar6 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (pCVar6 == (CgGlobalsMP *)0x0) {
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (cgameGlob == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x13a6,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  bVar4 = IsRadarSweepEnabled(this,pCVar6);
-  pdVar3 = DVARBOOL_compassUAVDrawOuterCircle;
-  if (!bVar4) {
+  bVar3 = IsRadarSweepEnabled(this,cgameGlob);
+  pdVar2 = DVARBOOL_compassUAVDrawOuterCircle;
+  if (!bVar3) {
     return;
   }
-  iVar2 = this->m_bigMapUAVPingDuration;
-  fVar8 = this->m_bigMapUAVRadius;
+  startTime = this->m_bigMapUAVPingDuration;
+  radius = this->m_bigMapUAVRadius;
   if (DVARBOOL_compassUAVDrawOuterCircle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_compassUAVDrawOuterCircle);
-  if ((pdVar3->current).enabled != false) {
-    DrawAreaMarker(this,param_1,param_2,param_3,param_4,param_5,&colorWhite,iVar2,iVar2,
-                   (vec2_t)pCVar6->_padding_,fVar8,cgMedia.compass_bounding_circle,false,param_7,
-                   param_8);
+  if ((pdVar2->current).enabled != false) {
+    DrawAreaMarker(this,compassType,cropPartialMap,parentRect,rect,boundsRadius,&colorWhite,
+                   startTime,startTime,(vec2_t)cgameGlob->_padding_,radius,
+                   cgMedia.compass_bounding_circle,false,element,luaVM);
   }
-  if (pCVar6 == (CgGlobalsMP *)0x0) {
+  if (cgameGlob == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x435,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  GVar5 = ClStatic::GetActiveGameTypeQuick(&cls);
-  if ((GVar5 == BR) && ((char)pCVar6->_padding_ != '\0')) {
-    cVar1 = *(char *)((longlong)&pCVar6->_padding_ + 3);
+  GVar4 = ClStatic::GetActiveGameTypeQuick(&cls);
+  if ((GVar4 == BR) && ((char)cgameGlob->_padding_ != '\0')) {
+    cVar1 = *(char *)((longlong)&cgameGlob->_padding_ + 3);
     if (cVar1 == '\x03') {
-      iVar7 = this->m_bigMapUAVPingIntervalTimeSlow;
+      iVar5 = this->m_bigMapUAVPingIntervalTimeSlow;
       goto LAB_141e564fa;
     }
     if (cVar1 != '\0') {
-      iVar7 = this->m_bigMapUAVPingIntervalTimeFast;
+      iVar5 = this->m_bigMapUAVPingIntervalTimeFast;
       goto LAB_141e564fa;
     }
   }
-  iVar7 = this->m_bigMapUAVPingIntervalTime;
+  iVar5 = this->m_bigMapUAVPingIntervalTime;
 LAB_141e564fa:
-  if (iVar7 <= *(int *)((longlong)&pCVar6->_padding_ + 4) - this->m_radarPingTime) {
-    TriggerPortableRadarPing(this,(cg_t *)pCVar6,(vec3_t *)&pCVar6->_padding_,iVar2,fVar8,0x44);
-    this->m_radarPingTime = *(int *)((longlong)&pCVar6->_padding_ + 4);
+  if (iVar5 <= *(int *)((longlong)&cgameGlob->_padding_ + 4) - this->m_radarPingTime) {
+    TriggerPortableRadarPing
+              (this,(cg_t *)cgameGlob,(vec3_t *)&cgameGlob->_padding_,startTime,radius,0x44);
+    this->m_radarPingTime = *(int *)((longlong)&cgameGlob->_padding_ + 4);
   }
   return;
 }
@@ -11489,40 +11533,40 @@ LAB_141e564fa:
 
 void __thiscall
 CgCompassSystemMP::DrawMissiles
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,vec4_t *param_6,LUIElement *param_7,lua_State *param_8)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
   byte bVar1;
   byte bVar2;
-  int iVar3;
-  uint uVar4;
-  undefined1 auVar5 [16];
+  int characterIndex;
+  uint uVar3;
+  undefined1 auVar4 [16];
+  dvar_t *pdVar5;
   dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  bool bVar8;
-  team_t tVar9;
-  int iVar10;
-  int iVar14;
-  CgGlobalsMP *pCVar11;
+  bool bVar7;
+  team_t tVar8;
+  int iVar9;
+  int iVar11;
+  CgGlobalsMP *cgameGlob;
   CgMLGSpectator *this_00;
   undefined7 extraout_var;
-  characterInfo_t *pcVar12;
-  ScreenPlacement *pSVar13;
-  longlong lVar15;
-  vec2_t *pvVar16;
-  int *piVar17;
-  float fVar18;
+  characterInfo_t *pcVar10;
+  ScreenPlacement *scrPlace;
+  longlong lVar12;
+  vec2_t *pvVar13;
+  int *piVar14;
+  float fVar15;
   undefined1 extraout_var_00 [60];
+  undefined1 auVar16 [64];
+  undefined4 red;
+  undefined4 green;
+  undefined4 blue;
+  float fVar17;
+  float fVar18;
   undefined1 auVar19 [64];
-  undefined4 uVar20;
-  undefined4 uVar21;
-  undefined4 uVar22;
-  float fVar23;
-  float fVar24;
-  undefined1 auVar25 [64];
-  float fVar26;
-  float fVar27;
+  float uMin;
+  float uMax;
   undefined1 auStackY_218 [32];
   float local_184;
   float local_180;
@@ -11544,38 +11588,39 @@ CgCompassSystemMP::DrawMissiles
   
   local_130 = 0xfffffffffffffffe;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_218;
-  local_158 = param_4;
-  local_148 = param_7;
-  local_150 = param_8;
-  local_17c = param_1;
-  pCVar11 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (pCVar11->_padding_ == 0) {
+  local_158 = rect;
+  local_148 = element;
+  local_150 = luaVM;
+  local_17c = compassType;
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (cgameGlob->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x13db,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
-  iVar3 = *(int *)((longlong)&pCVar11->_padding_ + 4);
-  auVar19._0_4_ =
+  characterIndex = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+  auVar16._0_4_ =
        CgCompassSystem::GetIconFadeAlpha
-                 ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,param_1);
-  auVar19._4_60_ = extraout_var_00;
-  auVar25 = ZEXT1664(auVar19._0_16_);
-  fVar26 = 0.0;
-  if (auVar19._0_4_ != 0.0) {
+                 ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,compassType);
+  auVar16._4_60_ = extraout_var_00;
+  auVar19 = ZEXT1664(auVar16._0_16_);
+  uMin = 0.0;
+  if (auVar16._0_4_ != 0.0) {
     local_170 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
     CG_CompassCalcDimensions
-              (param_1,(cg_t *)pCVar11,param_3,param_4,&local_118.x,&local_118.y,&local_118.w,
+              (compassType,(cg_t *)cgameGlob,parentRect,rect,&local_118.x,&local_118.y,&local_118.w,
                &local_118.h);
-    fVar23 = local_118.w * 0.5 + local_118.x;
-    fVar24 = local_118.h * 0.5 + local_118.y;
+    fVar17 = local_118.w * 0.5 + local_118.x;
+    fVar18 = local_118.h * 0.5 + local_118.y;
     CgCompassSystem::GetCompassYaw
-              ((CgCompassSystem *)this,param_1,param_2,(cg_t *)pCVar11,&local_174,&local_100);
+              ((CgCompassSystem *)this,compassType,cropPartialMap,(cg_t *)cgameGlob,&local_174,
+               &local_100);
     CG_CalcPlayerPos((SecureVec3 *)&local_140[0]._s_1,(LocalClientNum_t)this->_padding_);
-    piVar17 = &this->m_compassMissiles[0].lastUpdateTime;
+    piVar14 = &this->m_compassMissiles[0].lastUpdateTime;
     local_168 = 8;
-    fVar27 = 1.0;
+    uMax = 1.0;
     do {
-      uVar4 = (uint)this->_padding_;
+      uVar3 = (uint)this->_padding_;
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -11583,41 +11628,42 @@ CgCompassSystemMP::DrawMissiles
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= uVar4) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)uVar4] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)uVar3] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      if (0x7ff < (uint)((CompassMissile *)(piVar17 + -1))->entityNum) {
+      if (0x7ff < (uint)((CompassMissile *)(piVar14 + -1))->entityNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)uVar4]->m_entities
-          [((CompassMissile *)(piVar17 + -1))->entityNum].nextState.eType == ET_MISSILE) {
-        iVar14 = *piVar17;
-        iVar10 = *(int *)((longlong)&pCVar11->_padding_ + 4);
-        if (iVar10 < iVar14) {
-          *piVar17 = 0;
-          iVar10 = *(int *)((longlong)&pCVar11->_padding_ + 4);
-          iVar14 = 0;
+      if (CgEntitySystem::ms_entitySystemArray[(int)uVar3]->m_entities
+          [((CompassMissile *)(piVar14 + -1))->entityNum].nextState.eType == ET_MISSILE) {
+        iVar11 = *piVar14;
+        iVar9 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+        if (iVar9 < iVar11) {
+          *piVar14 = 0;
+          iVar9 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+          iVar11 = 0;
         }
-        if (iVar10 + -500 <= iVar14) {
-          bVar8 = CgCompassSystem::WorldPosToCompass
-                            ((CgCompassSystem *)this,local_17c,param_2,&local_118,param_5,&local_100
-                             ,local_140,(vec2_t *)(piVar17 + 2),&local_120,(vec2_t *)&local_128);
-          pdVar6 = DCONST_DVARBOOL_bg_compassHellfireTargetSpot;
+        if (iVar9 + -500 <= iVar11) {
+          bVar7 = CgCompassSystem::WorldPosToCompass
+                            ((CgCompassSystem *)this,local_17c,cropPartialMap,&local_118,
+                             boundsRadius,&local_100,local_140,(vec2_t *)(piVar14 + 2),&local_120,
+                             (vec2_t *)&local_128);
+          pdVar5 = DCONST_DVARBOOL_bg_compassHellfireTargetSpot;
           if (DCONST_DVARBOOL_bg_compassHellfireTargetSpot == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -11625,9 +11671,9 @@ CgCompassSystemMP::DrawMissiles
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_compassHellfireTargetSpot);
-          pdVar7 = DVARBOOL_compassClampIcons;
-          if ((pdVar6->current).enabled == false) {
-            if (bVar8) {
+          pdVar6 = DVARBOOL_compassClampIcons;
+          if ((pdVar5->current).enabled == false) {
+            if (bVar7) {
               if (DVARBOOL_compassClampIcons == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -11635,62 +11681,62 @@ CgCompassSystemMP::DrawMissiles
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DVARBOOL_compassClampIcons);
-              if ((pdVar7->current).enabled == false) goto LAB_141e5e75a;
+              if ((pdVar6->current).enabled == false) goto LAB_141e5e75a;
             }
           }
-          else if (bVar8) goto LAB_141e5e75a;
-          if (*(char *)((longlong)&pCVar11->_padding_ + 7) == '\0') {
-            pcVar12 = CgStatic::GetCharacterInfo(local_170,iVar3);
-            if (pcVar12 == (characterInfo_t *)0x0) {
+          else if (bVar7) goto LAB_141e5e75a;
+          if (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0') {
+            pcVar10 = CgStatic::GetCharacterInfo(local_170,characterIndex);
+            if (pcVar10 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp"
                                  ,0x1414,ASSERT_TYPE_ASSERT,"(clientCI)","%s");
             }
-            iVar14._0_1_ = pcVar12->team;
-            iVar14._1_1_ = pcVar12->field_0xd;
-            iVar14._2_2_ = pcVar12->_padding_;
+            iVar11._0_1_ = pcVar10->team;
+            iVar11._1_1_ = pcVar10->field_0xd;
+            iVar11._2_2_ = pcVar10->_padding_;
           }
           else {
             this_00 = CgMLGSpectator::GetMLGSpectator((LocalClientNum_t)this->_padding_);
-            tVar9 = CgMLGSpectator::GetTeam(this_00);
-            iVar14 = (int)CONCAT71(extraout_var,tVar9);
+            tVar8 = CgMLGSpectator::GetTeam(this_00);
+            iVar11 = (int)CONCAT71(extraout_var,tVar8);
           }
-          pcVar12 = CgStatic::GetCharacterInfo(local_170,piVar17[6]);
-          pdVar6 = DVARFLT_compassSize;
-          if (pcVar12 == (characterInfo_t *)0x0) {
+          pcVar10 = CgStatic::GetCharacterInfo(local_170,piVar14[6]);
+          pdVar5 = DVARFLT_compassSize;
+          if (pcVar10 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                                0x141a,ASSERT_TYPE_ASSERT,"(ownerCI)","%s");
           }
-          if (((iVar14 == 0) && (iVar3 != piVar17[6])) ||
-             (iVar10._0_1_ = pcVar12->team, iVar10._1_1_ = pcVar12->field_0xd,
-             iVar10._2_2_ = pcVar12->_padding_, iVar14 != iVar10)) {
+          if (((iVar11 == 0) && (characterIndex != piVar14[6])) ||
+             (iVar9._0_1_ = pcVar10->team, iVar9._1_1_ = pcVar10->field_0xd,
+             iVar9._2_2_ = pcVar10->_padding_, iVar11 != iVar9)) {
             if ((this->m_isUsingCustomCodCasterEnemyColor == false) ||
-               (*(char *)((longlong)&pCVar11->_padding_ + 7) == '\0')) {
-              auVar19 = ZEXT464((uint)enemyColors[0]._12_4_);
-              uVar20 = enemyColors[0].v[0];
-              uVar21 = enemyColors[0].v[1];
-              uVar22 = enemyColors[0].v[2];
+               (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0')) {
+              auVar16 = ZEXT464((uint)enemyColors[0]._12_4_);
+              red = enemyColors[0].v[0];
+              green = enemyColors[0].v[1];
+              blue = enemyColors[0].v[2];
             }
             else {
-              auVar19 = ZEXT464((uint)enemyColors[1]._12_4_);
-              uVar20 = enemyColors[1].v[0];
-              uVar21 = enemyColors[1].v[1];
-              uVar22 = enemyColors[1].v[2];
+              auVar16 = ZEXT464((uint)enemyColors[1]._12_4_);
+              red = enemyColors[1].v[0];
+              green = enemyColors[1].v[1];
+              blue = enemyColors[1].v[2];
             }
           }
           else if ((this->m_isUsingCustomCodCasterFriendlyColor == false) ||
-                  (*(char *)((longlong)&pCVar11->_padding_ + 7) == '\0')) {
-            auVar19 = ZEXT464((uint)friendlyColors[0]._12_4_);
-            uVar20 = friendlyColors[0].v[0];
-            uVar21 = friendlyColors[0].v[1];
-            uVar22 = friendlyColors[0].v[2];
+                  (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0')) {
+            auVar16 = ZEXT464((uint)friendlyColors[0]._12_4_);
+            red = friendlyColors[0].v[0];
+            green = friendlyColors[0].v[1];
+            blue = friendlyColors[0].v[2];
           }
           else {
-            auVar19 = ZEXT464((uint)friendlyColors[1]._12_4_);
-            uVar20 = friendlyColors[1].v[0];
-            uVar21 = friendlyColors[1].v[1];
-            uVar22 = friendlyColors[1].v[2];
+            auVar16 = ZEXT464((uint)friendlyColors[1]._12_4_);
+            red = friendlyColors[1].v[0];
+            green = friendlyColors[1].v[1];
+            blue = friendlyColors[1].v[2];
           }
           if (DVARFLT_compassSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -11699,8 +11745,8 @@ CgCompassSystemMP::DrawMissiles
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassSize);
-          pdVar7 = DVARFLT_compassSize;
-          local_180 = (pdVar6->current).value * MY_ICON_WIDTH;
+          pdVar6 = DVARFLT_compassSize;
+          local_180 = (pdVar5->current).value * MY_ICON_WIDTH;
           if (DVARFLT_compassSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -11708,42 +11754,42 @@ CgCompassSystemMP::DrawMissiles
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_compassSize);
-          local_184 = (pdVar7->current).value * MY_ICON_HEIGHT;
-          local_120.v[0] = fVar23 + local_120.v[0];
-          local_120.v[1] = fVar24 + local_120.v[1];
-          local_128._0_4_ = fVar23 + (float)(undefined4)local_128;
-          local_128._4_4_ = fVar24 + (float)local_128._4_4_;
-          if (bVar8) {
-            fVar18 = CalcCompassClippedDistanceScale(&local_120,(vec2_t *)&local_128,false);
-            local_180 = fVar18 * local_180;
-            local_184 = fVar18 * local_184;
+          local_184 = (pdVar6->current).value * MY_ICON_HEIGHT;
+          local_120.v[0] = fVar17 + local_120.v[0];
+          local_120.v[1] = fVar18 + local_120.v[1];
+          local_128._0_4_ = fVar17 + (float)(undefined4)local_128;
+          local_128._4_4_ = fVar18 + (float)local_128._4_4_;
+          if (bVar7) {
+            fVar15 = CalcCompassClippedDistanceScale(&local_120,(vec2_t *)&local_128,false);
+            local_180 = fVar15 * local_180;
+            local_184 = fVar15 * local_184;
           }
           bVar1 = local_158->vertAlign;
           bVar2 = local_158->horzAlign;
-          pSVar13 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-          ScrPlace_ApplyRect(pSVar13,(float *)&local_128,(float *)((longlong)&local_128 + 4),
+          scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+          ScrPlace_ApplyRect(scrPlace,(float *)&local_128,(float *)((longlong)&local_128 + 4),
                              &local_180,&local_184,(uint)bVar2,(uint)bVar1);
-          local_178 = AngleNormalize360(local_174 - (float)piVar17[5]);
+          local_178 = AngleNormalize360(local_174 - (float)piVar14[5]);
           CgCompassSystem::WorldYawToCompass
-                    ((CgCompassSystem *)this,local_17c,(cg_t *)pCVar11,local_178,&local_178);
-          auVar5 = vcmpss_avx(auVar25._0_16_,auVar19._0_16_,1);
-          auVar5 = vblendvps_avx(auVar19._0_16_,auVar25._0_16_,auVar5);
+                    ((CgCompassSystem *)this,local_17c,(cg_t *)cgameGlob,local_178,&local_178);
+          auVar4 = vcmpss_avx(auVar19._0_16_,auVar16._0_16_,1);
+          auVar4 = vblendvps_avx(auVar16._0_16_,auVar19._0_16_,auVar4);
           LUI_Render_DrawQuadRotated
                     ((LocalClientNum_t)this->_padding_,local_148,(float)(undefined4)local_128,
-                     (float)local_128._4_4_,local_180,local_184,fVar26,fVar26,fVar27,fVar27,
-                     local_178,(float)uVar20,(float)uVar21,(float)uVar22,auVar5._0_4_,
-                     cgMedia.compass.missile,local_150);
+                     (float)local_128._4_4_,local_180,local_184,uMin,uMin,uMax,uMax,local_178,
+                     (float)red,(float)green,(float)blue,auVar4._0_4_,cgMedia.compass.missile,
+                     local_150);
         }
       }
 LAB_141e5e75a:
-      piVar17 = piVar17 + 8;
+      piVar14 = piVar14 + 8;
       local_168 = local_168 + -1;
     } while (local_168 != 0);
   }
-  pvVar16 = local_140;
-  for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
-    *(undefined1 *)pvVar16 = 0;
-    pvVar16 = (vec2_t *)((longlong)pvVar16 + 1);
+  pvVar13 = local_140;
+  for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+    *(undefined1 *)pvVar13 = 0;
+    pvVar13 = (vec2_t *)((longlong)pvVar13 + 1);
   }
   return;
 }
@@ -11787,8 +11833,8 @@ LAB_141e5e75a:
 
 void __thiscall
 CgCompassSystemMP::DrawPlanes
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,vec4_t *param_6,LUIElement *param_7,lua_State *param_8)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
   byte bVar1;
@@ -11799,23 +11845,23 @@ CgCompassSystemMP::DrawPlanes
   dvar_t *pdVar6;
   bool bVar7;
   int iVar8;
-  CgGlobalsMP *pCVar9;
-  characterInfo_t *pcVar10;
-  ScreenPlacement *pSVar11;
-  int iVar12;
-  longlong lVar13;
-  int *piVar14;
-  LUIElement *pLVar15;
-  vec2_t *pvVar16;
-  GfxImage *pGVar17;
-  float fVar18;
+  CgGlobalsMP *cgameGlob;
+  characterInfo_t *pcVar9;
+  ScreenPlacement *scrPlace;
+  int iVar10;
+  longlong lVar11;
+  int *piVar12;
+  LUIElement *element_00;
+  vec2_t *pvVar13;
+  GfxImage *material;
+  float fVar14;
   undefined1 extraout_var [60];
-  undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
-  float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [64];
+  float uMin;
+  float fVar17;
+  float fVar18;
+  float uMax;
   undefined1 auStackY_1f8 [32];
   float local_164;
   float local_160;
@@ -11840,39 +11886,40 @@ CgCompassSystemMP::DrawPlanes
   
   local_108 = 0xfffffffffffffffe;
   local_c0 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_128 = param_4;
-  local_150 = param_7;
-  local_130 = param_8;
-  local_15c = param_1;
-  local_120 = param_3;
-  pCVar9 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (pCVar9->_padding_ == 0) {
+  local_128 = rect;
+  local_150 = element;
+  local_130 = luaVM;
+  local_15c = compassType;
+  local_120 = parentRect;
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (cgameGlob->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x145c,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
-  auVar19._0_4_ =
+  auVar15._0_4_ =
        CgCompassSystem::GetIconFadeAlpha
-                 ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,param_1);
-  auVar19._4_60_ = extraout_var;
-  auVar20 = ZEXT1664(auVar19._0_16_);
-  fVar21 = 0.0;
-  if (auVar19._0_4_ != 0.0) {
-    local_148 = *(int *)((longlong)&pCVar9->_padding_ + 4);
+                 ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,compassType);
+  auVar15._4_60_ = extraout_var;
+  auVar16 = ZEXT1664(auVar15._0_16_);
+  uMin = 0.0;
+  if (auVar15._0_4_ != 0.0) {
+    local_148 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
     local_140 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
     CG_CompassCalcDimensions
-              (param_1,(cg_t *)pCVar9,param_3,param_4,&local_e8.x,&local_e8.y,&local_e8.w,
+              (compassType,(cg_t *)cgameGlob,parentRect,rect,&local_e8.x,&local_e8.y,&local_e8.w,
                &local_e8.h);
-    fVar22 = local_e8.w * 0.5 + local_e8.x;
-    fVar23 = local_e8.h * 0.5 + local_e8.y;
-    local_100._0_8_ = *(undefined8 *)param_6;
-    local_100._8_8_ = *(undefined8 *)(param_6->v + 2);
+    fVar17 = local_e8.w * 0.5 + local_e8.x;
+    fVar18 = local_e8.h * 0.5 + local_e8.y;
+    local_100._0_8_ = *(undefined8 *)color;
+    local_100._8_8_ = *(undefined8 *)(color->v + 2);
     CgCompassSystem::GetCompassYaw
-              ((CgCompassSystem *)this,param_1,param_2,(cg_t *)pCVar9,&local_144,&local_d0);
+              ((CgCompassSystem *)this,compassType,cropPartialMap,(cg_t *)cgameGlob,&local_144,
+               &local_d0);
     CG_CalcPlayerPos((SecureVec3 *)&local_118[0]._s_1,(LocalClientNum_t)this->_padding_);
-    piVar14 = &this->m_compassPlanes[0].ownerNum;
+    piVar12 = &this->m_compassPlanes[0].ownerNum;
     local_138 = 0x80;
-    fVar24 = 1.0;
+    uMax = 1.0;
     do {
       uVar3 = (uint)this->_padding_;
       if (CgEntitySystem::ms_allocatedType == NONE) {
@@ -11896,27 +11943,28 @@ CgCompassSystemMP::DrawPlanes
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      if (0x7ff < (uint)((CompassPlane *)(piVar14 + -7))->entityNum) {
+      if (0x7ff < (uint)((CompassPlane *)(piVar12 + -7))->entityNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      pLVar15 = local_150;
+      element_00 = local_150;
       if (CgEntitySystem::ms_entitySystemArray[(int)uVar3]->m_entities
-          [((CompassPlane *)(piVar14 + -7))->entityNum].nextState.eType == ET_PLANE) {
-        iVar12 = piVar14[-6];
-        iVar8 = *(int *)((longlong)&pCVar9->_padding_ + 4);
-        if (iVar8 < iVar12) {
-          piVar14[-6] = 0;
-          iVar8 = *(int *)((longlong)&pCVar9->_padding_ + 4);
-          iVar12 = 0;
+          [((CompassPlane *)(piVar12 + -7))->entityNum].nextState.eType == ET_PLANE) {
+        iVar10 = piVar12[-6];
+        iVar8 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+        if (iVar8 < iVar10) {
+          piVar12[-6] = 0;
+          iVar8 = *(int *)((longlong)&cgameGlob->_padding_ + 4);
+          iVar10 = 0;
         }
-        if (iVar8 + -500 <= iVar12) {
+        if (iVar8 + -500 <= iVar10) {
           bVar7 = CgCompassSystem::WorldPosToCompass
-                            ((CgCompassSystem *)this,param_1,param_2,&local_e8,param_5,&local_d0,
-                             local_118,(vec2_t *)(piVar14 + -4),&local_c8,(vec2_t *)&local_f0);
+                            ((CgCompassSystem *)this,compassType,cropPartialMap,&local_e8,
+                             boundsRadius,&local_d0,local_118,(vec2_t *)(piVar12 + -4),&local_c8,
+                             (vec2_t *)&local_f0);
           pdVar6 = DVARBOOL_compassClampIcons;
           if (bVar7) {
             if (DVARBOOL_compassClampIcons == (dvar_t *)0x0) {
@@ -11926,34 +11974,34 @@ CgCompassSystemMP::DrawPlanes
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARBOOL_compassClampIcons);
-            pLVar15 = local_150;
-            param_1 = local_15c;
+            element_00 = local_150;
+            compassType = local_15c;
             if ((pdVar6->current).enabled == false) goto LAB_141e60972;
           }
-          iVar12 = local_148;
-          pcVar10 = CgStatic::GetCharacterInfo(local_140,local_148);
-          if (pcVar10 == (characterInfo_t *)0x0) {
+          iVar10 = local_148;
+          pcVar9 = CgStatic::GetCharacterInfo(local_140,local_148);
+          if (pcVar9 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                                0x1484,ASSERT_TYPE_ASSERT,"(clientCI)","%s");
           }
-          iVar8._0_1_ = pcVar10->team;
-          iVar8._1_1_ = pcVar10->field_0xd;
-          iVar8._2_2_ = pcVar10->_padding_;
-          pcVar10 = CgStatic::GetCharacterInfo(local_140,*piVar14);
-          if (pcVar10 == (characterInfo_t *)0x0) {
+          iVar8._0_1_ = pcVar9->team;
+          iVar8._1_1_ = pcVar9->field_0xd;
+          iVar8._2_2_ = pcVar9->_padding_;
+          pcVar9 = CgStatic::GetCharacterInfo(local_140,*piVar12);
+          if (pcVar9 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                                0x1489,ASSERT_TYPE_ASSERT,"(ownerCI)","%s");
           }
-          iVar4._0_1_ = pcVar10->team;
-          iVar4._1_1_ = pcVar10->field_0xd;
-          iVar4._2_2_ = pcVar10->_padding_;
-          if (*(char *)((longlong)&pCVar9->_padding_ + 7) == '\0') {
-            if (((iVar8 != 0) || (iVar12 == *piVar14)) && (iVar8 == iVar4)) goto LAB_141e60743;
-            pGVar17 = *(GfxImage **)(piVar14 + 3);
+          iVar4._0_1_ = pcVar9->team;
+          iVar4._1_1_ = pcVar9->field_0xd;
+          iVar4._2_2_ = pcVar9->_padding_;
+          if (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0') {
+            if (((iVar8 != 0) || (iVar10 == *piVar12)) && (iVar8 == iVar4)) goto LAB_141e60743;
+            material = *(GfxImage **)(piVar12 + 3);
 LAB_141e60923:
-            auVar19 = ZEXT464((uint)enemyColors[0]._12_4_);
+            auVar15 = ZEXT464((uint)enemyColors[0]._12_4_);
             local_100._12_4_ = enemyColors[0].v[3];
             local_100._8_4_ = enemyColors[0].v[2];
             local_100._4_4_ = enemyColors[0].v[1];
@@ -11961,13 +12009,13 @@ LAB_141e60923:
           }
           else {
             if (iVar4 == 0) {
-              if (iVar12 != *piVar14) {
+              if (iVar10 != *piVar12) {
 LAB_141e608c7:
-                pGVar17 = *(GfxImage **)(piVar14 + 3);
+                material = *(GfxImage **)(piVar12 + 3);
                 if (this->m_isUsingCustomCodCasterEnemyColor == false) goto LAB_141e60923;
                 local_100._4_4_ = enemyColors[1].v[1];
                 local_100._0_4_ = enemyColors[1].v[0];
-                auVar19 = ZEXT464((uint)enemyColors[1]._12_4_);
+                auVar15 = ZEXT464((uint)enemyColors[1]._12_4_);
                 local_100._12_4_ = enemyColors[1].v[3];
                 local_100._8_4_ = enemyColors[1].v[2];
                 goto LAB_141e6075b;
@@ -11975,53 +12023,54 @@ LAB_141e608c7:
             }
             else if (iVar4 == 1) goto LAB_141e608c7;
 LAB_141e60743:
-            pGVar17 = ((CompassPlaneMedia *)(piVar14 + 1))->friendly;
-            GetFriendlyCompassColor(this,(vec4_t *)local_100,pCVar9);
-            auVar19 = ZEXT464((uint)local_100._12_4_);
+            material = ((CompassPlaneMedia *)(piVar12 + 1))->friendly;
+            GetFriendlyCompassColor(this,(vec4_t *)local_100,cgameGlob);
+            auVar15 = ZEXT464((uint)local_100._12_4_);
           }
 LAB_141e6075b:
-          pLVar15 = local_150;
-          param_1 = local_15c;
-          if (pGVar17 != (GfxImage *)0x0) {
+          element_00 = local_150;
+          compassType = local_15c;
+          if (material != (GfxImage *)0x0) {
             CalcCompassFriendlySize(local_15c,&local_160,&local_164);
-            local_f0._0_4_ = fVar22 + (float)(undefined4)local_f0;
-            local_f0._4_4_ = fVar23 + (float)local_f0._4_4_;
+            local_f0._0_4_ = fVar17 + (float)(undefined4)local_f0;
+            local_f0._4_4_ = fVar18 + (float)local_f0._4_4_;
             if (bVar7) {
-              fVar18 = CalcCompassClippedDistanceScale(&local_c8,(vec2_t *)&local_f0,false);
-              local_160 = fVar18 * local_160;
-              local_164 = fVar18 * local_164;
+              fVar14 = CalcCompassClippedDistanceScale(&local_c8,(vec2_t *)&local_f0,false);
+              local_160 = fVar14 * local_160;
+              local_164 = fVar14 * local_164;
             }
             bVar1 = local_128->vertAlign;
             bVar2 = local_128->horzAlign;
-            pSVar11 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-            ScrPlace_ApplyRect(pSVar11,(float *)&local_f0,(float *)((longlong)&local_f0 + 4),
+            scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+            ScrPlace_ApplyRect(scrPlace,(float *)&local_f0,(float *)((longlong)&local_f0 + 4),
                                &local_160,&local_164,(uint)bVar2,(uint)bVar1);
-            local_158[0] = AngleNormalize360(local_144 - (float)piVar14[-1]);
-            param_1 = local_15c;
+            local_158[0] = AngleNormalize360(local_144 - (float)piVar12[-1]);
+            compassType = local_15c;
             CgCompassSystem::WorldYawToCompass
-                      ((CgCompassSystem *)this,local_15c,(cg_t *)pCVar9,local_158[0],local_158);
-            pLVar15 = local_150;
-            auVar5 = vcmpss_avx(auVar20._0_16_,auVar19._0_16_,1);
-            auVar5 = vblendvps_avx(auVar19._0_16_,auVar20._0_16_,auVar5);
+                      ((CgCompassSystem *)this,local_15c,(cg_t *)cgameGlob,local_158[0],local_158);
+            element_00 = local_150;
+            auVar5 = vcmpss_avx(auVar16._0_16_,auVar15._0_16_,1);
+            auVar5 = vblendvps_avx(auVar15._0_16_,auVar16._0_16_,auVar5);
             local_100._12_4_ = auVar5._0_4_;
             LUI_Render_DrawQuadRotated
                       ((LocalClientNum_t)this->_padding_,local_150,(float)(undefined4)local_f0,
-                       (float)local_f0._4_4_,local_160,local_164,fVar21,fVar21,fVar24,fVar24,
-                       local_158[0],(float)local_100._0_4_,(float)local_100._4_4_,
-                       (float)local_100._8_4_,auVar5._0_4_,pGVar17,local_130);
+                       (float)local_f0._4_4_,local_160,local_164,uMin,uMin,uMax,uMax,local_158[0],
+                       (float)local_100._0_4_,(float)local_100._4_4_,(float)local_100._8_4_,
+                       auVar5._0_4_,material,local_130);
           }
         }
       }
 LAB_141e60972:
-      piVar14 = piVar14 + 0xc;
+      piVar12 = piVar12 + 0xc;
       local_138 = local_138 + -1;
     } while (local_138 != 0);
-    DrawMissiles(this,param_1,param_2,local_120,local_128,param_5,param_6,pLVar15,local_130);
+    DrawMissiles(this,compassType,cropPartialMap,local_120,local_128,boundsRadius,color,element_00,
+                 local_130);
   }
-  pvVar16 = local_118;
-  for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-    *(undefined1 *)pvVar16 = 0;
-    pvVar16 = (vec2_t *)((longlong)pvVar16 + 1);
+  pvVar13 = local_118;
+  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+    *(undefined1 *)pvVar13 = 0;
+    pvVar13 = (vec2_t *)((longlong)pvVar13 + 1);
   }
   return;
 }
@@ -12062,21 +12111,21 @@ LAB_141e60972:
 
 void __thiscall
 CgCompassSystemMP::DrawHeadIcons
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,vec4_t *param_6,LUIElement *param_7,lua_State *param_8)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
-  CgGlobalsMP *pCVar2;
-  GfxImage *pGVar3;
-  longlong lVar4;
-  longlong *plVar5;
-  uint *puVar6;
-  vec2_t *pvVar7;
-  uint uVar8;
+  CgGlobalsMP *cgameGlob;
+  GfxImage *pGVar2;
+  longlong lVar3;
+  longlong *plVar4;
+  uint *puVar5;
+  vec2_t *pvVar6;
+  uint uVar7;
+  float fVar8;
+  float yawTo;
   float fVar9;
-  float fVar10;
-  float fVar11;
   undefined1 auStackY_1a8 [32];
   float local_114;
   char *local_110;
@@ -12094,76 +12143,78 @@ CgCompassSystemMP::DrawHeadIcons
   
   local_e0 = 0xfffffffffffffffe;
   local_98 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_f8 = param_4;
-  local_100 = param_7;
-  local_108 = param_8;
-  fVar9 = CgCompassSystem::GetIconFadeAlpha
-                    ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,param_1);
-  fVar10 = 0.0;
-  if (0.0 < fVar9 * param_6->v[3]) {
-    pCVar2 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  local_f8 = rect;
+  local_100 = element;
+  local_108 = luaVM;
+  fVar8 = CgCompassSystem::GetIconFadeAlpha
+                    ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,compassType);
+  yawTo = 0.0;
+  if (0.0 < fVar8 * color->v[3]) {
+    cgameGlob = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
     CG_CompassCalcDimensions
-              (param_1,(cg_t *)pCVar2,param_3,param_4,&local_c8.x,&local_c8.y,&local_c8.w,
+              (compassType,(cg_t *)cgameGlob,parentRect,rect,&local_c8.x,&local_c8.y,&local_c8.w,
                &local_c8.h);
-    fVar9 = local_c8.w * 0.5 + local_c8.x;
-    fVar11 = local_c8.h * 0.5 + local_c8.y;
+    fVar8 = local_c8.w * 0.5 + local_c8.x;
+    fVar9 = local_c8.h * 0.5 + local_c8.y;
     CgCompassSystem::GetCompassYaw
-              ((CgCompassSystem *)this,param_1,param_2,(cg_t *)pCVar2,&local_114,&local_b0);
+              ((CgCompassSystem *)this,compassType,cropPartialMap,(cg_t *)cgameGlob,&local_114,
+               &local_b0);
     CG_CalcPlayerPos((SecureVec3 *)&local_f0[0]._s_1,(LocalClientNum_t)this->_padding_);
-    uVar8 = 0;
-    plVar5 = &pCVar2->_padding_;
-    puVar6 = (uint *)((longlong)&pCVar2->_padding_ + 4);
+    uVar7 = 0;
+    plVar4 = &cgameGlob->_padding_;
+    puVar5 = (uint *)((longlong)&cgameGlob->_padding_ + 4);
     do {
-      if ((puVar6[1] & 1) == 0) {
-        *plVar5 = 0;
+      if ((puVar5[1] & 1) == 0) {
+        *plVar4 = 0;
       }
-      else if (*(char *)((longlong)plVar5 + -0x7a5f3) == '\0') {
-        *plVar5 = 0;
+      else if (*(char *)((longlong)plVar4 + -0x7a5f3) == '\0') {
+        *plVar4 = 0;
       }
       else {
         bVar1 = CG_Players_HeadIcons_GetWorldPosition
-                          ((LocalClientNum_t)this->_padding_,(HeadIconView *)(puVar6 + -1),
-                           (HeadIconExtendedView *)(plVar5 + -0xf4c0),&local_a8);
+                          ((LocalClientNum_t)this->_padding_,(HeadIconView *)(puVar5 + -1),
+                           (HeadIconExtendedView *)(plVar4 + -0xf4c0),&local_a8);
         if (bVar1) {
-          if (((uint)plVar5[-1] != *puVar6) || (*plVar5 == 0)) {
-            bVar1 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_HEADICON,*puVar6,&local_110)
+          if (((uint)plVar4[-1] != *puVar5) || (*plVar4 == 0)) {
+            bVar1 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_HEADICON,*puVar5,&local_110)
             ;
             if (bVar1) {
-              pGVar3 = Image_Register(local_110,IMAGE_TRACK_HUD);
-              *plVar5 = (longlong)pGVar3;
-              *(uint *)(plVar5 + -1) = *puVar6;
+              pGVar2 = Image_Register(local_110,IMAGE_TRACK_HUD);
+              *plVar4 = (longlong)pGVar2;
+              *(uint *)(plVar4 + -1) = *puVar5;
             }
-            if (*plVar5 == 0) goto LAB_141e5ba90;
+            if (*plVar4 == 0) goto LAB_141e5ba90;
           }
-          local_d8.v[0] = fVar10;
-          local_d8.v[1] = fVar10;
-          local_d0.v[0] = fVar10;
-          local_d0.v[1] = fVar10;
+          local_d8.v[0] = yawTo;
+          local_d8.v[1] = yawTo;
+          local_d0.v[0] = yawTo;
+          local_d0.v[1] = yawTo;
           bVar1 = CgCompassSystem::WorldPosToCompass
-                            ((CgCompassSystem *)this,param_1,param_2,&local_c8,param_5,&local_b0,
-                             local_f0,(vec2_t *)&local_a8,&local_d0,&local_d8);
-          local_d0.v[0] = fVar9 + local_d0.v[0];
-          local_d0.v[1] = fVar11 + local_d0.v[1];
-          local_d8.v[0] = fVar9 + local_d8.v[0];
-          local_d8.v[1] = fVar11 + local_d8.v[1];
-          DrawObjective(this,param_1,local_f8,&local_d0,&local_d8,bVar1,NONE,OBJ_ICON_SIZE_HEADICON,
-                        (GfxImage *)0x0,fVar10,fVar10,fVar10,(GfxImage *)*plVar5,&colorWhite,
-                        &colorWhite,local_100,local_108);
+                            ((CgCompassSystem *)this,compassType,cropPartialMap,&local_c8,
+                             boundsRadius,&local_b0,local_f0,(vec2_t *)&local_a8,&local_d0,&local_d8
+                            );
+          local_d0.v[0] = fVar8 + local_d0.v[0];
+          local_d0.v[1] = fVar9 + local_d0.v[1];
+          local_d8.v[0] = fVar8 + local_d8.v[0];
+          local_d8.v[1] = fVar9 + local_d8.v[1];
+          DrawObjective(this,compassType,local_f8,&local_d0,&local_d8,bVar1,NONE,
+                        OBJ_ICON_SIZE_HEADICON,(GfxImage *)0x0,yawTo,yawTo,yawTo,(GfxImage *)*plVar4
+                        ,&colorWhite,&colorWhite,local_100,local_108);
         }
         else {
-          *plVar5 = 0;
+          *plVar4 = 0;
         }
       }
 LAB_141e5ba90:
-      uVar8 = uVar8 + 1;
-      puVar6 = puVar6 + 6;
-      plVar5 = plVar5 + 2;
-    } while (uVar8 < 0x20);
+      uVar7 = uVar7 + 1;
+      puVar5 = puVar5 + 6;
+      plVar4 = plVar4 + 2;
+    } while (uVar7 < 0x20);
   }
-  pvVar7 = local_f0;
-  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
-    *(undefined1 *)pvVar7 = 0;
-    pvVar7 = (vec2_t *)((longlong)pvVar7 + 1);
+  pvVar6 = local_f0;
+  for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+    *(undefined1 *)pvVar6 = 0;
+    pvVar6 = (vec2_t *)((longlong)pvVar6 + 1);
   }
   return;
 }
@@ -12199,75 +12250,75 @@ LAB_141e5ba90:
 
 void __thiscall
 CgCompassSystemMP::GetObjectiveCompassOrigin
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,uint param_3,uint param_4,
-          ObjectiveFlags param_5,vec3_t *param_6,float param_7,SecureVec3 *param_8,bool *param_9,
-          float *param_10)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,uint entNum,
+          uint scriptableIndex,ObjectiveFlags flags,vec3_t *objOrigin,float yawAngle,
+          SecureVec3 *outOrigin,bool *useAlternate,float *yawTo)
 
 {
   dvar_t *pdVar1;
   char cVar2;
-  cg_t *pcVar3;
-  centity_t *pcVar4;
-  vec3_t *pvVar5;
+  cg_t *cgameGlob;
+  centity_t *pose;
+  vec3_t *pvVar3;
+  float fVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
   
-  *param_10 = 0.0;
-  fVar6 = 0.0;
-  *param_9 = false;
-  pcVar3 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (param_3 == 0x7ff) {
-    fVar9 = param_6->v[2];
-    fVar7 = param_6->v[0];
-    fVar8 = param_6->v[1];
-    if (param_4 != 0xffffffff) {
-      pvVar5 = ScriptableCl_GetInstanceAngles((LocalClientNum_t)this->_padding_,param_4);
-      fVar6 = pvVar5->v[1];
+  *yawTo = 0.0;
+  fVar4 = 0.0;
+  *useAlternate = false;
+  cgameGlob = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (entNum == 0x7ff) {
+    fVar7 = objOrigin->v[2];
+    fVar5 = objOrigin->v[0];
+    fVar6 = objOrigin->v[1];
+    if (scriptableIndex != 0xffffffff) {
+      pvVar3 = ScriptableCl_GetInstanceAngles((LocalClientNum_t)this->_padding_,scriptableIndex);
+      fVar4 = pvVar3->v[1];
     }
-    (param_8->field0_0x0)._s_0.z = fVar9;
-    (param_8->field0_0x0)._s_0.y = fVar8;
-    (param_8->field0_0x0)._s_0.x = fVar7;
+    (outOrigin->field0_0x0)._s_0.z = fVar7;
+    (outOrigin->field0_0x0)._s_0.y = fVar6;
+    (outOrigin->field0_0x0)._s_0.x = fVar5;
   }
   else {
-    pcVar4 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_3);
-    CG_GetPoseOrigin(&pcVar4->pose,(vec3_t *)param_8);
-    fVar6 = (pcVar4->pose).angles.v[1];
-    if (((*(byte *)((longlong)&(pcVar4->nextState).lerp.u + 8) & 0x20) == 0) ||
-       (param_1 != COMPASS_TYPE_PARTIAL)) {
-      *param_9 = false;
+    pose = CG_GetEntity((LocalClientNum_t)this->_padding_,entNum);
+    CG_GetPoseOrigin(&pose->pose,(vec3_t *)outOrigin);
+    fVar4 = (pose->pose).angles.v[1];
+    if (((*(byte *)((longlong)&(pose->nextState).lerp.u + 8) & 0x20) == 0) ||
+       (compassType != COMPASS_TYPE_PARTIAL)) {
+      *useAlternate = false;
     }
     else {
-      *param_9 = true;
+      *useAlternate = true;
     }
   }
   pdVar1 = DVARBOOL_compassRotation;
-  if ((param_5 & MINIMAP_ROTATE) == NONE) {
+  if ((flags & MINIMAP_ROTATE) == NONE) {
     return;
   }
-  if (param_1 == COMPASS_TYPE_PARTIAL) {
+  if (compassType == COMPASS_TYPE_PARTIAL) {
     if (DVARBOOL_compassRotation == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_compassRotation);
-    if (((pdVar1->current).enabled == false) || (param_2)) goto LAB_141e69505;
-    fVar6 = AngleNormalize360(param_7 - fVar6);
+    if (((pdVar1->current).enabled == false) || (cropPartialMap)) goto LAB_141e69505;
+    fVar4 = AngleNormalize360(yawAngle - fVar4);
   }
   else {
 LAB_141e69505:
-    fVar6 = AngleNormalize360(pcVar3->compassNorthYaw - fVar6);
-    *param_10 = fVar6;
-    if ((pcVar3->m_isMLGSpectator == false) ||
+    fVar4 = AngleNormalize360(cgameGlob->compassNorthYaw - fVar4);
+    *yawTo = fVar4;
+    if ((cgameGlob->m_isMLGSpectator == false) ||
        (cVar2 = (**(code **)(this->_padding_ + 0x28))(this), cVar2 == '\0')) goto LAB_141e69547;
-    fVar6 = (float)(**(code **)(this->_padding_ + 0x30))(this);
-    fVar6 = *param_10 - fVar6;
+    fVar4 = (float)(**(code **)(this->_padding_ + 0x30))(this);
+    fVar4 = *yawTo - fVar4;
   }
-  *param_10 = fVar6;
+  *yawTo = fVar4;
 LAB_141e69547:
-  CgCompassSystem::WorldYawToCompass((CgCompassSystem *)this,param_1,pcVar3,*param_10,param_10);
+  CgCompassSystem::WorldYawToCompass((CgCompassSystem *)this,compassType,cgameGlob,*yawTo,yawTo);
   return;
 }
 
@@ -12308,8 +12359,9 @@ LAB_141e69547:
 
 void __thiscall
 CgCompassSystemMP::GetObjectiveCompassColor
-          (CgCompassSystemMP *this,vec3_t *param_1,ObjectiveSide param_2,ObjectiveSide param_3,
-          ObjectiveBackground param_4,int param_5,vec4_t *param_6,vec4_t *param_7,vec4_t *param_8)
+          (CgCompassSystemMP *this,vec3_t *origin,ObjectiveSide side,ObjectiveSide progressSide,
+          ObjectiveBackground background,int entNum,vec4_t *newColor,vec4_t *backgroundColor,
+          vec4_t *color)
 
 {
   short sVar1;
@@ -12319,43 +12371,43 @@ CgCompassSystemMP::GetObjectiveCompassColor
   dvar_t *pdVar5;
   team_t tVar6;
   int iVar7;
-  CgGlobalsMP *pCVar8;
-  CgStatic *pCVar9;
-  characterInfo_t *pcVar10;
-  centity_t *pcVar11;
-  CgHandler *pCVar12;
+  CgGlobalsMP *cgameGlob;
+  CgStatic *pCVar8;
+  characterInfo_t *pcVar9;
+  centity_t *cent;
+  CgHandler *pCVar10;
   undefined7 extraout_var;
-  longlong lVar13;
-  SecureVec3_u_0 *pSVar14;
-  float fVar15;
-  float fVar16;
+  longlong lVar11;
+  SecureVec3_u_0 *pSVar12;
+  float fVar13;
+  float fVar14;
   undefined1 extraout_var_00 [60];
+  float fVar15;
+  undefined1 auVar16 [64];
   float fVar17;
-  undefined1 auVar18 [64];
-  float fVar19;
   SecureVec3_u_0 local_78;
   undefined8 local_68;
   
   local_68 = 0xfffffffffffffffe;
-  pCVar8 = (CgGlobalsMP *)CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  cgameGlob = (CgGlobalsMP *)CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   CG_CalcPlayerPos((SecureVec3 *)&local_78._s_0,(LocalClientNum_t)this->_padding_);
-  fVar19 = SQRT((param_1->v[1] - local_78._s_0.y) * (param_1->v[1] - local_78._s_0.y) +
-                (param_1->v[0] - local_78._s_0.x) * (param_1->v[0] - local_78._s_0.x));
-  pCVar9 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-  pcVar10 = CgStatic::GetCharacterInfo(pCVar9,*(int *)((longlong)&pCVar8->_padding_ + 4));
-  if (pcVar10 == (characterInfo_t *)0x0) {
+  fVar17 = SQRT((origin->v[1] - local_78._s_0.y) * (origin->v[1] - local_78._s_0.y) +
+                (origin->v[0] - local_78._s_0.x) * (origin->v[0] - local_78._s_0.x));
+  pCVar8 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
+  pcVar9 = CgStatic::GetCharacterInfo(pCVar8,*(int *)((longlong)&cgameGlob->_padding_ + 4));
+  if (pcVar9 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x159d,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (pcVar10->infoValid == 0) goto LAB_141e69195;
-  param_6->v[0] = param_8->v[0];
-  param_6->v[1] = param_8->v[1];
-  param_6->v[2] = param_8->v[2];
-  param_6->v[3] = param_8->v[3];
-  fVar15 = (float)(**(code **)(this->_padding_ + 0x48))(this);
+  if (pcVar9->infoValid == 0) goto LAB_141e69195;
+  newColor->v[0] = color->v[0];
+  newColor->v[1] = color->v[1];
+  newColor->v[2] = color->v[2];
+  newColor->v[3] = color->v[3];
+  fVar13 = (float)(**(code **)(this->_padding_ + 0x48))(this);
   pdVar3 = DVARFLT_compassObjectiveMaxRange;
-  if (fVar15 < fVar19) {
+  if (fVar13 < fVar17) {
     if (DVARFLT_compassObjectiveMaxRange == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -12364,8 +12416,8 @@ CgCompassSystemMP::GetObjectiveCompassColor
     Dvar_CheckFrontendServerThread(DVARFLT_compassObjectiveMaxRange);
     pdVar5 = DVARFLT_compassObjectiveMinAlpha;
     pdVar4 = DVARFLT_compassObjectiveMaxRange;
-    if (fVar19 < (pdVar3->current).value) {
-      fVar15 = 0.0;
+    if (fVar17 < (pdVar3->current).value) {
+      fVar13 = 0.0;
       if (DVARFLT_compassObjectiveMaxRange == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -12373,18 +12425,18 @@ CgCompassSystemMP::GetObjectiveCompassColor
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_compassObjectiveMaxRange);
-      fVar17 = (pdVar4->current).value;
-      fVar16 = (float)(**(code **)(this->_padding_ + 0x48))(this);
-      if (fVar17 - fVar16 != fVar15) {
-        fVar15 = (float)(**(code **)(this->_padding_ + 0x48))(this);
-        fVar19 = fVar19 - fVar15;
-        auVar18._0_4_ =
+      fVar15 = (pdVar4->current).value;
+      fVar14 = (float)(**(code **)(this->_padding_ + 0x48))(this);
+      if (fVar15 - fVar14 != fVar13) {
+        fVar13 = (float)(**(code **)(this->_padding_ + 0x48))(this);
+        fVar17 = fVar17 - fVar13;
+        auVar16._0_4_ =
              Dvar_GetFloat_Internal_DebugName
                        (DVARFLT_compassObjectiveMaxRange,"compassObjectiveMaxRange");
-        auVar18._4_60_ = extraout_var_00;
-        auVar18 = ZEXT1664(auVar18._0_16_);
-        fVar15 = (float)(**(code **)(this->_padding_ + 0x48))(this);
-        fVar15 = fVar19 / (auVar18._0_4_ - fVar15);
+        auVar16._4_60_ = extraout_var_00;
+        auVar16 = ZEXT1664(auVar16._0_16_);
+        fVar13 = (float)(**(code **)(this->_padding_ + 0x48))(this);
+        fVar13 = fVar17 / (auVar16._0_4_ - fVar13);
       }
       pdVar3 = DVARFLT_compassObjectiveMinAlpha;
       if (DVARFLT_compassObjectiveMinAlpha == (dvar_t *)0x0) {
@@ -12394,7 +12446,7 @@ CgCompassSystemMP::GetObjectiveCompassColor
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_compassObjectiveMinAlpha);
-      param_6->v[3] = 1.0 - (1.0 - (pdVar3->current).value) * fVar15;
+      newColor->v[3] = 1.0 - (1.0 - (pdVar3->current).value) * fVar13;
     }
     else {
       if (DVARFLT_compassObjectiveMinAlpha == (dvar_t *)0x0) {
@@ -12404,108 +12456,107 @@ CgCompassSystemMP::GetObjectiveCompassColor
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_compassObjectiveMinAlpha);
-      param_6->v[3] = (float)(pdVar5->current).integer;
+      newColor->v[3] = (float)(pdVar5->current).integer;
     }
   }
   else {
-    param_6->v[3] = 1.0;
+    newColor->v[3] = 1.0;
   }
-  if (param_2 == NEUTRAL) {
-    if (param_4 == CARRY) {
-      CgCompassSystem::GetMainHudColor((CgCompassSystem *)this,param_6);
-      param_7->v[0] = 0.06666667;
-      param_7->v[1] = 0.06666667;
-      param_7->v[2] = 0.06666667;
-      param_7->v[3] = 1.0;
+  if (side == NEUTRAL) {
+    if (background == CARRY) {
+      CgCompassSystem::GetMainHudColor((CgCompassSystem *)this,newColor);
+      backgroundColor->v[0] = 0.06666667;
+      backgroundColor->v[1] = 0.06666667;
+      backgroundColor->v[2] = 0.06666667;
+      backgroundColor->v[3] = 1.0;
       goto LAB_141e69195;
     }
-    CgCompassSystem::GetMainHudColor((CgCompassSystem *)this,param_7);
+    CgCompassSystem::GetMainHudColor((CgCompassSystem *)this,backgroundColor);
   }
   else {
-    if (param_2 == FRIENDLY) {
-      GetFriendlyCompassColor(this,param_7,pCVar8);
-      if (*(char *)((longlong)&pCVar8->_padding_ + 7) != '\0') {
-        GetFriendlyCompassSecondaryColor(this,param_6,pCVar8);
+    if (side == FRIENDLY) {
+      GetFriendlyCompassColor(this,backgroundColor,cgameGlob);
+      if (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0') {
+        GetFriendlyCompassSecondaryColor(this,newColor,cgameGlob);
       }
       goto LAB_141e69195;
     }
-    if (param_2 == ENEMY) {
-      GetEnemyCompassColor(this,param_7,pCVar8);
-      if (*(char *)((longlong)&pCVar8->_padding_ + 7) == '\0') goto LAB_141e69195;
+    if (side == ENEMY) {
+      GetEnemyCompassColor(this,backgroundColor,cgameGlob);
+      if (*(char *)((longlong)&cgameGlob->_padding_ + 7) == '\0') goto LAB_141e69195;
 LAB_141e6911d:
-      GetEnemyCompassSecondaryColor(this,param_6,pCVar8);
+      GetEnemyCompassSecondaryColor(this,newColor,cgameGlob);
       goto LAB_141e69195;
     }
-    if (param_2 != IN_FLUX) {
-      pcVar11 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_5);
-      iVar2._0_1_ = pcVar10->team;
-      iVar2._1_1_ = pcVar10->field_0xd;
-      iVar2._2_2_ = pcVar10->_padding_;
+    if (side != IN_FLUX) {
+      cent = CG_GetEntity((LocalClientNum_t)this->_padding_,entNum);
+      iVar2._0_1_ = pcVar9->team;
+      iVar2._1_1_ = pcVar9->field_0xd;
+      iVar2._2_2_ = pcVar9->_padding_;
       iVar7 = 0;
-      if (pcVar11 == (centity_t *)0xfffffffffffffe70) {
+      if (cent == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7b1,
                            ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      if (((pcVar11->nextState).eType - ET_PLAYER & 0xffef) == 0) {
-        pCVar12 = CgHandler::getHandler((LocalClientNum_t)this->_padding_);
-        pCVar9 = CgStatic::GetLocalClientStatics(pCVar12->m_localClientNum);
-        pcVar10 = CgStatic::GetCharacterInfo(pCVar9,param_5);
+      if (((cent->nextState).eType - ET_PLAYER & 0xffef) == 0) {
+        pCVar10 = CgHandler::getHandler((LocalClientNum_t)this->_padding_);
+        pCVar8 = CgStatic::GetLocalClientStatics(pCVar10->m_localClientNum);
+        pcVar9 = CgStatic::GetCharacterInfo(pCVar8,entNum);
         iVar7 = 0;
-        if (pcVar10 != (characterInfo_t *)0x0) {
-          iVar7._0_1_ = pcVar10->team;
-          iVar7._1_1_ = pcVar10->field_0xd;
-          iVar7._2_2_ = pcVar10->_padding_;
+        if (pcVar9 != (characterInfo_t *)0x0) {
+          iVar7._0_1_ = pcVar9->team;
+          iVar7._1_1_ = pcVar9->field_0xd;
+          iVar7._2_2_ = pcVar9->_padding_;
         }
       }
-      else if ((pcVar11->flags & 1) != 0) {
-        tVar6 = CgEntitySystemMP::CG_EntityMP_GetTeam((LocalClientNum_t)this->_padding_,pcVar11);
+      else if ((cent->flags & 1) != 0) {
+        tVar6 = CgEntitySystemMP::CG_EntityMP_GetTeam((LocalClientNum_t)this->_padding_,cent);
         iVar7 = (int)CONCAT71(extraout_var,tVar6);
       }
       if (iVar7 - 1U < 2) {
-        if (*(char *)((longlong)&pCVar8->_padding_ + 7) != '\0') {
+        if (*(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0') {
           if (iVar7 == 2) {
-            GetFriendlyCompassSecondaryColor(this,param_6,pCVar8);
+            GetFriendlyCompassSecondaryColor(this,newColor,cgameGlob);
             goto LAB_141e69195;
           }
           goto LAB_141e6911d;
         }
         if (iVar2 == iVar7) {
-          GetFriendlyCompassColor(this,param_6,pCVar8);
+          GetFriendlyCompassColor(this,newColor,cgameGlob);
           goto LAB_141e69195;
         }
       }
       else {
-        if ((((pcVar11->flags & 1) == 0) ||
-            (sVar1 = (pcVar11->nextState).otherEntityNum, sVar1 == 0x7ff)) || (iVar7 != 0))
-        goto LAB_141e69195;
-        if ((int)sVar1 == (int)pCVar8->_padding_) {
-          GetFriendlyCompassColor(this,param_6,pCVar8);
+        if ((((cent->flags & 1) == 0) || (sVar1 = (cent->nextState).otherEntityNum, sVar1 == 0x7ff))
+           || (iVar7 != 0)) goto LAB_141e69195;
+        if ((int)sVar1 == (int)cgameGlob->_padding_) {
+          GetFriendlyCompassColor(this,newColor,cgameGlob);
           goto LAB_141e69195;
         }
       }
-      GetEnemyCompassColor(this,param_6,pCVar8);
+      GetEnemyCompassColor(this,newColor,cgameGlob);
       goto LAB_141e69195;
     }
-    if (param_4 == CARRY) {
-      CgCompassSystem::GetMainHudColor((CgCompassSystem *)this,param_6);
-      param_7->v[0] = 0.06666667;
-      param_7->v[1] = 0.06666667;
-      param_7->v[2] = 0.06666667;
-      param_7->v[3] = 1.0;
+    if (background == CARRY) {
+      CgCompassSystem::GetMainHudColor((CgCompassSystem *)this,newColor);
+      backgroundColor->v[0] = 0.06666667;
+      backgroundColor->v[1] = 0.06666667;
+      backgroundColor->v[2] = 0.06666667;
+      backgroundColor->v[3] = 1.0;
       goto LAB_141e69195;
     }
-    param_7->v[0] = contestColor.v[0];
-    param_7->v[1] = contestColor.v[1];
-    param_7->v[2] = contestColor.v[2];
-    param_7->v[3] = contestColor.v[3];
+    backgroundColor->v[0] = contestColor.v[0];
+    backgroundColor->v[1] = contestColor.v[1];
+    backgroundColor->v[2] = contestColor.v[2];
+    backgroundColor->v[3] = contestColor.v[3];
   }
-  *param_6 = colorBlack;
+  *newColor = colorBlack;
 LAB_141e69195:
-  pSVar14 = &local_78;
-  for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-    *(undefined1 *)pSVar14 = 0;
-    pSVar14 = (SecureVec3_u_0 *)((longlong)&(pSVar14->_s_0).x + 1);
+  pSVar12 = &local_78;
+  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+    *(undefined1 *)pSVar12 = 0;
+    pSVar12 = (SecureVec3_u_0 *)((longlong)&(pSVar12->_s_0).x + 1);
   }
   return;
 }
@@ -12541,7 +12592,7 @@ LAB_141e69195:
 
 void __thiscall
 CgCompassSystemMP::GetObjectiveScale
-          (CgCompassSystemMP *this,ObjectiveView *param_1,int *param_2,float *param_3)
+          (CgCompassSystemMP *this,ObjectiveView *obj,int *objectiveIndex,float *scale)
 
 {
   ObjectiveSide OVar1;
@@ -12562,8 +12613,8 @@ CgCompassSystemMP::GetObjectiveScale
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_compassObjectivePopTime);
-  iVar2 = *param_2;
-  OVar1 = param_1->side;
+  iVar2 = *objectiveIndex;
+  OVar1 = obj->side;
   iVar7 = (pdVar4->current).integer + objectivePopStartTimes[iVar2];
   if (OVar1 == objectiveSides[iVar2]) {
     if (iVar7 * 2 < pcVar6->time) {
@@ -12596,7 +12647,7 @@ CgCompassSystemMP::GetObjectiveScale
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_compassObjectivePopTime);
-    auVar9._0_4_ = (float)(pcVar6->time - objectivePopStartTimes[*param_2]) /
+    auVar9._0_4_ = (float)(pcVar6->time - objectivePopStartTimes[*objectiveIndex]) /
                    (float)(pdVar5->current).integer;
     auVar9._4_8_ = SUB128(ZEXT812(0),4);
     auVar9._12_4_ = 0;
@@ -12615,7 +12666,7 @@ CgCompassSystemMP::GetObjectiveScale
   auVar8._12_4_ = 0;
   auVar3 = vcmpss_avx(auVar9,auVar8,2);
   auVar9 = vblendvps_avx(auVar9,auVar8,auVar3);
-  *param_3 = auVar9._0_4_;
+  *scale = auVar9._0_4_;
   return;
 }
 
@@ -12631,29 +12682,31 @@ CgCompassSystemMP::GetObjectiveScale
 
 bool __thiscall
 CgCompassSystemMP::GetObjectiveClippedPos
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,bool param_3,rectDef_s *param_4,
-          float param_5,vec2_t *param_6,SecureVec3 *param_7,vec3_t *param_8,vec3_t *param_9,
-          float param_10,float param_11,vec2_t *param_12,vec2_t *param_13)
+          (CgCompassSystemMP *this,CompassType compassType,bool useAlternate,bool cropPartialMap,
+          rectDef_s *scaledRect,float boundsRadius,vec2_t *yawVector,SecureVec3 *playerPos,
+          vec3_t *origin,vec3_t *prevOrigin,float centerX,float centerY,vec2_t *out_xy,
+          vec2_t *out_xyClipped)
 
 {
   bool bVar1;
   
-  *param_12 = (vec2_t)0x0;
-  *param_13 = (vec2_t)0x0;
-  if ((!param_2) || (param_3)) {
+  *out_xy = (vec2_t)0x0;
+  *out_xyClipped = (vec2_t)0x0;
+  if ((!useAlternate) || (cropPartialMap)) {
     bVar1 = CgCompassSystem::WorldPosToCompass
-                      ((CgCompassSystem *)this,param_1,param_3,param_4,param_5,param_6,
-                       (vec2_t *)param_7,(vec2_t *)param_8,param_12,param_13);
+                      ((CgCompassSystem *)this,compassType,cropPartialMap,scaledRect,boundsRadius,
+                       yawVector,(vec2_t *)playerPos,(vec2_t *)origin,out_xy,out_xyClipped);
   }
   else {
     bVar1 = CgCompassSystem::WorldPosToCompassPredict
-                      ((CgCompassSystem *)this,param_1,param_4,param_5,param_6,(vec2_t *)param_7,
-                       (vec2_t *)param_8,(vec2_t *)param_9,param_12,param_13);
+                      ((CgCompassSystem *)this,compassType,scaledRect,boundsRadius,yawVector,
+                       (vec2_t *)playerPos,(vec2_t *)origin,(vec2_t *)prevOrigin,out_xy,
+                       out_xyClipped);
   }
-  param_12->v[0] = param_10 + param_12->v[0];
-  param_12->v[1] = param_11 + param_12->v[1];
-  param_13->v[0] = param_10 + param_13->v[0];
-  param_13->v[1] = param_11 + param_13->v[1];
+  out_xy->v[0] = centerX + out_xy->v[0];
+  out_xy->v[1] = centerY + out_xy->v[1];
+  out_xyClipped->v[0] = centerX + out_xyClipped->v[0];
+  out_xyClipped->v[1] = centerY + out_xyClipped->v[1];
   return bVar1;
 }
 
@@ -12671,8 +12724,8 @@ CgCompassSystemMP::GetObjectiveClippedPos
 
 bool __thiscall
 CgCompassSystemMP::GetObjectiveShouldRender
-          (CgCompassSystemMP *this,objectiveState_t param_1,ObjectiveFlags param_2,bool param_3,
-          uint param_4,GfxImage **param_5)
+          (CgCompassSystemMP *this,objectiveState_t state,ObjectiveFlags flags,bool isForCompass,
+          uint iconIndex,GfxImage **outIcon)
 
 {
   bool bVar1;
@@ -12680,7 +12733,7 @@ CgCompassSystemMP::GetObjectiveShouldRender
   GfxImage *pGVar3;
   char *local_18 [2];
   
-  if ((param_1 == OBJST_ACTIVE) || (param_1 == OBJST_CURRENT)) {
+  if ((state == OBJST_ACTIVE) || (state == OBJST_CURRENT)) {
     LVar2 = LUI_CoD_GetCurrentValidLocalClient();
     if (LOCAL_CLIENT_1 < LVar2) {
                     /* WARNING: Subroutine does not return */
@@ -12690,14 +12743,14 @@ CgCompassSystemMP::GetObjectiveShouldRender
                         );
     }
     if ((clientUIActives[(int)LVar2].connectionState == CA_ACTIVE) &&
-       (((!param_3 || ((param_2 & SHOW_ON_COMPASS) != NONE)) && (param_4 != 0)))) {
+       (((!isForCompass || ((flags & SHOW_ON_COMPASS) != NONE)) && (iconIndex != 0)))) {
       bVar1 = NetConstStrings_AreStringsLoaded();
       if (bVar1) {
         bVar1 = NetConstStrings_GetNameFromIndexPlusOne
-                          (NETCONSTSTRINGTYPE_OBJECTIVEICON,param_4,local_18);
+                          (NETCONSTSTRINGTYPE_OBJECTIVEICON,iconIndex,local_18);
         if (bVar1) {
           pGVar3 = Image_Register(local_18[0],IMAGE_TRACK_HUD);
-          *param_5 = pGVar3;
+          *outIcon = pGVar3;
           return true;
         }
       }
@@ -12738,8 +12791,8 @@ CgCompassSystemMP::GetObjectiveShouldRender
 
 void __thiscall
 CgCompassSystemMP::ModifyObjectiveScaleForPos
-          (CgCompassSystemMP *this,CompassType param_1,rectDef_s *param_2,vec2_t *param_3,
-          float *param_4)
+          (CgCompassSystemMP *this,CompassType compassType,rectDef_s *scaledRect,vec2_t *xy,
+          float *inOut_scale)
 
 {
   bool bVar1;
@@ -12752,7 +12805,7 @@ CgCompassSystemMP::ModifyObjectiveScaleForPos
   undefined1 auStack_68 [40];
   ulonglong local_40;
   
-  if (param_1 == COMPASS_TYPE_TACMAP) {
+  if (compassType == COMPASS_TYPE_TACMAP) {
     local_40 = __security_cookie ^ (ulonglong)auStack_68;
     bVar1 = CG_GameInterface_PlayingBR();
     if (bVar1) {
@@ -12762,13 +12815,13 @@ CgCompassSystemMP::ModifyObjectiveScaleForPos
       fVar6 = *(float *)((longlong)vVar2 + 4);
       pcVar3 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
       fVar5 = 2.0 / *(float *)&this->_padding_;
-      fVar4 = (((pcVar3->locationSelectorCursor).v[0] - fVar4) * fVar5 + 1.0) * 0.5 * param_2->w +
-              param_2->x;
-      if ((param_3->v[0] - 6.0 < fVar4) && (fVar4 < param_3->v[0] + 6.0)) {
-        fVar4 = (((pcVar3->locationSelectorCursor).v[1] - fVar6) * fVar5 + 1.0) * 0.5 * param_2->h +
-                param_2->y;
-        if ((param_3->v[1] - 6.0 < fVar4) && (fVar4 < param_3->v[1] + 6.0)) {
-          *param_4 = *param_4 + 0.5;
+      fVar4 = (((pcVar3->locationSelectorCursor).v[0] - fVar4) * fVar5 + 1.0) * 0.5 * scaledRect->w
+              + scaledRect->x;
+      if ((xy->v[0] - 6.0 < fVar4) && (fVar4 < xy->v[0] + 6.0)) {
+        fVar4 = (((pcVar3->locationSelectorCursor).v[1] - fVar6) * fVar5 + 1.0) * 0.5 *
+                scaledRect->h + scaledRect->y;
+        if ((xy->v[1] - 6.0 < fVar4) && (fVar4 < xy->v[1] + 6.0)) {
+          *inOut_scale = *inOut_scale + 0.5;
         }
       }
     }
@@ -12801,10 +12854,10 @@ CgCompassSystemMP::ModifyObjectiveScaleForPos
 
 GfxImage * __thiscall
 CgCompassSystemMP::GetObjectiveBackgroundImage
-          (CgCompassSystemMP *this,ObjectiveBackground param_1,int param_2)
+          (CgCompassSystemMP *this,ObjectiveBackground background,int elevation)
 
 {
-  switch(param_1) {
+  switch(background) {
   case DEFAULT:
     return (cgMedia.objectiveBackgroundPentagon)->textureTable->image;
   default:
@@ -12834,13 +12887,13 @@ CgCompassSystemMP::GetObjectiveBackgroundImage
 
 ObjectiveIconSize __thiscall
 CgCompassSystemMP::GetObjectiveIconSizeDefault
-          (CgCompassSystemMP *this,ObjectiveFlags param_1,ObjectiveIconSize param_2)
+          (CgCompassSystemMP *this,ObjectiveFlags flags,ObjectiveIconSize size)
 
 {
-  if ((param_1 & MINIMAP_LARGE_ICON) != NONE) {
-    param_2 = OBJ_ICON_SIZE_LARGE;
+  if ((flags & MINIMAP_LARGE_ICON) != NONE) {
+    size = OBJ_ICON_SIZE_LARGE;
   }
-  return param_2;
+  return size;
 }
 
 
@@ -12858,71 +12911,70 @@ CgCompassSystemMP::GetObjectiveIconSizeDefault
 
 void __thiscall
 CgCompassSystemMP::DrawObjective
-          (CgCompassSystemMP *this,CompassType param_1,rectDef_s *param_2,vec2_t *param_3,
-          vec2_t *param_4,bool param_5,ObjectiveFlags param_6,ObjectiveIconSize param_7,
-          GfxImage *param_8,float param_9,float param_10,float param_11,GfxImage *param_12,
-          vec4_t *param_13,vec4_t *param_14,LUIElement *param_15,lua_State *param_16)
+          (CgCompassSystemMP *this,CompassType compassType,rectDef_s *rect,vec2_t *xy,
+          vec2_t *xyClipped,bool clipped,ObjectiveFlags flags,ObjectiveIconSize size,
+          GfxImage *background,float yawTo,float scale,float bgScale,GfxImage *icon,vec4_t *color,
+          vec4_t *bgColor,LUIElement *element,lua_State *luaVM)
 
 {
   byte bVar1;
   byte bVar2;
   dvar_t *pdVar3;
   dvar_t *pdVar4;
-  ScreenPlacement *pSVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  ScreenPlacement *scrPlace;
+  float fVar5;
+  float uMax;
+  float uMin;
   float local_res8 [2];
   float local_res18 [4];
-  float fVar9;
-  float fVar10;
-  float fVar11;
+  float red;
+  float green;
+  float blue;
   
   CgCompassSystem::CalcCompassPointerSize
-            ((CgCompassSystem *)this,param_1,param_7,local_res18,local_res8);
-  if (param_12 == (GfxImage *)0x0) {
+            ((CgCompassSystem *)this,compassType,size,local_res18,local_res8);
+  if (icon == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x16e2,
                        ASSERT_TYPE_ASSERT,"(icon)","%s");
   }
-  fVar7 = 1.0;
-  fVar8 = 0.0;
-  if ((param_12->height != 0) &&
-     (fVar6 = (float)param_12->width / (float)param_12->height, fVar6 != 1.0)) {
-    if (fVar6 <= 1.0) {
-      if ((fVar6 < 1.0) && (0.0 < fVar6)) {
-        local_res8[0] = local_res8[0] / fVar6;
+  uMax = 1.0;
+  uMin = 0.0;
+  if ((icon->height != 0) && (fVar5 = (float)icon->width / (float)icon->height, fVar5 != 1.0)) {
+    if (fVar5 <= 1.0) {
+      if ((fVar5 < 1.0) && (0.0 < fVar5)) {
+        local_res8[0] = local_res8[0] / fVar5;
       }
     }
     else {
-      local_res18[0] = local_res18[0] * fVar6;
+      local_res18[0] = local_res18[0] * fVar5;
     }
     local_res18[0] = local_res18[0] * 0.75;
     local_res8[0] = local_res8[0] * 0.75;
   }
-  if (param_5) {
-    fVar6 = CalcCompassClippedDistanceScale(param_3,param_4,false);
+  if (clipped) {
+    fVar5 = CalcCompassClippedDistanceScale(xy,xyClipped,false);
   }
   else {
-    fVar6 = 1.0;
+    fVar5 = 1.0;
   }
-  bVar1 = param_2->vertAlign;
-  bVar2 = param_2->horzAlign;
-  pSVar5 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-  ScrPlace_ApplyRect(pSVar5,param_4->v,param_4->v + 1,local_res18,local_res8,(uint)bVar2,(uint)bVar1
-                    );
+  bVar1 = rect->vertAlign;
+  bVar2 = rect->horzAlign;
+  scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+  ScrPlace_ApplyRect(scrPlace,xyClipped->v,xyClipped->v + 1,local_res18,local_res8,(uint)bVar2,
+                     (uint)bVar1);
   pdVar4 = DCONST_DVARFLT_compassObjectiveIconHeightAdjust;
-  local_res18[0] = local_res18[0] * 0.5 * param_10 + local_res18[0];
-  local_res8[0] = local_res8[0] * 0.5 * param_10 + local_res8[0];
-  if (param_5) {
-    local_res18[0] = local_res18[0] * fVar6;
-    local_res8[0] = local_res8[0] * fVar6;
+  local_res18[0] = local_res18[0] * 0.5 * scale + local_res18[0];
+  local_res8[0] = local_res8[0] * 0.5 * scale + local_res8[0];
+  if (clipped) {
+    local_res18[0] = local_res18[0] * fVar5;
+    local_res8[0] = local_res8[0] * fVar5;
   }
-  if (param_8 == (GfxImage *)0x0) {
-    fVar6 = param_14->v[3];
-    fVar11 = param_14->v[2];
-    fVar10 = param_14->v[1];
-    fVar9 = param_14->v[0];
+  if (background == (GfxImage *)0x0) {
+    fVar5 = bgColor->v[3];
+    blue = bgColor->v[2];
+    green = bgColor->v[1];
+    red = bgColor->v[0];
   }
   else {
     if (DCONST_DVARFLT_compassObjectiveIconHeightAdjust == (dvar_t *)0x0) {
@@ -12932,7 +12984,7 @@ CgCompassSystemMP::DrawObjective
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_compassObjectiveIconHeightAdjust);
     pdVar3 = DVARFLT_compassObjectiveIconBackgroundScalar;
-    fVar6 = (pdVar4->current).value;
+    fVar5 = (pdVar4->current).value;
     if (DVARFLT_compassObjectiveIconBackgroundScalar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -12940,20 +12992,19 @@ CgCompassSystemMP::DrawObjective
     }
     Dvar_CheckFrontendServerThread(DVARFLT_compassObjectiveIconBackgroundScalar);
     LUI_Render_DrawQuadRotated
-              ((LocalClientNum_t)this->_padding_,param_15,param_4->v[0],fVar6 + param_4->v[1],
-               (pdVar3->current).value * local_res18[0] * (fVar7 + param_11),
-               (pdVar3->current).value * local_res8[0] * (fVar7 + param_11),fVar8,fVar8,fVar7,fVar7,
-               param_9,param_14->v[0],param_14->v[1],param_14->v[2],param_13->v[3],param_8,param_16)
-    ;
-    fVar6 = param_13->v[3];
-    fVar11 = param_13->v[2];
-    fVar10 = param_13->v[1];
-    fVar9 = param_13->v[0];
+              ((LocalClientNum_t)this->_padding_,element,xyClipped->v[0],fVar5 + xyClipped->v[1],
+               (pdVar3->current).value * local_res18[0] * (uMax + bgScale),
+               (pdVar3->current).value * local_res8[0] * (uMax + bgScale),uMin,uMin,uMax,uMax,yawTo,
+               bgColor->v[0],bgColor->v[1],bgColor->v[2],color->v[3],background,luaVM);
+    fVar5 = color->v[3];
+    blue = color->v[2];
+    green = color->v[1];
+    red = color->v[0];
   }
   LUI_Render_DrawQuadRotated
-            ((LocalClientNum_t)this->_padding_,param_15,param_4->v[0],param_4->v[1],local_res18[0],
-             local_res8[0],fVar8,fVar8,fVar7,fVar7,param_9,fVar9,fVar10,fVar11,fVar6,param_12,
-             param_16);
+            ((LocalClientNum_t)this->_padding_,element,xyClipped->v[0],xyClipped->v[1],
+             local_res18[0],local_res8[0],uMin,uMin,uMax,uMax,yawTo,red,green,blue,fVar5,icon,luaVM)
+  ;
   return;
 }
 
@@ -12981,49 +13032,49 @@ CgCompassSystemMP::DrawObjective
 
 void __thiscall
 CgCompassSystemMP::DrawMLGSpectatorObjective
-          (CgCompassSystemMP *this,CompassType param_1,rectDef_s *param_2,vec2_t *param_3,
-          vec2_t *param_4,bool param_5,ObjectiveFlags param_6,float param_7,float param_8,
-          float param_9,GfxImage *param_10,vec4_t *param_11,vec4_t *param_12,vec4_t *param_13,
-          vec4_t *param_14,vec4_t *param_15,LUIElement *param_16,lua_State *param_17)
+          (CgCompassSystemMP *this,CompassType compassType,rectDef_s *rect,vec2_t *xy,
+          vec2_t *xyClipped,bool clipped,ObjectiveFlags flags,float yawTo,float scale,float bgScale,
+          GfxImage *icon,vec4_t *color,vec4_t *bgColorLeft,vec4_t *bgColorRight,
+          vec4_t *bgColorLeftLight,vec4_t *bgColorRightLight,LUIElement *element,lua_State *luaVM)
 
 {
   byte bVar1;
   byte bVar2;
   dvar_t *pdVar3;
   dvar_t *pdVar4;
-  GfxImage *pGVar5;
-  LUIElement *pLVar6;
-  lua_State *plVar7;
-  ScreenPlacement *pSVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
+  GfxImage *material;
+  LUIElement *element_00;
+  lua_State *luaVM_00;
+  ScreenPlacement *scrPlace;
+  float fVar5;
+  float height;
+  float width;
+  float height_00;
+  float vMin;
+  float width_00;
+  float uMax;
   float local_res8 [2];
   
-  pGVar5 = param_10;
-  if (param_10 == (GfxImage *)0x0) {
+  material = icon;
+  if (icon == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x171a,
                        ASSERT_TYPE_ASSERT,"(icon)","%s");
   }
   CgCompassSystem::CalcCompassPointerSize
-            ((CgCompassSystem *)this,param_1,OBJ_ICON_SIZE_REGULAR,local_res8,(float *)&param_10);
-  bVar1 = param_2->vertAlign;
-  bVar2 = param_2->horzAlign;
-  pSVar8 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-  ScrPlace_ApplyRect(pSVar8,param_4->v,param_4->v + 1,local_res8,(float *)&param_10,(uint)bVar2,
+            ((CgCompassSystem *)this,compassType,OBJ_ICON_SIZE_REGULAR,local_res8,(float *)&icon);
+  bVar1 = rect->vertAlign;
+  bVar2 = rect->horzAlign;
+  scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+  ScrPlace_ApplyRect(scrPlace,xyClipped->v,xyClipped->v + 1,local_res8,(float *)&icon,(uint)bVar2,
                      (uint)bVar1);
-  fVar15 = 1.0;
-  local_res8[0] = (param_8 + 1.0) * local_res8[0];
-  param_10._0_4_ = (param_8 + 1.0) * param_10._0_4_;
-  if (param_5) {
-    fVar9 = CalcCompassClippedDistanceScale(param_3,param_4,false);
-    local_res8[0] = fVar9 * local_res8[0];
-    param_10._0_4_ = fVar9 * param_10._0_4_;
+  uMax = 1.0;
+  local_res8[0] = (scale + 1.0) * local_res8[0];
+  icon._0_4_ = (scale + 1.0) * icon._0_4_;
+  if (clipped) {
+    fVar5 = CalcCompassClippedDistanceScale(xy,xyClipped,false);
+    local_res8[0] = fVar5 * local_res8[0];
+    icon._0_4_ = fVar5 * icon._0_4_;
   }
   pdVar4 = DCONST_DVARFLT_compassObjectiveIconHeightAdjust;
   if (DCONST_DVARFLT_compassObjectiveIconHeightAdjust == (dvar_t *)0x0) {
@@ -13033,40 +13084,44 @@ CgCompassSystemMP::DrawMLGSpectatorObjective
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_compassObjectiveIconHeightAdjust);
   pdVar3 = DVARFLT_compassObjectiveIconBackgroundScalar;
-  fVar9 = (pdVar4->current).value;
+  fVar5 = (pdVar4->current).value;
   if (DVARFLT_compassObjectiveIconBackgroundScalar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_compassObjectiveIconBackgroundScalar);
-  plVar7 = param_17;
-  pLVar6 = param_16;
-  fVar12 = (pdVar3->current).value * param_10._0_4_ * (fVar15 + param_9);
-  fVar10 = fVar12 * 1.15;
-  fVar14 = (pdVar3->current).value * local_res8[0] * (fVar15 + param_9);
-  fVar11 = fVar14 * 1.15;
-  fVar13 = 0.0;
+  luaVM_00 = luaVM;
+  element_00 = element;
+  height_00 = (pdVar3->current).value * icon._0_4_ * (uMax + bgScale);
+  height = height_00 * 1.15;
+  width_00 = (pdVar3->current).value * local_res8[0] * (uMax + bgScale);
+  width = width_00 * 1.15;
+  vMin = 0.0;
   LUI_Render_DrawQuadRotated
-            ((LocalClientNum_t)this->_padding_,param_16,param_4->v[0],fVar9 + param_4->v[1],fVar11,
-             fVar10,0.0,0.0,fVar15,fVar15,param_7,param_14->v[0],param_14->v[1],param_14->v[2],
-             param_14->v[3],cgMedia.compass.codcaster_objective_background_left,param_17);
+            ((LocalClientNum_t)this->_padding_,element,xyClipped->v[0],fVar5 + xyClipped->v[1],width
+             ,height,0.0,0.0,uMax,uMax,yawTo,bgColorLeftLight->v[0],bgColorLeftLight->v[1],
+             bgColorLeftLight->v[2],bgColorLeftLight->v[3],
+             cgMedia.compass.codcaster_objective_background_left,luaVM);
   LUI_Render_DrawQuadRotated
-            ((LocalClientNum_t)this->_padding_,pLVar6,param_4->v[0],fVar9 + param_4->v[1],fVar11,
-             fVar10,fVar15,fVar13,fVar13,fVar15,param_7,param_15->v[0],param_15->v[1],param_15->v[2]
-             ,param_15->v[3],cgMedia.compass.codcaster_objective_background_left,plVar7);
+            ((LocalClientNum_t)this->_padding_,element_00,xyClipped->v[0],fVar5 + xyClipped->v[1],
+             width,height,uMax,vMin,vMin,uMax,yawTo,bgColorRightLight->v[0],bgColorRightLight->v[1],
+             bgColorRightLight->v[2],bgColorRightLight->v[3],
+             cgMedia.compass.codcaster_objective_background_left,luaVM_00);
   LUI_Render_DrawQuadRotated
-            ((LocalClientNum_t)this->_padding_,pLVar6,param_4->v[0],fVar9 + param_4->v[1],fVar14,
-             fVar12,fVar13,fVar13,fVar15,fVar15,param_7,param_12->v[0],param_12->v[1],param_12->v[2]
-             ,param_12->v[3],cgMedia.compass.codcaster_objective_background_left,plVar7);
+            ((LocalClientNum_t)this->_padding_,element_00,xyClipped->v[0],fVar5 + xyClipped->v[1],
+             width_00,height_00,vMin,vMin,uMax,uMax,yawTo,bgColorLeft->v[0],bgColorLeft->v[1],
+             bgColorLeft->v[2],bgColorLeft->v[3],cgMedia.compass.codcaster_objective_background_left
+             ,luaVM_00);
   LUI_Render_DrawQuadRotated
-            ((LocalClientNum_t)this->_padding_,pLVar6,param_4->v[0],fVar9 + param_4->v[1],fVar14,
-             fVar12,fVar15,fVar13,fVar13,fVar15,param_7,param_13->v[0],param_13->v[1],param_13->v[2]
-             ,param_13->v[3],cgMedia.compass.codcaster_objective_background_left,plVar7);
+            ((LocalClientNum_t)this->_padding_,element_00,xyClipped->v[0],fVar5 + xyClipped->v[1],
+             width_00,height_00,uMax,vMin,vMin,uMax,yawTo,bgColorRight->v[0],bgColorRight->v[1],
+             bgColorRight->v[2],bgColorRight->v[3],
+             cgMedia.compass.codcaster_objective_background_left,luaVM_00);
   LUI_Render_DrawQuadRotated
-            ((LocalClientNum_t)this->_padding_,pLVar6,param_4->v[0],param_4->v[1],local_res8[0],
-             param_10._0_4_,fVar13,fVar13,fVar15,fVar15,param_7,param_11->v[0],param_11->v[1],
-             param_11->v[2],param_11->v[3],pGVar5,plVar7);
+            ((LocalClientNum_t)this->_padding_,element_00,xyClipped->v[0],xyClipped->v[1],
+             local_res8[0],icon._0_4_,vMin,vMin,uMax,uMax,yawTo,color->v[0],color->v[1],color->v[2],
+             color->v[3],material,luaVM_00);
   return;
 }
 
@@ -13081,7 +13136,7 @@ CgCompassSystemMP::DrawMLGSpectatorObjective
 
 bool __thiscall
 CgCompassSystemMP::IsObjectiveFiltered
-          (CgCompassSystemMP *this,CompassType param_1,ObjectiveBackground param_2)
+          (CgCompassSystemMP *this,CompassType type,ObjectiveBackground background)
 
 {
   return false;
@@ -13101,7 +13156,8 @@ CgCompassSystemMP::IsObjectiveFiltered
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-CgCompassSystemMP::IsVehicleFiltered(CgCompassSystemMP *this,CompassType param_1,centity_t *param_2)
+CgCompassSystemMP::IsVehicleFiltered
+          (CgCompassSystemMP *this,CompassType compassType,centity_t *cent)
 
 {
   return false;
@@ -13118,7 +13174,7 @@ CgCompassSystemMP::IsVehicleFiltered(CgCompassSystemMP *this,CompassType param_1
 
 bool __thiscall
 CgCompassSystemMP::IsObjectiveMini
-          (CgCompassSystemMP *this,CompassType param_1,ObjectiveBackground param_2)
+          (CgCompassSystemMP *this,CompassType compassType,ObjectiveBackground background)
 
 {
   return false;
@@ -13133,7 +13189,7 @@ CgCompassSystemMP::IsObjectiveMini
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __thiscall CgCompassSystemMP::IsVehicleMini(CgCompassSystemMP *this,CompassType param_1)
+bool __thiscall CgCompassSystemMP::IsVehicleMini(CgCompassSystemMP *this,CompassType compassType)
 
 {
   return false;
@@ -13148,7 +13204,7 @@ bool __thiscall CgCompassSystemMP::IsVehicleMini(CgCompassSystemMP *this,Compass
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __thiscall CgCompassSystemMP::SetCurrentFilters(CgCompassSystemMP *this,bitarray<32> param_1)
+void __thiscall CgCompassSystemMP::SetCurrentFilters(CgCompassSystemMP *this,bitarray<32> filters)
 
 {
   return;
@@ -13163,7 +13219,7 @@ void __thiscall CgCompassSystemMP::SetCurrentFilters(CgCompassSystemMP *this,bit
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __thiscall CgCompassSystemMP::IsItemFiltered(CgCompassSystemMP *this,TacMapFilterFlags param_1)
+bool __thiscall CgCompassSystemMP::IsItemFiltered(CgCompassSystemMP *this,TacMapFilterFlags flag)
 
 {
   return false;
@@ -13178,10 +13234,10 @@ bool __thiscall CgCompassSystemMP::IsItemFiltered(CgCompassSystemMP *this,TacMap
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __thiscall CgCompassSystemMP::SetFullmap(CgCompassSystemMP *this,bool param_1)
+void __thiscall CgCompassSystemMP::SetFullmap(CgCompassSystemMP *this,bool isFullMap)
 
 {
-  this->m_isFullMap = param_1;
+  this->m_isFullMap = isFullMap;
   return;
 }
 
@@ -13205,33 +13261,33 @@ void __thiscall CgCompassSystemMP::SetFullmap(CgCompassSystemMP *this,bool param
 
 void __thiscall
 CgCompassSystemMP::GetMLGSpectatorObjectiveColors
-          (CgCompassSystemMP *this,ObjectiveSide param_1,vec4_t *param_2,vec4_t *param_3,
-          CgGlobalsMP *param_4)
+          (CgCompassSystemMP *this,ObjectiveSide side,vec4_t *outColor,vec4_t *outLightColor,
+          CgGlobalsMP *cgameGlobMP)
 
 {
-  if (param_1 == IN_FLUX) {
+  if (side == IN_FLUX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x1767,
                        ASSERT_TYPE_ASSERT,"(side != ObjectiveSide::IN_FLUX)","%s");
   }
-  if (param_1 == FRIENDLY) {
-    GetFriendlyCompassColor(this,param_2,param_4);
-    GetFriendlyCompassLightColor(this,param_3,param_4);
+  if (side == FRIENDLY) {
+    GetFriendlyCompassColor(this,outColor,cgameGlobMP);
+    GetFriendlyCompassLightColor(this,outLightColor,cgameGlobMP);
     return;
   }
-  if (param_1 == ENEMY) {
-    GetEnemyCompassColor(this,param_2,param_4);
-    GetEnemyCompassLightColor(this,param_3,param_4);
+  if (side == ENEMY) {
+    GetEnemyCompassColor(this,outColor,cgameGlobMP);
+    GetEnemyCompassLightColor(this,outLightColor,cgameGlobMP);
     return;
   }
-  param_2->v[0] = 0.25;
-  param_2->v[1] = 0.25;
-  param_2->v[2] = 0.25;
-  param_2->v[3] = 1.0;
-  param_3->v[0] = 1.0;
-  param_3->v[1] = 1.0;
-  param_3->v[2] = 1.0;
-  param_3->v[3] = 1.0;
+  outColor->v[0] = 0.25;
+  outColor->v[1] = 0.25;
+  outColor->v[2] = 0.25;
+  outColor->v[3] = 1.0;
+  outLightColor->v[0] = 1.0;
+  outLightColor->v[1] = 1.0;
+  outLightColor->v[2] = 1.0;
+  outLightColor->v[3] = 1.0;
   return;
 }
 
@@ -13255,21 +13311,21 @@ CgCompassSystemMP::GetMLGSpectatorObjectiveColors
 
 void __thiscall
 CgCompassSystemMP::GetMLGSpectatorObjectiveIconColor
-          (CgCompassSystemMP *this,ObjectiveSide param_1,vec4_t *param_2,CgGlobalsMP *param_3)
+          (CgCompassSystemMP *this,ObjectiveSide side,vec4_t *outIconColor,CgGlobalsMP *cgameGlobMP)
 
 {
-  if (param_1 == FRIENDLY) {
-    GetFriendlyCompassSecondaryColor(this,param_2,param_3);
+  if (side == FRIENDLY) {
+    GetFriendlyCompassSecondaryColor(this,outIconColor,cgameGlobMP);
     return;
   }
-  if (param_1 == ENEMY) {
-    GetEnemyCompassSecondaryColor(this,param_2,param_3);
+  if (side == ENEMY) {
+    GetEnemyCompassSecondaryColor(this,outIconColor,cgameGlobMP);
     return;
   }
-  param_2->v[0] = 1.0;
-  param_2->v[1] = 1.0;
-  param_2->v[2] = 1.0;
-  param_2->v[3] = 1.0;
+  outIconColor->v[0] = 1.0;
+  outIconColor->v[1] = 1.0;
+  outIconColor->v[2] = 1.0;
+  outIconColor->v[3] = 1.0;
   return;
 }
 
@@ -13320,42 +13376,43 @@ CgCompassSystemMP::GetMLGSpectatorObjectiveIconColor
 
 void __thiscall
 CgCompassSystemMP::DrawPlayerPointers
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,bool param_3,rectDef_s *param_4,
-          rectDef_s *param_5,float param_6,vec4_t *param_7,LUIElement *param_8,lua_State *param_9)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,bool largeMap,
+          rectDef_s *parentRect,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element
+          ,lua_State *luaVM)
 
 {
-  ObjectiveView *pOVar1;
-  undefined1 uVar2;
-  ObjectiveSide OVar3;
-  undefined1 uVar4;
-  uint uVar5;
-  undefined1 auVar6 [16];
-  dvar_t *pdVar7;
+  ObjectiveView *obj;
+  undefined1 uVar1;
+  ObjectiveSide side;
+  undefined1 team;
+  uint uVar2;
+  undefined1 auVar3 [16];
+  dvar_t *pdVar4;
+  bool bVar5;
+  uchar uVar6;
+  char cVar7;
+  bool clipped;
   bool bVar8;
-  uchar uVar9;
-  char cVar10;
-  bool bVar11;
-  bool bVar12;
-  ObjectiveIconSize OVar13;
-  int iVar14;
-  int iVar15;
-  LocalClientNum_t LVar16;
-  cg_t *pcVar17;
+  ObjectiveIconSize size;
+  int iVar9;
+  int iVar10;
+  LocalClientNum_t LVar11;
+  cg_t *pcVar12;
   CgStatic *this_00;
-  characterInfo_t *pcVar18;
-  CgGlobalsMP *pCVar19;
-  longlong lVar20;
-  GfxImage *pGVar21;
-  vec2_t *pvVar22;
-  ClActiveClient *pCVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
-  undefined1 auVar28 [64];
-  float fVar29;
-  uint uVar30;
-  undefined1 auVar31 [64];
+  characterInfo_t *pcVar13;
+  CgGlobalsMP *cgameGlobMP;
+  longlong lVar14;
+  GfxImage *background;
+  vec2_t *pvVar15;
+  ClActiveClient *pCVar16;
+  float fVar17;
+  float fVar18;
+  float fVar19;
+  float bgScale;
+  undefined1 auVar20 [64];
+  float fVar21;
+  uint uVar22;
+  undefined1 auVar23 [64];
   undefined1 auStackY_2b8 [32];
   bool local_21c;
   char local_21b;
@@ -13396,88 +13453,89 @@ CgCompassSystemMP::DrawPlayerPointers
   
   local_168 = 0xfffffffffffffffe;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  local_1d0 = param_5;
-  local_190 = param_7;
-  local_1d8 = param_8;
-  local_1c0 = param_9;
-  local_21b = param_3;
-  pcVar17 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  local_1c8 = pcVar17;
-  fVar24 = CgCompassSystem::GetIconFadeAlpha
-                     ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,param_1);
-  auVar31 = ZEXT464((uint)(fVar24 * param_7->v[3]));
-  fVar27 = 0.0;
-  if (fVar24 * param_7->v[3] != 0.0) {
+  local_1d0 = rect;
+  local_190 = color;
+  local_1d8 = element;
+  local_1c0 = luaVM;
+  local_21b = largeMap;
+  pcVar12 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  local_1c8 = pcVar12;
+  fVar17 = CgCompassSystem::GetIconFadeAlpha
+                     ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,compassType);
+  auVar23 = ZEXT464((uint)(fVar17 * color->v[3]));
+  bgScale = 0.0;
+  if (fVar17 * color->v[3] != 0.0) {
     CG_CompassCalcDimensions
-              (param_1,pcVar17,param_4,param_5,&local_130.x,&local_130.y,&local_130.w,&local_130.h);
-    fVar24 = local_130.w * 0.5 + local_130.x;
-    fVar29 = local_130.h * 0.5 + local_130.y;
-    local_1a8 = &pcVar17->predictedPlayerState;
+              (compassType,pcVar12,parentRect,rect,&local_130.x,&local_130.y,&local_130.w,
+               &local_130.h);
+    fVar17 = local_130.w * 0.5 + local_130.x;
+    fVar21 = local_130.h * 0.5 + local_130.y;
+    local_1a8 = &pcVar12->predictedPlayerState;
     this_00 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-    pcVar18 = CgStatic::GetCharacterInfo(this_00,(pcVar17->predictedPlayerState).clientNum);
-    if (pcVar18 == (characterInfo_t *)0x0) {
+    pcVar13 = CgStatic::GetCharacterInfo(this_00,(pcVar12->predictedPlayerState).clientNum);
+    if (pcVar13 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x17b0,
                          ASSERT_TYPE_ASSERT,"(ci)","%s");
     }
-    if (pcVar18->infoValid != 0) {
+    if (pcVar13->infoValid != 0) {
       CgCompassSystem::GetCompassYaw
-                ((CgCompassSystem *)this,param_1,param_2,pcVar17,&local_200,&local_108);
+                ((CgCompassSystem *)this,compassType,cropPartialMap,pcVar12,&local_200,&local_108);
       CG_CalcPlayerPos((SecureVec3 *)&local_1b8[0]._s_1,(LocalClientNum_t)this->_padding_);
-      pCVar19 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-      uVar30 = (uint)this->_padding_;
-      if ((uint)cl_maxLocalClients <= uVar30) {
+      cgameGlobMP = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+      uVar22 = (uint)this->_padding_;
+      if ((uint)cl_maxLocalClients <= uVar22) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",
                            0xa6,ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                            "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
       }
-      bVar8 = BG_GameInterface_GameModeIsMP(ClActiveClient::ms_activeClientType);
-      if (!bVar8) {
+      bVar5 = BG_GameInterface_GameModeIsMP(ClActiveClient::ms_activeClientType);
+      if (!bVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",
                            0xa7,ASSERT_TYPE_ASSERT,
                            "(BG_GameInterface_GameModeIsMP( ms_activeClientType ))","%s");
       }
-      if (ClActiveClient::ms_activeClients[(int)uVar30] == (ClActiveClient *)0x0) {
+      if (ClActiveClient::ms_activeClients[(int)uVar22] == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",
                            0xa8,ASSERT_TYPE_ASSERT,"(ms_activeClients[localClientNum])","%s");
       }
-      pCVar23 = ClActiveClient::ms_activeClients[(int)uVar30];
-      local_210 = pCVar23;
-      iVar14 = GetBombCarrierEntityNum(pcVar17);
-      uVar4 = pcVar18->team;
-      local_1f8 = GetFlagCarrierEntityNum(pcVar17,uVar4);
+      pCVar16 = ClActiveClient::ms_activeClients[(int)uVar22];
+      local_210 = pCVar16;
+      iVar9 = GetBombCarrierEntityNum(pcVar12);
+      team = pcVar13->team;
+      local_1f8 = GetFlagCarrierEntityNum(pcVar12,team);
       local_208 = 0;
-      auVar28 = ZEXT464((uint)param_6);
-      uVar30 = 0x7fffffff;
+      auVar20 = ZEXT464((uint)boundsRadius);
+      uVar22 = 0x7fffffff;
       do {
-        iVar15 = local_208;
-        if (((pCVar19 == (CgGlobalsMP *)0x0) ||
-            (*(char *)((longlong)&pCVar19->_padding_ + 7) == '\0')) ||
-           (pCVar23 == (ClActiveClient *)0x0)) {
-          lVar20 = (longlong)&local_1a8->pm_flags + (longlong)local_208 * 0xac + -0x14;
+        iVar10 = local_208;
+        if (((cgameGlobMP == (CgGlobalsMP *)0x0) ||
+            (*(char *)((longlong)&cgameGlobMP->_padding_ + 7) == '\0')) ||
+           (pCVar16 == (ClActiveClient *)0x0)) {
+          lVar14 = (longlong)&local_1a8->pm_flags + (longlong)local_208 * 0xac + -0x14;
         }
         else {
-          lVar20 = (**(code **)(pCVar23->_padding_ + 8))(pCVar23);
-          lVar20 = (longlong)iVar15 * 0xac + lVar20;
+          lVar14 = (**(code **)(pCVar16->_padding_ + 8))(pCVar16);
+          lVar14 = (longlong)iVar10 * 0xac + lVar14;
         }
-        pOVar1 = (ObjectiveView *)(lVar20 + 0x1270);
-        if (*(char *)((longlong)&pCVar19->_padding_ + 7) == '\0') goto LAB_141e621cd;
+        obj = (ObjectiveView *)(lVar14 + 0x1270);
+        if (*(char *)((longlong)&cgameGlobMP->_padding_ + 7) == '\0') goto LAB_141e621cd;
         if (cls.m_activeGameTypeName[0] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x135,
                              ASSERT_TYPE_ASSERT,"(m_activeGameTypeName[0])",
                              "%s\n\tRequested gametype before it was set");
         }
-        if ((*(int *)(lVar20 + 0x12f4) < 1) ||
-           ((iVar14 == -1 && (iVar15 = I_strcmp(cls.m_activeGameTypeName,"ctf"), iVar15 != 0)))) {
-          uVar5 = *(uint *)(lVar20 + 0x1314);
-          if ((*(char *)(lVar20 + 0x130f) == '\x01') || (*(char *)(lVar20 + 0x130f) == '\x04')) {
-            LVar16 = LUI_CoD_GetCurrentValidLocalClient();
-            if (LOCAL_CLIENT_1 < LVar16) {
+        if ((*(int *)(lVar14 + 0x12f4) < 1) ||
+           ((iVar9 == -1 && (iVar10 = I_strcmp(cls.m_activeGameTypeName,"ctf"), iVar10 != 0)))) {
+          uVar2 = *(uint *)(lVar14 + 0x1314);
+          if ((*(char *)(lVar14 + 0x130f) == '\x01') || (*(char *)(lVar14 + 0x130f) == '\x04')) {
+            LVar11 = LUI_CoD_GetCurrentValidLocalClient();
+            if (LOCAL_CLIENT_1 < LVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h"
                                  ,0xae,ASSERT_TYPE_ASSERT,
@@ -13485,79 +13543,80 @@ CgCompassSystemMP::DrawPlayerPointers
                                  "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                 );
             }
-            if (((clientUIActives[(int)LVar16].connectionState != CA_ACTIVE) || (uVar5 == 0)) ||
-               ((bVar8 = NetConstStrings_AreStringsLoaded(), !bVar8 ||
-                (bVar8 = NetConstStrings_GetNameFromIndexPlusOne
-                                   (NETCONSTSTRINGTYPE_OBJECTIVEICON,uVar5,&local_1a0), !bVar8))))
+            if (((clientUIActives[(int)LVar11].connectionState != CA_ACTIVE) || (uVar2 == 0)) ||
+               ((bVar5 = NetConstStrings_AreStringsLoaded(), !bVar5 ||
+                (bVar5 = NetConstStrings_GetNameFromIndexPlusOne
+                                   (NETCONSTSTRINGTYPE_OBJECTIVEICON,uVar2,&local_1a0), !bVar5))))
             goto LAB_141e621cd;
             local_1f0 = Image_Register(local_1a0,IMAGE_TRACK_HUD);
-            bVar8 = true;
+            bVar5 = true;
 LAB_141e62285:
-            uVar9 = CG_CalloutMarkerPing_CheckSquadPingsForTarget
-                              ((LocalClientNum_t)this->_padding_,pOVar1->entNum[0],0xffffffff,-1);
-            cVar10 = (**(code **)(this->_padding_ + 0xb8))
-                               (this,param_1,*(undefined1 *)(lVar20 + 0x130e));
-            if ((cVar10 == '\0') || (pCVar23 = local_210, uVar9 != '5')) {
-              local_188._0_8_ = *(undefined8 *)(lVar20 + 0x1290);
-              local_188.v[2] = *(float *)(lVar20 + 0x1298);
+            uVar6 = CG_CalloutMarkerPing_CheckSquadPingsForTarget
+                              ((LocalClientNum_t)this->_padding_,obj->entNum[0],0xffffffff,-1);
+            cVar7 = (**(code **)(this->_padding_ + 0xb8))
+                              (this,compassType,*(undefined1 *)(lVar14 + 0x130e));
+            if ((cVar7 == '\0') || (pCVar16 = local_210, uVar6 != '5')) {
+              local_188._0_8_ = *(undefined8 *)(lVar14 + 0x1290);
+              local_188.v[2] = *(float *)(lVar14 + 0x1298);
               GetObjectiveCompassOrigin
-                        (this,param_1,param_2,pOVar1->entNum[0],0xffffffff,
-                         *(ObjectiveFlags *)(lVar20 + 0x130c),&local_188,local_200,
+                        (this,compassType,cropPartialMap,obj->entNum[0],0xffffffff,
+                         *(ObjectiveFlags *)(lVar14 + 0x130c),&local_188,local_200,
                          (SecureVec3 *)&local_1e8._s_1,&local_21c,local_218);
-              local_160.v[0] = fVar27;
-              local_160.v[1] = fVar27;
-              local_158.v[0] = fVar27;
-              local_158.v[1] = fVar27;
-              if ((local_21c == false) || (param_2)) {
-                bVar11 = CgCompassSystem::WorldPosToCompass
-                                   ((CgCompassSystem *)this,param_1,param_2,&local_130,auVar28._0_4_
-                                    ,&local_108,local_1b8,&local_1e8,&local_158,&local_160);
+              local_160.v[0] = bgScale;
+              local_160.v[1] = bgScale;
+              local_158.v[0] = bgScale;
+              local_158.v[1] = bgScale;
+              if ((local_21c == false) || (cropPartialMap)) {
+                clipped = CgCompassSystem::WorldPosToCompass
+                                    ((CgCompassSystem *)this,compassType,cropPartialMap,&local_130,
+                                     auVar20._0_4_,&local_108,local_1b8,&local_1e8,&local_158,
+                                     &local_160);
               }
               else {
-                bVar11 = CgCompassSystem::WorldPosToCompassPredict
-                                   ((CgCompassSystem *)this,param_1,&local_130,auVar28._0_4_,
-                                    &local_108,local_1b8,&local_1e8,local_178,&local_158,&local_160)
-                ;
+                clipped = CgCompassSystem::WorldPosToCompassPredict
+                                    ((CgCompassSystem *)this,compassType,&local_130,auVar20._0_4_,
+                                     &local_108,local_1b8,&local_1e8,local_178,&local_158,&local_160
+                                    );
               }
-              local_158.v[0] = fVar24 + local_158.v[0];
-              local_158.v[1] = fVar29 + local_158.v[1];
-              local_160.v[0] = fVar24 + local_160.v[0];
-              local_160.v[1] = fVar29 + local_160.v[1];
-              if ((bVar11 != true) ||
-                 (pCVar23 = local_210,
-                 ((byte)((ushort)*(undefined2 *)(lVar20 + 0x130c) >> 0xb) & 1) == 0)) {
+              local_158.v[0] = fVar17 + local_158.v[0];
+              local_158.v[1] = fVar21 + local_158.v[1];
+              local_160.v[0] = fVar17 + local_160.v[0];
+              local_160.v[1] = fVar21 + local_160.v[1];
+              if ((clipped != true) ||
+                 (pCVar16 = local_210,
+                 ((byte)((ushort)*(undefined2 *)(lVar14 + 0x130c) >> 0xb) & 1) == 0)) {
                 (**(code **)(this->_padding_ + 0xe8))
-                          (this,&local_1e8,*(undefined1 *)(lVar20 + 0x1311),
-                           *(undefined1 *)(lVar20 + 0x1312));
-                pcVar17 = local_1c8;
-                auVar6 = vcmpss_avx(auVar31._0_16_,ZEXT416((uint)local_118._12_4_),1);
-                auVar6 = vblendvps_avx(ZEXT416((uint)local_118._12_4_),auVar31._0_16_,auVar6);
-                local_118._12_4_ = auVar6._0_4_;
-                CG_CompassGetObjectivePingAlpha(pOVar1,local_1c8->time,&local_1fc);
+                          (this,&local_1e8,*(undefined1 *)(lVar14 + 0x1311),
+                           *(undefined1 *)(lVar14 + 0x1312));
+                pcVar12 = local_1c8;
+                auVar3 = vcmpss_avx(auVar23._0_16_,ZEXT416((uint)local_118._12_4_),1);
+                auVar3 = vblendvps_avx(ZEXT416((uint)local_118._12_4_),auVar23._0_16_,auVar3);
+                local_118._12_4_ = auVar3._0_4_;
+                CG_CompassGetObjectivePingAlpha(obj,local_1c8->time,&local_1fc);
                 local_118._12_4_ = (float)local_118._12_4_ * local_1fc;
-                local_204 = fVar27;
-                GetObjectiveScale(this,pOVar1,&local_208,&local_204);
-                if (((longlong)iVar14 != -1) && ((*(ushort *)(lVar20 + 0x130c) & 0x2000) != 0)) {
-                  pCVar23 = local_210;
-                  if (*(char *)((longlong)&pCVar19->_padding_ + 7) != '\0') goto LAB_141e6295d;
+                local_204 = bgScale;
+                GetObjectiveScale(this,obj,&local_208,&local_204);
+                if (((longlong)iVar9 != -1) && ((*(ushort *)(lVar14 + 0x130c) & 0x2000) != 0)) {
+                  pCVar16 = local_210;
+                  if (*(char *)((longlong)&cgameGlobMP->_padding_ + 7) != '\0') goto LAB_141e6295d;
                   local_218[0] = AngleNormalize360(local_200 -
-                                                   *(float *)&this->m_compassActors[iVar14].
-                                                              _padding_);
-                  if ((((param_2) || (param_1 != COMPASS_TYPE_PARTIAL)) ||
-                      (bVar12 = Dvar_GetBool_Internal_DebugName
-                                          (DVARBOOL_compassRotation,"compassRotation"), !bVar12)) &&
-                     (cVar10 = (**(code **)(this->_padding_ + 0x28))(this), cVar10 != '\0')) {
-                    fVar25 = (float)(**(code **)(this->_padding_ + 0x30))(this);
-                    local_218[0] = local_218[0] - fVar25;
+                                                   *(float *)&this->m_compassActors[iVar9]._padding_
+                                                  );
+                  if ((((cropPartialMap) || (compassType != COMPASS_TYPE_PARTIAL)) ||
+                      (bVar8 = Dvar_GetBool_Internal_DebugName
+                                         (DVARBOOL_compassRotation,"compassRotation"), !bVar8)) &&
+                     (cVar7 = (**(code **)(this->_padding_ + 0x28))(this), cVar7 != '\0')) {
+                    fVar18 = (float)(**(code **)(this->_padding_ + 0x30))(this);
+                    local_218[0] = local_218[0] - fVar18;
                   }
                   CgCompassSystem::WorldYawToCompass
-                            ((CgCompassSystem *)this,param_1,pcVar17,local_218[0],local_218);
+                            ((CgCompassSystem *)this,compassType,pcVar12,local_218[0],local_218);
                 }
-                pdVar7 = DVARBOOL_compassPrototypeElevation;
-                if ((*(int *)(lVar20 + 0x12f4) < 1) ||
-                   ((iVar15 = (pcVar17->predictedPlayerState).clientNum, pCVar23 = local_210,
-                    local_1f8 != iVar15 && (iVar14 != iVar15)))) {
-                  cVar10 = '\0';
+                pdVar4 = DVARBOOL_compassPrototypeElevation;
+                if ((*(int *)(lVar14 + 0x12f4) < 1) ||
+                   ((iVar10 = (pcVar12->predictedPlayerState).clientNum, pCVar16 = local_210,
+                    local_1f8 != iVar10 && (iVar9 != iVar10)))) {
+                  cVar7 = '\0';
                   if (DVARBOOL_compassPrototypeElevation == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",
@@ -13565,102 +13624,102 @@ LAB_141e62285:
                                        "%s\n\tDvar %s accessed after deregistration");
                   }
                   Dvar_CheckFrontendServerThread(DVARBOOL_compassPrototypeElevation);
-                  if (((pdVar7->current).enabled != false) &&
-                     ((*(ushort *)(lVar20 + 0x130c) & 0x1000) == 0)) {
-                    fVar25 = local_1e0 - (local_1c8->predictedPlayerState).origin.v[2];
-                    fVar26 = Dvar_GetFloat_Internal_DebugName
+                  if (((pdVar4->current).enabled != false) &&
+                     ((*(ushort *)(lVar14 + 0x130c) & 0x1000) == 0)) {
+                    fVar18 = local_1e0 - (local_1c8->predictedPlayerState).origin.v[2];
+                    fVar19 = Dvar_GetFloat_Internal_DebugName
                                        (DCONST_DVARFLT_compassEnemyHeightDelta,
                                         "compassEnemyHeightDelta");
-                    if (fVar26 <= (float)((uint)fVar25 & uVar30)) {
-                      cVar10 = (fVar25 <= fVar27) + '\x01';
+                    if (fVar19 <= (float)((uint)fVar18 & uVar22)) {
+                      cVar7 = (fVar18 <= bgScale) + '\x01';
                     }
                   }
-                  fVar25 = local_204;
-                  if ((param_1 == COMPASS_TYPE_TACMAP) &&
-                     (bVar12 = CG_CalloutMarkerPing_TacmapIsLookingAtObjective
-                                         ((LocalClientNum_t)this->_padding_,local_208),
-                     fVar25 = local_204, bVar12)) {
-                    fVar25 = CG_CalloutMarkerPing_GetTacmapLookAtScale
+                  fVar18 = local_204;
+                  if ((compassType == COMPASS_TYPE_TACMAP) &&
+                     (bVar8 = CG_CalloutMarkerPing_TacmapIsLookingAtObjective
+                                        ((LocalClientNum_t)this->_padding_,local_208),
+                     fVar18 = local_204, bVar8)) {
+                    fVar18 = CG_CalloutMarkerPing_GetTacmapLookAtScale
                                        ((LocalClientNum_t)this->_padding_);
-                    fVar25 = local_204 + fVar25;
+                    fVar18 = local_204 + fVar18;
                   }
-                  if ((*(char *)((longlong)&pCVar19->_padding_ + 7) == '\0') || (!bVar8)) {
-                    uVar2 = *(undefined1 *)(lVar20 + 0x130e);
+                  if ((*(char *)((longlong)&cgameGlobMP->_padding_ + 7) == '\0') || (!bVar5)) {
+                    uVar1 = *(undefined1 *)(lVar14 + 0x130e);
                   }
                   else {
-                    uVar2 = *(undefined1 *)(lVar20 + 0x1318);
+                    uVar1 = *(undefined1 *)(lVar14 + 0x1318);
                   }
-                  pGVar21 = (GfxImage *)(**(code **)(this->_padding_ + 0x108))(this,uVar2,cVar10);
-                  if (*(char *)(lVar20 + 0x130e) == '\x01') {
+                  background = (GfxImage *)(**(code **)(this->_padding_ + 0x108))(this,uVar1,cVar7);
+                  if (*(char *)(lVar14 + 0x130e) == '\x01') {
                     local_118._0_8_ = local_c8._0_8_;
                     local_118._8_8_ = local_c8._8_8_;
                   }
-                  cVar10 = *(char *)((longlong)&pCVar19->_padding_ + 7);
-                  if (cVar10 != '\0') {
+                  cVar7 = *(char *)((longlong)&cgameGlobMP->_padding_ + 7);
+                  if (cVar7 != '\0') {
                     if (local_21b != '\0') {
-                      fVar26 = Dvar_GetFloat_Internal_DebugName
+                      fVar19 = Dvar_GetFloat_Internal_DebugName
                                          (DVARFLT_compassIconMLGSpectatorLargeMapObjectiveSize,
                                           "compassIconMLGSpectatorLargeMapObjectiveSize");
-                      fVar25 = fVar25 + fVar26;
-                      cVar10 = *(char *)((longlong)&pCVar19->_padding_ + 7);
+                      fVar18 = fVar18 + fVar19;
+                      cVar7 = *(char *)((longlong)&cgameGlobMP->_padding_ + 7);
                     }
-                    if (cVar10 != '\0') {
-                      OVar3 = *(ObjectiveSide *)(lVar20 + 0x1311);
-                      if (OVar3 == IN_FLUX) {
+                    if (cVar7 != '\0') {
+                      side = *(ObjectiveSide *)(lVar14 + 0x1311);
+                      if (side == IN_FLUX) {
                         local_140 = friendlyColors[0];
                         if (this->m_isUsingCustomCodCasterFriendlyColor != false) {
                           local_140 = friendlyColors[1];
                         }
-                        GetFriendlyCompassLightColor(this,&local_e0,pCVar19);
+                        GetFriendlyCompassLightColor(this,&local_e0,cgameGlobMP);
                         local_150 = enemyColors[0];
                         if ((this->m_isUsingCustomCodCasterEnemyColor != false) &&
-                           (*(char *)((longlong)&pCVar19->_padding_ + 7) != '\0')) {
+                           (*(char *)((longlong)&cgameGlobMP->_padding_ + 7) != '\0')) {
                           local_150 = enemyColors[1];
                         }
-                        GetEnemyCompassLightColor(this,&local_f0,pCVar19);
+                        GetEnemyCompassLightColor(this,&local_f0,cgameGlobMP);
 LAB_141e6279b:
                         local_100 = colorWhite;
                       }
                       else {
-                        GetMLGSpectatorObjectiveColors(this,OVar3,&local_140,&local_e0,pCVar19);
-                        GetMLGSpectatorObjectiveColors(this,OVar3,&local_150,&local_f0,pCVar19);
-                        if (OVar3 == FRIENDLY) {
-                          GetFriendlyCompassSecondaryColor(this,&local_100,pCVar19);
+                        GetMLGSpectatorObjectiveColors(this,side,&local_140,&local_e0,cgameGlobMP);
+                        GetMLGSpectatorObjectiveColors(this,side,&local_150,&local_f0,cgameGlobMP);
+                        if (side == FRIENDLY) {
+                          GetFriendlyCompassSecondaryColor(this,&local_100,cgameGlobMP);
                         }
                         else {
-                          if (OVar3 != ENEMY) goto LAB_141e6279b;
-                          GetEnemyCompassSecondaryColor(this,&local_100,pCVar19);
+                          if (side != ENEMY) goto LAB_141e6279b;
+                          GetEnemyCompassSecondaryColor(this,&local_100,cgameGlobMP);
                         }
                       }
                       DrawMLGSpectatorObjective
-                                (this,param_1,local_1d0,&local_158,&local_160,bVar11,
-                                 *(ObjectiveFlags *)(lVar20 + 0x130c),local_218[0],fVar25,fVar25,
+                                (this,compassType,local_1d0,&local_158,&local_160,clipped,
+                                 *(ObjectiveFlags *)(lVar14 + 0x130c),local_218[0],fVar18,fVar18,
                                  local_1f0,&local_100,&local_140,&local_150,&local_e0,&local_f0,
                                  local_1d8,local_1c0);
-                      pCVar23 = local_210;
+                      pCVar16 = local_210;
                       goto LAB_141e6295d;
                     }
                   }
-                  OVar13 = OBJ_ICON_SIZE_LARGE;
-                  if ((*(ObjectiveFlags *)(lVar20 + 0x130c) & MINIMAP_LARGE_ICON) == NONE) {
-                    OVar13 = *(ObjectiveIconSize *)(lVar20 + 0x1310);
+                  size = OBJ_ICON_SIZE_LARGE;
+                  if ((*(ObjectiveFlags *)(lVar14 + 0x130c) & MINIMAP_LARGE_ICON) == NONE) {
+                    size = *(ObjectiveIconSize *)(lVar14 + 0x1310);
                   }
-                  DrawObjective(this,param_1,local_1d0,&local_158,&local_160,bVar11,
-                                *(ObjectiveFlags *)(lVar20 + 0x130c),OVar13,pGVar21,local_218[0],
-                                fVar25,fVar27,local_1f0,(vec4_t *)local_118,&local_c8,local_1d8,
+                  DrawObjective(this,compassType,local_1d0,&local_158,&local_160,clipped,
+                                *(ObjectiveFlags *)(lVar14 + 0x130c),size,background,local_218[0],
+                                fVar18,bgScale,local_1f0,(vec4_t *)local_118,&local_c8,local_1d8,
                                 local_1c0);
-                  pCVar23 = local_210;
+                  pCVar16 = local_210;
                 }
               }
             }
           }
           else {
 LAB_141e621cd:
-            uVar5 = *(uint *)(lVar20 + 0x1300);
-            if ((*(char *)(lVar20 + 0x130f) == '\x01') ||
-               (pCVar23 = local_210, *(char *)(lVar20 + 0x130f) == '\x04')) {
-              LVar16 = LUI_CoD_GetCurrentValidLocalClient();
-              if (LOCAL_CLIENT_1 < LVar16) {
+            uVar2 = *(uint *)(lVar14 + 0x1300);
+            if ((*(char *)(lVar14 + 0x130f) == '\x01') ||
+               (pCVar16 = local_210, *(char *)(lVar14 + 0x130f) == '\x04')) {
+              LVar11 = LUI_CoD_GetCurrentValidLocalClient();
+              if (LOCAL_CLIENT_1 < LVar11) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h"
                                    ,0xae,ASSERT_TYPE_ASSERT,
@@ -13668,14 +13727,14 @@ LAB_141e621cd:
                                    "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                   );
               }
-              pCVar23 = local_210;
-              if ((((clientUIActives[(int)LVar16].connectionState == CA_ACTIVE) && (uVar5 != 0)) &&
-                  (bVar8 = NetConstStrings_AreStringsLoaded(), pCVar23 = local_210, bVar8)) &&
-                 (bVar8 = NetConstStrings_GetNameFromIndexPlusOne
-                                    (NETCONSTSTRINGTYPE_OBJECTIVEICON,uVar5,&local_198),
-                 pCVar23 = local_210, bVar8)) {
+              pCVar16 = local_210;
+              if ((((clientUIActives[(int)LVar11].connectionState == CA_ACTIVE) && (uVar2 != 0)) &&
+                  (bVar5 = NetConstStrings_AreStringsLoaded(), pCVar16 = local_210, bVar5)) &&
+                 (bVar5 = NetConstStrings_GetNameFromIndexPlusOne
+                                    (NETCONSTSTRINGTYPE_OBJECTIVEICON,uVar2,&local_198),
+                 pCVar16 = local_210, bVar5)) {
                 local_1f0 = Image_Register(local_198,IMAGE_TRACK_HUD);
-                bVar8 = false;
+                bVar5 = false;
                 goto LAB_141e62285;
               }
             }
@@ -13686,20 +13745,20 @@ LAB_141e6295d:
       } while (local_208 < 0x20);
     }
   }
-  pvVar22 = local_1b8;
-  for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-    *(undefined1 *)pvVar22 = 0;
-    pvVar22 = (vec2_t *)((longlong)pvVar22 + 1);
+  pvVar15 = local_1b8;
+  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
+    *(undefined1 *)pvVar15 = 0;
+    pvVar15 = (vec2_t *)((longlong)pvVar15 + 1);
   }
-  pvVar22 = local_178;
-  for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-    *(undefined1 *)pvVar22 = 0;
-    pvVar22 = (vec2_t *)((longlong)pvVar22 + 1);
+  pvVar15 = local_178;
+  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
+    *(undefined1 *)pvVar15 = 0;
+    pvVar15 = (vec2_t *)((longlong)pvVar15 + 1);
   }
-  pvVar22 = &local_1e8;
-  for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-    *(undefined1 *)pvVar22 = 0;
-    pvVar22 = (vec2_t *)((longlong)pvVar22 + 1);
+  pvVar15 = &local_1e8;
+  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
+    *(undefined1 *)pvVar15 = 0;
+    pvVar15 = (vec2_t *)((longlong)pvVar15 + 1);
   }
   return;
 }
@@ -13745,8 +13804,9 @@ LAB_141e6295d:
 
 void __thiscall
 CgCompassSystemMP::DrawScriptableObjectives
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,bool param_3,rectDef_s *param_4,
-          rectDef_s *param_5,float param_6,vec4_t *param_7,LUIElement *param_8,lua_State *param_9)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,bool largeMap,
+          rectDef_s *parentRect,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element
+          ,lua_State *luaVM)
 
 {
   objectiveState_t oVar1;
@@ -13755,30 +13815,30 @@ CgCompassSystemMP::DrawScriptableObjectives
   bool bVar4;
   uchar uVar5;
   char cVar6;
+  bool clipped;
   bool bVar7;
-  bool bVar8;
-  ObjectiveIconSize OVar9;
-  LocalClientNum_t LVar10;
-  uint uVar11;
-  cg_t *pcVar12;
+  ObjectiveIconSize size;
+  LocalClientNum_t LVar8;
+  uint uVar9;
+  cg_t *pcVar10;
   CgStatic *this_00;
-  characterInfo_t *pcVar13;
-  ObjectiveSettings *pOVar14;
-  GfxImage *pGVar15;
-  vec3_t *pvVar16;
-  GfxImage *pGVar17;
-  Material *pMVar18;
-  byte bVar19;
-  longlong lVar20;
-  vec2_t *pvVar21;
-  undefined1 *puVar22;
-  float fVar23;
+  characterInfo_t *pcVar11;
+  ObjectiveSettings *pOVar12;
+  GfxImage *icon;
+  vec3_t *pvVar13;
+  GfxImage *background;
+  Material *pMVar14;
+  byte bVar15;
+  longlong lVar16;
+  vec2_t *pvVar17;
+  undefined1 *puVar18;
+  float fVar19;
+  float fVar20;
+  float fVar21;
+  float bgScale;
+  undefined1 auVar22 [64];
+  uint uVar23;
   float fVar24;
-  float fVar25;
-  float fVar26;
-  undefined1 auVar27 [64];
-  uint uVar28;
-  float fVar29;
   undefined1 auStackY_218 [32];
   byte local_188;
   float local_180 [2];
@@ -13804,44 +13864,44 @@ CgCompassSystemMP::DrawScriptableObjectives
   
   local_120 = 0xfffffffffffffffe;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_218;
-  local_138 = param_5;
-  local_150 = param_7;
-  local_140 = param_8;
-  local_148 = param_9;
-  pcVar12 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  local_160 = pcVar12;
-  fVar23 = CgCompassSystem::GetIconFadeAlpha
-                     ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,param_1);
-  auVar27 = ZEXT464((uint)(fVar23 * param_7->v[3]));
-  fVar26 = 0.0;
-  if (fVar23 * param_7->v[3] != 0.0) {
+  local_138 = rect;
+  local_150 = color;
+  local_140 = element;
+  local_148 = luaVM;
+  pcVar10 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  local_160 = pcVar10;
+  fVar19 = CgCompassSystem::GetIconFadeAlpha
+                     ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,compassType);
+  auVar22 = ZEXT464((uint)(fVar19 * color->v[3]));
+  bgScale = 0.0;
+  if (fVar19 * color->v[3] != 0.0) {
     CG_CompassCalcDimensions
-              (param_1,pcVar12,param_4,param_5,&local_f8.x,&local_f8.y,&local_f8.w,&local_f8.h);
-    fVar23 = local_f8.w * 0.5 + local_f8.x;
-    fVar29 = local_f8.h * 0.5 + local_f8.y;
+              (compassType,pcVar10,parentRect,rect,&local_f8.x,&local_f8.y,&local_f8.w,&local_f8.h);
+    fVar19 = local_f8.w * 0.5 + local_f8.x;
+    fVar24 = local_f8.h * 0.5 + local_f8.y;
     this_00 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-    pcVar13 = CgStatic::GetCharacterInfo(this_00,(pcVar12->predictedPlayerState).clientNum);
-    if (pcVar13 == (characterInfo_t *)0x0) {
+    pcVar11 = CgStatic::GetCharacterInfo(this_00,(pcVar10->predictedPlayerState).clientNum);
+    if (pcVar11 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x18a1,
                          ASSERT_TYPE_ASSERT,"(ci)","%s");
     }
-    if (pcVar13->infoValid != 0) {
+    if (pcVar11->infoValid != 0) {
       CgCompassSystem::GetCompassYaw
-                ((CgCompassSystem *)this,param_1,param_2,pcVar12,&local_168,&local_e0);
+                ((CgCompassSystem *)this,compassType,cropPartialMap,pcVar10,&local_168,&local_e0);
       CG_CalcPlayerPos((SecureVec3 *)&local_130[0]._s_1,(LocalClientNum_t)this->_padding_);
       bVar3 = ScriptableCl_ObjectiveCount((LocalClientNum_t)this->_padding_);
       local_188 = 0;
       if (bVar3 != 0) {
-        uVar28 = 0x7fffffff;
+        uVar23 = 0x7fffffff;
         do {
-          pOVar14 = ScriptableCl_ObjectiveGet
+          pOVar12 = ScriptableCl_ObjectiveGet
                               ((LocalClientNum_t)this->_padding_,local_188,&local_178);
-          if (((pOVar14 != (ObjectiveSettings *)0x0) &&
-              ((oVar1 = pOVar14->state, oVar1 == OBJST_ACTIVE || (oVar1 == OBJST_CURRENT)))) &&
-             ((uVar11 = pOVar14->icon, oVar1 == OBJST_ACTIVE || (oVar1 == OBJST_CURRENT)))) {
-            LVar10 = LUI_CoD_GetCurrentValidLocalClient();
-            if (LOCAL_CLIENT_1 < LVar10) {
+          if (((pOVar12 != (ObjectiveSettings *)0x0) &&
+              ((oVar1 = pOVar12->state, oVar1 == OBJST_ACTIVE || (oVar1 == OBJST_CURRENT)))) &&
+             ((uVar9 = pOVar12->icon, oVar1 == OBJST_ACTIVE || (oVar1 == OBJST_CURRENT)))) {
+            LVar8 = LUI_CoD_GetCurrentValidLocalClient();
+            if (LOCAL_CLIENT_1 < LVar8) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h"
                                  ,0xae,ASSERT_TYPE_ASSERT,
@@ -13849,110 +13909,114 @@ CgCompassSystemMP::DrawScriptableObjectives
                                  "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                 );
             }
-            if ((((clientUIActives[(int)LVar10].connectionState == CA_ACTIVE) && (uVar11 != 0)) &&
+            if ((((clientUIActives[(int)LVar8].connectionState == CA_ACTIVE) && (uVar9 != 0)) &&
                 (bVar4 = NetConstStrings_AreStringsLoaded(), bVar4)) &&
                (bVar4 = NetConstStrings_GetNameFromIndexPlusOne
-                                  (NETCONSTSTRINGTYPE_OBJECTIVEICON,uVar11,&local_158), bVar4)) {
-              pGVar15 = Image_Register(local_158,IMAGE_TRACK_HUD);
-              uVar11 = ScriptableCl_ObjectiveGetInstanceIndex
-                                 ((LocalClientNum_t)this->_padding_,local_188);
-              local_164 = uVar11;
+                                  (NETCONSTSTRINGTYPE_OBJECTIVEICON,uVar9,&local_158), bVar4)) {
+              icon = Image_Register(local_158,IMAGE_TRACK_HUD);
+              uVar9 = ScriptableCl_ObjectiveGetInstanceIndex
+                                ((LocalClientNum_t)this->_padding_,local_188);
+              local_164 = uVar9;
               uVar5 = CG_CalloutMarkerPing_CheckSquadPingsForTarget
-                                ((LocalClientNum_t)this->_padding_,0x7ff,uVar11,-1);
+                                ((LocalClientNum_t)this->_padding_,0x7ff,uVar9,-1);
               bVar4 = uVar5 != '5';
-              cVar6 = (**(code **)(this->_padding_ + 0xb8))(this,param_1,pOVar14->background);
+              cVar6 = (**(code **)(this->_padding_ + 0xb8))(this,compassType,pOVar12->background);
               if ((cVar6 == '\0') || (bVar4)) {
-                local_178.v[2] = (float)pOVar14->zOffset + local_178.v[2];
-                local_108.v[0] = fVar26;
-                local_108.v[1] = fVar26;
-                local_100.v[0] = fVar26;
-                local_100.v[1] = fVar26;
-                bVar7 = CgCompassSystem::WorldPosToCompass
-                                  ((CgCompassSystem *)this,param_1,param_2,&local_f8,param_6,
-                                   &local_e0,local_130,(vec2_t *)&local_178,&local_100,&local_108);
-                local_100.v[0] = fVar23 + local_100.v[0];
-                local_100.v[1] = fVar29 + local_100.v[1];
-                local_108.v[0] = fVar23 + local_108.v[0];
-                local_108.v[1] = fVar29 + local_108.v[1];
-                bVar19 = (byte)(pOVar14->flags >> 0xb) & 1;
-                if ((param_1 == COMPASS_TYPE_PARTIAL) && (bVar4)) {
-                  bVar19 = 0;
+                local_178.v[2] = (float)pOVar12->zOffset + local_178.v[2];
+                local_108.v[0] = bgScale;
+                local_108.v[1] = bgScale;
+                local_100.v[0] = bgScale;
+                local_100.v[1] = bgScale;
+                clipped = CgCompassSystem::WorldPosToCompass
+                                    ((CgCompassSystem *)this,compassType,cropPartialMap,&local_f8,
+                                     boundsRadius,&local_e0,local_130,(vec2_t *)&local_178,
+                                     &local_100,&local_108);
+                local_100.v[0] = fVar19 + local_100.v[0];
+                local_100.v[1] = fVar24 + local_100.v[1];
+                local_108.v[0] = fVar19 + local_108.v[0];
+                local_108.v[1] = fVar24 + local_108.v[1];
+                bVar15 = (byte)(pOVar12->flags >> 0xb) & 1;
+                if ((compassType == COMPASS_TYPE_PARTIAL) && (bVar4)) {
+                  bVar15 = 0;
                 }
-                if ((!bVar7) || (bVar19 == 0)) {
-                  pcVar12 = local_160;
-                  local_180[0] = fVar26;
-                  if ((pOVar14->flags & MINIMAP_ROTATE) != NONE) {
-                    pvVar16 = ScriptableCl_GetInstanceAngles
-                                        ((LocalClientNum_t)this->_padding_,uVar11);
-                    if (((param_1 != COMPASS_TYPE_PARTIAL) ||
-                        (bVar8 = Dvar_GetBool_Internal_DebugName
-                                           (DVARBOOL_compassRotation,"compassRotation"), !bVar8)) ||
-                       (param_2)) {
-                      pcVar12 = local_160;
-                      local_180[0] = AngleNormalize360(local_160->compassNorthYaw - pvVar16->v[1]);
-                      if ((pcVar12->m_isMLGSpectator != false) &&
+                if ((!clipped) || (bVar15 == 0)) {
+                  pcVar10 = local_160;
+                  local_180[0] = bgScale;
+                  if ((pOVar12->flags & MINIMAP_ROTATE) != NONE) {
+                    pvVar13 = ScriptableCl_GetInstanceAngles
+                                        ((LocalClientNum_t)this->_padding_,uVar9);
+                    if (((compassType != COMPASS_TYPE_PARTIAL) ||
+                        (bVar7 = Dvar_GetBool_Internal_DebugName
+                                           (DVARBOOL_compassRotation,"compassRotation"), !bVar7)) ||
+                       (cropPartialMap)) {
+                      pcVar10 = local_160;
+                      local_180[0] = AngleNormalize360(local_160->compassNorthYaw - pvVar13->v[1]);
+                      if ((pcVar10->m_isMLGSpectator != false) &&
                          (cVar6 = (**(code **)(this->_padding_ + 0x28))(this), cVar6 != '\0')) {
-                        fVar25 = (float)(**(code **)(this->_padding_ + 0x30))(this);
-                        local_180[0] = local_180[0] - fVar25;
+                        fVar21 = (float)(**(code **)(this->_padding_ + 0x30))(this);
+                        local_180[0] = local_180[0] - fVar21;
                       }
                     }
                     else {
-                      local_180[0] = AngleNormalize360(local_168 - pvVar16->v[1]);
-                      pcVar12 = local_160;
+                      local_180[0] = AngleNormalize360(local_168 - pvVar13->v[1]);
+                      pcVar10 = local_160;
                     }
                     CgCompassSystem::WorldYawToCompass
-                              ((CgCompassSystem *)this,param_1,pcVar12,local_180[0],local_180);
+                              ((CgCompassSystem *)this,compassType,pcVar10,local_180[0],local_180);
                   }
                   (**(code **)(this->_padding_ + 0xe8))(this,&local_178,0,0);
-                  auVar2 = vcmpss_avx(auVar27._0_16_,ZEXT416((uint)local_d8.v[3]),1);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_d8.v[3]),auVar27._0_16_,auVar2);
+                  auVar2 = vcmpss_avx(auVar22._0_16_,ZEXT416((uint)local_d8.v[3]),1);
+                  auVar2 = vblendvps_avx(ZEXT416((uint)local_d8.v[3]),auVar22._0_16_,auVar2);
                   local_d8.v[3] = (float)auVar2._0_4_;
-                  bVar8 = Dvar_GetBool_Internal_DebugName
+                  bVar7 = Dvar_GetBool_Internal_DebugName
                                     (DVARBOOL_compassPrototypeElevation,"compassPrototypeElevation")
                   ;
                   cVar6 = '\0';
-                  if ((bVar8) && (cVar6 = '\0', (pOVar14->flags & MINIMAP_HIDE_ELEVATION) == NONE))
+                  if ((bVar7) && (cVar6 = '\0', (pOVar12->flags & MINIMAP_HIDE_ELEVATION) == NONE))
                   {
-                    fVar25 = (local_178.v[2] - (float)pOVar14->zOffset) -
-                             (pcVar12->predictedPlayerState).origin.v[2];
-                    fVar24 = Dvar_GetFloat_Internal_DebugName
+                    fVar21 = (local_178.v[2] - (float)pOVar12->zOffset) -
+                             (pcVar10->predictedPlayerState).origin.v[2];
+                    fVar20 = Dvar_GetFloat_Internal_DebugName
                                        (DCONST_DVARFLT_compassEnemyHeightDelta,
                                         "compassEnemyHeightDelta");
                     cVar6 = '\0';
-                    if (fVar24 <= (float)((uint)fVar25 & uVar28)) {
-                      cVar6 = (fVar25 <= fVar26) + '\x01';
+                    if (fVar20 <= (float)((uint)fVar21 & uVar23)) {
+                      cVar6 = (fVar21 <= bgScale) + '\x01';
                     }
                   }
-                  pGVar17 = (GfxImage *)
-                            (**(code **)(this->_padding_ + 0x108))(this,pOVar14->background,cVar6);
-                  fVar25 = fVar26;
-                  cVar6 = (**(code **)(this->_padding_ + 200))(this,param_1,pOVar14->background);
+                  background = (GfxImage *)
+                               (**(code **)(this->_padding_ + 0x108))
+                                         (this,pOVar12->background,cVar6);
+                  fVar21 = bgScale;
+                  cVar6 = (**(code **)(this->_padding_ + 200))(this,compassType,pOVar12->background)
+                  ;
                   if ((cVar6 != '\0') && (!bVar4)) {
-                    pGVar17 = (GfxImage *)0x0;
-                    pMVar18 = cgMedia.objectiveMiniIconMission;
-                    if (pOVar14->background != MISSION) {
-                      pMVar18 = cgMedia.objectiveMiniIconPOI;
+                    background = (GfxImage *)0x0;
+                    pMVar14 = cgMedia.objectiveMiniIconMission;
+                    if (pOVar12->background != MISSION) {
+                      pMVar14 = cgMedia.objectiveMiniIconPOI;
                     }
-                    pGVar15 = pMVar18->textureTable->image;
+                    icon = pMVar14->textureTable->image;
                   }
-                  if (((pOVar14->flags >> 0xd & 1) != 0) &&
-                     (cVar6 = (**(code **)(this->_padding_ + 0xd0))(this,param_1), cVar6 != '\0')) {
-                    pGVar15 = cgMedia.objectiveMiniIconVehicle;
+                  if (((pOVar12->flags >> 0xd & 1) != 0) &&
+                     (cVar6 = (**(code **)(this->_padding_ + 0xd0))(this,compassType), cVar6 != '\0'
+                     )) {
+                    icon = cgMedia.objectiveMiniIconVehicle;
                   }
-                  fVar26 = fVar25;
-                  if ((param_1 == COMPASS_TYPE_TACMAP) &&
+                  bgScale = fVar21;
+                  if ((compassType == COMPASS_TYPE_TACMAP) &&
                      (bVar4 = CG_CalloutMarkerPing_TacmapIsLookingAtScriptable
                                         ((LocalClientNum_t)this->_padding_,local_164), bVar4)) {
-                    fVar25 = CG_CalloutMarkerPing_GetTacmapLookAtScale
+                    fVar21 = CG_CalloutMarkerPing_GetTacmapLookAtScale
                                        ((LocalClientNum_t)this->_padding_);
                   }
-                  OVar9 = OBJ_ICON_SIZE_LARGE;
-                  if ((pOVar14->flags & MINIMAP_LARGE_ICON) == NONE) {
-                    OVar9 = pOVar14->size;
+                  size = OBJ_ICON_SIZE_LARGE;
+                  if ((pOVar12->flags & MINIMAP_LARGE_ICON) == NONE) {
+                    size = pOVar12->size;
                   }
-                  DrawObjective(this,param_1,local_138,&local_100,&local_108,bVar7,pOVar14->flags,
-                                OVar9,pGVar17,local_180[0],fVar25,fVar26,pGVar15,&local_d8,&local_c8
-                                ,local_140,local_148);
+                  DrawObjective(this,compassType,local_138,&local_100,&local_108,clipped,
+                                pOVar12->flags,size,background,local_180[0],fVar21,bgScale,icon,
+                                &local_d8,&local_c8,local_140,local_148);
                 }
               }
             }
@@ -13962,20 +14026,20 @@ CgCompassSystemMP::DrawScriptableObjectives
       }
     }
   }
-  pvVar21 = local_130;
-  for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-    *(undefined1 *)pvVar21 = 0;
-    pvVar21 = (vec2_t *)((longlong)pvVar21 + 1);
+  pvVar17 = local_130;
+  for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
+    *(undefined1 *)pvVar17 = 0;
+    pvVar17 = (vec2_t *)((longlong)pvVar17 + 1);
   }
-  puVar22 = local_118;
-  for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-    *puVar22 = 0;
-    puVar22 = puVar22 + 1;
+  puVar18 = local_118;
+  for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
+    *puVar18 = 0;
+    puVar18 = puVar18 + 1;
   }
-  pvVar16 = &local_178;
-  for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-    *(undefined1 *)pvVar16 = 0;
-    pvVar16 = (vec3_t *)((longlong)pvVar16 + 1);
+  pvVar13 = &local_178;
+  for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
+    *(undefined1 *)pvVar13 = 0;
+    pvVar13 = (vec3_t *)((longlong)pvVar13 + 1);
   }
   return;
 }
@@ -14003,20 +14067,20 @@ CgCompassSystemMP::DrawScriptableObjectives
 void __thiscall StaticMlgCameras::ReadCSVs(StaticMlgCameras *this)
 
 {
-  StringTable *pSVar1;
-  GfxImage *pGVar2;
-  char *pcVar3;
-  StringTable **ppSVar4;
-  uint uVar5;
-  longlong lVar6;
+  StringTable *table;
+  GfxImage *pGVar1;
+  char *pcVar2;
+  StringTable **ppSVar3;
+  uint uVar4;
+  longlong lVar5;
+  vec3_t *pvVar6;
   vec3_t *pvVar7;
-  vec3_t *pvVar8;
+  vec2_t *pvVar8;
+  int valueColumn;
   vec2_t *pvVar9;
-  int iVar10;
-  vec2_t *pvVar11;
-  float fVar12;
+  float fVar10;
   undefined1 in_ZMM6 [64];
-  undefined1 auVar13 [64];
+  undefined1 auVar11 [64];
   undefined1 auStackY_258 [32];
   longlong local_210;
   longlong local_208;
@@ -14030,62 +14094,62 @@ void __thiscall StaticMlgCameras::ReadCSVs(StaticMlgCameras *this)
   local_38 = in_ZMM6._0_16_;
   local_58 = __security_cookie ^ (ulonglong)auStackY_258;
   if (this->m_mlgCamIcon == (GfxImage *)0x0) {
-    pGVar2 = Image_Register("compass_codcaster_cam",IMAGE_TRACK_HUD);
-    this->m_mlgCamIcon = pGVar2;
-    if (pGVar2 == (GfxImage *)0x0) {
+    pGVar1 = Image_Register("compass_codcaster_cam",IMAGE_TRACK_HUD);
+    this->m_mlgCamIcon = pGVar1;
+    if (pGVar1 == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x1934,
                          ASSERT_TYPE_ASSERT,"(m_mlgCamIcon != nullptr)","%s");
     }
   }
   if (this->m_mlgSelectedCamIcon == (GfxImage *)0x0) {
-    pGVar2 = Image_Register("compass_codcaster_cam_selected",IMAGE_TRACK_HUD);
-    this->m_mlgSelectedCamIcon = pGVar2;
+    pGVar1 = Image_Register("compass_codcaster_cam_selected",IMAGE_TRACK_HUD);
+    this->m_mlgSelectedCamIcon = pGVar1;
   }
   if (cls.m_activeGameMapName[0] != '\0') {
     strncpy_s(this->m_lastReadMapName,0x40,cls.m_activeGameMapName,0x40);
     StringTable_GetAsset("mp/CameraPositions.csv",&local_1f0);
-    pcVar3 = Party_GetGametype();
-    strncpy_s(this->m_lastReadGametype,0x40,pcVar3,0x40);
+    pcVar2 = Party_GetGametype();
+    strncpy_s(this->m_lastReadGametype,0x40,pcVar2,0x40);
     memset(local_1d8,0,0x80);
     sprintf_s(local_1d8,0x80,"mp/CameraPositions_%s.csv");
     StringTable_GetAsset(local_1d8,local_1e8);
     local_208 = 2;
-    ppSVar4 = &local_1f0;
+    ppSVar3 = &local_1f0;
     local_210 = 0;
-    pvVar7 = this->m_camOrigins;
-    pvVar11 = this->m_camAngles;
-    auVar13 = ZEXT1264(ZEXT812(0));
+    pvVar6 = this->m_camOrigins;
+    pvVar9 = this->m_camAngles;
+    auVar11 = ZEXT1264(ZEXT812(0));
     do {
-      pSVar1 = *ppSVar4;
-      lVar6 = 0;
-      iVar10 = 2;
+      table = *ppSVar3;
+      lVar5 = 0;
+      valueColumn = 2;
       do {
-        pcVar3 = StringTable_Lookup(pSVar1,0,cls.m_activeGameMapName,iVar10 + -1);
-        if (*pcVar3 == '\0') {
-          pvVar7->v[0] = 3.4028235e+38;
+        pcVar2 = StringTable_Lookup(table,0,cls.m_activeGameMapName,valueColumn + -1);
+        if (*pcVar2 == '\0') {
+          pvVar6->v[0] = 3.4028235e+38;
         }
         else {
-          this->m_newlyCreated[local_210 + lVar6] = false;
+          this->m_newlyCreated[local_210 + lVar5] = false;
           memset(local_158,0,0x100);
-          Core_strcpy(local_158,0x100,pcVar3);
-          pcVar3 = strtok(local_158," ");
-          uVar5 = 0;
-          pvVar8 = pvVar7;
+          Core_strcpy(local_158,0x100,pcVar2);
+          pcVar2 = strtok(local_158," ");
+          uVar4 = 0;
+          pvVar7 = pvVar6;
           do {
-            if (pcVar3 == (char *)0x0) {
-              if (2 < uVar5) {
+            if (pcVar2 == (char *)0x0) {
+              if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                    0x35,ASSERT_TYPE_SANITY,
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              fVar12 = auVar13._0_4_;
+              fVar10 = auVar11._0_4_;
             }
             else {
-              fVar12 = (float)strtof(pcVar3,0);
-              if (2 < uVar5) {
+              fVar10 = (float)strtof(pcVar2,0);
+              if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                    0x35,ASSERT_TYPE_SANITY,
@@ -14093,30 +14157,30 @@ void __thiscall StaticMlgCameras::ReadCSVs(StaticMlgCameras *this)
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
             }
-            pvVar8->v[0] = fVar12;
-            pcVar3 = strtok((char *)0x0," ");
-            uVar5 = uVar5 + 1;
-            pvVar8 = (vec3_t *)((longlong)pvVar8 + 4);
-          } while ((int)uVar5 < 3);
-          pcVar3 = StringTable_Lookup(pSVar1,0,cls.m_activeGameMapName,iVar10);
-          Core_strcpy(local_158,0x100,pcVar3);
-          pcVar3 = strtok(local_158," ");
-          uVar5 = 0;
-          pvVar9 = pvVar11;
+            pvVar7->v[0] = fVar10;
+            pcVar2 = strtok((char *)0x0," ");
+            uVar4 = uVar4 + 1;
+            pvVar7 = (vec3_t *)((longlong)pvVar7 + 4);
+          } while ((int)uVar4 < 3);
+          pcVar2 = StringTable_Lookup(table,0,cls.m_activeGameMapName,valueColumn);
+          Core_strcpy(local_158,0x100,pcVar2);
+          pcVar2 = strtok(local_158," ");
+          uVar4 = 0;
+          pvVar8 = pvVar9;
           do {
-            if (pcVar3 == (char *)0x0) {
-              if (1 < uVar5) {
+            if (pcVar2 == (char *)0x0) {
+              if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                    0x15,ASSERT_TYPE_SANITY,
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              fVar12 = auVar13._0_4_;
+              fVar10 = auVar11._0_4_;
             }
             else {
-              fVar12 = (float)strtof(pcVar3,0);
-              if (1 < uVar5) {
+              fVar10 = (float)strtof(pcVar2,0);
+              if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                    0x15,ASSERT_TYPE_SANITY,
@@ -14124,19 +14188,19 @@ void __thiscall StaticMlgCameras::ReadCSVs(StaticMlgCameras *this)
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
             }
-            pvVar9->v[0] = fVar12;
-            pcVar3 = strtok((char *)0x0," ");
-            uVar5 = uVar5 + 1;
-            pvVar9 = (vec2_t *)((longlong)pvVar9 + 4);
-          } while ((int)uVar5 < 2);
+            pvVar8->v[0] = fVar10;
+            pcVar2 = strtok((char *)0x0," ");
+            uVar4 = uVar4 + 1;
+            pvVar8 = (vec2_t *)((longlong)pvVar8 + 4);
+          } while ((int)uVar4 < 2);
         }
-        iVar10 = iVar10 + 2;
-        lVar6 = lVar6 + 1;
-        pvVar11 = pvVar11 + 1;
-        pvVar7 = pvVar7 + 1;
-      } while (lVar6 < 4);
+        valueColumn = valueColumn + 2;
+        lVar5 = lVar5 + 1;
+        pvVar9 = pvVar9 + 1;
+        pvVar6 = pvVar6 + 1;
+      } while (lVar5 < 4);
       local_210 = local_210 + 4;
-      ppSVar4 = ppSVar4 + 1;
+      ppSVar3 = ppSVar3 + 1;
       local_208 = local_208 + -1;
     } while (local_208 != 0);
     return;
@@ -14158,23 +14222,22 @@ void __thiscall StaticMlgCameras::ReadCSVs(StaticMlgCameras *this)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __thiscall
-StaticMlgCameras::SetCameraToCurrentPosition
-          (StaticMlgCameras *this,int param_1,playerState_s *param_2)
+StaticMlgCameras::SetCameraToCurrentPosition(StaticMlgCameras *this,int camIndex,playerState_s *ps)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)param_1;
-  if (7 < (uint)param_1) {
+  lVar1 = (longlong)camIndex;
+  if (7 < (uint)camIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x1994,
                        ASSERT_TYPE_ASSERT,"(camIndex < ( 4 + 4 ) && camIndex >= 0)","%s");
   }
-  this->m_camOrigins[lVar1].v[0] = (param_2->origin).v[0];
-  *(float *)((longlong)this->m_camOrigins + lVar1 * 0xc + 4) = (param_2->origin).v[1];
-  *(float *)((longlong)this->m_camOrigins + lVar1 * 0xc + 8) = (param_2->origin).v[2];
-  this->m_camAngles[lVar1].v[0] = (param_2->viewangles).v[0];
-  *(float *)((longlong)this->m_camAngles + lVar1 * 8 + 4) = (param_2->viewangles).v[1];
+  this->m_camOrigins[lVar1].v[0] = (ps->origin).v[0];
+  *(float *)((longlong)this->m_camOrigins + lVar1 * 0xc + 4) = (ps->origin).v[1];
+  *(float *)((longlong)this->m_camOrigins + lVar1 * 0xc + 8) = (ps->origin).v[2];
+  this->m_camAngles[lVar1].v[0] = (ps->viewangles).v[0];
+  *(float *)((longlong)this->m_camAngles + lVar1 * 8 + 4) = (ps->viewangles).v[1];
   return;
 }
 
@@ -14186,21 +14249,21 @@ StaticMlgCameras::SetCameraToCurrentPosition
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __thiscall StaticMlgCameras::WriteCamerasFile(StaticMlgCameras *this,bool param_1)
+void __thiscall StaticMlgCameras::WriteCamerasFile(StaticMlgCameras *this,bool specificCameras)
 
 {
   longlong lVar1;
   uint uVar2;
   int iVar3;
-  char *pcVar4;
+  char *dest;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
+  longlong lVar6;
   longlong lVar7;
   longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
-  char *pcVar11;
-  float fVar12;
+  char *pcVar10;
+  float fVar11;
   undefined1 auStackY_228 [32];
   char local_1d8 [128];
   char local_158 [128];
@@ -14208,78 +14271,78 @@ void __thiscall StaticMlgCameras::WriteCamerasFile(StaticMlgCameras *this,bool p
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_228;
-  pcVar4 = Mem_Virtual_Alloc(0x200,"WriteCamerasFile",TRACK_DEBUG);
-  if (pcVar4 == (char *)0x0) {
+  dest = Mem_Virtual_Alloc(0x200,"WriteCamerasFile",TRACK_DEBUG);
+  if (dest == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x199e,
                        ASSERT_TYPE_SANITY,"( fileBuffer )","%s");
   }
-  uVar5 = 0xffffffffffffffff;
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar6 = uVar5;
-    uVar5 = uVar6 + 1;
-  } while (this->m_lastReadMapName[uVar5] != '\0');
-  if (uVar5 < 0x200) {
-    Core_strcpy(pcVar4,uVar6 + 2,this->m_lastReadMapName);
-    pcVar11 = pcVar4 + uVar5;
-    uVar5 = 0x200 - uVar5;
-    uVar2 = (uint)param_1 * 4;
+    uVar5 = uVar4;
+    uVar4 = uVar5 + 1;
+  } while (this->m_lastReadMapName[uVar4] != '\0');
+  if (uVar4 < 0x200) {
+    Core_strcpy(dest,uVar5 + 2,this->m_lastReadMapName);
+    pcVar10 = dest + uVar4;
+    uVar4 = 0x200 - uVar4;
+    uVar2 = (uint)specificCameras * 4;
     if ((ulonglong)uVar2 < (ulonglong)(uVar2 + 4)) {
-      fVar12 = 3.4028235e+38;
-      lVar10 = (ulonglong)(uVar2 + 4) - (ulonglong)uVar2;
-      lVar8 = (longlong)this->m_camOrigins + (ulonglong)uVar2 * 0xc + 8;
+      fVar11 = 3.4028235e+38;
+      lVar9 = (ulonglong)(uVar2 + 4) - (ulonglong)uVar2;
+      lVar7 = (longlong)this->m_camOrigins + (ulonglong)uVar2 * 0xc + 8;
       do {
-        if (*(float *)(lVar8 + -8) == fVar12) {
-          Com_sprintf(pcVar11,uVar5,",,");
-          if (uVar5 < 2) {
+        if (*(float *)(lVar7 + -8) == fVar11) {
+          Com_sprintf(pcVar10,uVar4,",,");
+          if (uVar4 < 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                                0x19b0,ASSERT_TYPE_ASSERT,"(sizeLeft >= commasOffset)","%s");
           }
-          lVar9 = -2;
-          uVar6 = 2;
+          lVar8 = -2;
+          uVar5 = 2;
         }
         else {
           Com_sprintf<128>(&local_d8,"%d %d %d");
-          lVar9 = -1;
+          lVar8 = -1;
           do {
-            lVar1 = lVar9 + 1;
-            lVar9 = lVar9 + 1;
+            lVar1 = lVar8 + 1;
+            lVar8 = lVar8 + 1;
           } while (local_d8[lVar1] != '\0');
           Com_sprintf<128>(&local_158,"%d %d %d");
           lVar1 = -1;
           do {
-            lVar7 = lVar1;
-            lVar1 = lVar7 + 1;
-          } while (local_158[lVar7 + 1] != '\0');
-          Com_sprintf(pcVar11,uVar5,",%s,%s");
-          uVar6 = lVar7 + 3 + lVar9;
-          if (uVar5 < uVar6) {
+            lVar6 = lVar1;
+            lVar1 = lVar6 + 1;
+          } while (local_158[lVar6 + 1] != '\0');
+          Com_sprintf(pcVar10,uVar4,",%s,%s");
+          uVar5 = lVar6 + 3 + lVar8;
+          if (uVar4 < uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                                0x19c1,ASSERT_TYPE_ASSERT,"(sizeLeft >= offset)","%s");
           }
-          lVar9 = -uVar6;
+          lVar8 = -uVar5;
         }
-        uVar5 = uVar5 + lVar9;
-        pcVar11 = pcVar11 + uVar6;
-        lVar8 = lVar8 + 0xc;
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
+        uVar4 = uVar4 + lVar8;
+        pcVar10 = pcVar10 + uVar5;
+        lVar7 = lVar7 + 0xc;
+        lVar9 = lVar9 + -1;
+      } while (lVar9 != 0);
     }
-    if (param_1) {
+    if (specificCameras) {
       Com_sprintf<128>(&local_1d8,"mlgCameraEditor\\camerapositions_%s_%s.csv");
     }
     else {
       Com_sprintf<128>(&local_1d8,"mlgCameraEditor\\camerapositions_%s.csv");
     }
-    iVar3 = FS_WriteFile(local_1d8,pcVar4,0x200 - uVar5);
-    pcVar11 = "Static cameras file %s saved";
+    iVar3 = FS_WriteFile(local_1d8,dest,0x200 - uVar4);
+    pcVar10 = "Static cameras file %s saved";
     if (iVar3 == 0) {
-      pcVar11 = "Unable to save static cameras file %s. Read only ?";
+      pcVar10 = "Unable to save static cameras file %s. Read only ?";
     }
-    Com_PrintWarning(0xd,pcVar11);
-    Mem_Virtual_Free(pcVar4);
+    Com_PrintWarning(0xd,pcVar10);
+    Mem_Virtual_Free(dest);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -14328,31 +14391,31 @@ void __thiscall StaticMlgCameras::WriteCamerasFile(StaticMlgCameras *this,bool p
 
 void __thiscall
 CgCompassSystemMP::DrawMLGCameraIcon
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,vec4_t *param_6,LUIElement *param_7,lua_State *param_8,
-          float param_9,float param_10,cg_t *param_11,vec3_t *param_12,vec2_t *param_13,
-          GfxImage *param_14,int param_15)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *rect,
+          rectDef_s *scaledRect,float boundsRadius,vec4_t *color,LUIElement *element,
+          lua_State *luaVM,float centerX,float centerY,cg_t *cgameGlob,vec3_t *camOrigin,
+          vec2_t *camAngles,GfxImage *icon,int cameraNumber)
 
 {
   byte bVar1;
   byte bVar2;
   dvar_t *pdVar3;
-  lua_State *plVar4;
-  LUIElement *pLVar5;
-  char cVar6;
-  ScreenPlacement *pSVar7;
-  GfxFont *pGVar8;
-  longlong lVar9;
-  ulonglong uVar10;
-  vec2_t *pvVar11;
+  lua_State *luaVM_00;
+  LUIElement *element_00;
+  char cVar4;
+  ScreenPlacement *pSVar5;
+  GfxFont *font;
+  longlong lVar6;
+  ulonglong uVar7;
+  vec2_t *pvVar8;
+  float fVar9;
+  float uMin;
+  float fVar10;
+  float fVar11;
+  float scale;
   float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
   undefined1 auStackY_228 [32];
   float local_198;
   char local_194 [4];
@@ -14375,19 +14438,19 @@ CgCompassSystemMP::DrawMLGCameraIcon
   
   local_148 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_228;
-  local_180 = param_4;
-  local_160 = param_7;
-  local_168 = param_8;
-  local_170 = param_14;
-  if (param_12->v[0] == 3.4028235e+38) {
+  local_180 = scaledRect;
+  local_160 = element;
+  local_168 = luaVM;
+  local_170 = icon;
+  if (camOrigin->v[0] == 3.4028235e+38) {
     return;
   }
-  local_178 = param_3;
+  local_178 = rect;
   CgCompassSystem::GetCompassYaw
-            ((CgCompassSystem *)this,param_1,param_2,param_11,local_188,&local_120);
-  local_198 = AngleNormalize360(local_188[0] - param_13->v[1]);
+            ((CgCompassSystem *)this,compassType,cropPartialMap,cgameGlob,local_188,&local_120);
+  local_198 = AngleNormalize360(local_188[0] - camAngles->v[1]);
   pdVar3 = DVARBOOL_compassRotation;
-  if ((!param_2) && (param_1 == COMPASS_TYPE_PARTIAL)) {
+  if ((!cropPartialMap) && (compassType == COMPASS_TYPE_PARTIAL)) {
     if (DVARBOOL_compassRotation == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -14396,79 +14459,80 @@ CgCompassSystemMP::DrawMLGCameraIcon
     Dvar_CheckFrontendServerThread(DVARBOOL_compassRotation);
     if ((pdVar3->current).enabled != false) goto LAB_141e5c283;
   }
-  cVar6 = (**(code **)(this->_padding_ + 0x28))(this);
-  if (cVar6 != '\0') {
-    fVar12 = (float)(**(code **)(this->_padding_ + 0x30))(this);
-    local_198 = local_198 - fVar12;
+  cVar4 = (**(code **)(this->_padding_ + 0x28))(this);
+  if (cVar4 != '\0') {
+    fVar9 = (float)(**(code **)(this->_padding_ + 0x30))(this);
+    local_198 = local_198 - fVar9;
   }
 LAB_141e5c283:
-  CgCompassSystem::WorldYawToCompass((CgCompassSystem *)this,param_1,param_11,local_198,&local_198);
-  fVar13 = 0.0;
+  CgCompassSystem::WorldYawToCompass
+            ((CgCompassSystem *)this,compassType,cgameGlob,local_198,&local_198);
+  uMin = 0.0;
   local_140._0_4_ = 0.0;
   local_140._4_4_ = 0.0;
   CG_CalcPlayerPos((SecureVec3 *)&local_158[0]._s_1,(LocalClientNum_t)this->_padding_);
   CgCompassSystem::WorldPosToCompass
-            ((CgCompassSystem *)this,param_1,param_2,local_180,param_5,&local_120,local_158,
-             (vec2_t *)param_12,&local_138,(vec2_t *)&local_140);
-  local_138.v[0] = param_9 + local_138.v[0];
-  local_138.v[1] = param_10 + local_138.v[1];
-  local_140._0_4_ = param_9 + (float)(undefined4)local_140;
-  local_140._4_4_ = param_10 + (float)local_140._4_4_;
+            ((CgCompassSystem *)this,compassType,cropPartialMap,local_180,boundsRadius,&local_120,
+             local_158,(vec2_t *)camOrigin,&local_138,(vec2_t *)&local_140);
+  local_138.v[0] = centerX + local_138.v[0];
+  local_138.v[1] = centerY + local_138.v[1];
+  local_140._0_4_ = centerX + (float)(undefined4)local_140;
+  local_140._4_4_ = centerY + (float)local_140._4_4_;
   CgCompassSystem::CalcCompassPointerSize
-            ((CgCompassSystem *)this,param_1,OBJ_ICON_SIZE_REGULAR,&local_190,&local_18c);
+            ((CgCompassSystem *)this,compassType,OBJ_ICON_SIZE_REGULAR,&local_190,&local_18c);
   bVar1 = local_178->vertAlign;
   bVar2 = local_178->horzAlign;
-  pSVar7 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-  ScrPlace_ApplyRect(pSVar7,(float *)&local_140,(float *)((longlong)&local_140 + 4),&local_190,
+  pSVar5 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+  ScrPlace_ApplyRect(pSVar5,(float *)&local_140,(float *)((longlong)&local_140 + 4),&local_190,
                      &local_18c,(uint)bVar2,(uint)bVar1);
-  pLVar5 = local_160;
-  plVar4 = local_168;
-  fVar19 = local_18c;
-  fVar12 = local_190;
+  element_00 = local_160;
+  luaVM_00 = local_168;
+  fVar14 = local_18c;
+  fVar9 = local_190;
   if (local_170 == staticMLGCameras.m_mlgSelectedCamIcon) {
     local_190 = local_190 * 2.7777777;
     local_18c = local_18c * 2.7777777;
   }
-  fVar16 = 1.0;
+  scale = 1.0;
   LUI_Render_DrawQuadRotated
             ((LocalClientNum_t)this->_padding_,local_160,(float)(undefined4)local_140,
-             (float)local_140._4_4_,local_190,local_18c,fVar13,fVar13,1.0,1.0,local_198,
-             param_6->v[0],param_6->v[1],param_6->v[2],param_6->v[3],local_170,local_168);
-  fVar14 = (float)vidConfig.displayWidth;
-  fVar15 = (float)vidConfig.displayHeight;
-  fVar17 = fVar14 * 0.0065104165;
-  fVar18 = fVar15 * 0.0078703705;
-  fVar12 = fVar12 * 0.5 + (float)(undefined4)local_140;
-  fVar19 = fVar19 * 0.5 + (float)local_140._4_4_;
-  uVar10 = (ulonglong)_tls_index;
-  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar10 * 8) + 0x6ec) <
+             (float)local_140._4_4_,local_190,local_18c,uMin,uMin,1.0,1.0,local_198,color->v[0],
+             color->v[1],color->v[2],color->v[3],local_170,local_168);
+  fVar10 = (float)vidConfig.displayWidth;
+  fVar11 = (float)vidConfig.displayHeight;
+  fVar12 = fVar10 * 0.0065104165;
+  fVar13 = fVar11 * 0.0078703705;
+  fVar9 = fVar9 * 0.5 + (float)(undefined4)local_140;
+  fVar14 = fVar14 * 0.5 + (float)local_140._4_4_;
+  uVar7 = (ulonglong)_tls_index;
+  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
        DAT_151419078) && (_Init_thread_header(&DAT_151419078), DAT_151419078 == -1)) {
-    compassMLGCameraTextXOffset = fVar14 * -0.0052083335;
+    compassMLGCameraTextXOffset = fVar10 * -0.0052083335;
     _Init_thread_footer(&DAT_151419078);
   }
-  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar10 * 8) + 0x6ec) <
+  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
        DAT_151419080) && (_Init_thread_header(&DAT_151419080), DAT_151419080 == -1)) {
-    compassMLGCameraTextYOffset = fVar15 * -0.0009259259;
+    compassMLGCameraTextYOffset = fVar11 * -0.0009259259;
     _Init_thread_footer(&DAT_151419080);
   }
   LUI_CoD_GenerateQuadVerts
-            ((fVar12 + compassMLGCameraTextXOffset) - fVar17,
-             fVar19 + compassMLGCameraTextYOffset + fVar18,
-             fVar17 + fVar12 + compassMLGCameraTextXOffset,
-             (fVar19 + compassMLGCameraTextYOffset) - fVar18,&local_118);
-  local_130.v[3] = param_6->v[3];
-  local_130.v[0] = fVar13;
-  local_130.v[1] = fVar13;
-  local_130.v[2] = fVar13;
+            ((fVar9 + compassMLGCameraTextXOffset) - fVar12,
+             fVar14 + compassMLGCameraTextYOffset + fVar13,
+             fVar12 + fVar9 + compassMLGCameraTextXOffset,
+             (fVar14 + compassMLGCameraTextYOffset) - fVar13,&local_118);
+  local_130.v[3] = color->v[3];
+  local_130.v[0] = uMin;
+  local_130.v[1] = uMin;
+  local_130.v[2] = uMin;
   Com_sprintf(local_194,2,"%d");
-  pSVar7 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-  pGVar8 = UI_GetFontHandle(pSVar7,1,fVar16);
-  LUI_Render_DrawText((LocalClientNum_t)this->_padding_,plVar4,pLVar5,&local_118,&local_130,pGVar8,
-                      local_194,0,'\0',fVar13,0x14,(FontDecodeStyle *)0x0,(FontGlowStyle *)0x0);
-  pvVar11 = local_158;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar11 = 0;
-    pvVar11 = (vec2_t *)((longlong)pvVar11 + 1);
+  pSVar5 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+  font = UI_GetFontHandle(pSVar5,1,scale);
+  LUI_Render_DrawText((LocalClientNum_t)this->_padding_,luaVM_00,element_00,&local_118,&local_130,
+                      font,local_194,0,'\0',uMin,0x14,(FontDecodeStyle *)0x0,(FontGlowStyle *)0x0);
+  pvVar8 = local_158;
+  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+    *(undefined1 *)pvVar8 = 0;
+    pvVar8 = (vec2_t *)((longlong)pvVar8 + 1);
   }
   return;
 }
@@ -14515,47 +14579,47 @@ LAB_141e5c283:
 
 void __thiscall
 CgCompassSystemMP::DrawMLGCameras
-          (CgCompassSystemMP *this,CompassType param_1,bool param_2,rectDef_s *param_3,
-          rectDef_s *param_4,float param_5,vec4_t *param_6,LUIElement *param_7,lua_State *param_8)
+          (CgCompassSystemMP *this,CompassType compassType,bool cropPartialMap,rectDef_s *parentRect
+          ,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
-  vec3_t *pvVar3;
+  vec3_t *camOrigin;
+  char cVar3;
   char cVar4;
-  char cVar5;
-  bool bVar6;
-  GfxImage *pGVar7;
-  dvar_t *pdVar8;
-  bool bVar9;
-  int iVar10;
-  uint uVar11;
-  int iVar12;
-  LocalClientNum_t LVar13;
-  cg_t *pcVar14;
-  CgGlobalsMP *pCVar15;
-  DDLContext *pDVar16;
-  DDLState *pDVar17;
-  char *pcVar18;
-  uchar *puVar19;
-  bool *pbVar20;
-  longlong lVar21;
-  ulong64 uVar22;
-  int iVar24;
-  vec3_t *pvVar25;
-  vec2_t *pvVar26;
-  GfxImage *pGVar27;
-  float *pfVar28;
-  float fVar29;
-  float fVar30;
-  float fVar31;
-  float fVar32;
-  float fVar33;
-  float fVar34;
-  float fVar35;
-  float fVar36;
-  float fVar37;
-  float fVar38;
+  bool bVar5;
+  GfxImage *pGVar6;
+  dvar_t *pdVar7;
+  bool bVar8;
+  int iVar9;
+  uint uVar10;
+  int iVar11;
+  LocalClientNum_t localClientNum;
+  cg_t *cgameGlob;
+  CgGlobalsMP *pCVar12;
+  DDLContext *ddlContext;
+  DDLState *pDVar13;
+  char *pcVar14;
+  uchar *puVar15;
+  bool *pbVar16;
+  longlong lVar17;
+  ulong64 val;
+  int iVar19;
+  vec3_t *camOrigin_00;
+  vec2_t *camAngles;
+  GfxImage *icon;
+  float *pfVar20;
+  float fVar21;
+  float fVar22;
+  float fVar23;
+  float fVar24;
+  float fVar25;
+  float fVar26;
+  float fVar27;
+  float epsilon;
+  float centerX;
+  float centerY;
   undefined1 auStackY_358 [32];
   undefined1 local_298 [16];
   undefined1 auStack_288 [16];
@@ -14571,9 +14635,9 @@ CgCompassSystemMP::DrawMLGCameras
   float local_200;
   char local_1f8 [256];
   ulonglong local_f8;
-  ulong64 uVar23;
+  ulong64 uVar18;
   
-  pdVar8 = DVARBOOL_cg_mlg_static_cameras;
+  pdVar7 = DVARBOOL_cg_mlg_static_cameras;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_358;
   if (DVARBOOL_cg_mlg_static_cameras == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -14581,15 +14645,15 @@ CgCompassSystemMP::DrawMLGCameras
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_mlg_static_cameras);
-  if ((pdVar8->current).enabled == false) {
+  if ((pdVar7->current).enabled == false) {
     return;
   }
-  pcVar14 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  pCVar15 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  if (*(char *)((longlong)&pCVar15->_padding_ + 7) == '\0') {
+  cgameGlob = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  pCVar12 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  if (*(char *)((longlong)&pCVar12->_padding_ + 7) == '\0') {
     return;
   }
-  iVar24 = 0;
+  iVar19 = 0;
   local_278[0] = false;
   local_278._4_4_ = 0;
   local_298._0_8_ = (ulonglong)SUB43(local_298._0_4_,1) << 8;
@@ -14597,19 +14661,19 @@ CgCompassSystemMP::DrawMLGCameras
   auStack_288 = (undefined1  [16])0x0;
   local_278._8_4_ = -1;
   local_278._16_16_ = (undefined1  [16])0x0;
-  iVar10 = CL_Mgr_GetControllerFromClient((LocalClientNum_t)this->_padding_);
-  pDVar16 = GamerProfile_GetDDLContext(iVar10,MLG_SETTINGS);
-  pDVar17 = DDL_GetRootState((DDLState *)&local_238[0]._s_1,pDVar16->def);
-  local_298[0] = pDVar17->isValid;
-  local_298._1_3_ = *(undefined3 *)&pDVar17->field_0x1;
-  local_298._4_4_ = pDVar17->offset;
-  local_298._8_4_ = pDVar17->arrayIndex;
-  local_298._12_4_ = *(undefined4 *)&pDVar17->field_0xc;
-  auStack_288._0_8_ = pDVar17->member;
-  auStack_288._8_8_ = pDVar17->ddlDef;
+  iVar9 = CL_Mgr_GetControllerFromClient((LocalClientNum_t)this->_padding_);
+  ddlContext = GamerProfile_GetDDLContext(iVar9,MLG_SETTINGS);
+  pDVar13 = DDL_GetRootState((DDLState *)&local_238[0]._s_1,ddlContext->def);
+  local_298[0] = pDVar13->isValid;
+  local_298._1_3_ = *(undefined3 *)&pDVar13->field_0x1;
+  local_298._4_4_ = pDVar13->offset;
+  local_298._8_4_ = pDVar13->arrayIndex;
+  local_298._12_4_ = *(undefined4 *)&pDVar13->field_0xc;
+  auStack_288._0_8_ = pDVar13->member;
+  auStack_288._8_8_ = pDVar13->ddlDef;
   DDL_MoveToName((DDLState *)local_298,(DDLState *)local_278,"shoutcaster_cameraicon");
-  uVar11 = DDL_GetUInt((DDLState *)local_278,pDVar16);
-  if (uVar11 == 0) {
+  uVar10 = DDL_GetUInt((DDLState *)local_278,ddlContext);
+  if (uVar10 == 0) {
     return;
   }
   if (staticMLGCameras.m_mlgCamIcon != (GfxImage *)0x0) {
@@ -14619,153 +14683,155 @@ CgCompassSystemMP::DrawMLGCameras
                          ASSERT_TYPE_ASSERT,"(m_activeGameMapName[0])",
                          "%s\n\tRequested mapname before it was set");
     }
-    pcVar18 = cls.m_activeGameMapName;
+    pcVar14 = cls.m_activeGameMapName;
     do {
-      cVar4 = *pcVar18;
-      cVar5 = pcVar18[-0x8b30d94];
-      if (cVar4 != cVar5) break;
-      pcVar18 = pcVar18 + 1;
-    } while (cVar5 != '\0');
-    if (cVar4 == cVar5) {
+      cVar3 = *pcVar14;
+      cVar4 = pcVar14[-0x8b30d94];
+      if (cVar3 != cVar4) break;
+      pcVar14 = pcVar14 + 1;
+    } while (cVar4 != '\0');
+    if (cVar3 == cVar4) {
       if (cls.m_activeGameTypeName[0] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x135,
                            ASSERT_TYPE_ASSERT,"(m_activeGameTypeName[0])",
                            "%s\n\tRequested gametype before it was set");
       }
-      pcVar18 = cls.m_activeGameTypeName;
+      pcVar14 = cls.m_activeGameTypeName;
       do {
-        cVar4 = *pcVar18;
-        cVar5 = pcVar18[-0x8b30d78];
-        if (cVar4 != cVar5) break;
-        pcVar18 = pcVar18 + 1;
-      } while (cVar5 != '\0');
-      if (cVar4 == cVar5) goto LAB_141e5caac;
+        cVar3 = *pcVar14;
+        cVar4 = pcVar14[-0x8b30d78];
+        if (cVar3 != cVar4) break;
+        pcVar14 = pcVar14 + 1;
+      } while (cVar4 != '\0');
+      if (cVar3 == cVar4) goto LAB_141e5caac;
     }
   }
   StaticMlgCameras::ReadCSVs(&staticMLGCameras);
 LAB_141e5caac:
   CG_CompassCalcDimensions
-            (param_1,pcVar14,param_3,param_4,&local_250.x,&local_250.y,&local_250.w,&local_250.h);
-  pbVar20 = staticMLGCameras.m_newlyCreated;
-  fVar37 = local_250.w * 0.5 + local_250.x;
-  fVar38 = local_250.h * 0.5 + local_250.y;
-  fVar36 = 0.001;
-  fVar32 = 0.3;
-  fVar33 = 0.05;
-  fVar34 = 0.8;
+            (compassType,cgameGlob,parentRect,rect,&local_250.x,&local_250.y,&local_250.w,
+             &local_250.h);
+  pbVar16 = staticMLGCameras.m_newlyCreated;
+  centerX = local_250.w * 0.5 + local_250.x;
+  centerY = local_250.h * 0.5 + local_250.y;
+  epsilon = 0.001;
+  fVar24 = 0.3;
+  fVar25 = 0.05;
+  fVar26 = 0.8;
   local_258.v[0] = (float)staticMLGCameras.m_lastSelectCamIndex;
-  pvVar25 = staticMLGCameras.m_camOrigins;
-  pvVar3 = &(pcVar14->predictedPlayerState).origin;
-  bVar6 = false;
-  pvVar26 = staticMLGCameras.m_camAngles;
-  pfVar28 = staticMLGCameras.m_camOrigins[0].v + 2;
-  fVar35 = 0.0;
+  camOrigin_00 = staticMLGCameras.m_camOrigins;
+  camOrigin = &(cgameGlob->predictedPlayerState).origin;
+  bVar5 = false;
+  camAngles = staticMLGCameras.m_camAngles;
+  pfVar20 = staticMLGCameras.m_camOrigins[0].v + 2;
+  fVar27 = 0.0;
   do {
-    pGVar7 = staticMLGCameras.m_mlgCamIcon;
-    local_208 = pvVar3->v[0] - pfVar28[-2];
-    local_204 = (pcVar14->predictedPlayerState).origin.v[1] - pfVar28[-1];
-    local_200 = (pcVar14->predictedPlayerState).origin.v[2] - *pfVar28;
-    local_238[0]._0_4_ = param_6->v[0];
-    fVar29 = param_6->v[1];
-    fVar30 = param_6->v[2];
-    fVar31 = param_6->v[3];
-    local_238[0]._4_4_ = fVar29;
-    local_238[0]._8_4_ = fVar30;
-    local_238[0]._12_4_ = fVar31;
-    local_218 = fVar35;
-    local_214 = fVar35;
-    local_210 = fVar35;
-    bVar9 = VecNCompareCustomEpsilon(&local_208,&local_218,fVar36,3);
-    pGVar27 = staticMLGCameras.m_mlgSelectedCamIcon;
-    iVar1 = iVar24;
-    if (((!bVar9) &&
-        (pGVar27 = pGVar7, iVar1 = staticMLGCameras.m_lastSelectCamIndex,
-        staticMLGCameras.m_debugCamSelectedIndex == iVar24)) &&
-       ((staticMLGCameras.m_lastSelectCamIndex == iVar24 || (*pbVar20 != false)))) {
-      local_238[0]._4_4_ = fVar29 * fVar32;
-      local_238[0]._12_4_ = fVar31 * fVar34;
-      local_238[0]._8_4_ = fVar30 * fVar33;
-      bVar6 = true;
+    pGVar6 = staticMLGCameras.m_mlgCamIcon;
+    local_208 = camOrigin->v[0] - pfVar20[-2];
+    local_204 = (cgameGlob->predictedPlayerState).origin.v[1] - pfVar20[-1];
+    local_200 = (cgameGlob->predictedPlayerState).origin.v[2] - *pfVar20;
+    local_238[0]._0_4_ = color->v[0];
+    fVar21 = color->v[1];
+    fVar22 = color->v[2];
+    fVar23 = color->v[3];
+    local_238[0]._4_4_ = fVar21;
+    local_238[0]._8_4_ = fVar22;
+    local_238[0]._12_4_ = fVar23;
+    local_218 = fVar27;
+    local_214 = fVar27;
+    local_210 = fVar27;
+    bVar8 = VecNCompareCustomEpsilon(&local_208,&local_218,epsilon,3);
+    icon = staticMLGCameras.m_mlgSelectedCamIcon;
+    iVar1 = iVar19;
+    if (((!bVar8) &&
+        (icon = pGVar6, iVar1 = staticMLGCameras.m_lastSelectCamIndex,
+        staticMLGCameras.m_debugCamSelectedIndex == iVar19)) &&
+       ((staticMLGCameras.m_lastSelectCamIndex == iVar19 || (*pbVar16 != false)))) {
+      local_238[0]._4_4_ = fVar21 * fVar24;
+      local_238[0]._12_4_ = fVar23 * fVar26;
+      local_238[0]._8_4_ = fVar22 * fVar25;
+      bVar5 = true;
     }
     staticMLGCameras.m_lastSelectCamIndex = iVar1;
-    iVar24 = iVar24 + 1;
-    fVar29 = param_5;
-    DrawMLGCameraIcon(this,param_1,param_2,param_4,&local_250,param_5,local_238,param_7,param_8,
-                      fVar37,fVar38,pcVar14,pvVar25,pvVar26,pGVar27,iVar24);
-    pvVar26 = pvVar26 + 1;
-    pvVar25 = pvVar25 + 1;
-    pfVar28 = pfVar28 + 3;
-    pbVar20 = pbVar20 + 1;
-  } while (iVar24 < 8);
-  if (bVar6) {
+    iVar19 = iVar19 + 1;
+    fVar21 = boundsRadius;
+    DrawMLGCameraIcon(this,compassType,cropPartialMap,rect,&local_250,boundsRadius,local_238,element
+                      ,luaVM,centerX,centerY,cgameGlob,camOrigin_00,camAngles,icon,iVar19);
+    camAngles = camAngles + 1;
+    camOrigin_00 = camOrigin_00 + 1;
+    pfVar20 = pfVar20 + 3;
+    pbVar16 = pbVar16 + 1;
+  } while (iVar19 < 8);
+  if (bVar5) {
     if (((staticMLGCameras.m_newlyCreated[staticMLGCameras.m_debugCamSelectedIndex] != false) &&
         (local_258.v[0] != (float)staticMLGCameras.m_debugCamSelectedIndex)) &&
        (staticMLGCameras.m_camOrigins[staticMLGCameras.m_debugCamSelectedIndex].v[0] !=
         3.4028235e+38)) {
       staticMLGCameras.m_lastSelectCamIndex = staticMLGCameras.m_debugCamSelectedIndex;
       Com_sprintf(local_1f8,0x100,"setspectatorviewpos %f %f %f %f %f\n");
-      iVar24 = (int)this->_padding_;
+      iVar19 = (int)this->_padding_;
       Sys_EnterCriticalSection(CRITSECT_CBUF);
-      uVar23 = 0xffffffffffffffff;
+      uVar18 = 0xffffffffffffffff;
       do {
-        uVar22 = uVar23 + 1;
-        lVar21 = uVar23 + 1;
-        uVar23 = uVar22;
-      } while (local_1f8[lVar21] != '\0');
-      iVar12 = truncate_cast<int,unsigned___int64>(uVar22);
-      iVar1 = iVar12 + 1;
-      if (s_cmd_textArray[iVar24].maxsize < iVar1 + s_cmd_textArray[iVar24].cmdsize) {
+        val = uVar18 + 1;
+        lVar17 = uVar18 + 1;
+        uVar18 = val;
+      } while (local_1f8[lVar17] != '\0');
+      iVar11 = truncate_cast<int,unsigned___int64>(val);
+      iVar1 = iVar11 + 1;
+      if (s_cmd_textArray[iVar19].maxsize < iVar1 + s_cmd_textArray[iVar19].cmdsize) {
         Com_PrintError(1,"Cbuf_InsertText overflowed\n");
       }
       else {
-        iVar2 = s_cmd_textArray[iVar24].cmdsize + -1;
-        lVar21 = (longlong)iVar2;
+        iVar2 = s_cmd_textArray[iVar19].cmdsize + -1;
+        lVar17 = (longlong)iVar2;
         if (-1 < iVar2) {
           do {
-            puVar19 = s_cmd_textArray[iVar24].data + lVar21;
-            lVar21 = lVar21 + -1;
-            puVar19[iVar1] = *puVar19;
-          } while (-1 < lVar21);
+            puVar15 = s_cmd_textArray[iVar19].data + lVar17;
+            lVar17 = lVar17 + -1;
+            puVar15[iVar1] = *puVar15;
+          } while (-1 < lVar17);
         }
-        memcpy(s_cmd_textArray[iVar24].data,local_1f8,(longlong)iVar12);
-        s_cmd_textArray[iVar24].data[(longlong)iVar1 + -1] = '\n';
-        s_cmd_textArray[iVar24].cmdsize = s_cmd_textArray[iVar24].cmdsize + iVar1;
+        memcpy(s_cmd_textArray[iVar19].data,local_1f8,(longlong)iVar11);
+        s_cmd_textArray[iVar19].data[(longlong)iVar1 + -1] = '\n';
+        s_cmd_textArray[iVar19].cmdsize = s_cmd_textArray[iVar19].cmdsize + iVar1;
       }
       Sys_LeaveCriticalSection(CRITSECT_CBUF);
     }
-    local_258.v[0] = (pcVar14->predictedPlayerState).viewangles.v[0];
-    local_258.v[1] = (pcVar14->predictedPlayerState).viewangles.v[1];
-    local_238[0]._4_4_ = param_6->v[1];
-    local_238[0]._12_4_ = param_6->v[3];
-    local_238[0]._0_4_ = param_6->v[0] * 0.25;
-    local_238[0]._8_4_ = param_6->v[2] * 0.5;
-    DrawMLGCameraIcon(this,param_1,param_2,param_4,&local_250,fVar29,local_238,param_7,param_8,
-                      fVar37,fVar38,pcVar14,pvVar3,&local_258,staticMLGCameras.m_mlgSelectedCamIcon,
+    local_258.v[0] = (cgameGlob->predictedPlayerState).viewangles.v[0];
+    local_258.v[1] = (cgameGlob->predictedPlayerState).viewangles.v[1];
+    local_238[0]._4_4_ = color->v[1];
+    local_238[0]._12_4_ = color->v[3];
+    local_238[0]._0_4_ = color->v[0] * 0.25;
+    local_238[0]._8_4_ = color->v[2] * 0.5;
+    DrawMLGCameraIcon(this,compassType,cropPartialMap,rect,&local_250,fVar21,local_238,element,luaVM
+                      ,centerX,centerY,cgameGlob,camOrigin,&local_258,
+                      staticMLGCameras.m_mlgSelectedCamIcon,
                       staticMLGCameras.m_debugCamSelectedIndex + 1);
   }
-  LVar13 = CL_Mgr_GetClientFromController(iVar10);
-  iVar10 = CL_Keys_IsKeyPressed(LVar13,"END");
-  if (iVar10 == 0) {
+  localClientNum = CL_Mgr_GetClientFromController(iVar9);
+  iVar9 = CL_Keys_IsKeyPressed(localClientNum,"END");
+  if (iVar9 == 0) {
     staticMLGCameras.m_saveKeyPressed = false;
   }
   else {
     if (staticMLGCameras.m_saveKeyPressed == false) {
-      lVar21 = (longlong)staticMLGCameras.m_debugCamSelectedIndex;
+      lVar17 = (longlong)staticMLGCameras.m_debugCamSelectedIndex;
       if (7 < (uint)staticMLGCameras.m_debugCamSelectedIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",
                            0x1994,ASSERT_TYPE_ASSERT,"(camIndex < ( 4 + 4 ) && camIndex >= 0)","%s")
         ;
       }
-      staticMLGCameras.m_camOrigins[lVar21].v[0] = pvVar3->v[0];
-      *(float *)((longlong)staticMLGCameras.m_camOrigins + lVar21 * 0xc + 4) =
-           (pcVar14->predictedPlayerState).origin.v[1];
-      *(float *)((longlong)staticMLGCameras.m_camOrigins + lVar21 * 0xc + 8) =
-           (pcVar14->predictedPlayerState).origin.v[2];
-      staticMLGCameras.m_camAngles[lVar21].v[0] = (pcVar14->predictedPlayerState).viewangles.v[0];
-      *(float *)((longlong)staticMLGCameras.m_camAngles + lVar21 * 8 + 4) =
-           (pcVar14->predictedPlayerState).viewangles.v[1];
+      staticMLGCameras.m_camOrigins[lVar17].v[0] = camOrigin->v[0];
+      *(float *)((longlong)staticMLGCameras.m_camOrigins + lVar17 * 0xc + 4) =
+           (cgameGlob->predictedPlayerState).origin.v[1];
+      *(float *)((longlong)staticMLGCameras.m_camOrigins + lVar17 * 0xc + 8) =
+           (cgameGlob->predictedPlayerState).origin.v[2];
+      staticMLGCameras.m_camAngles[lVar17].v[0] = (cgameGlob->predictedPlayerState).viewangles.v[0];
+      *(float *)((longlong)staticMLGCameras.m_camAngles + lVar17 * 8 + 4) =
+           (cgameGlob->predictedPlayerState).viewangles.v[1];
       StaticMlgCameras::WriteCamerasFile
                 (&staticMLGCameras,3 < staticMLGCameras.m_debugCamSelectedIndex);
     }
@@ -14808,8 +14874,8 @@ LAB_141e5caac:
 
 void __thiscall
 CgCompassSystemMP::DrawGridLabels
-          (CgCompassSystemMP *this,CompassType param_1,rectDef_s *param_2,rectDef_s *param_3,
-          vec4_t *param_4,LUIElement *param_5,lua_State *param_6)
+          (CgCompassSystemMP *this,CompassType compassType,rectDef_s *parentRect,rectDef_s *rect,
+          vec4_t *color,LUIElement *element,lua_State *luaVM)
 
 {
   byte bVar1;
@@ -14817,13 +14883,17 @@ CgCompassSystemMP::DrawGridLabels
   char *pcVar3;
   undefined1 auVar4 [16];
   int iVar5;
-  cg_t *pcVar6;
-  ScreenPlacement *pSVar7;
+  cg_t *cgameGlob;
+  ScreenPlacement *pSVar6;
   CgCompassSystem *this_00;
-  vec2_t vVar8;
-  GfxFont *pGVar9;
-  uint uVar10;
-  longlong lVar11;
+  vec2_t vVar7;
+  GfxFont *font;
+  uint uVar8;
+  longlong lVar9;
+  float fVar10;
+  float fVar11;
+  float uMin;
+  float uMax;
   float fVar12;
   float fVar13;
   float fVar14;
@@ -14831,10 +14901,6 @@ CgCompassSystemMP::DrawGridLabels
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
-  float fVar22;
   undefined1 auStackY_288 [32];
   float local_218;
   float local_214;
@@ -14862,63 +14928,63 @@ CgCompassSystemMP::DrawGridLabels
   char *local_100;
   ulonglong local_f8;
   
-  if (param_1 == COMPASS_TYPE_TACMAP) {
+  if (compassType == COMPASS_TYPE_TACMAP) {
     local_f8 = __security_cookie ^ (ulonglong)auStackY_288;
-    pcVar6 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+    cgameGlob = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
     CG_CompassCalcDimensions
-              (COMPASS_TYPE_TACMAP,pcVar6,param_2,param_3,&local_214,&local_218,&local_210,
+              (COMPASS_TYPE_TACMAP,cgameGlob,parentRect,rect,&local_214,&local_218,&local_210,
                &local_20c);
-    bVar1 = param_3->vertAlign;
-    bVar2 = param_3->horzAlign;
-    pSVar7 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-    ScrPlace_ApplyRect(pSVar7,&local_214,&local_218,&local_210,&local_20c,(uint)bVar2,(uint)bVar1);
-    fVar12 = local_210 * 0.03;
-    fVar20 = 0.5;
+    bVar1 = rect->vertAlign;
+    bVar2 = rect->horzAlign;
+    pSVar6 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+    ScrPlace_ApplyRect(pSVar6,&local_214,&local_218,&local_210,&local_20c,(uint)bVar2,(uint)bVar1);
+    fVar10 = local_210 * 0.03;
+    fVar16 = 0.5;
     local_1f8.v[0] = 1.0;
     local_1f8.v[2] = 1.0;
     local_1f8.v[1] = 1.0;
     local_1f8.v[3] = 0.5;
-    local_208 = fVar12;
+    local_208 = fVar10;
     LUI_CoD_GenerateQuadVerts
-              (local_214,local_218 - fVar12,local_210 + local_214,local_218,&local_1d8);
-    fVar15 = 1.0;
-    fVar14 = 0.0;
+              (local_214,local_218 - fVar10,local_210 + local_214,local_218,&local_1d8);
+    uMax = 1.0;
+    uMin = 0.0;
     LUI_Render_DrawImage
-              ((LocalClientNum_t)this->_padding_,param_5,param_6,&local_1d8,0.0,0.0,1.0,1.0,
+              ((LocalClientNum_t)this->_padding_,element,luaVM,&local_1d8,0.0,0.0,1.0,1.0,&local_1f8
+               ,rgp.blackImage);
+    LUI_CoD_GenerateQuadVerts
+              (local_214,local_218 + local_20c,local_214 + local_210,local_218 + local_20c + fVar10,
+               &local_1d8);
+    LUI_Render_DrawImage
+              ((LocalClientNum_t)this->_padding_,element,luaVM,&local_1d8,uMin,uMin,uMax,uMax,
                &local_1f8,rgp.blackImage);
     LUI_CoD_GenerateQuadVerts
-              (local_214,local_218 + local_20c,local_214 + local_210,local_218 + local_20c + fVar12,
+              (local_214 - fVar10,local_218 - fVar10,local_214,local_218 + local_20c + fVar10,
                &local_1d8);
     LUI_Render_DrawImage
-              ((LocalClientNum_t)this->_padding_,param_5,param_6,&local_1d8,fVar14,fVar14,fVar15,
-               fVar15,&local_1f8,rgp.blackImage);
+              ((LocalClientNum_t)this->_padding_,element,luaVM,&local_1d8,uMin,uMin,uMax,uMax,
+               &local_1f8,rgp.blackImage);
     LUI_CoD_GenerateQuadVerts
-              (local_214 - fVar12,local_218 - fVar12,local_214,local_218 + local_20c + fVar12,
-               &local_1d8);
+              (local_214 + local_210,local_218 - fVar10,local_214 + local_210 + fVar10,
+               local_218 + local_20c + fVar10,&local_1d8);
     LUI_Render_DrawImage
-              ((LocalClientNum_t)this->_padding_,param_5,param_6,&local_1d8,fVar14,fVar14,fVar15,
-               fVar15,&local_1f8,rgp.blackImage);
-    LUI_CoD_GenerateQuadVerts
-              (local_214 + local_210,local_218 - fVar12,local_214 + local_210 + fVar12,
-               local_218 + local_20c + fVar12,&local_1d8);
-    LUI_Render_DrawImage
-              ((LocalClientNum_t)this->_padding_,param_5,param_6,&local_1d8,fVar14,fVar14,fVar15,
-               fVar15,&local_1f8,rgp.blackImage);
-    fVar22 = fVar15 / *(float *)&this->_padding_;
+              ((LocalClientNum_t)this->_padding_,element,luaVM,&local_1d8,uMin,uMin,uMax,uMax,
+               &local_1f8,rgp.blackImage);
+    fVar18 = uMax / *(float *)&this->_padding_;
     this_00 = CgCompassSystem::GetCompassSystem((LocalClientNum_t)this->_padding_);
-    vVar8 = CgCompassSystem::GetTacmapMapCenter(this_00);
-    fVar16 = *(float *)vVar8;
-    fVar13 = *(float *)((longlong)vVar8 + 4);
-    local_200 = fVar16;
-    local_1e8 = fVar13;
-    pSVar7 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-    pGVar9 = UI_GetFontHandle(pSVar7,1,fVar15);
-    local_204 = (int)fVar12;
-    fVar12 = fVar12 * 0.33333334;
-    fVar21 = 2.0;
-    uVar10 = 0;
+    vVar7 = CgCompassSystem::GetTacmapMapCenter(this_00);
+    fVar12 = *(float *)vVar7;
+    fVar11 = *(float *)((longlong)vVar7 + 4);
+    local_200 = fVar12;
+    local_1e8 = fVar11;
+    pSVar6 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+    font = UI_GetFontHandle(pSVar6,1,uMax);
+    local_204 = (int)fVar10;
+    fVar10 = fVar10 * 0.33333334;
+    fVar17 = 2.0;
+    uVar8 = 0;
     local_198[0] = "A";
-    lVar11 = 0;
+    lVar9 = 0;
     local_198[1] = "B";
     local_198[2] = "C";
     local_198[3] = "D";
@@ -14939,74 +15005,74 @@ CgCompassSystemMP::DrawGridLabels
     local_108 = "8";
     local_100 = "9";
     do {
-      auVar4 = vcvtdq2ps_avx(ZEXT416(uVar10));
-      fVar18 = auVar4._0_4_ * 0.1;
-      fVar16 = (fVar18 - fVar16) * fVar22 + fVar20;
-      fVar17 = fVar16 * local_210;
-      fVar13 = (fVar18 - fVar13) * fVar22 + fVar20;
-      fVar18 = fVar13 * local_210;
-      if ((fVar14 <= fVar16) && (fVar16 <= fVar15)) {
+      auVar4 = vcvtdq2ps_avx(ZEXT416(uVar8));
+      fVar14 = auVar4._0_4_ * 0.1;
+      fVar12 = (fVar14 - fVar12) * fVar18 + fVar16;
+      fVar13 = fVar12 * local_210;
+      fVar11 = (fVar14 - fVar11) * fVar18 + fVar16;
+      fVar14 = fVar11 * local_210;
+      if ((uMin <= fVar12) && (fVar12 <= uMax)) {
         LUI_CoD_GenerateQuadVerts
-                  (fVar17 + local_214,local_218 - fVar12,fVar17 + local_214 + fVar21,local_218,
+                  (fVar13 + local_214,local_218 - fVar10,fVar13 + local_214 + fVar17,local_218,
                    &local_1d8);
         LUI_Render_DrawImage
-                  ((LocalClientNum_t)this->_padding_,param_5,param_6,&local_1d8,fVar14,fVar14,fVar15
-                   ,fVar15,&colorDkGrey,rgp.whiteImage);
+                  ((LocalClientNum_t)this->_padding_,element,luaVM,&local_1d8,uMin,uMin,uMax,uMax,
+                   &colorDkGrey,rgp.whiteImage);
         LUI_CoD_GenerateQuadVerts
-                  (fVar17 + local_214,local_218 + local_20c,fVar17 + local_214 + fVar21,
-                   local_218 + local_20c + fVar12,&local_1d8);
+                  (fVar13 + local_214,local_218 + local_20c,fVar13 + local_214 + fVar17,
+                   local_218 + local_20c + fVar10,&local_1d8);
         LUI_Render_DrawImage
-                  ((LocalClientNum_t)this->_padding_,param_5,param_6,&local_1d8,fVar14,fVar14,fVar15
-                   ,fVar15,&colorDkGrey,rgp.whiteImage);
+                  ((LocalClientNum_t)this->_padding_,element,luaVM,&local_1d8,uMin,uMin,uMax,uMax,
+                   &colorDkGrey,rgp.whiteImage);
       }
-      if ((fVar14 <= fVar13) && (fVar13 <= fVar15)) {
+      if ((uMin <= fVar11) && (fVar11 <= uMax)) {
         LUI_CoD_GenerateQuadVerts
-                  (local_214 - fVar12,fVar18 + local_218,local_214,fVar18 + local_218 + fVar21,
+                  (local_214 - fVar10,fVar14 + local_218,local_214,fVar14 + local_218 + fVar17,
                    &local_1d8);
         LUI_Render_DrawImage
-                  ((LocalClientNum_t)this->_padding_,param_5,param_6,&local_1d8,fVar14,fVar14,fVar15
-                   ,fVar15,&colorDkGrey,rgp.whiteImage);
+                  ((LocalClientNum_t)this->_padding_,element,luaVM,&local_1d8,uMin,uMin,uMax,uMax,
+                   &colorDkGrey,rgp.whiteImage);
         LUI_CoD_GenerateQuadVerts
-                  (local_214 + local_210,fVar18 + local_218,local_214 + local_210 + fVar12,
-                   fVar18 + local_218 + fVar21,&local_1d8);
+                  (local_214 + local_210,fVar14 + local_218,local_214 + local_210 + fVar10,
+                   fVar14 + local_218 + fVar17,&local_1d8);
         LUI_Render_DrawImage
-                  ((LocalClientNum_t)this->_padding_,param_5,param_6,&local_1d8,fVar14,fVar14,fVar15
-                   ,fVar15,&colorDkGrey,rgp.whiteImage);
+                  ((LocalClientNum_t)this->_padding_,element,luaVM,&local_1d8,uMin,uMin,uMax,uMax,
+                   &colorDkGrey,rgp.whiteImage);
       }
-      if ((int)uVar10 < 10) {
-        fVar16 = fVar16 + fVar22 * 0.05;
-        fVar18 = fVar16 * local_210;
-        fVar13 = fVar22 * 0.05 + fVar13;
-        fVar17 = fVar13 * local_210;
-        fVar19 = local_208;
-        if ((fVar14 <= fVar16) && (fVar16 <= fVar15)) {
-          pcVar3 = *(char **)((longlong)local_198 + lVar11);
-          iVar5 = R_TextWidth(pcVar3,0,pGVar9,local_204);
-          fVar19 = local_208;
+      if ((int)uVar8 < 10) {
+        fVar12 = fVar12 + fVar18 * 0.05;
+        fVar14 = fVar12 * local_210;
+        fVar11 = fVar18 * 0.05 + fVar11;
+        fVar13 = fVar11 * local_210;
+        fVar15 = local_208;
+        if ((uMin <= fVar12) && (fVar12 <= uMax)) {
+          pcVar3 = *(char **)((longlong)local_198 + lVar9);
+          iVar5 = R_TextWidth(pcVar3,0,font,local_204);
+          fVar15 = local_208;
           LUI_CoD_GenerateQuadVerts
-                    ((fVar18 + local_214) - (float)iVar5 * fVar20,local_218 - local_208,
-                     fVar18 + local_214 + (float)iVar5 * fVar20,local_218,&local_1d8);
-          LUI_Render_DrawText((LocalClientNum_t)this->_padding_,param_6,param_5,&local_1d8,
-                              &colorWhite,pGVar9,pcVar3,0,'\0',fVar14,(int)fVar19,
-                              (FontDecodeStyle *)0x0,(FontGlowStyle *)0x0);
+                    ((fVar14 + local_214) - (float)iVar5 * fVar16,local_218 - local_208,
+                     fVar14 + local_214 + (float)iVar5 * fVar16,local_218,&local_1d8);
+          LUI_Render_DrawText((LocalClientNum_t)this->_padding_,luaVM,element,&local_1d8,&colorWhite
+                              ,font,pcVar3,0,'\0',uMin,(int)fVar15,(FontDecodeStyle *)0x0,
+                              (FontGlowStyle *)0x0);
         }
-        if ((fVar14 <= fVar13) && (fVar13 <= fVar15)) {
-          pcVar3 = *(char **)((longlong)local_148 + lVar11);
-          iVar5 = R_TextWidth(pcVar3,0,pGVar9,(int)fVar19);
-          fVar16 = (fVar19 - (float)iVar5) * fVar20;
+        if ((uMin <= fVar11) && (fVar11 <= uMax)) {
+          pcVar3 = *(char **)((longlong)local_148 + lVar9);
+          iVar5 = R_TextWidth(pcVar3,0,font,(int)fVar15);
+          fVar12 = (fVar15 - (float)iVar5) * fVar16;
           LUI_CoD_GenerateQuadVerts
-                    ((local_214 - fVar19) + fVar16,(fVar17 + local_218) - fVar19 * fVar20,
-                     local_214 - fVar16,fVar17 + local_218 + fVar19 * fVar20,&local_1d8);
-          LUI_Render_DrawText((LocalClientNum_t)this->_padding_,param_6,param_5,&local_1d8,
-                              &colorWhite,pGVar9,pcVar3,0,'\0',fVar14,(int)fVar19,
-                              (FontDecodeStyle *)0x0,(FontGlowStyle *)0x0);
+                    ((local_214 - fVar15) + fVar12,(fVar13 + local_218) - fVar15 * fVar16,
+                     local_214 - fVar12,fVar13 + local_218 + fVar15 * fVar16,&local_1d8);
+          LUI_Render_DrawText((LocalClientNum_t)this->_padding_,luaVM,element,&local_1d8,&colorWhite
+                              ,font,pcVar3,0,'\0',uMin,(int)fVar15,(FontDecodeStyle *)0x0,
+                              (FontGlowStyle *)0x0);
         }
       }
-      uVar10 = uVar10 + 1;
-      lVar11 = lVar11 + 8;
-      fVar16 = local_200;
-      fVar13 = local_1e8;
-    } while ((int)uVar10 < 0xb);
+      uVar8 = uVar8 + 1;
+      lVar9 = lVar9 + 8;
+      fVar12 = local_200;
+      fVar11 = local_1e8;
+    } while ((int)uVar8 < 0xb);
   }
   return;
 }
@@ -15031,7 +15097,7 @@ CgCompassSystemMP::DrawGridLabels
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __thiscall CgCompassSystemMP::IsActorWithinFadeTime(CgCompassSystemMP *this,int *param_1)
+bool __thiscall CgCompassSystemMP::IsActorWithinFadeTime(CgCompassSystemMP *this,int *beginFadeTime)
 
 {
   dvar_t *pdVar1;
@@ -15060,8 +15126,8 @@ bool __thiscall CgCompassSystemMP::IsActorWithinFadeTime(CgCompassSystemMP *this
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_compassSoundPingFadeTime);
-  if (((pdVar1->current).value * 1000.0 + (float)*param_1 <=
-       (float)*(int *)((longlong)&pCVar3->_padding_ + 4)) || (*param_1 == 0)) {
+  if (((pdVar1->current).value * 1000.0 + (float)*beginFadeTime <=
+       (float)*(int *)((longlong)&pCVar3->_padding_ + 4)) || (*beginFadeTime == 0)) {
     bVar2 = false;
   }
   else {
@@ -15090,7 +15156,7 @@ bool __thiscall CgCompassSystemMP::IsActorWithinFadeTime(CgCompassSystemMP *this
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-float __thiscall CgCompassSystemMP::GetActorFadeAmount(CgCompassSystemMP *this,int *param_1)
+float __thiscall CgCompassSystemMP::GetActorFadeAmount(CgCompassSystemMP *this,int *beginFadeTime)
 
 {
   dvar_t *pdVar1;
@@ -15113,7 +15179,7 @@ float __thiscall CgCompassSystemMP::GetActorFadeAmount(CgCompassSystemMP *this,i
   }
   pCVar2 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   pdVar1 = DVARFLT_compassSoundPingFadeTime;
-  if (*param_1 < *(int *)((longlong)&pCVar2->_padding_ + 4)) {
+  if (*beginFadeTime < *(int *)((longlong)&pCVar2->_padding_ + 4)) {
     if (DVARFLT_compassSoundPingFadeTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -15121,7 +15187,7 @@ float __thiscall CgCompassSystemMP::GetActorFadeAmount(CgCompassSystemMP *this,i
     }
     Dvar_CheckFrontendServerThread(DVARFLT_compassSoundPingFadeTime);
     fVar3 = 1.0 - (0.001 / (pdVar1->current).value) *
-                  (float)(*(int *)((longlong)&pCVar2->_padding_ + 4) - *param_1);
+                  (float)(*(int *)((longlong)&pCVar2->_padding_ + 4) - *beginFadeTime);
   }
   else {
     fVar3 = 1.0;
@@ -15149,7 +15215,7 @@ float __thiscall CgCompassSystemMP::GetActorFadeAmount(CgCompassSystemMP *this,i
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-float __thiscall CgCompassSystemMP::GetLastShotFireAmount(CgCompassSystemMP *this,int *param_1)
+float __thiscall CgCompassSystemMP::GetLastShotFireAmount(CgCompassSystemMP *this,int *lastShotTime)
 
 {
   dvar_t *pdVar1;
@@ -15172,7 +15238,7 @@ float __thiscall CgCompassSystemMP::GetLastShotFireAmount(CgCompassSystemMP *thi
   }
   pCVar2 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   pdVar1 = DVARFLT_compassRadarPingFadeTime;
-  if (*param_1 < *(int *)((longlong)&pCVar2->_padding_ + 4)) {
+  if (*lastShotTime < *(int *)((longlong)&pCVar2->_padding_ + 4)) {
     if (DVARFLT_compassRadarPingFadeTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -15180,7 +15246,7 @@ float __thiscall CgCompassSystemMP::GetLastShotFireAmount(CgCompassSystemMP *thi
     }
     Dvar_CheckFrontendServerThread(DVARFLT_compassRadarPingFadeTime);
     fVar3 = 1.0 - (0.001 / (pdVar1->current).value) *
-                  (float)(*(int *)((longlong)&pCVar2->_padding_ + 4) - *param_1);
+                  (float)(*(int *)((longlong)&pCVar2->_padding_ + 4) - *lastShotTime);
   }
   else {
     fVar3 = 1.0;
@@ -15208,7 +15274,8 @@ float __thiscall CgCompassSystemMP::GetLastShotFireAmount(CgCompassSystemMP *thi
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __thiscall CgCompassSystemMP::IsActorWithinPingTime(CgCompassSystemMP *this,int *param_1)
+bool __thiscall
+CgCompassSystemMP::IsActorWithinPingTime(CgCompassSystemMP *this,int *beginRadarFadeTime)
 
 {
   dvar_t *pdVar1;
@@ -15237,8 +15304,8 @@ bool __thiscall CgCompassSystemMP::IsActorWithinPingTime(CgCompassSystemMP *this
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_compassRadarPingFadeTime);
-  if (((pdVar1->current).value * 1000.0 + (float)*param_1 <=
-       (float)*(int *)((longlong)&pCVar3->_padding_ + 4)) || (*param_1 == 0)) {
+  if (((pdVar1->current).value * 1000.0 + (float)*beginRadarFadeTime <=
+       (float)*(int *)((longlong)&pCVar3->_padding_ + 4)) || (*beginRadarFadeTime == 0)) {
     bVar2 = false;
   }
   else {
@@ -15267,7 +15334,8 @@ bool __thiscall CgCompassSystemMP::IsActorWithinPingTime(CgCompassSystemMP *this
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-float __thiscall CgCompassSystemMP::GetActorPingFadeAmount(CgCompassSystemMP *this,int *param_1)
+float __thiscall
+CgCompassSystemMP::GetActorPingFadeAmount(CgCompassSystemMP *this,int *beginRadarFadeTime)
 
 {
   dvar_t *pdVar1;
@@ -15290,7 +15358,7 @@ float __thiscall CgCompassSystemMP::GetActorPingFadeAmount(CgCompassSystemMP *th
   }
   pCVar2 = CgGlobalsMP::GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   pdVar1 = DVARFLT_compassRadarPingFadeTime;
-  if (*param_1 < *(int *)((longlong)&pCVar2->_padding_ + 4)) {
+  if (*beginRadarFadeTime < *(int *)((longlong)&pCVar2->_padding_ + 4)) {
     if (DVARFLT_compassRadarPingFadeTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -15298,7 +15366,7 @@ float __thiscall CgCompassSystemMP::GetActorPingFadeAmount(CgCompassSystemMP *th
     }
     Dvar_CheckFrontendServerThread(DVARFLT_compassRadarPingFadeTime);
     fVar3 = 1.0 - (0.001 / (pdVar1->current).value) *
-                  (float)(*(int *)((longlong)&pCVar2->_padding_ + 4) - *param_1);
+                  (float)(*(int *)((longlong)&pCVar2->_padding_ + 4) - *beginRadarFadeTime);
   }
   else {
     fVar3 = 1.0;
@@ -15327,7 +15395,7 @@ float __thiscall CgCompassSystemMP::GetActorPingFadeAmount(CgCompassSystemMP *th
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 bool __thiscall
-CgCompassSystemMP::IsEnemyFullyVisible(CgCompassSystemMP *this,CompassActorMP *param_1)
+CgCompassSystemMP::IsEnemyFullyVisible(CgCompassSystemMP *this,CompassActorMP *actor)
 
 {
   dvar_t *pdVar1;
@@ -15345,12 +15413,12 @@ CgCompassSystemMP::IsEnemyFullyVisible(CgCompassSystemMP *this,CompassActorMP *p
   Dvar_CheckFrontendServerThread(DVARBOOL_bg_compassShowEnemies);
   if (((pdVar1->current).enabled == false) && (*(char *)((longlong)&pCVar4->_padding_ + 7) == '\0'))
   {
-    bVar2 = BG_HasPerk((bitarray<64> *)&param_1->_padding_,0x2e);
-    bVar3 = BG_HasPerk((bitarray<64> *)&param_1->_padding_,0x2f);
+    bVar2 = BG_HasPerk((bitarray<64> *)&actor->_padding_,0x2e);
+    bVar3 = BG_HasPerk((bitarray<64> *)&actor->_padding_,0x2f);
     if (((!bVar3) && (!bVar2)) &&
-       (((param_1->iconState == (ScriptableEventCompassIconDef *)0x0 ||
-         (param_1->iconState->enemyCompassIconAlwaysVisible == false)) &&
-        (param_1->wasPinged == false)))) {
+       (((actor->iconState == (ScriptableEventCompassIconDef *)0x0 ||
+         (actor->iconState->enemyCompassIconAlwaysVisible == false)) && (actor->wasPinged == false))
+       )) {
       return false;
     }
   }
@@ -15395,50 +15463,51 @@ CgCompassSystemMP::IsEnemyFullyVisible(CgCompassSystemMP *this,CompassActorMP *p
 
 void __thiscall
 CgCompassSystemMP::DrawPlayerCalloutMarkerPings
-          (CgCompassSystemMP *this,bool param_1,CompassType param_2,bool param_3,rectDef_s *param_4,
-          rectDef_s *param_5,float param_6,vec4_t *param_7,LUIElement *param_8,lua_State *param_9)
+          (CgCompassSystemMP *this,bool bracketPass,CompassType compassType,bool cropPartialMap,
+          rectDef_s *parentRect,rectDef_s *rect,float boundsRadius,vec4_t *color,LUIElement *element
+          ,lua_State *luaVM)
 
 {
   byte bVar1;
   byte bVar2;
   undefined1 auVar3 [16];
   bool bVar4;
-  CompassType CVar5;
-  undefined1 auVar6 [16];
-  char cVar7;
-  CalloutMarkerPingPool CVar8;
-  bool bVar9;
-  uchar uVar10;
-  bool bVar11;
-  ObjectiveIconSize OVar12;
-  cg_t *pcVar13;
+  CompassType compassType_00;
+  undefined1 auVar5 [16];
+  char cVar6;
+  CalloutMarkerPingPool pool;
+  bool bVar7;
+  uchar objectiveIndex;
+  bool bVar8;
+  ObjectiveIconSize iconSize;
+  cg_t *cgameGlob;
   CgStatic *this_00;
-  characterInfo_t *pcVar14;
-  CalloutMarkerPingView *pCVar15;
-  ObjectiveSettings *pOVar16;
-  ScreenPlacement *pSVar17;
-  GfxImage *pGVar18;
-  LocalClientNum_t LVar19;
-  longlong lVar20;
-  short sVar21;
-  vec3_t *pvVar22;
-  vec2_t *pvVar23;
-  playerState_s *ppVar24;
-  uint uVar25;
-  float fVar26;
-  float fVar27;
-  float fVar28;
-  float fVar29;
-  float fVar30;
-  float fVar31;
-  float fVar32;
-  undefined1 auVar33 [64];
-  float fVar34;
-  undefined1 auVar35 [64];
-  float fVar36;
-  float fVar37;
+  characterInfo_t *pcVar9;
+  CalloutMarkerPingView *view;
+  ObjectiveSettings *pOVar10;
+  ScreenPlacement *scrPlace;
+  GfxImage *material;
+  LocalClientNum_t LVar11;
+  longlong lVar12;
+  short sVar13;
+  vec3_t *pvVar14;
+  vec2_t *pvVar15;
+  playerState_s *ps;
+  uint scriptableIndex;
+  float fVar16;
+  float fVar17;
+  float fVar18;
+  float alpha;
+  float uMax;
+  float uMin;
+  float fVar19;
+  undefined1 auVar20 [64];
+  float fVar21;
+  undefined1 auVar22 [64];
+  float fVar23;
+  float fVar24;
   undefined1 auStackY_268 [32];
-  float fVar38;
+  float blue;
   byte local_1d7;
   float local_1d4;
   float local_1d0;
@@ -15470,236 +15539,238 @@ CgCompassSystemMP::DrawPlayerCalloutMarkerPings
   
   local_138 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_268;
-  local_178 = param_5;
-  local_1a0 = param_8;
-  local_1a8 = param_9;
+  local_178 = rect;
+  local_1a0 = element;
+  local_1a8 = luaVM;
   local_1ca = NONE;
-  local_1b0 = param_2;
-  pcVar13 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  fVar26 = CgCompassSystem::GetIconFadeAlpha
-                     ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,param_2);
-  auVar33 = ZEXT464((uint)(fVar26 * param_7->v[3]));
-  fVar31 = 0.0;
-  if ((fVar26 * param_7->v[3] != 0.0) &&
-     (cVar7 = (**(code **)(this->_padding_ + 0xe0))(this,0), cVar7 == '\0')) {
+  local_1b0 = compassType;
+  cgameGlob = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  fVar16 = CgCompassSystem::GetIconFadeAlpha
+                     ((CgCompassSystem *)this,(LocalClientNum_t)this->_padding_,compassType);
+  auVar20 = ZEXT464((uint)(fVar16 * color->v[3]));
+  uMin = 0.0;
+  if ((fVar16 * color->v[3] != 0.0) &&
+     (cVar6 = (**(code **)(this->_padding_ + 0xe0))(this,0), cVar6 == '\0')) {
     CG_CompassCalcDimensions
-              (param_2,pcVar13,param_4,param_5,&local_110.x,&local_110.y,&local_110.w,&local_110.h);
-    fVar32 = 0.5;
-    fVar26 = local_110.w * 0.5 + local_110.x;
-    fVar36 = local_110.h * 0.5 + local_110.y;
-    ppVar24 = &pcVar13->predictedPlayerState;
-    local_1c0 = ppVar24;
+              (compassType,cgameGlob,parentRect,rect,&local_110.x,&local_110.y,&local_110.w,
+               &local_110.h);
+    fVar19 = 0.5;
+    fVar16 = local_110.w * 0.5 + local_110.x;
+    fVar23 = local_110.h * 0.5 + local_110.y;
+    ps = &cgameGlob->predictedPlayerState;
+    local_1c0 = ps;
     this_00 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-    pcVar14 = CgStatic::GetCharacterInfo(this_00,(pcVar13->predictedPlayerState).clientNum);
-    if (pcVar14 == (characterInfo_t *)0x0) {
+    pcVar9 = CgStatic::GetCharacterInfo(this_00,(cgameGlob->predictedPlayerState).clientNum);
+    if (pcVar9 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_compass_mp.cpp",0x1bac,
                          ASSERT_TYPE_ASSERT,"(ci)","%s");
     }
-    if (pcVar14->infoValid != 0) {
+    if (pcVar9->infoValid != 0) {
       CgCompassSystem::GetCompassYaw
-                ((CgCompassSystem *)this,param_2,param_3,pcVar13,&local_1b4,&local_f8);
+                ((CgCompassSystem *)this,compassType,cropPartialMap,cgameGlob,&local_1b4,&local_f8);
       CG_CalcPlayerPos((SecureVec3 *)&local_198[0]._s_1,(LocalClientNum_t)this->_padding_);
       local_1d7 = 0;
-      auVar35 = ZEXT464((uint)param_6);
-      fVar30 = 1.0;
-      fVar37 = 1.75;
-      fVar34 = 1.1;
+      auVar22 = ZEXT464((uint)boundsRadius);
+      uMax = 1.0;
+      fVar24 = 1.75;
+      fVar21 = 1.1;
       do {
-        sVar21 = -1;
-        pCVar15 = CG_CalloutMarkerPing_GetView((LocalClientNum_t)this->_padding_,local_1d7,ppVar24);
-        if ((pCVar15->origin).owner != '\0') {
-          CVar8 = CG_CalloutMarkerPing_ViewIndexToPool((LocalClientNum_t)this->_padding_,local_1d7);
-          if (CVar8 == CONST_CALLOUT_POOL_ID_REQUEST) {
-            if ((pCVar15->origin).owner != 0) {
-              sVar21 = (pCVar15->origin).owner - 1;
+        sVar13 = -1;
+        view = CG_CalloutMarkerPing_GetView((LocalClientNum_t)this->_padding_,local_1d7,ps);
+        if ((view->origin).owner != '\0') {
+          pool = CG_CalloutMarkerPing_ViewIndexToPool((LocalClientNum_t)this->_padding_,local_1d7);
+          if (pool == CONST_CALLOUT_POOL_ID_REQUEST) {
+            if ((view->origin).owner != 0) {
+              sVar13 = (view->origin).owner - 1;
             }
 LAB_141e60e85:
-            uVar25 = 0xffffffff;
+            scriptableIndex = 0xffffffff;
           }
           else {
-            if ((CVar8 == CONST_CALLOUT_POOL_ID_VEHICLE) ||
-               ((byte)(CVar8 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) {
-              sVar21 = (pCVar15->origin).x;
+            if ((pool == CONST_CALLOUT_POOL_ID_VEHICLE) ||
+               ((byte)(pool - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) {
+              sVar13 = (view->origin).x;
             }
             else {
-              sVar21 = 0x7ff;
+              sVar13 = 0x7ff;
             }
-            if (2 < (byte)(CVar8 - CONST_CALLOUT_POOL_ID_LOOT_1)) goto LAB_141e60e85;
-            uVar25 = (pCVar15->scriptable).index;
+            if (2 < (byte)(pool - CONST_CALLOUT_POOL_ID_LOOT_1)) goto LAB_141e60e85;
+            scriptableIndex = (view->scriptable).index;
           }
-          if ((((CONST_CALLOUT_POOL_ID_REQUEST < CVar8) || ((0x1170U >> (CVar8 & 0x1f) & 1) == 0))
-              || (ppVar24 = local_1c0, (int)sVar21 != local_1c0->clientNum)) &&
+          if ((((CONST_CALLOUT_POOL_ID_REQUEST < pool) || ((0x1170U >> (pool & 0x1f) & 1) == 0)) ||
+              (ps = local_1c0, (int)sVar13 != local_1c0->clientNum)) &&
              ((local_1cb = CG_CalloutMarkerPing_HasOvalBackgroundOnMap
-                                     (CVar8,pCVar15,(LocalClientNum_t)this->_padding_), !param_1 ||
-              (ppVar24 = local_1c0, (bool)local_1cb)))) {
-            if (((byte)(CVar8 - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) &&
-               (bVar9 = ScriptableCl_ObjectiveActiveForInstance
-                                  ((LocalClientNum_t)this->_padding_,uVar25), bVar9)) {
-              bVar9 = true;
-              uVar10 = ScriptableCl_ObjectiveGetForInstance
-                                 ((LocalClientNum_t)this->_padding_,uVar25);
-              pOVar16 = ScriptableCl_ObjectiveGet
-                                  ((LocalClientNum_t)this->_padding_,uVar10,&local_158);
-              if (pOVar16 != (ObjectiveSettings *)0x0) {
-                local_1ca = pOVar16->flags;
+                                     (pool,view,(LocalClientNum_t)this->_padding_), !bracketPass ||
+              (ps = local_1c0, (bool)local_1cb)))) {
+            if (((byte)(pool - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) &&
+               (bVar7 = ScriptableCl_ObjectiveActiveForInstance
+                                  ((LocalClientNum_t)this->_padding_,scriptableIndex), bVar7)) {
+              bVar7 = true;
+              objectiveIndex =
+                   ScriptableCl_ObjectiveGetForInstance
+                             ((LocalClientNum_t)this->_padding_,scriptableIndex);
+              pOVar10 = ScriptableCl_ObjectiveGet
+                                  ((LocalClientNum_t)this->_padding_,objectiveIndex,&local_158);
+              if (pOVar10 != (ObjectiveSettings *)0x0) {
+                local_1ca = pOVar10->flags;
               }
-              pvVar22 = &local_158;
-              for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-                *(undefined1 *)pvVar22 = 0;
-                pvVar22 = (vec3_t *)((longlong)&(pvVar22->_s_1).x + 1);
+              pvVar14 = &local_158;
+              for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+                *(undefined1 *)pvVar14 = 0;
+                pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
               }
             }
             else {
-              bVar9 = false;
+              bVar7 = false;
             }
             CG_CalloutMarkerPing_GetWorldOrigin
-                      (CVar8,pCVar15,(LocalClientNum_t)this->_padding_,&local_f0);
-            CVar5 = local_1b0;
+                      (pool,view,(LocalClientNum_t)this->_padding_,&local_f0);
+            compassType_00 = local_1b0;
             local_168._0_8_ = local_f0._0_8_;
             local_168.v[2] = local_f0.v[2];
             GetObjectiveCompassOrigin
-                      (this,local_1b0,param_3,(int)sVar21,uVar25,local_1ca,&local_168,local_1b4,
-                       (SecureVec3 *)&local_188[0]._s_1,&local_1cc,&local_1b8);
-            local_130.v[0] = fVar31;
-            local_130.v[1] = fVar31;
-            local_128.v[0] = fVar31;
-            local_128.v[1] = fVar31;
-            if ((local_1cc == false) || (param_3)) {
-              bVar11 = CgCompassSystem::WorldPosToCompass
-                                 ((CgCompassSystem *)this,CVar5,param_3,&local_110,auVar35._0_4_,
-                                  &local_f8,local_198,local_188,&local_128,&local_130);
+                      (this,local_1b0,cropPartialMap,(int)sVar13,scriptableIndex,local_1ca,
+                       &local_168,local_1b4,(SecureVec3 *)&local_188[0]._s_1,&local_1cc,&local_1b8);
+            local_130.v[0] = uMin;
+            local_130.v[1] = uMin;
+            local_128.v[0] = uMin;
+            local_128.v[1] = uMin;
+            if ((local_1cc == false) || (cropPartialMap)) {
+              bVar8 = CgCompassSystem::WorldPosToCompass
+                                ((CgCompassSystem *)this,compassType_00,cropPartialMap,&local_110,
+                                 auVar22._0_4_,&local_f8,local_198,local_188,&local_128,&local_130);
             }
             else {
-              bVar11 = CgCompassSystem::WorldPosToCompassPredict
-                                 ((CgCompassSystem *)this,CVar5,&local_110,auVar35._0_4_,&local_f8,
-                                  local_198,local_188,local_148,&local_128,&local_130);
+              bVar8 = CgCompassSystem::WorldPosToCompassPredict
+                                ((CgCompassSystem *)this,compassType_00,&local_110,auVar22._0_4_,
+                                 &local_f8,local_198,local_188,local_148,&local_128,&local_130);
             }
-            local_128.v[0] = fVar26 + local_128.v[0];
-            local_128.v[1] = fVar36 + local_128.v[1];
-            local_130.v[0] = fVar26 + local_130.v[0];
-            local_130.v[1] = fVar36 + local_130.v[1];
+            local_128.v[0] = fVar16 + local_128.v[0];
+            local_128.v[1] = fVar23 + local_128.v[1];
+            local_130.v[0] = fVar16 + local_130.v[0];
+            local_130.v[1] = fVar23 + local_130.v[1];
             bVar4 = true;
-            if (CVar5 == COMPASS_TYPE_PARTIAL) {
-              if (CVar8 == CONST_CALLOUT_POOL_ID_NAVIGATION) {
+            if (compassType_00 == COMPASS_TYPE_PARTIAL) {
+              if (pool == CONST_CALLOUT_POOL_ID_NAVIGATION) {
                 bVar4 = false;
               }
               else {
                 bVar4 = true;
-                if (bVar9) {
+                if (bVar7) {
                   bVar4 = false;
                 }
               }
             }
-            if ((bVar11 != true) || (ppVar24 = local_1c0, !bVar4)) {
-              OVar12 = CG_CalloutMarkerPing_GetTacmapIconSize
-                                 ((LocalClientNum_t)this->_padding_,CVar8,pCVar15);
+            if ((bVar8 != true) || (ps = local_1c0, !bVar4)) {
+              iconSize = CG_CalloutMarkerPing_GetTacmapIconSize
+                                   ((LocalClientNum_t)this->_padding_,pool,view);
               CgCompassSystem::CalcCompassPointerSize
-                        ((CgCompassSystem *)this,CVar5,OVar12,&local_1d0,&local_1d4);
-              fVar27 = CG_CalloutMarkerPing_GetAspectRatio
-                                 (CVar8,pCVar15,(LocalClientNum_t)this->_padding_);
-              ppVar24 = local_1c0;
-              if (fVar31 < fVar27) {
-                if (bVar11 != false) {
-                  fVar28 = CalcCompassClippedDistanceScale(&local_128,&local_130,false);
-                  local_1d0 = local_1d0 * fVar28;
-                  local_1d4 = local_1d4 * fVar28;
+                        ((CgCompassSystem *)this,compassType_00,iconSize,&local_1d0,&local_1d4);
+              fVar17 = CG_CalloutMarkerPing_GetAspectRatio
+                                 (pool,view,(LocalClientNum_t)this->_padding_);
+              ps = local_1c0;
+              if (uMin < fVar17) {
+                if (bVar8 != false) {
+                  fVar18 = CalcCompassClippedDistanceScale(&local_128,&local_130,false);
+                  local_1d0 = local_1d0 * fVar18;
+                  local_1d4 = local_1d4 * fVar18;
                 }
-                if (param_1) {
-                  if (fVar27 == fVar30) {
-                    local_1d0 = local_1d0 * fVar37 * fVar34;
-                    local_1d4 = local_1d4 * fVar34;
+                if (bracketPass) {
+                  if (fVar17 == uMax) {
+                    local_1d0 = local_1d0 * fVar24 * fVar21;
+                    local_1d4 = local_1d4 * fVar21;
                   }
-                  else if (fVar27 <= fVar30) {
-                    if (fVar27 < fVar30) {
-                      local_1d4 = local_1d4 / fVar27;
+                  else if (fVar17 <= uMax) {
+                    if (fVar17 < uMax) {
+                      local_1d4 = local_1d4 / fVar17;
                     }
-                    local_1d0 = local_1d0 * fVar34;
-                    local_1d4 = local_1d4 * fVar34;
+                    local_1d0 = local_1d0 * fVar21;
+                    local_1d4 = local_1d4 * fVar21;
                   }
                   else {
-                    local_1d0 = local_1d0 * fVar27 * 1.2 * fVar34;
-                    local_1d4 = local_1d4 * fVar34;
+                    local_1d0 = local_1d0 * fVar17 * 1.2 * fVar21;
+                    local_1d4 = local_1d4 * fVar21;
                   }
                 }
-                else if (fVar27 <= fVar30) {
-                  if (fVar27 < fVar30) {
-                    local_1d4 = local_1d4 / fVar27;
+                else if (fVar17 <= uMax) {
+                  if (fVar17 < uMax) {
+                    local_1d4 = local_1d4 / fVar17;
                   }
                 }
                 else {
-                  local_1d0 = local_1d0 * fVar27;
+                  local_1d0 = local_1d0 * fVar17;
                 }
-                if (((CVar5 == COMPASS_TYPE_TACMAP) &&
-                    (bVar9 = CG_CalloutMarkerPing_TacmapIsLookingAtPing
-                                       ((LocalClientNum_t)this->_padding_,local_1d7), bVar9)) &&
-                   (fVar28 = CG_CalloutMarkerPing_GetTacmapLookAtScale
-                                       ((LocalClientNum_t)this->_padding_), fVar31 < fVar28)) {
-                  local_1d0 = fVar32 * local_1d0 * fVar28 + local_1d0;
-                  local_1d4 = local_1d4 + fVar32 * local_1d4 * fVar28;
+                if (((compassType_00 == COMPASS_TYPE_TACMAP) &&
+                    (bVar7 = CG_CalloutMarkerPing_TacmapIsLookingAtPing
+                                       ((LocalClientNum_t)this->_padding_,local_1d7), bVar7)) &&
+                   (fVar18 = CG_CalloutMarkerPing_GetTacmapLookAtScale
+                                       ((LocalClientNum_t)this->_padding_), uMin < fVar18)) {
+                  local_1d0 = fVar19 * local_1d0 * fVar18 + local_1d0;
+                  local_1d4 = local_1d4 + fVar19 * local_1d4 * fVar18;
                 }
                 local_1c4 = local_130.v[0];
                 local_1c8 = local_130.v[1];
-                if (CVar8 == CONST_CALLOUT_POOL_ID_NAVIGATION) {
-                  local_1c8 = local_130.v[1] - local_1d4 * fVar32;
+                if (pool == CONST_CALLOUT_POOL_ID_NAVIGATION) {
+                  local_1c8 = local_130.v[1] - local_1d4 * fVar19;
                 }
                 bVar1 = local_178->vertAlign;
                 bVar2 = local_178->horzAlign;
-                pSVar17 = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
-                ScrPlace_ApplyRect(pSVar17,&local_1c4,&local_1c8,&local_1d0,&local_1d4,(uint)bVar2,
+                scrPlace = ScrPlace_GetActivePlacement((LocalClientNum_t)this->_padding_);
+                ScrPlace_ApplyRect(scrPlace,&local_1c4,&local_1c8,&local_1d0,&local_1d4,(uint)bVar2,
                                    (uint)bVar1);
-                LVar19 = (LocalClientNum_t)this->_padding_;
-                if (param_1) {
-                  CG_CalloutMarkerPing_GetColor(CVar8,pCVar15,LVar19,(vec4_t *)local_120);
-                  auVar6 = local_120;
-                  auVar3 = vcmpss_avx(auVar33._0_16_,ZEXT416((uint)local_120._12_4_),1);
-                  auVar3 = vblendvps_avx(ZEXT416((uint)local_120._12_4_),auVar33._0_16_,auVar3);
-                  fVar29 = auVar3._0_4_;
-                  local_120._12_4_ = fVar29;
+                LVar11 = (LocalClientNum_t)this->_padding_;
+                if (bracketPass) {
+                  CG_CalloutMarkerPing_GetColor(pool,view,LVar11,(vec4_t *)local_120);
+                  auVar5 = local_120;
+                  auVar3 = vcmpss_avx(auVar20._0_16_,ZEXT416((uint)local_120._12_4_),1);
+                  auVar3 = vblendvps_avx(ZEXT416((uint)local_120._12_4_),auVar20._0_16_,auVar3);
+                  alpha = auVar3._0_4_;
+                  local_120._12_4_ = alpha;
                   auVar3 = local_120;
-                  local_120._8_4_ = auVar6._8_4_;
-                  LVar19 = (LocalClientNum_t)this->_padding_;
-                  pGVar18 = cgMedia.compass.calloutMarkerPing_OvalBackground;
-                  if (fVar27 < fVar30) {
-                    pGVar18 = cgMedia.compass.calloutMarkerPing_OvalBackgroundVertical;
+                  local_120._8_4_ = auVar5._8_4_;
+                  LVar11 = (LocalClientNum_t)this->_padding_;
+                  material = cgMedia.compass.calloutMarkerPing_OvalBackground;
+                  if (fVar17 < uMax) {
+                    material = cgMedia.compass.calloutMarkerPing_OvalBackgroundVertical;
                   }
-                  local_120._4_4_ = auVar6._4_4_;
-                  local_120._0_4_ = auVar6._0_4_;
-                  fVar27 = (float)local_120._0_4_;
-                  fVar28 = (float)local_120._4_4_;
-                  fVar38 = (float)local_120._8_4_;
+                  local_120._4_4_ = auVar5._4_4_;
+                  local_120._0_4_ = auVar5._0_4_;
+                  fVar17 = (float)local_120._0_4_;
+                  fVar18 = (float)local_120._4_4_;
+                  blue = (float)local_120._8_4_;
                   local_120 = auVar3;
                 }
                 else {
-                  pGVar18 = CG_CalloutMarkerPing_GetIcon(CVar8,pCVar15,LVar19,CVar5);
-                  ppVar24 = local_1c0;
-                  if (pGVar18 == (GfxImage *)0x0) goto LAB_141e6142c;
+                  material = CG_CalloutMarkerPing_GetIcon(pool,view,LVar11,compassType_00);
+                  ps = local_1c0;
+                  if (material == (GfxImage *)0x0) goto LAB_141e6142c;
                   if (local_1cb == '\0') {
                     CG_CalloutMarkerPing_GetColor
-                              (CVar8,pCVar15,(LocalClientNum_t)this->_padding_,(vec4_t *)local_120);
+                              (pool,view,(LocalClientNum_t)this->_padding_,(vec4_t *)local_120);
                   }
                   else {
                     local_120 = (undefined1  [16])colorWhite;
                   }
-                  auVar6 = local_120;
-                  auVar3 = vcmpss_avx(auVar33._0_16_,ZEXT416((uint)local_120._12_4_),1);
-                  auVar3 = vblendvps_avx(ZEXT416((uint)local_120._12_4_),auVar33._0_16_,auVar3);
-                  fVar29 = auVar3._0_4_;
-                  local_120._12_4_ = fVar29;
+                  auVar5 = local_120;
+                  auVar3 = vcmpss_avx(auVar20._0_16_,ZEXT416((uint)local_120._12_4_),1);
+                  auVar3 = vblendvps_avx(ZEXT416((uint)local_120._12_4_),auVar20._0_16_,auVar3);
+                  alpha = auVar3._0_4_;
+                  local_120._12_4_ = alpha;
                   auVar3 = local_120;
-                  local_120._8_4_ = auVar6._8_4_;
-                  local_120._4_4_ = auVar6._4_4_;
-                  local_120._0_4_ = auVar6._0_4_;
-                  LVar19 = (LocalClientNum_t)this->_padding_;
-                  fVar27 = (float)local_120._0_4_;
-                  fVar28 = (float)local_120._4_4_;
-                  fVar38 = (float)local_120._8_4_;
+                  local_120._8_4_ = auVar5._8_4_;
+                  local_120._4_4_ = auVar5._4_4_;
+                  local_120._0_4_ = auVar5._0_4_;
+                  LVar11 = (LocalClientNum_t)this->_padding_;
+                  fVar17 = (float)local_120._0_4_;
+                  fVar18 = (float)local_120._4_4_;
+                  blue = (float)local_120._8_4_;
                   local_120 = auVar3;
                 }
                 LUI_Render_DrawQuadRotated
-                          (LVar19,local_1a0,local_1c4,local_1c8,local_1d0,local_1d4,fVar31,fVar31,
-                           fVar30,fVar30,local_1b8,fVar27,fVar28,fVar38,fVar29,pGVar18,local_1a8);
-                ppVar24 = local_1c0;
+                          (LVar11,local_1a0,local_1c4,local_1c8,local_1d0,local_1d4,uMin,uMin,uMax,
+                           uMax,local_1b8,fVar17,fVar18,blue,alpha,material,local_1a8);
+                ps = local_1c0;
               }
             }
           }
@@ -15709,20 +15780,20 @@ LAB_141e6142c:
       } while (local_1d7 < 0x35);
     }
   }
-  pvVar23 = local_198;
-  for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-    *(undefined1 *)pvVar23 = 0;
-    pvVar23 = (vec2_t *)((longlong)pvVar23 + 1);
+  pvVar15 = local_198;
+  for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+    *(undefined1 *)pvVar15 = 0;
+    pvVar15 = (vec2_t *)((longlong)pvVar15 + 1);
   }
-  pvVar23 = local_148;
-  for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-    *(undefined1 *)pvVar23 = 0;
-    pvVar23 = (vec2_t *)((longlong)pvVar23 + 1);
+  pvVar15 = local_148;
+  for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+    *(undefined1 *)pvVar15 = 0;
+    pvVar15 = (vec2_t *)((longlong)pvVar15 + 1);
   }
-  pvVar23 = local_188;
-  for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-    *(undefined1 *)pvVar23 = 0;
-    pvVar23 = (vec2_t *)((longlong)pvVar23 + 1);
+  pvVar15 = local_188;
+  for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+    *(undefined1 *)pvVar15 = 0;
+    pvVar15 = (vec2_t *)((longlong)pvVar15 + 1);
   }
   return;
 }

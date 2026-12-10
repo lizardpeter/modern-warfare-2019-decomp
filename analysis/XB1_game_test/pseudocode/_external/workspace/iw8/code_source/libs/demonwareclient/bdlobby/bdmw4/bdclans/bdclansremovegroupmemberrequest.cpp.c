@@ -4,7 +4,7 @@
 
 bdClansRemoveGroupMemberRequest * __thiscall
 bdClansRemoveGroupMemberRequest::bdClansRemoveGroupMemberRequest
-          (bdClansRemoveGroupMemberRequest *this,bdClansGroupIdentifier *param_1)
+          (bdClansRemoveGroupMemberRequest *this,bdClansGroupIdentifier *group)
 
 {
   bdClansGroupIdentifier *this_00;
@@ -23,24 +23,23 @@ bdClansRemoveGroupMemberRequest::bdClansRemoveGroupMemberRequest
   *(undefined1 **)&(this->m_group).field_0x8 = &bdClansGroupIdentifier::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_group).field_0x30,
-             (bdReferencable *)
-             (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
+             (bdReferencable *)(&group->field_0x8 + *(int *)(*(longlong *)&group->field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)group);
   *(undefined ***)this_00 = &bdClansGroupIdentifier::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_group).field_0x8 + 4)) =
        &bdClansGroupIdentifier::_vftable__for__bdReferencable__;
-  (this->m_group).m_kind = param_1->m_kind;
-  (this->m_group).m_id = param_1->m_id;
-  (this->m_group).m_rootKind = param_1->m_rootKind;
-  (this->m_group).m_rootID = param_1->m_rootID;
+  (this->m_group).m_kind = group->m_kind;
+  (this->m_group).m_id = group->m_id;
+  (this->m_group).m_rootKind = group->m_rootKind;
+  (this->m_group).m_rootID = group->m_rootID;
   (this->m_user).m_hasValue = false;
   bdStructUserAccountID::bdStructUserAccountID(&(this->m_user).m_value);
   (this->m_owner).m_hasValue = false;
   bdStructUserAccountID::bdStructUserAccountID(&(this->m_owner).m_value);
   bdStructBufferSerializable::~bdStructBufferSerializable
-            ((bdStructBufferSerializable *)&param_1->m_kind);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x30);
+            ((bdStructBufferSerializable *)&group->m_kind);
+  bdReferencable::~bdReferencable((bdReferencable *)&group->field_0x30);
   return this;
 }
 
@@ -49,21 +48,20 @@ bdClansRemoveGroupMemberRequest::bdClansRemoveGroupMemberRequest
 
 void __thiscall
 bdClansRemoveGroupMemberRequest::setGroup
-          (bdClansRemoveGroupMemberRequest *this,bdClansGroupIdentifier *param_1)
+          (bdClansRemoveGroupMemberRequest *this,bdClansGroupIdentifier *group)
 
 {
   bdReferencable::operator=
             ((bdReferencable *)
              (&(this->m_group).field_0x8 + *(int *)(*(longlong *)&(this->m_group).field_0x8 + 4)),
-             (bdReferencable *)
-             (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
-  (this->m_group).m_kind = param_1->m_kind;
-  (this->m_group).m_id = param_1->m_id;
-  (this->m_group).m_rootKind = param_1->m_rootKind;
-  (this->m_group).m_rootID = param_1->m_rootID;
+             (bdReferencable *)(&group->field_0x8 + *(int *)(*(longlong *)&group->field_0x8 + 4)));
+  (this->m_group).m_kind = group->m_kind;
+  (this->m_group).m_id = group->m_id;
+  (this->m_group).m_rootKind = group->m_rootKind;
+  (this->m_group).m_rootID = group->m_rootID;
   bdStructBufferSerializable::~bdStructBufferSerializable
-            ((bdStructBufferSerializable *)&param_1->m_kind);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x30);
+            ((bdStructBufferSerializable *)&group->m_kind);
+  bdReferencable::~bdReferencable((bdReferencable *)&group->field_0x30);
   return;
 }
 
@@ -75,11 +73,11 @@ bdClansRemoveGroupMemberRequest::setGroup
 
 void __thiscall
 bdClansRemoveGroupMemberRequest::setUser
-          (bdClansRemoveGroupMemberRequest *this,bdUserAccountID *param_1)
+          (bdClansRemoveGroupMemberRequest *this,bdUserAccountID *user)
 
 {
-  bdStructUserAccountID *pbVar1;
-  bdStructOptionalObject<bdStructUserAccountID> *pbVar2;
+  bdStructUserAccountID *other;
+  bdStructOptionalObject<bdStructUserAccountID> *pbVar1;
   undefined1 auStack_108 [32];
   undefined8 local_e8;
   bdUserAccountID *local_e0;
@@ -92,19 +90,19 @@ bdClansRemoveGroupMemberRequest::setUser
   
   local_e8 = 0xfffffffffffffffe;
   local_30._24_8_ = __security_cookie ^ (ulonglong)auStack_108;
-  local_e0 = param_1;
-  pbVar1 = bdStructUserAccountID::bdStructUserAccountID
-                     ((bdStructUserAccountID *)(local_88 + 0x10),param_1);
+  local_e0 = user;
+  other = bdStructUserAccountID::bdStructUserAccountID
+                    ((bdStructUserAccountID *)(local_88 + 0x10),user);
   local_d8[0] = true;
-  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_d0,pbVar1);
-  pbVar2 = &this->m_user;
-  if (pbVar2 != (bdStructOptionalObject<bdStructUserAccountID> *)local_d8) {
-    pbVar2->m_hasValue = local_d8[0];
+  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_d0,other);
+  pbVar1 = &this->m_user;
+  if (pbVar1 != (bdStructOptionalObject<bdStructUserAccountID> *)local_d8) {
+    pbVar1->m_hasValue = local_d8[0];
     bdUserAccountID::operator=
               ((bdUserAccountID *)&(this->m_user).m_value,(bdUserAccountID *)local_d0);
     bdReferencable::operator=
               ((bdReferencable *)
-               (&(pbVar2->m_value).field_0x40 +
+               (&(pbVar1->m_value).field_0x40 +
                *(int *)(*(longlong *)&(this->m_user).m_value.field_0x40 + 4)),
                (bdReferencable *)(local_88 + (longlong)*(int *)((longlong)local_90 + 4) + -8));
   }
@@ -115,8 +113,8 @@ bdClansRemoveGroupMemberRequest::setUser
             ((bdStructBufferSerializable *)(local_40 + 0x10));
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_40);
   bdReferencable::~bdReferencable((bdReferencable *)(local_40 + 0x10));
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&user->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&user->field_0x38);
   return;
 }
 
@@ -128,11 +126,11 @@ bdClansRemoveGroupMemberRequest::setUser
 
 void __thiscall
 bdClansRemoveGroupMemberRequest::setOwner
-          (bdClansRemoveGroupMemberRequest *this,bdUserAccountID *param_1)
+          (bdClansRemoveGroupMemberRequest *this,bdUserAccountID *owner)
 
 {
-  bdStructUserAccountID *pbVar1;
-  bdStructOptionalObject<bdStructUserAccountID> *pbVar2;
+  bdStructUserAccountID *other;
+  bdStructOptionalObject<bdStructUserAccountID> *pbVar1;
   undefined1 auStack_108 [32];
   undefined8 local_e8;
   bdUserAccountID *local_e0;
@@ -145,19 +143,19 @@ bdClansRemoveGroupMemberRequest::setOwner
   
   local_e8 = 0xfffffffffffffffe;
   local_30._24_8_ = __security_cookie ^ (ulonglong)auStack_108;
-  local_e0 = param_1;
-  pbVar1 = bdStructUserAccountID::bdStructUserAccountID
-                     ((bdStructUserAccountID *)(local_88 + 0x10),param_1);
+  local_e0 = owner;
+  other = bdStructUserAccountID::bdStructUserAccountID
+                    ((bdStructUserAccountID *)(local_88 + 0x10),owner);
   local_d8[0] = true;
-  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_d0,pbVar1);
-  pbVar2 = &this->m_owner;
-  if (pbVar2 != (bdStructOptionalObject<bdStructUserAccountID> *)local_d8) {
-    pbVar2->m_hasValue = local_d8[0];
+  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_d0,other);
+  pbVar1 = &this->m_owner;
+  if (pbVar1 != (bdStructOptionalObject<bdStructUserAccountID> *)local_d8) {
+    pbVar1->m_hasValue = local_d8[0];
     bdUserAccountID::operator=
               ((bdUserAccountID *)&(this->m_owner).m_value,(bdUserAccountID *)local_d0);
     bdReferencable::operator=
               ((bdReferencable *)
-               (&(pbVar2->m_value).field_0x40 +
+               (&(pbVar1->m_value).field_0x40 +
                *(int *)(*(longlong *)&(this->m_owner).m_value.field_0x40 + 4)),
                (bdReferencable *)(local_88 + (longlong)*(int *)((longlong)local_90 + 4) + -8));
   }
@@ -168,8 +166,8 @@ bdClansRemoveGroupMemberRequest::setOwner
             ((bdStructBufferSerializable *)(local_40 + 0x10));
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_40);
   bdReferencable::~bdReferencable((bdReferencable *)(local_40 + 0x10));
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&owner->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&owner->field_0x38);
   return;
 }
 
@@ -178,19 +176,19 @@ bdClansRemoveGroupMemberRequest::setOwner
 
 bool __thiscall
 bdClansRemoveGroupMemberRequest::serialize
-          (bdClansRemoveGroupMemberRequest *this,bdStructBufferSerializer *param_1)
+          (bdClansRemoveGroupMemberRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferSerializer::writeObject
-                    (param_1,1,(bdStructBufferSerializable *)&this->m_group);
+                    (serializer,1,(bdStructBufferSerializable *)&this->m_group);
   if (bVar1) {
     bVar1 = bdStructBufferSerializer::writeOptionalObject<bdStructUserAccountID>
-                      (param_1,2,&this->m_user);
+                      (serializer,2,&this->m_user);
     if (bVar1) {
       bVar1 = bdStructBufferSerializer::writeOptionalObject<bdStructUserAccountID>
-                        (param_1,3,&this->m_owner);
+                        (serializer,3,&this->m_owner);
       if (bVar1) {
         return true;
       }
@@ -204,7 +202,7 @@ bdClansRemoveGroupMemberRequest::serialize
 
 bool __thiscall
 bdClansRemoveGroupMemberRequest::deserialize
-          (bdClansRemoveGroupMemberRequest *this,bdStructBufferDeserializer *param_1)
+          (bdClansRemoveGroupMemberRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

@@ -20,33 +20,33 @@ hclBufferDefinition * __thiscall hclBufferDefinition::hclBufferDefinition(hclBuf
 
 // 142D1C2D0  _getVectorBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/buffer/hclbufferdefinition.cpp:21)
 
-hclVectorBuffer * __cdecl _getVectorBuffer(hclBuffer *param_1,int param_2)
+hclVectorBuffer * __cdecl _getVectorBuffer(hclBuffer *buffer,int element)
 
 {
-  if (param_2 != 0) {
-    if (param_2 == 1) {
-      return &param_1->m_normals;
+  if (element != 0) {
+    if (element == 1) {
+      return &buffer->m_normals;
     }
-    if (param_2 == 2) {
-      return &param_1->m_tangents;
+    if (element == 2) {
+      return &buffer->m_tangents;
     }
-    if (param_2 == 3) {
-      return &param_1->m_biTangents;
+    if (element == 3) {
+      return &buffer->m_biTangents;
     }
   }
-  return &param_1->m_positions;
+  return &buffer->m_positions;
 }
 
 
 // 142D1C2A0  _buffersOverlap  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/buffer/hclbufferdefinition.cpp:55)
 
-bool __cdecl _buffersOverlap(hclVectorBuffer *param_1,hclVectorBuffer *param_2)
+bool __cdecl _buffersOverlap(hclVectorBuffer *bufferA,hclVectorBuffer *bufferB)
 
 {
-  if ((param_1->m_bufferStart <
-       (void *)((ulonglong)param_2->m_stride + (longlong)param_2->m_bufferStart)) &&
-     (param_2->m_bufferStart <
-      (void *)((ulonglong)param_1->m_stride + (longlong)param_1->m_bufferStart))) {
+  if ((bufferA->m_bufferStart <
+       (void *)((ulonglong)bufferB->m_stride + (longlong)bufferB->m_bufferStart)) &&
+     (bufferB->m_bufferStart <
+      (void *)((ulonglong)bufferA->m_stride + (longlong)bufferA->m_bufferStart))) {
     return true;
   }
   return false;
@@ -56,7 +56,7 @@ bool __cdecl _buffersOverlap(hclVectorBuffer *param_1,hclVectorBuffer *param_2)
 // 142D1C300  checkBufferValidity  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/buffer/hclbufferdefinition.cpp:68)
 
 hkBool __thiscall
-hclBufferDefinition::checkBufferValidity(hclBufferDefinition *this,hclBuffer *param_1)
+hclBufferDefinition::checkBufferValidity(hclBufferDefinition *this,hclBuffer *buffer)
 
 {
   uint uVar1;
@@ -74,48 +74,48 @@ hclBufferDefinition::checkBufferValidity(hclBufferDefinition *this,hclBuffer *pa
   auVar4 = vpmaxud_avx(ZEXT416(uVar3),ZEXT416(auVar4._0_4_));
   auVar4 = vpmaxud_avx(ZEXT416(*(uint *)(in_R8 + 0x20)),ZEXT416(auVar4._0_4_));
   uVar6 = auVar4._0_4_;
-  *(undefined1 *)param_1 = 1;
+  *(undefined1 *)buffer = 1;
   if (*(int *)(in_R8 + 0x20) != 0) {
-    uVar5 = *(undefined1 *)param_1;
+    uVar5 = *(undefined1 *)buffer;
     if (*(uint *)(in_R8 + 0x20) != uVar6) {
       uVar5 = 0;
     }
-    *(undefined1 *)param_1 = uVar5;
+    *(undefined1 *)buffer = uVar5;
   }
   if (uVar3 != 0) {
-    uVar5 = *(undefined1 *)param_1;
+    uVar5 = *(undefined1 *)buffer;
     if (uVar3 != uVar6) {
       uVar5 = 0;
     }
-    *(undefined1 *)param_1 = uVar5;
+    *(undefined1 *)buffer = uVar5;
   }
   if (uVar2 != 0) {
-    uVar5 = *(undefined1 *)param_1;
+    uVar5 = *(undefined1 *)buffer;
     if (uVar2 != uVar6) {
       uVar5 = 0;
     }
-    *(undefined1 *)param_1 = uVar5;
+    *(undefined1 *)buffer = uVar5;
   }
   if (uVar1 != 0) {
-    uVar5 = *(undefined1 *)param_1;
+    uVar5 = *(undefined1 *)buffer;
     if (uVar1 != uVar6) {
       uVar5 = 0;
     }
-    *(undefined1 *)param_1 = uVar5;
+    *(undefined1 *)buffer = uVar5;
   }
-  uVar5 = *(undefined1 *)param_1;
+  uVar5 = *(undefined1 *)buffer;
   uVar1 = this->m_numTriangles;
   if (uVar6 != this->m_numVertices) {
     uVar5 = 0;
   }
-  *(undefined1 *)param_1 = uVar5;
+  *(undefined1 *)buffer = uVar5;
   if (uVar1 != 0) {
     if (*(uint *)(in_R8 + 0x38) != uVar1) {
       uVar5 = 0;
     }
-    *(undefined1 *)param_1 = uVar5;
+    *(undefined1 *)buffer = uVar5;
   }
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)buffer;
 }
 
 
@@ -123,94 +123,94 @@ hclBufferDefinition::checkBufferValidity(hclBufferDefinition *this,hclBuffer *pa
 
 hkBool __thiscall
 hclBufferDefinition::checkBufferValidity
-          (hclBufferDefinition *this,hclBuffer *param_1,hclBufferUsage *param_2)
+          (hclBufferDefinition *this,hclBuffer *buffer,hclBufferUsage *bufferUsage)
 
 {
   byte bVar1;
   uchar uVar2;
   hkBool hVar3;
   bool bVar4;
-  hclVectorBuffer *phVar5;
-  hclVectorBuffer *phVar6;
-  hclBufferLayout *phVar7;
-  int iVar8;
+  hclVectorBuffer *bufferA;
+  hclVectorBuffer *bufferB;
+  hclBufferLayout *phVar5;
+  int iVar6;
   longlong in_R9;
+  longlong lVar7;
+  int element;
+  uchar *puVar8;
   longlong lVar9;
-  int iVar10;
-  uchar *puVar11;
-  longlong lVar12;
   int local_res8;
   
   (**(code **)(this->_padding_ + 0x20))();
-  hVar3.m_bool = (char)param_1;
+  hVar3.m_bool = (char)buffer;
   if (((this->m_bufferLayout).m_numSlots == 0xff) || (this->m_type - 7U < 2)) {
     return (hkBool)hVar3.m_bool;
   }
-  puVar11 = &(this->m_bufferLayout).m_elementsLayout[0].m_slotId;
-  lVar12 = 0;
+  puVar8 = &(this->m_bufferLayout).m_elementsLayout[0].m_slotId;
+  lVar9 = 0;
   local_res8 = 0;
   do {
-    if (*(char *)(lVar12 + in_R9) != '\0') {
-      iVar8 = local_res8;
-      phVar5 = _getVectorBuffer((hclBuffer *)param_2,local_res8);
-      if (phVar5->m_bufferStart != (void *)0x0) {
-        if (phVar5->m_stride != (this->m_bufferLayout).m_slots[*puVar11].m_stride) {
-          *(undefined1 *)param_1 = 0;
+    if (*(char *)(lVar9 + in_R9) != '\0') {
+      iVar6 = local_res8;
+      bufferA = _getVectorBuffer((hclBuffer *)bufferUsage,local_res8);
+      if (bufferA->m_bufferStart != (void *)0x0) {
+        if (bufferA->m_stride != (this->m_bufferLayout).m_slots[*puVar8].m_stride) {
+          *(undefined1 *)buffer = 0;
           return (hkBool)hVar3.m_bool;
         }
-        bVar1 = (((BufferElement *)(puVar11 + -2))->m_vectorConversion).m_storage;
+        bVar1 = (((BufferElement *)(puVar8 + -2))->m_vectorConversion).m_storage;
         if (bVar1 == 0) {
-          if ((phVar5->m_flags & 1) == 0) goto LAB_142d1c4ac;
+          if ((bufferA->m_flags & 1) == 0) goto LAB_142d1c4ac;
         }
-        else if ((bVar1 == 0xfa) || ((phVar5->m_flags & 1) != 0)) {
+        else if ((bVar1 == 0xfa) || ((bufferA->m_flags & 1) != 0)) {
 LAB_142d1c4ac:
-          *(undefined1 *)param_1 = 0;
+          *(undefined1 *)buffer = 0;
         }
-        iVar10 = 0;
-        phVar7 = &this->m_bufferLayout;
-        lVar9 = 0;
+        element = 0;
+        phVar5 = &this->m_bufferLayout;
+        lVar7 = 0;
         do {
-          if ((((lVar12 != lVar9) && (*(char *)(lVar9 + in_R9) != '\0')) &&
-              (phVar6 = _getVectorBuffer((hclBuffer *)param_2,iVar10),
-              phVar7->m_elementsLayout[0].m_vectorConversion.m_storage != 0xfa)) &&
-             (phVar6->m_bufferStart != (void *)0x0)) {
-            if (phVar7->m_elementsLayout[0].m_slotId == *puVar11) {
-              if ((phVar5->m_stride != phVar6->m_stride) ||
-                 (bVar4 = _buffersOverlap(phVar5,phVar6), !bVar4)) {
+          if ((((lVar9 != lVar7) && (*(char *)(lVar7 + in_R9) != '\0')) &&
+              (bufferB = _getVectorBuffer((hclBuffer *)bufferUsage,element),
+              phVar5->m_elementsLayout[0].m_vectorConversion.m_storage != 0xfa)) &&
+             (bufferB->m_bufferStart != (void *)0x0)) {
+            if (phVar5->m_elementsLayout[0].m_slotId == *puVar8) {
+              if ((bufferA->m_stride != bufferB->m_stride) ||
+                 (bVar4 = _buffersOverlap(bufferA,bufferB), !bVar4)) {
 LAB_142d1c50d:
-                *(undefined1 *)param_1 = 0;
+                *(undefined1 *)buffer = 0;
               }
             }
             else {
-              bVar4 = _buffersOverlap(phVar5,phVar6);
+              bVar4 = _buffersOverlap(bufferA,bufferB);
               if (bVar4) goto LAB_142d1c50d;
             }
           }
-          iVar10 = iVar10 + 1;
-          lVar9 = lVar9 + 1;
-          phVar7 = (hclBufferLayout *)(phVar7->m_elementsLayout + 1);
-          iVar8 = local_res8;
-        } while (iVar10 < 4);
+          element = element + 1;
+          lVar7 = lVar7 + 1;
+          phVar5 = (hclBufferLayout *)(phVar5->m_elementsLayout + 1);
+          iVar6 = local_res8;
+        } while (element < 4);
       }
-      local_res8 = iVar8;
+      local_res8 = iVar6;
       if ((this->m_numTriangles != 0) && (*(char *)(in_R9 + 4) != '\0')) {
         uVar2 = (this->m_bufferLayout).m_triangleFormat.m_storage;
         if (uVar2 == '\0') {
-          if ((param_2[0xc].m_perComponentFlags[1] == '\0') &&
-             (param_2[0xc].m_perComponentFlags[0] == '\f')) goto LAB_142d1c550;
+          if ((bufferUsage[0xc].m_perComponentFlags[1] == '\0') &&
+             (bufferUsage[0xc].m_perComponentFlags[0] == '\f')) goto LAB_142d1c550;
 LAB_142d1c55c:
-          *(undefined1 *)param_1 = 0;
+          *(undefined1 *)buffer = 0;
         }
         else if (uVar2 == '\x01') {
 LAB_142d1c550:
-          if ((param_2[0xc].m_perComponentFlags[1] == '\0') ||
-             (param_2[0xc].m_perComponentFlags[0] != '\x06')) goto LAB_142d1c55c;
+          if ((bufferUsage[0xc].m_perComponentFlags[1] == '\0') ||
+             (bufferUsage[0xc].m_perComponentFlags[0] != '\x06')) goto LAB_142d1c55c;
         }
       }
     }
     local_res8 = local_res8 + 1;
-    lVar12 = lVar12 + 1;
-    puVar11 = puVar11 + 4;
+    lVar9 = lVar9 + 1;
+    puVar8 = puVar8 + 4;
     if (3 < local_res8) {
       return (hkBool)hVar3.m_bool;
     }

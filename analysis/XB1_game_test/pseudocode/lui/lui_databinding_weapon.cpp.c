@@ -28,19 +28,19 @@
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-WeaponDef * __cdecl LUI_DataBindingWeapon_GetWeaponDef(LocalClientNum_t param_1)
+WeaponDef * __cdecl LUI_DataBindingWeapon_GetWeaponDef(LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
+  cg_t *cgameGlob;
   cg_t *pcVar2;
-  cg_t *pcVar3;
-  Weapon *pWVar4;
+  Weapon *pWVar3;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  pWVar4 = CG_GetWeaponForHud(pcVar2);
-  CG_GetUsingAltForHud(&pcVar3->predictedPlayerState);
-  uVar1 = pWVar4->weaponIdx;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  pWVar3 = CG_GetWeaponForHud(cgameGlob);
+  CG_GetUsingAltForHud(&pcVar2->predictedPlayerState);
+  uVar1 = pWVar3->weaponIdx;
   if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -103,43 +103,43 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 int __cdecl
-LUI_DataBindingWeapon_GetClipAmmoDisplay(LocalClientNum_t param_1,PlayerHandIndex param_2)
+LUI_DataBindingWeapon_GetClipAmmoDisplay(LocalClientNum_t localClientNum,PlayerHandIndex hand)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
+  cg_t *cgameGlob;
   cg_t *pcVar4;
-  cg_t *pcVar5;
-  Weapon *pWVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [64];
+  Weapon *r_weapon;
+  float fVar5;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
   
-  iVar3 = CG_Utils_GetPlayerClipAmmoCount(param_1,param_2);
-  auVar9 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)iVar3));
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  pWVar6 = CG_GetWeaponForHud(pcVar4);
-  bVar1 = CG_GetUsingAltForHud(&pcVar5->predictedPlayerState);
-  iVar3 = BG_AmmoUsedPerShot(pWVar6,bVar1);
-  auVar9 = ZEXT1664(CONCAT124(auVar9._4_12_,auVar9._0_4_ / (float)iVar3));
-  if ((param_2 == WEAPON_HAND_LEFT) &&
-     (bVar2 = BG_HasLadderHand(&pcVar5->predictedPlayerState), bVar2)) {
+  iVar3 = CG_Utils_GetPlayerClipAmmoCount(localClientNum,hand);
+  auVar7 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)iVar3));
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  r_weapon = CG_GetWeaponForHud(cgameGlob);
+  bVar1 = CG_GetUsingAltForHud(&pcVar4->predictedPlayerState);
+  iVar3 = BG_AmmoUsedPerShot(r_weapon,bVar1);
+  auVar7 = ZEXT1664(CONCAT124(auVar7._4_12_,auVar7._0_4_ / (float)iVar3));
+  if ((hand == WEAPON_HAND_LEFT) && (bVar2 = BG_HasLadderHand(&pcVar4->predictedPlayerState), bVar2)
+     ) {
     return 0;
   }
-  bVar1 = BG_RequireAmmoUsedPerShot(pWVar6,bVar1);
-  auVar8._0_12_ = ZEXT812(0);
-  auVar8._12_4_ = 0;
+  bVar1 = BG_RequireAmmoUsedPerShot(r_weapon,bVar1);
+  auVar6._0_12_ = ZEXT812(0);
+  auVar6._12_4_ = 0;
   if (bVar1) {
-    auVar8 = vroundss_avx(auVar8,auVar9._0_16_,1);
-    fVar7 = auVar8._0_4_;
+    auVar6 = vroundss_avx(auVar6,auVar7._0_16_,1);
+    fVar5 = auVar6._0_4_;
   }
   else {
-    auVar8 = vroundss_avx(auVar8,auVar9._0_16_,2);
-    fVar7 = auVar8._0_4_;
+    auVar6 = vroundss_avx(auVar6,auVar7._0_16_,2);
+    fVar5 = auVar6._0_4_;
   }
-  return (int)fVar7;
+  return (int)fVar5;
 }
 
 
@@ -171,52 +171,52 @@ LUI_DataBindingWeapon_GetClipAmmoDisplay(LocalClientNum_t param_1,PlayerHandInde
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 int __cdecl
-LUI_DataBindingWeapon_GetAmmoWarningState(LocalClientNum_t param_1,PlayerHandIndex param_2)
+LUI_DataBindingWeapon_GetAmmoWarningState(LocalClientNum_t localClientNum,PlayerHandIndex hand)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
+  int iVar3;
   int iVar4;
   int iVar5;
   int iVar6;
-  int iVar7;
-  cg_t *pcVar8;
-  cg_t *pcVar9;
-  Weapon *pWVar10;
-  WeaponDef *pWVar11;
+  cg_t *cgameGlob;
+  cg_t *pcVar7;
+  Weapon *r_weapon;
+  WeaponDef *pWVar8;
   
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar9->predictedPlayerState;
-  pWVar10 = CG_GetWeaponForHud(pcVar8);
-  bVar2 = CG_GetUsingAltForHud(ppVar1);
-  pWVar11 = LUI_DataBindingWeapon_GetWeaponDef(param_1);
-  if ((pWVar10->weaponIdx != 0) && (bVar3 = BG_IsUsingOffhandGestureWeapon(ppVar1), !bVar3)) {
-    iVar4 = CG_Utils_GetPlayerClipAmmoCount(param_1,param_2);
-    iVar5 = BG_GetClipLowAmmo(ppVar1,pWVar10,bVar2);
-    if (iVar4 <= iVar5) {
-      iVar6 = CG_GetPlayerWeaponAmmoStock(param_1);
-      bVar3 = BG_HasLadderHand(ppVar1);
-      bVar2 = BG_ReloadDisabled(pWVar10,bVar2);
-      if (((bVar2) ||
-          (bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                   ::TestFlagInternal(&(pcVar9->predictedPlayerState).weapCommon.weapFlags,ACTIVE,
-                                      0x1a), bVar2)) || (iVar7 = 2, bVar3)) {
-        iVar7 = 3;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar7->predictedPlayerState;
+  r_weapon = CG_GetWeaponForHud(cgameGlob);
+  bVar1 = CG_GetUsingAltForHud(ps);
+  pWVar8 = LUI_DataBindingWeapon_GetWeaponDef(localClientNum);
+  if ((r_weapon->weaponIdx != 0) && (bVar2 = BG_IsUsingOffhandGestureWeapon(ps), !bVar2)) {
+    iVar3 = CG_Utils_GetPlayerClipAmmoCount(localClientNum,hand);
+    iVar4 = BG_GetClipLowAmmo(ps,r_weapon,bVar1);
+    if (iVar3 <= iVar4) {
+      iVar5 = CG_GetPlayerWeaponAmmoStock(localClientNum);
+      bVar2 = BG_HasLadderHand(ps);
+      bVar1 = BG_ReloadDisabled(r_weapon,bVar1);
+      if (((bVar1) ||
+          (bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                   ::TestFlagInternal(&(pcVar7->predictedPlayerState).weapCommon.weapFlags,ACTIVE,
+                                      0x1a), bVar1)) || (iVar6 = 2, bVar2)) {
+        iVar6 = 3;
       }
-      if (iVar6 != 0) {
-        return iVar7;
+      if (iVar5 != 0) {
+        return iVar6;
       }
-      if (bVar3) {
-        if (iVar4 == 0) {
+      if (bVar2) {
+        if (iVar3 == 0) {
           return 4;
         }
       }
-      else if ((iVar4 == 0) && (pWVar11->disableNoAmmoWarning == false)) {
+      else if ((iVar3 == 0) && (pWVar8->disableNoAmmoWarning == false)) {
         return 0;
       }
-      if (0 < iVar5) {
+      if (0 < iVar4) {
         return 1;
       }
     }
@@ -232,7 +232,7 @@ LUI_DataBindingWeapon_GetAmmoWarningState(LocalClientNum_t param_1,PlayerHandInd
 
 void __cdecl
 LUI_DataBinding_CurrentWeapon_GetWeaponAttachmentsIndexString
-          (Weapon *param_1,char *param_2,ulong64 param_3)
+          (Weapon *r_weapon,char *outString,ulong64 outStringSize)
 
 {
   ulonglong uVar1;
@@ -245,75 +245,75 @@ LUI_DataBinding_CurrentWeapon_GetWeaponAttachmentsIndexString
   
   local_48 = __security_cookie ^ (ulonglong)auStack_78;
   iVar2 = sprintf(local_58,"%d");
-  uVar1 = param_3 - 1;
+  uVar1 = outStringSize - 1;
   uVar3 = 0;
   if ((ulonglong)(longlong)(iVar2 + 1) < uVar1) {
-    Com_sprintf(param_2,param_3,"%d ");
+    Com_sprintf(outString,outStringSize,"%d ");
     uVar3 = (longlong)(iVar2 + 1);
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   if ((longlong)(iVar2 + 1) + uVar3 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
   }
   return;
 }
@@ -360,15 +360,15 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsNull__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsNull(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsNull(LocalClientNum_t localClientNum)
 
 {
-  cg_t *pcVar1;
-  Weapon *pWVar2;
+  cg_t *cgameGlob;
+  Weapon *pWVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pWVar2 = CG_GetWeaponForHud(pcVar1);
-  return pWVar2->weaponIdx == 0;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pWVar1 = CG_GetWeaponForHud(cgameGlob);
+  return pWVar1->weaponIdx == 0;
 }
 
 
@@ -413,12 +413,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsDefault__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsDefault(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsDefault(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->playerWeaponInfo).isWeaponDefault;
 }
 
@@ -464,15 +464,15 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_WeaponIndex__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_WeaponIndex(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_WeaponIndex(LocalClientNum_t localClientNum)
 
 {
-  cg_t *pcVar1;
-  Weapon *pWVar2;
+  cg_t *cgameGlob;
+  Weapon *pWVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pWVar2 = CG_GetWeaponForHud(pcVar1);
-  return (int)pWVar2->weaponIdx;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pWVar1 = CG_GetWeaponForHud(cgameGlob);
+  return (int)pWVar1->weaponIdx;
 }
 
 
@@ -517,24 +517,24 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsMeleeOnly__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsMeleeOnly(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsMeleeOnly(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
-  Weapon *pWVar3;
+  Weapon *r_weapon;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar3 = BG_GetCurrentWeaponForPlayer
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
-                      &pcVar2->predictedPlayerState);
+  r_weapon = BG_GetCurrentWeaponForPlayer
+                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                        &pcVar2->predictedPlayerState);
   bVar1 = BG_UsingAlternate(&pcVar2->predictedPlayerState);
-  bVar1 = BG_IsMeleeOnlyWeapon(pWVar3,bVar1);
+  bVar1 = BG_IsMeleeOnlyWeapon(r_weapon,bVar1);
   return bVar1;
 }
 
@@ -580,23 +580,23 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsDualWielding__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsDualWielding(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsDualWielding(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
-  playerState_s *ppVar3;
+  playerState_s *ps;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  ppVar3 = &pcVar2->predictedPlayerState;
-  if (ppVar3 == (playerState_s *)0x0) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar2->predictedPlayerState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x556,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_Skydive_IsSkydiving(ppVar3);
+  bVar1 = BG_Skydive_IsSkydiving(ps);
   if (!bVar1) {
-    bVar1 = BG_Ladder_IsDualWieldingAllowed(ppVar3);
+    bVar1 = BG_Ladder_IsDualWieldingAllowed(ps);
     if (bVar1) {
       return (pcVar2->predictedPlayerState).weapCommon.lastWeaponHand == WEAPON_HAND_LEFT;
     }
@@ -648,53 +648,52 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsHybridVisible__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsHybridVisible(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsHybridVisible(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  GameModeType GVar2;
-  bool bVar3;
-  cg_t *pcVar4;
-  Weapon *pWVar5;
+  playerState_s *ps;
+  GameModeType GVar1;
+  bool bVar2;
+  cg_t *pcVar3;
+  Weapon *pWVar4;
   undefined1 auStackY_88 [32];
   Weapon local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar4->predictedPlayerState;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar3->predictedPlayerState;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar5 = BG_GetViewmodelWeapon((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],ppVar1);
-  local_58.weaponIdx = pWVar5->weaponIdx;
-  local_58.stickerIndices[0] = pWVar5->stickerIndices[0];
-  local_58.stickerIndices[1] = pWVar5->stickerIndices[1];
-  local_58.stickerIndices[2] = pWVar5->stickerIndices[2];
-  local_58._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
-  local_58.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
-  local_58._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
+  pWVar4 = BG_GetViewmodelWeapon((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],ps);
+  local_58.weaponIdx = pWVar4->weaponIdx;
+  local_58.stickerIndices[0] = pWVar4->stickerIndices[0];
+  local_58.stickerIndices[1] = pWVar4->stickerIndices[1];
+  local_58.stickerIndices[2] = pWVar4->stickerIndices[2];
+  local_58._8_8_ = *(undefined8 *)(pWVar4->stickerIndices + 3);
+  local_58.weaponAttachments._2_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 2);
+  local_58._24_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 10);
   local_58.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
+       *(undefined8 *)(pWVar4->attachmentVariationIndices + 5);
   local_58.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
+       *(undefined8 *)(pWVar4->attachmentVariationIndices + 0xd);
   local_58.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
-  local_58.weaponCamo = pWVar5->weaponCamo;
-  local_58.weaponLootId = pWVar5->weaponLootId;
-  local_58.scopeVariation = pWVar5->scopeVariation;
-  local_58.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
-  GVar2 = Com_GameMode_GetActiveGameMode();
-  if (((GVar2 != SP) || (bVar3 = BG_IsTurretActive(ppVar1), !bVar3)) &&
-     (bVar3 = BG_InADS(ppVar1), bVar3)) {
-    bVar3 = BG_UsingAlternate(ppVar1);
-    bVar3 = BG_CanHybridToggle(ppVar1,&local_58,bVar3);
-    if (bVar3) {
-      bVar3 = BG_UsingAlternate(ppVar1);
-      bVar3 = BG_CanThermalToggle(&local_58,bVar3);
-      if (!bVar3) {
+       *(undefined8 *)(pWVar4->attachmentVariationIndices + 0x15);
+  local_58.weaponCamo = pWVar4->weaponCamo;
+  local_58.weaponLootId = pWVar4->weaponLootId;
+  local_58.scopeVariation = pWVar4->scopeVariation;
+  local_58.visualAttachmentHighAddr = pWVar4->visualAttachmentHighAddr;
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  if (((GVar1 != SP) || (bVar2 = BG_IsTurretActive(ps), !bVar2)) && (bVar2 = BG_InADS(ps), bVar2)) {
+    bVar2 = BG_UsingAlternate(ps);
+    bVar2 = BG_CanHybridToggle(ps,&local_58,bVar2);
+    if (bVar2) {
+      bVar2 = BG_UsingAlternate(ps);
+      bVar2 = BG_CanThermalToggle(&local_58,bVar2);
+      if (!bVar2) {
         return true;
       }
     }
@@ -747,115 +746,115 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsHoldBreathHintVisible
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsHoldBreathHintVisible(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsHoldBreathHintVisible(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  ulong64 *puVar2;
+  playerState_s *ps;
+  ulong64 *puVar1;
+  ulong64 uVar2;
   ulong64 uVar3;
-  ulong64 uVar4;
-  base_vec2_t<int> bVar5;
-  ulong64 uVar6;
-  dvar_t *pdVar7;
-  GameModeType GVar8;
-  bool bVar9;
-  int iVar10;
-  uint uVar11;
-  cg_t *pcVar12;
-  BgWeaponMap *pBVar13;
-  ClActiveClient *pCVar14;
-  longlong lVar15;
-  ulong64 *puVar16;
-  usercmd_s *puVar17;
-  longlong lVar18;
-  int *piVar19;
-  float fVar20;
+  base_vec2_t<int> bVar4;
+  ulong64 uVar5;
+  dvar_t *pdVar6;
+  GameModeType GVar7;
+  bool bVar8;
+  int iVar9;
+  uint uVar10;
+  cg_t *pcVar11;
+  BgWeaponMap *weaponMap;
+  ClActiveClient *pCVar12;
+  longlong lVar13;
+  ulong64 *puVar14;
+  usercmd_s *puVar15;
+  longlong lVar16;
+  int *piVar17;
+  float fVar18;
   int local_res10 [2];
   ulonglong local_128 [34];
   
-  pcVar12 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar12->predictedPlayerState;
-  GVar8 = Com_GameMode_GetActiveGameMode();
-  if ((GVar8 != SP) || (bVar9 = BG_IsTurretActive(ppVar1), !bVar9)) {
-    pdVar7 = DVARBOOL_cg_drawBreathHint;
+  pcVar11 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar11->predictedPlayerState;
+  GVar7 = Com_GameMode_GetActiveGameMode();
+  if ((GVar7 != SP) || (bVar8 = BG_IsTurretActive(ps), !bVar8)) {
+    pdVar6 = DVARBOOL_cg_drawBreathHint;
     if (DVARBOOL_cg_drawBreathHint == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawBreathHint);
-    if ((pdVar7->current).enabled != false) {
-      lVar18 = 2;
-      bVar9 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&(pcVar12->predictedPlayerState).weapCommon.weapFlags,ACTIVE,2);
-      if (!bVar9) {
-        pBVar13 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        fVar20 = BG_WeaponADSFractionAffectedByReload(pBVar13,ppVar1);
-        if ((fVar20 == 1.0) && (iVar10 = BG_HasHoldBreathAbility(pBVar13,ppVar1), iVar10 != 0)) {
-          pCVar14 = ClActiveClient::GetClient(param_1);
-          uVar11 = ClActiveClient_GetCmdNumber(pCVar14);
-          pCVar14 = ClActiveClient::GetClient(param_1);
-          iVar10 = ClActiveClient_GetCmdNumber(pCVar14);
-          local_res10[0] = iVar10;
-          if (iVar10 < (int)uVar11) {
+    if ((pdVar6->current).enabled != false) {
+      lVar16 = 2;
+      bVar8 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+              ::TestFlagInternal(&(pcVar11->predictedPlayerState).weapCommon.weapFlags,ACTIVE,2);
+      if (!bVar8) {
+        weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+        fVar18 = BG_WeaponADSFractionAffectedByReload(weaponMap,ps);
+        if ((fVar18 == 1.0) && (iVar9 = BG_HasHoldBreathAbility(weaponMap,ps), iVar9 != 0)) {
+          pCVar12 = ClActiveClient::GetClient(localClientNum);
+          uVar10 = ClActiveClient_GetCmdNumber(pCVar12);
+          pCVar12 = ClActiveClient::GetClient(localClientNum);
+          iVar9 = ClActiveClient_GetCmdNumber(pCVar12);
+          local_res10[0] = iVar9;
+          if (iVar9 < (int)uVar10) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cee128);
           }
-          if ((iVar10 + -0x80 < (int)uVar11) && (0 < (int)uVar11)) {
-            puVar17 = pCVar14->cmds + (uVar11 & 0x7f);
-            piVar19 = local_res10;
-            for (lVar15 = 4; lVar15 != 0; lVar15 = lVar15 + -1) {
-              *(undefined1 *)piVar19 = 0;
-              piVar19 = (int *)((longlong)piVar19 + 1);
+          if ((iVar9 + -0x80 < (int)uVar10) && (0 < (int)uVar10)) {
+            puVar15 = pCVar12->cmds + (uVar10 & 0x7f);
+            piVar17 = local_res10;
+            for (lVar13 = 4; lVar13 != 0; lVar13 = lVar13 + -1) {
+              *(undefined1 *)piVar17 = 0;
+              piVar17 = (int *)((longlong)piVar17 + 1);
             }
-            if (puVar17 == (usercmd_s *)0x0) {
+            if (puVar15 == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",
                                  0x181,ASSERT_TYPE_ASSERT,"(requestedCmd)","%s");
             }
-            puVar16 = local_128;
+            puVar14 = local_128;
             do {
-              uVar3 = *(ulong64 *)&puVar17->stateFlags;
-              uVar4 = *(ulong64 *)&puVar17->commandTime;
-              bVar5 = (puVar17->angles).xy;
-              *puVar16 = puVar17->buttons;
-              puVar16[1] = uVar3;
-              puVar16[2] = uVar4;
-              *(base_vec2_t<int> *)(puVar16 + 3) = bVar5;
-              uVar3 = *(ulong64 *)((puVar17->weapon).stickerIndices + 1);
-              uVar4 = *(ulong64 *)&(puVar17->weapon).weaponOthers;
-              uVar6 = *(ulong64 *)((puVar17->weapon).weaponAttachments + 6);
-              puVar16[4] = *(ulong64 *)((longlong)&puVar17->angles + 8);
-              puVar16[5] = uVar3;
-              puVar16[6] = uVar4;
-              puVar16[7] = uVar6;
-              uVar3 = *(ulong64 *)((puVar17->weapon).attachmentVariationIndices + 9);
-              uVar4 = *(ulong64 *)((puVar17->weapon).attachmentVariationIndices + 0x11);
-              uVar6 = *(ulong64 *)((puVar17->weapon).attachmentVariationIndices + 0x19);
-              puVar16[8] = *(ulong64 *)((puVar17->weapon).attachmentVariationIndices + 1);
-              puVar16[9] = uVar3;
-              puVar16[10] = uVar4;
-              puVar16[0xb] = uVar6;
-              uVar3 = *(ulong64 *)((puVar17->offHand).stickerIndices + 3);
-              puVar16[0xc] = *(ulong64 *)&puVar17->offHand;
-              puVar16[0xd] = uVar3;
-              puVar2 = puVar16 + 0x10;
-              uVar3 = *(ulong64 *)((puVar17->offHand).weaponAttachments + 10);
-              puVar16[0xe] = *(ulong64 *)((puVar17->offHand).weaponAttachments + 2);
-              puVar16[0xf] = uVar3;
-              puVar17 = (usercmd_s *)((puVar17->offHand).attachmentVariationIndices + 5);
-              lVar18 = lVar18 + -1;
-              puVar16 = puVar2;
-            } while (lVar18 != 0);
-            *puVar2 = puVar17->buttons;
+              uVar2 = *(ulong64 *)&puVar15->stateFlags;
+              uVar3 = *(ulong64 *)&puVar15->commandTime;
+              bVar4 = (puVar15->angles).xy;
+              *puVar14 = puVar15->buttons;
+              puVar14[1] = uVar2;
+              puVar14[2] = uVar3;
+              *(base_vec2_t<int> *)(puVar14 + 3) = bVar4;
+              uVar2 = *(ulong64 *)((puVar15->weapon).stickerIndices + 1);
+              uVar3 = *(ulong64 *)&(puVar15->weapon).weaponOthers;
+              uVar5 = *(ulong64 *)((puVar15->weapon).weaponAttachments + 6);
+              puVar14[4] = *(ulong64 *)((longlong)&puVar15->angles + 8);
+              puVar14[5] = uVar2;
+              puVar14[6] = uVar3;
+              puVar14[7] = uVar5;
+              uVar2 = *(ulong64 *)((puVar15->weapon).attachmentVariationIndices + 9);
+              uVar3 = *(ulong64 *)((puVar15->weapon).attachmentVariationIndices + 0x11);
+              uVar5 = *(ulong64 *)((puVar15->weapon).attachmentVariationIndices + 0x19);
+              puVar14[8] = *(ulong64 *)((puVar15->weapon).attachmentVariationIndices + 1);
+              puVar14[9] = uVar2;
+              puVar14[10] = uVar3;
+              puVar14[0xb] = uVar5;
+              uVar2 = *(ulong64 *)((puVar15->offHand).stickerIndices + 3);
+              puVar14[0xc] = *(ulong64 *)&puVar15->offHand;
+              puVar14[0xd] = uVar2;
+              puVar1 = puVar14 + 0x10;
+              uVar2 = *(ulong64 *)((puVar15->offHand).weaponAttachments + 10);
+              puVar14[0xe] = *(ulong64 *)((puVar15->offHand).weaponAttachments + 2);
+              puVar14[0xf] = uVar2;
+              puVar15 = (usercmd_s *)((puVar15->offHand).attachmentVariationIndices + 5);
+              lVar16 = lVar16 + -1;
+              puVar14 = puVar1;
+            } while (lVar16 != 0);
+            *puVar1 = puVar15->buttons;
           }
           else {
-            piVar19 = local_res10;
-            for (lVar18 = 4; lVar18 != 0; lVar18 = lVar18 + -1) {
-              *(undefined1 *)piVar19 = 0;
-              piVar19 = (int *)((longlong)piVar19 + 1);
+            piVar17 = local_res10;
+            for (lVar16 = 4; lVar16 != 0; lVar16 = lVar16 + -1) {
+              *(undefined1 *)piVar17 = 0;
+              piVar17 = (int *)((longlong)piVar17 + 1);
             }
           }
-          if (((local_128[0] & 0x800) == 0) && (iVar10 = BG_HoldingBreath(ppVar1), iVar10 == 0)) {
+          if (((local_128[0] & 0x800) == 0) && (iVar9 = BG_HoldingBreath(ps), iVar9 == 0)) {
             return true;
           }
         }
@@ -910,59 +909,59 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsThermalHintVisible__(
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsThermalHintVisible(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsThermalHintVisible(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  BgWeaponMap *pBVar2;
-  bool bVar3;
-  cg_t *pcVar4;
-  Weapon *pWVar5;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  bool bVar1;
+  cg_t *pcVar2;
+  Weapon *pWVar3;
   undefined1 auStackY_88 [32];
   bool local_58 [8];
   Weapon local_50;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar4->predictedPlayerState;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar2->predictedPlayerState;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar2 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  pWVar5 = BG_GetViewmodelOrOffhandADSWeapon(pBVar2,ppVar1,local_58);
-  local_50.weaponIdx = pWVar5->weaponIdx;
-  local_50.stickerIndices[0] = pWVar5->stickerIndices[0];
-  local_50.stickerIndices[1] = pWVar5->stickerIndices[1];
-  local_50.stickerIndices[2] = pWVar5->stickerIndices[2];
-  local_50._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
-  local_50.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
-  local_50._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  pWVar3 = BG_GetViewmodelOrOffhandADSWeapon(weaponMap,ps,local_58);
+  local_50.weaponIdx = pWVar3->weaponIdx;
+  local_50.stickerIndices[0] = pWVar3->stickerIndices[0];
+  local_50.stickerIndices[1] = pWVar3->stickerIndices[1];
+  local_50.stickerIndices[2] = pWVar3->stickerIndices[2];
+  local_50._8_8_ = *(undefined8 *)(pWVar3->stickerIndices + 3);
+  local_50.weaponAttachments._2_8_ = *(undefined8 *)(pWVar3->weaponAttachments + 2);
+  local_50._24_8_ = *(undefined8 *)(pWVar3->weaponAttachments + 10);
   local_50.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
+       *(undefined8 *)(pWVar3->attachmentVariationIndices + 5);
   local_50.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
+       *(undefined8 *)(pWVar3->attachmentVariationIndices + 0xd);
   local_50.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
-  local_50.weaponCamo = pWVar5->weaponCamo;
-  local_50.weaponLootId = pWVar5->weaponLootId;
-  local_50.scopeVariation = pWVar5->scopeVariation;
-  local_50.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
-  bVar3 = BG_IsUsingOffhandGestureWeaponADSActive(ppVar1);
-  if (bVar3) {
-    bVar3 = BG_CanThermalToggle(&local_50,local_58[0]);
+       *(undefined8 *)(pWVar3->attachmentVariationIndices + 0x15);
+  local_50.weaponCamo = pWVar3->weaponCamo;
+  local_50.weaponLootId = pWVar3->weaponLootId;
+  local_50.scopeVariation = pWVar3->scopeVariation;
+  local_50.visualAttachmentHighAddr = pWVar3->visualAttachmentHighAddr;
+  bVar1 = BG_IsUsingOffhandGestureWeaponADSActive(ps);
+  if (bVar1) {
+    bVar1 = BG_CanThermalToggle(&local_50,local_58[0]);
   }
   else {
-    bVar3 = BG_InADS(ppVar1);
-    if (((bVar3) && (bVar3 = BG_IsThermalEnabled(pBVar2,&local_50,ppVar1), bVar3)) &&
-       (bVar3 = BG_CanThermalToggle(&local_50,local_58[0]), bVar3)) {
+    bVar1 = BG_InADS(ps);
+    if (((bVar1) && (bVar1 = BG_IsThermalEnabled(weaponMap,&local_50,ps), bVar1)) &&
+       (bVar1 = BG_CanThermalToggle(&local_50,local_58[0]), bVar1)) {
       return true;
     }
-    bVar3 = false;
+    bVar1 = false;
   }
-  return bVar3;
+  return bVar1;
 }
 
 
@@ -1010,24 +1009,24 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsZoomHintVisible__(voi
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsZoomHintVisible(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsZoomHintVisible(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  int iVar4;
-  cg_t *pcVar5;
-  BgWeaponMap *pBVar6;
-  Weapon *pWVar7;
-  CgHandler *pCVar8;
-  float fVar9;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  bool bVar2;
+  int iVar3;
+  cg_t *pcVar4;
+  BgWeaponMap *pBVar5;
+  Weapon *pWVar6;
+  CgHandler *pmoveHandler;
+  float fVar7;
   undefined1 auStackY_98 [32];
   bool local_58 [8];
   Weapon local_50;
   ulonglong local_10;
   
-  pdVar2 = DVARBOOL_cg_drawZoomHint;
+  pdVar1 = DVARBOOL_cg_drawZoomHint;
   local_10 = __security_cookie ^ (ulonglong)auStackY_98;
   if (DVARBOOL_cg_drawZoomHint == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1035,37 +1034,37 @@ bool __cdecl s_LUI_DataBinding_Get_IsZoomHintVisible(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawZoomHint);
-  if ((pdVar2->current).enabled != false) {
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
-    ppVar1 = &pcVar5->predictedPlayerState;
-    pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar7 = BG_GetViewmodelOrOffhandADSWeapon(pBVar6,ppVar1,local_58);
-    local_50.weaponIdx = pWVar7->weaponIdx;
-    local_50.stickerIndices[0] = pWVar7->stickerIndices[0];
-    local_50.stickerIndices[1] = pWVar7->stickerIndices[1];
-    local_50.stickerIndices[2] = pWVar7->stickerIndices[2];
-    local_50._8_8_ = *(undefined8 *)(pWVar7->stickerIndices + 3);
-    local_50.weaponAttachments._2_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 2);
-    local_50._24_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 10);
+  if ((pdVar1->current).enabled != false) {
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+    ps = &pcVar4->predictedPlayerState;
+    pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    pWVar6 = BG_GetViewmodelOrOffhandADSWeapon(pBVar5,ps,local_58);
+    local_50.weaponIdx = pWVar6->weaponIdx;
+    local_50.stickerIndices[0] = pWVar6->stickerIndices[0];
+    local_50.stickerIndices[1] = pWVar6->stickerIndices[1];
+    local_50.stickerIndices[2] = pWVar6->stickerIndices[2];
+    local_50._8_8_ = *(undefined8 *)(pWVar6->stickerIndices + 3);
+    local_50.weaponAttachments._2_8_ = *(undefined8 *)(pWVar6->weaponAttachments + 2);
+    local_50._24_8_ = *(undefined8 *)(pWVar6->weaponAttachments + 10);
     local_50.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(pWVar7->attachmentVariationIndices + 5);
+         *(undefined8 *)(pWVar6->attachmentVariationIndices + 5);
     local_50.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(pWVar7->attachmentVariationIndices + 0xd);
+         *(undefined8 *)(pWVar6->attachmentVariationIndices + 0xd);
     local_50.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(pWVar7->attachmentVariationIndices + 0x15);
-    local_50.weaponCamo = pWVar7->weaponCamo;
-    local_50.weaponLootId = pWVar7->weaponLootId;
-    local_50.scopeVariation = pWVar7->scopeVariation;
-    local_50.visualAttachmentHighAddr = pWVar7->visualAttachmentHighAddr;
-    fVar9 = BG_WeaponADSFractionAffectedByReload(pBVar6,ppVar1);
-    bVar3 = BG_IsUsingOffhandGestureWeaponADSActive(ppVar1);
-    if ((local_50.weaponIdx != 0) && (bVar3 || fVar9 == 1.0)) {
-      pCVar8 = CgHandler::getHandler(param_1);
-      bVar3 = BG_PlayerUsesNVGHalfADS(ppVar1,(BgHandler *)pCVar8);
-      if (!bVar3) {
-        pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        iVar4 = BG_ADSZoomCount(pBVar6,ppVar1,&local_50,local_58[0]);
-        return 1 < iVar4;
+         *(undefined8 *)(pWVar6->attachmentVariationIndices + 0x15);
+    local_50.weaponCamo = pWVar6->weaponCamo;
+    local_50.weaponLootId = pWVar6->weaponLootId;
+    local_50.scopeVariation = pWVar6->scopeVariation;
+    local_50.visualAttachmentHighAddr = pWVar6->visualAttachmentHighAddr;
+    fVar7 = BG_WeaponADSFractionAffectedByReload(pBVar5,ps);
+    bVar2 = BG_IsUsingOffhandGestureWeaponADSActive(ps);
+    if ((local_50.weaponIdx != 0) && (bVar2 || fVar7 == 1.0)) {
+      pmoveHandler = CgHandler::getHandler(localClientNum);
+      bVar2 = BG_PlayerUsesNVGHalfADS(ps,(BgHandler *)pmoveHandler);
+      if (!bVar2) {
+        pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+        iVar3 = BG_ADSZoomCount(pBVar5,ps,&local_50,local_58[0]);
+        return 1 < iVar3;
       }
     }
   }
@@ -1114,31 +1113,31 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AmmoStockDisplay__(void
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_AmmoStockDisplay(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_AmmoStockDisplay(LocalClientNum_t localClientNum)
 
 {
-  bool bVar1;
+  bool isAlternate;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  cg_t *pcVar4;
-  cg_t *pcVar5;
-  Weapon *pWVar6;
-  undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
+  cg_t *cgameGlob;
+  cg_t *pcVar3;
+  Weapon *r_weapon;
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [16];
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  pWVar6 = CG_GetWeaponForHud(pcVar4);
-  bVar1 = CG_GetUsingAltForHud(&pcVar5->predictedPlayerState);
-  iVar2 = BG_AmmoUsedPerShot(pWVar6,bVar1);
-  iVar3 = CG_GetPlayerWeaponAmmoStock(param_1);
-  auVar7._0_4_ = (float)iVar3 / (float)iVar2;
-  auVar7._4_8_ = SUB128(ZEXT812(0),4);
-  auVar7._12_4_ = 0;
-  auVar8._0_12_ = ZEXT812(0);
-  auVar8._12_4_ = 0;
-  auVar7 = vroundss_avx(auVar8,auVar7,2);
-  return (int)auVar7._0_4_;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  r_weapon = CG_GetWeaponForHud(cgameGlob);
+  isAlternate = CG_GetUsingAltForHud(&pcVar3->predictedPlayerState);
+  iVar1 = BG_AmmoUsedPerShot(r_weapon,isAlternate);
+  iVar2 = CG_GetPlayerWeaponAmmoStock(localClientNum);
+  auVar4._0_4_ = (float)iVar2 / (float)iVar1;
+  auVar4._4_8_ = SUB128(ZEXT812(0),4);
+  auVar4._12_4_ = 0;
+  auVar5._0_12_ = ZEXT812(0);
+  auVar5._12_4_ = 0;
+  auVar4 = vroundss_avx(auVar5,auVar4,2);
+  return (int)auVar4._0_4_;
 }
 
 
@@ -1185,67 +1184,67 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_SecondaryAmmoNotInClip_
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_SecondaryAmmoNotInClip(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_SecondaryAmmoNotInClip(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  int iVar2;
-  cg_t *pcVar3;
-  cg_t *pcVar4;
-  Weapon *pWVar5;
-  AmmoStore *pAVar6;
-  uint uVar7;
+  playerState_s *ps;
+  int iVar1;
+  cg_t *cgameGlob;
+  cg_t *pcVar2;
+  Weapon *pWVar3;
+  AmmoStore *pAVar4;
+  uint uVar5;
   undefined1 auStackY_c8 [32];
   AmmoStore local_98;
   AmmoStore local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar4->predictedPlayerState;
-  pWVar5 = CG_GetSecondPrimaryWeapon(pcVar3,ppVar1);
-  if (pWVar5->weaponIdx != 0) {
-    if (ppVar1 == (playerState_s *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar2->predictedPlayerState;
+  pWVar3 = CG_GetSecondPrimaryWeapon(cgameGlob,ps);
+  if (pWVar3->weaponIdx != 0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x52a,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    pAVar6 = BG_AmmoStoreForWeapon(&local_98,pWVar5,false);
-    local_58.weapon.weaponIdx = (pAVar6->weapon).weaponIdx;
-    local_58.weapon.stickerIndices[0] = (pAVar6->weapon).stickerIndices[0];
-    local_58.weapon.stickerIndices[1] = (pAVar6->weapon).stickerIndices[1];
-    local_58.weapon.stickerIndices[2] = (pAVar6->weapon).stickerIndices[2];
-    local_58.weapon._8_8_ = *(undefined8 *)((pAVar6->weapon).stickerIndices + 3);
+    pAVar4 = BG_AmmoStoreForWeapon(&local_98,pWVar3,false);
+    local_58.weapon.weaponIdx = (pAVar4->weapon).weaponIdx;
+    local_58.weapon.stickerIndices[0] = (pAVar4->weapon).stickerIndices[0];
+    local_58.weapon.stickerIndices[1] = (pAVar4->weapon).stickerIndices[1];
+    local_58.weapon.stickerIndices[2] = (pAVar4->weapon).stickerIndices[2];
+    local_58.weapon._8_8_ = *(undefined8 *)((pAVar4->weapon).stickerIndices + 3);
     local_58.weapon.weaponAttachments._2_8_ =
-         *(undefined8 *)((pAVar6->weapon).weaponAttachments + 2);
-    local_58.weapon._24_8_ = *(undefined8 *)((pAVar6->weapon).weaponAttachments + 10);
+         *(undefined8 *)((pAVar4->weapon).weaponAttachments + 2);
+    local_58.weapon._24_8_ = *(undefined8 *)((pAVar4->weapon).weaponAttachments + 10);
     local_58.weapon.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 5);
+         *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 5);
     local_58.weapon.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0xd);
+         *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0xd);
     local_58.weapon.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0x15);
-    local_58._56_8_ = *(undefined8 *)&(pAVar6->weapon).weaponCamo;
-    if (ppVar1 == (playerState_s *)0x0) {
+         *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0x15);
+    local_58._56_8_ = *(undefined8 *)&(pAVar4->weapon).weaponCamo;
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x518,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    uVar7 = 0;
+    uVar5 = 0;
     do {
-      pAVar6 = &(ppVar1->weapCommon).ammoNotInClip[(int)uVar7].ammoType;
-      iVar2 = BG_IsAmmoCompatible(pAVar6,&local_58);
-      if (iVar2 != 0) {
-        if (pAVar6 != (AmmoStore *)0x0) {
-          iVar2._0_2_ = pAVar6[1].weapon.weaponIdx;
-          iVar2._2_2_ = pAVar6[1].weapon.stickerIndices[0];
-          return iVar2;
+      pAVar4 = &(ps->weapCommon).ammoNotInClip[(int)uVar5].ammoType;
+      iVar1 = BG_IsAmmoCompatible(pAVar4,&local_58);
+      if (iVar1 != 0) {
+        if (pAVar4 != (AmmoStore *)0x0) {
+          iVar1._0_2_ = pAVar4[1].weapon.weaponIdx;
+          iVar1._2_2_ = pAVar4[1].weapon.stickerIndices[0];
+          return iVar1;
         }
         return 0;
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 0xf);
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 0xf);
   }
   return 0;
 }
@@ -1294,63 +1293,63 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_SecondaryAmmoInClip__(v
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_SecondaryAmmoInClip(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_SecondaryAmmoInClip(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  int iVar2;
-  cg_t *pcVar3;
-  cg_t *pcVar4;
-  Weapon *pWVar5;
-  AmmoStore *pAVar6;
-  uint uVar7;
+  playerState_s *ps;
+  int iVar1;
+  cg_t *cgameGlob;
+  cg_t *pcVar2;
+  Weapon *pWVar3;
+  AmmoStore *pAVar4;
+  uint uVar5;
   undefined1 auStackY_c8 [32];
   AmmoStore local_98;
   AmmoStore local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar4->predictedPlayerState;
-  pWVar5 = CG_GetSecondPrimaryWeapon(pcVar3,ppVar1);
-  if (pWVar5->weaponIdx != 0) {
-    if (ppVar1 == (playerState_s *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar2->predictedPlayerState;
+  pWVar3 = CG_GetSecondPrimaryWeapon(cgameGlob,ps);
+  if (pWVar3->weaponIdx != 0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4e0,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    pAVar6 = BG_AmmoStoreForWeapon(&local_98,pWVar5,false);
-    local_58.weapon.weaponIdx = (pAVar6->weapon).weaponIdx;
-    local_58.weapon.stickerIndices[0] = (pAVar6->weapon).stickerIndices[0];
-    local_58.weapon.stickerIndices[1] = (pAVar6->weapon).stickerIndices[1];
-    local_58.weapon.stickerIndices[2] = (pAVar6->weapon).stickerIndices[2];
-    local_58.weapon._8_8_ = *(undefined8 *)((pAVar6->weapon).stickerIndices + 3);
+    pAVar4 = BG_AmmoStoreForWeapon(&local_98,pWVar3,false);
+    local_58.weapon.weaponIdx = (pAVar4->weapon).weaponIdx;
+    local_58.weapon.stickerIndices[0] = (pAVar4->weapon).stickerIndices[0];
+    local_58.weapon.stickerIndices[1] = (pAVar4->weapon).stickerIndices[1];
+    local_58.weapon.stickerIndices[2] = (pAVar4->weapon).stickerIndices[2];
+    local_58.weapon._8_8_ = *(undefined8 *)((pAVar4->weapon).stickerIndices + 3);
     local_58.weapon.weaponAttachments._2_8_ =
-         *(undefined8 *)((pAVar6->weapon).weaponAttachments + 2);
-    local_58.weapon._24_8_ = *(undefined8 *)((pAVar6->weapon).weaponAttachments + 10);
+         *(undefined8 *)((pAVar4->weapon).weaponAttachments + 2);
+    local_58.weapon._24_8_ = *(undefined8 *)((pAVar4->weapon).weaponAttachments + 10);
     local_58.weapon.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 5);
+         *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 5);
     local_58.weapon.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0xd);
+         *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0xd);
     local_58.weapon.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0x15);
-    local_58._56_8_ = *(undefined8 *)&(pAVar6->weapon).weaponCamo;
-    if (ppVar1 == (playerState_s *)0x0) {
+         *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0x15);
+    local_58._56_8_ = *(undefined8 *)&(pAVar4->weapon).weaponCamo;
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4cd,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    BG_HasLadderHand(ppVar1);
-    uVar7 = 0;
+    BG_HasLadderHand(ps);
+    uVar5 = 0;
     do {
-      pAVar6 = &(ppVar1->weapCommon).ammoInClip[(int)uVar7].clipIndex;
-      iVar2 = BG_IsClipCompatible(pAVar6,&local_58);
-      if (iVar2 != 0) {
-        return *(int *)(pAVar6[1].weapon.weaponAttachments + 2);
+      pAVar4 = &(ps->weapCommon).ammoInClip[(int)uVar5].clipIndex;
+      iVar1 = BG_IsClipCompatible(pAVar4,&local_58);
+      if (iVar1 != 0) {
+        return *(int *)(pAVar4[1].weapon.weaponAttachments + 2);
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 0xf);
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 0xf);
   }
   return 0;
 }
@@ -1398,19 +1397,21 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_SecondaryHUDIcon__(void
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_SecondaryHUDIcon(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_SecondaryHUDIcon
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
+  cg_t *cgameGlob;
   cg_t *pcVar1;
-  cg_t *pcVar2;
-  Weapon *pWVar3;
-  GfxImage *pGVar4;
+  Weapon *r_weapon;
+  GfxImage *pGVar2;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pWVar3 = CG_GetSecondPrimaryWeapon(pcVar1,&pcVar2->predictedPlayerState);
-  if ((pWVar3->weaponIdx != 0) && (pGVar4 = BG_HudIcon(pWVar3,false), pGVar4 != (GfxImage *)0x0)) {
-    Core_strcpy(param_3,param_2,pGVar4->name);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  r_weapon = CG_GetSecondPrimaryWeapon(cgameGlob,&pcVar1->predictedPlayerState);
+  if ((r_weapon->weaponIdx != 0) && (pGVar2 = BG_HudIcon(r_weapon,false), pGVar2 != (GfxImage *)0x0)
+     ) {
+    Core_strcpy(outString,outStringSize,pGVar2->name);
     return true;
   }
   return false;
@@ -1458,21 +1459,21 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ClipAmmoMax__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ClipAmmoMax(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ClipAmmoMax(LocalClientNum_t localClientNum)
 
 {
-  bool bVar1;
-  int iVar2;
-  cg_t *pcVar3;
-  cg_t *pcVar4;
-  Weapon *pWVar5;
+  bool isAlternate;
+  int iVar1;
+  cg_t *cgameGlob;
+  cg_t *pcVar2;
+  Weapon *r_weapon;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  pWVar5 = CG_GetWeaponForHud(pcVar3);
-  bVar1 = CG_GetUsingAltForHud(&pcVar4->predictedPlayerState);
-  iVar2 = BG_GetClipSize(&pcVar4->predictedPlayerState,pWVar5,bVar1);
-  return iVar2;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  r_weapon = CG_GetWeaponForHud(cgameGlob);
+  isAlternate = CG_GetUsingAltForHud(&pcVar2->predictedPlayerState);
+  iVar1 = BG_GetClipSize(&pcVar2->predictedPlayerState,r_weapon,isAlternate);
+  return iVar1;
 }
 
 
@@ -1517,20 +1518,20 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ClipAmmoVisible__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_ClipAmmoVisible(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_ClipAmmoVisible(LocalClientNum_t localClientNum)
 
 {
-  cg_t *pcVar1;
-  Weapon *pWVar2;
-  WeaponDef *pWVar3;
+  cg_t *cgameGlob;
+  Weapon *pWVar1;
+  WeaponDef *pWVar2;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pWVar2 = CG_GetWeaponForHud(pcVar1);
-  if (pWVar2->weaponIdx == 0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pWVar1 = CG_GetWeaponForHud(cgameGlob);
+  if (pWVar1->weaponIdx == 0) {
     return false;
   }
-  pWVar3 = LUI_DataBindingWeapon_GetWeaponDef(param_1);
-  return pWVar3->suppressAmmoPrimaryDisplay == false;
+  pWVar2 = LUI_DataBindingWeapon_GetWeaponDef(localClientNum);
+  return pWVar2->suppressAmmoPrimaryDisplay == false;
 }
 
 
@@ -1575,20 +1576,20 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_StockAmmoVisible__(void
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_StockAmmoVisible(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_StockAmmoVisible(LocalClientNum_t localClientNum)
 
 {
-  cg_t *pcVar1;
-  Weapon *pWVar2;
-  WeaponDef *pWVar3;
+  cg_t *cgameGlob;
+  Weapon *pWVar1;
+  WeaponDef *pWVar2;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pWVar2 = CG_GetWeaponForHud(pcVar1);
-  if (pWVar2->weaponIdx == 0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pWVar1 = CG_GetWeaponForHud(cgameGlob);
+  if (pWVar1->weaponIdx == 0) {
     return false;
   }
-  pWVar3 = LUI_DataBindingWeapon_GetWeaponDef(param_1);
-  return pWVar3->suppressAmmoReserveDisplay == false;
+  pWVar2 = LUI_DataBindingWeapon_GetWeaponDef(localClientNum);
+  return pWVar2->suppressAmmoReserveDisplay == false;
 }
 
 
@@ -1611,12 +1612,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ClipAmmoLeft__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ClipAmmoLeft(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ClipAmmoLeft(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = CG_Utils_GetPlayerClipAmmoCount(param_1,WEAPON_HAND_LEFT);
+  iVar1 = CG_Utils_GetPlayerClipAmmoCount(localClientNum,WEAPON_HAND_LEFT);
   return iVar1;
 }
 
@@ -1640,12 +1641,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ClipAmmoRight__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ClipAmmoRight(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ClipAmmoRight(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = CG_Utils_GetPlayerClipAmmoCount(param_1,WEAPON_HAND_DEFAULT);
+  iVar1 = CG_Utils_GetPlayerClipAmmoCount(localClientNum,WEAPON_HAND_DEFAULT);
   return iVar1;
 }
 
@@ -1693,19 +1694,19 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_TotalAltAmmo__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_TotalAltAmmo(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_TotalAltAmmo(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
+  playerState_s *ps;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  cg_t *pcVar5;
-  cg_t *pcVar6;
-  Weapon *pWVar7;
-  AmmoStore *pAVar8;
-  BgWeaponMap *pBVar9;
-  uint uVar10;
+  cg_t *cgameGlob;
+  cg_t *pcVar4;
+  Weapon *pWVar5;
+  AmmoStore *pAVar6;
+  BgWeaponMap *weaponMap;
+  uint uVar7;
   undefined1 auStackY_118 [32];
   AmmoStore local_e8;
   Weapon local_a8;
@@ -1713,92 +1714,92 @@ int __cdecl s_LUI_DataBinding_Get_TotalAltAmmo(LocalClientNum_t param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_118;
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar6->predictedPlayerState;
-  pWVar7 = CG_GetWeaponForHud(pcVar5);
-  local_a8.weaponIdx = pWVar7->weaponIdx;
-  local_a8.stickerIndices[0] = pWVar7->stickerIndices[0];
-  local_a8.stickerIndices[1] = pWVar7->stickerIndices[1];
-  local_a8.stickerIndices[2] = pWVar7->stickerIndices[2];
-  local_a8._8_8_ = *(undefined8 *)(pWVar7->stickerIndices + 3);
-  local_a8.weaponAttachments._2_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 2);
-  local_a8._24_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 10);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar4->predictedPlayerState;
+  pWVar5 = CG_GetWeaponForHud(cgameGlob);
+  local_a8.weaponIdx = pWVar5->weaponIdx;
+  local_a8.stickerIndices[0] = pWVar5->stickerIndices[0];
+  local_a8.stickerIndices[1] = pWVar5->stickerIndices[1];
+  local_a8.stickerIndices[2] = pWVar5->stickerIndices[2];
+  local_a8._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
+  local_a8.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
+  local_a8._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
   local_a8.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(pWVar7->attachmentVariationIndices + 5);
+       *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
   local_a8.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(pWVar7->attachmentVariationIndices + 0xd);
+       *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
   local_a8.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(pWVar7->attachmentVariationIndices + 0x15);
-  local_a8.weaponCamo = pWVar7->weaponCamo;
-  local_a8.weaponLootId = pWVar7->weaponLootId;
-  local_a8.scopeVariation = pWVar7->scopeVariation;
-  local_a8.visualAttachmentHighAddr = pWVar7->visualAttachmentHighAddr;
-  bVar2 = BG_AltSharesAmmo(&local_a8);
-  if (bVar2) {
-    iVar3 = -1;
+       *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
+  local_a8.weaponCamo = pWVar5->weaponCamo;
+  local_a8.weaponLootId = pWVar5->weaponLootId;
+  local_a8.scopeVariation = pWVar5->scopeVariation;
+  local_a8.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
+  bVar1 = BG_AltSharesAmmo(&local_a8);
+  if (bVar1) {
+    iVar2 = -1;
   }
   else {
-    if (ppVar1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4e9,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    pAVar8 = BG_AmmoStoreForWeapon(&local_e8,&local_a8,true);
-    iVar4 = 0;
-    uVar10 = 0;
-    local_68.weapon.weaponIdx = (pAVar8->weapon).weaponIdx;
-    local_68.weapon.stickerIndices[0] = (pAVar8->weapon).stickerIndices[0];
-    local_68.weapon.stickerIndices[1] = (pAVar8->weapon).stickerIndices[1];
-    local_68.weapon.stickerIndices[2] = (pAVar8->weapon).stickerIndices[2];
-    local_68.weapon._8_8_ = *(undefined8 *)((pAVar8->weapon).stickerIndices + 3);
+    pAVar6 = BG_AmmoStoreForWeapon(&local_e8,&local_a8,true);
+    iVar3 = 0;
+    uVar7 = 0;
+    local_68.weapon.weaponIdx = (pAVar6->weapon).weaponIdx;
+    local_68.weapon.stickerIndices[0] = (pAVar6->weapon).stickerIndices[0];
+    local_68.weapon.stickerIndices[1] = (pAVar6->weapon).stickerIndices[1];
+    local_68.weapon.stickerIndices[2] = (pAVar6->weapon).stickerIndices[2];
+    local_68.weapon._8_8_ = *(undefined8 *)((pAVar6->weapon).stickerIndices + 3);
     local_68.weapon.weaponAttachments._2_8_ =
-         *(undefined8 *)((pAVar8->weapon).weaponAttachments + 2);
-    local_68.weapon._24_8_ = *(undefined8 *)((pAVar8->weapon).weaponAttachments + 10);
+         *(undefined8 *)((pAVar6->weapon).weaponAttachments + 2);
+    local_68.weapon._24_8_ = *(undefined8 *)((pAVar6->weapon).weaponAttachments + 10);
     local_68.weapon.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 5);
+         *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 5);
     local_68.weapon.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 0xd);
+         *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0xd);
     local_68.weapon.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 0x15);
-    local_68._56_8_ = *(undefined8 *)&(pAVar8->weapon).weaponCamo;
+         *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0x15);
+    local_68._56_8_ = *(undefined8 *)&(pAVar6->weapon).weaponCamo;
     do {
-      pAVar8 = &(ppVar1->weapCommon).ammoInClip[(int)uVar10].clipIndex;
-      iVar3 = BG_IsClipCompatible(pAVar8,&local_68);
-      if (iVar3 != 0) {
-        iVar3 = *(int *)(pAVar8[1].weapon.weaponAttachments + 6) +
-                *(int *)(pAVar8[1].weapon.weaponAttachments + 2);
+      pAVar6 = &(ps->weapCommon).ammoInClip[(int)uVar7].clipIndex;
+      iVar2 = BG_IsClipCompatible(pAVar6,&local_68);
+      if (iVar2 != 0) {
+        iVar2 = *(int *)(pAVar6[1].weapon.weaponAttachments + 6) +
+                *(int *)(pAVar6[1].weapon.weaponAttachments + 2);
         goto LAB_142614f0a;
       }
-      uVar10 = uVar10 + 1;
-    } while (uVar10 < 0xf);
-    iVar3 = 0;
+      uVar7 = uVar7 + 1;
+    } while (uVar7 < 0xf);
+    iVar2 = 0;
 LAB_142614f0a:
-    pWVar7 = CG_ClipCounterWeapon(&local_68.weapon,pcVar5,&local_a8,true);
-    local_a8.weaponIdx = pWVar7->weaponIdx;
-    local_a8.stickerIndices[0] = pWVar7->stickerIndices[0];
-    local_a8.stickerIndices[1] = pWVar7->stickerIndices[1];
-    local_a8.stickerIndices[2] = pWVar7->stickerIndices[2];
-    local_a8._8_8_ = *(undefined8 *)(pWVar7->stickerIndices + 3);
-    local_a8.weaponAttachments._2_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 2);
-    local_a8._24_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 10);
+    pWVar5 = CG_ClipCounterWeapon(&local_68.weapon,cgameGlob,&local_a8,true);
+    local_a8.weaponIdx = pWVar5->weaponIdx;
+    local_a8.stickerIndices[0] = pWVar5->stickerIndices[0];
+    local_a8.stickerIndices[1] = pWVar5->stickerIndices[1];
+    local_a8.stickerIndices[2] = pWVar5->stickerIndices[2];
+    local_a8._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
+    local_a8.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
+    local_a8._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
     local_a8.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(pWVar7->attachmentVariationIndices + 5);
+         *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
     local_a8.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(pWVar7->attachmentVariationIndices + 0xd);
+         *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
     local_a8.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(pWVar7->attachmentVariationIndices + 0x15);
-    local_a8.weaponCamo = pWVar7->weaponCamo;
-    local_a8.weaponLootId = pWVar7->weaponLootId;
-    local_a8.scopeVariation = pWVar7->scopeVariation;
-    local_a8.visualAttachmentHighAddr = pWVar7->visualAttachmentHighAddr;
-    if (pWVar7->weaponIdx != 0) {
-      pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      iVar4 = BG_GetTotalAmmoReserve(pBVar9,ppVar1,&local_a8,true);
+         *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
+    local_a8.weaponCamo = pWVar5->weaponCamo;
+    local_a8.weaponLootId = pWVar5->weaponLootId;
+    local_a8.scopeVariation = pWVar5->scopeVariation;
+    local_a8.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
+    if (pWVar5->weaponIdx != 0) {
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      iVar3 = BG_GetTotalAmmoReserve(weaponMap,ps,&local_a8,true);
     }
-    iVar3 = iVar3 + iVar4;
+    iVar2 = iVar2 + iVar3;
   }
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -1821,12 +1822,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ClipAmmoLeftDisplay__(v
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ClipAmmoLeftDisplay(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ClipAmmoLeftDisplay(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = LUI_DataBindingWeapon_GetClipAmmoDisplay(param_1,WEAPON_HAND_LEFT);
+  iVar1 = LUI_DataBindingWeapon_GetClipAmmoDisplay(localClientNum,WEAPON_HAND_LEFT);
   return iVar1;
 }
 
@@ -1850,12 +1851,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ClipAmmoRightDisplay__(
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ClipAmmoRightDisplay(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ClipAmmoRightDisplay(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = LUI_DataBindingWeapon_GetClipAmmoDisplay(param_1,WEAPON_HAND_DEFAULT);
+  iVar1 = LUI_DataBindingWeapon_GetClipAmmoDisplay(localClientNum,WEAPON_HAND_DEFAULT);
   return iVar1;
 }
 
@@ -1879,12 +1880,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AmmoWarningStateLeft__(
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_AmmoWarningStateLeft(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_AmmoWarningStateLeft(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = LUI_DataBindingWeapon_GetAmmoWarningState(param_1,WEAPON_HAND_LEFT);
+  iVar1 = LUI_DataBindingWeapon_GetAmmoWarningState(localClientNum,WEAPON_HAND_LEFT);
   return iVar1;
 }
 
@@ -1909,12 +1910,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AmmoWarningStateRight__
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_AmmoWarningStateRight(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_AmmoWarningStateRight(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = LUI_DataBindingWeapon_GetAmmoWarningState(param_1,WEAPON_HAND_DEFAULT);
+  iVar1 = LUI_DataBindingWeapon_GetAmmoWarningState(localClientNum,WEAPON_HAND_DEFAULT);
   return iVar1;
 }
 
@@ -1962,47 +1963,47 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ChamberedAmmoRight__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ChamberedAmmoRight(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ChamberedAmmoRight(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
+  cg_t *cgameGlob;
   cg_t *pcVar3;
-  cg_t *pcVar4;
-  Weapon *pWVar5;
-  AmmoStore *pAVar6;
-  ClipAmmo *pCVar7;
+  Weapon *pWVar4;
+  AmmoStore *pAVar5;
+  ClipAmmo *pCVar6;
   undefined1 auStack_b8 [32];
   AmmoStore local_98;
   AmmoStore local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  pWVar5 = CG_GetWeaponForHud(pcVar3);
-  bVar1 = CG_GetUsingAltForHud(&pcVar4->predictedPlayerState);
-  pAVar6 = BG_AmmoStoreForWeapon(&local_98,pWVar5,bVar1);
-  local_58.weapon.weaponIdx = (pAVar6->weapon).weaponIdx;
-  local_58.weapon.stickerIndices[0] = (pAVar6->weapon).stickerIndices[0];
-  local_58.weapon.stickerIndices[1] = (pAVar6->weapon).stickerIndices[1];
-  local_58.weapon.stickerIndices[2] = (pAVar6->weapon).stickerIndices[2];
-  local_58.weapon._8_8_ = *(undefined8 *)((pAVar6->weapon).stickerIndices + 3);
-  local_58.weapon.weaponAttachments._2_8_ = *(undefined8 *)((pAVar6->weapon).weaponAttachments + 2);
-  local_58.weapon._24_8_ = *(undefined8 *)((pAVar6->weapon).weaponAttachments + 10);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  pWVar4 = CG_GetWeaponForHud(cgameGlob);
+  bVar1 = CG_GetUsingAltForHud(&pcVar3->predictedPlayerState);
+  pAVar5 = BG_AmmoStoreForWeapon(&local_98,pWVar4,bVar1);
+  local_58.weapon.weaponIdx = (pAVar5->weapon).weaponIdx;
+  local_58.weapon.stickerIndices[0] = (pAVar5->weapon).stickerIndices[0];
+  local_58.weapon.stickerIndices[1] = (pAVar5->weapon).stickerIndices[1];
+  local_58.weapon.stickerIndices[2] = (pAVar5->weapon).stickerIndices[2];
+  local_58.weapon._8_8_ = *(undefined8 *)((pAVar5->weapon).stickerIndices + 3);
+  local_58.weapon.weaponAttachments._2_8_ = *(undefined8 *)((pAVar5->weapon).weaponAttachments + 2);
+  local_58.weapon._24_8_ = *(undefined8 *)((pAVar5->weapon).weaponAttachments + 10);
   local_58.weapon.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 5);
+       *(undefined8 *)((pAVar5->weapon).attachmentVariationIndices + 5);
   local_58.weapon.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0xd);
+       *(undefined8 *)((pAVar5->weapon).attachmentVariationIndices + 0xd);
   local_58.weapon.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0x15);
-  local_58._56_8_ = *(undefined8 *)&(pAVar6->weapon).weaponCamo;
-  pCVar7 = BG_GetClipAmmoPtrConst(&pcVar4->predictedPlayerState,&local_58);
-  if (pCVar7 == (ClipAmmo *)0x0) {
+       *(undefined8 *)((pAVar5->weapon).attachmentVariationIndices + 0x15);
+  local_58._56_8_ = *(undefined8 *)&(pAVar5->weapon).weaponCamo;
+  pCVar6 = BG_GetClipAmmoPtrConst(&pcVar3->predictedPlayerState,&local_58);
+  if (pCVar6 == (ClipAmmo *)0x0) {
     iVar2 = 1;
   }
   else {
-    iVar2 = pCVar7->chamberedCount[0];
+    iVar2 = pCVar6->chamberedCount[0];
   }
   return iVar2;
 }
@@ -2049,21 +2050,21 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ChamberedAmmoMax__(void
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ChamberedAmmoMax(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ChamberedAmmoMax(LocalClientNum_t localClientNum)
 
 {
-  bool bVar1;
-  int iVar2;
-  cg_t *pcVar3;
-  cg_t *pcVar4;
-  Weapon *pWVar5;
+  bool isAlternate;
+  int iVar1;
+  cg_t *cgameGlob;
+  cg_t *pcVar2;
+  Weapon *r_weapon;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  pWVar5 = CG_GetWeaponForHud(pcVar3);
-  bVar1 = CG_GetUsingAltForHud(&pcVar4->predictedPlayerState);
-  iVar2 = BG_GetMaxChamberedAmmo(pWVar5,bVar1);
-  return iVar2;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  r_weapon = CG_GetWeaponForHud(cgameGlob);
+  isAlternate = CG_GetUsingAltForHud(&pcVar2->predictedPlayerState);
+  iVar1 = BG_GetMaxChamberedAmmo(r_weapon,isAlternate);
+  return iVar1;
 }
 
 
@@ -2099,12 +2100,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AmmoHideClip__(void)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_AmmoHideClip(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_AmmoHideClip(LocalClientNum_t localClientNum)
 
 {
   WeaponDef *pWVar1;
   
-  pWVar1 = LUI_DataBindingWeapon_GetWeaponDef(param_1);
+  pWVar1 = LUI_DataBindingWeapon_GetWeaponDef(localClientNum);
   return pWVar1->suppressAmmoPrimaryDisplay;
 }
 
@@ -2141,12 +2142,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AmmoHideReserve__(void)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_AmmoHideReserve(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_AmmoHideReserve(LocalClientNum_t localClientNum)
 
 {
   WeaponDef *pWVar1;
   
-  pWVar1 = LUI_DataBindingWeapon_GetWeaponDef(param_1);
+  pWVar1 = LUI_DataBindingWeapon_GetWeaponDef(localClientNum);
   return pWVar1->suppressAmmoReserveDisplay;
 }
 
@@ -2192,15 +2193,16 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_Name__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_Name(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+bool __cdecl
+s_LUI_DataBinding_Get_Name(LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
-  cg_t *pcVar1;
-  Weapon *pWVar2;
+  cg_t *cgameGlob;
+  Weapon *r_weapon;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pWVar2 = CG_GetWeaponForHud(pcVar1);
-  BG_GetWeaponName(pWVar2,param_3,(uint)param_2);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  r_weapon = CG_GetWeaponForHud(cgameGlob);
+  BG_GetWeaponName(r_weapon,outString,(uint)outStringSize);
   return true;
 }
 
@@ -2246,20 +2248,22 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AmmoName__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_AmmoName(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+bool __cdecl
+s_LUI_DataBinding_Get_AmmoName
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   bool bVar1;
   cg_t *pcVar2;
-  Weapon *pWVar3;
-  CgHandler *pCVar4;
+  Weapon *weapon;
+  CgHandler *handler;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pWVar3 = CG_GetWeaponForHud(pcVar2);
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  weapon = CG_GetWeaponForHud(pcVar2);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = BG_UsingAlternate(&pcVar2->predictedPlayerState);
-  pCVar4 = CgHandler::getHandler(param_1);
-  bVar1 = BG_GetWeaponAmmoPoolName(pWVar3,bVar1,(BgHandler *)pCVar4,param_3,param_2);
+  handler = CgHandler::getHandler(localClientNum);
+  bVar1 = BG_GetWeaponAmmoPoolName(weapon,bVar1,(BgHandler *)handler,outString,outStringSize);
   return bVar1;
 }
 
@@ -2305,21 +2309,23 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_BaseName__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_BaseName(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+bool __cdecl
+s_LUI_DataBinding_Get_BaseName
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
-  bool bVar1;
-  cg_t *pcVar2;
-  cg_t *pcVar3;
-  Weapon *pWVar4;
-  WeaponCompleteDef *pWVar5;
+  bool isAlternate;
+  cg_t *cgameGlob;
+  cg_t *pcVar1;
+  Weapon *r_weapon;
+  WeaponCompleteDef *pWVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  pWVar4 = CG_GetWeaponForHud(pcVar2);
-  bVar1 = BG_UsingAlternate(&pcVar3->predictedPlayerState);
-  pWVar5 = BG_WeaponCompleteDef(pWVar4,bVar1);
-  Core_strcpy(param_3,param_2,pWVar5->szInternalName);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  r_weapon = CG_GetWeaponForHud(cgameGlob);
+  isAlternate = BG_UsingAlternate(&pcVar1->predictedPlayerState);
+  pWVar2 = BG_WeaponCompleteDef(r_weapon,isAlternate);
+  Core_strcpy(outString,outStringSize,pWVar2->szInternalName);
   return true;
 }
 
@@ -2366,19 +2372,20 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_DisplayName__(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_DisplayName(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_DisplayName
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
-  bool bVar1;
-  cg_t *pcVar2;
-  cg_t *pcVar3;
-  Weapon *pWVar4;
+  bool isAlternate;
+  cg_t *cgameGlob;
+  cg_t *pcVar1;
+  Weapon *weapon;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  pWVar4 = CG_GetWeaponForHud(pcVar2);
-  bVar1 = CG_GetUsingAltForHud(&pcVar3->predictedPlayerState);
-  CG_GetWeaponDisplayName(pWVar4,bVar1,param_3,param_2,false);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  weapon = CG_GetWeaponForHud(cgameGlob);
+  isAlternate = CG_GetUsingAltForHud(&pcVar1->predictedPlayerState);
+  CG_GetWeaponDisplayName(weapon,isAlternate,outString,outStringSize,false);
   return true;
 }
 
@@ -2427,19 +2434,19 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_WeaponAttachmentsIndexS
 
 bool __cdecl
 s_LUI_DataBinding_Get_WeaponAttachmentsIndexString
-          (LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
-  cg_t *pcVar1;
-  Weapon *pWVar2;
+  cg_t *cgameGlob;
+  Weapon *r_weapon;
   
-  *param_3 = '\0';
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pWVar2 = CG_GetWeaponForHud(pcVar1);
-  if (pWVar2->weaponIdx == 0) {
+  *outString = '\0';
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  r_weapon = CG_GetWeaponForHud(cgameGlob);
+  if (r_weapon->weaponIdx == 0) {
     return false;
   }
-  LUI_DataBinding_CurrentWeapon_GetWeaponAttachmentsIndexString(pWVar2,param_3,param_2);
+  LUI_DataBinding_CurrentWeapon_GetWeaponAttachmentsIndexString(r_weapon,outString,outStringSize);
   return true;
 }
 
@@ -2485,20 +2492,21 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_HUDIcon__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_HUDIcon(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+bool __cdecl
+s_LUI_DataBinding_Get_HUDIcon(LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
-  cg_t *pcVar1;
-  Weapon *pWVar2;
-  GfxImage *pGVar3;
+  cg_t *cgameGlob;
+  Weapon *r_weapon;
+  GfxImage *pGVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pWVar2 = CG_GetWeaponForHud(pcVar1);
-  pGVar3 = BG_HudIcon(pWVar2,false);
-  if (pGVar3 == (GfxImage *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  r_weapon = CG_GetWeaponForHud(cgameGlob);
+  pGVar1 = BG_HudIcon(r_weapon,false);
+  if (pGVar1 == (GfxImage *)0x0) {
     return false;
   }
-  Core_strcpy(param_3,param_2,pGVar3->name);
+  Core_strcpy(outString,outStringSize,pGVar1->name);
   return true;
 }
 
@@ -2530,23 +2538,24 @@ bool __cdecl s_LUI_DataBinding_Get_HUDIcon(LocalClientNum_t param_1,ulong64 para
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_DataBindingWeapon_GetWeaponClass(LocalClientNum_t param_1,bool param_2)
+int __cdecl
+LUI_DataBindingWeapon_GetWeaponClass(LocalClientNum_t localClientNum,bool isAlternateWeaponClass)
 
 {
   weapClass_t wVar1;
   cg_t *pcVar2;
-  Weapon *pWVar3;
+  Weapon *r_weapon;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar3 = BG_GetCurrentWeaponForPlayer
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
-                      &pcVar2->predictedPlayerState);
-  wVar1 = BG_GetWeaponClass(pWVar3,param_2);
+  r_weapon = BG_GetCurrentWeaponForPlayer
+                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                        &pcVar2->predictedPlayerState);
+  wVar1 = BG_GetWeaponClass(r_weapon,isAlternateWeaponClass);
   return wVar1;
 }
 
@@ -2580,7 +2589,7 @@ int __cdecl LUI_DataBindingWeapon_GetWeaponClass(LocalClientNum_t param_1,bool p
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-Weapon * __cdecl LUI_DataBindingWeapon_GetStowedWeapon(LocalClientNum_t param_1)
+Weapon * __cdecl LUI_DataBindingWeapon_GetStowedWeapon(LocalClientNum_t localClientNum)
 
 {
   entityState_t *peVar1;
@@ -2588,7 +2597,7 @@ Weapon * __cdecl LUI_DataBindingWeapon_GetStowedWeapon(LocalClientNum_t param_1)
   cg_t *pcVar3;
   Weapon *pWVar4;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   uVar2 = (pcVar3->predictedPlayerState).clientNum;
   if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -2597,14 +2606,14 @@ Weapon * __cdecl LUI_DataBindingWeapon_GetStowedWeapon(LocalClientNum_t param_1)
                        "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                       );
   }
-  if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+  if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                        ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -2616,13 +2625,14 @@ Weapon * __cdecl LUI_DataBindingWeapon_GetStowedWeapon(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )"
                        ,"entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
   }
-  peVar1 = &CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[(int)uVar2].nextState;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  peVar1 = &CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[(int)uVar2].
+            nextState;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1] == (BgWeaponMap *)0x0) {
+  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum] == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x20a,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
@@ -2634,7 +2644,7 @@ Weapon * __cdecl LUI_DataBindingWeapon_GetStowedWeapon(LocalClientNum_t param_1)
   }
   if ((peVar1->eType < ET_AGENT_CORPSE) && ((0x20027U >> (peVar1->eType & 0x1f) & 1) != 0)) {
     pWVar4 = BgWeaponMap::GetWeapon
-                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
+                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
                         (BgWeaponHandle)(peVar1->staticState).player.stowedWeaponHandle.m_mapEntryId
                        );
     return pWVar4;
@@ -2666,13 +2676,14 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_StowedWeaponName__(void
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_StowedWeaponName(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_StowedWeaponName
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
-  Weapon *pWVar1;
+  Weapon *r_weapon;
   
-  pWVar1 = LUI_DataBindingWeapon_GetStowedWeapon(param_1);
-  BG_GetWeaponName(pWVar1,param_3,(uint)param_2);
+  r_weapon = LUI_DataBindingWeapon_GetStowedWeapon(localClientNum);
+  BG_GetWeaponName(r_weapon,outString,(uint)outStringSize);
   return true;
 }
 
@@ -2719,19 +2730,20 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_StowedWeaponBaseName__(
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_StowedWeaponBaseName(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_StowedWeaponBaseName
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
-  bool bVar1;
-  cg_t *pcVar2;
-  Weapon *pWVar3;
-  WeaponCompleteDef *pWVar4;
+  bool isAlternate;
+  cg_t *pcVar1;
+  Weapon *r_weapon;
+  WeaponCompleteDef *pWVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pWVar3 = LUI_DataBindingWeapon_GetStowedWeapon(param_1);
-  bVar1 = BG_UsingAlternate(&pcVar2->predictedPlayerState);
-  pWVar4 = BG_WeaponCompleteDef(pWVar3,bVar1);
-  Core_strcpy(param_3,param_2,pWVar4->szInternalName);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  r_weapon = LUI_DataBindingWeapon_GetStowedWeapon(localClientNum);
+  isAlternate = BG_UsingAlternate(&pcVar1->predictedPlayerState);
+  pWVar2 = BG_WeaponCompleteDef(r_weapon,isAlternate);
+  Core_strcpy(outString,outStringSize,pWVar2->szInternalName);
   return true;
 }
 
@@ -2754,12 +2766,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_WeaponClass__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_WeaponClass(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_WeaponClass(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = LUI_DataBindingWeapon_GetWeaponClass(param_1,false);
+  iVar1 = LUI_DataBindingWeapon_GetWeaponClass(localClientNum,false);
   return iVar1;
 }
 
@@ -2782,12 +2794,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AltWeaponClass__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_AltWeaponClass(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_AltWeaponClass(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = LUI_DataBindingWeapon_GetWeaponClass(param_1,true);
+  iVar1 = LUI_DataBindingWeapon_GetWeaponClass(localClientNum,true);
   return iVar1;
 }
 
@@ -2824,12 +2836,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_HasEnergyBullet__(void)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_HasEnergyBullet(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_HasEnergyBullet(LocalClientNum_t localClientNum)
 
 {
   WeaponDef *pWVar1;
   
-  pWVar1 = LUI_DataBindingWeapon_GetWeaponDef(param_1);
+  pWVar1 = LUI_DataBindingWeapon_GetWeaponDef(localClientNum);
   return pWVar1->bEnergyBullet;
 }
 
@@ -2875,18 +2887,18 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_HasAltMode__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_HasAltMode(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_HasAltMode(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  cg_t *pcVar2;
-  Weapon *pWVar3;
+  cg_t *cgameGlob;
+  Weapon *r_weapon;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pWVar3 = CG_GetWeaponForHud(pcVar2);
-  bVar1 = BG_HasUnderbarrelAmmo(pWVar3);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  r_weapon = CG_GetWeaponForHud(cgameGlob);
+  bVar1 = BG_HasUnderbarrelAmmo(r_weapon);
   if (bVar1) {
-    bVar1 = BG_UseLeftTriggerAltFireMode(pWVar3);
+    bVar1 = BG_UseLeftTriggerAltFireMode(r_weapon);
     if (!bVar1) {
       return true;
     }
@@ -2936,13 +2948,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_InAltMode__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_InAltMode(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_InAltMode(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = BG_UsingAlternate(&pcVar2->predictedPlayerState);
   return bVar1;
 }
@@ -2990,25 +3002,26 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AltModeActiveName__(voi
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_AltModeActiveName(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_AltModeActiveName
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   Weapon *pWVar3;
-  BgWeaponMap *pBVar4;
-  WeaponAttachment *pWVar5;
+  BgWeaponMap *weaponMap;
+  WeaponAttachment *pWVar4;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   pWVar3 = CG_GetWeaponForHud(pcVar2);
   bVar1 = BG_HasUnderbarrelAmmo(pWVar3);
   if ((bVar1) && (bVar1 = BG_UseLeftTriggerAltFireMode(pWVar3), !bVar1)) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
-    pBVar4 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar3 = BG_GetCurrentWeaponForPlayer(pBVar4,&pcVar2->predictedPlayerState);
-    pWVar5 = BG_GetUnderbarrelAttachment(pWVar3);
-    if ((pWVar5 != (WeaponAttachment *)0x0) && (pWVar5->szAltModeName != (char *)0x0)) {
-      Core_strcpy(param_3,param_2,pWVar5->szAltModeName);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    pWVar3 = BG_GetCurrentWeaponForPlayer(weaponMap,&pcVar2->predictedPlayerState);
+    pWVar4 = BG_GetUnderbarrelAttachment(pWVar3);
+    if ((pWVar4 != (WeaponAttachment *)0x0) && (pWVar4->szAltModeName != (char *)0x0)) {
+      Core_strcpy(outString,outStringSize,pWVar4->szAltModeName);
       return true;
     }
   }
@@ -3058,40 +3071,41 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AltModeInactiveName__(v
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_AltModeInactiveName(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_AltModeInactiveName
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   Weapon *pWVar3;
-  BgWeaponMap *pBVar4;
-  WeaponAttachment *pWVar5;
-  WeaponCompleteDef *pWVar6;
-  char *pcVar7;
+  BgWeaponMap *weaponMap;
+  WeaponAttachment *pWVar4;
+  WeaponCompleteDef *pWVar5;
+  char *src;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   pWVar3 = CG_GetWeaponForHud(pcVar2);
   bVar1 = BG_HasUnderbarrelAmmo(pWVar3);
   if ((!bVar1) || (bVar1 = BG_UseLeftTriggerAltFireMode(pWVar3), bVar1)) {
     return false;
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pBVar4 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-  pWVar3 = BG_GetCurrentWeaponForPlayer(pBVar4,&pcVar2->predictedPlayerState);
-  pWVar5 = BG_GetUnderbarrelAttachment(pWVar3);
-  if ((pWVar5 == (WeaponAttachment *)0x0) ||
-     (pcVar7 = pWVar5->szAltModeInactiveName, pcVar7 == (char *)0x0)) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+  pWVar3 = BG_GetCurrentWeaponForPlayer(weaponMap,&pcVar2->predictedPlayerState);
+  pWVar4 = BG_GetUnderbarrelAttachment(pWVar3);
+  if ((pWVar4 == (WeaponAttachment *)0x0) ||
+     (src = pWVar4->szAltModeInactiveName, src == (char *)0x0)) {
     bVar1 = BG_UsingAlternate(&pcVar2->predictedPlayerState);
-    pWVar6 = BG_WeaponCompleteDef(pWVar3,bVar1);
-    if (pWVar6 == (WeaponCompleteDef *)0x0) {
+    pWVar5 = BG_WeaponCompleteDef(pWVar3,bVar1);
+    if (pWVar5 == (WeaponCompleteDef *)0x0) {
       return false;
     }
-    pcVar7 = pWVar6->szAltModeInactiveName;
-    if (pcVar7 == (char *)0x0) {
+    src = pWVar5->szAltModeInactiveName;
+    if (src == (char *)0x0) {
       return false;
     }
   }
-  Core_strcpy(param_3,param_2,pcVar7);
+  Core_strcpy(outString,outStringSize,src);
   return true;
 }
 
@@ -3138,25 +3152,26 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AltModeIcon__(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_AltModeIcon(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_AltModeIcon
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   Weapon *pWVar3;
-  BgWeaponMap *pBVar4;
-  WeaponAttachment *pWVar5;
+  BgWeaponMap *weaponMap;
+  WeaponAttachment *pWVar4;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   pWVar3 = CG_GetWeaponForHud(pcVar2);
   bVar1 = BG_HasUnderbarrelAmmo(pWVar3);
   if ((bVar1) && (bVar1 = BG_UseLeftTriggerAltFireMode(pWVar3), !bVar1)) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
-    pBVar4 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar3 = BG_GetCurrentWeaponForPlayer(pBVar4,&pcVar2->predictedPlayerState);
-    pWVar5 = BG_GetUnderbarrelAttachment(pWVar3);
-    if ((pWVar5 != (WeaponAttachment *)0x0) && (pWVar5->altModeIcon != (GfxImage *)0x0)) {
-      Core_strcpy(param_3,param_2,pWVar5->altModeIcon->name);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    pWVar3 = BG_GetCurrentWeaponForPlayer(weaponMap,&pcVar2->predictedPlayerState);
+    pWVar4 = BG_GetUnderbarrelAttachment(pWVar3);
+    if ((pWVar4 != (WeaponAttachment *)0x0) && (pWVar4->altModeIcon != (GfxImage *)0x0)) {
+      Core_strcpy(outString,outStringSize,pWVar4->altModeIcon->name);
       return true;
     }
   }
@@ -3191,48 +3206,49 @@ s_LUI_DataBinding_Get_AltModeIcon(LocalClientNum_t param_1,ulong64 param_2,char 
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_DataBindingWeapon_GetAltModeFireType(LocalClientNum_t param_1,bool param_2)
+int __cdecl
+LUI_DataBindingWeapon_GetAltModeFireType(LocalClientNum_t localClientNum,bool isCurrentFireType)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  weapFireType_t wVar3;
-  cg_t *pcVar4;
-  Weapon *pWVar5;
-  BgWeaponMap *pBVar6;
+  playerState_s *ps;
+  bool bVar1;
+  weapFireType_t wVar2;
+  cg_t *pcVar3;
+  Weapon *pWVar4;
+  BgWeaponMap *weaponMap;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  pWVar5 = CG_GetWeaponForHud(pcVar4);
-  bVar2 = BG_HasUnderbarrelAmmo(pWVar5);
-  if (bVar2) {
-    bVar2 = BG_UseLeftTriggerAltFireMode(pWVar5);
-    if (!bVar2) {
-      pcVar4 = CG_GetLocalClientGlobals(param_1);
-      ppVar1 = &pcVar4->predictedPlayerState;
-      pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      pWVar5 = BG_GetCurrentWeaponForPlayer(pBVar6,ppVar1);
-      bVar2 = BG_UseLeftTriggerAltFireMode(pWVar5);
-      if (bVar2) {
-        if (ppVar1 != (playerState_s *)0x0) {
-          bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                  ::TestFlagInternal(&(pcVar4->predictedPlayerState).weapCommon.weapFlags,ACTIVE,
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  pWVar4 = CG_GetWeaponForHud(pcVar3);
+  bVar1 = BG_HasUnderbarrelAmmo(pWVar4);
+  if (bVar1) {
+    bVar1 = BG_UseLeftTriggerAltFireMode(pWVar4);
+    if (!bVar1) {
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+      ps = &pcVar3->predictedPlayerState;
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      pWVar4 = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+      bVar1 = BG_UseLeftTriggerAltFireMode(pWVar4);
+      if (bVar1) {
+        if (ps != (playerState_s *)0x0) {
+          bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                  ::TestFlagInternal(&(pcVar3->predictedPlayerState).weapCommon.weapFlags,ACTIVE,
                                      0x1d);
-          if (bVar2) {
-            bVar2 = true;
+          if (bVar1) {
+            bVar1 = true;
             goto LAB_1426116de;
           }
         }
-        bVar2 = false;
+        bVar1 = false;
       }
       else {
-        bVar2 = BG_UsingAlternate(ppVar1);
+        bVar1 = BG_UsingAlternate(ps);
       }
 LAB_1426116de:
-      if (!param_2) {
-        bVar2 = (bool)(bVar2 ^ 1);
+      if (!isCurrentFireType) {
+        bVar1 = (bool)(bVar1 ^ 1);
       }
-      wVar3 = BG_GetWeaponFireType(pWVar5,bVar2);
-      return wVar3;
+      wVar2 = BG_GetWeaponFireType(pWVar4,bVar1);
+      return wVar2;
     }
   }
   return -1;
@@ -3257,12 +3273,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AltModeFireType__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_AltModeFireType(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_AltModeFireType(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = LUI_DataBindingWeapon_GetAltModeFireType(param_1,true);
+  iVar1 = LUI_DataBindingWeapon_GetAltModeFireType(localClientNum,true);
   return iVar1;
 }
 
@@ -3285,12 +3301,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_NextAltModeFireType__(v
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_NextAltModeFireType(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_NextAltModeFireType(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = LUI_DataBindingWeapon_GetAltModeFireType(param_1,false);
+  iVar1 = LUI_DataBindingWeapon_GetAltModeFireType(localClientNum,false);
   return iVar1;
 }
 
@@ -3322,25 +3338,26 @@ int __cdecl s_LUI_DataBinding_Get_NextAltModeFireType(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_DataBindingWeapon_GetWeaponFireType(LocalClientNum_t param_1,bool param_2)
+int __cdecl
+LUI_DataBindingWeapon_GetWeaponFireType(LocalClientNum_t localClientNum,bool isAlternate)
 
 {
   bool bVar1;
   weapFireType_t wVar2;
   cg_t *pcVar3;
   Weapon *pWVar4;
-  BgWeaponMap *pBVar5;
+  BgWeaponMap *weaponMap;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   pWVar4 = CG_GetWeaponForHud(pcVar3);
   bVar1 = BG_HasUnderbarrelAmmo(pWVar4);
   if (bVar1) {
     bVar1 = BG_UseLeftTriggerAltFireMode(pWVar4);
     if (!bVar1) {
-      pcVar3 = CG_GetLocalClientGlobals(param_1);
-      pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      pWVar4 = BG_GetCurrentWeaponForPlayer(pBVar5,&pcVar3->predictedPlayerState);
-      wVar2 = BG_GetWeaponFireType(pWVar4,param_2);
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      pWVar4 = BG_GetCurrentWeaponForPlayer(weaponMap,&pcVar3->predictedPlayerState);
+      wVar2 = BG_GetWeaponFireType(pWVar4,isAlternate);
       return wVar2;
     }
   }
@@ -3367,12 +3384,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_DefaultWeaponFireType__
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_DefaultWeaponFireType(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_DefaultWeaponFireType(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = LUI_DataBindingWeapon_GetWeaponFireType(param_1,false);
+  iVar1 = LUI_DataBindingWeapon_GetWeaponFireType(localClientNum,false);
   return iVar1;
 }
 
@@ -3395,12 +3412,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AltWeaponFireType__(voi
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_AltWeaponFireType(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_AltWeaponFireType(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = LUI_DataBindingWeapon_GetWeaponFireType(param_1,true);
+  iVar1 = LUI_DataBindingWeapon_GetWeaponFireType(localClientNum,true);
   return iVar1;
 }
 
@@ -3424,7 +3441,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AltModeHoldProgress__(v
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_AltModeHoldProgress(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_AltModeHoldProgress(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -3443,7 +3460,7 @@ float __cdecl s_LUI_DataBinding_Get_AltModeHoldProgress(LocalClientNum_t param_1
   if (iVar1 == 0) {
     return 0.0;
   }
-  iVar3 = CL_Input_CycleWeapon_GetButtonHeldTime(param_1);
+  iVar3 = CL_Input_CycleWeapon_GetButtonHeldTime(localClientNum);
   fVar4 = I_fclamp((float)iVar3 / (float)iVar1,0.0,1.0);
   return fVar4;
 }
@@ -3490,12 +3507,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsLockedOn__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsLockedOn(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsLockedOn(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (bool)((byte)((uint)(pcVar1->predictedPlayerState).weapCommon.weapLockFlags >> 1) & 1);
 }
 
@@ -3541,12 +3558,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_SpreadPercent__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_SpreadPercent(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_SpreadPercent(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).weapCommon.aimSpreadScale * 0.003921569;
 }
 
@@ -3569,14 +3586,14 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ViewFov__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_ViewFov(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_ViewFov(LocalClientNum_t localClientNum)
 
 {
   undefined4 uVar1;
   ClientFov *pCVar2;
   ClientFov local_18 [2];
   
-  pCVar2 = CG_GetViewFovBySpace(local_18,param_1,CG_FovSpace_Scene,false);
+  pCVar2 = CG_GetViewFovBySpace(local_18,localClientNum,CG_FovSpace_Scene,false);
   uVar1 = pCVar2->finalFov;
   return (float)uVar1;
 }
@@ -3623,12 +3640,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ADSPercent__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_ADSPercent(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_ADSPercent(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).weapCommon.fWeaponPosFrac;
 }
 
@@ -3674,12 +3691,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_InADS__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_InADS(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_InADS(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return 0.0 < (pcVar1->predictedPlayerState).weapCommon.fWeaponPosFrac;
 }
 
@@ -3725,12 +3742,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_InFullADS__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_InFullADS(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_InFullADS(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return 1.0 <= (pcVar1->predictedPlayerState).weapCommon.fWeaponPosFrac;
 }
 
@@ -3778,35 +3795,36 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ZoomLevelWeights__(void
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_ZoomLevelWeights(LocalClientNum_t param_1,uchar param_2)
+float __cdecl s_LUI_DataBinding_Get_ZoomLevelWeights(LocalClientNum_t localClientNum,uchar param)
 
 {
-  playerState_s *ppVar1;
-  BgWeaponMap *pBVar2;
-  bool bVar3;
-  cg_t *pcVar4;
-  Weapon *pWVar5;
-  float fVar6;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  bool isAlternate;
+  cg_t *pcVar1;
+  Weapon *weapon;
+  float adsZoomLevelFraction;
   undefined1 auStackY_58 [32];
   float local_28 [4];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar4->predictedPlayerState;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar1->predictedPlayerState;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar2 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  pWVar5 = BG_GetCurrentWeaponForPlayer(pBVar2,ppVar1);
-  bVar3 = CG_GetUsingAltForHud(ppVar1);
-  fVar6 = BG_GetADSZoomLevelFraction
-                    (pBVar2,ppVar1,pWVar5,bVar3,
-                     (pcVar4->predictedPlayerState).serverTimeInterpolated);
-  BG_GetADSZoomLevelWeights(fVar6,local_28);
-  return local_28[param_2];
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+  isAlternate = CG_GetUsingAltForHud(ps);
+  adsZoomLevelFraction =
+       BG_GetADSZoomLevelFraction
+                 (weaponMap,ps,weapon,isAlternate,
+                  (pcVar1->predictedPlayerState).serverTimeInterpolated);
+  BG_GetADSZoomLevelWeights(adsZoomLevelFraction,local_28);
+  return local_28[param];
 }
 
 
@@ -3852,14 +3870,14 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_InWorldAttachmentsAlpha
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_InWorldAttachmentsAlpha(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_InWorldAttachmentsAlpha(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   cg_t *pcVar3;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   fVar1 = (pcVar3->refdef).blurRadius;
   if (0.0 < fVar1) {
     auVar2 = vminss_avx(ZEXT416((uint)(1.0 / fVar1)),SUB6416(ZEXT464(0x3f800000),0));
@@ -3910,16 +3928,16 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_LootIndex__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_LootIndex(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_LootIndex(LocalClientNum_t localClientNum)
 
 {
-  cg_t *pcVar1;
-  Weapon *pWVar2;
+  cg_t *cgameGlob;
+  Weapon *pWVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pWVar2 = CG_GetWeaponForHud(pcVar1);
-  if (pWVar2->weaponLootId != 0) {
-    return pWVar2->weaponLootId - 1;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pWVar1 = CG_GetWeaponForHud(cgameGlob);
+  if (pWVar1->weaponLootId != 0) {
+    return pWVar1->weaponLootId - 1;
   }
   return -1;
 }
@@ -3966,21 +3984,21 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_EnemyNameplateRange__(v
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_EnemyNameplateRange(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_EnemyNameplateRange(LocalClientNum_t localClientNum)
 
 {
-  bool bVar1;
-  cg_t *pcVar2;
-  cg_t *pcVar3;
-  Weapon *pWVar4;
-  float fVar5;
+  bool isAlternate;
+  cg_t *cgameGlob;
+  cg_t *pcVar1;
+  Weapon *r_weapon;
+  float fVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  pWVar4 = CG_GetWeaponForHud(pcVar2);
-  bVar1 = CG_GetUsingAltForHud(&pcVar3->predictedPlayerState);
-  fVar5 = BG_GetEnemyCrossHairRange(pWVar4,bVar1);
-  return fVar5;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  r_weapon = CG_GetWeaponForHud(cgameGlob);
+  isAlternate = CG_GetUsingAltForHud(&pcVar1->predictedPlayerState);
+  fVar2 = BG_GetEnemyCrossHairRange(r_weapon,isAlternate);
+  return fVar2;
 }
 
 
@@ -4025,13 +4043,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsAimingAtEnemy__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsAimingAtEnemy(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsAimingAtEnemy(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
           ::TestFlagInternal(&(pcVar2->predictedPlayerState).weapCommon.weapFlags,ACTIVE,4);
   return bVar1;
@@ -4079,13 +4097,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsAimingAtFriendly__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsAimingAtFriendly(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsAimingAtFriendly(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
           ::TestFlagInternal(&(pcVar2->predictedPlayerState).weapCommon.weapFlags,ACTIVE,3);
   return bVar1;
@@ -4133,20 +4151,20 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ScopeVariation__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ScopeVariation(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ScopeVariation(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   Weapon *pWVar2;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
   pWVar2 = BG_GetCurrentWeaponForPlayer
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
+                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
                       &pcVar1->predictedPlayerState);
   return (int)pWVar2->scopeVariation;
 }
@@ -4193,25 +4211,25 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ScopeIndex__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ScopeIndex(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ScopeIndex(LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
   cg_t *pcVar2;
-  Weapon *pWVar3;
+  Weapon *weapon;
   AttachmentSlot local_res8 [2];
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar3 = BG_GetCurrentWeaponForPlayer
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
+  weapon = BG_GetCurrentWeaponForPlayer
+                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
                       &pcVar2->predictedPlayerState);
   local_res8[0] = ATT_SLOT_SCOPE;
-  uVar1 = BG_Weapon_GetPrimaryAttachmentIndex(pWVar3,local_res8);
+  uVar1 = BG_Weapon_GetPrimaryAttachmentIndex(weapon,local_res8);
   return uVar1 - 1;
 }
 
@@ -4236,7 +4254,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_CrosshairColor__(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_CrosshairColor(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_CrosshairColor(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -4247,7 +4265,7 @@ int __cdecl s_LUI_DataBinding_Get_CrosshairColor(LocalClientNum_t param_1)
   ulonglong uStack_18;
   
   uStack_18 = __security_cookie ^ (ulonglong)auStack_48;
-  CG_CalcCrosshairColor(param_1,1.0,&vStack_28);
+  CG_CalcCrosshairColor(localClientNum,1.0,&vStack_28);
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
   auVar3 = vroundss_avx(auVar3,ZEXT416((uint)(vStack_28.v[0] * 255.0)),1);
@@ -4301,7 +4319,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_CrosshairAlpha__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_CrosshairAlpha(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_CrosshairAlpha(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -4309,10 +4327,10 @@ float __cdecl s_LUI_DataBinding_Get_CrosshairAlpha(LocalClientNum_t param_1)
   bool bVar3;
   weapType_t wVar4;
   cg_t *pcVar5;
-  Weapon *pWVar6;
-  cg_t *pcVar7;
-  float fVar8;
-  float fVar9;
+  Weapon *r_weapon;
+  cg_t *cgameGlob;
+  float adsAlpha;
+  float alpha;
   undefined1 auStackY_a8 [32];
   bool abStack_68 [4];
   float fStack_64;
@@ -4321,7 +4339,7 @@ float __cdecl s_LUI_DataBinding_Get_CrosshairAlpha(LocalClientNum_t param_1)
   ulonglong uStack_40;
   
   uStack_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  bVar2 = CG_DrawReticles_ShouldDrawCrosshair(param_1);
+  bVar2 = CG_DrawReticles_ShouldDrawCrosshair(localClientNum);
   pdVar1 = DCONST_DVARBOOL_lui_footage_capture_enabled;
   if (bVar2) {
     if (DCONST_DVARBOOL_lui_footage_capture_enabled == (dvar_t *)0x0) {
@@ -4331,30 +4349,30 @@ float __cdecl s_LUI_DataBinding_Get_CrosshairAlpha(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_lui_footage_capture_enabled);
     if (((pdVar1->current).enabled == false) &&
-       (abStack_68[0] = CG_WeaponInspect_IsUIHidden(param_1), !abStack_68[0])) {
-      pcVar5 = CG_GetLocalClientGlobals(param_1);
-      pWVar6 = CG_GetReticleWeapon(param_1,abStack_68);
+       (abStack_68[0] = CG_WeaponInspect_IsUIHidden(localClientNum), !abStack_68[0])) {
+      pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+      r_weapon = CG_GetReticleWeapon(localClientNum,abStack_68);
       bVar2 = abStack_68[0];
-      pcVar7 = CG_GetLocalClientGlobals(param_1);
-      bVar3 = CG_GetWeapReticleZoom(pcVar7,&fStack_64);
-      fVar8 = 1.0;
-      fVar9 = fVar8;
-      if ((bVar3) && ((fVar9 = 1.0 - fStack_64, fVar9 < 0.0 || (1.0 < fVar9)))) {
+      cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+      bVar3 = CG_GetWeapReticleZoom(cgameGlob,&fStack_64);
+      adsAlpha = 1.0;
+      alpha = adsAlpha;
+      if ((bVar3) && ((alpha = 1.0 - fStack_64, alpha < 0.0 || (1.0 < alpha)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x179
                            ,ASSERT_TYPE_SANITY,
                            "( ( *crossHairAlpha >= 0 && *crossHairAlpha <= 1 ) )",
                            "( *crossHairAlpha ) = %g");
       }
-      wVar4 = BG_GetWeaponType(pWVar6,bVar2);
+      wVar4 = BG_GetWeaponType(r_weapon,bVar2);
       if ((((wVar4 == WEAPTYPE_BULLET) ||
-           (wVar4 = BG_GetWeaponType(pWVar6,bVar2), wVar4 == WEAPTYPE_PROJECTILE)) &&
-          (bVar3 = BG_IsAimDownSight(pWVar6,bVar2), bVar3)) &&
-         (bVar3 = BG_ADSShouldShowCrosshair(pWVar6,bVar2), !bVar3)) {
-        fVar8 = CG_CalcADSTransitionBlend(pcVar7,pWVar6,bVar2);
+           (wVar4 = BG_GetWeaponType(r_weapon,bVar2), wVar4 == WEAPTYPE_PROJECTILE)) &&
+          (bVar3 = BG_IsAimDownSight(r_weapon,bVar2), bVar3)) &&
+         (bVar3 = BG_ADSShouldShowCrosshair(r_weapon,bVar2), !bVar3)) {
+        adsAlpha = CG_CalcADSTransitionBlend(cgameGlob,r_weapon,bVar2);
       }
-      CG_CalcCrosshairColor(param_1,fVar9,&vStack_60);
-      CG_CalcReticleColor(&vStack_60,fVar9,fVar8,
+      CG_CalcCrosshairColor(localClientNum,alpha,&vStack_60);
+      CG_CalcReticleColor(&vStack_60,alpha,adsAlpha,
                           (pcVar5->predictedPlayerState).weapCommon.aimSpreadScale,&vStack_50);
       return vStack_50.v[3];
     }
@@ -4404,19 +4422,19 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_CrosshairRadius__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_CrosshairRadius(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_CrosshairRadius(LocalClientNum_t localClientNum)
 
 {
-  cg_t *pcVar1;
-  Weapon *pWVar2;
-  float fVar3;
+  cg_t *cgameGlob;
+  Weapon *weapon;
+  float fVar1;
   bool abStackX_10 [24];
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
   abStackX_10[0] = false;
-  pWVar2 = CG_GetReticleWeapon(param_1,abStackX_10);
-  fVar3 = CG_CalcReticleSpreadRadius(pcVar1,pWVar2,abStackX_10[0]);
-  return fVar3 * 2.25;
+  weapon = CG_GetReticleWeapon(localClientNum,abStackX_10);
+  fVar1 = CG_CalcReticleSpreadRadius(cgameGlob,weapon,abStackX_10[0]);
+  return fVar1 * 2.25;
 }
 
 
@@ -4462,32 +4480,33 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_CrosshairWidget__(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_CrosshairWidget(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_CrosshairWidget
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   bool bVar1;
   cg_t *pcVar2;
-  CgHandler *pCVar3;
-  char *pcVar4;
-  Weapon *pWVar5;
+  CgHandler *handler;
+  char *src;
+  Weapon *r_weapon;
   bool local_res20 [8];
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pCVar3 = CgHandler::getHandler(param_1);
-  bVar1 = BG_ShouldHandleThirdPersonVehicleCamera(&pcVar2->predictedPlayerState,(BgHandler *)pCVar3)
-  ;
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  handler = CgHandler::getHandler(localClientNum);
+  bVar1 = BG_ShouldHandleThirdPersonVehicleCamera
+                    (&pcVar2->predictedPlayerState,(BgHandler *)handler);
   if (bVar1) {
-    pcVar4 = CG_Vehicle_GetCrosshairWidget(param_1);
+    src = CG_Vehicle_GetCrosshairWidget(localClientNum);
   }
   else {
-    pWVar5 = CG_GetReticleWeapon(param_1,local_res20);
-    pcVar4 = BG_GetLUICrosshairWidget(pWVar5,local_res20[0]);
+    r_weapon = CG_GetReticleWeapon(localClientNum,local_res20);
+    src = BG_GetLUICrosshairWidget(r_weapon,local_res20[0]);
   }
-  if (pcVar4 == (char *)0x0) {
-    *param_3 = '\0';
+  if (src == (char *)0x0) {
+    *outString = '\0';
   }
   else {
-    Core_strcpy(param_3,param_2,pcVar4);
+    Core_strcpy(outString,outStringSize,src);
   }
   return true;
 }
@@ -4536,7 +4555,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_HipfireCrosshairVisible
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_HipfireCrosshairVisible(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_HipfireCrosshairVisible(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -4544,74 +4563,74 @@ bool __cdecl s_LUI_DataBinding_Get_HipfireCrosshairVisible(LocalClientNum_t para
   bool bVar3;
   int iVar4;
   weapType_t wVar5;
-  cg_t *pcVar6;
-  CgDrawSystem *pCVar7;
-  Weapon *pWVar8;
-  BgWeaponMap *pBVar9;
-  float fVar10;
-  float fVar11;
+  cg_t *cgameGlob;
+  CgDrawSystem *pCVar6;
+  Weapon *r_weapon;
+  BgWeaponMap *weaponMap;
+  float fVar7;
+  float fVar8;
   float afStackX_10 [2];
   bool abStackX_18 [16];
   
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  pCVar7 = CgDrawSystem::GetDrawSystem(param_1);
-  if ((pcVar6->renderingThirdPerson == 0) ||
-     ((pcVar6->predictedPlayerState).vehicleState.entity != 0x7ff)) {
-    if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pCVar6 = CgDrawSystem::GetDrawSystem(localClientNum);
+  if ((cgameGlob->renderingThirdPerson == 0) ||
+     ((cgameGlob->predictedPlayerState).vehicleState.entity != 0x7ff)) {
+    if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                          ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
     }
     bVar1 = BG_IsThirdPersonMode
-                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
-                       &pcVar6->predictedPlayerState);
+                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                       &cgameGlob->predictedPlayerState);
     if ((((!bVar1) ||
-         (bVar1 = CG_GameInterface_ThirdPersonCrosshairForceDraw(&pcVar6->predictedPlayerState),
-         bVar1)) && (iVar4 = (**(code **)(pCVar7->_padding_ + 0x28))(pCVar7), iVar4 != 0)) &&
-       ((((cVar2 = (**(code **)(pCVar7->_padding_ + 0x30))(pCVar7), cVar2 != '\0' &&
+         (bVar1 = CG_GameInterface_ThirdPersonCrosshairForceDraw(&cgameGlob->predictedPlayerState),
+         bVar1)) && (iVar4 = (**(code **)(pCVar6->_padding_ + 0x28))(pCVar6), iVar4 != 0)) &&
+       ((((cVar2 = (**(code **)(pCVar6->_padding_ + 0x30))(pCVar6), cVar2 != '\0' &&
           ((bVar1 = Com_GameMode_SupportsFeature(HUD_DISABLE_WITH_EMP), !bVar1 ||
-           (bVar1 = CG_View_IsEMPJammed(param_1), !bVar1)))) &&
-         (bVar1 = CG_View_IsUAVJammed(param_1), !bVar1)) &&
-        (((iVar4 = (**(code **)(*(longlong *)pcVar6 + 8))(pcVar6), iVar4 == 0 &&
-          (bVar1 = BG_IsTurretActive(&pcVar6->predictedPlayerState), !bVar1)) &&
-         ((bVar1 = BG_IsVehicleActive(&pcVar6->predictedPlayerState), !bVar1 &&
-          ((iVar4 = CG_GetFlashbangedRemainingTime(param_1), iVar4 == 0 &&
+           (bVar1 = CG_View_IsEMPJammed(localClientNum), !bVar1)))) &&
+         (bVar1 = CG_View_IsUAVJammed(localClientNum), !bVar1)) &&
+        (((iVar4 = (**(code **)(*(longlong *)cgameGlob + 8))(cgameGlob), iVar4 == 0 &&
+          (bVar1 = BG_IsTurretActive(&cgameGlob->predictedPlayerState), !bVar1)) &&
+         ((bVar1 = BG_IsVehicleActive(&cgameGlob->predictedPlayerState), !bVar1 &&
+          ((iVar4 = CG_GetFlashbangedRemainingTime(localClientNum), iVar4 == 0 &&
            (CG_GetOmnvar_BooleanByName
-                      (param_1,"ui_realism_hud",abStackX_18,(OmnvarDef **)0x0,(OmnvarData **)0x0),
-           abStackX_18[0] == false)))))))))) {
+                      (localClientNum,"ui_realism_hud",abStackX_18,(OmnvarDef **)0x0,
+                       (OmnvarData **)0x0), abStackX_18[0] == false)))))))))) {
       afStackX_10[0] = (float)((uint)afStackX_10[0] & 0xffffff00);
-      pWVar8 = CG_GetReticleWeapon(param_1,(bool *)afStackX_10);
-      if (pWVar8->weaponIdx != 0) {
-        pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        bVar1 = BG_Offhand_IsPlayingGrenadeGesture(pBVar9,&pcVar6->predictedPlayerState);
+      r_weapon = CG_GetReticleWeapon(localClientNum,(bool *)afStackX_10);
+      if (r_weapon->weaponIdx != 0) {
+        weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+        bVar1 = BG_Offhand_IsPlayingGrenadeGesture(weaponMap,&cgameGlob->predictedPlayerState);
         if ((((!bVar1) ||
              (bVar1 = BG_Offhand_GrenadeGestureInterruptable
-                                (pBVar9,&pcVar6->predictedPlayerState,pcVar6->time), bVar1)) &&
-            (bVar1 = BG_Ladder_HideCrosshair(&pcVar6->predictedPlayerState), !bVar1)) &&
-           (((bVar1 = BG_Skydive_IsSkydiving(&pcVar6->predictedPlayerState), !bVar1 &&
-             (bVar1 = BG_Skydive_IsParachuting(&pcVar6->predictedPlayerState), !bVar1)) &&
-            (bVar1 = BG_Gesture_ShouldHideReticle(&pcVar6->predictedPlayerState), !bVar1)))) {
+                                (weaponMap,&cgameGlob->predictedPlayerState,cgameGlob->time), bVar1)
+             ) && (bVar1 = BG_Ladder_HideCrosshair(&cgameGlob->predictedPlayerState), !bVar1)) &&
+           (((bVar1 = BG_Skydive_IsSkydiving(&cgameGlob->predictedPlayerState), !bVar1 &&
+             (bVar1 = BG_Skydive_IsParachuting(&cgameGlob->predictedPlayerState), !bVar1)) &&
+            (bVar1 = BG_Gesture_ShouldHideReticle(&cgameGlob->predictedPlayerState), !bVar1)))) {
           bVar1 = afStackX_10[0]._0_1_;
-          fVar10 = (pcVar6->predictedPlayerState).weapCommon.fWeaponPosFrac;
-          bVar3 = BG_ADSShouldShowCrosshair(pWVar8,afStackX_10[0]._0_1_);
-          fVar11 = 1.0;
-          if (((bVar3) || (fVar10 != 1.0)) &&
-             (bVar3 = AllowedToDrawCrosshair(param_1,&pcVar6->predictedPlayerState), bVar3)) {
-            bVar3 = CG_GetWeapReticleZoom(pcVar6,afStackX_10);
+          fVar7 = (cgameGlob->predictedPlayerState).weapCommon.fWeaponPosFrac;
+          bVar3 = BG_ADSShouldShowCrosshair(r_weapon,afStackX_10[0]._0_1_);
+          fVar8 = 1.0;
+          if (((bVar3) || (fVar7 != 1.0)) &&
+             (bVar3 = AllowedToDrawCrosshair(localClientNum,&cgameGlob->predictedPlayerState), bVar3
+             )) {
+            bVar3 = CG_GetWeapReticleZoom(cgameGlob,afStackX_10);
             if (bVar3) {
-              fVar11 = fVar11 - afStackX_10[0];
+              fVar8 = fVar8 - afStackX_10[0];
             }
-            wVar5 = BG_GetWeaponType(pWVar8,bVar1);
+            wVar5 = BG_GetWeaponType(r_weapon,bVar1);
             if ((((wVar5 == WEAPTYPE_BULLET) ||
-                 (wVar5 = BG_GetWeaponType(pWVar8,bVar1), wVar5 == WEAPTYPE_PROJECTILE)) &&
-                (bVar3 = BG_IsAimDownSight(pWVar8,bVar1), bVar3)) &&
-               (bVar3 = BG_ADSShouldShowCrosshair(pWVar8,bVar1), !bVar3)) {
-              fVar10 = CG_CalcADSTransitionBlend(pcVar6,pWVar8,bVar1);
-              fVar11 = fVar11 * fVar10;
+                 (wVar5 = BG_GetWeaponType(r_weapon,bVar1), wVar5 == WEAPTYPE_PROJECTILE)) &&
+                (bVar3 = BG_IsAimDownSight(r_weapon,bVar1), bVar3)) &&
+               (bVar3 = BG_ADSShouldShowCrosshair(r_weapon,bVar1), !bVar3)) {
+              fVar7 = CG_CalcADSTransitionBlend(cgameGlob,r_weapon,bVar1);
+              fVar8 = fVar8 * fVar7;
             }
-            fVar10 = Dvar_GetFloat_Internal_DebugName(DVARFLT_cg_crosshairAlpha,"cg_crosshairAlpha")
-            ;
-            if (0.01 <= fVar10 * fVar11) {
+            fVar7 = Dvar_GetFloat_Internal_DebugName(DVARFLT_cg_crosshairAlpha,"cg_crosshairAlpha");
+            if (0.01 <= fVar7 * fVar8) {
               return true;
             }
           }
@@ -4650,65 +4669,65 @@ bool __cdecl s_LUI_DataBinding_Get_HipfireCrosshairVisible(LocalClientNum_t para
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl LUI_DataBindingWeapon_IsReticleVisible(LocalClientNum_t param_1,bool param_2)
+bool __cdecl LUI_DataBindingWeapon_IsReticleVisible(LocalClientNum_t localClientNum,bool isPrimary)
 
 {
-  playerState_s *ppVar1;
-  CgWeaponMap **ppCVar2;
-  BgWeaponMap *pBVar3;
+  playerState_s *ps;
+  CgWeaponMap **ppCVar1;
+  BgWeaponMap *weaponMap;
+  bool bVar2;
+  bool bVar3;
+  bool isAlternate;
   bool bVar4;
-  bool bVar5;
-  bool bVar6;
-  bool bVar7;
-  int iVar8;
-  int iVar9;
-  cg_t *pcVar10;
-  cg_t *pcVar11;
-  Weapon *pWVar12;
+  int iVar5;
+  int iVar6;
+  cg_t *pcVar7;
+  cg_t *pcVar8;
+  Weapon *r_weapon;
   
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  pcVar11 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar11->predictedPlayerState;
-  ppCVar2 = CgWeaponMap::ms_instance + (int)param_1;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar8->predictedPlayerState;
+  ppCVar1 = CgWeaponMap::ms_instance + (int)localClientNum;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar3 = (BgWeaponMap *)*ppCVar2;
-  pWVar12 = BG_GetCurrentWeaponForPlayer(pBVar3,ppVar1);
-  iVar8 = (pcVar11->predictedPlayerState).weapState[0].weaponState;
-  if (*ppCVar2 == (CgWeaponMap *)0x0) {
+  weaponMap = (BgWeaponMap *)*ppCVar1;
+  r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+  iVar5 = (pcVar8->predictedPlayerState).weapState[0].weaponState;
+  if (*ppCVar1 == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  bVar5 = BG_IsThirdPersonMode((BgWeaponMap *)*ppCVar2,ppVar1);
-  if ((bVar5) || (pcVar10->renderingThirdPerson != 0)) {
-    bVar5 = true;
+  bVar3 = BG_IsThirdPersonMode((BgWeaponMap *)*ppCVar1,ps);
+  if ((bVar3) || (pcVar7->renderingThirdPerson != 0)) {
+    bVar3 = true;
   }
   else {
-    bVar5 = false;
+    bVar3 = false;
   }
-  if ((iVar8 - 9U < 2) || (iVar8 - 2U < 2)) {
-    bVar4 = true;
+  if ((iVar5 - 9U < 2) || (iVar5 - 2U < 2)) {
+    bVar2 = true;
   }
   else {
-    bVar4 = false;
+    bVar2 = false;
   }
-  iVar8 = BG_PlayerDualWieldingWeapon(pBVar3,ppVar1,pWVar12);
-  iVar9 = CG_GetFlashbangedRemainingTime(param_1);
-  bVar6 = BG_UsingAlternate(ppVar1);
-  bVar7 = BG_CanHybridToggle(ppVar1,pWVar12,bVar6);
-  if (param_2) {
-    if ((!bVar7) && (bVar6)) {
+  iVar5 = BG_PlayerDualWieldingWeapon(weaponMap,ps,r_weapon);
+  iVar6 = CG_GetFlashbangedRemainingTime(localClientNum);
+  isAlternate = BG_UsingAlternate(ps);
+  bVar4 = BG_CanHybridToggle(ps,r_weapon,isAlternate);
+  if (isPrimary) {
+    if ((!bVar4) && (isAlternate)) {
       return false;
     }
   }
-  else if ((!bVar7) && (!bVar6)) {
+  else if ((!bVar4) && (!isAlternate)) {
     return false;
   }
-  if ((((!bVar4) && (!bVar5)) && (iVar8 != 1)) && (iVar9 < 1)) {
+  if ((((!bVar2) && (!bVar3)) && (iVar5 != 1)) && (iVar6 < 1)) {
     return true;
   }
   return false;
@@ -4734,12 +4753,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsPrimaryReticleVisible
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsPrimaryReticleVisible(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsPrimaryReticleVisible(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = LUI_DataBindingWeapon_IsReticleVisible(param_1,true);
+  bVar1 = LUI_DataBindingWeapon_IsReticleVisible(localClientNum,true);
   return bVar1;
 }
 
@@ -4762,12 +4781,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsAltReticleVisible__(v
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsAltReticleVisible(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsAltReticleVisible(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = LUI_DataBindingWeapon_IsReticleVisible(param_1,false);
+  bVar1 = LUI_DataBindingWeapon_IsReticleVisible(localClientNum,false);
   return bVar1;
 }
 
@@ -4814,51 +4833,51 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AreWidgetsOnWeaponVisib
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_AreWidgetsOnWeaponVisible(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_AreWidgetsOnWeaponVisible(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  CgWeaponMap **ppCVar2;
-  int iVar3;
-  BgWeaponMap *pBVar4;
-  bool bVar5;
-  int iVar6;
-  cg_t *pcVar7;
-  cg_t *pcVar8;
-  Weapon *pWVar9;
+  playerState_s *ps;
+  CgWeaponMap **ppCVar1;
+  int iVar2;
+  BgWeaponMap *weaponMap;
+  bool bVar3;
+  int iVar4;
+  cg_t *pcVar5;
+  cg_t *pcVar6;
+  Weapon *r_weapon;
   
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar8->predictedPlayerState;
-  ppCVar2 = CgWeaponMap::ms_instance + (int)param_1;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar6->predictedPlayerState;
+  ppCVar1 = CgWeaponMap::ms_instance + (int)localClientNum;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar4 = (BgWeaponMap *)*ppCVar2;
-  pWVar9 = BG_GetCurrentWeaponForPlayer(pBVar4,ppVar1);
-  iVar3 = (pcVar8->predictedPlayerState).weapState[0].weaponState;
-  if (*ppCVar2 == (CgWeaponMap *)0x0) {
+  weaponMap = (BgWeaponMap *)*ppCVar1;
+  r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+  iVar2 = (pcVar6->predictedPlayerState).weapState[0].weaponState;
+  if (*ppCVar1 == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  bVar5 = BG_IsThirdPersonMode((BgWeaponMap *)*ppCVar2,ppVar1);
-  if ((bVar5) || (pcVar7->renderingThirdPerson != 0)) {
-    bVar5 = true;
+  bVar3 = BG_IsThirdPersonMode((BgWeaponMap *)*ppCVar1,ps);
+  if ((bVar3) || (pcVar5->renderingThirdPerson != 0)) {
+    bVar3 = true;
   }
   else {
-    bVar5 = false;
+    bVar3 = false;
   }
-  iVar6 = BG_PlayerDualWieldingWeapon(pBVar4,ppVar1,pWVar9);
-  if ((((iVar3 - 7U < 6) || (iVar3 == 0x32)) || (bVar5)) || (iVar6 == 1)) {
-    bVar5 = false;
+  iVar4 = BG_PlayerDualWieldingWeapon(weaponMap,ps,r_weapon);
+  if ((((iVar2 - 7U < 6) || (iVar2 == 0x32)) || (bVar3)) || (iVar4 == 1)) {
+    bVar3 = false;
   }
   else {
-    bVar5 = true;
+    bVar3 = true;
   }
-  return bVar5;
+  return bVar3;
 }
 
 
@@ -4903,12 +4922,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_GunAnglesX__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_GunAnglesX(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_GunAnglesX(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->gunAngles).v[0];
 }
 
@@ -4954,12 +4973,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_GunAnglesY__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_GunAnglesY(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_GunAnglesY(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->gunAngles).v[1];
 }
 
@@ -5005,12 +5024,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_GunAnglesZ__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_GunAnglesZ(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_GunAnglesZ(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->gunAngles).v[2];
 }
 
@@ -5057,33 +5076,33 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_HybridScopeState__(void
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_HybridScopeState(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_HybridScopeState(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  BgWeaponMap *pBVar2;
-  undefined1 uVar3;
-  int iVar4;
-  cg_t *pcVar5;
-  Weapon *pWVar6;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  undefined1 uVar1;
+  int iVar2;
+  cg_t *pcVar3;
+  Weapon *r_weapon;
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar5->predictedPlayerState;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar3->predictedPlayerState;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar2 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  pWVar6 = BG_GetCurrentWeaponForPlayer(pBVar2,ppVar1);
-  if (pBVar2 != (BgWeaponMap *)0x0) {
-    if (ppVar1 != (playerState_s *)0x0) {
-      iVar4 = BG_GetEquippedWeaponIndex(pBVar2,ppVar1,pWVar6);
-      uVar3 = DAT_00000009;
-      if (-1 < iVar4) {
-        uVar3 = ppVar1->weapEquippedData[iVar4].hybridScope;
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+  if (weaponMap != (BgWeaponMap *)0x0) {
+    if (ps != (playerState_s *)0x0) {
+      iVar2 = BG_GetEquippedWeaponIndex(weaponMap,ps,r_weapon);
+      uVar1 = DAT_00000009;
+      if (-1 < iVar2) {
+        uVar1 = ps->weapEquippedData[iVar2].hybridScope;
       }
-      return (bool)uVar3;
+      return (bool)uVar1;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x428,
@@ -5136,24 +5155,24 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_BinocularsADS__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_BinocularsADS(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_BinocularsADS(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
-  BgWeaponMap *pBVar3;
-  Weapon *pWVar4;
-  WeaponDef *pWVar5;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  WeaponDef *pWVar3;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = BG_IsUsingOffhandGestureWeaponADSActive(&pcVar2->predictedPlayerState);
   if (!bVar1) {
     return false;
   }
-  pBVar3 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-  pWVar4 = BG_GetOffhandGestureWeapon(pBVar3,&pcVar2->predictedPlayerState);
-  pWVar5 = BG_WeaponDef(pWVar4,false);
-  return pWVar5->overlayInterface == WEAPOVERLAYINTERFACE_BINOCULARS;
+  weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+  r_weapon = BG_GetOffhandGestureWeapon(weaponMap,&pcVar2->predictedPlayerState);
+  pWVar3 = BG_WeaponDef(r_weapon,false);
+  return pWVar3->overlayInterface == WEAPOVERLAYINTERFACE_BINOCULARS;
 }
 
 
@@ -5175,12 +5194,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_BinocularsZoomLevel__(v
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_BinocularsZoomLevel(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_BinocularsZoomLevel(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = CG_BinocularsGetZoomLevel(param_1);
+  iVar1 = CG_BinocularsGetZoomLevel(localClientNum);
   return iVar1 != 0;
 }
 
@@ -5227,7 +5246,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_BinocularsThermalEnable
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_BinocularsThermalEnabled(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_BinocularsThermalEnabled(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -5236,15 +5255,15 @@ bool __cdecl s_LUI_DataBinding_Get_BinocularsThermalEnabled(LocalClientNum_t par
   Weapon *pWVar4;
   WeaponDef *pWVar5;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = BG_IsUsingOffhandGestureWeaponADSActive(&pcVar2->predictedPlayerState);
   if (bVar1) {
-    pBVar3 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+    pBVar3 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
     pWVar4 = BG_GetOffhandGestureWeapon(pBVar3,&pcVar2->predictedPlayerState);
     pWVar5 = BG_WeaponDef(pWVar4,false);
     if (pWVar5->overlayInterface == WEAPOVERLAYINTERFACE_BINOCULARS) {
-      pcVar2 = CG_GetLocalClientGlobals(param_1);
-      pBVar3 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+      pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+      pBVar3 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
       pWVar4 = BG_GetOffhandGestureWeapon(pBVar3,&pcVar2->predictedPlayerState);
       bVar1 = BG_IsThermalEnabled(pBVar3,pWVar4,&pcVar2->predictedPlayerState);
       return bVar1;
@@ -5298,19 +5317,19 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_WeaponInspectOnAltToggl
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_WeaponInspectOnAltToggle(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_WeaponInspectOnAltToggle(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
   cg_t *pcVar4;
-  BgWeaponMap *pBVar5;
-  Weapon *pWVar6;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
   
   bVar3 = Com_GameMode_SupportsFeature(WEAPON_INSPECT);
   if ((bVar3) &&
-     (bVar3 = CL_Input_IsGamepadEnabled(param_1),
+     (bVar3 = CL_Input_IsGamepadEnabled(localClientNum),
      pdVar1 = DVARBOOL_killswitch_weapon_inspect_enabled, bVar3)) {
     if (DVARBOOL_killswitch_weapon_inspect_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5328,11 +5347,11 @@ bool __cdecl s_LUI_DataBinding_Get_WeaponInspectOnAltToggle(LocalClientNum_t par
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_weapon_inspect_on_alt_switch_hold_enabled);
       if ((pdVar2->current).enabled != false) {
-        pcVar4 = CG_GetLocalClientGlobals(param_1);
-        pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        pWVar6 = BG_GetCurrentWeaponForPlayer(pBVar5,&pcVar4->predictedPlayerState);
+        pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+        weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+        r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,&pcVar4->predictedPlayerState);
         bVar3 = BG_UsingAlternate(&pcVar4->predictedPlayerState);
-        bVar3 = BG_GetWeaponInspectEnabled(pWVar6,bVar3);
+        bVar3 = BG_GetWeaponInspectEnabled(r_weapon,bVar3);
         if (bVar3) {
           return true;
         }
@@ -5371,7 +5390,7 @@ bool __cdecl s_LUI_DataBinding_Get_WeaponInspectOnAltToggle(LocalClientNum_t par
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_Weapon_FrameUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_Weapon_FrameUpdate(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -5394,77 +5413,77 @@ void __cdecl LUI_DataBinding_Weapon_FrameUpdate(LocalClientNum_t param_1)
   Weapon *_Buf2;
   
   Sys_ProfBeginNamedEvent(0xff808080,"LUI_DataBinding_Weapon_FrameUpdate");
-  pcVar15 = CG_GetLocalClientGlobals(param_1);
+  pcVar15 = CG_GetLocalClientGlobals(localClientNum);
   bVar11 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
            ::TestFlagInternal(&(pcVar15->predictedPlayerState).weapCommon.weapFlags,ACTIVE,0x22);
   if (bVar11) goto LAB_142612b8e;
   bVar11 = CG_GameInterface_LUIDataBindingWeaponFrameUpdateBypass(&pcVar15->predictedPlayerState);
   if (bVar11) goto LAB_142612b8e;
-  LUIBinding::PushInt(&s_LUI_DataBinding_AmmoStockDisplay,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ClipAmmoMax,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ClipAmmoLeft,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ClipAmmoRight,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_TotalAltAmmo,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ClipAmmoLeftDisplay,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ClipAmmoRightDisplay,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_AmmoWarningStateLeft,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_AmmoWarningStateRight,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ChamberedAmmoRight,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ChamberedAmmoMax,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_SecondaryAmmoInClip,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_SecondaryAmmoNotInClip,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_SecondaryHUDIcon,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_SpreadPercent,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_ViewFov,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_ADSPercent,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_InADS,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_InFullADS,param_1);
-  LUIBinding::PushParamFloat(&s_LUI_DataBinding_ZoomLevelWeights,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_InAltMode,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsLockedOn,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsAimingAtEnemy,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsAimingAtFriendly,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_CrosshairRadius,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_CrosshairColor,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_CrosshairAlpha,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_CrosshairWidget,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_HipfireCrosshairVisible,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsPrimaryReticleVisible,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsAltReticleVisible,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_AreWidgetsOnWeaponVisible,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_InWorldAttachmentsAlpha,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_GunAnglesX,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_GunAnglesY,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_GunAnglesZ,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_HybridScopeState,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsHybridVisible,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsHoldBreathHintVisible,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsThermalHintVisible,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsZoomHintVisible,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_AltModeActiveName,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_AltModeInactiveName,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_AltModeIcon,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_AltModeFireType,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_NextAltModeFireType,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_DefaultWeaponFireType,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_AltWeaponFireType,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_AltModeHoldProgress,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_WeaponAttachmentsIndexString,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ScopeVariation,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ScopeIndex,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_StockAmmoVisible,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_ClipAmmoVisible,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_StowedWeaponName,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_StowedWeaponBaseName,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_HasAltMode,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_AmmoHideClip,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_AmmoHideReserve,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_BinocularsADS,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_BinocularsZoomLevel,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_BinocularsThermalEnabled,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_WeaponInspectOnAltToggle,param_1);
-  pcVar16 = CG_GetLocalClientGlobals(param_1);
-  this = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+  LUIBinding::PushInt(&s_LUI_DataBinding_AmmoStockDisplay,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ClipAmmoMax,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ClipAmmoLeft,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ClipAmmoRight,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_TotalAltAmmo,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ClipAmmoLeftDisplay,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ClipAmmoRightDisplay,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_AmmoWarningStateLeft,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_AmmoWarningStateRight,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ChamberedAmmoRight,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ChamberedAmmoMax,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_SecondaryAmmoInClip,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_SecondaryAmmoNotInClip,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_SecondaryHUDIcon,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_SpreadPercent,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_ViewFov,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_ADSPercent,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_InADS,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_InFullADS,localClientNum);
+  LUIBinding::PushParamFloat(&s_LUI_DataBinding_ZoomLevelWeights,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_InAltMode,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsLockedOn,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsAimingAtEnemy,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsAimingAtFriendly,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_CrosshairRadius,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_CrosshairColor,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_CrosshairAlpha,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_CrosshairWidget,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_HipfireCrosshairVisible,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsPrimaryReticleVisible,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsAltReticleVisible,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_AreWidgetsOnWeaponVisible,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_InWorldAttachmentsAlpha,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_GunAnglesX,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_GunAnglesY,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_GunAnglesZ,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_HybridScopeState,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsHybridVisible,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsHoldBreathHintVisible,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsThermalHintVisible,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsZoomHintVisible,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_AltModeActiveName,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_AltModeInactiveName,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_AltModeIcon,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_AltModeFireType,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_NextAltModeFireType,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_DefaultWeaponFireType,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_AltWeaponFireType,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_AltModeHoldProgress,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_WeaponAttachmentsIndexString,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ScopeVariation,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ScopeIndex,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_StockAmmoVisible,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_ClipAmmoVisible,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_StowedWeaponName,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_StowedWeaponBaseName,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_HasAltMode,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_AmmoHideClip,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_AmmoHideReserve,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_BinocularsADS,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_BinocularsZoomLevel,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_BinocularsThermalEnabled,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_WeaponInspectOnAltToggle,localClientNum);
+  pcVar16 = CG_GetLocalClientGlobals(localClientNum);
+  this = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
   if (this == (BgWeaponMap *)0x0) {
     _Buf2 = &NULL_WEAPON;
   }
@@ -5491,21 +5510,21 @@ LAB_142612a4f:
   bVar1 = pcVar16->prevOnLadder;
   pcVar16->prevOnLadder = bVar13;
   if ((bVar12) || (bVar13 != bVar1)) {
-    LUIBinding::PushBool(&s_LUI_DataBinding_IsNull,param_1);
-    LUIBinding::PushBool(&s_LUI_DataBinding_IsDefault,param_1);
-    LUIBinding::PushInt(&s_LUI_DataBinding_WeaponIndex,param_1);
-    LUIBinding::PushBool(&s_LUI_DataBinding_IsMeleeOnly,param_1);
-    LUIBinding::PushBool(&s_LUI_DataBinding_IsDualWielding,param_1);
-    LUIBinding::PushBool(&s_LUI_DataBinding_HasEnergyBullet,param_1);
-    LUIBinding::PushInt(&s_LUI_DataBinding_WeaponClass,param_1);
-    LUIBinding::PushInt(&s_LUI_DataBinding_AltWeaponClass,param_1);
-    LUIBinding::PushInt(&s_LUI_DataBinding_LootIndex,param_1);
-    LUIBinding::PushString(&s_LUI_DataBinding_Name,param_1);
-    LUIBinding::PushString(&s_LUI_DataBinding_AmmoName,param_1);
-    LUIBinding::PushString(&s_LUI_DataBinding_BaseName,param_1);
-    LUIBinding::PushString(&s_LUI_DataBinding_DisplayName,param_1);
-    LUIBinding::PushString(&s_LUI_DataBinding_HUDIcon,param_1);
-    LUIBinding::PushFloat(&s_LUI_DataBinding_EnemyNameplateRange,param_1);
+    LUIBinding::PushBool(&s_LUI_DataBinding_IsNull,localClientNum);
+    LUIBinding::PushBool(&s_LUI_DataBinding_IsDefault,localClientNum);
+    LUIBinding::PushInt(&s_LUI_DataBinding_WeaponIndex,localClientNum);
+    LUIBinding::PushBool(&s_LUI_DataBinding_IsMeleeOnly,localClientNum);
+    LUIBinding::PushBool(&s_LUI_DataBinding_IsDualWielding,localClientNum);
+    LUIBinding::PushBool(&s_LUI_DataBinding_HasEnergyBullet,localClientNum);
+    LUIBinding::PushInt(&s_LUI_DataBinding_WeaponClass,localClientNum);
+    LUIBinding::PushInt(&s_LUI_DataBinding_AltWeaponClass,localClientNum);
+    LUIBinding::PushInt(&s_LUI_DataBinding_LootIndex,localClientNum);
+    LUIBinding::PushString(&s_LUI_DataBinding_Name,localClientNum);
+    LUIBinding::PushString(&s_LUI_DataBinding_AmmoName,localClientNum);
+    LUIBinding::PushString(&s_LUI_DataBinding_BaseName,localClientNum);
+    LUIBinding::PushString(&s_LUI_DataBinding_DisplayName,localClientNum);
+    LUIBinding::PushString(&s_LUI_DataBinding_HUDIcon,localClientNum);
+    LUIBinding::PushFloat(&s_LUI_DataBinding_EnemyNameplateRange,localClientNum);
     uVar5 = _Buf2->stickerIndices[0];
     uVar6 = _Buf2->stickerIndices[1];
     uVar7 = _Buf2->stickerIndices[2];

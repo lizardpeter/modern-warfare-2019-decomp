@@ -2,7 +2,7 @@
 
 // 1437BEE30  s_mp_mul_high_digs  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_s_mp_mul_high_digs.c:23)
 
-int __cdecl s_mp_mul_high_digs(mp_int *param_1,mp_int *param_2,mp_int *param_3,int param_4)
+int __cdecl s_mp_mul_high_digs(mp_int *a,mp_int *b,mp_int *c,int digs)
 
 {
   uint uVar1;
@@ -19,33 +19,33 @@ int __cdecl s_mp_mul_high_digs(mp_int *param_1,mp_int *param_2,mp_int *param_3,i
   longlong lVar12;
   mp_int local_48;
   
-  iVar2 = param_1->used;
-  iVar6 = param_2->used;
+  iVar2 = a->used;
+  iVar6 = b->used;
   iVar3 = iVar6 + 1 + iVar2;
   if (iVar3 < 0x200) {
     if (iVar6 <= iVar2) {
       iVar2 = iVar6;
     }
     if (iVar2 < 0x100) {
-      iVar3 = fast_s_mp_mul_high_digs(param_1,param_2,param_3,param_4);
+      iVar3 = fast_s_mp_mul_high_digs(a,b,c,digs);
       return iVar3;
     }
   }
   iVar3 = mp_init_size(&local_48,iVar3);
   if (iVar3 == 0) {
-    iVar3 = param_1->used;
-    iVar2 = param_2->used;
+    iVar3 = a->used;
+    iVar2 = b->used;
     iVar6 = 0;
     local_48.used = iVar2 + 1 + iVar3;
     if (0 < iVar3) {
       lVar12 = 0;
       do {
-        iVar10 = param_4 - iVar6;
+        iVar10 = digs - iVar6;
         uVar8 = 0;
         uVar7 = 0;
-        uVar1 = param_1->dp[lVar12];
-        puVar4 = local_48.dp + param_4;
-        puVar9 = param_2->dp + iVar10;
+        uVar1 = a->dp[lVar12];
+        puVar4 = local_48.dp + digs;
+        puVar9 = b->dp + iVar10;
         if (iVar10 < iVar2) {
           uVar11 = (ulonglong)(uint)(iVar2 - iVar10);
           do {
@@ -65,7 +65,7 @@ int __cdecl s_mp_mul_high_digs(mp_int *param_1,mp_int *param_2,mp_int *param_3,i
       } while (lVar12 < iVar3);
     }
     mp_clamp(&local_48);
-    mp_exch(&local_48,param_3);
+    mp_exch(&local_48,c);
     mp_clear(&local_48);
     iVar3 = 0;
   }

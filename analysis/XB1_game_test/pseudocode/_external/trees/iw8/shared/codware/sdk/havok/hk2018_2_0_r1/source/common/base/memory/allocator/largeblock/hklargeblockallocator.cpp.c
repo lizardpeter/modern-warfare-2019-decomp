@@ -4,16 +4,16 @@
 
 FixedMemoryBlockServer * __thiscall
 hkLargeBlockAllocator::FixedMemoryBlockServer::FixedMemoryBlockServer
-          (FixedMemoryBlockServer *this,void *param_1,int param_2)
+          (FixedMemoryBlockServer *this,void *startIn,int size)
 
 {
   char *pcVar1;
   char *pcVar2;
   
   this->_padding_ = (longlong)vftable;
-  pcVar2 = (char *)((longlong)param_1 + 0xfU & 0xfffffffffffffff0);
+  pcVar2 = (char *)((longlong)startIn + 0xfU & 0xfffffffffffffff0);
   this->m_start = pcVar2;
-  pcVar1 = (char *)((longlong)param_2 + (longlong)param_1 & 0xfffffffffffffff0);
+  pcVar1 = (char *)((longlong)size + (longlong)startIn & 0xfffffffffffffff0);
   this->m_break = pcVar2;
   this->m_end = pcVar1;
   this->m_limit = pcVar1;
@@ -24,7 +24,7 @@ hkLargeBlockAllocator::FixedMemoryBlockServer::FixedMemoryBlockServer
 // 142B29520  bufAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:39)
 
 void * __thiscall
-hkLargeBlockAllocator::FixedMemoryBlockServer::bufAlloc(FixedMemoryBlockServer *this,int *param_1)
+hkLargeBlockAllocator::FixedMemoryBlockServer::bufAlloc(FixedMemoryBlockServer *this,int *size)
 
 {
   char *pcVar1;
@@ -32,10 +32,9 @@ hkLargeBlockAllocator::FixedMemoryBlockServer::bufAlloc(FixedMemoryBlockServer *
   int iVar3;
   
   pcVar1 = this->m_start;
-  if ((this->m_break == pcVar1) && (iVar3 = *(int *)&this->m_limit - (int)pcVar1, *param_1 <= iVar3)
-     ) {
+  if ((this->m_break == pcVar1) && (iVar3 = *(int *)&this->m_limit - (int)pcVar1, *size <= iVar3)) {
     this->m_break = pcVar1 + iVar3;
-    *param_1 = iVar3;
+    *size = iVar3;
     return this->m_start;
   }
   pvVar2 = hkMemoryAllocator::outOfMemory((hkMemoryAllocator *)this,(char *)0x0);
@@ -47,17 +46,17 @@ hkLargeBlockAllocator::FixedMemoryBlockServer::bufAlloc(FixedMemoryBlockServer *
 
 bool __thiscall
 hkLargeBlockAllocator::FixedMemoryBlockServer::resize
-          (FixedMemoryBlockServer *this,void *param_1,int param_2,ulong64 param_3,ulong64 *param_4)
+          (FixedMemoryBlockServer *this,void *data,int oldSize,ulong64 newSize,ulong64 *sizeOut)
 
 {
   char *pcVar1;
   char *pcVar2;
   
   pcVar2 = this->m_start;
-  if (((pcVar2 == param_1) && (pcVar1 = pcVar2 + param_3, pcVar2 <= pcVar1)) &&
+  if (((pcVar2 == data) && (pcVar1 = pcVar2 + newSize, pcVar2 <= pcVar1)) &&
      (pcVar1 <= this->m_limit)) {
     this->m_break = pcVar1;
-    *param_4 = param_3;
+    *sizeOut = newSize;
     return true;
   }
   return false;
@@ -78,12 +77,12 @@ void __thiscall hkMemoryAllocator::ExtendedInterface::~ExtendedInterface(Extende
 
 void __thiscall
 hkLargeBlockAllocator::FixedMemoryBlockServer::bufFree
-          (FixedMemoryBlockServer *this,void *param_1,int param_2)
+          (FixedMemoryBlockServer *this,void *data,int size)
 
 {
   code *pcVar1;
   
-  if ((this->m_break != this->m_start) && ((int)this->m_break - (int)this->m_start == param_2)) {
+  if ((this->m_break != this->m_start) && ((int)this->m_break - (int)this->m_start == size)) {
     this->m_break = (char *)0x0;
     return;
   }
@@ -97,19 +96,19 @@ hkLargeBlockAllocator::FixedMemoryBlockServer::bufFree
 
 void __thiscall
 hkLargeBlockAllocator::FixedMemoryBlockServer::getMemoryStatistics
-          (FixedMemoryBlockServer *this,MemoryStatistics *param_1)
+          (FixedMemoryBlockServer *this,MemoryStatistics *stats)
 
 {
   longlong lVar1;
   
   lVar1 = (longlong)(*(int *)&this->m_break - *(int *)&this->m_start);
-  param_1->m_allocated = lVar1;
-  param_1->m_inUse = lVar1;
-  param_1->m_peakInUse = lVar1;
+  stats->m_allocated = lVar1;
+  stats->m_inUse = lVar1;
+  stats->m_peakInUse = lVar1;
   lVar1 = (longlong)(*(int *)&this->m_end - *(int *)&this->m_break);
-  param_1->m_available = lVar1;
-  param_1->m_totalAvailable = lVar1;
-  param_1->m_largestBlock = (longlong)(*(int *)&this->m_end - *(int *)&this->m_start);
+  stats->m_available = lVar1;
+  stats->m_totalAvailable = lVar1;
+  stats->m_largestBlock = (longlong)(*(int *)&this->m_end - *(int *)&this->m_start);
   return;
 }
 
@@ -117,14 +116,14 @@ hkLargeBlockAllocator::FixedMemoryBlockServer::getMemoryStatistics
 // 142B28210  hkLargeBlockAllocator  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:181)
 
 hkLargeBlockAllocator * __thiscall
-hkLargeBlockAllocator::hkLargeBlockAllocator(hkLargeBlockAllocator *this,hkMemoryAllocator *param_1)
+hkLargeBlockAllocator::hkLargeBlockAllocator(hkLargeBlockAllocator *this,hkMemoryAllocator *server)
 
 {
   this->m_limitedListener = (LimitedMemoryListener *)0x0;
   this->_padding_ = (longlong)vftable_for_hkMemoryAllocator_;
   this->_padding_ = (longlong)vftable_for_hkMemoryAllocator__ExtendedInterface_;
   FixedMemoryBlockServer::FixedMemoryBlockServer(&this->m_fixedBlockServer,(void *)0x0,0);
-  this->m_server = param_1;
+  this->m_server = server;
   _init(this);
   return this;
 }
@@ -133,13 +132,13 @@ hkLargeBlockAllocator::hkLargeBlockAllocator(hkLargeBlockAllocator *this,hkMemor
 // 142B28290  hkLargeBlockAllocator  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:189)
 
 hkLargeBlockAllocator * __thiscall
-hkLargeBlockAllocator::hkLargeBlockAllocator(hkLargeBlockAllocator *this,void *param_1,int param_2)
+hkLargeBlockAllocator::hkLargeBlockAllocator(hkLargeBlockAllocator *this,void *block,int size)
 
 {
   this->m_limitedListener = (LimitedMemoryListener *)0x0;
   this->_padding_ = (longlong)vftable_for_hkMemoryAllocator_;
   this->_padding_ = (longlong)vftable_for_hkMemoryAllocator__ExtendedInterface_;
-  FixedMemoryBlockServer::FixedMemoryBlockServer(&this->m_fixedBlockServer,param_1,param_2);
+  FixedMemoryBlockServer::FixedMemoryBlockServer(&this->m_fixedBlockServer,block,size);
   this->m_server = (hkMemoryAllocator *)&this->m_fixedBlockServer;
   _init(this);
   return this;
@@ -245,8 +244,7 @@ void __thiscall hkLargeBlockAllocator::freeAll(hkLargeBlockAllocator *this)
 // 142B28BF0  _insertLargeChunk  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:256)
 
 void __thiscall
-hkLargeBlockAllocator::_insertLargeChunk
-          (hkLargeBlockAllocator *this,MemTreeChunk *param_1,ulong64 param_2)
+hkLargeBlockAllocator::_insertLargeChunk(hkLargeBlockAllocator *this,MemTreeChunk *x,ulong64 s)
 
 {
   ulonglong uVar1;
@@ -259,47 +257,47 @@ hkLargeBlockAllocator::_insertLargeChunk
   longlong lVar8;
   MemTreeChunk *pMVar9;
   
-  uVar3 = _computeTreeIndex(param_2);
-  param_1->index = uVar3;
-  param_1->child[1] = (MemTreeChunk *)0x0;
-  param_1->child[0] = (MemTreeChunk *)0x0;
+  uVar3 = _computeTreeIndex(s);
+  x->index = uVar3;
+  x->child[1] = (MemTreeChunk *)0x0;
+  x->child[0] = (MemTreeChunk *)0x0;
   pMVar9 = (MemTreeChunk *)(this->m_treebins + uVar3);
   uVar6 = 1 << ((byte)uVar3 & 0x1f);
-  pMVar4 = param_1;
-  pMVar5 = param_1;
+  pMVar4 = x;
+  pMVar5 = x;
   if ((uVar6 & this->m_treemap) == 0) {
     this->m_treemap = this->m_treemap | uVar6;
-    pMVar9->_padding_ = (longlong)param_1;
+    pMVar9->_padding_ = (longlong)x;
   }
   else {
     pMVar7 = (MemTreeChunk *)0x0;
     if (uVar3 != 0x1f) {
       pMVar7 = (MemTreeChunk *)(ulonglong)(0x39 - ((int)uVar3 >> 1));
     }
-    lVar8 = param_2 << ((byte)pMVar7 & 0x3f);
+    lVar8 = s << ((byte)pMVar7 & 0x3f);
     uVar1 = ((MemTreeChunk *)pMVar9->_padding_)->_padding_;
     pMVar9 = (MemTreeChunk *)pMVar9->_padding_;
-    while ((uVar1 & 0xfffffffffffffffc) != param_2) {
+    while ((uVar1 & 0xfffffffffffffffc) != s) {
       lVar2 = lVar8 >> 0x3f;
       lVar8 = lVar8 * 2;
       pMVar7 = *(MemTreeChunk **)((longlong)pMVar9 + lVar2 * -8 + 0x20);
       if (pMVar7 == (MemTreeChunk *)0x0) {
-        *(MemTreeChunk **)((longlong)pMVar9 + lVar2 * -8 + 0x20) = param_1;
+        *(MemTreeChunk **)((longlong)pMVar9 + lVar2 * -8 + 0x20) = x;
         goto LAB_142b28ca6;
       }
       pMVar9 = pMVar7;
       uVar1 = pMVar7->_padding_;
     }
     pMVar5 = (MemTreeChunk *)pMVar9->_padding_;
-    pMVar5->_padding_ = (longlong)param_1;
-    pMVar9->_padding_ = (longlong)param_1;
+    pMVar5->_padding_ = (longlong)x;
+    pMVar9->_padding_ = (longlong)x;
     pMVar4 = pMVar9;
     pMVar9 = (MemTreeChunk *)0x0;
   }
 LAB_142b28ca6:
-  param_1->parent = pMVar9;
-  param_1->_padding_ = (longlong)pMVar5;
-  param_1->_padding_ = (longlong)pMVar4;
+  x->parent = pMVar9;
+  x->_padding_ = (longlong)pMVar5;
+  x->_padding_ = (longlong)pMVar4;
   return;
 }
 
@@ -307,7 +305,7 @@ LAB_142b28ca6:
 // 142B28E30  _unlinkLargeChunk  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:338)
 
 void __thiscall
-hkLargeBlockAllocator::_unlinkLargeChunk(hkLargeBlockAllocator *this,MemTreeChunk *param_1)
+hkLargeBlockAllocator::_unlinkLargeChunk(hkLargeBlockAllocator *this,MemTreeChunk *x)
 
 {
   MemTreeChunk *pMVar1;
@@ -317,15 +315,15 @@ hkLargeBlockAllocator::_unlinkLargeChunk(hkLargeBlockAllocator *this,MemTreeChun
   MemTreeChunk *pMVar5;
   MemTreeChunk **ppMVar6;
   
-  pMVar5 = (MemTreeChunk *)param_1->_padding_;
-  pMVar1 = param_1->parent;
-  if (pMVar5 == param_1) {
-    pMVar3 = param_1->child[1];
-    ppMVar4 = param_1->child + 1;
-    if (param_1->child[1] == (MemTreeChunk *)0x0) {
-      pMVar5 = param_1->child[0];
+  pMVar5 = (MemTreeChunk *)x->_padding_;
+  pMVar1 = x->parent;
+  if (pMVar5 == x) {
+    pMVar3 = x->child[1];
+    ppMVar4 = x->child + 1;
+    if (x->child[1] == (MemTreeChunk *)0x0) {
+      pMVar5 = x->child[0];
       pMVar3 = pMVar5;
-      ppMVar4 = param_1->child;
+      ppMVar4 = x->child;
       if (pMVar5 == (MemTreeChunk *)0x0) goto LAB_142b28e91;
     }
     do {
@@ -341,21 +339,21 @@ hkLargeBlockAllocator::_unlinkLargeChunk(hkLargeBlockAllocator *this,MemTreeChun
     *ppMVar6 = (MemTreeChunk *)0x0;
   }
   else {
-    lVar2 = param_1->_padding_;
+    lVar2 = x->_padding_;
     *(MemTreeChunk **)(lVar2 + 0x18) = pMVar5;
     pMVar5->_padding_ = lVar2;
   }
 LAB_142b28e91:
   if (pMVar1 != (MemTreeChunk *)0x0) {
-    if (param_1 == this->m_treebins[param_1->index]) {
-      this->m_treebins[param_1->index] = pMVar5;
+    if (x == this->m_treebins[x->index]) {
+      this->m_treebins[x->index] = pMVar5;
       if (pMVar5 == (MemTreeChunk *)0x0) {
-        this->m_treemap = this->m_treemap & ~(1 << ((byte)param_1->index & 0x1f));
+        this->m_treemap = this->m_treemap & ~(1 << ((byte)x->index & 0x1f));
         return;
       }
     }
     else {
-      if (pMVar1->child[0] == param_1) {
+      if (pMVar1->child[0] == x) {
         pMVar1->child[0] = pMVar5;
       }
       else {
@@ -366,12 +364,12 @@ LAB_142b28e91:
       }
     }
     pMVar5->parent = pMVar1;
-    pMVar1 = param_1->child[0];
+    pMVar1 = x->child[0];
     if (pMVar1 != (MemTreeChunk *)0x0) {
       pMVar5->child[0] = pMVar1;
       pMVar1->parent = pMVar5;
     }
-    pMVar1 = param_1->child[1];
+    pMVar1 = x->child[1];
     if (pMVar1 != (MemTreeChunk *)0x0) {
       pMVar5->child[1] = pMVar1;
       pMVar1->parent = pMVar5;
@@ -383,7 +381,7 @@ LAB_142b28e91:
 
 // 142B285E0  _allocLarge  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:420)
 
-void * __thiscall hkLargeBlockAllocator::_allocLarge(hkLargeBlockAllocator *this,ulong64 param_1)
+void * __thiscall hkLargeBlockAllocator::_allocLarge(hkLargeBlockAllocator *this,ulong64 nb)
 
 {
   ulonglong *puVar1;
@@ -404,9 +402,9 @@ void * __thiscall hkLargeBlockAllocator::_allocLarge(hkLargeBlockAllocator *this
   MemTreeChunk *pMVar16;
   longlong lVar17;
   
-  uVar12 = (ulonglong)-(int)param_1;
+  uVar12 = (ulonglong)-(int)nb;
   pMVar9 = (MemTreeChunk *)0x0;
-  uVar2 = _computeTreeIndex(param_1);
+  uVar2 = _computeTreeIndex(nb);
   pMVar15 = this->m_treebins[(int)uVar2];
   pMVar14 = pMVar9;
   pMVar16 = pMVar15;
@@ -417,10 +415,10 @@ void * __thiscall hkLargeBlockAllocator::_allocLarge(hkLargeBlockAllocator *this
     else {
       bVar4 = 0x39 - (char)((int)uVar2 >> 1);
     }
-    lVar17 = param_1 << (bVar4 & 0x3f);
+    lVar17 = nb << (bVar4 & 0x3f);
     uVar10 = uVar12;
     pMVar13 = pMVar9;
-    while ((uVar3 = (pMVar15->_padding_ & 0xfffffffffffffffcU) - param_1, uVar12 = uVar3,
+    while ((uVar3 = (pMVar15->_padding_ & 0xfffffffffffffffcU) - nb, uVar12 = uVar3,
            pMVar14 = pMVar15, uVar10 <= uVar3 || (pMVar16 = pMVar15, uVar3 != 0))) {
       if (uVar10 <= uVar3) {
         uVar12 = uVar10;
@@ -460,7 +458,7 @@ void * __thiscall hkLargeBlockAllocator::_allocLarge(hkLargeBlockAllocator *this
   }
   while (pMVar16 = pMVar15, pMVar16 != (MemTreeChunk *)0x0) {
 LAB_142b28713:
-    uVar10 = (pMVar16->_padding_ & 0xfffffffffffffffcU) - param_1;
+    uVar10 = (pMVar16->_padding_ & 0xfffffffffffffffcU) - nb;
     pMVar15 = pMVar16;
     if (uVar12 <= uVar10) {
       uVar10 = uVar12;
@@ -477,19 +475,19 @@ LAB_142b28713:
     return (void *)0x0;
   }
 LAB_142b28758:
-  pMVar15 = (MemTreeChunk *)((longlong)pMVar14->child + (param_1 - 0x20));
+  pMVar15 = (MemTreeChunk *)((longlong)pMVar14->child + (nb - 0x20));
   _unlinkLargeChunk(this,pMVar14);
   if (uVar12 < 0x100) {
-    pMVar14->_padding_ = uVar12 + param_1 | 3;
-    puVar1 = (ulonglong *)((longlong)pMVar14->child + ((uVar12 + param_1) - 0x18));
+    pMVar14->_padding_ = uVar12 + nb | 3;
+    puVar1 = (ulonglong *)((longlong)pMVar14->child + ((uVar12 + nb) - 0x18));
     *puVar1 = *puVar1 | 1;
-    this->m_sumAllocatedWithMgrOverhead = this->m_sumAllocatedWithMgrOverhead + uVar12 + param_1;
-    this->m_sumAllocatedSize = this->m_sumAllocatedSize + (uVar12 - 0x10) + param_1;
+    this->m_sumAllocatedWithMgrOverhead = this->m_sumAllocatedWithMgrOverhead + uVar12 + nb;
+    this->m_sumAllocatedSize = this->m_sumAllocatedSize + (uVar12 - 0x10) + nb;
   }
   else {
-    pMVar14->_padding_ = param_1 | 3;
-    this->m_sumAllocatedWithMgrOverhead = this->m_sumAllocatedWithMgrOverhead + param_1;
-    this->m_sumAllocatedSize = this->m_sumAllocatedSize + (param_1 - 0x10);
+    pMVar14->_padding_ = nb | 3;
+    this->m_sumAllocatedWithMgrOverhead = this->m_sumAllocatedWithMgrOverhead + nb;
+    this->m_sumAllocatedSize = this->m_sumAllocatedSize + (nb - 0x10);
     pMVar15->_padding_ = uVar12 | 1;
     *(ulonglong *)((longlong)pMVar15->child + (uVar12 - 0x20)) = uVar12;
     _insertLargeChunk(this,pMVar15,uVar12);
@@ -500,7 +498,7 @@ LAB_142b28758:
 
 // 142B289E0  _computeTreeIndex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.h:433)
 
-uint __cdecl hkLargeBlockAllocator::_computeTreeIndex(ulong64 param_1)
+uint __cdecl hkLargeBlockAllocator::_computeTreeIndex(ulong64 s)
 
 {
   uint uVar1;
@@ -508,20 +506,20 @@ uint __cdecl hkLargeBlockAllocator::_computeTreeIndex(ulong64 param_1)
   uint uVar3;
   int iVar4;
   
-  if (param_1 >> 8 == 0) {
+  if (s >> 8 == 0) {
     return 0;
   }
-  if (0xffff < param_1 >> 8) {
+  if (0xffff < s >> 8) {
     return 0x1f;
   }
-  iVar4 = (int)(param_1 >> 8);
+  iVar4 = (int)(s >> 8);
   uVar1 = iVar4 - 0x100U >> 0x10 & 8;
   iVar4 = iVar4 << (sbyte)uVar1;
   uVar2 = iVar4 - 0x1000U >> 0x10 & 4;
   iVar4 = iVar4 << (sbyte)uVar2;
   uVar3 = iVar4 - 0x4000U >> 0x10 & 2;
   iVar4 = (((uint)(iVar4 << (sbyte)uVar3) >> 0xf) - uVar3) - (uVar1 + uVar2);
-  return ((uint)(param_1 >> ((char)iVar4 + 0x15U & 0x3f)) & 1) + 0x1c + iVar4 * 2;
+  return ((uint)(s >> ((char)iVar4 + 0x15U & 0x3f)) & 1) + 0x1c + iVar4 * 2;
 }
 
 
@@ -529,24 +527,24 @@ uint __cdecl hkLargeBlockAllocator::_computeTreeIndex(ulong64 param_1)
 
 ulong64 __thiscall
 hkLargeBlockAllocator::_findLargestTreeBlockSize
-          (hkLargeBlockAllocator *this,MemTreeChunk *param_1,ulong64 param_2)
+          (hkLargeBlockAllocator *this,MemTreeChunk *t,ulong64 largest)
 
 {
   MemTreeChunk *pMVar1;
   ulonglong uVar2;
   
-  while (pMVar1 = param_1, pMVar1 != (MemTreeChunk *)0x0) {
+  while (pMVar1 = t, pMVar1 != (MemTreeChunk *)0x0) {
     uVar2 = pMVar1->_padding_ & 0xfffffffffffffffc;
-    if (uVar2 <= param_2) {
-      uVar2 = param_2;
+    if (uVar2 <= largest) {
+      uVar2 = largest;
     }
-    param_1 = pMVar1->child[1];
-    param_2 = uVar2;
+    t = pMVar1->child[1];
+    largest = uVar2;
     if (pMVar1->child[1] == (MemTreeChunk *)0x0) {
-      param_1 = pMVar1->child[0];
+      t = pMVar1->child[0];
     }
   }
-  return param_2;
+  return largest;
 }
 
 
@@ -591,7 +589,7 @@ void __thiscall hkLargeBlockAllocator::_makeTopValid(hkLargeBlockAllocator *this
 
 // 142B28590  _allocFromTop  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:598)
 
-void * __thiscall hkLargeBlockAllocator::_allocFromTop(hkLargeBlockAllocator *this,ulong64 param_1)
+void * __thiscall hkLargeBlockAllocator::_allocFromTop(hkLargeBlockAllocator *this,ulong64 nb)
 
 {
   MemChunk *pMVar1;
@@ -599,15 +597,15 @@ void * __thiscall hkLargeBlockAllocator::_allocFromTop(hkLargeBlockAllocator *th
   ulonglong uVar3;
   
   pMVar2 = this->m_top;
-  this->m_sumAllocatedSize = this->m_sumAllocatedSize + (param_1 - 0x10);
-  this->m_topsize = this->m_topsize - param_1;
+  this->m_sumAllocatedSize = this->m_sumAllocatedSize + (nb - 0x10);
+  this->m_topsize = this->m_topsize - nb;
   uVar3 = this->m_topsize;
-  this->m_sumAllocatedWithMgrOverhead = this->m_sumAllocatedWithMgrOverhead + param_1;
-  pMVar1 = (MemChunk *)((longlong)&pMVar2->prevFoot + param_1);
+  this->m_sumAllocatedWithMgrOverhead = this->m_sumAllocatedWithMgrOverhead + nb;
+  pMVar1 = (MemChunk *)((longlong)&pMVar2->prevFoot + nb);
   this->m_top = pMVar1;
-  pMVar1->prevFoot = param_1;
+  pMVar1->prevFoot = nb;
   pMVar1->head = uVar3 | 1;
-  pMVar2->head = param_1 | 3;
+  pMVar2->head = nb | 3;
   return pMVar2 + 1;
 }
 
@@ -615,61 +613,61 @@ void * __thiscall hkLargeBlockAllocator::_allocFromTop(hkLargeBlockAllocator *th
 // 142B28D40  _resizeSingleBlockServerPage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:628)
 
 hkBool __thiscall
-hkLargeBlockAllocator::_resizeSingleBlockServerPage(hkLargeBlockAllocator *this,ulong64 param_1)
+hkLargeBlockAllocator::_resizeSingleBlockServerPage(hkLargeBlockAllocator *this,ulong64 newSize)
 
 {
-  MemPage *pMVar1;
-  ulong64 uVar2;
-  MemChunk *pMVar3;
-  ulonglong uVar4;
-  bool bVar5;
-  longlong lVar6;
+  MemPage *data;
+  ulong64 uVar1;
+  MemChunk *pMVar2;
+  ulonglong uVar3;
+  bool bVar4;
+  longlong lVar5;
   ulong64 in_R8;
   ulong64 local_res8;
   
-  pMVar1 = (this->m_pages).m_next;
+  data = (this->m_pages).m_next;
   local_res8 = 0;
-  bVar5 = FixedMemoryBlockServer::resize
-                    (&this->m_fixedBlockServer,pMVar1,pMVar1->m_size,in_R8,&local_res8);
-  if (!bVar5) {
-    *(undefined1 *)param_1 = 0;
-    return (hkBool)(char)param_1;
+  bVar4 = FixedMemoryBlockServer::resize
+                    (&this->m_fixedBlockServer,data,data->m_size,in_R8,&local_res8);
+  if (!bVar4) {
+    *(undefined1 *)newSize = 0;
+    return (hkBool)(char)newSize;
   }
-  uVar2 = this->m_topsize;
-  pMVar3 = this->m_top;
-  *(undefined1 *)param_1 = 1;
-  uVar4 = *(ulonglong *)((longlong)&pMVar3->head + uVar2);
-  lVar6 = (longlong)(int)((int)local_res8 - pMVar1->m_size & 0xfffffff0);
-  this->m_topsize = lVar6 + uVar2;
-  pMVar1->m_end = pMVar1->m_end + lVar6;
-  pMVar1->m_size = (int)local_res8;
+  uVar1 = this->m_topsize;
+  pMVar2 = this->m_top;
+  *(undefined1 *)newSize = 1;
+  uVar3 = *(ulonglong *)((longlong)&pMVar2->head + uVar1);
+  lVar5 = (longlong)(int)((int)local_res8 - data->m_size & 0xfffffff0);
+  this->m_topsize = lVar5 + uVar1;
+  data->m_end = data->m_end + lVar5;
+  data->m_size = (int)local_res8;
   *(ulonglong *)((longlong)&this->m_top->head + this->m_topsize) =
-       (uVar4 & 0xfffffffffffffffc) - lVar6 | 2;
-  return (hkBool)(char)param_1;
+       (uVar3 & 0xfffffffffffffffc) - lVar5 | 2;
+  return (hkBool)(char)newSize;
 }
 
 
 // 142B28520  _alloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:659)
 
-void * __thiscall hkLargeBlockAllocator::_alloc(hkLargeBlockAllocator *this,ulong64 param_1)
+void * __thiscall hkLargeBlockAllocator::_alloc(hkLargeBlockAllocator *this,ulong64 nb)
 
 {
   void *pvVar1;
   
-  if ((this->m_treemap != 0) && (pvVar1 = _allocLarge(this,param_1), pvVar1 != (void *)0x0)) {
+  if ((this->m_treemap != 0) && (pvVar1 = _allocLarge(this,nb), pvVar1 != (void *)0x0)) {
     return pvVar1;
   }
-  if (this->m_topsize < param_1 + 0x100) {
+  if (this->m_topsize < nb + 0x100) {
     return (void *)0x0;
   }
-  pvVar1 = _allocFromTop(this,param_1);
+  pvVar1 = _allocFromTop(this,nb);
   return pvVar1;
 }
 
 
 // 142B290C0  blockAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:684)
 
-void * __thiscall hkLargeBlockAllocator::blockAlloc(hkLargeBlockAllocator *this,int param_1)
+void * __thiscall hkLargeBlockAllocator::blockAlloc(hkLargeBlockAllocator *this,int bytes)
 
 {
   MemPage *pMVar1;
@@ -683,15 +681,15 @@ void * __thiscall hkLargeBlockAllocator::blockAlloc(hkLargeBlockAllocator *this,
   undefined7 extraout_var_00;
   MemPage *pMVar8;
   int iVar9;
-  ulong64 uVar10;
+  ulong64 nb;
   undefined1 local_res10 [8];
   int local_res18 [2];
   
-  uVar10 = (longlong)param_1 + 0x1fU & 0xfffffffffffffff0;
-  if (uVar10 < 0x100) {
-    uVar10 = 0x100;
+  nb = (longlong)bytes + 0x1fU & 0xfffffffffffffff0;
+  if (nb < 0x100) {
+    nb = 0x100;
   }
-  pvVar7 = _alloc(this,uVar10);
+  pvVar7 = _alloc(this,nb);
   if (pvVar7 != (void *)0x0) {
     return pvVar7;
   }
@@ -700,13 +698,13 @@ void * __thiscall hkLargeBlockAllocator::blockAlloc(hkLargeBlockAllocator *this,
     hVar6 = _resizeSingleBlockServerPage(this,(ulong64)local_res10);
     if (*(char *)CONCAT71(extraout_var,hVar6.m_bool) != '\0') {
 LAB_142b2913c:
-      pvVar7 = _allocFromTop(this,uVar10);
+      pvVar7 = _allocFromTop(this,nb);
       return pvVar7;
     }
     pLVar2 = this->m_limitedListener;
     if (pLVar2 != (LimitedMemoryListener *)0x0) {
-      (**(code **)((longlong)*pLVar2 + 8))(pLVar2,uVar10);
-      pvVar7 = _alloc(this,uVar10);
+      (**(code **)((longlong)*pLVar2 + 8))(pLVar2,nb);
+      pvVar7 = _alloc(this,nb);
       if (pvVar7 != (void *)0x0) {
         return pvVar7;
       }
@@ -717,14 +715,14 @@ LAB_142b2913c:
     pvVar7 = hkMemoryAllocator::outOfMemory((hkMemoryAllocator *)this,(char *)0x0);
     return pvVar7;
   }
-  iVar9 = (int)uVar10 + 0x148;
+  iVar9 = (int)nb + 0x148;
   local_res18[0] = iVar9;
   pMVar8 = (MemPage *)(**(code **)((longlong)*this->m_server + 0x18))();
   if (pMVar8 == (MemPage *)0x0) {
     pLVar2 = this->m_limitedListener;
     if (pLVar2 != (LimitedMemoryListener *)0x0) {
-      (**(code **)((longlong)*pLVar2 + 8))(pLVar2,uVar10);
-      pvVar7 = _alloc(this,uVar10);
+      (**(code **)((longlong)*pLVar2 + 8))(pLVar2,nb);
+      pvVar7 = _alloc(this,nb);
       if (pvVar7 != (void *)0x0) {
         return pvVar7;
       }
@@ -780,7 +778,7 @@ LAB_142b29245:
            (longlong)this->m_top - (longlong)(pcVar5 + -0x10) |
            (ulonglong)(*(uint *)(pcVar5 + -8) & 3);
     }
-    pvVar7 = _allocFromTop(this,uVar10);
+    pvVar7 = _allocFromTop(this,nb);
   }
   return pvVar7;
 }
@@ -789,7 +787,7 @@ LAB_142b29245:
 // 142B29C30  incrementalGarbageCollect  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:837)
 
 void __thiscall
-hkLargeBlockAllocator::incrementalGarbageCollect(hkLargeBlockAllocator *this,int param_1)
+hkLargeBlockAllocator::incrementalGarbageCollect(hkLargeBlockAllocator *this,int numBlocks)
 
 {
   return;
@@ -799,11 +797,11 @@ hkLargeBlockAllocator::incrementalGarbageCollect(hkLargeBlockAllocator *this,int
 // 142B29DB0  setMemorySoftLimit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:842)
 
 hkResult __thiscall
-hkLargeBlockAllocator::setMemorySoftLimit(hkLargeBlockAllocator *this,ulong64 param_1)
+hkLargeBlockAllocator::setMemorySoftLimit(hkLargeBlockAllocator *this,ulong64 maxMemory)
 
 {
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)maxMemory = 0x80040200;
+  return (hkResult)(int)maxMemory;
 }
 
 
@@ -828,7 +826,7 @@ ulong64 __thiscall hkLargeBlockAllocator::getApproxTotalAllocated(hkLargeBlockAl
 // 142B29DC0  setScrubValues  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:857)
 
 void __thiscall
-hkLargeBlockAllocator::setScrubValues(hkLargeBlockAllocator *this,uint param_1,uint param_2)
+hkLargeBlockAllocator::setScrubValues(hkLargeBlockAllocator *this,uint allocValue,uint freeValue)
 
 {
   return;
@@ -837,7 +835,7 @@ hkLargeBlockAllocator::setScrubValues(hkLargeBlockAllocator *this,uint param_1,u
 
 // 142B295D0  canAllocTotal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:862)
 
-bool __thiscall hkLargeBlockAllocator::canAllocTotal(hkLargeBlockAllocator *this,int param_1)
+bool __thiscall hkLargeBlockAllocator::canAllocTotal(hkLargeBlockAllocator *this,int numBytes)
 
 {
   ulong64 *puVar1;
@@ -846,7 +844,7 @@ bool __thiscall hkLargeBlockAllocator::canAllocTotal(hkLargeBlockAllocator *this
   puVar1 = &this[-1].m_sumAllocatedSize;
   lVar2 = (**(code **)(this[-1].m_sumAllocatedSize + 8))(puVar1);
   if (lVar2 != 0) {
-    (**(code **)(*puVar1 + 0x10))(puVar1,lVar2,param_1);
+    (**(code **)(*puVar1 + 0x10))(puVar1,lVar2,numBytes);
     return true;
   }
   return false;
@@ -858,19 +856,19 @@ bool __thiscall hkLargeBlockAllocator::canAllocTotal(hkLargeBlockAllocator *this
 hkResult __thiscall
 hkLargeBlockAllocator::walkMemory
           (hkLargeBlockAllocator *this,
-          _func___cdecl_void_void_ptr_ulong64_bool_int_void_ptr *param_1,void *param_2)
+          _func___cdecl_void_void_ptr_ulong64_bool_int_void_ptr *callback,void *param)
 
 {
   Iterator local_28;
   
   getIterator((hkLargeBlockAllocator *)&this[-1].m_sumAllocatedSize,&local_28);
   while (local_28.m_chunk != (MemChunk *)0x0) {
-    (*param_2)(local_28.m_chunk + 1,(local_28.m_chunk)->head & 0xfffffffffffffffc,
-               (local_28.m_chunk)->head >> 1 & 1,0);
+    (*param)(local_28.m_chunk + 1,(local_28.m_chunk)->head & 0xfffffffffffffffc,
+             (local_28.m_chunk)->head >> 1 & 1,0);
     nextBlock((hkLargeBlockAllocator *)&this[-1].m_sumAllocatedSize,(Iterator *)&stack0x00000008);
   }
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)callback = 0;
+  return (hkResult)(int)callback;
 }
 
 
@@ -878,41 +876,41 @@ hkLargeBlockAllocator::walkMemory
 
 int __thiscall
 hkLargeBlockAllocator::addToSnapshot
-          (hkLargeBlockAllocator *this,hkMemorySnapshot *param_1,int param_2)
+          (hkLargeBlockAllocator *this,hkMemorySnapshot *snap,int parentId)
 
 {
   int iVar1;
-  MemPage *pMVar2;
-  int iVar3;
-  char *pcVar4;
-  char *pcVar5;
+  MemPage *address;
+  int id;
+  char *address_00;
+  char *address_01;
   
-  iVar3 = hkMemorySnapshot::addProvider(param_1,"hkLargeBlockAllocator",param_2);
-  for (pMVar2 = (this->m_pages).m_prev; pMVar2 != (MemPage *)&(this->m_zeroChunk).head;
-      pMVar2 = pMVar2->m_next) {
+  id = hkMemorySnapshot::addProvider(snap,"hkLargeBlockAllocator",parentId);
+  for (address = (this->m_pages).m_prev; address != (MemPage *)&(this->m_zeroChunk).head;
+      address = address->m_next) {
     hkMemorySnapshot::addItem
-              (param_1,param_2,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,pMVar2,
-               (longlong)pMVar2->m_size);
-    pcVar4 = pMVar2->m_start;
-    iVar1 = pMVar2->m_size;
-    pcVar5 = pMVar2->m_end + -0x10;
+              (snap,parentId,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,address,
+               (longlong)address->m_size);
+    address_00 = address->m_start;
+    iVar1 = address->m_size;
+    address_01 = address->m_end + -0x10;
     hkMemorySnapshot::addItem
-              (param_1,iVar3,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,pMVar2,
-               (longlong)((int)pcVar4 - (int)pMVar2));
-    for (; pcVar4 != pcVar5; pcVar4 = pcVar4 + (*(ulonglong *)(pcVar4 + 8) & 0xfffffffffffffffc)) {
+              (snap,id,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,address,
+               (longlong)((int)address_00 - (int)address));
+    for (; address_00 != address_01;
+        address_00 = address_00 + (*(ulonglong *)(address_00 + 8) & 0xfffffffffffffffc)) {
       hkMemorySnapshot::addItem
-                (param_1,iVar3,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,pcVar4,0x10);
+                (snap,id,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,address_00,0x10);
       hkMemorySnapshot::addItem
-                (param_1,iVar3,
-                 (hkEnum<hkMemorySnapshot::StatusBits,signed_char>)
-                 ((~((byte)*(undefined8 *)(pcVar4 + 8) >> 1) & 1) + 1),pcVar4 + 0x10,
-                 (longlong)(int)(((uint)*(undefined8 *)(pcVar4 + 8) & 0xfffffffc) - 0x10));
+                (snap,id,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)
+                         ((~((byte)*(undefined8 *)(address_00 + 8) >> 1) & 1) + 1),address_00 + 0x10
+                 ,(longlong)(int)(((uint)*(undefined8 *)(address_00 + 8) & 0xfffffffc) - 0x10));
     }
     hkMemorySnapshot::addItem
-              (param_1,iVar3,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,pcVar5,
-               (longlong)((iVar1 + (int)pMVar2) - (int)pcVar5));
+              (snap,id,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,address_01,
+               (longlong)((iVar1 + (int)address) - (int)address_01));
   }
-  return iVar3;
+  return id;
 }
 
 
@@ -927,13 +925,13 @@ void __thiscall hkLargeBlockAllocator::garbageCollect(hkLargeBlockAllocator *thi
   MemTreeChunk *pMVar4;
   MemPage *pMVar5;
   MemPage *pMVar6;
-  MemTreeChunk *pMVar7;
+  MemTreeChunk *x;
   undefined1 local_res8 [8];
   
   _makeTopValid((hkLargeBlockAllocator *)&this[-1].m_sumAllocatedSize);
   pMVar5 = (this->m_pages).m_prev;
   puVar1 = &(this->m_zeroChunk).head;
-  pMVar7 = (MemTreeChunk *)0x0;
+  x = (MemTreeChunk *)0x0;
   if (pMVar5 != (MemPage *)puVar1) {
     do {
       pMVar4 = (MemTreeChunk *)pMVar5->m_start;
@@ -972,20 +970,20 @@ void __thiscall hkLargeBlockAllocator::garbageCollect(hkLargeBlockAllocator *thi
         for (; pMVar5 != (MemPage *)puVar1; pMVar5 = pMVar5->m_next) {
           plVar3 = (longlong *)(pMVar5->m_end + -0x10);
           if (((pMVar5->m_end[-8] & 1U) == 0) &&
-             ((pMVar4 = (MemTreeChunk *)((longlong)plVar3 - *plVar3), pMVar7 == (MemTreeChunk *)0x0
-              || ((pMVar7->_padding_ & 0xfffffffffffffffcU) <
-                  (pMVar4->_padding_ & 0xfffffffffffffffcU))))) {
-            pMVar7 = pMVar4;
+             ((pMVar4 = (MemTreeChunk *)((longlong)plVar3 - *plVar3), x == (MemTreeChunk *)0x0 ||
+              ((x->_padding_ & 0xfffffffffffffffcU) < (pMVar4->_padding_ & 0xfffffffffffffffcU)))))
+          {
+            x = pMVar4;
           }
         }
-        if (pMVar7 == (MemTreeChunk *)0x0) {
+        if (x == (MemTreeChunk *)0x0) {
           this->m_leastAddr = (char *)pphVar2;
           this->m_top = (MemChunk *)0x0;
         }
         else {
-          _unlinkLargeChunk((hkLargeBlockAllocator *)&this[-1].m_sumAllocatedSize,pMVar7);
-          this->m_leastAddr = (char *)pMVar7;
-          this->m_top = (MemChunk *)(pMVar7->_padding_ & 0xfffffffffffffffc);
+          _unlinkLargeChunk((hkLargeBlockAllocator *)&this[-1].m_sumAllocatedSize,x);
+          this->m_leastAddr = (char *)x;
+          this->m_top = (MemChunk *)(x->_padding_ & 0xfffffffffffffffc);
         }
       }
       else if ((MemChunk *)0x7fff < this->m_top) {
@@ -1004,7 +1002,7 @@ void __thiscall hkLargeBlockAllocator::garbageCollect(hkLargeBlockAllocator *thi
 
 // 142B29C40  isValidAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:1036)
 
-hkBool __thiscall hkLargeBlockAllocator::isValidAlloc(hkLargeBlockAllocator *this,void *param_1)
+hkBool __thiscall hkLargeBlockAllocator::isValidAlloc(hkLargeBlockAllocator *this,void *in)
 
 {
   char *pcVar1;
@@ -1018,62 +1016,61 @@ hkBool __thiscall hkLargeBlockAllocator::isValidAlloc(hkLargeBlockAllocator *thi
         for (; pcVar1 != pMVar2->m_end + -0x10;
             pcVar1 = pcVar1 + (*(ulonglong *)(pcVar1 + 8) & 0xfffffffffffffffc)) {
           if (pcVar1 == in_R8 + -0x10) {
-            *(undefined1 *)param_1 = 1;
-            return (hkBool)(char)param_1;
+            *(undefined1 *)in = 1;
+            return (hkBool)(char)in;
           }
         }
         break;
       }
     }
   }
-  *(undefined1 *)param_1 = 0;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)in = 0;
+  return (hkBool)(char)in;
 }
 
 
 // 142B29400  blockFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:1086)
 
-void __thiscall
-hkLargeBlockAllocator::blockFree(hkLargeBlockAllocator *this,void *param_1,int param_2)
+void __thiscall hkLargeBlockAllocator::blockFree(hkLargeBlockAllocator *this,void *mem,int numBytes)
 
 {
-  MemTreeChunk *pMVar1;
-  longlong lVar2;
-  ulonglong uVar3;
-  ulonglong uVar4;
-  MemTreeChunk *pMVar5;
+  MemTreeChunk *x;
+  longlong lVar1;
+  ulonglong uVar2;
+  ulonglong s;
+  MemTreeChunk *x_00;
   
-  if (param_1 != (void *)0x0) {
-    uVar4 = *(ulonglong *)((longlong)param_1 + -8) & 0xfffffffffffffffc;
-    this->m_sumAllocatedWithMgrOverhead = this->m_sumAllocatedWithMgrOverhead - uVar4;
-    pMVar5 = (MemTreeChunk *)((longlong)param_1 + -0x10);
-    pMVar1 = (MemTreeChunk *)((longlong)pMVar5->child + (uVar4 - 0x20));
+  if (mem != (void *)0x0) {
+    s = *(ulonglong *)((longlong)mem + -8) & 0xfffffffffffffffc;
+    this->m_sumAllocatedWithMgrOverhead = this->m_sumAllocatedWithMgrOverhead - s;
+    x_00 = (MemTreeChunk *)((longlong)mem + -0x10);
+    x = (MemTreeChunk *)((longlong)x_00->child + (s - 0x20));
     this->m_sumAllocatedSize =
          this->m_sumAllocatedSize +
-         (0x10 - (*(ulonglong *)((longlong)param_1 + -8) & 0xfffffffffffffffc));
-    if ((*(byte *)((longlong)param_1 + -8) & 1) == 0) {
-      lVar2 = pMVar5->_padding_;
-      pMVar5 = (MemTreeChunk *)((longlong)pMVar5 - lVar2);
-      _unlinkLargeChunk(this,pMVar5);
-      uVar4 = uVar4 + lVar2;
+         (0x10 - (*(ulonglong *)((longlong)mem + -8) & 0xfffffffffffffffc));
+    if ((*(byte *)((longlong)mem + -8) & 1) == 0) {
+      lVar1 = x_00->_padding_;
+      x_00 = (MemTreeChunk *)((longlong)x_00 - lVar1);
+      _unlinkLargeChunk(this,x_00);
+      s = s + lVar1;
     }
-    uVar3 = pMVar1->_padding_;
-    if (((byte)uVar3 >> 1 & 1) == 0) {
-      if (pMVar1 == (MemTreeChunk *)this->m_top) {
-        this->m_topsize = this->m_topsize + uVar4;
-        this->m_top = (MemChunk *)pMVar5;
-        pMVar5->_padding_ = this->m_topsize | 1;
+    uVar2 = x->_padding_;
+    if (((byte)uVar2 >> 1 & 1) == 0) {
+      if (x == (MemTreeChunk *)this->m_top) {
+        this->m_topsize = this->m_topsize + s;
+        this->m_top = (MemChunk *)x_00;
+        x_00->_padding_ = this->m_topsize | 1;
         return;
       }
-      uVar4 = uVar4 + (uVar3 & 0xfffffffffffffffc);
-      _unlinkLargeChunk(this,pMVar1);
+      s = s + (uVar2 & 0xfffffffffffffffc);
+      _unlinkLargeChunk(this,x);
     }
     else {
-      pMVar1->_padding_ = uVar3 & 0xfffffffffffffffe;
+      x->_padding_ = uVar2 & 0xfffffffffffffffe;
     }
-    pMVar5->_padding_ = uVar4 | 1;
-    *(ulonglong *)((longlong)pMVar5->child + (uVar4 - 0x20)) = uVar4;
-    _insertLargeChunk(this,pMVar5,uVar4);
+    x_00->_padding_ = s | 1;
+    *(ulonglong *)((longlong)x_00->child + (s - 0x20)) = s;
+    _insertLargeChunk(this,x_00,s);
   }
   return;
 }
@@ -1082,10 +1079,10 @@ hkLargeBlockAllocator::blockFree(hkLargeBlockAllocator *this,void *param_1,int p
 // 142B29AF0  getAllocatedSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:1171)
 
 int __thiscall
-hkLargeBlockAllocator::getAllocatedSize(hkLargeBlockAllocator *this,void *param_1,int param_2)
+hkLargeBlockAllocator::getAllocatedSize(hkLargeBlockAllocator *this,void *mem,int size)
 
 {
-  return (*(uint *)((longlong)param_1 + -8) & 0xfffffffc) - 0x10;
+  return (*(uint *)((longlong)mem + -8) & 0xfffffffc) - 0x10;
 }
 
 
@@ -1093,8 +1090,8 @@ hkLargeBlockAllocator::getAllocatedSize(hkLargeBlockAllocator *this,void *param_
 
 void __thiscall
 hkLargeBlockAllocator::forAllAllocs
-          (hkLargeBlockAllocator *this,_func___cdecl_void_void_ptr_ulong64_void_ptr *param_1,
-          void *param_2)
+          (hkLargeBlockAllocator *this,_func___cdecl_void_void_ptr_ulong64_void_ptr *callback,
+          void *param)
 
 {
   MemPage *pMVar1;
@@ -1108,7 +1105,7 @@ hkLargeBlockAllocator::forAllAllocs
     for (pcVar3 = pMVar1->m_start; pcVar3 != pcVar2 + -0x10; pcVar3 = pcVar3 + uVar4) {
       uVar4 = *(ulonglong *)(pcVar3 + 8) & 0xfffffffffffffffc;
       if ((*(ulonglong *)(pcVar3 + 8) >> 1 & 1) != 0) {
-        (*param_1)(pcVar3 + 0x10,uVar4 - 0x10,param_2);
+        (*callback)(pcVar3 + 0x10,uVar4 - 0x10,param);
       }
     }
   }
@@ -1141,7 +1138,7 @@ hkLargeBlockAllocator::getIterator(hkLargeBlockAllocator *this,Iterator *__retur
 
 // 142B29CF0  nextBlock  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:1221)
 
-hkBool __thiscall hkLargeBlockAllocator::nextBlock(hkLargeBlockAllocator *this,Iterator *param_1)
+hkBool __thiscall hkLargeBlockAllocator::nextBlock(hkLargeBlockAllocator *this,Iterator *iter)
 
 {
   undefined1 *puVar1;
@@ -1151,8 +1148,8 @@ hkBool __thiscall hkLargeBlockAllocator::nextBlock(hkLargeBlockAllocator *this,I
   lVar2 = *in_R8;
   if (lVar2 == 0) {
 LAB_142b29d2a:
-    *(undefined1 *)&param_1->m_chunk = 0;
-    return (hkBool)(char)param_1;
+    *(undefined1 *)&iter->m_chunk = 0;
+    return (hkBool)(char)iter;
   }
   lVar2 = (*(ulonglong *)(lVar2 + 8) & 0xfffffffffffffffc) + lVar2;
   *in_R8 = lVar2;
@@ -1166,8 +1163,8 @@ LAB_142b29d2a:
     *in_R8 = *(longlong *)(puVar1 + 0x18);
     in_R8[2] = *(longlong *)(puVar1 + 0x20) + -0x10;
   }
-  *(undefined1 *)&param_1->m_chunk = 1;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)&iter->m_chunk = 1;
+  return (hkBool)(char)iter;
 }
 
 
@@ -1199,18 +1196,18 @@ ulong64 __thiscall hkLargeBlockAllocator::_calculateUsed(hkLargeBlockAllocator *
 // 142B29BD0  getMemoryStatistics  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:1274)
 
 void __thiscall
-hkLargeBlockAllocator::getMemoryStatistics(hkLargeBlockAllocator *this,MemoryStatistics *param_1)
+hkLargeBlockAllocator::getMemoryStatistics(hkLargeBlockAllocator *this,MemoryStatistics *stats)
 
 {
   ulong64 uVar1;
   
   uVar1 = calculateMemoryUsedByThisAllocator(this);
-  param_1->m_allocated = uVar1;
-  param_1->m_inUse = this->m_sumAllocatedSize;
-  param_1->m_available = uVar1 - this->m_sumAllocatedSize;
+  stats->m_allocated = uVar1;
+  stats->m_inUse = this->m_sumAllocatedSize;
+  stats->m_available = uVar1 - this->m_sumAllocatedSize;
   uVar1 = findLargestBlockSize(this);
-  param_1->m_largestBlock = uVar1;
-  param_1->m_totalAvailable = 0;
+  stats->m_largestBlock = uVar1;
+  stats->m_totalAvailable = 0;
   return;
 }
 
@@ -1234,15 +1231,15 @@ hkLargeBlockAllocator::calculateMemoryUsedByThisAllocator(hkLargeBlockAllocator 
 
 // 142B28970  _checkUsedAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:1382)
 
-bool __thiscall hkLargeBlockAllocator::_checkUsedAlloc(hkLargeBlockAllocator *this,void *param_1)
+bool __thiscall hkLargeBlockAllocator::_checkUsedAlloc(hkLargeBlockAllocator *this,void *mem)
 
 {
   ulonglong *puVar1;
   ulonglong uVar2;
   
-  puVar1 = (ulonglong *)((longlong)param_1 - 0x10);
-  if ((((((ulonglong)param_1 & 0xf) != 0) || (puVar1 < this->m_leastAddr)) ||
-      (uVar2 = *(ulonglong *)((longlong)param_1 + -8), ((byte)uVar2 >> 1 & 1) == 0)) ||
+  puVar1 = (ulonglong *)((longlong)mem - 0x10);
+  if ((((((ulonglong)mem & 0xf) != 0) || (puVar1 < this->m_leastAddr)) ||
+      (uVar2 = *(ulonglong *)((longlong)mem + -8), ((byte)uVar2 >> 1 & 1) == 0)) ||
      (((uVar2 & 0xfffffffffffffffc) < 0x10 ||
       ((*(byte *)((uVar2 & 0xfffffffffffffffc) + 8 + (longlong)puVar1) & 1) == 0)))) {
     return false;
@@ -1262,8 +1259,7 @@ bool __thiscall hkLargeBlockAllocator::_checkUsedAlloc(hkLargeBlockAllocator *th
 
 // 142B28910  _checkFreeChunk  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:1437)
 
-hkBool __thiscall
-hkLargeBlockAllocator::_checkFreeChunk(hkLargeBlockAllocator *this,MemChunk *param_1)
+hkBool __thiscall hkLargeBlockAllocator::_checkFreeChunk(hkLargeBlockAllocator *this,MemChunk *p)
 
 {
   ulonglong uVar1;
@@ -1277,18 +1273,18 @@ hkLargeBlockAllocator::_checkFreeChunk(hkLargeBlockAllocator *this,MemChunk *par
      ((((*(byte *)((uVar1 & 0xfffffffffffffffc) + 8 + CONCAT71(in_register_00000081,in_R8B)) & 1) ==
         0 && ((*(byte *)((uVar1 & 0xfffffffffffffffc) + 8 + CONCAT71(in_register_00000081,in_R8B))
                >> 1 & 1) != 0)) && ((uVar1 & 1) != 0)))) {
-    *(undefined1 *)&param_1->prevFoot = 1;
-    return (hkBool)(char)param_1;
+    *(undefined1 *)&p->prevFoot = 1;
+    return (hkBool)(char)p;
   }
-  *(undefined1 *)&param_1->prevFoot = 0;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)&p->prevFoot = 0;
+  return (hkBool)(char)p;
 }
 
 
 // 142B29630  checkAllocations  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:1483)
 
 hkBool __thiscall
-hkLargeBlockAllocator::checkAllocations(hkLargeBlockAllocator *this,void **param_1,int param_2)
+hkLargeBlockAllocator::checkAllocations(hkLargeBlockAllocator *this,void **allocs,int size)
 
 {
   bool bVar1;
@@ -1299,36 +1295,36 @@ hkLargeBlockAllocator::checkAllocations(hkLargeBlockAllocator *this,void **param
   if (0 < in_R9D) {
     lVar2 = 0;
     do {
-      bVar1 = _checkUsedAlloc(this,*(void **)(CONCAT44(in_register_00000084,param_2) + lVar2 * 8));
+      bVar1 = _checkUsedAlloc(this,*(void **)(CONCAT44(in_register_00000084,size) + lVar2 * 8));
       if (!bVar1) {
-        *(undefined1 *)param_1 = 0;
+        *(undefined1 *)allocs = 0;
         goto LAB_142b29678;
       }
       lVar2 = lVar2 + 1;
     } while (lVar2 < in_R9D);
   }
-  *(undefined1 *)param_1 = 1;
+  *(undefined1 *)allocs = 1;
 LAB_142b29678:
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)allocs;
 }
 
 
 // 142B284B0  _addAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.cpp:1495)
 
-void __cdecl hkLargeBlockAllocator::_addAlloc(void *param_1,ulong64 param_2,void *param_3)
+void __cdecl hkLargeBlockAllocator::_addAlloc(void *data,ulong64 size,void *param)
 
 {
-  hkMemoryAllocator *phVar1;
-  uint uVar2;
+  hkMemoryAllocator *mem;
+  uint uVar1;
   
-  phVar1 = hkMemHeapAllocator();
-  uVar2 = *(uint *)((longlong)param_3 + 8);
-  if (uVar2 == (*(uint *)((longlong)param_3 + 0xc) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar1,param_3,8);
-    uVar2 = *(uint *)((longlong)param_3 + 8);
+  mem = hkMemHeapAllocator();
+  uVar1 = *(uint *)((longlong)param + 8);
+  if (uVar1 == (*(uint *)((longlong)param + 0xc) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,param,8);
+    uVar1 = *(uint *)((longlong)param + 8);
   }
-  *(void **)(*(longlong *)param_3 + (longlong)(int)uVar2 * 8) = param_1;
-  *(int *)((longlong)param_3 + 8) = *(int *)((longlong)param_3 + 8) + 1;
+  *(void **)(*(longlong *)param + (longlong)(int)uVar1 * 8) = data;
+  *(int *)((longlong)param + 8) = *(int *)((longlong)param + 8) + 1;
   return;
 }
 

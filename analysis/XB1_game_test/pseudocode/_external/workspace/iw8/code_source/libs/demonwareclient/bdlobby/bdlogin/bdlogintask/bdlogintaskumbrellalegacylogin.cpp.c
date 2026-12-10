@@ -6,14 +6,15 @@
 
 bdLoginTaskUmbrellaLegacyLogin * __thiscall
 bdLoginTaskUmbrellaLegacyLogin::bdLoginTaskUmbrellaLegacyLogin
-          (bdLoginTaskUmbrellaLegacyLogin *this,bdLoginConfig *param_1,bdLoginResult *param_2)
+          (bdLoginTaskUmbrellaLegacyLogin *this,bdLoginConfig *loginConfig,
+          bdLoginResult *loginResult)
 
 {
   this->_padding_ = (longlong)&bdLoginTask::_vftable_;
   bdStopwatch::bdStopwatch((bdStopwatch *)&this->_padding_);
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)loginConfig;
   this->_padding_ = (longlong)&_vftable_;
-  this->_padding_ = (longlong)param_2;
+  this->_padding_ = (longlong)loginResult;
   this->m_outputObject = (bdSingleIdentityJSONDeserializable *)0x0;
   *(undefined4 *)&this->_padding_ = 1;
   *(undefined4 *)&this->m_environment = 3;
@@ -451,19 +452,20 @@ bdLoginTaskUmbrellaLegacyLogin::buildUmbrellaLoginReq(bdLoginTaskUmbrellaLegacyL
 
 bool __thiscall
 bdLoginTaskUmbrellaLegacyLogin::createUmbrellaLoginJson
-          (bdLoginTaskUmbrellaLegacyLogin *this,bdJSONSerializer *param_1)
+          (bdLoginTaskUmbrellaLegacyLogin *this,bdJSONSerializer *umbrellaLoginJSON)
 
 {
   bool bVar1;
   
-  bdJSONSerializer::writeBeginObject(param_1);
-  bVar1 = bdJSONSerializer::writeString(param_1,"ticket",this->m_authTicketB64);
+  bdJSONSerializer::writeBeginObject(umbrellaLoginJSON);
+  bVar1 = bdJSONSerializer::writeString(umbrellaLoginJSON,"ticket",this->m_authTicketB64);
   if (bVar1) {
-    bVar1 = bdJSONSerializer::writeString(param_1,"initialVectorSeed",this->m_ivSeedB64);
+    bVar1 = bdJSONSerializer::writeString(umbrellaLoginJSON,"initialVectorSeed",this->m_ivSeedB64);
     if (bVar1) {
-      bVar1 = bdJSONSerializer::writeUInt32(param_1,"titleID",*(uint *)this->_padding_,false);
+      bVar1 = bdJSONSerializer::writeUInt32
+                        (umbrellaLoginJSON,"titleID",*(uint *)this->_padding_,false);
       if (bVar1) {
-        bVar1 = bdJSONSerializer::writeEndObject(param_1);
+        bVar1 = bdJSONSerializer::writeEndObject(umbrellaLoginJSON);
         if (bVar1) {
           return true;
         }
@@ -484,7 +486,7 @@ bdLoginTaskUmbrellaLegacyLogin::processUmbrellaLoginReply(bdLoginTaskUmbrellaLeg
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *src;
   UmbrellaLegacyLoginStatusCode local_res8 [2];
   bdJSONDeserializer local_30;
   
@@ -518,7 +520,7 @@ bdLoginTaskUmbrellaLegacyLogin::processUmbrellaLoginReply(bdLoginTaskUmbrellaLeg
                      ,"bdLoginTaskUmbrellaLegacyLogin::updateUmbrellaLegacyLoginStatus",0x197,
                      "Must provide valid message to update Umbrella legacy login task status!");
       this->m_umbrellaStatusCode = COMPLETED;
-      pcVar3 = "Got successful Umbrella Legacy Login reply";
+      src = "Got successful Umbrella Legacy Login reply";
       goto LAB_14370d80d;
     }
   }
@@ -531,9 +533,9 @@ bdLoginTaskUmbrellaLegacyLogin::processUmbrellaLoginReply(bdLoginTaskUmbrellaLeg
                  ,"bdLoginTaskUmbrellaLegacyLogin::updateUmbrellaLegacyLoginStatus",0x197,
                  "Must provide valid message to update Umbrella legacy login task status!");
   this->m_umbrellaStatusCode = FAILED;
-  pcVar3 = "Failed to parse Umbrella Legacy Login response json";
+  src = "Failed to parse Umbrella Legacy Login response json";
 LAB_14370d80d:
-  bdStrlcpy(this->m_umbrellaStatusMessage,pcVar3,0x400);
+  bdStrlcpy(this->m_umbrellaStatusMessage,src,0x400);
   bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellalegacylogin.cpp"
@@ -619,8 +621,8 @@ void __thiscall bdLoginTaskUmbrellaLegacyLogin::startLoginTask(bdLoginTaskUmbrel
   bdRemoteTask *pbVar10;
   ulong64 uVar11;
   undefined1 auStackY_1c8 [32];
-  char *pcVar12;
-  char *pcVar13;
+  char *function;
+  char *format;
   bdRandom local_184;
   bdReference<bdRemoteTask> local_180;
   bdReference<bdRemoteTask> local_178;
@@ -771,9 +773,9 @@ void __thiscall bdLoginTaskUmbrellaLegacyLogin::startLoginTask(bdLoginTaskUmbrel
           this->m_umbrellaStatusCode = PENDING;
           bdStrlcpy(this->m_umbrellaStatusMessage,"Sent legacy login request to Umbrella",0x400);
           bdRemoteTask::getTransactionID((this->m_remoteTask).m_ptr);
-          pcVar13 = "Started call to Umbrella authentication. TransactionID: (%I64u)";
+          format = "Started call to Umbrella authentication. TransactionID: (%I64u)";
           uVar8 = 0x127;
-          pcVar12 = "bdLoginTaskUmbrellaLegacyLogin::startLoginTask";
+          function = "bdLoginTaskUmbrellaLegacyLogin::startLoginTask";
           goto LAB_14370eb33;
         }
       }
@@ -830,13 +832,13 @@ void __thiscall bdLoginTaskUmbrellaLegacyLogin::startLoginTask(bdLoginTaskUmbrel
     bdStrlcpy(this->m_umbrellaStatusMessage,
               "Failed to serialize JSON for Umbrella Legacy Login request",0x400);
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
-    pcVar13 = "Task finished after %2.1f seconds";
+    format = "Task finished after %2.1f seconds";
     uVar8 = 0x19f;
-    pcVar12 = "bdLoginTaskUmbrellaLegacyLogin::updateUmbrellaLegacyLoginStatus";
+    function = "bdLoginTaskUmbrellaLegacyLogin::updateUmbrellaLegacyLoginStatus";
 LAB_14370eb33:
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellalegacylogin.cpp"
-                 ,pcVar12,uVar8,pcVar13);
+                 ,function,uVar8,format);
   }
 LAB_14370eb50:
   bdJSONSerializer::~bdJSONSerializer(&local_158);
@@ -1013,17 +1015,17 @@ void __thiscall bdLoginTaskUmbrellaLegacyLogin::pump(bdLoginTaskUmbrellaLegacyLo
 
 void __thiscall
 bdLoginTaskUmbrellaLegacyLogin::updateUmbrellaLegacyLoginStatus
-          (bdLoginTaskUmbrellaLegacyLogin *this,char *param_1,UmbrellaLegacyLoginStatusCode *param_2
-          )
+          (bdLoginTaskUmbrellaLegacyLogin *this,char *messageInfo,
+          UmbrellaLegacyLoginStatusCode *code)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellalegacylogin.cpp"
                  ,"bdLoginTaskUmbrellaLegacyLogin::updateUmbrellaLegacyLoginStatus",0x197,
                  "Must provide valid message to update Umbrella legacy login task status!");
-  this->m_umbrellaStatusCode = *param_2;
-  bdStrlcpy(this->m_umbrellaStatusMessage,param_1,0x400);
-  if (*param_2 - FAILED < 2) {
+  this->m_umbrellaStatusCode = *code;
+  bdStrlcpy(this->m_umbrellaStatusMessage,messageInfo,0x400);
+  if (*code - FAILED < 2) {
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellalegacylogin.cpp"

@@ -20,12 +20,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 LUIBinding * __thiscall
-LUIBinding::LUIBinding(LUIBinding *this,char *param_1,bool param_2,uchar param_3)
+LUIBinding::LUIBinding(LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
   return this;
@@ -89,7 +89,8 @@ void __cdecl LUIBinding::Init(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall LUIBinding::CreateModels(LUIBinding *this,ushort param_1,LocalClientNum_t param_2)
+void __thiscall
+LUIBinding::CreateModels(LUIBinding *this,ushort mainModel,LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
@@ -105,18 +106,18 @@ void __thiscall LUIBinding::CreateModels(LUIBinding *this,ushort param_1,LocalCl
   uVar3 = 0;
   if (bVar4 != 0) {
     do {
-      uVar1 = param_1;
+      uVar1 = mainModel;
       if (1 < bVar4) {
         Com_sprintf(local_68,0x40,"%i");
-        uVar1 = LUI_Model_GetModelFromPath(param_1,local_68);
+        uVar1 = LUI_Model_GetModelFromPath(mainModel,local_68);
         if (uVar1 == 0) {
-          uVar1 = LUI_Model_CreateModelFromPath(param_1,local_68);
+          uVar1 = LUI_Model_CreateModelFromPath(mainModel,local_68);
         }
         bVar4 = this->paramInstances;
       }
       uVar2 = (ulonglong)uVar3;
       uVar3 = uVar3 + 1;
-      this->models[(longlong)(int)(bVar4 * param_2) + uVar2] = uVar1;
+      this->models[(longlong)(int)(bVar4 * localClientNum) + uVar2] = uVar1;
       bVar4 = this->paramInstances;
     } while (uVar3 < bVar4);
   }
@@ -147,17 +148,17 @@ void __thiscall LUIBinding::CreateModels(LUIBinding *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall LUIBinding::CreateModels(LUIBinding *this,LocalClientNum_t param_1)
+void __thiscall LUIBinding::CreateModels(LUIBinding *this,LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
-  int iVar2;
+  int controllerIndex;
   
-  if (this->models[(int)(this->paramInstances * param_1)] == 0) {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar1 = LUI_Model_GetModelForController(iVar2);
+  if (this->models[(int)(this->paramInstances * localClientNum)] == 0) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    uVar1 = LUI_Model_GetModelForController(controllerIndex);
     uVar1 = LUI_Model_CreateModelFromPath(uVar1,this->modelPath);
-    CreateModels(this,uVar1,param_1);
+    CreateModels(this,uVar1,localClientNum);
   }
   return;
 }
@@ -170,16 +171,16 @@ void __thiscall LUIBinding::CreateModels(LUIBinding *this,LocalClientNum_t param
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_bool_uchar *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_bool_uchar *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getSharedParamBool = param_4;
+  (this->field4_0x18).getSharedParamBool = getter;
   return this;
 }
 
@@ -191,16 +192,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_bool_LocalClientNum_t *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_bool_LocalClientNum_t *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getClientBool = param_4;
+  (this->field4_0x18).getClientBool = getter;
   return this;
 }
 
@@ -212,16 +213,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_bool_LocalClientNum_t_uchar *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_bool_LocalClientNum_t_uchar *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getClientParamBool = param_4;
+  (this->field4_0x18).getClientParamBool = getter;
   return this;
 }
 
@@ -233,15 +234,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,_func___cdecl_bool *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_bool *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getSharedBool = param_4;
+  (this->field4_0x18).getSharedBool = getter;
   return this;
 }
 
@@ -253,16 +255,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_int_uchar *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_int_uchar *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getSharedParamInt = param_4;
+  (this->field4_0x18).getSharedParamInt = getter;
   return this;
 }
 
@@ -274,16 +276,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_int_LocalClientNum_t *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_int_LocalClientNum_t *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getClientInt = param_4;
+  (this->field4_0x18).getClientInt = getter;
   return this;
 }
 
@@ -295,16 +297,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_int_LocalClientNum_t_uchar *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_int_LocalClientNum_t_uchar *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getClientParamInt = param_4;
+  (this->field4_0x18).getClientParamInt = getter;
   return this;
 }
 
@@ -316,15 +318,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,_func___cdecl_int *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_int *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getSharedInt = param_4;
+  (this->field4_0x18).getSharedInt = getter;
   return this;
 }
 
@@ -336,16 +339,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_float_uchar *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_float_uchar *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getSharedParamFloat = param_4;
+  (this->field4_0x18).getSharedParamFloat = getter;
   return this;
 }
 
@@ -357,16 +360,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_float_LocalClientNum_t *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_float_LocalClientNum_t *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getClientFloat = param_4;
+  (this->field4_0x18).getClientFloat = getter;
   return this;
 }
 
@@ -378,16 +381,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_float_LocalClientNum_t_uchar *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_float_LocalClientNum_t_uchar *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getClientParamFloat = param_4;
+  (this->field4_0x18).getClientParamFloat = getter;
   return this;
 }
 
@@ -399,15 +402,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,_func___cdecl_float *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_float *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getSharedFloat = param_4;
+  (this->field4_0x18).getSharedFloat = getter;
   return this;
 }
 
@@ -419,16 +423,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_bool_uchar_ulong64_char_ptr *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_bool_uchar_ulong64_char_ptr *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getSharedParamString = param_4;
+  (this->field4_0x18).getSharedParamString = getter;
   return this;
 }
 
@@ -440,16 +444,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_bool_LocalClientNum_t_uchar_ulong64_char_ptr *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_bool_LocalClientNum_t_uchar_ulong64_char_ptr *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getClientParamString = param_4;
+  (this->field4_0x18).getClientParamString = getter;
   return this;
 }
 
@@ -461,16 +465,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_bool_LocalClientNum_t_ulong64_char_ptr *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_bool_LocalClientNum_t_ulong64_char_ptr *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getClientString = param_4;
+  (this->field4_0x18).getClientString = getter;
   return this;
 }
 
@@ -482,16 +486,16 @@ LUIBinding::LUIBinding
 
 LUIBinding * __thiscall
 LUIBinding::LUIBinding
-          (LUIBinding *this,char *param_1,bool param_2,uchar param_3,
-          _func___cdecl_bool_ulong64_char_ptr *param_4)
+          (LUIBinding *this,char *modelPath,bool isPerClient,uchar paramInstances,
+          _func___cdecl_bool_ulong64_char_ptr *getter)
 
 {
-  this->modelPath = param_1;
-  this->isPerClient = param_2;
-  this->paramInstances = param_3;
+  this->modelPath = modelPath;
+  this->isPerClient = isPerClient;
+  this->paramInstances = paramInstances;
   this->next = instances;
   instances = this;
-  (this->field4_0x18).getSharedString = param_4;
+  (this->field4_0x18).getSharedString = getter;
   return this;
 }
 
@@ -500,22 +504,22 @@ LUIBinding::LUIBinding
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall LUIBinding::PushBool(LUIBinding *this,LocalClientNum_t param_1)
+void __thiscall LUIBinding::PushBool(LUIBinding *this,LocalClientNum_t localClientNum)
 
 {
-  bool bVar1;
-  ushort uVar2;
-  int iVar3;
+  bool newValue;
+  ushort uVar1;
+  int controllerIndex;
   
-  if (this->models[(int)(this->paramInstances * param_1)] == 0) {
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar2 = LUI_Model_GetModelForController(iVar3);
-    uVar2 = LUI_Model_CreateModelFromPath(uVar2,this->modelPath);
-    CreateModels(this,uVar2,param_1);
+  if (this->models[(int)(this->paramInstances * localClientNum)] == 0) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    uVar1 = LUI_Model_GetModelForController(controllerIndex);
+    uVar1 = LUI_Model_CreateModelFromPath(uVar1,this->modelPath);
+    CreateModels(this,uVar1,localClientNum);
   }
-  uVar2 = GetModel(this,param_1);
-  bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)param_1);
-  LUI_Model_SetBool(uVar2,bVar1);
+  uVar1 = GetModel(this,localClientNum);
+  newValue = (*(this->field4_0x18).getSharedBool)((ulonglong)localClientNum);
+  LUI_Model_SetBool(uVar1,newValue);
   return;
 }
 
@@ -527,17 +531,17 @@ void __thiscall LUIBinding::PushBool(LUIBinding *this,LocalClientNum_t param_1)
 void __thiscall LUIBinding::PushBool(LUIBinding *this)
 
 {
-  bool bVar1;
-  ushort uVar2;
+  bool newValue;
+  ushort uVar1;
   
   if (*this->models == 0) {
-    uVar2 = LUI_Model_GetGlobalModel();
-    uVar2 = LUI_Model_CreateModelFromPath(uVar2,this->modelPath);
-    CreateModels(this,uVar2,LOCAL_CLIENT_0);
+    uVar1 = LUI_Model_GetGlobalModel();
+    uVar1 = LUI_Model_CreateModelFromPath(uVar1,this->modelPath);
+    CreateModels(this,uVar1,LOCAL_CLIENT_0);
   }
-  uVar2 = GetModel(this);
-  bVar1 = (*(this->field4_0x18).getSharedBool)();
-  LUI_Model_SetBool(uVar2,bVar1);
+  uVar1 = GetModel(this);
+  newValue = (*(this->field4_0x18).getSharedBool)();
+  LUI_Model_SetBool(uVar1,newValue);
   return;
 }
 
@@ -546,31 +550,31 @@ void __thiscall LUIBinding::PushBool(LUIBinding *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall LUIBinding::PushParamBool(LUIBinding *this,LocalClientNum_t param_1)
+void __thiscall LUIBinding::PushParamBool(LUIBinding *this,LocalClientNum_t localClientNum)
 
 {
-  bool bVar1;
-  ushort uVar2;
-  int iVar3;
-  byte bVar4;
-  byte bVar5;
+  bool newValue;
+  ushort uVar1;
+  int controllerIndex;
+  byte bVar2;
+  byte param;
   
-  bVar4 = this->paramInstances;
-  if (this->models[(int)(bVar4 * param_1)] == 0) {
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar2 = LUI_Model_GetModelForController(iVar3);
-    uVar2 = LUI_Model_CreateModelFromPath(uVar2,this->modelPath);
-    CreateModels(this,uVar2,param_1);
-    bVar4 = this->paramInstances;
+  bVar2 = this->paramInstances;
+  if (this->models[(int)(bVar2 * localClientNum)] == 0) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    uVar1 = LUI_Model_GetModelForController(controllerIndex);
+    uVar1 = LUI_Model_CreateModelFromPath(uVar1,this->modelPath);
+    CreateModels(this,uVar1,localClientNum);
+    bVar2 = this->paramInstances;
   }
-  bVar5 = 0;
-  if (bVar4 != 0) {
+  param = 0;
+  if (bVar2 != 0) {
     do {
-      uVar2 = GetModel(this,param_1,bVar5);
-      bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)param_1,(ulonglong)bVar5);
-      LUI_Model_SetBool(uVar2,bVar1);
-      bVar5 = bVar5 + 1;
-    } while (bVar5 < this->paramInstances);
+      uVar1 = GetModel(this,localClientNum,param);
+      newValue = (*(this->field4_0x18).getSharedBool)((ulonglong)localClientNum,(ulonglong)param);
+      LUI_Model_SetBool(uVar1,newValue);
+      param = param + 1;
+    } while (param < this->paramInstances);
   }
   return;
 }
@@ -583,23 +587,23 @@ void __thiscall LUIBinding::PushParamBool(LUIBinding *this,LocalClientNum_t para
 void __thiscall LUIBinding::PushParamBool(LUIBinding *this)
 
 {
-  bool bVar1;
-  ushort uVar2;
-  byte bVar3;
+  bool newValue;
+  ushort uVar1;
+  byte param;
   
   if (*this->models == 0) {
-    uVar2 = LUI_Model_GetGlobalModel();
-    uVar2 = LUI_Model_CreateModelFromPath(uVar2,this->modelPath);
-    CreateModels(this,uVar2,LOCAL_CLIENT_0);
+    uVar1 = LUI_Model_GetGlobalModel();
+    uVar1 = LUI_Model_CreateModelFromPath(uVar1,this->modelPath);
+    CreateModels(this,uVar1,LOCAL_CLIENT_0);
   }
-  bVar3 = 0;
+  param = 0;
   if (this->paramInstances != '\0') {
     do {
-      uVar2 = GetModel(this,bVar3);
-      bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)bVar3);
-      LUI_Model_SetBool(uVar2,bVar1);
-      bVar3 = bVar3 + 1;
-    } while (bVar3 < this->paramInstances);
+      uVar1 = GetModel(this,param);
+      newValue = (*(this->field4_0x18).getSharedBool)((ulonglong)param);
+      LUI_Model_SetBool(uVar1,newValue);
+      param = param + 1;
+    } while (param < this->paramInstances);
   }
   return;
 }
@@ -609,22 +613,22 @@ void __thiscall LUIBinding::PushParamBool(LUIBinding *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall LUIBinding::PushInt(LUIBinding *this,LocalClientNum_t param_1)
+void __thiscall LUIBinding::PushInt(LUIBinding *this,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   ushort uVar2;
-  int iVar3;
+  int controllerIndex;
   undefined7 extraout_var;
   
-  if (this->models[(int)(this->paramInstances * param_1)] == 0) {
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar2 = LUI_Model_GetModelForController(iVar3);
+  if (this->models[(int)(this->paramInstances * localClientNum)] == 0) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    uVar2 = LUI_Model_GetModelForController(controllerIndex);
     uVar2 = LUI_Model_CreateModelFromPath(uVar2,this->modelPath);
-    CreateModels(this,uVar2,param_1);
+    CreateModels(this,uVar2,localClientNum);
   }
-  uVar2 = GetModel(this,param_1);
-  bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)param_1);
+  uVar2 = GetModel(this,localClientNum);
+  bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)localClientNum);
   LUI_Model_SetInt(uVar2,(int)CONCAT71(extraout_var,bVar1));
   return;
 }
@@ -657,32 +661,32 @@ void __thiscall LUIBinding::PushInt(LUIBinding *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall LUIBinding::PushParamInt(LUIBinding *this,LocalClientNum_t param_1)
+void __thiscall LUIBinding::PushParamInt(LUIBinding *this,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   ushort uVar2;
-  int iVar3;
+  int controllerIndex;
   undefined7 extraout_var;
-  byte bVar4;
-  byte bVar5;
+  byte bVar3;
+  byte param;
   
-  bVar4 = this->paramInstances;
-  if (this->models[(int)(bVar4 * param_1)] == 0) {
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar2 = LUI_Model_GetModelForController(iVar3);
+  bVar3 = this->paramInstances;
+  if (this->models[(int)(bVar3 * localClientNum)] == 0) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    uVar2 = LUI_Model_GetModelForController(controllerIndex);
     uVar2 = LUI_Model_CreateModelFromPath(uVar2,this->modelPath);
-    CreateModels(this,uVar2,param_1);
-    bVar4 = this->paramInstances;
+    CreateModels(this,uVar2,localClientNum);
+    bVar3 = this->paramInstances;
   }
-  bVar5 = 0;
-  if (bVar4 != 0) {
+  param = 0;
+  if (bVar3 != 0) {
     do {
-      uVar2 = GetModel(this,param_1,bVar5);
-      bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)param_1,(ulonglong)bVar5);
+      uVar2 = GetModel(this,localClientNum,param);
+      bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)localClientNum,(ulonglong)param);
       LUI_Model_SetInt(uVar2,(int)CONCAT71(extraout_var,bVar1));
-      bVar5 = bVar5 + 1;
-    } while (bVar5 < this->paramInstances);
+      param = param + 1;
+    } while (param < this->paramInstances);
   }
   return;
 }
@@ -698,21 +702,21 @@ void __thiscall LUIBinding::PushParamInt(LUIBinding *this)
   bool bVar1;
   ushort uVar2;
   undefined7 extraout_var;
-  byte bVar3;
+  byte param;
   
   if (*this->models == 0) {
     uVar2 = LUI_Model_GetGlobalModel();
     uVar2 = LUI_Model_CreateModelFromPath(uVar2,this->modelPath);
     CreateModels(this,uVar2,LOCAL_CLIENT_0);
   }
-  bVar3 = 0;
+  param = 0;
   if (this->paramInstances != '\0') {
     do {
-      uVar2 = GetModel(this,bVar3);
-      bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)bVar3);
+      uVar2 = GetModel(this,param);
+      bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)param);
       LUI_Model_SetInt(uVar2,(int)CONCAT71(extraout_var,bVar1));
-      bVar3 = bVar3 + 1;
-    } while (bVar3 < this->paramInstances);
+      param = param + 1;
+    } while (param < this->paramInstances);
   }
   return;
 }
@@ -722,22 +726,22 @@ void __thiscall LUIBinding::PushParamInt(LUIBinding *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall LUIBinding::PushFloat(LUIBinding *this,LocalClientNum_t param_1)
+void __thiscall LUIBinding::PushFloat(LUIBinding *this,LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
-  int iVar2;
-  float extraout_XMM0_Da;
+  int controllerIndex;
+  float newValue;
   
-  if (this->models[(int)(this->paramInstances * param_1)] == 0) {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar1 = LUI_Model_GetModelForController(iVar2);
+  if (this->models[(int)(this->paramInstances * localClientNum)] == 0) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    uVar1 = LUI_Model_GetModelForController(controllerIndex);
     uVar1 = LUI_Model_CreateModelFromPath(uVar1,this->modelPath);
-    CreateModels(this,uVar1,param_1);
+    CreateModels(this,uVar1,localClientNum);
   }
-  uVar1 = GetModel(this,param_1);
-  (*(this->field4_0x18).getSharedBool)((ulonglong)param_1);
-  LUI_Model_SetReal(uVar1,extraout_XMM0_Da);
+  uVar1 = GetModel(this,localClientNum);
+  (*(this->field4_0x18).getSharedBool)((ulonglong)localClientNum);
+  LUI_Model_SetReal(uVar1,newValue);
   return;
 }
 
@@ -750,7 +754,7 @@ void __thiscall LUIBinding::PushFloat(LUIBinding *this)
 
 {
   ushort uVar1;
-  float extraout_XMM0_Da;
+  float newValue;
   
   if (*this->models == 0) {
     uVar1 = LUI_Model_GetGlobalModel();
@@ -759,7 +763,7 @@ void __thiscall LUIBinding::PushFloat(LUIBinding *this)
   }
   uVar1 = GetModel(this);
   (*(this->field4_0x18).getSharedBool)();
-  LUI_Model_SetReal(uVar1,extraout_XMM0_Da);
+  LUI_Model_SetReal(uVar1,newValue);
   return;
 }
 
@@ -768,31 +772,31 @@ void __thiscall LUIBinding::PushFloat(LUIBinding *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall LUIBinding::PushParamFloat(LUIBinding *this,LocalClientNum_t param_1)
+void __thiscall LUIBinding::PushParamFloat(LUIBinding *this,LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
-  int iVar2;
-  byte bVar3;
-  byte bVar4;
-  float extraout_XMM0_Da;
+  int controllerIndex;
+  byte bVar2;
+  byte param;
+  float newValue;
   
-  bVar3 = this->paramInstances;
-  if (this->models[(int)(bVar3 * param_1)] == 0) {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar1 = LUI_Model_GetModelForController(iVar2);
+  bVar2 = this->paramInstances;
+  if (this->models[(int)(bVar2 * localClientNum)] == 0) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    uVar1 = LUI_Model_GetModelForController(controllerIndex);
     uVar1 = LUI_Model_CreateModelFromPath(uVar1,this->modelPath);
-    CreateModels(this,uVar1,param_1);
-    bVar3 = this->paramInstances;
+    CreateModels(this,uVar1,localClientNum);
+    bVar2 = this->paramInstances;
   }
-  bVar4 = 0;
-  if (bVar3 != 0) {
+  param = 0;
+  if (bVar2 != 0) {
     do {
-      uVar1 = GetModel(this,param_1,bVar4);
-      (*(this->field4_0x18).getSharedBool)((ulonglong)param_1,(ulonglong)bVar4);
-      LUI_Model_SetReal(uVar1,extraout_XMM0_Da);
-      bVar4 = bVar4 + 1;
-    } while (bVar4 < this->paramInstances);
+      uVar1 = GetModel(this,localClientNum,param);
+      (*(this->field4_0x18).getSharedBool)((ulonglong)localClientNum,(ulonglong)param);
+      LUI_Model_SetReal(uVar1,newValue);
+      param = param + 1;
+    } while (param < this->paramInstances);
   }
   return;
 }
@@ -806,22 +810,22 @@ void __thiscall LUIBinding::PushParamFloat(LUIBinding *this)
 
 {
   ushort uVar1;
-  byte bVar2;
-  float extraout_XMM0_Da;
+  byte param;
+  float newValue;
   
   if (*this->models == 0) {
     uVar1 = LUI_Model_GetGlobalModel();
     uVar1 = LUI_Model_CreateModelFromPath(uVar1,this->modelPath);
     CreateModels(this,uVar1,LOCAL_CLIENT_0);
   }
-  bVar2 = 0;
+  param = 0;
   if (this->paramInstances != '\0') {
     do {
-      uVar1 = GetModel(this,bVar2);
-      (*(this->field4_0x18).getSharedBool)((ulonglong)bVar2);
-      LUI_Model_SetReal(uVar1,extraout_XMM0_Da);
-      bVar2 = bVar2 + 1;
-    } while (bVar2 < this->paramInstances);
+      uVar1 = GetModel(this,param);
+      (*(this->field4_0x18).getSharedBool)((ulonglong)param);
+      LUI_Model_SetReal(uVar1,newValue);
+      param = param + 1;
+    } while (param < this->paramInstances);
   }
   return;
 }
@@ -868,7 +872,7 @@ void __thiscall LUIBinding::PushParamString(LUIBinding *this)
 {
   bool bVar1;
   ushort uVar2;
-  byte bVar3;
+  byte param;
   undefined1 auStack_138 [32];
   char local_118 [256];
   ulonglong local_18;
@@ -879,16 +883,16 @@ void __thiscall LUIBinding::PushParamString(LUIBinding *this)
     uVar2 = LUI_Model_CreateModelFromPath(uVar2,this->modelPath);
     CreateModels(this,uVar2,LOCAL_CLIENT_0);
   }
-  bVar3 = 0;
+  param = 0;
   if (this->paramInstances != '\0') {
     do {
-      uVar2 = GetModel(this,bVar3);
-      bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)bVar3,0x100,local_118);
+      uVar2 = GetModel(this,param);
+      bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)param,0x100,local_118);
       if (bVar1) {
         LUI_Model_SetString(uVar2,local_118);
       }
-      bVar3 = bVar3 + 1;
-    } while (bVar3 < this->paramInstances);
+      param = param + 1;
+    } while (param < this->paramInstances);
   }
   return;
 }
@@ -900,25 +904,25 @@ void __thiscall LUIBinding::PushParamString(LUIBinding *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall LUIBinding::PushString(LUIBinding *this,LocalClientNum_t param_1)
+void __thiscall LUIBinding::PushString(LUIBinding *this,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   ushort uVar2;
-  int iVar3;
+  int controllerIndex;
   undefined1 auStack_138 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  if (this->models[(int)(this->paramInstances * param_1)] == 0) {
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar2 = LUI_Model_GetModelForController(iVar3);
+  if (this->models[(int)(this->paramInstances * localClientNum)] == 0) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    uVar2 = LUI_Model_GetModelForController(controllerIndex);
     uVar2 = LUI_Model_CreateModelFromPath(uVar2,this->modelPath);
-    CreateModels(this,uVar2,param_1);
+    CreateModels(this,uVar2,localClientNum);
   }
-  uVar2 = GetModel(this,param_1);
-  bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)param_1,0x100,local_118);
+  uVar2 = GetModel(this,localClientNum);
+  bVar1 = (*(this->field4_0x18).getSharedBool)((ulonglong)localClientNum,0x100,local_118);
   if (bVar1) {
     LUI_Model_SetString(uVar2,local_118);
   }
@@ -932,38 +936,38 @@ void __thiscall LUIBinding::PushString(LUIBinding *this,LocalClientNum_t param_1
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall LUIBinding::PushParamString(LUIBinding *this,LocalClientNum_t param_1)
+void __thiscall LUIBinding::PushParamString(LUIBinding *this,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   ushort uVar2;
-  int iVar3;
-  byte bVar4;
-  byte bVar5;
+  int controllerIndex;
+  byte bVar3;
+  byte param;
   undefined1 auStack_148 [32];
   char local_128 [256];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_148;
-  bVar4 = this->paramInstances;
-  if (this->models[(int)(bVar4 * param_1)] == 0) {
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar2 = LUI_Model_GetModelForController(iVar3);
+  bVar3 = this->paramInstances;
+  if (this->models[(int)(bVar3 * localClientNum)] == 0) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    uVar2 = LUI_Model_GetModelForController(controllerIndex);
     uVar2 = LUI_Model_CreateModelFromPath(uVar2,this->modelPath);
-    CreateModels(this,uVar2,param_1);
-    bVar4 = this->paramInstances;
+    CreateModels(this,uVar2,localClientNum);
+    bVar3 = this->paramInstances;
   }
-  bVar5 = 0;
-  if (bVar4 != 0) {
+  param = 0;
+  if (bVar3 != 0) {
     do {
-      uVar2 = GetModel(this,param_1,bVar5);
+      uVar2 = GetModel(this,localClientNum,param);
       bVar1 = (*(this->field4_0x18).getSharedBool)
-                        ((ulonglong)param_1,(ulonglong)bVar5,0x100,local_128);
+                        ((ulonglong)localClientNum,(ulonglong)param,0x100,local_128);
       if (bVar1) {
         LUI_Model_SetString(uVar2,local_128);
       }
-      bVar5 = bVar5 + 1;
-    } while (bVar5 < this->paramInstances);
+      param = param + 1;
+    } while (param < this->paramInstances);
   }
   return;
 }
@@ -994,7 +998,7 @@ ushort __thiscall LUIBinding::GetModel(LUIBinding *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ushort __thiscall LUIBinding::GetModel(LUIBinding *this,uchar param_1)
+ushort __thiscall LUIBinding::GetModel(LUIBinding *this,uchar param)
 
 {
   if (this->isPerClient != false) {
@@ -1007,13 +1011,13 @@ ushort __thiscall LUIBinding::GetModel(LUIBinding *this,uchar param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(paramInstances > 1)","%s");
   }
-  if (this->paramInstances <= param_1) {
+  if (this->paramInstances <= param) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding.cpp",0xf8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( param ) < (unsigned)( paramInstances )",
                        "param doesn\'t index paramInstances\n\t%i not in [0, %i)");
   }
-  return this->models[param_1];
+  return this->models[param];
 }
 
 
@@ -1021,7 +1025,7 @@ ushort __thiscall LUIBinding::GetModel(LUIBinding *this,uchar param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ushort __thiscall LUIBinding::GetModel(LUIBinding *this,LocalClientNum_t param_1)
+ushort __thiscall LUIBinding::GetModel(LUIBinding *this,LocalClientNum_t localClientNum)
 
 {
   if (this->isPerClient == false) {
@@ -1034,7 +1038,7 @@ ushort __thiscall LUIBinding::GetModel(LUIBinding *this,LocalClientNum_t param_1
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding.cpp",0x100,
                        ASSERT_TYPE_ASSERT,"(paramInstances == 1)","%s");
   }
-  return this->models[(int)param_1];
+  return this->models[(int)localClientNum];
 }
 
 
@@ -1042,7 +1046,7 @@ ushort __thiscall LUIBinding::GetModel(LUIBinding *this,LocalClientNum_t param_1
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ushort __thiscall LUIBinding::GetModel(LUIBinding *this,LocalClientNum_t param_1,uchar param_2)
+ushort __thiscall LUIBinding::GetModel(LUIBinding *this,LocalClientNum_t localClientNum,uchar param)
 
 {
   if (this->isPerClient == false) {
@@ -1055,13 +1059,13 @@ ushort __thiscall LUIBinding::GetModel(LUIBinding *this,LocalClientNum_t param_1
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding.cpp",0x108,
                        ASSERT_TYPE_ASSERT,"(paramInstances > 1)","%s");
   }
-  if (this->paramInstances <= param_2) {
+  if (this->paramInstances <= param) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding.cpp",0x109,
                        ASSERT_TYPE_ASSERT,"(unsigned)( param ) < (unsigned)( paramInstances )",
                        "param doesn\'t index paramInstances\n\t%i not in [0, %i)");
   }
-  return this->models[(longlong)(int)(this->paramInstances * param_1) + (ulonglong)param_2];
+  return this->models[(longlong)(int)(this->paramInstances * localClientNum) + (ulonglong)param];
 }
 
 
@@ -1070,18 +1074,18 @@ ushort __thiscall LUIBinding::GetModel(LUIBinding *this,LocalClientNum_t param_1
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl LUIBinding::FrameUpdate(LocalClientNum_t param_1)
+void __cdecl LUIBinding::FrameUpdate(LocalClientNum_t localClientNum)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   undefined8 uVar3;
   bool bVar4;
-  ThreadContext TVar5;
-  void *pvVar6;
+  ThreadContext threadContext;
+  void *pvVar5;
   
-  pvVar6 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar6 + 0x6230);
+  pvVar5 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar5 + 0x6230);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -1101,8 +1105,8 @@ void __cdecl LUIBinding::FrameUpdate(LocalClientNum_t param_1)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
-  if (*puVar2 < (longlong)pvVar6 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar5 + 0x828);
+  if (*puVar2 < (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -1116,55 +1120,55 @@ void __cdecl LUIBinding::FrameUpdate(LocalClientNum_t param_1)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar6 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar3 = rdtsc();
-  *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x6238) = (int)uVar3;
+  *(int *)((longlong)pvVar5 + (longlong)(int)*puVar1 * 4 + 0x6238) = (int)uVar3;
   bVar4 = Sys_HasValidCurrentThreadContext();
   if (bVar4) {
-    TVar5 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar5 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar5,0x240,(char *)0x0,0);
-  LUI_DataBinding_Telemetry_FrameUpdate(param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x240,(char *)0x0,0);
+  LUI_DataBinding_Telemetry_FrameUpdate(localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (clientUIActives[(int)param_1].connectionState == CA_ACTIVE) {
-      LUI_DataBinding_Equipment_FrameUpdate(param_1);
-      LUI_DataBinding_HUD_FrameUpdate(param_1);
-      LUI_DataBinding_Interactions_FrameUpdate(param_1);
-      LUI_DataBinding_NetPerf_FrameUpdate(param_1);
-      LUI_DataBinding_Player_FrameUpdate(param_1);
-      LUI_DataBinding_Weapon_FrameUpdate(param_1);
+    if (clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) {
+      LUI_DataBinding_Equipment_FrameUpdate(localClientNum);
+      LUI_DataBinding_HUD_FrameUpdate(localClientNum);
+      LUI_DataBinding_Interactions_FrameUpdate(localClientNum);
+      LUI_DataBinding_NetPerf_FrameUpdate(localClientNum);
+      LUI_DataBinding_Player_FrameUpdate(localClientNum);
+      LUI_DataBinding_Weapon_FrameUpdate(localClientNum);
     }
   }
   bVar4 = Com_FrontEnd_IsInFrontEnd();
   if (bVar4) {
-    LUI_DataBinding_Frontend_FrameUpdate(param_1);
+    LUI_DataBinding_Frontend_FrameUpdate(localClientNum);
   }
   else {
     bVar4 = Com_GameMode_SupportsFeature(UI_MULTIPLAYER);
     if (bVar4) {
-      LUI_DataBinding_VoiceChat_FrameUpdate(param_1);
+      LUI_DataBinding_VoiceChat_FrameUpdate(localClientNum);
     }
   }
   Profile_EndInternal((double *)0x0);
@@ -1176,24 +1180,24 @@ void __cdecl LUIBinding::FrameUpdate(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUIBinding::SnapshotUpdate(LocalClientNum_t param_1)
+void __cdecl LUIBinding::SnapshotUpdate(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
   bVar1 = Com_FrontEnd_IsInFrontEnd();
   if (!bVar1) {
-    Game_InvalidCommandHint_PushToLUIModel(param_1);
-    LUI_DataBinding_Equipment_SnapshotUpdate(param_1);
-    LUI_DataBinding_HUD_SnapshotUpdate(param_1);
-    LUI_DataBinding_Interactions_SnapshotUpdate(param_1);
-    LUI_DataBinding_Match_SnapshotUpdate(param_1);
-    LUI_DataBinding_Player_SnapshotUpdate(param_1);
+    Game_InvalidCommandHint_PushToLUIModel(localClientNum);
+    LUI_DataBinding_Equipment_SnapshotUpdate(localClientNum);
+    LUI_DataBinding_HUD_SnapshotUpdate(localClientNum);
+    LUI_DataBinding_Interactions_SnapshotUpdate(localClientNum);
+    LUI_DataBinding_Match_SnapshotUpdate(localClientNum);
+    LUI_DataBinding_Player_SnapshotUpdate(localClientNum);
     bVar1 = Com_GameMode_SupportsFeature(UI_MULTIPLAYER);
     if (bVar1) {
-      Game_ThreatIndicator_PushToLUIModels(param_1);
-      Game_PlayerTeamInfo_PushToLUIModel(param_1);
-      LUI_DataBindingMP_SpectatingUpdate(param_1);
+      Game_ThreatIndicator_PushToLUIModels(localClientNum);
+      Game_PlayerTeamInfo_PushToLUIModel(localClientNum);
+      LUI_DataBindingMP_SpectatingUpdate(localClientNum);
       return;
     }
   }

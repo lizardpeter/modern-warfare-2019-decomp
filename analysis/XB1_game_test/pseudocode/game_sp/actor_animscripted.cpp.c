@@ -23,7 +23,7 @@
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __thiscall
-AIScriptedInterface::ScriptedAnim_Start(AIScriptedInterface *this,ai_state_t param_1)
+AIScriptedInterface::ScriptedAnim_Start(AIScriptedInterface *this,ai_state_t ePrevState)
 
 {
   (this->m_pAI->ScriptOrient).eMode = AI_ORIENT_INVALID;
@@ -55,7 +55,7 @@ AIScriptedInterface::ScriptedAnim_Start(AIScriptedInterface *this,ai_state_t par
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::ScriptedAnim_Finish(AIScriptedInterface *this,ai_state_t param_1)
+AIScriptedInterface::ScriptedAnim_Finish(AIScriptedInterface *this,ai_state_t eNextState)
 
 {
   longlong lVar1;
@@ -174,21 +174,21 @@ actor_think_result_t __thiscall AIScriptedInterface::ScriptedAnim_Think(AIScript
   short sVar1;
   ai_orient_mode_t aVar2;
   longlong lVar3;
-  gentity_s *pgVar4;
-  bool bVar5;
-  undefined1 uVar6;
-  int iVar7;
-  actor_think_result_t aVar8;
-  Ai_Asm *pAVar9;
-  ASM_Instance *pAVar10;
-  ai_scripted_t *paVar11;
+  gentity_s *ent;
+  bool bVar4;
+  undefined1 uVar5;
+  int iVar6;
+  actor_think_result_t aVar7;
+  Ai_Asm *pAVar8;
+  ASM_Instance *pInst;
+  ai_scripted_t *paVar9;
+  float fVar10;
+  float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
   vec3_t local_48 [5];
   
-  bVar5 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
-  if (!bVar5) {
+  bVar4 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_animscripted.cpp",0x50,
                        ASSERT_TYPE_ASSERT,
@@ -206,14 +206,14 @@ actor_think_result_t __thiscall AIScriptedInterface::ScriptedAnim_Think(AIScript
   this->m_pAI->pushable = false;
   Physics_UpdatePrevGround(&this->m_pAI->Physics);
   lVar3 = this->m_pAI->_padding_;
-  fVar12 = *(float *)(lVar3 + 0x130);
-  fVar13 = *(float *)(lVar3 + 0x134);
-  fVar14 = *(float *)(lVar3 + 0x138);
-  iVar7 = IsAnimScriptAlive(this);
-  paVar11 = this->m_pAI;
-  if (iVar7 == 0) {
-    if ((paVar11->eSimulatedState[paVar11->simulatedStateLevel] != AIS_SCRIPTEDANIM) &&
-       (paVar11->eState[paVar11->stateLevel] != AIS_DEATH)) {
+  fVar10 = *(float *)(lVar3 + 0x130);
+  fVar11 = *(float *)(lVar3 + 0x134);
+  fVar12 = *(float *)(lVar3 + 0x138);
+  iVar6 = IsAnimScriptAlive(this);
+  paVar9 = this->m_pAI;
+  if (iVar6 == 0) {
+    if ((paVar9->eSimulatedState[paVar9->simulatedStateLevel] != AIS_SCRIPTEDANIM) &&
+       (paVar9->eState[paVar9->stateLevel] != AIS_DEATH)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_animscripted.cpp",
                          0x65,ASSERT_TYPE_ASSERT,
@@ -223,73 +223,73 @@ actor_think_result_t __thiscall AIScriptedInterface::ScriptedAnim_Think(AIScript
     if (this->m_pAI->eSimulatedState[this->m_pAI->simulatedStateLevel] == AIS_SCRIPTEDANIM) {
       PopState(this);
     }
-    aVar8 = ACTOR_THINK_REPEAT;
+    aVar7 = ACTOR_THINK_REPEAT;
   }
   else {
-    pgVar4 = (gentity_s *)paVar11->_padding_;
-    if (pgVar4 == (gentity_s *)0x0) {
+    ent = (gentity_s *)paVar9->_padding_;
+    if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_animscripted.cpp",
                          0x70,ASSERT_TYPE_ASSERT,"( ent )","%s");
     }
-    G_Animscripted_Think(pgVar4);
+    G_Animscripted_Think(ent);
     Nav_Teleport((AINavigator *)this->m_pAI->_padding_,(vec3_t *)(this->m_pAI->_padding_ + 0x130));
-    if (pgVar4->scripted == (EntityAnimScript *)0x0) {
+    if (ent->scripted == (EntityAnimScript *)0x0) {
       PopState(this);
-      aVar8 = ACTOR_THINK_REPEAT;
+      aVar7 = ACTOR_THINK_REPEAT;
     }
     else {
       PreThink(this);
       ScriptedAnim_Orient(this);
       lVar3 = this->_padding_;
-      uVar6 = (**(code **)(lVar3 + 0x18))(this);
-      (**(code **)(lVar3 + 0x440))(this,&this->m_pAI->CodeOrient,&(pgVar4->r).currentAngles,uVar6);
-      paVar11 = this->m_pAI;
-      aVar2 = (paVar11->ScriptOrient).eMode;
+      uVar5 = (**(code **)(lVar3 + 0x18))(this);
+      (**(code **)(lVar3 + 0x440))(this,&this->m_pAI->CodeOrient,&(ent->r).currentAngles,uVar5);
+      paVar9 = this->m_pAI;
+      aVar2 = (paVar9->ScriptOrient).eMode;
       if ((aVar2 == AI_ORIENT_DONT_CHANGE_RELATIVE) || (aVar2 == AI_ORIENT_DONT_CHANGE)) {
-        (paVar11->ScriptOrient).eMode = AI_ORIENT_DONT_CHANGE_RELATIVE;
+        (paVar9->ScriptOrient).eMode = AI_ORIENT_DONT_CHANGE_RELATIVE;
         lVar3 = this->_padding_;
-        uVar6 = (**(code **)(lVar3 + 0x18))(this);
+        uVar5 = (**(code **)(lVar3 + 0x18))(this);
         (**(code **)(lVar3 + 0x440))
-                  (this,&this->m_pAI->ScriptOrient,this->m_pAI->_padding_ + 0x13c,uVar6);
-        paVar11 = this->m_pAI;
+                  (this,&this->m_pAI->ScriptOrient,this->m_pAI->_padding_ + 0x13c,uVar5);
+        paVar9 = this->m_pAI;
       }
-      lVar3 = paVar11->_padding_;
-      (paVar11->Physics).vWishDelta.v[0] = *(float *)(lVar3 + 0x130) - fVar12;
-      (paVar11->Physics).vWishDelta.v[1] = *(float *)(lVar3 + 0x134) - fVar13;
-      (paVar11->Physics).vWishDelta.v[2] = *(float *)(lVar3 + 0x138) - fVar14;
-      paVar11 = this->m_pAI;
-      (paVar11->Physics).vWishDelta.v[0] =
-           (paVar11->Physics).vWishDelta.v[0] - (paVar11->Physics).appliedGroundDelta.v[0];
-      (paVar11->Physics).vWishDelta.v[1] =
-           (paVar11->Physics).vWishDelta.v[1] - (paVar11->Physics).appliedGroundDelta.v[1];
-      (paVar11->Physics).vWishDelta.v[2] =
-           (paVar11->Physics).vWishDelta.v[2] - (paVar11->Physics).appliedGroundDelta.v[2];
-      paVar11 = this->m_pAI;
-      fVar12 = 1000.0 / (float)(paVar11->Physics).iMsec;
-      (paVar11->Physics).vVelocity.v[0] = fVar12 * (paVar11->Physics).vWishDelta.v[0];
-      (paVar11->Physics).vVelocity.v[1] = fVar12 * (paVar11->Physics).vWishDelta.v[1];
-      (paVar11->Physics).vVelocity.v[2] = fVar12 * (paVar11->Physics).vWishDelta.v[2];
+      lVar3 = paVar9->_padding_;
+      (paVar9->Physics).vWishDelta.v[0] = *(float *)(lVar3 + 0x130) - fVar10;
+      (paVar9->Physics).vWishDelta.v[1] = *(float *)(lVar3 + 0x134) - fVar11;
+      (paVar9->Physics).vWishDelta.v[2] = *(float *)(lVar3 + 0x138) - fVar12;
+      paVar9 = this->m_pAI;
+      (paVar9->Physics).vWishDelta.v[0] =
+           (paVar9->Physics).vWishDelta.v[0] - (paVar9->Physics).appliedGroundDelta.v[0];
+      (paVar9->Physics).vWishDelta.v[1] =
+           (paVar9->Physics).vWishDelta.v[1] - (paVar9->Physics).appliedGroundDelta.v[1];
+      (paVar9->Physics).vWishDelta.v[2] =
+           (paVar9->Physics).vWishDelta.v[2] - (paVar9->Physics).appliedGroundDelta.v[2];
+      paVar9 = this->m_pAI;
+      fVar10 = 1000.0 / (float)(paVar9->Physics).iMsec;
+      (paVar9->Physics).vVelocity.v[0] = fVar10 * (paVar9->Physics).vWishDelta.v[0];
+      (paVar9->Physics).vVelocity.v[1] = fVar10 * (paVar9->Physics).vWishDelta.v[1];
+      (paVar9->Physics).vVelocity.v[2] = fVar10 * (paVar9->Physics).vWishDelta.v[2];
       AI_ASM_Tick((int)*(short *)this->m_pAI->_padding_,false);
       UpdateLookAtPos(this);
       UpdateLookAtTracking(this);
       UpdateGunPose(this);
       (**(code **)(this->_padding_ + 0x3d0))(this);
       sVar1 = *(short *)this->m_pAI->_padding_;
-      pAVar9 = Ai_Asm::Singleton();
-      pAVar10 = Ai_Asm::GetInstanceIfExists(pAVar9,(ASM_Context *)0x0,(int)sVar1);
-      if (pAVar10 != (ASM_Instance *)0x0) {
-        pAVar9 = Ai_Asm::Singleton();
-        iVar7 = G_Level_GetFrameDuration();
+      pAVar8 = Ai_Asm::Singleton();
+      pInst = Ai_Asm::GetInstanceIfExists(pAVar8,(ASM_Context *)0x0,(int)sVar1);
+      if (pInst != (ASM_Instance *)0x0) {
+        pAVar8 = Ai_Asm::Singleton();
+        iVar6 = G_Level_GetFrameDuration();
         lVar3 = this->m_pAI->_padding_;
         local_48[0]._8_4_ = *(float *)(lVar3 + 0x138);
         local_48[0]._0_8_ = *(undefined8 *)(lVar3 + 0x130);
-        Ai_Asm::DebugRender(pAVar9,pAVar10,local_48,iVar7);
+        Ai_Asm::DebugRender(pAVar8,pInst,local_48,iVar6);
       }
-      aVar8 = ACTOR_THINK_DONE;
+      aVar7 = ACTOR_THINK_DONE;
     }
   }
-  return aVar8;
+  return aVar7;
 }
 
 
@@ -316,7 +316,8 @@ actor_think_result_t __thiscall AIScriptedInterface::ScriptedAnim_Think(AIScript
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::CustomAnim_Start(AIScriptedInterface *this,ai_state_t param_1)
+bool __thiscall
+AIScriptedInterface::CustomAnim_Start(AIScriptedInterface *this,ai_state_t ePrevState)
 
 {
   GScr_Notify((gentity_s *)this->m_pAI->_padding_,scr_const.begin_custom_anim,0);
@@ -357,10 +358,10 @@ actor_think_result_t __thiscall AIScriptedInterface::CustomAnim_Think(AIScripted
   short sVar1;
   longlong lVar2;
   int iVar3;
-  uint uVar4;
-  scrContext_t *psVar5;
-  Ai_Asm *pAVar6;
-  ASM_Instance *pAVar7;
+  uint handle;
+  scrContext_t *scrContext;
+  Ai_Asm *pAVar4;
+  ASM_Instance *pInst;
   vec3_t local_18;
   
   if ((this->m_pAI->AnimScriptSpecific).func == 0) {
@@ -380,10 +381,10 @@ actor_think_result_t __thiscall AIScriptedInterface::CustomAnim_Think(AIScripted
   iVar3 = IsAnimScriptAlive(this);
   if (iVar3 == 0) {
     if ((this->m_pAI->AnimScriptSpecific).endFunc != 0) {
-      psVar5 = ScriptContext_Server();
-      uVar4 = GScr_ExecEntThread((gentity_s *)this->m_pAI->_padding_,
-                                 (this->m_pAI->AnimScriptSpecific).endFunc,0);
-      Scr_FreeThread(psVar5,uVar4);
+      scrContext = ScriptContext_Server();
+      handle = GScr_ExecEntThread((gentity_s *)this->m_pAI->_padding_,
+                                  (this->m_pAI->AnimScriptSpecific).endFunc,0);
+      Scr_FreeThread(scrContext,handle);
       (this->m_pAI->AnimScriptSpecific).endFunc = 0;
     }
     PopState(this);
@@ -408,15 +409,15 @@ actor_think_result_t __thiscall AIScriptedInterface::CustomAnim_Think(AIScripted
   UpdateGunPose(this);
   (**(code **)(this->_padding_ + 0x3d0))(this);
   sVar1 = *(short *)this->m_pAI->_padding_;
-  pAVar6 = Ai_Asm::Singleton();
-  pAVar7 = Ai_Asm::GetInstanceIfExists(pAVar6,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar7 != (ASM_Instance *)0x0) {
-    pAVar6 = Ai_Asm::Singleton();
+  pAVar4 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstanceIfExists(pAVar4,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst != (ASM_Instance *)0x0) {
+    pAVar4 = Ai_Asm::Singleton();
     iVar3 = G_Level_GetFrameDuration();
     lVar2 = this->m_pAI->_padding_;
     local_18.v[2] = *(float *)(lVar2 + 0x138);
     local_18._0_8_ = *(undefined8 *)(lVar2 + 0x130);
-    Ai_Asm::DebugRender(pAVar6,pAVar7,&local_18,iVar3);
+    Ai_Asm::DebugRender(pAVar4,pInst,&local_18,iVar3);
   }
   return ACTOR_THINK_DONE;
 }
@@ -448,17 +449,18 @@ actor_think_result_t __thiscall AIScriptedInterface::CustomAnim_Think(AIScripted
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::CustomAnim_Finish(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall
+AIScriptedInterface::CustomAnim_Finish(AIScriptedInterface *this,ai_state_t eNextState)
 
 {
-  uint uVar1;
-  scrContext_t *psVar2;
+  uint handle;
+  scrContext_t *scrContext;
   
   if ((this->m_pAI->AnimScriptSpecific).endFunc != 0) {
-    psVar2 = ScriptContext_Server();
-    uVar1 = GScr_ExecEntThread((gentity_s *)this->m_pAI->_padding_,
-                               (this->m_pAI->AnimScriptSpecific).endFunc,0);
-    Scr_FreeThread(psVar2,uVar1);
+    scrContext = ScriptContext_Server();
+    handle = GScr_ExecEntThread((gentity_s *)this->m_pAI->_padding_,
+                                (this->m_pAI->AnimScriptSpecific).endFunc,0);
+    Scr_FreeThread(scrContext,handle);
     (this->m_pAI->AnimScriptSpecific).endFunc = 0;
   }
   return;

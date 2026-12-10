@@ -2,16 +2,16 @@
 
 // 1430DD220  BitOrderInvert  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pcf/pcfutil.c:46)
 
-void __cdecl BitOrderInvert(uchar *param_1,ulong64 param_2)
+void __cdecl BitOrderInvert(uchar *buf,ulong64 nbytes)
 
 {
   uint uVar1;
   
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    uVar1 = *param_1 >> 1 & 0x55 | (*param_1 & 0x55) * 2;
+  for (; nbytes != 0; nbytes = nbytes - 1) {
+    uVar1 = *buf >> 1 & 0x55 | (*buf & 0x55) * 2;
     uVar1 = uVar1 >> 2 & 0x33 | (uVar1 & 0x33) << 2;
-    *param_1 = (byte)(uVar1 >> 4) | (char)uVar1 << 4;
-    param_1 = param_1 + 1;
+    *buf = (byte)(uVar1 >> 4) | (char)uVar1 << 4;
+    buf = buf + 1;
   }
   return;
 }
@@ -19,19 +19,19 @@ void __cdecl BitOrderInvert(uchar *param_1,ulong64 param_2)
 
 // 1430DD2E0  TwoByteSwap  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pcf/pcfutil.c:68)
 
-void __cdecl TwoByteSwap(uchar *param_1,ulong64 param_2)
+void __cdecl TwoByteSwap(uchar *buf,ulong64 nbytes)
 
 {
   uchar uVar1;
   ulonglong uVar2;
   
-  if (1 < param_2) {
-    uVar2 = param_2 >> 1;
+  if (1 < nbytes) {
+    uVar2 = nbytes >> 1;
     do {
-      uVar1 = *param_1;
-      *param_1 = param_1[1];
-      param_1[1] = uVar1;
-      param_1 = param_1 + 2;
+      uVar1 = *buf;
+      *buf = buf[1];
+      buf[1] = uVar1;
+      buf = buf + 2;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -43,27 +43,27 @@ void __cdecl TwoByteSwap(uchar *param_1,ulong64 param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl pcf_cmap_init(FT_CMapRec_ *param_1,void *param_2)
+int __cdecl pcf_cmap_init(FT_CMapRec_ *pcfcmap,void *init_data)
 
 {
   FT_FaceRec_ *pFVar1;
   undefined2 uVar2;
   undefined2 uVar3;
   
-  pFVar1 = (param_1->charmap).face;
-  *(long *)&param_1[1].charmap.face = pFVar1[2].face_flags;
+  pFVar1 = (pcfcmap->charmap).face;
+  *(long *)&pcfcmap[1].charmap.face = pFVar1[2].face_flags;
   uVar2 = *(undefined2 *)&pFVar1[2].field_0x14;
   uVar3 = *(undefined2 *)&pFVar1[2].field_0x16;
-  param_1[1].charmap.encoding = pFVar1[2].num_glyphs;
-  param_1[1].charmap.platform_id = uVar2;
-  param_1[1].charmap.encoding_id = uVar3;
+  pcfcmap[1].charmap.encoding = pFVar1[2].num_glyphs;
+  pcfcmap[1].charmap.platform_id = uVar2;
+  pcfcmap[1].charmap.encoding_id = uVar3;
   return 0;
 }
 
 
 // 1430DD290  FourByteSwap  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pcf/pcfutil.c:87)
 
-void __cdecl FourByteSwap(uchar *param_1,ulong64 param_2)
+void __cdecl FourByteSwap(uchar *buf,ulong64 nbytes)
 
 {
   uchar uVar1;
@@ -71,9 +71,9 @@ void __cdecl FourByteSwap(uchar *param_1,ulong64 param_2)
   uchar *puVar3;
   ulonglong uVar4;
   
-  if (3 < param_2) {
-    puVar3 = param_1 + 1;
-    uVar4 = param_2 >> 2;
+  if (3 < nbytes) {
+    puVar3 = buf + 1;
+    uVar4 = nbytes >> 2;
     do {
       uVar1 = puVar3[-1];
       uVar2 = *puVar3;
@@ -93,102 +93,101 @@ void __cdecl FourByteSwap(uchar *param_1,ulong64 param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl pcf_read_TOC(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2)
+int __cdecl pcf_read_TOC(FT_StreamRec_ *stream,PCF_FaceRec_ *face)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  bool bVar2;
+  FT_MemoryRec_ *memory;
+  bool bVar1;
+  ulong uVar2;
   ulong uVar3;
   ulong uVar4;
   ulong uVar5;
   ulong uVar6;
   ulong uVar7;
-  ulong uVar8;
-  int iVar9;
-  PCF_TableRec_ *pPVar10;
-  ulonglong uVar11;
-  PCF_TableRec_ *pPVar12;
-  ulong uVar13;
-  PCF_TableRec_ *pPVar14;
+  int iVar8;
+  PCF_TableRec_ *pPVar9;
+  ulonglong uVar10;
+  PCF_TableRec_ *pPVar11;
+  ulong uVar12;
+  PCF_TableRec_ *pPVar13;
+  uint uVar14;
   uint uVar15;
-  uint uVar16;
   int local_res10 [2];
   
-  pFVar1 = (param_2->root).memory;
-  local_res10[0] = FT_Stream_Seek(param_1,0);
+  memory = (face->root).memory;
+  local_res10[0] = FT_Stream_Seek(stream,0);
   if ((local_res10[0] != 0) ||
-     (local_res10[0] = FT_Stream_ReadFields(param_1,pcf_toc_header,&param_2->toc),
-     local_res10[0] != 0)) {
+     (local_res10[0] = FT_Stream_ReadFields(stream,pcf_toc_header,&face->toc), local_res10[0] != 0))
+  {
     return 1;
   }
-  if (((param_2->toc).version != 0x70636601) ||
-     (uVar13 = (param_2->toc).count, 0x7fffffe < uVar13 - 1)) {
+  if (((face->toc).version != 0x70636601) || (uVar12 = (face->toc).count, 0x7fffffe < uVar12 - 1)) {
     return 3;
   }
-  pPVar10 = ft_mem_realloc(pFVar1,0x10,0,uVar13,(void *)0x0,local_res10);
-  (param_2->toc).tables = pPVar10;
+  pPVar9 = ft_mem_realloc(memory,0x10,0,uVar12,(void *)0x0,local_res10);
+  (face->toc).tables = pPVar9;
   if (local_res10[0] == 0) {
-    uVar15 = 0;
-    if ((param_2->toc).count != 0) {
+    uVar14 = 0;
+    if ((face->toc).count != 0) {
       do {
-        local_res10[0] = FT_Stream_ReadFields(param_1,pcf_table_header,pPVar10);
+        local_res10[0] = FT_Stream_ReadFields(stream,pcf_table_header,pPVar9);
         if (local_res10[0] != 0) {
-          ft_mem_free(pFVar1,(param_2->toc).tables);
-          (param_2->toc).tables = (PCF_TableRec_ *)0x0;
+          ft_mem_free(memory,(face->toc).tables);
+          (face->toc).tables = (PCF_TableRec_ *)0x0;
           return local_res10[0];
         }
-        pPVar10 = pPVar10 + 1;
-        uVar15 = uVar15 + 1;
+        pPVar9 = pPVar9 + 1;
+        uVar14 = uVar14 + 1;
         local_res10[0] = 0;
-      } while (uVar15 < (param_2->toc).count);
+      } while (uVar14 < (face->toc).count);
     }
-    uVar13 = (param_2->toc).count;
-    uVar15 = 0;
-    pPVar10 = (param_2->toc).tables;
-    if (uVar13 != 1) {
+    uVar12 = (face->toc).count;
+    uVar14 = 0;
+    pPVar9 = (face->toc).tables;
+    if (uVar12 != 1) {
       do {
-        bVar2 = false;
-        uVar11 = 0;
-        if (uVar13 - uVar15 == 1) break;
+        bVar1 = false;
+        uVar10 = 0;
+        if (uVar12 - uVar14 == 1) break;
         do {
-          uVar16 = (int)uVar11 + 1;
-          pPVar12 = pPVar10 + uVar11;
-          pPVar14 = pPVar10 + uVar16;
-          if (pPVar14->offset < pPVar12->offset) {
-            uVar5 = pPVar12->type;
-            uVar6 = pPVar12->format;
-            uVar7 = pPVar12->size;
-            uVar8 = pPVar12->offset;
-            uVar13 = pPVar14->format;
-            uVar3 = pPVar14->size;
-            uVar4 = pPVar14->offset;
-            pPVar12->type = pPVar14->type;
-            pPVar12->format = uVar13;
-            pPVar12->size = uVar3;
-            pPVar12->offset = uVar4;
-            pPVar14->type = uVar5;
-            pPVar14->format = uVar6;
-            pPVar14->size = uVar7;
-            pPVar14->offset = uVar8;
-            bVar2 = true;
+          uVar15 = (int)uVar10 + 1;
+          pPVar11 = pPVar9 + uVar10;
+          pPVar13 = pPVar9 + uVar15;
+          if (pPVar13->offset < pPVar11->offset) {
+            uVar4 = pPVar11->type;
+            uVar5 = pPVar11->format;
+            uVar6 = pPVar11->size;
+            uVar7 = pPVar11->offset;
+            uVar12 = pPVar13->format;
+            uVar2 = pPVar13->size;
+            uVar3 = pPVar13->offset;
+            pPVar11->type = pPVar13->type;
+            pPVar11->format = uVar12;
+            pPVar11->size = uVar2;
+            pPVar11->offset = uVar3;
+            pPVar13->type = uVar4;
+            pPVar13->format = uVar5;
+            pPVar13->size = uVar6;
+            pPVar13->offset = uVar7;
+            bVar1 = true;
           }
-          if ((pPVar14->offset < pPVar12->size) ||
-             (pPVar14->offset - pPVar12->size < pPVar12->offset)) {
+          if ((pPVar13->offset < pPVar11->size) ||
+             (pPVar13->offset - pPVar11->size < pPVar11->offset)) {
             return 9;
           }
-          uVar11 = (ulonglong)uVar16;
-        } while (uVar16 < ((param_2->toc).count - uVar15) - 1);
-        if (!bVar2) break;
-        uVar13 = (param_2->toc).count;
-        uVar15 = uVar15 + 1;
-      } while (uVar15 < uVar13 - 1);
+          uVar10 = (ulonglong)uVar15;
+        } while (uVar15 < ((face->toc).count - uVar14) - 1);
+        if (!bVar1) break;
+        uVar12 = (face->toc).count;
+        uVar14 = uVar14 + 1;
+      } while (uVar14 < uVar12 - 1);
     }
-    iVar9 = 0;
+    iVar8 = 0;
   }
   else {
-    iVar9 = 0x40;
+    iVar8 = 0x40;
   }
-  return iVar9;
+  return iVar8;
 }
 
 
@@ -196,13 +195,13 @@ int __cdecl pcf_read_TOC(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl pcf_cmap_done(FT_CMapRec_ *param_1)
+void __cdecl pcf_cmap_done(FT_CMapRec_ *pcfcmap)
 
 {
-  param_1[1].charmap.encoding = FT_ENCODING_NONE;
-  param_1[1].charmap.platform_id = 0;
-  param_1[1].charmap.encoding_id = 0;
-  *(undefined4 *)&param_1[1].charmap.face = 0;
+  pcfcmap[1].charmap.encoding = FT_ENCODING_NONE;
+  pcfcmap[1].charmap.platform_id = 0;
+  pcfcmap[1].charmap.encoding_id = 0;
+  *(undefined4 *)&pcfcmap[1].charmap.face = 0;
   return;
 }
 
@@ -211,7 +210,7 @@ void __cdecl pcf_cmap_done(FT_CMapRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint __cdecl pcf_cmap_char_index(FT_CMapRec_ *param_1,uint param_2)
+uint __cdecl pcf_cmap_char_index(FT_CMapRec_ *pcfcmap,uint charcode)
 
 {
   uint uVar1;
@@ -220,17 +219,17 @@ uint __cdecl pcf_cmap_char_index(FT_CMapRec_ *param_1,uint param_2)
   uint uVar4;
   uint uVar5;
   
-  uVar4 = *(uint *)&param_1[1].charmap.face;
+  uVar4 = *(uint *)&pcfcmap[1].charmap.face;
   uVar5 = 0;
-  lVar2 = *(longlong *)&param_1[1].charmap.encoding;
+  lVar2 = *(longlong *)&pcfcmap[1].charmap.encoding;
   if (uVar4 != 0) {
     do {
       uVar3 = uVar4 + uVar5 >> 1;
       uVar1 = *(uint *)(lVar2 + (ulonglong)uVar3 * 8);
-      if (param_2 == uVar1) {
+      if (charcode == uVar1) {
         return *(ushort *)(lVar2 + 4 + (ulonglong)uVar3 * 8) + 1;
       }
-      if (uVar1 <= param_2) {
+      if (uVar1 <= charcode) {
         uVar5 = uVar3 + 1;
         uVar3 = uVar4;
       }
@@ -246,7 +245,7 @@ uint __cdecl pcf_cmap_char_index(FT_CMapRec_ *param_1,uint param_2)
 /* WARNING: Removing unreachable block (ram,0x0001430dc969) */
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint __cdecl pcf_cmap_char_next(FT_CMapRec_ *param_1,uint *param_2)
+uint __cdecl pcf_cmap_char_next(FT_CMapRec_ *pcfcmap,uint *acharcode)
 
 {
   ushort uVar1;
@@ -259,11 +258,11 @@ uint __cdecl pcf_cmap_char_next(FT_CMapRec_ *param_1,uint *param_2)
   uint uVar8;
   uint uVar9;
   
-  uVar2 = *(uint *)&param_1[1].charmap.face;
+  uVar2 = *(uint *)&pcfcmap[1].charmap.face;
   uVar9 = 0;
   uVar6 = 0;
-  lVar4 = *(longlong *)&param_1[1].charmap.encoding;
-  uVar7 = *param_2 + 1;
+  lVar4 = *(longlong *)&pcfcmap[1].charmap.encoding;
+  uVar7 = *acharcode + 1;
   uVar8 = uVar2;
   if (uVar2 != 0) {
     do {
@@ -287,7 +286,7 @@ uint __cdecl pcf_cmap_char_next(FT_CMapRec_ *param_1,uint *param_2)
 LAB_1430dc960:
     uVar9 = uVar1 + 1;
   }
-  *param_2 = uVar7;
+  *acharcode = uVar7;
   return uVar9;
 }
 
@@ -296,68 +295,68 @@ LAB_1430dc960:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl PCF_Face_Done(FT_FaceRec_ *param_1)
+void __cdecl PCF_Face_Done(FT_FaceRec_ *pcfface)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  void *pvVar2;
-  char *pcVar3;
-  _func___cdecl_void_void_ptr *p_Var4;
-  undefined8 *puVar5;
-  uint uVar6;
-  ulonglong uVar8;
-  ulonglong uVar7;
+  FT_MemoryRec_ *memory;
+  void *pvVar1;
+  char *P;
+  _func___cdecl_void_void_ptr *P_00;
+  undefined8 *puVar2;
+  uint uVar3;
+  ulonglong uVar5;
+  ulonglong uVar4;
   
-  if (param_1 != (FT_FaceRec_ *)0x0) {
-    pFVar1 = param_1->memory;
-    ft_mem_free(pFVar1,*(void **)&param_1[2].num_glyphs);
-    pvVar2 = *(void **)(param_1 + 2);
-    uVar7 = 0;
-    *(undefined8 *)&param_1[2].num_glyphs = 0;
-    ft_mem_free(pFVar1,pvVar2);
-    param_1[2].num_faces = 0;
-    param_1[2].face_index = 0;
-    if ((param_1[1].extensions != (void *)0x0) &&
-       (uVar8 = uVar7, 0 < *(int *)((longlong)&param_1[1].autohint.finalizer + 4))) {
+  if (pcfface != (FT_FaceRec_ *)0x0) {
+    memory = pcfface->memory;
+    ft_mem_free(memory,*(void **)&pcfface[2].num_glyphs);
+    pvVar1 = *(void **)(pcfface + 2);
+    uVar4 = 0;
+    *(undefined8 *)&pcfface[2].num_glyphs = 0;
+    ft_mem_free(memory,pvVar1);
+    pcfface[2].num_faces = 0;
+    pcfface[2].face_index = 0;
+    if ((pcfface[1].extensions != (void *)0x0) &&
+       (uVar5 = uVar4, 0 < *(int *)((longlong)&pcfface[1].autohint.finalizer + 4))) {
       do {
-        puVar5 = (undefined8 *)((longlong)param_1[1].extensions + uVar8);
-        if (puVar5 != (undefined8 *)0x0) {
-          ft_mem_free(pFVar1,(void *)*puVar5);
-          *puVar5 = 0;
-          if (*(char *)(puVar5 + 1) != '\0') {
-            ft_mem_free(pFVar1,(void *)puVar5[2]);
-            puVar5[2] = 0;
+        puVar2 = (undefined8 *)((longlong)pcfface[1].extensions + uVar5);
+        if (puVar2 != (undefined8 *)0x0) {
+          ft_mem_free(memory,(void *)*puVar2);
+          *puVar2 = 0;
+          if (*(char *)(puVar2 + 1) != '\0') {
+            ft_mem_free(memory,(void *)puVar2[2]);
+            puVar2[2] = 0;
           }
         }
-        uVar6 = (int)uVar7 + 1;
-        uVar7 = (ulonglong)uVar6;
-        uVar8 = uVar8 + 0x18;
-      } while ((int)uVar6 < *(int *)((longlong)&param_1[1].autohint.finalizer + 4));
+        uVar3 = (int)uVar4 + 1;
+        uVar4 = (ulonglong)uVar3;
+        uVar5 = uVar5 + 0x18;
+      } while ((int)uVar3 < *(int *)((longlong)&pcfface[1].autohint.finalizer + 4));
     }
-    ft_mem_free(pFVar1,param_1[1].extensions);
-    param_1[1].extensions = (void *)0x0;
-    ft_mem_free(pFVar1,*(void **)&param_1[1].units_per_EM);
-    pcVar3 = param_1->family_name;
-    param_1[1].units_per_EM = 0;
-    param_1[1].ascender = 0;
-    param_1[1].descender = 0;
-    param_1[1].height = 0;
-    ft_mem_free(pFVar1,pcVar3);
-    param_1->family_name = (char *)0x0;
-    ft_mem_free(pFVar1,param_1->style_name);
-    param_1->style_name = (char *)0x0;
-    ft_mem_free(pFVar1,param_1->available_sizes);
-    p_Var4 = param_1[1]._generic.finalizer;
-    param_1->available_sizes = (FT_Bitmap_Size_ *)0x0;
-    ft_mem_free(pFVar1,p_Var4);
-    pvVar2 = *(void **)&param_1[1].bbox;
-    param_1[1]._generic.finalizer = (_func___cdecl_void_void_ptr *)0x0;
-    ft_mem_free(pFVar1,pvVar2);
-    param_1[1].bbox.xMin = 0;
-    param_1[1].bbox.yMin = 0;
-    if ((FT_FaceRec_ *)param_1->stream == param_1 + 1) {
-      FT_Stream_Close((FT_StreamRec_ *)(param_1 + 1));
-      param_1->stream = param_1[1]._generic.data;
+    ft_mem_free(memory,pcfface[1].extensions);
+    pcfface[1].extensions = (void *)0x0;
+    ft_mem_free(memory,*(void **)&pcfface[1].units_per_EM);
+    P = pcfface->family_name;
+    pcfface[1].units_per_EM = 0;
+    pcfface[1].ascender = 0;
+    pcfface[1].descender = 0;
+    pcfface[1].height = 0;
+    ft_mem_free(memory,P);
+    pcfface->family_name = (char *)0x0;
+    ft_mem_free(memory,pcfface->style_name);
+    pcfface->style_name = (char *)0x0;
+    ft_mem_free(memory,pcfface->available_sizes);
+    P_00 = pcfface[1]._generic.finalizer;
+    pcfface->available_sizes = (FT_Bitmap_Size_ *)0x0;
+    ft_mem_free(memory,P_00);
+    pvVar1 = *(void **)&pcfface[1].bbox;
+    pcfface[1]._generic.finalizer = (_func___cdecl_void_void_ptr *)0x0;
+    ft_mem_free(memory,pvVar1);
+    pcfface[1].bbox.xMin = 0;
+    pcfface[1].bbox.yMin = 0;
+    if ((FT_FaceRec_ *)pcfface->stream == pcfface + 1) {
+      FT_Stream_Close((FT_StreamRec_ *)(pcfface + 1));
+      pcfface->stream = pcfface[1]._generic.data;
     }
   }
   return;
@@ -366,33 +365,33 @@ void __cdecl PCF_Face_Done(FT_FaceRec_ *param_1)
 
 // 1430DDBD0  pcf_get_metric  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pcf/pcfread.c:250)
 
-int __cdecl pcf_get_metric(FT_StreamRec_ *param_1,ulong param_2,PCF_MetricRec_ *param_3)
+int __cdecl pcf_get_metric(FT_StreamRec_ *stream,ulong format,PCF_MetricRec_ *metric)
 
 {
   int iVar1;
-  FT_Frame_Field_ *pFVar2;
+  FT_Frame_Field_ *fields;
   byte local_res20;
   byte local_res21;
   byte local_res22;
   byte local_res23;
   byte local_res24;
   
-  if ((param_2 & 0xffffff00) == 0) {
-    pFVar2 = pcf_metric_header;
-    if ((param_2 & 4) != 0) {
-      pFVar2 = pcf_metric_msb_header;
+  if ((format & 0xffffff00) == 0) {
+    fields = pcf_metric_header;
+    if ((format & 4) != 0) {
+      fields = pcf_metric_msb_header;
     }
-    iVar1 = FT_Stream_ReadFields(param_1,pFVar2,param_3);
+    iVar1 = FT_Stream_ReadFields(stream,fields,metric);
     return iVar1;
   }
-  iVar1 = FT_Stream_ReadFields(param_1,pcf_compressed_metric_header,&local_res20);
+  iVar1 = FT_Stream_ReadFields(stream,pcf_compressed_metric_header,&local_res20);
   if (iVar1 == 0) {
-    param_3->leftSideBearing = local_res20 - 0x80;
-    param_3->ascent = local_res23 - 0x80;
-    param_3->rightSideBearing = local_res21 - 0x80;
-    param_3->descent = local_res24 - 0x80;
-    param_3->characterWidth = local_res22 - 0x80;
-    param_3->attributes = 0;
+    metric->leftSideBearing = local_res20 - 0x80;
+    metric->ascent = local_res23 - 0x80;
+    metric->rightSideBearing = local_res21 - 0x80;
+    metric->descent = local_res24 - 0x80;
+    metric->characterWidth = local_res22 - 0x80;
+    metric->attributes = 0;
   }
   return iVar1;
 }
@@ -403,73 +402,73 @@ int __cdecl pcf_get_metric(FT_StreamRec_ *param_1,ulong param_2,PCF_MetricRec_ *
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-PCF_Face_Init(FT_StreamRec_ *param_1,FT_FaceRec_ *param_2,int param_3,int param_4,
-             FT_Parameter_ *param_5)
+PCF_Face_Init(FT_StreamRec_ *stream,FT_FaceRec_ *pcfface,int face_index,int num_params,
+             FT_Parameter_ *params)
 
 {
-  FT_FaceRec_ *pFVar1;
-  char *pcVar2;
-  _func___cdecl_void_void_ptr *p_Var3;
-  bool bVar4;
-  int iVar5;
+  FT_FaceRec_ *stream_00;
+  char *pcVar1;
+  _func___cdecl_void_void_ptr *p_Var2;
+  bool bVar3;
+  int iVar4;
+  longlong lVar5;
   longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
   FT_CharMapRec_ local_18;
   
-  iVar5 = pcf_load_font(param_1,(PCF_FaceRec_ *)param_2);
-  if (iVar5 != 0) {
-    PCF_Face_Done(param_2);
-    pFVar1 = param_2 + 1;
-    iVar5 = FT_Stream_OpenGzip((FT_StreamRec_ *)pFVar1,param_1);
-    if (((char)iVar5 == '\a') ||
-       ((iVar5 != 0 &&
-        ((iVar5 = FT_Stream_OpenLZW((FT_StreamRec_ *)pFVar1,param_1), (char)iVar5 == '\a' ||
-         (iVar5 != 0)))))) {
+  iVar4 = pcf_load_font(stream,(PCF_FaceRec_ *)pcfface);
+  if (iVar4 != 0) {
+    PCF_Face_Done(pcfface);
+    stream_00 = pcfface + 1;
+    iVar4 = FT_Stream_OpenGzip((FT_StreamRec_ *)stream_00,stream);
+    if (((char)iVar4 == '\a') ||
+       ((iVar4 != 0 &&
+        ((iVar4 = FT_Stream_OpenLZW((FT_StreamRec_ *)stream_00,stream), (char)iVar4 == '\a' ||
+         (iVar4 != 0)))))) {
 LAB_1430dcc30:
-      PCF_Face_Done(param_2);
+      PCF_Face_Done(pcfface);
       return 2;
     }
-    param_2[1]._generic.data = param_1;
-    param_2->stream = (FT_StreamRec_ *)pFVar1;
-    iVar5 = pcf_load_font((FT_StreamRec_ *)pFVar1,(PCF_FaceRec_ *)param_2);
-    if (iVar5 != 0) goto LAB_1430dcc30;
+    pcfface[1]._generic.data = stream;
+    pcfface->stream = (FT_StreamRec_ *)stream_00;
+    iVar4 = pcf_load_font((FT_StreamRec_ *)stream_00,(PCF_FaceRec_ *)pcfface);
+    if (iVar4 != 0) goto LAB_1430dcc30;
   }
-  pcVar2 = *(char **)&param_2[1].bbox;
-  bVar4 = false;
-  lVar7 = 0;
-  if ((((pcVar2 == (char *)0x0) ||
-       (p_Var3 = param_2[1]._generic.finalizer, p_Var3 == (_func___cdecl_void_void_ptr *)0x0)) ||
-      ((*pcVar2 + 0xb7U & 0xdf) != 0)) ||
-     (((pcVar2[1] + 0xadU & 0xdf) != 0 || (lVar8 = lVar7, (pcVar2[2] + 0xb1U & 0xdf) != 0))))
+  pcVar1 = *(char **)&pcfface[1].bbox;
+  bVar3 = false;
+  lVar6 = 0;
+  if ((((pcVar1 == (char *)0x0) ||
+       (p_Var2 = pcfface[1]._generic.finalizer, p_Var2 == (_func___cdecl_void_void_ptr *)0x0)) ||
+      ((*pcVar1 + 0xb7U & 0xdf) != 0)) ||
+     (((pcVar1[1] + 0xadU & 0xdf) != 0 || (lVar7 = lVar6, (pcVar1[2] + 0xb1U & 0xdf) != 0))))
   goto LAB_1430dccf0;
   do {
-    lVar6 = lVar8 + 1;
-    if (pcVar2[lVar8 + 3] != (&s_10646)[lVar8]) goto LAB_1430dccc0;
-    lVar8 = lVar6;
-  } while (lVar6 != 6);
+    lVar5 = lVar7 + 1;
+    if (pcVar1[lVar7 + 3] != (&s_10646)[lVar7]) goto LAB_1430dccc0;
+    lVar7 = lVar5;
+  } while (lVar5 != 6);
   goto LAB_1430dcced;
-  while (lVar7 = lVar8, lVar8 != 5) {
+  while (lVar6 = lVar7, lVar7 != 5) {
 LAB_1430dccc0:
-    lVar8 = lVar7 + 1;
-    if (pcVar2[lVar7 + 3] != (&s_8859)[lVar7]) goto LAB_1430dccf0;
+    lVar7 = lVar6 + 1;
+    if (pcVar1[lVar6 + 3] != (&s_8859)[lVar6]) goto LAB_1430dccf0;
   }
-  if ((*p_Var3 != (_func___cdecl_void_void_ptr)0x31) ||
-     (p_Var3[1] != (_func___cdecl_void_void_ptr)0x0)) goto LAB_1430dccf0;
+  if ((*p_Var2 != (_func___cdecl_void_void_ptr)0x31) ||
+     (p_Var2[1] != (_func___cdecl_void_void_ptr)0x0)) goto LAB_1430dccf0;
 LAB_1430dcced:
-  bVar4 = true;
+  bVar3 = true;
 LAB_1430dccf0:
   local_18.encoding = FT_ENCODING_NONE;
   local_18.platform_id = 0;
   local_18.encoding_id = 0;
-  if (bVar4) {
+  if (bVar3) {
     local_18.encoding = FT_ENCODING_UNICODE;
     local_18.platform_id = 3;
     local_18.encoding_id = 1;
   }
-  local_18.face = param_2;
-  iVar5 = FT_CMap_New(&pcf_cmap_class,(void *)0x0,&local_18,(FT_CMapRec_ **)0x0);
-  return iVar5;
+  local_18.face = pcfface;
+  iVar4 = FT_CMap_New(&pcf_cmap_class,(void *)0x0,&local_18,(FT_CMapRec_ **)0x0);
+  return iVar4;
 }
 
 
@@ -477,8 +476,8 @@ LAB_1430dccf0:
 
 int __cdecl
 pcf_seek_to_table_type
-          (FT_StreamRec_ *param_1,PCF_TableRec_ *param_2,ulong param_3,ulong param_4,ulong *param_5,
-          ulong *param_6)
+          (FT_StreamRec_ *stream,PCF_TableRec_ *tables,ulong ntables,ulong type,ulong *aformat,
+          ulong *asize)
 
 {
   int iVar1;
@@ -486,44 +485,44 @@ pcf_seek_to_table_type
   uint uVar3;
   
   uVar3 = 0;
-  pPVar2 = param_2;
-  if (param_3 != 0) {
+  pPVar2 = tables;
+  if (ntables != 0) {
     do {
-      if (pPVar2->type == param_4) {
-        if ((param_1->pos <= param_2[uVar3].offset) &&
-           (iVar1 = FT_Stream_Skip(param_1,param_2[uVar3].offset - param_1->pos), iVar1 == 0)) {
-          *param_6 = param_2[uVar3].size;
-          *param_5 = param_2[uVar3].format;
+      if (pPVar2->type == type) {
+        if ((stream->pos <= tables[uVar3].offset) &&
+           (iVar1 = FT_Stream_Skip(stream,tables[uVar3].offset - stream->pos), iVar1 == 0)) {
+          *asize = tables[uVar3].size;
+          *aformat = tables[uVar3].format;
           return 0;
         }
-        *param_6 = 0;
+        *asize = 0;
         return 0x53;
       }
       uVar3 = uVar3 + 1;
       pPVar2 = pPVar2 + 1;
-    } while (uVar3 < param_3);
+    } while (uVar3 < ntables);
   }
-  *param_6 = 0;
+  *asize = 0;
   return 3;
 }
 
 
 // 1430DE2E0  pcf_has_table_type  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pcf/pcfread.c:332)
 
-uchar __cdecl pcf_has_table_type(PCF_TableRec_ *param_1,ulong param_2,ulong param_3)
+uchar __cdecl pcf_has_table_type(PCF_TableRec_ *tables,ulong ntables,ulong type)
 
 {
   uint uVar1;
   
   uVar1 = 0;
-  if (param_2 != 0) {
+  if (ntables != 0) {
     do {
-      if (param_1->type == param_3) {
+      if (tables->type == type) {
         return '\x01';
       }
       uVar1 = uVar1 + 1;
-      param_1 = param_1 + 1;
-    } while (uVar1 < param_2);
+      tables = tables + 1;
+    } while (uVar1 < ntables);
   }
   return '\0';
 }
@@ -533,7 +532,7 @@ uchar __cdecl pcf_has_table_type(PCF_TableRec_ *param_1,ulong param_2,ulong para
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-PCF_PropertyRec_ * __cdecl pcf_find_property(PCF_FaceRec_ *param_1,char *param_2)
+PCF_PropertyRec_ * __cdecl pcf_find_property(PCF_FaceRec_ *face,char *prop)
 
 {
   char cVar1;
@@ -548,14 +547,14 @@ PCF_PropertyRec_ * __cdecl pcf_find_property(PCF_FaceRec_ *param_1,char *param_2
   
   uVar4 = 0;
   bVar9 = false;
-  pPVar6 = param_1->properties;
+  pPVar6 = face->properties;
   uVar8 = uVar4;
-  if (0 < (longlong)param_1->nprops) {
+  if (0 < (longlong)face->nprops) {
     do {
       uVar7 = (uint)uVar8;
       if (bVar9) goto LAB_1430dd3a1;
       pcVar3 = pPVar6->name;
-      lVar5 = (longlong)param_2 - (longlong)pcVar3;
+      lVar5 = (longlong)prop - (longlong)pcVar3;
       do {
         cVar1 = *pcVar3;
         cVar2 = pcVar3[lVar5];
@@ -567,10 +566,10 @@ PCF_PropertyRec_ * __cdecl pcf_find_property(PCF_FaceRec_ *param_1,char *param_2
       uVar4 = uVar4 + 1;
       pPVar6 = pPVar6 + 1;
       uVar8 = (ulonglong)uVar7;
-    } while ((longlong)uVar4 < (longlong)param_1->nprops);
+    } while ((longlong)uVar4 < (longlong)face->nprops);
     if (bVar9) {
 LAB_1430dd3a1:
-      return param_1->properties + (longlong)(int)uVar7 + -1;
+      return face->properties + (longlong)(int)uVar7 + -1;
     }
   }
   return (PCF_PropertyRec_ *)0x0;
@@ -581,132 +580,131 @@ LAB_1430dd3a1:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl pcf_get_properties(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2)
+int __cdecl pcf_get_properties(FT_StreamRec_ *stream,PCF_FaceRec_ *face)
 
 {
   uint uVar1;
-  FT_MemoryRec_ *pFVar2;
-  int iVar3;
-  ulong uVar4;
-  uint uVar5;
-  void *pvVar6;
-  PCF_PropertyRec_ *pPVar7;
-  char *pcVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  uint *puVar11;
-  uint uVar12;
-  <unnamed_tag_000F1ACA> *p<Var13;
-  uchar *puVar14;
+  FT_MemoryRec_ *memory;
+  int iVar2;
+  ulong uVar3;
+  uint new_count;
+  void *pvVar4;
+  PCF_PropertyRec_ *pPVar5;
+  char *pcVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  uint *puVar9;
+  uint uVar10;
+  <unnamed_tag_000F1ACA> *p<Var11;
+  uchar *P;
   int local_res18 [2];
   uint local_res20 [2];
   ulong local_58 [2];
   uchar *local_50;
   void *local_48;
   
-  pFVar2 = (param_2->root).memory;
-  puVar14 = (uchar *)0x0;
+  memory = (face->root).memory;
+  P = (uchar *)0x0;
   local_48 = (void *)0x0;
   local_50 = (uchar *)0x0;
   local_res18[0] =
-       pcf_seek_to_table_type
-                 (param_1,(param_2->toc).tables,(param_2->toc).count,1,local_58,local_res20);
+       pcf_seek_to_table_type(stream,(face->toc).tables,(face->toc).count,1,local_58,local_res20);
   if (((local_res18[0] == 0) &&
-      (uVar4 = FT_Stream_ReadULongLE(param_1,local_res18), local_res18[0] == 0)) &&
-     ((uVar4 & 0xffffff00) == 0)) {
-    uVar12 = uVar4 >> 2 & 1;
-    if (uVar12 == 0) {
-      uVar5 = FT_Stream_ReadULongLE(param_1,local_res18);
+      (uVar3 = FT_Stream_ReadULongLE(stream,local_res18), local_res18[0] == 0)) &&
+     ((uVar3 & 0xffffff00) == 0)) {
+    uVar10 = uVar3 >> 2 & 1;
+    if (uVar10 == 0) {
+      new_count = FT_Stream_ReadULongLE(stream,local_res18);
     }
     else {
-      uVar5 = FT_Stream_ReadULong(param_1,local_res18);
+      new_count = FT_Stream_ReadULong(stream,local_res18);
     }
     if (local_res18[0] == 0) {
-      if (local_res20[0] / 9 < uVar5) {
+      if (local_res20[0] / 9 < new_count) {
         local_res18[0] = 8;
       }
       else {
-        param_2->nprops = uVar5;
-        pvVar6 = ft_mem_realloc(pFVar2,0xc,0,uVar5,(void *)0x0,local_res18);
-        puVar14 = local_50;
-        local_48 = pvVar6;
+        face->nprops = new_count;
+        pvVar4 = ft_mem_realloc(memory,0xc,0,new_count,(void *)0x0,local_res18);
+        P = local_50;
+        local_48 = pvVar4;
         if (local_res18[0] == 0) {
-          uVar10 = 0;
-          iVar3 = local_res18[0];
-          if (uVar5 != 0) {
+          uVar8 = 0;
+          iVar2 = local_res18[0];
+          if (new_count != 0) {
             do {
-              local_res18[0] = iVar3;
-              if (uVar12 == 0) {
+              local_res18[0] = iVar2;
+              if (uVar10 == 0) {
                 local_res18[0] =
                      FT_Stream_ReadFields
-                               (param_1,pcf_property_header,
-                                (void *)((longlong)local_48 + uVar10 * 0xc));
-                pvVar6 = local_48;
+                               (stream,pcf_property_header,
+                                (void *)((longlong)local_48 + uVar8 * 0xc));
+                pvVar4 = local_48;
               }
               else {
                 local_res18[0] =
                      FT_Stream_ReadFields
-                               (param_1,pcf_property_msb_header,
-                                (void *)((longlong)pvVar6 + uVar10 * 0xc));
+                               (stream,pcf_property_msb_header,
+                                (void *)((longlong)pvVar4 + uVar8 * 0xc));
               }
-              puVar14 = local_50;
+              P = local_50;
               if (local_res18[0] != 0) goto LAB_1430ddfc0;
-              uVar9 = (int)uVar10 + 1;
-              uVar10 = (ulonglong)uVar9;
-              iVar3 = 0;
-            } while (uVar9 < uVar5);
+              uVar7 = (int)uVar8 + 1;
+              uVar8 = (ulonglong)uVar7;
+              iVar2 = 0;
+            } while (uVar7 < new_count);
           }
-          if (((uVar5 & 3) == 0) ||
-             (local_res18[0] = FT_Stream_Skip(param_1,4 - (uVar5 & 3)), local_res18[0] == 0)) {
-            if (uVar12 == 0) {
-              uVar12 = FT_Stream_ReadULongLE(param_1,local_res18);
+          if (((new_count & 3) == 0) ||
+             (local_res18[0] = FT_Stream_Skip(stream,4 - (new_count & 3)), local_res18[0] == 0)) {
+            if (uVar10 == 0) {
+              uVar10 = FT_Stream_ReadULongLE(stream,local_res18);
             }
             else {
-              uVar12 = FT_Stream_ReadULong(param_1,local_res18);
+              uVar10 = FT_Stream_ReadULong(stream,local_res18);
             }
-            puVar14 = local_50;
+            P = local_50;
             if (local_res18[0] == 0) {
-              if (local_res20[0] + uVar5 * -9 < uVar12) {
+              if (local_res20[0] + new_count * -9 < uVar10) {
                 local_res18[0] = 8;
               }
               else {
-                uVar9 = 0;
-                local_50 = ft_mem_realloc(pFVar2,1,0,uVar12 + 1,(void *)0x0,local_res18);
-                puVar14 = local_50;
+                uVar7 = 0;
+                local_50 = ft_mem_realloc(memory,1,0,uVar10 + 1,(void *)0x0,local_res18);
+                P = local_50;
                 if (((local_res18[0] == 0) &&
-                    (local_res18[0] = FT_Stream_Read(param_1,local_50,uVar12), puVar14 = local_50,
+                    (local_res18[0] = FT_Stream_Read(stream,local_50,uVar10), P = local_50,
                     local_res18[0] == 0)) &&
-                   (pPVar7 = ft_mem_realloc(pFVar2,0x18,0,uVar5,(void *)0x0,local_res18),
-                   puVar14 = local_50, local_res18[0] == 0)) {
-                  param_2->properties = pPVar7;
-                  if (uVar5 != 0) {
-                    p<Var13 = &pPVar7->value;
-                    puVar11 = (uint *)((longlong)local_48 + 8);
+                   (pPVar5 = ft_mem_realloc(memory,0x18,0,new_count,(void *)0x0,local_res18),
+                   P = local_50, local_res18[0] == 0)) {
+                  face->properties = pPVar5;
+                  if (new_count != 0) {
+                    p<Var11 = &pPVar5->value;
+                    puVar9 = (uint *)((longlong)local_48 + 8);
                     do {
-                      uVar1 = puVar11[-2];
-                      if (((int)uVar1 < 0) || (uVar12 < uVar1)) {
+                      uVar1 = puVar9[-2];
+                      if (((int)uVar1 < 0) || (uVar10 < uVar1)) {
 LAB_1430de200:
                         local_res18[0] = 9;
                         goto LAB_1430ddfc0;
                       }
-                      pcVar8 = ft_mem_strdup(pFVar2,(char *)(puVar14 + (int)uVar1),local_res18);
-                      ((PCF_PropertyRec_ *)(p<Var13 + -2))->name = pcVar8;
+                      pcVar6 = ft_mem_strdup(memory,(char *)(P + (int)uVar1),local_res18);
+                      ((PCF_PropertyRec_ *)(p<Var11 + -2))->name = pcVar6;
                       if (local_res18[0] != 0) goto LAB_1430ddfc0;
-                      *(uchar *)(p<Var13 + -1) = (uchar)puVar11[-1];
-                      if ((char)puVar11[-1] == '\0') {
-                        p<Var13->ul = *puVar11;
+                      *(uchar *)(p<Var11 + -1) = (uchar)puVar9[-1];
+                      if ((char)puVar9[-1] == '\0') {
+                        p<Var11->ul = *puVar9;
                       }
                       else {
-                        uVar1 = *puVar11;
-                        if (((int)uVar1 < 0) || (uVar12 < uVar1)) goto LAB_1430de200;
-                        pcVar8 = ft_mem_strdup(pFVar2,(char *)(puVar14 + (int)uVar1),local_res18);
-                        p<Var13->atom = pcVar8;
+                        uVar1 = *puVar9;
+                        if (((int)uVar1 < 0) || (uVar10 < uVar1)) goto LAB_1430de200;
+                        pcVar6 = ft_mem_strdup(memory,(char *)(P + (int)uVar1),local_res18);
+                        p<Var11->atom = pcVar6;
                         if (local_res18[0] != 0) goto LAB_1430ddfc0;
                       }
-                      uVar9 = uVar9 + 1;
-                      puVar11 = puVar11 + 3;
-                      p<Var13 = p<Var13 + 3;
-                    } while (uVar9 < uVar5);
+                      uVar7 = uVar7 + 1;
+                      puVar9 = puVar9 + 3;
+                      p<Var11 = p<Var11 + 3;
+                    } while (uVar7 < new_count);
                   }
                   local_res18[0] = 0;
                 }
@@ -715,15 +713,15 @@ LAB_1430de200:
           }
           else {
             local_res18[0] = 0x53;
-            puVar14 = local_50;
+            P = local_50;
           }
         }
       }
     }
   }
 LAB_1430ddfc0:
-  ft_mem_free(pFVar2,local_48);
-  ft_mem_free(pFVar2,puVar14);
+  ft_mem_free(memory,local_48);
+  ft_mem_free(memory,P);
   return local_res18[0];
 }
 
@@ -732,16 +730,16 @@ LAB_1430ddfc0:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl PCF_Size_Select(FT_SizeRec_ *param_1,ulong param_2)
+int __cdecl PCF_Size_Select(FT_SizeRec_ *size,ulong strike_index)
 
 {
-  FT_FaceRec_ *pFVar1;
+  FT_FaceRec_ *face;
   
-  pFVar1 = param_1->face;
-  FT_Select_Metrics(pFVar1,param_2);
-  (param_1->metrics).ascender = *(int *)&pFVar1[1].glyph << 6;
-  (param_1->metrics).descender = *(int *)((longlong)&pFVar1[1].glyph + 4) * -0x40;
-  (param_1->metrics).max_advance = (int)*(short *)&pFVar1[1].memory << 6;
+  face = size->face;
+  FT_Select_Metrics(face,strike_index);
+  (size->metrics).ascender = *(int *)&face[1].glyph << 6;
+  (size->metrics).descender = *(int *)((longlong)&face[1].glyph + 4) * -0x40;
+  (size->metrics).max_advance = (int)*(short *)&face[1].memory << 6;
   return 0;
 }
 
@@ -750,31 +748,31 @@ int __cdecl PCF_Size_Select(FT_SizeRec_ *param_1,ulong param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl PCF_Size_Request(FT_SizeRec_ *param_1,FT_Size_RequestRec_ *param_2)
+int __cdecl PCF_Size_Request(FT_SizeRec_ *size,FT_Size_RequestRec_ *req)
 
 {
   FT_FaceRec_ *pFVar1;
   int iVar2;
   int iVar3;
   
-  pFVar1 = param_1->face;
-  if (param_2->vertResolution == 0) {
-    iVar3 = param_2->height;
+  pFVar1 = size->face;
+  if (req->vertResolution == 0) {
+    iVar3 = req->height;
   }
   else {
-    iVar3 = (int)(param_2->height * param_2->vertResolution + 0x24) / 0x48;
+    iVar3 = (int)(req->height * req->vertResolution + 0x24) / 0x48;
   }
-  if (param_2->type == FT_SIZE_REQUEST_TYPE_NOMINAL) {
+  if (req->type == FT_SIZE_REQUEST_TYPE_NOMINAL) {
     iVar2 = pFVar1->available_sizes->y_ppem + 0x20 >> 6;
   }
   else {
-    if (param_2->type != FT_SIZE_REQUEST_TYPE_REAL_DIM) {
+    if (req->type != FT_SIZE_REQUEST_TYPE_REAL_DIM) {
       return 7;
     }
     iVar2 = *(int *)((longlong)&pFVar1[1].glyph + 4) + *(int *)&pFVar1[1].glyph;
   }
   if (iVar3 + 0x20 >> 6 == iVar2) {
-    iVar3 = PCF_Size_Select(param_1,0);
+    iVar3 = PCF_Size_Select(size,0);
     return iVar3;
   }
   return 0x17;
@@ -785,85 +783,85 @@ int __cdecl PCF_Size_Request(FT_SizeRec_ *param_1,FT_Size_RequestRec_ *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl PCF_Glyph_Load(FT_GlyphSlotRec_ *param_1,FT_SizeRec_ *param_2,uint param_3,int param_4)
+int __cdecl PCF_Glyph_Load(FT_GlyphSlotRec_ *slot,FT_SizeRec_ *size,uint glyph_index,int load_flags)
 
 {
   short sVar1;
   short sVar2;
   FT_FaceRec_ *pFVar3;
-  FT_StreamRec_ *pFVar4;
-  uint uVar5;
-  ulong uVar6;
+  FT_StreamRec_ *stream;
+  uint uVar4;
+  ulong size_00;
+  int iVar5;
+  ulong64 nbytes;
+  short *psVar6;
   int iVar7;
-  ulong64 uVar8;
-  short *psVar9;
-  int iVar10;
   
-  pFVar3 = param_2->face;
-  if ((pFVar3 == (FT_FaceRec_ *)0x0) || ((uint)pFVar3->num_glyphs <= param_3)) {
-    iVar7 = 6;
+  pFVar3 = size->face;
+  if ((pFVar3 == (FT_FaceRec_ *)0x0) || ((uint)pFVar3->num_glyphs <= glyph_index)) {
+    iVar5 = 6;
   }
   else {
-    pFVar4 = pFVar3->stream;
-    if (param_3 != 0) {
-      param_3 = param_3 - 1;
+    stream = pFVar3->stream;
+    if (glyph_index != 0) {
+      glyph_index = glyph_index - 1;
     }
-    psVar9 = (short *)((ulonglong)param_3 * 0x10 + *(longlong *)(pFVar3 + 2));
-    (param_1->bitmap).rows = (int)psVar9[4] + (int)psVar9[3];
-    sVar1 = psVar9[1];
-    sVar2 = *psVar9;
-    (param_1->bitmap).num_grays = 1;
-    (param_1->bitmap).width = (int)sVar1 - (int)sVar2;
-    (param_1->bitmap).pixel_mode = '\x01';
-    iVar7 = 1 << ((byte)*(undefined4 *)((longlong)&pFVar3[2].family_name + 4) & 3);
-    if (iVar7 == 1) {
-      uVar5 = (param_1->bitmap).width + 7 >> 3;
+    psVar6 = (short *)((ulonglong)glyph_index * 0x10 + *(longlong *)(pFVar3 + 2));
+    (slot->bitmap).rows = (int)psVar6[4] + (int)psVar6[3];
+    sVar1 = psVar6[1];
+    sVar2 = *psVar6;
+    (slot->bitmap).num_grays = 1;
+    (slot->bitmap).width = (int)sVar1 - (int)sVar2;
+    (slot->bitmap).pixel_mode = '\x01';
+    iVar5 = 1 << ((byte)*(undefined4 *)((longlong)&pFVar3[2].family_name + 4) & 3);
+    if (iVar5 == 1) {
+      uVar4 = (slot->bitmap).width + 7 >> 3;
     }
-    else if (iVar7 == 2) {
-      uVar5 = (param_1->bitmap).width + 0xf >> 3 & 0xfffffffe;
+    else if (iVar5 == 2) {
+      uVar4 = (slot->bitmap).width + 0xf >> 3 & 0xfffffffe;
     }
-    else if (iVar7 == 4) {
-      uVar5 = (param_1->bitmap).width + 0x1f >> 3 & 0xfffffffc;
+    else if (iVar5 == 4) {
+      uVar4 = (slot->bitmap).width + 0x1f >> 3 & 0xfffffffc;
     }
     else {
-      if (iVar7 != 8) {
+      if (iVar5 != 8) {
         return 3;
       }
-      uVar5 = (param_1->bitmap).width + 0x3f >> 3 & 0xfffffff8;
+      uVar4 = (slot->bitmap).width + 0x3f >> 3 & 0xfffffff8;
     }
-    (param_1->bitmap).pitch = uVar5;
-    uVar6 = (param_1->bitmap).rows * (param_1->bitmap).pitch;
-    uVar8 = (ulong64)(int)uVar6;
-    iVar7 = ft_glyphslot_alloc_bitmap(param_1,uVar6);
-    if (((iVar7 == 0) && (iVar7 = FT_Stream_Seek(pFVar4,*(ulong *)(psVar9 + 6)), iVar7 == 0)) &&
-       (iVar7 = FT_Stream_Read(pFVar4,(param_1->bitmap).buffer,uVar6), iVar7 == 0)) {
+    (slot->bitmap).pitch = uVar4;
+    size_00 = (slot->bitmap).rows * (slot->bitmap).pitch;
+    nbytes = (ulong64)(int)size_00;
+    iVar5 = ft_glyphslot_alloc_bitmap(slot,size_00);
+    if (((iVar5 == 0) && (iVar5 = FT_Stream_Seek(stream,*(ulong *)(psVar6 + 6)), iVar5 == 0)) &&
+       (iVar5 = FT_Stream_Read(stream,(slot->bitmap).buffer,size_00), iVar5 == 0)) {
       if (((ulonglong)pFVar3[2].family_name & 0x800000000) == 0) {
-        BitOrderInvert((param_1->bitmap).buffer,uVar8);
+        BitOrderInvert((slot->bitmap).buffer,nbytes);
       }
-      uVar5 = *(uint *)((longlong)&pFVar3[2].family_name + 4);
-      if (((uVar5 >> 1 ^ uVar5) & 4) != 0) {
-        iVar10 = 1 << ((byte)(uVar5 >> 4) & 3);
-        if (iVar10 == 2) {
-          TwoByteSwap((param_1->bitmap).buffer,uVar8);
+      uVar4 = *(uint *)((longlong)&pFVar3[2].family_name + 4);
+      if (((uVar4 >> 1 ^ uVar4) & 4) != 0) {
+        iVar7 = 1 << ((byte)(uVar4 >> 4) & 3);
+        if (iVar7 == 2) {
+          TwoByteSwap((slot->bitmap).buffer,nbytes);
         }
-        else if (iVar10 == 4) {
-          FourByteSwap((param_1->bitmap).buffer,uVar8);
+        else if (iVar7 == 4) {
+          FourByteSwap((slot->bitmap).buffer,nbytes);
         }
       }
-      param_1->format = FT_GLYPH_FORMAT_BITMAP;
-      param_1->bitmap_left = (int)*psVar9;
-      param_1->bitmap_top = (int)psVar9[3];
-      (param_1->metrics).horiAdvance = (int)psVar9[2] << 6;
-      (param_1->metrics).horiBearingX = (int)*psVar9 << 6;
-      (param_1->metrics).horiBearingY = (int)psVar9[3] << 6;
-      (param_1->metrics).width = ((int)psVar9[1] - (int)*psVar9) * 0x40;
-      (param_1->metrics).height = (param_1->bitmap).rows << 6;
+      slot->format = FT_GLYPH_FORMAT_BITMAP;
+      slot->bitmap_left = (int)*psVar6;
+      slot->bitmap_top = (int)psVar6[3];
+      (slot->metrics).horiAdvance = (int)psVar6[2] << 6;
+      (slot->metrics).horiBearingX = (int)*psVar6 << 6;
+      (slot->metrics).horiBearingY = (int)psVar6[3] << 6;
+      (slot->metrics).width = ((int)psVar6[1] - (int)*psVar6) * 0x40;
+      (slot->metrics).height = (slot->bitmap).rows << 6;
       ft_synthesize_vertical_metrics
-                (&param_1->metrics,
+                (&slot->metrics,
                  (*(int *)((longlong)&pFVar3[1].glyph + 4) + *(int *)&pFVar3[1].glyph) * 0x40);
     }
   }
-  return iVar7;
+  return iVar5;
 }
 
 
@@ -871,82 +869,82 @@ int __cdecl PCF_Glyph_Load(FT_GlyphSlotRec_ *param_1,FT_SizeRec_ *param_2,uint p
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl pcf_get_metrics(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2)
+int __cdecl pcf_get_metrics(FT_StreamRec_ *stream,PCF_FaceRec_ *face)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  ushort uVar2;
-  ulong uVar3;
-  ulong uVar4;
-  PCF_MetricRec_ *pPVar5;
-  uint uVar6;
-  ulong *puVar7;
+  FT_MemoryRec_ *memory;
+  ushort uVar1;
+  ulong format;
+  ulong new_count;
+  PCF_MetricRec_ *pPVar2;
+  uint uVar3;
+  ulong *puVar4;
   int local_res10 [2];
   uint local_res18 [2];
   ulong local_res20 [2];
   
-  pFVar1 = (param_2->root).memory;
+  memory = (face->root).memory;
   local_res10[0] =
-       pcf_seek_to_table_type
-                 (param_1,(param_2->toc).tables,(param_2->toc).count,4,local_res20,local_res18);
+       pcf_seek_to_table_type(stream,(face->toc).tables,(face->toc).count,4,local_res20,local_res18)
+  ;
   if (local_res10[0] != 0) {
     return local_res10[0];
   }
-  uVar3 = FT_Stream_ReadULongLE(param_1,local_res10);
+  format = FT_Stream_ReadULongLE(stream,local_res10);
   if (local_res10[0] != 0) {
     return local_res10[0];
   }
-  if ((uVar3 & 0xfffffe00) == 0) {
-    if ((uVar3 & 0xffffff00) == 0) {
-      if ((uVar3 & 4) == 0) {
-        uVar4 = FT_Stream_ReadULongLE(param_1,local_res10);
+  if ((format & 0xfffffe00) == 0) {
+    if ((format & 0xffffff00) == 0) {
+      if ((format & 4) == 0) {
+        new_count = FT_Stream_ReadULongLE(stream,local_res10);
       }
       else {
-        uVar4 = FT_Stream_ReadULong(param_1,local_res10);
+        new_count = FT_Stream_ReadULong(stream,local_res10);
       }
     }
     else {
-      if ((uVar3 & 4) == 0) {
-        uVar2 = FT_Stream_ReadUShortLE(param_1,local_res10);
+      if ((format & 4) == 0) {
+        uVar1 = FT_Stream_ReadUShortLE(stream,local_res10);
       }
       else {
-        uVar2 = FT_Stream_ReadUShort(param_1,local_res10);
+        uVar1 = FT_Stream_ReadUShort(stream,local_res10);
       }
-      uVar4 = (ulong)uVar2;
+      new_count = (ulong)uVar1;
     }
     if (local_res10[0] == 0) {
-      param_2->nmetrics = uVar4;
-      if (uVar4 == 0) {
+      face->nmetrics = new_count;
+      if (new_count == 0) {
         return 8;
       }
-      if ((uVar3 & 0xffffff00) == 0) {
-        if (local_res18[0] / 0xc < uVar4) {
+      if ((format & 0xffffff00) == 0) {
+        if (local_res18[0] / 0xc < new_count) {
           return 8;
         }
       }
-      else if (local_res18[0] / 5 < uVar4) {
+      else if (local_res18[0] / 5 < new_count) {
         return 8;
       }
-      pPVar5 = ft_mem_realloc(pFVar1,0x10,0,uVar4,(void *)0x0,local_res10);
-      param_2->metrics = pPVar5;
+      pPVar2 = ft_mem_realloc(memory,0x10,0,new_count,(void *)0x0,local_res10);
+      face->metrics = pPVar2;
       if (local_res10[0] == 0) {
-        uVar6 = 0;
-        if (uVar4 == 0) {
+        uVar3 = 0;
+        if (new_count == 0) {
           return 0;
         }
-        puVar7 = &pPVar5->bits;
+        puVar4 = &pPVar2->bits;
         do {
-          local_res10[0] = pcf_get_metric(param_1,uVar3,pPVar5 + uVar6);
-          *puVar7 = 0;
+          local_res10[0] = pcf_get_metric(stream,format,pPVar2 + uVar3);
+          *puVar4 = 0;
           if (local_res10[0] != 0) {
-            ft_mem_free(pFVar1,param_2->metrics);
-            param_2->metrics = (PCF_MetricRec_ *)0x0;
+            ft_mem_free(memory,face->metrics);
+            face->metrics = (PCF_MetricRec_ *)0x0;
             return local_res10[0];
           }
-          uVar6 = uVar6 + 1;
-          puVar7 = puVar7 + 4;
+          uVar3 = uVar3 + 1;
+          puVar4 = puVar4 + 4;
           local_res10[0] = 0;
-        } while (uVar6 < uVar4);
+        } while (uVar3 < new_count);
         return 0;
       }
       return 0x40;
@@ -960,22 +958,22 @@ int __cdecl pcf_get_metrics(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl pcf_get_bdf_property(PCF_FaceRec_ *param_1,char *param_2,BDF_PropertyRec_ *param_3)
+int __cdecl pcf_get_bdf_property(PCF_FaceRec_ *face,char *prop_name,BDF_PropertyRec_ *aproperty)
 
 {
   PCF_PropertyRec_ *pPVar1;
   
-  pPVar1 = pcf_find_property(param_1,param_2);
+  pPVar1 = pcf_find_property(face,prop_name);
   if (pPVar1 == (PCF_PropertyRec_ *)0x0) {
     return 6;
   }
   if (pPVar1->isString != '\0') {
-    param_3->type = BDF_PROPERTY_TYPE_ATOM;
-    param_3->u = *(<unnamed_tag_000F1AB9> *)&pPVar1->value;
+    aproperty->type = BDF_PROPERTY_TYPE_ATOM;
+    aproperty->u = *(<unnamed_tag_000F1AB9> *)&pPVar1->value;
     return 0;
   }
-  param_3->type = BDF_PROPERTY_TYPE_INTEGER;
-  (param_3->u).integer = (pPVar1->value).l;
+  aproperty->type = BDF_PROPERTY_TYPE_INTEGER;
+  (aproperty->u).integer = (pPVar1->value).l;
   return 0;
 }
 
@@ -984,11 +982,11 @@ int __cdecl pcf_get_bdf_property(PCF_FaceRec_ *param_1,char *param_2,BDF_Propert
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl pcf_get_charset_id(PCF_FaceRec_ *param_1,char **param_2,char **param_3)
+int __cdecl pcf_get_charset_id(PCF_FaceRec_ *face,char **acharset_encoding,char **acharset_registry)
 
 {
-  *param_2 = param_1->charset_encoding;
-  *param_3 = param_1->charset_registry;
+  *acharset_encoding = face->charset_encoding;
+  *acharset_registry = face->charset_registry;
   return 0;
 }
 
@@ -997,12 +995,12 @@ int __cdecl pcf_get_charset_id(PCF_FaceRec_ *param_1,char **param_2,char **param
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void * __cdecl pcf_driver_requester(FT_ModuleRec_ *param_1,char *param_2)
+void * __cdecl pcf_driver_requester(FT_ModuleRec_ *module,char *name)
 
 {
   void *pvVar1;
   
-  pvVar1 = ft_service_list_lookup(pcf_services,param_2);
+  pvVar1 = ft_service_list_lookup(pcf_services,name);
   return pvVar1;
 }
 
@@ -1011,95 +1009,94 @@ void * __cdecl pcf_driver_requester(FT_ModuleRec_ *param_1,char *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl pcf_get_bitmaps(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2)
+int __cdecl pcf_get_bitmaps(FT_StreamRec_ *stream,PCF_FaceRec_ *face)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  ulong uVar2;
-  uint uVar3;
+  FT_MemoryRec_ *memory;
+  ulong uVar1;
+  uint new_count;
+  uint uVar2;
+  uint *puVar3;
   uint uVar4;
-  uint *puVar5;
-  uint uVar6;
+  ulonglong uVar5;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
-  ulonglong uVar9;
   int local_res10 [2];
   uint local_res18 [2];
   uint *local_res20;
   
-  pFVar1 = (param_2->root).memory;
+  memory = (face->root).memory;
   local_res10[0] =
        pcf_seek_to_table_type
-                 (param_1,(param_2->toc).tables,(param_2->toc).count,8,(ulong *)&local_res20,
-                  local_res18);
+                 (stream,(face->toc).tables,(face->toc).count,8,(ulong *)&local_res20,local_res18);
   if (local_res10[0] != 0) {
     return local_res10[0];
   }
-  local_res10[0] = FT_Stream_EnterFrame(param_1,8);
+  local_res10[0] = FT_Stream_EnterFrame(stream,8);
   if (local_res10[0] != 0) {
     return local_res10[0];
   }
-  uVar2 = FT_Stream_GetULongLE(param_1);
-  uVar6 = uVar2 >> 2 & 1;
-  if (uVar6 == 0) {
-    uVar3 = FT_Stream_GetULongLE(param_1);
+  uVar1 = FT_Stream_GetULongLE(stream);
+  uVar4 = uVar1 >> 2 & 1;
+  if (uVar4 == 0) {
+    new_count = FT_Stream_GetULongLE(stream);
   }
   else {
-    uVar3 = FT_Stream_GetULong(param_1);
+    new_count = FT_Stream_GetULong(stream);
   }
-  FT_Stream_ExitFrame(param_1);
-  if ((((uVar2 & 0xffffff00) != 0) || (param_2->nmetrics < 0)) || (uVar3 != param_2->nmetrics)) {
+  FT_Stream_ExitFrame(stream);
+  if ((((uVar1 & 0xffffff00) != 0) || (face->nmetrics < 0)) || (new_count != face->nmetrics)) {
     return 3;
   }
-  uVar9 = 0;
-  puVar5 = ft_mem_realloc(pFVar1,4,0,uVar3,(void *)0x0,local_res10);
+  uVar7 = 0;
+  puVar3 = ft_mem_realloc(memory,4,0,new_count,(void *)0x0,local_res10);
   if (local_res10[0] != 0) {
     return local_res10[0];
   }
-  uVar8 = uVar9;
-  local_res20 = puVar5;
-  if (uVar3 != 0) {
-    uVar7 = (ulonglong)uVar3;
+  uVar6 = uVar7;
+  local_res20 = puVar3;
+  if (new_count != 0) {
+    uVar5 = (ulonglong)new_count;
     do {
-      if (uVar6 == 0) {
-        uVar4 = FT_Stream_ReadULongLE(param_1,local_res10);
+      if (uVar4 == 0) {
+        uVar2 = FT_Stream_ReadULongLE(stream,local_res10);
       }
       else {
-        uVar4 = FT_Stream_ReadULong(param_1,local_res10);
+        uVar2 = FT_Stream_ReadULong(stream,local_res10);
       }
-      *puVar5 = uVar4;
-      puVar5 = puVar5 + 1;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      *puVar3 = uVar2;
+      puVar3 = puVar3 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
     if (local_res10[0] != 0) goto LAB_1430dd78c;
   }
   do {
-    if (uVar6 == 0) {
-      FT_Stream_ReadULongLE(param_1,local_res10);
+    if (uVar4 == 0) {
+      FT_Stream_ReadULongLE(stream,local_res10);
     }
     else {
-      FT_Stream_ReadULong(param_1,local_res10);
+      FT_Stream_ReadULong(stream,local_res10);
     }
     if (local_res10[0] != 0) goto LAB_1430dd78c;
-    uVar4 = (int)uVar8 + 1;
-    uVar8 = (ulonglong)uVar4;
-  } while (uVar4 < 4);
-  if (uVar3 != 0) {
-    uVar8 = (ulonglong)uVar3;
-    puVar5 = local_res20;
+    uVar2 = (int)uVar6 + 1;
+    uVar6 = (ulonglong)uVar2;
+  } while (uVar2 < 4);
+  if (new_count != 0) {
+    uVar6 = (ulonglong)new_count;
+    puVar3 = local_res20;
     do {
-      uVar6 = *puVar5;
-      if ((-1 < (int)uVar6) && (uVar6 <= local_res18[0])) {
-        *(ulong *)((longlong)&param_2->metrics->bits + uVar9) = param_1->pos + uVar6;
+      uVar4 = *puVar3;
+      if ((-1 < (int)uVar4) && (uVar4 <= local_res18[0])) {
+        *(ulong *)((longlong)&face->metrics->bits + uVar7) = stream->pos + uVar4;
       }
-      puVar5 = puVar5 + 1;
-      uVar9 = uVar9 + 0x10;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      puVar3 = puVar3 + 1;
+      uVar7 = uVar7 + 0x10;
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
-  param_2->bitmapsFormat = uVar2;
+  face->bitmapsFormat = uVar1;
 LAB_1430dd78c:
-  ft_mem_free(pFVar1,local_res20);
+  ft_mem_free(memory,local_res20);
   return local_res10[0];
 }
 
@@ -1108,7 +1105,7 @@ LAB_1430dd78c:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl pcf_get_encodings(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2)
+int __cdecl pcf_get_encodings(FT_StreamRec_ *stream,PCF_FaceRec_ *face)
 
 {
   ushort uVar1;
@@ -1116,94 +1113,94 @@ int __cdecl pcf_get_encodings(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2)
   ushort uVar3;
   ushort uVar4;
   ulong uVar5;
-  PCF_EncodingRec_ *pPVar6;
-  int iVar7;
-  ulong uVar8;
-  long lVar9;
-  ulonglong uVar11;
-  uint uVar12;
-  int iVar13;
+  PCF_EncodingRec_ *block;
+  int iVar6;
+  ulong uVar7;
+  long new_count;
+  ulonglong uVar9;
+  uint uVar10;
+  int iVar11;
   int local_res18 [2];
   ulong local_res20 [2];
   ulong local_58 [2];
   FT_MemoryRec_ *local_50;
   longlong local_48;
-  ulonglong uVar10;
+  ulonglong uVar8;
   
-  local_50 = (param_2->root).memory;
+  local_50 = (face->root).memory;
   local_res18[0] =
-       pcf_seek_to_table_type
-                 (param_1,(param_2->toc).tables,(param_2->toc).count,0x20,local_58,local_res20);
+       pcf_seek_to_table_type(stream,(face->toc).tables,(face->toc).count,0x20,local_58,local_res20)
+  ;
   if ((local_res18[0] == 0) &&
-     (local_res18[0] = FT_Stream_EnterFrame(param_1,0xe), local_res18[0] == 0)) {
-    uVar5 = FT_Stream_GetULongLE(param_1);
-    uVar12 = uVar5 >> 2 & 1;
-    if (uVar12 == 0) {
-      uVar1 = FT_Stream_GetUShortLE(param_1);
-      uVar8 = (ulong)(short)uVar1;
-      local_res20[0] = uVar8;
-      uVar1 = FT_Stream_GetUShortLE(param_1);
-      uVar2 = FT_Stream_GetUShortLE(param_1);
-      uVar3 = FT_Stream_GetUShortLE(param_1);
-      uVar4 = FT_Stream_GetUShortLE(param_1);
+     (local_res18[0] = FT_Stream_EnterFrame(stream,0xe), local_res18[0] == 0)) {
+    uVar5 = FT_Stream_GetULongLE(stream);
+    uVar10 = uVar5 >> 2 & 1;
+    if (uVar10 == 0) {
+      uVar1 = FT_Stream_GetUShortLE(stream);
+      uVar7 = (ulong)(short)uVar1;
+      local_res20[0] = uVar7;
+      uVar1 = FT_Stream_GetUShortLE(stream);
+      uVar2 = FT_Stream_GetUShortLE(stream);
+      uVar3 = FT_Stream_GetUShortLE(stream);
+      uVar4 = FT_Stream_GetUShortLE(stream);
     }
     else {
-      uVar1 = FT_Stream_GetUShort(param_1);
-      uVar8 = (ulong)(short)uVar1;
-      local_res20[0] = uVar8;
-      uVar1 = FT_Stream_GetUShort(param_1);
-      uVar2 = FT_Stream_GetUShort(param_1);
-      uVar3 = FT_Stream_GetUShort(param_1);
-      uVar4 = FT_Stream_GetUShort(param_1);
+      uVar1 = FT_Stream_GetUShort(stream);
+      uVar7 = (ulong)(short)uVar1;
+      local_res20[0] = uVar7;
+      uVar1 = FT_Stream_GetUShort(stream);
+      uVar2 = FT_Stream_GetUShort(stream);
+      uVar3 = FT_Stream_GetUShort(stream);
+      uVar4 = FT_Stream_GetUShort(stream);
     }
-    iVar13 = (int)(short)uVar2;
-    param_2->defaultChar = uVar4;
-    FT_Stream_ExitFrame(param_1);
+    iVar11 = (int)(short)uVar2;
+    face->defaultChar = uVar4;
+    FT_Stream_ExitFrame(stream);
     if ((uVar5 & 0xffffff00) == 0) {
-      lVar9 = 0;
-      uVar10 = 0;
-      iVar7 = ((short)uVar3 - iVar13) + 1;
-      local_58[0] = (((int)(short)uVar1 - uVar8) + 1) * iVar7;
-      pPVar6 = ft_mem_realloc(local_50,8,0,local_58[0],(void *)0x0,local_res18);
+      new_count = 0;
+      uVar8 = 0;
+      iVar6 = ((short)uVar3 - iVar11) + 1;
+      local_58[0] = (((int)(short)uVar1 - uVar7) + 1) * iVar6;
+      block = ft_mem_realloc(local_50,8,0,local_58[0],(void *)0x0,local_res18);
       if (local_res18[0] == 0) {
-        local_res18[0] = FT_Stream_EnterFrame(param_1,local_58[0] * 2);
+        local_res18[0] = FT_Stream_EnterFrame(stream,local_58[0] * 2);
         if (local_res18[0] == 0) {
-          if (iVar13 <= (short)uVar3) {
-            local_48 = (longlong)iVar7;
-            iVar13 = iVar13 << 8;
-            uVar11 = uVar10;
+          if (iVar11 <= (short)uVar3) {
+            local_48 = (longlong)iVar6;
+            iVar11 = iVar11 << 8;
+            uVar9 = uVar8;
             uVar5 = local_res20[0];
-            uVar8 = local_res20[0];
+            uVar7 = local_res20[0];
             do {
-              for (; lVar9 = (long)uVar10, (int)uVar5 <= (int)(short)uVar1; uVar5 = uVar5 + 1) {
-                if (uVar12 == 0) {
-                  uVar2 = FT_Stream_GetUShortLE(param_1);
+              for (; new_count = (long)uVar8, (int)uVar5 <= (int)(short)uVar1; uVar5 = uVar5 + 1) {
+                if (uVar10 == 0) {
+                  uVar2 = FT_Stream_GetUShortLE(stream);
                 }
                 else {
-                  uVar2 = FT_Stream_GetUShort(param_1);
+                  uVar2 = FT_Stream_GetUShort(stream);
                 }
                 if (uVar2 != 0xffff) {
-                  pPVar6[uVar11].glyph = uVar2;
-                  uVar10 = (ulonglong)(lVar9 + 1);
-                  pPVar6[uVar11].enc = iVar13 + uVar5;
-                  uVar11 = uVar11 + 1;
+                  block[uVar9].glyph = uVar2;
+                  uVar8 = (ulonglong)(new_count + 1);
+                  block[uVar9].enc = iVar11 + uVar5;
+                  uVar9 = uVar9 + 1;
                 }
-                uVar8 = local_res20[0];
+                uVar7 = local_res20[0];
               }
-              iVar13 = iVar13 + 0x100;
+              iVar11 = iVar11 + 0x100;
               local_48 = local_48 + -1;
-              uVar5 = uVar8;
+              uVar5 = uVar7;
             } while (local_48 != 0);
           }
-          FT_Stream_ExitFrame(param_1);
-          pPVar6 = ft_mem_realloc(local_50,8,local_58[0],lVar9,pPVar6,local_res18);
+          FT_Stream_ExitFrame(stream);
+          block = ft_mem_realloc(local_50,8,local_58[0],new_count,block,local_res18);
           if (local_res18[0] == 0) {
-            param_2->nencodings = lVar9;
-            param_2->encodings = pPVar6;
+            face->nencodings = new_count;
+            face->encodings = block;
             return 0;
           }
         }
-        ft_mem_free(local_50,pPVar6);
+        ft_mem_free(local_50,block);
       }
       else {
         local_res18[0] = 0x40;
@@ -1221,7 +1218,7 @@ int __cdecl pcf_get_encodings(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl pcf_get_accel(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2,ulong param_3)
+int __cdecl pcf_get_accel(FT_StreamRec_ *stream,PCF_FaceRec_ *face,ulong type)
 
 {
   short sVar1;
@@ -1237,64 +1234,63 @@ int __cdecl pcf_get_accel(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2,ulong par
   short sVar11;
   ulong uVar12;
   ulong uVar13;
-  FT_Frame_Field_ *pFVar14;
-  uint uVar15;
+  FT_Frame_Field_ *fields;
+  uint format;
   int local_res10 [4];
   ulong local_res20 [2];
   ulong local_38 [4];
   
   local_res10[0] =
-       pcf_seek_to_table_type
-                 (param_1,(param_2->toc).tables,(param_2->toc).count,param_3,local_38,local_res20);
+       pcf_seek_to_table_type(stream,(face->toc).tables,(face->toc).count,type,local_38,local_res20)
+  ;
   if (((local_res10[0] == 0) &&
-      (uVar13 = FT_Stream_ReadULongLE(param_1,local_res10), local_res10[0] == 0)) &&
+      (uVar13 = FT_Stream_ReadULongLE(stream,local_res10), local_res10[0] == 0)) &&
      ((uVar13 & 0xfffffe00) == 0)) {
-    pFVar14 = pcf_accel_msb_header;
+    fields = pcf_accel_msb_header;
     if ((uVar13 & 4) == 0) {
-      pFVar14 = pcf_accel_header;
+      fields = pcf_accel_header;
     }
-    local_res10[0] = FT_Stream_ReadFields(param_1,pFVar14,&param_2->accel);
+    local_res10[0] = FT_Stream_ReadFields(stream,fields,&face->accel);
     if (local_res10[0] == 0) {
-      uVar15 = uVar13 & 0xff;
-      local_res10[0] = pcf_get_metric(param_1,uVar15,&(param_2->accel).minbounds);
+      format = uVar13 & 0xff;
+      local_res10[0] = pcf_get_metric(stream,format,&(face->accel).minbounds);
       if ((local_res10[0] == 0) &&
-         (local_res10[0] = pcf_get_metric(param_1,uVar15,&(param_2->accel).maxbounds),
+         (local_res10[0] = pcf_get_metric(stream,format,&(face->accel).maxbounds),
          local_res10[0] == 0)) {
         if ((uVar13 & 0xffffff00) == 0x100) {
-          local_res10[0] = pcf_get_metric(param_1,uVar15,&(param_2->accel).ink_minbounds);
+          local_res10[0] = pcf_get_metric(stream,format,&(face->accel).ink_minbounds);
           if (local_res10[0] == 0) {
-            local_res10[0] = pcf_get_metric(param_1,uVar15,&(param_2->accel).ink_maxbounds);
+            local_res10[0] = pcf_get_metric(stream,format,&(face->accel).ink_maxbounds);
           }
         }
         else {
-          sVar1 = (param_2->accel).minbounds.rightSideBearing;
-          sVar2 = (param_2->accel).minbounds.characterWidth;
-          sVar3 = (param_2->accel).minbounds.ascent;
-          sVar4 = (param_2->accel).minbounds.descent;
-          sVar5 = (param_2->accel).minbounds.attributes;
-          uVar13 = (param_2->accel).minbounds.bits;
-          sVar6 = (param_2->accel).maxbounds.leftSideBearing;
-          sVar7 = (param_2->accel).maxbounds.rightSideBearing;
-          sVar8 = (param_2->accel).maxbounds.characterWidth;
-          sVar9 = (param_2->accel).maxbounds.ascent;
-          sVar10 = (param_2->accel).maxbounds.descent;
-          sVar11 = (param_2->accel).maxbounds.attributes;
-          uVar12 = (param_2->accel).maxbounds.bits;
-          (param_2->accel).ink_minbounds.leftSideBearing =
-               (param_2->accel).minbounds.leftSideBearing;
-          (param_2->accel).ink_minbounds.rightSideBearing = sVar1;
-          (param_2->accel).ink_minbounds.characterWidth = sVar2;
-          (param_2->accel).ink_minbounds.ascent = sVar3;
-          (param_2->accel).ink_minbounds.descent = sVar4;
-          (param_2->accel).ink_minbounds.attributes = sVar5;
-          (param_2->accel).ink_minbounds.bits = uVar13;
-          (param_2->accel).ink_maxbounds.leftSideBearing = sVar6;
-          (param_2->accel).ink_maxbounds.rightSideBearing = sVar7;
-          (param_2->accel).ink_maxbounds.characterWidth = sVar8;
-          (param_2->accel).ink_maxbounds.ascent = sVar9;
-          (param_2->accel).ink_maxbounds.descent = sVar10;
-          (param_2->accel).ink_maxbounds.attributes = sVar11;
-          (param_2->accel).ink_maxbounds.bits = uVar12;
+          sVar1 = (face->accel).minbounds.rightSideBearing;
+          sVar2 = (face->accel).minbounds.characterWidth;
+          sVar3 = (face->accel).minbounds.ascent;
+          sVar4 = (face->accel).minbounds.descent;
+          sVar5 = (face->accel).minbounds.attributes;
+          uVar13 = (face->accel).minbounds.bits;
+          sVar6 = (face->accel).maxbounds.leftSideBearing;
+          sVar7 = (face->accel).maxbounds.rightSideBearing;
+          sVar8 = (face->accel).maxbounds.characterWidth;
+          sVar9 = (face->accel).maxbounds.ascent;
+          sVar10 = (face->accel).maxbounds.descent;
+          sVar11 = (face->accel).maxbounds.attributes;
+          uVar12 = (face->accel).maxbounds.bits;
+          (face->accel).ink_minbounds.leftSideBearing = (face->accel).minbounds.leftSideBearing;
+          (face->accel).ink_minbounds.rightSideBearing = sVar1;
+          (face->accel).ink_minbounds.characterWidth = sVar2;
+          (face->accel).ink_minbounds.ascent = sVar3;
+          (face->accel).ink_minbounds.descent = sVar4;
+          (face->accel).ink_minbounds.attributes = sVar5;
+          (face->accel).ink_minbounds.bits = uVar13;
+          (face->accel).ink_maxbounds.leftSideBearing = sVar6;
+          (face->accel).ink_maxbounds.rightSideBearing = sVar7;
+          (face->accel).ink_maxbounds.characterWidth = sVar8;
+          (face->accel).ink_maxbounds.ascent = sVar9;
+          (face->accel).ink_maxbounds.descent = sVar10;
+          (face->accel).ink_maxbounds.attributes = sVar11;
+          (face->accel).ink_maxbounds.bits = uVar12;
         }
       }
     }
@@ -1307,7 +1303,7 @@ int __cdecl pcf_get_accel(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2,ulong par
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl pcf_interpret_style(PCF_FaceRec_ *param_1)
+int __cdecl pcf_interpret_style(PCF_FaceRec_ *pcf)
 
 {
   long *plVar1;
@@ -1332,26 +1328,26 @@ int __cdecl pcf_interpret_style(PCF_FaceRec_ *param_1)
   uVar10 = 0;
   _local_48 = ZEXT1232(ZEXT812(0));
   local_res8[0] = 0;
-  (param_1->root).style_flags = 0;
-  pPVar5 = pcf_find_property(param_1,"SLANT");
+  (pcf->root).style_flags = 0;
+  pPVar5 = pcf_find_property(pcf,"SLANT");
   if ((((pPVar5 != (PCF_PropertyRec_ *)0x0) && (pPVar5->isString != '\0')) &&
       (bVar8 = *(pPVar5->value).atom + 0xb7, bVar8 < 0x27)) &&
      ((0x4100000041U >> ((ulonglong)bVar8 & 0x3f) & 1) != 0)) {
-    (param_1->root).style_flags = 1;
+    (pcf->root).style_flags = 1;
     pcVar6 = "Italic";
     if ((*(pPVar5->value).atom + 0xb1U & 0xdf) == 0) {
       pcVar6 = "Oblique";
     }
     pcStack_38 = pcVar6;
   }
-  pPVar5 = pcf_find_property(param_1,"WEIGHT_NAME");
+  pPVar5 = pcf_find_property(pcf,"WEIGHT_NAME");
   if (((pPVar5 != (PCF_PropertyRec_ *)0x0) && (pPVar5->isString != '\0')) &&
      ((*(pPVar5->value).atom + 0xbeU & 0xdf) == 0)) {
-    plVar1 = &(param_1->root).style_flags;
+    plVar1 = &(pcf->root).style_flags;
     *plVar1 = *plVar1 | 2;
     local_48._8_8_ = &s_Bold;
   }
-  pPVar5 = pcf_find_property(param_1,"SETWIDTH_NAME");
+  pPVar5 = pcf_find_property(pcf,"SETWIDTH_NAME");
   if ((pPVar5 != (PCF_PropertyRec_ *)0x0) && (pPVar5->isString != '\0')) {
     cVar2 = *(pPVar5->value).atom;
     if ((cVar2 != '\0') && (cVar2 != 'N')) {
@@ -1362,7 +1358,7 @@ int __cdecl pcf_interpret_style(PCF_FaceRec_ *param_1)
       pcStack_30 = pcVar6;
     }
   }
-  pPVar5 = pcf_find_property(param_1,"ADD_STYLE_NAME");
+  pPVar5 = pcf_find_property(pcf,"ADD_STYLE_NAME");
   uVar9 = uVar10;
   uVar11 = uVar10;
   if ((pPVar5 != (PCF_PropertyRec_ *)0x0) && (pPVar5->isString != '\0')) {
@@ -1392,14 +1388,14 @@ int __cdecl pcf_interpret_style(PCF_FaceRec_ *param_1)
     local_48._0_8_ = "Regular";
     uVar11 = 8;
   }
-  pcVar6 = ft_mem_alloc((param_1->root).memory,(long)uVar11,local_res8);
-  (param_1->root).style_name = pcVar6;
+  pcVar6 = ft_mem_alloc((pcf->root).memory,(long)uVar11,local_res8);
+  (pcf->root).style_name = pcVar6;
   if (local_res8[0] == 0) {
     do {
       _Src = *(void **)(local_48 + uVar10 * 8);
       _Size = local_28[uVar10];
       if (_Src != (void *)0x0) {
-        if (pcVar6 != (param_1->root).style_name) {
+        if (pcVar6 != (pcf->root).style_name) {
           *pcVar6 = ' ';
           pcVar6 = pcVar6 + 1;
         }
@@ -1428,122 +1424,121 @@ int __cdecl pcf_interpret_style(PCF_FaceRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl pcf_load_font(FT_StreamRec_ *param_1,PCF_FaceRec_ *param_2)
+int __cdecl pcf_load_font(FT_StreamRec_ *stream,PCF_FaceRec_ *face)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  uchar uVar2;
-  int iVar3;
-  long lVar4;
-  PCF_PropertyRec_ *pPVar5;
-  char *pcVar6;
-  FT_Bitmap_Size_ *pFVar7;
-  PCF_PropertyRec_ *pPVar8;
+  FT_MemoryRec_ *memory;
+  uchar uVar1;
+  int iVar2;
+  long lVar3;
+  PCF_PropertyRec_ *pPVar4;
+  char *pcVar5;
+  FT_Bitmap_Size_ *pFVar6;
+  PCF_PropertyRec_ *pPVar7;
+  short sVar8;
   short sVar9;
   short sVar10;
-  short sVar11;
   int local_res10 [2];
   
-  pFVar1 = (param_2->root).memory;
-  sVar10 = 0;
+  memory = (face->root).memory;
+  sVar9 = 0;
   local_res10[0] = 0;
-  local_res10[0] = pcf_read_TOC(param_1,param_2);
+  local_res10[0] = pcf_read_TOC(stream,face);
   if ((((local_res10[0] == 0) &&
-       (local_res10[0] = pcf_get_properties(param_1,param_2), local_res10[0] == 0)) &&
-      ((uVar2 = pcf_has_table_type((param_2->toc).tables,(param_2->toc).count,0x100), uVar2 != '\0'
-       || (local_res10[0] = pcf_get_accel(param_1,param_2,2), local_res10[0] == 0)))) &&
-     ((((local_res10[0] = pcf_get_metrics(param_1,param_2), local_res10[0] == 0 &&
-        (local_res10[0] = pcf_get_bitmaps(param_1,param_2), local_res10[0] == 0)) &&
-       (local_res10[0] = pcf_get_encodings(param_1,param_2), local_res10[0] == 0)) &&
-      ((iVar3 = 0, uVar2 == '\0' || (iVar3 = pcf_get_accel(param_1,param_2,0x100), iVar3 == 0))))))
-  {
-    local_res10[0] = iVar3;
-    uVar2 = (param_2->accel).constantWidth;
-    (param_2->root).face_flags = 0x92;
-    lVar4 = (param_2->root).face_flags;
-    if (uVar2 != '\0') {
-      lVar4 = 0x96;
+       (local_res10[0] = pcf_get_properties(stream,face), local_res10[0] == 0)) &&
+      ((uVar1 = pcf_has_table_type((face->toc).tables,(face->toc).count,0x100), uVar1 != '\0' ||
+       (local_res10[0] = pcf_get_accel(stream,face,2), local_res10[0] == 0)))) &&
+     ((((local_res10[0] = pcf_get_metrics(stream,face), local_res10[0] == 0 &&
+        (local_res10[0] = pcf_get_bitmaps(stream,face), local_res10[0] == 0)) &&
+       (local_res10[0] = pcf_get_encodings(stream,face), local_res10[0] == 0)) &&
+      ((iVar2 = 0, uVar1 == '\0' || (iVar2 = pcf_get_accel(stream,face,0x100), iVar2 == 0)))))) {
+    local_res10[0] = iVar2;
+    uVar1 = (face->accel).constantWidth;
+    (face->root).face_flags = 0x92;
+    lVar3 = (face->root).face_flags;
+    if (uVar1 != '\0') {
+      lVar3 = 0x96;
     }
-    (param_2->root).num_faces = 1;
-    (param_2->root).face_index = 0;
-    (param_2->root).face_flags = lVar4;
-    local_res10[0] = pcf_interpret_style(param_2);
+    (face->root).num_faces = 1;
+    (face->root).face_index = 0;
+    (face->root).face_flags = lVar3;
+    local_res10[0] = pcf_interpret_style(face);
     if (local_res10[0] == 0) {
-      pPVar5 = pcf_find_property(param_2,"FAMILY_NAME");
-      if ((pPVar5 == (PCF_PropertyRec_ *)0x0) || (pPVar5->isString == '\0')) {
-        (param_2->root).family_name = (char *)0x0;
+      pPVar4 = pcf_find_property(face,"FAMILY_NAME");
+      if ((pPVar4 == (PCF_PropertyRec_ *)0x0) || (pPVar4->isString == '\0')) {
+        (face->root).family_name = (char *)0x0;
       }
       else {
-        pcVar6 = ft_mem_strdup(pFVar1,(pPVar5->value).atom,local_res10);
-        (param_2->root).family_name = pcVar6;
+        pcVar5 = ft_mem_strdup(memory,(pPVar4->value).atom,local_res10);
+        (face->root).family_name = pcVar5;
         if (local_res10[0] != 0) {
           return 3;
         }
       }
-      iVar3 = param_2->nmetrics;
-      (param_2->root).num_fixed_sizes = 1;
-      (param_2->root).num_glyphs = iVar3 + 1;
-      pFVar7 = ft_mem_realloc(pFVar1,0x10,0,1,(void *)0x0,local_res10);
-      (param_2->root).available_sizes = pFVar7;
+      iVar2 = face->nmetrics;
+      (face->root).num_fixed_sizes = 1;
+      (face->root).num_glyphs = iVar2 + 1;
+      pFVar6 = ft_mem_realloc(memory,0x10,0,1,(void *)0x0,local_res10);
+      (face->root).available_sizes = pFVar6;
       if (local_res10[0] == 0) {
-        pFVar7->height = 0;
-        pFVar7->width = 0;
-        pFVar7->size = 0;
-        pFVar7->x_ppem = 0;
-        pFVar7->y_ppem = 0;
-        sVar9 = 0;
-        sVar11 = (short)(param_2->accel).fontDescent + (short)(param_2->accel).fontAscent;
-        pFVar7->height = sVar11;
-        pPVar5 = pcf_find_property(param_2,"AVERAGE_WIDTH");
-        if (pPVar5 == (PCF_PropertyRec_ *)0x0) {
-          iVar3 = sVar11 * 2;
-          iVar3 = iVar3 / 3 + (iVar3 >> 0x1f);
+        pFVar6->height = 0;
+        pFVar6->width = 0;
+        pFVar6->size = 0;
+        pFVar6->x_ppem = 0;
+        pFVar6->y_ppem = 0;
+        sVar8 = 0;
+        sVar10 = (short)(face->accel).fontDescent + (short)(face->accel).fontAscent;
+        pFVar6->height = sVar10;
+        pPVar4 = pcf_find_property(face,"AVERAGE_WIDTH");
+        if (pPVar4 == (PCF_PropertyRec_ *)0x0) {
+          iVar2 = sVar10 * 2;
+          iVar2 = iVar2 / 3 + (iVar2 >> 0x1f);
         }
         else {
-          iVar3 = (pPVar5->value).l + 5;
-          iVar3 = iVar3 / 10 + (iVar3 >> 0x1f);
+          iVar2 = (pPVar4->value).l + 5;
+          iVar2 = iVar2 / 10 + (iVar2 >> 0x1f);
         }
-        pFVar7->width = (short)iVar3 - (short)(iVar3 >> 0x1f);
-        pPVar5 = pcf_find_property(param_2,"POINT_SIZE");
-        if (pPVar5 != (PCF_PropertyRec_ *)0x0) {
-          pFVar7->size = ((pPVar5->value).l * 0x70800 + 0x8d27) / 0x11a4e;
+        pFVar6->width = (short)iVar2 - (short)(iVar2 >> 0x1f);
+        pPVar4 = pcf_find_property(face,"POINT_SIZE");
+        if (pPVar4 != (PCF_PropertyRec_ *)0x0) {
+          pFVar6->size = ((pPVar4->value).l * 0x70800 + 0x8d27) / 0x11a4e;
         }
-        pPVar5 = pcf_find_property(param_2,"PIXEL_SIZE");
-        if (pPVar5 != (PCF_PropertyRec_ *)0x0) {
-          pFVar7->y_ppem = (int)*(short *)&pPVar5->value << 6;
+        pPVar4 = pcf_find_property(face,"PIXEL_SIZE");
+        if (pPVar4 != (PCF_PropertyRec_ *)0x0) {
+          pFVar6->y_ppem = (int)*(short *)&pPVar4->value << 6;
         }
-        pPVar5 = pcf_find_property(param_2,"RESOLUTION_X");
-        if (pPVar5 != (PCF_PropertyRec_ *)0x0) {
-          sVar10 = *(short *)&pPVar5->value;
+        pPVar4 = pcf_find_property(face,"RESOLUTION_X");
+        if (pPVar4 != (PCF_PropertyRec_ *)0x0) {
+          sVar9 = *(short *)&pPVar4->value;
         }
-        pPVar5 = pcf_find_property(param_2,"RESOLUTION_Y");
-        if (pPVar5 != (PCF_PropertyRec_ *)0x0) {
-          sVar9 = *(short *)&pPVar5->value;
+        pPVar4 = pcf_find_property(face,"RESOLUTION_Y");
+        if (pPVar4 != (PCF_PropertyRec_ *)0x0) {
+          sVar8 = *(short *)&pPVar4->value;
         }
-        if (pFVar7->y_ppem == 0) {
-          pFVar7->y_ppem = pFVar7->size;
-          if (sVar9 != 0) {
-            pFVar7->y_ppem = ((int)sVar9 * pFVar7->size) / 0x48;
+        if (pFVar6->y_ppem == 0) {
+          pFVar6->y_ppem = pFVar6->size;
+          if (sVar8 != 0) {
+            pFVar6->y_ppem = ((int)sVar8 * pFVar6->size) / 0x48;
           }
         }
-        if ((sVar10 == 0) || (sVar9 == 0)) {
-          iVar3 = pFVar7->y_ppem;
+        if ((sVar9 == 0) || (sVar8 == 0)) {
+          iVar2 = pFVar6->y_ppem;
         }
         else {
-          iVar3 = ((int)sVar10 * pFVar7->y_ppem) / (int)sVar9;
+          iVar2 = ((int)sVar9 * pFVar6->y_ppem) / (int)sVar8;
         }
-        pFVar7->x_ppem = iVar3;
-        pPVar5 = pcf_find_property(param_2,"CHARSET_REGISTRY");
-        pPVar8 = pcf_find_property(param_2,"CHARSET_ENCODING");
-        if ((((pPVar5 != (PCF_PropertyRec_ *)0x0) && (pPVar5->isString != '\0')) &&
-            (pPVar8 != (PCF_PropertyRec_ *)0x0)) && (pPVar8->isString != '\0')) {
-          pcVar6 = ft_mem_strdup(pFVar1,(pPVar8->value).atom,local_res10);
-          param_2->charset_encoding = pcVar6;
+        pFVar6->x_ppem = iVar2;
+        pPVar4 = pcf_find_property(face,"CHARSET_REGISTRY");
+        pPVar7 = pcf_find_property(face,"CHARSET_ENCODING");
+        if ((((pPVar4 != (PCF_PropertyRec_ *)0x0) && (pPVar4->isString != '\0')) &&
+            (pPVar7 != (PCF_PropertyRec_ *)0x0)) && (pPVar7->isString != '\0')) {
+          pcVar5 = ft_mem_strdup(memory,(pPVar7->value).atom,local_res10);
+          face->charset_encoding = pcVar5;
           if (local_res10[0] != 0) {
             return 3;
           }
-          pcVar6 = ft_mem_strdup(pFVar1,(pPVar5->value).atom,local_res10);
-          param_2->charset_registry = pcVar6;
+          pcVar5 = ft_mem_strdup(memory,(pPVar4->value).atom,local_res10);
+          face->charset_registry = pcVar5;
         }
         if (local_res10[0] == 0) {
           return 0;

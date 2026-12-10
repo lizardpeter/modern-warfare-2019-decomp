@@ -2,11 +2,10 @@
 
 // 142C42FF0  hkVdbIStream  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbistream.cpp:36)
 
-hkVdbIStream * __thiscall
-hkVdbIStream::hkVdbIStream(hkVdbIStream *this,hkStreamReader *param_1,bool param_2)
+hkVdbIStream * __thiscall hkVdbIStream::hkVdbIStream(hkVdbIStream *this,hkStreamReader *sb,bool bs)
 
 {
-  hkIArchive::hkIArchive((hkIArchive *)this,param_1,param_2);
+  hkIArchive::hkIArchive((hkIArchive *)this,sb,bs);
   *(undefined ***)this = vftable;
   return this;
 }
@@ -14,10 +13,10 @@ hkVdbIStream::hkVdbIStream(hkVdbIStream *this,hkStreamReader *param_1,bool param
 
 // 142C43020  hkVdbIStream  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbistream.cpp:40)
 
-hkVdbIStream * __thiscall hkVdbIStream::hkVdbIStream(hkVdbIStream *this,char *param_1,bool param_2)
+hkVdbIStream * __thiscall hkVdbIStream::hkVdbIStream(hkVdbIStream *this,char *filename,bool bs)
 
 {
-  hkIArchive::hkIArchive((hkIArchive *)this,param_1,param_2);
+  hkIArchive::hkIArchive((hkIArchive *)this,filename,bs);
   *(undefined ***)this = vftable;
   return this;
 }
@@ -26,10 +25,10 @@ hkVdbIStream * __thiscall hkVdbIStream::hkVdbIStream(hkVdbIStream *this,char *pa
 // 142C43050  hkVdbIStream  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbistream.cpp:44)
 
 hkVdbIStream * __thiscall
-hkVdbIStream::hkVdbIStream(hkVdbIStream *this,void *param_1,int param_2,bool param_3)
+hkVdbIStream::hkVdbIStream(hkVdbIStream *this,void *mem,int memSize,bool byteswap)
 
 {
-  hkIArchive::hkIArchive((hkIArchive *)this,param_1,param_2,param_3);
+  hkIArchive::hkIArchive((hkIArchive *)this,mem,memSize,byteswap);
   *(undefined ***)this = vftable;
   return this;
 }
@@ -37,11 +36,11 @@ hkVdbIStream::hkVdbIStream(hkVdbIStream *this,void *param_1,int param_2,bool par
 
 // 142C454F0  readQuadVector4  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbistream.cpp:47)
 
-void __thiscall hkVdbIStream::readQuadVector4(hkVdbIStream *this,hkVector4f *param_1)
+void __thiscall hkVdbIStream::readQuadVector4(hkVdbIStream *this,hkVector4f *v)
 
 {
-  hkIArchive::readArrayGeneric((hkIArchive *)this,param_1,4,3);
-  (param_1->m_quad).m128_f32[3] = 0.0;
+  hkIArchive::readArrayGeneric((hkIArchive *)this,v,4,3);
+  (v->m_quad).m128_f32[3] = 0.0;
   return;
 }
 
@@ -51,7 +50,7 @@ void __thiscall hkVdbIStream::readQuadVector4(hkVdbIStream *this,hkVector4f *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkVdbIStream::readTransform(hkVdbIStream *this,hkTransformf *param_1)
+void __thiscall hkVdbIStream::readTransform(hkVdbIStream *this,hkTransformf *t)
 
 {
   undefined1 auStack_58 [32];
@@ -65,36 +64,36 @@ void __thiscall hkVdbIStream::readTransform(hkVdbIStream *this,hkTransformf *par
   hkIArchive::readArrayGeneric((hkIArchive *)this,&local_38,4,3);
   uStack_2c = 0x3f800000;
   hkIArchive::readArrayGeneric((hkIArchive *)this,&local_28,4,4);
-  (param_1->m_translation).m_quad.m128_u64[0] = local_38;
-  (param_1->m_translation).m_quad.m128_u64[1] = CONCAT44(uStack_2c,uStack_30);
-  hkRotationImpl<float>::set(&param_1->m_rotation,&local_28);
+  (t->m_translation).m_quad.m128_u64[0] = local_38;
+  (t->m_translation).m_quad.m128_u64[1] = CONCAT44(uStack_2c,uStack_30);
+  hkRotationImpl<float>::set(&t->m_rotation,&local_28);
   return;
 }
 
 
 // 142C454D0  readMatrix  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbistream.cpp:73)
 
-void __thiscall hkVdbIStream::readMatrix(hkVdbIStream *this,hkMatrix4Impl<float> *param_1)
+void __thiscall hkVdbIStream::readMatrix(hkVdbIStream *this,hkMatrix4Impl<float> *m)
 
 {
-  hkIArchive::readArrayGeneric((hkIArchive *)this,param_1,4,0x10);
+  hkIArchive::readArrayGeneric((hkIArchive *)this,m,4,0x10);
   return;
 }
 
 
 // 142C455D0  readTriangle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbistream.cpp:78)
 
-void __thiscall hkVdbIStream::readTriangle(hkVdbIStream *this,Triangle *param_1)
+void __thiscall hkVdbIStream::readTriangle(hkVdbIStream *this,Triangle *ti)
 
 {
   int local_res10 [6];
   
   hkIArchive::readArrayGeneric((hkIArchive *)this,local_res10,4,1);
-  param_1->m_a = local_res10[0];
+  ti->m_a = local_res10[0];
   hkIArchive::readArrayGeneric((hkIArchive *)this,local_res10,4,1);
-  param_1->m_b = local_res10[0];
+  ti->m_b = local_res10[0];
   hkIArchive::readArrayGeneric((hkIArchive *)this,local_res10,4,1);
-  param_1->m_c = local_res10[0];
+  ti->m_c = local_res10[0];
   return;
 }
 
@@ -102,44 +101,43 @@ void __thiscall hkVdbIStream::readTriangle(hkVdbIStream *this,Triangle *param_1)
 // 142C45660  readVectorArray  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbistream.cpp:85)
 
 void __thiscall
-hkVdbIStream::readVectorArray
-          (hkVdbIStream *this,hkArray<hkVector4f,hkContainerHeapAllocator> *param_1)
+hkVdbIStream::readVectorArray(hkVdbIStream *this,hkArray<hkVector4f,hkContainerHeapAllocator> *v)
 
 {
   int iVar1;
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  uint uVar5;
-  longlong lVar6;
-  ulonglong uVar7;
+  uint uVar3;
+  longlong lVar4;
+  ulonglong uVar5;
   uint local_res10 [2];
   
   hkIArchive::readArrayGeneric((hkIArchive *)this,local_res10,4,1);
-  iVar1 = *(int *)&param_1->field_0x8;
-  uVar7 = (ulonglong)local_res10[0];
-  uVar5 = local_res10[0] + iVar1;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_1->field_0xc & 0x3fffffff;
-  if ((int)uVar4 < (int)uVar5) {
-    uVar4 = uVar4 * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  iVar1 = *(int *)&v->field_0x8;
+  uVar5 = (ulonglong)local_res10[0];
+  uVar3 = local_res10[0] + iVar1;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&v->field_0xc & 0x3fffffff;
+  if ((int)uVar2 < (int)uVar3) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    uVar2 = uVar5;
-    if ((int)uVar5 < (int)uVar4) {
-      uVar2 = uVar4;
+    numElem = uVar3;
+    if ((int)uVar3 < (int)uVar2) {
+      numElem = uVar2;
     }
-    hkArrayUtil::_reserve(phVar3,param_1,uVar2,0x10);
+    hkArrayUtil::_reserve(mem,v,numElem,0x10);
   }
-  *(uint *)&param_1->field_0x8 = uVar5;
+  *(uint *)&v->field_0x8 = uVar3;
   if (0 < (int)local_res10[0]) {
-    lVar6 = (longlong)iVar1 << 4;
+    lVar4 = (longlong)iVar1 << 4;
     do {
-      readQuadVector4(this,(hkVector4f *)(*(longlong *)param_1 + lVar6));
-      lVar6 = lVar6 + 0x10;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      readQuadVector4(this,(hkVector4f *)(*(longlong *)v + lVar4));
+      lVar4 = lVar4 + 0x10;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   return;
 }
@@ -147,44 +145,44 @@ hkVdbIStream::readVectorArray
 
 // 142C44450  readGeometry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbistream.cpp:98)
 
-void __thiscall hkVdbIStream::readGeometry(hkVdbIStream *this,hkGeometry *param_1)
+void __thiscall hkVdbIStream::readGeometry(hkVdbIStream *this,hkGeometry *g)
 
 {
   int iVar1;
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  longlong lVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  longlong lVar3;
+  ulonglong uVar4;
+  uint uVar5;
   uint local_res10 [2];
   
-  readVectorArray(this,&param_1->m_vertices);
+  readVectorArray(this,&g->m_vertices);
   hkIArchive::readArrayGeneric((hkIArchive *)this,local_res10,4,1);
-  iVar1 = *(int *)&(param_1->m_triangles).field_0x8;
-  uVar6 = (ulonglong)local_res10[0];
-  uVar7 = local_res10[0] + iVar1;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(param_1->m_triangles).field_0xc & 0x3fffffff;
-  if ((int)uVar4 < (int)uVar7) {
-    uVar4 = uVar4 * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  iVar1 = *(int *)&(g->m_triangles).field_0x8;
+  uVar4 = (ulonglong)local_res10[0];
+  uVar5 = local_res10[0] + iVar1;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(g->m_triangles).field_0xc & 0x3fffffff;
+  if ((int)uVar2 < (int)uVar5) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    uVar2 = uVar7;
-    if ((int)uVar7 < (int)uVar4) {
-      uVar2 = uVar4;
+    numElem = uVar5;
+    if ((int)uVar5 < (int)uVar2) {
+      numElem = uVar2;
     }
-    hkArrayUtil::_reserve(phVar3,&param_1->m_triangles,uVar2,0x10);
+    hkArrayUtil::_reserve(mem,&g->m_triangles,numElem,0x10);
   }
-  *(uint *)&(param_1->m_triangles).field_0x8 = uVar7;
+  *(uint *)&(g->m_triangles).field_0x8 = uVar5;
   if (0 < (int)local_res10[0]) {
-    lVar5 = (longlong)iVar1 << 4;
+    lVar3 = (longlong)iVar1 << 4;
     do {
-      readTriangle(this,(Triangle *)(*(longlong *)&param_1->m_triangles + lVar5));
-      lVar5 = lVar5 + 0x10;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      readTriangle(this,(Triangle *)(*(longlong *)&g->m_triangles + lVar3));
+      lVar3 = lVar3 + 0x10;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   return;
 }
@@ -198,34 +196,34 @@ void __thiscall hkVdbIStream::readGeometry(hkVdbIStream *this,hkGeometry *param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkVdbIStream::readDisplayGeometry(hkVdbIStream *this,hkDisplayGeometry **param_1,int param_2)
+hkVdbIStream::readDisplayGeometry(hkVdbIStream *this,hkDisplayGeometry **dg,int protocol)
 
 {
   hkGeometryDecorations *this_00;
-  float fVar1;
+  float numElem;
   hkGeometryDecorations *this_01;
-  float fVar2;
-  hkDisplayGeometry *phVar3;
-  hkDisplayGeometry *phVar4;
+  float nbytes;
+  hkDisplayGeometry *phVar1;
+  hkDisplayGeometry *phVar2;
   hkDisplaySphere *this_02;
   hkDisplayCapsule *this_03;
   hkDisplayCylinder *this_04;
   hkDisplayBox *this_05;
-  hkDisplayAABB *phVar5;
-  hkDisplayCone *phVar6;
-  hkDisplaySemiCircle *phVar7;
-  hkDisplayPlane *phVar8;
-  hkMemoryAllocator *phVar9;
-  LoadOptions *pLVar10;
+  hkDisplayAABB *phVar3;
+  hkDisplayCone *phVar4;
+  hkDisplaySemiCircle *phVar5;
+  hkDisplayPlane *phVar6;
+  hkMemoryAllocator *phVar7;
+  LoadOptions *pLVar8;
   hkObjectResource *this_06;
   hkReferencedObject *this_07;
-  hkDisplayMesh *phVar11;
-  hkMemoryRouter *phVar12;
+  hkDisplayMesh *phVar9;
+  hkMemoryRouter *phVar10;
   hkDisplayWireframe *this_08;
-  hkDisplayTaperedCapsule *phVar13;
-  float fVar14;
-  hkDisplayGeometry *phVar15;
-  undefined1 auVar16 [16];
+  hkDisplayTaperedCapsule *phVar11;
+  float fVar12;
+  hkDisplayGeometry *phVar13;
+  undefined1 auVar14 [16];
   undefined1 auStackY_128 [32];
   float fStack_e8;
   float fStack_e4;
@@ -252,49 +250,49 @@ hkVdbIStream::readDisplayGeometry(hkVdbIStream *this,hkDisplayGeometry **param_1
     fStack_bc = fStack_e8;
     hkIArchive::readArrayGeneric((hkIArchive *)this,&fStack_e8,4,1);
     hkIArchive::readArrayGeneric((hkIArchive *)this,&uStack_d8,4,1);
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar10 == (hkMemoryRouter *)0x0) {
+      phVar10 = hkMemoryRouter::s_fallbackRouter;
     }
-    this_02 = (hkDisplaySphere *)(**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0xa0)
+    this_02 = (hkDisplaySphere *)(**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0xa0)
     ;
     if (this_02 == (hkDisplaySphere *)0x0) {
 LAB_142c435ab:
-      phVar13 = (hkDisplayTaperedCapsule *)0x0;
+      phVar11 = (hkDisplayTaperedCapsule *)0x0;
     }
     else {
-      phVar13 = (hkDisplayTaperedCapsule *)
+      phVar11 = (hkDisplayTaperedCapsule *)
                 hkDisplaySphere::hkDisplaySphere(this_02,(hkSphere *)auStack_c8,(int)fStack_e8);
     }
     goto LAB_142c43ce3;
   case 2:
     readTransform(this,&hStack_a8);
     readQuadVector4(this,(hkVector4f *)&_Stack_b8);
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar10 == (hkMemoryRouter *)0x0) {
+      phVar10 = hkMemoryRouter::s_fallbackRouter;
     }
-    this_05 = (hkDisplayBox *)(**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0x90);
+    this_05 = (hkDisplayBox *)(**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0x90);
     if (this_05 == (hkDisplayBox *)0x0) goto LAB_142c435ab;
-    phVar13 = (hkDisplayTaperedCapsule *)
+    phVar11 = (hkDisplayTaperedCapsule *)
               hkDisplayBox::hkDisplayBox(this_05,(hkVector4f *)&_Stack_b8);
     goto LAB_142c43ce3;
   case 3:
     readQuadVector4(this,(hkVector4f *)auStack_c8);
     readQuadVector4(this,(hkVector4f *)&_Stack_b8);
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar10 == (hkMemoryRouter *)0x0) {
+      phVar10 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar5 = (hkDisplayAABB *)(**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0xa0);
-    if (phVar5 == (hkDisplayAABB *)0x0) {
+    phVar3 = (hkDisplayAABB *)(**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0xa0);
+    if (phVar3 == (hkDisplayAABB *)0x0) {
 LAB_142c438d2:
-      *param_1 = (hkDisplayGeometry *)0x0;
+      *dg = (hkDisplayGeometry *)0x0;
     }
     else {
-      phVar5 = hkDisplayAABB::hkDisplayAABB
-                         (phVar5,(hkVector4f *)auStack_c8,(hkVector4f *)&_Stack_b8);
-      *param_1 = (hkDisplayGeometry *)phVar5;
+      phVar3 = hkDisplayAABB::hkDisplayAABB
+                         (phVar3,(hkVector4f *)auStack_c8,(hkVector4f *)&_Stack_b8);
+      *dg = (hkDisplayGeometry *)phVar3;
     }
     break;
   case 4:
@@ -303,16 +301,16 @@ LAB_142c438d2:
     hkIArchive::readArrayGeneric((hkIArchive *)this,&fStack_e4,4,1);
     hkIArchive::readArrayGeneric((hkIArchive *)this,&fStack_e0,4,1);
     hkIArchive::readArrayGeneric((hkIArchive *)this,&uStack_d8,4,1);
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar10 == (hkMemoryRouter *)0x0) {
+      phVar10 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar6 = (hkDisplayCone *)(**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0xb0);
-    if (phVar6 == (hkDisplayCone *)0x0) goto LAB_142c438d2;
-    phVar6 = hkDisplayCone::hkDisplayCone
-                       (phVar6,fStack_e4,fStack_e0,(int)(float)uStack_d8,(hkVector4f *)auStack_c8,
+    phVar4 = (hkDisplayCone *)(**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0xb0);
+    if (phVar4 == (hkDisplayCone *)0x0) goto LAB_142c438d2;
+    phVar4 = hkDisplayCone::hkDisplayCone
+                       (phVar4,fStack_e4,fStack_e0,(int)(float)uStack_d8,(hkVector4f *)auStack_c8,
                         (hkVector4f *)&_Stack_b8);
-    *param_1 = (hkDisplayGeometry *)phVar6;
+    *dg = (hkDisplayGeometry *)phVar4;
     break;
   case 5:
     readQuadVector4(this,(hkVector4f *)&LStack_68);
@@ -322,64 +320,64 @@ LAB_142c438d2:
     hkIArchive::readArrayGeneric((hkIArchive *)this,&fStack_e8,4,1);
     hkIArchive::readArrayGeneric((hkIArchive *)this,&fStack_e4,4,1);
     hkIArchive::readArrayGeneric((hkIArchive *)this,&uStack_d8,4,1);
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar10 == (hkMemoryRouter *)0x0) {
+      phVar10 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar7 = (hkDisplaySemiCircle *)
-             (**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0xc0);
-    if (phVar7 == (hkDisplaySemiCircle *)0x0) goto LAB_142c438d2;
-    phVar7 = hkDisplaySemiCircle::hkDisplaySemiCircle
-                       (phVar7,(hkVector4f *)&LStack_68,(hkVector4f *)auStack_c8,
+    phVar5 = (hkDisplaySemiCircle *)
+             (**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0xc0);
+    if (phVar5 == (hkDisplaySemiCircle *)0x0) goto LAB_142c438d2;
+    phVar5 = hkDisplaySemiCircle::hkDisplaySemiCircle
+                       (phVar5,(hkVector4f *)&LStack_68,(hkVector4f *)auStack_c8,
                         (hkVector4f *)&_Stack_b8,fStack_e8,fStack_e4,fStack_e0,(int)(float)uStack_d8
                        );
-    *param_1 = (hkDisplayGeometry *)phVar7;
+    *dg = (hkDisplayGeometry *)phVar5;
     break;
   case 6:
     readTransform(this,&hStack_a8);
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar10 == (hkMemoryRouter *)0x0) {
+      phVar10 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar3 = (hkDisplayGeometry *)
-             (**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0x38);
-    phVar4 = (hkDisplayGeometry *)0x0;
-    phVar15 = phVar4;
-    if (phVar3 != (hkDisplayGeometry *)0x0) {
-      *(undefined8 *)&phVar3->field_0x8 = 0;
-      *(undefined4 *)&phVar3->field_0x10 = 0x1ffff;
-      *(undefined ***)phVar3 = hkGeometry::vftable;
-      (phVar3->m_geometry).m_ptr = (hkGeometry *)0x0;
-      *(undefined4 *)&(phVar3->m_decorations).m_ptr = 0;
-      *(undefined4 *)((longlong)&(phVar3->m_decorations).m_ptr + 4) = 0x80000000;
-      *(undefined8 *)&phVar3->field_0x28 = 0;
-      *(undefined4 *)&(phVar3->m_transform).m_rotation = 0;
-      *(undefined4 *)&(phVar3->m_transform).m_rotation.field_0x4 = 0x80000000;
-      phVar15 = phVar3;
+    phVar1 = (hkDisplayGeometry *)
+             (**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0x38);
+    phVar2 = (hkDisplayGeometry *)0x0;
+    phVar13 = phVar2;
+    if (phVar1 != (hkDisplayGeometry *)0x0) {
+      *(undefined8 *)&phVar1->field_0x8 = 0;
+      *(undefined4 *)&phVar1->field_0x10 = 0x1ffff;
+      *(undefined ***)phVar1 = hkGeometry::vftable;
+      (phVar1->m_geometry).m_ptr = (hkGeometry *)0x0;
+      *(undefined4 *)&(phVar1->m_decorations).m_ptr = 0;
+      *(undefined4 *)((longlong)&(phVar1->m_decorations).m_ptr + 4) = 0x80000000;
+      *(undefined8 *)&phVar1->field_0x28 = 0;
+      *(undefined4 *)&(phVar1->m_transform).m_rotation = 0;
+      *(undefined4 *)&(phVar1->m_transform).m_rotation.field_0x4 = 0x80000000;
+      phVar13 = phVar1;
     }
-    readGeometry(this,(hkGeometry *)phVar15);
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    readGeometry(this,(hkGeometry *)phVar13);
+    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar10 == (hkMemoryRouter *)0x0) {
+      phVar10 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar3 = (hkDisplayGeometry *)
-             (**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0x80);
-    if (phVar3 != (hkDisplayGeometry *)0x0) {
-      phVar4 = hkDisplayGeometry::hkDisplayGeometry
-                         (phVar3,(hkGeometry *)phVar15,(hkGeometryDecorations *)0x0);
+    phVar1 = (hkDisplayGeometry *)
+             (**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0x80);
+    if (phVar1 != (hkDisplayGeometry *)0x0) {
+      phVar2 = hkDisplayGeometry::hkDisplayGeometry
+                         (phVar1,(hkGeometry *)phVar13,(hkGeometryDecorations *)0x0);
     }
-    *param_1 = phVar4;
-    hkReferencedObject::removeReference((hkReferencedObject *)phVar15);
-    phVar15 = *param_1;
-    *(undefined8 *)&(phVar15->m_transform).m_rotation = hStack_a8.m_rotation._0_8_;
-    *(undefined8 *)&(phVar15->m_transform).m_rotation.field_0x8 = hStack_a8.m_rotation._8_8_;
-    *(undefined8 *)&(phVar15->m_transform).m_rotation.field_0x10 = hStack_a8.m_rotation._16_8_;
-    *(undefined8 *)&(phVar15->m_transform).m_rotation.field_0x18 = hStack_a8.m_rotation._24_8_;
-    *(undefined8 *)&(phVar15->m_transform).m_rotation.field_0x20 = hStack_a8.m_rotation._32_8_;
-    *(undefined8 *)&(phVar15->m_transform).m_rotation.field_0x28 = hStack_a8.m_rotation._40_8_;
-    (phVar15->m_transform).m_translation.m_quad.m128_u64[0] =
+    *dg = phVar2;
+    hkReferencedObject::removeReference((hkReferencedObject *)phVar13);
+    phVar13 = *dg;
+    *(undefined8 *)&(phVar13->m_transform).m_rotation = hStack_a8.m_rotation._0_8_;
+    *(undefined8 *)&(phVar13->m_transform).m_rotation.field_0x8 = hStack_a8.m_rotation._8_8_;
+    *(undefined8 *)&(phVar13->m_transform).m_rotation.field_0x10 = hStack_a8.m_rotation._16_8_;
+    *(undefined8 *)&(phVar13->m_transform).m_rotation.field_0x18 = hStack_a8.m_rotation._24_8_;
+    *(undefined8 *)&(phVar13->m_transform).m_rotation.field_0x20 = hStack_a8.m_rotation._32_8_;
+    *(undefined8 *)&(phVar13->m_transform).m_rotation.field_0x28 = hStack_a8.m_rotation._40_8_;
+    (phVar13->m_transform).m_translation.m_quad.m128_u64[0] =
          hStack_a8.m_translation.m_quad.m128_u64[0];
-    (phVar15->m_transform).m_translation.m_quad.m128_u64[1] =
+    (phVar13->m_transform).m_translation.m_quad.m128_u64[1] =
          hStack_a8.m_translation.m_quad.m128_u64[1];
     break;
   case 7:
@@ -387,21 +385,21 @@ LAB_142c438d2:
     readQuadVector4(this,(hkVector4f *)&_Stack_58);
     readQuadVector4(this,(hkVector4f *)&_Stack_b8);
     hkIArchive::readArrayGeneric((hkIArchive *)this,&uStack_d8,4,1);
-    auVar16._4_4_ = (float)uStack_d8;
-    auVar16._0_4_ = (float)uStack_d8;
-    auVar16._8_4_ = (float)uStack_d8;
-    auVar16._12_4_ = (float)uStack_d8;
-    _auStack_c8 = (float  [4])vblendps_avx(auVar16,_auStack_c8,8);
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    auVar14._4_4_ = (float)uStack_d8;
+    auVar14._0_4_ = (float)uStack_d8;
+    auVar14._8_4_ = (float)uStack_d8;
+    auVar14._12_4_ = (float)uStack_d8;
+    _auStack_c8 = (float  [4])vblendps_avx(auVar14,_auStack_c8,8);
+    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar10 == (hkMemoryRouter *)0x0) {
+      phVar10 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar8 = (hkDisplayPlane *)(**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0xc0);
-    if (phVar8 == (hkDisplayPlane *)0x0) goto LAB_142c438d2;
-    phVar8 = hkDisplayPlane::hkDisplayPlane
-                       (phVar8,(hkVector4f *)&_Stack_58,(hkVector4f *)&_Stack_b8,
+    phVar6 = (hkDisplayPlane *)(**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0xc0);
+    if (phVar6 == (hkDisplayPlane *)0x0) goto LAB_142c438d2;
+    phVar6 = hkDisplayPlane::hkDisplayPlane
+                       (phVar6,(hkVector4f *)&_Stack_58,(hkVector4f *)&_Stack_b8,
                         (hkVector4f *)&LStack_68,(hkVector4f *)auStack_c8);
-    *param_1 = (hkDisplayGeometry *)phVar8;
+    *dg = (hkDisplayGeometry *)phVar6;
     break;
   case 8:
     readTransform(this,&hStack_a8);
@@ -410,14 +408,14 @@ LAB_142c438d2:
     readQuadVector4(this,(hkVector4f *)&_Stack_b8);
     hkIArchive::readArrayGeneric((hkIArchive *)this,&fStack_e4,4,1);
     hkIArchive::readArrayGeneric((hkIArchive *)this,&fStack_e8,4,1);
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar10 == (hkMemoryRouter *)0x0) {
+      phVar10 = hkMemoryRouter::s_fallbackRouter;
     }
     this_03 = (hkDisplayCapsule *)
-              (**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0xb0);
+              (**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0xb0);
     if (this_03 == (hkDisplayCapsule *)0x0) goto LAB_142c435ab;
-    phVar13 = (hkDisplayTaperedCapsule *)
+    phVar11 = (hkDisplayTaperedCapsule *)
               hkDisplayCapsule::hkDisplayCapsule
                         (this_03,(hkVector4f *)auStack_c8,(hkVector4f *)&_Stack_b8,fStack_e0,
                          (int)fStack_e4,(int)fStack_e8);
@@ -429,14 +427,14 @@ LAB_142c438d2:
     readQuadVector4(this,(hkVector4f *)&_Stack_b8);
     hkIArchive::readArrayGeneric((hkIArchive *)this,&fStack_e0,4,1);
     hkIArchive::readArrayGeneric((hkIArchive *)this,&uStack_d8,4,1);
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar10 == (hkMemoryRouter *)0x0) {
+      phVar10 = hkMemoryRouter::s_fallbackRouter;
     }
     this_04 = (hkDisplayCylinder *)
-              (**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0xb0);
+              (**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0xb0);
     if (this_04 == (hkDisplayCylinder *)0x0) goto LAB_142c435ab;
-    phVar13 = (hkDisplayTaperedCapsule *)
+    phVar11 = (hkDisplayTaperedCapsule *)
               hkDisplayCylinder::hkDisplayCylinder
                         (this_04,(hkVector4f *)auStack_c8,(hkVector4f *)&_Stack_b8,fStack_e4,
                          (int)fStack_e0,(int)(float)uStack_d8);
@@ -449,112 +447,111 @@ LAB_142c438d2:
     readQuadVector4(this,(hkVector4f *)&_Stack_b8);
     hkIArchive::readArrayGeneric((hkIArchive *)this,&fStack_e4,4,1);
     hkIArchive::readArrayGeneric((hkIArchive *)this,&fStack_e0,4,1);
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar10 == (hkMemoryRouter *)0x0) {
+      phVar10 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar13 = (hkDisplayTaperedCapsule *)
-              (**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0xb0);
-    if (phVar13 == (hkDisplayTaperedCapsule *)0x0) goto LAB_142c435ab;
-    phVar13 = hkDisplayTaperedCapsule::hkDisplayTaperedCapsule
-                        (phVar13,(hkVector4f *)auStack_c8,(hkVector4f *)&_Stack_b8,(float)uStack_d8,
+    phVar11 = (hkDisplayTaperedCapsule *)
+              (**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0xb0);
+    if (phVar11 == (hkDisplayTaperedCapsule *)0x0) goto LAB_142c435ab;
+    phVar11 = hkDisplayTaperedCapsule::hkDisplayTaperedCapsule
+                        (phVar11,(hkVector4f *)auStack_c8,(hkVector4f *)&_Stack_b8,(float)uStack_d8,
                          fStack_e8,(int)fStack_e4,(int)fStack_e0);
     goto LAB_142c43ce3;
   case 0xb:
     auStack_c8 = ZEXT812(0);
     fStack_bc = -0.0;
     hkIArchive::readArrayGeneric((hkIArchive *)this,&uStack_d8,4,1);
-    phVar9 = hkMemHeapAllocator();
-    fVar2 = (float)uStack_d8;
+    phVar7 = hkMemHeapAllocator();
+    nbytes = (float)uStack_d8;
     if ((int)((uint)fStack_bc & 0x3fffffff) < (int)(float)uStack_d8) {
-      fVar14 = (float)(((uint)fStack_bc & 0x3fffffff) * 2);
-      if (0x3ffffffe < (uint)fVar14) {
-        fVar14 = 1.9999998;
+      fVar12 = (float)(((uint)fStack_bc & 0x3fffffff) * 2);
+      if (0x3ffffffe < (uint)fVar12) {
+        fVar12 = 1.9999998;
       }
-      fVar1 = (float)uStack_d8;
-      if ((int)(float)uStack_d8 < (int)fVar14) {
-        fVar1 = fVar14;
+      numElem = (float)uStack_d8;
+      if ((int)(float)uStack_d8 < (int)fVar12) {
+        numElem = fVar12;
       }
-      hkArrayUtil::_reserve(phVar9,auStack_c8,(int)fVar1,1);
+      hkArrayUtil::_reserve(phVar7,auStack_c8,(int)numElem,1);
     }
-    auStack_c8._8_4_ = fVar2;
-    hkIArchive::readRaw((hkIArchive *)this,(void *)auStack_c8._0_8_,(int)fVar2);
-    pLVar10 = hkSerializeUtil::LoadOptions::LoadOptions(&LStack_68,LOAD_DEFAULT,(TypeReg *)0x0);
-    _Stack_58.m128_u64[0] = (ulong64)pLVar10->m_typeLookup;
-    _Stack_58.m128_u64[1] = *(undefined8 *)&pLVar10->m_options;
+    auStack_c8._8_4_ = nbytes;
+    hkIArchive::readRaw((hkIArchive *)this,(void *)auStack_c8._0_8_,(int)nbytes);
+    pLVar8 = hkSerializeUtil::LoadOptions::LoadOptions(&LStack_68,LOAD_DEFAULT,(TypeReg *)0x0);
+    _Stack_58.m128_u64[0] = (ulong64)pLVar8->m_typeLookup;
+    _Stack_58.m128_u64[1] = *(undefined8 *)&pLVar8->m_options;
     this_06 = hkSerializeUtil::loadOnHeap
                         ((void *)auStack_c8._0_8_,auStack_c8._8_4_,(ErrorDetails *)0x0,
                          (LoadOptions *)&_Stack_58);
     if (this_06 == (hkObjectResource *)0x0) {
-      *param_1 = (hkDisplayGeometry *)0x0;
+      *dg = (hkDisplayGeometry *)0x0;
     }
     else {
       this_07 = (hkReferencedObject *)
                 (**(code **)(this_06->_padding_ + 0x30))(this_06,&hkMemoryMeshBody::typeData);
       hkReferencedObject::addReference(this_07);
       hkReferencedObject::removeReference((hkReferencedObject *)this_06);
-      phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar12 == (hkMemoryRouter *)0x0) {
-        phVar12 = hkMemoryRouter::s_fallbackRouter;
+      phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar10 == (hkMemoryRouter *)0x0) {
+        phVar10 = hkMemoryRouter::s_fallbackRouter;
       }
-      phVar11 = (hkDisplayMesh *)(**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0xa0)
-      ;
-      if (phVar11 == (hkDisplayMesh *)0x0) {
-        *param_1 = (hkDisplayGeometry *)0x0;
+      phVar9 = (hkDisplayMesh *)(**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0xa0);
+      if (phVar9 == (hkDisplayMesh *)0x0) {
+        *dg = (hkDisplayGeometry *)0x0;
         hkReferencedObject::removeReference(this_07);
       }
       else {
-        phVar11 = hkDisplayMesh::hkDisplayMesh(phVar11,(hkMeshBody *)this_07);
-        *param_1 = (hkDisplayGeometry *)phVar11;
+        phVar9 = hkDisplayMesh::hkDisplayMesh(phVar9,(hkMeshBody *)this_07);
+        *dg = (hkDisplayGeometry *)phVar9;
         hkReferencedObject::removeReference(this_07);
       }
     }
-    phVar9 = hkMemHeapAllocator();
+    phVar7 = hkMemHeapAllocator();
     auStack_c8._8_4_ = 0;
     if (-1 < (int)fStack_bc) {
-      hkMemoryAllocator::bufFree2(phVar9,(void *)auStack_c8._0_8_,1,(uint)fStack_bc & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar7,(void *)auStack_c8._0_8_,1,(uint)fStack_bc & 0x3fffffff);
     }
     break;
   case 0xc:
     readTransform(this,&hStack_a8);
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar10 == (hkMemoryRouter *)0x0) {
+      phVar10 = hkMemoryRouter::s_fallbackRouter;
     }
     this_08 = (hkDisplayWireframe *)
-              (**(code **)((longlong)*phVar12->m_heap + 8))(phVar12->m_heap,0x90);
+              (**(code **)((longlong)*phVar10->m_heap + 8))(phVar10->m_heap,0x90);
     if (this_08 == (hkDisplayWireframe *)0x0) {
-      phVar13 = (hkDisplayTaperedCapsule *)0x0;
+      phVar11 = (hkDisplayTaperedCapsule *)0x0;
     }
     else {
-      phVar13 = (hkDisplayTaperedCapsule *)hkDisplayWireframe::hkDisplayWireframe(this_08);
+      phVar11 = (hkDisplayTaperedCapsule *)hkDisplayWireframe::hkDisplayWireframe(this_08);
     }
-    readVectorArray(this,(hkArray<hkVector4f,hkContainerHeapAllocator> *)&phVar13->m_top);
+    readVectorArray(this,(hkArray<hkVector4f,hkContainerHeapAllocator> *)&phVar11->m_top);
 LAB_142c43ce3:
-    *param_1 = (hkDisplayGeometry *)phVar13;
-    phVar13->_padding_ = hStack_a8.m_rotation._0_8_;
-    phVar13->_padding_ = hStack_a8.m_rotation._8_8_;
-    phVar13->_padding_ = hStack_a8.m_rotation._16_8_;
-    phVar13->_padding_ = hStack_a8.m_rotation._24_8_;
-    phVar13->_padding_ = hStack_a8.m_rotation._32_8_;
-    phVar13->_padding_ = hStack_a8.m_rotation._40_8_;
-    phVar13->_padding_ = hStack_a8.m_translation.m_quad.m128_u64[0];
-    phVar13->_padding_ = hStack_a8.m_translation.m_quad.m128_u64[1];
+    *dg = (hkDisplayGeometry *)phVar11;
+    phVar11->_padding_ = hStack_a8.m_rotation._0_8_;
+    phVar11->_padding_ = hStack_a8.m_rotation._8_8_;
+    phVar11->_padding_ = hStack_a8.m_rotation._16_8_;
+    phVar11->_padding_ = hStack_a8.m_rotation._24_8_;
+    phVar11->_padding_ = hStack_a8.m_rotation._32_8_;
+    phVar11->_padding_ = hStack_a8.m_rotation._40_8_;
+    phVar11->_padding_ = hStack_a8.m_translation.m_quad.m128_u64[0];
+    phVar11->_padding_ = hStack_a8.m_translation.m_quad.m128_u64[1];
     break;
   default:
     goto switchD_142c43403_default;
   }
-  readGeometryDecorations(this,(hkGeometryDecorations **)&uStack_d8,param_2);
+  readGeometryDecorations(this,(hkGeometryDecorations **)&uStack_d8,protocol);
   this_01 = (hkGeometryDecorations *)CONCAT44(uStack_d8._4_4_,(float)uStack_d8);
-  phVar15 = *param_1;
+  phVar13 = *dg;
   if (this_01 != (hkGeometryDecorations *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this_01);
   }
-  this_00 = (phVar15->m_decorations).m_ptr;
+  this_00 = (phVar13->m_decorations).m_ptr;
   if (this_00 != (hkGeometryDecorations *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  (phVar15->m_decorations).m_ptr = this_01;
+  (phVar13->m_decorations).m_ptr = this_01;
   if (this_01 != (hkGeometryDecorations *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_01);
   }
@@ -571,8 +568,7 @@ switchD_142c43403_default:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkVdbIStream::readGeometryDecorations
-          (hkVdbIStream *this,hkGeometryDecorations **param_1,int param_2)
+hkVdbIStream::readGeometryDecorations(hkVdbIStream *this,hkGeometryDecorations **gd,int protocol)
 
 {
   char *pcVar1;
@@ -602,9 +598,9 @@ hkVdbIStream::readGeometryDecorations
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_128;
-  if ((param_2 < 0x4718) ||
+  if ((protocol < 0x4718) ||
      (hkIArchive::readArrayGeneric((hkIArchive *)this,local_f8,1,1), local_f8[0] == '\0')) {
-    *param_1 = (hkGeometryDecorations *)0x0;
+    *gd = (hkGeometryDecorations *)0x0;
   }
   else {
     local_d8.m_string._padding_ = (longlong)&local_d8.m_string.m_storage;
@@ -649,15 +645,15 @@ hkVdbIStream::readGeometryDecorations
       *(undefined4 *)&(phVar5->m_faceMaterials).field_0xc = 0x80000000;
     }
     iVar12 = 0;
-    *param_1 = phVar5;
+    *gd = phVar5;
     hkIArchive::readArrayGeneric((hkIArchive *)this,&local_fc,2,1);
     uVar11 = local_fc;
-    phVar5 = *param_1;
+    phVar5 = *gd;
     phVar6 = hkMemHeapAllocator();
     if ((*(uint *)&(phVar5->m_textMaterials).field_0xc & 0x3fffffff) < (uVar11 & 0xffff)) {
       hkArrayUtil::_reserve(phVar6,&phVar5->m_textMaterials,uVar11 & 0xffff,0x18);
     }
-    if ((*(uint *)&((*param_1)->m_textMaterials).field_0xc & 0x3fffffff) != 0) {
+    if ((*(uint *)&((*gd)->m_textMaterials).field_0xc & 0x3fffffff) != 0) {
       do {
         hkIArchive::readArrayGeneric((hkIArchive *)this,local_f8,1,1);
         cVar3 = local_f8[0];
@@ -665,7 +661,7 @@ hkVdbIStream::readGeometryDecorations
         hkIArchive::readString((hkIArchive *)this,&local_d8);
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_104,2,1);
         hkIArchive::readArrayGeneric((hkIArchive *)this,local_108,1,1);
-        phVar5 = *param_1;
+        phVar5 = *gd;
         local_fc = CONCAT31(local_fc._1_3_,local_108[0] != '\0');
         phVar6 = hkMemHeapAllocator();
         uVar11 = *(uint *)&(phVar5->m_textMaterials).field_0x8;
@@ -684,24 +680,24 @@ hkVdbIStream::readGeometryDecorations
         }
         iVar12 = iVar12 + 1;
         *(uint *)&(phVar5->m_textMaterials).field_0x8 = uVar11 + 1;
-      } while (iVar12 < (int)(*(uint *)&((*param_1)->m_textMaterials).field_0xc & 0x3fffffff));
+      } while (iVar12 < (int)(*(uint *)&((*gd)->m_textMaterials).field_0xc & 0x3fffffff));
     }
     iVar13 = 0;
     hkIArchive::readArrayGeneric((hkIArchive *)this,&local_100,4,1);
     iVar12 = local_100;
-    phVar5 = *param_1;
+    phVar5 = *gd;
     phVar6 = hkMemHeapAllocator();
     if ((int)(*(uint *)&(phVar5->m_text).field_0xc & 0x3fffffff) < iVar12) {
       hkArrayUtil::_reserve(phVar6,&phVar5->m_text,iVar12,0x20);
     }
     iVar12 = iVar13;
-    if ((*(uint *)&((*param_1)->m_text).field_0xc & 0x3fffffff) != 0) {
+    if ((*(uint *)&((*gd)->m_text).field_0xc & 0x3fffffff) != 0) {
       do {
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_f0,8,1);
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_100,4,1);
         hkIArchive::readString((hkIArchive *)this,&local_d8);
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_104,2,1);
-        phVar5 = *param_1;
+        phVar5 = *gd;
         phVar6 = hkMemHeapAllocator();
         uVar11 = *(uint *)&(phVar5->m_text).field_0x8;
         if (uVar11 == (*(uint *)&(phVar5->m_text).field_0xc & 0x3fffffff)) {
@@ -719,24 +715,24 @@ hkVdbIStream::readGeometryDecorations
         }
         iVar12 = iVar12 + 1;
         *(uint *)&(phVar5->m_text).field_0x8 = uVar11 + 1;
-      } while (iVar12 < (int)(*(uint *)&((*param_1)->m_text).field_0xc & 0x3fffffff));
+      } while (iVar12 < (int)(*(uint *)&((*gd)->m_text).field_0xc & 0x3fffffff));
     }
     hkIArchive::readArrayGeneric((hkIArchive *)this,&local_104,2,1);
     uVar11 = local_104;
-    phVar5 = *param_1;
+    phVar5 = *gd;
     phVar6 = hkMemHeapAllocator();
     if ((*(uint *)&(phVar5->m_pointMaterials).field_0xc & 0x3fffffff) < (uVar11 & 0xffff)) {
       hkArrayUtil::_reserve(phVar6,&phVar5->m_pointMaterials,uVar11 & 0xffff,0x10);
     }
     iVar12 = iVar13;
-    if ((*(uint *)&((*param_1)->m_pointMaterials).field_0xc & 0x3fffffff) != 0) {
+    if ((*(uint *)&((*gd)->m_pointMaterials).field_0xc & 0x3fffffff) != 0) {
       do {
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_fc,1,1);
         uVar2 = (char)local_fc;
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_100,4,1);
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_104,4,1);
         hkIArchive::readArrayGeneric((hkIArchive *)this,local_108,1,1);
-        phVar5 = *param_1;
+        phVar5 = *gd;
         phVar6 = hkMemHeapAllocator();
         uVar11 = *(uint *)&(phVar5->m_pointMaterials).field_0x8;
         if (uVar11 == (*(uint *)&(phVar5->m_pointMaterials).field_0xc & 0x3fffffff)) {
@@ -754,22 +750,22 @@ hkVdbIStream::readGeometryDecorations
         }
         iVar12 = iVar12 + 1;
         *(uint *)&(phVar5->m_pointMaterials).field_0x8 = uVar11 + 1;
-      } while (iVar12 < (int)(*(uint *)&((*param_1)->m_pointMaterials).field_0xc & 0x3fffffff));
+      } while (iVar12 < (int)(*(uint *)&((*gd)->m_pointMaterials).field_0xc & 0x3fffffff));
     }
     hkIArchive::readArrayGeneric((hkIArchive *)this,&local_100,4,1);
     iVar12 = local_100;
-    phVar5 = *param_1;
+    phVar5 = *gd;
     phVar6 = hkMemHeapAllocator();
     if ((int)(*(uint *)&(phVar5->m_points).field_0xc & 0x3fffffff) < iVar12) {
       hkArrayUtil::_reserve(phVar6,&phVar5->m_points,iVar12,0x18);
     }
     iVar12 = iVar13;
-    if ((*(uint *)&((*param_1)->m_points).field_0xc & 0x3fffffff) != 0) {
+    if ((*(uint *)&((*gd)->m_points).field_0xc & 0x3fffffff) != 0) {
       do {
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_f0,8,1);
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_100,4,1);
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_104,2,1);
-        phVar5 = *param_1;
+        phVar5 = *gd;
         phVar6 = hkMemHeapAllocator();
         uVar11 = *(uint *)&(phVar5->m_points).field_0x8;
         if (uVar11 == (*(uint *)&(phVar5->m_points).field_0xc & 0x3fffffff)) {
@@ -784,34 +780,34 @@ hkVdbIStream::readGeometryDecorations
           uVar11 = *(uint *)&(phVar5->m_points).field_0x8;
         }
         *(uint *)&(phVar5->m_points).field_0x8 = uVar11 + 1;
-        phVar5 = *param_1;
+        phVar5 = *gd;
         lVar7 = (longlong)*(int *)&(phVar5->m_points).field_0x8;
         lVar14 = *(longlong *)&phVar5->m_points;
         if ((*(byte *)(*(longlong *)&phVar5->m_pointMaterials + 0xc +
                       (ulonglong)*(ushort *)(lVar14 + -0xc + lVar7 * 0x18) * 0x10) & 1) != 0) {
           hkIArchive::readArrayGeneric((hkIArchive *)this,&local_fc,4,1);
           *(uint *)(lVar14 + -8 + lVar7 * 0x18) = local_fc;
-          phVar5 = *param_1;
+          phVar5 = *gd;
         }
         iVar12 = iVar12 + 1;
       } while (iVar12 < (int)(*(uint *)&(phVar5->m_points).field_0xc & 0x3fffffff));
     }
     hkIArchive::readArrayGeneric((hkIArchive *)this,&local_104,2,1);
     uVar11 = local_104;
-    phVar5 = *param_1;
+    phVar5 = *gd;
     phVar6 = hkMemHeapAllocator();
     if ((*(uint *)&(phVar5->m_edgeMaterials).field_0xc & 0x3fffffff) < (uVar11 & 0xffff)) {
       hkArrayUtil::_reserve(phVar6,&phVar5->m_edgeMaterials,uVar11 & 0xffff,0x10);
     }
     iVar12 = iVar13;
-    if ((*(uint *)&((*param_1)->m_edgeMaterials).field_0xc & 0x3fffffff) != 0) {
+    if ((*(uint *)&((*gd)->m_edgeMaterials).field_0xc & 0x3fffffff) != 0) {
       do {
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_fc,1,1);
         uVar2 = (char)local_fc;
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_100,4,1);
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_104,4,1);
         hkIArchive::readArrayGeneric((hkIArchive *)this,local_108,1,1);
-        phVar5 = *param_1;
+        phVar5 = *gd;
         phVar6 = hkMemHeapAllocator();
         uVar11 = *(uint *)&(phVar5->m_edgeMaterials).field_0x8;
         if (uVar11 == (*(uint *)&(phVar5->m_edgeMaterials).field_0xc & 0x3fffffff)) {
@@ -829,23 +825,23 @@ hkVdbIStream::readGeometryDecorations
         }
         iVar12 = iVar12 + 1;
         *(uint *)&(phVar5->m_edgeMaterials).field_0x8 = uVar11 + 1;
-      } while (iVar12 < (int)(*(uint *)&((*param_1)->m_edgeMaterials).field_0xc & 0x3fffffff));
+      } while (iVar12 < (int)(*(uint *)&((*gd)->m_edgeMaterials).field_0xc & 0x3fffffff));
     }
     hkIArchive::readArrayGeneric((hkIArchive *)this,&local_100,4,1);
     iVar12 = local_100;
-    phVar5 = *param_1;
+    phVar5 = *gd;
     phVar6 = hkMemHeapAllocator();
     if ((int)(*(uint *)&(phVar5->m_edges).field_0xc & 0x3fffffff) < iVar12) {
       hkArrayUtil::_reserve(phVar6,&phVar5->m_edges,iVar12,0x18);
     }
     iVar12 = iVar13;
-    if ((*(uint *)&((*param_1)->m_edges).field_0xc & 0x3fffffff) != 0) {
+    if ((*(uint *)&((*gd)->m_edges).field_0xc & 0x3fffffff) != 0) {
       do {
         hkIArchive::readArrayGeneric((hkIArchive *)this,local_e8,8,1);
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_100,4,1);
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_fc,4,1);
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_104,2,1);
-        phVar5 = *param_1;
+        phVar5 = *gd;
         phVar6 = hkMemHeapAllocator();
         uVar11 = *(uint *)&(phVar5->m_edges).field_0x8;
         if (uVar11 == (*(uint *)&(phVar5->m_edges).field_0xc & 0x3fffffff)) {
@@ -861,32 +857,32 @@ hkVdbIStream::readGeometryDecorations
           uVar11 = *(uint *)&(phVar5->m_edges).field_0x8;
         }
         *(uint *)&(phVar5->m_edges).field_0x8 = uVar11 + 1;
-        phVar5 = *param_1;
+        phVar5 = *gd;
         lVar7 = (longlong)*(int *)&(phVar5->m_edges).field_0x8;
         lVar14 = *(longlong *)&phVar5->m_edges;
         if ((*(byte *)(*(longlong *)&phVar5->m_edgeMaterials + 0xc +
                       (ulonglong)*(ushort *)(lVar14 + -8 + lVar7 * 0x18) * 0x10) & 1) != 0) {
           hkIArchive::readArrayGeneric((hkIArchive *)this,&local_f0,4,1);
           *(uint *)(lVar14 + -4 + lVar7 * 0x18) = local_f0;
-          phVar5 = *param_1;
+          phVar5 = *gd;
         }
         iVar12 = iVar12 + 1;
       } while (iVar12 < (int)(*(uint *)&(phVar5->m_edges).field_0xc & 0x3fffffff));
     }
     hkIArchive::readArrayGeneric((hkIArchive *)this,&local_104,2,1);
     uVar11 = local_104;
-    phVar5 = *param_1;
+    phVar5 = *gd;
     phVar6 = hkMemHeapAllocator();
     if ((*(uint *)&(phVar5->m_faceMaterials).field_0xc & 0x3fffffff) < (uVar11 & 0xffff)) {
       hkArrayUtil::_reserve(phVar6,&phVar5->m_faceMaterials,uVar11 & 0xffff,8);
     }
     iVar12 = iVar13;
-    if ((*(uint *)&((*param_1)->m_faceMaterials).field_0xc & 0x3fffffff) != 0) {
+    if ((*(uint *)&((*gd)->m_faceMaterials).field_0xc & 0x3fffffff) != 0) {
       do {
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_fc,1,1);
         uVar2 = (char)local_fc;
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_f0,4,1);
-        phVar5 = *param_1;
+        phVar5 = *gd;
         phVar6 = hkMemHeapAllocator();
         uVar11 = *(uint *)&(phVar5->m_faceMaterials).field_0x8;
         if (uVar11 == (*(uint *)&(phVar5->m_faceMaterials).field_0xc & 0x3fffffff)) {
@@ -901,20 +897,20 @@ hkVdbIStream::readGeometryDecorations
         }
         iVar12 = iVar12 + 1;
         *(uint *)&(phVar5->m_faceMaterials).field_0x8 = uVar11 + 1;
-      } while (iVar12 < (int)(*(uint *)&((*param_1)->m_faceMaterials).field_0xc & 0x3fffffff));
+      } while (iVar12 < (int)(*(uint *)&((*gd)->m_faceMaterials).field_0xc & 0x3fffffff));
     }
     hkIArchive::readArrayGeneric((hkIArchive *)this,&local_f0,4,1);
     uVar11 = local_f0;
-    phVar5 = *param_1;
+    phVar5 = *gd;
     phVar6 = hkMemHeapAllocator();
     if ((int)(*(uint *)&(phVar5->m_faces).field_0xc & 0x3fffffff) < (int)uVar11) {
       hkArrayUtil::_reserve(phVar6,&phVar5->m_faces,uVar11,0x20);
     }
-    if ((*(uint *)&((*param_1)->m_faces).field_0xc & 0x3fffffff) != 0) {
+    if ((*(uint *)&((*gd)->m_faces).field_0xc & 0x3fffffff) != 0) {
       do {
         hkIArchive::readArrayGeneric((hkIArchive *)this,local_e8,8,1);
         hkIArchive::readArrayGeneric((hkIArchive *)this,&local_104,2,1);
-        phVar5 = *param_1;
+        phVar5 = *gd;
         phVar6 = hkMemHeapAllocator();
         uVar11 = *(uint *)&(phVar5->m_faces).field_0x8;
         if (uVar11 == (*(uint *)&(phVar5->m_faces).field_0xc & 0x3fffffff)) {
@@ -957,7 +953,7 @@ hkVdbIStream::readGeometryDecorations
                   ((hkIArchive *)this,(void *)(*(longlong *)(lVar14 + 8) + lVar7 * 4),4,
                    *(int *)(lVar14 + 0x10));
         iVar13 = iVar13 + 1;
-      } while (iVar13 < (int)(*(uint *)&((*param_1)->m_faces).field_0xc & 0x3fffffff));
+      } while (iVar13 < (int)(*(uint *)&((*gd)->m_faces).field_0xc & 0x3fffffff));
     }
     local_d8.m_string._padding_._0_4_ = 0;
     if (-1 < (int)local_d8.m_string._padding_._4_4_) {
@@ -979,8 +975,7 @@ hkVdbIStream::readGeometryDecorations
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkVdbIStream::readDisplayMaterialDatas
-          (hkVdbIStream *this,hkDisplayMaterialDatas **param_1,int param_2)
+hkVdbIStream::readDisplayMaterialDatas(hkVdbIStream *this,hkDisplayMaterialDatas **dmd,int protocol)
 
 {
   uint *puVar1;
@@ -1002,10 +997,10 @@ hkVdbIStream::readDisplayMaterialDatas
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_108;
-  if ((param_2 < 0x4718) ||
+  if ((protocol < 0x4718) ||
      (hkIArchive::readArrayGeneric((hkIArchive *)this,local_e8,1,1), local_e8[0] == (Components)0x0)
      ) {
-    *param_1 = (hkDisplayMaterialDatas *)0x0;
+    *dmd = (hkDisplayMaterialDatas *)0x0;
   }
   else {
     local_d8 = local_c8;
@@ -1041,14 +1036,14 @@ hkVdbIStream::readDisplayMaterialDatas
       *(undefined4 *)&(phVar5->m_perFaceMaterialDatas).field_0xc = 0x80000000;
       phVar6 = phVar5;
     }
-    *param_1 = phVar6;
+    *dmd = phVar6;
     hkIArchive::readArrayGeneric((hkIArchive *)this,local_e8,1,1);
-    (*param_1)->m_perTextMaterialDataComponents = local_e8[0];
+    (*dmd)->m_perTextMaterialDataComponents = local_e8[0];
     hkIArchive::readArrayGeneric((hkIArchive *)this,local_e8,1,1);
-    (*param_1)->m_perPointMaterialDataComponents = (Components)local_e8[0];
-    if ((*param_1)->m_perPointMaterialDataComponents != (Components)0x0) {
+    (*dmd)->m_perPointMaterialDataComponents = (Components)local_e8[0];
+    if ((*dmd)->m_perPointMaterialDataComponents != (Components)0x0) {
       hkIArchive::readArrayGeneric((hkIArchive *)this,local_e4,4,1);
-      phVar6 = *param_1;
+      phVar6 = *dmd;
       phVar7 = hkMemHeapAllocator();
       uVar3 = local_e4[0];
       uVar8 = *(uint *)&(phVar6->m_perPointMaterialDatas).field_0xc & 0x3fffffff;
@@ -1064,18 +1059,18 @@ hkVdbIStream::readDisplayMaterialDatas
         hkArrayUtil::_reserve(phVar7,&phVar6->m_perPointMaterialDatas,uVar2,4);
       }
       *(uint *)&(phVar6->m_perPointMaterialDatas).field_0x8 = uVar3;
-      puVar9 = *(uint **)&(*param_1)->m_perPointMaterialDatas;
-      puVar1 = puVar9 + *(int *)&((*param_1)->m_perPointMaterialDatas).field_0x8;
+      puVar9 = *(uint **)&(*dmd)->m_perPointMaterialDatas;
+      puVar1 = puVar9 + *(int *)&((*dmd)->m_perPointMaterialDatas).field_0x8;
       for (; puVar9 != puVar1; puVar9 = puVar9 + 1) {
         hkIArchive::readArrayGeneric((hkIArchive *)this,local_e4,4,1);
         *puVar9 = local_e4[0];
       }
     }
     hkIArchive::readArrayGeneric((hkIArchive *)this,local_e8,1,1);
-    (*param_1)->m_perEdgeMaterialDataComponents = (Components)local_e8[0];
-    if ((*param_1)->m_perEdgeMaterialDataComponents != (Components)0x0) {
+    (*dmd)->m_perEdgeMaterialDataComponents = (Components)local_e8[0];
+    if ((*dmd)->m_perEdgeMaterialDataComponents != (Components)0x0) {
       hkIArchive::readArrayGeneric((hkIArchive *)this,local_e4,4,1);
-      phVar6 = *param_1;
+      phVar6 = *dmd;
       phVar7 = hkMemHeapAllocator();
       uVar3 = local_e4[0];
       uVar8 = *(uint *)&(phVar6->m_perEdgeMaterialDatas).field_0xc & 0x3fffffff;
@@ -1091,15 +1086,15 @@ hkVdbIStream::readDisplayMaterialDatas
         hkArrayUtil::_reserve(phVar7,&phVar6->m_perEdgeMaterialDatas,uVar2,4);
       }
       *(uint *)&(phVar6->m_perEdgeMaterialDatas).field_0x8 = uVar3;
-      puVar9 = *(uint **)&(*param_1)->m_perEdgeMaterialDatas;
-      puVar1 = puVar9 + *(int *)&((*param_1)->m_perEdgeMaterialDatas).field_0x8;
+      puVar9 = *(uint **)&(*dmd)->m_perEdgeMaterialDatas;
+      puVar1 = puVar9 + *(int *)&((*dmd)->m_perEdgeMaterialDatas).field_0x8;
       for (; puVar9 != puVar1; puVar9 = puVar9 + 1) {
         hkIArchive::readArrayGeneric((hkIArchive *)this,local_e4,4,1);
         *puVar9 = local_e4[0];
       }
     }
     hkIArchive::readArrayGeneric((hkIArchive *)this,local_e8,1,1);
-    (*param_1)->m_perFaceMaterialDataComponents = (Components)local_e8[0];
+    (*dmd)->m_perFaceMaterialDataComponents = (Components)local_e8[0];
     local_d0 = 0;
     if (-1 < (int)local_cc) {
       hkMemoryAllocator::bufFree2
@@ -1116,8 +1111,7 @@ hkVdbIStream::readDisplayMaterialDatas
 void __thiscall
 hkArrayBase<hk3PointDisplayMaterial>::
 _emplaceBack<enum_hk3PointDisplayStyle::Enum_const_&,unsigned_int_const_&>
-          (hkArrayBase<hk3PointDisplayMaterial> *this,hkMemoryAllocator *param_1,Enum *param_2,
-          uint *param_3)
+          (hkArrayBase<hk3PointDisplayMaterial> *this,hkMemoryAllocator *alloc,Enum *t1,uint *t2)
 
 {
   hk3PointDisplayMaterial *phVar1;
@@ -1125,13 +1119,13 @@ _emplaceBack<enum_hk3PointDisplayStyle::Enum_const_&,unsigned_int_const_&>
   
   uVar2 = this->m_size;
   if (uVar2 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,8);
+    hkArrayUtil::_reserveMore(alloc,this,8);
     uVar2 = this->m_size;
   }
   phVar1 = this->m_data + (int)uVar2;
   if (phVar1 != (hk3PointDisplayMaterial *)0x0) {
-    uVar2 = *param_3;
-    (phVar1->m_style).m_storage = (char)*param_2;
+    uVar2 = *t2;
+    (phVar1->m_style).m_storage = (char)*t1;
     phVar1->m_color = uVar2;
     this->m_size = this->m_size + 1;
     return;
@@ -1146,8 +1140,8 @@ _emplaceBack<enum_hk3PointDisplayStyle::Enum_const_&,unsigned_int_const_&>
 void __thiscall
 hkArrayBase<hkGeometryDecorations::ConvexFace>::
 _emplaceBack<unsigned___int64_const_&,unsigned_short_const_&>
-          (hkArrayBase<hkGeometryDecorations::ConvexFace> *this,hkMemoryAllocator *param_1,
-          ulong64 *param_2,ushort *param_3)
+          (hkArrayBase<hkGeometryDecorations::ConvexFace> *this,hkMemoryAllocator *alloc,ulong64 *t1
+          ,ushort *t2)
 
 {
   ushort uVar1;
@@ -1156,13 +1150,13 @@ _emplaceBack<unsigned___int64_const_&,unsigned_short_const_&>
   
   uVar2 = this->m_size;
   if (uVar2 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,0x20);
+    hkArrayUtil::_reserveMore(alloc,this,0x20);
     uVar2 = this->m_size;
   }
   pCVar3 = this->m_data + (int)uVar2;
   if (pCVar3 != (ConvexFace *)0x0) {
-    uVar1 = *param_3;
-    pCVar3->m_id = *param_2;
+    uVar1 = *t2;
+    pCVar3->m_id = *t1;
     *(undefined8 *)&pCVar3->m_indices = 0;
     *(undefined4 *)&(pCVar3->m_indices).field_0x8 = 0;
     *(undefined4 *)&(pCVar3->m_indices).field_0xc = 0x80000000;
@@ -1180,8 +1174,8 @@ _emplaceBack<unsigned___int64_const_&,unsigned_short_const_&>
 void __thiscall
 hkArrayBase<hkGeometryDecorations::Point>::
 _emplaceBack<unsigned___int64_const_&,int_const_&,unsigned_short_const_&>
-          (hkArrayBase<hkGeometryDecorations::Point> *this,hkMemoryAllocator *param_1,
-          ulong64 *param_2,int *param_3,ushort *param_4)
+          (hkArrayBase<hkGeometryDecorations::Point> *this,hkMemoryAllocator *alloc,ulong64 *t1,
+          int *t2,ushort *t3)
 
 {
   Point *pPVar1;
@@ -1191,14 +1185,14 @@ _emplaceBack<unsigned___int64_const_&,int_const_&,unsigned_short_const_&>
   
   uVar4 = this->m_size;
   if (uVar4 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,0x18);
+    hkArrayUtil::_reserveMore(alloc,this,0x18);
     uVar4 = this->m_size;
   }
   pPVar1 = this->m_data + (int)uVar4;
   if (pPVar1 != (Point *)0x0) {
-    iVar3 = *param_3;
-    uVar2 = *param_4;
-    pPVar1->m_id = *param_2;
+    iVar3 = *t2;
+    uVar2 = *t3;
+    pPVar1->m_id = *t1;
     pPVar1->m_a = iVar3;
     pPVar1->m_material = uVar2;
     this->m_size = this->m_size + 1;
@@ -1214,8 +1208,8 @@ _emplaceBack<unsigned___int64_const_&,int_const_&,unsigned_short_const_&>
 void __thiscall
 hkArrayBase<hk1PointDisplayMaterial>::
 _emplaceBack<enum_hk1PointDisplayStyle::Enum_const_&,unsigned_int_const_&,float_const_&,hkPerPointDisplayMaterialData::Components_const_&>
-          (hkArrayBase<hk1PointDisplayMaterial> *this,hkMemoryAllocator *param_1,Enum *param_2,
-          uint *param_3,float *param_4,Components *param_5)
+          (hkArrayBase<hk1PointDisplayMaterial> *this,hkMemoryAllocator *alloc,Enum *t1,uint *t2,
+          float *t3,Components *t4)
 
 {
   float fVar1;
@@ -1225,15 +1219,15 @@ _emplaceBack<enum_hk1PointDisplayStyle::Enum_const_&,unsigned_int_const_&,float_
   
   uVar3 = this->m_size;
   if (uVar3 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,0x10);
+    hkArrayUtil::_reserveMore(alloc,this,0x10);
     uVar3 = this->m_size;
   }
   phVar4 = this->m_data + (int)uVar3;
   if (phVar4 != (hk1PointDisplayMaterial *)0x0) {
-    uVar3 = *param_3;
-    fVar1 = *param_4;
-    CVar2 = *param_5;
-    (phVar4->m_style).m_storage = (char)*param_2;
+    uVar3 = *t2;
+    fVar1 = *t3;
+    CVar2 = *t4;
+    (phVar4->m_style).m_storage = (char)*t1;
     phVar4->m_scale = fVar1;
     phVar4->m_color = uVar3;
     phVar4->m_perPointComponents = CVar2;
@@ -1250,8 +1244,8 @@ _emplaceBack<enum_hk1PointDisplayStyle::Enum_const_&,unsigned_int_const_&,float_
 void __thiscall
 hkArrayBase<hk2PointDisplayMaterial>::
 _emplaceBack<enum_hk2PointDisplayStyle::Enum_const_&,unsigned_int_const_&,float_const_&,hkPerEdgeDisplayMaterialData::Components_const_&>
-          (hkArrayBase<hk2PointDisplayMaterial> *this,hkMemoryAllocator *param_1,Enum *param_2,
-          uint *param_3,float *param_4,Components *param_5)
+          (hkArrayBase<hk2PointDisplayMaterial> *this,hkMemoryAllocator *alloc,Enum *t1,uint *t2,
+          float *t3,Components *t4)
 
 {
   float fVar1;
@@ -1261,15 +1255,15 @@ _emplaceBack<enum_hk2PointDisplayStyle::Enum_const_&,unsigned_int_const_&,float_
   
   uVar3 = this->m_size;
   if (uVar3 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,0x10);
+    hkArrayUtil::_reserveMore(alloc,this,0x10);
     uVar3 = this->m_size;
   }
   phVar4 = this->m_data + (int)uVar3;
   if (phVar4 != (hk2PointDisplayMaterial *)0x0) {
-    uVar3 = *param_3;
-    fVar1 = *param_4;
-    CVar2 = *param_5;
-    (phVar4->m_style).m_storage = (char)*param_2;
+    uVar3 = *t2;
+    fVar1 = *t3;
+    CVar2 = *t4;
+    (phVar4->m_style).m_storage = (char)*t1;
     phVar4->m_thickness = fVar1;
     phVar4->m_color = uVar3;
     phVar4->m_perEdgeComponents = CVar2;
@@ -1286,33 +1280,33 @@ _emplaceBack<enum_hk2PointDisplayStyle::Enum_const_&,unsigned_int_const_&,float_
 void __thiscall
 hkArrayBase<hkGeometryDecorations::Text>::
 _emplaceBack<unsigned___int64_const_&,int_const_&,hkStringBuf_&,unsigned_short_const_&>
-          (hkArrayBase<hkGeometryDecorations::Text> *this,hkMemoryAllocator *param_1,
-          ulong64 *param_2,int *param_3,hkStringBuf *param_4,ushort *param_5)
+          (hkArrayBase<hkGeometryDecorations::Text> *this,hkMemoryAllocator *alloc,ulong64 *t1,
+          int *t2,hkStringBuf *t3,ushort *t4)
 
 {
   ushort uVar1;
-  char *pcVar2;
-  ulong64 uVar3;
-  uint uVar4;
-  Text *pTVar5;
+  char *string;
+  ulong64 uVar2;
+  uint uVar3;
+  Text *pTVar4;
   
-  uVar4 = this->m_size;
-  if (uVar4 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,0x20);
-    uVar4 = this->m_size;
+  uVar3 = this->m_size;
+  if (uVar3 == (this->m_capacityAndFlags & 0x3fffffffU)) {
+    hkArrayUtil::_reserveMore(alloc,this,0x20);
+    uVar3 = this->m_size;
   }
-  pTVar5 = this->m_data + (int)uVar4;
-  if (pTVar5 == (Text *)0x0) {
-    this->m_size = uVar4 + 1;
+  pTVar4 = this->m_data + (int)uVar3;
+  if (pTVar4 == (Text *)0x0) {
+    this->m_size = uVar3 + 1;
   }
   else {
-    pcVar2 = (char *)(param_4->m_string)._padding_;
-    uVar1 = *param_5;
-    uVar3 = *param_2;
-    pTVar5->m_a = *param_3;
-    pTVar5->m_id = uVar3;
-    hkStringPtr::hkStringPtr(&pTVar5->m_string,pcVar2);
-    pTVar5->m_material = uVar1;
+    string = (char *)(t3->m_string)._padding_;
+    uVar1 = *t4;
+    uVar2 = *t1;
+    pTVar4->m_a = *t2;
+    pTVar4->m_id = uVar2;
+    hkStringPtr::hkStringPtr(&pTVar4->m_string,string);
+    pTVar4->m_material = uVar1;
     this->m_size = this->m_size + 1;
   }
   return;
@@ -1324,8 +1318,8 @@ _emplaceBack<unsigned___int64_const_&,int_const_&,hkStringBuf_&,unsigned_short_c
 void __thiscall
 hkArrayBase<hkGeometryDecorations::Edge>::
 _emplaceBack<unsigned___int64_const_&,int_const_&,int_const_&,unsigned_short_const_&>
-          (hkArrayBase<hkGeometryDecorations::Edge> *this,hkMemoryAllocator *param_1,
-          ulong64 *param_2,int *param_3,int *param_4,ushort *param_5)
+          (hkArrayBase<hkGeometryDecorations::Edge> *this,hkMemoryAllocator *alloc,ulong64 *t1,
+          int *t2,int *t3,ushort *t4)
 
 {
   Edge *pEVar1;
@@ -1336,15 +1330,15 @@ _emplaceBack<unsigned___int64_const_&,int_const_&,int_const_&,unsigned_short_con
   
   uVar5 = this->m_size;
   if (uVar5 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,0x18);
+    hkArrayUtil::_reserveMore(alloc,this,0x18);
     uVar5 = this->m_size;
   }
   pEVar1 = this->m_data + (int)uVar5;
   if (pEVar1 != (Edge *)0x0) {
-    iVar3 = *param_3;
-    uVar2 = *param_5;
-    iVar4 = *param_4;
-    pEVar1->m_id = *param_2;
+    iVar3 = *t2;
+    uVar2 = *t4;
+    iVar4 = *t3;
+    pEVar1->m_id = *t1;
     pEVar1->m_a = iVar3;
     pEVar1->m_b = iVar4;
     pEVar1->m_material = uVar2;
@@ -1358,11 +1352,11 @@ _emplaceBack<unsigned___int64_const_&,int_const_&,int_const_&,unsigned_short_con
 
 // 142C43350  readAabb  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbistream.cpp:506)
 
-void __thiscall hkVdbIStream::readAabb(hkVdbIStream *this,hkAabb *param_1)
+void __thiscall hkVdbIStream::readAabb(hkVdbIStream *this,hkAabb *aabb)
 
 {
-  readQuadVector4(this,&param_1->m_min);
-  readQuadVector4(this,&param_1->m_max);
+  readQuadVector4(this,&aabb->m_min);
+  readQuadVector4(this,&aabb->m_max);
   return;
 }
 
@@ -1372,36 +1366,36 @@ void __thiscall hkVdbIStream::readAabb(hkVdbIStream *this,hkAabb *param_1)
 void __thiscall
 hkArrayBase<hk3dTextDisplayMaterial>::
 _emplaceBack<enum_hk3dTextDisplayStyle::Enum_const_&,unsigned_int_const_&,hkStringBuf_&,unsigned_short_const_&,bool_const_&>
-          (hkArrayBase<hk3dTextDisplayMaterial> *this,hkMemoryAllocator *param_1,Enum *param_2,
-          uint *param_3,hkStringBuf *param_4,ushort *param_5,bool *param_6)
+          (hkArrayBase<hk3dTextDisplayMaterial> *this,hkMemoryAllocator *alloc,Enum *t1,uint *t2,
+          hkStringBuf *t3,ushort *t4,bool *t5)
 
 {
   hk3dTextDisplayMaterial *phVar1;
   bool bVar2;
   ushort uVar3;
-  char *pcVar4;
-  uint uVar5;
+  char *string;
+  uint uVar4;
   
-  uVar5 = this->m_size;
-  if (uVar5 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,0x18);
-    uVar5 = this->m_size;
+  uVar4 = this->m_size;
+  if (uVar4 == (this->m_capacityAndFlags & 0x3fffffffU)) {
+    hkArrayUtil::_reserveMore(alloc,this,0x18);
+    uVar4 = this->m_size;
   }
-  phVar1 = this->m_data + (int)uVar5;
+  phVar1 = this->m_data + (int)uVar4;
   if (phVar1 != (hk3dTextDisplayMaterial *)0x0) {
-    uVar5 = *param_3;
-    pcVar4 = (char *)(param_4->m_string)._padding_;
-    bVar2 = *param_6;
-    uVar3 = *param_5;
-    (phVar1->m_style).m_storage = (char)*param_2;
-    phVar1->m_color = uVar5;
-    hkStringPtr::hkStringPtr(&phVar1->m_fontName,pcVar4);
+    uVar4 = *t2;
+    string = (char *)(t3->m_string)._padding_;
+    bVar2 = *t5;
+    uVar3 = *t4;
+    (phVar1->m_style).m_storage = (char)*t1;
+    phVar1->m_color = uVar4;
+    hkStringPtr::hkStringPtr(&phVar1->m_fontName,string);
     phVar1->m_fontSize = uVar3;
     phVar1->m_thick = bVar2;
     this->m_size = this->m_size + 1;
     return;
   }
-  this->m_size = uVar5 + 1;
+  this->m_size = uVar4 + 1;
   return;
 }
 
@@ -1411,32 +1405,31 @@ _emplaceBack<enum_hk3dTextDisplayStyle::Enum_const_&,unsigned_int_const_&,hkStri
 hk3PointDisplayMaterial * __thiscall
 hkArray<hk3PointDisplayMaterial,hkContainerHeapAllocator>::
 emplaceBack<enum_hk3PointDisplayStyle::Enum_const_&,unsigned_int_const_&>
-          (hkArray<hk3PointDisplayMaterial,hkContainerHeapAllocator> *this,Enum *param_1,
-          uint *param_2)
+          (hkArray<hk3PointDisplayMaterial,hkContainerHeapAllocator> *this,Enum *t1,uint *t2)
 
 {
   undefined1 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
-  longlong lVar4;
+  hkMemoryAllocator *mem;
+  uint uVar2;
+  longlong lVar3;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&this->field_0x8;
-  if (uVar3 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,this,8);
-    uVar3 = *(uint *)&this->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&this->field_0x8;
+  if (uVar2 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,8);
+    uVar2 = *(uint *)&this->field_0x8;
   }
-  lVar4 = *(longlong *)this;
-  puVar1 = (undefined1 *)(lVar4 + (longlong)(int)uVar3 * 8);
+  lVar3 = *(longlong *)this;
+  puVar1 = (undefined1 *)(lVar3 + (longlong)(int)uVar2 * 8);
   if (puVar1 != (undefined1 *)0x0) {
-    uVar3 = *param_2;
-    *puVar1 = (char)*param_1;
-    *(uint *)(puVar1 + 4) = uVar3;
-    uVar3 = *(uint *)&this->field_0x8;
-    lVar4 = *(longlong *)this;
+    uVar2 = *t2;
+    *puVar1 = (char)*t1;
+    *(uint *)(puVar1 + 4) = uVar2;
+    uVar2 = *(uint *)&this->field_0x8;
+    lVar3 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar3 + 1;
-  return (hk3PointDisplayMaterial *)(lVar4 + (longlong)(int)uVar3 * 8);
+  *(uint *)&this->field_0x8 = uVar2 + 1;
+  return (hk3PointDisplayMaterial *)(lVar3 + (longlong)(int)uVar2 * 8);
 }
 
 
@@ -1445,36 +1438,36 @@ emplaceBack<enum_hk3PointDisplayStyle::Enum_const_&,unsigned_int_const_&>
 ConvexFace * __thiscall
 hkArray<hkGeometryDecorations::ConvexFace,hkContainerHeapAllocator>::
 emplaceBack<unsigned___int64_const_&,unsigned_short_const_&>
-          (hkArray<hkGeometryDecorations::ConvexFace,hkContainerHeapAllocator> *this,
-          ulong64 *param_1,ushort *param_2)
+          (hkArray<hkGeometryDecorations::ConvexFace,hkContainerHeapAllocator> *this,ulong64 *t1,
+          ushort *t2)
 
 {
   ushort uVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
-  ulong64 *puVar4;
-  longlong lVar5;
+  hkMemoryAllocator *mem;
+  uint uVar2;
+  ulong64 *puVar3;
+  longlong lVar4;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&this->field_0x8;
-  if (uVar3 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,this,0x20);
-    uVar3 = *(uint *)&this->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&this->field_0x8;
+  if (uVar2 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x20);
+    uVar2 = *(uint *)&this->field_0x8;
   }
-  lVar5 = *(longlong *)this;
-  puVar4 = (ulong64 *)((longlong)(int)uVar3 * 0x20 + lVar5);
-  if (puVar4 != (ulong64 *)0x0) {
-    uVar1 = *param_2;
-    *puVar4 = *param_1;
-    puVar4[1] = 0;
-    *(undefined4 *)(puVar4 + 2) = 0;
-    *(undefined4 *)((longlong)puVar4 + 0x14) = 0x80000000;
-    *(ushort *)(puVar4 + 3) = uVar1;
-    uVar3 = *(uint *)&this->field_0x8;
-    lVar5 = *(longlong *)this;
+  lVar4 = *(longlong *)this;
+  puVar3 = (ulong64 *)((longlong)(int)uVar2 * 0x20 + lVar4);
+  if (puVar3 != (ulong64 *)0x0) {
+    uVar1 = *t2;
+    *puVar3 = *t1;
+    puVar3[1] = 0;
+    *(undefined4 *)(puVar3 + 2) = 0;
+    *(undefined4 *)((longlong)puVar3 + 0x14) = 0x80000000;
+    *(ushort *)(puVar3 + 3) = uVar1;
+    uVar2 = *(uint *)&this->field_0x8;
+    lVar4 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar3 + 1;
-  return (ConvexFace *)((longlong)(int)uVar3 * 0x20 + lVar5);
+  *(uint *)&this->field_0x8 = uVar2 + 1;
+  return (ConvexFace *)((longlong)(int)uVar2 * 0x20 + lVar4);
 }
 
 
@@ -1483,36 +1476,36 @@ emplaceBack<unsigned___int64_const_&,unsigned_short_const_&>
 Point * __thiscall
 hkArray<hkGeometryDecorations::Point,hkContainerHeapAllocator>::
 emplaceBack<unsigned___int64_const_&,int_const_&,unsigned_short_const_&>
-          (hkArray<hkGeometryDecorations::Point,hkContainerHeapAllocator> *this,ulong64 *param_1,
-          int *param_2,ushort *param_3)
+          (hkArray<hkGeometryDecorations::Point,hkContainerHeapAllocator> *this,ulong64 *t1,int *t2,
+          ushort *t3)
 
 {
   ulong64 *puVar1;
   ushort uVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  longlong lVar5;
-  uint uVar6;
+  hkMemoryAllocator *mem;
+  longlong lVar4;
+  uint uVar5;
   
-  phVar4 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&this->field_0x8;
-  if (uVar6 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,this,0x18);
-    uVar6 = *(uint *)&this->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar5 = *(uint *)&this->field_0x8;
+  if (uVar5 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x18);
+    uVar5 = *(uint *)&this->field_0x8;
   }
-  lVar5 = *(longlong *)this;
-  puVar1 = (ulong64 *)(lVar5 + (longlong)(int)uVar6 * 0x18);
+  lVar4 = *(longlong *)this;
+  puVar1 = (ulong64 *)(lVar4 + (longlong)(int)uVar5 * 0x18);
   if (puVar1 != (ulong64 *)0x0) {
-    uVar2 = *param_3;
-    iVar3 = *param_2;
-    *puVar1 = *param_1;
+    uVar2 = *t3;
+    iVar3 = *t2;
+    *puVar1 = *t1;
     *(ushort *)((longlong)puVar1 + 0xc) = uVar2;
     *(int *)(puVar1 + 1) = iVar3;
-    uVar6 = *(uint *)&this->field_0x8;
-    lVar5 = *(longlong *)this;
+    uVar5 = *(uint *)&this->field_0x8;
+    lVar4 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar6 + 1;
-  return (Point *)(lVar5 + (longlong)(int)uVar6 * 0x18);
+  *(uint *)&this->field_0x8 = uVar5 + 1;
+  return (Point *)(lVar4 + (longlong)(int)uVar5 * 0x18);
 }
 
 
@@ -1521,38 +1514,38 @@ emplaceBack<unsigned___int64_const_&,int_const_&,unsigned_short_const_&>
 hk1PointDisplayMaterial * __thiscall
 hkArray<hk1PointDisplayMaterial,hkContainerHeapAllocator>::
 emplaceBack<enum_hk1PointDisplayStyle::Enum_const_&,unsigned_int_const_&,float_const_&,hkPerPointDisplayMaterialData::Components_const_&>
-          (hkArray<hk1PointDisplayMaterial,hkContainerHeapAllocator> *this,Enum *param_1,
-          uint *param_2,float *param_3,Components *param_4)
+          (hkArray<hk1PointDisplayMaterial,hkContainerHeapAllocator> *this,Enum *t1,uint *t2,
+          float *t3,Components *t4)
 
 {
   float fVar1;
   Components CVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  longlong lVar5;
-  undefined1 *puVar6;
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  longlong lVar4;
+  undefined1 *puVar5;
   
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&this->field_0x8;
-  if (uVar4 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,this,0x10);
-    uVar4 = *(uint *)&this->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&this->field_0x8;
+  if (uVar3 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x10);
+    uVar3 = *(uint *)&this->field_0x8;
   }
-  lVar5 = *(longlong *)this;
-  puVar6 = (undefined1 *)((longlong)(int)uVar4 * 0x10 + lVar5);
-  if (puVar6 != (undefined1 *)0x0) {
-    uVar4 = *param_2;
-    fVar1 = *param_3;
-    CVar2 = *param_4;
-    *puVar6 = (char)*param_1;
-    *(float *)(puVar6 + 8) = fVar1;
-    *(uint *)(puVar6 + 4) = uVar4;
-    *(Components *)(puVar6 + 0xc) = CVar2;
-    uVar4 = *(uint *)&this->field_0x8;
-    lVar5 = *(longlong *)this;
+  lVar4 = *(longlong *)this;
+  puVar5 = (undefined1 *)((longlong)(int)uVar3 * 0x10 + lVar4);
+  if (puVar5 != (undefined1 *)0x0) {
+    uVar3 = *t2;
+    fVar1 = *t3;
+    CVar2 = *t4;
+    *puVar5 = (char)*t1;
+    *(float *)(puVar5 + 8) = fVar1;
+    *(uint *)(puVar5 + 4) = uVar3;
+    *(Components *)(puVar5 + 0xc) = CVar2;
+    uVar3 = *(uint *)&this->field_0x8;
+    lVar4 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar4 + 1;
-  return (hk1PointDisplayMaterial *)((longlong)(int)uVar4 * 0x10 + lVar5);
+  *(uint *)&this->field_0x8 = uVar3 + 1;
+  return (hk1PointDisplayMaterial *)((longlong)(int)uVar3 * 0x10 + lVar4);
 }
 
 
@@ -1561,38 +1554,38 @@ emplaceBack<enum_hk1PointDisplayStyle::Enum_const_&,unsigned_int_const_&,float_c
 hk2PointDisplayMaterial * __thiscall
 hkArray<hk2PointDisplayMaterial,hkContainerHeapAllocator>::
 emplaceBack<enum_hk2PointDisplayStyle::Enum_const_&,unsigned_int_const_&,float_const_&,hkPerEdgeDisplayMaterialData::Components_const_&>
-          (hkArray<hk2PointDisplayMaterial,hkContainerHeapAllocator> *this,Enum *param_1,
-          uint *param_2,float *param_3,Components *param_4)
+          (hkArray<hk2PointDisplayMaterial,hkContainerHeapAllocator> *this,Enum *t1,uint *t2,
+          float *t3,Components *t4)
 
 {
   float fVar1;
   Components CVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  longlong lVar5;
-  undefined1 *puVar6;
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  longlong lVar4;
+  undefined1 *puVar5;
   
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&this->field_0x8;
-  if (uVar4 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,this,0x10);
-    uVar4 = *(uint *)&this->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&this->field_0x8;
+  if (uVar3 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x10);
+    uVar3 = *(uint *)&this->field_0x8;
   }
-  lVar5 = *(longlong *)this;
-  puVar6 = (undefined1 *)((longlong)(int)uVar4 * 0x10 + lVar5);
-  if (puVar6 != (undefined1 *)0x0) {
-    uVar4 = *param_2;
-    fVar1 = *param_3;
-    CVar2 = *param_4;
-    *puVar6 = (char)*param_1;
-    *(float *)(puVar6 + 8) = fVar1;
-    *(uint *)(puVar6 + 4) = uVar4;
-    *(Components *)(puVar6 + 0xc) = CVar2;
-    uVar4 = *(uint *)&this->field_0x8;
-    lVar5 = *(longlong *)this;
+  lVar4 = *(longlong *)this;
+  puVar5 = (undefined1 *)((longlong)(int)uVar3 * 0x10 + lVar4);
+  if (puVar5 != (undefined1 *)0x0) {
+    uVar3 = *t2;
+    fVar1 = *t3;
+    CVar2 = *t4;
+    *puVar5 = (char)*t1;
+    *(float *)(puVar5 + 8) = fVar1;
+    *(uint *)(puVar5 + 4) = uVar3;
+    *(Components *)(puVar5 + 0xc) = CVar2;
+    uVar3 = *(uint *)&this->field_0x8;
+    lVar4 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar4 + 1;
-  return (hk2PointDisplayMaterial *)((longlong)(int)uVar4 * 0x10 + lVar5);
+  *(uint *)&this->field_0x8 = uVar3 + 1;
+  return (hk2PointDisplayMaterial *)((longlong)(int)uVar3 * 0x10 + lVar4);
 }
 
 
@@ -1601,39 +1594,39 @@ emplaceBack<enum_hk2PointDisplayStyle::Enum_const_&,unsigned_int_const_&,float_c
 Text * __thiscall
 hkArray<hkGeometryDecorations::Text,hkContainerHeapAllocator>::
 emplaceBack<unsigned___int64_const_&,int_const_&,hkStringBuf_&,unsigned_short_const_&>
-          (hkArray<hkGeometryDecorations::Text,hkContainerHeapAllocator> *this,ulong64 *param_1,
-          int *param_2,hkStringBuf *param_3,ushort *param_4)
+          (hkArray<hkGeometryDecorations::Text,hkContainerHeapAllocator> *this,ulong64 *t1,int *t2,
+          hkStringBuf *t3,ushort *t4)
 
 {
   ushort uVar1;
-  char *pcVar2;
-  ulong64 uVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  longlong lVar6;
-  ulong64 *puVar7;
+  char *string;
+  ulong64 uVar2;
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  longlong lVar4;
+  ulong64 *puVar5;
   
-  phVar4 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&this->field_0x8;
-  if (uVar5 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,this,0x20);
-    uVar5 = *(uint *)&this->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&this->field_0x8;
+  if (uVar3 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x20);
+    uVar3 = *(uint *)&this->field_0x8;
   }
-  lVar6 = *(longlong *)this;
-  puVar7 = (ulong64 *)((longlong)(int)uVar5 * 0x20 + lVar6);
-  if (puVar7 != (ulong64 *)0x0) {
-    pcVar2 = (char *)(param_3->m_string)._padding_;
-    uVar1 = *param_4;
-    uVar3 = *param_1;
-    *(int *)(puVar7 + 1) = *param_2;
-    *puVar7 = uVar3;
-    hkStringPtr::hkStringPtr((hkStringPtr *)(puVar7 + 2),pcVar2);
-    *(ushort *)(puVar7 + 3) = uVar1;
-    uVar5 = *(uint *)&this->field_0x8;
-    lVar6 = *(longlong *)this;
+  lVar4 = *(longlong *)this;
+  puVar5 = (ulong64 *)((longlong)(int)uVar3 * 0x20 + lVar4);
+  if (puVar5 != (ulong64 *)0x0) {
+    string = (char *)(t3->m_string)._padding_;
+    uVar1 = *t4;
+    uVar2 = *t1;
+    *(int *)(puVar5 + 1) = *t2;
+    *puVar5 = uVar2;
+    hkStringPtr::hkStringPtr((hkStringPtr *)(puVar5 + 2),string);
+    *(ushort *)(puVar5 + 3) = uVar1;
+    uVar3 = *(uint *)&this->field_0x8;
+    lVar4 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar5 + 1;
-  return (Text *)((longlong)(int)uVar5 * 0x20 + lVar6);
+  *(uint *)&this->field_0x8 = uVar3 + 1;
+  return (Text *)((longlong)(int)uVar3 * 0x20 + lVar4);
 }
 
 
@@ -1642,39 +1635,39 @@ emplaceBack<unsigned___int64_const_&,int_const_&,hkStringBuf_&,unsigned_short_co
 Edge * __thiscall
 hkArray<hkGeometryDecorations::Edge,hkContainerHeapAllocator>::
 emplaceBack<unsigned___int64_const_&,int_const_&,int_const_&,unsigned_short_const_&>
-          (hkArray<hkGeometryDecorations::Edge,hkContainerHeapAllocator> *this,ulong64 *param_1,
-          int *param_2,int *param_3,ushort *param_4)
+          (hkArray<hkGeometryDecorations::Edge,hkContainerHeapAllocator> *this,ulong64 *t1,int *t2,
+          int *t3,ushort *t4)
 
 {
   ulong64 *puVar1;
   ushort uVar2;
   int iVar3;
   int iVar4;
-  hkMemoryAllocator *phVar5;
-  longlong lVar6;
-  uint uVar7;
+  hkMemoryAllocator *mem;
+  longlong lVar5;
+  uint uVar6;
   
-  phVar5 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&this->field_0x8;
-  if (uVar7 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar5,this,0x18);
-    uVar7 = *(uint *)&this->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar6 = *(uint *)&this->field_0x8;
+  if (uVar6 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x18);
+    uVar6 = *(uint *)&this->field_0x8;
   }
-  lVar6 = *(longlong *)this;
-  puVar1 = (ulong64 *)(lVar6 + (longlong)(int)uVar7 * 0x18);
+  lVar5 = *(longlong *)this;
+  puVar1 = (ulong64 *)(lVar5 + (longlong)(int)uVar6 * 0x18);
   if (puVar1 != (ulong64 *)0x0) {
-    iVar3 = *param_3;
-    iVar4 = *param_2;
-    uVar2 = *param_4;
-    *puVar1 = *param_1;
+    iVar3 = *t3;
+    iVar4 = *t2;
+    uVar2 = *t4;
+    *puVar1 = *t1;
     *(int *)(puVar1 + 1) = iVar4;
     *(int *)((longlong)puVar1 + 0xc) = iVar3;
     *(ushort *)(puVar1 + 2) = uVar2;
-    uVar7 = *(uint *)&this->field_0x8;
-    lVar6 = *(longlong *)this;
+    uVar6 = *(uint *)&this->field_0x8;
+    lVar5 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar7 + 1;
-  return (Edge *)(lVar6 + (longlong)(int)uVar7 * 0x18);
+  *(uint *)&this->field_0x8 = uVar6 + 1;
+  return (Edge *)(lVar5 + (longlong)(int)uVar6 * 0x18);
 }
 
 
@@ -1683,41 +1676,41 @@ emplaceBack<unsigned___int64_const_&,int_const_&,int_const_&,unsigned_short_cons
 hk3dTextDisplayMaterial * __thiscall
 hkArray<hk3dTextDisplayMaterial,hkContainerHeapAllocator>::
 emplaceBack<enum_hk3dTextDisplayStyle::Enum_const_&,unsigned_int_const_&,hkStringBuf_&,unsigned_short_const_&,bool_const_&>
-          (hkArray<hk3dTextDisplayMaterial,hkContainerHeapAllocator> *this,Enum *param_1,
-          uint *param_2,hkStringBuf *param_3,ushort *param_4,bool *param_5)
+          (hkArray<hk3dTextDisplayMaterial,hkContainerHeapAllocator> *this,Enum *t1,uint *t2,
+          hkStringBuf *t3,ushort *t4,bool *t5)
 
 {
   undefined1 *puVar1;
   bool bVar2;
   ushort uVar3;
-  char *pcVar4;
-  hkMemoryAllocator *phVar5;
-  longlong lVar6;
-  uint uVar7;
+  char *string;
+  hkMemoryAllocator *mem;
+  longlong lVar4;
+  uint uVar5;
   
-  phVar5 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&this->field_0x8;
-  if (uVar7 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar5,this,0x18);
-    uVar7 = *(uint *)&this->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar5 = *(uint *)&this->field_0x8;
+  if (uVar5 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x18);
+    uVar5 = *(uint *)&this->field_0x8;
   }
-  lVar6 = *(longlong *)this;
-  puVar1 = (undefined1 *)(lVar6 + (longlong)(int)uVar7 * 0x18);
+  lVar4 = *(longlong *)this;
+  puVar1 = (undefined1 *)(lVar4 + (longlong)(int)uVar5 * 0x18);
   if (puVar1 != (undefined1 *)0x0) {
-    pcVar4 = (char *)(param_3->m_string)._padding_;
-    uVar7 = *param_2;
-    bVar2 = *param_5;
-    uVar3 = *param_4;
-    *puVar1 = (char)*param_1;
-    *(uint *)(puVar1 + 4) = uVar7;
-    hkStringPtr::hkStringPtr((hkStringPtr *)(puVar1 + 8),pcVar4);
+    string = (char *)(t3->m_string)._padding_;
+    uVar5 = *t2;
+    bVar2 = *t5;
+    uVar3 = *t4;
+    *puVar1 = (char)*t1;
+    *(uint *)(puVar1 + 4) = uVar5;
+    hkStringPtr::hkStringPtr((hkStringPtr *)(puVar1 + 8),string);
     puVar1[0x12] = bVar2;
     *(ushort *)(puVar1 + 0x10) = uVar3;
-    uVar7 = *(uint *)&this->field_0x8;
-    lVar6 = *(longlong *)this;
+    uVar5 = *(uint *)&this->field_0x8;
+    lVar4 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar7 + 1;
-  return (hk3dTextDisplayMaterial *)(lVar6 + (longlong)(int)uVar7 * 0x18);
+  *(uint *)&this->field_0x8 = uVar5 + 1;
+  return (hk3dTextDisplayMaterial *)(lVar4 + (longlong)(int)uVar5 * 0x18);
 }
 
 

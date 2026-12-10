@@ -5,7 +5,7 @@
 
 void __cdecl
 BG_SplineTracer_DebugLine
-          (BgHandler *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *param_4,int param_5)
+          (BgHandler *pmoveHandler,vec3_t *startPos,vec3_t *endPos,vec4_t *color,int time)
 
 {
   dvar_t *pdVar1;
@@ -24,8 +24,8 @@ BG_SplineTracer_DebugLine
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_splinetracer_debug);
   if ((pdVar1->current).enabled != false) {
-    (**(code **)((longlong)*param_1 + 0x120))
-              (param_1,param_2,param_3,param_4,(ulonglong)uVar2 << 0x20,CONCAT44(uVar3,param_5));
+    (**(code **)((longlong)*pmoveHandler + 0x120))
+              (pmoveHandler,startPos,endPos,color,(ulonglong)uVar2 << 0x20,CONCAT44(uVar3,time));
   }
   return;
 }
@@ -34,8 +34,7 @@ BG_SplineTracer_DebugLine
 // 14030EC80  BG_SplineTracer_DebugStar  (bgame/bg_splinetracer.cpp:28)
 // global DCONST_DVARBOOL_splinetracer_debug 14bb2f1b8 HighGlobal dvar_t * (8)
 
-void __cdecl
-BG_SplineTracer_DebugStar(BgHandler *param_1,vec3_t *param_2,vec4_t *param_3,int param_4)
+void __cdecl BG_SplineTracer_DebugStar(BgHandler *pmoveHandler,vec3_t *pos,vec4_t *color,int time)
 
 {
   dvar_t *pdVar1;
@@ -48,7 +47,7 @@ BG_SplineTracer_DebugStar(BgHandler *param_1,vec3_t *param_2,vec4_t *param_3,int
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_splinetracer_debug);
   if ((pdVar1->current).enabled != false) {
-    (**(code **)((longlong)*param_1 + 0x150))(param_1,param_2,param_3,param_4);
+    (**(code **)((longlong)*pmoveHandler + 0x150))(pmoveHandler,pos,color,time);
   }
   return;
 }
@@ -77,15 +76,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 BP_SplineTracer_DebugSpline
-          (BgHandler *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          vec4_t *param_6,int param_7)
+          (BgHandler *pmoveHandler,vec3_t *startPos,vec3_t *controlPoint1,vec3_t *controlPoint2,
+          vec3_t *endPos,vec4_t *color,int time)
 
 {
   int iVar1;
   dvar_t *pdVar2;
   int iVar3;
+  float time_00;
   float fVar4;
-  float fVar5;
   undefined1 auStackY_e8 [32];
   vec3_t local_98;
   undefined8 local_88;
@@ -101,26 +100,27 @@ BP_SplineTracer_DebugSpline
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_splinetracer_debug_spline_line_count);
   iVar1 = (pdVar2->current).integer;
-  fVar5 = 1.0 / (float)iVar1;
-  local_88 = *(undefined8 *)param_2;
-  local_80 = param_2->v[2];
-  fVar4 = 0.0;
-  BG_SplineTracer_DebugStar(param_1,param_2,&colorYellow,param_7);
-  BG_SplineTracer_DebugStar(param_1,param_3,&colorYellow,param_7);
-  BG_SplineTracer_DebugStar(param_1,param_4,&colorYellow,param_7);
-  BG_SplineTracer_DebugStar(param_1,param_5,&colorYellow,param_7);
-  BG_SplineTracer_DebugLine(param_1,param_2,param_5,&colorYellow,param_7);
+  fVar4 = 1.0 / (float)iVar1;
+  local_88 = *(undefined8 *)startPos;
+  local_80 = startPos->v[2];
+  time_00 = 0.0;
+  BG_SplineTracer_DebugStar(pmoveHandler,startPos,&colorYellow,time);
+  BG_SplineTracer_DebugStar(pmoveHandler,controlPoint1,&colorYellow,time);
+  BG_SplineTracer_DebugStar(pmoveHandler,controlPoint2,&colorYellow,time);
+  BG_SplineTracer_DebugStar(pmoveHandler,endPos,&colorYellow,time);
+  BG_SplineTracer_DebugLine(pmoveHandler,startPos,endPos,&colorYellow,time);
   iVar3 = 0;
   if (0 < iVar1) {
     do {
-      fVar4 = fVar4 + fVar5;
+      time_00 = time_00 + fVar4;
       if (iVar3 == iVar1 + -1) {
-        local_98.v[0] = param_5->v[0];
-        local_98.v[1] = param_5->v[1];
-        local_98.v[2] = param_5->v[2];
+        local_98.v[0] = endPos->v[0];
+        local_98.v[1] = endPos->v[1];
+        local_98.v[2] = endPos->v[2];
       }
       else {
-        BG_SplineTracer_GetPointOnSpline(param_2,param_3,param_4,param_5,fVar4,&local_98);
+        BG_SplineTracer_GetPointOnSpline
+                  (startPos,controlPoint1,controlPoint2,endPos,time_00,&local_98);
       }
       pdVar2 = DCONST_DVARBOOL_splinetracer_debug;
       if (DCONST_DVARBOOL_splinetracer_debug == (dvar_t *)0x0) {
@@ -131,7 +131,7 @@ BP_SplineTracer_DebugSpline
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_splinetracer_debug);
       if ((pdVar2->current).enabled != false) {
-        (**(code **)((longlong)*param_1 + 0x120))(param_1,&local_88,&local_98,param_6);
+        (**(code **)((longlong)*pmoveHandler + 0x120))(pmoveHandler,&local_88,&local_98,color);
       }
       local_80 = local_98.v[2];
       iVar3 = iVar3 + 1;
@@ -163,8 +163,8 @@ BezierCurve * __thiscall BezierCurve::BezierCurve(BezierCurve *this)
 
 void __cdecl
 BG_SplineTracer_GetPointOnSpline
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,float param_5,
-          vec3_t *param_6)
+          (vec3_t *startPos,vec3_t *controlPoint1,vec3_t *controlPoint2,vec3_t *endPos,float time,
+          vec3_t *outPointOnSpline)
 
 {
   float fVar1;
@@ -184,52 +184,52 @@ BG_SplineTracer_GetPointOnSpline
   undefined1 local_f8 [12];
   undefined1 local_e8 [12];
   
-  if ((0.0 <= param_5) && (param_5 <= 1.0)) {
-    fVar5 = param_5 * param_5;
-    auVar8 = vshufps_avx(ZEXT416((uint)(1.0 - param_5)),ZEXT416((uint)(1.0 - param_5)),0);
+  if ((0.0 <= time) && (time <= 1.0)) {
+    fVar5 = time * time;
+    auVar8 = vshufps_avx(ZEXT416((uint)(1.0 - time)),ZEXT416((uint)(1.0 - time)),0);
     fVar1 = auVar8._0_4_;
     fVar2 = auVar8._4_4_;
     fVar3 = auVar8._8_4_;
     fVar4 = auVar8._12_4_;
     auVar8._4_8_ = local_118._4_8_;
-    auVar8._0_4_ = param_3->v[0];
+    auVar8._0_4_ = controlPoint2->v[0];
     auVar8._12_4_ = 0;
-    auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)param_3->v[1]),0x10);
-    auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)param_3->v[2]),0x20);
+    auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)controlPoint2->v[1]),0x10);
+    auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)controlPoint2->v[2]),0x20);
     auVar6 = vshufps_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar5),0);
-    auVar7 = vshufps_avx(ZEXT416((uint)(fVar5 * param_5)),ZEXT416((uint)(fVar5 * param_5)),0);
+    auVar7 = vshufps_avx(ZEXT416((uint)(fVar5 * time)),ZEXT416((uint)(fVar5 * time)),0);
     auVar9._4_8_ = local_108._4_8_;
-    auVar9._0_4_ = param_4->v[0];
+    auVar9._0_4_ = endPos->v[0];
     auVar9._12_4_ = 0;
-    auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)param_4->v[1]),0x10);
-    auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)param_4->v[2]),0x20);
+    auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)endPos->v[1]),0x10);
+    auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)endPos->v[2]),0x20);
     auVar11._4_8_ = local_f8._4_8_;
-    auVar11._0_4_ = param_2->v[0];
+    auVar11._0_4_ = controlPoint1->v[0];
     auVar11._12_4_ = 0;
-    auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)param_2->v[1]),0x10);
-    auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)param_2->v[2]),0x20);
+    auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)controlPoint1->v[1]),0x10);
+    auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)controlPoint1->v[2]),0x20);
     auVar10._4_8_ = local_e8._4_8_;
-    auVar10._0_4_ = param_1->v[0];
+    auVar10._0_4_ = startPos->v[0];
     auVar10._12_4_ = 0;
-    auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)param_1->v[1]),0x10);
-    auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)param_1->v[2]),0x20);
+    auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)startPos->v[1]),0x10);
+    auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)startPos->v[2]),0x20);
     auVar12._0_4_ =
          auVar8._0_4_ * 3.0 * auVar6._0_4_ * fVar1 + auVar7._0_4_ * auVar9._0_4_ +
-         auVar11._0_4_ * 3.0 * param_5 * fVar1 * fVar1 + fVar1 * fVar1 * fVar1 * auVar10._0_4_;
+         auVar11._0_4_ * 3.0 * time * fVar1 * fVar1 + fVar1 * fVar1 * fVar1 * auVar10._0_4_;
     auVar12._4_4_ =
          auVar8._4_4_ * 3.0 * auVar6._4_4_ * fVar2 + auVar7._4_4_ * auVar9._4_4_ +
-         auVar11._4_4_ * 3.0 * param_5 * fVar2 * fVar2 + fVar2 * fVar2 * fVar2 * auVar10._4_4_;
+         auVar11._4_4_ * 3.0 * time * fVar2 * fVar2 + fVar2 * fVar2 * fVar2 * auVar10._4_4_;
     auVar12._8_4_ =
          auVar8._8_4_ * 3.0 * auVar6._8_4_ * fVar3 + auVar7._8_4_ * auVar9._8_4_ +
-         auVar11._8_4_ * 3.0 * param_5 * fVar3 * fVar3 + fVar3 * fVar3 * fVar3 * auVar10._8_4_;
+         auVar11._8_4_ * 3.0 * time * fVar3 * fVar3 + fVar3 * fVar3 * fVar3 * auVar10._8_4_;
     auVar12._12_4_ =
          auVar8._12_4_ * 3.0 * auVar6._12_4_ * fVar4 + auVar7._12_4_ * auVar9._12_4_ +
-         auVar11._12_4_ * 3.0 * param_5 * fVar4 * fVar4 + fVar4 * fVar4 * fVar4 * auVar10._12_4_;
-    param_6->v[0] = auVar12._0_4_;
+         auVar11._12_4_ * 3.0 * time * fVar4 * fVar4 + fVar4 * fVar4 * fVar4 * auVar10._12_4_;
+    outPointOnSpline->v[0] = auVar12._0_4_;
     fVar1 = (float)vextractps_avx(auVar12,1);
-    param_6->v[1] = fVar1;
+    outPointOnSpline->v[1] = fVar1;
     fVar1 = (float)vextractps_avx(auVar12,2);
-    param_6->v[2] = fVar1;
+    outPointOnSpline->v[2] = fVar1;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -246,9 +246,10 @@ BG_SplineTracer_GetPointOnSpline
 
 void __cdecl
 BG_SplineTracer_GetControlPoints
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          float param_6,float param_7,float param_8,float param_9,float param_10,bool param_11,
-          SplineTracerCurveType param_12,bool param_13,float param_14,BezierCurve *param_15)
+          (vec3_t *sourcePos,vec3_t *forwardDir,vec3_t *leftDir,vec3_t *upDir,vec3_t *targetPos,
+          float aimSpread,float cp1Distance,float cp1Angle,float cp2DistanceRatio,float cp2Angle,
+          bool curveOppositeDirectionOfTarget,SplineTracerCurveType curveType,bool extremeCurve,
+          float extremeCurveMultiplier,BezierCurve *outCurve)
 
 {
   float fVar1;
@@ -279,17 +280,17 @@ BG_SplineTracer_GetControlPoints
   ulonglong local_b0;
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_118;
-  fVar3 = param_1->v[0];
-  fVar1 = param_1->v[1];
-  fVar10 = param_1->v[2];
+  fVar3 = sourcePos->v[0];
+  fVar1 = sourcePos->v[1];
+  fVar10 = sourcePos->v[2];
   auVar15 = ZEXT464(0x3f800000);
-  *(undefined8 *)&param_15->p0 = 0;
-  (param_15->p0).v[2] = 0.0;
-  fVar3 = param_5->v[0] - fVar3;
-  (param_15->p3).v[0] = fVar3;
-  fVar1 = param_5->v[1] - fVar1;
-  (param_15->p3).v[1] = fVar1;
-  fVar10 = param_5->v[2] - fVar10;
+  *(undefined8 *)&outCurve->p0 = 0;
+  (outCurve->p0).v[2] = 0.0;
+  fVar3 = targetPos->v[0] - fVar3;
+  (outCurve->p3).v[0] = fVar3;
+  fVar1 = targetPos->v[1] - fVar1;
+  (outCurve->p3).v[1] = fVar1;
+  fVar10 = targetPos->v[2] - fVar10;
   fVar4 = SQRT(fVar3 * fVar3 + fVar1 * fVar1 + fVar10 * fVar10);
   auVar6 = vcmpss_avx(ZEXT416((uint)fVar4),ZEXT416(0x80000000),2);
   auVar5 = auVar15._0_16_;
@@ -300,27 +301,27 @@ BG_SplineTracer_GetControlPoints
   fStack_c8 = 0.0;
   local_e0.v[2] = fVar10 * fVar7;
   local_e0.v[1] = fVar1 * fVar7;
-  (param_15->p3).v[2] = fVar10;
+  (outCurve->p3).v[2] = fVar10;
   auVar17 = ZEXT1264(ZEXT812(0));
   fVar3 = 0.0;
-  if (param_4 == &local_c0) {
+  if (upDir == &local_c0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x683,
                        ASSERT_TYPE_ASSERT,"( &v0 != &cross )","%s");
   }
-  fVar1 = param_4->v[1];
+  fVar1 = upDir->v[1];
   auVar12 = ZEXT464((uint)fVar1);
-  fVar10 = param_4->v[2];
-  fVar7 = param_4->v[0];
+  fVar10 = upDir->v[2];
+  fVar7 = upDir->v[0];
   fVar9 = fVar1 * local_e0.v[2] - fVar10 * local_e0.v[1];
   fVar2 = fVar10 * local_e0.v[0] - fVar7 * local_e0.v[2];
   fVar13 = fVar7 * local_e0.v[1] - fVar1 * local_e0.v[0];
   local_c0.v[0] = fVar9;
   local_c0.v[1] = fVar2;
   local_c0.v[2] = fVar13;
-  if (param_12 == AUTO) {
+  if (curveType == AUTO) {
     auVar12 = ZEXT864(0);
-    fVar1 = vectosignedpitch(param_2);
+    fVar1 = vectosignedpitch(forwardDir);
     fVar10 = vectosignedpitch(&local_e0);
     fVar11 = auVar12._0_4_;
     if (fVar10 < fVar1) {
@@ -333,22 +334,22 @@ BG_SplineTracer_GetControlPoints
       fVar11 = auVar6._0_4_ / auVar12._0_4_;
     }
     if (auVar17._0_4_ <=
-        local_e0.v[1] * param_3->v[1] + local_e0.v[0] * param_3->v[0] +
-        local_e0.v[2] * param_3->v[2]) {
+        local_e0.v[1] * leftDir->v[1] + local_e0.v[0] * leftDir->v[0] +
+        local_e0.v[2] * leftDir->v[2]) {
       fVar9 = -fVar9;
       fVar2 = -fVar2;
       fVar13 = -fVar13;
     }
-    if (!param_11) {
+    if (!curveOppositeDirectionOfTarget) {
       fVar9 = -fVar9;
       fVar2 = -fVar2;
       fVar13 = -fVar13;
     }
     fVar1 = auVar15._0_4_ - fVar11;
-    fVar7 = fVar9 * fVar1 + fVar11 * param_4->v[0] + fVar3;
+    fVar7 = fVar9 * fVar1 + fVar11 * upDir->v[0] + fVar3;
     fVar14 = 0.017453292;
-    fVar3 = fVar13 * fVar1 + fVar11 * param_4->v[2] + fStack_c8;
-    fVar1 = fVar2 * fVar1 + fVar11 * param_4->v[1] + local_cc;
+    fVar3 = fVar13 * fVar1 + fVar11 * upDir->v[2] + fStack_c8;
+    fVar1 = fVar2 * fVar1 + fVar11 * upDir->v[1] + local_cc;
     auVar5 = ZEXT416((uint)SQRT(fVar1 * fVar1 + fVar7 * fVar7 + fVar3 * fVar3));
     auVar6 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
     auVar6 = vblendvps_avx(auVar5,auVar15._0_16_,auVar6);
@@ -356,11 +357,12 @@ BG_SplineTracer_GetControlPoints
     fVar7 = fVar10 * fVar7;
     auVar12 = ZEXT464((uint)(fVar10 * fVar1));
     fVar10 = fVar10 * fVar3;
-    fVar3 = cosf(param_6 * 0.017453292);
+    fVar3 = cosf(aimSpread * 0.017453292);
     auVar16._0_4_ = I_fclamp(fVar3,0.0,0.999);
     auVar16._4_60_ = extraout_var_00;
-    auVar6 = vmaxss_avx(ZEXT416((uint)(local_e0.v[1] * param_2->v[1] + local_e0.v[0] * param_2->v[0]
-                                      + local_e0.v[2] * param_2->v[2])),auVar16._0_16_);
+    auVar6 = vmaxss_avx(ZEXT416((uint)(local_e0.v[1] * forwardDir->v[1] +
+                                       local_e0.v[0] * forwardDir->v[0] +
+                                      local_e0.v[2] * forwardDir->v[2])),auVar16._0_16_);
     auVar6._0_4_ = (auVar6._0_4_ - auVar16._0_4_) / (auVar15._0_4_ - auVar16._0_4_);
     auVar6._4_12_ = SUB6012((undefined1  [60])0x0,0);
     auVar6 = vmaxss_avx(auVar6,auVar17._0_16_);
@@ -368,14 +370,14 @@ BG_SplineTracer_GetControlPoints
     auVar16 = ZEXT464((uint)(auVar15._0_4_ - auVar6._0_4_));
   }
   else {
-    if (param_12 != CURVE_UP) {
-      if (param_12 == CURVE_LEFT) {
+    if (curveType != CURVE_UP) {
+      if (curveType == CURVE_LEFT) {
         auVar8._4_4_ = fVar2;
         auVar8._0_4_ = fVar9;
         auVar8._8_8_ = 0;
         fVar14 = 0.017453292;
-        auVar6 = vpcmpeqd_avx(ZEXT116(param_13),ZEXT416(0));
-        auVar6 = vblendvps_avx(ZEXT416((uint)param_14),auVar5,auVar6);
+        auVar6 = vpcmpeqd_avx(ZEXT116(extremeCurve),ZEXT416(0));
+        auVar6 = vblendvps_avx(ZEXT416((uint)extremeCurveMultiplier),auVar5,auVar6);
         auVar16 = ZEXT1664(auVar6);
         auVar6 = vshufps_avx(auVar8,auVar8,0x55);
         auVar12 = ZEXT1664(auVar6);
@@ -386,13 +388,13 @@ BG_SplineTracer_GetControlPoints
         fStack_c8 = fVar13;
         goto LAB_14031022a;
       }
-      if (param_12 == CURVE_RIGHT) {
+      if (curveType == CURVE_RIGHT) {
         fVar7 = -fVar9;
         auVar12 = ZEXT464((uint)-fVar2);
         fVar10 = -fVar13;
       }
       else {
-        if (param_12 != CURVE_DOWN) {
+        if (curveType != CURVE_DOWN) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0xdb
                              ,ASSERT_TYPE_ASSERT,"( 0 )","Unhandled curve type %d");
@@ -403,25 +405,25 @@ BG_SplineTracer_GetControlPoints
       }
     }
     fVar14 = 0.017453292;
-    auVar6 = vpcmpeqd_avx(ZEXT116(param_13),ZEXT416(0));
-    auVar6 = vblendvps_avx(ZEXT416((uint)param_14),auVar5,auVar6);
+    auVar6 = vpcmpeqd_avx(ZEXT116(extremeCurve),ZEXT416(0));
+    auVar6 = vblendvps_avx(ZEXT416((uint)extremeCurveMultiplier),auVar5,auVar6);
     auVar16 = ZEXT1664(auVar6);
   }
 LAB_14031022a:
-  fVar3 = param_2->v[1];
-  fVar1 = param_2->v[2];
-  fVar2 = tanf(auVar16._0_4_ * param_8 * fVar14);
-  fVar9 = param_2->v[0];
-  fVar2 = fVar2 * param_7;
-  (param_15->p1).v[1] = param_7 * fVar3 + auVar12._0_4_ * fVar2;
-  (param_15->p1).v[0] = fVar2 * fVar7 + auVar17._0_4_ + param_7 * fVar9 + auVar17._0_4_;
-  (param_15->p1).v[2] = fVar10 * fVar2 + param_7 * fVar1;
-  fVar4 = (auVar15._0_4_ - (auVar15._0_4_ - param_9) * auVar16._0_4_) * fVar4;
-  fVar3 = tanf(auVar16._0_4_ * param_10 * fVar14);
+  fVar3 = forwardDir->v[1];
+  fVar1 = forwardDir->v[2];
+  fVar2 = tanf(auVar16._0_4_ * cp1Angle * fVar14);
+  fVar9 = forwardDir->v[0];
+  fVar2 = fVar2 * cp1Distance;
+  (outCurve->p1).v[1] = cp1Distance * fVar3 + auVar12._0_4_ * fVar2;
+  (outCurve->p1).v[0] = fVar2 * fVar7 + auVar17._0_4_ + cp1Distance * fVar9 + auVar17._0_4_;
+  (outCurve->p1).v[2] = fVar10 * fVar2 + cp1Distance * fVar1;
+  fVar4 = (auVar15._0_4_ - (auVar15._0_4_ - cp2DistanceRatio) * auVar16._0_4_) * fVar4;
+  fVar3 = tanf(auVar16._0_4_ * cp2Angle * fVar14);
   fVar3 = fVar3 * fVar4;
-  (param_15->p2).v[0] = fVar4 * local_e0.v[0] + auVar17._0_4_ + fVar3 * fVar7 + auVar17._0_4_;
-  (param_15->p2).v[1] = auVar12._0_4_ * fVar3 + fVar4 * local_e0.v[1];
-  (param_15->p2).v[2] = fVar10 * fVar3 + fVar4 * local_e0.v[2];
+  (outCurve->p2).v[0] = fVar4 * local_e0.v[0] + auVar17._0_4_ + fVar3 * fVar7 + auVar17._0_4_;
+  (outCurve->p2).v[1] = auVar12._0_4_ * fVar3 + fVar4 * local_e0.v[1];
+  (outCurve->p2).v[2] = fVar10 * fVar3 + fVar4 * local_e0.v[2];
   return;
 }
 
@@ -439,8 +441,8 @@ LAB_14031022a:
 
 bool __cdecl
 BG_SplineTracer_HasCollisionOnPath
-          (BgHandler *param_1,Physics_WorldId param_2,int param_3,int param_4,bool param_5,
-          BezierCurve *param_6,vec3_t *param_7)
+          (BgHandler *pmoveHandler,Physics_WorldId worldId,int shooterEntNum,int trackedEntNum,
+          bool getClosest,BezierCurve *curve,vec3_t *outCollisionPos)
 
 {
   longlong lVar1;
@@ -467,7 +469,7 @@ BG_SplineTracer_HasCollisionOnPath
   float fVar21;
   undefined1 auVar22 [64];
   undefined1 auStackY_2c8 [32];
-  vec3_t *pvVar23;
+  vec3_t *outPointOnSpline;
   undefined1 local_270 [16];
   undefined4 local_260;
   uint local_25c;
@@ -485,7 +487,7 @@ BG_SplineTracer_HasCollisionOnPath
   pdVar4 = DCONST_DVARINT_splinetracer_line_trace_count_for_spline;
   local_208 = 0xfffffffffffffffe;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  local_238 = param_7;
+  local_238 = outCollisionPos;
   if (DCONST_DVARINT_splinetracer_line_trace_count_for_spline == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -508,22 +510,22 @@ BG_SplineTracer_HasCollisionOnPath
     do {
       fVar14 = fVar14 + fVar18;
       if (iVar8 == iVar9) {
-        pvVar23 = (vec3_t *)(local_1f8 + (longlong)iVar8 * 0xc);
+        outPointOnSpline = (vec3_t *)(local_1f8 + (longlong)iVar8 * 0xc);
         fVar13 = fVar19;
 LAB_14031092e:
         BG_SplineTracer_GetPointOnSpline
-                  (&param_6->p0,&param_6->p1,&param_6->p2,&param_6->p3,fVar13,pvVar23);
+                  (&curve->p0,&curve->p1,&curve->p2,&curve->p3,fVar13,outPointOnSpline);
       }
       else {
         if (iVar8 != 0) {
           fVar13 = cosf(fVar14 * fVar15);
           fVar13 = auVar22._0_4_ - fVar13;
-          pvVar23 = (vec3_t *)(local_1f8 + (longlong)iVar8 * 0xc);
+          outPointOnSpline = (vec3_t *)(local_1f8 + (longlong)iVar8 * 0xc);
           goto LAB_14031092e;
         }
-        pfVar7[-2] = (param_6->p0).v[0];
-        pfVar7[-1] = (param_6->p0).v[1];
-        *pfVar7 = (param_6->p0).v[2];
+        pfVar7[-2] = (curve->p0).v[0];
+        pfVar7[-1] = (curve->p0).v[1];
+        *pfVar7 = (curve->p0).v[2];
       }
       iVar8 = iVar8 + 1;
       pfVar7 = pfVar7 + 3;
@@ -571,21 +573,22 @@ LAB_14031092e:
   iVar9 = 0;
   if (0 < iVar11 + -1) {
     do {
-      if (param_5) {
-        this = PhysicsQuery_GetClosestResult(param_2);
+      if (getClosest) {
+        this = PhysicsQuery_GetClosestResult(worldId);
       }
       else {
-        this = PhysicsQuery_GetAnyResult(param_2);
+        this = PhysicsQuery_GetAnyResult(worldId);
       }
       HavokPhysics_CollisionQueryResult::Reset(this,true);
       HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
-                ((HavokPhysics_IgnoreBodies *)local_270,(param_4 != 0x7ff) + 1,0);
+                ((HavokPhysics_IgnoreBodies *)local_270,(trackedEntNum != 0x7ff) + 1,0);
       HavokPhysics_IgnoreBodies::SetIgnoreRefs((HavokPhysics_IgnoreBodies *)local_270,0x80);
       HavokPhysics_IgnoreBodies::SetIgnoreEntity
-                ((HavokPhysics_IgnoreBodies *)local_270,0,param_3,true,true,false,true,false);
-      if (param_4 != 0x7ff) {
+                ((HavokPhysics_IgnoreBodies *)local_270,0,shooterEntNum,true,true,false,true,false);
+      if (trackedEntNum != 0x7ff) {
         HavokPhysics_IgnoreBodies::SetIgnoreEntity
-                  ((HavokPhysics_IgnoreBodies *)local_270,1,param_4,true,true,false,true,false);
+                  ((HavokPhysics_IgnoreBodies *)local_270,1,trackedEntNum,true,true,false,true,false
+                  );
       }
       local_230.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
       local_230.phaseSelection = All;
@@ -596,7 +599,7 @@ LAB_14031092e:
       local_230.contents = 0x802931;
       lVar10 = (longlong)iVar9;
       local_230.collisionBuffer = fVar21;
-      Physics_Raycast(param_2,(vec3_t *)(local_1f8 + lVar10 * 0xc),
+      Physics_Raycast(worldId,(vec3_t *)(local_1f8 + lVar10 * 0xc),
                       (vec3_t *)(local_1f8 + (lVar10 * 3 + 3) * 4),&local_230,this);
       bVar5 = HavokPhysics_CollisionQueryResult::HasHit(this);
       pdVar4 = DCONST_DVARBOOL_splinetracer_debug;
@@ -616,8 +619,8 @@ LAB_14031092e:
         if (DCONST_DVARBOOL_splinetracer_debug != (dvar_t *)0x0) {
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_splinetracer_debug);
           if ((pdVar4->current).enabled != false) {
-            (**(code **)((longlong)*param_1 + 0x120))
-                      (param_1,pfVar7,local_1f8 + lVar12 * 4,&colorRed);
+            (**(code **)((longlong)*pmoveHandler + 0x120))
+                      (pmoveHandler,pfVar7,local_1f8 + lVar12 * 4,&colorRed);
           }
           phVar6 = hkMemHeapAllocator();
           local_250 = 0;
@@ -646,8 +649,8 @@ LAB_14031092e:
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_splinetracer_debug);
       if ((pdVar4->current).enabled != false) {
-        (**(code **)((longlong)*param_1 + 0x120))
-                  (param_1,(vec3_t *)(local_1f8 + lVar10 * 0xc),
+        (**(code **)((longlong)*pmoveHandler + 0x120))
+                  (pmoveHandler,(vec3_t *)(local_1f8 + lVar10 * 0xc),
                    (vec3_t *)(local_1f8 + (lVar10 * 3 + 3) * 4),&colorGreen);
       }
       phVar6 = hkMemHeapAllocator();
@@ -675,7 +678,7 @@ LAB_14031092e:
 // global DCONST_DVARFLT_splinetracer_extremeCurveMultiplierAtFurthestDistance 14bb2f2d8 HighGlobal dvar_t * (8)
 // global DCONST_DVARFLT_splinetracer_extremeCurveMultiplierAtClosestDistance 14bb2f2c8 HighGlobal dvar_t * (8)
 
-float __cdecl BG_SplineTracer_CalculateExtremeCurveMultiplier(float param_1)
+float __cdecl BG_SplineTracer_CalculateExtremeCurveMultiplier(float distance)
 
 {
   undefined1 auVar1 [16];
@@ -724,7 +727,7 @@ float __cdecl BG_SplineTracer_CalculateExtremeCurveMultiplier(float param_1)
   fVar8 = (pdVar2->current).value;
   auVar1 = vmaxss_avx(auVar6._0_16_,auVar7._0_16_);
   auVar6 = ZEXT1664(auVar1);
-  fVar4 = I_fclamp(param_1,auVar7._0_4_,auVar1._0_4_);
+  fVar4 = I_fclamp(distance,auVar7._0_4_,auVar1._0_4_);
   fVar5 = auVar6._0_4_ - auVar7._0_4_;
   if (fVar5 <= 1e-06) {
     fVar5 = 1.0;
@@ -752,19 +755,20 @@ float __cdecl BG_SplineTracer_CalculateExtremeCurveMultiplier(float param_1)
 
 void __cdecl
 BG_SplineTracer_FindAlternatePath
-          (BgHandler *param_1,Physics_WorldId param_2,int param_3,int param_4,orientation_t *param_5
-          ,vec3_t *param_6,float param_7,bool param_8,SplineTracerCurveType param_9,bool param_10,
-          float param_11,BezierCurve *param_12)
+          (BgHandler *handler,Physics_WorldId worldId,int shooterEntNum,int trackedEntNum,
+          orientation_t *muzzleOrientation,vec3_t *targetPos,float aimSpread,
+          bool curveOppositeDirectionOfTarget,SplineTracerCurveType curveType,bool extremeCurve,
+          float extremeCurveMultiplier,BezierCurve *outCurve)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
+  float cp2DistanceRatio;
+  float cp1Angle;
+  float cp1Distance;
   float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
   undefined1 auStackY_138 [32];
   vec3_t local_b8;
   vec3_t local_a8;
@@ -775,22 +779,22 @@ BG_SplineTracer_FindAlternatePath
   pdVar2 = DCONST_DVARFLT_splinetracer_no_target_cp1_distance;
   pdVar1 = DCONST_DVARFLT_splinetracer_cp1_distance;
   local_78 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_98.v[0] = (float)*(undefined4 *)&param_5->axis;
-  local_98.v[1] = *(float *)((longlong)&param_5->axis + 4);
-  fVar6 = (param_5->origin).v[0];
-  fVar7 = (param_5->origin).v[1];
-  fVar8 = (param_5->origin).v[2];
-  local_98.v[2] = *(float *)((longlong)&param_5->axis + 8);
-  local_a8.v[1] = *(float *)((longlong)&param_5->axis + 0x10);
-  local_a8.v[0] = *(float *)((longlong)&param_5->axis + 0xc);
-  local_b8.v[0] = *(float *)((longlong)&param_5->axis + 0x18);
-  local_a8.v[2] = *(float *)((longlong)&param_5->axis + 0x14);
-  local_b8.v[2] = *(float *)((longlong)&param_5->axis + 0x20);
-  local_b8.v[1] = *(float *)((longlong)&param_5->axis + 0x1c);
-  local_88.v[0] = fVar6;
-  local_88.v[1] = fVar7;
-  local_88.v[2] = fVar8;
-  if (param_4 == 0x7ff) {
+  local_98.v[0] = (float)*(undefined4 *)&muzzleOrientation->axis;
+  local_98.v[1] = *(float *)((longlong)&muzzleOrientation->axis + 4);
+  fVar3 = (muzzleOrientation->origin).v[0];
+  fVar4 = (muzzleOrientation->origin).v[1];
+  fVar5 = (muzzleOrientation->origin).v[2];
+  local_98.v[2] = *(float *)((longlong)&muzzleOrientation->axis + 8);
+  local_a8.v[1] = *(float *)((longlong)&muzzleOrientation->axis + 0x10);
+  local_a8.v[0] = *(float *)((longlong)&muzzleOrientation->axis + 0xc);
+  local_b8.v[0] = *(float *)((longlong)&muzzleOrientation->axis + 0x18);
+  local_a8.v[2] = *(float *)((longlong)&muzzleOrientation->axis + 0x14);
+  local_b8.v[2] = *(float *)((longlong)&muzzleOrientation->axis + 0x20);
+  local_b8.v[1] = *(float *)((longlong)&muzzleOrientation->axis + 0x1c);
+  local_88.v[0] = fVar3;
+  local_88.v[1] = fVar4;
+  local_88.v[2] = fVar5;
+  if (trackedEntNum == 0x7ff) {
     if (DCONST_DVARFLT_splinetracer_no_target_cp1_distance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -798,7 +802,7 @@ BG_SplineTracer_FindAlternatePath
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_splinetracer_no_target_cp1_distance);
     pdVar1 = DCONST_DVARFLT_splinetracer_no_target_cp1_angle;
-    fVar5 = (pdVar2->current).value;
+    cp1Distance = (pdVar2->current).value;
     if (DCONST_DVARFLT_splinetracer_no_target_cp1_angle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -806,14 +810,14 @@ BG_SplineTracer_FindAlternatePath
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_splinetracer_no_target_cp1_angle);
     pdVar2 = DCONST_DVARFLT_splinetracer_no_target_cp2_distance_ratio;
-    fVar4 = (pdVar1->current).value;
+    cp1Angle = (pdVar1->current).value;
     if (DCONST_DVARFLT_splinetracer_no_target_cp2_distance_ratio == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_splinetracer_no_target_cp2_distance_ratio);
-    fVar3 = (pdVar2->current).value;
+    cp2DistanceRatio = (pdVar2->current).value;
     pdVar1 = DCONST_DVARFLT_splinetracer_no_target_cp2_angle;
   }
   else {
@@ -824,7 +828,7 @@ BG_SplineTracer_FindAlternatePath
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_splinetracer_cp1_distance);
     pdVar2 = DCONST_DVARFLT_splinetracer_cp1_angle;
-    fVar5 = (pdVar1->current).value;
+    cp1Distance = (pdVar1->current).value;
     if (DCONST_DVARFLT_splinetracer_cp1_angle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -832,14 +836,14 @@ BG_SplineTracer_FindAlternatePath
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_splinetracer_cp1_angle);
     pdVar1 = DCONST_DVARFLT_splinetracer_cp2_distance_ratio;
-    fVar4 = (pdVar2->current).value;
+    cp1Angle = (pdVar2->current).value;
     if (DCONST_DVARFLT_splinetracer_cp2_distance_ratio == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_splinetracer_cp2_distance_ratio);
-    fVar3 = (pdVar1->current).value;
+    cp2DistanceRatio = (pdVar1->current).value;
     pdVar1 = DCONST_DVARFLT_splinetracer_cp2_angle;
   }
   if (pdVar1 == (dvar_t *)0x0) {
@@ -849,20 +853,21 @@ BG_SplineTracer_FindAlternatePath
   }
   Dvar_CheckFrontendServerThread(pdVar1);
   BG_SplineTracer_GetControlPoints
-            (&local_88,&local_98,&local_a8,&local_b8,param_6,param_7,fVar5,fVar4,fVar3,
-             (pdVar1->current).value,param_8,param_9,param_10,param_11,param_12);
-  (param_12->p0).v[0] = fVar6 + (param_12->p0).v[0];
-  (param_12->p0).v[1] = fVar7 + (param_12->p0).v[1];
-  (param_12->p0).v[2] = fVar8 + (param_12->p0).v[2];
-  (param_12->p1).v[0] = fVar6 + (param_12->p1).v[0];
-  (param_12->p1).v[1] = fVar7 + (param_12->p1).v[1];
-  (param_12->p1).v[2] = fVar8 + (param_12->p1).v[2];
-  (param_12->p2).v[0] = fVar6 + (param_12->p2).v[0];
-  (param_12->p2).v[1] = fVar7 + (param_12->p2).v[1];
-  (param_12->p2).v[2] = fVar8 + (param_12->p2).v[2];
-  (param_12->p3).v[0] = fVar6 + (param_12->p3).v[0];
-  (param_12->p3).v[1] = fVar7 + (param_12->p3).v[1];
-  (param_12->p3).v[2] = fVar8 + (param_12->p3).v[2];
+            (&local_88,&local_98,&local_a8,&local_b8,targetPos,aimSpread,cp1Distance,cp1Angle,
+             cp2DistanceRatio,(pdVar1->current).value,curveOppositeDirectionOfTarget,curveType,
+             extremeCurve,extremeCurveMultiplier,outCurve);
+  (outCurve->p0).v[0] = fVar3 + (outCurve->p0).v[0];
+  (outCurve->p0).v[1] = fVar4 + (outCurve->p0).v[1];
+  (outCurve->p0).v[2] = fVar5 + (outCurve->p0).v[2];
+  (outCurve->p1).v[0] = fVar3 + (outCurve->p1).v[0];
+  (outCurve->p1).v[1] = fVar4 + (outCurve->p1).v[1];
+  (outCurve->p1).v[2] = fVar5 + (outCurve->p1).v[2];
+  (outCurve->p2).v[0] = fVar3 + (outCurve->p2).v[0];
+  (outCurve->p2).v[1] = fVar4 + (outCurve->p2).v[1];
+  (outCurve->p2).v[2] = fVar5 + (outCurve->p2).v[2];
+  (outCurve->p3).v[0] = fVar3 + (outCurve->p3).v[0];
+  (outCurve->p3).v[1] = fVar4 + (outCurve->p3).v[1];
+  (outCurve->p3).v[2] = fVar5 + (outCurve->p3).v[2];
   return;
 }
 
@@ -873,8 +878,8 @@ BG_SplineTracer_FindAlternatePath
 
 void __cdecl
 BG_SplineTracer_GetControlPointPos
-          (float param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,float param_5,float param_6
-          ,float param_7,vec3_t *param_8)
+          (float distToTarget,vec3_t *sourcePos,vec3_t *sourceToTarget,vec3_t *curveDir,
+          float cpScalarMin,float cpScalarMax,float cpNormalizedDistance,vec3_t *outPos)
 
 {
   float fVar1;
@@ -906,25 +911,25 @@ BG_SplineTracer_GetControlPointPos
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x19d,
                        ASSERT_TYPE_ASSERT,"((rangeMax - rangeMin) > 0.001f)","%s");
   }
-  fVar5 = I_fclamp(param_1,fVar7,(pdVar4->current).value);
+  fVar5 = I_fclamp(distToTarget,fVar7,(pdVar4->current).value);
   fVar6 = (fVar5 - fVar7) / fVar6;
-  fVar5 = fVar5 * param_7;
-  fVar2 = (1.0 - fVar6) * param_5 + fVar6 * param_6;
-  fVar7 = param_3->v[0];
-  param_8->v[0] = fVar5 * fVar7;
-  fVar6 = param_3->v[1];
-  param_8->v[1] = fVar5 * fVar6;
-  fVar1 = param_3->v[2];
-  param_8->v[2] = fVar5 * fVar1;
-  fVar7 = fVar5 * fVar7 + param_2->v[0];
-  param_8->v[0] = fVar7;
-  fVar6 = fVar5 * fVar6 + param_2->v[1];
-  param_8->v[1] = fVar6;
-  fVar1 = fVar5 * fVar1 + param_2->v[2];
-  param_8->v[2] = fVar1;
-  param_8->v[0] = fVar2 * param_4->v[0] + fVar7;
-  param_8->v[1] = fVar2 * param_4->v[1] + fVar6;
-  param_8->v[2] = fVar2 * param_4->v[2] + fVar1;
+  fVar5 = fVar5 * cpNormalizedDistance;
+  fVar2 = (1.0 - fVar6) * cpScalarMin + fVar6 * cpScalarMax;
+  fVar7 = sourceToTarget->v[0];
+  outPos->v[0] = fVar5 * fVar7;
+  fVar6 = sourceToTarget->v[1];
+  outPos->v[1] = fVar5 * fVar6;
+  fVar1 = sourceToTarget->v[2];
+  outPos->v[2] = fVar5 * fVar1;
+  fVar7 = fVar5 * fVar7 + sourcePos->v[0];
+  outPos->v[0] = fVar7;
+  fVar6 = fVar5 * fVar6 + sourcePos->v[1];
+  outPos->v[1] = fVar6;
+  fVar1 = fVar5 * fVar1 + sourcePos->v[2];
+  outPos->v[2] = fVar1;
+  outPos->v[0] = fVar2 * curveDir->v[0] + fVar7;
+  outPos->v[1] = fVar2 * curveDir->v[1] + fVar6;
+  outPos->v[2] = fVar2 * curveDir->v[2] + fVar1;
   return;
 }
 
@@ -945,9 +950,10 @@ BG_SplineTracer_GetControlPointPos
 
 bool __cdecl
 BG_SplineTracer_FindPath
-          (BgHandler *param_1,Physics_WorldId param_2,int param_3,int param_4,orientation_t *param_5
-          ,vec3_t *param_6,float param_7,bool param_8,SplineTracerCurveType param_9,bool param_10,
-          float param_11,BezierCurve *param_12)
+          (BgHandler *pmoveHandler,Physics_WorldId worldId,int shooterEntNum,int trackedEntNum,
+          orientation_t *muzzleOrientation,vec3_t *targetPos,float aimSpread,
+          bool curveOppositeDirectionOfTarget,SplineTracerCurveType curveType,bool extremeCurve,
+          float extremeCurveMultiplier,BezierCurve *outCurve)
 
 {
   undefined1 auVar1 [16];
@@ -974,45 +980,46 @@ BG_SplineTracer_FindPath
   undefined1 auVar13 [64];
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_9 != AUTO) {
+  if (curveType != AUTO) {
     BG_SplineTracer_FindAlternatePath
-              (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-               param_11,param_12);
+              (pmoveHandler,worldId,shooterEntNum,trackedEntNum,muzzleOrientation,targetPos,
+               aimSpread,curveOppositeDirectionOfTarget,curveType,extremeCurve,
+               extremeCurveMultiplier,outCurve);
     BP_SplineTracer_DebugSpline
-              (param_1,&param_12->p0,&param_12->p1,&param_12->p2,&param_12->p3,&colorBlue,0);
+              (pmoveHandler,&outCurve->p0,&outCurve->p1,&outCurve->p2,&outCurve->p3,&colorBlue,0);
     return true;
   }
-  fVar8 = *(float *)((longlong)&param_5->axis + 8);
-  fVar7 = (param_5->origin).v[0];
-  fVar9 = (param_5->origin).v[1];
-  fVar10 = (param_5->origin).v[2];
-  fVar14 = param_6->v[0] - fVar7;
-  fVar16 = param_6->v[2] - fVar10;
-  fVar15 = param_6->v[1] - fVar9;
+  fVar8 = *(float *)((longlong)&muzzleOrientation->axis + 8);
+  fVar7 = (muzzleOrientation->origin).v[0];
+  fVar9 = (muzzleOrientation->origin).v[1];
+  fVar10 = (muzzleOrientation->origin).v[2];
+  fVar14 = targetPos->v[0] - fVar7;
+  fVar16 = targetPos->v[2] - fVar10;
+  fVar15 = targetPos->v[1] - fVar9;
   fVar11 = SQRT(fVar15 * fVar15 + fVar14 * fVar14 + fVar16 * fVar16);
   auVar12 = ZEXT416((uint)fVar11);
   auVar13 = ZEXT1664(auVar12);
   auVar1 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar6 = 1.0 / auVar1._0_4_;
-  fVar17 = *(float *)&param_5->axis;
+  fVar17 = *(float *)&muzzleOrientation->axis;
   fVar14 = fVar14 * fVar6;
   fVar15 = fVar15 * fVar6;
   fVar16 = fVar16 * fVar6;
-  fVar6 = *(float *)((longlong)&param_5->axis + 4);
+  fVar6 = *(float *)((longlong)&muzzleOrientation->axis + 4);
   if (fVar11 <= 1e-06) {
-    (param_12->p0).v[0] = fVar7;
-    (param_12->p0).v[1] = fVar9;
-    (param_12->p0).v[2] = fVar10;
-    (param_12->p1).v[0] = fVar7;
-    (param_12->p1).v[1] = fVar9;
-    (param_12->p1).v[2] = fVar10;
-    (param_12->p2).v[0] = param_6->v[0];
-    (param_12->p2).v[1] = param_6->v[1];
-    (param_12->p2).v[2] = param_6->v[2];
-    (param_12->p3).v[0] = param_6->v[0];
-    (param_12->p3).v[1] = param_6->v[1];
-    (param_12->p3).v[2] = param_6->v[2];
+    (outCurve->p0).v[0] = fVar7;
+    (outCurve->p0).v[1] = fVar9;
+    (outCurve->p0).v[2] = fVar10;
+    (outCurve->p1).v[0] = fVar7;
+    (outCurve->p1).v[1] = fVar9;
+    (outCurve->p1).v[2] = fVar10;
+    (outCurve->p2).v[0] = targetPos->v[0];
+    (outCurve->p2).v[1] = targetPos->v[1];
+    (outCurve->p2).v[2] = targetPos->v[2];
+    (outCurve->p3).v[0] = targetPos->v[0];
+    (outCurve->p3).v[1] = targetPos->v[1];
+    (outCurve->p3).v[2] = targetPos->v[2];
     return false;
   }
   local_f0.v[0] = fVar14;
@@ -1021,35 +1028,35 @@ BG_SplineTracer_FindPath
   local_e0.v[0] = fVar7;
   local_e0.v[1] = fVar9;
   local_e0.v[2] = fVar10;
-  if (param_4 == 0x7ff) {
+  if (trackedEntNum == 0x7ff) {
     if (MAX_DISTANCE_TO_GEO <= fVar11) {
       fVar11 = fVar6 * fVar15 + fVar17 * fVar14 + fVar16 * fVar8;
       fVar5 = cosf(MAX_ANGLE_BETWEEN_FIRING_POS_AND_WEAPON);
       if (fVar5 <= fVar11) goto LAB_14030f604;
     }
-    (param_12->p0).v[0] = fVar7;
-    (param_12->p0).v[1] = fVar9;
-    (param_12->p0).v[2] = fVar10;
-    (param_12->p1).v[0] = fVar7;
-    (param_12->p1).v[1] = fVar9;
-    (param_12->p1).v[2] = fVar10;
-    (param_12->p2).v[0] = fVar7;
-    (param_12->p2).v[1] = fVar9;
-    (param_12->p2).v[2] = fVar10;
-    (param_12->p3).v[0] = fVar7;
-    (param_12->p3).v[1] = fVar9;
-    (param_12->p3).v[2] = fVar10;
+    (outCurve->p0).v[0] = fVar7;
+    (outCurve->p0).v[1] = fVar9;
+    (outCurve->p0).v[2] = fVar10;
+    (outCurve->p1).v[0] = fVar7;
+    (outCurve->p1).v[1] = fVar9;
+    (outCurve->p1).v[2] = fVar10;
+    (outCurve->p2).v[0] = fVar7;
+    (outCurve->p2).v[1] = fVar9;
+    (outCurve->p2).v[2] = fVar10;
+    (outCurve->p3).v[0] = fVar7;
+    (outCurve->p3).v[1] = fVar9;
+    (outCurve->p3).v[2] = fVar10;
     bVar4 = false;
   }
   else {
 LAB_14030f604:
-    (param_12->p0).v[0] = fVar7;
-    (param_12->p0).v[1] = fVar9;
-    (param_12->p0).v[2] = fVar10;
-    (param_12->p3).v[0] = param_6->v[0];
+    (outCurve->p0).v[0] = fVar7;
+    (outCurve->p0).v[1] = fVar9;
+    (outCurve->p0).v[2] = fVar10;
+    (outCurve->p3).v[0] = targetPos->v[0];
     local_100.v[0] = fVar17 - fVar14;
-    (param_12->p3).v[1] = param_6->v[1];
-    (param_12->p3).v[2] = param_6->v[2];
+    (outCurve->p3).v[1] = targetPos->v[1];
+    (outCurve->p3).v[2] = targetPos->v[2];
     pdVar2 = DCONST_DVARFLT_splinetracer_cp1_normalizedDistance;
     local_100.v[1] = fVar6 - fVar15;
     local_100.v[2] = fVar8 - fVar16;
@@ -1077,7 +1084,7 @@ LAB_14030f604:
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_splinetracer_cp1_scalarMin);
     BG_SplineTracer_GetControlPointPos
               (auVar13._0_4_,&local_e0,&local_f0,&local_100,(pdVar2->current).value,fVar7,fVar8,
-               &param_12->p1);
+               &outCurve->p1);
     pdVar2 = DCONST_DVARFLT_splinetracer_cp2_normalizedDistance;
     if (DCONST_DVARFLT_splinetracer_cp2_normalizedDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1103,9 +1110,9 @@ LAB_14030f604:
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_splinetracer_cp2_scalarMin);
     BG_SplineTracer_GetControlPointPos
               (auVar13._0_4_,&local_e0,&local_f0,&local_100,(pdVar2->current).value,fVar7,fVar8,
-               &param_12->p2);
+               &outCurve->p2);
     BP_SplineTracer_DebugSpline
-              (param_1,&param_12->p0,&param_12->p1,&param_12->p2,&param_12->p3,&colorGreen,0);
+              (pmoveHandler,&outCurve->p0,&outCurve->p1,&outCurve->p2,&outCurve->p3,&colorGreen,0);
     bVar4 = true;
   }
   return bVar4;
@@ -1138,17 +1145,16 @@ BSplineRelaxedCBezier::BSplineRelaxedCBezier(BSplineRelaxedCBezier *this)
 
 // 14030E450  BG_Bezier_Evaluate  (bgame/bg_splinetracer.cpp:576)
 
-void __cdecl BG_Bezier_Evaluate(BezierCurve *param_1,float param_2,vec3_t *param_3)
+void __cdecl BG_Bezier_Evaluate(BezierCurve *bcurve,float t,vec3_t *outPos)
 
 {
-  if (param_1 == (BezierCurve *)0x0) {
+  if (bcurve == (BezierCurve *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x241,
                        ASSERT_TYPE_ASSERT,"(bcurve)","%s");
   }
-  if ((0.0 <= param_2) && (param_2 <= 1.0)) {
-    BG_SplineTracer_GetPointOnSpline
-              (&param_1->p0,&param_1->p1,&param_1->p2,&param_1->p3,param_2,param_3);
+  if ((0.0 <= t) && (t <= 1.0)) {
+    BG_SplineTracer_GetPointOnSpline(&bcurve->p0,&bcurve->p1,&bcurve->p2,&bcurve->p3,t,outPos);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1159,7 +1165,7 @@ void __cdecl BG_Bezier_Evaluate(BezierCurve *param_1,float param_2,vec3_t *param
 
 // 14030E560  BG_Bezier_EvaluateDerivative  (bgame/bg_splinetracer.cpp:585)
 
-void __cdecl BG_Bezier_EvaluateDerivative(BezierCurve *param_1,float param_2,vec3_t *param_3)
+void __cdecl BG_Bezier_EvaluateDerivative(BezierCurve *bcurve,float t,vec3_t *outVel)
 
 {
   float fVar1;
@@ -1168,17 +1174,17 @@ void __cdecl BG_Bezier_EvaluateDerivative(BezierCurve *param_1,float param_2,vec
   longlong lVar4;
   vec3_t *pvVar5;
   
-  if (param_1 == (BezierCurve *)0x0) {
+  if (bcurve == (BezierCurve *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x24b,
                        ASSERT_TYPE_ASSERT,"(bcurve)","%s");
   }
-  if ((0.0 <= param_2) && (param_2 <= 1.0)) {
-    fVar1 = 1.0 - param_2;
-    pvVar5 = &param_1->p1;
+  if ((0.0 <= t) && (t <= 1.0)) {
+    fVar1 = 1.0 - t;
+    pvVar5 = &bcurve->p1;
     uVar2 = 0;
-    lVar3 = (longlong)param_1 - (longlong)pvVar5;
-    lVar4 = (longlong)param_3 - (longlong)pvVar5;
+    lVar3 = (longlong)bcurve - (longlong)pvVar5;
+    lVar4 = (longlong)outVel - (longlong)pvVar5;
     while( true ) {
       if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1190,8 +1196,8 @@ void __cdecl BG_Bezier_EvaluateDerivative(BezierCurve *param_1,float param_2,vec
       if (2 < uVar2) break;
       *(float *)(lVar4 + (longlong)pvVar5) =
            (pvVar5->v[0] - *(float *)((longlong)pvVar5 + lVar3)) * fVar1 * 3.0 * fVar1 +
-           (pvVar5[1].v[0] - pvVar5->v[0]) * fVar1 * 6.0 * param_2 +
-           (pvVar5[2].v[0] - pvVar5[1].v[0]) * param_2 * 3.0 * param_2;
+           (pvVar5[1].v[0] - pvVar5->v[0]) * fVar1 * 6.0 * t +
+           (pvVar5[2].v[0] - pvVar5[1].v[0]) * t * 3.0 * t;
       pvVar5 = (vec3_t *)((longlong)pvVar5 + 4);
       uVar2 = uVar2 + 1;
       if (2 < (int)uVar2) {
@@ -1217,24 +1223,24 @@ void __cdecl BG_Bezier_EvaluateDerivative(BezierCurve *param_1,float param_2,vec
 
 void __cdecl
 BG_BSpline_Build_Internal
-          (BSplineBuildCache *param_1,vec3_t *param_2,uint param_3,bool param_4,bool param_5,
-          BSplineRelaxedCBezier *param_6)
+          (BSplineBuildCache *bcache,vec3_t *points,uint numPoints,bool passThruPoints,bool looped,
+          BSplineRelaxedCBezier *outSpline)
 
 {
   ulonglong uVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
-  undefined4 uVar4;
-  uint uVar5;
-  int iVar6;
-  uint uVar7;
-  vec3_t *pvVar8;
-  ulonglong uVar9;
+  float time;
+  undefined1 auVar2 [16];
+  undefined4 uVar3;
+  uint uVar4;
+  int iVar5;
+  uint uVar6;
+  vec3_t *pvVar7;
+  ulonglong uVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
   undefined1 auStackY_118 [32];
   uint local_d8;
   vec3_t local_c8;
@@ -1243,160 +1249,160 @@ BG_BSpline_Build_Internal
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_118;
   while( true ) {
-    if (param_2 == (vec3_t *)0x0) {
+    if (points == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x286,
                          ASSERT_TYPE_ASSERT,"( points )","Array of points is null");
     }
-    if (param_3 < 2) {
+    if (numPoints < 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x287,
                          ASSERT_TYPE_ASSERT,"( numPoints > 1 )",
                          "We need at least two points to define a B-Spline");
     }
-    uVar7 = param_3 - 1;
-    if (0xf < uVar7) {
+    uVar6 = numPoints - 1;
+    if (0xf < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x288,
                          ASSERT_TYPE_ASSERT,"(unsigned)( numPoints - 1 ) < (unsigned)( 16 )",
                          "numPoints - 1 doesn\'t index MAX_BSPLINE_NUM_POINTS\n\t%i not in [0, %i)")
       ;
     }
-    if (param_6 == (BSplineRelaxedCBezier *)0x0) break;
-    param_6->ncurves = uVar7;
-    if (param_4 == false) {
-      fVar10 = param_2->v[0];
-      fVar11 = param_2->v[1];
-      fVar12 = param_2->v[2];
-      uVar9 = 0;
-      param_6->ncurves = param_5 + uVar7;
-      uVar5 = 0;
-      if (param_5 + uVar7 != 0) {
+    if (outSpline == (BSplineRelaxedCBezier *)0x0) break;
+    outSpline->ncurves = uVar6;
+    if (passThruPoints == false) {
+      fVar9 = points->v[0];
+      fVar10 = points->v[1];
+      fVar11 = points->v[2];
+      uVar8 = 0;
+      outSpline->ncurves = looped + uVar6;
+      uVar4 = 0;
+      if (looped + uVar6 != 0) {
         do {
-          uVar7 = (uint)uVar9;
-          uVar1 = (ulonglong)(uVar7 + 1) % (ulonglong)param_3;
-          param_6->bcurves[uVar9].p0.v[2] = fVar12;
-          param_6->bcurves[uVar9].p0.v[0] = fVar10;
-          param_6->bcurves[uVar9].p0.v[1] = fVar11;
-          param_6->bcurves[uVar9].p1.v[0] =
-               param_2[uVar1].v[0] * 0.33333334 + param_2[uVar9].v[0] * 0.6666667;
-          param_6->bcurves[uVar9].p1.v[1] =
-               *(float *)((longlong)param_2 + uVar1 * 0xc + 4) * 0.33333334 +
-               *(float *)((longlong)param_2 + uVar9 * 0xc + 4) * 0.6666667;
-          param_6->bcurves[uVar9].p1.v[2] =
-               *(float *)((longlong)param_2 + uVar1 * 0xc + 8) * 0.33333334 +
-               *(float *)((longlong)param_2 + uVar9 * 0xc + 8) * 0.6666667;
-          param_6->bcurves[uVar9].p2.v[0] =
-               param_2[uVar1].v[0] * 0.6666667 + param_2[uVar9].v[0] * 0.33333334;
-          param_6->bcurves[uVar9].p2.v[1] =
-               *(float *)((longlong)param_2 + uVar1 * 0xc + 4) * 0.6666667 +
-               *(float *)((longlong)param_2 + uVar9 * 0xc + 4) * 0.33333334;
-          param_6->bcurves[uVar9].p2.v[2] =
-               *(float *)((longlong)param_2 + uVar1 * 0xc + 8) * 0.6666667 +
-               *(float *)((longlong)param_2 + uVar9 * 0xc + 8) * 0.33333334;
-          if ((uVar7 < param_6->ncurves - 1) || (param_5)) {
-            fVar12 = param_2[uVar1].v[0] * 0.6666667 + param_2[uVar9].v[0] * 0.16666667;
-            pvVar8 = &param_6->bcurves[uVar9].p3;
-            pvVar8->v[0] = fVar12;
-            pvVar8->v[1] = *(float *)((longlong)param_2 + uVar1 * 0xc + 4) * 0.6666667 +
-                           *(float *)((longlong)param_2 + uVar9 * 0xc + 4) * 0.16666667;
-            pvVar8->v[2] = *(float *)((longlong)param_2 + uVar1 * 0xc + 8) * 0.6666667 +
-                           *(float *)((longlong)param_2 + uVar9 * 0xc + 8) * 0.16666667;
-            uVar1 = (ulonglong)(uVar7 + 2) % (ulonglong)param_3;
-            pvVar8->v[0] = param_2[uVar1].v[0] * 0.16666667 + fVar12;
-            pvVar8->v[1] = *(float *)((longlong)param_2 + uVar1 * 0xc + 4) * 0.16666667 +
-                           param_6->bcurves[uVar9].p3.v[1];
-            fVar12 = *(float *)((longlong)param_2 + uVar1 * 0xc + 8) * 0.16666667 +
-                     param_6->bcurves[uVar9].p3.v[2];
+          uVar6 = (uint)uVar8;
+          uVar1 = (ulonglong)(uVar6 + 1) % (ulonglong)numPoints;
+          outSpline->bcurves[uVar8].p0.v[2] = fVar11;
+          outSpline->bcurves[uVar8].p0.v[0] = fVar9;
+          outSpline->bcurves[uVar8].p0.v[1] = fVar10;
+          outSpline->bcurves[uVar8].p1.v[0] =
+               points[uVar1].v[0] * 0.33333334 + points[uVar8].v[0] * 0.6666667;
+          outSpline->bcurves[uVar8].p1.v[1] =
+               *(float *)((longlong)points + uVar1 * 0xc + 4) * 0.33333334 +
+               *(float *)((longlong)points + uVar8 * 0xc + 4) * 0.6666667;
+          outSpline->bcurves[uVar8].p1.v[2] =
+               *(float *)((longlong)points + uVar1 * 0xc + 8) * 0.33333334 +
+               *(float *)((longlong)points + uVar8 * 0xc + 8) * 0.6666667;
+          outSpline->bcurves[uVar8].p2.v[0] =
+               points[uVar1].v[0] * 0.6666667 + points[uVar8].v[0] * 0.33333334;
+          outSpline->bcurves[uVar8].p2.v[1] =
+               *(float *)((longlong)points + uVar1 * 0xc + 4) * 0.6666667 +
+               *(float *)((longlong)points + uVar8 * 0xc + 4) * 0.33333334;
+          outSpline->bcurves[uVar8].p2.v[2] =
+               *(float *)((longlong)points + uVar1 * 0xc + 8) * 0.6666667 +
+               *(float *)((longlong)points + uVar8 * 0xc + 8) * 0.33333334;
+          if ((uVar6 < outSpline->ncurves - 1) || (looped)) {
+            fVar11 = points[uVar1].v[0] * 0.6666667 + points[uVar8].v[0] * 0.16666667;
+            pvVar7 = &outSpline->bcurves[uVar8].p3;
+            pvVar7->v[0] = fVar11;
+            pvVar7->v[1] = *(float *)((longlong)points + uVar1 * 0xc + 4) * 0.6666667 +
+                           *(float *)((longlong)points + uVar8 * 0xc + 4) * 0.16666667;
+            pvVar7->v[2] = *(float *)((longlong)points + uVar1 * 0xc + 8) * 0.6666667 +
+                           *(float *)((longlong)points + uVar8 * 0xc + 8) * 0.16666667;
+            uVar1 = (ulonglong)(uVar6 + 2) % (ulonglong)numPoints;
+            pvVar7->v[0] = points[uVar1].v[0] * 0.16666667 + fVar11;
+            pvVar7->v[1] = *(float *)((longlong)points + uVar1 * 0xc + 4) * 0.16666667 +
+                           outSpline->bcurves[uVar8].p3.v[1];
+            fVar11 = *(float *)((longlong)points + uVar1 * 0xc + 8) * 0.16666667 +
+                     outSpline->bcurves[uVar8].p3.v[2];
           }
           else {
-            pvVar8 = &param_6->bcurves[uVar9].p3;
-            pvVar8->v[0] = param_2[uVar1].v[0];
-            pvVar8->v[1] = *(float *)((longlong)param_2 + uVar1 * 0xc + 4);
-            fVar12 = *(float *)((longlong)param_2 + uVar1 * 0xc + 8);
+            pvVar7 = &outSpline->bcurves[uVar8].p3;
+            pvVar7->v[0] = points[uVar1].v[0];
+            pvVar7->v[1] = *(float *)((longlong)points + uVar1 * 0xc + 4);
+            fVar11 = *(float *)((longlong)points + uVar1 * 0xc + 8);
           }
-          uVar9 = (ulonglong)(uVar7 + 1);
-          pvVar8->v[2] = fVar12;
-          uVar5 = param_6->ncurves;
-          fVar10 = pvVar8->v[0];
-          fVar11 = pvVar8->v[1];
-        } while (uVar7 + 1 < uVar5);
+          uVar8 = (ulonglong)(uVar6 + 1);
+          pvVar7->v[2] = fVar11;
+          uVar4 = outSpline->ncurves;
+          fVar9 = pvVar7->v[0];
+          fVar10 = pvVar7->v[1];
+        } while (uVar6 + 1 < uVar4);
       }
-      if (param_5) {
-        uVar5 = uVar5 - 1;
-        param_6->bcurves[0].p0.v[0] = param_6->bcurves[uVar5].p3.v[0];
-        param_6->bcurves[0].p0.v[1] = param_6->bcurves[uVar5].p3.v[1];
-        param_6->bcurves[0].p0.v[2] = param_6->bcurves[uVar5].p3.v[2];
-        uVar5 = param_6->ncurves;
+      if (looped) {
+        uVar4 = uVar4 - 1;
+        outSpline->bcurves[0].p0.v[0] = outSpline->bcurves[uVar4].p3.v[0];
+        outSpline->bcurves[0].p0.v[1] = outSpline->bcurves[uVar4].p3.v[1];
+        outSpline->bcurves[0].p0.v[2] = outSpline->bcurves[uVar4].p3.v[2];
+        uVar4 = outSpline->ncurves;
       }
-      param_6->totalLength = 0.0;
+      outSpline->totalLength = 0.0;
       local_d8 = 0;
-      if (uVar5 != 0) {
-        fVar10 = 1.0;
-        fVar11 = 0.015625;
-        fVar14 = 0.001;
-        fVar12 = 0.0;
+      if (uVar4 != 0) {
+        fVar9 = 1.0;
+        fVar10 = 0.015625;
+        fVar13 = 0.001;
+        fVar11 = 0.0;
         do {
-          pvVar8 = &param_6->bcurves[local_d8].p0;
-          if (pvVar8 == (vec3_t *)0x0) {
+          pvVar7 = &outSpline->bcurves[local_d8].p0;
+          if (pvVar7 == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",
                                0x241,ASSERT_TYPE_ASSERT,"(bcurve)","%s");
           }
-          BG_SplineTracer_GetPointOnSpline(pvVar8,pvVar8 + 1,pvVar8 + 2,pvVar8 + 3,fVar12,&local_b8)
+          BG_SplineTracer_GetPointOnSpline(pvVar7,pvVar7 + 1,pvVar7 + 2,pvVar7 + 3,fVar11,&local_b8)
           ;
-          iVar6 = 0;
-          fVar13 = fVar12;
+          iVar5 = 0;
+          fVar12 = fVar11;
           do {
-            iVar6 = iVar6 + 1;
-            fVar2 = (float)iVar6 * fVar11;
-            if (pvVar8 == (vec3_t *)0x0) {
+            iVar5 = iVar5 + 1;
+            time = (float)iVar5 * fVar10;
+            if (pvVar7 == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",
                                  0x241,ASSERT_TYPE_ASSERT,"(bcurve)","%s");
             }
-            if ((fVar2 < fVar13) || (fVar10 < fVar2)) {
+            if ((time < fVar12) || (fVar9 < time)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",
                                  0x242,ASSERT_TYPE_ASSERT,"(t >= 0.0f && t <= 1.0f)","%s");
             }
-            BG_SplineTracer_GetPointOnSpline
-                      (pvVar8,pvVar8 + 1,pvVar8 + 2,pvVar8 + 3,fVar2,&local_c8);
-            uVar4 = local_b8.v[2];
+            BG_SplineTracer_GetPointOnSpline(pvVar7,pvVar7 + 1,pvVar7 + 2,pvVar7 + 3,time,&local_c8)
+            ;
+            uVar3 = local_b8.v[2];
             local_b8.v[2] = local_c8.v[2];
-            auVar3 = vunpcklps_avx(ZEXT416((uint)local_c8.v[0]),ZEXT416((uint)local_c8.v[1]));
-            fVar12 = fVar12 + SQRT((local_b8.v[1] - local_c8.v[1]) * (local_b8.v[1] - local_c8.v[1])
+            auVar2 = vunpcklps_avx(ZEXT416((uint)local_c8.v[0]),ZEXT416((uint)local_c8.v[1]));
+            fVar11 = fVar11 + SQRT((local_b8.v[1] - local_c8.v[1]) * (local_b8.v[1] - local_c8.v[1])
                                    + (local_b8.v[0] - local_c8.v[0]) *
                                      (local_b8.v[0] - local_c8.v[0]) +
-                                   ((float)uVar4 - local_c8.v[2]) * ((float)uVar4 - local_c8.v[2]));
-            local_c8._0_8_ = auVar3._0_8_;
+                                   ((float)uVar3 - local_c8.v[2]) * ((float)uVar3 - local_c8.v[2]));
+            local_c8._0_8_ = auVar2._0_8_;
             local_b8._0_8_ = local_c8._0_8_;
-          } while (iVar6 < 0x40);
-          if (fVar12 < fVar14) {
+          } while (iVar5 < 0x40);
+          if (fVar11 < fVar13) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",
                                0x2d1,ASSERT_TYPE_ASSERT,"( curveLen >= 0.001f )","Curve length is 0"
                               );
           }
-          param_6->bcurveLengths[local_d8] = fVar12;
+          outSpline->bcurveLengths[local_d8] = fVar11;
           local_d8 = local_d8 + 1;
-          param_6->totalLength = fVar12 + param_6->totalLength;
-          fVar12 = fVar13;
-        } while (local_d8 < param_6->ncurves);
+          outSpline->totalLength = fVar11 + outSpline->totalLength;
+          fVar11 = fVar12;
+        } while (local_d8 < outSpline->ncurves);
       }
-      *(undefined8 *)((longlong)&param_6->lastEvT + 4) = 0;
-      (param_6->lastEvT).v[0] = -1.0;
+      *(undefined8 *)((longlong)&outSpline->lastEvT + 4) = 0;
+      (outSpline->lastEvT).v[0] = -1.0;
       return;
     }
-    if (param_5) {
-      BG_BSpline_BuildPassThru_Looped(param_1,param_2,param_3);
-      param_4 = false;
-      param_2 = param_1->relaxedCubicSplineSolution;
+    if (looped) {
+      BG_BSpline_BuildPassThru_Looped(bcache,points,numPoints);
+      passThruPoints = false;
+      points = bcache->relaxedCubicSplineSolution;
     }
     else {
-      BG_BSpline_BuildPassThru(param_1,param_2,param_3);
-      param_4 = false;
-      param_2 = param_1->relaxedCubicSplineSolution;
+      BG_BSpline_BuildPassThru(bcache,points,numPoints);
+      passThruPoints = false;
+      points = bcache->relaxedCubicSplineSolution;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -1412,7 +1418,8 @@ BG_BSpline_Build_Internal
 
 void __cdecl
 BG_BSpline_RelaxedCBezier_Build
-          (vec3_t *param_1,uint param_2,bool param_3,bool param_4,BSplineRelaxedCBezier *param_5)
+          (vec3_t *points,uint numPoints,bool passThruPoints,bool looped,
+          BSplineRelaxedCBezier *outSpline)
 
 {
   undefined1 auStackY_4a8 [32];
@@ -1421,7 +1428,7 @@ BG_BSpline_RelaxedCBezier_Build
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_4a8;
   memset(&local_478,0,0x448);
-  BG_BSpline_Build_Internal(&local_478,param_1,param_2,param_3,param_4,param_5);
+  BG_BSpline_Build_Internal(&local_478,points,numPoints,passThruPoints,looped,outSpline);
   return;
 }
 
@@ -1430,7 +1437,7 @@ BG_BSpline_RelaxedCBezier_Build
 
 bool __cdecl
 BG_BSpline_FindBezierCurve
-          (BSplineRelaxedCBezier *param_1,float param_2,uint *param_3,float *param_4)
+          (BSplineRelaxedCBezier *bSpline,float t,uint *outCurveNdx,float *outTRelative)
 
 {
   float fVar1;
@@ -1440,60 +1447,60 @@ BG_BSpline_FindBezierCurve
   float fVar5;
   float fVar6;
   
-  if (param_1 == (BSplineRelaxedCBezier *)0x0) {
+  if (bSpline == (BSplineRelaxedCBezier *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x2ec,
                        ASSERT_TYPE_ASSERT,"( bSpline )","B-Spline object is null");
   }
-  if (0xf < param_1->ncurves - 1) {
+  if (0xf < bSpline->ncurves - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x2ed,
                        ASSERT_TYPE_ASSERT,"( bSpline->ncurves > 0 && bSpline->ncurves <= 16 )",
                        "B-Spline object malformed. Num. curves %d");
   }
   fVar5 = 0.0;
-  if ((param_2 < 0.0) || (1.0 < param_2)) {
+  if ((t < 0.0) || (1.0 < t)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x2ee,
                        ASSERT_TYPE_ASSERT,"( t >= 0.0f && t <= 1.0f )",
                        "Param t for B-Spline must be in [0,1]");
   }
-  fVar4 = I_fclamp(param_2,0.0,1.0);
-  if (((param_1->lastEvT).v[0] < fVar5) || (fVar4 < (param_1->lastEvT).v[0])) {
+  fVar4 = I_fclamp(t,0.0,1.0);
+  if (((bSpline->lastEvT).v[0] < fVar5) || (fVar4 < (bSpline->lastEvT).v[0])) {
     uVar3 = 0;
-    *(undefined8 *)((longlong)&param_1->lastEvT + 4) = 0;
-    (param_1->lastEvT).v[0] = fVar4;
+    *(undefined8 *)((longlong)&bSpline->lastEvT + 4) = 0;
+    (bSpline->lastEvT).v[0] = fVar4;
   }
   else {
-    uVar3 = param_1->lastEvN;
+    uVar3 = bSpline->lastEvN;
   }
-  if (uVar3 < param_1->ncurves) {
-    if (((param_1->lastEvT).v[1] < fVar5) || (param_1->totalLength < (param_1->lastEvT).v[1])) {
+  if (uVar3 < bSpline->ncurves) {
+    if (((bSpline->lastEvT).v[1] < fVar5) || (bSpline->totalLength < (bSpline->lastEvT).v[1])) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x2fb,
                          ASSERT_TYPE_ASSERT,
                          "( bSpline->lastEvT[1] >= 0.0f && bSpline->lastEvT[1] <= bSpline->totalLength )"
                          ,"B-Spline object cache malformed. Starting segment length.");
     }
-    uVar3 = param_1->lastEvN;
-    fVar2 = fVar4 * param_1->totalLength;
-    fVar6 = (param_1->lastEvT).v[1];
+    uVar3 = bSpline->lastEvN;
+    fVar2 = fVar4 * bSpline->totalLength;
+    fVar6 = (bSpline->lastEvT).v[1];
     while( true ) {
-      if (param_1->ncurves <= uVar3) {
+      if (bSpline->ncurves <= uVar3) {
         return false;
       }
-      fVar1 = param_1->bcurveLengths[uVar3] + fVar6;
+      fVar1 = bSpline->bcurveLengths[uVar3] + fVar6;
       if ((fVar6 <= fVar2) && (fVar2 <= fVar1)) break;
       uVar3 = uVar3 + 1;
       fVar6 = fVar1;
     }
-    if (0.001 < param_1->bcurveLengths[uVar3]) {
-      fVar5 = I_fclamp((fVar2 - fVar6) / param_1->bcurveLengths[uVar3],fVar5,1.0);
-      *param_4 = fVar5;
-      *param_3 = uVar3;
-      param_1->lastEvN = uVar3;
-      (param_1->lastEvT).v[0] = fVar4;
-      (param_1->lastEvT).v[1] = fVar6;
+    if (0.001 < bSpline->bcurveLengths[uVar3]) {
+      fVar5 = I_fclamp((fVar2 - fVar6) / bSpline->bcurveLengths[uVar3],fVar5,1.0);
+      *outTRelative = fVar5;
+      *outCurveNdx = uVar3;
+      bSpline->lastEvN = uVar3;
+      (bSpline->lastEvT).v[0] = fVar4;
+      (bSpline->lastEvT).v[1] = fVar6;
       return true;
     }
                     /* WARNING: Subroutine does not return */
@@ -1511,7 +1518,7 @@ BG_BSpline_FindBezierCurve
 // 14030E360  BG_BSpline_RelaxedCBezier_Evaluate  (bgame/bg_splinetracer.cpp:794)
 
 void __cdecl
-BG_BSpline_RelaxedCBezier_Evaluate(BSplineRelaxedCBezier *param_1,float param_2,vec3_t *param_3)
+BG_BSpline_RelaxedCBezier_Evaluate(BSplineRelaxedCBezier *bSpline,float t,vec3_t *outPos)
 
 {
   bool bVar1;
@@ -1520,19 +1527,19 @@ BG_BSpline_RelaxedCBezier_Evaluate(BSplineRelaxedCBezier *param_1,float param_2,
   
   local_res20[0] = 0;
   local_18[0] = 0.0;
-  bVar1 = BG_BSpline_FindBezierCurve(param_1,param_2,local_res20,local_18);
+  bVar1 = BG_BSpline_FindBezierCurve(bSpline,t,local_res20,local_18);
   if (!bVar1) {
-    param_3->v[0] = param_1->bcurves[0].p0.v[0];
-    param_3->v[1] = param_1->bcurves[0].p0.v[1];
-    param_3->v[2] = param_1->bcurves[0].p0.v[2];
+    outPos->v[0] = bSpline->bcurves[0].p0.v[0];
+    outPos->v[1] = bSpline->bcurves[0].p0.v[1];
+    outPos->v[2] = bSpline->bcurves[0].p0.v[2];
     return;
   }
-  if (param_1->ncurves <= local_res20[0]) {
+  if (bSpline->ncurves <= local_res20[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",800,
                        ASSERT_TYPE_ASSERT,"(curveNdx < bSpline->ncurves)","%s");
   }
-  BG_Bezier_Evaluate(param_1->bcurves + local_res20[0],local_18[0],param_3);
+  BG_Bezier_Evaluate(bSpline->bcurves + local_res20[0],local_18[0],outPos);
   return;
 }
 
@@ -1543,8 +1550,7 @@ BG_BSpline_RelaxedCBezier_Evaluate(BSplineRelaxedCBezier *param_1,float param_2,
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 float __cdecl
-BG_BSpline_RelaxedCBezier_DeltaTByArcLength
-          (BSplineRelaxedCBezier *param_1,float param_2,float param_3)
+BG_BSpline_RelaxedCBezier_DeltaTByArcLength(BSplineRelaxedCBezier *bSpline,float t,float dS)
 
 {
   float fVar1;
@@ -1558,13 +1564,13 @@ BG_BSpline_RelaxedCBezier_DeltaTByArcLength
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
   local_48 = 0;
   local_44 = 0.0;
-  bVar2 = BG_BSpline_FindBezierCurve(param_1,param_2,&local_48,&local_44);
+  bVar2 = BG_BSpline_FindBezierCurve(bSpline,t,&local_48,&local_44);
   if (bVar2) {
-    BG_Bezier_EvaluateDerivative(param_1->bcurves + local_48,local_44,&local_40);
+    BG_Bezier_EvaluateDerivative(bSpline->bcurves + local_48,local_44,&local_40);
     fVar1 = local_40.v[0] * local_40.v[0] + local_40.v[1] * local_40.v[1] +
             local_40.v[2] * local_40.v[2];
     if (0.001 < fVar1) {
-      return param_3 / SQRT(fVar1);
+      return dS / SQRT(fVar1);
     }
   }
   return 0.0;
@@ -1573,7 +1579,7 @@ BG_BSpline_RelaxedCBezier_DeltaTByArcLength
 
 // 14030AE50  BG_BSpline_BuildPassThru  (bgame/bg_splinetracer.cpp:844)
 
-void __cdecl BG_BSpline_BuildPassThru(BSplineBuildCache *param_1,vec3_t *param_2,int param_3)
+void __cdecl BG_BSpline_BuildPassThru(BSplineBuildCache *bcache,vec3_t *points,int numPoints)
 
 {
   float *pfVar1;
@@ -1589,39 +1595,39 @@ void __cdecl BG_BSpline_BuildPassThru(BSplineBuildCache *param_1,vec3_t *param_2
   int iVar11;
   int iVar12;
   vec3_t *pvVar13;
-  int iVar14;
-  float fVar15;
+  int rows;
+  float fVar14;
   
-  iVar14 = param_3 + -2;
-  param_1->relaxedCubicSplineSolution[0].v[0] = param_2->v[0];
-  param_1->relaxedCubicSplineSolution[0].v[1] = param_2->v[1];
-  param_1->relaxedCubicSplineSolution[0].v[2] = param_2->v[2];
-  lVar4 = (longlong)param_3;
+  rows = numPoints + -2;
+  bcache->relaxedCubicSplineSolution[0].v[0] = points->v[0];
+  bcache->relaxedCubicSplineSolution[0].v[1] = points->v[1];
+  bcache->relaxedCubicSplineSolution[0].v[2] = points->v[2];
+  lVar4 = (longlong)numPoints;
   uVar6 = 0;
-  pvVar13 = param_1->relaxedCubicSplineSolution + 1;
-  fVar15 = 6.0;
-  pfVar1 = param_2->v + lVar4 * 3 + -3;
-  param_1->relaxedCubicSplineSolution[lVar4 + -1]._s_1.x = *pfVar1;
-  *(float *)((longlong)param_1->relaxedCubicSplineSolution + lVar4 * 0xc + -8) = pfVar1[1];
-  *(float *)((longlong)param_1->relaxedCubicSplineSolution + lVar4 * 0xc + -4) = pfVar1[2];
+  pvVar13 = bcache->relaxedCubicSplineSolution + 1;
+  fVar14 = 6.0;
+  pfVar1 = points->v + lVar4 * 3 + -3;
+  bcache->relaxedCubicSplineSolution[lVar4 + -1]._s_1.x = *pfVar1;
+  *(float *)((longlong)bcache->relaxedCubicSplineSolution + lVar4 * 0xc + -8) = pfVar1[1];
+  *(float *)((longlong)bcache->relaxedCubicSplineSolution + lVar4 * 0xc + -4) = pfVar1[2];
   do {
-    iVar2 = param_3 + -1;
-    memset(param_1,0,(longlong)iVar14 * (longlong)iVar14 * 4);
-    if (0 < iVar14) {
-      pBVar5 = param_1;
+    iVar2 = numPoints + -1;
+    memset(bcache,0,(longlong)rows * (longlong)rows * 4);
+    if (0 < rows) {
+      pBVar5 = bcache;
       iVar3 = 0;
       iVar11 = iVar2;
       do {
         iVar12 = iVar3 + 1;
         pBVar5->relaxedCubicSplineMatrix[0] = 4.0;
-        if (iVar12 < iVar14) {
+        if (iVar12 < rows) {
           pBVar5->relaxedCubicSplineMatrix[1] = 1.0;
-          param_1->relaxedCubicSplineMatrix[iVar11 + iVar3] = 1.0;
+          bcache->relaxedCubicSplineMatrix[iVar11 + iVar3] = 1.0;
         }
         iVar11 = iVar11 + iVar2;
-        pBVar5 = (BSplineBuildCache *)(pBVar5->relaxedCubicSplineMatrix + param_3);
+        pBVar5 = (BSplineBuildCache *)(pBVar5->relaxedCubicSplineMatrix + numPoints);
         iVar3 = iVar12;
-      } while (iVar12 < iVar14);
+      } while (iVar12 < rows);
     }
     if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -1630,9 +1636,9 @@ void __cdecl BG_BSpline_BuildPassThru(BSplineBuildCache *param_1,vec3_t *param_2
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    param_1->relaxedCubicSplineMatrix[lVar4 + -2] =
-         fVar15 * *(float *)((longlong)param_2 + (-0x348 - (longlong)param_1) + (longlong)pvVar13) -
-         *(float *)((longlong)param_2 + (-0x354 - (longlong)param_1) + (longlong)pvVar13);
+    bcache->relaxedCubicSplineMatrix[lVar4 + -2] =
+         fVar14 * *(float *)((longlong)points + (-0x348 - (longlong)bcache) + (longlong)pvVar13) -
+         *(float *)((longlong)points + (-0x354 - (longlong)bcache) + (longlong)pvVar13);
     if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
@@ -1640,14 +1646,15 @@ void __cdecl BG_BSpline_BuildPassThru(BSplineBuildCache *param_1,vec3_t *param_2
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    param_1->relaxedCubicSplineMatrix[(longlong)((param_3 + -3) * (param_3 + -1) + param_3) + -2] =
-         fVar15 * *(float *)((longlong)param_2 + ((lVar4 * 3 + -6) * 4 - (longlong)param_1) + -0x354
-                            + (longlong)pvVar13) -
-         *(float *)((longlong)pfVar1 + (-0x354 - (longlong)param_1) + (longlong)pvVar13);
-    if (1 < param_3 + -3) {
-      pfVar10 = (float *)((longlong)param_2 + (-0x33c - (longlong)param_1) + (longlong)pvVar13);
-      uVar7 = (ulonglong)(param_3 - 4);
-      pfVar8 = param_1->relaxedCubicSplineMatrix + (iVar2 + iVar14);
+    bcache->relaxedCubicSplineMatrix
+    [(longlong)((numPoints + -3) * (numPoints + -1) + numPoints) + -2] =
+         fVar14 * *(float *)((longlong)points + ((lVar4 * 3 + -6) * 4 - (longlong)bcache) + -0x354 +
+                            (longlong)pvVar13) -
+         *(float *)((longlong)pfVar1 + (-0x354 - (longlong)bcache) + (longlong)pvVar13);
+    if (1 < numPoints + -3) {
+      pfVar10 = (float *)((longlong)points + (-0x33c - (longlong)bcache) + (longlong)pvVar13);
+      uVar7 = (ulonglong)(numPoints - 4);
+      pfVar8 = bcache->relaxedCubicSplineMatrix + (iVar2 + rows);
       do {
         if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -1656,19 +1663,19 @@ void __cdecl BG_BSpline_BuildPassThru(BSplineBuildCache *param_1,vec3_t *param_2
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        *pfVar8 = fVar15 * *pfVar10;
-        pfVar8 = pfVar8 + (longlong)iVar14 + 1;
+        *pfVar8 = fVar14 * *pfVar10;
+        pfVar8 = pfVar8 + (longlong)rows + 1;
         pfVar10 = pfVar10 + 3;
         uVar7 = uVar7 - 1;
       } while (uVar7 != 0);
     }
-    pfVar8 = param_1->relaxedCubicSplineCoordinateSolution;
-    iVar2 = GaussElim_Forward(param_1->relaxedCubicSplineMatrix,iVar14);
+    pfVar8 = bcache->relaxedCubicSplineCoordinateSolution;
+    iVar2 = GaussElim_Forward(bcache->relaxedCubicSplineMatrix,rows);
     if (iVar2 == -1) {
-      GaussElim_Backward(param_1->relaxedCubicSplineMatrix,iVar14,pfVar8);
+      GaussElim_Backward(bcache->relaxedCubicSplineMatrix,rows,pfVar8);
     }
-    if (1 < param_3 + -1) {
-      uVar7 = (ulonglong)(param_3 - 2);
+    if (1 < numPoints + -1) {
+      uVar7 = (ulonglong)(numPoints - 2);
       pvVar9 = pvVar13;
       do {
         if (2 < uVar6) {
@@ -1693,7 +1700,7 @@ void __cdecl BG_BSpline_BuildPassThru(BSplineBuildCache *param_1,vec3_t *param_2
 
 // 14030B360  BG_BSpline_BuildPassThru_Looped  (bgame/bg_splinetracer.cpp:885)
 
-void __cdecl BG_BSpline_BuildPassThru_Looped(BSplineBuildCache *param_1,vec3_t *param_2,int param_3)
+void __cdecl BG_BSpline_BuildPassThru_Looped(BSplineBuildCache *bcache,vec3_t *points,int numPoints)
 
 {
   float fVar1;
@@ -1702,102 +1709,102 @@ void __cdecl BG_BSpline_BuildPassThru_Looped(BSplineBuildCache *param_1,vec3_t *
   int iVar4;
   BSplineBuildCache *pBVar5;
   ulonglong uVar6;
-  float *pfVar7;
-  uint uVar8;
-  longlong lVar9;
-  ulonglong uVar10;
+  float *sol;
+  uint uVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  vec3_t *pvVar10;
   vec3_t *pvVar11;
-  vec3_t *pvVar12;
-  float *pfVar13;
+  float *pfVar12;
+  int iVar13;
   int iVar14;
   int iVar15;
-  int iVar16;
-  ulonglong uVar17;
-  float fVar18;
+  ulonglong uVar16;
+  float fVar17;
   
-  uVar17 = (ulonglong)param_3;
-  uVar8 = 0;
-  fVar18 = 6.0;
-  iVar16 = param_3 + 1;
-  iVar2 = (param_3 + -1) * iVar16;
-  pvVar11 = param_2;
-  uVar6 = uVar17;
+  uVar16 = (ulonglong)numPoints;
+  uVar7 = 0;
+  fVar17 = 6.0;
+  iVar15 = numPoints + 1;
+  iVar2 = (numPoints + -1) * iVar15;
+  pvVar10 = points;
+  uVar6 = uVar16;
   do {
-    memset(param_1,0,uVar17 * uVar17 * 4);
+    memset(bcache,0,uVar16 * uVar16 * 4);
     iVar3 = (int)uVar6;
     if (0 < iVar3) {
-      pBVar5 = param_1;
+      pBVar5 = bcache;
       iVar4 = 0;
-      iVar15 = iVar16;
+      iVar14 = iVar15;
       do {
-        iVar14 = iVar4 + 1;
+        iVar13 = iVar4 + 1;
         pBVar5->relaxedCubicSplineMatrix[0] = 4.0;
-        if (iVar14 < iVar3) {
+        if (iVar13 < iVar3) {
           pBVar5->relaxedCubicSplineMatrix[1] = 1.0;
-          param_1->relaxedCubicSplineMatrix[iVar15 + iVar4] = 1.0;
+          bcache->relaxedCubicSplineMatrix[iVar14 + iVar4] = 1.0;
         }
-        iVar15 = iVar15 + iVar16;
-        pBVar5 = (BSplineBuildCache *)(pBVar5->relaxedCubicSplineMatrix + (iVar16 + 1));
-        iVar4 = iVar14;
-      } while (iVar14 < iVar3);
+        iVar14 = iVar14 + iVar15;
+        pBVar5 = (BSplineBuildCache *)(pBVar5->relaxedCubicSplineMatrix + (iVar15 + 1));
+        iVar4 = iVar13;
+      } while (iVar13 < iVar3);
     }
-    lVar9 = 0;
-    param_1->relaxedCubicSplineMatrix[uVar17 - 1] = 1.0;
-    param_1->relaxedCubicSplineMatrix[iVar2] = 1.0;
-    if (0 < (longlong)uVar17) {
+    lVar8 = 0;
+    bcache->relaxedCubicSplineMatrix[uVar16 - 1] = 1.0;
+    bcache->relaxedCubicSplineMatrix[iVar2] = 1.0;
+    if (0 < (longlong)uVar16) {
       uVar6 = uVar6 & 0xffffffff;
-      pvVar12 = pvVar11;
+      pvVar11 = pvVar10;
       do {
-        if (2 < uVar8) {
+        if (2 < uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        fVar1 = pvVar12->v[0];
+        fVar1 = pvVar11->v[0];
         iVar3 = (int)uVar6;
-        lVar9 = lVar9 + 1;
-        uVar6 = (ulonglong)(uint)(iVar3 + iVar16);
-        pvVar12 = pvVar12 + 1;
-        param_1->relaxedCubicSplineMatrix[iVar3] = fVar18 * fVar1;
-      } while (lVar9 < (longlong)uVar17);
-      uVar6 = (ulonglong)(uint)param_3;
+        lVar8 = lVar8 + 1;
+        uVar6 = (ulonglong)(uint)(iVar3 + iVar15);
+        pvVar11 = pvVar11 + 1;
+        bcache->relaxedCubicSplineMatrix[iVar3] = fVar17 * fVar1;
+      } while (lVar8 < (longlong)uVar16);
+      uVar6 = (ulonglong)(uint)numPoints;
     }
-    iVar15 = (int)uVar6;
-    pfVar7 = param_1->relaxedCubicSplineCoordinateSolution;
-    iVar3 = GaussElim_Forward(param_1->relaxedCubicSplineMatrix,iVar15);
+    iVar14 = (int)uVar6;
+    sol = bcache->relaxedCubicSplineCoordinateSolution;
+    iVar3 = GaussElim_Forward(bcache->relaxedCubicSplineMatrix,iVar14);
     if (iVar3 == -1) {
-      GaussElim_Backward(param_1->relaxedCubicSplineMatrix,iVar15,pfVar7);
+      GaussElim_Backward(bcache->relaxedCubicSplineMatrix,iVar14,sol);
     }
-    if (0 < (longlong)uVar17) {
-      pfVar13 = (float *)((longlong)param_1 + (0x348 - (longlong)param_2) + (longlong)pvVar11);
-      uVar10 = uVar17;
+    if (0 < (longlong)uVar16) {
+      pfVar12 = (float *)((longlong)bcache + (0x348 - (longlong)points) + (longlong)pvVar10);
+      uVar9 = uVar16;
       do {
-        if (2 < uVar8) {
+        if (2 < uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        *pfVar13 = *pfVar7;
-        pfVar13 = pfVar13 + 3;
-        pfVar7 = pfVar7 + 1;
-        uVar10 = uVar10 - 1;
-      } while (uVar10 != 0);
-      iVar16 = iVar15 + 1;
+        *pfVar12 = *sol;
+        pfVar12 = pfVar12 + 3;
+        sol = sol + 1;
+        uVar9 = uVar9 - 1;
+      } while (uVar9 != 0);
+      iVar15 = iVar14 + 1;
     }
-    pvVar11 = (vec3_t *)(pvVar11->v + 1);
-    uVar8 = uVar8 + 1;
-  } while ((int)uVar8 < 3);
+    pvVar10 = (vec3_t *)(pvVar10->v + 1);
+    uVar7 = uVar7 + 1;
+  } while ((int)uVar7 < 3);
   return;
 }
 
 
 // 140311BA0  GaussElim_Forward  (bgame/bg_splinetracer.cpp:942)
 
-int __cdecl GaussElim_Forward(float *param_1,int param_2)
+int __cdecl GaussElim_Forward(float *mat,int rows)
 
 {
   undefined1 auVar1 [16];
@@ -1824,53 +1831,53 @@ int __cdecl GaussElim_Forward(float *param_1,int param_2)
   undefined1 auVar22 [64];
   int local_res18;
   
-  if (param_1 == (float *)0x0) {
+  if (mat == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x3af,
                        ASSERT_TYPE_ASSERT,"( mat )","null matrix pointer");
   }
-  if (param_2 < 1) {
+  if (rows < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x3b0,
                        ASSERT_TYPE_ASSERT,"( rows >= 1 )","invalid number of equations");
   }
-  iVar17 = param_2 + 1;
-  if (0 < param_2) {
+  iVar17 = rows + 1;
+  if (0 < rows) {
     local_res18 = 0;
     iVar10 = 0;
-    iVar3 = param_2;
+    iVar3 = rows;
     do {
-      iVar20 = param_2 + 1;
+      iVar20 = rows + 1;
       iVar3 = iVar3 + -1;
       iVar18 = iVar10 + 1;
-      auVar22 = ZEXT464((uint)ABS(param_1[local_res18]));
+      auVar22 = ZEXT464((uint)ABS(mat[local_res18]));
       iVar9 = iVar10;
-      if (iVar18 < param_2) {
+      if (iVar18 < rows) {
         iVar12 = iVar18;
         if (3 < iVar3) {
           do {
-            fVar21 = ABS(param_1[iVar12 * iVar20 + iVar10]);
+            fVar21 = ABS(mat[iVar12 * iVar20 + iVar10]);
             auVar1 = vcmpss_avx(auVar22._0_16_,ZEXT416((uint)fVar21),1);
             iVar5 = iVar12;
             if (fVar21 <= auVar22._0_4_) {
               iVar5 = iVar9;
             }
             auVar1 = vblendvps_avx(auVar22._0_16_,ZEXT416((uint)fVar21),auVar1);
-            fVar21 = ABS(param_1[(iVar12 + 1) * iVar20 + iVar10]);
+            fVar21 = ABS(mat[(iVar12 + 1) * iVar20 + iVar10]);
             auVar2 = vcmpss_avx(auVar1,ZEXT416((uint)fVar21),1);
             iVar9 = iVar12 + 1;
             if (fVar21 <= auVar1._0_4_) {
               iVar9 = iVar5;
             }
             auVar1 = vblendvps_avx(auVar1,ZEXT416((uint)fVar21),auVar2);
-            fVar21 = ABS(param_1[(iVar12 + 2) * iVar20 + iVar10]);
+            fVar21 = ABS(mat[(iVar12 + 2) * iVar20 + iVar10]);
             auVar2 = vcmpss_avx(auVar1,ZEXT416((uint)fVar21),1);
             iVar5 = iVar12 + 2;
             if (fVar21 <= auVar1._0_4_) {
               iVar5 = iVar9;
             }
             auVar1 = vblendvps_avx(auVar1,ZEXT416((uint)fVar21),auVar2);
-            fVar21 = ABS(param_1[(iVar12 + 3) * iVar20 + iVar10]);
+            fVar21 = ABS(mat[(iVar12 + 3) * iVar20 + iVar10]);
             auVar2 = vcmpss_avx(auVar1,ZEXT416((uint)fVar21),1);
             iVar9 = iVar12 + 3;
             if (fVar21 <= auVar1._0_4_) {
@@ -1879,10 +1886,10 @@ int __cdecl GaussElim_Forward(float *param_1,int param_2)
             iVar12 = iVar12 + 4;
             auVar1 = vblendvps_avx(auVar1,ZEXT416((uint)fVar21),auVar2);
             auVar22 = ZEXT464(auVar1._0_4_);
-          } while (iVar12 < param_2 + -3);
+          } while (iVar12 < rows + -3);
         }
-        while (iVar12 < param_2) {
-          fVar21 = ABS(param_1[iVar12 * iVar20 + iVar10]);
+        while (iVar12 < rows) {
+          fVar21 = ABS(mat[iVar12 * iVar20 + iVar10]);
           auVar1 = vcmpss_avx(auVar22._0_16_,ZEXT416((uint)fVar21),1);
           iVar5 = iVar12;
           if (fVar21 <= auVar22._0_4_) {
@@ -1898,24 +1905,24 @@ int __cdecl GaussElim_Forward(float *param_1,int param_2)
         return iVar10;
       }
       if (iVar9 != iVar10) {
-        if (param_1 == (float *)0x0) {
+        if (mat == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",
                              0x399,ASSERT_TYPE_ASSERT,"( mat )","null matrix pointer");
         }
-        if (param_2 < 1) {
+        if (rows < 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",
                              0x39a,ASSERT_TYPE_ASSERT,"( rows >= 1 )","invalid number of equations")
           ;
         }
-        if ((param_2 <= iVar9) || (iVar9 < 0)) {
+        if ((rows <= iVar9) || (iVar9 < 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",
                              0x39b,ASSERT_TYPE_ASSERT,"( rowA < rows && rowA >= 0 )",
                              "invalid rowA index");
         }
-        if ((param_2 <= iVar10) || (iVar10 < 0)) {
+        if ((rows <= iVar10) || (iVar10 < 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",
                              0x39c,ASSERT_TYPE_ASSERT,"( rowB < rows && rowB >= 0 )",
@@ -1924,7 +1931,7 @@ int __cdecl GaussElim_Forward(float *param_1,int param_2)
         lVar14 = (longlong)iVar20;
         lVar16 = 0;
         if (3 < lVar14) {
-          pfVar8 = param_1 + (longlong)(iVar20 * iVar10) + 1;
+          pfVar8 = mat + (longlong)(iVar20 * iVar10) + 1;
           lVar13 = (longlong)(iVar20 * iVar9) - (longlong)(iVar20 * iVar10);
           lVar6 = (lVar14 - 4U >> 2) + 1;
           lVar16 = lVar6 * 4;
@@ -1946,7 +1953,7 @@ int __cdecl GaussElim_Forward(float *param_1,int param_2)
           } while (lVar6 != 0);
         }
         if (lVar16 < lVar14) {
-          pfVar8 = param_1 + iVar20 * iVar10 + lVar16;
+          pfVar8 = mat + iVar20 * iVar10 + lVar16;
           lVar6 = (longlong)(iVar20 * iVar9) - (longlong)(iVar20 * iVar10);
           lVar14 = lVar14 - lVar16;
           do {
@@ -1958,16 +1965,16 @@ int __cdecl GaussElim_Forward(float *param_1,int param_2)
           } while (lVar14 != 0);
         }
       }
-      if (iVar18 < param_2) {
+      if (iVar18 < rows) {
         lVar6 = (longlong)iVar17;
         lVar13 = (longlong)iVar20;
         lVar16 = (longlong)iVar10 + 1;
-        pfVar8 = param_1 + (iVar17 + iVar10);
-        pfVar11 = param_1 + lVar16 + lVar6 + 1;
-        uVar19 = (ulonglong)(uint)(param_2 - iVar18);
+        pfVar8 = mat + (iVar17 + iVar10);
+        pfVar11 = mat + lVar16 + lVar6 + 1;
+        uVar19 = (ulonglong)(uint)(rows - iVar18);
         lVar14 = ((iVar17 - iVar20) - lVar6) * 4 + 4;
         do {
-          fVar21 = *pfVar8 / param_1[local_res18];
+          fVar21 = *pfVar8 / mat[local_res18];
           *pfVar8 = 0.0;
           if (lVar16 < lVar13) {
             lVar15 = lVar16;
@@ -1986,7 +1993,7 @@ int __cdecl GaussElim_Forward(float *param_1,int param_2)
             }
             if (lVar15 < lVar13) {
               lVar7 = lVar13 - lVar15;
-              pfVar4 = param_1 + lVar6 + lVar15;
+              pfVar4 = mat + lVar6 + lVar15;
               do {
                 *pfVar4 = *pfVar4 - fVar21 * *(float *)(lVar14 + -4 + (longlong)pfVar4);
                 lVar7 = lVar7 + -1;
@@ -2001,10 +2008,10 @@ int __cdecl GaussElim_Forward(float *param_1,int param_2)
           uVar19 = uVar19 - 1;
         } while (uVar19 != 0);
       }
-      local_res18 = local_res18 + param_2 + 2;
-      iVar17 = iVar17 + param_2 + 1;
+      local_res18 = local_res18 + rows + 2;
+      iVar17 = iVar17 + rows + 1;
       iVar10 = iVar18;
-    } while (iVar18 < param_2);
+    } while (iVar18 < rows);
   }
   return -1;
 }
@@ -2012,7 +2019,7 @@ int __cdecl GaussElim_Forward(float *param_1,int param_2)
 
 // 140311750  GaussElim_Backward  (bgame/bg_splinetracer.cpp:995)
 
-void __cdecl GaussElim_Backward(float *param_1,int param_2,float *param_3)
+void __cdecl GaussElim_Backward(float *mat,int rows,float *sol)
 
 {
   float *pfVar1;
@@ -2035,32 +2042,32 @@ void __cdecl GaussElim_Backward(float *param_1,int param_2,float *param_3)
   longlong lVar18;
   float fVar19;
   
-  lVar12 = (longlong)param_2;
-  if (param_1 == (float *)0x0) {
+  lVar12 = (longlong)rows;
+  if (mat == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x3e4,
                        ASSERT_TYPE_ASSERT,"( mat )","null matrix pointer");
   }
-  if (0 < param_2) {
-    if (param_3 == (float *)0x0) {
+  if (0 < rows) {
+    if (sol == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x3e6,
                          ASSERT_TYPE_ASSERT,"( sol )","null solutions array");
     }
-    iVar17 = param_2 + -1;
-    uVar8 = param_2 + 1;
+    iVar17 = rows + -1;
+    uVar8 = rows + 1;
     if (-1 < iVar17) {
-      lVar15 = (longlong)~param_2;
+      lVar15 = (longlong)~rows;
       lVar6 = (longlong)iVar17;
       lVar14 = (longlong)(int)(iVar17 * uVar8);
       lVar11 = lVar6 + 1;
-      pfVar9 = param_3 + lVar6;
+      pfVar9 = sol + lVar6;
       lVar6 = (lVar12 - lVar6) + -1;
-      pfVar16 = param_1 + (param_2 + 2) * iVar17;
-      lVar10 = (lVar14 * 4 - (longlong)param_3) + (longlong)param_1;
-      lVar18 = (longlong)param_3 + (lVar14 * -4 - (longlong)param_1);
-      lVar13 = ((3 - lVar14) * 4 - (longlong)param_1) + (longlong)param_3;
-      pfVar3 = param_1 + (longlong)(int)(param_2 * uVar8) + -1;
+      pfVar16 = mat + (rows + 2) * iVar17;
+      lVar10 = (lVar14 * 4 - (longlong)sol) + (longlong)mat;
+      lVar18 = (longlong)sol + (lVar14 * -4 - (longlong)mat);
+      lVar13 = ((3 - lVar14) * 4 - (longlong)mat) + (longlong)sol;
+      pfVar3 = mat + (longlong)(int)(rows * uVar8) + -1;
       do {
         fVar19 = *pfVar3;
         *pfVar9 = fVar19;
@@ -2069,7 +2076,7 @@ void __cdecl GaussElim_Backward(float *param_1,int param_2,float *param_3)
           if (3 < lVar6) {
             lVar4 = ((lVar12 - lVar11) - 4U >> 2) + 1;
             lVar7 = lVar11 + lVar4 * 4;
-            pfVar5 = param_1 + lVar14 + lVar11;
+            pfVar5 = mat + lVar14 + lVar11;
             do {
               fVar19 = fVar19 - *(float *)((longlong)pfVar5 + lVar18) * *pfVar5;
               *pfVar9 = fVar19;
@@ -2084,7 +2091,7 @@ void __cdecl GaussElim_Backward(float *param_1,int param_2,float *param_3)
             } while (lVar4 != 0);
           }
           if (lVar7 < lVar12) {
-            pfVar5 = param_3 + lVar7;
+            pfVar5 = sol + lVar7;
             lVar7 = lVar12 - lVar7;
             do {
               pfVar1 = (float *)((longlong)pfVar5 + lVar10);
@@ -2148,20 +2155,21 @@ BSplineCatmullRom * __thiscall BSplineCatmullRom::BSplineCatmullRom(BSplineCatmu
 
 void __cdecl
 BG_BSpline_CatmullRom_Build
-          (vec4_t *param_1,uint param_2,float param_3,float param_4,uint param_5,
-          Parametrization param_6,bool param_7,BSplineCatmullRom *param_8)
+          (vec4_t *pointTimes,uint numPoints,float tau,float alpha,uint calcLength,
+          Parametrization param,bool looped,BSplineCatmullRom *outSpline)
 
 {
   vec4_t *pvVar1;
-  undefined8 uVar2;
-  uint uVar3;
+  undefined8 spline;
+  uint uVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
+  vec4_t *pvVar7;
   vec4_t *pvVar8;
   vec4_t *pvVar9;
-  vec4_t *pvVar10;
+  float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
@@ -2169,10 +2177,9 @@ BG_BSpline_CatmullRom_Build
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
   undefined1 in_ZMM10 [64];
   float _Y;
-  float fVar19;
+  float fVar18;
   undefined1 auStackY_178 [32];
   uint local_138;
   longlong local_120;
@@ -2186,289 +2193,289 @@ BG_BSpline_CatmullRom_Build
   undefined1 local_78 [16];
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_108._0_8_ = param_8;
-  if (param_1 == (vec4_t *)0x0) {
+  local_108._0_8_ = outSpline;
+  if (pointTimes == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x45b,
                        ASSERT_TYPE_ASSERT,"( pointTimes )","Invalid pointTimes ptr");
   }
-  if (param_2 < 4) {
+  if (numPoints < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x45c,
                        ASSERT_TYPE_ASSERT,"( numPoints >= 4 )","Need at least 4 points, %d passed");
   }
-  if (0x1f < param_2) {
+  if (0x1f < numPoints) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x45d,
                        ASSERT_TYPE_ASSERT,"( numPoints < 32 )","Maximum %d allowed, %d passed");
   }
-  if ((param_3 <= 0.0) || (1.0 < param_3)) {
+  if ((tau <= 0.0) || (1.0 < tau)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x45e,
                        ASSERT_TYPE_ASSERT,"( tau > 0.0f && tau <= 1.0f )",
                        "Tension (tau) must be (0..1]");
   }
-  if (param_8 == (BSplineCatmullRom *)0x0) {
+  if (outSpline == (BSplineCatmullRom *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x45f,
                        ASSERT_TYPE_ASSERT,"( outSpline )","Invalid outSpline ptr");
   }
-  if ((param_6 == CENTRIPETAL) && ((param_4 < 0.0 || (1.0 < param_4)))) {
+  if ((param == CENTRIPETAL) && ((alpha < 0.0 || (1.0 < alpha)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x460,
                        ASSERT_TYPE_ASSERT,
                        "( param != BSplineCatmullRom::CENTRIPETAL || (alpha >= 0.0f && alpha <= 1.0f) )"
                        ,"Alpha must be [0..1]");
   }
-  local_f8.v[0] = (param_1->v[0] - param_1[1].v[0]) + param_1->v[0];
-  uVar6 = (ulonglong)(param_2 - 1);
-  local_f8.v[1] = (param_1->v[1] - *(float *)((longlong)param_1 + 0x14)) + param_1->v[1];
-  uVar7 = (ulonglong)(param_2 - 2);
+  local_f8.v[0] = (pointTimes->v[0] - pointTimes[1].v[0]) + pointTimes->v[0];
+  uVar5 = (ulonglong)(numPoints - 1);
+  local_f8.v[1] = (pointTimes->v[1] - *(float *)((longlong)pointTimes + 0x14)) + pointTimes->v[1];
+  uVar6 = (ulonglong)(numPoints - 2);
   local_138 = 0;
-  local_f8.v[2] = (param_1->v[2] - *(float *)((longlong)param_1 + 0x18)) + param_1->v[2];
-  local_118 = param_1[uVar6].v[0];
-  fVar12 = local_118 - param_1[uVar7].v[0];
-  fStack_114 = *(float *)((longlong)param_1 + uVar6 * 0x10 + 4);
-  fVar13 = fStack_114 - *(float *)(uVar7 * 0x10 + 4 + (longlong)param_1);
-  fVar15 = *(float *)((longlong)param_1 + uVar6 * 0x10 + 8);
-  fVar17 = fVar15 - *(float *)(uVar7 * 0x10 + 8 + (longlong)param_1);
-  param_8->parametrization = param_6;
-  param_8->numPoints = param_2;
-  param_8->totalLength = -1.0;
-  param_8->totalDuration = 0.0;
-  param_8->builtLooped = param_7;
-  local_118 = fVar12 + local_118;
-  fStack_114 = fVar13 + fStack_114;
-  local_110 = fVar17 + fVar15;
-  local_e8.v[0] = local_118 + fVar12;
-  local_e8.v[1] = fStack_114 + fVar13;
-  local_e8.v[2] = (float)local_110 + fVar17;
-  param_8->tau = param_3;
-  fVar15 = 0.0;
-  if (param_2 != 0) {
+  local_f8.v[2] = (pointTimes->v[2] - *(float *)((longlong)pointTimes + 0x18)) + pointTimes->v[2];
+  local_118 = pointTimes[uVar5].v[0];
+  fVar11 = local_118 - pointTimes[uVar6].v[0];
+  fStack_114 = *(float *)((longlong)pointTimes + uVar5 * 0x10 + 4);
+  fVar12 = fStack_114 - *(float *)(uVar6 * 0x10 + 4 + (longlong)pointTimes);
+  fVar14 = *(float *)((longlong)pointTimes + uVar5 * 0x10 + 8);
+  fVar16 = fVar14 - *(float *)(uVar6 * 0x10 + 8 + (longlong)pointTimes);
+  outSpline->parametrization = param;
+  outSpline->numPoints = numPoints;
+  outSpline->totalLength = -1.0;
+  outSpline->totalDuration = 0.0;
+  outSpline->builtLooped = looped;
+  local_118 = fVar11 + local_118;
+  fStack_114 = fVar12 + fStack_114;
+  local_110 = fVar16 + fVar14;
+  local_e8.v[0] = local_118 + fVar11;
+  local_e8.v[1] = fStack_114 + fVar12;
+  local_e8.v[2] = (float)local_110 + fVar16;
+  outSpline->tau = tau;
+  fVar14 = 0.0;
+  if (numPoints != 0) {
     local_78 = in_ZMM10._0_16_;
     local_120 = 0;
     do {
-      fVar15 = 1.0;
-      lVar4 = local_120 * 0x34 + local_108._0_8_;
-      pvVar1 = param_1 + local_120;
-      uVar3 = (uint)uVar6;
-      if ((*(float *)((longlong)param_1 + local_120 * 0x10 + 0xc) <= 0.0) &&
-         ((local_138 != uVar3 || (param_7)))) {
+      fVar14 = 1.0;
+      lVar3 = local_120 * 0x34 + local_108._0_8_;
+      pvVar1 = pointTimes + local_120;
+      uVar2 = (uint)uVar5;
+      if ((*(float *)((longlong)pointTimes + local_120 * 0x10 + 0xc) <= 0.0) &&
+         ((local_138 != uVar2 || (looped)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x484,
                            ASSERT_TYPE_ASSERT,
                            "( pointTimes[cndx].w > 0.0f || (cndx == (numPoints-1) && !looped) )",
                            "Point-curve %d has an invalid duration. Must be > 0");
       }
-      if ((local_138 != 0) || (param_7)) {
-        pvVar8 = param_1 + (ulonglong)((param_2 - 1) + local_138) % (ulonglong)param_2;
+      if ((local_138 != 0) || (looped)) {
+        pvVar7 = pointTimes + (ulonglong)((numPoints - 1) + local_138) % (ulonglong)numPoints;
       }
       else {
-        pvVar8 = &local_f8;
+        pvVar7 = &local_f8;
       }
-      if ((param_7) || (local_138 != uVar3)) {
-        pvVar10 = param_1 + (ulonglong)(local_138 + 1) % (ulonglong)param_2;
+      if ((looped) || (local_138 != uVar2)) {
+        pvVar9 = pointTimes + (ulonglong)(local_138 + 1) % (ulonglong)numPoints;
       }
       else {
-        pvVar10 = (vec4_t *)&local_118;
+        pvVar9 = (vec4_t *)&local_118;
       }
-      pvVar9 = param_1 + (ulonglong)(local_138 + 2) % (ulonglong)param_2;
-      if (!param_7) {
-        if (local_138 == (uint)uVar7) {
-          pvVar9 = (vec4_t *)&local_118;
+      pvVar8 = pointTimes + (ulonglong)(local_138 + 2) % (ulonglong)numPoints;
+      if (!looped) {
+        if (local_138 == (uint)uVar6) {
+          pvVar8 = (vec4_t *)&local_118;
         }
         else {
-          pvVar9 = &local_e8;
-          if (local_138 != uVar3) {
-            pvVar9 = param_1 + (ulonglong)(local_138 + 2) % (ulonglong)param_2;
+          pvVar8 = &local_e8;
+          if (local_138 != uVar2) {
+            pvVar8 = pointTimes + (ulonglong)(local_138 + 2) % (ulonglong)numPoints;
           }
         }
       }
-      if (param_6 == UNIFORM) {
-        uVar3 = 0;
+      if (param == UNIFORM) {
+        uVar2 = 0;
         do {
-          lVar5 = (longlong)(int)uVar3;
-          if (2 < uVar3) {
+          lVar4 = (longlong)(int)uVar2;
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)(lVar4 + lVar5 * 4) = pvVar1->v[lVar5];
-          if (2 < uVar3) {
+          *(float *)(lVar3 + lVar4 * 4) = pvVar1->v[lVar4];
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          if (2 < uVar3) {
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)(lVar4 + 0xc + lVar5 * 4) = (pvVar10->v[lVar5] - pvVar8->v[lVar5]) * param_3;
-          if (2 < uVar3) {
+          *(float *)(lVar3 + 0xc + lVar4 * 4) = (pvVar9->v[lVar4] - pvVar7->v[lVar4]) * tau;
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          if (2 < uVar3) {
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)(lVar4 + 0x18 + lVar5 * 4) =
-               (pvVar8->v[lVar5] * 2.0 - pvVar9->v[lVar5]) * param_3 +
-               (param_3 - 3.0) * pvVar1->v[lVar5] + (3.0 - param_3 * 2.0) * pvVar10->v[lVar5];
-          if (2 < uVar3) {
+          *(float *)(lVar3 + 0x18 + lVar4 * 4) =
+               (pvVar7->v[lVar4] * 2.0 - pvVar8->v[lVar4]) * tau + (tau - 3.0) * pvVar1->v[lVar4] +
+               (3.0 - tau * 2.0) * pvVar9->v[lVar4];
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          if (2 < uVar3) {
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          uVar3 = uVar3 + 1;
-          *(float *)(lVar4 + 0x24 + lVar5 * 4) =
-               (pvVar9->v[lVar5] - pvVar8->v[lVar5]) * param_3 + (param_3 - 2.0) * pvVar10->v[lVar5]
-               + (2.0 - param_3) * pvVar1->v[lVar5];
-        } while (uVar3 < 3);
+          uVar2 = uVar2 + 1;
+          *(float *)(lVar3 + 0x24 + lVar4 * 4) =
+               (pvVar8->v[lVar4] - pvVar7->v[lVar4]) * tau + (tau - 2.0) * pvVar9->v[lVar4] +
+               (2.0 - tau) * pvVar1->v[lVar4];
+        } while (uVar2 < 3);
       }
-      else if (param_6 == CENTRIPETAL) {
-        fVar12 = pvVar1->v[1];
-        fVar13 = pvVar1->v[0];
-        fVar17 = pvVar1->v[2];
-        _Y = param_4;
-        fVar19 = param_3;
-        fVar11 = powf(SQRT((fVar12 - pvVar8->v[1]) * (fVar12 - pvVar8->v[1]) +
-                           (fVar13 - pvVar8->v[0]) * (fVar13 - pvVar8->v[0]) +
-                           (fVar17 - pvVar8->v[2]) * (fVar17 - pvVar8->v[2])),param_4);
-        fVar18 = pvVar10->v[0];
-        fVar14 = pvVar10->v[1];
-        fVar16 = pvVar10->v[2];
-        fVar12 = powf(SQRT((fVar14 - fVar12) * (fVar14 - fVar12) +
-                           (fVar18 - fVar13) * (fVar18 - fVar13) +
-                           (fVar16 - fVar17) * (fVar16 - fVar17)),_Y);
-        fVar13 = powf(SQRT((pvVar9->v[1] - fVar14) * (pvVar9->v[1] - fVar14) +
-                           (pvVar9->v[0] - fVar18) * (pvVar9->v[0] - fVar18) +
-                           (pvVar9->v[2] - fVar16) * (pvVar9->v[2] - fVar16)),_Y);
-        uVar3 = 0;
+      else if (param == CENTRIPETAL) {
+        fVar11 = pvVar1->v[1];
+        fVar12 = pvVar1->v[0];
+        fVar16 = pvVar1->v[2];
+        _Y = alpha;
+        fVar18 = tau;
+        fVar10 = powf(SQRT((fVar11 - pvVar7->v[1]) * (fVar11 - pvVar7->v[1]) +
+                           (fVar12 - pvVar7->v[0]) * (fVar12 - pvVar7->v[0]) +
+                           (fVar16 - pvVar7->v[2]) * (fVar16 - pvVar7->v[2])),alpha);
+        fVar17 = pvVar9->v[0];
+        fVar13 = pvVar9->v[1];
+        fVar15 = pvVar9->v[2];
+        fVar11 = powf(SQRT((fVar13 - fVar11) * (fVar13 - fVar11) +
+                           (fVar17 - fVar12) * (fVar17 - fVar12) +
+                           (fVar15 - fVar16) * (fVar15 - fVar16)),_Y);
+        fVar12 = powf(SQRT((pvVar8->v[1] - fVar13) * (pvVar8->v[1] - fVar13) +
+                           (pvVar8->v[0] - fVar17) * (pvVar8->v[0] - fVar17) +
+                           (pvVar8->v[2] - fVar15) * (pvVar8->v[2] - fVar15)),_Y);
+        uVar2 = 0;
         do {
-          lVar5 = (longlong)(int)uVar3;
-          fVar17 = pvVar10->v[lVar5] - pvVar1->v[lVar5];
-          if (2 < uVar3) {
+          lVar4 = (longlong)(int)uVar2;
+          fVar16 = pvVar9->v[lVar4] - pvVar1->v[lVar4];
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar18 = (((pvVar1->v[lVar5] - pvVar8->v[lVar5]) * (fVar15 / fVar11) -
-                    (pvVar10->v[lVar5] - pvVar8->v[lVar5]) / (fVar12 + fVar11)) * fVar12 + fVar17) *
-                   (1.0 - fVar19);
-          if (2 < uVar3) {
+          fVar17 = (((pvVar1->v[lVar4] - pvVar7->v[lVar4]) * (fVar14 / fVar10) -
+                    (pvVar9->v[lVar4] - pvVar7->v[lVar4]) / (fVar11 + fVar10)) * fVar11 + fVar16) *
+                   (1.0 - fVar18);
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar14 = (((pvVar9->v[lVar5] - pvVar10->v[lVar5]) / fVar13 -
-                    (pvVar9->v[lVar5] - pvVar1->v[lVar5]) / (fVar13 + fVar12)) * fVar12 + fVar17) *
-                   (1.0 - fVar19);
-          if (2 < uVar3) {
+          fVar13 = (((pvVar8->v[lVar4] - pvVar9->v[lVar4]) / fVar12 -
+                    (pvVar8->v[lVar4] - pvVar1->v[lVar4]) / (fVar12 + fVar11)) * fVar11 + fVar16) *
+                   (1.0 - fVar18);
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          if (2 < uVar3) {
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)(lVar4 + lVar5 * 4) = pvVar1->v[lVar5];
-          if (2 < uVar3) {
+          *(float *)(lVar3 + lVar4 * 4) = pvVar1->v[lVar4];
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)(lVar4 + 0xc + lVar5 * 4) = fVar18;
-          if (2 < uVar3) {
+          *(float *)(lVar3 + 0xc + lVar4 * 4) = fVar17;
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)(lVar4 + 0x18 + lVar5 * 4) = (fVar17 * 3.0 - fVar18 * 2.0) - fVar14;
-          if (2 < uVar3) {
+          *(float *)(lVar3 + 0x18 + lVar4 * 4) = (fVar16 * 3.0 - fVar17 * 2.0) - fVar13;
+          if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          uVar3 = uVar3 + 1;
-          *(float *)(lVar4 + 0x24 + lVar5 * 4) = (fVar18 - fVar17 * 2.0) + fVar14;
-        } while (uVar3 < 3);
+          uVar2 = uVar2 + 1;
+          *(float *)(lVar3 + 0x24 + lVar4 * 4) = (fVar17 - fVar16 * 2.0) + fVar13;
+        } while (uVar2 < 3);
       }
-      fVar15 = pvVar1->v[3];
+      fVar14 = pvVar1->v[3];
       local_138 = local_138 + 1;
-      uVar6 = (ulonglong)(param_2 - 1);
-      *(float *)(lVar4 + 0x30) = fVar15;
-      fVar15 = fVar15 + *(float *)(local_108._0_8_ + 0x690);
+      uVar5 = (ulonglong)(numPoints - 1);
+      *(float *)(lVar3 + 0x30) = fVar14;
+      fVar14 = fVar14 + *(float *)(local_108._0_8_ + 0x690);
       local_120 = local_120 + 1;
-      uVar7 = (ulonglong)(param_2 - 2);
-      *(float *)(local_108._0_8_ + 0x690) = fVar15;
-    } while (local_138 < param_2);
+      uVar6 = (ulonglong)(numPoints - 2);
+      *(float *)(local_108._0_8_ + 0x690) = fVar14;
+    } while (local_138 < numPoints);
   }
-  uVar2 = local_108._0_8_;
-  fVar12 = 0.0;
-  uVar3 = 0;
-  if (param_5 != 0) {
+  spline = local_108._0_8_;
+  fVar11 = 0.0;
+  uVar2 = 0;
+  if (calcLength != 0) {
     *(float *)(local_108._0_8_ + 0x68c) = 0.0;
-    if ((int)param_5 < 2) {
-      param_5 = 2;
+    if ((int)calcLength < 2) {
+      calcLength = 2;
     }
-    fVar15 = fVar15 / (float)param_5;
-    if (param_5 != 0xffffffff) {
+    fVar14 = fVar14 / (float)calcLength;
+    if (calcLength != 0xffffffff) {
       do {
         BG_BSpline_CatmullRom_Evaluate
-                  ((BSplineCatmullRom *)uVar2,fVar12,&local_108,(vec3_t *)0x0,(uint *)0x0,
+                  ((BSplineCatmullRom *)spline,fVar11,&local_108,(vec3_t *)0x0,(uint *)0x0,
                    (float *)0x0);
-        if (uVar3 != 0) {
-          *(float *)(uVar2 + 0x68c) =
+        if (uVar2 != 0) {
+          *(float *)(spline + 0x68c) =
                SQRT((local_108.v[1] - fStack_114) * (local_108.v[1] - fStack_114) +
                     (local_108.v[0] - local_118) * (local_108.v[0] - local_118) +
                     (local_108.v[2] - (float)local_110) * (local_108.v[2] - (float)local_110)) +
-               *(float *)(uVar2 + 0x68c);
+               *(float *)(spline + 0x68c);
         }
         _local_118 = local_108._0_8_;
         local_110 = local_108.v[2];
-        uVar3 = uVar3 + 1;
-        fVar12 = fVar12 + fVar15;
-      } while (uVar3 < param_5 + 1);
+        uVar2 = uVar2 + 1;
+        fVar11 = fVar11 + fVar14;
+      } while (uVar2 < calcLength + 1);
     }
   }
   return;
@@ -2477,31 +2484,31 @@ BG_BSpline_CatmullRom_Build
 
 // 14030D130  BG_BSpline_CatmullRom_EvalDuration  (bgame/bg_splinetracer.cpp:1224)
 
-float __cdecl BG_BSpline_CatmullRom_EvalDuration(BSplineCatmullRom *param_1)
+float __cdecl BG_BSpline_CatmullRom_EvalDuration(BSplineCatmullRom *spline)
 
 {
   float fVar1;
   
-  if (param_1 == (BSplineCatmullRom *)0x0) {
+  if (spline == (BSplineCatmullRom *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x4c9,
                        ASSERT_TYPE_ASSERT,"( spline )","spline pointer is invalid");
   }
-  if (param_1->numPoints < 4) {
+  if (spline->numPoints < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x4ca,
                        ASSERT_TYPE_ASSERT,"( spline->numPoints >= 4 )",
                        "spline is built invalid, wrong number of points");
   }
-  if (param_1->totalDuration <= 0.0) {
+  if (spline->totalDuration <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x4cb,
                        ASSERT_TYPE_ASSERT,"( spline->totalDuration > 0.0f )",
                        "spline is built invalid, wrong total duration");
   }
-  fVar1 = param_1->totalDuration;
-  if (param_1->builtLooped == false) {
-    fVar1 = fVar1 - param_1->basis[param_1->numPoints - 1].duration;
+  fVar1 = spline->totalDuration;
+  if (spline->builtLooped == false) {
+    fVar1 = fVar1 - spline->basis[spline->numPoints - 1].duration;
   }
   return fVar1;
 }
@@ -2515,8 +2522,8 @@ float __cdecl BG_BSpline_CatmullRom_EvalDuration(BSplineCatmullRom *param_1)
 
 void __cdecl
 BG_BSpline_CatmullRom_Evaluate
-          (BSplineCatmullRom *param_1,float param_2,vec3_t *param_3,vec3_t *param_4,uint *param_5,
-          float *param_6)
+          (BSplineCatmullRom *spline,float t,vec3_t *outPos,vec3_t *optOutDeriv,uint *optOutNodeAt,
+          float *optOutNodeT)
 
 {
   uint uVar1;
@@ -2536,38 +2543,38 @@ BG_BSpline_CatmullRom_Evaluate
   undefined1 extraout_var [60];
   
   auVar10._4_60_ = in_register_00001244;
-  auVar10._0_4_ = param_2;
+  auVar10._0_4_ = t;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_f8;
   auVar10 = ZEXT1664(auVar10._0_16_);
-  if (param_1 == (BSplineCatmullRom *)0x0) {
+  if (spline == (BSplineCatmullRom *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x4d6,
                        ASSERT_TYPE_ASSERT,"( spline )","spline pointer is invalid");
   }
-  if (param_1->numPoints < 4) {
+  if (spline->numPoints < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x4d7,
                        ASSERT_TYPE_ASSERT,"( spline->numPoints >= 4 )",
                        "spline is built invalid, wrong number of points");
   }
   fVar8 = 0.0;
-  if (param_1->totalDuration <= 0.0) {
+  if (spline->totalDuration <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x4d8,
                        ASSERT_TYPE_ASSERT,"( spline->totalDuration > 0.0f )",
                        "spline is built invalid, wrong total duration");
   }
-  auVar9._0_4_ = BG_BSpline_CatmullRom_EvalDuration(param_1);
+  auVar9._0_4_ = BG_BSpline_CatmullRom_EvalDuration(spline);
   auVar9._4_60_ = extraout_var;
   fVar5 = auVar10._0_4_;
   auVar10 = ZEXT1664(auVar9._0_16_);
   if (fVar8 <= fVar5) {
     fVar6 = fVar5;
-    if ((auVar9._0_4_ < fVar5) && (fVar6 = auVar9._0_4_, param_1->builtLooped != false)) {
+    if ((auVar9._0_4_ < fVar5) && (fVar6 = auVar9._0_4_, spline->builtLooped != false)) {
       fVar6 = fmodf(fVar5,auVar9._0_4_);
     }
   }
-  else if (param_1->builtLooped == false) {
+  else if (spline->builtLooped == false) {
     fVar6 = 0.0;
   }
   else {
@@ -2579,33 +2586,33 @@ BG_BSpline_CatmullRom_Evaluate
   do {
     fVar7 = fVar5;
     uVar1 = uVar2;
-    fVar5 = fVar7 + param_1->basis[uVar1].duration;
+    fVar5 = fVar7 + spline->basis[uVar1].duration;
     if (fVar6 <= fVar5) break;
     uVar2 = uVar1 + 1;
-  } while (uVar1 + 1 < param_1->numPoints);
-  if (param_1->numPoints <= uVar1) {
+  } while (uVar1 + 1 < spline->numPoints);
+  if (spline->numPoints <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x4ff,
                        ASSERT_TYPE_ASSERT,"( cndx < spline->numPoints )",
                        "something was wrong, could not find the curve in the spline");
   }
-  if (param_5 != (uint *)0x0) {
-    *param_5 = uVar1;
+  if (optOutNodeAt != (uint *)0x0) {
+    *optOutNodeAt = uVar1;
   }
-  if (param_1->basis[uVar1].duration <= 0.001) {
+  if (spline->basis[uVar1].duration <= 0.001) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x506,
                        ASSERT_TYPE_ASSERT,"( curve.duration > 0.001f )","Wrong curve duration");
   }
   fVar6 = fVar6 - fVar7;
-  fVar8 = I_fclamp(fVar6 / param_1->basis[uVar1].duration,fVar8,1.0);
-  if (param_6 != (float *)0x0) {
-    *param_6 = fVar6;
+  fVar8 = I_fclamp(fVar6 / spline->basis[uVar1].duration,fVar8,1.0);
+  if (optOutNodeT != (float *)0x0) {
+    *optOutNodeT = fVar6;
   }
   fVar5 = fVar8 * fVar8;
   pvVar4 = &local_b8;
-  if (param_4 != (vec3_t *)0x0) {
-    pvVar4 = param_4;
+  if (optOutDeriv != (vec3_t *)0x0) {
+    pvVar4 = optOutDeriv;
   }
   uVar2 = 0;
   do {
@@ -2616,10 +2623,10 @@ BG_BSpline_CatmullRom_Evaluate
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    param_3->v[(int)uVar2] =
-         fVar8 * param_1->basis[uVar1].b.v[(int)uVar2] + param_1->basis[uVar1].a.v[(int)uVar2] +
-         fVar5 * param_1->basis[uVar1].c.v[(int)uVar2] +
-         fVar5 * fVar8 * param_1->basis[uVar1].d.v[(int)uVar2];
+    outPos->v[(int)uVar2] =
+         fVar8 * spline->basis[uVar1].b.v[(int)uVar2] + spline->basis[uVar1].a.v[(int)uVar2] +
+         fVar5 * spline->basis[uVar1].c.v[(int)uVar2] +
+         fVar5 * fVar8 * spline->basis[uVar1].d.v[(int)uVar2];
     if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
@@ -2636,8 +2643,8 @@ BG_BSpline_CatmullRom_Evaluate
     }
     uVar3 = uVar2 + 1;
     pvVar4->v[(int)uVar2] =
-         param_1->basis[uVar1].c.v[(int)uVar2] * 2.0 * fVar8 + param_1->basis[uVar1].b.v[(int)uVar2]
-         + param_1->basis[uVar1].d.v[(int)uVar2] * 3.0 * fVar5;
+         spline->basis[uVar1].c.v[(int)uVar2] * 2.0 * fVar8 + spline->basis[uVar1].b.v[(int)uVar2] +
+         spline->basis[uVar1].d.v[(int)uVar2] * 3.0 * fVar5;
     uVar2 = uVar3;
   } while (uVar3 < 3);
   return;
@@ -2649,16 +2656,16 @@ BG_BSpline_CatmullRom_Evaluate
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BG_Spline_CatmullRom_DebugDraw(BSplineCatmullRom *param_1,uint param_2)
+void __cdecl BG_Spline_CatmullRom_DebugDraw(BSplineCatmullRom *splineData,uint drawSegs)
 
 {
   uint uVar1;
   ulonglong uVar2;
   undefined1 auVar3 [64];
   float fVar4;
-  float fVar5;
+  float t;
+  undefined1 auVar5 [64];
   undefined1 auVar6 [64];
-  undefined1 auVar7 [64];
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -2666,57 +2673,56 @@ void __cdecl BG_Spline_CatmullRom_DebugDraw(BSplineCatmullRom *param_1,uint para
   undefined1 extraout_var [60];
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (BSplineCatmullRom *)0x0) {
+  if (splineData == (BSplineCatmullRom *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x527,
                        ASSERT_TYPE_ASSERT,"( splineData )","spline pointer is invalid");
   }
-  if (param_1->numPoints < 4) {
+  if (splineData->numPoints < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x528,
                        ASSERT_TYPE_ASSERT,"( splineData->numPoints >= 4 )",
                        "spline is built invalid, wrong number of points");
   }
-  fVar5 = 0.0;
-  if (param_1->totalDuration <= 0.0) {
+  t = 0.0;
+  if (splineData->totalDuration <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x529,
                        ASSERT_TYPE_ASSERT,"( splineData->totalDuration > 0.0f )",
                        "spline is built invalid, wrong total duration");
   }
-  if (param_2 < 2) {
+  if (drawSegs < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x52a,
                        ASSERT_TYPE_ASSERT,"( drawSegs > 1 )","number of draw segments not valid");
   }
   fVar4 = 0.0;
-  auVar3._0_4_ = BG_BSpline_CatmullRom_EvalDuration(param_1);
+  auVar3._0_4_ = BG_BSpline_CatmullRom_EvalDuration(splineData);
   auVar3._4_60_ = extraout_var;
-  auVar7 = ZEXT1664(CONCAT124(extraout_var._0_12_,auVar3._0_4_ / (float)param_2));
-  auVar6 = ZEXT1664(auVar3._0_16_);
-  if (fVar5 <= auVar3._0_4_) {
+  auVar6 = ZEXT1664(CONCAT124(extraout_var._0_12_,auVar3._0_4_ / (float)drawSegs));
+  auVar5 = ZEXT1664(auVar3._0_16_);
+  if (t <= auVar3._0_4_) {
     do {
-      BG_BSpline_CatmullRom_Evaluate(param_1,fVar4,&local_78,(vec3_t *)0x0,(uint *)0x0,(float *)0x0)
-      ;
-      if (fVar5 < fVar4) {
+      BG_BSpline_CatmullRom_Evaluate
+                (splineData,fVar4,&local_78,(vec3_t *)0x0,(uint *)0x0,(float *)0x0);
+      if (t < fVar4) {
         CG_DebugLine(&local_68,&local_78,&colorGreen,0,0);
       }
-      fVar4 = fVar4 + auVar7._0_4_;
+      fVar4 = fVar4 + auVar6._0_4_;
       local_68._0_8_ = local_78._0_8_;
       local_68.v[2] = local_78.v[2];
-    } while (fVar4 <= auVar6._0_4_);
+    } while (fVar4 <= auVar5._0_4_);
   }
-  if (param_1->numPoints != 0) {
+  if (splineData->numPoints != 0) {
     fVar4 = 5.0;
     uVar2 = 0;
     do {
-      BG_BSpline_CatmullRom_Evaluate(param_1,fVar5,&local_78,(vec3_t *)0x0,(uint *)0x0,(float *)0x0)
-      ;
+      BG_BSpline_CatmullRom_Evaluate(splineData,t,&local_78,(vec3_t *)0x0,(uint *)0x0,(float *)0x0);
       CG_DebugSphere(&local_78,fVar4,&colorBlue,0,0);
       uVar1 = (int)uVar2 + 1;
-      fVar5 = fVar5 + param_1->basis[uVar2].duration;
+      t = t + splineData->basis[uVar2].duration;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_1->numPoints);
+    } while (uVar1 < splineData->numPoints);
   }
   return;
 }
@@ -2724,17 +2730,17 @@ void __cdecl BG_Spline_CatmullRom_DebugDraw(BSplineCatmullRom *param_1,uint para
 
 // 140311370  BG_Spline_CatmullRom_Reset  (bgame/bg_splinetracer.cpp:1350)
 
-void __cdecl BG_Spline_CatmullRom_Reset(BSplineCatmullRom *param_1)
+void __cdecl BG_Spline_CatmullRom_Reset(BSplineCatmullRom *spline)
 
 {
-  if (param_1 == (BSplineCatmullRom *)0x0) {
+  if (spline == (BSplineCatmullRom *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x547,
                        ASSERT_TYPE_ASSERT,"( spline )","spline pointer is invalid");
   }
-  param_1->numPoints = 0;
-  param_1->totalLength = 0.0;
-  param_1->totalDuration = 0.0;
+  spline->numPoints = 0;
+  spline->totalLength = 0.0;
+  spline->totalDuration = 0.0;
   return;
 }
 
@@ -2742,7 +2748,7 @@ void __cdecl BG_Spline_CatmullRom_Reset(BSplineCatmullRom *param_1)
 // 14030DD50  BG_BSpline_Data_SaveToMemFile  (bgame/bg_splinetracer.cpp:1380)
 // global s_splineDataInitialized 148bac320 HighGlobal bool (1)
 
-void __cdecl BG_BSpline_Data_SaveToMemFile(MemoryFile *param_1)
+void __cdecl BG_BSpline_Data_SaveToMemFile(MemoryFile *memFile)
 
 {
   bool *pbVar1;
@@ -2750,19 +2756,19 @@ void __cdecl BG_BSpline_Data_SaveToMemFile(MemoryFile *param_1)
   SplineType local_res10 [2];
   
   local_res10[0] = CATMULL_ROM;
-  MemFile_WriteData(param_1,4,local_res10);
+  MemFile_WriteData(memFile,4,local_res10);
   local_res10[0] = CONCAT31(local_res10[0]._1_3_,s_splineDataInitialized);
-  MemFile_WriteData(param_1,1,local_res10);
+  MemFile_WriteData(memFile,1,local_res10);
   if (s_splineDataInitialized != false) {
     pbVar1 = &s_splineDataArray[0].inUse;
     lVar2 = 0xc;
     do {
       local_res10[0] = CONCAT31(local_res10[0]._1_3_,*pbVar1);
-      MemFile_WriteData(param_1,1,local_res10);
+      MemFile_WriteData(memFile,1,local_res10);
       if (*pbVar1 != false) {
-        MemFile_WriteData(param_1,0x698,(SplineDataBuffer *)(pbVar1 + -0x698));
+        MemFile_WriteData(memFile,0x698,(SplineDataBuffer *)(pbVar1 + -0x698));
         local_res10[0] = *(SplineType *)(pbVar1 + 4);
-        MemFile_WriteData(param_1,4,local_res10);
+        MemFile_WriteData(memFile,4,local_res10);
       }
       pbVar1 = pbVar1 + 0x6a0;
       lVar2 = lVar2 + -1;
@@ -2775,34 +2781,34 @@ void __cdecl BG_BSpline_Data_SaveToMemFile(MemoryFile *param_1)
 // 14030DBF0  BG_BSpline_Data_LoadFromSaveGame  (bgame/bg_splinetracer.cpp:1403)
 // global s_splineDataInitialized 148bac320 HighGlobal bool (1)
 
-void __cdecl BG_BSpline_Data_LoadFromSaveGame(SaveGame *param_1)
+void __cdecl BG_BSpline_Data_LoadFromSaveGame(SaveGame *save)
 
 {
-  MemoryFile *pMVar1;
-  SplineType *pSVar2;
-  longlong lVar3;
+  MemoryFile *memFile;
+  SplineType *pSVar1;
+  longlong lVar2;
   uint local_res8 [2];
   SplineType local_res10 [2];
   
-  pMVar1 = &param_1->memFile;
-  MemFile_ReadData(pMVar1,4,local_res8);
+  memFile = &save->memFile;
+  MemFile_ReadData(memFile,4,local_res8);
   if (local_res8[0] < 2) {
-    MemFile_ReadData(pMVar1,1,local_res8);
+    MemFile_ReadData(memFile,1,local_res8);
     s_splineDataInitialized = (bool)(char)local_res8[0];
     if ((char)local_res8[0] != '\0') {
-      pSVar2 = &s_splineDataArray[0].splineType;
-      lVar3 = 0xc;
+      pSVar1 = &s_splineDataArray[0].splineType;
+      lVar2 = 0xc;
       do {
-        MemFile_ReadData(pMVar1,1,local_res8);
-        *(char *)(pSVar2 + -1) = (char)local_res8[0];
+        MemFile_ReadData(memFile,1,local_res8);
+        *(char *)(pSVar1 + -1) = (char)local_res8[0];
         if ((bool)(char)local_res8[0] != false) {
-          MemFile_ReadData(pMVar1,0x698,(SplineDataBuffer *)(pSVar2 + -0x1a7));
-          MemFile_ReadData(pMVar1,4,local_res10);
-          *pSVar2 = local_res10[0];
+          MemFile_ReadData(memFile,0x698,(SplineDataBuffer *)(pSVar1 + -0x1a7));
+          MemFile_ReadData(memFile,4,local_res10);
+          *pSVar1 = local_res10[0];
         }
-        pSVar2 = pSVar2 + 0x1a8;
-        lVar3 = lVar3 + -1;
-      } while (lVar3 != 0);
+        pSVar1 = pSVar1 + 0x1a8;
+        lVar2 = lVar2 + -1;
+      } while (lVar2 != 0);
     }
     return;
   }
@@ -2816,7 +2822,7 @@ void __cdecl BG_BSpline_Data_LoadFromSaveGame(SaveGame *param_1)
 // 14030D870  BG_BSpline_Data_Allocate  (bgame/bg_splinetracer.cpp:1426)
 // global s_splineDataInitialized 148bac320 HighGlobal bool (1)
 
-uint __cdecl BG_BSpline_Data_Allocate(SplineType param_1)
+uint __cdecl BG_BSpline_Data_Allocate(SplineType splineType)
 
 {
   bool *pbVar1;
@@ -2833,7 +2839,7 @@ uint __cdecl BG_BSpline_Data_Allocate(SplineType param_1)
 LAB_14030d909:
       if (uVar2 < 0xc) {
         s_splineDataArray[uVar2].inUse = true;
-        s_splineDataArray[uVar2].splineType = param_1;
+        s_splineDataArray[uVar2].splineType = splineType;
         return uVar2 + 1;
       }
       break;
@@ -2871,7 +2877,7 @@ LAB_14030d909:
 // 14030D9C0  BG_BSpline_Data_Deallocate  (bgame/bg_splinetracer.cpp:1458)
 // global s_splineDataInitialized 148bac320 HighGlobal bool (1)
 
-void __cdecl BG_BSpline_Data_Deallocate(uint param_1)
+void __cdecl BG_BSpline_Data_Deallocate(uint index)
 
 {
   if (!s_splineDataInitialized) {
@@ -2881,21 +2887,21 @@ void __cdecl BG_BSpline_Data_Deallocate(uint param_1)
                        "BG_BSpline_Data_Deallocate(): Error, BG_BSpline_Data_Allocate() hasn\'t been called yet."
                       );
   }
-  if (0xb < param_1 - 1) {
+  if (0xb < index - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x5b4,
                        ASSERT_TYPE_ASSERT,"( BG_BSpline_Data_IsValid( index ) )",
                        "BG_BSpline_Data_Deallocate(): Index not valid");
   }
-  if (s_splineDataArray[param_1 - 1].inUse == false) {
+  if (s_splineDataArray[index - 1].inUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x5b5,
                        ASSERT_TYPE_ASSERT,"( s_splineDataArray[( index - 1 )].inUse )",
                        "BG_BSpline_Data_Deallocate(): Index not allocated yet. Did you Deallocate this index twice?"
                       );
   }
-  if (param_1 - 1 < 0xc) {
-    s_splineDataArray[param_1 - 1].inUse = false;
+  if (index - 1 < 0xc) {
+    s_splineDataArray[index - 1].inUse = false;
   }
   return;
 }
@@ -2904,7 +2910,7 @@ void __cdecl BG_BSpline_Data_Deallocate(uint param_1)
 // 14030DAD0  BG_BSpline_Data_Get  (bgame/bg_splinetracer.cpp:1471)
 // global s_splineDataInitialized 148bac320 HighGlobal bool (1)
 
-uchar * __cdecl BG_BSpline_Data_Get(uint param_1,SplineType *param_2)
+uchar * __cdecl BG_BSpline_Data_Get(uint index,SplineType *outSplineType)
 
 {
   if (!s_splineDataInitialized) {
@@ -2914,17 +2920,17 @@ uchar * __cdecl BG_BSpline_Data_Get(uint param_1,SplineType *param_2)
                        "BG_BSpline_Data_Get(): Error, BG_BSpline_Data_Allocate() hasn\'t been called yet."
                       );
   }
-  if (0xb < param_1 - 1) {
+  if (0xb < index - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_splinetracer.cpp",0x5c1,
                        ASSERT_TYPE_ASSERT,"( BG_BSpline_Data_IsValid( index ) )",
                        "BG_BSpline_Data_Get(): Index not valid");
   }
-  if (param_1 - 1 < 0xb) {
-    if (param_2 != (SplineType *)0x0) {
-      *param_2 = s_splineDataArray[param_1 - 1].splineType;
+  if (index - 1 < 0xb) {
+    if (outSplineType != (SplineType *)0x0) {
+      *outSplineType = s_splineDataArray[index - 1].splineType;
     }
-    return s_splineDataArray[param_1 - 1].data;
+    return s_splineDataArray[index - 1].data;
   }
   return s_dummy.data;
 }
@@ -2932,10 +2938,10 @@ uchar * __cdecl BG_BSpline_Data_Get(uint param_1,SplineType *param_2)
 
 // 14030DBE0  BG_BSpline_Data_IsValid  (bgame/bg_splinetracer.cpp:1491)
 
-uint __cdecl BG_BSpline_Data_IsValid(uint param_1)
+uint __cdecl BG_BSpline_Data_IsValid(uint index)
 
 {
-  return (uint)(param_1 - 1 < 0xc);
+  return (uint)(index - 1 < 0xc);
 }
 
 

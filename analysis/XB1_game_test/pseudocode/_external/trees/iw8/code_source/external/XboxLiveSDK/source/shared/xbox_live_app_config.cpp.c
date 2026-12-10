@@ -13,29 +13,29 @@ xbox::services::xbox_live_app_config::get_app_config_singleton
   longlong lVar4;
   int iVar5;
   xbox_live_app_config *this;
-  xbox_live_app_config *pxVar6;
-  longlong lVar7;
-  undefined8 uVar8;
+  xbox_live_app_config *_Px;
+  longlong lVar6;
+  undefined8 uVar7;
   integral_constant<bool,0> local_res8;
   undefined1 local_30 [16];
   shared_ptr<xbox::services::xbox_live_app_config> local_20;
   
   get_xsapi_singleton((shared_ptr<xbox::services::xsapi_singleton> *)local_30,true);
-  lVar7 = local_30._0_8_ + 0x120;
+  lVar6 = local_30._0_8_ + 0x120;
   iVar5 = _Mtx_lock();
   if (iVar5 != 0) {
     std::_Throw_C_error(iVar5);
   }
   if (*(longlong *)(local_30._0_8_ + 0x358) == 0) {
     this = ::operator_new(0x1b0);
-    pxVar6 = (xbox_live_app_config *)0x0;
+    _Px = (xbox_live_app_config *)0x0;
     if (this != (xbox_live_app_config *)0x0) {
-      pxVar6 = xbox_live_app_config(this);
+      _Px = xbox_live_app_config(this);
     }
     local_20 = (shared_ptr<xbox::services::xbox_live_app_config>)0x0;
-    local_res8 = SUB81(lVar7,0);
+    local_res8 = SUB81(lVar6,0);
     std::shared_ptr<xbox::services::xbox_live_app_config>::
-    _Setp<xbox::services::xbox_live_app_config>(&local_20,pxVar6,local_res8);
+    _Setp<xbox::services::xbox_live_app_config>(&local_20,_Px,local_res8);
     *(undefined8 *)(local_30._0_8_ + 0x358) = local_20._0_8_;
     plVar3 = *(longlong **)(local_30._0_8_ + 0x360);
     *(undefined8 *)(local_30._0_8_ + 0x360) = local_20._8_8_;
@@ -60,27 +60,27 @@ xbox::services::xbox_live_app_config::get_app_config_singleton
   }
   *(undefined8 *)__return_storage_ptr__ = 0;
   *(undefined8 *)&__return_storage_ptr__->field_0x8 = 0;
-  uVar8 = 0;
+  uVar7 = 0;
   if (*(longlong *)(local_30._0_8_ + 0x360) != 0) {
     LOCK();
     piVar2 = (int *)(*(longlong *)(local_30._0_8_ + 0x360) + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
-    uVar8 = *(undefined8 *)(local_30._0_8_ + 0x360);
+    uVar7 = *(undefined8 *)(local_30._0_8_ + 0x360);
   }
   *(undefined8 *)__return_storage_ptr__ = *(undefined8 *)(local_30._0_8_ + 0x358);
-  *(undefined8 *)&__return_storage_ptr__->field_0x8 = uVar8;
-  iVar5 = _Mtx_unlock(lVar7);
+  *(undefined8 *)&__return_storage_ptr__->field_0x8 = uVar7;
+  iVar5 = _Mtx_unlock(lVar6);
   if (iVar5 != 0) {
     std::_Throw_C_error(iVar5);
   }
   if ((longlong *)local_30._8_8_ != (longlong *)0x0) {
     LOCK();
     plVar3 = (longlong *)(local_30._8_8_ + 8);
-    lVar7 = *plVar3;
+    lVar6 = *plVar3;
     *(int *)plVar3 = (int)*plVar3 + -1;
     UNLOCK();
-    if ((int)lVar7 == 1) {
+    if ((int)lVar6 == 1) {
       (*(code *)**(undefined8 **)local_30._8_8_)(local_30._8_8_);
       LOCK();
       piVar2 = (int *)(local_30._8_8_ + 0xc);
@@ -106,17 +106,17 @@ xbox::services::xbox_live_app_config::xbox_live_app_config(xbox_live_app_config 
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
-  ulonglong uVar1;
+  ulonglong size;
   uri *this_01;
-  shared_ptr<xbox::services::logger> *psVar2;
-  undefined8 ****ppppuVar3;
+  shared_ptr<xbox::services::logger> *psVar1;
+  undefined8 ****ppppuVar2;
   undefined8 *****_Dst;
-  log_entry *plVar4;
+  log_entry *logEntry;
+  ulonglong size_00;
+  void *ptr;
+  undefined8 ******ppppppuVar3;
+  ulong64 uVar4;
   ulonglong uVar5;
-  void *pvVar6;
-  undefined8 ******ppppppuVar7;
-  ulong64 uVar8;
-  ulonglong uVar9;
   undefined1 auStack_208 [32];
   undefined1 local_1e8 [16];
   ulonglong local_1d8;
@@ -193,46 +193,46 @@ xbox::services::xbox_live_app_config::xbox_live_app_config(xbox_live_app_config 
   *(undefined8 *)&(this->m_titleTelemetryDeviceId).field_0x18 = 7;
   *(undefined2 *)&this->m_titleTelemetryDeviceId = 0;
   read(this,(xbox_live_result<void> *)local_188);
-  if ((local_188._0_4_ != 0) && (psVar2 = logger::get_logger(), *(longlong *)psVar2 != 0)) {
+  if ((local_188._0_4_ != 0) && (psVar1 = logger::get_logger(), *(longlong *)psVar1 != 0)) {
     local_1c0 = (uri_components *)local_1e8;
     local_1d8 = 0;
     local_1d0 = 0;
-    ppppppuVar7 = local_178;
+    ppppppuVar3 = local_178;
     if (0xf < local_160) {
-      ppppppuVar7 = (undefined8 ******)local_178[0];
+      ppppppuVar3 = (undefined8 ******)local_178[0];
     }
     if (local_168 < 0x10) {
-      local_1e8._0_8_ = *ppppppuVar7;
-      local_1e8._8_8_ = ppppppuVar7[1];
+      local_1e8._0_8_ = *ppppppuVar3;
+      local_1e8._8_8_ = ppppppuVar3[1];
       local_1d0 = 0xf;
     }
     else {
-      uVar9 = local_168 | 0xf;
-      if (0x7fffffffffffffff < uVar9) {
-        uVar9 = 0x7fffffffffffffff;
+      uVar5 = local_168 | 0xf;
+      if (0x7fffffffffffffff < uVar5) {
+        uVar5 = 0x7fffffffffffffff;
       }
-      uVar1 = uVar9 + 1;
-      if (uVar1 < 0x1000) {
-        if (uVar1 != 0) {
-          _Dst = ::operator_new(uVar1);
+      size = uVar5 + 1;
+      if (size < 0x1000) {
+        if (size != 0) {
+          _Dst = ::operator_new(size);
         }
       }
       else {
-        uVar5 = uVar9 + 0x28;
-        if (uVar5 <= uVar1) {
-          uVar5 = 0xffffffffffffffff;
+        size_00 = uVar5 + 0x28;
+        if (size_00 <= size) {
+          size_00 = 0xffffffffffffffff;
         }
-        ppppuVar3 = ::operator_new(uVar5);
-        if (ppppuVar3 == (undefined8 ****)0x0) {
+        ppppuVar2 = ::operator_new(size_00);
+        if (ppppuVar2 == (undefined8 ****)0x0) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
-        _Dst = (undefined8 *****)((longlong)ppppuVar3 + 0x27U & 0xffffffffffffffe0);
-        _Dst[-1] = ppppuVar3;
+        _Dst = (undefined8 *****)((longlong)ppppuVar2 + 0x27U & 0xffffffffffffffe0);
+        _Dst[-1] = ppppuVar2;
       }
       local_1e8._0_8_ = _Dst;
-      memcpy(_Dst,ppppppuVar7,local_168 + 1);
-      local_1d0 = uVar9;
+      memcpy(_Dst,ppppppuVar3,local_168 + 1);
+      local_1d0 = uVar5;
     }
     local_1d8 = local_168;
     local_1b8._16_8_ = 0;
@@ -240,13 +240,14 @@ xbox::services::xbox_live_app_config::xbox_live_app_config(xbox_live_app_config 
     local_1b8[0] = 0;
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_1b8,"",0);
-    plVar4 = log_entry::log_entry
-                       ((log_entry *)local_158,error,
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_1b8
-                        ,(basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                         local_1e8);
-    psVar2 = logger::get_logger();
-    logger::add_log(*(logger **)psVar2,plVar4);
+    logEntry = log_entry::log_entry
+                         ((log_entry *)local_158,error,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          local_1b8,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          local_1e8);
+    psVar1 = logger::get_logger();
+    logger::add_log(*(logger **)psVar1,logEntry);
     *(undefined ***)((longlong)local_130 + (longlong)*(int *)(local_130[0] + 4)) =
          std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::vftable;
     *(int *)((longlong)local_130 + (longlong)*(int *)(local_130[0] + 4) + -4) =
@@ -259,31 +260,31 @@ xbox::services::xbox_live_app_config::xbox_live_app_config(xbox_live_app_config 
     std::basic_ios<char,std::char_traits<char>_>::~basic_ios<char,std::char_traits<char>_>
               (&local_98);
     if (0xf < local_138) {
-      uVar8 = local_138 + 1;
-      pvVar6 = (void *)local_158._8_8_;
-      if (0xfff < uVar8) {
-        uVar8 = local_138 + 0x28;
-        pvVar6 = *(void **)(local_158._8_8_ + -8);
-        if (0x1f < (ulonglong)(local_158._8_8_ + (-8 - (longlong)pvVar6))) {
+      uVar4 = local_138 + 1;
+      ptr = (void *)local_158._8_8_;
+      if (0xfff < uVar4) {
+        uVar4 = local_138 + 0x28;
+        ptr = *(void **)(local_158._8_8_ + -8);
+        if (0x1f < (ulonglong)(local_158._8_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar8);
+      ::operator_delete(ptr,uVar4);
     }
   }
   if (0xf < local_160) {
-    uVar8 = local_160 + 1;
-    ppppppuVar7 = (undefined8 ******)local_178[0];
-    if (0xfff < uVar8) {
-      uVar8 = local_160 + 0x28;
-      ppppppuVar7 = (undefined8 ******)local_178[0][-1];
-      if (0x1f < (ulonglong)((longlong)local_178[0] + (-8 - (longlong)ppppppuVar7))) {
+    uVar4 = local_160 + 1;
+    ppppppuVar3 = (undefined8 ******)local_178[0];
+    if (0xfff < uVar4) {
+      uVar4 = local_160 + 0x28;
+      ppppppuVar3 = (undefined8 ******)local_178[0][-1];
+      if (0x1f < (ulonglong)((longlong)local_178[0] + (-8 - (longlong)ppppppuVar3))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(ppppppuVar7,uVar8);
+    ::operator_delete(ppppppuVar3,uVar4);
   }
   return this;
 }
@@ -310,13 +311,13 @@ xbox::services::xbox_live_app_config::read
   error_category *peVar9;
   xbox_live_result<void> *extraout_RAX;
   xbox_live_result<void> *extraout_RAX_00;
-  void *pvVar10;
-  ulonglong uVar11;
-  ulong64 uVar12;
+  void *ptr;
+  ulonglong size;
+  ulong64 _Count;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Str;
-  undefined8 uVar13;
-  undefined8 uVar14;
-  ulong64 uVar15;
+  undefined8 uVar10;
+  undefined8 uVar11;
+  ulong64 uVar12;
   undefined1 auStack_128 [32];
   longlong *local_108;
   Guid local_100;
@@ -340,9 +341,9 @@ xbox::services::xbox_live_app_config::read
   local_88 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_128;
   local_80 = __return_storage_ptr__;
-  system::xbox_system_factory::get_factory
+  services::system::xbox_system_factory::get_factory
             ((shared_ptr<xbox::services::system::xbox_system_factory> *)local_78);
-  uVar12 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   if ((longlong *)local_78._8_8_ != (longlong *)0x0) {
     LOCK();
     plVar1 = (longlong *)(local_78._8_8_ + 8);
@@ -372,7 +373,7 @@ xbox::services::xbox_live_app_config::read
   local_e0.__i = 0xae;
   local_e0.__j = 0xa7;
   local_e0.__k = '\x12';
-  uVar14 = 0;
+  uVar11 = 0;
   local_b8 = (longlong *)0x0;
   lVar4 = __winRT::__getActivationFactoryByPCWSTR
                     (L"Windows.Xbox.Services.XboxLiveConfiguration",&local_e0,&local_b8);
@@ -386,9 +387,9 @@ xbox::services::xbox_live_app_config::read
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar5);
   }
-  uVar13 = uVar14;
+  uVar10 = uVar11;
   if ((local_c0 != 0) &&
-     (iVar5 = __Platform_WindowsDuplicateString(local_c0,&local_f0), uVar13 = local_f0, iVar5 < 0))
+     (iVar5 = __Platform_WindowsDuplicateString(local_c0,&local_f0), uVar10 = local_f0, iVar5 < 0))
   {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar5);
@@ -401,15 +402,15 @@ xbox::services::xbox_live_app_config::read
   if (local_b8 != (longlong *)0x0) {
     (**(code **)(*local_b8 + 0x10))();
   }
-  local_f0 = uVar13;
-  pwVar7 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar13,0);
-  uVar15 = 0xffffffffffffffff;
+  local_f0 = uVar10;
+  pwVar7 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar10,0);
+  uVar12 = 0xffffffffffffffff;
   do {
-    uVar15 = uVar15 + 1;
-  } while (pwVar7[uVar15] != L'\0');
+    uVar12 = uVar12 + 1;
+  } while (pwVar7[uVar12] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&this->m_sandbox,pwVar7,uVar15);
-  __Platform_WindowsDeleteString(uVar13);
+            (&this->m_sandbox,pwVar7,uVar12);
+  __Platform_WindowsDeleteString(uVar10);
   local_d0.__a = 0x193376;
   local_d0.__b = 0x6a84;
   local_d0.__c = 0x4c67;
@@ -434,9 +435,9 @@ xbox::services::xbox_live_app_config::read
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar5);
   }
-  uVar13 = uVar14;
+  uVar10 = uVar11;
   if ((local_b0 != 0) &&
-     (iVar5 = __Platform_WindowsDuplicateString(local_b0,&local_e8), uVar13 = local_e8, iVar5 < 0))
+     (iVar5 = __Platform_WindowsDuplicateString(local_b0,&local_e8), uVar10 = local_e8, iVar5 < 0))
   {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar5);
@@ -449,15 +450,15 @@ xbox::services::xbox_live_app_config::read
   if (local_a8 != (longlong *)0x0) {
     (**(code **)(*local_a8 + 0x10))();
   }
-  local_e8 = uVar13;
-  pwVar7 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar13,0);
-  uVar15 = 0xffffffffffffffff;
+  local_e8 = uVar10;
+  pwVar7 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar10,0);
+  uVar12 = 0xffffffffffffffff;
   do {
-    uVar15 = uVar15 + 1;
-  } while (pwVar7[uVar15] != L'\0');
+    uVar12 = uVar12 + 1;
+  } while (pwVar7[uVar12] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&this->m_scid,pwVar7,uVar15);
-  __Platform_WindowsDeleteString(uVar13);
+            (&this->m_scid,pwVar7,uVar12);
+  __Platform_WindowsDeleteString(uVar10);
   local_100.__a = 0x193376;
   local_100.__b = 0x6a84;
   local_100.__c = 0x4c67;
@@ -483,7 +484,7 @@ xbox::services::xbox_live_app_config::read
     __abi_WinRTraiseException(iVar5);
   }
   if ((local_a0 != 0) &&
-     (iVar5 = __Platform_WindowsDuplicateString(local_a0,&local_98), uVar14 = local_98, iVar5 < 0))
+     (iVar5 = __Platform_WindowsDuplicateString(local_a0,&local_98), uVar11 = local_98, iVar5 < 0))
   {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar5);
@@ -496,16 +497,16 @@ xbox::services::xbox_live_app_config::read
   if (local_108 != (longlong *)0x0) {
     (**(code **)(*local_108 + 0x10))();
   }
-  local_98 = uVar14;
-  pwVar7 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar14,0);
+  local_98 = uVar11;
+  pwVar7 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar11,0);
   local_68._16_8_ = 0;
   local_68._24_8_ = 7;
   local_68._0_2_ = 0;
   do {
-    uVar12 = uVar12 + 1;
-  } while (pwVar7[uVar12] != L'\0');
+    _Count = _Count + 1;
+  } while (pwVar7[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_68,pwVar7,uVar12);
+            (&local_68,pwVar7,_Count);
   piVar8 = _errno();
   _Str = &local_68;
   if (7 < (ulonglong)local_68._24_8_) {
@@ -524,23 +525,23 @@ xbox::services::xbox_live_app_config::read
   }
   this->m_titleId = uVar6;
   if (7 < (ulonglong)local_68._24_8_) {
-    uVar11 = local_68._24_8_ * 2 + 2;
+    size = local_68._24_8_ * 2 + 2;
     pvVar2 = (void *)CONCAT62(local_68._2_6_,local_68._0_2_);
-    pvVar10 = pvVar2;
-    if (0xfff < uVar11) {
-      uVar11 = local_68._24_8_ * 2 + 0x29;
-      pvVar10 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = local_68._24_8_ * 2 + 0x29;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar10,uVar11);
+    ::operator_delete(ptr,size);
   }
   local_68._16_8_ = 0;
   local_68._24_8_ = 7;
   local_68._0_2_ = 0;
-  __Platform_WindowsDeleteString(uVar14);
+  __Platform_WindowsDeleteString(uVar11);
   (__return_storage_ptr__->m_errorCode)._Myval = 0;
   iVar5 = std::_Execute_once((once_flag *)
                              &`class_std::_System_error_category&___ptr64___cdecl_std::_Immortalize<std::_System_error_category>(void)'
@@ -625,19 +626,19 @@ xbox::services::xbox_live_app_config::environment(xbox_live_app_config *this)
 void __thiscall
 xbox::services::xbox_live_app_config::set_environment
           (xbox_live_app_config *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *environment)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   
-  if (&this->m_environment != param_1) {
-    pbVar1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+  if (&this->m_environment != environment) {
+    _Ptr = environment;
+    if (7 < *(ulonglong *)&environment->field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+              environment;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_environment,(wchar_t *)pbVar1,*(ulong64 *)&param_1->field_0x10);
+              (&this->m_environment,(wchar_t *)_Ptr,*(ulong64 *)&environment->field_0x10);
     return;
   }
   return;
@@ -659,19 +660,18 @@ xbox::services::xbox_live_app_config::sandbox(xbox_live_app_config *this)
 void __thiscall
 xbox::services::xbox_live_app_config::set_sandbox
           (xbox_live_app_config *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *sandbox)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   
-  if (&this->m_sandbox != param_1) {
-    pbVar1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+  if (&this->m_sandbox != sandbox) {
+    _Ptr = sandbox;
+    if (7 < *(ulonglong *)&sandbox->field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)sandbox;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_sandbox,(wchar_t *)pbVar1,*(ulong64 *)&param_1->field_0x10);
+              (&this->m_sandbox,(wchar_t *)_Ptr,*(ulong64 *)&sandbox->field_0x10);
     return;
   }
   return;
@@ -692,19 +692,18 @@ uri * __thiscall xbox::services::xbox_live_app_config::_Proxy(xbox_live_app_conf
 void __thiscall
 xbox::services::xbox_live_app_config::set_title_telemetry_device_id
           (xbox_live_app_config *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *deviceId)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   
-  if (&this->m_titleTelemetryDeviceId != param_1) {
-    pbVar1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+  if (&this->m_titleTelemetryDeviceId != deviceId) {
+    _Ptr = deviceId;
+    if (7 < *(ulonglong *)&deviceId->field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)deviceId;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_titleTelemetryDeviceId,(wchar_t *)pbVar1,*(ulong64 *)&param_1->field_0x10);
+              (&this->m_titleTelemetryDeviceId,(wchar_t *)_Ptr,*(ulong64 *)&deviceId->field_0x10);
     return;
   }
   return;
@@ -762,8 +761,8 @@ std::_Ref_count<xbox::services::xbox_live_app_config>::_Delete_this
 void __cdecl
 std::
 _Enable_shared_from_this1<xbox::services::xbox_live_app_config,xbox::services::xbox_live_app_config>
-          (shared_ptr<xbox::services::xbox_live_app_config> *param_1,xbox_live_app_config *param_2,
-          integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::xbox_live_app_config> *__formal,
+          xbox_live_app_config *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -775,7 +774,7 @@ _Enable_shared_from_this1<xbox::services::xbox_live_app_config,xbox::services::x
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::xbox_live_app_config,xbox::services::xbox_live_app_config>
-          (shared_ptr<xbox::services::xbox_live_app_config> *param_1,xbox_live_app_config *param_2)
+          (shared_ptr<xbox::services::xbox_live_app_config> *_This,xbox_live_app_config *_Ptr)
 
 {
   return;
@@ -786,8 +785,8 @@ _Enable_shared_from_this<xbox::services::xbox_live_app_config,xbox::services::xb
 
 void __thiscall
 std::shared_ptr<xbox::services::xbox_live_app_config>::_Setp<xbox::services::xbox_live_app_config>
-          (shared_ptr<xbox::services::xbox_live_app_config> *this,xbox_live_app_config *param_1,
-          integral_constant<bool,0> param_2)
+          (shared_ptr<xbox::services::xbox_live_app_config> *this,xbox_live_app_config *_Px,
+          integral_constant<bool,0> __formal)
 
 {
   undefined8 *puVar1;
@@ -797,9 +796,9 @@ std::shared_ptr<xbox::services::xbox_live_app_config>::_Setp<xbox::services::xbo
     *(undefined4 *)(puVar1 + 1) = 1;
     *(undefined4 *)((longlong)puVar1 + 0xc) = 1;
     *puVar1 = _Ref_count<xbox::services::xbox_live_app_config>::vftable;
-    puVar1[2] = param_1;
+    puVar1[2] = _Px;
   }
-  *(xbox_live_app_config **)this = param_1;
+  *(xbox_live_app_config **)this = _Px;
   *(undefined8 **)&this->field_0x8 = puVar1;
   return;
 }
@@ -825,10 +824,10 @@ void `std::shared_ptr<xbox::services::xbox_live_app_config>::
 
 bool __cdecl
 std::operator==<xbox::services::xbox_live_app_config>
-          (shared_ptr<xbox::services::xbox_live_app_config> *param_1,void *param_2)
+          (shared_ptr<xbox::services::xbox_live_app_config> *_Left,void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 

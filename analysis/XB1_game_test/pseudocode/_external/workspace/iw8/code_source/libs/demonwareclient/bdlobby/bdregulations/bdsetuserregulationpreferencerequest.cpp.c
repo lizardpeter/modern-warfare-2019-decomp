@@ -4,8 +4,8 @@
 
 bdSetUserRegulationPreferenceRequest * __thiscall
 bdSetUserRegulationPreferenceRequest::bdSetUserRegulationPreferenceRequest
-          (bdSetUserRegulationPreferenceRequest *this,bdUserAccountID *param_1,
-          bdRegulationPreference *param_2,char *param_3)
+          (bdSetUserRegulationPreferenceRequest *this,bdUserAccountID *userAccount,
+          bdRegulationPreference *regulationPreference,char *authToken)
 
 {
   undefined8 uVar1;
@@ -21,26 +21,26 @@ bdSetUserRegulationPreferenceRequest::bdSetUserRegulationPreferenceRequest
   char cVar11;
   
   this->_padding_ = (longlong)&_vftable_;
-  bdUserAccountID::bdUserAccountID(&this->m_userAccount,param_1);
-  uVar1 = *(undefined8 *)((param_2->m_regulation).m_name + 8);
-  uVar2 = (param_2->m_regulation).m_version;
-  uVar3 = param_2->m_clientMessageVersion;
+  bdUserAccountID::bdUserAccountID(&this->m_userAccount,userAccount);
+  uVar1 = *(undefined8 *)((regulationPreference->m_regulation).m_name + 8);
+  uVar2 = (regulationPreference->m_regulation).m_version;
+  uVar3 = regulationPreference->m_clientMessageVersion;
   *(undefined8 *)(this->m_regulationPreference).m_regulation.m_name =
-       *(undefined8 *)(param_2->m_regulation).m_name;
+       *(undefined8 *)(regulationPreference->m_regulation).m_name;
   *(undefined8 *)((this->m_regulationPreference).m_regulation.m_name + 8) = uVar1;
   (this->m_regulationPreference).m_regulation.m_version = uVar2;
   (this->m_regulationPreference).m_clientMessageVersion = uVar3;
-  cVar5 = param_2->m_updatedTime[0];
-  cVar6 = param_2->m_updatedTime[1];
-  cVar7 = param_2->m_updatedTime[2];
-  cVar8 = param_2->m_updatedTime[3];
-  cVar9 = param_2->m_updatedTime[4];
-  cVar10 = param_2->m_updatedTime[5];
-  cVar11 = param_2->m_updatedTime[6];
-  uVar1 = *(undefined8 *)(param_2->m_updatedTime + 7);
-  uVar4 = *(undefined8 *)(param_2->m_updatedTime + 0xf);
-  uVar2 = param_2->m_updatedTimestamp;
-  (this->m_regulationPreference).m_value = param_2->m_value;
+  cVar5 = regulationPreference->m_updatedTime[0];
+  cVar6 = regulationPreference->m_updatedTime[1];
+  cVar7 = regulationPreference->m_updatedTime[2];
+  cVar8 = regulationPreference->m_updatedTime[3];
+  cVar9 = regulationPreference->m_updatedTime[4];
+  cVar10 = regulationPreference->m_updatedTime[5];
+  cVar11 = regulationPreference->m_updatedTime[6];
+  uVar1 = *(undefined8 *)(regulationPreference->m_updatedTime + 7);
+  uVar4 = *(undefined8 *)(regulationPreference->m_updatedTime + 0xf);
+  uVar2 = regulationPreference->m_updatedTimestamp;
+  (this->m_regulationPreference).m_value = regulationPreference->m_value;
   (this->m_regulationPreference).m_updatedTime[0] = cVar5;
   (this->m_regulationPreference).m_updatedTime[1] = cVar6;
   (this->m_regulationPreference).m_updatedTime[2] = cVar7;
@@ -51,12 +51,12 @@ bdSetUserRegulationPreferenceRequest::bdSetUserRegulationPreferenceRequest
   *(undefined8 *)((this->m_regulationPreference).m_updatedTime + 7) = uVar1;
   *(undefined8 *)((this->m_regulationPreference).m_updatedTime + 0xf) = uVar4;
   (this->m_regulationPreference).m_updatedTimestamp = uVar2;
-  bdHandleAssert(param_3 != (char *)0x0,"authToken != BD_NULL",
+  bdHandleAssert(authToken != (char *)0x0,"authToken != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdregulations\\bdsetuserregulationpreferencerequest.cpp"
                  ,"bdSetUserRegulationPreferenceRequest::bdSetUserRegulationPreferenceRequest",0x12,
                  "Must instantiate bdSetUserRegulationPreferenceRequest with a valid authorization token."
                 );
-  bdStrlcpy(this->m_authToken,param_3,0x1a80);
+  bdStrlcpy(this->m_authToken,authToken,0x1a80);
   return this;
 }
 
@@ -71,7 +71,7 @@ bdSetUserRegulationPreferenceRequest::bdSetUserRegulationPreferenceRequest
 
 bool __thiscall
 bdSetUserRegulationPreferenceRequest::restSerializeRequest
-          (bdSetUserRegulationPreferenceRequest *this,bdRESTRequestBuilder *param_1)
+          (bdSetUserRegulationPreferenceRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -90,12 +90,12 @@ bdSetUserRegulationPreferenceRequest::restSerializeRequest
   
   local_20 = 0x143691328;
   local_28 = __security_cookie ^ (ulonglong)auStack_1bb8;
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"umbrella");
-  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_PUT), bVar1)) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"umbrella");
+  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_PUT), bVar1)) {
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldContentType(pbVar2,BD_MIME_JSON);
     if (!bVar1) goto LAB_1436913a1;
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldAccept(pbVar2,BD_MIME_JSON,BD_MIME_RAW);
     if (!bVar1) goto LAB_1436913a1;
     bVar1 = true;
@@ -106,10 +106,10 @@ LAB_1436913a1:
   }
   bdSnprintf(local_1aa8,0x1a80,"Bearer  %s");
   if (bVar1) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::addField(pbVar2,"Authorization",local_1aa8);
     if ((bVar1) &&
-       (bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"Regulations","setUserPreference"),
+       (bVar1 = bdRESTRequestBuilder::setResourceName(builder,"Regulations","setUserPreference"),
        bVar1)) {
       bVar1 = true;
       goto LAB_14369140c;
@@ -122,16 +122,16 @@ LAB_14369140c:
   local_1b98 = uVar3;
   bdSnprintf(local_1b78,200,"/v1.0/accounts/%s/%llu/optouts/");
   if (bVar1) {
-    pbVar4 = bdRESTRequestBuilder::uri(param_1);
+    pbVar4 = bdRESTRequestBuilder::uri(builder);
     bVar1 = bdRESTURI::formatPath(pbVar4,local_1b78);
     if (bVar1) {
-      pbVar4 = bdRESTRequestBuilder::uri(param_1);
-      this_00 = bdRESTRequestBuilder::lobbyService(param_1);
+      pbVar4 = bdRESTRequestBuilder::uri(builder);
+      this_00 = bdRESTRequestBuilder::lobbyService(builder);
       pbVar5 = bdLobbyService::getAuthInfo(this_00);
       bVar1 = bdRESTURI::addQueryParam(pbVar4,"client",pbVar5->m_clientID);
       if (bVar1) {
         local_1b88[0] = (bdJSONSerializer *)0x0;
-        bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(param_1,local_1b88);
+        bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(builder,local_1b88);
         if ((((((bVar1) && (bVar1 = bdJSONSerializer::writeBeginObject(local_1b88[0]), bVar1)) &&
               (bVar1 = bdJSONSerializer::writeBeginObject(local_1b88[0],"regulation"), bVar1)) &&
              ((bVar1 = bdJSONSerializer::writeString

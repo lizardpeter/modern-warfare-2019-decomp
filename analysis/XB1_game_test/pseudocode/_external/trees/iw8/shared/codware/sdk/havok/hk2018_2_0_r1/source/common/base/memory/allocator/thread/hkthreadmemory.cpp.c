@@ -13,21 +13,21 @@ FreeList * __thiscall hkThreadMemory::FreeList::FreeList(FreeList *this)
 
 // 142B5A680  bufAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/thread/hkthreadmemory.cpp:105)
 
-void * __thiscall hkThreadMemory::bufAlloc(hkThreadMemory *this,int *param_1)
+void * __thiscall hkThreadMemory::bufAlloc(hkThreadMemory *this,int *reqNumInOut)
 
 {
   void *pvVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000142b5a685. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar1 = (void *)(**(code **)(this->_padding_ + 8))(this,*param_1);
+  pvVar1 = (void *)(**(code **)(this->_padding_ + 8))(this,*reqNumInOut);
   return pvVar1;
 }
 
 
 // 142B5A690  bufFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/thread/hkthreadmemory.cpp:109)
 
-void __thiscall hkThreadMemory::bufFree(hkThreadMemory *this,void *param_1,int param_2)
+void __thiscall hkThreadMemory::bufFree(hkThreadMemory *this,void *p,int numBytes)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142b5a693. Too many branches */
@@ -40,44 +40,44 @@ void __thiscall hkThreadMemory::bufFree(hkThreadMemory *this,void *param_1,int p
 // 142B5A6A0  bufRealloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/thread/hkthreadmemory.cpp:113)
 
 void * __thiscall
-hkThreadMemory::bufRealloc(hkThreadMemory *this,void *param_1,int param_2,int *param_3)
+hkThreadMemory::bufRealloc(hkThreadMemory *this,void *pold,int oldNum,int *reqNumInOut)
 
 {
   undefined1 auVar1 [16];
-  void *pvVar2;
+  void *dst;
   
-  pvVar2 = blockAlloc(this,*param_3);
-  if (pvVar2 != (void *)0x0) {
-    auVar1 = vpminsd_avx(ZEXT416((uint)*param_3),ZEXT416((uint)param_2));
-    hkMemUtil::memCpy(pvVar2,param_1,(longlong)auVar1._0_4_);
+  dst = blockAlloc(this,*reqNumInOut);
+  if (dst != (void *)0x0) {
+    auVar1 = vpminsd_avx(ZEXT416((uint)*reqNumInOut),ZEXT416((uint)oldNum));
+    hkMemUtil::memCpy(dst,pold,(longlong)auVar1._0_4_);
   }
-  blockFree(this,param_1,param_2);
-  return pvVar2;
+  blockFree(this,pold,oldNum);
+  return dst;
 }
 
 
 // 142B5A460  blockAllocBatch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/thread/hkthreadmemory.cpp:123)
 
 void __thiscall
-hkThreadMemory::blockAllocBatch(hkThreadMemory *this,void **param_1,int param_2,int param_3)
+hkThreadMemory::blockAllocBatch(hkThreadMemory *this,void **ptrsOut,int numPtrs,int blockSize)
 
 {
   void *pvVar1;
   longlong lVar2;
   
-  if (0x2000 < param_3) {
+  if (0x2000 < blockSize) {
                     /* WARNING: Could not recover jumptable at 0x000142b5a4df. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)((longlong)*this->m_memory + 0x30))();
     return;
   }
-  if (0 < param_2) {
+  if (0 < numPtrs) {
     lVar2 = 0;
     do {
-      pvVar1 = (void *)(**(code **)(this->_padding_ + 8))(this,param_3);
-      param_1[lVar2] = pvVar1;
+      pvVar1 = (void *)(**(code **)(this->_padding_ + 8))(this,blockSize);
+      ptrsOut[lVar2] = pvVar1;
       lVar2 = lVar2 + 1;
-    } while (lVar2 < param_2);
+    } while (lVar2 < numPtrs);
   }
   return;
 }
@@ -86,23 +86,23 @@ hkThreadMemory::blockAllocBatch(hkThreadMemory *this,void **param_1,int param_2,
 // 142B5A5D0  blockFreeBatch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/thread/hkthreadmemory.cpp:137)
 
 void __thiscall
-hkThreadMemory::blockFreeBatch(hkThreadMemory *this,void **param_1,int param_2,int param_3)
+hkThreadMemory::blockFreeBatch(hkThreadMemory *this,void **ptrsIn,int numPtrs,int blockSize)
 
 {
   longlong lVar1;
   
-  if (0x2000 < param_3) {
+  if (0x2000 < blockSize) {
                     /* WARNING: Could not recover jumptable at 0x000142b5a650. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)((longlong)*this->m_memory + 0x38))();
     return;
   }
-  if (0 < param_2) {
+  if (0 < numPtrs) {
     lVar1 = 0;
     do {
-      (**(code **)(this->_padding_ + 0x10))(this,param_1[lVar1],param_3);
+      (**(code **)(this->_padding_ + 0x10))(this,ptrsIn[lVar1],blockSize);
       lVar1 = lVar1 + 1;
-    } while (lVar1 < param_2);
+    } while (lVar1 < numPtrs);
   }
   return;
 }
@@ -156,7 +156,7 @@ hkThreadMemory * __thiscall hkThreadMemory::hkThreadMemory(hkThreadMemory *this)
 // 142B5A0C0  hkThreadMemory  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/thread/hkthreadmemory.cpp:157)
 
 hkThreadMemory * __thiscall
-hkThreadMemory::hkThreadMemory(hkThreadMemory *this,hkMemoryAllocator *param_1)
+hkThreadMemory::hkThreadMemory(hkThreadMemory *this,hkMemoryAllocator *memoryInstance)
 
 {
   this->_padding_ = (longlong)vftable;
@@ -194,14 +194,14 @@ hkThreadMemory::hkThreadMemory(hkThreadMemory *this,hkMemoryAllocator *param_1)
   this->m_free_list[0xf].m_numElem = 0;
   this->m_free_list[0x10].m_head = (FreeElem *)0x0;
   this->m_free_list[0x10].m_numElem = 0;
-  setMemory(this,param_1,8);
+  setMemory(this,memoryInstance,8);
   return this;
 }
 
 
 // 142B5A980  getMemoryStatistics  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/thread/hkthreadmemory.cpp:163)
 
-void __thiscall hkThreadMemory::getMemoryStatistics(hkThreadMemory *this,MemoryStatistics *param_1)
+void __thiscall hkThreadMemory::getMemoryStatistics(hkThreadMemory *this,MemoryStatistics *u)
 
 {
   int iVar1;
@@ -213,10 +213,10 @@ void __thiscall hkThreadMemory::getMemoryStatistics(hkThreadMemory *this,MemoryS
   undefined1 auVar7 [64];
   undefined1 auVar8 [64];
   
-  param_1->m_allocated = -1;
+  u->m_allocated = -1;
   piVar3 = &this->m_free_list[1].m_numElem;
-  param_1->m_inUse = -1;
-  param_1->m_peakInUse = -1;
+  u->m_inUse = -1;
+  u->m_peakInUse = -1;
   auVar7 = ZEXT1664((undefined1  [16])0x0);
   auVar8 = ZEXT1664((undefined1  [16])0x0);
   puVar4 = (ulonglong *)(s_row_to_size_lut + 2);
@@ -242,9 +242,9 @@ void __thiscall hkThreadMemory::getMemoryStatistics(hkThreadMemory *this,MemoryS
   auVar2 = vpaddq_avx(auVar5,auVar2);
   auVar5 = vpsrldq_avx(auVar2,8);
   auVar2 = vpaddq_avx(auVar2,auVar5);
-  param_1->m_totalAvailable = -1;
-  param_1->m_available = auVar2._0_8_ + (longlong)(iVar1 << 0xd);
-  param_1->m_largestBlock = -1;
+  u->m_totalAvailable = -1;
+  u->m_available = auVar2._0_8_ + (longlong)(iVar1 << 0xd);
+  u->m_largestBlock = -1;
   return;
 }
 
@@ -274,48 +274,49 @@ ulong64 __thiscall hkThreadMemory::getCachedSizeUnchecked(hkThreadMemory *this)
 // 142B5A300  addToSnapshot  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/thread/hkthreadmemory.cpp:191)
 
 int __thiscall
-hkThreadMemory::addToSnapshot(hkThreadMemory *this,hkMemorySnapshot *param_1,int param_2)
+hkThreadMemory::addToSnapshot(hkThreadMemory *this,hkMemorySnapshot *snap,int parentId)
 
 {
   int iVar1;
+  int id;
   int iVar2;
-  int iVar3;
-  int *piVar4;
-  FreeElem *pFVar5;
-  FreeList *pFVar6;
+  int *piVar3;
+  FreeElem *address;
+  FreeList *pFVar4;
   
-  iVar2 = hkMemorySnapshot::addProvider(param_1,"hkThreadMemory",param_2);
-  piVar4 = s_row_to_size_lut;
-  pFVar6 = this->m_free_list;
+  id = hkMemorySnapshot::addProvider(snap,"hkThreadMemory",parentId);
+  piVar3 = s_row_to_size_lut;
+  pFVar4 = this->m_free_list;
   do {
-    iVar3 = pFVar6->m_numElem;
-    pFVar5 = pFVar6->m_head;
-    if (0 < iVar3) {
-      iVar1 = *piVar4;
+    iVar2 = pFVar4->m_numElem;
+    address = pFVar4->m_head;
+    if (0 < iVar2) {
+      iVar1 = *piVar3;
       do {
         hkMemorySnapshot::addItem
-                  (param_1,iVar2,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x2,pFVar5,
+                  (snap,id,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x2,address,
                    (longlong)iVar1);
-        pFVar5 = pFVar5->m_next;
-        iVar3 = iVar3 + -1;
-      } while (0 < iVar3);
+        address = address->m_next;
+        iVar2 = iVar2 + -1;
+      } while (0 < iVar2);
     }
-    piVar4 = piVar4 + 1;
-    pFVar6 = pFVar6 + 1;
-  } while ((longlong)piVar4 < 0x14457e694);
-  return iVar2;
+    piVar3 = piVar3 + 1;
+    pFVar4 = pFVar4 + 1;
+  } while ((longlong)piVar3 < 0x14457e694);
+  return id;
 }
 
 
 // 142B5AD30  setMemory  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/thread/hkthreadmemory.cpp:214)
 
 void __thiscall
-hkThreadMemory::setMemory(hkThreadMemory *this,hkMemoryAllocator *param_1,int param_2)
+hkThreadMemory::setMemory
+          (hkThreadMemory *this,hkMemoryAllocator *memoryInstance,int maxNumElemsOnFreeList)
 
 {
-  if (param_1 != (hkMemoryAllocator *)0x0) {
-    this->m_maxNumElemsOnFreeList = param_2;
-    this->m_memory = param_1;
+  if (memoryInstance != (hkMemoryAllocator *)0x0) {
+    this->m_maxNumElemsOnFreeList = maxNumElemsOnFreeList;
+    this->m_memory = memoryInstance;
     return;
   }
   this->m_memory = (hkMemoryAllocator *)0x0;
@@ -328,18 +329,18 @@ hkThreadMemory::setMemory(hkThreadMemory *this,hkMemoryAllocator *param_1,int pa
 void __thiscall hkThreadMemory::releaseCachedMemory(hkThreadMemory *this)
 
 {
-  int iVar1;
-  int *piVar2;
+  int rowIndex;
+  int *piVar1;
   
-  piVar2 = &this->m_free_list[0x10].m_numElem;
-  iVar1 = 0x10;
+  piVar1 = &this->m_free_list[0x10].m_numElem;
+  rowIndex = 0x10;
   do {
-    if (*piVar2 != 0) {
-      clearRow(this,iVar1);
+    if (*piVar1 != 0) {
+      clearRow(this,rowIndex);
     }
-    piVar2 = piVar2 + -4;
-    iVar1 = iVar1 + -1;
-  } while (-1 < iVar1);
+    piVar1 = piVar1 + -4;
+    rowIndex = rowIndex + -1;
+  } while (-1 < rowIndex);
   return;
 }
 
@@ -349,7 +350,7 @@ void __thiscall hkThreadMemory::releaseCachedMemory(hkThreadMemory *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void * __thiscall hkThreadMemory::onRowEmpty(hkThreadMemory *this,int param_1)
+void * __thiscall hkThreadMemory::onRowEmpty(hkThreadMemory *this,int rowIndex)
 
 {
   FreeList *pFVar1;
@@ -367,15 +368,15 @@ void * __thiscall hkThreadMemory::onRowEmpty(hkThreadMemory *this,int param_1)
   iVar2 = this->m_maxNumElemsOnFreeList;
   phVar3 = this->m_memory;
   if (iVar2 == 0) {
-    pvVar5 = (void *)(**(code **)((longlong)*phVar3 + 8))(phVar3,s_row_to_size_lut[param_1]);
+    pvVar5 = (void *)(**(code **)((longlong)*phVar3 + 8))(phVar3,s_row_to_size_lut[rowIndex]);
     return pvVar5;
   }
   iVar7 = 4;
   if (iVar2 < 4) {
     iVar7 = iVar2;
   }
-  (**(code **)((longlong)*phVar3 + 0x30))(phVar3,local_38,iVar7,s_row_to_size_lut[param_1]);
-  pFVar1 = this->m_free_list + param_1;
+  (**(code **)((longlong)*phVar3 + 0x30))(phVar3,local_38,iVar7,s_row_to_size_lut[rowIndex]);
+  pFVar1 = this->m_free_list + rowIndex;
   if (1 < (longlong)iVar7) {
     lVar6 = 1;
     do {
@@ -395,7 +396,7 @@ void * __thiscall hkThreadMemory::onRowEmpty(hkThreadMemory *this,int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkThreadMemory::onRowFull(hkThreadMemory *this,int param_1,void *param_2)
+void __thiscall hkThreadMemory::onRowFull(hkThreadMemory *this,int rowIndex,void *p)
 
 {
   int *piVar1;
@@ -410,13 +411,13 @@ void __thiscall hkThreadMemory::onRowFull(hkThreadMemory *this,int param_1,void 
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_88;
-  iVar2 = s_row_to_size_lut[param_1];
+  iVar2 = s_row_to_size_lut[rowIndex];
   if (this->m_maxNumElemsOnFreeList == 0) {
-    (**(code **)((longlong)*this->m_memory + 0x10))(this->m_memory,param_2,iVar2);
+    (**(code **)((longlong)*this->m_memory + 0x10))(this->m_memory,p,iVar2);
   }
   else {
     iVar4 = this->m_maxNumElemsOnFreeList / 2;
-    for (iVar6 = this->m_free_list[param_1].m_numElem; iVar4 < iVar6; iVar6 = iVar6 - iVar7) {
+    for (iVar6 = this->m_free_list[rowIndex].m_numElem; iVar4 < iVar6; iVar6 = iVar6 - iVar7) {
       iVar7 = iVar6 - iVar4;
       if (4 < iVar7) {
         iVar7 = 4;
@@ -424,11 +425,11 @@ void __thiscall hkThreadMemory::onRowFull(hkThreadMemory *this,int param_1,void 
       lVar5 = 0;
       if (0 < iVar7) {
         do {
-          pFVar3 = this->m_free_list[param_1].m_head;
+          pFVar3 = this->m_free_list[rowIndex].m_head;
           if (pFVar3 != (FreeElem *)0x0) {
-            piVar1 = &this->m_free_list[param_1].m_numElem;
+            piVar1 = &this->m_free_list[rowIndex].m_numElem;
             *piVar1 = *piVar1 + -1;
-            this->m_free_list[param_1].m_head = pFVar3->m_next;
+            this->m_free_list[rowIndex].m_head = pFVar3->m_next;
           }
           local_68[lVar5] = (longlong)pFVar3;
           lVar5 = lVar5 + 1;
@@ -436,11 +437,11 @@ void __thiscall hkThreadMemory::onRowFull(hkThreadMemory *this,int param_1,void 
       }
       (**(code **)((longlong)*this->m_memory + 0x38))(this->m_memory,local_68,iVar7,iVar2);
     }
-    pFVar3 = this->m_free_list[param_1].m_head;
-    piVar1 = &this->m_free_list[param_1].m_numElem;
+    pFVar3 = this->m_free_list[rowIndex].m_head;
+    piVar1 = &this->m_free_list[rowIndex].m_numElem;
     *piVar1 = *piVar1 + 1;
-    *(FreeElem **)param_2 = pFVar3;
-    this->m_free_list[param_1].m_head = param_2;
+    *(FreeElem **)p = pFVar3;
+    this->m_free_list[rowIndex].m_head = p;
   }
   return;
 }
@@ -451,7 +452,7 @@ void __thiscall hkThreadMemory::onRowFull(hkThreadMemory *this,int param_1,void 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkThreadMemory::clearRow(hkThreadMemory *this,int param_1)
+void __thiscall hkThreadMemory::clearRow(hkThreadMemory *this,int rowIndex)
 
 {
   FreeList *pFVar1;
@@ -465,9 +466,9 @@ void __thiscall hkThreadMemory::clearRow(hkThreadMemory *this,int param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  iVar2 = s_row_to_size_lut[param_1];
-  pFVar1 = this->m_free_list + param_1;
-  for (iVar5 = this->m_free_list[param_1].m_numElem; 0 < iVar5; iVar5 = iVar5 - iVar6) {
+  iVar2 = s_row_to_size_lut[rowIndex];
+  pFVar1 = this->m_free_list + rowIndex;
+  for (iVar5 = this->m_free_list[rowIndex].m_numElem; 0 < iVar5; iVar5 = iVar5 - iVar6) {
     iVar6 = iVar5;
     if (4 < iVar5) {
       iVar6 = 4;
@@ -492,68 +493,68 @@ void __thiscall hkThreadMemory::clearRow(hkThreadMemory *this,int param_1)
 
 // 142B5A3D0  blockAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/thread/hkthreadmemory.cpp:332)
 
-void * __thiscall hkThreadMemory::blockAlloc(hkThreadMemory *this,int param_1)
+void * __thiscall hkThreadMemory::blockAlloc(hkThreadMemory *this,int nbytes)
 
 {
   int *piVar1;
   FreeElem *pFVar2;
   void *pvVar3;
-  int iVar4;
+  int rowIndex;
   
-  if (0x2000 < param_1) {
+  if (0x2000 < nbytes) {
                     /* WARNING: Could not recover jumptable at 0x000142b5a43f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     pvVar3 = (void *)(**(code **)((longlong)*this->m_memory + 8))();
     return pvVar3;
   }
-  if (param_1 < 0x281) {
-    iVar4 = (int)"\x01\x01\x02\x03\x04\x05\x05\x06\x06\a\a\b\b\t\t\t\t\n\n\n\n\v\v\v\v\v\v\v\v\v\v\v\v\f\f\f\f\f\f\f\f"
-                 [(longlong)param_1 + 0xf >> 4];
+  if (nbytes < 0x281) {
+    rowIndex = (int)"\x01\x01\x02\x03\x04\x05\x05\x06\x06\a\a\b\b\t\t\t\t\n\n\n\n\v\v\v\v\v\v\v\v\v\v\v\v\f\f\f\f\f\f\f\f"
+                    [(longlong)nbytes + 0xf >> 4];
   }
   else {
-    iVar4 = s_large_size_to_row_lut[(longlong)param_1 + -1 >> 10];
+    rowIndex = s_large_size_to_row_lut[(longlong)nbytes + -1 >> 10];
   }
-  pFVar2 = this->m_free_list[iVar4].m_head;
+  pFVar2 = this->m_free_list[rowIndex].m_head;
   if (pFVar2 != (FreeElem *)0x0) {
-    piVar1 = &this->m_free_list[iVar4].m_numElem;
+    piVar1 = &this->m_free_list[rowIndex].m_numElem;
     *piVar1 = *piVar1 + -1;
-    this->m_free_list[iVar4].m_head = pFVar2->m_next;
+    this->m_free_list[rowIndex].m_head = pFVar2->m_next;
     return pFVar2;
   }
-  pvVar3 = onRowEmpty(this,iVar4);
+  pvVar3 = onRowEmpty(this,rowIndex);
   return pvVar3;
 }
 
 
 // 142B5A510  blockFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/thread/hkthreadmemory.cpp:349)
 
-void __thiscall hkThreadMemory::blockFree(hkThreadMemory *this,void *param_1,int param_2)
+void __thiscall hkThreadMemory::blockFree(hkThreadMemory *this,void *p,int nbytes)
 
 {
   int *piVar1;
   FreeElem *pFVar2;
-  int iVar3;
+  int rowIndex;
   
-  if (param_1 == (void *)0x0) {
+  if (p == (void *)0x0) {
     return;
   }
-  if (param_2 < 0x2001) {
-    if (param_2 < 0x281) {
-      iVar3 = (int)"\x01\x01\x02\x03\x04\x05\x05\x06\x06\a\a\b\b\t\t\t\t\n\n\n\n\v\v\v\v\v\v\v\v\v\v\v\v\f\f\f\f\f\f\f\f"
-                   [(longlong)param_2 + 0xf >> 4];
+  if (nbytes < 0x2001) {
+    if (nbytes < 0x281) {
+      rowIndex = (int)"\x01\x01\x02\x03\x04\x05\x05\x06\x06\a\a\b\b\t\t\t\t\n\n\n\n\v\v\v\v\v\v\v\v\v\v\v\v\f\f\f\f\f\f\f\f"
+                      [(longlong)nbytes + 0xf >> 4];
     }
     else {
-      iVar3 = s_large_size_to_row_lut[(longlong)param_2 + -1 >> 10];
+      rowIndex = s_large_size_to_row_lut[(longlong)nbytes + -1 >> 10];
     }
-    if (this->m_maxNumElemsOnFreeList <= this->m_free_list[iVar3].m_numElem) {
-      onRowFull(this,iVar3,param_1);
+    if (this->m_maxNumElemsOnFreeList <= this->m_free_list[rowIndex].m_numElem) {
+      onRowFull(this,rowIndex,p);
       return;
     }
-    pFVar2 = this->m_free_list[iVar3].m_head;
-    piVar1 = &this->m_free_list[iVar3].m_numElem;
+    pFVar2 = this->m_free_list[rowIndex].m_head;
+    piVar1 = &this->m_free_list[rowIndex].m_numElem;
     *piVar1 = *piVar1 + 1;
-    *(FreeElem **)param_1 = pFVar2;
-    this->m_free_list[iVar3].m_head = param_1;
+    *(FreeElem **)p = pFVar2;
+    this->m_free_list[rowIndex].m_head = p;
     return;
   }
                     /* WARNING: Could not recover jumptable at 0x000142b5a599. Too many branches */
@@ -565,27 +566,27 @@ void __thiscall hkThreadMemory::blockFree(hkThreadMemory *this,void *param_1,int
 
 // 142B5A850  getAllocatedSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/thread/hkthreadmemory.cpp:372)
 
-int __thiscall hkThreadMemory::getAllocatedSize(hkThreadMemory *this,void *param_1,int param_2)
+int __thiscall hkThreadMemory::getAllocatedSize(hkThreadMemory *this,void *obj,int numBytes)
 
 {
   int iVar1;
   undefined4 in_register_00000084;
   ulonglong uVar2;
   
-  uVar2 = CONCAT44(in_register_00000084,param_2);
-  if (param_2 < 0x2001) {
-    if (param_2 < 0x281) {
+  uVar2 = CONCAT44(in_register_00000084,numBytes);
+  if (numBytes < 0x2001) {
+    if (numBytes < 0x281) {
       iVar1 = (int)"\x01\x01\x02\x03\x04\x05\x05\x06\x06\a\a\b\b\t\t\t\t\n\n\n\n\v\v\v\v\v\v\v\v\v\v\v\v\f\f\f\f\f\f\f\f"
-                   [(longlong)param_2 + 0xf >> 4];
+                   [(longlong)numBytes + 0xf >> 4];
     }
     else {
-      iVar1 = s_large_size_to_row_lut[(longlong)param_2 + -1 >> 10];
+      iVar1 = s_large_size_to_row_lut[(longlong)numBytes + -1 >> 10];
     }
     uVar2 = (ulonglong)(uint)s_row_to_size_lut[iVar1];
   }
                     /* WARNING: Could not recover jumptable at 0x000142b5a8a3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (**(code **)((longlong)*this->m_memory + 0x48))(this->m_memory,param_1,uVar2);
+  iVar1 = (**(code **)((longlong)*this->m_memory + 0x48))(this->m_memory,obj,uVar2);
   return iVar1;
 }
 

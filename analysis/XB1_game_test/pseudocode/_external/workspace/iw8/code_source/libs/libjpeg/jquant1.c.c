@@ -2,7 +2,7 @@
 
 // 1438737C0  create_colormap  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:274)
 
-void __cdecl create_colormap(jpeg_decompress_struct *param_1)
+void __cdecl create_colormap(jpeg_decompress_struct *cinfo)
 
 {
   int iVar1;
@@ -29,10 +29,10 @@ void __cdecl create_colormap(jpeg_decompress_struct *param_1)
   uint local_res10;
   int local_res18;
   
-  pjVar2 = param_1->cquantize;
-  iVar19 = param_1->out_color_components;
+  pjVar2 = cinfo->cquantize;
+  iVar19 = cinfo->out_color_components;
   lVar12 = (longlong)iVar19;
-  iVar1 = param_1->desired_number_of_colors;
+  iVar1 = cinfo->desired_number_of_colors;
   puVar21 = (uint *)((longlong)&pjVar2[1].new_color_map + 4);
   uVar15 = 1;
   do {
@@ -48,9 +48,9 @@ void __cdecl create_colormap(jpeg_decompress_struct *param_1)
     }
   } while ((int)uVar8 <= iVar1);
   if ((int)uVar14 < 2) {
-    param_1->err->msg_code = 0x38;
-    (param_1->err->msg_parm).i[0] = uVar8;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 0x38;
+    (cinfo->err->msg_parm).i[0] = uVar8;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
   uVar8 = 1;
   local_res10 = 1;
@@ -76,25 +76,25 @@ void __cdecl create_colormap(jpeg_decompress_struct *param_1)
     uVar8 = uVar15;
     if (lVar12 < 1) {
 LAB_1438738d4:
-      pjVar3 = param_1->err;
-      if (param_1->out_color_components == 3) {
+      pjVar3 = cinfo->err;
+      if (cinfo->out_color_components == 3) {
         (pjVar3->msg_parm).i[0] = uVar8;
         (pjVar3->msg_parm).i[1] = *puVar21;
         (pjVar3->msg_parm).i[2] = *(int *)&pjVar2[2].start_pass;
         (pjVar3->msg_parm).i[3] = *(int *)((longlong)&pjVar2[2].start_pass + 4);
-        param_1->err->msg_code = 0x5e;
+        cinfo->err->msg_code = 0x5e;
       }
       else {
         pjVar3->msg_code = 0x5f;
-        (param_1->err->msg_parm).i[0] = uVar8;
+        (cinfo->err->msg_parm).i[0] = uVar8;
       }
-      (*param_1->err->emit_message)((jpeg_common_struct *)param_1,1);
-      ppuVar7 = (*param_1->mem->alloc_sarray)
-                          ((jpeg_common_struct *)param_1,1,uVar8,param_1->out_color_components);
+      (*cinfo->err->emit_message)((jpeg_common_struct *)cinfo,1);
+      ppuVar7 = (*cinfo->mem->alloc_sarray)
+                          ((jpeg_common_struct *)cinfo,1,uVar8,cinfo->out_color_components);
       uVar10 = (ulonglong)uVar8;
       local_res18 = 0;
       ppuVar20 = ppuVar7;
-      if (0 < param_1->out_color_components) {
+      if (0 < cinfo->out_color_components) {
         do {
           uVar15 = *puVar21;
           uVar4 = (longlong)(int)uVar10 / (longlong)(int)uVar15;
@@ -129,7 +129,7 @@ LAB_1438738d4:
           puVar21 = puVar21 + 1;
           uVar10 = uVar4 & 0xffffffff;
           ppuVar20 = ppuVar20 + 1;
-        } while (local_res18 < param_1->out_color_components);
+        } while (local_res18 < cinfo->out_color_components);
       }
       *(uint *)&pjVar2[1].color_quantize = uVar8;
       pjVar2[1].start_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr_uchar *)ppuVar7;
@@ -137,7 +137,7 @@ LAB_1438738d4:
     }
     do {
       iVar6 = iVar19;
-      if (param_1->out_color_space == JCS_RGB) {
+      if (cinfo->out_color_space == JCS_RGB) {
         iVar6 = (&DAT_144750e70)[lVar17];
       }
       uVar14 = puVar21[iVar6] + 1;
@@ -160,7 +160,7 @@ LAB_1438738d4:
 
 // 1438735C0  create_colorindex  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:334)
 
-void __cdecl create_colorindex(jpeg_decompress_struct *param_1)
+void __cdecl create_colorindex(jpeg_decompress_struct *cinfo)
 
 {
   int iVar1;
@@ -182,19 +182,19 @@ void __cdecl create_colorindex(jpeg_decompress_struct *param_1)
   longlong lVar17;
   int iVar18;
   
-  JVar2 = param_1->dither_mode;
-  pjVar4 = param_1->cquantize;
+  JVar2 = cinfo->dither_mode;
+  pjVar4 = cinfo->cquantize;
   *(bool *)&pjVar4[1].new_color_map = JVar2 == JDITHER_ORDERED;
   uVar12 = 0x2fe;
   if (JVar2 != JDITHER_ORDERED) {
     uVar12 = 0x100;
   }
-  ppuVar8 = (*param_1->mem->alloc_sarray)
-                      ((jpeg_common_struct *)param_1,1,uVar12,param_1->out_color_components);
+  ppuVar8 = (*cinfo->mem->alloc_sarray)
+                      ((jpeg_common_struct *)cinfo,1,uVar12,cinfo->out_color_components);
   iVar7 = *(int *)&pjVar4[1].color_quantize;
   iVar18 = 0;
   pjVar4[1].finish_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr *)ppuVar8;
-  if (0 < param_1->out_color_components) {
+  if (0 < cinfo->out_color_components) {
     piVar16 = (int *)((longlong)&pjVar4[1].new_color_map + 4);
     lVar17 = 0;
     do {
@@ -237,7 +237,7 @@ void __cdecl create_colorindex(jpeg_decompress_struct *param_1)
       iVar18 = iVar18 + 1;
       piVar16 = piVar16 + 1;
       lVar17 = lVar17 + 8;
-    } while (iVar18 < param_1->out_color_components);
+    } while (iVar18 < cinfo->out_color_components);
   }
   return;
 }
@@ -245,7 +245,7 @@ void __cdecl create_colorindex(jpeg_decompress_struct *param_1)
 
 // 143873AE0  create_odither_tables  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:433)
 
-void __cdecl create_odither_tables(jpeg_decompress_struct *param_1)
+void __cdecl create_odither_tables(jpeg_decompress_struct *cinfo)
 
 {
   uchar *puVar1;
@@ -261,9 +261,9 @@ void __cdecl create_odither_tables(jpeg_decompress_struct *param_1)
   int *piVar11;
   _func___cdecl_void_jpeg_decompress_struct_ptr **pp_Var12;
   
-  pjVar2 = param_1->cquantize;
+  pjVar2 = cinfo->cquantize;
   iVar7 = 0;
-  if (0 < param_1->out_color_components) {
+  if (0 < cinfo->out_color_components) {
     lVar8 = 0;
     piVar11 = (int *)((longlong)&pjVar2[1].new_color_map + 4);
     pp_Var12 = &pjVar2[2].finish_pass;
@@ -282,7 +282,7 @@ void __cdecl create_odither_tables(jpeg_decompress_struct *param_1)
           piVar5 = piVar5 + 1;
         } while (lVar3 < lVar8);
       }
-      p_Var4 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x400);
+      p_Var4 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x400);
       puVar9 = base_dither_matrix[0] + 1;
       iVar6 = iVar6 * 0x200 + -0x200;
       pcVar10 = p_Var4 + 8;
@@ -314,7 +314,7 @@ LAB_143873d35:
       pp_Var12 = pp_Var12 + 1;
       lVar8 = lVar8 + 1;
       piVar11 = piVar11 + 1;
-    } while (iVar7 < param_1->out_color_components);
+    } while (iVar7 < cinfo->out_color_components);
   }
   return;
 }
@@ -323,7 +323,7 @@ LAB_143873d35:
 // 143873400  color_quantize  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:462)
 
 void __cdecl
-color_quantize(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,int param_4)
+color_quantize(jpeg_decompress_struct *cinfo,uchar **input_buf,uchar **output_buf,int num_rows)
 
 {
   longlong lVar1;
@@ -339,15 +339,15 @@ color_quantize(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,i
   uchar *puVar11;
   longlong lVar12;
   
-  if (0 < param_4) {
-    uVar3 = param_1->output_width;
-    iVar4 = param_1->out_color_components;
-    lVar12 = (longlong)param_2 - (longlong)param_3;
-    lVar7 = (longlong)param_4;
-    p_Var5 = param_1->cquantize[1].finish_pass;
+  if (0 < num_rows) {
+    uVar3 = cinfo->output_width;
+    iVar4 = cinfo->out_color_components;
+    lVar12 = (longlong)input_buf - (longlong)output_buf;
+    lVar7 = (longlong)num_rows;
+    p_Var5 = cinfo->cquantize[1].finish_pass;
     do {
-      pbVar10 = *(byte **)(lVar12 + (longlong)param_3);
-      puVar11 = *param_3;
+      pbVar10 = *(byte **)(lVar12 + (longlong)output_buf);
+      puVar11 = *output_buf;
       for (uVar8 = uVar3; uVar8 != 0; uVar8 = uVar8 - 1) {
         uVar9 = '\0';
         lVar6 = 0;
@@ -363,7 +363,7 @@ color_quantize(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,i
         *puVar11 = uVar9;
         puVar11 = puVar11 + 1;
       }
-      param_3 = param_3 + 1;
+      output_buf = output_buf + 1;
       lVar7 = lVar7 + -1;
     } while (lVar7 != 0);
   }
@@ -374,7 +374,7 @@ color_quantize(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,i
 // 1438734E0  color_quantize3  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:490)
 
 void __cdecl
-color_quantize3(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,int param_4)
+color_quantize3(jpeg_decompress_struct *cinfo,uchar **input_buf,uchar **output_buf,int num_rows)
 
 {
   byte *pbVar1;
@@ -391,17 +391,17 @@ color_quantize3(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,
   uint uVar12;
   longlong lVar13;
   
-  uVar4 = param_1->output_width;
-  lVar11 = (longlong)param_4;
-  p_Var5 = param_1->cquantize[1].finish_pass;
+  uVar4 = cinfo->output_width;
+  lVar11 = (longlong)num_rows;
+  p_Var5 = cinfo->cquantize[1].finish_pass;
   lVar6 = *(longlong *)p_Var5;
   lVar7 = *(longlong *)(p_Var5 + 8);
   lVar8 = *(longlong *)(p_Var5 + 0x10);
-  if (0 < param_4) {
-    lVar13 = (longlong)param_2 - (longlong)param_3;
+  if (0 < num_rows) {
+    lVar13 = (longlong)input_buf - (longlong)output_buf;
     do {
-      pbVar9 = *(byte **)(lVar13 + (longlong)param_3);
-      puVar10 = *param_3;
+      pbVar9 = *(byte **)(lVar13 + (longlong)output_buf);
+      puVar10 = *output_buf;
       for (uVar12 = uVar4; uVar12 != 0; uVar12 = uVar12 - 1) {
         bVar3 = *pbVar9;
         pbVar1 = pbVar9 + 1;
@@ -411,7 +411,7 @@ color_quantize3(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,
                    *(char *)((ulonglong)*pbVar2 + lVar8);
         puVar10 = puVar10 + 1;
       }
-      param_3 = param_3 + 1;
+      output_buf = output_buf + 1;
       lVar11 = lVar11 + -1;
     } while (lVar11 != 0);
   }
@@ -422,7 +422,7 @@ color_quantize3(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,
 // 143874420  quantize_ord_dither  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:518)
 
 void __cdecl
-quantize_ord_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,int param_4)
+quantize_ord_dither(jpeg_decompress_struct *cinfo,uchar **input_buf,uchar **output_buf,int num_rows)
 
 {
   byte bVar1;
@@ -442,26 +442,26 @@ quantize_ord_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **para
   longlong lVar15;
   ulonglong uVar16;
   
-  uVar2 = param_1->output_width;
-  uVar3 = param_1->out_color_components;
-  pjVar5 = param_1->cquantize;
-  lVar9 = (longlong)param_4;
-  if (0 < param_4) {
-    lVar15 = (longlong)param_2 - (longlong)param_3;
+  uVar2 = cinfo->output_width;
+  uVar3 = cinfo->out_color_components;
+  pjVar5 = cinfo->cquantize;
+  lVar9 = (longlong)num_rows;
+  if (0 < num_rows) {
+    lVar15 = (longlong)input_buf - (longlong)output_buf;
     do {
-      jzero_far(*param_3,(ulonglong)uVar2);
+      jzero_far(*output_buf,(ulonglong)uVar2);
       iVar4 = *(int *)((longlong)&pjVar5[2].color_quantize + 4);
       if (0 < (int)uVar3) {
         lVar10 = 0;
         lVar11 = 0;
         uVar16 = (ulonglong)uVar3;
         do {
-          pbVar13 = (byte *)(*(longlong *)(lVar15 + (longlong)param_3) + lVar11);
+          pbVar13 = (byte *)(*(longlong *)(lVar15 + (longlong)output_buf) + lVar11);
           lVar6 = *(longlong *)((longlong)&pjVar5[2].finish_pass + lVar10);
           lVar7 = *(longlong *)(pjVar5[1].finish_pass + lVar10);
           uVar8 = 0;
           if (uVar2 != 0) {
-            puVar12 = *param_3;
+            puVar12 = *output_buf;
             uVar14 = uVar2;
             do {
               bVar1 = *pbVar13;
@@ -479,7 +479,7 @@ quantize_ord_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **para
           uVar16 = uVar16 - 1;
         } while (uVar16 != 0);
       }
-      param_3 = param_3 + 1;
+      output_buf = output_buf + 1;
       lVar9 = lVar9 + -1;
       *(uint *)((longlong)&pjVar5[2].color_quantize + 4) = iVar4 + 1U & 0xf;
     } while (lVar9 != 0);
@@ -491,7 +491,8 @@ quantize_ord_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **para
 // 143873F40  quantize3_ord_dither  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:568)
 
 void __cdecl
-quantize3_ord_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,int param_4)
+quantize3_ord_dither
+          (jpeg_decompress_struct *cinfo,uchar **input_buf,uchar **output_buf,int num_rows)
 
 {
   byte *pbVar1;
@@ -514,24 +515,24 @@ quantize3_ord_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **par
   uint uVar18;
   longlong lVar19;
   
-  pjVar5 = param_1->cquantize;
-  lVar19 = (longlong)param_4;
-  uVar4 = param_1->output_width;
+  pjVar5 = cinfo->cquantize;
+  lVar19 = (longlong)num_rows;
+  uVar4 = cinfo->output_width;
   p_Var6 = pjVar5[1].finish_pass;
   lVar7 = *(longlong *)p_Var6;
   lVar8 = *(longlong *)(p_Var6 + 8);
   lVar9 = *(longlong *)(p_Var6 + 0x10);
-  if (0 < param_4) {
+  if (0 < num_rows) {
     uVar18 = *(uint *)((longlong)&pjVar5[2].color_quantize + 4);
-    lVar17 = (longlong)param_2 - (longlong)param_3;
+    lVar17 = (longlong)input_buf - (longlong)output_buf;
     do {
       p_Var6 = pjVar5[2].finish_pass;
       uVar15 = 0;
       p_Var10 = pjVar5[2].new_color_map;
       p_Var11 = pjVar5[3].start_pass;
-      pbVar12 = *(byte **)(lVar17 + (longlong)param_3);
+      pbVar12 = *(byte **)(lVar17 + (longlong)output_buf);
       lVar14 = (longlong)(int)uVar18 * 0x40;
-      puVar13 = *param_3;
+      puVar13 = *output_buf;
       for (uVar16 = uVar4; uVar16 != 0; uVar16 = uVar16 - 1) {
         bVar3 = *pbVar12;
         pbVar1 = pbVar12 + 1;
@@ -544,7 +545,7 @@ quantize3_ord_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **par
         uVar15 = (ulonglong)((int)uVar15 + 1U & 0xf);
         puVar13 = puVar13 + 1;
       }
-      param_3 = param_3 + 1;
+      output_buf = output_buf + 1;
       uVar18 = uVar18 + 1 & 0xf;
       lVar19 = lVar19 + -1;
       *(uint *)((longlong)&pjVar5[2].color_quantize + 4) = uVar18;
@@ -557,7 +558,7 @@ quantize3_ord_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **par
 // 143874140  quantize_fs_dither  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:613)
 
 void __cdecl
-quantize_fs_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,int param_4)
+quantize_fs_dither(jpeg_decompress_struct *cinfo,uchar **input_buf,uchar **output_buf,int num_rows)
 
 {
   byte bVar1;
@@ -586,22 +587,22 @@ quantize_fs_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param
   longlong local_88;
   ulonglong local_80;
   
-  pjVar5 = param_1->cquantize;
-  uVar3 = param_1->output_width;
-  puVar6 = param_1->sample_range_limit;
-  uVar4 = param_1->out_color_components;
-  lVar10 = (longlong)param_4;
-  if (0 < param_4) {
-    lVar21 = (longlong)param_2 - (longlong)param_3;
+  pjVar5 = cinfo->cquantize;
+  uVar3 = cinfo->output_width;
+  puVar6 = cinfo->sample_range_limit;
+  uVar4 = cinfo->out_color_components;
+  lVar10 = (longlong)num_rows;
+  if (0 < num_rows) {
+    lVar21 = (longlong)input_buf - (longlong)output_buf;
     do {
-      jzero_far(*param_3,(ulonglong)uVar3);
+      jzero_far(*output_buf,(ulonglong)uVar3);
       if (0 < (int)uVar4) {
         local_80 = (ulonglong)uVar4;
         local_88 = 0;
         local_90 = 0;
         do {
-          puVar15 = *param_3;
-          pbVar17 = (byte *)(*(longlong *)(lVar21 + (longlong)param_3) + local_90);
+          puVar15 = *output_buf;
+          pbVar17 = (byte *)(*(longlong *)(lVar21 + (longlong)output_buf) + local_90);
           psVar9 = *(short **)((longlong)&pjVar5[3].finish_pass + local_88);
           if (*(char *)&pjVar5[4].finish_pass == '\0') {
             lVar12 = 1;
@@ -648,7 +649,7 @@ quantize_fs_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param
           *psVar9 = sVar19;
         } while (local_80 != 0);
       }
-      param_3 = param_3 + 1;
+      output_buf = output_buf + 1;
       lVar10 = lVar10 + -1;
       *(bool *)&pjVar5[4].finish_pass = *(char *)&pjVar5[4].finish_pass == '\0';
     } while (lVar10 != 0);
@@ -659,7 +660,7 @@ quantize_fs_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param
 
 // 143873360  alloc_fs_workspace  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:723)
 
-void __cdecl alloc_fs_workspace(jpeg_decompress_struct *param_1)
+void __cdecl alloc_fs_workspace(jpeg_decompress_struct *cinfo)
 
 {
   uint uVar1;
@@ -667,17 +668,16 @@ void __cdecl alloc_fs_workspace(jpeg_decompress_struct *param_1)
   int iVar3;
   _func___cdecl_void_jpeg_decompress_struct_ptr **pp_Var4;
   
-  uVar1 = param_1->output_width;
+  uVar1 = cinfo->output_width;
   iVar3 = 0;
-  if (0 < param_1->out_color_components) {
-    pp_Var4 = &param_1->cquantize[3].finish_pass;
+  if (0 < cinfo->out_color_components) {
+    pp_Var4 = &cinfo->cquantize[3].finish_pass;
     do {
-      p_Var2 = (*param_1->mem->alloc_large)
-                         ((jpeg_common_struct *)param_1,1,(ulonglong)(uVar1 + 2) * 2);
+      p_Var2 = (*cinfo->mem->alloc_large)((jpeg_common_struct *)cinfo,1,(ulonglong)(uVar1 + 2) * 2);
       *pp_Var4 = p_Var2;
       iVar3 = iVar3 + 1;
       pp_Var4 = pp_Var4 + 1;
-    } while (iVar3 < param_1->out_color_components);
+    } while (iVar3 < cinfo->out_color_components);
   }
   return;
 }
@@ -685,7 +685,7 @@ void __cdecl alloc_fs_workspace(jpeg_decompress_struct *param_1)
 
 // 1438745E0  start_pass_1_quant  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:742)
 
-void __cdecl start_pass_1_quant(jpeg_decompress_struct *param_1,uchar param_2)
+void __cdecl start_pass_1_quant(jpeg_decompress_struct *cinfo,uchar is_pre_scan)
 
 {
   J_DITHER_MODE JVar1;
@@ -695,13 +695,13 @@ void __cdecl start_pass_1_quant(jpeg_decompress_struct *param_1,uchar param_2)
   _func___cdecl_void_jpeg_decompress_struct_ptr **pp_Var5;
   int iVar6;
   
-  pjVar3 = param_1->cquantize;
-  param_1->colormap = (uchar **)pjVar3[1].start_pass;
-  param_1->actual_number_of_colors = *(int *)&pjVar3[1].color_quantize;
-  JVar1 = param_1->dither_mode;
+  pjVar3 = cinfo->cquantize;
+  cinfo->colormap = (uchar **)pjVar3[1].start_pass;
+  cinfo->actual_number_of_colors = *(int *)&pjVar3[1].color_quantize;
+  JVar1 = cinfo->dither_mode;
   if (JVar1 == JDITHER_NONE) {
     pcVar4 = color_quantize;
-    if (param_1->out_color_components == 3) {
+    if (cinfo->out_color_components == 3) {
       pcVar4 = color_quantize3;
     }
     pjVar3->color_quantize = pcVar4;
@@ -709,41 +709,41 @@ void __cdecl start_pass_1_quant(jpeg_decompress_struct *param_1,uchar param_2)
   }
   if (JVar1 == JDITHER_ORDERED) {
     pcVar4 = quantize3_ord_dither;
-    if (param_1->out_color_components != 3) {
+    if (cinfo->out_color_components != 3) {
       pcVar4 = quantize_ord_dither;
     }
     pjVar3->color_quantize = pcVar4;
     *(undefined4 *)((longlong)&pjVar3[2].color_quantize + 4) = 0;
     if (*(char *)&pjVar3[1].new_color_map == '\0') {
-      create_colorindex(param_1);
+      create_colorindex(cinfo);
     }
     if (pjVar3[2].finish_pass == (_func___cdecl_void_jpeg_decompress_struct_ptr *)0x0) {
-      create_odither_tables(param_1);
+      create_odither_tables(cinfo);
       return;
     }
   }
   else {
     if (JVar1 != JDITHER_FS) {
-      param_1->err->msg_code = 0x30;
+      cinfo->err->msg_code = 0x30;
                     /* WARNING: Could not recover jumptable at 0x000143874645. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
       return;
     }
     *(undefined1 *)&pjVar3[4].finish_pass = 0;
     pjVar3->color_quantize = quantize_fs_dither;
     pp_Var5 = &pjVar3[3].finish_pass;
     if (*pp_Var5 == (_func___cdecl_void_jpeg_decompress_struct_ptr *)0x0) {
-      alloc_fs_workspace(param_1);
+      alloc_fs_workspace(cinfo);
     }
-    uVar2 = param_1->output_width;
+    uVar2 = cinfo->output_width;
     iVar6 = 0;
-    if (0 < param_1->out_color_components) {
+    if (0 < cinfo->out_color_components) {
       do {
         jzero_far(*pp_Var5,(ulonglong)(uVar2 + 2) * 2);
         iVar6 = iVar6 + 1;
         pp_Var5 = pp_Var5 + 1;
-      } while (iVar6 < param_1->out_color_components);
+      } while (iVar6 < cinfo->out_color_components);
     }
   }
   return;
@@ -752,7 +752,7 @@ void __cdecl start_pass_1_quant(jpeg_decompress_struct *param_1,uchar param_2)
 
 // 143873E20  finish_pass_1_quant  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:799)
 
-void __cdecl finish_pass_1_quant(jpeg_decompress_struct *param_1)
+void __cdecl finish_pass_1_quant(jpeg_decompress_struct *cinfo)
 
 {
   return;
@@ -761,45 +761,45 @@ void __cdecl finish_pass_1_quant(jpeg_decompress_struct *param_1)
 
 // 143873F20  new_color_map_1_quant  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:811)
 
-void __cdecl new_color_map_1_quant(jpeg_decompress_struct *param_1)
+void __cdecl new_color_map_1_quant(jpeg_decompress_struct *cinfo)
 
 {
-  param_1->err->msg_code = 0x2e;
+  cinfo->err->msg_code = 0x2e;
                     /* WARNING: Could not recover jumptable at 0x000143873f2d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   return;
 }
 
 
 // 143873E30  jinit_1pass_quantizer  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant1.c:822)
 
-void __cdecl jinit_1pass_quantizer(jpeg_decompress_struct *param_1)
+void __cdecl jinit_1pass_quantizer(jpeg_decompress_struct *cinfo)
 
 {
   jpeg_color_quantizer *pjVar1;
   
-  pjVar1 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x98);
-  param_1->cquantize = pjVar1;
+  pjVar1 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x98);
+  cinfo->cquantize = pjVar1;
   pjVar1->start_pass = start_pass_1_quant;
   pjVar1->finish_pass = finish_pass_1_quant;
   pjVar1->new_color_map = new_color_map_1_quant;
   pjVar1[3].finish_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr *)0x0;
   pjVar1[2].finish_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr *)0x0;
-  if (4 < param_1->out_color_components) {
-    param_1->err->msg_code = 0x37;
-    (param_1->err->msg_parm).i[0] = 4;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (4 < cinfo->out_color_components) {
+    cinfo->err->msg_code = 0x37;
+    (cinfo->err->msg_parm).i[0] = 4;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if (0x100 < param_1->desired_number_of_colors) {
-    param_1->err->msg_code = 0x39;
-    (param_1->err->msg_parm).i[0] = 0x100;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (0x100 < cinfo->desired_number_of_colors) {
+    cinfo->err->msg_code = 0x39;
+    (cinfo->err->msg_parm).i[0] = 0x100;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  create_colormap(param_1);
-  create_colorindex(param_1);
-  if (param_1->dither_mode == JDITHER_FS) {
-    alloc_fs_workspace(param_1);
+  create_colormap(cinfo);
+  create_colorindex(cinfo);
+  if (cinfo->dither_mode == JDITHER_FS) {
+    alloc_fs_workspace(cinfo);
     return;
   }
   return;

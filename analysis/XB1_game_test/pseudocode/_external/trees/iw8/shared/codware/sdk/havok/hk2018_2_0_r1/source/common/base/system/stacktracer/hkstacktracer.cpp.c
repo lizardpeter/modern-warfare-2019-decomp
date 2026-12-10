@@ -74,13 +74,13 @@ void __thiscall hkStackTracer::CallTree::quit(CallTree *this)
 
 void __thiscall
 hkStackTracer::dumpStackTrace
-          (hkStackTracer *this,ulong64 *param_1,int param_2,
-          _func___cdecl_void_char_ptr_void_ptr *param_3,void *param_4)
+          (hkStackTracer *this,ulong64 *trace,int numtrace,
+          _func___cdecl_void_char_ptr_void_ptr *pfunc,void *context)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142bd0f4c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_3)("No stack trace available",param_4);
+  (*pfunc)("No stack trace available",context);
   return;
 }
 
@@ -89,7 +89,7 @@ hkStackTracer::dumpStackTrace
 
 int __thiscall
 hkStackTracer::getStackTrace
-          (hkStackTracer *this,ulong64 *param_1,int param_2,int param_3,void *param_4)
+          (hkStackTracer *this,ulong64 *trace,int maxtrace,int framesToSkip,void *origin)
 
 {
   return 0;
@@ -98,7 +98,7 @@ hkStackTracer::getStackTrace
 
 // 142BD1400  insertCallStack  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/hkstacktracer.cpp:29)
 
-int __thiscall hkStackTracer::CallTree::insertCallStack(CallTree *this,ulong64 *param_1,int param_2)
+int __thiscall hkStackTracer::CallTree::insertCallStack(CallTree *this,ulong64 *addrs,int numAddrs)
 
 {
   int *piVar1;
@@ -113,11 +113,11 @@ int __thiscall hkStackTracer::CallTree::insertCallStack(CallTree *this,ulong64 *
     iVar4 = getFreeNode(this);
     this->m_rootNode = iVar4;
   }
-  lVar6 = (longlong)(param_2 + -1);
-  if (-1 < param_2 + -1) {
+  lVar6 = (longlong)(numAddrs + -1);
+  if (-1 < numAddrs + -1) {
     do {
       pNVar2 = (this->m_nodes).m_data;
-      uVar3 = param_1[lVar6];
+      uVar3 = addrs[lVar6];
       for (iVar5 = pNVar2[iVar4].m_firstChild; 0 < iVar5; iVar5 = pNVar2[iVar5].m_next) {
         if (pNVar2[iVar5].m_value == uVar3) {
           if (iVar5 != -1) goto LAB_142bd14b6;
@@ -144,7 +144,7 @@ LAB_142bd14b6:
 
 // 142BD15B0  refreshSymbols  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/impl/hkstacktracernull.cxx:30)
 
-void __thiscall hkStackTracer::refreshSymbols(hkStackTracer *this,char *param_1)
+void __thiscall hkStackTracer::refreshSymbols(hkStackTracer *this,char *dllFile)
 
 {
   return;
@@ -155,7 +155,7 @@ void __thiscall hkStackTracer::refreshSymbols(hkStackTracer *this,char *param_1)
 
 void __thiscall
 hkStackTracer::getModuleInfo
-          (hkStackTracer *this,_func___cdecl_void_char_ptr_void_ptr *param_1,void *param_2)
+          (hkStackTracer *this,_func___cdecl_void_char_ptr_void_ptr *pfunc,void *context)
 
 {
   return;
@@ -166,8 +166,8 @@ hkStackTracer::getModuleInfo
 
 void __thiscall
 hkStackTracer::CallTree::getTraces
-          (CallTree *this,hkArray<unsigned___int64,hkContainerHeapAllocator> *param_1,
-          hkArray<int,hkContainerHeapAllocator> *param_2)
+          (CallTree *this,hkArray<unsigned___int64,hkContainerHeapAllocator> *addrs,
+          hkArray<int,hkContainerHeapAllocator> *parents)
 
 {
   uint uVar1;
@@ -180,7 +180,7 @@ hkStackTracer::CallTree::getTraces
   
   uVar1 = (this->m_nodes).m_size;
   phVar4 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&param_1->field_0xc & 0x3fffffff;
+  uVar6 = *(uint *)&addrs->field_0xc & 0x3fffffff;
   if ((int)uVar6 < (int)uVar1) {
     uVar6 = uVar6 * 2;
     if (0x3ffffffe < uVar6) {
@@ -190,11 +190,11 @@ hkStackTracer::CallTree::getTraces
     if ((int)uVar1 < (int)uVar6) {
       uVar3 = uVar6;
     }
-    hkArrayUtil::_reserve(phVar4,param_1,uVar3,8);
+    hkArrayUtil::_reserve(phVar4,addrs,uVar3,8);
   }
-  *(uint *)&param_1->field_0x8 = uVar1;
+  *(uint *)&addrs->field_0x8 = uVar1;
   phVar4 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&param_2->field_0xc & 0x3fffffff;
+  uVar6 = *(uint *)&parents->field_0xc & 0x3fffffff;
   if ((int)uVar6 < (int)uVar1) {
     uVar6 = uVar6 * 2;
     if (0x3ffffffe < uVar6) {
@@ -204,20 +204,20 @@ hkStackTracer::CallTree::getTraces
     if ((int)uVar1 < (int)uVar6) {
       uVar3 = uVar6;
     }
-    hkArrayUtil::_reserve(phVar4,param_2,uVar3,4);
+    hkArrayUtil::_reserve(phVar4,parents,uVar3,4);
   }
-  *(uint *)&param_2->field_0x8 = uVar1;
+  *(uint *)&parents->field_0x8 = uVar1;
   if (uVar1 != 0) {
-    **(undefined8 **)param_1 = 0;
-    **(undefined4 **)param_2 = 0xffffffff;
+    **(undefined8 **)addrs = 0;
+    **(undefined4 **)parents = 0xffffffff;
     if (1 < (longlong)(int)uVar1) {
       lVar5 = 1;
       lVar7 = 0x18;
       do {
         pNVar2 = (this->m_nodes).m_data;
-        *(undefined8 *)(*(longlong *)param_1 + lVar5 * 8) =
+        *(undefined8 *)(*(longlong *)addrs + lVar5 * 8) =
              *(undefined8 *)((longlong)&pNVar2->m_value + lVar7);
-        *(undefined4 *)(*(longlong *)param_2 + lVar5 * 4) =
+        *(undefined4 *)(*(longlong *)parents + lVar5 * 4) =
              *(undefined4 *)((longlong)&pNVar2->m_parent + lVar7);
         lVar5 = lVar5 + 1;
         lVar7 = lVar7 + 0x18;
@@ -230,14 +230,14 @@ hkStackTracer::CallTree::getTraces
 
 // 142BD0F30  capacityOrFlag  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/hkstacktracer.cpp:91)
 
-int __cdecl capacityOrFlag(int param_1)
+int __cdecl capacityOrFlag(int cap)
 
 {
   int iVar1;
   
   iVar1 = -0x80000000;
-  if (param_1 != 0) {
-    iVar1 = param_1;
+  if (cap != 0) {
+    iVar1 = cap;
   }
   return iVar1;
 }
@@ -245,7 +245,7 @@ int __cdecl capacityOrFlag(int param_1)
 
 // 142BD16C0  swap  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/hkstacktracer.cpp:96)
 
-void __thiscall hkStackTracer::CallTree::swap(CallTree *this,CallTree *param_1)
+void __thiscall hkStackTracer::CallTree::swap(CallTree *this,CallTree *rhs)
 
 {
   hkMemoryAllocator *phVar1;
@@ -253,104 +253,104 @@ void __thiscall hkStackTracer::CallTree::swap(CallTree *this,CallTree *param_1)
   int iVar3;
   CallTree *pCVar4;
   int iVar5;
-  uint uVar6;
-  Node *pNVar7;
+  uint cap;
+  Node *pNVar6;
   
-  pNVar7 = (this->m_nodes).m_data;
+  pNVar6 = (this->m_nodes).m_data;
   iVar3 = (this->m_nodes).m_size;
-  uVar6 = (this->m_nodes).m_capacityAndFlags & 0x3fffffff;
-  iVar5 = (param_1->m_nodes).m_size;
-  pCVar4 = param_1;
-  iVar2 = capacityOrFlag((param_1->m_nodes).m_capacityAndFlags & 0x3fffffff);
+  cap = (this->m_nodes).m_capacityAndFlags & 0x3fffffff;
+  iVar5 = (rhs->m_nodes).m_size;
+  pCVar4 = rhs;
+  iVar2 = capacityOrFlag((rhs->m_nodes).m_capacityAndFlags & 0x3fffffff);
   (this->m_nodes).m_data = (pCVar4->m_nodes).m_data;
   (this->m_nodes).m_capacityAndFlags = iVar2;
   (this->m_nodes).m_size = iVar5;
-  (param_1->m_nodes).m_data = pNVar7;
-  (param_1->m_nodes).m_size = iVar3;
-  iVar3 = capacityOrFlag(uVar6);
-  (param_1->m_nodes).m_capacityAndFlags = iVar3;
+  (rhs->m_nodes).m_data = pNVar6;
+  (rhs->m_nodes).m_size = iVar3;
+  iVar3 = capacityOrFlag(cap);
+  (rhs->m_nodes).m_capacityAndFlags = iVar3;
   iVar3 = this->m_rootNode;
-  this->m_rootNode = param_1->m_rootNode;
-  param_1->m_rootNode = iVar3;
+  this->m_rootNode = rhs->m_rootNode;
+  rhs->m_rootNode = iVar3;
   iVar3 = this->m_firstFreeNode;
-  this->m_firstFreeNode = param_1->m_firstFreeNode;
-  param_1->m_firstFreeNode = iVar3;
+  this->m_firstFreeNode = rhs->m_firstFreeNode;
+  rhs->m_firstFreeNode = iVar3;
   phVar1 = this->m_allocator;
-  this->m_allocator = param_1->m_allocator;
-  param_1->m_allocator = phVar1;
+  this->m_allocator = rhs->m_allocator;
+  rhs->m_allocator = phVar1;
   return;
 }
 
 
 // 142BD0BA0  CallTree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/hkstacktracer.cpp:114)
 
-CallTree * __thiscall hkStackTracer::CallTree::CallTree(CallTree *this,CallTree *param_1)
+CallTree * __thiscall hkStackTracer::CallTree::CallTree(CallTree *this,CallTree *rhs)
 
 {
   ulong64 *puVar1;
   undefined8 uVar2;
   int iVar3;
   int iVar4;
-  hkMemoryAllocator *phVar5;
-  Node *pNVar6;
-  ulong64 uVar7;
-  uint uVar8;
-  Node *pNVar9;
-  uint uVar10;
+  hkMemoryAllocator *mem;
+  Node *pNVar5;
+  ulong64 uVar6;
+  uint uVar7;
+  Node *pNVar8;
+  uint uVar9;
+  longlong lVar10;
   longlong lVar11;
-  longlong lVar12;
-  uint uVar13;
+  uint numElem;
   
   (this->m_nodes).m_capacityAndFlags = -0x80000000;
   (this->m_nodes).m_data = (Node *)0x0;
   (this->m_nodes).m_size = 0;
-  phVar5 = param_1->m_allocator;
-  this->m_allocator = phVar5;
-  iVar3 = (param_1->m_nodes).m_size;
-  lVar12 = (longlong)iVar3;
+  mem = rhs->m_allocator;
+  this->m_allocator = mem;
+  iVar3 = (rhs->m_nodes).m_size;
+  lVar11 = (longlong)iVar3;
   iVar4 = (this->m_nodes).m_size;
-  pNVar6 = (param_1->m_nodes).m_data;
-  uVar8 = (this->m_nodes).m_capacityAndFlags & 0x3fffffff;
-  uVar10 = iVar4 + iVar3;
-  if ((int)uVar8 < (int)uVar10) {
-    uVar8 = uVar8 * 2;
-    if (0x3ffffffe < uVar8) {
-      uVar8 = 0x3ffffffe;
+  pNVar5 = (rhs->m_nodes).m_data;
+  uVar7 = (this->m_nodes).m_capacityAndFlags & 0x3fffffff;
+  uVar9 = iVar4 + iVar3;
+  if ((int)uVar7 < (int)uVar9) {
+    uVar7 = uVar7 * 2;
+    if (0x3ffffffe < uVar7) {
+      uVar7 = 0x3ffffffe;
     }
-    uVar13 = uVar10;
-    if ((int)uVar10 < (int)uVar8) {
-      uVar13 = uVar8;
+    numElem = uVar9;
+    if ((int)uVar9 < (int)uVar7) {
+      numElem = uVar7;
     }
-    hkArrayUtil::_reserve(phVar5,this,uVar13,0x18);
+    hkArrayUtil::_reserve(mem,this,numElem,0x18);
   }
-  pNVar9 = (this->m_nodes).m_data;
-  hkMemUtil::memMove(pNVar9 + lVar12,pNVar9,(longlong)iVar4 * 0x18);
-  pNVar9 = (this->m_nodes).m_data;
-  if (0 < lVar12) {
-    lVar11 = (longlong)pNVar6 - (longlong)pNVar9;
+  pNVar8 = (this->m_nodes).m_data;
+  hkMemUtil::memMove(pNVar8 + lVar11,pNVar8,(longlong)iVar4 * 0x18);
+  pNVar8 = (this->m_nodes).m_data;
+  if (0 < lVar11) {
+    lVar10 = (longlong)pNVar5 - (longlong)pNVar8;
     do {
-      puVar1 = (ulong64 *)(lVar11 + (longlong)pNVar9);
-      uVar7 = puVar1[1];
-      pNVar9->m_value = *puVar1;
-      pNVar9->m_parent = (int)uVar7;
-      pNVar9->m_firstChild = (int)(uVar7 >> 0x20);
-      uVar2 = *(undefined8 *)(lVar11 + 0x10 + (longlong)pNVar9);
-      pNVar9->m_next = (int)uVar2;
-      pNVar9->m_usageCount = (int)((ulonglong)uVar2 >> 0x20);
-      pNVar9 = pNVar9 + 1;
-      lVar12 = lVar12 + -1;
-    } while (lVar12 != 0);
+      puVar1 = (ulong64 *)(lVar10 + (longlong)pNVar8);
+      uVar6 = puVar1[1];
+      pNVar8->m_value = *puVar1;
+      pNVar8->m_parent = (int)uVar6;
+      pNVar8->m_firstChild = (int)(uVar6 >> 0x20);
+      uVar2 = *(undefined8 *)(lVar10 + 0x10 + (longlong)pNVar8);
+      pNVar8->m_next = (int)uVar2;
+      pNVar8->m_usageCount = (int)((ulonglong)uVar2 >> 0x20);
+      pNVar8 = pNVar8 + 1;
+      lVar11 = lVar11 + -1;
+    } while (lVar11 != 0);
   }
-  (this->m_nodes).m_size = uVar10;
-  this->m_rootNode = param_1->m_rootNode;
-  this->m_firstFreeNode = param_1->m_firstFreeNode;
+  (this->m_nodes).m_size = uVar9;
+  this->m_rootNode = rhs->m_rootNode;
+  this->m_firstFreeNode = rhs->m_firstFreeNode;
   return this;
 }
 
 
 // 142BD0D20  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/hkstacktracer.cpp:121)
 
-void __thiscall hkStackTracer::CallTree::operator=(CallTree *this,CallTree *param_1)
+void __thiscall hkStackTracer::CallTree::operator=(CallTree *this,CallTree *rhs)
 
 {
   ulong64 *puVar1;
@@ -365,7 +365,7 @@ void __thiscall hkStackTracer::CallTree::operator=(CallTree *this,CallTree *para
   uint uVar10;
   longlong lVar11;
   longlong lVar12;
-  uint uVar13;
+  uint numElem;
   
   phVar5 = this->m_allocator;
   uVar8 = (this->m_nodes).m_capacityAndFlags;
@@ -375,12 +375,12 @@ void __thiscall hkStackTracer::CallTree::operator=(CallTree *this,CallTree *para
   }
   (this->m_nodes).m_data = (Node *)0x0;
   (this->m_nodes).m_capacityAndFlags = -0x80000000;
-  phVar5 = param_1->m_allocator;
+  phVar5 = rhs->m_allocator;
   this->m_allocator = phVar5;
-  iVar3 = (param_1->m_nodes).m_size;
+  iVar3 = (rhs->m_nodes).m_size;
   lVar12 = (longlong)iVar3;
   iVar4 = (this->m_nodes).m_size;
-  pNVar6 = (param_1->m_nodes).m_data;
+  pNVar6 = (rhs->m_nodes).m_data;
   uVar8 = (this->m_nodes).m_capacityAndFlags & 0x3fffffff;
   uVar10 = iVar4 + iVar3;
   if ((int)uVar8 < (int)uVar10) {
@@ -388,11 +388,11 @@ void __thiscall hkStackTracer::CallTree::operator=(CallTree *this,CallTree *para
     if (0x3ffffffe < uVar8) {
       uVar8 = 0x3ffffffe;
     }
-    uVar13 = uVar10;
+    numElem = uVar10;
     if ((int)uVar10 < (int)uVar8) {
-      uVar13 = uVar8;
+      numElem = uVar8;
     }
-    hkArrayUtil::_reserve(phVar5,this,uVar13,0x18);
+    hkArrayUtil::_reserve(phVar5,this,numElem,0x18);
   }
   pNVar9 = (this->m_nodes).m_data;
   hkMemUtil::memMove(pNVar9 + lVar12,pNVar9,(longlong)iVar4 * 0x18);
@@ -413,8 +413,8 @@ void __thiscall hkStackTracer::CallTree::operator=(CallTree *this,CallTree *para
     } while (lVar12 != 0);
   }
   (this->m_nodes).m_size = uVar10;
-  this->m_rootNode = param_1->m_rootNode;
-  this->m_firstFreeNode = param_1->m_firstFreeNode;
+  this->m_rootNode = rhs->m_rootNode;
+  this->m_firstFreeNode = rhs->m_firstFreeNode;
   return;
 }
 
@@ -422,24 +422,24 @@ void __thiscall hkStackTracer::CallTree::operator=(CallTree *this,CallTree *para
 // 142BD1000  getCallStack  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/hkstacktracer.cpp:132)
 
 int __thiscall
-hkStackTracer::CallTree::getCallStack(CallTree *this,int param_1,ulong64 *param_2,int param_3)
+hkStackTracer::CallTree::getCallStack(CallTree *this,int id,ulong64 *addrs,int maxAddrs)
 
 {
   int iVar1;
   longlong lVar2;
   
   iVar1 = 0;
-  if (0 < param_3) {
+  if (0 < maxAddrs) {
     lVar2 = 0;
     do {
-      if (param_1 < 0) {
+      if (id < 0) {
         return iVar1;
       }
       iVar1 = iVar1 + 1;
-      param_2[lVar2] = (this->m_nodes).m_data[param_1].m_value;
+      addrs[lVar2] = (this->m_nodes).m_data[id].m_value;
       lVar2 = lVar2 + 1;
-      param_1 = (this->m_nodes).m_data[param_1].m_parent;
-    } while (lVar2 < param_3);
+      id = (this->m_nodes).m_data[id].m_parent;
+    } while (lVar2 < maxAddrs);
   }
   return iVar1;
 }
@@ -447,17 +447,17 @@ hkStackTracer::CallTree::getCallStack(CallTree *this,int param_1,ulong64 *param_
 
 // 142BD1080  getCallStackSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/hkstacktracer.cpp:144)
 
-int __thiscall hkStackTracer::CallTree::getCallStackSize(CallTree *this,int param_1)
+int __thiscall hkStackTracer::CallTree::getCallStackSize(CallTree *this,int id)
 
 {
   int iVar1;
   
   iVar1 = 0;
-  if (-1 < param_1) {
+  if (-1 < id) {
     do {
       iVar1 = iVar1 + 1;
-      param_1 = (this->m_nodes).m_data[param_1].m_parent;
-    } while (-1 < param_1);
+      id = (this->m_nodes).m_data[id].m_parent;
+    } while (-1 < id);
   }
   return iVar1;
 }
@@ -465,10 +465,10 @@ int __thiscall hkStackTracer::CallTree::getCallStackSize(CallTree *this,int para
 
 // 142BD0F10  _dumpStackTrace  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/hkstacktracer.cpp:158)
 
-void __cdecl _dumpStackTrace(char *param_1,void *param_2)
+void __cdecl _dumpStackTrace(char *text,void *context)
 
 {
-  hkOstream::operator<<(param_2,param_1);
+  hkOstream::operator<<(context,text);
   return;
 }
 
@@ -478,22 +478,22 @@ void __cdecl _dumpStackTrace(char *param_1,void *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkStackTracer::CallTree::dumpTrace(CallTree *this,int param_1,hkOstream *param_2)
+void __thiscall hkStackTracer::CallTree::dumpTrace(CallTree *this,int id,hkOstream *stream)
 
 {
-  int iVar1;
+  int numtrace;
   undefined1 auStackY_d8 [32];
   hkStackTracer local_a8 [2];
   ulong64 local_98 [16];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 < 0) {
-    hkOstream::operator<<(param_2,"No stack trace\n");
+  if (id < 0) {
+    hkOstream::operator<<(stream,"No stack trace\n");
   }
   else {
-    iVar1 = getCallStack(this,param_1,local_98,0x10);
-    dumpStackTrace(local_a8,local_98,iVar1,_dumpStackTrace,param_2);
+    numtrace = getCallStack(this,id,local_98,0x10);
+    dumpStackTrace(local_a8,local_98,numtrace,_dumpStackTrace,stream);
   }
   return;
 }
@@ -504,7 +504,7 @@ void __thiscall hkStackTracer::CallTree::dumpTrace(CallTree *this,int param_1,hk
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __thiscall hkStackTracer::CallTree::insertCallStack(CallTree *this,hkStackTracer *param_1)
+int __thiscall hkStackTracer::CallTree::insertCallStack(CallTree *this,hkStackTracer *tracer)
 
 {
   int iVar1;
@@ -514,7 +514,7 @@ int __thiscall hkStackTracer::CallTree::insertCallStack(CallTree *this,hkStackTr
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_448;
-  iVar1 = getStackTrace(param_1,&local_418,0x80,0,(void *)0x0);
+  iVar1 = getStackTrace(tracer,&local_418,0x80,0,(void *)0x0);
   if (iVar1 < 1) {
     iVar1 = -1;
   }
@@ -527,15 +527,15 @@ int __thiscall hkStackTracer::CallTree::insertCallStack(CallTree *this,hkStackTr
 
 // 142BD15C0  releaseCallStack  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/hkstacktracer.cpp:193)
 
-void __thiscall hkStackTracer::CallTree::releaseCallStack(CallTree *this,int param_1)
+void __thiscall hkStackTracer::CallTree::releaseCallStack(CallTree *this,int id)
 
 {
   int *piVar1;
   
-  if (-1 < param_1) {
-    piVar1 = &(this->m_nodes).m_data[param_1].m_usageCount;
+  if (-1 < id) {
+    piVar1 = &(this->m_nodes).m_data[id].m_usageCount;
     *piVar1 = *piVar1 + -1;
-    removeNodeIfUnused(this,param_1);
+    removeNodeIfUnused(this,id);
     return;
   }
   return;
@@ -544,7 +544,7 @@ void __thiscall hkStackTracer::CallTree::releaseCallStack(CallTree *this,int par
 
 // 142BD15E0  removeNodeIfUnused  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/hkstacktracer.cpp:202)
 
-void __thiscall hkStackTracer::CallTree::removeNodeIfUnused(CallTree *this,int param_1)
+void __thiscall hkStackTracer::CallTree::removeNodeIfUnused(CallTree *this,int id)
 
 {
   int iVar1;
@@ -552,21 +552,21 @@ void __thiscall hkStackTracer::CallTree::removeNodeIfUnused(CallTree *this,int p
   int *piVar3;
   
   pNVar2 = (this->m_nodes).m_data;
-  if ((pNVar2[param_1].m_usageCount == 0) && (pNVar2[param_1].m_firstChild == -1)) {
-    iVar1 = pNVar2[param_1].m_parent;
+  if ((pNVar2[id].m_usageCount == 0) && (pNVar2[id].m_firstChild == -1)) {
+    iVar1 = pNVar2[id].m_parent;
     if (iVar1 == -1) {
       this->m_rootNode = -1;
     }
     else {
       piVar3 = &pNVar2[iVar1].m_firstChild;
-      for (iVar1 = pNVar2[iVar1].m_firstChild; iVar1 != param_1; iVar1 = pNVar2[iVar1].m_next) {
+      for (iVar1 = pNVar2[iVar1].m_firstChild; iVar1 != id; iVar1 = pNVar2[iVar1].m_next) {
         piVar3 = &pNVar2[iVar1].m_next;
       }
-      *piVar3 = pNVar2[param_1].m_next;
-      removeNodeIfUnused(this,pNVar2[param_1].m_parent);
+      *piVar3 = pNVar2[id].m_next;
+      removeNodeIfUnused(this,pNVar2[id].m_parent);
     }
-    pNVar2[param_1].m_next = this->m_firstFreeNode;
-    this->m_firstFreeNode = param_1;
+    pNVar2[id].m_next = this->m_firstFreeNode;
+    this->m_firstFreeNode = id;
   }
   return;
 }
@@ -632,7 +632,7 @@ void * __cdecl hkStackTracer::getImplementation(void)
 
 // 142BD16A0  replaceImplementation  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/hkstacktracer.cpp:320)
 
-void __cdecl hkStackTracer::replaceImplementation(void *param_1)
+void __cdecl hkStackTracer::replaceImplementation(void *newImpl)
 
 {
   return;
@@ -641,7 +641,7 @@ void __cdecl hkStackTracer::replaceImplementation(void *param_1)
 
 // 142BD16B0  setNeedsSymInitialize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/stacktracer/hkstacktracer.cpp:324)
 
-void __cdecl hkStackTracer::setNeedsSymInitialize(bool param_1)
+void __cdecl hkStackTracer::setNeedsSymInitialize(bool enabled)
 
 {
   return;

@@ -6,10 +6,10 @@
 
 bdCrossPlatformUserLists * __thiscall
 bdCrossPlatformUserLists::bdCrossPlatformUserLists
-          (bdCrossPlatformUserLists *this,bdLobbyService *param_1)
+          (bdCrossPlatformUserLists *this,bdLobbyService *lobbyService)
 
 {
-  this->m_lobbyService = param_1;
+  this->m_lobbyService = lobbyService;
   return this;
 }
 
@@ -20,15 +20,15 @@ bdCrossPlatformUserLists::bdCrossPlatformUserLists
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformUserLists::createUserList
-          (bdCrossPlatformUserLists *this,bdCreateUserListRequest *param_1,
-          bdCreateUserListResponse *param_2)
+          (bdCrossPlatformUserLists *this,bdCreateUserListRequest *request,
+          bdCreateUserListResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -38,15 +38,15 @@ bdCrossPlatformUserLists::createUserList
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformUserLists::updateUsersInUserList
-          (bdCrossPlatformUserLists *this,bdUpdateUsersInUserListRequest *param_1,
-          bdUpdateUsersInUserListResponse *param_2)
+          (bdCrossPlatformUserLists *this,bdUpdateUsersInUserListRequest *request,
+          bdUpdateUsersInUserListResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -56,15 +56,15 @@ bdCrossPlatformUserLists::updateUsersInUserList
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformUserLists::removeUsersFromUserList
-          (bdCrossPlatformUserLists *this,bdRemoveUsersFromUserListRequest *param_1,
-          bdRemoveUsersFromUserListResponse *param_2)
+          (bdCrossPlatformUserLists *this,bdRemoveUsersFromUserListRequest *request,
+          bdRemoveUsersFromUserListResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -74,15 +74,15 @@ bdCrossPlatformUserLists::removeUsersFromUserList
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformUserLists::getUserList
-          (bdCrossPlatformUserLists *this,bdGetUserListRequest *param_1,
-          bdGetUserListResponse *param_2)
+          (bdCrossPlatformUserLists *this,bdGetUserListRequest *request,
+          bdGetUserListResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -92,14 +92,14 @@ bdCrossPlatformUserLists::getUserList
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformUserLists::deleteUserList
-          (bdCrossPlatformUserLists *this,bdDeleteUserListRequest *param_1,
-          bdDeleteUserListResponse *param_2)
+          (bdCrossPlatformUserLists *this,bdDeleteUserListRequest *request,
+          bdDeleteUserListResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 

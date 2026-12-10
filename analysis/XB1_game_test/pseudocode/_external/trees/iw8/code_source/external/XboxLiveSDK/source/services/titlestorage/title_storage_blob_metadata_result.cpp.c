@@ -248,15 +248,17 @@ xbox::services::title_storage::title_storage_blob_metadata_result::get_next
 void __thiscall
 xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
           (title_storage_blob_metadata_result *this,
-          shared_ptr<xbox::services::user_context> *param_1,
-          shared_ptr<xbox::services::xbox_live_context_settings> *param_2,
-          shared_ptr<xbox::services::xbox_live_app_config> *param_3,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_4,
-          title_storage_type param_5,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_6,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_7,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_8,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_9)
+          shared_ptr<xbox::services::user_context> *userContext,
+          shared_ptr<xbox::services::xbox_live_context_settings> *xboxLiveContextSettings,
+          shared_ptr<xbox::services::xbox_live_app_config> *appConfig,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *serviceConfigurationId,title_storage_type storageType,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *blobPath,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *multiplayerSessionTemplateName,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *multiplayerSessionName)
 
 {
   longlong *plVar1;
@@ -309,26 +311,26 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
   
   local_f8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_120 = param_4;
-  local_80 = param_4;
-  local_118 = param_6;
-  local_78 = param_6;
-  local_100 = param_7;
-  local_70 = param_7;
-  local_60 = param_8;
-  local_68 = param_9;
-  uVar5 = *(undefined8 *)param_1;
-  local_90 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  local_120 = serviceConfigurationId;
+  local_80 = serviceConfigurationId;
+  local_118 = blobPath;
+  local_78 = blobPath;
+  local_100 = xboxUserId;
+  local_70 = xboxUserId;
+  local_60 = multiplayerSessionTemplateName;
+  local_68 = multiplayerSessionName;
+  uVar5 = *(undefined8 *)userContext;
+  local_90 = *(undefined8 *)&userContext->field_0x8;
+  *(undefined8 *)userContext = 0;
+  *(undefined8 *)&userContext->field_0x8 = 0;
   *(undefined8 *)&this->m_userContext = uVar5;
   plVar6 = *(longlong **)&(this->m_userContext).field_0x8;
   *(undefined8 *)&(this->m_userContext).field_0x8 = local_90;
-  local_110 = param_1;
-  local_108 = param_2;
-  local_f0 = param_1;
-  local_e8 = param_2;
-  local_e0 = param_3;
+  local_110 = userContext;
+  local_108 = xboxLiveContextSettings;
+  local_f0 = userContext;
+  local_e8 = xboxLiveContextSettings;
+  local_e0 = appConfig;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -347,10 +349,10 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
       }
     }
   }
-  uVar5 = *(undefined8 *)param_2;
-  local_88 = *(undefined8 *)&param_2->field_0x8;
-  *(undefined8 *)param_2 = 0;
-  *(undefined8 *)&param_2->field_0x8 = 0;
+  uVar5 = *(undefined8 *)xboxLiveContextSettings;
+  local_88 = *(undefined8 *)&xboxLiveContextSettings->field_0x8;
+  *(undefined8 *)xboxLiveContextSettings = 0;
+  *(undefined8 *)&xboxLiveContextSettings->field_0x8 = 0;
   *(undefined8 *)&this->m_xboxLiveContextSettings = uVar5;
   plVar6 = *(longlong **)&(this->m_xboxLiveContextSettings).field_0x8;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = local_88;
@@ -372,10 +374,10 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
       }
     }
   }
-  uVar5 = *(undefined8 *)param_3;
-  local_d8 = *(undefined8 *)&param_3->field_0x8;
-  *(undefined8 *)param_3 = 0;
-  *(undefined8 *)&param_3->field_0x8 = 0;
+  uVar5 = *(undefined8 *)appConfig;
+  local_d8 = *(undefined8 *)&appConfig->field_0x8;
+  *(undefined8 *)appConfig = 0;
+  *(undefined8 *)&appConfig->field_0x8 = 0;
   *(undefined8 *)&this->m_appConfig = uVar5;
   plVar6 = *(longlong **)&(this->m_appConfig).field_0x8;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = local_d8;
@@ -398,80 +400,80 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
     }
   }
   pbVar3 = &this->m_serviceConfigurationId;
-  if (pbVar3 != param_4) {
+  if (pbVar3 != serviceConfigurationId) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar3);
-    uVar5 = *(undefined8 *)&param_4->field_0x8;
-    uVar8 = *(undefined8 *)&param_4->field_0x10;
-    uVar9 = *(undefined8 *)&param_4->field_0x18;
-    *(undefined8 *)pbVar3 = *(undefined8 *)param_4;
+    uVar5 = *(undefined8 *)&serviceConfigurationId->field_0x8;
+    uVar8 = *(undefined8 *)&serviceConfigurationId->field_0x10;
+    uVar9 = *(undefined8 *)&serviceConfigurationId->field_0x18;
+    *(undefined8 *)pbVar3 = *(undefined8 *)serviceConfigurationId;
     *(undefined8 *)&(this->m_serviceConfigurationId).field_0x8 = uVar5;
     *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = uVar8;
     *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = uVar9;
-    *(undefined8 *)&param_4->field_0x10 = 0;
-    *(undefined8 *)&param_4->field_0x18 = 7;
-    *(undefined2 *)param_4 = 0;
+    *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+    *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+    *(undefined2 *)serviceConfigurationId = 0;
   }
-  this->m_storageType = param_5;
+  this->m_storageType = storageType;
   pbVar3 = &this->m_blobPath;
-  if (pbVar3 != param_6) {
+  if (pbVar3 != blobPath) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar3);
-    uVar5 = *(undefined8 *)&param_6->field_0x8;
-    uVar8 = *(undefined8 *)&param_6->field_0x10;
-    uVar9 = *(undefined8 *)&param_6->field_0x18;
-    *(undefined8 *)pbVar3 = *(undefined8 *)param_6;
+    uVar5 = *(undefined8 *)&blobPath->field_0x8;
+    uVar8 = *(undefined8 *)&blobPath->field_0x10;
+    uVar9 = *(undefined8 *)&blobPath->field_0x18;
+    *(undefined8 *)pbVar3 = *(undefined8 *)blobPath;
     *(undefined8 *)&(this->m_blobPath).field_0x8 = uVar5;
     *(undefined8 *)&(this->m_blobPath).field_0x10 = uVar8;
     *(undefined8 *)&(this->m_blobPath).field_0x18 = uVar9;
-    *(undefined8 *)&param_6->field_0x10 = 0;
-    *(undefined8 *)&param_6->field_0x18 = 7;
-    *(undefined2 *)param_6 = 0;
+    *(undefined8 *)&blobPath->field_0x10 = 0;
+    *(undefined8 *)&blobPath->field_0x18 = 7;
+    *(undefined2 *)blobPath = 0;
   }
   pbVar3 = &this->m_xboxUserId;
-  if (pbVar3 != param_7) {
+  if (pbVar3 != xboxUserId) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar3);
-    uVar5 = *(undefined8 *)&param_7->field_0x8;
-    uVar8 = *(undefined8 *)&param_7->field_0x10;
-    uVar9 = *(undefined8 *)&param_7->field_0x18;
-    *(undefined8 *)pbVar3 = *(undefined8 *)param_7;
+    uVar5 = *(undefined8 *)&xboxUserId->field_0x8;
+    uVar8 = *(undefined8 *)&xboxUserId->field_0x10;
+    uVar9 = *(undefined8 *)&xboxUserId->field_0x18;
+    *(undefined8 *)pbVar3 = *(undefined8 *)xboxUserId;
     *(undefined8 *)&(this->m_xboxUserId).field_0x8 = uVar5;
     *(undefined8 *)&(this->m_xboxUserId).field_0x10 = uVar8;
     *(undefined8 *)&(this->m_xboxUserId).field_0x18 = uVar9;
-    *(undefined8 *)&param_7->field_0x10 = 0;
-    *(undefined8 *)&param_7->field_0x18 = 7;
-    *(undefined2 *)param_7 = 0;
+    *(undefined8 *)&xboxUserId->field_0x10 = 0;
+    *(undefined8 *)&xboxUserId->field_0x18 = 7;
+    *(undefined2 *)xboxUserId = 0;
   }
   pbVar3 = &this->m_multiplayerSessionTemplateName;
-  if (pbVar3 != param_8) {
+  if (pbVar3 != multiplayerSessionTemplateName) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar3);
-    uVar5 = *(undefined8 *)&param_8->field_0x8;
-    uVar8 = *(undefined8 *)&param_8->field_0x10;
-    uVar9 = *(undefined8 *)&param_8->field_0x18;
-    *(undefined8 *)pbVar3 = *(undefined8 *)param_8;
+    uVar5 = *(undefined8 *)&multiplayerSessionTemplateName->field_0x8;
+    uVar8 = *(undefined8 *)&multiplayerSessionTemplateName->field_0x10;
+    uVar9 = *(undefined8 *)&multiplayerSessionTemplateName->field_0x18;
+    *(undefined8 *)pbVar3 = *(undefined8 *)multiplayerSessionTemplateName;
     *(undefined8 *)&(this->m_multiplayerSessionTemplateName).field_0x8 = uVar5;
     *(undefined8 *)&(this->m_multiplayerSessionTemplateName).field_0x10 = uVar8;
     *(undefined8 *)&(this->m_multiplayerSessionTemplateName).field_0x18 = uVar9;
-    *(undefined8 *)&param_8->field_0x10 = 0;
-    *(undefined8 *)&param_8->field_0x18 = 7;
-    *(undefined2 *)param_8 = 0;
+    *(undefined8 *)&multiplayerSessionTemplateName->field_0x10 = 0;
+    *(undefined8 *)&multiplayerSessionTemplateName->field_0x18 = 7;
+    *(undefined2 *)multiplayerSessionTemplateName = 0;
   }
   this_00 = &this->m_multiplayerSessionName;
-  if (this_00 != param_9) {
+  if (this_00 != multiplayerSessionName) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (this_00);
-    uVar5 = *(undefined8 *)&param_9->field_0x8;
-    uVar8 = *(undefined8 *)&param_9->field_0x10;
-    uVar9 = *(undefined8 *)&param_9->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_9;
+    uVar5 = *(undefined8 *)&multiplayerSessionName->field_0x8;
+    uVar8 = *(undefined8 *)&multiplayerSessionName->field_0x10;
+    uVar9 = *(undefined8 *)&multiplayerSessionName->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)multiplayerSessionName;
     *(undefined8 *)&(this->m_multiplayerSessionName).field_0x8 = uVar5;
     *(undefined8 *)&(this->m_multiplayerSessionName).field_0x10 = uVar8;
     *(undefined8 *)&(this->m_multiplayerSessionName).field_0x18 = uVar9;
-    *(undefined8 *)&param_9->field_0x10 = 0;
-    *(undefined8 *)&param_9->field_0x18 = 7;
-    *(undefined2 *)param_9 = 0;
+    *(undefined8 *)&multiplayerSessionName->field_0x10 = 0;
+    *(undefined8 *)&multiplayerSessionName->field_0x18 = 7;
+    *(undefined2 *)multiplayerSessionName = 0;
   }
   local_1c8 = *(title_storage_blob_metadata **)&this->m_items;
   local_128 = *(title_storage_blob_metadata **)&(this->m_items).field_0x8;
@@ -583,8 +585,8 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
       title_storage_blob_metadata::_Initialize
                 (local_1c8,&local_188,&local_1a8,&local_148,&local_168,this->m_storageType);
       local_1c8 = local_1c8 + 1;
-      param_6 = local_118;
-      param_4 = local_120;
+      blobPath = local_118;
+      serviceConfigurationId = local_120;
     } while (local_1c8 != local_128);
   }
   plVar6 = *(longlong **)&local_110->field_0x8;
@@ -625,7 +627,7 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
       }
     }
   }
-  plVar6 = *(longlong **)&param_3->field_0x8;
+  plVar6 = *(longlong **)&appConfig->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -644,9 +646,9 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
       }
     }
   }
-  if (7 < *(ulonglong *)&param_4->field_0x18) {
-    pvVar7 = *(void **)param_4;
-    lVar10 = *(ulonglong *)&param_4->field_0x18 * 2;
+  if (7 < *(ulonglong *)&serviceConfigurationId->field_0x18) {
+    pvVar7 = *(void **)serviceConfigurationId;
+    lVar10 = *(ulonglong *)&serviceConfigurationId->field_0x18 * 2;
     uVar12 = lVar10 + 2;
     pvVar11 = pvVar7;
     if (0xfff < uVar12) {
@@ -659,12 +661,12 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
     }
     ::operator_delete(pvVar11,uVar12);
   }
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
-  if (7 < *(ulonglong *)&param_6->field_0x18) {
-    pvVar7 = *(void **)param_6;
-    lVar10 = *(ulonglong *)&param_6->field_0x18 * 2;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
+  if (7 < *(ulonglong *)&blobPath->field_0x18) {
+    pvVar7 = *(void **)blobPath;
+    lVar10 = *(ulonglong *)&blobPath->field_0x18 * 2;
     uVar12 = lVar10 + 2;
     pvVar11 = pvVar7;
     if (0xfff < uVar12) {
@@ -678,9 +680,9 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
     ::operator_delete(pvVar11,uVar12);
   }
   pbVar3 = local_100;
-  *(undefined8 *)&param_6->field_0x10 = 0;
-  *(undefined8 *)&param_6->field_0x18 = 7;
-  *(undefined2 *)param_6 = 0;
+  *(undefined8 *)&blobPath->field_0x10 = 0;
+  *(undefined8 *)&blobPath->field_0x18 = 7;
+  *(undefined2 *)blobPath = 0;
   if (7 < *(ulonglong *)&local_100->field_0x18) {
     pvVar7 = *(void **)local_100;
     lVar10 = *(ulonglong *)&local_100->field_0x18 * 2;
@@ -699,9 +701,9 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
   *(undefined8 *)&pbVar3->field_0x10 = 0;
   *(undefined8 *)&pbVar3->field_0x18 = 7;
   *(undefined2 *)pbVar3 = 0;
-  if (7 < *(ulonglong *)&param_8->field_0x18) {
-    pvVar7 = *(void **)param_8;
-    lVar10 = *(ulonglong *)&param_8->field_0x18 * 2;
+  if (7 < *(ulonglong *)&multiplayerSessionTemplateName->field_0x18) {
+    pvVar7 = *(void **)multiplayerSessionTemplateName;
+    lVar10 = *(ulonglong *)&multiplayerSessionTemplateName->field_0x18 * 2;
     uVar12 = lVar10 + 2;
     pvVar11 = pvVar7;
     if (0xfff < uVar12) {
@@ -714,13 +716,13 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
     }
     ::operator_delete(pvVar11,uVar12);
   }
-  *(undefined8 *)&param_8->field_0x10 = 0;
-  *(undefined8 *)&param_8->field_0x18 = 7;
-  *(undefined2 *)param_8 = 0;
-  if (7 < *(ulonglong *)&param_9->field_0x18) {
-    lVar10 = *(ulonglong *)&param_9->field_0x18 * 2;
+  *(undefined8 *)&multiplayerSessionTemplateName->field_0x10 = 0;
+  *(undefined8 *)&multiplayerSessionTemplateName->field_0x18 = 7;
+  *(undefined2 *)multiplayerSessionTemplateName = 0;
+  if (7 < *(ulonglong *)&multiplayerSessionName->field_0x18) {
+    lVar10 = *(ulonglong *)&multiplayerSessionName->field_0x18 * 2;
     uVar12 = lVar10 + 2;
-    pvVar7 = *(void **)param_9;
+    pvVar7 = *(void **)multiplayerSessionName;
     pvVar11 = pvVar7;
     if (0xfff < uVar12) {
       uVar12 = lVar10 + 0x29;
@@ -732,9 +734,9 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Initialize
     }
     ::operator_delete(pvVar11,uVar12);
   }
-  *(undefined8 *)&param_9->field_0x10 = 0;
-  *(undefined8 *)&param_9->field_0x18 = 7;
-  *(undefined2 *)param_9 = 0;
+  *(undefined8 *)&multiplayerSessionName->field_0x10 = 0;
+  *(undefined8 *)&multiplayerSessionName->field_0x18 = 7;
+  *(undefined2 *)multiplayerSessionName = 0;
   return;
 }
 
@@ -761,8 +763,8 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Deserialize
   ulonglong uVar8;
   ulong64 uVar9;
   title_storage_blob_metadata *this;
-  title_storage_blob_metadata *ptVar10;
-  error_category *peVar11;
+  title_storage_blob_metadata *ptr;
+  error_category *peVar10;
   undefined1 auStackY_348 [32];
   value local_318;
   value local_310;
@@ -894,16 +896,16 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Deserialize
                         CONCAT22(local_1d8._2_2_,CONCAT11(local_1d8[1],local_1d8[0])));
       }
       uVar9 = lStack_1c8 - (longlong)this & 0xffffffffffffff00;
-      ptVar10 = this;
+      ptr = this;
       if (0xfff < uVar9) {
         uVar9 = uVar9 + 0x27;
-        ptVar10 = *(title_storage_blob_metadata **)&this[-1].m_multiplayerSessionName.field_0x18;
-        if (0x1f < (ulonglong)((longlong)this + (-8 - (longlong)ptVar10))) {
+        ptr = *(title_storage_blob_metadata **)&this[-1].m_multiplayerSessionName.field_0x18;
+        if (0x1f < (ulonglong)((longlong)this + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(ptVar10,uVar9);
+      ::operator_delete(ptr,uVar9);
     }
     lStack_1c8 = 0;
     uStack_1c0 = 7;
@@ -1014,12 +1016,12 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Deserialize
     uStack_1c0 = 0xf;
     local_1d8[0] = 0;
     uVar8 = local_308._0_8_;
-    peVar11 = local_308._Mycat;
+    peVar10 = local_308._Mycat;
     ptVar4 = title_storage_blob_metadata_result
                        (&local_2e8,(title_storage_blob_metadata_result *)local_158);
     title_storage_blob_metadata_result(&__return_storage_ptr__->m_payload,ptVar4);
     *(ulonglong *)&__return_storage_ptr__->m_errorCode = uVar8;
-    (__return_storage_ptr__->m_errorCode)._Mycat = peVar11;
+    (__return_storage_ptr__->m_errorCode)._Mycat = peVar10;
     *(ulonglong *)&__return_storage_ptr__->m_errorMessage =
          CONCAT44(local_1d8._4_4_,CONCAT22(local_1d8._2_2_,CONCAT11(local_1d8[1],local_1d8[0])));
     *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x8 = local_1d8._8_8_;
@@ -1068,9 +1070,9 @@ xbox::services::title_storage::title_storage_blob_metadata_result::_Deserialize
 title_storage_blob_metadata * __cdecl
 std::
 _Uninitialized_move<xbox::services::title_storage::title_storage_blob_metadata_*,xbox::services::title_storage::title_storage_blob_metadata_*,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
-          (title_storage_blob_metadata *param_1,title_storage_blob_metadata *param_2,
-          title_storage_blob_metadata *param_3,
-          allocator<xbox::services::title_storage::title_storage_blob_metadata> *param_4)
+          (title_storage_blob_metadata *_First,title_storage_blob_metadata *_Last,
+          title_storage_blob_metadata *_Dest,
+          allocator<xbox::services::title_storage::title_storage_blob_metadata> *_Al)
 
 {
   title_storage_blob_metadata *ptVar1;
@@ -1082,12 +1084,12 @@ _Uninitialized_move<xbox::services::title_storage::title_storage_blob_metadata_*
   undefined8 *puVar7;
   title_storage_blob_metadata *ptVar8;
   
-  ptVar8 = param_3;
-  if (param_1 != param_2) {
-    puVar7 = (undefined8 *)&(param_1->m_blobPath).field_0x18;
+  ptVar8 = _Dest;
+  if (_First != _Last) {
+    puVar7 = (undefined8 *)&(_First->m_blobPath).field_0x18;
     do {
-      *(undefined8 *)((longlong)puVar7 + (longlong)param_3 + (-0x30 - (longlong)param_1)) = 0;
-      *(undefined8 *)((longlong)puVar7 + (longlong)param_3 + (-0x28 - (longlong)param_1)) = 0;
+      *(undefined8 *)((longlong)puVar7 + (longlong)_Dest + (-0x30 - (longlong)_First)) = 0;
+      *(undefined8 *)((longlong)puVar7 + (longlong)_Dest + (-0x28 - (longlong)_First)) = 0;
       uVar4 = puVar7[-7];
       uVar5 = puVar7[-6];
       uVar6 = puVar7[-5];
@@ -1101,14 +1103,14 @@ _Uninitialized_move<xbox::services::title_storage::title_storage_blob_metadata_*
       puVar7[-5] = 7;
       ptVar8 = ptVar8 + 1;
       *(undefined2 *)(puVar7 + -8) = 0;
-      *(undefined4 *)((longlong)puVar7 + (longlong)param_3 + (-0x20 - (longlong)param_1)) =
+      *(undefined4 *)((longlong)puVar7 + (longlong)_Dest + (-0x20 - (longlong)_First)) =
            *(undefined4 *)(puVar7 + -4);
-      *(undefined8 *)((longlong)param_3 + (-0x108 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x100 - (longlong)param_1) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x108 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x100 - (longlong)_First) + (longlong)puVar2) = 0;
       uVar4 = puVar7[-2];
       uVar5 = puVar7[-1];
       uVar6 = *puVar7;
-      puVar3 = (undefined8 *)((longlong)puVar7 + (longlong)param_3 + (-0x18 - (longlong)param_1));
+      puVar3 = (undefined8 *)((longlong)puVar7 + (longlong)_Dest + (-0x18 - (longlong)_First));
       *puVar3 = puVar7[-3];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -1116,14 +1118,14 @@ _Uninitialized_move<xbox::services::title_storage::title_storage_blob_metadata_*
       puVar7[-1] = 0;
       *puVar7 = 7;
       *(undefined2 *)(puVar7 + -3) = 0;
-      *(undefined4 *)((longlong)puVar7 + (longlong)param_3 + (8 - (longlong)param_1)) =
+      *(undefined4 *)((longlong)puVar7 + (longlong)_Dest + (8 - (longlong)_First)) =
            *(undefined4 *)(puVar7 + 1);
-      *(undefined8 *)((longlong)param_3 + (-0xe0 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xd8 - (longlong)param_1) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xe0 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xd8 - (longlong)_First) + (longlong)puVar2) = 0;
       uVar4 = puVar7[3];
       uVar5 = puVar7[4];
       uVar6 = puVar7[5];
-      puVar3 = (undefined8 *)((longlong)puVar7 + (longlong)param_3 + (0x10 - (longlong)param_1));
+      puVar3 = (undefined8 *)((longlong)puVar7 + (longlong)_Dest + (0x10 - (longlong)_First));
       *puVar3 = puVar7[2];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -1131,12 +1133,12 @@ _Uninitialized_move<xbox::services::title_storage::title_storage_blob_metadata_*
       puVar7[4] = 0;
       puVar7[5] = 7;
       *(undefined2 *)(puVar7 + 2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xc0 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xb8 - (longlong)param_1) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xc0 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xb8 - (longlong)_First) + (longlong)puVar2) = 0;
       uVar4 = puVar7[7];
       uVar5 = puVar7[8];
       uVar6 = puVar7[9];
-      puVar3 = (undefined8 *)((longlong)puVar7 + (longlong)param_3 + (0x30 - (longlong)param_1));
+      puVar3 = (undefined8 *)((longlong)puVar7 + (longlong)_Dest + (0x30 - (longlong)_First));
       *puVar3 = puVar7[6];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -1144,16 +1146,14 @@ _Uninitialized_move<xbox::services::title_storage::title_storage_blob_metadata_*
       puVar7[8] = 0;
       puVar7[9] = 7;
       *(undefined2 *)(puVar7 + 6) = 0;
-      *(undefined8 *)((longlong)puVar7 + (longlong)param_3 + (0x50 - (longlong)param_1)) =
-           puVar7[10];
-      *(undefined8 *)((longlong)puVar7 + (longlong)param_3 + (0x58 - (longlong)param_1)) =
-           puVar7[0xb];
-      *(undefined8 *)((longlong)param_3 + (-0x90 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x88 - (longlong)param_1) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)puVar7 + (longlong)_Dest + (0x50 - (longlong)_First)) = puVar7[10];
+      *(undefined8 *)((longlong)puVar7 + (longlong)_Dest + (0x58 - (longlong)_First)) = puVar7[0xb];
+      *(undefined8 *)((longlong)_Dest + (-0x90 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x88 - (longlong)_First) + (longlong)puVar2) = 0;
       uVar4 = puVar7[0xd];
       uVar5 = puVar7[0xe];
       uVar6 = puVar7[0xf];
-      puVar3 = (undefined8 *)((longlong)puVar7 + (longlong)param_3 + (0x60 - (longlong)param_1));
+      puVar3 = (undefined8 *)((longlong)puVar7 + (longlong)_Dest + (0x60 - (longlong)_First));
       *puVar3 = puVar7[0xc];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -1161,12 +1161,12 @@ _Uninitialized_move<xbox::services::title_storage::title_storage_blob_metadata_*
       puVar7[0xe] = 0;
       puVar7[0xf] = 7;
       *(undefined2 *)(puVar7 + 0xc) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x70 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x68 - (longlong)param_1) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x70 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x68 - (longlong)_First) + (longlong)puVar2) = 0;
       uVar4 = puVar7[0x11];
       uVar5 = puVar7[0x12];
       uVar6 = puVar7[0x13];
-      puVar3 = (undefined8 *)((longlong)puVar7 + (longlong)param_3 + (0x80 - (longlong)param_1));
+      puVar3 = (undefined8 *)((longlong)puVar7 + (longlong)_Dest + (0x80 - (longlong)_First));
       *puVar3 = puVar7[0x10];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -1174,12 +1174,12 @@ _Uninitialized_move<xbox::services::title_storage::title_storage_blob_metadata_*
       puVar7[0x12] = 0;
       puVar7[0x13] = 7;
       *(undefined2 *)(puVar7 + 0x10) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x50 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)puVar7 + (longlong)param_3 + (0xb8 - (longlong)param_1)) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x50 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)puVar7 + (longlong)_Dest + (0xb8 - (longlong)_First)) = 0;
       uVar4 = puVar7[0x15];
       uVar5 = puVar7[0x16];
       uVar6 = puVar7[0x17];
-      puVar3 = (undefined8 *)((longlong)puVar7 + (longlong)param_3 + (0xa0 - (longlong)param_1));
+      puVar3 = (undefined8 *)((longlong)puVar7 + (longlong)_Dest + (0xa0 - (longlong)_First));
       *puVar3 = puVar7[0x14];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -1188,7 +1188,7 @@ _Uninitialized_move<xbox::services::title_storage::title_storage_blob_metadata_*
       puVar7[0x17] = 7;
       *(undefined2 *)(puVar7 + 0x14) = 0;
       puVar7 = puVar2;
-    } while (ptVar1 != param_2);
+    } while (ptVar1 != _Last);
   }
   return ptVar8;
 }
@@ -1199,7 +1199,7 @@ _Uninitialized_move<xbox::services::title_storage::title_storage_blob_metadata_*
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1225,14 +1225,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -1300,19 +1300,19 @@ vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator
                     *param_1,value *param_2,error_code *param_3,bool param_4)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  value_type vVar3;
-  int iVar4;
-  error_category *peVar5;
-  vector<web::json::value,std::allocator<web::json::value>_> *pvVar6;
-  ulonglong uVar7;
-  xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata> *pxVar8;
-  void *pvVar9;
-  ulong64 uVar10;
-  title_storage_blob_metadata *this;
-  undefined1 auVar11 [8];
-  ulonglong uVar12;
+  ulonglong _Newsize;
+  void *pvVar1;
+  value_type vVar2;
+  int iVar3;
+  error_category *peVar4;
+  vector<web::json::value,std::allocator<web::json::value>_> *_Right;
+  ulonglong uVar5;
+  xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata> *other;
+  void *pvVar6;
+  ulong64 uVar7;
+  title_storage_blob_metadata *_Whereptr;
+  undefined1 auVar8 [8];
+  ulonglong uVar9;
   undefined1 auStack_328 [32];
   value local_308 [2];
   undefined1 local_2f8 [8];
@@ -1325,44 +1325,44 @@ vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator
   
   local_2c8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStack_328;
-  uVar12 = 0;
+  uVar9 = 0;
   local_2f8 = (undefined1  [8])0x0;
   local_2f0 = (undefined1  [16])0x0;
   local_308[0].m_value =
        (unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>)
        __return_storage_ptr__;
-  vVar3 = web::json::value::type(param_2);
-  if (vVar3 == Array) {
-    pvVar6 = &web::json::value::as_array(param_2)->m_elements;
+  vVar2 = web::json::value::type(param_2);
+  if (vVar2 == Array) {
+    _Right = &web::json::value::as_array(param_2)->m_elements;
     std::vector<web::json::value,std::allocator<web::json::value>_>::
-    vector<web::json::value,std::allocator<web::json::value>_>(&local_2e0,pvVar6);
-    uVar7 = (longlong)(local_2e0._8_8_ - local_2e0._0_8_) >> 3;
-    this = (title_storage_blob_metadata *)local_2f0._0_8_;
-    auVar11 = (undefined1  [8])uVar12;
-    if (uVar7 != 0) {
+    vector<web::json::value,std::allocator<web::json::value>_>(&local_2e0,_Right);
+    uVar5 = (longlong)(local_2e0._8_8_ - local_2e0._0_8_) >> 3;
+    _Whereptr = (title_storage_blob_metadata *)local_2f0._0_8_;
+    auVar8 = (undefined1  [8])uVar9;
+    if (uVar5 != 0) {
       do {
-        uVar1 = uVar12 + 1;
-        if (uVar1 < uVar12) {
+        _Newsize = uVar9 + 1;
+        if (_Newsize < uVar9) {
                     /* WARNING: Subroutine does not return */
           msl::safeint3::SafeIntInternal::SafeIntExceptionHandler<msl::safeint3::SafeIntException>::
           SafeIntOnOverflow();
         }
-        if (uVar7 < uVar1) {
+        if (uVar5 < _Newsize) {
           std::vector<web::json::value,std::allocator<web::json::value>_>::
-          _Resize<<lambda_8945885b29bc7255f9ee5920a0459fb4>_>(&local_2e0,uVar1,&local_2e0);
+          _Resize<<lambda_8945885b29bc7255f9ee5920a0459fb4>_>(&local_2e0,_Newsize,&local_2e0);
         }
-        web::json::value::value(local_308,(value *)(local_2e0._0_8_ + uVar12 * 8));
-        pxVar8 = (*param_1)(&local_188,local_308);
+        web::json::value::value(local_308,(value *)(local_2e0._0_8_ + uVar9 * 8));
+        other = (*param_1)(&local_188,local_308);
         title_storage::title_storage_blob_metadata::title_storage_blob_metadata
                   (&local_2b8.m_payload);
         local_2b8.m_errorCode._Myval = 0;
-        iVar4 = std::_Execute_once((once_flag *)
+        iVar3 = std::_Execute_once((once_flag *)
                                    &`class_std::_System_error_category&___ptr64___cdecl_std::_Immortalize<std::_System_error_category>(void)'
                                     ::__l2::_Flag,
                                    std::_Immortalize_impl<std::_System_error_category>,
                                    &`class_std::_System_error_category&___ptr64___cdecl_std::_Immortalize<std::_System_error_category>(void)'
                                     ::__l2::_Storage);
-        if (iVar4 == 0) {
+        if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
           terminate();
         }
@@ -1374,20 +1374,20 @@ vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator
         local_2b8.m_errorMessage._24_8_ = 0xf;
         local_2b8.m_errorMessage._0_1_ = 0;
         xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata>::operator=
-                  (&local_2b8,pxVar8);
+                  (&local_2b8,other);
         if (0xf < (ulonglong)local_188.m_errorMessage._24_8_) {
-          uVar10 = local_188.m_errorMessage._24_8_ + 1;
-          pvVar2 = (void *)CONCAT71(local_188.m_errorMessage._1_7_,local_188.m_errorMessage._0_1_);
-          pvVar9 = pvVar2;
-          if (0xfff < uVar10) {
-            uVar10 = local_188.m_errorMessage._24_8_ + 0x28;
-            pvVar9 = *(void **)((longlong)pvVar2 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+          uVar7 = local_188.m_errorMessage._24_8_ + 1;
+          pvVar1 = (void *)CONCAT71(local_188.m_errorMessage._1_7_,local_188.m_errorMessage._0_1_);
+          pvVar6 = pvVar1;
+          if (0xfff < uVar7) {
+            uVar7 = local_188.m_errorMessage._24_8_ + 0x28;
+            pvVar6 = *(void **)((longlong)pvVar1 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar9,uVar10);
+          ::operator_delete(pvVar6,uVar7);
         }
         local_188.m_errorMessage._16_8_ = 0;
         local_188.m_errorMessage._24_8_ = 0xf;
@@ -1399,33 +1399,33 @@ vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator
           ;
           param_3->_Mycat = local_2b8.m_errorCode._Mycat;
         }
-        if ((title_storage_blob_metadata *)local_2f0._8_8_ == this) {
+        if ((title_storage_blob_metadata *)local_2f0._8_8_ == _Whereptr) {
           std::
           vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
           ::_Emplace_reallocate<xbox::services::title_storage::title_storage_blob_metadata_const_&>
                     ((vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
-                      *)local_2f8,this,&local_2b8.m_payload);
-          this = (title_storage_blob_metadata *)local_2f0._0_8_;
+                      *)local_2f8,_Whereptr,&local_2b8.m_payload);
+          _Whereptr = (title_storage_blob_metadata *)local_2f0._0_8_;
         }
         else {
           title_storage::title_storage_blob_metadata::title_storage_blob_metadata
-                    (this,&local_2b8.m_payload);
-          local_2f0._0_8_ = this + 1;
-          this = this + 1;
+                    (_Whereptr,&local_2b8.m_payload);
+          local_2f0._0_8_ = _Whereptr + 1;
+          _Whereptr = _Whereptr + 1;
         }
         if (0xf < (ulonglong)local_2b8.m_errorMessage._24_8_) {
-          uVar10 = local_2b8.m_errorMessage._24_8_ + 1;
-          pvVar2 = (void *)CONCAT71(local_2b8.m_errorMessage._1_7_,local_2b8.m_errorMessage._0_1_);
-          pvVar9 = pvVar2;
-          if (0xfff < uVar10) {
-            uVar10 = local_2b8.m_errorMessage._24_8_ + 0x28;
-            pvVar9 = *(void **)((longlong)pvVar2 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+          uVar7 = local_2b8.m_errorMessage._24_8_ + 1;
+          pvVar1 = (void *)CONCAT71(local_2b8.m_errorMessage._1_7_,local_2b8.m_errorMessage._0_1_);
+          pvVar6 = pvVar1;
+          if (0xfff < uVar7) {
+            uVar7 = local_2b8.m_errorMessage._24_8_ + 0x28;
+            pvVar6 = *(void **)((longlong)pvVar1 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar9,uVar10);
+          ::operator_delete(pvVar6,uVar7);
         }
         local_2b8.m_errorMessage._16_8_ = 0;
         local_2b8.m_errorMessage._24_8_ = 0xf;
@@ -1437,23 +1437,23 @@ vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator
             )0x0) {
           (**(code **)(*(longlong *)local_308[0].m_value + 0xc0))(local_308[0].m_value,1);
         }
-        uVar12 = (ulonglong)((int)uVar12 + 1);
-        uVar7 = (longlong)(local_2e0._8_8_ - local_2e0._0_8_) >> 3;
-        auVar11 = local_2f8;
-      } while (uVar12 < uVar7);
+        uVar9 = (ulonglong)((int)uVar9 + 1);
+        uVar5 = (longlong)(local_2e0._8_8_ - local_2e0._0_8_) >> 3;
+        auVar8 = local_2f8;
+      } while (uVar9 < uVar5);
     }
-    *(undefined1 (*) [8])__return_storage_ptr__ = auVar11;
-    *(title_storage_blob_metadata **)&__return_storage_ptr__->field_0x8 = this;
+    *(undefined1 (*) [8])__return_storage_ptr__ = auVar8;
+    *(title_storage_blob_metadata **)&__return_storage_ptr__->field_0x8 = _Whereptr;
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = local_2f0._8_8_;
     std::vector<web::json::value,std::allocator<web::json::value>_>::_Tidy(&local_2e0);
   }
   else {
     if (param_4) {
-      peVar5 = (error_category *)xbox_services_error_code_category();
+      peVar4 = (error_category *)xbox_services_error_code_category();
       local_308[0].m_value._0_4_ = 0x3f0;
       *(unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_> *)
        param_3 = local_308[0].m_value;
-      param_3->_Mycat = peVar5;
+      param_3->_Mycat = peVar4;
     }
     *(undefined8 *)__return_storage_ptr__ = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x8 = 0;
@@ -1473,30 +1473,30 @@ vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator
 vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
           (vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
            *this,vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
-                 *param_1)
+                 *_Right)
 
 {
   title_storage_blob_metadata *ptVar1;
-  ulonglong uVar2;
+  ulonglong _Count;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  uVar2 = *(longlong *)&param_1->field_0x8 - *(longlong *)param_1 >> 8;
-  if (uVar2 != 0) {
-    if (0xffffffffffffff < uVar2) {
+  _Count = *(longlong *)&_Right->field_0x8 - *(longlong *)_Right >> 8;
+  if (_Count != 0) {
+    if (0xffffffffffffff < _Count) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
     ptVar1 = allocator<xbox::services::title_storage::title_storage_blob_metadata>::allocate
                        ((allocator<xbox::services::title_storage::title_storage_blob_metadata> *)
-                        this,uVar2);
+                        this,_Count);
     *(title_storage_blob_metadata **)this = ptVar1;
     *(title_storage_blob_metadata **)&this->field_0x8 = ptVar1;
-    *(ulonglong *)&this->field_0x10 = uVar2 * 0x100 + *(longlong *)this;
+    *(ulonglong *)&this->field_0x10 = _Count * 0x100 + *(longlong *)this;
     ptVar1 = _Ucopy<xbox::services::title_storage::title_storage_blob_metadata_*>
-                       (this,*(title_storage_blob_metadata **)param_1,
-                        *(title_storage_blob_metadata **)&param_1->field_0x8,ptVar1);
+                       (this,*(title_storage_blob_metadata **)_Right,
+                        *(title_storage_blob_metadata **)&_Right->field_0x8,ptVar1);
     *(title_storage_blob_metadata **)&this->field_0x8 = ptVar1;
   }
   return this;
@@ -1532,32 +1532,32 @@ vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator
            *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   title_storage_blob_metadata *this_00;
-  title_storage_blob_metadata *ptVar2;
+  title_storage_blob_metadata *ptVar1;
   
   this_00 = *(title_storage_blob_metadata **)this;
   if (this_00 != (title_storage_blob_metadata *)0x0) {
-    ptVar2 = *(title_storage_blob_metadata **)&this->field_0x8;
-    if (this_00 != ptVar2) {
+    ptVar1 = *(title_storage_blob_metadata **)&this->field_0x8;
+    if (this_00 != ptVar1) {
       do {
         xbox::services::title_storage::title_storage_blob_metadata::~title_storage_blob_metadata
                   (this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != ptVar2);
+      } while (this_00 != ptVar1);
       this_00 = *(title_storage_blob_metadata **)this;
     }
-    uVar1 = *(longlong *)&this->field_0x10 - (longlong)this_00 & 0xffffffffffffff00;
-    ptVar2 = this_00;
-    if (0xfff < uVar1) {
-      ptVar2 = *(title_storage_blob_metadata **)&this_00[-1].m_multiplayerSessionName.field_0x18;
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)ptVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)this_00 & 0xffffffffffffff00;
+    ptVar1 = this_00;
+    if (0xfff < size) {
+      ptVar1 = *(title_storage_blob_metadata **)&this_00[-1].m_multiplayerSessionName.field_0x18;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)ptVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(ptVar2,uVar1);
+    ::operator_delete(ptVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -1573,81 +1573,81 @@ std::
 vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
 ::_Emplace_reallocate<xbox::services::title_storage::title_storage_blob_metadata_const_&>
           (vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
-           *this,title_storage_blob_metadata *param_1,title_storage_blob_metadata *param_2)
+           *this,title_storage_blob_metadata *_Whereptr,title_storage_blob_metadata *<_Val_0>)
 
 {
   longlong lVar1;
   ulonglong uVar2;
+  title_storage_blob_metadata *_Dest;
+  title_storage_blob_metadata *_First;
+  title_storage_blob_metadata *_Last;
+  ulong64 size;
   title_storage_blob_metadata *ptVar3;
   title_storage_blob_metadata *ptVar4;
-  title_storage_blob_metadata *ptVar5;
-  ulong64 uVar6;
-  title_storage_blob_metadata *ptVar7;
-  title_storage_blob_metadata *ptVar8;
-  ulonglong uVar9;
-  longlong lVar10;
-  ulonglong uVar11;
+  ulonglong _Count;
+  longlong lVar5;
+  ulonglong uVar6;
   
   lVar1 = *(longlong *)this;
-  lVar10 = *(longlong *)&this->field_0x8 - lVar1 >> 8;
-  if (lVar10 == 0xffffffffffffff) {
+  lVar5 = *(longlong *)&this->field_0x8 - lVar1 >> 8;
+  if (lVar5 == 0xffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
-  uVar11 = lVar10 + 1;
+  uVar6 = lVar5 + 1;
   uVar2 = *(longlong *)&this->field_0x10 - lVar1 >> 8;
-  uVar9 = uVar11;
-  if ((uVar2 <= 0xffffffffffffff - (uVar2 >> 1)) && (uVar9 = (uVar2 >> 1) + uVar2, uVar9 < uVar11))
+  _Count = uVar6;
+  if ((uVar2 <= 0xffffffffffffff - (uVar2 >> 1)) && (_Count = (uVar2 >> 1) + uVar2, _Count < uVar6))
   {
-    uVar9 = uVar11;
+    _Count = uVar6;
   }
-  ptVar3 = allocator<xbox::services::title_storage::title_storage_blob_metadata>::allocate
-                     ((allocator<xbox::services::title_storage::title_storage_blob_metadata> *)this,
-                      uVar9);
-  uVar2 = (longlong)param_1 - lVar1 & 0xffffffffffffff00;
-  ptVar8 = (title_storage_blob_metadata *)(&(ptVar3->m_serviceConfigurationId).field_0x0 + uVar2);
+  _Dest = allocator<xbox::services::title_storage::title_storage_blob_metadata>::allocate
+                    ((allocator<xbox::services::title_storage::title_storage_blob_metadata> *)this,
+                     _Count);
+  uVar2 = (longlong)_Whereptr - lVar1 & 0xffffffffffffff00;
+  ptVar4 = (title_storage_blob_metadata *)(&(_Dest->m_serviceConfigurationId).field_0x0 + uVar2);
   xbox::services::title_storage::title_storage_blob_metadata::title_storage_blob_metadata
-            (ptVar8,param_2);
-  ptVar5 = *(title_storage_blob_metadata **)&this->field_0x8;
-  ptVar4 = *(title_storage_blob_metadata **)this;
-  ptVar7 = ptVar3;
-  if (param_1 != ptVar5) {
+            (ptVar4,<_Val_0>);
+  _Last = *(title_storage_blob_metadata **)&this->field_0x8;
+  _First = *(title_storage_blob_metadata **)this;
+  ptVar3 = _Dest;
+  if (_Whereptr != _Last) {
     _Uninitialized_move<xbox::services::title_storage::title_storage_blob_metadata_*,xbox::services::title_storage::title_storage_blob_metadata_*,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
-              (*(title_storage_blob_metadata **)this,param_1,ptVar3,
+              (*(title_storage_blob_metadata **)this,_Whereptr,_Dest,
                (allocator<xbox::services::title_storage::title_storage_blob_metadata> *)this);
-    ptVar7 = ptVar8 + 1;
-    ptVar5 = *(title_storage_blob_metadata **)&this->field_0x8;
-    ptVar4 = param_1;
+    ptVar3 = ptVar4 + 1;
+    _Last = *(title_storage_blob_metadata **)&this->field_0x8;
+    _First = _Whereptr;
   }
   _Uninitialized_move<xbox::services::title_storage::title_storage_blob_metadata_*,xbox::services::title_storage::title_storage_blob_metadata_*,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
-            (ptVar4,ptVar5,ptVar7,
+            (_First,_Last,ptVar3,
              (allocator<xbox::services::title_storage::title_storage_blob_metadata> *)this);
-  ptVar7 = *(title_storage_blob_metadata **)this;
-  if (ptVar7 != (title_storage_blob_metadata *)0x0) {
-    ptVar8 = *(title_storage_blob_metadata **)&this->field_0x8;
-    if (ptVar7 != ptVar8) {
+  ptVar3 = *(title_storage_blob_metadata **)this;
+  if (ptVar3 != (title_storage_blob_metadata *)0x0) {
+    ptVar4 = *(title_storage_blob_metadata **)&this->field_0x8;
+    if (ptVar3 != ptVar4) {
       do {
         xbox::services::title_storage::title_storage_blob_metadata::~title_storage_blob_metadata
-                  (ptVar7);
-        ptVar7 = ptVar7 + 1;
-      } while (ptVar7 != ptVar8);
-      ptVar7 = *(title_storage_blob_metadata **)this;
+                  (ptVar3);
+        ptVar3 = ptVar3 + 1;
+      } while (ptVar3 != ptVar4);
+      ptVar3 = *(title_storage_blob_metadata **)this;
     }
-    uVar6 = *(longlong *)&this->field_0x10 - (longlong)ptVar7 & 0xffffffffffffff00;
-    ptVar8 = ptVar7;
-    if (0xfff < uVar6) {
-      uVar6 = uVar6 + 0x27;
-      ptVar8 = *(title_storage_blob_metadata **)&ptVar7[-1].m_multiplayerSessionName.field_0x18;
-      if (0x1f < (ulonglong)((longlong)ptVar7 + (-8 - (longlong)ptVar8))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)ptVar3 & 0xffffffffffffff00;
+    ptVar4 = ptVar3;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptVar4 = *(title_storage_blob_metadata **)&ptVar3[-1].m_multiplayerSessionName.field_0x18;
+      if (0x1f < (ulonglong)((longlong)ptVar3 + (-8 - (longlong)ptVar4))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(ptVar8,uVar6);
+    ::operator_delete(ptVar4,size);
   }
-  *(title_storage_blob_metadata **)this = ptVar3;
-  *(title_storage_blob_metadata **)&this->field_0x8 = ptVar3 + uVar11;
-  *(title_storage_blob_metadata **)&this->field_0x10 = ptVar3 + uVar9;
+  *(title_storage_blob_metadata **)this = _Dest;
+  *(title_storage_blob_metadata **)&this->field_0x8 = _Dest + uVar6;
+  *(title_storage_blob_metadata **)&this->field_0x10 = _Dest + _Count;
   return (title_storage_blob_metadata *)(*(longlong *)this + uVar2);
 }
 
@@ -1679,36 +1679,36 @@ void `std::
 title_storage_blob_metadata * __thiscall
 std::allocator<xbox::services::title_storage::title_storage_blob_metadata>::allocate
           (allocator<xbox::services::title_storage::title_storage_blob_metadata> *this,
-          ulong64 param_1)
+          ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  title_storage_blob_metadata *ptVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  title_storage_blob_metadata *ptVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 << 8;
-  if (param_1 < 0x100000000000000) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        ptVar3 = ::operator_new(uVar1);
-        return ptVar3;
+  size = _Count << 8;
+  if (_Count < 0x100000000000000) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        ptVar2 = ::operator_new(size);
+        return ptVar2;
       }
       return (title_storage_blob_metadata *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    ptVar3 = (title_storage_blob_metadata *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    *(void **)&ptVar3[-1].m_multiplayerSessionName.field_0x18 = pvVar2;
-    return ptVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    ptVar2 = (title_storage_blob_metadata *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    *(void **)&ptVar2[-1].m_multiplayerSessionName.field_0x18 = pvVar1;
+    return ptVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -1721,24 +1721,24 @@ xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata_resu
 xbox::services::xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata_result>
 ::xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata_result>
           (xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata_result> *this
-          ,title_storage_blob_metadata_result *param_1)
+          ,title_storage_blob_metadata_result *payload)
 
 {
   error_category *peVar1;
   ulonglong local_20;
   
   title_storage::title_storage_blob_metadata_result::title_storage_blob_metadata_result
-            (&this->m_payload,param_1);
+            (&this->m_payload,payload);
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar1 = (error_category *)xbox_services_error_code_category();
-  local_20 = (ulonglong)param_1 & 0xffffffff00000000;
+  local_20 = (ulonglong)payload & 0xffffffff00000000;
   *(ulonglong *)&this->m_errorCode = local_20;
   (this->m_errorCode)._Mycat = peVar1;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  title_storage::title_storage_blob_metadata_result::~title_storage_blob_metadata_result(param_1);
+  title_storage::title_storage_blob_metadata_result::~title_storage_blob_metadata_result(payload);
   return this;
 }
 
@@ -1749,8 +1749,8 @@ xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata_resu
 xbox::services::xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata_result>
 ::xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata_result>
           (xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata_result> *this
-          ,title_storage_blob_metadata_result *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          ,title_storage_blob_metadata_result *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -1760,47 +1760,47 @@ xbox::services::xbox_live_result<xbox::services::title_storage::title_storage_bl
   undefined8 uVar5;
   undefined8 uVar6;
   undefined4 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   
   title_storage::title_storage_blob_metadata_result::title_storage_blob_metadata_result
-            (&this->m_payload,param_1);
-  uVar7 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  (this->m_errorCode)._Myval = param_2->_Myval;
+            (&this->m_payload,payload);
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  title_storage::title_storage_blob_metadata_result::~title_storage_blob_metadata_result(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  title_storage::title_storage_blob_metadata_result::~title_storage_blob_metadata_result(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar9 = uVar1 + 1;
-    pvVar8 = pvVar2;
-    if (0xfff < uVar9) {
-      pvVar8 = *(void **)((longlong)pvVar2 + -8);
-      uVar9 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -1833,7 +1833,7 @@ xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata> * _
 xbox::services::xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata>::
 xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata>
           (xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata> *this,
-          xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata> *param_1)
+          xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata> *other)
 
 {
   int iVar1;
@@ -1856,7 +1856,7 @@ xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  operator=(this,param_1);
+  operator=(this,other);
   return this;
 }
 
@@ -1866,7 +1866,7 @@ xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata>
 xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata> * __thiscall
 xbox::services::xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata>::
 operator=(xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata> *this,
-         xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata> *param_1)
+         xbox_live_result<xbox::services::title_storage::title_storage_blob_metadata> *other)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -1879,140 +1879,140 @@ operator=(xbox_live_result<xbox::services::title_storage::title_storage_blob_met
   undefined4 uVar7;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar8;
   
-  if (this != param_1) {
+  if (this != other) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)this);
-    uVar4 = *(undefined8 *)&(param_1->m_payload).m_serviceConfigurationId.field_0x8;
-    uVar5 = *(undefined8 *)&(param_1->m_payload).m_serviceConfigurationId.field_0x10;
-    uVar6 = *(undefined8 *)&(param_1->m_payload).m_serviceConfigurationId.field_0x18;
+    uVar4 = *(undefined8 *)&(other->m_payload).m_serviceConfigurationId.field_0x8;
+    uVar5 = *(undefined8 *)&(other->m_payload).m_serviceConfigurationId.field_0x10;
+    uVar6 = *(undefined8 *)&(other->m_payload).m_serviceConfigurationId.field_0x18;
     *(undefined8 *)&(this->m_payload).m_serviceConfigurationId =
-         *(undefined8 *)&(param_1->m_payload).m_serviceConfigurationId;
+         *(undefined8 *)&(other->m_payload).m_serviceConfigurationId;
     *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x8 = uVar4;
     *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x10 = uVar5;
     *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x18 = uVar6;
-    *(undefined8 *)&(param_1->m_payload).m_serviceConfigurationId.field_0x18 = 7;
-    *(undefined8 *)&(param_1->m_payload).m_serviceConfigurationId.field_0x10 = 0;
-    pbVar1 = &(param_1->m_payload).m_blobPath;
-    *(undefined2 *)&(param_1->m_payload).m_serviceConfigurationId = 0;
+    *(undefined8 *)&(other->m_payload).m_serviceConfigurationId.field_0x18 = 7;
+    *(undefined8 *)&(other->m_payload).m_serviceConfigurationId.field_0x10 = 0;
+    pbVar1 = &(other->m_payload).m_blobPath;
+    *(undefined2 *)&(other->m_payload).m_serviceConfigurationId = 0;
     pbVar2 = &(this->m_payload).m_blobPath;
-    (this->m_payload).m_storageType = (param_1->m_payload).m_storageType;
+    (this->m_payload).m_storageType = (other->m_payload).m_storageType;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_blobPath.field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_blobPath.field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_blobPath.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_blobPath.field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_blobPath.field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_blobPath.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_blobPath.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_blobPath.field_0x10 = uVar5;
       *(undefined8 *)&(this->m_payload).m_blobPath.field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_payload).m_blobPath.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_blobPath.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_blobPath.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_blobPath.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    pbVar1 = &(param_1->m_payload).m_displayName;
+    pbVar1 = &(other->m_payload).m_displayName;
     pbVar2 = &(this->m_payload).m_displayName;
-    (this->m_payload).m_blobType = (param_1->m_payload).m_blobType;
+    (this->m_payload).m_blobType = (other->m_payload).m_blobType;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_displayName.field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_displayName.field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_displayName.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_displayName.field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_displayName.field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_displayName.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_displayName.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_displayName.field_0x10 = uVar5;
       *(undefined8 *)&(this->m_payload).m_displayName.field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_payload).m_displayName.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_displayName.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_displayName.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_displayName.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    pbVar1 = &(param_1->m_payload).m_eTag;
+    pbVar1 = &(other->m_payload).m_eTag;
     pbVar2 = &(this->m_payload).m_eTag;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_eTag.field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_eTag.field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_eTag.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_eTag.field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_eTag.field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_eTag.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_eTag.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_eTag.field_0x10 = uVar5;
       *(undefined8 *)&(this->m_payload).m_eTag.field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_payload).m_eTag.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_eTag.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_eTag.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_eTag.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    pbVar1 = &(param_1->m_payload).m_xboxUserId;
-    (this->m_payload).m_clientTimestamp.m_interval =
-         (param_1->m_payload).m_clientTimestamp.m_interval;
+    pbVar1 = &(other->m_payload).m_xboxUserId;
+    (this->m_payload).m_clientTimestamp.m_interval = (other->m_payload).m_clientTimestamp.m_interval
+    ;
     pbVar2 = &(this->m_payload).m_xboxUserId;
-    (this->m_payload).m_lengthBytes = (param_1->m_payload).m_lengthBytes;
+    (this->m_payload).m_lengthBytes = (other->m_payload).m_lengthBytes;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_xboxUserId.field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_xboxUserId.field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_xboxUserId.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_xboxUserId.field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_xboxUserId.field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_xboxUserId.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x10 = uVar5;
       *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_payload).m_xboxUserId.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_xboxUserId.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_xboxUserId.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_xboxUserId.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    pbVar1 = &(param_1->m_payload).m_multiplayerSessionTemplateName;
+    pbVar1 = &(other->m_payload).m_multiplayerSessionTemplateName;
     pbVar2 = &(this->m_payload).m_multiplayerSessionTemplateName;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_multiplayerSessionTemplateName.field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_multiplayerSessionTemplateName.field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_multiplayerSessionTemplateName.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_multiplayerSessionTemplateName.field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_multiplayerSessionTemplateName.field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_multiplayerSessionTemplateName.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_multiplayerSessionTemplateName.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_multiplayerSessionTemplateName.field_0x10 = uVar5;
       *(undefined8 *)&(this->m_payload).m_multiplayerSessionTemplateName.field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_payload).m_multiplayerSessionTemplateName.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_multiplayerSessionTemplateName.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_multiplayerSessionTemplateName.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_multiplayerSessionTemplateName.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    pbVar1 = &(param_1->m_payload).m_multiplayerSessionName;
+    pbVar1 = &(other->m_payload).m_multiplayerSessionName;
     pbVar2 = &(this->m_payload).m_multiplayerSessionName;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_multiplayerSessionName.field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_multiplayerSessionName.field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_multiplayerSessionName.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_multiplayerSessionName.field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_multiplayerSessionName.field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_multiplayerSessionName.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_multiplayerSessionName.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_multiplayerSessionName.field_0x10 = uVar5;
       *(undefined8 *)&(this->m_payload).m_multiplayerSessionName.field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_payload).m_multiplayerSessionName.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_multiplayerSessionName.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_multiplayerSessionName.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_multiplayerSessionName.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    uVar7 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar3 = (param_1->m_errorCode)._Mycat;
+    uVar7 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar3 = (other->m_errorCode)._Mycat;
     this_00 = &this->m_errorMessage;
-    pbVar8 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    pbVar8 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
     (this->m_errorCode)._Mycat = peVar3;
     if (this_00 != pbVar8) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar8;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar8 = 0;
     }
     return this;
@@ -2027,12 +2027,12 @@ void __thiscall
 std::
 vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
 ::_Destroy(vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
-           *this,title_storage_blob_metadata *param_1,title_storage_blob_metadata *param_2)
+           *this,title_storage_blob_metadata *_First,title_storage_blob_metadata *_Last)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    xbox::services::title_storage::title_storage_blob_metadata::~title_storage_blob_metadata
-              (param_1);
+  for (; _First != _Last; _First = _First + 1) {
+    xbox::services::title_storage::title_storage_blob_metadata::~title_storage_blob_metadata(_First)
+    ;
   }
   return;
 }
@@ -2043,7 +2043,7 @@ vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator
 title_storage_blob_metadata_result * __thiscall
 xbox::services::title_storage::title_storage_blob_metadata_result::
 title_storage_blob_metadata_result
-          (title_storage_blob_metadata_result *this,title_storage_blob_metadata_result *param_1)
+          (title_storage_blob_metadata_result *this,title_storage_blob_metadata_result *__that)
 
 {
   undefined8 uVar1;
@@ -2053,109 +2053,107 @@ title_storage_blob_metadata_result
   *(undefined8 *)&this->m_items = 0;
   *(undefined8 *)&(this->m_items).field_0x8 = 0;
   *(undefined8 *)&(this->m_items).field_0x10 = 0;
-  *(undefined8 *)&this->m_items = *(undefined8 *)&param_1->m_items;
-  *(undefined8 *)&(this->m_items).field_0x8 = *(undefined8 *)&(param_1->m_items).field_0x8;
-  *(undefined8 *)&(this->m_items).field_0x10 = *(undefined8 *)&(param_1->m_items).field_0x10;
-  *(undefined8 *)&param_1->m_items = 0;
-  *(undefined8 *)&(param_1->m_items).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_items).field_0x10 = 0;
+  *(undefined8 *)&this->m_items = *(undefined8 *)&__that->m_items;
+  *(undefined8 *)&(this->m_items).field_0x8 = *(undefined8 *)&(__that->m_items).field_0x8;
+  *(undefined8 *)&(this->m_items).field_0x10 = *(undefined8 *)&(__that->m_items).field_0x10;
+  *(undefined8 *)&__that->m_items = 0;
+  *(undefined8 *)&(__that->m_items).field_0x8 = 0;
+  *(undefined8 *)&(__that->m_items).field_0x10 = 0;
   *(undefined8 *)&this->m_userContext = 0;
   *(undefined8 *)&(this->m_userContext).field_0x8 = 0;
-  *(undefined8 *)&this->m_userContext = *(undefined8 *)&param_1->m_userContext;
+  *(undefined8 *)&this->m_userContext = *(undefined8 *)&__that->m_userContext;
   *(undefined8 *)&(this->m_userContext).field_0x8 =
-       *(undefined8 *)&(param_1->m_userContext).field_0x8;
-  *(undefined8 *)&param_1->m_userContext = 0;
-  *(undefined8 *)&(param_1->m_userContext).field_0x8 = 0;
+       *(undefined8 *)&(__that->m_userContext).field_0x8;
+  *(undefined8 *)&__that->m_userContext = 0;
+  *(undefined8 *)&(__that->m_userContext).field_0x8 = 0;
   *(undefined8 *)&this->m_xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = 0;
   *(undefined8 *)&this->m_xboxLiveContextSettings =
-       *(undefined8 *)&param_1->m_xboxLiveContextSettings;
+       *(undefined8 *)&__that->m_xboxLiveContextSettings;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 =
-       *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8;
-  *(undefined8 *)&param_1->m_xboxLiveContextSettings = 0;
-  *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8 = 0;
+       *(undefined8 *)&(__that->m_xboxLiveContextSettings).field_0x8;
+  *(undefined8 *)&__that->m_xboxLiveContextSettings = 0;
+  *(undefined8 *)&(__that->m_xboxLiveContextSettings).field_0x8 = 0;
   *(undefined8 *)&this->m_appConfig = 0;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = 0;
-  *(undefined8 *)&this->m_appConfig = *(undefined8 *)&param_1->m_appConfig;
-  *(undefined8 *)&(this->m_appConfig).field_0x8 = *(undefined8 *)&(param_1->m_appConfig).field_0x8;
-  *(undefined8 *)&param_1->m_appConfig = 0;
-  *(undefined8 *)&(param_1->m_appConfig).field_0x8 = 0;
+  *(undefined8 *)&this->m_appConfig = *(undefined8 *)&__that->m_appConfig;
+  *(undefined8 *)&(this->m_appConfig).field_0x8 = *(undefined8 *)&(__that->m_appConfig).field_0x8;
+  *(undefined8 *)&__that->m_appConfig = 0;
+  *(undefined8 *)&(__that->m_appConfig).field_0x8 = 0;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = 0;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18;
-  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)&param_1->m_serviceConfigurationId
-  ;
+  uVar1 = *(undefined8 *)&(__that->m_serviceConfigurationId).field_0x8;
+  uVar2 = *(undefined8 *)&(__that->m_serviceConfigurationId).field_0x10;
+  uVar3 = *(undefined8 *)&(__that->m_serviceConfigurationId).field_0x18;
+  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)&__that->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = uVar2;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_serviceConfigurationId = 0;
-  this->m_storageType = param_1->m_storageType;
+  *(undefined8 *)&(__that->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(__that->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&__that->m_serviceConfigurationId = 0;
+  this->m_storageType = __that->m_storageType;
   *(undefined8 *)&(this->m_blobPath).field_0x10 = 0;
   *(undefined8 *)&(this->m_blobPath).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_blobPath).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_blobPath).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_blobPath).field_0x18;
-  *(undefined8 *)&this->m_blobPath = *(undefined8 *)&param_1->m_blobPath;
+  uVar1 = *(undefined8 *)&(__that->m_blobPath).field_0x8;
+  uVar2 = *(undefined8 *)&(__that->m_blobPath).field_0x10;
+  uVar3 = *(undefined8 *)&(__that->m_blobPath).field_0x18;
+  *(undefined8 *)&this->m_blobPath = *(undefined8 *)&__that->m_blobPath;
   *(undefined8 *)&(this->m_blobPath).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_blobPath).field_0x10 = uVar2;
   *(undefined8 *)&(this->m_blobPath).field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_blobPath).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_blobPath).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_blobPath = 0;
+  *(undefined8 *)&(__that->m_blobPath).field_0x10 = 0;
+  *(undefined8 *)&(__that->m_blobPath).field_0x18 = 7;
+  *(undefined2 *)&__that->m_blobPath = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_xboxUserId).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_xboxUserId).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_xboxUserId).field_0x18;
-  *(undefined8 *)&this->m_xboxUserId = *(undefined8 *)&param_1->m_xboxUserId;
+  uVar1 = *(undefined8 *)&(__that->m_xboxUserId).field_0x8;
+  uVar2 = *(undefined8 *)&(__that->m_xboxUserId).field_0x10;
+  uVar3 = *(undefined8 *)&(__that->m_xboxUserId).field_0x18;
+  *(undefined8 *)&this->m_xboxUserId = *(undefined8 *)&__that->m_xboxUserId;
   *(undefined8 *)&(this->m_xboxUserId).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = uVar2;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_xboxUserId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_xboxUserId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_xboxUserId = 0;
+  *(undefined8 *)&(__that->m_xboxUserId).field_0x10 = 0;
+  *(undefined8 *)&(__that->m_xboxUserId).field_0x18 = 7;
+  *(undefined2 *)&__that->m_xboxUserId = 0;
   *(undefined8 *)&(this->m_continuationToken).field_0x10 = 0;
   *(undefined8 *)&(this->m_continuationToken).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_continuationToken).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_continuationToken).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_continuationToken).field_0x18;
-  *(undefined8 *)&this->m_continuationToken = *(undefined8 *)&param_1->m_continuationToken;
+  uVar1 = *(undefined8 *)&(__that->m_continuationToken).field_0x8;
+  uVar2 = *(undefined8 *)&(__that->m_continuationToken).field_0x10;
+  uVar3 = *(undefined8 *)&(__that->m_continuationToken).field_0x18;
+  *(undefined8 *)&this->m_continuationToken = *(undefined8 *)&__that->m_continuationToken;
   *(undefined8 *)&(this->m_continuationToken).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_continuationToken).field_0x10 = uVar2;
   *(undefined8 *)&(this->m_continuationToken).field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_continuationToken).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_continuationToken).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_continuationToken = 0;
+  *(undefined8 *)&(__that->m_continuationToken).field_0x10 = 0;
+  *(undefined8 *)&(__that->m_continuationToken).field_0x18 = 7;
+  *(undefined2 *)&__that->m_continuationToken = 0;
   *(undefined8 *)&(this->m_multiplayerSessionTemplateName).field_0x10 = 0;
   *(undefined8 *)&(this->m_multiplayerSessionTemplateName).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_multiplayerSessionTemplateName).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_multiplayerSessionTemplateName).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_multiplayerSessionTemplateName).field_0x18;
+  uVar1 = *(undefined8 *)&(__that->m_multiplayerSessionTemplateName).field_0x8;
+  uVar2 = *(undefined8 *)&(__that->m_multiplayerSessionTemplateName).field_0x10;
+  uVar3 = *(undefined8 *)&(__that->m_multiplayerSessionTemplateName).field_0x18;
   *(undefined8 *)&this->m_multiplayerSessionTemplateName =
-       *(undefined8 *)&param_1->m_multiplayerSessionTemplateName;
+       *(undefined8 *)&__that->m_multiplayerSessionTemplateName;
   *(undefined8 *)&(this->m_multiplayerSessionTemplateName).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_multiplayerSessionTemplateName).field_0x10 = uVar2;
   *(undefined8 *)&(this->m_multiplayerSessionTemplateName).field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_multiplayerSessionTemplateName).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_multiplayerSessionTemplateName).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_multiplayerSessionTemplateName = 0;
+  *(undefined8 *)&(__that->m_multiplayerSessionTemplateName).field_0x10 = 0;
+  *(undefined8 *)&(__that->m_multiplayerSessionTemplateName).field_0x18 = 7;
+  *(undefined2 *)&__that->m_multiplayerSessionTemplateName = 0;
   *(undefined8 *)&(this->m_multiplayerSessionName).field_0x10 = 0;
   *(undefined8 *)&(this->m_multiplayerSessionName).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_multiplayerSessionName).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_multiplayerSessionName).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_multiplayerSessionName).field_0x18;
-  *(undefined8 *)&this->m_multiplayerSessionName = *(undefined8 *)&param_1->m_multiplayerSessionName
-  ;
+  uVar1 = *(undefined8 *)&(__that->m_multiplayerSessionName).field_0x8;
+  uVar2 = *(undefined8 *)&(__that->m_multiplayerSessionName).field_0x10;
+  uVar3 = *(undefined8 *)&(__that->m_multiplayerSessionName).field_0x18;
+  *(undefined8 *)&this->m_multiplayerSessionName = *(undefined8 *)&__that->m_multiplayerSessionName;
   *(undefined8 *)&(this->m_multiplayerSessionName).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_multiplayerSessionName).field_0x10 = uVar2;
   *(undefined8 *)&(this->m_multiplayerSessionName).field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_multiplayerSessionName).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_multiplayerSessionName).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_multiplayerSessionName = 0;
+  *(undefined8 *)&(__that->m_multiplayerSessionName).field_0x10 = 0;
+  *(undefined8 *)&(__that->m_multiplayerSessionName).field_0x18 = 7;
+  *(undefined2 *)&__that->m_multiplayerSessionName = 0;
   return this;
 }
 
@@ -2165,7 +2163,7 @@ title_storage_blob_metadata_result
 title_storage_blob_metadata_result * __thiscall
 xbox::services::title_storage::title_storage_blob_metadata_result::
 title_storage_blob_metadata_result
-          (title_storage_blob_metadata_result *this,title_storage_blob_metadata_result *param_1)
+          (title_storage_blob_metadata_result *this,title_storage_blob_metadata_result *__that)
 
 {
   int *piVar1;
@@ -2175,22 +2173,22 @@ title_storage_blob_metadata_result
   vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
   ::
   vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
-            (&this->m_items,&param_1->m_items);
+            (&this->m_items,&__that->m_items);
   *(undefined8 *)&this->m_userContext = 0;
   *(undefined8 *)&(this->m_userContext).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->m_userContext).field_0x8;
+  lVar2 = *(longlong *)&(__that->m_userContext).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_userContext = *(undefined8 *)&param_1->m_userContext;
+  *(undefined8 *)&this->m_userContext = *(undefined8 *)&__that->m_userContext;
   *(undefined8 *)&(this->m_userContext).field_0x8 =
-       *(undefined8 *)&(param_1->m_userContext).field_0x8;
+       *(undefined8 *)&(__that->m_userContext).field_0x8;
   *(undefined8 *)&this->m_xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->m_xboxLiveContextSettings).field_0x8;
+  lVar2 = *(longlong *)&(__that->m_xboxLiveContextSettings).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
@@ -2198,39 +2196,39 @@ title_storage_blob_metadata_result
     UNLOCK();
   }
   *(undefined8 *)&this->m_xboxLiveContextSettings =
-       *(undefined8 *)&param_1->m_xboxLiveContextSettings;
+       *(undefined8 *)&__that->m_xboxLiveContextSettings;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 =
-       *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8;
+       *(undefined8 *)&(__that->m_xboxLiveContextSettings).field_0x8;
   *(undefined8 *)&this->m_appConfig = 0;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->m_appConfig).field_0x8;
+  lVar2 = *(longlong *)&(__that->m_appConfig).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_appConfig = *(undefined8 *)&param_1->m_appConfig;
-  *(undefined8 *)&(this->m_appConfig).field_0x8 = *(undefined8 *)&(param_1->m_appConfig).field_0x8;
+  *(undefined8 *)&this->m_appConfig = *(undefined8 *)&__that->m_appConfig;
+  *(undefined8 *)&(this->m_appConfig).field_0x8 = *(undefined8 *)&(__that->m_appConfig).field_0x8;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_serviceConfigurationId,&param_1->m_serviceConfigurationId);
-  this->m_storageType = param_1->m_storageType;
+            (&this->m_serviceConfigurationId,&__that->m_serviceConfigurationId);
+  this->m_storageType = __that->m_storageType;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_blobPath,&param_1->m_blobPath);
+            (&this->m_blobPath,&__that->m_blobPath);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_xboxUserId,&param_1->m_xboxUserId);
+            (&this->m_xboxUserId,&__that->m_xboxUserId);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_continuationToken,&param_1->m_continuationToken);
+            (&this->m_continuationToken,&__that->m_continuationToken);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_multiplayerSessionTemplateName,&param_1->m_multiplayerSessionTemplateName);
+            (&this->m_multiplayerSessionTemplateName,&__that->m_multiplayerSessionTemplateName);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_multiplayerSessionName,&param_1->m_multiplayerSessionName);
+            (&this->m_multiplayerSessionName,&__that->m_multiplayerSessionName);
   return this;
 }
 

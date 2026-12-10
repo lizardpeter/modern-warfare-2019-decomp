@@ -4,8 +4,8 @@
 
 ErrorCode __thiscall
 Umbra::ImpTomeCollection::build
-          (ImpTomeCollection *this,ImpTome **param_1,int param_2,AABB *param_3,Allocator *param_4,
-          ImpTomeCollection *param_5)
+          (ImpTomeCollection *this,ImpTome **tomes,int numTomes,AABB *aabb,Allocator *scratch,
+          ImpTomeCollection *prevCollection)
 
 {
   float fVar1;
@@ -18,33 +18,33 @@ Umbra::ImpTomeCollection::build
   ImpTome *pIVar8;
   Allocator *pAVar9;
   bool bVar10;
-  bool bVar11;
-  Status SVar12;
-  ErrorCode EVar13;
-  longlong lVar14;
-  RuntimeTomeGenerator34 *pRVar15;
+  bool allow;
+  Status SVar11;
+  ErrorCode EVar12;
+  longlong lVar13;
+  RuntimeTomeGenerator34 *pRVar14;
   RuntimeTomeGeneratorLegacy *this_00;
-  uint uVar16;
-  longlong lVar17;
-  int iVar18;
-  ImpTomeCollection *pIVar19;
-  Result *pRVar20;
-  ImpTomeCollection *pIVar21;
+  uint uVar15;
+  longlong lVar16;
+  int iVar17;
+  ImpTomeCollection *resultAlloc;
+  Result *pRVar18;
+  ImpTomeCollection *main;
   undefined **local_40;
   Allocator *local_38;
   
   local_40 = &___7UserCallbackAllocator_Umbra__6B_;
-  local_38 = param_4;
-  if (param_4 == (Allocator *)0x0) {
-    pIVar21 = this;
+  local_38 = scratch;
+  if (scratch == (Allocator *)0x0) {
+    main = this;
     if ((this->m_allocator).m_forward == (Allocator *)0x0) {
       return ERROR_INVALID_PARAM;
     }
   }
   else {
-    pIVar21 = (ImpTomeCollection *)&stack0xffffffffffffffc0;
+    main = (ImpTomeCollection *)&stack0xffffffffffffffc0;
   }
-  bVar11 = allowDefaultAllocator(false);
+  allow = allowDefaultAllocator(false);
   if (this->m_ownsResult != false) {
     pIVar8 = (this->m_result).m_result;
     pAVar9 = (this->m_result).m_allocator;
@@ -59,141 +59,141 @@ Umbra::ImpTomeCollection::build
   (this->m_result).m_extTiles.m_offset = 0;
   (this->m_result).m_allocator = (Allocator *)0x0;
   this->m_ownsResult = false;
-  if (param_2 < 1) {
-    allowDefaultAllocator(bVar11);
+  if (numTomes < 1) {
+    allowDefaultAllocator(allow);
     return SUCCESS;
   }
-  if (param_2 == 1) {
-    if (*param_1 == (ImpTome *)0x0) {
-      allowDefaultAllocator(bVar11);
+  if (numTomes == 1) {
+    if (*tomes == (ImpTome *)0x0) {
+      allowDefaultAllocator(allow);
       return ERROR_INVALID_PARAM;
     }
-    SVar12 = Tome::getStatus((Tome *)*param_1);
-    if (SVar12 == STATUS_CORRUPT) {
-      allowDefaultAllocator(bVar11);
+    SVar11 = Tome::getStatus((Tome *)*tomes);
+    if (SVar11 == STATUS_CORRUPT) {
+      allowDefaultAllocator(allow);
       return ERROR_CORRUPT_TOME;
     }
-    if (SVar12 != STATUS_OK) {
-      allowDefaultAllocator(bVar11);
+    if (SVar11 != STATUS_OK) {
+      allowDefaultAllocator(allow);
       return ERROR_INVALID_PARAM;
     }
-    pIVar8 = *param_1;
-    uVar16 = pIVar8->m_versionMagic & 0xffff;
-    if ((uVar16 < 0x13) || ((pIVar8->m_flags & 4) != 0)) {
+    pIVar8 = *tomes;
+    uVar15 = pIVar8->m_versionMagic & 0xffff;
+    if ((uVar15 < 0x13) || ((pIVar8->m_flags & 4) != 0)) {
       bVar10 = false;
     }
     else {
       bVar10 = true;
     }
-    lVar14 = 0x14;
+    lVar13 = 0x14;
     if (bVar10) {
-      lVar14 = 0x150;
+      lVar13 = 0x150;
     }
-    if ((uVar16 < 0x13) || ((pIVar8->m_flags & 4) != 0)) {
+    if ((uVar15 < 0x13) || ((pIVar8->m_flags & 4) != 0)) {
       bVar10 = false;
     }
     else {
       bVar10 = true;
     }
-    lVar17 = 0x20;
+    lVar16 = 0x20;
     if (bVar10) {
-      lVar17 = 0x15c;
+      lVar16 = 0x15c;
     }
-    fVar1 = (param_3->m_min).v[0];
-    fVar2 = (param_3->m_max).v[0];
+    fVar1 = (aabb->m_min).v[0];
+    fVar2 = (aabb->m_max).v[0];
     if (fVar2 < fVar1) {
 LAB_14299a4bd:
       (this->m_result).m_result = pIVar8;
-      allowDefaultAllocator(bVar11);
+      allowDefaultAllocator(allow);
       return SUCCESS;
     }
-    fVar3 = (param_3->m_min).v[1];
-    fVar4 = (param_3->m_max).v[1];
+    fVar3 = (aabb->m_min).v[1];
+    fVar4 = (aabb->m_max).v[1];
     if (fVar4 < fVar3) goto LAB_14299a4bd;
-    fVar5 = (param_3->m_min).v[2];
-    fVar6 = (param_3->m_max).v[2];
+    fVar5 = (aabb->m_min).v[2];
+    fVar6 = (aabb->m_max).v[2];
     if ((fVar6 < fVar5) ||
-       ((((*(float *)((longlong)(pIVar8->m_treeMin).v + lVar14 + -0x14) <= fVar1 &&
-          (fVar2 <= *(float *)((longlong)(pIVar8->m_treeMin).v + lVar17 + -0x14))) &&
-         (*(float *)((longlong)(pIVar8->m_treeMin).v + lVar14 + -0x10) <= fVar3)) &&
-        (((fVar4 <= *(float *)((longlong)(pIVar8->m_treeMin).v + lVar17 + -0x10) &&
-          (*(float *)((longlong)(&pIVar8->m_treeMin + -1) + lVar14) <= fVar5)) &&
-         (fVar6 <= *(float *)((longlong)(&pIVar8->m_treeMin + -1) + lVar17)))))))
+       ((((*(float *)((longlong)(pIVar8->m_treeMin).v + lVar13 + -0x14) <= fVar1 &&
+          (fVar2 <= *(float *)((longlong)(pIVar8->m_treeMin).v + lVar16 + -0x14))) &&
+         (*(float *)((longlong)(pIVar8->m_treeMin).v + lVar13 + -0x10) <= fVar3)) &&
+        (((fVar4 <= *(float *)((longlong)(pIVar8->m_treeMin).v + lVar16 + -0x10) &&
+          (*(float *)((longlong)(&pIVar8->m_treeMin + -1) + lVar13) <= fVar5)) &&
+         (fVar6 <= *(float *)((longlong)(&pIVar8->m_treeMin + -1) + lVar16)))))))
     goto LAB_14299a4bd;
   }
-  uVar7 = (ushort)(*param_1)->m_versionMagic;
-  for (iVar18 = 1; iVar18 < param_2; iVar18 = iVar18 + 1) {
-    if ((ushort)param_1[iVar18]->m_versionMagic != uVar7) {
-      allowDefaultAllocator(bVar11);
+  uVar7 = (ushort)(*tomes)->m_versionMagic;
+  for (iVar17 = 1; iVar17 < numTomes; iVar17 = iVar17 + 1) {
+    if ((ushort)tomes[iVar17]->m_versionMagic != uVar7) {
+      allowDefaultAllocator(allow);
       return ERROR_MIXED_VERSIONS;
     }
   }
-  pRVar20 = (Result *)0x0;
-  if (((param_5 != (ImpTomeCollection *)0x0) && ((param_5->m_result).m_result != (ImpTome *)0x0)) &&
-     (param_5->m_ownsResult != false)) {
-    pRVar20 = &param_5->m_result;
+  pRVar18 = (Result *)0x0;
+  if (((prevCollection != (ImpTomeCollection *)0x0) &&
+      ((prevCollection->m_result).m_result != (ImpTome *)0x0)) &&
+     (prevCollection->m_ownsResult != false)) {
+    pRVar18 = &prevCollection->m_result;
   }
   this->m_ownsResult = true;
-  pIVar19 = this;
+  resultAlloc = this;
   if ((((this->m_singleBlock).m_bufferSize != 0) &&
-      (pIVar19 = (ImpTomeCollection *)&this->m_singleBlock, param_5 != (ImpTomeCollection *)0x0)) &&
-     ((param_5->m_singleBlock).m_buffer == (this->m_singleBlock).m_buffer)) {
-    allowDefaultAllocator(bVar11);
+      (resultAlloc = (ImpTomeCollection *)&this->m_singleBlock,
+      prevCollection != (ImpTomeCollection *)0x0)) &&
+     ((prevCollection->m_singleBlock).m_buffer == (this->m_singleBlock).m_buffer)) {
+    allowDefaultAllocator(allow);
     return ERROR_INVALID_PARAM;
   }
-  lVar14 = (pIVar21->m_allocator)._padding_;
+  lVar13 = (main->m_allocator)._padding_;
   if (uVar7 < 0x13) {
     this_00 = (RuntimeTomeGeneratorLegacy *)
-              (**(code **)(lVar14 + 8))
-                        (pIVar21,0x288,
+              (**(code **)(lVar13 + 8))
+                        (main,0x288,
                          "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomecollection.cpp:108"
                         );
     if (this_00 == (RuntimeTomeGeneratorLegacy *)0x0) goto LAB_14299a666;
-    pRVar15 = (RuntimeTomeGenerator34 *)
+    pRVar14 = (RuntimeTomeGenerator34 *)
               Legacy::RuntimeTomeGeneratorLegacy::RuntimeTomeGeneratorLegacy
-                        (this_00,(Allocator *)pIVar21,(Allocator *)pIVar19,0,param_1,param_2,param_3
-                        );
+                        (this_00,(Allocator *)main,(Allocator *)resultAlloc,0,tomes,numTomes,aabb);
   }
   else {
-    pRVar15 = (RuntimeTomeGenerator34 *)
-              (**(code **)(lVar14 + 8))
-                        (pIVar21,0x2b8,
+    pRVar14 = (RuntimeTomeGenerator34 *)
+              (**(code **)(lVar13 + 8))
+                        (main,0x2b8,
                          "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomecollection.cpp:103"
                         );
-    if (pRVar15 == (RuntimeTomeGenerator34 *)0x0) goto LAB_14299a666;
-    pRVar15 = RuntimeTomeGenerator34::RuntimeTomeGenerator34
-                        (pRVar15,(Allocator *)pIVar21,(Allocator *)pIVar19,0,param_1,param_2,param_3
-                        );
+    if (pRVar14 == (RuntimeTomeGenerator34 *)0x0) goto LAB_14299a666;
+    pRVar14 = RuntimeTomeGenerator34::RuntimeTomeGenerator34
+                        (pRVar14,(Allocator *)main,(Allocator *)resultAlloc,0,tomes,numTomes,aabb);
   }
-  if (pRVar15 != (RuntimeTomeGenerator34 *)0x0) {
-    EVar13 = (**(code **)(pRVar15->_padding_ + 8))
-                       (pRVar15,&this->m_result,pRVar20,(this->m_singleBlock).m_bufferSize);
-    (**(code **)pRVar15->_padding_)(pRVar15,0);
-    (**(code **)((pIVar21->m_allocator)._padding_ + 0x10))(pIVar21,pRVar15);
-    allowDefaultAllocator(bVar11);
-    return EVar13;
+  if (pRVar14 != (RuntimeTomeGenerator34 *)0x0) {
+    EVar12 = (**(code **)(pRVar14->_padding_ + 8))
+                       (pRVar14,&this->m_result,pRVar18,(this->m_singleBlock).m_bufferSize);
+    (**(code **)pRVar14->_padding_)(pRVar14,0);
+    (**(code **)((main->m_allocator)._padding_ + 0x10))(main,pRVar14);
+    allowDefaultAllocator(allow);
+    return EVar12;
   }
 LAB_14299a666:
-  allowDefaultAllocator(bVar11);
+  allowDefaultAllocator(allow);
   return ERROR_OUT_OF_MEMORY;
 }
 
 
 // 14299A150  computePatchAddr<void_const_>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrapatcher.hpp:70)
 
-uchar * __cdecl Umbra::computePatchAddr<void_const_>(void *param_1,uint param_2)
+uchar * __cdecl Umbra::computePatchAddr<void_const_>(void *base,uint offset)
 
 {
-  return (uchar *)((ulonglong)param_2 + (longlong)param_1);
+  return (uchar *)((ulonglong)offset + (longlong)base);
 }
 
 
 // 14299A160  computePatchAddr<unsigned_char>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrapatcher.hpp:70)
 
-uchar * __cdecl Umbra::computePatchAddr<unsigned_char>(uchar *param_1,uint param_2)
+uchar * __cdecl Umbra::computePatchAddr<unsigned_char>(uchar *base,uint offset)
 
 {
-  return param_1 + param_2;
+  return base + offset;
 }
 
 
@@ -204,7 +204,7 @@ uchar * __cdecl Umbra::computePatchAddr<unsigned_char>(uchar *param_1,uint param
 
 bool __thiscall
 Umbra::PatchReader::init<unsigned_char,void_const_>
-          (PatchReader *this,InputStream *param_1,uchar *param_2,void **param_3,int param_4)
+          (PatchReader *this,InputStream *stream,uchar *output,void **inputs,int nInputs)
 
 {
   uchar *puVar1;
@@ -216,23 +216,23 @@ Umbra::PatchReader::init<unsigned_char,void_const_>
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  iVar2 = (**(code **)((longlong)*param_1 + 8))(param_1,&local_38,0xc);
+  iVar2 = (**(code **)((longlong)*stream + 8))(stream,&local_38,0xc);
   while( true ) {
     if (iVar2 != 0xc) {
       return false;
     }
     if (local_38 == -2) break;
-    if (param_4 <= local_38) {
+    if (nInputs <= local_38) {
       _wassert(L"patch.inputIdx < nInputs",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrapatcher.hpp",
                0x57);
     }
-    puVar1 = param_2;
+    puVar1 = output;
     if (local_38 != -1) {
-      puVar1 = param_3[local_38];
+      puVar1 = inputs[local_38];
     }
-    *(uchar **)(param_2 + local_30) = puVar1 + local_34;
-    iVar2 = (**(code **)((longlong)*param_1 + 8))(param_1,&local_38,0xc);
+    *(uchar **)(output + local_30) = puVar1 + local_34;
+    iVar2 = (**(code **)((longlong)*stream + 8))(stream,&local_38,0xc);
   }
   return true;
 }
@@ -272,23 +272,23 @@ undefined * `Umbra::ImpTomeCollection::build'::__l1::catch_25(undefined8 param_1
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ErrorCode __thiscall
-Umbra::ImpTomeCollection::serialize(ImpTomeCollection *this,OutputStream *param_1)
+Umbra::ImpTomeCollection::serialize(ImpTomeCollection *this,OutputStream *stream)
 
 {
-  int iVar1;
-  ImpTome *pIVar2;
-  ImpTome *pIVar3;
-  void *pvVar4;
-  bool bVar5;
-  ErrorCode EVar6;
-  int iVar7;
-  uint uVar8;
-  ulong64 uVar9;
-  TomeContext *pTVar10;
-  int *piVar11;
-  int *piVar12;
-  int *piVar13;
-  int *piVar14;
+  int i;
+  ImpTome *output;
+  ImpTome *input;
+  void *patchValueAddr;
+  bool bVar1;
+  ErrorCode EVar2;
+  int iVar3;
+  uint uVar4;
+  ulong64 uVar5;
+  TomeContext *pTVar6;
+  int *piVar7;
+  int *piVar8;
+  int *piVar9;
+  int *piVar10;
   undefined1 auStackY_c8 [32];
   PatchWriter local_90;
   ImpTome *local_78;
@@ -302,118 +302,117 @@ Umbra::ImpTomeCollection::serialize(ImpTomeCollection *this,OutputStream *param_
   
   local_70 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pIVar2 = (this->m_result).m_result;
-  if (pIVar2 == (ImpTome *)0x0) {
-    EVar6 = ERROR_UNBUILT;
+  output = (this->m_result).m_result;
+  if (output == (ImpTome *)0x0) {
+    EVar2 = ERROR_UNBUILT;
   }
   else {
-    piVar14 = (int *)0x0;
+    piVar10 = (int *)0x0;
     local_5c = 0;
-    EVar6 = SUCCESS;
+    EVar2 = SUCCESS;
     local_54 = local_54 & 0xffffffff00000000;
     local_68 = 0xe7000001;
-    local_60 = pIVar2->m_size;
+    local_60 = output->m_size;
     if (this->m_ownsResult == false) {
       local_64 = 0x20;
       local_5c = 0;
       local_54 = 0;
-      iVar7 = (**(code **)((longlong)*param_1 + 8))(param_1,&local_68,0x20);
-      if (iVar7 != 0x20) {
-        EVar6 = ERROR_IO;
+      iVar3 = (**(code **)((longlong)*stream + 8))(stream,&local_68,0x20);
+      if (iVar3 != 0x20) {
+        EVar2 = ERROR_IO;
       }
     }
     else {
-      uVar9 = PatchWriter::computeSize
-                        (((pIVar2->m_tileTree).m_nodeCount_mapWidth >> 5) +
+      uVar5 = PatchWriter::computeSize
+                        (((output->m_tileTree).m_nodeCount_mapWidth >> 5) +
                          (this->m_result).m_numContexts);
-      local_64 = (int)uVar9 + 0x20 + local_60;
+      local_64 = (int)uVar5 + 0x20 + local_60;
       local_54._0_4_ = (this->m_result).m_contexts;
       local_54._4_4_ = (this->m_result).m_numContexts;
       local_5c = CONCAT44((this->m_result).m_extTiles.m_offset,0x20);
-      iVar7 = (**(code **)((longlong)*param_1 + 8))(param_1,&local_68,0x20);
-      if ((iVar7 == 0x20) &&
-         (uVar8 = (**(code **)((longlong)*param_1 + 8))(param_1,pIVar2,local_60), uVar8 == local_60)
-         ) {
+      iVar3 = (**(code **)((longlong)*stream + 8))(stream,&local_68,0x20);
+      if ((iVar3 == 0x20) &&
+         (uVar4 = (**(code **)((longlong)*stream + 8))(stream,output,local_60), uVar4 == local_60))
+      {
         PatchWriter::PatchWriter(&local_90);
-        PatchWriter::init(&local_90,param_1,(uchar *)pIVar2);
-        piVar12 = piVar14;
+        PatchWriter::init(&local_90,stream,(uchar *)output);
+        piVar8 = piVar10;
         if (0 < (this->m_result).m_numContexts) {
           do {
-            iVar7 = (int)piVar12;
-            pTVar10 = getTomeContext(this,iVar7);
-            pIVar3 = (pTVar10->m_tome).p.ptr;
-            bVar5 = PatchWriter::patch(&local_90,pIVar3,iVar7,pIVar3,pTVar10);
-            if (!bVar5) goto LAB_14299b0c0;
-            piVar12 = (int *)(ulonglong)(iVar7 + 1U);
-          } while ((int)(iVar7 + 1U) < (this->m_result).m_numContexts);
+            iVar3 = (int)piVar8;
+            pTVar6 = getTomeContext(this,iVar3);
+            input = (pTVar6->m_tome).p.ptr;
+            bVar1 = PatchWriter::patch(&local_90,input,iVar3,input,pTVar6);
+            if (!bVar1) goto LAB_14299b0c0;
+            piVar8 = (int *)(ulonglong)(iVar3 + 1U);
+          } while ((int)(iVar3 + 1U) < (this->m_result).m_numContexts);
         }
-        uVar8 = (pIVar2->m_tiles).m_offset;
-        piVar12 = piVar14;
-        if (uVar8 != 0) {
-          piVar12 = (int *)((longlong)(pIVar2->m_treeMin).v + ((ulonglong)uVar8 - 0x14));
+        uVar4 = (output->m_tiles).m_offset;
+        piVar8 = piVar10;
+        if (uVar4 != 0) {
+          piVar8 = (int *)((longlong)(output->m_treeMin).v + ((ulonglong)uVar4 - 0x14));
         }
-        piVar11 = piVar14;
-        piVar13 = piVar12;
-        if (((pIVar2->m_tileTree).m_nodeCount_mapWidth & 0xffffffe0) != 0) {
+        piVar7 = piVar10;
+        piVar9 = piVar8;
+        if (((output->m_tileTree).m_nodeCount_mapWidth & 0xffffffe0) != 0) {
           do {
-            pvVar4 = *(void **)piVar13;
-            uVar8 = (this->m_result).m_extTiles.m_offset;
-            iVar7 = (int)piVar11;
-            piVar11 = piVar14;
-            if (uVar8 != 0) {
-              uVar8 = iVar7 * 0x20 + uVar8;
+            patchValueAddr = *(void **)piVar9;
+            uVar4 = (this->m_result).m_extTiles.m_offset;
+            iVar3 = (int)piVar7;
+            piVar7 = piVar10;
+            if (uVar4 != 0) {
+              uVar4 = iVar3 * 0x20 + uVar4;
               local_78 = (this->m_result).m_result;
-              if (uVar8 == 0) {
+              if (uVar4 == 0) {
                 _wassert(L"m_offset",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x13c);
               }
-              piVar11 = (int *)((longlong)(local_78->m_treeMin).v + ((ulonglong)uVar8 - 0x14));
+              piVar7 = (int *)((longlong)(local_78->m_treeMin).v + ((ulonglong)uVar4 - 0x14));
             }
-            if (pvVar4 != (void *)0x0) {
-              if ((*(byte *)((longlong)pvVar4 + 0x2c) & 2) == 0) {
-                iVar1 = *piVar11;
-                if (iVar1 == -1) goto LAB_14299b09a;
-                pTVar10 = getTomeContext(this,iVar1);
-                bVar5 = PatchWriter::patch(&local_90,(pTVar10->m_tome).p.ptr,iVar1,pvVar4,
-                                           piVar12 + (longlong)iVar7 * 2);
+            if (patchValueAddr != (void *)0x0) {
+              if ((*(byte *)((longlong)patchValueAddr + 0x2c) & 2) == 0) {
+                i = *piVar7;
+                if (i == -1) goto LAB_14299b09a;
+                pTVar6 = getTomeContext(this,i);
+                bVar1 = PatchWriter::patch(&local_90,(pTVar6->m_tome).p.ptr,i,patchValueAddr,
+                                           piVar8 + (longlong)iVar3 * 2);
               }
               else {
-                bVar5 = PatchWriter::patch(&local_90,pvVar4,piVar12 + (longlong)iVar7 * 2);
+                bVar1 = PatchWriter::patch(&local_90,patchValueAddr,piVar8 + (longlong)iVar3 * 2);
               }
-              if (bVar5 == false) goto LAB_14299b0c0;
+              if (bVar1 == false) goto LAB_14299b0c0;
             }
 LAB_14299b09a:
-            piVar11 = (int *)(ulonglong)(iVar7 + 1U);
-            piVar13 = piVar13 + 2;
-          } while ((int)(iVar7 + 1U) < (int)((pIVar2->m_tileTree).m_nodeCount_mapWidth >> 5));
+            piVar7 = (int *)(ulonglong)(iVar3 + 1U);
+            piVar9 = piVar9 + 2;
+          } while ((int)(iVar3 + 1U) < (int)((output->m_tileTree).m_nodeCount_mapWidth >> 5));
         }
-        bVar5 = PatchWriter::finish(&local_90);
-        if (!bVar5) {
+        bVar1 = PatchWriter::finish(&local_90);
+        if (!bVar1) {
 LAB_14299b0c0:
-          EVar6 = ERROR_IO;
+          EVar2 = ERROR_IO;
         }
         PatchWriter::~PatchWriter(&local_90);
       }
       else {
-        EVar6 = ERROR_IO;
+        EVar2 = ERROR_IO;
       }
     }
   }
-  return EVar6;
+  return EVar2;
 }
 
 
 // 14299ADC0  getTomeContext  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbratomecollection.hpp:146)
 
-TomeContext * __thiscall
-Umbra::ImpTomeCollection::getTomeContext(ImpTomeCollection *this,int param_1)
+TomeContext * __thiscall Umbra::ImpTomeCollection::getTomeContext(ImpTomeCollection *this,int i)
 
 {
   ImpTome *pIVar1;
   uint uVar2;
   
-  if ((param_1 < 0) || ((this->m_result).m_numContexts <= param_1)) {
+  if ((i < 0) || ((this->m_result).m_numContexts <= i)) {
     _wassert(L"i >= 0 && i < m_result.m_numContexts",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomecollection.hpp"
              ,0x93);
@@ -426,7 +425,7 @@ Umbra::ImpTomeCollection::getTomeContext(ImpTomeCollection *this,int param_1)
     uVar2 = (this->m_result).m_contexts.m_offset;
   }
   pIVar1 = (this->m_result).m_result;
-  uVar2 = param_1 * 0x20 + uVar2;
+  uVar2 = i * 0x20 + uVar2;
   if (uVar2 == 0) {
     _wassert(L"m_offset",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
@@ -469,20 +468,19 @@ void __thiscall Umbra::ImpTomeCollection::clear(ImpTomeCollection *this)
 
 ErrorCode __thiscall
 Umbra::ImpTomeCollection::deserialize
-          (ImpTomeCollection *this,InputStream *param_1,ImpTome **param_2,int param_3,
-          Allocator *param_4)
+          (ImpTomeCollection *this,InputStream *stream,ImpTome **tomes,int N,Allocator *scratch)
 
 {
   Allocator *pAVar1;
   ImpTome **ppIVar2;
-  bool bVar3;
-  int iVar4;
-  ErrorCode EVar5;
-  Status SVar6;
-  longlong lVar7;
-  ImpTome *pIVar8;
-  uint uVar9;
-  ImpTome *pIVar10;
+  bool allow;
+  int iVar3;
+  ErrorCode EVar4;
+  Status SVar5;
+  longlong lVar6;
+  ImpTome *pIVar7;
+  uint uVar8;
+  ImpTome *pIVar9;
   undefined1 auStack_b8 [32];
   undefined1 local_98;
   PatchReader local_97 [7];
@@ -501,16 +499,16 @@ Umbra::ImpTomeCollection::deserialize
   
   local_78 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_b8;
-  local_70 = param_2;
+  local_70 = tomes;
   if (this->m_ownsResult != false) {
-    pIVar10 = (this->m_result).m_result;
+    pIVar9 = (this->m_result).m_result;
     pAVar1 = (this->m_result).m_allocator;
-    if (pIVar10 != (ImpTome *)0x0) {
+    if (pIVar9 != (ImpTome *)0x0) {
       (**(code **)((longlong)*pAVar1 + 0x10))
-                (pAVar1,(longlong)pIVar10 - (ulonglong)(uint)pIVar10[-1].m_pad[0]);
+                (pAVar1,(longlong)pIVar9 - (ulonglong)(uint)pIVar9[-1].m_pad[0]);
     }
   }
-  pIVar10 = (ImpTome *)0x0;
+  pIVar9 = (ImpTome *)0x0;
   (this->m_result).m_contexts = 0;
   (this->m_result).m_numContexts = 0;
   (this->m_result).m_result = (ImpTome *)0x0;
@@ -518,63 +516,63 @@ Umbra::ImpTomeCollection::deserialize
   (this->m_result).m_allocator = (Allocator *)0x0;
   this->m_ownsResult = false;
   local_90 = &___7UserCallbackAllocator_Umbra__6B_;
-  local_88 = param_4;
-  bVar3 = allowDefaultAllocator(false);
+  local_88 = scratch;
+  allow = allowDefaultAllocator(false);
   local_54 = 0;
   local_4c = 0;
-  uVar9 = 0x20;
-  local_98 = bVar3;
-  iVar4 = (**(code **)((longlong)*param_1 + 8))(param_1,local_60,0x20);
-  if (iVar4 == 0x20) {
+  uVar8 = 0x20;
+  local_98 = allow;
+  iVar3 = (**(code **)((longlong)*stream + 8))(stream,local_60,0x20);
+  if (iVar3 == 0x20) {
     if ((local_60[0] & 0xffff0000) == 0xe7000000) {
       if ((local_60[0] & 0xffff) == 0) {
-        allowDefaultAllocator(bVar3);
-        EVar5 = ERROR_OLDER_VERSION;
+        allowDefaultAllocator(allow);
+        EVar4 = ERROR_OLDER_VERSION;
       }
       else if ((local_60[0] & 0xffff) < 2) {
-        pIVar8 = pIVar10;
-        if (((local_48 == 0) && (param_3 == 1)) || (local_48 == param_3)) {
-          while (iVar4 = (int)pIVar8, iVar4 < param_3) {
-            if (local_70[iVar4] == (ImpTome *)0x0) {
-              allowDefaultAllocator(bVar3);
+        pIVar7 = pIVar9;
+        if (((local_48 == 0) && (N == 1)) || (local_48 == N)) {
+          while (iVar3 = (int)pIVar7, iVar3 < N) {
+            if (local_70[iVar3] == (ImpTome *)0x0) {
+              allowDefaultAllocator(allow);
               return ERROR_INVALID_INPUT_TOMES;
             }
-            SVar6 = Tome::getStatus((Tome *)local_70[iVar4]);
-            if (SVar6 == STATUS_CORRUPT) {
-              allowDefaultAllocator(bVar3);
+            SVar5 = Tome::getStatus((Tome *)local_70[iVar3]);
+            if (SVar5 == STATUS_CORRUPT) {
+              allowDefaultAllocator(allow);
               return ERROR_CORRUPT_TOME;
             }
-            if (SVar6 != STATUS_OK) {
-              allowDefaultAllocator(bVar3);
+            if (SVar5 != STATUS_OK) {
+              allowDefaultAllocator(allow);
               return ERROR_INVALID_INPUT_TOMES;
             }
-            pIVar8 = (ImpTome *)(ulonglong)(iVar4 + 1);
+            pIVar7 = (ImpTome *)(ulonglong)(iVar3 + 1);
           }
           if (local_48 == 0) {
             (this->m_result).m_result = *local_70;
             this->m_ownsResult = false;
-            allowDefaultAllocator(bVar3);
-            EVar5 = SUCCESS;
+            allowDefaultAllocator(allow);
+            EVar4 = SUCCESS;
           }
           else {
             this->m_ownsResult = true;
             (this->m_result).m_allocator = (Allocator *)this;
-            lVar7 = (**(code **)((this->m_allocator)._padding_ + 8))
+            lVar6 = (**(code **)((this->m_allocator)._padding_ + 8))
                               (this,(ulonglong)local_58 + 0x14,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomecollection.cpp:279"
                               );
-            if (lVar7 != 0) {
-              pIVar10 = (ImpTome *)(lVar7 + 0x13U & 0xfffffffffffffff0);
-              pIVar10[-1].m_pad[0] = ((uint)(lVar7 + 0x13U) & 0xfffffff0) - (int)lVar7;
+            if (lVar6 != 0) {
+              pIVar9 = (ImpTome *)(lVar6 + 0x13U & 0xfffffffffffffff0);
+              pIVar9[-1].m_pad[0] = ((uint)(lVar6 + 0x13U) & 0xfffffff0) - (int)lVar6;
             }
-            (this->m_result).m_result = pIVar10;
+            (this->m_result).m_result = pIVar9;
             (this->m_result).m_numContexts = local_48;
             (this->m_result).m_contexts.m_offset = local_4c;
             (this->m_result).m_extTiles.m_offset = local_54._4_4_;
-            if (pIVar10 == (ImpTome *)0x0) {
+            if (pIVar9 == (ImpTome *)0x0) {
               clear(this);
-              allowDefaultAllocator(bVar3);
-              EVar5 = ERROR_OUT_OF_MEMORY;
+              allowDefaultAllocator(allow);
+              EVar4 = ERROR_OUT_OF_MEMORY;
             }
             else {
               if ((local_54 & 3) != 0) {
@@ -583,84 +581,83 @@ Umbra::ImpTomeCollection::deserialize
                          ,0x122);
               }
               while( true ) {
-                if ((uint)local_54 <= uVar9) break;
-                (**(code **)((longlong)*param_1 + 8))(param_1,local_80,4);
-                uVar9 = uVar9 + 4;
+                if ((uint)local_54 <= uVar8) break;
+                (**(code **)((longlong)*stream + 8))(stream,local_80,4);
+                uVar8 = uVar8 + 4;
               }
-              iVar4 = (**(code **)((longlong)*param_1 + 8))
-                                (param_1,(this->m_result).m_result,local_58);
-              if (iVar4 == 0) {
+              iVar3 = (**(code **)((longlong)*stream + 8))
+                                (stream,(this->m_result).m_result,local_58);
+              if (iVar3 == 0) {
                 clear(this);
-                pIVar10 = (this->m_result).m_result;
-                if (pIVar10 != (ImpTome *)0x0) {
+                pIVar9 = (this->m_result).m_result;
+                if (pIVar9 != (ImpTome *)0x0) {
                   (**(code **)((this->m_allocator)._padding_ + 0x10))
-                            (this,(longlong)pIVar10 - (ulonglong)(uint)pIVar10[-1].m_pad[0]);
+                            (this,(longlong)pIVar9 - (ulonglong)(uint)pIVar9[-1].m_pad[0]);
                 }
-                allowDefaultAllocator(bVar3);
-                EVar5 = ERROR_IO;
+                allowDefaultAllocator(allow);
+                EVar4 = ERROR_IO;
               }
               else {
                 PatchReader::PatchReader(local_97);
                 ppIVar2 = local_70;
-                pIVar10 = (this->m_result).m_result;
-                while (iVar4 = (**(code **)((longlong)*param_1 + 8))(param_1,&local_70,0xc),
-                      iVar4 == 0xc) {
+                pIVar9 = (this->m_result).m_result;
+                while (iVar3 = (**(code **)((longlong)*stream + 8))(stream,&local_70,0xc),
+                      iVar3 == 0xc) {
                   if ((int)local_70 == -2) {
-                    allowDefaultAllocator(bVar3);
+                    allowDefaultAllocator(allow);
                     return SUCCESS;
                   }
-                  if (param_3 <= (int)local_70) {
+                  if (N <= (int)local_70) {
                     _wassert(L"patch.inputIdx < nInputs",
                              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrapatcher.hpp"
                              ,0x57);
                   }
                   if ((int)local_70 == -1) {
-                    *(ulonglong *)((longlong)(pIVar10->m_treeMin).v + ((ulonglong)local_68 - 0x14))
-                         = (longlong)(pIVar10->m_treeMin).v + (((ulonglong)local_70 >> 0x20) - 0x14)
-                    ;
+                    *(ulonglong *)((longlong)(pIVar9->m_treeMin).v + ((ulonglong)local_68 - 0x14)) =
+                         (longlong)(pIVar9->m_treeMin).v + (((ulonglong)local_70 >> 0x20) - 0x14);
                   }
                   else {
-                    *(ulonglong *)((longlong)(pIVar10->m_treeMin).v + ((ulonglong)local_68 - 0x14))
-                         = (longlong)(ppIVar2[(int)local_70]->m_treeMin).v +
-                           (((ulonglong)local_70 >> 0x20) - 0x14);
+                    *(ulonglong *)((longlong)(pIVar9->m_treeMin).v + ((ulonglong)local_68 - 0x14)) =
+                         (longlong)(ppIVar2[(int)local_70]->m_treeMin).v +
+                         (((ulonglong)local_70 >> 0x20) - 0x14);
                   }
                 }
                 clear(this);
-                pIVar10 = (this->m_result).m_result;
-                if (pIVar10 != (ImpTome *)0x0) {
+                pIVar9 = (this->m_result).m_result;
+                if (pIVar9 != (ImpTome *)0x0) {
                   (**(code **)((this->m_allocator)._padding_ + 0x10))
-                            (this,(longlong)pIVar10 - (ulonglong)(uint)pIVar10[-1].m_pad[0]);
+                            (this,(longlong)pIVar9 - (ulonglong)(uint)pIVar9[-1].m_pad[0]);
                 }
-                allowDefaultAllocator(bVar3);
-                EVar5 = ERROR_IO;
+                allowDefaultAllocator(allow);
+                EVar4 = ERROR_IO;
               }
             }
           }
         }
         else {
-          allowDefaultAllocator(bVar3);
-          EVar5 = ERROR_INVALID_INPUT_TOMES;
+          allowDefaultAllocator(allow);
+          EVar4 = ERROR_INVALID_INPUT_TOMES;
         }
       }
       else {
-        allowDefaultAllocator(bVar3);
-        EVar5 = ERROR_NEWER_VERSION;
+        allowDefaultAllocator(allow);
+        EVar4 = ERROR_NEWER_VERSION;
       }
     }
     else if (((local_60[0] & 0xff00) << 8 | local_60[0] << 0x18) == 0xe7000000) {
-      allowDefaultAllocator(bVar3);
-      EVar5 = ERROR_BAD_ENDIAN;
+      allowDefaultAllocator(allow);
+      EVar4 = ERROR_BAD_ENDIAN;
     }
     else {
-      allowDefaultAllocator(bVar3);
-      EVar5 = ERROR_CORRUPTED;
+      allowDefaultAllocator(allow);
+      EVar4 = ERROR_CORRUPTED;
     }
   }
   else {
-    allowDefaultAllocator(bVar3);
-    EVar5 = ERROR_IO;
+    allowDefaultAllocator(allow);
+    EVar4 = ERROR_IO;
   }
-  return EVar5;
+  return EVar4;
 }
 
 

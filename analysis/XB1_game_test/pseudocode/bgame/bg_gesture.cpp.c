@@ -18,25 +18,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 BG_Gesture_GetMainAnimations
-          (Gesture *param_1,XAnimParts **param_2,XAnimParts **param_3,XAnimParts **param_4)
+          (Gesture *gesture,XAnimParts **mainAnimation,XAnimParts **inAnimation,
+          XAnimParts **outAnimation)
 
 {
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x31,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  *param_2 = *param_1->anims;
-  *param_3 = param_1->anims[10];
-  *param_4 = param_1->anims[0xb];
-  if (*param_2 == (XAnimParts *)0x0) {
-    *param_2 = param_1->anims[5];
+  *mainAnimation = *gesture->anims;
+  *inAnimation = gesture->anims[10];
+  *outAnimation = gesture->anims[0xb];
+  if (*mainAnimation == (XAnimParts *)0x0) {
+    *mainAnimation = gesture->anims[5];
   }
-  if (*param_3 == (XAnimParts *)0x0) {
-    *param_3 = param_1->anims[0xc];
+  if (*inAnimation == (XAnimParts *)0x0) {
+    *inAnimation = gesture->anims[0xc];
   }
-  if (*param_4 == (XAnimParts *)0x0) {
-    *param_4 = param_1->anims[0xd];
+  if (*outAnimation == (XAnimParts *)0x0) {
+    *outAnimation = gesture->anims[0xd];
   }
   return;
 }
@@ -46,31 +47,32 @@ BG_Gesture_GetMainAnimations
 
 void __cdecl
 BG_Gesture_GetBlendFromNotetrack
-          (Gesture *param_1,XAnimParts *param_2,scr_string_t param_3,float param_4,float *param_5)
+          (Gesture *gesture,XAnimParts *mainAnimation,scr_string_t notetrack,float defaultBlend,
+          float *outBlend)
 
 {
   XAnimNotifyInfo *pXVar1;
   int iVar2;
   
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_2 != (XAnimParts *)0x0) {
-    *param_5 = param_4;
-    pXVar1 = param_2->notify;
+  if (mainAnimation != (XAnimParts *)0x0) {
+    *outBlend = defaultBlend;
+    pXVar1 = mainAnimation->notify;
     if (pXVar1 != (XAnimNotifyInfo *)0x0) {
       iVar2 = 0;
-      if (param_2->notifyCount != 0) {
+      if (mainAnimation->notifyCount != 0) {
         do {
-          if (pXVar1->name == param_3) {
-            *param_5 = pXVar1->time;
+          if (pXVar1->name == notetrack) {
+            *outBlend = pXVar1->time;
             return;
           }
           iVar2 = iVar2 + 1;
           pXVar1 = pXVar1 + 1;
-        } while (iVar2 < (int)(uint)param_2->notifyCount);
+        } while (iVar2 < (int)(uint)mainAnimation->notifyCount);
       }
     }
     return;
@@ -85,35 +87,35 @@ BG_Gesture_GetBlendFromNotetrack
 
 bool __cdecl
 BG_Gesture_GetNotetrackTime
-          (Gesture *param_1,XAnimParts *param_2,scr_string_t param_3,float *param_4)
+          (Gesture *gesture,XAnimParts *mainAnimation,scr_string_t notetrack,float *outTime)
 
 {
   XAnimNotifyInfo *pXVar1;
   int iVar2;
   
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x66,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_2 != (XAnimParts *)0x0) {
-    if (param_4 == (float *)0x0) {
+  if (mainAnimation != (XAnimParts *)0x0) {
+    if (outTime == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x68,
                          ASSERT_TYPE_ASSERT,"(outTime)","%s");
     }
-    pXVar1 = param_2->notify;
+    pXVar1 = mainAnimation->notify;
     if (pXVar1 != (XAnimNotifyInfo *)0x0) {
       iVar2 = 0;
-      if (param_2->notifyCount != 0) {
+      if (mainAnimation->notifyCount != 0) {
         do {
-          if (pXVar1->name == param_3) {
-            *param_4 = pXVar1->time;
+          if (pXVar1->name == notetrack) {
+            *outTime = pXVar1->time;
             return true;
           }
           iVar2 = iVar2 + 1;
           pXVar1 = pXVar1 + 1;
-        } while (iVar2 < (int)(uint)param_2->notifyCount);
+        } while (iVar2 < (int)(uint)mainAnimation->notifyCount);
       }
     }
     return false;
@@ -131,7 +133,8 @@ BG_Gesture_GetNotetrackTime
 
 void __cdecl
 BG_Gesture_GetNotetrackTimes
-          (Gesture *param_1,scr_string_t param_2,int param_3,float *param_4,int *param_5)
+          (Gesture *gesture,scr_string_t notetrack,int maxNotetracks,float *outTimes,
+          int *outNumNotetracks)
 
 {
   GestureAnimationSettings *pGVar1;
@@ -153,37 +156,37 @@ BG_Gesture_GetNotetrackTimes
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (outTimes == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(outTimes)","%s");
   }
-  if (param_5 == (int *)0x0) {
+  if (outNumNotetracks == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(outNumNotetracks)","%s");
   }
-  if (param_3 < 1) {
+  if (maxNotetracks < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(maxNotetracks > 0)","%s");
   }
-  BG_Gesture_GetMainAnimations(param_1,&local_d8,&local_e0,&local_d0);
+  BG_Gesture_GetMainAnimations(gesture,&local_d8,&local_e0,&local_d0);
   if (local_d8 == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(animations[GESTURE_SECTION_LOOP])","%s");
   }
-  memset(param_4,0,(longlong)param_3 << 2);
+  memset(outTimes,0,(longlong)maxNotetracks << 2);
   fVar12 = 1.0;
   fVar10 = 0.001;
   ppXVar5 = &local_e0;
-  *param_5 = 0;
+  *outNumNotetracks = 0;
   uVar6 = 0;
   fVar11 = 0.0;
   do {
@@ -192,7 +195,7 @@ BG_Gesture_GetNotetrackTimes
         (pXVar7 = pXVar2->notify, pXVar7 != (XAnimNotifyInfo *)0x0)) &&
        (iVar8 = 0, pXVar2->notifyCount != '\0')) {
       do {
-        if (pXVar7->name == param_2) {
+        if (pXVar7->name == notetrack) {
           fVar9 = pXVar7->time;
           if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -201,7 +204,7 @@ BG_Gesture_GetNotetrackTimes
                                "(unsigned)( section ) < (unsigned)( GESTURE_SECTION_NUM )",
                                "section doesn\'t index GESTURE_SECTION_NUM\n\t%i not in [0, %i)");
           }
-          if (param_1 == (Gesture *)0x0) {
+          if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x83,
                                ASSERT_TYPE_ASSERT,"(gesture)","%s");
@@ -212,12 +215,12 @@ BG_Gesture_GetNotetrackTimes
                                ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( time ) && ( time ) <= ( 1.0f )",
                                "time not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
           }
-          if (param_1 == (Gesture *)0x0) {
+          if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0xe5,
                                ASSERT_TYPE_ASSERT,"(gesture)","%s");
           }
-          uVar4 = BG_Gesture_GetIndexFromGesture(param_1);
+          uVar4 = BG_Gesture_GetIndexFromGesture(gesture);
           if (uVar4 == 0x100) {
 LAB_1402b5103:
                     /* WARNING: Subroutine does not return */
@@ -252,9 +255,9 @@ LAB_1402b5103:
                              pGVar1->mainAnimLength) * fVar10) / fVar3;
             }
           }
-          param_4[*param_5] = fVar9;
-          *param_5 = *param_5 + 1;
-          if (param_3 <= *param_5) break;
+          outTimes[*outNumNotetracks] = fVar9;
+          *outNumNotetracks = *outNumNotetracks + 1;
+          if (maxNotetracks <= *outNumNotetracks) break;
         }
         iVar8 = iVar8 + 1;
         pXVar7 = pXVar7 + 1;
@@ -271,17 +274,17 @@ LAB_1402b5103:
 
 // 1402B3440  BG_Gesture_GetAnimationSettings  (bgame/bg_gesture.cpp:228)
 
-GestureAnimationSettings * __cdecl BG_Gesture_GetAnimationSettings(Gesture *param_1)
+GestureAnimationSettings * __cdecl BG_Gesture_GetAnimationSettings(Gesture *gesture)
 
 {
   uint uVar1;
   
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  uVar1 = BG_Gesture_GetIndexFromGesture(param_1);
+  uVar1 = BG_Gesture_GetIndexFromGesture(gesture);
   if (uVar1 == 0x100) {
     return (GestureAnimationSettings *)0x0;
   }
@@ -291,7 +294,7 @@ GestureAnimationSettings * __cdecl BG_Gesture_GetAnimationSettings(Gesture *para
 
 // 1402B3140  BG_Gesture_CheckXAnimReference  (bgame/bg_gesture.cpp:242)
 
-bool __cdecl BG_Gesture_CheckXAnimReference(Gesture *param_1,XAnimParts *param_2,int param_3)
+bool __cdecl BG_Gesture_CheckXAnimReference(Gesture *gesture,XAnimParts *anim,int length)
 
 {
   char *pcVar1;
@@ -299,16 +302,16 @@ bool __cdecl BG_Gesture_CheckXAnimReference(Gesture *param_1,XAnimParts *param_2
   char *pcVar3;
   longlong lVar4;
   
-  if ((param_2 != (XAnimParts *)0x0) && (param_3 == 0)) {
+  if ((anim != (XAnimParts *)0x0) && (length == 0)) {
     pcVar3 = "void";
-    if (param_1->name == (char *)0x0) {
+    if (gesture->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
     lVar4 = 0x7fffffff;
     do {
-      pcVar1 = pcVar3 + (longlong)(param_1->name + -0x143cb7b0c);
+      pcVar1 = pcVar3 + (longlong)(gesture->name + -0x143cb7b0c);
       cVar2 = *pcVar3;
       pcVar3 = pcVar3 + 1;
       if (lVar4 == 0) {
@@ -330,7 +333,7 @@ bool __cdecl BG_Gesture_CheckXAnimReference(Gesture *param_1,XAnimParts *param_2
 // 1402B79A0  BG_Gesture_SetAnimationSettings  (bgame/bg_gesture.cpp:256)
 // global scr_const 14c9b4a7c HighGlobal scr_string_t (4)
 
-void __cdecl BG_Gesture_SetAnimationSettings(Gesture *param_1)
+void __cdecl BG_Gesture_SetAnimationSettings(Gesture *gesture)
 
 {
   XAnimParts **ppXVar1;
@@ -340,58 +343,58 @@ void __cdecl BG_Gesture_SetAnimationSettings(Gesture *param_1)
   XAnimParts *pXVar5;
   int iVar6;
   int iVar7;
-  XAnimParts *pXVar8;
-  XAnimParts *pXVar9;
+  XAnimParts *anim;
+  XAnimParts *anim_00;
+  float fVar8;
+  float fVar9;
   float fVar10;
+  float max;
   float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
   float local_res8 [2];
   float local_res10 [2];
   int local_res18;
   int local_res20;
   
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  pGVar4 = BG_Gesture_GetAnimationSettings(param_1);
+  pGVar4 = BG_Gesture_GetAnimationSettings(gesture);
   if (pGVar4 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x104,
                        ASSERT_TYPE_ASSERT,"(animationSettings)","%s");
   }
-  if (GESTURE_TYPE_IK_TARGET < param_1->type) {
+  if (GESTURE_TYPE_IK_TARGET < gesture->type) {
     return;
   }
-  ppXVar1 = param_1->anims;
+  ppXVar1 = gesture->anims;
   pXVar5 = ppXVar1[0xb];
-  pXVar8 = ppXVar1[10];
-  pXVar9 = *ppXVar1;
-  if (pXVar9 == (XAnimParts *)0x0) {
-    pXVar9 = ppXVar1[5];
+  anim = ppXVar1[10];
+  anim_00 = *ppXVar1;
+  if (anim_00 == (XAnimParts *)0x0) {
+    anim_00 = ppXVar1[5];
   }
-  if (pXVar8 == (XAnimParts *)0x0) {
-    pXVar8 = ppXVar1[0xc];
+  if (anim == (XAnimParts *)0x0) {
+    anim = ppXVar1[0xc];
   }
   if (pXVar5 == (XAnimParts *)0x0) {
     pXVar5 = ppXVar1[0xd];
   }
   iVar6 = 0;
-  if (pXVar9 == (XAnimParts *)0x0) {
+  if (anim_00 == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x11a,
                        ASSERT_TYPE_ASSERT,"(mainAnimation)","%s");
   }
-  local_res18 = (int)(((float)pXVar9->numframes / pXVar9->framerate) * 1000.0);
-  if (pXVar8 == (XAnimParts *)0x0) {
+  local_res18 = (int)(((float)anim_00->numframes / anim_00->framerate) * 1000.0);
+  if (anim == (XAnimParts *)0x0) {
     local_res10[0] = 0.0;
   }
   else {
-    local_res10[0] = (float)(int)(((float)pXVar8->numframes / pXVar8->framerate) * 1000.0);
+    local_res10[0] = (float)(int)(((float)anim->numframes / anim->framerate) * 1000.0);
   }
   if (pXVar5 == (XAnimParts *)0x0) {
     iVar7 = 0;
@@ -400,11 +403,11 @@ void __cdecl BG_Gesture_SetAnimationSettings(Gesture *param_1)
     iVar7 = (int)(((float)pXVar5->numframes / pXVar5->framerate) * 1000.0);
   }
   local_res20 = iVar7 + (int)local_res10[0] + local_res18;
-  bVar2 = BG_Gesture_CheckXAnimReference(param_1,pXVar9,local_res18);
-  bVar3 = BG_Gesture_CheckXAnimReference(param_1,pXVar8,(int)local_res10[0]);
+  bVar2 = BG_Gesture_CheckXAnimReference(gesture,anim_00,local_res18);
+  bVar3 = BG_Gesture_CheckXAnimReference(gesture,anim,(int)local_res10[0]);
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,bVar3);
-  bVar3 = BG_Gesture_CheckXAnimReference(param_1,pXVar5,iVar7);
-  fVar10 = local_res10[0];
+  bVar3 = BG_Gesture_CheckXAnimReference(gesture,pXVar5,iVar7);
+  fVar8 = local_res10[0];
   if (!bVar2) {
     return;
   }
@@ -418,26 +421,27 @@ void __cdecl BG_Gesture_SetAnimationSettings(Gesture *param_1)
   pGVar4->animationLength = local_res20;
   pGVar4->inAnimLength = (int)local_res10[0];
   pGVar4->outAnimLength = iVar7;
-  fVar13 = 1.0;
-  fVar12 = 0.0;
-  if ((pXVar8 == (XAnimParts *)0x0) && (pXVar5 == (XAnimParts *)0x0)) {
-    BG_Gesture_GetBlendFromNotetrack(param_1,pXVar9,scr_const.gesture_blend_in,0.2,local_res8);
-    fVar10 = (float)local_res18;
-    pGVar4->blendInEndTime = (int)(fVar10 * local_res8[0]);
+  max = 1.0;
+  fVar10 = 0.0;
+  if ((anim == (XAnimParts *)0x0) && (pXVar5 == (XAnimParts *)0x0)) {
+    BG_Gesture_GetBlendFromNotetrack(gesture,anim_00,scr_const.gesture_blend_in,0.2,local_res8);
+    fVar8 = (float)local_res18;
+    pGVar4->blendInEndTime = (int)(fVar8 * local_res8[0]);
     BG_Gesture_GetBlendFromNotetrack
-              (param_1,pXVar9,scr_const.gesture_blend_out_start,0.8,local_res8);
-    pGVar4->blendOutStartTime = (int)(fVar10 * local_res8[0]);
-    BG_Gesture_GetBlendFromNotetrack(param_1,pXVar9,scr_const.gesture_blend_out_end,0.9,local_res8);
-    pGVar4->blendOutEndTime = (int)(fVar10 * local_res8[0]);
+              (gesture,anim_00,scr_const.gesture_blend_out_start,0.8,local_res8);
+    pGVar4->blendOutStartTime = (int)(fVar8 * local_res8[0]);
+    BG_Gesture_GetBlendFromNotetrack(gesture,anim_00,scr_const.gesture_blend_out_end,0.9,local_res8)
+    ;
+    pGVar4->blendOutEndTime = (int)(fVar8 * local_res8[0]);
     pGVar4->inEndTime = pGVar4->blendInEndTime;
     pGVar4->inDuration = pGVar4->blendInEndTime;
     pGVar4->outStartTime = pGVar4->blendOutStartTime;
     pGVar4->outDuration = local_res20 - pGVar4->blendOutStartTime;
     pGVar4->hasTransitions = false;
-    bVar2 = BG_Gesture_GetNotetrackTime(param_1,pXVar9,scr_const.overlay_start,local_res8);
-    bVar3 = BG_Gesture_GetNotetrackTime(param_1,pXVar9,scr_const.overlay_end,local_res10);
+    bVar2 = BG_Gesture_GetNotetrackTime(gesture,anim_00,scr_const.overlay_start,local_res8);
+    bVar3 = BG_Gesture_GetNotetrackTime(gesture,anim_00,scr_const.overlay_end,local_res10);
     if (bVar2) {
-      iVar7 = (int)(fVar10 * local_res8[0]);
+      iVar7 = (int)(fVar8 * local_res8[0]);
     }
     else {
       if (!bVar3) goto LAB_1402b7ea9;
@@ -445,54 +449,54 @@ void __cdecl BG_Gesture_SetAnimationSettings(Gesture *param_1)
     }
     pGVar4->adsTransitionInTime = iVar7;
     if (bVar3) {
-      iVar6 = (int)(fVar10 * local_res10[0]);
+      iVar6 = (int)(fVar8 * local_res10[0]);
     }
     pGVar4->adsTransitionOutTime = iVar6;
     pGVar4->hasAdsTransitions = true;
   }
   else {
-    BG_Gesture_GetBlendFromNotetrack(param_1,pXVar8,scr_const.gesture_blend_in,0.2,local_res8);
-    fVar15 = (float)(int)fVar10;
-    pGVar4->blendInEndTime = (int)(fVar15 * local_res8[0]);
+    BG_Gesture_GetBlendFromNotetrack(gesture,anim,scr_const.gesture_blend_in,0.2,local_res8);
+    fVar12 = (float)(int)fVar8;
+    pGVar4->blendInEndTime = (int)(fVar12 * local_res8[0]);
     BG_Gesture_GetBlendFromNotetrack
-              (param_1,pXVar5,scr_const.gesture_blend_out_start,0.0,local_res8);
+              (gesture,pXVar5,scr_const.gesture_blend_out_start,0.0,local_res8);
     iVar6 = local_res20;
-    fVar14 = (float)iVar7;
-    fVar11 = (float)local_res20;
-    pGVar4->blendOutStartTime = (int)(fVar11 - (fVar13 - local_res8[0]) * fVar14);
-    BG_Gesture_GetBlendFromNotetrack(param_1,pXVar5,scr_const.gesture_blend_out_end,0.7,local_res8);
-    pGVar4->blendOutEndTime = (int)(fVar11 - (fVar13 - local_res8[0]) * fVar14);
-    pGVar4->inEndTime = (int)fVar10;
+    fVar11 = (float)iVar7;
+    fVar9 = (float)local_res20;
+    pGVar4->blendOutStartTime = (int)(fVar9 - (max - local_res8[0]) * fVar11);
+    BG_Gesture_GetBlendFromNotetrack(gesture,pXVar5,scr_const.gesture_blend_out_end,0.7,local_res8);
+    pGVar4->blendOutEndTime = (int)(fVar9 - (max - local_res8[0]) * fVar11);
+    pGVar4->inEndTime = (int)fVar8;
     pGVar4->outStartTime = iVar6 - iVar7;
-    pGVar4->inDuration = (int)fVar10;
+    pGVar4->inDuration = (int)fVar8;
     pGVar4->outDuration = iVar7;
     pGVar4->hasTransitions = true;
-    bVar2 = BG_Gesture_GetNotetrackTime(param_1,pXVar8,scr_const.overlay_start,local_res8);
-    bVar3 = BG_Gesture_GetNotetrackTime(param_1,pXVar5,scr_const.overlay_end,local_res10);
+    bVar2 = BG_Gesture_GetNotetrackTime(gesture,anim,scr_const.overlay_start,local_res8);
+    bVar3 = BG_Gesture_GetNotetrackTime(gesture,pXVar5,scr_const.overlay_end,local_res10);
     if ((bVar2) && (bVar3)) {
-      pGVar4->adsTransitionInTime = (int)(fVar15 * local_res8[0]);
-      pGVar4->adsTransitionOutTime = (int)(fVar14 * local_res10[0]);
+      pGVar4->adsTransitionInTime = (int)(fVar12 * local_res8[0]);
+      pGVar4->adsTransitionOutTime = (int)(fVar11 * local_res10[0]);
       pGVar4->hasAdsTransitions = true;
     }
   }
 LAB_1402b7ea9:
-  if (param_1->priority == GESTURE_PRIORITY_MOUNT) {
-    pXVar5 = param_1->anims[10];
-    if ((pXVar5 == (XAnimParts *)0x0) && (pXVar5 = param_1->anims[0xc], pXVar5 == (XAnimParts *)0x0)
+  if (gesture->priority == GESTURE_PRIORITY_MOUNT) {
+    pXVar5 = gesture->anims[10];
+    if ((pXVar5 == (XAnimParts *)0x0) && (pXVar5 = gesture->anims[0xc], pXVar5 == (XAnimParts *)0x0)
        ) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x17d,
                          ASSERT_TYPE_ASSERT,"(inAnimationMount)","%s");
     }
-    fVar10 = XAnimGetNotetrackTimeFromParts(pXVar5,scr_const.gesture_mount_contact);
-    if (fVar10 < fVar12) {
+    fVar8 = XAnimGetNotetrackTimeFromParts(pXVar5,scr_const.gesture_mount_contact);
+    if (fVar8 < fVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x180,
                          ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( mountContactFraction )",
                          "%s <= %s\n\t%g, %g");
     }
-    fVar10 = I_fclamp(fVar10,0.0,fVar13);
-    pGVar4->mountContactTime = (int)(fVar10 * (float)pGVar4->inDuration);
+    fVar8 = I_fclamp(fVar8,0.0,max);
+    pGVar4->mountContactTime = (int)(fVar8 * (float)pGVar4->inDuration);
   }
   pGVar4->isInitialized = true;
   return;
@@ -501,26 +505,26 @@ LAB_1402b7ea9:
 
 // 1402B7240  BG_Gesture_LoadCache_Callback  (bgame/bg_gesture.cpp:394)
 
-void __cdecl BG_Gesture_LoadCache_Callback(uint param_1,char *param_2)
+void __cdecl BG_Gesture_LoadCache_Callback(uint gestureIndex,char *gestureName)
 
 {
-  Gesture *pGVar1;
+  Gesture *gesture;
   
-  pGVar1 = (Gesture *)0x0;
-  if (param_2 == (char *)0x0) {
+  gesture = (Gesture *)0x0;
+  if (gestureName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x18c,
                        ASSERT_TYPE_ASSERT,"(gestureName)","%s");
   }
-  if (0xff < param_1) {
+  if (0xff < gestureIndex) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cb7ce8);
   }
-  if (*param_2 != '\0') {
-    pGVar1 = Gesture_Register(param_2);
+  if (*gestureName != '\0') {
+    gesture = Gesture_Register(gestureName);
   }
-  s_bgGesturesDefs[param_1].asset = pGVar1;
-  if (pGVar1 != (Gesture *)0x0) {
-    BG_Gesture_SetAnimationSettings(pGVar1);
+  s_bgGesturesDefs[gestureIndex].asset = gesture;
+  if (gesture != (Gesture *)0x0) {
+    BG_Gesture_SetAnimationSettings(gesture);
   }
   return;
 }
@@ -528,7 +532,7 @@ void __cdecl BG_Gesture_LoadCache_Callback(uint param_1,char *param_2)
 
 // 1402B9000  BG_Gesture_Validate_Callback  (bgame/bg_gesture.cpp:419)
 
-void __cdecl BG_Gesture_Validate_Callback(uint param_1,char *param_2)
+void __cdecl BG_Gesture_Validate_Callback(uint gestureIndex,char *gestureName)
 
 {
   byte bVar1;
@@ -539,36 +543,36 @@ void __cdecl BG_Gesture_Validate_Callback(uint param_1,char *param_2)
   longlong lVar6;
   longlong lVar7;
   
-  if (param_2 == (char *)0x0) {
+  if (gestureName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x1a4,
                        ASSERT_TYPE_ASSERT,"(gestureName)","%s");
   }
-  if (0xff < param_1) {
+  if (0xff < gestureIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x1a5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( gestureIndex ) < (unsigned)( (1<<8) )",
                        "gestureIndex doesn\'t index MAX_GESTURE_DEFS\n\t%i not in [0, %i)");
   }
-  if (s_bgGesturesDefs[param_1].asset == (Gesture *)0x0) {
+  if (s_bgGesturesDefs[gestureIndex].asset == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(s_bgGesturesDefs[gestureIndex].asset)","%s");
   }
-  pcVar3 = (s_bgGesturesDefs[param_1].asset)->name;
+  pcVar3 = (s_bgGesturesDefs[gestureIndex].asset)->name;
   if (pcVar3 != (char *)0x0) {
-    if (param_2 == (char *)0x0) {
+    if (gestureName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar6 = (longlong)pcVar3 - (longlong)param_2;
+    lVar6 = (longlong)pcVar3 - (longlong)gestureName;
     lVar7 = 0x7fffffff;
     do {
-      bVar1 = param_2[lVar6];
+      bVar1 = gestureName[lVar6];
       uVar5 = (uint)bVar1;
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
+      bVar2 = *gestureName;
+      gestureName = gestureName + 1;
       if (lVar7 == 0) {
         return;
       }
@@ -604,10 +608,10 @@ void __cdecl BG_Gesture_Validate_Callback(uint param_1,char *param_2)
 // 1402B6240  BG_Gesture_InitGestures  (bgame/bg_gesture.cpp:430)
 // global s_bgGesturesInitialized 148a89690 HighGlobal bool (1)
 
-void __cdecl BG_Gesture_InitGestures(bool param_1)
+void __cdecl BG_Gesture_InitGestures(bool isFullInit)
 
 {
-  if (!param_1) {
+  if (!isFullInit) {
     if (!s_bgGesturesInitialized) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x1bc,
@@ -642,10 +646,10 @@ void __cdecl BG_Gesture_ClearGestures(void)
 // 1402B34E0  BG_Gesture_GetAssetFromIndex  (bgame/bg_gesture.cpp:462)
 // global s_bgGesturesInitialized 148a89690 HighGlobal bool (1)
 
-Gesture * __cdecl BG_Gesture_GetAssetFromIndex(uint param_1)
+Gesture * __cdecl BG_Gesture_GetAssetFromIndex(uint gestureIndex)
 
 {
-  if (0xff < param_1) {
+  if (0xff < gestureIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x1cf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( gestureIndex ) < (unsigned)( (1<<8) )",
@@ -656,12 +660,12 @@ Gesture * __cdecl BG_Gesture_GetAssetFromIndex(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x1d0,
                        ASSERT_TYPE_ASSERT,"(s_bgGesturesInitialized)","%s");
   }
-  if (s_bgGesturesDefs[param_1].asset == (Gesture *)0x0) {
+  if (s_bgGesturesDefs[gestureIndex].asset == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"(s_bgGesturesDefs[gestureIndex].asset)","%s");
   }
-  return s_bgGesturesDefs[param_1].asset;
+  return s_bgGesturesDefs[gestureIndex].asset;
 }
 
 
@@ -669,14 +673,14 @@ Gesture * __cdecl BG_Gesture_GetAssetFromIndex(uint param_1)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-char * __cdecl BG_Gesture_GetNameFromIndex(uint param_1)
+char * __cdecl BG_Gesture_GetNameFromIndex(uint gestureIndex)
 
 {
   bool bVar1;
   char *pcVar2;
   char *local_res10 [3];
   
-  bVar1 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_GESTURE,param_1,local_res10);
+  bVar1 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_GESTURE,gestureIndex,local_res10);
   pcVar2 = (char *)0x0;
   if (bVar1) {
     pcVar2 = local_res10[0];
@@ -689,19 +693,19 @@ char * __cdecl BG_Gesture_GetNameFromIndex(uint param_1)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __cdecl BG_Gesture_GetIndexFromName(char *param_1)
+uint __cdecl BG_Gesture_GetIndexFromName(char *gestureName)
 
 {
   bool bVar1;
   uint uVar2;
   uint local_res8 [8];
   
-  if (param_1 == (char *)0x0) {
+  if (gestureName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x1e8,
                        ASSERT_TYPE_ASSERT,"(gestureName)","%s");
   }
-  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_GESTURE,param_1,local_res8);
+  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_GESTURE,gestureName,local_res8);
   uVar2 = 0x100;
   if (bVar1) {
     uVar2 = local_res8[0];
@@ -712,13 +716,13 @@ uint __cdecl BG_Gesture_GetIndexFromName(char *param_1)
 
 // 1402B46B0  BG_Gesture_GetIndexFromGesture  (bgame/bg_gesture.cpp:500)
 
-uint __cdecl BG_Gesture_GetIndexFromGesture(Gesture *param_1)
+uint __cdecl BG_Gesture_GetIndexFromGesture(Gesture *gesture)
 
 {
   GestureDef *pGVar1;
   uint uVar2;
   
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
@@ -726,7 +730,7 @@ uint __cdecl BG_Gesture_GetIndexFromGesture(Gesture *param_1)
   uVar2 = 0;
   pGVar1 = s_bgGesturesDefs;
   do {
-    if (pGVar1->asset == param_1) {
+    if (pGVar1->asset == gesture) {
       return uVar2;
     }
     uVar2 = uVar2 + 1;
@@ -743,42 +747,42 @@ uint __cdecl BG_Gesture_GetIndexFromGesture(Gesture *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl BG_Gesture_GetJumpTimeNormalized(playerState_s *param_1,Gesture *param_2,uint param_3)
+float __cdecl BG_Gesture_GetJumpTimeNormalized(playerState_s *ps,Gesture *gesture,uint slot)
 
 {
   int iVar1;
   GestureAnimationSettings *pGVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  undefined1 auVar6 [64];
+  float val;
+  undefined1 auVar5 [64];
   
   fVar3 = 0.0;
-  auVar6 = ZEXT1264(ZEXT812(0));
-  if (param_1 == (playerState_s *)0x0) {
+  auVar5 = ZEXT1264(ZEXT812(0));
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x206,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_3) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x207,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (param_2 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x208,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  pGVar2 = BG_Gesture_GetAnimationSettings(param_2);
-  fVar5 = auVar6._0_4_;
+  pGVar2 = BG_Gesture_GetAnimationSettings(gesture);
+  val = auVar5._0_4_;
   if (pGVar2 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x20b,
                        ASSERT_TYPE_ASSERT,"(animSettings)","%s");
   }
-  fVar4 = (float)(param_1->gestureState).gestures[param_3].jumpTime;
+  fVar4 = (float)(ps->gestureState).gestures[slot].jumpTime;
   if ((pGVar2->hasTransitions & fVar3 < fVar4) == 0) {
     if (pGVar2->animationLength == 0) {
                     /* WARNING: Subroutine does not return */
@@ -791,7 +795,7 @@ float __cdecl BG_Gesture_GetJumpTimeNormalized(playerState_s *param_1,Gesture *p
     fVar3 = (float)pGVar2->outStartTime;
     if ((fVar3 <= fVar4) && (fVar4 <= (float)pGVar2->animationLength)) {
       if (pGVar2->outDuration != 0) {
-        fVar5 = (fVar4 - fVar3) / (float)pGVar2->outDuration;
+        val = (fVar4 - fVar3) / (float)pGVar2->outDuration;
       }
       goto LAB_1402b4a3d;
     }
@@ -802,7 +806,7 @@ float __cdecl BG_Gesture_GetJumpTimeNormalized(playerState_s *param_1,Gesture *p
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x21f,
                              ASSERT_TYPE_ASSERT,"(animSettings->mainAnimLength)","%s");
         }
-        fVar5 = (fVar4 - (float)pGVar2->inEndTime) / (float)pGVar2->mainAnimLength;
+        val = (fVar4 - (float)pGVar2->inEndTime) / (float)pGVar2->mainAnimLength;
         goto LAB_1402b4a3d;
       }
       if ((float)pGVar2->inEndTime < fVar4) goto LAB_1402b4a3d;
@@ -810,9 +814,9 @@ float __cdecl BG_Gesture_GetJumpTimeNormalized(playerState_s *param_1,Gesture *p
     iVar1 = pGVar2->inDuration;
     if (iVar1 == 0) goto LAB_1402b4a3d;
   }
-  fVar5 = fVar4 / (float)iVar1;
+  val = fVar4 / (float)iVar1;
 LAB_1402b4a3d:
-  fVar3 = I_fclamp(fVar5,0.0,1.0);
+  fVar3 = I_fclamp(val,0.0,1.0);
   return fVar3;
 }
 
@@ -824,77 +828,77 @@ LAB_1402b4a3d:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Gesture_IsJumpTimeBlendActive(playerState_s *param_1,uint param_2,int param_3)
+bool __cdecl BG_Gesture_IsJumpTimeBlendActive(playerState_s *ps,uint slot,int gameTime)
 
 {
   GestureSlotState *pGVar1;
   int iVar2;
-  Gesture *pGVar3;
-  GestureAnimationSettings *pGVar4;
-  int iVar5;
-  float fVar6;
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar3;
+  int iVar4;
+  float fVar5;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x24a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar3 = BG_Gesture_GetCurrentAsset(param_1,param_2);
-  if (pGVar3 == (Gesture *)0x0) {
+  gesture = BG_Gesture_GetCurrentAsset(ps,slot);
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  pGVar1 = (param_1->gestureState).gestures + param_2;
+  pGVar1 = (ps->gestureState).gestures + slot;
   if (pGVar1 == (GestureSlotState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x250,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  fVar6 = BG_Gesture_GetElapsedTime(param_1,param_2,param_3);
-  if ((0 < pGVar1->jumpTime) && ((param_1->gestureState).slotBlend != 0)) {
-    if (1 < param_2) {
+  fVar5 = BG_Gesture_GetElapsedTime(ps,slot,gameTime);
+  if ((0 < pGVar1->jumpTime) && ((ps->gestureState).slotBlend != 0)) {
+    if (1 < slot) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x23a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                          "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
     }
-    if (pGVar3 == (Gesture *)0x0) {
+    if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x23b,
                          ASSERT_TYPE_ASSERT,"(gesture)","%s");
     }
-    pGVar4 = BG_Gesture_GetAnimationSettings(pGVar3);
+    pGVar3 = BG_Gesture_GetAnimationSettings(gesture);
     if (pGVar1 == (GestureSlotState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x240,
                          ASSERT_TYPE_ASSERT,"(state)","%s");
     }
-    if (pGVar4 == (GestureAnimationSettings *)0x0) {
+    if (pGVar3 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x241,
                          ASSERT_TYPE_ASSERT,"(animSettings)","%s");
     }
-    iVar2 = pGVar4->animationLength;
-    iVar5 = (param_1->gestureState).slotBlendDuration + pGVar1->jumpTime;
+    iVar2 = pGVar3->animationLength;
+    iVar4 = (ps->gestureState).slotBlendDuration + pGVar1->jumpTime;
     if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                          ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
     }
-    if (iVar2 < iVar5) {
-      iVar5 = iVar2;
+    if (iVar2 < iVar4) {
+      iVar4 = iVar2;
     }
-    if (iVar5 < 0) {
-      iVar5 = 0;
+    if (iVar4 < 0) {
+      iVar4 = 0;
     }
-    if (fVar6 <= (float)iVar5 * 0.001) {
+    if (fVar5 <= (float)iVar4 * 0.001) {
       return true;
     }
   }
@@ -904,7 +908,7 @@ bool __cdecl BG_Gesture_IsJumpTimeBlendActive(playerState_s *param_1,uint param_
 
 // 1402B3070  BG_Gesture_CalculateCrossfadeOutStart  (bgame/bg_gesture.cpp:601)
 
-float __cdecl BG_Gesture_CalculateCrossfadeOutStart(float param_1,float param_2)
+float __cdecl BG_Gesture_CalculateCrossfadeOutStart(float time,float endTime)
 
 {
   undefined1 auVar1 [16];
@@ -912,13 +916,13 @@ float __cdecl BG_Gesture_CalculateCrossfadeOutStart(float param_1,float param_2)
   undefined1 auVar3 [16];
   undefined1 auVar4 [64];
   
-  if (param_2 <= 0.0) {
+  if (endTime <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x25a,
                        ASSERT_TYPE_ASSERT,"(endTime > 0.0f)","%s");
   }
   auVar4 = ZEXT464(0x3f800000);
-  fVar2 = I_fclamp(param_1 / param_2,0.0,1.0);
+  fVar2 = I_fclamp(time / endTime,0.0,1.0);
   fVar2 = auVar4._0_4_ - fVar2;
   auVar3 = ZEXT416((uint)(fVar2 + 0.1));
   auVar1 = vcmpss_avx(auVar3,auVar4._0_16_,1);
@@ -934,23 +938,23 @@ float __cdecl BG_Gesture_CalculateCrossfadeOutStart(float param_1,float param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-Gesture * __cdecl BG_Gesture_GetCurrentAsset(playerState_s *param_1,uint param_2)
+Gesture * __cdecl BG_Gesture_GetCurrentAsset(playerState_s *ps,uint slot)
 
 {
   Gesture *pGVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x267,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x268,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar1 = BG_Gesture_GetAssetFromIndex((param_1->gestureState).gestures[param_2].index);
+  pGVar1 = BG_Gesture_GetAssetFromIndex((ps->gestureState).gestures[slot].index);
   return pGVar1;
 }
 
@@ -963,33 +967,33 @@ Gesture * __cdecl BG_Gesture_GetCurrentAsset(playerState_s *param_1,uint param_2
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-char * __cdecl BG_Gesture_GetAssetNameFromSlot(playerState_s *param_1,uint param_2)
+char * __cdecl BG_Gesture_GetAssetNameFromSlot(playerState_s *ps,uint slot)
 
 {
-  uint uVar1;
-  bool bVar2;
-  char *pcVar3;
+  uint index;
+  bool bVar1;
+  char *pcVar2;
   char *local_res8;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x270,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x271,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  uVar1 = (param_1->gestureState).gestures[param_2].index;
-  if (uVar1 != 0x100) {
-    bVar2 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_GESTURE,uVar1,&local_res8);
-    pcVar3 = (char *)0x0;
-    if (bVar2) {
-      pcVar3 = local_res8;
+  index = (ps->gestureState).gestures[slot].index;
+  if (index != 0x100) {
+    bVar1 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_GESTURE,index,&local_res8);
+    pcVar2 = (char *)0x0;
+    if (bVar1) {
+      pcVar2 = local_res8;
     }
-    return pcVar3;
+    return pcVar2;
   }
   return (char *)0x0;
 }
@@ -1002,21 +1006,21 @@ char * __cdecl BG_Gesture_GetAssetNameFromSlot(playerState_s *param_1,uint param
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-uint __cdecl BG_Gesture_GetIndexBySlot(playerState_s *param_1,uint param_2)
+uint __cdecl BG_Gesture_GetIndexBySlot(playerState_s *ps,uint slot)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x280,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x281,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  return (param_1->gestureState).gestures[param_2].index;
+  return (ps->gestureState).gestures[slot].index;
 }
 
 
@@ -1027,98 +1031,98 @@ uint __cdecl BG_Gesture_GetIndexBySlot(playerState_s *param_1,uint param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_Gesture_CalcRestartTimeOutToIn(playerState_s *param_1,uint param_2,int param_3)
+int __cdecl BG_Gesture_CalcRestartTimeOutToIn(playerState_s *ps,uint gestureIndex,int gameTime)
 
 {
   uint uVar1;
   GestureStateType GVar2;
-  Gesture *pGVar3;
-  GestureAnimationSettings *pGVar4;
-  int iVar5;
-  uint uVar6;
-  int *piVar7;
-  undefined1 auVar8 [16];
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar3;
+  int iVar4;
+  uint slot;
+  int *piVar5;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
+  undefined1 auVar8 [64];
   undefined1 auVar9 [64];
   undefined1 auVar10 [64];
-  undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
   
-  iVar5 = 0;
-  if (param_1 == (playerState_s *)0x0) {
+  iVar4 = 0;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x28a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  auVar11 = ZEXT464(0x42c80000);
-  auVar12 = ZEXT464(0x3dcccccd);
-  auVar9 = ZEXT464(0x3f800000);
-  uVar6 = 0;
-  piVar7 = &(param_1->gestureState).gestures[0].stopTime;
-  auVar10 = ZEXT1264(ZEXT812(0));
+  auVar9 = ZEXT464(0x42c80000);
+  auVar10 = ZEXT464(0x3dcccccd);
+  auVar7 = ZEXT464(0x3f800000);
+  slot = 0;
+  piVar5 = &(ps->gestureState).gestures[0].stopTime;
+  auVar8 = ZEXT1264(ZEXT812(0));
   do {
-    uVar1 = BG_Gesture_GetIndexBySlot(param_1,uVar6);
-    if (uVar1 == param_2) {
-      GVar2 = BG_Gesture_GetState(param_1,uVar6);
+    uVar1 = BG_Gesture_GetIndexBySlot(ps,slot);
+    if (uVar1 == gestureIndex) {
+      GVar2 = BG_Gesture_GetState(ps,slot);
       if (GVar2 == GESTURE_STATE_STOPPING) {
-        pGVar3 = BG_Gesture_GetCurrentAsset(param_1,uVar6);
-        pGVar4 = BG_Gesture_GetAnimationSettings(pGVar3);
-        iVar5 = param_3 - *piVar7;
-        if (iVar5 < 0) {
-          iVar5 = 0;
+        gesture = BG_Gesture_GetCurrentAsset(ps,slot);
+        pGVar3 = BG_Gesture_GetAnimationSettings(gesture);
+        iVar4 = gameTime - *piVar5;
+        if (iVar4 < 0) {
+          iVar4 = 0;
         }
-        auVar8 = vpcmpeqd_avx(ZEXT116(pGVar4->hasTransitions),ZEXT416(0));
-        auVar8 = vblendvps_avx(auVar11._0_16_,auVar10._0_16_,auVar8);
-        auVar8._0_4_ = ((float)iVar5 + auVar8._0_4_) / (float)pGVar4->outAnimLength;
-        auVar8._4_12_ = SUB6012((undefined1  [60])0x0,0);
-        auVar8 = vmaxss_avx(auVar8,auVar12._0_16_);
-        auVar8 = vminss_avx(auVar8,auVar9._0_16_);
-        iVar5 = (int)((auVar9._0_4_ - auVar8._0_4_) * (float)pGVar4->inAnimLength);
+        auVar6 = vpcmpeqd_avx(ZEXT116(pGVar3->hasTransitions),ZEXT416(0));
+        auVar6 = vblendvps_avx(auVar9._0_16_,auVar8._0_16_,auVar6);
+        auVar6._0_4_ = ((float)iVar4 + auVar6._0_4_) / (float)pGVar3->outAnimLength;
+        auVar6._4_12_ = SUB6012((undefined1  [60])0x0,0);
+        auVar6 = vmaxss_avx(auVar6,auVar10._0_16_);
+        auVar6 = vminss_avx(auVar6,auVar7._0_16_);
+        iVar4 = (int)((auVar7._0_4_ - auVar6._0_4_) * (float)pGVar3->inAnimLength);
       }
     }
-    uVar6 = uVar6 + 1;
-    piVar7 = piVar7 + 8;
-  } while (uVar6 < 2);
-  return iVar5;
+    slot = slot + 1;
+    piVar5 = piVar5 + 8;
+  } while (slot < 2);
+  return iVar4;
 }
 
 
 // 1402B56A0  BG_Gesture_GetSectionStartTime  (bgame/bg_gesture.cpp:675)
 
-int __cdecl BG_Gesture_GetSectionStartTime(uint param_1,GestureSectionType param_2)
+int __cdecl BG_Gesture_GetSectionStartTime(uint gestureIndex,GestureSectionType section)
 
 {
-  Gesture *pGVar1;
-  GestureAnimationSettings *pGVar2;
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar1;
   
-  if (GESTURE_SECTION_OUT < param_2) {
+  if (GESTURE_SECTION_OUT < section) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2a5,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( section ) < (unsigned)( GESTURE_SECTION_NUM )",
                        "section doesn\'t index GESTURE_SECTION_NUM\n\t%i not in [0, %i)");
   }
-  pGVar1 = BG_Gesture_GetAssetFromIndex(param_1);
-  if (pGVar1 == (Gesture *)0x0) {
+  gesture = BG_Gesture_GetAssetFromIndex(gestureIndex);
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2a8,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  pGVar2 = BG_Gesture_GetAnimationSettings(pGVar1);
-  if (pGVar2 == (GestureAnimationSettings *)0x0) {
+  pGVar1 = BG_Gesture_GetAnimationSettings(gesture);
+  if (pGVar1 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2ab,
                        ASSERT_TYPE_ASSERT,"(animSettings)","%s");
   }
-  if (param_2 != GESTURE_SECTION_IN) {
-    if (param_2 == GESTURE_SECTION_LOOP) {
-      return pGVar2->inEndTime + 1;
+  if (section != GESTURE_SECTION_IN) {
+    if (section == GESTURE_SECTION_LOOP) {
+      return pGVar1->inEndTime + 1;
     }
-    if (param_2 != GESTURE_SECTION_OUT) {
+    if (section != GESTURE_SECTION_OUT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2b9,
                          ASSERT_TYPE_ASSERT,"","Invalid gesture section.");
     }
-    return pGVar2->outStartTime;
+    return pGVar1->outStartTime;
   }
   return 0;
 }
@@ -1131,21 +1135,21 @@ int __cdecl BG_Gesture_GetSectionStartTime(uint param_1,GestureSectionType param
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Gesture_IgnoresGamePlayState(playerState_s *param_1,uint param_2)
+bool __cdecl BG_Gesture_IgnoresGamePlayState(playerState_s *ps,uint slot)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2c2,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2c3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  return (bool)((byte)(param_1->gestureState).gestures[param_2].flags & 1);
+  return (bool)((byte)(ps->gestureState).gestures[slot].flags & 1);
 }
 
 
@@ -1156,21 +1160,21 @@ bool __cdecl BG_Gesture_IgnoresGamePlayState(playerState_s *param_1,uint param_2
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-GestureHandCheck __cdecl BG_Gesture_GetGestureHandCheckType(playerState_s *param_1,uint param_2)
+GestureHandCheck __cdecl BG_Gesture_GetGestureHandCheckType(playerState_s *ps,uint slot)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2cb,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2cc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  return (((param_1->gestureState).gestures[param_2].flags & 2) != 0) + GESTURE_HAND_CHECK_LEFT;
+  return (((ps->gestureState).gestures[slot].flags & 2) != 0) + GESTURE_HAND_CHECK_LEFT;
 }
 
 
@@ -1181,38 +1185,37 @@ GestureHandCheck __cdecl BG_Gesture_GetGestureHandCheckType(playerState_s *param
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Gesture_IsCancelTransitions(playerState_s *param_1,uint param_2)
+bool __cdecl BG_Gesture_IsCancelTransitions(playerState_s *ps,uint slot)
 
 {
   bool bVar1;
-  Gesture *pGVar2;
-  GestureAnimationSettings *pGVar3;
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2d4,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2d5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar2 = BG_Gesture_GetCurrentAsset(param_1,param_2);
-  if (pGVar2 == (Gesture *)0x0) {
+  gesture = BG_Gesture_GetCurrentAsset(ps,slot);
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2d8,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  pGVar3 = BG_Gesture_GetAnimationSettings(pGVar2);
-  if (pGVar3 == (GestureAnimationSettings *)0x0) {
+  pGVar2 = BG_Gesture_GetAnimationSettings(gesture);
+  if (pGVar2 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2db,
                        ASSERT_TYPE_ASSERT,"(animSettings)","%s");
   }
-  if ((((param_1->gestureState).gestures[param_2].flags & 4) == 0) ||
-     (pGVar3->hasTransitions == false)) {
+  if ((((ps->gestureState).gestures[slot].flags & 4) == 0) || (pGVar2->hasTransitions == false)) {
     bVar1 = false;
   }
   else {
@@ -1224,15 +1227,15 @@ bool __cdecl BG_Gesture_IsCancelTransitions(playerState_s *param_1,uint param_2)
 
 // 1402B33A0  BG_Gesture_GetAnimLengthInSeconds  (bgame/bg_gesture.cpp:830)
 
-float __cdecl BG_Gesture_GetAnimLengthInSeconds(Gesture *param_1)
+float __cdecl BG_Gesture_GetAnimLengthInSeconds(Gesture *gesture)
 
 {
   GestureAnimationSettings *pGVar1;
   
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
     return 0.0;
   }
-  pGVar1 = BG_Gesture_GetAnimationSettings(param_1);
+  pGVar1 = BG_Gesture_GetAnimationSettings(gesture);
   if (pGVar1 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x344,
@@ -1249,21 +1252,21 @@ float __cdecl BG_Gesture_GetAnimLengthInSeconds(Gesture *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-GestureStateType __cdecl BG_Gesture_GetState(playerState_s *param_1,uint param_2)
+GestureStateType __cdecl BG_Gesture_GetState(playerState_s *ps,uint slot)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x34f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x350,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  return (param_1->gestureState).gestures[param_2].state;
+  return (ps->gestureState).gestures[slot].state;
 }
 
 
@@ -1274,8 +1277,7 @@ GestureStateType __cdecl BG_Gesture_GetState(playerState_s *param_1,uint param_2
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl
-BG_Gesture_IsReadyToBlendOut(playerState_s *param_1,uint param_2,int param_3,int param_4)
+bool __cdecl BG_Gesture_IsReadyToBlendOut(playerState_s *ps,uint slot,int gameTime,int minDuration)
 
 {
   GestureStateType GVar1;
@@ -1289,67 +1291,66 @@ BG_Gesture_IsReadyToBlendOut(playerState_s *param_1,uint param_2,int param_3,int
   float fVar9;
   undefined1 auVar10 [64];
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x359,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pGVar4 = BG_Gesture_GetAssetFromIndex((param_1->gestureState).gestures[param_2].index);
+  pGVar4 = BG_Gesture_GetAssetFromIndex((ps->gestureState).gestures[slot].index);
   pGVar5 = BG_Gesture_GetAnimationSettings(pGVar4);
   if (pGVar5 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x35f,
                        ASSERT_TYPE_ASSERT,"(animSettings)","%s");
   }
-  if ((param_1->gestureState).gestures[param_2].state == GESTURE_STATE_OFF) {
+  if ((ps->gestureState).gestures[slot].state == GESTURE_STATE_OFF) {
     return false;
   }
-  bVar3 = BG_Demeanor_ShouldEnableBlendToLoop
-                    (param_1,(param_1->gestureState).gestures[param_2].index);
+  bVar3 = BG_Demeanor_ShouldEnableBlendToLoop(ps,(ps->gestureState).gestures[slot].index);
   if (pGVar5->hasTransitions == false) {
     auVar10 = ZEXT464((uint)((float)pGVar5->outStartTime * 0.001));
     if (bVar3) {
-      param_4 = 0x32;
+      minDuration = 0x32;
     }
-    fVar8 = BG_Gesture_GetElapsedTime(param_1,param_2,param_3);
+    fVar8 = BG_Gesture_GetElapsedTime(ps,slot,gameTime);
     if (bVar3) {
       auVar10 = ZEXT464((uint)(auVar10._0_4_ - 0.05));
     }
     fVar9 = BG_Gesture_GetAnimLengthInSeconds(pGVar4);
-    auVar2 = vminss_avx(ZEXT416((uint)(fVar9 - (float)param_4 * 0.001)),auVar10._0_16_);
+    auVar2 = vminss_avx(ZEXT416((uint)(fVar9 - (float)minDuration * 0.001)),auVar10._0_16_);
     if (auVar2._0_4_ < fVar8) {
       return true;
     }
-    if ((param_1->gestureState).gestures[param_2].state == GESTURE_STATE_STOPPING) {
+    if ((ps->gestureState).gestures[slot].state == GESTURE_STATE_STOPPING) {
       return true;
     }
     return false;
   }
-  GVar1 = (param_1->gestureState).gestures[param_2].state;
+  GVar1 = (ps->gestureState).gestures[slot].state;
   if (!bVar3) {
     return GVar1 == GESTURE_STATE_STOPPING;
   }
   if (GVar1 != GESTURE_STATE_STOPPING) {
     return false;
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4bd,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 < 1) {
+  if (gameTime < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4be,
                        ASSERT_TYPE_ASSERT,"(gameTime > 0)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4bf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if ((param_1->gestureState).gestures[param_2].state != GESTURE_STATE_OFF) {
-    pGVar4 = BG_Gesture_GetCurrentAsset(param_1,param_2);
+  if ((ps->gestureState).gestures[slot].state != GESTURE_STATE_OFF) {
+    pGVar4 = BG_Gesture_GetCurrentAsset(ps,slot);
     if (pGVar4 == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4c6,
@@ -1361,13 +1362,13 @@ BG_Gesture_IsReadyToBlendOut(playerState_s *param_1,uint param_2,int param_3,int
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4c9,
                          ASSERT_TYPE_ASSERT,"(animSettings)","%s");
     }
-    iVar7 = (param_1->gestureState).gestures[param_2].endTime;
-    if ((iVar7 != 0) && ((param_1->gestureState).gestures[param_2].startTime < iVar7)) {
-      iVar7 = iVar7 - param_3;
+    iVar7 = (ps->gestureState).gestures[slot].endTime;
+    if ((iVar7 != 0) && ((ps->gestureState).gestures[slot].startTime < iVar7)) {
+      iVar7 = iVar7 - gameTime;
       goto LAB_1402b6fcf;
     }
     if ((pGVar6->hasTransitions == false) || (pGVar4->looping == false)) {
-      fVar8 = BG_Gesture_GetElapsedTime(param_1,param_2,param_3);
+      fVar8 = BG_Gesture_GetElapsedTime(ps,slot,gameTime);
       iVar7 = pGVar6->animationLength - (int)(fVar8 * 1000.0);
       goto LAB_1402b6fcf;
     }
@@ -1388,7 +1389,7 @@ LAB_1402b6fcf:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-uint __cdecl BG_Gesture_GetBlendingOutCount(playerState_s *param_1,int param_2,int param_3)
+uint __cdecl BG_Gesture_GetBlendingOutCount(playerState_s *ps,int gameTime,int minDuration)
 
 {
   GestureStateType GVar1;
@@ -1399,36 +1400,36 @@ uint __cdecl BG_Gesture_GetBlendingOutCount(playerState_s *param_1,int param_2,i
   ulonglong uVar6;
   GestureAnimationSettings *pGVar7;
   int iVar8;
-  uint uVar9;
-  GestureState *pGVar10;
-  bool bVar11;
+  uint slot;
+  GestureState *pGVar9;
+  bool bVar10;
+  float fVar11;
   float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
+  undefined1 auVar13 [64];
+  float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
   uint local_res8;
   
   local_res8 = 0;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x397,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar17 = 1000.0;
-  fVar15 = 0.001;
-  fVar16 = 0.05;
-  pGVar10 = &param_1->gestureState;
-  uVar9 = 0;
+  fVar16 = 1000.0;
+  fVar14 = 0.001;
+  fVar15 = 0.05;
+  pGVar9 = &ps->gestureState;
+  slot = 0;
   do {
-    bVar11 = false;
-    if (param_1 == (playerState_s *)0x0) {
+    bVar10 = false;
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x359,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    pGVar5 = BG_Gesture_GetAssetFromIndex(pGVar10->gestures[0].index);
+    pGVar5 = BG_Gesture_GetAssetFromIndex(pGVar9->gestures[0].index);
     if (pGVar5 == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0xe5,
@@ -1440,51 +1441,51 @@ uint __cdecl BG_Gesture_GetBlendingOutCount(playerState_s *param_1,int param_2,i
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x35f,
                          ASSERT_TYPE_ASSERT,"(animSettings)","%s");
     }
-    if (pGVar10->gestures[0].state != GESTURE_STATE_OFF) {
-      bVar3 = BG_Demeanor_ShouldEnableBlendToLoop(param_1,pGVar10->gestures[0].index);
+    if (pGVar9->gestures[0].state != GESTURE_STATE_OFF) {
+      bVar3 = BG_Demeanor_ShouldEnableBlendToLoop(ps,pGVar9->gestures[0].index);
       if (s_bgGesturesDefs[uVar6].animSettings.hasTransitions == false) {
-        auVar14 = ZEXT464((uint)((float)s_bgGesturesDefs[uVar6].animSettings.outStartTime * fVar15))
+        auVar13 = ZEXT464((uint)((float)s_bgGesturesDefs[uVar6].animSettings.outStartTime * fVar14))
         ;
-        iVar8 = param_3;
+        iVar8 = minDuration;
         if (bVar3) {
           iVar8 = 0x32;
         }
-        fVar12 = BG_Gesture_GetElapsedTime(param_1,uVar9,param_2);
+        fVar11 = BG_Gesture_GetElapsedTime(ps,slot,gameTime);
         if (bVar3) {
-          auVar14 = ZEXT464((uint)(auVar14._0_4_ - fVar16));
+          auVar13 = ZEXT464((uint)(auVar13._0_4_ - fVar15));
         }
-        fVar13 = BG_Gesture_GetAnimLengthInSeconds(pGVar5);
-        auVar2 = vminss_avx(ZEXT416((uint)(fVar13 - (float)iVar8 * fVar15)),auVar14._0_16_);
-        if ((auVar2._0_4_ < fVar12) || (pGVar10->gestures[0].state == GESTURE_STATE_STOPPING)) {
-          bVar11 = true;
+        fVar12 = BG_Gesture_GetAnimLengthInSeconds(pGVar5);
+        auVar2 = vminss_avx(ZEXT416((uint)(fVar12 - (float)iVar8 * fVar14)),auVar13._0_16_);
+        if ((auVar2._0_4_ < fVar11) || (pGVar9->gestures[0].state == GESTURE_STATE_STOPPING)) {
+          bVar10 = true;
         }
       }
       else {
-        GVar1 = pGVar10->gestures[0].state;
+        GVar1 = pGVar9->gestures[0].state;
         if (bVar3) {
           if (GVar1 == GESTURE_STATE_STOPPING) {
-            if (param_1 == (playerState_s *)0x0) {
+            if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4bd
                                  ,ASSERT_TYPE_ASSERT,"(ps)","%s");
             }
-            if (param_2 < 1) {
+            if (gameTime < 1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4be
                                  ,ASSERT_TYPE_ASSERT,"(gameTime > 0)","%s");
             }
-            if (1 < uVar9) {
+            if (1 < slot) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4bf
                                  ,ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                                  "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
             }
-            if (pGVar10->gestures[0].state == GESTURE_STATE_OFF) {
+            if (pGVar9->gestures[0].state == GESTURE_STATE_OFF) {
 LAB_1402b3e87:
               iVar8 = -1;
             }
             else {
-              pGVar5 = BG_Gesture_GetCurrentAsset(param_1,uVar9);
+              pGVar5 = BG_Gesture_GetCurrentAsset(ps,slot);
               if (pGVar5 == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",
@@ -1496,36 +1497,36 @@ LAB_1402b3e87:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",
                                    0x4c9,ASSERT_TYPE_ASSERT,"(animSettings)","%s");
               }
-              iVar8 = pGVar10->gestures[0].endTime;
-              if ((iVar8 == 0) || (iVar8 <= pGVar10->gestures[0].startTime)) {
+              iVar8 = pGVar9->gestures[0].endTime;
+              if ((iVar8 == 0) || (iVar8 <= pGVar9->gestures[0].startTime)) {
                 if ((pGVar7->hasTransitions != false) && (pGVar5->looping != false))
                 goto LAB_1402b3e87;
-                fVar12 = BG_Gesture_GetElapsedTime(param_1,uVar9,param_2);
-                iVar8 = pGVar7->animationLength - (int)(fVar12 * fVar17);
+                fVar11 = BG_Gesture_GetElapsedTime(ps,slot,gameTime);
+                iVar8 = pGVar7->animationLength - (int)(fVar11 * fVar16);
               }
               else {
-                iVar8 = iVar8 - param_2;
+                iVar8 = iVar8 - gameTime;
               }
             }
             if (iVar8 <= (s_bgGesturesDefs[uVar6].animSettings.animationLength -
                          s_bgGesturesDefs[uVar6].animSettings.blendOutStartTime) + 0x32) {
-              bVar11 = true;
+              bVar10 = true;
             }
           }
         }
         else {
-          bVar11 = GVar1 == GESTURE_STATE_STOPPING;
+          bVar10 = GVar1 == GESTURE_STATE_STOPPING;
         }
       }
     }
     uVar4 = local_res8 + 1;
-    if (!bVar11) {
+    if (!bVar10) {
       uVar4 = local_res8;
     }
-    uVar9 = uVar9 + 1;
-    pGVar10 = (GestureState *)(pGVar10->gestures + 1);
+    slot = slot + 1;
+    pGVar9 = (GestureState *)(pGVar9->gestures + 1);
     local_res8 = uVar4;
-    if (1 < uVar9) {
+    if (1 < slot) {
       return uVar4;
     }
   } while( true );
@@ -1534,12 +1535,12 @@ LAB_1402b3e87:
 
 // 1402B6320  BG_Gesture_IsBlendToDemeanorLoop  (bgame/bg_gesture.cpp:933)
 
-bool __cdecl BG_Gesture_IsBlendToDemeanorLoop(uint param_1)
+bool __cdecl BG_Gesture_IsBlendToDemeanorLoop(uint index)
 
 {
   Gesture *pGVar1;
   
-  pGVar1 = BG_Gesture_GetAssetFromIndex(param_1);
+  pGVar1 = BG_Gesture_GetAssetFromIndex(index);
   if (pGVar1 == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x3a7,
@@ -1556,38 +1557,38 @@ bool __cdecl BG_Gesture_IsBlendToDemeanorLoop(uint param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Gesture_GetBlendToDemeanorLoop(playerState_s *param_1)
+bool __cdecl BG_Gesture_GetBlendToDemeanorLoop(playerState_s *ps)
 
 {
-  uint uVar1;
-  Gesture *pGVar2;
-  uint uVar3;
-  byte bVar4;
-  GestureState *pGVar5;
+  uint gestureIndex;
+  Gesture *pGVar1;
+  uint slot;
+  byte bVar2;
+  GestureState *pGVar3;
   
-  bVar4 = 0;
-  if (param_1 == (playerState_s *)0x0) {
+  bVar2 = 0;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x3b1,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar3 = 0;
-  pGVar5 = &param_1->gestureState;
+  slot = 0;
+  pGVar3 = &ps->gestureState;
   do {
-    if (pGVar5->gestures[0].state != GESTURE_STATE_OFF) {
-      uVar1 = BG_Gesture_GetIndexBySlot(param_1,uVar3);
-      pGVar2 = BG_Gesture_GetAssetFromIndex(uVar1);
-      if (pGVar2 == (Gesture *)0x0) {
+    if (pGVar3->gestures[0].state != GESTURE_STATE_OFF) {
+      gestureIndex = BG_Gesture_GetIndexBySlot(ps,slot);
+      pGVar1 = BG_Gesture_GetAssetFromIndex(gestureIndex);
+      if (pGVar1 == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x3a7,
                            ASSERT_TYPE_ASSERT,"(gesture)","%s");
       }
-      bVar4 = bVar4 | (pGVar2->weaponSettings).blendToDemeanorLoop;
+      bVar2 = bVar2 | (pGVar1->weaponSettings).blendToDemeanorLoop;
     }
-    uVar3 = uVar3 + 1;
-    pGVar5 = (GestureState *)(pGVar5->gestures + 1);
-  } while (uVar3 < 2);
-  return (bool)bVar4;
+    slot = slot + 1;
+    pGVar3 = (GestureState *)(pGVar3->gestures + 1);
+  } while (slot < 2);
+  return (bool)bVar2;
 }
 
 
@@ -1598,37 +1599,37 @@ bool __cdecl BG_Gesture_GetBlendToDemeanorLoop(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-uint __cdecl BG_Gesture_FindSlotUsingBlendToLoop(playerState_s *param_1)
+uint __cdecl BG_Gesture_FindSlotUsingBlendToLoop(playerState_s *ps)
 
 {
-  uint uVar1;
-  Gesture *pGVar2;
-  uint uVar3;
-  GestureState *pGVar4;
+  uint gestureIndex;
+  Gesture *pGVar1;
+  uint slot;
+  GestureState *pGVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x3c2,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar3 = 0;
-  pGVar4 = &param_1->gestureState;
+  slot = 0;
+  pGVar2 = &ps->gestureState;
   do {
-    if (pGVar4->gestures[0].state != GESTURE_STATE_OFF) {
-      uVar1 = BG_Gesture_GetIndexBySlot(param_1,uVar3);
-      pGVar2 = BG_Gesture_GetAssetFromIndex(uVar1);
-      if (pGVar2 == (Gesture *)0x0) {
+    if (pGVar2->gestures[0].state != GESTURE_STATE_OFF) {
+      gestureIndex = BG_Gesture_GetIndexBySlot(ps,slot);
+      pGVar1 = BG_Gesture_GetAssetFromIndex(gestureIndex);
+      if (pGVar1 == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x3ca,
                            ASSERT_TYPE_ASSERT,"(gesture)","%s");
       }
-      if ((pGVar2->weaponSettings).blendToDemeanorLoop != false) {
-        return uVar3;
+      if ((pGVar1->weaponSettings).blendToDemeanorLoop != false) {
+        return slot;
       }
     }
-    uVar3 = uVar3 + 1;
-    pGVar4 = (GestureState *)(pGVar4->gestures + 1);
-    if (1 < uVar3) {
+    slot = slot + 1;
+    pGVar2 = (GestureState *)(pGVar2->gestures + 1);
+    if (1 < slot) {
       return 2;
     }
   } while( true );
@@ -1642,20 +1643,20 @@ uint __cdecl BG_Gesture_FindSlotUsingBlendToLoop(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-uint __cdecl BG_Gesture_GetAvailableSlotCount(playerState_s *param_1)
+uint __cdecl BG_Gesture_GetAvailableSlotCount(playerState_s *ps)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x3d9,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar2 = (param_1->gestureState).gestures[0].state == GESTURE_STATE_OFF;
+  bVar2 = (ps->gestureState).gestures[0].state == GESTURE_STATE_OFF;
   uVar1 = bVar2 + 1;
-  if ((param_1->gestureState).gestures[1].state != GESTURE_STATE_OFF) {
+  if ((ps->gestureState).gestures[1].state != GESTURE_STATE_OFF) {
     uVar1 = (uint)bVar2;
   }
   return uVar1;
@@ -1669,27 +1670,27 @@ uint __cdecl BG_Gesture_GetAvailableSlotCount(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Gesture_IsPlaying(playerState_s *param_1,int param_2,bool param_3)
+bool __cdecl BG_Gesture_IsPlaying(playerState_s *ps,int gameTime,bool ignoreBlendingOut)
 
 {
   GestureStateType GVar1;
   bool bVar2;
-  uint uVar3;
-  GestureState *pGVar4;
+  uint slot;
+  GestureState *pGVar3;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",1000,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar3 = 0;
-  pGVar4 = &param_1->gestureState;
-  while ((GVar1 = pGVar4->gestures[0].state, GVar1 == GESTURE_STATE_OFF ||
-         (((param_3 && (GVar1 != GESTURE_STATE_PLAYING)) &&
-          (bVar2 = BG_Gesture_IsReadyToBlendOut(param_1,uVar3,param_2,0), bVar2))))) {
-    uVar3 = uVar3 + 1;
-    pGVar4 = (GestureState *)(pGVar4->gestures + 1);
-    if (1 < uVar3) {
+  slot = 0;
+  pGVar3 = &ps->gestureState;
+  while ((GVar1 = pGVar3->gestures[0].state, GVar1 == GESTURE_STATE_OFF ||
+         (((ignoreBlendingOut && (GVar1 != GESTURE_STATE_PLAYING)) &&
+          (bVar2 = BG_Gesture_IsReadyToBlendOut(ps,slot,gameTime,0), bVar2))))) {
+    slot = slot + 1;
+    pGVar3 = (GestureState *)(pGVar3->gestures + 1);
+    if (1 < slot) {
       return false;
     }
   }
@@ -1704,28 +1705,28 @@ bool __cdecl BG_Gesture_IsPlaying(playerState_s *param_1,int param_2,bool param_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Gesture_IsPlayingByIndex(playerState_s *param_1,uint param_2,uint *param_3)
+bool __cdecl BG_Gesture_IsPlayingByIndex(playerState_s *ps,uint gestureIndex,uint *outSlot)
 
 {
   GestureStateType GVar1;
   uint uVar2;
-  uint uVar3;
+  uint slot;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x404,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar3 = 0;
-  while ((GVar1 = BG_Gesture_GetState(param_1,uVar3), GVar1 == GESTURE_STATE_OFF ||
-         (uVar2 = BG_Gesture_GetIndexBySlot(param_1,uVar3), uVar2 != param_2))) {
-    uVar3 = uVar3 + 1;
-    if (1 < uVar3) {
+  slot = 0;
+  while ((GVar1 = BG_Gesture_GetState(ps,slot), GVar1 == GESTURE_STATE_OFF ||
+         (uVar2 = BG_Gesture_GetIndexBySlot(ps,slot), uVar2 != gestureIndex))) {
+    slot = slot + 1;
+    if (1 < slot) {
       return false;
     }
   }
-  if (param_3 != (uint *)0x0) {
-    *param_3 = uVar3;
+  if (outSlot != (uint *)0x0) {
+    *outSlot = slot;
   }
   return true;
 }
@@ -1738,29 +1739,29 @@ bool __cdecl BG_Gesture_IsPlayingByIndex(playerState_s *param_1,uint param_2,uin
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Gesture_IsStoppingByIndex(playerState_s *param_1,uint param_2)
+bool __cdecl BG_Gesture_IsStoppingByIndex(playerState_s *ps,uint gestureIndex)
 
 {
   GestureStateType GVar1;
   uint uVar2;
-  uint uVar3;
+  uint slot;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x417,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar3 = 0;
+  slot = 0;
   do {
-    GVar1 = BG_Gesture_GetState(param_1,uVar3);
+    GVar1 = BG_Gesture_GetState(ps,slot);
     if (GVar1 == GESTURE_STATE_STOPPING) {
-      uVar2 = BG_Gesture_GetIndexBySlot(param_1,uVar3);
-      if (uVar2 == param_2) {
+      uVar2 = BG_Gesture_GetIndexBySlot(ps,slot);
+      if (uVar2 == gestureIndex) {
         return true;
       }
     }
-    uVar3 = uVar3 + 1;
-  } while (uVar3 < 2);
+    slot = slot + 1;
+  } while (slot < 2);
   return false;
 }
 
@@ -1772,26 +1773,26 @@ bool __cdecl BG_Gesture_IsStoppingByIndex(playerState_s *param_1,uint param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Gesture_IsPlayingBySlot(playerState_s *param_1,uint param_2,uint *param_3)
+bool __cdecl BG_Gesture_IsPlayingBySlot(playerState_s *ps,uint slot,uint *outGestureIndex)
 
 {
   GestureStateType GVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x426,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x427,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  GVar1 = BG_Gesture_GetState(param_1,param_2);
+  GVar1 = BG_Gesture_GetState(ps,slot);
   if (GVar1 != GESTURE_STATE_OFF) {
-    if (param_3 != (uint *)0x0) {
-      *param_3 = (param_1->gestureState).gestures[param_2].index;
+    if (outGestureIndex != (uint *)0x0) {
+      *outGestureIndex = (ps->gestureState).gestures[slot].index;
     }
     return true;
   }
@@ -1806,21 +1807,21 @@ bool __cdecl BG_Gesture_IsPlayingBySlot(playerState_s *param_1,uint param_2,uint
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_Gesture_GetStartTime(playerState_s *param_1,uint param_2)
+int __cdecl BG_Gesture_GetStartTime(playerState_s *ps,uint slot)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x438,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x439,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  return (param_1->gestureState).gestures[param_2].startTime;
+  return (ps->gestureState).gestures[slot].startTime;
 }
 
 
@@ -1831,21 +1832,21 @@ int __cdecl BG_Gesture_GetStartTime(playerState_s *param_1,uint param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_Gesture_GetTargetEntity(playerState_s *param_1,uint param_2)
+int __cdecl BG_Gesture_GetTargetEntity(playerState_s *ps,uint slot)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x441,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x442,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  return (param_1->gestureState).gestures[param_2].targetEntNum;
+  return (ps->gestureState).gestures[slot].targetEntNum;
 }
 
 
@@ -1856,44 +1857,44 @@ int __cdecl BG_Gesture_GetTargetEntity(playerState_s *param_1,uint param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl BG_Gesture_GetElapsedTime(playerState_s *param_1,uint param_2,int param_3)
+float __cdecl BG_Gesture_GetElapsedTime(playerState_s *ps,uint slot,int gameTime)
 
 {
   GestureSlotState *pGVar1;
-  Gesture *pGVar2;
-  float fVar3;
-  float fVar4;
+  Gesture *gesture;
+  float max;
+  float val;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",1099,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x44c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar1 = (param_1->gestureState).gestures + param_2;
+  pGVar1 = (ps->gestureState).gestures + slot;
   if (pGVar1 == (GestureSlotState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x450,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  pGVar2 = BG_Gesture_GetCurrentAsset(param_1,param_2);
-  if (pGVar2 == (Gesture *)0x0) {
+  gesture = BG_Gesture_GetCurrentAsset(ps,slot);
+  if (gesture == (Gesture *)0x0) {
     return 0.0;
   }
-  fVar4 = 0.0;
-  if (pGVar1->startTime < param_3) {
-    fVar4 = (float)((pGVar1->jumpTime - pGVar1->startTime) + param_3) * 0.001;
+  val = 0.0;
+  if (pGVar1->startTime < gameTime) {
+    val = (float)((pGVar1->jumpTime - pGVar1->startTime) + gameTime) * 0.001;
   }
-  if (pGVar2->looping == false) {
-    fVar3 = BG_Gesture_GetAnimLengthInSeconds(pGVar2);
-    fVar4 = I_fclamp(fVar4,0.0,fVar3);
+  if (gesture->looping == false) {
+    max = BG_Gesture_GetAnimLengthInSeconds(gesture);
+    val = I_fclamp(val,0.0,max);
   }
-  return fVar4;
+  return val;
 }
 
 
@@ -1904,29 +1905,29 @@ float __cdecl BG_Gesture_GetElapsedTime(playerState_s *param_1,uint param_2,int 
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl PM_Gesture_SetState_Off(playerState_s *param_1,uint param_2,bool param_3,int param_4)
+void __cdecl PM_Gesture_SetState_Off(playerState_s *ps,uint slot,bool blendOut,int gameTime)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x46a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x46b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  (param_1->gestureState).gestures[param_2].state = GESTURE_STATE_OFF;
-  (param_1->gestureState).gestures[param_2].targetEntNum = 0x7ff;
-  (param_1->gestureState).gestures[param_2].jumpTime = 0;
-  (param_1->gestureState).gestures[param_2].flags = 0;
-  (param_1->gestureState).slotBlend = 0;
-  (param_1->gestureState).slotBlendDuration = 0;
-  (param_1->gestureState).gestures[param_2].endTime = param_4;
-  if (!param_3) {
-    (param_1->gestureState).gestures[param_2].stopTime = param_4;
+  (ps->gestureState).gestures[slot].state = GESTURE_STATE_OFF;
+  (ps->gestureState).gestures[slot].targetEntNum = 0x7ff;
+  (ps->gestureState).gestures[slot].jumpTime = 0;
+  (ps->gestureState).gestures[slot].flags = 0;
+  (ps->gestureState).slotBlend = 0;
+  (ps->gestureState).slotBlendDuration = 0;
+  (ps->gestureState).gestures[slot].endTime = gameTime;
+  if (!blendOut) {
+    (ps->gestureState).gestures[slot].stopTime = gameTime;
   }
   return;
 }
@@ -1940,26 +1941,26 @@ void __cdecl PM_Gesture_SetState_Off(playerState_s *param_1,uint param_2,bool pa
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-BG_Gesture_SetState_Stopping(playerState_s *param_1,uint param_2,int param_3,bool param_4)
+BG_Gesture_SetState_Stopping(playerState_s *ps,uint slot,int gameTime,bool cancelTransitions)
 
 {
   int *piVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x47e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x47f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  (param_1->gestureState).gestures[param_2].state = GESTURE_STATE_STOPPING;
-  (param_1->gestureState).gestures[param_2].stopTime = param_3;
-  if (param_4) {
-    piVar1 = &(param_1->gestureState).gestures[param_2].flags;
+  (ps->gestureState).gestures[slot].state = GESTURE_STATE_STOPPING;
+  (ps->gestureState).gestures[slot].stopTime = gameTime;
+  if (cancelTransitions) {
+    piVar1 = &(ps->gestureState).gestures[slot].flags;
     *piVar1 = *piVar1 | 4;
   }
   return;
@@ -1975,33 +1976,33 @@ BG_Gesture_SetState_Stopping(playerState_s *param_1,uint param_2,int param_3,boo
 
 void __cdecl
 BG_Gesture_SetState_Playing
-          (playerState_s *param_1,uint param_2,uint param_3,int param_4,int param_5,bool param_6,
-          bool param_7,bool param_8,int param_9,int param_10)
+          (playerState_s *ps,uint slot,uint gestureIndex,int gameTime,int jumpTime,bool forcePlay,
+          bool checkStateBothHandsAkimbo,bool slotBlend,int slotBlendDuration,int targetEntNumber)
 
 {
   int *piVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x48d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x48e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  (param_1->gestureState).gestures[param_2].index = param_3;
-  (param_1->gestureState).gestures[param_2].targetEntNum = param_10;
-  (param_1->gestureState).gestures[param_2].jumpTime = param_5;
-  (param_1->gestureState).gestures[param_2].startTime = param_4;
-  piVar1 = &(param_1->gestureState).gestures[param_2].flags;
-  *piVar1 = *piVar1 | (uint)param_7 * 2 | (uint)param_6;
-  (param_1->gestureState).gestures[param_2].state = GESTURE_STATE_PLAYING;
-  (param_1->gestureState).gestures[param_2].endTime = 0;
-  (param_1->gestureState).slotBlend = (uint)param_8;
-  (param_1->gestureState).slotBlendDuration = param_9;
+  (ps->gestureState).gestures[slot].index = gestureIndex;
+  (ps->gestureState).gestures[slot].targetEntNum = targetEntNumber;
+  (ps->gestureState).gestures[slot].jumpTime = jumpTime;
+  (ps->gestureState).gestures[slot].startTime = gameTime;
+  piVar1 = &(ps->gestureState).gestures[slot].flags;
+  *piVar1 = *piVar1 | (uint)checkStateBothHandsAkimbo * 2 | (uint)forcePlay;
+  (ps->gestureState).gestures[slot].state = GESTURE_STATE_PLAYING;
+  (ps->gestureState).gestures[slot].endTime = 0;
+  (ps->gestureState).slotBlend = (uint)slotBlend;
+  (ps->gestureState).slotBlendDuration = slotBlendDuration;
   return;
 }
 
@@ -2013,49 +2014,49 @@ BG_Gesture_SetState_Playing
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_Gesture_SetEndTime(playerState_s *param_1,uint param_2,int param_3)
+void __cdecl BG_Gesture_SetEndTime(playerState_s *ps,uint slot,int outDuration)
 
 {
   GestureSlotState *pGVar1;
   int iVar2;
   int iVar3;
-  Gesture *pGVar4;
-  GestureAnimationSettings *pGVar5;
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar4;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x49f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4a0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (param_3 < 0) {
+  if (outDuration < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4a1,
                        ASSERT_TYPE_ASSERT,"(outDuration >= 0)","%s");
   }
-  pGVar1 = (param_1->gestureState).gestures + param_2;
+  pGVar1 = (ps->gestureState).gestures + slot;
   if (pGVar1->state == GESTURE_STATE_STOPPING) {
-    pGVar4 = BG_Gesture_GetCurrentAsset(param_1,param_2);
-    if (pGVar4 == (Gesture *)0x0) {
+    gesture = BG_Gesture_GetCurrentAsset(ps,slot);
+    if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4a8,
                          ASSERT_TYPE_ASSERT,"(gesture)","%s");
     }
-    pGVar5 = BG_Gesture_GetAnimationSettings(pGVar4);
-    if (pGVar5 == (GestureAnimationSettings *)0x0) {
+    pGVar4 = BG_Gesture_GetAnimationSettings(gesture);
+    if (pGVar4 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4aa,
                          ASSERT_TYPE_ASSERT,"(animSettings)","%s");
     }
     iVar2 = pGVar1->endTime;
-    iVar3 = pGVar5->outDuration;
-    if (param_3 < pGVar5->outDuration) {
-      iVar3 = param_3;
+    iVar3 = pGVar4->outDuration;
+    if (outDuration < pGVar4->outDuration) {
+      iVar3 = outDuration;
     }
     iVar3 = iVar3 + pGVar1->stopTime;
     if ((iVar2 != 0) && (iVar2 < iVar3)) {
@@ -2074,50 +2075,50 @@ void __cdecl BG_Gesture_SetEndTime(playerState_s *param_1,uint param_2,int param
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_Gesture_GetRemainingTime(playerState_s *param_1,uint param_2,int param_3)
+int __cdecl BG_Gesture_GetRemainingTime(playerState_s *ps,uint slot,int gameTime)
 
 {
   int iVar1;
-  Gesture *pGVar2;
-  GestureAnimationSettings *pGVar3;
-  float fVar4;
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar2;
+  float fVar3;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4bd,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 < 1) {
+  if (gameTime < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4be,
                        ASSERT_TYPE_ASSERT,"(gameTime > 0)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4bf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if ((param_1->gestureState).gestures[param_2].state != GESTURE_STATE_OFF) {
-    pGVar2 = BG_Gesture_GetCurrentAsset(param_1,param_2);
-    if (pGVar2 == (Gesture *)0x0) {
+  if ((ps->gestureState).gestures[slot].state != GESTURE_STATE_OFF) {
+    gesture = BG_Gesture_GetCurrentAsset(ps,slot);
+    if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4c6,
                          ASSERT_TYPE_ASSERT,"(gesture)","%s");
     }
-    pGVar3 = BG_Gesture_GetAnimationSettings(pGVar2);
-    if (pGVar3 == (GestureAnimationSettings *)0x0) {
+    pGVar2 = BG_Gesture_GetAnimationSettings(gesture);
+    if (pGVar2 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4c9,
                          ASSERT_TYPE_ASSERT,"(animSettings)","%s");
     }
-    iVar1 = (param_1->gestureState).gestures[param_2].endTime;
-    if ((iVar1 != 0) && ((param_1->gestureState).gestures[param_2].startTime < iVar1)) {
-      return iVar1 - param_3;
+    iVar1 = (ps->gestureState).gestures[slot].endTime;
+    if ((iVar1 != 0) && ((ps->gestureState).gestures[slot].startTime < iVar1)) {
+      return iVar1 - gameTime;
     }
-    if ((pGVar3->hasTransitions == false) || (pGVar2->looping == false)) {
-      fVar4 = BG_Gesture_GetElapsedTime(param_1,param_2,param_3);
-      return pGVar3->animationLength - (int)(fVar4 * 1000.0);
+    if ((pGVar2->hasTransitions == false) || (gesture->looping == false)) {
+      fVar3 = BG_Gesture_GetElapsedTime(ps,slot,gameTime);
+      return pGVar2->animationLength - (int)(fVar3 * 1000.0);
     }
   }
   return -1;
@@ -2136,23 +2137,22 @@ int __cdecl BG_Gesture_GetRemainingTime(playerState_s *param_1,uint param_2,int 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_Gesture_SendNotiftyEvent(pmove_t *param_1,playerState_s *param_2,uint param_3)
+void __cdecl PM_Gesture_SendNotiftyEvent(pmove_t *pm,playerState_s *ps,uint slot)
 
 {
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4e6,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_3) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4e7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
   BG_AddPredictableEventToPlayerstate
-            (EV_GESTURE_STOPPED_NOTIFY,param_3,(param_1->cmd).serverTime,param_1->weaponMap,param_2)
-  ;
+            (EV_GESTURE_STOPPED_NOTIFY,slot,(pm->cmd).serverTime,pm->weaponMap,ps);
   return;
 }
 
@@ -2164,7 +2164,7 @@ void __cdecl PM_Gesture_SendNotiftyEvent(pmove_t *param_1,playerState_s *param_2
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_Gesture_UpdateSlotBlend(playerState_s *param_1,int param_2)
+void __cdecl BG_Gesture_UpdateSlotBlend(playerState_s *ps,int gameTime)
 
 {
   bool bVar1;
@@ -2172,73 +2172,73 @@ void __cdecl BG_Gesture_UpdateSlotBlend(playerState_s *param_1,int param_2)
   bool bVar3;
   bool bVar4;
   uint uVar5;
-  Gesture *pGVar6;
-  uint uVar7;
-  GestureState *pGVar8;
-  int iVar9;
-  int iVar10;
-  float fVar11;
-  float fVar12;
+  Gesture *gesture;
+  uint slot;
+  GestureState *pGVar6;
+  int iVar7;
+  int iVar8;
+  float fVar9;
+  float fVar10;
   
   bVar2 = false;
   bVar1 = false;
   bVar3 = false;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4f4,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar12 = 0.001;
-  uVar7 = 0;
-  pGVar8 = &param_1->gestureState;
-  iVar9 = 0;
+  fVar10 = 0.001;
+  slot = 0;
+  pGVar6 = &ps->gestureState;
+  iVar7 = 0;
   do {
-    iVar10 = iVar9;
-    if (pGVar8->gestures[0].state != GESTURE_STATE_OFF) {
-      pGVar6 = BG_Gesture_GetCurrentAsset(param_1,uVar7);
-      if (pGVar6 == (Gesture *)0x0) {
+    iVar8 = iVar7;
+    if (pGVar6->gestures[0].state != GESTURE_STATE_OFF) {
+      gesture = BG_Gesture_GetCurrentAsset(ps,slot);
+      if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x4fe,
                            ASSERT_TYPE_ASSERT,"(gesture)","%s");
       }
-      uVar5 = BG_Gesture_GetIndexFromGesture(pGVar6);
+      uVar5 = BG_Gesture_GetIndexFromGesture(gesture);
       if ((uVar5 == 0x100) || ((ulonglong)uVar5 * 0x48 == -0x148a896a8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x501,
                            ASSERT_TYPE_ASSERT,"(animSettings)","%s");
       }
-      iVar10 = s_bgGesturesDefs[uVar5].animSettings.blendInEndTime;
-      bVar4 = BG_Gesture_IsJumpTimeBlendActive(param_1,uVar7,param_2);
+      iVar8 = s_bgGesturesDefs[uVar5].animSettings.blendInEndTime;
+      bVar4 = BG_Gesture_IsJumpTimeBlendActive(ps,slot,gameTime);
       if (bVar4) {
         bVar3 = true;
-        iVar10 = (param_1->gestureState).slotBlendDuration;
+        iVar8 = (ps->gestureState).slotBlendDuration;
       }
-      else if ((pGVar8->gestures[0].state != GESTURE_STATE_PLAYING) ||
-              (fVar11 = BG_Gesture_GetElapsedTime(param_1,uVar7,param_2),
-              (float)iVar10 * fVar12 < fVar11)) {
-        iVar10 = iVar9;
-        if (pGVar8->gestures[0].state == GESTURE_STATE_STOPPING) {
+      else if ((pGVar6->gestures[0].state != GESTURE_STATE_PLAYING) ||
+              (fVar9 = BG_Gesture_GetElapsedTime(ps,slot,gameTime), (float)iVar8 * fVar10 < fVar9))
+      {
+        iVar8 = iVar7;
+        if (pGVar6->gestures[0].state == GESTURE_STATE_STOPPING) {
           bVar1 = true;
         }
       }
       else {
         bVar2 = true;
-        if ((param_1->gestureState).slotBlend != 0) {
-          iVar10 = (param_1->gestureState).slotBlendDuration;
+        if ((ps->gestureState).slotBlend != 0) {
+          iVar8 = (ps->gestureState).slotBlendDuration;
         }
       }
     }
-    uVar7 = uVar7 + 1;
-    pGVar8 = (GestureState *)(pGVar8->gestures + 1);
-    iVar9 = iVar10;
-    if (1 < uVar7) {
+    slot = slot + 1;
+    pGVar6 = (GestureState *)(pGVar6->gestures + 1);
+    iVar7 = iVar8;
+    if (1 < slot) {
       if (((!bVar1) || (!bVar2)) && (!bVar3)) {
-        (param_1->gestureState).slotBlend = 0;
-        (param_1->gestureState).slotBlendDuration = iVar10;
+        (ps->gestureState).slotBlend = 0;
+        (ps->gestureState).slotBlendDuration = iVar8;
         return;
       }
-      (param_1->gestureState).slotBlend = 1;
-      (param_1->gestureState).slotBlendDuration = iVar10;
+      (ps->gestureState).slotBlend = 1;
+      (ps->gestureState).slotBlendDuration = iVar8;
       return;
     }
   } while( true );
@@ -2257,66 +2257,66 @@ void __cdecl BG_Gesture_UpdateSlotBlend(playerState_s *param_1,int param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_Gesture_ProcessState(pmove_t *param_1)
+void __cdecl PM_Gesture_ProcessState(pmove_t *pm)
 
 {
   int iVar1;
-  playerState_s *ppVar2;
-  Gesture *pGVar3;
-  GestureAnimationSettings *pGVar4;
-  int *piVar5;
-  uint uVar6;
-  bool bVar7;
+  playerState_s *ps;
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar2;
+  int *piVar3;
+  uint slot;
+  bool bVar4;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x52d,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x52d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar1 = (param_1->cmd).serverTime;
-  piVar5 = &(ppVar2->gestureState).gestures[0].startTime;
-  uVar6 = 0;
+  iVar1 = (pm->cmd).serverTime;
+  piVar3 = &(ps->gestureState).gestures[0].startTime;
+  slot = 0;
   do {
-    if (((GestureSlotState *)(piVar5 + -3))->state != GESTURE_STATE_OFF) {
-      pGVar3 = BG_Gesture_GetCurrentAsset(ppVar2,uVar6);
-      if (pGVar3 != (Gesture *)0x0) {
-        pGVar4 = BG_Gesture_GetAnimationSettings(pGVar3);
-        if (pGVar4 == (GestureAnimationSettings *)0x0) {
+    if (((GestureSlotState *)(piVar3 + -3))->state != GESTURE_STATE_OFF) {
+      gesture = BG_Gesture_GetCurrentAsset(ps,slot);
+      if (gesture != (Gesture *)0x0) {
+        pGVar2 = BG_Gesture_GetAnimationSettings(gesture);
+        if (pGVar2 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x541,
                              ASSERT_TYPE_ASSERT,"(animSettings)","%s");
         }
-        if (((GestureSlotState *)(piVar5 + -3))->state == GESTURE_STATE_PLAYING) {
-          if ((pGVar3->looping == false) || (pGVar4->outStartTime <= piVar5[1])) {
-            bVar7 = false;
+        if (((GestureSlotState *)(piVar3 + -3))->state == GESTURE_STATE_PLAYING) {
+          if ((gesture->looping == false) || (pGVar2->outStartTime <= piVar3[1])) {
+            bVar4 = false;
           }
           else {
-            bVar7 = true;
+            bVar4 = true;
           }
-          if (((pGVar4->animationLength - piVar5[1]) + *piVar5 <= iVar1) && (!bVar7)) {
-            bVar7 = false;
+          if (((pGVar2->animationLength - piVar3[1]) + *piVar3 <= iVar1) && (!bVar4)) {
+            bVar4 = false;
 LAB_1402b93b3:
-            PM_Gesture_SetState_Off(ppVar2,uVar6,bVar7,(param_1->cmd).serverTime);
-            PM_Gesture_SendNotiftyEvent(param_1,ppVar2,uVar6);
+            PM_Gesture_SetState_Off(ps,slot,bVar4,(pm->cmd).serverTime);
+            PM_Gesture_SendNotiftyEvent(pm,ps,slot);
           }
         }
-        else if ((((GestureSlotState *)(piVar5 + -3))->state == GESTURE_STATE_STOPPING) &&
-                (piVar5[3] <= iVar1)) {
-          bVar7 = true;
+        else if ((((GestureSlotState *)(piVar3 + -3))->state == GESTURE_STATE_STOPPING) &&
+                (piVar3[3] <= iVar1)) {
+          bVar4 = true;
           goto LAB_1402b93b3;
         }
       }
     }
-    uVar6 = uVar6 + 1;
-    piVar5 = piVar5 + 8;
-    if (1 < uVar6) {
-      BG_Gesture_UpdateSlotBlend(ppVar2,(param_1->cmd).serverTime);
+    slot = slot + 1;
+    piVar3 = piVar3 + 8;
+    if (1 < slot) {
+      BG_Gesture_UpdateSlotBlend(ps,(pm->cmd).serverTime);
       return;
     }
   } while( true );
@@ -2331,63 +2331,64 @@ LAB_1402b93b3:
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-BG_Gesture_StopAll(playerState_s *param_1,int param_2,bool param_3,int param_4,bool param_5)
+BG_Gesture_StopAll(playerState_s *ps,int gameTime,bool earlyOut,int outDuration,
+                  bool cancelTransitions)
 
 {
   GestureStateType GVar1;
-  uint uVar2;
-  int iVar3;
+  uint slot;
+  int outDuration_00;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x563,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar2 = 0;
+  slot = 0;
   do {
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x5f2,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (1 < uVar2) {
+    if (1 < slot) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x5f3,
                          ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                          "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
     }
-    if (param_5) {
-      if (!param_3) {
+    if (cancelTransitions) {
+      if (!earlyOut) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x5f4,
                            ASSERT_TYPE_ASSERT,
                            "((cancelTransitions && earlyOut) || (!cancelTransitions))","%s");
       }
 LAB_1402b895d:
-      GVar1 = BG_Gesture_GetState(param_1,uVar2);
-      if (param_4 == 0) {
+      GVar1 = BG_Gesture_GetState(ps,slot);
+      if (outDuration == 0) {
         if (GVar1 != GESTURE_STATE_OFF) {
-          PM_Gesture_SetState_Off(param_1,uVar2,false,param_2);
+          PM_Gesture_SetState_Off(ps,slot,false,gameTime);
         }
       }
       else if (GVar1 == GESTURE_STATE_PLAYING) {
-        BG_Gesture_SetState_Stopping(param_1,uVar2,param_2,param_5);
-        iVar3 = param_4;
+        BG_Gesture_SetState_Stopping(ps,slot,gameTime,cancelTransitions);
+        outDuration_00 = outDuration;
 LAB_1402b891c:
-        BG_Gesture_SetEndTime(param_1,uVar2,iVar3);
+        BG_Gesture_SetEndTime(ps,slot,outDuration_00);
       }
     }
     else {
-      if (param_3) goto LAB_1402b895d;
-      GVar1 = BG_Gesture_GetState(param_1,uVar2);
+      if (earlyOut) goto LAB_1402b895d;
+      GVar1 = BG_Gesture_GetState(ps,slot);
       if (GVar1 == GESTURE_STATE_PLAYING) {
-        BG_Gesture_SetState_Stopping(param_1,uVar2,param_2,false);
-        iVar3 = 0x7fffffff;
+        BG_Gesture_SetState_Stopping(ps,slot,gameTime,false);
+        outDuration_00 = 0x7fffffff;
         goto LAB_1402b891c;
       }
     }
-    uVar2 = uVar2 + 1;
-    if (1 < uVar2) {
+    slot = slot + 1;
+    if (1 < slot) {
       return;
     }
   } while( true );
@@ -2401,22 +2402,22 @@ LAB_1402b891c:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Gesture_GetAvailableSlot(playerState_s *param_1,uint *param_2)
+bool __cdecl BG_Gesture_GetAvailableSlot(playerState_s *ps,uint *outSlot)
 
 {
   uint uVar1;
   GestureState *pGVar2;
   
-  if (param_2 == (uint *)0x0) {
+  if (outSlot == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x56e,
                        ASSERT_TYPE_ASSERT,"(outSlot)","%s");
   }
-  *param_2 = 2;
-  pGVar2 = &param_1->gestureState;
+  *outSlot = 2;
+  pGVar2 = &ps->gestureState;
   uVar1 = 0;
   do {
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x34f,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -2428,7 +2429,7 @@ bool __cdecl BG_Gesture_GetAvailableSlot(playerState_s *param_1,uint *param_2)
                          "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
     }
     if (pGVar2->gestures[0].state == GESTURE_STATE_OFF) {
-      *param_2 = uVar1;
+      *outSlot = uVar1;
       return true;
     }
     uVar1 = uVar1 + 1;
@@ -2447,9 +2448,10 @@ bool __cdecl BG_Gesture_GetAvailableSlot(playerState_s *param_1,uint *param_2)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 bool __cdecl
-BG_Gesture_Play(BgWeaponMap *param_1,playerState_s *param_2,uint param_3,int param_4,int param_5,
-               bool param_6,bool param_7,bool param_8,bool param_9,int param_10,bool param_11,
-               int param_12,uint *param_13,GestureError *param_14)
+BG_Gesture_Play(BgWeaponMap *weaponMap,playerState_s *ps,uint gestureIndex,int gameTime,
+               int startTime,bool checkStateAkimboHands,bool stopAllGestures,
+               bool ignoreGamePlayState,bool slotBlend,int slotBlendDuration,bool cancelTransitions,
+               int targetEntNumber,uint *outSlot,GestureError *outErrorCode)
 
 {
   int *piVar1;
@@ -2459,25 +2461,25 @@ BG_Gesture_Play(BgWeaponMap *param_1,playerState_s *param_2,uint param_3,int par
   GestureStateType GVar5;
   uint uVar6;
   Weapon *pWVar7;
-  Gesture *pGVar8;
-  GestureAnimationSettings *pGVar9;
-  char *pcVar10;
-  uint uVar11;
-  uint uVar12;
-  ulonglong uVar13;
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar8;
+  char *fmt;
+  uint uVar9;
+  uint slot;
+  ulonglong uVar10;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x583,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x584,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_14 != (GestureError *)0x0) {
-    *param_14 = GESTURE_ERROR_NONE;
+  if (outErrorCode != (GestureError *)0x0) {
+    *outErrorCode = GESTURE_ERROR_NONE;
   }
   pdVar4 = DCONST_DVARBOOL_viewmodelGestures;
   if (DCONST_DVARBOOL_viewmodelGestures == (dvar_t *)0x0) {
@@ -2489,148 +2491,149 @@ BG_Gesture_Play(BgWeaponMap *param_1,playerState_s *param_2,uint param_3,int par
   if ((pdVar4->current).enabled == false) {
     return false;
   }
-  if (param_3 == 0x100) {
+  if (gestureIndex == 0x100) {
     return false;
   }
-  uVar13 = 0;
+  uVar10 = 0;
   while( true ) {
-    uVar12 = (uint)uVar13;
-    GVar5 = BG_Gesture_GetState(param_2,uVar12);
+    slot = (uint)uVar10;
+    GVar5 = BG_Gesture_GetState(ps,slot);
     if (GVar5 == GESTURE_STATE_OFF) break;
-    uVar13 = (ulonglong)(uVar12 + 1);
-    if (1 < uVar12 + 1) {
+    uVar10 = (ulonglong)(slot + 1);
+    if (1 < slot + 1) {
       return false;
     }
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x404,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar11 = 0;
+  uVar9 = 0;
   do {
-    GVar5 = BG_Gesture_GetState(param_2,uVar11);
+    GVar5 = BG_Gesture_GetState(ps,uVar9);
     if ((GVar5 != GESTURE_STATE_OFF) &&
-       (uVar6 = BG_Gesture_GetIndexBySlot(param_2,uVar11), uVar6 == param_3)) {
+       (uVar6 = BG_Gesture_GetIndexBySlot(ps,uVar9), uVar6 == gestureIndex)) {
       return false;
     }
-    uVar11 = uVar11 + 1;
-  } while (uVar11 < 2);
-  pWVar7 = BG_GetCurrentWeaponForPlayer(param_1,param_2);
+    uVar9 = uVar9 + 1;
+  } while (uVar9 < 2);
+  pWVar7 = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
   if (pWVar7->weaponIdx == 0) {
-    if (param_14 != (GestureError *)0x0) {
-      *param_14 = GESTURE_ERROR_NO_WEAPON;
+    if (outErrorCode != (GestureError *)0x0) {
+      *outErrorCode = GESTURE_ERROR_NO_WEAPON;
     }
   }
   else {
-    if (param_7) {
-      if (param_2 == (playerState_s *)0x0) {
+    if (stopAllGestures) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x563,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      uVar11 = 0;
+      uVar9 = 0;
       do {
-        BG_Gesture_StopBySlot(param_2,uVar11,param_4,param_9,param_10,param_11);
-        uVar11 = uVar11 + 1;
-      } while (uVar11 < 2);
+        BG_Gesture_StopBySlot(ps,uVar9,gameTime,slotBlend,slotBlendDuration,cancelTransitions);
+        uVar9 = uVar9 + 1;
+      } while (uVar9 < 2);
     }
-    GVar5 = BG_Gesture_GetState(param_2,uVar12);
+    GVar5 = BG_Gesture_GetState(ps,slot);
     if (GVar5 != GESTURE_STATE_OFF) {
       return false;
     }
-    pGVar8 = BG_Gesture_GetAssetFromIndex(param_3);
-    if (pGVar8 != (Gesture *)0x0) {
-      if (3 < (int)pGVar8->type) {
+    gesture = BG_Gesture_GetAssetFromIndex(gestureIndex);
+    if (gesture != (Gesture *)0x0) {
+      if (3 < (int)gesture->type) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x2f1,
                            ASSERT_TYPE_ASSERT,"(gesture->type < GESTURE_TYPE_NUM)","%s");
       }
-      ppXVar3 = pGVar8->anims;
+      ppXVar3 = gesture->anims;
       if (ppXVar3 == (XAnimParts **)0x0) {
-        pcVar10 = "WARNING: Gesture \'%s\' does not contain animations.\n";
+        fmt = "WARNING: Gesture \'%s\' does not contain animations.\n";
       }
       else {
-        GVar2 = pGVar8->type;
+        GVar2 = gesture->type;
         if (((GVar2 < GESTURE_TYPE_NUM) && (*ppXVar3 == (XAnimParts *)0x0)) &&
            (ppXVar3[5] == (XAnimParts *)0x0)) {
-          if (param_14 == (GestureError *)0x0) {
+          if (outErrorCode == (GestureError *)0x0) {
             return false;
           }
-          *param_14 = GESTURE_ERROR_LEFT_RIGHT_CENTER_REQUIRED;
+          *outErrorCode = GESTURE_ERROR_LEFT_RIGHT_CENTER_REQUIRED;
           return false;
         }
         if (GVar2 == GESTURE_TYPE_DIRECTIONAL) {
           if ((((ppXVar3[6] != (XAnimParts *)0x0) || (ppXVar3[7] != (XAnimParts *)0x0)) ||
               ((ppXVar3[8] != (XAnimParts *)0x0 || (ppXVar3[9] != (XAnimParts *)0x0)))) &&
              (ppXVar3[5] == (XAnimParts *)0x0)) {
-            if (param_14 == (GestureError *)0x0) {
+            if (outErrorCode == (GestureError *)0x0) {
               return false;
             }
-            *param_14 = GESTURE_ERROR_RIGHT_CENTER_REQUIRED;
+            *outErrorCode = GESTURE_ERROR_RIGHT_CENTER_REQUIRED;
             return false;
           }
         }
         else if ((GVar2 == GESTURE_TYPE_LOOK_AROUND) &&
                 ((ppXVar3[0xe] == (XAnimParts *)0x0 || (ppXVar3[0xf] == (XAnimParts *)0x0)))) {
-          if (param_14 == (GestureError *)0x0) {
+          if (outErrorCode == (GestureError *)0x0) {
             return false;
           }
-          *param_14 = GESTURE_ERROR_YAW_PITCH_REQUIRED;
+          *outErrorCode = GESTURE_ERROR_YAW_PITCH_REQUIRED;
           return false;
         }
-        pGVar9 = BG_Gesture_GetAnimationSettings(pGVar8);
-        if ((pGVar9 != (GestureAnimationSettings *)0x0) && (pGVar9->isInitialized != false)) {
-          if ((0 < param_5) && (pGVar9->animationLength <= param_5)) {
-            if (param_14 == (GestureError *)0x0) {
+        pGVar8 = BG_Gesture_GetAnimationSettings(gesture);
+        if ((pGVar8 != (GestureAnimationSettings *)0x0) && (pGVar8->isInitialized != false)) {
+          if ((0 < startTime) && (pGVar8->animationLength <= startTime)) {
+            if (outErrorCode == (GestureError *)0x0) {
               return false;
             }
-            *param_14 = GESTURE_ERROR_INVALID_START_TIME;
+            *outErrorCode = GESTURE_ERROR_INVALID_START_TIME;
             return false;
           }
-          if ((pGVar8->type - GESTURE_TYPE_DIRECTIONAL & 0xfffffffd) == 0) {
-            if ((param_12 != 0x7ff) && ((param_12 < 0 || (0x7fd < (uint)param_12)))) {
-              if (param_14 == (GestureError *)0x0) {
+          if ((gesture->type - GESTURE_TYPE_DIRECTIONAL & 0xfffffffd) == 0) {
+            if ((targetEntNumber != 0x7ff) &&
+               ((targetEntNumber < 0 || (0x7fd < (uint)targetEntNumber)))) {
+              if (outErrorCode == (GestureError *)0x0) {
                 return false;
               }
-              *param_14 = GESTURE_ERROR_INVALID_TARGET;
+              *outErrorCode = GESTURE_ERROR_INVALID_TARGET;
               return false;
             }
           }
-          else if ((pGVar8->type & ~GESTURE_TYPE_LOOK_AROUND) == GESTURE_TYPE_NON_DIRECTIONAL) {
-            param_12 = 0x7ff;
+          else if ((gesture->type & ~GESTURE_TYPE_LOOK_AROUND) == GESTURE_TYPE_NON_DIRECTIONAL) {
+            targetEntNumber = 0x7ff;
           }
-          if (param_2 == (playerState_s *)0x0) {
+          if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x48d,
                                ASSERT_TYPE_ASSERT,"(ps)","%s");
           }
-          if (1 < uVar12) {
+          if (1 < slot) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x48e,
                                ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                                "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
           }
-          (param_2->gestureState).gestures[uVar13].index = param_3;
-          (param_2->gestureState).gestures[uVar13].startTime = param_4;
-          (param_2->gestureState).gestures[uVar13].targetEntNum = param_12;
-          piVar1 = &(param_2->gestureState).gestures[uVar13].flags;
-          *piVar1 = *piVar1 | (uint)param_6 * 2 | (uint)param_8;
-          (param_2->gestureState).gestures[uVar13].state = GESTURE_STATE_PLAYING;
-          (param_2->gestureState).gestures[uVar13].endTime = 0;
-          (param_2->gestureState).gestures[uVar13].jumpTime = param_5;
-          (param_2->gestureState).slotBlend = (uint)param_9;
-          (param_2->gestureState).slotBlendDuration = param_10;
-          if (param_13 != (uint *)0x0) {
-            *param_13 = uVar12;
+          (ps->gestureState).gestures[uVar10].index = gestureIndex;
+          (ps->gestureState).gestures[uVar10].startTime = gameTime;
+          (ps->gestureState).gestures[uVar10].targetEntNum = targetEntNumber;
+          piVar1 = &(ps->gestureState).gestures[uVar10].flags;
+          *piVar1 = *piVar1 | (uint)checkStateAkimboHands * 2 | (uint)ignoreGamePlayState;
+          (ps->gestureState).gestures[uVar10].state = GESTURE_STATE_PLAYING;
+          (ps->gestureState).gestures[uVar10].endTime = 0;
+          (ps->gestureState).gestures[uVar10].jumpTime = startTime;
+          (ps->gestureState).slotBlend = (uint)slotBlend;
+          (ps->gestureState).slotBlendDuration = slotBlendDuration;
+          if (outSlot != (uint *)0x0) {
+            *outSlot = slot;
           }
           return true;
         }
-        pcVar10 = 
+        fmt = 
         "WARNING: Gesture \'%s\' contains uninitialized anim settings. Gestures are not supported in transient files.\n"
         ;
       }
-      Com_PrintWarning(0x13,pcVar10);
+      Com_PrintWarning(0x13,fmt);
     }
   }
   return false;
@@ -2646,44 +2649,45 @@ BG_Gesture_Play(BgWeaponMap *param_1,playerState_s *param_2,uint param_3,int par
 
 bool __cdecl
 BG_Gesture_StopBySlot
-          (playerState_s *param_1,uint param_2,int param_3,bool param_4,int param_5,bool param_6)
+          (playerState_s *ps,uint slot,int gameTime,bool earlyOut,int outDuration,
+          bool cancelTransitions)
 
 {
   GestureStateType GVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x5f2,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 < 2) {
-    if (param_6) {
-      if (!param_4) {
+  if (slot < 2) {
+    if (cancelTransitions) {
+      if (!earlyOut) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x5f4,
                            ASSERT_TYPE_ASSERT,
                            "((cancelTransitions && earlyOut) || (!cancelTransitions))","%s");
       }
     }
-    else if (!param_4) {
-      GVar1 = BG_Gesture_GetState(param_1,param_2);
+    else if (!earlyOut) {
+      GVar1 = BG_Gesture_GetState(ps,slot);
       if (GVar1 != GESTURE_STATE_PLAYING) {
         return false;
       }
-      BG_Gesture_SetState_Stopping(param_1,param_2,param_3,param_6);
-      BG_Gesture_SetEndTime(param_1,param_2,0x7fffffff);
+      BG_Gesture_SetState_Stopping(ps,slot,gameTime,cancelTransitions);
+      BG_Gesture_SetEndTime(ps,slot,0x7fffffff);
       return true;
     }
-    GVar1 = BG_Gesture_GetState(param_1,param_2);
-    if (param_5 == 0) {
+    GVar1 = BG_Gesture_GetState(ps,slot);
+    if (outDuration == 0) {
       if (GVar1 != GESTURE_STATE_OFF) {
-        PM_Gesture_SetState_Off(param_1,param_2,false,param_3);
+        PM_Gesture_SetState_Off(ps,slot,false,gameTime);
         return true;
       }
     }
     else if (GVar1 == GESTURE_STATE_PLAYING) {
-      BG_Gesture_SetState_Stopping(param_1,param_2,param_3,param_6);
-      BG_Gesture_SetEndTime(param_1,param_2,param_5);
+      BG_Gesture_SetState_Stopping(ps,slot,gameTime,cancelTransitions);
+      BG_Gesture_SetEndTime(ps,slot,outDuration);
       return true;
     }
     return false;
@@ -2704,27 +2708,28 @@ BG_Gesture_StopBySlot
 
 bool __cdecl
 BG_Gesture_StopByIndex
-          (playerState_s *param_1,uint param_2,int param_3,bool param_4,int param_5,bool param_6)
+          (playerState_s *ps,uint index,int gameTime,bool earlyOut,int outDuration,
+          bool cancelTransitions)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
+  uint slot;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x61a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar3 = 0;
+  slot = 0;
   do {
-    uVar2 = BG_Gesture_GetIndexBySlot(param_1,uVar3);
-    if (uVar2 == param_2) {
-      bVar1 = BG_Gesture_StopBySlot(param_1,uVar3,param_3,param_4,param_5,param_6);
+    uVar2 = BG_Gesture_GetIndexBySlot(ps,slot);
+    if (uVar2 == index) {
+      bVar1 = BG_Gesture_StopBySlot(ps,slot,gameTime,earlyOut,outDuration,cancelTransitions);
       return bVar1;
     }
-    uVar3 = uVar3 + 1;
-  } while (uVar3 < 2);
+    slot = slot + 1;
+  } while (slot < 2);
   return false;
 }
 
@@ -2736,53 +2741,53 @@ BG_Gesture_StopByIndex
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_Gesture_GetWeaponStateDelayTime(playerState_s *param_1,uint param_2,int param_3)
+int __cdecl BG_Gesture_GetWeaponStateDelayTime(playerState_s *ps,uint slot,int gameTime)
 
 {
   undefined1 auVar1 [16];
-  Gesture *pGVar2;
-  GestureAnimationSettings *pGVar3;
-  uint uVar4;
-  float fVar5;
-  undefined1 auVar6 [16];
-  float fVar7;
-  undefined1 auVar8 [64];
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar2;
+  uint uVar3;
+  float fVar4;
+  undefined1 auVar5 [16];
+  float fVar6;
+  undefined1 auVar7 [64];
   
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x631,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar2 = BG_Gesture_GetCurrentAsset(param_1,param_2);
-  uVar4 = 0;
-  if (pGVar2 != (Gesture *)0x0) {
-    pGVar3 = BG_Gesture_GetAnimationSettings(pGVar2);
-    if (pGVar3 == (GestureAnimationSettings *)0x0) {
+  gesture = BG_Gesture_GetCurrentAsset(ps,slot);
+  uVar3 = 0;
+  if (gesture != (Gesture *)0x0) {
+    pGVar2 = BG_Gesture_GetAnimationSettings(gesture);
+    if (pGVar2 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x63d,
                          ASSERT_TYPE_ASSERT,"(animSettings)","%s");
     }
-    fVar5 = BG_Gesture_GetElapsedTime(param_1,param_2,param_3);
-    uVar4 = pGVar3->outDuration;
-    if ((int)(fVar5 * 1000.0) < pGVar3->inEndTime) {
-      fVar7 = (float)pGVar3->inEndTime;
-      if (fVar7 * 0.001 <= 0.0) {
+    fVar4 = BG_Gesture_GetElapsedTime(ps,slot,gameTime);
+    uVar3 = pGVar2->outDuration;
+    if ((int)(fVar4 * 1000.0) < pGVar2->inEndTime) {
+      fVar6 = (float)pGVar2->inEndTime;
+      if (fVar6 * 0.001 <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x25a,
                            ASSERT_TYPE_ASSERT,"(endTime > 0.0f)","%s");
       }
-      auVar8 = ZEXT464(0x3f800000);
-      fVar5 = I_fclamp((1000.0 / fVar7) * fVar5,0.0,1.0);
-      fVar5 = auVar8._0_4_ - fVar5;
-      auVar6 = ZEXT416((uint)(fVar5 + 0.1));
-      auVar1 = vcmpss_avx(auVar6,auVar8._0_16_,1);
-      auVar1 = vblendvps_avx(ZEXT416((uint)fVar5),auVar6,auVar1);
-      auVar6 = vcvtdq2ps_avx(ZEXT416(uVar4));
-      uVar4 = (uint)((auVar8._0_4_ - auVar1._0_4_) * auVar6._0_4_);
+      auVar7 = ZEXT464(0x3f800000);
+      fVar4 = I_fclamp((1000.0 / fVar6) * fVar4,0.0,1.0);
+      fVar4 = auVar7._0_4_ - fVar4;
+      auVar5 = ZEXT416((uint)(fVar4 + 0.1));
+      auVar1 = vcmpss_avx(auVar5,auVar7._0_16_,1);
+      auVar1 = vblendvps_avx(ZEXT416((uint)fVar4),auVar5,auVar1);
+      auVar5 = vcvtdq2ps_avx(ZEXT416(uVar3));
+      uVar3 = (uint)((auVar7._0_4_ - auVar1._0_4_) * auVar5._0_4_);
     }
   }
-  return uVar4;
+  return uVar3;
 }
 
 
@@ -2793,29 +2798,29 @@ int __cdecl BG_Gesture_GetWeaponStateDelayTime(playerState_s *param_1,uint param
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Gesture_ShouldHideReticle(playerState_s *param_1)
+bool __cdecl BG_Gesture_ShouldHideReticle(playerState_s *ps)
 
 {
   GestureStateType GVar1;
   Gesture *pGVar2;
-  uint uVar3;
+  uint slot;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x656,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar3 = 0;
+  slot = 0;
   do {
-    GVar1 = BG_Gesture_GetState(param_1,uVar3);
+    GVar1 = BG_Gesture_GetState(ps,slot);
     if (GVar1 != GESTURE_STATE_OFF) {
-      pGVar2 = BG_Gesture_GetCurrentAsset(param_1,uVar3);
+      pGVar2 = BG_Gesture_GetCurrentAsset(ps,slot);
       if ((pGVar2 != (Gesture *)0x0) && ((pGVar2->weaponSettings).hideReticle != false)) {
         return true;
       }
     }
-    uVar3 = uVar3 + 1;
-    if (1 < uVar3) {
+    slot = slot + 1;
+    if (1 < slot) {
       return false;
     }
   } while( true );
@@ -2830,24 +2835,24 @@ bool __cdecl BG_Gesture_ShouldHideReticle(playerState_s *param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 bool __cdecl
-BG_Gesture_ShouldBlendOutToState(playerState_s *param_1,uint param_2,GestureWeaponState param_3)
+BG_Gesture_ShouldBlendOutToState(playerState_s *ps,uint slot,GestureWeaponState weaponState)
 
 {
   Gesture *pGVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x66a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x66b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar1 = BG_Gesture_GetCurrentAsset(param_1,param_2);
-  if ((pGVar1 != (Gesture *)0x0) && ((param_3 & (pGVar1->weaponSettings).blendToStates) != 0)) {
+  pGVar1 = BG_Gesture_GetCurrentAsset(ps,slot);
+  if ((pGVar1 != (Gesture *)0x0) && ((weaponState & (pGVar1->weaponSettings).blendToStates) != 0)) {
     return true;
   }
   return false;
@@ -2863,7 +2868,7 @@ BG_Gesture_ShouldBlendOutToState(playerState_s *param_1,uint param_2,GestureWeap
 
 int __cdecl
 BG_Gesture_GetFireDelayTime
-          (playerState_s *param_1,PlayerHandIndex param_2,bool param_3,int param_4,int param_5)
+          (playerState_s *ps,PlayerHandIndex hand,bool isDualWield,int fireDelay,int gameTime)
 
 {
   bool bVar1;
@@ -2872,35 +2877,35 @@ BG_Gesture_GetFireDelayTime
   int iVar4;
   Gesture *pGVar5;
   int iVar6;
-  uint uVar7;
+  uint slot;
   
-  iVar4 = param_4;
-  if (param_1 != (playerState_s *)0x0) {
-    uVar7 = 0;
+  iVar4 = fireDelay;
+  if (ps != (playerState_s *)0x0) {
+    slot = 0;
     do {
-      if ((param_2 == WEAPON_HAND_DEFAULT) && (param_3)) {
+      if ((hand == WEAPON_HAND_DEFAULT) && (isDualWield)) {
         bVar1 = true;
       }
       else {
         bVar1 = false;
       }
-      bVar2 = BG_Gesture_IgnoresGamePlayState(param_1,uVar7);
-      if ((((!bVar2) && (GVar3 = BG_Gesture_GetState(param_1,uVar7), GVar3 == GESTURE_STATE_PLAYING)
-           ) && (bVar2 = BG_Gesture_ShouldBlendOutToState(param_1,uVar7,GESTURE_WEAPON_STATE_FIRE),
-                bVar2)) && (!bVar1)) {
-        pGVar5 = BG_Gesture_GetCurrentAsset(param_1,uVar7);
+      bVar2 = BG_Gesture_IgnoresGamePlayState(ps,slot);
+      if ((((!bVar2) && (GVar3 = BG_Gesture_GetState(ps,slot), GVar3 == GESTURE_STATE_PLAYING)) &&
+          (bVar2 = BG_Gesture_ShouldBlendOutToState(ps,slot,GESTURE_WEAPON_STATE_FIRE), bVar2)) &&
+         (!bVar1)) {
+        pGVar5 = BG_Gesture_GetCurrentAsset(ps,slot);
         if ((pGVar5->priority == GESTURE_PRIORITY_SCRIPT) ||
            (pGVar5->priority == GESTURE_PRIORITY_DEMEANOR)) {
-          iVar4 = BG_Gesture_GetWeaponStateDelayTime(param_1,uVar7,param_5);
+          iVar4 = BG_Gesture_GetWeaponStateDelayTime(ps,slot,gameTime);
           iVar6 = (int)((float)iVar4 * (pGVar5->weaponSettings).fireDelay);
-          iVar4 = param_4;
-          if (param_4 < iVar6) {
+          iVar4 = fireDelay;
+          if (fireDelay < iVar6) {
             iVar4 = iVar6;
           }
         }
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 2);
+      slot = slot + 1;
+    } while (slot < 2);
   }
   return iVar4;
 }
@@ -2918,68 +2923,67 @@ BG_Gesture_GetFireDelayTime
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PM_Gesture_ShouldStartSprint(pmove_t *param_1)
+bool __cdecl PM_Gesture_ShouldStartSprint(pmove_t *pm)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  GestureStateType GVar3;
-  int iVar4;
-  Gesture *pGVar5;
-  uint uVar6;
-  int iVar7;
-  int *piVar8;
-  bool bVar9;
-  bool bVar10;
+  playerState_s *ps;
+  bool bVar1;
+  GestureStateType GVar2;
+  int iVar3;
+  Gesture *pGVar4;
+  uint slot;
+  int iVar5;
+  int *piVar6;
+  bool bVar7;
+  bool bVar8;
   
-  uVar6 = 0;
-  iVar7 = 0;
-  bVar9 = true;
-  bVar10 = true;
-  if (param_1 == (pmove_t *)0x0) {
+  slot = 0;
+  iVar5 = 0;
+  bVar7 = true;
+  bVar8 = true;
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x69f,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 != (playerState_s *)0x0) {
-    piVar8 = &(ppVar1->gestureState).gestures[0].stopTime;
+  ps = pm->ps;
+  if (ps != (playerState_s *)0x0) {
+    piVar6 = &(ps->gestureState).gestures[0].stopTime;
     do {
-      pGVar5 = BG_Gesture_GetCurrentAsset(ppVar1,uVar6);
-      if (pGVar5 == (Gesture *)0x0) {
+      pGVar4 = BG_Gesture_GetCurrentAsset(ps,slot);
+      if (pGVar4 == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x6a8,
                            ASSERT_TYPE_ASSERT,"(gesture)","%s");
       }
-      if (pGVar5->priority == GESTURE_PRIORITY_SCRIPT) {
-        GVar3 = BG_Gesture_GetState(ppVar1,uVar6);
-        bVar2 = BG_Gesture_IgnoresGamePlayState(ppVar1,uVar6);
-        if ((!bVar2) &&
-           (bVar2 = BG_Gesture_ShouldBlendOutToState(ppVar1,uVar6,GESTURE_WEAPON_STATE_SPRINT),
-           bVar2)) {
-          if (GVar3 == GESTURE_STATE_PLAYING) {
-            BG_Gesture_StopBySlot(ppVar1,uVar6,(param_1->cmd).serverTime,false,0,false);
-            bVar9 = false;
-            bVar10 = false;
+      if (pGVar4->priority == GESTURE_PRIORITY_SCRIPT) {
+        GVar2 = BG_Gesture_GetState(ps,slot);
+        bVar1 = BG_Gesture_IgnoresGamePlayState(ps,slot);
+        if ((!bVar1) &&
+           (bVar1 = BG_Gesture_ShouldBlendOutToState(ps,slot,GESTURE_WEAPON_STATE_SPRINT), bVar1)) {
+          if (GVar2 == GESTURE_STATE_PLAYING) {
+            BG_Gesture_StopBySlot(ps,slot,(pm->cmd).serverTime,false,0,false);
+            bVar7 = false;
+            bVar8 = false;
           }
-          else if (GVar3 == GESTURE_STATE_STOPPING) {
-            iVar4 = BG_Gesture_GetWeaponStateDelayTime(ppVar1,uVar6,(param_1->cmd).serverTime);
-            iVar4 = (int)((float)iVar4 * (pGVar5->weaponSettings).sprintDelay);
-            if (iVar7 < iVar4) {
-              iVar7 = iVar4;
+          else if (GVar2 == GESTURE_STATE_STOPPING) {
+            iVar3 = BG_Gesture_GetWeaponStateDelayTime(ps,slot,(pm->cmd).serverTime);
+            iVar3 = (int)((float)iVar3 * (pGVar4->weaponSettings).sprintDelay);
+            if (iVar5 < iVar3) {
+              iVar5 = iVar3;
             }
-            bVar10 = bVar9;
-            if ((param_1->cmd).serverTime < *piVar8 + iVar7) {
-              bVar9 = false;
-              bVar10 = false;
+            bVar8 = bVar7;
+            if ((pm->cmd).serverTime < *piVar6 + iVar5) {
+              bVar7 = false;
+              bVar8 = false;
             }
           }
         }
       }
-      uVar6 = uVar6 + 1;
-      piVar8 = piVar8 + 8;
-    } while (uVar6 < 2);
-    return bVar10;
+      slot = slot + 1;
+      piVar6 = piVar6 + 8;
+    } while (slot < 2);
+    return bVar8;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x6a2,
@@ -2989,17 +2993,17 @@ bool __cdecl PM_Gesture_ShouldStartSprint(pmove_t *param_1)
 
 // 1402B4360  BG_Gesture_GetErrorDescription  (bgame/bg_gesture.cpp:1741)
 
-char * __cdecl BG_Gesture_GetErrorDescription(GestureError param_1)
+char * __cdecl BG_Gesture_GetErrorDescription(GestureError errorCode)
 
 {
-  if (GESTURE_ERROR_NO_WEAPON < param_1) {
+  if (GESTURE_ERROR_NO_WEAPON < errorCode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x6ce,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( errorCode ) < (unsigned)( GESTURE_ERROR_NUM )",
                        "errorCode doesn\'t index GESTURE_ERROR_NUM\n\t%i not in [0, %i)");
   }
-  return s_gestureErrorDescriptions[(int)param_1];
+  return s_gestureErrorDescriptions[(int)errorCode];
 }
 
 
@@ -3007,16 +3011,16 @@ char * __cdecl BG_Gesture_GetErrorDescription(GestureError param_1)
 
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
-weapAnimFiles_t __cdecl BG_Gesture_GetWalkAnimGroupBySlot(uint param_1)
+weapAnimFiles_t __cdecl BG_Gesture_GetWalkAnimGroupBySlot(uint slot)
 
 {
-  if (1 < param_1) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x6d5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (10 < param_1 * 5) {
+  if (10 < slot * 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x6d8,
                        ASSERT_TYPE_ASSERT,
@@ -3025,23 +3029,23 @@ weapAnimFiles_t __cdecl BG_Gesture_GetWalkAnimGroupBySlot(uint param_1)
                        "targetAnim not in [WEAP_ANIM_GESTURE_ADDITIVE_WALK_START, WEAP_ANIM_GESTURE_ADDITIVE_WALK_END]\n\t%i not in [%i, %i]"
                       );
   }
-  return param_1 * 5 + WEAP_ANIM_ADDITIVE_WALK_GESTURE_1;
+  return slot * 5 + WEAP_ANIM_ADDITIVE_WALK_GESTURE_1;
 }
 
 
 // 1402B5E70  BG_Gesture_GetWalkFootstepInfo  (bgame/bg_gesture.cpp:1759)
 
-FootstepAnim * __cdecl BG_Gesture_GetWalkFootstepInfo(Gesture *param_1)
+FootstepAnim * __cdecl BG_Gesture_GetWalkFootstepInfo(Gesture *gesture)
 
 {
   uint uVar1;
   
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x6e0,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  uVar1 = BG_Gesture_GetIndexFromGesture(param_1);
+  uVar1 = BG_Gesture_GetIndexFromGesture(gesture);
   if (uVar1 == 0x100) {
     return (FootstepAnim *)0x0;
   }
@@ -3051,26 +3055,26 @@ FootstepAnim * __cdecl BG_Gesture_GetWalkFootstepInfo(Gesture *param_1)
 
 // 1402B5AB0  BG_Gesture_GetWalkAnimDuration  (bgame/bg_gesture.cpp:1773)
 
-int __cdecl BG_Gesture_GetWalkAnimDuration(Gesture *param_1)
+int __cdecl BG_Gesture_GetWalkAnimDuration(Gesture *gesture)
 
 {
   ushort uVar1;
   uint uVar2;
   
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x6ee,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_1->anims[0x11] == (XAnimParts *)0x0) {
+  if (gesture->anims[0x11] == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x6ef,
                        ASSERT_TYPE_ASSERT,"(gesture->anims[GESTURE_ASSET_WALK_ADDITIVE])","%s");
   }
-  uVar1 = (param_1->lookAroundSettings).walkTime;
+  uVar1 = (gesture->lookAroundSettings).walkTime;
   uVar2 = (uint)uVar1;
   if ((float)uVar1 <= 0.0) {
-    uVar2 = (uint)(((float)param_1->anims[0x11]->numframes / param_1->anims[0x11]->framerate) *
+    uVar2 = (uint)(((float)gesture->anims[0x11]->numframes / gesture->anims[0x11]->framerate) *
                   1000.0);
   }
   return uVar2;
@@ -3086,34 +3090,35 @@ int __cdecl BG_Gesture_GetWalkAnimDuration(Gesture *param_1)
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
 bool __cdecl
-BG_Gesture_GetWalkAnimOverride(playerState_s *param_1,weapAnimFiles_t *param_2,Gesture **param_3)
+BG_Gesture_GetWalkAnimOverride
+          (playerState_s *ps,weapAnimFiles_t *outWalkAnimGroup,Gesture **outGesture)
 
 {
-  uint uVar1;
-  Gesture *pGVar2;
+  uint slot;
+  Gesture *pGVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x704,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar1 = BG_Demeanor_GetCurrentSlot(param_1);
-  if (uVar1 != 2) {
-    pGVar2 = BG_Gesture_GetCurrentAsset(param_1,uVar1);
-    if (pGVar2 == (Gesture *)0x0) {
+  slot = BG_Demeanor_GetCurrentSlot(ps);
+  if (slot != 2) {
+    pGVar1 = BG_Gesture_GetCurrentAsset(ps,slot);
+    if (pGVar1 == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x70b,
                          ASSERT_TYPE_ASSERT,"(gesture)","%s");
     }
-    if (pGVar2->anims[0x11] != (XAnimParts *)0x0) {
-      if (param_2 != (weapAnimFiles_t *)0x0) {
-        if (1 < uVar1) {
+    if (pGVar1->anims[0x11] != (XAnimParts *)0x0) {
+      if (outWalkAnimGroup != (weapAnimFiles_t *)0x0) {
+        if (1 < slot) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x6d5,
                              ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                              "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
         }
-        if (10 < uVar1 * 5) {
+        if (10 < slot * 5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x6d8,
                              ASSERT_TYPE_ASSERT,
@@ -3122,10 +3127,10 @@ BG_Gesture_GetWalkAnimOverride(playerState_s *param_1,weapAnimFiles_t *param_2,G
                              "targetAnim not in [WEAP_ANIM_GESTURE_ADDITIVE_WALK_START, WEAP_ANIM_GESTURE_ADDITIVE_WALK_END]\n\t%i not in [%i, %i]"
                             );
         }
-        *param_2 = uVar1 * 5 + WEAP_ANIM_ADDITIVE_WALK_GESTURE_1;
+        *outWalkAnimGroup = slot * 5 + WEAP_ANIM_ADDITIVE_WALK_GESTURE_1;
       }
-      if (param_3 != (Gesture **)0x0) {
-        *param_3 = pGVar2;
+      if (outGesture != (Gesture **)0x0) {
+        *outGesture = pGVar1;
       }
       return true;
     }
@@ -3141,23 +3146,23 @@ BG_Gesture_GetWalkAnimOverride(playerState_s *param_1,weapAnimFiles_t *param_2,G
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Gesture_IsGestureTypePlaying(playerState_s *param_1,GestureType param_2)
+bool __cdecl BG_Gesture_IsGestureTypePlaying(playerState_s *ps,GestureType gestureType)
 
 {
   Gesture *pGVar1;
   uint uVar2;
   uint *puVar3;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x722,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   uVar2 = 0;
-  puVar3 = &(param_1->gestureState).gestures[0].index;
+  puVar3 = &(ps->gestureState).gestures[0].index;
   do {
     if (((GestureSlotState *)(puVar3 + -1))->state != GESTURE_STATE_OFF) {
-      if (param_1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x267,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -3174,7 +3179,7 @@ bool __cdecl BG_Gesture_IsGestureTypePlaying(playerState_s *param_1,GestureType 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture.cpp",0x729,
                            ASSERT_TYPE_ASSERT,"(gesture)","%s");
       }
-      if (pGVar1->type == param_2) {
+      if (pGVar1->type == gestureType) {
         return true;
       }
     }

@@ -20,17 +20,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-XAnimInfo * __cdecl GetNonRootAnimInfo(ushort param_1)
+XAnimInfo * __cdecl GetNonRootAnimInfo(ushort infoIndex)
 
 {
   XAnimInfo *pXVar1;
   
-  if (param_1 == 0) {
+  if (infoIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x11d,
                        ASSERT_TYPE_ASSERT,"( infoIndex ) != ( 0 )","%s != %s\n\t%i, %i");
   }
-  pXVar1 = XAnimGetAnimInfo(param_1);
+  pXVar1 = XAnimGetAnimInfo(infoIndex);
   return pXVar1;
 }
 
@@ -58,7 +58,7 @@ int __cdecl XAnimGetTreeMemUsage(void)
 // 141947F20  XAnimRegisterConstString  (xanim/xanim.cpp:324)
 // global s_xAnimConstStrings 150031de0 HighGlobal uint (4)
 
-scr_string_t * __cdecl XAnimRegisterConstString(scr_string_t param_1,uint param_2)
+scr_string_t * __cdecl XAnimRegisterConstString(scr_string_t str,uint size)
 
 {
   scr_string_t *psVar1;
@@ -74,12 +74,12 @@ scr_string_t * __cdecl XAnimRegisterConstString(scr_string_t param_1,uint param_
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441a7190);
       }
       s_xAnimConstStrings.numStrings = s_xAnimConstStrings.numStrings + 1;
-      SL_AddRefToString(param_1);
-      *psVar2 = param_1;
-      *puVar3 = param_2;
+      SL_AddRefToString(str);
+      *psVar2 = str;
+      *puVar3 = size;
       return psVar2;
     }
-    if (*psVar2 == param_1) break;
+    if (*psVar2 == str) break;
     psVar2 = psVar2 + 1;
     puVar3 = puVar3 + 1;
     psVar1 = psVar2;
@@ -96,9 +96,9 @@ scr_string_t * __cdecl XAnimRegisterConstString(scr_string_t param_1,uint param_
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_*,char_const_*,int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,int param_8,char *param_9,bool param_10,char *param_11,bool param_12,
-          char *param_13,bool param_14,char *param_15,bool param_16)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,int <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,bool <args_9>,
+          char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>)
 
 {
   bool bVar1;
@@ -113,21 +113,21 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_*,char_const_*
   
   uStack_48 = 0x14192fbd7;
   local_58 = __security_cookie ^ (ulonglong)auStack_11f8;
-  local_11c8 = param_6;
-  local_11d8 = param_4;
-  local_11d0 = param_3;
+  local_11c8 = <args_3>;
+  local_11d8 = <args_1>;
+  local_11d0 = <args_0>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
     if (((((bVar1) && (bVar1 = DLog_String(&local_11b8,local_11d0,local_11d8,false), bVar1)) &&
-         ((bVar1 = DLog_String(&local_11b8,param_5,local_11c8,false), bVar1 &&
-          ((bVar1 = DLog_Int32(&local_11b8,param_7,param_8), bVar1 &&
-           (bVar1 = DLog_Bool(&local_11b8,param_9,param_10), bVar1)))))) &&
-        (bVar1 = DLog_Bool(&local_11b8,param_11,param_12), bVar1)) &&
-       (((bVar1 = DLog_Bool(&local_11b8,param_13,param_14), bVar1 &&
-         (bVar1 = DLog_Bool(&local_11b8,param_15,param_16), bVar1)) &&
+         ((bVar1 = DLog_String(&local_11b8,<args_2>,local_11c8,false), bVar1 &&
+          ((bVar1 = DLog_Int32(&local_11b8,<args_4>,<args_5>), bVar1 &&
+           (bVar1 = DLog_Bool(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+        (bVar1 = DLog_Bool(&local_11b8,<args_8>,<args_9>), bVar1)) &&
+       (((bVar1 = DLog_Bool(&local_11b8,<args_10>,<args_11>), bVar1 &&
+         (bVar1 = DLog_Bool(&local_11b8,<args_12>,<args_13>), bVar1)) &&
         (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))) {
       return true;
     }
@@ -139,7 +139,7 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_*,char_const_*
 // 14193F4C0  XAnimGetConstStringSize  (xanim/xanim.cpp:354)
 // global s_xAnimConstStrings 150031de0 HighGlobal uint (4)
 
-uint __cdecl XAnimGetConstStringSize(scr_string_t param_1)
+uint __cdecl XAnimGetConstStringSize(scr_string_t str)
 
 {
   scr_string_t *psVar1;
@@ -149,7 +149,7 @@ uint __cdecl XAnimGetConstStringSize(scr_string_t param_1)
   if (s_xAnimConstStrings.strings + s_xAnimConstStrings.numStrings != s_xAnimConstStrings.strings) {
     psVar1 = s_xAnimConstStrings.strings;
     do {
-      if (*psVar1 == param_1) {
+      if (*psVar1 == str) {
         return *puVar2;
       }
       puVar2 = puVar2 + 1;
@@ -168,9 +168,9 @@ uint __cdecl XAnimGetConstStringSize(scr_string_t param_1)
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,int param_8,char *param_9,bool param_10,char *param_11,bool param_12,
-          char *param_13,bool param_14,char *param_15,bool param_16)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,int <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,bool <args_9>,
+          char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>)
 
 {
   bool bVar1;
@@ -185,21 +185,21 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,int,
   
   uStack_48 = 0x14192fe17;
   local_58 = __security_cookie ^ (ulonglong)auStack_11f8;
-  local_11c8 = param_6;
-  local_11d8 = param_4;
-  local_11d0 = param_3;
+  local_11c8 = <args_3>;
+  local_11d8 = <args_1>;
+  local_11d0 = <args_0>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
     if (((((bVar1) && (bVar1 = DLog_String(&local_11b8,local_11d0,local_11d8,false), bVar1)) &&
-         ((bVar1 = DLog_String(&local_11b8,param_5,local_11c8,false), bVar1 &&
-          ((bVar1 = DLog_Int32(&local_11b8,param_7,param_8), bVar1 &&
-           (bVar1 = DLog_Bool(&local_11b8,param_9,param_10), bVar1)))))) &&
-        (bVar1 = DLog_Bool(&local_11b8,param_11,param_12), bVar1)) &&
-       (((bVar1 = DLog_Bool(&local_11b8,param_13,param_14), bVar1 &&
-         (bVar1 = DLog_Bool(&local_11b8,param_15,param_16), bVar1)) &&
+         ((bVar1 = DLog_String(&local_11b8,<args_2>,local_11c8,false), bVar1 &&
+          ((bVar1 = DLog_Int32(&local_11b8,<args_4>,<args_5>), bVar1 &&
+           (bVar1 = DLog_Bool(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+        (bVar1 = DLog_Bool(&local_11b8,<args_8>,<args_9>), bVar1)) &&
+       (((bVar1 = DLog_Bool(&local_11b8,<args_10>,<args_11>), bVar1 &&
+         (bVar1 = DLog_Bool(&local_11b8,<args_12>,<args_13>), bVar1)) &&
         (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))) {
       return true;
     }
@@ -210,12 +210,12 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,int,
 
 // 141947F00  XAnimRegisterConstString  (xanim/xanim.cpp:375)
 
-scr_string_t * __cdecl XAnimRegisterConstString(scr_string_t param_1)
+scr_string_t * __cdecl XAnimRegisterConstString(scr_string_t str)
 
 {
   scr_string_t *psVar1;
   
-  psVar1 = XAnimRegisterConstString(param_1,0);
+  psVar1 = XAnimRegisterConstString(str,0);
   return psVar1;
 }
 
@@ -226,27 +226,27 @@ scr_string_t * __cdecl XAnimRegisterConstString(scr_string_t param_1)
 void __cdecl XAnimClearConstStrings(void)
 
 {
-  uint uVar1;
+  uint len;
+  ulonglong uVar1;
+  uint uVar3;
   ulonglong uVar2;
-  uint uVar4;
-  ulonglong uVar3;
   
-  uVar4 = 0;
+  uVar3 = 0;
   if (s_xAnimConstStrings.numStrings != 0) {
     do {
-      uVar2 = (ulonglong)uVar4;
-      uVar3 = (ulonglong)uVar4;
-      uVar1 = s_xAnimConstStrings.size[uVar3];
-      if (uVar1 == 0) {
-        SL_RemoveRefToString(s_xAnimConstStrings.strings[uVar4]);
+      uVar1 = (ulonglong)uVar3;
+      uVar2 = (ulonglong)uVar3;
+      len = s_xAnimConstStrings.size[uVar2];
+      if (len == 0) {
+        SL_RemoveRefToString(s_xAnimConstStrings.strings[uVar3]);
       }
       else {
-        SL_RemoveRefToStringOfSize(s_xAnimConstStrings.strings[uVar4],uVar1);
+        SL_RemoveRefToStringOfSize(s_xAnimConstStrings.strings[uVar3],len);
       }
-      uVar4 = uVar4 + 1;
-      s_xAnimConstStrings.strings[uVar2] = 0;
-      s_xAnimConstStrings.size[uVar3] = 0;
-    } while (uVar4 < s_xAnimConstStrings.numStrings);
+      uVar3 = uVar3 + 1;
+      s_xAnimConstStrings.strings[uVar1] = 0;
+      s_xAnimConstStrings.size[uVar2] = 0;
+    } while (uVar3 < s_xAnimConstStrings.numStrings);
   }
   s_xAnimConstStrings.numStrings = 0;
   return;
@@ -386,10 +386,10 @@ void __cdecl XAnimRegisterDvars(void)
   float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  float max;
+  float max_00;
+  float value;
+  float min;
   
   Dvar_BeginPermanentRegistration();
   DCONST_DVARBOOL_xanim_nonAnimatedBonesWarning =
@@ -574,7 +574,7 @@ void __cdecl XAnimRegisterDvars(void)
   DCONST_DVARFLT_xanim_physicsNoiseAccelSmoothing =
        Dvar_RegisterFloat("xanim_physicsNoiseAccelSmoothing",0.85,0.0,fVar4,0x40004,
                           "Noise acceleration smoothing.");
-  fVar7 = 0.95;
+  value = 0.95;
   DCONST_DVARFLT_xanim_physicsAccelSmoothing =
        Dvar_RegisterFloat("xanim_physicsAccelSmoothing",0.95,0.0,fVar4,0x40004,
                           "World acceleration smoothing");
@@ -649,30 +649,30 @@ void __cdecl XAnimRegisterDvars(void)
   DCONST_DVARFLT_xanim_physicsIdleVelocitySmoothing =
        Dvar_RegisterFloat("xanim_physicsIdleVelocitySmoothing",fVar2,0.0,1.0,0x40004,
                           "Idle angular velocity smoothing");
-  fVar5 = 100.0;
+  max = 100.0;
   DCONST_DVARFLT_xanim_physicsExtAngularAccelScale =
        Dvar_RegisterFloat("xanim_physicsExtAngularAccelScale",0.4,0.0,100.0,0x40004,
                           "Scale factor applied to external angular acceleration after cap applied")
   ;
   fVar2 = 20.0;
-  fVar8 = 0.0;
+  min = 0.0;
   DCONST_DVARFLT_xanim_physicsExtAngularAccelCap =
        Dvar_RegisterFloat("xanim_physicsExtAngularAccelCap",fVar3,0.0,20.0,0x40004,
                           "Maximum external angular acceleration to apply to dynamic bones");
   DCONST_DVARFLT_xanim_physicsExtVelocityScale =
        Dvar_RegisterFloat("xanim_physicsExtVelocityScale",0.3,0.0,5.0,0x40004,
                           "Scale factor applied to external velocity after cap applied");
-  fVar6 = 1.0;
+  max_00 = 1.0;
   DCONST_DVARFLT_xanim_physicsExtVelocitySmoothing =
-       Dvar_RegisterFloat("xanim_physicsExtVelocitySmoothing",fVar7,0.0,1.0,0x40004,
+       Dvar_RegisterFloat("xanim_physicsExtVelocitySmoothing",value,0.0,1.0,0x40004,
                           "External velocity smoothing");
   DCONST_DVARFLT_xanim_physicsExtVelocityCap =
-       Dvar_RegisterFloat("xanim_physicsExtVelocityCap",fVar6,0.0,fVar4,0x40004,
+       Dvar_RegisterFloat("xanim_physicsExtVelocityCap",max_00,0.0,fVar4,0x40004,
                           "Maximum external velocity to apply to dynamic bones");
   DCONST_DVARBOOL_xanim_physicsEnable =
        Dvar_RegisterBool("xanim_physicsEnable",true,0x40004,"Enable bone physics");
   DCONST_DVARFLT_xanim_physicsGroundPlaneFriction =
-       Dvar_RegisterFloat("xanim_physicsGroundPlaneFriction",fVar1,0.0,fVar6,0x40004,
+       Dvar_RegisterFloat("xanim_physicsGroundPlaneFriction",fVar1,0.0,max_00,0x40004,
                           "Strength of ground plane friction");
   DCONST_DVARBOOL_xanim_physicsDebugDrawGroundPlane =
        Dvar_RegisterBool("xanim_physicsDebugDrawGroundPlane",true,0x40004,
@@ -681,40 +681,40 @@ void __cdecl XAnimRegisterDvars(void)
        Dvar_RegisterBool("xanim_trackingEnable",false,0x40004,
                          "Dvar to enable BlackBox tracking of xanim plays.");
   DCONST_DVARVEC4_xanim_ik_antislide_height_thresholds =
-       Dvar_RegisterVec4("xanim_ik_antislide_height_thresholds",3.6,3.6,3.8,4.2,-100.0,fVar5,0x40004
-                         ,"IK anti-slide height thresholds for walk, run, and sprint states");
+       Dvar_RegisterVec4("xanim_ik_antislide_height_thresholds",3.6,3.6,3.8,4.2,-100.0,max,0x40004,
+                         "IK anti-slide height thresholds for walk, run, and sprint states");
   fVar1 = 2000.0;
   DCONST_DVARVEC4_xanim_ik_antislide_blendoutTimes =
-       Dvar_RegisterVec4("xanim_ik_antislide_blendoutTimes",500.0,300.0,150.0,fVar5,fVar8,2000.0,
-                         0x40004,"IK anti-slide blendout times for walk, run, and sprint states");
+       Dvar_RegisterVec4("xanim_ik_antislide_blendoutTimes",500.0,300.0,150.0,max,min,2000.0,0x40004
+                         ,"IK anti-slide blendout times for walk, run, and sprint states");
   DCONST_DVARFLT_xanim_ik_antislide_max_distance =
-       Dvar_RegisterFloat("xanim_ik_antislide_max_distance",7.5,0.0,fVar5,0x40004,
+       Dvar_RegisterFloat("xanim_ik_antislide_max_distance",7.5,0.0,max,0x40004,
                           "IK anti-slide max absolute distance separating anim target position vs world-locked target position."
                          );
   DCONST_DVARFLT_xanim_ik_antislide_max_distance_crouch =
-       Dvar_RegisterFloat("xanim_ik_antislide_max_distance_crouch",4.5,0.0,fVar5,0x40004,
+       Dvar_RegisterFloat("xanim_ik_antislide_max_distance_crouch",4.5,0.0,max,0x40004,
                           "IK anti-slide max absolute distance separating anim target position vs world-locked target position when crouched."
                          );
   DCONST_DVARFLT_xanim_ik_antislide_max_distance_knee_target =
-       Dvar_RegisterFloat("xanim_ik_antislide_max_distance_knee_target",19.0,0.0,fVar5,0x40004,
+       Dvar_RegisterFloat("xanim_ik_antislide_max_distance_knee_target",19.0,0.0,max,0x40004,
                           "IK anti-slide max distance between knee and world-locked target position."
                          );
   DCONST_DVARFLT_xanim_ik_antislide_max_angle_knee_target =
-       Dvar_RegisterFloat("xanim_ik_antislide_max_angle_knee_target",3.0,0.0,fVar5,0x40004,
+       Dvar_RegisterFloat("xanim_ik_antislide_max_angle_knee_target",3.0,0.0,max,0x40004,
                           "IK anti-slide max angle between knee and world-locked target position.");
   DCONST_DVARFLT_xanim_ik_antislide_adjust_angle_knee_target =
-       Dvar_RegisterFloat("xanim_ik_antislide_adjust_angle_knee_target",15.0,0.0,fVar5,0x40004,
+       Dvar_RegisterFloat("xanim_ik_antislide_adjust_angle_knee_target",15.0,0.0,max,0x40004,
                           "IK anti-slide max angle to rotate the hip to align it with the knee and the world-locked target."
                          );
   DCONST_DVARFLT_xanim_ik_antislide_slope_threshold =
-       Dvar_RegisterFloat("xanim_ik_antislide_slope_threshold",0.02,0.0,fVar5,0x40004,
+       Dvar_RegisterFloat("xanim_ik_antislide_slope_threshold",0.02,0.0,max,0x40004,
                           "IK anti-slide threshold to blendout the world-locked targetif the player is on a slope."
                          );
   DCONST_DVARFLT_xanim_ik_antislide_crouch_threshold =
-       Dvar_RegisterFloat("xanim_ik_antislide_crouch_threshold",28.0,0.0,fVar5,0x40004,
+       Dvar_RegisterFloat("xanim_ik_antislide_crouch_threshold",28.0,0.0,max,0x40004,
                           "IK anti-slide height threshold when the character is crouched.");
   DCONST_DVARFLT_xanim_ik_antislide_move_threshold =
-       Dvar_RegisterFloat("xanim_ik_antislide_move_threshold",0.0,0.0,fVar5,0x40004,
+       Dvar_RegisterFloat("xanim_ik_antislide_move_threshold",0.0,0.0,max,0x40004,
                           "IK anti-slide distance threshold to keep the system running even tough the character stopped moving."
                          );
   DCONST_DVARFLT_xanim_ik_antislide_strafe_cosine_angle =
@@ -733,14 +733,14 @@ void __cdecl XAnimRegisterDvars(void)
        Dvar_RegisterBool("xanim_ik_antislide_collision_show_capsules",false,0x40004,
                          "Show IK anti-slide collision capsules for legs.");
   DCONST_DVARFLT_xanim_ik_antislide_floatTrackThresholdFraction =
-       Dvar_RegisterFloat("xanim_ik_antislide_floatTrackThresholdFraction",fVar7,0.0,fVar6,0x40004,
+       Dvar_RegisterFloat("xanim_ik_antislide_floatTrackThresholdFraction",value,0.0,max_00,0x40004,
                           "Normalized translation threshold after which a foot is considered to be locked."
                          );
   DCONST_DVARFLT_xanim_ik_antislide_floatTrackRange =
-       Dvar_RegisterFloat("xanim_ik_antislide_floatTrackRange",fVar3,fVar6,30.0,0x40004,
+       Dvar_RegisterFloat("xanim_ik_antislide_floatTrackRange",fVar3,max_00,30.0,0x40004,
                           "Range of antislide bone translation along positive X and Y axes.");
   DCONST_DVARVEC3_xanim_ik_antislide_foot_pin_offset =
-       Dvar_RegisterVec3("xanim_ik_antislide_foot_pin_offset",6.0,fVar6,0.0,-20.0,fVar2,0x40004,
+       Dvar_RegisterVec3("xanim_ik_antislide_foot_pin_offset",6.0,max_00,0.0,-20.0,fVar2,0x40004,
                          "Location of antislide pin point relative to ankle bone (e.g. ball of foot)"
                         );
   DCONST_DVARBOOL_xanim_ik_antislide_enable_foot_pin_offset =
@@ -751,7 +751,7 @@ void __cdecl XAnimRegisterDvars(void)
                          "Enable faster blend out if distance between world locked target position and anim target position exceeds threshold."
                         );
   DCONST_DVARFLT_xanim_ik_antislide_fast_blendout_threshold =
-       Dvar_RegisterFloat("xanim_ik_antislide_fast_blendout_threshold",2.0,0.0,fVar5,0x40004,
+       Dvar_RegisterFloat("xanim_ik_antislide_fast_blendout_threshold",2.0,0.0,max,0x40004,
                           "Distance threshold used to trigger faster blend out, relative to current anti-slide max distance."
                          );
   DCONST_DVARINT_xanim_ik_antislide_fast_blendout_time =
@@ -771,7 +771,7 @@ void __cdecl XAnimRegisterDvars(void)
        Dvar_RegisterBool("xanim_lodEnable",true,0x40004,
                          "Enable xanim LOD culling for client entities.");
   DCONST_DVARFLT_xanim_lodHysteresisMaxPercent =
-       Dvar_RegisterFloat("xanim_lodHysteresisMaxPercent",60.0,0.0,fVar5,0x40004,
+       Dvar_RegisterFloat("xanim_lodHysteresisMaxPercent",60.0,0.0,max,0x40004,
                           "Maximum LOD distance change as fraction of distance between adjacent LOD levels."
                          );
   DCONST_DVARFLT_xanim_lodHysteresisDistance =
@@ -782,7 +782,7 @@ void __cdecl XAnimRegisterDvars(void)
        Dvar_RegisterInt("xanim_lodBlendTime",0x78,0,3000,0x40004,
                         "Duration of blends between xanim LOD transitions, in milliseconds.");
   DCONST_DVARFLT_xanim_lodLerpFactor =
-       Dvar_RegisterFloat("xanim_lodLerpFactor",0.28,0.0,fVar6,0x40004,
+       Dvar_RegisterFloat("xanim_lodLerpFactor",0.28,0.0,max_00,0x40004,
                           "Lerp factor to use when transitioning between LODS.");
   DCONST_DVARINT_xanim_proceduralBonesDebugMemoryBudget =
        Dvar_RegisterInt("xanim_proceduralBonesDebugMemoryBudget",-1,-1,0x200,0x40004,
@@ -911,12 +911,12 @@ void __cdecl XAnimShutdown(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-XAnimParts * __cdecl XAnimFindData(char *param_1)
+XAnimParts * __cdecl XAnimFindData(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XANIMPARTS,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XANIMPARTS,name,1);
   return (XAnimParts *)XVar1.physicsLibrary;
 }
 
@@ -925,21 +925,21 @@ XAnimParts * __cdecl XAnimFindData(char *param_1)
 
 bool __cdecl
 DLog_Columns<int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,bool param_5,char *param_6,
-          bool param_7,char *param_8,bool param_9,char *param_10,bool param_11)
+          (DLogContext *context,char *name,int value,char *<args_0>,bool <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -955,24 +955,24 @@ DLog_Columns<int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_cons
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,int param_5,char *param_6,
-          bool param_7,char *param_8,bool param_9,char *param_10,bool param_11,char *param_12,
-          bool param_13)
+          (DLogContext *context,char *name,char *value,char *<args_0>,int <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
               return true;
             }
@@ -989,26 +989,26 @@ DLog_Columns<char_*,char_const_*,int,char_const_*,bool,char_const_*,bool,char_co
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_*,char_const_*,int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,int param_7,char *param_8,bool param_9,char *param_10,bool param_11,
-          char *param_12,bool param_13,char *param_14,bool param_15)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,bool <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Bool(param_1,param_14,param_15);
+              bVar1 = DLog_Bool(context,<args_10>,<args_11>);
               if (bVar1) {
                 return true;
               }
@@ -1026,19 +1026,19 @@ DLog_Columns<char_const_*,char_const_*,char_*,char_const_*,int,char_const_*,bool
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,bool param_5,char *param_6,
-          bool param_7,char *param_8,bool param_9)
+          (DLogContext *context,char *name,bool value,char *<args_0>,bool <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -1063,29 +1063,29 @@ void __cdecl XAnimAcquireMemoryLocks(void)
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,char_*,char_const_*,int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,int param_8,char *param_9,bool param_10,char *param_11,
-          bool param_12,char *param_13,bool param_14,char *param_15,bool param_16)
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,int <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if (((((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-         (bVar1 = DLog_String(param_1,param_5,param_6,false), bVar1)) &&
-        ((bVar1 = DLog_Int32(param_1,param_7,param_8), bVar1 &&
-         (bVar1 = DLog_Bool(param_1,param_9,param_10), bVar1)))) &&
-       ((bVar1 = DLog_Bool(param_1,param_11,param_12), bVar1 &&
-        ((bVar1 = DLog_Bool(param_1,param_13,param_14), bVar1 &&
-         (bVar1 = DLog_Bool(param_1,param_15,param_16), bVar1)))))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if (((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+         (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
+        ((bVar1 = DLog_Int32(context,<args_4>,<args_5>), bVar1 &&
+         (bVar1 = DLog_Bool(context,<args_6>,<args_7>), bVar1)))) &&
+       ((bVar1 = DLog_Bool(context,<args_8>,<args_9>), bVar1 &&
+        ((bVar1 = DLog_Bool(context,<args_10>,<args_11>), bVar1 &&
+         (bVar1 = DLog_Bool(context,<args_12>,<args_13>), bVar1)))))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1106,7 +1106,7 @@ void __cdecl XanimReleaseMemoryLocks(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimCreateFromParts(XAnim_s *param_1,uint param_2,XAnimParts *param_3,bool param_4)
+void __cdecl XAnimCreateFromParts(XAnim_s *anims,uint animIndex,XAnimParts *parts,bool allowAllocs)
 
 {
   XAnimEntry *pXVar1;
@@ -1116,29 +1116,29 @@ void __cdecl XAnimCreateFromParts(XAnim_s *param_1,uint param_2,XAnimParts *para
   ulonglong uVar6;
   longlong lVar4;
   
-  if (param_3 == (XAnimParts *)0x0) {
+  if (parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x245,
                        ASSERT_TYPE_ASSERT,"(parts)","%s");
   }
-  pXVar1 = param_1->entries + param_2;
+  pXVar1 = anims->entries + animIndex;
   pXVar1->nodeType = XANIM_NODE_TYPE_ANIMPARTS;
   pXVar1->lod = '\x05';
   pXVar1->numAnims = 0;
-  param_1->entries[param_2].field5_0x8.parts = param_3;
-  param_1->entries[param_2].bindingIndex = 0xffff;
-  if (param_4) {
-    if (param_1->debugAnimNames == (char **)0x0) {
+  anims->entries[animIndex].field5_0x8.parts = parts;
+  anims->entries[animIndex].bindingIndex = 0xffff;
+  if (allowAllocs) {
+    if (anims->debugAnimNames == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x251,
                          ASSERT_TYPE_ASSERT,"(anims->debugAnimNames)","%s");
     }
-    if (param_1->debugAnimNames[param_2] != (char *)0x0) {
+    if (anims->debugAnimNames[animIndex] != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x252,
                          ASSERT_TYPE_ASSERT,"(!anims->debugAnimNames[animIndex])","%s");
     }
-    if (param_3->name == (char *)0x0) {
+    if (parts->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x253,
                          ASSERT_TYPE_ASSERT,"(parts->name)","%s");
@@ -1147,7 +1147,7 @@ void __cdecl XAnimCreateFromParts(XAnim_s *param_1,uint param_2,XAnimParts *para
     do {
       lVar4 = lVar3;
       lVar3 = lVar4 + 1;
-    } while (param_3->name[lVar3] != '\0');
+    } while (parts->name[lVar3] != '\0');
     uVar5 = lVar4 + 2;
     if (uVar5 < 2) {
                     /* WARNING: Subroutine does not return */
@@ -1155,11 +1155,11 @@ void __cdecl XAnimCreateFromParts(XAnim_s *param_1,uint param_2,XAnimParts *para
                          ASSERT_TYPE_ASSERT,"(debugNameBufLen > 1)","%s");
     }
     pcVar2 = Mem_HunkDebug_AllocAligned(uVar5,1,"XAnimCreate");
-    Core_strcpy(pcVar2,uVar5,param_3->name);
-    param_1->debugAnimNames[param_2] = pcVar2;
+    Core_strcpy(pcVar2,uVar5,parts->name);
+    anims->debugAnimNames[animIndex] = pcVar2;
   }
   else {
-    pcVar2 = param_3->name;
+    pcVar2 = parts->name;
     uVar5 = 0xffffffffffffffff;
     do {
       uVar6 = uVar5;
@@ -1178,7 +1178,7 @@ void __cdecl XAnimCreateFromParts(XAnim_s *param_1,uint param_2,XAnimParts *para
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x268,
                          ASSERT_TYPE_ASSERT,"(nameOffset)","%s");
     }
-    Core_strcpy(param_1->debugAnimNames[param_2],0x24,pcVar2);
+    Core_strcpy(anims->debugAnimNames[animIndex],0x24,pcVar2);
   }
   return;
 }
@@ -1190,16 +1190,16 @@ void __cdecl XAnimCreateFromParts(XAnim_s *param_1,uint param_2,XAnimParts *para
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-int __cdecl IsInfoOverlay(XAnimInfo *param_1)
+int __cdecl IsInfoOverlay(XAnimInfo *info)
 
 {
-  if (param_1 == (XAnimInfo *)0x0) {
+  if (info == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x255,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if ((param_1->animToModel == (XAnimToXModel *)0x0) &&
-     (((param_1->field12_0x20).animParent.flags & 0x100) != 0)) {
+  if ((info->animToModel == (XAnimToXModel *)0x0) &&
+     (((info->field12_0x20).animParent.flags & 0x100) != 0)) {
     return 1;
   }
   return 0;
@@ -1212,16 +1212,16 @@ int __cdecl IsInfoOverlay(XAnimInfo *param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-int __cdecl IsInfoInstantFullRestart(XAnimInfo *param_1)
+int __cdecl IsInfoInstantFullRestart(XAnimInfo *info)
 
 {
-  if (param_1 == (XAnimInfo *)0x0) {
+  if (info == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x263,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if ((param_1->animToModel == (XAnimToXModel *)0x0) &&
-     (((param_1->field12_0x20).animParent.flags & 0x1000) != 0)) {
+  if ((info->animToModel == (XAnimToXModel *)0x0) &&
+     (((info->field12_0x20).animParent.flags & 0x1000) != 0)) {
     return 1;
   }
   return 0;
@@ -1257,36 +1257,36 @@ int __cdecl IsInfoInstantFullRestart(XAnimInfo *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl XAnimCreate(XAnim_s *param_1,uint param_2,char *param_3,bool param_4)
+void __cdecl XAnimCreate(XAnim_s *anims,uint animIndex,char *name,bool allowAllocs)
 
 {
-  XAssetHeader XVar1;
+  XAssetHeader parts;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XANIMPARTS,param_3,1);
-  if (XVar1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  parts = DB_FindXAssetHeader(ASSET_TYPE_XANIMPARTS,name,1);
+  if (parts.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"(parts)","%s");
   }
-  XAnimCreateFromParts(param_1,param_2,XVar1.parts,param_4);
+  XAnimCreateFromParts(anims,animIndex,parts.parts,allowAllocs);
   return;
 }
 
 
 // 141932DA0  I_rsqrt  (<external>/workspace/iw8/shared/codware/core/core_vector.h:638)
 
-float __cdecl I_rsqrt(float param_1)
+float __cdecl I_rsqrt(float val)
 
 {
   undefined1 auVar1 [16];
   
-  if (param_1 <= 0.0) {
+  if (val <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
                        ASSERT_TYPE_SANITY,"( val > 0 )","%s");
   }
   auVar1._4_8_ = SUB128(ZEXT812(0),4);
-  auVar1._0_4_ = param_1;
+  auVar1._0_4_ = val;
   auVar1._12_4_ = 0;
   auVar1 = vrsqrtss_avx(auVar1,auVar1);
   return auVar1._0_4_;
@@ -1299,8 +1299,8 @@ float __cdecl I_rsqrt(float param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-XAnimBlend(XAnim_s *param_1,uint param_2,char *param_3,uint param_4,uint param_5,uint param_6,
-          XAnimSyncGroupID param_7,bool param_8)
+XAnimBlend(XAnim_s *anims,uint animIndex,char *name,uint children,uint num,uint flags,
+          XAnimSyncGroupID syncGroup,bool allowAllocs)
 
 {
   char cVar1;
@@ -1312,52 +1312,52 @@ XAnimBlend(XAnim_s *param_1,uint param_2,char *param_3,uint param_4,uint param_5
   XAnimEntry *pXVar7;
   longlong lVar8;
   
-  if (param_5 == 0) {
+  if (num == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x289,
                        ASSERT_TYPE_ASSERT,"(num > 0)","%s");
   }
-  pXVar7 = param_1->entries + param_2;
-  pXVar7->numAnims = (ushort)param_5;
-  if (param_5 != (param_5 & 0xffff)) {
+  pXVar7 = anims->entries + animIndex;
+  pXVar7->numAnims = (ushort)num;
+  if (num != (num & 0xffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x28d,
                        ASSERT_TYPE_ASSERT,"(num == anim->numAnims)","%s");
   }
-  (pXVar7->field5_0x8).animParent.flags = param_6;
-  (pXVar7->field5_0x8).animParent.syncGroup = param_7;
-  if ((param_7 != COUNT) && ((param_6 & 3) == 0)) {
+  (pXVar7->field5_0x8).animParent.flags = flags;
+  (pXVar7->field5_0x8).animParent.syncGroup = syncGroup;
+  if ((syncGroup != COUNT) && ((flags & 3) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x293,
                        ASSERT_TYPE_ASSERT,
                        "((syncGroup == XAnimSyncGroupID::NONE) || (flags & XANIM_ANY_SYNC_NODE))",
                        "%s");
   }
-  (pXVar7->field5_0x8).animParent.children = (ushort)param_4;
-  if (param_4 != (param_4 & 0xffff)) {
+  (pXVar7->field5_0x8).animParent.children = (ushort)children;
+  if (children != (children & 0xffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x296,
                        ASSERT_TYPE_ASSERT,"(children == anim->animParent.children)","%s");
   }
-  if (param_1->size < (pXVar7->field5_0x8).animParent.children + param_5) {
+  if (anims->size < (pXVar7->field5_0x8).animParent.children + num) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x297,
                        ASSERT_TYPE_ASSERT,"(anim->animParent.children + num <= anims->size)","%s");
   }
   pXVar7->nodeType = XANIM_NODE_TYPE_BLEND;
   pXVar7->bindingIndex = 0xffff;
-  if ((param_2 == 0) || (pXVar7->parent == 0)) {
+  if ((animIndex == 0) || (pXVar7->parent == 0)) {
     uVar5 = '\x05';
   }
   else {
-    uVar5 = param_1->entries[pXVar7->parent].lod;
+    uVar5 = anims->entries[pXVar7->parent].lod;
   }
   uVar6 = 0;
   pXVar7->lod = uVar5;
-  if (param_5 != 0) {
+  if (num != 0) {
     do {
-      param_1->entries[(pXVar7->field5_0x8).animParent.children + uVar6].parent = (ushort)param_2;
-      if (param_2 != param_1->entries[(pXVar7->field5_0x8).animParent.children + uVar6].parent) {
+      anims->entries[(pXVar7->field5_0x8).animParent.children + uVar6].parent = (ushort)animIndex;
+      if (animIndex != anims->entries[(pXVar7->field5_0x8).animParent.children + uVar6].parent) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2a8,
                            ASSERT_TYPE_ASSERT,
@@ -1365,12 +1365,12 @@ XAnimBlend(XAnim_s *param_1,uint param_2,char *param_3,uint param_4,uint param_5
                            "%s");
       }
       uVar6 = uVar6 + 1;
-    } while (uVar6 < param_5);
+    } while (uVar6 < num);
   }
   if ((pXVar7->numAnims != 0) && (((pXVar7->field5_0x8).animParent.flags & 0x210) != 0)) {
     uVar2 = pXVar7->parent;
     while (uVar2 != 0) {
-      pXVar7 = param_1->entries + uVar2;
+      pXVar7 = anims->entries + uVar2;
       if (pXVar7 == (XAnimEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x12a,
@@ -1382,13 +1382,13 @@ XAnimBlend(XAnim_s *param_1,uint param_2,char *param_3,uint param_4,uint param_5
       uVar2 = pXVar7->parent;
     }
   }
-  if (param_8) {
-    if (param_1->debugAnimNames == (char **)0x0) {
+  if (allowAllocs) {
+    if (anims->debugAnimNames == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2be,
                          ASSERT_TYPE_ASSERT,"(anims->debugAnimNames)","%s");
     }
-    if (param_1->debugAnimNames[param_2] != (char *)0x0) {
+    if (anims->debugAnimNames[animIndex] != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2bf,
                          ASSERT_TYPE_ASSERT,"(!anims->debugAnimNames[animIndex])","%s");
@@ -1397,16 +1397,16 @@ XAnimBlend(XAnim_s *param_1,uint param_2,char *param_3,uint param_4,uint param_5
     do {
       lVar8 = lVar3;
       lVar3 = lVar8 + 1;
-    } while (param_3[lVar8 + 1] != '\0');
+    } while (name[lVar8 + 1] != '\0');
     pcVar4 = Mem_HunkDebug_AllocAligned(lVar8 + 2,1,"XAnimBlend");
-    Core_strcpy(pcVar4,lVar8 + 2,param_3);
-    param_1->debugAnimNames[param_2] = pcVar4;
+    Core_strcpy(pcVar4,lVar8 + 2,name);
+    anims->debugAnimNames[animIndex] = pcVar4;
   }
   else {
-    pcVar4 = param_1->debugAnimNames[param_2];
+    pcVar4 = anims->debugAnimNames[animIndex];
     do {
-      cVar1 = *param_3;
-      param_3 = param_3 + 1;
+      cVar1 = *name;
+      name = name + 1;
       *pcVar4 = cVar1;
       pcVar4 = pcVar4 + 1;
     } while (cVar1 != '\0');
@@ -1421,15 +1421,15 @@ XAnimBlend(XAnim_s *param_1,uint param_2,char *param_3,uint param_4,uint param_5
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-bool __cdecl XAnimInfoHasSyncGroups(XAnimInfo *param_1)
+bool __cdecl XAnimInfoHasSyncGroups(XAnimInfo *info)
 
 {
-  if (param_1 == (XAnimInfo *)0x0) {
+  if (info == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x286,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  return (bool)((param_1->state).flags >> 1 & 1);
+  return (bool)((info->state).flags >> 1 & 1);
 }
 
 
@@ -1439,15 +1439,15 @@ bool __cdecl XAnimInfoHasSyncGroups(XAnimInfo *param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-bool __cdecl XAnimInfoHasScrubbedNotetracks(XAnimInfo *param_1)
+bool __cdecl XAnimInfoHasScrubbedNotetracks(XAnimInfo *info)
 
 {
-  if (param_1 == (XAnimInfo *)0x0) {
+  if (info == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x28d,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  return (bool)((param_1->state).flags >> 4 & 1);
+  return (bool)((info->state).flags >> 4 & 1);
 }
 
 
@@ -1457,22 +1457,22 @@ bool __cdecl XAnimInfoHasScrubbedNotetracks(XAnimInfo *param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-void __cdecl InfoSetStateFlag(XAnimInfo *param_1,XAnimStateFlag param_2,bool param_3)
+void __cdecl InfoSetStateFlag(XAnimInfo *info,XAnimStateFlag flag,bool value)
 
 {
   XAnimStateFlag XVar1;
   
-  if (param_1 == (XAnimInfo *)0x0) {
+  if (info == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x29a,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  XVar1 = (param_1->state).flags;
-  if (param_3) {
-    (param_1->state).flags = XVar1 | param_2;
+  XVar1 = (info->state).flags;
+  if (value) {
+    (info->state).flags = XVar1 | flag;
     return;
   }
-  (param_1->state).flags = ~param_2 & XVar1;
+  (info->state).flags = ~flag & XVar1;
   return;
 }
 
@@ -1482,19 +1482,19 @@ void __cdecl InfoSetStateFlag(XAnimInfo *param_1,XAnimStateFlag param_2,bool par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSetupLodDistances(XAnim_s *param_1,uint param_2,float *param_3)
+void __cdecl XAnimSetupLodDistances(XAnim_s *anims,uint numLods,float *lodDistances)
 
 {
   uchar uVar1;
   
-  if (3 < param_2) {
+  if (3 < numLods) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2d0,
                        ASSERT_TYPE_ASSERT,"(numLods < XANIM_LOD_MAX)","%s");
   }
-  uVar1 = truncate_cast<unsigned_char,unsigned_int>(param_2);
-  param_1->numLods = uVar1;
-  memcpy(param_1->lodDistances,param_3,(ulonglong)param_2 << 2);
+  uVar1 = truncate_cast<unsigned_char,unsigned_int>(numLods);
+  anims->numLods = uVar1;
+  memcpy(anims->lodDistances,lodDistances,(ulonglong)numLods << 2);
   return;
 }
 
@@ -1504,24 +1504,24 @@ void __cdecl XAnimSetupLodDistances(XAnim_s *param_1,uint param_2,float *param_3
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSetupNodeLod(XAnim_s *param_1,uint param_2,uint param_3)
+void __cdecl XAnimSetupNodeLod(XAnim_s *anims,uint animIndex,uint lod)
 
 {
   uchar uVar1;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2d9,
                        ASSERT_TYPE_ASSERT,"(anims != nullptr)","%s");
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2da,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  uVar1 = truncate_cast<unsigned_char,unsigned_int>(param_3);
-  param_1->entries[param_2].lod = uVar1;
+  uVar1 = truncate_cast<unsigned_char,unsigned_int>(lod);
+  anims->entries[animIndex].lod = uVar1;
   return;
 }
 
@@ -1531,16 +1531,16 @@ void __cdecl XAnimSetupNodeLod(XAnim_s *param_1,uint param_2,uint param_3)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimIsValidNode(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimIsValidNode(XAnim_s *anims,uint animIndex)
 
 {
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2e2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  return param_1->entries[param_2].nodeType != XANIM_NODE_TYPE_INVALID;
+  return anims->entries[animIndex].nodeType != XANIM_NODE_TYPE_INVALID;
 }
 
 
@@ -1551,50 +1551,52 @@ bool __cdecl XAnimIsValidNode(XAnim_s *param_1,uint param_2)
 
 XAnim_s * __cdecl
 XAnimCreateAnimsWithParameters
-          (char *param_1,XAnimSubTreeID param_2,int param_3,int param_4,int param_5,int param_6,
-          _func___cdecl_void_ptr_ulong64 *param_7)
+          (char *debugName,XAnimSubTreeID subTreeID,int size,int maxParameters,int maxBindings,
+          int maxPublicNodes,_func___cdecl_void_ptr_ulong64 *Alloc)
 
 {
   longlong lVar1;
   char cVar2;
-  XAnim_s *pXVar3;
-  char **ppcVar4;
-  char *pcVar5;
-  longlong lVar6;
+  XAnim_s *anims;
+  char **ppcVar3;
+  char *pcVar4;
+  longlong lVar5;
   
-  lVar6 = (longlong)param_3;
-  if (param_1 == (char *)0x0) {
+  lVar5 = (longlong)size;
+  if (debugName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x31c,
                        ASSERT_TYPE_ASSERT,"(debugName)","%s");
   }
-  if (param_7 == (_func___cdecl_void_ptr_ulong64 *)0x0) {
+  if (Alloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x31d,
                        ASSERT_TYPE_ASSERT,"(Alloc)","%s");
   }
-  lVar1 = lVar6 * 0x10 + 0x50 + (longlong)param_4 * 8 + (longlong)param_5 * 0x18;
-  pXVar3 = (*param_7)((longlong)param_6 * 0x10 + lVar1);
+  lVar1 = lVar5 * 0x10 + 0x50 + (longlong)maxParameters * 8 + (longlong)maxBindings * 0x18;
+  anims = (*Alloc)((longlong)maxPublicNodes * 0x10 + lVar1);
   XAnimCreateAnimsInPlaceWithParameters
-            (param_2,pXVar3,param_3,param_4,(scr_string_t **)(pXVar3->entries + lVar6),param_5,
-             (XAnimParameterBinding *)(&pXVar3->entries[lVar6].nodeType + (longlong)param_4 * 8),
-             param_6,(XAnimPublicNode *)((longlong)pXVar3->entries + lVar1 + -0x50));
-  ppcVar4 = Mem_HunkDebug_AllocAligned(lVar6 * 8,8,"XAnimCreateAnims");
-  pXVar3->debugAnimNames = ppcVar4;
-  lVar6 = -1;
+            (subTreeID,anims,size,maxParameters,(scr_string_t **)(anims->entries + lVar5),
+             maxBindings,
+             (XAnimParameterBinding *)
+             (&anims->entries[lVar5].nodeType + (longlong)maxParameters * 8),maxPublicNodes,
+             (XAnimPublicNode *)((longlong)anims->entries + lVar1 + -0x50));
+  ppcVar3 = Mem_HunkDebug_AllocAligned(lVar5 * 8,8,"XAnimCreateAnims");
+  anims->debugAnimNames = ppcVar3;
+  lVar5 = -1;
   do {
-    lVar1 = lVar6 + 1;
-    lVar6 = lVar6 + 1;
-  } while (param_1[lVar1] != '\0');
-  pcVar5 = Mem_HunkDebug_AllocAligned((ulonglong)((int)lVar6 + 1),1,"XAnimCreateAnims");
-  lVar6 = (longlong)pcVar5 - (longlong)param_1;
+    lVar1 = lVar5 + 1;
+    lVar5 = lVar5 + 1;
+  } while (debugName[lVar1] != '\0');
+  pcVar4 = Mem_HunkDebug_AllocAligned((ulonglong)((int)lVar5 + 1),1,"XAnimCreateAnims");
+  lVar5 = (longlong)pcVar4 - (longlong)debugName;
   do {
-    cVar2 = *param_1;
-    param_1[lVar6] = cVar2;
-    param_1 = param_1 + 1;
+    cVar2 = *debugName;
+    debugName[lVar5] = cVar2;
+    debugName = debugName + 1;
   } while (cVar2 != '\0');
-  pXVar3->debugName = pcVar5;
-  return pXVar3;
+  anims->debugName = pcVar4;
+  return anims;
 }
 
 
@@ -1603,18 +1605,18 @@ XAnimCreateAnimsWithParameters
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimAssertAnimIndex(XAnimTree *param_1,XAnimSubTreeID param_2,uint param_3)
+void __cdecl XAnimAssertAnimIndex(XAnimTree *tree,XAnimSubTreeID subTreeID,uint animIndex)
 
 {
   XAnim_s *pXVar1;
   
-  pXVar1 = XAnimGetSubTreeAnims(param_1,param_2);
+  pXVar1 = XAnimGetSubTreeAnims(tree,subTreeID);
   if (pXVar1 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x330,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (pXVar1->size <= param_3) {
+  if (pXVar1->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x331,
                        ASSERT_TYPE_ASSERT,"( animIndex ) < ( anims->size )","%s < %s\n\t%i, %i");
@@ -1628,25 +1630,25 @@ void __cdecl XAnimAssertAnimIndex(XAnimTree *param_1,XAnimSubTreeID param_2,uint
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimCreateAnimsInPlace(XAnimSubTreeID param_1,XAnim_s *param_2,int param_3)
+void __cdecl XAnimCreateAnimsInPlace(XAnimSubTreeID subTreeID,XAnim_s *anims,int numAnims)
 
 {
-  param_2->size = param_3;
-  param_2->numGameParameters = 0;
-  param_2->maxGameParameters = 0;
-  param_2->numBindings = 0;
-  param_2->maxBindings = 0;
-  param_2->bindings = (XAnimParameterBinding *)0x0;
-  param_2->gameParameterNames = (scr_string_t **)0x0;
-  param_2->numPublicNodes = 0;
-  param_2->maxPublicNodes = 0;
-  param_2->publicNodes = (XAnimPublicNode *)0x0;
-  param_2->debugName = (char *)0x0;
-  param_2->debugAnimNames = (char **)0x0;
-  param_2->numLods = '\0';
-  param_2->initialized = true;
-  param_2->dirtyBindings = false;
-  param_2->subTreeID = param_1;
+  anims->size = numAnims;
+  anims->numGameParameters = 0;
+  anims->maxGameParameters = 0;
+  anims->numBindings = 0;
+  anims->maxBindings = 0;
+  anims->bindings = (XAnimParameterBinding *)0x0;
+  anims->gameParameterNames = (scr_string_t **)0x0;
+  anims->numPublicNodes = 0;
+  anims->maxPublicNodes = 0;
+  anims->publicNodes = (XAnimPublicNode *)0x0;
+  anims->debugName = (char *)0x0;
+  anims->debugAnimNames = (char **)0x0;
+  anims->numLods = '\0';
+  anims->initialized = true;
+  anims->dirtyBindings = false;
+  anims->subTreeID = subTreeID;
   return;
 }
 
@@ -1656,40 +1658,40 @@ void __cdecl XAnimCreateAnimsInPlace(XAnimSubTreeID param_1,XAnim_s *param_2,int
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimAssertGraftSyncNode(XAnimTree *param_1,uint param_2,XAnimEntry *param_3)
+void __cdecl XAnimAssertGraftSyncNode(XAnimTree *graftTree,uint graftAnimIndex,XAnimEntry *anim)
 
 {
-  XAnim_s *pXVar1;
-  uint uVar2;
+  XAnim_s *anims;
+  uint uVar1;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (graftTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x337,
                        ASSERT_TYPE_ASSERT,"(graftTree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (graftTree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x338,
                        ASSERT_TYPE_ASSERT,"(graftTree->anims)","%s");
   }
-  if (param_3 == (XAnimEntry *)0x0) {
+  if (anim == (XAnimEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x339,
                        ASSERT_TYPE_ASSERT,"(anim)","%s");
   }
-  if (param_1->anims->size <= param_2) {
+  if (graftTree->anims->size <= graftAnimIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x33a,
                        ASSERT_TYPE_ASSERT,"( graftAnimIndex ) < ( graftTree->anims->size )",
                        "%s < %s\n\t%i, %i");
   }
-  pXVar1 = param_1->anims;
-  uVar2 = pXVar1->entries[param_2].field5_0x8.animParent.flags & 3;
-  if (((param_3->numAnims != 0) && (uVar2 != 0)) &&
-     ((((param_3->field5_0x8).animParent.flags & 3) != uVar2 ||
-      ((param_3->field5_0x8).animParent.syncGroup !=
-       pXVar1->entries[param_2].field5_0x8.animParent.syncGroup)))) {
-    XAnimGetAnimDebugName(pXVar1,param_2);
+  anims = graftTree->anims;
+  uVar1 = anims->entries[graftAnimIndex].field5_0x8.animParent.flags & 3;
+  if (((anim->numAnims != 0) && (uVar1 != 0)) &&
+     ((((anim->field5_0x8).animParent.flags & 3) != uVar1 ||
+      ((anim->field5_0x8).animParent.syncGroup !=
+       anims->entries[graftAnimIndex].field5_0x8.animParent.syncGroup)))) {
+    XAnimGetAnimDebugName(anims,graftAnimIndex);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x33f,
                        ASSERT_TYPE_ASSERT,
@@ -1709,31 +1711,33 @@ void __cdecl XAnimAssertGraftSyncNode(XAnimTree *param_1,uint param_2,XAnimEntry
 
 void __cdecl
 XAnimCreateAnimsInPlaceWithParameters
-          (XAnimSubTreeID param_1,XAnim_s *param_2,int param_3,int param_4,scr_string_t **param_5,
-          int param_6,XAnimParameterBinding *param_7,int param_8,XAnimPublicNode *param_9)
+          (XAnimSubTreeID subTreeID,XAnim_s *anims,int numAnims,int maxParameters,
+          scr_string_t **parameterArrayMemory,int maxBindings,
+          XAnimParameterBinding *bindingArrayMemory,int maxPublicNodes,
+          XAnimPublicNode *publicNodeMemory)
 
 {
   ushort uVar1;
   
-  param_2->size = param_3;
-  param_2->numBindings = 0;
-  uVar1 = truncate_cast<unsigned_short,int>(param_6);
-  param_2->maxBindings = uVar1;
-  param_2->bindings = param_7;
-  param_2->numGameParameters = 0;
-  uVar1 = truncate_cast<unsigned_short,int>(param_4);
-  param_2->maxGameParameters = uVar1;
-  param_2->gameParameterNames = param_5;
-  param_2->numPublicNodes = 0;
-  uVar1 = truncate_cast<unsigned_short,int>(param_8);
-  param_2->maxPublicNodes = uVar1;
-  param_2->debugName = (char *)0x0;
-  param_2->debugAnimNames = (char **)0x0;
-  param_2->numLods = '\0';
-  param_2->publicNodes = param_9;
-  param_2->initialized = true;
-  param_2->dirtyBindings = false;
-  param_2->subTreeID = param_1;
+  anims->size = numAnims;
+  anims->numBindings = 0;
+  uVar1 = truncate_cast<unsigned_short,int>(maxBindings);
+  anims->maxBindings = uVar1;
+  anims->bindings = bindingArrayMemory;
+  anims->numGameParameters = 0;
+  uVar1 = truncate_cast<unsigned_short,int>(maxParameters);
+  anims->maxGameParameters = uVar1;
+  anims->gameParameterNames = parameterArrayMemory;
+  anims->numPublicNodes = 0;
+  uVar1 = truncate_cast<unsigned_short,int>(maxPublicNodes);
+  anims->maxPublicNodes = uVar1;
+  anims->debugName = (char *)0x0;
+  anims->debugAnimNames = (char **)0x0;
+  anims->numLods = '\0';
+  anims->publicNodes = publicNodeMemory;
+  anims->initialized = true;
+  anims->dirtyBindings = false;
+  anims->subTreeID = subTreeID;
   return;
 }
 
@@ -1743,8 +1747,7 @@ XAnimCreateAnimsInPlaceWithParameters
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnim_s * __cdecl
-XAnimCreateAnims(char *param_1,int param_2,_func___cdecl_void_ptr_ulong64 *param_3)
+XAnim_s * __cdecl XAnimCreateAnims(char *debugName,int size,_func___cdecl_void_ptr_ulong64 *Alloc)
 
 {
   XAnimParameterBinding *pXVar1;
@@ -1755,20 +1758,20 @@ XAnimCreateAnims(char *param_1,int param_2,_func___cdecl_void_ptr_ulong64 *param
   char *pcVar6;
   longlong lVar7;
   
-  lVar7 = (longlong)param_2;
-  if (param_1 == (char *)0x0) {
+  lVar7 = (longlong)size;
+  if (debugName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x31c,
                        ASSERT_TYPE_ASSERT,"(debugName)","%s");
   }
-  if (param_3 == (_func___cdecl_void_ptr_ulong64 *)0x0) {
+  if (Alloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x31d,
                        ASSERT_TYPE_ASSERT,"(Alloc)","%s");
   }
-  pXVar4 = (*param_3)(lVar7 * 0x10 + 0x50);
+  pXVar4 = (*Alloc)(lVar7 * 0x10 + 0x50);
   pXVar1 = (XAnimParameterBinding *)(pXVar4->entries + lVar7);
-  pXVar4->size = param_2;
+  pXVar4->size = size;
   pXVar4->bindings = pXVar1;
   pXVar4->gameParameterNames = (scr_string_t **)pXVar1;
   pXVar4->publicNodes = (XAnimPublicNode *)pXVar1;
@@ -1790,13 +1793,13 @@ XAnimCreateAnims(char *param_1,int param_2,_func___cdecl_void_ptr_ulong64 *param
   do {
     lVar3 = lVar7 + 1;
     lVar7 = lVar7 + 1;
-  } while (param_1[lVar3] != '\0');
+  } while (debugName[lVar3] != '\0');
   pcVar6 = Mem_HunkDebug_AllocAligned((ulonglong)((int)lVar7 + 1),1,"XAnimCreateAnims");
-  lVar7 = (longlong)pcVar6 - (longlong)param_1;
+  lVar7 = (longlong)pcVar6 - (longlong)debugName;
   do {
-    cVar2 = *param_1;
-    param_1[lVar7] = cVar2;
-    param_1 = param_1 + 1;
+    cVar2 = *debugName;
+    debugName[lVar7] = cVar2;
+    debugName = debugName + 1;
   } while (cVar2 != '\0');
   pXVar4->debugName = pcVar6;
   return pXVar4;
@@ -1808,22 +1811,22 @@ XAnimCreateAnims(char *param_1,int param_2,_func___cdecl_void_ptr_ulong64 *param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimFreeAnims(XAnim_s *param_1,_func___cdecl_void_void_ptr_ulong64 *param_2)
+void __cdecl XAnimFreeAnims(XAnim_s *anims,_func___cdecl_void_void_ptr_ulong64 *optionalFree)
 
 {
-  if (param_1->initialized != false) {
-    param_1->initialized = false;
-    param_1->dirtyBindings = false;
-    param_1->numBindings = 0;
-    param_1->numGameParameters = 0;
-    param_1->numPublicNodes = 0;
-    param_1->size = 0;
-    if (param_2 != (_func___cdecl_void_void_ptr_ulong64 *)0x0) {
+  if (anims->initialized != false) {
+    anims->initialized = false;
+    anims->dirtyBindings = false;
+    anims->numBindings = 0;
+    anims->numGameParameters = 0;
+    anims->numPublicNodes = 0;
+    anims->size = 0;
+    if (optionalFree != (_func___cdecl_void_void_ptr_ulong64 *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014193d687. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (*param_2)(param_1,((ulonglong)param_1->maxBindings * 3 + 10 +
-                          (ulonglong)param_1->maxPublicNodes * 2 +
-                         (ulonglong)param_1->maxGameParameters) * 8);
+      (*optionalFree)(anims,((ulonglong)anims->maxBindings * 3 + 10 +
+                             (ulonglong)anims->maxPublicNodes * 2 +
+                            (ulonglong)anims->maxGameParameters) * 8);
       return;
     }
   }
@@ -1848,30 +1851,30 @@ void __cdecl XAnimDisableLeakCheck(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 XAnimTree * __cdecl
-XAnimCreateTree(XAnim_s *param_1,_func___cdecl_void_ptr_ulong64 *param_2,XAnimOwner param_3)
+XAnimCreateTree(XAnim_s *anims,_func___cdecl_void_ptr_ulong64 *Alloc,XAnimOwner owner)
 
 {
   short sVar1;
   XAnimTree *_Dst;
   size_t _Size;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x38f,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->initialized == false) {
+  if (anims->initialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x390,
                        ASSERT_TYPE_ASSERT,"(anims->initialized)","%s");
   }
-  _Size = ((ulonglong)param_1->maxGameParameters * 3 + 6) * 8;
-  _Dst = (*param_2)(_Size);
+  _Size = ((ulonglong)anims->maxGameParameters * 3 + 6) * 8;
+  _Dst = (*Alloc)(_Size);
   memset(_Dst,0,_Size);
   sVar1 = (_Dst->lodState).lod;
-  _Dst->anims = param_1;
-  _Dst->owner = param_3;
-  _Dst->maxParameters = param_1->maxGameParameters;
+  _Dst->anims = anims;
+  _Dst->owner = owner;
+  _Dst->maxParameters = anims->maxGameParameters;
   _Dst->parameterValues = (XAnimParameterValue *)(_Dst + 1);
   _Dst->parametersDirty = true;
   if (sVar1 != 0) {
@@ -1894,34 +1897,34 @@ XAnimCreateTree(XAnim_s *param_1,_func___cdecl_void_ptr_ulong64 *param_2,XAnimOw
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimFreeTree(XAnimTree *param_1,_func___cdecl_void_void_ptr_ulong64 *param_2)
+void __cdecl XAnimFreeTree(XAnimTree *tree,_func___cdecl_void_void_ptr_ulong64 *Free)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3ad,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3ae,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  XAnimClearTreeNoObj(param_1);
-  if (param_1->info_usage != 0) {
+  XAnimClearTreeNoObj(tree);
+  if (tree->info_usage != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3b3,
                        ASSERT_TYPE_ASSERT,"( ( !tree->info_usage ) )","( tree->info_usage ) = %i");
   }
-  if (param_2 != (_func___cdecl_void_void_ptr_ulong64 *)0x0) {
-    if (param_1->maxParameters < param_1->anims->numGameParameters) {
+  if (Free != (_func___cdecl_void_void_ptr_ulong64 *)0x0) {
+    if (tree->maxParameters < tree->anims->numGameParameters) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3bb,
                          ASSERT_TYPE_ASSERT,
                          "( tree->maxParameters ) >= ( tree->anims->numGameParameters )",
                          "%s >= %s\n\t%i, %i");
     }
-    (*param_2)(param_1,((ulonglong)param_1->maxParameters * 3 + 6) * 8);
+    (*Free)(tree,((ulonglong)tree->maxParameters * 3 + 6) * 8);
   }
   return;
 }
@@ -1956,26 +1959,26 @@ void __cdecl XAnimFreeTree(XAnimTree *param_1,_func___cdecl_void_void_ptr_ulong6
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-XAnimTree * __cdecl XAnimCreateSimpleTree(char *param_1,XAnimOwner param_2)
+XAnimTree * __cdecl XAnimCreateSimpleTree(char *name,XAnimOwner owner)
 
 {
   XAnimTree *_Dst;
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3c9,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*name == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3ca,
                        ASSERT_TYPE_ASSERT,"(name[0])","%s");
   }
   _Dst = MT_Alloc(0xa0,6);
   memset(_Dst,0,0xa0);
-  _Dst->owner = param_2;
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XANIMPARTS,param_1,1);
+  _Dst->owner = owner;
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XANIMPARTS,name,1);
   if (XVar1.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3da,
@@ -2015,32 +2018,32 @@ XAnimTree * __cdecl XAnimCreateSimpleTree(char *param_1,XAnimOwner param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimFreeSimpleTree(XAnimTree *param_1)
+void __cdecl XAnimFreeSimpleTree(XAnimTree *tree)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3f1,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3f2,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if ((*(byte *)&param_1->anims->entries[0].field5_0x8 & 0x80) == 0) {
+  if ((*(byte *)&tree->anims->entries[0].field5_0x8 & 0x80) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3f3,
                        ASSERT_TYPE_ASSERT,
                        "(tree->anims->entries[0].animParent.flags & XANIM_SIMPLE_TREE)","%s");
   }
-  if (param_1->anims->entries[0].numAnims != 1) {
+  if (tree->anims->entries[0].numAnims != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3f4,
                        ASSERT_TYPE_ASSERT,"(tree->anims->entries[0].numAnims == 1)","%s");
   }
-  XAnimClearTreeNoObj(param_1);
-  MT_Free(param_1,0xa0);
+  XAnimClearTreeNoObj(tree);
+  MT_Free(tree,0xa0);
   return;
 }
 
@@ -2064,60 +2067,61 @@ void __cdecl XAnimFreeSimpleTree(XAnimTree *param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimPlaySimpleTreeAnim(DObj *param_1,float param_2,float param_3,scr_string_t param_4,uint param_5)
+XAnimPlaySimpleTreeAnim
+          (DObj *obj,float animTime,float playbackRate,scr_string_t notifyName,uint notifyType)
 
 {
-  XAnimTree *pXVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  float fVar4;
+  XAnimTree *tree;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  float fVar3;
+  undefined1 auVar4 [64];
   undefined1 auVar5 [64];
   undefined1 auVar6 [64];
-  undefined1 auVar7 [64];
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x405,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  pXVar1 = param_1->tree;
-  if (pXVar1 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x409,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (pXVar1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x40a,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if ((*(byte *)&pXVar1->anims->entries[0].field5_0x8 & 0x80) != 0) {
-    if (pXVar1->anims->entries[0].numAnims != 1) {
+  if ((*(byte *)&tree->anims->entries[0].field5_0x8 & 0x80) != 0) {
+    if (tree->anims->entries[0].numAnims != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x40c,
                          ASSERT_TYPE_ASSERT,"(tree->anims->entries[0].numAnims == 1)","%s");
     }
-    if (pXVar1->anims[1].debugName != (char *)0x0) {
-      auVar5 = ZEXT1264(ZEXT812(0));
-      if (0.0 <= param_2) {
-        auVar7 = ZEXT464(0x3f800000);
-        XAnimSetGoalWeight(param_1,0,XANIM_SUBTREE_DEFAULT,1,1.0,1.0,param_3,param_4,param_5,1,
-                           DEFAULT,(XModelNameMap *)0x0);
-        fVar4 = XAnimGetLength(pXVar1->anims,1);
-        if (auVar5._0_4_ < fVar4) {
-          auVar6 = ZEXT1664(CONCAT124(auVar7._4_12_,auVar7._0_4_ / fVar4));
-          bVar3 = XAnimIsLooped(pXVar1->anims,1);
-          if (bVar3) {
-            fVar4 = fmodf(param_2,fVar4);
-            auVar5 = ZEXT464((uint)(fVar4 * auVar6._0_4_));
+    if (tree->anims[1].debugName != (char *)0x0) {
+      auVar4 = ZEXT1264(ZEXT812(0));
+      if (0.0 <= animTime) {
+        auVar6 = ZEXT464(0x3f800000);
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,1,1.0,1.0,playbackRate,notifyName,notifyType,
+                           1,DEFAULT,(XModelNameMap *)0x0);
+        fVar3 = XAnimGetLength(tree->anims,1);
+        if (auVar4._0_4_ < fVar3) {
+          auVar5 = ZEXT1664(CONCAT124(auVar6._4_12_,auVar6._0_4_ / fVar3));
+          bVar2 = XAnimIsLooped(tree->anims,1);
+          if (bVar2) {
+            fVar3 = fmodf(animTime,fVar3);
+            auVar4 = ZEXT464((uint)(fVar3 * auVar5._0_4_));
           }
           else {
-            auVar2 = vcmpss_avx(auVar5._0_16_,ZEXT416((uint)(param_2 - fVar4)),2);
-            auVar2 = vblendvps_avx(ZEXT416((uint)(auVar6._0_4_ * param_2)),auVar7._0_16_,auVar2);
-            auVar5 = ZEXT1664(auVar2);
+            auVar1 = vcmpss_avx(auVar4._0_16_,ZEXT416((uint)(animTime - fVar3)),2);
+            auVar1 = vblendvps_avx(ZEXT416((uint)(auVar5._0_4_ * animTime)),auVar6._0_16_,auVar1);
+            auVar4 = ZEXT1664(auVar1);
           }
         }
-        XAnimSetTime(pXVar1,0,XANIM_SUBTREE_DEFAULT,1,auVar5._0_4_);
+        XAnimSetTime(tree,0,XANIM_SUBTREE_DEFAULT,1,auVar4._0_4_);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -2140,36 +2144,36 @@ XAnimPlaySimpleTreeAnim(DObj *param_1,float param_2,float param_3,scr_string_t p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-char * __cdecl XAnimGetSimpleTreeAnimName(XAnimTree *param_1)
+char * __cdecl XAnimGetSimpleTreeAnimName(XAnimTree *tree)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x425,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x426,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if ((*(byte *)&param_1->anims->entries[0].field5_0x8 & 0x80) == 0) {
+  if ((*(byte *)&tree->anims->entries[0].field5_0x8 & 0x80) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x427,
                        ASSERT_TYPE_ASSERT,
                        "(tree->anims->entries[0].animParent.flags & XANIM_SIMPLE_TREE)","%s");
   }
-  if (param_1->anims->entries[0].numAnims != 1) {
+  if (tree->anims->entries[0].numAnims != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x428,
                        ASSERT_TYPE_ASSERT,"(tree->anims->entries[0].numAnims == 1)","%s");
   }
-  if (param_1->anims[1].debugName == (char *)0x0) {
+  if (tree->anims[1].debugName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x429,
                        ASSERT_TYPE_ASSERT,"(tree->anims->entries[1].parts)","%s");
   }
-  return *(char **)param_1->anims[1].debugName;
+  return *(char **)tree->anims[1].debugName;
 }
 
 
@@ -2202,38 +2206,38 @@ char * __cdecl XAnimGetSimpleTreeAnimName(XAnimTree *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-XAnimTree * __cdecl XAnimCreateSimpleBlendTree(char *param_1,char *param_2,XAnimOwner param_3)
+XAnimTree * __cdecl XAnimCreateSimpleBlendTree(char *oldAnimName,char *newAnimName,XAnimOwner owner)
 
 {
   XAnimTree *_Dst;
   XAssetHeader XVar1;
   XAssetHeader XVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (oldAnimName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x438,
                        ASSERT_TYPE_ASSERT,"(oldAnimName)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*oldAnimName == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x439,
                        ASSERT_TYPE_ASSERT,"(oldAnimName[0])","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (newAnimName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x43a,
                        ASSERT_TYPE_ASSERT,"(newAnimName)","%s");
   }
-  if (*param_2 == '\0') {
+  if (*newAnimName == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x43b,
                        ASSERT_TYPE_ASSERT,"(newAnimName[0])","%s");
   }
   _Dst = MT_Alloc(0xb0,6);
   memset(_Dst,0,0xb0);
-  _Dst->owner = param_3;
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XANIMPARTS,param_1,1);
-  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_XANIMPARTS,param_2,1);
+  _Dst->owner = owner;
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XANIMPARTS,oldAnimName,1);
+  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_XANIMPARTS,newAnimName,1);
   if (XVar1.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x44e,
@@ -2279,32 +2283,32 @@ XAnimTree * __cdecl XAnimCreateSimpleBlendTree(char *param_1,char *param_2,XAnim
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimFreeSimpleBlendTree(XAnimTree *param_1)
+void __cdecl XAnimFreeSimpleBlendTree(XAnimTree *tree)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x467,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x468,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if ((*(byte *)&param_1->anims->entries[0].field5_0x8 & 0x80) == 0) {
+  if ((*(byte *)&tree->anims->entries[0].field5_0x8 & 0x80) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x469,
                        ASSERT_TYPE_ASSERT,
                        "(tree->anims->entries[0].animParent.flags & XANIM_SIMPLE_TREE)","%s");
   }
-  if (param_1->anims->entries[0].numAnims != 2) {
+  if (tree->anims->entries[0].numAnims != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x46a,
                        ASSERT_TYPE_ASSERT,"(tree->anims->entries[0].numAnims == 2)","%s");
   }
-  XAnimClearTreeNoObj(param_1);
-  MT_Free(param_1,0xb0);
+  XAnimClearTreeNoObj(tree);
+  MT_Free(tree,0xb0);
   return;
 }
 
@@ -2329,139 +2333,140 @@ void __cdecl XAnimFreeSimpleBlendTree(XAnimTree *param_1)
 
 void __cdecl
 XAnimPlaySimpleBlendTreeAnim
-          (DObj *param_1,float param_2,float param_3,float param_4,float param_5,float param_6,
-          scr_string_t param_7,uint param_8)
+          (DObj *obj,float oldAnimTime,float oldPlaybackRate,float newAnimTime,float newPlaybackRate
+          ,float blendTime,scr_string_t notifyName,uint notifyType)
 
 {
-  XAnimTree *pXVar1;
-  XAnim_s *pXVar2;
-  longlong lVar3;
-  XAnimTree *pXVar4;
-  undefined1 auVar5 [16];
-  bool bVar6;
-  ushort uVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
-  undefined1 auVar10 [64];
-  undefined1 auVar11 [64];
+  XAnimTree *tree;
+  XAnim_s *pXVar1;
+  longlong lVar2;
+  XAnimTree *tree_00;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  ushort infoIndex;
+  float fVar5;
+  undefined1 auVar6 [64];
+  undefined1 auVar7 [64];
+  undefined1 auVar8 [64];
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x47b,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  pXVar1 = param_1->tree;
-  if (pXVar1 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x47f,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (pXVar1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x480,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if ((*(byte *)&pXVar1->anims->entries[0].field5_0x8 & 0x80) == 0) {
+  if ((*(byte *)&tree->anims->entries[0].field5_0x8 & 0x80) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x481,
                        ASSERT_TYPE_ASSERT,
                        "(tree->anims->entries[0].animParent.flags & XANIM_SIMPLE_TREE)","%s");
   }
-  if (pXVar1->anims->entries[0].numAnims != 2) {
+  if (tree->anims->entries[0].numAnims != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x482,
                        ASSERT_TYPE_ASSERT,"(tree->anims->entries[0].numAnims == 2)","%s");
   }
-  if (pXVar1->anims[1].debugName == (char *)0x0) {
+  if (tree->anims[1].debugName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x483,
                        ASSERT_TYPE_ASSERT,"(tree->anims->entries[1].parts)","%s");
   }
-  pXVar2 = pXVar1->anims;
-  lVar3._0_2_ = pXVar2[1].numGameParameters;
-  lVar3._2_2_ = pXVar2[1].maxGameParameters;
-  lVar3._4_2_ = pXVar2[1].numBindings;
-  lVar3._6_2_ = pXVar2[1].maxBindings;
-  if (lVar3 == 0) {
+  pXVar1 = tree->anims;
+  lVar2._0_2_ = pXVar1[1].numGameParameters;
+  lVar2._2_2_ = pXVar1[1].maxGameParameters;
+  lVar2._4_2_ = pXVar1[1].numBindings;
+  lVar2._6_2_ = pXVar1[1].maxBindings;
+  if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x484,
                        ASSERT_TYPE_ASSERT,"(tree->anims->entries[2].parts)","%s");
   }
-  auVar9 = ZEXT1264(ZEXT812(0));
-  if (param_2 < 0.0) {
+  auVar6 = ZEXT1264(ZEXT812(0));
+  if (oldAnimTime < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x485,
                        ASSERT_TYPE_ASSERT,"( ( (oldAnimTime >= 0.0f) ) )","( oldAnimTime ) = %g");
   }
-  if (param_4 < 0.0) {
+  if (newAnimTime < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x486,
                        ASSERT_TYPE_ASSERT,"( ( (newAnimTime >= 0.0f) ) )","( newAnimTime ) = %g");
   }
-  if (param_6 < 0.0) {
+  if (blendTime < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x487,
                        ASSERT_TYPE_ASSERT,"( ( (blendTime >= 0.0f) ) )","( blendTime ) = %g");
   }
-  auVar11 = ZEXT464(0x3f800000);
-  XAnimSetGoalWeight(param_1,0,XANIM_SUBTREE_DEFAULT,1,1.0,0.0,param_3,param_7,param_8,0,DEFAULT,
-                     (XModelNameMap *)0x0);
+  auVar8 = ZEXT464(0x3f800000);
+  XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,1,1.0,0.0,oldPlaybackRate,notifyName,notifyType,0,
+                     DEFAULT,(XModelNameMap *)0x0);
   Profile_Begin(0x1c8);
-  pXVar4 = param_1->tree;
-  if (pXVar4 == (XAnimTree *)0x0) {
+  tree_00 = obj->tree;
+  if (tree_00 == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x20c2,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(pXVar4,0,XANIM_SUBTREE_DEFAULT,1);
-  if (pXVar4 == (XAnimTree *)0x0) {
+  XAnimAssertGraftAnimIndex(tree_00,0,XANIM_SUBTREE_DEFAULT,1);
+  if (tree_00 == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1550,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (pXVar4->children != 0) {
-    uVar7 = XAnimGetInfoIndex_r(XANIM_SUBTREE_DEFAULT,1,pXVar4->children);
-    if (uVar7 != 0) {
+  if (tree_00->children != 0) {
+    infoIndex = XAnimGetInfoIndex_r(XANIM_SUBTREE_DEFAULT,1,tree_00->children);
+    if (infoIndex != 0) {
       XAnimSetGoalWeightNode
-                (param_1,pXVar4,uVar7,0.0,param_6,param_3,0,0,DEFAULT,(XModelNameMap *)0x0);
+                (obj,tree_00,infoIndex,0.0,blendTime,oldPlaybackRate,0,0,DEFAULT,
+                 (XModelNameMap *)0x0);
     }
   }
   Profile_EndInternal((double *)0x0);
-  XAnimSetGoalWeight(param_1,0,XANIM_SUBTREE_DEFAULT,2,auVar11._0_4_,param_6,param_5,param_7,param_8
-                     ,1,DEFAULT,(XModelNameMap *)0x0);
-  fVar8 = XAnimGetLength(pXVar1->anims,1);
-  if (auVar9._0_4_ < fVar8) {
-    auVar10 = ZEXT1664(CONCAT124(auVar11._4_12_,auVar11._0_4_ / fVar8));
-    bVar6 = XAnimIsLooped(pXVar1->anims,1);
-    if (bVar6) {
-      fVar8 = fmodf(param_2,fVar8);
-      fVar8 = fVar8 * auVar10._0_4_;
+  XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,2,auVar8._0_4_,blendTime,newPlaybackRate,notifyName
+                     ,notifyType,1,DEFAULT,(XModelNameMap *)0x0);
+  fVar5 = XAnimGetLength(tree->anims,1);
+  if (auVar6._0_4_ < fVar5) {
+    auVar7 = ZEXT1664(CONCAT124(auVar8._4_12_,auVar8._0_4_ / fVar5));
+    bVar4 = XAnimIsLooped(tree->anims,1);
+    if (bVar4) {
+      fVar5 = fmodf(oldAnimTime,fVar5);
+      fVar5 = fVar5 * auVar7._0_4_;
     }
     else {
-      auVar5 = vcmpss_avx(auVar9._0_16_,ZEXT416((uint)(param_2 - fVar8)),2);
-      auVar5 = vblendvps_avx(ZEXT416((uint)(auVar10._0_4_ * param_2)),auVar11._0_16_,auVar5);
-      fVar8 = auVar5._0_4_;
+      auVar3 = vcmpss_avx(auVar6._0_16_,ZEXT416((uint)(oldAnimTime - fVar5)),2);
+      auVar3 = vblendvps_avx(ZEXT416((uint)(auVar7._0_4_ * oldAnimTime)),auVar8._0_16_,auVar3);
+      fVar5 = auVar3._0_4_;
     }
   }
   else {
-    fVar8 = 0.0;
+    fVar5 = 0.0;
   }
-  XAnimSetTime(pXVar1,0,XANIM_SUBTREE_DEFAULT,1,fVar8);
-  fVar8 = XAnimGetLength(pXVar1->anims,2);
-  if (auVar9._0_4_ < fVar8) {
-    auVar10 = ZEXT1664(CONCAT124(auVar11._4_12_,auVar11._0_4_ / fVar8));
-    bVar6 = XAnimIsLooped(pXVar1->anims,2);
-    if (bVar6) {
-      fVar8 = fmodf(param_4,fVar8);
-      auVar9 = ZEXT464((uint)(fVar8 * auVar10._0_4_));
+  XAnimSetTime(tree,0,XANIM_SUBTREE_DEFAULT,1,fVar5);
+  fVar5 = XAnimGetLength(tree->anims,2);
+  if (auVar6._0_4_ < fVar5) {
+    auVar7 = ZEXT1664(CONCAT124(auVar8._4_12_,auVar8._0_4_ / fVar5));
+    bVar4 = XAnimIsLooped(tree->anims,2);
+    if (bVar4) {
+      fVar5 = fmodf(newAnimTime,fVar5);
+      auVar6 = ZEXT464((uint)(fVar5 * auVar7._0_4_));
     }
     else {
-      auVar5 = vcmpss_avx(auVar9._0_16_,ZEXT416((uint)(param_4 - fVar8)),2);
-      auVar5 = vblendvps_avx(ZEXT416((uint)(auVar10._0_4_ * param_4)),auVar11._0_16_,auVar5);
-      auVar9 = ZEXT1664(auVar5);
+      auVar3 = vcmpss_avx(auVar6._0_16_,ZEXT416((uint)(newAnimTime - fVar5)),2);
+      auVar3 = vblendvps_avx(ZEXT416((uint)(auVar7._0_4_ * newAnimTime)),auVar8._0_16_,auVar3);
+      auVar6 = ZEXT1664(auVar3);
     }
   }
-  XAnimSetTime(pXVar1,0,XANIM_SUBTREE_DEFAULT,2,auVar9._0_4_);
+  XAnimSetTime(tree,0,XANIM_SUBTREE_DEFAULT,2,auVar6._0_4_);
   return;
 }
 
@@ -2471,36 +2476,36 @@ XAnimPlaySimpleBlendTreeAnim
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-char * __cdecl XAnimGetSimpleBlendTreeFromAnimName(XAnimTree *param_1)
+char * __cdecl XAnimGetSimpleBlendTreeFromAnimName(XAnimTree *tree)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4af,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4b0,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if ((*(byte *)&param_1->anims->entries[0].field5_0x8 & 0x80) == 0) {
+  if ((*(byte *)&tree->anims->entries[0].field5_0x8 & 0x80) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4b1,
                        ASSERT_TYPE_ASSERT,
                        "(tree->anims->entries[0].animParent.flags & XANIM_SIMPLE_TREE)","%s");
   }
-  if (param_1->anims->entries[0].numAnims != 2) {
+  if (tree->anims->entries[0].numAnims != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4b2,
                        ASSERT_TYPE_ASSERT,"(tree->anims->entries[0].numAnims == 2)","%s");
   }
-  if (param_1->anims[1].debugName == (char *)0x0) {
+  if (tree->anims[1].debugName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4b3,
                        ASSERT_TYPE_ASSERT,"(tree->anims->entries[1].parts)","%s");
   }
-  return *(char **)param_1->anims[1].debugName;
+  return *(char **)tree->anims[1].debugName;
 }
 
 
@@ -2509,34 +2514,34 @@ char * __cdecl XAnimGetSimpleBlendTreeFromAnimName(XAnimTree *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-char * __cdecl XAnimGetSimpleBlendTreeToAnimName(XAnimTree *param_1)
+char * __cdecl XAnimGetSimpleBlendTreeToAnimName(XAnimTree *tree)
 
 {
   XAnim_s *pXVar1;
   longlong lVar2;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4bb,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4bc,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if ((*(byte *)&param_1->anims->entries[0].field5_0x8 & 0x80) == 0) {
+  if ((*(byte *)&tree->anims->entries[0].field5_0x8 & 0x80) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4bd,
                        ASSERT_TYPE_ASSERT,
                        "(tree->anims->entries[0].animParent.flags & XANIM_SIMPLE_TREE)","%s");
   }
-  if (param_1->anims->entries[0].numAnims != 2) {
+  if (tree->anims->entries[0].numAnims != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4be,
                        ASSERT_TYPE_ASSERT,"(tree->anims->entries[0].numAnims == 2)","%s");
   }
-  pXVar1 = param_1->anims;
+  pXVar1 = tree->anims;
   lVar2._0_2_ = pXVar1[1].numGameParameters;
   lVar2._2_2_ = pXVar1[1].maxGameParameters;
   lVar2._4_2_ = pXVar1[1].numBindings;
@@ -2546,7 +2551,7 @@ char * __cdecl XAnimGetSimpleBlendTreeToAnimName(XAnimTree *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4bf,
                        ASSERT_TYPE_ASSERT,"(tree->anims->entries[2].parts)","%s");
   }
-  return (char *)**(undefined8 **)&param_1->anims[1].numGameParameters;
+  return (char *)**(undefined8 **)&tree->anims[1].numGameParameters;
 }
 
 
@@ -2555,20 +2560,20 @@ char * __cdecl XAnimGetSimpleBlendTreeToAnimName(XAnimTree *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl XAnimIsSimpleTree(XAnimTree *param_1)
+int __cdecl XAnimIsSimpleTree(XAnimTree *tree)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4c6,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4c7,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  return param_1->anims->entries[0].field5_0x8.animParent.flags >> 7 & 1;
+  return tree->anims->entries[0].field5_0x8.animParent.flags >> 7 & 1;
 }
 
 
@@ -2577,26 +2582,26 @@ int __cdecl XAnimIsSimpleTree(XAnimTree *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl XAnimIsSimpleBlendTree(XAnimTree *param_1)
+int __cdecl XAnimIsSimpleBlendTree(XAnimTree *tree)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4ce,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4cf,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if ((*(byte *)&param_1->anims->entries[0].field5_0x8 & 0x80) == 0) {
+  if ((*(byte *)&tree->anims->entries[0].field5_0x8 & 0x80) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4d0,
                        ASSERT_TYPE_ASSERT,
                        "(tree->anims->entries[0].animParent.flags & XANIM_SIMPLE_TREE)","%s");
   }
-  return (int)(param_1->anims->entries[0].numAnims == 2);
+  return (int)(tree->anims->entries[0].numAnims == 2);
 }
 
 
@@ -2605,65 +2610,65 @@ int __cdecl XAnimIsSimpleBlendTree(XAnimTree *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimFreeAnimTreeByType(XAnimTree *param_1)
+void __cdecl XAnimFreeAnimTreeByType(XAnimTree *animTree)
 
 {
   XAnim_s *pXVar1;
   int iVar2;
-  ulong64 uVar3;
+  ulong64 numBytes;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (animTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4d8,
                        ASSERT_TYPE_ASSERT,"(animTree)","%s");
   }
-  iVar2 = XAnimIsSimpleTree(param_1);
+  iVar2 = XAnimIsSimpleTree(animTree);
   if (iVar2 == 0) {
-    Com_XAnimFreeSmallTree(param_1);
+    Com_XAnimFreeSmallTree(animTree);
     return;
   }
-  iVar2 = XAnimIsSimpleTree(param_1);
+  iVar2 = XAnimIsSimpleTree(animTree);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4e6,
                        ASSERT_TYPE_ASSERT,"(XAnimIsSimpleTree( animTree ))","%s");
   }
-  if (param_1 == (XAnimTree *)0x0) {
+  if (animTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4ce,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (animTree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4cf,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if ((*(byte *)&param_1->anims->entries[0].field5_0x8 & 0x80) == 0) {
+  if ((*(byte *)&animTree->anims->entries[0].field5_0x8 & 0x80) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x4d0,
                        ASSERT_TYPE_ASSERT,
                        "(tree->anims->entries[0].animParent.flags & XANIM_SIMPLE_TREE)","%s");
   }
-  pXVar1 = param_1->anims;
+  pXVar1 = animTree->anims;
   if (pXVar1->entries[0].numAnims == 2) {
     if (pXVar1 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x468,
                          ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
     }
-    if ((*(byte *)&param_1->anims->entries[0].field5_0x8 & 0x80) == 0) {
+    if ((*(byte *)&animTree->anims->entries[0].field5_0x8 & 0x80) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x469,
                          ASSERT_TYPE_ASSERT,
                          "(tree->anims->entries[0].animParent.flags & XANIM_SIMPLE_TREE)","%s");
     }
-    if (param_1->anims->entries[0].numAnims != 2) {
+    if (animTree->anims->entries[0].numAnims != 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x46a,
                          ASSERT_TYPE_ASSERT,"(tree->anims->entries[0].numAnims == 2)","%s");
     }
-    XAnimClearTreeNoObj(param_1);
-    uVar3 = 0xb0;
+    XAnimClearTreeNoObj(animTree);
+    numBytes = 0xb0;
   }
   else {
     if (pXVar1 == (XAnim_s *)0x0) {
@@ -2671,21 +2676,21 @@ void __cdecl XAnimFreeAnimTreeByType(XAnimTree *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3f2,
                          ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
     }
-    if ((*(byte *)&param_1->anims->entries[0].field5_0x8 & 0x80) == 0) {
+    if ((*(byte *)&animTree->anims->entries[0].field5_0x8 & 0x80) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3f3,
                          ASSERT_TYPE_ASSERT,
                          "(tree->anims->entries[0].animParent.flags & XANIM_SIMPLE_TREE)","%s");
     }
-    if (param_1->anims->entries[0].numAnims != 1) {
+    if (animTree->anims->entries[0].numAnims != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3f4,
                          ASSERT_TYPE_ASSERT,"(tree->anims->entries[0].numAnims == 1)","%s");
     }
-    XAnimClearTreeNoObj(param_1);
-    uVar3 = 0xa0;
+    XAnimClearTreeNoObj(animTree);
+    numBytes = 0xa0;
   }
-  MT_Free(param_1,uVar3);
+  MT_Free(animTree,numBytes);
   return;
 }
 
@@ -2697,7 +2702,7 @@ void __cdecl XAnimFreeAnimTreeByType(XAnimTree *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimTrackInfoAllocation(XAnimTree *param_1)
+void __cdecl XAnimTrackInfoAllocation(XAnimTree *tree)
 
 {
   int *piVar1;
@@ -2711,7 +2716,7 @@ void __cdecl XAnimTrackInfoAllocation(XAnimTree *param_1)
   if (g_info_high_usage < g_info_usage) {
     g_info_high_usage = g_info_usage;
   }
-  piVar1 = &param_1->info_usage;
+  piVar1 = &tree->info_usage;
   *piVar1 = *piVar1 + 1;
   if (*piVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -2727,15 +2732,15 @@ void __cdecl XAnimTrackInfoAllocation(XAnimTree *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnim_s * __cdecl XAnimGetAnims(XAnimTree *param_1)
+XAnim_s * __cdecl XAnimGetAnims(XAnimTree *tree)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x52e,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  return param_1->anims;
+  return tree->anims;
 }
 
 
@@ -2757,7 +2762,8 @@ XAnim_s * __cdecl XAnimGetAnims(XAnimTree *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-XAnimInitModelMap(XModel **param_1,uint param_2,XModelNameMap *param_3,uint param_4,bool param_5)
+XAnimInitModelMap(XModel **models,uint numModels,XModelNameMap *modelMap,uint clientBoneOffset,
+                 bool includeClientBones)
 
 {
   byte bVar1;
@@ -2779,17 +2785,17 @@ XAnimInitModelMap(XModel **param_1,uint param_2,XModelNameMap *param_3,uint para
   ulonglong local_50;
   ulonglong uVar9;
   
-  local_50 = (ulonglong)param_2;
-  memset(param_3,0,0x3010);
+  local_50 = (ulonglong)numModels;
+  memset(modelMap,0,0x3010);
   uVar14 = 0;
-  param_3->initialized = true;
+  modelMap->initialized = true;
   uVar10 = 0;
   local_res10 = 0;
   local_res18 = 0;
-  local_res20 = param_4;
-  if (param_2 != 0) {
+  local_res20 = clientBoneOffset;
+  if (numModels != 0) {
     do {
-      pXVar5 = *param_1;
+      pXVar5 = *models;
       bVar1 = pXVar5->numBones;
       uVar12 = (ulonglong)bVar1;
       psVar6 = pXVar5->boneNames;
@@ -2810,7 +2816,7 @@ XAnimInitModelMap(XModel **param_1,uint param_2,XModelNameMap *param_3,uint para
           }
           uVar10 = sVar3 * -7 & 0x3ff;
           uVar9 = (ulonglong)uVar10;
-          sVar4 = param_3->boneNames[uVar9];
+          sVar4 = modelMap->boneNames[uVar9];
           while (sVar4 != sVar3) {
             if (sVar4 == 0) {
               if (0xffff < uVar14) {
@@ -2819,13 +2825,13 @@ XAnimInitModelMap(XModel **param_1,uint param_2,XModelNameMap *param_3,uint para
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              param_3->boneIndices[uVar10] = (ushort)uVar14;
-              param_3->boneNames[uVar10] = sVar3;
+              modelMap->boneIndices[uVar10] = (ushort)uVar14;
+              modelMap->boneNames[uVar10] = sVar3;
               break;
             }
             uVar10 = (int)uVar9 + 1U & 0x3ff;
             uVar9 = (ulonglong)uVar10;
-            sVar4 = param_3->boneNames[uVar9];
+            sVar4 = modelMap->boneNames[uVar9];
           }
           uVar14 = uVar14 + 1;
           uVar12 = uVar12 - 1;
@@ -2834,7 +2840,7 @@ XAnimInitModelMap(XModel **param_1,uint param_2,XModelNameMap *param_3,uint para
           local_res10 = uVar14;
         } while (uVar12 != 0);
       }
-      if (param_5) {
+      if (includeClientBones) {
         uVar2 = pXVar5->numClientBones;
         if (0x3ff < uVar2 + local_res20) {
                     /* WARNING: Subroutine does not return */
@@ -2854,7 +2860,7 @@ XAnimInitModelMap(XModel **param_1,uint param_2,XModelNameMap *param_3,uint para
             }
             uVar14 = sVar3 * -7 & 0x3ff;
             uVar12 = (ulonglong)uVar14;
-            sVar4 = param_3->boneNames[uVar12];
+            sVar4 = modelMap->boneNames[uVar12];
             while (sVar4 != sVar3) {
               if (sVar4 == 0) {
                 if (0xffff < (local_res20 | 0x8000)) {
@@ -2863,13 +2869,13 @@ XAnimInitModelMap(XModel **param_1,uint param_2,XModelNameMap *param_3,uint para
                                      0x181,ASSERT_TYPE_ASSERT,"",
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
-                param_3->boneIndices[uVar14] = (ushort)(local_res20 | 0x8000);
-                param_3->boneNames[uVar14] = sVar3;
+                modelMap->boneIndices[uVar14] = (ushort)(local_res20 | 0x8000);
+                modelMap->boneNames[uVar14] = sVar3;
                 break;
               }
               uVar14 = (int)uVar12 + 1U & 0x3ff;
               uVar12 = (ulonglong)uVar14;
-              sVar4 = param_3->boneNames[uVar12];
+              sVar4 = modelMap->boneNames[uVar12];
             }
             uVar7 = uVar7 + 1;
             local_res20 = local_res20 + 1;
@@ -2891,7 +2897,7 @@ XAnimInitModelMap(XModel **param_1,uint param_2,XModelNameMap *param_3,uint para
           }
           sVar8 = sVar3 & 0x3ff;
           uVar9 = (ulonglong)sVar8;
-          sVar4 = param_3->blendshapeNames[uVar9];
+          sVar4 = modelMap->blendshapeNames[uVar9];
           while (sVar4 != sVar3) {
             if (sVar4 == 0) {
               if (0xffff < uVar10) {
@@ -2900,13 +2906,13 @@ XAnimInitModelMap(XModel **param_1,uint param_2,XModelNameMap *param_3,uint para
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              param_3->blendshapeIndices[sVar8] = (ushort)uVar10;
-              param_3->blendshapeNames[sVar8] = sVar3;
+              modelMap->blendshapeIndices[sVar8] = (ushort)uVar10;
+              modelMap->blendshapeNames[sVar8] = sVar3;
               break;
             }
             sVar8 = (int)uVar9 + 1 & 0x3ff;
             uVar9 = (ulonglong)sVar8;
-            sVar4 = param_3->blendshapeNames[uVar9];
+            sVar4 = modelMap->blendshapeNames[uVar9];
           }
           pXVar11 = pXVar5->blendShapeInfo;
           uVar7 = (int)uVar12 + 1;
@@ -2916,7 +2922,7 @@ XAnimInitModelMap(XModel **param_1,uint param_2,XModelNameMap *param_3,uint para
           local_res18 = uVar10;
         } while (uVar7 < pXVar11->numberOfWeights);
       }
-      param_1 = param_1 + 1;
+      models = models + 1;
       local_50 = local_50 - 1;
     } while (local_50 != 0);
   }
@@ -2931,7 +2937,7 @@ XAnimInitModelMap(XModel **param_1,uint param_2,XModelNameMap *param_3,uint para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 XAnimToXModel * __cdecl
-XAnimGetAnimMap(XAnimParts *param_1,XModelNameMap *param_2,XAnimToXModel *param_3)
+XAnimGetAnimMap(XAnimParts *parts,XModelNameMap *modelMap,XAnimToXModel *oldAnimToModelToFree)
 
 {
   ushort uVar1;
@@ -2959,14 +2965,14 @@ XAnimGetAnimMap(XAnimParts *param_1,XModelNameMap *param_2,XAnimToXModel *param_
   
   uStack_40 = 0x14193e3fa;
   local_48 = __security_cookie ^ (ulonglong)auStackY_12d8;
-  if (param_1 == (XAnimParts *)0x0) {
+  if (parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x5ba,
                        ASSERT_TYPE_ASSERT,"(parts)","%s");
   }
-  bVar3 = param_1->boneCount[9];
+  bVar3 = parts->boneCount[9];
   uVar11 = (ulonglong)bVar3;
-  psVar7 = param_1->names;
+  psVar7 = parts->names;
   uVar9 = 0;
   local_1270[0] = 0;
   local_1270[1] = 0;
@@ -2979,10 +2985,10 @@ XAnimGetAnimMap(XAnimParts *param_1,XModelNameMap *param_2,XAnimToXModel *param_
     puVar6 = local_124c;
     do {
       uVar8 = (ulonglong)(*psVar7 * -7 & 0x3ff);
-      sVar2 = param_2->boneNames[uVar8];
+      sVar2 = modelMap->boneNames[uVar8];
       while (sVar2 != 0) {
         if (*psVar7 == sVar2) {
-          uVar1 = param_2->boneIndices[uVar8];
+          uVar1 = modelMap->boneIndices[uVar8];
           *puVar6 = uVar1;
           if ((short)uVar1 < 0) {
             local_1258 = local_1258 | 0x200000000;
@@ -2999,7 +3005,7 @@ XAnimGetAnimMap(XAnimParts *param_1,XModelNameMap *param_2,XAnimToXModel *param_
           goto LAB_14193e4ff;
         }
         uVar8 = (ulonglong)((int)uVar8 + 1U & 0x3ff);
-        sVar2 = param_2->boneNames[uVar8];
+        sVar2 = modelMap->boneNames[uVar8];
       }
       *puVar6 = 0xff;
       uVar9 = uVar9 + 1;
@@ -3010,21 +3016,21 @@ LAB_14193e4ff:
     } while (uVar11 != 0);
     uVar11 = (ulonglong)(uint)bVar3;
   }
-  uVar1 = param_1->blendShapeWeightCount;
-  psVar7 = param_1->blendShapeWeightNames;
+  uVar1 = parts->blendShapeWeightCount;
+  psVar7 = parts->blendShapeWeightNames;
   if (uVar1 != 0) {
     puVar6 = local_848;
     uVar8 = (ulonglong)(uint)uVar1;
     do {
       uVar5 = (ulonglong)(*psVar7 & 0x3ff);
-      sVar2 = param_2->blendshapeNames[uVar5];
+      sVar2 = modelMap->blendshapeNames[uVar5];
       while (sVar2 != 0) {
         if (*psVar7 == sVar2) {
-          uVar4 = param_2->blendshapeIndices[uVar5];
+          uVar4 = modelMap->blendshapeIndices[uVar5];
           goto LAB_14193e580;
         }
         uVar5 = (ulonglong)((int)uVar5 + 1U & 0x3ff);
-        sVar2 = param_2->blendshapeNames[uVar5];
+        sVar2 = modelMap->blendshapeNames[uVar5];
       }
       uVar4 = 0x3ff;
 LAB_14193e580:
@@ -3046,13 +3052,14 @@ LAB_14193e580:
   }
   uVar9 = (uVar1 + uVar10) * 2 + 0x24;
   local_124e = truncate_cast<unsigned_short,unsigned_int>((uint)uVar1);
-  if (param_3 != (XAnimToXModel *)0x0) {
-    uVar10 = ((uint)param_3->blendShapeWeightCount + (uint)param_3->boneCount) * 2 + 0x24;
+  if (oldAnimToModelToFree != (XAnimToXModel *)0x0) {
+    uVar10 = ((uint)oldAnimToModelToFree->blendShapeWeightCount +
+             (uint)oldAnimToModelToFree->boneCount) * 2 + 0x24;
     if (uVar9 == uVar10) {
-      memcpy(param_3,local_1270,(ulonglong)uVar10);
-      return param_3;
+      memcpy(oldAnimToModelToFree,local_1270,(ulonglong)uVar10);
+      return oldAnimToModelToFree;
     }
-    MT_Free(param_3,(ulonglong)uVar10);
+    MT_Free(oldAnimToModelToFree,(ulonglong)uVar10);
   }
   _Dst = MT_Alloc((ulonglong)uVar9,0xb);
   if (_Dst != (XAnimToXModel *)0x0) {
@@ -3072,8 +3079,8 @@ LAB_14193e580:
 
 void __cdecl
 XAnimCalcRelDeltaParts
-          (XAnimParts *param_1,float param_2,float param_3,float param_4,XAnimRotPos *param_5,
-          int param_6)
+          (XAnimParts *parts,float weightScale,float time1,float time2,XAnimRotPos *rotPos,
+          int quatIndex)
 
 {
   float fVar1;
@@ -3097,14 +3104,14 @@ XAnimCalcRelDeltaParts
   ulonglong local_68;
   
   auVar12._4_60_ = in_register_00001244;
-  auVar12._0_4_ = param_2;
+  auVar12._0_4_ = weightScale;
   local_68 = __security_cookie ^ (ulonglong)auStack_c8;
   auVar12 = ZEXT1664(auVar12._0_16_);
-  if ((param_1->flags & 6) != 0) {
-    XAnim_CalcDeltaForTime(param_1,param_3,(vec2_t *)&local_78,(float4 *)&local_88);
-    XAnim_CalcDeltaForTime(param_1,param_4,&local_70,(float4 *)&local_98);
-    if (((((param_1->flags & 1) == 0) || (param_3 <= param_4)) ||
-        (pXVar4 = param_1->deltaPart->trans, pXVar4 == (XAnimPartTrans *)0x0)) ||
+  if ((parts->flags & 6) != 0) {
+    XAnim_CalcDeltaForTime(parts,time1,(vec2_t *)&local_78,(float4 *)&local_88);
+    XAnim_CalcDeltaForTime(parts,time2,&local_70,(float4 *)&local_98);
+    if (((((parts->flags & 1) == 0) || (time1 <= time2)) ||
+        (pXVar4 = parts->deltaPart->trans, pXVar4 == (XAnimPartTrans *)0x0)) ||
        (uVar3 = pXVar4->size, uVar3 == 0)) {
       auVar11._4_4_ = (float)local_98.m128_i32[1];
       auVar11._0_4_ = (float)local_98.m128_i32[0];
@@ -3142,21 +3149,21 @@ XAnimCalcRelDeltaParts
       auVar11._12_4_ = auVar6._12_4_ * auVar8._12_4_ + local_98.m128_f32[3];
     }
     fVar9 = auVar12._0_4_ * 9.313794e-10;
-    fVar1 = *(float *)((longlong)&local_78 + (longlong)param_6 * 8 + 4);
+    fVar1 = *(float *)((longlong)&local_78 + (longlong)quatIndex * 8 + 4);
     auVar6 = vsubps_avx(auVar11,(undefined1  [16])local_88);
-    (param_5->rot).v[2] =
+    (rotPos->rot).v[2] =
          (local_70.v[0] * (float)local_78._4_4_ - local_70.v[1] * (float)(undefined4)local_78) *
-         fVar9 + (param_5->rot).v[2];
-    fVar2 = *(float *)(&local_78 + param_6);
+         fVar9 + (rotPos->rot).v[2];
+    fVar2 = *(float *)(&local_78 + quatIndex);
     auVar11 = vshufps_avx(auVar12._0_16_,auVar12._0_16_,0);
     auVar10._0_4_ = auVar6._0_4_ * auVar11._0_4_;
     auVar10._4_4_ = auVar6._4_4_ * auVar11._4_4_;
     auVar10._8_4_ = auVar6._8_4_ * auVar11._8_4_;
     auVar10._12_4_ = auVar6._12_4_ * auVar11._12_4_;
     fVar7 = fVar1 * fVar1 + fVar2 * fVar2;
-    (param_5->rot).v[3] =
+    (rotPos->rot).v[3] =
          (local_70.v[0] * (float)(undefined4)local_78 + local_70.v[1] * (float)local_78._4_4_) *
-         fVar9 + (param_5->rot).v[3];
+         fVar9 + (rotPos->rot).v[3];
     auVar11 = vshufps_avx(auVar10,auVar10,0x55);
     fVar9 = auVar11._0_4_;
     auVar11 = vshufps_avx(auVar10,auVar10,0xaa);
@@ -3168,10 +3175,10 @@ XAnimCalcRelDeltaParts
       auVar10._0_4_ = (1.0 - fVar7) * auVar10._0_4_ + fVar1 * fVar9;
       fVar9 = fVar9 - (fVar2 + fVar9 * fVar7);
     }
-    param_5->posWeight = auVar12._0_4_ + param_5->posWeight;
-    (param_5->pos).v[0] = auVar10._0_4_ + (param_5->pos).v[0];
-    (param_5->pos).v[1] = fVar9 + (param_5->pos).v[1];
-    (param_5->pos).v[2] = auVar11._0_4_ + (param_5->pos).v[2];
+    rotPos->posWeight = auVar12._0_4_ + rotPos->posWeight;
+    (rotPos->pos).v[0] = auVar10._0_4_ + (rotPos->pos).v[0];
+    (rotPos->pos).v[1] = fVar9 + (rotPos->pos).v[1];
+    (rotPos->pos).v[2] = auVar11._0_4_ + (rotPos->pos).v[2];
   }
   return;
 }
@@ -3185,8 +3192,8 @@ XAnimCalcRelDeltaParts
 
 void __cdecl
 XAnimCalcRelDeltaParts3D
-          (XAnimParts *param_1,float param_2,float param_3,float param_4,XAnimRotPos *param_5,
-          int param_6)
+          (XAnimParts *parts,float weightScale,float time1,float time2,XAnimRotPos *rotPos,
+          int quatIndex)
 
 {
   ushort uVar1;
@@ -3214,38 +3221,38 @@ XAnimCalcRelDeltaParts3D
   ulonglong local_c8;
   
   auVar13._4_60_ = in_register_00001244;
-  auVar13._0_4_ = param_2;
+  auVar13._0_4_ = weightScale;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_188;
-  lVar6 = (longlong)param_6;
+  lVar6 = (longlong)quatIndex;
   auVar13 = ZEXT1664(auVar13._0_16_);
-  if ((param_1->flags & 2) == 0) {
-    if ((param_1->flags & 4) != 0) {
-      fVar12 = param_2 * 9.313794e-10;
-      XAnim_CalcDelta3DForTime(param_1,param_3,local_e8,(float4 *)&local_f8);
-      XAnim_CalcDelta3DForTime(param_1,param_4,local_e8 + 1,(float4 *)&local_108);
+  if ((parts->flags & 2) == 0) {
+    if ((parts->flags & 4) != 0) {
+      fVar12 = weightScale * 9.313794e-10;
+      XAnim_CalcDelta3DForTime(parts,time1,local_e8,(float4 *)&local_f8);
+      XAnim_CalcDelta3DForTime(parts,time2,local_e8 + 1,(float4 *)&local_108);
       fVar10 = -(float)local_e8[0]._4_4_;
       fVar9 = -(float)local_e8[0]._0_4_;
       fVar11 = -(float)local_e8[0]._8_4_;
-      (param_5->rot).v[0] =
+      (rotPos->rot).v[0] =
            (((float)local_e8[1]._12_4_ * fVar9 +
              (float)local_e8[1]._0_4_ * (float)local_e8[0]._12_4_ +
             (float)local_e8[1]._8_4_ * fVar10) - (float)local_e8[1]._4_4_ * fVar11) * fVar12 +
-           (param_5->rot).v[0];
-      (param_5->rot).v[1] =
+           (rotPos->rot).v[0];
+      (rotPos->rot).v[1] =
            (((float)local_e8[1]._4_4_ * (float)local_e8[0]._12_4_ - (float)local_e8[1]._8_4_ * fVar9
             ) + (float)local_e8[1]._12_4_ * fVar10 + (float)local_e8[1]._0_4_ * fVar11) * fVar12 +
-           (param_5->rot).v[1];
-      (param_5->rot).v[2] =
+           (rotPos->rot).v[1];
+      (rotPos->rot).v[2] =
            ((((float)local_e8[1]._4_4_ * fVar9 +
              (float)local_e8[1]._8_4_ * (float)local_e8[0]._12_4_) -
             (float)local_e8[1]._0_4_ * fVar10) + (float)local_e8[1]._12_4_ * fVar11) * fVar12 +
-           (param_5->rot).v[2];
-      (param_5->rot).v[3] =
+           (rotPos->rot).v[2];
+      (rotPos->rot).v[3] =
            ((((float)local_e8[1]._12_4_ * (float)local_e8[0]._12_4_ -
              (float)local_e8[1]._0_4_ * fVar9) - (float)local_e8[1]._4_4_ * fVar10) -
-           (float)local_e8[1]._8_4_ * fVar11) * fVar12 + (param_5->rot).v[3];
-      if (((((param_1->flags & 1) != 0) && (param_4 < param_3)) &&
-          (pXVar2 = param_1->deltaPart->trans, pXVar2 != (XAnimPartTrans *)0x0)) &&
+           (float)local_e8[1]._8_4_ * fVar11) * fVar12 + (rotPos->rot).v[3];
+      if (((((parts->flags & 1) != 0) && (time2 < time1)) &&
+          (pXVar2 = parts->deltaPart->trans, pXVar2 != (XAnimPartTrans *)0x0)) &&
          (uVar1 = pXVar2->size, uVar1 != 0)) {
         pauVar3 = *(undefined1 (**) [16])((longlong)&pXVar2->u + 0x18);
         auVar4 = vlddqu_avx(*pauVar3);
@@ -3298,14 +3305,14 @@ XAnimCalcRelDeltaParts3D
       local_128[0]._12_4_ = auVar4._12_4_ * 3.051851e-05;
       local_158.v[0] = auVar7._0_4_;
       QuatTransform(local_128,&local_158,local_148);
-      param_5->posWeight = auVar13._0_4_ + param_5->posWeight;
-      (param_5->pos).v[0] = (float)local_148[0]._0_4_ + (param_5->pos).v[0];
-      (param_5->pos).v[1] = (float)local_148[0]._4_4_ + (param_5->pos).v[1];
-      (param_5->pos).v[2] = (float)local_148[0]._8_4_ + (param_5->pos).v[2];
+      rotPos->posWeight = auVar13._0_4_ + rotPos->posWeight;
+      (rotPos->pos).v[0] = (float)local_148[0]._0_4_ + (rotPos->pos).v[0];
+      (rotPos->pos).v[1] = (float)local_148[0]._4_4_ + (rotPos->pos).v[1];
+      (rotPos->pos).v[2] = (float)local_148[0]._8_4_ + (rotPos->pos).v[2];
     }
   }
   else {
-    XAnimCalcRelDeltaParts(param_1,param_2,param_3,param_4,param_5,param_6);
+    XAnimCalcRelDeltaParts(parts,weightScale,time1,time2,rotPos,quatIndex);
   }
   return;
 }
@@ -3317,7 +3324,7 @@ XAnimCalcRelDeltaParts3D
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-XAnimCalcAbsDeltaParts(XAnimParts *param_1,float param_2,float param_3,XAnimRotPos *param_4)
+XAnimCalcAbsDeltaParts(XAnimParts *parts,float weightScale,float time,XAnimRotPos *rotPos)
 
 {
   undefined1 auVar1 [16];
@@ -3332,37 +3339,37 @@ XAnimCalcAbsDeltaParts(XAnimParts *param_1,float param_2,float param_3,XAnimRotP
   ulonglong local_28;
   
   auVar5._4_60_ = in_register_00001244;
-  auVar5._0_4_ = param_2;
+  auVar5._0_4_ = weightScale;
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
   auVar5 = ZEXT1664(auVar5._0_16_);
-  if ((param_1->flags & 2) == 0) {
-    if ((param_1->flags & 4) == 0) {
+  if ((parts->flags & 2) == 0) {
+    if ((parts->flags & 4) == 0) {
       return;
     }
-    XAnim_CalcDelta3DForTime(param_1,param_3,(vec4_t *)local_48,(float4 *)&local_38);
+    XAnim_CalcDelta3DForTime(parts,time,(vec4_t *)local_48,(float4 *)&local_38);
     auVar4 = auVar5._0_16_;
     fVar3 = auVar5._0_4_ * 3.051851e-05;
-    (param_4->rot).v[0] = fVar3 * (float)local_48._0_4_ + (param_4->rot).v[0];
-    (param_4->rot).v[1] = fVar3 * (float)local_48._4_4_ + (param_4->rot).v[1];
+    (rotPos->rot).v[0] = fVar3 * (float)local_48._0_4_ + (rotPos->rot).v[0];
+    (rotPos->rot).v[1] = fVar3 * (float)local_48._4_4_ + (rotPos->rot).v[1];
   }
   else {
-    XAnim_CalcDeltaForTime(param_1,param_3,(vec2_t *)(local_48 + 8),(float4 *)&local_38);
+    XAnim_CalcDeltaForTime(parts,time,(vec2_t *)(local_48 + 8),(float4 *)&local_38);
     auVar4 = auVar5._0_16_;
     fVar3 = auVar5._0_4_ * 3.051851e-05;
   }
-  (param_4->rot).v[2] = fVar3 * (float)local_48._8_4_ + (param_4->rot).v[2];
-  (param_4->rot).v[3] = (float)local_48._12_4_ * fVar3 + (param_4->rot).v[3];
+  (rotPos->rot).v[2] = fVar3 * (float)local_48._8_4_ + (rotPos->rot).v[2];
+  (rotPos->rot).v[3] = (float)local_48._12_4_ * fVar3 + (rotPos->rot).v[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2._0_4_ = auVar1._0_4_ * local_38.m128_f32[0];
   auVar2._4_4_ = auVar1._4_4_ * local_38.m128_f32[1];
   auVar2._8_4_ = auVar1._8_4_ * local_38.m128_f32[2];
   auVar2._12_4_ = auVar1._12_4_ * local_38.m128_f32[3];
-  param_4->posWeight = auVar4._0_4_ + param_4->posWeight;
-  (param_4->pos).v[0] = auVar2._0_4_ + (param_4->pos).v[0];
+  rotPos->posWeight = auVar4._0_4_ + rotPos->posWeight;
+  (rotPos->pos).v[0] = auVar2._0_4_ + (rotPos->pos).v[0];
   auVar4 = vshufps_avx(auVar2,auVar2,0xaa);
   auVar1 = vshufps_avx(auVar2,auVar2,0x55);
-  (param_4->pos).v[1] = auVar1._0_4_ + (param_4->pos).v[1];
-  (param_4->pos).v[2] = auVar4._0_4_ + (param_4->pos).v[2];
+  (rotPos->pos).v[1] = auVar1._0_4_ + (rotPos->pos).v[1];
+  (rotPos->pos).v[2] = auVar4._0_4_ + (rotPos->pos).v[2];
   return;
 }
 
@@ -3387,17 +3394,17 @@ XAnimCalcAbsDeltaParts(XAnimParts *param_1,float param_2,float param_3,XAnimRotP
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl XAnimFreeInfo(XAnimTree *param_1,ushort param_2,DObj *param_3)
+void __cdecl XAnimFreeInfo(XAnimTree *tree,ushort infoIndex,DObj *obj)
 
 {
   long *plVar1;
   ushort uVar2;
-  ushort uVar3;
-  XAnimToXModel *pXVar4;
-  XAnimInfo *pXVar5;
-  XAnimInfo *pXVar6;
+  ushort infoIndex_00;
+  XAnimToXModel *p;
+  XAnimInfo *animInfo;
+  XAnimInfo *pXVar3;
   
-  plVar1 = &param_1->modifyRefCount;
+  plVar1 = &tree->modifyRefCount;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x25,
@@ -3407,34 +3414,34 @@ void __cdecl XAnimFreeInfo(XAnimTree *param_1,ushort param_2,DObj *param_3)
   LOCK();
   *plVar1 = *plVar1 + 1;
   UNLOCK();
-  if (param_1->calcRefCount != 0) {
+  if (tree->calcRefCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x6fc,
                        ASSERT_TYPE_ASSERT,"(!tree->calcRefCount)","%s");
   }
-  pXVar5 = GetNonRootAnimInfo(param_2);
-  if (pXVar5 == (XAnimInfo *)0x0) {
+  animInfo = GetNonRootAnimInfo(infoIndex);
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x702,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  XAnimDestroyNode(param_1,pXVar5);
-  if (pXVar5->tree != param_1) {
+  XAnimDestroyNode(tree,animInfo);
+  if (animInfo->tree != tree) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x707,
                        ASSERT_TYPE_ASSERT,"(info->tree == tree)","%s");
   }
-  if (pXVar5->inuse == false) {
+  if (animInfo->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x708,
                        ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
   }
-  uVar2 = pXVar5->children;
-  pXVar5->inuse = false;
-  if (pXVar5->animToModel == (XAnimToXModel *)0x0) {
+  uVar2 = animInfo->children;
+  animInfo->inuse = false;
+  if (animInfo->animToModel == (XAnimToXModel *)0x0) {
     while (uVar2 != 0) {
-      XAnimFreeInfo(param_1,pXVar5->children,param_3);
-      uVar2 = pXVar5->children;
+      XAnimFreeInfo(tree,animInfo->children,obj);
+      uVar2 = animInfo->children;
     }
   }
   else {
@@ -3443,64 +3450,63 @@ void __cdecl XAnimFreeInfo(XAnimTree *param_1,ushort param_2,DObj *param_3)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x70e,
                          ASSERT_TYPE_ASSERT,"(!info->children)","%s");
     }
-    if ((pXVar5->field12_0x20).parts == (XAnimParts *)0x0) {
+    if ((animInfo->field12_0x20).parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x712,
                          ASSERT_TYPE_ASSERT,"(parts)","%s");
     }
-    if (pXVar5->animToModel == (XAnimToXModel *)0x0) {
+    if (animInfo->animToModel == (XAnimToXModel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x715,
                          ASSERT_TYPE_ASSERT,"(info->animToModel != nullptr)","%s");
     }
-    pXVar4 = pXVar5->animToModel;
-    if (pXVar4 != (XAnimToXModel *)0x0) {
-      MT_Free(pXVar4,((ulonglong)pXVar4->blendShapeWeightCount + (ulonglong)pXVar4->boneCount) * 2 +
-                     0x24);
-      pXVar5->animToModel = (XAnimToXModel *)0x0;
+    p = animInfo->animToModel;
+    if (p != (XAnimToXModel *)0x0) {
+      MT_Free(p,((ulonglong)p->blendShapeWeightCount + (ulonglong)p->boneCount) * 2 + 0x24);
+      animInfo->animToModel = (XAnimToXModel *)0x0;
     }
   }
-  uVar2 = pXVar5->prev;
-  uVar3 = pXVar5->next;
+  uVar2 = animInfo->prev;
+  infoIndex_00 = animInfo->next;
   if (uVar2 == 0) {
-    if (pXVar5->parent == 0) {
-      param_1->children = uVar3;
+    if (animInfo->parent == 0) {
+      tree->children = infoIndex_00;
     }
     else {
-      pXVar6 = XAnimGetAnimInfo(pXVar5->parent);
-      pXVar6->children = pXVar5->next;
+      pXVar3 = XAnimGetAnimInfo(animInfo->parent);
+      pXVar3->children = animInfo->next;
     }
   }
   else {
-    pXVar6 = XAnimGetAnimInfo(uVar2);
-    pXVar6->next = uVar3;
+    pXVar3 = XAnimGetAnimInfo(uVar2);
+    pXVar3->next = infoIndex_00;
   }
-  if (uVar3 != 0) {
-    pXVar6 = XAnimGetAnimInfo(uVar3);
-    pXVar6->prev = uVar2;
+  if (infoIndex_00 != 0) {
+    pXVar3 = XAnimGetAnimInfo(infoIndex_00);
+    pXVar3->prev = uVar2;
   }
-  if (pXVar5->notifyName != 0) {
-    SL_RemoveRefToString(pXVar5->notifyName);
-    pXVar5->notifyName = 0;
+  if (animInfo->notifyName != 0) {
+    SL_RemoveRefToString(animInfo->notifyName);
+    animInfo->notifyName = 0;
   }
-  pXVar5->prev = 0;
-  pXVar5->notifyIndex = -1;
+  animInfo->prev = 0;
+  animInfo->notifyIndex = -1;
   Sys_EnterCriticalSection(CRITSECT_XANIM_ALLOC);
-  XAnimFreeInfoMemory(param_2);
+  XAnimFreeInfoMemory(infoIndex);
   if (g_info_usage == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x747,
                        ASSERT_TYPE_ASSERT,"(g_info_usage)","%s");
   }
   g_info_usage = g_info_usage + -1;
-  if (param_1->info_usage == 0) {
+  if (tree->info_usage == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x74a,
                        ASSERT_TYPE_ASSERT,"(tree->info_usage)","%s");
   }
-  param_1->info_usage = param_1->info_usage + -1;
+  tree->info_usage = tree->info_usage + -1;
   Sys_LeaveCriticalSection(CRITSECT_XANIM_ALLOC);
-  if (param_1->calcRefCount != 0) {
+  if (tree->calcRefCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x753,
                        ASSERT_TYPE_ASSERT,"(!tree->calcRefCount)","%s");
@@ -3542,7 +3548,7 @@ void __cdecl XAnimFreeInfo(XAnimTree *param_1,ushort param_2,DObj *param_3)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimCheckFreeInfo(XAnimTree *param_1,ushort param_2,int param_3,DObj *param_4)
+void __cdecl XAnimCheckFreeInfo(XAnimTree *tree,ushort infoIndex,int hasWeight,DObj *obj)
 
 {
   ushort uVar1;
@@ -3550,23 +3556,23 @@ void __cdecl XAnimCheckFreeInfo(XAnimTree *param_1,ushort param_2,int param_3,DO
   XAnimInfo *pXVar3;
   XAnimInfo *pXVar4;
   uint uVar5;
-  ushort uVar6;
-  bool bVar7;
-  float fVar8;
+  ushort infoIndex_00;
+  bool bVar6;
+  float fVar7;
   
-  pXVar3 = GetNonRootAnimInfo(param_2);
-  fVar8 = 0.0;
+  pXVar3 = GetNonRootAnimInfo(infoIndex);
+  fVar7 = 0.0;
   if ((pXVar3->state).weight == 0.0) {
-    param_3 = 0;
+    hasWeight = 0;
   }
-  uVar6 = pXVar3->children;
-  bVar7 = uVar6 == 0;
+  infoIndex_00 = pXVar3->children;
+  bVar6 = infoIndex_00 == 0;
   fVar2 = 0.0;
-  if (!bVar7) {
+  if (!bVar6) {
     do {
-      fVar8 = fVar2;
-      if ((short)uVar6 < 0) {
-        uVar5 = (uVar6 & 0xffff7fff) << 5;
+      fVar7 = fVar2;
+      if ((short)infoIndex_00 < 0) {
+        uVar5 = (infoIndex_00 & 0xffff7fff) << 5;
         if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
@@ -3578,7 +3584,7 @@ void __cdecl XAnimCheckFreeInfo(XAnimTree *param_1,ushort param_2,int param_3,DO
         pXVar4 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar5);
       }
       else {
-        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar6) {
+        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                              ASSERT_TYPE_ASSERT,
@@ -3587,17 +3593,17 @@ void __cdecl XAnimCheckFreeInfo(XAnimTree *param_1,ushort param_2,int param_3,DO
                              "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                             );
         }
-        pXVar4 = g_xanimMemoryGlobals.infoPool + uVar6;
+        pXVar4 = g_xanimMemoryGlobals.infoPool + infoIndex_00;
       }
       uVar1 = pXVar4->next;
-      XAnimCheckFreeInfo(param_1,uVar6,param_3,param_4);
-      uVar6 = uVar1;
-      fVar2 = fVar8;
+      XAnimCheckFreeInfo(tree,infoIndex_00,hasWeight,obj);
+      infoIndex_00 = uVar1;
+      fVar2 = fVar7;
     } while (uVar1 != 0);
-    bVar7 = pXVar3->children == 0;
+    bVar6 = pXVar3->children == 0;
   }
-  if (((bVar7) && (param_3 == 0)) && (fVar8 == (pXVar3->state).goalWeight)) {
-    XAnimFreeInfo(param_1,param_2,param_4);
+  if (((bVar6) && (hasWeight == 0)) && (fVar7 == (pXVar3->state).goalWeight)) {
+    XAnimFreeInfo(tree,infoIndex,obj);
   }
   return;
 }
@@ -3609,28 +3615,28 @@ void __cdecl XAnimCheckFreeInfo(XAnimTree *param_1,ushort param_2,int param_3,DO
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-float __cdecl XAnimGetAverageRateFrequency(XAnimTree *param_1,ushort param_2)
+float __cdecl XAnimGetAverageRateFrequency(XAnimTree *tree,ushort infoIndex)
 
 {
   XAnimInfo *pXVar1;
-  ushort uVar2;
+  ushort infoIndex_00;
+  float fVar2;
   float fVar3;
   float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x781,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x782,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  pXVar1 = XAnimGetAnimInfo(param_2);
+  pXVar1 = XAnimGetAnimInfo(infoIndex);
   if (pXVar1->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x786,
@@ -3644,39 +3650,39 @@ float __cdecl XAnimGetAverageRateFrequency(XAnimTree *param_1,ushort param_2)
     }
     return ((pXVar1->field12_0x20).parts)->frequency;
   }
-  uVar2 = pXVar1->children;
-  fVar7 = 0.0;
-  fVar5 = 0.0;
+  infoIndex_00 = pXVar1->children;
   fVar6 = 0.0;
-  if (uVar2 != 0) {
-    fVar5 = 0.0;
-    if (uVar2 == 0) {
+  fVar4 = 0.0;
+  fVar5 = 0.0;
+  if (infoIndex_00 != 0) {
+    fVar4 = 0.0;
+    if (infoIndex_00 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x11d,
                          ASSERT_TYPE_ASSERT,"( infoIndex ) != ( 0 )","%s != %s\n\t%i, %i");
     }
     do {
-      pXVar1 = XAnimGetAnimInfo(uVar2);
-      fVar4 = (pXVar1->state).weight;
-      if (fVar4 < fVar5) {
+      pXVar1 = XAnimGetAnimInfo(infoIndex_00);
+      fVar3 = (pXVar1->state).weight;
+      if (fVar3 < fVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x797,
                            ASSERT_TYPE_ASSERT,"( ( weight >= 0.0f ) )","( weight ) = %g");
       }
-      if (fVar4 != fVar5) {
-        fVar3 = XAnimGetAverageRateFrequency(param_1,uVar2);
-        if (fVar3 != fVar5) {
-          fVar7 = fVar7 + fVar3 * fVar4 * (pXVar1->state).rate;
-          fVar6 = fVar6 + fVar4;
+      if (fVar3 != fVar4) {
+        fVar2 = XAnimGetAverageRateFrequency(tree,infoIndex_00);
+        if (fVar2 != fVar4) {
+          fVar6 = fVar6 + fVar2 * fVar3 * (pXVar1->state).rate;
+          fVar5 = fVar5 + fVar3;
         }
       }
-      uVar2 = pXVar1->next;
-    } while (uVar2 != 0);
-    if (fVar6 != fVar5) {
-      fVar5 = fVar7 / fVar6;
+      infoIndex_00 = pXVar1->next;
+    } while (infoIndex_00 != 0);
+    if (fVar5 != fVar4) {
+      fVar4 = fVar6 / fVar5;
     }
   }
-  return fVar5;
+  return fVar4;
 }
 
 
@@ -3690,8 +3696,8 @@ float __cdecl XAnimGetAverageRateFrequency(XAnimTree *param_1,ushort param_2)
 
 void __cdecl
 XAnimGetSyncGroupData_r
-          (XAnimTree *param_1,ushort param_2,XAnimSyncGroupCalcData *param_3,float *param_4,
-          float param_5,float param_6,bool param_7)
+          (XAnimTree *tree,ushort infoIndex,XAnimSyncGroupCalcData *syncGroupCalcData,
+          float *frequencies,float accumWeight,float parentAccumTime,bool bNotify)
 
 {
   XAnimParts *pXVar1;
@@ -3700,29 +3706,29 @@ XAnimGetSyncGroupData_r
   undefined8 uVar4;
   undefined8 uVar5;
   XAnimInfo *pXVar6;
-  XAnimInfo *pXVar7;
-  float *pfVar8;
-  ushort uVar9;
-  longlong lVar10;
-  longlong lVar11;
-  bool bVar12;
+  XAnimInfo *info;
+  float *pfVar7;
+  ushort infoIndex_00;
+  longlong lVar8;
+  longlong lVar9;
+  bool bVar10;
   undefined4 unaff_XMM6_Da;
-  float fVar13;
+  float fVar11;
   undefined4 unaff_XMM6_Db;
   undefined4 unaff_XMM6_Dc;
   undefined4 unaff_XMM6_Dd;
-  float fVar14;
+  float fVar12;
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
   undefined8 unaff_XMM8_Qa;
   undefined8 unaff_XMM8_Qb;
+  float fVar13;
+  float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
-  float fVar21;
   undefined1 auStackY_188 [32];
   float local_120 [12];
   ulonglong local_f0;
@@ -3736,34 +3742,34 @@ XAnimGetSyncGroupData_r
   undefined4 uStack_4c;
   
   local_f0 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x7b2,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x7b3,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (frequencies == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x7b4,
                        ASSERT_TYPE_ASSERT,"(frequencies)","%s");
   }
-  pXVar6 = XAnimGetAnimInfo(param_2);
+  pXVar6 = XAnimGetAnimInfo(infoIndex);
   if (pXVar6->inuse != false) {
     if (pXVar6->animToModel == (XAnimToXModel *)0x0) {
       local_68 = unaff_XMM7_Qa;
       uStack_60 = unaff_XMM7_Qb;
-      fVar14 = 0.0;
+      fVar12 = 0.0;
       local_78 = unaff_XMM8_Qa;
       uStack_70 = unaff_XMM8_Qb;
       if ((pXVar6->state).goalWeight == 0.0) {
-        param_7 = false;
+        bNotify = false;
       }
-      uVar9 = pXVar6->children;
-      lVar11 = 0;
+      infoIndex_00 = pXVar6->children;
+      lVar9 = 0;
       local_58 = unaff_XMM6_Da;
       uStack_54 = unaff_XMM6_Db;
       uStack_50 = unaff_XMM6_Dc;
@@ -3780,7 +3786,7 @@ XAnimGetSyncGroupData_r
       local_120[2] = 0.0;
       local_120[3] = 0.0;
       uVar3 = local_120._8_8_;
-      if (uVar9 != 0) {
+      if (infoIndex_00 != 0) {
         local_120[7] = 0.0;
         local_120[6] = 0.0;
         local_120[5] = 0.0;
@@ -3788,79 +3794,79 @@ XAnimGetSyncGroupData_r
         local_120[3] = 0.0;
         local_120[2] = 0.0;
         local_120[1] = 0.0;
-        fVar14 = 0.0;
-        fVar15 = local_120[7];
-        fVar16 = local_120[6];
-        fVar17 = local_120[5];
-        fVar18 = local_120[4];
-        fVar19 = local_120[3];
-        fVar20 = local_120[2];
-        fVar21 = local_120[1];
+        fVar12 = 0.0;
+        fVar13 = local_120[7];
+        fVar14 = local_120[6];
+        fVar15 = local_120[5];
+        fVar16 = local_120[4];
+        fVar17 = local_120[3];
+        fVar18 = local_120[2];
+        fVar19 = local_120[1];
         local_120._0_8_ = uVar2;
         local_120._8_8_ = uVar3;
         local_120._16_8_ = uVar4;
         local_120._24_8_ = uVar5;
         do {
-          pXVar7 = XAnimGetAnimInfo(uVar9);
-          fVar13 = (pXVar7->state).weight;
-          if (fVar13 < fVar14) {
+          info = XAnimGetAnimInfo(infoIndex_00);
+          fVar11 = (info->state).weight;
+          if (fVar11 < fVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x7d7,
                                ASSERT_TYPE_ASSERT,"( ( childWeight >= 0.0f ) )",
                                "( childWeight ) = %g");
           }
-          if ((fVar13 != fVar14) &&
-             (((*(byte *)&pXVar7->field12_0x20 & 4) == 0 ||
-              ((pXVar7->field12_0x20).animParent.syncGroup != COUNT)))) {
-            if (pXVar7->animToModel == (XAnimToXModel *)0x0) {
-              bVar12 = XAnimInfoHasSyncGroups(pXVar7);
-              bVar12 = !bVar12;
+          if ((fVar11 != fVar12) &&
+             (((*(byte *)&info->field12_0x20 & 4) == 0 ||
+              ((info->field12_0x20).animParent.syncGroup != COUNT)))) {
+            if (info->animToModel == (XAnimToXModel *)0x0) {
+              bVar10 = XAnimInfoHasSyncGroups(info);
+              bVar10 = !bVar10;
             }
             else {
-              bVar12 = (pXVar6->field12_0x20).animParent.syncGroup == COUNT;
+              bVar10 = (pXVar6->field12_0x20).animParent.syncGroup == COUNT;
             }
-            if (!bVar12) {
+            if (!bVar10) {
               local_120[8] = 0.0;
               local_120[9] = 0.0;
               local_120[10] = 0.0;
               local_120[0xb] = 0.0;
               XAnimGetSyncGroupData_r
-                        (param_1,uVar9,param_3,local_120 + 8,fVar13 * param_5,
-                         param_6 * (pXVar6->state).rate,param_7);
-              if (local_120[8] != fVar14) {
-                local_120[0] = fVar13 + local_120[0];
-                fVar18 = fVar18 + local_120[8] * fVar13 * (pXVar7->state).rate;
+                        (tree,infoIndex_00,syncGroupCalcData,local_120 + 8,fVar11 * accumWeight,
+                         parentAccumTime * (pXVar6->state).rate,bNotify);
+              if (local_120[8] != fVar12) {
+                local_120[0] = fVar11 + local_120[0];
+                fVar16 = fVar16 + local_120[8] * fVar11 * (info->state).rate;
               }
-              if (local_120[9] != fVar14) {
-                fVar17 = fVar17 + local_120[9] * fVar13 * (pXVar7->state).rate;
-                fVar21 = fVar21 + fVar13;
+              if (local_120[9] != fVar12) {
+                fVar15 = fVar15 + local_120[9] * fVar11 * (info->state).rate;
+                fVar19 = fVar19 + fVar11;
               }
-              if (local_120[10] != fVar14) {
-                fVar16 = fVar16 + local_120[10] * fVar13 * (pXVar7->state).rate;
-                fVar20 = fVar20 + fVar13;
+              if (local_120[10] != fVar12) {
+                fVar14 = fVar14 + local_120[10] * fVar11 * (info->state).rate;
+                fVar18 = fVar18 + fVar11;
               }
-              if (local_120[0xb] != fVar14) {
-                fVar15 = fVar15 + local_120[0xb] * fVar13 * (pXVar7->state).rate;
-                fVar19 = fVar19 + fVar13;
+              if (local_120[0xb] != fVar12) {
+                fVar13 = fVar13 + local_120[0xb] * fVar11 * (info->state).rate;
+                fVar17 = fVar17 + fVar11;
               }
             }
           }
-          uVar9 = pXVar7->next;
-        } while (uVar9 != 0);
-        local_120[7] = fVar15;
-        local_120[6] = fVar16;
-        local_120[5] = fVar17;
-        local_120[4] = fVar18;
-        local_120[3] = fVar19;
-        local_120[2] = fVar20;
-        local_120[1] = fVar21;
+          infoIndex_00 = info->next;
+        } while (infoIndex_00 != 0);
+        local_120[7] = fVar13;
+        local_120[6] = fVar14;
+        local_120[5] = fVar15;
+        local_120[4] = fVar16;
+        local_120[3] = fVar17;
+        local_120[2] = fVar18;
+        local_120[1] = fVar19;
       }
-      pfVar8 = &param_3->syncGroupInfo[0].leadWeight;
-      lVar10 = 4;
+      pfVar7 = &syncGroupCalcData->syncGroupInfo[0].leadWeight;
+      lVar8 = 4;
       do {
-        fVar18 = *(float *)((longlong)local_120 + lVar11);
-        if (fVar18 != fVar14) {
-          fVar17 = *(float *)((longlong)local_120 + lVar11 + 0x10);
+        fVar16 = *(float *)((longlong)local_120 + lVar9);
+        if (fVar16 != fVar12) {
+          fVar15 = *(float *)((longlong)local_120 + lVar9 + 0x10);
           if ((*(byte *)&pXVar6->field12_0x20 & 4) != 0) {
             if ((pXVar6->field12_0x20).animParent.syncGroup == COUNT) {
                     /* WARNING: Subroutine does not return */
@@ -3868,19 +3874,19 @@ XAnimGetSyncGroupData_r
                                  ASSERT_TYPE_ASSERT,
                                  "(info->animParent.syncGroup != XAnimSyncGroupID::NONE)","%s");
             }
-            if (*pfVar8 < param_5) {
-              pfVar8[1] = param_6;
-              *pfVar8 = param_5;
-              *(ushort *)(pfVar8 + -1) = param_2;
-              *(bool *)(pfVar8 + 2) = param_7;
+            if (*pfVar7 < accumWeight) {
+              pfVar7[1] = parentAccumTime;
+              *pfVar7 = accumWeight;
+              *(ushort *)(pfVar7 + -1) = infoIndex;
+              *(bool *)(pfVar7 + 2) = bNotify;
             }
           }
-          *(float *)(lVar11 + (longlong)param_4) = fVar17 / fVar18;
+          *(float *)(lVar9 + (longlong)frequencies) = fVar15 / fVar16;
         }
-        pfVar8 = pfVar8 + 5;
-        lVar11 = lVar11 + 4;
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
+        pfVar7 = pfVar7 + 5;
+        lVar9 = lVar9 + 4;
+        lVar8 = lVar8 + -1;
+      } while (lVar8 != 0);
     }
     else {
       pXVar1 = (pXVar6->field12_0x20).parts;
@@ -3901,7 +3907,7 @@ XAnimGetSyncGroupData_r
                            ASSERT_TYPE_ASSERT,
                            "(parentInfo->animParent.syncGroup < XAnimSyncGroupID::COUNT)","%s");
       }
-      param_4[(pXVar6->field12_0x20).animParent.syncGroup] = pXVar1->frequency;
+      frequencies[(pXVar6->field12_0x20).animParent.syncGroup] = pXVar1->frequency;
     }
     return;
   }
@@ -3932,34 +3938,34 @@ XAnimGetSyncGroupData_r
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimUpdateSyncGroups(DObj *param_1,float param_2,bool param_3,XAnimSyncGroupCalcData *param_4)
+XAnimUpdateSyncGroups(DObj *obj,float dtime,bool bNotify,XAnimSyncGroupCalcData *syncGroupCalcData)
 
 {
-  XAnimTree *pXVar1;
-  XAnimInfo *pXVar2;
+  XAnimTree *tree;
+  XAnimInfo *pXVar1;
   undefined1 auStackY_88 [32];
   float local_48 [4];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x826,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_4 == (XAnimSyncGroupCalcData *)0x0) {
+  if (syncGroupCalcData == (XAnimSyncGroupCalcData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x827,
                        ASSERT_TYPE_ASSERT,"(syncGroupCalcData)","%s");
   }
-  pXVar1 = param_1->tree;
-  if (pXVar1 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x82a,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  pXVar2 = XAnimGetAnimInfo(pXVar1->children);
-  if (pXVar2->inuse == false) {
+  pXVar1 = XAnimGetAnimInfo(tree->children);
+  if (pXVar1->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x82e,
                        ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
@@ -3969,11 +3975,11 @@ XAnimUpdateSyncGroups(DObj *param_1,float param_2,bool param_3,XAnimSyncGroupCal
   local_48[2] = 0.0;
   local_48[3] = 0.0;
   XAnimGetSyncGroupData_r
-            (pXVar1,pXVar1->children,param_4,local_48,(pXVar2->state).weight,param_2,param_3);
-  param_4->syncGroupInfo[0].frequency = local_48[0];
-  param_4->syncGroupInfo[1].frequency = local_48[1];
-  param_4->syncGroupInfo[2].frequency = local_48[2];
-  param_4->syncGroupInfo[3].frequency = local_48[3];
+            (tree,tree->children,syncGroupCalcData,local_48,(pXVar1->state).weight,dtime,bNotify);
+  syncGroupCalcData->syncGroupInfo[0].frequency = local_48[0];
+  syncGroupCalcData->syncGroupInfo[1].frequency = local_48[1];
+  syncGroupCalcData->syncGroupInfo[2].frequency = local_48[2];
+  syncGroupCalcData->syncGroupInfo[3].frequency = local_48[3];
   return;
 }
 
@@ -3997,44 +4003,44 @@ XAnimUpdateSyncGroups(DObj *param_1,float param_2,bool param_3,XAnimSyncGroupCal
 
 void __cdecl
 XAnimUpdateLeadSyncGroupNode
-          (DObj *param_1,XAnimSyncGroupCalcData *param_2,XAnimNotifyHandle *param_3)
+          (DObj *obj,XAnimSyncGroupCalcData *syncGroupCalcData,XAnimNotifyHandle *inOutNotifyHead)
 
 {
-  ushort uVar1;
-  XAnimTree *pXVar2;
-  float *pfVar3;
-  uint uVar4;
-  float fVar5;
+  ushort infoIndex;
+  XAnimTree *tree;
+  float *pfVar1;
+  uint uVar2;
+  float fVar3;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x844,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 != (XAnimSyncGroupCalcData *)0x0) {
-    pXVar2 = param_1->tree;
-    if (pXVar2 == (XAnimTree *)0x0) {
+  if (syncGroupCalcData != (XAnimSyncGroupCalcData *)0x0) {
+    tree = obj->tree;
+    if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x848,
                          ASSERT_TYPE_ASSERT,"(tree)","%s");
     }
-    uVar4 = 0;
-    pfVar3 = &param_2->syncGroupInfo[0].leadAccumDeltaTime;
-    fVar5 = 0.0;
+    uVar2 = 0;
+    pfVar1 = &syncGroupCalcData->syncGroupInfo[0].leadAccumDeltaTime;
+    fVar3 = 0.0;
     do {
-      if ((((XAnimSyncGroupInfo *)(pfVar3 + -3))->frequency != fVar5) &&
-         (uVar1 = *(ushort *)(pfVar3 + -2), uVar1 != 0)) {
-        if (*pfVar3 == fVar5) {
-          XAnimCheckFreeInfo(pXVar2,uVar1,1,param_1);
+      if ((((XAnimSyncGroupInfo *)(pfVar1 + -3))->frequency != fVar3) &&
+         (infoIndex = *(ushort *)(pfVar1 + -2), infoIndex != 0)) {
+        if (*pfVar1 == fVar3) {
+          XAnimCheckFreeInfo(tree,infoIndex,1,obj);
           return;
         }
         XAnimUpdateTimeAndNotetrackSyncSubTree
-                  (param_1,uVar1,((XAnimSyncGroupInfo *)(pfVar3 + -3))->frequency * *pfVar3,
-                   *(bool *)(pfVar3 + 1),param_3);
+                  (obj,infoIndex,((XAnimSyncGroupInfo *)(pfVar1 + -3))->frequency * *pfVar1,
+                   *(bool *)(pfVar1 + 1),inOutNotifyHead);
       }
-      uVar4 = uVar4 + 1;
-      pfVar3 = pfVar3 + 5;
-    } while (uVar4 < 4);
+      uVar2 = uVar2 + 1;
+      pfVar1 = pfVar1 + 5;
+    } while (uVar2 < 4);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -4050,31 +4056,31 @@ XAnimUpdateLeadSyncGroupNode
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimSetSyncGroup(XAnimTree *param_1,ushort param_2,XAnimSyncGroupID param_3,
-                 XAnimSyncGroupID param_4)
+XAnimSetSyncGroup(XAnimTree *tree,ushort infoIndex,XAnimSyncGroupID oldSyncGroup,
+                 XAnimSyncGroupID newSyncGroup)
 
 {
-  ushort uVar1;
-  uint uVar2;
-  XAnimInfo *pXVar3;
+  ushort infoIndex_00;
+  uint uVar1;
+  XAnimInfo *pXVar2;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x866,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims != (XAnim_s *)0x0) {
-    pXVar3 = XAnimGetAnimInfo(param_2);
-    if (pXVar3->inuse != false) {
-      if (((pXVar3->animToModel == (XAnimToXModel *)0x0) &&
-          (uVar2 = (pXVar3->field12_0x20).animParent.flags, (uVar2 & 4) != 0 && (uVar2 & 3) != 0))
-         && ((pXVar3->field12_0x20).animParent.syncGroup == param_3)) {
-        uVar1 = pXVar3->children;
-        (pXVar3->field12_0x20).animParent.syncGroup = param_4;
-        while (uVar1 != 0) {
-          pXVar3 = GetNonRootAnimInfo(uVar1);
-          XAnimSetSyncGroup(param_1,uVar1,param_3,param_4);
-          uVar1 = pXVar3->next;
+  if (tree->anims != (XAnim_s *)0x0) {
+    pXVar2 = XAnimGetAnimInfo(infoIndex);
+    if (pXVar2->inuse != false) {
+      if (((pXVar2->animToModel == (XAnimToXModel *)0x0) &&
+          (uVar1 = (pXVar2->field12_0x20).animParent.flags, (uVar1 & 4) != 0 && (uVar1 & 3) != 0))
+         && ((pXVar2->field12_0x20).animParent.syncGroup == oldSyncGroup)) {
+        infoIndex_00 = pXVar2->children;
+        (pXVar2->field12_0x20).animParent.syncGroup = newSyncGroup;
+        while (infoIndex_00 != 0) {
+          pXVar2 = GetNonRootAnimInfo(infoIndex_00);
+          XAnimSetSyncGroup(tree,infoIndex_00,oldSyncGroup,newSyncGroup);
+          infoIndex_00 = pXVar2->next;
         }
       }
       return;
@@ -4097,47 +4103,48 @@ XAnimSetSyncGroup(XAnimTree *param_1,ushort param_2,XAnimSyncGroupID param_3,
 
 void __cdecl
 XAnimResetSyncGroupChildren
-          (XAnimTree *param_1,ushort param_2,XAnimSyncGroupID param_3,XAnimSyncGroupID param_4)
+          (XAnimTree *tree,ushort parentInfoIndex,XAnimSyncGroupID currentSyncGroup,
+          XAnimSyncGroupID newSyncGroup)
 
 {
   XAnimInfo *pXVar1;
-  ushort uVar2;
+  ushort infoIndex;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x890,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x891,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if (COUNT < param_4) {
+  if (COUNT < newSyncGroup) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x892,
                        ASSERT_TYPE_ASSERT,"(newSyncGroup <= XAnimSyncGroupID::COUNT)","%s");
   }
-  if (param_3 < (COUNT|GROUP1)) {
-    if (param_2 == 0) {
+  if (currentSyncGroup < (COUNT|GROUP1)) {
+    if (parentInfoIndex == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x894,
                          ASSERT_TYPE_ASSERT,"(parentInfoIndex)","%s");
     }
-    pXVar1 = XAnimGetAnimInfo(param_2);
+    pXVar1 = XAnimGetAnimInfo(parentInfoIndex);
     if (pXVar1->inuse != false) {
-      uVar2 = pXVar1->children;
-      if (uVar2 != 0) {
-        if (uVar2 == 0) {
+      infoIndex = pXVar1->children;
+      if (infoIndex != 0) {
+        if (infoIndex == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x11d,
                              ASSERT_TYPE_ASSERT,"( infoIndex ) != ( 0 )","%s != %s\n\t%i, %i");
         }
         do {
-          pXVar1 = XAnimGetAnimInfo(uVar2);
-          XAnimSetSyncGroup(param_1,uVar2,param_3,param_4);
-          uVar2 = pXVar1->next;
-        } while (uVar2 != 0);
+          pXVar1 = XAnimGetAnimInfo(infoIndex);
+          XAnimSetSyncGroup(tree,infoIndex,currentSyncGroup,newSyncGroup);
+          infoIndex = pXVar1->next;
+        } while (infoIndex != 0);
       }
       return;
     }
@@ -4153,7 +4160,7 @@ XAnimResetSyncGroupChildren
 
 // 141940AF0  XAnimGetNextNotifyIndex  (xanim/xanim.cpp:2213)
 
-ushort __cdecl XAnimGetNextNotifyIndex(XAnimParts *param_1,float param_2)
+ushort __cdecl XAnimGetNextNotifyIndex(XAnimParts *parts,float time)
 
 {
   float fVar1;
@@ -4163,27 +4170,27 @@ ushort __cdecl XAnimGetNextNotifyIndex(XAnimParts *param_1,float param_2)
   float fVar6;
   XAnimNotifyInfo *pXVar4;
   
-  if (param_1 == (XAnimParts *)0x0) {
+  if (parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x8ac,
                        ASSERT_TYPE_ASSERT,"(parts)","%s");
   }
-  if (param_2 < 0.0) {
+  if (time < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x8ae,
                        ASSERT_TYPE_ASSERT,"( ( !(time < 0.f) ) )","( time ) = %g");
   }
-  if (1.0 <= param_2) {
+  if (1.0 <= time) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x8af,
                        ASSERT_TYPE_ASSERT,"( ( time < 1.f ) )","( time ) = %g");
   }
-  pXVar2 = param_1->notify;
+  pXVar2 = parts->notify;
   pXVar4 = (XAnimNotifyInfo *)0x0;
   fVar6 = 2.0;
   if (pXVar2 != (XAnimNotifyInfo *)0x0) {
     pXVar5 = pXVar4;
-    if (param_1->notifyCount != '\0') {
+    if (parts->notifyCount != '\0') {
       do {
         fVar1 = pXVar2->time;
         if (fVar1 < 0.0) {
@@ -4191,23 +4198,23 @@ ushort __cdecl XAnimGetNextNotifyIndex(XAnimParts *param_1,float param_2)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x8b9,
                              ASSERT_TYPE_ASSERT,"(testTime >= 0)","%s");
         }
-        if ((param_2 <= fVar1) && (fVar1 < fVar6)) {
+        if ((time <= fVar1) && (fVar1 < fVar6)) {
           pXVar5 = pXVar2;
           fVar6 = fVar1;
         }
         uVar3 = (int)pXVar4 + 1;
         pXVar4 = (XAnimNotifyInfo *)(ulonglong)uVar3;
         pXVar2 = pXVar2 + 1;
-      } while ((int)uVar3 < (int)(uint)param_1->notifyCount);
+      } while ((int)uVar3 < (int)(uint)parts->notifyCount);
       if (pXVar5 != (XAnimNotifyInfo *)0x0) {
-        if ((pXVar5 != param_1->notify) && (pXVar5->time <= pXVar5[-1].time)) {
+        if ((pXVar5 != parts->notify) && (pXVar5->time <= pXVar5[-1].time)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x8c4,
                              ASSERT_TYPE_ASSERT,
                              "(bestNotifyInfo == parts->notify || bestNotifyInfo->time > (bestNotifyInfo - 1)->time)"
                              ,"%s");
         }
-        return (ushort)((longlong)(ulonglong)(uint)((int)pXVar5 - *(int *)&param_1->notify) >> 3);
+        return (ushort)((longlong)(ulonglong)(uint)((int)pXVar5 - *(int *)&parts->notify) >> 3);
       }
     }
                     /* WARNING: Subroutine does not return */
@@ -4225,7 +4232,7 @@ ushort __cdecl XAnimGetNextNotifyIndex(XAnimParts *param_1,float param_2)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 float __cdecl
-XAnimGetNotifyFracLeaf(XAnimState *param_1,XAnimState *param_2,float param_3,float param_4)
+XAnimGetNotifyFracLeaf(XAnimState *state,XAnimState *nextState,float noteTime,float dtime)
 
 {
   float fVar1;
@@ -4233,19 +4240,19 @@ XAnimGetNotifyFracLeaf(XAnimState *param_1,XAnimState *param_2,float param_3,flo
   ushort uVar3;
   float fVar4;
   
-  if (param_4 == 0.0) {
+  if (dtime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x8d3,
                        ASSERT_TYPE_ASSERT,"(dtime)","%s");
   }
-  uVar3 = param_2->oldCycleCount - param_1->oldCycleCount;
-  fVar4 = param_2->oldTime;
-  fVar1 = param_1->oldTime;
-  fVar2 = param_2->currentAnimTime;
+  uVar3 = nextState->oldCycleCount - state->oldCycleCount;
+  fVar4 = nextState->oldTime;
+  fVar1 = state->oldTime;
+  fVar2 = nextState->currentAnimTime;
   if (fVar4 != 1.0) {
     if (fVar4 <= fVar2) {
-      if (((param_3 < fVar2) || (fVar2 == 1.0)) && (fVar4 <= param_3)) {
-        fVar4 = ((param_3 - fVar1) + (float)uVar3) / param_4;
+      if (((noteTime < fVar2) || (fVar2 == 1.0)) && (fVar4 <= noteTime)) {
+        fVar4 = ((noteTime - fVar1) + (float)uVar3) / dtime;
         if (0.0 <= fVar4) {
           return fVar4;
         }
@@ -4255,8 +4262,8 @@ XAnimGetNotifyFracLeaf(XAnimState *param_1,XAnimState *param_2,float param_3,flo
       }
     }
     else {
-      if (param_3 < fVar2) {
-        fVar4 = ((1.0 - fVar1) + (float)uVar3 + param_3) / param_4;
+      if (noteTime < fVar2) {
+        fVar4 = ((1.0 - fVar1) + (float)uVar3 + noteTime) / dtime;
         if (0.0 <= fVar4) {
           return fVar4;
         }
@@ -4264,8 +4271,8 @@ XAnimGetNotifyFracLeaf(XAnimState *param_1,XAnimState *param_2,float param_3,flo
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x8e7,
                            ASSERT_TYPE_ASSERT,"( frac ) >= ( 0.f )","%s >= %s\n\t%g, %g");
       }
-      if (fVar4 <= param_3) {
-        fVar4 = ((param_3 - fVar1) + (float)uVar3) / param_4;
+      if (fVar4 <= noteTime) {
+        fVar4 = ((noteTime - fVar1) + (float)uVar3) / dtime;
         if (0.0 <= fVar4) {
           return fVar4;
         }
@@ -4284,32 +4291,32 @@ XAnimGetNotifyFracLeaf(XAnimState *param_1,XAnimState *param_2,float param_3,flo
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 float __cdecl
-XAnimGetScrubbedBackwardNotifyFracLeaf(XAnimState *param_1,float param_2,float param_3,bool param_4)
+XAnimGetScrubbedBackwardNotifyFracLeaf(XAnimState *state,float noteTime,float dtime,bool hasWrapped)
 
 {
   float fVar1;
   
-  if (param_3 == 0.0) {
+  if (dtime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x913,
                        ASSERT_TYPE_ASSERT,"(dtime)","%s");
   }
-  if ((param_1->flags & 0x10) == 0) {
+  if ((state->flags & 0x10) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x914,
                        ASSERT_TYPE_ASSERT,"(state->flags & XANIMSTATE_SCRUBBED_NOTETRACKS)","%s");
   }
-  fVar1 = param_1->oldTime;
-  if (fVar1 <= param_1->currentAnimTime) {
-    if (param_4) {
-      if (-1 < (char)param_1->flags) {
+  fVar1 = state->oldTime;
+  if (fVar1 <= state->currentAnimTime) {
+    if (hasWrapped) {
+      if (-1 < (char)state->flags) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x92c,
                            ASSERT_TYPE_ASSERT,
                            "(state->flags & XANIMSTATE_SCRUBBED_NOTETRACKS_WRAPPED)","%s");
       }
-      if (param_2 <= fVar1) {
-        fVar1 = (param_2 - fVar1) * (-1.0 / param_3);
+      if (noteTime <= fVar1) {
+        fVar1 = (noteTime - fVar1) * (-1.0 / dtime);
         if (0.0 <= fVar1) {
           return fVar1;
         }
@@ -4317,8 +4324,8 @@ XAnimGetScrubbedBackwardNotifyFracLeaf(XAnimState *param_1,float param_2,float p
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x936,
                            ASSERT_TYPE_ASSERT,"( frac ) >= ( 0.f )","%s >= %s\n\t%g, %g");
       }
-      if (param_1->currentAnimTime <= param_2) {
-        fVar1 = ((1.0 - param_2) + fVar1) / param_3;
+      if (state->currentAnimTime <= noteTime) {
+        fVar1 = ((1.0 - noteTime) + fVar1) / dtime;
         if (0.0 <= fVar1) {
           return fVar1;
         }
@@ -4328,8 +4335,8 @@ XAnimGetScrubbedBackwardNotifyFracLeaf(XAnimState *param_1,float param_2,float p
       }
     }
   }
-  else if (!param_4) {
-    fVar1 = (param_2 - fVar1) * (-1.0 / param_3);
+  else if (!hasWrapped) {
+    fVar1 = (noteTime - fVar1) * (-1.0 / dtime);
     if (0.0 <= fVar1) {
       return fVar1;
     }
@@ -4346,20 +4353,20 @@ XAnimGetScrubbedBackwardNotifyFracLeaf(XAnimState *param_1,float param_2,float p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnimParts * __cdecl XAnimGetPartsInternal(XAnimEntry *param_1)
+XAnimParts * __cdecl XAnimGetPartsInternal(XAnimEntry *anim)
 
 {
-  if (param_1->numAnims != 0) {
+  if (anim->numAnims != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x94c,
                        ASSERT_TYPE_ASSERT,"(IsLeafNode( anim ))","%s");
   }
-  if ((param_1->field5_0x8).parts == (XAnimParts *)0x0) {
+  if ((anim->field5_0x8).parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x950,
                        ASSERT_TYPE_ASSERT,"(parts)","%s");
   }
-  return (param_1->field5_0x8).parts;
+  return (anim->field5_0x8).parts;
 }
 
 
@@ -4369,30 +4376,30 @@ XAnimParts * __cdecl XAnimGetPartsInternal(XAnimEntry *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-XAnimParts * __cdecl XAnimGetPartsFromInfo(XAnimTree *param_1,XAnimInfo *param_2)
+XAnimParts * __cdecl XAnimGetPartsFromInfo(XAnimTree *tree,XAnimInfo *info)
 
 {
   XAnim_s *pXVar1;
   XAnimParts *pXVar2;
   
-  if (param_2->animToModel != (XAnimToXModel *)0x0) {
-    if ((param_2->field12_0x20).parts == (XAnimParts *)0x0) {
+  if (info->animToModel != (XAnimToXModel *)0x0) {
+    if ((info->field12_0x20).parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x95c,
                          ASSERT_TYPE_ASSERT,"(parts)","%s");
     }
-    return (param_2->field12_0x20).parts;
+    return (info->field12_0x20).parts;
   }
-  if (param_2->notifyChild == 0) {
+  if (info->notifyChild == 0) {
     return (XAnimParts *)0x0;
   }
-  pXVar1 = XAnimGetSubTreeAnims(param_1,param_2->subTreeID);
+  pXVar1 = XAnimGetSubTreeAnims(tree,info->subTreeID);
   if (pXVar1 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x966,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  pXVar2 = XAnimGetPartsInternal(pXVar1->entries + param_2->notifyChild);
+  pXVar2 = XAnimGetPartsInternal(pXVar1->entries + info->notifyChild);
   return pXVar2;
 }
 
@@ -4417,55 +4424,55 @@ XAnimParts * __cdecl XAnimGetPartsFromInfo(XAnimTree *param_1,XAnimInfo *param_2
 
 float __cdecl
 XAnimGetNextServerNotifyFrac
-          (DObj *param_1,XAnimInfo *param_2,XAnimState *param_3,XAnimState *param_4,float param_5)
+          (DObj *obj,XAnimInfo *info,XAnimState *syncState,XAnimState *nextSyncState,float dtime)
 
 {
   short sVar1;
-  XAnimParts *pXVar2;
-  float fVar3;
-  undefined1 auVar4 [64];
+  XAnimParts *parts;
+  float fVar2;
+  undefined1 auVar3 [64];
   
-  if ((param_2->state).goalWeight == 0.0) {
+  if ((info->state).goalWeight == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x979,
                        ASSERT_TYPE_ASSERT,"(info->state.goalWeight)","%s");
   }
-  auVar4 = ZEXT464((uint)param_5);
-  if (param_5 == 0.0) {
+  auVar3 = ZEXT464((uint)dtime);
+  if (dtime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x97a,
                        ASSERT_TYPE_ASSERT,"(dtime)","%s");
   }
-  if ((param_1->entnum == 0) || (param_2->notifyName == 0)) {
+  if ((obj->entnum == 0) || (info->notifyName == 0)) {
     return 1.0;
   }
-  if (param_2->inuse == false) {
+  if (info->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x980,
                        ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
   }
-  if (param_1->tree == (XAnimTree *)0x0) {
+  if (obj->tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x984,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  pXVar2 = XAnimGetPartsFromInfo(param_1->tree,param_2);
-  fVar3 = auVar4._0_4_;
-  if (pXVar2 == (XAnimParts *)0x0) {
+  parts = XAnimGetPartsFromInfo(obj->tree,info);
+  fVar2 = auVar3._0_4_;
+  if (parts == (XAnimParts *)0x0) {
 LAB_141940f3d:
-    fVar3 = XAnimGetNotifyFracLeaf(param_3,param_4,1.0,fVar3);
+    fVar2 = XAnimGetNotifyFracLeaf(syncState,nextSyncState,1.0,fVar2);
   }
   else {
-    sVar1 = param_2->notifyIndex;
+    sVar1 = info->notifyIndex;
     if (sVar1 < 0) {
-      XAnimUpdateServerNotifyIndex(param_2,pXVar2);
-      fVar3 = auVar4._0_4_;
-      sVar1 = param_2->notifyIndex;
+      XAnimUpdateServerNotifyIndex(info,parts);
+      fVar2 = auVar3._0_4_;
+      sVar1 = info->notifyIndex;
       if (sVar1 < 0) goto LAB_141940f3d;
     }
-    fVar3 = XAnimGetNotifyFracLeaf(param_3,param_4,pXVar2->notify[sVar1].time,fVar3);
+    fVar2 = XAnimGetNotifyFracLeaf(syncState,nextSyncState,parts->notify[sVar1].time,fVar2);
   }
-  return fVar3;
+  return fVar2;
 }
 
 
@@ -4477,18 +4484,18 @@ LAB_141940f3d:
 
 void __cdecl
 XAnimAddClientNotify
-          (scr_string_t param_1,scr_string_t param_2,float param_3,ushort param_4,
-          XAnimParts *param_5,void *param_6,XAnimNotifyHandle *param_7)
+          (scr_string_t notifyName,scr_string_t notetrackName,float frac,ushort notifyType,
+          XAnimParts *animParts,void *customData,XAnimNotifyHandle *notifyHead)
 
 {
   bool bVar1;
   ushort uVar2;
   XAnimNotify *pXVar3;
   ulonglong uVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  int iVar7;
-  float fVar8;
+  uint val;
+  ulonglong uVar5;
+  int iVar6;
+  float fVar7;
   
   bVar1 = Sys_IsMainThread();
   if ((!bVar1) && (bVar1 = Sys_IsMainThreadEntityWorker(), !bVar1)) {
@@ -4499,12 +4506,12 @@ XAnimAddClientNotify
   }
   LOCK();
   UNLOCK();
-  uVar5 = s_clientNotifyListFreeIndex + 1;
-  uVar6 = (ulonglong)(int)uVar5;
-  if (0x1fff < uVar6) {
+  val = s_clientNotifyListFreeIndex + 1;
+  uVar5 = (ulonglong)(int)val;
+  if (0x1fff < uVar5) {
     LOCK();
     UNLOCK();
-    SL_ConvertToStringSafe(param_1);
+    SL_ConvertToStringSafe(notifyName);
     Com_PrintError(0xe,"XAnimAddClientNotify: Exceeded limit of %i notifies, ignoring \'%s\'\n");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x9a9,
@@ -4512,13 +4519,13 @@ XAnimAddClientNotify
                        "XAnimAddClientNotify: Exceeded limit of note tracks per frame, please report to code"
                       );
   }
-  iVar7 = 1;
+  iVar6 = 1;
   s_clientNotifyListFreeIndex = s_clientNotifyListFreeIndex + 1;
-  for (pXVar3 = DObjGetClientNotifyFirst((XAnimNotifyHandle)param_7->m_notifyIndex);
+  for (pXVar3 = DObjGetClientNotifyFirst((XAnimNotifyHandle)notifyHead->m_notifyIndex);
       pXVar3 != (XAnimNotify *)0x0; pXVar3 = DObjGetClientNotifyNext(pXVar3)) {
-    iVar7 = iVar7 + 1;
+    iVar6 = iVar6 + 1;
   }
-  if (0x1fff < uVar5) {
+  if (0x1fff < val) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x9b7,
                        ASSERT_TYPE_ASSERT,
@@ -4526,7 +4533,7 @@ XAnimAddClientNotify
                        ,"notifyIndex doesn\'t index s_clientNotifyList\n\t%i not in [0, %i)");
   }
   pXVar3 = (XAnimNotify *)0x0;
-  for (uVar2 = param_7->m_notifyIndex; uVar2 != 0xffff;
+  for (uVar2 = notifyHead->m_notifyIndex; uVar2 != 0xffff;
       uVar2 = s_clientNotifyList[uVar2].nextHandle.m_notifyIndex) {
     if (0x1fff < uVar2) {
       if (uVar2 == 0xffff) {
@@ -4548,21 +4555,21 @@ XAnimAddClientNotify
                          ASSERT_TYPE_ASSERT,"(IsValid())","%s");
     }
     uVar4 = (ulonglong)uVar2;
-    if (param_3 <= s_clientNotifyList[uVar2].timeFrac) break;
+    if (frac <= s_clientNotifyList[uVar2].timeFrac) break;
     pXVar3 = s_clientNotifyList + uVar4;
   }
-  s_clientNotifyList[uVar6].nextHandle.m_notifyIndex = uVar2;
+  s_clientNotifyList[uVar5].nextHandle.m_notifyIndex = uVar2;
   if (pXVar3 == (XAnimNotify *)0x0) {
-    if (param_7->m_notifyIndex != uVar2) {
+    if (notifyHead->m_notifyIndex != uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x9d3,
                          ASSERT_TYPE_ASSERT,"(nextHandle.Equals( notifyHead ))","%s");
     }
-    uVar2 = truncate_cast<unsigned_short,int>(uVar5);
-    param_7->m_notifyIndex = uVar2;
+    uVar2 = truncate_cast<unsigned_short,int>(val);
+    notifyHead->m_notifyIndex = uVar2;
   }
   else {
-    uVar2 = truncate_cast<unsigned_short,int>(uVar5);
+    uVar2 = truncate_cast<unsigned_short,int>(val);
     (pXVar3->nextHandle).m_notifyIndex = uVar2;
   }
   if (uVar2 == 0xffff) {
@@ -4570,27 +4577,27 @@ XAnimAddClientNotify
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public.h",0x13b,
                        ASSERT_TYPE_SANITY,"( IsValid() )","%s");
   }
-  s_clientNotifyList[uVar6].noteName = param_2;
-  s_clientNotifyList[uVar6].timeFrac = param_3;
-  s_clientNotifyList[uVar6].animParts = param_5;
-  s_clientNotifyList[uVar6].notifyName = param_1;
-  s_clientNotifyList[uVar6].notifyType = param_4;
-  fVar8 = 0.0;
-  pXVar3 = DObjGetClientNotifyFirst((XAnimNotifyHandle)param_7->m_notifyIndex);
+  s_clientNotifyList[uVar5].noteName = notetrackName;
+  s_clientNotifyList[uVar5].timeFrac = frac;
+  s_clientNotifyList[uVar5].animParts = animParts;
+  s_clientNotifyList[uVar5].notifyName = notifyName;
+  s_clientNotifyList[uVar5].notifyType = notifyType;
+  fVar7 = 0.0;
+  pXVar3 = DObjGetClientNotifyFirst((XAnimNotifyHandle)notifyHead->m_notifyIndex);
   while( true ) {
     if (pXVar3 == (XAnimNotify *)0x0) {
       return;
     }
-    if (iVar7 == 0) break;
-    if (pXVar3->timeFrac < fVar8) {
+    if (iVar6 == 0) break;
+    if (pXVar3->timeFrac < fVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x9e8,
                          ASSERT_TYPE_ASSERT,"( verifyFrac ) <= ( verifyNode->timeFrac )",
                          "%s <= %s\n\t%g, %g");
     }
-    fVar8 = pXVar3->timeFrac;
+    fVar7 = pXVar3->timeFrac;
     pXVar3 = DObjGetClientNotifyNext(pXVar3);
-    iVar7 = iVar7 + -1;
+    iVar6 = iVar6 + -1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x9e7,
@@ -4604,10 +4611,10 @@ XAnimAddClientNotify
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimProcessNotify(XAnimParts *param_1,XAnimState *param_2,scr_string_t param_3,ushort param_4,
-                  float param_5,void *param_6,
+XAnimProcessNotify(XAnimParts *parts,XAnimState *state,scr_string_t notifyName,ushort notifyType,
+                  float dtime,void *customData,
                   _func___cdecl_void_scr_string_t_scr_string_t_float_ushort_XAnimParts_ptr_void_ptr_XAnimNotifyHandle_ptr
-                  *param_7,XAnimNotifyHandle *param_8)
+                  *notifyFunc,XAnimNotifyHandle *inOutNotifyHead)
 
 {
   float fVar1;
@@ -4617,157 +4624,160 @@ XAnimProcessNotify(XAnimParts *param_1,XAnimState *param_2,scr_string_t param_3,
   float *pfVar5;
   XAnimNotifyInfo *pXVar6;
   XAnimNotifyInfo *pXVar7;
-  bool bVar8;
+  bool hasWrapped;
+  float fVar8;
   float fVar9;
-  float fVar10;
   
-  if (param_7 ==
+  if (notifyFunc ==
       (_func___cdecl_void_scr_string_t_scr_string_t_float_ushort_XAnimParts_ptr_void_ptr_XAnimNotifyHandle_ptr
        *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x9f5,
                        ASSERT_TYPE_ASSERT,"(notifyFunc)","%s");
   }
-  if (param_1 != (XAnimParts *)0x0) {
-    uVar3 = XAnimGetNextNotifyIndex(param_1,param_2->oldTime);
-    if (param_1->notifyCount <= uVar3) {
+  if (parts != (XAnimParts *)0x0) {
+    uVar3 = XAnimGetNextNotifyIndex(parts,state->oldTime);
+    if (parts->notifyCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x9f9,
                          ASSERT_TYPE_ASSERT,"(notifyIndex < parts->notifyCount)","%s");
     }
-    pXVar7 = param_1->notify;
+    pXVar7 = parts->notify;
     pXVar6 = pXVar7 + uVar3;
-    bVar2 = param_2->flags & 0x10;
-    if ((bVar2 == 0) || (-1 < (char)param_2->flags)) {
-      bVar8 = false;
+    bVar2 = state->flags & 0x10;
+    if ((bVar2 == 0) || (-1 < (char)state->flags)) {
+      hasWrapped = false;
     }
     else {
-      bVar8 = true;
+      hasWrapped = true;
     }
     if (bVar2 != 0) {
-      param_5 = ABS(param_5);
+      dtime = ABS(dtime);
     }
-    fVar9 = param_2->currentAnimTime;
-    fVar1 = param_2->oldTime;
-    if (fVar1 <= fVar9) {
-      if (fVar9 == 1.0) {
-        if ((param_1->flags & 1) != 0) {
+    fVar8 = state->currentAnimTime;
+    fVar1 = state->oldTime;
+    if (fVar1 <= fVar8) {
+      if (fVar8 == 1.0) {
+        if ((parts->flags & 1) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xa43,
                              ASSERT_TYPE_ASSERT,"(!(parts->flags & ANIM_LOOP))","%s");
         }
         pfVar5 = &pXVar6->time;
-        if (param_2->oldTime <= pXVar6->time) {
+        if (state->oldTime <= pXVar6->time) {
           do {
-            if (*pfVar5 < param_2->oldTime) {
+            if (*pfVar5 < state->oldTime) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xa4a,
                                  ASSERT_TYPE_ASSERT,"(state->oldTime <= notifyInfo->time)","%s");
             }
-            fVar9 = XAnimGetNotifyFracLeaf(param_2,param_2,*pfVar5,param_5);
-            (*param_7)(param_3,((XAnimNotifyInfo *)(pfVar5 + -1))->name,fVar9,param_4,param_1,
-                       param_6,param_8);
+            fVar8 = XAnimGetNotifyFracLeaf(state,state,*pfVar5,dtime);
+            (*notifyFunc)(notifyName,((XAnimNotifyInfo *)(pfVar5 + -1))->name,fVar8,notifyType,parts
+                          ,customData,inOutNotifyHead);
             pfVar5 = pfVar5 + 2;
             uVar3 = uVar3 + 1;
-          } while (uVar3 < param_1->notifyCount);
+          } while (uVar3 < parts->notifyCount);
         }
       }
       else {
-        fVar10 = pXVar6->time;
-        if ((fVar10 < fVar9) && (fVar1 <= fVar10)) {
-          if (bVar8 == false) {
+        fVar9 = pXVar6->time;
+        if ((fVar9 < fVar8) && (fVar1 <= fVar9)) {
+          if (hasWrapped == false) {
             do {
-              if (fVar10 < param_2->oldTime) {
+              if (fVar9 < state->oldTime) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xa6c,
                                    ASSERT_TYPE_ASSERT,"(state->oldTime <= notifyInfo->time)","%s");
               }
-              fVar9 = XAnimGetNotifyFracLeaf(param_2,param_2,pXVar6->time,param_5);
-              (*param_7)(param_3,pXVar6->name,fVar9,param_4,param_1,param_6,param_8);
+              fVar8 = XAnimGetNotifyFracLeaf(state,state,pXVar6->time,dtime);
+              (*notifyFunc)(notifyName,pXVar6->name,fVar8,notifyType,parts,customData,
+                            inOutNotifyHead);
               uVar3 = uVar3 + 1;
-            } while ((uVar3 < param_1->notifyCount) &&
-                    (fVar10 = pXVar6[1].time, pXVar6 = pXVar6 + 1, fVar10 < param_2->currentAnimTime
-                    ));
+            } while ((uVar3 < parts->notifyCount) &&
+                    (fVar9 = pXVar6[1].time, pXVar6 = pXVar6 + 1, fVar9 < state->currentAnimTime));
           }
           else {
             uVar3 = 0;
-            if (param_1->notifyCount != '\0') {
+            if (parts->notifyCount != '\0') {
               do {
-                fVar9 = pXVar7->time;
-                if ((param_2->currentAnimTime <= fVar9) || (fVar9 < param_2->oldTime)) {
-                  fVar9 = XAnimGetScrubbedBackwardNotifyFracLeaf(param_2,fVar9,param_5,bVar8);
-                  (*param_7)(param_3,pXVar7->name,fVar9,param_4,param_1,param_6,param_8);
+                fVar8 = pXVar7->time;
+                if ((state->currentAnimTime <= fVar8) || (fVar8 < state->oldTime)) {
+                  fVar8 = XAnimGetScrubbedBackwardNotifyFracLeaf(state,fVar8,dtime,hasWrapped);
+                  (*notifyFunc)(notifyName,pXVar7->name,fVar8,notifyType,parts,customData,
+                                inOutNotifyHead);
                 }
                 uVar3 = uVar3 + 1;
                 pXVar7 = pXVar7 + 1;
-              } while (uVar3 < param_1->notifyCount);
+              } while (uVar3 < parts->notifyCount);
             }
           }
         }
       }
     }
-    else if ((bVar2 == 0) || (bVar8 != false)) {
-      fVar10 = pXVar6->time;
-      if (fVar9 <= fVar10) {
-        if (fVar1 <= fVar10) {
+    else if ((bVar2 == 0) || (hasWrapped != false)) {
+      fVar9 = pXVar6->time;
+      if (fVar8 <= fVar9) {
+        if (fVar1 <= fVar9) {
           do {
-            if (pXVar6->time < param_2->oldTime) {
+            if (pXVar6->time < state->oldTime) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xa2c,
                                  ASSERT_TYPE_ASSERT,"(state->oldTime <= notifyInfo->time)","%s");
             }
-            fVar9 = XAnimGetNotifyFracLeaf(param_2,param_2,pXVar6->time,param_5);
-            (*param_7)(param_3,pXVar6->name,fVar9,param_4,param_1,param_6,param_8);
+            fVar8 = XAnimGetNotifyFracLeaf(state,state,pXVar6->time,dtime);
+            (*notifyFunc)(notifyName,pXVar6->name,fVar8,notifyType,parts,customData,inOutNotifyHead)
+            ;
             pXVar6 = pXVar6 + 1;
             uVar3 = uVar3 + 1;
-          } while (uVar3 < param_1->notifyCount);
-          pXVar6 = param_1->notify;
+          } while (uVar3 < parts->notifyCount);
+          pXVar6 = parts->notify;
           uVar3 = 0;
-          fVar9 = pXVar6->time;
-          if (fVar9 < param_2->currentAnimTime) {
+          fVar8 = pXVar6->time;
+          if (fVar8 < state->currentAnimTime) {
             do {
-              fVar9 = XAnimGetNotifyFracLeaf(param_2,param_2,fVar9,param_5);
-              (*param_7)(param_3,pXVar6->name,fVar9,param_4,param_1,param_6,param_8);
+              fVar8 = XAnimGetNotifyFracLeaf(state,state,fVar8,dtime);
+              (*notifyFunc)(notifyName,pXVar6->name,fVar8,notifyType,parts,customData,
+                            inOutNotifyHead);
               uVar3 = uVar3 + 1;
-              if (param_1->notifyCount <= uVar3) {
+              if (parts->notifyCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xa3a,
                                    ASSERT_TYPE_ASSERT,"(notifyIndex < parts->notifyCount)","%s");
               }
-              fVar9 = pXVar6[1].time;
+              fVar8 = pXVar6[1].time;
               pXVar6 = pXVar6 + 1;
-            } while (fVar9 < param_2->currentAnimTime);
+            } while (fVar8 < state->currentAnimTime);
           }
         }
       }
       else {
         do {
-          fVar9 = XAnimGetNotifyFracLeaf(param_2,param_2,fVar10,param_5);
-          (*param_7)(param_3,pXVar6->name,fVar9,param_4,param_1,param_6,param_8);
+          fVar8 = XAnimGetNotifyFracLeaf(state,state,fVar9,dtime);
+          (*notifyFunc)(notifyName,pXVar6->name,fVar8,notifyType,parts,customData,inOutNotifyHead);
           uVar3 = uVar3 + 1;
-          if (param_1->notifyCount <= uVar3) {
+          if (parts->notifyCount <= uVar3) {
             return;
           }
-          fVar10 = pXVar6[1].time;
+          fVar9 = pXVar6[1].time;
           pXVar6 = pXVar6 + 1;
-        } while (fVar10 < param_2->currentAnimTime);
+        } while (fVar9 < state->currentAnimTime);
       }
     }
     else {
-      uVar3 = XAnimGetNextNotifyIndex(param_1,fVar9);
+      uVar3 = XAnimGetNextNotifyIndex(parts,fVar8);
       uVar4 = (ulonglong)uVar3;
-      pXVar6 = param_1->notify + uVar4;
-      if (uVar3 < param_1->notifyCount) {
+      pXVar6 = parts->notify + uVar4;
+      if (uVar3 < parts->notifyCount) {
         do {
-          if (param_2->oldTime <= pXVar6->time) {
+          if (state->oldTime <= pXVar6->time) {
             return;
           }
-          fVar9 = XAnimGetScrubbedBackwardNotifyFracLeaf(param_2,pXVar6->time,param_5,false);
-          (*param_7)(param_3,pXVar6->name,fVar9,param_4,param_1,param_6,param_8);
+          fVar8 = XAnimGetScrubbedBackwardNotifyFracLeaf(state,pXVar6->time,dtime,false);
+          (*notifyFunc)(notifyName,pXVar6->name,fVar8,notifyType,parts,customData,inOutNotifyHead);
           pXVar6 = pXVar6 + 1;
           uVar3 = (short)uVar4 + 1;
           uVar4 = (ulonglong)uVar3;
-        } while (uVar3 < param_1->notifyCount);
+        } while (uVar3 < parts->notifyCount);
       }
     }
     return;
@@ -4798,66 +4808,66 @@ XAnimProcessNotify(XAnimParts *param_1,XAnimState *param_2,scr_string_t param_3,
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimProcessClientNotify(DObj *param_1,XAnimInfo *param_2,float param_3,XAnimNotifyHandle *param_4)
+XAnimProcessClientNotify(DObj *obj,XAnimInfo *info,float dtime,XAnimNotifyHandle *inOutNotifyHead)
 
 {
   float fVar1;
-  ushort uVar2;
-  bool bVar3;
-  XAnimParts *pXVar4;
-  float fVar5;
+  ushort notifyType;
+  bool bVar2;
+  XAnimParts *parts;
+  float fVar3;
   
-  bVar3 = DObjHasClientFlag(param_1);
-  if (!bVar3) {
+  bVar2 = DObjHasClientFlag(obj);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xa79,
                        ASSERT_TYPE_ASSERT,"(DObjHasClientFlag( obj ))","%s");
   }
-  if (param_3 == 0.0) {
+  if (dtime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xa7d,
                        ASSERT_TYPE_ASSERT,"(dtime)","%s");
   }
-  uVar2 = param_2->notifyType;
-  if ((uVar2 == 0) && (param_1->tree->clientNotifyEnabled == false)) {
+  notifyType = info->notifyType;
+  if ((notifyType == 0) && (obj->tree->clientNotifyEnabled == false)) {
     return;
   }
-  if (((param_1->tree->clientNotifyEnabled != false) &&
-      ((param_2->state).cycleCount <= (param_2->state).oldCycleCount)) && (param_3 < 0.0)) {
+  if (((obj->tree->clientNotifyEnabled != false) &&
+      ((info->state).cycleCount <= (info->state).oldCycleCount)) && (dtime < 0.0)) {
     return;
   }
-  if ((param_2->state).goalWeight == 0.0) {
+  if ((info->state).goalWeight == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xa8d,
                        ASSERT_TYPE_ASSERT,"(state->goalWeight)","%s");
   }
-  fVar5 = (param_2->state).oldTime;
-  if (fVar5 != 1.0) {
-    if (param_2->animToModel != (XAnimToXModel *)0x0) {
-      if (param_2->notifyName == 0) {
-        pXVar4 = (param_2->field12_0x20).parts;
+  fVar3 = (info->state).oldTime;
+  if (fVar3 != 1.0) {
+    if (info->animToModel != (XAnimToXModel *)0x0) {
+      if (info->notifyName == 0) {
+        parts = (info->field12_0x20).parts;
       }
       else {
-        pXVar4 = XAnimGetPartsFromInfo(param_1->tree,param_2);
+        parts = XAnimGetPartsFromInfo(obj->tree,info);
       }
-      if (pXVar4 != (XAnimParts *)0x0) {
-        XAnimProcessNotify(pXVar4,&param_2->state,param_2->notifyName,uVar2,param_3,(void *)0x0,
-                           XAnimAddClientNotify,param_4);
+      if (parts != (XAnimParts *)0x0) {
+        XAnimProcessNotify(parts,&info->state,info->notifyName,notifyType,dtime,(void *)0x0,
+                           XAnimAddClientNotify,inOutNotifyHead);
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xaa6,
                          ASSERT_TYPE_ASSERT,"(parts)","%s");
     }
-    fVar1 = (param_2->state).currentAnimTime;
-    if ((fVar5 <= fVar1) && (fVar1 != 1.0)) {
+    fVar1 = (info->state).currentAnimTime;
+    if ((fVar3 <= fVar1) && (fVar1 != 1.0)) {
       return;
     }
   }
-  fVar5 = XAnimGetNotifyFracLeaf(&param_2->state,&param_2->state,1.0,param_3);
+  fVar3 = XAnimGetNotifyFracLeaf(&info->state,&info->state,1.0,dtime);
   XAnimAddClientNotify
-            (param_2->notifyName,g_endNotetrackName,fVar5,uVar2,(XAnimParts *)0x0,(void *)0x0,
-             param_4);
+            (info->notifyName,g_endNotetrackName,fVar3,notifyType,(XAnimParts *)0x0,(void *)0x0,
+             inOutNotifyHead);
   return;
 }
 
@@ -4869,27 +4879,27 @@ XAnimProcessClientNotify(DObj *param_1,XAnimInfo *param_2,float param_3,XAnimNot
 
 void __cdecl
 XAnimProcessNotifyFromParts
-          (XAnimParts *param_1,float param_2,float param_3,ushort param_4,scr_string_t param_5,
-          ushort param_6,float param_7,void *param_8,
+          (XAnimParts *parts,float oldTime,float currentTime,ushort cycleCount,
+          scr_string_t notifyName,ushort notifyType,float dtime,void *customData,
           _func___cdecl_void_scr_string_t_scr_string_t_float_ushort_XAnimParts_ptr_void_ptr_XAnimNotifyHandle_ptr
-          *param_9,XAnimNotifyHandle *param_10)
+          *notifyFunc,XAnimNotifyHandle *inOutNotifyHead)
 
 {
   float fVar1;
   XAnimState local_58 [2];
   
-  if (param_9 ==
+  if (notifyFunc ==
       (_func___cdecl_void_scr_string_t_scr_string_t_float_ushort_XAnimParts_ptr_void_ptr_XAnimNotifyHandle_ptr
        *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xaaf,
                        ASSERT_TYPE_ASSERT,"(notifyFunc)","%s");
   }
-  local_58[0].oldTime = param_2;
-  local_58[0].currentAnimTime = param_3;
+  local_58[0].oldTime = oldTime;
+  local_58[0].currentAnimTime = currentTime;
   local_58[0].oldCycleCount = 0;
   local_58[0].goalTime = 0.0;
-  local_58[0].cycleCount = param_4;
+  local_58[0].cycleCount = cycleCount;
   local_58[0].goalWeight = 0.0;
   local_58[0].weight = 0.0;
   local_58[0].rate = 0.0;
@@ -4898,12 +4908,14 @@ XAnimProcessNotifyFromParts
   local_58[0].curveID = DEFAULT;
   local_58[0].flags = '\0';
   local_58[0]._38_2_ = 0;
-  if (param_2 == 1.0) {
-    fVar1 = XAnimGetNotifyFracLeaf(local_58,local_58,1.0,param_7);
-    (*param_9)(param_5,g_endNotetrackName,fVar1,param_6,(XAnimParts *)0x0,param_8,param_10);
+  if (oldTime == 1.0) {
+    fVar1 = XAnimGetNotifyFracLeaf(local_58,local_58,1.0,dtime);
+    (*notifyFunc)(notifyName,g_endNotetrackName,fVar1,notifyType,(XAnimParts *)0x0,customData,
+                  inOutNotifyHead);
   }
   else {
-    XAnimProcessNotify(param_1,local_58,param_5,param_6,param_7,param_8,param_9,param_10);
+    XAnimProcessNotify(parts,local_58,notifyName,notifyType,dtime,customData,notifyFunc,
+                       inOutNotifyHead);
   }
   return;
 }
@@ -4932,59 +4944,58 @@ XAnimProcessNotifyFromParts
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimUpdateInfoSync(DObj *param_1,ushort param_2,bool param_3,XAnimState *param_4,float param_5,
-                   XAnimNotifyHandle *param_6)
+XAnimUpdateInfoSync(DObj *obj,ushort infoIndex,bool bNotify,XAnimState *syncState,float dtime,
+                   XAnimNotifyHandle *inOutNotifyHead)
 
 {
   ushort uVar1;
-  ushort uVar2;
-  bool bVar3;
-  XAnimInfo *pXVar4;
-  uint uVar5;
-  float fVar6;
+  ushort infoIndex_00;
+  bool bVar2;
+  XAnimInfo *pXVar3;
+  uint uVar4;
+  float fVar5;
   
-  fVar6 = 0.0;
-  if (param_5 <= 0.0) {
+  fVar5 = 0.0;
+  if (dtime <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xac7,
                        ASSERT_TYPE_ASSERT,"(dtime > 0)","%s");
   }
-  pXVar4 = GetNonRootAnimInfo(param_2);
-  if (fVar6 == (pXVar4->state).weight) {
-    XAnimCheckFreeInfo(param_1->tree,param_2,0,param_1);
+  pXVar3 = GetNonRootAnimInfo(infoIndex);
+  if (fVar5 == (pXVar3->state).weight) {
+    XAnimCheckFreeInfo(obj->tree,infoIndex,0,obj);
   }
   else {
-    if (fVar6 == (pXVar4->state).goalWeight) {
-      param_3 = false;
+    if (fVar5 == (pXVar3->state).goalWeight) {
+      bNotify = false;
     }
-    if (pXVar4->inuse == false) {
+    if (pXVar3->inuse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xad5,
                          ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
     }
-    if ((param_4->oldTime != (pXVar4->state).oldTime) ||
-       ((pXVar4->state).oldCycleCount != param_4->oldCycleCount)) {
-      (pXVar4->state).currentAnimTime = param_4->oldTime;
-      (pXVar4->state).cycleCount = param_4->oldCycleCount;
-      (pXVar4->state).oldTime = param_4->oldTime;
-      (pXVar4->state).oldCycleCount = param_4->oldCycleCount;
-      pXVar4->notifyIndex = -1;
+    if ((syncState->oldTime != (pXVar3->state).oldTime) ||
+       ((pXVar3->state).oldCycleCount != syncState->oldCycleCount)) {
+      (pXVar3->state).currentAnimTime = syncState->oldTime;
+      (pXVar3->state).cycleCount = syncState->oldCycleCount;
+      (pXVar3->state).oldTime = syncState->oldTime;
+      (pXVar3->state).oldCycleCount = syncState->oldCycleCount;
+      pXVar3->notifyIndex = -1;
     }
-    if ((param_3 != false) &&
-       ((param_1->tree == (XAnimTree *)0x0 || (param_1->tree->owner == SERVER)))) {
-      XAnimProcessServerNotify(param_1,pXVar4,param_4->currentAnimTime);
+    if ((bNotify != false) && ((obj->tree == (XAnimTree *)0x0 || (obj->tree->owner == SERVER)))) {
+      XAnimProcessServerNotify(obj,pXVar3,syncState->currentAnimTime);
     }
-    (pXVar4->state).currentAnimTime = param_4->currentAnimTime;
-    (pXVar4->state).cycleCount = param_4->cycleCount;
-    pXVar4->notifyIndex = -1;
-    if ((param_3 != false) && (bVar3 = DObjHasClientFlag(param_1), bVar3)) {
-      XAnimProcessClientNotify(param_1,pXVar4,param_5,param_6);
+    (pXVar3->state).currentAnimTime = syncState->currentAnimTime;
+    (pXVar3->state).cycleCount = syncState->cycleCount;
+    pXVar3->notifyIndex = -1;
+    if ((bNotify != false) && (bVar2 = DObjHasClientFlag(obj), bVar2)) {
+      XAnimProcessClientNotify(obj,pXVar3,dtime,inOutNotifyHead);
     }
-    uVar2 = pXVar4->children;
-    while (uVar2 != 0) {
-      if ((short)uVar2 < 0) {
-        uVar5 = (uVar2 & 0xffff7fff) << 5;
-        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar5) {
+    infoIndex_00 = pXVar3->children;
+    while (infoIndex_00 != 0) {
+      if ((short)infoIndex_00 < 0) {
+        uVar4 = (infoIndex_00 & 0xffff7fff) << 5;
+        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                              ASSERT_TYPE_ASSERT,
@@ -4992,10 +5003,10 @@ XAnimUpdateInfoSync(DObj *param_1,ushort param_2,bool param_3,XAnimState *param_
                              "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                             );
         }
-        pXVar4 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar5);
+        pXVar3 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar4);
       }
       else {
-        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar2) {
+        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                              ASSERT_TYPE_ASSERT,
@@ -5004,11 +5015,11 @@ XAnimUpdateInfoSync(DObj *param_1,ushort param_2,bool param_3,XAnimState *param_
                              "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                             );
         }
-        pXVar4 = g_xanimMemoryGlobals.infoPool + uVar2;
+        pXVar3 = g_xanimMemoryGlobals.infoPool + infoIndex_00;
       }
-      uVar1 = pXVar4->next;
-      XAnimUpdateInfoSync(param_1,uVar2,param_3,param_4,param_5,param_6);
-      uVar2 = uVar1;
+      uVar1 = pXVar3->next;
+      XAnimUpdateInfoSync(obj,infoIndex_00,bNotify,syncState,dtime,inOutNotifyHead);
+      infoIndex_00 = uVar1;
     }
   }
   return;
@@ -5035,82 +5046,82 @@ XAnimUpdateInfoSync(DObj *param_1,ushort param_2,bool param_3,XAnimState *param_
 
 void __cdecl
 XAnimUpdateTimeAndNotetrackLeaf
-          (DObj *param_1,XAnimParts *param_2,ushort param_3,float param_4,bool param_5,
-          XAnimNotifyHandle *param_6)
+          (DObj *obj,XAnimParts *parts,ushort infoIndex,float dtime,bool bNotify,
+          XAnimNotifyHandle *inOutNotifyHead)
 
 {
   bool bVar1;
-  XAnimInfo *pXVar2;
-  int iVar3;
-  ushort uVar4;
-  float fVar5;
-  undefined1 auVar6 [16];
+  XAnimInfo *info;
+  int line;
+  ushort uVar2;
+  float fVar3;
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [64];
+  float fVar6;
   undefined1 auVar7 [64];
   float fVar8;
-  undefined1 auVar9 [64];
-  float fVar10;
-  undefined1 auVar11 [16];
-  float fVar13;
-  undefined1 auVar12 [64];
+  undefined1 auVar9 [16];
+  float fVar11;
+  undefined1 auVar10 [64];
   
-  if (param_2 == (XAnimParts *)0x0) {
+  if (parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb05,
                        ASSERT_TYPE_ASSERT,"(parts)","%s");
   }
-  pXVar2 = XAnimGetAnimInfo(param_3);
-  auVar11._0_12_ = ZEXT812(0);
-  auVar11._12_4_ = 0;
-  auVar12 = ZEXT1664(auVar11);
-  if ((pXVar2->state).oldTime < 0.0) {
+  info = XAnimGetAnimInfo(infoIndex);
+  auVar9._0_12_ = ZEXT812(0);
+  auVar9._12_4_ = 0;
+  auVar10 = ZEXT1664(auVar9);
+  if ((info->state).oldTime < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb0a,
                        ASSERT_TYPE_ASSERT,"(state->oldTime >= 0)","%s");
   }
-  fVar13 = param_4 * param_2->frequency * (pXVar2->state).rate;
-  if (pXVar2 == (XAnimInfo *)0x0) {
+  fVar11 = dtime * parts->frequency * (info->state).rate;
+  if (info == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x28d,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if (((pXVar2->state).flags & 0x10) != 0) {
-    if ((pXVar2->state).currentAnimTime < 0.0) {
-      XAnimGetAnimDebugName(param_1->tree->anims,(uint)pXVar2->animIndex);
+  if (((info->state).flags & 0x10) != 0) {
+    if ((info->state).currentAnimTime < 0.0) {
+      XAnimGetAnimDebugName(obj->tree->anims,(uint)info->animIndex);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb10,
                          ASSERT_TYPE_ASSERT,"(0.0f <= state->currentAnimTime)",
                          "%s\n\tXAnimUpdateTimeAndNotetrackLeaf \'%s\': state->currentAnimTime (%.2f) must be non-negative."
                         );
     }
-    if ((pXVar2->state).rate != 0.0) {
-      XAnimGetAnimDebugName(param_1->tree->anims,(uint)pXVar2->animIndex);
+    if ((info->state).rate != 0.0) {
+      XAnimGetAnimDebugName(obj->tree->anims,(uint)info->animIndex);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb11,
                          ASSERT_TYPE_ASSERT,"(state->rate == 0.0f)",
                          "%s\n\tXAnimUpdateTimeAndNotetrackLeaf \'%s\': state->rate (%.2f) must be 0.0f if XANIMSTATE_SCRUBBED_NOTETRACKS is set."
                         );
     }
-    if ((param_2->flags & 1) != 0) {
-      XAnimGetAnimDebugName(param_1->tree->anims,(uint)pXVar2->animIndex);
+    if ((parts->flags & 1) != 0) {
+      XAnimGetAnimDebugName(obj->tree->anims,(uint)info->animIndex);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb12,
                          ASSERT_TYPE_ASSERT,"((parts->flags & ANIM_LOOP) == 0)",
                          "%s\n\tXAnimUpdateTimeAndNotetrackLeaf \'%s\': (parts->flags & ANIM_LOOP) must be false if XANIMSTATE_SCRUBBED_NOTETRACKS is set."
                         );
     }
-    fVar13 = (pXVar2->state).currentAnimTime - (pXVar2->state).oldTime;
+    fVar11 = (info->state).currentAnimTime - (info->state).oldTime;
   }
-  if (fVar13 != 0.0) {
-    if (32767.0 <= ABS(fVar13)) {
+  if (fVar11 != 0.0) {
+    if (32767.0 <= ABS(fVar11)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb19,
                          ASSERT_TYPE_ASSERT,"( ( I_fabs( dtime ) < 32767.0f ) )","( dtime ) = %g");
     }
-    fVar5 = fVar13 + (pXVar2->state).oldTime;
-    auVar7 = ZEXT464((uint)fVar5);
-    uVar4 = (pXVar2->state).cycleCount;
-    if ((fVar5 < 0.0) && ((pXVar2->notifyName != 0 || (pXVar2->notifyType != 0)))) {
-      SL_ConvertToString(pXVar2->notifyName);
+    fVar3 = fVar11 + (info->state).oldTime;
+    auVar5 = ZEXT464((uint)fVar3);
+    uVar2 = (info->state).cycleCount;
+    if ((fVar3 < 0.0) && ((info->notifyName != 0 || (info->notifyType != 0)))) {
+      SL_ConvertToString(info->notifyName);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb1e,
                          ASSERT_TYPE_ASSERT,
@@ -5119,63 +5130,62 @@ XAnimUpdateTimeAndNotetrackLeaf
                          "%s\n\tAnimation %s playing backwards with active notetrack %s and notifyType %d"
                         );
     }
-    auVar9 = ZEXT464(0x3f800000);
-    if (fVar13 < 0.0) {
-      if (fVar5 < 0.0) {
-        if ((param_2->flags & 1) == 0) {
-          auVar7 = ZEXT864(0);
+    auVar7 = ZEXT464(0x3f800000);
+    if (fVar11 < 0.0) {
+      if (fVar3 < 0.0) {
+        if ((parts->flags & 1) == 0) {
+          auVar5 = ZEXT864(0);
         }
         else {
           do {
-            auVar6 = auVar7._0_16_;
-            uVar4 = uVar4 - 1;
-            fVar5 = auVar7._0_4_;
-            auVar7 = ZEXT464((uint)(fVar5 + 1.0));
-          } while (fVar5 <= -1.0);
-          auVar11 = vcmpss_avx(auVar6,auVar11,0);
-          auVar11 = vblendvps_avx(ZEXT416((uint)(fVar5 + 1.0)),
-                                  ZEXT416((uint)(fVar5 + 1.1920929e-07)),auVar11);
-          auVar7 = ZEXT1664(auVar11);
-          if (1.0 <= auVar11._0_4_) {
+            auVar4 = auVar5._0_16_;
+            uVar2 = uVar2 - 1;
+            fVar3 = auVar5._0_4_;
+            auVar5 = ZEXT464((uint)(fVar3 + 1.0));
+          } while (fVar3 <= -1.0);
+          auVar9 = vcmpss_avx(auVar4,auVar9,0);
+          auVar9 = vblendvps_avx(ZEXT416((uint)(fVar3 + 1.0)),ZEXT416((uint)(fVar3 + 1.1920929e-07))
+                                 ,auVar9);
+          auVar5 = ZEXT1664(auVar9);
+          if (1.0 <= auVar9._0_4_) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb48,
                                ASSERT_TYPE_ASSERT,"( ( time < 1.f ) )","( time ) = %g");
           }
-          if (auVar11._0_4_ < 0.0) {
-            iVar3 = 0xb49;
+          if (auVar9._0_4_ < 0.0) {
+            line = 0xb49;
             goto LAB_14195419a;
           }
         }
       }
     }
-    else if (1.0 <= fVar5) {
-      if ((param_2->flags & 1) == 0) {
-        auVar11 = vcmpss_avx(SUB6416(ZEXT464(0x3f7ffffe),0),ZEXT416((uint)(pXVar2->state).oldTime),2
-                            );
-        auVar11 = vblendvps_avx(SUB6416(ZEXT464(0x3f7ffffe),0),auVar9._0_16_,auVar11);
-        auVar7 = ZEXT1664(auVar11);
+    else if (1.0 <= fVar3) {
+      if ((parts->flags & 1) == 0) {
+        auVar9 = vcmpss_avx(SUB6416(ZEXT464(0x3f7ffffe),0),ZEXT416((uint)(info->state).oldTime),2);
+        auVar9 = vblendvps_avx(SUB6416(ZEXT464(0x3f7ffffe),0),auVar7._0_16_,auVar9);
+        auVar5 = ZEXT1664(auVar9);
       }
       else {
         do {
-          fVar5 = auVar7._0_4_ + -1.0;
-          auVar7 = ZEXT464((uint)fVar5);
-          uVar4 = uVar4 + 1;
-        } while (1.0 <= fVar5);
-        if (fVar5 < 0.0) {
-          iVar3 = 0xb31;
+          fVar3 = auVar5._0_4_ + -1.0;
+          auVar5 = ZEXT464((uint)fVar3);
+          uVar2 = uVar2 + 1;
+        } while (1.0 <= fVar3);
+        if (fVar3 < 0.0) {
+          line = 0xb31;
 LAB_14195419a:
                     /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",iVar3,
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",line,
                              ASSERT_TYPE_ASSERT,"( ( !(time < 0.f) ) )","( time ) = %g");
         }
       }
     }
-    fVar5 = auVar7._0_4_;
-    if ((param_2->flags & 1) == 0) {
-      bVar1 = fVar5 <= 1.0;
+    fVar3 = auVar5._0_4_;
+    if ((parts->flags & 1) == 0) {
+      bVar1 = fVar3 <= 1.0;
     }
     else {
-      bVar1 = fVar5 < 1.0;
+      bVar1 = fVar3 < 1.0;
     }
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -5184,40 +5194,40 @@ LAB_14195419a:
                          "((parts->flags & ANIM_LOOP) ? (time < 1.f) : (time <= 1.f))",
                          "%s\n\ttime: %f, loop: %d");
     }
-    if (((pXVar2->notifyName == 0) && (pXVar2->notifyType == 0)) ||
-       ((pXVar2->state).currentAnimTime - fVar5 <=
-        (float)(int)(short)(uVar4 - (pXVar2->state).cycleCount))) {
-      if ((param_5) && ((param_1->tree == (XAnimTree *)0x0 || (param_1->tree->owner == SERVER)))) {
-        XAnimProcessServerNotify(param_1,pXVar2,fVar5);
-        fVar5 = auVar7._0_4_;
+    if (((info->notifyName == 0) && (info->notifyType == 0)) ||
+       ((info->state).currentAnimTime - fVar3 <=
+        (float)(int)(short)(uVar2 - (info->state).cycleCount))) {
+      if ((bNotify) && ((obj->tree == (XAnimTree *)0x0 || (obj->tree->owner == SERVER)))) {
+        XAnimProcessServerNotify(obj,info,fVar3);
+        fVar3 = auVar5._0_4_;
       }
-      fVar8 = auVar9._0_4_;
-      fVar10 = auVar12._0_4_;
-      (pXVar2->state).currentAnimTime = fVar5;
-      (pXVar2->state).cycleCount = uVar4;
-      pXVar2->notifyIndex = -1;
-      if (param_5) {
-        bVar1 = DObjHasClientFlag(param_1);
-        fVar8 = auVar9._0_4_;
-        fVar10 = auVar12._0_4_;
+      fVar6 = auVar7._0_4_;
+      fVar8 = auVar10._0_4_;
+      (info->state).currentAnimTime = fVar3;
+      (info->state).cycleCount = uVar2;
+      info->notifyIndex = -1;
+      if (bNotify) {
+        bVar1 = DObjHasClientFlag(obj);
+        fVar6 = auVar7._0_4_;
+        fVar8 = auVar10._0_4_;
         if (bVar1) {
-          XAnimProcessClientNotify(param_1,pXVar2,fVar13,param_6);
-          fVar8 = auVar9._0_4_;
-          fVar10 = auVar12._0_4_;
+          XAnimProcessClientNotify(obj,info,fVar11,inOutNotifyHead);
+          fVar6 = auVar7._0_4_;
+          fVar8 = auVar10._0_4_;
         }
       }
-      if ((pXVar2->state).currentAnimTime < fVar10) {
+      if ((info->state).currentAnimTime < fVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb62,
                            ASSERT_TYPE_ASSERT,"( ( state->currentAnimTime >= 0 ) )",
                            "( state->currentAnimTime ) = %g");
       }
-      fVar13 = (pXVar2->state).currentAnimTime;
-      if ((param_2->flags & 1) == 0) {
-        bVar1 = fVar13 <= fVar8;
+      fVar11 = (info->state).currentAnimTime;
+      if ((parts->flags & 1) == 0) {
+        bVar1 = fVar11 <= fVar6;
       }
       else {
-        bVar1 = fVar13 < fVar8;
+        bVar1 = fVar11 < fVar6;
       }
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -5256,142 +5266,143 @@ LAB_14195419a:
 
 void __cdecl
 XAnimUpdateTimeAndNotetrackSyncSubTree
-          (DObj *param_1,ushort param_2,float param_3,bool param_4,XAnimNotifyHandle *param_5)
+          (DObj *obj,ushort infoIndex,float dtime,bool bNotify,XAnimNotifyHandle *inOutNotifyHead)
 
 {
-  XAnimState *pXVar1;
-  ushort uVar2;
-  undefined1 auVar3 [16];
-  bool bVar4;
-  XAnimInfo *pXVar5;
+  XAnimState *syncState;
+  ushort uVar1;
+  undefined1 auVar2 [16];
+  bool bVar3;
+  XAnimInfo *pXVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  ushort uVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
-  undefined1 auVar12 [64];
-  float fVar13;
+  ushort uVar7;
+  float fVar8;
+  undefined1 auVar9 [64];
+  float fVar10;
+  undefined1 auVar11 [64];
+  float fVar12;
   
-  pXVar5 = XAnimGetAnimInfo(param_2);
-  pXVar1 = &pXVar5->state;
-  if ((*(byte *)&pXVar5->field12_0x20 & 4) == 0) {
+  pXVar4 = XAnimGetAnimInfo(infoIndex);
+  syncState = &pXVar4->state;
+  if ((*(byte *)&pXVar4->field12_0x20 & 4) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb72,
                        ASSERT_TYPE_ASSERT,"(info->animParent.flags & XANIM_SYNC_ROOT)","%s");
   }
-  fVar9 = (pXVar5->state).oldTime;
-  auVar12 = ZEXT464(0x3f800000);
-  fVar13 = 0.0;
-  if ((fVar9 < 0.0) || (1.0 < fVar9)) {
+  fVar8 = (pXVar4->state).oldTime;
+  auVar11 = ZEXT464(0x3f800000);
+  fVar12 = 0.0;
+  if ((fVar8 < 0.0) || (1.0 < fVar8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb74,
                        ASSERT_TYPE_ASSERT,
                        "( 0.0f ) <= ( state->oldTime ) && ( state->oldTime ) <= ( 1.0f )",
                        "state->oldTime not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if (32767.0 <= ABS(param_3)) {
+  if (32767.0 <= ABS(dtime)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb76,
                        ASSERT_TYPE_ASSERT,"( ( I_fabs( dtime ) < 32767.0f ) )","( dtime ) = %g");
   }
-  fVar9 = param_3 + (pXVar5->state).oldTime;
-  auVar10 = ZEXT464((uint)fVar9);
-  uVar8 = (pXVar5->state).oldCycleCount;
-  if (fVar9 < 0.0) {
+  fVar8 = dtime + (pXVar4->state).oldTime;
+  auVar9 = ZEXT464((uint)fVar8);
+  uVar7 = (pXVar4->state).oldCycleCount;
+  if (fVar8 < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb7b,
                        ASSERT_TYPE_ASSERT,"( ( !(time < 0.f) ) )","( time ) = %g");
   }
-  if (1.0 <= fVar9) {
-    uVar7 = (pXVar5->field12_0x20).animParent.flags;
-    uVar6 = uVar7 & 1;
-    if ((uVar7 & 2) == 0) {
-      if (uVar6 == 0) {
+  if (1.0 <= fVar8) {
+    uVar6 = (pXVar4->field12_0x20).animParent.flags;
+    uVar5 = uVar6 & 1;
+    if ((uVar6 & 2) == 0) {
+      if (uVar5 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb86,
                            ASSERT_TYPE_ASSERT,"(info->animParent.flags & XANIM_LOOP_SYNC_TIME)","%s"
                           );
       }
       do {
-        fVar9 = auVar10._0_4_ + -1.0;
-        auVar10 = ZEXT464((uint)fVar9);
-        uVar8 = uVar8 + 1;
-      } while (1.0 <= fVar9);
-      if (fVar9 < 0.0) {
+        fVar8 = auVar9._0_4_ + -1.0;
+        auVar9 = ZEXT464((uint)fVar8);
+        uVar7 = uVar7 + 1;
+      } while (1.0 <= fVar8);
+      if (fVar8 < 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb8e,
                            ASSERT_TYPE_ASSERT,"( ( !(time < 0.f) ) )","( time ) = %g");
       }
     }
     else {
-      if (uVar6 != 0) {
+      if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb81,
                            ASSERT_TYPE_ASSERT,"(!(info->animParent.flags & XANIM_LOOP_SYNC_TIME))",
                            "%s");
       }
-      auVar3 = vcmpss_avx(SUB6416(ZEXT464(0x3f7ffffe),0),ZEXT416((uint)(pXVar5->state).oldTime),2);
-      auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x3f7ffffe),0),auVar12._0_16_,auVar3);
-      auVar10 = ZEXT1664(auVar3);
+      auVar2 = vcmpss_avx(SUB6416(ZEXT464(0x3f7ffffe),0),ZEXT416((uint)(pXVar4->state).oldTime),2);
+      auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x3f7ffffe),0),auVar11._0_16_,auVar2);
+      auVar9 = ZEXT1664(auVar2);
     }
   }
-  fVar9 = auVar10._0_4_;
-  if (((pXVar5->field12_0x20).animParent.flags & 1) == 0) {
-    bVar4 = fVar9 <= 1.0;
+  fVar8 = auVar9._0_4_;
+  if (((pXVar4->field12_0x20).animParent.flags & 1) == 0) {
+    bVar3 = fVar8 <= 1.0;
   }
   else {
-    bVar4 = fVar9 < 1.0;
+    bVar3 = fVar8 < 1.0;
   }
-  if (!bVar4) {
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xb92,
                        ASSERT_TYPE_ASSERT,
                        "(info->animParent.flags & XANIM_LOOP_SYNC_TIME ? (time < 1.f) : (time <= 1.f))"
                        ,"%s\n\ttime: %f, info->animParent.flags & XANIM_LOOP_SYNC_TIME: %d");
   }
-  if (((pXVar5->notifyName == 0) && (pXVar5->notifyType == 0)) ||
-     (pXVar1->currentAnimTime - fVar9 <= (float)(int)(short)(uVar8 - (pXVar5->state).cycleCount))) {
-    if ((param_4) && ((param_1->tree == (XAnimTree *)0x0 || (param_1->tree->owner == SERVER)))) {
-      XAnimProcessServerNotify(param_1,pXVar5,fVar9);
-      fVar9 = auVar10._0_4_;
+  if (((pXVar4->notifyName == 0) && (pXVar4->notifyType == 0)) ||
+     (syncState->currentAnimTime - fVar8 <= (float)(int)(short)(uVar7 - (pXVar4->state).cycleCount))
+     ) {
+    if ((bNotify) && ((obj->tree == (XAnimTree *)0x0 || (obj->tree->owner == SERVER)))) {
+      XAnimProcessServerNotify(obj,pXVar4,fVar8);
+      fVar8 = auVar9._0_4_;
     }
-    fVar11 = auVar12._0_4_;
-    (pXVar5->state).cycleCount = uVar8;
-    pXVar1->currentAnimTime = fVar9;
-    pXVar5->notifyIndex = -1;
-    if (param_4) {
-      bVar4 = DObjHasClientFlag(param_1);
-      fVar11 = auVar12._0_4_;
-      if (bVar4) {
-        XAnimProcessClientNotify(param_1,pXVar5,param_3,param_5);
-        fVar11 = auVar12._0_4_;
+    fVar10 = auVar11._0_4_;
+    (pXVar4->state).cycleCount = uVar7;
+    syncState->currentAnimTime = fVar8;
+    pXVar4->notifyIndex = -1;
+    if (bNotify) {
+      bVar3 = DObjHasClientFlag(obj);
+      fVar10 = auVar11._0_4_;
+      if (bVar3) {
+        XAnimProcessClientNotify(obj,pXVar4,dtime,inOutNotifyHead);
+        fVar10 = auVar11._0_4_;
       }
     }
-    if (pXVar1->currentAnimTime < fVar13) {
+    if (syncState->currentAnimTime < fVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xba6,
                          ASSERT_TYPE_ASSERT,"( ( state->currentAnimTime >= 0 ) )",
                          "( state->currentAnimTime ) = %g");
     }
-    if (((pXVar5->field12_0x20).animParent.flags & 1) == 0) {
-      bVar4 = pXVar1->currentAnimTime <= fVar11;
+    if (((pXVar4->field12_0x20).animParent.flags & 1) == 0) {
+      bVar3 = syncState->currentAnimTime <= fVar10;
     }
     else {
-      bVar4 = pXVar1->currentAnimTime < fVar11;
+      bVar3 = syncState->currentAnimTime < fVar10;
     }
-    if (!bVar4) {
+    if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xba7,
                          ASSERT_TYPE_ASSERT,
                          "(info->animParent.flags & XANIM_LOOP_SYNC_TIME ? (state->currentAnimTime < 1.f) : (state->currentAnimTime <= 1.f))"
                          ,"%s\n\ttime: %f, info->animParent.flags & XANIM_LOOP_SYNC_TIME: %d");
     }
-    uVar8 = pXVar5->children;
-    while (uVar8 != 0) {
-      if ((short)uVar8 < 0) {
-        uVar7 = (uVar8 & 0xffff7fff) << 5;
-        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar7) {
+    uVar7 = pXVar4->children;
+    while (uVar7 != 0) {
+      if ((short)uVar7 < 0) {
+        uVar6 = (uVar7 & 0xffff7fff) << 5;
+        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                              ASSERT_TYPE_ASSERT,
@@ -5399,10 +5410,10 @@ XAnimUpdateTimeAndNotetrackSyncSubTree
                              "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                             );
         }
-        pXVar5 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar7);
+        pXVar4 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar6);
       }
       else {
-        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar8) {
+        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                              ASSERT_TYPE_ASSERT,
@@ -5411,11 +5422,11 @@ XAnimUpdateTimeAndNotetrackSyncSubTree
                              "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                             );
         }
-        pXVar5 = g_xanimMemoryGlobals.infoPool + uVar8;
+        pXVar4 = g_xanimMemoryGlobals.infoPool + uVar7;
       }
-      uVar2 = pXVar5->next;
-      XAnimUpdateInfoSync(param_1,uVar8,param_4,pXVar1,param_3,param_5);
-      uVar8 = uVar2;
+      uVar1 = pXVar4->next;
+      XAnimUpdateInfoSync(obj,uVar7,bNotify,syncState,dtime,inOutNotifyHead);
+      uVar7 = uVar1;
     }
   }
   return;
@@ -5442,52 +5453,52 @@ XAnimUpdateTimeAndNotetrackSyncSubTree
 
 void __cdecl
 XAnimUpdateTimeAndNotetrackInternal
-          (DObj *param_1,ushort param_2,float param_3,bool param_4,XAnimSyncGroupCalcData *param_5,
-          XAnimNotifyHandle *param_6)
+          (DObj *obj,ushort infoIndex,float dtime,bool bNotify,
+          XAnimSyncGroupCalcData *syncGroupCalcData,XAnimNotifyHandle *inOutNotifyHead)
 
 {
   XAnimSyncGroupID XVar1;
   ushort uVar2;
   ushort uVar3;
   uint uVar4;
-  XAnimTree *pXVar5;
+  XAnimTree *tree;
+  XAnimInfo *pXVar5;
   XAnimInfo *pXVar6;
-  XAnimInfo *pXVar7;
+  float fVar7;
   float fVar8;
-  float fVar9;
   
-  if (param_5 == (XAnimSyncGroupCalcData *)0x0) {
+  if (syncGroupCalcData == (XAnimSyncGroupCalcData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xbb9,
                        ASSERT_TYPE_ASSERT,"(syncGroupCalcData)","%s");
   }
-  pXVar5 = param_1->tree;
-  if (pXVar5 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xbbc,
                        ASSERT_TYPE_ASSERT,"( tree )","%s");
   }
-  fVar9 = 0.0;
-  if (param_3 < 0.0) {
+  fVar8 = 0.0;
+  if (dtime < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xbbe,
                        ASSERT_TYPE_ASSERT,"( ( dtime >= 0 ) )","%s\n\t( dtime ) = %g");
   }
-  pXVar6 = XAnimGetAnimInfo(param_2);
-  if (pXVar6->inuse == false) {
+  pXVar5 = XAnimGetAnimInfo(infoIndex);
+  if (pXVar5->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xbc1,
                        ASSERT_TYPE_ASSERT,"( info->inuse )","%s");
   }
-  if (fVar9 == (pXVar6->state).weight) {
-    XAnimCheckFreeInfo(param_1->tree,param_2,0,param_1);
+  if (fVar8 == (pXVar5->state).weight) {
+    XAnimCheckFreeInfo(obj->tree,infoIndex,0,obj);
   }
   else {
-    if (fVar9 == (pXVar6->state).goalWeight) {
-      param_4 = false;
+    if (fVar8 == (pXVar5->state).goalWeight) {
+      bNotify = false;
     }
-    if (pXVar6->animToModel == (XAnimToXModel *)0x0) {
-      uVar4 = (pXVar6->field12_0x20).animParent.flags;
+    if (pXVar5->animToModel == (XAnimToXModel *)0x0) {
+      uVar4 = (pXVar5->field12_0x20).animParent.flags;
       if ((uVar4 & 3) == 0) {
         if ((uVar4 & 4) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -5495,35 +5506,36 @@ XAnimUpdateTimeAndNotetrackInternal
                              ASSERT_TYPE_ASSERT,"(!(info->animParent.flags & XANIM_SYNC_ROOT))","%s"
                             );
         }
-        if (((param_1->entnum != 0) && (pXVar5->owner == SERVER)) && (pXVar6->notifyName != 0)) {
+        if (((obj->entnum != 0) && (tree->owner == SERVER)) && (pXVar5->notifyName != 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xc06,
                              ASSERT_TYPE_ASSERT,
                              "(!obj->entnum || !(tree->owner == XAnimOwner::SERVER && (info->notifyName != ( static_cast< scr_string_t >( 0 ) )) ))"
                              ,"%s");
         }
-        fVar8 = param_3 * (pXVar6->state).rate;
-        if (fVar8 != fVar9) {
-          uVar2 = pXVar6->children;
+        fVar7 = dtime * (pXVar5->state).rate;
+        if (fVar7 != fVar8) {
+          uVar2 = pXVar5->children;
           while (uVar2 != 0) {
-            pXVar6 = XAnimGetAnimInfo(uVar2);
-            uVar3 = pXVar6->next;
-            XAnimUpdateTimeAndNotetrackInternal(param_1,uVar2,fVar8,param_4,param_5,param_6);
+            pXVar5 = XAnimGetAnimInfo(uVar2);
+            uVar3 = pXVar5->next;
+            XAnimUpdateTimeAndNotetrackInternal
+                      (obj,uVar2,fVar7,bNotify,syncGroupCalcData,inOutNotifyHead);
             uVar2 = uVar3;
           }
           return;
         }
       }
       else {
-        XVar1 = (pXVar6->field12_0x20).animParent.syncGroup;
+        XVar1 = (pXVar5->field12_0x20).animParent.syncGroup;
         if (XVar1 == COUNT) {
-          fVar8 = XAnimGetAverageRateFrequency(pXVar5,param_2);
-          fVar8 = param_3 * fVar8 * (pXVar6->state).rate;
-          if (fVar8 == fVar9) {
-            XAnimCheckFreeInfo(param_1->tree,param_2,1,param_1);
+          fVar7 = XAnimGetAverageRateFrequency(tree,infoIndex);
+          fVar7 = dtime * fVar7 * (pXVar5->state).rate;
+          if (fVar7 == fVar8) {
+            XAnimCheckFreeInfo(obj->tree,infoIndex,1,obj);
             return;
           }
-          XAnimUpdateTimeAndNotetrackSyncSubTree(param_1,param_2,fVar8,param_4,param_6);
+          XAnimUpdateTimeAndNotetrackSyncSubTree(obj,infoIndex,fVar7,bNotify,inOutNotifyHead);
           return;
         }
         if (GROUP3 < XVar1) {
@@ -5532,27 +5544,27 @@ XAnimUpdateTimeAndNotetrackInternal
                              ASSERT_TYPE_ASSERT,
                              "(info->animParent.syncGroup < XAnimSyncGroupID::COUNT)","%s");
         }
-        XVar1 = (pXVar6->field12_0x20).animParent.syncGroup;
-        uVar2 = param_5->syncGroupInfo[XVar1].leadInfoIndex;
-        if (param_2 == uVar2) {
+        XVar1 = (pXVar5->field12_0x20).animParent.syncGroup;
+        uVar2 = syncGroupCalcData->syncGroupInfo[XVar1].leadInfoIndex;
+        if (infoIndex == uVar2) {
           return;
         }
-        fVar8 = param_3 * param_5->syncGroupInfo[XVar1].frequency;
-        if (fVar8 != fVar9) {
+        fVar7 = dtime * syncGroupCalcData->syncGroupInfo[XVar1].frequency;
+        if (fVar7 != fVar8) {
           if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xbeb,
                                ASSERT_TYPE_ASSERT,"(leadInfoIndex)","%s");
           }
-          pXVar7 = XAnimGetAnimInfo(uVar2);
-          if (pXVar7 != (XAnimInfo *)0x0) {
-            if ((((pXVar7->field12_0x20).animParent.flags ^ (pXVar6->field12_0x20).animParent.flags)
+          pXVar6 = XAnimGetAnimInfo(uVar2);
+          if (pXVar6 != (XAnimInfo *)0x0) {
+            if ((((pXVar6->field12_0x20).animParent.flags ^ (pXVar5->field12_0x20).animParent.flags)
                 & 1) == 0) {
-              XAnimUpdateInfoSync(param_1,param_2,param_4,&pXVar7->state,fVar8,param_6);
+              XAnimUpdateInfoSync(obj,infoIndex,bNotify,&pXVar6->state,fVar7,inOutNotifyHead);
               return;
             }
-            XAnimGetAnimDebugName(pXVar5->anims,(uint)pXVar7->animIndex);
-            XAnimGetAnimDebugName(pXVar5->anims,(uint)pXVar6->animIndex);
+            XAnimGetAnimDebugName(tree->anims,(uint)pXVar6->animIndex);
+            XAnimGetAnimDebugName(tree->anims,(uint)pXVar5->animIndex);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xbf1,
                                ASSERT_TYPE_ASSERT,
@@ -5566,11 +5578,11 @@ XAnimUpdateTimeAndNotetrackInternal
                              ASSERT_TYPE_ASSERT,"(leadInfo)","%s");
         }
       }
-      XAnimCheckFreeInfo(param_1->tree,param_2,1,param_1);
+      XAnimCheckFreeInfo(obj->tree,infoIndex,1,obj);
     }
     else {
       XAnimUpdateTimeAndNotetrackLeaf
-                (param_1,(pXVar6->field12_0x20).parts,param_2,param_3,param_4,param_6);
+                (obj,(pXVar5->field12_0x20).parts,infoIndex,dtime,bNotify,inOutNotifyHead);
     }
   }
   return;
@@ -5598,7 +5610,7 @@ XAnimUpdateTimeAndNotetrackInternal
 
 void __cdecl
 XAnimUpdateTimeAndNotetrack
-          (DObj *param_1,ushort param_2,float param_3,bool param_4,XAnimNotifyHandle *param_5)
+          (DObj *obj,ushort infoIndex,float dtime,bool bNotify,XAnimNotifyHandle *inOutNotifyHead)
 
 {
   undefined1 auStackY_c8 [32];
@@ -5607,9 +5619,9 @@ XAnimUpdateTimeAndNotetrack
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
   memset(&local_98,0,0x50);
-  XAnimUpdateSyncGroups(param_1,param_3,param_4,&local_98);
-  XAnimUpdateLeadSyncGroupNode(param_1,&local_98,param_5);
-  XAnimUpdateTimeAndNotetrackInternal(param_1,param_2,param_3,param_4,&local_98,param_5);
+  XAnimUpdateSyncGroups(obj,dtime,bNotify,&local_98);
+  XAnimUpdateLeadSyncGroupNode(obj,&local_98,inOutNotifyHead);
+  XAnimUpdateTimeAndNotetrackInternal(obj,infoIndex,dtime,bNotify,&local_98,inOutNotifyHead);
   return;
 }
 
@@ -5618,74 +5630,77 @@ XAnimUpdateTimeAndNotetrack
 
 bool __cdecl
 XAnimValidateNotetrackTimes
-          (XAnimParts *param_1,float param_2,float param_3,float param_4,float param_5,bool param_6)
+          (XAnimParts *parts,float notifyInStartTime,float notifyInEndTime,float notifyOutStartTime,
+          float notifyOutEndTime,bool throwError)
 
 {
-  char *pcVar1;
+  char *fmt;
   
-  if ((param_6) && (param_1 == (XAnimParts *)0x0)) {
+  if ((throwError) && (parts == (XAnimParts *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xc26,
                        ASSERT_TYPE_ASSERT,"(!throwError || (throwError && parts))","%s");
   }
-  if (((param_2 == -1.0) && (param_3 == -1.0)) || ((0.0 <= param_2 && (0.0 <= param_3)))) {
-    if (((param_4 == -1.0) && (param_5 == -1.0)) || ((0.0 <= param_4 && (0.0 <= param_5)))) {
-      if ((param_2 == -1.0) || (param_2 != param_3)) {
-        if ((param_4 == -1.0) || (param_4 != param_5)) {
-          if (((param_2 == -1.0) && (param_3 == -1.0)) || (param_2 < param_3)) {
-            if (((param_4 == -1.0) && (param_5 == -1.0)) || (param_4 < param_5)) {
+  if (((notifyInStartTime == -1.0) && (notifyInEndTime == -1.0)) ||
+     ((0.0 <= notifyInStartTime && (0.0 <= notifyInEndTime)))) {
+    if (((notifyOutStartTime == -1.0) && (notifyOutEndTime == -1.0)) ||
+       ((0.0 <= notifyOutStartTime && (0.0 <= notifyOutEndTime)))) {
+      if ((notifyInStartTime == -1.0) || (notifyInStartTime != notifyInEndTime)) {
+        if ((notifyOutStartTime == -1.0) || (notifyOutStartTime != notifyOutEndTime)) {
+          if (((notifyInStartTime == -1.0) && (notifyInEndTime == -1.0)) ||
+             (notifyInStartTime < notifyInEndTime)) {
+            if (((notifyOutStartTime == -1.0) && (notifyOutEndTime == -1.0)) ||
+               (notifyOutStartTime < notifyOutEndTime)) {
               return true;
             }
-            if (!param_6) {
+            if (!throwError) {
               return false;
             }
-            pcVar1 = 
-            "\x1f(DEV ERROR %u) misordered out_start and out_end notetracks in animation %s.";
+            fmt = "\x1f(DEV ERROR %u) misordered out_start and out_end notetracks in animation %s.";
           }
           else {
-            if (!param_6) {
+            if (!throwError) {
               return false;
             }
-            pcVar1 = "\x1f(DEV ERROR %u) misordered in_start and in_end notetracks in animation %s."
-            ;
+            fmt = "\x1f(DEV ERROR %u) misordered in_start and in_end notetracks in animation %s.";
           }
         }
         else {
-          if (!param_6) {
+          if (!throwError) {
             return false;
           }
-          pcVar1 = 
+          fmt = 
           "\x1f(DEV ERROR %u) out_start_ and out_end notetracks set on same notetrack time for animation %s."
           ;
         }
       }
       else {
-        if (!param_6) {
+        if (!throwError) {
           return false;
         }
-        pcVar1 = 
+        fmt = 
         "\x1f(DEV ERROR %u) in_start_ and in_end notetracks set on same notetrack time for animation %s."
         ;
       }
     }
     else {
-      if (!param_6) {
+      if (!throwError) {
         return false;
       }
-      pcVar1 = 
+      fmt = 
       "\x1f(DEV ERROR %u) out_start and out_end notetracks must have matching notetrack in animation %s."
       ;
     }
   }
   else {
-    if (!param_6) {
+    if (!throwError) {
       return false;
     }
-    pcVar1 = 
+    fmt = 
     "\x1f(DEV ERROR %u) in_start and in_end notetracks must have matching notetrack in animation %s."
     ;
   }
-  Com_Error_impl(ERR_DROP,(ObfuscateErrorText)pcVar1);
+  Com_Error_impl(ERR_DROP,(ObfuscateErrorText)fmt);
   return false;
 }
 
@@ -5698,118 +5713,125 @@ XAnimValidateNotetrackTimes
 
 float __cdecl
 XAnimCalcNotetrackWeigthWithTimeRange
-          (XAnimInfo *param_1,float param_2,float param_3,float param_4,float param_5)
+          (XAnimInfo *info,float notifyInStartTime,float notifyInEndTime,float notifyOutStartTime,
+          float notifyOutEndTime)
 
 {
-  char *pcVar1;
+  char *fmt;
+  float fVar1;
   float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
   
-  if (param_1 == (XAnimInfo *)0x0) {
+  if (info == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xc5e,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if ((param_1->field12_0x20).parts == (XAnimParts *)0x0) {
+  if ((info->field12_0x20).parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xc64,
                        ASSERT_TYPE_ASSERT,"(parts)","%s");
   }
-  fVar5 = 1.0;
-  if ((param_1->field12_0x20).parts == (XAnimParts *)0x0) {
+  fVar4 = 1.0;
+  if ((info->field12_0x20).parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xc26,
                        ASSERT_TYPE_ASSERT,"(!throwError || (throwError && parts))","%s");
   }
-  fVar3 = -1.0;
-  fVar4 = 0.0;
-  if (((param_2 == -1.0) && (param_3 == -1.0)) || ((0.0 <= param_2 && (0.0 <= param_3)))) {
-    if (((param_4 == -1.0) && (param_5 == -1.0)) || ((0.0 <= param_4 && (0.0 <= param_5)))) {
-      if ((param_2 == -1.0) || (param_2 != param_3)) {
-        if ((param_4 == -1.0) || (param_4 != param_5)) {
-          if (((param_2 == -1.0) && (param_3 == -1.0)) || (param_2 < param_3)) {
-            if (((param_4 == -1.0) && (param_5 == -1.0)) || (param_4 < param_5)) goto LAB_141936725;
-            pcVar1 = 
-            "\x1f(DEV ERROR %u) misordered out_start and out_end notetracks in animation %s.";
+  fVar2 = -1.0;
+  fVar3 = 0.0;
+  if (((notifyInStartTime == -1.0) && (notifyInEndTime == -1.0)) ||
+     ((0.0 <= notifyInStartTime && (0.0 <= notifyInEndTime)))) {
+    if (((notifyOutStartTime == -1.0) && (notifyOutEndTime == -1.0)) ||
+       ((0.0 <= notifyOutStartTime && (0.0 <= notifyOutEndTime)))) {
+      if ((notifyInStartTime == -1.0) || (notifyInStartTime != notifyInEndTime)) {
+        if ((notifyOutStartTime == -1.0) || (notifyOutStartTime != notifyOutEndTime)) {
+          if (((notifyInStartTime == -1.0) && (notifyInEndTime == -1.0)) ||
+             (notifyInStartTime < notifyInEndTime)) {
+            if (((notifyOutStartTime == -1.0) && (notifyOutEndTime == -1.0)) ||
+               (notifyOutStartTime < notifyOutEndTime)) goto LAB_141936725;
+            fmt = "\x1f(DEV ERROR %u) misordered out_start and out_end notetracks in animation %s.";
           }
           else {
-            pcVar1 = "\x1f(DEV ERROR %u) misordered in_start and in_end notetracks in animation %s."
-            ;
+            fmt = "\x1f(DEV ERROR %u) misordered in_start and in_end notetracks in animation %s.";
           }
         }
         else {
-          pcVar1 = 
+          fmt = 
           "\x1f(DEV ERROR %u) out_start_ and out_end notetracks set on same notetrack time for animation %s."
           ;
         }
       }
       else {
-        pcVar1 = 
+        fmt = 
         "\x1f(DEV ERROR %u) in_start_ and in_end notetracks set on same notetrack time for animation %s."
         ;
       }
     }
     else {
-      pcVar1 = 
+      fmt = 
       "\x1f(DEV ERROR %u) out_start and out_end notetracks must have matching notetrack in animation %s."
       ;
     }
   }
   else {
-    pcVar1 = 
+    fmt = 
     "\x1f(DEV ERROR %u) in_start and in_end notetracks must have matching notetrack in animation %s."
     ;
   }
-  fVar3 = -1.0;
-  fVar4 = 0.0;
-  Com_Error_impl(ERR_DROP,(ObfuscateErrorText)pcVar1);
+  fVar2 = -1.0;
+  fVar3 = 0.0;
+  Com_Error_impl(ERR_DROP,(ObfuscateErrorText)fmt);
 LAB_141936725:
-  if (((fVar4 <= param_4) && (fVar2 = (param_1->state).currentAnimTime, param_4 <= fVar2)) &&
-     (fVar2 < param_5)) {
-    if (((fVar4 <= param_2) && (param_2 <= fVar2)) && (fVar2 < param_3)) {
+  if (((fVar3 <= notifyOutStartTime) &&
+      (fVar1 = (info->state).currentAnimTime, notifyOutStartTime <= fVar1)) &&
+     (fVar1 < notifyOutEndTime)) {
+    if (((fVar3 <= notifyInStartTime) && (notifyInStartTime <= fVar1)) && (fVar1 < notifyInEndTime))
+    {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441ac5f0);
-      fVar2 = (param_1->state).currentAnimTime;
+      fVar1 = (info->state).currentAnimTime;
     }
-    return fVar5 - (fVar2 - param_4) / (param_5 - param_4);
+    return fVar4 - (fVar1 - notifyOutStartTime) / (notifyOutEndTime - notifyOutStartTime);
   }
-  if (((fVar4 <= param_2) && (fVar2 = (param_1->state).currentAnimTime, param_2 <= fVar2)) &&
-     (fVar2 < param_3)) {
-    if (((fVar4 <= param_4) && (param_4 <= fVar2)) && (fVar2 < param_5)) {
+  if (((fVar3 <= notifyInStartTime) &&
+      (fVar1 = (info->state).currentAnimTime, notifyInStartTime <= fVar1)) &&
+     (fVar1 < notifyInEndTime)) {
+    if (((fVar3 <= notifyOutStartTime) && (notifyOutStartTime <= fVar1)) &&
+       (fVar1 < notifyOutEndTime)) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441ac5f0);
-      fVar2 = (param_1->state).currentAnimTime;
+      fVar1 = (info->state).currentAnimTime;
     }
-    return (fVar2 - param_2) / (param_3 - param_2);
+    return (fVar1 - notifyInStartTime) / (notifyInEndTime - notifyInStartTime);
   }
-  if ((param_4 == fVar3) && (param_2 == fVar3)) {
-    return fVar5;
+  if ((notifyOutStartTime == fVar2) && (notifyInStartTime == fVar2)) {
+    return fVar4;
   }
-  fVar4 = (param_1->state).currentAnimTime;
-  if (param_4 != fVar3) {
-    if (param_2 == fVar3) {
-      if (param_5 < fVar4) {
+  fVar3 = (info->state).currentAnimTime;
+  if (notifyOutStartTime != fVar2) {
+    if (notifyInStartTime == fVar2) {
+      if (notifyOutEndTime < fVar3) {
         return 0.0;
       }
-      return fVar5;
+      return fVar4;
     }
-    if (param_2 <= param_4) {
-      if (fVar4 < param_2) {
+    if (notifyInStartTime <= notifyOutStartTime) {
+      if (fVar3 < notifyInStartTime) {
         return 0.0;
       }
-      if (param_5 <= fVar4) {
+      if (notifyOutEndTime <= fVar3) {
         return 0.0;
       }
-      return fVar5;
+      return fVar4;
     }
-    if (fVar4 < param_5) {
-      return fVar5;
+    if (fVar3 < notifyOutEndTime) {
+      return fVar4;
     }
   }
-  if (fVar4 < param_2) {
+  if (fVar3 < notifyInStartTime) {
     return 0.0;
   }
-  return fVar5;
+  return fVar4;
 }
 
 
@@ -5821,8 +5843,8 @@ LAB_141936725:
 
 float __cdecl
 XAnimCalcNotetrackWeight
-          (XAnimInfo *param_1,scr_string_t param_2,scr_string_t param_3,scr_string_t param_4,
-          scr_string_t param_5)
+          (XAnimInfo *info,scr_string_t blendInStartNotetrack,scr_string_t blendInEndNotetrack,
+          scr_string_t blendOutStartNotetrack,scr_string_t blendOutEndNotetrack)
 
 {
   scr_string_t sVar1;
@@ -5830,17 +5852,17 @@ XAnimCalcNotetrackWeight
   int iVar3;
   XAnimNotifyInfo *pXVar4;
   float fVar5;
-  float fVar6;
+  float notifyInStartTime;
+  undefined1 auVar7 [64];
   undefined1 auVar8 [64];
   undefined1 auVar9 [64];
+  float notifyOutStartTime;
   undefined1 auVar10 [64];
-  float fVar11;
-  undefined1 auVar12 [64];
-  float fVar13;
-  undefined1 auVar7 [16];
-  undefined1 auVar14 [64];
+  float notifyOutEndTime;
+  undefined1 auVar6 [16];
+  undefined1 auVar11 [64];
   
-  pXVar2 = (param_1->field12_0x20).parts;
+  pXVar2 = (info->field12_0x20).parts;
   if (pXVar2 == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xca7,
@@ -5851,57 +5873,58 @@ XAnimCalcNotetrackWeight
     return 1.0;
   }
   iVar3 = 0;
-  auVar8 = ZEXT464(0xbf800000);
-  auVar7 = auVar8._0_16_;
-  fVar6 = -1.0;
-  auVar14 = ZEXT1664(auVar7);
-  fVar13 = -1.0;
-  auVar9 = ZEXT1664(auVar7);
-  auVar10 = ZEXT1664(auVar7);
-  auVar12 = ZEXT1664(auVar7);
-  fVar5 = fVar6;
-  fVar11 = fVar6;
+  auVar7 = ZEXT464(0xbf800000);
+  auVar6 = auVar7._0_16_;
+  notifyInStartTime = -1.0;
+  auVar11 = ZEXT1664(auVar6);
+  notifyOutEndTime = -1.0;
+  auVar8 = ZEXT1664(auVar6);
+  auVar9 = ZEXT1664(auVar6);
+  auVar10 = ZEXT1664(auVar6);
+  fVar5 = notifyInStartTime;
+  notifyOutStartTime = notifyInStartTime;
   if (pXVar2->notifyCount != '\0') {
     do {
       sVar1 = pXVar4->name;
-      fVar5 = auVar8._0_4_;
-      if (sVar1 == param_2) {
+      fVar5 = auVar7._0_4_;
+      if (sVar1 == blendInStartNotetrack) {
+        if (auVar8._0_4_ != fVar5) {
+          SL_ConvertToString(blendInStartNotetrack);
+          Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441ac640);
+        }
+        auVar8 = ZEXT464((uint)pXVar4->time);
+      }
+      else if (sVar1 == blendInEndNotetrack) {
         if (auVar9._0_4_ != fVar5) {
-          SL_ConvertToString(param_2);
+          SL_ConvertToString(blendInEndNotetrack);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441ac640);
         }
         auVar9 = ZEXT464((uint)pXVar4->time);
       }
-      else if (sVar1 == param_3) {
+      else if (sVar1 == blendOutStartNotetrack) {
         if (auVar10._0_4_ != fVar5) {
-          SL_ConvertToString(param_3);
+          SL_ConvertToString(blendOutStartNotetrack);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441ac640);
         }
         auVar10 = ZEXT464((uint)pXVar4->time);
       }
-      else if (sVar1 == param_4) {
-        if (auVar12._0_4_ != fVar5) {
-          SL_ConvertToString(param_4);
+      else if (sVar1 == blendOutEndNotetrack) {
+        if (auVar11._0_4_ != fVar5) {
+          SL_ConvertToString(blendOutEndNotetrack);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441ac640);
         }
-        auVar12 = ZEXT464((uint)pXVar4->time);
+        auVar11 = ZEXT464((uint)pXVar4->time);
       }
-      else if (sVar1 == param_5) {
-        if (auVar14._0_4_ != fVar5) {
-          SL_ConvertToString(param_5);
-          Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441ac640);
-        }
-        auVar14 = ZEXT464((uint)pXVar4->time);
-      }
-      fVar13 = auVar14._0_4_;
-      fVar6 = auVar9._0_4_;
-      fVar5 = auVar10._0_4_;
-      fVar11 = auVar12._0_4_;
+      notifyOutEndTime = auVar11._0_4_;
+      notifyInStartTime = auVar8._0_4_;
+      fVar5 = auVar9._0_4_;
+      notifyOutStartTime = auVar10._0_4_;
       iVar3 = iVar3 + 1;
       pXVar4 = pXVar4 + 1;
     } while (iVar3 < (int)(uint)pXVar2->notifyCount);
   }
-  fVar5 = XAnimCalcNotetrackWeigthWithTimeRange(param_1,fVar6,fVar5,fVar11,fVar13);
+  fVar5 = XAnimCalcNotetrackWeigthWithTimeRange
+                    (info,notifyInStartTime,fVar5,notifyOutStartTime,notifyOutEndTime);
   return fVar5;
 }
 
@@ -5912,35 +5935,35 @@ XAnimCalcNotetrackWeight
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-void __cdecl XAnimInitInfo(XAnimInfo *param_1,XAnimTree *param_2,XAnimSubTreeID param_3)
+void __cdecl XAnimInitInfo(XAnimInfo *info,XAnimTree *tree,XAnimSubTreeID subTreeID)
 
 {
   uchar *puVar1;
   bool bVar2;
-  XAnim_s *pXVar3;
+  XAnim_s *anims;
   
-  (param_1->state).currentAnimTime = 0.0;
-  (param_1->state).oldTime = 0.0;
-  (param_1->state).cycleCount = 0;
-  (param_1->state).oldCycleCount = 0;
-  (param_1->state).goalTime = 0.0;
-  (param_1->state).goalWeight = 0.0;
-  (param_1->state).weight = 0.0;
-  (param_1->state).rate = 0.0;
-  (param_1->state).goalDuration = 0.0;
-  (param_1->state).startWeight = 0.0;
-  (param_1->state).curveID = DEFAULT;
-  (param_1->state).flags = '\0';
-  *(undefined2 *)&(param_1->state).field_0x26 = 0;
-  param_1->notifyName = 0;
-  param_1->notifyType = 0;
-  param_1->notifyChild = 0;
-  param_1->notifyIndex = -1;
-  param_1->subTreeID = param_3;
-  pXVar3 = XAnimGetSubTreeAnims(param_2,param_3);
-  bVar2 = XAnimIsCustomNode(pXVar3,param_1);
+  (info->state).currentAnimTime = 0.0;
+  (info->state).oldTime = 0.0;
+  (info->state).cycleCount = 0;
+  (info->state).oldCycleCount = 0;
+  (info->state).goalTime = 0.0;
+  (info->state).goalWeight = 0.0;
+  (info->state).weight = 0.0;
+  (info->state).rate = 0.0;
+  (info->state).goalDuration = 0.0;
+  (info->state).startWeight = 0.0;
+  (info->state).curveID = DEFAULT;
+  (info->state).flags = '\0';
+  *(undefined2 *)&(info->state).field_0x26 = 0;
+  info->notifyName = 0;
+  info->notifyType = 0;
+  info->notifyChild = 0;
+  info->notifyIndex = -1;
+  info->subTreeID = subTreeID;
+  anims = XAnimGetSubTreeAnims(tree,subTreeID);
+  bVar2 = XAnimIsCustomNode(anims,info);
   if (bVar2) {
-    puVar1 = &(param_1->state).flags;
+    puVar1 = &(info->state).flags;
     *puVar1 = *puVar1 | 8;
   }
   return;
@@ -5975,26 +5998,27 @@ void __cdecl XAnimInitInfo(XAnimInfo *param_1,XAnimTree *param_2,XAnimSubTreeID 
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-ushort __cdecl XAnimTransferTo_r(DObj *param_1,XAnimTree *param_2,ushort param_3,ushort param_4)
+ushort __cdecl
+XAnimTransferTo_r(DObj *obj,XAnimTree *to,ushort toInfoIndex,ushort toInfoParentIndex)
 
 {
   uchar *puVar1;
   char cVar2;
-  XAnimSubTreeID XVar3;
-  ushort uVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  ushort uVar7;
-  ulonglong uVar8;
-  XAnimInfo *pXVar9;
-  XAnim_s *pXVar10;
-  XAnimToXModel *pXVar11;
-  uint uVar12;
-  uint uVar13;
-  undefined1 auVar14 [64];
+  XAnimSubTreeID subTreeID;
+  ushort uVar3;
+  dvar_t *pdVar4;
+  bool bVar5;
+  ushort uVar6;
+  ulonglong uVar7;
+  XAnimInfo *pXVar8;
+  XAnim_s *pXVar9;
+  XAnimToXModel *animToModel;
+  uint uVar10;
+  uint uVar11;
+  undefined1 auVar12 [64];
   ushort local_res18;
   
-  if (param_2 == (XAnimTree *)0x0) {
+  if (to == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xd4b,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
@@ -6006,37 +6030,37 @@ ushort __cdecl XAnimTransferTo_r(DObj *param_1,XAnimTree *param_2,ushort param_3
                        "(g_animInfoCount < ( sizeof( *array_counter( g_xanimTransferInfo ) ) + 0 ))"
                        ,"%s");
   }
-  uVar8 = (ulonglong)g_animInfoCount;
+  uVar7 = (ulonglong)g_animInfoCount;
   g_animInfoCount = g_animInfoCount + 1;
-  if (g_xanimTransferInfo[uVar8].transferStatus != '\x01') {
+  if (g_xanimTransferInfo[uVar7].transferStatus != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xd51,
                        ASSERT_TYPE_ASSERT,
                        "( fromInfo->transferStatus ) == ( XANIM_READY_FOR_TRANSFER )",
                        "%s == %s\n\t%u, %u");
   }
-  g_xanimTransferInfo[uVar8].transferStatus = '\x02';
-  auVar14 = ZEXT1264(ZEXT812(0));
-  if (param_3 != 0) {
-    pXVar9 = XAnimGetAnimInfo(param_3);
-    if ((pXVar9->animIndex == g_xanimTransferInfo[uVar8].animIndex) &&
-       (pXVar9->subTreeID != g_xanimTransferInfo[uVar8].subTreeID)) {
-      bVar6 = true;
+  g_xanimTransferInfo[uVar7].transferStatus = '\x02';
+  auVar12 = ZEXT1264(ZEXT812(0));
+  if (toInfoIndex != 0) {
+    pXVar8 = XAnimGetAnimInfo(toInfoIndex);
+    if ((pXVar8->animIndex == g_xanimTransferInfo[uVar7].animIndex) &&
+       (pXVar8->subTreeID != g_xanimTransferInfo[uVar7].subTreeID)) {
+      bVar5 = true;
     }
     else {
-      bVar6 = false;
+      bVar5 = false;
     }
-    pXVar9 = XAnimGetAnimInfo(param_3);
-    if (pXVar9->animIndex < g_xanimTransferInfo[uVar8].animIndex) {
+    pXVar8 = XAnimGetAnimInfo(toInfoIndex);
+    if (pXVar8->animIndex < g_xanimTransferInfo[uVar7].animIndex) {
 LAB_1419516d5:
-      if (g_xanimTransferInfo[uVar8].isInstantFullRestart == false) goto LAB_1419516f5;
+      if (g_xanimTransferInfo[uVar7].isInstantFullRestart == false) goto LAB_1419516f5;
     }
-    else if (g_xanimTransferInfo[uVar8].isInstantFullRestart == false) {
-      if (!bVar6) {
-        local_res18 = param_3;
-        if ((g_xanimTransferInfo[uVar8].animToModel != (XAnimToXModel *)0x0) &&
-           (XAnimFreeXAnimToXModel(&g_xanimTransferInfo[uVar8].animToModel),
-           g_xanimTransferInfo[uVar8].animToModel != (XAnimToXModel *)0x0)) {
+    else if (g_xanimTransferInfo[uVar7].isInstantFullRestart == false) {
+      if (!bVar5) {
+        local_res18 = toInfoIndex;
+        if ((g_xanimTransferInfo[uVar7].animToModel != (XAnimToXModel *)0x0) &&
+           (XAnimFreeXAnimToXModel(&g_xanimTransferInfo[uVar7].animToModel),
+           g_xanimTransferInfo[uVar7].animToModel != (XAnimToXModel *)0x0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xd6d,
                              ASSERT_TYPE_ASSERT,"(fromInfo->animToModel == nullptr)","%s");
@@ -6045,82 +6069,83 @@ LAB_1419516d5:
       }
       goto LAB_1419516d5;
     }
-    XAnimClearTreeGoalWeightsNode(param_2,param_3,0.0,1,DEFAULT);
+    XAnimClearTreeGoalWeightsNode(to,toInfoIndex,0.0,1,DEFAULT);
   }
 LAB_1419516f5:
-  if (g_xanimTransferInfo[uVar8].transferStatus != '\x02') {
+  if (g_xanimTransferInfo[uVar7].transferStatus != '\x02') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xd04,
                        ASSERT_TYPE_ASSERT,
                        "( fromInfo->transferStatus ) == ( XANIM_TRANSFER_IN_PROGRESS )",
                        "%s == %s\n\t%u, %u");
   }
-  pXVar11 = g_xanimTransferInfo[uVar8].animToModel;
-  g_xanimTransferInfo[uVar8].animToModel = (XAnimToXModel *)0x0;
-  bVar6 = DObjHasClientOnlyBones(param_1);
-  if (bVar6) {
-    if (pXVar11 != (XAnimToXModel *)0x0) {
-      if (pXVar11->missingBoneCount == '\0') goto LAB_141951851;
-      MT_Free(pXVar11,((ulonglong)pXVar11->blendShapeWeightCount + (ulonglong)pXVar11->boneCount) *
-                      2 + 0x24);
-      pXVar11 = (XAnimToXModel *)0x0;
+  animToModel = g_xanimTransferInfo[uVar7].animToModel;
+  g_xanimTransferInfo[uVar7].animToModel = (XAnimToXModel *)0x0;
+  bVar5 = DObjHasClientOnlyBones(obj);
+  if (bVar5) {
+    if (animToModel != (XAnimToXModel *)0x0) {
+      if (animToModel->missingBoneCount == '\0') goto LAB_141951851;
+      MT_Free(animToModel,
+              ((ulonglong)animToModel->blendShapeWeightCount + (ulonglong)animToModel->boneCount) *
+              2 + 0x24);
+      animToModel = (XAnimToXModel *)0x0;
     }
-    if (g_xanimTransferInfo[uVar8].animIndex != 0) {
-      pXVar10 = XAnimGetSubTreeAnims(param_2,g_xanimTransferInfo[uVar8].subTreeID);
-      if (pXVar10 == (XAnim_s *)0x0) {
+    if (g_xanimTransferInfo[uVar7].animIndex != 0) {
+      pXVar9 = XAnimGetSubTreeAnims(to,g_xanimTransferInfo[uVar7].subTreeID);
+      if (pXVar9 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xd26,
                            ASSERT_TYPE_ASSERT,"(anims)","%s");
       }
-      if (pXVar10->size <= (uint)g_xanimTransferInfo[uVar8].animIndex) {
+      if (pXVar9->size <= (uint)g_xanimTransferInfo[uVar7].animIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xd27,
                            ASSERT_TYPE_ASSERT,"( fromInfo->animIndex ) < ( anims->size )",
                            "%s < %s\n\t%i, %i");
       }
-      pXVar11 = XAnimGetAnimToModel(param_1,pXVar10->entries + g_xanimTransferInfo[uVar8].animIndex,
-                                    (XModelNameMap *)0x0);
+      animToModel = XAnimGetAnimToModel(obj,pXVar9->entries + g_xanimTransferInfo[uVar7].animIndex,
+                                        (XModelNameMap *)0x0);
     }
   }
 LAB_141951851:
   local_res18 = XAnimAllocInfoWithParent
-                          (param_2,g_xanimTransferInfo[uVar8].subTreeID,pXVar11,
-                           (uint)g_xanimTransferInfo[uVar8].animIndex,param_4,0);
-  XVar3 = g_xanimTransferInfo[uVar8].subTreeID;
-  pXVar9 = XAnimGetAnimInfo(local_res18);
-  (pXVar9->state).currentAnimTime = 0.0;
-  (pXVar9->state).oldTime = 0.0;
-  (pXVar9->state).cycleCount = 0;
-  (pXVar9->state).oldCycleCount = 0;
-  (pXVar9->state).goalTime = 0.0;
-  (pXVar9->state).goalWeight = 0.0;
-  (pXVar9->state).weight = 0.0;
-  (pXVar9->state).rate = 0.0;
-  (pXVar9->state).goalDuration = 0.0;
-  (pXVar9->state).startWeight = 0.0;
-  (pXVar9->state).curveID = DEFAULT;
-  (pXVar9->state).flags = '\0';
-  *(undefined2 *)&(pXVar9->state).field_0x26 = 0;
-  pXVar9->notifyName = 0;
-  pXVar9->notifyChild = 0;
-  pXVar9->notifyIndex = -1;
-  pXVar9->notifyType = 0;
-  pXVar9->subTreeID = XVar3;
-  pXVar10 = XAnimGetSubTreeAnims(param_2,XVar3);
-  bVar6 = XAnimIsCustomNode(pXVar10,pXVar9);
-  if (bVar6) {
-    puVar1 = &(pXVar9->state).flags;
+                          (to,g_xanimTransferInfo[uVar7].subTreeID,animToModel,
+                           (uint)g_xanimTransferInfo[uVar7].animIndex,toInfoParentIndex,0);
+  subTreeID = g_xanimTransferInfo[uVar7].subTreeID;
+  pXVar8 = XAnimGetAnimInfo(local_res18);
+  (pXVar8->state).currentAnimTime = 0.0;
+  (pXVar8->state).oldTime = 0.0;
+  (pXVar8->state).cycleCount = 0;
+  (pXVar8->state).oldCycleCount = 0;
+  (pXVar8->state).goalTime = 0.0;
+  (pXVar8->state).goalWeight = 0.0;
+  (pXVar8->state).weight = 0.0;
+  (pXVar8->state).rate = 0.0;
+  (pXVar8->state).goalDuration = 0.0;
+  (pXVar8->state).startWeight = 0.0;
+  (pXVar8->state).curveID = DEFAULT;
+  (pXVar8->state).flags = '\0';
+  *(undefined2 *)&(pXVar8->state).field_0x26 = 0;
+  pXVar8->notifyName = 0;
+  pXVar8->notifyChild = 0;
+  pXVar8->notifyIndex = -1;
+  pXVar8->notifyType = 0;
+  pXVar8->subTreeID = subTreeID;
+  pXVar9 = XAnimGetSubTreeAnims(to,subTreeID);
+  bVar5 = XAnimIsCustomNode(pXVar9,pXVar8);
+  if (bVar5) {
+    puVar1 = &(pXVar8->state).flags;
     *puVar1 = *puVar1 | 8;
   }
 LAB_1419518e0:
-  pXVar9 = XAnimGetAnimInfo(local_res18);
-  bVar6 = XAnimIsClientAuthNode(pXVar9);
-  pdVar5 = DCONST_DVARBOOL_xanim_debugScrubbedNotetracks;
-  if (bVar6) {
-    g_xanimTransferInfo[uVar8].transferStatus = '\x03';
+  pXVar8 = XAnimGetAnimInfo(local_res18);
+  bVar5 = XAnimIsClientAuthNode(pXVar8);
+  pdVar4 = DCONST_DVARBOOL_xanim_debugScrubbedNotetracks;
+  if (bVar5) {
+    g_xanimTransferInfo[uVar7].transferStatus = '\x03';
   }
   else {
-    if (pXVar9->notifyIndex != -1) {
+    if (pXVar8->notifyIndex != -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xd79,
                          ASSERT_TYPE_ASSERT,"( ( toInfo->notifyIndex == -1 ) )",
@@ -6132,62 +6157,62 @@ LAB_1419518e0:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_debugScrubbedNotetracks);
-    if ((((pdVar5->current).enabled != false) &&
-        (bVar6 = XAnimInfoHasScrubbedNotetracks(pXVar9), bVar6)) &&
-       (g_xanimTransferInfo[uVar8].rate != auVar14._0_4_)) {
-      XAnimGetAnimDebugName(param_2->anims,(uint)pXVar9->animIndex);
+    if ((((pdVar4->current).enabled != false) &&
+        (bVar5 = XAnimInfoHasScrubbedNotetracks(pXVar8), bVar5)) &&
+       (g_xanimTransferInfo[uVar7].rate != auVar12._0_4_)) {
+      XAnimGetAnimDebugName(to->anims,(uint)pXVar8->animIndex);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xd7e,
                          ASSERT_TYPE_ASSERT,"(fromInfo->rate == 0.0f)",
                          "%s\n\tXAnimTransferTo_r \'%s\': fromInfo->rate (%.2f) must be 0.0f if XANIMSTATE_SCRUBBED_NOTETRACKS is set."
                         );
     }
-    (pXVar9->state).currentAnimTime = g_xanimTransferInfo[uVar8].oldTime;
-    (pXVar9->state).cycleCount = g_xanimTransferInfo[uVar8].oldCycleCount;
-    (pXVar9->state).goalWeight = g_xanimTransferInfo[uVar8].goalWeight;
-    (pXVar9->state).rate = g_xanimTransferInfo[uVar8].rate;
-    (pXVar9->state).goalTime = g_xanimTransferInfo[uVar8].goalTime;
-    (pXVar9->state).startWeight = g_xanimTransferInfo[uVar8].startWeight;
-    (pXVar9->state).goalDuration = g_xanimTransferInfo[uVar8].goalDuration;
-    (pXVar9->state).curveID = g_xanimTransferInfo[uVar8].curveID;
-    InfoSetStateFlag(pXVar9,XANIMSTATE_HAS_SYNC_GROUPS,*(bool *)(uVar8 * 0x30 + 0x1500335f2));
-    puVar1 = &(pXVar9->state).flags;
+    (pXVar8->state).currentAnimTime = g_xanimTransferInfo[uVar7].oldTime;
+    (pXVar8->state).cycleCount = g_xanimTransferInfo[uVar7].oldCycleCount;
+    (pXVar8->state).goalWeight = g_xanimTransferInfo[uVar7].goalWeight;
+    (pXVar8->state).rate = g_xanimTransferInfo[uVar7].rate;
+    (pXVar8->state).goalTime = g_xanimTransferInfo[uVar7].goalTime;
+    (pXVar8->state).startWeight = g_xanimTransferInfo[uVar7].startWeight;
+    (pXVar8->state).goalDuration = g_xanimTransferInfo[uVar7].goalDuration;
+    (pXVar8->state).curveID = g_xanimTransferInfo[uVar7].curveID;
+    InfoSetStateFlag(pXVar8,XANIMSTATE_HAS_SYNC_GROUPS,*(bool *)(uVar7 * 0x30 + 0x1500335f2));
+    puVar1 = &(pXVar8->state).flags;
     *puVar1 = *puVar1 & 0xfb;
-    if (auVar14._0_4_ <= g_xanimTransferInfo[uVar8].weight) {
-      (pXVar9->state).weight = g_xanimTransferInfo[uVar8].weight;
+    if (auVar12._0_4_ <= g_xanimTransferInfo[uVar7].weight) {
+      (pXVar8->state).weight = g_xanimTransferInfo[uVar7].weight;
     }
-    cVar2 = g_xanimTransferInfo[uVar8].hasChildren;
-    g_xanimTransferInfo[uVar8].transferStatus = '\x03';
-    uVar7 = pXVar9->children;
-    uVar13 = g_animInfoCount;
-    if (uVar7 != 0) {
-      pXVar9 = XAnimGetAnimInfo(uVar7);
-      uVar4 = pXVar9->next;
-      while (uVar13 = g_animInfoCount, uVar4 != 0) {
-        pXVar9 = XAnimGetAnimInfo(uVar7);
-        uVar7 = pXVar9->next;
-        pXVar9 = XAnimGetAnimInfo(uVar7);
-        uVar4 = pXVar9->next;
+    cVar2 = g_xanimTransferInfo[uVar7].hasChildren;
+    g_xanimTransferInfo[uVar7].transferStatus = '\x03';
+    uVar6 = pXVar8->children;
+    uVar11 = g_animInfoCount;
+    if (uVar6 != 0) {
+      pXVar8 = XAnimGetAnimInfo(uVar6);
+      uVar3 = pXVar8->next;
+      while (uVar11 = g_animInfoCount, uVar3 != 0) {
+        pXVar8 = XAnimGetAnimInfo(uVar6);
+        uVar6 = pXVar8->next;
+        pXVar8 = XAnimGetAnimInfo(uVar6);
+        uVar3 = pXVar8->next;
       }
     }
-    while (g_animInfoCount = uVar13, cVar2 != '\0') {
-      if (uVar7 != 0) {
-        pXVar9 = XAnimGetAnimInfo(uVar7);
-        if (pXVar9->inuse == false) {
+    while (g_animInfoCount = uVar11, cVar2 != '\0') {
+      if (uVar6 != 0) {
+        pXVar8 = XAnimGetAnimInfo(uVar6);
+        if (pXVar8->inuse == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xda2,
                              ASSERT_TYPE_ASSERT,
                              "(!toChildInfoIndex || XAnimInfoIsInUse( toChildInfoIndex ))","%s");
         }
         do {
-          pXVar9 = XAnimGetAnimInfo(uVar7);
-          if (((pXVar9->animIndex <= g_xanimTransferInfo[uVar13].animIndex) &&
-              (pXVar9 = XAnimGetAnimInfo(uVar7), auVar14._0_4_ != (pXVar9->state).weight)) &&
-             ((pXVar9 = XAnimGetAnimInfo(uVar7),
-              pXVar9->animIndex != g_xanimTransferInfo[uVar13].animIndex ||
-              (pXVar9->subTreeID == g_xanimTransferInfo[uVar13].subTreeID)))) {
-            pXVar9 = XAnimGetAnimInfo(uVar7);
-            if (pXVar9->inuse == false) {
+          pXVar8 = XAnimGetAnimInfo(uVar6);
+          if (((pXVar8->animIndex <= g_xanimTransferInfo[uVar11].animIndex) &&
+              (pXVar8 = XAnimGetAnimInfo(uVar6), auVar12._0_4_ != (pXVar8->state).weight)) &&
+             ((pXVar8 = XAnimGetAnimInfo(uVar6),
+              pXVar8->animIndex != g_xanimTransferInfo[uVar11].animIndex ||
+              (pXVar8->subTreeID == g_xanimTransferInfo[uVar11].subTreeID)))) {
+            pXVar8 = XAnimGetAnimInfo(uVar6);
+            if (pXVar8->inuse == false) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xdae,
                                  ASSERT_TYPE_ASSERT,
@@ -6196,9 +6221,9 @@ LAB_1419518e0:
             }
             break;
           }
-          if ((short)uVar7 < 0) {
-            uVar12 = (uVar7 & 0xffff7fff) << 5;
-            if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar12) {
+          if ((short)uVar6 < 0) {
+            uVar10 = (uVar6 & 0xffff7fff) << 5;
+            if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar10) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                                  ASSERT_TYPE_ASSERT,
@@ -6206,10 +6231,10 @@ LAB_1419518e0:
                                  "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                                 );
             }
-            pXVar9 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar12);
+            pXVar8 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar10);
           }
           else {
-            if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar7) {
+            if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                                  ASSERT_TYPE_ASSERT,
@@ -6218,53 +6243,53 @@ LAB_1419518e0:
                                  "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                                 );
             }
-            pXVar9 = g_xanimMemoryGlobals.infoPool + uVar7;
+            pXVar8 = g_xanimMemoryGlobals.infoPool + uVar6;
           }
-          bVar6 = XAnimIsClientAuthNode(pXVar9);
-          if (!bVar6) {
-            XAnimClearTreeGoalWeightsNode(param_2,uVar7,auVar14._0_4_,1,bVar6);
+          bVar5 = XAnimIsClientAuthNode(pXVar8);
+          if (!bVar5) {
+            XAnimClearTreeGoalWeightsNode(to,uVar6,auVar12._0_4_,1,bVar5);
           }
-          pXVar9 = XAnimGetAnimInfo(uVar7);
-          uVar7 = pXVar9->prev;
-        } while (uVar7 != 0);
+          pXVar8 = XAnimGetAnimInfo(uVar6);
+          uVar6 = pXVar8->prev;
+        } while (uVar6 != 0);
       }
-      uVar7 = XAnimTransferTo_r(param_1,param_2,uVar7,local_res18);
-      pXVar9 = XAnimGetAnimInfo(uVar7);
-      if (pXVar9->inuse == false) {
+      uVar6 = XAnimTransferTo_r(obj,to,uVar6,local_res18);
+      pXVar8 = XAnimGetAnimInfo(uVar6);
+      if (pXVar8->inuse == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xdb2,
                            ASSERT_TYPE_ASSERT,"(XAnimInfoIsInUse( toChildInfoIndex ))","%s");
       }
-      pXVar9 = XAnimGetAnimInfo(uVar7);
-      if (pXVar9->animIndex != g_xanimTransferInfo[uVar13].animIndex) {
+      pXVar8 = XAnimGetAnimInfo(uVar6);
+      if (pXVar8->animIndex != g_xanimTransferInfo[uVar11].animIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xdb3,
                            ASSERT_TYPE_ASSERT,
                            "(GetInfoAnimIndex( toChildInfoIndex ) == fromInfo->animIndex)","%s");
       }
-      pXVar9 = XAnimGetAnimInfo(uVar7);
-      uVar7 = pXVar9->prev;
-      if ((uVar7 != 0) && (pXVar9 = XAnimGetAnimInfo(uVar7), pXVar9->inuse == false)) {
+      pXVar8 = XAnimGetAnimInfo(uVar6);
+      uVar6 = pXVar8->prev;
+      if ((uVar6 != 0) && (pXVar8 = XAnimGetAnimInfo(uVar6), pXVar8->inuse == false)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xdb7,
                            ASSERT_TYPE_ASSERT,
                            "(!toChildInfoIndex || XAnimInfoIsInUse( toChildInfoIndex ))","%s");
       }
-      cVar2 = g_xanimTransferInfo[uVar13].hasNext;
-      uVar13 = g_animInfoCount;
+      cVar2 = g_xanimTransferInfo[uVar11].hasNext;
+      uVar11 = g_animInfoCount;
     }
-    if (uVar7 != 0) {
-      pXVar9 = XAnimGetAnimInfo(uVar7);
-      if (pXVar9->inuse == false) {
+    if (uVar6 != 0) {
+      pXVar8 = XAnimGetAnimInfo(uVar6);
+      if (pXVar8->inuse == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xdbc,
                            ASSERT_TYPE_ASSERT,
                            "(!toChildInfoIndex || XAnimInfoIsInUse( toChildInfoIndex ))","%s");
       }
       do {
-        if ((short)uVar7 < 0) {
-          uVar13 = (uVar7 & 0xffff7fff) << 5;
-          if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar13) {
+        if ((short)uVar6 < 0) {
+          uVar11 = (uVar6 & 0xffff7fff) << 5;
+          if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                                ASSERT_TYPE_ASSERT,
@@ -6272,10 +6297,10 @@ LAB_1419518e0:
                                "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                               );
           }
-          pXVar9 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar13);
+          pXVar8 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar11);
         }
         else {
-          if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar7) {
+          if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                                ASSERT_TYPE_ASSERT,
@@ -6284,15 +6309,15 @@ LAB_1419518e0:
                                "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                               );
           }
-          pXVar9 = g_xanimMemoryGlobals.infoPool + uVar7;
+          pXVar8 = g_xanimMemoryGlobals.infoPool + uVar6;
         }
-        bVar6 = XAnimIsClientAuthNode(pXVar9);
-        if (!bVar6) {
-          XAnimClearTreeGoalWeightsNode(param_2,uVar7,auVar14._0_4_,1,bVar6);
+        bVar5 = XAnimIsClientAuthNode(pXVar8);
+        if (!bVar5) {
+          XAnimClearTreeGoalWeightsNode(to,uVar6,auVar12._0_4_,1,bVar5);
         }
-        pXVar9 = XAnimGetAnimInfo(uVar7);
-        uVar7 = pXVar9->prev;
-      } while (uVar7 != 0);
+        pXVar8 = XAnimGetAnimInfo(uVar6);
+        uVar6 = pXVar8->prev;
+      } while (uVar6 != 0);
     }
   }
   return local_res18;
@@ -6307,7 +6332,7 @@ LAB_1419518e0:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-XAnimTransferParametersToClientTree(XAnimParameterTransferInfo *param_1,XAnimTree *param_2)
+XAnimTransferParametersToClientTree(XAnimParameterTransferInfo *transferInfo,XAnimTree *toTree)
 
 {
   XAnimParameterType *pXVar1;
@@ -6319,40 +6344,40 @@ XAnimTransferParametersToClientTree(XAnimParameterTransferInfo *param_1,XAnimTre
   longlong lVar7;
   uint uVar8;
   
-  if (param_2 == (XAnimTree *)0x0) {
+  if (toTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xdce,
                        ASSERT_TYPE_ASSERT,"(toTree)","%s");
   }
-  if (param_2->anims != (XAnim_s *)0x0) {
-    uVar2 = param_2->anims->numGameParameters;
+  if (toTree->anims != (XAnim_s *)0x0) {
+    uVar2 = toTree->anims->numGameParameters;
     uVar6 = (ulonglong)uVar2;
     if (uVar2 != 0) {
-      uVar8 = param_1->transferredDObjCount;
-      param_1->transferredDObjCount = uVar8 + 1;
+      uVar8 = transferInfo->transferredDObjCount;
+      transferInfo->transferredDObjCount = uVar8 + 1;
       if (0x3ff < uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if (((param_1->dobjHasValidParametersBits).array[uVar8 >> 5] &
+      if (((transferInfo->dobjHasValidParametersBits).array[uVar8 >> 5] &
           0x80000000U >> ((byte)uVar8 & 0x1f)) != 0) {
-        if (param_1->parameterCount < param_1->transferredParameterCount + (uint)uVar2) {
+        if (transferInfo->parameterCount < transferInfo->transferredParameterCount + (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xde0,
                              ASSERT_TYPE_ASSERT,
                              "( transferInfo->transferredParameterCount + numParameters ) <= ( transferInfo->parameterCount )"
                              ,"%s <= %s\n\t%i, %i");
         }
-        uVar8 = param_1->transferredParameterCount;
+        uVar8 = transferInfo->transferredParameterCount;
         lVar7 = 0;
-        if (param_1->parameterCount < uVar8 + uVar2) {
+        if (transferInfo->parameterCount < uVar8 + uVar2) {
           g_animInfoCount = 0;
           g_dobjInfoCount = 0;
-          param_1->transferredParameterCount = 0;
+          transferInfo->transferredParameterCount = 0;
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441acce0);
-          uVar8 = param_1->transferredParameterCount;
+          uVar8 = transferInfo->transferredParameterCount;
         }
         if (uVar2 != 0) {
           do {
@@ -6362,9 +6387,10 @@ XAnimTransferParametersToClientTree(XAnimParameterTransferInfo *param_1,XAnimTre
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if (((param_1->validParameterBits).array[uVar8 >> 5] &
+            if (((transferInfo->validParameterBits).array[uVar8 >> 5] &
                 0x80000000U >> ((byte)uVar8 & 0x1f)) != 0) {
-              if (param_1->validParameterCount < param_1->transferredValidParameterCount) {
+              if (transferInfo->validParameterCount < transferInfo->transferredValidParameterCount)
+              {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xdf0,
                                    ASSERT_TYPE_ASSERT,
@@ -6373,23 +6399,24 @@ XAnimTransferParametersToClientTree(XAnimParameterTransferInfo *param_1,XAnimTre
                                    "transferInfo->transferredValidParameterCount not in [0, transferInfo->validParameterCount]\n\t%u not in [0, %u]"
                                   );
               }
-              uVar3 = param_1->transferredValidParameterCount;
-              pXVar4 = param_2->parameterValues;
-              pvVar5 = param_1->parameters[uVar3].field3_0x8.structPointer;
+              uVar3 = transferInfo->transferredValidParameterCount;
+              pXVar4 = toTree->parameterValues;
+              pvVar5 = transferInfo->parameters[uVar3].field3_0x8.structPointer;
               pXVar1 = &pXVar4->type + lVar7;
-              *(undefined8 *)pXVar1 = *(undefined8 *)(param_1->parameters + uVar3);
+              *(undefined8 *)pXVar1 = *(undefined8 *)(transferInfo->parameters + uVar3);
               ((XAnimParameterValue_u_8 *)(pXVar1 + 8))->structPointer = pvVar5;
               *(undefined8 *)((longlong)&pXVar4->field3_0x8 + lVar7 + 8) =
-                   *(undefined8 *)((longlong)&param_1->parameters[uVar3].field3_0x8 + 8);
-              param_1->transferredValidParameterCount = param_1->transferredValidParameterCount + 1;
+                   *(undefined8 *)((longlong)&transferInfo->parameters[uVar3].field3_0x8 + 8);
+              transferInfo->transferredValidParameterCount =
+                   transferInfo->transferredValidParameterCount + 1;
             }
             uVar8 = uVar8 + 1;
             lVar7 = lVar7 + 0x18;
             uVar6 = uVar6 - 1;
           } while (uVar6 != 0);
-          uVar8 = param_1->transferredParameterCount;
+          uVar8 = transferInfo->transferredParameterCount;
         }
-        param_1->transferredParameterCount = uVar8 + uVar2;
+        transferInfo->transferredParameterCount = uVar8 + uVar2;
       }
     }
     return;
@@ -6415,7 +6442,7 @@ XAnimTransferParametersToClientTree(XAnimParameterTransferInfo *param_1,XAnimTre
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimTransferFrom_r(XAnimTree *param_1,ushort param_2)
+void __cdecl XAnimTransferFrom_r(XAnimTree *from,ushort fromInfoIndex)
 
 {
   ushort uVar1;
@@ -6423,27 +6450,27 @@ void __cdecl XAnimTransferFrom_r(XAnimTree *param_1,ushort param_2)
   XAnimInfo *pXVar3;
   ulonglong uVar4;
   XAnimToXModel *pXVar5;
-  ushort uVar6;
-  uint uVar7;
-  float fVar8;
+  ushort infoIndex;
+  uint uVar6;
+  float fVar7;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (from == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xe0d,
                        ASSERT_TYPE_ASSERT,"( from )","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (from->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xe0e,
                        ASSERT_TYPE_ASSERT,"( from->anims )","%s");
   }
-  if (param_1->anims->size == 0) {
+  if (from->anims->size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xe0f,
                        ASSERT_TYPE_ASSERT,"( from->anims->size )","%s");
   }
-  pXVar2 = GetNonRootAnimInfo(param_2);
-  pXVar3 = XAnimGetAnimInfo(param_2);
+  pXVar2 = GetNonRootAnimInfo(fromInfoIndex);
+  pXVar3 = XAnimGetAnimInfo(fromInfoIndex);
   if (pXVar3->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xe12,
@@ -6455,11 +6482,11 @@ void __cdecl XAnimTransferFrom_r(XAnimTree *param_1,ushort param_2)
     g_xanimParameterTransferInfo.parameterCount = 0;
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441acef8);
   }
-  uVar6 = pXVar2->children;
+  infoIndex = pXVar2->children;
   uVar4 = (ulonglong)g_animInfoCount;
   g_animInfoCount = g_animInfoCount + 1;
   pXVar5 = XAnimCloneXAnimToXModel(pXVar2->animToModel);
-  g_xanimTransferInfo[uVar4].hasChildren = uVar6 != 0;
+  g_xanimTransferInfo[uVar4].hasChildren = infoIndex != 0;
   *(bool *)(uVar4 * 0x30 + 0x1500335f1) = pXVar2->prev != 0;
   g_xanimTransferInfo[uVar4].animIndex = pXVar2->animIndex;
   g_xanimTransferInfo[uVar4].subTreeID = pXVar2->subTreeID;
@@ -6469,12 +6496,12 @@ void __cdecl XAnimTransferFrom_r(XAnimTree *param_1,ushort param_2)
   g_xanimTransferInfo[uVar4].goalTime = (pXVar2->state).goalTime;
   g_xanimTransferInfo[uVar4].goalWeight = (pXVar2->state).goalWeight;
   if (((pXVar2->state).flags & 1) == 0) {
-    fVar8 = -1.0;
+    fVar7 = -1.0;
   }
   else {
-    fVar8 = (pXVar2->state).weight;
+    fVar7 = (pXVar2->state).weight;
   }
-  g_xanimTransferInfo[uVar4].weight = fVar8;
+  g_xanimTransferInfo[uVar4].weight = fVar7;
   g_xanimTransferInfo[uVar4].rate = (pXVar2->state).rate;
   g_xanimTransferInfo[uVar4].hasSyncGroups = (bool)((pXVar2->state).flags >> 1 & 1);
   g_xanimTransferInfo[uVar4].startWeight = (pXVar2->state).startWeight;
@@ -6489,19 +6516,19 @@ void __cdecl XAnimTransferFrom_r(XAnimTree *param_1,ushort param_2)
                        "%s == %s\n\t%u, %u");
   }
   g_xanimTransferInfo[uVar4].transferStatus = '\x01';
-  if (uVar6 != 0) {
-    pXVar2 = XAnimGetAnimInfo(uVar6);
+  if (infoIndex != 0) {
+    pXVar2 = XAnimGetAnimInfo(infoIndex);
     uVar1 = pXVar2->next;
     while (uVar1 != 0) {
-      pXVar2 = XAnimGetAnimInfo(uVar6);
-      uVar6 = pXVar2->next;
-      pXVar2 = XAnimGetAnimInfo(uVar6);
+      pXVar2 = XAnimGetAnimInfo(infoIndex);
+      infoIndex = pXVar2->next;
+      pXVar2 = XAnimGetAnimInfo(infoIndex);
       uVar1 = pXVar2->next;
     }
     do {
-      if ((short)uVar6 < 0) {
-        uVar7 = (uVar6 & 0xffff7fff) << 5;
-        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar7) {
+      if ((short)infoIndex < 0) {
+        uVar6 = (infoIndex & 0xffff7fff) << 5;
+        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                              ASSERT_TYPE_ASSERT,
@@ -6509,10 +6536,10 @@ void __cdecl XAnimTransferFrom_r(XAnimTree *param_1,ushort param_2)
                              "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                             );
         }
-        pXVar2 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar7);
+        pXVar2 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar6);
       }
       else {
-        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar6) {
+        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                              ASSERT_TYPE_ASSERT,
@@ -6521,23 +6548,23 @@ void __cdecl XAnimTransferFrom_r(XAnimTree *param_1,ushort param_2)
                              "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                             );
         }
-        pXVar2 = g_xanimMemoryGlobals.infoPool + uVar6;
+        pXVar2 = g_xanimMemoryGlobals.infoPool + infoIndex;
       }
-      pXVar3 = XAnimGetAnimInfo(uVar6);
+      pXVar3 = XAnimGetAnimInfo(infoIndex);
       if (pXVar3->inuse == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xe41,
                            ASSERT_TYPE_ASSERT,"(XAnimInfoIsInUse( fromChildInfoIndex ))","%s");
       }
-      XAnimTransferFrom_r(param_1,uVar6);
-      pXVar3 = XAnimGetAnimInfo(uVar6);
+      XAnimTransferFrom_r(from,infoIndex);
+      pXVar3 = XAnimGetAnimInfo(infoIndex);
       if (pXVar3->inuse == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xe45,
                            ASSERT_TYPE_ASSERT,"(XAnimInfoIsInUse( fromChildInfoIndex ))","%s");
       }
-      uVar6 = pXVar2->prev;
-    } while (uVar6 != 0);
+      infoIndex = pXVar2->prev;
+    } while (infoIndex != 0);
   }
   return;
 }
@@ -6551,7 +6578,7 @@ void __cdecl XAnimTransferFrom_r(XAnimTree *param_1,ushort param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-XAnimTransferParametersFromServerTree(XAnimParameterTransferInfo *param_1,XAnimTree *param_2)
+XAnimTransferParametersFromServerTree(XAnimParameterTransferInfo *transferInfo,XAnimTree *from)
 
 {
   XAnimParameterType *pXVar1;
@@ -6566,30 +6593,30 @@ XAnimTransferParametersFromServerTree(XAnimParameterTransferInfo *param_1,XAnimT
   ulonglong uVar11;
   ulonglong uVar9;
   
-  if (param_2 == (XAnimTree *)0x0) {
+  if (from == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xe50,
                        ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  if (param_2->anims != (XAnim_s *)0x0) {
-    if (param_2->owner != SERVER) {
+  if (from->anims != (XAnim_s *)0x0) {
+    if (from->owner != SERVER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xe52,
                          ASSERT_TYPE_ASSERT,"(from->owner == XAnimOwner::SERVER)","%s");
     }
-    uVar4 = param_2->anims->numGameParameters;
+    uVar4 = from->anims->numGameParameters;
     uVar10 = (ulonglong)uVar4;
     if (uVar4 != 0) {
-      uVar7 = param_1->parameterCount;
+      uVar7 = transferInfo->parameterCount;
       uVar9 = 0;
       iVar8 = 0;
       if (0xa7f < uVar7 + uVar4) {
         g_animInfoCount = 0;
         g_dobjInfoCount = 0;
-        param_1->parameterCount = 0;
+        transferInfo->parameterCount = 0;
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441acce0);
       }
-      if (param_2->maxParameters + 1 <= (uint)uVar4) {
+      if (from->maxParameters + 1 <= (uint)uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xe68,
                            ASSERT_TYPE_ASSERT,
@@ -6600,8 +6627,8 @@ XAnimTransferParametersFromServerTree(XAnimParameterTransferInfo *param_1,XAnimT
       uVar11 = uVar9;
       if (uVar4 != 0) {
         do {
-          pXVar1 = &param_2->parameterValues->type + uVar11;
-          XVar3 = (&param_2->parameterValues->type)[uVar11];
+          pXVar1 = &from->parameterValues->type + uVar11;
+          XVar3 = (&from->parameterValues->type)[uVar11];
           if ((XVar3 < (VEC3_POINTER|BYTE_VALUE)) && ((0x349U >> (XVar3 & 0x1f) & 1) != 0)) {
             if (0xa7f < uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -6609,25 +6636,25 @@ XAnimTransferParametersFromServerTree(XAnimParameterTransferInfo *param_1,XAnimT
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            puVar2 = (param_1->validParameterBits).array + (uVar7 >> 5);
+            puVar2 = (transferInfo->validParameterBits).array + (uVar7 >> 5);
             *puVar2 = *puVar2 & ~(0x80000000U >> ((byte)uVar7 & 0x1f));
           }
           else {
-            uVar5 = param_1->validParameterCount;
+            uVar5 = transferInfo->validParameterCount;
             uVar9 = (ulonglong)((int)uVar9 + 1);
             pvVar6 = ((XAnimParameterValue_u_8 *)(pXVar1 + 8))->structPointer;
-            *(undefined8 *)(param_1->parameters + uVar5) = *(undefined8 *)pXVar1;
-            param_1->parameters[uVar5].field3_0x8.structPointer = pvVar6;
-            *(undefined8 *)((longlong)&param_1->parameters[uVar5].field3_0x8 + 8) =
+            *(undefined8 *)(transferInfo->parameters + uVar5) = *(undefined8 *)pXVar1;
+            transferInfo->parameters[uVar5].field3_0x8.structPointer = pvVar6;
+            *(undefined8 *)((longlong)&transferInfo->parameters[uVar5].field3_0x8 + 8) =
                  *(undefined8 *)(pXVar1 + 0x10);
-            param_1->validParameterCount = param_1->validParameterCount + 1;
+            transferInfo->validParameterCount = transferInfo->validParameterCount + 1;
             if (0xa7f < uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            puVar2 = (param_1->validParameterBits).array + (uVar7 >> 5);
+            puVar2 = (transferInfo->validParameterBits).array + (uVar7 >> 5);
             *puVar2 = *puVar2 | 0x80000000U >> ((byte)uVar7 & 0x1f);
           }
           iVar8 = (int)uVar9;
@@ -6636,7 +6663,7 @@ XAnimTransferParametersFromServerTree(XAnimParameterTransferInfo *param_1,XAnimT
           uVar11 = uVar11 + 0x18;
         } while (uVar10 != 0);
       }
-      uVar7 = param_1->dobjCount;
+      uVar7 = transferInfo->dobjCount;
       if (iVar8 == 0) {
         if (0x3ff < uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -6644,7 +6671,7 @@ XAnimTransferParametersFromServerTree(XAnimParameterTransferInfo *param_1,XAnimT
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar2 = (param_1->dobjHasValidParametersBits).array + (uVar7 >> 5);
+        puVar2 = (transferInfo->dobjHasValidParametersBits).array + (uVar7 >> 5);
         *puVar2 = *puVar2 & ~(0x80000000U >> ((byte)uVar7 & 0x1f));
       }
       else {
@@ -6654,11 +6681,11 @@ XAnimTransferParametersFromServerTree(XAnimParameterTransferInfo *param_1,XAnimT
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar2 = (param_1->dobjHasValidParametersBits).array + (uVar7 >> 5);
+        puVar2 = (transferInfo->dobjHasValidParametersBits).array + (uVar7 >> 5);
         *puVar2 = *puVar2 | 0x80000000U >> ((byte)uVar7 & 0x1f);
-        param_1->parameterCount = param_1->parameterCount + (uint)uVar4;
+        transferInfo->parameterCount = transferInfo->parameterCount + (uint)uVar4;
       }
-      param_1->dobjCount = param_1->dobjCount + 1;
+      transferInfo->dobjCount = transferInfo->dobjCount + 1;
     }
     return;
   }
@@ -6674,24 +6701,24 @@ XAnimTransferParametersFromServerTree(XAnimParameterTransferInfo *param_1,XAnimT
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-void __cdecl XAnimResetTime(ushort param_1)
+void __cdecl XAnimResetTime(ushort infoIndex)
 
 {
-  ushort uVar1;
-  XAnimInfo *pXVar2;
+  ushort infoIndex_00;
+  XAnimInfo *pXVar1;
   
-  pXVar2 = GetNonRootAnimInfo(param_1);
-  (pXVar2->state).currentAnimTime = 0.0;
-  (pXVar2->state).oldTime = 0.0;
-  (pXVar2->state).cycleCount = 0;
-  (pXVar2->state).oldCycleCount = 0;
-  pXVar2->notifyIndex = -1;
-  pXVar2 = XAnimGetAnimInfo(param_1);
-  uVar1 = pXVar2->children;
-  while (uVar1 != 0) {
-    XAnimResetTime(uVar1);
-    pXVar2 = XAnimGetAnimInfo(uVar1);
-    uVar1 = pXVar2->next;
+  pXVar1 = GetNonRootAnimInfo(infoIndex);
+  (pXVar1->state).currentAnimTime = 0.0;
+  (pXVar1->state).oldTime = 0.0;
+  (pXVar1->state).cycleCount = 0;
+  (pXVar1->state).oldCycleCount = 0;
+  pXVar1->notifyIndex = -1;
+  pXVar1 = XAnimGetAnimInfo(infoIndex);
+  infoIndex_00 = pXVar1->children;
+  while (infoIndex_00 != 0) {
+    XAnimResetTime(infoIndex_00);
+    pXVar1 = XAnimGetAnimInfo(infoIndex_00);
+    infoIndex_00 = pXVar1->next;
   }
   return;
 }
@@ -6703,40 +6730,41 @@ void __cdecl XAnimResetTime(ushort param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-ushort __cdecl XAnimCloneInitTime(XAnimTree *param_1,ushort param_2,ushort param_3)
+ushort __cdecl XAnimCloneInitTime(XAnimTree *tree,ushort infoIndex,ushort parentIndex)
 
 {
   uchar *puVar1;
-  ushort uVar2;
-  ushort uVar3;
-  XAnimInfo *pXVar4;
-  XAnimToXModel *pXVar5;
-  XAnimInfo *pXVar6;
+  ushort infoIndex_00;
+  ushort infoIndex_01;
+  XAnimInfo *pXVar2;
+  XAnimToXModel *animToModel;
+  XAnimInfo *to;
   
-  pXVar4 = GetNonRootAnimInfo(param_2);
-  pXVar5 = XAnimCloneXAnimToXModel(pXVar4->animToModel);
-  uVar3 = XAnimAllocInfoWithParent
-                    (param_1,pXVar4->subTreeID,pXVar5,(uint)pXVar4->animIndex,param_3,0);
-  pXVar6 = XAnimGetAnimInfo(uVar3);
-  XAnimCloneAnimInfo(pXVar4,pXVar6);
-  pXVar4 = GetNonRootAnimInfo(uVar3);
-  (pXVar4->state).currentAnimTime = 0.0;
-  (pXVar4->state).oldTime = 0.0;
-  (pXVar4->state).cycleCount = 0;
-  (pXVar4->state).oldCycleCount = 0;
-  pXVar4->notifyIndex = -1;
-  if (pXVar6 != (XAnimInfo *)0x0) {
-    puVar1 = &(pXVar6->state).flags;
+  pXVar2 = GetNonRootAnimInfo(infoIndex);
+  animToModel = XAnimCloneXAnimToXModel(pXVar2->animToModel);
+  infoIndex_01 = XAnimAllocInfoWithParent
+                           (tree,pXVar2->subTreeID,animToModel,(uint)pXVar2->animIndex,parentIndex,0
+                           );
+  to = XAnimGetAnimInfo(infoIndex_01);
+  XAnimCloneAnimInfo(pXVar2,to);
+  pXVar2 = GetNonRootAnimInfo(infoIndex_01);
+  (pXVar2->state).currentAnimTime = 0.0;
+  (pXVar2->state).oldTime = 0.0;
+  (pXVar2->state).cycleCount = 0;
+  (pXVar2->state).oldCycleCount = 0;
+  pXVar2->notifyIndex = -1;
+  if (to != (XAnimInfo *)0x0) {
+    puVar1 = &(to->state).flags;
     *puVar1 = *puVar1 | 0x21;
-    (pXVar6->state).weight = 0.0;
-    pXVar4 = XAnimGetAnimInfo(param_2);
-    uVar2 = pXVar4->children;
-    while (uVar2 != 0) {
-      XAnimCloneInitTime(param_1,uVar2,uVar3);
-      pXVar4 = XAnimGetAnimInfo(uVar2);
-      uVar2 = pXVar4->next;
+    (to->state).weight = 0.0;
+    pXVar2 = XAnimGetAnimInfo(infoIndex);
+    infoIndex_00 = pXVar2->children;
+    while (infoIndex_00 != 0) {
+      XAnimCloneInitTime(tree,infoIndex_00,infoIndex_01);
+      pXVar2 = XAnimGetAnimInfo(infoIndex_00);
+      infoIndex_00 = pXVar2->next;
     }
-    return uVar3;
+    return infoIndex_01;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x29a,
@@ -6750,23 +6778,23 @@ ushort __cdecl XAnimCloneInitTime(XAnimTree *param_1,ushort param_2,ushort param
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-ushort __cdecl XAnimInitTime(XAnimTree *param_1,ushort param_2,float param_3)
+ushort __cdecl XAnimInitTime(XAnimTree *tree,ushort infoIndex,float goalTime)
 
 {
   ushort uVar1;
   XAnimInfo *pXVar2;
   
-  pXVar2 = GetNonRootAnimInfo(param_2);
+  pXVar2 = GetNonRootAnimInfo(infoIndex);
   if ((((pXVar2->state).currentAnimTime != 0.0) || ((pXVar2->state).cycleCount != 0)) &&
      ((pXVar2->state).cycleCount == (pXVar2->state).oldCycleCount)) {
-    if ((param_3 != 0.0) && ((pXVar2->state).weight != 0.0)) {
-      uVar1 = XAnimCloneInitTime(param_1,param_2,pXVar2->parent);
-      XAnimClearTreeGoalWeightsNode(param_1,param_2,param_3,1,DEFAULT);
+    if ((goalTime != 0.0) && ((pXVar2->state).weight != 0.0)) {
+      uVar1 = XAnimCloneInitTime(tree,infoIndex,pXVar2->parent);
+      XAnimClearTreeGoalWeightsNode(tree,infoIndex,goalTime,1,DEFAULT);
       return uVar1;
     }
-    XAnimResetTime(param_2);
+    XAnimResetTime(infoIndex);
   }
-  return param_2;
+  return infoIndex;
 }
 
 
@@ -6776,59 +6804,59 @@ ushort __cdecl XAnimInitTime(XAnimTree *param_1,ushort param_2,float param_3)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-ushort __cdecl XAnimInitTimeFullRestart(XAnimTree *param_1,ushort param_2,float param_3)
+ushort __cdecl XAnimInitTimeFullRestart(XAnimTree *tree,ushort infoIndex,float goalTime)
 
 {
   uchar *puVar1;
-  ushort uVar2;
-  ushort uVar3;
-  XAnimInfo *pXVar4;
-  float fVar5;
+  ushort infoIndex_00;
+  ushort infoIndex_01;
+  XAnimInfo *pXVar2;
+  float fVar3;
   
-  pXVar4 = GetNonRootAnimInfo(param_2);
-  if (pXVar4 == (XAnimInfo *)0x0) {
+  pXVar2 = GetNonRootAnimInfo(infoIndex);
+  if (pXVar2 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x263,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if ((pXVar4->animToModel == (XAnimToXModel *)0x0) &&
-     (((pXVar4->field12_0x20).animParent.flags & 0x1000) != 0)) {
-    if (pXVar4->animToModel != (XAnimToXModel *)0x0) {
+  if ((pXVar2->animToModel == (XAnimToXModel *)0x0) &&
+     (((pXVar2->field12_0x20).animParent.flags & 0x1000) != 0)) {
+    if (pXVar2->animToModel != (XAnimToXModel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xf00,
                          ASSERT_TYPE_ASSERT,"(!IsLeafInfo( info ))","%s");
     }
-    fVar5 = 0.0;
-    if ((pXVar4->state).weight == 0.0) {
-      pXVar4 = GetNonRootAnimInfo(param_2);
-      (pXVar4->state).currentAnimTime = 0.0;
-      (pXVar4->state).oldTime = 0.0;
-      (pXVar4->state).cycleCount = 0;
-      (pXVar4->state).oldCycleCount = 0;
-      pXVar4->notifyIndex = -1;
-      pXVar4 = XAnimGetAnimInfo(param_2);
-      uVar2 = pXVar4->children;
-      while (uVar3 = param_2, uVar2 != 0) {
-        XAnimResetTime(uVar2);
-        pXVar4 = XAnimGetAnimInfo(uVar2);
-        uVar2 = pXVar4->next;
+    fVar3 = 0.0;
+    if ((pXVar2->state).weight == 0.0) {
+      pXVar2 = GetNonRootAnimInfo(infoIndex);
+      (pXVar2->state).currentAnimTime = 0.0;
+      (pXVar2->state).oldTime = 0.0;
+      (pXVar2->state).cycleCount = 0;
+      (pXVar2->state).oldCycleCount = 0;
+      pXVar2->notifyIndex = -1;
+      pXVar2 = XAnimGetAnimInfo(infoIndex);
+      infoIndex_00 = pXVar2->children;
+      while (infoIndex_01 = infoIndex, infoIndex_00 != 0) {
+        XAnimResetTime(infoIndex_00);
+        pXVar2 = XAnimGetAnimInfo(infoIndex_00);
+        infoIndex_00 = pXVar2->next;
       }
     }
     else {
-      uVar3 = XAnimCloneInitTime(param_1,param_2,pXVar4->parent);
-      XAnimClearTreeGoalWeightsNode(param_1,param_2,param_3,1,DEFAULT);
-      if (param_3 == fVar5) {
-        pXVar4 = GetNonRootAnimInfo(uVar3);
-        if (pXVar4 == (XAnimInfo *)0x0) {
+      infoIndex_01 = XAnimCloneInitTime(tree,infoIndex,pXVar2->parent);
+      XAnimClearTreeGoalWeightsNode(tree,infoIndex,goalTime,1,DEFAULT);
+      if (goalTime == fVar3) {
+        pXVar2 = GetNonRootAnimInfo(infoIndex_01);
+        if (pXVar2 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xf0a,
                              ASSERT_TYPE_ASSERT,"(info)","%s");
         }
-        puVar1 = &(pXVar4->state).flags;
+        puVar1 = &(pXVar2->state).flags;
         *puVar1 = *puVar1 | 4;
       }
     }
-    return uVar3;
+    return infoIndex_01;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xeff,
@@ -6855,175 +6883,176 @@ ushort __cdecl XAnimInitTimeFullRestart(XAnimTree *param_1,ushort param_2,float 
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimUpdateOldTime(DObj *param_1,ushort param_2,XAnimState *param_3,float param_4,bool param_5,
-                  bool *param_6,bool *param_7,int param_8,XModelNameMap *param_9)
+XAnimUpdateOldTime(DObj *obj,ushort infoIndex,XAnimState *syncState,float dtime,bool parentHasWeight
+                  ,bool *childHasTimeForParent,bool *parentHasSyncGroups,int entnum,
+                  XModelNameMap *modelNameMap)
 
 {
   float *pfVar1;
   uchar *puVar2;
-  float fVar3;
-  ushort uVar4;
-  uint uVar5;
-  byte bVar6;
+  float goalTime;
+  ushort uVar3;
+  uint uVar4;
+  byte bVar5;
+  XAnimInfo *pXVar6;
   XAnimInfo *pXVar7;
-  XAnimInfo *pXVar8;
-  ushort uVar9;
-  byte bVar10;
-  XAnimState *pXVar11;
-  XAnimTree *pXVar12;
-  float fVar13;
-  float fVar14;
+  ushort infoIndex_00;
+  byte value;
+  XAnimState *pXVar8;
+  XAnimTree *tree;
+  float fVar9;
+  float goalTime_00;
   bool local_res20 [8];
   bool local_78 [8];
   XAnimInfo *local_70;
   XAnimTree *local_68;
   
-  pXVar12 = param_1->tree;
-  local_68 = pXVar12;
-  if (param_7 == (bool *)0x0) {
+  tree = obj->tree;
+  local_68 = tree;
+  if (parentHasSyncGroups == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xf24,
                        ASSERT_TYPE_ASSERT,"(parentHasSyncGroups)","%s");
   }
-  if (pXVar12 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xf25,
                        ASSERT_TYPE_ASSERT,"( tree )","%s");
   }
-  if (pXVar12->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xf26,
                        ASSERT_TYPE_ASSERT,"( tree->anims )","%s");
   }
-  fVar14 = 0.0;
-  if (param_4 < 0.0) {
+  goalTime_00 = 0.0;
+  if (dtime < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xf27,
                        ASSERT_TYPE_ASSERT,"( ( dtime >= 0 ) )","%s\n\t( dtime ) = %g");
   }
-  pXVar7 = GetNonRootAnimInfo(param_2);
-  local_70 = pXVar7;
-  pXVar8 = XAnimGetAnimInfo(param_2);
-  if (pXVar8->inuse == false) {
+  pXVar6 = GetNonRootAnimInfo(infoIndex);
+  local_70 = pXVar6;
+  pXVar7 = XAnimGetAnimInfo(infoIndex);
+  if (pXVar7->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xf2b,
                        ASSERT_TYPE_ASSERT,"( XAnimInfoIsInUse( infoIndex ) )","%s");
   }
-  pXVar11 = &pXVar7->state;
-  if ((!param_5) || (fVar13 = (pXVar7->state).goalTime, fVar13 <= param_4)) {
-    fVar13 = (pXVar7->state).goalWeight;
-    (pXVar7->state).weight = fVar13;
-    (pXVar7->state).startWeight = fVar13;
-    (pXVar7->state).goalTime = 0.0;
-    (pXVar7->state).goalDuration = 0.0;
+  pXVar8 = &pXVar6->state;
+  if ((!parentHasWeight) || (fVar9 = (pXVar6->state).goalTime, fVar9 <= dtime)) {
+    fVar9 = (pXVar6->state).goalWeight;
+    (pXVar6->state).weight = fVar9;
+    (pXVar6->state).startWeight = fVar9;
+    (pXVar6->state).goalTime = 0.0;
+    (pXVar6->state).goalDuration = 0.0;
   }
   else {
-    fVar3 = (pXVar7->state).goalDuration;
-    fVar13 = XAnimCurve_GetValue((pXVar7->state).curveID,(fVar3 - fVar13) + param_4,fVar3,
-                                 (pXVar7->state).startWeight,(pXVar7->state).goalWeight);
-    pfVar1 = &(pXVar7->state).weight;
-    *pfVar1 = fVar13;
-    if (fVar13 < 1.0000001e-06) {
-      *pfVar1 = (pXVar7->state).goalWeight * 0.001;
+    goalTime = (pXVar6->state).goalDuration;
+    fVar9 = XAnimCurve_GetValue((pXVar6->state).curveID,(goalTime - fVar9) + dtime,goalTime,
+                                (pXVar6->state).startWeight,(pXVar6->state).goalWeight);
+    pfVar1 = &(pXVar6->state).weight;
+    *pfVar1 = fVar9;
+    if (fVar9 < 1.0000001e-06) {
+      *pfVar1 = (pXVar6->state).goalWeight * 0.001;
     }
-    (pXVar7->state).goalTime = (pXVar7->state).goalTime - param_4;
+    (pXVar6->state).goalTime = (pXVar6->state).goalTime - dtime;
   }
-  if ((!param_5) || (param_5 = true, fVar14 == (pXVar7->state).weight)) {
-    param_5 = false;
+  if ((!parentHasWeight) || (parentHasWeight = true, goalTime_00 == (pXVar6->state).weight)) {
+    parentHasWeight = false;
   }
-  if (pXVar7 == (XAnimInfo *)0x0) {
+  if (pXVar6 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x29a,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  puVar2 = &(pXVar7->state).flags;
+  puVar2 = &(pXVar6->state).flags;
   *puVar2 = *puVar2 & 0xfe;
-  if (pXVar7 == (XAnimInfo *)0x0) {
+  if (pXVar6 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x29a,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  puVar2 = &(pXVar7->state).flags;
+  puVar2 = &(pXVar6->state).flags;
   *puVar2 = *puVar2 & 0xfb;
-  if (pXVar7 != (XAnimInfo *)0x0) {
-    puVar2 = &(pXVar7->state).flags;
+  if (pXVar6 != (XAnimInfo *)0x0) {
+    puVar2 = &(pXVar6->state).flags;
     *puVar2 = *puVar2 & 0xdf;
-    if (pXVar7 == (XAnimInfo *)0x0) {
+    if (pXVar6 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x29a,
                          ASSERT_TYPE_ASSERT,"(info)","%s");
     }
-    puVar2 = &(pXVar7->state).flags;
+    puVar2 = &(pXVar6->state).flags;
     *puVar2 = *puVar2 & 0x7f;
-    pXVar8 = XAnimGetAnimInfo(param_2);
-    if (pXVar8->inuse != false) {
-      bVar10 = false;
-      if (pXVar7->animToModel == (XAnimToXModel *)0x0) {
+    pXVar7 = XAnimGetAnimInfo(infoIndex);
+    if (pXVar7->inuse != false) {
+      value = false;
+      if (pXVar6->animToModel == (XAnimToXModel *)0x0) {
         local_res20[0] = false;
-        uVar5 = (pXVar7->field12_0x20).animParent.flags;
-        if ((uVar5 & 4) != 0) {
-          param_3 = pXVar11;
+        uVar4 = (pXVar6->field12_0x20).animParent.flags;
+        if ((uVar4 & 4) != 0) {
+          syncState = pXVar8;
         }
-        if ((uVar5 & 3) != 0) {
-          bVar10 = false;
-          if ((pXVar7->field12_0x20).animParent.syncGroup != COUNT) {
-            bVar10 = true;
+        if ((uVar4 & 3) != 0) {
+          value = false;
+          if ((pXVar6->field12_0x20).animParent.syncGroup != COUNT) {
+            value = true;
           }
         }
-        uVar9 = pXVar7->children;
-        if (uVar9 != 0) {
+        infoIndex_00 = pXVar6->children;
+        if (infoIndex_00 != 0) {
           do {
-            pXVar7 = XAnimGetAnimInfo(uVar9);
-            uVar4 = pXVar7->next;
-            XAnimUpdateOldTime(param_1,uVar9,param_3,param_4,param_5,local_res20,local_78,param_8,
-                               param_9);
-            bVar10 = bVar10 | local_78[0];
-            uVar9 = uVar4;
-          } while (uVar4 != 0);
-          pXVar11 = &local_70->state;
-          pXVar7 = local_70;
+            pXVar6 = XAnimGetAnimInfo(infoIndex_00);
+            uVar3 = pXVar6->next;
+            XAnimUpdateOldTime(obj,infoIndex_00,syncState,dtime,parentHasWeight,local_res20,local_78
+                               ,entnum,modelNameMap);
+            value = value | local_78[0];
+            infoIndex_00 = uVar3;
+          } while (uVar3 != 0);
+          pXVar8 = &local_70->state;
+          pXVar6 = local_70;
         }
-        XAnimCustomNodeUpdate(param_1,pXVar7,param_2,param_4,false,param_9);
-        pXVar12 = local_68;
+        XAnimCustomNodeUpdate(obj,pXVar6,infoIndex,dtime,false,modelNameMap);
+        tree = local_68;
       }
       else {
-        if ((pXVar7->field12_0x20).parts == (XAnimParts *)0x0) {
+        if ((pXVar6->field12_0x20).parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xf4f,
                              ASSERT_TYPE_ASSERT,"(parts)","%s");
         }
-        if (fVar14 == ((pXVar7->field12_0x20).parts)->frequency) {
+        if (goalTime_00 == ((pXVar6->field12_0x20).parts)->frequency) {
           local_res20[0] = false;
         }
         else {
           local_res20[0] = true;
         }
       }
-      if ((param_5 == false) || (local_res20[0] == false)) {
-        if ((pXVar7->animToModel == (XAnimToXModel *)0x0) &&
-           ((*(byte *)&pXVar7->field12_0x20 & 4) != 0)) {
-          XAnimInitTime(pXVar12,param_2,fVar14);
+      if ((parentHasWeight == false) || (local_res20[0] == false)) {
+        if ((pXVar6->animToModel == (XAnimToXModel *)0x0) &&
+           ((*(byte *)&pXVar6->field12_0x20 & 4) != 0)) {
+          XAnimInitTime(tree,infoIndex,goalTime_00);
         }
-        else if ((param_3->currentAnimTime != pXVar11->currentAnimTime) ||
-                ((pXVar7->state).cycleCount != param_3->cycleCount)) {
-          pXVar11->currentAnimTime = param_3->currentAnimTime;
-          (pXVar7->state).cycleCount = param_3->cycleCount;
-          pXVar7->notifyIndex = -1;
+        else if ((syncState->currentAnimTime != pXVar8->currentAnimTime) ||
+                ((pXVar6->state).cycleCount != syncState->cycleCount)) {
+          pXVar8->currentAnimTime = syncState->currentAnimTime;
+          (pXVar6->state).cycleCount = syncState->cycleCount;
+          pXVar6->notifyIndex = -1;
         }
       }
       else {
-        *param_6 = true;
+        *childHasTimeForParent = true;
       }
-      bVar6 = (pXVar7->state).flags;
-      if (((bVar6 & 0x10) == 0) ||
-         ((pXVar7->animToModel != (XAnimToXModel *)0x0 && ((bVar6 & 0x40) == 0)))) {
-        (pXVar7->state).oldTime = pXVar11->currentAnimTime;
-        (pXVar7->state).oldCycleCount = (pXVar7->state).cycleCount;
-        bVar6 = (pXVar7->state).flags;
+      bVar5 = (pXVar6->state).flags;
+      if (((bVar5 & 0x10) == 0) ||
+         ((pXVar6->animToModel != (XAnimToXModel *)0x0 && ((bVar5 & 0x40) == 0)))) {
+        (pXVar6->state).oldTime = pXVar8->currentAnimTime;
+        (pXVar6->state).oldCycleCount = (pXVar6->state).cycleCount;
+        bVar5 = (pXVar6->state).flags;
       }
-      (pXVar7->state).flags = bVar6 & 0xbf;
-      InfoSetStateFlag(pXVar7,XANIMSTATE_HAS_SYNC_GROUPS,(bool)bVar10);
-      *param_7 = (bool)bVar10;
+      (pXVar6->state).flags = bVar5 & 0xbf;
+      InfoSetStateFlag(pXVar6,XANIMSTATE_HAS_SYNC_GROUPS,(bool)value);
+      *parentHasSyncGroups = (bool)value;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -7056,43 +7085,43 @@ XAnimUpdateOldTime(DObj *param_1,ushort param_2,XAnimState *param_3,float param_
 
 float __cdecl
 XAnimGetServerNotifyFracSyncTotal
-          (DObj *param_1,XAnimInfo *param_2,XAnimState *param_3,XAnimState *param_4,float param_5)
+          (DObj *obj,XAnimInfo *info,XAnimState *syncState,XAnimState *nextSyncState,float dtime)
 
 {
   undefined1 auVar1 [16];
-  XAnimInfo *pXVar2;
-  ushort uVar3;
+  XAnimInfo *info_00;
+  ushort infoIndex;
   undefined1 extraout_var [60];
-  undefined1 auVar4 [64];
+  undefined1 auVar2 [64];
+  undefined1 auVar3 [64];
+  float fVar4;
   undefined1 auVar5 [64];
-  float fVar6;
-  undefined1 auVar7 [64];
   undefined1 extraout_var_00 [60];
   
-  auVar5._0_4_ = XAnimGetNextServerNotifyFrac(param_1,param_2,param_3,param_4,param_5);
-  auVar5._4_60_ = extraout_var;
-  uVar3 = param_2->children;
-  auVar7 = ZEXT1664(auVar5._0_16_);
-  if (uVar3 != 0) {
-    fVar6 = 0.0;
-    if (uVar3 == 0) {
+  auVar3._0_4_ = XAnimGetNextServerNotifyFrac(obj,info,syncState,nextSyncState,dtime);
+  auVar3._4_60_ = extraout_var;
+  infoIndex = info->children;
+  auVar5 = ZEXT1664(auVar3._0_16_);
+  if (infoIndex != 0) {
+    fVar4 = 0.0;
+    if (infoIndex == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x11d,
                          ASSERT_TYPE_ASSERT,"( infoIndex ) != ( 0 )","%s != %s\n\t%i, %i");
     }
     do {
-      pXVar2 = XAnimGetAnimInfo(uVar3);
-      if ((fVar6 != (pXVar2->state).weight) && (fVar6 != (pXVar2->state).goalWeight)) {
-        auVar4._0_4_ = XAnimGetServerNotifyFracSyncTotal(param_1,pXVar2,param_3,param_4,param_5);
-        auVar4._4_60_ = extraout_var_00;
-        auVar1 = vminss_avx(auVar4._0_16_,auVar7._0_16_);
-        auVar7 = ZEXT1664(auVar1);
+      info_00 = XAnimGetAnimInfo(infoIndex);
+      if ((fVar4 != (info_00->state).weight) && (fVar4 != (info_00->state).goalWeight)) {
+        auVar2._0_4_ = XAnimGetServerNotifyFracSyncTotal(obj,info_00,syncState,nextSyncState,dtime);
+        auVar2._4_60_ = extraout_var_00;
+        auVar1 = vminss_avx(auVar2._0_16_,auVar5._0_16_);
+        auVar5 = ZEXT1664(auVar1);
       }
-      uVar3 = pXVar2->next;
-    } while (uVar3 != 0);
-    auVar5 = ZEXT1664(auVar7._0_16_);
+      infoIndex = info_00->next;
+    } while (infoIndex != 0);
+    auVar3 = ZEXT1664(auVar5._0_16_);
   }
-  return auVar5._0_4_;
+  return auVar3._0_4_;
 }
 
 
@@ -7114,7 +7143,7 @@ XAnimGetServerNotifyFracSyncTotal
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-float __cdecl XAnimFindServerNoteTrackLeafNode(DObj *param_1,XAnimInfo *param_2,float param_3)
+float __cdecl XAnimFindServerNoteTrackLeafNode(DObj *obj,XAnimInfo *info,float dtime)
 
 {
   XAnimParts *pXVar1;
@@ -7123,18 +7152,18 @@ float __cdecl XAnimFindServerNoteTrackLeafNode(DObj *param_1,XAnimInfo *param_2,
   undefined1 auVar4 [16];
   XAnimState local_88 [2];
   
-  if (param_2->inuse == false) {
+  if (info->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xfb1,
                        ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
   }
-  pXVar1 = (param_2->field12_0x20).parts;
+  pXVar1 = (info->field12_0x20).parts;
   if (pXVar1 == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xfb5,
                        ASSERT_TYPE_ASSERT,"(parts)","%s");
   }
-  fVar3 = param_3 * pXVar1->frequency * (param_2->state).rate;
+  fVar3 = dtime * pXVar1->frequency * (info->state).rate;
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
   if (fVar3 != 0.0) {
@@ -7143,11 +7172,11 @@ float __cdecl XAnimFindServerNoteTrackLeafNode(DObj *param_1,XAnimInfo *param_2,
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xfbd,
                          ASSERT_TYPE_ASSERT,"( ( I_fabs( dtime ) < 32767.0f ) )","( dtime ) = %g");
     }
-    local_88[0].currentAnimTime = fVar3 + (param_2->state).oldTime;
-    local_88[0].cycleCount = (param_2->state).oldCycleCount;
-    if ((local_88[0].currentAnimTime < 0.0) &&
-       ((param_2->notifyName != 0 || (param_2->notifyType != 0)))) {
-      SL_ConvertToString(param_2->notifyName);
+    local_88[0].currentAnimTime = fVar3 + (info->state).oldTime;
+    local_88[0].cycleCount = (info->state).oldCycleCount;
+    if ((local_88[0].currentAnimTime < 0.0) && ((info->notifyName != 0 || (info->notifyType != 0))))
+    {
+      SL_ConvertToString(info->notifyName);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xfc2,
                          ASSERT_TYPE_ASSERT,
@@ -7171,8 +7200,7 @@ float __cdecl XAnimFindServerNoteTrackLeafNode(DObj *param_1,XAnimInfo *param_2,
     }
     else if (1.0 <= local_88[0].currentAnimTime) {
       if (bVar2 == 0) {
-        auVar4 = vcmpss_avx(SUB6416(ZEXT464(0x3f7ffffe),0),ZEXT416((uint)(param_2->state).oldTime),2
-                           );
+        auVar4 = vcmpss_avx(SUB6416(ZEXT464(0x3f7ffffe),0),ZEXT416((uint)(info->state).oldTime),2);
         auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x3f7ffffe),0),SUB6416(ZEXT464(0x3f800000),0),auVar4)
         ;
         local_88[0].currentAnimTime = auVar4._0_4_;
@@ -7184,12 +7212,12 @@ float __cdecl XAnimFindServerNoteTrackLeafNode(DObj *param_1,XAnimInfo *param_2,
         } while (1.0 <= local_88[0].currentAnimTime);
       }
     }
-    if (((param_2->notifyName == 0) && (param_2->notifyType == 0)) ||
-       ((param_2->state).currentAnimTime - local_88[0].currentAnimTime <=
-        (float)(int)(short)(local_88[0].cycleCount - (param_2->state).cycleCount))) {
-      local_88[0].oldTime = (param_2->state).currentAnimTime;
-      local_88[0].oldCycleCount = (param_2->state).cycleCount;
-      fVar3 = XAnimGetNextServerNotifyFrac(param_1,param_2,&param_2->state,local_88,fVar3);
+    if (((info->notifyName == 0) && (info->notifyType == 0)) ||
+       ((info->state).currentAnimTime - local_88[0].currentAnimTime <=
+        (float)(int)(short)(local_88[0].cycleCount - (info->state).cycleCount))) {
+      local_88[0].oldTime = (info->state).currentAnimTime;
+      local_88[0].oldCycleCount = (info->state).cycleCount;
+      fVar3 = XAnimGetNextServerNotifyFrac(obj,info,&info->state,local_88,fVar3);
       return fVar3;
     }
   }
@@ -7217,26 +7245,25 @@ float __cdecl XAnimFindServerNoteTrackLeafNode(DObj *param_1,XAnimInfo *param_2,
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-float __cdecl XAnimFindServerNoteTrackSyncSubTree(DObj *param_1,XAnimInfo *param_2,float param_3)
+float __cdecl XAnimFindServerNoteTrackSyncSubTree(DObj *obj,XAnimInfo *info,float dtime)
 
 {
   uint uVar1;
   uint uVar2;
-  int iVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
+  int line;
+  float fVar3;
+  undefined1 auVar4 [16];
   undefined1 auStackY_e8 [32];
   XAnimState local_a0;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_a0.currentAnimTime = param_3 + (param_2->state).oldTime;
-  local_a0.cycleCount = (param_2->state).oldCycleCount;
-  auVar5._0_12_ = ZEXT812(0);
-  auVar5._12_4_ = 0;
-  if ((local_a0.currentAnimTime < 0.0) && ((param_2->notifyName != 0 || (param_2->notifyType != 0)))
-     ) {
-    SL_ConvertToString(param_2->notifyName);
+  local_a0.currentAnimTime = dtime + (info->state).oldTime;
+  local_a0.cycleCount = (info->state).oldCycleCount;
+  auVar4._0_12_ = ZEXT812(0);
+  auVar4._12_4_ = 0;
+  if ((local_a0.currentAnimTime < 0.0) && ((info->notifyName != 0 || (info->notifyType != 0)))) {
+    SL_ConvertToString(info->notifyName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xffe,
                        ASSERT_TYPE_ASSERT,
@@ -7245,20 +7272,20 @@ float __cdecl XAnimFindServerNoteTrackSyncSubTree(DObj *param_1,XAnimInfo *param
                        "%s\n\tAnimation playing backwards with active notetrack %s and notifyType %d"
                       );
   }
-  if (param_2->inuse == false) {
+  if (info->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1001,
                        ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
   }
-  if (32767.0 <= ABS(param_3)) {
+  if (32767.0 <= ABS(dtime)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1004,
                        ASSERT_TYPE_ASSERT,"( ( I_fabs( dtime ) < 32767.0f ) )","( dtime ) = %g");
   }
-  uVar1 = (param_2->field12_0x20).animParent.flags;
+  uVar1 = (info->field12_0x20).animParent.flags;
   uVar2 = uVar1 & 2;
   uVar1 = uVar1 & 1;
-  if (param_3 < 0.0) {
+  if (dtime < 0.0) {
     if (uVar2 == 0) {
       if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -7276,7 +7303,7 @@ float __cdecl XAnimFindServerNoteTrackSyncSubTree(DObj *param_1,XAnimInfo *param
                            ASSERT_TYPE_ASSERT,"( ( time < 1.f ) )","( time ) = %g");
       }
       if (local_a0.currentAnimTime < 0.0) {
-        iVar3 = 0x102d;
+        line = 0x102d;
         goto LAB_14193d0e5;
       }
     }
@@ -7287,8 +7314,8 @@ float __cdecl XAnimFindServerNoteTrackSyncSubTree(DObj *param_1,XAnimInfo *param
                            ASSERT_TYPE_ASSERT,"(!(info->animParent.flags & XANIM_LOOP_SYNC_TIME))",
                            "%s");
       }
-      auVar5 = vmaxss_avx(ZEXT416((uint)local_a0.currentAnimTime),auVar5);
-      local_a0.currentAnimTime = auVar5._0_4_;
+      auVar4 = vmaxss_avx(ZEXT416((uint)local_a0.currentAnimTime),auVar4);
+      local_a0.currentAnimTime = auVar4._0_4_;
     }
   }
   else if (uVar2 == 0) {
@@ -7307,10 +7334,10 @@ float __cdecl XAnimFindServerNoteTrackSyncSubTree(DObj *param_1,XAnimInfo *param
                          ASSERT_TYPE_ASSERT,"( ( time < 1.f ) )","( time ) = %g");
     }
     if (local_a0.currentAnimTime < 0.0) {
-      iVar3 = 0x1018;
+      line = 0x1018;
 LAB_14193d0e5:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",iVar3,
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",line,
                          ASSERT_TYPE_ASSERT,"( ( !(time < 0.f) ) )","( time ) = %g");
     }
   }
@@ -7322,22 +7349,22 @@ LAB_14193d0e5:
                          "%s");
     }
     if (1.0 <= local_a0.currentAnimTime) {
-      auVar5 = vcmpss_avx(SUB6416(ZEXT464(0x3f7ffffe),0),ZEXT416((uint)(param_2->state).oldTime),2);
-      auVar5 = vblendvps_avx(SUB6416(ZEXT464(0x3f7ffffe),0),SUB6416(ZEXT464(0x3f800000),0),auVar5);
-      local_a0.currentAnimTime = auVar5._0_4_;
+      auVar4 = vcmpss_avx(SUB6416(ZEXT464(0x3f7ffffe),0),ZEXT416((uint)(info->state).oldTime),2);
+      auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x3f7ffffe),0),SUB6416(ZEXT464(0x3f800000),0),auVar4);
+      local_a0.currentAnimTime = auVar4._0_4_;
     }
   }
-  if (((param_2->notifyName == 0) && (param_2->notifyType == 0)) ||
-     ((param_2->state).currentAnimTime - local_a0.currentAnimTime <=
-      (float)(int)(short)(local_a0.cycleCount - (param_2->state).cycleCount))) {
-    local_a0.oldTime = (param_2->state).currentAnimTime;
-    local_a0.oldCycleCount = (param_2->state).cycleCount;
-    fVar4 = XAnimGetServerNotifyFracSyncTotal(param_1,param_2,&param_2->state,&local_a0,param_3);
+  if (((info->notifyName == 0) && (info->notifyType == 0)) ||
+     ((info->state).currentAnimTime - local_a0.currentAnimTime <=
+      (float)(int)(short)(local_a0.cycleCount - (info->state).cycleCount))) {
+    local_a0.oldTime = (info->state).currentAnimTime;
+    local_a0.oldCycleCount = (info->state).cycleCount;
+    fVar3 = XAnimGetServerNotifyFracSyncTotal(obj,info,&info->state,&local_a0,dtime);
   }
   else {
-    fVar4 = 1.0;
+    fVar3 = 1.0;
   }
-  return fVar4;
+  return fVar3;
 }
 
 
@@ -7360,87 +7387,88 @@ LAB_14193d0e5:
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 float __cdecl
-XAnimFindServerNoteTrack(DObj *param_1,ushort param_2,float param_3,XAnimSyncGroupCalcData *param_4)
+XAnimFindServerNoteTrack
+          (DObj *obj,ushort infoIndex,float dtime,XAnimSyncGroupCalcData *syncGroupCalcData)
 
 {
   XAnimSyncGroupID XVar1;
-  ushort uVar2;
-  XAnimTree *pXVar3;
-  undefined1 auVar4 [16];
-  XAnimInfo *pXVar5;
-  float fVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
-  undefined1 auVar9 [64];
+  ushort infoIndex_00;
+  XAnimTree *tree;
+  undefined1 auVar2 [16];
+  XAnimInfo *pXVar3;
+  float fVar4;
+  float fVar5;
+  undefined1 auVar6 [64];
+  undefined1 auVar7 [64];
   undefined1 extraout_var [60];
   
-  pXVar3 = param_1->tree;
-  if (pXVar3 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1047,
                        ASSERT_TYPE_ASSERT,"( tree )","%s");
   }
-  fVar6 = 0.0;
-  if (param_3 < 0.0) {
+  fVar4 = 0.0;
+  if (dtime < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1049,
                        ASSERT_TYPE_ASSERT,"( dtime >= 0 )","%s");
   }
-  if (pXVar3->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x104a,
                        ASSERT_TYPE_ASSERT,"( tree->anims )","%s");
   }
-  if (param_4 != (XAnimSyncGroupCalcData *)0x0) {
-    pXVar5 = GetNonRootAnimInfo(param_2);
-    if ((fVar6 != (pXVar5->state).weight) && (fVar6 != (pXVar5->state).goalWeight)) {
-      if (pXVar5->inuse == false) {
+  if (syncGroupCalcData != (XAnimSyncGroupCalcData *)0x0) {
+    pXVar3 = GetNonRootAnimInfo(infoIndex);
+    if ((fVar4 != (pXVar3->state).weight) && (fVar4 != (pXVar3->state).goalWeight)) {
+      if (pXVar3->inuse == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1054,
                            ASSERT_TYPE_ASSERT,"( info->inuse )","%s");
       }
-      if (pXVar5->animToModel != (XAnimToXModel *)0x0) {
-        fVar6 = XAnimFindServerNoteTrackLeafNode(param_1,pXVar5,param_3);
-        return fVar6;
+      if (pXVar3->animToModel != (XAnimToXModel *)0x0) {
+        fVar4 = XAnimFindServerNoteTrackLeafNode(obj,pXVar3,dtime);
+        return fVar4;
       }
-      if ((*(byte *)&pXVar5->field12_0x20 & 3) == 0) {
-        if ((param_1->entnum != 0) && (pXVar5->notifyName != 0)) {
+      if ((*(byte *)&pXVar3->field12_0x20 & 3) == 0) {
+        if ((obj->entnum != 0) && (pXVar3->notifyName != 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x106f,
                              ASSERT_TYPE_ASSERT,
                              "( !(obj->entnum && (info->notifyName != ( static_cast< scr_string_t >( 0 ) )) ) )"
                              ,"%s");
         }
-        fVar7 = param_3 * (pXVar5->state).rate;
-        if (fVar7 != fVar6) {
-          auVar9 = ZEXT464(0x3f800000);
-          fVar6 = 1.0;
-          uVar2 = pXVar5->children;
-          while (uVar2 != 0) {
-            auVar8._0_4_ = XAnimFindServerNoteTrack(param_1,uVar2,fVar7,param_4);
-            auVar8._4_60_ = extraout_var;
-            auVar4 = vminss_avx(auVar8._0_16_,auVar9._0_16_);
-            auVar9 = ZEXT1664(auVar4);
-            pXVar5 = XAnimGetAnimInfo(uVar2);
-            fVar6 = auVar9._0_4_;
-            uVar2 = pXVar5->next;
+        fVar5 = dtime * (pXVar3->state).rate;
+        if (fVar5 != fVar4) {
+          auVar7 = ZEXT464(0x3f800000);
+          fVar4 = 1.0;
+          infoIndex_00 = pXVar3->children;
+          while (infoIndex_00 != 0) {
+            auVar6._0_4_ = XAnimFindServerNoteTrack(obj,infoIndex_00,fVar5,syncGroupCalcData);
+            auVar6._4_60_ = extraout_var;
+            auVar2 = vminss_avx(auVar6._0_16_,auVar7._0_16_);
+            auVar7 = ZEXT1664(auVar2);
+            pXVar3 = XAnimGetAnimInfo(infoIndex_00);
+            fVar4 = auVar7._0_4_;
+            infoIndex_00 = pXVar3->next;
           }
-          return fVar6;
+          return fVar4;
         }
       }
       else {
-        XVar1 = (pXVar5->field12_0x20).animParent.syncGroup;
+        XVar1 = (pXVar3->field12_0x20).animParent.syncGroup;
         if (XVar1 == COUNT) {
-          fVar7 = XAnimGetAverageRateFrequency(pXVar3,param_2);
-          fVar7 = fVar7 * (pXVar5->state).rate;
+          fVar5 = XAnimGetAverageRateFrequency(tree,infoIndex);
+          fVar5 = fVar5 * (pXVar3->state).rate;
         }
         else {
-          fVar7 = param_4->syncGroupInfo[XVar1].frequency;
+          fVar5 = syncGroupCalcData->syncGroupInfo[XVar1].frequency;
         }
-        if (fVar7 * param_3 != fVar6) {
-          if (fVar6 <= (pXVar5->state).oldTime) {
-            fVar6 = XAnimFindServerNoteTrackSyncSubTree(param_1,pXVar5,fVar7 * param_3);
-            return fVar6;
+        if (fVar5 * dtime != fVar4) {
+          if (fVar4 <= (pXVar3->state).oldTime) {
+            fVar4 = XAnimFindServerNoteTrackSyncSubTree(obj,pXVar3,fVar5 * dtime);
+            return fVar4;
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1069,
@@ -7460,7 +7488,7 @@ XAnimFindServerNoteTrack(DObj *param_1,ushort param_2,float param_3,XAnimSyncGro
 // 1419336E0  XAnimAddServerNotify  (xanim/xanim.cpp:4225)
 // global s_notifyListSVSize 1500309d8 HighGlobal int (4)
 
-void __cdecl XAnimAddServerNotify(scr_string_t param_1,scr_string_t param_2)
+void __cdecl XAnimAddServerNotify(scr_string_t notifyName,scr_string_t notetrackName)
 
 {
   longlong lVar1;
@@ -7474,8 +7502,8 @@ void __cdecl XAnimAddServerNotify(scr_string_t param_1,scr_string_t param_2)
   }
   lVar1 = (longlong)s_notifyListSVSize;
   s_notifyListSVSize = s_notifyListSVSize + 1;
-  s_notifyListSV[lVar1].noteName = param_2;
-  s_notifyListSV[lVar1].notifyName = param_1;
+  s_notifyListSV[lVar1].noteName = notetrackName;
+  s_notifyListSV[lVar1].notifyName = notifyName;
   return;
 }
 
@@ -7505,211 +7533,211 @@ void __cdecl XAnimAddServerNotify(scr_string_t param_1,scr_string_t param_2)
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl XAnimProcessServerNotify(DObj *param_1,XAnimInfo *param_2,float param_3)
+void __cdecl XAnimProcessServerNotify(DObj *obj,XAnimInfo *info,float time)
 
 {
   float fVar1;
   short sVar2;
   XAnimNotifyInfo *pXVar3;
-  scrContext_t *psVar4;
-  XAnimParts *pXVar5;
-  XAnimNotifyInfo *pXVar6;
-  uint uVar7;
-  int iVar8;
-  ulonglong uVar9;
-  float fVar10;
+  scrContext_t *scrContext;
+  XAnimParts *parts;
+  XAnimNotifyInfo *pXVar4;
+  uint uVar5;
+  int iVar6;
+  ulonglong uVar7;
+  float fVar8;
   
-  if ((param_2->state).goalWeight == 0.0) {
+  if ((info->state).goalWeight == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1094,
                        ASSERT_TYPE_ASSERT,"(info->state.goalWeight)","%s");
   }
-  fVar10 = 1.0;
-  if (1.0 < param_3) {
+  fVar8 = 1.0;
+  if (1.0 < time) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1095,
                        ASSERT_TYPE_ASSERT,"( ( time <= 1.f ) )","( time ) = %g");
   }
-  if ((param_1->tree != (XAnimTree *)0x0) && (param_1->tree->owner != SERVER)) {
+  if ((obj->tree != (XAnimTree *)0x0) && (obj->tree->owner != SERVER)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1096,
                        ASSERT_TYPE_ASSERT,"(!obj->tree || obj->tree->owner == XAnimOwner::SERVER)",
                        "%s");
   }
-  if ((param_1->entnum != 0) && (param_2->notifyName != 0)) {
-    psVar4 = ScriptContext_Server();
-    if (fVar10 == (param_2->state).currentAnimTime) {
-      Scr_AddConstString(psVar4,g_endNotetrackName);
-      Scr_NotifyNum(psVar4,param_1->entnum - 1,ENTITY_CLASS_GENTITY,param_2->notifyName,1,
+  if ((obj->entnum != 0) && (info->notifyName != 0)) {
+    scrContext = ScriptContext_Server();
+    if (fVar8 == (info->state).currentAnimTime) {
+      Scr_AddConstString(scrContext,g_endNotetrackName);
+      Scr_NotifyNum(scrContext,obj->entnum - 1,ENTITY_CLASS_GENTITY,info->notifyName,1,
                     LOCAL_CLIENT_0);
-      XAnimAddServerNotify(param_2->notifyName,g_endNotetrackName);
+      XAnimAddServerNotify(info->notifyName,g_endNotetrackName);
     }
     else {
-      if (param_1->tree == (XAnimTree *)0x0) {
+      if (obj->tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x10a8,
                            ASSERT_TYPE_ASSERT,"(tree)","%s");
       }
-      pXVar5 = XAnimGetPartsFromInfo(param_1->tree,param_2);
-      if ((pXVar5 == (XAnimParts *)0x0) ||
-         ((param_2->notifyIndex < 0 &&
-          (XAnimUpdateServerNotifyIndex(param_2,pXVar5), param_2->notifyIndex < 0)))) {
-        if ((param_3 < (param_2->state).currentAnimTime) || (param_3 == fVar10)) {
-          Scr_AddConstString(psVar4,g_endNotetrackName);
-          Scr_NotifyNum(psVar4,param_1->entnum - 1,ENTITY_CLASS_GENTITY,param_2->notifyName,1,
+      parts = XAnimGetPartsFromInfo(obj->tree,info);
+      if ((parts == (XAnimParts *)0x0) ||
+         ((info->notifyIndex < 0 &&
+          (XAnimUpdateServerNotifyIndex(info,parts), info->notifyIndex < 0)))) {
+        if ((time < (info->state).currentAnimTime) || (time == fVar8)) {
+          Scr_AddConstString(scrContext,g_endNotetrackName);
+          Scr_NotifyNum(scrContext,obj->entnum - 1,ENTITY_CLASS_GENTITY,info->notifyName,1,
                         LOCAL_CLIENT_0);
-          XAnimAddServerNotify(param_2->notifyName,g_endNotetrackName);
+          XAnimAddServerNotify(info->notifyName,g_endNotetrackName);
         }
       }
       else {
-        if (fVar10 <= (param_2->state).currentAnimTime) {
+        if (fVar8 <= (info->state).currentAnimTime) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x10c5,
                              ASSERT_TYPE_ASSERT,"(info->state.currentAnimTime < 1.f)","%s");
         }
-        if (pXVar5->notifyCount == '\0') {
+        if (parts->notifyCount == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x10c6,
                              ASSERT_TYPE_ASSERT,"(parts->notifyCount > 0)","%s");
         }
-        if (fVar10 < pXVar5->notify->time) {
+        if (fVar8 < parts->notify->time) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x10c7,
                              ASSERT_TYPE_ASSERT,"(parts->notify[0].time <= 1.f)","%s");
         }
-        sVar2 = param_2->notifyIndex;
-        uVar9 = (ulonglong)sVar2;
+        sVar2 = info->notifyIndex;
+        uVar7 = (ulonglong)sVar2;
         if (sVar2 < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x10ca,
                              ASSERT_TYPE_ASSERT,"(notifyIndex >= 0)","%s");
         }
-        if ((short)(ushort)pXVar5->notifyCount <= sVar2) {
+        if ((short)(ushort)parts->notifyCount <= sVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x10cb,
                              ASSERT_TYPE_ASSERT,"(notifyIndex < parts->notifyCount)","%s");
         }
-        fVar1 = (param_2->state).currentAnimTime;
-        pXVar6 = pXVar5->notify + uVar9;
-        if (fVar1 <= param_3) {
-          if ((param_3 != fVar10) || (pXVar6->time < fVar1)) {
-            if (param_3 <= pXVar6->time) {
+        fVar1 = (info->state).currentAnimTime;
+        pXVar4 = parts->notify + uVar7;
+        if (fVar1 <= time) {
+          if ((time != fVar8) || (pXVar4->time < fVar1)) {
+            if (time <= pXVar4->time) {
               return;
             }
-            if (pXVar6->time < fVar1) {
+            if (pXVar4->time < fVar1) {
               return;
             }
-            if ((short)(ushort)pXVar5->notifyCount <= sVar2) {
+            if ((short)(ushort)parts->notifyCount <= sVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x110e,
                                  ASSERT_TYPE_ASSERT,"(notifyIndex < parts->notifyCount)","%s");
             }
-            Scr_MakeArray(psVar4);
-            fVar10 = pXVar6->time;
+            Scr_MakeArray(scrContext);
+            fVar8 = pXVar4->time;
             do {
-              if (fVar10 < (param_2->state).currentAnimTime) {
+              if (fVar8 < (info->state).currentAnimTime) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1112,
                                    ASSERT_TYPE_ASSERT,
                                    "(info->state.currentAnimTime <= notifyInfo->time)","%s");
               }
-              Scr_AddConstString(psVar4,pXVar6->name);
-              Scr_AddArray(psVar4);
-              XAnimAddServerNotify(param_2->notifyName,pXVar6->name);
-              uVar7 = (int)uVar9 + 1;
-              uVar9 = (ulonglong)uVar7;
-            } while (((int)uVar7 < (int)(uint)pXVar5->notifyCount) &&
-                    (fVar10 = pXVar6[1].time, pXVar6 = pXVar6 + 1, fVar10 < param_3));
+              Scr_AddConstString(scrContext,pXVar4->name);
+              Scr_AddArray(scrContext);
+              XAnimAddServerNotify(info->notifyName,pXVar4->name);
+              uVar5 = (int)uVar7 + 1;
+              uVar7 = (ulonglong)uVar5;
+            } while (((int)uVar5 < (int)(uint)parts->notifyCount) &&
+                    (fVar8 = pXVar4[1].time, pXVar4 = pXVar4 + 1, fVar8 < time));
           }
           else {
-            if ((pXVar5->flags & 1) != 0) {
+            if ((parts->flags & 1) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x10fe,
                                  ASSERT_TYPE_ASSERT,"(!(parts->flags & ANIM_LOOP))","%s");
             }
-            if ((short)(ushort)pXVar5->notifyCount <= sVar2) {
+            if ((short)(ushort)parts->notifyCount <= sVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x10ff,
                                  ASSERT_TYPE_ASSERT,"(notifyIndex < parts->notifyCount)","%s");
             }
-            Scr_MakeArray(psVar4);
+            Scr_MakeArray(scrContext);
             do {
-              if (pXVar6->time < (param_2->state).currentAnimTime) {
+              if (pXVar4->time < (info->state).currentAnimTime) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1103,
                                    ASSERT_TYPE_ASSERT,
                                    "(info->state.currentAnimTime <= notifyInfo->time)","%s");
               }
-              Scr_AddConstString(psVar4,pXVar6->name);
-              Scr_AddArray(psVar4);
-              XAnimAddServerNotify(param_2->notifyName,pXVar6->name);
-              pXVar6 = pXVar6 + 1;
-              uVar7 = (int)uVar9 + 1;
-              uVar9 = (ulonglong)uVar7;
-            } while ((int)uVar7 < (int)(uint)pXVar5->notifyCount);
+              Scr_AddConstString(scrContext,pXVar4->name);
+              Scr_AddArray(scrContext);
+              XAnimAddServerNotify(info->notifyName,pXVar4->name);
+              pXVar4 = pXVar4 + 1;
+              uVar5 = (int)uVar7 + 1;
+              uVar7 = (ulonglong)uVar5;
+            } while ((int)uVar5 < (int)(uint)parts->notifyCount);
           }
         }
-        else if (pXVar6->time < param_3) {
-          if ((short)(ushort)pXVar5->notifyCount <= sVar2) {
+        else if (pXVar4->time < time) {
+          if ((short)(ushort)parts->notifyCount <= sVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x10d2,
                                ASSERT_TYPE_ASSERT,"(notifyIndex < parts->notifyCount)","%s");
           }
-          Scr_MakeArray(psVar4);
+          Scr_MakeArray(scrContext);
           do {
-            Scr_AddConstString(psVar4,pXVar6->name);
-            Scr_AddArray(psVar4);
-            XAnimAddServerNotify(param_2->notifyName,pXVar6->name);
-            uVar7 = (int)uVar9 + 1;
-            uVar9 = (ulonglong)uVar7;
-            if ((int)(uint)pXVar5->notifyCount <= (int)uVar7) break;
-            pXVar3 = pXVar6 + 1;
-            pXVar6 = pXVar6 + 1;
-          } while (pXVar3->time < param_3);
+            Scr_AddConstString(scrContext,pXVar4->name);
+            Scr_AddArray(scrContext);
+            XAnimAddServerNotify(info->notifyName,pXVar4->name);
+            uVar5 = (int)uVar7 + 1;
+            uVar7 = (ulonglong)uVar5;
+            if ((int)(uint)parts->notifyCount <= (int)uVar5) break;
+            pXVar3 = pXVar4 + 1;
+            pXVar4 = pXVar4 + 1;
+          } while (pXVar3->time < time);
         }
         else {
-          if (pXVar6->time < fVar1) {
+          if (pXVar4->time < fVar1) {
             return;
           }
-          if ((short)(ushort)pXVar5->notifyCount <= sVar2) {
+          if ((short)(ushort)parts->notifyCount <= sVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x10e0,
                                ASSERT_TYPE_ASSERT,"(notifyIndex < parts->notifyCount)","%s");
           }
-          Scr_MakeArray(psVar4);
+          Scr_MakeArray(scrContext);
           do {
-            if (pXVar6->time < (param_2->state).currentAnimTime) {
+            if (pXVar4->time < (info->state).currentAnimTime) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x10e4,
                                  ASSERT_TYPE_ASSERT,
                                  "(info->state.currentAnimTime <= notifyInfo->time)","%s");
             }
-            Scr_AddConstString(psVar4,pXVar6->name);
-            Scr_AddArray(psVar4);
-            XAnimAddServerNotify(param_2->notifyName,pXVar6->name);
-            pXVar6 = pXVar6 + 1;
-            uVar7 = (int)uVar9 + 1;
-            uVar9 = (ulonglong)uVar7;
-          } while ((int)uVar7 < (int)(uint)pXVar5->notifyCount);
-          pXVar6 = pXVar5->notify;
-          iVar8 = 0;
-          if (pXVar6->time < param_3) {
+            Scr_AddConstString(scrContext,pXVar4->name);
+            Scr_AddArray(scrContext);
+            XAnimAddServerNotify(info->notifyName,pXVar4->name);
+            pXVar4 = pXVar4 + 1;
+            uVar5 = (int)uVar7 + 1;
+            uVar7 = (ulonglong)uVar5;
+          } while ((int)uVar5 < (int)(uint)parts->notifyCount);
+          pXVar4 = parts->notify;
+          iVar6 = 0;
+          if (pXVar4->time < time) {
             do {
-              if ((int)(uint)pXVar5->notifyCount <= iVar8) {
+              if ((int)(uint)parts->notifyCount <= iVar6) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x10f1,
                                    ASSERT_TYPE_ASSERT,"(notifyIndex < parts->notifyCount)","%s");
               }
-              Scr_AddConstString(psVar4,pXVar6->name);
-              Scr_AddArray(psVar4);
-              XAnimAddServerNotify(param_2->notifyName,pXVar6->name);
-              iVar8 = iVar8 + 1;
-              pXVar3 = pXVar6 + 1;
-              pXVar6 = pXVar6 + 1;
-            } while (pXVar3->time < param_3);
+              Scr_AddConstString(scrContext,pXVar4->name);
+              Scr_AddArray(scrContext);
+              XAnimAddServerNotify(info->notifyName,pXVar4->name);
+              iVar6 = iVar6 + 1;
+              pXVar3 = pXVar4 + 1;
+              pXVar4 = pXVar4 + 1;
+            } while (pXVar3->time < time);
           }
         }
-        Scr_NotifyNum(psVar4,param_1->entnum - 1,ENTITY_CLASS_GENTITY,param_2->notifyName,1,
+        Scr_NotifyNum(scrContext,obj->entnum - 1,ENTITY_CLASS_GENTITY,info->notifyName,1,
                       LOCAL_CLIENT_0);
       }
     }
@@ -7724,53 +7752,53 @@ void __cdecl XAnimProcessServerNotify(DObj *param_1,XAnimInfo *param_2,float par
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-void __cdecl XAnimResetAnimMap_r(XModelNameMap *param_1,ushort param_2)
+void __cdecl XAnimResetAnimMap_r(XModelNameMap *modelMap,ushort infoIndex)
 
 {
   XAnimInfo *pXVar1;
   XAnimToXModel *pXVar2;
-  ushort uVar3;
+  ushort infoIndex_00;
   
-  pXVar1 = GetNonRootAnimInfo(param_2);
+  pXVar1 = GetNonRootAnimInfo(infoIndex);
   if (pXVar1->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1132,
                        ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
   }
-  uVar3 = pXVar1->children;
+  infoIndex_00 = pXVar1->children;
   if (pXVar1->animToModel == (XAnimToXModel *)0x0) {
-    if (uVar3 != 0) {
-      if (uVar3 == 0) {
+    if (infoIndex_00 != 0) {
+      if (infoIndex_00 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x11d,
                            ASSERT_TYPE_ASSERT,"( infoIndex ) != ( 0 )","%s != %s\n\t%i, %i");
       }
       do {
-        pXVar1 = XAnimGetAnimInfo(uVar3);
+        pXVar1 = XAnimGetAnimInfo(infoIndex_00);
         if (pXVar1->inuse == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1141,
                              ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
         }
-        XAnimResetAnimMap_r(param_1,uVar3);
-        uVar3 = pXVar1->next;
-      } while (uVar3 != 0);
+        XAnimResetAnimMap_r(modelMap,infoIndex_00);
+        infoIndex_00 = pXVar1->next;
+      } while (infoIndex_00 != 0);
     }
   }
   else {
-    if (uVar3 != 0) {
+    if (infoIndex_00 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1137,
                          ASSERT_TYPE_ASSERT,"(!info->children)","%s");
     }
-    pXVar1 = XAnimGetAnimInfo(param_2);
+    pXVar1 = XAnimGetAnimInfo(infoIndex);
     if (pXVar1->inuse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1122,
                          ASSERT_TYPE_ASSERT,"(XAnimInfoIsInUse( infoIndex ))","%s");
     }
-    pXVar1 = GetNonRootAnimInfo(param_2);
-    pXVar2 = XAnimGetAnimMap((pXVar1->field12_0x20).parts,param_1,pXVar1->animToModel);
+    pXVar1 = GetNonRootAnimInfo(infoIndex);
+    pXVar2 = XAnimGetAnimMap((pXVar1->field12_0x20).parts,modelMap,pXVar1->animToModel);
     pXVar1->animToModel = pXVar2;
   }
   return;
@@ -7797,11 +7825,11 @@ void __cdecl XAnimResetAnimMap_r(XModelNameMap *param_1,ushort param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimResetAnimMap(DObj *param_1)
+void __cdecl XAnimResetAnimMap(DObj *obj)
 
 {
-  bool bVar1;
-  uint uVar2;
+  bool includeClientBones;
+  uint clientBoneOffset;
   undefined1 auStack_3058 [32];
   XModelNameMap local_3028;
   ulonglong local_18;
@@ -7811,10 +7839,11 @@ void __cdecl XAnimResetAnimMap(DObj *param_1)
   local_18 = __security_cookie ^ (ulonglong)auStack_3058;
   local_3028.initialized = false;
   Profile_Begin(0x1c3);
-  bVar1 = DObjHasClientFlag(param_1);
-  uVar2 = DObjGetClientBoneOffset(param_1);
-  XAnimInitModelMap(param_1->models,(uint)param_1->numModels,&local_3028,uVar2,bVar1);
-  XAnimResetAnimMap_r(&local_3028,param_1->tree->children);
+  includeClientBones = DObjHasClientFlag(obj);
+  clientBoneOffset = DObjGetClientBoneOffset(obj);
+  XAnimInitModelMap(obj->models,(uint)obj->numModels,&local_3028,clientBoneOffset,includeClientBones
+                   );
+  XAnimResetAnimMap_r(&local_3028,obj->tree->children);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -7843,37 +7872,37 @@ void __cdecl XAnimResetAnimMap(DObj *param_1)
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 void __cdecl
-XAnimDisplay(DObj *param_1,XAnimTree *param_2,ushort param_3,int param_4,char *param_5,int param_6,
-            int *param_7,char *param_8)
+XAnimDisplay(DObj *obj,XAnimTree *tree,ushort infoIndex,int depth,char *buffer,int bufferSize,
+            int *bufferPos,char *parentColor)
 
 {
   float fVar1;
-  XAnimCurveID XVar2;
-  ushort uVar3;
-  scr_string_t sVar4;
-  dvar_t *pdVar5;
-  DObj *pDVar6;
-  XAnimTree *pXVar7;
-  bool bVar8;
-  bool bVar9;
-  int iVar10;
-  XAnimInfo *pXVar11;
-  XAnim_s *pXVar12;
-  XAnimInfo *pXVar13;
-  char *pcVar14;
-  XAnimNodeTypeInfo *pXVar15;
-  uint uVar16;
-  int iVar17;
-  longlong lVar18;
-  char cVar19;
-  byte *pbVar20;
-  ulonglong uVar21;
-  byte *pbVar22;
-  ulong64 uVar23;
-  float fVar24;
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
+  XAnimCurveID curveID;
+  ushort uVar2;
+  scr_string_t stringValue;
+  dvar_t *pdVar3;
+  DObj *pDVar4;
+  XAnimTree *tree_00;
+  bool bVar5;
+  bool bVar6;
+  int iVar7;
+  XAnimInfo *pXVar8;
+  XAnim_s *anims;
+  XAnimInfo *pXVar9;
+  char *pcVar10;
+  XAnimNodeTypeInfo *pXVar11;
+  uint uVar12;
+  int iVar13;
+  longlong lVar14;
+  char cVar15;
+  byte *pbVar16;
+  ulonglong uVar17;
+  byte *parentColor_00;
+  ulong64 destSize;
+  float fVar18;
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [64];
+  undefined1 auVar21 [64];
   undefined1 auStackY_248 [32];
   int local_1c8;
   uint local_1c4;
@@ -7921,204 +7950,204 @@ XAnimDisplay(DObj *param_1,XAnimTree *param_2,ushort param_3,int param_4,char *p
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_248;
   local_1c8 = 0;
-  local_1c0 = param_4;
-  local_1a8 = param_1;
-  local_198 = param_2;
-  if (param_2 == (XAnimTree *)0x0) {
+  local_1c0 = depth;
+  local_1a8 = obj;
+  local_198 = tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1175,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_2->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1176,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if (param_5 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1177,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_7 == (int *)0x0) {
+  if (bufferPos == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1178,
                        ASSERT_TYPE_ASSERT,"(bufferPos)","%s");
   }
-  if (param_6 <= *param_7) {
+  if (bufferSize <= *bufferPos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1179,
                        ASSERT_TYPE_ASSERT,"(bufferSize > *bufferPos)","%s");
   }
-  if (param_8 == (char *)0x0) {
+  if (parentColor == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x117a,
                        ASSERT_TYPE_ASSERT,"(parentColor)","%s");
   }
-  if (param_2->anims->size == 0) {
+  if (tree->anims->size == 0) {
     return;
   }
-  bVar9 = false;
+  bVar6 = false;
   local_1b8 = 0x43c19000;
-  pXVar11 = GetNonRootAnimInfo(param_3);
-  pXVar12 = XAnimGetSubTreeAnims(param_2,pXVar11->subTreeID);
-  if (pXVar12 == (XAnim_s *)0x0) {
+  pXVar8 = GetNonRootAnimInfo(infoIndex);
+  anims = XAnimGetSubTreeAnims(tree,pXVar8->subTreeID);
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1185,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (pXVar11->inuse == false) {
+  if (pXVar8->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1188,
                        ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
   }
-  local_1c4 = (uint)pXVar11->animIndex;
-  XAnimAssertAnimIndex(param_2,pXVar11->subTreeID,local_1c4);
-  bVar8 = XAnimTreeHasLods(param_2);
-  pDVar6 = local_1a8;
-  auVar27 = ZEXT464(0x3f800000);
-  auVar26 = ZEXT1264(ZEXT812(0));
-  if (bVar8) {
-    bVar9 = DObjHasClientFlag(local_1a8);
-    if ((bVar9) && (fVar24 = XAnimGetClientLodFloat(pDVar6), fVar24 != auVar26._0_4_)) {
-      fVar24 = auVar27._0_4_;
+  local_1c4 = (uint)pXVar8->animIndex;
+  XAnimAssertAnimIndex(tree,pXVar8->subTreeID,local_1c4);
+  bVar5 = XAnimTreeHasLods(tree);
+  pDVar4 = local_1a8;
+  auVar21 = ZEXT464(0x3f800000);
+  auVar20 = ZEXT1264(ZEXT812(0));
+  if (bVar5) {
+    bVar6 = DObjHasClientFlag(local_1a8);
+    if ((bVar6) && (fVar18 = XAnimGetClientLodFloat(pDVar4), fVar18 != auVar20._0_4_)) {
+      fVar18 = auVar21._0_4_;
     }
     else {
-      fVar24 = 0.0;
+      fVar18 = 0.0;
     }
-    bVar9 = (float)pXVar12->entries[local_1c4].lod < fVar24;
-    local_1b8 = (uint)bVar9;
+    bVar6 = (float)anims->entries[local_1c4].lod < fVar18;
+    local_1b8 = (uint)bVar6;
   }
-  pdVar5 = DCONST_DVARBOOL_xanim_displayblacktext;
-  if ((pXVar11->state).weight < auVar26._0_4_) {
+  pdVar3 = DCONST_DVARBOOL_xanim_displayblacktext;
+  if ((pXVar8->state).weight < auVar20._0_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x119b,
                        ASSERT_TYPE_ASSERT,"(state->weight >= 0)","%s");
   }
-  fVar24 = (pXVar11->state).weight;
-  if (fVar24 == auVar26._0_4_) {
+  fVar18 = (pXVar8->state).weight;
+  if (fVar18 == auVar20._0_4_) {
     if (DCONST_DVARBOOL_xanim_displayblacktext == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_displayblacktext);
-    if ((pdVar5->current).enabled == false) {
+    if ((pdVar3->current).enabled == false) {
       return;
     }
-    param_8 = &s__0;
+    parentColor = &s__0;
   }
   else {
-    fVar1 = (pXVar11->state).goalWeight;
-    if (fVar1 <= fVar24) {
-      if ((fVar1 < fVar24) || (bVar9)) {
-        param_8 = &s__1;
+    fVar1 = (pXVar8->state).goalWeight;
+    if (fVar1 <= fVar18) {
+      if ((fVar1 < fVar18) || (bVar6)) {
+        parentColor = &s__1;
       }
     }
     else {
-      param_8 = &s__4;
+      parentColor = &s__4;
     }
   }
-  pXVar13 = XAnimGetAnimInfo(pXVar11->parent);
+  pXVar9 = XAnimGetAnimInfo(pXVar8->parent);
   local_1a0 = (byte *)0x1441ad7e4;
-  pbVar20 = (byte *)param_8;
-  if (pXVar13->parent != 0) {
-    if (((*param_8 == 0x5e) && (param_8[1] == 0x30)) && (param_8[2] == 0)) {
-      pbVar20 = &s__7;
+  pbVar16 = (byte *)parentColor;
+  if (pXVar9->parent != 0) {
+    if (((*parentColor == 0x5e) && (parentColor[1] == 0x30)) && (parentColor[2] == 0)) {
+      pbVar16 = &s__7;
     }
-    else if (((*param_8 == 0x5e) && (param_8[1] == 0x34)) && (param_8[2] == 0)) {
-      pbVar20 = (byte *)"^5";
+    else if (((*parentColor == 0x5e) && (parentColor[1] == 0x34)) && (parentColor[2] == 0)) {
+      pbVar16 = (byte *)"^5";
     }
-    else if (((*param_8 == 0x5e) && (param_8[1] == 0x31)) && (param_8[2] == 0)) {
-      pbVar20 = (byte *)"^6";
+    else if (((*parentColor == 0x5e) && (parentColor[1] == 0x31)) && (parentColor[2] == 0)) {
+      pbVar16 = (byte *)"^6";
     }
-    else if (((*param_8 == 0x5e) && (param_8[1] == 0x33)) && (param_8[2] == 0)) {
-      pbVar20 = &s__2;
+    else if (((*parentColor == 0x5e) && (parentColor[1] == 0x33)) && (parentColor[2] == 0)) {
+      pbVar16 = &s__2;
     }
     else {
-      uVar16 = (byte)*param_8 - 0x5e;
-      if ((uVar16 == 0) && (uVar16 = (byte)param_8[1] - 0x32, uVar16 == 0)) {
-        uVar16 = (uint)(byte)param_8[2];
+      uVar12 = (byte)*parentColor - 0x5e;
+      if ((uVar12 == 0) && (uVar12 = (byte)parentColor[1] - 0x32, uVar12 == 0)) {
+        uVar12 = (uint)(byte)parentColor[2];
       }
-      pbVar20 = &s__3;
-      if (uVar16 != 0) {
-        pbVar20 = (byte *)param_8;
+      pbVar16 = &s__3;
+      if (uVar12 != 0) {
+        pbVar16 = (byte *)parentColor;
       }
     }
   }
-  uVar23 = (ulong64)param_6;
-  pbVar22 = (byte *)"^;";
-  if (!bVar9) {
-    pbVar22 = pbVar20;
+  destSize = (ulong64)bufferSize;
+  parentColor_00 = (byte *)"^;";
+  if (!bVar6) {
+    parentColor_00 = pbVar16;
   }
   if (0 < (int)local_1c0) {
-    uVar21 = (ulonglong)local_1c0;
+    uVar17 = (ulonglong)local_1c0;
     do {
-      Com_sprintfPos_truncate(param_5,uVar23,param_7,"  ");
-      uVar21 = uVar21 - 1;
-    } while (uVar21 != 0);
+      Com_sprintfPos_truncate(buffer,destSize,bufferPos,"  ");
+      uVar17 = uVar17 - 1;
+    } while (uVar17 != 0);
   }
-  pcVar14 = XAnimGetAnimDebugName(pXVar12,local_1c4);
-  Com_sprintfPos_truncate(param_5,uVar23,param_7,"%s");
-  lVar18 = -1;
+  pcVar10 = XAnimGetAnimDebugName(anims,local_1c4);
+  Com_sprintfPos_truncate(buffer,destSize,bufferPos,"%s");
+  lVar14 = -1;
   do {
-    lVar18 = lVar18 + 1;
-  } while (pcVar14[lVar18] != '\0');
-  iVar17 = param_6 - *param_7;
+    lVar14 = lVar14 + 1;
+  } while (pcVar10[lVar14] != '\0');
+  iVar13 = bufferSize - *bufferPos;
   local_1bc = 0;
-  iVar10 = 0x24;
-  if (iVar17 < 0x24) {
-    iVar10 = iVar17;
+  iVar7 = 0x24;
+  if (iVar13 < 0x24) {
+    iVar7 = iVar13;
   }
-  Com_sprintfPos_truncate(param_5 + *param_7,(longlong)iVar10,&local_1bc,"%s");
-  *param_7 = *param_7 + local_1bc;
-  if ((local_1c0 == 0) && (bVar9 = XAnimTreeHasLods(local_198), pDVar6 = local_1a8, bVar9)) {
-    bVar9 = DObjHasClientFlag(local_1a8);
-    if (bVar9) {
-      XAnimGetClientLodFloat(pDVar6);
+  Com_sprintfPos_truncate(buffer + *bufferPos,(longlong)iVar7,&local_1bc,"%s");
+  *bufferPos = *bufferPos + local_1bc;
+  if ((local_1c0 == 0) && (bVar6 = XAnimTreeHasLods(local_198), pDVar4 = local_1a8, bVar6)) {
+    bVar6 = DObjHasClientFlag(local_1a8);
+    if (bVar6) {
+      XAnimGetClientLodFloat(pDVar4);
     }
-    Com_sprintfPos_truncate(param_5,uVar23,param_7," %s(lod %.2f)%s");
+    Com_sprintfPos_truncate(buffer,destSize,bufferPos," %s(lod %.2f)%s");
   }
-  cVar19 = (char)local_1b8;
-  if (cVar19 != '\0') {
-    Com_sprintfPos_truncate(param_5,uVar23,param_7," %s(lod cull %d)%s ");
+  cVar15 = (char)local_1b8;
+  if (cVar15 != '\0') {
+    Com_sprintfPos_truncate(buffer,destSize,bufferPos," %s(lod cull %d)%s ");
   }
   local_170 = 0;
   local_168 = 0;
   local_160 = 0;
   local_158 = 0;
-  if (pXVar11->animToModel == (XAnimToXModel *)0x0) {
-    pbVar20 = pbVar22;
-    if ((auVar26._0_4_ != (pXVar11->state).weight) && (cVar19 == '\0')) {
-      pbVar20 = local_1a0;
+  if (pXVar8->animToModel == (XAnimToXModel *)0x0) {
+    pbVar16 = parentColor_00;
+    if ((auVar20._0_4_ != (pXVar8->state).weight) && (cVar15 == '\0')) {
+      pbVar16 = local_1a0;
     }
-    local_1a0 = pbVar20;
-    uVar16 = (pXVar11->field12_0x20).animParent.flags;
-    if ((uVar16 >> 8 & 1) == 0) {
-      if ((uVar16 >> 9 & 1) == 0) {
-        if ((uVar16 & 0x210) == 0) {
-          bVar9 = XAnimIsCustomNode(pXVar12,pXVar11);
-          if (bVar9) {
-            pXVar15 = XAnimGetCustomNodeTypeInfo(pXVar12,pXVar11);
-            if (pXVar15 == (XAnimNodeTypeInfo *)0x0) {
+    local_1a0 = pbVar16;
+    uVar12 = (pXVar8->field12_0x20).animParent.flags;
+    if ((uVar12 >> 8 & 1) == 0) {
+      if ((uVar12 >> 9 & 1) == 0) {
+        if ((uVar12 & 0x210) == 0) {
+          bVar6 = XAnimIsCustomNode(anims,pXVar8);
+          if (bVar6) {
+            pXVar11 = XAnimGetCustomNodeTypeInfo(anims,pXVar8);
+            if (pXVar11 == (XAnimNodeTypeInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x11f6,
                                  ASSERT_TYPE_ASSERT,"(nodeTypeInfo)","%s");
             }
-            SL_ConvertToString(*pXVar15->name);
+            SL_ConvertToString(*pXVar11->name);
             Com_sprintfPos_truncate((char *)&local_170,0x20,&local_1c8," %s%s%s");
           }
           goto LAB_14193af9b;
         }
-        pcVar14 = " %sadditive%s";
+        pcVar10 = " %sadditive%s";
       }
       else {
-        pcVar14 = " %sadditive mul%s";
+        pcVar10 = " %sadditive mul%s";
       }
     }
     else {
-      pcVar14 = " %soverlay%s";
+      pcVar10 = " %soverlay%s";
     }
-    Com_sprintfPos_truncate((char *)&local_170,0x20,&local_1c8,pcVar14);
+    Com_sprintfPos_truncate((char *)&local_170,0x20,&local_1c8,pcVar10);
   }
 LAB_14193af9b:
   local_1b4 = 0;
@@ -8134,18 +8163,18 @@ LAB_14193af9b:
   local_120 = 0;
   local_118 = 0;
   local_110 = 0;
-  XAnimIKGetWeights(local_1a8,pXVar11,(float *)&local_190,(float *)&local_180);
-  lVar18 = 0;
+  XAnimIKGetWeights(local_1a8,pXVar8,(float *)&local_190,(float *)&local_180);
+  lVar14 = 0;
   do {
-    auVar25 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&local_190 + lVar18 * 4)),auVar26._0_16_);
-    vminss_avx(auVar25,auVar27._0_16_);
-    if (lVar18 != 0) {
+    auVar19 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&local_190 + lVar14 * 4)),auVar20._0_16_);
+    vminss_avx(auVar19,auVar21._0_16_);
+    if (lVar14 != 0) {
       Com_sprintfPos_truncate((char *)&local_148,0x40,&local_1b4,", ");
     }
     Com_sprintfPos_truncate((char *)&local_148,0x40,&local_1b4,"%.3f");
-    auVar25 = auVar26._0_16_;
-    lVar18 = lVar18 + 1;
-  } while (lVar18 < 4);
+    auVar19 = auVar20._0_16_;
+    lVar14 = lVar14 + 1;
+  } while (lVar14 < 4);
   local_108 = 0;
   local_100 = 0;
   local_f8 = 0;
@@ -8154,39 +8183,39 @@ LAB_14193af9b:
   local_e0 = 0;
   local_d8 = 0;
   local_d0 = 0;
-  XVar2 = (pXVar11->state).curveID;
-  if (((XVar2 != CURVE_ASSET_END) && (XVar2 != DEFAULT)) &&
-     (auVar26._0_4_ < (pXVar11->state).goalTime)) {
-    XAnimCurve_GetNameFromID(XVar2);
+  curveID = (pXVar8->state).curveID;
+  if (((curveID != CURVE_ASSET_END) && (curveID != DEFAULT)) &&
+     (auVar20._0_4_ < (pXVar8->state).goalTime)) {
+    XAnimCurve_GetNameFromID(curveID);
     Com_sprintf((char *)&local_108,0x40," ^5(c) %s%s");
-    auVar25 = auVar26._0_16_;
+    auVar19 = auVar20._0_16_;
   }
-  if (pXVar11->animToModel != (XAnimToXModel *)0x0) {
-    if ((pXVar11->field12_0x20).parts == (XAnimParts *)0x0) {
+  if (pXVar8->animToModel != (XAnimToXModel *)0x0) {
+    if ((pXVar8->field12_0x20).parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1220,
                          ASSERT_TYPE_ASSERT,"(parts)","%s");
     }
-    fVar24 = (pXVar11->state).currentAnimTime - (pXVar11->state).oldTime;
-    if (((pXVar11->field12_0x20).parts)->frequency != auVar25._0_4_) {
-      auVar25 = vcmpss_avx(ZEXT416((uint)fVar24),auVar25,1);
-      vblendvps_avx(ZEXT416((uint)fVar24),ZEXT416((uint)(fVar24 + auVar27._0_4_)),auVar25);
+    fVar18 = (pXVar8->state).currentAnimTime - (pXVar8->state).oldTime;
+    if (((pXVar8->field12_0x20).parts)->frequency != auVar19._0_4_) {
+      auVar19 = vcmpss_avx(ZEXT416((uint)fVar18),auVar19,1);
+      vblendvps_avx(ZEXT416((uint)fVar18),ZEXT416((uint)(fVar18 + auVar21._0_4_)),auVar19);
     }
-    if (pXVar11->notifyName != 0) {
-      SL_ConvertToString(pXVar11->notifyName);
+    if (pXVar8->notifyName != 0) {
+      SL_ConvertToString(pXVar8->notifyName);
       Com_sprintfPos_truncate
-                (param_5,uVar23,param_7,
+                (buffer,destSize,bufferPos,
                  ": (weight) %.3f -> %.3f over %.3f, (time) %.3f -> %.3f, (realtimedelta) %.3f, (rate) %.3f ^5(ik)%s %s \'%s\' %s\n"
                 );
       return;
     }
     Com_sprintfPos_truncate
-              (param_5,uVar23,param_7,
+              (buffer,destSize,bufferPos,
                ": (weight) %.3f -> %.3f over %.3f, (time) %.3f -> %.3f, (realtimedelta) %.3f, (rate) %.3f ^5(ik)%s %s %s\n"
               );
     return;
   }
-  uVar21 = (ulonglong)local_1c4;
+  uVar17 = (ulonglong)local_1c4;
   local_1b0[0] = 0;
   local_c8 = 0;
   local_c0 = 0;
@@ -8196,72 +8225,73 @@ LAB_14193af9b:
   local_a0 = 0;
   local_98 = 0;
   local_90 = 0;
-  if (((pXVar12->entries[uVar21].numAnims == 0) ||
-      ((*(byte *)&pXVar12->entries[uVar21].field5_0x8 & 3) != 0)) &&
-     ((*(byte *)&pXVar11->field12_0x20 & 3) != 0)) {
-    if ((pXVar11->field12_0x20).animParent.syncGroup == COUNT) {
+  if (((anims->entries[uVar17].numAnims == 0) ||
+      ((*(byte *)&anims->entries[uVar17].field5_0x8 & 3) != 0)) &&
+     ((*(byte *)&pXVar8->field12_0x20 & 3) != 0)) {
+    if ((pXVar8->field12_0x20).animParent.syncGroup == COUNT) {
       Com_sprintfPos_truncate((char *)&local_c8,0x40,local_1b0,"^6(sync)%s");
     }
     else {
       Com_sprintfPos_truncate((char *)&local_c8,0x40,local_1b0,"^6(sync %d)%s");
     }
   }
-  sVar4 = pXVar11->notifyName;
-  if (sVar4 == 0) {
-    if ((pXVar12->entries[uVar21].numAnims == 0) ||
-       ((*(byte *)&pXVar12->entries[uVar21].field5_0x8 & 3) != 0)) {
-      bVar9 = true;
+  stringValue = pXVar8->notifyName;
+  if (stringValue == 0) {
+    if ((anims->entries[uVar17].numAnims == 0) ||
+       ((*(byte *)&anims->entries[uVar17].field5_0x8 & 3) != 0)) {
+      bVar6 = true;
     }
     else {
-      bVar9 = false;
+      bVar6 = false;
     }
-    if (bVar9) {
+    if (bVar6) {
       Com_sprintfPos_truncate
-                (param_5,uVar23,param_7,
+                (buffer,destSize,bufferPos,
                  ":%s (weight) %.3f -> %.3f over %.3f, (time) %.3f -> %.3f, (rate) %.3f, ^5(ik)%s %s %s %s\n"
                 );
       goto LAB_14193b528;
     }
-    pcVar14 = ":%s (weight) %.3f -> %.3f over %.3f, (rate) %.3f ^5(ik)%s %s %s\n";
+    pcVar10 = ":%s (weight) %.3f -> %.3f over %.3f, (rate) %.3f ^5(ik)%s %s %s\n";
   }
   else {
-    if ((pXVar12->entries[uVar21].numAnims == 0) ||
-       ((*(byte *)&pXVar12->entries[uVar21].field5_0x8 & 3) != 0)) {
-      bVar9 = true;
+    if ((anims->entries[uVar17].numAnims == 0) ||
+       ((*(byte *)&anims->entries[uVar17].field5_0x8 & 3) != 0)) {
+      bVar6 = true;
     }
     else {
-      bVar9 = false;
+      bVar6 = false;
     }
-    if (bVar9) {
-      uVar3 = pXVar11->notifyChild;
-      SL_ConvertToString(sVar4);
-      if (uVar3 == 0) {
+    if (bVar6) {
+      uVar2 = pXVar8->notifyChild;
+      SL_ConvertToString(stringValue);
+      if (uVar2 == 0) {
         Com_sprintfPos_truncate
-                  (param_5,uVar23,param_7,
+                  (buffer,destSize,bufferPos,
                    ":%s (weight) %.3f -> %.3f over %.3f, (time) %.3f -> %.3f, (rate) %.3f, ^5(ik)%s %s,\'%s\' %s %s\n"
                   );
       }
       else {
         Com_sprintfPos_truncate
-                  (param_5,uVar23,param_7,
+                  (buffer,destSize,bufferPos,
                    ":%s (weight) %.3f -> %.3f over %.3f, (time) %.3f -> %.3f, (rate) %.3f, ^5(ik)%s %s, \'%s\' %s %s\n"
                   );
       }
       goto LAB_14193b528;
     }
-    SL_ConvertToString(sVar4);
-    pcVar14 = ":%s (weight) %.3f -> %.3f over %.3f, ^5(ik)%s %s, \'%s\' %s\n";
+    SL_ConvertToString(stringValue);
+    pcVar10 = ":%s (weight) %.3f -> %.3f over %.3f, ^5(ik)%s %s, \'%s\' %s\n";
   }
-  Com_sprintfPos_truncate(param_5,uVar23,param_7,pcVar14);
+  Com_sprintfPos_truncate(buffer,destSize,bufferPos,pcVar10);
 LAB_14193b528:
-  pXVar7 = local_198;
-  XAnimCustomNodePrintDebugInfo(local_198,pXVar12,pXVar11,param_5,param_6,local_1c0,param_7);
-  uVar16 = local_1c0;
-  uVar3 = pXVar11->children;
-  while (uVar3 != 0) {
-    XAnimDisplay(local_1a8,pXVar7,uVar3,uVar16 + 1,param_5,param_6,param_7,(char *)pbVar22);
-    pXVar11 = XAnimGetAnimInfo(uVar3);
-    uVar3 = pXVar11->next;
+  tree_00 = local_198;
+  XAnimCustomNodePrintDebugInfo(local_198,anims,pXVar8,buffer,bufferSize,local_1c0,bufferPos);
+  uVar12 = local_1c0;
+  uVar2 = pXVar8->children;
+  while (uVar2 != 0) {
+    XAnimDisplay(local_1a8,tree_00,uVar2,uVar12 + 1,buffer,bufferSize,bufferPos,
+                 (char *)parentColor_00);
+    pXVar8 = XAnimGetAnimInfo(uVar2);
+    uVar2 = pXVar8->next;
   }
   return;
 }
@@ -8287,43 +8317,43 @@ LAB_14193b528:
 
 void __cdecl
 XAnimDebugGetCurrentLeafAnims
-          (DObj *param_1,XAnimTree *param_2,ushort param_3,char *param_4,int param_5,int *param_6)
+          (DObj *obj,XAnimTree *tree,ushort infoIndex,char *buffer,int bufferSize,int *bufferPos)
 
 {
   ushort uVar1;
   XAnimInfo *pXVar2;
-  XAnim_s *pXVar3;
+  XAnim_s *anims;
   
-  if (param_2 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1292,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_2->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1293,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if ((param_2->anims->size != 0) &&
-     (pXVar2 = GetNonRootAnimInfo(param_3), (pXVar2->state).goalWeight != 0.0)) {
+  if ((tree->anims->size != 0) &&
+     (pXVar2 = GetNonRootAnimInfo(infoIndex), (pXVar2->state).goalWeight != 0.0)) {
     if (pXVar2->animToModel == (XAnimToXModel *)0x0) {
       uVar1 = pXVar2->children;
       while (uVar1 != 0) {
-        XAnimDebugGetCurrentLeafAnims(param_1,param_2,uVar1,param_4,param_5,param_6);
+        XAnimDebugGetCurrentLeafAnims(obj,tree,uVar1,buffer,bufferSize,bufferPos);
         pXVar2 = XAnimGetAnimInfo(uVar1);
         uVar1 = pXVar2->next;
       }
     }
     else {
       uVar1 = pXVar2->animIndex;
-      pXVar3 = XAnimGetSubTreeAnims(param_2,pXVar2->subTreeID);
-      if (pXVar3 == (XAnim_s *)0x0) {
+      anims = XAnimGetSubTreeAnims(tree,pXVar2->subTreeID);
+      if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x12a6,
                            ASSERT_TYPE_ASSERT,"(anims)","%s");
       }
-      XAnimGetAnimDebugName(pXVar3,(uint)uVar1);
-      Com_sprintfPos_truncate(param_4,(longlong)param_5,param_6,"%s%s");
+      XAnimGetAnimDebugName(anims,(uint)uVar1);
+      Com_sprintfPos_truncate(buffer,(longlong)bufferSize,bufferPos,"%s%s");
     }
   }
   return;
@@ -8348,113 +8378,113 @@ XAnimDebugGetCurrentLeafAnims
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimDisplayTreeParameters(DObj *param_1,char *param_2,int param_3,int *param_4)
+void __cdecl XAnimDisplayTreeParameters(DObj *obj,char *buffer,int bufferSize,int *bufferPos)
 
 {
-  char *pcVar1;
-  XAnimTree *pXVar2;
-  XAnimParameterValue *pXVar3;
-  scr_string_t **ppsVar4;
-  dvar_t *pdVar5;
-  char *pcVar6;
-  ulong64 uVar7;
-  int iVar8;
-  uint uVar9;
+  char *substr;
+  XAnimTree *pXVar1;
+  XAnimParameterValue *pXVar2;
+  scr_string_t **ppsVar3;
+  dvar_t *pdVar4;
+  char *pcVar5;
+  ulong64 destSize;
+  int iVar6;
+  uint uVar7;
   longlong local_res8;
   longlong local_res10;
   
-  pdVar5 = DCONST_DVARSTR_xanim_display_tree_parameters_name_filter;
-  uVar7 = (ulong64)param_3;
-  if (param_1 == (DObj *)0x0) {
+  pdVar4 = DCONST_DVARSTR_xanim_display_tree_parameters_name_filter;
+  destSize = (ulong64)bufferSize;
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x12b9,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x12ba,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (bufferPos == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x12bb,
                        ASSERT_TYPE_ASSERT,"(bufferPos)","%s");
   }
-  if ((param_1->tree != (XAnimTree *)0x0) && (param_1->tree->maxParameters != 0)) {
+  if ((obj->tree != (XAnimTree *)0x0) && (obj->tree->maxParameters != 0)) {
     if (DCONST_DVARSTR_xanim_display_tree_parameters_name_filter == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARSTR_xanim_display_tree_parameters_name_filter);
-    pcVar1 = (pdVar5->current).string;
-    Com_sprintfPos_truncate(param_2,uVar7,param_4,"parameters:\n");
-    pXVar2 = param_1->tree;
-    uVar9 = 0;
-    iVar8 = 0;
-    if (pXVar2->maxParameters != 0) {
+    substr = (pdVar4->current).string;
+    Com_sprintfPos_truncate(buffer,destSize,bufferPos,"parameters:\n");
+    pXVar1 = obj->tree;
+    uVar7 = 0;
+    iVar6 = 0;
+    if (pXVar1->maxParameters != 0) {
       local_res10 = 0;
       local_res8 = 0;
       do {
-        pXVar3 = pXVar2->parameterValues;
-        ppsVar4 = pXVar2->anims->gameParameterNames;
-        if (ppsVar4 == (scr_string_t **)0x0) {
-          Com_sprintfPos_truncate(param_2,uVar7,param_4,"[%d] = ");
+        pXVar2 = pXVar1->parameterValues;
+        ppsVar3 = pXVar1->anims->gameParameterNames;
+        if (ppsVar3 == (scr_string_t **)0x0) {
+          Com_sprintfPos_truncate(buffer,destSize,bufferPos,"[%d] = ");
 LAB_14193bb77:
-          switch((&pXVar3->type)[local_res8]) {
+          switch((&pXVar2->type)[local_res8]) {
           case INVALID:
-            Com_sprintfPos_truncate(param_2,uVar7,param_4,"NA");
+            Com_sprintfPos_truncate(buffer,destSize,bufferPos,"NA");
             break;
           case BOOL_VALUE:
-            pcVar6 = "false";
-            if (*(char *)((longlong)&pXVar3->field3_0x8 + local_res8) != '\0') {
-              pcVar6 = "true";
+            pcVar5 = "false";
+            if (*(char *)((longlong)&pXVar2->field3_0x8 + local_res8) != '\0') {
+              pcVar5 = "true";
             }
-            Com_sprintfPos_truncate(param_2,uVar7,param_4,pcVar6);
+            Com_sprintfPos_truncate(buffer,destSize,bufferPos,pcVar5);
             break;
           case BYTE_VALUE:
           case INT_VALUE:
-            Com_sprintfPos_truncate(param_2,uVar7,param_4,"%d");
+            Com_sprintfPos_truncate(buffer,destSize,bufferPos,"%d");
             break;
           case BYTE_POINTER:
           case FLOAT_POINTER:
           case VEC3_POINTER:
           case STRUCT_POINTER:
-            Com_sprintfPos_truncate(param_2,uVar7,param_4,"ptr");
+            Com_sprintfPos_truncate(buffer,destSize,bufferPos,"ptr");
             break;
           case FLOAT_VALUE:
-            Com_sprintfPos_truncate(param_2,uVar7,param_4,"%.2f");
+            Com_sprintfPos_truncate(buffer,destSize,bufferPos,"%.2f");
             break;
           case VEC3_VALUE:
-            Com_sprintfPos_truncate(param_2,uVar7,param_4,"%.2f,%.2f,%.2f");
+            Com_sprintfPos_truncate(buffer,destSize,bufferPos,"%.2f,%.2f,%.2f");
             break;
           default:
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1301,
                                ASSERT_TYPE_ASSERT,"","unsupported input parameter type");
           }
-          if (iVar8 != pXVar2->maxParameters - 1) {
-            Com_sprintfPos_truncate(param_2,uVar7,param_4,", ");
+          if (iVar6 != pXVar1->maxParameters - 1) {
+            Com_sprintfPos_truncate(buffer,destSize,bufferPos,", ");
           }
-          if (uVar9 == (uVar9 / 6) * 6) {
-            Com_sprintfPos_truncate(param_2,uVar7,param_4,"\n\t");
+          if (uVar7 == (uVar7 / 6) * 6) {
+            Com_sprintfPos_truncate(buffer,destSize,bufferPos,"\n\t");
           }
-          uVar9 = uVar9 + 1;
+          uVar7 = uVar7 + 1;
         }
         else {
-          pcVar6 = SL_ConvertToString(**(scr_string_t **)(local_res10 + (longlong)ppsVar4));
-          if (((pcVar1 == (char *)0x0) || (*pcVar1 == '\0')) ||
-             (pcVar6 = I_stristr(pcVar6,pcVar1), pcVar6 != (char *)0x0)) {
-            Com_sprintfPos_truncate(param_2,uVar7,param_4,"%s%s = %s");
+          pcVar5 = SL_ConvertToString(**(scr_string_t **)(local_res10 + (longlong)ppsVar3));
+          if (((substr == (char *)0x0) || (*substr == '\0')) ||
+             (pcVar5 = I_stristr(pcVar5,substr), pcVar5 != (char *)0x0)) {
+            Com_sprintfPos_truncate(buffer,destSize,bufferPos,"%s%s = %s");
             goto LAB_14193bb77;
           }
         }
         local_res8 = local_res8 + 0x18;
         local_res10 = local_res10 + 8;
-        iVar8 = iVar8 + 1;
-      } while (iVar8 < (int)(uint)pXVar2->maxParameters);
+        iVar6 = iVar6 + 1;
+      } while (iVar6 < (int)(uint)pXVar1->maxParameters);
     }
-    Com_sprintfPos_truncate(param_2,uVar7,param_4,"\n");
+    Com_sprintfPos_truncate(buffer,destSize,bufferPos,"\n");
   }
   return;
 }
@@ -8468,8 +8498,8 @@ LAB_14193bb77:
 
 void __cdecl
 XAnimMarkDebugVisualShow_r
-          (XAnimTree *param_1,XAnim_s *param_2,ushort param_3,int *param_4,ulong64 param_5,
-          float param_6,bool param_7)
+          (XAnimTree *tree,XAnim_s *anims,ushort infoIndex,int *nodeIndexPtr,
+          ulong64 nodeIndexShowMask,float globalWeight,bool showSubTree)
 
 {
   float fVar1;
@@ -8479,47 +8509,47 @@ XAnimMarkDebugVisualShow_r
   bool bVar5;
   XAnimInfo *pXVar6;
   XAnimInfo *pXVar7;
-  XAnim_s *pXVar8;
+  XAnim_s *anims_00;
+  float fVar8;
   float fVar9;
-  float fVar10;
+  undefined1 auVar10 [64];
   undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
   
-  if (param_4 == (int *)0x0) {
+  if (nodeIndexPtr == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1322,
                        ASSERT_TYPE_ASSERT,"(nodeIndexPtr)","%s");
   }
-  uVar3 = *param_4;
-  *param_4 = uVar3 + 1;
+  uVar3 = *nodeIndexPtr;
+  *nodeIndexPtr = uVar3 + 1;
   if (0x3f < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1324,
                        ASSERT_TYPE_ASSERT,"(unsigned)( nodeIndex ) < (unsigned)( 64 )",
                        "nodeIndex doesn\'t index MAX_ANIM_DEBUG_VISUAL_NODES\n\t%i not in [0, %i)");
   }
-  pXVar6 = GetNonRootAnimInfo(param_3);
+  pXVar6 = GetNonRootAnimInfo(infoIndex);
   if (pXVar6 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1327,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  auVar11 = ZEXT1264(ZEXT812(0));
+  auVar10 = ZEXT1264(ZEXT812(0));
   if ((pXVar6->state).weight == 0.0) {
     (pXVar6->state).weight = 1.0;
   }
-  auVar12 = ZEXT464((uint)param_6);
-  if ((param_5 >> ((ulonglong)uVar3 & 0x3f) & 1) == 0) {
+  auVar11 = ZEXT464((uint)globalWeight);
+  if ((nodeIndexShowMask >> ((ulonglong)uVar3 & 0x3f) & 1) == 0) {
     if ((pXVar6->animToModel != (XAnimToXModel *)0x0) ||
-       (bVar5 = XAnimIsCustomNode(param_2,pXVar6), bVar5)) {
-      auVar4 = vpcmpeqd_avx(ZEXT116(param_7),ZEXT416(0));
-      auVar4 = vblendvps_avx(auVar12._0_16_,auVar11._0_16_,auVar4);
+       (bVar5 = XAnimIsCustomNode(anims,pXVar6), bVar5)) {
+      auVar4 = vpcmpeqd_avx(ZEXT116(showSubTree),ZEXT416(0));
+      auVar4 = vblendvps_avx(auVar11._0_16_,auVar10._0_16_,auVar4);
       (pXVar6->state).weight = auVar4._0_4_;
     }
   }
   else if (pXVar6->animToModel == (XAnimToXModel *)0x0) {
-    bVar5 = XAnimIsCustomNode(param_2,pXVar6);
-    param_7 = true;
+    bVar5 = XAnimIsCustomNode(anims,pXVar6);
+    showSubTree = true;
     if (bVar5) {
       (pXVar6->state).weight = 1.0;
     }
@@ -8532,7 +8562,7 @@ XAnimMarkDebugVisualShow_r
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x134f,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( state->weight ))","%s");
   }
-  fVar10 = 0.0;
+  fVar9 = 0.0;
   bVar5 = XAnim_ShouldNormalizeChildren(pXVar6);
   if (bVar5) {
     uVar2 = pXVar6->children;
@@ -8549,7 +8579,7 @@ XAnimMarkDebugVisualShow_r
       }
       else {
 LAB_141945301:
-        fVar10 = fVar10 + (pXVar7->state).weight;
+        fVar9 = fVar9 + (pXVar7->state).weight;
       }
       uVar2 = pXVar7->next;
     }
@@ -8557,16 +8587,18 @@ LAB_141945301:
   uVar2 = pXVar6->children;
   while (uVar2 != 0) {
     pXVar6 = XAnimGetAnimInfo(uVar2);
-    pXVar8 = XAnimGetSubTreeAnims(param_1,pXVar6->subTreeID);
+    anims_00 = XAnimGetSubTreeAnims(tree,pXVar6->subTreeID);
     fVar1 = (pXVar6->state).weight;
-    fVar9 = fVar1;
+    fVar8 = fVar1;
     if ((((pXVar6->animToModel != (XAnimToXModel *)0x0) ||
          ((((pXVar6->field12_0x20).animParent.flags & 0x210) == 0 &&
           (((pXVar6->field12_0x20).animParent.flags & 0x100) == 0)))) && (bVar5)) &&
-       (fVar9 = auVar11._0_4_, fVar9 < fVar10)) {
-      fVar9 = fVar1 / fVar10;
+       (fVar8 = auVar10._0_4_, fVar8 < fVar9)) {
+      fVar8 = fVar1 / fVar9;
     }
-    XAnimMarkDebugVisualShow_r(param_1,pXVar8,uVar2,param_4,param_5,fVar9 * auVar12._0_4_,param_7);
+    XAnimMarkDebugVisualShow_r
+              (tree,anims_00,uVar2,nodeIndexPtr,nodeIndexShowMask,fVar8 * auVar11._0_4_,showSubTree)
+    ;
     uVar2 = pXVar6->next;
   }
   return;
@@ -8579,13 +8611,13 @@ LAB_141945301:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-XAnimMarkDebugVisualShow(XAnimTree *param_1,XAnim_s *param_2,ushort param_3,ulong64 param_4)
+XAnimMarkDebugVisualShow(XAnimTree *tree,XAnim_s *anims,ushort infoIndex,ulong64 nodeIndexShowMask)
 
 {
   int local_18 [6];
   
   local_18[0] = 0;
-  XAnimMarkDebugVisualShow_r(param_1,param_2,param_3,local_18,param_4,1.0,false);
+  XAnimMarkDebugVisualShow_r(tree,anims,infoIndex,local_18,nodeIndexShowMask,1.0,false);
   return;
 }
 
@@ -8602,8 +8634,9 @@ XAnimMarkDebugVisualShow(XAnimTree *param_1,XAnim_s *param_2,ushort param_3,ulon
 
 int __cdecl
 XAnimGetDebugVisualAnimWeights_r
-          (XAnimTree *param_1,XAnim_s *param_2,ushort param_3,int *param_4,
-          XAnimTreeDebugNode *param_5,float param_6,float param_7,bool param_8,bool param_9)
+          (XAnimTree *tree,XAnim_s *anims,ushort infoIndex,int *nodeIndexPtr,
+          XAnimTreeDebugNode *dbgNodes,float childWeight,float globalWeight,bool underAdditive,
+          bool underOverlay)
 
 {
   undefined1 uVar1;
@@ -8617,125 +8650,125 @@ XAnimGetDebugVisualAnimWeights_r
   XAnimInfo *pXVar9;
   char *pcVar10;
   XAnimInfo *pXVar11;
-  XAnim_s *pXVar12;
-  byte bVar13;
-  XAnimTreeDebugNode *pXVar14;
-  uint uVar15;
-  byte bVar16;
+  XAnim_s *anims_00;
+  byte bVar12;
+  XAnimTreeDebugNode *pXVar13;
+  uint uVar14;
+  byte bVar15;
+  float fVar16;
   float fVar17;
+  float childWeight_00;
   float fVar18;
-  float fVar19;
-  float fVar20;
   bool local_88;
   
-  iVar3 = *param_4;
+  iVar3 = *nodeIndexPtr;
   if (iVar3 == 0x3f) {
     return -1;
   }
-  *param_4 = iVar3 + 1;
-  if ((param_1->info_usage != 0) && (param_3 == 0)) {
+  *nodeIndexPtr = iVar3 + 1;
+  if ((tree->info_usage != 0) && (infoIndex == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x13c4,
                        ASSERT_TYPE_ASSERT,"( ( ( tree->info_usage == 0 ) || infoIndex ) )",
                        "( infoIndex ) = %i");
   }
-  pXVar9 = XAnimGetAnimInfo(param_3);
-  pXVar14 = param_5 + iVar3;
-  fVar20 = 0.0;
-  if (param_7 < 0.0) {
+  pXVar9 = XAnimGetAnimInfo(infoIndex);
+  pXVar13 = dbgNodes + iVar3;
+  fVar18 = 0.0;
+  if (globalWeight < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x13c8,
                        ASSERT_TYPE_ASSERT,"( ( globalWeight >= 0.0f ) )","( globalWeight ) = %g");
   }
-  pXVar14->incompleteTree = false;
-  pXVar14->relativeChildWeight = param_6;
-  pXVar14->globalWeight = param_7;
-  pXVar14->nodeIndex = iVar3;
-  if ((param_2->entries[pXVar9->animIndex].numAnims == 0) ||
-     ((*(byte *)&param_2->entries[pXVar9->animIndex].field5_0x8 & 3) != 0)) {
-    bVar13 = 1;
+  pXVar13->incompleteTree = false;
+  pXVar13->relativeChildWeight = childWeight;
+  pXVar13->globalWeight = globalWeight;
+  pXVar13->nodeIndex = iVar3;
+  if ((anims->entries[pXVar9->animIndex].numAnims == 0) ||
+     ((*(byte *)&anims->entries[pXVar9->animIndex].field5_0x8 & 3) != 0)) {
+    bVar12 = 1;
   }
   else {
-    bVar13 = 0;
+    bVar12 = 0;
   }
-  pXVar14->localWeight = (pXVar9->state).weight;
-  pXVar14->goalWeight = (pXVar9->state).goalWeight;
+  pXVar13->localWeight = (pXVar9->state).weight;
+  pXVar13->goalWeight = (pXVar9->state).goalWeight;
   if (pXVar9->notifyName == 0) {
     pcVar10 = "";
   }
   else {
     pcVar10 = SL_ConvertToString(pXVar9->notifyName);
   }
-  pXVar14->notifyName = pcVar10;
-  pXVar14->hasTime = false;
-  pXVar14->field_0x58 = pXVar14->field_0x58 | bVar13;
-  if (bVar13 == 0) {
-    pXVar14->goalTime = 0.0;
-    pXVar14->oldTime = 0.0;
-    pXVar14->currentTime = 0.0;
-    fVar17 = 0.0;
+  pXVar13->notifyName = pcVar10;
+  pXVar13->hasTime = false;
+  pXVar13->field_0x58 = pXVar13->field_0x58 | bVar12;
+  if (bVar12 == 0) {
+    pXVar13->goalTime = 0.0;
+    pXVar13->oldTime = 0.0;
+    pXVar13->currentTime = 0.0;
+    fVar16 = 0.0;
   }
   else {
-    pXVar14->goalTime = (pXVar9->state).goalTime;
-    pXVar14->oldTime = (pXVar9->state).oldTime;
-    pXVar14->currentTime = (pXVar9->state).currentAnimTime;
-    fVar17 = (pXVar9->state).rate;
+    pXVar13->goalTime = (pXVar9->state).goalTime;
+    pXVar13->oldTime = (pXVar9->state).oldTime;
+    pXVar13->currentTime = (pXVar9->state).currentAnimTime;
+    fVar16 = (pXVar9->state).rate;
   }
-  pXVar14->rate = fVar17;
-  pcVar10 = XAnimGetAnimDebugName(param_2,(uint)pXVar9->animIndex);
-  pXVar14->numChildren = 0;
-  pXVar14->numChildrenWithLeafOrCustomNodeBelow = 0;
-  pXVar14->animName = pcVar10;
-  pXVar14->firstChildIndex = -1;
-  pXVar14->parentIndex = -1;
-  pXVar14->nextSiblingIndex = -1;
-  pXVar14->prevSiblingIndex = -1;
-  pXVar14->nodeId = pXVar9;
+  pXVar13->rate = fVar16;
+  pcVar10 = XAnimGetAnimDebugName(anims,(uint)pXVar9->animIndex);
+  pXVar13->numChildren = 0;
+  pXVar13->numChildrenWithLeafOrCustomNodeBelow = 0;
+  pXVar13->animName = pcVar10;
+  pXVar13->firstChildIndex = -1;
+  pXVar13->parentIndex = -1;
+  pXVar13->nextSiblingIndex = -1;
+  pXVar13->prevSiblingIndex = -1;
+  pXVar13->nodeId = pXVar9;
   if (pXVar9->animToModel == (XAnimToXModel *)0x0) {
-    bVar6 = XAnimIsCustomNode(param_2,pXVar9);
+    bVar6 = XAnimIsCustomNode(anims,pXVar9);
     if (bVar6) {
-      pXVar14->field_0x58 = pXVar14->field_0x58 & 0xfd | 0x10;
-      if ((param_8) || (iVar7 = IsInfoAdditive(pXVar9), iVar7 != 0)) {
+      pXVar13->field_0x58 = pXVar13->field_0x58 & 0xfd | 0x10;
+      if ((underAdditive) || (iVar7 = IsInfoAdditive(pXVar9), iVar7 != 0)) {
         local_88 = true;
       }
       else {
         local_88 = false;
       }
-      pXVar14->isAdditive = false;
-      pXVar14->field_0x58 = pXVar14->field_0x58 | local_88 << 2;
-      if ((param_9) || (iVar7 = IsInfoOverlay(pXVar9), iVar7 != 0)) {
+      pXVar13->isAdditive = false;
+      pXVar13->field_0x58 = pXVar13->field_0x58 | local_88 << 2;
+      if ((underOverlay) || (iVar7 = IsInfoOverlay(pXVar9), iVar7 != 0)) {
         bVar6 = true;
       }
       else {
         bVar6 = false;
       }
-      bVar13 = (bVar6 | 4U) << 3 | pXVar14->field_0x58 & 0xf7;
+      bVar12 = (bVar6 | 4U) << 3 | pXVar13->field_0x58 & 0xf7;
     }
     else {
-      pXVar14->field_0x58 = pXVar14->field_0x58 & 0xed;
-      if ((param_8) || (iVar7 = IsInfoAdditive(pXVar9), iVar7 != 0)) {
+      pXVar13->field_0x58 = pXVar13->field_0x58 & 0xed;
+      if ((underAdditive) || (iVar7 = IsInfoAdditive(pXVar9), iVar7 != 0)) {
         local_88 = true;
       }
       else {
         local_88 = false;
       }
-      pXVar14->isAdditive = false;
-      pXVar14->field_0x58 = pXVar14->field_0x58 | local_88 << 2;
-      if ((param_9) || (iVar7 = IsInfoOverlay(pXVar9), iVar7 != 0)) {
+      pXVar13->isAdditive = false;
+      pXVar13->field_0x58 = pXVar13->field_0x58 | local_88 << 2;
+      if ((underOverlay) || (iVar7 = IsInfoOverlay(pXVar9), iVar7 != 0)) {
         bVar6 = true;
       }
       else {
         bVar6 = false;
       }
-      bVar13 = pXVar14->field_0x58 & 0xd7 | bVar6 << 3;
+      bVar12 = pXVar13->field_0x58 & 0xd7 | bVar6 << 3;
     }
-    pXVar14->field_0x58 = bVar13;
-    fVar17 = 0.0;
+    pXVar13->field_0x58 = bVar12;
+    fVar16 = 0.0;
     uVar2 = pXVar9->children;
     while (uVar2 != 0) {
       if ((short)uVar2 < 0) {
-        uVar15 = (uVar2 & 0xffff7fff) << 5;
-        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar15) {
+        uVar14 = (uVar2 & 0xffff7fff) << 5;
+        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                              ASSERT_TYPE_ASSERT,
@@ -8743,7 +8776,7 @@ XAnimGetDebugVisualAnimWeights_r
                              "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                             );
         }
-        pXVar11 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar15);
+        pXVar11 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar14);
       }
       else {
         if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar2) {
@@ -8764,7 +8797,7 @@ XAnimGetDebugVisualAnimWeights_r
       }
       if ((pXVar11->animToModel == (XAnimToXModel *)0x0) &&
          (((pXVar11->field12_0x20).animParent.flags & 0x210) != 0)) break;
-      fVar17 = fVar17 + (pXVar11->state).weight;
+      fVar16 = fVar16 + (pXVar11->state).weight;
       pXVar11 = XAnimGetAnimInfo(uVar2);
       uVar2 = pXVar11->next;
     }
@@ -8773,8 +8806,8 @@ XAnimGetDebugVisualAnimWeights_r
     iVar7 = -1;
     while (uVar2 != 0) {
       if ((short)uVar2 < 0) {
-        uVar15 = (uVar2 & 0xffff7fff) << 5;
-        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar15) {
+        uVar14 = (uVar2 & 0xffff7fff) << 5;
+        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                              ASSERT_TYPE_ASSERT,
@@ -8782,7 +8815,7 @@ XAnimGetDebugVisualAnimWeights_r
                              "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                             );
         }
-        pXVar9 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar15);
+        pXVar9 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar14);
       }
       else {
         if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar2) {
@@ -8796,52 +8829,52 @@ XAnimGetDebugVisualAnimWeights_r
         }
         pXVar9 = g_xanimMemoryGlobals.infoPool + uVar2;
       }
-      fVar18 = (pXVar9->state).weight;
-      pXVar12 = XAnimGetSubTreeAnims(param_1,pXVar9->subTreeID);
+      fVar17 = (pXVar9->state).weight;
+      anims_00 = XAnimGetSubTreeAnims(tree,pXVar9->subTreeID);
       if (((pXVar9->animToModel != (XAnimToXModel *)0x0) ||
-          (fVar19 = fVar18, ((pXVar9->field12_0x20).animParent.flags & 0x210) == 0)) &&
-         (fVar19 = fVar20, fVar17 != fVar20)) {
-        fVar19 = fVar18 / fVar17;
+          (childWeight_00 = fVar17, ((pXVar9->field12_0x20).animParent.flags & 0x210) == 0)) &&
+         (childWeight_00 = fVar18, fVar16 != fVar18)) {
+        childWeight_00 = fVar17 / fVar16;
       }
       iVar8 = XAnimGetDebugVisualAnimWeights_r
-                        (param_1,pXVar12,uVar2,param_4,param_5,fVar19,fVar19 * param_7,local_88,
-                         bVar6);
+                        (tree,anims_00,uVar2,nodeIndexPtr,dbgNodes,childWeight_00,
+                         childWeight_00 * globalWeight,local_88,bVar6);
       if (bVar4) {
-        pXVar14->firstChildIndex = iVar8;
+        pXVar13->firstChildIndex = iVar8;
         bVar4 = false;
       }
       else {
         if (iVar8 != -1) {
-          param_5[iVar8].prevSiblingIndex = iVar7;
+          dbgNodes[iVar8].prevSiblingIndex = iVar7;
         }
         if (iVar7 != -1) {
-          param_5[iVar7].nextSiblingIndex = iVar8;
+          dbgNodes[iVar7].nextSiblingIndex = iVar8;
         }
       }
       if (iVar8 == -1) {
-        pXVar14->incompleteTree = true;
+        pXVar13->incompleteTree = true;
       }
       else {
-        param_5[iVar8].parentIndex = iVar3;
-        uVar1 = pXVar14->field_0x58;
-        if ((pXVar14->hasLeafOrCustomNodeBelow) || (param_5[iVar8].hasLeafOrCustomNodeBelow)) {
-          bVar13 = 0x20;
+        dbgNodes[iVar8].parentIndex = iVar3;
+        uVar1 = pXVar13->field_0x58;
+        if ((pXVar13->hasLeafOrCustomNodeBelow) || (dbgNodes[iVar8].hasLeafOrCustomNodeBelow)) {
+          bVar12 = 0x20;
         }
         else {
-          bVar13 = 0;
+          bVar12 = 0;
         }
-        pXVar14->field_0x58 = uVar1 & 0xdf | bVar13;
-        if ((pXVar14->incompleteTree) || (param_5[iVar8].incompleteTree)) {
-          bVar16 = 0x40;
+        pXVar13->field_0x58 = uVar1 & 0xdf | bVar12;
+        if ((pXVar13->incompleteTree) || (dbgNodes[iVar8].incompleteTree)) {
+          bVar15 = 0x40;
         }
         else {
-          bVar16 = 0;
+          bVar15 = 0;
         }
-        pXVar14->numChildren = pXVar14->numChildren + 1;
-        pXVar14->field_0x58 = uVar1 & 0x9f | bVar13 | bVar16;
-        if (param_5[iVar8].hasLeafOrCustomNodeBelow) {
-          pXVar14->numChildrenWithLeafOrCustomNodeBelow =
-               pXVar14->numChildrenWithLeafOrCustomNodeBelow + 1;
+        pXVar13->numChildren = pXVar13->numChildren + 1;
+        pXVar13->field_0x58 = uVar1 & 0x9f | bVar12 | bVar15;
+        if (dbgNodes[iVar8].hasLeafOrCustomNodeBelow) {
+          pXVar13->numChildrenWithLeafOrCustomNodeBelow =
+               pXVar13->numChildrenWithLeafOrCustomNodeBelow + 1;
         }
       }
       pXVar9 = XAnimGetAnimInfo(uVar2);
@@ -8850,7 +8883,8 @@ XAnimGetDebugVisualAnimWeights_r
     }
   }
   else {
-    pXVar14->field_0x58 = pXVar14->field_0x58 & 0xe3 | param_8 << 2 | param_9 << 3 | 0x22;
+    pXVar13->field_0x58 = pXVar13->field_0x58 & 0xe3 | underAdditive << 2 | underOverlay << 3 | 0x22
+    ;
   }
   return iVar3;
 }
@@ -8862,16 +8896,16 @@ XAnimGetDebugVisualAnimWeights_r
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-XAnimGetDebugVisualAnimWeights(XAnimTree *param_1,uint param_2,XAnimTreeDebugNode *param_3)
+XAnimGetDebugVisualAnimWeights(XAnimTree *tree,uint infoIndex,XAnimTreeDebugNode *dbgNodes)
 
 {
-  ushort uVar1;
+  ushort infoIndex_00;
   int local_res8 [2];
   
   local_res8[0] = 0;
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_2);
+  infoIndex_00 = truncate_cast<unsigned_short,unsigned_int>(infoIndex);
   XAnimGetDebugVisualAnimWeights_r
-            (param_1,param_1->anims,uVar1,local_res8,param_3,1.0,1.0,false,false);
+            (tree,tree->anims,infoIndex_00,local_res8,dbgNodes,1.0,1.0,false,false);
   return;
 }
 
@@ -8897,22 +8931,22 @@ XAnimGetDebugVisualAnimWeights(XAnimTree *param_1,uint param_2,XAnimTreeDebugNod
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimCalcDeltaTree(DObj *param_1,ushort param_2,float param_3,XAnimDeltaInfo param_4,
-                  XAnimRotPos *param_5,bool param_6)
+XAnimCalcDeltaTree(DObj *obj,ushort infoIndex,float weightScale,XAnimDeltaInfo deltaInfo,
+                  XAnimRotPos *rotPos,bool b3D)
 
 {
   float fVar1;
-  ushort uVar2;
-  XAnimParts *pXVar3;
-  undefined1 auVar4 [16];
-  float fVar5;
-  XAnimInfo *pXVar6;
-  bool bVar7;
-  ushort uVar8;
-  XAnimRotPos *pXVar9;
-  float fVar10;
-  float fVar11;
-  undefined1 auVar12 [64];
+  ushort infoIndex_00;
+  XAnimParts *parts;
+  undefined1 auVar2 [16];
+  float fVar3;
+  XAnimInfo *pXVar4;
+  bool bVar5;
+  ushort uVar6;
+  XAnimRotPos *rotPos_00;
+  float fVar7;
+  float fVar8;
+  undefined1 auVar9 [64];
   undefined1 auStackY_128 [32];
   XAnimDeltaInfo local_d8;
   bool bStack_cf;
@@ -8922,217 +8956,216 @@ XAnimCalcDeltaTree(DObj *param_1,ushort param_2,float param_3,XAnimDeltaInfo par
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_128;
-  pXVar6 = GetNonRootAnimInfo(param_2);
-  if (pXVar6->inuse == false) {
+  pXVar4 = GetNonRootAnimInfo(infoIndex);
+  if (pXVar4->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1467,
                        ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
   }
-  bVar7 = param_4.bClear;
-  if (pXVar6->animToModel != (XAnimToXModel *)0x0) {
-    if (bVar7 != false) {
-      *(undefined8 *)&param_5->rot = 0;
-      *(undefined8 *)((longlong)&param_5->rot + 8) = 0;
-      *(undefined8 *)&param_5->posWeight = 0;
-      *(undefined8 *)((longlong)&param_5->pos + 4) = 0;
+  bVar5 = deltaInfo.bClear;
+  if (pXVar4->animToModel != (XAnimToXModel *)0x0) {
+    if (bVar5 != false) {
+      *(undefined8 *)&rotPos->rot = 0;
+      *(undefined8 *)((longlong)&rotPos->rot + 8) = 0;
+      *(undefined8 *)&rotPos->posWeight = 0;
+      *(undefined8 *)((longlong)&rotPos->pos + 4) = 0;
     }
-    pXVar3 = (pXVar6->field12_0x20).parts;
-    if (pXVar3 == (XAnimParts *)0x0) {
+    parts = (pXVar4->field12_0x20).parts;
+    if (parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1474,
                          ASSERT_TYPE_ASSERT,"(parts)","%s");
     }
-    bStack_ce = param_4.bAbs;
-    fVar11 = (pXVar6->state).currentAnimTime;
+    bStack_ce = deltaInfo.bAbs;
+    fVar8 = (pXVar4->state).currentAnimTime;
     if (bStack_ce != false) {
-      XAnimCalcAbsDeltaParts(pXVar3,param_3,fVar11,param_5);
+      XAnimCalcAbsDeltaParts(parts,weightScale,fVar8,rotPos);
       return;
     }
-    fVar10 = (pXVar6->state).oldTime;
-    if (param_6) {
-      XAnimCalcRelDeltaParts3D(pXVar3,param_3,fVar10,fVar11,param_5,1);
+    fVar7 = (pXVar4->state).oldTime;
+    if (b3D) {
+      XAnimCalcRelDeltaParts3D(parts,weightScale,fVar7,fVar8,rotPos,1);
       return;
     }
-    XAnimCalcRelDeltaParts(pXVar3,param_3,fVar10,fVar11,param_5,1);
+    XAnimCalcRelDeltaParts(parts,weightScale,fVar7,fVar8,rotPos,1);
     return;
   }
-  if (pXVar6->children != 0) {
-    bStack_cd = param_4.bUseGoalWeight;
-    fVar11 = 0.0;
-    uVar8 = pXVar6->children;
+  if (pXVar4->children != 0) {
+    bStack_cd = deltaInfo.bUseGoalWeight;
+    fVar8 = 0.0;
+    uVar6 = pXVar4->children;
     do {
-      if (uVar8 == 0) {
+      if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x11d,
                            ASSERT_TYPE_ASSERT,"( infoIndex ) != ( 0 )","%s != %s\n\t%i, %i");
       }
-      pXVar6 = XAnimGetAnimInfo(uVar8);
+      pXVar4 = XAnimGetAnimInfo(uVar6);
       if (bStack_cd == false) {
-        fVar10 = (pXVar6->state).weight;
+        fVar7 = (pXVar4->state).weight;
       }
       else {
-        fVar10 = (pXVar6->state).goalWeight;
+        fVar7 = (pXVar4->state).goalWeight;
       }
-      if (fVar10 < fVar11) {
+      if (fVar7 < fVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x148b,
                            ASSERT_TYPE_ASSERT,"( ( firstWeight >= 0.0f ) )","( firstWeight ) = %g");
       }
-      uVar2 = pXVar6->next;
-      if (fVar10 != fVar11) {
+      infoIndex_00 = pXVar4->next;
+      if (fVar7 != fVar8) {
         while( true ) {
-          if (uVar2 == 0) {
-            XAnimCalcDeltaTree(param_1,uVar8,param_3,param_4,param_5,param_6);
+          if (infoIndex_00 == 0) {
+            XAnimCalcDeltaTree(obj,uVar6,weightScale,deltaInfo,rotPos,b3D);
             return;
           }
-          pXVar6 = XAnimGetAnimInfo(uVar2);
+          pXVar4 = XAnimGetAnimInfo(infoIndex_00);
           if (bStack_cd == false) {
-            fVar1 = (pXVar6->state).weight;
+            fVar1 = (pXVar4->state).weight;
           }
           else {
-            fVar1 = (pXVar6->state).goalWeight;
+            fVar1 = (pXVar4->state).goalWeight;
           }
-          auVar12 = ZEXT464((uint)fVar1);
-          if (fVar1 < fVar11) {
+          auVar9 = ZEXT464((uint)fVar1);
+          if (fVar1 < fVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1494,
                                ASSERT_TYPE_ASSERT,"(weight >= 0)","%s");
           }
-          if (fVar1 != fVar11) break;
-          uVar2 = pXVar6->next;
+          if (fVar1 != fVar8) break;
+          infoIndex_00 = pXVar4->next;
         }
-        pXVar9 = &local_b0;
-        if (bVar7 != false) {
-          pXVar9 = param_5;
+        rotPos_00 = &local_b0;
+        if (bVar5 != false) {
+          rotPos_00 = rotPos;
         }
-        local_d8._2_2_ = param_4._2_2_;
+        local_d8._2_2_ = deltaInfo._2_2_;
         local_d8.bClear = true;
         local_d8.bNormQuat = true;
-        XAnimCalcDeltaTree(param_1,uVar8,fVar10,local_d8,pXVar9,param_6);
+        XAnimCalcDeltaTree(obj,uVar6,fVar7,local_d8,rotPos_00,b3D);
         local_d8 = (XAnimDeltaInfo)((uint)local_d8 & 0xffffff00);
-        XAnimCalcDeltaTree(param_1,uVar2,auVar12._0_4_,local_d8,pXVar9,param_6);
-        uVar8 = pXVar6->next;
-        while (uVar8 != 0) {
-          pXVar6 = XAnimGetAnimInfo(uVar8);
+        XAnimCalcDeltaTree(obj,infoIndex_00,auVar9._0_4_,local_d8,rotPos_00,b3D);
+        uVar6 = pXVar4->next;
+        while (uVar6 != 0) {
+          pXVar4 = XAnimGetAnimInfo(uVar6);
           if (bStack_cd == false) {
-            fVar10 = (pXVar6->state).weight;
+            fVar7 = (pXVar4->state).weight;
           }
           else {
-            fVar10 = (pXVar6->state).goalWeight;
+            fVar7 = (pXVar4->state).goalWeight;
           }
-          if (fVar10 < fVar11) {
+          if (fVar7 < fVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x14a7,
                                ASSERT_TYPE_ASSERT,"(weight >= 0)","%s");
           }
-          if (fVar10 != fVar11) {
-            XAnimCalcDeltaTree(param_1,uVar8,fVar10,local_d8,pXVar9,param_6);
+          if (fVar7 != fVar8) {
+            XAnimCalcDeltaTree(obj,uVar6,fVar7,local_d8,rotPos_00,b3D);
           }
-          uVar8 = pXVar6->next;
+          uVar6 = pXVar4->next;
         }
-        bStack_cf = param_4.bNormQuat;
+        bStack_cf = deltaInfo.bNormQuat;
         if (bStack_cf == false) {
-          if (bVar7 == false) {
+          if (bVar5 == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x14b0,
                                ASSERT_TYPE_ASSERT,"(deltaInfo.bClear)","%s");
           }
-          if (param_5->posWeight == fVar11) {
+          if (rotPos->posWeight == fVar8) {
             return;
           }
-          fVar11 = 1.0 / param_5->posWeight;
-          (param_5->pos).v[0] = fVar11 * (param_5->pos).v[0];
-          (param_5->pos).v[1] = fVar11 * (param_5->pos).v[1];
-          (param_5->pos).v[2] = fVar11 * (param_5->pos).v[2];
+          fVar8 = 1.0 / rotPos->posWeight;
+          (rotPos->pos).v[0] = fVar8 * (rotPos->pos).v[0];
+          (rotPos->pos).v[1] = fVar8 * (rotPos->pos).v[1];
+          (rotPos->pos).v[2] = fVar8 * (rotPos->pos).v[2];
           return;
         }
-        if (bVar7 == false) {
-          fVar10 = (pXVar9->rot).v[0] * (pXVar9->rot).v[0] + (pXVar9->rot).v[1] * (pXVar9->rot).v[1]
-                   + (pXVar9->rot).v[2] * (pXVar9->rot).v[2] +
-                   (pXVar9->rot).v[3] * (pXVar9->rot).v[3];
-          if (fVar10 != fVar11) {
-            fVar10 = I_rsqrt(fVar10);
-            fVar10 = fVar10 * param_3;
-            (param_5->rot).v[0] = fVar10 * (pXVar9->rot).v[0] + (param_5->rot).v[0];
-            (param_5->rot).v[1] = fVar10 * (pXVar9->rot).v[1] + (param_5->rot).v[1];
-            (param_5->rot).v[2] = fVar10 * (pXVar9->rot).v[2] + (param_5->rot).v[2];
-            (param_5->rot).v[3] = fVar10 * (pXVar9->rot).v[3] + (param_5->rot).v[3];
+        if (bVar5 == false) {
+          fVar7 = (rotPos_00->rot).v[0] * (rotPos_00->rot).v[0] +
+                  (rotPos_00->rot).v[1] * (rotPos_00->rot).v[1] +
+                  (rotPos_00->rot).v[2] * (rotPos_00->rot).v[2] +
+                  (rotPos_00->rot).v[3] * (rotPos_00->rot).v[3];
+          if (fVar7 != fVar8) {
+            fVar7 = I_rsqrt(fVar7);
+            fVar7 = fVar7 * weightScale;
+            (rotPos->rot).v[0] = fVar7 * (rotPos_00->rot).v[0] + (rotPos->rot).v[0];
+            (rotPos->rot).v[1] = fVar7 * (rotPos_00->rot).v[1] + (rotPos->rot).v[1];
+            (rotPos->rot).v[2] = fVar7 * (rotPos_00->rot).v[2] + (rotPos->rot).v[2];
+            (rotPos->rot).v[3] = fVar7 * (rotPos_00->rot).v[3] + (rotPos->rot).v[3];
           }
-          if (pXVar9->posWeight == fVar11) {
+          if (rotPos_00->posWeight == fVar8) {
             return;
           }
-          fVar11 = param_3 / pXVar9->posWeight;
-          (param_5->pos).v[0] = fVar11 * (pXVar9->pos).v[0] + (param_5->pos).v[0];
-          (param_5->pos).v[1] = fVar11 * (pXVar9->pos).v[1] + (param_5->pos).v[1];
-          (param_5->pos).v[2] = fVar11 * (pXVar9->pos).v[2] + (param_5->pos).v[2];
-          param_5->posWeight = param_3 + param_5->posWeight;
+          fVar8 = weightScale / rotPos_00->posWeight;
+          (rotPos->pos).v[0] = fVar8 * (rotPos_00->pos).v[0] + (rotPos->pos).v[0];
+          (rotPos->pos).v[1] = fVar8 * (rotPos_00->pos).v[1] + (rotPos->pos).v[1];
+          (rotPos->pos).v[2] = fVar8 * (rotPos_00->pos).v[2] + (rotPos->pos).v[2];
+          rotPos->posWeight = weightScale + rotPos->posWeight;
           return;
         }
-        fVar10 = (param_5->rot).v[0] * (param_5->rot).v[0] +
-                 (param_5->rot).v[1] * (param_5->rot).v[1] +
-                 (param_5->rot).v[2] * (param_5->rot).v[2] +
-                 (param_5->rot).v[3] * (param_5->rot).v[3];
-        if (fVar10 != fVar11) {
-          fVar10 = I_rsqrt(fVar10);
-          auVar4 = vshufps_avx(ZEXT416((uint)(fVar10 * param_3)),ZEXT416((uint)(fVar10 * param_3)),0
-                              );
-          fVar10 = (param_5->rot).v[1];
-          fVar1 = (param_5->rot).v[2];
-          fVar5 = (param_5->rot).v[3];
-          (param_5->rot).v[0] = auVar4._0_4_ * (param_5->rot).v[0];
-          (param_5->rot).v[1] = auVar4._4_4_ * fVar10;
-          (param_5->rot).v[2] = auVar4._8_4_ * fVar1;
-          (param_5->rot).v[3] = auVar4._12_4_ * fVar5;
+        fVar7 = (rotPos->rot).v[0] * (rotPos->rot).v[0] + (rotPos->rot).v[1] * (rotPos->rot).v[1] +
+                (rotPos->rot).v[2] * (rotPos->rot).v[2] + (rotPos->rot).v[3] * (rotPos->rot).v[3];
+        if (fVar7 != fVar8) {
+          fVar7 = I_rsqrt(fVar7);
+          auVar2 = vshufps_avx(ZEXT416((uint)(fVar7 * weightScale)),
+                               ZEXT416((uint)(fVar7 * weightScale)),0);
+          fVar7 = (rotPos->rot).v[1];
+          fVar1 = (rotPos->rot).v[2];
+          fVar3 = (rotPos->rot).v[3];
+          (rotPos->rot).v[0] = auVar2._0_4_ * (rotPos->rot).v[0];
+          (rotPos->rot).v[1] = auVar2._4_4_ * fVar7;
+          (rotPos->rot).v[2] = auVar2._8_4_ * fVar1;
+          (rotPos->rot).v[3] = auVar2._12_4_ * fVar3;
         }
-        if (param_5->posWeight == fVar11) {
+        if (rotPos->posWeight == fVar8) {
           return;
         }
-        fVar11 = param_3 / param_5->posWeight;
-        (param_5->pos).v[0] = fVar11 * (param_5->pos).v[0];
-        (param_5->pos).v[1] = fVar11 * (param_5->pos).v[1];
-        (param_5->pos).v[2] = fVar11 * (param_5->pos).v[2];
-        param_5->posWeight = param_3;
+        fVar8 = weightScale / rotPos->posWeight;
+        (rotPos->pos).v[0] = fVar8 * (rotPos->pos).v[0];
+        (rotPos->pos).v[1] = fVar8 * (rotPos->pos).v[1];
+        (rotPos->pos).v[2] = fVar8 * (rotPos->pos).v[2];
+        rotPos->posWeight = weightScale;
         return;
       }
-      uVar8 = uVar2;
-    } while (uVar2 != 0);
+      uVar6 = infoIndex_00;
+    } while (infoIndex_00 != 0);
   }
-  if (bVar7 == false) {
+  if (bVar5 == false) {
     return;
   }
-  *(undefined8 *)&param_5->rot = 0;
-  *(undefined8 *)((longlong)&param_5->rot + 8) = 0;
-  *(undefined8 *)&param_5->posWeight = 0;
-  *(undefined8 *)((longlong)&param_5->pos + 4) = 0;
+  *(undefined8 *)&rotPos->rot = 0;
+  *(undefined8 *)((longlong)&rotPos->rot + 8) = 0;
+  *(undefined8 *)&rotPos->posWeight = 0;
+  *(undefined8 *)((longlong)&rotPos->pos + 4) = 0;
   return;
 }
 
 
 // 141940660  XAnimGetLengthFromParts  (xanim/xanim.cpp:5350)
 
-float __cdecl XAnimGetLengthFromParts(XAnimParts *param_1)
+float __cdecl XAnimGetLengthFromParts(XAnimParts *animParts)
 
 {
-  if (param_1 == (XAnimParts *)0x0) {
+  if (animParts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x14e7,
                        ASSERT_TYPE_ASSERT,"(animParts)","%s");
   }
-  return (float)param_1->numframes / param_1->framerate;
+  return (float)animParts->numframes / animParts->framerate;
 }
 
 
 // 1419406E0  XAnimGetLengthFromPartsMsec  (xanim/xanim.cpp:5362)
 
-int __cdecl XAnimGetLengthFromPartsMsec(XAnimParts *param_1)
+int __cdecl XAnimGetLengthFromPartsMsec(XAnimParts *animParts)
 
 {
-  if (param_1 == (XAnimParts *)0x0) {
+  if (animParts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x14e7,
                        ASSERT_TYPE_ASSERT,"(animParts)","%s");
   }
-  return (int)(((float)param_1->numframes / param_1->framerate) * 1000.0);
+  return (int)(((float)animParts->numframes / animParts->framerate) * 1000.0);
 }
 
 
@@ -9141,27 +9174,27 @@ int __cdecl XAnimGetLengthFromPartsMsec(XAnimParts *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl XAnimGetLength(XAnim_s *param_1,uint param_2)
+float __cdecl XAnimGetLength(XAnim_s *anims,uint animIndex)
 
 {
   XAnimParts *pXVar1;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1501,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1502,
                        ASSERT_TYPE_ASSERT,"( animIndex ) < ( anims->size )","%s < %s\n\t%i, %i");
   }
-  if (param_1->entries + param_2 == (XAnimEntry *)0x0) {
+  if (anims->entries + animIndex == (XAnimEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1505,
                        ASSERT_TYPE_ASSERT,"(entry)","%s");
   }
-  pXVar1 = XAnimGetPartsInternal(param_1->entries + param_2);
+  pXVar1 = XAnimGetPartsInternal(anims->entries + animIndex);
   if (pXVar1 == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x14e7,
@@ -9176,12 +9209,12 @@ float __cdecl XAnimGetLength(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl XAnimGetLengthMsec(XAnim_s *param_1,uint param_2)
+int __cdecl XAnimGetLengthMsec(XAnim_s *anims,uint anim)
 
 {
   float fVar1;
   
-  fVar1 = XAnimGetLength(param_1,param_2);
+  fVar1 = XAnimGetLength(anims,anim);
   return (int)(fVar1 * 1000.0);
 }
 
@@ -9194,15 +9227,15 @@ int __cdecl XAnimGetLengthMsec(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-ushort __cdecl XAnimGetInfoIndex_r(XAnimSubTreeID param_1,uint param_2,ushort param_3)
+ushort __cdecl XAnimGetInfoIndex_r(XAnimSubTreeID subTreeID,uint animIndex,ushort infoIndex)
 
 {
   uint *puVar1;
+  ushort infoIndex_00;
   ushort uVar2;
-  ushort uVar3;
-  XAnimSubTreeID XVar4;
-  ushort uVar5;
-  XAnimInfo *pXVar6;
+  XAnimSubTreeID XVar3;
+  ushort uVar4;
+  XAnimInfo *pXVar5;
   undefined1 auStackY_a8 [32];
   undefined8 local_58;
   undefined8 local_50;
@@ -9210,56 +9243,56 @@ ushort __cdecl XAnimGetInfoIndex_r(XAnimSubTreeID param_1,uint param_2,ushort pa
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pXVar6 = GetNonRootAnimInfo(param_3);
-  if (pXVar6->inuse == false) {
+  pXVar5 = GetNonRootAnimInfo(infoIndex);
+  if (pXVar5->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1528,
                        ASSERT_TYPE_ASSERT,"( info->inuse )","%s");
   }
-  if ((pXVar6->subTreeID != param_1) || (pXVar6->animIndex != param_2)) {
-    uVar2 = pXVar6->children;
-    uVar5 = 0;
+  if ((pXVar5->subTreeID != subTreeID) || (pXVar5->animIndex != animIndex)) {
+    infoIndex_00 = pXVar5->children;
+    uVar4 = 0;
     local_58 = 0;
     local_50 = 0;
     local_48 = 0;
-    while (uVar2 != 0) {
-      pXVar6 = XAnimGetAnimInfo(uVar2);
-      uVar3 = pXVar6->animIndex;
-      if (uVar3 != uVar5) {
+    while (infoIndex_00 != 0) {
+      pXVar5 = XAnimGetAnimInfo(infoIndex_00);
+      uVar2 = pXVar5->animIndex;
+      if (uVar2 != uVar4) {
         local_58 = 0;
         local_50 = 0;
         local_48 = 0;
       }
-      XVar4 = pXVar6->subTreeID;
-      if (0x9f < XVar4) {
+      XVar3 = pXVar5->subTreeID;
+      if (0x9f < XVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if (((*(uint *)((longlong)&local_58 + (ulonglong)(XVar4 >> 5) * 4) &
-           0x80000000U >> ((byte)XVar4 & 0x1f)) == 0) || (uVar3 != uVar5)) {
-        uVar5 = XAnimGetInfoIndex_r(param_1,param_2,uVar2);
-        if (uVar5 != 0) {
-          return uVar5;
+      if (((*(uint *)((longlong)&local_58 + (ulonglong)(XVar3 >> 5) * 4) &
+           0x80000000U >> ((byte)XVar3 & 0x1f)) == 0) || (uVar2 != uVar4)) {
+        uVar4 = XAnimGetInfoIndex_r(subTreeID,animIndex,infoIndex_00);
+        if (uVar4 != 0) {
+          return uVar4;
         }
-        XVar4 = pXVar6->subTreeID;
-        if (0x9f < XVar4) {
+        XVar3 = pXVar5->subTreeID;
+        if (0x9f < XVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar1 = (uint *)((longlong)&local_58 + (ulonglong)(XVar4 >> 5) * 4);
-        *puVar1 = *puVar1 | 0x80000000U >> ((byte)XVar4 & 0x1f);
-        uVar5 = uVar3;
+        puVar1 = (uint *)((longlong)&local_58 + (ulonglong)(XVar3 >> 5) * 4);
+        *puVar1 = *puVar1 | 0x80000000U >> ((byte)XVar3 & 0x1f);
+        uVar4 = uVar2;
       }
-      pXVar6 = XAnimGetAnimInfo(uVar2);
-      uVar2 = pXVar6->next;
+      pXVar5 = XAnimGetAnimInfo(infoIndex_00);
+      infoIndex_00 = pXVar5->next;
     }
-    param_3 = 0;
+    infoIndex = 0;
   }
-  return param_3;
+  return infoIndex;
 }
 
 
@@ -9269,25 +9302,25 @@ ushort __cdecl XAnimGetInfoIndex_r(XAnimSubTreeID param_1,uint param_2,ushort pa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 ushort __cdecl
-XAnimGetInfoIndex(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4)
+XAnimGetInfoIndex(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex)
 
 {
   ushort uVar1;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1550,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  uVar1 = param_1->children;
-  if (param_2 != 0) {
-    uVar1 = XAnimGetInfoIndex(param_1,0,XANIM_SUBTREE_DEFAULT,param_2);
+  uVar1 = tree->children;
+  if (graftAnimIndex != 0) {
+    uVar1 = XAnimGetInfoIndex(tree,0,XANIM_SUBTREE_DEFAULT,graftAnimIndex);
   }
   if (uVar1 == 0) {
     uVar1 = 0;
   }
   else {
-    uVar1 = XAnimGetInfoIndex_r(param_3,param_4,uVar1);
+    uVar1 = XAnimGetInfoIndex_r(subTreeID,animIndex,uVar1);
   }
   return uVar1;
 }
@@ -9295,17 +9328,17 @@ XAnimGetInfoIndex(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint pa
 
 // 141940140  XAnimGetInfoIndexStartFrom  (xanim/xanim.cpp:5475)
 
-ushort __cdecl XAnimGetInfoIndexStartFrom(XAnimSubTreeID param_1,ushort param_2,uint param_3)
+ushort __cdecl XAnimGetInfoIndexStartFrom(XAnimSubTreeID subTreeID,ushort rootInfoID,uint animIndex)
 
 {
   ushort uVar1;
   
-  if (param_2 == 0) {
+  if (rootInfoID == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1564,
                        ASSERT_TYPE_ASSERT,"(rootInfoID)","%s");
   }
-  uVar1 = XAnimGetInfoIndex_r(param_1,param_3,param_2);
+  uVar1 = XAnimGetInfoIndex_r(subTreeID,animIndex,rootInfoID);
   return uVar1;
 }
 
@@ -9316,29 +9349,30 @@ ushort __cdecl XAnimGetInfoIndexStartFrom(XAnimSubTreeID param_1,ushort param_2,
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-float __cdecl XAnimGetTime(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4)
+float __cdecl
+XAnimGetTime(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex)
 
 {
-  ushort uVar1;
-  XAnimInfo *pXVar2;
-  float fVar3;
+  ushort infoIndex;
+  XAnimInfo *pXVar1;
+  float fVar2;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1573,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(param_1,param_3,param_4);
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 == 0) {
-    fVar3 = 0.0;
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,subTreeID,animIndex);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex == 0) {
+    fVar2 = 0.0;
   }
   else {
-    pXVar2 = XAnimGetAnimInfo(uVar1);
-    fVar3 = (pXVar2->state).currentAnimTime;
+    pXVar1 = XAnimGetAnimInfo(infoIndex);
+    fVar2 = (pXVar1->state).currentAnimTime;
   }
-  return fVar3;
+  return fVar2;
 }
 
 
@@ -9348,29 +9382,30 @@ float __cdecl XAnimGetTime(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-float __cdecl XAnimGetOldTime(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4)
+float __cdecl
+XAnimGetOldTime(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex)
 
 {
-  ushort uVar1;
-  XAnimInfo *pXVar2;
-  float fVar3;
+  ushort infoIndex;
+  XAnimInfo *pXVar1;
+  float fVar2;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x158f,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(param_1,param_3,param_4);
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 == 0) {
-    fVar3 = 0.0;
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,subTreeID,animIndex);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex == 0) {
+    fVar2 = 0.0;
   }
   else {
-    pXVar2 = XAnimGetAnimInfo(uVar1);
-    fVar3 = (pXVar2->state).oldTime;
+    pXVar1 = XAnimGetAnimInfo(infoIndex);
+    fVar2 = (pXVar1->state).oldTime;
   }
-  return fVar3;
+  return fVar2;
 }
 
 
@@ -9380,29 +9415,30 @@ float __cdecl XAnimGetOldTime(XAnimTree *param_1,uint param_2,XAnimSubTreeID par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-float __cdecl XAnimGetWeight(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4)
+float __cdecl
+XAnimGetWeight(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex)
 
 {
-  ushort uVar1;
-  XAnimInfo *pXVar2;
-  float fVar3;
+  ushort infoIndex;
+  XAnimInfo *pXVar1;
+  float fVar2;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x15ab,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(param_1,param_3,param_4);
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 == 0) {
-    fVar3 = 0.0;
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,subTreeID,animIndex);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex == 0) {
+    fVar2 = 0.0;
   }
   else {
-    pXVar2 = XAnimGetAnimInfo(uVar1);
-    fVar3 = (pXVar2->state).weight;
+    pXVar1 = XAnimGetAnimInfo(infoIndex);
+    fVar2 = (pXVar1->state).weight;
   }
-  return fVar3;
+  return fVar2;
 }
 
 
@@ -9412,29 +9448,30 @@ float __cdecl XAnimGetWeight(XAnimTree *param_1,uint param_2,XAnimSubTreeID para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-float __cdecl XAnimGetGoalTime(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4)
+float __cdecl
+XAnimGetGoalTime(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex)
 
 {
-  ushort uVar1;
-  XAnimInfo *pXVar2;
-  float fVar3;
+  ushort infoIndex;
+  XAnimInfo *pXVar1;
+  float fVar2;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x15c7,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(param_1,param_3,param_4);
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 == 0) {
-    fVar3 = 0.0;
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,subTreeID,animIndex);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex == 0) {
+    fVar2 = 0.0;
   }
   else {
-    pXVar2 = XAnimGetAnimInfo(uVar1);
-    fVar3 = (pXVar2->state).goalTime;
+    pXVar1 = XAnimGetAnimInfo(infoIndex);
+    fVar2 = (pXVar1->state).goalTime;
   }
-  return fVar3;
+  return fVar2;
 }
 
 
@@ -9445,29 +9482,29 @@ float __cdecl XAnimGetGoalTime(XAnimTree *param_1,uint param_2,XAnimSubTreeID pa
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 float __cdecl
-XAnimGetGoalWeight(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4)
+XAnimGetGoalWeight(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex)
 
 {
-  ushort uVar1;
-  XAnimInfo *pXVar2;
-  float fVar3;
+  ushort infoIndex;
+  XAnimInfo *pXVar1;
+  float fVar2;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x15e2,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(param_1,param_3,param_4);
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 == 0) {
-    fVar3 = 0.0;
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,subTreeID,animIndex);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex == 0) {
+    fVar2 = 0.0;
   }
   else {
-    pXVar2 = XAnimGetAnimInfo(uVar1);
-    fVar3 = (pXVar2->state).goalWeight;
+    pXVar1 = XAnimGetAnimInfo(infoIndex);
+    fVar2 = (pXVar1->state).goalWeight;
   }
-  return fVar3;
+  return fVar2;
 }
 
 
@@ -9477,29 +9514,30 @@ XAnimGetGoalWeight(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-float __cdecl XAnimGetRate(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4)
+float __cdecl
+XAnimGetRate(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex)
 
 {
-  ushort uVar1;
-  XAnimInfo *pXVar2;
-  float fVar3;
+  ushort infoIndex;
+  XAnimInfo *pXVar1;
+  float fVar2;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x15fe,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(param_1,param_3,param_4);
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 == 0) {
-    fVar3 = 0.0;
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,subTreeID,animIndex);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex == 0) {
+    fVar2 = 0.0;
   }
   else {
-    pXVar2 = XAnimGetAnimInfo(uVar1);
-    fVar3 = (pXVar2->state).rate;
+    pXVar1 = XAnimGetAnimInfo(infoIndex);
+    fVar2 = (pXVar1->state).rate;
   }
-  return fVar3;
+  return fVar2;
 }
 
 
@@ -9509,35 +9547,36 @@ float __cdecl XAnimGetRate(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-bool __cdecl XAnimHasFinished(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4)
+bool __cdecl
+XAnimHasFinished(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex)
 
 {
   float fVar1;
   float fVar2;
-  ushort uVar3;
-  short sVar4;
-  XAnimInfo *pXVar5;
+  ushort infoIndex;
+  short sVar3;
+  XAnimInfo *pXVar4;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x161b,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(param_1,param_3,param_4);
-  uVar3 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar3 != 0) {
-    pXVar5 = GetNonRootAnimInfo(uVar3);
-    fVar1 = (pXVar5->state).currentAnimTime;
-    fVar2 = (pXVar5->state).oldTime;
-    if ((pXVar5->state).rate < 0.0) {
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,subTreeID,animIndex);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex != 0) {
+    pXVar4 = GetNonRootAnimInfo(infoIndex);
+    fVar1 = (pXVar4->state).currentAnimTime;
+    fVar2 = (pXVar4->state).oldTime;
+    if ((pXVar4->state).rate < 0.0) {
       if (fVar2 < fVar1) {
         return true;
       }
       if (fVar1 == 0.0) {
         return true;
       }
-      sVar4 = (pXVar5->state).oldCycleCount - (pXVar5->state).cycleCount;
+      sVar3 = (pXVar4->state).oldCycleCount - (pXVar4->state).cycleCount;
     }
     else {
       if (fVar1 < fVar2) {
@@ -9546,9 +9585,9 @@ bool __cdecl XAnimHasFinished(XAnimTree *param_1,uint param_2,XAnimSubTreeID par
       if (fVar1 == 1.0) {
         return true;
       }
-      sVar4 = (pXVar5->state).cycleCount - (pXVar5->state).oldCycleCount;
+      sVar3 = (pXVar4->state).cycleCount - (pXVar4->state).oldCycleCount;
     }
-    if (sVar4 < 1) {
+    if (sVar3 < 1) {
       return false;
     }
   }
@@ -9561,20 +9600,20 @@ bool __cdecl XAnimHasFinished(XAnimTree *param_1,uint param_2,XAnimSubTreeID par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl XAnimGetNumChildren(XAnim_s *param_1,uint param_2)
+int __cdecl XAnimGetNumChildren(XAnim_s *anims,uint animIndex)
 
 {
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x163b,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x163c,
                        ASSERT_TYPE_ASSERT,"( animIndex ) < ( anims->size )","%s < %s\n\t%i, %i");
   }
-  return (int)param_1->entries[param_2].numAnims;
+  return (int)anims->entries[animIndex].numAnims;
 }
 
 
@@ -9583,26 +9622,26 @@ int __cdecl XAnimGetNumChildren(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl XAnimGetChildAt(XAnim_s *param_1,uint param_2,uint param_3)
+uint __cdecl XAnimGetChildAt(XAnim_s *anims,uint animIndex,uint childIndex)
 
 {
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1649,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x164a,
                        ASSERT_TYPE_ASSERT,"( animIndex ) < ( anims->size )","%s < %s\n\t%i, %i");
   }
-  if (param_1->entries[param_2].numAnims <= param_3) {
+  if (anims->entries[animIndex].numAnims <= childIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x164b,
                        ASSERT_TYPE_ASSERT,"( childIndex ) < ( anims->entries[animIndex].numAnims )",
                        "%s < %s\n\t%i, %i");
   }
-  return param_1->entries[param_2].field5_0x8.animParent.children + param_3;
+  return anims->entries[animIndex].field5_0x8.animParent.children + childIndex;
 }
 
 
@@ -9611,23 +9650,23 @@ uint __cdecl XAnimGetChildAt(XAnim_s *param_1,uint param_2,uint param_3)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-char * __cdecl XAnimGetAnimName(XAnim_s *param_1,uint param_2)
+char * __cdecl XAnimGetAnimName(XAnim_s *anims,uint animIndex)
 
 {
   XAnimParts *pXVar1;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x165a,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x165b,
                        ASSERT_TYPE_ASSERT,"( animIndex ) < ( anims->size )","%s < %s\n\t%i, %i");
   }
-  if (param_1->entries[param_2].numAnims == 0) {
-    pXVar1 = XAnimGetPartsInternal(param_1->entries + param_2);
+  if (anims->entries[animIndex].numAnims == 0) {
+    pXVar1 = XAnimGetPartsInternal(anims->entries + animIndex);
     return pXVar1->name;
   }
   return "";
@@ -9640,24 +9679,24 @@ char * __cdecl XAnimGetAnimName(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-char * __cdecl XAnimGetAnimDebugName(XAnim_s *param_1,uint param_2)
+char * __cdecl XAnimGetAnimDebugName(XAnim_s *anims,uint animIndex)
 
 {
   int iVar1;
   XAnimParts *pXVar2;
   char *pcVar3;
-  XAnimEntry *pXVar4;
+  XAnimEntry *anim;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1679,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_2 < param_1->size) {
-    pXVar4 = param_1->entries + param_2;
-    if (param_1->debugAnimNames == (char **)0x0) {
-      if (pXVar4->numAnims == 0) {
-        pXVar2 = XAnimGetPartsInternal(pXVar4);
+  if (animIndex < anims->size) {
+    anim = anims->entries + animIndex;
+    if (anims->debugAnimNames == (char **)0x0) {
+      if (anim->numAnims == 0) {
+        pXVar2 = XAnimGetPartsInternal(anim);
         pcVar3 = pXVar2->name;
       }
       else {
@@ -9665,14 +9704,14 @@ char * __cdecl XAnimGetAnimDebugName(XAnim_s *param_1,uint param_2)
       }
     }
     else {
-      if (param_1->debugAnimNames[param_2] == (char *)0x0) {
+      if (anims->debugAnimNames[animIndex] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1681,
                            ASSERT_TYPE_ASSERT,"(anims->debugAnimNames[animIndex])","%s");
       }
-      pcVar3 = param_1->debugAnimNames[param_2];
-      if (pXVar4->numAnims == 0) {
-        pXVar2 = XAnimGetPartsInternal(pXVar4);
+      pcVar3 = anims->debugAnimNames[animIndex];
+      if (anim->numAnims == 0) {
+        pXVar2 = XAnimGetPartsInternal(anim);
         iVar1 = DB_IsXAssetDefault(ASSET_TYPE_XANIMPARTS,pXVar2->name);
         if (iVar1 != 0) {
           pcVar3 = va("^3%s (missing)");
@@ -9692,15 +9731,15 @@ char * __cdecl XAnimGetAnimDebugName(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-char * __cdecl XAnimGetAnimTreeDebugName(XAnim_s *param_1)
+char * __cdecl XAnimGetAnimTreeDebugName(XAnim_s *anims)
 
 {
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1693,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  return param_1->debugName;
+  return anims->debugName;
 }
 
 
@@ -9709,15 +9748,15 @@ char * __cdecl XAnimGetAnimTreeDebugName(XAnim_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl XAnimGetAnimTreeSize(XAnim_s *param_1)
+uint __cdecl XAnimGetAnimTreeSize(XAnim_s *anims)
 
 {
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x16a2,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  return param_1->size;
+  return anims->size;
 }
 
 
@@ -9744,21 +9783,21 @@ uint __cdecl XAnimGetAnimTreeSize(XAnim_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl DObjTransferTo(DObjTransferInfo *param_1)
+void __cdecl DObjTransferTo(DObjTransferInfo *info)
 
 {
   ushort uVar1;
-  DObj *pDVar2;
-  XAnimTree *pXVar3;
-  XAnimMissedNotify *pXVar4;
-  scr_string_t sVar5;
-  ushort uVar6;
-  XAnimNotifyHandle XVar7;
-  bool bVar8;
-  XAnimNotify *pXVar9;
-  ulonglong uVar10;
-  float fVar11;
-  undefined1 auVar12 [64];
+  DObj *obj;
+  XAnimTree *pXVar2;
+  XAnimMissedNotify *pXVar3;
+  scr_string_t sVar4;
+  ushort uVar5;
+  XAnimNotifyHandle XVar6;
+  bool bVar7;
+  XAnimNotify *notifyNode;
+  ulonglong uVar8;
+  float fVar9;
+  undefined1 auVar10 [64];
   undefined1 auStackY_c8 [32];
   XAnimNotifyHandle local_78 [2];
   bool local_74;
@@ -9767,16 +9806,16 @@ void __cdecl DObjTransferTo(DObjTransferInfo *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  bVar8 = Com_GameMode_SupportsFeature(CLIENT_SERVER_SHARED_MEMORY);
-  if (!bVar8) {
+  bVar7 = Com_GameMode_SupportsFeature(CLIENT_SERVER_SHARED_MEMORY);
+  if (!bVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x16cf,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::CLIENT_SERVER_SHARED_MEMORY ))"
                        ,"%s");
   }
-  pDVar2 = param_1->toObj;
-  if (pDVar2 == (DObj *)0x0) {
+  obj = info->toObj;
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x16d2,
                        ASSERT_TYPE_ASSERT,"(toObj)","%s");
@@ -9784,43 +9823,43 @@ void __cdecl DObjTransferTo(DObjTransferInfo *param_1)
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
   copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
             ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-             &pDVar2->hidePartBits,
+             &obj->hidePartBits,
              (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-             &param_1->hidePartBits);
-  if ((param_1->fromObjHasTree == false) && (pXVar3 = pDVar2->tree, pXVar3 != (XAnimTree *)0x0)) {
-    if (pXVar3->anims == (XAnim_s *)0x0) {
+             &info->hidePartBits);
+  if ((info->fromObjHasTree == false) && (pXVar2 = obj->tree, pXVar2 != (XAnimTree *)0x0)) {
+    if (pXVar2->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3ae,
                          ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
     }
-    XAnimClearTreeNoObj(pXVar3);
-    if (pXVar3->info_usage != 0) {
+    XAnimClearTreeNoObj(pXVar2);
+    if (pXVar2->info_usage != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3b3,
                          ASSERT_TYPE_ASSERT,"( ( !tree->info_usage ) )","( tree->info_usage ) = %i")
       ;
     }
-    if (pXVar3->maxParameters < pXVar3->anims->numGameParameters) {
+    if (pXVar2->maxParameters < pXVar2->anims->numGameParameters) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x3bb,
                          ASSERT_TYPE_ASSERT,
                          "( tree->maxParameters ) >= ( tree->anims->numGameParameters )",
                          "%s >= %s\n\t%i, %i");
     }
-    MT_Free(pXVar3,((ulonglong)pXVar3->maxParameters * 3 + 6) * 8);
-    DObjSetTree(pDVar2,(XAnimTree *)0x0);
+    MT_Free(pXVar2,((ulonglong)pXVar2->maxParameters * 3 + 6) * 8);
+    DObjSetTree(obj,(XAnimTree *)0x0);
   }
-  pXVar3 = pDVar2->tree;
-  if (pXVar3 != (XAnimTree *)0x0) {
-    if (pXVar3->children != 0) {
+  pXVar2 = obj->tree;
+  if (pXVar2 != (XAnimTree *)0x0) {
+    if (pXVar2->children != 0) {
       local_70.cycleCount = 0;
       local_78[0].m_notifyIndex = 0xffff;
-      auVar12 = ZEXT1264(ZEXT812(0));
+      auVar10 = ZEXT1264(ZEXT812(0));
       local_70.currentAnimTime = 0.0;
-      XAnimUpdateOldTime(pDVar2,pXVar3->children,&local_70,param_1->dtime,true,local_73,&local_74,
-                         pDVar2->entnum - 1,(XModelNameMap *)0x0);
-      bVar8 = Sys_IsMainThread();
-      if (!bVar8) {
+      XAnimUpdateOldTime(obj,pXVar2->children,&local_70,info->dtime,true,local_73,&local_74,
+                         obj->entnum - 1,(XModelNameMap *)0x0);
+      bVar7 = Sys_IsMainThread();
+      if (!bVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1795,
                            ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
@@ -9831,64 +9870,64 @@ void __cdecl DObjTransferTo(DObjTransferInfo *param_1)
       }
       s_clientNotifyListFreeIndex = -1;
       DebugWipe(s_clientNotifyList,0x30000);
-      XAnimUpdateTimeAndNotetrack(pDVar2,pXVar3->children,param_1->dtime,true,local_78);
-      XVar7.m_notifyIndex = local_78[0].m_notifyIndex;
-      if (pDVar2->entnum == 0) {
+      XAnimUpdateTimeAndNotetrack(obj,pXVar2->children,info->dtime,true,local_78);
+      XVar6.m_notifyIndex = local_78[0].m_notifyIndex;
+      if (obj->entnum == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x16f0,
                            ASSERT_TYPE_ASSERT,"(toObj->entnum > 0)","%s");
       }
-      uVar1 = pDVar2->entnum;
-      bVar8 = Sys_IsMainThread();
-      if (!bVar8) {
+      uVar1 = obj->entnum;
+      bVar7 = Sys_IsMainThread();
+      if (!bVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x16ab,
                            ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
       }
-      bVar8 = Com_GameMode_SupportsFeature(CLIENT_SERVER_SHARED_MEMORY);
-      if (!bVar8) {
+      bVar7 = Com_GameMode_SupportsFeature(CLIENT_SERVER_SHARED_MEMORY);
+      if (!bVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x16ac,
                            ASSERT_TYPE_ASSERT,
                            "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::CLIENT_SERVER_SHARED_MEMORY ))"
                            ,"%s");
       }
-      pXVar9 = DObjGetClientNotifyFirst(XVar7);
-      fVar11 = auVar12._0_4_;
-      while (pXVar9 != (XAnimNotify *)0x0) {
-        uVar10 = (ulonglong)s_missedNotifyListSize;
-        if (0x7f < uVar10) {
+      notifyNode = DObjGetClientNotifyFirst(XVar6);
+      fVar9 = auVar10._0_4_;
+      while (notifyNode != (XAnimNotify *)0x0) {
+        uVar8 = (ulonglong)s_missedNotifyListSize;
+        if (0x7f < uVar8) {
           Com_PrintWarning(0x13,
                            "DObjSaveMissedNotifyList() max number of missed notetracks reached (%d)"
                           );
-          fVar11 = auVar12._0_4_;
+          fVar9 = auVar10._0_4_;
           break;
         }
-        sVar5 = pXVar9->noteName;
-        uVar6 = pXVar9->notifyType;
-        XVar7.m_notifyIndex = (pXVar9->nextHandle).m_notifyIndex;
-        fVar11 = pXVar9->timeFrac;
+        sVar4 = notifyNode->noteName;
+        uVar5 = notifyNode->notifyType;
+        XVar6.m_notifyIndex = (notifyNode->nextHandle).m_notifyIndex;
+        fVar9 = notifyNode->timeFrac;
         s_missedNotifyListSize = s_missedNotifyListSize + 1;
-        s_missedNotifyList[uVar10].notify.notifyName = pXVar9->notifyName;
-        s_missedNotifyList[uVar10].notify.noteName = sVar5;
-        pXVar4 = s_missedNotifyList + uVar10;
-        (pXVar4->notify).notifyType = uVar6;
-        (pXVar4->notify).nextHandle = (XAnimNotifyHandle)XVar7.m_notifyIndex;
-        (pXVar4->notify).timeFrac = fVar11;
-        s_missedNotifyList[uVar10].notify.animParts = pXVar9->animParts;
-        s_missedNotifyList[uVar10].entityNumber = uVar1 - 1;
-        pXVar9 = DObjGetClientNotifyNext(pXVar9);
-        fVar11 = auVar12._0_4_;
+        s_missedNotifyList[uVar8].notify.notifyName = notifyNode->notifyName;
+        s_missedNotifyList[uVar8].notify.noteName = sVar4;
+        pXVar3 = s_missedNotifyList + uVar8;
+        (pXVar3->notify).notifyType = uVar5;
+        (pXVar3->notify).nextHandle = (XAnimNotifyHandle)XVar6.m_notifyIndex;
+        (pXVar3->notify).timeFrac = fVar9;
+        s_missedNotifyList[uVar8].notify.animParts = notifyNode->animParts;
+        s_missedNotifyList[uVar8].entityNumber = uVar1 - 1;
+        notifyNode = DObjGetClientNotifyNext(notifyNode);
+        fVar9 = auVar10._0_4_;
       }
-      if ((param_1->fromObjTreeHasChildren == false) && (pXVar3->children != 0)) {
-        XAnimClearTreeGoalWeightsNode(pXVar3,pXVar3->children,fVar11,1,DEFAULT);
+      if ((info->fromObjTreeHasChildren == false) && (pXVar2->children != 0)) {
+        XAnimClearTreeGoalWeightsNode(pXVar2,pXVar2->children,fVar9,1,DEFAULT);
       }
     }
-    pXVar3->clientNotifyEnabled = param_1->clientNotifyEnabled;
-    if (param_1->fromObjTreeHasChildren != false) {
-      uVar1 = pXVar3->children;
-      XAnimTransferParametersToClientTree(&g_xanimParameterTransferInfo,pXVar3);
-      XAnimTransferTo_r(pDVar2,pXVar3,uVar1,0);
+    pXVar2->clientNotifyEnabled = info->clientNotifyEnabled;
+    if (info->fromObjTreeHasChildren != false) {
+      uVar1 = pXVar2->children;
+      XAnimTransferParametersToClientTree(&g_xanimParameterTransferInfo,pXVar2);
+      XAnimTransferTo_r(obj,pXVar2,uVar1,0);
     }
   }
   return;
@@ -9961,30 +10000,30 @@ void __cdecl DObjInitTransfer(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl DObjTransfer(DObj *param_1,DObj *param_2,float param_3)
+void __cdecl DObjTransfer(DObj *fromObj,DObj *toObj,float dtime)
 
 {
-  XAnimTree *pXVar1;
-  bool bVar2;
-  ulonglong uVar3;
+  XAnimTree *from;
+  bool bVar1;
+  ulonglong uVar2;
   
   if (g_dobjInfoCheck != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1723,
                        ASSERT_TYPE_ASSERT,"(g_dobjInfoCheck == 1)","%s");
   }
-  if (param_1 == (DObj *)0x0) {
+  if (fromObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1725,
                        ASSERT_TYPE_ASSERT,"(fromObj)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (toObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1726,
                        ASSERT_TYPE_ASSERT,"(toObj)","%s");
   }
-  bVar2 = Com_GameMode_SupportsFeature(CLIENT_SERVER_SHARED_MEMORY);
-  if (!bVar2) {
+  bVar1 = Com_GameMode_SupportsFeature(CLIENT_SERVER_SHARED_MEMORY);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1727,
                        ASSERT_TYPE_ASSERT,
@@ -9998,36 +10037,36 @@ void __cdecl DObjTransfer(DObj *param_1,DObj *param_2,float param_3)
     g_xanimParameterTransferInfo.parameterCount = 0;
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441ae0e0);
   }
-  uVar3 = (ulonglong)g_dobjInfoCount;
+  uVar2 = (ulonglong)g_dobjInfoCount;
   g_dobjInfoCount = g_dobjInfoCount + 1;
-  g_dobjTransferInfo[uVar3].toObj = param_2;
+  g_dobjTransferInfo[uVar2].toObj = toObj;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
   copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
             ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-             &g_dobjTransferInfo[uVar3].hidePartBits,
+             &g_dobjTransferInfo[uVar2].hidePartBits,
              (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-             &param_1->hidePartBits);
-  pXVar1 = param_1->tree;
-  *(bool *)(uVar3 * 0x30 + 0x15004b61c) = pXVar1 != (XAnimTree *)0x0;
-  if (pXVar1 != (XAnimTree *)0x0) {
-    g_dobjTransferInfo[uVar3].clientNotifyEnabled = pXVar1->clientNotifyEnabled;
-    *(bool *)(uVar3 * 0x30 + 0x15004b61d) = pXVar1->children != 0;
-    if (param_2->tree != (XAnimTree *)0x0) {
-      if (pXVar1->children != 0) {
-        if (pXVar1->anims == (XAnim_s *)0x0) {
+             &fromObj->hidePartBits);
+  from = fromObj->tree;
+  *(bool *)(uVar2 * 0x30 + 0x15004b61c) = from != (XAnimTree *)0x0;
+  if (from != (XAnimTree *)0x0) {
+    g_dobjTransferInfo[uVar2].clientNotifyEnabled = from->clientNotifyEnabled;
+    *(bool *)(uVar2 * 0x30 + 0x15004b61d) = from->children != 0;
+    if (toObj->tree != (XAnimTree *)0x0) {
+      if (from->children != 0) {
+        if (from->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xe98,
                              ASSERT_TYPE_ASSERT,"(from->anims)","%s");
         }
-        if (pXVar1->anims->size == 0) {
+        if (from->anims->size == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0xe99,
                              ASSERT_TYPE_ASSERT,"(from->anims->size)","%s");
         }
-        XAnimTransferParametersFromServerTree(&g_xanimParameterTransferInfo,pXVar1);
-        XAnimTransferFrom_r(pXVar1,pXVar1->children);
+        XAnimTransferParametersFromServerTree(&g_xanimParameterTransferInfo,from);
+        XAnimTransferFrom_r(from,from->children);
       }
-      g_dobjTransferInfo[uVar3].dtime = param_3;
+      g_dobjTransferInfo[uVar2].dtime = dtime;
     }
   }
   Profile_EndInternal((double *)0x0);
@@ -10160,7 +10199,7 @@ void __cdecl DObjTransferAll(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl DObjInitServerTime(DObj *param_1,float param_2)
+void __cdecl DObjInitServerTime(DObj *obj,float dtime)
 
 {
   XAnimTree *pXVar1;
@@ -10172,17 +10211,17 @@ void __cdecl DObjInitServerTime(DObj *param_1,float param_2)
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
   Profile_Begin(0x19d);
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1781,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  pXVar1 = param_1->tree;
+  pXVar1 = obj->tree;
   if ((pXVar1 != (XAnimTree *)0x0) && (pXVar1->children != 0)) {
     local_50.cycleCount = 0;
     local_50.currentAnimTime = 0.0;
-    XAnimUpdateOldTime(param_1,pXVar1->children,&local_50,param_2,true,local_57,&local_58,
-                       param_1->entnum - 1,(XModelNameMap *)0x0);
+    XAnimUpdateOldTime(obj,pXVar1->children,&local_50,dtime,true,local_57,&local_58,obj->entnum - 1,
+                       (XModelNameMap *)0x0);
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -10236,7 +10275,7 @@ void __cdecl DObjResetClientNotifyList(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-XAnimNotifyHandle __cdecl DObjUpdateClientInfo(DObj *param_1,float param_2,bool param_3,int param_4)
+XAnimNotifyHandle __cdecl DObjUpdateClientInfo(DObj *obj,float dtime,bool notify,int entnum)
 
 {
   short *psVar1;
@@ -10247,10 +10286,10 @@ XAnimNotifyHandle __cdecl DObjUpdateClientInfo(DObj *param_1,float param_2,bool 
   short sVar6;
   int iVar7;
   DObj *in_RDX;
+  float deltaTime;
   float fVar8;
-  float fVar9;
   float in_XMM2_Da;
-  float fVar10;
+  float fVar9;
   int in_stack_00000028;
   undefined1 auStackY_3108 [32];
   bool local_30b8;
@@ -10267,7 +10306,7 @@ XAnimNotifyHandle __cdecl DObjUpdateClientInfo(DObj *param_1,float param_2,bool 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x17b2,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  fVar10 = 0.0;
+  fVar9 = 0.0;
   if (0.0 <= in_XMM2_Da) {
     bVar5 = Sys_IsMainThread();
     if ((!bVar5) && (bVar5 = Sys_IsMainThreadEntityWorker(), !bVar5)) {
@@ -10276,12 +10315,12 @@ XAnimNotifyHandle __cdecl DObjUpdateClientInfo(DObj *param_1,float param_2,bool 
                          ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsMainThreadEntityWorker())"
                          ,"%s");
     }
-    *(undefined2 *)&param_1->tree = 0xffff;
+    *(undefined2 *)&obj->tree = 0xffff;
     pXVar2 = in_RDX->tree;
-    fVar8 = AnimVisualizer_GetModifiedDeltaTime_ToolUseOnly((uint)in_RDX->entnum,in_XMM2_Da);
+    deltaTime = AnimVisualizer_GetModifiedDeltaTime_ToolUseOnly((uint)in_RDX->entnum,in_XMM2_Da);
     bVar5 = DObjHasProceduralBones(in_RDX);
     if (bVar5) {
-      XAnimBonePhysicsUpdateTime(in_RDX,fVar8);
+      XAnimBonePhysicsUpdateTime(in_RDX,deltaTime);
     }
     if ((pXVar2 != (XAnimTree *)0x0) && (pXVar2->children != 0)) {
       pXVar3 = in_RDX->tree;
@@ -10291,10 +10330,10 @@ XAnimNotifyHandle __cdecl DObjUpdateClientInfo(DObj *param_1,float param_2,bool 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x256a,
                            ASSERT_TYPE_ASSERT,"(DObjHasClientFlag( obj ))","%s");
       }
-      if ((pXVar3 != (XAnimTree *)0x0) && (fVar8 != fVar10)) {
-        fVar9 = I_fclamp(fVar8 * 1000.0,0.0,32767.0);
+      if ((pXVar3 != (XAnimTree *)0x0) && (deltaTime != fVar9)) {
+        fVar8 = I_fclamp(deltaTime * 1000.0,0.0,32767.0);
         pdVar4 = DCONST_DVARFLT_xanim_lodLerpFactor;
-        if ((short)(int)fVar9 < (pXVar3->lodState).blendTimeLeft) {
+        if ((short)(int)fVar8 < (pXVar3->lodState).blendTimeLeft) {
           if (DCONST_DVARFLT_xanim_lodLerpFactor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -10311,7 +10350,7 @@ XAnimNotifyHandle __cdecl DObjUpdateClientInfo(DObj *param_1,float param_2,bool 
             (pXVar3->lodState).lod = 0;
           }
           psVar1 = &(pXVar3->lodState).blendTimeLeft;
-          *psVar1 = *psVar1 - (short)(int)fVar9;
+          *psVar1 = *psVar1 - (short)(int)fVar8;
         }
         else {
           (pXVar3->lodState).lod = (pXVar3->lodState).goalLod;
@@ -10320,16 +10359,16 @@ XAnimNotifyHandle __cdecl DObjUpdateClientInfo(DObj *param_1,float param_2,bool 
       }
       XAnimTreeUpdateParameters(in_RDX);
       local_30b0.cycleCount = 0;
-      local_30b0.currentAnimTime = fVar10;
-      XAnimUpdateOldTime(in_RDX,pXVar2->children,&local_30b0,fVar8,true,local_30b7,&local_30b8,
+      local_30b0.currentAnimTime = fVar9;
+      XAnimUpdateOldTime(in_RDX,pXVar2->children,&local_30b0,deltaTime,true,local_30b7,&local_30b8,
                          in_stack_00000028,&local_3088);
       if (pXVar2->children != 0) {
         XAnimUpdateTimeAndNotetrack
-                  (in_RDX,pXVar2->children,fVar8,SUB41(param_4,0),(XAnimNotifyHandle *)param_1);
+                  (in_RDX,pXVar2->children,deltaTime,SUB41(entnum,0),(XAnimNotifyHandle *)obj);
       }
     }
     Profile_EndInternal((double *)0x0);
-    return (XAnimNotifyHandle)(ushort)param_1;
+    return (XAnimNotifyHandle)(ushort)obj;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x17b3,
@@ -10357,14 +10396,14 @@ XAnimNotifyHandle __cdecl DObjUpdateClientInfo(DObj *param_1,float param_2,bool 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjUpdateServerInfo(DObj *param_1,float param_2,int param_3)
+int __cdecl DObjUpdateServerInfo(DObj *obj,float dtime,int bNotify)
 
 {
   XAnimTree *pXVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
+  float dtime_00;
+  undefined1 auVar2 [16];
+  undefined1 auVar3 [64];
   undefined1 auVar4 [64];
-  undefined1 auVar5 [64];
   undefined1 auStackY_f8 [32];
   XAnimNotifyHandle local_a8 [8];
   XAnimSyncGroupCalcData local_98;
@@ -10373,38 +10412,38 @@ int __cdecl DObjUpdateServerInfo(DObj *param_1,float param_2,int param_3)
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
   Profile_Begin(0x19d);
-  auVar5 = ZEXT1264(ZEXT812(0));
-  if (param_2 < 0.0) {
+  auVar4 = ZEXT1264(ZEXT812(0));
+  if (dtime < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x17ef,
                        ASSERT_TYPE_ASSERT,"(dtime >= 0)","%s");
   }
-  pXVar1 = param_1->tree;
+  pXVar1 = obj->tree;
   s_notifyListSVSize = 0;
   if ((pXVar1 != (XAnimTree *)0x0) && (pXVar1->children != 0)) {
     local_a8[0].m_notifyIndex = 0xffff;
-    XAnimTreeUpdateParameters(param_1);
-    if (param_3 == 0) {
-      XAnimUpdateTimeAndNotetrack(param_1,pXVar1->children,param_2,false,local_a8);
+    XAnimTreeUpdateParameters(obj);
+    if (bNotify == 0) {
+      XAnimUpdateTimeAndNotetrack(obj,pXVar1->children,dtime,false,local_a8);
     }
     else {
       memset(&local_98,0,0x50);
-      XAnimUpdateSyncGroups(param_1,param_2,true,&local_98);
-      auVar4._0_4_ = XAnimFindServerNoteTrack(param_1,pXVar1->children,param_2,&local_98);
-      auVar4._4_60_ = extraout_var;
-      if (auVar4._0_4_ < auVar5._0_4_) {
+      XAnimUpdateSyncGroups(obj,dtime,true,&local_98);
+      auVar3._0_4_ = XAnimFindServerNoteTrack(obj,pXVar1->children,dtime,&local_98);
+      auVar3._4_60_ = extraout_var;
+      if (auVar3._0_4_ < auVar4._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x180e,
                            ASSERT_TYPE_ASSERT,"( frac ) >= ( 0.f )","%s >= %s\n\t%g, %g");
       }
-      auVar3 = vmaxss_avx(auVar4._0_16_,auVar5._0_16_);
-      if ((auVar3._0_4_ != 1.0) && (fVar2 = param_2 * auVar3._0_4_ + 0.001, fVar2 <= param_2)) {
-        XAnimUpdateTimeAndNotetrack(param_1,pXVar1->children,fVar2,true,local_a8);
+      auVar2 = vmaxss_avx(auVar3._0_16_,auVar4._0_16_);
+      if ((auVar2._0_4_ != 1.0) && (dtime_00 = dtime * auVar2._0_4_ + 0.001, dtime_00 <= dtime)) {
+        XAnimUpdateTimeAndNotetrack(obj,pXVar1->children,dtime_00,true,local_a8);
         Profile_EndInternal((double *)0x0);
         return 1;
       }
-      XAnimUpdateLeadSyncGroupNode(param_1,&local_98,local_a8);
-      XAnimUpdateTimeAndNotetrackInternal(param_1,pXVar1->children,param_2,true,&local_98,local_a8);
+      XAnimUpdateLeadSyncGroupNode(obj,&local_98,local_a8);
+      XAnimUpdateTimeAndNotetrackInternal(obj,pXVar1->children,dtime,true,&local_98,local_a8);
     }
   }
   Profile_EndInternal((double *)0x0);
@@ -10415,7 +10454,7 @@ int __cdecl DObjUpdateServerInfo(DObj *param_1,float param_2,int param_3)
 // 1419313A0  DObjGetClientNotifyFirst  (xanim/xanim.cpp:6183)
 // global s_clientNotifyListFreeIndex 1500009bc HighGlobal long (4)
 
-XAnimNotify * __cdecl DObjGetClientNotifyFirst(XAnimNotifyHandle param_1)
+XAnimNotify * __cdecl DObjGetClientNotifyFirst(XAnimNotifyHandle notifyHandle)
 
 {
   bool bVar1;
@@ -10430,10 +10469,10 @@ XAnimNotify * __cdecl DObjGetClientNotifyFirst(XAnimNotifyHandle param_1)
                          ,"%s");
     }
   }
-  if (param_1.m_notifyIndex == 0xffff) {
+  if (notifyHandle.m_notifyIndex == 0xffff) {
     return (XAnimNotify *)0x0;
   }
-  if (s_clientNotifyListFreeIndex < (int)(uint)param_1.m_notifyIndex) {
+  if (s_clientNotifyListFreeIndex < (int)(uint)notifyHandle.m_notifyIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1830,
                        ASSERT_TYPE_ASSERT,
@@ -10441,20 +10480,20 @@ XAnimNotify * __cdecl DObjGetClientNotifyFirst(XAnimNotifyHandle param_1)
                        ,"notifyIndex not in [0, s_clientNotifyListFreeIndex]\n\t%i not in [%i, %i]")
     ;
   }
-  if (0x1fff < param_1.m_notifyIndex) {
+  if (0x1fff < notifyHandle.m_notifyIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1831,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( notifyIndex ) < (unsigned)( ( sizeof( *array_counter( s_clientNotifyList ) ) + 0 ) )"
                        ,"notifyIndex doesn\'t index s_clientNotifyList\n\t%i not in [0, %i)");
   }
-  return s_clientNotifyList + param_1.m_notifyIndex;
+  return s_clientNotifyList + notifyHandle.m_notifyIndex;
 }
 
 
 // 141931500  DObjGetClientNotifyNext  (xanim/xanim.cpp:6199)
 
-XAnimNotify * __cdecl DObjGetClientNotifyNext(XAnimNotify *param_1)
+XAnimNotify * __cdecl DObjGetClientNotifyNext(XAnimNotify *notifyNode)
 
 {
   bool bVar1;
@@ -10470,12 +10509,12 @@ XAnimNotify * __cdecl DObjGetClientNotifyNext(XAnimNotify *param_1)
                          ,"%s");
     }
   }
-  if (param_1 == (XAnimNotify *)0x0) {
+  if (notifyNode == (XAnimNotify *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1839,
                        ASSERT_TYPE_ASSERT,"(notifyNode != nullptr)","%s");
   }
-  pXVar2 = DObjGetClientNotifyFirst((XAnimNotifyHandle)(param_1->nextHandle).m_notifyIndex);
+  pXVar2 = DObjGetClientNotifyFirst((XAnimNotifyHandle)(notifyNode->nextHandle).m_notifyIndex);
   return pXVar2;
 }
 
@@ -10483,12 +10522,12 @@ XAnimNotify * __cdecl DObjGetClientNotifyNext(XAnimNotify *param_1)
 // 141931280  DObjGetClientMissedNotifyList  (xanim/xanim.cpp:6212)
 // global s_missedNotifyListSize 1500309d4 HighGlobal int (4)
 
-int __cdecl DObjGetClientMissedNotifyList(XAnimMissedNotify **param_1)
+int __cdecl DObjGetClientMissedNotifyList(XAnimMissedNotify **notifyList)
 
 {
   bool bVar1;
   
-  if (param_1 == (XAnimMissedNotify **)0x0) {
+  if (notifyList == (XAnimMissedNotify **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1845,
                        ASSERT_TYPE_ASSERT,"(notifyList)","%s");
@@ -10511,7 +10550,7 @@ int __cdecl DObjGetClientMissedNotifyList(XAnimMissedNotify **param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::CLIENT_SERVER_SHARED_MEMORY ))"
                        ,"%s");
   }
-  *param_1 = s_missedNotifyList;
+  *notifyList = s_missedNotifyList;
   return s_missedNotifyListSize;
 }
 
@@ -10546,10 +10585,10 @@ void __cdecl DObjClearClientMissedNotifyList(void)
 // 1419315D0  DObjGetServerNotifyList  (xanim/xanim.cpp:6242)
 // global s_notifyListSVSize 1500309d8 HighGlobal int (4)
 
-int __cdecl DObjGetServerNotifyList(XAnimNotifySV **param_1)
+int __cdecl DObjGetServerNotifyList(XAnimNotifySV **notifyList)
 
 {
-  *param_1 = s_notifyListSV;
+  *notifyList = s_notifyListSV;
   return s_notifyListSVSize;
 }
 
@@ -10574,43 +10613,43 @@ int __cdecl DObjGetServerNotifyList(XAnimNotifySV **param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl DObjDisplayAnimToBuffer(DObj *param_1,char *param_2,char *param_3,int param_4)
+void __cdecl DObjDisplayAnimToBuffer(DObj *obj,char *header,char *buffer,int bufferSize)
 
 {
-  XAnimTree *pXVar1;
-  dvar_t *pdVar2;
-  char *pcVar3;
-  ulong64 uVar4;
+  XAnimTree *tree;
+  dvar_t *pdVar1;
+  char *parentColor;
+  ulong64 destSize;
   int local_res8 [2];
   
-  uVar4 = (ulong64)param_4;
-  if (param_2 == (char *)0x0) {
+  destSize = (ulong64)bufferSize;
+  if (header == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x186f,
                        ASSERT_TYPE_ASSERT,"(header)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1870,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_1 == (DObj *)0x0) {
-    Com_sprintf(param_3,uVar4,"%sNO DOBJ\n");
+  if (obj == (DObj *)0x0) {
+    Com_sprintf(buffer,destSize,"%sNO DOBJ\n");
   }
   else {
-    pXVar1 = param_1->tree;
-    if (pXVar1 == (XAnimTree *)0x0) {
-      Com_sprintf(param_3,uVar4,"%sNO TREE\n");
+    tree = obj->tree;
+    if (tree == (XAnimTree *)0x0) {
+      Com_sprintf(buffer,destSize,"%sNO TREE\n");
     }
-    else if (pXVar1->children == 0) {
-      Com_sprintf(param_3,uVar4,"%sNO ANIM\n");
+    else if (tree->children == 0) {
+      Com_sprintf(buffer,destSize,"%sNO ANIM\n");
     }
     else {
       local_res8[0] = 0;
-      Com_sprintfPos_truncate(param_3,uVar4,local_res8,"%s");
+      Com_sprintfPos_truncate(buffer,destSize,local_res8,"%s");
       rdtsc();
-      Com_sprintfPos_truncate(param_3,uVar4,local_res8,"gametime: %f\n");
-      pdVar2 = DCONST_DVARBOOL_xanim_display_tree_parameters;
+      Com_sprintfPos_truncate(buffer,destSize,local_res8,"gametime: %f\n");
+      pdVar1 = DCONST_DVARBOOL_xanim_display_tree_parameters;
       if (DCONST_DVARBOOL_xanim_display_tree_parameters == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -10618,15 +10657,15 @@ void __cdecl DObjDisplayAnimToBuffer(DObj *param_1,char *param_2,char *param_3,i
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_display_tree_parameters);
-      if ((pdVar2->current).enabled != false) {
-        XAnimDisplayTreeParameters(param_1,param_3,param_4,local_res8);
+      if ((pdVar1->current).enabled != false) {
+        XAnimDisplayTreeParameters(obj,buffer,bufferSize,local_res8);
       }
-      pcVar3 = "^2";
+      parentColor = "^2";
       if ((r_colorTable->current).integer == 0) {
-        pcVar3 = "^3";
+        parentColor = "^3";
       }
-      XAnimDisplay(param_1,pXVar1,pXVar1->children,0,param_3,param_4,local_res8,pcVar3);
-      Com_sprintfPos_truncate(param_3,uVar4,local_res8,"\n");
+      XAnimDisplay(obj,tree,tree->children,0,buffer,bufferSize,local_res8,parentColor);
+      Com_sprintfPos_truncate(buffer,destSize,local_res8,"\n");
     }
   }
   return;
@@ -10653,7 +10692,7 @@ void __cdecl DObjDisplayAnimToBuffer(DObj *param_1,char *param_2,char *param_3,i
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl DObjDisplayAnim(DObj *param_1,char *param_2)
+void __cdecl DObjDisplayAnim(DObj *obj,char *header)
 
 {
   undefined1 auStackY_2048 [32];
@@ -10663,12 +10702,12 @@ void __cdecl DObjDisplayAnim(DObj *param_1,char *param_2)
   
   local_10 = 0x141930ec5;
   local_18 = __security_cookie ^ (ulonglong)auStackY_2048;
-  if (param_2 == (char *)0x0) {
+  if (header == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x18a5,
                        ASSERT_TYPE_ASSERT,"(header)","%s");
   }
-  DObjDisplayAnimToBuffer(param_1,param_2,local_2018,0x2000);
+  DObjDisplayAnimToBuffer(obj,header,local_2018,0x2000);
   Com_Printf(0x13,"%s");
   return;
 }
@@ -10691,29 +10730,29 @@ void __cdecl DObjDisplayAnim(DObj *param_1,char *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl DObjDebugGetCurrentLeafAnims(DObj *param_1,char *param_2,int param_3)
+void __cdecl DObjDebugGetCurrentLeafAnims(DObj *obj,char *buffer,int bufferSize)
 
 {
-  XAnimTree *pXVar1;
-  ulong64 uVar2;
+  XAnimTree *tree;
+  ulong64 destSize;
   int local_res18 [2];
   
-  uVar2 = (ulong64)param_3;
+  destSize = (ulong64)bufferSize;
   local_res18[0] = 0;
-  Com_sprintfPos_truncate(param_2,uVar2,local_res18,"");
-  if (param_1 == (DObj *)0x0) {
-    Com_sprintfPos_truncate(param_2,uVar2,local_res18,"<null dobj>");
+  Com_sprintfPos_truncate(buffer,destSize,local_res18,"");
+  if (obj == (DObj *)0x0) {
+    Com_sprintfPos_truncate(buffer,destSize,local_res18,"<null dobj>");
   }
   else {
-    pXVar1 = param_1->tree;
-    if (pXVar1 == (XAnimTree *)0x0) {
-      Com_sprintfPos_truncate(param_2,uVar2,local_res18,"<no tree>");
+    tree = obj->tree;
+    if (tree == (XAnimTree *)0x0) {
+      Com_sprintfPos_truncate(buffer,destSize,local_res18,"<no tree>");
     }
-    else if (pXVar1->children == 0) {
-      Com_sprintfPos_truncate(param_2,uVar2,local_res18,"<no anim>");
+    else if (tree->children == 0) {
+      Com_sprintfPos_truncate(buffer,destSize,local_res18,"<no anim>");
     }
     else {
-      XAnimDebugGetCurrentLeafAnims(param_1,pXVar1,pXVar1->children,param_2,param_3,local_res18);
+      XAnimDebugGetCurrentLeafAnims(obj,tree,tree->children,buffer,bufferSize,local_res18);
     }
   }
   return;
@@ -10740,12 +10779,12 @@ void __cdecl DObjDebugGetCurrentLeafAnims(DObj *param_1,char *param_2,int param_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimCalcDelta(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,vec2_t *param_5,
-              vec3_t *param_6,bool param_7)
+XAnimCalcDelta(DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,vec2_t *rot,
+              vec3_t *trans,bool bUseGoalWeight)
 
 {
-  XAnimTree *pXVar1;
-  ushort uVar2;
+  XAnimTree *tree;
+  ushort infoIndex;
   undefined1 auStackY_b8 [32];
   XAnimDeltaInfo local_88;
   vec4_t local_80;
@@ -10756,27 +10795,27 @@ XAnimCalcDelta(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,ve
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_b8;
   Profile_Begin(0x19c);
-  pXVar1 = param_1->tree;
-  if (pXVar1 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x18d9,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(pXVar1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(pXVar1,param_3,param_4);
-  uVar2 = XAnimGetInfoIndex(pXVar1,param_2,param_3,param_4);
-  if (uVar2 == 0) {
-    param_5->v[1] = 1.0;
-    param_5->v[0] = 0.0;
-    *(undefined8 *)param_6 = 0;
-    param_6->v[2] = 0.0;
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,subTreeID,animIndex);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex == 0) {
+    rot->v[1] = 1.0;
+    rot->v[0] = 0.0;
+    *(undefined8 *)trans = 0;
+    trans->v[2] = 0.0;
   }
   else {
-    local_88.bUseGoalWeight = param_7;
+    local_88.bUseGoalWeight = bUseGoalWeight;
     local_88.bClear = true;
     local_88.bNormQuat = false;
     local_88.bAbs = false;
-    XAnimCalcDeltaTree(param_1,uVar2,1.0,local_88,(XAnimRotPos *)&local_80._s_1,false);
+    XAnimCalcDeltaTree(obj,infoIndex,1.0,local_88,(XAnimRotPos *)&local_80._s_1,false);
     if (local_80.v[0] != 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x18ef,
@@ -10791,11 +10830,11 @@ XAnimCalcDelta(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,ve
       local_80.v[3] = 1.0;
       local_80.v[2] = 0.0;
     }
-    param_5->v[0] = local_80.v[2];
-    param_5->v[1] = local_80.v[3];
-    param_6->v[0] = local_6c;
-    param_6->v[2] = local_64;
-    param_6->v[1] = local_68;
+    rot->v[0] = local_80.v[2];
+    rot->v[1] = local_80.v[3];
+    trans->v[0] = local_6c;
+    trans->v[2] = local_64;
+    trans->v[1] = local_68;
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -10822,12 +10861,12 @@ XAnimCalcDelta(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,ve
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimCalcDelta3D(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,vec4_t *param_5,
-                vec3_t *param_6,bool param_7)
+XAnimCalcDelta3D(DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,vec4_t *rot,
+                vec3_t *trans,bool bUseGoalWeight)
 
 {
-  XAnimTree *pXVar1;
-  ushort uVar2;
+  XAnimTree *tree;
+  ushort infoIndex;
   undefined1 auStackY_b8 [32];
   XAnimDeltaInfo local_88;
   vec4_t local_80;
@@ -10838,43 +10877,43 @@ XAnimCalcDelta3D(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_b8;
   Profile_Begin(0x19c);
-  pXVar1 = param_1->tree;
-  if (pXVar1 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x190e,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(pXVar1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(pXVar1,param_3,param_4);
-  uVar2 = XAnimGetInfoIndex(pXVar1,param_2,param_3,param_4);
-  if (uVar2 == 0) {
-    param_5->v[3] = 1.0;
-    *(undefined8 *)param_5 = 0;
-    param_5->v[2] = 0.0;
-    *(undefined8 *)param_6 = 0;
-    param_6->v[2] = 0.0;
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,subTreeID,animIndex);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex == 0) {
+    rot->v[3] = 1.0;
+    *(undefined8 *)rot = 0;
+    rot->v[2] = 0.0;
+    *(undefined8 *)trans = 0;
+    trans->v[2] = 0.0;
   }
   else {
-    local_88.bUseGoalWeight = param_7;
+    local_88.bUseGoalWeight = bUseGoalWeight;
     local_88.bClear = true;
     local_88.bNormQuat = false;
     local_88.bAbs = false;
-    XAnimCalcDeltaTree(param_1,uVar2,1.0,local_88,(XAnimRotPos *)&local_80._s_1,true);
+    XAnimCalcDeltaTree(obj,infoIndex,1.0,local_88,(XAnimRotPos *)&local_80._s_1,true);
     if (local_80.v[0] * local_80.v[0] + local_80.v[1] * local_80.v[1] +
         local_80.v[2] * local_80.v[2] + local_80.v[3] * local_80.v[3] == 0.0) {
-      param_5->v[3] = 1.0;
-      *(undefined8 *)param_5 = 0;
-      param_5->v[2] = 0.0;
+      rot->v[3] = 1.0;
+      *(undefined8 *)rot = 0;
+      rot->v[2] = 0.0;
     }
     else {
-      param_5->v[0] = local_80.v[0];
-      param_5->v[1] = local_80.v[1];
-      param_5->v[2] = local_80.v[2];
-      param_5->v[3] = local_80.v[3];
+      rot->v[0] = local_80.v[0];
+      rot->v[1] = local_80.v[1];
+      rot->v[2] = local_80.v[2];
+      rot->v[3] = local_80.v[3];
     }
-    param_6->v[0] = local_6c;
-    param_6->v[2] = local_64;
-    param_6->v[1] = local_68;
+    trans->v[0] = local_6c;
+    trans->v[2] = local_64;
+    trans->v[1] = local_68;
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -10901,12 +10940,12 @@ XAnimCalcDelta3D(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimCalcAbsDelta(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,vec4_t *param_5,
-                 vec3_t *param_6)
+XAnimCalcAbsDelta(DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,vec4_t *rot,
+                 vec3_t *trans)
 
 {
-  XAnimTree *pXVar1;
-  ushort uVar2;
+  XAnimTree *tree;
+  ushort infoIndex;
   undefined1 auStackY_b8 [32];
   vec4_t local_80;
   float local_6c;
@@ -10916,40 +10955,40 @@ XAnimCalcAbsDelta(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_b8;
   Profile_Begin(0x19c);
-  pXVar1 = param_1->tree;
-  if (pXVar1 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1944,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(pXVar1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(pXVar1,param_3,param_4);
-  uVar2 = XAnimGetInfoIndex(pXVar1,param_2,param_3,param_4);
-  if (uVar2 == 0) {
-    param_5->v[3] = 1.0;
-    *(undefined8 *)param_5 = 0;
-    param_5->v[2] = 0.0;
-    *(undefined8 *)param_6 = 0;
-    param_6->v[2] = 0.0;
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,subTreeID,animIndex);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex == 0) {
+    rot->v[3] = 1.0;
+    *(undefined8 *)rot = 0;
+    rot->v[2] = 0.0;
+    *(undefined8 *)trans = 0;
+    trans->v[2] = 0.0;
   }
   else {
-    XAnimCalcDeltaTree(param_1,uVar2,1.0,(XAnimDeltaInfo)0x1010001,(XAnimRotPos *)&local_80._s_1,
+    XAnimCalcDeltaTree(obj,infoIndex,1.0,(XAnimDeltaInfo)0x1010001,(XAnimRotPos *)&local_80._s_1,
                        false);
     if (local_80.v[0] * local_80.v[0] + local_80.v[1] * local_80.v[1] +
         local_80.v[2] * local_80.v[2] + local_80.v[3] * local_80.v[3] == 0.0) {
-      param_5->v[3] = 1.0;
-      *(undefined8 *)param_5 = 0;
-      param_5->v[2] = 0.0;
+      rot->v[3] = 1.0;
+      *(undefined8 *)rot = 0;
+      rot->v[2] = 0.0;
     }
     else {
-      param_5->v[0] = local_80.v[0];
-      param_5->v[1] = local_80.v[1];
-      param_5->v[2] = local_80.v[2];
-      param_5->v[3] = local_80.v[3];
+      rot->v[0] = local_80.v[0];
+      rot->v[1] = local_80.v[1];
+      rot->v[2] = local_80.v[2];
+      rot->v[3] = local_80.v[3];
     }
-    param_6->v[0] = local_6c;
-    param_6->v[2] = local_64;
-    param_6->v[1] = local_68;
+    trans->v[0] = local_6c;
+    trans->v[2] = local_64;
+    trans->v[1] = local_68;
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -10964,13 +11003,12 @@ XAnimCalcAbsDelta(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-XAnimGetRelDelta(XAnim_s *param_1,uint param_2,vec2_t *param_3,vec3_t *param_4,float param_5,
-                float param_6)
+XAnimGetRelDelta(XAnim_s *anims,uint animIndex,vec2_t *rot,vec3_t *trans,float time1,float time2)
 
 {
-  XAnimParts *pXVar1;
+  XAnimParts *parts;
+  undefined4 uVar1;
   undefined4 uVar2;
-  undefined4 uVar3;
   undefined1 auStackY_a8 [32];
   vec4_t local_78;
   vec3_t vStack_64;
@@ -10978,11 +11016,11 @@ XAnimGetRelDelta(XAnim_s *param_1,uint param_2,vec2_t *param_3,vec3_t *param_4,f
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
   Profile_Begin(0x19c);
-  if (param_1->entries[param_2].numAnims == 0) {
-    pXVar1 = XAnimGetPartsInternal(param_1->entries + param_2);
-    uVar3 = 1.0;
+  if (anims->entries[animIndex].numAnims == 0) {
+    parts = XAnimGetPartsInternal(anims->entries + animIndex);
+    uVar2 = 1.0;
     _local_78 = ZEXT1232(ZEXT812(0));
-    XAnimCalcRelDeltaParts(pXVar1,1.0,param_5,param_6,(XAnimRotPos *)&local_78._s_1,0);
+    XAnimCalcRelDeltaParts(parts,1.0,time1,time2,(XAnimRotPos *)&local_78._s_1,0);
     if (local_78.v[0] != 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x197d,
@@ -10993,21 +11031,21 @@ XAnimGetRelDelta(XAnim_s *param_1,uint param_2,vec2_t *param_3,vec3_t *param_4,f
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x197e,
                          ASSERT_TYPE_ASSERT,"(!rotPos.rot[1])","%s");
     }
-    if ((local_78.v[2] != 0.0) || (uVar2 = 0.0, local_78.v[3] != 0.0)) {
-      uVar2 = local_78.v[2];
-      uVar3 = local_78.v[3];
+    if ((local_78.v[2] != 0.0) || (uVar1 = 0.0, local_78.v[3] != 0.0)) {
+      uVar1 = local_78.v[2];
+      uVar2 = local_78.v[3];
     }
-    param_3->v[0] = (float)uVar2;
-    param_3->v[1] = (float)uVar3;
-    param_4->v[0] = vStack_64.v[0];
-    param_4->v[2] = vStack_64.v[2];
-    param_4->v[1] = vStack_64.v[1];
+    rot->v[0] = (float)uVar1;
+    rot->v[1] = (float)uVar2;
+    trans->v[0] = vStack_64.v[0];
+    trans->v[2] = vStack_64.v[2];
+    trans->v[1] = vStack_64.v[1];
   }
   else {
-    param_3->v[1] = 1.0;
-    param_3->v[0] = 0.0;
-    *(undefined8 *)param_4 = 0;
-    param_4->v[2] = 0.0;
+    rot->v[1] = 1.0;
+    rot->v[0] = 0.0;
+    *(undefined8 *)trans = 0;
+    trans->v[2] = 0.0;
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -11022,11 +11060,10 @@ XAnimGetRelDelta(XAnim_s *param_1,uint param_2,vec2_t *param_3,vec3_t *param_4,f
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-XAnimGetRelDelta3D(XAnim_s *param_1,uint param_2,vec4_t *param_3,vec3_t *param_4,float param_5,
-                  float param_6)
+XAnimGetRelDelta3D(XAnim_s *anims,uint animIndex,vec4_t *rot,vec3_t *trans,float time1,float time2)
 
 {
-  XAnimParts *pXVar1;
+  XAnimParts *parts;
   undefined1 auStackY_a8 [32];
   vec4_t local_78;
   vec3_t vStack_64;
@@ -11034,32 +11071,32 @@ XAnimGetRelDelta3D(XAnim_s *param_1,uint param_2,vec4_t *param_3,vec3_t *param_4
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
   Profile_Begin(0x19c);
-  if (param_1->entries[param_2].numAnims == 0) {
-    pXVar1 = XAnimGetPartsInternal(param_1->entries + param_2);
+  if (anims->entries[animIndex].numAnims == 0) {
+    parts = XAnimGetPartsInternal(anims->entries + animIndex);
     _local_78 = ZEXT1232(ZEXT812(0));
-    XAnimCalcRelDeltaParts3D(pXVar1,1.0,param_5,param_6,(XAnimRotPos *)&local_78._s_1,0);
+    XAnimCalcRelDeltaParts3D(parts,1.0,time1,time2,(XAnimRotPos *)&local_78._s_1,0);
     if (local_78.v[0] * local_78.v[0] + local_78.v[1] * local_78.v[1] +
         local_78.v[2] * local_78.v[2] + local_78.v[3] * local_78.v[3] == 0.0) {
-      *(undefined8 *)param_3 = 0;
-      param_3->v[2] = 0.0;
-      param_3->v[3] = 1.0;
+      *(undefined8 *)rot = 0;
+      rot->v[2] = 0.0;
+      rot->v[3] = 1.0;
     }
     else {
-      param_3->v[0] = local_78.v[0];
-      param_3->v[1] = local_78.v[1];
-      param_3->v[2] = local_78.v[2];
-      param_3->v[3] = local_78.v[3];
+      rot->v[0] = local_78.v[0];
+      rot->v[1] = local_78.v[1];
+      rot->v[2] = local_78.v[2];
+      rot->v[3] = local_78.v[3];
     }
-    param_4->v[0] = vStack_64.v[0];
-    param_4->v[2] = vStack_64.v[2];
-    param_4->v[1] = vStack_64.v[1];
+    trans->v[0] = vStack_64.v[0];
+    trans->v[2] = vStack_64.v[2];
+    trans->v[1] = vStack_64.v[1];
   }
   else {
-    param_3->v[3] = 1.0;
-    *(undefined8 *)param_3 = 0;
-    param_3->v[2] = 0.0;
-    *(undefined8 *)param_4 = 0;
-    param_4->v[2] = 0.0;
+    rot->v[3] = 1.0;
+    *(undefined8 *)rot = 0;
+    rot->v[2] = 0.0;
+    *(undefined8 *)trans = 0;
+    trans->v[2] = 0.0;
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -11073,11 +11110,10 @@ XAnimGetRelDelta3D(XAnim_s *param_1,uint param_2,vec4_t *param_3,vec3_t *param_4
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl
-XAnimGetAbsDelta(XAnim_s *param_1,uint param_2,vec4_t *param_3,vec3_t *param_4,float param_5)
+void __cdecl XAnimGetAbsDelta(XAnim_s *anims,uint animIndex,vec4_t *rot,vec3_t *trans,float time)
 
 {
-  XAnimParts *pXVar1;
+  XAnimParts *parts;
   undefined1 auStack_98 [32];
   vec4_t local_78;
   vec3_t vStack_64;
@@ -11085,32 +11121,32 @@ XAnimGetAbsDelta(XAnim_s *param_1,uint param_2,vec4_t *param_3,vec3_t *param_4,f
   
   local_58 = __security_cookie ^ (ulonglong)auStack_98;
   Profile_Begin(0x19c);
-  if (param_1->entries[param_2].numAnims == 0) {
-    pXVar1 = XAnimGetPartsInternal(param_1->entries + param_2);
+  if (anims->entries[animIndex].numAnims == 0) {
+    parts = XAnimGetPartsInternal(anims->entries + animIndex);
     _local_78 = ZEXT1232(ZEXT812(0));
-    XAnimCalcAbsDeltaParts(pXVar1,1.0,param_5,(XAnimRotPos *)&local_78._s_1);
+    XAnimCalcAbsDeltaParts(parts,1.0,time,(XAnimRotPos *)&local_78._s_1);
     if (local_78.v[0] * local_78.v[0] + local_78.v[1] * local_78.v[1] +
         local_78.v[2] * local_78.v[2] + local_78.v[3] * local_78.v[3] == 0.0) {
-      param_3->v[3] = 1.0;
-      *(undefined8 *)param_3 = 0;
-      param_3->v[2] = 0.0;
+      rot->v[3] = 1.0;
+      *(undefined8 *)rot = 0;
+      rot->v[2] = 0.0;
     }
     else {
-      param_3->v[0] = local_78.v[0];
-      param_3->v[1] = local_78.v[1];
-      param_3->v[2] = local_78.v[2];
-      param_3->v[3] = local_78.v[3];
+      rot->v[0] = local_78.v[0];
+      rot->v[1] = local_78.v[1];
+      rot->v[2] = local_78.v[2];
+      rot->v[3] = local_78.v[3];
     }
-    param_4->v[0] = vStack_64.v[0];
-    param_4->v[2] = vStack_64.v[2];
-    param_4->v[1] = vStack_64.v[1];
+    trans->v[0] = vStack_64.v[0];
+    trans->v[2] = vStack_64.v[2];
+    trans->v[1] = vStack_64.v[1];
   }
   else {
-    param_3->v[3] = 1.0;
-    *(undefined8 *)param_3 = 0;
-    param_3->v[2] = 0.0;
-    *(undefined8 *)param_4 = 0;
-    param_4->v[2] = 0.0;
+    rot->v[3] = 1.0;
+    *(undefined8 *)rot = 0;
+    rot->v[2] = 0.0;
+    *(undefined8 *)trans = 0;
+    trans->v[2] = 0.0;
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -11153,28 +11189,28 @@ XAnimGetAbsDelta(XAnim_s *param_1,uint param_2,vec4_t *param_3,vec3_t *param_4,f
 
 ushort __cdecl
 XAnimAllocInfoWithParent
-          (XAnimTree *param_1,XAnimSubTreeID param_2,XAnimToXModel *param_3,uint param_4,
-          ushort param_5,int param_6)
+          (XAnimTree *tree,XAnimSubTreeID subTreeID,XAnimToXModel *animToModel,uint animIndex,
+          ushort parentInfoIndex,int after)
 
 {
   float fVar1;
   byte bVar2;
   XAnimParts *pXVar3;
-  char *pcVar4;
-  XAnimParent XVar5;
-  dvar_t *pdVar6;
-  ushort uVar7;
+  char *value;
+  XAnimParent XVar4;
+  dvar_t *pdVar5;
+  ushort uVar6;
+  GameModeType GVar7;
   GameModeType GVar8;
-  GameModeType GVar9;
+  bool bVar9;
   bool bVar10;
-  bool bVar11;
+  XAnimInfo *pXVar11;
   XAnimInfo *pXVar12;
-  XAnimInfo *pXVar13;
-  uint uVar14;
-  XAnimTree *pXVar15;
+  uint uVar13;
+  XAnimTree *pXVar14;
+  ushort infoIndex;
+  XAnimEntry *pXVar15;
   ushort uVar16;
-  XAnimEntry *pXVar17;
-  ushort uVar18;
   undefined1 auStackY_1638 [32];
   ushort local_15e4 [2];
   XAnimInfo *local_15e0;
@@ -11191,16 +11227,16 @@ XAnimAllocInfoWithParent
   
   uStack_40 = 0x141933b62;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1638;
-  local_15e0 = (XAnimInfo *)CONCAT44(local_15e0._4_4_,param_4);
-  local_15d8 = param_2;
-  local_15c8 = param_1;
-  local_15b8 = param_3;
-  if (param_1 == (XAnimTree *)0x0) {
+  local_15e0 = (XAnimInfo *)CONCAT44(local_15e0._4_4_,animIndex);
+  local_15d8 = subTreeID;
+  local_15c8 = tree;
+  local_15b8 = animToModel;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x19fe,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  local_15d0 = XAnimGetSubTreeAnims(param_1,param_2);
+  local_15d0 = XAnimGetSubTreeAnims(tree,subTreeID);
   if (local_15d0 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1a01,
@@ -11208,58 +11244,57 @@ XAnimAllocInfoWithParent
   }
   local_1448[0] = 'N';
   local_1448[1] = 'A';
-  pXVar17 = local_15d0->entries + param_4;
+  pXVar15 = local_15d0->entries + animIndex;
   local_1448[2] = 0;
-  local_15c0 = pXVar17;
+  local_15c0 = pXVar15;
   memset(local_1448 + 3,0,0x3fd);
   if (cm.name != (char *)0x0) {
     strncpy(local_1448,cm.name,0x400);
   }
-  pdVar6 = DCONST_DVARBOOL_xanim_trackingEnable;
-  if ((((pXVar17->field5_0x8).parts != (XAnimParts *)0x0) &&
-      (pXVar17->nodeType == XANIM_NODE_TYPE_ANIMPARTS)) &&
-     (((pXVar17->field5_0x8).parts)->name != (char *)0x0)) {
+  pdVar5 = DCONST_DVARBOOL_xanim_trackingEnable;
+  if ((((pXVar15->field5_0x8).parts != (XAnimParts *)0x0) &&
+      (pXVar15->nodeType == XANIM_NODE_TYPE_ANIMPARTS)) &&
+     (((pXVar15->field5_0x8).parts)->name != (char *)0x0)) {
     if (DCONST_DVARBOOL_xanim_trackingEnable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_trackingEnable);
-    if ((pdVar6->current).enabled != false) {
-      if (((pXVar17->field5_0x8).parts)->framerate <= 0.0) {
+    if ((pdVar5->current).enabled != false) {
+      if (((pXVar15->field5_0x8).parts)->framerate <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1a0f,
                            ASSERT_TYPE_ASSERT,"(anim->parts->framerate > 0.0f)","%s");
       }
-      GVar8 = Com_GameMode_GetActiveGameMode();
-      if ((GVar8 == SP) || (GVar8 = Com_GameMode_GetActiveGameMode(), GVar8 == CP)) {
-        bVar11 = false;
+      GVar7 = Com_GameMode_GetActiveGameMode();
+      if ((GVar7 == SP) || (GVar7 = Com_GameMode_GetActiveGameMode(), GVar7 == CP)) {
+        bVar10 = false;
       }
       else {
-        bVar11 = true;
+        bVar10 = true;
       }
+      GVar7 = Com_GameMode_GetActiveGameMode();
       GVar8 = Com_GameMode_GetActiveGameMode();
-      GVar9 = Com_GameMode_GetActiveGameMode();
-      pXVar3 = (pXVar17->field5_0x8).parts;
-      uVar18 = pXVar3->numframes;
+      pXVar3 = (pXVar15->field5_0x8).parts;
+      uVar16 = pXVar3->numframes;
       bVar2 = pXVar3->flags;
-      pcVar4 = pXVar3->name;
+      value = pXVar3->name;
       fVar1 = pXVar3->framerate;
-      bVar10 = DLog_IsActive();
-      if ((bVar10) && (bVar10 = DLog_CreateContext(&local_15a8,0,local_1048,0x1000), bVar10)) {
-        bVar10 = DLog_IsActive();
-        if (bVar10) {
-          bVar10 = DLog_BeginEvent(&local_15a8,"xanim_tracking");
+      bVar9 = DLog_IsActive();
+      if ((bVar9) && (bVar9 = DLog_CreateContext(&local_15a8,0,local_1048,0x1000), bVar9)) {
+        bVar9 = DLog_IsActive();
+        if (bVar9) {
+          bVar9 = DLog_BeginEvent(&local_15a8,"xanim_tracking");
           local_15a8.autoEndEvent = true;
-          if (((((bVar10) &&
-                (bVar10 = DLog_String(&local_15a8,"animation_name",pcVar4,false), bVar10)) &&
-               (bVar10 = DLog_String(&local_15a8,"map_name",local_1448,false), bVar10)) &&
-              ((bVar10 = DLog_Int32(&local_15a8,"animation_duration",
-                                    (int)(((float)uVar18 / fVar1) * 1000.0)), bVar10 &&
-               (bVar10 = DLog_Bool(&local_15a8,"is_loop",(bool)(bVar2 & 1)), bVar10)))) &&
-             ((bVar10 = DLog_Bool(&local_15a8,"is_sp",GVar9 == SP), bVar10 &&
-              ((bVar10 = DLog_Bool(&local_15a8,"is_cp",GVar8 == CP), bVar10 &&
-               (bVar11 = DLog_Bool(&local_15a8,"is_mp",bVar11), bVar11)))))) {
+          if (((((bVar9) && (bVar9 = DLog_String(&local_15a8,"animation_name",value,false), bVar9))
+               && (bVar9 = DLog_String(&local_15a8,"map_name",local_1448,false), bVar9)) &&
+              ((bVar9 = DLog_Int32(&local_15a8,"animation_duration",
+                                   (int)(((float)uVar16 / fVar1) * 1000.0)), bVar9 &&
+               (bVar9 = DLog_Bool(&local_15a8,"is_loop",(bool)(bVar2 & 1)), bVar9)))) &&
+             ((bVar9 = DLog_Bool(&local_15a8,"is_sp",GVar8 == SP), bVar9 &&
+              ((bVar9 = DLog_Bool(&local_15a8,"is_cp",GVar7 == CP), bVar9 &&
+               (bVar10 = DLog_Bool(&local_15a8,"is_mp",bVar10), bVar10)))))) {
             DLog_RecordContext(&local_15a8);
           }
         }
@@ -11267,29 +11302,29 @@ XAnimAllocInfoWithParent
           local_15a8.error = DLOG_ERROR_NOT_ACTIVE;
         }
       }
-      param_4 = (uint)local_15e0;
+      animIndex = (uint)local_15e0;
     }
   }
-  pXVar15 = local_15c8;
-  bVar11 = XAnimCreateNode(pXVar17->nodeType,local_15c8,local_15d0,param_4,local_15e4);
-  if (!bVar11) {
+  pXVar14 = local_15c8;
+  bVar10 = XAnimCreateNode(pXVar15->nodeType,local_15c8,local_15d0,animIndex,local_15e4);
+  if (!bVar10) {
     Sys_Error((ObfuscateErrorText)0x1441ae860);
   }
-  pXVar12 = GetNonRootAnimInfo(local_15e4[0]);
-  local_15e0 = pXVar12;
-  if (local_15d0->size <= param_4) {
+  pXVar11 = GetNonRootAnimInfo(local_15e4[0]);
+  local_15e0 = pXVar11;
+  if (local_15d0->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1a2e,
                        ASSERT_TYPE_ASSERT,"( animIndex ) < ( anims->size )","%s < %s\n\t%i, %i");
   }
-  uVar18 = 0;
-  pXVar13 = XAnimGetAnimInfo(param_5);
-  uVar7 = pXVar13->children;
-  if (param_6 == 0) {
-    while (uVar16 = uVar7, uVar16 != 0) {
-      if ((short)uVar16 < 0) {
-        uVar14 = (uVar16 & 0xffff7fff) << 5;
-        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar14) {
+  uVar16 = 0;
+  pXVar12 = XAnimGetAnimInfo(parentInfoIndex);
+  uVar6 = pXVar12->children;
+  if (after == 0) {
+    while (infoIndex = uVar6, infoIndex != 0) {
+      if ((short)infoIndex < 0) {
+        uVar13 = (infoIndex & 0xffff7fff) << 5;
+        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                              ASSERT_TYPE_ASSERT,
@@ -11297,10 +11332,10 @@ XAnimAllocInfoWithParent
                              "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                             );
         }
-        pXVar13 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar14);
+        pXVar12 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar13);
       }
       else {
-        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar16) {
+        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                              ASSERT_TYPE_ASSERT,
@@ -11309,24 +11344,24 @@ XAnimAllocInfoWithParent
                              "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                             );
         }
-        pXVar13 = g_xanimMemoryGlobals.infoPool + uVar16;
+        pXVar12 = g_xanimMemoryGlobals.infoPool + infoIndex;
       }
-      if (pXVar13->inuse == false) {
+      if (pXVar12->inuse == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1a39,
                            ASSERT_TYPE_ASSERT,"(childInfo->inuse)","%s");
       }
-      pXVar15 = local_15c8;
-      if (param_4 <= pXVar13->animIndex) break;
-      uVar18 = uVar16;
-      uVar7 = pXVar13->next;
+      pXVar14 = local_15c8;
+      if (animIndex <= pXVar12->animIndex) break;
+      uVar16 = infoIndex;
+      uVar6 = pXVar12->next;
     }
   }
   else {
-    while (uVar16 = uVar7, uVar16 != 0) {
-      if ((short)uVar16 < 0) {
-        uVar14 = (uVar16 & 0xffff7fff) << 5;
-        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar14) {
+    while (infoIndex = uVar6, infoIndex != 0) {
+      if ((short)infoIndex < 0) {
+        uVar13 = (infoIndex & 0xffff7fff) << 5;
+        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                              ASSERT_TYPE_ASSERT,
@@ -11334,10 +11369,10 @@ XAnimAllocInfoWithParent
                              "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                             );
         }
-        pXVar13 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar14);
+        pXVar12 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar13);
       }
       else {
-        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar16) {
+        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                              ASSERT_TYPE_ASSERT,
@@ -11346,67 +11381,67 @@ XAnimAllocInfoWithParent
                              "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                             );
         }
-        pXVar13 = g_xanimMemoryGlobals.infoPool + uVar16;
+        pXVar12 = g_xanimMemoryGlobals.infoPool + infoIndex;
       }
-      if (pXVar13->inuse == false) {
+      if (pXVar12->inuse == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1a46,
                            ASSERT_TYPE_ASSERT,"(childInfo->inuse)","%s");
       }
-      pXVar15 = local_15c8;
-      pXVar12 = local_15e0;
-      pXVar17 = local_15c0;
-      if (param_4 < pXVar13->animIndex) break;
-      uVar18 = uVar16;
-      uVar7 = pXVar13->next;
+      pXVar14 = local_15c8;
+      pXVar11 = local_15e0;
+      pXVar15 = local_15c0;
+      if (animIndex < pXVar12->animIndex) break;
+      uVar16 = infoIndex;
+      uVar6 = pXVar12->next;
     }
   }
-  if (local_15d0->size <= param_4) {
+  if (local_15d0->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1a4e,
                        ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  pXVar12->subTreeID = local_15d8;
-  pXVar12->children = 0;
-  pXVar12->animToModel = local_15b8;
-  pXVar12->prev = uVar18;
-  pXVar12->next = uVar16;
-  pXVar12->animIndex = (ushort)param_4;
-  pXVar12->parent = param_5;
-  XVar5 = (pXVar17->field5_0x8).animParent;
-  (pXVar12->field12_0x20).animParent = XVar5;
-  if (XVar5.children != (pXVar17->field5_0x8).animParent.children) {
+  pXVar11->subTreeID = local_15d8;
+  pXVar11->children = 0;
+  pXVar11->animToModel = local_15b8;
+  pXVar11->prev = uVar16;
+  pXVar11->next = infoIndex;
+  pXVar11->animIndex = (ushort)animIndex;
+  pXVar11->parent = parentInfoIndex;
+  XVar4 = (pXVar15->field5_0x8).animParent;
+  (pXVar11->field12_0x20).animParent = XVar4;
+  if (XVar4.children != (pXVar15->field5_0x8).animParent.children) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1a59,
                        ASSERT_TYPE_ASSERT,"(info->animParent.children == anim->animParent.children)"
                        ,"%s");
   }
-  if ((pXVar12->field12_0x20).animParent.flags != (pXVar17->field5_0x8).animParent.flags) {
+  if ((pXVar11->field12_0x20).animParent.flags != (pXVar15->field5_0x8).animParent.flags) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1a5a,
                        ASSERT_TYPE_ASSERT,"(info->animParent.flags == anim->animParent.flags)","%s")
     ;
   }
-  if ((pXVar12->field12_0x20).animParent.syncGroup == (pXVar17->field5_0x8).animParent.syncGroup) {
-    if (param_4 < local_15d0->size) {
-      pXVar12->inuse = true;
-      pXVar12->tree = pXVar15;
-      if (uVar16 != 0) {
-        pXVar12 = XAnimGetAnimInfo(uVar16);
-        pXVar12->prev = local_15e4[0];
+  if ((pXVar11->field12_0x20).animParent.syncGroup == (pXVar15->field5_0x8).animParent.syncGroup) {
+    if (animIndex < local_15d0->size) {
+      pXVar11->inuse = true;
+      pXVar11->tree = pXVar14;
+      if (infoIndex != 0) {
+        pXVar11 = XAnimGetAnimInfo(infoIndex);
+        pXVar11->prev = local_15e4[0];
       }
-      if (uVar18 == 0) {
-        if (param_5 == 0) {
-          pXVar15->children = local_15e4[0];
+      if (uVar16 == 0) {
+        if (parentInfoIndex == 0) {
+          pXVar14->children = local_15e4[0];
         }
         else {
-          pXVar12 = XAnimGetAnimInfo(param_5);
-          pXVar12->children = local_15e4[0];
+          pXVar11 = XAnimGetAnimInfo(parentInfoIndex);
+          pXVar11->children = local_15e4[0];
         }
       }
       else {
-        pXVar12 = XAnimGetAnimInfo(uVar18);
-        pXVar12->next = local_15e4[0];
+        pXVar11 = XAnimGetAnimInfo(uVar16);
+        pXVar11->next = local_15e4[0];
       }
       return local_15e4[0];
     }
@@ -11447,39 +11482,39 @@ XAnimAllocInfoWithParent
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 ushort __cdecl
-XAnimEnsureGoalWeightParent(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4)
+XAnimEnsureGoalWeightParent(DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex)
 
 {
   uchar *puVar1;
-  XAnimTree *pXVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  ushort uVar5;
-  ushort uVar6;
-  XAnimInfo *pXVar7;
-  XAnim_s *pXVar8;
-  XAnimSubTreeID XVar9;
-  uint uVar10;
+  XAnimTree *tree;
+  dvar_t *pdVar2;
+  bool bVar3;
+  ushort uVar4;
+  ushort infoIndex;
+  XAnimInfo *pXVar5;
+  XAnim_s *pXVar6;
+  XAnimSubTreeID subTreeID_00;
+  uint uVar7;
   
-  pXVar2 = param_1->tree;
-  if (pXVar2 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1a93,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_4 == 0) {
-    uVar5 = pXVar2->children;
-    if (uVar5 == 0) {
-      uVar5 = XAnimAllocInfoWithParent(pXVar2,param_3,(XAnimToXModel *)0x0,0,0,0);
-      pXVar7 = XAnimGetAnimInfo(uVar5);
-      XAnimInitInfo(pXVar7,pXVar2,param_3);
-      (pXVar7->state).goalWeight = 1.0;
-      (pXVar7->state).weight = 1.0;
-      (pXVar7->state).goalTime = 0.0;
-      (pXVar7->state).rate = 1.0;
-      (pXVar7->state).goalDuration = 0.0;
-      (pXVar7->state).startWeight = 1.0;
-      pdVar3 = DCONST_DVARBOOL_xanim_debugScrubbedNotetracks;
+  if (animIndex == 0) {
+    uVar4 = tree->children;
+    if (uVar4 == 0) {
+      uVar4 = XAnimAllocInfoWithParent(tree,subTreeID,(XAnimToXModel *)0x0,0,0,0);
+      pXVar5 = XAnimGetAnimInfo(uVar4);
+      XAnimInitInfo(pXVar5,tree,subTreeID);
+      (pXVar5->state).goalWeight = 1.0;
+      (pXVar5->state).weight = 1.0;
+      (pXVar5->state).goalTime = 0.0;
+      (pXVar5->state).rate = 1.0;
+      (pXVar5->state).goalDuration = 0.0;
+      (pXVar5->state).startWeight = 1.0;
+      pdVar2 = DCONST_DVARBOOL_xanim_debugScrubbedNotetracks;
       if (DCONST_DVARBOOL_xanim_debugScrubbedNotetracks == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -11487,10 +11522,10 @@ XAnimEnsureGoalWeightParent(DObj *param_1,uint param_2,XAnimSubTreeID param_3,ui
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_debugScrubbedNotetracks);
-      if ((((pdVar3->current).enabled != false) &&
-          (bVar4 = XAnimInfoHasScrubbedNotetracks(pXVar7), bVar4)) && ((pXVar7->state).rate != 0.0))
+      if ((((pdVar2->current).enabled != false) &&
+          (bVar3 = XAnimInfoHasScrubbedNotetracks(pXVar5), bVar3)) && ((pXVar5->state).rate != 0.0))
       {
-        XAnimGetAnimDebugName(pXVar2->anims,(uint)pXVar7->animIndex);
+        XAnimGetAnimDebugName(tree->anims,(uint)pXVar5->animIndex);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1aa9,
                            ASSERT_TYPE_ASSERT,"(info->state.rate == 0.0f)",
@@ -11500,28 +11535,28 @@ XAnimEnsureGoalWeightParent(DObj *param_1,uint param_2,XAnimSubTreeID param_3,ui
     }
   }
   else {
-    pXVar8 = XAnimGetSubTreeAnims(pXVar2,param_3);
-    if (pXVar8 == (XAnim_s *)0x0) {
+    pXVar6 = XAnimGetSubTreeAnims(tree,subTreeID);
+    if (pXVar6 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ab1,
                          ASSERT_TYPE_ASSERT,"(anims)","%s");
     }
-    uVar5 = pXVar8->entries[param_4].parent;
-    uVar10 = (uint)uVar5;
-    XVar9 = param_3;
-    if ((uVar5 == 0) && (param_3 != XANIM_SUBTREE_DEFAULT)) {
-      XAnimAssertGraftAnimIndex(pXVar2,param_2,param_3,param_4);
-      XAnimAssertGraftSyncNode(pXVar2,param_2,pXVar8->entries + param_4);
-      XVar9 = XANIM_SUBTREE_DEFAULT;
-      uVar10 = param_2;
+    uVar4 = pXVar6->entries[animIndex].parent;
+    uVar7 = (uint)uVar4;
+    subTreeID_00 = subTreeID;
+    if ((uVar4 == 0) && (subTreeID != XANIM_SUBTREE_DEFAULT)) {
+      XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+      XAnimAssertGraftSyncNode(tree,graftAnimIndex,pXVar6->entries + animIndex);
+      subTreeID_00 = XANIM_SUBTREE_DEFAULT;
+      uVar7 = graftAnimIndex;
     }
-    uVar6 = XAnimEnsureGoalWeightParent(param_1,param_2,XVar9,uVar10);
-    pXVar7 = XAnimGetAnimInfo(uVar6);
-    uVar5 = pXVar7->children;
-    while (uVar5 != 0) {
-      if ((short)uVar5 < 0) {
-        uVar10 = (uVar5 & 0xffff7fff) << 5;
-        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar10) {
+    infoIndex = XAnimEnsureGoalWeightParent(obj,graftAnimIndex,subTreeID_00,uVar7);
+    pXVar5 = XAnimGetAnimInfo(infoIndex);
+    uVar4 = pXVar5->children;
+    while (uVar4 != 0) {
+      if ((short)uVar4 < 0) {
+        uVar7 = (uVar4 & 0xffff7fff) << 5;
+        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                              ASSERT_TYPE_ASSERT,
@@ -11529,10 +11564,10 @@ XAnimEnsureGoalWeightParent(DObj *param_1,uint param_2,XAnimSubTreeID param_3,ui
                              "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                             );
         }
-        pXVar7 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar10);
+        pXVar5 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar7);
       }
       else {
-        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar5) {
+        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                              ASSERT_TYPE_ASSERT,
@@ -11541,46 +11576,46 @@ XAnimEnsureGoalWeightParent(DObj *param_1,uint param_2,XAnimSubTreeID param_3,ui
                              "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                             );
         }
-        pXVar7 = g_xanimMemoryGlobals.infoPool + uVar5;
+        pXVar5 = g_xanimMemoryGlobals.infoPool + uVar4;
       }
-      if (pXVar7->inuse == false) {
+      if (pXVar5->inuse == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ac6,
                            ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
       }
-      if ((pXVar7->animIndex == param_4) && (pXVar7->subTreeID == param_3)) {
-        return uVar5;
+      if ((pXVar5->animIndex == animIndex) && (pXVar5->subTreeID == subTreeID)) {
+        return uVar4;
       }
-      uVar5 = pXVar7->next;
+      uVar4 = pXVar5->next;
     }
-    uVar5 = XAnimAllocInfoWithParent(pXVar2,param_3,(XAnimToXModel *)0x0,param_4,uVar6,0);
-    pXVar7 = XAnimGetAnimInfo(uVar5);
-    (pXVar7->state).currentAnimTime = 0.0;
-    (pXVar7->state).oldTime = 0.0;
-    (pXVar7->state).cycleCount = 0;
-    (pXVar7->state).oldCycleCount = 0;
-    (pXVar7->state).goalTime = 0.0;
-    (pXVar7->state).goalWeight = 0.0;
-    (pXVar7->state).weight = 0.0;
-    (pXVar7->state).rate = 0.0;
-    (pXVar7->state).goalDuration = 0.0;
-    (pXVar7->state).startWeight = 0.0;
-    (pXVar7->state).curveID = DEFAULT;
-    (pXVar7->state).flags = '\0';
-    *(undefined2 *)&(pXVar7->state).field_0x26 = 0;
-    pXVar7->notifyName = 0;
-    pXVar7->notifyChild = 0;
-    pXVar7->notifyIndex = -1;
-    pXVar7->notifyType = 0;
-    pXVar7->subTreeID = param_3;
-    pXVar8 = XAnimGetSubTreeAnims(pXVar2,param_3);
-    bVar4 = XAnimIsCustomNode(pXVar8,pXVar7);
-    if (bVar4) {
-      puVar1 = &(pXVar7->state).flags;
+    uVar4 = XAnimAllocInfoWithParent(tree,subTreeID,(XAnimToXModel *)0x0,animIndex,infoIndex,0);
+    pXVar5 = XAnimGetAnimInfo(uVar4);
+    (pXVar5->state).currentAnimTime = 0.0;
+    (pXVar5->state).oldTime = 0.0;
+    (pXVar5->state).cycleCount = 0;
+    (pXVar5->state).oldCycleCount = 0;
+    (pXVar5->state).goalTime = 0.0;
+    (pXVar5->state).goalWeight = 0.0;
+    (pXVar5->state).weight = 0.0;
+    (pXVar5->state).rate = 0.0;
+    (pXVar5->state).goalDuration = 0.0;
+    (pXVar5->state).startWeight = 0.0;
+    (pXVar5->state).curveID = DEFAULT;
+    (pXVar5->state).flags = '\0';
+    *(undefined2 *)&(pXVar5->state).field_0x26 = 0;
+    pXVar5->notifyName = 0;
+    pXVar5->notifyChild = 0;
+    pXVar5->notifyIndex = -1;
+    pXVar5->notifyType = 0;
+    pXVar5->subTreeID = subTreeID;
+    pXVar6 = XAnimGetSubTreeAnims(tree,subTreeID);
+    bVar3 = XAnimIsCustomNode(pXVar6,pXVar5);
+    if (bVar3) {
+      puVar1 = &(pXVar5->state).flags;
       *puVar1 = *puVar1 | 8;
     }
   }
-  return uVar5;
+  return uVar4;
 }
 
 
@@ -11604,15 +11639,14 @@ XAnimEnsureGoalWeightParent(DObj *param_1,uint param_2,XAnimSubTreeID param_3,ui
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-XAnimToXModel * __cdecl
-XAnimGetAnimToModel(DObj *param_1,XAnimEntry *param_2,XModelNameMap *param_3)
+XAnimToXModel * __cdecl XAnimGetAnimToModel(DObj *obj,XAnimEntry *anim,XModelNameMap *modelNameMap)
 
 {
-  bool bVar1;
-  uint uVar2;
-  XAnimParts *pXVar3;
-  XAnimToXModel *pXVar4;
-  XModelNameMap *pXVar5;
+  bool includeClientBones;
+  uint clientBoneOffset;
+  XAnimParts *parts;
+  XAnimToXModel *pXVar1;
+  XModelNameMap *modelMap;
   undefined1 auStack_3068 [32];
   XModelNameMap local_3038;
   ulonglong local_28;
@@ -11621,25 +11655,26 @@ XAnimGetAnimToModel(DObj *param_1,XAnimEntry *param_2,XModelNameMap *param_3)
   uStack_20 = 0x14193e98e;
   local_28 = __security_cookie ^ (ulonglong)auStack_3068;
   local_3038.initialized = false;
-  if (param_2->numAnims == 0) {
+  if (anim->numAnims == 0) {
     Profile_Begin(0x1c3);
-    pXVar5 = &local_3038;
-    if (param_3 != (XModelNameMap *)0x0) {
-      pXVar5 = param_3;
+    modelMap = &local_3038;
+    if (modelNameMap != (XModelNameMap *)0x0) {
+      modelMap = modelNameMap;
     }
-    if (pXVar5->initialized == false) {
-      bVar1 = DObjHasClientOnlyBones(param_1);
-      uVar2 = DObjGetClientBoneOffset(param_1);
-      XAnimInitModelMap(param_1->models,(uint)param_1->numModels,pXVar5,uVar2,bVar1);
+    if (modelMap->initialized == false) {
+      includeClientBones = DObjHasClientOnlyBones(obj);
+      clientBoneOffset = DObjGetClientBoneOffset(obj);
+      XAnimInitModelMap(obj->models,(uint)obj->numModels,modelMap,clientBoneOffset,
+                        includeClientBones);
     }
-    pXVar3 = XAnimGetPartsInternal(param_2);
-    pXVar4 = XAnimGetAnimMap(pXVar3,pXVar5,(XAnimToXModel *)0x0);
+    parts = XAnimGetPartsInternal(anim);
+    pXVar1 = XAnimGetAnimMap(parts,modelMap,(XAnimToXModel *)0x0);
     Profile_EndInternal((double *)0x0);
   }
   else {
-    pXVar4 = (XAnimToXModel *)0x0;
+    pXVar1 = (XAnimToXModel *)0x0;
   }
-  return pXVar4;
+  return pXVar1;
 }
 
 
@@ -11661,51 +11696,51 @@ XAnimGetAnimToModel(DObj *param_1,XAnimEntry *param_2,XModelNameMap *param_3)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 ushort __cdecl
-XAnimAllocInfoIndex(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,int param_5,
-                   XModelNameMap *param_6)
+XAnimAllocInfoIndex(DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,int after,
+                   XModelNameMap *modelNameMap)
 
 {
-  XAnimTree *pXVar1;
-  ushort uVar2;
-  XAnim_s *pXVar3;
-  XAnimToXModel *pXVar4;
-  XAnimEntry *pXVar5;
-  XAnimSubTreeID XVar6;
-  uint uVar7;
+  XAnimTree *tree;
+  ushort uVar1;
+  XAnim_s *pXVar2;
+  XAnimToXModel *animToModel;
+  XAnimEntry *anim;
+  XAnimSubTreeID subTreeID_00;
+  uint animIndex_00;
   
-  pXVar1 = param_1->tree;
-  if (pXVar1 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1b05,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_4 == 0) {
-    pXVar4 = (XAnimToXModel *)0x0;
-    uVar2 = 0;
+  if (animIndex == 0) {
+    animToModel = (XAnimToXModel *)0x0;
+    uVar1 = 0;
   }
   else {
-    pXVar3 = XAnimGetSubTreeAnims(pXVar1,param_3);
-    if (pXVar3 == (XAnim_s *)0x0) {
+    pXVar2 = XAnimGetSubTreeAnims(tree,subTreeID);
+    if (pXVar2 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1b0a,
                          ASSERT_TYPE_ASSERT,"(anims)","%s");
     }
-    pXVar5 = pXVar3->entries + param_4;
-    if ((param_3 == XANIM_SUBTREE_DEFAULT) || (pXVar5->parent != 0)) {
-      uVar7 = (uint)pXVar5->parent;
-      XVar6 = param_3;
+    anim = pXVar2->entries + animIndex;
+    if ((subTreeID == XANIM_SUBTREE_DEFAULT) || (anim->parent != 0)) {
+      animIndex_00 = (uint)anim->parent;
+      subTreeID_00 = subTreeID;
     }
     else {
-      XAnimAssertGraftAnimIndex(pXVar1,param_2,param_3,param_4);
-      XAnimAssertGraftSyncNode(pXVar1,param_2,pXVar5);
-      XVar6 = XANIM_SUBTREE_DEFAULT;
-      uVar7 = param_2;
+      XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+      XAnimAssertGraftSyncNode(tree,graftAnimIndex,anim);
+      subTreeID_00 = XANIM_SUBTREE_DEFAULT;
+      animIndex_00 = graftAnimIndex;
     }
-    uVar2 = XAnimEnsureGoalWeightParent(param_1,param_2,XVar6,uVar7);
-    pXVar4 = XAnimGetAnimToModel(param_1,pXVar5,param_6);
+    uVar1 = XAnimEnsureGoalWeightParent(obj,graftAnimIndex,subTreeID_00,animIndex_00);
+    animToModel = XAnimGetAnimToModel(obj,anim,modelNameMap);
   }
-  uVar2 = XAnimAllocInfoWithParent(pXVar1,param_3,pXVar4,param_4,uVar2,param_5);
-  return uVar2;
+  uVar1 = XAnimAllocInfoWithParent(tree,subTreeID,animToModel,animIndex,uVar1,after);
+  return uVar1;
 }
 
 
@@ -11728,15 +11763,16 @@ XAnimAllocInfoIndex(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 XAnimInfo * __cdecl
-XAnimAllocInfo(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,int param_5)
+XAnimAllocInfo(DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,int after)
 
 {
-  ushort uVar1;
-  XAnimInfo *pXVar2;
+  ushort infoIndex;
+  XAnimInfo *pXVar1;
   
-  uVar1 = XAnimAllocInfoIndex(param_1,param_2,param_3,param_4,param_5,(XModelNameMap *)0x0);
-  pXVar2 = XAnimGetAnimInfo(uVar1);
-  return pXVar2;
+  infoIndex = XAnimAllocInfoIndex(obj,graftAnimIndex,subTreeID,animIndex,after,(XModelNameMap *)0x0)
+  ;
+  pXVar1 = XAnimGetAnimInfo(infoIndex);
+  return pXVar1;
 }
 
 
@@ -11758,37 +11794,37 @@ XAnimAllocInfo(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,in
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 ushort __cdecl
-XAnimAllocChildInfoIndex(DObj *param_1,XAnimSubTreeID param_2,uint param_3,ushort param_4)
+XAnimAllocChildInfoIndex(DObj *obj,XAnimSubTreeID subTreeID,uint animIndex,ushort parentInfoIndex)
 
 {
-  XAnimTree *pXVar1;
-  ushort uVar2;
-  XAnim_s *pXVar3;
-  XAnimToXModel *pXVar4;
+  XAnimTree *tree;
+  ushort uVar1;
+  XAnim_s *pXVar2;
+  XAnimToXModel *animToModel;
   
-  pXVar1 = param_1->tree;
-  if (pXVar1 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1b42,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  pXVar4 = (XAnimToXModel *)0x0;
-  if (param_3 != 0) {
-    pXVar3 = XAnimGetSubTreeAnims(pXVar1,param_2);
-    if (pXVar3 == (XAnim_s *)0x0) {
+  animToModel = (XAnimToXModel *)0x0;
+  if (animIndex != 0) {
+    pXVar2 = XAnimGetSubTreeAnims(tree,subTreeID);
+    if (pXVar2 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1b49,
                          ASSERT_TYPE_ASSERT,"(anims)","%s");
     }
-    if (pXVar3->size <= param_3) {
+    if (pXVar2->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1b4a,
                          ASSERT_TYPE_ASSERT,"( animIndex ) < ( anims->size )","%s < %s\n\t%i, %i");
     }
-    pXVar4 = XAnimGetAnimToModel(param_1,pXVar3->entries + param_3,(XModelNameMap *)0x0);
+    animToModel = XAnimGetAnimToModel(obj,pXVar2->entries + animIndex,(XModelNameMap *)0x0);
   }
-  uVar2 = XAnimAllocInfoWithParent(pXVar1,param_2,pXVar4,param_3,param_4,1);
-  return uVar2;
+  uVar1 = XAnimAllocInfoWithParent(tree,subTreeID,animToModel,animIndex,parentInfoIndex,1);
+  return uVar1;
 }
 
 
@@ -11798,36 +11834,36 @@ XAnimAllocChildInfoIndex(DObj *param_1,XAnimSubTreeID param_2,uint param_3,ushor
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-bool __cdecl XAnimShouldSaveNode(XAnimTree *param_1,XAnimInfo *param_2)
+bool __cdecl XAnimShouldSaveNode(XAnimTree *tree,XAnimInfo *info)
 
 {
   XAnim_s *pXVar1;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",6999,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_2 == (XAnimInfo *)0x0) {
+  if (info == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",7000,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  pXVar1 = XAnimGetSubTreeAnims(param_1,param_2->subTreeID);
+  pXVar1 = XAnimGetSubTreeAnims(tree,info->subTreeID);
   if (pXVar1 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1b5b,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (pXVar1->size <= (uint)param_2->animIndex) {
+  if (pXVar1->size <= (uint)info->animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1b5c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( info->animIndex ) < (unsigned)( anims->size )",
                        "info->animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  if ((pXVar1->entries[param_2->animIndex].numAnims != 0) &&
-     ((pXVar1->entries[param_2->animIndex].field5_0x8.animParent.flags & 0x20000) != 0)) {
+  if ((pXVar1->entries[info->animIndex].numAnims != 0) &&
+     ((pXVar1->entries[info->animIndex].field5_0x8.animParent.flags & 0x20000) != 0)) {
     return false;
   }
   return true;
@@ -11840,24 +11876,24 @@ bool __cdecl XAnimShouldSaveNode(XAnimTree *param_1,XAnimInfo *param_2)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-ushort __cdecl XAnimGetNumChildInfos(XAnimTree *param_1,XAnimInfo *param_2)
+ushort __cdecl XAnimGetNumChildInfos(XAnimTree *tree,XAnimInfo *info)
 
 {
   bool bVar1;
   ushort uVar2;
   XAnimInfo *pXVar3;
   XAnim_s *pXVar4;
+  ushort infoIndex;
   ushort uVar5;
-  ushort uVar6;
   
-  uVar6 = 0;
-  uVar5 = param_2->children;
-  if (uVar5 == 0) {
+  uVar5 = 0;
+  infoIndex = info->children;
+  if (infoIndex == 0) {
     return 0;
   }
   while( true ) {
-    pXVar3 = XAnimGetAnimInfo(uVar5);
-    if (param_1 == (XAnimTree *)0x0) {
+    pXVar3 = XAnimGetAnimInfo(infoIndex);
+    if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",6999,
                          ASSERT_TYPE_ASSERT,"(tree)","%s");
@@ -11867,7 +11903,7 @@ ushort __cdecl XAnimGetNumChildInfos(XAnimTree *param_1,XAnimInfo *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",7000,
                          ASSERT_TYPE_ASSERT,"(info)","%s");
     }
-    pXVar4 = XAnimGetSubTreeAnims(param_1,pXVar3->subTreeID);
+    pXVar4 = XAnimGetSubTreeAnims(tree,pXVar3->subTreeID);
     if (pXVar4 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1b5b,
@@ -11881,13 +11917,13 @@ ushort __cdecl XAnimGetNumChildInfos(XAnimTree *param_1,XAnimInfo *param_2)
     else {
       bVar1 = false;
     }
-    uVar5 = pXVar3->next;
-    uVar2 = uVar6 + 1;
+    infoIndex = pXVar3->next;
+    uVar2 = uVar5 + 1;
     if (!bVar1) {
-      uVar2 = uVar6;
+      uVar2 = uVar5;
     }
-    uVar6 = uVar2;
-    if (uVar5 == 0) {
+    uVar5 = uVar2;
+    if (infoIndex == 0) {
       return uVar2;
     }
   }
@@ -11906,7 +11942,7 @@ ushort __cdecl XAnimGetNumChildInfos(XAnimTree *param_1,XAnimInfo *param_2)
 
 void __cdecl
 XAnimClearGoalWeightInternal
-          (XAnimTree *param_1,ushort param_2,float param_3,int param_4,XAnimCurveID param_5)
+          (XAnimTree *tree,ushort infoIndex,float blendTime,int forceBlendTime,XAnimCurveID curveID)
 
 {
   uchar *puVar1;
@@ -11917,24 +11953,24 @@ XAnimClearGoalWeightInternal
   float fVar5;
   undefined1 auVar6 [64];
   
-  auVar6 = ZEXT1664(CONCAT124(in_register_00001284,param_3));
-  if (param_1 == (XAnimTree *)0x0) {
+  auVar6 = ZEXT1664(CONCAT124(in_register_00001284,blendTime));
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1b88,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims != (XAnim_s *)0x0) {
-    pXVar3 = GetNonRootAnimInfo(param_2);
+  if (tree->anims != (XAnim_s *)0x0) {
+    pXVar3 = GetNonRootAnimInfo(infoIndex);
     if (pXVar3->inuse != false) {
       fVar5 = auVar6._0_4_;
       fVar4 = fVar5;
-      if (((pXVar3->state).goalWeight == 0.0) && (param_4 == 0)) {
+      if (((pXVar3->state).goalWeight == 0.0) && (forceBlendTime == 0)) {
         auVar2 = vminss_avx(auVar6._0_16_,ZEXT416((uint)(pXVar3->state).goalTime));
         fVar4 = auVar2._0_4_;
       }
       (pXVar3->state).goalTime = fVar4;
       (pXVar3->state).startWeight = (pXVar3->state).weight;
-      (pXVar3->state).curveID = param_5;
+      (pXVar3->state).curveID = curveID;
       (pXVar3->state).goalDuration = fVar4;
       (pXVar3->state).goalWeight = 0.0;
       if (fVar5 == 0.0) {
@@ -11967,22 +12003,22 @@ XAnimClearGoalWeightInternal
 
 void __cdecl
 XAnimClearGoalWeight
-          (XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5,
-          XAnimCurveID param_6)
+          (XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+          float blendTime,XAnimCurveID curveID)
 
 {
-  ushort uVar1;
+  ushort infoIndex;
   
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  if (0x29 < param_6) {
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1bab,
                        ASSERT_TYPE_ASSERT,"(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                        "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
   }
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 != 0) {
-    XAnimClearGoalWeightInternal(param_1,uVar1,param_5,0,param_6);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex != 0) {
+    XAnimClearGoalWeightInternal(tree,infoIndex,blendTime,0,curveID);
   }
   return;
 }
@@ -12000,26 +12036,26 @@ XAnimClearGoalWeight
 
 void __cdecl
 XAnimClearTreeGoalWeightsNode
-          (XAnimTree *param_1,ushort param_2,float param_3,int param_4,XAnimCurveID param_5)
+          (XAnimTree *tree,ushort infoIndex,float blendTime,int forceBlendTime,XAnimCurveID curveID)
 
 {
-  ushort uVar1;
-  XAnimInfo *pXVar2;
-  uint uVar3;
-  ushort uVar4;
-  int iVar5;
+  ushort infoIndex_00;
+  XAnimInfo *pXVar1;
+  uint uVar2;
+  ushort uVar3;
+  int forceBlendTime_00;
   
-  XAnimClearGoalWeightInternal(param_1,param_2,param_3,param_4,param_5);
-  uVar4 = 0;
-  pXVar2 = XAnimGetAnimInfo(param_2);
-  uVar1 = pXVar2->children;
+  XAnimClearGoalWeightInternal(tree,infoIndex,blendTime,forceBlendTime,curveID);
+  uVar3 = 0;
+  pXVar1 = XAnimGetAnimInfo(infoIndex);
+  infoIndex_00 = pXVar1->children;
   do {
-    if (uVar1 == 0) {
+    if (infoIndex_00 == 0) {
       return;
     }
-    if ((short)uVar1 < 0) {
-      uVar3 = (uVar1 & 0xffff7fff) << 5;
-      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar3) {
+    if ((short)infoIndex_00 < 0) {
+      uVar2 = (infoIndex_00 & 0xffff7fff) << 5;
+      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                            ASSERT_TYPE_ASSERT,
@@ -12027,10 +12063,10 @@ XAnimClearTreeGoalWeightsNode
                            "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                           );
       }
-      pXVar2 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar3);
+      pXVar1 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar2);
     }
     else {
-      if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar1) {
+      if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                            ASSERT_TYPE_ASSERT,
@@ -12039,17 +12075,17 @@ XAnimClearTreeGoalWeightsNode
                            "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                           );
       }
-      pXVar2 = g_xanimMemoryGlobals.infoPool + uVar1;
+      pXVar1 = g_xanimMemoryGlobals.infoPool + infoIndex_00;
     }
-    if ((param_4 == 0) || (uVar4 == pXVar2->animIndex)) {
-      iVar5 = 0;
+    if ((forceBlendTime == 0) || (uVar3 == pXVar1->animIndex)) {
+      forceBlendTime_00 = 0;
     }
     else {
-      iVar5 = 1;
+      forceBlendTime_00 = 1;
     }
-    XAnimClearTreeGoalWeightsNode(param_1,uVar1,param_3,iVar5,param_5);
-    uVar1 = pXVar2->next;
-    uVar4 = pXVar2->animIndex;
+    XAnimClearTreeGoalWeightsNode(tree,infoIndex_00,blendTime,forceBlendTime_00,curveID);
+    infoIndex_00 = pXVar1->next;
+    uVar3 = pXVar1->animIndex;
   } while( true );
 }
 
@@ -12062,22 +12098,22 @@ XAnimClearTreeGoalWeightsNode
 
 void __cdecl
 XAnimClearTreeGoalWeights
-          (XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5,
-          int param_6,void *param_7,XAnimCurveID param_8)
+          (XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+          float blendTime,int forceBlendTime,void *objID,XAnimCurveID curveID)
 
 {
-  ushort uVar1;
+  ushort infoIndex;
   
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  if (0x29 < param_8) {
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1bcd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                        "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
   }
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 != 0) {
-    XAnimClearTreeGoalWeightsNode(param_1,uVar1,param_5,param_6,param_8);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex != 0) {
+    XAnimClearTreeGoalWeightsNode(tree,infoIndex,blendTime,forceBlendTime,curveID);
   }
   return;
 }
@@ -12091,55 +12127,55 @@ XAnimClearTreeGoalWeights
 
 void __cdecl
 XAnimClearTreeGoalWeightsStrict
-          (XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5,
-          void *param_6,XAnimCurveID param_7)
+          (XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+          float blendTime,void *objID,XAnimCurveID curveID)
 
 {
   ushort uVar1;
-  ushort uVar2;
-  XAnim_s *pXVar3;
-  int iVar4;
-  uint uVar5;
-  undefined1 auVar6 [64];
+  ushort infoIndex;
+  XAnim_s *pXVar2;
+  int iVar3;
+  uint animIndex_00;
+  undefined1 auVar4 [64];
   
-  if (0x29 < param_7) {
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1bdd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                        "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
   }
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1bde,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  pXVar3 = XAnimGetSubTreeAnims(param_1,param_3);
-  if (pXVar3 == (XAnim_s *)0x0) {
+  pXVar2 = XAnimGetSubTreeAnims(tree,subTreeID);
+  if (pXVar2 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1be0,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_4 < pXVar3->size) {
-    iVar4 = 0;
-    uVar1 = pXVar3->entries[param_4].numAnims;
+  if (animIndex < pXVar2->size) {
+    iVar3 = 0;
+    uVar1 = pXVar2->entries[animIndex].numAnims;
     if (uVar1 != 0) {
-      auVar6 = ZEXT464((uint)param_5);
+      auVar4 = ZEXT464((uint)blendTime);
       do {
-        uVar5 = (uint)pXVar3->entries[param_4].field5_0x8.animParent.children + iVar4;
-        XAnimAssertGraftAnimIndex(param_1,param_2,param_3,uVar5);
-        if (0x29 < param_7) {
+        animIndex_00 = (uint)pXVar2->entries[animIndex].field5_0x8.animParent.children + iVar3;
+        XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex_00);
+        if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1bcd,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                              "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
         }
-        uVar2 = XAnimGetInfoIndex(param_1,param_2,param_3,uVar5);
-        if (uVar2 != 0) {
-          XAnimClearTreeGoalWeightsNode(param_1,uVar2,auVar6._0_4_,1,param_7);
+        infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex_00);
+        if (infoIndex != 0) {
+          XAnimClearTreeGoalWeightsNode(tree,infoIndex,auVar4._0_4_,1,curveID);
         }
-        iVar4 = iVar4 + 1;
-      } while (iVar4 < (int)(uint)uVar1);
+        iVar3 = iVar3 + 1;
+      } while (iVar3 < (int)(uint)uVar1);
     }
     return;
   }
@@ -12157,62 +12193,62 @@ XAnimClearTreeGoalWeightsStrict
 
 void __cdecl
 XAnimClearGoalWeightKnobInternal
-          (XAnimTree *param_1,ushort param_2,float param_3,float param_4,XAnimCurveID param_5)
+          (XAnimTree *tree,ushort infoIndex,float goalWeight,float goalTime,XAnimCurveID curveID)
 
 {
-  ushort uVar1;
-  undefined1 auVar2 [16];
-  XAnimInfo *pXVar3;
-  ushort uVar4;
-  float fVar5;
-  undefined1 auVar6 [64];
-  uint uVar7;
+  ushort infoIndex_00;
+  undefined1 auVar1 [16];
+  XAnimInfo *pXVar2;
+  ushort infoIndex_01;
+  float fVar3;
+  undefined1 auVar4 [64];
+  uint uVar5;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1bf6,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1bf7,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  pXVar3 = GetNonRootAnimInfo(param_2);
-  auVar6 = ZEXT1264(ZEXT812(0));
-  if (pXVar3->parent == 0) {
-    uVar4 = param_1->children;
+  pXVar2 = GetNonRootAnimInfo(infoIndex);
+  auVar4 = ZEXT1264(ZEXT812(0));
+  if (pXVar2->parent == 0) {
+    infoIndex_01 = tree->children;
   }
   else {
-    pXVar3 = XAnimGetAnimInfo(pXVar3->parent);
-    uVar4 = pXVar3->children;
+    pXVar2 = XAnimGetAnimInfo(pXVar2->parent);
+    infoIndex_01 = pXVar2->children;
   }
-  if (uVar4 != 0) {
-    uVar7 = 0x7fffffff;
-    uVar1 = uVar4;
-    if (uVar4 == 0) {
+  if (infoIndex_01 != 0) {
+    uVar5 = 0x7fffffff;
+    infoIndex_00 = infoIndex_01;
+    if (infoIndex_01 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x11d,
                          ASSERT_TYPE_ASSERT,"( infoIndex ) != ( 0 )","%s != %s\n\t%i, %i");
     }
     do {
-      pXVar3 = XAnimGetAnimInfo(uVar1);
-      fVar5 = (pXVar3->state).weight;
-      if (uVar1 == param_2) {
-        fVar5 = (float)((uint)(param_3 - fVar5) & uVar7);
+      pXVar2 = XAnimGetAnimInfo(infoIndex_00);
+      fVar3 = (pXVar2->state).weight;
+      if (infoIndex_00 == infoIndex) {
+        fVar3 = (float)((uint)(goalWeight - fVar3) & uVar5);
       }
-      uVar1 = pXVar3->next;
-      auVar2 = vmaxss_avx(ZEXT416((uint)fVar5),auVar6._0_16_);
-      auVar6 = ZEXT1664(auVar2);
-    } while (uVar1 != 0);
+      infoIndex_00 = pXVar2->next;
+      auVar1 = vmaxss_avx(ZEXT416((uint)fVar3),auVar4._0_16_);
+      auVar4 = ZEXT1664(auVar1);
+    } while (infoIndex_00 != 0);
   }
-  fVar5 = auVar6._0_4_ * param_4;
-  while (uVar4 != 0) {
-    if (uVar4 != param_2) {
-      XAnimClearGoalWeightInternal(param_1,uVar4,fVar5,0,param_5);
+  fVar3 = auVar4._0_4_ * goalTime;
+  while (infoIndex_01 != 0) {
+    if (infoIndex_01 != infoIndex) {
+      XAnimClearGoalWeightInternal(tree,infoIndex_01,fVar3,0,curveID);
     }
-    pXVar3 = XAnimGetAnimInfo(uVar4);
-    uVar4 = pXVar3->next;
+    pXVar2 = XAnimGetAnimInfo(infoIndex_01);
+    infoIndex_01 = pXVar2->next;
   }
   return;
 }
@@ -12244,28 +12280,28 @@ XAnimClearGoalWeightKnobInternal
 
 int __cdecl
 XAnimSetCompleteGoalWeightNode
-          (DObj *param_1,XAnimTree *param_2,ushort param_3,float param_4,float param_5,float param_6
-          ,scr_string_t param_7,uint param_8,XAnimCurveID param_9,XModelNameMap *param_10)
+          (DObj *obj,XAnimTree *tree,ushort infoIndex,float goalWeight,float goalTime,float rate,
+          scr_string_t notifyName,uint notifyType,XAnimCurveID curveID,XModelNameMap *modelNameMap)
 
 {
   int iVar1;
   XAnimInfo *pXVar2;
   uint uVar3;
-  ushort uVar4;
-  float fVar5;
-  float fVar6;
+  ushort infoIndex_00;
+  float goalWeight_00;
+  float fVar4;
   
   iVar1 = XAnimSetGoalWeightNode
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-                     param_10);
-  pXVar2 = XAnimGetAnimInfo(param_3);
-  uVar4 = pXVar2->parent;
-  if (uVar4 != 0) {
-    fVar5 = 1.0;
-    fVar6 = 0.0;
+                    (obj,tree,infoIndex,goalWeight,goalTime,rate,notifyName,notifyType,curveID,
+                     modelNameMap);
+  pXVar2 = XAnimGetAnimInfo(infoIndex);
+  infoIndex_00 = pXVar2->parent;
+  if (infoIndex_00 != 0) {
+    goalWeight_00 = 1.0;
+    fVar4 = 0.0;
     do {
-      if ((short)uVar4 < 0) {
-        uVar3 = (uVar4 & 0xffff7fff) << 5;
+      if ((short)infoIndex_00 < 0) {
+        uVar3 = (infoIndex_00 & 0xffff7fff) << 5;
         if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
@@ -12277,7 +12313,7 @@ XAnimSetCompleteGoalWeightNode
         pXVar2 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar3);
       }
       else {
-        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar4) {
+        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                              ASSERT_TYPE_ASSERT,
@@ -12286,14 +12322,16 @@ XAnimSetCompleteGoalWeightNode
                              "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                             );
         }
-        pXVar2 = g_xanimMemoryGlobals.infoPool + uVar4;
+        pXVar2 = g_xanimMemoryGlobals.infoPool + infoIndex_00;
       }
-      if (fVar6 == (pXVar2->state).goalWeight) {
-        XAnimSetGoalWeightNode(param_1,param_2,uVar4,fVar5,param_5,fVar5,0,0,param_9,param_10);
+      if (fVar4 == (pXVar2->state).goalWeight) {
+        XAnimSetGoalWeightNode
+                  (obj,tree,infoIndex_00,goalWeight_00,goalTime,goalWeight_00,0,0,curveID,
+                   modelNameMap);
       }
-      pXVar2 = XAnimGetAnimInfo(uVar4);
-      uVar4 = pXVar2->parent;
-    } while (uVar4 != 0);
+      pXVar2 = XAnimGetAnimInfo(infoIndex_00);
+      infoIndex_00 = pXVar2->parent;
+    } while (infoIndex_00 != 0);
   }
   return iVar1;
 }
@@ -12319,91 +12357,91 @@ XAnimSetCompleteGoalWeightNode
 
 int __cdecl
 XAnimSetCompleteGoalWeightKnob
-          (DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5,
-          float param_6,float param_7,scr_string_t param_8,uint param_9,int param_10,
-          XAnimCurveID param_11)
+          (DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,float goalWeight,
+          float goalTime,float rate,scr_string_t notifyName,uint notifyType,int bRestart,
+          XAnimCurveID curveID)
 
 {
   uchar *puVar1;
-  XAnimTree *pXVar2;
-  undefined1 auVar3 [16];
-  bool bVar4;
-  ushort uVar5;
-  int iVar6;
-  XAnimInfo *pXVar7;
-  XAnim_s *pXVar8;
-  undefined1 auVar9 [64];
-  undefined1 auVar10 [16];
+  XAnimTree *tree;
+  undefined1 auVar2 [16];
+  bool bVar3;
+  ushort infoIndex;
+  int iVar4;
+  XAnimInfo *animInfo;
+  XAnim_s *anims;
+  undefined1 auVar5 [64];
+  undefined1 auVar6 [16];
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1c4d,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  auVar9 = ZEXT464((uint)param_5);
-  auVar10._0_12_ = ZEXT812(0);
-  auVar10._12_4_ = 0;
-  if ((param_8 != 0) && (param_5 == 0.0)) {
+  auVar5 = ZEXT464((uint)goalWeight);
+  auVar6._0_12_ = ZEXT812(0);
+  auVar6._12_4_ = 0;
+  if ((notifyName != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1c4e,
                        ASSERT_TYPE_ASSERT,
                        "((notifyName == ( static_cast< scr_string_t >( 0 ) )) || goalWeight)","%s");
   }
-  if (param_5 < 0.001) {
-    auVar3 = vpcmpeqd_avx(ZEXT416(param_8),ZEXT416(0));
-    auVar10 = vblendvps_avx(SUB6416(ZEXT464(0x3a83126f),0),auVar10,auVar3);
-    auVar9 = ZEXT1664(auVar10);
+  if (goalWeight < 0.001) {
+    auVar2 = vpcmpeqd_avx(ZEXT416(notifyName),ZEXT416(0));
+    auVar6 = vblendvps_avx(SUB6416(ZEXT464(0x3a83126f),0),auVar6,auVar2);
+    auVar5 = ZEXT1664(auVar6);
   }
-  pXVar2 = param_1->tree;
-  if (pXVar2 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1c54,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(pXVar2,param_2,param_3,param_4);
-  if (0x29 < param_11) {
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1c58,
                        ASSERT_TYPE_ASSERT,"(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                        "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
   }
-  uVar5 = XAnimGetInfoIndex(pXVar2,param_2,param_3,param_4);
-  if (uVar5 == 0) {
-    uVar5 = XAnimAllocInfoIndex(param_1,param_2,param_3,param_4,0,(XModelNameMap *)0x0);
-    pXVar7 = XAnimGetAnimInfo(uVar5);
-    (pXVar7->state).currentAnimTime = 0.0;
-    (pXVar7->state).oldTime = 0.0;
-    (pXVar7->state).cycleCount = 0;
-    (pXVar7->state).oldCycleCount = 0;
-    (pXVar7->state).goalTime = 0.0;
-    (pXVar7->state).goalWeight = 0.0;
-    (pXVar7->state).weight = 0.0;
-    (pXVar7->state).rate = 0.0;
-    (pXVar7->state).goalDuration = 0.0;
-    (pXVar7->state).startWeight = 0.0;
-    (pXVar7->state).curveID = DEFAULT;
-    (pXVar7->state).flags = '\0';
-    *(undefined2 *)&(pXVar7->state).field_0x26 = 0;
-    pXVar7->notifyName = 0;
-    pXVar7->notifyType = 0;
-    pXVar7->notifyChild = 0;
-    pXVar7->notifyIndex = -1;
-    pXVar7->subTreeID = param_3;
-    pXVar8 = XAnimGetSubTreeAnims(pXVar2,param_3);
-    bVar4 = XAnimIsCustomNode(pXVar8,pXVar7);
-    if (bVar4) {
-      puVar1 = &(pXVar7->state).flags;
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex == 0) {
+    infoIndex = XAnimAllocInfoIndex(obj,graftAnimIndex,subTreeID,animIndex,0,(XModelNameMap *)0x0);
+    animInfo = XAnimGetAnimInfo(infoIndex);
+    (animInfo->state).currentAnimTime = 0.0;
+    (animInfo->state).oldTime = 0.0;
+    (animInfo->state).cycleCount = 0;
+    (animInfo->state).oldCycleCount = 0;
+    (animInfo->state).goalTime = 0.0;
+    (animInfo->state).goalWeight = 0.0;
+    (animInfo->state).weight = 0.0;
+    (animInfo->state).rate = 0.0;
+    (animInfo->state).goalDuration = 0.0;
+    (animInfo->state).startWeight = 0.0;
+    (animInfo->state).curveID = DEFAULT;
+    (animInfo->state).flags = '\0';
+    *(undefined2 *)&(animInfo->state).field_0x26 = 0;
+    animInfo->notifyName = 0;
+    animInfo->notifyType = 0;
+    animInfo->notifyChild = 0;
+    animInfo->notifyIndex = -1;
+    animInfo->subTreeID = subTreeID;
+    anims = XAnimGetSubTreeAnims(tree,subTreeID);
+    bVar3 = XAnimIsCustomNode(anims,animInfo);
+    if (bVar3) {
+      puVar1 = &(animInfo->state).flags;
       *puVar1 = *puVar1 | 8;
     }
   }
-  else if (param_10 != 0) {
-    uVar5 = XAnimRestart(pXVar2,param_2,uVar5,param_6);
+  else if (bRestart != 0) {
+    infoIndex = XAnimRestart(tree,graftAnimIndex,infoIndex,goalTime);
   }
-  XAnimClearGoalWeightKnobInternal(pXVar2,uVar5,auVar9._0_4_,param_6,param_11);
-  iVar6 = XAnimSetCompleteGoalWeightNode
-                    (param_1,pXVar2,uVar5,auVar9._0_4_,param_6,param_7,param_8,0,param_11,
+  XAnimClearGoalWeightKnobInternal(tree,infoIndex,auVar5._0_4_,goalTime,curveID);
+  iVar4 = XAnimSetCompleteGoalWeightNode
+                    (obj,tree,infoIndex,auVar5._0_4_,goalTime,rate,notifyName,0,curveID,
                      (XModelNameMap *)0x0);
-  return iVar6;
+  return iVar4;
 }
 
 
@@ -12433,51 +12471,51 @@ XAnimSetCompleteGoalWeightKnob
 
 int __cdecl
 XAnimSetGoalWeightKnobAll
-          (DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,XAnimSubTreeID param_5,
-          uint param_6,float param_7,float param_8,float param_9,scr_string_t param_10,int param_11,
-          XAnimCurveID param_12)
+          (DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+          XAnimSubTreeID rootSubTreeID,uint rootIndex,float goalWeight,float goalTime,float rate,
+          scr_string_t notifyName,int bRestart,XAnimCurveID curveID)
 
 {
-  XAnimTree *pXVar1;
-  ushort uVar2;
-  int iVar3;
-  XAnimInfo *pXVar4;
-  uint uVar5;
-  float fVar6;
+  XAnimTree *tree;
+  ushort uVar1;
+  int iVar2;
+  XAnimInfo *pXVar3;
+  uint uVar4;
+  float goalWeight_00;
   
-  if ((param_2 == 0) && (param_4 == param_6)) {
+  if ((graftAnimIndex == 0) && (animIndex == rootIndex)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1c72,
                        ASSERT_TYPE_ASSERT,"((graftAnimIndex != 0) || (animIndex != rootIndex))","%s"
                       );
   }
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1c73,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  iVar3 = XAnimSetGoalWeightKnob
-                    (param_1,param_2,param_3,param_4,param_7,param_8,param_9,param_10,param_11,
-                     param_12);
+  iVar2 = XAnimSetGoalWeightKnob
+                    (obj,graftAnimIndex,subTreeID,animIndex,goalWeight,goalTime,rate,notifyName,
+                     bRestart,curveID);
   Profile_Begin(0x1c8);
-  pXVar1 = param_1->tree;
-  XAnimAssertGraftAnimIndex(pXVar1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(pXVar1,param_5,param_6);
-  if (param_12 < CURVE_ASSET_END) {
-    uVar2 = XAnimGetInfoIndex(pXVar1,param_2,param_3,param_4);
-    if (uVar2 == 0) {
+  tree = obj->tree;
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,rootSubTreeID,rootIndex);
+  if (curveID < CURVE_ASSET_END) {
+    uVar1 = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+    if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1c82,
                          ASSERT_TYPE_ASSERT,"(infoIndex)","%s");
     }
-    pXVar4 = XAnimGetAnimInfo(uVar2);
-    uVar2 = pXVar4->parent;
-    if (uVar2 != 0) {
-      fVar6 = 1.0;
+    pXVar3 = XAnimGetAnimInfo(uVar1);
+    uVar1 = pXVar3->parent;
+    if (uVar1 != 0) {
+      goalWeight_00 = 1.0;
       do {
-        if ((short)uVar2 < 0) {
-          uVar5 = (uVar2 & 0xffff7fff) << 5;
-          if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar5) {
+        if ((short)uVar1 < 0) {
+          uVar4 = (uVar1 & 0xffff7fff) << 5;
+          if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                                ASSERT_TYPE_ASSERT,
@@ -12485,10 +12523,10 @@ XAnimSetGoalWeightKnobAll
                                "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                               );
           }
-          pXVar4 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar5);
+          pXVar3 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar4);
         }
         else {
-          if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar2) {
+          if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                                ASSERT_TYPE_ASSERT,
@@ -12497,21 +12535,22 @@ XAnimSetGoalWeightKnobAll
                                "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                               );
           }
-          pXVar4 = g_xanimMemoryGlobals.infoPool + uVar2;
+          pXVar3 = g_xanimMemoryGlobals.infoPool + uVar1;
         }
-        if ((pXVar4->animIndex == param_6) && (pXVar4->subTreeID == param_5)) {
+        if ((pXVar3->animIndex == rootIndex) && (pXVar3->subTreeID == rootSubTreeID)) {
           Profile_EndInternal((double *)0x0);
-          return iVar3;
+          return iVar2;
         }
-        if (param_11 != 0) {
-          uVar2 = XAnimRestart(pXVar1,param_2,uVar2,param_8);
+        if (bRestart != 0) {
+          uVar1 = XAnimRestart(tree,graftAnimIndex,uVar1,goalTime);
         }
-        XAnimClearGoalWeightKnobInternal(pXVar1,uVar2,fVar6,param_8,param_12);
+        XAnimClearGoalWeightKnobInternal(tree,uVar1,goalWeight_00,goalTime,curveID);
         XAnimSetGoalWeightNode
-                  (param_1,pXVar1,uVar2,fVar6,param_8,fVar6,0,0,param_12,(XModelNameMap *)0x0);
-        pXVar4 = XAnimGetAnimInfo(uVar2);
-        uVar2 = pXVar4->parent;
-      } while (uVar2 != 0);
+                  (obj,tree,uVar1,goalWeight_00,goalTime,goalWeight_00,0,0,curveID,
+                   (XModelNameMap *)0x0);
+        pXVar3 = XAnimGetAnimInfo(uVar1);
+        uVar1 = pXVar3->parent;
+      } while (uVar1 != 0);
     }
     Profile_EndInternal((double *)0x0);
     return 1;
@@ -12549,51 +12588,51 @@ XAnimSetGoalWeightKnobAll
 
 int __cdecl
 XAnimSetCompleteGoalWeightKnobAll
-          (DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,XAnimSubTreeID param_5,
-          uint param_6,float param_7,float param_8,float param_9,scr_string_t param_10,int param_11,
-          XAnimCurveID param_12)
+          (DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+          XAnimSubTreeID rootSubTreeID,uint rootIndex,float goalWeight,float goalTime,float rate,
+          scr_string_t notifyName,int bRestart,XAnimCurveID curveID)
 
 {
-  XAnimTree *pXVar1;
-  ushort uVar2;
-  int iVar3;
-  XAnimInfo *pXVar4;
-  uint uVar5;
-  float fVar6;
+  XAnimTree *tree;
+  ushort uVar1;
+  int iVar2;
+  XAnimInfo *pXVar3;
+  uint uVar4;
+  float goalWeight_00;
   
-  if ((param_2 == 0) && (param_4 == param_6)) {
+  if ((graftAnimIndex == 0) && (animIndex == rootIndex)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ca7,
                        ASSERT_TYPE_ASSERT,"((graftAnimIndex != 0) || (animIndex != rootIndex))","%s"
                       );
   }
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ca8,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  iVar3 = XAnimSetGoalWeightKnob
-                    (param_1,param_2,param_3,param_4,param_7,param_8,param_9,param_10,param_11,
-                     param_12);
+  iVar2 = XAnimSetGoalWeightKnob
+                    (obj,graftAnimIndex,subTreeID,animIndex,goalWeight,goalTime,rate,notifyName,
+                     bRestart,curveID);
   Profile_Begin(0x1c8);
-  pXVar1 = param_1->tree;
-  XAnimAssertGraftAnimIndex(pXVar1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(pXVar1,param_5,param_6);
-  if (param_12 < CURVE_ASSET_END) {
-    uVar2 = XAnimGetInfoIndex(pXVar1,param_2,param_3,param_4);
-    if (uVar2 == 0) {
+  tree = obj->tree;
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,rootSubTreeID,rootIndex);
+  if (curveID < CURVE_ASSET_END) {
+    uVar1 = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+    if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1cb7,
                          ASSERT_TYPE_ASSERT,"(infoIndex)","%s");
     }
-    pXVar4 = XAnimGetAnimInfo(uVar2);
-    uVar2 = pXVar4->parent;
-    if (uVar2 != 0) {
-      fVar6 = 1.0;
+    pXVar3 = XAnimGetAnimInfo(uVar1);
+    uVar1 = pXVar3->parent;
+    if (uVar1 != 0) {
+      goalWeight_00 = 1.0;
       do {
-        if ((short)uVar2 < 0) {
-          uVar5 = (uVar2 & 0xffff7fff) << 5;
-          if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar5) {
+        if ((short)uVar1 < 0) {
+          uVar4 = (uVar1 & 0xffff7fff) << 5;
+          if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                                ASSERT_TYPE_ASSERT,
@@ -12601,10 +12640,10 @@ XAnimSetCompleteGoalWeightKnobAll
                                "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                               );
           }
-          pXVar4 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar5);
+          pXVar3 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar4);
         }
         else {
-          if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar2) {
+          if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                                ASSERT_TYPE_ASSERT,
@@ -12613,21 +12652,22 @@ XAnimSetCompleteGoalWeightKnobAll
                                "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                               );
           }
-          pXVar4 = g_xanimMemoryGlobals.infoPool + uVar2;
+          pXVar3 = g_xanimMemoryGlobals.infoPool + uVar1;
         }
-        if ((pXVar4->animIndex == param_6) && (pXVar4->subTreeID == param_5)) {
+        if ((pXVar3->animIndex == rootIndex) && (pXVar3->subTreeID == rootSubTreeID)) {
           Profile_EndInternal((double *)0x0);
-          return iVar3;
+          return iVar2;
         }
-        if (param_11 != 0) {
-          uVar2 = XAnimRestart(pXVar1,param_2,uVar2,param_8);
+        if (bRestart != 0) {
+          uVar1 = XAnimRestart(tree,graftAnimIndex,uVar1,goalTime);
         }
-        XAnimClearGoalWeightKnobInternal(pXVar1,uVar2,fVar6,param_8,param_12);
+        XAnimClearGoalWeightKnobInternal(tree,uVar1,goalWeight_00,goalTime,curveID);
         XAnimSetCompleteGoalWeightNode
-                  (param_1,pXVar1,uVar2,fVar6,param_8,fVar6,0,0,param_12,(XModelNameMap *)0x0);
-        pXVar4 = XAnimGetAnimInfo(uVar2);
-        uVar2 = pXVar4->parent;
-      } while (uVar2 != 0);
+                  (obj,tree,uVar1,goalWeight_00,goalTime,goalWeight_00,0,0,curveID,
+                   (XModelNameMap *)0x0);
+        pXVar3 = XAnimGetAnimInfo(uVar1);
+        uVar1 = pXVar3->parent;
+      } while (uVar1 != 0);
     }
     Profile_EndInternal((double *)0x0);
     return 1;
@@ -12659,92 +12699,92 @@ XAnimSetCompleteGoalWeightKnobAll
 
 int __cdecl
 XAnimSetGoalWeightKnob
-          (DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5,
-          float param_6,float param_7,scr_string_t param_8,int param_9,XAnimCurveID param_10)
+          (DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,float goalWeight,
+          float goalTime,float rate,scr_string_t notifyName,int bRestart,XAnimCurveID curveID)
 
 {
   uchar *puVar1;
-  XAnimTree *pXVar2;
-  undefined1 auVar3 [16];
-  bool bVar4;
-  ushort uVar5;
-  int iVar6;
-  XAnimInfo *pXVar7;
-  XAnim_s *pXVar8;
-  undefined1 auVar9 [64];
-  undefined1 auVar10 [16];
+  XAnimTree *tree;
+  undefined1 auVar2 [16];
+  bool bVar3;
+  ushort infoIndex;
+  int iVar4;
+  XAnimInfo *animInfo;
+  XAnim_s *anims;
+  undefined1 auVar5 [64];
+  undefined1 auVar6 [16];
   
   Profile_Begin(0x1c8);
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1cdf,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  auVar9 = ZEXT464((uint)param_5);
-  auVar10._0_12_ = ZEXT812(0);
-  auVar10._12_4_ = 0;
-  if ((param_8 != 0) && (param_5 == 0.0)) {
+  auVar5 = ZEXT464((uint)goalWeight);
+  auVar6._0_12_ = ZEXT812(0);
+  auVar6._12_4_ = 0;
+  if ((notifyName != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ce0,
                        ASSERT_TYPE_ASSERT,
                        "((notifyName == ( static_cast< scr_string_t >( 0 ) )) || goalWeight)","%s");
   }
-  if (param_5 < 0.001) {
-    auVar3 = vpcmpeqd_avx(ZEXT416(param_8),ZEXT416(0));
-    auVar10 = vblendvps_avx(SUB6416(ZEXT464(0x3a83126f),0),auVar10,auVar3);
-    auVar9 = ZEXT1664(auVar10);
+  if (goalWeight < 0.001) {
+    auVar2 = vpcmpeqd_avx(ZEXT416(notifyName),ZEXT416(0));
+    auVar6 = vblendvps_avx(SUB6416(ZEXT464(0x3a83126f),0),auVar6,auVar2);
+    auVar5 = ZEXT1664(auVar6);
   }
-  pXVar2 = param_1->tree;
-  if (pXVar2 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ce6,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(pXVar2,param_2,param_3,param_4);
-  if (0x29 < param_10) {
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1cea,
                        ASSERT_TYPE_ASSERT,"(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                        "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
   }
-  uVar5 = XAnimGetInfoIndex(pXVar2,param_2,param_3,param_4);
-  if (uVar5 == 0) {
-    uVar5 = XAnimAllocInfoIndex(param_1,param_2,param_3,param_4,0,(XModelNameMap *)0x0);
-    pXVar7 = XAnimGetAnimInfo(uVar5);
-    (pXVar7->state).currentAnimTime = 0.0;
-    (pXVar7->state).oldTime = 0.0;
-    (pXVar7->state).cycleCount = 0;
-    (pXVar7->state).oldCycleCount = 0;
-    (pXVar7->state).goalTime = 0.0;
-    (pXVar7->state).goalWeight = 0.0;
-    (pXVar7->state).weight = 0.0;
-    (pXVar7->state).rate = 0.0;
-    (pXVar7->state).goalDuration = 0.0;
-    (pXVar7->state).startWeight = 0.0;
-    (pXVar7->state).curveID = DEFAULT;
-    (pXVar7->state).flags = '\0';
-    *(undefined2 *)&(pXVar7->state).field_0x26 = 0;
-    pXVar7->notifyName = 0;
-    pXVar7->notifyType = 0;
-    pXVar7->notifyChild = 0;
-    pXVar7->notifyIndex = -1;
-    pXVar7->subTreeID = param_3;
-    pXVar8 = XAnimGetSubTreeAnims(pXVar2,param_3);
-    bVar4 = XAnimIsCustomNode(pXVar8,pXVar7);
-    if (bVar4) {
-      puVar1 = &(pXVar7->state).flags;
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex == 0) {
+    infoIndex = XAnimAllocInfoIndex(obj,graftAnimIndex,subTreeID,animIndex,0,(XModelNameMap *)0x0);
+    animInfo = XAnimGetAnimInfo(infoIndex);
+    (animInfo->state).currentAnimTime = 0.0;
+    (animInfo->state).oldTime = 0.0;
+    (animInfo->state).cycleCount = 0;
+    (animInfo->state).oldCycleCount = 0;
+    (animInfo->state).goalTime = 0.0;
+    (animInfo->state).goalWeight = 0.0;
+    (animInfo->state).weight = 0.0;
+    (animInfo->state).rate = 0.0;
+    (animInfo->state).goalDuration = 0.0;
+    (animInfo->state).startWeight = 0.0;
+    (animInfo->state).curveID = DEFAULT;
+    (animInfo->state).flags = '\0';
+    *(undefined2 *)&(animInfo->state).field_0x26 = 0;
+    animInfo->notifyName = 0;
+    animInfo->notifyType = 0;
+    animInfo->notifyChild = 0;
+    animInfo->notifyIndex = -1;
+    animInfo->subTreeID = subTreeID;
+    anims = XAnimGetSubTreeAnims(tree,subTreeID);
+    bVar3 = XAnimIsCustomNode(anims,animInfo);
+    if (bVar3) {
+      puVar1 = &(animInfo->state).flags;
       *puVar1 = *puVar1 | 8;
     }
   }
-  else if (param_9 != 0) {
-    uVar5 = XAnimRestart(pXVar2,param_2,uVar5,param_6);
+  else if (bRestart != 0) {
+    infoIndex = XAnimRestart(tree,graftAnimIndex,infoIndex,goalTime);
   }
-  XAnimClearGoalWeightKnobInternal(pXVar2,uVar5,auVar9._0_4_,param_6,param_10);
-  iVar6 = XAnimSetGoalWeightNode
-                    (param_1,pXVar2,uVar5,auVar9._0_4_,param_6,param_7,param_8,0,param_10,
+  XAnimClearGoalWeightKnobInternal(tree,infoIndex,auVar5._0_4_,goalTime,curveID);
+  iVar4 = XAnimSetGoalWeightNode
+                    (obj,tree,infoIndex,auVar5._0_4_,goalTime,rate,notifyName,0,curveID,
                      (XModelNameMap *)0x0);
   Profile_EndInternal((double *)0x0);
-  return iVar6;
+  return iVar4;
 }
 
 
@@ -12758,27 +12798,27 @@ XAnimSetGoalWeightKnob
 
 void __cdecl
 XAnimClearChildGoalWeightsWithParent
-          (XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,ushort param_4,float param_5,
-          XAnimCurveID param_6)
+          (XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,ushort parentInfoIndex,
+          float blendTime,XAnimCurveID curveID)
 
 {
   XAnimSubTreeID XVar1;
   XAnimInfo *pXVar2;
   ushort uVar3;
-  ushort uVar4;
-  undefined1 auVar5 [64];
+  ushort infoIndex;
+  undefined1 auVar4 [64];
   undefined1 auStackY_a8 [32];
   uint local_58 [6];
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d09,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_6 < CURVE_ASSET_END) {
-    if (param_4 == 0) {
+  if (curveID < CURVE_ASSET_END) {
+    if (parentInfoIndex == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d0b,
                          ASSERT_TYPE_ASSERT,"(parentInfoIndex)","%s");
@@ -12789,12 +12829,12 @@ XAnimClearChildGoalWeightsWithParent
     local_58[2] = 0;
     local_58[3] = 0;
     local_58[4] = 0;
-    pXVar2 = XAnimGetAnimInfo(param_4);
-    uVar4 = pXVar2->children;
-    if (uVar4 != 0) {
-      auVar5 = ZEXT464((uint)param_5);
+    pXVar2 = XAnimGetAnimInfo(parentInfoIndex);
+    infoIndex = pXVar2->children;
+    if (infoIndex != 0) {
+      auVar4 = ZEXT464((uint)blendTime);
       do {
-        pXVar2 = XAnimGetAnimInfo(uVar4);
+        pXVar2 = XAnimGetAnimInfo(infoIndex);
         if (pXVar2->animIndex != uVar3) {
           local_58[0] = 0;
           local_58[1] = 0;
@@ -12820,10 +12860,10 @@ XAnimClearChildGoalWeightsWithParent
                                "%s < %s\n\t%u, %u");
           }
           local_58[XVar1 >> 5] = local_58[XVar1 >> 5] | 0x80000000U >> ((byte)XVar1 & 0x1f);
-          XAnimClearGoalWeightInternal(param_1,uVar4,auVar5._0_4_,0,param_6);
+          XAnimClearGoalWeightInternal(tree,infoIndex,auVar4._0_4_,0,curveID);
         }
-        uVar4 = pXVar2->next;
-      } while (uVar4 != 0);
+        infoIndex = pXVar2->next;
+      } while (infoIndex != 0);
     }
     return;
   }
@@ -12842,38 +12882,39 @@ XAnimClearChildGoalWeightsWithParent
 
 void __cdecl
 XAnimClearChildGoalWeights
-          (XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5,
-          XAnimCurveID param_6)
+          (XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+          float blendTime,XAnimCurveID curveID)
 
 {
-  ushort uVar1;
-  XAnim_s *pXVar2;
+  ushort parentInfoIndex;
+  XAnim_s *pXVar1;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d27,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (0x29 < param_6) {
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d28,
                        ASSERT_TYPE_ASSERT,"(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                        "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
   }
-  pXVar2 = XAnimGetSubTreeAnims(param_1,param_3);
-  if (pXVar2 == (XAnim_s *)0x0) {
+  pXVar1 = XAnimGetSubTreeAnims(tree,subTreeID);
+  if (pXVar1 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d2c,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (pXVar2->size <= param_4) {
+  if (pXVar1->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d2d,
                        ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 != 0) {
-    XAnimClearChildGoalWeightsWithParent(param_1,param_2,param_3,uVar1,param_5,param_6);
+  parentInfoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (parentInfoIndex != 0) {
+    XAnimClearChildGoalWeightsWithParent
+              (tree,graftAnimIndex,subTreeID,parentInfoIndex,blendTime,curveID);
   }
   return;
 }
@@ -12896,23 +12937,23 @@ XAnimClearChildGoalWeights
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimClearTreeNoObj(XAnimTree *param_1)
+void __cdecl XAnimClearTreeNoObj(XAnimTree *tree)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d3e,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->children != 0) {
-    XAnimFreeInfo(param_1,param_1->children,(DObj *)0x0);
-    if (param_1->children != 0) {
+  if (tree->children != 0) {
+    XAnimFreeInfo(tree,tree->children,(DObj *)0x0);
+    if (tree->children != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d43,
                          ASSERT_TYPE_ASSERT,"(!tree->children)","%s");
     }
   }
-  if (param_1->info_usage != 0) {
+  if (tree->info_usage != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d47,
                        ASSERT_TYPE_ASSERT,"( ( !tree->info_usage ) )","( tree->info_usage ) = %i");
@@ -12938,32 +12979,32 @@ void __cdecl XAnimClearTreeNoObj(XAnimTree *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimClearTree(DObj *param_1)
+void __cdecl XAnimClearTree(DObj *obj)
 
 {
-  XAnimTree *pXVar1;
+  XAnimTree *tree;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d4e,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_1->tree == (XAnimTree *)0x0) {
+  if (obj->tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d4f,
                        ASSERT_TYPE_ASSERT,"(obj->tree)","%s");
   }
-  pXVar1 = param_1->tree;
-  if (pXVar1->children != 0) {
-    XAnimFreeInfo(pXVar1,pXVar1->children,param_1);
-    if (param_1->tree->children != 0) {
+  tree = obj->tree;
+  if (tree->children != 0) {
+    XAnimFreeInfo(tree,tree->children,obj);
+    if (obj->tree->children != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d54,
                          ASSERT_TYPE_ASSERT,"(!obj->tree->children)","%s");
     }
-    pXVar1 = param_1->tree;
+    tree = obj->tree;
   }
-  if (pXVar1->info_usage != 0) {
+  if (tree->info_usage != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d58,
                        ASSERT_TYPE_ASSERT,"( ( !obj->tree->info_usage ) )",
@@ -12983,41 +13024,41 @@ void __cdecl XAnimClearTree(DObj *param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-uint __cdecl XAnimGetDescendantWithGreatestWeight<1>(ushort param_1)
+uint __cdecl XAnimGetDescendantWithGreatestWeight<1>(ushort infoIndex)
 
 {
-  ushort uVar1;
-  uint uVar2;
-  XAnimInfo *pXVar3;
-  uint uVar4;
+  ushort infoIndex_00;
+  uint uVar1;
+  XAnimInfo *pXVar2;
+  uint uVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
   
-  pXVar3 = XAnimGetAnimInfo(param_1);
-  if (pXVar3->inuse == false) {
+  pXVar2 = XAnimGetAnimInfo(infoIndex);
+  if (pXVar2->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d67,
                        ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
   }
-  if (pXVar3->animToModel != (XAnimToXModel *)0x0) {
-    if ((pXVar3->state).goalWeight == 0.0) {
+  if (pXVar2->animToModel != (XAnimToXModel *)0x0) {
+    if ((pXVar2->state).goalWeight == 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d6c,
                          ASSERT_TYPE_ASSERT,
                          "(useGoalWeight ? info->state.goalWeight : info->state.weight)","%s");
     }
-    return (uint)pXVar3->animIndex;
+    return (uint)pXVar2->animIndex;
   }
-  uVar1 = pXVar3->children;
-  uVar4 = 0;
-  fVar6 = 0.0;
+  infoIndex_00 = pXVar2->children;
+  uVar3 = 0;
+  fVar5 = 0.0;
   do {
-    if (uVar1 == 0) {
-      return uVar4;
+    if (infoIndex_00 == 0) {
+      return uVar3;
     }
-    if ((short)uVar1 < 0) {
-      uVar2 = (uVar1 & 0xffff7fff) << 5;
-      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar2) {
+    if ((short)infoIndex_00 < 0) {
+      uVar1 = (infoIndex_00 & 0xffff7fff) << 5;
+      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                            ASSERT_TYPE_ASSERT,
@@ -13025,10 +13066,10 @@ uint __cdecl XAnimGetDescendantWithGreatestWeight<1>(ushort param_1)
                            "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                           );
       }
-      pXVar3 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar2);
+      pXVar2 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar1);
     }
     else {
-      if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar1) {
+      if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                            ASSERT_TYPE_ASSERT,
@@ -13037,14 +13078,15 @@ uint __cdecl XAnimGetDescendantWithGreatestWeight<1>(ushort param_1)
                            "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                           );
       }
-      pXVar3 = g_xanimMemoryGlobals.infoPool + uVar1;
+      pXVar2 = g_xanimMemoryGlobals.infoPool + infoIndex_00;
     }
-    fVar5 = (pXVar3->state).goalWeight;
-    if ((fVar6 < fVar5) && (uVar2 = XAnimGetDescendantWithGreatestWeight<1>(uVar1), uVar2 != 0)) {
-      uVar4 = uVar2;
-      fVar6 = fVar5;
+    fVar4 = (pXVar2->state).goalWeight;
+    if ((fVar5 < fVar4) &&
+       (uVar1 = XAnimGetDescendantWithGreatestWeight<1>(infoIndex_00), uVar1 != 0)) {
+      uVar3 = uVar1;
+      fVar5 = fVar4;
     }
-    uVar1 = pXVar3->next;
+    infoIndex_00 = pXVar2->next;
   } while( true );
 }
 
@@ -13059,41 +13101,41 @@ uint __cdecl XAnimGetDescendantWithGreatestWeight<1>(ushort param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-uint __cdecl XAnimGetDescendantWithGreatestWeight<0>(ushort param_1)
+uint __cdecl XAnimGetDescendantWithGreatestWeight<0>(ushort infoIndex)
 
 {
-  ushort uVar1;
-  uint uVar2;
-  XAnimInfo *pXVar3;
-  uint uVar4;
+  ushort infoIndex_00;
+  uint uVar1;
+  XAnimInfo *pXVar2;
+  uint uVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
   
-  pXVar3 = XAnimGetAnimInfo(param_1);
-  if (pXVar3->inuse == false) {
+  pXVar2 = XAnimGetAnimInfo(infoIndex);
+  if (pXVar2->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d67,
                        ASSERT_TYPE_ASSERT,"(info->inuse)","%s");
   }
-  if (pXVar3->animToModel != (XAnimToXModel *)0x0) {
-    if ((pXVar3->state).weight == 0.0) {
+  if (pXVar2->animToModel != (XAnimToXModel *)0x0) {
+    if ((pXVar2->state).weight == 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d6c,
                          ASSERT_TYPE_ASSERT,
                          "(useGoalWeight ? info->state.goalWeight : info->state.weight)","%s");
     }
-    return (uint)pXVar3->animIndex;
+    return (uint)pXVar2->animIndex;
   }
-  uVar1 = pXVar3->children;
-  uVar4 = 0;
-  fVar6 = 0.0;
+  infoIndex_00 = pXVar2->children;
+  uVar3 = 0;
+  fVar5 = 0.0;
   do {
-    if (uVar1 == 0) {
-      return uVar4;
+    if (infoIndex_00 == 0) {
+      return uVar3;
     }
-    if ((short)uVar1 < 0) {
-      uVar2 = (uVar1 & 0xffff7fff) << 5;
-      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar2) {
+    if ((short)infoIndex_00 < 0) {
+      uVar1 = (infoIndex_00 & 0xffff7fff) << 5;
+      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                            ASSERT_TYPE_ASSERT,
@@ -13101,10 +13143,10 @@ uint __cdecl XAnimGetDescendantWithGreatestWeight<0>(ushort param_1)
                            "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                           );
       }
-      pXVar3 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar2);
+      pXVar2 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar1);
     }
     else {
-      if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar1) {
+      if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                            ASSERT_TYPE_ASSERT,
@@ -13113,14 +13155,15 @@ uint __cdecl XAnimGetDescendantWithGreatestWeight<0>(ushort param_1)
                            "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                           );
       }
-      pXVar3 = g_xanimMemoryGlobals.infoPool + uVar1;
+      pXVar2 = g_xanimMemoryGlobals.infoPool + infoIndex_00;
     }
-    fVar5 = (pXVar3->state).weight;
-    if ((fVar6 < fVar5) && (uVar2 = XAnimGetDescendantWithGreatestWeight<0>(uVar1), uVar2 != 0)) {
-      uVar4 = uVar2;
-      fVar6 = fVar5;
+    fVar4 = (pXVar2->state).weight;
+    if ((fVar5 < fVar4) &&
+       (uVar1 = XAnimGetDescendantWithGreatestWeight<0>(infoIndex_00), uVar1 != 0)) {
+      uVar3 = uVar1;
+      fVar5 = fVar4;
     }
-    uVar1 = pXVar3->next;
+    infoIndex_00 = pXVar2->next;
   } while( true );
 }
 
@@ -13146,8 +13189,8 @@ uint __cdecl XAnimGetDescendantWithGreatestWeight<0>(ushort param_1)
 
 int __cdecl
 XAnimSetGoalWeightNode
-          (DObj *param_1,XAnimTree *param_2,ushort param_3,float param_4,float param_5,float param_6
-          ,scr_string_t param_7,uint param_8,XAnimCurveID param_9,XModelNameMap *param_10)
+          (DObj *obj,XAnimTree *tree,ushort infoIndex,float goalWeight,float goalTime,float rate,
+          scr_string_t notifyName,uint notifyType,XAnimCurveID curveID,XModelNameMap *modelNameMap)
 
 {
   uchar *puVar1;
@@ -13157,108 +13200,108 @@ XAnimSetGoalWeightNode
   bool bVar5;
   ushort uVar6;
   uint uVar7;
-  XAnimInfo *pXVar8;
-  XAnim_s *pXVar9;
+  XAnimInfo *animInfo;
+  XAnim_s *anims;
+  float fVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
   undefined1 in_register_000012c4 [60];
+  float fVar11;
+  undefined1 auVar12 [64];
   float fVar13;
   undefined1 auVar14 [64];
-  float fVar15;
+  undefined1 auVar15 [64];
   undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
   
-  auVar14._4_60_ = in_register_000012c4;
-  auVar14._0_4_ = param_4;
-  auVar14 = ZEXT1664(auVar14._0_16_);
-  if (param_2 == (XAnimTree *)0x0) {
+  auVar12._4_60_ = in_register_000012c4;
+  auVar12._0_4_ = goalWeight;
+  auVar12 = ZEXT1664(auVar12._0_16_);
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d8d,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  fVar11 = 0.001;
-  auVar16 = ZEXT1264(ZEXT812(0));
-  if ((param_4 != 0.0) && (param_4 < 0.001)) {
+  fVar9 = 0.001;
+  auVar14 = ZEXT1264(ZEXT812(0));
+  if ((goalWeight != 0.0) && (goalWeight < 0.001)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d8f,
                        ASSERT_TYPE_ASSERT,"(!goalWeight || goalWeight >= 0.001f)","%s");
   }
-  auVar18 = ZEXT464((uint)param_5);
-  if (param_5 < 0.0) {
+  auVar16 = ZEXT464((uint)goalTime);
+  if (goalTime < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d90,
                        ASSERT_TYPE_ASSERT,"(goalTime >= 0)","%s");
   }
-  auVar17 = ZEXT464((uint)param_6);
-  if ((param_7 != 0) && (param_6 < 0.0)) {
+  auVar15 = ZEXT464((uint)rate);
+  if ((notifyName != 0) && (rate < 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d91,
                        ASSERT_TYPE_ASSERT,
                        "((notifyName == ( static_cast< scr_string_t >( 0 ) )) || rate >= 0)","%s");
   }
-  if ((param_8 != 0) && (param_6 < 0.0)) {
+  if ((notifyType != 0) && (rate < 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d92,
                        ASSERT_TYPE_ASSERT,"(!notifyType || rate >= 0)","%s");
   }
-  if ((param_7 != 0) && (param_4 == 0.0)) {
+  if ((notifyName != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d93,
                        ASSERT_TYPE_ASSERT,
                        "((notifyName == ( static_cast< scr_string_t >( 0 ) )) || goalWeight)","%s");
   }
-  if ((param_8 != 0) && (param_4 == 0.0)) {
+  if ((notifyType != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1d94,
                        ASSERT_TYPE_ASSERT,"(!notifyType || goalWeight)","%s");
   }
-  pXVar8 = GetNonRootAnimInfo(param_3);
-  if (pXVar8->notifyName != 0) {
-    SL_RemoveRefToString(pXVar8->notifyName);
-    pXVar8->notifyName = 0;
+  animInfo = GetNonRootAnimInfo(infoIndex);
+  if (animInfo->notifyName != 0) {
+    SL_RemoveRefToString(animInfo->notifyName);
+    animInfo->notifyName = 0;
   }
-  pXVar8->notifyIndex = -1;
-  if (pXVar8->inuse != false) {
-    uVar6 = pXVar8->animIndex;
-    XAnimAssertAnimIndex(param_2,pXVar8->subTreeID,(uint)uVar6);
+  animInfo->notifyIndex = -1;
+  if (animInfo->inuse != false) {
+    uVar6 = animInfo->animIndex;
+    XAnimAssertAnimIndex(tree,animInfo->subTreeID,(uint)uVar6);
     auVar2 = vpcmpeqd_avx(ZEXT216(uVar6),ZEXT416(0));
-    auVar2 = vblendvps_avx(auVar14._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-    fVar10 = auVar2._0_4_;
+    auVar2 = vblendvps_avx(auVar12._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+    fVar8 = auVar2._0_4_;
     uVar7 = (uint)uVar6;
     auVar2 = vpcmpeqd_avx(ZEXT416(uVar7),SUB6416(ZEXT464(0),0));
-    auVar2 = vblendvps_avx(auVar18._0_16_,auVar16._0_16_,auVar2);
-    fVar13 = auVar2._0_4_;
-    fVar15 = auVar16._0_4_;
+    auVar2 = vblendvps_avx(auVar16._0_16_,auVar14._0_16_,auVar2);
+    fVar11 = auVar2._0_4_;
+    fVar13 = auVar14._0_4_;
     auVar3 = vpcmpeqd_avx(ZEXT416(uVar7),ZEXT416(0));
-    auVar3 = vblendvps_avx(auVar17._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-    if (fVar13 == fVar15) {
-      (pXVar8->state).weight = fVar10;
-      (pXVar8->state).goalTime = 0.0;
-      puVar1 = &(pXVar8->state).flags;
+    auVar3 = vblendvps_avx(auVar15._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+    if (fVar11 == fVar13) {
+      (animInfo->state).weight = fVar8;
+      (animInfo->state).goalTime = 0.0;
+      puVar1 = &(animInfo->state).flags;
       *puVar1 = *puVar1 | 1;
     }
     else {
-      fVar12 = (pXVar8->state).weight;
-      if (fVar12 == fVar15) {
-        fVar12 = fVar10 * fVar11;
-        (pXVar8->state).weight = fVar12;
+      fVar10 = (animInfo->state).weight;
+      if (fVar10 == fVar13) {
+        fVar10 = fVar8 * fVar9;
+        (animInfo->state).weight = fVar10;
       }
-      fVar11 = fVar12 - fVar10;
-      if ((fVar11 != fVar15) && (((pXVar8->state).goalWeight - fVar10) * fVar11 <= fVar15)) {
-        auVar2 = vminss_avx(auVar2,ZEXT416((uint)(pXVar8->state).goalTime));
+      fVar9 = fVar10 - fVar8;
+      if ((fVar9 != fVar13) && (((animInfo->state).goalWeight - fVar8) * fVar9 <= fVar13)) {
+        auVar2 = vminss_avx(auVar2,ZEXT416((uint)(animInfo->state).goalTime));
       }
-      (pXVar8->state).goalTime = auVar2._0_4_;
-      if (fVar10 != fVar15) {
-        if (fVar10 < fVar12) {
-          fVar11 = fVar11 / fVar12;
+      (animInfo->state).goalTime = auVar2._0_4_;
+      if (fVar8 != fVar13) {
+        if (fVar8 < fVar10) {
+          fVar9 = fVar9 / fVar10;
         }
         else {
-          fVar11 = (fVar10 - fVar12) / fVar10;
+          fVar9 = (fVar8 - fVar10) / fVar8;
         }
-        auVar2 = vmaxss_avx(ZEXT416((uint)(fVar13 * fVar11)),auVar2);
-        (pXVar8->state).goalTime = auVar2._0_4_;
+        auVar2 = vmaxss_avx(ZEXT416((uint)(fVar11 * fVar9)),auVar2);
+        (animInfo->state).goalTime = auVar2._0_4_;
       }
     }
     pdVar4 = DCONST_DVARBOOL_xanim_debugScrubbedNotetracks;
@@ -13268,47 +13311,47 @@ XAnimSetGoalWeightNode
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_debugScrubbedNotetracks);
-    if ((((pdVar4->current).enabled != false) && (((pXVar8->state).flags & 0x10) != 0)) &&
-       (auVar3._0_4_ != auVar16._0_4_)) {
-      XAnimGetAnimDebugName(param_2->anims,uVar7);
+    if ((((pdVar4->current).enabled != false) && (((animInfo->state).flags & 0x10) != 0)) &&
+       (auVar3._0_4_ != auVar14._0_4_)) {
+      XAnimGetAnimDebugName(tree->anims,uVar7);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1dcb,
                          ASSERT_TYPE_ASSERT,"(rate == 0.0f)",
                          "%s\n\tXAnimSetGoalWeightNode \'%s\', animIndex %i: rate (%.2f) must be 0.0f if XANIMSTATE_SCRUBBED_NOTETRACKS is set."
                         );
     }
-    (pXVar8->state).goalDuration = (pXVar8->state).goalTime;
-    (pXVar8->state).startWeight = (pXVar8->state).weight;
-    (pXVar8->state).curveID = param_9;
-    (pXVar8->state).goalWeight = fVar10;
-    (pXVar8->state).rate = auVar3._0_4_;
-    pXVar8->notifyName = param_7;
-    if (param_7 != 0) {
-      SL_AddRefToString(param_7);
+    (animInfo->state).goalDuration = (animInfo->state).goalTime;
+    (animInfo->state).startWeight = (animInfo->state).weight;
+    (animInfo->state).curveID = curveID;
+    (animInfo->state).goalWeight = fVar8;
+    (animInfo->state).rate = auVar3._0_4_;
+    animInfo->notifyName = notifyName;
+    if (notifyName != 0) {
+      SL_AddRefToString(notifyName);
     }
-    uVar6 = truncate_cast<unsigned_short,unsigned_int>(param_8);
-    pXVar8->notifyType = uVar6;
-    if (pXVar8->notifyIndex == -1) {
-      XAnimCustomNodeInstantInit(param_1,param_2,pXVar8,param_3,param_10);
-      if (((param_7 != 0) && (pXVar8->animToModel == (XAnimToXModel *)0x0)) &&
-         ((*(byte *)&pXVar8->field12_0x20 & 3) != 0)) {
-        pXVar9 = XAnimGetSubTreeAnims(param_2,pXVar8->subTreeID);
-        bVar5 = XAnimIsCustomNode(pXVar9,pXVar8);
+    uVar6 = truncate_cast<unsigned_short,unsigned_int>(notifyType);
+    animInfo->notifyType = uVar6;
+    if (animInfo->notifyIndex == -1) {
+      XAnimCustomNodeInstantInit(obj,tree,animInfo,infoIndex,modelNameMap);
+      if (((notifyName != 0) && (animInfo->animToModel == (XAnimToXModel *)0x0)) &&
+         ((*(byte *)&animInfo->field12_0x20 & 3) != 0)) {
+        anims = XAnimGetSubTreeAnims(tree,animInfo->subTreeID);
+        bVar5 = XAnimIsCustomNode(anims,animInfo);
         if (!bVar5) {
-          if (fVar10 == auVar16._0_4_) {
+          if (fVar8 == auVar14._0_4_) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1de2,
                                ASSERT_TYPE_ASSERT,"(goalWeight)","%s");
           }
-          uVar7 = XAnimGetDescendantWithGreatestWeight<1>(param_3);
-          pXVar8->notifyChild = (ushort)uVar7;
+          uVar7 = XAnimGetDescendantWithGreatestWeight<1>(infoIndex);
+          animInfo->notifyChild = (ushort)uVar7;
           if ((ushort)uVar7 != 0) {
             return 0;
           }
           return 2;
         }
       }
-      pXVar8->notifyChild = 0;
+      animInfo->notifyChild = 0;
       return 0;
     }
                     /* WARNING: Subroutine does not return */
@@ -13425,7 +13468,7 @@ void __cdecl XAnimResetCheckFatalErrorFlag(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 void __cdecl
-XAnimFillInSyncNodes_r(XAnim_s *param_1,uint param_2,bool param_3,XAnimSyncGroupID param_4)
+XAnimFillInSyncNodes_r(XAnim_s *anims,uint animIndex,bool bLoop,XAnimSyncGroupID syncGroup)
 
 {
   ushort uVar1;
@@ -13433,16 +13476,16 @@ XAnimFillInSyncNodes_r(XAnim_s *param_1,uint param_2,bool param_3,XAnimSyncGroup
   int iVar3;
   ThreadContext TVar4;
   XAnimParts *pXVar5;
-  XAnimEntry *pXVar6;
+  XAnimEntry *anim;
   
-  pXVar6 = param_1->entries + param_2;
-  if (pXVar6->numAnims == 0) {
-    pXVar5 = XAnimGetPartsInternal(pXVar6);
+  anim = anims->entries + animIndex;
+  if (anim->numAnims == 0) {
+    pXVar5 = XAnimGetPartsInternal(anim);
     iVar3 = DB_IsXAssetDefault(ASSET_TYPE_XANIMPARTS,pXVar5->name);
     if (iVar3 == 0) {
-      if ((bool)(pXVar5->flags & 1) != param_3) {
-        XAnimGetAnimDebugName(param_1,param_2);
-        if (param_3) {
+      if ((bool)(pXVar5->flags & 1) != bLoop) {
+        XAnimGetAnimDebugName(anims,animIndex);
+        if (bLoop) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441af4d0);
         }
         else {
@@ -13451,7 +13494,7 @@ XAnimFillInSyncNodes_r(XAnim_s *param_1,uint param_2,bool param_3,XAnimSyncGroup
       }
     }
     else {
-      XAnimGetAnimDebugName(param_1,param_2);
+      XAnimGetAnimDebugName(anims,animIndex);
       Com_PrintError(1,
                      "ERROR: Cannot find \'xanim/%s\', xanimparts \'%s\'. Animations within loopsync/nonloopsync tags are required.\n"
                     );
@@ -13475,21 +13518,20 @@ XAnimFillInSyncNodes_r(XAnim_s *param_1,uint param_2,bool param_3,XAnimSyncGroup
   }
   else {
     iVar3 = 0;
-    if ((*(byte *)&pXVar6->field5_0x8 & 3) != 0) {
+    if ((*(byte *)&anim->field5_0x8 & 3) != 0) {
       do {
-        pXVar6 = param_1->entries + (pXVar6->field5_0x8).animParent.children;
-      } while (pXVar6->numAnims != 0);
-      XAnimGetAnimDebugName(param_1,param_2);
+        anim = anims->entries + (anim->field5_0x8).animParent.children;
+      } while (anim->numAnims != 0);
+      XAnimGetAnimDebugName(anims,animIndex);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441af590);
     }
-    uVar1 = pXVar6->numAnims;
-    (pXVar6->field5_0x8).animParent.syncGroup = param_4;
-    (pXVar6->field5_0x8).animParent.flags =
-         (pXVar6->field5_0x8).animParent.flags | (param_3 ^ 1) + 1;
+    uVar1 = anim->numAnims;
+    (anim->field5_0x8).animParent.syncGroup = syncGroup;
+    (anim->field5_0x8).animParent.flags = (anim->field5_0x8).animParent.flags | (bLoop ^ 1) + 1;
     if (uVar1 != 0) {
       do {
         XAnimFillInSyncNodes_r
-                  (param_1,(uint)(pXVar6->field5_0x8).animParent.children + iVar3,param_3,param_4);
+                  (anims,(uint)(anim->field5_0x8).animParent.children + iVar3,bLoop,syncGroup);
         iVar3 = iVar3 + 1;
       } while (iVar3 < (int)(uint)uVar1);
     }
@@ -13503,7 +13545,7 @@ XAnimFillInSyncNodes_r(XAnim_s *param_1,uint param_2,bool param_3,XAnimSyncGroup
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSetupSyncNodes_r(XAnim_s *param_1,uint param_2)
+void __cdecl XAnimSetupSyncNodes_r(XAnim_s *anims,uint animIndex)
 
 {
   ushort uVar1;
@@ -13512,9 +13554,9 @@ void __cdecl XAnimSetupSyncNodes_r(XAnim_s *param_1,uint param_2)
   int iVar4;
   uint uVar5;
   
-  uVar1 = param_1->entries[param_2].numAnims;
+  uVar1 = anims->entries[animIndex].numAnims;
   if (uVar1 != 0) {
-    uVar2 = param_1->entries[param_2].field5_0x8.animParent.flags;
+    uVar2 = anims->entries[animIndex].field5_0x8.animParent.flags;
     uVar3 = uVar2 & 3;
     uVar5 = (uint)uVar1;
     if (uVar3 == 0) {
@@ -13522,8 +13564,7 @@ void __cdecl XAnimSetupSyncNodes_r(XAnim_s *param_1,uint param_2)
       if (uVar5 != 0) {
         do {
           XAnimSetupSyncNodes_r
-                    (param_1,(uint)param_1->entries[param_2].field5_0x8.animParent.children + iVar4)
-          ;
+                    (anims,(uint)anims->entries[animIndex].field5_0x8.animParent.children + iVar4);
           iVar4 = iVar4 + 1;
         } while (iVar4 < (int)uVar5);
       }
@@ -13531,15 +13572,15 @@ void __cdecl XAnimSetupSyncNodes_r(XAnim_s *param_1,uint param_2)
     else {
       if (uVar3 == 3) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441af600);
-        uVar2 = param_1->entries[param_2].field5_0x8.animParent.flags;
+        uVar2 = anims->entries[animIndex].field5_0x8.animParent.flags;
       }
-      param_1->entries[param_2].field5_0x8.animParent.flags = uVar2 | 4;
+      anims->entries[animIndex].field5_0x8.animParent.flags = uVar2 | 4;
       iVar4 = 0;
       if (uVar5 != 0) {
         do {
           XAnimFillInSyncNodes_r
-                    (param_1,(uint)param_1->entries[param_2].field5_0x8.animParent.children + iVar4,
-                     uVar3 == 1,param_1->entries[param_2].field5_0x8.animParent.syncGroup);
+                    (anims,(uint)anims->entries[animIndex].field5_0x8.animParent.children + iVar4,
+                     uVar3 == 1,anims->entries[animIndex].field5_0x8.animParent.syncGroup);
           iVar4 = iVar4 + 1;
         } while (iVar4 < (int)uVar5);
       }
@@ -13554,22 +13595,22 @@ void __cdecl XAnimSetupSyncNodes_r(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSetupSyncNodes(XAnim_s *param_1)
+void __cdecl XAnimSetupSyncNodes(XAnim_s *anims)
 
 {
-  XAnimSetupSyncNodes_r(param_1,0);
+  XAnimSetupSyncNodes_r(anims,0);
   return;
 }
 
 
 // 141945B90  XAnimParameterBindingCompareFunc  (xanim/xanim.cpp:7818)
 
-int __cdecl XAnimParameterBindingCompareFunc(void *param_1,void *param_2)
+int __cdecl XAnimParameterBindingCompareFunc(void *e0,void *e1)
 
 {
-  if ((*(ushort *)((longlong)param_2 + 2) <= *(ushort *)((longlong)param_1 + 2)) &&
-     ((*(ushort *)((longlong)param_1 + 2) != *(ushort *)((longlong)param_2 + 2) ||
-      (*(byte *)param_2 <= *(byte *)param_1)))) {
+  if ((*(ushort *)((longlong)e1 + 2) <= *(ushort *)((longlong)e0 + 2)) &&
+     ((*(ushort *)((longlong)e0 + 2) != *(ushort *)((longlong)e1 + 2) ||
+      (*(byte *)e1 <= *(byte *)e0)))) {
     return 1;
   }
   return -1;
@@ -13581,30 +13622,30 @@ int __cdecl XAnimParameterBindingCompareFunc(void *param_1,void *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSetupBindingIndexes(XAnim_s *param_1)
+void __cdecl XAnimSetupBindingIndexes(XAnim_s *anims)
 
 {
   XAnimParameterBinding *pXVar1;
   ushort uVar2;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ea5,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  param_1->dirtyBindings = false;
-  if (param_1->numBindings != 0) {
-    qsort(param_1->bindings,(ulonglong)param_1->numBindings,0x18,XAnimParameterBindingCompareFunc);
+  anims->dirtyBindings = false;
+  if (anims->numBindings != 0) {
+    qsort(anims->bindings,(ulonglong)anims->numBindings,0x18,XAnimParameterBindingCompareFunc);
     uVar2 = 0;
-    if (param_1->numBindings != 0) {
+    if (anims->numBindings != 0) {
       do {
-        pXVar1 = param_1->bindings + uVar2;
+        pXVar1 = anims->bindings + uVar2;
         if (pXVar1 == (XAnimParameterBinding *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1eb6,
                              ASSERT_TYPE_ASSERT,"(bindings)","%s");
         }
-        if (param_1->size <= (uint)pXVar1->destAnimIndex) {
+        if (anims->size <= (uint)pXVar1->destAnimIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1eb7,
                              ASSERT_TYPE_ASSERT,
@@ -13612,11 +13653,11 @@ void __cdecl XAnimSetupBindingIndexes(XAnim_s *param_1)
                              "bindings->destAnimIndex doesn\'t index anims->size\n\t%i not in [0, %i)"
                             );
         }
-        if (param_1->entries[pXVar1->destAnimIndex].bindingIndex == 0xffff) {
-          param_1->entries[pXVar1->destAnimIndex].bindingIndex = uVar2;
+        if (anims->entries[pXVar1->destAnimIndex].bindingIndex == 0xffff) {
+          anims->entries[pXVar1->destAnimIndex].bindingIndex = uVar2;
         }
         uVar2 = uVar2 + 1;
-      } while (uVar2 < param_1->numBindings);
+      } while (uVar2 < anims->numBindings);
     }
   }
   return;
@@ -13628,11 +13669,11 @@ void __cdecl XAnimSetupBindingIndexes(XAnim_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimHasTime(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimHasTime(XAnim_s *anims,uint animIndex)
 
 {
-  if ((param_1->entries[param_2].numAnims != 0) &&
-     ((*(byte *)&param_1->entries[param_2].field5_0x8 & 3) == 0)) {
+  if ((anims->entries[animIndex].numAnims != 0) &&
+     ((*(byte *)&anims->entries[animIndex].field5_0x8 & 3) == 0)) {
     return false;
   }
   return true;
@@ -13644,10 +13685,10 @@ bool __cdecl XAnimHasTime(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimIsPrimitive(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimIsPrimitive(XAnim_s *anims,uint animIndex)
 
 {
-  return param_1->entries[param_2].numAnims == 0;
+  return anims->entries[animIndex].numAnims == 0;
 }
 
 
@@ -13657,7 +13698,7 @@ bool __cdecl XAnimIsPrimitive(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimSetTimeNode(XAnimTree *param_1,ushort param_2,float param_3)
+void __cdecl XAnimSetTimeNode(XAnimTree *tree,ushort infoIndex,float time)
 
 {
   uchar *puVar1;
@@ -13665,81 +13706,81 @@ void __cdecl XAnimSetTimeNode(XAnimTree *param_1,ushort param_2,float param_3)
   ushort uVar3;
   XAnimParts *pXVar4;
   XAnimInfo *pXVar5;
-  XAnim_s *pXVar6;
-  char *pcVar7;
-  int iVar8;
-  char *pcVar9;
+  XAnim_s *anims;
+  char *fmt;
+  int line;
+  char *expr;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ed4,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_2 == 0) {
+  if (infoIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ed5,
                        ASSERT_TYPE_ASSERT,"(infoIndex)","%s");
   }
-  pXVar5 = GetNonRootAnimInfo(param_2);
+  pXVar5 = GetNonRootAnimInfo(infoIndex);
   if (pXVar5 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ed8,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1edd,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  pXVar6 = XAnimGetSubTreeAnims(param_1,pXVar5->subTreeID);
-  if (pXVar6 == (XAnim_s *)0x0) {
+  anims = XAnimGetSubTreeAnims(tree,pXVar5->subTreeID);
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1edf,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (pXVar6->size <= (uint)pXVar5->animIndex) {
+  if (anims->size <= (uint)pXVar5->animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ee1,
                        ASSERT_TYPE_ASSERT,"(info->animIndex < anims->size)","%s");
   }
   uVar3 = pXVar5->animIndex;
-  if (pXVar6->entries[uVar3].numAnims != 0) {
-    XAnimGetAnimDebugName(pXVar6,(uint)uVar3);
+  if (anims->entries[uVar3].numAnims != 0) {
+    XAnimGetAnimDebugName(anims,(uint)uVar3);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ee3,
                        ASSERT_TYPE_ASSERT,"(IsLeafNode( anim ))","%s\n\tAnim name: \'%s\', time: %f"
                       );
   }
-  if ((param_3 < 0.0) || (1.0 < param_3)) {
+  if ((time < 0.0) || (1.0 < time)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ee5,
                        ASSERT_TYPE_ASSERT,"( ( !(time < 0.0f) && time <= 1.0f ) )","( time ) = %g");
   }
-  if (pXVar6->entries[uVar3].numAnims != 0) {
+  if (anims->entries[uVar3].numAnims != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x94c,
                        ASSERT_TYPE_ASSERT,"(IsLeafNode( anim ))","%s");
   }
-  pXVar4 = pXVar6->entries[uVar3].field5_0x8.parts;
+  pXVar4 = anims->entries[uVar3].field5_0x8.parts;
   if (pXVar4 == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x950,
                        ASSERT_TYPE_ASSERT,"(parts)","%s");
   }
   if ((pXVar4->flags & 1) == 0) {
-    if (param_3 <= 1.0) goto LAB_14194f1f0;
-    XAnimGetAnimDebugName(pXVar6,(uint)pXVar5->animIndex);
-    pcVar9 = "(time <= 1.0f)";
-    iVar8 = 0x1eed;
-    pcVar7 = "%s\n\tNon-looping anim \'%s\' needs time <= 1.0 (time: %f)";
+    if (time <= 1.0) goto LAB_14194f1f0;
+    XAnimGetAnimDebugName(anims,(uint)pXVar5->animIndex);
+    expr = "(time <= 1.0f)";
+    line = 0x1eed;
+    fmt = "%s\n\tNon-looping anim \'%s\' needs time <= 1.0 (time: %f)";
   }
   else {
-    if (param_3 < 1.0) {
+    if (time < 1.0) {
 LAB_14194f1f0:
       bVar2 = (pXVar5->state).flags;
       if ((bVar2 & 0x10) == 0) {
         (pXVar5->state).oldCycleCount = 0;
-        (pXVar5->state).oldTime = param_3;
+        (pXVar5->state).oldTime = time;
         pXVar5->notifyIndex = -1;
       }
       else if ((bVar2 & 0x40) == 0) {
@@ -13748,18 +13789,18 @@ LAB_14194f1f0:
         puVar1 = &(pXVar5->state).flags;
         *puVar1 = *puVar1 | 0x40;
       }
-      (pXVar5->state).currentAnimTime = param_3;
+      (pXVar5->state).currentAnimTime = time;
       (pXVar5->state).cycleCount = 0;
       return;
     }
-    XAnimGetAnimDebugName(pXVar6,(uint)pXVar5->animIndex);
-    pcVar9 = "(time < 1.0f)";
-    iVar8 = 0x1ee9;
-    pcVar7 = "%s\n\tLooping anim \'%s\' needs time < 1.0 (time: %f)";
+    XAnimGetAnimDebugName(anims,(uint)pXVar5->animIndex);
+    expr = "(time < 1.0f)";
+    line = 0x1ee9;
+    fmt = "%s\n\tLooping anim \'%s\' needs time < 1.0 (time: %f)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",iVar8,
-                     ASSERT_TYPE_ASSERT,pcVar9,pcVar7);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,fmt);
 }
 
 
@@ -13769,32 +13810,32 @@ LAB_14194f1f0:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-XAnimSetTime(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5)
+XAnimSetTime(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,float time)
 
 {
-  ushort uVar1;
-  XAnim_s *pXVar2;
+  ushort infoIndex;
+  XAnim_s *pXVar1;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f0e,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  pXVar2 = XAnimGetSubTreeAnims(param_1,param_3);
-  if (pXVar2 == (XAnim_s *)0x0) {
+  pXVar1 = XAnimGetSubTreeAnims(tree,subTreeID);
+  if (pXVar1 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f12,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  if (pXVar2->size <= param_4) {
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (pXVar1->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f14,
                        ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 != 0) {
-    XAnimSetTimeNode(param_1,uVar1,param_5);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex != 0) {
+    XAnimSetTimeNode(tree,infoIndex,time);
   }
   return;
 }
@@ -13807,48 +13848,48 @@ XAnimSetTime(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimSetWrappedTime(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,
-                   float param_5,bool param_6)
+XAnimSetWrappedTime(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+                   float time,bool timeWrapped)
 
 {
-  ushort uVar1;
-  XAnim_s *pXVar2;
-  XAnimInfo *pXVar3;
+  ushort infoIndex;
+  XAnim_s *pXVar1;
+  XAnimInfo *info;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f25,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  pXVar2 = XAnimGetSubTreeAnims(param_1,param_3);
-  if (pXVar2 == (XAnim_s *)0x0) {
+  pXVar1 = XAnimGetSubTreeAnims(tree,subTreeID);
+  if (pXVar1 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f29,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  if (pXVar2->size <= param_4) {
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (pXVar1->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f2b,
                        ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 != 0) {
-    pXVar3 = GetNonRootAnimInfo(uVar1);
-    if (pXVar3 == (XAnimInfo *)0x0) {
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex != 0) {
+    info = GetNonRootAnimInfo(infoIndex);
+    if (info == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f37,
                          ASSERT_TYPE_ASSERT,"(info)","%s");
     }
-    if (((pXVar3->state).flags & 0x10) == 0) {
+    if (((info->state).flags & 0x10) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f38,
                          ASSERT_TYPE_ASSERT,"(XAnimInfoHasScrubbedNotetracks( info ))",
                          "%s\n\tXAnimSetWrappedTime() can be used with scrubbed notetrack nodes only."
                         );
     }
-    XAnimSetTimeNode(param_1,uVar1,param_5);
-    InfoSetStateFlag(pXVar3,XANIMSTATE_SCRUBBED_NOTETRACKS_WRAPPED,param_6);
+    XAnimSetTimeNode(tree,infoIndex,time);
+    InfoSetStateFlag(info,XANIMSTATE_SCRUBBED_NOTETRACKS_WRAPPED,timeWrapped);
   }
   return;
 }
@@ -13861,7 +13902,8 @@ XAnimSetWrappedTime(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint 
 
 void __cdecl
 XAnimSetTimeInSeconds
-          (XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5)
+          (XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+          float timeSeconds)
 
 {
   undefined1 auVar1 [16];
@@ -13871,23 +13913,23 @@ XAnimSetTimeInSeconds
   float fVar5;
   undefined1 auVar6 [64];
   
-  fVar3 = XAnimGetLength(param_1->anims,param_4);
+  fVar3 = XAnimGetLength(tree->anims,animIndex);
   auVar4 = ZEXT1264(ZEXT812(0));
   if (0.0 < fVar3) {
     auVar6 = ZEXT464(0x3f800000);
     fVar5 = 1.0 / fVar3;
-    bVar2 = XAnimIsLooped(param_1->anims,param_4);
+    bVar2 = XAnimIsLooped(tree->anims,animIndex);
     if (bVar2) {
-      fVar3 = fmodf(param_5,fVar3);
+      fVar3 = fmodf(timeSeconds,fVar3);
       auVar4 = ZEXT464((uint)(fVar3 * fVar5));
     }
     else {
-      auVar1 = vcmpss_avx(auVar4._0_16_,ZEXT416((uint)(param_5 - fVar3)),2);
-      auVar1 = vblendvps_avx(ZEXT416((uint)(fVar5 * param_5)),auVar6._0_16_,auVar1);
+      auVar1 = vcmpss_avx(auVar4._0_16_,ZEXT416((uint)(timeSeconds - fVar3)),2);
+      auVar1 = vblendvps_avx(ZEXT416((uint)(fVar5 * timeSeconds)),auVar6._0_16_,auVar1);
       auVar4 = ZEXT1664(auVar1);
     }
   }
-  XAnimSetTime(param_1,param_2,param_3,param_4,auVar4._0_4_);
+  XAnimSetTime(tree,graftAnimIndex,subTreeID,animIndex,auVar4._0_4_);
   return;
 }
 
@@ -13916,9 +13958,9 @@ XAnimSetTimeInSeconds
 
 void __cdecl
 XAnimSetChildGoalWeights
-          (DObj *param_1,XAnimTree *param_2,uint param_3,XAnimSubTreeID param_4,uint param_5,
-          float param_6,float param_7,float param_8,scr_string_t param_9,uint param_10,
-          XAnimCurveID param_11,XModelNameMap *param_12)
+          (DObj *obj,XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+          float goalWeight,float goalTime,float rate,scr_string_t notifyName,uint notifyType,
+          XAnimCurveID curveID,XModelNameMap *cachedModelNameMap)
 
 {
   ushort uVar1;
@@ -13926,49 +13968,49 @@ XAnimSetChildGoalWeights
   XAnimInfo *pXVar3;
   uint uVar4;
   
-  if (param_2 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f58,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if ((param_9 != 0) && (param_6 == 0.0)) {
+  if ((notifyName != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f59,
                        ASSERT_TYPE_ASSERT,
                        "((notifyName == ( static_cast< scr_string_t >( 0 ) )) || goalWeight)","%s");
   }
-  if ((param_10 != 0) && (param_6 == 0.0)) {
+  if ((notifyType != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f5a,
                        ASSERT_TYPE_ASSERT,"(!notifyType || goalWeight)","%s");
   }
-  if (param_6 < 0.001) {
-    if ((param_9 == 0) && (param_10 == 0)) {
-      param_6 = 0.0;
+  if (goalWeight < 0.001) {
+    if ((notifyName == 0) && (notifyType == 0)) {
+      goalWeight = 0.0;
     }
     else {
-      param_6 = 0.001;
+      goalWeight = 0.001;
     }
   }
-  XAnimAssertGraftAnimIndex(param_2,param_3,param_4,param_5);
-  pXVar2 = XAnimGetSubTreeAnims(param_2,param_4);
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  pXVar2 = XAnimGetSubTreeAnims(tree,subTreeID);
   if (pXVar2 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f64,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (pXVar2->size <= param_5) {
+  if (pXVar2->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f65,
                        ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  if (0x29 < param_11) {
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f66,
                        ASSERT_TYPE_ASSERT,"(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                        "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
   }
-  uVar1 = XAnimGetInfoIndex(param_2,param_3,param_4,param_5);
+  uVar1 = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
   if (uVar1 != 0) {
     pXVar3 = GetNonRootAnimInfo(uVar1);
     uVar1 = pXVar3->children;
@@ -13998,7 +14040,8 @@ XAnimSetChildGoalWeights
         pXVar3 = g_xanimMemoryGlobals.infoPool + uVar1;
       }
       XAnimSetGoalWeightNode
-                (param_1,param_2,uVar1,param_6,param_7,param_8,param_9,param_10,param_11,param_12);
+                (obj,tree,uVar1,goalWeight,goalTime,rate,notifyName,notifyType,curveID,
+                 cachedModelNameMap);
       uVar1 = pXVar3->next;
     }
   }
@@ -14017,8 +14060,8 @@ XAnimSetChildGoalWeights
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimSetChildTimes(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5
-                  )
+XAnimSetChildTimes(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+                  float time)
 
 {
   uchar *puVar1;
@@ -14032,32 +14075,32 @@ XAnimSetChildTimes(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint p
   XAnimInfo *pXVar9;
   float fVar10;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f84,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  pXVar6 = XAnimGetSubTreeAnims(param_1,param_3);
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  pXVar6 = XAnimGetSubTreeAnims(tree,subTreeID);
   if (pXVar6 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f88,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (pXVar6->size <= param_4) {
+  if (pXVar6->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f89,
                        ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  uVar5 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
+  uVar5 = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
   if (uVar5 != 0) {
-    if (pXVar6->entries[param_4].numAnims == 0) {
+    if (pXVar6->entries[animIndex].numAnims == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f92,
                          ASSERT_TYPE_ASSERT,"(!IsLeafNode( anim ))","%s");
     }
     fVar10 = 1.0;
-    if ((param_5 < 0.0) || (1.0 < param_5)) {
+    if ((time < 0.0) || (1.0 < time)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f94,
                          ASSERT_TYPE_ASSERT,"( ( !(time < 0.0f) && time <= 1.0f ) )","( time ) = %g"
@@ -14090,7 +14133,7 @@ XAnimSetChildTimes(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint p
         }
         pXVar9 = g_xanimMemoryGlobals.infoPool + uVar5;
       }
-      pXVar6 = XAnimGetSubTreeAnims(param_1,pXVar9->subTreeID);
+      pXVar6 = XAnimGetSubTreeAnims(tree,pXVar9->subTreeID);
       if (pXVar6 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1f9f,
@@ -14111,10 +14154,10 @@ XAnimSetChildTimes(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint p
                            ASSERT_TYPE_ASSERT,"(parts)","%s");
       }
       if ((pXVar3->flags & 1) == 0) {
-        bVar4 = param_5 <= fVar10;
+        bVar4 = time <= fVar10;
       }
       else {
-        bVar4 = param_5 < fVar10;
+        bVar4 = time < fVar10;
       }
       if (!bVar4) {
         if (pXVar6->entries[uVar5].numAnims != 0) {
@@ -14134,15 +14177,15 @@ XAnimSetChildTimes(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint p
                            "((XAnimGetPartsInternal( anim )->flags & ANIM_LOOP) ? (time < 1.0f) : (time <= 1.0f))"
                            ,"%s\n\tname: \'%s\', time: %f, loop: %d");
       }
-      (pXVar9->state).currentAnimTime = param_5;
+      (pXVar9->state).currentAnimTime = time;
       (pXVar9->state).cycleCount = 0;
       bVar2 = (pXVar7->state).flags;
       if ((bVar2 & 0x10) == 0) {
-        (pXVar9->state).oldTime = param_5;
+        (pXVar9->state).oldTime = time;
         (pXVar9->state).oldCycleCount = 0;
       }
       else if ((bVar2 & 0x40) == 0) {
-        (pXVar9->state).oldTime = param_5;
+        (pXVar9->state).oldTime = time;
         (pXVar9->state).oldCycleCount = 0;
         puVar1 = &(pXVar7->state).flags;
         *puVar1 = *puVar1 | 0x40;
@@ -14167,7 +14210,7 @@ XAnimSetChildTimes(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint p
 
 void __cdecl
 XAnimSetTreeChildTimes
-          (XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5)
+          (XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,float time)
 
 {
   ushort uVar1;
@@ -14177,30 +14220,30 @@ XAnimSetTreeChildTimes
   XAnimInfo *pXVar5;
   uint uVar6;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1fc7,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  pXVar2 = XAnimGetSubTreeAnims(param_1,param_3);
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
+  pXVar2 = XAnimGetSubTreeAnims(tree,subTreeID);
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
   if (pXVar2 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1fcc,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (pXVar2->size <= param_4) {
+  if (pXVar2->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1fcd,
                        ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
+  uVar1 = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
   if (uVar1 != 0) {
-    if (pXVar2->entries[param_4].numAnims == 0) {
-      XAnimSetTimeNode(param_1,uVar1,param_5);
+    if (pXVar2->entries[animIndex].numAnims == 0) {
+      XAnimSetTimeNode(tree,uVar1,time);
     }
     else {
-      if ((param_5 < 0.0) || (1.0 < param_5)) {
+      if ((time < 0.0) || (1.0 < time)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1fe0,
                            ASSERT_TYPE_ASSERT,"( ( !(time < 0.0f) && time <= 1.0f ) )",
@@ -14251,7 +14294,7 @@ XAnimSetTreeChildTimes
         }
         uVar6 = 0;
 LAB_14194f5f3:
-        XAnimSetTreeChildTimes(param_1,uVar6,pXVar3->subTreeID,(uint)pXVar3->animIndex,param_5);
+        XAnimSetTreeChildTimes(tree,uVar6,pXVar3->subTreeID,(uint)pXVar3->animIndex,time);
         uVar1 = pXVar3->next;
       }
     }
@@ -14267,77 +14310,78 @@ LAB_14194f5f3:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
 int __cdecl
-XAnimIsPlayingNonAdditiveAnimHavingBoneInternal(ushort param_1,scr_string_t param_2,int param_3)
+XAnimIsPlayingNonAdditiveAnimHavingBoneInternal
+          (ushort infoIndex,scr_string_t boneName,int printBoneNames)
 
 {
   byte bVar1;
   ushort uVar2;
   XAnimParts *pXVar3;
-  ushort uVar4;
-  int iVar5;
-  XAnimInfo *pXVar6;
-  uint uVar7;
-  scr_string_t *psVar8;
+  ushort infoIndex_00;
+  int iVar4;
+  XAnimInfo *pXVar5;
+  uint uVar6;
+  scr_string_t *psVar7;
   
-  pXVar6 = XAnimGetAnimInfo(param_1);
-  if (pXVar6 == (XAnimInfo *)0x0) {
+  pXVar5 = XAnimGetAnimInfo(infoIndex);
+  if (pXVar5 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1ff8,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if ((((pXVar6->state).weight == 0.0) || ((pXVar6->state).goalWeight == 0.0)) ||
-     (iVar5 = IsInfoAdditive(pXVar6), iVar5 != 0)) {
+  if ((((pXVar5->state).weight == 0.0) || ((pXVar5->state).goalWeight == 0.0)) ||
+     (iVar4 = IsInfoAdditive(pXVar5), iVar4 != 0)) {
 LAB_141944d0d:
-    iVar5 = 0;
+    iVar4 = 0;
   }
-  else if (pXVar6->animToModel == (XAnimToXModel *)0x0) {
-    uVar4 = pXVar6->children;
+  else if (pXVar5->animToModel == (XAnimToXModel *)0x0) {
+    infoIndex_00 = pXVar5->children;
     do {
-      if (uVar4 == 0) goto LAB_141944d0d;
-      pXVar6 = XAnimGetAnimInfo(uVar4);
-      if (pXVar6 == (XAnimInfo *)0x0) {
+      if (infoIndex_00 == 0) goto LAB_141944d0d;
+      pXVar5 = XAnimGetAnimInfo(infoIndex_00);
+      if (pXVar5 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x202c,
                            ASSERT_TYPE_ASSERT,"(nextInfo)","%s");
       }
-      uVar2 = pXVar6->next;
-      iVar5 = XAnimIsPlayingNonAdditiveAnimHavingBoneInternal(uVar4,param_2,param_3);
-      uVar4 = uVar2;
-    } while (iVar5 == 0);
+      uVar2 = pXVar5->next;
+      iVar4 = XAnimIsPlayingNonAdditiveAnimHavingBoneInternal(infoIndex_00,boneName,printBoneNames);
+      infoIndex_00 = uVar2;
+    } while (iVar4 == 0);
 LAB_141944d27:
-    iVar5 = 1;
+    iVar4 = 1;
   }
   else {
-    pXVar3 = (pXVar6->field12_0x20).parts;
+    pXVar3 = (pXVar5->field12_0x20).parts;
     if (pXVar3 == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x200c,
                          ASSERT_TYPE_ASSERT,"(parts)","%s");
     }
     bVar1 = pXVar3->boneCount[9];
-    psVar8 = pXVar3->names;
-    if (param_3 != 0) {
+    psVar7 = pXVar3->names;
+    if (printBoneNames != 0) {
       Com_Printf(0x13,"Printing bone names for anim: %s\n");
     }
-    iVar5 = 0;
-    uVar7 = 0;
+    iVar4 = 0;
+    uVar6 = 0;
     if (bVar1 != 0) {
       do {
-        if (*psVar8 == param_2) {
-          if (param_3 == 0) goto LAB_141944d27;
+        if (*psVar7 == boneName) {
+          if (printBoneNames == 0) goto LAB_141944d27;
           Com_Printf(0x13,"Found bone at index %d\n");
-          iVar5 = 1;
+          iVar4 = 1;
         }
-        if (param_3 != 0) {
-          SL_ConvertToString(*psVar8);
+        if (printBoneNames != 0) {
+          SL_ConvertToString(*psVar7);
           Com_Printf(0x13,"Bone %d: %s\n");
         }
-        uVar7 = uVar7 + 1;
-        psVar8 = psVar8 + 1;
-      } while (uVar7 < bVar1);
+        uVar6 = uVar6 + 1;
+        psVar7 = psVar7 + 1;
+      } while (uVar6 < bVar1);
     }
   }
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -14347,27 +14391,27 @@ LAB_141944d27:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __cdecl
-XAnimIsPlayingNonAdditiveAnimHavingBone(XAnimTree *param_1,scr_string_t param_2,int param_3)
+XAnimIsPlayingNonAdditiveAnimHavingBone(XAnimTree *tree,scr_string_t boneName,int printBoneNames)
 
 {
   int iVar1;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2039,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_2 == 0) {
+  if (boneName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x203a,
                        ASSERT_TYPE_ASSERT,"(boneName != ( static_cast< scr_string_t >( 0 ) ))","%s")
     ;
   }
-  if (param_1->children == 0) {
+  if (tree->children == 0) {
     iVar1 = 0;
   }
   else {
-    iVar1 = XAnimIsPlayingNonAdditiveAnimHavingBoneInternal(param_1->children,param_2,param_3);
+    iVar1 = XAnimIsPlayingNonAdditiveAnimHavingBoneInternal(tree->children,boneName,printBoneNames);
   }
   return iVar1;
 }
@@ -14378,34 +14422,34 @@ XAnimIsPlayingNonAdditiveAnimHavingBone(XAnimTree *param_1,scr_string_t param_2,
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uchar __cdecl XAnimGetAssetType(XAnimTree *param_1,uint param_2)
+uchar __cdecl XAnimGetAssetType(XAnimTree *tree,uint index)
 
 {
   XAnimParts *pXVar1;
-  XAnimEntry *pXVar2;
+  XAnimEntry *anim;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2047,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2048,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if (param_1->anims->size <= param_2) {
+  if (tree->anims->size <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2049,
                        ASSERT_TYPE_ASSERT,"( index ) < ( tree->anims->size )","%s < %s\n\t%i, %i");
   }
-  pXVar2 = param_1->anims->entries + param_2;
-  if (pXVar2 == (XAnimEntry *)0x0) {
+  anim = tree->anims->entries + index;
+  if (anim == (XAnimEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x204c,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  pXVar1 = XAnimGetPartsInternal(pXVar2);
+  pXVar1 = XAnimGetPartsInternal(anim);
   return pXVar1->assetType;
 }
 
@@ -14415,25 +14459,25 @@ uchar __cdecl XAnimGetAssetType(XAnimTree *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl XAnimGetTreeParent(XAnim_s *param_1,uint param_2)
+uint __cdecl XAnimGetTreeParent(XAnim_s *anims,uint animIndex)
 
 {
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x205b,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x205c,
                        ASSERT_TYPE_ASSERT,"( animIndex ) < ( anims->size )","%s < %s\n\t%i, %i");
   }
-  if (param_1->entries + param_2 == (XAnimEntry *)0x0) {
+  if (anims->entries + animIndex == (XAnimEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x205f,
                        ASSERT_TYPE_ASSERT,"(entry)","%s");
   }
-  return (uint)param_1->entries[param_2].parent;
+  return (uint)anims->entries[animIndex].parent;
 }
 
 
@@ -14443,32 +14487,32 @@ uint __cdecl XAnimGetTreeParent(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-void __cdecl XAnimUpdateServerNotifyIndex(XAnimInfo *param_1,XAnimParts *param_2)
+void __cdecl XAnimUpdateServerNotifyIndex(XAnimInfo *info,XAnimParts *parts)
 
 {
-  float fVar1;
-  ushort uVar2;
+  float time;
+  ushort uVar1;
   
-  if (param_2 == (XAnimParts *)0x0) {
+  if (parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2067,
                        ASSERT_TYPE_ASSERT,"(parts)","%s");
   }
-  if (param_1->notifyName == 0) {
+  if (info->notifyName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2068,
                        ASSERT_TYPE_ASSERT,
                        "(info->notifyName != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  if (param_1->notifyIndex != -1) {
+  if (info->notifyIndex != -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2069,
                        ASSERT_TYPE_ASSERT,"(info->notifyIndex == -1)","%s");
   }
-  fVar1 = (param_1->state).currentAnimTime;
-  if (fVar1 != 1.0) {
-    uVar2 = XAnimGetNextNotifyIndex(param_2,fVar1);
-    param_1->notifyIndex = uVar2;
+  time = (info->state).currentAnimTime;
+  if (time != 1.0) {
+    uVar1 = XAnimGetNextNotifyIndex(parts,time);
+    info->notifyIndex = uVar1;
   }
   return;
 }
@@ -14480,7 +14524,7 @@ void __cdecl XAnimUpdateServerNotifyIndex(XAnimInfo *param_1,XAnimParts *param_2
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-ushort __cdecl XAnimRestart(XAnimTree *param_1,uint param_2,ushort param_3,float param_4)
+ushort __cdecl XAnimRestart(XAnimTree *tree,uint graftAnimIndex,ushort infoIndex,float goalTime)
 
 {
   ushort uVar1;
@@ -14489,34 +14533,34 @@ ushort __cdecl XAnimRestart(XAnimTree *param_1,uint param_2,ushort param_3,float
   XAnimInfo *pXVar4;
   XAnim_s *pXVar5;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x207a,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  uVar2 = param_3;
-  if (param_3 == 0) {
+  uVar2 = infoIndex;
+  if (infoIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x207b,
                        ASSERT_TYPE_ASSERT,"(infoIndex != 0)","%s");
   }
   while( true ) {
     if (uVar2 == 0) {
-      pXVar4 = XAnimGetAnimInfo(param_3);
+      pXVar4 = XAnimGetAnimInfo(infoIndex);
       if (pXVar4->inuse != false) {
         iVar3 = IsInfoInstantFullRestart(pXVar4);
         if (iVar3 == 0) {
           if (pXVar4->animToModel == (XAnimToXModel *)0x0) {
-            XAnimCustomNodeRestart(param_1,pXVar4);
+            XAnimCustomNodeRestart(tree,pXVar4);
           }
           else {
-            param_3 = XAnimInitTime(param_1,param_3,param_4);
+            infoIndex = XAnimInitTime(tree,infoIndex,goalTime);
           }
         }
         else {
-          param_3 = XAnimInitTimeFullRestart(param_1,param_3,param_4);
+          infoIndex = XAnimInitTimeFullRestart(tree,infoIndex,goalTime);
         }
-        return param_3;
+        return infoIndex;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x209e,
@@ -14534,7 +14578,7 @@ ushort __cdecl XAnimRestart(XAnimTree *param_1,uint param_2,ushort param_3,float
                          ASSERT_TYPE_ASSERT,"(parentInfo->inuse)","%s");
     }
     uVar1 = pXVar4->animIndex;
-    pXVar5 = XAnimGetSubTreeAnims(param_1,pXVar4->subTreeID);
+    pXVar5 = XAnimGetSubTreeAnims(tree,pXVar4->subTreeID);
     if (pXVar5 == (XAnim_s *)0x0) break;
     if (pXVar5->size <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -14543,15 +14587,15 @@ ushort __cdecl XAnimRestart(XAnimTree *param_1,uint param_2,ushort param_3,float
     }
     if ((pXVar5->entries[uVar1].numAnims != 0) &&
        ((*(byte *)&pXVar5->entries[uVar1].field5_0x8 & 4) != 0)) {
-      XAnimInitTime(param_1,uVar2,param_4);
-      pXVar4 = XAnimGetAnimInfo(param_3);
-      uVar2 = XAnimGetInfoIndex(param_1,param_2,pXVar4->subTreeID,(uint)pXVar4->animIndex);
+      XAnimInitTime(tree,uVar2,goalTime);
+      pXVar4 = XAnimGetAnimInfo(infoIndex);
+      uVar2 = XAnimGetInfoIndex(tree,graftAnimIndex,pXVar4->subTreeID,(uint)pXVar4->animIndex);
       if (uVar2 != 0) {
-        param_3 = uVar2;
+        infoIndex = uVar2;
       }
-      pXVar4 = XAnimGetAnimInfo(param_3);
-      XAnimCustomNodeRestart(param_1,pXVar4);
-      return param_3;
+      pXVar4 = XAnimGetAnimInfo(infoIndex);
+      XAnimCustomNodeRestart(tree,pXVar4);
+      return infoIndex;
     }
     uVar2 = pXVar4->parent;
   }
@@ -14580,71 +14624,71 @@ ushort __cdecl XAnimRestart(XAnimTree *param_1,uint param_2,ushort param_3,float
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 int __cdecl
-XAnimSetGoalWeight(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5,
-                  float param_6,float param_7,scr_string_t param_8,uint param_9,int param_10,
-                  XAnimCurveID param_11,XModelNameMap *param_12)
+XAnimSetGoalWeight(DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+                  float goalWeight,float goalTime,float rate,scr_string_t notifyName,uint notifyType
+                  ,int bRestart,XAnimCurveID curveID,XModelNameMap *cachedModelNameMap)
 
 {
-  XAnimTree *pXVar1;
-  ushort uVar2;
-  int iVar3;
-  XAnimInfo *pXVar4;
-  float fVar5;
+  XAnimTree *tree;
+  ushort infoIndex;
+  int iVar1;
+  XAnimInfo *info;
+  float fVar2;
   
   Profile_Begin(0x1c8);
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x20ba,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  fVar5 = 0.0;
-  if ((param_8 != 0) && (param_5 == 0.0)) {
+  fVar2 = 0.0;
+  if ((notifyName != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x20bb,
                        ASSERT_TYPE_ASSERT,
                        "((notifyName == ( static_cast< scr_string_t >( 0 ) )) || goalWeight)","%s");
   }
-  if ((param_9 != 0) && (param_5 == 0.0)) {
+  if ((notifyType != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x20bc,
                        ASSERT_TYPE_ASSERT,"(!notifyType || goalWeight)","%s");
   }
-  if (param_5 < 0.001) {
-    if ((param_8 == 0) && (param_9 == 0)) {
-      param_5 = 0.0;
+  if (goalWeight < 0.001) {
+    if ((notifyName == 0) && (notifyType == 0)) {
+      goalWeight = 0.0;
     }
     else {
-      param_5 = 0.001;
+      goalWeight = 0.001;
     }
   }
-  pXVar1 = param_1->tree;
-  if (pXVar1 != (XAnimTree *)0x0) {
-    XAnimAssertGraftAnimIndex(pXVar1,param_2,param_3,param_4);
-    if (0x29 < param_11) {
+  tree = obj->tree;
+  if (tree != (XAnimTree *)0x0) {
+    XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+    if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x20c6,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                          "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
     }
-    uVar2 = XAnimGetInfoIndex(pXVar1,param_2,param_3,param_4);
-    if (uVar2 == 0) {
-      if (param_5 == fVar5) {
+    infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+    if (infoIndex == 0) {
+      if (goalWeight == fVar2) {
         Profile_EndInternal((double *)0x0);
         return 0;
       }
-      uVar2 = XAnimAllocInfoIndex(param_1,param_2,param_3,param_4,0,param_12);
-      pXVar4 = XAnimGetAnimInfo(uVar2);
-      XAnimInitInfo(pXVar4,pXVar1,param_3);
+      infoIndex = XAnimAllocInfoIndex(obj,graftAnimIndex,subTreeID,animIndex,0,cachedModelNameMap);
+      info = XAnimGetAnimInfo(infoIndex);
+      XAnimInitInfo(info,tree,subTreeID);
     }
-    else if (param_10 != 0) {
-      uVar2 = XAnimRestart(pXVar1,param_2,uVar2,param_6);
+    else if (bRestart != 0) {
+      infoIndex = XAnimRestart(tree,graftAnimIndex,infoIndex,goalTime);
     }
-    iVar3 = XAnimSetGoalWeightNode
-                      (param_1,pXVar1,uVar2,param_5,param_6,param_7,param_8,param_9,param_11,
-                       param_12);
+    iVar1 = XAnimSetGoalWeightNode
+                      (obj,tree,infoIndex,goalWeight,goalTime,rate,notifyName,notifyType,curveID,
+                       cachedModelNameMap);
     Profile_EndInternal((double *)0x0);
-    return iVar3;
+    return iVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x20c2,
@@ -14660,71 +14704,72 @@ XAnimSetGoalWeight(DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_
 
 void __cdecl
 XAnimAssertValidParentInfoIndex
-          (XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,ushort param_4,uint param_5)
+          (XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,ushort parentInfoIndex,
+          uint animIndex)
 
 {
   XAnim_s *pXVar1;
   XAnimInfo *pXVar2;
-  int iVar3;
-  XAnimEntry *pXVar4;
-  char *pcVar5;
+  int line;
+  XAnimEntry *pXVar3;
+  char *expr;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x20e5,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x20e6,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if (param_4 == 0) {
+  if (parentInfoIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x20e7,
                        ASSERT_TYPE_ASSERT,"(parentInfoIndex)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_5);
-  pXVar1 = XAnimGetSubTreeAnims(param_1,param_3);
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  pXVar1 = XAnimGetSubTreeAnims(tree,subTreeID);
   if (pXVar1 != (XAnim_s *)0x0) {
-    if (pXVar1->size <= param_5) {
+    if (pXVar1->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x20ed,
                          ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                          "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
     }
-    pXVar4 = pXVar1->entries + param_5;
-    if (pXVar4 != (XAnimEntry *)0x0) {
-      pXVar2 = XAnimGetAnimInfo(param_4);
+    pXVar3 = pXVar1->entries + animIndex;
+    if (pXVar3 != (XAnimEntry *)0x0) {
+      pXVar2 = XAnimGetAnimInfo(parentInfoIndex);
       if (pXVar2 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x20f3,
                            ASSERT_TYPE_ASSERT,"(parentInfo)","%s");
       }
-      if (param_3 == XANIM_SUBTREE_DEFAULT) {
-        if (pXVar2->animIndex == pXVar4->parent) {
+      if (subTreeID == XANIM_SUBTREE_DEFAULT) {
+        if (pXVar2->animIndex == pXVar3->parent) {
           return;
         }
-        iVar3 = 0x20f9;
-        pcVar5 = "(parentInfo->animIndex == anim->parent)";
+        line = 0x20f9;
+        expr = "(parentInfo->animIndex == anim->parent)";
       }
-      else if (pXVar4->parent == 0) {
-        if (pXVar2->animIndex == param_2) {
+      else if (pXVar3->parent == 0) {
+        if (pXVar2->animIndex == graftAnimIndex) {
           return;
         }
-        iVar3 = 0x2105;
-        pcVar5 = "(parentInfo->animIndex == graftAnimIndex)";
+        line = 0x2105;
+        expr = "(parentInfo->animIndex == graftAnimIndex)";
       }
       else {
-        if (pXVar2->animIndex == pXVar4->parent) {
+        if (pXVar2->animIndex == pXVar3->parent) {
           return;
         }
-        iVar3 = 0x2100;
-        pcVar5 = "(parentInfo->animIndex == anim->parent)";
+        line = 0x2100;
+        expr = "(parentInfo->animIndex == anim->parent)";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",iVar3,
-                         ASSERT_TYPE_ASSERT,pcVar5,"%s");
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",line,
+                         ASSERT_TYPE_ASSERT,expr,"%s");
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x20f0,
@@ -14756,114 +14801,114 @@ XAnimAssertValidParentInfoIndex
 
 int __cdecl
 XAnimSetGoalWeightWithParent
-          (DObj *param_1,uint param_2,XAnimSubTreeID param_3,ushort param_4,uint param_5,
-          float param_6,float param_7,float param_8,scr_string_t param_9,uint param_10,int param_11,
-          XAnimCurveID param_12,XModelNameMap *param_13)
+          (DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,ushort parentInfoIndex,
+          uint animIndex,float goalWeight,float goalTime,float rate,scr_string_t notifyName,
+          uint notifyType,int bRestart,XAnimCurveID curveID,XModelNameMap *cachedModelNameMap)
 
 {
-  XAnimTree *pXVar1;
-  ushort uVar2;
-  int iVar3;
-  XAnimInfo *pXVar4;
-  XAnim_s *pXVar5;
-  XAnimToXModel *pXVar6;
-  float fVar7;
+  XAnimTree *tree;
+  ushort infoIndex;
+  int iVar1;
+  XAnimInfo *pXVar2;
+  XAnim_s *pXVar3;
+  XAnimToXModel *animToModel;
+  float fVar4;
   
   Sys_ProfBeginNamedEvent(0xff44ccff,"XAnimSetGoalWeightWithParent");
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2114,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  fVar7 = 0.0;
-  if ((param_9 != 0) && (param_6 == 0.0)) {
+  fVar4 = 0.0;
+  if ((notifyName != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2115,
                        ASSERT_TYPE_ASSERT,
                        "((notifyName == ( static_cast< scr_string_t >( 0 ) )) || goalWeight)","%s");
   }
-  if ((param_10 != 0) && (param_6 == 0.0)) {
+  if ((notifyType != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2116,
                        ASSERT_TYPE_ASSERT,"(!notifyType || goalWeight)","%s");
   }
-  if (param_5 == 0) {
+  if (animIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2117,
                        ASSERT_TYPE_ASSERT,"(animIndex)","%s");
   }
-  if (param_6 < 0.001) {
-    if ((param_9 == 0) && (param_10 == 0)) {
-      param_6 = 0.0;
+  if (goalWeight < 0.001) {
+    if ((notifyName == 0) && (notifyType == 0)) {
+      goalWeight = 0.0;
     }
     else {
-      param_6 = 0.001;
+      goalWeight = 0.001;
     }
   }
-  pXVar1 = param_1->tree;
-  if (pXVar1 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x211f,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (0x29 < param_12) {
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2122,
                        ASSERT_TYPE_ASSERT,"(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                        "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
   }
-  XAnimAssertValidParentInfoIndex(pXVar1,param_2,param_3,param_4,param_5);
-  if (param_4 == 0) {
+  XAnimAssertValidParentInfoIndex(tree,graftAnimIndex,subTreeID,parentInfoIndex,animIndex);
+  if (parentInfoIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x1564,
                        ASSERT_TYPE_ASSERT,"(rootInfoID)","%s");
   }
-  uVar2 = XAnimGetInfoIndex_r(param_3,param_5,param_4);
-  if (uVar2 == 0) {
-    if (param_6 == fVar7) {
-      iVar3 = 0;
+  infoIndex = XAnimGetInfoIndex_r(subTreeID,animIndex,parentInfoIndex);
+  if (infoIndex == 0) {
+    if (goalWeight == fVar4) {
+      iVar1 = 0;
       goto LAB_14194e68c;
     }
-    pXVar5 = XAnimGetSubTreeAnims(pXVar1,param_3);
-    if (pXVar5 == (XAnim_s *)0x0) {
+    pXVar3 = XAnimGetSubTreeAnims(tree,subTreeID);
+    if (pXVar3 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2140,
                          ASSERT_TYPE_ASSERT,"(anims)","%s");
     }
-    if (pXVar5->size <= param_5) {
+    if (pXVar3->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2141,
                          ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                          "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
     }
-    pXVar6 = XAnimGetAnimToModel(param_1,pXVar5->entries + param_5,param_13);
-    uVar2 = XAnimAllocInfoWithParent(pXVar1,param_3,pXVar6,param_5,param_4,0);
-    pXVar4 = XAnimGetAnimInfo(uVar2);
-    XAnimInitInfo(pXVar4,pXVar1,param_3);
+    animToModel = XAnimGetAnimToModel(obj,pXVar3->entries + animIndex,cachedModelNameMap);
+    infoIndex = XAnimAllocInfoWithParent(tree,subTreeID,animToModel,animIndex,parentInfoIndex,0);
+    pXVar2 = XAnimGetAnimInfo(infoIndex);
+    XAnimInitInfo(pXVar2,tree,subTreeID);
   }
   else {
-    pXVar4 = XAnimGetAnimInfo(uVar2);
-    if (pXVar4 == (XAnimInfo *)0x0) {
+    pXVar2 = XAnimGetAnimInfo(infoIndex);
+    if (pXVar2 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x212d,
                          ASSERT_TYPE_ASSERT,"(animInfo)","%s");
     }
-    if (pXVar4->subTreeID != param_3) {
+    if (pXVar2->subTreeID != subTreeID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x212e,
                          ASSERT_TYPE_ASSERT,"(animInfo->subTreeID == subTreeID)",
                          "%s\n\tParent and child nodes must be in the same subtree.");
     }
-    if (param_11 != 0) {
-      uVar2 = XAnimRestart(pXVar1,param_2,uVar2,param_7);
+    if (bRestart != 0) {
+      infoIndex = XAnimRestart(tree,graftAnimIndex,infoIndex,goalTime);
     }
   }
-  iVar3 = XAnimSetGoalWeightNode
-                    (param_1,pXVar1,uVar2,param_6,param_7,param_8,param_9,param_10,param_12,param_13
-                    );
+  iVar1 = XAnimSetGoalWeightNode
+                    (obj,tree,infoIndex,goalWeight,goalTime,rate,notifyName,notifyType,curveID,
+                     cachedModelNameMap);
 LAB_14194e68c:
   Sys_ProfEndNamedEvent();
-  return iVar3;
+  return iVar1;
 }
 
 
@@ -14874,39 +14919,39 @@ LAB_14194e68c:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimSetAnimRateNode(XAnimTree *param_1,ushort param_2,float param_3)
+void __cdecl XAnimSetAnimRateNode(XAnimTree *tree,ushort infoIndex,float rate)
 
 {
   dvar_t *pdVar1;
   XAnimInfo *pXVar2;
   float fVar3;
   
-  if (param_2 == 0) {
+  if (infoIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2153,
                        ASSERT_TYPE_ASSERT,"(infoIndex)","%s");
   }
-  pXVar2 = GetNonRootAnimInfo(param_2);
+  pXVar2 = GetNonRootAnimInfo(infoIndex);
   pdVar1 = DCONST_DVARBOOL_xanim_debugScrubbedNotetracks;
   if (pXVar2 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2156,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2157,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
   fVar3 = 0.0;
-  if ((pXVar2->notifyName != 0) && (param_3 < 0.0)) {
+  if ((pXVar2->notifyName != 0) && (rate < 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2159,
                        ASSERT_TYPE_ASSERT,
                        "((info->notifyName == ( static_cast< scr_string_t >( 0 ) )) || rate >= 0)",
                        "%s");
   }
-  if ((pXVar2->notifyType != 0) && (param_3 < 0.0)) {
+  if ((pXVar2->notifyType != 0) && (rate < 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x215a,
                        ASSERT_TYPE_ASSERT,"(!info->notifyType || rate >= 0)","%s");
@@ -14918,15 +14963,15 @@ void __cdecl XAnimSetAnimRateNode(XAnimTree *param_1,ushort param_2,float param_
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_debugScrubbedNotetracks);
   if ((((pdVar1->current).enabled != false) && (((pXVar2->state).flags & 0x10) != 0)) &&
-     (param_3 != fVar3)) {
-    XAnimGetAnimDebugName(param_1->anims,(uint)pXVar2->animIndex);
+     (rate != fVar3)) {
+    XAnimGetAnimDebugName(tree->anims,(uint)pXVar2->animIndex);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x215f,
                        ASSERT_TYPE_ASSERT,"(rate == 0.0f)",
                        "%s\n\tXAnimSetAnimRate \'%s\': rate (%.2f) must be 0.0f if XANIMSTATE_SCRUBBED_NOTETRACKS is set."
                       );
   }
-  (pXVar2->state).rate = param_3;
+  (pXVar2->state).rate = rate;
   return;
 }
 
@@ -14937,21 +14982,22 @@ void __cdecl XAnimSetAnimRateNode(XAnimTree *param_1,ushort param_2,float param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-XAnimSetAnimRate(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5)
+XAnimSetAnimRate(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+                float rate)
 
 {
-  ushort uVar1;
+  ushort infoIndex;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2169,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  XAnimAssertAnimIndex(param_1,param_3,param_4);
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 != 0) {
-    XAnimSetAnimRateNode(param_1,uVar1,param_5);
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  XAnimAssertAnimIndex(tree,subTreeID,animIndex);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex != 0) {
+    XAnimSetAnimRateNode(tree,infoIndex,rate);
   }
   return;
 }
@@ -14964,31 +15010,31 @@ XAnimSetAnimRate(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-XAnimSetAnimCurve(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,
-                 XAnimCurveID param_5)
+XAnimSetAnimCurve(XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+                 XAnimCurveID curveID)
 
 {
-  ushort uVar1;
-  XAnimInfo *pXVar2;
+  ushort infoIndex;
+  XAnimInfo *pXVar1;
   
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  if (0x29 < param_5) {
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2181,
                        ASSERT_TYPE_ASSERT,"(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                        "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
   }
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 != 0) {
-    pXVar2 = GetNonRootAnimInfo(uVar1);
-    if (param_1 == (XAnimTree *)0x0) {
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex != 0) {
+    pXVar1 = GetNonRootAnimInfo(infoIndex);
+    if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x218a,
                          ASSERT_TYPE_ASSERT,"(tree)","%s");
     }
-    XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-    XAnimAssertAnimIndex(param_1,param_3,param_4);
-    (pXVar2->state).curveID = param_5;
+    XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+    XAnimAssertAnimIndex(tree,subTreeID,animIndex);
+    (pXVar1->state).curveID = curveID;
   }
   return;
 }
@@ -14999,22 +15045,22 @@ XAnimSetAnimCurve(XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimIsLooped(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimIsLooped(XAnim_s *anims,uint animIndex)
 
 {
   XAnimParts *pXVar1;
-  XAnimEntry *pXVar2;
+  XAnimEntry *anim;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2199,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  pXVar2 = param_1->entries + param_2;
-  if (pXVar2->numAnims != 0) {
-    return (bool)(*(byte *)&pXVar2->field5_0x8 & 1);
+  anim = anims->entries + animIndex;
+  if (anim->numAnims != 0) {
+    return (bool)(*(byte *)&anim->field5_0x8 & 1);
   }
-  pXVar1 = XAnimGetPartsInternal(pXVar2);
+  pXVar1 = XAnimGetPartsInternal(anim);
   return (bool)(pXVar1->flags & 1);
 }
 
@@ -15024,20 +15070,20 @@ bool __cdecl XAnimIsLooped(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimIsGraftNode(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimIsGraftNode(XAnim_s *anims,uint animIndex)
 
 {
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x21a5,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x21a6,
                        ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  return (bool)((byte)(param_1->entries[param_2].field5_0x8.animParent.flags >> 10) & 1);
+  return (bool)((byte)(anims->entries[animIndex].field5_0x8.animParent.flags >> 10) & 1);
 }
 
 
@@ -15046,42 +15092,42 @@ bool __cdecl XAnimIsGraftNode(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl XAnimIsLeafNode(XAnim_s *param_1,uint param_2)
+int __cdecl XAnimIsLeafNode(XAnim_s *anims,uint animIndex)
 
 {
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x21ae,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  return (int)(param_1->entries[param_2].numAnims == 0);
+  return (int)(anims->entries[animIndex].numAnims == 0);
 }
 
 
 // 141941280  XAnimGetNotetrackTimeFromParts  (xanim/xanim.cpp:8629)
 
-float __cdecl XAnimGetNotetrackTimeFromParts(XAnimParts *param_1,scr_string_t param_2)
+float __cdecl XAnimGetNotetrackTimeFromParts(XAnimParts *animParts,scr_string_t name)
 
 {
   XAnimNotifyInfo *pXVar1;
   int iVar2;
   
-  if (param_1 == (XAnimParts *)0x0) {
+  if (animParts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x21b9,
                        ASSERT_TYPE_ASSERT,"(animParts)","%s");
   }
-  pXVar1 = param_1->notify;
+  pXVar1 = animParts->notify;
   if (pXVar1 != (XAnimNotifyInfo *)0x0) {
     iVar2 = 0;
-    if (param_1->notifyCount != 0) {
+    if (animParts->notifyCount != 0) {
       do {
-        if (pXVar1->name == param_2) {
+        if (pXVar1->name == name) {
           return pXVar1->time;
         }
         iVar2 = iVar2 + 1;
         pXVar1 = pXVar1 + 1;
-      } while (iVar2 < (int)(uint)param_1->notifyCount);
+      } while (iVar2 < (int)(uint)animParts->notifyCount);
     }
   }
   return -1.0;
@@ -15090,7 +15136,7 @@ float __cdecl XAnimGetNotetrackTimeFromParts(XAnimParts *param_1,scr_string_t pa
 
 // 141941340  XAnimGetNotetrackTimeFromPartsCharString  (xanim/xanim.cpp:8652)
 
-float __cdecl XAnimGetNotetrackTimeFromPartsCharString(XAnimParts *param_1,char *param_2)
+float __cdecl XAnimGetNotetrackTimeFromPartsCharString(XAnimParts *animParts,char *notetrackName)
 
 {
   byte bVar1;
@@ -15103,13 +15149,13 @@ float __cdecl XAnimGetNotetrackTimeFromPartsCharString(XAnimParts *param_1,char 
   longlong lVar8;
   XAnimNotifyInfo *pXVar9;
   
-  if (param_1 == (XAnimParts *)0x0) {
+  if (animParts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x21d1,
                        ASSERT_TYPE_ASSERT,"(animParts)","%s");
   }
-  pXVar9 = param_1->notify;
-  if ((pXVar9 == (XAnimNotifyInfo *)0x0) || (iVar7 = 0, param_1->notifyCount == '\0')) {
+  pXVar9 = animParts->notify;
+  if ((pXVar9 == (XAnimNotifyInfo *)0x0) || (iVar7 = 0, animParts->notifyCount == '\0')) {
     return -1.0;
   }
 LAB_1419413bf:
@@ -15119,15 +15165,15 @@ LAB_1419413bf:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (notetrackName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_2;
+  pbVar6 = (byte *)notetrackName;
   lVar8 = 0x7fffffff;
   do {
-    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)param_2];
+    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)notetrackName];
     uVar5 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -15151,7 +15197,7 @@ LAB_141941484:
   } while( true );
   iVar7 = iVar7 + 1;
   pXVar9 = pXVar9 + 1;
-  if ((int)(uint)param_1->notifyCount <= iVar7) {
+  if ((int)(uint)animParts->notifyCount <= iVar7) {
     return -1.0;
   }
   goto LAB_1419413bf;
@@ -15163,23 +15209,23 @@ LAB_141941484:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnimParts * __cdecl XAnimGetParts(XAnim_s *param_1,uint param_2)
+XAnimParts * __cdecl XAnimGetParts(XAnim_s *anims,uint animIndex)
 
 {
   XAnimParts *pXVar1;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x21e7,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x21e8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  pXVar1 = XAnimGetPartsInternal(param_1->entries + param_2);
+  pXVar1 = XAnimGetPartsInternal(anims->entries + animIndex);
   return pXVar1;
 }
 
@@ -15189,15 +15235,15 @@ XAnimParts * __cdecl XAnimGetParts(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimNotetrackExists(XAnim_s *param_1,uint param_2,scr_string_t param_3)
+bool __cdecl XAnimNotetrackExists(XAnim_s *anims,uint animIndex,scr_string_t name)
 
 {
-  XAnimParts *pXVar1;
-  float fVar2;
+  XAnimParts *animParts;
+  float fVar1;
   
-  pXVar1 = XAnimGetParts(param_1,param_2);
-  fVar2 = XAnimGetNotetrackTimeFromParts(pXVar1,param_3);
-  return 0.0 <= fVar2;
+  animParts = XAnimGetParts(anims,animIndex);
+  fVar1 = XAnimGetNotetrackTimeFromParts(animParts,name);
+  return 0.0 <= fVar1;
 }
 
 
@@ -15207,32 +15253,32 @@ bool __cdecl XAnimNotetrackExists(XAnim_s *param_1,uint param_2,scr_string_t par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-bool __cdecl XAnimNotetrackExistsInTree_r(XAnimTree *param_1,ushort param_2,scr_string_t param_3)
+bool __cdecl XAnimNotetrackExistsInTree_r(XAnimTree *tree,ushort infoIndex,scr_string_t name)
 
 {
-  ushort uVar1;
-  bool bVar2;
-  XAnimInfo *pXVar3;
-  XAnim_s *pXVar4;
-  XAnimParts *pXVar5;
-  float fVar6;
+  ushort infoIndex_00;
+  bool bVar1;
+  XAnimInfo *pXVar2;
+  XAnim_s *anims;
+  XAnimParts *animParts;
+  float fVar3;
   
-  if (param_2 != 0) {
-    pXVar3 = XAnimGetAnimInfo(param_2);
-    pXVar4 = XAnimGetSubTreeAnims(param_1,pXVar3->subTreeID);
-    if (pXVar3->animToModel != (XAnimToXModel *)0x0) {
-      pXVar5 = XAnimGetParts(pXVar4,(uint)pXVar3->animIndex);
-      fVar6 = XAnimGetNotetrackTimeFromParts(pXVar5,param_3);
-      return 0.0 <= fVar6;
+  if (infoIndex != 0) {
+    pXVar2 = XAnimGetAnimInfo(infoIndex);
+    anims = XAnimGetSubTreeAnims(tree,pXVar2->subTreeID);
+    if (pXVar2->animToModel != (XAnimToXModel *)0x0) {
+      animParts = XAnimGetParts(anims,(uint)pXVar2->animIndex);
+      fVar3 = XAnimGetNotetrackTimeFromParts(animParts,name);
+      return 0.0 <= fVar3;
     }
-    uVar1 = pXVar3->children;
-    while (uVar1 != 0) {
-      pXVar3 = GetNonRootAnimInfo(uVar1);
-      bVar2 = XAnimNotetrackExistsInTree_r(param_1,uVar1,param_3);
-      if (bVar2) {
+    infoIndex_00 = pXVar2->children;
+    while (infoIndex_00 != 0) {
+      pXVar2 = GetNonRootAnimInfo(infoIndex_00);
+      bVar1 = XAnimNotetrackExistsInTree_r(tree,infoIndex_00,name);
+      if (bVar1) {
         return true;
       }
-      uVar1 = pXVar3->next;
+      infoIndex_00 = pXVar2->next;
     }
   }
   return false;
@@ -15244,18 +15290,18 @@ bool __cdecl XAnimNotetrackExistsInTree_r(XAnimTree *param_1,ushort param_2,scr_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimNotetrackExistsInTree(XAnimTree *param_1,scr_string_t param_2)
+bool __cdecl XAnimNotetrackExistsInTree(XAnimTree *tree,scr_string_t name)
 
 {
   bool bVar1;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x221a,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if ((param_2 != 0) && (param_1->children != 0)) {
-    bVar1 = XAnimNotetrackExistsInTree_r(param_1,param_1->children,param_2);
+  if ((name != 0) && (tree->children != 0)) {
+    bVar1 = XAnimNotetrackExistsInTree_r(tree,tree->children,name);
     return bVar1;
   }
   return false;
@@ -15267,7 +15313,7 @@ bool __cdecl XAnimNotetrackExistsInTree(XAnimTree *param_1,scr_string_t param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl XAnimGetNotetrackTimeFromCharString(XAnim_s *param_1,uint param_2,char *param_3)
+float __cdecl XAnimGetNotetrackTimeFromCharString(XAnim_s *anims,uint animIndex,char *notetrackName)
 
 {
   byte bVar1;
@@ -15281,7 +15327,7 @@ float __cdecl XAnimGetNotetrackTimeFromCharString(XAnim_s *param_1,uint param_2,
   longlong lVar9;
   XAnimNotifyInfo *pXVar10;
   
-  pXVar3 = XAnimGetParts(param_1,param_2);
+  pXVar3 = XAnimGetParts(anims,animIndex);
   if (pXVar3 == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x21d1,
@@ -15302,15 +15348,15 @@ LAB_141941105:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (notetrackName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar7 = (byte *)param_3;
+  pbVar7 = (byte *)notetrackName;
   lVar9 = 0x7fffffff;
   do {
-    bVar1 = pbVar7[(longlong)pcVar4 - (longlong)param_3];
+    bVar1 = pbVar7[(longlong)pcVar4 - (longlong)notetrackName];
     uVar6 = (uint)bVar1;
     bVar2 = *pbVar7;
     pbVar7 = pbVar7 + 1;
@@ -15346,15 +15392,15 @@ LAB_1419411ca:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl XAnimGetNotetrackTime(XAnim_s *param_1,uint param_2,scr_string_t param_3)
+float __cdecl XAnimGetNotetrackTime(XAnim_s *anims,uint animIndex,scr_string_t name)
 
 {
-  XAnimParts *pXVar1;
-  float fVar2;
+  XAnimParts *animParts;
+  float fVar1;
   
-  pXVar1 = XAnimGetParts(param_1,param_2);
-  fVar2 = XAnimGetNotetrackTimeFromParts(pXVar1,param_3);
-  return fVar2;
+  animParts = XAnimGetParts(anims,animIndex);
+  fVar1 = XAnimGetNotetrackTimeFromParts(animParts,name);
+  return fVar1;
 }
 
 
@@ -15369,20 +15415,20 @@ float __cdecl XAnimGetNotetrackTime(XAnim_s *param_1,uint param_2,scr_string_t p
 
 void __cdecl
 XAnimAddNotetrackTimesToScriptArray
-          (scrContext_t *param_1,XAnim_s *param_2,uint param_3,scr_string_t param_4)
+          (scrContext_t *scrContext,XAnim_s *anims,uint animIndex,scr_string_t name)
 
 {
   XAnimParts *pXVar1;
   XAnimNotifyInfo *pXVar2;
   int iVar3;
   
-  pXVar1 = XAnimGetPartsInternal(param_2->entries + param_3);
+  pXVar1 = XAnimGetPartsInternal(anims->entries + animIndex);
   pXVar2 = pXVar1->notify;
   if ((pXVar2 != (XAnimNotifyInfo *)0x0) && (iVar3 = 0, pXVar1->notifyCount != '\0')) {
     do {
-      if (pXVar2->name == param_4) {
-        Scr_AddFloat(param_1,pXVar2->time);
-        Scr_AddArray(param_1);
+      if (pXVar2->name == name) {
+        Scr_AddFloat(scrContext,pXVar2->time);
+        Scr_AddArray(scrContext);
       }
       iVar3 = iVar3 + 1;
       pXVar2 = pXVar2 + 1;
@@ -15412,99 +15458,100 @@ XAnimAddNotetrackTimesToScriptArray
 
 int __cdecl
 XAnimSetCompleteGoalWeight
-          (DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,float param_5,
-          float param_6,float param_7,scr_string_t param_8,uint param_9,int param_10,
-          XAnimCurveID param_11,XModelNameMap *param_12)
+          (DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,float goalWeight,
+          float goalTime,float rate,scr_string_t notifyName,uint notifyType,int bRestart,
+          XAnimCurveID curveID,XModelNameMap *cachedModelNameMap)
 
 {
   uchar *puVar1;
-  XAnimTree *pXVar2;
-  bool bVar3;
-  ushort uVar4;
-  int iVar5;
-  XAnimInfo *pXVar6;
-  XAnim_s *pXVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
+  XAnimTree *tree;
+  bool bVar2;
+  ushort infoIndex;
+  int iVar3;
+  XAnimInfo *animInfo;
+  XAnim_s *anims;
+  float goalWeight_00;
+  undefined1 auVar4 [64];
   
   Profile_Begin(0x1c8);
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x225f,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  auVar9 = ZEXT464((uint)param_5);
-  if ((param_8 != 0) && (param_5 == 0.0)) {
+  auVar4 = ZEXT464((uint)goalWeight);
+  if ((notifyName != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2260,
                        ASSERT_TYPE_ASSERT,
                        "((notifyName == ( static_cast< scr_string_t >( 0 ) )) || goalWeight)","%s");
   }
-  if ((param_9 != 0) && (param_5 == 0.0)) {
+  if ((notifyType != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2261,
                        ASSERT_TYPE_ASSERT,"(!notifyType || goalWeight)","%s");
   }
-  if (param_5 < 0.001) {
-    if ((param_8 == 0) && (param_9 == 0)) {
-      auVar9 = ZEXT864(0);
+  if (goalWeight < 0.001) {
+    if ((notifyName == 0) && (notifyType == 0)) {
+      auVar4 = ZEXT864(0);
     }
     else {
-      auVar9 = ZEXT1664(SUB6416(ZEXT464(0x3a83126f),0));
+      auVar4 = ZEXT1664(SUB6416(ZEXT464(0x3a83126f),0));
     }
   }
-  pXVar2 = param_1->tree;
-  if (pXVar2 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2267,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(pXVar2,param_2,param_3,param_4);
-  if (0x29 < param_11) {
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x226b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                        "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
   }
-  uVar4 = XAnimGetInfoIndex(pXVar2,param_2,param_3,param_4);
-  fVar8 = auVar9._0_4_;
-  if (uVar4 == 0) {
-    uVar4 = XAnimAllocInfoIndex(param_1,param_2,param_3,param_4,0,param_12);
-    pXVar6 = XAnimGetAnimInfo(uVar4);
-    (pXVar6->state).currentAnimTime = 0.0;
-    (pXVar6->state).oldTime = 0.0;
-    (pXVar6->state).cycleCount = 0;
-    (pXVar6->state).oldCycleCount = 0;
-    (pXVar6->state).goalTime = 0.0;
-    (pXVar6->state).goalWeight = 0.0;
-    (pXVar6->state).weight = 0.0;
-    (pXVar6->state).rate = 0.0;
-    (pXVar6->state).goalDuration = 0.0;
-    (pXVar6->state).startWeight = 0.0;
-    (pXVar6->state).curveID = DEFAULT;
-    (pXVar6->state).flags = '\0';
-    *(undefined2 *)&(pXVar6->state).field_0x26 = 0;
-    pXVar6->notifyName = 0;
-    pXVar6->notifyType = 0;
-    pXVar6->notifyChild = 0;
-    pXVar6->notifyIndex = -1;
-    pXVar6->subTreeID = param_3;
-    pXVar7 = XAnimGetSubTreeAnims(pXVar2,param_3);
-    bVar3 = XAnimIsCustomNode(pXVar7,pXVar6);
-    fVar8 = auVar9._0_4_;
-    if (bVar3) {
-      puVar1 = &(pXVar6->state).flags;
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  goalWeight_00 = auVar4._0_4_;
+  if (infoIndex == 0) {
+    infoIndex = XAnimAllocInfoIndex(obj,graftAnimIndex,subTreeID,animIndex,0,cachedModelNameMap);
+    animInfo = XAnimGetAnimInfo(infoIndex);
+    (animInfo->state).currentAnimTime = 0.0;
+    (animInfo->state).oldTime = 0.0;
+    (animInfo->state).cycleCount = 0;
+    (animInfo->state).oldCycleCount = 0;
+    (animInfo->state).goalTime = 0.0;
+    (animInfo->state).goalWeight = 0.0;
+    (animInfo->state).weight = 0.0;
+    (animInfo->state).rate = 0.0;
+    (animInfo->state).goalDuration = 0.0;
+    (animInfo->state).startWeight = 0.0;
+    (animInfo->state).curveID = DEFAULT;
+    (animInfo->state).flags = '\0';
+    *(undefined2 *)&(animInfo->state).field_0x26 = 0;
+    animInfo->notifyName = 0;
+    animInfo->notifyType = 0;
+    animInfo->notifyChild = 0;
+    animInfo->notifyIndex = -1;
+    animInfo->subTreeID = subTreeID;
+    anims = XAnimGetSubTreeAnims(tree,subTreeID);
+    bVar2 = XAnimIsCustomNode(anims,animInfo);
+    goalWeight_00 = auVar4._0_4_;
+    if (bVar2) {
+      puVar1 = &(animInfo->state).flags;
       *puVar1 = *puVar1 | 8;
     }
   }
-  else if (param_10 != 0) {
-    uVar4 = XAnimRestart(pXVar2,param_2,uVar4,param_6);
-    fVar8 = auVar9._0_4_;
+  else if (bRestart != 0) {
+    infoIndex = XAnimRestart(tree,graftAnimIndex,infoIndex,goalTime);
+    goalWeight_00 = auVar4._0_4_;
   }
-  iVar5 = XAnimSetCompleteGoalWeightNode
-                    (param_1,pXVar2,uVar4,fVar8,param_6,param_7,param_8,param_9,param_11,param_12);
+  iVar3 = XAnimSetCompleteGoalWeightNode
+                    (obj,tree,infoIndex,goalWeight_00,goalTime,rate,notifyName,notifyType,curveID,
+                     cachedModelNameMap);
   Profile_EndInternal((double *)0x0);
-  return iVar5;
+  return iVar3;
 }
 
 
@@ -15534,108 +15581,109 @@ XAnimSetCompleteGoalWeight
 
 int __cdecl
 XAnimSetCompleteGoalWeightRel
-          (DObj *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,uint param_5,float param_6
-          ,float param_7,float param_8,scr_string_t param_9,uint param_10,int param_11,
-          XAnimCurveID param_12,XModelNameMap *param_13)
+          (DObj *obj,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,uint rootIndex,
+          float goalWeight,float goalTime,float rate,scr_string_t notifyName,uint notifyType,
+          int bRestart,XAnimCurveID curveID,XModelNameMap *cachedModelNameMap)
 
 {
   uchar *puVar1;
-  XAnimTree *pXVar2;
-  bool bVar3;
-  ushort uVar4;
-  int iVar5;
-  XAnim_s *pXVar6;
-  XAnimInfo *pXVar7;
-  uint uVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
+  XAnimTree *tree;
+  bool bVar2;
+  ushort uVar3;
+  int iVar4;
+  XAnim_s *anims;
+  XAnimInfo *pXVar5;
+  uint uVar6;
+  float goalWeight_00;
+  undefined1 auVar7 [64];
+  float fVar8;
   
   Profile_Begin(0x1c8);
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2289,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  auVar10 = ZEXT464((uint)param_6);
-  fVar11 = 0.0;
-  if ((param_9 != 0) && (param_6 == 0.0)) {
+  auVar7 = ZEXT464((uint)goalWeight);
+  fVar8 = 0.0;
+  if ((notifyName != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x228a,
                        ASSERT_TYPE_ASSERT,
                        "((notifyName == ( static_cast< scr_string_t >( 0 ) )) || goalWeight)","%s");
   }
-  if ((param_10 != 0) && (param_6 == 0.0)) {
+  if ((notifyType != 0) && (goalWeight == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x228b,
                        ASSERT_TYPE_ASSERT,"(!notifyType || goalWeight)","%s");
   }
-  if (param_6 < 0.001) {
-    if ((param_9 == 0) && (param_10 == 0)) {
-      auVar10 = ZEXT864(0);
+  if (goalWeight < 0.001) {
+    if ((notifyName == 0) && (notifyType == 0)) {
+      auVar7 = ZEXT864(0);
     }
     else {
-      auVar10 = ZEXT1664(SUB6416(ZEXT464(0x3a83126f),0));
+      auVar7 = ZEXT1664(SUB6416(ZEXT464(0x3a83126f),0));
     }
   }
-  pXVar2 = param_1->tree;
-  if (pXVar2 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2291,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  XAnimAssertGraftAnimIndex(pXVar2,param_2,param_3,param_4);
-  if (0x29 < param_12) {
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2295,
                        ASSERT_TYPE_ASSERT,"(unsigned)( curveID ) < (unsigned)( XAnimCurveID::MAX )",
                        "curveID doesn\'t index XAnimCurveID::MAX\n\t%i not in [0, %i)");
   }
-  uVar4 = XAnimGetInfoIndex(pXVar2,param_2,param_3,param_4);
-  fVar9 = auVar10._0_4_;
-  if (uVar4 == 0) {
-    uVar4 = XAnimAllocInfoIndex(param_1,param_2,param_3,param_4,0,param_13);
-    pXVar7 = XAnimGetAnimInfo(uVar4);
-    (pXVar7->state).currentAnimTime = 0.0;
-    (pXVar7->state).oldTime = 0.0;
-    (pXVar7->state).cycleCount = 0;
-    (pXVar7->state).oldCycleCount = 0;
-    (pXVar7->state).goalTime = 0.0;
-    (pXVar7->state).goalWeight = 0.0;
-    (pXVar7->state).weight = 0.0;
-    (pXVar7->state).rate = 0.0;
-    (pXVar7->state).goalDuration = 0.0;
-    (pXVar7->state).startWeight = 0.0;
-    (pXVar7->state).curveID = DEFAULT;
-    (pXVar7->state).flags = '\0';
-    *(undefined2 *)&(pXVar7->state).field_0x26 = 0;
-    pXVar7->notifyName = 0;
-    pXVar7->notifyType = 0;
-    pXVar7->notifyChild = 0;
-    pXVar7->notifyIndex = -1;
-    pXVar7->subTreeID = param_3;
-    pXVar6 = XAnimGetSubTreeAnims(pXVar2,param_3);
-    bVar3 = XAnimIsCustomNode(pXVar6,pXVar7);
-    fVar9 = auVar10._0_4_;
-    if (bVar3) {
-      puVar1 = &(pXVar7->state).flags;
+  uVar3 = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  goalWeight_00 = auVar7._0_4_;
+  if (uVar3 == 0) {
+    uVar3 = XAnimAllocInfoIndex(obj,graftAnimIndex,subTreeID,animIndex,0,cachedModelNameMap);
+    pXVar5 = XAnimGetAnimInfo(uVar3);
+    (pXVar5->state).currentAnimTime = 0.0;
+    (pXVar5->state).oldTime = 0.0;
+    (pXVar5->state).cycleCount = 0;
+    (pXVar5->state).oldCycleCount = 0;
+    (pXVar5->state).goalTime = 0.0;
+    (pXVar5->state).goalWeight = 0.0;
+    (pXVar5->state).weight = 0.0;
+    (pXVar5->state).rate = 0.0;
+    (pXVar5->state).goalDuration = 0.0;
+    (pXVar5->state).startWeight = 0.0;
+    (pXVar5->state).curveID = DEFAULT;
+    (pXVar5->state).flags = '\0';
+    *(undefined2 *)&(pXVar5->state).field_0x26 = 0;
+    pXVar5->notifyName = 0;
+    pXVar5->notifyType = 0;
+    pXVar5->notifyChild = 0;
+    pXVar5->notifyIndex = -1;
+    pXVar5->subTreeID = subTreeID;
+    anims = XAnimGetSubTreeAnims(tree,subTreeID);
+    bVar2 = XAnimIsCustomNode(anims,pXVar5);
+    goalWeight_00 = auVar7._0_4_;
+    if (bVar2) {
+      puVar1 = &(pXVar5->state).flags;
       *puVar1 = *puVar1 | 8;
     }
   }
-  else if (param_11 != 0) {
-    uVar4 = XAnimRestart(pXVar2,param_2,uVar4,param_7);
-    fVar9 = auVar10._0_4_;
+  else if (bRestart != 0) {
+    uVar3 = XAnimRestart(tree,graftAnimIndex,uVar3,goalTime);
+    goalWeight_00 = auVar7._0_4_;
   }
-  iVar5 = XAnimSetGoalWeightNode
-                    (param_1,pXVar2,uVar4,fVar9,param_7,param_8,param_9,param_10,param_12,param_13);
-  pXVar7 = XAnimGetAnimInfo(uVar4);
-  uVar4 = pXVar7->parent;
-  if (uVar4 != 0) {
-    auVar10 = ZEXT464(0x3f800000);
+  iVar4 = XAnimSetGoalWeightNode
+                    (obj,tree,uVar3,goalWeight_00,goalTime,rate,notifyName,notifyType,curveID,
+                     cachedModelNameMap);
+  pXVar5 = XAnimGetAnimInfo(uVar3);
+  uVar3 = pXVar5->parent;
+  if (uVar3 != 0) {
+    auVar7 = ZEXT464(0x3f800000);
     do {
-      if ((short)uVar4 < 0) {
-        uVar8 = (uVar4 & 0xffff7fff) << 5;
-        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar8) {
+      if ((short)uVar3 < 0) {
+        uVar6 = (uVar3 & 0xffff7fff) << 5;
+        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                              ASSERT_TYPE_ASSERT,
@@ -15643,10 +15691,10 @@ XAnimSetCompleteGoalWeightRel
                              "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                             );
         }
-        pXVar7 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar8);
+        pXVar5 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar6);
       }
       else {
-        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar4) {
+        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                              ASSERT_TYPE_ASSERT,
@@ -15655,57 +15703,58 @@ XAnimSetCompleteGoalWeightRel
                              "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                             );
         }
-        pXVar7 = g_xanimMemoryGlobals.infoPool + uVar4;
+        pXVar5 = g_xanimMemoryGlobals.infoPool + uVar3;
       }
-      if (pXVar7->animIndex == param_5) break;
-      if (fVar11 == (pXVar7->state).goalWeight) {
+      if (pXVar5->animIndex == rootIndex) break;
+      if (fVar8 == (pXVar5->state).goalWeight) {
         XAnimSetGoalWeightNode
-                  (param_1,pXVar2,uVar4,auVar10._0_4_,param_7,auVar10._0_4_,0,0,param_12,param_13);
+                  (obj,tree,uVar3,auVar7._0_4_,goalTime,auVar7._0_4_,0,0,curveID,cachedModelNameMap)
+        ;
       }
-      pXVar7 = XAnimGetAnimInfo(uVar4);
-      uVar4 = pXVar7->parent;
-    } while (uVar4 != 0);
+      pXVar5 = XAnimGetAnimInfo(uVar3);
+      uVar3 = pXVar5->parent;
+    } while (uVar3 != 0);
   }
   Profile_EndInternal((double *)0x0);
-  return iVar5;
+  return iVar4;
 }
 
 
 // 141939640  XAnimCloneXAnimToXModel  (xanim/xanim.cpp:8876)
 
-XAnimToXModel * __cdecl XAnimCloneXAnimToXModel(XAnimToXModel *param_1)
+XAnimToXModel * __cdecl XAnimCloneXAnimToXModel(XAnimToXModel *fromAnimToModel)
 
 {
-  ulong64 _Size;
+  ulong64 numBytes;
   XAnimToXModel *_Dst;
   
-  if (param_1 == (XAnimToXModel *)0x0) {
+  if (fromAnimToModel == (XAnimToXModel *)0x0) {
     return (XAnimToXModel *)0x0;
   }
-  _Size = ((ulonglong)param_1->blendShapeWeightCount + (ulonglong)param_1->boneCount) * 2 + 0x24;
-  _Dst = MT_Alloc(_Size,0xb);
+  numBytes = ((ulonglong)fromAnimToModel->blendShapeWeightCount +
+             (ulonglong)fromAnimToModel->boneCount) * 2 + 0x24;
+  _Dst = MT_Alloc(numBytes,0xb);
   if (_Dst == (XAnimToXModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x22bb,
                        ASSERT_TYPE_ASSERT,"(toAnimToModel)","%s");
   }
-  memcpy(_Dst,param_1,_Size);
+  memcpy(_Dst,fromAnimToModel,numBytes);
   return _Dst;
 }
 
 
 // 14193DFF0  XAnimFreeXAnimToXModel  (xanim/xanim.cpp:8898)
 
-void __cdecl XAnimFreeXAnimToXModel(XAnimToXModel **param_1)
+void __cdecl XAnimFreeXAnimToXModel(XAnimToXModel **animToModel)
 
 {
-  XAnimToXModel *pXVar1;
+  XAnimToXModel *p;
   
-  pXVar1 = *param_1;
-  if (pXVar1 != (XAnimToXModel *)0x0) {
-    MT_Free(pXVar1,((ulonglong)pXVar1->blendShapeWeightCount + (ulonglong)pXVar1->boneCount) * 2 +
-                   0x24);
-    *param_1 = (XAnimToXModel *)0x0;
+  p = *animToModel;
+  if (p != (XAnimToXModel *)0x0) {
+    MT_Free(p,((ulonglong)p->blendShapeWeightCount + (ulonglong)p->boneCount) * 2 + 0x24);
+    *animToModel = (XAnimToXModel *)0x0;
   }
   return;
 }
@@ -15717,59 +15766,59 @@ void __cdecl XAnimFreeXAnimToXModel(XAnimToXModel **param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-void __cdecl XAnimCloneAnimInfo(XAnimInfo *param_1,XAnimInfo *param_2)
+void __cdecl XAnimCloneAnimInfo(XAnimInfo *from,XAnimInfo *to)
 
 {
-  scr_string_t sVar1;
-  float fVar2;
+  scr_string_t stringValue;
+  float fVar1;
+  ushort uVar2;
   ushort uVar3;
-  ushort uVar4;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  XAnimCurveID XVar10;
-  uchar uVar11;
-  undefined2 uVar12;
+  XAnimCurveID XVar9;
+  uchar uVar10;
+  undefined2 uVar11;
   
-  if (param_2->animIndex != param_1->animIndex) {
+  if (to->animIndex != from->animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x22d5,
                        ASSERT_TYPE_ASSERT,"(to->animIndex == from->animIndex)","%s");
   }
-  fVar2 = (param_1->state).oldTime;
-  uVar3 = (param_1->state).cycleCount;
-  uVar4 = (param_1->state).oldCycleCount;
-  fVar5 = (param_1->state).goalTime;
-  fVar6 = (param_1->state).goalWeight;
-  fVar7 = (param_1->state).weight;
-  fVar8 = (param_1->state).rate;
-  fVar9 = (param_1->state).goalDuration;
-  (param_2->state).currentAnimTime = (param_1->state).currentAnimTime;
-  (param_2->state).oldTime = fVar2;
-  (param_2->state).cycleCount = uVar3;
-  (param_2->state).oldCycleCount = uVar4;
-  (param_2->state).goalTime = fVar5;
-  (param_2->state).goalWeight = fVar6;
-  (param_2->state).weight = fVar7;
-  (param_2->state).rate = fVar8;
-  (param_2->state).goalDuration = fVar9;
-  XVar10 = (param_1->state).curveID;
-  uVar11 = (param_1->state).flags;
-  uVar12 = *(undefined2 *)&(param_1->state).field_0x26;
-  (param_2->state).startWeight = (param_1->state).startWeight;
-  (param_2->state).curveID = XVar10;
-  (param_2->state).flags = uVar11;
-  *(undefined2 *)&(param_2->state).field_0x26 = uVar12;
-  param_2->notifyChild = param_1->notifyChild;
-  param_2->notifyIndex = param_1->notifyIndex;
-  sVar1 = param_1->notifyName;
-  param_2->notifyName = sVar1;
-  param_2->notifyType = param_1->notifyType;
-  param_2->subTreeID = param_1->subTreeID;
-  if (sVar1 != 0) {
-    SL_AddRefToString(sVar1);
+  fVar1 = (from->state).oldTime;
+  uVar2 = (from->state).cycleCount;
+  uVar3 = (from->state).oldCycleCount;
+  fVar4 = (from->state).goalTime;
+  fVar5 = (from->state).goalWeight;
+  fVar6 = (from->state).weight;
+  fVar7 = (from->state).rate;
+  fVar8 = (from->state).goalDuration;
+  (to->state).currentAnimTime = (from->state).currentAnimTime;
+  (to->state).oldTime = fVar1;
+  (to->state).cycleCount = uVar2;
+  (to->state).oldCycleCount = uVar3;
+  (to->state).goalTime = fVar4;
+  (to->state).goalWeight = fVar5;
+  (to->state).weight = fVar6;
+  (to->state).rate = fVar7;
+  (to->state).goalDuration = fVar8;
+  XVar9 = (from->state).curveID;
+  uVar10 = (from->state).flags;
+  uVar11 = *(undefined2 *)&(from->state).field_0x26;
+  (to->state).startWeight = (from->state).startWeight;
+  (to->state).curveID = XVar9;
+  (to->state).flags = uVar10;
+  *(undefined2 *)&(to->state).field_0x26 = uVar11;
+  to->notifyChild = from->notifyChild;
+  to->notifyIndex = from->notifyIndex;
+  stringValue = from->notifyName;
+  to->notifyName = stringValue;
+  to->notifyType = from->notifyType;
+  to->subTreeID = from->subTreeID;
+  if (stringValue != 0) {
+    SL_AddRefToString(stringValue);
   }
   return;
 }
@@ -15786,60 +15835,61 @@ void __cdecl XAnimCloneAnimInfo(XAnimInfo *param_1,XAnimInfo *param_2)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimCloneAnimTree_r(XAnimTree *param_1,XAnimTree *param_2,ushort param_3,ushort param_4)
+XAnimCloneAnimTree_r(XAnimTree *from,XAnimTree *to,ushort fromInfoIndex,ushort toInfoParentIndex)
 
 {
-  ushort uVar1;
-  ushort uVar2;
-  XAnimInfo *pXVar3;
-  XAnimToXModel *pXVar4;
-  XAnimInfo *pXVar5;
-  uint uVar6;
+  ushort fromInfoIndex_00;
+  ushort infoIndex;
+  XAnimInfo *pXVar1;
+  XAnimToXModel *animToModel;
+  XAnimInfo *to_00;
+  uint uVar2;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (from == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x22ea,
                        ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (from->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x22eb,
                        ASSERT_TYPE_ASSERT,"(from->anims)","%s");
   }
-  if (param_1->anims->size == 0) {
+  if (from->anims->size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x22ec,
                        ASSERT_TYPE_ASSERT,"(from->anims->size)","%s");
   }
-  if (param_2 == (XAnimTree *)0x0) {
+  if (to == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x22ed,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  if (param_2->anims != param_1->anims) {
+  if (to->anims != from->anims) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x22ee,
                        ASSERT_TYPE_ASSERT,"(to->anims == from->anims)","%s");
   }
-  pXVar3 = GetNonRootAnimInfo(param_3);
-  if (pXVar3->inuse == false) {
+  pXVar1 = GetNonRootAnimInfo(fromInfoIndex);
+  if (pXVar1->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x22f2,
                        ASSERT_TYPE_ASSERT,"(fromInfo->inuse)","%s");
   }
-  pXVar4 = XAnimCloneXAnimToXModel(pXVar3->animToModel);
-  uVar2 = XAnimAllocInfoWithParent
-                    (param_2,pXVar3->subTreeID,pXVar4,(uint)pXVar3->animIndex,param_4,1);
-  pXVar5 = XAnimGetAnimInfo(uVar2);
-  XAnimCloneAnimInfo(pXVar3,pXVar5);
-  uVar1 = pXVar3->children;
+  animToModel = XAnimCloneXAnimToXModel(pXVar1->animToModel);
+  infoIndex = XAnimAllocInfoWithParent
+                        (to,pXVar1->subTreeID,animToModel,(uint)pXVar1->animIndex,toInfoParentIndex,
+                         1);
+  to_00 = XAnimGetAnimInfo(infoIndex);
+  XAnimCloneAnimInfo(pXVar1,to_00);
+  fromInfoIndex_00 = pXVar1->children;
   do {
-    if (uVar1 == 0) {
+    if (fromInfoIndex_00 == 0) {
       return;
     }
-    if ((short)uVar1 < 0) {
-      uVar6 = (uVar1 & 0xffff7fff) << 5;
-      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar6) {
+    if ((short)fromInfoIndex_00 < 0) {
+      uVar2 = (fromInfoIndex_00 & 0xffff7fff) << 5;
+      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                            ASSERT_TYPE_ASSERT,
@@ -15847,10 +15897,10 @@ XAnimCloneAnimTree_r(XAnimTree *param_1,XAnimTree *param_2,ushort param_3,ushort
                            "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                           );
       }
-      pXVar3 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar6);
+      pXVar1 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar2);
     }
     else {
-      if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar1) {
+      if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)fromInfoIndex_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                            ASSERT_TYPE_ASSERT,
@@ -15859,10 +15909,10 @@ XAnimCloneAnimTree_r(XAnimTree *param_1,XAnimTree *param_2,ushort param_3,ushort
                            "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                           );
       }
-      pXVar3 = g_xanimMemoryGlobals.infoPool + uVar1;
+      pXVar1 = g_xanimMemoryGlobals.infoPool + fromInfoIndex_00;
     }
-    XAnimCloneAnimTree_r(param_1,param_2,uVar1,uVar2);
-    uVar1 = pXVar3->next;
+    XAnimCloneAnimTree_r(from,to,fromInfoIndex_00,infoIndex);
+    fromInfoIndex_00 = pXVar1->next;
   } while( true );
 }
 
@@ -15884,7 +15934,7 @@ XAnimCloneAnimTree_r(XAnimTree *param_1,XAnimTree *param_2,ushort param_3,ushort
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimCloneAnimTree(XAnimTree *param_1,XAnimTree *param_2)
+void __cdecl XAnimCloneAnimTree(XAnimTree *from,XAnimTree *to)
 
 {
   short sVar1;
@@ -15892,52 +15942,52 @@ void __cdecl XAnimCloneAnimTree(XAnimTree *param_1,XAnimTree *param_2)
   short sVar3;
   
   Profile_Begin(0x19d);
-  if (param_1 == (XAnimTree *)0x0) {
+  if (from == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2308,
                        ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (from->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2309,
                        ASSERT_TYPE_ASSERT,"(from->anims)","%s");
   }
-  if (param_1->anims->size == 0) {
+  if (from->anims->size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x230a,
                        ASSERT_TYPE_ASSERT,"(from->anims->size)","%s");
   }
-  if (param_2 == (XAnimTree *)0x0) {
+  if (to == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x230b,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  if (param_2->anims != param_1->anims) {
+  if (to->anims != from->anims) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x230c,
                        ASSERT_TYPE_ASSERT,"(to->anims == from->anims)","%s");
   }
-  param_2->clientNotifyEnabled = param_1->clientNotifyEnabled;
-  sVar1 = (param_1->lodState).goalLod;
-  sVar2 = (param_1->lodState).blendTimeLeft;
-  sVar3 = (param_1->lodState).calcLod;
-  (param_2->lodState).lod = (param_1->lodState).lod;
-  (param_2->lodState).goalLod = sVar1;
-  (param_2->lodState).blendTimeLeft = sVar2;
-  (param_2->lodState).calcLod = sVar3;
-  (param_2->lodState).distance = (param_1->lodState).distance;
-  if (param_2->children != 0) {
-    XAnimFreeInfo(param_2,param_2->children,(DObj *)0x0);
-    if (param_2->children != 0) {
+  to->clientNotifyEnabled = from->clientNotifyEnabled;
+  sVar1 = (from->lodState).goalLod;
+  sVar2 = (from->lodState).blendTimeLeft;
+  sVar3 = (from->lodState).calcLod;
+  (to->lodState).lod = (from->lodState).lod;
+  (to->lodState).goalLod = sVar1;
+  (to->lodState).blendTimeLeft = sVar2;
+  (to->lodState).calcLod = sVar3;
+  (to->lodState).distance = (from->lodState).distance;
+  if (to->children != 0) {
+    XAnimFreeInfo(to,to->children,(DObj *)0x0);
+    if (to->children != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2315,
                          ASSERT_TYPE_ASSERT,"(!to->children)","%s");
     }
   }
-  if (param_1->children != 0) {
-    XAnimCloneAnimTree_r(param_1,param_2,param_1->children,0);
+  if (from->children != 0) {
+    XAnimCloneAnimTree_r(from,to,from->children,0);
   }
-  XAnimCloneParameterValues(param_1,param_2);
+  XAnimCloneParameterValues(from,to);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -15955,7 +16005,8 @@ void __cdecl XAnimCloneAnimTree(XAnimTree *param_1,XAnimTree *param_2)
 
 void __cdecl
 XAnimCloneClientAnimTree_r
-          (XAnimTree *param_1,XAnimTree *param_2,ushort param_3,ushort param_4,short param_5)
+          (XAnimTree *from,XAnimTree *to,ushort fromInfoIndex,ushort toInfoParentIndex,
+          short noteType)
 
 {
   ushort uVar1;
@@ -15969,98 +16020,99 @@ XAnimCloneClientAnimTree_r
   XAnimCurveID XVar9;
   uchar uVar10;
   undefined2 uVar11;
-  ushort uVar12;
-  XAnimInfo *pXVar13;
-  XAnimToXModel *pXVar14;
-  XAnimInfo *pXVar15;
-  uint uVar16;
+  ushort infoIndex;
+  XAnimInfo *pXVar12;
+  XAnimToXModel *animToModel;
+  XAnimInfo *toInfo;
+  uint uVar13;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (from == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2335,
                        ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (from->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2336,
                        ASSERT_TYPE_ASSERT,"(from->anims)","%s");
   }
-  if (param_1->anims->size == 0) {
+  if (from->anims->size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2337,
                        ASSERT_TYPE_ASSERT,"(from->anims->size)","%s");
   }
-  if (param_2 == (XAnimTree *)0x0) {
+  if (to == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2338,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  if (param_2->anims != param_1->anims) {
+  if (to->anims != from->anims) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2339,
                        ASSERT_TYPE_ASSERT,"(to->anims == from->anims)","%s");
   }
-  pXVar13 = GetNonRootAnimInfo(param_3);
-  if (pXVar13->inuse == false) {
+  pXVar12 = GetNonRootAnimInfo(fromInfoIndex);
+  if (pXVar12->inuse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x233d,
                        ASSERT_TYPE_ASSERT,"(fromInfo->inuse)","%s");
   }
-  pXVar14 = XAnimCloneXAnimToXModel(pXVar13->animToModel);
-  uVar12 = XAnimAllocInfoWithParent
-                     (param_2,pXVar13->subTreeID,pXVar14,(uint)pXVar13->animIndex,param_4,1);
-  pXVar15 = XAnimGetAnimInfo(uVar12);
-  if ((param_1->owner == SERVER) && (pXVar13->notifyType != 0)) {
+  animToModel = XAnimCloneXAnimToXModel(pXVar12->animToModel);
+  infoIndex = XAnimAllocInfoWithParent
+                        (to,pXVar12->subTreeID,animToModel,(uint)pXVar12->animIndex,
+                         toInfoParentIndex,1);
+  toInfo = XAnimGetAnimInfo(infoIndex);
+  if ((from->owner == SERVER) && (pXVar12->notifyType != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2349,
                        ASSERT_TYPE_ASSERT,"( ( !fromInfo->notifyType ) )",
                        "( fromInfo->notifyType ) = %i");
   }
-  if (pXVar15->animIndex != pXVar13->animIndex) {
+  if (toInfo->animIndex != pXVar12->animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2322,
                        ASSERT_TYPE_ASSERT,"(to->animIndex == from->animIndex)","%s");
   }
-  fVar2 = (pXVar13->state).oldTime;
-  uVar1 = (pXVar13->state).cycleCount;
-  uVar3 = (pXVar13->state).oldCycleCount;
-  fVar4 = (pXVar13->state).goalTime;
-  fVar5 = (pXVar13->state).goalWeight;
-  fVar6 = (pXVar13->state).weight;
-  fVar7 = (pXVar13->state).rate;
-  fVar8 = (pXVar13->state).goalDuration;
-  (pXVar15->state).currentAnimTime = (pXVar13->state).currentAnimTime;
-  (pXVar15->state).oldTime = fVar2;
-  (pXVar15->state).cycleCount = uVar1;
-  (pXVar15->state).oldCycleCount = uVar3;
-  (pXVar15->state).goalTime = fVar4;
-  (pXVar15->state).goalWeight = fVar5;
-  (pXVar15->state).weight = fVar6;
-  (pXVar15->state).rate = fVar7;
-  (pXVar15->state).goalDuration = fVar8;
-  XVar9 = (pXVar13->state).curveID;
-  uVar10 = (pXVar13->state).flags;
-  uVar11 = *(undefined2 *)&(pXVar13->state).field_0x26;
-  (pXVar15->state).startWeight = (pXVar13->state).startWeight;
-  (pXVar15->state).curveID = XVar9;
-  (pXVar15->state).flags = uVar10;
-  *(undefined2 *)&(pXVar15->state).field_0x26 = uVar11;
-  pXVar15->notifyType = param_5;
-  pXVar15->notifyChild = 0;
-  pXVar15->notifyIndex = -1;
-  pXVar15->notifyName = 0;
-  pXVar15->subTreeID = pXVar13->subTreeID;
-  if (param_1->owner == CLIENT) {
-    XAnimCloneCustomNodeData(pXVar13,pXVar15,param_1,param_2);
+  fVar2 = (pXVar12->state).oldTime;
+  uVar1 = (pXVar12->state).cycleCount;
+  uVar3 = (pXVar12->state).oldCycleCount;
+  fVar4 = (pXVar12->state).goalTime;
+  fVar5 = (pXVar12->state).goalWeight;
+  fVar6 = (pXVar12->state).weight;
+  fVar7 = (pXVar12->state).rate;
+  fVar8 = (pXVar12->state).goalDuration;
+  (toInfo->state).currentAnimTime = (pXVar12->state).currentAnimTime;
+  (toInfo->state).oldTime = fVar2;
+  (toInfo->state).cycleCount = uVar1;
+  (toInfo->state).oldCycleCount = uVar3;
+  (toInfo->state).goalTime = fVar4;
+  (toInfo->state).goalWeight = fVar5;
+  (toInfo->state).weight = fVar6;
+  (toInfo->state).rate = fVar7;
+  (toInfo->state).goalDuration = fVar8;
+  XVar9 = (pXVar12->state).curveID;
+  uVar10 = (pXVar12->state).flags;
+  uVar11 = *(undefined2 *)&(pXVar12->state).field_0x26;
+  (toInfo->state).startWeight = (pXVar12->state).startWeight;
+  (toInfo->state).curveID = XVar9;
+  (toInfo->state).flags = uVar10;
+  *(undefined2 *)&(toInfo->state).field_0x26 = uVar11;
+  toInfo->notifyType = noteType;
+  toInfo->notifyChild = 0;
+  toInfo->notifyIndex = -1;
+  toInfo->notifyName = 0;
+  toInfo->subTreeID = pXVar12->subTreeID;
+  if (from->owner == CLIENT) {
+    XAnimCloneCustomNodeData(pXVar12,toInfo,from,to);
   }
-  uVar1 = pXVar13->children;
+  uVar1 = pXVar12->children;
   do {
     if (uVar1 == 0) {
       return;
     }
     if ((short)uVar1 < 0) {
-      uVar16 = (uVar1 & 0xffff7fff) << 5;
-      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar16) {
+      uVar13 = (uVar1 & 0xffff7fff) << 5;
+      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                            ASSERT_TYPE_ASSERT,
@@ -16068,7 +16120,7 @@ XAnimCloneClientAnimTree_r
                            "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                           );
       }
-      pXVar13 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar16);
+      pXVar12 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar13);
     }
     else {
       if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar1) {
@@ -16080,10 +16132,10 @@ XAnimCloneClientAnimTree_r
                            "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                           );
       }
-      pXVar13 = g_xanimMemoryGlobals.infoPool + uVar1;
+      pXVar12 = g_xanimMemoryGlobals.infoPool + uVar1;
     }
-    XAnimCloneClientAnimTree_r(param_1,param_2,uVar1,uVar12,param_5);
-    uVar1 = pXVar13->next;
+    XAnimCloneClientAnimTree_r(from,to,uVar1,infoIndex,noteType);
+    uVar1 = pXVar12->next;
   } while( true );
 }
 
@@ -16093,67 +16145,66 @@ XAnimCloneClientAnimTree_r
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimCloneClientAnimTree(XAnimTree *param_1,XAnimTree *param_2,short param_3)
+void __cdecl XAnimCloneClientAnimTree(XAnimTree *from,XAnimTree *to,short noteType)
 
 {
   Profile_Begin(0x19d);
-  if (param_1 == (XAnimTree *)0x0) {
+  if (from == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x235f,
                        ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (from->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2360,
                        ASSERT_TYPE_ASSERT,"(from->anims)","%s");
   }
-  if (param_1->anims->size == 0) {
+  if (from->anims->size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2361,
                        ASSERT_TYPE_ASSERT,"(from->anims->size)","%s");
   }
-  if (param_2 == (XAnimTree *)0x0) {
+  if (to == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2362,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  if (param_2->anims != param_1->anims) {
+  if (to->anims != from->anims) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2363,
                        ASSERT_TYPE_ASSERT,"(to->anims == from->anims)","%s");
   }
-  if (param_2->children != 0) {
+  if (to->children != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2364,
                        ASSERT_TYPE_ASSERT,"(!to->children)","%s");
   }
-  param_2->clientNotifyEnabled = param_1->clientNotifyEnabled;
-  if (param_1->children != 0) {
-    XAnimCloneClientAnimTree_r(param_1,param_2,param_1->children,0,param_3);
+  to->clientNotifyEnabled = from->clientNotifyEnabled;
+  if (from->children != 0) {
+    XAnimCloneClientAnimTree_r(from,to,from->children,0,noteType);
   }
-  if ((param_1->owner == SERVER) && (param_2->owner == CLIENT)) {
-    XAnimCloneParameterValuesFromServerToClient(param_1,param_2);
+  if ((from->owner == SERVER) && (to->owner == CLIENT)) {
+    XAnimCloneParameterValuesFromServerToClient(from,to);
   }
   else {
-    if (param_1->maxParameters != param_2->maxParameters) {
+    if (from->maxParameters != to->maxParameters) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2371,
                          ASSERT_TYPE_ASSERT,"( from->maxParameters ) == ( to->maxParameters )",
                          "%s == %s\n\t%i, %i");
     }
-    if (param_1->maxParameters != 0) {
-      if (param_2->parameterValues == (XAnimParameterValue *)0x0) {
+    if (from->maxParameters != 0) {
+      if (to->parameterValues == (XAnimParameterValue *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2374,
                            ASSERT_TYPE_ASSERT,"(to->parameterValues)","%s");
       }
-      if (param_1->parameterValues == (XAnimParameterValue *)0x0) {
+      if (from->parameterValues == (XAnimParameterValue *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2375,
                            ASSERT_TYPE_ASSERT,"(from->parameterValues)","%s");
       }
-      memcpy(param_2->parameterValues,param_1->parameterValues,
-             (ulonglong)param_1->maxParameters * 0x18);
+      memcpy(to->parameterValues,from->parameterValues,(ulonglong)from->maxParameters * 0x18);
     }
   }
   Profile_EndInternal((double *)0x0);
@@ -16180,98 +16231,100 @@ void __cdecl XAnimCloneClientAnimTree(XAnimTree *param_1,XAnimTree *param_2,shor
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 ushort __cdecl
-DObjCloneAnimTree_r(DObj *param_1,ushort param_2,ushort param_3,ushort param_4,bool *param_5,
-                   XModelNameMap *param_6)
+DObjCloneAnimTree_r(DObj *obj,ushort fromInfoIndex,ushort toInfoIndex,ushort toInfoParentIndex,
+                   bool *modelMapInitialized,XModelNameMap *modelMap)
 
 {
   uchar *puVar1;
-  XAnimSubTreeID XVar2;
-  XAnimTree *pXVar3;
-  XAnimToXModel *pXVar4;
-  bool bVar5;
-  ushort uVar6;
-  uint uVar7;
-  XAnimInfo *pXVar8;
-  XAnimInfo *pXVar9;
-  XAnimToXModel *pXVar10;
-  XAnim_s *pXVar11;
-  ushort uVar12;
-  ushort uVar13;
-  float fVar14;
+  XAnimSubTreeID subTreeID;
+  XAnimTree *tree;
+  XAnimToXModel *pXVar2;
+  bool bVar3;
+  ushort uVar4;
+  uint clientBoneOffset;
+  XAnimInfo *pXVar5;
+  XAnimInfo *pXVar6;
+  XAnimToXModel *animToModel;
+  XAnim_s *anims;
+  ushort infoIndex;
+  ushort infoIndex_00;
+  float fVar7;
   
-  pXVar3 = param_1->tree;
-  if (pXVar3 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2387,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  pXVar8 = XAnimGetAnimInfo(param_2);
-  pXVar4 = pXVar8->animToModel;
-  if ((param_3 == 0) || (pXVar9 = XAnimGetAnimInfo(param_3), pXVar8->animIndex < pXVar9->animIndex))
-  {
-    pXVar10 = (XAnimToXModel *)0x0;
-    if (pXVar4 != (XAnimToXModel *)0x0) {
-      if (*param_5 == false) {
-        bVar5 = DObjHasClientOnlyBones(param_1);
-        uVar7 = DObjGetClientBoneOffset(param_1);
-        XAnimInitModelMap(param_1->models,(uint)param_1->numModels,param_6,uVar7,bVar5);
-        *param_5 = true;
+  pXVar5 = XAnimGetAnimInfo(fromInfoIndex);
+  pXVar2 = pXVar5->animToModel;
+  if ((toInfoIndex == 0) ||
+     (pXVar6 = XAnimGetAnimInfo(toInfoIndex), pXVar5->animIndex < pXVar6->animIndex)) {
+    animToModel = (XAnimToXModel *)0x0;
+    if (pXVar2 != (XAnimToXModel *)0x0) {
+      if (*modelMapInitialized == false) {
+        bVar3 = DObjHasClientOnlyBones(obj);
+        clientBoneOffset = DObjGetClientBoneOffset(obj);
+        XAnimInitModelMap(obj->models,(uint)obj->numModels,modelMap,clientBoneOffset,bVar3);
+        *modelMapInitialized = true;
       }
-      pXVar10 = XAnimGetAnimMap((pXVar8->field12_0x20).parts,param_6,(XAnimToXModel *)0x0);
+      animToModel = XAnimGetAnimMap((pXVar5->field12_0x20).parts,modelMap,(XAnimToXModel *)0x0);
     }
-    param_3 = XAnimAllocInfoWithParent
-                        (pXVar3,pXVar8->subTreeID,pXVar10,(uint)pXVar8->animIndex,param_4,0);
-    XVar2 = pXVar8->subTreeID;
-    pXVar9 = XAnimGetAnimInfo(param_3);
-    (pXVar9->state).currentAnimTime = 0.0;
-    (pXVar9->state).oldTime = 0.0;
-    (pXVar9->state).cycleCount = 0;
-    (pXVar9->state).oldCycleCount = 0;
-    (pXVar9->state).goalTime = 0.0;
-    (pXVar9->state).goalWeight = 0.0;
-    (pXVar9->state).weight = 0.0;
-    (pXVar9->state).rate = 0.0;
-    (pXVar9->state).goalDuration = 0.0;
-    (pXVar9->state).startWeight = 0.0;
-    (pXVar9->state).curveID = DEFAULT;
-    (pXVar9->state).flags = '\0';
-    *(undefined2 *)&(pXVar9->state).field_0x26 = 0;
-    pXVar9->notifyName = 0;
-    pXVar9->notifyChild = 0;
-    pXVar9->notifyIndex = -1;
-    pXVar9->notifyType = 0;
-    pXVar9->subTreeID = XVar2;
-    pXVar11 = XAnimGetSubTreeAnims(pXVar3,XVar2);
-    bVar5 = XAnimIsCustomNode(pXVar11,pXVar9);
-    if (bVar5) {
-      puVar1 = &(pXVar9->state).flags;
+    toInfoIndex = XAnimAllocInfoWithParent
+                            (tree,pXVar5->subTreeID,animToModel,(uint)pXVar5->animIndex,
+                             toInfoParentIndex,0);
+    subTreeID = pXVar5->subTreeID;
+    pXVar6 = XAnimGetAnimInfo(toInfoIndex);
+    (pXVar6->state).currentAnimTime = 0.0;
+    (pXVar6->state).oldTime = 0.0;
+    (pXVar6->state).cycleCount = 0;
+    (pXVar6->state).oldCycleCount = 0;
+    (pXVar6->state).goalTime = 0.0;
+    (pXVar6->state).goalWeight = 0.0;
+    (pXVar6->state).weight = 0.0;
+    (pXVar6->state).rate = 0.0;
+    (pXVar6->state).goalDuration = 0.0;
+    (pXVar6->state).startWeight = 0.0;
+    (pXVar6->state).curveID = DEFAULT;
+    (pXVar6->state).flags = '\0';
+    *(undefined2 *)&(pXVar6->state).field_0x26 = 0;
+    pXVar6->notifyName = 0;
+    pXVar6->notifyChild = 0;
+    pXVar6->notifyIndex = -1;
+    pXVar6->notifyType = 0;
+    pXVar6->subTreeID = subTreeID;
+    anims = XAnimGetSubTreeAnims(tree,subTreeID);
+    bVar3 = XAnimIsCustomNode(anims,pXVar6);
+    if (bVar3) {
+      puVar1 = &(pXVar6->state).flags;
       *puVar1 = *puVar1 | 8;
     }
   }
-  pXVar9 = XAnimGetAnimInfo(param_3);
-  XAnimCloneAnimInfo(pXVar8,pXVar9);
-  uVar6 = pXVar8->children;
-  uVar13 = pXVar9->children;
-  if (uVar6 != 0) {
-    fVar14 = 0.0;
+  pXVar6 = XAnimGetAnimInfo(toInfoIndex);
+  XAnimCloneAnimInfo(pXVar5,pXVar6);
+  uVar4 = pXVar5->children;
+  infoIndex_00 = pXVar6->children;
+  if (uVar4 != 0) {
+    fVar7 = 0.0;
     do {
-      pXVar8 = XAnimGetAnimInfo(uVar6);
-      if (fVar14 != (pXVar8->state).weight) {
-        if (uVar13 != 0) {
-          pXVar9 = XAnimGetAnimInfo(uVar13);
-          uVar12 = uVar13;
-          if (pXVar9->inuse == false) {
+      pXVar5 = XAnimGetAnimInfo(uVar4);
+      if (fVar7 != (pXVar5->state).weight) {
+        if (infoIndex_00 != 0) {
+          pXVar6 = XAnimGetAnimInfo(infoIndex_00);
+          infoIndex = infoIndex_00;
+          if (pXVar6->inuse == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x23b0,
                                ASSERT_TYPE_ASSERT,
                                "(!toChildInfoIndex || XAnimInfoIsInUse( toChildInfoIndex ))","%s");
           }
           do {
-            pXVar9 = XAnimGetAnimInfo(uVar12);
-            if ((pXVar8->animIndex <= pXVar9->animIndex) &&
-               (pXVar9 = XAnimGetAnimInfo(uVar12), fVar14 != (pXVar9->state).weight)) {
-              uVar13 = uVar12;
-              if ((uVar12 != 0) && (pXVar9 = XAnimGetAnimInfo(uVar12), pXVar9->inuse == false)) {
+            pXVar6 = XAnimGetAnimInfo(infoIndex);
+            if ((pXVar5->animIndex <= pXVar6->animIndex) &&
+               (pXVar6 = XAnimGetAnimInfo(infoIndex), fVar7 != (pXVar6->state).weight)) {
+              infoIndex_00 = infoIndex;
+              if ((infoIndex != 0) && (pXVar6 = XAnimGetAnimInfo(infoIndex), pXVar6->inuse == false)
+                 ) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x23b9,
                                    ASSERT_TYPE_ASSERT,
@@ -16280,54 +16333,56 @@ DObjCloneAnimTree_r(DObj *param_1,ushort param_2,ushort param_3,ushort param_4,b
               }
               break;
             }
-            pXVar9 = XAnimGetAnimInfo(uVar12);
-            uVar13 = pXVar9->next;
-            XAnimFreeInfo(pXVar3,uVar12,param_1);
-            uVar12 = uVar13;
-          } while (uVar13 != 0);
+            pXVar6 = XAnimGetAnimInfo(infoIndex);
+            infoIndex_00 = pXVar6->next;
+            XAnimFreeInfo(tree,infoIndex,obj);
+            infoIndex = infoIndex_00;
+          } while (infoIndex_00 != 0);
         }
-        uVar6 = DObjCloneAnimTree_r(param_1,uVar6,uVar13,param_3,param_5,param_6);
-        pXVar9 = XAnimGetAnimInfo(uVar6);
-        if (pXVar9->inuse == false) {
+        uVar4 = DObjCloneAnimTree_r(obj,uVar4,infoIndex_00,toInfoIndex,modelMapInitialized,modelMap)
+        ;
+        pXVar6 = XAnimGetAnimInfo(uVar4);
+        if (pXVar6->inuse == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x23bf,
                              ASSERT_TYPE_ASSERT,"(XAnimInfoIsInUse( toChildInfoIndex ))","%s");
         }
-        pXVar9 = XAnimGetAnimInfo(uVar6);
-        if (pXVar9->animIndex != pXVar8->animIndex) {
+        pXVar6 = XAnimGetAnimInfo(uVar4);
+        if (pXVar6->animIndex != pXVar5->animIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x23c0,
                              ASSERT_TYPE_ASSERT,
                              "(GetInfoAnimIndex( toChildInfoIndex ) == fromInfo->animIndex)","%s");
         }
-        pXVar9 = XAnimGetAnimInfo(uVar6);
-        uVar13 = pXVar9->next;
-        if ((uVar13 != 0) && (pXVar9 = XAnimGetAnimInfo(uVar13), pXVar9->inuse == false)) {
+        pXVar6 = XAnimGetAnimInfo(uVar4);
+        infoIndex_00 = pXVar6->next;
+        if ((infoIndex_00 != 0) && (pXVar6 = XAnimGetAnimInfo(infoIndex_00), pXVar6->inuse == false)
+           ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x23c4,
                              ASSERT_TYPE_ASSERT,
                              "(!toChildInfoIndex || XAnimInfoIsInUse( toChildInfoIndex ))","%s");
         }
       }
-      uVar6 = pXVar8->next;
-    } while (uVar6 != 0);
+      uVar4 = pXVar5->next;
+    } while (uVar4 != 0);
   }
-  if (uVar13 != 0) {
-    pXVar8 = XAnimGetAnimInfo(uVar13);
-    if (pXVar8->inuse == false) {
+  if (infoIndex_00 != 0) {
+    pXVar5 = XAnimGetAnimInfo(infoIndex_00);
+    if (pXVar5->inuse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x23ca,
                          ASSERT_TYPE_ASSERT,
                          "(!toChildInfoIndex || XAnimInfoIsInUse( toChildInfoIndex ))","%s");
     }
     do {
-      pXVar8 = XAnimGetAnimInfo(uVar13);
-      uVar6 = pXVar8->next;
-      XAnimFreeInfo(pXVar3,uVar13,param_1);
-      uVar13 = uVar6;
-    } while (uVar6 != 0);
+      pXVar5 = XAnimGetAnimInfo(infoIndex_00);
+      uVar4 = pXVar5->next;
+      XAnimFreeInfo(tree,infoIndex_00,obj);
+      infoIndex_00 = uVar4;
+    } while (uVar4 != 0);
   }
-  return param_3;
+  return toInfoIndex;
 }
 
 
@@ -16351,11 +16406,11 @@ DObjCloneAnimTree_r(DObj *param_1,ushort param_2,ushort param_3,ushort param_4,b
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl DObjCloneAnimTree(DObj *param_1,XAnimTree *param_2)
+void __cdecl DObjCloneAnimTree(DObj *obj,XAnimTree *from)
 
 {
-  ushort uVar1;
-  XAnimTree *pXVar2;
+  ushort infoIndex;
+  XAnimTree *tree;
   undefined1 auStackY_3078 [32];
   bool local_3048 [16];
   XModelNameMap local_3038;
@@ -16365,51 +16420,51 @@ void __cdecl DObjCloneAnimTree(DObj *param_1,XAnimTree *param_2)
   uStack_20 = 0x1419305b2;
   local_28 = __security_cookie ^ (ulonglong)auStackY_3078;
   Profile_Begin(0x19d);
-  pXVar2 = param_1->tree;
+  tree = obj->tree;
   local_3038.initialized = false;
-  if (param_2 == (XAnimTree *)0x0) {
+  if (from == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x23e1,
                        ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  if (param_2->anims == (XAnim_s *)0x0) {
+  if (from->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x23e2,
                        ASSERT_TYPE_ASSERT,"(from->anims)","%s");
   }
-  if (param_2->anims->size == 0) {
+  if (from->anims->size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x23e3,
                        ASSERT_TYPE_ASSERT,"(from->anims->size)","%s");
   }
-  if (pXVar2 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x23e6,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  if (pXVar2->anims != param_2->anims) {
+  if (tree->anims != from->anims) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x23e7,
                        ASSERT_TYPE_ASSERT,"(to->anims == from->anims)","%s");
   }
-  if (pXVar2->owner != param_2->owner) {
+  if (tree->owner != from->owner) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x23e8,
                        ASSERT_TYPE_ASSERT,"(to->owner == from->owner)","%s");
   }
   local_3048[0] = false;
-  uVar1 = pXVar2->children;
-  if (param_2->children == 0) {
-    if (uVar1 != 0) {
-      XAnimFreeInfo(pXVar2,uVar1,(DObj *)0x0);
-      pXVar2->children = 0;
+  infoIndex = tree->children;
+  if (from->children == 0) {
+    if (infoIndex != 0) {
+      XAnimFreeInfo(tree,infoIndex,(DObj *)0x0);
+      tree->children = 0;
     }
   }
   else {
-    DObjCloneAnimTree_r(param_1,param_2->children,uVar1,0,local_3048,&local_3038);
+    DObjCloneAnimTree_r(obj,from->children,infoIndex,0,local_3048,&local_3038);
   }
-  pXVar2->clientNotifyEnabled = param_2->clientNotifyEnabled;
-  XAnimCloneParameterValues(param_2,pXVar2);
+  tree->clientNotifyEnabled = from->clientNotifyEnabled;
+  XAnimCloneParameterValues(from,tree);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -16425,34 +16480,34 @@ void __cdecl DObjCloneAnimTree(DObj *param_1,XAnimTree *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimMoveAnimTree_r(XAnimTree *param_1,XAnimTree *param_2,ushort param_3)
+void __cdecl XAnimMoveAnimTree_r(XAnimTree *from,XAnimTree *to,ushort infoIndex)
 
 {
-  ushort uVar1;
-  XAnimInfo *pXVar2;
-  uint uVar3;
+  ushort infoIndex_00;
+  XAnimInfo *pXVar1;
+  uint uVar2;
   
-  pXVar2 = GetNonRootAnimInfo(param_3);
-  if (pXVar2 == (XAnimInfo *)0x0) {
+  pXVar1 = GetNonRootAnimInfo(infoIndex);
+  if (pXVar1 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2408,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if (pXVar2->inuse != false) {
-    if (pXVar2->tree != param_1) {
+  if (pXVar1->inuse != false) {
+    if (pXVar1->tree != from) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x240a,
                          ASSERT_TYPE_ASSERT,"(info->tree == from)","%s");
     }
-    uVar1 = pXVar2->children;
-    pXVar2->tree = param_2;
+    infoIndex_00 = pXVar1->children;
+    pXVar1->tree = to;
     while( true ) {
-      if (uVar1 == 0) {
+      if (infoIndex_00 == 0) {
         return;
       }
-      if ((short)uVar1 < 0) {
-        uVar3 = (uVar1 & 0xffff7fff) << 5;
-        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar3) {
+      if ((short)infoIndex_00 < 0) {
+        uVar2 = (infoIndex_00 & 0xffff7fff) << 5;
+        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                              ASSERT_TYPE_ASSERT,
@@ -16460,10 +16515,10 @@ void __cdecl XAnimMoveAnimTree_r(XAnimTree *param_1,XAnimTree *param_2,ushort pa
                              "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                             );
         }
-        pXVar2 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar3);
+        pXVar1 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar2);
       }
       else {
-        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar1) {
+        if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                              ASSERT_TYPE_ASSERT,
@@ -16472,11 +16527,11 @@ void __cdecl XAnimMoveAnimTree_r(XAnimTree *param_1,XAnimTree *param_2,ushort pa
                              "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                             );
         }
-        pXVar2 = g_xanimMemoryGlobals.infoPool + uVar1;
+        pXVar1 = g_xanimMemoryGlobals.infoPool + infoIndex_00;
       }
-      if (pXVar2 == (XAnimInfo *)0x0) break;
-      XAnimMoveAnimTree_r(param_1,param_2,uVar1);
-      uVar1 = pXVar2->next;
+      if (pXVar1 == (XAnimInfo *)0x0) break;
+      XAnimMoveAnimTree_r(from,to,infoIndex_00);
+      infoIndex_00 = pXVar1->next;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2411,
@@ -16493,50 +16548,50 @@ void __cdecl XAnimMoveAnimTree_r(XAnimTree *param_1,XAnimTree *param_2,ushort pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimMoveAnimTree(XAnimTree *param_1,XAnimTree *param_2)
+void __cdecl XAnimMoveAnimTree(XAnimTree *from,XAnimTree *to)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (from == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x241b,
                        ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (from->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x241c,
                        ASSERT_TYPE_ASSERT,"(from->anims)","%s");
   }
-  if (param_1->anims->size == 0) {
+  if (from->anims->size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x241d,
                        ASSERT_TYPE_ASSERT,"(from->anims->size)","%s");
   }
-  if (param_2 == (XAnimTree *)0x0) {
+  if (to == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x241e,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  if (param_2->anims != param_1->anims) {
+  if (to->anims != from->anims) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x241f,
                        ASSERT_TYPE_ASSERT,"(to->anims == from->anims)","%s");
   }
-  if (param_2->children != 0) {
+  if (to->children != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2420,
                        ASSERT_TYPE_ASSERT,"(!to->children)","%s");
   }
-  param_2->clientNotifyEnabled = param_1->clientNotifyEnabled;
-  XAnimCloneParameterValues(param_1,param_2);
-  param_2->info_usage = param_1->info_usage;
-  if (param_1->children != 0) {
-    XAnimMoveAnimTree_r(param_1,param_2,param_1->children);
-    param_2->children = param_1->children;
-    param_1->children = 0;
-    param_1->info_usage = 0;
+  to->clientNotifyEnabled = from->clientNotifyEnabled;
+  XAnimCloneParameterValues(from,to);
+  to->info_usage = from->info_usage;
+  if (from->children != 0) {
+    XAnimMoveAnimTree_r(from,to,from->children);
+    to->children = from->children;
+    from->children = 0;
+    from->info_usage = 0;
     return;
   }
-  param_1->info_usage = 0;
+  from->info_usage = 0;
   return;
 }
 
@@ -16553,13 +16608,13 @@ void __cdecl XAnimMoveAnimTree(XAnimTree *param_1,XAnimTree *param_2)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-XAnimInfo * __cdecl GetAnimInfo(ushort param_1)
+XAnimInfo * __cdecl GetAnimInfo(ushort infoIndex)
 
 {
   uint uVar1;
   
-  if ((short)param_1 < 0) {
-    uVar1 = (param_1 & 0xffff7fff) << 5;
+  if ((short)infoIndex < 0) {
+    uVar1 = (infoIndex & 0xffff7fff) << 5;
     if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
@@ -16570,7 +16625,7 @@ XAnimInfo * __cdecl GetAnimInfo(ushort param_1)
     }
     return (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar1);
   }
-  if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)param_1) {
+  if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -16578,7 +16633,7 @@ XAnimInfo * __cdecl GetAnimInfo(ushort param_1)
                        "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                       );
   }
-  return g_xanimMemoryGlobals.infoPool + param_1;
+  return g_xanimMemoryGlobals.infoPool + infoIndex;
 }
 
 
@@ -16588,25 +16643,25 @@ XAnimInfo * __cdecl GetAnimInfo(ushort param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-uint __cdecl XAnimGetGraftAnimIndex(ushort param_1)
+uint __cdecl XAnimGetGraftAnimIndex(ushort infoIndex)
 
 {
   XAnimInfo *pXVar1;
   XAnimInfo *pXVar2;
   
-  pXVar1 = XAnimGetAnimInfo(param_1);
+  pXVar1 = XAnimGetAnimInfo(infoIndex);
   if (pXVar1 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x244f,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
   if (pXVar1->subTreeID != XANIM_SUBTREE_DEFAULT) {
-    while (param_1 != 0) {
-      pXVar2 = XAnimGetAnimInfo(param_1);
+    while (infoIndex != 0) {
+      pXVar2 = XAnimGetAnimInfo(infoIndex);
       if (pXVar2->subTreeID != pXVar1->subTreeID) {
         return (uint)pXVar2->animIndex;
       }
-      param_1 = pXVar2->parent;
+      infoIndex = pXVar2->parent;
     }
   }
   return 0;
@@ -16618,15 +16673,15 @@ uint __cdecl XAnimGetGraftAnimIndex(ushort param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSubTreeRegistry_Init(XAnimOwner param_1)
+void __cdecl XAnimSubTreeRegistry_Init(XAnimOwner owner)
 
 {
-  if (s_xAnimSubTreeRegistry + param_1 == (XAnimSubTreeRegistry *)0x0) {
+  if (s_xAnimSubTreeRegistry + owner == (XAnimSubTreeRegistry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x246c,
                        ASSERT_TYPE_ASSERT,"(registry)","%s");
   }
-  memset(s_xAnimSubTreeRegistry + param_1,0,0x410);
+  memset(s_xAnimSubTreeRegistry + owner,0,0x410);
   return;
 }
 
@@ -16636,31 +16691,31 @@ void __cdecl XAnimSubTreeRegistry_Init(XAnimOwner param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnim_s * __cdecl XAnimSubTreeRegistry_GetAnims(XAnimSubTreeID param_1,XAnimOwner param_2)
+XAnim_s * __cdecl XAnimSubTreeRegistry_GetAnims(XAnimSubTreeID subTreeID,XAnimOwner owner)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int line;
+  char *expr;
   
-  if (param_1 == XANIM_SUBTREE_DEFAULT) {
-    iVar1 = 0x2474;
-    pcVar2 = "(subTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)";
+  if (subTreeID == XANIM_SUBTREE_DEFAULT) {
+    line = 0x2474;
+    expr = "(subTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)";
   }
   else {
-    if (param_1 < XANIM_MAX_SUBTREES) {
-      if (s_xAnimSubTreeRegistry + param_2 == (XAnimSubTreeRegistry *)0x0) {
+    if (subTreeID < XANIM_MAX_SUBTREES) {
+      if (s_xAnimSubTreeRegistry + owner == (XAnimSubTreeRegistry *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2478,
                            ASSERT_TYPE_ASSERT,"(registry)","%s");
       }
-      return s_xAnimSubTreeRegistry[param_2].subTrees[param_1];
+      return s_xAnimSubTreeRegistry[owner].subTrees[subTreeID];
     }
-    iVar1 = 0x2475;
-    pcVar2 = "(subTreeID < XAnimSubTreeID::XANIM_MAX_SUBTREES)";
+    line = 0x2475;
+    expr = "(subTreeID < XAnimSubTreeID::XANIM_MAX_SUBTREES)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",iVar1,
-                     ASSERT_TYPE_ASSERT,pcVar2,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -16669,32 +16724,32 @@ XAnim_s * __cdecl XAnimSubTreeRegistry_GetAnims(XAnimSubTreeID param_1,XAnimOwne
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSubTreeRegistry_Remove(XAnim_s *param_1,XAnimOwner param_2)
+void __cdecl XAnimSubTreeRegistry_Remove(XAnim_s *anims,XAnimOwner owner)
 
 {
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2480,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->subTreeID == XANIM_SUBTREE_DEFAULT) {
+  if (anims->subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2481,
                        ASSERT_TYPE_ASSERT,
                        "(anims->subTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
   }
-  if (XANIM_SUBTREE_ATR_END < param_1->subTreeID) {
+  if (XANIM_SUBTREE_ATR_END < anims->subTreeID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2482,
                        ASSERT_TYPE_ASSERT,"(anims->subTreeID < XAnimSubTreeID::XANIM_MAX_SUBTREES)",
                        "%s");
   }
-  if (s_xAnimSubTreeRegistry + param_2 == (XAnimSubTreeRegistry *)0x0) {
+  if (s_xAnimSubTreeRegistry + owner == (XAnimSubTreeRegistry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2485,
                        ASSERT_TYPE_ASSERT,"(registry)","%s");
   }
-  s_xAnimSubTreeRegistry[param_2].subTrees[param_1->subTreeID] = (XAnim_s *)0x0;
+  s_xAnimSubTreeRegistry[owner].subTrees[anims->subTreeID] = (XAnim_s *)0x0;
   return;
 }
 
@@ -16704,41 +16759,41 @@ void __cdecl XAnimSubTreeRegistry_Remove(XAnim_s *param_1,XAnimOwner param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSubTreeRegistry_Register(XAnim_s *param_1,XAnimOwner param_2)
+void __cdecl XAnimSubTreeRegistry_Register(XAnim_s *anims,XAnimOwner owner)
 
 {
   XAnimSubTreeRegistry *pXVar1;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x248d,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->subTreeID == XANIM_SUBTREE_DEFAULT) {
+  if (anims->subTreeID == XANIM_SUBTREE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x248e,
                        ASSERT_TYPE_ASSERT,
                        "(anims->subTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)","%s");
   }
-  if (XANIM_SUBTREE_ATR_END < param_1->subTreeID) {
+  if (XANIM_SUBTREE_ATR_END < anims->subTreeID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x248f,
                        ASSERT_TYPE_ASSERT,"(anims->subTreeID < XAnimSubTreeID::XANIM_MAX_SUBTREES)",
                        "%s");
   }
-  pXVar1 = s_xAnimSubTreeRegistry + param_2;
+  pXVar1 = s_xAnimSubTreeRegistry + owner;
   if (pXVar1 == (XAnimSubTreeRegistry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2492,
                        ASSERT_TYPE_ASSERT,"(registry)","%s");
   }
-  if (pXVar1->subTrees[param_1->subTreeID] != (XAnim_s *)0x0) {
+  if (pXVar1->subTrees[anims->subTreeID] != (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2493,
                        ASSERT_TYPE_ASSERT,
                        "(!registry->subTrees[static_cast<uint16_t>(anims->subTreeID)])","%s");
   }
-  pXVar1->subTrees[param_1->subTreeID] = param_1;
+  pXVar1->subTrees[anims->subTreeID] = anims;
   return;
 }
 
@@ -16748,37 +16803,37 @@ void __cdecl XAnimSubTreeRegistry_Register(XAnim_s *param_1,XAnimOwner param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnim_s * __cdecl XAnimGetSubTreeAnims(XAnimTree *param_1,XAnimSubTreeID param_2)
+XAnim_s * __cdecl XAnimGetSubTreeAnims(XAnimTree *tree,XAnimSubTreeID subTreeID)
 
 {
   XAnim_s *pXVar1;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x249b,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (XANIM_SUBTREE_ATR_END < param_2) {
+  if (XANIM_SUBTREE_ATR_END < subTreeID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x249c,
                        ASSERT_TYPE_ASSERT,"(subTreeID < XAnimSubTreeID::XANIM_MAX_SUBTREES)","%s");
   }
-  if (param_2 == XANIM_SUBTREE_DEFAULT) {
-    pXVar1 = param_1->anims;
+  if (subTreeID == XANIM_SUBTREE_DEFAULT) {
+    pXVar1 = tree->anims;
   }
   else {
-    if (XANIM_SUBTREE_ATR_END < param_2) {
+    if (XANIM_SUBTREE_ATR_END < subTreeID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2475,
                          ASSERT_TYPE_ASSERT,"(subTreeID < XAnimSubTreeID::XANIM_MAX_SUBTREES)","%s")
       ;
     }
-    if (s_xAnimSubTreeRegistry + param_1->owner == (XAnimSubTreeRegistry *)0x0) {
+    if (s_xAnimSubTreeRegistry + tree->owner == (XAnimSubTreeRegistry *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2478,
                          ASSERT_TYPE_ASSERT,"(registry)","%s");
     }
-    pXVar1 = s_xAnimSubTreeRegistry[param_1->owner].subTrees[param_2];
+    pXVar1 = s_xAnimSubTreeRegistry[tree->owner].subTrees[subTreeID];
     if (pXVar1 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x24a1,
@@ -16796,15 +16851,15 @@ XAnim_s * __cdecl XAnimGetSubTreeAnims(XAnimTree *param_1,XAnimSubTreeID param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnimSubTreeID __cdecl XAnimGetSubTreeID(XAnim_s *param_1)
+XAnimSubTreeID __cdecl XAnimGetSubTreeID(XAnim_s *anims)
 
 {
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x24ab,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  return param_1->subTreeID;
+  return anims->subTreeID;
 }
 
 
@@ -16813,19 +16868,19 @@ XAnimSubTreeID __cdecl XAnimGetSubTreeID(XAnim_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSubTreeRegistry_CloneServerToClient(ushort param_1,ushort param_2)
+void __cdecl XAnimSubTreeRegistry_CloneServerToClient(ushort startIndex,ushort endIndex)
 
 {
   GameModeType GVar1;
   XAnim_s **ppXVar2;
   ulonglong uVar3;
   
-  if (param_2 <= param_1) {
+  if (endIndex <= startIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x24b2,
                        ASSERT_TYPE_ASSERT,"(startIndex < endIndex)","%s");
   }
-  if (0x81 < param_2) {
+  if (0x81 < endIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x24b3,
                        ASSERT_TYPE_ASSERT,
@@ -16839,9 +16894,9 @@ void __cdecl XAnimSubTreeRegistry_CloneServerToClient(ushort param_1,ushort para
                        ASSERT_TYPE_ASSERT,"(Com_GameMode_GetActiveGameMode() == GameModeType::SP)",
                        "%s");
   }
-  if ((uint)param_1 < (uint)param_2) {
-    ppXVar2 = s_xAnimSubTreeRegistry[1].subTrees + param_1;
-    uVar3 = (ulonglong)((uint)param_2 - (uint)param_1);
+  if ((uint)startIndex < (uint)endIndex) {
+    ppXVar2 = s_xAnimSubTreeRegistry[1].subTrees + startIndex;
+    uVar3 = (ulonglong)((uint)endIndex - (uint)startIndex);
     do {
       if (*ppXVar2 == (XAnim_s *)0x0) {
         *ppXVar2 = ppXVar2[-0x82];
@@ -16872,61 +16927,61 @@ void __cdecl XAnimSubTreeRegistry_CloneServerToClient(ushort param_1,ushort para
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-bool __cdecl XAnimUpdateDirtyCustomNodes(DObj *param_1,ushort param_2,float param_3)
+bool __cdecl XAnimUpdateDirtyCustomNodes(DObj *obj,ushort infoIndex,float dtime)
 
 {
   ushort uVar1;
-  XAnimTree *pXVar2;
-  ushort uVar3;
+  XAnimTree *tree;
+  ushort infoIndex_00;
+  bool bVar2;
+  XAnimInfo *animInfo;
+  XAnimInfo *pXVar3;
+  XAnim_s *anims;
   bool bVar4;
-  XAnimInfo *pXVar5;
-  XAnimInfo *pXVar6;
-  XAnim_s *pXVar7;
-  bool bVar8;
   
-  pXVar2 = param_1->tree;
-  if (pXVar2 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x24cf,
                        ASSERT_TYPE_ASSERT,"( tree )","%s");
   }
-  if (pXVar2->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x24d0,
                        ASSERT_TYPE_ASSERT,"( tree->anims )","%s");
   }
-  if (param_3 < 0.0) {
+  if (dtime < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x24d1,
                        ASSERT_TYPE_ASSERT,"( ( dtime >= 0 ) )","%s\n\t( dtime ) = %g");
   }
-  if (param_2 != 0) {
-    pXVar5 = GetNonRootAnimInfo(param_2);
-    bVar8 = false;
-    pXVar6 = XAnimGetAnimInfo(param_2);
-    if (pXVar6->inuse == false) {
+  if (infoIndex != 0) {
+    animInfo = GetNonRootAnimInfo(infoIndex);
+    bVar4 = false;
+    pXVar3 = XAnimGetAnimInfo(infoIndex);
+    if (pXVar3->inuse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x24db,
                          ASSERT_TYPE_ASSERT,"( XAnimInfoIsInUse( infoIndex ) )","%s");
     }
-    if (pXVar5->animToModel == (XAnimToXModel *)0x0) {
-      uVar3 = pXVar5->children;
-      while (uVar3 != 0) {
-        pXVar6 = XAnimGetAnimInfo(uVar3);
-        uVar1 = pXVar6->next;
-        bVar4 = XAnimUpdateDirtyCustomNodes(param_1,uVar3,param_3);
-        bVar8 = (bool)(bVar8 | bVar4);
-        uVar3 = uVar1;
+    if (animInfo->animToModel == (XAnimToXModel *)0x0) {
+      infoIndex_00 = animInfo->children;
+      while (infoIndex_00 != 0) {
+        pXVar3 = XAnimGetAnimInfo(infoIndex_00);
+        uVar1 = pXVar3->next;
+        bVar2 = XAnimUpdateDirtyCustomNodes(obj,infoIndex_00,dtime);
+        bVar4 = (bool)(bVar4 | bVar2);
+        infoIndex_00 = uVar1;
       }
-      pXVar7 = XAnimGetSubTreeAnims(pXVar2,pXVar5->subTreeID);
-      bVar4 = XAnimIsCustomNode(pXVar7,pXVar5);
-      if (!bVar4) {
-        return bVar8;
+      anims = XAnimGetSubTreeAnims(tree,animInfo->subTreeID);
+      bVar2 = XAnimIsCustomNode(anims,animInfo);
+      if (!bVar2) {
+        return bVar4;
       }
-      if (((pXVar5->state).flags & 8) == 0) {
-        return bVar8;
+      if (((animInfo->state).flags & 8) == 0) {
+        return bVar4;
       }
-      XAnimCustomNodeUpdate(param_1,pXVar5,param_2,param_3,false,(XModelNameMap *)0x0);
+      XAnimCustomNodeUpdate(obj,animInfo,infoIndex,dtime,false,(XModelNameMap *)0x0);
       return true;
     }
   }
@@ -16939,15 +16994,15 @@ bool __cdecl XAnimUpdateDirtyCustomNodes(DObj *param_1,ushort param_2,float para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSetClientNotifyFlag(XAnimTree *param_1,bool param_2)
+void __cdecl XAnimSetClientNotifyFlag(XAnimTree *animTree,bool clientNotifiesEnabled)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (animTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x24f7,
                        ASSERT_TYPE_ASSERT,"(animTree)","%s");
   }
-  param_1->clientNotifyEnabled = param_2;
+  animTree->clientNotifyEnabled = clientNotifiesEnabled;
   return;
 }
 
@@ -16957,15 +17012,15 @@ void __cdecl XAnimSetClientNotifyFlag(XAnimTree *param_1,bool param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimGetClientNotifyFlag(XAnimTree *param_1)
+bool __cdecl XAnimGetClientNotifyFlag(XAnimTree *tree)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x24fe,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  return param_1->clientNotifyEnabled;
+  return tree->clientNotifyEnabled;
 }
 
 
@@ -16977,36 +17032,37 @@ bool __cdecl XAnimGetClientNotifyFlag(XAnimTree *param_1)
 
 bool __cdecl
 XAnimSetScrubbedNotetracks
-          (XAnimTree *param_1,uint param_2,XAnimSubTreeID param_3,uint param_4,bool param_5)
+          (XAnimTree *tree,uint graftAnimIndex,XAnimSubTreeID subTreeID,uint animIndex,
+          bool scrubbedNotetracks)
 
 {
-  ushort uVar1;
-  XAnim_s *pXVar2;
-  XAnimInfo *pXVar3;
+  ushort infoIndex;
+  XAnim_s *pXVar1;
+  XAnimInfo *info;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2507,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  pXVar2 = XAnimGetSubTreeAnims(param_1,param_3);
-  if (pXVar2 == (XAnim_s *)0x0) {
+  pXVar1 = XAnimGetSubTreeAnims(tree,subTreeID);
+  if (pXVar1 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x250c,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  XAnimAssertGraftAnimIndex(param_1,param_2,param_3,param_4);
-  if (pXVar2->size <= param_4) {
+  XAnimAssertGraftAnimIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (pXVar1->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x250e,
                        ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  uVar1 = XAnimGetInfoIndex(param_1,param_2,param_3,param_4);
-  if (uVar1 != 0) {
-    pXVar3 = XAnimGetAnimInfo(uVar1);
-    InfoSetStateFlag(pXVar3,XANIMSTATE_SCRUBBED_NOTETRACKS,param_5);
+  infoIndex = XAnimGetInfoIndex(tree,graftAnimIndex,subTreeID,animIndex);
+  if (infoIndex != 0) {
+    info = XAnimGetAnimInfo(infoIndex);
+    InfoSetStateFlag(info,XANIMSTATE_SCRUBBED_NOTETRACKS,scrubbedNotetracks);
   }
-  return uVar1 != 0;
+  return infoIndex != 0;
 }
 
 
@@ -17015,18 +17071,18 @@ XAnimSetScrubbedNotetracks
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimTreeHasLods(XAnimTree *param_1)
+bool __cdecl XAnimTreeHasLods(XAnimTree *tree)
 
 {
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
     return false;
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2524,
                        ASSERT_TYPE_ASSERT,"(tree->anims != nullptr)","%s");
   }
-  return param_1->anims->numLods != '\0';
+  return tree->anims->numLods != '\0';
 }
 
 
@@ -17049,7 +17105,7 @@ bool __cdecl XAnimTreeHasLods(XAnimTree *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-uchar __cdecl XAnimGetLodForDistance(DObj *param_1,float param_2)
+uchar __cdecl XAnimGetLodForDistance(DObj *obj,float distance)
 
 {
   float fVar1;
@@ -17070,18 +17126,18 @@ uchar __cdecl XAnimGetLodForDistance(DObj *param_1,float param_2)
   float fVar16;
   
   pdVar6 = DCONST_DVARFLT_xanim_lodHysteresisMaxPercent;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x252d,
                        ASSERT_TYPE_ASSERT,"(obj != nullptr)","%s");
   }
   fVar16 = 0.0;
-  if (param_2 < 0.0) {
+  if (distance < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x252e,
                        ASSERT_TYPE_ASSERT,"( distance ) >= ( 0.0f )","%s >= %s\n\t%g, %g");
   }
-  pXVar3 = param_1->tree;
+  pXVar3 = obj->tree;
   if (pXVar3 == (XAnimTree *)0x0) {
     bVar9 = 0;
   }
@@ -17128,7 +17184,7 @@ uchar __cdecl XAnimGetLodForDistance(DObj *param_1,float param_2)
           }
         }
         bVar9 = bVar10;
-      } while ((fVar12 + fVar1 <= param_2) &&
+      } while ((fVar12 + fVar1 <= distance) &&
               (uVar11 = (ulonglong)(byte)(bVar10 + 1), bVar9 = bVar2, fVar13 = fVar1,
               (byte)(bVar10 + 1) < bVar2));
     }
@@ -17155,7 +17211,7 @@ uchar __cdecl XAnimGetLodForDistance(DObj *param_1,float param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimUpdateClientLodBlending(DObj *param_1,float param_2)
+void __cdecl XAnimUpdateClientLodBlending(DObj *obj,float deltaTime)
 
 {
   short *psVar1;
@@ -17166,20 +17222,20 @@ void __cdecl XAnimUpdateClientLodBlending(DObj *param_1,float param_2)
   int iVar6;
   float fVar7;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2568,
                        ASSERT_TYPE_ASSERT,"(obj != nullptr)","%s");
   }
-  pXVar2 = param_1->tree;
-  bVar4 = DObjHasClientFlag(param_1);
+  pXVar2 = obj->tree;
+  bVar4 = DObjHasClientFlag(obj);
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x256a,
                        ASSERT_TYPE_ASSERT,"(DObjHasClientFlag( obj ))","%s");
   }
-  if ((pXVar2 != (XAnimTree *)0x0) && (param_2 != 0.0)) {
-    fVar7 = I_fclamp(param_2 * 1000.0,0.0,32767.0);
+  if ((pXVar2 != (XAnimTree *)0x0) && (deltaTime != 0.0)) {
+    fVar7 = I_fclamp(deltaTime * 1000.0,0.0,32767.0);
     pdVar3 = DCONST_DVARFLT_xanim_lodLerpFactor;
     if ((short)(int)fVar7 < (pXVar2->lodState).blendTimeLeft) {
       if (DCONST_DVARFLT_xanim_lodLerpFactor == (dvar_t *)0x0) {
@@ -17214,7 +17270,7 @@ void __cdecl XAnimUpdateClientLodBlending(DObj *param_1,float param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimTreeSetGoalLod(XAnimTree *param_1,uchar param_2,short param_3)
+void __cdecl XAnimTreeSetGoalLod(XAnimTree *tree,uchar lod,short goalTimeMsec)
 
 {
   XAnim_s *pXVar1;
@@ -17224,44 +17280,44 @@ void __cdecl XAnimTreeSetGoalLod(XAnimTree *param_1,uchar param_2,short param_3)
   short sVar5;
   float fVar6;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x2595,
                        ASSERT_TYPE_ASSERT,"(tree != nullptr)","%s");
   }
-  pXVar1 = param_1->anims;
+  pXVar1 = tree->anims;
   if (pXVar1 != (XAnim_s *)0x0) {
-    if (pXVar1->numLods < param_2) {
-      param_2 = pXVar1->numLods;
+    if (pXVar1->numLods < lod) {
+      lod = pXVar1->numLods;
     }
-    sVar4 = (ushort)param_2 * 0x100;
-    if ((param_1->lodState).lod == sVar4) {
-      (param_1->lodState).lod = sVar4;
-      (param_1->lodState).blendTimeLeft = 0;
-      (param_1->lodState).goalLod = sVar4;
+    sVar4 = (ushort)lod * 0x100;
+    if ((tree->lodState).lod == sVar4) {
+      (tree->lodState).lod = sVar4;
+      (tree->lodState).blendTimeLeft = 0;
+      (tree->lodState).goalLod = sVar4;
     }
     else {
-      sVar2 = (param_1->lodState).blendTimeLeft;
-      if ((param_1->lodState).goalLod == sVar4) {
-        if (param_3 < sVar2) {
-          sVar2 = param_3;
+      sVar2 = (tree->lodState).blendTimeLeft;
+      if ((tree->lodState).goalLod == sVar4) {
+        if (goalTimeMsec < sVar2) {
+          sVar2 = goalTimeMsec;
         }
-        (param_1->lodState).blendTimeLeft = sVar2;
+        (tree->lodState).blendTimeLeft = sVar2;
       }
       else {
-        sVar5 = param_3;
-        if ((sVar2 != 0) && (sVar5 = sVar2, param_3 < sVar2)) {
-          sVar5 = param_3;
+        sVar5 = goalTimeMsec;
+        if ((sVar2 != 0) && (sVar5 = sVar2, goalTimeMsec < sVar2)) {
+          sVar5 = goalTimeMsec;
         }
-        (param_1->lodState).blendTimeLeft = sVar5;
-        (param_1->lodState).goalLod = sVar4;
+        (tree->lodState).blendTimeLeft = sVar5;
+        (tree->lodState).goalLod = sVar4;
       }
       uVar3 = pXVar1->numLods - 1;
-      if (param_2 < uVar3) {
-        uVar3 = (uint)param_2;
+      if (lod < uVar3) {
+        uVar3 = (uint)lod;
       }
       fVar6 = I_fclamp(pXVar1->lodDistances[uVar3],0.0,65535.0);
-      (param_1->lodState).distance = (ushort)(int)fVar6;
+      (tree->lodState).distance = (ushort)(int)fVar6;
     }
     return;
   }
@@ -17288,24 +17344,24 @@ void __cdecl XAnimTreeSetGoalLod(XAnimTree *param_1,uchar param_2,short param_3)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimSetInstantClientLod(DObj *param_1,uchar param_2)
+void __cdecl XAnimSetInstantClientLod(DObj *obj,uchar lod)
 
 {
   bool bVar1;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x25c6,
                        ASSERT_TYPE_ASSERT,"(obj != nullptr)","%s");
   }
-  bVar1 = DObjHasClientFlag(param_1);
+  bVar1 = DObjHasClientFlag(obj);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x25c7,
                        ASSERT_TYPE_ASSERT,"(DObjHasClientFlag( obj ))","%s");
   }
-  if (param_1->tree != (XAnimTree *)0x0) {
-    XAnimTreeSetGoalLod(param_1->tree,param_2,0);
+  if (obj->tree != (XAnimTree *)0x0) {
+    XAnimTreeSetGoalLod(obj->tree,lod,0);
   }
   return;
 }
@@ -17329,34 +17385,34 @@ void __cdecl XAnimSetInstantClientLod(DObj *param_1,uchar param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimSetClientLod(DObj *param_1,uchar param_2)
+void __cdecl XAnimSetClientLod(DObj *obj,uchar lod)
 
 {
-  XAnimTree *pXVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
+  XAnimTree *tree;
+  dvar_t *pdVar1;
+  bool bVar2;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x25d6,
                        ASSERT_TYPE_ASSERT,"(obj != nullptr)","%s");
   }
-  bVar3 = DObjHasClientFlag(param_1);
-  pdVar2 = DCONST_DVARINT_xanim_lodBlendTime;
-  if (!bVar3) {
+  bVar2 = DObjHasClientFlag(obj);
+  pdVar1 = DCONST_DVARINT_xanim_lodBlendTime;
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x25d7,
                        ASSERT_TYPE_ASSERT,"(DObjHasClientFlag( obj ))","%s");
   }
-  pXVar1 = param_1->tree;
-  if (pXVar1 != (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree != (XAnimTree *)0x0) {
     if (DCONST_DVARINT_xanim_lodBlendTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_xanim_lodBlendTime);
-    XAnimTreeSetGoalLod(pXVar1,param_2,*(short *)&pdVar2->current);
+    XAnimTreeSetGoalLod(tree,lod,*(short *)&pdVar1->current);
   }
   return;
 }
@@ -17380,51 +17436,51 @@ void __cdecl XAnimSetClientLod(DObj *param_1,uchar param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimSetClientLodByDistance(DObj *param_1,float param_2)
+void __cdecl XAnimSetClientLodByDistance(DObj *obj,float distance)
 
 {
-  XAnimTree *pXVar1;
-  dvar_t *pdVar2;
-  uchar uVar3;
-  bool bVar4;
-  XAnimTree *pXVar5;
-  float fVar6;
+  XAnimTree *tree;
+  dvar_t *pdVar1;
+  uchar lod;
+  bool bVar2;
+  XAnimTree *pXVar3;
+  float fVar4;
   undefined1 in_register_00001244 [60];
-  undefined1 auVar7 [64];
+  undefined1 auVar5 [64];
   
-  auVar7._4_60_ = in_register_00001244;
-  auVar7._0_4_ = param_2;
-  auVar7 = ZEXT1664(auVar7._0_16_);
-  uVar3 = XAnimGetLodForDistance(param_1,param_2);
-  if (param_1 == (DObj *)0x0) {
+  auVar5._4_60_ = in_register_00001244;
+  auVar5._0_4_ = distance;
+  auVar5 = ZEXT1664(auVar5._0_16_);
+  lod = XAnimGetLodForDistance(obj,distance);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x25d6,
                        ASSERT_TYPE_ASSERT,"(obj != nullptr)","%s");
   }
-  bVar4 = DObjHasClientFlag(param_1);
-  pdVar2 = DCONST_DVARINT_xanim_lodBlendTime;
-  fVar6 = auVar7._0_4_;
-  if (!bVar4) {
+  bVar2 = DObjHasClientFlag(obj);
+  pdVar1 = DCONST_DVARINT_xanim_lodBlendTime;
+  fVar4 = auVar5._0_4_;
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x25d7,
                        ASSERT_TYPE_ASSERT,"(DObjHasClientFlag( obj ))","%s");
   }
-  pXVar1 = param_1->tree;
-  pXVar5 = (XAnimTree *)0x0;
-  if (pXVar1 != (XAnimTree *)0x0) {
+  tree = obj->tree;
+  pXVar3 = (XAnimTree *)0x0;
+  if (tree != (XAnimTree *)0x0) {
     if (DCONST_DVARINT_xanim_lodBlendTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_xanim_lodBlendTime);
-    XAnimTreeSetGoalLod(pXVar1,uVar3,*(short *)&pdVar2->current);
-    fVar6 = auVar7._0_4_;
-    pXVar5 = param_1->tree;
+    XAnimTreeSetGoalLod(tree,lod,*(short *)&pdVar1->current);
+    fVar4 = auVar5._0_4_;
+    pXVar3 = obj->tree;
   }
-  if (pXVar5 != (XAnimTree *)0x0) {
-    fVar6 = I_fclamp(fVar6,0.0,65535.0);
-    (pXVar5->lodState).distance = (ushort)(int)fVar6;
+  if (pXVar3 != (XAnimTree *)0x0) {
+    fVar4 = I_fclamp(fVar4,0.0,65535.0);
+    (pXVar3->lodState).distance = (ushort)(int)fVar4;
   }
   return;
 }
@@ -17448,31 +17504,31 @@ void __cdecl XAnimSetClientLodByDistance(DObj *param_1,float param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-float __cdecl XAnimGetClientLodFloat(DObj *param_1)
+float __cdecl XAnimGetClientLodFloat(DObj *obj)
 
 {
-  XAnimTree *pXVar1;
+  XAnimTree *tree;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  float fVar5;
+  bool bVar3;
+  float fVar4;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x25f0,
                        ASSERT_TYPE_ASSERT,"(obj != nullptr)","%s");
   }
-  bVar4 = DObjHasClientFlag(param_1);
-  if (!bVar4) {
+  bVar3 = DObjHasClientFlag(obj);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim.cpp",0x25f1,
                        ASSERT_TYPE_ASSERT,"(DObjHasClientFlag( obj ))","%s");
   }
-  pXVar1 = param_1->tree;
-  if (pXVar1 != (XAnimTree *)0x0) {
-    bVar4 = XAnimTreeHasLods(pXVar1);
-    pdVar2 = DCONST_DVARFLT_xanim_lodOverride;
-    if (bVar4) {
+  tree = obj->tree;
+  if (tree != (XAnimTree *)0x0) {
+    bVar3 = XAnimTreeHasLods(tree);
+    pdVar1 = DCONST_DVARFLT_xanim_lodOverride;
+    if (bVar3) {
       if (DCONST_DVARFLT_xanim_lodOverride == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -17480,9 +17536,9 @@ float __cdecl XAnimGetClientLodFloat(DObj *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_lodOverride);
-      pdVar3 = DCONST_DVARFLT_xanim_lodOverride;
-      if ((pdVar2->current).value < 0.0) {
-        fVar5 = (float)(int)(pXVar1->lodState).lod * 0.00390625;
+      pdVar2 = DCONST_DVARFLT_xanim_lodOverride;
+      if ((pdVar1->current).value < 0.0) {
+        fVar4 = (float)(int)(tree->lodState).lod * 0.00390625;
       }
       else {
         if (DCONST_DVARFLT_xanim_lodOverride == (dvar_t *)0x0) {
@@ -17492,9 +17548,9 @@ float __cdecl XAnimGetClientLodFloat(DObj *param_1)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_lodOverride);
-        fVar5 = (pdVar3->current).value;
+        fVar4 = (pdVar2->current).value;
       }
-      return fVar5;
+      return fVar4;
     }
   }
   return 0.0;
@@ -17508,7 +17564,7 @@ float __cdecl XAnimGetClientLodFloat(DObj *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimWillBeLodCulled(XAnimTree *param_1,ushort param_2)
+bool __cdecl XAnimWillBeLodCulled(XAnimTree *tree,ushort animIndex)
 
 {
   short sVar1;
@@ -17516,8 +17572,8 @@ bool __cdecl XAnimWillBeLodCulled(XAnimTree *param_1,ushort param_2)
   byte bVar3;
   float fVar4;
   
-  if (((param_1 != (XAnimTree *)0x0) && (param_1->owner != SERVER)) &&
-     (sVar1 = (param_1->lodState).calcLod, sVar1 != 0)) {
+  if (((tree != (XAnimTree *)0x0) && (tree->owner != SERVER)) &&
+     (sVar1 = (tree->lodState).calcLod, sVar1 != 0)) {
     bVar3 = truncate_cast<unsigned_char,int>((int)(((int)sVar1 >> 0x1f & 0xffU) + (int)sVar1) >> 8);
     pdVar2 = DCONST_DVARBOOL_xanim_lodEnable;
     if (DCONST_DVARBOOL_xanim_lodEnable == (dvar_t *)0x0) {
@@ -17535,7 +17591,7 @@ bool __cdecl XAnimWillBeLodCulled(XAnimTree *param_1,ushort param_2)
         bVar3 = truncate_cast<unsigned_char,int>((int)fVar4);
       }
       if (bVar3 != 0) {
-        return param_1->anims->entries[param_2].lod < bVar3;
+        return tree->anims->entries[animIndex].lod < bVar3;
       }
     }
   }
@@ -17548,17 +17604,16 @@ bool __cdecl XAnimWillBeLodCulled(XAnimTree *param_1,ushort param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimPublicNodeWillBeLodCulled(XAnimTree *param_1,scr_string_t param_2)
+bool __cdecl XAnimPublicNodeWillBeLodCulled(XAnimTree *tree,scr_string_t publicNodeName)
 
 {
   bool bVar1;
   ushort local_res8 [16];
   
-  if (((param_1 != (XAnimTree *)0x0) && (param_1->owner != SERVER)) &&
-     ((param_1->lodState).calcLod != 0)) {
-    bVar1 = XAnimFindPublicNode(param_1->anims,param_2,local_res8);
+  if (((tree != (XAnimTree *)0x0) && (tree->owner != SERVER)) && ((tree->lodState).calcLod != 0)) {
+    bVar1 = XAnimFindPublicNode(tree->anims,publicNodeName,local_res8);
     if (bVar1) {
-      bVar1 = XAnimWillBeLodCulled(param_1,local_res8[0]);
+      bVar1 = XAnimWillBeLodCulled(tree,local_res8[0]);
       return bVar1;
     }
   }
@@ -17571,17 +17626,16 @@ bool __cdecl XAnimPublicNodeWillBeLodCulled(XAnimTree *param_1,scr_string_t para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimPublicNodeOfTypeWillBeLodCulled(XAnimTree *param_1,scr_string_t param_2)
+bool __cdecl XAnimPublicNodeOfTypeWillBeLodCulled(XAnimTree *tree,scr_string_t publicNodeTypeName)
 
 {
   bool bVar1;
   ushort local_res8 [16];
   
-  if (((param_1 != (XAnimTree *)0x0) && (param_1->owner != SERVER)) &&
-     ((param_1->lodState).calcLod != 0)) {
-    bVar1 = XAnimFindPublicNodeByTypeName(param_1->anims,param_2,local_res8);
+  if (((tree != (XAnimTree *)0x0) && (tree->owner != SERVER)) && ((tree->lodState).calcLod != 0)) {
+    bVar1 = XAnimFindPublicNodeByTypeName(tree->anims,publicNodeTypeName,local_res8);
     if (bVar1) {
-      bVar1 = XAnimWillBeLodCulled(param_1,local_res8[0]);
+      bVar1 = XAnimWillBeLodCulled(tree,local_res8[0]);
       return bVar1;
     }
   }

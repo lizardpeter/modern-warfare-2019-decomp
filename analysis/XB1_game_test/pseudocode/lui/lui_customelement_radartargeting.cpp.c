@@ -25,28 +25,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 RadarTargetingOptions * __cdecl
 LUI_LUIElement_AllocateCustomElementData<RadarTargetingOptions>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   RadarTargetingOptions *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x50);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x50);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x50);
   return _Dst;
 }
@@ -82,9 +82,10 @@ LUI_LUIElement_AllocateCustomElementData<RadarTargetingOptions>
 
 void __cdecl
 LUIElement_RadarTargeting_HandleCursor
-          (LocalClientNum_t param_1,RadarTargetingOptions *param_2,LUIElement *param_3,
-          LUIElement *param_4,float param_5,float param_6,float param_7,float param_8,
-          lua_State *param_9,vec2_t *param_10,float param_11,vec2_t *param_12,float *param_13)
+          (LocalClientNum_t localClientNum,RadarTargetingOptions *options,LUIElement *element,
+          LUIElement *root,float red,float green,float blue,float alpha,lua_State *luaVM,
+          vec2_t *elementCenter,float radarRadius,vec2_t *targetScreenOffsets,
+          float *targetScreenYaws)
 
 {
   ulong64 *puVar1;
@@ -103,20 +104,20 @@ LUIElement_RadarTargeting_HandleCursor
   CgHandler *pCVar14;
   centity_t *pcVar15;
   entityType_s *peVar16;
-  char *pcVar17;
-  longlong lVar18;
-  ulong64 *puVar19;
-  usercmd_s *puVar20;
-  float *pfVar21;
-  int *piVar22;
-  ulonglong uVar23;
-  float fVar24;
-  undefined1 auVar25 [16];
+  char *text;
+  longlong lVar17;
+  ulong64 *puVar18;
+  usercmd_s *puVar19;
+  float *pfVar20;
+  int *piVar21;
+  ulonglong uVar22;
+  float fVar23;
+  undefined1 auVar24 [16];
+  float fVar25;
   float fVar26;
   float fVar27;
-  float fVar28;
-  uint uVar29;
-  undefined1 auVar30 [64];
+  uint uVar28;
+  undefined1 auVar29 [64];
   float local_1e8;
   float local_1e4;
   float *local_1e0;
@@ -129,137 +130,137 @@ LUIElement_RadarTargeting_HandleCursor
   char local_11b;
   
   local_1c0 = 0xfffffffffffffffe;
-  local_1d0 = param_9;
-  local_1d8 = param_10;
-  local_1e0 = param_13;
-  local_1c8 = param_3;
-  pcVar12 = CG_GetLocalClientGlobals(param_1);
+  local_1d0 = luaVM;
+  local_1d8 = elementCenter;
+  local_1e0 = targetScreenYaws;
+  local_1c8 = element;
+  pcVar12 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar12 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0x59,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_2->cursorMaterial == (GfxImage *)0x0) {
+  if (options->cursorMaterial == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0x5a,ASSERT_TYPE_ASSERT,"(options->cursorMaterial)","%s");
   }
-  pCVar13 = ClActiveClient::GetClient(param_1);
+  pCVar13 = ClActiveClient::GetClient(localClientNum);
   uVar8 = ClActiveClient_GetCmdNumber(pCVar13);
-  pCVar13 = ClActiveClient::GetClient(param_1);
+  pCVar13 = ClActiveClient::GetClient(localClientNum);
   fVar9 = (float)ClActiveClient_GetCmdNumber(pCVar13);
   local_1e8 = fVar9;
   if ((int)fVar9 < (int)uVar8) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cee128);
   }
   if (((int)fVar9 + -0x80 < (int)uVar8) && (0 < (int)uVar8)) {
-    puVar20 = pCVar13->cmds + (uVar8 & 0x7f);
-    pfVar21 = &local_1e8;
-    for (lVar18 = 4; lVar18 != 0; lVar18 = lVar18 + -1) {
-      *(undefined1 *)pfVar21 = 0;
-      pfVar21 = (float *)((longlong)pfVar21 + 1);
+    puVar19 = pCVar13->cmds + (uVar8 & 0x7f);
+    pfVar20 = &local_1e8;
+    for (lVar17 = 4; lVar17 != 0; lVar17 = lVar17 + -1) {
+      *(undefined1 *)pfVar20 = 0;
+      pfVar20 = (float *)((longlong)pfVar20 + 1);
     }
-    if (puVar20 == (usercmd_s *)0x0) {
+    if (puVar19 == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0x181,
                          ASSERT_TYPE_ASSERT,"(requestedCmd)","%s");
     }
-    lVar18 = 2;
-    puVar19 = local_1b8;
+    lVar17 = 2;
+    puVar18 = local_1b8;
     do {
-      uVar3 = *(ulong64 *)&puVar20->stateFlags;
-      uVar4 = *(ulong64 *)&puVar20->commandTime;
-      bVar5 = (puVar20->angles).xy;
-      *puVar19 = puVar20->buttons;
-      puVar19[1] = uVar3;
-      puVar19[2] = uVar4;
-      *(base_vec2_t<int> *)(puVar19 + 3) = bVar5;
-      uVar3 = *(ulong64 *)((puVar20->weapon).stickerIndices + 1);
-      uVar4 = *(ulong64 *)&(puVar20->weapon).weaponOthers;
-      uVar6 = *(ulong64 *)((puVar20->weapon).weaponAttachments + 6);
-      puVar19[4] = *(ulong64 *)((longlong)&puVar20->angles + 8);
-      puVar19[5] = uVar3;
-      puVar19[6] = uVar4;
-      puVar19[7] = uVar6;
-      uVar3 = *(ulong64 *)((puVar20->weapon).attachmentVariationIndices + 9);
-      uVar4 = *(ulong64 *)((puVar20->weapon).attachmentVariationIndices + 0x11);
-      uVar6 = *(ulong64 *)((puVar20->weapon).attachmentVariationIndices + 0x19);
-      puVar19[8] = *(ulong64 *)((puVar20->weapon).attachmentVariationIndices + 1);
-      puVar19[9] = uVar3;
-      puVar19[10] = uVar4;
-      puVar19[0xb] = uVar6;
-      uVar3 = *(ulong64 *)((puVar20->offHand).stickerIndices + 3);
-      puVar19[0xc] = *(ulong64 *)&puVar20->offHand;
-      puVar19[0xd] = uVar3;
-      puVar1 = puVar19 + 0x10;
-      uVar3 = *(ulong64 *)((puVar20->offHand).weaponAttachments + 10);
-      puVar19[0xe] = *(ulong64 *)((puVar20->offHand).weaponAttachments + 2);
-      puVar19[0xf] = uVar3;
-      puVar20 = (usercmd_s *)((puVar20->offHand).attachmentVariationIndices + 5);
-      lVar18 = lVar18 + -1;
-      puVar19 = puVar1;
-    } while (lVar18 != 0);
-    *puVar1 = puVar20->buttons;
+      uVar3 = *(ulong64 *)&puVar19->stateFlags;
+      uVar4 = *(ulong64 *)&puVar19->commandTime;
+      bVar5 = (puVar19->angles).xy;
+      *puVar18 = puVar19->buttons;
+      puVar18[1] = uVar3;
+      puVar18[2] = uVar4;
+      *(base_vec2_t<int> *)(puVar18 + 3) = bVar5;
+      uVar3 = *(ulong64 *)((puVar19->weapon).stickerIndices + 1);
+      uVar4 = *(ulong64 *)&(puVar19->weapon).weaponOthers;
+      uVar6 = *(ulong64 *)((puVar19->weapon).weaponAttachments + 6);
+      puVar18[4] = *(ulong64 *)((longlong)&puVar19->angles + 8);
+      puVar18[5] = uVar3;
+      puVar18[6] = uVar4;
+      puVar18[7] = uVar6;
+      uVar3 = *(ulong64 *)((puVar19->weapon).attachmentVariationIndices + 9);
+      uVar4 = *(ulong64 *)((puVar19->weapon).attachmentVariationIndices + 0x11);
+      uVar6 = *(ulong64 *)((puVar19->weapon).attachmentVariationIndices + 0x19);
+      puVar18[8] = *(ulong64 *)((puVar19->weapon).attachmentVariationIndices + 1);
+      puVar18[9] = uVar3;
+      puVar18[10] = uVar4;
+      puVar18[0xb] = uVar6;
+      uVar3 = *(ulong64 *)((puVar19->offHand).stickerIndices + 3);
+      puVar18[0xc] = *(ulong64 *)&puVar19->offHand;
+      puVar18[0xd] = uVar3;
+      puVar1 = puVar18 + 0x10;
+      uVar3 = *(ulong64 *)((puVar19->offHand).weaponAttachments + 10);
+      puVar18[0xe] = *(ulong64 *)((puVar19->offHand).weaponAttachments + 2);
+      puVar18[0xf] = uVar3;
+      puVar19 = (usercmd_s *)((puVar19->offHand).attachmentVariationIndices + 5);
+      lVar17 = lVar17 + -1;
+      puVar18 = puVar1;
+    } while (lVar17 != 0);
+    *puVar1 = puVar19->buttons;
   }
   else {
-    pfVar21 = &local_1e8;
-    for (lVar18 = 4; lVar18 != 0; lVar18 = lVar18 + -1) {
-      *(undefined1 *)pfVar21 = 0;
-      pfVar21 = (float *)((longlong)pfVar21 + 1);
+    pfVar20 = &local_1e8;
+    for (lVar17 = 4; lVar17 != 0; lVar17 = lVar17 + -1) {
+      *(undefined1 *)pfVar20 = 0;
+      pfVar20 = (float *)((longlong)pfVar20 + 1);
     }
   }
   auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)local_11b));
-  auVar25 = vcvtdq2ps_avx(ZEXT416((uint)-(int)local_11c));
-  fVar24 = auVar25._0_4_;
-  fVar9 = fVar24 * 0.007874016;
-  fVar26 = auVar2._0_4_;
-  fVar24 = (fVar24 * fVar24 + fVar26 * fVar26) * 6.200012e-05;
-  auVar30 = ZEXT464(0x3f800000);
-  if (1.0 < fVar24) {
-    auVar25 = ZEXT416((uint)SQRT(fVar24));
-    auVar2 = vcmpss_avx(auVar25,SUB6416(ZEXT464(0x80000000),0),2);
-    auVar2 = vblendvps_avx(auVar25,auVar30._0_16_,auVar2);
-    fVar24 = 1.0 / auVar2._0_4_;
-    fVar26 = fVar24 * fVar26;
-    fVar9 = fVar24 * fVar9;
+  auVar24 = vcvtdq2ps_avx(ZEXT416((uint)-(int)local_11c));
+  fVar23 = auVar24._0_4_;
+  fVar9 = fVar23 * 0.007874016;
+  fVar25 = auVar2._0_4_;
+  fVar23 = (fVar23 * fVar23 + fVar25 * fVar25) * 6.200012e-05;
+  auVar29 = ZEXT464(0x3f800000);
+  if (1.0 < fVar23) {
+    auVar24 = ZEXT416((uint)SQRT(fVar23));
+    auVar2 = vcmpss_avx(auVar24,SUB6416(ZEXT464(0x80000000),0),2);
+    auVar2 = vblendvps_avx(auVar24,auVar29._0_16_,auVar2);
+    fVar23 = 1.0 / auVar2._0_4_;
+    fVar25 = fVar23 * fVar25;
+    fVar9 = fVar23 * fVar9;
   }
   auVar2 = vcvtdq2ps_avx(ZEXT416((uint)pcVar12->frametime));
-  fVar24 = param_11 * param_2->cursorMoveRate * 0.002 * auVar2._0_4_;
-  fVar28 = SQRT(param_2->cursorWidth * param_2->cursorWidth +
-                param_2->cursorHeight * param_2->cursorHeight);
-  (param_2->cursorOffset).v[0] = fVar24 * fVar26 * 0.007874016 + (param_2->cursorOffset).v[0];
-  fVar24 = fVar24 * fVar9 + (param_2->cursorOffset).v[1];
-  (param_2->cursorOffset).v[1] = fVar24;
-  fVar9 = (param_2->cursorOffset).v[0];
-  fVar24 = fVar9 * fVar9 + fVar24 * fVar24;
-  fVar26 = param_11 * param_2->maxRadiusPct - fVar28;
-  if (fVar26 * fVar26 < fVar24) {
-    auVar25 = ZEXT416((uint)SQRT(fVar24));
-    auVar2 = vcmpss_avx(auVar25,SUB6416(ZEXT464(0x80000000),0),2);
-    auVar2 = vblendvps_avx(auVar25,auVar30._0_16_,auVar2);
-    fVar24 = 1.0 / auVar2._0_4_;
-    (param_2->cursorOffset).v[0] = fVar9 * fVar24;
-    (param_2->cursorOffset).v[1] = fVar24 * (param_2->cursorOffset).v[1];
-    fVar28 = param_11 * param_2->maxRadiusPct - fVar28;
-    (param_2->cursorOffset).v[0] = fVar28 * (param_2->cursorOffset).v[0];
-    (param_2->cursorOffset).v[1] = fVar28 * (param_2->cursorOffset).v[1];
+  fVar23 = radarRadius * options->cursorMoveRate * 0.002 * auVar2._0_4_;
+  fVar27 = SQRT(options->cursorWidth * options->cursorWidth +
+                options->cursorHeight * options->cursorHeight);
+  (options->cursorOffset).v[0] = fVar23 * fVar25 * 0.007874016 + (options->cursorOffset).v[0];
+  fVar23 = fVar23 * fVar9 + (options->cursorOffset).v[1];
+  (options->cursorOffset).v[1] = fVar23;
+  fVar9 = (options->cursorOffset).v[0];
+  fVar23 = fVar9 * fVar9 + fVar23 * fVar23;
+  fVar25 = radarRadius * options->maxRadiusPct - fVar27;
+  if (fVar25 * fVar25 < fVar23) {
+    auVar24 = ZEXT416((uint)SQRT(fVar23));
+    auVar2 = vcmpss_avx(auVar24,SUB6416(ZEXT464(0x80000000),0),2);
+    auVar2 = vblendvps_avx(auVar24,auVar29._0_16_,auVar2);
+    fVar23 = 1.0 / auVar2._0_4_;
+    (options->cursorOffset).v[0] = fVar9 * fVar23;
+    (options->cursorOffset).v[1] = fVar23 * (options->cursorOffset).v[1];
+    fVar27 = radarRadius * options->maxRadiusPct - fVar27;
+    (options->cursorOffset).v[0] = fVar27 * (options->cursorOffset).v[0];
+    (options->cursorOffset).v[1] = fVar27 * (options->cursorOffset).v[1];
   }
   uVar8 = 0xffffffff;
   fVar9 = -1.0;
   uVar10 = 0;
-  uVar23 = 0;
-  piVar22 = &pcVar12->targets[0].materialIndex;
-  uVar29 = 0x7fffffff;
-  fVar26 = -0.017453292;
-  fVar24 = 0.5;
+  uVar22 = 0;
+  piVar21 = &pcVar12->targets[0].materialIndex;
+  uVar28 = 0x7fffffff;
+  fVar25 = -0.017453292;
+  fVar23 = 0.5;
   do {
-    if (((((targetInfo_t *)(piVar22 + -4))->entNum == 0x7ff) || ((piVar22[0x13] & 0x1000U) == 0)) ||
-       (*piVar22 < 0)) {
-      param_2->paintedTargets = param_2->paintedTargets & ~(1L << (uVar23 & 0x3f));
+    if (((((targetInfo_t *)(piVar21 + -4))->entNum == 0x7ff) || ((piVar21[0x13] & 0x1000U) == 0)) ||
+       (*piVar21 < 0)) {
+      options->paintedTargets = options->paintedTargets & ~(1L << (uVar22 & 0x3f));
     }
     else {
-      pCVar14 = CgHandler::getHandler(param_1);
-      pcVar15 = CG_GetEntity(pCVar14->m_localClientNum,((targetInfo_t *)(piVar22 + -4))->entNum);
+      pCVar14 = CgHandler::getHandler(localClientNum);
+      pcVar15 = CG_GetEntity(pCVar14->m_localClientNum,((targetInfo_t *)(piVar21 + -4))->entNum);
       if (pcVar15 == (centity_t *)0x0) {
         peVar16 = (entityType_s *)&DAT_00000008;
       }
@@ -267,39 +268,39 @@ LUIElement_RadarTargeting_HandleCursor
         peVar16 = &(pcVar15->nextState).eType;
       }
       if (*peVar16 != ET_MISSILE) {
-        fVar28 = (param_2->cursorOffset).v[0] - param_12->v[0];
-        fVar27 = (param_2->cursorOffset).v[1] - param_12->v[1];
-        FastSinCos(fVar26 * *local_1e0,&local_1e4,&local_1e8);
-        auVar2 = vcvtdq2ps_avx(ZEXT416((uint)piVar22[3]));
-        if ((((float)((uint)(fVar28 * local_1e8 - fVar27 * local_1e4) & uVar29) <
-              auVar2._0_4_ * fVar24) &&
-            ((float)((uint)(fVar28 * local_1e4 + fVar27 * local_1e8) & uVar29) <
-             (float)piVar22[4] * fVar24)) &&
-           ((fVar28 = fVar28 * fVar28 + fVar27 * fVar27, uVar8 == 0xffffffff || (fVar28 < fVar9))))
+        fVar27 = (options->cursorOffset).v[0] - targetScreenOffsets->v[0];
+        fVar26 = (options->cursorOffset).v[1] - targetScreenOffsets->v[1];
+        FastSinCos(fVar25 * *local_1e0,&local_1e4,&local_1e8);
+        auVar2 = vcvtdq2ps_avx(ZEXT416((uint)piVar21[3]));
+        if ((((float)((uint)(fVar27 * local_1e8 - fVar26 * local_1e4) & uVar28) <
+              auVar2._0_4_ * fVar23) &&
+            ((float)((uint)(fVar27 * local_1e4 + fVar26 * local_1e8) & uVar28) <
+             (float)piVar21[4] * fVar23)) &&
+           ((fVar27 = fVar27 * fVar27 + fVar26 * fVar26, uVar8 == 0xffffffff || (fVar27 < fVar9))))
         {
           uVar8 = uVar10;
-          fVar9 = fVar28;
+          fVar9 = fVar27;
         }
       }
     }
-    fVar28 = auVar30._0_4_;
+    fVar27 = auVar29._0_4_;
     uVar10 = uVar10 + 1;
-    uVar23 = uVar23 + 1;
-    piVar22 = piVar22 + 0x1e;
-    param_12 = param_12 + 1;
+    uVar22 = uVar22 + 1;
+    piVar21 = piVar21 + 0x1e;
+    targetScreenOffsets = targetScreenOffsets + 1;
     local_1e0 = local_1e0 + 1;
   } while ((int)uVar10 < 0x40);
   if ((int)uVar8 < 0) {
-    if (param_2->paintedTargets == 0) goto LAB_1425f913f;
+    if (options->paintedTargets == 0) goto LAB_1425f913f;
   }
-  else if ((param_2->paintedTargets >> ((ulonglong)uVar8 & 0x3f) & 1) != 0) goto LAB_1425f913f;
-  param_2->paintedTargets = 0;
+  else if ((options->paintedTargets >> ((ulonglong)uVar8 & 0x3f) & 1) != 0) goto LAB_1425f913f;
+  options->paintedTargets = 0;
   if (-1 < (int)uVar8) {
-    param_2->paintedTargets = 1L << ((longlong)(int)uVar8 & 0x3fU);
+    options->paintedTargets = 1L << ((longlong)(int)uVar8 & 0x3fU);
   }
   bVar7 = LUI_CoD_InFrontend();
   if ((bVar7) || (bVar7 = Com_GameMode_SupportsFeature(UI_MULTIPLAYER), !bVar7)) {
-    pcVar17 = va("cmd lui radar_targeted %i\n");
+    text = va("cmd lui radar_targeted %i\n");
   }
   else {
     iVar11 = NetConstStrings_GetLuiStringIndex("radar_targeted",(uint *)&local_1e4);
@@ -307,19 +308,19 @@ LUIElement_RadarTargeting_HandleCursor
       Com_PrintWarning(0xd,
                        "LUI_CustomElement_RadarTargeting: could not find NetConstString index for radar_targeted\n"
                       );
-      fVar28 = auVar30._0_4_;
+      fVar27 = auVar29._0_4_;
       goto LAB_1425f913f;
     }
-    pcVar17 = va("cmd lui %i %i %i\n");
+    text = va("cmd lui %i %i %i\n");
   }
-  Cbuf_AddText(param_1,pcVar17);
-  fVar28 = auVar30._0_4_;
+  Cbuf_AddText(localClientNum,text);
+  fVar27 = auVar29._0_4_;
 LAB_1425f913f:
   LUI_Render_DrawQuadRotated
-            (param_1,local_1c8,local_1d8->v[0] + (param_2->cursorOffset).v[0],
-             local_1d8->v[1] + (param_2->cursorOffset).v[1],param_2->cursorWidth,
-             param_2->cursorHeight,0.0,0.0,fVar28,fVar28,0.0,param_5,param_6,param_7,param_8,
-             param_2->cursorMaterial,local_1d0);
+            (localClientNum,local_1c8,local_1d8->v[0] + (options->cursorOffset).v[0],
+             local_1d8->v[1] + (options->cursorOffset).v[1],options->cursorWidth,
+             options->cursorHeight,0.0,0.0,fVar27,fVar27,0.0,red,green,blue,alpha,
+             options->cursorMaterial,local_1d0);
   return;
 }
 
@@ -335,15 +336,15 @@ LAB_1425f913f:
 
 RadarTargetingOptions * __cdecl
 LUI_LUIElement_RetrieveCustomElementData<RadarTargetingOptions>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -378,45 +379,44 @@ LUI_LUIElement_RetrieveCustomElementData<RadarTargetingOptions>
 
 void __cdecl
 LUIElement_RadarTargeting_Draw
-          (LocalClientNum_t param_1,RadarTargetingOptions *param_2,LUIElement *param_3,
-          LUIElement *param_4,float param_5,float param_6,float param_7,float param_8,
-          lua_State *param_9)
+          (LocalClientNum_t localClientNum,RadarTargetingOptions *options,LUIElement *element,
+          LUIElement *root,float red,float green,float blue,float alpha,lua_State *luaVM)
 
 {
   int iVar1;
-  float fVar2;
-  bool bVar3;
-  cg_t *pcVar4;
-  centity_t *pcVar5;
-  GfxImage *pGVar6;
-  cpose_t *pcVar7;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var8;
-  Material *pMVar9;
-  targetInfo_t *ptVar10;
-  longlong lVar11;
-  int *piVar12;
-  float fVar13;
-  float fVar14;
+  float radarRadius;
+  bool bVar2;
+  cg_t *pcVar3;
+  centity_t *pose;
+  GfxImage *material;
+  cpose_t *pose_00;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var4;
+  Material *pMVar5;
+  targetInfo_t *ptVar6;
+  longlong lVar7;
+  int *piVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  undefined1 auVar13 [16];
+  undefined1 extraout_var [60];
+  undefined1 auVar14 [16];
   float fVar15;
   float fVar16;
-  undefined1 auVar17 [16];
-  undefined1 extraout_var [60];
-  undefined1 auVar18 [16];
+  double dVar17;
+  float fVar18;
   float fVar19;
-  float fVar20;
-  double dVar21;
-  float fVar22;
+  undefined1 auVar20 [64];
+  undefined1 auVar21 [64];
+  undefined1 auVar22 [64];
   float fVar23;
   undefined1 auVar24 [64];
-  undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
-  float fVar27;
-  undefined1 auVar28 [64];
-  uint uVar29;
-  float fVar30;
-  undefined4 uVar31;
-  undefined4 uVar32;
-  undefined1 auVar33 [64];
+  uint uVar25;
+  float fVar26;
+  undefined4 uVar27;
+  undefined4 uVar28;
+  undefined1 auVar29 [64];
   undefined1 auStackY_538 [32];
   vec2_t local_480;
   vec3_t local_478;
@@ -431,266 +431,266 @@ LUIElement_RadarTargeting_Draw
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_538;
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar4 == (cg_t *)0x0) {
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0xdd,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_2 == (RadarTargetingOptions *)0x0) {
+  if (options == (RadarTargetingOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0xde,ASSERT_TYPE_ASSERT,"(options)","%s");
   }
-  if (param_4 == (LUIElement *)0x0) {
+  if (root == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0xdf,ASSERT_TYPE_ASSERT,"(root)","%s");
   }
-  if (param_3 == (LUIElement *)0x0) {
+  if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0xe0,ASSERT_TYPE_ASSERT,"(element)","%s");
   }
-  if (param_9 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0xe1,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  bVar3 = LUIElement_IsImageLike(param_3);
-  if (!bVar3) {
+  bVar2 = LUIElement_IsImageLike(element);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0xe4,ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
   }
-  auVar33 = ZEXT464((uint)param_6);
-  auVar24 = ZEXT464((uint)param_5);
-  fVar22 = param_8;
-  fVar23 = param_7;
+  auVar29 = ZEXT464((uint)green);
+  auVar20 = ZEXT464((uint)red);
+  fVar18 = alpha;
+  fVar19 = blue;
   LUI_Render_ImageFill
-            (param_1,param_3,param_5,param_6,param_7,param_8,
-             (param_3->field36_0x110).imageData.image,param_9);
-  fVar13 = LUI_Render_GetCurrentUnitScale();
-  local_438._0_8_ = *(undefined8 *)(param_3->currentAnimationState).position.x.offsets;
-  local_438._8_8_ = *(undefined8 *)(param_3->currentAnimationState).position.x.global;
-  local_428 = *&(param_3->currentAnimationState).position.x.anchors;
-  fVar14 = LUI_Measure((LUIElementAxisPosition *)local_438);
-  local_438._0_8_ = *(undefined8 *)(param_3->currentAnimationState).position.y.offsets;
-  local_438._8_8_ = *(undefined8 *)(param_3->currentAnimationState).position.y.global;
-  local_428 = *&(param_3->currentAnimationState).position.y.anchors;
-  fVar14 = fVar14 * fVar13;
-  fVar15 = LUI_Measure((LUIElementAxisPosition *)local_438);
-  fVar15 = fVar15 * fVar13;
-  fVar13 = (param_2->radarCenterOffsetX + 0.5) * fVar14 + param_3->left;
-  fVar16 = (param_2->radarCenterOffsetY + 0.5) * fVar15 + param_3->top;
-  fVar2 = fVar16 - param_3->top;
-  fVar19 = fVar15;
-  local_480.v[0] = fVar13;
-  local_480.v[1] = fVar16;
-  pcVar5 = CG_GetEntity(param_1,pcVar4->clientNum);
-  ptVar10 = pcVar4->targets;
-  lVar11 = 0;
-  while ((ptVar10->entNum == 0x7ff || ((ptVar10->flags & 0x2000U) == 0))) {
-    lVar11 = lVar11 + 1;
-    ptVar10 = ptVar10 + 1;
-    if (0x3f < lVar11) {
+            (localClientNum,element,red,green,blue,alpha,(element->field36_0x110).imageData.image,
+             luaVM);
+  fVar9 = LUI_Render_GetCurrentUnitScale();
+  local_438._0_8_ = *(undefined8 *)(element->currentAnimationState).position.x.offsets;
+  local_438._8_8_ = *(undefined8 *)(element->currentAnimationState).position.x.global;
+  local_428 = *&(element->currentAnimationState).position.x.anchors;
+  fVar10 = LUI_Measure((LUIElementAxisPosition *)local_438);
+  local_438._0_8_ = *(undefined8 *)(element->currentAnimationState).position.y.offsets;
+  local_438._8_8_ = *(undefined8 *)(element->currentAnimationState).position.y.global;
+  local_428 = *&(element->currentAnimationState).position.y.anchors;
+  fVar10 = fVar10 * fVar9;
+  fVar11 = LUI_Measure((LUIElementAxisPosition *)local_438);
+  fVar11 = fVar11 * fVar9;
+  fVar9 = (options->radarCenterOffsetX + 0.5) * fVar10 + element->left;
+  fVar12 = (options->radarCenterOffsetY + 0.5) * fVar11 + element->top;
+  radarRadius = fVar12 - element->top;
+  fVar15 = fVar11;
+  local_480.v[0] = fVar9;
+  local_480.v[1] = fVar12;
+  pose = CG_GetEntity(localClientNum,pcVar3->clientNum);
+  ptVar6 = pcVar3->targets;
+  lVar7 = 0;
+  while ((ptVar6->entNum == 0x7ff || ((ptVar6->flags & 0x2000U) == 0))) {
+    lVar7 = lVar7 + 1;
+    ptVar6 = ptVar6 + 1;
+    if (0x3f < lVar7) {
 LAB_1425f7fff:
       AnglesToAxis(&local_418,&local_468);
-      CG_GetPoseOrigin(&pcVar5->pose,&local_408);
-      if (pcVar5 == (centity_t *)0x0) {
+      CG_GetPoseOrigin(&pose->pose,&local_408);
+      if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x228,
                            ASSERT_TYPE_ASSERT,"(pose)","%s");
       }
-      local_418.v[0] = (pcVar5->pose).angles.v[0];
-      pGVar6 = param_2->maskMaterial;
-      local_418.v[1] = (pcVar5->pose).angles.v[1];
-      local_418.v[2] = (pcVar5->pose).angles.v[2];
-      fVar20 = 0.0;
-      if (pGVar6 == (GfxImage *)0x0) {
-        auVar25 = ZEXT464(0x3f800000);
+      local_418.v[0] = (pose->pose).angles.v[0];
+      material = options->maskMaterial;
+      local_418.v[1] = (pose->pose).angles.v[1];
+      local_418.v[2] = (pose->pose).angles.v[2];
+      fVar16 = 0.0;
+      if (material == (GfxImage *)0x0) {
+        auVar21 = ZEXT464(0x3f800000);
       }
       else {
-        if (param_2->maskResetMaterial == (GfxImage *)0x0) {
-          auVar25 = ZEXT464(0x3f800000);
+        if (options->maskResetMaterial == (GfxImage *)0x0) {
+          auVar21 = ZEXT464(0x3f800000);
         }
         else {
-          auVar25 = ZEXT464(0x3f800000);
+          auVar21 = ZEXT464(0x3f800000);
           LUI_Render_DrawQuadRotated
-                    (param_1,param_3,fVar13,fVar16,fVar14 * 2.0,fVar19 * 2.0,0.0,0.0,1.0,1.0,
-                     (param_3->currentAnimationState).zRot,0.0,0.0,0.0,1.0,
-                     param_2->maskResetMaterial,param_9);
-          pGVar6 = param_2->maskMaterial;
+                    (localClientNum,element,fVar9,fVar12,fVar10 * 2.0,fVar15 * 2.0,0.0,0.0,1.0,1.0,
+                     (element->currentAnimationState).zRot,0.0,0.0,0.0,1.0,
+                     options->maskResetMaterial,luaVM);
+          material = options->maskMaterial;
         }
         LUI_Render_ImageFill
-                  (param_1,param_3,auVar24._0_4_,auVar33._0_4_,fVar23,fVar22,pGVar6,param_9);
+                  (localClientNum,element,auVar20._0_4_,auVar29._0_4_,fVar19,fVar18,material,luaVM);
       }
-      lVar11 = 0;
-      piVar12 = &pcVar4->targets[0].minSize;
+      lVar7 = 0;
+      piVar8 = &pcVar3->targets[0].minSize;
       do {
-        dVar21 = 0.000244140625;
-        uVar29 = 0x80000000;
-        iVar1 = ((targetInfo_t *)(piVar12 + -7))->entNum;
-        (&local_3e8)[lVar11] = 0;
-        if (((iVar1 != 0x7ff) && ((piVar12[0x10] & 0x1000U) != 0)) && (-1 < piVar12[-3])) {
-          fVar16 = (float)*piVar12;
-          fVar14 = (float)piVar12[1];
-          fVar13 = SQRT(fVar14 * fVar14 + fVar16 * fVar16) * (auVar25._0_4_ / fVar15);
-          pcVar7 = CG_GetPose(param_1,iVar1);
-          if (pcVar7 == (cpose_t *)0x0) {
+        dVar17 = 0.000244140625;
+        uVar25 = 0x80000000;
+        iVar1 = ((targetInfo_t *)(piVar8 + -7))->entNum;
+        (&local_3e8)[lVar7] = 0;
+        if (((iVar1 != 0x7ff) && ((piVar8[0x10] & 0x1000U) != 0)) && (-1 < piVar8[-3])) {
+          fVar12 = (float)*piVar8;
+          fVar10 = (float)piVar8[1];
+          fVar9 = SQRT(fVar10 * fVar10 + fVar12 * fVar12) * (auVar21._0_4_ / fVar11);
+          pose_00 = CG_GetPose(localClientNum,iVar1);
+          if (pose_00 == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                                ASSERT_TYPE_ASSERT,"(pose)","%s");
           }
-          if ((pcVar7->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+          if ((pose_00->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                                ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
           }
-          p_Var8 = ObfuscateGetFunctionPointer_origin((pcVar7->origin).Get_origin,pcVar7);
-          (*p_Var8)((vec4_t *)&(pcVar7->origin).origin,&local_478);
-          if (pcVar7->isPosePrecise != '\0') {
-            auVar17 = vcvtdq2pd_avx(ZEXT416((uint)local_478.v[0]));
-            auVar18 = vcvtdq2pd_avx(ZEXT416((uint)local_478.v[1]));
-            local_478.v[0] = (float)(auVar17._0_8_ * dVar21);
-            local_478.v[1] = (float)(auVar18._0_8_ * dVar21);
-            auVar17 = vcvtdq2pd_avx(ZEXT416((uint)local_478.v[2]));
-            local_478.v[2] = (float)(auVar17._0_8_ * dVar21);
+          p_Var4 = ObfuscateGetFunctionPointer_origin((pose_00->origin).Get_origin,pose_00);
+          (*p_Var4)((vec4_t *)&(pose_00->origin).origin,&local_478);
+          if (pose_00->isPosePrecise != '\0') {
+            auVar13 = vcvtdq2pd_avx(ZEXT416((uint)local_478.v[0]));
+            auVar14 = vcvtdq2pd_avx(ZEXT416((uint)local_478.v[1]));
+            local_478.v[0] = (float)(auVar13._0_8_ * dVar17);
+            local_478.v[1] = (float)(auVar14._0_8_ * dVar17);
+            auVar13 = vcvtdq2pd_avx(ZEXT416((uint)local_478.v[2]));
+            local_478.v[2] = (float)(auVar13._0_8_ * dVar17);
           }
-          local_3f8.v[0] = (pcVar7->angles).v[0];
-          local_3f8.v[1] = (pcVar7->angles).v[1];
-          local_3f8.v[2] = (pcVar7->angles).v[2];
-          fVar23 = (float)((uint)((local_478.v[1] - local_408.v[1]) * (float)local_468._16_4_ +
+          local_3f8.v[0] = (pose_00->angles).v[0];
+          local_3f8.v[1] = (pose_00->angles).v[1];
+          local_3f8.v[2] = (pose_00->angles).v[2];
+          fVar19 = (float)((uint)((local_478.v[1] - local_408.v[1]) * (float)local_468._16_4_ +
                                   (local_478.v[0] - local_408.v[0]) * (float)local_468._12_4_ +
                                  (local_478.v[2] - local_408.v[2]) * (float)local_468._20_4_) ^
-                          uVar29);
-          fVar22 = (float)((uint)((local_478.v[1] - local_408.v[1]) * (float)local_468._4_4_ +
+                          uVar25);
+          fVar18 = (float)((uint)((local_478.v[1] - local_408.v[1]) * (float)local_468._4_4_ +
                                   (local_478.v[0] - local_408.v[0]) * (float)local_468._0_4_ +
                                  (local_478.v[2] - local_408.v[2]) * (float)local_468._8_4_) ^
-                          uVar29);
-          fVar19 = SQRT(fVar22 * fVar22 + fVar23 * fVar23);
-          auVar17 = vcmpss_avx(ZEXT416((uint)fVar19),ZEXT416(0x80000000),2);
-          auVar17 = vblendvps_avx(ZEXT416((uint)fVar19),auVar25._0_16_,auVar17);
-          auVar33 = ZEXT1664(CONCAT124(auVar25._4_12_,auVar25._0_4_ / auVar17._0_4_));
-          auVar17 = vminss_avx(ZEXT416((uint)(fVar19 / param_2->maxDistance)),auVar25._0_16_);
-          auVar24._0_4_ = powf(auVar17._0_4_,param_2->distanceExponent);
-          auVar24._4_60_ = extraout_var;
-          auVar17 = auVar24._0_16_;
-          if (fVar20 < param_2->minRadiusPct) {
-            auVar17 = vmaxss_avx(ZEXT416((uint)(param_2->minRadiusPct + fVar13)),auVar17);
+                          uVar25);
+          fVar15 = SQRT(fVar18 * fVar18 + fVar19 * fVar19);
+          auVar13 = vcmpss_avx(ZEXT416((uint)fVar15),ZEXT416(0x80000000),2);
+          auVar13 = vblendvps_avx(ZEXT416((uint)fVar15),auVar21._0_16_,auVar13);
+          auVar29 = ZEXT1664(CONCAT124(auVar21._4_12_,auVar21._0_4_ / auVar13._0_4_));
+          auVar13 = vminss_avx(ZEXT416((uint)(fVar15 / options->maxDistance)),auVar21._0_16_);
+          auVar20._0_4_ = powf(auVar13._0_4_,options->distanceExponent);
+          auVar20._4_60_ = extraout_var;
+          auVar13 = auVar20._0_16_;
+          if (fVar16 < options->minRadiusPct) {
+            auVar13 = vmaxss_avx(ZEXT416((uint)(options->minRadiusPct + fVar9)),auVar13);
           }
-          if (param_2->maxRadiusPct < auVar25._0_4_) {
-            auVar17 = vminss_avx(ZEXT416((uint)(param_2->maxRadiusPct - fVar13)),auVar17);
+          if (options->maxRadiusPct < auVar21._0_4_) {
+            auVar13 = vminss_avx(ZEXT416((uint)(options->maxRadiusPct - fVar9)),auVar13);
           }
-          fVar30 = auVar17._0_4_ * fVar2;
-          fVar27 = fVar30 * auVar33._0_4_ * fVar23;
-          fVar30 = fVar30 * auVar33._0_4_ * fVar22;
-          *(float *)((longlong)&local_3e8 + lVar11 * 8 + 4) = fVar30;
-          *(float *)(&local_3e8 + lVar11) = fVar27;
+          fVar26 = auVar13._0_4_ * radarRadius;
+          fVar23 = fVar26 * auVar29._0_4_ * fVar19;
+          fVar26 = fVar26 * auVar29._0_4_ * fVar18;
+          *(float *)((longlong)&local_3e8 + lVar7 * 8 + 4) = fVar26;
+          *(float *)(&local_3e8 + lVar7) = fVar23;
           AngleVectors(&local_3f8,(vec3_t *)local_438,(vec3_t *)0x0,(vec3_t *)0x0);
-          fVar13 = (float)local_438._0_4_ * (float)local_468._0_4_ +
-                   (float)local_438._4_4_ * (float)local_468._4_4_ +
-                   (float)local_438._8_4_ * (float)local_468._8_4_;
-          fVar19 = (float)local_438._0_4_ * (float)local_468._12_4_ +
+          fVar9 = (float)local_438._0_4_ * (float)local_468._0_4_ +
+                  (float)local_438._4_4_ * (float)local_468._4_4_ +
+                  (float)local_438._8_4_ * (float)local_468._8_4_;
+          fVar15 = (float)local_438._0_4_ * (float)local_468._12_4_ +
                    (float)local_438._4_4_ * (float)local_468._16_4_ +
                    (float)local_438._8_4_ * (float)local_468._20_4_;
-          fVar22 = (float)local_438._0_4_ * (float)local_468._24_4_ +
+          fVar18 = (float)local_438._0_4_ * (float)local_468._24_4_ +
                    (float)local_438._4_4_ * (float)local_468._28_4_ +
                    (float)local_438._8_4_ * (float)local_468._32_4_;
-          fVar23 = fVar13 * (float)local_468._0_4_ + fVar19 * (float)local_468._12_4_ +
-                   fVar22 * (float)local_468._24_4_;
-          fVar20 = (float)local_468._4_4_ * fVar13 + (float)local_468._16_4_ * fVar19 +
-                   fVar22 * (float)local_468._28_4_;
-          auVar28 = ZEXT464(0x3f800000);
-          fVar13 = (float)local_468._8_4_ * fVar13 + (float)local_468._20_4_ * fVar19 +
-                   fVar22 * (float)local_468._32_4_;
-          auVar18 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar23 * fVar23 + fVar13 * fVar13));
-          auVar17 = vcmpss_avx(auVar18,ZEXT416(0x80000000),2);
-          auVar17 = vblendvps_avx(auVar18,auVar28._0_16_,auVar17);
-          fVar19 = 1.0 / auVar17._0_4_;
-          fVar23 = fVar19 * fVar23;
-          fVar20 = fVar19 * fVar20;
-          fVar19 = fVar19 * fVar13;
-          uVar31 = local_468._16_4_;
-          uVar32 = local_468._20_4_;
-          fVar13 = acosf((float)local_468._4_4_ * fVar20 + fVar23 * (float)local_468._0_4_ +
-                         (float)local_468._8_4_ * fVar19);
-          iVar1 = piVar12[-3];
-          auVar18._0_4_ = -(fVar13 * -57.295776);
-          auVar18._4_4_ = 0x80000000;
-          auVar18._8_4_ = 0x80000000;
-          auVar18._12_4_ = 0x80000000;
-          auVar17._0_12_ = ZEXT812(0);
-          auVar17._12_4_ = 0;
-          auVar25 = ZEXT1664(auVar17);
-          auVar17 = vcmpss_avx(auVar17,ZEXT416((uint)((float)uVar31 * fVar20 +
-                                                      fVar23 * (float)local_468._12_4_ +
-                                                     (float)uVar32 * fVar19)),2);
-          auVar17 = vblendvps_avx(auVar18,ZEXT416((uint)(fVar13 * -57.295776)),auVar17);
-          auVar26 = ZEXT1664(auVar17);
-          local_1e8[lVar11] = auVar17._0_4_;
-          pMVar9 = CG_Draw_MaterialHandleForIndex(param_1,iVar1);
-          if (pMVar9 == (Material *)0x0) {
+          fVar19 = fVar9 * (float)local_468._0_4_ + fVar15 * (float)local_468._12_4_ +
+                   fVar18 * (float)local_468._24_4_;
+          fVar16 = (float)local_468._4_4_ * fVar9 + (float)local_468._16_4_ * fVar15 +
+                   fVar18 * (float)local_468._28_4_;
+          auVar24 = ZEXT464(0x3f800000);
+          fVar9 = (float)local_468._8_4_ * fVar9 + (float)local_468._20_4_ * fVar15 +
+                  fVar18 * (float)local_468._32_4_;
+          auVar14 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar19 * fVar19 + fVar9 * fVar9));
+          auVar13 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
+          auVar13 = vblendvps_avx(auVar14,auVar24._0_16_,auVar13);
+          fVar15 = 1.0 / auVar13._0_4_;
+          fVar19 = fVar15 * fVar19;
+          fVar16 = fVar15 * fVar16;
+          fVar15 = fVar15 * fVar9;
+          uVar27 = local_468._16_4_;
+          uVar28 = local_468._20_4_;
+          fVar9 = acosf((float)local_468._4_4_ * fVar16 + fVar19 * (float)local_468._0_4_ +
+                        (float)local_468._8_4_ * fVar15);
+          iVar1 = piVar8[-3];
+          auVar14._0_4_ = -(fVar9 * -57.295776);
+          auVar14._4_4_ = 0x80000000;
+          auVar14._8_4_ = 0x80000000;
+          auVar14._12_4_ = 0x80000000;
+          auVar13._0_12_ = ZEXT812(0);
+          auVar13._12_4_ = 0;
+          auVar21 = ZEXT1664(auVar13);
+          auVar13 = vcmpss_avx(auVar13,ZEXT416((uint)((float)uVar27 * fVar16 +
+                                                      fVar19 * (float)local_468._12_4_ +
+                                                     (float)uVar28 * fVar15)),2);
+          auVar13 = vblendvps_avx(auVar14,ZEXT416((uint)(fVar9 * -57.295776)),auVar13);
+          auVar22 = ZEXT1664(auVar13);
+          local_1e8[lVar7] = auVar13._0_4_;
+          pMVar5 = CG_Draw_MaterialHandleForIndex(localClientNum,iVar1);
+          if (pMVar5 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                                ,0x16b,ASSERT_TYPE_ASSERT,"(material)","%s");
           }
-          if (pMVar9->textureTable->image == (GfxImage *)0x0) {
+          if (pMVar5->textureTable->image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                                ,0x16c,ASSERT_TYPE_ASSERT,"(material->textureTable[0].image)","%s");
           }
-          auVar33 = ZEXT464((uint)param_6);
-          fVar22 = param_8;
-          fVar23 = param_7;
+          auVar29 = ZEXT464((uint)green);
+          fVar18 = alpha;
+          fVar19 = blue;
           LUI_Render_DrawQuadRotated
-                    (param_1,param_3,fVar27 + local_480.v[0],fVar30 + local_480.v[1],fVar16,fVar14,
-                     auVar25._0_4_,auVar25._0_4_,auVar28._0_4_,auVar28._0_4_,auVar26._0_4_,
-                     param_5 * ((vec4_t *)(piVar12 + 6))->v[0],param_6 * (float)piVar12[7],
-                     param_7 * (float)piVar12[8],param_8 * (float)piVar12[9],
-                     pMVar9->textureTable->image,param_9);
-          if (piVar12[-2] < 0) {
-            auVar24 = ZEXT464((uint)param_5);
+                    (localClientNum,element,fVar23 + local_480.v[0],fVar26 + local_480.v[1],fVar12,
+                     fVar10,auVar21._0_4_,auVar21._0_4_,auVar24._0_4_,auVar24._0_4_,auVar22._0_4_,
+                     red * ((vec4_t *)(piVar8 + 6))->v[0],green * (float)piVar8[7],
+                     blue * (float)piVar8[8],alpha * (float)piVar8[9],pMVar5->textureTable->image,
+                     luaVM);
+          if (piVar8[-2] < 0) {
+            auVar20 = ZEXT464((uint)red);
           }
           else {
-            fVar13 = (fVar14 + fVar16) * 0.5;
-            pMVar9 = CG_Draw_MaterialHandleForIndex(param_1,piVar12[-2]);
-            if (pMVar9 == (Material *)0x0) {
+            fVar9 = (fVar10 + fVar12) * 0.5;
+            pMVar5 = CG_Draw_MaterialHandleForIndex(localClientNum,piVar8[-2]);
+            if (pMVar5 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                                  ,0x178,ASSERT_TYPE_ASSERT,"(material)","%s");
             }
-            if (pMVar9->textureTable->image == (GfxImage *)0x0) {
+            if (pMVar5->textureTable->image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                                  ,0x179,ASSERT_TYPE_ASSERT,"(material->textureTable[0].image)","%s")
               ;
             }
-            auVar24 = ZEXT464((uint)param_5);
+            auVar20 = ZEXT464((uint)red);
             LUI_Render_DrawQuadRotated
-                      (param_1,param_3,fVar27 + local_480.v[0],fVar30 + local_480.v[1],fVar13,fVar13
-                       ,auVar25._0_4_,auVar25._0_4_,auVar28._0_4_,auVar28._0_4_,auVar26._0_4_,
-                       param_5 * ((vec4_t *)(piVar12 + 6))->v[0],auVar33._0_4_ * (float)piVar12[7],
-                       fVar23 * (float)piVar12[8],fVar22 * (float)piVar12[9],
-                       pMVar9->textureTable->image,param_9);
+                      (localClientNum,element,fVar23 + local_480.v[0],fVar26 + local_480.v[1],fVar9,
+                       fVar9,auVar21._0_4_,auVar21._0_4_,auVar24._0_4_,auVar24._0_4_,auVar22._0_4_,
+                       red * ((vec4_t *)(piVar8 + 6))->v[0],auVar29._0_4_ * (float)piVar8[7],
+                       fVar19 * (float)piVar8[8],fVar18 * (float)piVar8[9],
+                       pMVar5->textureTable->image,luaVM);
           }
-          auVar25 = ZEXT464(0x3f800000);
-          fVar20 = 0.0;
+          auVar21 = ZEXT464(0x3f800000);
+          fVar16 = 0.0;
         }
-        lVar11 = lVar11 + 1;
-        piVar12 = piVar12 + 0x1e;
-        if (0x3f < lVar11) {
-          if (param_2->cursorMaterial != (GfxImage *)0x0) {
+        lVar7 = lVar7 + 1;
+        piVar8 = piVar8 + 0x1e;
+        if (0x3f < lVar7) {
+          if (options->cursorMaterial != (GfxImage *)0x0) {
             LUIElement_RadarTargeting_HandleCursor
-                      (param_1,param_2,param_3,param_4,auVar24._0_4_,auVar33._0_4_,fVar23,fVar22,
-                       param_9,&local_480,fVar2,(vec2_t *)&local_3e8,local_1e8);
+                      (localClientNum,options,element,root,auVar20._0_4_,auVar29._0_4_,fVar19,fVar18
+                       ,luaVM,&local_480,radarRadius,(vec2_t *)&local_3e8,local_1e8);
           }
           return;
         }
       } while( true );
     }
   }
-  pcVar5 = CG_GetEntity(param_1,ptVar10->entNum);
+  pose = CG_GetEntity(localClientNum,ptVar6->entNum);
   goto LAB_1425f7fff;
 }
 
@@ -724,19 +724,19 @@ LAB_1425f7fff:
 
 void __cdecl
 LUIElement_RadarTargeting_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  if (param_2 == (LUIElement *)0x0) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,399,ASSERT_TYPE_ASSERT,"(element)","%s");
   }
-  if (param_8 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,400,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
@@ -746,34 +746,33 @@ LUIElement_RadarTargeting_Render
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0x191,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_3 == (LUIElement *)0x0) {
+  if (root == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0x192,ASSERT_TYPE_ASSERT,"(root)","%s");
   }
-  if (param_2 == (LUIElement *)0x0) {
+  if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0x4a,ASSERT_TYPE_ASSERT,"(element)","%s");
   }
-  if (param_8 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0x4b,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  if (param_2->customElementData == (RadarTargetingOptions *)0x0) {
+  if (element->customElementData == (RadarTargetingOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0x195,ASSERT_TYPE_ASSERT,"(options)","%s");
   }
   LUIElement_RadarTargeting_Draw
-            (param_1,param_2->customElementData,param_2,param_3,param_5,param_6,param_7,param_4,
-             param_8);
+            (localClientNum,element->customElementData,element,root,red,green,blue,alpha,luaVM);
   return;
 }
 
@@ -793,18 +792,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupRadarTargeting__(
 
 // 1425F96E0  LUI_LuaCall_LUIElement_SetupRadarTargeting  (lui/lui_customelement_radartargeting.cpp:459)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupRadarTargeting(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupRadarTargeting(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupRadarTargeting_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupRadarTargeting_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -821,221 +820,221 @@ int __cdecl LUI_LuaCall_LUIElement_SetupRadarTargeting(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupRadarTargeting_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupRadarTargeting_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
+  LUIElement *element;
   float *_Dst;
+  GfxImage *pGVar3;
+  GfxImage *imageName;
   GfxImage *pGVar4;
   GfxImage *pGVar5;
-  GfxImage *pGVar6;
-  GfxImage *pGVar7;
+  float fVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  pGVar7 = (GfxImage *)0x0;
-  pLVar3->usageFlags = pLVar3->usageFlags | DISABLE_QUADCACHE;
-  pLVar3->renderFunction = LUIElement_RadarTargeting_Render;
-  (pLVar3->field36_0x110).imageData.uMin = 0.0;
-  *(undefined8 *)((longlong)&pLVar3->field36_0x110 + 0xc) = 0x3f800000;
-  (pLVar3->field36_0x110).imageData.vMax = 1.0;
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  element = LUI_ToElement(luaVM,1);
+  pGVar5 = (GfxImage *)0x0;
+  element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+  element->renderFunction = LUIElement_RadarTargeting_Render;
+  (element->field36_0x110).imageData.uMin = 0.0;
+  *(undefined8 *)((longlong)&element->field36_0x110 + 0xc) = 0x3f800000;
+  (element->field36_0x110).imageData.vMax = 1.0;
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar3,param_1);
-  _Dst = lua_newuserdata(param_1,0x50);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar3->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x50);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar3->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x50);
   if (_Dst == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0x1dd,ASSERT_TYPE_ASSERT,"(options)","%s");
   }
-  if (param_1 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                        ,0x1b8,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  lua_getfield(param_1,2,"maskMaterial");
-  iVar2 = lua_isstring(param_1,-1);
-  pGVar4 = pGVar7;
+  lua_getfield(luaVM,2,"maskMaterial");
+  iVar2 = lua_isstring(luaVM,-1);
+  pGVar3 = pGVar5;
   if (iVar2 != 0) {
-    pGVar4 = (GfxImage *)lua_tolstring(param_1,-1,(ulong64 *)0x0);
+    pGVar3 = (GfxImage *)lua_tolstring(luaVM,-1,(ulong64 *)0x0);
   }
-  lua_settop(param_1,-2);
-  if (param_1 != (lua_State *)0x0) {
-    lua_getfield(param_1,2,"cursorMaterial");
-    iVar2 = lua_isstring(param_1,-1);
-    pGVar5 = pGVar7;
+  lua_settop(luaVM,-2);
+  if (luaVM != (lua_State *)0x0) {
+    lua_getfield(luaVM,2,"cursorMaterial");
+    iVar2 = lua_isstring(luaVM,-1);
+    imageName = pGVar5;
     if (iVar2 != 0) {
-      pGVar5 = (GfxImage *)lua_tolstring(param_1,-1,(ulong64 *)0x0);
+      imageName = (GfxImage *)lua_tolstring(luaVM,-1,(ulong64 *)0x0);
     }
-    lua_settop(param_1,-2);
-    if ((pGVar4 == (GfxImage *)0x0) || (*(char *)&pGVar4->name == '\0')) {
+    lua_settop(luaVM,-2);
+    if ((pGVar3 == (GfxImage *)0x0) || (*(char *)&pGVar3->name == '\0')) {
       _Dst[6] = 0.0;
       _Dst[7] = 0.0;
-      pGVar4 = pGVar7;
+      pGVar3 = pGVar5;
     }
     else {
-      pGVar6 = Image_Register("radar_targeting_mask_reset",IMAGE_TRACK_HUD);
-      *(GfxImage **)(_Dst + 6) = pGVar6;
-      pGVar4 = Image_Register((char *)pGVar4,IMAGE_TRACK_HUD);
+      pGVar4 = Image_Register("radar_targeting_mask_reset",IMAGE_TRACK_HUD);
+      *(GfxImage **)(_Dst + 6) = pGVar4;
+      pGVar3 = Image_Register((char *)pGVar3,IMAGE_TRACK_HUD);
     }
-    *(GfxImage **)(_Dst + 8) = pGVar4;
-    if ((pGVar5 != (GfxImage *)0x0) && (*(char *)&pGVar5->name != '\0')) {
-      pGVar7 = Image_Register((char *)pGVar5,IMAGE_TRACK_HUD);
+    *(GfxImage **)(_Dst + 8) = pGVar3;
+    if ((imageName != (GfxImage *)0x0) && (*(char *)&imageName->name != '\0')) {
+      pGVar5 = Image_Register((char *)imageName,IMAGE_TRACK_HUD);
     }
-    *(GfxImage **)(_Dst + 10) = pGVar7;
-    if (param_1 == (lua_State *)0x0) {
+    *(GfxImage **)(_Dst + 10) = pGVar5;
+    if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                          ,0x1a0,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
     }
-    lua_getfield(param_1,2,"radarCenterOffsetX");
-    iVar2 = lua_isnumber(param_1,-1);
-    fVar9 = 0.0;
+    lua_getfield(luaVM,2,"radarCenterOffsetX");
+    iVar2 = lua_isnumber(luaVM,-1);
+    fVar7 = 0.0;
     if (iVar2 == 0) {
-      fVar8 = 0.0;
+      fVar6 = 0.0;
     }
     else {
-      fVar8 = lui_tonumber32(param_1,-1);
+      fVar6 = lui_tonumber32(luaVM,-1);
     }
-    lua_settop(param_1,-2);
-    *_Dst = fVar8;
-    if (param_1 == (lua_State *)0x0) {
+    lua_settop(luaVM,-2);
+    *_Dst = fVar6;
+    if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                          ,0x1a0,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
     }
-    lua_getfield(param_1,2,"radarCenterOffsetY");
-    iVar2 = lua_isnumber(param_1,-1);
+    lua_getfield(luaVM,2,"radarCenterOffsetY");
+    iVar2 = lua_isnumber(luaVM,-1);
     if (iVar2 == 0) {
-      fVar8 = 0.0;
+      fVar6 = 0.0;
     }
     else {
-      fVar8 = lui_tonumber32(param_1,-1);
+      fVar6 = lui_tonumber32(luaVM,-1);
     }
-    lua_settop(param_1,-2);
-    _Dst[1] = fVar8;
-    if (param_1 == (lua_State *)0x0) {
+    lua_settop(luaVM,-2);
+    _Dst[1] = fVar6;
+    if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                          ,0x1a0,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
     }
-    lua_getfield(param_1,2,"minRadiusPct");
-    iVar2 = lua_isnumber(param_1,-1);
+    lua_getfield(luaVM,2,"minRadiusPct");
+    iVar2 = lua_isnumber(luaVM,-1);
     if (iVar2 != 0) {
-      fVar9 = lui_tonumber32(param_1,-1);
+      fVar7 = lui_tonumber32(luaVM,-1);
     }
-    lua_settop(param_1,-2);
-    _Dst[2] = fVar9;
-    if (param_1 == (lua_State *)0x0) {
+    lua_settop(luaVM,-2);
+    _Dst[2] = fVar7;
+    if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                          ,0x1a0,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
     }
-    lua_getfield(param_1,2,"maxRadiusPct");
-    iVar2 = lua_isnumber(param_1,-1);
+    lua_getfield(luaVM,2,"maxRadiusPct");
+    iVar2 = lua_isnumber(luaVM,-1);
     if (iVar2 == 0) {
-      fVar9 = 1.0;
+      fVar7 = 1.0;
     }
     else {
-      fVar9 = lui_tonumber32(param_1,-1);
+      fVar7 = lui_tonumber32(luaVM,-1);
     }
-    lua_settop(param_1,-2);
-    _Dst[3] = fVar9;
-    if (param_1 == (lua_State *)0x0) {
+    lua_settop(luaVM,-2);
+    _Dst[3] = fVar7;
+    if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                          ,0x1a0,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
     }
-    lua_getfield(param_1,2,"maxDistance");
-    iVar2 = lua_isnumber(param_1,-1);
+    lua_getfield(luaVM,2,"maxDistance");
+    iVar2 = lua_isnumber(luaVM,-1);
     if (iVar2 == 0) {
-      fVar9 = 5000.0;
+      fVar7 = 5000.0;
     }
     else {
-      fVar9 = lui_tonumber32(param_1,-1);
+      fVar7 = lui_tonumber32(luaVM,-1);
     }
-    lua_settop(param_1,-2);
-    _Dst[4] = fVar9;
-    if (param_1 != (lua_State *)0x0) {
-      lua_getfield(param_1,2,"distanceExponent");
-      iVar2 = lua_isnumber(param_1,-1);
-      fVar9 = 0.5;
+    lua_settop(luaVM,-2);
+    _Dst[4] = fVar7;
+    if (luaVM != (lua_State *)0x0) {
+      lua_getfield(luaVM,2,"distanceExponent");
+      iVar2 = lua_isnumber(luaVM,-1);
+      fVar7 = 0.5;
       if (iVar2 == 0) {
-        fVar8 = 0.5;
+        fVar6 = 0.5;
       }
       else {
-        fVar8 = lui_tonumber32(param_1,-1);
+        fVar6 = lui_tonumber32(luaVM,-1);
       }
-      lua_settop(param_1,-2);
-      _Dst[5] = fVar8;
-      if (param_1 == (lua_State *)0x0) {
+      lua_settop(luaVM,-2);
+      _Dst[5] = fVar6;
+      if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                            ,0x1a0,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
       }
-      lua_getfield(param_1,2,"cursorWidth");
-      iVar2 = lua_isnumber(param_1,-1);
-      fVar8 = 40.0;
+      lua_getfield(luaVM,2,"cursorWidth");
+      iVar2 = lua_isnumber(luaVM,-1);
+      fVar6 = 40.0;
       if (iVar2 == 0) {
-        fVar10 = 40.0;
+        fVar8 = 40.0;
       }
       else {
-        fVar10 = lui_tonumber32(param_1,-1);
+        fVar8 = lui_tonumber32(luaVM,-1);
       }
-      lua_settop(param_1,-2);
-      _Dst[0xc] = fVar10;
-      if (param_1 == (lua_State *)0x0) {
+      lua_settop(luaVM,-2);
+      _Dst[0xc] = fVar8;
+      if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radartargeting.cpp"
                            ,0x1a0,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
       }
-      lua_getfield(param_1,2,"cursorHeight");
-      iVar2 = lua_isnumber(param_1,-1);
+      lua_getfield(luaVM,2,"cursorHeight");
+      iVar2 = lua_isnumber(luaVM,-1);
       if (iVar2 != 0) {
-        fVar8 = lui_tonumber32(param_1,-1);
+        fVar6 = lui_tonumber32(luaVM,-1);
       }
-      lua_settop(param_1,-2);
-      _Dst[0xd] = fVar8;
-      if (param_1 != (lua_State *)0x0) {
-        lua_getfield(param_1,2,"cursorMoveRate");
-        iVar2 = lua_isnumber(param_1,-1);
+      lua_settop(luaVM,-2);
+      _Dst[0xd] = fVar6;
+      if (luaVM != (lua_State *)0x0) {
+        lua_getfield(luaVM,2,"cursorMoveRate");
+        iVar2 = lua_isnumber(luaVM,-1);
         if (iVar2 != 0) {
-          fVar9 = lui_tonumber32(param_1,-1);
+          fVar7 = lui_tonumber32(luaVM,-1);
         }
-        lua_settop(param_1,-2);
-        _Dst[0xe] = fVar9;
+        lua_settop(luaVM,-2);
+        _Dst[0xe] = fVar7;
         return 0;
       }
                     /* WARNING: Subroutine does not return */

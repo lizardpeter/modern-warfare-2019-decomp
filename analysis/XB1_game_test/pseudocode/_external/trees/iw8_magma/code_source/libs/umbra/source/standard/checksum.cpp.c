@@ -2,16 +2,16 @@
 
 // 1438BF830  crc32Hash  (<external>/trees/iw8_magma/code_source/libs/umbra/source/standard/checksum.cpp:81)
 
-uint __cdecl Umbra::crc32Hash(uchar *param_1,ulong64 param_2)
+uint __cdecl Umbra::crc32Hash(uchar *ptr,ulong64 length)
 
 {
   byte bVar1;
   uint uVar2;
   
   uVar2 = 0xffffffff;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    bVar1 = *param_1;
-    param_1 = param_1 + 1;
+  for (; length != 0; length = length - 1) {
+    bVar1 = *ptr;
+    ptr = ptr + 1;
     uVar2 = crcLut[((ulonglong)bVar1 ^ (ulonglong)uVar2) & 0xff] ^ uVar2 >> 8;
   }
   return ~uVar2;
@@ -20,26 +20,26 @@ uint __cdecl Umbra::crc32Hash(uchar *param_1,ulong64 param_2)
 
 // 1438BF890  crc32Hash  (<external>/trees/iw8_magma/code_source/libs/umbra/source/standard/checksum.cpp:89)
 
-uint __cdecl Umbra::crc32Hash(uint *param_1,ulong64 param_2)
+uint __cdecl Umbra::crc32Hash(uint *ptr,ulong64 length)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if ((param_2 & 3) != 0) {
+  if ((length & 3) != 0) {
     _wassert(L"!(length & 3)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\standard\\checksum.cpp",0x5a)
     ;
   }
   uVar2 = 0xffffffff;
-  for (; param_2 != 0; param_2 = param_2 - 4) {
-    if (param_2 < 4) {
+  for (; length != 0; length = length - 4) {
+    if (length < 4) {
       _wassert(L"length >= sizeof(uint32_t)",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\standard\\checksum.cpp",
                0x5f);
     }
-    uVar1 = *param_1;
-    param_1 = param_1 + 1;
+    uVar1 = *ptr;
+    ptr = ptr + 1;
     uVar2 = crcLut[(uVar1 ^ uVar2) & 0xff] ^ uVar2 >> 8;
     uVar2 = uVar2 >> 8 ^ crcLut[(uVar2 ^ uVar1 >> 8) & 0xff];
     uVar2 = crcLut[(byte)((byte)(uVar1 >> 0x10) ^ (byte)uVar2)] ^ uVar2 >> 8;
@@ -51,7 +51,7 @@ uint __cdecl Umbra::crc32Hash(uint *param_1,ulong64 param_2)
 
 // 1438BF9C0  fnv64Hash  (<external>/trees/iw8_magma/code_source/libs/umbra/source/standard/checksum.cpp:110)
 
-ulong64 __cdecl Umbra::fnv64Hash(uchar *param_1,ulong64 param_2)
+ulong64 __cdecl Umbra::fnv64Hash(uchar *buffer,ulong64 length)
 
 {
   byte *pbVar1;
@@ -60,12 +60,12 @@ ulong64 __cdecl Umbra::fnv64Hash(uchar *param_1,ulong64 param_2)
   
   uVar3 = 0;
   uVar2 = 0xcbf29ce484222325;
-  if (param_2 != 0) {
+  if (length != 0) {
     do {
-      pbVar1 = param_1 + uVar3;
+      pbVar1 = buffer + uVar3;
       uVar3 = uVar3 + 1;
       uVar2 = (uVar2 ^ *pbVar1) * 0x100000001b3;
-    } while (uVar3 < param_2);
+    } while (uVar3 < length);
   }
   return uVar2;
 }
@@ -76,7 +76,7 @@ ulong64 __cdecl Umbra::fnv64Hash(uchar *param_1,ulong64 param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Umbra::processBlock(uint *param_1,uint *param_2)
+void __cdecl Umbra::processBlock(uint *block,uint *h)
 
 {
   ulonglong uVar1;
@@ -105,60 +105,60 @@ void __cdecl Umbra::processBlock(uint *param_1,uint *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_198;
-  uVar8 = *param_1;
-  uVar4 = param_1[1];
+  uVar8 = *block;
+  uVar4 = block[1];
   local_178[0] = ((uVar8 >> 8 & 0xff | (uVar8 & 0xff) << 8) << 8 | uVar8 >> 0x10 & 0xff) << 8 |
                  uVar8 >> 0x18;
-  uVar8 = param_1[2];
+  uVar8 = block[2];
   local_178[1] = ((uVar4 >> 8 & 0xff | (uVar4 & 0xff) << 8) << 8 | uVar4 >> 0x10 & 0xff) << 8 |
                  uVar4 >> 0x18;
-  uVar4 = param_1[3];
+  uVar4 = block[3];
   local_178[2] = ((uVar8 >> 8 & 0xff | (uVar8 & 0xff) << 8) << 8 | uVar8 >> 0x10 & 0xff) << 8 |
                  uVar8 >> 0x18;
-  uVar8 = param_1[4];
+  uVar8 = block[4];
   local_178[3] = ((uVar4 >> 8 & 0xff | (uVar4 & 0xff) << 8) << 8 | uVar4 >> 0x10 & 0xff) << 8 |
                  uVar4 >> 0x18;
-  uVar4 = param_1[5];
+  uVar4 = block[5];
   local_168 = ((uVar8 >> 8 & 0xff | (uVar8 & 0xff) << 8) << 8 | uVar8 >> 0x10 & 0xff) << 8 |
               uVar8 >> 0x18;
-  uVar8 = param_1[6];
+  uVar8 = block[6];
   local_164 = ((uVar4 >> 8 & 0xff | (uVar4 & 0xff) << 8) << 8 | uVar4 >> 0x10 & 0xff) << 8 |
               uVar4 >> 0x18;
-  uVar4 = param_1[7];
+  uVar4 = block[7];
   local_160 = ((uVar8 >> 8 & 0xff | (uVar8 & 0xff) << 8) << 8 | uVar8 >> 0x10 & 0xff) << 8 |
               uVar8 >> 0x18;
-  uVar8 = param_1[8];
+  uVar8 = block[8];
   local_15c = ((uVar4 >> 8 & 0xff | (uVar4 & 0xff) << 8) << 8 | uVar4 >> 0x10 & 0xff) << 8 |
               uVar4 >> 0x18;
-  uVar4 = param_1[9];
+  uVar4 = block[9];
   local_158 = ((uVar8 >> 8 & 0xff | (uVar8 & 0xff) << 8) << 8 | uVar8 >> 0x10 & 0xff) << 8 |
               uVar8 >> 0x18;
-  uVar8 = param_1[10];
+  uVar8 = block[10];
   local_154 = ((uVar4 >> 8 & 0xff | (uVar4 & 0xff) << 8) << 8 | uVar4 >> 0x10 & 0xff) << 8 |
               uVar4 >> 0x18;
-  uVar4 = param_1[0xb];
+  uVar4 = block[0xb];
   local_150 = ((uVar8 >> 8 & 0xff | (uVar8 & 0xff) << 8) << 8 | uVar8 >> 0x10 & 0xff) << 8 |
               uVar8 >> 0x18;
-  uVar8 = param_1[0xc];
+  uVar8 = block[0xc];
   local_14c = ((uVar4 >> 8 & 0xff | (uVar4 & 0xff) << 8) << 8 | uVar4 >> 0x10 & 0xff) << 8 |
               uVar4 >> 0x18;
-  uVar4 = param_1[0xd];
+  uVar4 = block[0xd];
   local_148 = ((uVar8 >> 8 & 0xff | (uVar8 & 0xff) << 8) << 8 | uVar8 >> 0x10 & 0xff) << 8 |
               uVar8 >> 0x18;
-  uVar8 = param_1[0xe];
+  uVar8 = block[0xe];
   local_144 = ((uVar4 >> 8 & 0xff | (uVar4 & 0xff) << 8) << 8 | uVar4 >> 0x10 & 0xff) << 8 |
               uVar4 >> 0x18;
-  uVar4 = param_1[0xf];
+  uVar4 = block[0xf];
   local_140 = ((uVar8 >> 8 & 0xff | (uVar8 & 0xff) << 8) << 8 | uVar8 >> 0x10 & 0xff) << 8 |
               uVar8 >> 0x18;
   local_13c = ((uVar4 >> 8 & 0xff | (uVar4 & 0xff) << 8) << 8 | uVar4 >> 0x10 & 0xff) << 8 |
               uVar4 >> 0x18;
   uVar2 = 0;
-  uVar8 = *param_2;
-  uVar4 = param_2[1];
-  uVar6 = param_2[2];
-  uVar5 = param_2[3];
-  uVar7 = param_2[4];
+  uVar8 = *h;
+  uVar4 = h[1];
+  uVar6 = h[2];
+  uVar5 = h[3];
+  uVar7 = h[4];
   do {
     uVar3 = uVar5;
     uVar5 = uVar6;
@@ -185,16 +185,16 @@ void __cdecl Umbra::processBlock(uint *param_1,uint *param_2)
     }
     uVar1 = (ulonglong)uVar2;
     uVar2 = uVar2 + 1;
-    uVar8 = (uVar9 << 5 | uVar9 >> 0x1b) + k[uVar1 / 0x14] + local_178[uVar8] + uVar6 + uVar7;
+    uVar8 = (uVar9 << 5 | uVar9 >> 0x1b) + ::k[uVar1 / 0x14] + local_178[uVar8] + uVar6 + uVar7;
     uVar6 = uVar4 >> 2 | uVar4 << 0x1e;
     uVar4 = uVar9;
     uVar7 = uVar3;
   } while ((int)uVar2 < 0x50);
-  *param_2 = *param_2 + uVar8;
-  param_2[1] = param_2[1] + uVar9;
-  param_2[2] = param_2[2] + uVar6;
-  param_2[3] = param_2[3] + uVar5;
-  param_2[4] = param_2[4] + uVar3;
+  *h = *h + uVar8;
+  h[1] = h[1] + uVar9;
+  h[2] = h[2] + uVar6;
+  h[3] = h[3] + uVar5;
+  h[4] = h[4] + uVar3;
   return;
 }
 
@@ -208,12 +208,12 @@ Sha1Digest * __cdecl
 Umbra::sha1Hash(Sha1Digest *__return_storage_ptr__,uchar *param_1,ulong64 param_2)
 
 {
-  uint *puVar1;
-  longlong lVar2;
-  uint uVar3;
+  uint *block;
+  longlong lVar1;
+  uint uVar2;
+  undefined1 *puVar4;
   undefined1 *puVar5;
-  undefined1 *puVar6;
-  longlong lVar7;
+  longlong lVar6;
   uint auStack_f8 [8];
   uint local_d8;
   uint local_d4;
@@ -222,52 +222,52 @@ Umbra::sha1Hash(Sha1Digest *__return_storage_ptr__,uchar *param_1,ulong64 param_
   uint local_c8;
   undefined1 local_b8 [128];
   ulonglong local_38;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
-  puVar1 = auStack_f8;
+  block = auStack_f8;
   local_38 = __security_cookie ^ (ulonglong)auStack_f8;
   local_d8 = 0x67452301;
   local_d4 = 0xefcdab89;
   local_d0 = 0x98badcfe;
-  uVar3 = (uint)param_2 & 0x3f;
-  uVar4 = (ulonglong)uVar3;
+  uVar2 = (uint)param_2 & 0x3f;
+  uVar3 = (ulonglong)uVar2;
   local_cc = 0x10325476;
   local_c8 = 0xc3d2e1f0;
-  puVar5 = local_b8;
-  lVar2 = (ulonglong)(0x40 < uVar4 + 9) + 1;
-  lVar7 = (lVar2 * 0x40 - uVar4) + -9;
-  if (uVar4 != 0) {
-    memcpy(local_b8,param_1 + (param_2 & 0xffffffffffffffc0),(ulonglong)uVar3);
-    puVar5 = local_b8 + uVar4;
+  puVar4 = local_b8;
+  lVar1 = (ulonglong)(0x40 < uVar3 + 9) + 1;
+  lVar6 = (lVar1 * 0x40 - uVar3) + -9;
+  if (uVar3 != 0) {
+    memcpy(local_b8,param_1 + (param_2 & 0xffffffffffffffc0),(ulonglong)uVar2);
+    puVar4 = local_b8 + uVar3;
   }
-  *puVar5 = 0x80;
-  puVar5 = puVar5 + 1;
-  puVar6 = puVar5;
-  if (lVar7 != 0) {
-    puVar6 = puVar5 + lVar7;
-    for (; lVar7 != 0; lVar7 = lVar7 + -1) {
-      *puVar5 = 0;
-      puVar5 = puVar5 + 1;
+  *puVar4 = 0x80;
+  puVar4 = puVar4 + 1;
+  puVar5 = puVar4;
+  if (lVar6 != 0) {
+    puVar5 = puVar4 + lVar6;
+    for (; lVar6 != 0; lVar6 = lVar6 + -1) {
+      *puVar4 = 0;
+      puVar4 = puVar4 + 1;
     }
   }
-  lVar7 = param_2 * 8;
-  *puVar6 = (char)((ulonglong)lVar7 >> 0x38);
-  puVar6[1] = (char)((ulonglong)lVar7 >> 0x30);
-  puVar6[2] = (char)((ulonglong)lVar7 >> 0x28);
-  puVar6[3] = (char)((ulonglong)lVar7 >> 0x20);
-  puVar6[4] = (char)((ulonglong)lVar7 >> 0x18);
-  puVar6[5] = (char)((ulonglong)lVar7 >> 0x10);
-  puVar6[6] = (char)((ulonglong)lVar7 >> 8);
-  puVar6[7] = (char)lVar7;
-  for (lVar7 = (param_2 + 0x48 >> 6) - lVar2; lVar7 != 0; lVar7 = lVar7 + -1) {
+  lVar6 = param_2 * 8;
+  *puVar5 = (char)((ulonglong)lVar6 >> 0x38);
+  puVar5[1] = (char)((ulonglong)lVar6 >> 0x30);
+  puVar5[2] = (char)((ulonglong)lVar6 >> 0x28);
+  puVar5[3] = (char)((ulonglong)lVar6 >> 0x20);
+  puVar5[4] = (char)((ulonglong)lVar6 >> 0x18);
+  puVar5[5] = (char)((ulonglong)lVar6 >> 0x10);
+  puVar5[6] = (char)((ulonglong)lVar6 >> 8);
+  puVar5[7] = (char)lVar6;
+  for (lVar6 = (param_2 + 0x48 >> 6) - lVar1; lVar6 != 0; lVar6 = lVar6 + -1) {
     processBlock((uint *)param_1,&local_d8);
     param_1 = (uchar *)((longlong)param_1 + 0x40);
   }
   do {
-    puVar1 = puVar1 + 0x10;
-    processBlock(puVar1,&local_d8);
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    block = block + 0x10;
+    processBlock(block,&local_d8);
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   __return_storage_ptr__->uints[0] = local_d8;
   __return_storage_ptr__->uints[1] = local_d4;
   __return_storage_ptr__->uints[2] = local_d0;
@@ -279,7 +279,7 @@ Umbra::sha1Hash(Sha1Digest *__return_storage_ptr__,uchar *param_1,ulong64 param_
 
 // 1438C01E0  str  (<external>/trees/iw8_magma/code_source/libs/umbra/source/standard/checksum.cpp:291)
 
-void __thiscall Umbra::Sha1Digest::str(Sha1Digest *this,char *param_1)
+void __thiscall Umbra::Sha1Digest::str(Sha1Digest *this,char *dst)
 
 {
   char *pcVar1;
@@ -294,56 +294,56 @@ void __thiscall Umbra::Sha1Digest::str(Sha1Digest *this,char *param_1)
   cVar4 = 'W';
   do {
     uVar2 = this->uints[lVar7];
-    pcVar1 = param_1 + 8;
+    pcVar1 = dst + 8;
     uVar6 = uVar2 >> 0x18 & 0xf;
     uVar5 = (int)(uVar2 >> 0x18) >> 4;
     cVar3 = '0';
     if (9 < uVar5) {
       cVar3 = cVar4;
     }
-    *param_1 = cVar3 + (char)uVar5;
+    *dst = cVar3 + (char)uVar5;
     cVar3 = '0';
     if (9 < uVar6) {
       cVar3 = cVar4;
     }
-    param_1[1] = cVar3 + (char)uVar6;
+    dst[1] = cVar3 + (char)uVar6;
     uVar6 = uVar2 >> 0x10 & 0xf;
     uVar5 = (uVar2 >> 0x10 & 0xff) >> 4;
     cVar3 = '0';
     if (9 < uVar5) {
       cVar3 = cVar4;
     }
-    param_1[2] = cVar3 + (char)uVar5;
+    dst[2] = cVar3 + (char)uVar5;
     cVar3 = '0';
     if (9 < uVar6) {
       cVar3 = cVar4;
     }
-    param_1[3] = cVar3 + (char)uVar6;
+    dst[3] = cVar3 + (char)uVar6;
     uVar6 = uVar2 >> 8 & 0xf;
     uVar5 = (uVar2 >> 8 & 0xff) >> 4;
     cVar3 = '0';
     if (9 < uVar5) {
       cVar3 = cVar4;
     }
-    param_1[4] = cVar3 + (char)uVar5;
+    dst[4] = cVar3 + (char)uVar5;
     cVar3 = '0';
     if (9 < uVar6) {
       cVar3 = cVar4;
     }
-    param_1[5] = cVar3 + (char)uVar6;
+    dst[5] = cVar3 + (char)uVar6;
     uVar5 = (uVar2 & 0xff) >> 4;
     cVar3 = '0';
     if (9 < uVar5) {
       cVar3 = cVar4;
     }
-    param_1[6] = cVar3 + (char)uVar5;
+    dst[6] = cVar3 + (char)uVar5;
     cVar3 = '0';
     if (9 < (uVar2 & 0xf)) {
       cVar3 = cVar4;
     }
     lVar7 = lVar7 + 1;
-    param_1[7] = cVar3 + (char)(uVar2 & 0xf);
-    param_1 = pcVar1;
+    dst[7] = cVar3 + (char)(uVar2 & 0xf);
+    dst = pcVar1;
   } while (lVar7 < 5);
   *pcVar1 = '\0';
   return;

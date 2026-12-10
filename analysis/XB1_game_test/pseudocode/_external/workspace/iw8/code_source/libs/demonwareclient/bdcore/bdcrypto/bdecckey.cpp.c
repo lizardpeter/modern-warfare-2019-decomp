@@ -43,8 +43,8 @@ bool __thiscall bdECCKey::init(bdECCKey *this)
   bdTrulyRandomImpl *pbVar4;
   bdSingletonRegistryImpl *this_01;
   undefined1 auStackY_3638 [32];
-  uint uVar5;
-  char *pcVar6;
+  uint line;
+  char *format;
   prng_state local_35e8;
   uchar local_98 [128];
   ulonglong local_18;
@@ -79,26 +79,26 @@ LAB_143a90f09:
       iVar3 = yarrow_add_entropy(local_98,0x80,&local_35e8);
       if (iVar3 != 0) {
         error_to_string(iVar3);
-        pcVar6 = "Add_entropy error: [%s]";
-        uVar5 = 0x3a;
+        format = "Add_entropy error: [%s]";
+        line = 0x3a;
         goto LAB_143a90fda;
       }
       iVar3 = yarrow_ready(&local_35e8);
       if (iVar3 != 0) {
         error_to_string(iVar3);
-        pcVar6 = "Ready error: [%s]";
-        uVar5 = 0x41;
+        format = "Ready error: [%s]";
+        line = 0x41;
         goto LAB_143a90fda;
       }
     }
     else {
       error_to_string(iVar3);
-      pcVar6 = "Start error: [%s]";
-      uVar5 = 0x33;
+      format = "Start error: [%s]";
+      line = 0x33;
 LAB_143a90fda:
       bdLogMessage(BD_LOG_ERROR,"err/","bdECCKey",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdecckey.cpp"
-                   ,"bdECCKey::init",uVar5,pcVar6);
+                   ,"bdECCKey::init",line,format);
       bVar2 = false;
     }
     bdMutex::unlock(&bdCryptoConfig::s_ltcMutex);
@@ -137,10 +137,10 @@ LAB_143a91145:
 
 // 143A90AE0  exportKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdecckey.cpp:92)
 
-bool __thiscall bdECCKey::exportKey(bdECCKey *this,uchar *param_1,uint *param_2)
+bool __thiscall bdECCKey::exportKey(bdECCKey *this,uchar *pubKey,uint *keylen)
 
 {
-  int iVar1;
+  int err;
   uint local_res8 [2];
   
   if (this->m_status != BD_ECC_KEY_INITIALIZED) {
@@ -149,19 +149,19 @@ bool __thiscall bdECCKey::exportKey(bdECCKey *this,uchar *param_1,uint *param_2)
                  ,"bdECCKey::exportKey",0x75,"Cannot only export initialized private key");
     return false;
   }
-  local_res8[0] = *param_2;
-  iVar1 = ecc_export(param_1,local_res8,0,&this->m_key);
-  if (iVar1 != 0) {
-    error_to_string(iVar1);
+  local_res8[0] = *keylen;
+  err = ecc_export(pubKey,local_res8,0,&this->m_key);
+  if (err != 0) {
+    error_to_string(err);
     bdLogMessage(BD_LOG_ERROR,"err/","bdECCKey",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdecckey.cpp"
                  ,"bdECCKey::exportKey",100,"Unable to export public key: [%s]");
     return false;
   }
   if (local_res8[0] < 100) {
-    memset(param_1 + local_res8[0],0,(ulonglong)(100 - local_res8[0]));
+    memset(pubKey + local_res8[0],0,(ulonglong)(100 - local_res8[0]));
   }
-  *param_2 = 100;
+  *keylen = 100;
   return true;
 }
 
@@ -170,7 +170,8 @@ bool __thiscall bdECCKey::exportKey(bdECCKey *this,uchar *param_1,uint *param_2)
 
 bool __thiscall
 bdECCKey::generateSharedSecret
-          (bdECCKey *this,uchar *param_1,uint param_2,uchar *param_3,uint param_4)
+          (bdECCKey *this,uchar *publicKey,uint publicKeyLen,uchar *secretBuffer,
+          uint secretBufferLen)
 
 {
   int iVar1;
@@ -182,15 +183,15 @@ bdECCKey::generateSharedSecret
   
   local_50 = 0xfffffffffffffffe;
   local_48 = 0;
-  iVar1 = ecc_import(param_1,param_2,&local_40);
+  iVar1 = ecc_import(publicKey,publicKeyLen,&local_40);
   if (iVar1 == 0) {
     bVar2 = true;
     if (this->m_status == BD_ECC_KEY_INITIALIZED) {
-      local_58[0] = param_4;
-      iVar1 = ecc_shared_secret(&this->m_key,&local_40,param_3,local_58);
+      local_58[0] = secretBufferLen;
+      iVar1 = ecc_shared_secret(&this->m_key,&local_40,secretBuffer,local_58);
       if (iVar1 == 0) {
-        if (local_58[0] < param_4) {
-          memset(param_3 + local_58[0],0,(ulonglong)(param_4 - local_58[0]));
+        if (local_58[0] < secretBufferLen) {
+          memset(secretBuffer + local_58[0],0,(ulonglong)(secretBufferLen - local_58[0]));
         }
         bVar2 = true;
       }

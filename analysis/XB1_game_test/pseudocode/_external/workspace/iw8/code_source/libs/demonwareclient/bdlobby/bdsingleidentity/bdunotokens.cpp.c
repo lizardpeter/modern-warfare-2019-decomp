@@ -26,30 +26,29 @@ void __thiscall bdUnoTokens::~bdUnoTokens(bdUnoTokens *this)
 
 // 1435B1470  deserializeFromJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdunotokens.cpp:27)
 
-bool __thiscall bdUnoTokens::deserializeFromJSON(bdUnoTokens *this,bdJSONDeserializer *param_1)
+bool __thiscall bdUnoTokens::deserializeFromJSON(bdUnoTokens *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
   bool bVar2;
   
   bVar1 = false;
-  if (param_1->m_type == BD_JSON_OBJECT) {
-    bVar1 = bdJSONDeserializer::getString(param_1,"accessToken",this->m_accessToken,0x400);
+  if (json->m_type == BD_JSON_OBJECT) {
+    bVar1 = bdJSONDeserializer::getString(json,"accessToken",this->m_accessToken,0x400);
     if ((bVar1) &&
-       (bVar1 = bdJSONDeserializer::getUInt64(param_1,"expires",&this->m_accessTokenExpiry), bVar1))
-    {
+       (bVar1 = bdJSONDeserializer::getUInt64(json,"expires",&this->m_accessTokenExpiry), bVar1)) {
       bVar1 = true;
     }
     else {
       bVar1 = false;
     }
-    bVar2 = bdJSONDeserializer::hasKey(param_1,"refreshToken");
+    bVar2 = bdJSONDeserializer::hasKey(json,"refreshToken");
     if (bVar2) {
       if (((bVar1 != false) &&
-          (bVar1 = bdJSONDeserializer::getString(param_1,"refreshToken",this->m_refreshToken,0x400),
+          (bVar1 = bdJSONDeserializer::getString(json,"refreshToken",this->m_refreshToken,0x400),
           bVar1)) &&
          (bVar1 = bdJSONDeserializer::getUInt64
-                            (param_1,"refreshTokenExpires",&this->m_refreshTokenExpiry), bVar1)) {
+                            (json,"refreshTokenExpires",&this->m_refreshTokenExpiry), bVar1)) {
         return true;
       }
       goto LAB_1435b153b;

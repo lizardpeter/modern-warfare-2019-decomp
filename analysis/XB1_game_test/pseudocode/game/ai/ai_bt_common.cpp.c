@@ -30,55 +30,56 @@ void __cdecl AI_BT_Shutdown(void)
 // global s_treeAssetInstances 14a502950 HighGlobal undefined4 (4)
 // global s_treeAssetInstances 14a502940 HighGlobal undefined8 (8)
 
-void __cdecl AI_BT_Save(MemoryFile *param_1)
+void __cdecl AI_BT_Save(MemoryFile *memFile)
 
 {
-  undefined1 uVar1;
-  red_black_tree_node_base *prVar2;
-  ai_bt_instance_data *paVar3;
-  longlong lVar4;
+  undefined1 instDataIdx;
+  red_black_tree_node_base *prVar1;
+  ai_bt_instance_data *p;
+  longlong lVar2;
   red_black_tree_node_base *this;
-  uint uVar5;
+  uint uVar3;
   undefined4 auStackX_10 [2];
   undefined4 auStackX_18 [4];
   
   auStackX_10[0] = 0xabababab;
-  MemFile_WriteData(param_1,4,auStackX_10);
+  MemFile_WriteData(memFile,4,auStackX_10);
   auStackX_10[0] = s_treeAssetInstances._3112_4_;
-  MemFile_WriteData(param_1,4,auStackX_10);
+  MemFile_WriteData(memFile,4,auStackX_10);
   this = (red_black_tree_node_base *)s_treeAssetInstances._3096_8_;
   if (s_treeAssetInstances._3096_8_ != 0x14a502930) {
     do {
-      uVar5 = 0;
+      uVar3 = 0;
       if (this == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      prVar2 = this[1].mp_parent;
-      MemFile_WriteCString(param_1,(char *)**(undefined8 **)(prVar2 + 0x50));
-      auStackX_18[0] = *(undefined4 *)&prVar2[0x50].mp_parent;
-      MemFile_WriteData(param_1,4,auStackX_18);
-      auStackX_10[0]._0_2_ = *(undefined2 *)(*(longlong *)(prVar2 + 0x50) + 8);
-      MemFile_WriteData(param_1,2,auStackX_10);
-      if (*(short *)(*(longlong *)(prVar2 + 0x50) + 8) != 0) {
+      prVar1 = this[1].mp_parent;
+      MemFile_WriteCString(memFile,(char *)**(undefined8 **)(prVar1 + 0x50));
+      auStackX_18[0] = *(undefined4 *)&prVar1[0x50].mp_parent;
+      MemFile_WriteData(memFile,4,auStackX_18);
+      auStackX_10[0]._0_2_ = *(undefined2 *)(*(longlong *)(prVar1 + 0x50) + 8);
+      MemFile_WriteData(memFile,2,auStackX_10);
+      if (*(short *)(*(longlong *)(prVar1 + 0x50) + 8) != 0) {
         do {
-          MemFile_WriteData(param_1,2,&prVar2->m_color + uVar5);
-          lVar4 = *(longlong *)(prVar2 + 0x50);
-          if ((*(char *)((ulonglong)uVar5 * 0x20 + 8 + *(longlong *)(lVar4 + 0x10)) == '\a') &&
-             (uVar1 = (undefined1)(&prVar2->m_color)[uVar5], uVar1 != RB_NODE_COLOR_RED)) {
-            paVar3 = BT_GetInstanceData(uVar1);
-            MemFile_WriteData(param_1,0x10,paVar3);
-            lVar4 = *(longlong *)(prVar2 + 0x50);
+          MemFile_WriteData(memFile,2,&prVar1->m_color + uVar3);
+          lVar2 = *(longlong *)(prVar1 + 0x50);
+          if ((*(char *)((ulonglong)uVar3 * 0x20 + 8 + *(longlong *)(lVar2 + 0x10)) == '\a') &&
+             (instDataIdx = (undefined1)(&prVar1->m_color)[uVar3], instDataIdx != RB_NODE_COLOR_RED)
+             ) {
+            p = BT_GetInstanceData(instDataIdx);
+            MemFile_WriteData(memFile,0x10,p);
+            lVar2 = *(longlong *)(prVar1 + 0x50);
           }
-          uVar5 = uVar5 + 1;
-        } while (uVar5 < *(ushort *)(lVar4 + 8));
+          uVar3 = uVar3 + 1;
+        } while (uVar3 < *(ushort *)(lVar2 + 8));
       }
       this = ntl::red_black_tree_node_base::get_next(this);
     } while (this != (red_black_tree_node_base *)&s_treeAssetInstances.field_0xc08);
   }
   auStackX_10[0] = 0xabababab;
-  MemFile_WriteData(param_1,4,auStackX_10);
+  MemFile_WriteData(memFile,4,auStackX_10);
   return;
 }
 
@@ -86,90 +87,90 @@ void __cdecl AI_BT_Save(MemoryFile *param_1)
 // 140C51210  AI_BT_Load  (game/ai/ai_bt_common.cpp:29)
 // global s_treeAssetInstances 14a502938 HighGlobal undefined8 (8)
 
-void __cdecl AI_BT_Load(MemoryFile *param_1)
+void __cdecl AI_BT_Load(MemoryFile *memFile)
 
 {
   longlong *plVar1;
   int iVar2;
-  char *pcVar3;
+  char *name;
+  longlong lVar3;
+  ai_bt_instance_data *p;
   longlong lVar4;
-  ai_bt_instance_data *paVar5;
-  longlong lVar6;
-  uchar *puVar7;
+  uchar *puVar5;
+  ulonglong uVar6;
+  longlong lVar7;
+  uchar *pOutInstDataIdx;
   ulonglong uVar8;
-  longlong lVar9;
-  uchar *puVar10;
-  ulonglong uVar11;
   uint auStackX_10 [2];
   int aiStackX_18 [4];
   
-  MemFile_ReadData(param_1,4,auStackX_10);
+  MemFile_ReadData(memFile,4,auStackX_10);
   if (auStackX_10[0] != 0xabababab) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",200,
                        ASSERT_TYPE_ASSERT,"(guard == 0xabababab)","%s");
   }
-  MemFile_ReadData(param_1,4,auStackX_10);
+  MemFile_ReadData(memFile,4,auStackX_10);
   if (auStackX_10[0] != 0) {
-    uVar11 = (ulonglong)auStackX_10[0];
+    uVar8 = (ulonglong)auStackX_10[0];
     do {
-      pcVar3 = MemFile_ReadCString(param_1);
-      MemFile_ReadData(param_1,4,aiStackX_18);
+      name = MemFile_ReadCString(memFile);
+      MemFile_ReadData(memFile,4,aiStackX_18);
       iVar2 = aiStackX_18[0];
-      AI_BT_CreateBehaviorTreeInstance(pcVar3,aiStackX_18[0],false);
-      lVar6 = 0x14a502930;
-      lVar9 = s_treeAssetInstances._3088_8_;
+      AI_BT_CreateBehaviorTreeInstance(name,aiStackX_18[0],false);
+      lVar4 = 0x14a502930;
+      lVar7 = s_treeAssetInstances._3088_8_;
       if (s_treeAssetInstances._3088_8_ != 0) {
         do {
-          if (*(int *)(lVar9 + 0x20) < iVar2) {
-            lVar4 = *(longlong *)(lVar9 + 0x18);
+          if (*(int *)(lVar7 + 0x20) < iVar2) {
+            lVar3 = *(longlong *)(lVar7 + 0x18);
           }
           else {
-            lVar4 = *(longlong *)(lVar9 + 0x10);
-            lVar6 = lVar9;
+            lVar3 = *(longlong *)(lVar7 + 0x10);
+            lVar4 = lVar7;
           }
-          lVar9 = lVar4;
-        } while (lVar4 != 0);
-        if ((lVar6 == 0x14a502930) || (*(int *)(lVar6 + 0x20) <= iVar2)) {
-          if (lVar6 == 0) {
+          lVar7 = lVar3;
+        } while (lVar3 != 0);
+        if ((lVar4 == 0x14a502930) || (*(int *)(lVar4 + 0x20) <= iVar2)) {
+          if (lVar4 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                0x57,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
         }
         else {
-          lVar6 = 0x14a502930;
+          lVar4 = 0x14a502930;
         }
       }
-      puVar7 = *(uchar **)(lVar6 + 0x28);
-      if (puVar7 == (uchar *)0x0) {
+      puVar5 = *(uchar **)(lVar4 + 0x28);
+      if (puVar5 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_tree_asset.cpp",
                            0xd2,ASSERT_TYPE_ASSERT,"(treeInstance)","%s");
       }
-      MemFile_ReadData(param_1,2,auStackX_10);
+      MemFile_ReadData(memFile,2,auStackX_10);
       if ((ushort)auStackX_10[0] != 0) {
-        plVar1 = (longlong *)(puVar7 + 0xa00);
-        lVar9 = 0;
-        uVar8 = (ulonglong)(ushort)auStackX_10[0];
-        puVar10 = puVar7;
+        plVar1 = (longlong *)(puVar5 + 0xa00);
+        lVar7 = 0;
+        uVar6 = (ulonglong)(ushort)auStackX_10[0];
+        pOutInstDataIdx = puVar5;
         do {
-          MemFile_ReadData(param_1,2,puVar10);
-          puVar7[2] = '\0';
-          if ((*(char *)(*(longlong *)(*plVar1 + 0x10) + 8 + lVar9) == '\a') && (*puVar7 != '\0')) {
-            paVar5 = BT_AllocInstanceData(puVar10);
-            MemFile_ReadData(param_1,0x10,paVar5);
+          MemFile_ReadData(memFile,2,pOutInstDataIdx);
+          puVar5[2] = '\0';
+          if ((*(char *)(*(longlong *)(*plVar1 + 0x10) + 8 + lVar7) == '\a') && (*puVar5 != '\0')) {
+            p = BT_AllocInstanceData(pOutInstDataIdx);
+            MemFile_ReadData(memFile,0x10,p);
           }
-          puVar10 = puVar10 + 4;
-          lVar9 = lVar9 + 0x20;
-          puVar7 = puVar7 + 4;
-          uVar8 = uVar8 - 1;
-        } while (uVar8 != 0);
+          pOutInstDataIdx = pOutInstDataIdx + 4;
+          lVar7 = lVar7 + 0x20;
+          puVar5 = puVar5 + 4;
+          uVar6 = uVar6 - 1;
+        } while (uVar6 != 0);
       }
-      uVar11 = uVar11 - 1;
-    } while (uVar11 != 0);
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
-  MemFile_ReadData(param_1,4,auStackX_10);
+  MemFile_ReadData(memFile,4,auStackX_10);
   if (auStackX_10[0] == 0xabababab) {
     return;
   }
@@ -185,7 +186,7 @@ void __cdecl AI_BT_Load(MemoryFile *param_1)
 // global s_btInstanceAssetPool unique:100003aa HighGlobal undefined8 (8)
 // global s_treeAssetInstances 14a502928 HighGlobal undefined4 (4)
 
-void __cdecl AI_BT_FreeTreeInstance(int param_1)
+void __cdecl AI_BT_FreeTreeInstance(int entnum)
 
 {
   red_black_tree_node_base *prVar1;
@@ -199,7 +200,7 @@ void __cdecl AI_BT_FreeTreeInstance(int param_1)
   prVar1 = (red_black_tree_node_base *)s_treeAssetInstances._3088_8_;
   if (s_treeAssetInstances._3088_8_ != 0) {
     do {
-      if ((int)prVar1[1].m_color < param_1) {
+      if ((int)prVar1[1].m_color < entnum) {
         prVar2 = prVar1->mp_right;
       }
       else {
@@ -209,7 +210,7 @@ void __cdecl AI_BT_FreeTreeInstance(int param_1)
       prVar1 = prVar2;
     } while (prVar2 != (red_black_tree_node_base *)0x0);
     if ((this != (red_black_tree_node_base *)&s_treeAssetInstances.field_0xc08) &&
-       ((int)this[1].m_color <= param_1)) {
+       ((int)this[1].m_color <= entnum)) {
       prVar1 = this[1].mp_parent;
       if (prVar1 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */

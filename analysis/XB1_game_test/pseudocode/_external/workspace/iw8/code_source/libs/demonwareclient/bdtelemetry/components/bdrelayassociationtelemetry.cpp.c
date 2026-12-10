@@ -4,10 +4,11 @@
 
 bdRelayAssociationTelemetry * __thiscall
 bdRelayAssociationTelemetry::bdRelayAssociationTelemetry
-          (bdRelayAssociationTelemetry *this,uchar param_1,ulong64 param_2,bdAddr *param_3)
+          (bdRelayAssociationTelemetry *this,uchar associationType,ulong64 relayID,bdAddr *relayAddr
+          )
 
 {
-  this->m_associationType = param_1;
+  this->m_associationType = associationType;
   this->m_routingID = 0;
   this->m_lifeTimeMs = 0;
   this->m_initResends = '\0';
@@ -22,8 +23,8 @@ bdRelayAssociationTelemetry::bdRelayAssociationTelemetry
   this->m_sentData = 0;
   this->m_receivedData = 0;
   this->m_lastError = '\0';
-  this->m_relayID = param_2;
-  this->m_relayAddr = param_3;
+  this->m_relayID = relayID;
+  this->m_relayAddr = relayAddr;
   bdGlobalStopwatch::bdGlobalStopwatch(&this->m_age);
   bdGlobalStopwatch::start(&this->m_age);
   return this;
@@ -86,10 +87,10 @@ bdRelayAssociationTelemetry::setEstablishedStageTime(bdRelayAssociationTelemetry
 // 143A6D8E0  setInitResends  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdrelayassociationtelemetry.cpp:55)
 
 void __thiscall
-bdRelayAssociationTelemetry::setInitResends(bdRelayAssociationTelemetry *this,uchar param_1)
+bdRelayAssociationTelemetry::setInitResends(bdRelayAssociationTelemetry *this,uchar initResends)
 
 {
-  this->m_initResends = param_1;
+  this->m_initResends = initResends;
   return;
 }
 
@@ -97,10 +98,10 @@ bdRelayAssociationTelemetry::setInitResends(bdRelayAssociationTelemetry *this,uc
 // 143A6D9C0  setVerifyResends  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdrelayassociationtelemetry.cpp:60)
 
 void __thiscall
-bdRelayAssociationTelemetry::setVerifyResends(bdRelayAssociationTelemetry *this,uchar param_1)
+bdRelayAssociationTelemetry::setVerifyResends(bdRelayAssociationTelemetry *this,uchar verifyResends)
 
 {
-  this->m_verifyResends = param_1;
+  this->m_verifyResends = verifyResends;
   return;
 }
 
@@ -108,10 +109,11 @@ bdRelayAssociationTelemetry::setVerifyResends(bdRelayAssociationTelemetry *this,
 // 143A6D9B0  setUpgradeResends  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdrelayassociationtelemetry.cpp:65)
 
 void __thiscall
-bdRelayAssociationTelemetry::setUpgradeResends(bdRelayAssociationTelemetry *this,uchar param_1)
+bdRelayAssociationTelemetry::setUpgradeResends
+          (bdRelayAssociationTelemetry *this,uchar upgradeResends)
 
 {
-  this->m_upgradeResends = param_1;
+  this->m_upgradeResends = upgradeResends;
   return;
 }
 
@@ -119,10 +121,11 @@ bdRelayAssociationTelemetry::setUpgradeResends(bdRelayAssociationTelemetry *this
 // 143A6D850  setDisconnectResends  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdrelayassociationtelemetry.cpp:70)
 
 void __thiscall
-bdRelayAssociationTelemetry::setDisconnectResends(bdRelayAssociationTelemetry *this,uchar param_1)
+bdRelayAssociationTelemetry::setDisconnectResends
+          (bdRelayAssociationTelemetry *this,uchar disconnectResends)
 
 {
-  this->m_disconnectResends = param_1;
+  this->m_disconnectResends = disconnectResends;
   return;
 }
 
@@ -130,10 +133,10 @@ bdRelayAssociationTelemetry::setDisconnectResends(bdRelayAssociationTelemetry *t
 // 143A6D960  setSendSeqNum  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdrelayassociationtelemetry.cpp:75)
 
 void __thiscall
-bdRelayAssociationTelemetry::setSendSeqNum(bdRelayAssociationTelemetry *this,int param_1)
+bdRelayAssociationTelemetry::setSendSeqNum(bdRelayAssociationTelemetry *this,int sendSeqNum)
 
 {
-  this->m_sendSeqNum = param_1;
+  this->m_sendSeqNum = sendSeqNum;
   return;
 }
 
@@ -141,10 +144,10 @@ bdRelayAssociationTelemetry::setSendSeqNum(bdRelayAssociationTelemetry *this,int
 // 143A6D940  setRecvSeqNum  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdrelayassociationtelemetry.cpp:80)
 
 void __thiscall
-bdRelayAssociationTelemetry::setRecvSeqNum(bdRelayAssociationTelemetry *this,int param_1)
+bdRelayAssociationTelemetry::setRecvSeqNum(bdRelayAssociationTelemetry *this,int recvSeqNum)
 
 {
-  this->m_recvSeqNum = param_1;
+  this->m_recvSeqNum = recvSeqNum;
   return;
 }
 
@@ -152,10 +155,10 @@ bdRelayAssociationTelemetry::setRecvSeqNum(bdRelayAssociationTelemetry *this,int
 // 143A6D840  addSentData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdrelayassociationtelemetry.cpp:85)
 
 void __thiscall
-bdRelayAssociationTelemetry::addSentData(bdRelayAssociationTelemetry *this,uint param_1)
+bdRelayAssociationTelemetry::addSentData(bdRelayAssociationTelemetry *this,uint numBytes)
 
 {
-  this->m_sentData = this->m_sentData + param_1;
+  this->m_sentData = this->m_sentData + numBytes;
   return;
 }
 
@@ -163,10 +166,10 @@ bdRelayAssociationTelemetry::addSentData(bdRelayAssociationTelemetry *this,uint 
 // 143A6D830  addReceivedData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdrelayassociationtelemetry.cpp:90)
 
 void __thiscall
-bdRelayAssociationTelemetry::addReceivedData(bdRelayAssociationTelemetry *this,uint param_1)
+bdRelayAssociationTelemetry::addReceivedData(bdRelayAssociationTelemetry *this,uint numBytes)
 
 {
-  this->m_receivedData = this->m_receivedData + param_1;
+  this->m_receivedData = this->m_receivedData + numBytes;
   return;
 }
 
@@ -174,10 +177,10 @@ bdRelayAssociationTelemetry::addReceivedData(bdRelayAssociationTelemetry *this,u
 // 143A6D950  setRoutingID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdrelayassociationtelemetry.cpp:95)
 
 void __thiscall
-bdRelayAssociationTelemetry::setRoutingID(bdRelayAssociationTelemetry *this,uint param_1)
+bdRelayAssociationTelemetry::setRoutingID(bdRelayAssociationTelemetry *this,uint routingID)
 
 {
-  this->m_routingID = param_1;
+  this->m_routingID = routingID;
   return;
 }
 
@@ -186,10 +189,10 @@ bdRelayAssociationTelemetry::setRoutingID(bdRelayAssociationTelemetry *this,uint
 
 void __thiscall
 bdRelayAssociationTelemetry::setLastError
-          (bdRelayAssociationTelemetry *this,bdRelayAssociationError param_1)
+          (bdRelayAssociationTelemetry *this,bdRelayAssociationError error)
 
 {
-  this->m_lastError = (uchar)param_1;
+  this->m_lastError = (uchar)error;
   return;
 }
 

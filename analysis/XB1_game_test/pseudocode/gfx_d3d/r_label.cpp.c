@@ -2,15 +2,15 @@
 
 // 1422D7660  R_GPULabel_SetCPU  (gfx_d3d/r_label.cpp:9)
 
-void __cdecl R_GPULabel_SetCPU(ulong64 *param_1,uint param_2)
+void __cdecl R_GPULabel_SetCPU(ulong64 *labelAddress,uint value)
 
 {
-  if (param_1 == (ulong64 *)0x0) {
+  if (labelAddress == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_label.cpp",10,
                        ASSERT_TYPE_ASSERT,"(labelAddress != nullptr)","%s");
   }
-  *param_1 = (ulonglong)param_2;
+  *labelAddress = (ulonglong)value;
   return;
 }
 
@@ -21,17 +21,17 @@ void __cdecl R_GPULabel_SetCPU(ulong64 *param_1,uint param_2)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_GPULabel_Set(CmdBufState *param_1,ulong64 *param_2,uint param_3,bool param_4)
+void __cdecl R_GPULabel_Set(CmdBufState *state,ulong64 *labelAddress,uint value,bool waitForWrite)
 
 {
-  if (param_2 == (ulong64 *)0x0) {
+  if (labelAddress == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_label.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,"(labelAddress != nullptr)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x0001422d7634. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)param_1->device + 0x2c0))(param_1->device,param_2,param_3,param_4);
+  (**(code **)(*(longlong *)state->device + 0x2c0))(state->device,labelAddress,value,waitForWrite);
   return;
 }
 
@@ -42,28 +42,29 @@ void __cdecl R_GPULabel_Set(CmdBufState *param_1,ulong64 *param_2,uint param_3,b
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_GPULabel_Clear(CmdBufState *param_1,ulong64 *param_2,uint param_3)
+void __cdecl R_GPULabel_Clear(CmdBufState *state,ulong64 *labelAddress,uint labelCount)
 
 {
   ulonglong in_stack_ffffffffffffffe8;
   
-  if (param_2 == (ulong64 *)0x0) {
+  if (labelAddress == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_label.cpp",0x73,
                        ASSERT_TYPE_ASSERT,"(labelAddress != nullptr)","%s");
   }
-  if (param_3 == 0) {
+  if (labelCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_label.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(labelCount)","%s");
   }
-  (**(code **)(*(longlong *)param_1->device + 0x1e8))
-            (param_1->device,param_2,(ulonglong)param_3 * 8,0,
+  (**(code **)(*(longlong *)state->device + 0x1e8))
+            (state->device,labelAddress,(ulonglong)labelCount * 8,0,
              in_stack_ffffffffffffffe8 & 0xffffffff00000000);
                     /* WARNING: Could not recover jumptable at 0x0001422d7568. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)param_1->device + 0x218))
-            (param_1->device,0x23800,param_2,(ulonglong)param_3 * 8 + 0xff & 0xffffffffffffff00);
+  (**(code **)(*(longlong *)state->device + 0x218))
+            (state->device,0x23800,labelAddress,
+             (ulonglong)labelCount * 8 + 0xff & 0xffffffffffffff00);
   return;
 }
 
@@ -74,18 +75,18 @@ void __cdecl R_GPULabel_Clear(CmdBufState *param_1,ulong64 *param_2,uint param_3
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_GPULabel_Signal(CmdBufState *param_1,ulong64 *param_2,uint param_3)
+void __cdecl R_GPULabel_Signal(CmdBufState *state,ulong64 *labelAddress,uint value)
 
 {
   ulonglong in_stack_ffffffffffffffe8;
   
-  if (param_2 == (ulong64 *)0x0) {
+  if (labelAddress == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_label.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(labelAddress != nullptr)","%s");
   }
-  (**(code **)(*(longlong *)param_1->device + 0x228))
-            (param_1->device,param_2,param_3,0,in_stack_ffffffffffffffe8 & 0xffffffff00000000);
+  (**(code **)(*(longlong *)state->device + 0x228))
+            (state->device,labelAddress,value,0,in_stack_ffffffffffffffe8 & 0xffffffff00000000);
   return;
 }
 
@@ -97,18 +98,18 @@ void __cdecl R_GPULabel_Signal(CmdBufState *param_1,ulong64 *param_2,uint param_
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_GPULabel_Wait(CmdBufState *param_1,ulong64 *param_2,uint param_3,GfxLabelCompareFunc param_4)
+R_GPULabel_Wait(CmdBufState *state,ulong64 *labelAddress,uint refValue,GfxLabelCompareFunc func)
 
 {
   ulonglong in_stack_fffffffffffffff0;
   
-  if (param_2 == (ulong64 *)0x0) {
+  if (labelAddress == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_label.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(labelAddress != nullptr)","%s");
   }
-  (**(code **)(*(longlong *)param_1->device + 0x238))
-            (param_1->device,param_2,s_waitCompareFunc[(int)param_4],param_3,0xffffffff,
+  (**(code **)(*(longlong *)state->device + 0x238))
+            (state->device,labelAddress,s_waitCompareFunc[(int)func],refValue,0xffffffff,
              in_stack_fffffffffffffff0 & 0xffffffff00000000);
   return;
 }

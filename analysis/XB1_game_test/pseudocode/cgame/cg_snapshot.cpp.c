@@ -13,10 +13,10 @@ CgSnapshotType __cdecl CG_Snapshot_GetSnapshotType(void)
 // 141D4BEB0  CG_Snapshot_SetSnapshotType  (cgame/cg_snapshot.cpp:23)
 // global s_allocatedSnapshotType 151234f70 HighGlobal CgSnapshotType (4)
 
-void __cdecl CG_Snapshot_SetSnapshotType(CgSnapshotType param_1)
+void __cdecl CG_Snapshot_SetSnapshotType(CgSnapshotType snapType)
 
 {
-  s_allocatedSnapshotType = param_1;
+  s_allocatedSnapshotType = snapType;
   return;
 }
 
@@ -50,15 +50,15 @@ void __cdecl CG_Snapshot_SetSnapshotType(CgSnapshotType param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Snapshot_ResetEntityCommon(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Snapshot_ResetEntityCommon(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_snapshot.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -66,7 +66,7 @@ void __cdecl CG_Snapshot_ResetEntityCommon(LocalClientNum_t param_1,centity_t *p
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -80,7 +80,7 @@ void __cdecl CG_Snapshot_ResetEntityCommon(LocalClientNum_t param_1,centity_t *p
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  param_2->resetTime = cg_t::ms_cgArray[(int)param_1]->time;
+  cent->resetTime = cg_t::ms_cgArray[(int)localClientNum]->time;
   return;
 }
 
@@ -107,32 +107,32 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Snapshot_ShutdownEntityCommon(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Snapshot_ShutdownEntityCommon(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   uchar uVar1;
   
-  uVar1 = (param_2->pose).eType;
+  uVar1 = (cent->pose).eType;
   if (uVar1 == '\v') {
-    CG_Turret_ShutdownEntity(param_1,param_2);
+    CG_Turret_ShutdownEntity(localClientNum,cent);
     return;
   }
   if (uVar1 == '\x16') {
-    CG_PhysicsObject_DestroyPhysicsChild(param_1,param_2);
+    CG_PhysicsObject_DestroyPhysicsChild(localClientNum,cent);
     return;
   }
   if (uVar1 == '\x17') {
-    CG_BeamEntity_Destroy(param_1,param_2);
+    CG_BeamEntity_Destroy(localClientNum,cent);
     return;
   }
   if (uVar1 != '\x19') {
     if (uVar1 == '\x1a') {
-      CG_PhysicsVolume_Destroy(param_1,param_2);
+      CG_PhysicsVolume_Destroy(localClientNum,cent);
       return;
     }
     return;
   }
-  CG_RagdollConstraintEntity_Destroy(param_1,param_2);
+  CG_RagdollConstraintEntity_Destroy(localClientNum,cent);
   return;
 }
 

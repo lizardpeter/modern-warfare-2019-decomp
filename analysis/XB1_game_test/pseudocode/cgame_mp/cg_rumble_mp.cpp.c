@@ -44,7 +44,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_RumbleMP_RemoveInactiveRumbles(LocalClientNum_t param_1,ActiveRumble *param_2)
+void __cdecl
+CG_RumbleMP_RemoveInactiveRumbles(LocalClientNum_t localClientNum,ActiveRumble *activeRumbleArray)
 
 {
   uint uVar1;
@@ -56,8 +57,8 @@ void __cdecl CG_RumbleMP_RemoveInactiveRumbles(LocalClientNum_t param_1,ActiveRu
   longlong lVar7;
   uint local_res18 [2] [1];
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  p<Var6 = &param_2->source;
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  p<Var6 = &activeRumbleArray->source;
   lVar7 = 0x20;
   do {
     if (((ActiveRumble *)(p<Var6 + -2))->rumbleInfo != (RumbleInfo *)0x0) {
@@ -76,7 +77,7 @@ void __cdecl CG_RumbleMP_RemoveInactiveRumbles(LocalClientNum_t param_1,ActiveRu
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -84,7 +85,7 @@ void __cdecl CG_RumbleMP_RemoveInactiveRumbles(LocalClientNum_t param_1,ActiveRu
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -98,11 +99,12 @@ void __cdecl CG_RumbleMP_RemoveInactiveRumbles(LocalClientNum_t param_1,ActiveRu
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        iVar2 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[(int)uVar1].flags;
+        iVar2 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[(int)uVar1].
+                flags;
         pLVar5 = (LerpEntityState *)&(pcVar4->predictedPlayerState).eFlags;
         if (p<Var6->entityNum != (pcVar4->predictedPlayerState).clientNum) {
-          pLVar5 = &CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[(int)uVar1].
-                    nextState.lerp;
+          pLVar5 = &CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities
+                    [(int)uVar1].nextState.lerp;
         }
         local_res18[0][0] = (pLVar5->eFlags).m_flags[0];
         if (GameModeFlagValues::ms_mpValue != ACTIVE) {
@@ -166,26 +168,27 @@ LAB_141ef979b:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_RumbleMP_Update(LocalClientNum_t param_1)
+void __cdecl CG_RumbleMP_Update(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   cg_t *pcVar3;
-  ActiveRumble *pAVar4;
-  longlong lVar5;
+  ActiveRumble *activeRumbleArray;
+  longlong lVar4;
   undefined1 auStackY_68 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  pAVar4 = (pcVar3->crData).activeRumbles;
-  iVar2 = CG_Rumble_ShouldNotRumble(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  activeRumbleArray = (pcVar3->crData).activeRumbles;
+  iVar2 = CG_Rumble_ShouldNotRumble(localClientNum);
   if (iVar2 == 0) {
-    CG_RumbleMP_RemoveInactiveRumbles(param_1,pAVar4);
+    CG_RumbleMP_RemoveInactiveRumbles(localClientNum,activeRumbleArray);
     CG_Rumble_CalcActiveRumbles
-              (param_1,pAVar4,&(pcVar3->crData).receiverPos,&(pcVar3->crData).receiverOrientation);
+              (localClientNum,activeRumbleArray,&(pcVar3->crData).receiverPos,
+               &(pcVar3->crData).receiverOrientation);
     pdVar1 = DVARBOOL_cg_drawrumbledebug;
     if (DVARBOOL_cg_drawrumbledebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -194,25 +197,25 @@ void __cdecl CG_RumbleMP_Update(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawrumbledebug);
     if ((pdVar1->current).enabled != false) {
-      lVar5 = 0x20;
+      lVar4 = 0x20;
       do {
-        if (pAVar4->rumbleInfo != (RumbleInfo *)0x0) {
-          CG_Rumble_DrawActiveRumble(param_1,pAVar4,&local_28);
+        if (activeRumbleArray->rumbleInfo != (RumbleInfo *)0x0) {
+          CG_Rumble_DrawActiveRumble(localClientNum,activeRumbleArray,&local_28);
         }
-        pAVar4 = pAVar4 + 1;
-        lVar5 = lVar5 + -1;
-      } while (lVar5 != 0);
+        activeRumbleArray = activeRumbleArray + 1;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
     }
   }
   else {
-    lVar5 = 0;
+    lVar4 = 0;
     do {
-      if (pAVar4->startTime < 1) break;
-      CG_Rumble_InvalidateActiveRumble(pAVar4);
-      lVar5 = lVar5 + 1;
-      pAVar4 = pAVar4 + 1;
-    } while (lVar5 < 0x20);
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+      if (activeRumbleArray->startTime < 1) break;
+      CG_Rumble_InvalidateActiveRumble(activeRumbleArray);
+      lVar4 = lVar4 + 1;
+      activeRumbleArray = activeRumbleArray + 1;
+    } while (lVar4 < 0x20);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
     GPad_SetLowRumble(iVar2,0.0);
     GPad_SetHighRumble(iVar2,0.0);
     GPad_SetLeftTriggerRumble(iVar2,0.0);

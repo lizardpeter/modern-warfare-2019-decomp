@@ -12,8 +12,7 @@
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
 void __cdecl
-R_Create2DStagingImage
-          (uint param_1,uint param_2,GfxPixelFormat param_3,char *param_4,GfxImage *param_5)
+R_Create2DStagingImage(uint width,uint height,GfxPixelFormat format,char *buffer,GfxImage *image)
 
 {
   int iVar1;
@@ -22,12 +21,12 @@ R_Create2DStagingImage
   Image_SetupParams IStack_30068;
   Image_SetupData IStack_30028;
   
-  if (param_4 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_5 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
@@ -40,23 +39,23 @@ R_Create2DStagingImage
          PMem_Alloc(0x300000,0x100,MEM_POOL_MAIN,PMEM_STACK_GAME,"R_AllocateLiveUpdateBuffer");
     PMem_EndAlloc("R_AllocateLiveUpdateBuffer",PMEM_STACK_GAME);
   }
-  Image_AllocInPlace(param_5,"$lightmap2dstaging",IMG_CATEGORY_LIGHTMAP,TS_FUNCTION);
+  Image_AllocInPlace(image,"$lightmap2dstaging",IMG_CATEGORY_LIGHTMAP,TS_FUNCTION);
   IStack_30068._60_4_ = uStack_3006c;
   IStack_30068.textureLayoutOverride = ~D3D12_TEXTURE_LAYOUT_UNKNOWN;
-  if (0xc < param_3 - GFX_PF_BC1) {
+  if (0xc < format - GFX_PF_BC1) {
     iVar1 = 0x400;
   }
   IStack_30068.customAllocUserData = (void *)0x0;
   IStack_30068.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
-  IStack_30068.height = param_2;
-  IStack_30068.width = param_1;
+  IStack_30068.height = height;
+  IStack_30068.width = width;
   IStack_30068.depth = 1;
   IStack_30068.numElements = 1;
   IStack_30068._16_8_ = (ulonglong)(iVar1 + 0x20000003) << 0x20;
   IStack_30068._28_4_ = uStack_3008c;
-  IStack_30068.format = param_3;
+  IStack_30068.format = format;
   IStack_30068.customAllocFunc = <lambda_cc5243ee1bcbb3b97546a825643a93af>::<lambda_invoker_cdecl>;
-  Image_SetupWithData(param_5,&IStack_30068,&IStack_30028);
+  Image_SetupWithData(image,&IStack_30068,&IStack_30028);
   return;
 }
 
@@ -71,19 +70,19 @@ R_Create2DStagingImage
 
 void * __thiscall
 <lambda_cc5243ee1bcbb3b97546a825643a93af>::operator()
-          (void *this,ulong64 param_1,ulong64 param_2,void *param_3)
+          (void *this,ulong64 size,ulong64 align,void *userData)
 
 {
   uchar *puVar1;
   ulonglong uVar2;
   
-  if ((param_2 - 1 & param_2) != 0) {
+  if ((align - 1 & align) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( align ))","%s");
   }
-  if (param_2 == 0x100) {
-    uVar2 = param_1 + 0xff & 0xffffffffffffff00;
+  if (align == 0x100) {
+    uVar2 = size + 0xff & 0xffffffffffffff00;
     s_liveUpdateBufferUsed = s_liveUpdateBufferUsed + 0xff & 0xffffffffffffff00;
     if (s_liveUpdateBufferUsed + uVar2 < 0x300001) {
       puVar1 = s_liveUpdateBuffer + s_liveUpdateBufferUsed;
@@ -105,12 +104,12 @@ void * __thiscall
 
 void * __cdecl
 <lambda_cc5243ee1bcbb3b97546a825643a93af>::<lambda_invoker_cdecl>
-          (ulong64 param_1,ulong64 param_2,void *param_3)
+          (ulong64 size,ulong64 align,void *userData)
 
 {
   void *pvVar1;
   
-  pvVar1 = operator()((void *)0x0,param_1,param_2,param_3);
+  pvVar1 = operator()((void *)0x0,size,align,userData);
   return pvVar1;
 }
 
@@ -123,21 +122,19 @@ void * __cdecl
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-R_UpdateLightmapsCPU
-          (uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,char *param_6,
-          uint param_7)
+R_UpdateLightmapsCPU(uint x,uint y,uint width,uint height,uint index,char *buffer,uint bufferSize)
 
 {
   ulonglong uVar1;
-  GfxPixelFormat GVar2;
-  uint uVar3;
+  GfxPixelFormat format;
+  uint uVar2;
   
-  if (param_3 != 0x40) {
+  if (width != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"(width == MAX_LIVE_LIGHTMAP_SECTION_WIDTH)","%s");
   }
-  if (param_4 != 0x40) {
+  if (height != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(height == MAX_LIVE_LIGHTMAP_SECTION_HEIGHT)","%s");
@@ -145,32 +142,32 @@ R_UpdateLightmapsCPU
   Sys_EnterCriticalSection(CRITSECT_RADIANT_LIVE_LIGHTMAP);
   uVar1 = (ulonglong)s_lightMapStagingTextureCount;
   if (s_lightMapStagingTextureCount < 0x20) {
-    uVar3 = param_7 / 0x1000;
-    if (param_5 % 3 == 2) {
-      GVar2 = GFX_PF_R8G8;
-      uVar3 = 2;
+    uVar2 = bufferSize / 0x1000;
+    if (index % 3 == 2) {
+      format = GFX_PF_R8G8;
+      uVar2 = 2;
     }
-    else if (uVar3 == 1) {
-      GVar2 = GFX_PF_BC6H;
+    else if (uVar2 == 1) {
+      format = GFX_PF_BC6H;
     }
     else {
-      GVar2 = GFX_PF_R9G9B9E5_SHAREDEXP;
-      if (uVar3 == 4) {
-        GVar2 = GFX_PF_R9G9B9E5_SHAREDEXP;
+      format = GFX_PF_R9G9B9E5_SHAREDEXP;
+      if (uVar2 == 4) {
+        format = GFX_PF_R9G9B9E5_SHAREDEXP;
       }
     }
-    if (uVar3 << 0xc != param_7) {
+    if (uVar2 << 0xc != bufferSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap.cpp",0x9f,
                          ASSERT_TYPE_ASSERT,"(width * height * bytesPerPixel == bufferSize)","%s");
     }
     R_Create2DStagingImage
-              (0x40,0x40,GVar2,param_6,&s_lightmapStagingTextureArray[uVar1].m_lightmapStagingImage)
+              (0x40,0x40,format,buffer,&s_lightmapStagingTextureArray[uVar1].m_lightmapStagingImage)
     ;
     s_lightMapStagingTextureCount = s_lightMapStagingTextureCount + 1;
-    s_lightmapStagingTextureArray[uVar1].m_lightmapUpdateIndex = param_5;
-    s_lightmapStagingTextureArray[uVar1].m_x = param_1;
-    s_lightmapStagingTextureArray[uVar1].m_y = param_2;
+    s_lightmapStagingTextureArray[uVar1].m_lightmapUpdateIndex = index;
+    s_lightmapStagingTextureArray[uVar1].m_x = x;
+    s_lightmapStagingTextureArray[uVar1].m_y = y;
     s_lightmapStagingTextureArray[uVar1].m_w = 0x40;
     s_lightmapStagingTextureArray[uVar1].m_h = 0x40;
   }
@@ -198,7 +195,7 @@ R_UpdateLightmapsCPU
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl RB_UpdateLightmapsGPU(ComputeCmdBufState *param_1)
+void __cdecl RB_UpdateLightmapsGPU(ComputeCmdBufState *state)
 
 {
   return;
@@ -211,27 +208,28 @@ void __cdecl RB_UpdateLightmapsGPU(ComputeCmdBufState *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_UpdateLightgridsCPU(uint param_1,uint param_2,uint *param_3,GfxSHProbeData *param_4)
+void __cdecl
+R_UpdateLightgridsCPU(uint pool,uint probeCount,uint *probeIndexSrc,GfxSHProbeData *probeArraySrc)
 
 {
-  uint uVar1;
-  ulonglong uVar2;
+  uint elemSize;
+  ulonglong uVar1;
   
   Sys_EnterCriticalSection(CRITSECT_RADIANT_LIVE_LIGHTMAP);
-  uVar2 = (ulonglong)s_lightgridUpdateBufferCount;
+  uVar1 = (ulonglong)s_lightgridUpdateBufferCount;
   if (s_lightgridUpdateBufferCount < 0x20) {
     s_lightgridUpdateBufferCount = s_lightgridUpdateBufferCount + 1;
-    s_lightgridUpdateBuffer[uVar2].m_pool = param_1;
-    s_lightgridUpdateBuffer[uVar2].m_probeCount = param_2;
-    uVar1 = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
+    s_lightgridUpdateBuffer[uVar1].m_pool = pool;
+    s_lightgridUpdateBuffer[uVar1].m_probeCount = probeCount;
+    elemSize = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
     R_CreateGfxWrappedBuffer
-              (&s_lightgridUpdateBuffer[uVar2].m_probeIndexData,GfxWrappedBuffer_Data,uVar1,param_2,
-               GFX_DATA_FORMAT_R32_UINT,0x20,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,param_3
-               ,"probeIndex");
+              (&s_lightgridUpdateBuffer[uVar1].m_probeIndexData,GfxWrappedBuffer_Data,elemSize,
+               probeCount,GFX_DATA_FORMAT_R32_UINT,0x20,D3D12_RESOURCE_STATE_GENERIC_READ,
+               (uchar **)0x0,probeIndexSrc,"probeIndex");
     R_CreateGfxWrappedBuffer
-              (&s_lightgridUpdateBuffer[uVar2].m_probeArray,GfxWrappedBuffer_Data,0x40,param_2,
-               GFX_DATA_FORMAT_R32_UINT,8,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,param_4,
-               "probeArray");
+              (&s_lightgridUpdateBuffer[uVar1].m_probeArray,GfxWrappedBuffer_Data,0x40,probeCount,
+               GFX_DATA_FORMAT_R32_UINT,8,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
+               probeArraySrc,"probeArray");
   }
   else {
     Com_Printf(8,"ERROR: Radiant live can\'t process more than %zu light grids update commands\n");

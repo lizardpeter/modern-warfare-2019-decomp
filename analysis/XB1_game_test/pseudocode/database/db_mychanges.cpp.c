@@ -64,11 +64,11 @@ void __cdecl DB_MyChangesMainThreadInit(void)
 // global s_mychangesEndFunc 148d79d58 HighGlobal _func___cdecl_void * (8)
 
 void __cdecl
-DB_SetMyChangesProgressCallback(_func___cdecl_void *param_1,_func___cdecl_void *param_2)
+DB_SetMyChangesProgressCallback(_func___cdecl_void *beginFunc,_func___cdecl_void *endFunc)
 
 {
-  s_mychangesBeginFunc = param_1;
-  s_mychangesEndFunc = param_2;
+  s_mychangesBeginFunc = beginFunc;
+  s_mychangesEndFunc = endFunc;
   return;
 }
 
@@ -95,25 +95,25 @@ _func___cdecl_void * __cdecl DB_GetMyChangesEndCallback(void)
 
 // 14048DAD0  DB_GetXAssetMyChangesAction  (database/db_mychanges.cpp:286)
 
-MyChangesAction __cdecl DB_GetXAssetMyChangesAction(int param_1)
+MyChangesAction __cdecl DB_GetXAssetMyChangesAction(int type)
 
 {
-  if (0x70 < (uint)param_1) {
+  if (0x70 < (uint)type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_mychanges.cpp",0x11f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  return s_assetTypeMyChangesAction[param_1];
+  return s_assetTypeMyChangesAction[type];
 }
 
 
 // 14048DAB0  DB_GetMyChanges_ActionMessage  (database/db_mychanges.cpp:293)
 
-char * __cdecl DB_GetMyChanges_ActionMessage(MyChangesAction param_1)
+char * __cdecl DB_GetMyChanges_ActionMessage(MyChangesAction action)
 
 {
-  return s_actionStrings[param_1];
+  return s_actionStrings[action];
 }
 
 
@@ -122,17 +122,17 @@ char * __cdecl DB_GetMyChanges_ActionMessage(MyChangesAction param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_MyChanges_LoadAsset(XAssetType param_1,char *param_2)
+void __cdecl DB_MyChanges_LoadAsset(XAssetType type,char *name)
 
 {
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_mychanges.cpp",0x11f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
   if (s_mychangesReportFunc != (_func___cdecl_void_XAssetType_char_ptr_MyChangesAction *)0x0) {
-    (*s_mychangesReportFunc)(param_1,param_2,s_assetTypeMyChangesAction[(int)param_1]);
+    (*s_mychangesReportFunc)(type,name,s_assetTypeMyChangesAction[(int)type]);
   }
   return;
 }
@@ -144,16 +144,16 @@ void __cdecl DB_MyChanges_LoadAsset(XAssetType param_1,char *param_2)
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
 void __cdecl
-DB_SetMyChangesReportCallback(_func___cdecl_void_XAssetType_char_ptr_MyChangesAction *param_1)
+DB_SetMyChangesReportCallback(_func___cdecl_void_XAssetType_char_ptr_MyChangesAction *func)
 
 {
-  if (param_1 == (_func___cdecl_void_XAssetType_char_ptr_MyChangesAction *)0x0) {
+  if (func == (_func___cdecl_void_XAssetType_char_ptr_MyChangesAction *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_mychanges.cpp",0x136,
                        ASSERT_TYPE_ASSERT,"( func != nullptr )",
                        "Mychanges report callback must be non-null");
   }
-  s_mychangesReportFunc = param_1;
+  s_mychangesReportFunc = func;
   return;
 }
 
@@ -173,16 +173,16 @@ _func___cdecl_void_XAssetType_char_ptr_MyChangesAction * __cdecl DB_GetMyChanges
 // 14048DCB0  DB_SetMyChangesReloadCallback  (database/db_mychanges.cpp:322)
 // global s_mychangesReloadFunc 148d79d48 HighGlobal _func___cdecl_void * (8)
 
-void __cdecl DB_SetMyChangesReloadCallback(_func___cdecl_void *param_1)
+void __cdecl DB_SetMyChangesReloadCallback(_func___cdecl_void *func)
 
 {
-  if (param_1 == (_func___cdecl_void *)0x0) {
+  if (func == (_func___cdecl_void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_mychanges.cpp",0x143,
                        ASSERT_TYPE_ASSERT,"( func != nullptr )",
                        "Mychanges report callback must be non-null");
   }
-  s_mychangesReloadFunc = param_1;
+  s_mychangesReloadFunc = func;
   return;
 }
 
@@ -218,26 +218,26 @@ void __cdecl DB_MyChanges_Reload(void)
 // global MYCHANGES_SUCCESS_COLOR 143d201d8 HighGlobal vec4_t (16)
 // global MYCHANGES_WARN_COLOR 143d201f8 HighGlobal vec4_t (16)
 
-char * __cdecl DB_GetMyChangesIconDirective(MyChangesAction param_1,vec4_t *param_2)
+char * __cdecl DB_GetMyChangesIconDirective(MyChangesAction action,vec4_t *color)
 
 {
-  *param_2 = MYCHANGES_FAIL_COLOR;
-  if (param_1 == ASSET_MYCHANGES_HOTLOAD) {
-    *param_2 = MYCHANGES_SUCCESS_COLOR;
+  *color = MYCHANGES_FAIL_COLOR;
+  if (action == ASSET_MYCHANGES_HOTLOAD) {
+    *color = MYCHANGES_SUCCESS_COLOR;
     return "[{ui_mychanges_ok}]";
   }
-  if (param_1 == ASSET_MYCHANGES_RELOAD) {
-    *param_2 = MYCHANGES_WARN_COLOR;
+  if (action == ASSET_MYCHANGES_RELOAD) {
+    *color = MYCHANGES_WARN_COLOR;
     return "[{ui_mychanges_reload}]";
   }
-  if (param_1 == ASSET_MYCHANGES_RESTART) {
-    *param_2 = MYCHANGES_WARN_COLOR;
+  if (action == ASSET_MYCHANGES_RESTART) {
+    *color = MYCHANGES_WARN_COLOR;
     return "[{ui_mychanges_restart}]";
   }
-  if (param_1 != ASSET_MYCHANGES_UNKNOWN) {
+  if (action != ASSET_MYCHANGES_UNKNOWN) {
     return "";
   }
-  *param_2 = MYCHANGES_WARN_COLOR;
+  *color = MYCHANGES_WARN_COLOR;
   return "[{ui_mychanges_warn}]";
 }
 

@@ -47,18 +47,18 @@ void __cdecl _dynamic_initializer_for__hkImageAddressMode_Enum_typeRegNode__(voi
 // 142E19180  func  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/impl/hkbuiltinimpl.h:386)
 
 void __cdecl
-hkReflect::Detail::ExplicitWrapper<64,hkImageHeader>::func(void *param_1,Type *param_2,int param_3)
+hkReflect::Detail::ExplicitWrapper<64,hkImageHeader>::func(void *p,Type *__formal,int num)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < num) {
+    uVar1 = (ulonglong)(uint)num;
     do {
-      if (param_1 != (hkImageHeader *)0x0) {
-        hkImageHeader::hkImageHeader(param_1);
+      if (p != (hkImageHeader *)0x0) {
+        hkImageHeader::hkImageHeader(p);
       }
-      param_1 = (void *)((longlong)param_1 + 0x1c);
+      p = (void *)((longlong)p + 0x1c);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }

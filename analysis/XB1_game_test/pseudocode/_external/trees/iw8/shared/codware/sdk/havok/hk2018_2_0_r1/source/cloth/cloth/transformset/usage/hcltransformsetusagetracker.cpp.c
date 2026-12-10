@@ -2,7 +2,7 @@
 
 // 142DA28F0  trackClothDataTransformSetUsage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/transformset/usage/hcltransformsetusagetracker.cpp:16)
 
-void __cdecl hclTransformSetUsageTracker::trackClothDataTransformSetUsage(hclClothData *param_1)
+void __cdecl hclTransformSetUsageTracker::trackClothDataTransformSetUsage(hclClothData *clothData)
 
 {
   uint *puVar1;
@@ -22,17 +22,17 @@ void __cdecl hclTransformSetUsageTracker::trackClothDataTransformSetUsage(hclClo
   uint local_34;
   
   iVar10 = 0;
-  if (0 < *(int *)&(param_1->m_clothStateDatas).field_0x8) {
+  if (0 < *(int *)&(clothData->m_clothStateDatas).field_0x8) {
     local_res8 = 0;
     do {
-      lVar8 = *(longlong *)(*(longlong *)&param_1->m_clothStateDatas + local_res8);
-      hclTransformSetUsageTracker((hclTransformSetUsageTracker *)local_48,param_1);
+      lVar8 = *(longlong *)(*(longlong *)&clothData->m_clothStateDatas + local_res8);
+      hclTransformSetUsageTracker((hclTransformSetUsageTracker *)local_48,clothData);
       iVar6 = 0;
       if (0 < *(int *)(lVar8 + 0x28)) {
         lVar7 = 0;
         do {
           plVar2 = *(longlong **)
-                    (*(longlong *)&param_1->m_operators +
+                    (*(longlong *)&clothData->m_operators +
                     (longlong)*(int *)(lVar7 + *(longlong *)(lVar8 + 0x20)) * 8);
           (**(code **)(*plVar2 + 0x30))(plVar2,local_48);
           iVar6 = iVar6 + 1;
@@ -99,7 +99,7 @@ void __cdecl hclTransformSetUsageTracker::trackClothDataTransformSetUsage(hclClo
       }
       local_res8 = local_res8 + 8;
       iVar10 = iVar10 + 1;
-    } while (iVar10 < *(int *)&(param_1->m_clothStateDatas).field_0x8);
+    } while (iVar10 < *(int *)&(clothData->m_clothStateDatas).field_0x8);
   }
   return;
 }
@@ -111,8 +111,7 @@ void __cdecl hclTransformSetUsageTracker::trackClothDataTransformSetUsage(hclClo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-hclTransformSetUsageTracker::trackOperatorTransformSetUsage
-          (hclClothData *param_1,hclOperator *param_2)
+hclTransformSetUsageTracker::trackOperatorTransformSetUsage(hclClothData *clothData,hclOperator *op)
 
 {
   int *piVar1;
@@ -124,10 +123,10 @@ hclTransformSetUsageTracker::trackOperatorTransformSetUsage
   int iVar6;
   int *piVar7;
   TransformTracker *pTVar8;
-  uint uVar9;
-  uint *puVar10;
-  longlong lVar11;
-  uint uVar12;
+  uint numElem;
+  uint *puVar9;
+  longlong lVar10;
+  uint transformSetIndex;
   undefined1 auStack_a8 [32];
   int local_88 [2];
   int local_80 [2];
@@ -140,10 +139,10 @@ hclTransformSetUsageTracker::trackOperatorTransformSetUsage
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_a8;
-  hclTransformSetUsageTracker(&local_70,param_1);
-  (**(code **)(param_2->_padding_ + 0x30))(param_2,&local_70);
-  uVar12 = 0;
-  if (0 < *(int *)&(param_1->m_transformSetDefinitions).field_0x8) {
+  hclTransformSetUsageTracker(&local_70,clothData);
+  (**(code **)(op->_padding_ + 0x30))(op,&local_70);
+  transformSetIndex = 0;
+  if (0 < *(int *)&(clothData->m_transformSetDefinitions).field_0x8) {
     do {
       local_50 = (void *)0x0;
       local_48 = 0;
@@ -156,11 +155,11 @@ hclTransformSetUsageTracker::trackOperatorTransformSetUsage
         if (0x3ffffffe < uVar5) {
           uVar5 = 0x3ffffffe;
         }
-        uVar9 = 2;
+        numElem = 2;
         if (2 < uVar5) {
-          uVar9 = uVar5;
+          numElem = uVar5;
         }
-        hkArrayUtil::_reserve(phVar2,&local_50,uVar9,0x48);
+        hkArrayUtil::_reserve(phVar2,&local_50,numElem,0x48);
       }
       iVar6 = local_48 + -3;
       if (-1 < iVar6) {
@@ -171,7 +170,7 @@ hclTransformSetUsageTracker::trackOperatorTransformSetUsage
           iVar6 = iVar6 + -1;
         } while (-1 < iVar6);
       }
-      lVar11 = (longlong)(2 - local_48);
+      lVar10 = (longlong)(2 - local_48);
       if (0 < 2 - local_48) {
         piVar7 = (int *)((longlong)local_50 + (longlong)local_48 * 0x48 + 0x24);
         do {
@@ -238,29 +237,30 @@ hclTransformSetUsageTracker::trackOperatorTransformSetUsage
             piVar7[7] = 0;
           }
           piVar7 = piVar7 + 0x12;
-          lVar11 = lVar11 + -1;
-        } while (lVar11 != 0);
+          lVar10 = lVar10 + -1;
+        } while (lVar10 != 0);
       }
       local_48 = 2;
-      getTransformSetUsageResult(&local_70,uVar12,(hclTransformSetUsage *)local_58);
+      getTransformSetUsageResult(&local_70,transformSetIndex,(hclTransformSetUsage *)local_58);
       if ((local_58[0] != '\0') || (local_58[1] != '\0')) {
         phVar2 = hkMemHeapAllocator();
-        uVar5 = *(uint *)&(param_2->m_usedTransformSets).field_0x8;
-        if (uVar5 == (*(uint *)&(param_2->m_usedTransformSets).field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar2,&param_2->m_usedTransformSets,0x20);
-          uVar5 = *(uint *)&(param_2->m_usedTransformSets).field_0x8;
+        uVar5 = *(uint *)&(op->m_usedTransformSets).field_0x8;
+        if (uVar5 == (*(uint *)&(op->m_usedTransformSets).field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar2,&op->m_usedTransformSets,0x20);
+          uVar5 = *(uint *)&(op->m_usedTransformSets).field_0x8;
         }
-        lVar11 = *(longlong *)&param_2->m_usedTransformSets;
-        this = (TransformSetAccess *)((longlong)(int)uVar5 * 0x20 + lVar11);
+        lVar10 = *(longlong *)&op->m_usedTransformSets;
+        this = (TransformSetAccess *)((longlong)(int)uVar5 * 0x20 + lVar10);
         if (this != (TransformSetAccess *)0x0) {
           hclClothState::TransformSetAccess::TransformSetAccess(this);
-          uVar5 = *(uint *)&(param_2->m_usedTransformSets).field_0x8;
-          lVar11 = *(longlong *)&param_2->m_usedTransformSets;
+          uVar5 = *(uint *)&(op->m_usedTransformSets).field_0x8;
+          lVar10 = *(longlong *)&op->m_usedTransformSets;
         }
-        puVar10 = (uint *)((longlong)(int)uVar5 * 0x20 + lVar11);
-        *(uint *)&(param_2->m_usedTransformSets).field_0x8 = uVar5 + 1;
-        *puVar10 = uVar12;
-        getTransformSetUsageResult(&local_70,uVar12,(hclTransformSetUsage *)(puVar10 + 2));
+        puVar9 = (uint *)((longlong)(int)uVar5 * 0x20 + lVar10);
+        *(uint *)&(op->m_usedTransformSets).field_0x8 = uVar5 + 1;
+        *puVar9 = transformSetIndex;
+        getTransformSetUsageResult(&local_70,transformSetIndex,(hclTransformSetUsage *)(puVar9 + 2))
+        ;
       }
       phVar2 = hkMemHeapAllocator();
       iVar6 = local_48 + -1;
@@ -276,8 +276,8 @@ hclTransformSetUsageTracker::trackOperatorTransformSetUsage
       if (-1 < (int)local_44) {
         hkMemoryAllocator::bufFree2(phVar2,local_50,0x48,local_44 & 0x3fffffff);
       }
-      uVar12 = uVar12 + 1;
-    } while ((int)uVar12 < *(int *)&(param_1->m_transformSetDefinitions).field_0x8);
+      transformSetIndex = transformSetIndex + 1;
+    } while ((int)transformSetIndex < *(int *)&(clothData->m_transformSetDefinitions).field_0x8);
   }
   ~hclTransformSetUsageTracker(&local_70);
   return;
@@ -288,199 +288,199 @@ hclTransformSetUsageTracker::trackOperatorTransformSetUsage
 
 hclTransformSetUsageTracker * __thiscall
 hclTransformSetUsageTracker::hclTransformSetUsageTracker
-          (hclTransformSetUsageTracker *this,hclClothData *param_1)
+          (hclTransformSetUsageTracker *this,hclClothData *clothData)
 
 {
-  hkArray<hclTransformSetUsageTracker::ComponentTransformTrackers,hkContainerHeapAllocator> *phVar1;
-  uint *puVar2;
-  uint uVar3;
-  int iVar4;
-  hkMemoryAllocator *phVar5;
-  void *pvVar6;
-  uint uVar7;
-  uint uVar8;
-  void *pvVar9;
-  longlong lVar10;
-  undefined8 *puVar11;
-  uint *puVar12;
-  int *piVar13;
+  hkArray<hclTransformSetUsageTracker::ComponentTransformTrackers,hkContainerHeapAllocator> *array;
+  uint *puVar1;
+  uint numElem;
+  int iVar2;
+  hkMemoryAllocator *phVar3;
+  void *pvVar4;
+  uint uVar5;
+  uint uVar6;
+  void *pvVar7;
+  longlong lVar8;
+  undefined8 *puVar9;
+  uint *puVar10;
+  int *piVar11;
   hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_> *this_00;
-  ulonglong uVar14;
-  undefined8 *puVar15;
-  longlong lVar16;
-  int iVar17;
+  ulonglong uVar12;
+  undefined8 *puVar13;
+  longlong lVar14;
+  int iVar15;
   int local_res18 [2];
   int local_res20 [2];
   int local_58 [2];
   uint local_50;
   
-  this->m_clothData = param_1;
-  phVar1 = &this->m_transformSetTransformUsage;
-  pvVar9 = (void *)0x0;
+  this->m_clothData = clothData;
+  array = &this->m_transformSetTransformUsage;
+  pvVar7 = (void *)0x0;
   *(undefined4 *)&(this->m_transformSetTransformUsage).field_0xc = 0x80000000;
-  *(undefined8 *)phVar1 = 0;
+  *(undefined8 *)array = 0;
   *(undefined4 *)&(this->m_transformSetTransformUsage).field_0x8 = 0;
-  uVar8 = *(uint *)&(param_1->m_transformSetDefinitions).field_0x8;
-  local_50 = uVar8;
-  phVar5 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&(this->m_transformSetTransformUsage).field_0xc & 0x3fffffff;
-  if ((int)uVar7 < (int)uVar8) {
-    uVar7 = uVar7 * 2;
-    if (0x3ffffffe < uVar7) {
-      uVar7 = 0x3ffffffe;
+  uVar6 = *(uint *)&(clothData->m_transformSetDefinitions).field_0x8;
+  local_50 = uVar6;
+  phVar3 = hkMemHeapAllocator();
+  uVar5 = *(uint *)&(this->m_transformSetTransformUsage).field_0xc & 0x3fffffff;
+  if ((int)uVar5 < (int)uVar6) {
+    uVar5 = uVar5 * 2;
+    if (0x3ffffffe < uVar5) {
+      uVar5 = 0x3ffffffe;
     }
-    uVar3 = uVar8;
-    if ((int)uVar8 < (int)uVar7) {
-      uVar3 = uVar7;
+    numElem = uVar6;
+    if ((int)uVar6 < (int)uVar5) {
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(phVar5,phVar1,uVar3,0x90);
+    hkArrayUtil::_reserve(phVar3,array,numElem,0x90);
   }
-  iVar4 = *(int *)&(this->m_transformSetTransformUsage).field_0x8;
-  lVar10 = *(longlong *)phVar1;
-  iVar17 = (iVar4 - uVar8) + -1;
-  if (-1 < iVar17) {
-    puVar15 = (undefined8 *)(((longlong)iVar17 + 1 + (longlong)(int)uVar8) * 0x90 + lVar10);
+  iVar2 = *(int *)&(this->m_transformSetTransformUsage).field_0x8;
+  lVar8 = *(longlong *)array;
+  iVar15 = (iVar2 - uVar6) + -1;
+  if (-1 < iVar15) {
+    puVar13 = (undefined8 *)(((longlong)iVar15 + 1 + (longlong)(int)uVar6) * 0x90 + lVar8);
     do {
-      lVar10 = 2;
-      puVar11 = puVar15;
-      puVar12 = (uint *)((longlong)puVar15 + 0x3c);
+      lVar8 = 2;
+      puVar9 = puVar13;
+      puVar10 = (uint *)((longlong)puVar13 + 0x3c);
       do {
-        lVar10 = lVar10 + -1;
-        puVar11 = puVar11 + -9;
-        puVar2 = puVar12 + -0x12;
-        phVar5 = hkMemHeapAllocator();
-        puVar12[-0x13] = 0;
-        if (-1 < (int)*puVar2) {
-          hkMemoryAllocator::bufFree2(phVar5,*(void **)(puVar12 + -0x15),4,*puVar2 & 0x3fffffff);
+        lVar8 = lVar8 + -1;
+        puVar9 = puVar9 + -9;
+        puVar1 = puVar10 + -0x12;
+        phVar3 = hkMemHeapAllocator();
+        puVar10[-0x13] = 0;
+        if (-1 < (int)*puVar1) {
+          hkMemoryAllocator::bufFree2(phVar3,*(void **)(puVar10 + -0x15),4,*puVar1 & 0x3fffffff);
         }
-        puVar12[-0x15] = 0;
-        puVar12[-0x14] = 0;
-        *puVar2 = 0x80000000;
-        phVar5 = hkMemHeapAllocator();
-        puVar12[-0x19] = 0;
-        if (-1 < (int)puVar12[-0x18]) {
+        puVar10[-0x15] = 0;
+        puVar10[-0x14] = 0;
+        *puVar1 = 0x80000000;
+        phVar3 = hkMemHeapAllocator();
+        puVar10[-0x19] = 0;
+        if (-1 < (int)puVar10[-0x18]) {
           hkMemoryAllocator::bufFree2
-                    (phVar5,*(void **)(puVar12 + -0x1b),4,puVar12[-0x18] & 0x3fffffff);
+                    (phVar3,*(void **)(puVar10 + -0x1b),4,puVar10[-0x18] & 0x3fffffff);
         }
-        puVar12[-0x1b] = 0;
-        puVar12[-0x1a] = 0;
-        puVar12[-0x18] = 0x80000000;
-        phVar5 = hkMemHeapAllocator();
-        puVar12[-0x1f] = 0;
-        if (-1 < (int)puVar12[-0x1e]) {
-          hkMemoryAllocator::bufFree2(phVar5,(void *)*puVar11,4,puVar12[-0x1e] & 0x3fffffff);
+        puVar10[-0x1b] = 0;
+        puVar10[-0x1a] = 0;
+        puVar10[-0x18] = 0x80000000;
+        phVar3 = hkMemHeapAllocator();
+        puVar10[-0x1f] = 0;
+        if (-1 < (int)puVar10[-0x1e]) {
+          hkMemoryAllocator::bufFree2(phVar3,(void *)*puVar9,4,puVar10[-0x1e] & 0x3fffffff);
         }
-        *puVar11 = 0;
-        puVar12[-0x1e] = 0x80000000;
-        puVar12 = puVar2;
-      } while (lVar10 != 0);
-      puVar15 = puVar15 + -0x12;
-      iVar17 = iVar17 + -1;
-    } while (-1 < iVar17);
-    iVar4 = *(int *)&(this->m_transformSetTransformUsage).field_0x8;
-    lVar10 = *(longlong *)phVar1;
-    uVar8 = local_50;
+        *puVar9 = 0;
+        puVar10[-0x1e] = 0x80000000;
+        puVar10 = puVar1;
+      } while (lVar8 != 0);
+      puVar13 = puVar13 + -0x12;
+      iVar15 = iVar15 + -1;
+    } while (-1 < iVar15);
+    iVar2 = *(int *)&(this->m_transformSetTransformUsage).field_0x8;
+    lVar8 = *(longlong *)array;
+    uVar6 = local_50;
   }
-  puVar15 = (undefined8 *)((longlong)iVar4 * 0x90 + lVar10);
-  if (0 < (int)(uVar8 - iVar4)) {
-    uVar14 = (ulonglong)(uVar8 - iVar4);
+  puVar13 = (undefined8 *)((longlong)iVar2 * 0x90 + lVar8);
+  if (0 < (int)(uVar6 - iVar2)) {
+    uVar12 = (ulonglong)(uVar6 - iVar2);
     do {
-      if (puVar15 != (undefined8 *)0x0) {
-        piVar13 = (int *)((longlong)puVar15 + 0x24);
-        lVar10 = 2;
-        puVar11 = puVar15;
+      if (puVar13 != (undefined8 *)0x0) {
+        piVar11 = (int *)((longlong)puVar13 + 0x24);
+        lVar8 = 2;
+        puVar9 = puVar13;
         do {
-          lVar10 = lVar10 + -1;
-          *puVar11 = 0;
-          piVar13[-7] = 0;
-          piVar13[-6] = -0x80000000;
+          lVar8 = lVar8 + -1;
+          *puVar9 = 0;
+          piVar11[-7] = 0;
+          piVar11[-6] = -0x80000000;
           local_res18[0] = 0;
-          phVar5 = hkMemHeapAllocator();
-          iVar4 = local_res18[0];
-          pvVar6 = pvVar9;
+          phVar3 = hkMemHeapAllocator();
+          iVar2 = local_res18[0];
+          pvVar4 = pvVar7;
           if (local_res18[0] != 0) {
-            pvVar6 = hkMemoryAllocator::bufAlloc2(phVar5,4,local_res18);
+            pvVar4 = hkMemoryAllocator::bufAlloc2(phVar3,4,local_res18);
           }
-          *puVar11 = pvVar6;
-          piVar13[-7] = iVar4;
-          iVar4 = -0x80000000;
+          *puVar9 = pvVar4;
+          piVar11[-7] = iVar2;
+          iVar2 = -0x80000000;
           if (local_res18[0] != 0) {
-            iVar4 = local_res18[0];
+            iVar2 = local_res18[0];
           }
           local_res20[0] = 0;
-          piVar13[-6] = iVar4;
-          piVar13[-5] = 0;
-          piVar13[-3] = 0;
-          piVar13[-2] = 0;
-          piVar13[-1] = 0;
-          *piVar13 = -0x80000000;
-          phVar5 = hkMemHeapAllocator();
-          iVar4 = local_res20[0];
-          pvVar6 = pvVar9;
+          piVar11[-6] = iVar2;
+          piVar11[-5] = 0;
+          piVar11[-3] = 0;
+          piVar11[-2] = 0;
+          piVar11[-1] = 0;
+          *piVar11 = -0x80000000;
+          phVar3 = hkMemHeapAllocator();
+          iVar2 = local_res20[0];
+          pvVar4 = pvVar7;
           if (local_res20[0] != 0) {
-            pvVar6 = hkMemoryAllocator::bufAlloc2(phVar5,4,local_res20);
+            pvVar4 = hkMemoryAllocator::bufAlloc2(phVar3,4,local_res20);
           }
-          *(void **)(piVar13 + -3) = pvVar6;
-          piVar13[-1] = iVar4;
-          iVar4 = -0x80000000;
+          *(void **)(piVar11 + -3) = pvVar4;
+          piVar11[-1] = iVar2;
+          iVar2 = -0x80000000;
           if (local_res20[0] != 0) {
-            iVar4 = local_res20[0];
+            iVar2 = local_res20[0];
           }
           local_58[0] = 0;
-          *piVar13 = iVar4;
-          piVar13[1] = 0;
-          piVar13[3] = 0;
-          piVar13[4] = 0;
-          piVar13[5] = 0;
-          piVar13[6] = -0x80000000;
-          phVar5 = hkMemHeapAllocator();
-          iVar4 = local_58[0];
-          pvVar6 = pvVar9;
+          *piVar11 = iVar2;
+          piVar11[1] = 0;
+          piVar11[3] = 0;
+          piVar11[4] = 0;
+          piVar11[5] = 0;
+          piVar11[6] = -0x80000000;
+          phVar3 = hkMemHeapAllocator();
+          iVar2 = local_58[0];
+          pvVar4 = pvVar7;
           if (local_58[0] != 0) {
-            pvVar6 = hkMemoryAllocator::bufAlloc2(phVar5,4,local_58);
+            pvVar4 = hkMemoryAllocator::bufAlloc2(phVar3,4,local_58);
           }
-          *(void **)(piVar13 + 3) = pvVar6;
-          piVar13[5] = iVar4;
-          iVar4 = -0x80000000;
+          *(void **)(piVar11 + 3) = pvVar4;
+          piVar11[5] = iVar2;
+          iVar2 = -0x80000000;
           if (local_58[0] != 0) {
-            iVar4 = local_58[0];
+            iVar2 = local_58[0];
           }
-          puVar11 = puVar11 + 9;
-          piVar13[6] = iVar4;
-          piVar13[7] = 0;
-          piVar13 = piVar13 + 0x12;
-        } while (lVar10 != 0);
+          puVar9 = puVar9 + 9;
+          piVar11[6] = iVar2;
+          piVar11[7] = 0;
+          piVar11 = piVar11 + 0x12;
+        } while (lVar8 != 0);
       }
-      puVar15 = puVar15 + 0x12;
-      uVar14 = uVar14 - 1;
-      uVar8 = local_50;
-    } while (uVar14 != 0);
+      puVar13 = puVar13 + 0x12;
+      uVar12 = uVar12 - 1;
+      uVar6 = local_50;
+    } while (uVar12 != 0);
   }
-  *(uint *)&(this->m_transformSetTransformUsage).field_0x8 = uVar8;
-  pvVar6 = pvVar9;
-  if (0 < *(int *)&(param_1->m_transformSetDefinitions).field_0x8) {
+  *(uint *)&(this->m_transformSetTransformUsage).field_0x8 = uVar6;
+  pvVar4 = pvVar7;
+  if (0 < *(int *)&(clothData->m_transformSetDefinitions).field_0x8) {
     do {
-      lVar16 = 2;
-      iVar4 = *(int *)(*(longlong *)
-                        ((longlong)pvVar6 + *(longlong *)&param_1->m_transformSetDefinitions) + 0x24
-                      );
-      lVar10 = (longlong)(int)pvVar9 * 0x90;
+      lVar14 = 2;
+      iVar2 = *(int *)(*(longlong *)
+                        ((longlong)pvVar4 + *(longlong *)&clothData->m_transformSetDefinitions) +
+                      0x24);
+      lVar8 = (longlong)(int)pvVar7 * 0x90;
       do {
         this_00 = (hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>
-                   *)(*(longlong *)phVar1 + lVar10);
+                   *)(*(longlong *)array + lVar8);
         hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>::
-        setSizeAndFill(this_00,0,iVar4,0);
+        setSizeAndFill(this_00,0,iVar2,0);
         hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>::
-        setSizeAndFill(this_00 + 1,0,iVar4,0);
+        setSizeAndFill(this_00 + 1,0,iVar2,0);
         hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>::
-        setSizeAndFill(this_00 + 2,0,iVar4,0);
-        lVar10 = lVar10 + 0x48;
-        lVar16 = lVar16 + -1;
-      } while (lVar16 != 0);
-      uVar8 = (int)pvVar9 + 1;
-      pvVar9 = (void *)(ulonglong)uVar8;
-      pvVar6 = (void *)((longlong)pvVar6 + 8);
-    } while ((int)uVar8 < *(int *)&(param_1->m_transformSetDefinitions).field_0x8);
+        setSizeAndFill(this_00 + 2,0,iVar2,0);
+        lVar8 = lVar8 + 0x48;
+        lVar14 = lVar14 + -1;
+      } while (lVar14 != 0);
+      uVar6 = (int)pvVar7 + 1;
+      pvVar7 = (void *)(ulonglong)uVar6;
+      pvVar4 = (void *)((longlong)pvVar4 + 8);
+    } while ((int)uVar6 < *(int *)&(clothData->m_transformSetDefinitions).field_0x8);
   }
   return this;
 }
@@ -570,7 +570,7 @@ hclTransformSetUsageTracker::getClothData(hclTransformSetUsageTracker *this)
 
 void __thiscall
 hclTransformSetUsageTracker::flagAllTransformsRead
-          (hclTransformSetUsageTracker *this,uint param_1,Component param_2)
+          (hclTransformSetUsageTracker *this,uint transformSetIndex,Component component)
 
 {
   longlong *plVar1;
@@ -581,7 +581,7 @@ hclTransformSetUsageTracker::flagAllTransformsRead
   longlong lVar6;
   
   iVar5 = 0;
-  lVar6 = (longlong)(int)param_2 + (longlong)(int)param_1 * 2;
+  lVar6 = (longlong)(int)component + (longlong)(int)transformSetIndex * 2;
   iVar3 = *(int *)(*(longlong *)&this->m_transformSetTransformUsage + 0x28 + lVar6 * 0x48);
   plVar1 = (longlong *)(*(longlong *)&this->m_transformSetTransformUsage + lVar6 * 0x48);
   if (0 < iVar3) {
@@ -619,23 +619,23 @@ hclClothState::TransformSetAccess::TransformSetAccess(TransformSetAccess *this)
   undefined4 *puVar8;
   int *piVar9;
   uint uVar10;
-  uint uVar11;
+  uint numElem;
+  void *pvVar11;
   void *pvVar12;
-  void *pvVar13;
-  longlong lVar14;
+  longlong lVar13;
   int local_res8 [2];
   int local_res10 [2];
   int local_res18 [4];
   
-  pvVar13 = (void *)0x0;
+  pvVar12 = (void *)0x0;
   *(undefined4 *)&(this->m_transformSetUsage).m_perComponentTransformTrackers.field_0xc = 0x80000000
   ;
   *(undefined8 *)&(this->m_transformSetUsage).m_perComponentTransformTrackers = 0;
   *(undefined4 *)&(this->m_transformSetUsage).m_perComponentTransformTrackers.field_0x8 = 0;
   (this->m_transformSetUsage).m_perComponentFlags[0] = '\0';
   (this->m_transformSetUsage).m_perComponentFlags[1] = '\0';
-  pvVar4 = pvVar13;
-  pvVar12 = pvVar13;
+  pvVar4 = pvVar12;
+  pvVar11 = pvVar12;
   if (0 < *(int *)&(this->m_transformSetUsage).m_perComponentTransformTrackers.field_0x8) {
     do {
       lVar2 = *(longlong *)&(this->m_transformSetUsage).m_perComponentTransformTrackers;
@@ -668,9 +668,9 @@ hclClothState::TransformSetAccess::TransformSetAccess(TransformSetAccess *this)
           puVar8 = puVar8 + 1;
         }
       }
-      uVar10 = (int)pvVar12 + 1;
+      uVar10 = (int)pvVar11 + 1;
       pvVar4 = (void *)((longlong)pvVar4 + 0x48);
-      pvVar12 = (void *)(ulonglong)uVar10;
+      pvVar11 = (void *)(ulonglong)uVar10;
     } while ((int)uVar10 <
              *(int *)&(this->m_transformSetUsage).m_perComponentTransformTrackers.field_0x8);
   }
@@ -682,12 +682,12 @@ hclClothState::TransformSetAccess::TransformSetAccess(TransformSetAccess *this)
     if (0x3ffffffe < uVar10) {
       uVar10 = 0x3ffffffe;
     }
-    uVar11 = 2;
+    numElem = 2;
     if (2 < uVar10) {
-      uVar11 = uVar10;
+      numElem = uVar10;
     }
     hkArrayUtil::_reserve
-              (phVar3,&(this->m_transformSetUsage).m_perComponentTransformTrackers,uVar11,0x48);
+              (phVar3,&(this->m_transformSetUsage).m_perComponentTransformTrackers,numElem,0x48);
   }
   iVar6 = *(int *)&(this->m_transformSetUsage).m_perComponentTransformTrackers.field_0x8;
   lVar2 = *(longlong *)&(this->m_transformSetUsage).m_perComponentTransformTrackers;
@@ -702,7 +702,7 @@ hclClothState::TransformSetAccess::TransformSetAccess(TransformSetAccess *this)
     iVar6 = *(int *)&(this->m_transformSetUsage).m_perComponentTransformTrackers.field_0x8;
     lVar2 = *(longlong *)&(this->m_transformSetUsage).m_perComponentTransformTrackers;
   }
-  lVar14 = (longlong)(2 - iVar6);
+  lVar13 = (longlong)(2 - iVar6);
   if (0 < 2 - iVar6) {
     piVar9 = (int *)(lVar2 + 0x24 + (longlong)iVar6 * 0x48);
     do {
@@ -715,7 +715,7 @@ hclClothState::TransformSetAccess::TransformSetAccess(TransformSetAccess *this)
         local_res8[0] = 0;
         phVar3 = hkMemHeapAllocator();
         iVar7 = local_res8[0];
-        pvVar4 = pvVar13;
+        pvVar4 = pvVar12;
         if (local_res8[0] != 0) {
           pvVar4 = hkMemoryAllocator::bufAlloc2(phVar3,4,local_res8);
         }
@@ -734,7 +734,7 @@ hclClothState::TransformSetAccess::TransformSetAccess(TransformSetAccess *this)
         *piVar9 = -0x80000000;
         phVar3 = hkMemHeapAllocator();
         iVar7 = local_res10[0];
-        pvVar4 = pvVar13;
+        pvVar4 = pvVar12;
         if (local_res10[0] != 0) {
           pvVar4 = hkMemoryAllocator::bufAlloc2(phVar3,4,local_res10);
         }
@@ -753,7 +753,7 @@ hclClothState::TransformSetAccess::TransformSetAccess(TransformSetAccess *this)
         piVar9[6] = -0x80000000;
         phVar3 = hkMemHeapAllocator();
         iVar7 = local_res18[0];
-        pvVar4 = pvVar13;
+        pvVar4 = pvVar12;
         if (local_res18[0] != 0) {
           pvVar4 = hkMemoryAllocator::bufAlloc2(phVar3,4,local_res18);
         }
@@ -767,8 +767,8 @@ hclClothState::TransformSetAccess::TransformSetAccess(TransformSetAccess *this)
         piVar9[7] = 0;
       }
       piVar9 = piVar9 + 0x12;
-      lVar14 = lVar14 + -1;
-    } while (lVar14 != 0);
+      lVar13 = lVar13 + -1;
+    } while (lVar13 != 0);
   }
   *(undefined4 *)&(this->m_transformSetUsage).m_perComponentTransformTrackers.field_0x8 = 2;
   return this;
@@ -779,7 +779,7 @@ hclClothState::TransformSetAccess::TransformSetAccess(TransformSetAccess *this)
 
 void __thiscall
 hclTransformSetUsageTracker::flagAllTransformsWritten
-          (hclTransformSetUsageTracker *this,uint param_1,Component param_2)
+          (hclTransformSetUsageTracker *this,uint transformSetIndex,Component component)
 
 {
   longlong lVar1;
@@ -787,7 +787,7 @@ hclTransformSetUsageTracker::flagAllTransformsWritten
   ulonglong uVar3;
   undefined4 *puVar4;
   
-  lVar1 = (longlong)(int)param_2 + (longlong)(int)param_1 * 2;
+  lVar1 = (longlong)(int)component + (longlong)(int)transformSetIndex * 2;
   uVar2 = *(uint *)(*(longlong *)&this->m_transformSetTransformUsage + 0x38 + lVar1 * 0x48);
   uVar3 = (ulonglong)uVar2;
   puVar4 = *(undefined4 **)(*(longlong *)&this->m_transformSetTransformUsage + 0x30 + lVar1 * 0x48);
@@ -805,7 +805,8 @@ hclTransformSetUsageTracker::flagAllTransformsWritten
 
 void __thiscall
 hclTransformSetUsageTracker::flagTransformRead
-          (hclTransformSetUsageTracker *this,uint param_1,uint param_2,Component param_3)
+          (hclTransformSetUsageTracker *this,uint transformSetIndex,uint transformIndex,
+          Component component)
 
 {
   longlong *plVar1;
@@ -815,9 +816,9 @@ hclTransformSetUsageTracker::flagTransformRead
   
   plVar1 = (longlong *)
            (*(longlong *)&this->m_transformSetTransformUsage +
-           ((longlong)(int)param_3 + (longlong)(int)param_1 * 2) * 0x48);
-  bVar3 = (byte)param_2 & 0x1f;
-  lVar2 = ((longlong)(int)param_2 >> 5) * 4;
+           ((longlong)(int)component + (longlong)(int)transformSetIndex * 2) * 0x48);
+  bVar3 = (byte)transformIndex & 0x1f;
+  lVar2 = ((longlong)(int)transformIndex >> 5) * 4;
   uVar4 = 1 << bVar3;
   *(uint *)(*plVar1 + lVar2) = *(uint *)(*plVar1 + lVar2) | uVar4;
   if ((*(uint *)(lVar2 + plVar1[6]) >> bVar3 & 1) == 0) {
@@ -831,16 +832,17 @@ hclTransformSetUsageTracker::flagTransformRead
 
 void __thiscall
 hclTransformSetUsageTracker::flagTransformWritten
-          (hclTransformSetUsageTracker *this,uint param_1,uint param_2,Component param_3)
+          (hclTransformSetUsageTracker *this,uint transformSetIndex,uint transformIndex,
+          Component component)
 
 {
   uint *puVar1;
   
   puVar1 = (uint *)(*(longlong *)
                      (*(longlong *)&this->m_transformSetTransformUsage + 0x30 +
-                     ((longlong)(int)param_3 + (longlong)(int)param_1 * 2) * 0x48) +
-                   ((longlong)(int)param_2 >> 5) * 4);
-  *puVar1 = *puVar1 | 1 << ((byte)param_2 & 0x1f);
+                     ((longlong)(int)component + (longlong)(int)transformSetIndex * 2) * 0x48) +
+                   ((longlong)(int)transformIndex >> 5) * 4);
+  *puVar1 = *puVar1 | 1 << ((byte)transformIndex & 0x1f);
   return;
 }
 
@@ -849,7 +851,7 @@ hclTransformSetUsageTracker::flagTransformWritten
 
 hkBool __thiscall
 hclTransformSetUsageTracker::isRead
-          (hclTransformSetUsageTracker *this,uint param_1,Component param_2)
+          (hclTransformSetUsageTracker *this,uint transformSetIndex,Component component)
 
 {
   longlong *plVar1;
@@ -860,20 +862,20 @@ hclTransformSetUsageTracker::isRead
   
   plVar1 = (longlong *)
            (*(longlong *)&this->m_transformSetTransformUsage +
-           ((longlong)in_R9D + (longlong)(int)param_2 * 2) * 0x48);
+           ((longlong)in_R9D + (longlong)(int)component * 2) * 0x48);
   iVar3 = 0;
   iVar2 = (int)plVar1[2];
   if (0 < iVar2) {
     do {
       if ((*(uint *)(*plVar1 + ((longlong)iVar3 >> 5) * 4) >> ((byte)iVar3 & 0x1f) & 1) != 0) {
-        *(undefined1 *)CONCAT44(in_register_00000014,param_1) = 1;
-        return (hkBool)(char)param_1;
+        *(undefined1 *)CONCAT44(in_register_00000014,transformSetIndex) = 1;
+        return (hkBool)(char)transformSetIndex;
       }
       iVar3 = iVar3 + 1;
     } while (iVar3 < iVar2);
   }
-  *(undefined1 *)CONCAT44(in_register_00000014,param_1) = 0;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)CONCAT44(in_register_00000014,transformSetIndex) = 0;
+  return (hkBool)(char)transformSetIndex;
 }
 
 
@@ -881,7 +883,7 @@ hclTransformSetUsageTracker::isRead
 
 hkBool __thiscall
 hclTransformSetUsageTracker::isReadBeforeWrite
-          (hclTransformSetUsageTracker *this,uint param_1,Component param_2)
+          (hclTransformSetUsageTracker *this,uint transformSetIndex,Component component)
 
 {
   longlong lVar1;
@@ -891,21 +893,21 @@ hclTransformSetUsageTracker::isReadBeforeWrite
   int in_R9D;
   
   lVar1 = *(longlong *)&this->m_transformSetTransformUsage +
-          ((longlong)in_R9D + (longlong)(int)param_2 * 2) * 0x48;
+          ((longlong)in_R9D + (longlong)(int)component * 2) * 0x48;
   iVar3 = 0;
   iVar2 = *(int *)(lVar1 + 0x28);
   if (0 < iVar2) {
     do {
       if ((*(uint *)(*(longlong *)(lVar1 + 0x18) + ((longlong)iVar3 >> 5) * 4) >>
            ((byte)iVar3 & 0x1f) & 1) != 0) {
-        *(undefined1 *)CONCAT44(in_register_00000014,param_1) = 1;
-        return (hkBool)(char)param_1;
+        *(undefined1 *)CONCAT44(in_register_00000014,transformSetIndex) = 1;
+        return (hkBool)(char)transformSetIndex;
       }
       iVar3 = iVar3 + 1;
     } while (iVar3 < iVar2);
   }
-  *(undefined1 *)CONCAT44(in_register_00000014,param_1) = 0;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)CONCAT44(in_register_00000014,transformSetIndex) = 0;
+  return (hkBool)(char)transformSetIndex;
 }
 
 
@@ -913,7 +915,7 @@ hclTransformSetUsageTracker::isReadBeforeWrite
 
 hkBool __thiscall
 hclTransformSetUsageTracker::isWritten
-          (hclTransformSetUsageTracker *this,uint param_1,Component param_2)
+          (hclTransformSetUsageTracker *this,uint transformSetIndex,Component component)
 
 {
   longlong lVar1;
@@ -923,21 +925,21 @@ hclTransformSetUsageTracker::isWritten
   int in_R9D;
   
   lVar1 = *(longlong *)&this->m_transformSetTransformUsage +
-          ((longlong)in_R9D + (longlong)(int)param_2 * 2) * 0x48;
+          ((longlong)in_R9D + (longlong)(int)component * 2) * 0x48;
   iVar3 = 0;
   iVar2 = *(int *)(lVar1 + 0x40);
   if (0 < iVar2) {
     do {
       if ((*(uint *)(*(longlong *)(lVar1 + 0x30) + ((longlong)iVar3 >> 5) * 4) >>
            ((byte)iVar3 & 0x1f) & 1) != 0) {
-        *(undefined1 *)CONCAT44(in_register_00000014,param_1) = 1;
-        return (hkBool)(char)param_1;
+        *(undefined1 *)CONCAT44(in_register_00000014,transformSetIndex) = 1;
+        return (hkBool)(char)transformSetIndex;
       }
       iVar3 = iVar3 + 1;
     } while (iVar3 < iVar2);
   }
-  *(undefined1 *)CONCAT44(in_register_00000014,param_1) = 0;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)CONCAT44(in_register_00000014,transformSetIndex) = 0;
+  return (hkBool)(char)transformSetIndex;
 }
 
 
@@ -945,7 +947,7 @@ hclTransformSetUsageTracker::isWritten
 
 hkBool __thiscall
 hclTransformSetUsageTracker::isFullyWritten
-          (hclTransformSetUsageTracker *this,uint param_1,Component param_2)
+          (hclTransformSetUsageTracker *this,uint transformSetIndex,Component component)
 
 {
   longlong lVar1;
@@ -955,21 +957,21 @@ hclTransformSetUsageTracker::isFullyWritten
   int in_R9D;
   
   lVar1 = *(longlong *)&this->m_transformSetTransformUsage +
-          ((longlong)in_R9D + (longlong)(int)param_2 * 2) * 0x48;
+          ((longlong)in_R9D + (longlong)(int)component * 2) * 0x48;
   iVar3 = 0;
   iVar2 = *(int *)(lVar1 + 0x40);
   if (0 < iVar2) {
     do {
       if ((*(uint *)(*(longlong *)(lVar1 + 0x30) + ((longlong)iVar3 >> 5) * 4) >>
            ((byte)iVar3 & 0x1f) & 1) == 0) {
-        *(undefined1 *)CONCAT44(in_register_00000014,param_1) = 0;
-        return (hkBool)(char)param_1;
+        *(undefined1 *)CONCAT44(in_register_00000014,transformSetIndex) = 0;
+        return (hkBool)(char)transformSetIndex;
       }
       iVar3 = iVar3 + 1;
     } while (iVar3 < iVar2);
   }
-  *(undefined1 *)CONCAT44(in_register_00000014,param_1) = 1;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)CONCAT44(in_register_00000014,transformSetIndex) = 1;
+  return (hkBool)(char)transformSetIndex;
 }
 
 
@@ -977,7 +979,8 @@ hclTransformSetUsageTracker::isFullyWritten
 
 void __thiscall
 hclTransformSetUsageTracker::getTransformSetUsageResult
-          (hclTransformSetUsageTracker *this,uint param_1,hclTransformSetUsage *param_2)
+          (hclTransformSetUsageTracker *this,uint transformSetIndex,
+          hclTransformSetUsage *transformSetUsageOut)
 
 {
   hkBool hVar1;
@@ -988,10 +991,10 @@ hclTransformSetUsageTracker::getTransformSetUsageResult
   byte bVar2;
   byte bVar3;
   int iVar4;
-  hkBitField *phVar5;
+  hkBitField *__that;
   hkBitField *this_00;
-  longlong lVar6;
-  bool bVar7;
+  longlong lVar5;
+  bool bVar6;
   undefined1 local_res20 [8];
   undefined1 local_38;
   undefined1 local_37;
@@ -999,37 +1002,37 @@ hclTransformSetUsageTracker::getTransformSetUsageResult
   hkArray<hclTransformSetUsage::TransformTracker,hkContainerHeapAllocator> *local_30;
   
   iVar4 = 0;
-  local_30 = &param_2->m_perComponentTransformTrackers;
-  lVar6 = 0;
+  local_30 = &transformSetUsageOut->m_perComponentTransformTrackers;
+  lVar5 = 0;
   do {
-    hVar1 = isRead(this,(uint)local_res20,param_1);
-    bVar7 = *(char *)CONCAT71(extraout_var,hVar1.m_bool) != '\0';
-    hVar1 = isWritten(this,(uint)&local_38,param_1);
-    bVar3 = bVar7 | 2;
+    hVar1 = isRead(this,(uint)local_res20,transformSetIndex);
+    bVar6 = *(char *)CONCAT71(extraout_var,hVar1.m_bool) != '\0';
+    hVar1 = isWritten(this,(uint)&local_38,transformSetIndex);
+    bVar3 = bVar6 | 2;
     if (*(char *)CONCAT71(extraout_var_00,hVar1.m_bool) == '\0') {
-      bVar3 = bVar7;
+      bVar3 = bVar6;
     }
-    hVar1 = isReadBeforeWrite(this,(uint)&local_37,param_1);
+    hVar1 = isReadBeforeWrite(this,(uint)&local_37,transformSetIndex);
     bVar2 = bVar3 | 8;
     if (*(char *)CONCAT71(extraout_var_01,hVar1.m_bool) == '\0') {
       bVar2 = bVar3;
     }
-    hVar1 = isFullyWritten(this,(uint)local_36,param_1);
+    hVar1 = isFullyWritten(this,(uint)local_36,transformSetIndex);
     bVar3 = bVar2 | 4;
     if (*(char *)CONCAT71(extraout_var_02,hVar1.m_bool) == '\0') {
       bVar3 = bVar2;
     }
-    param_2->m_perComponentFlags[0] = bVar3;
-    phVar5 = (hkBitField *)
-             (*(longlong *)&this->m_transformSetTransformUsage + (longlong)(int)param_1 * 0x90 +
-             lVar6);
-    this_00 = (hkBitField *)(*(longlong *)local_30 + lVar6);
-    hkBitField::operator=(this_00,phVar5);
-    hkBitField::operator=(this_00 + 1,phVar5 + 1);
-    hkBitField::operator=(this_00 + 2,phVar5 + 2);
+    transformSetUsageOut->m_perComponentFlags[0] = bVar3;
+    __that = (hkBitField *)
+             (*(longlong *)&this->m_transformSetTransformUsage +
+              (longlong)(int)transformSetIndex * 0x90 + lVar5);
+    this_00 = (hkBitField *)(*(longlong *)local_30 + lVar5);
+    hkBitField::operator=(this_00,__that);
+    hkBitField::operator=(this_00 + 1,__that + 1);
+    hkBitField::operator=(this_00 + 2,__that + 2);
     iVar4 = iVar4 + 1;
-    param_2 = (hclTransformSetUsage *)(param_2->m_perComponentFlags + 1);
-    lVar6 = lVar6 + 0x48;
+    transformSetUsageOut = (hclTransformSetUsage *)(transformSetUsageOut->m_perComponentFlags + 1);
+    lVar5 = lVar5 + 0x48;
   } while (iVar4 < 2);
   return;
 }

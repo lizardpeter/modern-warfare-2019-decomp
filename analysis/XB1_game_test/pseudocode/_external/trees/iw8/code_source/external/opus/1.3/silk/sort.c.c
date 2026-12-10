@@ -2,7 +2,7 @@
 
 // 14353AC20  silk_insertion_sort_increasing  (<external>/trees/iw8/code_source/external/opus/1.3/silk/sort.c:46)
 
-void __cdecl silk_insertion_sort_increasing(int *param_1,int *param_2,int param_3,int param_4)
+void __cdecl silk_insertion_sort_increasing(int *a,int *idx,int L,int K)
 
 {
   int iVar1;
@@ -22,15 +22,15 @@ void __cdecl silk_insertion_sort_increasing(int *param_1,int *param_2,int param_
   int iVar15;
   
   uVar11 = 0;
-  lVar10 = (longlong)param_4;
-  if (0 < param_4) {
+  lVar10 = (longlong)K;
+  if (0 < K) {
     uVar12 = uVar11;
-    if (0xf < (uint)param_4) {
-      uVar4 = param_4 & 0x8000000f;
+    if (0xf < (uint)K) {
+      uVar4 = K & 0x8000000f;
       if ((int)uVar4 < 0) {
         uVar4 = (uVar4 - 1 | 0xfffffff0) + 1;
       }
-      piVar6 = param_2 + 8;
+      piVar6 = idx + 8;
       uVar8 = 8;
       do {
         auVar3 = vpshufd_avx(ZEXT416((uint)uVar12),0);
@@ -57,70 +57,70 @@ void __cdecl silk_insertion_sort_increasing(int *param_1,int *param_2,int param_
         piVar6[6] = auVar3._8_4_ + 2;
         piVar6[7] = auVar3._12_4_ + 3;
         piVar6 = piVar6 + 0x10;
-      } while ((int)uVar14 < (int)(param_4 - uVar4));
+      } while ((int)uVar14 < (int)(K - uVar4));
     }
-    if ((int)uVar12 < param_4) {
-      piVar6 = param_2 + (int)uVar12;
+    if ((int)uVar12 < K) {
+      piVar6 = idx + (int)uVar12;
       do {
         *piVar6 = (int)uVar12;
         piVar6 = piVar6 + 1;
         uVar4 = (int)uVar12 + 1;
         uVar12 = (ulonglong)uVar4;
-      } while ((int)uVar4 < param_4);
+      } while ((int)uVar4 < K);
     }
   }
   iVar15 = 1;
-  if (1 < param_4) {
-    piVar6 = param_1;
+  if (1 < K) {
+    piVar6 = a;
     do {
       piVar6 = piVar6 + 1;
       iVar1 = *piVar6;
       iVar9 = iVar15 + -1;
       uVar12 = uVar11;
       if (-1 < iVar9) {
-        puVar5 = (undefined4 *)(((longlong)param_2 - (longlong)param_1) + (longlong)piVar6);
+        puVar5 = (undefined4 *)(((longlong)idx - (longlong)a) + (longlong)piVar6);
         do {
-          iVar2 = *(int *)(((longlong)param_1 - (longlong)param_2) + -4 + (longlong)puVar5);
+          iVar2 = *(int *)(((longlong)a - (longlong)idx) + -4 + (longlong)puVar5);
           if (iVar2 <= iVar1) break;
-          *(int *)(((longlong)param_1 - (longlong)param_2) + (longlong)puVar5) = iVar2;
+          *(int *)(((longlong)a - (longlong)idx) + (longlong)puVar5) = iVar2;
           uVar12 = uVar12 - 1;
           *puVar5 = puVar5[-1];
           puVar5 = puVar5 + -1;
           iVar9 = iVar9 + -1;
         } while (-1 < iVar9);
       }
-      param_1[uVar12 + 1] = iVar1;
-      param_2[uVar12 + 1] = iVar15;
+      a[uVar12 + 1] = iVar1;
+      idx[uVar12 + 1] = iVar15;
       uVar11 = uVar11 + 1;
       iVar15 = iVar15 + 1;
-    } while (iVar15 < param_4);
+    } while (iVar15 < K);
   }
-  if (param_4 < param_3) {
-    piVar6 = param_1 + lVar10;
-    iVar15 = param_4;
+  if (K < L) {
+    piVar6 = a + lVar10;
+    iVar15 = K;
     do {
       iVar1 = *piVar6;
-      if (iVar1 < param_1[lVar10 + -1]) {
-        iVar9 = param_4 + -2;
+      if (iVar1 < a[lVar10 + -1]) {
+        iVar9 = K + -2;
         lVar13 = lVar10 + -2;
         if (-1 < iVar9) {
-          piVar7 = param_2 + lVar10 + -1;
+          piVar7 = idx + lVar10 + -1;
           do {
-            iVar2 = *(int *)((longlong)piVar7 + ((longlong)param_1 - (longlong)param_2) + -4);
+            iVar2 = *(int *)((longlong)piVar7 + ((longlong)a - (longlong)idx) + -4);
             if (iVar2 <= iVar1) break;
-            *(int *)((longlong)piVar7 + ((longlong)param_1 - (longlong)param_2)) = iVar2;
+            *(int *)((longlong)piVar7 + ((longlong)a - (longlong)idx)) = iVar2;
             lVar13 = lVar13 + -1;
             *piVar7 = piVar7[-1];
             piVar7 = piVar7 + -1;
             iVar9 = iVar9 + -1;
           } while (-1 < iVar9);
         }
-        param_1[lVar13 + 1] = iVar1;
-        param_2[lVar13 + 1] = iVar15;
+        a[lVar13 + 1] = iVar1;
+        idx[lVar13 + 1] = iVar15;
       }
       iVar15 = iVar15 + 1;
       piVar6 = piVar6 + 1;
-    } while (iVar15 < param_3);
+    } while (iVar15 < L);
   }
   return;
 }
@@ -128,7 +128,7 @@ void __cdecl silk_insertion_sort_increasing(int *param_1,int *param_2,int param_
 
 // 14353AEA0  silk_insertion_sort_increasing_all_values_int16  (<external>/trees/iw8/code_source/external/opus/1.3/silk/sort.c:139)
 
-void __cdecl silk_insertion_sort_increasing_all_values_int16(short *param_1,int param_2)
+void __cdecl silk_insertion_sort_increasing_all_values_int16(short *a,int L)
 
 {
   short sVar1;
@@ -137,22 +137,22 @@ void __cdecl silk_insertion_sort_increasing_all_values_int16(short *param_1,int 
   longlong lVar4;
   int iVar5;
   
-  if (1 < (longlong)param_2) {
+  if (1 < (longlong)L) {
     lVar4 = 1;
     iVar5 = 0;
     do {
-      sVar1 = param_1[lVar4];
+      sVar1 = a[lVar4];
       iVar3 = iVar5;
       lVar2 = lVar4;
-      while ((-1 < iVar3 && (sVar1 < param_1[lVar2 + -1]))) {
-        param_1[lVar2] = param_1[lVar2 + -1];
+      while ((-1 < iVar3 && (sVar1 < a[lVar2 + -1]))) {
+        a[lVar2] = a[lVar2 + -1];
         iVar3 = iVar3 + -1;
         lVar2 = lVar2 + -1;
       }
       iVar5 = iVar5 + 1;
-      param_1[lVar2] = sVar1;
+      a[lVar2] = sVar1;
       lVar4 = lVar4 + 1;
-    } while (lVar4 < param_2);
+    } while (lVar4 < L);
   }
   return;
 }

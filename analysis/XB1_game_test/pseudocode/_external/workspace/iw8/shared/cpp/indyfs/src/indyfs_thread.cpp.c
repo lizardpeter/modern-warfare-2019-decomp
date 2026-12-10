@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl indyfs_set_thread_name(void *param_1,char *param_2)
+void __cdecl indyfs_set_thread_name(void *handle,char *threadName)
 
 {
   HMODULE hModule;
@@ -16,7 +16,7 @@ void __cdecl indyfs_set_thread_name(void *param_1,char *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  mbstowcs(local_118,param_2,0x80);
+  mbstowcs(local_118,threadName,0x80);
   local_1a = 0;
   hModule = GetModuleHandleW(L"kernel32.dll");
   if (hModule != (HMODULE)0x0) {
@@ -27,7 +27,7 @@ void __cdecl indyfs_set_thread_name(void *param_1,char *param_2)
                         );
     }
     else {
-      (*pFVar1)(param_1,local_118);
+      (*pFVar1)(handle,local_118);
     }
   }
   return;
@@ -38,16 +38,16 @@ void __cdecl indyfs_set_thread_name(void *param_1,char *param_2)
 
 int __cdecl
 indyfs_thread_create
-          (ulong64 param_1,_func___cdecl_uint_void_ptr *param_2,void *param_3,char *param_4,
-          void **param_5)
+          (ulong64 stackSize,_func___cdecl_uint_void_ptr *startRoutine,void *arg,char *name,
+          void **returnThread)
 
 {
-  void *pvVar1;
+  void *handle;
   
-  pvVar1 = (void *)_beginthreadex((void *)0x0,(uint)param_1,(_StartAddress *)param_2,param_3,0,
+  handle = (void *)_beginthreadex((void *)0x0,(uint)stackSize,(_StartAddress *)startRoutine,arg,0,
                                   (uint *)0x0);
-  *param_5 = pvVar1;
-  indyfs_set_thread_name(pvVar1,param_4);
+  *returnThread = handle;
+  indyfs_set_thread_name(handle,name);
   return 0;
 }
 
@@ -56,18 +56,18 @@ indyfs_thread_create
 
 int __cdecl
 indyfs_thread_create
-          (ulong64 param_1,_func___cdecl_uint_void_ptr *param_2,void *param_3,char *param_4,
-          ulong64 param_5,void **param_6)
+          (ulong64 stackSize,_func___cdecl_uint_void_ptr *startRoutine,void *arg,char *name,
+          ulong64 coreAffinity,void **returnThread)
 
 {
-  void *pvVar1;
+  void *handle;
   
-  pvVar1 = (void *)_beginthreadex((void *)0x0,(uint)param_1,(_StartAddress *)param_2,param_3,4,
+  handle = (void *)_beginthreadex((void *)0x0,(uint)stackSize,(_StartAddress *)startRoutine,arg,4,
                                   (uint *)0x0);
-  *param_6 = pvVar1;
-  indyfs_set_thread_name(pvVar1,param_4);
-  SetThreadAffinityMask(param_6,1L << ((byte)param_5 & 0x3f));
-  ResumeThread(param_6);
+  *returnThread = handle;
+  indyfs_set_thread_name(handle,name);
+  SetThreadAffinityMask(returnThread,1L << ((byte)coreAffinity & 0x3f));
+  ResumeThread(returnThread);
   return 0;
 }
 
@@ -86,12 +86,12 @@ void __cdecl indyfs_thread_end_current(void)
 
 // 1438869A0  indyfs_thread_join  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_thread.cpp:227)
 
-int __cdecl indyfs_thread_join(void *param_1)
+int __cdecl indyfs_thread_join(void *thread)
 
 {
   DWORD DVar1;
   
-  DVar1 = WaitForSingleObject(param_1,0xffffffff);
+  DVar1 = WaitForSingleObject(thread,0xffffffff);
   if (DVar1 == 0) {
     return 0;
   }
@@ -123,14 +123,14 @@ void * __cdecl indyfs_thread_get_current(void)
 
 // 143886A20  indyfs_thread_set_current_affinity  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_thread.cpp:250)
 
-int __cdecl indyfs_thread_set_current_affinity(ulong64 param_1)
+int __cdecl indyfs_thread_set_current_affinity(ulong64 coreAffinity)
 
 {
   HANDLE hThread;
   DWORD_PTR DVar1;
   
   hThread = GetCurrentThread();
-  DVar1 = SetThreadAffinityMask(hThread,param_1);
+  DVar1 = SetThreadAffinityMask(hThread,coreAffinity);
   if (DVar1 == 0) {
     GetLastError();
     indyfs_log_message(Error,"Failed to set current thread affinity - %d");
@@ -145,7 +145,7 @@ int __cdecl indyfs_thread_set_current_affinity(ulong64 param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl indyfs_thread_sleep(int param_1)
+void __cdecl indyfs_thread_sleep(int msDuration)
 
 {
   undefined1 auStack_248 [32];
@@ -154,7 +154,7 @@ void __cdecl indyfs_thread_sleep(int param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_248;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_228,"Thread","Sleep");
-  Sleep(param_1);
+  Sleep(msDuration);
   IndyFsScopedEvent::~IndyFsScopedEvent(&local_228);
   return;
 }

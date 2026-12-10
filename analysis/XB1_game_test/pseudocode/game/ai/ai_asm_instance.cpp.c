@@ -107,7 +107,7 @@ map<int,ASM_Instance_*,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<in
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_EphemeralTable * __thiscall Ai_Asm::GetEphemeralEventTables(Ai_Asm *this,ASM_Instance *param_1)
+ASM_EphemeralTable * __thiscall Ai_Asm::GetEphemeralEventTables(Ai_Asm *this,ASM_Instance *pInst)
 
 {
   return ms_aiASMEphemeralEventTables;
@@ -123,7 +123,7 @@ ASM_EphemeralTable * __thiscall Ai_Asm::GetEphemeralEventTables(Ai_Asm *this,ASM
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_Instance * __thiscall Ai_Asm::InstanceAllocate(Ai_Asm *this,ASM_Context *param_1)
+ASM_Instance * __thiscall Ai_Asm::InstanceAllocate(Ai_Asm *this,ASM_Context *context)
 
 {
   bool *pbVar1;
@@ -155,7 +155,7 @@ ASM_Instance * __thiscall Ai_Asm::InstanceAllocate(Ai_Asm *this,ASM_Context *par
 // 1409DF470  WriteEphemeralEventTable  (game/ai/ai_asm_instance.cpp:56)
 
 void __thiscall
-Ai_Asm::WriteEphemeralEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_EphemeralEvent *param_2)
+Ai_Asm::WriteEphemeralEventTable(Ai_Asm *this,MemoryFile *memFile,ASM_EphemeralEvent *eventTable)
 
 {
   char *pcVar1;
@@ -163,7 +163,7 @@ Ai_Asm::WriteEphemeralEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_EphemeralE
   longlong lVar3;
   int local_res20 [2];
   
-  piVar2 = &param_2->m_ParamID;
+  piVar2 = &eventTable->m_ParamID;
   lVar3 = 6;
   do {
     if (((ASM_EphemeralEvent *)(piVar2 + -2))->m_Tag == 0) {
@@ -172,18 +172,18 @@ Ai_Asm::WriteEphemeralEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_EphemeralE
     else {
       pcVar1 = SL_ConvertToString(((ASM_EphemeralEvent *)(piVar2 + -2))->m_Tag);
     }
-    MemFile_WriteCString(param_1,pcVar1);
+    MemFile_WriteCString(memFile,pcVar1);
     if (piVar2[-1] == 0) {
       pcVar1 = "";
     }
     else {
       pcVar1 = SL_ConvertToString(piVar2[-1]);
     }
-    MemFile_WriteCString(param_1,pcVar1);
+    MemFile_WriteCString(memFile,pcVar1);
     local_res20[0] = *piVar2;
-    MemFile_WriteData(param_1,4,local_res20);
+    MemFile_WriteData(memFile,4,local_res20);
     local_res20[0] = piVar2[1];
-    MemFile_WriteData(param_1,4,local_res20);
+    MemFile_WriteData(memFile,4,local_res20);
     piVar2 = piVar2 + 4;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
@@ -193,31 +193,31 @@ Ai_Asm::WriteEphemeralEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_EphemeralE
 
 // 1409DF540  WriteEventTable  (game/ai/ai_asm_instance.cpp:76)
 
-void __thiscall Ai_Asm::WriteEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_Event *param_2)
+void __thiscall Ai_Asm::WriteEventTable(Ai_Asm *this,MemoryFile *memFile,ASM_Event *eventTable)
 
 {
-  char *pcVar1;
-  int *piVar2;
-  longlong lVar3;
+  char *string;
+  int *piVar1;
+  longlong lVar2;
   int local_res20 [2];
   
-  piVar2 = &param_2->m_Time;
-  lVar3 = 8;
+  piVar1 = &eventTable->m_Time;
+  lVar2 = 8;
   do {
-    if (((ASM_Event *)(piVar2 + -2))->m_Name == 0) {
-      pcVar1 = "";
+    if (((ASM_Event *)(piVar1 + -2))->m_Name == 0) {
+      string = "";
     }
     else {
-      pcVar1 = SL_ConvertToString(((ASM_Event *)(piVar2 + -2))->m_Name);
+      string = SL_ConvertToString(((ASM_Event *)(piVar1 + -2))->m_Name);
     }
-    MemFile_WriteCString(param_1,pcVar1);
-    local_res20[0] = piVar2[-1];
-    MemFile_WriteData(param_1,4,local_res20);
-    local_res20[0] = *piVar2;
-    MemFile_WriteData(param_1,4,local_res20);
-    piVar2 = piVar2 + 3;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
+    MemFile_WriteCString(memFile,string);
+    local_res20[0] = piVar1[-1];
+    MemFile_WriteData(memFile,4,local_res20);
+    local_res20[0] = *piVar1;
+    MemFile_WriteData(memFile,4,local_res20);
+    piVar1 = piVar1 + 3;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   return;
 }
 
@@ -225,7 +225,7 @@ void __thiscall Ai_Asm::WriteEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_Eve
 // 1409DE3B0  ReadEphemeralEventTable  (game/ai/ai_asm_instance.cpp:91)
 
 void __thiscall
-Ai_Asm::ReadEphemeralEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_EphemeralEvent *param_2)
+Ai_Asm::ReadEphemeralEventTable(Ai_Asm *this,MemoryFile *memFile,ASM_EphemeralEvent *eventTable)
 
 {
   scr_string_t sVar1;
@@ -235,7 +235,7 @@ Ai_Asm::ReadEphemeralEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_EphemeralEv
   scr_string_t local_res20 [2];
   scr_string_t local_28 [4];
   
-  psVar3 = &param_2->m_Name;
+  psVar3 = &eventTable->m_Name;
   lVar4 = 6;
   while( true ) {
     if (((ASM_EphemeralEvent *)(psVar3 + -1))->m_Tag != 0) {
@@ -245,7 +245,7 @@ Ai_Asm::ReadEphemeralEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_EphemeralEv
                          "(eventTable[iEvent].m_Tag == ( static_cast< scr_string_t >( 0 ) ))","%s");
     }
     if (*psVar3 != 0) break;
-    pcVar2 = MemFile_ReadCString(param_1);
+    pcVar2 = MemFile_ReadCString(memFile);
     if ((pcVar2 == (char *)0x0) || (*pcVar2 == '\0')) {
       sVar1 = 0;
     }
@@ -253,7 +253,7 @@ Ai_Asm::ReadEphemeralEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_EphemeralEv
       sVar1 = SL_GetString(pcVar2,0);
     }
     ((ASM_EphemeralEvent *)(psVar3 + -1))->m_Tag = sVar1;
-    pcVar2 = MemFile_ReadCString(param_1);
+    pcVar2 = MemFile_ReadCString(memFile);
     if ((pcVar2 == (char *)0x0) || (*pcVar2 == '\0')) {
       sVar1 = 0;
     }
@@ -261,9 +261,9 @@ Ai_Asm::ReadEphemeralEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_EphemeralEv
       sVar1 = SL_GetString(pcVar2,0);
     }
     *psVar3 = sVar1;
-    MemFile_ReadData(param_1,4,local_res20);
+    MemFile_ReadData(memFile,4,local_res20);
     psVar3[1] = local_res20[0];
-    MemFile_ReadData(param_1,4,local_28);
+    MemFile_ReadData(memFile,4,local_28);
     psVar3[2] = local_28[0];
     psVar3 = psVar3 + 4;
     lVar4 = lVar4 + -1;
@@ -280,39 +280,39 @@ Ai_Asm::ReadEphemeralEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_EphemeralEv
 
 // 1409DE540  ReadEventTable  (game/ai/ai_asm_instance.cpp:116)
 
-void __thiscall Ai_Asm::ReadEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_Event *param_2)
+void __thiscall Ai_Asm::ReadEventTable(Ai_Asm *this,MemoryFile *memFile,ASM_Event *eventTable)
 
 {
   scr_string_t sVar1;
-  char *pcVar2;
-  longlong lVar3;
+  char *str;
+  longlong lVar2;
   scr_string_t local_res20 [2];
   scr_string_t local_28 [4];
   
-  lVar3 = 8;
+  lVar2 = 8;
   do {
-    if (param_2->m_Name != 0) {
+    if (eventTable->m_Name != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_instance.cpp",0x77,
                          ASSERT_TYPE_ASSERT,
                          "(eventTable[iEvent].m_Name == ( static_cast< scr_string_t >( 0 ) ))","%s")
       ;
     }
-    pcVar2 = MemFile_ReadCString(param_1);
-    if ((pcVar2 == (char *)0x0) || (*pcVar2 == '\0')) {
+    str = MemFile_ReadCString(memFile);
+    if ((str == (char *)0x0) || (*str == '\0')) {
       sVar1 = 0;
     }
     else {
-      sVar1 = SL_GetString(pcVar2,0);
+      sVar1 = SL_GetString(str,0);
     }
-    param_2->m_Name = sVar1;
-    MemFile_ReadData(param_1,4,local_res20);
-    param_2->m_ParamID = local_res20[0];
-    MemFile_ReadData(param_1,4,local_28);
-    param_2->m_Time = local_28[0];
-    param_2 = param_2 + 1;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
+    eventTable->m_Name = sVar1;
+    MemFile_ReadData(memFile,4,local_res20);
+    eventTable->m_ParamID = local_res20[0];
+    MemFile_ReadData(memFile,4,local_28);
+    eventTable->m_Time = local_28[0];
+    eventTable = eventTable + 1;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   return;
 }
 
@@ -326,7 +326,7 @@ void __thiscall Ai_Asm::ReadEventTable(Ai_Asm *this,MemoryFile *param_1,ASM_Even
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Ai_Asm::WriteInstance(Ai_Asm *this,MemoryFile *param_1,ASM_Instance *param_2)
+void __thiscall Ai_Asm::WriteInstance(Ai_Asm *this,MemoryFile *memFile,ASM_Instance *pInst)
 
 {
   ScriptInstanceType SVar1;
@@ -337,27 +337,27 @@ void __thiscall Ai_Asm::WriteInstance(Ai_Asm *this,MemoryFile *param_1,ASM_Insta
   int *piVar6;
   uint local_res18 [4];
   
-  MemFile_WriteCString(param_1,param_2->m_pASM->m_szName);
-  local_res18[0] = param_2->m_EntNum;
-  MemFile_WriteData(param_1,4,local_res18);
-  local_res18[0] = param_2->m_CurState;
-  MemFile_WriteData(param_1,4,local_res18);
-  local_res18[0] = CONCAT31(local_res18[0]._1_3_,param_2->m_bPrimary);
-  MemFile_WriteData(param_1,1,local_res18);
-  local_res18[0] = param_2->m_EventParamTableOffset;
-  MemFile_WriteData(param_1,4,local_res18);
-  local_res18[0] = param_2->m_NumSubtrees;
-  MemFile_WriteData(param_1,4,local_res18);
+  MemFile_WriteCString(memFile,pInst->m_pASM->m_szName);
+  local_res18[0] = pInst->m_EntNum;
+  MemFile_WriteData(memFile,4,local_res18);
+  local_res18[0] = pInst->m_CurState;
+  MemFile_WriteData(memFile,4,local_res18);
+  local_res18[0] = CONCAT31(local_res18[0]._1_3_,pInst->m_bPrimary);
+  MemFile_WriteData(memFile,1,local_res18);
+  local_res18[0] = pInst->m_EventParamTableOffset;
+  MemFile_WriteData(memFile,4,local_res18);
+  local_res18[0] = pInst->m_NumSubtrees;
+  MemFile_WriteData(memFile,4,local_res18);
   iVar3 = 0;
-  if (0 < param_2->m_NumSubtrees) {
-    ppAVar5 = param_2->m_Subtrees;
+  if (0 < pInst->m_NumSubtrees) {
+    ppAVar5 = pInst->m_Subtrees;
     do {
-      WriteInstance(this,param_1,*ppAVar5);
+      WriteInstance(this,memFile,*ppAVar5);
       iVar3 = iVar3 + 1;
       ppAVar5 = ppAVar5 + 1;
-    } while (iVar3 < param_2->m_NumSubtrees);
+    } while (iVar3 < pInst->m_NumSubtrees);
   }
-  piVar6 = &param_2->m_EventTable[0].m_Time;
+  piVar6 = &pInst->m_EventTable[0].m_Time;
   lVar4 = 8;
   do {
     if (((ASM_Event *)(piVar6 + -2))->m_Name == 0) {
@@ -366,20 +366,19 @@ void __thiscall Ai_Asm::WriteInstance(Ai_Asm *this,MemoryFile *param_1,ASM_Insta
     else {
       pcVar2 = SL_ConvertToString(((ASM_Event *)(piVar6 + -2))->m_Name);
     }
-    MemFile_WriteCString(param_1,pcVar2);
+    MemFile_WriteCString(memFile,pcVar2);
     local_res18[0] = piVar6[-1];
-    MemFile_WriteData(param_1,4,local_res18);
+    MemFile_WriteData(memFile,4,local_res18);
     local_res18[0] = *piVar6;
-    MemFile_WriteData(param_1,4,local_res18);
+    MemFile_WriteData(memFile,4,local_res18);
     piVar6 = piVar6 + 3;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  local_res18[0] = CONCAT31(local_res18[0]._1_3_,param_2->m_EphemeralTableIndex);
-  MemFile_WriteData(param_1,1,local_res18);
-  if (param_2->m_EphemeralTableIndex != 0xff) {
+  local_res18[0] = CONCAT31(local_res18[0]._1_3_,pInst->m_EphemeralTableIndex);
+  MemFile_WriteData(memFile,1,local_res18);
+  if (pInst->m_EphemeralTableIndex != 0xff) {
     lVar4 = 6;
-    piVar6 = &ms_aiASMEphemeralEventTables[param_2->m_EphemeralTableIndex].m_EventTable[0].m_ParamID
-    ;
+    piVar6 = &ms_aiASMEphemeralEventTables[pInst->m_EphemeralTableIndex].m_EventTable[0].m_ParamID;
     do {
       if (((ASM_EphemeralEvent *)(piVar6 + -2))->m_Tag == 0) {
         pcVar2 = "";
@@ -387,25 +386,25 @@ void __thiscall Ai_Asm::WriteInstance(Ai_Asm *this,MemoryFile *param_1,ASM_Insta
       else {
         pcVar2 = SL_ConvertToString(((ASM_EphemeralEvent *)(piVar6 + -2))->m_Tag);
       }
-      MemFile_WriteCString(param_1,pcVar2);
+      MemFile_WriteCString(memFile,pcVar2);
       if (piVar6[-1] == 0) {
         pcVar2 = "";
       }
       else {
         pcVar2 = SL_ConvertToString(piVar6[-1]);
       }
-      MemFile_WriteCString(param_1,pcVar2);
+      MemFile_WriteCString(memFile,pcVar2);
       local_res18[0] = *piVar6;
-      MemFile_WriteData(param_1,4,local_res18);
+      MemFile_WriteData(memFile,4,local_res18);
       local_res18[0] = piVar6[1];
-      MemFile_WriteData(param_1,4,local_res18);
+      MemFile_WriteData(memFile,4,local_res18);
       piVar6 = piVar6 + 4;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
   }
-  SVar1 = ScriptContext_GetInstance(param_2->m_pScrContext);
+  SVar1 = ScriptContext_GetInstance(pInst->m_pScrContext);
   local_res18[0] = CONCAT31(local_res18[0]._1_3_,SVar1);
-  MemFile_WriteData(param_1,1,local_res18);
+  MemFile_WriteData(memFile,1,local_res18);
   return;
 }
 
@@ -421,14 +420,14 @@ void __thiscall Ai_Asm::WriteInstance(Ai_Asm *this,MemoryFile *param_1,ASM_Insta
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Ai_Asm::WriteInstances(Ai_Asm *this,MemoryFile *param_1)
+void __thiscall Ai_Asm::WriteInstances(Ai_Asm *this,MemoryFile *memFile)
 
 {
   red_black_tree_node_base *this_00;
   undefined4 local_res18 [2];
   
   local_res18[0] = ms_asmInstanceMap._72_4_;
-  MemFile_WriteData(param_1,4,local_res18);
+  MemFile_WriteData(memFile,4,local_res18);
   this_00 = (red_black_tree_node_base *)ms_asmInstanceMap._56_8_;
   if (ms_asmInstanceMap._56_8_ != 0x145081b58) {
     do {
@@ -437,7 +436,7 @@ void __thiscall Ai_Asm::WriteInstances(Ai_Asm *this,MemoryFile *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      WriteInstance(this,param_1,(ASM_Instance *)this_00[1].mp_parent);
+      WriteInstance(this,memFile,(ASM_Instance *)this_00[1].mp_parent);
       this_00 = ntl::red_black_tree_node_base::get_next(this_00);
     } while (this_00 != (red_black_tree_node_base *)&ms_asmInstanceMap.field_0x28);
   }
@@ -454,7 +453,7 @@ void __thiscall Ai_Asm::WriteInstances(Ai_Asm *this,MemoryFile *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_Instance * __thiscall Ai_Asm::ReadInstance(Ai_Asm *this,MemoryFile *param_1)
+ASM_Instance * __thiscall Ai_Asm::ReadInstance(Ai_Asm *this,MemoryFile *memFile)
 
 {
   undefined1 *puVar1;
@@ -499,7 +498,7 @@ ASM_Instance * __thiscall Ai_Asm::ReadInstance(Ai_Asm *this,MemoryFile *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_instance.cpp",
                              0xb4,ASSERT_TYPE_ASSERT,"(pInst)","%s");
         }
-        pcVar6 = MemFile_ReadCString(param_1);
+        pcVar6 = MemFile_ReadCString(memFile);
         if ((pcVar6 == (char *)0x0) || (*pcVar6 == '\0')) {
           sVar4 = 0;
         }
@@ -539,21 +538,21 @@ ASM_Instance * __thiscall Ai_Asm::ReadInstance(Ai_Asm *this,MemoryFile *param_1)
         if (sVar4 != 0) {
           SL_RemoveRefToString(sVar4);
         }
-        MemFile_ReadData(param_1,4,&local_58);
+        MemFile_ReadData(memFile,4,&local_58);
         ms_aiASMInstances[iVar10].m_EntNum = local_58;
-        MemFile_ReadData(param_1,4,&local_54);
+        MemFile_ReadData(memFile,4,&local_54);
         ms_aiASMInstances[iVar10].m_CurState = local_54;
-        MemFile_ReadData(param_1,1,local_res8);
+        MemFile_ReadData(memFile,1,local_res8);
         ms_aiASMInstances[iVar10].m_bPrimary = local_res8[0];
-        MemFile_ReadData(param_1,4,&local_50);
+        MemFile_ReadData(memFile,4,&local_50);
         ms_aiASMInstances[iVar10].m_EventParamTableOffset = local_50;
-        MemFile_ReadData(param_1,4,&local_4c);
+        MemFile_ReadData(memFile,4,&local_4c);
         iVar13 = 0;
         ms_aiASMInstances[iVar10].m_NumSubtrees = local_4c;
         if (0 < local_4c) {
           ppAVar11 = ms_aiASMInstances[iVar10].m_Subtrees;
           do {
-            pAVar8 = ReadInstance(this,param_1);
+            pAVar8 = ReadInstance(this,memFile);
             *ppAVar11 = pAVar8;
             ppAVar11 = ppAVar11 + 1;
             iVar13 = iVar13 + 1;
@@ -569,7 +568,7 @@ ASM_Instance * __thiscall Ai_Asm::ReadInstance(Ai_Asm *this,MemoryFile *param_1)
                                "(eventTable[iEvent].m_Name == ( static_cast< scr_string_t >( 0 ) ))"
                                ,"%s");
           }
-          pcVar6 = MemFile_ReadCString(param_1);
+          pcVar6 = MemFile_ReadCString(memFile);
           if ((pcVar6 == (char *)0x0) || (*pcVar6 == '\0')) {
             sVar4 = 0;
           }
@@ -577,14 +576,14 @@ ASM_Instance * __thiscall Ai_Asm::ReadInstance(Ai_Asm *this,MemoryFile *param_1)
             sVar4 = SL_GetString(pcVar6,0);
           }
           ((ASM_Event *)(piVar12 + -2))->m_Name = sVar4;
-          MemFile_ReadData(param_1,4,&local_48);
+          MemFile_ReadData(memFile,4,&local_48);
           piVar12[-1] = local_48;
-          MemFile_ReadData(param_1,4,&local_44);
+          MemFile_ReadData(memFile,4,&local_44);
           *piVar12 = local_44;
           piVar12 = piVar12 + 3;
           lVar15 = lVar15 + -1;
         } while (lVar15 != 0);
-        MemFile_ReadData(param_1,1,local_res18);
+        MemFile_ReadData(memFile,1,local_res18);
         ms_aiASMInstances[iVar10].m_EphemeralTableIndex = local_res18[0];
         if (local_res18[0] != 0xff) {
           if ((uint)this->_padding_ <= (uint)local_res18[0]) {
@@ -624,7 +623,7 @@ ASM_Instance * __thiscall Ai_Asm::ReadInstance(Ai_Asm *this,MemoryFile *param_1)
                                  "(eventTable[iEvent].m_Name == ( static_cast< scr_string_t >( 0 ) ))"
                                  ,"%s");
             }
-            pcVar6 = MemFile_ReadCString(param_1);
+            pcVar6 = MemFile_ReadCString(memFile);
             if ((pcVar6 == (char *)0x0) || (*pcVar6 == '\0')) {
               sVar4 = 0;
             }
@@ -632,7 +631,7 @@ ASM_Instance * __thiscall Ai_Asm::ReadInstance(Ai_Asm *this,MemoryFile *param_1)
               sVar4 = SL_GetString(pcVar6,0);
             }
             ((ASM_EphemeralEvent *)(piVar12 + -2))->m_Tag = sVar4;
-            pcVar6 = MemFile_ReadCString(param_1);
+            pcVar6 = MemFile_ReadCString(memFile);
             if ((pcVar6 == (char *)0x0) || (*pcVar6 == '\0')) {
               sVar4 = 0;
             }
@@ -640,15 +639,15 @@ ASM_Instance * __thiscall Ai_Asm::ReadInstance(Ai_Asm *this,MemoryFile *param_1)
               sVar4 = SL_GetString(pcVar6,0);
             }
             piVar12[-1] = sVar4;
-            MemFile_ReadData(param_1,4,&local_40);
+            MemFile_ReadData(memFile,4,&local_40);
             *piVar12 = local_40;
-            MemFile_ReadData(param_1,4,&local_3c);
+            MemFile_ReadData(memFile,4,&local_3c);
             piVar12[1] = local_3c;
             piVar12 = piVar12 + 4;
             lVar15 = lVar15 + -1;
           } while (lVar15 != 0);
         }
-        MemFile_ReadData(param_1,1,local_res20);
+        MemFile_ReadData(memFile,1,local_res20);
         psVar9 = ScriptContext_GetFromInstance(local_res20[0]);
         ms_aiASMInstances[iVar10].m_pScrContext = psVar9;
         return this_00;
@@ -674,15 +673,15 @@ ASM_Instance * __thiscall Ai_Asm::ReadInstance(Ai_Asm *this,MemoryFile *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Ai_Asm::ReadInstances(Ai_Asm *this,MemoryFile *param_1)
+void __thiscall Ai_Asm::ReadInstances(Ai_Asm *this,MemoryFile *memFile)
 
 {
   ASM_Instance *pAVar1;
-  red_black_tree_node_base *prVar2;
+  red_black_tree_node_base *p_insert;
+  ASM_Instance *pAVar2;
   ASM_Instance *pAVar3;
-  ASM_Instance *pAVar4;
-  ulonglong uVar5;
-  bool bVar6;
+  ulonglong uVar4;
+  bool bVar5;
   ENodeColor local_res18 [4];
   int local_48 [2];
   ASM_Instance *local_40;
@@ -693,27 +692,27 @@ void __thiscall Ai_Asm::ReadInstances(Ai_Asm *this,MemoryFile *param_1)
                        ASSERT_TYPE_ASSERT,"(instanceMap->size() == 0)","%s");
   }
   ValidateEphemeralEventTablesNotInUse(this);
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   if (0 < (int)local_res18[0]) {
-    uVar5 = (ulonglong)local_res18[0];
+    uVar4 = (ulonglong)local_res18[0];
     do {
-      local_40 = ReadInstance(this,param_1);
-      bVar6 = true;
+      local_40 = ReadInstance(this,memFile);
+      bVar5 = true;
       local_48[0] = local_40->m_EntNum;
       pAVar1 = (ASM_Instance *)&ms_asmInstanceMap.field_0x28;
-      pAVar4 = (ASM_Instance *)ms_asmInstanceMap._48_8_;
-      while (pAVar4 != (ASM_Instance *)0x0) {
-        bVar6 = local_48[0] < *(int *)(pAVar4->m_Subtrees + 1);
-        pAVar1 = pAVar4;
-        if (local_48[0] < *(int *)(pAVar4->m_Subtrees + 1)) {
-          pAVar4 = *(ASM_Instance **)&pAVar4->m_CurState;
+      pAVar3 = (ASM_Instance *)ms_asmInstanceMap._48_8_;
+      while (pAVar3 != (ASM_Instance *)0x0) {
+        bVar5 = local_48[0] < *(int *)(pAVar3->m_Subtrees + 1);
+        pAVar1 = pAVar3;
+        if (local_48[0] < *(int *)(pAVar3->m_Subtrees + 1)) {
+          pAVar3 = *(ASM_Instance **)&pAVar3->m_CurState;
         }
         else {
-          pAVar4 = pAVar4->m_Subtrees[0];
+          pAVar3 = pAVar3->m_Subtrees[0];
         }
       }
-      pAVar4 = pAVar1;
-      if (bVar6) {
+      pAVar3 = pAVar1;
+      if (bVar5) {
         if (pAVar1 != (ASM_Instance *)ms_asmInstanceMap._56_8_) {
           if (pAVar1 == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -724,54 +723,54 @@ void __thiscall Ai_Asm::ReadInstances(Ai_Asm *this,MemoryFile *param_1)
              ((ASM_Instance *)
               *(pair<int,ASM_Instance_*> **)&(*(ASM_Instance **)&pAVar1->m_EntNum)->m_EntNum ==
               pAVar1)) {
-            pAVar4 = pAVar1->m_Subtrees[0];
+            pAVar3 = pAVar1->m_Subtrees[0];
           }
           else {
-            pAVar4 = *(ASM_Instance **)&pAVar1->m_CurState;
-            if (pAVar4 == (ASM_Instance *)0x0) {
-              pAVar4 = *(ASM_Instance **)&pAVar1->m_EntNum;
-              pAVar3 = pAVar4;
-              if (pAVar1 == *(ASM_Instance **)&pAVar4->m_CurState) {
+            pAVar3 = *(ASM_Instance **)&pAVar1->m_CurState;
+            if (pAVar3 == (ASM_Instance *)0x0) {
+              pAVar3 = *(ASM_Instance **)&pAVar1->m_EntNum;
+              pAVar2 = pAVar3;
+              if (pAVar1 == *(ASM_Instance **)&pAVar3->m_CurState) {
                 do {
-                  pAVar4 = *(ASM_Instance **)&pAVar3->m_EntNum;
-                  bVar6 = pAVar3 == *(ASM_Instance **)&pAVar4->m_CurState;
-                  pAVar3 = pAVar4;
-                } while (bVar6);
+                  pAVar3 = *(ASM_Instance **)&pAVar2->m_EntNum;
+                  bVar5 = pAVar2 == *(ASM_Instance **)&pAVar3->m_CurState;
+                  pAVar2 = pAVar3;
+                } while (bVar5);
               }
             }
             else {
-              for (pAVar3 = pAVar4->m_Subtrees[0]; pAVar3 != (ASM_Instance *)0x0;
-                  pAVar3 = pAVar3->m_Subtrees[0]) {
-                pAVar4 = pAVar3;
+              for (pAVar2 = pAVar3->m_Subtrees[0]; pAVar2 != (ASM_Instance *)0x0;
+                  pAVar2 = pAVar2->m_Subtrees[0]) {
+                pAVar3 = pAVar2;
               }
             }
           }
           goto LAB_1409deecd;
         }
-        prVar2 = (red_black_tree_node_base *)local_res18;
-        bVar6 = true;
+        p_insert = (red_black_tree_node_base *)local_res18;
+        bVar5 = true;
 LAB_1409def11:
         ntl::
         red_black_tree<int,ntl::pair<int,ASM_Instance_*>,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<int,ASM_Instance_*>_>,ntl::solitary_buffer_allocator>,ntl::return_pair_first<int,ASM_Instance_*>,ntl::less<int,int>_>
         ::insert_node((red_black_tree<int,ntl::pair<int,ASM_Instance_*>,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<int,ASM_Instance_*>_>,ntl::solitary_buffer_allocator>,ntl::return_pair_first<int,ASM_Instance_*>,ntl::less<int,int>_>
-                       *)&ms_asmInstanceMap,prVar2,(pair<int,ASM_Instance_*> *)pAVar1,
-                      SUB81(local_48,0),bVar6);
+                       *)&ms_asmInstanceMap,p_insert,(pair<int,ASM_Instance_*> *)pAVar1,
+                      SUB81(local_48,0),bVar5);
       }
       else {
 LAB_1409deecd:
-        if (pAVar4 == (ASM_Instance *)0x0) {
+        if (pAVar3 == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51
                              ,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (*(int *)(pAVar4->m_Subtrees + 1) < local_48[0]) {
-          prVar2 = (red_black_tree_node_base *)(local_res18 + 2);
-          bVar6 = false;
+        if (*(int *)(pAVar3->m_Subtrees + 1) < local_48[0]) {
+          p_insert = (red_black_tree_node_base *)(local_res18 + 2);
+          bVar5 = false;
           goto LAB_1409def11;
         }
       }
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   return;
 }
@@ -807,7 +806,7 @@ void __thiscall Ai_Asm::FreeAllInstances(Ai_Asm *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_Instance * __thiscall Ai_Asm::GetInstance(Ai_Asm *this,ASM_Context *param_1,int param_2)
+ASM_Instance * __thiscall Ai_Asm::GetInstance(Ai_Asm *this,ASM_Context *context,int entNum)
 
 {
   longlong lVar1;
@@ -818,7 +817,7 @@ ASM_Instance * __thiscall Ai_Asm::GetInstance(Ai_Asm *this,ASM_Context *param_1,
   lVar1 = ms_asmInstanceMap._48_8_;
   if (ms_asmInstanceMap._48_8_ != 0) {
     do {
-      if (*(int *)(lVar1 + 0x20) < param_2) {
+      if (*(int *)(lVar1 + 0x20) < entNum) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -827,7 +826,7 @@ ASM_Instance * __thiscall Ai_Asm::GetInstance(Ai_Asm *this,ASM_Context *param_1,
       }
       lVar1 = lVar2;
     } while (lVar2 != 0);
-    if ((lVar3 != 0x145081b58) && (*(int *)(lVar3 + 0x20) <= param_2)) {
+    if ((lVar3 != 0x145081b58) && (*(int *)(lVar3 + 0x20) <= entNum)) {
       if (*(char *)(*(longlong *)(lVar3 + 0x28) + 0xb9) == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_instance.cpp",
@@ -852,7 +851,7 @@ ASM_Instance * __thiscall Ai_Asm::GetInstance(Ai_Asm *this,ASM_Context *param_1,
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_Instance * __thiscall Ai_Asm::GetInstanceIfExists(Ai_Asm *this,ASM_Context *param_1,int param_2)
+ASM_Instance * __thiscall Ai_Asm::GetInstanceIfExists(Ai_Asm *this,ASM_Context *context,int entNum)
 
 {
   longlong lVar1;
@@ -863,7 +862,7 @@ ASM_Instance * __thiscall Ai_Asm::GetInstanceIfExists(Ai_Asm *this,ASM_Context *
   lVar1 = ms_asmInstanceMap._48_8_;
   if (ms_asmInstanceMap._48_8_ != 0) {
     do {
-      if (*(int *)(lVar1 + 0x20) < param_2) {
+      if (*(int *)(lVar1 + 0x20) < entNum) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -872,7 +871,7 @@ ASM_Instance * __thiscall Ai_Asm::GetInstanceIfExists(Ai_Asm *this,ASM_Context *
       }
       lVar1 = lVar2;
     } while (lVar2 != 0);
-    if ((lVar3 != 0x145081b58) && (*(int *)(lVar3 + 0x20) <= param_2)) {
+    if ((lVar3 != 0x145081b58) && (*(int *)(lVar3 + 0x20) <= entNum)) {
       if (*(char *)(*(longlong *)(lVar3 + 0x28) + 0xb9) == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_instance.cpp",
@@ -895,7 +894,7 @@ ASM_Instance * __thiscall Ai_Asm::GetInstanceIfExists(Ai_Asm *this,ASM_Context *
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_Instance * __thiscall Ai_Asm::GetInstanceIfExists(Ai_Asm *this,ASM_Context *param_1,int param_2)
+ASM_Instance * __thiscall Ai_Asm::GetInstanceIfExists(Ai_Asm *this,ASM_Context *context,int entNum)
 
 {
   longlong lVar1;
@@ -906,7 +905,7 @@ ASM_Instance * __thiscall Ai_Asm::GetInstanceIfExists(Ai_Asm *this,ASM_Context *
   lVar1 = ms_asmInstanceMap._48_8_;
   if (ms_asmInstanceMap._48_8_ != 0) {
     do {
-      if (*(int *)(lVar1 + 0x20) < param_2) {
+      if (*(int *)(lVar1 + 0x20) < entNum) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -915,7 +914,7 @@ ASM_Instance * __thiscall Ai_Asm::GetInstanceIfExists(Ai_Asm *this,ASM_Context *
       }
       lVar1 = lVar2;
     } while (lVar2 != 0);
-    if ((lVar3 != 0x145081b58) && (*(int *)(lVar3 + 0x20) <= param_2)) {
+    if ((lVar3 != 0x145081b58) && (*(int *)(lVar3 + 0x20) <= entNum)) {
       if (*(char *)(*(longlong *)(lVar3 + 0x28) + 0xb9) == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_instance.cpp",
@@ -939,42 +938,42 @@ ASM_Instance * __thiscall Ai_Asm::GetInstanceIfExists(Ai_Asm *this,ASM_Context *
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 ASM_Instance * __thiscall
-Ai_Asm::GetInstanceByAssetName(Ai_Asm *this,ASM_Context *param_1,int param_2,scr_string_t param_3)
+Ai_Asm::GetInstanceByAssetName(Ai_Asm *this,ASM_Context *context,int entNum,scr_string_t asmName)
 
 {
   longlong lVar1;
   longlong lVar2;
-  ASM_Instance *pAVar3;
-  longlong lVar4;
+  ASM_Instance *pInst;
+  longlong lVar3;
   
-  if (param_3 == 0) {
+  if (asmName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_instance.cpp",0x148,
                        ASSERT_TYPE_ASSERT,"(asmName != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  lVar4 = 0x145081b58;
+  lVar3 = 0x145081b58;
   lVar1 = ms_asmInstanceMap._48_8_;
   if (ms_asmInstanceMap._48_8_ != 0) {
     do {
-      if (*(int *)(lVar1 + 0x20) < param_2) {
+      if (*(int *)(lVar1 + 0x20) < entNum) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
         lVar2 = *(longlong *)(lVar1 + 0x10);
-        lVar4 = lVar1;
+        lVar3 = lVar1;
       }
       lVar1 = lVar2;
     } while (lVar2 != 0);
-    if ((lVar4 != 0x145081b58) && (*(int *)(lVar4 + 0x20) <= param_2)) {
-      if (*(char *)(*(longlong *)(lVar4 + 0x28) + 0xb9) != '\0') {
-        pAVar3 = *(ASM_Instance **)(lVar4 + 0x28);
-        if ((pAVar3 == (ASM_Instance *)0x0) ||
-           ((pAVar3->m_pASM->m_Name != param_3 &&
-            (pAVar3 = Common_Asm::Utils::GetSubtree(pAVar3,param_3), pAVar3 == (ASM_Instance *)0x0))
-           )) {
-          pAVar3 = (ASM_Instance *)0x0;
+    if ((lVar3 != 0x145081b58) && (*(int *)(lVar3 + 0x20) <= entNum)) {
+      if (*(char *)(*(longlong *)(lVar3 + 0x28) + 0xb9) != '\0') {
+        pInst = *(ASM_Instance **)(lVar3 + 0x28);
+        if ((pInst == (ASM_Instance *)0x0) ||
+           ((pInst->m_pASM->m_Name != asmName &&
+            (pInst = Common_Asm::Utils::GetSubtree(pInst,asmName), pInst == (ASM_Instance *)0x0))))
+        {
+          pInst = (ASM_Instance *)0x0;
         }
-        return pAVar3;
+        return pInst;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_instance.cpp",0x122
@@ -997,7 +996,7 @@ Ai_Asm::GetInstanceByAssetName(Ai_Asm *this,ASM_Context *param_1,int param_2,scr
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Ai_Asm::StoreInstance(Ai_Asm *this,ASM_Instance *param_1,int param_2)
+void __thiscall Ai_Asm::StoreInstance(Ai_Asm *this,ASM_Instance *pInst,int entNum)
 
 {
   ASM_Instance *pAVar1;
@@ -1007,7 +1006,7 @@ void __thiscall Ai_Asm::StoreInstance(Ai_Asm *this,ASM_Instance *param_1,int par
   int local_28 [2];
   ASM_Instance *local_20;
   
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_instance.cpp",0x15f,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
@@ -1016,9 +1015,9 @@ void __thiscall Ai_Asm::StoreInstance(Ai_Asm *this,ASM_Instance *param_1,int par
   pAVar1 = (ASM_Instance *)&ms_asmInstanceMap.field_0x28;
   pAVar3 = (ASM_Instance *)ms_asmInstanceMap._48_8_;
   while (pAVar3 != (ASM_Instance *)0x0) {
-    bVar4 = param_2 < *(int *)(pAVar3->m_Subtrees + 1);
+    bVar4 = entNum < *(int *)(pAVar3->m_Subtrees + 1);
     pAVar1 = pAVar3;
-    if (param_2 < *(int *)(pAVar3->m_Subtrees + 1)) {
+    if (entNum < *(int *)(pAVar3->m_Subtrees + 1)) {
       pAVar3 = *(ASM_Instance **)&pAVar3->m_CurState;
     }
     else {
@@ -1026,8 +1025,8 @@ void __thiscall Ai_Asm::StoreInstance(Ai_Asm *this,ASM_Instance *param_1,int par
     }
   }
   pAVar3 = pAVar1;
-  local_28[0] = param_2;
-  local_20 = param_1;
+  local_28[0] = entNum;
+  local_20 = pInst;
   if (bVar4) {
     if (pAVar1 == (ASM_Instance *)ms_asmInstanceMap._56_8_) {
       bVar4 = true;
@@ -1069,7 +1068,7 @@ void __thiscall Ai_Asm::StoreInstance(Ai_Asm *this,ASM_Instance *param_1,int par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (param_2 <= *(int *)(pAVar3->m_Subtrees + 1)) {
+  if (entNum <= *(int *)(pAVar3->m_Subtrees + 1)) {
     return;
   }
   bVar4 = false;
@@ -1087,7 +1086,7 @@ LAB_1409df3c9:
 // global ms_asmInstanceMap 145081b60 HighGlobal undefined8 (8)
 // global ms_asmInstanceMap 145081b40 HighGlobal undefined4 (4)
 
-void __thiscall Ai_Asm::RemoveInstance(Ai_Asm *this,int param_1)
+void __thiscall Ai_Asm::RemoveInstance(Ai_Asm *this,int entNum)
 
 {
   red_black_tree_node_base *prVar1;
@@ -1098,7 +1097,7 @@ void __thiscall Ai_Asm::RemoveInstance(Ai_Asm *this,int param_1)
   prVar1 = (red_black_tree_node_base *)ms_asmInstanceMap._48_8_;
   if (ms_asmInstanceMap._48_8_ != 0) {
     do {
-      if ((int)prVar1[1].m_color < param_1) {
+      if ((int)prVar1[1].m_color < entNum) {
         prVar2 = prVar1->mp_right;
       }
       else {
@@ -1108,7 +1107,7 @@ void __thiscall Ai_Asm::RemoveInstance(Ai_Asm *this,int param_1)
       prVar1 = prVar2;
     } while (prVar2 != (red_black_tree_node_base *)0x0);
     if ((this_00 != (red_black_tree_node_base *)&ms_asmInstanceMap.field_0x28) &&
-       ((int)this_00[1].m_color <= param_1)) {
+       ((int)this_00[1].m_color <= entNum)) {
       if (ms_asmInstanceMap._72_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x209,
@@ -1218,21 +1217,21 @@ red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,ASM_Instance_
 ntl::
 red_black_tree<int,ntl::pair<int,ASM_Instance_*>,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<int,ASM_Instance_*>_>,ntl::solitary_buffer_allocator>,ntl::return_pair_first<int,ASM_Instance_*>,ntl::less<int,int>_>
 ::insert_node(red_black_tree<int,ntl::pair<int,ASM_Instance_*>,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<int,ASM_Instance_*>_>,ntl::solitary_buffer_allocator>,ntl::return_pair_first<int,ASM_Instance_*>,ntl::less<int,int>_>
-              *this,red_black_tree_node_base *param_1,pair<int,ASM_Instance_*> *param_2,bool param_3
-             ,bool param_4)
+              *this,red_black_tree_node_base *p_insert,pair<int,ASM_Instance_*> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
+  ASM_Instance *p_node;
   ASM_Instance *pAVar2;
   ASM_Instance *pAVar3;
-  ASM_Instance *pAVar4;
   undefined7 in_register_00000089;
-  int *piVar5;
+  int *piVar4;
   char in_stack_00000030;
   uint uStack_44;
   
-  piVar5 = (int *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<int,ASM_Instance_*> *)0x0) {
+  piVar4 = (int *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<int,ASM_Instance_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1250,38 +1249,39 @@ red_black_tree<int,ntl::pair<int,ASM_Instance_*>,ntl::pool_allocator<ntl::red_bl
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pAVar2 = (ASM_Instance *)*plVar1;
-  *plVar1 = (longlong)pAVar2->m_pASM;
-  pAVar3 = *(ASM_Instance **)piVar5;
-  pAVar4 = *(ASM_Instance **)(piVar5 + 2);
-  pAVar2->m_pASM = (ASM *)((ulonglong)uStack_44 << 0x20);
-  *(pair<int,ASM_Instance_*> **)&pAVar2->m_EntNum = param_2;
-  *(red_black_tree_node_base **)&pAVar2->m_CurState = (red_black_tree_node_base *)0x0;
-  pAVar2->m_Subtrees[0] = (ASM_Instance *)0x0;
-  pAVar2->m_Subtrees[1] = pAVar3;
-  pAVar2->m_Subtrees[2] = pAVar4;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pAVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)pAVar2;
+  p_node = (ASM_Instance *)*plVar1;
+  *plVar1 = (longlong)p_node->m_pASM;
+  pAVar2 = *(ASM_Instance **)piVar4;
+  pAVar3 = *(ASM_Instance **)(piVar4 + 2);
+  p_node->m_pASM = (ASM *)((ulonglong)uStack_44 << 0x20);
+  *(pair<int,ASM_Instance_*> **)&p_node->m_EntNum = r_element;
+  *(red_black_tree_node_base **)&p_node->m_CurState = (red_black_tree_node_base *)0x0;
+  p_node->m_Subtrees[0] = (ASM_Instance *)0x0;
+  p_node->m_Subtrees[1] = pAVar2;
+  p_node->m_Subtrees[2] = pAVar3;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*piVar5 < param_2[2].first)))) {
-      *(ASM_Instance **)(param_2 + 1) = pAVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pAVar2;
+    if ((in_stack_00000030 == '\0') && ((hintInsertLessElement || (*piVar4 < r_element[2].first))))
+    {
+      *(ASM_Instance **)(r_element + 1) = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_1409dfb22;
     }
-    param_2[1].second = pAVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_1409dfb22;
+    r_element[1].second = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_1409dfb22;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)pAVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_1409dfb22:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pAVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(ASM_Instance **)param_1 = pAVar2;
+  *(ASM_Instance **)p_insert = p_node;
   return (red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,ASM_Instance_*>_>,ntl::pair<int,ASM_Instance_*>_*,ntl::pair<int,ASM_Instance_*>_&>
-          )(red_black_tree_node<ntl::pair<int,ASM_Instance_*>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<int,ASM_Instance_*>_> *)p_insert;
 }
 

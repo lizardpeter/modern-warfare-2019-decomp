@@ -19,14 +19,17 @@ multiplayer_peer_to_host_requirements(multiplayer_peer_to_host_requirements *thi
 multiplayer_peer_to_host_requirements * __thiscall
 xbox::services::multiplayer::multiplayer_peer_to_host_requirements::
 multiplayer_peer_to_host_requirements
-          (multiplayer_peer_to_host_requirements *this,duration<__int64,std::ratio<1,1000>_> param_1
-          ,uint param_2,uint param_3,multiplay_metrics param_4)
+          (multiplayer_peer_to_host_requirements *this,
+          duration<__int64,std::ratio<1,1000>_> latencyMaximum,
+          uint bandwidthDownMinimumInKilobitsPerSecond,uint bandwidthUpMinimumInKilobitsPerSecond,
+          multiplay_metrics hostSelectionMetric)
 
 {
-  this->m_bandwidthDownMinimumInKilobitsPerSecond = (ulonglong)param_2;
-  this->m_bandwidthUpMinimumInKilobitsPerSecond = (ulonglong)param_3;
-  this->m_hostSelectionMetric = param_4;
-  (this->m_latencyMaximum)._MyRep = param_1._MyRep;
+  this->m_bandwidthDownMinimumInKilobitsPerSecond =
+       (ulonglong)bandwidthDownMinimumInKilobitsPerSecond;
+  this->m_bandwidthUpMinimumInKilobitsPerSecond = (ulonglong)bandwidthUpMinimumInKilobitsPerSecond;
+  this->m_hostSelectionMetric = hostSelectionMetric;
+  (this->m_latencyMaximum)._MyRep = latencyMaximum._MyRep;
   return this;
 }
 
@@ -94,7 +97,7 @@ xbox::services::multiplayer::multiplayer_peer_to_host_requirements::_Serialize
   *pxVar6;
   unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_> in_RDX;
   ulonglong uVar7;
-  ulong64 uVar8;
+  ulong64 size;
   undefined1 auStack_f8 [32];
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> local_d8;
   xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
@@ -263,18 +266,18 @@ xbox::services::multiplayer::multiplayer_peer_to_host_requirements::_Serialize
     }
   }
   if (0xf < (ulonglong)local_48._24_8_) {
-    uVar8 = local_48._24_8_ + 1;
+    size = local_48._24_8_ + 1;
     pvVar1 = (void *)CONCAT71(local_48._1_7_,local_48._0_1_);
     pvVar5 = pvVar1;
-    if (0xfff < uVar8) {
-      uVar8 = local_48._24_8_ + 0x28;
+    if (0xfff < size) {
+      size = local_48._24_8_ + 0x28;
       pvVar5 = *(void **)((longlong)pvVar1 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar8);
+    ::operator_delete(pvVar5,size);
   }
   local_48._16_8_ = 0;
   local_48._24_8_ = 0xf;
@@ -314,9 +317,9 @@ xbox::services::multiplayer::multiplayer_peer_to_host_requirements::_Deserialize
   uint uVar4;
   error_category *peVar5;
   ulong64 uVar6;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
-  void *pvVar8;
-  ulonglong uVar9;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value;
+  void *pvVar7;
+  ulonglong uVar8;
   undefined1 auStackY_168 [32];
   error_code local_138;
   xbox_live_result<xbox::services::multiplayer::multiplayer_peer_to_host_requirements> *local_128;
@@ -384,114 +387,114 @@ xbox::services::multiplayer::multiplayer_peer_to_host_requirements::_Deserialize
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               (&local_d8,L"latencyMaximum",0xe);
     uVar6 = utils::extract_json_uint52(param_1,&local_d8,&local_138,false,0);
-    pbVar7 = utils::extract_json_string(&local_f8,param_1,&local_78,&local_138,false,&local_58);
-    mVar3 = multiplayer_session::_Convert_string_to_multiplayer_host_selection_metric(pbVar7);
+    value = utils::extract_json_string(&local_f8,param_1,&local_78,&local_138,false,&local_58);
+    mVar3 = multiplayer_session::_Convert_string_to_multiplayer_host_selection_metric(value);
     uVar4 = utils::extract_json_int(param_1,&local_98,&local_138,false,0);
-    uVar9 = (ulonglong)uVar4;
+    uVar8 = (ulonglong)uVar4;
     uVar4 = utils::extract_json_int(param_1,&local_b8,&local_138,false,0);
     uStack_118 = (ulonglong)uVar4;
     local_120 = uVar6;
-    uStack_110 = uVar9;
+    uStack_110 = uVar8;
     mStack_108 = mVar3;
     if (7 < (ulonglong)local_f8._24_8_) {
-      uVar9 = local_f8._24_8_ * 2 + 2;
+      uVar8 = local_f8._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_f8._2_6_,CONCAT11(local_f8._1_1_,local_f8._0_1_));
-      pvVar8 = pvVar1;
-      if (0xfff < uVar9) {
-        uVar9 = local_f8._24_8_ * 2 + 0x29;
-        pvVar8 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
+      pvVar7 = pvVar1;
+      if (0xfff < uVar8) {
+        uVar8 = local_f8._24_8_ * 2 + 0x29;
+        pvVar7 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar9);
+      ::operator_delete(pvVar7,uVar8);
     }
     local_f8._16_8_ = 0;
     local_f8._24_8_ = 7;
     local_f8._0_1_ = 0;
     local_f8._1_1_ = 0;
     if (7 < (ulonglong)local_d8._24_8_) {
-      uVar9 = local_d8._24_8_ * 2 + 2;
+      uVar8 = local_d8._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_d8._2_6_,local_d8._0_2_);
-      pvVar8 = pvVar1;
-      if (0xfff < uVar9) {
-        uVar9 = local_d8._24_8_ * 2 + 0x29;
-        pvVar8 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
+      pvVar7 = pvVar1;
+      if (0xfff < uVar8) {
+        uVar8 = local_d8._24_8_ * 2 + 0x29;
+        pvVar7 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar9);
+      ::operator_delete(pvVar7,uVar8);
     }
     local_d8._16_8_ = 0;
     local_d8._24_8_ = 7;
     local_d8._0_2_ = 0;
     if (7 < (ulonglong)local_b8._24_8_) {
-      uVar9 = local_b8._24_8_ * 2 + 2;
+      uVar8 = local_b8._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_b8._2_6_,local_b8._0_2_);
-      pvVar8 = pvVar1;
-      if (0xfff < uVar9) {
-        uVar9 = local_b8._24_8_ * 2 + 0x29;
-        pvVar8 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
+      pvVar7 = pvVar1;
+      if (0xfff < uVar8) {
+        uVar8 = local_b8._24_8_ * 2 + 0x29;
+        pvVar7 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar9);
+      ::operator_delete(pvVar7,uVar8);
     }
     local_b8._16_8_ = 0;
     local_b8._24_8_ = 7;
     local_b8._0_2_ = 0;
     if (7 < (ulonglong)local_98._24_8_) {
-      uVar9 = local_98._24_8_ * 2 + 2;
+      uVar8 = local_98._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_98._2_6_,local_98._0_2_);
-      pvVar8 = pvVar1;
-      if (0xfff < uVar9) {
-        uVar9 = local_98._24_8_ * 2 + 0x29;
-        pvVar8 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
+      pvVar7 = pvVar1;
+      if (0xfff < uVar8) {
+        uVar8 = local_98._24_8_ * 2 + 0x29;
+        pvVar7 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar9);
+      ::operator_delete(pvVar7,uVar8);
     }
     local_98._16_8_ = 0;
     local_98._24_8_ = 7;
     local_98._0_2_ = 0;
     if (7 < (ulonglong)local_78._24_8_) {
-      uVar9 = local_78._24_8_ * 2 + 2;
+      uVar8 = local_78._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_78._2_6_,local_78._0_2_);
-      pvVar8 = pvVar1;
-      if (0xfff < uVar9) {
-        uVar9 = local_78._24_8_ * 2 + 0x29;
-        pvVar8 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
+      pvVar7 = pvVar1;
+      if (0xfff < uVar8) {
+        uVar8 = local_78._24_8_ * 2 + 0x29;
+        pvVar7 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar9);
+      ::operator_delete(pvVar7,uVar8);
     }
     local_78._16_8_ = 0;
     local_78._24_8_ = 7;
     local_78._0_2_ = 0;
     if (7 < (ulonglong)local_58._24_8_) {
-      uVar9 = local_58._24_8_ * 2 + 2;
+      uVar8 = local_58._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_58._2_6_,local_58._0_2_);
-      pvVar8 = pvVar1;
-      if (0xfff < uVar9) {
-        uVar9 = local_58._24_8_ * 2 + 0x29;
-        pvVar8 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
+      pvVar7 = pvVar1;
+      if (0xfff < uVar8) {
+        uVar8 = local_58._24_8_ * 2 + 0x29;
+        pvVar7 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar9);
+      ::operator_delete(pvVar7,uVar8);
     }
     (__return_storage_ptr__->m_payload).m_latencyMaximum._MyRep = local_120;
     (__return_storage_ptr__->m_payload).m_bandwidthDownMinimumInKilobitsPerSecond = uStack_118;
@@ -544,8 +547,8 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_peer_to_host_requireme
 xbox::services::xbox_live_result<xbox::services::multiplayer::multiplayer_peer_to_host_requirements>
 ::xbox_live_result<xbox::services::multiplayer::multiplayer_peer_to_host_requirements>
           (xbox_live_result<xbox::services::multiplayer::multiplayer_peer_to_host_requirements>
-           *this,multiplayer_peer_to_host_requirements *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+           *this,multiplayer_peer_to_host_requirements *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -557,53 +560,53 @@ xbox::services::xbox_live_result<xbox::services::multiplayer::multiplayer_peer_t
   undefined8 uVar7;
   multiplay_metrics mVar8;
   undefined4 uVar9;
-  void *pvVar10;
-  ulong64 uVar11;
+  void *ptr;
+  ulong64 uVar10;
   
-  uVar11 = param_1->m_bandwidthDownMinimumInKilobitsPerSecond;
-  uVar4 = param_1->m_bandwidthUpMinimumInKilobitsPerSecond;
-  mVar8 = param_1->m_hostSelectionMetric;
-  uVar9 = *(undefined4 *)&param_1->field_0x1c;
-  (this->m_payload).m_latencyMaximum._MyRep = (param_1->m_latencyMaximum)._MyRep;
-  (this->m_payload).m_bandwidthDownMinimumInKilobitsPerSecond = uVar11;
+  uVar10 = payload->m_bandwidthDownMinimumInKilobitsPerSecond;
+  uVar4 = payload->m_bandwidthUpMinimumInKilobitsPerSecond;
+  mVar8 = payload->m_hostSelectionMetric;
+  uVar9 = *(undefined4 *)&payload->field_0x1c;
+  (this->m_payload).m_latencyMaximum._MyRep = (payload->m_latencyMaximum)._MyRep;
+  (this->m_payload).m_bandwidthDownMinimumInKilobitsPerSecond = uVar10;
   (this->m_payload).m_bandwidthUpMinimumInKilobitsPerSecond = uVar4;
   (this->m_payload).m_hostSelectionMetric = mVar8;
   *(undefined4 *)&(this->m_payload).field_0x1c = uVar9;
-  uVar9 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  (this->m_errorCode)._Myval = param_2->_Myval;
+  uVar9 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar9;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar5 = *(undefined8 *)&param_3->field_0x8;
-  uVar6 = *(undefined8 *)&param_3->field_0x10;
-  uVar7 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar7 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar6;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar7;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar11 = uVar1 + 1;
-    pvVar10 = pvVar2;
-    if (0xfff < uVar11) {
-      pvVar10 = *(void **)((longlong)pvVar2 + -8);
-      uVar11 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+    pvVar2 = *(void **)errorMessage;
+    uVar10 = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < uVar10) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      uVar10 = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar10,uVar11);
+    ::operator_delete(ptr,uVar10);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

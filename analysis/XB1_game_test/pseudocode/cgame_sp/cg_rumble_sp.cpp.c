@@ -43,7 +43,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_RumbleSP_RemoveInactiveRumbles(LocalClientNum_t param_1,ActiveRumble *param_2)
+void __cdecl
+CG_RumbleSP_RemoveInactiveRumbles(LocalClientNum_t localClientNum,ActiveRumble *activeRumbleArray)
 
 {
   centity_t *pcVar1;
@@ -55,8 +56,8 @@ void __cdecl CG_RumbleSP_RemoveInactiveRumbles(LocalClientNum_t param_1,ActiveRu
   int *piVar7;
   longlong lVar8;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  piVar7 = &param_2->startTime;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  piVar7 = &activeRumbleArray->startTime;
   lVar8 = 0x20;
   do {
     if (((ActiveRumble *)(piVar7 + -2))->rumbleInfo != (RumbleInfo *)0x0) {
@@ -73,7 +74,7 @@ void __cdecl CG_RumbleSP_RemoveInactiveRumbles(LocalClientNum_t param_1,ActiveRu
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -81,7 +82,7 @@ void __cdecl CG_RumbleSP_RemoveInactiveRumbles(LocalClientNum_t param_1,ActiveRu
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -95,7 +96,7 @@ void __cdecl CG_RumbleSP_RemoveInactiveRumbles(LocalClientNum_t param_1,ActiveRu
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities +
+        pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities +
                  ((<unnamed_type_source> *)(piVar7 + 4))->entityNum;
         if (pcVar1 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -187,18 +188,18 @@ LAB_141f548cb:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_RumbleSP_Update(LocalClientNum_t param_1)
+void __cdecl CG_RumbleSP_Update(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   cg_t *pcVar2;
   char *pcVar3;
-  ActiveRumble *pAVar4;
-  longlong lVar5;
+  ActiveRumble *activeRumbleArray;
+  longlong lVar4;
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM7 [64];
-  undefined1 auVar6 [64];
-  float fVar7;
+  undefined1 auVar5 [64];
+  float fVar6;
   undefined1 auStackY_c8 [32];
   vec3_t local_88;
   ulonglong local_78;
@@ -206,36 +207,37 @@ void __cdecl CG_RumbleSP_Update(LocalClientNum_t param_1)
   undefined1 local_18 [16];
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pAVar4 = (pcVar2->crData).activeRumbles;
-  CG_RumbleSP_RemoveInactiveRumbles(param_1,pAVar4);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  activeRumbleArray = (pcVar2->crData).activeRumbles;
+  CG_RumbleSP_RemoveInactiveRumbles(localClientNum,activeRumbleArray);
   CG_Rumble_CalcActiveRumbles
-            (param_1,pAVar4,&(pcVar2->crData).receiverPos,&(pcVar2->crData).receiverOrientation);
+            (localClientNum,activeRumbleArray,&(pcVar2->crData).receiverPos,
+             &(pcVar2->crData).receiverOrientation);
   pdVar1 = DVARBOOL_cg_drawrumbledebug;
   if (DVARBOOL_cg_drawrumbledebug != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawrumbledebug);
     if ((pdVar1->current).enabled != false) {
-      lVar5 = 0x20;
-      auVar6 = ZEXT464(0x3f000000);
-      fVar7 = -6.0;
+      lVar4 = 0x20;
+      auVar5 = ZEXT464(0x3f000000);
+      fVar6 = -6.0;
       local_18 = in_ZMM6._0_16_;
       local_28 = in_ZMM7._0_16_;
       do {
-        if (pAVar4->rumbleInfo != (RumbleInfo *)0x0) {
-          CG_Rumble_DrawActiveRumble(param_1,pAVar4,&local_88);
-          CG_GetLocalClientGlobals(param_1);
+        if (activeRumbleArray->rumbleInfo != (RumbleInfo *)0x0) {
+          CG_Rumble_DrawActiveRumble(localClientNum,activeRumbleArray,&local_88);
+          CG_GetLocalClientGlobals(localClientNum);
           pcVar3 = va("Rumble: %s");
-          CL_AddDebugString(&local_88,&colorRed,auVar6._0_4_,pcVar3,0,3);
-          local_88.v[2] = fVar7 + local_88.v[2];
+          CL_AddDebugString(&local_88,&colorRed,auVar5._0_4_,pcVar3,0,3);
+          local_88.v[2] = fVar6 + local_88.v[2];
           pcVar3 = va("  Time: %.2f sec/%.2f sec");
-          CL_AddDebugString(&local_88,&colorRed,auVar6._0_4_,pcVar3,0,3);
-          local_88.v[2] = fVar7 + local_88.v[2];
+          CL_AddDebugString(&local_88,&colorRed,auVar5._0_4_,pcVar3,0,3);
+          local_88.v[2] = fVar6 + local_88.v[2];
           pcVar3 = va("  Dist: %.2f/%.2f");
-          CL_AddDebugString(&local_88,&colorRed,auVar6._0_4_,pcVar3,0,3);
+          CL_AddDebugString(&local_88,&colorRed,auVar5._0_4_,pcVar3,0,3);
         }
-        pAVar4 = pAVar4 + 1;
-        lVar5 = lVar5 + -1;
-      } while (lVar5 != 0);
+        activeRumbleArray = activeRumbleArray + 1;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
     }
     return;
   }
@@ -272,7 +274,7 @@ void __cdecl CG_RumbleSP_Update(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_RumbleSP_ArchiveActiveRumbles(MemoryFile *param_1)
+void __cdecl CG_RumbleSP_ArchiveActiveRumbles(MemoryFile *memFile)
 
 {
   bool bVar1;
@@ -288,12 +290,12 @@ void __cdecl CG_RumbleSP_ArchiveActiveRumbles(MemoryFile *param_1)
   RumbleLoopType local_48;
   int local_44 [3];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_rumble_sp.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  bVar1 = MemFile_IsWriting(param_1);
+  bVar1 = MemFile_IsWriting(memFile);
   LVar2 = CL_GetOnlyLocalClientNum();
   pcVar3 = CG_GetLocalClientGlobals(LVar2);
   lVar5 = 0x20;
@@ -302,31 +304,31 @@ void __cdecl CG_RumbleSP_ArchiveActiveRumbles(MemoryFile *param_1)
     if (bVar1) {
       if (((ActiveRumble *)(pRVar6 + -3))->rumbleInfo == (RumbleInfo *)0x0) {
         local_res8[0] = (uint)(uint3)local_res8[0]._1_3_ << 8;
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
       }
       else {
         local_res8[0] = CONCAT31(local_res8[0]._1_3_,1);
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         local_res18[0] = Rumble_GetIndex(((ActiveRumble *)(pRVar6 + -3))->rumbleInfo);
-        MemFile_WriteData(param_1,4,local_res18);
+        MemFile_WriteData(memFile,4,local_res18);
         local_res8[0] = pRVar6[-1];
-        MemFile_WriteData(param_1,4,local_res8);
+        MemFile_WriteData(memFile,4,local_res8);
         local_res8[0] = *pRVar6;
-        MemFile_WriteData(param_1,4,local_res8);
-        MemFile_WriteData(param_1,4,pRVar6 + 1);
-        MemFile_WriteData(param_1,0xc,(<unnamed_type_source> *)(pRVar6 + 3));
+        MemFile_WriteData(memFile,4,local_res8);
+        MemFile_WriteData(memFile,4,pRVar6 + 1);
+        MemFile_WriteData(memFile,0xc,(<unnamed_type_source> *)(pRVar6 + 3));
       }
     }
     else {
-      MemFile_ReadData(param_1,1,local_res10);
+      MemFile_ReadData(memFile,1,local_res10);
       if (local_res10[0] != '\0') {
-        MemFile_ReadData(param_1,4,local_44);
-        MemFile_ReadData(param_1,4,local_res20);
+        MemFile_ReadData(memFile,4,local_44);
+        MemFile_ReadData(memFile,4,local_res20);
         pRVar6[-1] = local_res20[0];
-        MemFile_ReadData(param_1,4,&local_48);
+        MemFile_ReadData(memFile,4,&local_48);
         *pRVar6 = local_48;
-        MemFile_ReadData(param_1,4,pRVar6 + 1);
-        MemFile_ReadData(param_1,0xc,(<unnamed_type_source> *)(pRVar6 + 3));
+        MemFile_ReadData(memFile,4,pRVar6 + 1);
+        MemFile_ReadData(memFile,0xc,(<unnamed_type_source> *)(pRVar6 + 3));
         pRVar4 = Rumble_GetInfo(local_44[0]);
         ((ActiveRumble *)(pRVar6 + -3))->rumbleInfo = pRVar4;
         if (pRVar4 != (RumbleInfo *)0x0) goto LAB_141f5447e;
@@ -337,9 +339,9 @@ LAB_141f5447e:
     pRVar6 = pRVar6 + 0xe;
     lVar5 = lVar5 + -1;
     if (lVar5 == 0) {
-      MemFile_ArchiveData(param_1,0xc,&(pcVar3->crData).receiverPos);
-      MemFile_ArchiveData(param_1,0x10,&(pcVar3->crData).receiverOrientation);
-      MemFile_ArchiveData(param_1,4,&(pcVar3->crData).receiverEntNum);
+      MemFile_ArchiveData(memFile,0xc,&(pcVar3->crData).receiverPos);
+      MemFile_ArchiveData(memFile,0x10,&(pcVar3->crData).receiverOrientation);
+      MemFile_ArchiveData(memFile,4,&(pcVar3->crData).receiverEntNum);
       LVar2 = CL_GetOnlyLocalClientNum();
       pcVar3 = CG_GetLocalClientGlobals(LVar2);
       if (pcVar3 == (cg_t *)0x0) {
@@ -347,14 +349,14 @@ LAB_141f5447e:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_rumble_sp.cpp",0x8f,
                            ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
-      bVar1 = MemFile_IsWriting(param_1);
+      bVar1 = MemFile_IsWriting(memFile);
       if (bVar1) {
         local_res8[0] =
              CONCAT31(local_res8[0]._1_3_,(pcVar3->doubleJumpClientData).wasUsingDoubleJumpBoost);
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         return;
       }
-      MemFile_ReadData(param_1,1,local_res8);
+      MemFile_ReadData(memFile,1,local_res8);
       (pcVar3->doubleJumpClientData).wasUsingDoubleJumpBoost = (bool)(undefined1)local_res8[0];
       return;
     }

@@ -4,7 +4,7 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl dwGetMemberships(TaskCreateRequest *param_1,bdTeamInfo *param_2,int param_3)
+uint __cdecl dwGetMemberships(TaskCreateRequest *request,bdTeamInfo *teamInfos,int maxTeamInfos)
 
 {
   int *piVar1;
@@ -13,28 +13,28 @@ uint __cdecl dwGetMemberships(TaskCreateRequest *param_1,bdTeamInfo *param_2,int
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x13,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
     uVar4 = 0;
     if (bVar3) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTeams(pDVar5,param_1->m_controllerIndex);
-      bVar6 = DWTeams::getMemberships(this,(bdTeamInfo *)&local_res8,(uint)param_2);
+      this = DWServicesAccess::GetTeams(pDVar5,request->m_controllerIndex);
+      other = DWTeams::getMemberships(this,(bdTeamInfo *)&local_res8,(uint)teamInfos);
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -45,14 +45,14 @@ uint __cdecl dwGetMemberships(TaskCreateRequest *param_1,bdTeamInfo *param_2,int
           (**(code **)*local_res8)(local_res8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+      if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
         Com_Printf(0x19,"dwGetMemberships triggering error due to no dw task returned.\n");
         return 0;
       }
       local_28.m_localTaskId = 0;
       local_28.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+      bVar3 = TaskManager::CreateTask(this_00,request,&local_28);
       if (bVar3) {
         uVar4 = local_28.m_localTaskId;
       }
@@ -72,7 +72,8 @@ uint __cdecl dwGetMemberships(TaskCreateRequest *param_1,bdTeamInfo *param_2,int
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __cdecl
-dwGetIncomingProposals(TaskCreateRequest *param_1,bdTeamProposal *param_2,int param_3,int param_4)
+dwGetIncomingProposals
+          (TaskCreateRequest *request,bdTeamProposal *teamProposals,int maxTeamProposals,int offset)
 
 {
   int *piVar1;
@@ -81,28 +82,28 @@ dwGetIncomingProposals(TaskCreateRequest *param_1,bdTeamProposal *param_2,int pa
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x3c,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
     uVar4 = 0;
     if (bVar3) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTeams(pDVar5,param_1->m_controllerIndex);
-      bVar6 = DWTeams::getIncomingProposals(this,(bdTeamProposal *)&local_res8,(uint)param_2);
+      this = DWServicesAccess::GetTeams(pDVar5,request->m_controllerIndex);
+      other = DWTeams::getIncomingProposals(this,(bdTeamProposal *)&local_res8,(uint)teamProposals);
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -113,14 +114,14 @@ dwGetIncomingProposals(TaskCreateRequest *param_1,bdTeamProposal *param_2,int pa
           (**(code **)*local_res8)(local_res8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+      if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
         Com_Printf(0x19,"dwGetMemberships triggering error due to no dw task returned.\n");
         return 0;
       }
       local_28.m_localTaskId = 0;
       local_28.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+      bVar3 = TaskManager::CreateTask(this_00,request,&local_28);
       if (bVar3) {
         uVar4 = local_28.m_localTaskId;
       }
@@ -141,14 +142,14 @@ dwGetIncomingProposals(TaskCreateRequest *param_1,bdTeamProposal *param_2,int pa
 
 bdReference<bdRemoteTask> * __thiscall
 bdReference<bdRemoteTask>::operator=
-          (bdReference<bdRemoteTask> *this,bdReference<bdRemoteTask> *param_1)
+          (bdReference<bdRemoteTask> *this,bdReference<bdRemoteTask> *other)
 
 {
   longlong *plVar1;
   bdRemoteTask *pbVar2;
   longlong lVar3;
   
-  if (param_1 != this) {
+  if (other != this) {
     if (this->m_ptr != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = &this->m_ptr->_padding_;
@@ -159,7 +160,7 @@ bdReference<bdRemoteTask>::operator=
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = other->m_ptr;
     this->m_ptr = pbVar2;
     if (pbVar2 != (bdRemoteTask *)0x0) {
       LOCK();
@@ -177,8 +178,8 @@ bdReference<bdRemoteTask>::operator=
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __cdecl
-dwAcceptMemberships(TaskCreateRequest *param_1,ulong64 *param_2,
-                   bdTeamFailedHandleMembership *param_3,int param_4)
+dwAcceptMemberships(TaskCreateRequest *request,ulong64 *teamID,
+                   bdTeamFailedHandleMembership *failures,int numTeams)
 
 {
   int *piVar1;
@@ -187,33 +188,33 @@ dwAcceptMemberships(TaskCreateRequest *param_1,ulong64 *param_2,
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_38;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x65,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
     uVar4 = 0;
     if (bVar3) {
-      if (param_4 != 1) {
+      if (numTeams != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x70,
                            ASSERT_TYPE_ASSERT,"(numTeams == 1)","%s");
       }
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTeams(pDVar5,param_1->m_controllerIndex);
-      bVar6 = DWTeams::acceptMembership(this,(ulong64)&local_res8);
+      this = DWServicesAccess::GetTeams(pDVar5,request->m_controllerIndex);
+      other = DWTeams::acceptMembership(this,(ulong64)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -224,14 +225,14 @@ dwAcceptMemberships(TaskCreateRequest *param_1,ulong64 *param_2,
           (**(code **)*local_res8)(local_res8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+      if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
         Com_Printf(0x19,"dwAcceptMemberships triggering error due to no dw task returned.\n");
         return 0;
       }
       local_38.m_localTaskId = 0;
       local_38.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_38);
+      bVar3 = TaskManager::CreateTask(this_00,request,&local_38);
       if (bVar3) {
         uVar4 = local_38.m_localTaskId;
       }
@@ -251,8 +252,8 @@ dwAcceptMemberships(TaskCreateRequest *param_1,ulong64 *param_2,
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __cdecl
-dwRejectMemberships(TaskCreateRequest *param_1,ulong64 *param_2,
-                   bdTeamFailedHandleMembership *param_3,int param_4)
+dwRejectMemberships(TaskCreateRequest *request,ulong64 *teamID,
+                   bdTeamFailedHandleMembership *failures,int numTeams)
 
 {
   int *piVar1;
@@ -261,33 +262,33 @@ dwRejectMemberships(TaskCreateRequest *param_1,ulong64 *param_2,
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_38;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
     uVar4 = 0;
     if (bVar3) {
-      if (param_4 != 1) {
+      if (numTeams != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x9a,
                            ASSERT_TYPE_ASSERT,"(numTeams == 1)","%s");
       }
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTeams(pDVar5,param_1->m_controllerIndex);
-      bVar6 = DWTeams::rejectMembership(this,(ulong64)&local_res8);
+      this = DWServicesAccess::GetTeams(pDVar5,request->m_controllerIndex);
+      other = DWTeams::rejectMembership(this,(ulong64)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -298,14 +299,14 @@ dwRejectMemberships(TaskCreateRequest *param_1,ulong64 *param_2,
           (**(code **)*local_res8)(local_res8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+      if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
         Com_Printf(0x19,"dwRejectMemberships triggering error due to no dw task returned.\n");
         return 0;
       }
       local_38.m_localTaskId = 0;
       local_38.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_38);
+      bVar3 = TaskManager::CreateTask(this_00,request,&local_38);
       if (bVar3) {
         uVar4 = local_38.m_localTaskId;
       }
@@ -326,8 +327,8 @@ dwRejectMemberships(TaskCreateRequest *param_1,ulong64 *param_2,
 
 uint __cdecl
 dwProposeMultipleMemberships
-          (TaskCreateRequest *param_1,bdTeamFailedProposal *param_2,ulong64 param_3,int param_4,
-          bdUserAccountID *param_5)
+          (TaskCreateRequest *request,bdTeamFailedProposal *proposalFailures,ulong64 teamID,
+          int numUsers,bdUserAccountID *userIDs)
 
 {
   int *piVar1;
@@ -336,37 +337,37 @@ dwProposeMultipleMemberships
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWTeams *this;
-  bdUserAccountID *pbVar6;
-  bdReference<bdRemoteTask> bVar7;
+  bdUserAccountID *attachment;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_80;
   bdUserAccountID local_68;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
     uVar4 = 0;
     if (bVar3) {
-      if (param_4 != 1) {
+      if (numUsers != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0xc5,
                            ASSERT_TYPE_ASSERT,"(numUsers == 1)","%s");
       }
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTeams(pDVar5,param_1->m_controllerIndex);
-      pbVar6 = bdUserAccountID::bdUserAccountID(&local_68,param_5);
-      bVar7 = DWTeams::proposeMembership
-                        (this,(ulong64)&local_res8,(bdUserAccountID *)param_3,pbVar6,0);
+      this = DWServicesAccess::GetTeams(pDVar5,request->m_controllerIndex);
+      attachment = bdUserAccountID::bdUserAccountID(&local_68,userIDs);
+      other = DWTeams::proposeMembership
+                        (this,(ulong64)&local_res8,(bdUserAccountID *)teamID,attachment,0);
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -377,7 +378,7 @@ dwProposeMultipleMemberships
           (**(code **)*local_res8)(local_res8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+      if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
         Com_Printf(0x19,
                    "dwProposeMultipleMemberships triggering error due to no dw task returned.\n");
         return 0;
@@ -385,7 +386,7 @@ dwProposeMultipleMemberships
       local_80.m_localTaskId = 0;
       local_80.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_80);
+      bVar3 = TaskManager::CreateTask(this_00,request,&local_80);
       if (bVar3) {
         uVar4 = local_80.m_localTaskId;
       }
@@ -407,8 +408,8 @@ dwProposeMultipleMemberships
 
 uint __cdecl
 dwGetApplicationsByTeamPaginated
-          (TaskCreateRequest *param_1,ulong64 *param_2,uint param_3,
-          bdTeamApplicationWithTeamID *param_4,uint param_5,uint param_6)
+          (TaskCreateRequest *request,ulong64 *teamID,uint numOfTeams,
+          bdTeamApplicationWithTeamID *applications,uint maxApplications,uint offset)
 
 {
   int *piVar1;
@@ -417,35 +418,35 @@ dwGetApplicationsByTeamPaginated
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_38;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
     uVar4 = 0;
     if (bVar3) {
-      if (param_3 != 1) {
+      if (numOfTeams != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0xf0,
                            ASSERT_TYPE_ASSERT,"(numOfTeams == 1)","%s");
       }
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTeams(pDVar5,param_1->m_controllerIndex);
-      bVar6 = DWTeams::getApplicationsByTeam
-                        (this,(ulong64 *)&local_res8,(bdTeamApplicationWithTeamID *)param_2,
-                         (uint)param_4,1,param_5);
+      this = DWServicesAccess::GetTeams(pDVar5,request->m_controllerIndex);
+      other = DWTeams::getApplicationsByTeam
+                        (this,(ulong64 *)&local_res8,(bdTeamApplicationWithTeamID *)teamID,
+                         (uint)applications,1,maxApplications);
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -456,7 +457,7 @@ dwGetApplicationsByTeamPaginated
           (**(code **)*local_res8)(local_res8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+      if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
         Com_Printf(0x19,
                    "dwGetApplicationsByTeamPaginated triggering error due to no dw task returned.\n"
                   );
@@ -465,7 +466,7 @@ dwGetApplicationsByTeamPaginated
       local_38.m_localTaskId = 0;
       local_38.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_38);
+      bVar3 = TaskManager::CreateTask(this_00,request,&local_38);
       if (bVar3) {
         uVar4 = local_38.m_localTaskId;
       }
@@ -490,7 +491,7 @@ dwGetApplicationsByTeamPaginated
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __cdecl
-dwAcceptApplication(TaskCreateRequest *param_1,ulong64 param_2,bdUserAccountID *param_3)
+dwAcceptApplication(TaskCreateRequest *request,ulong64 teamID,bdUserAccountID *applicantID)
 
 {
   int *piVar1;
@@ -499,9 +500,9 @@ dwAcceptApplication(TaskCreateRequest *param_1,ulong64 param_2,bdUserAccountID *
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
-  char *pcVar7;
+  char *fmt;
   undefined1 auStackY_e8 [32];
   undefined8 *local_b8;
   TaskCreateResult local_b0;
@@ -512,25 +513,25 @@ dwAcceptApplication(TaskCreateRequest *param_1,ulong64 param_2,bdUserAccountID *
   
   local_98 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_40 = param_3;
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  local_40 = applicantID;
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x110,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
     uVar4 = 0;
     if (bVar3) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTeams(pDVar5,param_1->m_controllerIndex);
-      bdUserAccountID::bdUserAccountID(&local_88,param_3);
-      bVar6 = DWTeams::acceptApplication(this,(ulong64)&local_b8,(bdUserAccountID *)param_2);
+      this = DWServicesAccess::GetTeams(pDVar5,request->m_controllerIndex);
+      bdUserAccountID::bdUserAccountID(&local_88,applicantID);
+      other = DWTeams::acceptApplication(this,(ulong64)&local_b8,(bdUserAccountID *)teamID);
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_b8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_b8 + 1);
@@ -541,28 +542,28 @@ dwAcceptApplication(TaskCreateRequest *param_1,ulong64 param_2,bdUserAccountID *
           (**(code **)*local_b8)(local_b8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
-        pcVar7 = "dwAcceptApplication triggering error due to no dw task returned.\n";
+      if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+        fmt = "dwAcceptApplication triggering error due to no dw task returned.\n";
         goto LAB_1409b2044;
       }
       local_b0.m_localTaskId = 0;
       local_b0.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_b0);
+      bVar3 = TaskManager::CreateTask(this_00,request,&local_b0);
       if (bVar3) {
         uVar4 = local_b0.m_localTaskId;
       }
     }
     Com_Printf(0x19,"dwAcceptApplication: Fetching team memberships for user controller %d.\n");
-    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
-    bdReferencable::~bdReferencable((bdReferencable *)&param_3->field_0x38);
+    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&applicantID->field_0x38);
+    bdReferencable::~bdReferencable((bdReferencable *)&applicantID->field_0x38);
   }
   else {
-    pcVar7 = "dwAcceptApplication triggering error due to not being connected.\n";
+    fmt = "dwAcceptApplication triggering error due to not being connected.\n";
 LAB_1409b2044:
-    Com_Printf(0x19,pcVar7);
-    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
-    bdReferencable::~bdReferencable((bdReferencable *)&param_3->field_0x38);
+    Com_Printf(0x19,fmt);
+    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&applicantID->field_0x38);
+    bdReferencable::~bdReferencable((bdReferencable *)&applicantID->field_0x38);
     uVar4 = 0;
   }
   return uVar4;
@@ -576,7 +577,7 @@ LAB_1409b2044:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __cdecl
-dwRejectApplication(TaskCreateRequest *param_1,ulong64 param_2,bdUserAccountID *param_3)
+dwRejectApplication(TaskCreateRequest *request,ulong64 teamID,bdUserAccountID *applicantID)
 
 {
   int *piVar1;
@@ -585,9 +586,9 @@ dwRejectApplication(TaskCreateRequest *param_1,ulong64 param_2,bdUserAccountID *
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
-  char *pcVar7;
+  char *fmt;
   undefined1 auStackY_e8 [32];
   undefined8 *local_b8;
   TaskCreateResult local_b0;
@@ -598,25 +599,25 @@ dwRejectApplication(TaskCreateRequest *param_1,ulong64 param_2,bdUserAccountID *
   
   local_98 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_40 = param_3;
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  local_40 = applicantID;
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x139,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
     uVar4 = 0;
     if (bVar3) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTeams(pDVar5,param_1->m_controllerIndex);
-      bdUserAccountID::bdUserAccountID(&local_88,param_3);
-      bVar6 = DWTeams::rejectApplication(this,(ulong64)&local_b8,(bdUserAccountID *)param_2);
+      this = DWServicesAccess::GetTeams(pDVar5,request->m_controllerIndex);
+      bdUserAccountID::bdUserAccountID(&local_88,applicantID);
+      other = DWTeams::rejectApplication(this,(ulong64)&local_b8,(bdUserAccountID *)teamID);
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_b8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_b8 + 1);
@@ -627,28 +628,28 @@ dwRejectApplication(TaskCreateRequest *param_1,ulong64 param_2,bdUserAccountID *
           (**(code **)*local_b8)(local_b8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
-        pcVar7 = "dwRejectApplication triggering error due to no dw task returned.\n";
+      if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+        fmt = "dwRejectApplication triggering error due to no dw task returned.\n";
         goto LAB_1409b3824;
       }
       local_b0.m_localTaskId = 0;
       local_b0.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_b0);
+      bVar3 = TaskManager::CreateTask(this_00,request,&local_b0);
       if (bVar3) {
         uVar4 = local_b0.m_localTaskId;
       }
     }
     Com_Printf(0x19,"dwRejectApplication: Fetching team memberships for user controller %d.\n");
-    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
-    bdReferencable::~bdReferencable((bdReferencable *)&param_3->field_0x38);
+    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&applicantID->field_0x38);
+    bdReferencable::~bdReferencable((bdReferencable *)&applicantID->field_0x38);
   }
   else {
-    pcVar7 = "dwRejectApplication triggering error due to not being connected.\n";
+    fmt = "dwRejectApplication triggering error due to not being connected.\n";
 LAB_1409b3824:
-    Com_Printf(0x19,pcVar7);
-    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
-    bdReferencable::~bdReferencable((bdReferencable *)&param_3->field_0x38);
+    Com_Printf(0x19,fmt);
+    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&applicantID->field_0x38);
+    bdReferencable::~bdReferencable((bdReferencable *)&applicantID->field_0x38);
     uVar4 = 0;
   }
   return uVar4;
@@ -661,7 +662,7 @@ LAB_1409b3824:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl dwKickMember(TaskCreateRequest *param_1,ulong64 param_2,bdUserAccountID *param_3)
+uint __cdecl dwKickMember(TaskCreateRequest *request,ulong64 teamID,bdUserAccountID *memberID)
 
 {
   int *piVar1;
@@ -670,9 +671,9 @@ uint __cdecl dwKickMember(TaskCreateRequest *param_1,ulong64 param_2,bdUserAccou
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
-  char *pcVar7;
+  char *fmt;
   undefined1 auStackY_e8 [32];
   undefined8 *local_b8;
   TaskCreateResult local_b0;
@@ -683,25 +684,25 @@ uint __cdecl dwKickMember(TaskCreateRequest *param_1,ulong64 param_2,bdUserAccou
   
   local_98 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_40 = param_3;
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  local_40 = memberID;
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x162,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
     uVar4 = 0;
     if (bVar3) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTeams(pDVar5,param_1->m_controllerIndex);
-      bdUserAccountID::bdUserAccountID(&local_88,param_3);
-      bVar6 = DWTeams::kickMember(this,(ulong64)&local_b8,(bdUserAccountID *)param_2);
+      this = DWServicesAccess::GetTeams(pDVar5,request->m_controllerIndex);
+      bdUserAccountID::bdUserAccountID(&local_88,memberID);
+      other = DWTeams::kickMember(this,(ulong64)&local_b8,(bdUserAccountID *)teamID);
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_b8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_b8 + 1);
@@ -712,28 +713,28 @@ uint __cdecl dwKickMember(TaskCreateRequest *param_1,ulong64 param_2,bdUserAccou
           (**(code **)*local_b8)(local_b8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
-        pcVar7 = "dwKickMember triggering error due to no dw task returned.\n";
+      if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+        fmt = "dwKickMember triggering error due to no dw task returned.\n";
         goto LAB_1409b31b4;
       }
       local_b0.m_localTaskId = 0;
       local_b0.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_b0);
+      bVar3 = TaskManager::CreateTask(this_00,request,&local_b0);
       if (bVar3) {
         uVar4 = local_b0.m_localTaskId;
       }
     }
     Com_Printf(0x19,"dwKickMember: kicking member for user controller %d.\n");
-    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
-    bdReferencable::~bdReferencable((bdReferencable *)&param_3->field_0x38);
+    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&memberID->field_0x38);
+    bdReferencable::~bdReferencable((bdReferencable *)&memberID->field_0x38);
   }
   else {
-    pcVar7 = "dwKickMember triggering error due to not being connected.\n";
+    fmt = "dwKickMember triggering error due to not being connected.\n";
 LAB_1409b31b4:
-    Com_Printf(0x19,pcVar7);
-    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
-    bdReferencable::~bdReferencable((bdReferencable *)&param_3->field_0x38);
+    Com_Printf(0x19,fmt);
+    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&memberID->field_0x38);
+    bdReferencable::~bdReferencable((bdReferencable *)&memberID->field_0x38);
     uVar4 = 0;
   }
   return uVar4;
@@ -745,8 +746,8 @@ LAB_1409b31b4:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __cdecl
-dwCreateTeam(TaskCreateRequest *param_1,char *param_2,bdTeamProfile *param_3,bool param_4,
-            bdTeamInfoV2 *param_5)
+dwCreateTeam(TaskCreateRequest *request,char *teamName,bdTeamProfile *publicProfile,bool publicTeam,
+            bdTeamInfoV2 *out_teamInfo)
 
 {
   int *piVar1;
@@ -754,32 +755,32 @@ dwCreateTeam(TaskCreateRequest *param_1,char *param_2,bdTeamProfile *param_3,boo
   bool bVar3;
   DWServicesAccess *pDVar4;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
-  uint uVar6;
+  uint uVar5;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x18b,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
   if (!bVar3) {
     Com_Printf(0x19,"dwCreateTeam triggering error due to not being connected.\n");
     return 0;
   }
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
-  uVar6 = 0;
+  bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
+  uVar5 = 0;
   if (bVar3) {
     pDVar4 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetTeams(pDVar4,param_1->m_controllerIndex);
-    bVar5 = DWTeams::createTeam(this,(char *)&local_res8,(bdTeamInfoV2 *)param_2);
+    this = DWServicesAccess::GetTeams(pDVar4,request->m_controllerIndex);
+    other = DWTeams::createTeam(this,(char *)&local_res8,(bdTeamInfoV2 *)teamName);
     bdReference<bdRemoteTask>::operator=
-              (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+              (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -790,20 +791,20 @@ dwCreateTeam(TaskCreateRequest *param_1,char *param_2,bdTeamProfile *param_3,boo
         (**(code **)*local_res8)(local_res8,1);
       }
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
       Com_Printf(0x19,"dwCreateTeam triggering error due to no dw task returned.\n");
       return 0;
     }
     local_28.m_localTaskId = 0;
     local_28.m_task = (GenericTask *)0x0;
     this_00 = TaskManager::GetInstance();
-    bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+    bVar3 = TaskManager::CreateTask(this_00,request,&local_28);
     if (bVar3) {
-      uVar6 = local_28.m_localTaskId;
+      uVar5 = local_28.m_localTaskId;
     }
   }
   Com_Printf(0x19,"dwCreateTeam: for controller %d.\n");
-  return uVar6;
+  return uVar5;
 }
 
 
@@ -812,9 +813,10 @@ dwCreateTeam(TaskCreateRequest *param_1,char *param_2,bdTeamProfile *param_3,boo
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __cdecl
-dwSearchTeams(TaskCreateRequest *param_1,bdTeamInfoV2 *param_2,uint param_3,uint param_4,
-             uint param_5,ulong64 *param_6,bdTeamSearchFilter *param_7,bdTeamSearchFilter *param_8,
-             uint param_9,uint param_10)
+dwSearchTeams(TaskCreateRequest *request,bdTeamInfoV2 *teamInfos,uint numOtherUsers,
+             uint numTeamsFilter,uint numProfileFilters,ulong64 *otherUsers,
+             bdTeamSearchFilter *publicProfileFilter,bdTeamSearchFilter *teamsFilter,uint offset,
+             uint maxResults)
 
 {
   int *piVar1;
@@ -824,7 +826,7 @@ dwSearchTeams(TaskCreateRequest *param_1,bdTeamInfoV2 *param_2,uint param_3,uint
   DWServicesAccess *pDVar5;
   DWTeams *this;
   bdUserAccountID *pbVar6;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   undefined4 in_stack_ffffffffffffff2c;
@@ -833,30 +835,32 @@ dwSearchTeams(TaskCreateRequest *param_1,bdTeamInfoV2 *param_2,uint param_3,uint
   TaskCreateResult local_80;
   bdUserAccountID local_60;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x1c1,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
   if (bVar3) {
-    bVar3 = dwGetOnlineUserID(param_1->m_controllerIndex,&local_88);
+    bVar3 = dwGetOnlineUserID(request->m_controllerIndex,&local_88);
     if (bVar3) {
       pDVar5 = DWServicesAccess::GetInstance();
-      bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+      bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
       uVar4 = 0;
       if (bVar3) {
         pDVar5 = DWServicesAccess::GetInstance();
-        this = DWServicesAccess::GetTeams(pDVar5,param_1->m_controllerIndex);
+        this = DWServicesAccess::GetTeams(pDVar5,request->m_controllerIndex);
         pbVar6 = bdUserAccountID::bdUserAccountID(&local_60,&local_88);
-        bVar7 = DWTeams::searchTeams
-                          (this,(bdTeamInfoV2 *)&local_res8,(bdUserAccountID *)param_2,(uint)pbVar6,
-                           param_3,param_4,(ulong64 *)CONCAT44(in_stack_ffffffffffffff2c,param_5),
-                           (bdTeamSearchFilter *)param_6,param_7,(uint)param_8,param_9,
-                           (char *)CONCAT44(in_stack_ffffffffffffff54,param_10),"teamID",false);
+        other = DWTeams::searchTeams
+                          (this,(bdTeamInfoV2 *)&local_res8,(bdUserAccountID *)teamInfos,
+                           (uint)pbVar6,numOtherUsers,numTeamsFilter,
+                           (ulong64 *)CONCAT44(in_stack_ffffffffffffff2c,numProfileFilters),
+                           (bdTeamSearchFilter *)otherUsers,publicProfileFilter,(uint)teamsFilter,
+                           offset,(char *)CONCAT44(in_stack_ffffffffffffff54,maxResults),"teamID",
+                           false);
         bdReference<bdRemoteTask>::operator=
-                  (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
+                  (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -867,14 +871,14 @@ dwSearchTeams(TaskCreateRequest *param_1,bdTeamInfoV2 *param_2,uint param_3,uint
             (**(code **)*local_res8)(local_res8,1);
           }
         }
-        if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+        if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
           Com_Printf(0x19,"dwSearchTeams triggering error due to no dw task returned.\n");
           return 0;
         }
         local_80.m_localTaskId = 0;
         local_80.m_task = (GenericTask *)0x0;
         this_00 = TaskManager::GetInstance();
-        bVar3 = TaskManager::CreateTask(this_00,param_1,&local_80);
+        bVar3 = TaskManager::CreateTask(this_00,request,&local_80);
         if (bVar3) {
           uVar4 = local_80.m_localTaskId;
         }
@@ -898,7 +902,7 @@ dwSearchTeams(TaskCreateRequest *param_1,bdTeamInfoV2 *param_2,uint param_3,uint
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl dwAutoJoinTeam(TaskCreateRequest *param_1,ulong64 param_2)
+uint __cdecl dwAutoJoinTeam(TaskCreateRequest *request,ulong64 teamID)
 
 {
   int *piVar1;
@@ -906,32 +910,32 @@ uint __cdecl dwAutoJoinTeam(TaskCreateRequest *param_1,ulong64 param_2)
   bool bVar3;
   DWServicesAccess *pDVar4;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
-  uint uVar6;
+  uint uVar5;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
   if (!bVar3) {
     Com_Printf(0x19,"dwAutoJoinTeam triggering error due to not being connected.\n");
     return 0;
   }
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
-  uVar6 = 0;
+  bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
+  uVar5 = 0;
   if (bVar3) {
     pDVar4 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetTeams(pDVar4,param_1->m_controllerIndex);
-    bVar5 = DWTeams::autoJoinTeam(this,(ulong64)&local_res8);
+    this = DWServicesAccess::GetTeams(pDVar4,request->m_controllerIndex);
+    other = DWTeams::autoJoinTeam(this,(ulong64)&local_res8);
     bdReference<bdRemoteTask>::operator=
-              (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+              (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -942,20 +946,20 @@ uint __cdecl dwAutoJoinTeam(TaskCreateRequest *param_1,ulong64 param_2)
         (**(code **)*local_res8)(local_res8,1);
       }
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
       Com_Printf(0x19,"dwAutoJoinTeam triggering error due to no dw task returned.\n");
       return 0;
     }
     local_28.m_localTaskId = 0;
     local_28.m_task = (GenericTask *)0x0;
     this_00 = TaskManager::GetInstance();
-    bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+    bVar3 = TaskManager::CreateTask(this_00,request,&local_28);
     if (bVar3) {
-      uVar6 = local_28.m_localTaskId;
+      uVar5 = local_28.m_localTaskId;
     }
   }
   Com_Printf(0x19,"dwAutoJoinTeam: for controller %d.\n");
-  return uVar6;
+  return uVar5;
 }
 
 
@@ -963,7 +967,7 @@ uint __cdecl dwAutoJoinTeam(TaskCreateRequest *param_1,ulong64 param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl dwAddApplication(TaskCreateRequest *param_1,ulong64 param_2)
+uint __cdecl dwAddApplication(TaskCreateRequest *request,ulong64 teamID)
 
 {
   int *piVar1;
@@ -971,32 +975,32 @@ uint __cdecl dwAddApplication(TaskCreateRequest *param_1,ulong64 param_2)
   bool bVar3;
   DWServicesAccess *pDVar4;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
-  uint uVar6;
+  uint uVar5;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x225,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
   if (!bVar3) {
     Com_Printf(0x19,"dwAddApplication triggering error due to not being connected.\n");
     return 0;
   }
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
-  uVar6 = 0;
+  bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
+  uVar5 = 0;
   if (bVar3) {
     pDVar4 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetTeams(pDVar4,param_1->m_controllerIndex);
-    bVar5 = DWTeams::addApplication(this,(ulong64)&local_res8);
+    this = DWServicesAccess::GetTeams(pDVar4,request->m_controllerIndex);
+    other = DWTeams::addApplication(this,(ulong64)&local_res8);
     bdReference<bdRemoteTask>::operator=
-              (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+              (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -1007,20 +1011,20 @@ uint __cdecl dwAddApplication(TaskCreateRequest *param_1,ulong64 param_2)
         (**(code **)*local_res8)(local_res8,1);
       }
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
       Com_Printf(0x19,"dwAddApplication triggering error due to no dw task returned.\n");
       return 0;
     }
     local_28.m_localTaskId = 0;
     local_28.m_task = (GenericTask *)0x0;
     this_00 = TaskManager::GetInstance();
-    bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+    bVar3 = TaskManager::CreateTask(this_00,request,&local_28);
     if (bVar3) {
-      uVar6 = local_28.m_localTaskId;
+      uVar5 = local_28.m_localTaskId;
     }
   }
   Com_Printf(0x19,"dwAddApplication: controller %d.\n");
-  return uVar6;
+  return uVar5;
 }
 
 
@@ -1029,8 +1033,8 @@ uint __cdecl dwAddApplication(TaskCreateRequest *param_1,ulong64 param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __cdecl
-dwGetMembers(TaskCreateRequest *param_1,ulong64 param_2,bdTeamMember *param_3,uint param_4,
-            uint param_5,bool param_6)
+dwGetMembers(TaskCreateRequest *request,ulong64 teamID,bdTeamMember *teamMembers,
+            uint maxNumTeamMembers,uint offset,bool getOnlineFirst)
 
 {
   int *piVar1;
@@ -1039,29 +1043,29 @@ dwGetMembers(TaskCreateRequest *param_1,ulong64 param_2,bdTeamMember *param_3,ui
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_38;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
     uVar4 = 0;
     if (bVar3) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTeams(pDVar5,param_1->m_controllerIndex);
-      bVar6 = DWTeams::getMembers(this,(ulong64)&local_res8,(bdTeamMember *)param_2,(uint)param_3,
-                                  param_4,SUB41(param_5,0));
+      this = DWServicesAccess::GetTeams(pDVar5,request->m_controllerIndex);
+      other = DWTeams::getMembers(this,(ulong64)&local_res8,(bdTeamMember *)teamID,(uint)teamMembers
+                                  ,maxNumTeamMembers,SUB41(offset,0));
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -1072,14 +1076,14 @@ dwGetMembers(TaskCreateRequest *param_1,ulong64 param_2,bdTeamMember *param_3,ui
           (**(code **)*local_res8)(local_res8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+      if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
         Com_Printf(0x19,"dwGetMembers triggering error due to no dw task returned.\n");
         return 0;
       }
       local_38.m_localTaskId = 0;
       local_38.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_38);
+      bVar3 = TaskManager::CreateTask(this_00,request,&local_38);
       if (bVar3) {
         uVar4 = local_38.m_localTaskId;
       }
@@ -1098,7 +1102,7 @@ dwGetMembers(TaskCreateRequest *param_1,ulong64 param_2,bdTeamMember *param_3,ui
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl dwSetTeamAutoJoin(TaskCreateRequest *param_1,ulong64 param_2,bool param_3)
+uint __cdecl dwSetTeamAutoJoin(TaskCreateRequest *request,ulong64 teamID,bool autoJoin)
 
 {
   int *piVar1;
@@ -1107,28 +1111,28 @@ uint __cdecl dwSetTeamAutoJoin(TaskCreateRequest *param_1,ulong64 param_2,bool p
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x277,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
     uVar4 = 0;
     if (bVar3) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTeams(pDVar5,param_1->m_controllerIndex);
-      bVar6 = DWTeams::setTeamAutoJoin(this,(ulong64)&local_res8,SUB81(param_2,0));
+      this = DWServicesAccess::GetTeams(pDVar5,request->m_controllerIndex);
+      other = DWTeams::setTeamAutoJoin(this,(ulong64)&local_res8,SUB81(teamID,0));
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -1139,14 +1143,14 @@ uint __cdecl dwSetTeamAutoJoin(TaskCreateRequest *param_1,ulong64 param_2,bool p
           (**(code **)*local_res8)(local_res8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+      if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
         Com_Printf(0x19,"dwSetTeamAutoJoin triggering error due to no dw task returned.\n");
         return 0;
       }
       local_28.m_localTaskId = 0;
       local_28.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+      bVar3 = TaskManager::CreateTask(this_00,request,&local_28);
       if (bVar3) {
         uVar4 = local_28.m_localTaskId;
       }
@@ -1165,7 +1169,7 @@ uint __cdecl dwSetTeamAutoJoin(TaskCreateRequest *param_1,ulong64 param_2,bool p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl dwLeaveTeam(TaskCreateRequest *param_1,ulong64 param_2)
+uint __cdecl dwLeaveTeam(TaskCreateRequest *request,ulong64 teamID)
 
 {
   int *piVar1;
@@ -1173,34 +1177,34 @@ uint __cdecl dwLeaveTeam(TaskCreateRequest *param_1,ulong64 param_2)
   bool bVar3;
   DWServicesAccess *pDVar4;
   DWTeams *this;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
-  uint uVar6;
+  uint uVar5;
   undefined8 *local_res8;
   TaskCreateResult local_78;
   bdUserAccountID local_60;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwteams.cpp",0x2a0,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
   if (!bVar3) {
     Com_Printf(0x19,"dwLeaveTeam triggering error due to not being connected.\n");
     return 0;
   }
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
-  uVar6 = 0;
+  bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
+  uVar5 = 0;
   if (bVar3) {
     pDVar4 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetTeams(pDVar4,param_1->m_controllerIndex);
+    this = DWServicesAccess::GetTeams(pDVar4,request->m_controllerIndex);
     bdUserAccountID::bdUserAccountID(&local_60);
-    bVar5 = DWTeams::leaveTeam(this,(ulong64)&local_res8,(bdUserAccountID *)param_2);
+    other = DWTeams::leaveTeam(this,(ulong64)&local_res8,(bdUserAccountID *)teamID);
     bdReference<bdRemoteTask>::operator=
-              (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+              (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -1211,20 +1215,20 @@ uint __cdecl dwLeaveTeam(TaskCreateRequest *param_1,ulong64 param_2)
         (**(code **)*local_res8)(local_res8,1);
       }
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
       Com_Printf(0x19,"dwLeaveTeam triggering error due to no dw task returned.\n");
       return 0;
     }
     local_78.m_localTaskId = 0;
     local_78.m_task = (GenericTask *)0x0;
     this_00 = TaskManager::GetInstance();
-    bVar3 = TaskManager::CreateTask(this_00,param_1,&local_78);
+    bVar3 = TaskManager::CreateTask(this_00,request,&local_78);
     if (bVar3) {
-      uVar6 = local_78.m_localTaskId;
+      uVar5 = local_78.m_localTaskId;
     }
   }
   Com_Printf(0x19,"dwLeaveTeam for controller %d.\n");
-  return uVar6;
+  return uVar5;
 }
 
 

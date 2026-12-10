@@ -2,12 +2,12 @@
 
 // 143A6DCF0  getString<enum_bdJOSE::bdJWTRegisteredHeader>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdutility/bdjose/bdjosecodes.inl:25)
 
-char * __cdecl bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(bdJWTRegisteredHeader *param_1)
+char * __cdecl bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(bdJWTRegisteredHeader *value)
 
 {
   bdJWTRegisteredHeader bVar1;
   
-  bVar1 = *param_1;
+  bVar1 = *value;
   if (CRIT < bVar1) {
     bdHandleAssert(false,"\"bdJOSE::isValid<bdJOSE::bdJWTRegisteredHeader>(value)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjosecodes.inl"
@@ -15,7 +15,7 @@ char * __cdecl bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(bdJWTRegist
     bdLogMessage(BD_LOG_ERROR,"err/","BD_ASSERT",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjosecodes.inl"
                  ,"bdJOSE::getString",0x19,"bdJOSE: Invalid value for bd##ENUM_NAME [%d]");
-    bVar1 = *param_1;
+    bVar1 = *value;
     if (CRIT < bVar1) {
       bdHandleAssert(false,"\"false\" && false",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjosecodes.inl"
@@ -59,12 +59,12 @@ char * __cdecl bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(bdJWTRegist
 
 // 143A6E050  bdJWS  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdutility/bdjose/bdjws.cpp:34)
 
-bdJWS * __thiscall bdJWS::bdJWS(bdJWS *this,uchar *param_1,uint param_2)
+bdJWS * __thiscall bdJWS::bdJWS(bdJWS *this,uchar *payload,uint payloadLength)
 
 {
   this->m_jwtPayload = (bdJWT *)0x0;
-  this->m_payload = param_1;
-  this->m_payloadLength = param_2;
+  this->m_payload = payload;
+  this->m_payloadLength = payloadLength;
   bdJOSERestrictedHeaders::bdJOSERestrictedHeaders(&this->m_jwsHeaders);
   return this;
 }
@@ -72,12 +72,12 @@ bdJWS * __thiscall bdJWS::bdJWS(bdJWS *this,uchar *param_1,uint param_2)
 
 // 143A6D9D0  getString<enum_bdJOSE::bdJWSSigAlgorithm>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdutility/bdjose/bdjosecodes.inl:42)
 
-char * __cdecl bdJOSE::getString<enum_bdJOSE::bdJWSSigAlgorithm>(bdJWSSigAlgorithm *param_1)
+char * __cdecl bdJOSE::getString<enum_bdJOSE::bdJWSSigAlgorithm>(bdJWSSigAlgorithm *value)
 
 {
   bdJWSSigAlgorithm bVar1;
   
-  bVar1 = *param_1;
+  bVar1 = *value;
   if (none < bVar1) {
     bdHandleAssert(false,"\"bdJOSE::isValid<bdJOSE::bdJWSSigAlgorithm>(value)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjosecodes.inl"
@@ -85,7 +85,7 @@ char * __cdecl bdJOSE::getString<enum_bdJOSE::bdJWSSigAlgorithm>(bdJWSSigAlgorit
     bdLogMessage(BD_LOG_ERROR,"err/","BD_ASSERT",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjosecodes.inl"
                  ,"bdJOSE::getString",0x2a,"bdJOSE: Invalid value for bd##ENUM_NAME [%d]");
-    bVar1 = *param_1;
+    bVar1 = *value;
     if (none < bVar1) {
       bdHandleAssert(false,"\"false\" && false",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjosecodes.inl"
@@ -129,10 +129,10 @@ char * __cdecl bdJOSE::getString<enum_bdJOSE::bdJWSSigAlgorithm>(bdJWSSigAlgorit
 
 // 143A6E010  bdJWS  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdutility/bdjose/bdjws.cpp:42)
 
-bdJWS * __thiscall bdJWS::bdJWS(bdJWS *this,bdJWT *param_1)
+bdJWS * __thiscall bdJWS::bdJWS(bdJWS *this,bdJWT *jwt)
 
 {
-  this->m_jwtPayload = param_1;
+  this->m_jwtPayload = jwt;
   this->m_payload = (uchar *)0x0;
   this->m_payloadLength = 0;
   bdJOSERestrictedHeaders::bdJOSERestrictedHeaders(&this->m_jwsHeaders);
@@ -157,21 +157,21 @@ void __thiscall bdJWS::~bdJWS(bdJWS *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdJWS::encode(bdJWS *this,char *param_1,uint param_2,bdJWSSigAlgorithm param_3,uchar *param_4,
-             uint param_5)
+bdJWS::encode(bdJWS *this,char *dest,uint destLen,bdJWSSigAlgorithm sigAlgorithm,uchar *key,
+             uint keyLen)
 
 {
-  ulong uVar1;
-  bdJWSSigAlgorithm bVar2;
-  bool bVar3;
-  char cVar4;
-  uchar *puVar5;
-  char *pcVar6;
-  bdHashAlgorithms bVar7;
-  bdHashAlgorithms bVar8;
-  bdRSAPKCS bVar9;
-  ulonglong uVar10;
-  uint uVar11;
+  ulong dataSize;
+  bdJWSSigAlgorithm bVar1;
+  bool bVar2;
+  char cVar3;
+  uchar *src;
+  char *pcVar4;
+  bdHashAlgorithms algorithm;
+  bdHashAlgorithms hashAlgorithm;
+  bdRSAPKCS padding;
+  ulonglong uVar5;
+  uint uVar6;
   undefined1 auStackY_2ae8 [32];
   bdJWSSigAlgorithm local_2a98;
   char cStack_2a94;
@@ -198,20 +198,20 @@ bdJWS::encode(bdJWS *this,char *param_1,uint param_2,bdJWSSigAlgorithm param_3,u
   uStack_48 = 0x143a6e0bf;
   local_2a38 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_2ae8;
-  local_2a90[0] = param_3;
-  local_2a50 = param_1;
-  bdHandleAssert(param_1 != (char *)0x0,"(dest != BD_NULL)",
+  local_2a90[0] = sigAlgorithm;
+  local_2a50 = dest;
+  bdHandleAssert(dest != (char *)0x0,"(dest != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                  ,"bdJWS::encode",0x38,"bdJWS: Cannot encode to a NULL dest buffer");
-  bdHandleAssert(param_2 != 0,"(destLen > 0)",
+  bdHandleAssert(destLen != 0,"(destLen > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                  ,"bdJWS::encode",0x39,"bdJWS: Cannot encode to a zero size dest buffer");
-  bdHandleAssert(param_3 < JWSSigAlgorithm_MAX,"bdJOSE::isValid(sigAlgorithm)",
+  bdHandleAssert(sigAlgorithm < JWSSigAlgorithm_MAX,"bdJOSE::isValid(sigAlgorithm)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                  ,"bdJWS::encode",0x3a,"bdJWS: Invalid sigAlgorithm [%d]");
-  bVar7 = BD_HASH_SHA256;
-  bVar8 = BD_HASH_SHA256;
-  if (((param_1 == (char *)0x0) || (param_2 == 0)) || (none < param_3)) {
+  algorithm = BD_HASH_SHA256;
+  hashAlgorithm = BD_HASH_SHA256;
+  if (((dest == (char *)0x0) || (destLen == 0)) || (none < sigAlgorithm)) {
     local_2a88 = 0x2ad;
 LAB_143a6e7fd:
     local_2a84 = 0x1559;
@@ -220,14 +220,14 @@ LAB_143a6e805:
     goto LAB_143a6e813;
   }
   local_2a88 = 0x2ad;
-  bVar3 = encodeHeader(this,local_2868,&local_2a88,param_3);
-  if (!bVar3) goto LAB_143a6e7fd;
+  bVar2 = encodeHeader(this,local_2868,&local_2a88,sigAlgorithm);
+  if (!bVar2) goto LAB_143a6e7fd;
   local_2a84 = 0x1559;
   local_2a98 = HS256;
   if (this->m_jwtPayload != (bdJWT *)0x0) {
-    bVar3 = bdJWT::encode(this->m_jwtPayload,(char *)local_25b8,0x1000,&local_2a98);
-    if (bVar3) {
-      puVar5 = local_25b8;
+    bVar2 = bdJWT::encode(this->m_jwtPayload,(char *)local_25b8,0x1000,&local_2a98);
+    if (bVar2) {
+      src = local_25b8;
       goto LAB_143a6e249;
     }
 LAB_143a6e25e:
@@ -239,64 +239,64 @@ LAB_143a6e25e:
                  ,"bdJWS::encodePayload",0x224,"bdJWS: Error encoding JWS payload");
     goto LAB_143a6e805;
   }
-  puVar5 = (uchar *)"";
+  src = (uchar *)"";
   if ((this->m_payload != (uchar *)0x0) && (this->m_payloadLength != HS256)) {
-    puVar5 = this->m_payload;
+    src = this->m_payload;
     local_2a98 = this->m_payloadLength;
   }
 LAB_143a6e249:
-  bVar3 = bdBase64::base64URLEncodeAndStrip(puVar5,local_2a98,local_15b8,&local_2a84);
-  if (!bVar3) goto LAB_143a6e25e;
-  bVar3 = true;
+  bVar2 = bdBase64::base64URLEncodeAndStrip(src,local_2a98,local_15b8,&local_2a84);
+  if (!bVar2) goto LAB_143a6e25e;
+  bVar2 = true;
   local_2a80 = 0;
   local_2a7c[0] = 0x2e;
   local_2a98 = HS256;
-  switch(param_3) {
+  switch(sigAlgorithm) {
   case HS256:
   case HS384:
   case HS512:
-    if (param_3 != HS256) {
-      if (param_3 == HS384) {
-        bVar7 = BD_HASH_SHA384;
+    if (sigAlgorithm != HS256) {
+      if (sigAlgorithm == HS384) {
+        algorithm = BD_HASH_SHA384;
       }
       else {
-        bVar7 = (param_3 != HS512) + BD_HASH_SHA512;
+        algorithm = (sigAlgorithm != HS512) + BD_HASH_SHA512;
       }
     }
-    bdDynamicHMAC::bdDynamicHMAC(&bStack_2a78,bVar7,param_4,param_5);
+    bdDynamicHMAC::bdDynamicHMAC(&bStack_2a78,algorithm,key,keyLen);
     bdHandleAssert(bStack_2a78.m_hmac != (bdHMac *)0x0,"(m_hmac != BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                    ,"bdDynamicHMAC::getHMAC",0xb9,"HMac Object is NULL");
-    bVar2 = (bStack_2a78.m_hmac)->m_digestSize;
-    bVar3 = true;
-    local_2a90[0] = bVar2;
+    bVar1 = (bStack_2a78.m_hmac)->m_digestSize;
+    bVar2 = true;
+    local_2a90[0] = bVar1;
     bdHandleAssert(true,"(m_hmac != BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                    ,"bdDynamicHMAC::getHMAC",0xb9,"HMac Object is NULL");
-    cVar4 = (**(code **)((bStack_2a78.m_hmac)->_padding_ + 8))
+    cVar3 = (**(code **)((bStack_2a78.m_hmac)->_padding_ + 8))
                       (bStack_2a78.m_hmac,local_2868,local_2a88);
-    if (cVar4 == '\0') {
+    if (cVar3 == '\0') {
 LAB_143a6e4ad:
-      bVar3 = false;
+      bVar2 = false;
     }
     else {
       bdHandleAssert(bStack_2a78.m_hmac != (bdHMac *)0x0,"(m_hmac != BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                      ,"bdDynamicHMAC::getHMAC",0xb9,"HMac Object is NULL");
-      cVar4 = (**(code **)((bStack_2a78.m_hmac)->_padding_ + 8))(bStack_2a78.m_hmac,local_2a7c,1);
-      if (cVar4 == '\0') goto LAB_143a6e4ad;
+      cVar3 = (**(code **)((bStack_2a78.m_hmac)->_padding_ + 8))(bStack_2a78.m_hmac,local_2a7c,1);
+      if (cVar3 == '\0') goto LAB_143a6e4ad;
       bdHandleAssert(bStack_2a78.m_hmac != (bdHMac *)0x0,"(m_hmac != BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                      ,"bdDynamicHMAC::getHMAC",0xb9,"HMac Object is NULL");
-      cVar4 = (**(code **)((bStack_2a78.m_hmac)->_padding_ + 8))
+      cVar3 = (**(code **)((bStack_2a78.m_hmac)->_padding_ + 8))
                         (bStack_2a78.m_hmac,local_15b8,local_2a84);
-      if (cVar4 == '\0') goto LAB_143a6e4ad;
+      if (cVar3 == '\0') goto LAB_143a6e4ad;
       bdHandleAssert(bStack_2a78.m_hmac != (bdHMac *)0x0,"(m_hmac != BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                      ,"bdDynamicHMAC::getHMAC",0xb9,"HMac Object is NULL");
-      cVar4 = (**(code **)((bStack_2a78.m_hmac)->_padding_ + 0x10))
+      cVar3 = (**(code **)((bStack_2a78.m_hmac)->_padding_ + 0x10))
                         (bStack_2a78.m_hmac,local_25b8,local_2a90);
-      if ((cVar4 == '\0') || (local_2a90[0] != bVar2)) goto LAB_143a6e4ad;
+      if ((cVar3 == '\0') || (local_2a90[0] != bVar1)) goto LAB_143a6e4ad;
     }
     local_2a98 = local_2a90[0];
     bdDynamicHMAC::~bdDynamicHMAC(&bStack_2a78);
@@ -309,61 +309,61 @@ LAB_143a6e4ad:
   case PS512:
     local_2a98 = 0x100;
     bdRSAKey::bdRSAKey(&bStack_2a28);
-    cStack_2a94 = bdRSAKey::import(&bStack_2a28,(char *)param_4);
-    uVar1 = local_2a84 + 1 + local_2a88;
-    uVar11 = uVar1 + 1;
+    cStack_2a94 = bdRSAKey::import(&bStack_2a28,(char *)key);
+    dataSize = local_2a84 + 1 + local_2a88;
+    uVar6 = dataSize + 1;
     pcStack_2a48 = (char *)0x0;
-    uStack_2a40 = uVar11;
-    uStack_2a3c = uVar11;
-    if (uVar11 != 0) {
-      uVar10 = (ulonglong)uVar11;
-      pcStack_2a48 = bdMemory::allocate((ulonglong)uVar11);
-      pcVar6 = pcStack_2a48;
+    uStack_2a40 = uVar6;
+    uStack_2a3c = uVar6;
+    if (uVar6 != 0) {
+      uVar5 = (ulonglong)uVar6;
+      pcStack_2a48 = bdMemory::allocate((ulonglong)uVar6);
+      pcVar4 = pcStack_2a48;
       do {
-        *pcVar6 = '\0';
-        pcVar6 = pcVar6 + 1;
-        uVar10 = uVar10 - 1;
-      } while (uVar10 != 0);
+        *pcVar4 = '\0';
+        pcVar4 = pcVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    pcVar6 = pcStack_2a48;
-    bStack_2a93 = uVar11 != 0;
+    pcVar4 = pcStack_2a48;
+    bStack_2a93 = uVar6 != 0;
     bdHandleAssert(bStack_2a93,"rangeCheck(i)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                    ,"bdFastArray<char>::operator []",0x50,
                    "bdFastArray<T>::operator[], rangecheck failed");
-    bdSnprintf(pcVar6,(ulonglong)uVar11,"%s.%s");
-    bVar9 = BD_RSA_PKCS_1_v1_5;
-    if (2 < param_3 - RS256) {
-      bVar9 = BD_RSA_PKCS_1_PSS;
+    bdSnprintf(pcVar4,(ulonglong)uVar6,"%s.%s");
+    padding = BD_RSA_PKCS_1_v1_5;
+    if (2 < sigAlgorithm - RS256) {
+      padding = BD_RSA_PKCS_1_PSS;
     }
-    if ((param_3 != RS256) && (param_3 != PS256)) {
-      if ((param_3 == RS384) || (param_3 == PS384)) {
-        bVar8 = BD_HASH_SHA384;
+    if ((sigAlgorithm != RS256) && (sigAlgorithm != PS256)) {
+      if ((sigAlgorithm == RS384) || (sigAlgorithm == PS384)) {
+        hashAlgorithm = BD_HASH_SHA384;
       }
-      else if ((param_3 == RS512) || (param_3 == PS512)) {
-        bVar8 = BD_HASH_SHA512;
+      else if ((sigAlgorithm == RS512) || (sigAlgorithm == PS512)) {
+        hashAlgorithm = BD_HASH_SHA512;
       }
       else {
-        bVar8 = BD_MAX_HASH_ALGORITHMS;
+        hashAlgorithm = BD_MAX_HASH_ALGORITHMS;
       }
     }
-    if ((cStack_2a94 == '\0') || (bVar8 == BD_MAX_HASH_ALGORITHMS)) {
+    if ((cStack_2a94 == '\0') || (hashAlgorithm == BD_MAX_HASH_ALGORITHMS)) {
 LAB_143a6e647:
-      bVar3 = false;
+      bVar2 = false;
     }
     else {
       bdHandleAssert(bStack_2a93,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<char>::operator []",0x50,
                      "bdFastArray<T>::operator[], rangecheck failed");
-      bVar3 = bdRSAKey::generateSignature
-                        (&bStack_2a28,pcVar6,uVar1,local_25b8,&local_2a98,bVar8,bVar9);
-      if (!bVar3) goto LAB_143a6e647;
-      bVar3 = true;
+      bVar2 = bdRSAKey::generateSignature
+                        (&bStack_2a28,pcVar4,dataSize,local_25b8,&local_2a98,hashAlgorithm,padding);
+      if (!bVar2) goto LAB_143a6e647;
+      bVar2 = true;
     }
-    bdMemory::deallocate(pcVar6);
+    bdMemory::deallocate(pcVar4);
     bdRSAKey::~bdRSAKey(&bStack_2a28);
-    param_1 = local_2a50;
+    dest = local_2a50;
     break;
   default:
     bdJOSE::getString<enum_bdJOSE::bdJWSSigAlgorithm>(local_2a90);
@@ -374,26 +374,26 @@ LAB_143a6e647:
     bdLogMessage(BD_LOG_ERROR,"err/","BD_ASSERT",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                  ,"bdJWS::encode",0x86,"bdJWS: Unsupported Signature Algorithm [%s]");
-    bVar3 = false;
+    bVar2 = false;
     break;
   case none:
     local_29c8[0] = '\0';
     goto LAB_143a6e765;
   }
-  if (param_3 == none) {
-    if (bVar3 == false) goto LAB_143a6e813;
+  if (sigAlgorithm == none) {
+    if (bVar2 == false) goto LAB_143a6e813;
   }
   else {
     local_2a80 = ((local_2a98 + HS512) / 3) * 4 + 1;
-    if (((bVar3 == false) || (0x159 < local_2a80)) ||
-       (bVar3 = bdBase64::base64URLEncodeAndStrip(local_25b8,local_2a98,local_29c8,&local_2a80),
-       !bVar3)) goto LAB_143a6e813;
-    bVar3 = true;
+    if (((bVar2 == false) || (0x159 < local_2a80)) ||
+       (bVar2 = bdBase64::base64URLEncodeAndStrip(local_25b8,local_2a98,local_29c8,&local_2a80),
+       !bVar2)) goto LAB_143a6e813;
+    bVar2 = true;
   }
 LAB_143a6e765:
-  if (local_2a80 + local_2a84 + 2 + local_2a88 < param_2) {
-    bdSnprintf(param_1,(ulonglong)param_2,"%s.%s.%s");
-    return bVar3;
+  if (local_2a80 + local_2a84 + 2 + local_2a88 < destLen) {
+    bdSnprintf(dest,(ulonglong)destLen,"%s.%s.%s");
+    return bVar2;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdJWS",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
@@ -412,28 +412,29 @@ LAB_143a6e813:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-bdJWS::verify(char *param_1,uint param_2,uchar *param_3,uint *param_4,bdJWSSigAlgorithm *param_5,
-             uint param_6,uchar *param_7,uint param_8)
+bdJWS::verify(char *jwsData,uint jwsDataLen,uchar *payload,uint *payloadLen,
+             bdJWSSigAlgorithm *allowedSigAlgorithms,uint allowedSigAlgorithmsLen,uchar *key,
+             uint keyLen)
 
 {
-  ulong uVar1;
-  char cVar2;
-  bdJWTRegisteredHeader bVar3;
-  longlong lVar4;
-  bool bVar5;
-  bdJWTRegisteredHeader bVar6;
-  char cVar7;
+  ulong dataSize;
+  char cVar1;
+  bdJWTRegisteredHeader bVar2;
+  longlong lVar3;
+  bool bVar4;
+  bdJWTRegisteredHeader bVar5;
+  char cVar6;
+  char *pcVar7;
   char *pcVar8;
-  char *pcVar9;
-  uint uVar10;
-  bdHashAlgorithms bVar12;
-  bdHashAlgorithms bVar13;
-  bdRSAPKCS bVar14;
-  bdHashAlgorithms bVar15;
-  bdHashAlgorithms bVar16;
-  bool bVar17;
+  uint uVar9;
+  bdHashAlgorithms hashAlgorithm;
+  bdHashAlgorithms algorithm;
+  bdRSAPKCS padding;
+  bdHashAlgorithms srcLen;
+  bdHashAlgorithms srcLen_00;
+  bool bVar11;
   undefined1 auStackY_4e8 [32];
-  char *pcVar18;
+  char *pcVar12;
   bdJWTRegisteredHeader local_4a8;
   bdJWTRegisteredHeader local_4a4;
   uint local_4a0 [2];
@@ -453,75 +454,75 @@ bdJWS::verify(char *param_1,uint param_2,uchar *param_3,uint *param_4,bdJWSSigAl
   uchar auStack_358 [256];
   uchar local_258 [512];
   ulonglong local_58;
-  ulonglong uVar11;
+  ulonglong uVar10;
   
   local_418 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_4e8;
-  local_498 = param_5;
-  local_480 = param_7;
-  local_4a4 = param_8;
-  bVar17 = param_1 != (char *)0x0;
-  local_470 = param_3;
-  local_468 = param_4;
-  bdHandleAssert(bVar17,"(jwsData != BD_NULL)",
+  local_498 = allowedSigAlgorithms;
+  local_480 = key;
+  local_4a4 = keyLen;
+  bVar11 = jwsData != (char *)0x0;
+  local_470 = payload;
+  local_468 = payloadLen;
+  bdHandleAssert(bVar11,"(jwsData != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                  ,"bdJWS::verify",0xbd,"bdJWS: Cannot decode a NULL jwsData buffer");
-  bdHandleAssert(param_2 != 0,"(jwsDataLen > 0)",
+  bdHandleAssert(jwsDataLen != 0,"(jwsDataLen > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                  ,"bdJWS::verify",0xbe,"bdJWS: Cannot decode a zero size jwsData buffer");
-  if ((param_1 == (char *)0x0) || (param_2 == 0)) {
-    bVar5 = false;
+  if ((jwsData == (char *)0x0) || (jwsDataLen == 0)) {
+    bVar4 = false;
   }
   else {
-    bVar5 = true;
+    bVar4 = true;
   }
-  bVar12 = BD_HASH_SHA256;
-  uVar11 = 0;
-  bVar13 = BD_HASH_SHA256;
+  hashAlgorithm = BD_HASH_SHA256;
+  uVar10 = 0;
+  algorithm = BD_HASH_SHA256;
   local_490 = (char *)0x0;
   local_478 = (char *)0x0;
-  pcVar18 = (char *)0x0;
+  pcVar12 = (char *)0x0;
   local_488 = (ulonglong)local_488._4_4_ << 0x20;
-  bVar15 = bVar12;
-  bVar16 = bVar12;
-  if (bVar5) {
-    bdHandleAssert(bVar17,"(jwsData != BD_NULL)",
+  srcLen = hashAlgorithm;
+  srcLen_00 = hashAlgorithm;
+  if (bVar4) {
+    bdHandleAssert(bVar11,"(jwsData != BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                    ,"bdJWS::verifyJWSFormat",0x1aa,"bdJWS: Cannot verify a NULL jwsData buffer");
-    pcVar9 = (char *)0x0;
-    if (param_1 != (char *)0x0) {
-      local_490 = param_1;
-      pcVar8 = strchr(param_1,0x2e);
-      bVar17 = pcVar8 != (char *)0x0;
-      pcVar9 = param_1;
-      if (pcVar8 != (char *)0x0) {
-        bVar15 = (int)pcVar8 - (int)param_1;
+    pcVar8 = (char *)0x0;
+    if (jwsData != (char *)0x0) {
+      local_490 = jwsData;
+      pcVar7 = strchr(jwsData,0x2e);
+      bVar11 = pcVar7 != (char *)0x0;
+      pcVar8 = jwsData;
+      if (pcVar7 != (char *)0x0) {
+        srcLen = (int)pcVar7 - (int)jwsData;
       }
     }
-    if (bVar17) {
-      pcVar9 = pcVar9 + (ulonglong)bVar15 + 1;
-      local_478 = pcVar9;
-      pcVar8 = strchr(pcVar9,0x2e);
-      bVar17 = pcVar8 != (char *)0x0;
-      if (pcVar8 == (char *)0x0) goto LAB_143a6f442;
-      bVar16 = (int)pcVar8 - (int)pcVar9;
-      pcVar18 = pcVar9 + (ulonglong)bVar16 + 1;
-      pcVar9 = strchr(pcVar18,0x2e);
-      bVar17 = pcVar9 == (char *)0x0;
-      if (pcVar9 != (char *)0x0) goto LAB_143a6f442;
-      local_488 = bdStrlen(pcVar18);
+    if (bVar11) {
+      pcVar8 = pcVar8 + (ulonglong)srcLen + 1;
+      local_478 = pcVar8;
+      pcVar7 = strchr(pcVar8,0x2e);
+      bVar11 = pcVar7 != (char *)0x0;
+      if (pcVar7 == (char *)0x0) goto LAB_143a6f442;
+      srcLen_00 = (int)pcVar7 - (int)pcVar8;
+      pcVar12 = pcVar8 + (ulonglong)srcLen_00 + 1;
+      pcVar8 = strchr(pcVar12,0x2e);
+      bVar11 = pcVar8 == (char *)0x0;
+      if (pcVar8 != (char *)0x0) goto LAB_143a6f442;
+      local_488 = bdStrlen(pcVar12);
     }
     else {
 LAB_143a6f442:
       bdLogMessage(BD_LOG_ERROR,"err/","bdJWS",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                    ,"bdJWS::verifyJWSFormat",0x1df,"bdJWS: Error validating JWS format");
-      if (!bVar17) goto LAB_143a6f4cd;
+      if (!bVar11) goto LAB_143a6f4cd;
     }
     local_4a0[0] = 0x1ff;
-    bVar17 = bdBase64::base64URLPadAndDecode(local_490,bVar15,local_258,local_4a0);
-    if (!bVar17) goto LAB_143a6f4d5;
-    bVar17 = true;
+    bVar11 = bdBase64::base64URLPadAndDecode(local_490,srcLen,local_258,local_4a0);
+    if (!bVar11) goto LAB_143a6f4d5;
+    bVar11 = true;
     if (0x1ff < (ulonglong)local_4a0[0]) {
                     /* WARNING: Subroutine does not return */
       __report_rangecheckfailure();
@@ -532,17 +533,17 @@ LAB_143a6f442:
 LAB_143a6f4cd:
     local_4a0[0] = 0x1ff;
 LAB_143a6f4d5:
-    bVar17 = false;
+    bVar11 = false;
     bdLogMessage(BD_LOG_ERROR,"err/","bdJWS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                  ,"bdJWS::verify",0xdb,"bdJWS: Header does not parse");
   }
   bdJSONDeserializer::bdJSONDeserializer(&local_438);
-  if ((bVar17) && (bVar17 = bdJSONDeserializer::parse(&local_438,(char *)local_258), bVar17)) {
-    bVar17 = true;
+  if ((bVar11) && (bVar11 = bdJSONDeserializer::parse(&local_438,(char *)local_258), bVar11)) {
+    bVar11 = true;
   }
   else {
-    bVar17 = false;
+    bVar11 = false;
     bdLogMessage(BD_LOG_ERROR,"err/","bdJWS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                  ,"bdJWS::verify",0xe7,"JWS Header JSON does not parse");
@@ -563,92 +564,92 @@ LAB_143a6f4d5:
   local_410[0xd] = '\0';
   local_410[0xe] = '\0';
   local_410[0xf] = '\0';
-  if (bVar17) {
+  if (bVar11) {
     local_4a8 = ALGORITHM;
-    pcVar9 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(&local_4a8);
-    bVar17 = bdJSONDeserializer::getString(&local_438,pcVar9,local_410,0x10);
-    if (bVar17) {
-      if (param_6 != 0) {
+    pcVar8 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(&local_4a8);
+    bVar11 = bdJSONDeserializer::getString(&local_438,pcVar8,local_410,0x10);
+    if (bVar11) {
+      if (allowedSigAlgorithmsLen != 0) {
 LAB_143a6f5c0:
-        pcVar9 = bdJOSE::getString<enum_bdJOSE::bdJWSSigAlgorithm>(local_498 + uVar11);
-        lVar4 = -(longlong)pcVar9;
+        pcVar8 = bdJOSE::getString<enum_bdJOSE::bdJWSSigAlgorithm>(local_498 + uVar10);
+        lVar3 = -(longlong)pcVar8;
         do {
-          cVar7 = *pcVar9;
-          cVar2 = pcVar9[(longlong)(local_410 + lVar4)];
-          if (cVar7 != cVar2) break;
-          pcVar9 = pcVar9 + 1;
-        } while (cVar2 != '\0');
-        if (cVar7 != cVar2) goto code_r0x000143a6f5f7;
-        bVar3 = local_498[uVar11];
+          cVar6 = *pcVar8;
+          cVar1 = pcVar8[(longlong)(local_410 + lVar3)];
+          if (cVar6 != cVar1) break;
+          pcVar8 = pcVar8 + 1;
+        } while (cVar1 != '\0');
+        if (cVar6 != cVar1) goto code_r0x000143a6f5f7;
+        bVar2 = local_498[uVar10];
         local_498 = (bdJWSSigAlgorithm *)CONCAT44(local_498._4_4_,0xc);
-        local_4a8 = bVar3;
-        pcVar9 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>
+        local_4a8 = bVar2;
+        pcVar8 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>
                            ((bdJWTRegisteredHeader *)&local_498);
-        bVar17 = bdJSONDeserializer::hasKey(&local_438,pcVar9);
-        if (bVar17) {
+        bVar11 = bdJSONDeserializer::hasKey(&local_438,pcVar8);
+        if (bVar11) {
           bdLogMessage(BD_LOG_ERROR,"err/","bdJWS",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                        ,"bdJWS::verify",0x10e,"bdJWS: \"crit\" header is not supported");
 LAB_143a6f6b9:
-          bVar17 = false;
+          bVar11 = false;
           goto LAB_143a6faad;
         }
         if (((local_470 != (uchar *)0x0) && (*local_468 != 0)) &&
-           (bVar17 = bdBase64::base64URLPadAndDecode(local_478,bVar16,local_470,local_468), !bVar17)
-           ) goto LAB_143a6f6b9;
-        uVar1 = bVar16 + BD_HASH_TIGER192 + bVar15;
-        switch(bVar3) {
+           (bVar11 = bdBase64::base64URLPadAndDecode(local_478,srcLen_00,local_470,local_468),
+           !bVar11)) goto LAB_143a6f6b9;
+        dataSize = srcLen_00 + BD_HASH_TIGER192 + srcLen;
+        switch(bVar2) {
         case ALGORITHM:
         case ENCRYPTION_ALGORITHM:
         case COMPRESSION_ALGORITHM:
-          if (bVar3 == ALGORITHM) {
+          if (bVar2 == ALGORITHM) {
 LAB_143a6f729:
-            bVar17 = true;
+            bVar11 = true;
           }
-          else if (bVar3 == ENCRYPTION_ALGORITHM) {
-            bVar13 = BD_HASH_SHA384;
-            bVar17 = true;
+          else if (bVar2 == ENCRYPTION_ALGORITHM) {
+            algorithm = BD_HASH_SHA384;
+            bVar11 = true;
           }
           else {
-            bVar13 = (bVar3 != COMPRESSION_ALGORITHM) + BD_HASH_SHA512;
-            if (bVar3 == COMPRESSION_ALGORITHM) goto LAB_143a6f729;
-            bVar17 = false;
+            algorithm = (bVar2 != COMPRESSION_ALGORITHM) + BD_HASH_SHA512;
+            if (bVar2 == COMPRESSION_ALGORITHM) goto LAB_143a6f729;
+            bVar11 = false;
           }
-          bdDynamicHMAC::bdDynamicHMAC(&bStack_460,bVar13,local_480,local_4a4);
+          bdDynamicHMAC::bdDynamicHMAC(&bStack_460,algorithm,local_480,local_4a4);
           bdHandleAssert(bStack_460.m_hmac != (bdHMac *)0x0,"(m_hmac != BD_NULL)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                          ,"bdDynamicHMAC::getHMAC",0xb9,"HMac Object is NULL");
-          bVar3 = (bStack_460.m_hmac)->m_digestSize;
-          bVar6 = bVar3;
-          local_4a4 = bVar3;
-          if (bVar17) {
+          bVar2 = (bStack_460.m_hmac)->m_digestSize;
+          bVar5 = bVar2;
+          local_4a4 = bVar2;
+          if (bVar11) {
             bdHandleAssert(true,"(m_hmac != BD_NULL)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                            ,"bdDynamicHMAC::getHMAC",0xb9,"HMac Object is NULL");
-            cVar7 = (**(code **)((bStack_460.m_hmac)->_padding_ + 8))
-                              (bStack_460.m_hmac,local_490,uVar1);
-            if (cVar7 == '\0') goto LAB_143a6f868;
+            cVar6 = (**(code **)((bStack_460.m_hmac)->_padding_ + 8))
+                              (bStack_460.m_hmac,local_490,dataSize);
+            if (cVar6 == '\0') goto LAB_143a6f868;
             bdHandleAssert(bStack_460.m_hmac != (bdHMac *)0x0,"(m_hmac != BD_NULL)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                            ,"bdDynamicHMAC::getHMAC",0xb9,"HMac Object is NULL");
-            cVar7 = (**(code **)((bStack_460.m_hmac)->_padding_ + 0x10))
+            cVar6 = (**(code **)((bStack_460.m_hmac)->_padding_ + 0x10))
                               (bStack_460.m_hmac,auStack_398,&local_4a4);
-            if ((cVar7 == '\0') || (local_4a4 != bVar3)) goto LAB_143a6f868;
-            local_4a8 = bVar3;
-            bVar17 = bdBase64::base64URLPadAndDecode
-                               (pcVar18,(uint)local_488,(uchar *)&bStack_3f8,&local_4a8);
-            bVar6 = local_4a8;
-            if ((!bVar17) ||
-               ((local_4a8 != bVar3 ||
-                (bVar17 = bdCryptoUtils::constTimeCompare
-                                    ((uchar *)&bStack_3f8,auStack_398,(ulonglong)bVar3),
-                bVar6 = local_4a8, !bVar17)))) goto LAB_143a6f868;
-            bVar17 = true;
+            if ((cVar6 == '\0') || (local_4a4 != bVar2)) goto LAB_143a6f868;
+            local_4a8 = bVar2;
+            bVar11 = bdBase64::base64URLPadAndDecode
+                               (pcVar12,(uint)local_488,(uchar *)&bStack_3f8,&local_4a8);
+            bVar5 = local_4a8;
+            if ((!bVar11) ||
+               ((local_4a8 != bVar2 ||
+                (bVar11 = bdCryptoUtils::constTimeCompare
+                                    ((uchar *)&bStack_3f8,auStack_398,(ulonglong)bVar2),
+                bVar5 = local_4a8, !bVar11)))) goto LAB_143a6f868;
+            bVar11 = true;
           }
           else {
 LAB_143a6f868:
-            local_4a8 = bVar6;
-            bVar17 = false;
+            local_4a8 = bVar5;
+            bVar11 = false;
           }
           bdDynamicHMAC::~bdDynamicHMAC(&bStack_460);
           goto LAB_143a6f965;
@@ -659,51 +660,52 @@ LAB_143a6f868:
         case TYPE:
         case CONTENT_TYPE:
           local_498 = (bdJWSSigAlgorithm *)CONCAT44(local_498._4_4_,0x100);
-          bVar17 = bdBase64::base64URLPadAndDecode
-                             (pcVar18,(uint)local_488,auStack_358,(uint *)&local_498);
+          bVar11 = bdBase64::base64URLPadAndDecode
+                             (pcVar12,(uint)local_488,auStack_358,(uint *)&local_498);
           bdRSAKey::bdRSAKey(&bStack_3f8);
           if (local_4a4 == ALGORITHM) {
-            if (bVar17) {
-              bVar17 = bdRSAKey::import(&bStack_3f8,(char *)local_480);
+            if (bVar11) {
+              bVar11 = bdRSAKey::import(&bStack_3f8,(char *)local_480);
               goto LAB_143a6f8db;
             }
 LAB_143a6f8e3:
-            bVar17 = false;
+            bVar11 = false;
           }
           else {
-            if (!bVar17) goto LAB_143a6f8e3;
-            bVar17 = bdRSAKey::importKey(&bStack_3f8,local_480,local_4a4);
+            if (!bVar11) goto LAB_143a6f8e3;
+            bVar11 = bdRSAKey::importKey(&bStack_3f8,local_480,local_4a4);
 LAB_143a6f8db:
-            if (bVar17 == false) goto LAB_143a6f8e3;
-            bVar17 = true;
+            if (bVar11 == false) goto LAB_143a6f8e3;
+            bVar11 = true;
           }
-          bVar14 = BD_RSA_PKCS_1_v1_5;
-          if (2 < bVar3 - JWK_SET_URL) {
-            bVar14 = BD_RSA_PKCS_1_PSS;
+          padding = BD_RSA_PKCS_1_v1_5;
+          if (2 < bVar2 - JWK_SET_URL) {
+            padding = BD_RSA_PKCS_1_PSS;
           }
-          if ((bVar3 != JWK_SET_URL) &&
-             (bVar12 = BD_HASH_SHA256, bVar3 != X509_CERT_SHA256_THUMBPRINT)) {
-            if ((bVar3 == JSON_WEB_KEY) || (bVar3 == TYPE)) {
-              bVar12 = BD_HASH_SHA384;
+          if ((bVar2 != JWK_SET_URL) &&
+             (hashAlgorithm = BD_HASH_SHA256, bVar2 != X509_CERT_SHA256_THUMBPRINT)) {
+            if ((bVar2 == JSON_WEB_KEY) || (bVar2 == TYPE)) {
+              hashAlgorithm = BD_HASH_SHA384;
             }
-            else if ((bVar3 == KEY_ID) || (bVar3 == CONTENT_TYPE)) {
-              bVar12 = BD_HASH_SHA512;
+            else if ((bVar2 == KEY_ID) || (bVar2 == CONTENT_TYPE)) {
+              hashAlgorithm = BD_HASH_SHA512;
             }
             else {
-              bVar12 = BD_MAX_HASH_ALGORITHMS;
+              hashAlgorithm = BD_MAX_HASH_ALGORITHMS;
             }
           }
-          if (((bVar17) && (bVar12 != BD_MAX_HASH_ALGORITHMS)) &&
-             (bVar17 = bdRSAKey::verifySignature
-                                 (&bStack_3f8,auStack_358,local_490,uVar1,bVar12,bVar14), bVar17)) {
-            bVar17 = true;
+          if (((bVar11) && (hashAlgorithm != BD_MAX_HASH_ALGORITHMS)) &&
+             (bVar11 = bdRSAKey::verifySignature
+                                 (&bStack_3f8,auStack_358,local_490,dataSize,hashAlgorithm,padding),
+             bVar11)) {
+            bVar11 = true;
           }
           else {
-            bVar17 = false;
+            bVar11 = false;
           }
           bdRSAKey::~bdRSAKey(&bStack_3f8);
 LAB_143a6f965:
-          if (bVar17 != false) goto LAB_143a6faed;
+          if (bVar11 != false) goto LAB_143a6faed;
           break;
         default:
           bdJOSE::getString<enum_bdJOSE::bdJWSSigAlgorithm>(&local_4a8);
@@ -714,25 +716,25 @@ LAB_143a6f965:
           bdLogMessage(BD_LOG_ERROR,"err/","BD_ASSERT",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                        ,"bdJWS::verify",0x168,"bdJWS: Unsupported Signature Algorithm [%s]");
-          bVar17 = false;
+          bVar11 = false;
           break;
         case CRIT:
-          if (((uint)local_488 == 0) && (*pcVar18 == '\0')) {
-            bVar17 = true;
+          if (((uint)local_488 == 0) && (*pcVar12 == '\0')) {
+            bVar11 = true;
             goto LAB_143a6faed;
           }
-          bVar17 = false;
+          bVar11 = false;
           bdLogMessage(BD_LOG_ERROR,"err/","bdJWS",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                        ,"bdJWS::verify",0x164,
                        "bdJWS: Error JWS Signature present when \"alg\" is \"none\"");
         }
-        pcVar18 = "bdJWS: JWS signature did NOT verify";
-        uVar10 = 0x16f;
+        pcVar12 = "bdJWS: JWS signature did NOT verify";
+        uVar9 = 0x16f;
         goto LAB_143a6fa8e;
       }
 LAB_143a6f5fd:
-      bVar17 = false;
+      bVar11 = false;
       bdLogMessage(BD_LOG_ERROR,"err/","bdJWS",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                    ,"bdJWS::verify",0x101,"bdJWS: Signature Algorithm [%d] does not match expected")
@@ -740,95 +742,95 @@ LAB_143a6f5fd:
       goto LAB_143a6faad;
     }
   }
-  bVar17 = false;
-  pcVar18 = "bdJWS: Mandatory \"alg\" header not found";
-  uVar10 = 0x106;
+  bVar11 = false;
+  pcVar12 = "bdJWS: Mandatory \"alg\" header not found";
+  uVar9 = 0x106;
 LAB_143a6fa8e:
   bdLogMessage(BD_LOG_ERROR,"err/","bdJWS",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
-               ,"bdJWS::verify",uVar10,pcVar18);
+               ,"bdJWS::verify",uVar9,pcVar12);
 LAB_143a6faad:
   bdLogMessage(BD_LOG_ERROR,"err/","bdJWS",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                ,"bdJWS::verify",0x176,"bdJWS: Failed to verify and decode JWS");
 LAB_143a6faed:
   bdJSONDeserializer::~bdJSONDeserializer(&local_438);
-  return bVar17;
+  return bVar11;
 code_r0x000143a6f5f7:
-  uVar10 = (int)uVar11 + 1;
-  uVar11 = (ulonglong)uVar10;
-  if (param_6 <= uVar10) goto LAB_143a6f5fd;
+  uVar9 = (int)uVar10 + 1;
+  uVar10 = (ulonglong)uVar9;
+  if (allowedSigAlgorithmsLen <= uVar9) goto LAB_143a6f5fd;
   goto LAB_143a6f5c0;
 }
 
 
 // 143A6F010  getHashAlgorithm  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdutility/bdjose/bdjws.cpp:381)
 
-bdHashAlgorithms __cdecl bdJWS::getHashAlgorithm(bdJWSSigAlgorithm param_1)
+bdHashAlgorithms __cdecl bdJWS::getHashAlgorithm(bdJWSSigAlgorithm sigAlgorithm)
 
 {
-  if (param_1 == HS256) {
+  if (sigAlgorithm == HS256) {
     return BD_HASH_SHA256;
   }
-  if (param_1 == HS384) {
+  if (sigAlgorithm == HS384) {
     return BD_HASH_SHA384;
   }
-  return (param_1 != HS512) + BD_HASH_SHA512;
+  return (sigAlgorithm != HS512) + BD_HASH_SHA512;
 }
 
 
 // 143A6F040  setRegisteredHeader  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdutility/bdjose/bdjws.cpp:390)
 
-bool __thiscall bdJWS::setRegisteredHeader(bdJWS *this,bdJWTRegisteredHeader param_1,char *param_2)
+bool __thiscall bdJWS::setRegisteredHeader(bdJWS *this,bdJWTRegisteredHeader claim,char *value)
 
 {
   bool bVar1;
   bdJWTRegisteredHeader local_res10 [2];
   
-  local_res10[0] = param_1;
-  bdHandleAssert(param_1 < JWTRegisteredHeader_MAX,"bdJOSE::isValid(claim)",
+  local_res10[0] = claim;
+  bdHandleAssert(claim < JWTRegisteredHeader_MAX,"bdJOSE::isValid(claim)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                  ,"bdJWS::setRegisteredHeader",0x187,"bdJWS: Invalid bdJWTRegisteredHeader [%d]");
-  bdHandleAssert(param_2 != (char *)0x0,"(value != BD_NULL)",
+  bdHandleAssert(value != (char *)0x0,"(value != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                  ,"bdJWS::setRegisteredHeader",0x188,
                  "bdJWS: Cannot set a NULL bdJWTRegisteredHeader");
-  if ((param_1 < JWTRegisteredHeader_MAX) && (param_2 != (char *)0x0)) {
+  if ((claim < JWTRegisteredHeader_MAX) && (value != (char *)0x0)) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  switch(param_1) {
+  switch(claim) {
   case JWK_SET_URL:
-    (this->m_jwsHeaders).m_jwkSetURL = param_2;
+    (this->m_jwsHeaders).m_jwkSetURL = value;
     break;
   case JSON_WEB_KEY:
-    (this->m_jwsHeaders).m_jsonWebKey = param_2;
+    (this->m_jwsHeaders).m_jsonWebKey = value;
     break;
   case KEY_ID:
-    (this->m_jwsHeaders).m_keyId = param_2;
+    (this->m_jwsHeaders).m_keyId = value;
     break;
   case X509_URL:
-    (this->m_jwsHeaders).m_x509URL = param_2;
+    (this->m_jwsHeaders).m_x509URL = value;
     break;
   case X509_CERT_CHAIN:
-    (this->m_jwsHeaders).m_x509CertificateChain = param_2;
+    (this->m_jwsHeaders).m_x509CertificateChain = value;
     break;
   case X509_CERT_SHA1_THUMBPRINT:
-    (this->m_jwsHeaders).m_x509Sha1Thumbprint = param_2;
+    (this->m_jwsHeaders).m_x509Sha1Thumbprint = value;
     break;
   case X509_CERT_SHA256_THUMBPRINT:
-    (this->m_jwsHeaders).m_x509Sha256Thumbprint = param_2;
+    (this->m_jwsHeaders).m_x509Sha256Thumbprint = value;
     break;
   case TYPE:
-    (this->m_jwsHeaders).m_type = param_2;
+    (this->m_jwsHeaders).m_type = value;
     break;
   case CONTENT_TYPE:
-    (this->m_jwsHeaders).m_contentType = param_2;
+    (this->m_jwsHeaders).m_contentType = value;
     break;
   case CRIT:
-    (this->m_jwsHeaders).m_crit = param_2;
+    (this->m_jwsHeaders).m_crit = value;
     break;
   default:
     goto switchD_143a6f101_default;
@@ -855,45 +857,45 @@ switchD_143a6f101_default:
 
 bool __cdecl
 bdJWS::verifyJWSFormat
-          (char *param_1,char **param_2,uint *param_3,char **param_4,uint *param_5,char **param_6,
-          uint *param_7)
+          (char *jwsData,char **jwsHeaderB64,uint *jwsHeaderB64Len,char **jwsPayloadB64,
+          uint *jwsPayloadB64Len,char **jwsSignatureB64,uint *jwsSignatureB64Len)
 
 {
   uint uVar1;
   char *pcVar2;
   ulong64 uVar3;
+  bool expr;
   bool bVar4;
-  bool bVar5;
   
-  bVar4 = param_1 != (char *)0x0;
-  bdHandleAssert(bVar4,"(jwsData != BD_NULL)",
+  expr = jwsData != (char *)0x0;
+  bdHandleAssert(expr,"(jwsData != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                  ,"bdJWS::verifyJWSFormat",0x1aa,"bdJWS: Cannot verify a NULL jwsData buffer");
-  if (param_1 != (char *)0x0) {
-    *param_2 = param_1;
-    pcVar2 = strchr(param_1,0x2e);
-    bVar4 = pcVar2 != (char *)0x0;
+  if (jwsData != (char *)0x0) {
+    *jwsHeaderB64 = jwsData;
+    pcVar2 = strchr(jwsData,0x2e);
+    expr = pcVar2 != (char *)0x0;
     if (pcVar2 != (char *)0x0) {
-      *param_3 = (int)pcVar2 - *(int *)param_2;
+      *jwsHeaderB64Len = (int)pcVar2 - *(int *)jwsHeaderB64;
     }
   }
-  bVar5 = false;
-  if (bVar4) {
-    uVar1 = *param_3;
-    pcVar2 = *param_2;
-    *param_4 = pcVar2 + (ulonglong)uVar1 + 1;
+  bVar4 = false;
+  if (expr) {
+    uVar1 = *jwsHeaderB64Len;
+    pcVar2 = *jwsHeaderB64;
+    *jwsPayloadB64 = pcVar2 + (ulonglong)uVar1 + 1;
     pcVar2 = strchr(pcVar2 + (ulonglong)uVar1 + 1,0x2e);
-    bVar5 = pcVar2 != (char *)0x0;
+    bVar4 = pcVar2 != (char *)0x0;
     if (pcVar2 != (char *)0x0) {
-      *param_5 = (int)pcVar2 - *(int *)param_4;
-      uVar1 = *param_5;
-      pcVar2 = *param_4;
-      *param_6 = pcVar2 + (ulonglong)uVar1 + 1;
+      *jwsPayloadB64Len = (int)pcVar2 - *(int *)jwsPayloadB64;
+      uVar1 = *jwsPayloadB64Len;
+      pcVar2 = *jwsPayloadB64;
+      *jwsSignatureB64 = pcVar2 + (ulonglong)uVar1 + 1;
       pcVar2 = strchr(pcVar2 + (ulonglong)uVar1 + 1,0x2e);
-      bVar5 = pcVar2 == (char *)0x0;
+      bVar4 = pcVar2 == (char *)0x0;
       if (pcVar2 == (char *)0x0) {
-        uVar3 = bdStrlen(*param_6);
-        *param_7 = (uint)uVar3;
+        uVar3 = bdStrlen(*jwsSignatureB64);
+        *jwsSignatureB64Len = (uint)uVar3;
         return true;
       }
     }
@@ -901,7 +903,7 @@ bdJWS::verifyJWSFormat
   bdLogMessage(BD_LOG_ERROR,"err/","bdJWS",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                ,"bdJWS::verifyJWSFormat",0x1df,"bdJWS: Error validating JWS format");
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -911,14 +913,15 @@ bdJWS::verifyJWSFormat
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdJWS::encodeHeader(bdJWS *this,char *param_1,uint *param_2,bdJWSSigAlgorithm param_3)
+bdJWS::encodeHeader(bdJWS *this,char *jwsHeaderB64,uint *jwsHeaderB64Len,
+                   bdJWSSigAlgorithm sigAlgorithm)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcLen;
+  char *pcVar2;
   char *pcVar3;
-  char *pcVar4;
-  void *pvVar5;
+  void *pvVar4;
   undefined1 auStackY_3b8 [32];
   bdJWTRegisteredHeader local_378 [2];
   undefined8 local_370;
@@ -928,86 +931,86 @@ bdJWS::encodeHeader(bdJWS *this,char *param_1,uint *param_2,bdJWSSigAlgorithm pa
   
   local_370 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_3b8;
-  local_378[0] = param_3;
-  bdHandleAssert(param_1 != (char *)0x0,"(jwsHeaderB64 != BD_NULL)",
+  local_378[0] = sigAlgorithm;
+  bdHandleAssert(jwsHeaderB64 != (char *)0x0,"(jwsHeaderB64 != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjws.cpp"
                  ,"bdJWS::encodeHeader",0x1e9,"bdJWS: Cannot encode to a NULL jwsHeaderB64 buffer");
   bdJSONSerializer::bdJSONSerializer(&local_368,(char *)local_248,0x200);
-  if (param_1 == (char *)0x0) {
+  if (jwsHeaderB64 == (char *)0x0) {
 LAB_143a6ebb4:
-    pcVar3 = (this->m_jwsHeaders).m_x509Sha1Thumbprint;
-    if (pcVar3 == (char *)0x0) goto LAB_143a6ebe3;
+    pcVar2 = (this->m_jwsHeaders).m_x509Sha1Thumbprint;
+    if (pcVar2 == (char *)0x0) goto LAB_143a6ebe3;
     local_378[0] = X509_CERT_SHA1_THUMBPRINT;
-    pcVar4 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
-    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar4,pcVar3);
+    pcVar3 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
+    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar3,pcVar2);
     if (bVar1) goto LAB_143a6ebe3;
 LAB_143a6ec12:
-    pcVar3 = (this->m_jwsHeaders).m_x509CertificateChain;
-    if (pcVar3 == (char *)0x0) goto LAB_143a6ec41;
+    pcVar2 = (this->m_jwsHeaders).m_x509CertificateChain;
+    if (pcVar2 == (char *)0x0) goto LAB_143a6ec41;
     local_378[0] = X509_CERT_CHAIN;
-    pcVar4 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
-    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar4,pcVar3);
+    pcVar3 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
+    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar3,pcVar2);
     if (bVar1) goto LAB_143a6ec41;
 LAB_143a6ec70:
-    pcVar3 = (this->m_jwsHeaders).m_keyId;
-    if (pcVar3 == (char *)0x0) goto LAB_143a6ec9f;
+    pcVar2 = (this->m_jwsHeaders).m_keyId;
+    if (pcVar2 == (char *)0x0) goto LAB_143a6ec9f;
     local_378[0] = KEY_ID;
-    pcVar4 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
-    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar4,pcVar3);
+    pcVar3 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
+    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar3,pcVar2);
     if (bVar1) goto LAB_143a6ec9f;
 LAB_143a6ecce:
-    pcVar3 = (this->m_jwsHeaders).m_jsonWebKey;
-    if (pcVar3 == (char *)0x0) goto LAB_143a6ecfd;
+    pcVar2 = (this->m_jwsHeaders).m_jsonWebKey;
+    if (pcVar2 == (char *)0x0) goto LAB_143a6ecfd;
     local_378[0] = JSON_WEB_KEY;
-    pcVar4 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
-    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar4,pcVar3);
+    pcVar3 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
+    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar3,pcVar2);
     if (bVar1) goto LAB_143a6ecfd;
   }
   else {
     bVar1 = bdJSONSerializer::writeBeginObject(&local_368);
     if (!bVar1) goto LAB_143a6ebb4;
-    pcVar3 = bdJOSE::getString<enum_bdJOSE::bdJWSSigAlgorithm>(local_378);
+    pcVar2 = bdJOSE::getString<enum_bdJOSE::bdJWSSigAlgorithm>(local_378);
     local_378[0] = ALGORITHM;
-    pcVar4 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
-    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar4,pcVar3);
-    if ((!bVar1) || (pcVar3 = (this->m_jwsHeaders).m_type, pcVar3 == (char *)0x0))
+    pcVar3 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
+    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar3,pcVar2);
+    if ((!bVar1) || (pcVar2 = (this->m_jwsHeaders).m_type, pcVar2 == (char *)0x0))
     goto LAB_143a6ebb4;
     local_378[0] = TYPE;
-    pcVar4 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
-    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar4,pcVar3);
+    pcVar3 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
+    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar3,pcVar2);
     if (bVar1) goto LAB_143a6ebb4;
 LAB_143a6ebe3:
-    pcVar3 = (this->m_jwsHeaders).m_x509Sha256Thumbprint;
-    if (pcVar3 == (char *)0x0) goto LAB_143a6ec12;
+    pcVar2 = (this->m_jwsHeaders).m_x509Sha256Thumbprint;
+    if (pcVar2 == (char *)0x0) goto LAB_143a6ec12;
     local_378[0] = X509_CERT_SHA256_THUMBPRINT;
-    pcVar4 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
-    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar4,pcVar3);
+    pcVar3 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
+    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar3,pcVar2);
     if (bVar1) goto LAB_143a6ec12;
 LAB_143a6ec41:
-    pcVar3 = (this->m_jwsHeaders).m_x509URL;
-    if (pcVar3 == (char *)0x0) goto LAB_143a6ec70;
+    pcVar2 = (this->m_jwsHeaders).m_x509URL;
+    if (pcVar2 == (char *)0x0) goto LAB_143a6ec70;
     local_378[0] = X509_URL;
-    pcVar4 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
-    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar4,pcVar3);
+    pcVar3 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
+    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar3,pcVar2);
     if (bVar1) goto LAB_143a6ec70;
 LAB_143a6ec9f:
-    pcVar3 = (this->m_jwsHeaders).m_jwkSetURL;
-    if (pcVar3 == (char *)0x0) goto LAB_143a6ecce;
+    pcVar2 = (this->m_jwsHeaders).m_jwkSetURL;
+    if (pcVar2 == (char *)0x0) goto LAB_143a6ecce;
     local_378[0] = JWK_SET_URL;
-    pcVar4 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
-    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar4,pcVar3);
+    pcVar3 = bdJOSE::getString<enum_bdJOSE::bdJWTRegisteredHeader>(local_378);
+    bVar1 = bdJSONSerializer::writeString(&local_368,pcVar3,pcVar2);
     if (bVar1) goto LAB_143a6ecce;
 LAB_143a6ecfd:
     bVar1 = bdJSONSerializer::writeEndObject(&local_368);
     if (bVar1) {
-      pvVar5 = memchr(local_248,0,0x200);
-      if (pvVar5 == (void *)0x0) {
-        uVar2 = 0x200;
+      pvVar4 = memchr(local_248,0,0x200);
+      if (pvVar4 == (void *)0x0) {
+        srcLen = 0x200;
       }
       else {
-        uVar2 = (int)pvVar5 - (int)local_248;
+        srcLen = (int)pvVar4 - (int)local_248;
       }
-      bVar1 = bdBase64::base64URLEncodeAndStrip(local_248,uVar2,param_1,param_2);
+      bVar1 = bdBase64::base64URLEncodeAndStrip(local_248,srcLen,jwsHeaderB64,jwsHeaderB64Len);
       if (bVar1) {
         bVar1 = true;
         goto LAB_143a6eda8;
@@ -1033,11 +1036,11 @@ LAB_143a6eda8:
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJWS::encodePayload(bdJWS *this,char *param_1,uint *param_2)
+bool __thiscall bdJWS::encodePayload(bdJWS *this,char *jwsPayloadB64,uint *jwsPayloadB64Len)
 
 {
   bool bVar1;
-  uchar *puVar2;
+  uchar *src;
   undefined1 auStackY_1068 [32];
   uint local_1028 [4];
   uchar local_1018 [4096];
@@ -1048,18 +1051,18 @@ bool __thiscall bdJWS::encodePayload(bdJWS *this,char *param_1,uint *param_2)
   local_18 = __security_cookie ^ (ulonglong)auStackY_1068;
   local_1028[0] = 0;
   if (this->m_jwtPayload == (bdJWT *)0x0) {
-    puVar2 = (uchar *)"";
+    src = (uchar *)"";
     if ((this->m_payload != (uchar *)0x0) && (this->m_payloadLength != 0)) {
-      puVar2 = this->m_payload;
+      src = this->m_payload;
       local_1028[0] = this->m_payloadLength;
     }
   }
   else {
     bVar1 = bdJWT::encode(this->m_jwtPayload,(char *)local_1018,0x1000,local_1028);
     if (!bVar1) goto LAB_143a6ef39;
-    puVar2 = local_1018;
+    src = local_1018;
   }
-  bVar1 = bdBase64::base64URLEncodeAndStrip(puVar2,local_1028[0],param_1,param_2);
+  bVar1 = bdBase64::base64URLEncodeAndStrip(src,local_1028[0],jwsPayloadB64,jwsPayloadB64Len);
   if (bVar1) {
     return true;
   }

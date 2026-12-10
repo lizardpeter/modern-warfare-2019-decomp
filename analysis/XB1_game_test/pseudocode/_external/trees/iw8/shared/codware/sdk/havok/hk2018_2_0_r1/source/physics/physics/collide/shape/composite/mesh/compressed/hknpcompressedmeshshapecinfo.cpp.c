@@ -61,16 +61,16 @@ hknpDefaultCompressedMeshShapeCinfo::getNumTriangles(hknpDefaultCompressedMeshSh
 
 void __thiscall
 hknpDefaultCompressedMeshShapeCinfo::getVertex
-          (hknpDefaultCompressedMeshShapeCinfo *this,int param_1,hkVector4f *param_2)
+          (hknpDefaultCompressedMeshShapeCinfo *this,int vi,hkVector4f *vertexOut)
 
 {
   ulong64 *puVar1;
   ulong64 uVar2;
   
-  puVar1 = (ulong64 *)(*(longlong *)&this->m_geometry->m_vertices + (longlong)param_1 * 0x10);
+  puVar1 = (ulong64 *)(*(longlong *)&this->m_geometry->m_vertices + (longlong)vi * 0x10);
   uVar2 = puVar1[1];
-  (param_2->m_quad).m128_u64[0] = *puVar1;
-  (param_2->m_quad).m128_u64[1] = uVar2;
+  (vertexOut->m_quad).m128_u64[0] = *puVar1;
+  (vertexOut->m_quad).m128_u64[1] = uVar2;
   return;
 }
 
@@ -79,15 +79,15 @@ hknpDefaultCompressedMeshShapeCinfo::getVertex
 
 void __thiscall
 hknpDefaultCompressedMeshShapeCinfo::getIndices
-          (hknpDefaultCompressedMeshShapeCinfo *this,int param_1,int *param_2)
+          (hknpDefaultCompressedMeshShapeCinfo *this,int ti,int *indices)
 
 {
   int *piVar1;
   
-  piVar1 = (int *)((longlong)param_1 * 0x10 + *(longlong *)&this->m_geometry->m_triangles);
-  *param_2 = *piVar1;
-  param_2[1] = piVar1[1];
-  param_2[2] = piVar1[2];
+  piVar1 = (int *)((longlong)ti * 0x10 + *(longlong *)&this->m_geometry->m_triangles);
+  *indices = *piVar1;
+  indices[1] = piVar1[1];
+  indices[2] = piVar1[2];
   return;
 }
 
@@ -96,12 +96,12 @@ hknpDefaultCompressedMeshShapeCinfo::getIndices
 
 ushort __thiscall
 hknpDefaultCompressedMeshShapeCinfo::getTriangleShapeTag
-          (hknpDefaultCompressedMeshShapeCinfo *this,int param_1)
+          (hknpDefaultCompressedMeshShapeCinfo *this,int triangleIndex)
 
 {
   if (this->m_useTriangleMaterialAsShapeTag != false) {
-    return *(ushort *)(*(longlong *)&this->m_geometry->m_triangles + 0xc + (longlong)param_1 * 0x10)
-    ;
+    return *(ushort *)
+            (*(longlong *)&this->m_geometry->m_triangles + 0xc + (longlong)triangleIndex * 0x10);
   }
   return 0xffff;
 }
@@ -121,10 +121,10 @@ hknpDefaultCompressedMeshShapeCinfo::getNumConvexShapes(hknpDefaultCompressedMes
 
 hknpShapeInstance * __thiscall
 hknpDefaultCompressedMeshShapeCinfo::getConvexShape
-          (hknpDefaultCompressedMeshShapeCinfo *this,int param_1)
+          (hknpDefaultCompressedMeshShapeCinfo *this,int convexIndex)
 
 {
-  return this->m_convexShapes + param_1;
+  return this->m_convexShapes + convexIndex;
 }
 
 
@@ -132,9 +132,9 @@ hknpDefaultCompressedMeshShapeCinfo::getConvexShape
 
 ushort __thiscall
 hknpDefaultCompressedMeshShapeCinfo::getConvexShapeTag
-          (hknpDefaultCompressedMeshShapeCinfo *this,int param_1)
+          (hknpDefaultCompressedMeshShapeCinfo *this,int convexIndex)
 
 {
-  return this->m_convexShapes[param_1].m_shapeTag;
+  return this->m_convexShapes[convexIndex].m_shapeTag;
 }
 

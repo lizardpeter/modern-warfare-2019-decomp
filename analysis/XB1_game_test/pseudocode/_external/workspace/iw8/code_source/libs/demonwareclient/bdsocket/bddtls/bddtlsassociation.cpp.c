@@ -37,9 +37,10 @@ uchar (*) [32] __thiscall bdDTLSRandom::getData(bdDTLSRandom *this)
 
 bdDTLSAssociation * __thiscall
 bdDTLSAssociation::bdDTLSAssociation
-          (bdDTLSAssociation *this,bdRoutingLayer *param_1,bdSecurityKeyMap *param_2,
-          bdECCKey *param_3,bdAddr *param_4,bdReference<bdAddrHandle> param_5,
-          bdReference<bdCommonAddr> param_6,bdAddressMap *param_7,float param_8,ushort param_9)
+          (bdDTLSAssociation *this,bdRoutingLayer *routingLayer,bdSecurityKeyMap *keyMap,
+          bdECCKey *ECCkey,bdAddr *addr,bdReference<bdAddrHandle> addrHandle,
+          bdReference<bdCommonAddr> localCommonAddr,bdAddressMap *addrMap,float receiveTimeout,
+          ushort cypherSuite)
 
 {
   int *piVar1;
@@ -47,30 +48,30 @@ bdDTLSAssociation::bdDTLSAssociation
   bdAddrHandle *pbVar3;
   bdCommonAddr *pbVar4;
   undefined8 *puVar5;
-  ushort uVar6;
-  bdCypherAlgorithms bVar7;
-  bdHashAlgorithms bVar8;
+  ushort suite;
+  bdCypherAlgorithms bVar6;
+  bdHashAlgorithms bVar7;
   bdTrulyRandomImpl *this_00;
   
-  uVar6 = param_9;
+  suite = cypherSuite;
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_routingLayer = param_1;
-  this->m_keyMap = param_2;
-  this->m_ECCKey = param_3;
-  this->m_cypherSuite = param_9;
-  bVar7 = bdCypherSuites::getCypherFromSuite(param_9);
-  this->m_cypherAlgorithm = bVar7;
-  bVar7 = bdCypherSuites::getCypherFromSuite(uVar6);
-  bdDynamicCypher::bdDynamicCypher(&this->m_sendingCypher,bVar7);
-  bVar7 = bdCypherSuites::getCypherFromSuite(uVar6);
-  bdDynamicCypher::bdDynamicCypher(&this->m_receivingCypher,bVar7);
-  bVar8 = bdCypherSuites::getHashFromSuite(uVar6);
-  this->m_hashAlgorithm = bVar8;
-  bVar8 = bdCypherSuites::getHashFromSuite(uVar6);
-  bdDynamicHash::bdDynamicHash(&this->m_hash,bVar8);
-  bdAddr::bdAddr(&this->m_addr,param_4);
-  pbVar3 = (bdAddrHandle *)(param_5.m_ptr)->_padding_;
+  this->m_routingLayer = routingLayer;
+  this->m_keyMap = keyMap;
+  this->m_ECCKey = ECCkey;
+  this->m_cypherSuite = cypherSuite;
+  bVar6 = bdCypherSuites::getCypherFromSuite(cypherSuite);
+  this->m_cypherAlgorithm = bVar6;
+  bVar6 = bdCypherSuites::getCypherFromSuite(suite);
+  bdDynamicCypher::bdDynamicCypher(&this->m_sendingCypher,bVar6);
+  bVar6 = bdCypherSuites::getCypherFromSuite(suite);
+  bdDynamicCypher::bdDynamicCypher(&this->m_receivingCypher,bVar6);
+  bVar7 = bdCypherSuites::getHashFromSuite(suite);
+  this->m_hashAlgorithm = bVar7;
+  bVar7 = bdCypherSuites::getHashFromSuite(suite);
+  bdDynamicHash::bdDynamicHash(&this->m_hash,bVar7);
+  bdAddr::bdAddr(&this->m_addr,addr);
+  pbVar3 = (bdAddrHandle *)(addrHandle.m_ptr)->_padding_;
   (this->m_addrHandle).m_ptr = pbVar3;
   if (pbVar3 != (bdAddrHandle *)0x0) {
     LOCK();
@@ -150,20 +151,20 @@ bdDTLSAssociation::bdDTLSAssociation
   (this->m_peerRandom).m_dtlsRandom[0x1e] = '\0';
   (this->m_peerRandom).m_dtlsRandom[0x1f] = '\0';
   bdSequenceNumber::bdSequenceNumber(&this->m_seqNum,-1);
-  bdSequenceNumber::bdSequenceNumber((bdSequenceNumber *)&param_9,-1);
+  bdSequenceNumber::bdSequenceNumber((bdSequenceNumber *)&cypherSuite,-1);
   bdSequenceNumberStore::bdSequenceNumberStore
-            (&this->m_incomingSeqNums,(bdSequenceNumber *)&param_9);
+            (&this->m_incomingSeqNums,(bdSequenceNumber *)&cypherSuite);
   bdDTLSInitAck::bdDTLSInitAck(&this->m_initAck);
   bdSecurityID::bdSecurityID(&this->m_localId);
-  pbVar4 = (bdCommonAddr *)(param_6.m_ptr)->_padding_;
+  pbVar4 = (bdCommonAddr *)(localCommonAddr.m_ptr)->_padding_;
   (this->m_localCommonAddr).m_ptr = pbVar4;
   if (pbVar4 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
     UNLOCK();
   }
-  this->m_addrMap = param_7;
-  this->m_receiveTimeout = param_8;
+  this->m_addrMap = addrMap;
+  this->m_receiveTimeout = receiveTimeout;
   bdDTLSAssociationTelemetry::bdDTLSAssociationTelemetry(&this->m_telemetry);
   bdMutex::bdMutex(&this->m_mutex);
   reset(this);
@@ -172,32 +173,32 @@ bdDTLSAssociation::bdDTLSAssociation
     bdTrulyRandomImpl::getRandomUByte8(this_00,m_cookieKey.m_nonce,0x10);
     m_cookieKey.m_initialised = true;
   }
-  if ((param_5.m_ptr)->_padding_ != 0) {
+  if ((addrHandle.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_5.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((addrHandle.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_5.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(addrHandle.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_5.m_ptr)->_padding_ = 0;
+      (addrHandle.m_ptr)->_padding_ = 0;
     }
   }
-  if ((param_6.m_ptr)->_padding_ != 0) {
+  if ((localCommonAddr.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_6.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((localCommonAddr.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_6.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(localCommonAddr.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_6.m_ptr)->_padding_ = 0;
+      (localCommonAddr.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -382,12 +383,12 @@ bdDTLSAssociation::getTelemetry
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-bdDTLSAssociation::sendTo(bdDTLSAssociation *this,bdAddr *param_1,void *param_2,uint param_3)
+bdDTLSAssociation::sendTo(bdDTLSAssociation *this,bdAddr *addr,void *data,uint length)
 
 {
   bdDTLSStatus bVar1;
-  uint uVar2;
-  bdDTLSAssociationState bVar3;
+  uint length_00;
+  bdDTLSAssociationState state;
   undefined1 auStackY_588 [32];
   undefined1 local_548 [1296];
   ulonglong local_38;
@@ -401,26 +402,26 @@ bdDTLSAssociation::sendTo(bdDTLSAssociation *this,bdAddr *param_1,void *param_2,
                    ,"bdDTLSAssociation::sendTo",0x90,"Not connected. Cannot send.");
     }
     else if (bVar1 == BD_DTLS_ESTABLISHED) {
-      if (param_3 < 0x4f7) {
-        uVar2 = prepareData(this,param_2,param_3,local_548,0x508);
-        if ((int)uVar2 < 0) {
+      if (length < 0x4f7) {
+        length_00 = prepareData(this,data,length,local_548,0x508);
+        if ((int)length_00 < 0) {
           bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                        ,"bdDTLSAssociation::sendData",0x4cf,
                        "Send DTLS Data: Packet creation failed.");
-          bVar3 = BD_SEND_DATA_FAIL_CREATION;
+          state = BD_SEND_DATA_FAIL_CREATION;
         }
         else {
-          uVar2 = bdRoutingLayer::sendTo(this->m_routingLayer,param_1,local_548,uVar2);
-          bVar3 = BD_SEND_DATA_OK;
+          length_00 = bdRoutingLayer::sendTo(this->m_routingLayer,addr,local_548,length_00);
+          state = BD_SEND_DATA_OK;
         }
       }
       else {
-        uVar2 = 0xfffffffa;
-        bVar3 = BD_SEND_DATA_FAIL_SIZE;
+        length_00 = 0xfffffffa;
+        state = BD_SEND_DATA_FAIL_SIZE;
       }
-      bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar3);
-      return uVar2;
+      bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
+      return length_00;
     }
   }
   return -1;
@@ -446,8 +447,8 @@ bdHash * __thiscall bdDynamicHash::getHash(bdDynamicHash *this)
 
 int __thiscall
 bdDTLSAssociation::receiveFrom
-          (bdDTLSAssociation *this,bdAddr *param_1,void *param_2,uint param_3,
-          bdReference<bdAddrHandle> *param_4,void *param_5,uint param_6)
+          (bdDTLSAssociation *this,bdAddr *addr,void *data,uint size,
+          bdReference<bdAddrHandle> *addrHandle,void *buffer,uint bufferSize)
 
 {
   bdMutex *this_00;
@@ -469,11 +470,11 @@ bdDTLSAssociation::receiveFrom
   
   local_d8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_148;
-  local_f8 = param_5;
+  local_f8 = buffer;
   iVar5 = -2;
   iVar3 = -2;
   bdDTLSHeader::bdDTLSHeader(&local_f0);
-  bVar1 = bdDTLSHeader::deserialize(&local_f0,param_2,param_3,0,local_e0);
+  bVar1 = bdDTLSHeader::deserialize(&local_f0,data,size,0,local_e0);
   if (bVar1) {
     this_00 = &this->m_mutex;
     local_d0 = this_00;
@@ -482,15 +483,14 @@ bdDTLSAssociation::receiveFrom
     switch(local_f0.m_type) {
     case '\x01':
       bdDTLSInit::bdDTLSInit(&bStack_c8);
-      bVar1 = bdDTLSInit::deserialize
-                        (&bStack_c8,param_2,param_3,0,(uint *)&local_f8,this->m_cypherSuite);
+      bVar1 = bdDTLSInit::deserialize(&bStack_c8,data,size,0,(uint *)&local_f8,this->m_cypherSuite);
       if (bVar1) {
         bdDTLSInit::getInitTag(&bStack_c8);
         bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                      ,"bdDTLSAssociation::handleInit",0x151,
                      "Handle DTLS init: m_localTag: %X, init->m_initTag: %X");
-        sendInitAck(this,param_1,&bStack_c8);
+        sendInitAck(this,addr,&bStack_c8);
         bdGlobalStopwatch::start(&this->m_lastReceived);
         bVar4 = BD_HANDLE_INIT_OK;
       }
@@ -505,22 +505,21 @@ bdDTLSAssociation::receiveFrom
       bdDTLSInit::~bdDTLSInit(&bStack_c8);
       break;
     case '\x02':
-      iVar3 = handleInitAck(this,param_1,param_2,param_3);
+      iVar3 = handleInitAck(this,addr,data,size);
       break;
     case '\x03':
-      iVar3 = handleCookieEcho(this,param_1,param_2,param_3);
+      iVar3 = handleCookieEcho(this,addr,data,size);
       break;
     case '\x04':
-      iVar3 = handleCookieAck(this,param_2,param_3);
+      iVar3 = handleCookieAck(this,data,size);
       break;
     case '\x05':
       bdDTLSError::bdDTLSError((bdDTLSError *)&bStack_c8);
-      bVar1 = bdDTLSError::deserialize
-                        ((bdDTLSError *)&bStack_c8,param_2,param_3,0,(uint *)&local_f8);
+      bVar1 = bdDTLSError::deserialize((bdDTLSError *)&bStack_c8,data,size,0,(uint *)&local_f8);
       if ((bVar1) && (bStack_c8._padding_._2_2_ == this->m_localTag)) {
         bVar2 = bdDTLSError::getEtype((bdDTLSError *)&bStack_c8);
         if (bVar2 == BD_DTLS_ERROR_BAD_SECID) {
-          bdAddr::toString(param_1,acStack_70,0x16);
+          bdAddr::toString(addr,acStack_70,0x16);
           bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                        ,"bdDTLSAssociation::handleError",0x362,
@@ -530,7 +529,7 @@ bdDTLSAssociation::receiveFrom
           bVar4 = BD_HANDLE_ERROR_BAD_SECID;
         }
         else {
-          bdAddr::toString(param_1,acStack_88,0x16);
+          bdAddr::toString(addr,acStack_88,0x16);
           bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                        ,"bdDTLSAssociation::handleError",0x36d,
@@ -542,7 +541,7 @@ bdDTLSAssociation::receiveFrom
       bdDTLSError::~bdDTLSError((bdDTLSError *)&bStack_c8);
       break;
     case '\x06':
-      iVar3 = handleData(this,param_1,param_2,param_3,param_4,local_f0.m_vtag,local_f8,param_6);
+      iVar3 = handleData(this,addr,data,size,addrHandle,local_f0.m_vtag,local_f8,bufferSize);
     }
     bdMutex::unlock(this_00);
   }
@@ -711,11 +710,11 @@ ushort __thiscall bdDTLSAssociation::getLocalTag(bdDTLSAssociation *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-bdDTLSAssociation::handleInit(bdDTLSAssociation *this,bdAddr *param_1,void *param_2,uint param_3)
+bdDTLSAssociation::handleInit(bdDTLSAssociation *this,bdAddr *addr,void *data,uint size)
 
 {
   bool bVar1;
-  bdDTLSAssociationState bVar2;
+  bdDTLSAssociationState state;
   undefined1 auStackY_d8 [32];
   uint local_88 [2];
   undefined8 local_80;
@@ -725,24 +724,24 @@ bdDTLSAssociation::handleInit(bdDTLSAssociation *this,bdAddr *param_1,void *para
   local_80 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
   bdDTLSInit::bdDTLSInit(&local_78);
-  bVar1 = bdDTLSInit::deserialize(&local_78,param_2,param_3,0,local_88,this->m_cypherSuite);
+  bVar1 = bdDTLSInit::deserialize(&local_78,data,size,0,local_88,this->m_cypherSuite);
   if (bVar1) {
     bdDTLSInit::getInitTag(&local_78);
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                  ,"bdDTLSAssociation::handleInit",0x151,
                  "Handle DTLS init: m_localTag: %X, init->m_initTag: %X");
-    sendInitAck(this,param_1,&local_78);
+    sendInitAck(this,addr,&local_78);
     bdGlobalStopwatch::start(&this->m_lastReceived);
-    bVar2 = BD_HANDLE_INIT_OK;
+    state = BD_HANDLE_INIT_OK;
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                  ,"bdDTLSAssociation::handleInit",0x15c,"Handle DTLS Init: Bad Init packet.");
-    bVar2 = BD_HANDLE_INIT_BAD_PACKET;
+    state = BD_HANDLE_INIT_BAD_PACKET;
   }
-  bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar2);
+  bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
   bdDTLSAssociationTelemetry::setInitStageTime(&this->m_telemetry);
   bdDTLSInit::~bdDTLSInit(&local_78);
   return -2;
@@ -756,7 +755,7 @@ bdDTLSAssociation::handleInit(bdDTLSAssociation *this,bdAddr *param_1,void *para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-bdDTLSAssociation::handleInitAck(bdDTLSAssociation *this,bdAddr *param_1,void *param_2,uint param_3)
+bdDTLSAssociation::handleInitAck(bdDTLSAssociation *this,bdAddr *addr,void *data,uint size)
 
 {
   undefined8 uVar1;
@@ -765,7 +764,7 @@ bdDTLSAssociation::handleInitAck(bdDTLSAssociation *this,bdAddr *param_1,void *p
   bool bVar4;
   ushort uVar5;
   bdDTLSRandom *pbVar6;
-  bdDTLSAssociationState bVar7;
+  bdDTLSAssociationState state;
   undefined1 auStackY_1c8 [32];
   uint local_178 [2];
   undefined8 local_170;
@@ -776,7 +775,7 @@ bdDTLSAssociation::handleInitAck(bdDTLSAssociation *this,bdAddr *param_1,void *p
   local_48 = __security_cookie ^ (ulonglong)auStackY_1c8;
   if (this->m_state != BD_DTLS_COOKIE_WAIT) goto LAB_14373f390;
   bdDTLSInitAck::bdDTLSInitAck(&local_168);
-  bVar4 = bdDTLSInitAck::deserialize(&local_168,param_2,param_3,0,local_178,this->m_cypherSuite);
+  bVar4 = bdDTLSInitAck::deserialize(&local_168,data,size,0,local_178,this->m_cypherSuite);
   if (bVar4) {
     *(undefined1 *)&(this->m_initAck)._padding_ = (undefined1)local_168._padding_;
     *(undefined1 *)((longlong)&(this->m_initAck)._padding_ + 1) = local_168._padding_._1_1_;
@@ -879,7 +878,7 @@ bdDTLSAssociation::handleInitAck(bdDTLSAssociation *this,bdAddr *param_1,void *p
                        ,"bdDTLSAssociation::handleInitAck",0x182,
                        "Handle DTLS InitAck: Received InitAck with invalid localExtraRandom. Ignoring"
                       );
-          bVar7 = BD_HANDLE_INIT_ACK_INVALID_LOCAL_EXTRA_RANDOM;
+          state = BD_HANDLE_INIT_ACK_INVALID_LOCAL_EXTRA_RANDOM;
           goto LAB_14373f374;
         }
       }
@@ -898,17 +897,17 @@ bdDTLSAssociation::handleInitAck(bdDTLSAssociation *this,bdAddr *param_1,void *p
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                    ,"bdDTLSAssociation::handleInitAck",0x18d,
                    "Handle DTLS InitAck: Handling m_localTag/m_peerTag: %X/%X");
-      sendCookieEcho(this,param_1);
+      sendCookieEcho(this,addr);
       bdGlobalStopwatch::start(&this->m_lastReceived);
       this->m_state = BD_DTLS_COOKIE_ECHOED;
-      bVar7 = BD_HANDLE_INIT_ACK_OK;
+      state = BD_HANDLE_INIT_ACK_OK;
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                    ,"bdDTLSAssociation::handleInitAck",0x178,
                    "Handle DTLS InitAck: Received InitAck with invalid vtag. Ignoring");
-      bVar7 = BD_HANDLE_INIT_ACK_INVALID_VTAG;
+      state = BD_HANDLE_INIT_ACK_INVALID_VTAG;
     }
   }
   else {
@@ -916,10 +915,10 @@ bdDTLSAssociation::handleInitAck(bdDTLSAssociation *this,bdAddr *param_1,void *p
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                  ,"bdDTLSAssociation::handleInitAck",0x19a,
                  "Handle DTLS InitAck: Failed to deserialize InitAck. Ignoring");
-    bVar7 = BD_HANDLE_INIT_ACK_FAIL_DESERIALIZE;
+    state = BD_HANDLE_INIT_ACK_FAIL_DESERIALIZE;
   }
 LAB_14373f374:
-  bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar7);
+  bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
   bdDTLSInitAck::~bdDTLSInitAck(&local_168);
 LAB_14373f390:
   bdDTLSAssociationTelemetry::setInitAckStageTime(&this->m_telemetry);
@@ -934,24 +933,24 @@ LAB_14373f390:
 
 void __thiscall
 bdDTLSAssociation::updateAddress
-          (bdDTLSAssociation *this,bdSecurityID *param_1,bdReference<bdCommonAddr> *param_2,
-          bdAddr *param_3)
+          (bdDTLSAssociation *this,bdSecurityID *secID,bdReference<bdCommonAddr> *commonAddr,
+          bdAddr *addr)
 
 {
   longlong *plVar1;
   bdAddrHandle *pbVar2;
   bdAddressMap *this_00;
   bdCommonAddr *this_01;
-  bdCommonAddr *pbVar3;
-  long64 lVar4;
+  bdCommonAddr *other;
+  long64 lVar3;
+  undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
-  undefined8 uVar7;
-  longlong lVar8;
-  uint uVar9;
-  undefined4 uVar10;
-  bool bVar11;
-  bdEndpoint *pbVar12;
+  longlong lVar7;
+  uint uVar8;
+  undefined4 uVar9;
+  bool bVar10;
+  bdEndpoint *other_00;
   undefined1 auStackY_b8 [32];
   bdCommonAddr *local_80;
   bdCommonAddr *local_78;
@@ -965,102 +964,101 @@ bdDTLSAssociation::updateAddress
   pbVar2 = (this->m_addrHandle).m_ptr;
   if (pbVar2 == (bdAddrHandle *)0x0) {
     this_00 = this->m_addrMap;
-    local_80 = param_2->m_ptr;
+    local_80 = commonAddr->m_ptr;
     if (local_80 != (bdCommonAddr *)0x0) {
       LOCK();
       *(int *)&local_80->_padding_ = (int)local_80->_padding_ + 1;
       UNLOCK();
     }
-    bdAddressMap::getAddrHandle(this_00,(bdCommonAddr *)&local_80,param_1,&this->m_addrHandle);
+    bdAddressMap::getAddrHandle(this_00,(bdCommonAddr *)&local_80,secID,&this->m_addrHandle);
   }
   else {
-    this_01 = param_2->m_ptr;
-    pbVar3 = (pbVar2->m_endpoint).m_ca.m_ptr;
-    if (pbVar3 != (bdCommonAddr *)0x0) {
+    this_01 = commonAddr->m_ptr;
+    other = (pbVar2->m_endpoint).m_ca.m_ptr;
+    if (other != (bdCommonAddr *)0x0) {
       LOCK();
-      *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
+      *(int *)&other->_padding_ = (int)other->_padding_ + 1;
       UNLOCK();
     }
-    local_68 = pbVar3;
-    bVar11 = bdCommonAddr::operator!=(this_01,pbVar3);
-    if (pbVar3 != (bdCommonAddr *)0x0) {
+    local_68 = other;
+    bVar10 = bdCommonAddr::operator!=(this_01,other);
+    if (other != (bdCommonAddr *)0x0) {
       LOCK();
-      plVar1 = &pbVar3->_padding_;
-      lVar8 = *plVar1;
+      plVar1 = &other->_padding_;
+      lVar7 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar8 == 1) {
-        (**(code **)pbVar3->_padding_)(pbVar3,1);
+      if ((int)lVar7 == 1) {
+        (**(code **)other->_padding_)(other,1);
       }
     }
-    if (bVar11) {
-      bVar11 = bdSecurityID::operator==(param_1,&(((this->m_addrHandle).m_ptr)->m_endpoint).m_secID)
-      ;
-      bdHandleAssert(bVar11,"secID == m_addrHandle->m_endpoint.getSecID()",
+    if (bVar10) {
+      bVar10 = bdSecurityID::operator==(secID,&(((this->m_addrHandle).m_ptr)->m_endpoint).m_secID);
+      bdHandleAssert(bVar10,"secID == m_addrHandle->m_endpoint.getSecID()",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                      ,"bdDTLSAssociation::updateAddress",0x1b3,
                      "Security ids expected to match when updating DTLS address");
-      local_78 = param_2->m_ptr;
+      local_78 = commonAddr->m_ptr;
       if (local_78 != (bdCommonAddr *)0x0) {
         LOCK();
         *(int *)&local_78->_padding_ = (int)local_78->_padding_ + 1;
         UNLOCK();
       }
-      pbVar12 = bdEndpoint::bdEndpoint(&local_60,(bdCommonAddr *)&local_78,param_1);
-      bdEndpoint::operator=(&((this->m_addrHandle).m_ptr)->m_endpoint,pbVar12);
+      other_00 = bdEndpoint::bdEndpoint(&local_60,(bdCommonAddr *)&local_78,secID);
+      bdEndpoint::operator=(&((this->m_addrHandle).m_ptr)->m_endpoint,other_00);
       bdSecurityID::~bdSecurityID(&local_60.m_secID);
       if (local_60.m_ca.m_ptr != (bdCommonAddr *)0x0) {
         LOCK();
         plVar1 = &(local_60.m_ca.m_ptr)->_padding_;
-        lVar8 = *plVar1;
+        lVar7 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if (((int)lVar8 == 1) && (local_60.m_ca.m_ptr != (bdCommonAddr *)0x0)) {
+        if (((int)lVar7 == 1) && (local_60.m_ca.m_ptr != (bdCommonAddr *)0x0)) {
           (**(code **)(local_60.m_ca.m_ptr)->_padding_)(local_60.m_ca.m_ptr,1);
         }
       }
     }
   }
-  bdAddrHandle::setRealAddr((this->m_addrHandle).m_ptr,param_3);
-  lVar4 = (param_3->m_address).inUn.m_sockaddrStorage.__ss_align;
-  uVar5 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x10);
-  uVar6 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x18);
-  *(undefined8 *)&(this->m_addr).m_address.inUn = *(undefined8 *)&(param_3->m_address).inUn;
-  (this->m_addr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar4;
-  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x10) = uVar5;
-  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x18) = uVar6;
-  uVar5 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x28);
-  uVar6 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x30);
-  uVar7 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x38);
+  bdAddrHandle::setRealAddr((this->m_addrHandle).m_ptr,addr);
+  lVar3 = (addr->m_address).inUn.m_sockaddrStorage.__ss_align;
+  uVar4 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x10);
+  uVar5 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x18);
+  *(undefined8 *)&(this->m_addr).m_address.inUn = *(undefined8 *)&(addr->m_address).inUn;
+  (this->m_addr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar3;
+  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x10) = uVar4;
+  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x18) = uVar5;
+  uVar4 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x28);
+  uVar5 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x30);
+  uVar6 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x20);
-  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x28) = uVar5;
-  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x30) = uVar6;
-  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x38) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x48);
-  uVar6 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x50);
-  uVar7 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x58);
+       *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x20);
+  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x28) = uVar4;
+  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x30) = uVar5;
+  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x38) = uVar6;
+  uVar4 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x48);
+  uVar5 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x50);
+  uVar6 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x40);
-  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x48) = uVar5;
-  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x50) = uVar6;
-  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x58) = uVar7;
-  uVar5 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x68);
-  uVar6 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x70);
-  uVar7 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x78);
+       *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x40);
+  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x48) = uVar4;
+  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x50) = uVar5;
+  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x58) = uVar6;
+  uVar4 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x68);
+  uVar5 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x70);
+  uVar6 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x60);
-  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x68) = uVar5;
-  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x70) = uVar6;
-  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x78) = uVar7;
-  uVar9 = (param_3->m_relayRoute).m_relayRoutingID;
-  uVar10 = *(undefined4 *)&(param_3->m_relayRoute).field_0xc;
-  (this->m_addr).m_relayRoute.m_relayID = (param_3->m_relayRoute).m_relayID;
-  (this->m_addr).m_relayRoute.m_relayRoutingID = uVar9;
-  *(undefined4 *)&(this->m_addr).m_relayRoute.field_0xc = uVar10;
-  uVar10 = *(undefined4 *)&param_3->field_0x94;
-  (this->m_addr).m_type = param_3->m_type;
-  *(undefined4 *)&(this->m_addr).field_0x94 = uVar10;
+       *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x60);
+  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x68) = uVar4;
+  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x70) = uVar5;
+  *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x78) = uVar6;
+  uVar8 = (addr->m_relayRoute).m_relayRoutingID;
+  uVar9 = *(undefined4 *)&(addr->m_relayRoute).field_0xc;
+  (this->m_addr).m_relayRoute.m_relayID = (addr->m_relayRoute).m_relayID;
+  (this->m_addr).m_relayRoute.m_relayRoutingID = uVar8;
+  *(undefined4 *)&(this->m_addr).m_relayRoute.field_0xc = uVar9;
+  uVar9 = *(undefined4 *)&addr->field_0x94;
+  (this->m_addr).m_type = addr->m_type;
+  *(undefined4 *)&(this->m_addr).field_0x94 = uVar9;
   return;
 }
 
@@ -1072,8 +1070,7 @@ bdDTLSAssociation::updateAddress
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-bdDTLSAssociation::handleCookieEcho
-          (bdDTLSAssociation *this,bdAddr *param_1,void *param_2,uint param_3)
+bdDTLSAssociation::handleCookieEcho(bdDTLSAssociation *this,bdAddr *addr,void *data,uint size)
 
 {
   longlong *plVar1;
@@ -1093,10 +1090,10 @@ bdDTLSAssociation::handleCookieEcho
   bdCommonAddr *this_00;
   uchar (*pauVar15) [8];
   uchar *puVar16;
-  bdDTLSAssociationState bVar17;
-  bdDTLSErrorType *pbVar18;
+  bdDTLSAssociationState state;
+  bdDTLSErrorType *type;
   undefined1 auStackY_2e8 [32];
-  uint uVar19;
+  uint uVar17;
   bdReference<bdCommonAddr> local_290;
   bdDTLSRandom *local_288;
   bdCommonAddr *local_280;
@@ -1110,9 +1107,9 @@ bdDTLSAssociation::handleCookieEcho
   local_260 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_2e8;
   bdDTLSCookieEcho::bdDTLSCookieEcho(&local_248);
-  bVar7 = bdDTLSCookieEcho::deserialize(&local_248,param_2,param_3,0,local_268,this->m_cypherSuite);
+  bVar7 = bdDTLSCookieEcho::deserialize(&local_248,data,size,0,local_268,this->m_cypherSuite);
   if (bVar7) {
-    bVar7 = checkCookieValidity(this,param_1,&local_248);
+    bVar7 = checkCookieValidity(this,addr,&local_248);
     if (!bVar7) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
@@ -1189,33 +1186,33 @@ bdDTLSAssociation::handleCookieEcho
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                            ,"bdDTLSAssociation::handleCookieEcho",0x1f6,
                            "Address handle expected to be null when DTLS closed");
-            updateAddress(this,local_258,&local_290,param_1);
+            updateAddress(this,local_258,&local_290,addr);
             bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                          ,"bdDTLSAssociation::handleCookieEcho",0x1fb,
                          "Handle DTLS CookieEcho: Handling CookieEcho (Expected) m_localTag/m_peerTag: %X/%X"
                         );
-            sendCookieAck(this,param_1,&local_248);
+            sendCookieAck(this,addr,&local_248);
             this->m_state = BD_DTLS_ESTABLISHED;
             bdDTLSAssociationTelemetry::setEstablishedTime(&this->m_telemetry);
-            uVar19 = 0x1ff;
+            uVar17 = 0x1ff;
 LAB_14373db49:
             bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
-                         ,"bdDTLSAssociation::handleCookieEcho",uVar19,
+                         ,"bdDTLSAssociation::handleCookieEcho",uVar17,
                          "Handle DTLS CookieEcho: DTLS established");
             bVar7 = true;
             *&(this->m_localId).ab = local_258[0].ab;
-            bVar17 = BD_HANDLE_COOKIE_ECHO_OK;
+            state = BD_HANDLE_COOKIE_ECHO_OK;
           }
           else {
-            uVar19 = 0x209;
+            uVar17 = 0x209;
 LAB_14373e1ea:
             bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
-                         ,"bdDTLSAssociation::handleCookieEcho",uVar19,
+                         ,"bdDTLSAssociation::handleCookieEcho",uVar17,
                          "Handle DTLS CookieEcho: Failed to generate shared secret");
-            bVar17 = BD_HANDLE_COOKIE_ECHO_BAD_SHARED_SECRET;
+            state = BD_HANDLE_COOKIE_ECHO_BAD_SHARED_SECRET;
 LAB_14373e21a:
             bVar7 = false;
           }
@@ -1226,12 +1223,12 @@ LAB_14373e21a:
                        ,"bdDTLSAssociation::handleCookieEcho",0x1ec,
                        "Handle DTLS CookieEcho: secID not in keymap");
           local_278[3] = 0;
-          pbVar18 = local_278 + 3;
+          type = local_278 + 3;
 LAB_14373da10:
-          sendError(this,param_1,local_258,pbVar18);
+          sendError(this,addr,local_258,type);
           this->m_state = BD_DTLS_CLOSED;
           finalizeTelemetry(this);
-          bVar17 = BD_HANDLE_COOKIE_ECHO_BAD_SECID;
+          state = BD_HANDLE_COOKIE_ECHO_BAD_SECID;
         }
       }
       else {
@@ -1245,7 +1242,7 @@ LAB_14373da10:
                            ,"bdDTLSAssociation::handleCookieEcho",0x2cf,
                            "Handle DTLS CookieEcho(D): secID not in keymap.");
               local_278[1] = 0;
-              pbVar18 = local_278 + 1;
+              type = local_278 + 1;
               goto LAB_14373da10;
             }
             if (2 < BD_DTLS_VERSION) {
@@ -1271,11 +1268,11 @@ LAB_14373da10:
             puVar16 = bdDTLSCookieEcho::getECCKey(&local_248);
             bVar7 = calculateSharedKey(this,puVar16,100,local_258);
             if (!bVar7) {
-              uVar19 = 0x2eb;
+              uVar17 = 0x2eb;
               goto LAB_14373e1ea;
             }
-            updateAddress(this,local_258,&local_290,param_1);
-            sendCookieAck(this,param_1,&local_248);
+            updateAddress(this,local_258,&local_290,addr);
+            sendCookieAck(this,addr,&local_248);
             this->m_state = BD_DTLS_ESTABLISHED;
             bdDTLSAssociationTelemetry::setEstablishedTime(&this->m_telemetry);
             *&(this->m_localId).ab = local_258[0].ab;
@@ -1285,7 +1282,7 @@ LAB_14373da10:
                          ,"bdDTLSAssociation::handleCookieEcho",0x2e6,
                          "Handle DTLS CookieEcho: Handling CookieEcho (D): m_localTag/m_peerTag: %X/%X"
                         );
-            bVar17 = BD_HANDLE_COOKIE_ECHO_OK;
+            state = BD_HANDLE_COOKIE_ECHO_OK;
           }
           else {
             bVar8 = bdAddrHandle::isResolved((this->m_addrHandle).m_ptr);
@@ -1330,7 +1327,7 @@ LAB_14373da10:
                            ,"bdDTLSAssociation::handleCookieEcho",0x295,
                            "Handle DTLS CookieEcho: secID not in keymap.");
               local_278[2] = 0;
-              sendError(this,param_1,local_258,local_278 + 2);
+              sendError(this,addr,local_258,local_278 + 2);
               this->m_state = BD_DTLS_CLOSED;
               finalizeTelemetry(this);
               goto LAB_14373e22a;
@@ -1338,8 +1335,8 @@ LAB_14373da10:
             puVar16 = bdDTLSCookieEcho::getECCKey(&local_248);
             bVar7 = calculateSharedKey(this,puVar16,100,local_258);
             if (bVar7) {
-              updateAddress(this,local_258,&local_290,param_1);
-              sendCookieAck(this,param_1,&local_248);
+              updateAddress(this,local_258,&local_290,addr);
+              sendCookieAck(this,addr,&local_248);
               this->m_state = BD_DTLS_ESTABLISHED;
               bdDTLSAssociationTelemetry::setEstablishedTime(&this->m_telemetry);
               bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
@@ -1348,7 +1345,7 @@ LAB_14373da10:
                            "Handle DTLS CookieEcho: DTLS established");
               *&(this->m_localId).ab = local_258[0].ab;
               bVar7 = true;
-              bVar17 = BD_HANDLE_COOKIE_ECHO_OK;
+              state = BD_HANDLE_COOKIE_ECHO_OK;
             }
             else {
               bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
@@ -1356,7 +1353,7 @@ LAB_14373da10:
                            ,"bdDTLSAssociation::handleCookieEcho",0x2a7,
                            "Handle DTLS CookieEcho: Failed to generate shared secret");
               bVar7 = false;
-              bVar17 = BD_HANDLE_COOKIE_ECHO_BAD_SHARED_SECRET;
+              state = BD_HANDLE_COOKIE_ECHO_BAD_SHARED_SECRET;
             }
           }
         }
@@ -1391,8 +1388,8 @@ LAB_14373da10:
                 puVar16 = bdDTLSCookieEcho::getECCKey(&local_248);
                 bVar7 = calculateSharedKey(this,puVar16,100,local_258);
                 if (bVar7) {
-                  updateAddress(this,local_258,&local_290,param_1);
-                  sendCookieAck(this,param_1,&local_248);
+                  updateAddress(this,local_258,&local_290,addr);
+                  sendCookieAck(this,addr,&local_248);
                   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
                                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                                ,"bdDTLSAssociation::handleCookieEcho",0x25c,
@@ -1400,10 +1397,10 @@ LAB_14373da10:
                               );
                   this->m_state = BD_DTLS_ESTABLISHED;
                   bdDTLSAssociationTelemetry::setEstablishedTime(&this->m_telemetry);
-                  uVar19 = 0x260;
+                  uVar17 = 0x260;
                   goto LAB_14373db49;
                 }
-                uVar19 = 0x269;
+                uVar17 = 0x269;
                 goto LAB_14373e1ea;
               }
               bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
@@ -1411,7 +1408,7 @@ LAB_14373da10:
                            ,"bdDTLSAssociation::handleCookieEcho",0x245,
                            "Handle DTLS CookieEcho: secID not in keymap");
               local_278[0] = BD_DTLS_ERROR_BAD_SECID;
-              pbVar18 = local_278;
+              type = local_278;
               goto LAB_14373da10;
             }
             if (uVar2 != uVar10) {
@@ -1420,7 +1417,7 @@ LAB_14373da10:
                            ,"bdDTLSAssociation::handleCookieEcho",0x2f7,
                            "Handle DTLS CookieEcho: Handling CookieEcho (E): m_localTag/m_peerTag: %X/%X"
                           );
-              bVar17 = BD_HANDLE_COOKIE_ECHO_FAIL;
+              state = BD_HANDLE_COOKIE_ECHO_FAIL;
               goto LAB_14373e21a;
             }
           }
@@ -1429,10 +1426,10 @@ LAB_14373da10:
                        ,"bdDTLSAssociation::handleCookieEcho",0x2b7,
                        "Handle DTLS CookieEcho: Handling CookieEcho (C): m_localTag/m_peerTag: %X/%X"
                       );
-          bVar17 = BD_HANDLE_COOKIE_LATE_COOKIE;
+          state = BD_HANDLE_COOKIE_LATE_COOKIE;
         }
       }
-      bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar17);
+      bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
     }
 LAB_14373e22a:
     if (local_290.m_ptr != (bdCommonAddr *)0x0) {
@@ -1462,14 +1459,13 @@ LAB_14373e27c:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __thiscall
-bdDTLSAssociation::handleCookieAck(bdDTLSAssociation *this,void *param_1,uint param_2)
+int __thiscall bdDTLSAssociation::handleCookieAck(bdDTLSAssociation *this,void *data,uint size)
 
 {
   bdDTLSStatus bVar1;
   bool bVar2;
-  uchar *puVar3;
-  bdDTLSAssociationState bVar4;
+  uchar *pubKey;
+  bdDTLSAssociationState bVar3;
   undefined1 auStackY_118 [32];
   uint local_d8 [2];
   undefined8 local_d0;
@@ -1481,7 +1477,7 @@ bdDTLSAssociation::handleCookieAck(bdDTLSAssociation *this,void *param_1,uint pa
   local_d0 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStackY_118;
   bdDTLSCookieAck::bdDTLSCookieAck(&local_b8);
-  bVar2 = bdDTLSCookieAck::deserialize(&local_b8,param_1,param_2,0,local_d8);
+  bVar2 = bdDTLSCookieAck::deserialize(&local_b8,data,size,0,local_d8);
   if (bVar2) {
     if (local_b8._padding_._2_2_ == this->m_localTag) {
       bdSecurityID::bdSecurityID(local_c8);
@@ -1493,11 +1489,11 @@ bdDTLSAssociation::handleCookieAck(bdDTLSAssociation *this,void *param_1,uint pa
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                        ,"bdDTLSAssociation::handleCookieAck",0x31d,
                        "Handle DTLS CookieAck: Received cookie ack when in unexpected state[%u]");
-          bVar4 = BD_HANDLE_COOKIE_ACK_UNEXPECTED_STATE;
+          bVar3 = BD_HANDLE_COOKIE_ACK_UNEXPECTED_STATE;
         }
         else if (bVar1 == BD_DTLS_COOKIE_ECHOED) {
-          puVar3 = bdDTLSCookieAck::getECCKey(&local_b8);
-          bVar2 = calculateSharedKey(this,puVar3,100,local_c8);
+          pubKey = bdDTLSCookieAck::getECCKey(&local_b8);
+          bVar2 = calculateSharedKey(this,pubKey,100,local_c8);
           if (bVar2) {
             bdGlobalStopwatch::start(&this->m_lastReceived);
             this->m_state = BD_DTLS_ESTABLISHED;
@@ -1507,7 +1503,7 @@ bdDTLSAssociation::handleCookieAck(bdDTLSAssociation *this,void *param_1,uint pa
                          ,"bdDTLSAssociation::handleCookieAck",0x327,
                          "Handle DTLS CookieAck: Handled. DTLS established");
             *&(this->m_localId).ab = local_c8[0].ab;
-            bVar4 = BD_HANDLE_COOKIE_ACK_OK;
+            bVar3 = BD_HANDLE_COOKIE_ACK_OK;
           }
           else {
             bdAddr::toString(&this->m_addr,local_38,0x16);
@@ -1515,7 +1511,7 @@ bdDTLSAssociation::handleCookieAck(bdDTLSAssociation *this,void *param_1,uint pa
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                          ,"bdDTLSAssociation::handleCookieAck",0x331,
                          "Handle DTLS CookieAck: Failed to calculate shared key for[%s]");
-            bVar4 = BD_HANDLE_COOKIE_ACK_BAD_SHARED_KEY;
+            bVar3 = BD_HANDLE_COOKIE_ACK_BAD_SHARED_KEY;
           }
         }
         else {
@@ -1525,9 +1521,9 @@ bdDTLSAssociation::handleCookieAck(bdDTLSAssociation *this,void *param_1,uint pa
                        ,"bdDTLSAssociation::handleCookieAck",0x339,
                        "Handle DTLS CookieAck: Received CookieAck for already established DTLS. Ignoring"
                       );
-          bVar4 = BD_HANDLE_COOKIE_ACK_ALREADY_ESTABLISHED;
+          bVar3 = BD_HANDLE_COOKIE_ACK_ALREADY_ESTABLISHED;
         }
-        bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar4);
+        bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar3);
       }
 LAB_14373d5cd:
       bdSecurityID::~bdSecurityID(local_c8);
@@ -1537,16 +1533,16 @@ LAB_14373d5cd:
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                  ,"bdDTLSAssociation::handleCookieAck",0x341,
                  "Handle DTLS CookieAck: Received CookieAck with invalid vtag. Ignoring");
-    bVar4 = BD_HANDLE_COOKIE_ACK_BAD_VTAG;
+    bVar3 = BD_HANDLE_COOKIE_ACK_BAD_VTAG;
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                  ,"bdDTLSAssociation::handleCookieAck",0x347,
                  "Handle DTLS CookieAck: Failed to deserialize CookieAck. Ignoring");
-    bVar4 = BD_HANDLE_COOKIE_ACK_FAIL_DESERIALIZE;
+    bVar3 = BD_HANDLE_COOKIE_ACK_FAIL_DESERIALIZE;
   }
-  bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar4);
+  bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar3);
 LAB_14373d67c:
   bdDTLSAssociationTelemetry::setCookieAckStageTime(&this->m_telemetry);
   bdDTLSCookieAck::~bdDTLSCookieAck(&local_b8);
@@ -1560,12 +1556,12 @@ LAB_14373d67c:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-bdDTLSAssociation::handleError(bdDTLSAssociation *this,bdAddr *param_1,void *param_2,uint param_3)
+bdDTLSAssociation::handleError(bdDTLSAssociation *this,bdAddr *addr,void *data,uint size)
 
 {
   bool bVar1;
   bdDTLSErrorType bVar2;
-  bdDTLSAssociationState bVar3;
+  bdDTLSAssociationState state;
   undefined1 auStackY_b8 [32];
   uint local_78 [2];
   undefined8 local_70;
@@ -1576,28 +1572,28 @@ bdDTLSAssociation::handleError(bdDTLSAssociation *this,bdAddr *param_1,void *par
   local_70 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
   bdDTLSError::bdDTLSError(&local_68);
-  bVar1 = bdDTLSError::deserialize(&local_68,param_2,param_3,0,local_78);
+  bVar1 = bdDTLSError::deserialize(&local_68,data,size,0,local_78);
   if ((bVar1) && (local_68._padding_._2_2_ == this->m_localTag)) {
     bVar2 = bdDTLSError::getEtype(&local_68);
     if (bVar2 == BD_DTLS_ERROR_BAD_SECID) {
-      bdAddr::toString(param_1,local_48,0x16);
+      bdAddr::toString(addr,local_48,0x16);
       bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                    ,"bdDTLSAssociation::handleError",0x362,
                    "Received bad_security_id error reset from %s. Closing the association.");
       this->m_state = BD_DTLS_CLOSED;
       finalizeTelemetry(this);
-      bVar3 = BD_HANDLE_ERROR_BAD_SECID;
+      state = BD_HANDLE_ERROR_BAD_SECID;
     }
     else {
-      bdAddr::toString(param_1,local_48,0x16);
+      bdAddr::toString(addr,local_48,0x16);
       bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                    ,"bdDTLSAssociation::handleError",0x36d,
                    "Received unrecognized error message from %s. Ignoring.");
-      bVar3 = BD_HANDLE_ERROR_UNKNOWN;
+      state = BD_HANDLE_ERROR_UNKNOWN;
     }
-    bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar3);
+    bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
   }
   bdDTLSError::~bdDTLSError(&local_68);
   return -2;
@@ -1611,33 +1607,33 @@ bdDTLSAssociation::handleError(bdDTLSAssociation *this,bdAddr *param_1,void *par
 
 int __thiscall
 bdDTLSAssociation::handleData
-          (bdDTLSAssociation *this,bdAddr *param_1,uchar *param_2,uint param_3,
-          bdReference<bdAddrHandle> *param_4,ushort param_5,uchar *param_6,uint param_7)
+          (bdDTLSAssociation *this,bdAddr *addr,uchar *data,uint size,
+          bdReference<bdAddrHandle> *addrHandle,ushort vtag,uchar *buffer,uint bufferSize)
 
 {
   longlong *plVar1;
   bdReference<bdAddrHandle> *pbVar2;
-  ushort uVar3;
-  bdCommonAddr *pbVar4;
-  bdAddrHandle *pbVar5;
-  long64 lVar6;
+  ushort cypherSuite;
+  bdCommonAddr *pbVar3;
+  bdAddrHandle *pbVar4;
+  long64 lVar5;
+  undefined8 uVar6;
   undefined8 uVar7;
   undefined8 uVar8;
-  undefined8 uVar9;
-  longlong lVar10;
-  undefined4 uVar11;
-  bdReference<bdAddrHandle> *pbVar12;
-  bool bVar13;
-  bdSequenceStatus bVar14;
-  bdHash *pbVar15;
-  bdCypher *pbVar16;
-  bdSequenceNumber *pbVar17;
-  bdAddr *pbVar18;
-  uint uVar19;
+  longlong lVar9;
+  undefined4 uVar10;
+  bdReference<bdAddrHandle> *pbVar11;
+  bool bVar12;
+  bdSequenceStatus bVar13;
+  bdHash *hash;
+  bdCypher *cypher;
+  bdSequenceNumber *pbVar14;
+  bdAddr *other;
+  uint uVar15;
   undefined1 auStackY_638 [32];
-  uint uVar20;
-  char *pcVar21;
-  char *pcVar22;
+  uint uVar16;
+  char *pcVar17;
+  char *format;
   uint local_5c8;
   bdSequenceNumber local_5c4;
   bdSequenceNumber local_5c0;
@@ -1654,17 +1650,17 @@ bdDTLSAssociation::handleData
   
   local_598 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_638;
-  local_5a8 = param_4;
-  local_5a0 = param_6;
-  uVar19 = 0xfffffffe;
+  local_5a8 = addrHandle;
+  local_5a0 = buffer;
+  uVar15 = 0xfffffffe;
   if (this->m_state != BD_DTLS_ESTABLISHED) {
     return -2;
   }
   pbVar2 = &this->m_addrHandle;
-  pbVar4 = (pbVar2->m_ptr->m_endpoint).m_ca.m_ptr;
-  local_5bc = param_3;
-  local_5b0 = param_2;
-  if (pbVar4 == (bdCommonAddr *)0x0) {
+  pbVar3 = (pbVar2->m_ptr->m_endpoint).m_ca.m_ptr;
+  local_5bc = size;
+  local_5b0 = data;
+  if (pbVar3 == (bdCommonAddr *)0x0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                  ,"bdDTLSAssociation::handleData",0x3cd,"Receiving data before m_addrHandle is set!"
@@ -1672,155 +1668,154 @@ bdDTLSAssociation::handleData
     return -2;
   }
   LOCK();
-  *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
+  *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
   UNLOCK();
   LOCK();
-  plVar1 = &pbVar4->_padding_;
-  lVar10 = *plVar1;
+  plVar1 = &pbVar3->_padding_;
+  lVar9 = *plVar1;
   *(int *)plVar1 = (int)*plVar1 + -1;
   UNLOCK();
-  if ((int)lVar10 == 1) {
-    (**(code **)pbVar4->_padding_)(pbVar4,1);
+  if ((int)lVar9 == 1) {
+    (**(code **)pbVar3->_padding_)(pbVar3,1);
   }
-  if (param_5 != this->m_localTag) {
+  if (vtag != this->m_localTag) {
     return -2;
   }
   bdDTLSData::bdDTLSData(&local_590);
-  uVar3 = this->m_cypherSuite;
-  pbVar15 = bdDynamicHash::getHash(&this->m_hash);
-  pbVar16 = bdDynamicCypher::getCypher(&this->m_receivingCypher);
-  pbVar17 = bdSequenceNumberStore::getLastSequenceNumber(&this->m_incomingSeqNums);
-  bVar13 = bdDTLSData::deserialize
-                     (&local_590,local_5b0,local_5bc,0,&local_5b8,pbVar17,
-                      &this->m_receivingIVMaterial,local_568,0x508,&local_5c8,pbVar16,pbVar15,uVar3)
-  ;
-  if (!bVar13) goto LAB_14373e9dc;
+  cypherSuite = this->m_cypherSuite;
+  hash = bdDynamicHash::getHash(&this->m_hash);
+  cypher = bdDynamicCypher::getCypher(&this->m_receivingCypher);
+  pbVar14 = bdSequenceNumberStore::getLastSequenceNumber(&this->m_incomingSeqNums);
+  bVar12 = bdDTLSData::deserialize
+                     (&local_590,local_5b0,local_5bc,0,&local_5b8,pbVar14,
+                      &this->m_receivingIVMaterial,local_568,0x508,&local_5c8,cypher,hash,
+                      cypherSuite);
+  if (!bVar12) goto LAB_14373e9dc;
   bdSequenceNumber::bdSequenceNumber(&local_5b4,-1);
   if (local_590._padding_._2_2_ == this->m_localTag) {
-    pbVar17 = bdSequenceNumberStore::getLastSequenceNumber(&this->m_incomingSeqNums);
-    local_5c4.m_seqNum = pbVar17->m_seqNum;
+    pbVar14 = bdSequenceNumberStore::getLastSequenceNumber(&this->m_incomingSeqNums);
+    local_5c4.m_seqNum = pbVar14->m_seqNum;
     bdSequenceNumber::bdSequenceNumber(&local_5c0,&local_5c4,(uint)local_590._padding_._4_2_,0x10);
-    bVar14 = bdSequenceNumberStore::check(&this->m_incomingSeqNums,&local_5c0);
-    if (bVar14 == BD_SN_INVALID_SMALLER) {
+    bVar13 = bdSequenceNumberStore::check(&this->m_incomingSeqNums,&local_5c0);
+    if (bVar13 == BD_SN_INVALID_SMALLER) {
       bdSequenceNumber::getValue(&local_5c4);
       bdSequenceNumber::getValue(&local_5c0);
-      pcVar21 = "bdDTLSAssociation: Invalid seq num (%u) is smaller than last (%u).";
-      uVar20 = 0x638;
+      pcVar17 = "bdDTLSAssociation: Invalid seq num (%u) is smaller than last (%u).";
+      uVar16 = 0x638;
     }
     else {
-      if ((bVar14 == BD_SN_VALID_SMALLER) || (bVar14 - BD_SN_VALID_LARGER < 2)) {
-        if (local_5c8 <= param_7) {
-          pbVar18 = &pbVar2->m_ptr->m_realAddr;
+      if ((bVar13 == BD_SN_VALID_SMALLER) || (bVar13 - BD_SN_VALID_LARGER < 2)) {
+        if (local_5c8 <= bufferSize) {
+          other = &pbVar2->m_ptr->m_realAddr;
           if (this->m_migrating == false) {
-            bVar13 = bdSockAddr::compare(&param_1->m_address,&pbVar18->m_address,true);
-            if (!bVar13) {
-              bdAddrHandle::setRealAddr(pbVar2->m_ptr,param_1);
-              lVar6 = (param_1->m_address).inUn.m_sockaddrStorage.__ss_align;
-              uVar7 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x10);
-              uVar8 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x18);
-              *(undefined8 *)&(this->m_addr).m_address.inUn =
-                   *(undefined8 *)&(param_1->m_address).inUn;
-              (this->m_addr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar6;
-              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x10) = uVar7;
-              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x18) = uVar8;
-              uVar7 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x28);
-              uVar8 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x30);
-              uVar9 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x38);
+            bVar12 = bdSockAddr::compare(&addr->m_address,&other->m_address,true);
+            if (!bVar12) {
+              bdAddrHandle::setRealAddr(pbVar2->m_ptr,addr);
+              lVar5 = (addr->m_address).inUn.m_sockaddrStorage.__ss_align;
+              uVar6 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x10);
+              uVar7 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x18);
+              *(undefined8 *)&(this->m_addr).m_address.inUn = *(undefined8 *)&(addr->m_address).inUn
+              ;
+              (this->m_addr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar5;
+              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x10) = uVar6;
+              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x18) = uVar7;
+              uVar6 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x28);
+              uVar7 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x30);
+              uVar8 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x38);
               *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x20) =
-                   *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x20);
-              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x28) = uVar7;
-              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x30) = uVar8;
-              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x38) = uVar9;
-              uVar7 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x48);
-              uVar8 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x50);
-              uVar9 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x58);
+                   *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x20);
+              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x28) = uVar6;
+              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x30) = uVar7;
+              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x38) = uVar8;
+              uVar6 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x48);
+              uVar7 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x50);
+              uVar8 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x58);
               *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x40) =
-                   *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x40);
-              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x48) = uVar7;
-              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x50) = uVar8;
-              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x58) = uVar9;
-              uVar7 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x68);
-              uVar8 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x70);
-              uVar9 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x78);
+                   *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x40);
+              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x48) = uVar6;
+              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x50) = uVar7;
+              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x58) = uVar8;
+              uVar6 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x68);
+              uVar7 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x70);
+              uVar8 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x78);
               *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x60) =
-                   *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x60);
-              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x68) = uVar7;
-              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x70) = uVar8;
-              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x78) = uVar9;
-              uVar19 = (param_1->m_relayRoute).m_relayRoutingID;
-              uVar11 = *(undefined4 *)&(param_1->m_relayRoute).field_0xc;
-              (this->m_addr).m_relayRoute.m_relayID = (param_1->m_relayRoute).m_relayID;
-              (this->m_addr).m_relayRoute.m_relayRoutingID = uVar19;
-              *(undefined4 *)&(this->m_addr).m_relayRoute.field_0xc = uVar11;
-              uVar11 = *(undefined4 *)&param_1->field_0x94;
-              (this->m_addr).m_type = param_1->m_type;
-              *(undefined4 *)&(this->m_addr).field_0x94 = uVar11;
+                   *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x60);
+              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x68) = uVar6;
+              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x70) = uVar7;
+              *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x78) = uVar8;
+              uVar15 = (addr->m_relayRoute).m_relayRoutingID;
+              uVar10 = *(undefined4 *)&(addr->m_relayRoute).field_0xc;
+              (this->m_addr).m_relayRoute.m_relayID = (addr->m_relayRoute).m_relayID;
+              (this->m_addr).m_relayRoute.m_relayRoutingID = uVar15;
+              *(undefined4 *)&(this->m_addr).m_relayRoute.field_0xc = uVar10;
+              uVar10 = *(undefined4 *)&addr->field_0x94;
+              (this->m_addr).m_type = addr->m_type;
+              *(undefined4 *)&(this->m_addr).field_0x94 = uVar10;
             }
           }
           else {
-            bVar13 = bdSockAddr::compare(&param_1->m_address,&pbVar18->m_address,true);
-            if (bVar13) {
+            bVar12 = bdSockAddr::compare(&addr->m_address,&other->m_address,true);
+            if (bVar12) {
               this->m_migrating = false;
             }
           }
-          pbVar12 = local_5a8;
-          uVar19 = local_5c8;
-          lVar6 = (this->m_addr).m_address.inUn.m_sockaddrStorage.__ss_align;
-          uVar7 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x10);
-          uVar8 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x18);
-          *(undefined8 *)&(param_1->m_address).inUn = *(undefined8 *)&(this->m_addr).m_address.inUn;
-          (param_1->m_address).inUn.m_sockaddrStorage.__ss_align = lVar6;
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x10) = uVar7;
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x18) = uVar8;
-          uVar7 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x28);
-          uVar8 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x30);
-          uVar9 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x38);
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x20) =
+          pbVar11 = local_5a8;
+          uVar15 = local_5c8;
+          lVar5 = (this->m_addr).m_address.inUn.m_sockaddrStorage.__ss_align;
+          uVar6 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x10);
+          uVar7 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x18);
+          *(undefined8 *)&(addr->m_address).inUn = *(undefined8 *)&(this->m_addr).m_address.inUn;
+          (addr->m_address).inUn.m_sockaddrStorage.__ss_align = lVar5;
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x10) = uVar6;
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x18) = uVar7;
+          uVar6 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x28);
+          uVar7 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x30);
+          uVar8 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x38);
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x20) =
                *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x20);
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x28) = uVar7;
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x30) = uVar8;
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x38) = uVar9;
-          uVar7 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x48);
-          uVar8 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x50);
-          uVar9 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x58);
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x40) =
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x28) = uVar6;
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x30) = uVar7;
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x38) = uVar8;
+          uVar6 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x48);
+          uVar7 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x50);
+          uVar8 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x58);
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x40) =
                *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x40);
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x48) = uVar7;
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x50) = uVar8;
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x58) = uVar9;
-          uVar7 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x68);
-          uVar8 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x70);
-          uVar9 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x78);
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x60) =
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x48) = uVar6;
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x50) = uVar7;
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x58) = uVar8;
+          uVar6 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x68);
+          uVar7 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x70);
+          uVar8 = *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x78);
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x60) =
                *(undefined8 *)((longlong)&(this->m_addr).m_address.inUn + 0x60);
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x68) = uVar7;
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x70) = uVar8;
-          *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x78) = uVar9;
-          uVar20 = (this->m_addr).m_relayRoute.m_relayRoutingID;
-          uVar11 = *(undefined4 *)&(this->m_addr).m_relayRoute.field_0xc;
-          (param_1->m_relayRoute).m_relayID = (this->m_addr).m_relayRoute.m_relayID;
-          (param_1->m_relayRoute).m_relayRoutingID = uVar20;
-          *(undefined4 *)&(param_1->m_relayRoute).field_0xc = uVar11;
-          uVar11 = *(undefined4 *)&(this->m_addr).field_0x94;
-          param_1->m_type = (this->m_addr).m_type;
-          *(undefined4 *)&param_1->field_0x94 = uVar11;
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x68) = uVar6;
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x70) = uVar7;
+          *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x78) = uVar8;
+          uVar16 = (this->m_addr).m_relayRoute.m_relayRoutingID;
+          uVar10 = *(undefined4 *)&(this->m_addr).m_relayRoute.field_0xc;
+          (addr->m_relayRoute).m_relayID = (this->m_addr).m_relayRoute.m_relayID;
+          (addr->m_relayRoute).m_relayRoutingID = uVar16;
+          *(undefined4 *)&(addr->m_relayRoute).field_0xc = uVar10;
+          uVar10 = *(undefined4 *)&(this->m_addr).field_0x94;
+          addr->m_type = (this->m_addr).m_type;
+          *(undefined4 *)&addr->field_0x94 = uVar10;
           if (pbVar2 != local_5a8) {
             if (local_5a8->m_ptr != (bdAddrHandle *)0x0) {
               LOCK();
               plVar1 = &local_5a8->m_ptr->_padding_;
-              lVar10 = *plVar1;
+              lVar9 = *plVar1;
               *(int *)plVar1 = (int)*plVar1 + -1;
               UNLOCK();
-              if (((int)lVar10 == 1) && (pbVar5 = local_5a8->m_ptr, pbVar5 != (bdAddrHandle *)0x0))
-              {
-                (**(code **)pbVar5->_padding_)(pbVar5,1);
+              if (((int)lVar9 == 1) && (pbVar4 = local_5a8->m_ptr, pbVar4 != (bdAddrHandle *)0x0)) {
+                (**(code **)pbVar4->_padding_)(pbVar4,1);
               }
             }
-            pbVar5 = pbVar2->m_ptr;
-            pbVar12->m_ptr = pbVar5;
-            if (pbVar5 != (bdAddrHandle *)0x0) {
+            pbVar4 = pbVar2->m_ptr;
+            pbVar11->m_ptr = pbVar4;
+            if (pbVar4 != (bdAddrHandle *)0x0) {
               LOCK();
-              *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
+              *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
               UNLOCK();
             }
           }
@@ -1828,32 +1823,32 @@ bdDTLSAssociation::handleData
           memcpy(local_5a0,local_568,(ulonglong)local_5c8);
           goto LAB_14373e9dc;
         }
-        pcVar22 = "Insufficient space in the destination buffer.";
-        uVar20 = 0x3bd;
-        pcVar21 = "bdDTLSAssociation::handleData";
+        format = "Insufficient space in the destination buffer.";
+        uVar16 = 0x3bd;
+        pcVar17 = "bdDTLSAssociation::handleData";
         goto LAB_14373e9b9;
       }
       bdSequenceNumber::getValue(&local_5c4);
       bdSequenceNumber::getValue(&local_5c0);
-      pcVar21 = "bdDTLSAssociation: Invalid seq num (%u) is a duplicate of the last (%u).";
-      uVar20 = 0x63e;
+      pcVar17 = "bdDTLSAssociation: Invalid seq num (%u) is a duplicate of the last (%u).";
+      uVar16 = 0x63e;
     }
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
-                 ,"bdDTLSAssociation::verify",uVar20,pcVar21);
+                 ,"bdDTLSAssociation::verify",uVar16,pcVar17);
   }
   else {
-    pcVar22 = "bdDTLSAssociation: vtag not the same as local tag.";
-    uVar20 = 0x645;
-    pcVar21 = "bdDTLSAssociation::verify";
+    format = "bdDTLSAssociation: vtag not the same as local tag.";
+    uVar16 = 0x645;
+    pcVar17 = "bdDTLSAssociation::verify";
 LAB_14373e9b9:
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
-                 ,pcVar21,uVar20,pcVar22);
+                 ,pcVar17,uVar16,format);
   }
 LAB_14373e9dc:
   bdDTLSData::~bdDTLSData(&local_590);
-  return uVar19;
+  return uVar15;
 }
 
 
@@ -1868,7 +1863,7 @@ void __thiscall bdDTLSAssociation::sendInit(bdDTLSAssociation *this)
   byte bVar1;
   bdRoutingLayer *this_00;
   uint uVar2;
-  bdDTLSAssociationState bVar3;
+  bdDTLSAssociationState state;
   undefined1 auStackY_5c8 [32];
   uint local_588 [2];
   bdAddrHandle *local_580;
@@ -1896,15 +1891,15 @@ void __thiscall bdDTLSAssociation::sendInit(bdDTLSAssociation *this)
     }
     uVar2 = bdRoutingLayer::sendTo(this_00,(bdAddrHandle *)&local_580,local_528,local_588[0]);
     if (uVar2 == local_588[0]) {
-      bVar3 = BD_SEND_INIT_OK;
+      state = BD_SEND_INIT_OK;
     }
     else {
       bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/dtls",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                    ,"bdDTLSAssociation::sendInit",999,"Sending DTLS Init: Failed to send Init");
-      bVar3 = BD_SEND_INIT_FAIL;
+      state = BD_SEND_INIT_FAIL;
     }
-    bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar3);
+    bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
     bdStopwatch::start(&this->m_initTimer);
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
@@ -1932,20 +1927,20 @@ void __thiscall bdDTLSAssociation::sendInit(bdDTLSAssociation *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdDTLSAssociation::sendInitAck(bdDTLSAssociation *this,bdAddr *param_1,bdDTLSInit *param_2)
+bdDTLSAssociation::sendInitAck(bdDTLSAssociation *this,bdAddr *addr,bdDTLSInit *init)
 
 {
   bdDTLSStatus bVar1;
   bool bVar2;
-  ushort uVar3;
-  ushort uVar4;
-  uint uVar5;
-  bdDTLSRandom *pbVar6;
+  ushort vtag;
+  ushort initTag;
+  uint uVar3;
+  bdDTLSRandom *pbVar4;
   bdTrulyRandomImpl *this_00;
-  bdSecurityID bVar7;
-  bdDTLSAssociationState bVar8;
-  ushort uVar9;
-  ushort uVar10;
+  bdSecurityID secID;
+  bdDTLSAssociationState state;
+  ushort localTieTag;
+  ushort peerTieTag;
   undefined1 auStackY_788 [32];
   bdSecurityID local_718;
   undefined8 local_710;
@@ -1960,13 +1955,13 @@ bdDTLSAssociation::sendInitAck(bdDTLSAssociation *this,bdAddr *param_1,bdDTLSIni
   
   local_710 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_788;
-  uVar3 = bdDTLSInit::getInitTag(param_2);
-  uVar9 = 0;
-  pbVar6 = bdDTLSInit::getRandomData(param_2);
-  local_6a8.m_dtlsRandom._0_8_ = *(undefined8 *)pbVar6->m_dtlsRandom;
-  local_6a8.m_dtlsRandom._8_8_ = *(undefined8 *)(pbVar6->m_dtlsRandom + 8);
-  local_6a8.m_dtlsRandom._16_8_ = *(undefined8 *)(pbVar6->m_dtlsRandom + 0x10);
-  local_6a8.m_dtlsRandom._24_8_ = *(undefined8 *)(pbVar6->m_dtlsRandom + 0x18);
+  vtag = bdDTLSInit::getInitTag(init);
+  localTieTag = 0;
+  pbVar4 = bdDTLSInit::getRandomData(init);
+  local_6a8.m_dtlsRandom._0_8_ = *(undefined8 *)pbVar4->m_dtlsRandom;
+  local_6a8.m_dtlsRandom._8_8_ = *(undefined8 *)(pbVar4->m_dtlsRandom + 8);
+  local_6a8.m_dtlsRandom._16_8_ = *(undefined8 *)(pbVar4->m_dtlsRandom + 0x10);
+  local_6a8.m_dtlsRandom._24_8_ = *(undefined8 *)(pbVar4->m_dtlsRandom + 0x18);
   local_6a8.m_initialized = true;
   local_6d0.m_dtlsRandom._0_8_ = *(undefined8 *)(this->m_localRandom).m_dtlsRandom;
   local_6d0.m_dtlsRandom._8_8_ = *(undefined8 *)((this->m_localRandom).m_dtlsRandom + 8);
@@ -1974,33 +1969,33 @@ bdDTLSAssociation::sendInitAck(bdDTLSAssociation *this,bdAddr *param_1,bdDTLSIni
   local_6d0.m_dtlsRandom._24_8_ = *(undefined8 *)((this->m_localRandom).m_dtlsRandom + 0x18);
   local_6d0.m_initialized = true;
   bVar1 = this->m_state;
-  uVar10 = 0;
-  if ((bVar1 == BD_DTLS_CLOSED) || (uVar10 = 0, bVar1 == BD_DTLS_COOKIE_WAIT)) {
+  peerTieTag = 0;
+  if ((bVar1 == BD_DTLS_CLOSED) || (peerTieTag = 0, bVar1 == BD_DTLS_COOKIE_WAIT)) {
 LAB_143740f82:
-    uVar4 = this->m_localTag;
+    initTag = this->m_localTag;
   }
   else {
     if (bVar1 == BD_DTLS_COOKIE_ECHOED) {
-      uVar10 = this->m_peerTag;
-      uVar9 = this->m_localTag;
+      peerTieTag = this->m_peerTag;
+      localTieTag = this->m_localTag;
       goto LAB_143740f82;
     }
     if (bVar1 != BD_DTLS_ESTABLISHED) goto LAB_143741207;
-    uVar4 = makeTag(this);
+    initTag = makeTag(this);
     this_00 = bdSingleton<bdTrulyRandomImpl>::getInstance();
     bdTrulyRandomImpl::getRandomUByte8(this_00,local_6d0.m_dtlsRandom,0x20);
-    uVar10 = this->m_peerTag;
-    uVar9 = this->m_localTag;
+    peerTieTag = this->m_peerTag;
+    localTieTag = this->m_localTag;
   }
   local_6d0.m_initialized = true;
   bdSecurityID::bdSecurityID(&local_6d8);
-  bdDTLSInit::getSecID(param_2,&local_6d8);
+  bdDTLSInit::getSecID(init,&local_6d8);
   local_708 = &local_718;
-  bVar7.ab = (uchar  [8])bdSecurityID::bdSecurityID(&local_718,&local_6d8);
-  uVar5 = bdPlatformTiming::getLoResTimeStamp();
+  secID.ab = (uchar  [8])bdSecurityID::bdSecurityID(&local_718,&local_6d8);
+  uVar3 = bdPlatformTiming::getLoResTimeStamp();
   bdDTLSInitAck::bdDTLSInitAck
-            (&local_678,uVar3,uVar4,uVar4,uVar3,uVar9,uVar10,this->m_cypherSuite,&local_6d0,
-             &local_6a8,uVar5,param_1,bVar7);
+            (&local_678,vtag,initTag,initTag,vtag,localTieTag,peerTieTag,this->m_cypherSuite,
+             &local_6d0,&local_6a8,uVar3,addr,secID);
   bdHandleAssert(m_cookieKey.m_initialised,"m_initialised",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdnonce.inl"
                  ,"bdNonce<16>::getData",0x26,
@@ -2012,17 +2007,17 @@ LAB_143740f82:
   bVar2 = bdDTLSInitAck::sign(&local_678,local_700.m_hmac);
   if (bVar2) {
     bdDTLSInitAck::serialize(&local_678,local_558,0x508,0,(uint *)&local_718);
-    uVar5 = bdRoutingLayer::sendTo(this->m_routingLayer,param_1,local_558,local_718.ab._0_4_);
-    if (uVar5 == local_718.ab._0_4_) {
-      bVar8 = BD_SEND_INIT_ACK_OK;
+    uVar3 = bdRoutingLayer::sendTo(this->m_routingLayer,addr,local_558,local_718.ab._0_4_);
+    if (uVar3 == local_718.ab._0_4_) {
+      state = BD_SEND_INIT_ACK_OK;
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                    ,"bdDTLSAssociation::sendInitAck",0x44e,"Sending DTLS InitAck: Problem sending");
-      bVar8 = BD_SEND_INIT_ACK_FAIL;
+      state = BD_SEND_INIT_ACK_FAIL;
     }
-    bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar8);
+    bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                  ,"bdDTLSAssociation::sendInitAck",0x456,
@@ -2049,13 +2044,13 @@ LAB_143741207:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdDTLSAssociation::sendCookieEcho(bdDTLSAssociation *this,bdAddr *param_1)
+void __thiscall bdDTLSAssociation::sendCookieEcho(bdDTLSAssociation *this,bdAddr *addr)
 
 {
   byte bVar1;
-  bdECCKey *pbVar2;
-  uint uVar3;
-  bdDTLSAssociationState bVar4;
+  bdECCKey *ECCKey;
+  uint uVar2;
+  bdDTLSAssociationState state;
   undefined1 auStackY_788 [32];
   uint local_738 [2];
   bdCommonAddr *local_730;
@@ -2069,7 +2064,7 @@ void __thiscall bdDTLSAssociation::sendCookieEcho(bdDTLSAssociation *this,bdAddr
   bVar1 = this->m_cookieResends;
   this->m_cookieResends = bVar1 + 1;
   if (bVar1 < 0xf1) {
-    pbVar2 = this->m_ECCKey;
+    ECCKey = this->m_ECCKey;
     local_730 = (this->m_localCommonAddr).m_ptr;
     if (local_730 != (bdCommonAddr *)0x0) {
       LOCK();
@@ -2077,25 +2072,25 @@ void __thiscall bdDTLSAssociation::sendCookieEcho(bdDTLSAssociation *this,bdAddr
       UNLOCK();
     }
     bdDTLSCookieEcho::bdDTLSCookieEcho
-              (&local_718,this->m_peerTag,&this->m_initAck,(bdCommonAddr *)&local_730,pbVar2);
+              (&local_718,this->m_peerTag,&this->m_initAck,(bdCommonAddr *)&local_730,ECCKey);
     bdDTLSCookieEcho::serialize(&local_718,local_528,0x508,0,local_738);
-    uVar3 = bdRoutingLayer::sendTo(this->m_routingLayer,param_1,local_528,local_738[0]);
-    if (uVar3 == local_738[0]) {
+    uVar2 = bdRoutingLayer::sendTo(this->m_routingLayer,addr,local_528,local_738[0]);
+    if (uVar2 == local_738[0]) {
       bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                    ,"bdDTLSAssociation::sendCookieEcho",0x475,
                    "Sending DTLS CookieEcho: m_localTag/m_peerTag: %X/%X");
       this->m_state = BD_DTLS_COOKIE_ECHOED;
-      bVar4 = BD_SEND_COOKIE_ECHO_OK;
+      state = BD_SEND_COOKIE_ECHO_OK;
     }
     else {
       bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/dtls",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                    ,"bdDTLSAssociation::sendCookieEcho",0x470,
                    "Sending DTLS CookieEcho: Failed to send cookie echo");
-      bVar4 = BD_SEND_COOKIE_ECHO_FAIL;
+      state = BD_SEND_COOKIE_ECHO_FAIL;
     }
-    bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar4);
+    bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
     bdStopwatch::start(&this->m_cookieTimer);
     bdDTLSCookieEcho::~bdDTLSCookieEcho(&local_718);
   }
@@ -2118,13 +2113,13 @@ void __thiscall bdDTLSAssociation::sendCookieEcho(bdDTLSAssociation *this,bdAddr
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdDTLSAssociation::sendCookieAck(bdDTLSAssociation *this,bdAddr *param_1,bdDTLSCookieEcho *param_2)
+bdDTLSAssociation::sendCookieAck(bdDTLSAssociation *this,bdAddr *addr,bdDTLSCookieEcho *__formal)
 
 {
   bool bVar1;
   uint uVar2;
-  bdSecurityID bVar3;
-  bdDTLSAssociationState bVar4;
+  bdSecurityID secID;
+  bdDTLSAssociationState state;
   undefined1 auStackY_698 [32];
   uint local_648;
   uint local_644;
@@ -2146,23 +2141,23 @@ bdDTLSAssociation::sendCookieAck(bdDTLSAssociation *this,bdAddr *param_1,bdDTLSC
                  "Sending DTLS CookieAck: Problem with DH ECC key");
     bdDTLSAssociationTelemetry::setState(&this->m_telemetry,BD_SEND_COOKIE_ACK_FAIL_ECC_KEY);
   }
-  bVar3.ab = (uchar  [8])
+  secID.ab = (uchar  [8])
              bdSecurityID::bdSecurityID
                        (&local_640,&(((this->m_addrHandle).m_ptr)->m_endpoint).m_secID);
-  bdDTLSCookieAck::bdDTLSCookieAck(&local_628,this->m_peerTag,local_5a8,bVar3);
+  bdDTLSCookieAck::bdDTLSCookieAck(&local_628,this->m_peerTag,local_5a8,secID);
   bdDTLSCookieAck::serialize(&local_628,local_538,0x508,0,&local_644);
-  uVar2 = bdRoutingLayer::sendTo(this->m_routingLayer,param_1,local_538,local_644);
+  uVar2 = bdRoutingLayer::sendTo(this->m_routingLayer,addr,local_538,local_644);
   if (uVar2 == local_644) {
-    bVar4 = BD_SEND_COOKIE_ACK_OK;
+    state = BD_SEND_COOKIE_ACK_OK;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                  ,"bdDTLSAssociation::sendCookieAck",0x49a,
                  "Sending DTLS CookieAck: Failed to send CookieAck");
-    bVar4 = BD_SEND_COOKIE_ACK_FAIL;
+    state = BD_SEND_COOKIE_ACK_FAIL;
   }
-  bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar4);
+  bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                ,"bdDTLSAssociation::sendCookieAck",0x4a2,
@@ -2179,11 +2174,11 @@ bdDTLSAssociation::sendCookieAck(bdDTLSAssociation *this,bdAddr *param_1,bdDTLSC
 
 void __thiscall
 bdDTLSAssociation::sendError
-          (bdDTLSAssociation *this,bdAddr *param_1,bdSecurityID *param_2,bdDTLSErrorType *param_3)
+          (bdDTLSAssociation *this,bdAddr *addr,bdSecurityID *secID,bdDTLSErrorType *type)
 
 {
   uint uVar1;
-  bdDTLSAssociationState bVar2;
+  bdDTLSAssociationState state;
   undefined1 auStackY_5a8 [32];
   uint local_568 [2];
   undefined8 local_560;
@@ -2193,19 +2188,19 @@ bdDTLSAssociation::sendError
   
   local_560 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_5a8;
-  bdDTLSError::bdDTLSError(&local_558,this->m_peerTag,*param_3,param_2);
+  bdDTLSError::bdDTLSError(&local_558,this->m_peerTag,*type,secID);
   bdDTLSError::serialize(&local_558,local_538,0x508,0,local_568);
-  uVar1 = bdRoutingLayer::sendTo(this->m_routingLayer,param_1,local_538,local_568[0]);
+  uVar1 = bdRoutingLayer::sendTo(this->m_routingLayer,addr,local_538,local_568[0]);
   if (uVar1 == local_568[0]) {
-    bVar2 = BD_SEND_ERROR_OK;
+    state = BD_SEND_ERROR_OK;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                  ,"bdDTLSAssociation::sendError",0x4b3,"Sending DTLS Error: Failed to send Error");
-    bVar2 = BD_SEND_ERROR_FAIL;
+    state = BD_SEND_ERROR_FAIL;
   }
-  bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar2);
+  bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/dtls",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                ,"bdDTLSAssociation::sendError",0x4bb,"Sending DTLS Error: etype[%d]");
@@ -2220,35 +2215,35 @@ bdDTLSAssociation::sendError
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-bdDTLSAssociation::sendData(bdDTLSAssociation *this,bdAddr *param_1,void *param_2,uint param_3)
+bdDTLSAssociation::sendData(bdDTLSAssociation *this,bdAddr *addr,void *data,uint length)
 
 {
-  uint uVar1;
-  bdDTLSAssociationState bVar2;
+  uint length_00;
+  bdDTLSAssociationState state;
   undefined1 auStackY_588 [32];
   undefined1 local_548 [1296];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_588;
-  if (param_3 < 0x4f7) {
-    uVar1 = prepareData(this,param_2,param_3,local_548,0x508);
-    if ((int)uVar1 < 0) {
+  if (length < 0x4f7) {
+    length_00 = prepareData(this,data,length,local_548,0x508);
+    if ((int)length_00 < 0) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                    ,"bdDTLSAssociation::sendData",0x4cf,"Send DTLS Data: Packet creation failed.");
-      bVar2 = BD_SEND_DATA_FAIL_CREATION;
+      state = BD_SEND_DATA_FAIL_CREATION;
     }
     else {
-      uVar1 = bdRoutingLayer::sendTo(this->m_routingLayer,param_1,local_548,uVar1);
-      bVar2 = BD_SEND_DATA_OK;
+      length_00 = bdRoutingLayer::sendTo(this->m_routingLayer,addr,local_548,length_00);
+      state = BD_SEND_DATA_OK;
     }
-    bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar2);
+    bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
   }
   else {
     bdDTLSAssociationTelemetry::setState(&this->m_telemetry,BD_SEND_DATA_FAIL_SIZE);
-    uVar1 = 0xfffffffa;
+    length_00 = 0xfffffffa;
   }
-  return uVar1;
+  return length_00;
 }
 
 
@@ -2259,18 +2254,18 @@ bdDTLSAssociation::sendData(bdDTLSAssociation *this,bdAddr *param_1,void *param_
 
 int __thiscall
 bdDTLSAssociation::prepareData
-          (bdDTLSAssociation *this,void *param_1,uint param_2,void *param_3,uint param_4)
+          (bdDTLSAssociation *this,void *data,uint length,void *outData,uint outDataSize)
 
 {
   bdMutex *this_00;
   bdSequenceNumber *this_01;
-  ushort uVar1;
-  bool bVar2;
-  int iVar3;
-  bdHash *pbVar4;
-  bdCypher *pbVar5;
-  bdDTLSAssociationState bVar6;
-  uint uVar7;
+  ushort cypherSuite;
+  bool bVar1;
+  int iVar2;
+  bdHash *hash;
+  bdCypher *cypher;
+  bdDTLSAssociationState state;
+  uint uVar3;
   undefined1 auStackY_e8 [32];
   uint local_88;
   undefined1 local_84 [4];
@@ -2283,44 +2278,44 @@ bdDTLSAssociation::prepareData
   
   local_70 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_80 = param_1;
-  local_78 = param_3;
+  local_80 = data;
+  local_78 = outData;
   if (this->m_state == BD_DTLS_ESTABLISHED) {
-    if ((param_2 < 0x4f7) && (param_2 + 0x12 <= param_4)) {
+    if ((length < 0x4f7) && (length + 0x12 <= outDataSize)) {
       this_00 = &this->m_mutex;
       local_68 = this_00;
       bdMutex::lock(this_00);
       this_01 = &this->m_seqNum;
       bdSequenceNumber::operator++(this_01,(int)local_84);
-      iVar3 = bdSequenceNumber::getValue(this_01);
-      bdDTLSData::bdDTLSData(&local_60,this->m_peerTag,(ushort)iVar3);
+      iVar2 = bdSequenceNumber::getValue(this_01);
+      bdDTLSData::bdDTLSData(&local_60,this->m_peerTag,(ushort)iVar2);
       local_88 = 0;
-      uVar1 = this->m_cypherSuite;
-      pbVar4 = bdDynamicHash::getHash(&this->m_hash);
-      pbVar5 = bdDynamicCypher::getCypher(&this->m_sendingCypher);
-      bVar2 = bdDTLSData::serialize
-                        (&local_60,local_78,param_4,0,&local_88,this_01,&this->m_sendingIVMaterial,
-                         local_80,param_2,pbVar5,pbVar4,uVar1);
-      if (bVar2) {
-        bVar6 = BD_PREPARE_DATA_OK;
-        uVar7 = local_88;
+      cypherSuite = this->m_cypherSuite;
+      hash = bdDynamicHash::getHash(&this->m_hash);
+      cypher = bdDynamicCypher::getCypher(&this->m_sendingCypher);
+      bVar1 = bdDTLSData::serialize
+                        (&local_60,local_78,outDataSize,0,&local_88,this_01,
+                         &this->m_sendingIVMaterial,local_80,length,cypher,hash,cypherSuite);
+      if (bVar1) {
+        state = BD_PREPARE_DATA_OK;
+        uVar3 = local_88;
       }
       else {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                      ,"bdDTLSAssociation::prepareData",0x4f2,
                      "Prepare DTLS Data: Packet creation failed.");
-        bVar6 = BD_PREPARE_DATA_FAIL_CREATION;
-        uVar7 = 0xffffffff;
+        state = BD_PREPARE_DATA_FAIL_CREATION;
+        uVar3 = 0xffffffff;
       }
-      bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar6);
+      bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
       bdHandleAssert(local_88 < 0x508,"packetLength < BD_MAX_DATAGRAM_SIZE",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                      ,"bdDTLSAssociation::prepareData",0x4fc,
                      "Prepare DTLS Data: Packet Length[%u] > BD_MAX_DATAGRAM_SIZE");
       bdDTLSData::~bdDTLSData(&local_60);
       bdMutex::unlock(this_00);
-      return uVar7;
+      return uVar3;
     }
   }
   else {
@@ -2337,7 +2332,7 @@ bdDTLSAssociation::prepareData
 
 void __thiscall
 bdDTLSAssociation::migrate
-          (bdDTLSAssociation *this,bdReference<bdCommonAddr> *param_1,bdAddr *param_2)
+          (bdDTLSAssociation *this,bdReference<bdCommonAddr> *newCommonAddr,bdAddr *newRealAddr)
 
 {
   bdHandleAssert(this->m_state == BD_DTLS_ESTABLISHED,"m_state == BD_DTLS_ESTABLISHED",
@@ -2345,7 +2340,7 @@ bdDTLSAssociation::migrate
                  ,"bdDTLSAssociation::migrate",0x50d,"Reconnect supported only for established DTLS"
                 );
   bdMutex::lock(&this->m_mutex);
-  updateAddress(this,&(((this->m_addrHandle).m_ptr)->m_endpoint).m_secID,param_1,param_2);
+  updateAddress(this,&(((this->m_addrHandle).m_ptr)->m_endpoint).m_secID,newCommonAddr,newRealAddr);
   this->m_migrating = true;
   bdMutex::unlock(&this->m_mutex);
   return;
@@ -2441,21 +2436,21 @@ void __thiscall bdDTLSAssociation::reset(bdDTLSAssociation *this)
 
 bool __thiscall
 bdDTLSAssociation::calculateSharedKey
-          (bdDTLSAssociation *this,uchar *param_1,uint param_2,bdSecurityID *param_3)
+          (bdDTLSAssociation *this,uchar *pubKey,uint keylen,bdSecurityID *secID)
 
 {
   bool bVar1;
   char cVar2;
-  uint uVar3;
-  bdCypher *pbVar4;
-  bdHash *pbVar5;
-  uchar (*pauVar6) [32];
-  bdLogMessageType bVar7;
-  char *pcVar8;
-  ulonglong uVar9;
+  uint outBufferSize;
+  bdCypher *pbVar3;
+  bdHash *pbVar4;
+  uchar (*pauVar5) [32];
+  bdLogMessageType type;
+  char *baseChannel;
+  ulonglong uVar6;
   undefined1 auStackY_2c8 [32];
-  uint uVar10;
-  char *pcVar11;
+  uint uVar7;
+  char *format;
   uint local_288;
   uint local_284 [3];
   bdSecurityKey local_278;
@@ -2485,12 +2480,12 @@ bdDTLSAssociation::calculateSharedKey
   local_284[2] = 0xffffffff;
   local_58 = __security_cookie ^ (ulonglong)auStackY_2c8;
   bdSecurityKey::bdSecurityKey(&local_278);
-  bVar1 = bdSecurityKeyMap::get(this->m_keyMap,param_3,&local_278);
+  bVar1 = bdSecurityKeyMap::get(this->m_keyMap,secID,&local_278);
   if (bVar1) {
-    bVar1 = bdECCKey::generateSharedSecret(this->m_ECCKey,param_1,param_2,local_1a8 + 0x20,0x2c);
+    bVar1 = bdECCKey::generateSharedSecret(this->m_ECCKey,pubKey,keylen,local_1a8 + 0x20,0x2c);
     if (!bVar1) {
-      pcVar11 = "bdDTLSAssociation: Couldn\'t generate shared secret";
-      uVar10 = 0x554;
+      format = "bdDTLSAssociation: Couldn\'t generate shared secret";
+      uVar7 = 0x554;
       goto LAB_14373bfe6;
     }
     local_268[0] = '\0';
@@ -2525,14 +2520,14 @@ bdDTLSAssociation::calculateSharedKey
     local_268[0x1d] = '\0';
     local_268[0x1e] = '\0';
     local_268[0x1f] = '\0';
-    uVar3 = bdCryptoDynamic::getCypherAlgorithmKeySize(this->m_cypherAlgorithm);
-    pbVar4 = bdDynamicCypher::getCypher(&this->m_sendingCypher);
-    uVar10 = pbVar4->m_blockSize;
-    bdHandleAssert(uVar3 < 0x21,"cypherKeySize <= BD_DTLS_SECRET_SIZE",
+    outBufferSize = bdCryptoDynamic::getCypherAlgorithmKeySize(this->m_cypherAlgorithm);
+    pbVar3 = bdDynamicCypher::getCypher(&this->m_sendingCypher);
+    uVar7 = pbVar3->m_blockSize;
+    bdHandleAssert(outBufferSize < 0x21,"cypherKeySize <= BD_DTLS_SECRET_SIZE",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                    ,"bdDTLSAssociation::calculateSharedKey",0x55f,
                    "bdDTLSAssociation: cypherKeySize too large");
-    bdHandleAssert(uVar10 < 0x21,"cypherBlockSize <= BD_DTLS_SECRET_SIZE",
+    bdHandleAssert(uVar7 < 0x21,"cypherBlockSize <= BD_DTLS_SECRET_SIZE",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                    ,"bdDTLSAssociation::calculateSharedKey",0x560,
                    "bdDTLSAssociation: cypherBlockSize too large");
@@ -2554,8 +2549,8 @@ bdDTLSAssociation::calculateSharedKey
       auStack_164[6] = local_278.ab[0xe];
       auStack_164[7] = local_278.ab[0xf];
       local_288 = 0x20;
-      pbVar5 = bdDynamicHash::getHash(&this->m_hash);
-      cVar2 = (**(code **)(pbVar5->_padding_ + 8))(pbVar5,local_1a8 + 0x20,0x2c,local_268);
+      pbVar4 = bdDynamicHash::getHash(&this->m_hash);
+      cVar2 = (**(code **)(pbVar4->_padding_ + 8))(pbVar4,local_1a8 + 0x20,0x2c,local_268);
       if (cVar2 != '\0') {
         bdCryptoUtils::zeroBuffer(local_1a8 + 0x20,0x2c);
         *(undefined8 *)this->m_sendingIVMaterial = local_268._0_8_;
@@ -2566,33 +2561,33 @@ bdDTLSAssociation::calculateSharedKey
         *(undefined8 *)(this->m_receivingIVMaterial + 8) = local_268._8_8_;
         *(undefined8 *)(this->m_receivingIVMaterial + 0x10) = local_268._16_8_;
         *(undefined8 *)(this->m_receivingIVMaterial + 0x18) = local_268._24_8_;
-        pbVar4 = bdDynamicCypher::getCypher(&this->m_sendingCypher);
-        cVar2 = (**(code **)(pbVar4->_padding_ + 8))(pbVar4,local_268,uVar3);
+        pbVar3 = bdDynamicCypher::getCypher(&this->m_sendingCypher);
+        cVar2 = (**(code **)(pbVar3->_padding_ + 8))(pbVar3,local_268,outBufferSize);
         if (cVar2 != '\0') {
-          pbVar4 = bdDynamicCypher::getCypher(&this->m_receivingCypher);
-          cVar2 = (**(code **)(pbVar4->_padding_ + 8))(pbVar4,local_268,uVar3);
+          pbVar3 = bdDynamicCypher::getCypher(&this->m_receivingCypher);
+          cVar2 = (**(code **)(pbVar3->_padding_ + 8))(pbVar3,local_268,outBufferSize);
           if (cVar2 == '\0') goto LAB_14373c1ba;
           goto LAB_14373c7ef;
         }
 LAB_14373c1ba:
-        uVar10 = 0x57f;
+        uVar7 = 0x57f;
         goto LAB_14373c7ba;
       }
-      pcVar11 = "bdDTLSAssociation: Unable to hash the shared secret";
-      uVar10 = 0x56f;
-      pcVar8 = "warn/";
-      bVar7 = BD_LOG_WARNING;
+      format = "bdDTLSAssociation: Unable to hash the shared secret";
+      uVar7 = 0x56f;
+      baseChannel = "warn/";
+      type = BD_LOG_WARNING;
       goto LAB_14373c830;
     }
     if (BD_DTLS_VERSION < 3) {
-      pcVar11 = "bdDTLSAssociation: Unknown BD_DTLS_VERSION";
-      uVar10 = 0x610;
-      pcVar8 = "err/";
-      bVar7 = BD_LOG_ERROR;
+      format = "bdDTLSAssociation: Unknown BD_DTLS_VERSION";
+      uVar7 = 0x610;
+      baseChannel = "err/";
+      type = BD_LOG_ERROR;
       goto LAB_14373c830;
     }
-    pbVar5 = bdDynamicHash::getHash(&this->m_hash);
-    bdHandleAssert(pbVar5->m_digestSize == 0x20,"hashSize == BD_SHA256_HASH_SIZE",
+    pbVar4 = bdDynamicHash::getHash(&this->m_hash);
+    bdHandleAssert(pbVar4->m_digestSize == 0x20,"hashSize == BD_SHA256_HASH_SIZE",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                    ,"bdDTLSAssociation::calculateSharedKey",0x5a3,
                    "bdDTLSAssociation: DTLS_V3 only SHA256 HKDF is supported");
@@ -2685,35 +2680,35 @@ LAB_14373c2a6:
     local_248[0x20] = 0;
     local_248[0x21] = 0;
     if (bVar1) {
-      pauVar6 = bdDTLSRandom::getData(&this->m_peerRandom);
-      bVar1 = bdBytePacker::appendBuffer(local_248,0x44,local_284[0],local_284,pauVar6,0x20);
+      pauVar5 = bdDTLSRandom::getData(&this->m_peerRandom);
+      bVar1 = bdBytePacker::appendBuffer(local_248,0x44,local_284[0],local_284,pauVar5,0x20);
       if (!bVar1) goto LAB_14373c499;
-      pauVar6 = bdDTLSRandom::getData(&this->m_localRandom);
-      bVar1 = bdBytePacker::appendBuffer(local_248,0x44,local_284[0],local_284,pauVar6,0x20);
+      pauVar5 = bdDTLSRandom::getData(&this->m_localRandom);
+      bVar1 = bdBytePacker::appendBuffer(local_248,0x44,local_284[0],local_284,pauVar5,0x20);
       if (!bVar1) goto LAB_14373c499;
-      uVar9 = (ulonglong)local_284[0];
-      uVar10 = local_284[0] + 2;
-      local_284[0] = uVar10;
-      bdHandleAssert(uVar10 < 0x45,"ok || (buffer == BD_NULL)",
+      uVar6 = (ulonglong)local_284[0];
+      uVar7 = local_284[0] + 2;
+      local_284[0] = uVar7;
+      bdHandleAssert(uVar7 < 0x45,"ok || (buffer == BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes."
                     );
-      if (0x44 < uVar10) goto LAB_14373c499;
-      *(ushort *)((longlong)local_248 + uVar9) = this->m_peerTag;
-      uVar9 = (ulonglong)local_284[0];
-      uVar10 = local_284[0] + 2;
-      local_284[0] = uVar10;
-      bdHandleAssert(uVar10 < 0x45,"ok || (buffer == BD_NULL)",
+      if (0x44 < uVar7) goto LAB_14373c499;
+      *(ushort *)((longlong)local_248 + uVar6) = this->m_peerTag;
+      uVar6 = (ulonglong)local_284[0];
+      uVar7 = local_284[0] + 2;
+      local_284[0] = uVar7;
+      bdHandleAssert(uVar7 < 0x45,"ok || (buffer == BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes."
                     );
-      if (0x44 < uVar10) goto LAB_14373c499;
-      *(ushort *)((longlong)local_248 + uVar9) = this->m_localTag;
+      if (0x44 < uVar7) goto LAB_14373c499;
+      *(ushort *)((longlong)local_248 + uVar6) = this->m_localTag;
       bVar1 = bdDTLSUtils::deriveSecret
                         (&local_268,"nN<0dtEg1xrlhp8OS18Uuu=0YxuM2zk2!",(uchar *)local_248,0x44,
                          &local_158);
       if (!bVar1) goto LAB_14373c499;
-      bVar1 = bdDTLSUtils::hkdfExpandLabel(&local_158,"VI)",(uchar *)0x0,0,local_d8,uVar3);
+      bVar1 = bdDTLSUtils::hkdfExpandLabel(&local_158,"VI)",(uchar *)0x0,0,local_d8,outBufferSize);
       if (!bVar1) goto LAB_14373c499;
       bVar1 = bdDTLSUtils::hkdfExpandLabel(&local_158,"ti",(uchar *)0x0,0,(uchar *)&local_98,0x20);
       if (!bVar1) goto LAB_14373c499;
@@ -2759,35 +2754,35 @@ LAB_14373c499:
     local_1f8[0x20] = 0;
     local_1f8[0x21] = 0;
     if (bVar1) {
-      pauVar6 = bdDTLSRandom::getData(&this->m_localRandom);
-      bVar1 = bdBytePacker::appendBuffer(local_1f8,0x44,local_288,&local_288,pauVar6,0x20);
+      pauVar5 = bdDTLSRandom::getData(&this->m_localRandom);
+      bVar1 = bdBytePacker::appendBuffer(local_1f8,0x44,local_288,&local_288,pauVar5,0x20);
       if (!bVar1) goto LAB_14373c6ff;
-      pauVar6 = bdDTLSRandom::getData(&this->m_peerRandom);
-      bVar1 = bdBytePacker::appendBuffer(local_1f8,0x44,local_288,&local_288,pauVar6,0x20);
+      pauVar5 = bdDTLSRandom::getData(&this->m_peerRandom);
+      bVar1 = bdBytePacker::appendBuffer(local_1f8,0x44,local_288,&local_288,pauVar5,0x20);
       if (!bVar1) goto LAB_14373c6ff;
-      uVar9 = (ulonglong)local_288;
-      uVar10 = local_288 + 2;
-      local_288 = uVar10;
-      bdHandleAssert(uVar10 < 0x45,"ok || (buffer == BD_NULL)",
+      uVar6 = (ulonglong)local_288;
+      uVar7 = local_288 + 2;
+      local_288 = uVar7;
+      bdHandleAssert(uVar7 < 0x45,"ok || (buffer == BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes."
                     );
-      if (0x44 < uVar10) goto LAB_14373c6ff;
-      *(ushort *)((longlong)local_1f8 + uVar9) = this->m_localTag;
-      uVar9 = (ulonglong)local_288;
-      uVar10 = local_288 + 2;
-      local_288 = uVar10;
-      bdHandleAssert(uVar10 < 0x45,"ok || (buffer == BD_NULL)",
+      if (0x44 < uVar7) goto LAB_14373c6ff;
+      *(ushort *)((longlong)local_1f8 + uVar6) = this->m_localTag;
+      uVar6 = (ulonglong)local_288;
+      uVar7 = local_288 + 2;
+      local_288 = uVar7;
+      bdHandleAssert(uVar7 < 0x45,"ok || (buffer == BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes."
                     );
-      if (0x44 < uVar10) goto LAB_14373c6ff;
-      *(ushort *)((longlong)local_1f8 + uVar9) = this->m_peerTag;
+      if (0x44 < uVar7) goto LAB_14373c6ff;
+      *(ushort *)((longlong)local_1f8 + uVar6) = this->m_peerTag;
       bVar1 = bdDTLSUtils::deriveSecret
                         (&local_268,"nN<0dtEg1xrlhp8OS18Uuu=0YxuM2zk2!",(uchar *)local_1f8,0x44,
                          &local_138);
       if (!bVar1) goto LAB_14373c6ff;
-      bVar1 = bdDTLSUtils::hkdfExpandLabel(&local_138,"VI)",(uchar *)0x0,0,local_b8,uVar3);
+      bVar1 = bdDTLSUtils::hkdfExpandLabel(&local_138,"VI)",(uchar *)0x0,0,local_b8,outBufferSize);
       if (!bVar1) goto LAB_14373c6ff;
       bVar1 = bdDTLSUtils::hkdfExpandLabel(&local_138,"ti",(uchar *)0x0,0,(uchar *)&local_78,0x20);
       if (!bVar1) goto LAB_14373c6ff;
@@ -2799,11 +2794,11 @@ LAB_14373c499:
       *(undefined8 *)(this->m_receivingIVMaterial + 8) = uStack_70;
       *(undefined8 *)(this->m_receivingIVMaterial + 0x10) = uStack_68;
       *(undefined8 *)(this->m_receivingIVMaterial + 0x18) = uStack_60;
-      pbVar4 = bdDynamicCypher::getCypher(&this->m_sendingCypher);
-      cVar2 = (**(code **)(pbVar4->_padding_ + 8))(pbVar4,local_d8,uVar3);
+      pbVar3 = bdDynamicCypher::getCypher(&this->m_sendingCypher);
+      cVar2 = (**(code **)(pbVar3->_padding_ + 8))(pbVar3,local_d8,outBufferSize);
       if (cVar2 == '\0') goto LAB_14373c6ff;
-      pbVar4 = bdDynamicCypher::getCypher(&this->m_receivingCypher);
-      cVar2 = (**(code **)(pbVar4->_padding_ + 8))(pbVar4,local_b8,uVar3);
+      pbVar3 = bdDynamicCypher::getCypher(&this->m_receivingCypher);
+      cVar2 = (**(code **)(pbVar3->_padding_ + 8))(pbVar3,local_b8,outBufferSize);
       if (cVar2 == '\0') goto LAB_14373c6ff;
       bVar1 = true;
     }
@@ -2828,24 +2823,24 @@ LAB_14373c7ef:
       bVar1 = true;
       goto LAB_14373c84a;
     }
-    uVar10 = 0x609;
+    uVar7 = 0x609;
 LAB_14373c7ba:
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
-                 ,"bdDTLSAssociation::calculateSharedKey",uVar10,
+                 ,"bdDTLSAssociation::calculateSharedKey",uVar7,
                  "bdDTLSAssociation: Cypher->init() failed");
     bdCryptoUtils::zeroBuffer(local_268,0x20);
   }
   else {
-    pcVar11 = "bdDTLSAssociation: secID not in m_keyMap";
-    uVar10 = 0x549;
+    format = "bdDTLSAssociation: secID not in m_keyMap";
+    uVar7 = 0x549;
 LAB_14373bfe6:
-    pcVar8 = "warn/";
-    bVar7 = BD_LOG_WARNING;
+    baseChannel = "warn/";
+    type = BD_LOG_WARNING;
 LAB_14373c830:
-    bdLogMessage(bVar7,pcVar8,"bdSocket/dtls",
+    bdLogMessage(type,baseChannel,"bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
-                 ,"bdDTLSAssociation::calculateSharedKey",uVar10,pcVar11);
+                 ,"bdDTLSAssociation::calculateSharedKey",uVar7,format);
   }
   bVar1 = false;
 LAB_14373c84a:
@@ -2856,7 +2851,7 @@ LAB_14373c84a:
 
 // 1437418B0  verify  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bddtlsassociation.cpp:1573)
 
-bool __thiscall bdDTLSAssociation::verify(bdDTLSAssociation *this,bdDTLSData *param_1)
+bool __thiscall bdDTLSAssociation::verify(bdDTLSAssociation *this,bdDTLSData *dataPacket)
 
 {
   bdSequenceStatus bVar1;
@@ -2864,11 +2859,11 @@ bool __thiscall bdDTLSAssociation::verify(bdDTLSAssociation *this,bdDTLSData *pa
   bdSequenceNumber local_res8 [2];
   bdSequenceNumber local_res10 [2];
   bdSequenceNumber local_res18 [2];
-  uint uVar3;
-  char *pcVar4;
+  uint line;
+  char *format;
   
   bdSequenceNumber::bdSequenceNumber(local_res18,-1);
-  if (*(ushort *)((longlong)&param_1->_padding_ + 2) != this->m_localTag) {
+  if (*(ushort *)((longlong)&dataPacket->_padding_ + 2) != this->m_localTag) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                  ,"bdDTLSAssociation::verify",0x645,
@@ -2878,13 +2873,13 @@ bool __thiscall bdDTLSAssociation::verify(bdDTLSAssociation *this,bdDTLSData *pa
   pbVar2 = bdSequenceNumberStore::getLastSequenceNumber(&this->m_incomingSeqNums);
   local_res8[0].m_seqNum = pbVar2->m_seqNum;
   bdSequenceNumber::bdSequenceNumber
-            (local_res10,local_res8,(uint)*(ushort *)((longlong)&param_1->_padding_ + 4),0x10);
+            (local_res10,local_res8,(uint)*(ushort *)((longlong)&dataPacket->_padding_ + 4),0x10);
   bVar1 = bdSequenceNumberStore::check(&this->m_incomingSeqNums,local_res10);
   if (bVar1 == BD_SN_INVALID_SMALLER) {
     bdSequenceNumber::getValue(local_res8);
     bdSequenceNumber::getValue(local_res10);
-    pcVar4 = "bdDTLSAssociation: Invalid seq num (%u) is smaller than last (%u).";
-    uVar3 = 0x638;
+    format = "bdDTLSAssociation: Invalid seq num (%u) is smaller than last (%u).";
+    line = 0x638;
   }
   else {
     if ((bVar1 == BD_SN_VALID_SMALLER) || (bVar1 - BD_SN_VALID_LARGER < 2)) {
@@ -2892,45 +2887,45 @@ bool __thiscall bdDTLSAssociation::verify(bdDTLSAssociation *this,bdDTLSData *pa
     }
     bdSequenceNumber::getValue(local_res8);
     bdSequenceNumber::getValue(local_res10);
-    pcVar4 = "bdDTLSAssociation: Invalid seq num (%u) is a duplicate of the last (%u).";
-    uVar3 = 0x63e;
+    format = "bdDTLSAssociation: Invalid seq num (%u) is a duplicate of the last (%u).";
+    line = 0x63e;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
-               ,"bdDTLSAssociation::verify",uVar3,pcVar4);
+               ,"bdDTLSAssociation::verify",line,format);
   return false;
 }
 
 
 // 143741510  setState  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bddtlsassociation.cpp:1612)
 
-void __thiscall bdDTLSAssociation::setState(bdDTLSAssociation *this,bdDTLSStatus param_1)
+void __thiscall bdDTLSAssociation::setState(bdDTLSAssociation *this,bdDTLSStatus status)
 
 {
-  int iVar1;
-  int iVar2;
-  bdAddr *pbVar3;
+  int recvSeqNum;
+  int sendSeqNum;
+  bdAddr *peerAddr;
   bdSequenceNumber *this_00;
   bdAddr bStack_a8;
   
-  this->m_state = param_1;
-  if (param_1 == BD_DTLS_CLOSED) {
+  this->m_state = status;
+  if (status == BD_DTLS_CLOSED) {
     if ((this->m_telemetry).m_telemetryPending != false) {
       bdDTLSAssociationTelemetry::setLifetime(&this->m_telemetry);
-      pbVar3 = bdAddr::bdAddr(&bStack_a8,&this->m_addr);
-      bdDTLSAssociationTelemetry::setPeerAddr(&this->m_telemetry,pbVar3);
+      peerAddr = bdAddr::bdAddr(&bStack_a8,&this->m_addr);
+      bdDTLSAssociationTelemetry::setPeerAddr(&this->m_telemetry,peerAddr);
       bdDTLSAssociationTelemetry::setInitResends(&this->m_telemetry,this->m_initResends);
       bdDTLSAssociationTelemetry::setCookieResends(&this->m_telemetry,this->m_cookieResends);
       this_00 = bdSequenceNumberStore::getLastSequenceNumber(&this->m_incomingSeqNums);
-      iVar1 = bdSequenceNumber::getValue(this_00);
-      iVar2 = bdSequenceNumber::getValue(&this->m_seqNum);
-      bdDTLSAssociationTelemetry::setSeqNums(&this->m_telemetry,iVar2,iVar1);
+      recvSeqNum = bdSequenceNumber::getValue(this_00);
+      sendSeqNum = bdSequenceNumber::getValue(&this->m_seqNum);
+      bdDTLSAssociationTelemetry::setSeqNums(&this->m_telemetry,sendSeqNum,recvSeqNum);
       bdTelemetry::addDTLSAssociation(&this->m_telemetry);
       (this->m_telemetry).m_telemetryPending = false;
     }
     return;
   }
-  if (param_1 == BD_DTLS_ESTABLISHED) {
+  if (status == BD_DTLS_ESTABLISHED) {
     bdDTLSAssociationTelemetry::setEstablishedTime(&this->m_telemetry);
     return;
   }
@@ -2943,21 +2938,21 @@ void __thiscall bdDTLSAssociation::setState(bdDTLSAssociation *this,bdDTLSStatus
 void __thiscall bdDTLSAssociation::updateTelemetry(bdDTLSAssociation *this)
 
 {
-  int iVar1;
-  int iVar2;
-  bdAddr *pbVar3;
+  int recvSeqNum;
+  int sendSeqNum;
+  bdAddr *peerAddr;
   bdSequenceNumber *this_00;
   bdAddr local_a8;
   
   bdDTLSAssociationTelemetry::setLifetime(&this->m_telemetry);
-  pbVar3 = bdAddr::bdAddr(&local_a8,&this->m_addr);
-  bdDTLSAssociationTelemetry::setPeerAddr(&this->m_telemetry,pbVar3);
+  peerAddr = bdAddr::bdAddr(&local_a8,&this->m_addr);
+  bdDTLSAssociationTelemetry::setPeerAddr(&this->m_telemetry,peerAddr);
   bdDTLSAssociationTelemetry::setInitResends(&this->m_telemetry,this->m_initResends);
   bdDTLSAssociationTelemetry::setCookieResends(&this->m_telemetry,this->m_cookieResends);
   this_00 = bdSequenceNumberStore::getLastSequenceNumber(&this->m_incomingSeqNums);
-  iVar1 = bdSequenceNumber::getValue(this_00);
-  iVar2 = bdSequenceNumber::getValue(&this->m_seqNum);
-  bdDTLSAssociationTelemetry::setSeqNums(&this->m_telemetry,iVar2,iVar1);
+  recvSeqNum = bdSequenceNumber::getValue(this_00);
+  sendSeqNum = bdSequenceNumber::getValue(&this->m_seqNum);
+  bdDTLSAssociationTelemetry::setSeqNums(&this->m_telemetry,sendSeqNum,recvSeqNum);
   return;
 }
 
@@ -2967,22 +2962,22 @@ void __thiscall bdDTLSAssociation::updateTelemetry(bdDTLSAssociation *this)
 void __thiscall bdDTLSAssociation::finalizeTelemetry(bdDTLSAssociation *this)
 
 {
-  int iVar1;
-  int iVar2;
-  bdAddr *pbVar3;
+  int recvSeqNum;
+  int sendSeqNum;
+  bdAddr *peerAddr;
   bdSequenceNumber *this_00;
   bdAddr local_a8;
   
   if ((this->m_telemetry).m_telemetryPending != false) {
     bdDTLSAssociationTelemetry::setLifetime(&this->m_telemetry);
-    pbVar3 = bdAddr::bdAddr(&local_a8,&this->m_addr);
-    bdDTLSAssociationTelemetry::setPeerAddr(&this->m_telemetry,pbVar3);
+    peerAddr = bdAddr::bdAddr(&local_a8,&this->m_addr);
+    bdDTLSAssociationTelemetry::setPeerAddr(&this->m_telemetry,peerAddr);
     bdDTLSAssociationTelemetry::setInitResends(&this->m_telemetry,this->m_initResends);
     bdDTLSAssociationTelemetry::setCookieResends(&this->m_telemetry,this->m_cookieResends);
     this_00 = bdSequenceNumberStore::getLastSequenceNumber(&this->m_incomingSeqNums);
-    iVar1 = bdSequenceNumber::getValue(this_00);
-    iVar2 = bdSequenceNumber::getValue(&this->m_seqNum);
-    bdDTLSAssociationTelemetry::setSeqNums(&this->m_telemetry,iVar2,iVar1);
+    recvSeqNum = bdSequenceNumber::getValue(this_00);
+    sendSeqNum = bdSequenceNumber::getValue(&this->m_seqNum);
+    bdDTLSAssociationTelemetry::setSeqNums(&this->m_telemetry,sendSeqNum,recvSeqNum);
     bdTelemetry::addDTLSAssociation(&this->m_telemetry);
     (this->m_telemetry).m_telemetryPending = false;
   }
@@ -2995,36 +2990,36 @@ void __thiscall bdDTLSAssociation::finalizeTelemetry(bdDTLSAssociation *this)
 
 bool __thiscall
 bdDTLSAssociation::checkCookieValidity
-          (bdDTLSAssociation *this,bdAddr *param_1,bdDTLSCookieEcho *param_2)
+          (bdDTLSAssociation *this,bdAddr *peerAddr,bdDTLSCookieEcho *cookiePacket)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
-  bdDTLSInitAck *pbVar4;
+  uint time1;
+  bdDTLSInitAck *pbVar3;
   bdAddr *this_00;
-  bdDTLSAssociationState bVar5;
+  bdDTLSAssociationState state;
   bdDynamicHMAC local_30;
   
   uVar2 = bdPlatformTiming::getLoResTimeStamp();
-  pbVar4 = bdDTLSCookieEcho::getCookie(param_2);
-  uVar3 = bdDTLSInitAck::getTimestamp(pbVar4);
-  uVar2 = bdPlatformTiming::getLoResElapsedTime(uVar3,uVar2);
+  pbVar3 = bdDTLSCookieEcho::getCookie(cookiePacket);
+  time1 = bdDTLSInitAck::getTimestamp(pbVar3);
+  uVar2 = bdPlatformTiming::getLoResElapsedTime(time1,uVar2);
   if (uVar2 < 0xe10) {
-    pbVar4 = bdDTLSCookieEcho::getCookie(param_2);
-    this_00 = bdDTLSInitAck::getPeerAddr(pbVar4);
-    bVar1 = bdSockAddr::compare(&this_00->m_address,&param_1->m_address,true);
+    pbVar3 = bdDTLSCookieEcho::getCookie(cookiePacket);
+    this_00 = bdDTLSInitAck::getPeerAddr(pbVar3);
+    bVar1 = bdSockAddr::compare(&this_00->m_address,&peerAddr->m_address,true);
     if (bVar1) {
       bdHandleAssert(m_cookieKey.m_initialised,"m_initialised",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdnonce.inl"
                      ,"bdNonce<16>::getData",0x26,
                      "Attempted to retrieve a nonce without initialising it first");
       bdDynamicHMAC::bdDynamicHMAC(&local_30,this->m_hashAlgorithm,m_cookieKey.m_nonce,0x10);
-      pbVar4 = bdDTLSCookieEcho::getCookie(param_2);
+      pbVar3 = bdDTLSCookieEcho::getCookie(cookiePacket);
       bdHandleAssert(local_30.m_hmac != (bdHMac *)0x0,"(m_hmac != BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                      ,"bdDynamicHMAC::getHMAC",0xb9,"HMac Object is NULL");
-      bVar1 = bdDTLSInitAck::verify(pbVar4,local_30.m_hmac);
+      bVar1 = bdDTLSInitAck::verify(pbVar3,local_30.m_hmac);
       if (!bVar1) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
@@ -3039,16 +3034,16 @@ bdDTLSAssociation::checkCookieValidity
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                  ,"bdDTLSAssociation::checkCookieValidity",0x685,
                  "bdDTLSAssociation: Wrong peer address");
-    bVar5 = BD_CHECK_COOKIE_VALIDITY_FAIL_PEER_ADDRESS;
+    state = BD_CHECK_COOKIE_VALIDITY_FAIL_PEER_ADDRESS;
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsassociation.cpp"
                  ,"bdDTLSAssociation::checkCookieValidity",0x68b,
                  "bdDTLSAssociation: Cookie expired. Age: %us");
-    bVar5 = BD_CHECK_COOKIE_VALIDITY_COOKIE_EXPIRED;
+    state = BD_CHECK_COOKIE_VALIDITY_COOKIE_EXPIRED;
   }
-  bdDTLSAssociationTelemetry::setState(&this->m_telemetry,bVar5);
+  bdDTLSAssociationTelemetry::setState(&this->m_telemetry,state);
   return false;
 }
 

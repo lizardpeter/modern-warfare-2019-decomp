@@ -67,31 +67,31 @@ XUID __cdecl XUID::RandomXUID(void)
 
 // 140E743A0  FromUniversalId  (online/xuid.cpp:48)
 
-XUID __cdecl XUID::FromUniversalId(ulong64 param_1)
+XUID __cdecl XUID::FromUniversalId(ulong64 id)
 
 {
   undefined8 in_RDX;
   
-  *(undefined8 *)param_1 = in_RDX;
-  return (XUID)param_1;
+  *(undefined8 *)id = in_RDX;
+  return (XUID)id;
 }
 
 
 // 140E74390  FromUInt64  (online/xuid.cpp:56)
 
-XUID __cdecl XUID::FromUInt64(ulong64 param_1)
+XUID __cdecl XUID::FromUInt64(ulong64 id)
 
 {
   undefined8 in_RDX;
   
-  *(undefined8 *)param_1 = in_RDX;
-  return (XUID)param_1;
+  *(undefined8 *)id = in_RDX;
+  return (XUID)id;
 }
 
 
 // 140E74300  FromString  (online/xuid.cpp:64)
 
-XUID __cdecl XUID::FromString(char *param_1)
+XUID __cdecl XUID::FromString(char *xuidString)
 
 {
   ulong64 uVar1;
@@ -102,23 +102,23 @@ XUID __cdecl XUID::FromString(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\xuid.cpp",0x41,
                        ASSERT_TYPE_ASSERT,"(xuidString)","%s");
   }
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  xuidString[0] = '\0';
+  xuidString[1] = '\0';
+  xuidString[2] = '\0';
+  xuidString[3] = '\0';
+  xuidString[4] = '\0';
+  xuidString[5] = '\0';
+  xuidString[6] = '\0';
+  xuidString[7] = '\0';
   uVar1 = I_atoui64(in_RDX);
-  *(ulong64 *)param_1 = uVar1;
-  return (XUID)(ulong64)param_1;
+  *(ulong64 *)xuidString = uVar1;
+  return (XUID)(ulong64)xuidString;
 }
 
 
 // 140E741E0  FromHexString  (online/xuid.cpp:74)
 
-XUID __cdecl XUID::FromHexString(char *param_1)
+XUID __cdecl XUID::FromHexString(char *xuidString)
 
 {
   ulong64 uVar1;
@@ -129,17 +129,17 @@ XUID __cdecl XUID::FromHexString(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\xuid.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"(xuidString)","%s");
   }
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  xuidString[0] = '\0';
+  xuidString[1] = '\0';
+  xuidString[2] = '\0';
+  xuidString[3] = '\0';
+  xuidString[4] = '\0';
+  xuidString[5] = '\0';
+  xuidString[6] = '\0';
+  xuidString[7] = '\0';
   uVar1 = I_atoui64_hex(in_RDX);
-  *(ulong64 *)param_1 = uVar1;
-  return (XUID)(ulong64)param_1;
+  *(ulong64 *)xuidString = uVar1;
+  return (XUID)(ulong64)xuidString;
 }
 
 
@@ -147,50 +147,50 @@ XUID __cdecl XUID::FromHexString(char *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-XUID __cdecl XUID::FromMsg(msg_t *param_1)
+XUID __cdecl XUID::FromMsg(msg_t *msg)
 
 {
   ulong64 uVar1;
   msg_t *in_RDX;
   
-  param_1->overflowed = 0;
-  param_1->readOnly = 0;
+  msg->overflowed = 0;
+  msg->readOnly = 0;
   if (in_RDX == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\xuid.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
   uVar1 = MSG_ReadInt64(in_RDX);
-  param_1->overflowed = (int)uVar1;
-  param_1->readOnly = (int)(uVar1 >> 0x20);
-  return (XUID)(ulong64)param_1;
+  msg->overflowed = (int)uVar1;
+  msg->readOnly = (int)(uVar1 >> 0x20);
+  return (XUID)(ulong64)msg;
 }
 
 
 // 140E74140  operator==  (online/xuid.cpp:92)
 
-bool __thiscall XUID::operator==(XUID *this,XUID *param_1)
+bool __thiscall XUID::operator==(XUID *this,XUID *xuid)
 
 {
-  return param_1->m_id == this->m_id;
+  return xuid->m_id == this->m_id;
 }
 
 
 // 140E74150  operator!=  (online/xuid.cpp:98)
 
-bool __thiscall XUID::operator!=(XUID *this,XUID *param_1)
+bool __thiscall XUID::operator!=(XUID *this,XUID *xuid)
 
 {
-  return param_1->m_id != this->m_id;
+  return xuid->m_id != this->m_id;
 }
 
 
 // 140E74130  operator=  (online/xuid.cpp:104)
 
-XUID * __thiscall XUID::operator=(XUID *this,XUID *param_1)
+XUID * __thiscall XUID::operator=(XUID *this,XUID *xuid)
 
 {
-  this->m_id = param_1->m_id;
+  this->m_id = xuid->m_id;
   return this;
 }
 
@@ -238,7 +238,7 @@ char * __thiscall XUID::ToString(XUID *this)
 {
   char *pcVar1;
   
-  pcVar1 = va("%zu");
+  pcVar1 = ::va("%zu");
   return pcVar1;
 }
 
@@ -250,7 +250,7 @@ char * __thiscall XUID::ToHexString(XUID *this)
 {
   char *pcVar1;
   
-  pcVar1 = va("%zx");
+  pcVar1 = ::va("%zx");
   return pcVar1;
 }
 
@@ -262,7 +262,7 @@ char * __thiscall XUID::ToDevString(XUID *this)
 {
   char *pcVar1;
   
-  pcVar1 = va("%zu");
+  pcVar1 = ::va("%zu");
   return pcVar1;
 }
 
@@ -271,15 +271,15 @@ char * __thiscall XUID::ToDevString(XUID *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall XUID::Serialize(XUID *this,msg_t *param_1)
+void __thiscall XUID::Serialize(XUID *this,msg_t *msg)
 
 {
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\xuid.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  MSG_WriteInt64(param_1,this->m_id);
+  MSG_WriteInt64(msg,this->m_id);
   return;
 }
 
@@ -288,17 +288,17 @@ void __thiscall XUID::Serialize(XUID *this,msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall XUID::Deserialize(XUID *this,msg_t *param_1)
+void __thiscall XUID::Deserialize(XUID *this,msg_t *msg)
 
 {
   ulong64 uVar1;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\xuid.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  uVar1 = MSG_ReadInt64(param_1);
+  uVar1 = MSG_ReadInt64(msg);
   this->m_id = uVar1;
   return;
 }
@@ -308,7 +308,7 @@ void __thiscall XUID::Deserialize(XUID *this,msg_t *param_1)
 // global DVARBOOL_assert_on_userid_map_fail 150a519a8 HighGlobal dvar_t * (8)
 // global DVARBOOL_print_on_userid_map_fail 150a519a0 HighGlobal dvar_t * (8)
 
-ulong64 __cdecl XUID::GetPlatformIdFromXuid(XUID param_1)
+ulong64 __cdecl XUID::GetPlatformIdFromXuid(XUID xuid)
 
 {
   bool bVar1;
@@ -317,14 +317,14 @@ ulong64 __cdecl XUID::GetPlatformIdFromXuid(XUID param_1)
   
   local_res8[0] = 0;
   this = UserIdMap::GetInstance();
-  bVar1 = UserIdMap::GetPlatformIdFromXuid(this,param_1,local_res8);
+  bVar1 = UserIdMap::GetPlatformIdFromXuid(this,xuid,local_res8);
   if (bVar1) {
     return local_res8[0];
   }
   bVar1 = Dvar_GetBool_Internal_DebugName
                     (DVARBOOL_assert_on_userid_map_fail,"assert_on_userid_map_fail");
   if (bVar1) {
-    va("%zu");
+    ::va("%zu");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\xuid.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"","Failed to map xuid (%s) to platformId.\n");
@@ -332,7 +332,7 @@ ulong64 __cdecl XUID::GetPlatformIdFromXuid(XUID param_1)
   bVar1 = Dvar_GetBool_Internal_DebugName
                     (DVARBOOL_print_on_userid_map_fail,"print_on_userid_map_fail");
   if (bVar1) {
-    va("%zu");
+    ::va("%zu");
     Com_PrintError(0x19,"[XUIDFAIL] Failed to map xuid (%s) to platformId.\n");
   }
                     /* WARNING: Subroutine does not return */
@@ -345,18 +345,18 @@ ulong64 __cdecl XUID::GetPlatformIdFromXuid(XUID param_1)
 // global DVARBOOL_assert_on_userid_map_fail 150a519a8 HighGlobal dvar_t * (8)
 // global DVARBOOL_print_on_userid_map_fail 150a519a0 HighGlobal dvar_t * (8)
 
-XUID __cdecl XUID::GetXUIDFromPlatformId(ulong64 param_1)
+XUID __cdecl XUID::GetXUIDFromPlatformId(ulong64 platformId)
 
 {
   bool bVar1;
   UserIdMap *this;
   ulong64 in_RDX;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)platformId = 0;
   this = UserIdMap::GetInstance();
-  bVar1 = UserIdMap::GetXuidFromPlatformId(this,in_RDX,(XUID *)param_1);
+  bVar1 = UserIdMap::GetXuidFromPlatformId(this,in_RDX,(XUID *)platformId);
   if (bVar1) {
-    return (XUID)param_1;
+    return (XUID)platformId;
   }
   bVar1 = Dvar_GetBool_Internal_DebugName
                     (DVARBOOL_assert_on_userid_map_fail,"assert_on_userid_map_fail");
@@ -380,7 +380,7 @@ XUID __cdecl XUID::GetXUIDFromPlatformId(ulong64 param_1)
 // global DVARBOOL_assert_on_userid_map_fail 150a519a8 HighGlobal dvar_t * (8)
 // global DVARBOOL_print_on_userid_map_fail 150a519a0 HighGlobal dvar_t * (8)
 
-bool __cdecl XUID::GetPlatformIdFromXuid(XUID param_1,ulong64 *param_2)
+bool __cdecl XUID::GetPlatformIdFromXuid(XUID xuid,ulong64 *outPlatformId)
 
 {
   bool bVar1;
@@ -388,12 +388,12 @@ bool __cdecl XUID::GetPlatformIdFromXuid(XUID param_1,ulong64 *param_2)
   UserIdMap *this;
   
   this = UserIdMap::GetInstance();
-  bVar1 = UserIdMap::GetPlatformIdFromXuid(this,param_1,param_2);
+  bVar1 = UserIdMap::GetPlatformIdFromXuid(this,xuid,outPlatformId);
   if (!bVar1) {
     bVar2 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_assert_on_userid_map_fail,"assert_on_userid_map_fail");
     if (bVar2) {
-      va("%zu");
+      ::va("%zu");
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\xuid.cpp",0xc1,
                          ASSERT_TYPE_ASSERT,"","Failed to map xuid (%s) to platformId.\n");
@@ -401,7 +401,7 @@ bool __cdecl XUID::GetPlatformIdFromXuid(XUID param_1,ulong64 *param_2)
     bVar2 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_print_on_userid_map_fail,"print_on_userid_map_fail");
     if (bVar2) {
-      va("%zu");
+      ::va("%zu");
       Com_PrintError(0x19,"[XUIDFAIL] Failed to map xuid (%s) to platformId.\n");
     }
   }
@@ -413,7 +413,7 @@ bool __cdecl XUID::GetPlatformIdFromXuid(XUID param_1,ulong64 *param_2)
 // global DVARBOOL_assert_on_userid_map_fail 150a519a8 HighGlobal dvar_t * (8)
 // global DVARBOOL_print_on_userid_map_fail 150a519a0 HighGlobal dvar_t * (8)
 
-bool __cdecl XUID::GetXUIDFromPlatformId(ulong64 param_1,XUID *param_2)
+bool __cdecl XUID::GetXUIDFromPlatformId(ulong64 platformId,XUID *outXuid)
 
 {
   bool bVar1;
@@ -421,7 +421,7 @@ bool __cdecl XUID::GetXUIDFromPlatformId(ulong64 param_1,XUID *param_2)
   UserIdMap *this;
   
   this = UserIdMap::GetInstance();
-  bVar1 = UserIdMap::GetXuidFromPlatformId(this,param_1,param_2);
+  bVar1 = UserIdMap::GetXuidFromPlatformId(this,platformId,outXuid);
   if (!bVar1) {
     bVar2 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_assert_on_userid_map_fail,"assert_on_userid_map_fail");

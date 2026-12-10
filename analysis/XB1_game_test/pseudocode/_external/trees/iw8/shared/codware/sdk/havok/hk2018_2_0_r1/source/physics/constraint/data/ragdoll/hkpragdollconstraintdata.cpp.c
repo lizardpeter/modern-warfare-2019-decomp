@@ -109,8 +109,8 @@ void __thiscall hkpRagdollConstraintData::Atoms::afterReflectNew(Atoms *this)
 
 void __thiscall
 hkpRagdollConstraintData::setInWorldSpace
-          (hkpRagdollConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkVector4f *param_3,hkVector4f *param_4,hkVector4f *param_5)
+          (hkpRagdollConstraintData *this,hkTransformf *bodyATransform,hkTransformf *bodyBTransform,
+          hkVector4f *pivot,hkVector4f *twistAxisW,hkVector4f *planeAxisW)
 
 {
   undefined1 auVar1 [16];
@@ -132,8 +132,8 @@ hkpRagdollConstraintData::setInWorldSpace
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   
-  auVar1 = *(undefined1 (*) [16])&(param_1->m_rotation).field_0x20;
-  auVar2 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20;
+  auVar2 = *(undefined1 (*) [16])(twistAxisW->m_quad).m128_f32;
   auVar4 = vdpps_avx(auVar2,auVar2,0x7f);
   auVar8 = vrsqrtps_avx(auVar4);
   auVar16._0_12_ = ZEXT812(0);
@@ -156,7 +156,7 @@ hkpRagdollConstraintData::setInWorldSpace
        (float)(~auVar3._8_4_ & (uint)(auVar4._8_4_ * fVar13 * (float)0x3f000000)) * auVar2._8_4_;
   auVar18._12_4_ =
        (float)(~auVar3._12_4_ & (uint)(auVar4._12_4_ * fVar14 * (float)0x3f000000)) * auVar2._12_4_;
-  auVar2 = *(undefined1 (*) [16])(param_5->m_quad).m128_f32;
+  auVar2 = *(undefined1 (*) [16])(planeAxisW->m_quad).m128_f32;
   auVar3 = vdpps_avx(auVar2,auVar2,0x7f);
   auVar4 = vcmpps_avx(auVar3,auVar16,2);
   auVar8 = vrsqrtps_avx(auVar3);
@@ -169,7 +169,7 @@ hkpRagdollConstraintData::setInWorldSpace
   auVar9._8_4_ = fVar13 * auVar3._8_4_ * fVar13;
   auVar9._12_4_ = fVar14 * auVar3._12_4_ * fVar14;
   auVar8 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar9);
-  auVar3 = *(undefined1 (*) [16])&(param_1->m_rotation).field_0x10;
+  auVar3 = *(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10;
   auVar17._0_4_ =
        (float)(~auVar4._0_4_ & (uint)(auVar8._0_4_ * fVar10 * (float)0x3f000000)) * auVar2._0_4_;
   auVar17._4_4_ =
@@ -178,7 +178,7 @@ hkpRagdollConstraintData::setInWorldSpace
        (float)(~auVar4._8_4_ & (uint)(auVar8._8_4_ * fVar13 * (float)0x3f000000)) * auVar2._8_4_;
   auVar17._12_4_ =
        (float)(~auVar4._12_4_ & (uint)(auVar8._12_4_ * fVar14 * (float)0x3f000000)) * auVar2._12_4_;
-  auVar2 = *(undefined1 (*) [16])&param_1->m_rotation;
+  auVar2 = *(undefined1 (*) [16])&bodyATransform->m_rotation;
   auVar4 = vshufps_avx(auVar17,auVar17,0xc9);
   auVar15._0_4_ = auVar4._0_4_ * auVar18._0_4_;
   auVar15._4_4_ = auVar4._4_4_ * auVar18._4_4_;
@@ -206,9 +206,9 @@ hkpRagdollConstraintData::setInWorldSpace
   auVar1 = vdpps_avx(auVar1,auVar11,0x74);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
        auVar3 | auVar2 | auVar1;
-  auVar1 = *(undefined1 (*) [16])&param_2->m_rotation;
-  auVar2 = *(undefined1 (*) [16])&(param_2->m_rotation).field_0x10;
-  auVar3 = *(undefined1 (*) [16])&(param_2->m_rotation).field_0x20;
+  auVar1 = *(undefined1 (*) [16])&bodyBTransform->m_rotation;
+  auVar2 = *(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x10;
+  auVar3 = *(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x20;
   auVar4 = vdpps_avx(auVar2,auVar18,0x72);
   auVar8 = vdpps_avx(auVar1,auVar18,0x71);
   auVar9 = vdpps_avx(auVar3,auVar18,0x74);
@@ -225,9 +225,9 @@ hkpRagdollConstraintData::setInWorldSpace
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 =
        auVar2 | auVar1 | auVar3;
   hkVector4f::setTransformedInversePos
-            (&(this->m_atoms).m_transforms.m_transformA.m_translation,param_1,param_3);
+            (&(this->m_atoms).m_transforms.m_transformA.m_translation,bodyATransform,pivot);
   hkVector4f::setTransformedInversePos
-            (&(this->m_atoms).m_transforms.m_transformB.m_translation,param_2,param_3);
+            (&(this->m_atoms).m_transforms.m_transformB.m_translation,bodyBTransform,pivot);
   uVar5 = *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8;
   uVar6 = *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10;
   uVar7 = *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x18;
@@ -251,8 +251,9 @@ hkpRagdollConstraintData::setInWorldSpace
 
 void __thiscall
 hkpRagdollConstraintData::setInBodySpace
-          (hkpRagdollConstraintData *this,hkVector4f *param_1,hkVector4f *param_2,
-          hkVector4f *param_3,hkVector4f *param_4,hkVector4f *param_5,hkVector4f *param_6)
+          (hkpRagdollConstraintData *this,hkVector4f *pivotA,hkVector4f *pivotB,
+          hkVector4f *planeAxisA,hkVector4f *planeAxisB,hkVector4f *twistAxisA,
+          hkVector4f *twistAxisB)
 
 {
   undefined1 auVar1 [16];
@@ -279,7 +280,7 @@ hkpRagdollConstraintData::setInBodySpace
   
   auVar21._0_12_ = ZEXT812(0);
   auVar21._12_4_ = 0;
-  auVar1 = *(undefined1 (*) [16])(param_5->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(twistAxisA->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation = auVar1;
   auVar6 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar6);
@@ -301,7 +302,7 @@ hkpRagdollConstraintData::setInBodySpace
        (float)(~auVar5._8_4_ & (uint)(auVar6._8_4_ * fVar19 * (float)0x3f000000)) * auVar1._8_4_;
   *(float *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0xc =
        (float)(~auVar5._12_4_ & (uint)(auVar6._12_4_ * fVar20 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(planeAxisA->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 = auVar1;
   auVar6 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar6);
@@ -352,11 +353,11 @@ hkpRagdollConstraintData::setInBodySpace
   auVar1 = vsubps_avx(auVar6,auVar12);
   auVar1 = vshufps_avx(auVar1,auVar1,0xc9);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 = auVar1;
-  uVar2 = (param_1->m_quad).m128_u64[1];
+  uVar2 = (pivotA->m_quad).m128_u64[1];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-       (param_1->m_quad).m128_u64[0];
+       (pivotA->m_quad).m128_u64[0];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar2;
-  auVar1 = *(undefined1 (*) [16])(param_6->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(twistAxisB->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation = auVar1;
   auVar6 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar6);
@@ -378,7 +379,7 @@ hkpRagdollConstraintData::setInBodySpace
        (float)(~auVar5._8_4_ & (uint)(auVar6._8_4_ * fVar19 * (float)0x3f000000)) * auVar1._8_4_;
   *(float *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0xc =
        (float)(~auVar5._12_4_ & (uint)(auVar6._12_4_ * fVar20 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(planeAxisB->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10 = auVar1;
   auVar6 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar6);
@@ -429,9 +430,9 @@ hkpRagdollConstraintData::setInBodySpace
   auVar1 = vsubps_avx(auVar10,auVar14);
   auVar1 = vshufps_avx(auVar1,auVar1,0xc9);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10 = auVar1;
-  uVar2 = (param_2->m_quad).m128_u64[1];
+  uVar2 = (pivotB->m_quad).m128_u64[1];
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] =
-       (param_2->m_quad).m128_u64[0];
+       (pivotB->m_quad).m128_u64[0];
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar2;
   uVar2 = *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8;
   (this->m_atoms).m_ragdollMotors.m_target_bRca.m_col0.m_quad.m128_u64[0] =
@@ -452,10 +453,10 @@ hkpRagdollConstraintData::setInBodySpace
 // 143089290  setBreachImpulse  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ragdoll/hkpragdollconstraintdata.cpp:130)
 
 void __thiscall
-hkpRagdollConstraintData::setBreachImpulse(hkpRagdollConstraintData *this,float param_1)
+hkpRagdollConstraintData::setBreachImpulse(hkpRagdollConstraintData *this,float breachImpulse)
 
 {
-  (this->m_atoms).m_ballSocket.m_breachImpulse = param_1;
+  (this->m_atoms).m_ballSocket.m_breachImpulse = breachImpulse;
   return;
 }
 
@@ -472,10 +473,10 @@ float __thiscall hkpRagdollConstraintData::getBreachImpulse(hkpRagdollConstraint
 // 143089270  setBodyToNotify  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ragdoll/hkpragdollconstraintdata.cpp:140)
 
 void __thiscall
-hkpRagdollConstraintData::setBodyToNotify(hkpRagdollConstraintData *this,int param_1)
+hkpRagdollConstraintData::setBodyToNotify(hkpRagdollConstraintData *this,int bodyIdx)
 
 {
-  (this->m_atoms).m_ballSocket.m_bodiesToNotify = '\x01' << ((byte)param_1 & 0x1f);
+  (this->m_atoms).m_ballSocket.m_bodiesToNotify = '\x01' << ((byte)bodyIdx & 0x1f);
   return;
 }
 
@@ -492,10 +493,10 @@ uchar __thiscall hkpRagdollConstraintData::getNotifiedBodyIndex(hkpRagdollConstr
 // 143088F70  getConstraintInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ragdoll/hkpragdollconstraintdata.cpp:153)
 
 void __thiscall
-hkpRagdollConstraintData::getConstraintInfo(hkpRagdollConstraintData *this,ConstraintInfo *param_1)
+hkpRagdollConstraintData::getConstraintInfo(hkpRagdollConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,400,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,400,infoOut);
   return;
 }
 
@@ -504,11 +505,11 @@ hkpRagdollConstraintData::getConstraintInfo(hkpRagdollConstraintData *this,Const
 
 void __thiscall
 hkpRagdollConstraintData::getRuntimeInfo
-          (hkpRagdollConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpRagdollConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = 0x12;
-  param_2->m_sizeOfExternalRuntime = 0xb0;
+  infoOut->m_numSolverResults = 0x12;
+  infoOut->m_sizeOfExternalRuntime = 0xb0;
   return;
 }
 
@@ -516,10 +517,10 @@ hkpRagdollConstraintData::getRuntimeInfo
 // 143089860  setMaxFrictionTorque  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ragdoll/hkpragdollconstraintdata.cpp:167)
 
 void __thiscall
-hkpRagdollConstraintData::setMaxFrictionTorque(hkpRagdollConstraintData *this,float param_1)
+hkpRagdollConstraintData::setMaxFrictionTorque(hkpRagdollConstraintData *this,float tmag)
 
 {
-  (this->m_atoms).m_angFriction.m_maxFrictionTorque = param_1;
+  (this->m_atoms).m_angFriction.m_maxFrictionTorque = tmag;
   return;
 }
 
@@ -527,10 +528,10 @@ hkpRagdollConstraintData::setMaxFrictionTorque(hkpRagdollConstraintData *this,fl
 // 1430892A0  setConeLimitStabilization  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ragdoll/hkpragdollconstraintdata.cpp:172)
 
 void __thiscall
-hkpRagdollConstraintData::setConeLimitStabilization(hkpRagdollConstraintData *this,hkBool param_1)
+hkpRagdollConstraintData::setConeLimitStabilization(hkpRagdollConstraintData *this,hkBool enable)
 
 {
-  (this->m_atoms).m_coneLimit.m_memOffsetToAngleOffset = -(ushort)(param_1.m_bool != '\0') & 0xa0;
+  (this->m_atoms).m_coneLimit.m_memOffsetToAngleOffset = -(ushort)(enable.m_bool != '\0') & 0xa0;
   return;
 }
 
@@ -542,7 +543,7 @@ hkpRagdollConstraintData::setConeLimitStabilization(hkpRagdollConstraintData *th
 
 void __thiscall
 hkpRagdollConstraintData::setAsymmetricConeAngle
-          (hkpRagdollConstraintData *this,float param_1,float param_2)
+          (hkpRagdollConstraintData *this,float cone_min,float cone_max)
 
 {
   undefined1 auVar1 [16];
@@ -557,7 +558,7 @@ hkpRagdollConstraintData::setAsymmetricConeAngle
   hkQuaternionf::setAxisAngle
             (&local_58,
              (hkVector4f *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10,
-             (param_2 + param_1) * -0.5);
+             (cone_max + cone_min) * -0.5);
   hkVector4f::setRotatedDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformB,&local_58,
              (hkVector4f *)&(this->m_atoms).m_transforms.m_transformB);
@@ -576,7 +577,7 @@ hkpRagdollConstraintData::setAsymmetricConeAngle
   auVar1 = vsubps_avx(auVar4,auVar3);
   auVar1 = vshufps_avx(auVar1,auVar1,0xc9);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 = auVar1;
-  (this->m_atoms).m_coneLimit.m_maxAngle = (param_2 - param_1) * 0.5;
+  (this->m_atoms).m_coneLimit.m_maxAngle = (cone_max - cone_min) * 0.5;
   return;
 }
 
@@ -620,23 +621,23 @@ hkBool __thiscall hkpRagdollConstraintData::isValid(hkpRagdollConstraintData *th
 
 void __thiscall
 hkpRagdollConstraintData::getConstraintFrameA
-          (hkpRagdollConstraintData *this,hkMatrix3Impl<float> *param_1)
+          (hkpRagdollConstraintData *this,hkMatrix3Impl<float> *constraintFrameA)
 
 {
   ulong64 uVar1;
   
   uVar1 = *(ulong64 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x8;
-  (param_1->m_col0).m_quad.m128_u64[0] =
+  (constraintFrameA->m_col0).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation;
-  (param_1->m_col0).m_quad.m128_u64[1] = uVar1;
+  (constraintFrameA->m_col0).m_quad.m128_u64[1] = uVar1;
   uVar1 = *(ulong64 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x18;
-  (param_1->m_col1).m_quad.m128_u64[0] =
+  (constraintFrameA->m_col1).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10;
-  (param_1->m_col1).m_quad.m128_u64[1] = uVar1;
+  (constraintFrameA->m_col1).m_quad.m128_u64[1] = uVar1;
   uVar1 = *(ulong64 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x28;
-  (param_1->m_col2).m_quad.m128_u64[0] =
+  (constraintFrameA->m_col2).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20;
-  (param_1->m_col2).m_quad.m128_u64[1] = uVar1;
+  (constraintFrameA->m_col2).m_quad.m128_u64[1] = uVar1;
   return;
 }
 
@@ -645,23 +646,23 @@ hkpRagdollConstraintData::getConstraintFrameA
 
 void __thiscall
 hkpRagdollConstraintData::getConstraintFrameB
-          (hkpRagdollConstraintData *this,hkMatrix3Impl<float> *param_1)
+          (hkpRagdollConstraintData *this,hkMatrix3Impl<float> *constraintFrameB)
 
 {
   ulong64 uVar1;
   
   uVar1 = *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8;
-  (param_1->m_col0).m_quad.m128_u64[0] =
+  (constraintFrameB->m_col0).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation;
-  (param_1->m_col0).m_quad.m128_u64[1] = uVar1;
+  (constraintFrameB->m_col0).m_quad.m128_u64[1] = uVar1;
   uVar1 = *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x18;
-  (param_1->m_col1).m_quad.m128_u64[0] =
+  (constraintFrameB->m_col1).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10;
-  (param_1->m_col1).m_quad.m128_u64[1] = uVar1;
+  (constraintFrameB->m_col1).m_quad.m128_u64[1] = uVar1;
   uVar1 = *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x28;
-  (param_1->m_col2).m_quad.m128_u64[0] =
+  (constraintFrameB->m_col2).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20;
-  (param_1->m_col2).m_quad.m128_u64[1] = uVar1;
+  (constraintFrameB->m_col2).m_quad.m128_u64[1] = uVar1;
   return;
 }
 
@@ -693,12 +694,13 @@ void __thiscall hkpRagdollConstraintData::~hkpRagdollConstraintData(hkpRagdollCo
 // 143089980  setTarget  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ragdoll/hkpragdollconstraintdata.cpp:250)
 
 void __thiscall
-hkpRagdollConstraintData::setTarget(hkpRagdollConstraintData *this,hkMatrix3Impl<float> *param_1)
+hkpRagdollConstraintData::setTarget
+          (hkpRagdollConstraintData *this,hkMatrix3Impl<float> *target_cbRca)
 
 {
   hkMatrix3Impl<float>::setMul
             (&(this->m_atoms).m_ragdollMotors.m_target_bRca,
-             (hkMatrix3Impl<float> *)&(this->m_atoms).m_transforms.m_transformB,param_1);
+             (hkMatrix3Impl<float> *)&(this->m_atoms).m_transforms.m_transformB,target_cbRca);
   return;
 }
 
@@ -707,11 +709,11 @@ hkpRagdollConstraintData::setTarget(hkpRagdollConstraintData *this,hkMatrix3Impl
 
 void __thiscall
 hkpRagdollConstraintData::setTargetRelativeOrientationOfBodies
-          (hkpRagdollConstraintData *this,hkRotationImpl<float> *param_1)
+          (hkpRagdollConstraintData *this,hkRotationImpl<float> *target_bRa)
 
 {
   hkMatrix3Impl<float>::setMul
-            (&(this->m_atoms).m_ragdollMotors.m_target_bRca,(hkMatrix3Impl<float> *)param_1,
+            (&(this->m_atoms).m_ragdollMotors.m_target_bRca,(hkMatrix3Impl<float> *)target_bRa,
              (hkMatrix3Impl<float> *)&(this->m_atoms).m_transforms.m_transformA);
   return;
 }
@@ -721,11 +723,11 @@ hkpRagdollConstraintData::setTargetRelativeOrientationOfBodies
 
 void __thiscall
 hkpRagdollConstraintData::getTargetRelativeOrientationOfBodies
-          (hkpRagdollConstraintData *this,hkRotationImpl<float> *param_1)
+          (hkpRagdollConstraintData *this,hkRotationImpl<float> *target_bRa)
 
 {
   hkMatrix3Impl<float>::setMulInverse
-            ((hkMatrix3Impl<float> *)param_1,&(this->m_atoms).m_ragdollMotors.m_target_bRca,
+            ((hkMatrix3Impl<float> *)target_bRa,&(this->m_atoms).m_ragdollMotors.m_target_bRca,
              &(this->m_atoms).m_transforms.m_transformA.m_rotation);
   return;
 }
@@ -734,11 +736,12 @@ hkpRagdollConstraintData::getTargetRelativeOrientationOfBodies
 // 143089000  getTarget  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ragdoll/hkpragdollconstraintdata.cpp:280)
 
 void __thiscall
-hkpRagdollConstraintData::getTarget(hkpRagdollConstraintData *this,hkMatrix3Impl<float> *param_1)
+hkpRagdollConstraintData::getTarget
+          (hkpRagdollConstraintData *this,hkMatrix3Impl<float> *target_cbRca)
 
 {
   hkMatrix3Impl<float>::setMulInverseMul
-            (param_1,&(this->m_atoms).m_transforms.m_transformB.m_rotation,
+            (target_cbRca,&(this->m_atoms).m_transforms.m_transformB.m_rotation,
              &(this->m_atoms).m_ragdollMotors.m_target_bRca);
   return;
 }
@@ -758,19 +761,19 @@ hkpRagdollConstraintData::getTwistMotor(hkpRagdollConstraintData *this)
 
 void __thiscall
 hkpRagdollConstraintData::setMotor
-          (hkpRagdollConstraintData *this,MotorIndex param_1,hkpConstraintMotor *param_2)
+          (hkpRagdollConstraintData *this,MotorIndex index,hkpConstraintMotor *newMotor)
 
 {
   hkpConstraintMotor *this_00;
   
-  if (param_2 != (hkpConstraintMotor *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_2);
+  if (newMotor != (hkpConstraintMotor *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)newMotor);
   }
-  this_00 = (this->m_atoms).m_ragdollMotors.m_motors[(int)param_1];
+  this_00 = (this->m_atoms).m_ragdollMotors.m_motors[(int)index];
   if (this_00 != (hkpConstraintMotor *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  (this->m_atoms).m_ragdollMotors.m_motors[(int)param_1] = param_2;
+  (this->m_atoms).m_ragdollMotors.m_motors[(int)index] = newMotor;
   return;
 }
 
@@ -778,20 +781,20 @@ hkpRagdollConstraintData::setMotor
 // 143088FB0  getMotor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ragdoll/hkpragdollconstraintdata.cpp:305)
 
 hkpConstraintMotor * __thiscall
-hkpRagdollConstraintData::getMotor(hkpRagdollConstraintData *this,MotorIndex param_1)
+hkpRagdollConstraintData::getMotor(hkpRagdollConstraintData *this,MotorIndex index)
 
 {
-  return (this->m_atoms).m_ragdollMotors.m_motors[(int)param_1];
+  return (this->m_atoms).m_ragdollMotors.m_motors[(int)index];
 }
 
 
 // 1430899C0  setTwistMotor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ragdoll/hkpragdollconstraintdata.cpp:310)
 
 void __thiscall
-hkpRagdollConstraintData::setTwistMotor(hkpRagdollConstraintData *this,hkpConstraintMotor *param_1)
+hkpRagdollConstraintData::setTwistMotor(hkpRagdollConstraintData *this,hkpConstraintMotor *motor)
 
 {
-  setMotor(this,MOTOR_TWIST,param_1);
+  setMotor(this,MOTOR_TWIST,motor);
   return;
 }
 
@@ -809,10 +812,10 @@ hkpRagdollConstraintData::getConeMotor(hkpRagdollConstraintData *this)
 // 1430892C0  setConeMotor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ragdoll/hkpragdollconstraintdata.cpp:320)
 
 void __thiscall
-hkpRagdollConstraintData::setConeMotor(hkpRagdollConstraintData *this,hkpConstraintMotor *param_1)
+hkpRagdollConstraintData::setConeMotor(hkpRagdollConstraintData *this,hkpConstraintMotor *motor)
 
 {
-  setMotor(this,MOTOR_CONE,param_1);
+  setMotor(this,MOTOR_CONE,motor);
   return;
 }
 
@@ -830,10 +833,10 @@ hkpRagdollConstraintData::getPlaneMotor(hkpRagdollConstraintData *this)
 // 143089940  setPlaneMotor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ragdoll/hkpragdollconstraintdata.cpp:330)
 
 void __thiscall
-hkpRagdollConstraintData::setPlaneMotor(hkpRagdollConstraintData *this,hkpConstraintMotor *param_1)
+hkpRagdollConstraintData::setPlaneMotor(hkpRagdollConstraintData *this,hkpConstraintMotor *motor)
 
 {
-  setMotor(this,MOTOR_PLANE,param_1);
+  setMotor(this,MOTOR_PLANE,motor);
   return;
 }
 
@@ -842,24 +845,24 @@ hkpRagdollConstraintData::setPlaneMotor(hkpRagdollConstraintData *this,hkpConstr
 
 void __thiscall
 hkpRagdollConstraintData::setMotorsEnabled
-          (hkpRagdollConstraintData *this,hkpConstraintRuntime *param_1,hkBool param_2)
+          (hkpRagdollConstraintData *this,hkpConstraintRuntime *runtimeIn,hkBool areEnabled)
 
 {
-  (this->m_atoms).m_ragdollMotors.m_isEnabled.m_bool = param_2.m_bool;
-  (this->m_atoms).m_angFriction.m_isEnabled = param_2.m_bool == '\0';
-  if (param_1 != (hkpConstraintRuntime *)0x0) {
-    *(undefined8 *)(param_1 + 0x30) = 0;
-    *(undefined8 *)(param_1 + 0x38) = 0;
-    *(undefined8 *)(param_1 + 0x40) = 0;
-    *(undefined8 *)(param_1 + 0x48) = 0;
-    *(undefined8 *)(param_1 + 0x50) = 0;
-    *(undefined8 *)(param_1 + 0x58) = 0;
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)(param_1 + 8) = 0;
-    *(undefined8 *)(param_1 + 0x10) = 0;
-    *(undefined8 *)(param_1 + 0x18) = 0;
-    *(undefined8 *)(param_1 + 0x20) = 0;
-    *(undefined8 *)(param_1 + 0x28) = 0;
+  (this->m_atoms).m_ragdollMotors.m_isEnabled.m_bool = areEnabled.m_bool;
+  (this->m_atoms).m_angFriction.m_isEnabled = areEnabled.m_bool == '\0';
+  if (runtimeIn != (hkpConstraintRuntime *)0x0) {
+    *(undefined8 *)(runtimeIn + 0x30) = 0;
+    *(undefined8 *)(runtimeIn + 0x38) = 0;
+    *(undefined8 *)(runtimeIn + 0x40) = 0;
+    *(undefined8 *)(runtimeIn + 0x48) = 0;
+    *(undefined8 *)(runtimeIn + 0x50) = 0;
+    *(undefined8 *)(runtimeIn + 0x58) = 0;
+    *(undefined8 *)runtimeIn = 0;
+    *(undefined8 *)(runtimeIn + 8) = 0;
+    *(undefined8 *)(runtimeIn + 0x10) = 0;
+    *(undefined8 *)(runtimeIn + 0x18) = 0;
+    *(undefined8 *)(runtimeIn + 0x20) = 0;
+    *(undefined8 *)(runtimeIn + 0x28) = 0;
   }
   return;
 }
@@ -877,14 +880,14 @@ int __thiscall hkpRagdollConstraintData::getType(hkpRagdollConstraintData *this)
 // 143089950  setSolvingMethod  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ragdoll/hkpragdollconstraintdata.cpp:367)
 
 void __thiscall
-hkpRagdollConstraintData::setSolvingMethod(hkpRagdollConstraintData *this,SolvingMethod param_1)
+hkpRagdollConstraintData::setSolvingMethod(hkpRagdollConstraintData *this,SolvingMethod method)
 
 {
-  if (param_1 == METHOD_STABILIZED) {
+  if (method == METHOD_STABILIZED) {
     (this->m_atoms).m_setupStabilization.m_enabled.m_bool = '\x01';
     (this->m_atoms).m_ballSocket.m_solvingMethod.m_storage = '\0';
   }
-  else if (param_1 == METHOD_OLD) {
+  else if (method == METHOD_OLD) {
     (this->m_atoms).m_setupStabilization.m_enabled.m_bool = '\0';
     (this->m_atoms).m_ballSocket.m_solvingMethod.m_storage = '\x01';
     return;
@@ -897,14 +900,14 @@ hkpRagdollConstraintData::setSolvingMethod(hkpRagdollConstraintData *this,Solvin
 
 hkResult __thiscall
 hkpRagdollConstraintData::getInertiaStabilizationFactor
-          (hkpRagdollConstraintData *this,float *param_1)
+          (hkpRagdollConstraintData *this,float *inertiaStabilizationFactorOut)
 
 {
   float *in_R8;
   
   *in_R8 = (this->m_atoms).m_ballSocket.m_inertiaStabilizationFactor;
-  *param_1 = 0.0;
-  return (hkResult)(int)param_1;
+  *inertiaStabilizationFactorOut = 0.0;
+  return (hkResult)(int)inertiaStabilizationFactorOut;
 }
 
 
@@ -912,7 +915,7 @@ hkpRagdollConstraintData::getInertiaStabilizationFactor
 
 hkResult __thiscall
 hkpRagdollConstraintData::setInertiaStabilizationFactor
-          (hkpRagdollConstraintData *this,float param_1)
+          (hkpRagdollConstraintData *this,float inertiaStabilizationFactorIn)
 
 {
   undefined4 *in_RDX;
@@ -937,8 +940,8 @@ hkpRagdollConstraintData::setInertiaStabilizationFactor
 
 void __thiscall
 hkpRagdollConstraintData::getAppliedLinearImpulse
-          (hkpRagdollConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpRagdollConstraintData *this,hkTransformf *worldFromBodyA,hkTransformf *worldFromBodyB,
+          hkpConstraintRuntime *runtimeIn,hkVector4f *impulseOut)
 
 {
   __m128 _Var1;
@@ -946,10 +949,10 @@ hkpRagdollConstraintData::getAppliedLinearImpulse
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(param_3 + 0x78)),0);
-  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(param_3 + 0x80)),0x10);
-  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416(*(uint *)(param_3 + 0x88)),0x20);
-  param_4->m_quad = _Var1;
+  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(runtimeIn + 0x78)),0);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(runtimeIn + 0x80)),0x10);
+  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416(*(uint *)(runtimeIn + 0x88)),0x20);
+  impulseOut->m_quad = _Var1;
   return;
 }
 
@@ -958,7 +961,7 @@ hkpRagdollConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpRagdollConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpRagdollConstraintData *this,hkpConstraintRuntime *param_1,AppliedImpulses *param_2)
+          (hkpRagdollConstraintData *this,hkpConstraintRuntime *runtime,AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -967,28 +970,28 @@ hkpRagdollConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_ballSocket,(hkpSolverResults *)(param_1 + 0x78)
-             ,param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_ballSocket,(hkpSolverResults *)(runtime + 0x78)
+             ,impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_twistLimit,(hkpSolverResults *)(param_1 + 0x60)
-             ,param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_twistLimit,(hkpSolverResults *)(runtime + 0x60)
+             ,impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_coneLimit,(hkpSolverResults *)(param_1 + 0x68),
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_coneLimit,(hkpSolverResults *)(runtime + 0x68),
+             impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
             ((hkpConstraintAtom *)&(this->m_atoms).m_planesLimit,
-             (hkpSolverResults *)(param_1 + 0x70),param_2,local_res10,local_res8);
+             (hkpSolverResults *)(runtime + 0x70),impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
             ((hkpConstraintAtom *)&(this->m_atoms).m_angFriction,
-             (hkpSolverResults *)(param_1 + 0x30),param_2,local_res10,local_res8);
+             (hkpSolverResults *)(runtime + 0x30),impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_ragdollMotors,(hkpSolverResults *)param_1,
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_ragdollMotors,(hkpSolverResults *)runtime,
+             impulseOut,local_res10,local_res8);
   return;
 }
 

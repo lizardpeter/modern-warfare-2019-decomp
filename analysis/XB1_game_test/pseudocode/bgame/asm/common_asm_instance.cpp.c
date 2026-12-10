@@ -124,7 +124,7 @@ void __thiscall ASM_Instance::FreeInstance(ASM_Instance *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __thiscall ASM_Instance::FindUnusedSubtreeOffset(ASM_Instance *this,uint param_1)
+int __thiscall ASM_Instance::FindUnusedSubtreeOffset(ASM_Instance *this,uint maxSubtreesPerInstance)
 
 {
   ASM_Instance **ppAVar1;
@@ -132,15 +132,15 @@ int __thiscall ASM_Instance::FindUnusedSubtreeOffset(ASM_Instance *this,uint par
   uint uVar3;
   uint uVar4;
   
-  if ((int)param_1 <= this->m_NumSubtrees) {
+  if ((int)maxSubtreesPerInstance <= this->m_NumSubtrees) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_instance.cpp",
                        0x30,ASSERT_TYPE_ASSERT,
                        "(m_NumSubtrees < static_cast<int>( maxSubtreesPerInstance ))","%s");
   }
   uVar4 = 0;
-  uVar3 = this->m_EventParamTableOffset + 8 + param_1 * 8;
-  if (param_1 != 0) {
+  uVar3 = this->m_EventParamTableOffset + 8 + maxSubtreesPerInstance * 8;
+  if (maxSubtreesPerInstance != 0) {
     do {
       lVar2 = 0;
       if ((longlong)this->m_NumSubtrees < 1) {
@@ -156,7 +156,7 @@ int __thiscall ASM_Instance::FindUnusedSubtreeOffset(ASM_Instance *this,uint par
       }
       uVar4 = uVar4 + 1;
       uVar3 = uVar3 + 8;
-    } while (uVar4 < param_1);
+    } while (uVar4 < maxSubtreesPerInstance);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_instance.cpp",
@@ -176,7 +176,8 @@ int __thiscall ASM_Instance::FindUnusedSubtreeOffset(ASM_Instance *this,uint par
 
 void __thiscall
 ASM_Instance::AddSubtree
-          (ASM_Instance *this,ASM_Instance *param_1,ASM *param_2,uint param_3,bool param_4)
+          (ASM_Instance *this,ASM_Instance *pSubInst,ASM *pSubtree,uint maxSubtreesPerInstance,
+          bool findEventParamTableOffset)
 
 {
   ASM_Instance **ppAVar1;
@@ -184,31 +185,31 @@ ASM_Instance::AddSubtree
   uint uVar3;
   uint uVar4;
   
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pSubInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_instance.cpp",
                        0x4b,ASSERT_TYPE_ASSERT,"(pSubInst)","%s");
   }
-  param_1->m_pASM = param_2;
-  param_1->m_EntNum = this->m_EntNum;
-  param_1->m_bPrimary = false;
-  if (!param_4) {
+  pSubInst->m_pASM = pSubtree;
+  pSubInst->m_EntNum = this->m_EntNum;
+  pSubInst->m_bPrimary = false;
+  if (!findEventParamTableOffset) {
     uVar3 = 0;
 LAB_1402936f8:
-    param_1->m_EventParamTableOffset = uVar3;
-    this->m_Subtrees[this->m_NumSubtrees] = param_1;
+    pSubInst->m_EventParamTableOffset = uVar3;
+    this->m_Subtrees[this->m_NumSubtrees] = pSubInst;
     this->m_NumSubtrees = this->m_NumSubtrees + 1;
     return;
   }
-  if ((int)param_3 <= this->m_NumSubtrees) {
+  if ((int)maxSubtreesPerInstance <= this->m_NumSubtrees) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_instance.cpp",
                        0x30,ASSERT_TYPE_ASSERT,
                        "(m_NumSubtrees < static_cast<int>( maxSubtreesPerInstance ))","%s");
   }
   uVar4 = 0;
-  uVar3 = this->m_EventParamTableOffset + 8 + param_3 * 8;
-  if (param_3 != 0) {
+  uVar3 = this->m_EventParamTableOffset + 8 + maxSubtreesPerInstance * 8;
+  if (maxSubtreesPerInstance != 0) {
     do {
       iVar2 = 0;
       if (this->m_NumSubtrees < 1) goto LAB_1402936f8;
@@ -220,7 +221,7 @@ LAB_1402936f8:
       }
       uVar4 = uVar4 + 1;
       uVar3 = uVar3 + 8;
-    } while (uVar4 < param_3);
+    } while (uVar4 < maxSubtreesPerInstance);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_instance.cpp",
@@ -238,14 +239,14 @@ LAB_1402936f8:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall ASM_Instance::RemoveSubtree(ASM_Instance *this,ASM_Instance *param_1)
+void __thiscall ASM_Instance::RemoveSubtree(ASM_Instance *this,ASM_Instance *pSubInst)
 
 {
   ASM_Instance **ppAVar1;
   int iVar2;
   int iVar3;
   
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pSubInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_instance.cpp",
                        0x5a,ASSERT_TYPE_ASSERT,"(pSubInst)","%s");
@@ -255,16 +256,16 @@ void __thiscall ASM_Instance::RemoveSubtree(ASM_Instance *this,ASM_Instance *par
   if (0 < this->m_NumSubtrees) {
     ppAVar1 = this->m_Subtrees;
     do {
-      if (*ppAVar1 == param_1) {
-        if (0 < param_1->m_NumSubtrees) {
-          ppAVar1 = param_1->m_Subtrees;
+      if (*ppAVar1 == pSubInst) {
+        if (0 < pSubInst->m_NumSubtrees) {
+          ppAVar1 = pSubInst->m_Subtrees;
           do {
             FreeInstance(*ppAVar1);
             iVar3 = iVar3 + 1;
             ppAVar1 = ppAVar1 + 1;
-          } while (iVar3 < param_1->m_NumSubtrees);
+          } while (iVar3 < pSubInst->m_NumSubtrees);
         }
-        param_1->m_bInUse = false;
+        pSubInst->m_bInUse = false;
         this->m_Subtrees[iVar2] = this->m_Subtrees[(longlong)this->m_NumSubtrees + -1];
         this->m_NumSubtrees = this->m_NumSubtrees + -1;
         return;
@@ -289,17 +290,17 @@ void __thiscall ASM_Instance::RemoveSubtree(ASM_Instance *this,ASM_Instance *par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __thiscall ASM_Instance::HasSubtree(ASM_Instance *this,ASM *param_1)
+bool __thiscall ASM_Instance::HasSubtree(ASM_Instance *this,ASM *pSubtree)
 
 {
   ASM_Instance **ppAVar1;
   longlong lVar2;
   
-  if ((param_1 != (ASM *)0x0) && (0 < (longlong)this->m_NumSubtrees)) {
+  if ((pSubtree != (ASM *)0x0) && (0 < (longlong)this->m_NumSubtrees)) {
     lVar2 = 0;
     ppAVar1 = this->m_Subtrees;
     do {
-      if ((*ppAVar1)->m_pASM == param_1) {
+      if ((*ppAVar1)->m_pASM == pSubtree) {
         return true;
       }
       lVar2 = lVar2 + 1;
@@ -319,7 +320,7 @@ bool __thiscall ASM_Instance::HasSubtree(ASM_Instance *this,ASM *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __thiscall ASM_Instance::HasSubtree_r(ASM_Instance *this,ASM *param_1)
+bool __thiscall ASM_Instance::HasSubtree_r(ASM_Instance *this,ASM *pSubtree)
 
 {
   bool bVar1;
@@ -330,7 +331,7 @@ bool __thiscall ASM_Instance::HasSubtree_r(ASM_Instance *this,ASM *param_1)
   if (0 < this->m_NumSubtrees) {
     ppAVar2 = this->m_Subtrees;
     do {
-      if (((*ppAVar2)->m_pASM == param_1) || (bVar1 = HasSubtree_r(*ppAVar2,param_1), bVar1)) {
+      if (((*ppAVar2)->m_pASM == pSubtree) || (bVar1 = HasSubtree_r(*ppAVar2,pSubtree), bVar1)) {
         return true;
       }
       iVar3 = iVar3 + 1;
@@ -378,30 +379,30 @@ ASM_TransitionList * __thiscall ASM_TransitionList::ASM_TransitionList(ASM_Trans
 // 140292D00  ASM_TransitionList  (bgame/asm/common_asm_instance.cpp:159)
 
 ASM_TransitionList * __thiscall
-ASM_TransitionList::ASM_TransitionList(ASM_TransitionList *this,ASM_TransitionList *param_1)
+ASM_TransitionList::ASM_TransitionList(ASM_TransitionList *this,ASM_TransitionList *pOther)
 
 {
-  this->m_transitionListCount = param_1->m_transitionListCount;
-  this->m_transitionList[0] = param_1->m_transitionList[0];
-  this->m_transitionList[1] = param_1->m_transitionList[1];
-  this->m_transitionList[2] = param_1->m_transitionList[2];
-  this->m_transitionList[3] = param_1->m_transitionList[3];
-  this->m_transitionList[4] = param_1->m_transitionList[4];
-  this->m_transitionList[5] = param_1->m_transitionList[5];
+  this->m_transitionListCount = pOther->m_transitionListCount;
+  this->m_transitionList[0] = pOther->m_transitionList[0];
+  this->m_transitionList[1] = pOther->m_transitionList[1];
+  this->m_transitionList[2] = pOther->m_transitionList[2];
+  this->m_transitionList[3] = pOther->m_transitionList[3];
+  this->m_transitionList[4] = pOther->m_transitionList[4];
+  this->m_transitionList[5] = pOther->m_transitionList[5];
   return this;
 }
 
 
 // 140293B50  Push  (bgame/asm/common_asm_instance.cpp:169)
 
-bool __thiscall ASM_TransitionList::Push(ASM_TransitionList *this,ASM_Transition *param_1)
+bool __thiscall ASM_TransitionList::Push(ASM_TransitionList *this,ASM_Transition *pTransition)
 
 {
   if (5 < this->m_transitionListCount) {
     Com_PrintWarning(0x12,"ASM_TransitionList : out of bounds push.");
     return false;
   }
-  this->m_transitionList[this->m_transitionListCount] = param_1;
+  this->m_transitionList[this->m_transitionListCount] = pTransition;
   this->m_transitionListCount = this->m_transitionListCount + 1;
   return true;
 }
@@ -455,7 +456,7 @@ ASM_HistoryEvent * __thiscall ASM_HistoryEvent::ASM_HistoryEvent(ASM_HistoryEven
 // 140292BE0  ASM_HistoryEvent  (bgame/asm/common_asm_instance.cpp:206)
 
 ASM_HistoryEvent * __thiscall
-ASM_HistoryEvent::ASM_HistoryEvent(ASM_HistoryEvent *this,ASM_HistoryEvent *param_1)
+ASM_HistoryEvent::ASM_HistoryEvent(ASM_HistoryEvent *this,ASM_HistoryEvent *pOther)
 
 {
   ASM_TransitionList *pAVar1;
@@ -465,7 +466,7 @@ ASM_HistoryEvent::ASM_HistoryEvent(ASM_HistoryEvent *this,ASM_HistoryEvent *para
   ASM_Transition *pAVar5;
   undefined4 uVar6;
   
-  pAVar1 = &param_1->m_transitionList;
+  pAVar1 = &pOther->m_transitionList;
   (this->m_transitionList).m_transitionListCount = 0;
   (this->m_transitionList).m_transitionList[0] = (ASM_Transition *)0x0;
   (this->m_transitionList).m_transitionList[1] = (ASM_Transition *)0x0;
@@ -473,23 +474,23 @@ ASM_HistoryEvent::ASM_HistoryEvent(ASM_HistoryEvent *this,ASM_HistoryEvent *para
   (this->m_transitionList).m_transitionList[3] = (ASM_Transition *)0x0;
   (this->m_transitionList).m_transitionList[4] = (ASM_Transition *)0x0;
   (this->m_transitionList).m_transitionList[5] = (ASM_Transition *)0x0;
-  iVar2 = param_1->m_fromState;
-  this->m_time = param_1->m_time;
+  iVar2 = pOther->m_fromState;
+  this->m_time = pOther->m_time;
   this->m_fromState = iVar2;
   if (pAVar1 != (ASM_TransitionList *)0x0) {
     uVar6 = *(undefined4 *)&pAVar1->field_0x4;
-    pAVar3 = (param_1->m_transitionList).m_transitionList[0];
-    pAVar4 = (param_1->m_transitionList).m_transitionList[1];
-    pAVar5 = (param_1->m_transitionList).m_transitionList[2];
+    pAVar3 = (pOther->m_transitionList).m_transitionList[0];
+    pAVar4 = (pOther->m_transitionList).m_transitionList[1];
+    pAVar5 = (pOther->m_transitionList).m_transitionList[2];
     (this->m_transitionList).m_transitionListCount = pAVar1->m_transitionListCount;
     *(undefined4 *)&(this->m_transitionList).field_0x4 = uVar6;
     (this->m_transitionList).m_transitionList[0] = pAVar3;
     (this->m_transitionList).m_transitionList[1] = pAVar4;
     (this->m_transitionList).m_transitionList[2] = pAVar5;
-    pAVar3 = (param_1->m_transitionList).m_transitionList[4];
-    (this->m_transitionList).m_transitionList[3] = (param_1->m_transitionList).m_transitionList[3];
+    pAVar3 = (pOther->m_transitionList).m_transitionList[4];
+    (this->m_transitionList).m_transitionList[3] = (pOther->m_transitionList).m_transitionList[3];
     (this->m_transitionList).m_transitionList[4] = pAVar3;
-    (this->m_transitionList).m_transitionList[5] = (param_1->m_transitionList).m_transitionList[5];
+    (this->m_transitionList).m_transitionList[5] = (pOther->m_transitionList).m_transitionList[5];
     return this;
   }
   (this->m_transitionList).m_transitionListCount = 0;
@@ -500,7 +501,8 @@ ASM_HistoryEvent::ASM_HistoryEvent(ASM_HistoryEvent *this,ASM_HistoryEvent *para
 // 140293D50  Set  (bgame/asm/common_asm_instance.cpp:212)
 
 void __thiscall
-ASM_HistoryEvent::Set(ASM_HistoryEvent *this,int param_1,int param_2,ASM_TransitionList *param_3)
+ASM_HistoryEvent::Set
+          (ASM_HistoryEvent *this,int time,int fromState,ASM_TransitionList *pTransitionList)
 
 {
   ASM_Transition *pAVar1;
@@ -508,22 +510,22 @@ ASM_HistoryEvent::Set(ASM_HistoryEvent *this,int param_1,int param_2,ASM_Transit
   ASM_Transition *pAVar3;
   undefined4 uVar4;
   
-  this->m_time = param_1;
-  this->m_fromState = param_2;
-  if (param_3 != (ASM_TransitionList *)0x0) {
-    uVar4 = *(undefined4 *)&param_3->field_0x4;
-    pAVar1 = param_3->m_transitionList[0];
-    pAVar2 = param_3->m_transitionList[1];
-    pAVar3 = param_3->m_transitionList[2];
-    (this->m_transitionList).m_transitionListCount = param_3->m_transitionListCount;
+  this->m_time = time;
+  this->m_fromState = fromState;
+  if (pTransitionList != (ASM_TransitionList *)0x0) {
+    uVar4 = *(undefined4 *)&pTransitionList->field_0x4;
+    pAVar1 = pTransitionList->m_transitionList[0];
+    pAVar2 = pTransitionList->m_transitionList[1];
+    pAVar3 = pTransitionList->m_transitionList[2];
+    (this->m_transitionList).m_transitionListCount = pTransitionList->m_transitionListCount;
     *(undefined4 *)&(this->m_transitionList).field_0x4 = uVar4;
     (this->m_transitionList).m_transitionList[0] = pAVar1;
     (this->m_transitionList).m_transitionList[1] = pAVar2;
     (this->m_transitionList).m_transitionList[2] = pAVar3;
-    pAVar1 = param_3->m_transitionList[4];
-    (this->m_transitionList).m_transitionList[3] = param_3->m_transitionList[3];
+    pAVar1 = pTransitionList->m_transitionList[4];
+    (this->m_transitionList).m_transitionList[3] = pTransitionList->m_transitionList[3];
     (this->m_transitionList).m_transitionList[4] = pAVar1;
-    (this->m_transitionList).m_transitionList[5] = param_3->m_transitionList[5];
+    (this->m_transitionList).m_transitionList[5] = pTransitionList->m_transitionList[5];
     return;
   }
   (this->m_transitionList).m_transitionListCount = 0;
@@ -640,12 +642,12 @@ uint __thiscall ASM_History::Size(ASM_History *this)
 
 // 140293AD0  NextIndex  (bgame/asm/common_asm_instance.cpp:279)
 
-uint __thiscall ASM_History::NextIndex(ASM_History *this,uint param_1)
+uint __thiscall ASM_History::NextIndex(ASM_History *this,uint index)
 
 {
   uint uVar1;
   
-  uVar1 = param_1 - 1;
+  uVar1 = index - 1;
   if ((int)uVar1 < 0) {
     uVar1 = 7;
   }
@@ -656,7 +658,7 @@ uint __thiscall ASM_History::NextIndex(ASM_History *this,uint param_1)
 // 140293540  AddEvent  (bgame/asm/common_asm_instance.cpp:290)
 
 void __thiscall
-ASM_History::AddEvent(ASM_History *this,int param_1,int param_2,ASM_TransitionList *param_3)
+ASM_History::AddEvent(ASM_History *this,int time,int fromState,ASM_TransitionList *pTransitionList)
 
 {
   ASM_TransitionList *pAVar1;
@@ -669,24 +671,25 @@ ASM_History::AddEvent(ASM_History *this,int param_1,int param_2,ASM_TransitionLi
   
   uVar7 = this->m_frontIndex + 1 & 7;
   this->m_frontIndex = uVar7;
-  this->m_events[uVar7].m_time = param_1;
-  this->m_events[uVar7].m_fromState = param_2;
-  if (param_3 != (ASM_TransitionList *)0x0) {
-    uVar6 = *(undefined4 *)&param_3->field_0x4;
-    pAVar3 = param_3->m_transitionList[0];
-    pAVar4 = param_3->m_transitionList[1];
-    pAVar5 = param_3->m_transitionList[2];
+  this->m_events[uVar7].m_time = time;
+  this->m_events[uVar7].m_fromState = fromState;
+  if (pTransitionList != (ASM_TransitionList *)0x0) {
+    uVar6 = *(undefined4 *)&pTransitionList->field_0x4;
+    pAVar3 = pTransitionList->m_transitionList[0];
+    pAVar4 = pTransitionList->m_transitionList[1];
+    pAVar5 = pTransitionList->m_transitionList[2];
     pAVar1 = &this->m_events[uVar7].m_transitionList;
-    pAVar1->m_transitionListCount = param_3->m_transitionListCount;
+    pAVar1->m_transitionListCount = pTransitionList->m_transitionListCount;
     *(undefined4 *)&pAVar1->field_0x4 = uVar6;
     pAVar1->m_transitionList[0] = pAVar3;
     pAVar1->m_transitionList[1] = pAVar4;
     pAVar1->m_transitionList[2] = pAVar5;
-    pAVar3 = param_3->m_transitionList[4];
+    pAVar3 = pTransitionList->m_transitionList[4];
     ppAVar2 = this->m_events[uVar7].m_transitionList.m_transitionList + 3;
-    *ppAVar2 = param_3->m_transitionList[3];
+    *ppAVar2 = pTransitionList->m_transitionList[3];
     ppAVar2[1] = pAVar3;
-    this->m_events[uVar7].m_transitionList.m_transitionList[5] = param_3->m_transitionList[5];
+    this->m_events[uVar7].m_transitionList.m_transitionList[5] =
+         pTransitionList->m_transitionList[5];
     return;
   }
   this->m_events[uVar7].m_transitionList.m_transitionListCount = 0;
@@ -698,7 +701,7 @@ ASM_History::AddEvent(ASM_History *this,int param_1,int param_2,ASM_TransitionLi
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_History * __cdecl ASM_GetHistoryObject(short param_1)
+ASM_History * __cdecl ASM_GetHistoryObject(short entNum)
 
 {
   ASM_History *pAVar1;
@@ -737,7 +740,7 @@ LAB_140292dac:
   uVar3 = 0;
   pbVar4 = &s_objectPool[0].field_0x6;
   uVar7 = uVar3;
-  while ((*(short *)(pbVar4 + -2) != param_1 || ((*pbVar4 & 1) != bVar8))) {
+  while ((*(short *)(pbVar4 + -2) != entNum || ((*pbVar4 & 1) != bVar8))) {
     uVar6 = (int)uVar7 + 1;
     uVar7 = (ulonglong)uVar6;
     pbVar4 = pbVar4 + 0x208;
@@ -759,7 +762,7 @@ LAB_140292dac:
           s_objectPool[uVar3].m_entNum = 0x7ff;
           s_objectPool[uVar3].m_isServer = false;
           s_objectPool[uVar3].field_0x6 = s_objectPool[uVar3].field_0x6 | bVar8;
-          s_objectPool[uVar3].m_entNum = param_1;
+          s_objectPool[uVar3].m_entNum = entNum;
           Sys_LeaveCriticalSection(CRITSECT_ASM_HISTORY_OBJ_POOL);
           return pAVar1;
         }
@@ -781,7 +784,7 @@ LAB_140292dac:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ASM_ReleaseHistoryObject(short param_1)
+void __cdecl ASM_ReleaseHistoryObject(short entNum)
 
 {
   byte bVar1;
@@ -808,7 +811,7 @@ void __cdecl ASM_ReleaseHistoryObject(short param_1)
   Sys_EnterCriticalSection(CRITSECT_ASM_HISTORY_OBJ_POOL);
   uVar4 = 0;
   pbVar3 = &s_objectPool[0].field_0x6;
-  while ((*(short *)(pbVar3 + -2) != param_1 || (bVar1 = *pbVar3, (bVar1 & 1) != bVar5))) {
+  while ((*(short *)(pbVar3 + -2) != entNum || (bVar1 = *pbVar3, (bVar1 & 1) != bVar5))) {
     uVar4 = uVar4 + 1;
     pbVar3 = pbVar3 + 0x208;
     if (0x7f < uVar4) {

@@ -24,12 +24,12 @@ void __thiscall bdSocket::~bdSocket(bdSocket *this)
 
 // 14358BCD0  create  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsocket.cpp:29)
 
-bool __thiscall bdSocket::create(bdSocket *this,bool param_1,bool param_2,bool param_3)
+bool __thiscall bdSocket::create(bdSocket *this,bool blocking,bool broadcast,bool useUDP)
 
 {
   undefined1 uVar1;
   
-  uVar1 = (**(code **)(this->_padding_ + 8))(this,2,param_1,param_2,0);
+  uVar1 = (**(code **)(this->_padding_ + 8))(this,2,blocking,broadcast,0);
   return (bool)uVar1;
 }
 
@@ -37,7 +37,7 @@ bool __thiscall bdSocket::create(bdSocket *this,bool param_1,bool param_2,bool p
 // 14358BBE0  create  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsocket.cpp:42)
 
 bool __thiscall
-bdSocket::create(bdSocket *this,ushort param_1,bool param_2,bool param_3,bool param_4)
+bdSocket::create(bdSocket *this,ushort family,bool blocking,bool broadcast,bool useUDP)
 
 {
   int iVar1;
@@ -48,7 +48,7 @@ bdSocket::create(bdSocket *this,ushort param_1,bool param_2,bool param_3,bool pa
                  ,"bdSocket::create",0x45,"bdSocket::create(), already created.");
     return false;
   }
-  iVar1 = bdPlatformSocket::create(param_2,param_3);
+  iVar1 = bdPlatformSocket::create(blocking,broadcast);
   if (iVar1 < 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","socket",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdsocket.cpp"
@@ -62,7 +62,7 @@ bdSocket::create(bdSocket *this,ushort param_1,bool param_2,bool param_3,bool pa
 
 // 14358BAE0  create  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsocket.cpp:75)
 
-bool __thiscall bdSocket::create(bdSocket *this,bdSocketOptions *param_1)
+bool __thiscall bdSocket::create(bdSocket *this,bdSocketOptions *options)
 
 {
   if (this->m_handle == -1) {
@@ -84,14 +84,14 @@ bool __thiscall bdSocket::create(bdSocket *this,bdSocketOptions *param_1)
 
 // 14358BA20  bind  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsocket.cpp:106)
 
-bdSocketStatusCode __thiscall bdSocket::bind(bdSocket *this,ushort param_1)
+bdSocketStatusCode __thiscall bdSocket::bind(bdSocket *this,ushort port)
 
 {
   bdSocketStatusCode bVar1;
   
                     /* WARNING: Could not recover jumptable at 0x00014358ba2c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  bVar1 = (**(code **)(this->_padding_ + 0x28))(this,2,param_1);
+  bVar1 = (**(code **)(this->_padding_ + 0x28))(this,2,port);
   return bVar1;
 }
 
@@ -101,7 +101,7 @@ bdSocketStatusCode __thiscall bdSocket::bind(bdSocket *this,ushort param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdSocketStatusCode __thiscall bdSocket::bind(bdSocket *this,ushort param_1,ushort param_2)
+bdSocketStatusCode __thiscall bdSocket::bind(bdSocket *this,ushort family,ushort port)
 
 {
   bdSocketStatusCode bVar1;
@@ -112,7 +112,7 @@ bdSocketStatusCode __thiscall bdSocket::bind(bdSocket *this,ushort param_1,ushor
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
-  pbVar2 = bdSockAddr::Any(&local_138,param_1,param_2);
+  pbVar2 = bdSockAddr::Any(&local_138,family,port);
   bdAddr::bdAddr(&local_b8,pbVar2);
   pbVar2 = bdSockAddr::bdSockAddr(&local_138,&local_b8.m_address);
   bVar1 = bdPlatformSocket::bind(&this->m_handle,pbVar2);
@@ -122,42 +122,42 @@ bdSocketStatusCode __thiscall bdSocket::bind(bdSocket *this,ushort param_1,ushor
 
 // 14358B9E0  bind  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsocket.cpp:117)
 
-bdSocketStatusCode __thiscall bdSocket::bind(bdSocket *this,bdAddr *param_1)
+bdSocketStatusCode __thiscall bdSocket::bind(bdSocket *this,bdAddr *addr)
 
 {
   bdSocketStatusCode bVar1;
-  bdSockAddr *pbVar2;
+  bdSockAddr *addr_00;
   bdSockAddr local_88;
   
-  pbVar2 = bdSockAddr::bdSockAddr(&local_88,&param_1->m_address);
-  bVar1 = bdPlatformSocket::bind(&this->m_handle,pbVar2);
+  addr_00 = bdSockAddr::bdSockAddr(&local_88,&addr->m_address);
+  bVar1 = bdPlatformSocket::bind(&this->m_handle,addr_00);
   return bVar1;
 }
 
 
 // 14358BFB0  sendTo  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsocket.cpp:125)
 
-int __thiscall bdSocket::sendTo(bdSocket *this,bdAddr *param_1,void *param_2,uint param_3)
+int __thiscall bdSocket::sendTo(bdSocket *this,bdAddr *addr,void *data,uint length)
 
 {
   int iVar1;
   
-  iVar1 = bdPlatformSocket::sendTo(this->m_handle,&param_1->m_address,param_2,param_3);
+  iVar1 = bdPlatformSocket::sendTo(this->m_handle,&addr->m_address,data,length);
   return iVar1;
 }
 
 
 // 14358BF60  sendMsg  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsocket.cpp:133)
 
-int __thiscall bdSocket::sendMsg(bdSocket *this,bdMsgHdr *param_1)
+int __thiscall bdSocket::sendMsg(bdSocket *this,bdMsgHdr *msg)
 
 {
   int iVar1;
   bdSockMsgHdr local_28;
   
-  local_28.m_addr = &param_1->m_addr->m_address;
-  local_28.m_data = param_1->m_data;
-  local_28.m_dataLen = param_1->m_dataLen;
+  local_28.m_addr = &msg->m_addr->m_address;
+  local_28.m_data = msg->m_data;
+  local_28.m_dataLen = msg->m_dataLen;
   local_28.m_reserved = 0;
   iVar1 = bdPlatformSocket::sendMsg(this->m_handle,&local_28);
   return iVar1;
@@ -169,47 +169,47 @@ int __thiscall bdSocket::sendMsg(bdSocket *this,bdMsgHdr *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __thiscall bdSocket::sendMMsg(bdSocket *this,bdMsgHdr *param_1,uint param_2,uint *param_3)
+int __thiscall bdSocket::sendMMsg(bdSocket *this,bdMsgHdr *msgVec,uint msgVecLen,uint *numSent)
 
 {
   int iVar1;
   void **ppvVar2;
   longlong lVar3;
-  uint uVar4;
+  uint msgVecLen_00;
   bdSockMsgHdr *this_00;
-  ulonglong uVar5;
+  ulonglong uVar4;
   undefined1 auStackY_c78 [32];
   bdSockMsgHdr local_c38 [128];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c78;
   lVar3 = 0x80;
-  uVar5 = (ulonglong)param_2;
-  bdHandleAssert(param_2 < 0x81,"(msgVecLen <= BD_SOCKET_SENDMMSG_MAX)",
+  uVar4 = (ulonglong)msgVecLen;
+  bdHandleAssert(msgVecLen < 0x81,"(msgVecLen <= BD_SOCKET_SENDMMSG_MAX)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdsocket.cpp"
                  ,"bdSocket::sendMMsg",0x8f,"bdSocket::sendMMsg() BD_SOCKET_SENDMMSG_MAX is [%u]");
   this_00 = local_c38;
-  if (0x80 < param_2) {
-    uVar5 = 0x80;
+  if (0x80 < msgVecLen) {
+    uVar4 = 0x80;
   }
   do {
     bdSockMsgHdr::_default_constructor_closure_(this_00);
     this_00 = this_00 + 1;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
-  uVar4 = (uint)uVar5;
-  if (uVar4 != 0) {
-    lVar3 = (longlong)param_1 - (longlong)&local_c38[0].m_data;
+  msgVecLen_00 = (uint)uVar4;
+  if (msgVecLen_00 != 0) {
+    lVar3 = (longlong)msgVec - (longlong)&local_c38[0].m_data;
     ppvVar2 = &local_c38[0].m_data;
     do {
       ((bdSockMsgHdr *)(ppvVar2 + -1))->m_addr = *(bdSockAddr **)(lVar3 + (longlong)ppvVar2);
       *ppvVar2 = *(void **)(lVar3 + 8 + (longlong)ppvVar2);
       *(uint *)(ppvVar2 + 1) = *(uint *)(lVar3 + 0x10 + (longlong)ppvVar2);
       ppvVar2 = ppvVar2 + 3;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
-  iVar1 = bdPlatformSocket::sendMMsg(this->m_handle,local_c38,uVar4,param_3);
+  iVar1 = bdPlatformSocket::sendMMsg(this->m_handle,local_c38,msgVecLen_00,numSent);
   return iVar1;
 }
 
@@ -219,7 +219,7 @@ int __thiscall bdSocket::sendMMsg(bdSocket *this,bdMsgHdr *param_1,uint param_2,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __thiscall bdSocket::receiveFrom(bdSocket *this,bdAddr *param_1,void *param_2,uint param_3)
+int __thiscall bdSocket::receiveFrom(bdSocket *this,bdAddr *addr,void *data,uint size)
 
 {
   int iVar1;
@@ -229,9 +229,9 @@ int __thiscall bdSocket::receiveFrom(bdSocket *this,bdAddr *param_1,void *param_
   
   local_38 = __security_cookie ^ (ulonglong)auStack_d8;
   bdSockAddr::bdSockAddr(&local_b8);
-  iVar1 = bdPlatformSocket::receiveFrom(this->m_handle,&local_b8,param_2,param_3);
+  iVar1 = bdPlatformSocket::receiveFrom(this->m_handle,&local_b8,data,size);
   if (((iVar1 + 0x80000000U & 0x80000000) != 0) || (iVar1 == -5)) {
-    bdAddr::set(param_1,&local_b8);
+    bdAddr::set(addr,&local_b8);
   }
   return iVar1;
 }
@@ -278,24 +278,24 @@ void __thiscall bdSocket::setExclusiveAccess(bdSocket *this)
 
 // 14358BFE0  setSendBufferSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsocket.cpp:199)
 
-int __thiscall bdSocket::setSendBufferSize(bdSocket *this,int param_1)
+int __thiscall bdSocket::setSendBufferSize(bdSocket *this,int sendBufferSize)
 
 {
   int iVar1;
   
-  iVar1 = bdPlatformSocket::setSendBufferSize(this->m_handle,param_1);
+  iVar1 = bdPlatformSocket::setSendBufferSize(this->m_handle,sendBufferSize);
   return iVar1;
 }
 
 
 // 14358BFD0  setRecvBufferSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsocket.cpp:204)
 
-int __thiscall bdSocket::setRecvBufferSize(bdSocket *this,int param_1)
+int __thiscall bdSocket::setRecvBufferSize(bdSocket *this,int recvBufferSize)
 
 {
   int iVar1;
   
-  iVar1 = bdPlatformSocket::setRecvBufferSize(this->m_handle,param_1);
+  iVar1 = bdPlatformSocket::setRecvBufferSize(this->m_handle,recvBufferSize);
   return iVar1;
 }
 

@@ -12,32 +12,32 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScriptContext_Initialize(ScriptInstanceType param_1)
+void __cdecl ScriptContext_Initialize(ScriptInstanceType inst)
 
 {
-  scrContext_t *apsVar1 [1];
+  scrContext_t *scrContext [1];
   
-  apsVar1[0] = g_pScrContexts[0];
-  if (param_1 == SCRIPTINSTANCE_SERVER) {
+  scrContext[0] = g_pScrContexts[0];
+  if (inst == SCRIPTINSTANCE_SERVER) {
     g_pScrContexts[0]->m_Instance = SCRIPTINSTANCE_SERVER;
-    apsVar1[0]->m_jmpDepth = 0;
-    apsVar1[0]->m_lockJmpDepth = 0;
-    (apsVar1[0]->m_debuggerGlob).m_pDynamic = g_debuggerGlobDynamic;
-    apsVar1[0]->m_parserBasePointer = 0;
-    apsVar1[0]->m_errorLevel = 0;
-    apsVar1[0]->m_threadCount = 0;
-    apsVar1[0]->m_caseCount = 0;
-    apsVar1[0]->m_tempAllocHighWatermark = 0;
-    ScriptContext_Setup_Server(apsVar1[0]);
-    (apsVar1[0]->m_debugSys).port = 0x712a;
-    *(undefined4 *)&apsVar1[0]->m_debugSys = 1;
-    NET_InitDebug(apsVar1[0]);
-    (apsVar1[0]->m_dumpStack).m_scriptThreadThreshLoopsPerCheck = 0;
-    (apsVar1[0]->m_dumpStack).m_scriptThreadThreshDumps = 0;
-    (apsVar1[0]->m_dumpStack).m_scriptThreadThreshStopDumpingTime = 0;
-    (apsVar1[0]->m_dumpStack).m_threshRawTimerCount = 0;
-    (apsVar1[0]->m_dumpStack).m_threshRawMaxResetTime = 0;
-    (apsVar1[0]->m_dumpStack).m_prevStartTime = 0;
+    scrContext[0]->m_jmpDepth = 0;
+    scrContext[0]->m_lockJmpDepth = 0;
+    (scrContext[0]->m_debuggerGlob).m_pDynamic = g_debuggerGlobDynamic;
+    scrContext[0]->m_parserBasePointer = 0;
+    scrContext[0]->m_errorLevel = 0;
+    scrContext[0]->m_threadCount = 0;
+    scrContext[0]->m_caseCount = 0;
+    scrContext[0]->m_tempAllocHighWatermark = 0;
+    ScriptContext_Setup_Server(scrContext[0]);
+    (scrContext[0]->m_debugSys).port = 0x712a;
+    *(undefined4 *)&scrContext[0]->m_debugSys = 1;
+    NET_InitDebug(scrContext[0]);
+    (scrContext[0]->m_dumpStack).m_scriptThreadThreshLoopsPerCheck = 0;
+    (scrContext[0]->m_dumpStack).m_scriptThreadThreshDumps = 0;
+    (scrContext[0]->m_dumpStack).m_scriptThreadThreshStopDumpingTime = 0;
+    (scrContext[0]->m_dumpStack).m_threshRawTimerCount = 0;
+    (scrContext[0]->m_dumpStack).m_threshRawMaxResetTime = 0;
+    (scrContext[0]->m_dumpStack).m_prevStartTime = 0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -61,7 +61,7 @@ void __cdecl ScriptContext_Initialize(ScriptInstanceType param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScriptContext_InitDumpStack(scrContext_t *param_1)
+void __cdecl ScriptContext_InitDumpStack(scrContext_t *scrContext)
 
 {
   longlong lVar1;
@@ -73,14 +73,14 @@ void __cdecl ScriptContext_InitDumpStack(scrContext_t *param_1)
      (dVar2 = dVar2 - 9.223372036854776e+18, dVar2 < 9.223372036854776e+18)) {
     lVar1 = -0x8000000000000000;
   }
-  (param_1->m_dumpStack).m_threshRawTimerCount = (longlong)dVar2 + lVar1;
+  (scrContext->m_dumpStack).m_threshRawTimerCount = (longlong)dVar2 + lVar1;
   lVar1 = 0;
   dVar2 = (double)(scriptThreadThresholdTimeMaxResetTime->current).integer / msecPerRawTimerTick;
   if ((9.223372036854776e+18 <= dVar2) &&
      (dVar2 = dVar2 - 9.223372036854776e+18, dVar2 < 9.223372036854776e+18)) {
     lVar1 = -0x8000000000000000;
   }
-  (param_1->m_dumpStack).m_threshRawMaxResetTime = (longlong)dVar2 + lVar1;
+  (scrContext->m_dumpStack).m_threshRawMaxResetTime = (longlong)dVar2 + lVar1;
   return;
 }
 
@@ -94,19 +94,19 @@ void __cdecl ScriptContext_InitDumpStack(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-scrContext_t * __cdecl ScriptContext_GetForFilename(char *param_1)
+scrContext_t * __cdecl ScriptContext_GetForFilename(char *filename)
 
 {
   bool bVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"( filename )","%s");
   }
-  bVar1 = Core_EndsWith(param_1,".gsc");
+  bVar1 = Core_EndsWith(filename,".gsc");
   if (!bVar1) {
-    bVar1 = Core_EndsWith(param_1,".gsh");
+    bVar1 = Core_EndsWith(filename,".gsh");
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0xec,
@@ -145,10 +145,10 @@ scrContext_t * __cdecl ScriptContext_Server(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-scrContext_t * __cdecl ScriptContext_GetFromInstance(ScriptInstanceType param_1)
+scrContext_t * __cdecl ScriptContext_GetFromInstance(ScriptInstanceType inst)
 
 {
-  if (param_1 != SCRIPTINSTANCE_SERVER) {
+  if (inst != SCRIPTINSTANCE_SERVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"(unsigned)( inst ) < (unsigned)( SCRIPTINSTANCE_COUNT )",
@@ -167,7 +167,7 @@ scrContext_t * __cdecl ScriptContext_GetFromInstance(ScriptInstanceType param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-scrContext_t * __cdecl ScriptContext_GetFromAnimUser(int param_1)
+scrContext_t * __cdecl ScriptContext_GetFromAnimUser(int animUser)
 
 {
   return &g_scrContext_Server;
@@ -183,10 +183,10 @@ scrContext_t * __cdecl ScriptContext_GetFromAnimUser(int param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ScriptInstanceType __cdecl ScriptContext_GetInstance(scrContext_t *param_1)
+ScriptInstanceType __cdecl ScriptContext_GetInstance(scrContext_t *scrContext)
 
 {
-  return param_1->m_Instance;
+  return scrContext->m_Instance;
 }
 
 
@@ -199,13 +199,13 @@ ScriptInstanceType __cdecl ScriptContext_GetInstance(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl ScriptContext_GetInstanceName(scrContext_t *param_1)
+char * __cdecl ScriptContext_GetInstanceName(scrContext_t *scrContext)
 
 {
   char *pcVar1;
   
   pcVar1 = "client";
-  if (param_1->m_Instance == SCRIPTINSTANCE_SERVER) {
+  if (scrContext->m_Instance == SCRIPTINSTANCE_SERVER) {
     pcVar1 = "server";
   }
   return pcVar1;
@@ -221,10 +221,10 @@ char * __cdecl ScriptContext_GetInstanceName(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ScriptCodePos __cdecl ScriptContext_GetVarUsageScriptCodePos(scrContext_t *param_1)
+ScriptCodePos __cdecl ScriptContext_GetVarUsageScriptCodePos(scrContext_t *scrContext)
 
 {
-  return (ScriptCodePos)(param_1->m_varPub).varUsagePos.field0_0x0.m_scriptPos;
+  return (ScriptCodePos)(scrContext->m_varPub).varUsagePos.field0_0x0.m_scriptPos;
 }
 
 
@@ -237,10 +237,11 @@ ScriptCodePos __cdecl ScriptContext_GetVarUsageScriptCodePos(scrContext_t *param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScriptContext_SetVarUsageScriptCodePos(scrContext_t *param_1,ScriptCodePos param_2)
+void __cdecl
+ScriptContext_SetVarUsageScriptCodePos(scrContext_t *scrContext,ScriptCodePos varUsageScriptPos)
 
 {
-  (param_1->m_varPub).varUsagePos.field0_0x0 = param_2.field0_0x0;
+  (scrContext->m_varPub).varUsagePos.field0_0x0 = varUsageScriptPos.field0_0x0;
   return;
 }
 
@@ -254,10 +255,10 @@ void __cdecl ScriptContext_SetVarUsageScriptCodePos(scrContext_t *param_1,Script
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScriptContext_SetVarUsagePos(scrContext_t *param_1,char *param_2)
+void __cdecl ScriptContext_SetVarUsagePos(scrContext_t *scrContext,char *varUsagePos)
 
 {
-  ScriptCodePos::SetVarUsagePos(&(param_1->m_varPub).varUsagePos,param_2);
+  ScriptCodePos::SetVarUsagePos(&(scrContext->m_varPub).varUsagePos,varUsagePos);
   return;
 }
 
@@ -271,10 +272,10 @@ void __cdecl ScriptContext_SetVarUsagePos(scrContext_t *param_1,char *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl ScriptContext_HasTimeArrayId(scrContext_t *param_1)
+bool __cdecl ScriptContext_HasTimeArrayId(scrContext_t *scrContext)
 
 {
-  return (param_1->m_varPub).timeArrayId != 0;
+  return (scrContext->m_varPub).timeArrayId != 0;
 }
 
 
@@ -287,10 +288,10 @@ bool __cdecl ScriptContext_HasTimeArrayId(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-GScrWeaponTable * __cdecl ScriptContext_GetWeaponTableConst(scrContext_t *param_1)
+GScrWeaponTable * __cdecl ScriptContext_GetWeaponTableConst(scrContext_t *scrContext)
 
 {
-  return &param_1->m_weaponTable;
+  return &scrContext->m_weaponTable;
 }
 
 
@@ -303,10 +304,10 @@ GScrWeaponTable * __cdecl ScriptContext_GetWeaponTableConst(scrContext_t *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-GScrWeaponTable * __cdecl ScriptContext_GetWeaponTable(scrContext_t *param_1)
+GScrWeaponTable * __cdecl ScriptContext_GetWeaponTable(scrContext_t *scrContext)
 
 {
-  return &param_1->m_weaponTable;
+  return &scrContext->m_weaponTable;
 }
 
 
@@ -319,10 +320,10 @@ GScrWeaponTable * __cdecl ScriptContext_GetWeaponTable(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-float __cdecl ScriptContext_GetFrameRate(scrContext_t *param_1)
+float __cdecl ScriptContext_GetFrameRate(scrContext_t *scrContext)
 
 {
-  return (param_1->m_varPub).framerate;
+  return (scrContext->m_varPub).framerate;
 }
 
 
@@ -335,10 +336,10 @@ float __cdecl ScriptContext_GetFrameRate(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ProfileScript * __cdecl ScriptContext_GetProfileConst(scrContext_t *param_1)
+ProfileScript * __cdecl ScriptContext_GetProfileConst(scrContext_t *scrContext)
 
 {
-  return &param_1->m_profileScript;
+  return &scrContext->m_profileScript;
 }
 
 
@@ -351,10 +352,10 @@ ProfileScript * __cdecl ScriptContext_GetProfileConst(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ProfileScript * __cdecl ScriptContext_GetProfile(scrContext_t *param_1)
+ProfileScript * __cdecl ScriptContext_GetProfile(scrContext_t *scrContext)
 
 {
-  return &param_1->m_profileScript;
+  return &scrContext->m_profileScript;
 }
 
 
@@ -367,10 +368,10 @@ ProfileScript * __cdecl ScriptContext_GetProfile(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl ScriptContext_GetVarListParentSize(scrContext_t *param_1)
+uint __cdecl ScriptContext_GetVarListParentSize(scrContext_t *scrContext)
 
 {
-  return param_1->m_variableListParentSize;
+  return scrContext->m_variableListParentSize;
 }
 
 
@@ -384,17 +385,17 @@ uint __cdecl ScriptContext_GetVarListParentSize(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-char * __cdecl ScriptContext_GetClassMapName(scrContext_t *param_1,EntityClass param_2)
+char * __cdecl ScriptContext_GetClassMapName(scrContext_t *scrContext,EntityClass entClass)
 
 {
-  if (ENTITY_CLASS_SAVED_COUNT < param_2) {
+  if (ENTITY_CLASS_SAVED_COUNT < entClass) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x166,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entClass ) < (unsigned)( ENTITY_CLASS_COUNT )",
                        "entClass doesn\'t index ENTITY_CLASS_COUNT\n\t%i not in [0, %i)");
   }
-  return (param_1->m_varPub).m_classMap[param_2].name;
+  return (scrContext->m_varPub).m_classMap[entClass].name;
 }
 
 
@@ -424,18 +425,18 @@ scrContext_t * __cdecl ScriptContext_GetFirst(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-scrContext_t * __cdecl ScriptContext_GetNext(scrContext_t *param_1)
+scrContext_t * __cdecl ScriptContext_GetNext(scrContext_t *pScrContext)
 
 {
-  if (param_1 == (scrContext_t *)0x0) {
+  if (pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x173,
                        ASSERT_TYPE_ASSERT,"( pScrContext )","%s");
   }
-  if (param_1->m_Instance == SCRIPTINSTANCE_SERVER) {
+  if (pScrContext->m_Instance == SCRIPTINSTANCE_SERVER) {
     return (scrContext_t *)0x0;
   }
-  return *(scrContext_t **)(&DAT_147ef2798 + (ulonglong)param_1->m_Instance * 8);
+  return *(scrContext_t **)(&DAT_147ef2798 + (ulonglong)pScrContext->m_Instance * 8);
 }
 
 
@@ -448,7 +449,7 @@ scrContext_t * __cdecl ScriptContext_GetNext(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Profile_EndAllScript(scrContext_t *param_1)
+void __cdecl Profile_EndAllScript(scrContext_t *scrContext)
 
 {
   ProfileScriptWritable *pPVar1;
@@ -464,7 +465,7 @@ void __cdecl Profile_EndAllScript(scrContext_t *param_1)
   uint uVar11;
   longlong lVar12;
   
-  uVar4 = param_1->m_variableListParentSize;
+  uVar4 = scrContext->m_variableListParentSize;
   uVar11 = 0;
   if (uVar4 == 0) {
     return;
@@ -472,14 +473,14 @@ void __cdecl Profile_EndAllScript(scrContext_t *param_1)
   lVar12 = 0;
   do {
     uVar7 = 0;
-    piVar6 = (int *)((longlong)((param_1->m_profileScript).threadId)->array + lVar12);
+    piVar6 = (int *)((longlong)((scrContext->m_profileScript).threadId)->array + lVar12);
     while (*piVar6 == 0) {
       uVar7 = uVar7 + 1;
       piVar6 = piVar6 + 1;
       if (3 < uVar7) goto LAB_141459d15;
     }
     uVar8 = 0;
-    puVar10 = &(param_1->m_profileScript).write[0].totalTime;
+    puVar10 = &(scrContext->m_profileScript).write[0].totalTime;
     do {
       uVar7 = (uint)uVar8;
       if (0x7f < uVar7) {
@@ -490,7 +491,7 @@ void __cdecl Profile_EndAllScript(scrContext_t *param_1)
       }
       uVar9 = 0x80000000 >> ((byte)uVar8 & 0x1f);
       lVar3 = (uVar8 >> 5) * 4;
-      if ((*(uint *)((longlong)((param_1->m_profileScript).threadId)->array + lVar3 + lVar12) &
+      if ((*(uint *)((longlong)((scrContext->m_profileScript).threadId)->array + lVar3 + lVar12) &
           uVar9) != 0) {
         uVar5 = rdtsc();
         if (0x7f < (int)uVar7) {
@@ -514,7 +515,7 @@ void __cdecl Profile_EndAllScript(scrContext_t *param_1)
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((*(uint *)((longlong)((param_1->m_profileScript).threadId)->array + lVar3 + lVar12) &
+        if ((*(uint *)((longlong)((scrContext->m_profileScript).threadId)->array + lVar3 + lVar12) &
             uVar9) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",0x123,
@@ -528,7 +529,8 @@ void __cdecl Profile_EndAllScript(scrContext_t *param_1)
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar2 = (uint *)((longlong)((param_1->m_profileScript).threadId)->array + lVar3 + lVar12);
+        puVar2 = (uint *)((longlong)((scrContext->m_profileScript).threadId)->array + lVar3 + lVar12
+                         );
         *puVar2 = *puVar2 & ~uVar9;
       }
       uVar8 = (ulonglong)(uVar7 + 1);
@@ -555,48 +557,48 @@ LAB_141459d15:
 
 void __cdecl
 ScriptContext_ParseInt
-          (scrContext_t *param_1,bdJSONDeserializer *param_2,bdJSONDeserializer *param_3,
-          char *param_4,char *param_5,char *param_6,uint *param_7)
+          (scrContext_t *scrContext,bdJSONDeserializer *parseObj,bdJSONDeserializer *minObj,
+          char *key,char *coreMode,char *gameType,uint *outValue)
 
 {
   bool bVar1;
   uint local_res10 [2];
   
-  if (param_4 == (char *)0x0) {
+  if (key == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x1e9,
                        ASSERT_TYPE_ASSERT,"( key )","%s");
   }
-  if (param_3 == (bdJSONDeserializer *)0x0) {
+  if (minObj == (bdJSONDeserializer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x1ea,
                        ASSERT_TYPE_ASSERT,"( minObj )","%s");
   }
-  if (param_2 == (bdJSONDeserializer *)0x0) {
+  if (parseObj == (bdJSONDeserializer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x1eb,
                        ASSERT_TYPE_ASSERT,"( parseObj )","%s");
   }
-  if (param_5 == (char *)0x0) {
+  if (coreMode == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x1ec,
                        ASSERT_TYPE_ASSERT,"( coreMode )","%s");
   }
-  if (param_7 == (uint *)0x0) {
+  if (outValue == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x1ed,
                        ASSERT_TYPE_ASSERT,"( outValue )","%s");
   }
-  *param_7 = 0;
+  *outValue = 0;
   local_res10[0] = 0;
-  bVar1 = bdJSONDeserializer::getUInt32(param_3,param_4,local_res10);
+  bVar1 = bdJSONDeserializer::getUInt32(minObj,key,local_res10);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",499,
                        ASSERT_TYPE_ASSERT,"( (minObj->getUInt32( key, minimum )) )",
                        "ScriptContext_ParseInt: minimum key %s not found for coreMode %s\n");
   }
-  bVar1 = bdJSONDeserializer::getUInt32(param_2,param_4,param_7);
+  bVar1 = bdJSONDeserializer::getUInt32(parseObj,key,outValue);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",500,
@@ -604,10 +606,10 @@ ScriptContext_ParseInt
                        "ScriptContext_ParseInt: key %s not found for gameMode %s and gametype %s\n")
     ;
   }
-  if (local_res10[0] < *param_7) {
-    local_res10[0] = *param_7;
+  if (local_res10[0] < *outValue) {
+    local_res10[0] = *outValue;
   }
-  *param_7 = local_res10[0];
+  *outValue = local_res10[0];
   return;
 }
 
@@ -622,20 +624,21 @@ ScriptContext_ParseInt
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-ScriptContext_ParseMemoryJson(scrContext_t *param_1,char *param_2,uint param_3,char *param_4)
+ScriptContext_ParseMemoryJson
+          (scrContext_t *scrContext,char *gameType,uint maxClientCount,char *buffer)
 
 {
+  uint *outValue;
   uint *puVar1;
-  uint *puVar2;
-  GameModeType GVar3;
+  GameModeType GVar2;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  char *pcVar6;
+  char *key;
+  uint uVar5;
+  char *key_00;
+  bdJSONDeserializer *parseObj;
+  uint uVar6;
   uint uVar7;
-  char *pcVar8;
-  bdJSONDeserializer *this;
-  uint uVar9;
-  uint uVar10;
   uint local_res10 [2];
   uint local_res18;
   uint local_res20 [2];
@@ -649,41 +652,41 @@ ScriptContext_ParseMemoryJson(scrContext_t *param_1,char *param_2,uint param_3,c
   bdJSONDeserializer local_70;
   
   local_f8 = 0xfffffffffffffffe;
-  local_res18 = param_3;
-  if (param_4 == (char *)0x0) {
+  local_res18 = maxClientCount;
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x221,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  GVar3 = Com_GameMode_GetActiveGameMode();
-  if (GVar3 == NONE) {
+  GVar2 = Com_GameMode_GetActiveGameMode();
+  if (GVar2 == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x222,
                        ASSERT_TYPE_ASSERT,"(Com_GameMode_GetActiveGameMode() != GameModeType::NONE)"
                        ,"%s");
   }
-  bdJSONDeserializer::bdJSONDeserializer(&local_90,param_4);
+  bdJSONDeserializer::bdJSONDeserializer(&local_90,buffer);
   bdJSONDeserializer::bdJSONDeserializer(&local_b0);
   bdJSONDeserializer::bdJSONDeserializer(&local_118);
   bdJSONDeserializer::bdJSONDeserializer(&local_d0);
   bdJSONDeserializer::bdJSONDeserializer(&local_70);
   bdJSONDeserializer::bdJSONDeserializer(&local_f0);
   bdJSONDeserializer::bdJSONDeserializer(&local_138);
-  pcVar8 = "client";
-  if (param_1->m_Instance == SCRIPTINSTANCE_SERVER) {
-    pcVar8 = "server";
+  key_00 = "client";
+  if (scrContext->m_Instance == SCRIPTINSTANCE_SERVER) {
+    key_00 = "server";
   }
-  pcVar6 = Com_GameMode_GetActiveGameModeStr();
-  bVar4 = bdJSONDeserializer::getObject(&local_90,pcVar8,&local_b0);
-  if (!bVar4) {
+  key = Com_GameMode_GetActiveGameModeStr();
+  bVar3 = bdJSONDeserializer::getObject(&local_90,key_00,&local_b0);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x231,
                        ASSERT_TYPE_ASSERT,
                        "( (deserializer.getObject( instanceString, instanceObj )) )",
                        "ScriptContext_ParseMemoryJson: instance key %s not found\n");
   }
-  bVar4 = bdJSONDeserializer::getObject(&local_b0,pcVar6,&local_118);
-  if (!bVar4) {
+  bVar3 = bdJSONDeserializer::getObject(&local_b0,key,&local_118);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x232,
                        ASSERT_TYPE_ASSERT,
@@ -691,32 +694,33 @@ ScriptContext_ParseMemoryJson(scrContext_t *param_1,char *param_2,uint param_3,c
                        "ScriptContext_ParseMemoryJson: core mode key %s not found under instance %s\n"
                       );
   }
-  if (param_2 != (char *)0x0) {
-    bVar4 = bdJSONDeserializer::getObject(&local_118,param_2,&local_d0);
-    this = &local_d0;
-    if (bVar4) goto LAB_14145b045;
+  if (gameType != (char *)0x0) {
+    bVar3 = bdJSONDeserializer::getObject(&local_118,gameType,&local_d0);
+    parseObj = &local_d0;
+    if (bVar3) goto LAB_14145b045;
   }
-  this = &local_118;
+  parseObj = &local_118;
 LAB_14145b045:
-  bVar4 = bdJSONDeserializer::getObject(&local_90,"minimum",&local_f0);
-  if (!bVar4) {
+  bVar3 = bdJSONDeserializer::getObject(&local_90,"minimum",&local_f0);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x23d,
                        ASSERT_TYPE_ASSERT,
                        "( (deserializer.getObject( MINIMUM_STRING, minimumObj )) )",
                        "ScriptContext_ParseMemoryJson: key minimum not found\n");
   }
-  bVar4 = bdJSONDeserializer::getObject(&local_f0,pcVar6,&local_138);
-  if (!bVar4) {
+  bVar3 = bdJSONDeserializer::getObject(&local_f0,key,&local_138);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x23e,
                        ASSERT_TYPE_ASSERT,
                        "( (minimumObj.getObject( coreModeString, minimumCoreObj )) )",
                        "ScriptContext_ParseMemoryJson: core mode key %s not found under minimum\n");
   }
-  puVar1 = &param_1->m_variableListParentSize;
-  ScriptContext_ParseInt(param_1,this,&local_138,"VARIABLELIST_PARENT_SIZE",pcVar6,param_2,puVar1);
-  if (0x3ffff < *puVar1) {
+  outValue = &scrContext->m_variableListParentSize;
+  ScriptContext_ParseInt
+            (scrContext,parseObj,&local_138,"VARIABLELIST_PARENT_SIZE",key,gameType,outValue);
+  if (0x3ffff < *outValue) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x241,
                        ASSERT_TYPE_ASSERT,
@@ -726,9 +730,9 @@ LAB_14145b045:
                       );
   }
   ScriptContext_ParseInt
-            (param_1,this,&local_138,"VARIABLELIST_CHILD_SIZE",pcVar6,param_2,
-             &param_1->m_variableListChildSize);
-  if (param_1->m_variableListChildSize + *puVar1 == -1) {
+            (scrContext,parseObj,&local_138,"VARIABLELIST_CHILD_SIZE",key,gameType,
+             &scrContext->m_variableListChildSize);
+  if (scrContext->m_variableListChildSize + *outValue == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x244,
                        ASSERT_TYPE_ASSERT,
@@ -737,28 +741,28 @@ LAB_14145b045:
                        "scrContext.m_variableListParentSize + scrContext.m_variableListChildSize doesn\'t index VARIABLELIST_SIZE_MAX\n\t%i not in [0, %i)"
                       );
   }
-  if (puVar1 == (uint *)0x0) {
+  if (outValue == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x1ff,
                        ASSERT_TYPE_ASSERT,"( outValue )","%s");
   }
-  uVar7 = 0;
+  uVar5 = 0;
   local_res20[0] = 0;
   local_res10[0] = 0;
-  uVar9 = 0;
-  bVar4 = bdJSONDeserializer::getUInt32
+  uVar6 = 0;
+  bVar3 = bdJSONDeserializer::getUInt32
                     (&local_138,"VARIABLELIST_PARENT_SIZE_PER_PLAYER",local_res20);
-  bVar5 = bdJSONDeserializer::getUInt32(this,"VARIABLELIST_PARENT_SIZE_PER_PLAYER",local_res10);
-  if (bVar5) {
-    uVar9 = local_res10[0] * local_res18;
+  bVar4 = bdJSONDeserializer::getUInt32(parseObj,"VARIABLELIST_PARENT_SIZE_PER_PLAYER",local_res10);
+  if (bVar4) {
+    uVar6 = local_res10[0] * local_res18;
   }
-  uVar10 = uVar9;
-  if ((bVar4) && (uVar10 = local_res20[0], local_res20[0] < uVar9)) {
-    uVar10 = uVar9;
+  uVar7 = uVar6;
+  if ((bVar3) && (uVar7 = local_res20[0], local_res20[0] < uVar6)) {
+    uVar7 = uVar6;
   }
-  uVar9 = *puVar1;
-  *puVar1 = uVar9 + uVar10;
-  if (0x3ffff < uVar9 + uVar10) {
+  uVar6 = *outValue;
+  *outValue = uVar6 + uVar7;
+  if (0x3ffff < uVar6 + uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x247,
                        ASSERT_TYPE_ASSERT,
@@ -767,33 +771,33 @@ LAB_14145b045:
                        "scrContext.m_variableListParentSize doesn\'t index VARIABLELIST_PARENT_SIZE_MAX\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = &param_1->m_variableListChildSize;
-  if (puVar2 == (uint *)0x0) {
+  puVar1 = &scrContext->m_variableListChildSize;
+  if (puVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x1ff,
                        ASSERT_TYPE_ASSERT,"( outValue )","%s");
   }
   local_res20[0] = 0;
   local_res10[0] = 0;
-  bVar4 = bdJSONDeserializer::getUInt32(&local_138,"VARIABLELIST_CHILD_SIZE_PER_PLAYER",local_res20)
+  bVar3 = bdJSONDeserializer::getUInt32(&local_138,"VARIABLELIST_CHILD_SIZE_PER_PLAYER",local_res20)
   ;
-  bVar5 = bdJSONDeserializer::getUInt32(this,"VARIABLELIST_CHILD_SIZE_PER_PLAYER",local_res10);
-  if (bVar5) {
-    uVar7 = local_res10[0] * local_res18;
+  bVar4 = bdJSONDeserializer::getUInt32(parseObj,"VARIABLELIST_CHILD_SIZE_PER_PLAYER",local_res10);
+  if (bVar4) {
+    uVar5 = local_res10[0] * local_res18;
   }
-  uVar9 = uVar7;
-  if ((bVar4) && (uVar9 = local_res20[0], local_res20[0] < uVar7)) {
-    uVar9 = uVar7;
+  uVar6 = uVar5;
+  if ((bVar3) && (uVar6 = local_res20[0], local_res20[0] < uVar5)) {
+    uVar6 = uVar5;
   }
-  uVar7 = *puVar2;
-  *puVar2 = uVar7 + uVar9;
-  if (uVar7 + uVar9 + *puVar1 != -1) {
+  uVar5 = *puVar1;
+  *puVar1 = uVar5 + uVar6;
+  if (uVar5 + uVar6 + *outValue != -1) {
     ScriptContext_ParseInt
-              (param_1,this,&local_138,"SCR_DEBUG_FUNCTION_COUNT",pcVar6,param_2,
-               &param_1->m_scrDebugFunctionCount);
+              (scrContext,parseObj,&local_138,"SCR_DEBUG_FUNCTION_COUNT",key,gameType,
+               &scrContext->m_scrDebugFunctionCount);
     ScriptContext_ParseInt
-              (param_1,this,&local_138,"SCR_DEBUG_FUNCTION_BUFFER_SIZE",pcVar6,param_2,
-               &param_1->m_scrDebugFunctionBufferSize);
+              (scrContext,parseObj,&local_138,"SCR_DEBUG_FUNCTION_BUFFER_SIZE",key,gameType,
+               &scrContext->m_scrDebugFunctionBufferSize);
     bdJSONDeserializer::~bdJSONDeserializer(&local_138);
     bdJSONDeserializer::~bdJSONDeserializer(&local_f0);
     bdJSONDeserializer::~bdJSONDeserializer(&local_70);
@@ -848,13 +852,14 @@ LAB_14145b045:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl ScriptContext_LoadMemoryValues(scrContext_t *param_1,char *param_2,uint param_3)
+void __cdecl
+ScriptContext_LoadMemoryValues(scrContext_t *scrContext,char *gameType,uint maxClientCount)
 
 {
   int iVar1;
   uint uVar2;
-  XAssetHeader XVar3;
-  uint uVar4;
+  XAssetHeader rawfile;
+  uint uVar3;
   undefined1 auStackY_2058 [32];
   char local_2028 [8192];
   ulonglong local_28;
@@ -865,27 +870,27 @@ void __cdecl ScriptContext_LoadMemoryValues(scrContext_t *param_1,char *param_2,
   iVar1 = DB_XAssetExists(ASSET_TYPE_RAWFILE,"script_memory.json");
   if (iVar1 == 0) {
     uVar2 = 0x11180;
-    param_1->m_scrDebugFunctionCount = 0x9000;
-    uVar4 = 0x28000;
-    param_1->m_variableListParentSize = 0x11180;
-    param_1->m_variableListChildSize = 0x28000;
-    param_1->m_scrDebugFunctionBufferSize = 0x70800;
+    scrContext->m_scrDebugFunctionCount = 0x9000;
+    uVar3 = 0x28000;
+    scrContext->m_variableListParentSize = 0x11180;
+    scrContext->m_variableListChildSize = 0x28000;
+    scrContext->m_scrDebugFunctionBufferSize = 0x70800;
 LAB_14145a5ac:
-    param_1->m_variableListParentSizeDev = (uVar2 * 0x50) / 100;
-    param_1->m_variableListParentSizeWarn = (uVar2 * 0x46) / 100;
-    param_1->m_variableListChildSizeDev = (uVar4 * 0x50) / 100;
-    param_1->m_variableListChildSizeWarn = (uVar4 * 0x46) / 100;
+    scrContext->m_variableListParentSizeDev = (uVar2 * 0x50) / 100;
+    scrContext->m_variableListParentSizeWarn = (uVar2 * 0x46) / 100;
+    scrContext->m_variableListChildSizeDev = (uVar3 * 0x50) / 100;
+    scrContext->m_variableListChildSizeWarn = (uVar3 * 0x46) / 100;
     return;
   }
-  XVar3 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,"script_memory.json",1);
-  uVar2 = DB_GetRawFileLen(XVar3.rawfile);
+  rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,"script_memory.json",1);
+  uVar2 = DB_GetRawFileLen(rawfile.rawfile);
   if (uVar2 < 0x2000) {
     iVar1 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,"script_memory.json");
     if (iVar1 == 0) {
-      DB_GetRawBuffer(XVar3.rawfile,local_2028,0x2000);
-      ScriptContext_ParseMemoryJson(param_1,param_2,param_3,local_2028);
-      uVar2 = param_1->m_variableListParentSize;
-      uVar4 = param_1->m_variableListChildSize;
+      DB_GetRawBuffer(rawfile.rawfile,local_2028,0x2000);
+      ScriptContext_ParseMemoryJson(scrContext,gameType,maxClientCount,local_2028);
+      uVar2 = scrContext->m_variableListParentSize;
+      uVar3 = scrContext->m_variableListChildSize;
       goto LAB_14145a5ac;
     }
   }
@@ -906,7 +911,7 @@ LAB_14145a5ac:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScriptContext_MemoryInit(scrContext_t *param_1,char *param_2,uint param_3)
+void __cdecl ScriptContext_MemoryInit(scrContext_t *scrContext,char *gameType,uint maxClientCount)
 
 {
   uint uVar1;
@@ -915,12 +920,12 @@ void __cdecl ScriptContext_MemoryInit(scrContext_t *param_1,char *param_2,uint p
   ulonglong uVar4;
   ulonglong uVar5;
   
-  ScriptContext_LoadMemoryValues(param_1,param_2,param_3);
-  uVar5 = (ulonglong)param_1->m_variableListParentSize;
-  uVar4 = (ulonglong)param_1->m_variableListChildSize;
+  ScriptContext_LoadMemoryValues(scrContext,gameType,maxClientCount);
+  uVar5 = (ulonglong)scrContext->m_variableListParentSize;
+  uVar4 = (ulonglong)scrContext->m_variableListChildSize;
   Com_Printf(0x18,"ScriptContext_GetMemoryReserveSize: Ship: %u\n");
-  uVar1 = param_1->m_scrDebugFunctionCount;
-  uVar2 = param_1->m_scrDebugFunctionBufferSize;
+  uVar1 = scrContext->m_scrDebugFunctionCount;
+  uVar2 = scrContext->m_scrDebugFunctionBufferSize;
   Com_Printf(0x18,"ScriptContext_GetMemoryReserveSize: Dev : %u\n");
   pHVar3 = Mem_HunkUser_Create((uVar4 * 0x20 + 0x3f & 0xffffffffffffffc0) +
                                (uVar5 * 0xc + 0x3f & 0xffffffffffffffc0) +
@@ -933,7 +938,7 @@ void __cdecl ScriptContext_MemoryInit(scrContext_t *param_1,char *param_2,uint p
                                ((ulonglong)uVar2 + 0x3f & 0xffffffffffffffc0) + 0x42000 +
                                (uVar5 * 0x10 + 0x3f & 0xffffffffffffffc0),"scrContext.m_hunkUser",
                                TRACK_SCRIPT,MEM_ALLOC_FLAG_NO_MEM_CLEAR);
-  param_1->m_hunkUser = pHVar3;
+  scrContext->m_hunkUser = pHVar3;
   return;
 }
 
@@ -947,18 +952,19 @@ void __cdecl ScriptContext_MemoryInit(scrContext_t *param_1,char *param_2,uint p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void * __cdecl ScriptContext_AllocAlign(scrContext_t *param_1,ulong64 param_2,ulong64 param_3)
+void * __cdecl ScriptContext_AllocAlign(scrContext_t *scrContext,ulong64 size,ulong64 alignment)
 
 {
   void *_Dst;
   
-  if (param_1->m_hunkUser == (HunkUser *)0x0) {
+  if (scrContext->m_hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.cpp",0x283,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_hunkUser != nullptr )","%s");
   }
-  _Dst = Mem_HunkUser_AllocInternal(param_1->m_hunkUser,param_2,param_3,"ScriptContext_AllocAlign");
-  memset(_Dst,0,param_2);
+  _Dst = Mem_HunkUser_AllocInternal
+                   (scrContext->m_hunkUser,size,alignment,"ScriptContext_AllocAlign");
+  memset(_Dst,0,size);
   return _Dst;
 }
 
@@ -972,72 +978,72 @@ void * __cdecl ScriptContext_AllocAlign(scrContext_t *param_1,ulong64 param_2,ul
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScriptContext_MemoryAllocate(scrContext_t *param_1)
+void __cdecl ScriptContext_MemoryAllocate(scrContext_t *scrContext)
 
 {
-  ulong64 uVar1;
-  ulong64 uVar2;
-  uint uVar3;
-  ObjectVariableValue *pOVar4;
-  ObjectVariableChildren *pOVar5;
-  uint *puVar6;
-  ChildVariableValue *pCVar7;
-  ScriptCodePos *pSVar8;
-  ushort *puVar9;
-  int *piVar10;
-  DebugCallStackEntry *pDVar11;
-  DebugCallStackEntry2 *pDVar12;
-  Scr_DebugThreadTimes *pSVar13;
-  scrDebugFunctionInfo *psVar14;
-  char *pcVar15;
-  bitarray<128> *pbVar16;
-  ulonglong uVar17;
+  ulong64 size;
+  ulong64 size_00;
+  uint uVar1;
+  ObjectVariableValue *pOVar2;
+  ObjectVariableChildren *pOVar3;
+  uint *puVar4;
+  ChildVariableValue *pCVar5;
+  ScriptCodePos *pSVar6;
+  ushort *puVar7;
+  int *piVar8;
+  DebugCallStackEntry *pDVar9;
+  DebugCallStackEntry2 *pDVar10;
+  Scr_DebugThreadTimes *pSVar11;
+  scrDebugFunctionInfo *psVar12;
+  char *pcVar13;
+  bitarray<128> *pbVar14;
+  ulonglong uVar15;
   
-  uVar17 = (ulonglong)param_1->m_variableListParentSize;
-  uVar3 = param_1->m_variableListChildSize;
-  pOVar4 = ScriptContext_AllocAlign(param_1,uVar17 * 0xc,0x40);
-  uVar1 = uVar17 * 8;
-  (param_1->m_varGlob).objectVariableValue = pOVar4;
-  pOVar5 = ScriptContext_AllocAlign(param_1,uVar1,0x40);
-  (param_1->m_varGlob).objectVariableChildren = pOVar5;
-  puVar6 = ScriptContext_AllocAlign(param_1,0x40000,0x40);
-  (param_1->m_varGlob).childVariableBucket = puVar6;
-  pCVar7 = ScriptContext_AllocAlign(param_1,(ulonglong)uVar3 << 5,0x40);
-  uVar2 = uVar17 * 4;
-  (param_1->m_varGlob).childVariableValue = pCVar7;
-  puVar6 = ScriptContext_AllocAlign(param_1,uVar2,0x40);
-  (param_1->m_varPub).saveIdMap = puVar6;
-  puVar6 = ScriptContext_AllocAlign(param_1,uVar2,0x40);
-  (param_1->m_varPub).saveIdMapRev = puVar6;
-  pSVar8 = ScriptContext_AllocAlign(param_1,uVar1,0x40);
-  (param_1->m_varDebugPub).objectVarUsage = pSVar8;
-  pSVar8 = ScriptContext_AllocAlign(param_1,(ulonglong)uVar3 * 8,0x40);
-  (param_1->m_varDebugPub).childVarUsage = pSVar8;
-  puVar9 = ScriptContext_AllocAlign(param_1,uVar17 * 2,0x40);
-  (param_1->m_varDebugPub).extRefCount = puVar9;
-  puVar9 = ScriptContext_AllocAlign(param_1,uVar17 * 2,0x40);
-  (param_1->m_varDebugPub).refCount = puVar9;
-  piVar10 = ScriptContext_AllocAlign(param_1,uVar2,0x40);
-  (param_1->m_varDebugPub).objectLeakCount = piVar10;
-  piVar10 = ScriptContext_AllocAlign(param_1,(ulonglong)uVar3 * 4,0x40);
-  (param_1->m_varDebugPub).childLeakCount = piVar10;
-  puVar6 = ScriptContext_AllocAlign(param_1,uVar2,0x40);
-  (param_1->m_debuggerGlob).m_debugCallStack = puVar6;
-  pDVar11 = ScriptContext_AllocAlign(param_1,uVar2,0x40);
-  (param_1->m_debuggerGlob).m_debugCallStackEntry = pDVar11;
-  pDVar12 = ScriptContext_AllocAlign(param_1,uVar2,0x40);
-  (param_1->m_debuggerGlob).m_debugCallStackEntry2 = pDVar12;
-  pSVar13 = ScriptContext_AllocAlign(param_1,uVar1,0x40);
-  uVar3 = param_1->m_scrDebugFunctionCount;
-  (param_1->m_debuggerGlob).m_debugThreadTimes = pSVar13;
-  psVar14 = ScriptContext_AllocAlign(param_1,(ulonglong)uVar3 << 5,0x40);
-  uVar3 = param_1->m_scrDebugFunctionBufferSize;
-  (param_1->m_parserPub).functionList = psVar14;
-  pcVar15 = ScriptContext_AllocAlign(param_1,(ulonglong)uVar3,0x40);
-  (param_1->m_parserPub).functionBuffer = pcVar15;
-  pbVar16 = ScriptContext_AllocAlign(param_1,uVar17 << 4,0x40);
-  (param_1->m_profileScript).threadId = pbVar16;
-  Scr_InitVariables(param_1);
+  uVar15 = (ulonglong)scrContext->m_variableListParentSize;
+  uVar1 = scrContext->m_variableListChildSize;
+  pOVar2 = ScriptContext_AllocAlign(scrContext,uVar15 * 0xc,0x40);
+  size = uVar15 * 8;
+  (scrContext->m_varGlob).objectVariableValue = pOVar2;
+  pOVar3 = ScriptContext_AllocAlign(scrContext,size,0x40);
+  (scrContext->m_varGlob).objectVariableChildren = pOVar3;
+  puVar4 = ScriptContext_AllocAlign(scrContext,0x40000,0x40);
+  (scrContext->m_varGlob).childVariableBucket = puVar4;
+  pCVar5 = ScriptContext_AllocAlign(scrContext,(ulonglong)uVar1 << 5,0x40);
+  size_00 = uVar15 * 4;
+  (scrContext->m_varGlob).childVariableValue = pCVar5;
+  puVar4 = ScriptContext_AllocAlign(scrContext,size_00,0x40);
+  (scrContext->m_varPub).saveIdMap = puVar4;
+  puVar4 = ScriptContext_AllocAlign(scrContext,size_00,0x40);
+  (scrContext->m_varPub).saveIdMapRev = puVar4;
+  pSVar6 = ScriptContext_AllocAlign(scrContext,size,0x40);
+  (scrContext->m_varDebugPub).objectVarUsage = pSVar6;
+  pSVar6 = ScriptContext_AllocAlign(scrContext,(ulonglong)uVar1 * 8,0x40);
+  (scrContext->m_varDebugPub).childVarUsage = pSVar6;
+  puVar7 = ScriptContext_AllocAlign(scrContext,uVar15 * 2,0x40);
+  (scrContext->m_varDebugPub).extRefCount = puVar7;
+  puVar7 = ScriptContext_AllocAlign(scrContext,uVar15 * 2,0x40);
+  (scrContext->m_varDebugPub).refCount = puVar7;
+  piVar8 = ScriptContext_AllocAlign(scrContext,size_00,0x40);
+  (scrContext->m_varDebugPub).objectLeakCount = piVar8;
+  piVar8 = ScriptContext_AllocAlign(scrContext,(ulonglong)uVar1 * 4,0x40);
+  (scrContext->m_varDebugPub).childLeakCount = piVar8;
+  puVar4 = ScriptContext_AllocAlign(scrContext,size_00,0x40);
+  (scrContext->m_debuggerGlob).m_debugCallStack = puVar4;
+  pDVar9 = ScriptContext_AllocAlign(scrContext,size_00,0x40);
+  (scrContext->m_debuggerGlob).m_debugCallStackEntry = pDVar9;
+  pDVar10 = ScriptContext_AllocAlign(scrContext,size_00,0x40);
+  (scrContext->m_debuggerGlob).m_debugCallStackEntry2 = pDVar10;
+  pSVar11 = ScriptContext_AllocAlign(scrContext,size,0x40);
+  uVar1 = scrContext->m_scrDebugFunctionCount;
+  (scrContext->m_debuggerGlob).m_debugThreadTimes = pSVar11;
+  psVar12 = ScriptContext_AllocAlign(scrContext,(ulonglong)uVar1 << 5,0x40);
+  uVar1 = scrContext->m_scrDebugFunctionBufferSize;
+  (scrContext->m_parserPub).functionList = psVar12;
+  pcVar13 = ScriptContext_AllocAlign(scrContext,(ulonglong)uVar1,0x40);
+  (scrContext->m_parserPub).functionBuffer = pcVar13;
+  pbVar14 = ScriptContext_AllocAlign(scrContext,uVar15 << 4,0x40);
+  (scrContext->m_profileScript).threadId = pbVar14;
+  Scr_InitVariables(scrContext);
   return;
 }
 
@@ -1051,35 +1057,35 @@ void __cdecl ScriptContext_MemoryAllocate(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScriptContext_MemoryFree(scrContext_t *param_1)
+void __cdecl ScriptContext_MemoryFree(scrContext_t *scrContext)
 
 {
-  HunkUser *pHVar1;
+  HunkUser *user;
   
-  if (param_1->m_hunkUser != (HunkUser *)0x0) {
-    Scr_Shutdown(param_1);
-    pHVar1 = param_1->m_hunkUser;
-    (param_1->m_varGlob).objectVariableValue = (ObjectVariableValue *)0x0;
-    (param_1->m_varGlob).objectVariableChildren = (ObjectVariableChildren *)0x0;
-    (param_1->m_varGlob).childVariableBucket = (uint *)0x0;
-    (param_1->m_varGlob).childVariableValue = (ChildVariableValue *)0x0;
-    (param_1->m_varPub).saveIdMap = (uint *)0x0;
-    (param_1->m_varPub).saveIdMapRev = (uint *)0x0;
-    (param_1->m_varDebugPub).objectVarUsage = (ScriptCodePos *)0x0;
-    (param_1->m_varDebugPub).childVarUsage = (ScriptCodePos *)0x0;
-    (param_1->m_varDebugPub).extRefCount = (ushort *)0x0;
-    (param_1->m_varDebugPub).refCount = (ushort *)0x0;
-    (param_1->m_varDebugPub).objectLeakCount = (int *)0x0;
-    (param_1->m_varDebugPub).childLeakCount = (int *)0x0;
-    (param_1->m_debuggerGlob).m_debugCallStack = (uint *)0x0;
-    (param_1->m_debuggerGlob).m_debugCallStackEntry = (DebugCallStackEntry *)0x0;
-    (param_1->m_debuggerGlob).m_debugCallStackEntry2 = (DebugCallStackEntry2 *)0x0;
-    (param_1->m_debuggerGlob).m_debugThreadTimes = (Scr_DebugThreadTimes *)0x0;
-    (param_1->m_parserPub).functionList = (scrDebugFunctionInfo *)0x0;
-    (param_1->m_parserPub).functionBuffer = (char *)0x0;
-    (param_1->m_profileScript).threadId = (bitarray<128> *)0x0;
-    Mem_HunkUser_Destroy(pHVar1);
-    param_1->m_hunkUser = (HunkUser *)0x0;
+  if (scrContext->m_hunkUser != (HunkUser *)0x0) {
+    Scr_Shutdown(scrContext);
+    user = scrContext->m_hunkUser;
+    (scrContext->m_varGlob).objectVariableValue = (ObjectVariableValue *)0x0;
+    (scrContext->m_varGlob).objectVariableChildren = (ObjectVariableChildren *)0x0;
+    (scrContext->m_varGlob).childVariableBucket = (uint *)0x0;
+    (scrContext->m_varGlob).childVariableValue = (ChildVariableValue *)0x0;
+    (scrContext->m_varPub).saveIdMap = (uint *)0x0;
+    (scrContext->m_varPub).saveIdMapRev = (uint *)0x0;
+    (scrContext->m_varDebugPub).objectVarUsage = (ScriptCodePos *)0x0;
+    (scrContext->m_varDebugPub).childVarUsage = (ScriptCodePos *)0x0;
+    (scrContext->m_varDebugPub).extRefCount = (ushort *)0x0;
+    (scrContext->m_varDebugPub).refCount = (ushort *)0x0;
+    (scrContext->m_varDebugPub).objectLeakCount = (int *)0x0;
+    (scrContext->m_varDebugPub).childLeakCount = (int *)0x0;
+    (scrContext->m_debuggerGlob).m_debugCallStack = (uint *)0x0;
+    (scrContext->m_debuggerGlob).m_debugCallStackEntry = (DebugCallStackEntry *)0x0;
+    (scrContext->m_debuggerGlob).m_debugCallStackEntry2 = (DebugCallStackEntry2 *)0x0;
+    (scrContext->m_debuggerGlob).m_debugThreadTimes = (Scr_DebugThreadTimes *)0x0;
+    (scrContext->m_parserPub).functionList = (scrDebugFunctionInfo *)0x0;
+    (scrContext->m_parserPub).functionBuffer = (char *)0x0;
+    (scrContext->m_profileScript).threadId = (bitarray<128> *)0x0;
+    Mem_HunkUser_Destroy(user);
+    scrContext->m_hunkUser = (HunkUser *)0x0;
   }
   return;
 }
@@ -1094,39 +1100,39 @@ void __cdecl ScriptContext_MemoryFree(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScriptContext_MemoryClear(scrContext_t *param_1)
+void __cdecl ScriptContext_MemoryClear(scrContext_t *scrContext)
 
 {
-  uchar *_Dst;
-  HunkUser *pHVar1;
-  ulonglong uVar2;
+  uchar *ptr;
+  HunkUser *user;
+  ulonglong uVar1;
   
-  pHVar1 = param_1->m_hunkUser;
-  if (pHVar1 == (HunkUser *)0x0) {
+  user = scrContext->m_hunkUser;
+  if (user == (HunkUser *)0x0) {
     return;
   }
-  Mem_HunkUser_CheckIsValid(pHVar1);
-  uVar2 = pHVar1->commitEnd - (longlong)pHVar1;
-  if ((short)uVar2 != 0) {
+  Mem_HunkUser_CheckIsValid(user);
+  uVar1 = user->commitEnd - (longlong)user;
+  if ((short)uVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(IsAligned( commitSize, MEM_VIRTUAL_PAGE_SIZE ))","%s");
   }
-  _Dst = pHVar1->buf;
-  if (_Dst < (undefined1 *)pHVar1->pos) {
-    IWMem_FreeRange(pHVar1->iwMemID,_Dst,
-                    (ulong64)((undefined1 *)pHVar1->pos + (-0x40 - (longlong)pHVar1)));
+  ptr = user->buf;
+  if (ptr < (undefined1 *)user->pos) {
+    IWMem_FreeRange(user->iwMemID,ptr,(ulong64)((undefined1 *)user->pos + (-0x40 - (longlong)user)))
+    ;
   }
-  if ((0x10000 < uVar2) && ((pHVar1->flags & MEM_ALLOC_FLAG_PRECOMMITED) == MEM_ALLOC_FLAG_NONE)) {
-    Mem_Virtual_Decommit(&pHVar1[0x38e].pos,uVar2 - 0x10000);
-    pHVar1->commitEnd = (ulong64)&pHVar1[0x38e].pos;
+  if ((0x10000 < uVar1) && ((user->flags & MEM_ALLOC_FLAG_PRECOMMITED) == MEM_ALLOC_FLAG_NONE)) {
+    Mem_Virtual_Decommit(&user[0x38e].pos,uVar1 - 0x10000);
+    user->commitEnd = (ulong64)&user[0x38e].pos;
   }
-  pHVar1->pos = (ulong64)_Dst;
-  if ((~(char)pHVar1->flags & 1U) != 0) {
-    memset(_Dst,0,0xffc0);
+  user->pos = (ulong64)ptr;
+  if ((~(char)user->flags & 1U) != 0) {
+    memset(ptr,0,0xffc0);
     return;
   }
-  DebugWipe(_Dst,0xffc0);
+  DebugWipe(ptr,0xffc0);
   return;
 }
 

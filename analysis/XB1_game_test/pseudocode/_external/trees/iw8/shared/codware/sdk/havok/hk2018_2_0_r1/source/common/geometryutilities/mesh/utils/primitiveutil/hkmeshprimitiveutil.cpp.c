@@ -2,17 +2,17 @@
 
 // 142DFF060  getPrimitiveStyle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/primitiveutil/hkmeshprimitiveutil.cpp:15)
 
-PrimitiveStyle __cdecl hkMeshPrimitiveUtil::getPrimitiveStyle(PrimitiveType param_1)
+PrimitiveStyle __cdecl hkMeshPrimitiveUtil::getPrimitiveStyle(PrimitiveType type)
 
 {
-  if (param_1 != PRIMITIVE_TYPE_UNKNOWN) {
-    if (param_1 == PRIMITIVE_TYPE_POINT_LIST) {
+  if (type != PRIMITIVE_TYPE_UNKNOWN) {
+    if (type == PRIMITIVE_TYPE_POINT_LIST) {
       return PRIMITIVE_STYLE_POINT;
     }
-    if (param_1 == PRIMITIVE_TYPE_LINE_LIST) {
+    if (type == PRIMITIVE_TYPE_LINE_LIST) {
       return PRIMITIVE_STYLE_LINE;
     }
-    if (param_1 - PRIMITIVE_TYPE_TRIANGLE_LIST < 2) {
+    if (type - PRIMITIVE_TYPE_TRIANGLE_LIST < 2) {
       return PRIMITIVE_STYLE_TRIANGLE;
     }
   }
@@ -22,44 +22,44 @@ PrimitiveStyle __cdecl hkMeshPrimitiveUtil::getPrimitiveStyle(PrimitiveType para
 
 // 142DFE7D0  calculateNumIndices  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/primitiveutil/hkmeshprimitiveutil.cpp:32)
 
-int __cdecl hkMeshPrimitiveUtil::calculateNumIndices(PrimitiveType param_1,int param_2)
+int __cdecl hkMeshPrimitiveUtil::calculateNumIndices(PrimitiveType type,int numPrims)
 
 {
-  if (param_1 == PRIMITIVE_TYPE_POINT_LIST) {
-    return param_2;
+  if (type == PRIMITIVE_TYPE_POINT_LIST) {
+    return numPrims;
   }
-  if (param_1 == PRIMITIVE_TYPE_LINE_LIST) {
-    return param_2 * 2;
+  if (type == PRIMITIVE_TYPE_LINE_LIST) {
+    return numPrims * 2;
   }
-  if (param_1 == PRIMITIVE_TYPE_TRIANGLE_LIST) {
-    return param_2 * 3;
+  if (type == PRIMITIVE_TYPE_TRIANGLE_LIST) {
+    return numPrims * 3;
   }
-  if (param_1 != PRIMITIVE_TYPE_TRIANGLE_STRIP) {
+  if (type != PRIMITIVE_TYPE_TRIANGLE_STRIP) {
     return 0;
   }
-  return param_2 + 2;
+  return numPrims + 2;
 }
 
 
 // 142DFE800  calculateNumPrimitives  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/primitiveutil/hkmeshprimitiveutil.cpp:47)
 
-int __cdecl hkMeshPrimitiveUtil::calculateNumPrimitives(PrimitiveType param_1,int param_2)
+int __cdecl hkMeshPrimitiveUtil::calculateNumPrimitives(PrimitiveType type,int numIndices)
 
 {
-  if (param_1 == PRIMITIVE_TYPE_POINT_LIST) {
-    return param_2;
+  if (type == PRIMITIVE_TYPE_POINT_LIST) {
+    return numIndices;
   }
-  if (param_1 == PRIMITIVE_TYPE_LINE_LIST) {
-    return param_2 / 2;
+  if (type == PRIMITIVE_TYPE_LINE_LIST) {
+    return numIndices / 2;
   }
-  if (param_1 == PRIMITIVE_TYPE_TRIANGLE_LIST) {
-    return (int)(((longlong)param_2 / 3 + ((longlong)param_2 >> 0x3f) & 0xffffffffU) >> 0x1f) +
-           param_2 / 3 + (param_2 >> 0x1f);
+  if (type == PRIMITIVE_TYPE_TRIANGLE_LIST) {
+    return (int)(((longlong)numIndices / 3 + ((longlong)numIndices >> 0x3f) & 0xffffffffU) >> 0x1f)
+           + numIndices / 3 + (numIndices >> 0x1f);
   }
-  if (param_1 != PRIMITIVE_TYPE_TRIANGLE_STRIP) {
+  if (type != PRIMITIVE_TYPE_TRIANGLE_STRIP) {
     return 0;
   }
-  return param_2 + -2;
+  return numIndices + -2;
 }
 
 
@@ -67,8 +67,8 @@ int __cdecl hkMeshPrimitiveUtil::calculateNumPrimitives(PrimitiveType param_1,in
 
 void __cdecl
 hkMeshPrimitiveUtil::appendTriangleIndices
-          (PrimitiveType param_1,int param_2,int param_3,hkArrayBase<unsigned_short> *param_4,
-          hkMemoryAllocator *param_5)
+          (PrimitiveType primType,int numVertices,int indexBase,
+          hkArrayBase<unsigned_short> *indicesOut,hkMemoryAllocator *a)
 
 {
   ushort *puVar1;
@@ -83,11 +83,11 @@ hkMeshPrimitiveUtil::appendTriangleIndices
   uint uVar10;
   longlong lVar11;
   
-  if (param_1 == PRIMITIVE_TYPE_TRIANGLE_LIST) {
-    iVar5 = param_4->m_size;
+  if (primType == PRIMITIVE_TYPE_TRIANGLE_LIST) {
+    iVar5 = indicesOut->m_size;
     lVar11 = (longlong)iVar5;
-    uVar4 = param_4->m_capacityAndFlags & 0x3fffffff;
-    uVar10 = iVar5 + param_2;
+    uVar4 = indicesOut->m_capacityAndFlags & 0x3fffffff;
+    uVar10 = iVar5 + numVertices;
     if ((int)uVar4 < (int)uVar10) {
       uVar4 = uVar4 * 2;
       if (0x3ffffffe < uVar4) {
@@ -96,27 +96,27 @@ hkMeshPrimitiveUtil::appendTriangleIndices
       if ((int)uVar10 < (int)uVar4) {
         uVar10 = uVar4;
       }
-      hkArrayUtil::_reserve(param_5,param_4,uVar10,2);
-      iVar5 = param_4->m_size;
+      hkArrayUtil::_reserve(a,indicesOut,uVar10,2);
+      iVar5 = indicesOut->m_size;
     }
-    param_4->m_size = iVar5 + param_2;
-    puVar8 = param_4->m_data + lVar11;
+    indicesOut->m_size = iVar5 + numVertices;
+    puVar8 = indicesOut->m_data + lVar11;
     iVar5 = 0;
-    if (0 < param_2) {
+    if (0 < numVertices) {
       do {
         sVar3 = (short)iVar5;
         iVar5 = iVar5 + 1;
-        *puVar8 = (short)param_3 + sVar3;
+        *puVar8 = (short)indexBase + sVar3;
         puVar8 = puVar8 + 1;
-      } while (iVar5 < param_2);
+      } while (iVar5 < numVertices);
     }
   }
-  else if (param_1 == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
-    iVar7 = param_4->m_size;
+  else if (primType == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
+    iVar7 = indicesOut->m_size;
     lVar11 = (longlong)iVar7;
     uVar9 = 2;
-    uVar4 = param_4->m_capacityAndFlags & 0x3fffffff;
-    iVar5 = param_2 * 3 + -6;
+    uVar4 = indicesOut->m_capacityAndFlags & 0x3fffffff;
+    iVar5 = numVertices * 3 + -6;
     uVar10 = iVar7 + iVar5;
     if ((int)uVar4 < (int)uVar10) {
       uVar4 = uVar4 * 2;
@@ -126,14 +126,14 @@ hkMeshPrimitiveUtil::appendTriangleIndices
       if ((int)uVar10 < (int)uVar4) {
         uVar10 = uVar4;
       }
-      hkArrayUtil::_reserve(param_5,param_4,uVar10,2);
-      iVar7 = param_4->m_size;
+      hkArrayUtil::_reserve(a,indicesOut,uVar10,2);
+      iVar7 = indicesOut->m_size;
     }
-    param_4->m_size = iVar7 + iVar5;
-    puVar8 = param_4->m_data + lVar11;
-    if (2 < param_2) {
+    indicesOut->m_size = iVar7 + iVar5;
+    puVar8 = indicesOut->m_data + lVar11;
+    if (2 < numVertices) {
       do {
-        uVar2 = (short)uVar9 + (short)param_3;
+        uVar2 = (short)uVar9 + (short)indexBase;
         *puVar8 = uVar2 - 2;
         puVar1 = puVar8 + 2;
         uVar6 = uVar2 - 1;
@@ -145,7 +145,7 @@ hkMeshPrimitiveUtil::appendTriangleIndices
         puVar8[1] = uVar6;
         puVar8 = puVar8 + 3;
         *puVar1 = uVar2;
-      } while ((int)uVar9 < param_2);
+      } while ((int)uVar9 < numVertices);
     }
   }
   return;
@@ -156,8 +156,8 @@ hkMeshPrimitiveUtil::appendTriangleIndices
 
 void __cdecl
 hkMeshPrimitiveUtil::appendTriangleIndices
-          (PrimitiveType param_1,int param_2,int param_3,
-          hkArray<unsigned_int,hkContainerHeapAllocator> *param_4)
+          (PrimitiveType primType,int numVertices,int indexBase,
+          hkArray<unsigned_int,hkContainerHeapAllocator> *indicesOut)
 
 {
   int iVar1;
@@ -171,12 +171,12 @@ hkMeshPrimitiveUtil::appendTriangleIndices
   int *piVar9;
   longlong lVar10;
   
-  if (param_1 == PRIMITIVE_TYPE_TRIANGLE_LIST) {
+  if (primType == PRIMITIVE_TYPE_TRIANGLE_LIST) {
     phVar3 = hkMemHeapAllocator();
-    iVar2 = *(int *)&param_4->field_0x8;
+    iVar2 = *(int *)&indicesOut->field_0x8;
     lVar10 = (longlong)iVar2;
-    uVar4 = *(uint *)&param_4->field_0xc & 0x3fffffff;
-    uVar7 = iVar2 + param_2;
+    uVar4 = *(uint *)&indicesOut->field_0xc & 0x3fffffff;
+    uVar7 = iVar2 + numVertices;
     if ((int)uVar4 < (int)uVar7) {
       uVar4 = uVar4 * 2;
       if (0x3ffffffe < uVar4) {
@@ -185,27 +185,27 @@ hkMeshPrimitiveUtil::appendTriangleIndices
       if ((int)uVar7 < (int)uVar4) {
         uVar7 = uVar4;
       }
-      hkArrayUtil::_reserve(phVar3,param_4,uVar7,4);
-      iVar2 = *(int *)&param_4->field_0x8;
+      hkArrayUtil::_reserve(phVar3,indicesOut,uVar7,4);
+      iVar2 = *(int *)&indicesOut->field_0x8;
     }
-    *(int *)&param_4->field_0x8 = iVar2 + param_2;
-    puVar6 = (uint *)(*(longlong *)param_4 + lVar10 * 4);
+    *(int *)&indicesOut->field_0x8 = iVar2 + numVertices;
+    puVar6 = (uint *)(*(longlong *)indicesOut + lVar10 * 4);
     iVar2 = 0;
-    if (0 < param_2) {
+    if (0 < numVertices) {
       do {
-        uVar7 = iVar2 + param_3;
+        uVar7 = iVar2 + indexBase;
         iVar2 = iVar2 + 1;
         *puVar6 = uVar7 & 0xffff;
         puVar6 = puVar6 + 1;
-      } while (iVar2 < param_2);
+      } while (iVar2 < numVertices);
     }
   }
-  else if (param_1 == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
-    iVar2 = param_2 * 3 + -6;
+  else if (primType == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
+    iVar2 = numVertices * 3 + -6;
     phVar3 = hkMemHeapAllocator();
-    iVar5 = *(int *)&param_4->field_0x8;
+    iVar5 = *(int *)&indicesOut->field_0x8;
     lVar10 = (longlong)iVar5;
-    uVar4 = *(uint *)&param_4->field_0xc & 0x3fffffff;
+    uVar4 = *(uint *)&indicesOut->field_0xc & 0x3fffffff;
     uVar7 = iVar5 + iVar2;
     if ((int)uVar4 < (int)uVar7) {
       uVar4 = uVar4 * 2;
@@ -215,19 +215,19 @@ hkMeshPrimitiveUtil::appendTriangleIndices
       if ((int)uVar7 < (int)uVar4) {
         uVar7 = uVar4;
       }
-      hkArrayUtil::_reserve(phVar3,param_4,uVar7,4);
-      iVar5 = *(int *)&param_4->field_0x8;
+      hkArrayUtil::_reserve(phVar3,indicesOut,uVar7,4);
+      iVar5 = *(int *)&indicesOut->field_0x8;
     }
-    *(int *)&param_4->field_0x8 = iVar5 + iVar2;
-    if (2 < param_2) {
-      piVar9 = (int *)(*(longlong *)param_4 + lVar10 * 4);
-      iVar2 = param_3 + 1;
+    *(int *)&indicesOut->field_0x8 = iVar5 + iVar2;
+    if (2 < numVertices) {
+      piVar9 = (int *)(*(longlong *)indicesOut + lVar10 * 4);
+      iVar2 = indexBase + 1;
       do {
         *piVar9 = iVar2 + -1;
         iVar5 = iVar2 + 1;
         iVar8 = iVar2;
         iVar1 = iVar5;
-        if (((1 - param_3) + iVar2 & 1U) != 0) {
+        if (((1 - indexBase) + iVar2 & 1U) != 0) {
           iVar8 = iVar5;
           iVar1 = iVar2;
         }
@@ -235,7 +235,7 @@ hkMeshPrimitiveUtil::appendTriangleIndices
         piVar9[2] = iVar1;
         piVar9 = piVar9 + 3;
         iVar2 = iVar5;
-      } while ((1 - param_3) + iVar5 < param_2);
+      } while ((1 - indexBase) + iVar5 < numVertices);
     }
   }
   return;
@@ -246,8 +246,8 @@ hkMeshPrimitiveUtil::appendTriangleIndices
 
 void __cdecl
 hkMeshPrimitiveUtil::appendTriangleIndices16
-          (PrimitiveType param_1,ushort *param_2,int param_3,int param_4,
-          hkArray<unsigned_short,hkContainerHeapAllocator> *param_5)
+          (PrimitiveType primType,ushort *srcIndices,int numIndices,int indexBase,
+          hkArray<unsigned_short,hkContainerHeapAllocator> *indicesOut)
 
 {
   short sVar1;
@@ -282,13 +282,13 @@ hkMeshPrimitiveUtil::appendTriangleIndices16
   short sVar30;
   short sVar31;
   
-  sVar11 = (short)param_4;
-  if (param_1 == PRIMITIVE_TYPE_TRIANGLE_LIST) {
+  sVar11 = (short)indexBase;
+  if (primType == PRIMITIVE_TYPE_TRIANGLE_LIST) {
     phVar13 = hkMemHeapAllocator();
-    iVar16 = *(int *)&param_5->field_0x8;
+    iVar16 = *(int *)&indicesOut->field_0x8;
     lVar23 = (longlong)iVar16;
-    uVar21 = *(uint *)&param_5->field_0xc & 0x3fffffff;
-    uVar12 = iVar16 + param_3;
+    uVar21 = *(uint *)&indicesOut->field_0xc & 0x3fffffff;
+    uVar12 = iVar16 + numIndices;
     if ((int)uVar21 < (int)uVar12) {
       uVar21 = uVar21 * 2;
       if (0x3ffffffe < uVar21) {
@@ -297,26 +297,27 @@ hkMeshPrimitiveUtil::appendTriangleIndices16
       if ((int)uVar12 < (int)uVar21) {
         uVar12 = uVar21;
       }
-      hkArrayUtil::_reserve(phVar13,param_5,uVar12,2);
-      iVar16 = *(int *)&param_5->field_0x8;
+      hkArrayUtil::_reserve(phVar13,indicesOut,uVar12,2);
+      iVar16 = *(int *)&indicesOut->field_0x8;
     }
-    *(int *)&param_5->field_0x8 = iVar16 + param_3;
-    puVar17 = (ushort *)(*(longlong *)param_5 + lVar23 * 2);
-    if (param_4 == 0) {
-      hkString::memCpy(puVar17,param_2,param_3 * 2);
+    *(int *)&indicesOut->field_0x8 = iVar16 + numIndices;
+    puVar17 = (ushort *)(*(longlong *)indicesOut + lVar23 * 2);
+    if (indexBase == 0) {
+      hkString::memCpy(puVar17,srcIndices,numIndices * 2);
     }
     else {
       uVar18 = 0;
       uVar12 = 0;
-      if (((0 < param_3) && (0x1f < (uint)param_3)) &&
-         ((param_2 + (param_3 + -1) < puVar17 || (puVar17 + (param_3 + -1) < param_2)))) {
+      if (((0 < numIndices) && (0x1f < (uint)numIndices)) &&
+         ((srcIndices + (numIndices + -1) < puVar17 || (puVar17 + (numIndices + -1) < srcIndices))))
+      {
         auVar9 = vpunpcklwd_avx(ZEXT416((uint)(int)sVar11),ZEXT416((uint)(int)sVar11));
         auVar9 = vpshufd_avx(auVar9,0);
-        uVar21 = param_3 & 0x8000001f;
+        uVar21 = numIndices & 0x8000001f;
         if ((int)uVar21 < 0) {
           uVar21 = (uVar21 - 1 | 0xffffffe0) + 1;
         }
-        lVar23 = (longlong)param_2 - (longlong)puVar17;
+        lVar23 = (longlong)srcIndices - (longlong)puVar17;
         puVar15 = puVar17 + 8;
         uVar22 = uVar18;
         do {
@@ -396,14 +397,14 @@ hkMeshPrimitiveUtil::appendTriangleIndices16
           puVar15[0x16] = sVar30 + sVar6;
           puVar15[0x17] = sVar31 + sVar7;
           puVar15 = puVar15 + 0x20;
-        } while ((longlong)uVar18 < (longlong)(int)(param_3 - uVar21));
+        } while ((longlong)uVar18 < (longlong)(int)(numIndices - uVar21));
       }
       lVar23 = (longlong)(int)uVar12;
-      if (lVar23 < param_3) {
-        lVar19 = param_3 - lVar23;
+      if (lVar23 < numIndices) {
+        lVar19 = numIndices - lVar23;
         puVar15 = puVar17 + lVar23;
         do {
-          *puVar15 = *(short *)((longlong)puVar15 + ((longlong)param_2 - (longlong)puVar17)) +
+          *puVar15 = *(short *)((longlong)puVar15 + ((longlong)srcIndices - (longlong)puVar17)) +
                      sVar11;
           lVar19 = lVar19 + -1;
           puVar15 = puVar15 + 1;
@@ -411,13 +412,13 @@ hkMeshPrimitiveUtil::appendTriangleIndices16
       }
     }
   }
-  else if (param_1 == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
-    iVar10 = param_3 * 3 + -6;
+  else if (primType == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
+    iVar10 = numIndices * 3 + -6;
     phVar13 = hkMemHeapAllocator();
     uVar20 = 2;
-    iVar16 = *(int *)&param_5->field_0x8;
+    iVar16 = *(int *)&indicesOut->field_0x8;
     lVar23 = (longlong)iVar16;
-    uVar12 = *(uint *)&param_5->field_0xc & 0x3fffffff;
+    uVar12 = *(uint *)&indicesOut->field_0xc & 0x3fffffff;
     uVar21 = iVar16 + iVar10;
     if ((int)uVar12 < (int)uVar21) {
       uVar12 = uVar12 * 2;
@@ -427,28 +428,28 @@ hkMeshPrimitiveUtil::appendTriangleIndices16
       if ((int)uVar21 < (int)uVar12) {
         uVar21 = uVar12;
       }
-      hkArrayUtil::_reserve(phVar13,param_5,uVar21,2);
-      iVar16 = *(int *)&param_5->field_0x8;
+      hkArrayUtil::_reserve(phVar13,indicesOut,uVar21,2);
+      iVar16 = *(int *)&indicesOut->field_0x8;
     }
-    *(int *)&param_5->field_0x8 = iVar16 + iVar10;
-    psVar14 = (short *)(*(longlong *)param_5 + lVar23 * 2);
-    if (2 < param_3) {
+    *(int *)&indicesOut->field_0x8 = iVar16 + iVar10;
+    psVar14 = (short *)(*(longlong *)indicesOut + lVar23 * 2);
+    if (2 < numIndices) {
       do {
-        puVar17 = param_2 + 1;
-        *psVar14 = *param_2 + sVar11;
+        puVar17 = srcIndices + 1;
+        *psVar14 = *srcIndices + sVar11;
         if ((uVar20 & 1) == 0) {
           psVar14[1] = sVar11 + *puVar17;
-          uVar8 = param_2[2];
+          uVar8 = srcIndices[2];
         }
         else {
-          psVar14[1] = param_2[2] + sVar11;
+          psVar14[1] = srcIndices[2] + sVar11;
           uVar8 = *puVar17;
         }
         uVar20 = uVar20 + 1;
         psVar14[2] = uVar8 + sVar11;
         psVar14 = psVar14 + 3;
-        param_2 = puVar17;
-      } while ((int)uVar20 < param_3);
+        srcIndices = puVar17;
+      } while ((int)uVar20 < numIndices);
     }
   }
   return;
@@ -459,8 +460,8 @@ hkMeshPrimitiveUtil::appendTriangleIndices16
 
 void __cdecl
 hkMeshPrimitiveUtil::appendTriangleIndices32
-          (PrimitiveType param_1,uint *param_2,int param_3,int param_4,
-          hkArray<unsigned_int,hkContainerHeapAllocator> *param_5)
+          (PrimitiveType primType,uint *srcIndices,int numIndices,int indexBase,
+          hkArray<unsigned_int,hkContainerHeapAllocator> *indicesOut)
 
 {
   int *piVar1;
@@ -484,15 +485,15 @@ hkMeshPrimitiveUtil::appendTriangleIndices32
   int iVar20;
   undefined1 auVar17 [64];
   
-  auVar16 = vpshufd_avx(ZEXT416((uint)param_4),0);
+  auVar16 = vpshufd_avx(ZEXT416((uint)indexBase),0);
   auVar17 = ZEXT1664(auVar16);
-  if (param_1 == PRIMITIVE_TYPE_TRIANGLE_LIST) {
+  if (primType == PRIMITIVE_TYPE_TRIANGLE_LIST) {
     phVar4 = hkMemHeapAllocator();
     auVar16 = auVar17._0_16_;
-    iVar9 = *(int *)&param_5->field_0x8;
+    iVar9 = *(int *)&indicesOut->field_0x8;
     lVar14 = (longlong)iVar9;
-    uVar7 = *(uint *)&param_5->field_0xc & 0x3fffffff;
-    uVar11 = iVar9 + param_3;
+    uVar7 = *(uint *)&indicesOut->field_0xc & 0x3fffffff;
+    uVar11 = iVar9 + numIndices;
     if ((int)uVar7 < (int)uVar11) {
       uVar7 = uVar7 * 2;
       if (0x3ffffffe < uVar7) {
@@ -501,16 +502,16 @@ hkMeshPrimitiveUtil::appendTriangleIndices32
       if ((int)uVar11 < (int)uVar7) {
         uVar11 = uVar7;
       }
-      hkArrayUtil::_reserve(phVar4,param_5,uVar11,4);
+      hkArrayUtil::_reserve(phVar4,indicesOut,uVar11,4);
       auVar16 = auVar17._0_16_;
-      iVar9 = *(int *)&param_5->field_0x8;
+      iVar9 = *(int *)&indicesOut->field_0x8;
     }
-    *(int *)&param_5->field_0x8 = iVar9 + param_3;
-    puVar10 = (uint *)(*(longlong *)param_5 + lVar14 * 4);
-    if (param_4 == 0) {
-      if (0 < param_3) {
-        lVar14 = (longlong)param_2 - (longlong)puVar10;
-        uVar8 = (ulonglong)(uint)param_3;
+    *(int *)&indicesOut->field_0x8 = iVar9 + numIndices;
+    puVar10 = (uint *)(*(longlong *)indicesOut + lVar14 * 4);
+    if (indexBase == 0) {
+      if (0 < numIndices) {
+        lVar14 = (longlong)srcIndices - (longlong)puVar10;
+        uVar8 = (ulonglong)(uint)numIndices;
         do {
           *puVar10 = *(uint *)(lVar14 + (longlong)puVar10);
           puVar10 = puVar10 + 1;
@@ -521,13 +522,14 @@ hkMeshPrimitiveUtil::appendTriangleIndices32
     else {
       uVar8 = 0;
       uVar11 = 0;
-      if (((0 < param_3) && (0xf < (uint)param_3)) &&
-         ((param_2 + (param_3 + -1) < puVar10 || (puVar10 + (param_3 + -1) < param_2)))) {
-        uVar7 = param_3 & 0x8000000f;
+      if (((0 < numIndices) && (0xf < (uint)numIndices)) &&
+         ((srcIndices + (numIndices + -1) < puVar10 || (puVar10 + (numIndices + -1) < srcIndices))))
+      {
+        uVar7 = numIndices & 0x8000000f;
         if ((int)uVar7 < 0) {
           uVar7 = (uVar7 - 1 | 0xfffffff0) + 1;
         }
-        lVar14 = (longlong)param_2 - (longlong)puVar10;
+        lVar14 = (longlong)srcIndices - (longlong)puVar10;
         puVar6 = puVar10 + 4;
         uVar12 = uVar8;
         do {
@@ -571,26 +573,27 @@ hkMeshPrimitiveUtil::appendTriangleIndices32
           puVar6[10] = iVar19 + iVar3;
           puVar6[0xb] = iVar20 + iVar2;
           puVar6 = puVar6 + 0x10;
-        } while ((longlong)uVar8 < (longlong)(int)(param_3 - uVar7));
+        } while ((longlong)uVar8 < (longlong)(int)(numIndices - uVar7));
       }
       lVar14 = (longlong)(int)uVar11;
-      if (lVar14 < param_3) {
-        lVar13 = param_3 - lVar14;
+      if (lVar14 < numIndices) {
+        lVar13 = numIndices - lVar14;
         puVar6 = puVar10 + lVar14;
         do {
-          *puVar6 = *(int *)(((longlong)param_2 - (longlong)puVar10) + (longlong)puVar6) + param_4;
+          *puVar6 = *(int *)(((longlong)srcIndices - (longlong)puVar10) + (longlong)puVar6) +
+                    indexBase;
           lVar13 = lVar13 + -1;
           puVar6 = puVar6 + 1;
         } while (lVar13 != 0);
       }
     }
   }
-  else if (param_1 == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
-    iVar3 = param_3 * 3 + -6;
+  else if (primType == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
+    iVar3 = numIndices * 3 + -6;
     phVar4 = hkMemHeapAllocator();
-    iVar9 = *(int *)&param_5->field_0x8;
+    iVar9 = *(int *)&indicesOut->field_0x8;
     lVar14 = (longlong)iVar9;
-    uVar7 = *(uint *)&param_5->field_0xc & 0x3fffffff;
+    uVar7 = *(uint *)&indicesOut->field_0xc & 0x3fffffff;
     uVar11 = iVar9 + iVar3;
     if ((int)uVar7 < (int)uVar11) {
       uVar7 = uVar7 * 2;
@@ -600,17 +603,17 @@ hkMeshPrimitiveUtil::appendTriangleIndices32
       if ((int)uVar11 < (int)uVar7) {
         uVar11 = uVar7;
       }
-      hkArrayUtil::_reserve(phVar4,param_5,uVar11,4);
-      iVar9 = *(int *)&param_5->field_0x8;
+      hkArrayUtil::_reserve(phVar4,indicesOut,uVar11,4);
+      iVar9 = *(int *)&indicesOut->field_0x8;
     }
     uVar11 = 2;
-    *(int *)&param_5->field_0x8 = iVar9 + iVar3;
-    piVar5 = (int *)(*(longlong *)param_5 + lVar14 * 4);
-    if (2 < param_3) {
-      puVar10 = param_2 + 1;
+    *(int *)&indicesOut->field_0x8 = iVar9 + iVar3;
+    piVar5 = (int *)(*(longlong *)indicesOut + lVar14 * 4);
+    if (2 < numIndices) {
+      puVar10 = srcIndices + 1;
       do {
         piVar1 = piVar5 + 2;
-        *piVar5 = puVar10[-1] + param_4;
+        *piVar5 = puVar10[-1] + indexBase;
         puVar6 = puVar10 + 1;
         if ((uVar11 & 1) == 0) {
           uVar7 = *puVar10;
@@ -620,11 +623,11 @@ hkMeshPrimitiveUtil::appendTriangleIndices32
           uVar7 = *puVar6;
         }
         uVar11 = uVar11 + 1;
-        piVar5[1] = uVar7 + param_4;
+        piVar5[1] = uVar7 + indexBase;
         piVar5 = piVar5 + 3;
-        *piVar1 = *puVar10 + param_4;
+        *piVar1 = *puVar10 + indexBase;
         puVar10 = puVar6;
-      } while ((int)uVar11 < param_3);
+      } while ((int)uVar11 < numIndices);
     }
   }
   return;
@@ -637,114 +640,114 @@ hkMeshPrimitiveUtil::appendTriangleIndices32
 
 void __cdecl
 hkMeshPrimitiveUtil::appendTriangleIndices
-          (hkMeshSection *param_1,hkArray<unsigned_short,hkContainerHeapAllocator> *param_2)
+          (hkMeshSection *section,hkArray<unsigned_short,hkContainerHeapAllocator> *indicesOut)
 
 {
   uchar uVar1;
   undefined2 uVar2;
-  void *pvVar3;
-  byte bVar4;
-  hkMemoryRouter *phVar5;
-  hkMemoryAllocator *phVar6;
+  void *p;
+  byte bVar3;
+  hkMemoryRouter *phVar4;
+  hkMemoryAllocator *phVar5;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
+  uint uVar8;
+  int numIndices;
   uint uVar9;
-  int iVar10;
-  uint uVar11;
   void *local_38;
   undefined4 local_30;
   uint local_2c;
   void *local_28;
   uint local_20;
   
-  uVar1 = (param_1->m_indexType).m_storage;
+  uVar1 = (section->m_indexType).m_storage;
   if (uVar1 == '\0') {
-    phVar6 = hkMemHeapAllocator();
+    phVar5 = hkMemHeapAllocator();
     appendTriangleIndices
-              ((uint)(param_1->m_primitiveType).m_storage,param_1->m_numIndices,
-               param_1->m_vertexStartIndex,(hkArrayBase<unsigned_short> *)param_2,phVar6);
+              ((uint)(section->m_primitiveType).m_storage,section->m_numIndices,
+               section->m_vertexStartIndex,(hkArrayBase<unsigned_short> *)indicesOut,phVar5);
   }
   else if (uVar1 == '\x01') {
-    bVar4 = (param_1->m_primitiveType).m_storage;
-    if (bVar4 - 3 < 2) {
-      appendTriangleIndices16((uint)bVar4,param_1->m_indices,param_1->m_numIndices,0,param_2);
+    bVar3 = (section->m_primitiveType).m_storage;
+    if (bVar3 - 3 < 2) {
+      appendTriangleIndices16((uint)bVar3,section->m_indices,section->m_numIndices,0,indicesOut);
       return;
     }
   }
-  else if (((uVar1 == '\x02') && (bVar4 = (param_1->m_primitiveType).m_storage, 2 < bVar4)) &&
-          (bVar4 < 5)) {
-    uVar11 = param_1->m_numIndices;
-    uVar7 = 0;
+  else if (((uVar1 == '\x02') && (bVar3 = (section->m_primitiveType).m_storage, 2 < bVar3)) &&
+          (bVar3 < 5)) {
+    uVar9 = section->m_numIndices;
+    uVar6 = 0;
     local_38 = (void *)0x0;
     local_30 = 0;
-    local_20 = uVar11;
-    if (uVar11 == 0) {
+    local_20 = uVar9;
+    if (uVar9 == 0) {
       local_28 = (void *)0x0;
-      iVar10 = 0;
+      numIndices = 0;
     }
     else {
-      phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar5 == (hkMemoryRouter *)0x0) {
-        phVar5 = hkMemoryRouter::s_fallbackRouter;
+      phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar4 == (hkMemoryRouter *)0x0) {
+        phVar4 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar9 = uVar11 * 4 + 0x7f & 0xffffff80;
-      local_28 = (phVar5->m_stack).m_cur;
-      if (((phVar5->m_stack).m_slabSize < (int)uVar9) ||
-         ((phVar5->m_stack).m_end < (void *)((longlong)(int)uVar9 + (longlong)local_28))) {
-        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar5->m_stack,uVar9);
-        iVar10 = param_1->m_numIndices;
-        bVar4 = (param_1->m_primitiveType).m_storage;
+      uVar8 = uVar9 * 4 + 0x7f & 0xffffff80;
+      local_28 = (phVar4->m_stack).m_cur;
+      if (((phVar4->m_stack).m_slabSize < (int)uVar8) ||
+         ((phVar4->m_stack).m_end < (void *)((longlong)(int)uVar8 + (longlong)local_28))) {
+        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar4->m_stack,uVar8);
+        numIndices = section->m_numIndices;
+        bVar3 = (section->m_primitiveType).m_storage;
       }
       else {
-        (phVar5->m_stack).m_cur = (void *)((longlong)(int)uVar9 + (longlong)local_28);
-        iVar10 = param_1->m_numIndices;
-        bVar4 = (param_1->m_primitiveType).m_storage;
+        (phVar4->m_stack).m_cur = (void *)((longlong)(int)uVar8 + (longlong)local_28);
+        numIndices = section->m_numIndices;
+        bVar3 = (section->m_primitiveType).m_storage;
       }
     }
-    local_2c = uVar11 | 0x80000000;
+    local_2c = uVar9 | 0x80000000;
     local_38 = local_28;
     appendTriangleIndices32
-              ((uint)bVar4,param_1->m_indices,iVar10,0,
+              ((uint)bVar3,section->m_indices,numIndices,0,
                (hkArray<unsigned_int,hkContainerHeapAllocator> *)&local_38);
-    uVar8 = uVar7;
-    if (0 < param_1->m_numIndices) {
+    uVar7 = uVar6;
+    if (0 < section->m_numIndices) {
       do {
-        uVar2 = *(undefined2 *)(uVar8 + (longlong)local_38);
-        phVar6 = hkMemHeapAllocator();
-        uVar11 = *(uint *)&param_2->field_0x8;
-        if (uVar11 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar6,param_2,2);
-          uVar11 = *(uint *)&param_2->field_0x8;
+        uVar2 = *(undefined2 *)(uVar7 + (longlong)local_38);
+        phVar5 = hkMemHeapAllocator();
+        uVar9 = *(uint *)&indicesOut->field_0x8;
+        if (uVar9 == (*(uint *)&indicesOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar5,indicesOut,2);
+          uVar9 = *(uint *)&indicesOut->field_0x8;
         }
-        uVar9 = (int)uVar7 + 1;
-        uVar7 = (ulonglong)uVar9;
-        *(undefined2 *)(*(longlong *)param_2 + (longlong)(int)uVar11 * 2) = uVar2;
-        *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
-        uVar8 = uVar8 + 4;
-      } while ((int)uVar9 < param_1->m_numIndices);
+        uVar8 = (int)uVar6 + 1;
+        uVar6 = (ulonglong)uVar8;
+        *(undefined2 *)(*(longlong *)indicesOut + (longlong)(int)uVar9 * 2) = uVar2;
+        *(int *)&indicesOut->field_0x8 = *(int *)&indicesOut->field_0x8 + 1;
+        uVar7 = uVar7 + 4;
+      } while ((int)uVar8 < section->m_numIndices);
     }
-    uVar11 = local_20;
-    pvVar3 = local_28;
+    uVar9 = local_20;
+    p = local_28;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar5 == (hkMemoryRouter *)0x0) {
-      phVar5 = hkMemoryRouter::s_fallbackRouter;
+    phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar4 == (hkMemoryRouter *)0x0) {
+      phVar4 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar11 = uVar11 * 4 + 0x7f & 0xffffff80;
-    if ((((phVar5->m_stack).m_slabSize < (int)uVar11) ||
-        ((void *)((longlong)(int)uVar11 + (longlong)pvVar3) != (phVar5->m_stack).m_cur)) ||
-       ((phVar5->m_stack).m_firstNonLifoEnd == pvVar3)) {
-      hkLifoAllocator::slowBlockFree(&phVar5->m_stack,pvVar3,uVar11);
+    uVar9 = uVar9 * 4 + 0x7f & 0xffffff80;
+    if ((((phVar4->m_stack).m_slabSize < (int)uVar9) ||
+        ((void *)((longlong)(int)uVar9 + (longlong)p) != (phVar4->m_stack).m_cur)) ||
+       ((phVar4->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar4->m_stack,p,uVar9);
     }
     else {
-      (phVar5->m_stack).m_cur = pvVar3;
+      (phVar4->m_stack).m_cur = p;
     }
-    phVar6 = hkMemHeapAllocator();
+    phVar5 = hkMemHeapAllocator();
     local_30 = 0;
     if (-1 < (int)local_2c) {
-      hkMemoryAllocator::bufFree2(phVar6,local_38,4,local_2c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar5,local_38,4,local_2c & 0x3fffffff);
       return;
     }
   }
@@ -758,113 +761,113 @@ hkMeshPrimitiveUtil::appendTriangleIndices
 
 void __cdecl
 hkMeshPrimitiveUtil::appendTriangleIndices
-          (hkMeshSection *param_1,hkArray<unsigned_int,hkContainerHeapAllocator> *param_2)
+          (hkMeshSection *section,hkArray<unsigned_int,hkContainerHeapAllocator> *indicesOut)
 
 {
   uchar uVar1;
   ushort uVar2;
-  void *pvVar3;
-  byte bVar4;
-  hkMemoryRouter *phVar5;
-  hkMemoryAllocator *phVar6;
+  void *p;
+  byte bVar3;
+  hkMemoryRouter *phVar4;
+  hkMemoryAllocator *phVar5;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
+  uint uVar8;
+  int numIndices;
   uint uVar9;
-  int iVar10;
-  uint uVar11;
   void *local_38;
   undefined4 local_30;
   uint local_2c;
   void *local_28;
   uint local_20;
   
-  uVar1 = (param_1->m_indexType).m_storage;
+  uVar1 = (section->m_indexType).m_storage;
   if (uVar1 == '\0') {
     appendTriangleIndices
-              ((uint)(param_1->m_primitiveType).m_storage,param_1->m_numIndices,
-               param_1->m_vertexStartIndex,param_2);
+              ((uint)(section->m_primitiveType).m_storage,section->m_numIndices,
+               section->m_vertexStartIndex,indicesOut);
   }
   else if (uVar1 == '\x01') {
-    bVar4 = (param_1->m_primitiveType).m_storage;
-    if ((2 < bVar4) && (bVar4 < 5)) {
-      uVar11 = param_1->m_numIndices;
-      uVar7 = 0;
+    bVar3 = (section->m_primitiveType).m_storage;
+    if ((2 < bVar3) && (bVar3 < 5)) {
+      uVar9 = section->m_numIndices;
+      uVar6 = 0;
       local_38 = (void *)0x0;
       local_30 = 0;
-      local_20 = uVar11;
-      if (uVar11 == 0) {
+      local_20 = uVar9;
+      if (uVar9 == 0) {
         local_28 = (void *)0x0;
-        iVar10 = 0;
+        numIndices = 0;
       }
       else {
-        phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar5 == (hkMemoryRouter *)0x0) {
-          phVar5 = hkMemoryRouter::s_fallbackRouter;
+        phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar4 == (hkMemoryRouter *)0x0) {
+          phVar4 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar9 = uVar11 * 2 + 0x7f & 0xffffff80;
-        local_28 = (phVar5->m_stack).m_cur;
-        if (((phVar5->m_stack).m_slabSize < (int)uVar9) ||
-           ((phVar5->m_stack).m_end < (void *)((longlong)(int)uVar9 + (longlong)local_28))) {
-          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar5->m_stack,uVar9);
-          iVar10 = param_1->m_numIndices;
-          bVar4 = (param_1->m_primitiveType).m_storage;
+        uVar8 = uVar9 * 2 + 0x7f & 0xffffff80;
+        local_28 = (phVar4->m_stack).m_cur;
+        if (((phVar4->m_stack).m_slabSize < (int)uVar8) ||
+           ((phVar4->m_stack).m_end < (void *)((longlong)(int)uVar8 + (longlong)local_28))) {
+          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar4->m_stack,uVar8);
+          numIndices = section->m_numIndices;
+          bVar3 = (section->m_primitiveType).m_storage;
         }
         else {
-          (phVar5->m_stack).m_cur = (void *)((longlong)(int)uVar9 + (longlong)local_28);
-          iVar10 = param_1->m_numIndices;
-          bVar4 = (param_1->m_primitiveType).m_storage;
+          (phVar4->m_stack).m_cur = (void *)((longlong)(int)uVar8 + (longlong)local_28);
+          numIndices = section->m_numIndices;
+          bVar3 = (section->m_primitiveType).m_storage;
         }
       }
-      local_2c = uVar11 | 0x80000000;
+      local_2c = uVar9 | 0x80000000;
       local_38 = local_28;
       appendTriangleIndices16
-                ((uint)bVar4,param_1->m_indices,iVar10,0,
+                ((uint)bVar3,section->m_indices,numIndices,0,
                  (hkArray<unsigned_short,hkContainerHeapAllocator> *)&local_38);
-      uVar8 = uVar7;
-      if (0 < param_1->m_numIndices) {
+      uVar7 = uVar6;
+      if (0 < section->m_numIndices) {
         do {
-          uVar2 = *(ushort *)(uVar8 + (longlong)local_38);
-          phVar6 = hkMemHeapAllocator();
-          uVar11 = *(uint *)&param_2->field_0x8;
-          if (uVar11 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar6,param_2,4);
-            uVar11 = *(uint *)&param_2->field_0x8;
+          uVar2 = *(ushort *)(uVar7 + (longlong)local_38);
+          phVar5 = hkMemHeapAllocator();
+          uVar9 = *(uint *)&indicesOut->field_0x8;
+          if (uVar9 == (*(uint *)&indicesOut->field_0xc & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar5,indicesOut,4);
+            uVar9 = *(uint *)&indicesOut->field_0x8;
           }
-          uVar9 = (int)uVar7 + 1;
-          uVar7 = (ulonglong)uVar9;
-          *(uint *)(*(longlong *)param_2 + (longlong)(int)uVar11 * 4) = (uint)uVar2;
-          *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
-          uVar8 = uVar8 + 2;
-        } while ((int)uVar9 < param_1->m_numIndices);
+          uVar8 = (int)uVar6 + 1;
+          uVar6 = (ulonglong)uVar8;
+          *(uint *)(*(longlong *)indicesOut + (longlong)(int)uVar9 * 4) = (uint)uVar2;
+          *(int *)&indicesOut->field_0x8 = *(int *)&indicesOut->field_0x8 + 1;
+          uVar7 = uVar7 + 2;
+        } while ((int)uVar8 < section->m_numIndices);
       }
-      uVar11 = local_20;
-      pvVar3 = local_28;
+      uVar9 = local_20;
+      p = local_28;
       if (local_28 == local_38) {
         local_30 = 0;
       }
-      phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar5 == (hkMemoryRouter *)0x0) {
-        phVar5 = hkMemoryRouter::s_fallbackRouter;
+      phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar4 == (hkMemoryRouter *)0x0) {
+        phVar4 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar11 = uVar11 * 2 + 0x7f & 0xffffff80;
-      if ((((phVar5->m_stack).m_slabSize < (int)uVar11) ||
-          ((void *)((longlong)(int)uVar11 + (longlong)pvVar3) != (phVar5->m_stack).m_cur)) ||
-         ((phVar5->m_stack).m_firstNonLifoEnd == pvVar3)) {
-        hkLifoAllocator::slowBlockFree(&phVar5->m_stack,pvVar3,uVar11);
+      uVar9 = uVar9 * 2 + 0x7f & 0xffffff80;
+      if ((((phVar4->m_stack).m_slabSize < (int)uVar9) ||
+          ((void *)((longlong)(int)uVar9 + (longlong)p) != (phVar4->m_stack).m_cur)) ||
+         ((phVar4->m_stack).m_firstNonLifoEnd == p)) {
+        hkLifoAllocator::slowBlockFree(&phVar4->m_stack,p,uVar9);
       }
       else {
-        (phVar5->m_stack).m_cur = pvVar3;
+        (phVar4->m_stack).m_cur = p;
       }
-      phVar6 = hkMemHeapAllocator();
+      phVar5 = hkMemHeapAllocator();
       local_30 = 0;
       if (-1 < (int)local_2c) {
-        hkMemoryAllocator::bufFree2(phVar6,local_38,2,local_2c & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar5,local_38,2,local_2c & 0x3fffffff);
         return;
       }
     }
   }
-  else if ((uVar1 == '\x02') && (bVar4 = (param_1->m_primitiveType).m_storage, bVar4 - 3 < 2)) {
-    appendTriangleIndices32((uint)bVar4,param_1->m_indices,param_1->m_numIndices,0,param_2);
+  else if ((uVar1 == '\x02') && (bVar3 = (section->m_primitiveType).m_storage, bVar3 - 3 < 2)) {
+    appendTriangleIndices32((uint)bVar3,section->m_indices,section->m_numIndices,0,indicesOut);
     return;
   }
   return;
@@ -875,8 +878,8 @@ hkMeshPrimitiveUtil::appendTriangleIndices
 
 void __cdecl
 hkMeshPrimitiveUtil::appendTriangleIndices
-          (hkMeshShape *param_1,int param_2,
-          hkArray<unsigned_short,hkContainerHeapAllocator> *param_3)
+          (hkMeshShape *shape,int sectionIndex,
+          hkArray<unsigned_short,hkContainerHeapAllocator> *indicesOut)
 
 {
   undefined4 in_register_00000014;
@@ -884,9 +887,10 @@ hkMeshPrimitiveUtil::appendTriangleIndices
   hkRefPtr<hkMeshMaterial> hStack_20;
   
   stack0xffffffffffffffd8 = (undefined1  [16])0x0;
-  (**(code **)(*(longlong *)param_1 + 0x20))(0,CONCAT44(in_register_00000014,param_2),1,local_48);
-  appendTriangleIndices((hkMeshSection *)local_48,param_3);
-  (**(code **)(*(longlong *)param_1 + 0x28))(param_1,local_48);
+  (**(code **)(*(longlong *)shape + 0x20))(0,CONCAT44(in_register_00000014,sectionIndex),1,local_48)
+  ;
+  appendTriangleIndices((hkMeshSection *)local_48,indicesOut);
+  (**(code **)(*(longlong *)shape + 0x28))(shape,local_48);
   if ((hkReferencedObject *)hStack_20.m_ptr != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)hStack_20.m_ptr);
   }
@@ -914,18 +918,18 @@ hkMergeMeshPrimitvesCalculator::hkMergeMeshPrimitvesCalculator(hkMergeMeshPrimit
 
 void __thiscall
 hkMergeMeshPrimitvesCalculator::add
-          (hkMergeMeshPrimitvesCalculator *this,int param_1,PrimitiveType param_2,
-          MeshSectionIndexType param_3)
+          (hkMergeMeshPrimitvesCalculator *this,int numPrimitives,PrimitiveType primtiveType,
+          MeshSectionIndexType indexType)
 
 {
   PrimitiveType PVar1;
   
-  this->m_numTotalPrimitives = this->m_numTotalPrimitives + param_1;
-  if ((int)param_3 < (int)this->m_mergedIndexType) {
-    param_3 = this->m_mergedIndexType;
+  this->m_numTotalPrimitives = this->m_numTotalPrimitives + numPrimitives;
+  if ((int)indexType < (int)this->m_mergedIndexType) {
+    indexType = this->m_mergedIndexType;
   }
-  this->m_mergedIndexType = param_3;
-  if (param_2 == PRIMITIVE_TYPE_POINT_LIST) {
+  this->m_mergedIndexType = indexType;
+  if (primtiveType == PRIMITIVE_TYPE_POINT_LIST) {
     PVar1 = this->m_mergedPrimitiveType;
     if (-1 < (int)PVar1) {
       if ((int)PVar1 < 2) {
@@ -939,12 +943,12 @@ hkMergeMeshPrimitvesCalculator::add
     }
   }
   else {
-    if (param_2 == PRIMITIVE_TYPE_LINE_LIST) {
+    if (primtiveType == PRIMITIVE_TYPE_LINE_LIST) {
       this->m_mergedPrimitiveType =
            (PRIMITIVE_TYPE_LINE_LIST < this->m_mergedPrimitiveType) + PRIMITIVE_TYPE_LINE_LIST;
       return;
     }
-    if (param_2 == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
+    if (primtiveType == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
       this->m_mergedPrimitiveType =
            PRIMITIVE_TYPE_TRIANGLE_STRIP -
            ((this->m_mergedPrimitiveType & ~PRIMITIVE_TYPE_TRIANGLE_STRIP) != PRIMITIVE_TYPE_UNKNOWN
@@ -961,8 +965,9 @@ hkMergeMeshPrimitvesCalculator::add
 
 void __cdecl
 hkMeshPrimitiveUtil::copyPrimitives
-          (void *param_1,PrimitiveType param_2,MeshSectionIndexType param_3,int param_4,
-          void *param_5,PrimitiveType param_6,MeshSectionIndexType param_7,int param_8)
+          (void *srcIndexPtr,PrimitiveType srcPrimitiveType,MeshSectionIndexType srcIndexType,
+          int numPrimitives,void *dstIndexPtr,PrimitiveType dstPrimitiveType,
+          MeshSectionIndexType dstIndexType,int baseIndexOffset)
 
 {
   int iVar1;
@@ -995,74 +1000,74 @@ hkMeshPrimitiveUtil::copyPrimitives
   iVar5 = -1;
   iVar6 = 0;
   uVar10 = uVar13;
-  if (0 < param_4) {
+  if (0 < numPrimitives) {
     do {
-      if (param_2 == PRIMITIVE_TYPE_POINT_LIST) {
+      if (srcPrimitiveType == PRIMITIVE_TYPE_POINT_LIST) {
         uVar13 = uVar15;
-        if (param_1 != (void *)0x0) {
-          if (param_3 == INDEX_TYPE_UINT16) {
-            uVar13 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)uVar15 * 2);
+        if (srcIndexPtr != (void *)0x0) {
+          if (srcIndexType == INDEX_TYPE_UINT16) {
+            uVar13 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)uVar15 * 2);
           }
           else {
-            uVar13 = *(uint *)((longlong)param_1 + (longlong)(int)uVar15 * 4);
+            uVar13 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)uVar15 * 4);
           }
         }
         uVar4 = uVar15 + 1;
         uVar17 = uVar13;
         uVar11 = uVar13;
       }
-      else if (param_2 == PRIMITIVE_TYPE_LINE_LIST) {
-        if (param_1 == (void *)0x0) {
+      else if (srcPrimitiveType == PRIMITIVE_TYPE_LINE_LIST) {
+        if (srcIndexPtr == (void *)0x0) {
           uVar4 = uVar15 + 2;
           uVar17 = uVar15 + 1;
           uVar13 = uVar15;
           uVar11 = uVar15 + 1;
         }
         else {
-          if (param_3 == INDEX_TYPE_UINT16) {
-            uVar13 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)uVar15 * 2);
+          if (srcIndexType == INDEX_TYPE_UINT16) {
+            uVar13 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)uVar15 * 2);
           }
           else {
-            uVar13 = *(uint *)((longlong)param_1 + (longlong)(int)uVar15 * 4);
+            uVar13 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)uVar15 * 4);
           }
           uVar4 = uVar15 + 2;
-          if (param_3 == INDEX_TYPE_UINT16) {
-            uVar17 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)(uVar15 + 1) * 2);
+          if (srcIndexType == INDEX_TYPE_UINT16) {
+            uVar17 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)(uVar15 + 1) * 2);
             uVar11 = uVar17;
           }
           else {
-            uVar17 = *(uint *)((longlong)param_1 + (longlong)(int)(uVar15 + 1) * 4);
+            uVar17 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)(uVar15 + 1) * 4);
             uVar11 = uVar17;
           }
         }
       }
-      else if (param_2 == PRIMITIVE_TYPE_TRIANGLE_LIST) {
+      else if (srcPrimitiveType == PRIMITIVE_TYPE_TRIANGLE_LIST) {
 LAB_142dfece1:
-        if (param_1 == (void *)0x0) {
+        if (srcIndexPtr == (void *)0x0) {
           uVar4 = uVar15 + 3;
           uVar17 = uVar15 + 1;
           uVar13 = uVar15;
           uVar11 = uVar15 + 2;
         }
         else {
-          if (param_3 == INDEX_TYPE_UINT16) {
-            uVar13 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)uVar15 * 2);
+          if (srcIndexType == INDEX_TYPE_UINT16) {
+            uVar13 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)uVar15 * 2);
           }
           else {
-            uVar13 = *(uint *)((longlong)param_1 + (longlong)(int)uVar15 * 4);
+            uVar13 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)uVar15 * 4);
           }
-          if (param_3 == INDEX_TYPE_UINT16) {
-            uVar17 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)(uVar15 + 1) * 2);
+          if (srcIndexType == INDEX_TYPE_UINT16) {
+            uVar17 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)(uVar15 + 1) * 2);
           }
           else {
-            uVar17 = *(uint *)((longlong)param_1 + (longlong)(int)(uVar15 + 1) * 4);
+            uVar17 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)(uVar15 + 1) * 4);
           }
           uVar4 = uVar15 + 3;
-          if (param_3 == INDEX_TYPE_UINT16) {
-            uVar11 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)(uVar15 + 2) * 2);
+          if (srcIndexType == INDEX_TYPE_UINT16) {
+            uVar11 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)(uVar15 + 2) * 2);
           }
           else {
-            uVar11 = *(uint *)((longlong)param_1 + (longlong)(int)(uVar15 + 2) * 4);
+            uVar11 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)(uVar15 + 2) * 4);
           }
         }
       }
@@ -1070,15 +1075,15 @@ LAB_142dfece1:
         uVar4 = uVar15;
         uVar17 = uVar12;
         uVar11 = uVar10;
-        if (param_2 == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
+        if (srcPrimitiveType == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
           if ((int)uVar13 < 0) goto LAB_142dfece1;
           uVar11 = uVar15;
-          if (param_1 != (void *)0x0) {
-            if (param_3 == INDEX_TYPE_UINT16) {
-              uVar11 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)uVar15 * 2);
+          if (srcIndexPtr != (void *)0x0) {
+            if (srcIndexType == INDEX_TYPE_UINT16) {
+              uVar11 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)uVar15 * 2);
             }
             else {
-              uVar11 = *(uint *)((longlong)param_1 + (longlong)(int)uVar15 * 4);
+              uVar11 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)uVar15 * 4);
             }
           }
           uVar4 = uVar15 + 1;
@@ -1093,17 +1098,17 @@ LAB_142dfece1:
       uVar12 = uVar17;
       uVar15 = uVar4;
       bVar8 = bVar8 + 1;
-      iVar1 = uVar11 + param_8;
-      iVar2 = uVar12 + param_8;
-      iVar3 = uVar13 + param_8;
+      iVar1 = uVar11 + baseIndexOffset;
+      iVar2 = uVar12 + baseIndexOffset;
+      iVar3 = uVar13 + baseIndexOffset;
       uVar14 = (undefined2)iVar3;
-      if (param_6 == PRIMITIVE_TYPE_POINT_LIST) {
-        if (param_5 != (void *)0x0) {
-          if (param_7 == INDEX_TYPE_UINT16) {
-            *(undefined2 *)((longlong)param_5 + (longlong)iVar6 * 2) = uVar14;
+      if (dstPrimitiveType == PRIMITIVE_TYPE_POINT_LIST) {
+        if (dstIndexPtr != (void *)0x0) {
+          if (dstIndexType == INDEX_TYPE_UINT16) {
+            *(undefined2 *)((longlong)dstIndexPtr + (longlong)iVar6 * 2) = uVar14;
           }
           else {
-            *(int *)((longlong)param_5 + (longlong)iVar6 * 4) = iVar3;
+            *(int *)((longlong)dstIndexPtr + (longlong)iVar6 * 4) = iVar3;
           }
 LAB_142dfef53:
           iVar6 = iVar6 + 1;
@@ -1111,74 +1116,74 @@ LAB_142dfef53:
       }
       else {
         uVar9 = (undefined2)iVar2;
-        if (param_6 == PRIMITIVE_TYPE_LINE_LIST) {
-          if (param_5 != (void *)0x0) {
+        if (dstPrimitiveType == PRIMITIVE_TYPE_LINE_LIST) {
+          if (dstIndexPtr != (void *)0x0) {
             lVar7 = (longlong)iVar6;
             iVar6 = iVar6 + 1;
-            if (param_7 == INDEX_TYPE_UINT16) {
-              *(undefined2 *)((longlong)param_5 + lVar7 * 2) = uVar14;
-              *(undefined2 *)((longlong)param_5 + (longlong)iVar6 * 2) = uVar9;
+            if (dstIndexType == INDEX_TYPE_UINT16) {
+              *(undefined2 *)((longlong)dstIndexPtr + lVar7 * 2) = uVar14;
+              *(undefined2 *)((longlong)dstIndexPtr + (longlong)iVar6 * 2) = uVar9;
             }
             else {
-              *(int *)((longlong)param_5 + lVar7 * 4) = iVar3;
-              *(int *)((longlong)param_5 + (longlong)iVar6 * 4) = iVar2;
+              *(int *)((longlong)dstIndexPtr + lVar7 * 4) = iVar3;
+              *(int *)((longlong)dstIndexPtr + (longlong)iVar6 * 4) = iVar2;
             }
             goto LAB_142dfef53;
           }
         }
-        else if (param_6 == PRIMITIVE_TYPE_TRIANGLE_LIST) {
+        else if (dstPrimitiveType == PRIMITIVE_TYPE_TRIANGLE_LIST) {
 LAB_142dfee31:
-          if (param_5 != (void *)0x0) {
+          if (dstIndexPtr != (void *)0x0) {
             iVar5 = iVar6 + 1;
-            if (param_7 == INDEX_TYPE_UINT16) {
-              *(undefined2 *)((longlong)param_5 + (longlong)iVar6 * 2) = uVar14;
+            if (dstIndexType == INDEX_TYPE_UINT16) {
+              *(undefined2 *)((longlong)dstIndexPtr + (longlong)iVar6 * 2) = uVar14;
               iVar6 = iVar6 + 2;
-              *(undefined2 *)((longlong)param_5 + (longlong)iVar5 * 2) = uVar9;
-              *(short *)((longlong)param_5 + (longlong)iVar6 * 2) = (short)iVar1;
+              *(undefined2 *)((longlong)dstIndexPtr + (longlong)iVar5 * 2) = uVar9;
+              *(short *)((longlong)dstIndexPtr + (longlong)iVar6 * 2) = (short)iVar1;
             }
             else {
-              *(int *)((longlong)param_5 + (longlong)iVar6 * 4) = iVar3;
+              *(int *)((longlong)dstIndexPtr + (longlong)iVar6 * 4) = iVar3;
               iVar6 = iVar6 + 2;
-              *(int *)((longlong)param_5 + (longlong)iVar5 * 4) = iVar2;
-              *(int *)((longlong)param_5 + (longlong)iVar6 * 4) = iVar1;
+              *(int *)((longlong)dstIndexPtr + (longlong)iVar5 * 4) = iVar2;
+              *(int *)((longlong)dstIndexPtr + (longlong)iVar6 * 4) = iVar1;
             }
             goto LAB_142dfef53;
           }
         }
-        else if (param_6 == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
+        else if (dstPrimitiveType == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
           if (iVar16 < 0) goto LAB_142dfee31;
           if (((iVar3 == iVar16) || (iVar3 == iVar5)) || (iVar3 == local_res18)) {
             if (((iVar2 == iVar16) || (iVar2 == iVar5)) || (iVar2 == local_res18)) {
-              if (param_5 != (void *)0x0) {
+              if (dstIndexPtr != (void *)0x0) {
                 lVar7 = (longlong)iVar6;
                 iVar6 = iVar6 + 1;
-                if (param_7 == INDEX_TYPE_UINT16) {
-                  *(short *)((longlong)param_5 + lVar7 * 2) = (short)iVar1;
+                if (dstIndexType == INDEX_TYPE_UINT16) {
+                  *(short *)((longlong)dstIndexPtr + lVar7 * 2) = (short)iVar1;
                 }
                 else {
-                  *(int *)((longlong)param_5 + lVar7 * 4) = iVar1;
+                  *(int *)((longlong)dstIndexPtr + lVar7 * 4) = iVar1;
                 }
               }
             }
-            else if (param_5 != (void *)0x0) {
+            else if (dstIndexPtr != (void *)0x0) {
               lVar7 = (longlong)iVar6;
               iVar6 = iVar6 + 1;
-              if (param_7 == INDEX_TYPE_UINT16) {
-                *(undefined2 *)((longlong)param_5 + lVar7 * 2) = uVar9;
+              if (dstIndexType == INDEX_TYPE_UINT16) {
+                *(undefined2 *)((longlong)dstIndexPtr + lVar7 * 2) = uVar9;
               }
               else {
-                *(int *)((longlong)param_5 + lVar7 * 4) = iVar2;
+                *(int *)((longlong)dstIndexPtr + lVar7 * 4) = iVar2;
               }
             }
           }
-          else if (param_5 != (void *)0x0) {
+          else if (dstIndexPtr != (void *)0x0) {
             lVar7 = (longlong)iVar6;
             iVar6 = iVar6 + 1;
-            if (param_7 == INDEX_TYPE_UINT16) {
-              *(undefined2 *)((longlong)param_5 + lVar7 * 2) = uVar14;
+            if (dstIndexType == INDEX_TYPE_UINT16) {
+              *(undefined2 *)((longlong)dstIndexPtr + lVar7 * 2) = uVar14;
             }
             else {
-              *(int *)((longlong)param_5 + lVar7 * 4) = iVar3;
+              *(int *)((longlong)dstIndexPtr + lVar7 * 4) = iVar3;
             }
           }
         }
@@ -1188,7 +1193,7 @@ LAB_142dfee31:
       iVar5 = iVar2;
       iVar16 = iVar3;
       local_res18 = iVar1;
-    } while (local_res8 < param_4);
+    } while (local_res8 < numPrimitives);
   }
   return;
 }
@@ -1198,8 +1203,9 @@ LAB_142dfee31:
 
 void __cdecl
 hkMeshPrimitiveUtil::copyAndRemapPrimitives
-          (void *param_1,PrimitiveType param_2,MeshSectionIndexType param_3,int param_4,
-          void *param_5,PrimitiveType param_6,MeshSectionIndexType param_7,int *param_8)
+          (void *srcIndexPtr,PrimitiveType srcPrimitiveType,MeshSectionIndexType srcIndexType,
+          int numPrimitives,void *dstIndexPtr,PrimitiveType dstPrimitiveType,
+          MeshSectionIndexType dstIndexType,int *dstFromSrcIndexRemapTable)
 
 {
   int iVar1;
@@ -1232,74 +1238,74 @@ hkMeshPrimitiveUtil::copyAndRemapPrimitives
   bVar9 = 0;
   iVar6 = 0;
   iVar17 = iVar5;
-  if (0 < param_4) {
+  if (0 < numPrimitives) {
     do {
-      if (param_2 == PRIMITIVE_TYPE_POINT_LIST) {
+      if (srcPrimitiveType == PRIMITIVE_TYPE_POINT_LIST) {
         uVar14 = uVar16;
-        if (param_1 != (void *)0x0) {
-          if (param_3 == INDEX_TYPE_UINT16) {
-            uVar14 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)uVar16 * 2);
+        if (srcIndexPtr != (void *)0x0) {
+          if (srcIndexType == INDEX_TYPE_UINT16) {
+            uVar14 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)uVar16 * 2);
           }
           else {
-            uVar14 = *(uint *)((longlong)param_1 + (longlong)(int)uVar16 * 4);
+            uVar14 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)uVar16 * 4);
           }
         }
         uVar4 = uVar16 + 1;
         uVar12 = uVar14;
         uVar7 = uVar14;
       }
-      else if (param_2 == PRIMITIVE_TYPE_LINE_LIST) {
-        if (param_1 == (void *)0x0) {
+      else if (srcPrimitiveType == PRIMITIVE_TYPE_LINE_LIST) {
+        if (srcIndexPtr == (void *)0x0) {
           uVar4 = uVar16 + 2;
           uVar12 = uVar16 + 1;
           uVar7 = uVar16 + 1;
           uVar14 = uVar16;
         }
         else {
-          if (param_3 == INDEX_TYPE_UINT16) {
-            uVar14 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)uVar16 * 2);
+          if (srcIndexType == INDEX_TYPE_UINT16) {
+            uVar14 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)uVar16 * 2);
           }
           else {
-            uVar14 = *(uint *)((longlong)param_1 + (longlong)(int)uVar16 * 4);
+            uVar14 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)uVar16 * 4);
           }
           uVar4 = uVar16 + 2;
-          if (param_3 == INDEX_TYPE_UINT16) {
-            uVar12 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)(uVar16 + 1) * 2);
+          if (srcIndexType == INDEX_TYPE_UINT16) {
+            uVar12 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)(uVar16 + 1) * 2);
             uVar7 = uVar12;
           }
           else {
-            uVar12 = *(uint *)((longlong)param_1 + (longlong)(int)(uVar16 + 1) * 4);
+            uVar12 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)(uVar16 + 1) * 4);
             uVar7 = uVar12;
           }
         }
       }
-      else if (param_2 == PRIMITIVE_TYPE_TRIANGLE_LIST) {
+      else if (srcPrimitiveType == PRIMITIVE_TYPE_TRIANGLE_LIST) {
 LAB_142dfe8cf:
-        if (param_1 == (void *)0x0) {
+        if (srcIndexPtr == (void *)0x0) {
           uVar4 = uVar16 + 3;
           uVar12 = uVar16 + 1;
           uVar7 = uVar16 + 2;
           uVar14 = uVar16;
         }
         else {
-          if (param_3 == INDEX_TYPE_UINT16) {
-            uVar14 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)uVar16 * 2);
+          if (srcIndexType == INDEX_TYPE_UINT16) {
+            uVar14 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)uVar16 * 2);
           }
           else {
-            uVar14 = *(uint *)((longlong)param_1 + (longlong)(int)uVar16 * 4);
+            uVar14 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)uVar16 * 4);
           }
-          if (param_3 == INDEX_TYPE_UINT16) {
-            uVar12 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)(uVar16 + 1) * 2);
+          if (srcIndexType == INDEX_TYPE_UINT16) {
+            uVar12 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)(uVar16 + 1) * 2);
           }
           else {
-            uVar12 = *(uint *)((longlong)param_1 + (longlong)(int)(uVar16 + 1) * 4);
+            uVar12 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)(uVar16 + 1) * 4);
           }
           uVar4 = uVar16 + 3;
-          if (param_3 == INDEX_TYPE_UINT16) {
-            uVar7 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)(uVar16 + 2) * 2);
+          if (srcIndexType == INDEX_TYPE_UINT16) {
+            uVar7 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)(uVar16 + 2) * 2);
           }
           else {
-            uVar7 = *(uint *)((longlong)param_1 + (longlong)(int)(uVar16 + 2) * 4);
+            uVar7 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)(uVar16 + 2) * 4);
           }
         }
       }
@@ -1307,15 +1313,15 @@ LAB_142dfe8cf:
         uVar4 = uVar16;
         uVar12 = uVar13;
         uVar7 = uVar11;
-        if (param_2 == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
+        if (srcPrimitiveType == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
           if ((int)uVar14 < 0) goto LAB_142dfe8cf;
           uVar7 = uVar16;
-          if (param_1 != (void *)0x0) {
-            if (param_3 == INDEX_TYPE_UINT16) {
-              uVar7 = (uint)*(ushort *)((longlong)param_1 + (longlong)(int)uVar16 * 2);
+          if (srcIndexPtr != (void *)0x0) {
+            if (srcIndexType == INDEX_TYPE_UINT16) {
+              uVar7 = (uint)*(ushort *)((longlong)srcIndexPtr + (longlong)(int)uVar16 * 2);
             }
             else {
-              uVar7 = *(uint *)((longlong)param_1 + (longlong)(int)uVar16 * 4);
+              uVar7 = *(uint *)((longlong)srcIndexPtr + (longlong)(int)uVar16 * 4);
             }
           }
           uVar4 = uVar16 + 1;
@@ -1331,17 +1337,17 @@ LAB_142dfe8cf:
       uVar13 = uVar12;
       uVar16 = uVar4;
       bVar9 = bVar9 + 1;
-      iVar1 = param_8[(int)uVar14];
-      iVar2 = param_8[(int)uVar13];
-      iVar3 = param_8[(int)uVar11];
+      iVar1 = dstFromSrcIndexRemapTable[(int)uVar14];
+      iVar2 = dstFromSrcIndexRemapTable[(int)uVar13];
+      iVar3 = dstFromSrcIndexRemapTable[(int)uVar11];
       uVar15 = (undefined2)iVar1;
-      if (param_6 == PRIMITIVE_TYPE_POINT_LIST) {
-        if (param_5 != (void *)0x0) {
-          if (param_7 == INDEX_TYPE_UINT16) {
-            *(undefined2 *)((longlong)param_5 + (longlong)iVar6 * 2) = uVar15;
+      if (dstPrimitiveType == PRIMITIVE_TYPE_POINT_LIST) {
+        if (dstIndexPtr != (void *)0x0) {
+          if (dstIndexType == INDEX_TYPE_UINT16) {
+            *(undefined2 *)((longlong)dstIndexPtr + (longlong)iVar6 * 2) = uVar15;
           }
           else {
-            *(int *)((longlong)param_5 + (longlong)iVar6 * 4) = iVar1;
+            *(int *)((longlong)dstIndexPtr + (longlong)iVar6 * 4) = iVar1;
           }
 LAB_142dfeb48:
           iVar6 = iVar6 + 1;
@@ -1349,74 +1355,74 @@ LAB_142dfeb48:
       }
       else {
         uVar10 = (undefined2)iVar2;
-        if (param_6 == PRIMITIVE_TYPE_LINE_LIST) {
-          if (param_5 != (void *)0x0) {
+        if (dstPrimitiveType == PRIMITIVE_TYPE_LINE_LIST) {
+          if (dstIndexPtr != (void *)0x0) {
             lVar8 = (longlong)iVar6;
             iVar6 = iVar6 + 1;
-            if (param_7 == INDEX_TYPE_UINT16) {
-              *(undefined2 *)((longlong)param_5 + lVar8 * 2) = uVar15;
-              *(undefined2 *)((longlong)param_5 + (longlong)iVar6 * 2) = uVar10;
+            if (dstIndexType == INDEX_TYPE_UINT16) {
+              *(undefined2 *)((longlong)dstIndexPtr + lVar8 * 2) = uVar15;
+              *(undefined2 *)((longlong)dstIndexPtr + (longlong)iVar6 * 2) = uVar10;
             }
             else {
-              *(int *)((longlong)param_5 + lVar8 * 4) = iVar1;
-              *(int *)((longlong)param_5 + (longlong)iVar6 * 4) = iVar2;
+              *(int *)((longlong)dstIndexPtr + lVar8 * 4) = iVar1;
+              *(int *)((longlong)dstIndexPtr + (longlong)iVar6 * 4) = iVar2;
             }
             goto LAB_142dfeb48;
           }
         }
-        else if (param_6 == PRIMITIVE_TYPE_TRIANGLE_LIST) {
+        else if (dstPrimitiveType == PRIMITIVE_TYPE_TRIANGLE_LIST) {
 LAB_142dfea22:
-          if (param_5 != (void *)0x0) {
+          if (dstIndexPtr != (void *)0x0) {
             iVar5 = iVar6 + 1;
-            if (param_7 == INDEX_TYPE_UINT16) {
-              *(undefined2 *)((longlong)param_5 + (longlong)iVar6 * 2) = uVar15;
+            if (dstIndexType == INDEX_TYPE_UINT16) {
+              *(undefined2 *)((longlong)dstIndexPtr + (longlong)iVar6 * 2) = uVar15;
               iVar6 = iVar6 + 2;
-              *(undefined2 *)((longlong)param_5 + (longlong)iVar5 * 2) = uVar10;
-              *(short *)((longlong)param_5 + (longlong)iVar6 * 2) = (short)iVar3;
+              *(undefined2 *)((longlong)dstIndexPtr + (longlong)iVar5 * 2) = uVar10;
+              *(short *)((longlong)dstIndexPtr + (longlong)iVar6 * 2) = (short)iVar3;
             }
             else {
-              *(int *)((longlong)param_5 + (longlong)iVar6 * 4) = iVar1;
+              *(int *)((longlong)dstIndexPtr + (longlong)iVar6 * 4) = iVar1;
               iVar6 = iVar6 + 2;
-              *(int *)((longlong)param_5 + (longlong)iVar5 * 4) = iVar2;
-              *(int *)((longlong)param_5 + (longlong)iVar6 * 4) = iVar3;
+              *(int *)((longlong)dstIndexPtr + (longlong)iVar5 * 4) = iVar2;
+              *(int *)((longlong)dstIndexPtr + (longlong)iVar6 * 4) = iVar3;
             }
             goto LAB_142dfeb48;
           }
         }
-        else if (param_6 == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
+        else if (dstPrimitiveType == PRIMITIVE_TYPE_TRIANGLE_STRIP) {
           if (iVar5 < 0) goto LAB_142dfea22;
           if (((iVar1 == iVar5) || (iVar1 == iVar17)) || (iVar1 == local_res18)) {
             if (((iVar2 == iVar5) || (iVar2 == iVar17)) || (iVar2 == local_res18)) {
-              if (param_5 != (void *)0x0) {
+              if (dstIndexPtr != (void *)0x0) {
                 lVar8 = (longlong)iVar6;
                 iVar6 = iVar6 + 1;
-                if (param_7 == INDEX_TYPE_UINT16) {
-                  *(short *)((longlong)param_5 + lVar8 * 2) = (short)iVar3;
+                if (dstIndexType == INDEX_TYPE_UINT16) {
+                  *(short *)((longlong)dstIndexPtr + lVar8 * 2) = (short)iVar3;
                 }
                 else {
-                  *(int *)((longlong)param_5 + lVar8 * 4) = iVar3;
+                  *(int *)((longlong)dstIndexPtr + lVar8 * 4) = iVar3;
                 }
               }
             }
-            else if (param_5 != (void *)0x0) {
+            else if (dstIndexPtr != (void *)0x0) {
               lVar8 = (longlong)iVar6;
               iVar6 = iVar6 + 1;
-              if (param_7 == INDEX_TYPE_UINT16) {
-                *(undefined2 *)((longlong)param_5 + lVar8 * 2) = uVar10;
+              if (dstIndexType == INDEX_TYPE_UINT16) {
+                *(undefined2 *)((longlong)dstIndexPtr + lVar8 * 2) = uVar10;
               }
               else {
-                *(int *)((longlong)param_5 + lVar8 * 4) = iVar2;
+                *(int *)((longlong)dstIndexPtr + lVar8 * 4) = iVar2;
               }
             }
           }
-          else if (param_5 != (void *)0x0) {
+          else if (dstIndexPtr != (void *)0x0) {
             lVar8 = (longlong)iVar6;
             iVar6 = iVar6 + 1;
-            if (param_7 == INDEX_TYPE_UINT16) {
-              *(undefined2 *)((longlong)param_5 + lVar8 * 2) = uVar15;
+            if (dstIndexType == INDEX_TYPE_UINT16) {
+              *(undefined2 *)((longlong)dstIndexPtr + lVar8 * 2) = uVar15;
             }
             else {
-              *(int *)((longlong)param_5 + lVar8 * 4) = iVar1;
+              *(int *)((longlong)dstIndexPtr + lVar8 * 4) = iVar1;
             }
           }
         }
@@ -1425,7 +1431,7 @@ LAB_142dfea22:
       iVar5 = iVar1;
       iVar17 = iVar2;
       local_res18 = iVar3;
-    } while (local_res8 < param_4);
+    } while (local_res8 < numPrimitives);
   }
   return;
 }

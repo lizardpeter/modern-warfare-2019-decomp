@@ -3,20 +3,18 @@
 // 1437C6580  db_inflate_codes_new  (db_zlib/db_infcodes.cpp:69)
 
 db_inflate_codes_state * __cdecl
-db_inflate_codes_new
-          (uint param_1,uint param_2,db_inflate_huft_s *param_3,db_inflate_huft_s *param_4,
-          db_z_stream_s *param_5)
+db_inflate_codes_new(uint bl,uint bd,db_inflate_huft_s *tl,db_inflate_huft_s *td,db_z_stream_s *z)
 
 {
   db_inflate_codes_state *pdVar1;
   
-  pdVar1 = (*param_5->zalloc)(param_5->opaque,1,0x30);
+  pdVar1 = (*z->zalloc)(z->opaque,1,0x30);
   if (pdVar1 != (db_inflate_codes_state *)0x0) {
     pdVar1->dummy = 0;
-    *(char *)&pdVar1[6].dummy = (char)param_1;
-    *(char *)((longlong)&pdVar1[6].dummy + 1) = (char)param_2;
-    *(db_inflate_huft_s **)(pdVar1 + 8) = param_3;
-    *(db_inflate_huft_s **)(pdVar1 + 10) = param_4;
+    *(char *)&pdVar1[6].dummy = (char)bl;
+    *(char *)((longlong)&pdVar1[6].dummy + 1) = (char)bd;
+    *(db_inflate_huft_s **)(pdVar1 + 8) = tl;
+    *(db_inflate_huft_s **)(pdVar1 + 10) = td;
   }
   return pdVar1;
 }
@@ -24,7 +22,7 @@ db_inflate_codes_new
 
 // 1437C5E00  db_inflate_codes  (db_zlib/db_infcodes.cpp:90)
 
-int __cdecl db_inflate_codes(db_inflate_blocks_state *param_1,db_z_stream_s *param_2,int param_3)
+int __cdecl db_inflate_codes(db_inflate_blocks_state *s,db_z_stream_s *z,int r)
 
 {
   uint *puVar1;
@@ -45,46 +43,46 @@ int __cdecl db_inflate_codes(db_inflate_blocks_state *param_1,db_z_stream_s *par
   uchar *puVar16;
   uint uVar17;
   
-  pbVar10 = param_2->next_in;
-  uVar11 = param_2->avail_in;
-  puVar14 = param_1->write;
-  puVar5 = *(uint **)&param_1->sub;
-  uVar17 = param_1->bitb;
-  uVar12 = param_1->bitk;
-  if (puVar14 < param_1->read) {
-    uVar9 = ((int)param_1->read - (int)puVar14) - 1;
+  pbVar10 = z->next_in;
+  uVar11 = z->avail_in;
+  puVar14 = s->write;
+  puVar5 = *(uint **)&s->sub;
+  uVar17 = s->bitb;
+  uVar12 = s->bitk;
+  if (puVar14 < s->read) {
+    uVar9 = ((int)s->read - (int)puVar14) - 1;
   }
   else {
-    uVar9 = *(int *)&param_1->end - (int)puVar14;
+    uVar9 = *(int *)&s->end - (int)puVar14;
   }
   uVar7 = *puVar5;
   while (uVar7 < 10) {
     switch(uVar7) {
     case 0:
       if ((0x101 < uVar9) && (9 < uVar11)) {
-        param_1->bitb = uVar17;
-        param_1->bitk = uVar12;
-        param_2->total_in = param_2->total_in + ((int)pbVar10 - *(int *)&param_2->next_in);
-        param_2->avail_in = uVar11;
-        param_2->next_in = pbVar10;
-        param_1->write = puVar14;
-        param_3 = db_inflate_fast((uint)(byte)puVar5[6],(uint)*(byte *)((longlong)puVar5 + 0x19),
-                                  *(db_inflate_huft_s **)(puVar5 + 8),
-                                  *(db_inflate_huft_s **)(puVar5 + 10),param_1,param_2);
-        puVar14 = param_1->write;
-        pbVar10 = param_2->next_in;
-        uVar11 = param_2->avail_in;
-        uVar17 = param_1->bitb;
-        uVar12 = param_1->bitk;
-        if (puVar14 < param_1->read) {
-          uVar9 = ((int)param_1->read - (int)puVar14) - 1;
+        s->bitb = uVar17;
+        s->bitk = uVar12;
+        z->total_in = z->total_in + ((int)pbVar10 - *(int *)&z->next_in);
+        z->avail_in = uVar11;
+        z->next_in = pbVar10;
+        s->write = puVar14;
+        r = db_inflate_fast((uint)(byte)puVar5[6],(uint)*(byte *)((longlong)puVar5 + 0x19),
+                            *(db_inflate_huft_s **)(puVar5 + 8),*(db_inflate_huft_s **)(puVar5 + 10)
+                            ,s,z);
+        puVar14 = s->write;
+        pbVar10 = z->next_in;
+        uVar11 = z->avail_in;
+        uVar17 = s->bitb;
+        uVar12 = s->bitk;
+        if (puVar14 < s->read) {
+          uVar9 = ((int)s->read - (int)puVar14) - 1;
         }
         else {
-          uVar9 = *(int *)&param_1->end - (int)puVar14;
+          uVar9 = *(int *)&s->end - (int)puVar14;
         }
-        if (param_3 != 0) {
+        if (r != 0) {
           uVar7 = 9;
-          if (param_3 == 1) {
+          if (r == 1) {
             uVar7 = 7;
           }
           *puVar5 = uVar7;
@@ -97,7 +95,7 @@ int __cdecl db_inflate_codes(db_inflate_blocks_state *param_1,db_z_stream_s *par
     case 1:
       for (; uVar12 < puVar5[4]; uVar12 = uVar12 + 8) {
         if (uVar11 == 0) goto LAB_1437c6324;
-        param_3 = 0;
+        r = 0;
         uVar17 = uVar17 | (uint)*pbVar10 << ((byte)uVar12 & 0x1f);
         uVar11 = uVar11 - 1;
         pbVar10 = pbVar10 + 1;
@@ -123,9 +121,9 @@ LAB_1437c5fc2:
         else {
           if ((bVar3 & 0x20) == 0) {
             *puVar5 = 9;
-            param_2->msg = "invalid literal/length code";
+            z->msg = "invalid literal/length code";
 switchD_1437c5e76_caseD_9:
-            param_3 = -3;
+            r = -3;
             goto LAB_1437c62df;
           }
           *puVar5 = 7;
@@ -143,7 +141,7 @@ LAB_1437c62cc:
       uVar7 = puVar5[2];
       for (; uVar12 < uVar7; uVar12 = uVar12 + 8) {
         if (uVar11 == 0) goto LAB_1437c6324;
-        param_3 = 0;
+        r = 0;
         uVar17 = uVar17 | (uint)*pbVar10 << ((byte)uVar12 & 0x1f);
         uVar11 = uVar11 - 1;
         pbVar10 = pbVar10 + 1;
@@ -158,7 +156,7 @@ LAB_1437c62cc:
     case 3:
       for (; uVar12 < puVar5[4]; uVar12 = uVar12 + 8) {
         if (uVar11 == 0) goto LAB_1437c6324;
-        param_3 = 0;
+        r = 0;
         uVar17 = uVar17 | (uint)*pbVar10 << ((byte)uVar12 & 0x1f);
         uVar11 = uVar11 - 1;
         pbVar10 = pbVar10 + 1;
@@ -179,14 +177,14 @@ LAB_1437c62cc:
       }
       if ((bVar3 & 0x40) == 0) goto LAB_1437c5fc2;
       *puVar5 = 9;
-      param_2->msg = "invalid distance code";
-      param_3 = -3;
+      z->msg = "invalid distance code";
+      r = -3;
       goto LAB_1437c62df;
     case 4:
       uVar7 = puVar5[2];
       for (; uVar12 < uVar7; uVar12 = uVar12 + 8) {
         if (uVar11 == 0) goto LAB_1437c6324;
-        param_3 = 0;
+        r = 0;
         uVar17 = uVar17 | (uint)*pbVar10 << ((byte)uVar12 & 0x1f);
         uVar11 = uVar11 - 1;
         pbVar10 = pbVar10 + 1;
@@ -198,21 +196,21 @@ LAB_1437c62cc:
       uVar12 = uVar12 - uVar7;
     case 5:
       puVar16 = puVar14 + -(ulonglong)puVar5[3];
-      puVar15 = param_1->window;
+      puVar15 = s->window;
       if (puVar16 < puVar15) {
         do {
-          puVar16 = puVar16 + ((longlong)param_1->end - (longlong)puVar15);
+          puVar16 = puVar16 + ((longlong)s->end - (longlong)puVar15);
         } while (puVar16 < puVar15);
       }
       uVar7 = puVar5[1];
       puVar15 = puVar14;
       while (puVar14 = puVar15, uVar7 != 0) {
         if (uVar9 == 0) {
-          if (puVar15 == param_1->end) {
-            puVar6 = param_1->read;
-            puVar14 = param_1->window;
+          if (puVar15 == s->end) {
+            puVar6 = s->read;
+            puVar14 = s->window;
             if (puVar6 != puVar14) {
-              uVar9 = (int)param_1->end - (int)puVar14;
+              uVar9 = (int)s->end - (int)puVar14;
               if (puVar14 < puVar6) {
                 uVar9 = ((int)puVar6 - (int)puVar14) - 1;
               }
@@ -220,19 +218,19 @@ LAB_1437c62cc:
               if (uVar9 != 0) goto LAB_1437c61ef;
             }
           }
-          param_1->write = puVar15;
-          param_3 = db_inflate_flush(param_1,param_2,param_3);
-          puVar14 = param_1->write;
-          puVar15 = param_1->read;
+          s->write = puVar15;
+          r = db_inflate_flush(s,z,r);
+          puVar14 = s->write;
+          puVar15 = s->read;
           if (puVar14 < puVar15) {
             uVar9 = ((int)puVar15 - (int)puVar14) - 1;
           }
           else {
-            uVar9 = *(int *)&param_1->end - (int)puVar14;
+            uVar9 = *(int *)&s->end - (int)puVar14;
           }
-          if ((puVar14 == param_1->end) && (puVar6 = param_1->window, puVar15 != puVar6)) {
+          if ((puVar14 == s->end) && (puVar6 = s->window, puVar15 != puVar6)) {
             puVar14 = puVar6;
-            uVar9 = (int)param_1->end - (int)puVar6;
+            uVar9 = (int)s->end - (int)puVar6;
             if (puVar6 < puVar15) {
               uVar9 = ((int)puVar15 - (int)puVar6) - 1;
             }
@@ -240,13 +238,13 @@ LAB_1437c62cc:
           if (uVar9 == 0) goto LAB_1437c62df;
         }
 LAB_1437c61ef:
-        param_3 = 0;
+        r = 0;
         *puVar14 = *puVar16;
         puVar16 = puVar16 + 1;
         puVar15 = puVar14 + 1;
         uVar9 = uVar9 - 1;
-        if (puVar16 == param_1->end) {
-          puVar16 = param_1->window;
+        if (puVar16 == s->end) {
+          puVar16 = s->window;
         }
         puVar1 = puVar5 + 1;
         *puVar1 = *puVar1 - 1;
@@ -256,43 +254,43 @@ LAB_1437c61ef:
       goto LAB_1437c62cc;
     case 6:
       if (uVar9 == 0) {
-        if (puVar14 == param_1->end) {
-          puVar15 = param_1->read;
-          puVar16 = param_1->window;
+        if (puVar14 == s->end) {
+          puVar15 = s->read;
+          puVar16 = s->window;
           if (puVar15 != puVar16) {
             if (puVar16 < puVar15) {
               uVar9 = ((int)puVar15 - (int)puVar16) - 1;
             }
             else {
-              uVar9 = (int)param_1->end - (int)puVar16;
+              uVar9 = (int)s->end - (int)puVar16;
             }
             puVar14 = puVar16;
             if (uVar9 != 0) goto LAB_1437c62b8;
           }
         }
-        param_1->write = puVar14;
-        param_3 = db_inflate_flush(param_1,param_2,param_3);
-        puVar14 = param_1->write;
-        puVar15 = param_1->read;
+        s->write = puVar14;
+        r = db_inflate_flush(s,z,r);
+        puVar14 = s->write;
+        puVar15 = s->read;
         if (puVar14 < puVar15) {
           uVar9 = ((int)puVar15 - (int)puVar14) - 1;
         }
         else {
-          uVar9 = *(int *)&param_1->end - (int)puVar14;
+          uVar9 = *(int *)&s->end - (int)puVar14;
         }
-        if ((puVar14 == param_1->end) && (puVar16 = param_1->window, puVar15 != puVar16)) {
+        if ((puVar14 == s->end) && (puVar16 = s->window, puVar15 != puVar16)) {
           puVar14 = puVar16;
           if (puVar16 < puVar15) {
             uVar9 = ((int)puVar15 - (int)puVar16) - 1;
           }
           else {
-            uVar9 = (int)param_1->end - (int)puVar16;
+            uVar9 = (int)s->end - (int)puVar16;
           }
         }
         if (uVar9 == 0) goto LAB_1437c62df;
       }
 LAB_1437c62b8:
-      param_3 = 0;
+      r = 0;
       *puVar14 = (uchar)puVar5[2];
       uVar9 = uVar9 - 1;
       *puVar5 = 0;
@@ -304,54 +302,54 @@ LAB_1437c62b8:
         uVar11 = uVar11 + 1;
         pbVar10 = pbVar10 + -1;
       }
-      param_1->write = puVar14;
-      param_3 = db_inflate_flush(param_1,param_2,param_3);
-      puVar14 = param_1->write;
-      if (param_1->read == puVar14) {
+      s->write = puVar14;
+      r = db_inflate_flush(s,z,r);
+      puVar14 = s->write;
+      if (s->read == puVar14) {
         *puVar5 = 8;
         goto switchD_1437c5e76_caseD_8;
       }
-      param_1->bitb = uVar17;
-      param_1->bitk = uVar12;
-      param_2->total_in = param_2->total_in + ((int)pbVar10 - *(int *)&param_2->next_in);
-      param_2->avail_in = uVar11;
+      s->bitb = uVar17;
+      s->bitk = uVar12;
+      z->total_in = z->total_in + ((int)pbVar10 - *(int *)&z->next_in);
+      z->avail_in = uVar11;
       goto LAB_1437c62f6;
     case 8:
 switchD_1437c5e76_caseD_8:
-      param_3 = 1;
+      r = 1;
       goto LAB_1437c62df;
     case 9:
       goto switchD_1437c5e76_caseD_9;
     }
   }
-  param_3 = -2;
+  r = -2;
 LAB_1437c62df:
-  param_1->bitb = uVar17;
-  param_1->bitk = uVar12;
-  param_2->avail_in = uVar11;
+  s->bitb = uVar17;
+  s->bitk = uVar12;
+  z->avail_in = uVar11;
 LAB_1437c62eb:
-  param_2->total_in = param_2->total_in + ((int)pbVar10 - *(int *)&param_2->next_in);
+  z->total_in = z->total_in + ((int)pbVar10 - *(int *)&z->next_in);
 LAB_1437c62f6:
-  param_2->next_in = pbVar10;
-  param_1->write = puVar14;
-  iVar8 = db_inflate_flush(param_1,param_2,param_3);
+  z->next_in = pbVar10;
+  s->write = puVar14;
+  iVar8 = db_inflate_flush(s,z,r);
   return iVar8;
 LAB_1437c6324:
-  param_1->bitb = uVar17;
-  param_1->bitk = uVar12;
-  param_2->avail_in = 0;
+  s->bitb = uVar17;
+  s->bitk = uVar12;
+  z->avail_in = 0;
   goto LAB_1437c62eb;
 }
 
 
 // 1437C6560  db_inflate_codes_free  (db_zlib/db_infcodes.cpp:253)
 
-void __cdecl db_inflate_codes_free(db_inflate_codes_state *param_1,db_z_stream_s *param_2)
+void __cdecl db_inflate_codes_free(db_inflate_codes_state *c,db_z_stream_s *z)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001437c656a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_2->zfree)(param_2->opaque,param_1);
+  (*z->zfree)(z->opaque,c);
   return;
 }
 

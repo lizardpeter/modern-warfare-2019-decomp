@@ -16,24 +16,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14201FDE0  GapQueue_IndexForElem  (fxents/fxentity_server.cpp:73)
 
-int __cdecl GapQueue_IndexForElem(FXEntFreeElem *param_1)
+int __cdecl GapQueue_IndexForElem(FXEntFreeElem *elem)
 
 {
   int iVar1;
   
-  if (param_1 < g_gapQueue) {
+  if (elem < g_gapQueue) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(elem >= g_gapQueue)","%s");
   }
-  if ((FXEntFreeElem *)((longlong)&g_gapQueue[0x4ff].next + 7) < param_1) {
+  if ((FXEntFreeElem *)((longlong)&g_gapQueue[0x4ff].next + 7) < elem) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,
                        "(elem < ( g_gapQueue + ( sizeof( *array_counter( g_gapQueue ) ) + 0 ) ))",
                        "%s");
   }
-  iVar1 = (int)((longlong)(param_1 + -0x2a35212e) >> 3);
+  iVar1 = (int)((longlong)(elem + -0x2a35212e) >> 3);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x50,
@@ -44,7 +44,7 @@ int __cdecl GapQueue_IndexForElem(FXEntFreeElem *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(result < 1280)","%s");
   }
-  if (param_1 != g_gapQueue + iVar1) {
+  if (elem != g_gapQueue + iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"(elem == &g_gapQueue[result])","%s");
@@ -55,16 +55,16 @@ int __cdecl GapQueue_IndexForElem(FXEntFreeElem *param_1)
 
 // 14201E7B0  FXEntity_SetTriggerTime  (fxents/fxentity.h:100)
 
-void __cdecl FXEntity_SetTriggerTime(FxEntity *param_1,int param_2)
+void __cdecl FXEntity_SetTriggerTime(FxEntity *fxEnt,int triggerTime)
 
 {
-  if ((param_1->flags & 0x20) != 0) {
+  if ((fxEnt->flags & 0x20) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity.h",0x65,
                        ASSERT_TYPE_ASSERT,"(!FXEntity_IsLoopingType( fxEnt ))",
                        "%s\n\tTried to set trigger time on a looping-type FX entity.");
   }
-  (param_1->un1).triggerTime = param_2;
+  (fxEnt->un1).triggerTime = triggerTime;
   return;
 }
 
@@ -178,57 +178,57 @@ LAB_142020186:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_FXEntityRelease(FxEntity *param_1)
+void __cdecl G_FXEntityRelease(FxEntity *fxEnt)
 
 {
   FXEntFreeElem *pFVar1;
   FXEntFreeElem *pFVar2;
-  scrContext_t *psVar3;
-  longlong lVar4;
-  uint uVar5;
+  scrContext_t *scrContext;
+  longlong lVar3;
+  uint entnum;
   
-  if (param_1 == (FxEntity *)0x0) {
+  if (fxEnt == (FxEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0xbf,
                        ASSERT_TYPE_ASSERT,"(fxEnt)","%s");
   }
-  if (param_1 < g_fxEntities) {
+  if (fxEnt < g_fxEntities) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(fxEnt >= g_fxEntities)","%s");
   }
-  if (g_fxEntities[0x4ff].pad < param_1) {
+  if (g_fxEntities[0x4ff].pad < fxEnt) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x96,
                        ASSERT_TYPE_ASSERT,
                        "(fxEnt < ( g_fxEntities + ( sizeof( *array_counter( g_fxEntities ) ) + 0 ) ))"
                        ,"%s");
   }
-  lVar4 = (longlong)&param_1[-0x9611ed2].loopingCullDist / 0x12 +
-          ((longlong)&param_1[-0x9611ed2].loopingCullDist >> 0x3f);
-  uVar5 = (int)(lVar4 >> 1) - (int)(lVar4 >> 0x3f);
-  if ((int)uVar5 < 0) {
+  lVar3 = (longlong)&fxEnt[-0x9611ed2].loopingCullDist / 0x12 +
+          ((longlong)&fxEnt[-0x9611ed2].loopingCullDist >> 0x3f);
+  entnum = (int)(lVar3 >> 1) - (int)(lVar3 >> 0x3f);
+  if ((int)entnum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"(result >= 0)","%s");
   }
-  if (0x4ff < (int)uVar5) {
+  if (0x4ff < (int)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"(result < 1280)","%s");
   }
-  if (param_1 != g_fxEntities + (int)uVar5) {
+  if (fxEnt != g_fxEntities + (int)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(fxEnt == &g_fxEntities[result])","%s");
   }
-  if ((int)uVar5 < 0) {
+  if ((int)entnum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(num >= 0)","%s");
   }
-  if ((int)uVar5 < 0x500) {
-    pFVar1 = g_gapQueue + (int)uVar5;
+  if ((int)entnum < 0x500) {
+    pFVar1 = g_gapQueue + (int)entnum;
     if (pFVar1 == g_gapFirst) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x29,
@@ -252,9 +252,9 @@ void __cdecl G_FXEntityRelease(FxEntity *param_1)
     g_gapFirst = pFVar2;
     g_gapLast = pFVar1;
     pFVar1->next = (FXEntFreeElem *)0x0;
-    psVar3 = ScriptContext_Server();
-    Scr_FreeEntityNum(psVar3,uVar5,ENTITY_CLASS_FXENTITY);
-    param_1->flags = param_1->flags & 0xef;
+    scrContext = ScriptContext_Server();
+    Scr_FreeEntityNum(scrContext,entnum,ENTITY_CLASS_FXENTITY);
+    fxEnt->flags = fxEnt->flags & 0xef;
     if (0 < g_fxEntsCount) {
       g_fxEntsCount = g_fxEntsCount + -1;
       return;
@@ -293,15 +293,15 @@ void __cdecl G_FXEntity_ClearSystem(void)
 void __cdecl G_FXEntitiesFreeAll(void)
 
 {
-  FxEntity *pFVar1;
+  FxEntity *fxEnt;
   
-  pFVar1 = g_fxEntities;
+  fxEnt = g_fxEntities;
   do {
-    if ((pFVar1->flags & 0x10) != 0) {
-      G_FXEntityRelease(pFVar1);
+    if ((fxEnt->flags & 0x10) != 0) {
+      G_FXEntityRelease(fxEnt);
     }
-    pFVar1 = pFVar1 + 1;
-  } while ((longlong)pFVar1 < 0x151a90970);
+    fxEnt = fxEnt + 1;
+  } while ((longlong)fxEnt < 0x151a90970);
   return;
 }
 
@@ -316,32 +316,32 @@ void __cdecl G_FXEntitiesFreeAll(void)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_FXEntityAdd(scrContext_t *param_1,FxEntity *param_2)
+void __cdecl Scr_FXEntityAdd(scrContext_t *scrContext,FxEntity *fxEnt)
 
 {
   longlong lVar1;
-  uint uVar2;
+  uint entnum;
   
-  if (param_2 == (FxEntity *)0x0) {
+  if (fxEnt == (FxEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(fxEnt)","%s");
   }
-  if ((param_2->flags & 0x10) == 0) {
+  if ((fxEnt->flags & 0x10) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0xf0,
                        ASSERT_TYPE_ASSERT,"(FXEntity_IsValid( fxEnt ))","%s");
   }
-  lVar1 = (longlong)&param_2[-0x9611ed2].loopingCullDist / 0x12 +
-          ((longlong)&param_2[-0x9611ed2].loopingCullDist >> 0x3f);
-  uVar2 = (int)(lVar1 >> 1) - (int)(lVar1 >> 0x3f);
-  if (0x4ff < uVar2) {
+  lVar1 = (longlong)&fxEnt[-0x9611ed2].loopingCullDist / 0x12 +
+          ((longlong)&fxEnt[-0x9611ed2].loopingCullDist >> 0x3f);
+  entnum = (int)(lVar1 >> 1) - (int)(lVar1 >> 0x3f);
+  if (0x4ff < entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0xf3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 1280 )",
                        "index doesn\'t index FX_ENTITY_MAX\n\t%i not in [0, %i)");
   }
-  Scr_AddEntityNum(param_1,uVar2,ENTITY_CLASS_FXENTITY);
+  Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_FXENTITY);
   return;
 }
 
@@ -350,26 +350,26 @@ void __cdecl Scr_FXEntityAdd(scrContext_t *param_1,FxEntity *param_2)
 
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrCmd_FXEntityDelete(scr_entref_t param_1)
+void __cdecl ScrCmd_FXEntityDelete(scr_entref_t entref)
 
 {
-  if (param_1.entclass != ENTITY_CLASS_FXENTITY) {
+  if (entref.entclass != ENTITY_CLASS_FXENTITY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x110,
                        ASSERT_TYPE_ASSERT,"(entref.entclass == ENTITY_CLASS_FXENTITY)","%s");
   }
-  if (0x4ff < param_1.entnum) {
+  if (0x4ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x111,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entref.entnum ) < (unsigned)( 1280 )",
                        "entref.entnum doesn\'t index FX_ENTITY_MAX\n\t%i not in [0, %i)");
   }
-  if ((g_fxEntities[(ulonglong)param_1 & 0xffffffff].flags & 0x10) == 0) {
+  if ((g_fxEntities[(ulonglong)entref & 0xffffffff].flags & 0x10) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x114,
                        ASSERT_TYPE_ASSERT,"(FXEntity_IsValid( result ))","%s");
   }
-  G_FXEntityRelease(g_fxEntities + ((ulonglong)param_1 & 0xffffffff));
+  G_FXEntityRelease(g_fxEntities + ((ulonglong)entref & 0xffffffff));
   return;
 }
 
@@ -384,32 +384,32 @@ void __cdecl ScrCmd_FXEntityDelete(scr_entref_t param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-ScrCmd_FXEntityInit(scrContext_t *param_1,FxEntity *param_2,int param_3,vec3_t *param_4,
-                   tmat33_t<vec3_t> *param_5,int param_6)
+ScrCmd_FXEntityInit(scrContext_t *scrContext,FxEntity *fxEnt,int fxId,vec3_t *pos,
+                   tmat33_t<vec3_t> *axis,int givenAxisCount)
 
 {
-  if (param_2 == (FxEntity *)0x0) {
+  if (fxEnt == (FxEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x124,
                        ASSERT_TYPE_ASSERT,"(fxEnt)","%s");
   }
-  param_2->fxId = (ushort)param_3;
-  if ((param_3 & 0xffffU) != param_3) {
+  fxEnt->fxId = (ushort)fxId;
+  if ((fxId & 0xffffU) != fxId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x127,
                        ASSERT_TYPE_ASSERT,"( fxEnt->fxId ) == ( fxId )","%s == %s\n\t%i, %i");
   }
-  (param_2->origin).v[0] = param_4->v[0];
-  (param_2->origin).v[1] = param_4->v[1];
-  (param_2->origin).v[2] = param_4->v[2];
-  Scr_SetFxAngles(param_1,param_6,param_5,&param_2->angles,param_3);
-  if ((param_2->flags & 0x20) != 0) {
+  (fxEnt->origin).v[0] = pos->v[0];
+  (fxEnt->origin).v[1] = pos->v[1];
+  (fxEnt->origin).v[2] = pos->v[2];
+  Scr_SetFxAngles(scrContext,givenAxisCount,axis,&fxEnt->angles,fxId);
+  if ((fxEnt->flags & 0x20) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity.h",0x60,
                        ASSERT_TYPE_ASSERT,"(!FXEntity_IsLoopingType( fxEnt ))",
                        "%s\n\tTried to get trigger time on a looping-type FX entity.");
   }
-  if ((param_2->un1).triggerTime != 0) {
+  if ((fxEnt->un1).triggerTime != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x12a,
                        ASSERT_TYPE_ASSERT,"(FXEntity_GetTriggerTime( fxEnt ) == 0)","%s");
@@ -430,90 +430,91 @@ ScrCmd_FXEntityInit(scrContext_t *param_1,FxEntity *param_2,int param_3,vec3_t *
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_FXEntity_SpawnFX(scrContext_t *param_1)
+void __cdecl G_FXEntity_SpawnFX(scrContext_t *scrContext)
 
 {
-  FxEntity *pFVar1;
-  uchar uVar2;
-  undefined1 auVar3 [16];
-  FxEntity *pFVar4;
-  uint uVar5;
-  int iVar6;
-  int iVar7;
-  int iVar8;
+  FxEntity *fxEnt;
+  uchar uVar1;
+  undefined1 auVar2 [16];
+  FxEntity *pFVar3;
+  uint uVar4;
+  int fxId;
+  int iVar5;
+  int givenAxisCount;
+  float fVar6;
+  float fVar7;
+  undefined1 auVar8 [64];
   float fVar9;
-  float fVar10;
-  undefined1 auVar11 [64];
-  float fVar12;
   undefined1 auStackY_a8 [32];
   undefined1 local_78 [40];
   vec3_t local_50;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  uVar5 = Scr_GetNumParam(param_1);
-  if (uVar5 < 2) {
+  uVar4 = Scr_GetNumParam(scrContext);
+  if (uVar4 < 2) {
 LAB_14201f16a:
-    Scr_Error(COM_ERR_5270,param_1,"Incorrect number of parameters");
+    Scr_Error(COM_ERR_5270,scrContext,"Incorrect number of parameters");
   }
   else {
-    uVar5 = Scr_GetNumParam(param_1);
-    if (4 < uVar5) goto LAB_14201f16a;
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (4 < uVar4) goto LAB_14201f16a;
   }
-  iVar8 = 0;
-  iVar6 = Scr_GetInt(param_1,0);
-  uVar5 = Scr_GetNumParam(param_1);
-  auVar11 = ZEXT464(0x3f800000);
-  fVar12 = 0.0;
-  if (uVar5 != 3) {
-    if (uVar5 != 4) goto LAB_14201f2e3;
-    Scr_GetVector(param_1,3,(vec3_t *)(local_78 + 0x18));
-    fVar10 = SQRT((float)local_78._24_4_ * (float)local_78._24_4_ +
-                  (float)local_78._28_4_ * (float)local_78._28_4_ +
-                  (float)local_78._32_4_ * (float)local_78._32_4_);
-    auVar3 = vcmpss_avx(ZEXT416((uint)fVar10),ZEXT416(0x80000000),2);
-    auVar3 = vblendvps_avx(ZEXT416((uint)fVar10),auVar11._0_16_,auVar3);
-    fVar9 = auVar11._0_4_ / auVar3._0_4_;
-    local_78._24_4_ = (float)local_78._24_4_ * fVar9;
-    local_78._32_4_ = (float)local_78._32_4_ * fVar9;
-    local_78._28_4_ = (float)local_78._28_4_ * fVar9;
-    if (fVar10 == fVar12) {
-      Scr_FxParamError(COM_ERR_5385,param_1,3,"spawnFx called with (0 0 0) up direction",iVar6);
+  givenAxisCount = 0;
+  fxId = Scr_GetInt(scrContext,0);
+  uVar4 = Scr_GetNumParam(scrContext);
+  auVar8 = ZEXT464(0x3f800000);
+  fVar9 = 0.0;
+  if (uVar4 != 3) {
+    if (uVar4 != 4) goto LAB_14201f2e3;
+    Scr_GetVector(scrContext,3,(vec3_t *)(local_78 + 0x18));
+    fVar7 = SQRT((float)local_78._24_4_ * (float)local_78._24_4_ +
+                 (float)local_78._28_4_ * (float)local_78._28_4_ +
+                 (float)local_78._32_4_ * (float)local_78._32_4_);
+    auVar2 = vcmpss_avx(ZEXT416((uint)fVar7),ZEXT416(0x80000000),2);
+    auVar2 = vblendvps_avx(ZEXT416((uint)fVar7),auVar8._0_16_,auVar2);
+    fVar6 = auVar8._0_4_ / auVar2._0_4_;
+    local_78._24_4_ = (float)local_78._24_4_ * fVar6;
+    local_78._32_4_ = (float)local_78._32_4_ * fVar6;
+    local_78._28_4_ = (float)local_78._28_4_ * fVar6;
+    if (fVar7 == fVar9) {
+      Scr_FxParamError(COM_ERR_5385,scrContext,3,"spawnFx called with (0 0 0) up direction",fxId);
     }
-    iVar8 = 1;
+    givenAxisCount = 1;
   }
-  Scr_GetVector(param_1,2,(vec3_t *)local_78);
-  fVar10 = SQRT((float)local_78._0_4_ * (float)local_78._0_4_ +
-                (float)local_78._4_4_ * (float)local_78._4_4_ +
-                (float)local_78._8_4_ * (float)local_78._8_4_);
-  auVar3 = vcmpss_avx(ZEXT416((uint)fVar10),ZEXT416(0x80000000),2);
-  auVar3 = vblendvps_avx(ZEXT416((uint)fVar10),auVar11._0_16_,auVar3);
-  fVar9 = auVar11._0_4_ / auVar3._0_4_;
-  local_78._0_4_ = (float)local_78._0_4_ * fVar9;
-  local_78._8_4_ = (float)local_78._8_4_ * fVar9;
-  local_78._4_4_ = (float)local_78._4_4_ * fVar9;
-  if (fVar10 == fVar12) {
-    Scr_FxParamError(COM_ERR_5386,param_1,2,"spawnFx called with (0 0 0) forward direction",iVar6);
+  Scr_GetVector(scrContext,2,(vec3_t *)local_78);
+  fVar7 = SQRT((float)local_78._0_4_ * (float)local_78._0_4_ +
+               (float)local_78._4_4_ * (float)local_78._4_4_ +
+               (float)local_78._8_4_ * (float)local_78._8_4_);
+  auVar2 = vcmpss_avx(ZEXT416((uint)fVar7),ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(ZEXT416((uint)fVar7),auVar8._0_16_,auVar2);
+  fVar6 = auVar8._0_4_ / auVar2._0_4_;
+  local_78._0_4_ = (float)local_78._0_4_ * fVar6;
+  local_78._8_4_ = (float)local_78._8_4_ * fVar6;
+  local_78._4_4_ = (float)local_78._4_4_ * fVar6;
+  if (fVar7 == fVar9) {
+    Scr_FxParamError(COM_ERR_5386,scrContext,2,"spawnFx called with (0 0 0) forward direction",fxId)
+    ;
   }
-  iVar8 = iVar8 + 1;
+  givenAxisCount = givenAxisCount + 1;
 LAB_14201f2e3:
-  Scr_GetVector(param_1,1,&local_50);
-  iVar7 = ReserveNewIndex();
+  Scr_GetVector(scrContext,1,&local_50);
+  iVar5 = ReserveNewIndex();
   g_fxEntsCount = g_fxEntsCount + 1;
-  pFVar1 = g_fxEntities + iVar7;
-  uVar2 = g_fxEntities[iVar7].flags;
-  *(undefined8 *)&pFVar1->origin = 0;
-  *(undefined8 *)((longlong)&g_fxEntities[iVar7].origin + 8) = 0;
-  *(undefined8 *)((longlong)&g_fxEntities[iVar7].angles + 4) = 0;
-  g_fxEntities[iVar7].loopingCullDist = 0.0;
-  g_fxEntities[iVar7].un1 = (<unnamed_type_un1>)0x0;
-  pFVar4 = g_fxEntities + iVar7;
-  pFVar4->fxId = 0;
-  pFVar4->flags = '\0';
-  pFVar4->pad[0] = '\0';
-  g_fxEntities[iVar7].flags = g_fxEntities[iVar7].flags | uVar2 + 1 & 0xf | 0x10;
-  ScrCmd_FXEntityInit(param_1,pFVar1,iVar6,&local_50,(tmat33_t<vec3_t> *)local_78,iVar8);
-  Scr_FXEntityAdd(param_1,pFVar1);
+  fxEnt = g_fxEntities + iVar5;
+  uVar1 = g_fxEntities[iVar5].flags;
+  *(undefined8 *)&fxEnt->origin = 0;
+  *(undefined8 *)((longlong)&g_fxEntities[iVar5].origin + 8) = 0;
+  *(undefined8 *)((longlong)&g_fxEntities[iVar5].angles + 4) = 0;
+  g_fxEntities[iVar5].loopingCullDist = 0.0;
+  g_fxEntities[iVar5].un1 = (<unnamed_type_un1>)0x0;
+  pFVar3 = g_fxEntities + iVar5;
+  pFVar3->fxId = 0;
+  pFVar3->flags = '\0';
+  pFVar3->pad[0] = '\0';
+  g_fxEntities[iVar5].flags = g_fxEntities[iVar5].flags | uVar1 + 1 & 0xf | 0x10;
+  ScrCmd_FXEntityInit(scrContext,fxEnt,fxId,&local_50,(tmat33_t<vec3_t> *)local_78,givenAxisCount);
+  Scr_FXEntityAdd(scrContext,fxEnt);
   return;
 }
 
@@ -552,26 +553,26 @@ LAB_14201f2e3:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_FXEntity_TriggerFX(scrContext_t *param_1)
+void __cdecl G_FXEntity_TriggerFX(scrContext_t *scrContext)
 
 {
   uint uVar1;
   scr_entref_t sVar2;
   ulonglong uVar3;
-  int iVar4;
-  char *pcVar5;
-  float fVar6;
-  undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
+  int line;
+  char *expr;
+  float fVar4;
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [16];
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
-    uVar1 = Scr_GetNumParam(param_1);
+    uVar1 = Scr_GetNumParam(scrContext);
     if (uVar1 < 3) goto LAB_14201f478;
   }
-  Scr_Error(COM_ERR_5271,param_1,"Incorrect number of parameters");
+  Scr_Error(COM_ERR_5271,scrContext,"Incorrect number of parameters");
 LAB_14201f478:
-  sVar2 = Scr_GetEntityRef(param_1,0);
+  sVar2 = Scr_GetEntityRef(scrContext,0);
   if (sVar2.entclass == ENTITY_CLASS_FXENTITY) {
     if (0x4ff < sVar2.entnum) {
                     /* WARNING: Subroutine does not return */
@@ -582,34 +583,34 @@ LAB_14201f478:
     uVar3 = (ulonglong)sVar2 & 0xffffffff;
     if ((g_fxEntities[uVar3].flags & 0x10) != 0) {
       if ((g_fxEntities[uVar3].flags & 0x20) != 0) {
-        Scr_ParamError(COM_ERR_5272,param_1,0,"Not valid to call this with looping fxents.");
+        Scr_ParamError(COM_ERR_5272,scrContext,0,"Not valid to call this with looping fxents.");
       }
-      uVar1 = Scr_GetNumParam(param_1);
+      uVar1 = Scr_GetNumParam(scrContext);
       if (uVar1 == 2) {
-        fVar6 = Scr_GetFloat(param_1,1);
-        auVar8._4_8_ = SUB128(ZEXT812(0),4);
-        auVar8._0_4_ = fVar6 * 1000.0 + 0.5;
-        auVar8._12_4_ = 0;
-        auVar7._0_12_ = ZEXT412(0);
-        auVar7._12_4_ = 0;
-        auVar7 = vroundss_avx(auVar7,auVar8,1);
-        FXEntity_SetTriggerTime(g_fxEntities + uVar3,(int)auVar7._0_4_);
+        fVar4 = Scr_GetFloat(scrContext,1);
+        auVar6._4_8_ = SUB128(ZEXT812(0),4);
+        auVar6._0_4_ = fVar4 * 1000.0 + 0.5;
+        auVar6._12_4_ = 0;
+        auVar5._0_12_ = ZEXT412(0);
+        auVar5._12_4_ = 0;
+        auVar5 = vroundss_avx(auVar5,auVar6,1);
+        FXEntity_SetTriggerTime(g_fxEntities + uVar3,(int)auVar5._0_4_);
         return;
       }
       FXEntity_SetTriggerTime(g_fxEntities + uVar3,level.time);
       return;
     }
-    iVar4 = 0x107;
-    pcVar5 = "(FXEntity_IsValid( result ))";
+    line = 0x107;
+    expr = "(FXEntity_IsValid( result ))";
   }
   else {
-    Scr_ParamError(COM_ERR_5269,param_1,0,"Not an FXEntity");
-    pcVar5 = "(fxEnt)";
-    iVar4 = 0x163;
+    Scr_ParamError(COM_ERR_5269,scrContext,0,"Not an FXEntity");
+    expr = "(fxEnt)";
+    line = 0x163;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",iVar4,
-                     ASSERT_TYPE_ASSERT,pcVar5,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -625,126 +626,126 @@ LAB_14201f478:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_FXEntity_PlayLoopedFX(scrContext_t *param_1)
+void __cdecl G_FXEntity_PlayLoopedFX(scrContext_t *scrContext)
 
 {
-  FxEntity *pFVar1;
-  uchar uVar2;
-  FxEntity *pFVar3;
-  uint uVar4;
-  int iVar5;
-  int iVar6;
-  int iVar7;
+  FxEntity *fxEnt;
+  uchar uVar1;
+  FxEntity *pFVar2;
+  uint uVar3;
+  int fxId;
+  int iVar4;
+  int givenAxisCount;
+  float fVar5;
+  undefined1 auVar6 [16];
+  float fVar7;
   float fVar8;
   undefined1 auVar9 [16];
-  float fVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [64];
+  undefined1 auVar10 [64];
   undefined1 auStackY_b8 [32];
   undefined1 local_88 [40];
   vec3_t local_60;
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar4 < 3) {
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (uVar3 < 3) {
 LAB_14201edb7:
-    Scr_Error(COM_ERR_5273,param_1,"Incorrect number of parameters");
+    Scr_Error(COM_ERR_5273,scrContext,"Incorrect number of parameters");
   }
   else {
-    uVar4 = Scr_GetNumParam(param_1);
-    if (6 < uVar4) goto LAB_14201edb7;
+    uVar3 = Scr_GetNumParam(scrContext);
+    if (6 < uVar3) goto LAB_14201edb7;
   }
-  iVar7 = 0;
-  fVar8 = 0.0;
-  iVar5 = Scr_GetInt(param_1,0);
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar4 != 4) {
-    auVar13 = ZEXT464(0x3f800000);
-    if (uVar4 != 5) {
-      if (uVar4 != 6) goto LAB_14201ef4a;
-      Scr_GetVector(param_1,5,(vec3_t *)(local_88 + 0x18));
-      fVar11 = SQRT((float)local_88._24_4_ * (float)local_88._24_4_ +
-                    (float)local_88._28_4_ * (float)local_88._28_4_ +
-                    (float)local_88._32_4_ * (float)local_88._32_4_);
-      auVar9 = vcmpss_avx(ZEXT416((uint)fVar11),ZEXT416(0x80000000),2);
-      auVar9 = vblendvps_avx(ZEXT416((uint)fVar11),auVar13._0_16_,auVar9);
-      fVar10 = auVar13._0_4_ / auVar9._0_4_;
-      local_88._24_4_ = (float)local_88._24_4_ * fVar10;
-      local_88._32_4_ = (float)local_88._32_4_ * fVar10;
-      local_88._28_4_ = (float)local_88._28_4_ * fVar10;
-      iVar7 = 1;
-      if (fVar11 == fVar8) {
-        Scr_FxParamError(COM_ERR_5387,param_1,5,"playLoopedFx called with (0 0 0) up direction",
-                         iVar5);
+  givenAxisCount = 0;
+  fVar5 = 0.0;
+  fxId = Scr_GetInt(scrContext,0);
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (uVar3 != 4) {
+    auVar10 = ZEXT464(0x3f800000);
+    if (uVar3 != 5) {
+      if (uVar3 != 6) goto LAB_14201ef4a;
+      Scr_GetVector(scrContext,5,(vec3_t *)(local_88 + 0x18));
+      fVar8 = SQRT((float)local_88._24_4_ * (float)local_88._24_4_ +
+                   (float)local_88._28_4_ * (float)local_88._28_4_ +
+                   (float)local_88._32_4_ * (float)local_88._32_4_);
+      auVar6 = vcmpss_avx(ZEXT416((uint)fVar8),ZEXT416(0x80000000),2);
+      auVar6 = vblendvps_avx(ZEXT416((uint)fVar8),auVar10._0_16_,auVar6);
+      fVar7 = auVar10._0_4_ / auVar6._0_4_;
+      local_88._24_4_ = (float)local_88._24_4_ * fVar7;
+      local_88._32_4_ = (float)local_88._32_4_ * fVar7;
+      local_88._28_4_ = (float)local_88._28_4_ * fVar7;
+      givenAxisCount = 1;
+      if (fVar8 == fVar5) {
+        Scr_FxParamError(COM_ERR_5387,scrContext,5,"playLoopedFx called with (0 0 0) up direction",
+                         fxId);
       }
     }
-    Scr_GetVector(param_1,4,(vec3_t *)local_88);
-    fVar11 = SQRT((float)local_88._0_4_ * (float)local_88._0_4_ +
-                  (float)local_88._4_4_ * (float)local_88._4_4_ +
-                  (float)local_88._8_4_ * (float)local_88._8_4_);
-    auVar9 = vcmpss_avx(ZEXT416((uint)fVar11),ZEXT416(0x80000000),2);
-    auVar9 = vblendvps_avx(ZEXT416((uint)fVar11),auVar13._0_16_,auVar9);
-    fVar10 = auVar13._0_4_ / auVar9._0_4_;
-    local_88._0_4_ = (float)local_88._0_4_ * fVar10;
-    local_88._8_4_ = (float)local_88._8_4_ * fVar10;
-    local_88._4_4_ = (float)local_88._4_4_ * fVar10;
-    if (fVar11 == fVar8) {
-      Scr_FxParamError(COM_ERR_5388,param_1,4,"playLoopedFx called with (0 0 0) forward direction",
-                       iVar5);
+    Scr_GetVector(scrContext,4,(vec3_t *)local_88);
+    fVar8 = SQRT((float)local_88._0_4_ * (float)local_88._0_4_ +
+                 (float)local_88._4_4_ * (float)local_88._4_4_ +
+                 (float)local_88._8_4_ * (float)local_88._8_4_);
+    auVar6 = vcmpss_avx(ZEXT416((uint)fVar8),ZEXT416(0x80000000),2);
+    auVar6 = vblendvps_avx(ZEXT416((uint)fVar8),auVar10._0_16_,auVar6);
+    fVar7 = auVar10._0_4_ / auVar6._0_4_;
+    local_88._0_4_ = (float)local_88._0_4_ * fVar7;
+    local_88._8_4_ = (float)local_88._8_4_ * fVar7;
+    local_88._4_4_ = (float)local_88._4_4_ * fVar7;
+    if (fVar8 == fVar5) {
+      Scr_FxParamError(COM_ERR_5388,scrContext,4,
+                       "playLoopedFx called with (0 0 0) forward direction",fxId);
     }
-    iVar7 = iVar7 + 1;
+    givenAxisCount = givenAxisCount + 1;
   }
-  fVar8 = Scr_GetFloat(param_1,3);
+  fVar5 = Scr_GetFloat(scrContext,3);
 LAB_14201ef4a:
-  Scr_GetVector(param_1,2,&local_60);
-  fVar10 = Scr_GetFloat(param_1,1);
-  auVar12._4_8_ = SUB128(ZEXT812(0),4);
-  auVar12._0_4_ = fVar10 * 1000.0 + 0.5;
-  auVar12._12_4_ = 0;
-  auVar9._0_12_ = ZEXT412(0);
+  Scr_GetVector(scrContext,2,&local_60);
+  fVar7 = Scr_GetFloat(scrContext,1);
+  auVar9._4_8_ = SUB128(ZEXT812(0),4);
+  auVar9._0_4_ = fVar7 * 1000.0 + 0.5;
   auVar9._12_4_ = 0;
-  auVar9 = vroundss_avx(auVar9,auVar12,1);
-  if ((int)auVar9._0_4_ < 1) {
-    Scr_FxParamError(COM_ERR_5389,param_1,1,"playLoopedFx called with repeat < 0.001 seconds",iVar5)
-    ;
+  auVar6._0_12_ = ZEXT412(0);
+  auVar6._12_4_ = 0;
+  auVar6 = vroundss_avx(auVar6,auVar9,1);
+  if ((int)auVar6._0_4_ < 1) {
+    Scr_FxParamError(COM_ERR_5389,scrContext,1,"playLoopedFx called with repeat < 0.001 seconds",
+                     fxId);
   }
-  iVar6 = ReserveNewIndex();
+  iVar4 = ReserveNewIndex();
   g_fxEntsCount = g_fxEntsCount + 1;
-  pFVar1 = g_fxEntities + iVar6;
-  uVar2 = g_fxEntities[iVar6].flags;
-  *(undefined8 *)&pFVar1->origin = 0;
-  *(undefined8 *)((longlong)&g_fxEntities[iVar6].origin + 8) = 0;
-  *(undefined8 *)((longlong)&g_fxEntities[iVar6].angles + 4) = 0;
-  g_fxEntities[iVar6].loopingCullDist = 0.0;
-  g_fxEntities[iVar6].un1 = (<unnamed_type_un1>)0x0;
-  pFVar3 = g_fxEntities + iVar6;
-  pFVar3->fxId = 0;
-  pFVar3->flags = '\0';
-  pFVar3->pad[0] = '\0';
-  g_fxEntities[iVar6].flags = g_fxEntities[iVar6].flags | uVar2 + 1 & 0xf | 0x10;
-  ScrCmd_FXEntityInit(param_1,pFVar1,iVar5,&local_60,(tmat33_t<vec3_t> *)local_88,iVar7);
-  g_fxEntities[iVar6].flags = g_fxEntities[iVar6].flags | 0x20;
-  g_fxEntities[iVar6].un1.triggerTime = (int)auVar9._0_4_;
-  g_fxEntities[iVar6].loopingCullDist = fVar8;
-  Scr_FXEntityAdd(param_1,pFVar1);
+  fxEnt = g_fxEntities + iVar4;
+  uVar1 = g_fxEntities[iVar4].flags;
+  *(undefined8 *)&fxEnt->origin = 0;
+  *(undefined8 *)((longlong)&g_fxEntities[iVar4].origin + 8) = 0;
+  *(undefined8 *)((longlong)&g_fxEntities[iVar4].angles + 4) = 0;
+  g_fxEntities[iVar4].loopingCullDist = 0.0;
+  g_fxEntities[iVar4].un1 = (<unnamed_type_un1>)0x0;
+  pFVar2 = g_fxEntities + iVar4;
+  pFVar2->fxId = 0;
+  pFVar2->flags = '\0';
+  pFVar2->pad[0] = '\0';
+  g_fxEntities[iVar4].flags = g_fxEntities[iVar4].flags | uVar1 + 1 & 0xf | 0x10;
+  ScrCmd_FXEntityInit(scrContext,fxEnt,fxId,&local_60,(tmat33_t<vec3_t> *)local_88,givenAxisCount);
+  g_fxEntities[iVar4].flags = g_fxEntities[iVar4].flags | 0x20;
+  g_fxEntities[iVar4].un1.triggerTime = (int)auVar6._0_4_;
+  g_fxEntities[iVar4].loopingCullDist = fVar5;
+  Scr_FXEntityAdd(scrContext,fxEnt);
   return;
 }
 
 
 // 142020420  SV_GetFXEntity  (fxents/fxentity_server.cpp:425)
 
-FxEntity * __cdecl SV_GetFXEntity(uint param_1)
+FxEntity * __cdecl SV_GetFXEntity(uint entnum)
 
 {
-  if (0x4ff < param_1) {
+  if (0x4ff < entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( 1280 )",
                        "entnum doesn\'t index FX_ENTITY_MAX\n\t%i not in [0, %i)");
   }
-  return g_fxEntities + param_1;
+  return g_fxEntities + entnum;
 }
 
 
@@ -753,7 +754,7 @@ FxEntity * __cdecl SV_GetFXEntity(uint param_1)
 // global g_gapFirst 151a85568 HighGlobal FXEntFreeElem * (8)
 // global g_gapLast 151a93170 HighGlobal FXEntFreeElem * (8)
 
-void __cdecl G_SaveFXEntities(MemoryFile *param_1)
+void __cdecl G_SaveFXEntities(MemoryFile *memFile)
 
 {
   longlong lVar1;
@@ -761,13 +762,13 @@ void __cdecl G_SaveFXEntities(MemoryFile *param_1)
   ushort local_res8 [4];
   int local_res10 [2];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
   iVar2 = 0;
-  MemFile_WriteData(param_1,4,&g_fxEntsCount);
+  MemFile_WriteData(memFile,4,&g_fxEntsCount);
   local_res10[0] = 0;
   do {
     lVar1 = (longlong)local_res10[0];
@@ -785,8 +786,8 @@ void __cdecl G_SaveFXEntities(MemoryFile *param_1)
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( idxEncoded ) < (unsigned)( 1280 )",
                            "idxEncoded doesn\'t index FX_ENTITY_MAX\n\t%i not in [0, %i)");
       }
-      MemFile_WriteData(param_1,2,local_res8);
-      MemFile_WriteData(param_1,0x23,g_fxEntities + lVar1);
+      MemFile_WriteData(memFile,2,local_res8);
+      MemFile_WriteData(memFile,0x23,g_fxEntities + lVar1);
     }
     local_res10[0] = local_res10[0] + 1;
   } while (local_res10[0] < 0x500);
@@ -810,7 +811,7 @@ void __cdecl G_SaveFXEntities(MemoryFile *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x1bb,
                          ASSERT_TYPE_ASSERT,"(encoded == index)","%s");
     }
-    MemFile_WriteData(param_1,2,local_res8);
+    MemFile_WriteData(memFile,2,local_res8);
     local_res10[0] = local_res10[0] + 1;
   } while (local_res10[0] < 0x500);
   if (g_gapFirst == (FXEntFreeElem *)0x0) {
@@ -825,7 +826,7 @@ void __cdecl G_SaveFXEntities(MemoryFile *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"(encoded == index)","%s");
   }
-  MemFile_WriteData(param_1,2,local_res8);
+  MemFile_WriteData(memFile,2,local_res8);
   if (g_gapLast == (FXEntFreeElem *)0x0) {
     iVar2 = -1;
   }
@@ -838,10 +839,10 @@ void __cdecl G_SaveFXEntities(MemoryFile *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"(encoded == index)","%s");
   }
-  MemFile_WriteData(param_1,2,local_res8);
-  MemFile_WriteData(param_1,4,&g_gaplessNextIndex);
+  MemFile_WriteData(memFile,2,local_res8);
+  MemFile_WriteData(memFile,4,&g_gaplessNextIndex);
   local_res10[0] = -1;
-  MemFile_WriteData(param_1,4,local_res10);
+  MemFile_WriteData(memFile,4,local_res10);
   return;
 }
 
@@ -851,7 +852,7 @@ void __cdecl G_SaveFXEntities(MemoryFile *param_1)
 // global g_gapFirst unique:10000241 HighGlobal FXEntFreeElem * (8)
 // global g_gapLast unique:10000259 HighGlobal FXEntFreeElem * (8)
 
-void __cdecl G_LoadFXEntities(SaveGame *param_1)
+void __cdecl G_LoadFXEntities(SaveGame *save)
 
 {
   FXEntFreeElem *pFVar1;
@@ -863,24 +864,24 @@ void __cdecl G_LoadFXEntities(SaveGame *param_1)
   short local_res20 [4];
   uint local_48 [6];
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x1ff,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  SaveMemory_LoadRead(&g_fxEntsCount,4,param_1);
+  SaveMemory_LoadRead(&g_fxEntsCount,4,save);
   pFVar3 = (FXEntFreeElem *)0x0;
   local_48[0] = 0;
   if (0 < g_fxEntsCount) {
     do {
-      SaveMemory_LoadRead(local_res8,2,param_1);
+      SaveMemory_LoadRead(local_res8,2,save);
       if (0x4ff < local_res8[0]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x207
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( idx ) < (unsigned)( 1280 )",
                            "idx doesn\'t index FX_ENTITY_MAX\n\t%i not in [0, %i)");
       }
-      SaveMemory_LoadRead(g_fxEntities + (short)local_res8[0],0x23,param_1);
+      SaveMemory_LoadRead(g_fxEntities + (short)local_res8[0],0x23,save);
       if ((g_fxEntities[(short)local_res8[0]].flags & 0x10) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\fxents\\fxentity_server.cpp",0x209
@@ -892,7 +893,7 @@ void __cdecl G_LoadFXEntities(SaveGame *param_1)
   local_48[0] = 0;
   pFVar1 = pFVar3;
   do {
-    SaveMemory_LoadRead(local_res10,2,param_1);
+    SaveMemory_LoadRead(local_res10,2,save);
     pFVar2 = pFVar3;
     if (-1 < local_res10[0]) {
       pFVar2 = g_gapQueue + local_res10[0];
@@ -901,18 +902,18 @@ void __cdecl G_LoadFXEntities(SaveGame *param_1)
     local_48[0] = local_48[0] + 1;
     pFVar1 = (FXEntFreeElem *)(ulonglong)local_48[0];
   } while ((int)local_48[0] < 0x500);
-  SaveMemory_LoadRead(local_res18,2,param_1);
+  SaveMemory_LoadRead(local_res18,2,save);
   g_gapFirst = pFVar3;
   if (-1 < local_res18[0]) {
     g_gapFirst = g_gapQueue + local_res18[0];
   }
-  SaveMemory_LoadRead(local_res20,2,param_1);
+  SaveMemory_LoadRead(local_res20,2,save);
   if (-1 < local_res20[0]) {
     pFVar3 = g_gapQueue + local_res20[0];
   }
   g_gapLast = pFVar3;
-  SaveMemory_LoadRead(&g_gaplessNextIndex,4,param_1);
-  SaveMemory_LoadRead(local_48,4,param_1);
+  SaveMemory_LoadRead(&g_gaplessNextIndex,4,save);
+  SaveMemory_LoadRead(local_48,4,save);
   if (local_48[0] != 0xffffffff) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144350b30);
   }

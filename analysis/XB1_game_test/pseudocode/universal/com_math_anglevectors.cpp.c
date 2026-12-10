@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl RadianToAxis(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
+void __cdecl RadianToAxis(vec3_t *angles,tmat33_t<vec3_t> *axis)
 
 {
   float fVar1;
@@ -22,36 +22,36 @@ void __cdecl RadianToAxis(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  auVar7 = ZEXT464(*(uint *)param_1);
+  auVar7 = ZEXT464(*(uint *)angles);
   uStack_1c = 0;
   auVar5._4_8_ = auStack_48._36_8_;
-  auVar5._0_4_ = *(uint *)param_1;
+  auVar5._0_4_ = *(uint *)angles;
   auVar5._12_4_ = 0;
-  auVar2 = vinsertps_avx(auVar5,ZEXT416((uint)param_1->v[1]),0x10);
-  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)param_1->v[2]),0x20);
+  auVar2 = vinsertps_avx(auVar5,ZEXT416((uint)angles->v[1]),0x10);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)angles->v[2]),0x20);
   auVar6 = ZEXT1664(auVar2);
-  ptVar4 = param_2;
-  Float4RadianToQuat((float4 *)&param_1->_s_1,(float4 *)&param_2->_s_1);
-  Float4UnitQuatToAxis((vector3 *)&param_1->_s_1,(float4 *)&ptVar4->_s_1);
-  *(int *)param_2 = auVar6._0_4_;
+  ptVar4 = axis;
+  Float4RadianToQuat((float4 *)&angles->_s_1,(float4 *)&axis->_s_1);
+  Float4UnitQuatToAxis((vector3 *)&angles->_s_1,(float4 *)&ptVar4->_s_1);
+  *(int *)axis = auVar6._0_4_;
   fVar1 = (float)vextractps_avx(auVar6._0_16_,1);
-  (param_2->_s_1).row0.v[1] = fVar1;
+  (axis->_s_1).row0.v[1] = fVar1;
   fVar1 = (float)vextractps_avx(auVar6._0_16_,2);
-  (param_2->_s_1).row0.v[2] = fVar1;
-  param_2->m[1].v[0] = auVar7._0_4_;
+  (axis->_s_1).row0.v[2] = fVar1;
+  axis->m[1].v[0] = auVar7._0_4_;
   fVar1 = (float)vextractps_avx(auVar7._0_16_,1);
-  (param_2->_s_1).row1.v[1] = fVar1;
+  (axis->_s_1).row1.v[1] = fVar1;
   fVar1 = (float)vextractps_avx(auVar7._0_16_,2);
-  (param_2->_s_1).row1.v[2] = fVar1;
-  *(undefined4 *)(param_2->m + 2) = in_XMM2_Da;
+  (axis->_s_1).row1.v[2] = fVar1;
+  *(undefined4 *)(axis->m + 2) = in_XMM2_Da;
   auVar2._4_12_ = in_register_00001284;
   auVar2._0_4_ = in_XMM2_Da;
   fVar1 = (float)vextractps_avx(auVar2,1);
-  (param_2->_s_1).row2.v[1] = fVar1;
+  (axis->_s_1).row2.v[1] = fVar1;
   auVar3._4_12_ = in_register_00001284;
   auVar3._0_4_ = in_XMM2_Da;
   fVar1 = (float)vextractps_avx(auVar3,2);
-  (param_2->_s_1).row2.v[2] = fVar1;
+  (axis->_s_1).row2.v[2] = fVar1;
   return;
 }
 
@@ -61,7 +61,7 @@ void __cdecl RadianToAxis(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl QuatToAngles(vec4_t *param_1,vec3_t *param_2)
+void __cdecl QuatToAngles(vec4_t *quat,vec3_t *angles)
 
 {
   undefined1 auStack_58 [32];
@@ -69,8 +69,8 @@ void __cdecl QuatToAngles(vec4_t *param_1,vec3_t *param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
-  QuatToAxis(param_1,&local_38);
-  AxisToAngles(&local_38,param_2);
+  QuatToAxis(quat,&local_38);
+  AxisToAngles(&local_38,angles);
   return;
 }
 

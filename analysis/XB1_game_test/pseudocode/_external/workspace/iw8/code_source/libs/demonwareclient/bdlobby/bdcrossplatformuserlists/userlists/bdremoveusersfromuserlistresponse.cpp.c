@@ -22,7 +22,7 @@ bdRemoveUsersFromUserListResponse::bdRemoveUsersFromUserListResponse
 
 bdHandleStatus __thiscall
 bdRemoveUsersFromUserListResponse::handleReplySuccess
-          (bdRemoveUsersFromUserListResponse *this,bdRESTResponseMessage *param_1)
+          (bdRemoveUsersFromUserListResponse *this,bdRESTResponseMessage *reply)
 
 {
   return BD_HANDLED_OK;

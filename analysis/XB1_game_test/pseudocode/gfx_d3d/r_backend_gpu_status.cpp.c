@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl GpuStatus_Printf(char *param_1)
+void __cdecl GpuStatus_Printf(char *fmt)
 
 {
   char local_res10 [24];
@@ -14,7 +14,7 @@ void __cdecl GpuStatus_Printf(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  Com_vsprintf(local_118,0x100,param_1,local_res10);
+  Com_vsprintf(local_118,0x100,fmt,local_res10);
   Com_Printf(8,"%s");
   return;
 }
@@ -43,12 +43,12 @@ void __cdecl R_BackendGpuStatus_Init(void)
 
 // 140AAF3D0  Com_vsprintf<256>  (<external>/workspace/iw8/shared/codware/core/core_string.h:81)
 
-int __cdecl Com_vsprintf<256>(char (*param_1) [256],char *param_2,char *param_3)
+int __cdecl Com_vsprintf<256>(char (*dest) [256],char *fmt,char *args)
 
 {
   int iVar1;
   
-  iVar1 = Com_vsprintf(*param_1,0x100,param_2,param_3);
+  iVar1 = Com_vsprintf(*dest,0x100,fmt,args);
   return iVar1;
 }
 
@@ -135,25 +135,25 @@ void __cdecl R_BackendGpuStatus_Dump(void)
 
 void __cdecl
 R_BackendGpuStatus_UpdateQueueData
-          (ComputeCmdBufState *param_1,GfxBackendSection param_2,uint param_3,uint param_4)
+          (ComputeCmdBufState *state,GfxBackendSection section,uint queueIndex,uint data)
 
 {
-  uint uVar1;
+  uint value;
   
-  if (1 < param_3) {
+  if (1 < queueIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_backend_gpu_status.cpp",
                        0x6a,ASSERT_TYPE_ASSERT,"(queueIndex < 2)","%s");
   }
-  if (0xffff < param_4) {
+  if (0xffff < data) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_backend_gpu_status.cpp",
                        0x6b,ASSERT_TYPE_ASSERT,"(data <= 0xffff)","%s");
   }
-  uVar1 = param_4 * 0x10000 + param_2;
+  value = data * 0x10000 + section;
   R_LockGfxImmediateContext();
-  R_GPULabel_Signal((CmdBufState *)param_1,g_backEndStatusLabels + (param_3 * 2 + 1),uVar1);
-  R_GPULabel_Set((CmdBufState *)param_1,g_backEndStatusLabels + param_3 * 2,uVar1,false);
+  R_GPULabel_Signal((CmdBufState *)state,g_backEndStatusLabels + (queueIndex * 2 + 1),value);
+  R_GPULabel_Set((CmdBufState *)state,g_backEndStatusLabels + queueIndex * 2,value,false);
   R_UnlockGfxImmediateContext();
   return;
 }
@@ -178,12 +178,12 @@ R_BackendGpuStatus_UpdateQueueData
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_BackendGpuStatus_Update(ComputeCmdBufState *param_1,GfxBackendSection param_2)
+void __cdecl R_BackendGpuStatus_Update(ComputeCmdBufState *state,GfxBackendSection section)
 
 {
   R_LockGfxImmediateContext();
-  R_GPULabel_Signal((CmdBufState *)param_1,g_backEndStatusLabels + 1,param_2 - 0x10000);
-  R_GPULabel_Set((CmdBufState *)param_1,g_backEndStatusLabels,param_2 - 0x10000,false);
+  R_GPULabel_Signal((CmdBufState *)state,g_backEndStatusLabels + 1,section - 0x10000);
+  R_GPULabel_Set((CmdBufState *)state,g_backEndStatusLabels,section - 0x10000,false);
   R_UnlockGfxImmediateContext();
   return;
 }

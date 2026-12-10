@@ -24,7 +24,8 @@ void __thiscall bdDownloadInterceptor::~bdDownloadInterceptor(bdDownloadIntercep
 // 1435694E0  handleContentLength  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bddownloadinterceptor.cpp:20)
 
 bool __thiscall
-bdDownloadInterceptor::handleContentLength(bdDownloadInterceptor *this,uint param_1,bool param_2)
+bdDownloadInterceptor::handleContentLength
+          (bdDownloadInterceptor *this,uint __formal,bool __formal_2)
 
 {
   return true;

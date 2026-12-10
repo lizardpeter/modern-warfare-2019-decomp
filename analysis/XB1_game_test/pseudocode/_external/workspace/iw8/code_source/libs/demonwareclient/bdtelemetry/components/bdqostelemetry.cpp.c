@@ -18,7 +18,7 @@ bdQoSTelemetry * __thiscall bdQoSTelemetry::bdQoSTelemetry(bdQoSTelemetry *this)
 // 143A6CA20  setResolved  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdqostelemetry.cpp:20)
 
 void __thiscall
-bdQoSTelemetry::setResolved(bdQoSTelemetry *this,bdReference<bdCommonAddr> *param_1,bdAddr *param_2)
+bdQoSTelemetry::setResolved(bdQoSTelemetry *this,bdReference<bdCommonAddr> *remote,bdAddr *real)
 
 {
   long64 lVar1;
@@ -32,46 +32,46 @@ bdQoSTelemetry::setResolved(bdQoSTelemetry *this,bdReference<bdCommonAddr> *para
   this->m_msToRelayEstablished = 0;
   fVar7 = bdStopwatch::getElapsedTimeInSeconds(&this->m_age);
   this->m_msToNatTravResolve = (uint)(longlong)(fVar7 * 1000.0);
-  bdReference<bdCommonAddr>::operator=(&(this->m_probeInfo).m_addr,param_1);
-  lVar1 = (param_2->m_address).inUn.m_sockaddrStorage.__ss_align;
-  uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x18);
+  bdReference<bdCommonAddr>::operator=(&(this->m_probeInfo).m_addr,remote);
+  lVar1 = (real->m_address).inUn.m_sockaddrStorage.__ss_align;
+  uVar2 = *(undefined8 *)((longlong)&(real->m_address).inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(real->m_address).inUn + 0x18);
   *(undefined8 *)&(this->m_probeInfo).m_realAddr.m_address.inUn =
-       *(undefined8 *)&(param_2->m_address).inUn;
+       *(undefined8 *)&(real->m_address).inUn;
   (this->m_probeInfo).m_realAddr.m_address.inUn.m_sockaddrStorage.__ss_align = lVar1;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x18) = uVar3;
-  uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x38);
+  uVar2 = *(undefined8 *)((longlong)&(real->m_address).inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(real->m_address).inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(real->m_address).inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x20);
+       *(undefined8 *)((longlong)&(real->m_address).inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x28) = uVar2;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x38) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x58);
+  uVar2 = *(undefined8 *)((longlong)&(real->m_address).inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(real->m_address).inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(real->m_address).inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x40);
+       *(undefined8 *)((longlong)&(real->m_address).inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x48) = uVar2;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x58) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x78);
+  uVar2 = *(undefined8 *)((longlong)&(real->m_address).inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(real->m_address).inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(real->m_address).inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x60);
+       *(undefined8 *)((longlong)&(real->m_address).inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x68) = uVar2;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x78) = uVar4;
-  uVar5 = (param_2->m_relayRoute).m_relayRoutingID;
-  uVar6 = *(undefined4 *)&(param_2->m_relayRoute).field_0xc;
-  (this->m_probeInfo).m_realAddr.m_relayRoute.m_relayID = (param_2->m_relayRoute).m_relayID;
+  uVar5 = (real->m_relayRoute).m_relayRoutingID;
+  uVar6 = *(undefined4 *)&(real->m_relayRoute).field_0xc;
+  (this->m_probeInfo).m_realAddr.m_relayRoute.m_relayID = (real->m_relayRoute).m_relayID;
   (this->m_probeInfo).m_realAddr.m_relayRoute.m_relayRoutingID = uVar5;
   *(undefined4 *)&(this->m_probeInfo).m_realAddr.m_relayRoute.field_0xc = uVar6;
-  uVar6 = *(undefined4 *)&param_2->field_0x94;
-  (this->m_probeInfo).m_realAddr.m_type = param_2->m_type;
+  uVar6 = *(undefined4 *)&real->field_0x94;
+  (this->m_probeInfo).m_realAddr.m_type = real->m_type;
   *(undefined4 *)&(this->m_probeInfo).m_realAddr.field_0x94 = uVar6;
   return;
 }
@@ -81,7 +81,7 @@ bdQoSTelemetry::setResolved(bdQoSTelemetry *this,bdReference<bdCommonAddr> *para
 
 void __thiscall
 bdQoSTelemetry::setRelayEstablished
-          (bdQoSTelemetry *this,bdReference<bdCommonAddr> *param_1,bdAddr *param_2)
+          (bdQoSTelemetry *this,bdReference<bdCommonAddr> *remote,bdAddr *relay)
 
 {
   long64 lVar1;
@@ -95,46 +95,46 @@ bdQoSTelemetry::setRelayEstablished
   this->m_msToNatTravResolve = 0;
   fVar7 = bdStopwatch::getElapsedTimeInSeconds(&this->m_age);
   this->m_msToRelayEstablished = (uint)(longlong)(fVar7 * 1000.0);
-  bdReference<bdCommonAddr>::operator=(&(this->m_probeInfo).m_addr,param_1);
-  lVar1 = (param_2->m_address).inUn.m_sockaddrStorage.__ss_align;
-  uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x18);
+  bdReference<bdCommonAddr>::operator=(&(this->m_probeInfo).m_addr,remote);
+  lVar1 = (relay->m_address).inUn.m_sockaddrStorage.__ss_align;
+  uVar2 = *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x18);
   *(undefined8 *)&(this->m_probeInfo).m_realAddr.m_address.inUn =
-       *(undefined8 *)&(param_2->m_address).inUn;
+       *(undefined8 *)&(relay->m_address).inUn;
   (this->m_probeInfo).m_realAddr.m_address.inUn.m_sockaddrStorage.__ss_align = lVar1;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x18) = uVar3;
-  uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x38);
+  uVar2 = *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x20);
+       *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x28) = uVar2;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x38) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x58);
+  uVar2 = *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x40);
+       *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x48) = uVar2;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x58) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x78);
+  uVar2 = *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x60);
+       *(undefined8 *)((longlong)&(relay->m_address).inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x68) = uVar2;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&(this->m_probeInfo).m_realAddr.m_address.inUn + 0x78) = uVar4;
-  uVar5 = (param_2->m_relayRoute).m_relayRoutingID;
-  uVar6 = *(undefined4 *)&(param_2->m_relayRoute).field_0xc;
-  (this->m_probeInfo).m_realAddr.m_relayRoute.m_relayID = (param_2->m_relayRoute).m_relayID;
+  uVar5 = (relay->m_relayRoute).m_relayRoutingID;
+  uVar6 = *(undefined4 *)&(relay->m_relayRoute).field_0xc;
+  (this->m_probeInfo).m_realAddr.m_relayRoute.m_relayID = (relay->m_relayRoute).m_relayID;
   (this->m_probeInfo).m_realAddr.m_relayRoute.m_relayRoutingID = uVar5;
   *(undefined4 *)&(this->m_probeInfo).m_realAddr.m_relayRoute.field_0xc = uVar6;
-  uVar6 = *(undefined4 *)&param_2->field_0x94;
-  (this->m_probeInfo).m_realAddr.m_type = param_2->m_type;
+  uVar6 = *(undefined4 *)&relay->field_0x94;
+  (this->m_probeInfo).m_realAddr.m_type = relay->m_type;
   *(undefined4 *)&(this->m_probeInfo).m_realAddr.field_0x94 = uVar6;
   return;
 }
@@ -142,14 +142,14 @@ bdQoSTelemetry::setRelayEstablished
 
 // 143A6CAE0  setResult  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdqostelemetry.cpp:36)
 
-void __thiscall bdQoSTelemetry::setResult(bdQoSTelemetry *this,bdQoSTelemetryResultType param_1)
+void __thiscall bdQoSTelemetry::setResult(bdQoSTelemetry *this,bdQoSTelemetryResultType result)
 
 {
   float fVar1;
   
   fVar1 = bdStopwatch::getElapsedTimeInSeconds(&this->m_age);
   this->m_duration = (uint)(longlong)(fVar1 * 1000.0);
-  this->m_result = (uchar)param_1;
+  this->m_result = (uchar)result;
   return;
 }
 

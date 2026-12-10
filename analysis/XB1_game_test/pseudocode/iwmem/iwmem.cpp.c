@@ -38,32 +38,32 @@ void __cdecl IWMem_Init(void)
 // 140B3B8B0  IWMem_InitCommandLine  (iwmem/iwmem.cpp:156)
 // global s_iwMem 149e9bc00 HighGlobal bool (1)
 
-void __cdecl IWMem_InitCommandLine(char *param_1)
+void __cdecl IWMem_InitCommandLine(char *cmdLine)
 
 {
   XB3ConsoleType XVar1;
   char *pcVar2;
   ulong64 uVar3;
-  uint uVar4;
+  uint numEntries;
   
   if (!s_iwMem.isInited) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\iwmem.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(s_iwMem.isInited)","%s");
   }
-  pcVar2 = I_stristr(param_1,"+iwmemDisable");
+  pcVar2 = I_stristr(cmdLine,"+iwmemDisable");
   if (pcVar2 != (char *)0x0) {
     s_iwMem.hadError = true;
   }
-  pcVar2 = I_stristr(param_1,"+iwmemCallstacks");
+  pcVar2 = I_stristr(cmdLine,"+iwmemCallstacks");
   if ((s_iwMem.traceCallstacks == false) && (pcVar2 != (char *)0x0)) {
     IWMem_CallstackHash_Init();
   }
   s_iwMem.traceCallstacks = pcVar2 != (char *)0x0;
   IWMem_CallstackHash_TrackAllocs();
-  pcVar2 = I_stristr(param_1,"+iwmemUsePix");
+  pcVar2 = I_stristr(cmdLine,"+iwmemUsePix");
   s_iwMem.usingPix = pcVar2 != (char *)0x0;
-  pcVar2 = I_stristr(param_1,"+iwmemMaxTracking");
+  pcVar2 = I_stristr(cmdLine,"+iwmemMaxTracking");
   s_iwMem.maxTracking = pcVar2 != (char *)0x0;
   IWMem_AllocatorManager_ReparentIWMemPools();
   XVar1 = Sys_GetXB3ConsoleType();
@@ -72,18 +72,18 @@ void __cdecl IWMem_InitCommandLine(char *param_1)
     return;
   }
   uVar3 = Mem_Paged_GetDevMemorySize();
-  uVar4 = 0x1b00;
+  numEntries = 0x1b00;
   if (0x1000000 < uVar3) {
-    uVar4 = 0x2b00;
+    numEntries = 0x2b00;
   }
-  IWMem_AllocatorTablePool_ExtendPoolSize(uVar4);
+  IWMem_AllocatorTablePool_ExtendPoolSize(numEntries);
   return;
 }
 
 
 // 140B3A9E0  NOWARN_UNUSED_VARIABLE<void_const_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<void_const_*>(void **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<void_const_*>(void **__formal)
 
 {
   return;
@@ -92,7 +92,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<void_const_*>(void **param_1)
 
 // 140B3A9F0  NOWARN_UNUSED_VARIABLE<IWMemID>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<IWMemID>(IWMemID *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<IWMemID>(IWMemID *__formal)
 
 {
   return;
@@ -101,7 +101,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<IWMemID>(IWMemID *param_1)
 
 // 140B3AA00  NOWARN_UNUSED_VARIABLE<enum_IWMemAllocatorFlag>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<enum_IWMemAllocatorFlag>(IWMemAllocatorFlag *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<enum_IWMemAllocatorFlag>(IWMemAllocatorFlag *__formal)
 
 {
   return;
@@ -110,7 +110,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<enum_IWMemAllocatorFlag>(IWMemAllocatorFlag 
 
 // 140B3AA10  NOWARN_UNUSED_VARIABLE<enum_IWMemAllocatorType>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<enum_IWMemAllocatorType>(IWMemAllocatorType *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<enum_IWMemAllocatorType>(IWMemAllocatorType *__formal)
 
 {
   return;
@@ -120,7 +120,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<enum_IWMemAllocatorType>(IWMemAllocatorType 
 // 140B3AA20  IWMem_Alloc  (iwmem/iwmem.cpp:255)
 // global s_iwMem 149e9bc01 HighGlobal bool (1)
 
-void __cdecl IWMem_Alloc(IWMemID param_1,void *param_2,ulong64 param_3)
+void __cdecl IWMem_Alloc(IWMemID allocatorID,void *ptr,ulong64 size)
 
 {
   bool bVar1;
@@ -128,12 +128,12 @@ void __cdecl IWMem_Alloc(IWMemID param_1,void *param_2,ulong64 param_3)
   
   if (!s_iwMem.hadError) {
     AcquireSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-    this = IWMem_AllocatorManager_GetAllocatorByID(param_1);
+    this = IWMem_AllocatorManager_GetAllocatorByID(allocatorID);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::LockThreadAccess(this);
     }
-    IWMemAllocator::LogAllocation(this,(ulong64)param_2,param_3);
+    IWMemAllocator::LogAllocation(this,(ulong64)ptr,size);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::UnlockThreadAccess(this);
@@ -147,7 +147,7 @@ void __cdecl IWMem_Alloc(IWMemID param_1,void *param_2,ulong64 param_3)
 // 140B3B6B0  IWMem_Free  (iwmem/iwmem.cpp:284)
 // global s_iwMem 149e9bc01 HighGlobal bool (1)
 
-void __cdecl IWMem_Free(IWMemID param_1,void *param_2,ulong64 param_3)
+void __cdecl IWMem_Free(IWMemID allocatorID,void *ptr,ulong64 size)
 
 {
   bool bVar1;
@@ -155,12 +155,12 @@ void __cdecl IWMem_Free(IWMemID param_1,void *param_2,ulong64 param_3)
   
   if (!s_iwMem.hadError) {
     AcquireSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-    this = IWMem_AllocatorManager_GetAllocatorByID(param_1);
+    this = IWMem_AllocatorManager_GetAllocatorByID(allocatorID);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::LockThreadAccess(this);
     }
-    IWMemAllocator::LogFree(this,(ulong64)param_2,param_3);
+    IWMemAllocator::LogFree(this,(ulong64)ptr,size);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::UnlockThreadAccess(this);
@@ -174,7 +174,7 @@ void __cdecl IWMem_Free(IWMemID param_1,void *param_2,ulong64 param_3)
 // 140B3B770  IWMem_FreeRange  (iwmem/iwmem.cpp:313)
 // global s_iwMem 149e9bc01 HighGlobal bool (1)
 
-void __cdecl IWMem_FreeRange(IWMemID param_1,void *param_2,ulong64 param_3)
+void __cdecl IWMem_FreeRange(IWMemID allocatorID,void *ptr,ulong64 size)
 
 {
   bool bVar1;
@@ -182,13 +182,13 @@ void __cdecl IWMem_FreeRange(IWMemID param_1,void *param_2,ulong64 param_3)
   
   if (!s_iwMem.hadError) {
     AcquireSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-    if (param_3 != 0) {
-      this = IWMem_AllocatorManager_GetAllocatorByID(param_1);
+    if (size != 0) {
+      this = IWMem_AllocatorManager_GetAllocatorByID(allocatorID);
       bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
       if (bVar1) {
         IWMemAllocator::LockThreadAccess(this);
       }
-      IWMemAllocator::LogFreeRange(this,(ulong64)param_2,param_3);
+      IWMemAllocator::LogFreeRange(this,(ulong64)ptr,size);
       bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
       if (bVar1) {
         IWMemAllocator::UnlockThreadAccess(this);
@@ -203,7 +203,7 @@ void __cdecl IWMem_FreeRange(IWMemID param_1,void *param_2,ulong64 param_3)
 // 140B3B200  IWMem_Clear  (iwmem/iwmem.cpp:345)
 // global s_iwMem 149e9bc01 HighGlobal bool (1)
 
-void __cdecl IWMem_Clear(IWMemID param_1)
+void __cdecl IWMem_Clear(IWMemID allocatorID)
 
 {
   bool bVar1;
@@ -211,7 +211,7 @@ void __cdecl IWMem_Clear(IWMemID param_1)
   
   if (!s_iwMem.hadError) {
     AcquireSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-    this = IWMem_AllocatorManager_GetAllocatorByID(param_1);
+    this = IWMem_AllocatorManager_GetAllocatorByID(allocatorID);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::LockThreadAccess(this);
@@ -234,18 +234,18 @@ void __cdecl IWMem_Clear(IWMemID param_1)
 
 void __cdecl
 IWMem_Allocator_CreateInternal
-          (uint param_1,char *param_2,IWMemAllocatorType param_3,void *param_4,ulong64 param_5)
+          (uint allocatorIndex,char *name,IWMemAllocatorType type,void *ptr,ulong64 size)
 
 {
   AcquireSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-  if (0x17f < param_1) {
+  if (0x17f < allocatorIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\iwmem.cpp",0x17e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( allocatorIndex ) < (unsigned)( IWMEM_MAX_ALLOCATORS )",
                        "allocatorIndex doesn\'t index IWMEM_MAX_ALLOCATORS\n\t%i not in [0, %i)");
   }
-  IWMem_AllocatorManager_CreateAllocator(param_1,param_2,param_3,param_4,param_5);
+  IWMem_AllocatorManager_CreateAllocator(allocatorIndex,name,type,ptr,size);
                     /* WARNING: Could not recover jumptable at 0x000140b3aca1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   ReleaseSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
@@ -258,16 +258,16 @@ IWMem_Allocator_CreateInternal
 
 void __cdecl
 IWMem_Allocator_CreateFixed
-          (IWMemID *param_1,char *param_2,IWMemAllocatorType param_3,void *param_4,ulong64 param_5)
+          (IWMemID *r_allocatorID,char *name,IWMemAllocatorType type,void *ptr,ulong64 size)
 
 {
-  uint uVar1;
+  uint allocatorIndex;
   
   if (!s_iwMem.hadError) {
-    uVar1 = IWMem_FixedID_Add();
-    IWMem_Allocator_CreateInternal(uVar1,param_2,param_3,param_4,param_5);
-    param_1->index = (ushort)uVar1;
-    *param_1 = (IWMemID)((ulonglong)*param_1 & 0xffff000000000000);
+    allocatorIndex = IWMem_FixedID_Add();
+    IWMem_Allocator_CreateInternal(allocatorIndex,name,type,ptr,size);
+    r_allocatorID->index = (ushort)allocatorIndex;
+    *r_allocatorID = (IWMemID)((ulonglong)*r_allocatorID & 0xffff000000000000);
   }
   return;
 }
@@ -278,14 +278,14 @@ IWMem_Allocator_CreateFixed
 
 void __cdecl
 IWMem_Allocator_CreateDynamic
-          (IWMemID param_1,char *param_2,IWMemAllocatorType param_3,void *param_4,ulong64 param_5)
+          (IWMemID allocatorID,char *name,IWMemAllocatorType type,void *ptr,ulong64 size)
 
 {
-  uint uVar1;
+  uint allocatorIndex;
   
   if (!s_iwMem.hadError) {
-    uVar1 = IWMem_DynamicID_Add((ulonglong)param_1 & 0xffffffffffff);
-    IWMem_Allocator_CreateInternal(uVar1,param_2,param_3,param_4,param_5);
+    allocatorIndex = IWMem_DynamicID_Add((ulonglong)allocatorID & 0xffffffffffff);
+    IWMem_Allocator_CreateInternal(allocatorIndex,name,type,ptr,size);
   }
   return;
 }
@@ -294,7 +294,7 @@ IWMem_Allocator_CreateDynamic
 // 140B3ACE0  IWMem_Allocator_Destroy  (iwmem/iwmem.cpp:447)
 // global s_iwMem 149e9bc01 HighGlobal bool (1)
 
-void __cdecl IWMem_Allocator_Destroy(IWMemID param_1)
+void __cdecl IWMem_Allocator_Destroy(IWMemID allocatorID)
 
 {
   bool bVar1;
@@ -304,7 +304,7 @@ void __cdecl IWMem_Allocator_Destroy(IWMemID param_1)
     return;
   }
   AcquireSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-  this = IWMem_AllocatorManager_GetAllocatorByID(param_1);
+  this = IWMem_AllocatorManager_GetAllocatorByID(allocatorID);
   bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
   if (bVar1) {
     IWMemAllocator::LockThreadAccess(this);
@@ -315,11 +315,11 @@ void __cdecl IWMem_Allocator_Destroy(IWMemID param_1)
     IWMemAllocator::UnlockThreadAccess(this);
   }
   ReleaseSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-  if ((ulonglong)param_1 < 0x1000000000000) {
-    IWMem_DynamicID_Remove((ulonglong)param_1 & 0xffffffffffff);
+  if ((ulonglong)allocatorID < 0x1000000000000) {
+    IWMem_DynamicID_Remove((ulonglong)allocatorID & 0xffffffffffff);
     return;
   }
-  IWMem_FixedID_Remove((uint)param_1.index);
+  IWMem_FixedID_Remove((uint)allocatorID.index);
   return;
 }
 
@@ -327,7 +327,7 @@ void __cdecl IWMem_Allocator_Destroy(IWMemID param_1)
 // 140B3B150  IWMem_Allocator_SetPoolItemSize  (iwmem/iwmem.cpp:485)
 // global s_iwMem 149e9bc01 HighGlobal bool (1)
 
-void __cdecl IWMem_Allocator_SetPoolItemSize(IWMemID param_1,ulong64 param_2)
+void __cdecl IWMem_Allocator_SetPoolItemSize(IWMemID allocatorID,ulong64 itemSize)
 
 {
   bool bVar1;
@@ -335,12 +335,12 @@ void __cdecl IWMem_Allocator_SetPoolItemSize(IWMemID param_1,ulong64 param_2)
   
   if (!s_iwMem.hadError) {
     AcquireSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-    this = IWMem_AllocatorManager_GetAllocatorByID(param_1);
+    this = IWMem_AllocatorManager_GetAllocatorByID(allocatorID);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::LockThreadAccess(this);
     }
-    IWMemAllocator::SetPoolItemSize(this,param_2);
+    IWMemAllocator::SetPoolItemSize(this,itemSize);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::UnlockThreadAccess(this);
@@ -354,7 +354,7 @@ void __cdecl IWMem_Allocator_SetPoolItemSize(IWMemID param_1,ulong64 param_2)
 // 140B3AFF0  IWMem_Allocator_SetFlag  (iwmem/iwmem.cpp:511)
 // global s_iwMem 149e9bc01 HighGlobal bool (1)
 
-void __cdecl IWMem_Allocator_SetFlag(IWMemID param_1,IWMemAllocatorFlag param_2)
+void __cdecl IWMem_Allocator_SetFlag(IWMemID allocatorID,IWMemAllocatorFlag flag)
 
 {
   bool bVar1;
@@ -362,12 +362,12 @@ void __cdecl IWMem_Allocator_SetFlag(IWMemID param_1,IWMemAllocatorFlag param_2)
   
   if (!s_iwMem.hadError) {
     AcquireSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-    this = IWMem_AllocatorManager_GetAllocatorByID(param_1);
+    this = IWMem_AllocatorManager_GetAllocatorByID(allocatorID);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::LockThreadAccess(this);
     }
-    IWMemAllocator::SetFlag(this,param_2);
+    IWMemAllocator::SetFlag(this,flag);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::UnlockThreadAccess(this);
@@ -381,7 +381,7 @@ void __cdecl IWMem_Allocator_SetFlag(IWMemID param_1,IWMemAllocatorFlag param_2)
 // 140B3B0A0  IWMem_Allocator_SetFreeMem  (iwmem/iwmem.cpp:537)
 // global s_iwMem 149e9bc01 HighGlobal bool (1)
 
-void __cdecl IWMem_Allocator_SetFreeMem(IWMemID param_1,ulong64 param_2)
+void __cdecl IWMem_Allocator_SetFreeMem(IWMemID allocatorID,ulong64 freeMem)
 
 {
   bool bVar1;
@@ -389,12 +389,12 @@ void __cdecl IWMem_Allocator_SetFreeMem(IWMemID param_1,ulong64 param_2)
   
   if (!s_iwMem.hadError) {
     AcquireSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-    this = IWMem_AllocatorManager_GetAllocatorByID(param_1);
+    this = IWMem_AllocatorManager_GetAllocatorByID(allocatorID);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::LockThreadAccess(this);
     }
-    IWMemAllocator::SetFreeMem(this,param_2);
+    IWMemAllocator::SetFreeMem(this,freeMem);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::UnlockThreadAccess(this);
@@ -408,7 +408,7 @@ void __cdecl IWMem_Allocator_SetFreeMem(IWMemID param_1,ulong64 param_2)
 // 140B3AF50  IWMem_Allocator_PushLeakDetect  (iwmem/iwmem.cpp:563)
 // global s_iwMem 149e9bc01 HighGlobal bool (1)
 
-void __cdecl IWMem_Allocator_PushLeakDetect(IWMemID param_1)
+void __cdecl IWMem_Allocator_PushLeakDetect(IWMemID allocatorID)
 
 {
   bool bVar1;
@@ -416,7 +416,7 @@ void __cdecl IWMem_Allocator_PushLeakDetect(IWMemID param_1)
   
   if (!s_iwMem.hadError) {
     AcquireSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-    this = IWMem_AllocatorManager_GetAllocatorByID(param_1);
+    this = IWMem_AllocatorManager_GetAllocatorByID(allocatorID);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::LockThreadAccess(this);
@@ -438,7 +438,7 @@ void __cdecl IWMem_Allocator_PushLeakDetect(IWMemID param_1)
 // 140B3AE80  IWMem_Allocator_PopLeakDetect  (iwmem/iwmem.cpp:588)
 // global s_iwMem 149e9bc01 HighGlobal bool (1)
 
-void __cdecl IWMem_Allocator_PopLeakDetect(IWMemID param_1)
+void __cdecl IWMem_Allocator_PopLeakDetect(IWMemID allocatorID)
 
 {
   bool bVar1;
@@ -449,7 +449,7 @@ void __cdecl IWMem_Allocator_PopLeakDetect(IWMemID param_1)
       Callstack_CachedLookup_Push();
     }
     AcquireSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-    this = IWMem_AllocatorManager_GetAllocatorByID(param_1);
+    this = IWMem_AllocatorManager_GetAllocatorByID(allocatorID);
     bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
     if (bVar1) {
       IWMemAllocator::LockThreadAccess(this);
@@ -471,7 +471,7 @@ void __cdecl IWMem_Allocator_PopLeakDetect(IWMemID param_1)
 
 // 140B3ADD0  IWMem_Allocator_GetUsedSize  (iwmem/iwmem.cpp:627)
 
-ulong64 __cdecl IWMem_Allocator_GetUsedSize(IWMemID param_1)
+ulong64 __cdecl IWMem_Allocator_GetUsedSize(IWMemID allocatorID)
 
 {
   bool bVar1;
@@ -479,7 +479,7 @@ ulong64 __cdecl IWMem_Allocator_GetUsedSize(IWMemID param_1)
   ulong64 uVar2;
   
   AcquireSRWLockShared((PSRWLOCK)&s_iwMem.dumpLock);
-  this = IWMem_AllocatorManager_GetAllocatorByID(param_1);
+  this = IWMem_AllocatorManager_GetAllocatorByID(allocatorID);
   bVar1 = IWMemAllocator::TestFlag(this,RequiresLock);
   if (bVar1) {
     IWMemAllocator::LockThreadAccess(this);
@@ -508,7 +508,7 @@ ulong64 __cdecl IWMem_Allocator_GetUsedSize(IWMemID param_1)
 // global s_iwMemProfileTreeGlob 149e9b1b0 HighGlobal IWMemID (8)
 // ptradd PTRSUB 149e9b198 0 1
 
-void __cdecl IWMem_Profile_Push(char *param_1)
+void __cdecl IWMem_Profile_Push(char *name)
 
 {
   undefined8 *puVar1;
@@ -540,7 +540,7 @@ void __cdecl IWMem_Profile_Push(char *param_1)
     this_01 = *(IWMemProfileNode **)(lVar5 + (ulonglong)(iVar3 - 1) * 8 + 0x120);
   }
   AcquireSRWLockExclusive((PSRWLOCK)&s_iwMemProfileTreeGlob.lock);
-  pIVar4 = IWMemProfileNode::FindChild(this_01,param_1);
+  pIVar4 = IWMemProfileNode::FindChild(this_01,name);
   this = s_iwMemProfileTreeGlob.nodePool.mp_poolFreeList;
   if (pIVar4 == (IWMemProfileNode *)0x0) {
     if (s_iwMemProfileTreeGlob.nodePool.mp_poolFreeList == (FreeItem *)0x0) {
@@ -552,7 +552,7 @@ void __cdecl IWMem_Profile_Push(char *param_1)
          ((s_iwMemProfileTreeGlob.nodePool.mp_poolFreeList)->field0_0x0).next;
     this_00 = IWMem_AllocatorManager_GetAllocatorByID(s_iwMemProfileTreeGlob.nodePool.m_poolID);
     IWMemAllocator::LogAllocation(this_00,(ulong64)this,0x28);
-    IWMemProfileNode::Init((IWMemProfileNode *)this,param_1);
+    IWMemProfileNode::Init((IWMemProfileNode *)this,name);
     if ((this->field0_0x0).next != (FreeItem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\intrusive_tree.h",0x21,
@@ -782,8 +782,8 @@ void __cdecl IWMem_DumpMem_f(void)
 {
   int iVar1;
   uint uVar2;
+  char *s0;
   char *pcVar3;
-  char *pcVar4;
   undefined1 auStackY_188 [32];
   ulonglong local_138 [2];
   char local_128 [272];
@@ -804,11 +804,11 @@ void __cdecl IWMem_DumpMem_f(void)
               );
   }
   else {
-    pcVar3 = Cmd_Argv(1);
+    s0 = Cmd_Argv(1);
     iVar1 = Cmd_Argc();
     if (2 < iVar1) {
-      pcVar4 = Cmd_Argv(2);
-      iVar1 = I_stricmp(pcVar4,"tofile");
+      pcVar3 = Cmd_Argv(2);
+      iVar1 = I_stricmp(pcVar3,"tofile");
       if (iVar1 == 0) {
         iVar1 = Cmd_Argc();
         if (iVar1 < 4) {
@@ -818,8 +818,8 @@ void __cdecl IWMem_DumpMem_f(void)
           Com_sprintf(local_128,0x104,"mem_%02d_%02d_%02d_%02d%02d%02d.txt");
         }
         else {
-          pcVar4 = Cmd_Argv(3);
-          Core_strcpy(local_128,0x104,pcVar4);
+          pcVar3 = Cmd_Argv(3);
+          Core_strcpy(local_128,0x104,pcVar3);
         }
         if (s_iwMem.fileHandle.handle.handle != -1) {
                     /* WARNING: Subroutine does not return */
@@ -828,30 +828,30 @@ void __cdecl IWMem_DumpMem_f(void)
         }
         s_iwMem.fileHandle = FS_FOpenTextFileWrite(local_128);
         s_iwMem.fileBufferPos = 0;
-        pcVar4 = "iwmem: Unable to open file to write: %s ...\n";
+        pcVar3 = "iwmem: Unable to open file to write: %s ...\n";
         if (s_iwMem.fileHandle.handle.handle != -1) {
-          pcVar4 = "iwmem: Writing log to: %s ...\n";
+          pcVar3 = "iwmem: Writing log to: %s ...\n";
         }
-        Com_Printf(0x10,pcVar4);
+        Com_Printf(0x10,pcVar3);
       }
     }
     AcquireSRWLockExclusive((PSRWLOCK)&s_iwMem.dumpLock);
-    iVar1 = I_stricmp(pcVar3,"summary");
+    iVar1 = I_stricmp(s0,"summary");
     if (iVar1 == 0) {
       IWMem_Dump_Summary_All();
     }
     else {
-      iVar1 = I_stricmp(pcVar3,"profile");
+      iVar1 = I_stricmp(s0,"profile");
       if (iVar1 == 0) {
         IWMem_Dump_ProfileTree_All();
       }
       else {
-        iVar1 = I_stricmp(pcVar3,"detail");
+        iVar1 = I_stricmp(s0,"detail");
         if (iVar1 == 0) {
           IWMem_Dump_Detail_All();
         }
         else {
-          iVar1 = I_stricmp(pcVar3,"hierarchy");
+          iVar1 = I_stricmp(s0,"hierarchy");
           if (iVar1 == 0) {
             IWMem_Dump_Hierarchy_All();
           }
@@ -883,17 +883,17 @@ void __cdecl IWMem_DumpMem_f(void)
 
 // 140B3B2B0  IWMem_DumpAllocatorProfile  (iwmem/iwmem.cpp:967)
 
-void __cdecl IWMem_DumpAllocatorProfile(IWMemID param_1)
+void __cdecl IWMem_DumpAllocatorProfile(IWMemID allocatorID)
 
 {
-  IWMemAllocator *pIVar1;
+  IWMemAllocator *p_allocator;
   
-  pIVar1 = IWMem_AllocatorManager_GetAllocatorByID(param_1);
-  if (pIVar1->m_type < PageReserve) {
+  p_allocator = IWMem_AllocatorManager_GetAllocatorByID(allocatorID);
+  if (p_allocator->m_type < PageReserve) {
     XB3XMemAlloc_UpdateIWMemAllocations();
   }
   AcquireSRWLockExclusive((PSRWLOCK)&s_iwMem.dumpLock);
-  IWMem_Dump_ProfileTree_Allocator(pIVar1);
+  IWMem_Dump_ProfileTree_Allocator(p_allocator);
                     /* WARNING: Could not recover jumptable at 0x000140b3b2ed. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   ReleaseSRWLockExclusive((PSRWLOCK)&s_iwMem.dumpLock);
@@ -908,7 +908,7 @@ void __cdecl IWMem_DumpAllocatorProfile(IWMemID param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl IWMem_Printf(char *param_1)
+void __cdecl IWMem_Printf(char *fmt)
 
 {
   int iVar1;
@@ -918,7 +918,7 @@ void __cdecl IWMem_Printf(char *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_448;
-  iVar1 = Com_vsprintf(local_428,0x400,param_1,local_res10);
+  iVar1 = Com_vsprintf(local_428,0x400,fmt,local_res10);
   if (s_iwMem.fileHandle.handle.handle == -1) {
     Com_Printf(0x10,"%s");
   }

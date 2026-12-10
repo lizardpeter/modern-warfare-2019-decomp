@@ -6,17 +6,17 @@
 
 EnumIndexedArray<CL_KeyBindings_LoadResultData,CL_KeyBindSlot> (*) [255] __thiscall
 EnumIndexedArray<EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>_[255],enum_InputContext>
-::operator[](void *this,InputContext param_1)
+::operator[](void *this,InputContext e)
 
 {
-  if (COMMON_BR < param_1) {
+  if (COMMON_BR < e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\enum_indexed_array.h",0xd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( COUNT )",
                        "index doesn\'t index COUNT\n\t%i not in [0, %i)");
   }
   return (EnumIndexedArray<CL_KeyBindings_LoadResultData,CL_KeyBindSlot> (*) [255])
-         ((ulonglong)param_1 * 0x3fc + (longlong)this);
+         ((ulonglong)e * 0x3fc + (longlong)this);
 }
 
 
@@ -26,16 +26,16 @@ EnumIndexedArray<EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindS
 
 CL_KeyBindings_LoadResultData * __thiscall
 EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>::operator[]
-          (void *this,CL_KeyBindSlot param_1)
+          (void *this,CL_KeyBindSlot e)
 
 {
-  if (SECONDARY < param_1) {
+  if (SECONDARY < e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\enum_indexed_array.h",0xd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( COUNT )",
                        "index doesn\'t index COUNT\n\t%i not in [0, %i)");
   }
-  return (CL_KeyBindings_LoadResultData *)((longlong)this + (ulonglong)param_1 * 2);
+  return (CL_KeyBindings_LoadResultData *)((longlong)this + (ulonglong)e * 2);
 }
 
 
@@ -46,16 +46,16 @@ EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>::operator[]
 
 SlotData * __thiscall
 EnumIndexedArray<CL_KeyBindings::SlotData,enum_CL_KeyBindSlot>::operator[]
-          (void *this,CL_KeyBindSlot param_1)
+          (void *this,CL_KeyBindSlot e)
 
 {
-  if (SECONDARY < param_1) {
+  if (SECONDARY < e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\enum_indexed_array.h",0xd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( COUNT )",
                        "index doesn\'t index COUNT\n\t%i not in [0, %i)");
   }
-  return (SlotData *)((ulonglong)param_1 + (longlong)this);
+  return (SlotData *)((ulonglong)e + (longlong)this);
 }
 
 
@@ -68,8 +68,8 @@ EnumIndexedArray<CL_KeyBindings::SlotData,enum_CL_KeyBindSlot>::operator[]
 
 void __thiscall
 CL_KeyBindings::SetKey
-          (CL_KeyBindings *this,InputContext param_1,Bind param_2,CL_KeyBindSlot param_3,
-          keyNum_t param_4,CL_KeyBind *param_5)
+          (CL_KeyBindings *this,InputContext inputContext,Bind action,CL_KeyBindSlot slot,
+          keyNum_t key,CL_KeyBind *unbound)
 
 {
   ActionData *this_00;
@@ -78,57 +78,56 @@ CL_KeyBindings::SetKey
   InputMethod IVar3;
   SlotData *pSVar4;
   
-  if (COMMON_BR < param_1) {
+  if (COMMON_BR < inputContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\enum_indexed_array.h",0xd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( COUNT )",
                        "index doesn\'t index COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == BIND_VOID) {
+  if (action == BIND_VOID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keybindings.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"(action != BIND_VOID)","%s");
   }
-  if (param_2 == BIND_COUNT) {
+  if (action == BIND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keybindings.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"(unsigned)( action ) < (unsigned)( BIND_COUNT )",
                        "action doesn\'t index BIND_COUNT\n\t%i not in [0, %i)");
   }
-  this_00 = (this->m_contextData).data[param_1].actionData + param_2;
-  pSVar4 = EnumIndexedArray<CL_KeyBindings::SlotData,enum_CL_KeyBindSlot>::operator[]
-                     (this_00,param_3);
+  this_00 = (this->m_contextData).data[inputContext].actionData + action;
+  pSVar4 = EnumIndexedArray<CL_KeyBindings::SlotData,enum_CL_KeyBindSlot>::operator[](this_00,slot);
   kVar2 = pSVar4->key;
-  pSVar4->key = param_4;
+  pSVar4->key = key;
   if ((kVar2 != K_NONE) && (kVar2 != K_INHERIT)) {
-    pCVar1 = (this->m_contextData).data[param_1].keyBinds + kVar2;
+    pCVar1 = (this->m_contextData).data[inputContext].keyBinds + kVar2;
     pCVar1->action = BIND_VOID;
     pCVar1->slot = COUNT;
   }
-  if (param_4 == K_INHERIT) {
+  if (key == K_INHERIT) {
     IVar3 = KeyCodes_GetInputMethod(K_INHERIT);
     this_00->inherit = this_00->inherit | IVar3;
   }
   else {
-    if (param_4 != K_NONE) {
-      if (K_APAD2_RIGHT < param_4) {
+    if (key != K_NONE) {
+      if (K_APAD2_RIGHT < key) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keybindings.cpp",0x2a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( key ) < (unsigned)( K_LAST_KEY )",
                            "key doesn\'t index K_LAST_KEY\n\t%i not in [0, %i)");
       }
-      pCVar1 = (this->m_contextData).data[param_1].keyBinds + param_4;
-      *param_5 = *pCVar1;
-      pCVar1->action = param_2;
-      pCVar1->slot = param_3;
-      if (param_5->action != BIND_VOID) {
+      pCVar1 = (this->m_contextData).data[inputContext].keyBinds + key;
+      *unbound = *pCVar1;
+      pCVar1->action = action;
+      pCVar1->slot = slot;
+      if (unbound->action != BIND_VOID) {
         pSVar4 = EnumIndexedArray<CL_KeyBindings::SlotData,enum_CL_KeyBindSlot>::operator[]
-                           ((this->m_contextData).data[param_1].actionData + param_5->action,
-                            param_5->slot);
+                           ((this->m_contextData).data[inputContext].actionData + unbound->action,
+                            unbound->slot);
         pSVar4->key = K_NONE;
       }
     }
-    IVar3 = KeyCodes_GetInputMethod(param_4);
+    IVar3 = KeyCodes_GetInputMethod(key);
     this_00->inherit = this_00->inherit & ~IVar3;
   }
   return;
@@ -144,8 +143,8 @@ CL_KeyBindings::SetKey
 
 CL_KeyBindSlot __thiscall
 CL_KeyBindings::SetAction
-          (CL_KeyBindings *this,InputContext param_1,keyNum_t param_2,Bind param_3,
-          CL_KeyBind *param_4)
+          (CL_KeyBindings *this,InputContext inputContext,keyNum_t key,Bind action,
+          CL_KeyBind *unbound)
 
 {
   ActionData *this_00;
@@ -156,54 +155,54 @@ CL_KeyBindings::SetAction
   SlotData *pSVar4;
   CL_KeyBindSlot *pCVar5;
   
-  bVar2 = KeyCodes_IsGamepadKey(param_2);
-  if (COMMON_BR < param_1) {
+  bVar2 = KeyCodes_IsGamepadKey(key);
+  if (COMMON_BR < inputContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\enum_indexed_array.h",0xd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( COUNT )",
                        "index doesn\'t index COUNT\n\t%i not in [0, %i)");
   }
-  this_00 = (this->m_contextData).data[param_1].actionData + param_3;
-  if ((param_2 == K_NONE) || (param_2 == K_INHERIT)) {
+  this_00 = (this->m_contextData).data[inputContext].actionData + action;
+  if ((key == K_NONE) || (key == K_INHERIT)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keybindings.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"(key != K_NONE && key != K_INHERIT)","%s");
   }
-  if (K_APAD2_RIGHT < param_2) {
+  if (K_APAD2_RIGHT < key) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keybindings.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"(unsigned)( key ) < (unsigned)( K_LAST_KEY )",
                        "key doesn\'t index K_LAST_KEY\n\t%i not in [0, %i)");
   }
-  if ((this->m_contextData).data[param_1].keyBinds[param_2].action == param_3) {
-    param_4->action = BIND_VOID;
-    param_4->slot = COUNT;
+  if ((this->m_contextData).data[inputContext].keyBinds[key].action == action) {
+    unbound->action = BIND_VOID;
+    unbound->slot = COUNT;
   }
   else {
-    *param_4 = (this->m_contextData).data[param_1].keyBinds[param_2];
-    (this->m_contextData).data[param_1].keyBinds[param_2].action = param_3;
-    if (param_3 == BIND_VOID) {
-      (this->m_contextData).data[param_1].keyBinds[param_2].slot = COUNT;
+    *unbound = (this->m_contextData).data[inputContext].keyBinds[key];
+    (this->m_contextData).data[inputContext].keyBinds[key].action = action;
+    if (action == BIND_VOID) {
+      (this->m_contextData).data[inputContext].keyBinds[key].slot = COUNT;
     }
-    else if (((this->m_contextData).data[param_1].keyBinds[param_2].slot == COUNT) && (!bVar2)) {
+    else if (((this->m_contextData).data[inputContext].keyBinds[key].slot == COUNT) && (!bVar2)) {
       pCVar5 = SLOTS;
       do {
         CVar1 = *pCVar5;
         pSVar4 = EnumIndexedArray<CL_KeyBindings::SlotData,enum_CL_KeyBindSlot>::operator[]
                            (this_00,CVar1);
         if ((pSVar4->key == K_NONE) || (pSVar4->key == K_INHERIT)) {
-          (this->m_contextData).data[param_1].keyBinds[param_2].slot = CVar1;
+          (this->m_contextData).data[inputContext].keyBinds[key].slot = CVar1;
           break;
         }
         pCVar5 = pCVar5 + 1;
       } while (pCVar5 != &DAT_143d06be2);
     }
-    IVar3 = KeyCodes_GetInputMethod(param_2);
-    if (param_4->action != BIND_VOID) {
-      this_01 = (this->m_contextData).data[param_1].actionData + param_4->action;
-      if (param_4->slot != COUNT) {
+    IVar3 = KeyCodes_GetInputMethod(key);
+    if (unbound->action != BIND_VOID) {
+      this_01 = (this->m_contextData).data[inputContext].actionData + unbound->action;
+      if (unbound->slot != COUNT) {
         pSVar4 = EnumIndexedArray<CL_KeyBindings::SlotData,enum_CL_KeyBindSlot>::operator[]
-                           (this_01,param_4->slot);
+                           (this_01,unbound->slot);
         pSVar4->key = K_NONE;
       }
       if ((~this_01->inherit & IVar3) != IVar3) {
@@ -213,23 +212,23 @@ CL_KeyBindings::SetAction
                            "(( ~r_unboundActionData.inherit & inputMethod ) == inputMethod)","%s");
       }
     }
-    if (param_3 != BIND_VOID) {
-      CVar1 = (this->m_contextData).data[param_1].keyBinds[param_2].slot;
+    if (action != BIND_VOID) {
+      CVar1 = (this->m_contextData).data[inputContext].keyBinds[key].slot;
       if (CVar1 != COUNT) {
         pSVar4 = EnumIndexedArray<CL_KeyBindings::SlotData,enum_CL_KeyBindSlot>::operator[]
                            (this_00,CVar1);
-        pSVar4->key = param_2;
+        pSVar4->key = key;
       }
       this_00->inherit = this_00->inherit & ~IVar3;
     }
   }
-  return (this->m_contextData).data[param_1].keyBinds[param_2].slot;
+  return (this->m_contextData).data[inputContext].keyBinds[key].slot;
 }
 
 
 // 140439B40  UNUSED_VAR<char_const_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<char_const_*>(char **param_1)
+void __cdecl UNUSED_VAR<char_const_*>(char **__formal)
 
 {
   return;
@@ -246,33 +245,33 @@ void __cdecl UNUSED_VAR<char_const_*>(char **param_1)
 
 keyNum_t __thiscall
 CL_KeyBindings::GetKey
-          (CL_KeyBindings *this,InputContext param_1,Bind param_2,CL_KeyBindSlot param_3)
+          (CL_KeyBindings *this,InputContext inputContext,Bind action,CL_KeyBindSlot slot)
 
 {
-  if (param_2 == BIND_VOID) {
+  if (action == BIND_VOID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keybindings.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"(action != BIND_VOID)","%s");
   }
-  if (param_2 == BIND_COUNT) {
+  if (action == BIND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keybindings.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(unsigned)( action ) < (unsigned)( BIND_COUNT )",
                        "action doesn\'t index BIND_COUNT\n\t%i not in [0, %i)");
   }
-  if (COMMON_BR < param_1) {
+  if (COMMON_BR < inputContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\enum_indexed_array.h",0x14,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( COUNT )",
                        "index doesn\'t index COUNT\n\t%i not in [0, %i)");
   }
-  if (SECONDARY < param_3) {
+  if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\enum_indexed_array.h",0x14,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( COUNT )",
                        "index doesn\'t index COUNT\n\t%i not in [0, %i)");
   }
-  return (this->m_contextData).data[param_1].actionData[param_2].slotData.data[param_3].key;
+  return (this->m_contextData).data[inputContext].actionData[action].slotData.data[slot].key;
 }
 
 
@@ -284,27 +283,29 @@ CL_KeyBindings::GetKey
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
 bool __thiscall
-CL_KeyBindings::IsLinked(CL_KeyBindings *this,InputContext param_1,Bind param_2,InputMethod param_3)
+CL_KeyBindings::IsLinked
+          (CL_KeyBindings *this,InputContext inputContext,Bind action,InputMethod inputMethod)
 
 {
-  if (param_2 == BIND_VOID) {
+  if (action == BIND_VOID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keybindings.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(action != BIND_VOID)","%s");
   }
-  if (param_2 == BIND_COUNT) {
+  if (action == BIND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keybindings.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( action ) < (unsigned)( BIND_COUNT )",
                        "action doesn\'t index BIND_COUNT\n\t%i not in [0, %i)");
   }
-  if (COMMON_BR < param_1) {
+  if (COMMON_BR < inputContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\enum_indexed_array.h",0x14,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( COUNT )",
                        "index doesn\'t index COUNT\n\t%i not in [0, %i)");
   }
-  return ((this->m_contextData).data[param_1].actionData[param_2].inherit & param_3) != NONE;
+  return ((this->m_contextData).data[inputContext].actionData[action].inherit & inputMethod) != NONE
+  ;
 }
 
 
@@ -316,7 +317,7 @@ CL_KeyBindings::IsLinked(CL_KeyBindings *this,InputContext param_1,Bind param_2,
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
 CL_KeyBind __thiscall
-CL_KeyBindings::GetKeyBind(CL_KeyBindings *this,InputContext param_1,keyNum_t param_2)
+CL_KeyBindings::GetKeyBind(CL_KeyBindings *this,InputContext inputContext,keyNum_t key)
 
 {
   undefined7 in_register_00000011;
@@ -333,15 +334,15 @@ CL_KeyBindings::GetKeyBind(CL_KeyBindings *this,InputContext param_1,keyNum_t pa
                        ASSERT_TYPE_ASSERT,"(unsigned)( key ) < (unsigned)( K_LAST_KEY )",
                        "key doesn\'t index K_LAST_KEY\n\t%i not in [0, %i)");
   }
-  if (K_BUTTON_START < param_2) {
+  if (K_BUTTON_START < key) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\enum_indexed_array.h",0x14,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( COUNT )",
                        "index doesn\'t index COUNT\n\t%i not in [0, %i)");
   }
-  *(CL_KeyBind *)CONCAT71(in_register_00000011,param_1) =
-       (this->m_contextData).data[param_2].keyBinds[in_R9B];
-  return SUB82((CL_KeyBind *)CONCAT71(in_register_00000011,param_1),0);
+  *(CL_KeyBind *)CONCAT71(in_register_00000011,inputContext) =
+       (this->m_contextData).data[key].keyBinds[in_R9B];
+  return SUB82((CL_KeyBind *)CONCAT71(in_register_00000011,inputContext),0);
 }
 
 
@@ -382,17 +383,17 @@ CL_Keybindings_Save_CleanupObject::~CL_Keybindings_Save_CleanupObject
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-void __cdecl CL_KeyBindings_Save(int param_1,CL_KeyBindings *param_2,char *param_3)
+void __cdecl CL_KeyBindings_Save(int controllerIndex,CL_KeyBindings *keyBindings,char *fileName)
 
 {
-  CL_KeyBindSlot CVar1;
-  keyNum_t kVar2;
-  MemCardFileHandle MVar3;
-  int iVar4;
-  int iVar5;
-  longlong lVar6;
-  CL_KeyBindSlot *pCVar7;
-  int iVar8;
+  CL_KeyBindSlot slot;
+  keyNum_t kVar1;
+  MemCardFileHandle file;
+  int iVar2;
+  int iVar3;
+  longlong lVar4;
+  CL_KeyBindSlot *pCVar5;
+  int iVar6;
   undefined1 auStack_98 [32];
   short local_78 [2];
   InputContext local_74;
@@ -409,64 +410,64 @@ void __cdecl CL_KeyBindings_Save(int param_1,CL_KeyBindings *param_2,char *param
   
   local_70 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_98;
-  MVar3 = MemCard_OpenFile(param_3,MEMCARD_WRITE,MEMCARD_SIZEHINT_SMALL,param_1);
-  if (MVar3.handle == 0) {
+  file = MemCard_OpenFile(fileName,MEMCARD_WRITE,MEMCARD_SIZEHINT_SMALL,controllerIndex);
+  if (file.handle == 0) {
     Com_PrintError(10,"Key bindings file \"%s\" could not be opened for writing.\n");
   }
   else {
     local_50 = 0x424b4443;
     local_4c = 3;
-    local_68 = MVar3.handle;
-    local_60 = param_1;
-    local_58 = param_3;
-    MemCard_WriteFile(MVar3,&local_50,5);
-    iVar8 = 0;
+    local_68 = file.handle;
+    local_60 = controllerIndex;
+    local_58 = fileName;
+    MemCard_WriteFile(file,&local_50,5);
+    iVar6 = 0;
     local_78[0] = 0;
-    iVar4 = 0;
+    iVar2 = 0;
     do {
-      iVar5 = 1;
+      iVar3 = 1;
       do {
-        pCVar7 = SLOTS;
+        pCVar5 = SLOTS;
         do {
-          kVar2 = CL_KeyBindings::GetKey(param_2,(InputContext)iVar4,(Bind)iVar5,*pCVar7);
-          if (kVar2 != K_INHERIT) {
+          kVar1 = CL_KeyBindings::GetKey(keyBindings,(InputContext)iVar2,(Bind)iVar3,*pCVar5);
+          if (kVar1 != K_INHERIT) {
             if (local_78[0] == -1) {
               Com_PrintError(10,"Too many bindings for key bindings file \"%s\".\n");
               goto LAB_14043a309;
             }
             local_78[0] = local_78[0] + 1;
           }
-          pCVar7 = pCVar7 + 1;
-        } while (pCVar7 != &DAT_143d06be2);
-        iVar5 = iVar5 + 1;
-      } while (iVar5 < 0xff);
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < 0xf);
-    MemCard_WriteFile(MVar3,local_78,2);
+          pCVar5 = pCVar5 + 1;
+        } while (pCVar5 != &DAT_143d06be2);
+        iVar3 = iVar3 + 1;
+      } while (iVar3 < 0xff);
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < 0xf);
+    MemCard_WriteFile(file,local_78,2);
     do {
-      iVar4 = 1;
+      iVar2 = 1;
       do {
-        pCVar7 = SLOTS;
-        lVar6 = 2;
+        pCVar5 = SLOTS;
+        lVar4 = 2;
         do {
-          CVar1 = *pCVar7;
-          kVar2 = CL_KeyBindings::GetKey(param_2,(InputContext)iVar8,(Bind)iVar4,CVar1);
-          if (kVar2 != K_INHERIT) {
-            local_74 = (InputContext)iVar8;
-            local_73 = (Bind)iVar4;
-            local_72 = CVar1;
-            local_71 = kVar2;
-            MemCard_WriteFile(MVar3,&local_74,4);
+          slot = *pCVar5;
+          kVar1 = CL_KeyBindings::GetKey(keyBindings,(InputContext)iVar6,(Bind)iVar2,slot);
+          if (kVar1 != K_INHERIT) {
+            local_74 = (InputContext)iVar6;
+            local_73 = (Bind)iVar2;
+            local_72 = slot;
+            local_71 = kVar1;
+            MemCard_WriteFile(file,&local_74,4);
           }
-          pCVar7 = pCVar7 + 1;
-          lVar6 = lVar6 + -1;
-        } while (lVar6 != 0);
-        iVar4 = iVar4 + 1;
-      } while (iVar4 < 0xff);
-      iVar8 = iVar8 + 1;
-    } while (iVar8 < 0xf);
+          pCVar5 = pCVar5 + 1;
+          lVar4 = lVar4 + -1;
+        } while (lVar4 != 0);
+        iVar2 = iVar2 + 1;
+      } while (iVar2 < 0xff);
+      iVar6 = iVar6 + 1;
+    } while (iVar6 < 0xf);
 LAB_14043a309:
-    MemCard_CloseFile(MVar3,true);
+    MemCard_CloseFile(file,true);
   }
   return;
 }
@@ -482,26 +483,26 @@ LAB_14043a309:
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
 bool __cdecl
-CL_KeyBindings_Load(int param_1,CL_KeyBindings *param_2,char *param_3,
+CL_KeyBindings_Load(int controllerIndex,CL_KeyBindings *keyBindings,char *fileName,
                    EnumIndexedArray<EnumIndexedArray<CL_KeyBindings_LoadResultData,CL_KeyBindSlot>_[255],InputContext>
-                   *param_4)
+                   *outLoadResult)
 
 {
   Bind BVar1;
   uchar auVar2 [4];
-  uchar uVar3;
-  uchar auVar4 [4];
-  CL_KeyBind CVar5;
-  MemCardFileHandle MVar6;
-  CL_KeyBindSlot *pCVar7;
-  EnumIndexedArray<CL_KeyBindings_LoadResultData,CL_KeyBindSlot> (*paEVar8) [255];
-  CL_KeyBindings_LoadResultData *pCVar9;
-  keyNum_t kVar10;
-  char *pcVar11;
-  bool bVar12;
-  Bind BVar13;
-  InputContext IVar14;
-  int iVar15;
+  uchar slot;
+  uchar auVar3 [4];
+  CL_KeyBind CVar4;
+  MemCardFileHandle file;
+  CL_KeyBindSlot *pCVar5;
+  EnumIndexedArray<CL_KeyBindings_LoadResultData,CL_KeyBindSlot> (*paEVar6) [255];
+  CL_KeyBindings_LoadResultData *pCVar7;
+  keyNum_t key;
+  char *fmt;
+  bool bVar8;
+  Bind BVar9;
+  InputContext IVar10;
+  int iVar11;
   undefined1 auStackY_f8 [32];
   CL_KeyBind local_c8 [4];
   char *local_c0;
@@ -521,12 +522,12 @@ CL_KeyBindings_Load(int param_1,CL_KeyBindings *param_2,char *param_3,
   
   local_80 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_c0 = param_3;
-  local_a0 = param_4;
-  local_88 = param_2;
-  MVar6 = MemCard_OpenFile(param_3,MEMCARD_READ,MEMCARD_SIZEHINT_SMALL,param_1);
-  local_b8 = MVar6;
-  if (MVar6.handle == 0) {
+  local_c0 = fileName;
+  local_a0 = outLoadResult;
+  local_88 = keyBindings;
+  file = MemCard_OpenFile(fileName,MEMCARD_READ,MEMCARD_SIZEHINT_SMALL,controllerIndex);
+  local_b8 = file;
+  if (file.handle == 0) {
     Com_PrintError(10,"Key bindings file \"%s\" could not be opened for reading.\n");
     return false;
   }
@@ -537,67 +538,67 @@ CL_KeyBindings_Load(int param_1,CL_KeyBindings *param_2,char *param_3,
   local_78 = &local_b0;
   local_70 = &local_c0;
   local_68 = &local_b8;
-  MemCard_ReadFile(MVar6,local_60,5,&local_98);
+  MemCard_ReadFile(file,local_60,5,&local_98);
   if (local_98.isError == false) {
     if (local_60 == (uchar  [4])0x424b4443) {
       if (local_5c == 1) {
-        MemCard_ReadFile(MVar6,local_c8,1,&local_98);
+        MemCard_ReadFile(file,local_c8,1,&local_98);
         if (local_98.isError == false) {
-          CVar5 = (CL_KeyBind)((ushort)local_c8[0] & 0xff);
+          CVar4 = (CL_KeyBind)((ushort)local_c8[0] & 0xff);
 LAB_140439f0b:
           if (local_5c != 0) {
-            iVar15 = 0;
-            if (CVar5 != (CL_KeyBind)0x0) {
+            iVar11 = 0;
+            if (CVar4 != (CL_KeyBind)0x0) {
               do {
                 MemCard_ReadFile(local_b8,local_60,4,&local_b0);
                 auVar2 = local_60;
                 if (local_b0.isError != false) goto LAB_140439e58;
-                kVar10 = local_60[3];
+                key = local_60[3];
                 if (local_60[3] == K_POUND) {
-                  kVar10 = K_BACKSLASH;
+                  key = K_BACKSLASH;
                 }
-                local_60[3] = kVar10;
-                auVar4 = local_60;
+                local_60[3] = key;
+                auVar3 = local_60;
                 local_60[0] = auVar2[0];
                 if ((local_60[0] < COUNT) &&
                    (local_60[1] = auVar2[1], (byte)(local_60[1] - BIND_ATTACK1) < 0xfe)) {
-                  pCVar7 = SLOTS;
+                  pCVar5 = SLOTS;
                   local_60[2] = auVar2[2];
-                  uVar3 = local_60[2];
+                  slot = local_60[2];
                   do {
-                    if (*pCVar7 == local_60[2]) {
-                      if ((pCVar7 == &DAT_143d06be2) || (K_APAD2_RIGHT < kVar10)) break;
+                    if (*pCVar5 == local_60[2]) {
+                      if ((pCVar5 == &DAT_143d06be2) || (K_APAD2_RIGHT < key)) break;
                       if (local_60[1] == BIND_VEHCAMRECENTEROBSOLETE1) {
-                        IVar14 = VEHICLE_GROUND;
-                        BVar13 = BIND_MELEE_ZOOM1;
+                        IVar10 = VEHICLE_GROUND;
+                        BVar9 = BIND_MELEE_ZOOM1;
                       }
                       else {
-                        BVar13 = local_60[1];
+                        BVar9 = local_60[1];
                         if (((local_60[1] + BIND_CHATMODELASTUSED & 0xfc) == 0) &&
                            (local_60[1] != BIND_INVENTORY_USE)) {
-                          IVar14 = COMMON_MP;
+                          IVar10 = COMMON_MP;
                         }
                         else {
-                          IVar14 = local_60[0];
+                          IVar10 = local_60[0];
                           if (local_60[1] == BIND_MARK_CALLOUT) {
-                            BVar13 = BIND_PING1;
+                            BVar9 = BIND_PING1;
                           }
                           else if ((local_60[1] == BIND_WEAPON_INSPECT) && (local_5c < 3)) break;
                         }
                       }
                       local_c8[0].action = BIND_VOID;
                       local_c8[0].slot = COUNT;
-                      local_60 = auVar4;
-                      CL_KeyBindings::SetKey(param_2,IVar14,BVar13,uVar3,kVar10,local_c8);
+                      local_60 = auVar3;
+                      CL_KeyBindings::SetKey(keyBindings,IVar10,BVar9,slot,key,local_c8);
                       BVar1 = local_c8[0].action;
                       if (local_c8[0].action != BIND_VOID) {
-                        paEVar8 = EnumIndexedArray<EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>_[255],enum_InputContext>
-                                  ::operator[](local_a0,IVar14);
-                        pCVar9 = EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>
-                                 ::operator[](*paEVar8 + BVar1,local_c8[0].slot);
-                        pCVar9->unbound = true;
-                        if (pCVar9->bound != false) {
-                          Com_Keys_GetCommandForBinding((uint)BVar13);
+                        paEVar6 = EnumIndexedArray<EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>_[255],enum_InputContext>
+                                  ::operator[](local_a0,IVar10);
+                        pCVar7 = EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>
+                                 ::operator[](*paEVar6 + BVar1,local_c8[0].slot);
+                        pCVar7->unbound = true;
+                        if (pCVar7->bound != false) {
+                          Com_Keys_GetCommandForBinding((uint)BVar9);
                           Com_Keys_GetCommandForBinding((uint)BVar1);
                           Com_PrintError(10,
                                          "Corrupted key bindings file \"%s\". Conflict between \"%s\" and \"%s\".\n"
@@ -605,52 +606,52 @@ LAB_140439f0b:
                           goto LAB_140439e58;
                         }
                       }
-                      paEVar8 = EnumIndexedArray<EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>_[255],enum_InputContext>
-                                ::operator[](local_a0,IVar14);
-                      pCVar9 = EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>::
-                               operator[](*paEVar8 + BVar13,uVar3);
-                      pCVar9->bound = true;
-                      pCVar9->unbound = false;
-                      param_2 = local_88;
-                      auVar4 = local_60;
+                      paEVar6 = EnumIndexedArray<EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>_[255],enum_InputContext>
+                                ::operator[](local_a0,IVar10);
+                      pCVar7 = EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>::
+                               operator[](*paEVar6 + BVar9,slot);
+                      pCVar7->bound = true;
+                      pCVar7->unbound = false;
+                      keyBindings = local_88;
+                      auVar3 = local_60;
                       break;
                     }
-                    pCVar7 = pCVar7 + 1;
-                  } while (pCVar7 != &DAT_143d06be2);
+                    pCVar5 = pCVar5 + 1;
+                  } while (pCVar5 != &DAT_143d06be2);
                 }
-                local_60 = auVar4;
-                iVar15 = iVar15 + 1;
-              } while (iVar15 < (int)(uint)(ushort)CVar5);
+                local_60 = auVar3;
+                iVar11 = iVar11 + 1;
+              } while (iVar11 < (int)(uint)(ushort)CVar4);
             }
-            bVar12 = true;
+            bVar8 = true;
             goto LAB_140439e5a;
           }
         }
       }
       else {
         if (1 < (byte)(local_5c - 2)) {
-          pcVar11 = "Unknown key bindings file version in \"%s\".\n";
+          fmt = "Unknown key bindings file version in \"%s\".\n";
           goto LAB_140439e4e;
         }
-        MemCard_ReadFile(MVar6,local_c8,2,&local_98);
-        CVar5 = local_c8[0];
+        MemCard_ReadFile(file,local_c8,2,&local_98);
+        CVar4 = local_c8[0];
         if (local_98.isError == false) goto LAB_140439f0b;
       }
     }
     else {
-      pcVar11 = "Invalid key bindings file magic \"%s\".\n";
+      fmt = "Invalid key bindings file magic \"%s\".\n";
 LAB_140439e4e:
-      Com_PrintError(10,pcVar11);
+      Com_PrintError(10,fmt);
     }
   }
 LAB_140439e58:
-  bVar12 = false;
+  bVar8 = false;
 LAB_140439e5a:
   if (local_b0.isError != false) {
     Com_PrintError(10,"Error reading key bindings file \"%s\": %s.\n");
   }
   MemCard_CloseFile(local_b8,true);
-  return bVar12;
+  return bVar8;
 }
 
 
@@ -665,13 +666,13 @@ LAB_140439e5a:
 
 void __cdecl
 CL_KeyBindings_SetAnyUnusedKey
-          (CL_KeyBindings *param_1,InputContext param_2,Bind param_3,CL_KeyBindSlot param_4)
+          (CL_KeyBindings *keyBindings,InputContext inputContext,Bind action,CL_KeyBindSlot slot)
 
 {
   int iVar1;
-  keyNum_t kVar2;
-  longlong lVar3;
-  keyNum_t *pkVar4;
+  keyNum_t key;
+  longlong lVar2;
+  keyNum_t *pkVar3;
   undefined1 auStackY_128 [32];
   CL_KeyBind local_e4 [6];
   keyNum_t local_d8 [112];
@@ -780,42 +781,43 @@ CL_KeyBindings_SetAnyUnusedKey
   local_d8[0x62] = K_KP_EQUALS;
   local_d8[99] = K_CAPSLOCK;
   local_d8[100] = 0x60;
-  iVar1 = CL_InputContext_GetConflicting(param_2,(InputContext (*) [15])local_68);
-  pkVar4 = local_d8;
-  kVar2 = K_A;
-  while (lVar3 = 0, 0 < (longlong)iVar1) {
+  iVar1 = CL_InputContext_GetConflicting(inputContext,(InputContext (*) [15])local_68);
+  pkVar3 = local_d8;
+  key = K_A;
+  while (lVar2 = 0, 0 < (longlong)iVar1) {
     while( true ) {
-      if (kVar2 == K_NONE) {
+      if (key == K_NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keybindings.cpp",0x83,
                            ASSERT_TYPE_ASSERT,"(key != K_NONE)","%s");
       }
-      if (K_APAD2_RIGHT < kVar2) {
+      if (K_APAD2_RIGHT < key) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keybindings.cpp",0x84,
                            ASSERT_TYPE_ASSERT,"(unsigned)( key ) < (unsigned)( K_LAST_KEY )",
                            "key doesn\'t index K_LAST_KEY\n\t%i not in [0, %i)");
       }
-      if (COMMON_BR < local_68[lVar3]) {
+      if (COMMON_BR < local_68[lVar2]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\enum_indexed_array.h",
                            0x14,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( COUNT )",
                            "index doesn\'t index COUNT\n\t%i not in [0, %i)");
       }
-      if ((param_1->m_contextData).data[local_68[lVar3]].keyBinds[kVar2].action != BIND_VOID) break;
-      lVar3 = lVar3 + 1;
-      if (iVar1 <= lVar3) goto LAB_14043a601;
+      if ((keyBindings->m_contextData).data[local_68[lVar2]].keyBinds[key].action != BIND_VOID)
+      break;
+      lVar2 = lVar2 + 1;
+      if (iVar1 <= lVar2) goto LAB_14043a601;
     }
-    pkVar4 = pkVar4 + 1;
-    if (pkVar4 == local_d8 + 0x65) {
+    pkVar3 = pkVar3 + 1;
+    if (pkVar3 == local_d8 + 0x65) {
       return;
     }
-    kVar2 = *pkVar4;
+    key = *pkVar3;
   }
 LAB_14043a601:
   local_e4[0].action = BIND_VOID;
   local_e4[0].slot = COUNT;
-  CL_KeyBindings::SetKey(param_1,param_2,param_3,param_4,kVar2,local_e4);
+  CL_KeyBindings::SetKey(keyBindings,inputContext,action,slot,key,local_e4);
   if (local_e4[0].action == BIND_VOID) {
     return;
   }

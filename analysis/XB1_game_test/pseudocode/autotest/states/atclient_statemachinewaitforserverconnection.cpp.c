@@ -5,7 +5,8 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-ATClient_StateMachineWaitForServerConnectionTransition(LocalClientNum_t param_1,uint *param_2)
+ATClient_StateMachineWaitForServerConnectionTransition
+          (LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   return false;
@@ -14,7 +15,7 @@ ATClient_StateMachineWaitForServerConnectionTransition(LocalClientNum_t param_1,
 
 // 1402345F0  NOWARN_UNUSED_VARIABLE<unsigned_int>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<unsigned_int>(uint *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<unsigned_int>(uint *__formal)
 
 {
   return;

@@ -3,7 +3,7 @@
 // 14098FD40  DLog_Endpoint_DirectTelemetry  (dlog/dlog_endpoints.cpp:10)
 
 bool __cdecl
-DLog_Endpoint_DirectTelemetry(ulong64 param_1,void *param_2,int param_3,DLogEventInfo *param_4)
+DLog_Endpoint_DirectTelemetry(ulong64 userId,void *buffer,int bufferSize,DLogEventInfo *eventInfo)
 
 {
   return true;
@@ -13,19 +13,19 @@ DLog_Endpoint_DirectTelemetry(ulong64 param_1,void *param_2,int param_3,DLogEven
 // 14098FCA0  DLog_Endpoint_EventLog  (dlog/dlog_endpoints.cpp:31)
 
 bool __cdecl
-DLog_Endpoint_EventLog(ulong64 param_1,void *param_2,int param_3,DLogEventInfo *param_4)
+DLog_Endpoint_EventLog(ulong64 userId,void *buffer,int bufferSize,DLogEventInfo *eventInfo)
 
 {
-  DWRecordEventType DVar1;
+  DWRecordEventType eventType;
   
-  DVar1 = atoi(param_4->categoryName);
-  if (DVar1 == DW_EVENT_UNKNOWN) {
+  eventType = atoi(eventInfo->categoryName);
+  if (eventType == DW_EVENT_UNKNOWN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_endpoints.cpp",0x22,
                        ASSERT_TYPE_ASSERT,
                        "(categoryId != 0 && \"EventLog category must be an integer!\")","%s");
   }
-  dwRecordEventFF(param_2,param_3,DVar1);
+  dwRecordEventFF(buffer,bufferSize,eventType);
   return true;
 }
 

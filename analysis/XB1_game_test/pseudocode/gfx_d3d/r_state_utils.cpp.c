@@ -16,19 +16,19 @@
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_DebugDuplicateAllImageReferences(GfxCmdBufInput *param_1,char *param_2)
+void __cdecl R_DebugDuplicateAllImageReferences(GfxCmdBufInput *input,char *fileAndLine)
 
 {
   Profile_Begin(0x79);
-  if (param_1 == (GfxCmdBufInput *)0x0) {
+  if (input == (GfxCmdBufInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   R_RT_Tracking_BatchImageRefIncrement_Input
-            (param_1->codeImages,0x56,param_2,(GfxImage *)0xbad14a8e90194e69);
+            (input->codeImages,0x56,fileAndLine,(GfxImage *)0xbad14a8e90194e69);
   R_RT_Tracking_BatchImageRefIncrement_Input
-            (param_1->codePersistentImages,0x2a,param_2,(GfxImage *)0xbad14a8e90194e69);
+            (input->codePersistentImages,0x2a,fileAndLine,(GfxImage *)0xbad14a8e90194e69);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -57,13 +57,13 @@ GfxCmdBufSourceStateLocal::GfxCmdBufSourceStateLocal(GfxCmdBufSourceStateLocal *
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Com_DebugMayBeOnStack<GfxCmdBufState>(GfxCmdBufState *param_1)
+bool __cdecl Com_DebugMayBeOnStack<GfxCmdBufState>(GfxCmdBufState *object)
 
 {
   GfxShaderResource local_res8 [2];
   
-  if ((&param_1[-2].field_0x4e0 <= local_res8) &&
-     (local_res8 < param_1[2].shaderResourceViews[1] + 0xd)) {
+  if ((&object[-2].field_0x4e0 <= local_res8) &&
+     (local_res8 < object[2].shaderResourceViews[1] + 0xd)) {
     return true;
   }
   return false;
@@ -88,19 +88,19 @@ GfxCmdBufSourceStateLocal::~GfxCmdBufSourceStateLocal(GfxCmdBufSourceStateLocal 
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxCmdBufState * __thiscall GfxCmdBufState::GfxCmdBufState(GfxCmdBufState *this,bool param_1)
+GfxCmdBufState * __thiscall GfxCmdBufState::GfxCmdBufState(GfxCmdBufState *this,bool debugIsLocal)
 
 {
   bool bVar1;
   
   bVar1 = Com_DebugMayBeOnStack<GfxCmdBufState>(this);
-  if (param_1 != bVar1) {
+  if (debugIsLocal != bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"(debugIsLocal == Com_DebugMayBeOnStack( this ))","%s");
   }
   this->debugSelfPointer = this;
-  this->debugIsLocal = param_1;
+  this->debugIsLocal = debugIsLocal;
   return this;
 }
 
@@ -139,32 +139,32 @@ void __thiscall GfxCmdBufState::~GfxCmdBufState(GfxCmdBufState *this)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl GfxCmdBufState::Copy(GfxCmdBufState *param_1,GfxCmdBufState *param_2)
+void __cdecl GfxCmdBufState::Copy(GfxCmdBufState *out,GfxCmdBufState *in)
 
 {
   bool bVar1;
   
-  if (param_1 == param_2) {
+  if (out == in) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"(out != in)","%s");
   }
-  if (param_1->debugSelfPointer != param_1) {
+  if (out->debugSelfPointer != out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"(out->debugSelfPointer == out)","%s");
   }
-  if (param_2->debugSelfPointer != param_2) {
+  if (in->debugSelfPointer != in) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(in->debugSelfPointer == in)","%s");
   }
-  bVar1 = param_1->debugIsLocal;
-  R_RT_Group::AssertEmpty(&param_1->rtGroup);
-  memcpy(param_1,param_2,0x2270);
-  param_1->debugSelfPointer = param_1;
-  param_1->debugIsLocal = bVar1;
-  R_RT_Tracking_GroupRefIncrement(&param_1->rtGroup,(char *)0x0);
+  bVar1 = out->debugIsLocal;
+  R_RT_Group::AssertEmpty(&out->rtGroup);
+  memcpy(out,in,0x2270);
+  out->debugSelfPointer = out;
+  out->debugIsLocal = bVar1;
+  R_RT_Tracking_GroupRefIncrement(&out->rtGroup,(char *)0x0);
   return;
 }
 
@@ -252,11 +252,11 @@ void __thiscall GfxCmdBufStateLocal::~GfxCmdBufStateLocal(GfxCmdBufStateLocal *t
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_CopyCmdBufInput(GfxCmdBufInput *param_1,GfxCmdBufInput *param_2)
+void __cdecl R_CopyCmdBufInput(GfxCmdBufInput *dstInput,GfxCmdBufInput *srcInput)
 
 {
-  if (param_1 != param_2) {
-    memcpy(param_1,param_2,0x1f10);
+  if (dstInput != srcInput) {
+    memcpy(dstInput,srcInput,0x1f10);
     return;
   }
   return;
@@ -280,7 +280,7 @@ void __cdecl R_CopyCmdBufInput(GfxCmdBufInput *param_1,GfxCmdBufInput *param_2)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_InitCmdBufSourceState(GfxCmdBufSourceState *param_1,GfxCmdBufInput *param_2)
+void __cdecl R_InitCmdBufSourceState(GfxCmdBufSourceState *source,GfxCmdBufInput *input)
 
 {
   GfxCmdBufInput *_Dst;
@@ -289,48 +289,48 @@ void __cdecl R_InitCmdBufSourceState(GfxCmdBufSourceState *param_1,GfxCmdBufInpu
   GfxCmdBufContext *pGVar3;
   float *pfVar4;
   materialCommands_t *pmVar5;
-  LocalClientNum_t LVar6;
-  int *piVar7;
-  ushort *puVar8;
-  longlong lVar9;
+  LocalClientNum_t clientIndex;
+  int *piVar6;
+  ushort *puVar7;
+  longlong lVar8;
   GfxCmdBufContext local_28 [2];
   
-  if (param_1 == (GfxCmdBufSourceState *)0x0) {
+  if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  _Dst = &param_1->input;
-  if (param_2 == _Dst) {
+  _Dst = &source->input;
+  if (input == _Dst) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x90,
                        ASSERT_TYPE_ASSERT,"(input != &source->input)","%s");
   }
-  if (param_2 == (GfxCmdBufInput *)0x0) {
+  if (input == (GfxCmdBufInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  memset(param_1,0,0x2db0);
-  if (_Dst != param_2) {
-    memcpy(_Dst,param_2,0x1f10);
+  memset(source,0,0x2db0);
+  if (_Dst != input) {
+    memcpy(_Dst,input,0x1f10);
   }
-  pGVar2 = param_2->data;
+  pGVar2 = input->data;
   if ((pGVar2 == (GfxBackEndData *)0x0) || (pGVar2->viewInfoCount == 0)) {
-    LVar6 = LOCAL_CLIENT_0;
+    clientIndex = LOCAL_CLIENT_0;
   }
   else {
-    LVar6 = pGVar2->viewInfo[pGVar2->viewInfoIndex].clientIndex;
+    clientIndex = pGVar2->viewInfo[pGVar2->viewInfoIndex].clientIndex;
   }
-  RB_RTT_UpdateInputCodeImages(LVar6,param_1);
-  if (param_2 == &g_gfxCmdBufInput) {
+  RB_RTT_UpdateInputCodeImages(clientIndex,source);
+  if (input == &g_gfxCmdBufInput) {
     pGVar3 = RB_GetBackendCmdBufContext(local_28);
-    if (pGVar3->source != param_1) {
+    if (pGVar3->source != source) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0xa2,
                          ASSERT_TYPE_ASSERT,"(RB_GetBackendCmdBufContext().source == source)","%s");
     }
-    pGVar2 = (param_1->input).data;
+    pGVar2 = (source->input).data;
     if ((pGVar2 != (GfxBackEndData *)0x0) && (pGVar2 != backEndData)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0xa3,
@@ -338,45 +338,45 @@ void __cdecl R_InitCmdBufSourceState(GfxCmdBufSourceState *param_1,GfxCmdBufInpu
                          "(source->input.data == nullptr || source->input.data == backEndData)","%s"
                         );
     }
-    (param_1->input).data = backEndData;
+    (source->input).data = backEndData;
   }
-  param_1->forceTransposeMatrixChange = 0;
-  piVar7 = (int *)&s_codeConstUpdateFreq;
-  puVar8 = param_1->constVersions;
-  lVar9 = 0xa0;
-  pfVar4 = (param_1->input).consts[0].v + 2;
+  source->forceTransposeMatrixChange = 0;
+  piVar6 = (int *)&s_codeConstUpdateFreq;
+  puVar7 = source->constVersions;
+  lVar8 = 0xa0;
+  pfVar4 = (source->input).consts[0].v + 2;
   do {
-    if ((param_2 == &g_gfxCmdBufInput) || (*piVar7 != 2)) {
+    if ((input == &g_gfxCmdBufInput) || (*piVar6 != 2)) {
       pfVar4[-2] = 3.4028235e+38;
       pfVar4[-1] = 3.4028235e+38;
       pfVar4[0] = 3.4028235e+38;
       pfVar4[1] = 0.0;
     }
     else {
-      *puVar8 = 1;
+      *puVar7 = 1;
     }
-    puVar8 = puVar8 + 1;
+    puVar7 = puVar7 + 1;
     pfVar4 = pfVar4 + 4;
-    piVar7 = piVar7 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
+    piVar6 = piVar6 + 1;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   pmVar5 = RB_GetBackEndTess();
-  param_1->tess = pmVar5;
-  if ((((param_1->skinnedPlacement).base.quat.v[0] == 0.0) &&
-      ((param_1->skinnedPlacement).base.quat.v[1] == 0.0)) &&
-     ((param_1->skinnedPlacement).base.quat.v[2] == 0.0)) {
-    (param_1->skinnedPlacement).base.quat.v[3] = 1.0;
-    (param_1->skinnedPlacement).scale = 1.0;
-    if ((((param_1->skinnedPlacementPrevFrame).base.quat.v[0] == 0.0) &&
-        ((param_1->skinnedPlacementPrevFrame).base.quat.v[1] == 0.0)) &&
-       ((param_1->skinnedPlacementPrevFrame).base.quat.v[2] == 0.0)) {
-      (param_1->skinnedPlacementPrevFrame).base.quat.v[3] = 1.0;
-      param_1->prepassOnly = false;
-      param_1->isVrs = false;
-      param_1->mtlFlagsFilter = 0;
-      param_1->viewStatsTarget = GFX_VIEW_STATS_2D;
-      (param_1->skinnedPlacementPrevFrame).scale = 1.0;
-      param_1->drawListType = DRAWLIST_BACKEND_COUNT;
+  source->tess = pmVar5;
+  if ((((source->skinnedPlacement).base.quat.v[0] == 0.0) &&
+      ((source->skinnedPlacement).base.quat.v[1] == 0.0)) &&
+     ((source->skinnedPlacement).base.quat.v[2] == 0.0)) {
+    (source->skinnedPlacement).base.quat.v[3] = 1.0;
+    (source->skinnedPlacement).scale = 1.0;
+    if ((((source->skinnedPlacementPrevFrame).base.quat.v[0] == 0.0) &&
+        ((source->skinnedPlacementPrevFrame).base.quat.v[1] == 0.0)) &&
+       ((source->skinnedPlacementPrevFrame).base.quat.v[2] == 0.0)) {
+      (source->skinnedPlacementPrevFrame).base.quat.v[3] = 1.0;
+      source->prepassOnly = false;
+      source->isVrs = false;
+      source->mtlFlagsFilter = 0;
+      source->viewStatsTarget = GFX_VIEW_STATS_2D;
+      (source->skinnedPlacementPrevFrame).scale = 1.0;
+      source->drawListType = DRAWLIST_BACKEND_COUNT;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -395,10 +395,10 @@ void __cdecl R_InitCmdBufSourceState(GfxCmdBufSourceState *param_1,GfxCmdBufInpu
 
 // 142399310  R_GetTrilinearWindow  (gfx_d3d/r_state_utils.cpp:235)
 
-float __cdecl R_GetTrilinearWindow(uint param_1)
+float __cdecl R_GetTrilinearWindow(uint windowID)
 
 {
-  if (0xf < param_1) {
+  if (0xf < windowID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0xec,
                        ASSERT_TYPE_ASSERT,
@@ -407,13 +407,13 @@ float __cdecl R_GetTrilinearWindow(uint param_1)
                        "windowID doesn\'t index ARRAY_COUNT( s_trilinearWindows )\n\t%i not in [0, %i)"
                       );
   }
-  return s_trilinearWindows[param_1];
+  return s_trilinearWindows[windowID];
 }
 
 
 // 142398FC0  R_FindTrilinearWindowID  (gfx_d3d/r_state_utils.cpp:242)
 
-uint __cdecl R_FindTrilinearWindowID(float param_1)
+uint __cdecl R_FindTrilinearWindowID(float window)
 
 {
   uint uVar1;
@@ -422,13 +422,13 @@ uint __cdecl R_FindTrilinearWindowID(float param_1)
   uVar1 = 0;
   while( true ) {
     uVar2 = uVar1 + 1;
-    if ((s_trilinearWindows[uVar2] <= param_1) && (param_1 <= s_trilinearWindows[uVar1])) break;
+    if ((s_trilinearWindows[uVar2] <= window) && (window <= s_trilinearWindows[uVar1])) break;
     uVar1 = uVar2;
     if (uVar2 == 0xf) {
       return 0xf;
     }
   }
-  if (param_1 - s_trilinearWindows[uVar2] < s_trilinearWindows[uVar1] - param_1) {
+  if (window - s_trilinearWindows[uVar2] < s_trilinearWindows[uVar1] - window) {
     return uVar1 + 1;
   }
   return uVar1;
@@ -437,10 +437,10 @@ uint __cdecl R_FindTrilinearWindowID(float param_1)
 
 // 1423992A0  R_GetAnisoWindow  (gfx_d3d/r_state_utils.cpp:278)
 
-float __cdecl R_GetAnisoWindow(uint param_1)
+float __cdecl R_GetAnisoWindow(uint windowID)
 
 {
-  if (7 < param_1) {
+  if (7 < windowID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x117,
                        ASSERT_TYPE_ASSERT,
@@ -448,13 +448,13 @@ float __cdecl R_GetAnisoWindow(uint param_1)
                        ,"windowID doesn\'t index ARRAY_COUNT( s_anisoWindows )\n\t%i not in [0, %i)"
                       );
   }
-  return s_anisoWindows[param_1];
+  return s_anisoWindows[windowID];
 }
 
 
 // 142398F60  R_FindAnisoWindowID  (gfx_d3d/r_state_utils.cpp:285)
 
-uint __cdecl R_FindAnisoWindowID(float param_1)
+uint __cdecl R_FindAnisoWindowID(float window)
 
 {
   uint uVar1;
@@ -463,13 +463,13 @@ uint __cdecl R_FindAnisoWindowID(float param_1)
   uVar1 = 0;
   while( true ) {
     uVar2 = uVar1 + 1;
-    if ((s_anisoWindows[uVar2] <= param_1) && (param_1 <= s_anisoWindows[uVar1])) break;
+    if ((s_anisoWindows[uVar2] <= window) && (window <= s_anisoWindows[uVar1])) break;
     uVar1 = uVar2;
     if (uVar2 == 7) {
       return 7;
     }
   }
-  if (param_1 - s_anisoWindows[uVar2] < s_anisoWindows[uVar1] - param_1) {
+  if (window - s_anisoWindows[uVar2] < s_anisoWindows[uVar1] - window) {
     return uVar1 + 1;
   }
   return uVar1;
@@ -492,7 +492,7 @@ uint __cdecl R_FindAnisoWindowID(float param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_InitCmdBufState(GfxCmdBufState *param_1)
+void __cdecl R_InitCmdBufState(GfxCmdBufState *state)
 
 {
   undefined8 uVar1;
@@ -504,79 +504,79 @@ void __cdecl R_InitCmdBufState(GfxCmdBufState *param_1)
   uint uVar7;
   ulonglong uVar8;
   
-  bVar4 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
+  bVar4 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  uVar1 = *(undefined8 *)&param_1->field_0x550;
-  uVar2 = *(undefined8 *)&param_1->field_0x9b0;
-  uVar3 = *(undefined8 *)&param_1->field_0x9c0;
-  if (param_1->debugSelfPointer == param_1) {
-    R_RT_Group::AssertEmpty(&param_1->rtGroup);
-    bVar4 = param_1->debugIsLocal;
-    memset(param_1,0,0x2270);
-    param_1->debugSelfPointer = param_1;
-    param_1->debugIsLocal = bVar4;
-    param_1->field_0x558 = 2;
-    R_InitializeDefaultDeviceStates(param_1);
+  uVar1 = *(undefined8 *)&state->field_0x550;
+  uVar2 = *(undefined8 *)&state->field_0x9b0;
+  uVar3 = *(undefined8 *)&state->field_0x9c0;
+  if (state->debugSelfPointer == state) {
+    R_RT_Group::AssertEmpty(&state->rtGroup);
+    bVar4 = state->debugIsLocal;
+    memset(state,0,0x2270);
+    state->debugSelfPointer = state;
+    state->debugIsLocal = bVar4;
+    state->field_0x558 = 2;
+    R_InitializeDefaultDeviceStates(state);
     uVar8 = 0;
-    *(undefined8 *)&param_1->field_0x550 = uVar1;
-    *(undefined4 *)&param_1->field_0x9b8 = 0;
-    *(undefined8 *)&param_1->field_0x9c0 = uVar3;
-    *(undefined8 *)&param_1->field_0x9b0 = uVar2;
-    param_1->primType = 4;
-    param_1->indexType = DXGI_FORMAT_R16_UINT;
-    param_1->pipelineStateDirty = true;
-    param_1->depthRangeType = GFX_DEPTH_RANGE_FULL;
-    param_1->depthRangeNear = 1.0;
-    param_1->depthRangeFar = 0.0;
-    (param_1->rtGroup).m_colorRtCount = '\0';
-    *(undefined2 *)&(param_1->rtGroup).m_depthRt = 0;
-    *(undefined4 *)&(param_1->rtGroup).m_depthRt.field_0x8 = 0;
-    *(undefined8 *)&(param_1->rtGroup).m_depthRt.field_0x10 = 0;
-    *(undefined8 *)&(param_1->rtGroup).m_depthRt.field_0x18 = 0;
-    *(undefined2 *)&(param_1->rtGroup).m_vrsRt = 0;
-    *(undefined4 *)&(param_1->rtGroup).m_vrsRt.field_0x8 = 0;
-    *(undefined8 *)&(param_1->rtGroup).m_vrsRt.field_0x10 = 0;
-    *(undefined8 *)&(param_1->rtGroup).m_vrsRt.field_0x18 = 0;
-    (param_1->refStateBits).otherBits = GFXS_DEPTHSTENCIL_INVALID|GFXS_RASTERIZER_INVALID;
-    (param_1->refStateBits).blendBits = GFXS_BLEND_INVALID;
-    param_1->depthBoundsMin = 0.0;
-    param_1->depthBoundsMax = 1.0;
-    param_1->perPrimConstantBoundSize = 0;
-    param_1->perObjectConstantBoundSize = 0;
-    param_1->stableConstantBoundSize = 0;
-    R_SetCompleteState(param_1,&param_1->refStateBits);
-    R_SetPrimType(param_1,4);
+    *(undefined8 *)&state->field_0x550 = uVar1;
+    *(undefined4 *)&state->field_0x9b8 = 0;
+    *(undefined8 *)&state->field_0x9c0 = uVar3;
+    *(undefined8 *)&state->field_0x9b0 = uVar2;
+    state->primType = 4;
+    state->indexType = DXGI_FORMAT_R16_UINT;
+    state->pipelineStateDirty = true;
+    state->depthRangeType = GFX_DEPTH_RANGE_FULL;
+    state->depthRangeNear = 1.0;
+    state->depthRangeFar = 0.0;
+    (state->rtGroup).m_colorRtCount = '\0';
+    *(undefined2 *)&(state->rtGroup).m_depthRt = 0;
+    *(undefined4 *)&(state->rtGroup).m_depthRt.field_0x8 = 0;
+    *(undefined8 *)&(state->rtGroup).m_depthRt.field_0x10 = 0;
+    *(undefined8 *)&(state->rtGroup).m_depthRt.field_0x18 = 0;
+    *(undefined2 *)&(state->rtGroup).m_vrsRt = 0;
+    *(undefined4 *)&(state->rtGroup).m_vrsRt.field_0x8 = 0;
+    *(undefined8 *)&(state->rtGroup).m_vrsRt.field_0x10 = 0;
+    *(undefined8 *)&(state->rtGroup).m_vrsRt.field_0x18 = 0;
+    (state->refStateBits).otherBits = GFXS_DEPTHSTENCIL_INVALID|GFXS_RASTERIZER_INVALID;
+    (state->refStateBits).blendBits = GFXS_BLEND_INVALID;
+    state->depthBoundsMin = 0.0;
+    state->depthBoundsMax = 1.0;
+    state->perPrimConstantBoundSize = 0;
+    state->perObjectConstantBoundSize = 0;
+    state->stableConstantBoundSize = 0;
+    R_SetCompleteState(state,&state->refStateBits);
+    R_SetPrimType(state,4);
     uVar6 = uVar8;
     do {
       uVar5 = uVar6 & 0xff;
       uVar7 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar7;
-      param_1->resourcesDirty[uVar5] = 0;
-      param_1->resourcesClear[uVar5] = 0;
+      state->resourcesDirty[uVar5] = 0;
+      state->resourcesClear[uVar5] = 0;
     } while (uVar7 < 3);
     do {
       uVar6 = uVar8 & 0xff;
       uVar7 = (int)uVar8 + 1;
       uVar8 = (ulonglong)uVar7;
-      *(undefined4 *)(&param_1->field_0x0 + uVar6 * 4) = 0;
+      *(undefined4 *)(&state->field_0x0 + uVar6 * 4) = 0;
     } while (uVar7 < 4);
-    (param_1->scissor).x = 0xffffffff;
-    (param_1->scissor).y = 0xffffffff;
-    param_1->dynamicIndexBuffer = &gfxBuf.dynamicIndexBuffer;
-    (param_1->scissor).width = 0xffffffff;
-    (param_1->scissor).height = 0xffffffff;
-    param_1->dynamicVertexBuffer = &gfxBuf.dynamicVertexBuffer;
-    param_1->dynamicBufferOverflow = false;
-    R_ClearAllDynDescriptorRanges(param_1);
-    R_ClearAllVertexBuffers(param_1);
-    param_1->customPixelShaderViewIndex = 0;
-    param_1->customPixelShaderRWViewIndex = 0;
-    param_1->customPixelShaderRWTextureIndex = 0;
-    R_InitGfxComputeCmdBufState((ComputeCmdBufState *)param_1,param_1);
+    (state->scissor).x = 0xffffffff;
+    (state->scissor).y = 0xffffffff;
+    state->dynamicIndexBuffer = &gfxBuf.dynamicIndexBuffer;
+    (state->scissor).width = 0xffffffff;
+    (state->scissor).height = 0xffffffff;
+    state->dynamicVertexBuffer = &gfxBuf.dynamicVertexBuffer;
+    state->dynamicBufferOverflow = false;
+    R_ClearAllDynDescriptorRanges(state);
+    R_ClearAllVertexBuffers(state);
+    state->customPixelShaderViewIndex = 0;
+    state->customPixelShaderRWViewIndex = 0;
+    state->customPixelShaderRWTextureIndex = 0;
+    R_InitGfxComputeCmdBufState((ComputeCmdBufState *)state,state);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -603,7 +603,7 @@ void __cdecl R_InitCmdBufState(GfxCmdBufState *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_ForceSet2D(GfxCmdBufSourceState *param_1,GfxViewport *param_2)
+void __cdecl R_ForceSet2D(GfxCmdBufSourceState *source,GfxViewport *viewport)
 
 {
   uint uVar1;
@@ -616,54 +616,54 @@ void __cdecl R_ForceSet2D(GfxCmdBufSourceState *param_1,GfxViewport *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  param_1->viewportIsDirty = true;
-  param_1->viewMode = VIEW_MODE_2D;
-  if (param_2->width == 0) {
+  source->viewportIsDirty = true;
+  source->viewMode = VIEW_MODE_2D;
+  if (viewport->width == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x208,
                        ASSERT_TYPE_ASSERT,"( ( viewport->width > 0 ) )","( viewport->width ) = %i");
   }
-  if (param_2->height == 0) {
+  if (viewport->height == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x209,
                        ASSERT_TYPE_ASSERT,"( ( viewport->height > 0 ) )","( viewport->height ) = %i"
                       );
   }
-  uVar1 = param_2->width;
-  uVar2 = param_2->height;
+  uVar1 = viewport->width;
+  uVar2 = viewport->height;
   MatrixIdentity44(&local_58);
-  MatrixIdentity44((tmat44_t<vec4_t> *)&param_1->viewParms);
+  MatrixIdentity44((tmat44_t<vec4_t> *)&source->viewParms);
   uVar3 = (ulonglong)(uint)((1.0 / (float)uVar1) * 2.0);
   lVar4 = (ulonglong)(uint)(-2.0 / (float)uVar2) << 0x20;
-  *(ulonglong *)&(param_1->viewParms).projectionMatrix.m = uVar3;
-  *(undefined8 *)((longlong)&(param_1->viewParms).projectionMatrix.m + 8) = 0;
-  *(longlong *)((longlong)&(param_1->viewParms).projectionMatrix.m + 0x10) = lVar4;
-  *(undefined8 *)((longlong)&(param_1->viewParms).projectionMatrix.m + 0x18) = 0;
-  *(ulonglong *)&(param_1->viewParms).viewProjectionMatrix.m = uVar3;
-  *(undefined8 *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 8) = 0;
-  *(longlong *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x10) = lVar4;
-  *(undefined8 *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x18) = 0;
-  *(undefined8 *)((longlong)&(param_1->viewParms).projectionMatrix.m + 0x20) = 0;
-  *(undefined8 *)((longlong)&(param_1->viewParms).projectionMatrix.m + 0x28) = 0;
-  *(undefined8 *)((longlong)&(param_1->viewParms).projectionMatrix.m + 0x30) = 0x3f800000bf800000;
-  *(undefined8 *)((longlong)&(param_1->viewParms).projectionMatrix.m + 0x38) = 0x3f80000000000000;
-  *(undefined8 *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x20) = 0;
-  *(undefined8 *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x28) = 0;
-  *(undefined8 *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x30) =
-       0x3f800000bf800000;
-  *(undefined8 *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x38) =
-       0x3f80000000000000;
-  *(undefined8 *)&(param_1->viewParms).inverseViewProjectionMatrix.m = 0;
-  *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 8) = 0;
-  *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 0x10) = 0;
-  *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 0x18) = 0;
-  *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 0x20) = 0;
-  *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 0x28) = 0;
-  *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 0x30) = 0;
-  *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 0x38) = 0;
-  R_MatrixNeedsRefresh(param_1,0xa0);
-  R_MatrixNeedsRefresh(param_1,0xa2);
-  pGVar5 = R_GetActiveMatrixForEdit(param_1,0xaa);
+  *(ulonglong *)&(source->viewParms).projectionMatrix.m = uVar3;
+  *(undefined8 *)((longlong)&(source->viewParms).projectionMatrix.m + 8) = 0;
+  *(longlong *)((longlong)&(source->viewParms).projectionMatrix.m + 0x10) = lVar4;
+  *(undefined8 *)((longlong)&(source->viewParms).projectionMatrix.m + 0x18) = 0;
+  *(ulonglong *)&(source->viewParms).viewProjectionMatrix.m = uVar3;
+  *(undefined8 *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 8) = 0;
+  *(longlong *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 0x10) = lVar4;
+  *(undefined8 *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 0x18) = 0;
+  *(undefined8 *)((longlong)&(source->viewParms).projectionMatrix.m + 0x20) = 0;
+  *(undefined8 *)((longlong)&(source->viewParms).projectionMatrix.m + 0x28) = 0;
+  *(undefined8 *)((longlong)&(source->viewParms).projectionMatrix.m + 0x30) = 0x3f800000bf800000;
+  *(undefined8 *)((longlong)&(source->viewParms).projectionMatrix.m + 0x38) = 0x3f80000000000000;
+  *(undefined8 *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 0x20) = 0;
+  *(undefined8 *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 0x28) = 0;
+  *(undefined8 *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 0x30) = 0x3f800000bf800000
+  ;
+  *(undefined8 *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 0x38) = 0x3f80000000000000
+  ;
+  *(undefined8 *)&(source->viewParms).inverseViewProjectionMatrix.m = 0;
+  *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 8) = 0;
+  *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 0x10) = 0;
+  *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 0x18) = 0;
+  *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 0x20) = 0;
+  *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 0x28) = 0;
+  *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 0x30) = 0;
+  *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 0x38) = 0;
+  R_MatrixNeedsRefresh(source,0xa0);
+  R_MatrixNeedsRefresh(source,0xa2);
+  pGVar5 = R_GetActiveMatrixForEdit(source,0xaa);
   *(undefined8 *)&pGVar5->m = local_58._0_8_;
   *(undefined8 *)((longlong)&pGVar5->m + 8) = local_58._8_8_;
   *(undefined8 *)((longlong)&pGVar5->m + 0x10) = local_58._16_8_;
@@ -694,11 +694,11 @@ void __cdecl R_ForceSet2D(GfxCmdBufSourceState *param_1,GfxViewport *param_2)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_Set2D(GfxCmdBufSourceState *param_1)
+void __cdecl R_Set2D(GfxCmdBufSourceState *source)
 
 {
-  vec4_t *pvVar1;
-  GfxMatrix *pGVar2;
+  vec4_t *value;
+  GfxMatrix *pGVar1;
   undefined1 auStackY_d8 [32];
   GfxViewport local_a8;
   float local_98;
@@ -715,18 +715,18 @@ void __cdecl R_Set2D(GfxCmdBufSourceState *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1->viewMode != VIEW_MODE_2D) {
-    if ((param_1->viewportTransformOverride).width == 0) {
-      R_GetViewport(param_1,&local_a8);
+  if (source->viewMode != VIEW_MODE_2D) {
+    if ((source->viewportTransformOverride).width == 0) {
+      R_GetViewport(source,&local_a8);
     }
     else {
-      local_a8.x = (param_1->viewportTransformOverride).x;
-      local_a8.y = (param_1->viewportTransformOverride).y;
-      local_a8.width = (param_1->viewportTransformOverride).width;
-      local_a8.height = (param_1->viewportTransformOverride).height;
+      local_a8.x = (source->viewportTransformOverride).x;
+      local_a8.y = (source->viewportTransformOverride).y;
+      local_a8.width = (source->viewportTransformOverride).width;
+      local_a8.height = (source->viewportTransformOverride).height;
     }
-    param_1->viewportIsDirty = true;
-    param_1->viewMode = VIEW_MODE_2D;
+    source->viewportIsDirty = true;
+    source->viewMode = VIEW_MODE_2D;
     if (local_a8.width == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x208,
@@ -750,64 +750,64 @@ void __cdecl R_Set2D(GfxCmdBufSourceState *param_1)
     uStack_88 = 0;
     uStack_80 = 0;
     MatrixIdentity44(&local_58);
-    MatrixIdentity44((tmat44_t<vec4_t> *)&param_1->viewParms);
-    *(ulonglong *)&(param_1->viewParms).projectionMatrix.m = CONCAT44(uStack_94,local_98);
-    *(ulonglong *)((longlong)&(param_1->viewParms).projectionMatrix.m + 8) =
+    MatrixIdentity44((tmat44_t<vec4_t> *)&source->viewParms);
+    *(ulonglong *)&(source->viewParms).projectionMatrix.m = CONCAT44(uStack_94,local_98);
+    *(ulonglong *)((longlong)&(source->viewParms).projectionMatrix.m + 8) =
          CONCAT44(uStack_8c,uStack_90);
-    *(ulonglong *)((longlong)&(param_1->viewParms).projectionMatrix.m + 0x10) =
+    *(ulonglong *)((longlong)&(source->viewParms).projectionMatrix.m + 0x10) =
          CONCAT44(fStack_84,uStack_88);
-    *(undefined8 *)((longlong)&(param_1->viewParms).projectionMatrix.m + 0x18) = uStack_80;
-    *(ulonglong *)&(param_1->viewParms).viewProjectionMatrix.m = CONCAT44(uStack_94,local_98);
-    *(ulonglong *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 8) =
+    *(undefined8 *)((longlong)&(source->viewParms).projectionMatrix.m + 0x18) = uStack_80;
+    *(ulonglong *)&(source->viewParms).viewProjectionMatrix.m = CONCAT44(uStack_94,local_98);
+    *(ulonglong *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 8) =
          CONCAT44(uStack_8c,uStack_90);
-    *(ulonglong *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x10) =
+    *(ulonglong *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 0x10) =
          CONCAT44(fStack_84,uStack_88);
-    *(undefined8 *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x18) = uStack_80;
-    *(undefined8 *)((longlong)&(param_1->viewParms).projectionMatrix.m + 0x20) = local_78._0_8_;
-    *(undefined8 *)((longlong)&(param_1->viewParms).projectionMatrix.m + 0x28) = local_78._8_8_;
-    *(undefined8 *)((longlong)&(param_1->viewParms).projectionMatrix.m + 0x30) = uStack_68;
-    *(undefined8 *)((longlong)&(param_1->viewParms).projectionMatrix.m + 0x38) = uStack_60;
-    *(undefined8 *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x20) = local_78._0_8_;
-    *(undefined8 *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x28) = local_78._8_8_;
-    *(undefined8 *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x30) = uStack_68;
-    *(undefined8 *)((longlong)&(param_1->viewParms).viewProjectionMatrix.m + 0x38) = uStack_60;
-    *(undefined8 *)&(param_1->viewParms).inverseViewProjectionMatrix.m = 0;
-    *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 8) = 0;
-    *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 0x10) = 0;
-    *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 0x18) = 0;
-    *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 0x20) = 0;
-    *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 0x28) = 0;
-    *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 0x30) = 0;
-    *(undefined8 *)((longlong)&(param_1->viewParms).inverseViewProjectionMatrix.m + 0x38) = 0;
-    R_MatrixNeedsRefresh(param_1,0xa0);
-    R_MatrixNeedsRefresh(param_1,0xa2);
-    pGVar2 = R_GetActiveMatrixForEdit(param_1,0xaa);
-    pvVar1 = &param_1->eyeOffset;
-    *(undefined8 *)&pGVar2->m = local_58._0_8_;
-    *(undefined8 *)((longlong)&pGVar2->m + 8) = local_58._8_8_;
-    *(undefined8 *)((longlong)&pGVar2->m + 0x10) = local_58._16_8_;
-    *(undefined8 *)((longlong)&pGVar2->m + 0x18) = local_58._24_8_;
-    *(undefined8 *)((longlong)&pGVar2->m + 0x20) = local_58._32_8_;
-    *(undefined8 *)((longlong)&pGVar2->m + 0x28) = local_58._40_8_;
-    *(undefined8 *)((longlong)&pGVar2->m + 0x30) = local_58._48_8_;
-    *(undefined8 *)((longlong)&pGVar2->m + 0x38) = local_58._56_8_;
-    *(undefined8 *)pvVar1 = 0;
-    (param_1->eyeOffset).v[2] = 0.0;
-    *(undefined8 *)((longlong)&param_1->eyeOffset + 0xc) = 0x3f800000;
-    *(undefined8 *)((longlong)&param_1->prevFrameEyeOffset + 4) = 0;
-    (param_1->prevFrameEyeOffset).v[3] = 1.0;
-    (param_1->input).consts[0].v[0] = pvVar1->v[0];
-    (param_1->input).consts[0].v[1] = (param_1->eyeOffset).v[1];
-    (param_1->input).consts[0].v[2] = (param_1->eyeOffset).v[2];
-    (param_1->input).consts[0].v[3] = (param_1->eyeOffset).v[3];
-    param_1->constVersions[0] = param_1->constVersions[0] + 1;
-    R_SetPreciseCodeConstantFromVec4(param_1,1,pvVar1);
-    (param_1->input).consts[0xb].v[0] = (param_1->prevFrameEyeOffset).v[0];
-    *(float *)((longlong)(param_1->input).consts + 0xb4) = (param_1->prevFrameEyeOffset).v[1];
-    *(float *)((longlong)(param_1->input).consts + 0xb8) = (param_1->prevFrameEyeOffset).v[2];
-    *(float *)((longlong)(param_1->input).consts + 0xbc) = (param_1->prevFrameEyeOffset).v[3];
-    param_1->constVersions[0xb] = param_1->constVersions[0xb] + 1;
-    R_SetPreciseCodeConstantFromVec4(param_1,0xc,&param_1->prevFrameEyeOffset);
+    *(undefined8 *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 0x18) = uStack_80;
+    *(undefined8 *)((longlong)&(source->viewParms).projectionMatrix.m + 0x20) = local_78._0_8_;
+    *(undefined8 *)((longlong)&(source->viewParms).projectionMatrix.m + 0x28) = local_78._8_8_;
+    *(undefined8 *)((longlong)&(source->viewParms).projectionMatrix.m + 0x30) = uStack_68;
+    *(undefined8 *)((longlong)&(source->viewParms).projectionMatrix.m + 0x38) = uStack_60;
+    *(undefined8 *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 0x20) = local_78._0_8_;
+    *(undefined8 *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 0x28) = local_78._8_8_;
+    *(undefined8 *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 0x30) = uStack_68;
+    *(undefined8 *)((longlong)&(source->viewParms).viewProjectionMatrix.m + 0x38) = uStack_60;
+    *(undefined8 *)&(source->viewParms).inverseViewProjectionMatrix.m = 0;
+    *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 8) = 0;
+    *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 0x10) = 0;
+    *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 0x18) = 0;
+    *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 0x20) = 0;
+    *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 0x28) = 0;
+    *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 0x30) = 0;
+    *(undefined8 *)((longlong)&(source->viewParms).inverseViewProjectionMatrix.m + 0x38) = 0;
+    R_MatrixNeedsRefresh(source,0xa0);
+    R_MatrixNeedsRefresh(source,0xa2);
+    pGVar1 = R_GetActiveMatrixForEdit(source,0xaa);
+    value = &source->eyeOffset;
+    *(undefined8 *)&pGVar1->m = local_58._0_8_;
+    *(undefined8 *)((longlong)&pGVar1->m + 8) = local_58._8_8_;
+    *(undefined8 *)((longlong)&pGVar1->m + 0x10) = local_58._16_8_;
+    *(undefined8 *)((longlong)&pGVar1->m + 0x18) = local_58._24_8_;
+    *(undefined8 *)((longlong)&pGVar1->m + 0x20) = local_58._32_8_;
+    *(undefined8 *)((longlong)&pGVar1->m + 0x28) = local_58._40_8_;
+    *(undefined8 *)((longlong)&pGVar1->m + 0x30) = local_58._48_8_;
+    *(undefined8 *)((longlong)&pGVar1->m + 0x38) = local_58._56_8_;
+    *(undefined8 *)value = 0;
+    (source->eyeOffset).v[2] = 0.0;
+    *(undefined8 *)((longlong)&source->eyeOffset + 0xc) = 0x3f800000;
+    *(undefined8 *)((longlong)&source->prevFrameEyeOffset + 4) = 0;
+    (source->prevFrameEyeOffset).v[3] = 1.0;
+    (source->input).consts[0].v[0] = value->v[0];
+    (source->input).consts[0].v[1] = (source->eyeOffset).v[1];
+    (source->input).consts[0].v[2] = (source->eyeOffset).v[2];
+    (source->input).consts[0].v[3] = (source->eyeOffset).v[3];
+    source->constVersions[0] = source->constVersions[0] + 1;
+    R_SetPreciseCodeConstantFromVec4(source,1,value);
+    (source->input).consts[0xb].v[0] = (source->prevFrameEyeOffset).v[0];
+    *(float *)((longlong)(source->input).consts + 0xb4) = (source->prevFrameEyeOffset).v[1];
+    *(float *)((longlong)(source->input).consts + 0xb8) = (source->prevFrameEyeOffset).v[2];
+    *(float *)((longlong)(source->input).consts + 0xbc) = (source->prevFrameEyeOffset).v[3];
+    source->constVersions[0xb] = source->constVersions[0xb] + 1;
+    R_SetPreciseCodeConstantFromVec4(source,0xc,&source->prevFrameEyeOffset);
   }
   return;
 }
@@ -829,27 +829,27 @@ void __cdecl R_Set2D(GfxCmdBufSourceState *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_CmdBufSet3D(GfxCmdBufSourceState *param_1)
+void __cdecl R_CmdBufSet3D(GfxCmdBufSourceState *source)
 
 {
-  tmat44_t<vec4_t> *ptVar1;
+  tmat44_t<vec4_t> *out;
   
-  R_MatrixNeedsRefresh(param_1,0xa0);
-  R_MatrixNeedsRefresh(param_1,0xa2);
-  ptVar1 = &R_GetActiveMatrixForEdit(param_1,0xaa)->m;
-  MatrixIdentity44(ptVar1);
-  (param_1->input).consts[0].v[0] = (param_1->eyeOffset).v[0];
-  (param_1->input).consts[0].v[1] = (param_1->eyeOffset).v[1];
-  (param_1->input).consts[0].v[2] = (param_1->eyeOffset).v[2];
-  (param_1->input).consts[0].v[3] = (param_1->eyeOffset).v[3];
-  param_1->constVersions[0] = param_1->constVersions[0] + 1;
-  R_SetPreciseCodeConstantFromVec4(param_1,1,&param_1->eyeOffset);
-  (param_1->input).consts[0xb].v[0] = (param_1->prevFrameEyeOffset).v[0];
-  *(float *)((longlong)(param_1->input).consts + 0xb4) = (param_1->prevFrameEyeOffset).v[1];
-  *(float *)((longlong)(param_1->input).consts + 0xb8) = (param_1->prevFrameEyeOffset).v[2];
-  *(float *)((longlong)(param_1->input).consts + 0xbc) = (param_1->prevFrameEyeOffset).v[3];
-  param_1->constVersions[0xb] = param_1->constVersions[0xb] + 1;
-  R_SetPreciseCodeConstantFromVec4(param_1,0xc,&param_1->prevFrameEyeOffset);
+  R_MatrixNeedsRefresh(source,0xa0);
+  R_MatrixNeedsRefresh(source,0xa2);
+  out = &R_GetActiveMatrixForEdit(source,0xaa)->m;
+  MatrixIdentity44(out);
+  (source->input).consts[0].v[0] = (source->eyeOffset).v[0];
+  (source->input).consts[0].v[1] = (source->eyeOffset).v[1];
+  (source->input).consts[0].v[2] = (source->eyeOffset).v[2];
+  (source->input).consts[0].v[3] = (source->eyeOffset).v[3];
+  source->constVersions[0] = source->constVersions[0] + 1;
+  R_SetPreciseCodeConstantFromVec4(source,1,&source->eyeOffset);
+  (source->input).consts[0xb].v[0] = (source->prevFrameEyeOffset).v[0];
+  *(float *)((longlong)(source->input).consts + 0xb4) = (source->prevFrameEyeOffset).v[1];
+  *(float *)((longlong)(source->input).consts + 0xb8) = (source->prevFrameEyeOffset).v[2];
+  *(float *)((longlong)(source->input).consts + 0xbc) = (source->prevFrameEyeOffset).v[3];
+  source->constVersions[0xb] = source->constVersions[0xb] + 1;
+  R_SetPreciseCodeConstantFromVec4(source,0xc,&source->prevFrameEyeOffset);
   return;
 }
 
@@ -870,7 +870,7 @@ void __cdecl R_CmdBufSet3D(GfxCmdBufSourceState *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_Set3D(GfxCmdBufSourceState *param_1)
+void __cdecl R_Set3D(GfxCmdBufSourceState *source)
 
 {
   undefined8 uVar1;
@@ -879,74 +879,74 @@ void __cdecl R_Set3D(GfxCmdBufSourceState *param_1)
   undefined8 uVar4;
   undefined8 uVar5;
   GfxViewParms *pGVar6;
-  tmat44_t<vec4_t> *ptVar7;
-  longlong lVar8;
-  GfxViewParms *pGVar9;
+  tmat44_t<vec4_t> *out;
+  longlong lVar7;
+  GfxViewParms *pGVar8;
   
-  if (param_1->viewMode != VIEW_MODE_3D) {
-    param_1->viewMode = VIEW_MODE_3D;
-    lVar8 = 3;
-    pGVar6 = &param_1->viewParms;
-    pGVar9 = &param_1->viewParms3D;
+  if (source->viewMode != VIEW_MODE_3D) {
+    source->viewMode = VIEW_MODE_3D;
+    lVar7 = 3;
+    pGVar6 = &source->viewParms;
+    pGVar8 = &source->viewParms3D;
     do {
-      uVar3 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 8);
-      uVar4 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x10);
-      uVar5 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x18);
-      uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x30);
-      uVar2 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x38);
-      *(undefined8 *)&(pGVar6->viewMatrix).m = *(undefined8 *)&(pGVar9->viewMatrix).m;
+      uVar3 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 8);
+      uVar4 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x10);
+      uVar5 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x18);
+      uVar1 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x30);
+      uVar2 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x38);
+      *(undefined8 *)&(pGVar6->viewMatrix).m = *(undefined8 *)&(pGVar8->viewMatrix).m;
       *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 8) = uVar3;
       *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 0x10) = uVar4;
       *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 0x18) = uVar5;
-      uVar3 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x28);
-      uVar4 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x30);
-      uVar5 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x38);
+      uVar3 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x28);
+      uVar4 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x30);
+      uVar5 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x38);
       *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 0x20) =
-           *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x20);
+           *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x20);
       *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 0x28) = uVar3;
       *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 0x30) = uVar4;
       *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 0x38) = uVar5;
-      uVar3 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 8);
-      uVar4 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x10);
-      uVar5 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x18);
-      *(undefined8 *)&(pGVar6->projectionMatrix).m = *(undefined8 *)&(pGVar9->projectionMatrix).m;
+      uVar3 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 8);
+      uVar4 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x10);
+      uVar5 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x18);
+      *(undefined8 *)&(pGVar6->projectionMatrix).m = *(undefined8 *)&(pGVar8->projectionMatrix).m;
       *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 8) = uVar3;
       *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 0x10) = uVar4;
       *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 0x18) = uVar5;
-      uVar3 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x28);
+      uVar3 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x28);
       *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 0x20) =
-           *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x20);
+           *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x20);
       *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 0x28) = uVar3;
       *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 0x30) = uVar1;
       *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 0x38) = uVar2;
-      lVar8 = lVar8 + -1;
+      lVar7 = lVar7 + -1;
       pGVar6 = (GfxViewParms *)&pGVar6->viewProjectionMatrix;
-      pGVar9 = (GfxViewParms *)&pGVar9->viewProjectionMatrix;
-    } while (lVar8 != 0);
-    (param_1->eyeOffset).v[0] = (param_1->viewParms).camera.origin.v[0];
-    (param_1->eyeOffset).v[1] = (param_1->viewParms).camera.origin.v[1];
-    (param_1->eyeOffset).v[2] = (param_1->viewParms).camera.origin.v[2];
-    (param_1->eyeOffset).v[3] = 1.0;
-    (param_1->prevFrameEyeOffset).v[0] = (param_1->prevFrameViewParms3D).camera.origin.v[0];
-    (param_1->prevFrameEyeOffset).v[1] = (param_1->prevFrameViewParms3D).camera.origin.v[1];
-    (param_1->prevFrameEyeOffset).v[2] = (param_1->prevFrameViewParms3D).camera.origin.v[2];
-    (param_1->prevFrameEyeOffset).v[3] = 1.0;
-    R_MatrixNeedsRefresh(param_1,0xa0);
-    R_MatrixNeedsRefresh(param_1,0xa2);
-    ptVar7 = &R_GetActiveMatrixForEdit(param_1,0xaa)->m;
-    MatrixIdentity44(ptVar7);
-    (param_1->input).consts[0].v[0] = (param_1->eyeOffset).v[0];
-    (param_1->input).consts[0].v[1] = (param_1->eyeOffset).v[1];
-    (param_1->input).consts[0].v[2] = (param_1->eyeOffset).v[2];
-    (param_1->input).consts[0].v[3] = (param_1->eyeOffset).v[3];
-    param_1->constVersions[0] = param_1->constVersions[0] + 1;
-    R_SetPreciseCodeConstantFromVec4(param_1,1,&param_1->eyeOffset);
-    (param_1->input).consts[0xb].v[0] = (param_1->prevFrameEyeOffset).v[0];
-    *(float *)((longlong)(param_1->input).consts + 0xb4) = (param_1->prevFrameEyeOffset).v[1];
-    *(float *)((longlong)(param_1->input).consts + 0xb8) = (param_1->prevFrameEyeOffset).v[2];
-    *(float *)((longlong)(param_1->input).consts + 0xbc) = (param_1->prevFrameEyeOffset).v[3];
-    param_1->constVersions[0xb] = param_1->constVersions[0xb] + 1;
-    R_SetPreciseCodeConstantFromVec4(param_1,0xc,&param_1->prevFrameEyeOffset);
+      pGVar8 = (GfxViewParms *)&pGVar8->viewProjectionMatrix;
+    } while (lVar7 != 0);
+    (source->eyeOffset).v[0] = (source->viewParms).camera.origin.v[0];
+    (source->eyeOffset).v[1] = (source->viewParms).camera.origin.v[1];
+    (source->eyeOffset).v[2] = (source->viewParms).camera.origin.v[2];
+    (source->eyeOffset).v[3] = 1.0;
+    (source->prevFrameEyeOffset).v[0] = (source->prevFrameViewParms3D).camera.origin.v[0];
+    (source->prevFrameEyeOffset).v[1] = (source->prevFrameViewParms3D).camera.origin.v[1];
+    (source->prevFrameEyeOffset).v[2] = (source->prevFrameViewParms3D).camera.origin.v[2];
+    (source->prevFrameEyeOffset).v[3] = 1.0;
+    R_MatrixNeedsRefresh(source,0xa0);
+    R_MatrixNeedsRefresh(source,0xa2);
+    out = &R_GetActiveMatrixForEdit(source,0xaa)->m;
+    MatrixIdentity44(out);
+    (source->input).consts[0].v[0] = (source->eyeOffset).v[0];
+    (source->input).consts[0].v[1] = (source->eyeOffset).v[1];
+    (source->input).consts[0].v[2] = (source->eyeOffset).v[2];
+    (source->input).consts[0].v[3] = (source->eyeOffset).v[3];
+    source->constVersions[0] = source->constVersions[0] + 1;
+    R_SetPreciseCodeConstantFromVec4(source,1,&source->eyeOffset);
+    (source->input).consts[0xb].v[0] = (source->prevFrameEyeOffset).v[0];
+    *(float *)((longlong)(source->input).consts + 0xb4) = (source->prevFrameEyeOffset).v[1];
+    *(float *)((longlong)(source->input).consts + 0xb8) = (source->prevFrameEyeOffset).v[2];
+    *(float *)((longlong)(source->input).consts + 0xbc) = (source->prevFrameEyeOffset).v[3];
+    source->constVersions[0xb] = source->constVersions[0xb] + 1;
+    R_SetPreciseCodeConstantFromVec4(source,0xc,&source->prevFrameEyeOffset);
   }
   return;
 }
@@ -969,8 +969,8 @@ void __cdecl R_Set3D(GfxCmdBufSourceState *param_1)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-R_BeginViewInternal(GfxCmdBufSourceState *param_1,GfxSceneDef *param_2,GfxViewParms *param_3,
-                   GfxViewParms *param_4)
+R_BeginViewInternal(GfxCmdBufSourceState *source,GfxSceneDef *sceneDef,GfxViewParms *viewParms,
+                   GfxViewParms *prevFrameViewParms)
 
 {
   undefined8 uVar1;
@@ -980,191 +980,191 @@ R_BeginViewInternal(GfxCmdBufSourceState *param_1,GfxSceneDef *param_2,GfxViewPa
   undefined8 uVar5;
   float fVar6;
   GfxViewParms *pGVar7;
-  tmat44_t<vec4_t> *ptVar8;
-  GfxViewParms *pGVar9;
+  tmat44_t<vec4_t> *out;
+  GfxViewParms *pGVar8;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
   
-  if (param_2 == (GfxSceneDef *)0x0) {
+  if (sceneDef == (GfxSceneDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x287,
                        ASSERT_TYPE_ASSERT,"(sceneDef)","%s");
   }
-  if (param_3 == (GfxViewParms *)0x0) {
+  if (viewParms == (GfxViewParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x288,
                        ASSERT_TYPE_ASSERT,"(viewParms)","%s");
   }
-  fVar6 = param_2->floatTime;
-  uVar1 = *(undefined8 *)&param_2->viewOffset;
-  uVar2 = *(undefined8 *)((longlong)&param_2->viewOffset + 8);
-  uVar3 = *(undefined8 *)((longlong)&param_2->viewOffsetPrev + 4);
+  fVar6 = sceneDef->floatTime;
+  uVar1 = *(undefined8 *)&sceneDef->viewOffset;
+  uVar2 = *(undefined8 *)((longlong)&sceneDef->viewOffset + 8);
+  uVar3 = *(undefined8 *)((longlong)&sceneDef->viewOffsetPrev + 4);
+  lVar9 = 3;
+  (source->sceneDef).time = sceneDef->time;
+  (source->sceneDef).floatTime = fVar6;
+  *(undefined8 *)&(source->sceneDef).viewOffset = uVar1;
+  *(undefined8 *)((longlong)&(source->sceneDef).viewOffset + 8) = uVar2;
+  *(undefined8 *)((longlong)&(source->sceneDef).viewOffsetPrev + 4) = uVar3;
   lVar10 = 3;
-  (param_1->sceneDef).time = param_2->time;
-  (param_1->sceneDef).floatTime = fVar6;
-  *(undefined8 *)&(param_1->sceneDef).viewOffset = uVar1;
-  *(undefined8 *)((longlong)&(param_1->sceneDef).viewOffset + 8) = uVar2;
-  *(undefined8 *)((longlong)&(param_1->sceneDef).viewOffsetPrev + 4) = uVar3;
-  lVar11 = 3;
-  pGVar7 = &param_1->viewParms3D;
-  pGVar9 = param_3;
+  pGVar7 = &source->viewParms3D;
+  pGVar8 = viewParms;
   do {
-    uVar1 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 8);
-    *(undefined8 *)&(pGVar7->viewMatrix).m = *(undefined8 *)&(pGVar9->viewMatrix).m;
+    uVar1 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 8);
+    *(undefined8 *)&(pGVar7->viewMatrix).m = *(undefined8 *)&(pGVar8->viewMatrix).m;
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 8) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x18);
+    uVar1 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x18);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x10) =
-         *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x10);
+         *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x10);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x18) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x28);
+    uVar1 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x28);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x20) =
-         *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x20);
+         *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x20);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x28) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x38);
+    uVar1 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x38);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x30) =
-         *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x30);
+         *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x30);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x38) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 8);
-    *(undefined8 *)&(pGVar7->projectionMatrix).m = *(undefined8 *)&(pGVar9->projectionMatrix).m;
+    uVar1 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 8);
+    *(undefined8 *)&(pGVar7->projectionMatrix).m = *(undefined8 *)&(pGVar8->projectionMatrix).m;
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 8) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x18);
+    uVar1 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x18);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x10) =
-         *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x10);
+         *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x10);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x18) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x28);
+    uVar1 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x28);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x20) =
-         *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x20);
+         *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x20);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x28) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x38);
+    uVar1 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x38);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x30) =
-         *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x30);
+         *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x30);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x38) = uVar1;
-    lVar11 = lVar11 + -1;
+    lVar10 = lVar10 + -1;
     pGVar7 = (GfxViewParms *)&pGVar7->viewProjectionMatrix;
-    pGVar9 = (GfxViewParms *)&pGVar9->viewProjectionMatrix;
-  } while (lVar11 != 0);
-  lVar11 = 3;
-  pGVar7 = &param_1->prevFrameViewParms3D;
-  if (param_4 != (GfxViewParms *)0x0) {
-    param_3 = param_4;
+    pGVar8 = (GfxViewParms *)&pGVar8->viewProjectionMatrix;
+  } while (lVar10 != 0);
+  lVar10 = 3;
+  pGVar7 = &source->prevFrameViewParms3D;
+  if (prevFrameViewParms != (GfxViewParms *)0x0) {
+    viewParms = prevFrameViewParms;
   }
   do {
-    uVar1 = *(undefined8 *)((longlong)&(param_3->viewMatrix).m + 8);
-    *(undefined8 *)&(pGVar7->viewMatrix).m = *(undefined8 *)&(param_3->viewMatrix).m;
+    uVar1 = *(undefined8 *)((longlong)&(viewParms->viewMatrix).m + 8);
+    *(undefined8 *)&(pGVar7->viewMatrix).m = *(undefined8 *)&(viewParms->viewMatrix).m;
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 8) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_3->viewMatrix).m + 0x18);
+    uVar1 = *(undefined8 *)((longlong)&(viewParms->viewMatrix).m + 0x18);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x10) =
-         *(undefined8 *)((longlong)&(param_3->viewMatrix).m + 0x10);
+         *(undefined8 *)((longlong)&(viewParms->viewMatrix).m + 0x10);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x18) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_3->viewMatrix).m + 0x28);
+    uVar1 = *(undefined8 *)((longlong)&(viewParms->viewMatrix).m + 0x28);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x20) =
-         *(undefined8 *)((longlong)&(param_3->viewMatrix).m + 0x20);
+         *(undefined8 *)((longlong)&(viewParms->viewMatrix).m + 0x20);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x28) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_3->viewMatrix).m + 0x38);
+    uVar1 = *(undefined8 *)((longlong)&(viewParms->viewMatrix).m + 0x38);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x30) =
-         *(undefined8 *)((longlong)&(param_3->viewMatrix).m + 0x30);
+         *(undefined8 *)((longlong)&(viewParms->viewMatrix).m + 0x30);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x38) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_3->projectionMatrix).m + 8);
-    *(undefined8 *)&(pGVar7->projectionMatrix).m = *(undefined8 *)&(param_3->projectionMatrix).m;
+    uVar1 = *(undefined8 *)((longlong)&(viewParms->projectionMatrix).m + 8);
+    *(undefined8 *)&(pGVar7->projectionMatrix).m = *(undefined8 *)&(viewParms->projectionMatrix).m;
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 8) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_3->projectionMatrix).m + 0x18);
+    uVar1 = *(undefined8 *)((longlong)&(viewParms->projectionMatrix).m + 0x18);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x10) =
-         *(undefined8 *)((longlong)&(param_3->projectionMatrix).m + 0x10);
+         *(undefined8 *)((longlong)&(viewParms->projectionMatrix).m + 0x10);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x18) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_3->projectionMatrix).m + 0x28);
+    uVar1 = *(undefined8 *)((longlong)&(viewParms->projectionMatrix).m + 0x28);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x20) =
-         *(undefined8 *)((longlong)&(param_3->projectionMatrix).m + 0x20);
+         *(undefined8 *)((longlong)&(viewParms->projectionMatrix).m + 0x20);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x28) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_3->projectionMatrix).m + 0x38);
+    uVar1 = *(undefined8 *)((longlong)&(viewParms->projectionMatrix).m + 0x38);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x30) =
-         *(undefined8 *)((longlong)&(param_3->projectionMatrix).m + 0x30);
+         *(undefined8 *)((longlong)&(viewParms->projectionMatrix).m + 0x30);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x38) = uVar1;
-    lVar11 = lVar11 + -1;
+    lVar10 = lVar10 + -1;
     pGVar7 = (GfxViewParms *)&pGVar7->viewProjectionMatrix;
-    param_3 = (GfxViewParms *)&param_3->viewProjectionMatrix;
-  } while (lVar11 != 0);
-  (param_1->skinnedPlacement).base.origin.v[0] = (param_2->viewOffset).v[0];
-  (param_1->skinnedPlacement).base.origin.v[1] = (param_2->viewOffset).v[1];
-  (param_1->skinnedPlacement).base.origin.v[2] = (param_2->viewOffset).v[2];
-  (param_1->skinnedPlacementPrevFrame).base.origin.v[0] = (param_2->viewOffsetPrev).v[0];
-  (param_1->skinnedPlacementPrevFrame).base.origin.v[1] = (param_2->viewOffsetPrev).v[1];
-  (param_1->skinnedPlacementPrevFrame).base.origin.v[2] = (param_2->viewOffsetPrev).v[2];
-  param_1->viewMode = VIEW_MODE_3D;
-  pGVar7 = &param_1->viewParms;
-  pGVar9 = &param_1->viewParms3D;
+    viewParms = (GfxViewParms *)&viewParms->viewProjectionMatrix;
+  } while (lVar10 != 0);
+  (source->skinnedPlacement).base.origin.v[0] = (sceneDef->viewOffset).v[0];
+  (source->skinnedPlacement).base.origin.v[1] = (sceneDef->viewOffset).v[1];
+  (source->skinnedPlacement).base.origin.v[2] = (sceneDef->viewOffset).v[2];
+  (source->skinnedPlacementPrevFrame).base.origin.v[0] = (sceneDef->viewOffsetPrev).v[0];
+  (source->skinnedPlacementPrevFrame).base.origin.v[1] = (sceneDef->viewOffsetPrev).v[1];
+  (source->skinnedPlacementPrevFrame).base.origin.v[2] = (sceneDef->viewOffsetPrev).v[2];
+  source->viewMode = VIEW_MODE_3D;
+  pGVar7 = &source->viewParms;
+  pGVar8 = &source->viewParms3D;
   do {
-    uVar3 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 8);
-    uVar4 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x10);
-    uVar5 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x18);
-    uVar1 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x30);
-    uVar2 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x38);
-    *(undefined8 *)&(pGVar7->viewMatrix).m = *(undefined8 *)&(pGVar9->viewMatrix).m;
+    uVar3 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 8);
+    uVar4 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x10);
+    uVar5 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x18);
+    uVar1 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x30);
+    uVar2 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x38);
+    *(undefined8 *)&(pGVar7->viewMatrix).m = *(undefined8 *)&(pGVar8->viewMatrix).m;
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 8) = uVar3;
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x10) = uVar4;
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x18) = uVar5;
-    uVar3 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x28);
-    uVar4 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x30);
-    uVar5 = *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x38);
+    uVar3 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x28);
+    uVar4 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x30);
+    uVar5 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x38);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x20) =
-         *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x20);
+         *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x20);
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x28) = uVar3;
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x30) = uVar4;
     *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x38) = uVar5;
-    uVar3 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 8);
-    uVar4 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x10);
-    uVar5 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x18);
-    *(undefined8 *)&(pGVar7->projectionMatrix).m = *(undefined8 *)&(pGVar9->projectionMatrix).m;
+    uVar3 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 8);
+    uVar4 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x10);
+    uVar5 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x18);
+    *(undefined8 *)&(pGVar7->projectionMatrix).m = *(undefined8 *)&(pGVar8->projectionMatrix).m;
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 8) = uVar3;
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x10) = uVar4;
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x18) = uVar5;
-    uVar3 = *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x28);
+    uVar3 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x28);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x20) =
-         *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x20);
+         *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x20);
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x28) = uVar3;
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x30) = uVar1;
     *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x38) = uVar2;
-    lVar10 = lVar10 + -1;
+    lVar9 = lVar9 + -1;
     pGVar7 = (GfxViewParms *)&pGVar7->viewProjectionMatrix;
-    pGVar9 = (GfxViewParms *)&pGVar9->viewProjectionMatrix;
-  } while (lVar10 != 0);
-  (param_1->eyeOffset).v[0] = (param_1->viewParms).camera.origin.v[0];
-  (param_1->eyeOffset).v[1] = (param_1->viewParms).camera.origin.v[1];
-  (param_1->eyeOffset).v[2] = (param_1->viewParms).camera.origin.v[2];
-  (param_1->eyeOffset).v[3] = 1.0;
-  (param_1->prevFrameEyeOffset).v[0] = (param_1->prevFrameViewParms3D).camera.origin.v[0];
-  (param_1->prevFrameEyeOffset).v[1] = (param_1->prevFrameViewParms3D).camera.origin.v[1];
-  (param_1->prevFrameEyeOffset).v[2] = (param_1->prevFrameViewParms3D).camera.origin.v[2];
-  (param_1->prevFrameEyeOffset).v[3] = 1.0;
-  R_MatrixNeedsRefresh(param_1,0xa0);
-  R_MatrixNeedsRefresh(param_1,0xa2);
-  ptVar8 = &R_GetActiveMatrixForEdit(param_1,0xaa)->m;
-  MatrixIdentity44(ptVar8);
-  (param_1->input).consts[0].v[0] = (param_1->eyeOffset).v[0];
-  (param_1->input).consts[0].v[1] = (param_1->eyeOffset).v[1];
-  (param_1->input).consts[0].v[2] = (param_1->eyeOffset).v[2];
-  (param_1->input).consts[0].v[3] = (param_1->eyeOffset).v[3];
-  param_1->constVersions[0] = param_1->constVersions[0] + 1;
-  R_SetPreciseCodeConstantFromVec4(param_1,1,&param_1->eyeOffset);
-  (param_1->input).consts[0xb].v[0] = (param_1->prevFrameEyeOffset).v[0];
-  *(float *)((longlong)(param_1->input).consts + 0xb4) = (param_1->prevFrameEyeOffset).v[1];
-  *(float *)((longlong)(param_1->input).consts + 0xb8) = (param_1->prevFrameEyeOffset).v[2];
-  *(float *)((longlong)(param_1->input).consts + 0xbc) = (param_1->prevFrameEyeOffset).v[3];
-  param_1->constVersions[0xb] = param_1->constVersions[0xb] + 1;
-  R_SetPreciseCodeConstantFromVec4(param_1,0xc,&param_1->prevFrameEyeOffset);
+    pGVar8 = (GfxViewParms *)&pGVar8->viewProjectionMatrix;
+  } while (lVar9 != 0);
+  (source->eyeOffset).v[0] = (source->viewParms).camera.origin.v[0];
+  (source->eyeOffset).v[1] = (source->viewParms).camera.origin.v[1];
+  (source->eyeOffset).v[2] = (source->viewParms).camera.origin.v[2];
+  (source->eyeOffset).v[3] = 1.0;
+  (source->prevFrameEyeOffset).v[0] = (source->prevFrameViewParms3D).camera.origin.v[0];
+  (source->prevFrameEyeOffset).v[1] = (source->prevFrameViewParms3D).camera.origin.v[1];
+  (source->prevFrameEyeOffset).v[2] = (source->prevFrameViewParms3D).camera.origin.v[2];
+  (source->prevFrameEyeOffset).v[3] = 1.0;
+  R_MatrixNeedsRefresh(source,0xa0);
+  R_MatrixNeedsRefresh(source,0xa2);
+  out = &R_GetActiveMatrixForEdit(source,0xaa)->m;
+  MatrixIdentity44(out);
+  (source->input).consts[0].v[0] = (source->eyeOffset).v[0];
+  (source->input).consts[0].v[1] = (source->eyeOffset).v[1];
+  (source->input).consts[0].v[2] = (source->eyeOffset).v[2];
+  (source->input).consts[0].v[3] = (source->eyeOffset).v[3];
+  source->constVersions[0] = source->constVersions[0] + 1;
+  R_SetPreciseCodeConstantFromVec4(source,1,&source->eyeOffset);
+  (source->input).consts[0xb].v[0] = (source->prevFrameEyeOffset).v[0];
+  *(float *)((longlong)(source->input).consts + 0xb4) = (source->prevFrameEyeOffset).v[1];
+  *(float *)((longlong)(source->input).consts + 0xb8) = (source->prevFrameEyeOffset).v[2];
+  *(float *)((longlong)(source->input).consts + 0xbc) = (source->prevFrameEyeOffset).v[3];
+  source->constVersions[0xb] = source->constVersions[0xb] + 1;
+  R_SetPreciseCodeConstantFromVec4(source,0xc,&source->prevFrameEyeOffset);
   MatrixInverse44Aligned
-            (&(param_1->viewParms).viewProjectionMatrix.m,
-             &(param_1->inverseViewProjectionMatrixNoOrigin3D).m);
-  R_SetViewportMSParams(param_1,1.0);
-  if (param_1->materialTime != 0.0) {
+            (&(source->viewParms).viewProjectionMatrix.m,
+             &(source->inverseViewProjectionMatrixNoOrigin3D).m);
+  R_SetViewportMSParams(source,1.0);
+  if (source->materialTime != 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_utils.cpp",0x299,
                        ASSERT_TYPE_ASSERT,"(!source->materialTime)","%s");
   }
-  R_SetGameTime(param_1,param_2->floatTime);
-  R_SetScriptablePackedColorEmissive(param_1,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
-  R_SetScriptableTemperature(param_1,&SCRIPTABLE_TEMPERATURE_DEFAULT);
-  R_SetMaterialEntityID(param_1,0);
-  R_SetEyeSensorPupilSize(param_1,0.0);
+  R_SetGameTime(source,sceneDef->floatTime);
+  R_SetScriptablePackedColorEmissive(source,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
+  R_SetScriptableTemperature(source,&SCRIPTABLE_TEMPERATURE_DEFAULT);
+  R_SetMaterialEntityID(source,0);
+  R_SetEyeSensorPupilSize(source,0.0);
   return;
 }
 
@@ -1185,24 +1185,24 @@ R_BeginViewInternal(GfxCmdBufSourceState *param_1,GfxSceneDef *param_2,GfxViewPa
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_SetCodeConstantFromVec4(GfxCmdBufSourceState *param_1,uint param_2,vec4_t *param_3)
+void __cdecl R_SetCodeConstantFromVec4(GfxCmdBufSourceState *source,uint constant,vec4_t *value)
 
 {
   vec4_t *pvVar1;
   
-  if (0x9f < param_2) {
+  if (0x9f < constant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x552,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( constant ) < (unsigned)( CONST_SRC_CODE_COUNT_FLOAT4 )",
                        "constant doesn\'t index CONST_SRC_CODE_COUNT_FLOAT4\n\t%i not in [0, %i)");
   }
-  pvVar1 = (param_1->input).consts + param_2;
-  pvVar1->v[0] = param_3->v[0];
-  pvVar1->v[1] = param_3->v[1];
-  pvVar1->v[2] = param_3->v[2];
-  pvVar1->v[3] = param_3->v[3];
-  if (0xad < param_2) {
+  pvVar1 = (source->input).consts + constant;
+  pvVar1->v[0] = value->v[0];
+  pvVar1->v[1] = value->v[1];
+  pvVar1->v[2] = value->v[2];
+  pvVar1->v[3] = value->v[3];
+  if (0xad < constant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x4fd,
                        ASSERT_TYPE_ASSERT,
@@ -1211,7 +1211,7 @@ void __cdecl R_SetCodeConstantFromVec4(GfxCmdBufSourceState *param_1,uint param_
                        "constant doesn\'t index ARRAY_COUNT( source->constVersions )\n\t%i not in [0, %i)"
                       );
   }
-  param_1->constVersions[param_2] = param_1->constVersions[param_2] + 1;
+  source->constVersions[constant] = source->constVersions[constant] + 1;
   return;
 }
 
@@ -1235,7 +1235,7 @@ void __cdecl R_SetCodeConstantFromVec4(GfxCmdBufSourceState *param_1,uint param_
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-R_SetPreciseCodeConstantFromVec4(GfxCmdBufSourceState *param_1,uint param_2,vec4_t *param_3)
+R_SetPreciseCodeConstantFromVec4(GfxCmdBufSourceState *source,uint constant,vec4_t *value)
 
 {
   undefined1 auStackY_68 [32];
@@ -1243,18 +1243,18 @@ R_SetPreciseCodeConstantFromVec4(GfxCmdBufSourceState *param_1,uint param_2,vec4
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (0x9f < param_2) {
+  if (0x9f < constant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x587,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( constant ) < (unsigned)( CONST_SRC_CODE_COUNT_FLOAT4 )",
                        "constant doesn\'t index CONST_SRC_CODE_COUNT_FLOAT4\n\t%i not in [0, %i)");
   }
-  local_28.v[0] = (float)(int)(param_3->v[0] * 4096.0);
-  local_28.v[1] = (float)(int)(param_3->v[1] * 4096.0);
-  local_28.v[2] = (float)(int)(param_3->v[2] * 4096.0);
-  local_28.v[3] = (float)(int)(param_3->v[3] * 4096.0);
-  R_SetCodeConstantFromVec4(param_1,param_2,&local_28);
+  local_28.v[0] = (float)(int)(value->v[0] * 4096.0);
+  local_28.v[1] = (float)(int)(value->v[1] * 4096.0);
+  local_28.v[2] = (float)(int)(value->v[2] * 4096.0);
+  local_28.v[3] = (float)(int)(value->v[3] * 4096.0);
+  R_SetCodeConstantFromVec4(source,constant,&local_28);
   return;
 }
 

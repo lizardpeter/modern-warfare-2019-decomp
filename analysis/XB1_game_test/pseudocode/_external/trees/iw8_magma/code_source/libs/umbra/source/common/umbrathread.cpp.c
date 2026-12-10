@@ -79,7 +79,7 @@ Thread * __cdecl Umbra::ThreadPool::get(void)
 
 // 1438C1520  release  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrathread.cpp:52)
 
-void __cdecl Umbra::ThreadPool::release(Thread *param_1)
+void __cdecl Umbra::ThreadPool::release(Thread *thread)
 
 {
   ImpThread *this;
@@ -88,9 +88,9 @@ void __cdecl Umbra::ThreadPool::release(Thread *param_1)
   undefined8 in_R9;
   undefined8 uVar3;
   
-  if (param_1 != (Thread *)0x0) {
+  if (thread != (Thread *)0x0) {
     uVar3 = 0xfffffffffffffffe;
-    this = param_1->m_impl;
+    this = thread->m_impl;
     if (this != (ImpThread *)0x0) {
       ImpThread::waitToFinish(this,0xffffffff);
       SVar1 = ImpThread::getState(this);
@@ -103,10 +103,10 @@ void __cdecl Umbra::ThreadPool::release(Thread *param_1)
         }
       }
       CriticalSection::~CriticalSection(&this->m_waitCSect);
-      (**(code **)((longlong)*param_1->m_allocator + 0x10))(param_1->m_allocator,param_1->m_impl);
+      (**(code **)((longlong)*thread->m_allocator + 0x10))(thread->m_allocator,thread->m_impl);
     }
     pAVar2 = getAllocator();
-    (**(code **)((longlong)*pAVar2 + 0x10))(pAVar2,param_1,*pAVar2,in_R9,uVar3);
+    (**(code **)((longlong)*pAVar2 + 0x10))(pAVar2,thread,*pAVar2,in_R9,uVar3);
   }
   return;
 }
@@ -134,7 +134,7 @@ void __thiscall Umbra::Runnable::~Runnable(Runnable *this)
 
 // 1438C0B00  Thread  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrathread.cpp:70)
 
-Thread * __thiscall Umbra::Thread::Thread(Thread *this,Allocator *param_1)
+Thread * __thiscall Umbra::Thread::Thread(Thread *this,Allocator *a)
 
 {
   ImpThread *pIVar1;
@@ -142,19 +142,19 @@ Thread * __thiscall Umbra::Thread::Thread(Thread *this,Allocator *param_1)
   ImpCriticalSection *lpCriticalSection;
   undefined1 local_res8 [8];
   
-  this->m_allocator = param_1;
-  if (param_1 == (Allocator *)0x0) {
-    param_1 = getAllocator();
-    this->m_allocator = param_1;
-    if (param_1 == (Allocator *)0x0) {
+  this->m_allocator = a;
+  if (a == (Allocator *)0x0) {
+    a = getAllocator();
+    this->m_allocator = a;
+    if (a == (Allocator *)0x0) {
       _wassert(L"a",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp",
                0x30);
     }
   }
   pIVar1 = (ImpThread *)
-           (**(code **)((longlong)*param_1 + 8))
-                     (param_1,0x38,
+           (**(code **)((longlong)*a + 8))
+                     (a,0x38,
                       "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrathread.cpp:73"
                      );
   if (pIVar1 == (ImpThread *)0x0) {
@@ -266,7 +266,7 @@ void __cdecl Umbra::Thread::yield(void)
 
 // 1438C1620  setFunction  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrathread.cpp:118)
 
-void __thiscall Umbra::Thread::setFunction(Thread *this,Runnable *param_1)
+void __thiscall Umbra::Thread::setFunction(Thread *this,Runnable *runMe)
 
 {
   ImpThread *this_00;
@@ -279,19 +279,19 @@ void __thiscall Umbra::Thread::setFunction(Thread *this,Runnable *param_1)
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\windows\\umbrawin32thread.inl"
              ,0xa7);
   }
-  if (param_1 == (Runnable *)0x0) {
+  if (runMe == (Runnable *)0x0) {
     _wassert(L"runMe != 0 && \"NULL Runnable is invalid\"",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\windows\\umbrawin32thread.inl"
              ,0xa8);
   }
-  this_00->m_client = param_1;
+  this_00->m_client = runMe;
   return;
 }
 
 
 // 1438C15F0  run  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrathread.cpp:137)
 
-bool __thiscall Umbra::Thread::run(Thread *this,void *param_1)
+bool __thiscall Umbra::Thread::run(Thread *this,void *param)
 
 {
   _wassert(L"!\"not implemented\"",
@@ -334,29 +334,29 @@ uint __thiscall Umbra::Thread::getExitCode(Thread *this)
 
 // 1438C1930  waitToFinish  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrathread.cpp:179)
 
-bool __thiscall Umbra::Thread::waitToFinish(Thread *this,uint param_1)
+bool __thiscall Umbra::Thread::waitToFinish(Thread *this,uint timeoutMs)
 
 {
   bool bVar1;
   
-  bVar1 = ImpThread::waitToFinish(this->m_impl,param_1);
+  bVar1 = ImpThread::waitToFinish(this->m_impl,timeoutMs);
   return bVar1;
 }
 
 
 // 1438C16A0  setPriority  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrathread.cpp:190)
 
-void __thiscall Umbra::Thread::setPriority(Thread *this,int param_1)
+void __thiscall Umbra::Thread::setPriority(Thread *this,int priority)
 
 {
   HANDLE hThread;
   
   hThread = this->m_impl->m_hThread;
-  this->m_impl->m_priority = param_1;
+  this->m_impl->m_priority = priority;
   if (hThread != (HANDLE)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001438c16af. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    SetThreadPriority(hThread,param_1);
+    SetThreadPriority(hThread,priority);
     return;
   }
   return;
@@ -375,17 +375,17 @@ int __cdecl Umbra::Thread::getNumProcessors(void)
 // 1438C0630  CriticalSection  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrathread.cpp:214)
 
 CriticalSection * __thiscall
-Umbra::CriticalSection::CriticalSection(CriticalSection *this,Allocator *param_1)
+Umbra::CriticalSection::CriticalSection(CriticalSection *this,Allocator *a)
 
 {
   ImpCriticalSection *lpCriticalSection;
   undefined1 local_res8 [8];
   
-  this->m_heap = param_1;
-  if (param_1 == (Allocator *)0x0) {
-    param_1 = getAllocator();
-    this->m_heap = param_1;
-    if (param_1 == (Allocator *)0x0) {
+  this->m_heap = a;
+  if (a == (Allocator *)0x0) {
+    a = getAllocator();
+    this->m_heap = a;
+    if (a == (Allocator *)0x0) {
       _wassert(L"a",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp",
                0x30);
@@ -393,8 +393,8 @@ Umbra::CriticalSection::CriticalSection(CriticalSection *this,Allocator *param_1
   }
   lpCriticalSection =
        (ImpCriticalSection *)
-       (**(code **)((longlong)*param_1 + 8))
-                 (param_1,0x30,
+       (**(code **)((longlong)*a + 8))
+                 (a,0x30,
                   "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrathread.cpp:218"
                  );
   if (lpCriticalSection != (ImpCriticalSection *)0x0) {
@@ -413,16 +413,16 @@ Umbra::CriticalSection::CriticalSection(CriticalSection *this,Allocator *param_1
 void __thiscall Umbra::CriticalSection::~CriticalSection(CriticalSection *this)
 
 {
-  ImpCriticalSection *lpCriticalSection;
+  ImpCriticalSection *this_00;
   
-  lpCriticalSection = this->m_impl;
-  if (lpCriticalSection != (ImpCriticalSection *)0x0) {
-    if (lpCriticalSection->m_entered != 0) {
+  this_00 = this->m_impl;
+  if (this_00 != (ImpCriticalSection *)0x0) {
+    if (this_00->m_entered != 0) {
       _wassert(L"!m_entered",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\windows\\umbrawin32thread.inl"
                ,0x198);
     }
-    DeleteCriticalSection((LPCRITICAL_SECTION)lpCriticalSection);
+    DeleteCriticalSection((LPCRITICAL_SECTION)this_00);
     (**(code **)((longlong)*this->m_heap + 0x10))(this->m_heap,this->m_impl);
   }
   return;
@@ -453,44 +453,44 @@ void __thiscall Umbra::CriticalSection::enter(CriticalSection *this)
 void __thiscall Umbra::CriticalSection::leave(CriticalSection *this)
 
 {
-  ImpCriticalSection *lpCriticalSection;
+  ImpCriticalSection *this_00;
   
-  lpCriticalSection = this->m_impl;
-  if (lpCriticalSection->m_entered == 0) {
+  this_00 = this->m_impl;
+  if (this_00->m_entered == 0) {
     _wassert(L"m_entered",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\windows\\umbrawin32thread.inl"
              ,0x1bb);
   }
-  lpCriticalSection->m_entered = 0;
+  this_00->m_entered = 0;
                     /* WARNING: Could not recover jumptable at 0x0001438c13a9. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  LeaveCriticalSection((LPCRITICAL_SECTION)lpCriticalSection);
+  LeaveCriticalSection((LPCRITICAL_SECTION)this_00);
   return;
 }
 
 
 // 1438C06F0  Mutex  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrathread.cpp:257)
 
-Mutex * __thiscall Umbra::Mutex::Mutex(Mutex *this,Allocator *param_1)
+Mutex * __thiscall Umbra::Mutex::Mutex(Mutex *this,Allocator *a)
 
 {
   ImpMutex *pIVar1;
   HANDLE pvVar2;
   undefined1 local_res8 [8];
   
-  this->m_heap = param_1;
-  if (param_1 == (Allocator *)0x0) {
-    param_1 = getAllocator();
-    this->m_heap = param_1;
-    if (param_1 == (Allocator *)0x0) {
+  this->m_heap = a;
+  if (a == (Allocator *)0x0) {
+    a = getAllocator();
+    this->m_heap = a;
+    if (a == (Allocator *)0x0) {
       _wassert(L"a",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp",
                0x30);
     }
   }
   pIVar1 = (ImpMutex *)
-           (**(code **)((longlong)*param_1 + 8))
-                     (param_1,8,
+           (**(code **)((longlong)*a + 8))
+                     (a,8,
                       "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrathread.cpp:261"
                      );
   if (pIVar1 != (ImpMutex *)0x0) {
@@ -606,7 +606,7 @@ void __thiscall Umbra::Mutex::release(Mutex *this)
 
 // 1438C1770  tryLock  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrathread.cpp:308)
 
-bool __thiscall Umbra::Mutex::tryLock(Mutex *this,int param_1)
+bool __thiscall Umbra::Mutex::tryLock(Mutex *this,int millis)
 
 {
   ImpMutex *pIVar1;
@@ -614,7 +614,7 @@ bool __thiscall Umbra::Mutex::tryLock(Mutex *this,int param_1)
   void *hHandle;
   
   pIVar1 = this->m_impl;
-  if (param_1 < 0) {
+  if (millis < 0) {
     _wassert(L"millis >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\windows\\umbrawin32thread.inl"
              ,0x23d);
@@ -626,7 +626,7 @@ bool __thiscall Umbra::Mutex::tryLock(Mutex *this,int param_1)
              ,0x23e);
     hHandle = pIVar1->m_hMutex;
   }
-  DVar2 = WaitForSingleObject(hHandle,param_1);
+  DVar2 = WaitForSingleObject(hHandle,millis);
   if (DVar2 == 0x80) {
     _wassert(L"result != ((((DWORD )0x00000080L) ) + 0 ) && \"Other thread exited or terminated without releasing this mutex!\""
              ,
@@ -639,7 +639,7 @@ bool __thiscall Umbra::Mutex::tryLock(Mutex *this,int param_1)
 
 // 1438C1880  waitToFinish  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/windows/umbrawin32thread.inl:314)
 
-bool __thiscall Umbra::ImpThread::waitToFinish(ImpThread *this,uint param_1)
+bool __thiscall Umbra::ImpThread::waitToFinish(ImpThread *this,uint timeoutMs)
 
 {
   State SVar1;
@@ -647,7 +647,7 @@ bool __thiscall Umbra::ImpThread::waitToFinish(ImpThread *this,uint param_1)
   
   SVar1 = getState(this);
   if ((SVar1 != NOT_RUN) && (this->m_hThread != (HANDLE)0x0)) {
-    DVar2 = WaitForSingleObject(this->m_hThread,param_1);
+    DVar2 = WaitForSingleObject(this->m_hThread,timeoutMs);
     if (DVar2 == 0x102) {
       return false;
     }
@@ -666,7 +666,7 @@ bool __thiscall Umbra::ImpThread::waitToFinish(ImpThread *this,uint param_1)
 
 // 1438C09C0  Semaphore  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrathread.cpp:321)
 
-Semaphore * __thiscall Umbra::Semaphore::Semaphore(Semaphore *this,int param_1,int param_2)
+Semaphore * __thiscall Umbra::Semaphore::Semaphore(Semaphore *this,int initialCount,int maxCount)
 
 {
   ImpSemaphore *pIVar1;
@@ -677,22 +677,23 @@ Semaphore * __thiscall Umbra::Semaphore::Semaphore(Semaphore *this,int param_1,i
     this->m_impl = (ImpSemaphore *)0x0;
   }
   else {
-    if (param_1 < 0) {
+    if (initialCount < 0) {
       _wassert(L"initialCount >= 0",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\windows\\umbrawin32thread.inl"
                ,0x274);
     }
-    if (param_2 < 1) {
+    if (maxCount < 1) {
       _wassert(L"maxCount > 0",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\windows\\umbrawin32thread.inl"
                ,0x275);
     }
-    if (param_2 < param_1) {
+    if (maxCount < initialCount) {
       _wassert(L"initialCount <= maxCount && \"Invalid setup\"",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\windows\\umbrawin32thread.inl"
                ,0x276);
     }
-    pvVar2 = CreateSemaphoreExW((LPSECURITY_ATTRIBUTES)0x0,param_1,param_2,(LPCWSTR)0x0,0,0x100002);
+    pvVar2 = CreateSemaphoreExW((LPSECURITY_ATTRIBUTES)0x0,initialCount,maxCount,(LPCWSTR)0x0,0,
+                                0x100002);
     pIVar1->m_hSemaphore = pvVar2;
     if (pvVar2 == (HANDLE)0x0) {
       _wassert(L"m_hSemaphore != 0 && \"Semaphore construction failed\"",
@@ -711,7 +712,7 @@ Semaphore * __thiscall Umbra::Semaphore::Semaphore(Semaphore *this,int param_1,i
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 Semaphore * __thiscall
-Umbra::Semaphore::Semaphore(Semaphore *this,String *param_1,int param_2,int param_3)
+Umbra::Semaphore::Semaphore(Semaphore *this,String *name,int initialCount,int maxCount)
 
 {
   ImpSemaphore *pIVar1;
@@ -727,17 +728,17 @@ Umbra::Semaphore::Semaphore(Semaphore *this,String *param_1,int param_2,int para
     this->m_impl = (ImpSemaphore *)0x0;
   }
   else {
-    if (param_2 < 0) {
+    if (initialCount < 0) {
       _wassert(L"initialCount >= 0",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\windows\\umbrawin32thread.inl"
                ,0x291);
     }
-    if (param_3 < 1) {
+    if (maxCount < 1) {
       _wassert(L"maxCount > 0",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\windows\\umbrawin32thread.inl"
                ,0x292);
     }
-    if (param_3 < param_2) {
+    if (maxCount < initialCount) {
       _wassert(L"initialCount <= maxCount && \"Invalid setup\"",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\windows\\umbrawin32thread.inl"
                ,0x293);
@@ -775,11 +776,12 @@ Umbra::Semaphore::Semaphore(Semaphore *this,String *param_1,int param_2,int para
     local_78[0x1e] = L'\0';
     local_78[0x1f] = L'\0';
     lpMultiByteStr = (LPCSTR)0x0;
-    if (param_1->m_string != &param_1->m_dummy) {
-      lpMultiByteStr = param_1->m_string;
+    if (name->m_string != &name->m_dummy) {
+      lpMultiByteStr = name->m_string;
     }
     MultiByteToWideChar(0,0,lpMultiByteStr,-1,local_78,0x20);
-    pvVar2 = CreateSemaphoreExW((LPSECURITY_ATTRIBUTES)0x0,param_2,param_3,local_78,0,0x100002);
+    pvVar2 = CreateSemaphoreExW((LPSECURITY_ATTRIBUTES)0x0,initialCount,maxCount,local_78,0,0x100002
+                               );
     pIVar1->m_hSemaphore = pvVar2;
     if (pvVar2 == (HANDLE)0x0) {
       _wassert(L"m_hSemaphore != 0 && \"Semaphore construction failed\"",
@@ -797,13 +799,13 @@ Umbra::Semaphore::Semaphore(Semaphore *this,String *param_1,int param_2,int para
 void __thiscall Umbra::Semaphore::~Semaphore(Semaphore *this)
 
 {
-  ImpSemaphore *pIVar1;
+  ImpSemaphore *ptr;
   
-  pIVar1 = this->m_impl;
-  if (pIVar1 != (ImpSemaphore *)0x0) {
-    CloseHandle(pIVar1->m_hSemaphore);
-    pIVar1->m_hSemaphore = (void *)0x0;
-    ::operator_delete(pIVar1,8);
+  ptr = this->m_impl;
+  if (ptr != (ImpSemaphore *)0x0) {
+    CloseHandle(ptr->m_hSemaphore);
+    ptr->m_hSemaphore = (void *)0x0;
+    ::operator_delete(ptr,8);
     this->m_impl = (ImpSemaphore *)0x0;
     return;
   }
@@ -850,19 +852,19 @@ void __thiscall Umbra::Semaphore::down(Semaphore *this)
 
 // 1438C16E0  tryDown  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrathread.cpp:378)
 
-bool __thiscall Umbra::Semaphore::tryDown(Semaphore *this,int param_1)
+bool __thiscall Umbra::Semaphore::tryDown(Semaphore *this,int millis)
 
 {
   ImpSemaphore *pIVar1;
   DWORD DVar2;
   
   pIVar1 = this->m_impl;
-  if (param_1 < 0) {
+  if (millis < 0) {
     _wassert(L"millis >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\windows\\umbrawin32thread.inl"
              ,0x2d6);
   }
-  DVar2 = WaitForSingleObject(pIVar1->m_hSemaphore,param_1);
+  DVar2 = WaitForSingleObject(pIVar1->m_hSemaphore,millis);
   if (DVar2 == 0x80) {
     _wassert(L"result != ((((DWORD )0x00000080L) ) + 0 ) && \"Thread exited or terminated without upping the semaphore\""
              ,
@@ -913,13 +915,13 @@ void __thiscall Umbra::Semaphore::up(Semaphore *this)
 
 // 1438C1050  freeTls  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/windows/umbrawin32thread.inl:784)
 
-void __cdecl Umbra::Thread::freeTls(int param_1)
+void __cdecl Umbra::Thread::freeTls(int idx)
 
 {
-  if (param_1 != -1) {
+  if (idx != -1) {
                     /* WARNING: Could not recover jumptable at 0x0001438c1055. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    TlsFree(param_1);
+    TlsFree(idx);
     return;
   }
   return;

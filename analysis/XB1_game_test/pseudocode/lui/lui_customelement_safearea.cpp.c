@@ -21,8 +21,8 @@
 
 void __cdecl
 LUIElement_SafeArea_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   float fVar1;
@@ -43,25 +43,25 @@ LUIElement_SafeArea_Layout
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
+  float unitScale_00;
+  undefined1 auVar18 [64];
+  float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
   
   pdVar5 = DVARFLT_safeArea_adjusted_horizontal;
-  auVar19._4_60_ = in_register_00001284;
-  auVar19._0_4_ = param_3;
-  fVar1 = (param_2->currentAnimationState).position.y.anchors[0];
-  fVar23 = (param_2->currentAnimationState).position.x.anchors[1];
-  fVar20 = (param_2->currentAnimationState).position.x.offsets[0];
-  fVar15 = (param_2->currentAnimationState).position.x.offsets[1];
-  fVar16 = (param_2->currentAnimationState).position.y.offsets[0];
-  fVar17 = (param_2->currentAnimationState).position.y.offsets[1];
-  fVar22 = (param_2->currentAnimationState).position.x.anchors[0];
-  fVar21 = (param_2->currentAnimationState).position.y.anchors[1];
-  auVar19 = ZEXT1664(auVar19._0_16_);
+  auVar18._4_60_ = in_register_00001284;
+  auVar18._0_4_ = unitScale;
+  fVar1 = (element->currentAnimationState).position.y.anchors[0];
+  fVar22 = (element->currentAnimationState).position.x.anchors[1];
+  fVar19 = (element->currentAnimationState).position.x.offsets[0];
+  fVar15 = (element->currentAnimationState).position.x.offsets[1];
+  fVar16 = (element->currentAnimationState).position.y.offsets[0];
+  fVar17 = (element->currentAnimationState).position.y.offsets[1];
+  fVar21 = (element->currentAnimationState).position.x.anchors[0];
+  fVar20 = (element->currentAnimationState).position.y.anchors[1];
+  auVar18 = ZEXT1664(auVar18._0_16_);
   if (DVARFLT_safeArea_adjusted_horizontal == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -87,47 +87,47 @@ LUIElement_SafeArea_Layout
     iVar8 = CL_GetLocalClientActiveCount();
     auVar13 = auVar14._0_16_;
     fVar11 = auVar12._0_4_;
-    if ((iVar8 < 2) || (param_1 != LOCAL_CLIENT_1)) {
+    if ((iVar8 < 2) || (localClientNum != LOCAL_CLIENT_1)) {
       uVar9 = 0;
     }
     else {
       uVar9 = 1;
     }
-    if ((iVar8 < 2) || (param_1 != LOCAL_CLIENT_0)) {
+    if ((iVar8 < 2) || (localClientNum != LOCAL_CLIENT_0)) {
       uVar10 = 0;
     }
     else {
       uVar10 = 1;
     }
   }
-  fVar18 = auVar19._0_4_;
+  unitScale_00 = auVar18._0_4_;
   auVar2 = vpcmpeqd_avx(ZEXT416(uVar9),ZEXT416(0));
   auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x40e66666),0),auVar13,auVar2);
   auVar3 = vpcmpeqd_avx(ZEXT416(uVar10),SUB6416(ZEXT464(0),0));
   auVar13 = vblendvps_avx(SUB6416(ZEXT464(0x40e66666),0),auVar13,auVar3);
-  if ((((fVar20 == fVar11) && (fVar15 == -fVar11)) && (fVar16 == auVar2._0_4_)) &&
+  if ((((fVar19 == fVar11) && (fVar15 == -fVar11)) && (fVar16 == auVar2._0_4_)) &&
      (fVar17 == -auVar13._0_4_)) {
     bVar7 = true;
   }
   else {
     bVar7 = false;
   }
-  fVar20 = fVar22 * 720.0 * cls.vidConfig.windowAspectRatio;
+  fVar19 = fVar21 * 720.0 * cls.vidConfig.windowAspectRatio;
   auVar3 = vpcmpeqd_avx(ZEXT416(uVar9),ZEXT416(0));
   auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x43d80000),0),SUB6416(ZEXT464(0x44340000),0),auVar3);
   auVar4 = vpcmpeqd_avx(ZEXT416(uVar9),ZEXT416(0));
   auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x43d80000),0),SUB6416(ZEXT464(0x44340000),0),auVar4);
   if (!bVar7) {
-    (param_2->currentAnimationState).position.x.offsets[1] =
-         fVar23 * 720.0 * cls.vidConfig.windowAspectRatio - fVar11;
-    (param_2->currentAnimationState).position.x.offsets[0] = fVar11 - fVar20;
-    param_2->layoutCached = false;
-    (param_2->currentAnimationState).position.y.offsets[1] = fVar21 * auVar4._0_4_ - auVar13._0_4_;
-    (param_2->currentAnimationState).position.y.offsets[0] = auVar2._0_4_ - auVar3._0_4_ * fVar1;
-    LUI_QuadCache_Element_Invalidate(param_2);
-    fVar18 = auVar19._0_4_;
+    (element->currentAnimationState).position.x.offsets[1] =
+         fVar22 * 720.0 * cls.vidConfig.windowAspectRatio - fVar11;
+    (element->currentAnimationState).position.x.offsets[0] = fVar11 - fVar19;
+    element->layoutCached = false;
+    (element->currentAnimationState).position.y.offsets[1] = fVar20 * auVar4._0_4_ - auVar13._0_4_;
+    (element->currentAnimationState).position.y.offsets[0] = auVar2._0_4_ - auVar3._0_4_ * fVar1;
+    LUI_QuadCache_Element_Invalidate(element);
+    unitScale_00 = auVar18._0_4_;
   }
-  LUIElement_DefaultLayout(param_1,param_2,fVar18,param_4,param_5);
+  LUIElement_DefaultLayout(localClientNum,element,unitScale_00,deltaTime,luaVM);
   return;
 }
 
@@ -168,30 +168,30 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupSafeArea__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupSafeArea(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupSafeArea(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->layoutFunction = LUIElement_SafeArea_Layout;
   pLVar2->usageFlags = pLVar2->usageFlags | RUN_LAYOUT_EVERY_FRAME;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

@@ -17,11 +17,11 @@ bdCrossPlatformFriendsErrorUser::bdCrossPlatformFriendsErrorUser
 
 bdCrossPlatformFriendsErrorUser * __thiscall
 bdCrossPlatformFriendsErrorUser::bdCrossPlatformFriendsErrorUser
-          (bdCrossPlatformFriendsErrorUser *this,bdUserAccountID *param_1,uint param_2)
+          (bdCrossPlatformFriendsErrorUser *this,bdUserAccountID *user,uint errorCode)
 
 {
-  bdStructUserAccountID::bdStructUserAccountID(&this->m_user,param_1);
-  this->m_errorCode = param_2;
+  bdStructUserAccountID::bdStructUserAccountID(&this->m_user,user);
+  this->m_errorCode = errorCode;
   return this;
 }
 
@@ -33,7 +33,7 @@ bdCrossPlatformFriendsErrorUser::bdCrossPlatformFriendsErrorUser
 
 void __thiscall
 bdCrossPlatformFriendsErrorUser::setUser
-          (bdCrossPlatformFriendsErrorUser *this,bdUserAccountID *param_1)
+          (bdCrossPlatformFriendsErrorUser *this,bdUserAccountID *user)
 
 {
   undefined1 auStack_a8 [32];
@@ -44,7 +44,7 @@ bdCrossPlatformFriendsErrorUser::setUser
   
   local_88 = 0xfffffffffffffffe;
   local_30._24_8_ = __security_cookie ^ (ulonglong)auStack_a8;
-  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_78,param_1);
+  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_78,user);
   bdUserAccountID::operator=((bdUserAccountID *)this,(bdUserAccountID *)local_78);
   bdReferencable::operator=
             ((bdReferencable *)
@@ -61,10 +61,10 @@ bdCrossPlatformFriendsErrorUser::setUser
 // 1436B72D0  setErrorCode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdcrossplatformfriendserroruser.cpp:30)
 
 void __thiscall
-bdCrossPlatformFriendsErrorUser::setErrorCode(bdCrossPlatformFriendsErrorUser *this,uint param_1)
+bdCrossPlatformFriendsErrorUser::setErrorCode(bdCrossPlatformFriendsErrorUser *this,uint errorCode)
 
 {
-  this->m_errorCode = param_1;
+  this->m_errorCode = errorCode;
   return;
 }
 

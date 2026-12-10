@@ -24,28 +24,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 AARMinimapData * __cdecl
-LUI_LUIElement_AllocateCustomElementData<AARMinimapData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<AARMinimapData>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   AARMinimapData *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x998);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x998);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x998);
   return _Dst;
 }
@@ -60,25 +60,25 @@ LUI_LUIElement_AllocateCustomElementData<AARMinimapData>(LUIElement *param_1,lua
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-AARMinimapData * __cdecl LUIElement_AARMinimap_GetData(LUIElement *param_1,lua_State *param_2)
+AARMinimapData * __cdecl LUIElement_AARMinimap_GetData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1 == (LUIElement *)0x0) {
+  if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_aarminimap.cpp"
                        ,0x35,ASSERT_TYPE_ASSERT,"(element)","%s");
   }
-  if (param_2 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_aarminimap.cpp"
                        ,0x36,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -86,19 +86,19 @@ AARMinimapData * __cdecl LUIElement_AARMinimap_GetData(LUIElement *param_1,lua_S
 // global scr_const 14c9b632c HighGlobal scr_string_t (4)
 
 char * __cdecl
-LUIElement_AARMinimap_GetPlayerFaction(DDLState *param_1,DDLContext *param_2,int param_3)
+LUIElement_AARMinimap_GetPlayerFaction(DDLState *rootState,DDLContext *buffer,int clientIndex)
 
 {
   byte bVar1;
   uint uVar2;
   int iVar3;
   char *pcVar4;
-  int iVar5;
+  int index;
   undefined1 local_78 [32];
   undefined1 local_58 [32];
   undefined1 local_38 [32];
   
-  iVar5 = 0;
+  index = 0;
   local_38[0] = false;
   local_38._4_4_ = 0;
   local_38._16_16_ = (undefined1  [16])0x0;
@@ -112,25 +112,25 @@ LUIElement_AARMinimap_GetPlayerFaction(DDLState *param_1,DDLContext *param_2,int
   local_58._8_4_ = -1;
   local_78._8_4_ = -1;
   uVar2 = SL_GetRawHash(scr_const.scoreboardPlayerCount);
-  DDL_MoveToNameByHash(param_1,(DDLState *)local_78,uVar2,(char *)0x0);
-  iVar3 = DDL_GetInt((DDLState *)local_78,param_2);
+  DDL_MoveToNameByHash(rootState,(DDLState *)local_78,uVar2,(char *)0x0);
+  iVar3 = DDL_GetInt((DDLState *)local_78,buffer);
   uVar2 = SL_GetRawHash(scr_const.players);
-  DDL_MoveToNameByHash(param_1,(DDLState *)local_38,uVar2,(char *)0x0);
+  DDL_MoveToNameByHash(rootState,(DDLState *)local_38,uVar2,(char *)0x0);
   do {
-    if (iVar3 <= iVar5) break;
-    DDL_MoveToIndex((DDLState *)local_38,(DDLState *)local_58,iVar5);
+    if (iVar3 <= index) break;
+    DDL_MoveToIndex((DDLState *)local_38,(DDLState *)local_58,index);
     uVar2 = SL_GetRawHash(scr_const.uniqueClientId);
     DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_78,uVar2,(char *)0x0);
-    bVar1 = DDL_GetByte((DDLState *)local_78,param_2);
-    if (param_3 == (uint)bVar1) {
+    bVar1 = DDL_GetByte((DDLState *)local_78,buffer);
+    if (clientIndex == (uint)bVar1) {
       uVar2 = SL_GetRawHash(scr_const.uniqueClientId);
       DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_78,uVar2,(char *)0x0);
       DDL_MoveToName((DDLState *)local_58,(DDLState *)local_78,"faction");
-      pcVar4 = DDL_GetEnum((DDLState *)local_78,param_2);
+      pcVar4 = DDL_GetEnum((DDLState *)local_78,buffer);
       return pcVar4;
     }
-    iVar5 = iVar5 + 1;
-  } while (iVar5 < 200);
+    index = index + 1;
+  } while (index < 200);
   return "";
 }
 
@@ -145,15 +145,15 @@ LUIElement_AARMinimap_GetPlayerFaction(DDLState *param_1,DDLContext *param_2,int
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 AARMinimapData * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<AARMinimapData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<AARMinimapData>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -180,36 +180,36 @@ LUI_LUIElement_RetrieveCustomElementData<AARMinimapData>(LUIElement *param_1,lua
 
 void __cdecl
 LUIElement_AARMinimap_SetupMinimapData
-          (lua_State *param_1,LUIElement *param_2,AARMinimapData *param_3,int param_4)
+          (lua_State *luaVM,LUIElement *element,AARMinimapData *minimapData,int controllerIndex)
 
 {
   char *pcVar1;
   char cVar2;
   char cVar3;
-  lua_State *plVar4;
-  GameModeType GVar5;
-  byte bVar6;
-  ushort uVar7;
-  StatsSource SVar8;
+  lua_State *L;
+  GameModeType GVar4;
+  byte bVar5;
+  ushort uVar6;
+  StatsSource statsSource;
+  uint uVar7;
+  int iVar8;
   uint uVar9;
-  int iVar10;
-  uint uVar11;
-  char *pcVar12;
-  DDLDef *pDVar13;
-  DDLState *pDVar14;
-  char *pcVar15;
-  GfxImage *pGVar16;
-  ulonglong uVar17;
+  char *pcVar10;
+  DDLDef *pDVar11;
+  DDLState *pDVar12;
+  char *pcVar13;
+  GfxImage *pGVar14;
+  ulonglong uVar15;
+  ulonglong uVar16;
+  vec2_t *pvVar17;
   ulonglong uVar18;
-  vec2_t *pvVar19;
-  ulonglong uVar20;
-  bool bVar21;
-  longlong lVar22;
-  longlong lVar23;
-  char *pcVar24;
-  int iVar25;
-  bool bVar26;
-  float fVar27;
+  bool bVar19;
+  longlong lVar20;
+  longlong lVar21;
+  char *pcVar22;
+  int index;
+  bool bVar23;
+  float fVar24;
   undefined1 auStackY_298 [32];
   undefined1 local_260 [32];
   char *local_240;
@@ -236,16 +236,16 @@ LUIElement_AARMinimap_SetupMinimapData
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_298;
   local_230 = "";
-  local_238 = param_3;
-  local_208 = param_1;
-  GVar5 = Com_GameMode_GetActiveGameMode();
-  bVar26 = GVar5 == CP;
-  pcVar12 = CL_GetUsernameForLocalClient(param_4);
-  uVar20 = 0;
+  local_238 = minimapData;
+  local_208 = luaVM;
+  GVar4 = Com_GameMode_GetActiveGameMode();
+  bVar23 = GVar4 == CP;
+  pcVar10 = CL_GetUsernameForLocalClient(controllerIndex);
+  uVar18 = 0;
   local_150._0_8_ = ((ulonglong)local_150._0_8_ >> 8 & 0xffffff) << 8;
   local_150._8_4_ = -1;
   local_240 = "none";
-  pcVar24 = "none";
+  pcVar22 = "none";
   local_130[0] = false;
   auStack_140 = (undefined1  [16])0x0;
   local_130._4_4_ = 0;
@@ -274,188 +274,188 @@ LUIElement_AARMinimap_SetupMinimapData
   local_1e0._4_4_ = 0;
   local_1e0._8_4_ = -1;
   local_1e0._16_16_ = (undefined1  [16])0x0;
-  pDVar13 = Com_DDL_LoadAsset("ddl/mp/commondata.ddl");
-  pDVar14 = DDL_GetRootState((DDLState *)local_170,pDVar13);
-  local_150[0] = pDVar14->isValid;
-  local_150._1_3_ = *(undefined3 *)&pDVar14->field_0x1;
-  local_150._4_4_ = pDVar14->offset;
-  local_150._8_4_ = pDVar14->arrayIndex;
-  local_150._12_4_ = *(undefined4 *)&pDVar14->field_0xc;
-  auStack_140._0_8_ = pDVar14->member;
-  auStack_140._8_8_ = pDVar14->ddlDef;
-  SVar8 = LiveStorage_GetActiveStatsSource(param_4);
-  CL_PlayerData_GetDDLBuffer(&local_1a0,param_4,SVar8,STATSGROUP_COMMON);
+  pDVar11 = Com_DDL_LoadAsset("ddl/mp/commondata.ddl");
+  pDVar12 = DDL_GetRootState((DDLState *)local_170,pDVar11);
+  local_150[0] = pDVar12->isValid;
+  local_150._1_3_ = *(undefined3 *)&pDVar12->field_0x1;
+  local_150._4_4_ = pDVar12->offset;
+  local_150._8_4_ = pDVar12->arrayIndex;
+  local_150._12_4_ = *(undefined4 *)&pDVar12->field_0xc;
+  auStack_140._0_8_ = pDVar12->member;
+  auStack_140._8_8_ = pDVar12->ddlDef;
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  CL_PlayerData_GetDDLBuffer(&local_1a0,controllerIndex,statsSource,STATSGROUP_COMMON);
   DDL_MoveToName((DDLState *)local_150,(DDLState *)local_130,"commonData");
-  uVar9 = SL_GetRawHash(scr_const.round);
-  DDL_MoveToNameByHash((DDLState *)local_130,(DDLState *)local_d0,uVar9,(char *)0x0);
+  uVar7 = SL_GetRawHash(scr_const.round);
+  DDL_MoveToNameByHash((DDLState *)local_130,(DDLState *)local_d0,uVar7,(char *)0x0);
   if (cls.matchData.def[0] == '\0') {
-    bVar6 = 0;
+    bVar5 = 0;
   }
   else {
-    pDVar13 = Com_DDL_LoadAsset(cls.matchData.def);
+    pDVar11 = Com_DDL_LoadAsset(cls.matchData.def);
     Com_DDL_CreateContext
-              (cls.matchData.data,24000,pDVar13,&local_1a0,
+              (cls.matchData.data,24000,pDVar11,&local_1a0,
                (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-    pDVar14 = DDL_GetRootState((DDLState *)local_1c0,pDVar13);
-    local_228[0] = pDVar14->isValid;
-    local_228._1_3_ = *(undefined3 *)&pDVar14->field_0x1;
-    local_228._4_4_ = pDVar14->offset;
-    local_228._8_4_ = pDVar14->arrayIndex;
-    local_228._12_4_ = *(undefined4 *)&pDVar14->field_0xc;
-    auStack_218._0_8_ = pDVar14->member;
-    auStack_218._8_8_ = pDVar14->ddlDef;
-    uVar9 = SL_GetRawHash(scr_const.deathCount);
-    DDL_MoveToNameByHash((DDLState *)local_228,(DDLState *)local_260,uVar9,(char *)0x0);
-    uVar7 = DDL_GetShort((DDLState *)local_260,&local_1a0);
-    param_3->numDeaths = uVar7;
-    uVar9 = SL_GetRawHash(scr_const.deaths);
-    DDL_MoveToNameByHash((DDLState *)local_228,(DDLState *)local_f0,uVar9,(char *)0x0);
-    uVar9 = SL_GetRawHash(scr_const.map);
-    DDL_MoveToNameByHash((DDLState *)local_228,(DDLState *)local_260,uVar9,(char *)0x0);
+    pDVar12 = DDL_GetRootState((DDLState *)local_1c0,pDVar11);
+    local_228[0] = pDVar12->isValid;
+    local_228._1_3_ = *(undefined3 *)&pDVar12->field_0x1;
+    local_228._4_4_ = pDVar12->offset;
+    local_228._8_4_ = pDVar12->arrayIndex;
+    local_228._12_4_ = *(undefined4 *)&pDVar12->field_0xc;
+    auStack_218._0_8_ = pDVar12->member;
+    auStack_218._8_8_ = pDVar12->ddlDef;
+    uVar7 = SL_GetRawHash(scr_const.deathCount);
+    DDL_MoveToNameByHash((DDLState *)local_228,(DDLState *)local_260,uVar7,(char *)0x0);
+    uVar6 = DDL_GetShort((DDLState *)local_260,&local_1a0);
+    minimapData->numDeaths = uVar6;
+    uVar7 = SL_GetRawHash(scr_const.deaths);
+    DDL_MoveToNameByHash((DDLState *)local_228,(DDLState *)local_f0,uVar7,(char *)0x0);
+    uVar7 = SL_GetRawHash(scr_const.map);
+    DDL_MoveToNameByHash((DDLState *)local_228,(DDLState *)local_260,uVar7,(char *)0x0);
     local_230 = DDL_GetString((DDLState *)local_260,&local_1a0);
     local_110._16_16_ = (undefined1  [16])0x0;
     local_110[0] = false;
     local_110._4_4_ = 0;
     local_110._8_4_ = -1;
-    uVar9 = SL_GetRawHash(scr_const.scoreboardPlayerCount);
-    DDL_MoveToNameByHash((DDLState *)local_228,(DDLState *)local_110,uVar9,(char *)0x0);
-    iVar10 = DDL_GetInt((DDLState *)local_110,&local_1a0);
+    uVar7 = SL_GetRawHash(scr_const.scoreboardPlayerCount);
+    DDL_MoveToNameByHash((DDLState *)local_228,(DDLState *)local_110,uVar7,(char *)0x0);
+    iVar8 = DDL_GetInt((DDLState *)local_110,&local_1a0);
     local_170._16_16_ = (undefined1  [16])0x0;
     local_170[0] = false;
     local_170._4_4_ = 0;
     local_170._8_4_ = -1;
-    uVar9 = SL_GetRawHash(scr_const.players);
-    DDL_MoveToNameByHash((DDLState *)local_228,(DDLState *)local_170,uVar9,(char *)0x0);
-    uVar17 = uVar20;
+    uVar7 = SL_GetRawHash(scr_const.players);
+    DDL_MoveToNameByHash((DDLState *)local_228,(DDLState *)local_170,uVar7,(char *)0x0);
+    uVar15 = uVar18;
     do {
-      iVar25 = (int)uVar17;
-      if (iVar10 <= iVar25) break;
+      index = (int)uVar15;
+      if (iVar8 <= index) break;
       local_1c0[0] = false;
       local_1c0._4_4_ = 0;
       local_1c0._8_4_ = -1;
       local_1c0._16_16_ = (undefined1  [16])0x0;
-      DDL_MoveToIndex((DDLState *)local_170,(DDLState *)local_1c0,iVar25);
-      uVar9 = SL_GetRawHash(scr_const.username);
-      DDL_MoveToNameByHash((DDLState *)local_1c0,(DDLState *)local_200,uVar9,(char *)0x0);
-      pcVar15 = DDL_GetString((DDLState *)local_200,&local_1a0);
-      if (pcVar12 == (char *)0x0) {
+      DDL_MoveToIndex((DDLState *)local_170,(DDLState *)local_1c0,index);
+      uVar7 = SL_GetRawHash(scr_const.username);
+      DDL_MoveToNameByHash((DDLState *)local_1c0,(DDLState *)local_200,uVar7,(char *)0x0);
+      pcVar13 = DDL_GetString((DDLState *)local_200,&local_1a0);
+      if (pcVar10 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (pcVar15 == (char *)0x0) {
+      if (pcVar13 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar23 = (longlong)pcVar12 - (longlong)pcVar15;
-      lVar22 = 0x7fffffff;
+      lVar21 = (longlong)pcVar10 - (longlong)pcVar13;
+      lVar20 = 0x7fffffff;
 LAB_1425c2323:
-      pcVar1 = pcVar15 + lVar23;
-      cVar2 = *pcVar15;
-      pcVar15 = pcVar15 + 1;
-      if (lVar22 == 0) goto LAB_1425c2346;
+      pcVar1 = pcVar13 + lVar21;
+      cVar2 = *pcVar13;
+      pcVar13 = pcVar13 + 1;
+      if (lVar20 == 0) goto LAB_1425c2346;
       if (*pcVar1 == cVar2) goto code_r0x0001425c2342;
-      uVar17 = (ulonglong)(iVar25 + 1U);
-    } while ((int)(iVar25 + 1U) < 200);
-    bVar6 = 0;
+      uVar15 = (ulonglong)(index + 1U);
+    } while ((int)(index + 1U) < 200);
+    bVar5 = 0;
   }
 LAB_1425c23a5:
-  bVar21 = false;
-  uVar9 = 0xff;
-  uVar17 = uVar20;
+  bVar19 = false;
+  uVar7 = 0xff;
+  uVar15 = uVar18;
   do {
-    uVar18 = uVar17 + 1;
-    if (pcVar24[uVar17] != (&s_none)[uVar17]) goto LAB_1425c23e0;
-    uVar17 = uVar18;
-  } while (uVar18 != 5);
-  if (!bVar26) {
-    bVar21 = true;
+    uVar16 = uVar15 + 1;
+    if (pcVar22[uVar15] != (&s_none)[uVar15]) goto LAB_1425c23e0;
+    uVar15 = uVar16;
+  } while (uVar16 != 5);
+  if (!bVar23) {
+    bVar19 = true;
   }
 LAB_1425c23e0:
-  uVar7 = param_3->numDeaths;
-  if (uVar7 != 0) {
-    pvVar19 = &local_238->deaths[0].location;
+  uVar6 = minimapData->numDeaths;
+  if (uVar6 != 0) {
+    pvVar17 = &local_238->deaths[0].location;
     do {
-      DDL_MoveToIndex((DDLState *)local_f0,(DDLState *)local_1e0,(int)uVar20);
-      if (!bVar26) {
-        uVar9 = SL_GetRawHash(scr_const.attacker);
-        DDL_MoveToNameByHash((DDLState *)local_1e0,(DDLState *)local_260,uVar9,(char *)0x0);
-        uVar9 = DDL_GetInt((DDLState *)local_260,&local_1a0);
+      DDL_MoveToIndex((DDLState *)local_f0,(DDLState *)local_1e0,(int)uVar18);
+      if (!bVar23) {
+        uVar7 = SL_GetRawHash(scr_const.attacker);
+        DDL_MoveToNameByHash((DDLState *)local_1e0,(DDLState *)local_260,uVar7,(char *)0x0);
+        uVar7 = DDL_GetInt((DDLState *)local_260,&local_1a0);
       }
-      uVar11 = SL_GetRawHash(scr_const.player);
-      DDL_MoveToNameByHash((DDLState *)local_1e0,(DDLState *)local_260,uVar11,(char *)0x0);
-      uVar11 = DDL_GetInt((DDLState *)local_260,&local_1a0);
-      if (bVar26) {
+      uVar9 = SL_GetRawHash(scr_const.player);
+      DDL_MoveToNameByHash((DDLState *)local_1e0,(DDLState *)local_260,uVar9,(char *)0x0);
+      uVar9 = DDL_GetInt((DDLState *)local_260,&local_1a0);
+      if (bVar23) {
 LAB_1425c24c0:
         local_a8 = (float)((uint)local_a8 & 0xffffff00);
       }
-      else if (!bVar21) {
-        pcVar24 = LUIElement_AARMinimap_GetPlayerFaction((DDLState *)local_228,&local_1a0,uVar11);
-        pcVar12 = local_240;
+      else if (!bVar19) {
+        pcVar22 = LUIElement_AARMinimap_GetPlayerFaction((DDLState *)local_228,&local_1a0,uVar9);
+        pcVar10 = local_240;
         do {
-          cVar2 = *pcVar12;
-          cVar3 = pcVar12[(longlong)pcVar24 - (longlong)local_240];
+          cVar2 = *pcVar10;
+          cVar3 = pcVar10[(longlong)pcVar22 - (longlong)local_240];
           if (cVar2 != cVar3) break;
-          pcVar12 = pcVar12 + 1;
+          pcVar10 = pcVar10 + 1;
         } while (cVar3 != '\0');
         local_a8 = (float)CONCAT31(local_a8._1_3_,1);
         if (cVar2 == cVar3) goto LAB_1425c24c0;
       }
-      if ((bVar6 == uVar11) || (bVar6 == uVar9)) {
+      if ((bVar5 == uVar9) || (bVar5 == uVar7)) {
         local_a8._0_2_ = CONCAT11(1,(byte)local_a8);
 LAB_1425c2513:
-        uVar11 = SL_GetRawHash(scr_const.deathPos);
-        DDL_MoveToNameByHash((DDLState *)local_1e0,(DDLState *)local_260,uVar11,(char *)0x0);
+        uVar9 = SL_GetRawHash(scr_const.deathPos);
+        DDL_MoveToNameByHash((DDLState *)local_1e0,(DDLState *)local_260,uVar9,(char *)0x0);
         Com_DDL_GetByteVec2((DDLState *)local_260,&local_1a0,&local_b0);
-        *pvVar19 = local_b0;
-        pvVar19[1].v[0] = local_a8;
+        *pvVar17 = local_b0;
+        pvVar17[1].v[0] = local_a8;
       }
-      else if (!bVar21) {
+      else if (!bVar19) {
         local_a8._0_2_ = (ushort)(byte)local_a8;
         goto LAB_1425c2513;
       }
-      uVar11 = (int)uVar20 + 1;
-      uVar20 = (ulonglong)uVar11;
-      pvVar19 = (vec2_t *)((longlong)pvVar19 + 0xc);
-      param_3 = local_238;
-    } while ((int)uVar11 < (int)(uint)uVar7);
+      uVar9 = (int)uVar18 + 1;
+      uVar18 = (ulonglong)uVar9;
+      pvVar17 = (vec2_t *)((longlong)pvVar17 + 0xc);
+      minimapData = local_238;
+    } while ((int)uVar9 < (int)(uint)uVar6);
   }
   Com_sprintf(local_98,0x40,"compass_map_%s");
-  pGVar16 = Image_Register(local_98,IMAGE_TRACK_UI);
-  plVar4 = local_208;
-  param_3->mapMaterial = pGVar16;
+  pGVar14 = Image_Register(local_98,IMAGE_TRACK_UI);
+  L = local_208;
+  minimapData->mapMaterial = pGVar14;
   lua_getfield(local_208,2,"markerMaterial");
-  iVar10 = lua_isstring(plVar4,-1);
-  if (iVar10 == 0) {
+  iVar8 = lua_isstring(L,-1);
+  if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_aarminimap.cpp"
                        ,0xf8,ASSERT_TYPE_ASSERT,"(lua_isstring( luaVM, -1 ))","%s");
   }
-  pcVar12 = lua_tolstring(plVar4,-1,(ulong64 *)0x0);
-  lua_settop(plVar4,-2);
-  pGVar16 = Image_Register(pcVar12,IMAGE_TRACK_UI);
-  param_3->mapMarkerMaterial = pGVar16;
-  lua_getfield(plVar4,2,"killMarkerColor");
-  iVar10 = lua_isnumber(plVar4,-1);
-  if (iVar10 != 0) {
-    uVar9 = lui_tointeger32(plVar4,-1);
-    fVar27 = 0.003921569;
-    (param_3->killMarkerColor).v[3] = 1.0;
-    (param_3->killMarkerColor).v[0] = (float)((int)uVar9 >> 0x10 & 0xff) * 0.003921569;
-    (param_3->killMarkerColor).v[1] = (float)((int)uVar9 >> 8 & 0xff) * 0.003921569;
-    (param_3->killMarkerColor).v[2] = (float)(uVar9 & 0xff) * 0.003921569;
-    lua_settop(plVar4,-2);
-    lua_getfield(plVar4,2,"deathMarkerColor");
-    iVar10 = lua_isnumber(plVar4,-1);
-    if (iVar10 != 0) {
-      uVar9 = lui_tointeger32(plVar4,-1);
-      (param_3->deathMarkerColor).v[3] = 1.0;
-      (param_3->deathMarkerColor).v[0] = (float)((int)uVar9 >> 0x10 & 0xff) * fVar27;
-      (param_3->deathMarkerColor).v[1] = (float)((int)uVar9 >> 8 & 0xff) * fVar27;
-      (param_3->deathMarkerColor).v[2] = (float)(uVar9 & 0xff) * fVar27;
-      lua_settop(plVar4,-2);
-      param_3->playerOnly = false;
+  pcVar10 = lua_tolstring(L,-1,(ulong64 *)0x0);
+  lua_settop(L,-2);
+  pGVar14 = Image_Register(pcVar10,IMAGE_TRACK_UI);
+  minimapData->mapMarkerMaterial = pGVar14;
+  lua_getfield(L,2,"killMarkerColor");
+  iVar8 = lua_isnumber(L,-1);
+  if (iVar8 != 0) {
+    uVar7 = lui_tointeger32(L,-1);
+    fVar24 = 0.003921569;
+    (minimapData->killMarkerColor).v[3] = 1.0;
+    (minimapData->killMarkerColor).v[0] = (float)((int)uVar7 >> 0x10 & 0xff) * 0.003921569;
+    (minimapData->killMarkerColor).v[1] = (float)((int)uVar7 >> 8 & 0xff) * 0.003921569;
+    (minimapData->killMarkerColor).v[2] = (float)(uVar7 & 0xff) * 0.003921569;
+    lua_settop(L,-2);
+    lua_getfield(L,2,"deathMarkerColor");
+    iVar8 = lua_isnumber(L,-1);
+    if (iVar8 != 0) {
+      uVar7 = lui_tointeger32(L,-1);
+      (minimapData->deathMarkerColor).v[3] = 1.0;
+      (minimapData->deathMarkerColor).v[0] = (float)((int)uVar7 >> 0x10 & 0xff) * fVar24;
+      (minimapData->deathMarkerColor).v[1] = (float)((int)uVar7 >> 8 & 0xff) * fVar24;
+      (minimapData->deathMarkerColor).v[2] = (float)(uVar7 & 0xff) * fVar24;
+      lua_settop(L,-2);
+      minimapData->playerOnly = false;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -466,16 +466,16 @@ LAB_1425c2513:
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_aarminimap.cpp",
                      0x101,ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, -1 ))","%s");
 code_r0x0001425c2342:
-  lVar22 = lVar22 + -1;
+  lVar20 = lVar20 + -1;
   if (*pcVar1 == '\0') {
 LAB_1425c2346:
-    uVar9 = SL_GetRawHash(scr_const.uniqueClientId);
-    DDL_MoveToNameByHash((DDLState *)local_1c0,(DDLState *)local_200,uVar9,(char *)0x0);
-    bVar6 = DDL_GetByte((DDLState *)local_200,&local_1a0);
-    if (!bVar26) {
-      pcVar24 = LUIElement_AARMinimap_GetPlayerFaction((DDLState *)local_228,&local_1a0,(uint)bVar6)
+    uVar7 = SL_GetRawHash(scr_const.uniqueClientId);
+    DDL_MoveToNameByHash((DDLState *)local_1c0,(DDLState *)local_200,uVar7,(char *)0x0);
+    bVar5 = DDL_GetByte((DDLState *)local_200,&local_1a0);
+    if (!bVar23) {
+      pcVar22 = LUIElement_AARMinimap_GetPlayerFaction((DDLState *)local_228,&local_1a0,(uint)bVar5)
       ;
-      local_240 = pcVar24;
+      local_240 = pcVar22;
     }
     goto LAB_1425c23a5;
   }
@@ -496,27 +496,27 @@ LAB_1425c2346:
 
 void __cdecl
 LUIElement_AARMinimap_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   bool bVar1;
   ushort uVar2;
   undefined1 uVar3;
   undefined1 uVar4;
-  float fVar5;
-  float fVar6;
-  AARMinimapData *pAVar7;
-  longlong lVar8;
-  longlong lVar9;
-  AARMinimapDeath *pAVar10;
-  float fVar11;
+  float left;
+  float top;
+  AARMinimapData *pAVar5;
+  longlong lVar6;
+  longlong lVar7;
+  AARMinimapDeath *pAVar8;
+  float fVar9;
   undefined1 in_ZMM7 [64];
+  float uMax;
+  float uMin;
+  float fVar10;
+  float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
   undefined1 auStackY_1d8 [32];
   float local_180;
   float fStack_17c;
@@ -528,50 +528,50 @@ LUIElement_AARMinimap_Render
   undefined1 local_58 [16];
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  local_170.v[0] = param_5;
-  local_170.v[2] = param_7;
-  local_170.v[1] = param_6;
-  local_170.v[3] = param_4;
-  pAVar7 = LUIElement_AARMinimap_GetData(param_2,param_8);
-  LUI_CoD_GenerateQuadVerts(param_2->left,param_2->top,param_2->right,param_2->bottom,&local_158);
-  fVar12 = 1.0;
-  fVar13 = 0.0;
+  local_170.v[0] = red;
+  local_170.v[2] = blue;
+  local_170.v[1] = green;
+  local_170.v[3] = alpha;
+  pAVar5 = LUIElement_AARMinimap_GetData(element,luaVM);
+  LUI_CoD_GenerateQuadVerts(element->left,element->top,element->right,element->bottom,&local_158);
+  uMax = 1.0;
+  uMin = 0.0;
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_158,0.0,0.0,1.0,1.0,&local_170,pAVar7->mapMaterial);
-  uVar2 = pAVar7->numDeaths;
-  bVar1 = pAVar7->playerOnly;
+            (localClientNum,element,luaVM,&local_158,0.0,0.0,1.0,1.0,&local_170,pAVar5->mapMaterial)
+  ;
+  uVar2 = pAVar5->numDeaths;
+  bVar1 = pAVar5->playerOnly;
   if ((ulonglong)uVar2 != 0) {
-    lVar9 = 0;
-    pAVar10 = pAVar7->deaths;
-    fVar14 = 0.003921569;
-    fVar15 = 5.0;
-    fVar16 = 10.0;
+    lVar7 = 0;
+    pAVar8 = pAVar5->deaths;
+    fVar10 = 0.003921569;
+    fVar11 = 5.0;
+    fVar12 = 10.0;
     local_58 = in_ZMM7._0_16_;
     do {
-      uVar3 = pAVar10->isKill;
-      uVar4 = pAVar10->isPlayer;
+      uVar3 = pAVar8->isKill;
+      uVar4 = pAVar8->isPlayer;
       if ((bVar1 == false) || (uVar4 != '\0')) {
-        local_180 = (pAVar10->location)._s_1.x;
-        local_180 = fVar14 * local_180;
-        fStack_17c = (pAVar10->location)._s_1.y;
-        fStack_17c = fVar14 * fStack_17c;
-        pAVar7 = LUIElement_AARMinimap_GetData(param_2,param_8);
-        lVar8 = 0x984;
+        local_180 = (pAVar8->location)._s_1.x;
+        local_180 = fVar10 * local_180;
+        fStack_17c = (pAVar8->location)._s_1.y;
+        fStack_17c = fVar10 * fStack_17c;
+        pAVar5 = LUIElement_AARMinimap_GetData(element,luaVM);
+        lVar6 = 0x984;
         if (uVar3 != '\0') {
-          lVar8 = 0x974;
+          lVar6 = 0x974;
         }
-        fVar11 = LUI_Render_GetCurrentUnitScale();
-        fVar5 = ((param_2->right - param_2->left) * local_180 + param_2->left) - fVar11 * fVar15;
-        fVar6 = ((param_2->bottom - param_2->top) * fStack_17c + param_2->top) - fVar11 * fVar15;
-        LUI_CoD_GenerateQuadVerts
-                  (fVar5,fVar6,fVar11 * fVar16 + fVar5,fVar11 * fVar16 + fVar6,&local_118);
+        fVar9 = LUI_Render_GetCurrentUnitScale();
+        left = ((element->right - element->left) * local_180 + element->left) - fVar9 * fVar11;
+        top = ((element->bottom - element->top) * fStack_17c + element->top) - fVar9 * fVar11;
+        LUI_CoD_GenerateQuadVerts(left,top,fVar9 * fVar12 + left,fVar9 * fVar12 + top,&local_118);
         LUI_Render_DrawImage
-                  (param_1,param_2,param_8,&local_118,fVar13,fVar13,fVar12,fVar12,
-                   (vec4_t *)((longlong)pAVar7->deaths + lVar8 + -0x14),pAVar7->mapMarkerMaterial);
+                  (localClientNum,element,luaVM,&local_118,uMin,uMin,uMax,uMax,
+                   (vec4_t *)((longlong)pAVar5->deaths + lVar6 + -0x14),pAVar5->mapMarkerMaterial);
       }
-      lVar9 = lVar9 + 1;
-      pAVar10 = pAVar10 + 1;
-    } while (lVar9 < (longlong)(ulonglong)uVar2);
+      lVar7 = lVar7 + 1;
+      pAVar8 = pAVar8 + 1;
+    } while (lVar7 < (longlong)(ulonglong)uVar2);
   }
   return;
 }
@@ -599,32 +599,32 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_ShowPlayerOnlyAARMinim
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_ShowPlayerOnlyAARMinimap(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_ShowPlayerOnlyAARMinimap(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  AARMinimapData *pAVar3;
+  LUIElement *element;
+  AARMinimapData *pAVar2;
   
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
-  pAVar3 = LUIElement_AARMinimap_GetData(pLVar2,param_1);
-  iVar1 = lua_toboolean(param_1,2);
-  pAVar3->playerOnly = iVar1 != 0;
-  iVar1 = lua_gettop(param_1);
+  element = LUI_ToElement(luaVM,1);
+  pAVar2 = LUIElement_AARMinimap_GetData(element,luaVM);
+  iVar1 = lua_toboolean(luaVM,2);
+  pAVar2->playerOnly = iVar1 != 0;
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -647,18 +647,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupAARMinimap__(void
 
 // 1425C2A50  LUI_LuaCall_LUIElement_SetupAARMinimap  (lui/lui_customelement_aarminimap.cpp:355)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupAARMinimap(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupAARMinimap(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupAARMinimap_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupAARMinimap_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -675,62 +675,62 @@ int __cdecl LUI_LuaCall_LUIElement_SetupAARMinimap(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupAARMinimap_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupAARMinimap_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  AARMinimapData *_Dst;
+  LUIElement *element;
+  AARMinimapData *minimapData;
   
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  pLVar3->usageFlags = pLVar3->usageFlags | DISABLE_QUADCACHE;
-  pLVar3->renderFunction = LUIElement_AARMinimap_Render;
-  lua_getfield(param_1,2,"controllerIndex");
-  iVar2 = lua_isnumber(param_1,-1);
+  element = LUI_ToElement(luaVM,1);
+  element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+  element->renderFunction = LUIElement_AARMinimap_Render;
+  lua_getfield(luaVM,2,"controllerIndex");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_aarminimap.cpp"
                        ,0x16d,ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, -1 ))","%s");
   }
-  iVar2 = lui_tointeger32(param_1,-1);
-  lua_settop(param_1,-2);
+  iVar2 = lui_tointeger32(luaVM,-1);
+  lua_settop(luaVM,-2);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
   if (7 < iVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar3,param_1);
-  _Dst = lua_newuserdata(param_1,0x998);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar3->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  minimapData = lua_newuserdata(luaVM,0x998);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar3->customElementData = _Dst;
-  memset(_Dst,0,0x998);
-  LUIElement_AARMinimap_SetupMinimapData(param_1,pLVar3,_Dst,iVar2);
+  element->customElementData = minimapData;
+  memset(minimapData,0,0x998);
+  LUIElement_AARMinimap_SetupMinimapData(luaVM,element,minimapData,iVar2);
   return 0;
 }
 

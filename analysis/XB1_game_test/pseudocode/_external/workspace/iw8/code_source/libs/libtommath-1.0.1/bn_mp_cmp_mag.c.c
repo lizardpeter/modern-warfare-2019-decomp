@@ -2,7 +2,7 @@
 
 // 1437B9860  mp_cmp_mag  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_cmp_mag.c:20)
 
-int __cdecl mp_cmp_mag(mp_int *param_1,mp_int *param_2)
+int __cdecl mp_cmp_mag(mp_int *a,mp_int *b)
 
 {
   uint uVar1;
@@ -11,19 +11,19 @@ int __cdecl mp_cmp_mag(mp_int *param_1,mp_int *param_2)
   uint *puVar4;
   int iVar5;
   
-  iVar2 = param_1->used;
-  if (param_2->used < iVar2) {
+  iVar2 = a->used;
+  if (b->used < iVar2) {
     return 1;
   }
-  if (iVar2 < param_2->used) {
+  if (iVar2 < b->used) {
     return -1;
   }
   iVar5 = 0;
-  puVar4 = param_1->dp + (longlong)iVar2 + -1;
+  puVar4 = a->dp + (longlong)iVar2 + -1;
   if (0 < iVar2) {
     do {
       uVar3 = *puVar4;
-      uVar1 = *(uint *)(((longlong)param_2->dp - (longlong)param_1->dp) + (longlong)puVar4);
+      uVar1 = *(uint *)(((longlong)b->dp - (longlong)a->dp) + (longlong)puVar4);
       if (uVar3 >= uVar1 && uVar3 != uVar1) {
         return 1;
       }

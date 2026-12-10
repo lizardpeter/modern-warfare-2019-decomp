@@ -3,7 +3,7 @@
 // 1437956F0  Base64_Encode  (<external>/workspace/iw8/code_source/external/nujson/nubase64.cpp:5)
 // global base64Chars 148741428 HighGlobal char * (8)
 
-ulong64 __cdecl Base64_Encode(void *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+ulong64 __cdecl Base64_Encode(void *buffer,ulong64 bufferSize,char *base64,ulong64 base64Size)
 
 {
   byte *pbVar1;
@@ -14,57 +14,57 @@ ulong64 __cdecl Base64_Encode(void *param_1,ulong64 param_2,char *param_3,ulong6
   char *pcVar6;
   
   pcVar3 = base64Chars;
-  pcVar2 = param_3 + param_4;
+  pcVar2 = base64 + base64Size;
   uVar4 = 0;
-  pcVar6 = param_3;
-  pcVar5 = param_3;
-  if (param_2 / 3 != 0) {
+  pcVar6 = base64;
+  pcVar5 = base64;
+  if (bufferSize / 3 != 0) {
     do {
       if (pcVar2 <= pcVar5 + 4) goto LAB_14379585a;
       uVar4 = uVar4 + 1;
-      *pcVar6 = pcVar3[*(byte *)param_1 >> 2];
-      pcVar6[1] = pcVar3[(ulonglong)(*(byte *)param_1 & 3) << 4 |
-                         (ulonglong)(*(byte *)((longlong)param_1 + 1) >> 4)];
-      pcVar6[2] = pcVar3[(ulonglong)(*(byte *)((longlong)param_1 + 1) & 0xf) << 2 |
-                         (ulonglong)(*(byte *)((longlong)param_1 + 2) >> 6)];
-      pbVar1 = (byte *)((longlong)param_1 + 2);
-      param_1 = (void *)((longlong)param_1 + 3);
+      *pcVar6 = pcVar3[*(byte *)buffer >> 2];
+      pcVar6[1] = pcVar3[(ulonglong)(*(byte *)buffer & 3) << 4 |
+                         (ulonglong)(*(byte *)((longlong)buffer + 1) >> 4)];
+      pcVar6[2] = pcVar3[(ulonglong)(*(byte *)((longlong)buffer + 1) & 0xf) << 2 |
+                         (ulonglong)(*(byte *)((longlong)buffer + 2) >> 6)];
+      pbVar1 = (byte *)((longlong)buffer + 2);
+      buffer = (void *)((longlong)buffer + 3);
       pcVar6[3] = pcVar3[*pbVar1 & 0x3f];
       pcVar6 = pcVar6 + 4;
       pcVar5 = pcVar5 + 4;
-    } while (uVar4 < param_2 / 3);
+    } while (uVar4 < bufferSize / 3);
   }
-  if (param_2 % 3 == 2) {
+  if (bufferSize % 3 == 2) {
     if (pcVar2 <= pcVar6 + 4) goto LAB_14379585a;
-    *pcVar6 = pcVar3[*(byte *)param_1 >> 2];
-    pcVar6[1] = pcVar3[(ulonglong)(*(byte *)param_1 & 3) << 4 |
-                       (ulonglong)(*(byte *)((longlong)param_1 + 1) >> 4)];
-    pcVar6[2] = pcVar3[(ulonglong)(*(byte *)((longlong)param_1 + 1) & 0xf) * 4];
+    *pcVar6 = pcVar3[*(byte *)buffer >> 2];
+    pcVar6[1] = pcVar3[(ulonglong)(*(byte *)buffer & 3) << 4 |
+                       (ulonglong)(*(byte *)((longlong)buffer + 1) >> 4)];
+    pcVar6[2] = pcVar3[(ulonglong)(*(byte *)((longlong)buffer + 1) & 0xf) * 4];
     pcVar6[3] = '=';
 LAB_143795851:
     pcVar6 = pcVar6 + 4;
   }
-  else if (param_2 % 3 == 1) {
+  else if (bufferSize % 3 == 1) {
     if (pcVar2 <= pcVar6 + 3) goto LAB_14379585a;
-    *pcVar6 = pcVar3[*(byte *)param_1 >> 2];
-    pcVar6[1] = pcVar3[(ulonglong)(*(byte *)param_1 & 3) * 0x10];
+    *pcVar6 = pcVar3[*(byte *)buffer >> 2];
+    pcVar6[1] = pcVar3[(ulonglong)(*(byte *)buffer & 3) * 0x10];
     pcVar6[2] = '=';
     pcVar6[3] = '=';
     goto LAB_143795851;
   }
   if (pcVar6 < pcVar2) {
     *pcVar6 = '\0';
-    return (longlong)((int)pcVar6 - (int)param_3);
+    return (longlong)((int)pcVar6 - (int)base64);
   }
 LAB_14379585a:
-  *param_3 = '\0';
+  *base64 = '\0';
   return 0;
 }
 
 
 // 1437955A0  Base64_Decode  (<external>/workspace/iw8/code_source/external/nujson/nubase64.cpp:64)
 
-ulong64 __cdecl Base64_Decode(char *param_1,void *param_2,ulong64 param_3)
+ulong64 __cdecl Base64_Decode(char *string,void *buffer,ulong64 bufferSize)
 
 {
   byte bVar1;
@@ -77,13 +77,13 @@ ulong64 __cdecl Base64_Decode(char *param_1,void *param_2,ulong64 param_3)
   ulonglong uVar8;
   byte bVar9;
   
-  bVar9 = *param_1;
-  pbVar7 = param_2;
+  bVar9 = *string;
+  pbVar7 = buffer;
   if (bVar9 != 0) {
-    pbVar6 = (byte *)(param_1 + 2);
+    pbVar6 = (byte *)(string + 2);
     uVar8 = 3;
     do {
-      if ((((pbVar6[-1] == 0) || (*pbVar6 == 0)) || (pbVar6[1] == 0)) || (param_3 <= uVar8)) {
+      if ((((pbVar6[-1] == 0) || (*pbVar6 == 0)) || (pbVar6[1] == 0)) || (bufferSize <= uVar8)) {
         return 0;
       }
       bVar1 = ""[pbVar6[-1]];
@@ -108,6 +108,6 @@ ulong64 __cdecl Base64_Decode(char *param_1,void *param_2,ulong64 param_3)
       pbVar6 = pbVar6 + 4;
     } while (bVar9 != 0);
   }
-  return (longlong)((int)pbVar7 - (int)param_2);
+  return (longlong)((int)pbVar7 - (int)buffer);
 }
 

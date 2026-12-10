@@ -2,14 +2,14 @@
 
 // 1437880A0  DLog_IsConnected  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_socket.cpp:148)
 
-bool __cdecl DLog_IsConnected(ulong64 param_1)
+bool __cdecl DLog_IsConnected(ulong64 s)
 
 {
   int iVar1;
   undefined1 local_res8 [32];
   
-  if (param_1 != 0) {
-    iVar1 = Ordinal_16(param_1,local_res8,1);
+  if (s != 0) {
+    iVar1 = Ordinal_16(s,local_res8,1);
     if (iVar1 != 0) {
       if ((iVar1 < 0) && (iVar1 = Ordinal_111(), iVar1 != 0x2733)) {
         return false;
@@ -45,10 +45,10 @@ void __cdecl DLog_SocketFrame(void)
   longlong *plVar1;
   undefined2 uVar2;
   int iVar3;
-  long lVar4;
-  ulong64 uVar5;
-  DLogSchema *pDVar6;
-  ulong64 uVar7;
+  long __hrArg;
+  ulong64 uVar4;
+  DLogSchema *pDVar5;
+  ulong64 uVar6;
   undefined1 auStack_98 [32];
   undefined1 local_78 [8];
   longlong *local_70;
@@ -80,12 +80,12 @@ void __cdecl DLog_SocketFrame(void)
     local_30.__j = 0xdd;
     local_30.__k = 0x8c;
     local_70 = (longlong *)0x0;
-    lVar4 = __winRT::__getActivationFactoryByPCWSTR
-                      (L"Windows.Xbox.Networking.SecureDeviceAssociationTemplate",&local_30,
-                       &local_70);
-    if (lVar4 < 0) {
+    __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                        (L"Windows.Xbox.Networking.SecureDeviceAssociationTemplate",&local_30,
+                         &local_70);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(lVar4);
+      __abi_WinRTraiseException(__hrArg);
     }
     local_20 = (longlong *)0x0;
     iVar3 = (**(code **)(*local_70 + 0x30))(local_70,local_60,&local_20);
@@ -110,7 +110,7 @@ void __cdecl DLog_SocketFrame(void)
     }
     s_secureDeviceAssociationInitialized = true;
   }
-  uVar7 = 0;
+  uVar6 = 0;
   if (s_dlogDebugSocket != 0) {
     iVar3 = Ordinal_16(s_dlogDebugSocket,local_78,1,2);
     if ((iVar3 == 0) || ((iVar3 < 0 && (iVar3 = Ordinal_111(), iVar3 != 0x2733)))) {
@@ -120,23 +120,23 @@ void __cdecl DLog_SocketFrame(void)
     }
   }
   if (s_dlogDebugListenSocket == 0) {
-    uVar5 = Ordinal_23(2,1,0);
-    if (uVar5 != 0xffffffffffffffff) {
+    uVar4 = Ordinal_23(2,1,0);
+    if (uVar4 != 0xffffffffffffffff) {
       local_30.__a = CONCAT22(local_30.__a._2_2_,2);
       local_30.__b = 0;
       local_30.__c = 0;
       uVar2 = Ordinal_9(0x9859);
       local_30.__a = CONCAT22(uVar2,(undefined2)local_30.__a);
-      iVar3 = Ordinal_2(uVar5,&local_30,0x10);
+      iVar3 = Ordinal_2(uVar4,&local_30,0x10);
       if (-1 < iVar3) {
         local_70 = (longlong *)CONCAT44(local_70._4_4_,1);
-        iVar3 = Ordinal_10(uVar5,0x8004667e,&local_70);
-        if ((-1 < iVar3) && (iVar3 = Ordinal_13(uVar5,1), -1 < iVar3)) {
-          if (uVar5 == 0) {
-            s_dlogDebugListenSocket = uVar5;
+        iVar3 = Ordinal_10(uVar4,0x8004667e,&local_70);
+        if ((-1 < iVar3) && (iVar3 = Ordinal_13(uVar4,1), -1 < iVar3)) {
+          if (uVar4 == 0) {
+            s_dlogDebugListenSocket = uVar4;
             return;
           }
-          s_dlogDebugListenSocket = uVar5;
+          s_dlogDebugListenSocket = uVar4;
           DLog_PrintInfo("Debug Socket Listening :%d\n");
           if (s_dlogDebugListenSocket == 0) {
             return;
@@ -144,7 +144,7 @@ void __cdecl DLog_SocketFrame(void)
           goto LAB_143788350;
         }
       }
-      Ordinal_3(uVar5);
+      Ordinal_3(uVar4);
     }
     s_dlogDebugListenSocket = 0;
   }
@@ -152,27 +152,27 @@ void __cdecl DLog_SocketFrame(void)
 LAB_143788350:
     if (s_dlogDebugSocket == 0) {
       local_70 = (longlong *)CONCAT44(local_70._4_4_,0x10);
-      uVar5 = Ordinal_1(s_dlogDebugListenSocket,&local_30,&local_70);
-      if (uVar5 == 0xffffffffffffffff) {
-        uVar5 = uVar7;
+      uVar4 = Ordinal_1(s_dlogDebugListenSocket,&local_30,&local_70);
+      if (uVar4 == 0xffffffffffffffff) {
+        uVar4 = uVar6;
       }
       local_20 = (longlong *)CONCAT44(local_20._4_4_,1);
-      iVar3 = Ordinal_10(uVar5,0x8004667e,&local_20);
+      iVar3 = Ordinal_10(uVar4,0x8004667e,&local_20);
       if (iVar3 < 0) {
-        Ordinal_3(uVar5);
-        uVar5 = uVar7;
+        Ordinal_3(uVar4);
+        uVar4 = uVar6;
       }
-      s_dlogDebugSocket = uVar5;
-      if (uVar5 != 0) {
+      s_dlogDebugSocket = uVar4;
+      if (uVar4 != 0) {
         DLog_PrintInfo("Debug Socket Connected\n");
         local_20 = (longlong *)0x0;
-        pDVar6 = DLog_GetSchema();
-        if (pDVar6 != (DLogSchema *)0x0) {
-          DLog_strcpy((char *)&local_20,8,pDVar6->project);
+        pDVar5 = DLog_GetSchema();
+        if (pDVar5 != (DLogSchema *)0x0) {
+          DLog_strcpy((char *)&local_20,8,pDVar5->project);
         }
         iVar3 = Ordinal_19(s_dlogDebugSocket,&local_20,8);
         if (iVar3 < 1) {
-          s_dlogDebugSocket = uVar7;
+          s_dlogDebugSocket = uVar6;
         }
       }
     }
@@ -195,10 +195,10 @@ undefined * `DLog_SocketFrame'::__l1::catch_6(void)
 
 // 143788080  DLog_strcpy<8>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:380)
 
-void __cdecl DLog_strcpy<8>(char (*param_1) [8],char *param_2)
+void __cdecl DLog_strcpy<8>(char (*dest) [8],char *src)
 
 {
-  DLog_strcpy(*param_1,8,param_2);
+  DLog_strcpy(*dest,8,src);
   return;
 }
 

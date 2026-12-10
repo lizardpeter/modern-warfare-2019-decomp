@@ -2,19 +2,20 @@
 
 // 140BD8560  Init  (online/online_commsassetcategory.cpp:20)
 
-void __thiscall CommsAssetCategory::Init(CommsAssetCategory *this,CommsAssetCategoryType param_1)
+void __thiscall
+CommsAssetCategory::Init(CommsAssetCategory *this,CommsAssetCategoryType categoryType)
 
 {
-  this->m_categoryType = param_1;
-  if (param_1 == COMMSASSET_MOTD) {
+  this->m_categoryType = categoryType;
+  if (categoryType == COMMSASSET_MOTD) {
     this->m_mapingCSVfilename = "mp/motd_mapping.csv";
   }
   else {
-    if (param_1 == COMMSASSET_IGS) {
+    if (categoryType == COMMSASSET_IGS) {
       this->m_mapingCSVfilename = "mp/igs_mapping.csv";
       return;
     }
-    if (param_1 == COMMSASSET_COUNT) {
+    if (categoryType == COMMSASSET_COUNT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_commsassetcategory.cpp"
                          ,0x27,ASSERT_TYPE_ASSERT,"","invalid category type");
@@ -26,17 +27,17 @@ void __thiscall CommsAssetCategory::Init(CommsAssetCategory *this,CommsAssetCate
 
 // 140BD8320  ControllerFrame  (online/online_commsassetcategory.cpp:47)
 
-void __thiscall CommsAssetCategory::ControllerFrame(CommsAssetCategory *this,int param_1)
+void __thiscall CommsAssetCategory::ControllerFrame(CommsAssetCategory *this,int controllerIndex)
 
 {
-  char *pcVar1;
-  char *pcVar2;
-  int iVar3;
+  char *src;
+  char *src_00;
+  int row;
   StringTable *local_res8;
   
   if (this->m_mappingState == NEEDED) {
     this->m_mappingState = LOADING;
-    iVar3 = 0;
+    row = 0;
     local_res8 = (StringTable *)0x0;
     StringTable_GetAsset(this->m_mapingCSVfilename,&local_res8);
     if (local_res8 == (StringTable *)0x0) {
@@ -51,25 +52,25 @@ void __thiscall CommsAssetCategory::ControllerFrame(CommsAssetCategory *this,int
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_commsassetcategory.cpp"
                              ,0x4d,ASSERT_TYPE_ASSERT,"","Too many assets mapped for type %i\n");
         }
-        pcVar1 = StringTable_GetColumnValueForRow(local_res8,iVar3,0);
-        if (pcVar1 == (char *)0x0) {
+        src = StringTable_GetColumnValueForRow(local_res8,row,0);
+        if (src == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_commsassetcategory.cpp"
                              ,0x52,ASSERT_TYPE_ASSERT,"(rawName)","%s");
         }
-        pcVar2 = StringTable_GetColumnValueForRow(local_res8,iVar3,1);
-        if (pcVar2 == (char *)0x0) {
+        src_00 = StringTable_GetColumnValueForRow(local_res8,row,1);
+        if (src_00 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_commsassetcategory.cpp"
                              ,0x55,ASSERT_TYPE_ASSERT,"(friendlyName)","%s");
         }
-        if ((pcVar1 != (char *)0x0) && (pcVar2 != (char *)0x0)) {
-          Core_strcpy(this->m_assets[this->assetCount].rawName,0x20,pcVar1);
-          Core_strcpy(this->m_assets[this->assetCount].friendlyName,0x20,pcVar2);
+        if ((src != (char *)0x0) && (src_00 != (char *)0x0)) {
+          Core_strcpy(this->m_assets[this->assetCount].rawName,0x20,src);
+          Core_strcpy(this->m_assets[this->assetCount].friendlyName,0x20,src_00);
           this->assetCount = this->assetCount + 1;
         }
-        iVar3 = iVar3 + 1;
-      } while (iVar3 < local_res8->rowCount);
+        row = row + 1;
+      } while (row < local_res8->rowCount);
     }
   }
   return;
@@ -78,16 +79,16 @@ void __thiscall CommsAssetCategory::ControllerFrame(CommsAssetCategory *this,int
 
 // 140BD8100  AttemptCSVMapping  (online/online_commsassetcategory.cpp:59)
 
-void __thiscall CommsAssetCategory::AttemptCSVMapping(CommsAssetCategory *this,int param_1)
+void __thiscall CommsAssetCategory::AttemptCSVMapping(CommsAssetCategory *this,int controllerIndex)
 
 {
-  char *pcVar1;
-  char *pcVar2;
-  int iVar3;
+  char *src;
+  char *src_00;
+  int row;
   StringTable *local_res8;
   
   this->m_mappingState = LOADING;
-  iVar3 = 0;
+  row = 0;
   local_res8 = (StringTable *)0x0;
   StringTable_GetAsset(this->m_mapingCSVfilename,&local_res8);
   if (local_res8 == (StringTable *)0x0) {
@@ -102,25 +103,25 @@ void __thiscall CommsAssetCategory::AttemptCSVMapping(CommsAssetCategory *this,i
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_commsassetcategory.cpp"
                            ,0x4d,ASSERT_TYPE_ASSERT,"","Too many assets mapped for type %i\n");
       }
-      pcVar1 = StringTable_GetColumnValueForRow(local_res8,iVar3,0);
-      if (pcVar1 == (char *)0x0) {
+      src = StringTable_GetColumnValueForRow(local_res8,row,0);
+      if (src == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_commsassetcategory.cpp"
                            ,0x52,ASSERT_TYPE_ASSERT,"(rawName)","%s");
       }
-      pcVar2 = StringTable_GetColumnValueForRow(local_res8,iVar3,1);
-      if (pcVar2 == (char *)0x0) {
+      src_00 = StringTable_GetColumnValueForRow(local_res8,row,1);
+      if (src_00 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_commsassetcategory.cpp"
                            ,0x55,ASSERT_TYPE_ASSERT,"(friendlyName)","%s");
       }
-      if ((pcVar1 != (char *)0x0) && (pcVar2 != (char *)0x0)) {
-        Core_strcpy(this->m_assets[this->assetCount].rawName,0x20,pcVar1);
-        Core_strcpy(this->m_assets[this->assetCount].friendlyName,0x20,pcVar2);
+      if ((src != (char *)0x0) && (src_00 != (char *)0x0)) {
+        Core_strcpy(this->m_assets[this->assetCount].rawName,0x20,src);
+        Core_strcpy(this->m_assets[this->assetCount].friendlyName,0x20,src_00);
         this->assetCount = this->assetCount + 1;
       }
-      iVar3 = iVar3 + 1;
-    } while (iVar3 < local_res8->rowCount);
+      row = row + 1;
+    } while (row < local_res8->rowCount);
   }
   return;
 }

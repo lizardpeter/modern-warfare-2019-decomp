@@ -32,7 +32,7 @@ void __thiscall bfx::SearchIndex3DOb::~SearchIndex3DOb(SearchIndex3DOb *this)
 
 BinaryHeap<bfx::SearchNode3D_*,float> * __thiscall
 bfx::BinaryHeap<bfx::SearchNode3D_*,float>::BinaryHeap<bfx::SearchNode3D_*,float>
-          (BinaryHeap<bfx::SearchNode3D_*,float> *this,int param_1)
+          (BinaryHeap<bfx::SearchNode3D_*,float> *this,int initialHeapSize)
 
 {
   int *piVar1;
@@ -48,12 +48,13 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::BinaryHeap<bfx::SearchNode3D_*,float
   (this->m_data).m_size = 0;
   (this->m_data).m_cap = 0;
   (this->m_data).m_flags = bVar3;
-  if (param_1 < 1) {
+  if (initialHeapSize < 1) {
 LAB_142abff23:
     iVar5 = 1;
   }
   else {
-    Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::expand_cap(&this->m_data,param_1);
+    Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::expand_cap
+              (&this->m_data,initialHeapSize);
     iVar2 = (this->m_data).m_size;
     iVar5 = (this->m_data).m_cap;
     if (iVar5 != iVar2) goto LAB_142abff34;
@@ -87,7 +88,7 @@ uint __thiscall bfx::SearchIndex3DOb::GetSearchIndex(SearchIndex3DOb *this)
 
 uint __thiscall
 bfx::BinaryHeap<bfx::SearchNode3D_*,float>::GetSmallerChild
-          (BinaryHeap<bfx::SearchNode3D_*,float> *this,uint param_1)
+          (BinaryHeap<bfx::SearchNode3D_*,float> *this,uint parent)
 
 {
   uint uVar1;
@@ -95,7 +96,7 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::GetSmallerChild
   uint uVar3;
   uint uVar4;
   
-  uVar3 = param_1 * 2;
+  uVar3 = parent * 2;
   uVar1 = (this->m_data).m_size;
   if (uVar3 < uVar1) {
     uVar4 = uVar3;
@@ -124,7 +125,7 @@ void __thiscall bfx::SearchIndex3DOb::ManuallyIncSearchIndex(SearchIndex3DOb *th
 
 void __thiscall
 bfx::BinaryHeap<bfx::SearchNode3D_*,float>::BubbleUp
-          (BinaryHeap<bfx::SearchNode3D_*,float> *this,uint param_1)
+          (BinaryHeap<bfx::SearchNode3D_*,float> *this,uint child)
 
 {
   Node *pNVar1;
@@ -138,20 +139,20 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::BubbleUp
   undefined4 uVar9;
   
   while( true ) {
-    uVar5 = param_1 >> 1;
+    uVar5 = child >> 1;
     if (uVar5 == 0) {
       return;
     }
     pNVar3 = (this->m_data).m_data;
-    if (pNVar3[uVar5].m_priority <= pNVar3[(int)param_1].m_priority) break;
+    if (pNVar3[uVar5].m_priority <= pNVar3[(int)child].m_priority) break;
     pNVar1 = pNVar3 + uVar5;
     fVar6 = pNVar1->m_priority;
     uVar7 = *(undefined4 *)&pNVar1->field_0xc;
-    pNVar2 = pNVar3 + (int)param_1;
+    pNVar2 = pNVar3 + (int)child;
     pSVar4 = pNVar2->m_elem;
     fVar8 = pNVar2->m_priority;
     uVar9 = *(undefined4 *)&pNVar2->field_0xc;
-    pNVar2 = pNVar3 + (int)param_1;
+    pNVar2 = pNVar3 + (int)child;
     pNVar2->m_elem = pNVar1->m_elem;
     pNVar2->m_priority = fVar6;
     *(undefined4 *)&pNVar2->field_0xc = uVar7;
@@ -159,7 +160,7 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::BubbleUp
     pNVar3->m_elem = pSVar4;
     pNVar3->m_priority = fVar8;
     *(undefined4 *)&pNVar3->field_0xc = uVar9;
-    param_1 = uVar5;
+    child = uVar5;
   }
   return;
 }
@@ -169,7 +170,7 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::BubbleUp
 
 void __thiscall
 bfx::BinaryHeap<bfx::SearchNode3D_*,float>::BubbleDown
-          (BinaryHeap<bfx::SearchNode3D_*,float> *this,uint param_1)
+          (BinaryHeap<bfx::SearchNode3D_*,float> *this,uint parent)
 
 {
   Node *pNVar1;
@@ -187,7 +188,7 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::BubbleDown
   
   while( true ) {
     uVar3 = (this->m_data).m_size;
-    uVar5 = param_1 * 2;
+    uVar5 = parent * 2;
     uVar12 = uVar5 + 1;
     if (uVar3 <= uVar5) {
       return;
@@ -200,17 +201,17 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::BubbleDown
     }
     if (uVar11 == 0xffffffff) break;
     pNVar4 = (this->m_data).m_data;
-    if (pNVar4[(int)param_1].m_priority < pNVar4[(int)uVar11].m_priority) {
+    if (pNVar4[(int)parent].m_priority < pNVar4[(int)uVar11].m_priority) {
       return;
     }
     pNVar1 = pNVar4 + (int)uVar11;
     fVar7 = pNVar1->m_priority;
     uVar8 = *(undefined4 *)&pNVar1->field_0xc;
-    pNVar2 = pNVar4 + (int)param_1;
+    pNVar2 = pNVar4 + (int)parent;
     pSVar6 = pNVar2->m_elem;
     fVar9 = pNVar2->m_priority;
     uVar10 = *(undefined4 *)&pNVar2->field_0xc;
-    pNVar2 = pNVar4 + (int)param_1;
+    pNVar2 = pNVar4 + (int)parent;
     pNVar2->m_elem = pNVar1->m_elem;
     pNVar2->m_priority = fVar7;
     *(undefined4 *)&pNVar2->field_0xc = uVar8;
@@ -218,7 +219,7 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::BubbleDown
     pNVar4->m_elem = pSVar6;
     pNVar4->m_priority = fVar9;
     *(undefined4 *)&pNVar4->field_0xc = uVar10;
-    param_1 = uVar11;
+    parent = uVar11;
   }
   return;
 }
@@ -256,15 +257,15 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::PopBest(BinaryHeap<bfx::SearchNode3D
 
 void __thiscall
 bfx::SearchNode3D::SetValues
-          (SearchNode3D *this,Portal *param_1,PortalDirection param_2,uint param_3,float param_4,
-          SearchNode3D *param_5)
+          (SearchNode3D *this,Portal *pPortal,PortalDirection dir,uint pointID,float searchCost,
+          SearchNode3D *pParent)
 
 {
-  this->m_searchCost = param_4;
-  this->m_pParentNode = param_5;
-  this->m_pPortal = param_1;
-  this->m_dir = param_2;
-  this->m_pointID = param_3;
+  this->m_searchCost = searchCost;
+  this->m_pParentNode = pParent;
+  this->m_pPortal = pPortal;
+  this->m_dir = dir;
+  this->m_pointID = pointID;
   return;
 }
 
@@ -273,7 +274,7 @@ bfx::SearchNode3D::SetValues
 
 void __thiscall
 bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Insert
-          (BinaryHeap<bfx::SearchNode3D_*,float> *this,SearchNode3D *param_1,float param_2)
+          (BinaryHeap<bfx::SearchNode3D_*,float> *this,SearchNode3D *elem,float priority)
 
 {
   int *piVar1;
@@ -305,8 +306,8 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Insert
     pNVar12 = (this->m_data).m_data + iVar13;
   }
   if (pNVar12 != (Node *)0x0) {
-    pNVar12->m_elem = param_1;
-    *(ulonglong *)&pNVar12->m_priority = CONCAT44(uStack_1c,param_2);
+    pNVar12->m_elem = elem;
+    *(ulonglong *)&pNVar12->m_priority = CONCAT44(uStack_1c,priority);
   }
   piVar1 = &(this->m_data).m_size;
   *piVar1 = *piVar1 + 1;
@@ -341,8 +342,7 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Insert
 
 // 142ABFDF0  Swap<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl
-bfx::Swap<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>(Node *param_1,Node *param_2)
+void __cdecl bfx::Swap<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>(Node *a,Node *b)
 
 {
   SearchNode3D *pSVar1;
@@ -351,24 +351,24 @@ bfx::Swap<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>(Node *param_1,Node *
   float fVar4;
   undefined4 uVar5;
   
-  fVar2 = param_2->m_priority;
-  uVar3 = *(undefined4 *)&param_2->field_0xc;
-  pSVar1 = param_1->m_elem;
-  fVar4 = param_1->m_priority;
-  uVar5 = *(undefined4 *)&param_1->field_0xc;
-  param_1->m_elem = param_2->m_elem;
-  param_1->m_priority = fVar2;
-  *(undefined4 *)&param_1->field_0xc = uVar3;
-  param_2->m_elem = pSVar1;
-  param_2->m_priority = fVar4;
-  *(undefined4 *)&param_2->field_0xc = uVar5;
+  fVar2 = b->m_priority;
+  uVar3 = *(undefined4 *)&b->field_0xc;
+  pSVar1 = a->m_elem;
+  fVar4 = a->m_priority;
+  uVar5 = *(undefined4 *)&a->field_0xc;
+  a->m_elem = b->m_elem;
+  a->m_priority = fVar2;
+  *(undefined4 *)&a->field_0xc = uVar3;
+  b->m_elem = pSVar1;
+  b->m_priority = fVar4;
+  *(undefined4 *)&b->field_0xc = uVar5;
   return;
 }
 
 
 // 142ABFE10  Swap<bfx::Path3DPoint>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl bfx::Swap<bfx::Path3DPoint>(Path3DPoint *param_1,Path3DPoint *param_2)
+void __cdecl bfx::Swap<bfx::Path3DPoint>(Path3DPoint *a,Path3DPoint *b)
 
 {
   undefined8 uVar1;
@@ -382,43 +382,43 @@ void __cdecl bfx::Swap<bfx::Path3DPoint>(Path3DPoint *param_1,Path3DPoint *param
   undefined4 uVar7;
   undefined4 uVar8;
   
-  auVar2._0_8_ = param_1->m_pPortal;
-  uVar3 = (param_1->m_pos).m_x;
-  uVar4 = (param_1->m_pos).m_y;
-  uVar5 = (param_1->m_pos).m_z;
+  auVar2._0_8_ = a->m_pPortal;
+  uVar3 = (a->m_pos).m_x;
+  uVar4 = (a->m_pos).m_y;
+  uVar5 = (a->m_pos).m_z;
   auVar2._16_4_ = uVar5;
   auVar2._12_4_ = uVar4;
   auVar2._8_4_ = uVar3;
-  uVar6 = param_1->m_dir;
-  uVar7 = (param_1->m_origPos).m_x;
-  uVar8 = (param_1->m_origPos).m_y;
+  uVar6 = a->m_dir;
+  uVar7 = (a->m_origPos).m_x;
+  uVar8 = (a->m_origPos).m_y;
   auVar2._28_4_ = uVar8;
   auVar2._24_4_ = uVar7;
   auVar2._20_4_ = uVar6;
-  uVar1 = *(undefined8 *)&(param_1->m_origPos).m_z;
-  param_1->m_pPortal = param_2->m_pPortal;
-  (param_1->m_pos).m_x = (param_2->m_pos).m_x;
-  (param_1->m_pos).m_y = (param_2->m_pos).m_y;
-  (param_1->m_pos).m_z = (param_2->m_pos).m_z;
-  param_1->m_dir = param_2->m_dir;
-  (param_1->m_origPos).m_x = (param_2->m_origPos).m_x;
-  (param_1->m_origPos).m_y = (param_2->m_origPos).m_y;
-  (param_1->m_origPos).m_z = (param_2->m_origPos).m_z;
-  param_1->m_posIsOnPortalPerimeter = param_2->m_posIsOnPortalPerimeter;
-  param_2->m_pPortal = (Portal *)auVar2._0_8_;
+  uVar1 = *(undefined8 *)&(a->m_origPos).m_z;
+  a->m_pPortal = b->m_pPortal;
+  (a->m_pos).m_x = (b->m_pos).m_x;
+  (a->m_pos).m_y = (b->m_pos).m_y;
+  (a->m_pos).m_z = (b->m_pos).m_z;
+  a->m_dir = b->m_dir;
+  (a->m_origPos).m_x = (b->m_origPos).m_x;
+  (a->m_origPos).m_y = (b->m_origPos).m_y;
+  (a->m_origPos).m_z = (b->m_origPos).m_z;
+  a->m_posIsOnPortalPerimeter = b->m_posIsOnPortalPerimeter;
+  b->m_pPortal = (Portal *)auVar2._0_8_;
   fVar9 = (float)vextractps_avx(auVar2._0_16_,2);
-  (param_2->m_pos).m_x = fVar9;
+  (b->m_pos).m_x = fVar9;
   fVar9 = (float)vextractps_avx(auVar2._0_16_,3);
-  (param_2->m_pos).m_y = fVar9;
-  (param_2->m_pos).m_z = (float)uVar5;
-  param_2->m_dir = uVar6;
+  (b->m_pos).m_y = fVar9;
+  (b->m_pos).m_z = (float)uVar5;
+  b->m_dir = uVar6;
   bStack_14 = SUB81((ulonglong)uVar1 >> 0x20,0);
   fVar9 = (float)vextractps_avx(auVar2._16_16_,2);
-  (param_2->m_origPos).m_x = fVar9;
+  (b->m_origPos).m_x = fVar9;
   fVar9 = (float)vextractps_avx(auVar2._16_16_,3);
-  (param_2->m_origPos).m_y = fVar9;
-  (param_2->m_origPos).m_z = (float)uVar1;
-  param_2->m_posIsOnPortalPerimeter = bStack_14;
+  (b->m_origPos).m_y = fVar9;
+  (b->m_origPos).m_z = (float)uVar1;
+  b->m_posIsOnPortalPerimeter = bStack_14;
   return;
 }
 
@@ -427,7 +427,7 @@ void __cdecl bfx::Swap<bfx::Path3DPoint>(Path3DPoint *param_1,Path3DPoint *param
 
 Node * __thiscall
 bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Find
-          (BinaryHeap<bfx::SearchNode3D_*,float> *this,SearchNode3D *param_1)
+          (BinaryHeap<bfx::SearchNode3D_*,float> *this,SearchNode3D *elem)
 
 {
   int iVar1;
@@ -445,7 +445,7 @@ LAB_142ac051e:
     do {
       pNVar2 = pNVar2 + 1;
       if (pNVar3 <= pNVar2) goto LAB_142ac051e;
-    } while (pNVar2->m_elem != param_1);
+    } while (pNVar2->m_elem != elem);
   }
   return pNVar2;
 }
@@ -455,7 +455,7 @@ LAB_142ac051e:
 
 void __thiscall
 bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Update
-          (BinaryHeap<bfx::SearchNode3D_*,float> *this,Node *param_1,float param_2)
+          (BinaryHeap<bfx::SearchNode3D_*,float> *this,Node *node,float priority)
 
 {
   Node *pNVar1;
@@ -475,10 +475,10 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Update
   ulonglong uVar15;
   
   pNVar4 = (this->m_data).m_data;
-  uVar15 = (longlong)param_1 - (longlong)pNVar4 >> 4;
-  param_1->m_priority = param_2;
+  uVar15 = (longlong)node - (longlong)pNVar4 >> 4;
+  node->m_priority = priority;
   if (((uint)uVar15 < 2) ||
-     (uVar11 = uVar15 >> 1 & 0x7fffffff, pNVar4[uVar11].m_priority <= param_2)) {
+     (uVar11 = uVar15 >> 1 & 0x7fffffff, pNVar4[uVar11].m_priority <= priority)) {
     uVar3 = (this->m_data).m_size;
     uVar5 = (uint)uVar15 * 2;
     uVar13 = uVar5 + 1;
@@ -488,7 +488,7 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Update
          (uVar12 = uVar13, pNVar4[(int)uVar5].m_priority < pNVar4[(int)uVar13].m_priority)) {
         uVar12 = uVar5;
       }
-      if ((uVar12 != 0xffffffff) && (pNVar4[(int)uVar12].m_priority < param_2)) {
+      if ((uVar12 != 0xffffffff) && (pNVar4[(int)uVar12].m_priority < priority)) {
         while( true ) {
           uVar3 = (this->m_data).m_size;
           iVar14 = (int)uVar15;
@@ -566,8 +566,9 @@ bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Update
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __cdecl
-bfx::AddPortalPoint(SearchNode3D *param_1,Vec3 *param_2,Portal *param_3,PortalDirection param_4,
-                   uint param_5,bool param_6,Search3DData *param_7)
+bfx::AddPortalPoint(SearchNode3D *pParentNode,Vec3 *parentPos,Portal *pPortal,
+                   PortalDirection portalDir,uint pointID,bool firstTimeVisitingPortal,
+                   Search3DData *searchData)
 
 {
   uint *puVar1;
@@ -576,112 +577,112 @@ bfx::AddPortalPoint(SearchNode3D *param_1,Vec3 *param_2,Portal *param_3,PortalDi
   PortalResource *pPVar4;
   Vec3 *pVVar5;
   Pool *pPVar6;
-  Node *pNVar7;
+  Node *node;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
-  Volume *pVVar11;
-  BlockHeader *pBVar12;
-  Node *pNVar13;
-  SearchNode3D *pSVar14;
+  Volume *pVVar10;
+  BlockHeader *pBVar11;
+  Node *pNVar12;
+  SearchNode3D *pSVar13;
+  ulonglong uVar14;
   ulonglong uVar15;
-  ulonglong uVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
-  float fVar19;
-  undefined1 auVar20 [64];
+  float fVar16;
+  undefined1 auVar17 [16];
+  float fVar18;
+  undefined1 auVar19 [64];
   float local_68;
   
-  uVar15 = (ulonglong)param_5;
-  if (param_5 == 0xffffffff) {
-    uVar2._0_4_ = (param_3->m_centroid).m_x;
-    uVar2._4_4_ = (param_3->m_centroid).m_y;
-    auVar18._8_8_ = 0;
-    auVar18._0_8_ = uVar2;
-    fVar19 = (param_3->m_centroid).m_z;
-    auVar18 = vshufps_avx(auVar18,auVar18,0x55);
-    auVar20 = ZEXT1664(auVar18);
-    uVar16 = 0xffffffff;
+  uVar14 = (ulonglong)pointID;
+  if (pointID == 0xffffffff) {
+    uVar2._0_4_ = (pPortal->m_centroid).m_x;
+    uVar2._4_4_ = (pPortal->m_centroid).m_y;
+    auVar17._8_8_ = 0;
+    auVar17._0_8_ = uVar2;
+    fVar18 = (pPortal->m_centroid).m_z;
+    auVar17 = vshufps_avx(auVar17,auVar17,0x55);
+    auVar19 = ZEXT1664(auVar17);
+    uVar15 = 0xffffffff;
   }
   else {
-    pPVar4 = param_3->m_pRes;
-    uVar2._0_4_ = (param_3->m_centroid).m_x * 0.0625 + pPVar4->m_verts[uVar15].m_x * 0.9375;
-    auVar20 = ZEXT464((uint)((param_3->m_centroid).m_y * 0.0625 +
-                            pPVar4->m_verts[uVar15].m_y * 0.9375));
-    fVar19 = (param_3->m_centroid).m_z * 0.0625 + pPVar4->m_verts[uVar15].m_z * 0.9375;
-    uVar16 = uVar15;
+    pPVar4 = pPortal->m_pRes;
+    uVar2._0_4_ = (pPortal->m_centroid).m_x * 0.0625 + pPVar4->m_verts[uVar14].m_x * 0.9375;
+    auVar19 = ZEXT464((uint)((pPortal->m_centroid).m_y * 0.0625 +
+                            pPVar4->m_verts[uVar14].m_y * 0.9375));
+    fVar18 = (pPortal->m_centroid).m_z * 0.0625 + pPVar4->m_verts[uVar14].m_z * 0.9375;
+    uVar15 = uVar14;
   }
-  pVVar11 = Portal::GetVolumeFrom(param_3,param_4);
-  fVar8 = (float)uVar2 - param_2->m_x;
-  fVar9 = auVar20._0_4_ - param_2->m_y;
-  fVar10 = fVar19 - param_2->m_z;
-  auVar18 = vpcmpeqd_avx(ZEXT416(0),
-                         ZEXT416(param_7->m_pathSpec->m_applyPenaltyFlags &
-                                 pVVar11->m_volumeUsageFlags));
-  auVar18 = vblendvps_avx(ZEXT416((uint)pVVar11->m_penaltyMult),___real_3f800000,auVar18);
-  if (param_1 == (SearchNode3D *)0x0) {
-    fVar17 = 0.0;
+  pVVar10 = Portal::GetVolumeFrom(pPortal,portalDir);
+  fVar7 = (float)uVar2 - parentPos->m_x;
+  fVar8 = auVar19._0_4_ - parentPos->m_y;
+  fVar9 = fVar18 - parentPos->m_z;
+  auVar17 = vpcmpeqd_avx(ZEXT416(0),
+                         ZEXT416(searchData->m_pathSpec->m_applyPenaltyFlags &
+                                 pVVar10->m_volumeUsageFlags));
+  auVar17 = vblendvps_avx(ZEXT416((uint)pVVar10->m_penaltyMult),___real_3f800000,auVar17);
+  if (pParentNode == (SearchNode3D *)0x0) {
+    fVar16 = 0.0;
   }
   else {
-    fVar17 = param_1->m_searchCost;
+    fVar16 = pParentNode->m_searchCost;
   }
-  pVVar5 = param_7->m_goalPos;
-  fVar17 = fVar17 + SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10) * auVar18._0_4_;
-  fVar8 = auVar20._0_4_ - pVVar5->m_y;
+  pVVar5 = searchData->m_goalPos;
+  fVar16 = fVar16 + SQRT(fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9) * auVar17._0_4_;
+  fVar7 = auVar19._0_4_ - pVVar5->m_y;
   uVar2._0_4_ = (float)uVar2 - pVVar5->m_x;
-  fVar19 = fVar19 - pVVar5->m_z;
-  uVar2._0_4_ = SQRT(fVar8 * fVar8 + (float)uVar2 * (float)uVar2 + fVar19 * fVar19) + fVar17;
-  auVar20 = ZEXT464((uint)(float)uVar2);
-  if (param_6) {
-    pPVar6 = param_7->m_pSearchNodePool;
-    pSVar14 = (SearchNode3D *)(pPVar6->m_data).m_pUnused;
-    if (pSVar14 == (SearchNode3D *)0x0) {
-      pBVar12 = Pool::AllocBlock((pPVar6->m_data).m_nodeSize,(pPVar6->m_data).m_numNodesPerBlock,
+  fVar18 = fVar18 - pVVar5->m_z;
+  uVar2._0_4_ = SQRT(fVar7 * fVar7 + (float)uVar2 * (float)uVar2 + fVar18 * fVar18) + fVar16;
+  auVar19 = ZEXT464((uint)(float)uVar2);
+  if (firstTimeVisitingPortal) {
+    pPVar6 = searchData->m_pSearchNodePool;
+    pSVar13 = (SearchNode3D *)(pPVar6->m_data).m_pUnused;
+    if (pSVar13 == (SearchNode3D *)0x0) {
+      pBVar11 = Pool::AllocBlock((pPVar6->m_data).m_nodeSize,(pPVar6->m_data).m_numNodesPerBlock,
                                  (pPVar6->m_data).m_tag);
-      uVar2._0_4_ = auVar20._0_4_;
+      uVar2._0_4_ = auVar19._0_4_;
       puVar1 = &(pPVar6->m_data).m_numBlocksAllocated;
       *puVar1 = *puVar1 + 1;
-      pBVar12->m_pNext = (pPVar6->m_data).m_pHead;
-      pSVar14 = (SearchNode3D *)(pBVar12 + 1);
-      (pPVar6->m_data).m_pUnused = (Node *)pSVar14;
-      (pPVar6->m_data).m_pHead = pBVar12;
+      pBVar11->m_pNext = (pPVar6->m_data).m_pHead;
+      pSVar13 = (SearchNode3D *)(pBVar11 + 1);
+      (pPVar6->m_data).m_pUnused = (Node *)pSVar13;
+      (pPVar6->m_data).m_pHead = pBVar11;
     }
-    (pPVar6->m_data).m_pUnused = (Node *)pSVar14->m_pPortal;
-    pSVar14->m_pPortal = param_3;
-    pSVar14->m_dir = param_4;
-    pSVar14->m_pointID = param_5;
-    pSVar14->m_pParentNode = param_1;
-    pSVar14->m_searchCost = fVar17;
-    if (param_5 == 0xffffffff) {
-      param_3->m_pSearchNodes[param_3->m_pRes->m_numVerts] = pSVar14;
-      BinaryHeap<bfx::SearchNode3D_*,float>::Insert(param_7->m_openList,pSVar14,(float)uVar2);
+    (pPVar6->m_data).m_pUnused = (Node *)pSVar13->m_pPortal;
+    pSVar13->m_pPortal = pPortal;
+    pSVar13->m_dir = portalDir;
+    pSVar13->m_pointID = pointID;
+    pSVar13->m_pParentNode = pParentNode;
+    pSVar13->m_searchCost = fVar16;
+    if (pointID == 0xffffffff) {
+      pPortal->m_pSearchNodes[pPortal->m_pRes->m_numVerts] = pSVar13;
+      BinaryHeap<bfx::SearchNode3D_*,float>::Insert(searchData->m_openList,pSVar13,(float)uVar2);
     }
     else {
-      param_3->m_pSearchNodes[uVar15] = pSVar14;
-      BinaryHeap<bfx::SearchNode3D_*,float>::Insert(param_7->m_openList,pSVar14,(float)uVar2);
+      pPortal->m_pSearchNodes[uVar14] = pSVar13;
+      BinaryHeap<bfx::SearchNode3D_*,float>::Insert(searchData->m_openList,pSVar13,(float)uVar2);
     }
   }
   else {
-    if (param_5 == 0xffffffff) {
-      pSVar14 = param_3->m_pSearchNodes[param_3->m_pRes->m_numVerts];
+    if (pointID == 0xffffffff) {
+      pSVar13 = pPortal->m_pSearchNodes[pPortal->m_pRes->m_numVerts];
     }
     else {
-      pSVar14 = param_3->m_pSearchNodes[uVar16];
+      pSVar13 = pPortal->m_pSearchNodes[uVar15];
     }
-    if (fVar17 < pSVar14->m_searchCost) {
-      iVar3 = (param_7->m_openList->m_data).m_size;
+    if (fVar16 < pSVar13->m_searchCost) {
+      iVar3 = (searchData->m_openList->m_data).m_size;
       if (1 < iVar3) {
-        pNVar7 = (param_7->m_openList->m_data).m_data;
-        pNVar13 = pNVar7 + iVar3;
+        node = (searchData->m_openList->m_data).m_data;
+        pNVar12 = node + iVar3;
         do {
-          pNVar7 = pNVar7 + 1;
-          if (pNVar13 <= pNVar7) {
+          node = node + 1;
+          if (pNVar12 <= node) {
             return;
           }
-        } while (pNVar7->m_elem != pSVar14);
-        pNVar7->m_elem->m_searchCost = fVar17;
-        pNVar7->m_elem->m_pParentNode = param_1;
-        BinaryHeap<bfx::SearchNode3D_*,float>::Update(param_7->m_openList,pNVar7,(float)uVar2);
+        } while (node->m_elem != pSVar13);
+        node->m_elem->m_searchCost = fVar16;
+        node->m_elem->m_pParentNode = pParentNode;
+        BinaryHeap<bfx::SearchNode3D_*,float>::Update(searchData->m_openList,node,(float)uVar2);
       }
     }
   }
@@ -693,8 +694,8 @@ bfx::AddPortalPoint(SearchNode3D *param_1,Vec3 *param_2,Portal *param_3,PortalDi
 // 142AC1580  VisitPortal  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxsearch3d.cpp:309)
 
 void __cdecl
-bfx::VisitPortal(SearchNode3D *param_1,Vec3 *param_2,Portal *param_3,PortalDirection param_4,
-                Search3DData *param_5)
+bfx::VisitPortal(SearchNode3D *pParentNode,Vec3 *parentPos,Portal *pPortal,PortalDirection portalDir
+                ,Search3DData *searchData)
 
 {
   uint *puVar1;
@@ -704,133 +705,134 @@ bfx::VisitPortal(SearchNode3D *param_1,Vec3 *param_2,Portal *param_3,PortalDirec
   int iVar5;
   Vec3 *pVVar6;
   Pool *pPVar7;
-  Node *pNVar8;
+  Node *node;
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  uint uVar12;
-  Volume *pVVar13;
-  BlockHeader *pBVar14;
-  PortalResource *pPVar15;
-  Node *pNVar16;
-  SearchNode3D *pSVar17;
-  uint uVar18;
-  ulonglong uVar19;
-  float fVar20;
-  undefined1 auVar21 [16];
-  float fVar22;
-  undefined1 auVar23 [64];
+  uint uVar11;
+  Volume *pVVar12;
+  BlockHeader *pBVar13;
+  PortalResource *pPVar14;
+  Node *pNVar15;
+  SearchNode3D *pSVar16;
+  uint uVar17;
+  ulonglong uVar18;
+  float fVar19;
+  undefined1 auVar20 [16];
+  float fVar21;
+  undefined1 auVar22 [64];
+  float fVar23;
   float fVar24;
   float fVar25;
-  float fVar26;
-  undefined1 auVar27 [64];
+  undefined1 auVar26 [64];
   float local_b8;
   
-  uVar3 = param_3->m_searchIndex;
-  uVar4 = param_5->m_curSearchIndex;
-  param_3->m_searchIndex = uVar4;
-  if (param_5->m_qualityLevel == PATH3D_HIGH_QUALITY) {
-    uVar18 = 0;
-    pPVar15 = param_3->m_pRes;
-    if (pPVar15->m_numVerts != 0) {
-      fVar24 = 0.0625;
-      fVar25 = 0.9375;
-      auVar27 = ZEXT464(0x3f800000);
-      fVar26 = 0.0;
+  uVar3 = pPortal->m_searchIndex;
+  uVar4 = searchData->m_curSearchIndex;
+  pPortal->m_searchIndex = uVar4;
+  if (searchData->m_qualityLevel == PATH3D_HIGH_QUALITY) {
+    uVar17 = 0;
+    pPVar14 = pPortal->m_pRes;
+    if (pPVar14->m_numVerts != 0) {
+      fVar23 = 0.0625;
+      fVar24 = 0.9375;
+      auVar26 = ZEXT464(0x3f800000);
+      fVar25 = 0.0;
       do {
-        if (uVar18 == 0xffffffff) {
-          uVar2._0_4_ = (param_3->m_centroid).m_x;
-          uVar2._4_4_ = (param_3->m_centroid).m_y;
-          auVar21._8_8_ = 0;
-          auVar21._0_8_ = uVar2;
-          fVar22 = (param_3->m_centroid).m_z;
-          uVar19 = 0xffffffff;
-          auVar21 = vshufps_avx(auVar21,auVar21,0x55);
-          auVar23 = ZEXT1664(auVar21);
+        if (uVar17 == 0xffffffff) {
+          uVar2._0_4_ = (pPortal->m_centroid).m_x;
+          uVar2._4_4_ = (pPortal->m_centroid).m_y;
+          auVar20._8_8_ = 0;
+          auVar20._0_8_ = uVar2;
+          fVar21 = (pPortal->m_centroid).m_z;
+          uVar18 = 0xffffffff;
+          auVar20 = vshufps_avx(auVar20,auVar20,0x55);
+          auVar22 = ZEXT1664(auVar20);
         }
         else {
-          uVar19 = (ulonglong)uVar18;
-          uVar2._0_4_ = fVar24 * (param_3->m_centroid).m_x + fVar25 * pPVar15->m_verts[uVar19].m_x;
-          auVar23 = ZEXT464((uint)(fVar24 * (param_3->m_centroid).m_y +
-                                  fVar25 * pPVar15->m_verts[uVar19].m_y));
-          fVar22 = fVar24 * (param_3->m_centroid).m_z + fVar25 * pPVar15->m_verts[uVar19].m_z;
+          uVar18 = (ulonglong)uVar17;
+          uVar2._0_4_ = fVar23 * (pPortal->m_centroid).m_x + fVar24 * pPVar14->m_verts[uVar18].m_x;
+          auVar22 = ZEXT464((uint)(fVar23 * (pPortal->m_centroid).m_y +
+                                  fVar24 * pPVar14->m_verts[uVar18].m_y));
+          fVar21 = fVar23 * (pPortal->m_centroid).m_z + fVar24 * pPVar14->m_verts[uVar18].m_z;
         }
-        pVVar13 = Portal::GetVolumeFrom(param_3,param_4);
-        fVar9 = auVar23._0_4_ - param_2->m_y;
-        fVar10 = (float)uVar2 - param_2->m_x;
-        fVar11 = fVar22 - param_2->m_z;
-        auVar21 = vpcmpeqd_avx(ZEXT416(0),
-                               ZEXT416(pVVar13->m_volumeUsageFlags &
-                                       param_5->m_pathSpec->m_applyPenaltyFlags));
-        auVar21 = vblendvps_avx(ZEXT416((uint)pVVar13->m_penaltyMult),auVar27._0_16_,auVar21);
-        fVar20 = fVar26;
-        if (param_1 != (SearchNode3D *)0x0) {
-          fVar20 = param_1->m_searchCost;
+        pVVar12 = Portal::GetVolumeFrom(pPortal,portalDir);
+        fVar8 = auVar22._0_4_ - parentPos->m_y;
+        fVar9 = (float)uVar2 - parentPos->m_x;
+        fVar10 = fVar21 - parentPos->m_z;
+        auVar20 = vpcmpeqd_avx(ZEXT416(0),
+                               ZEXT416(pVVar12->m_volumeUsageFlags &
+                                       searchData->m_pathSpec->m_applyPenaltyFlags));
+        auVar20 = vblendvps_avx(ZEXT416((uint)pVVar12->m_penaltyMult),auVar26._0_16_,auVar20);
+        fVar19 = fVar25;
+        if (pParentNode != (SearchNode3D *)0x0) {
+          fVar19 = pParentNode->m_searchCost;
         }
-        pVVar6 = param_5->m_goalPos;
-        fVar20 = fVar20 + SQRT(fVar9 * fVar9 + fVar10 * fVar10 + fVar11 * fVar11) * auVar21._0_4_;
-        fVar9 = auVar23._0_4_ - pVVar6->m_y;
+        pVVar6 = searchData->m_goalPos;
+        fVar19 = fVar19 + SQRT(fVar8 * fVar8 + fVar9 * fVar9 + fVar10 * fVar10) * auVar20._0_4_;
+        fVar8 = auVar22._0_4_ - pVVar6->m_y;
         uVar2._0_4_ = (float)uVar2 - pVVar6->m_x;
-        fVar22 = fVar22 - pVVar6->m_z;
-        uVar2._0_4_ = SQRT(fVar9 * fVar9 + (float)uVar2 * (float)uVar2 + fVar22 * fVar22) + fVar20;
-        auVar23 = ZEXT464((uint)(float)uVar2);
+        fVar21 = fVar21 - pVVar6->m_z;
+        uVar2._0_4_ = SQRT(fVar8 * fVar8 + (float)uVar2 * (float)uVar2 + fVar21 * fVar21) + fVar19;
+        auVar22 = ZEXT464((uint)(float)uVar2);
         if (uVar3 == uVar4) {
-          if (uVar18 == 0xffffffff) {
-            pSVar17 = param_3->m_pSearchNodes[param_3->m_pRes->m_numVerts];
+          if (uVar17 == 0xffffffff) {
+            pSVar16 = pPortal->m_pSearchNodes[pPortal->m_pRes->m_numVerts];
           }
           else {
-            pSVar17 = param_3->m_pSearchNodes[uVar19];
+            pSVar16 = pPortal->m_pSearchNodes[uVar18];
           }
-          if (fVar20 < pSVar17->m_searchCost) {
-            iVar5 = (param_5->m_openList->m_data).m_size;
+          if (fVar19 < pSVar16->m_searchCost) {
+            iVar5 = (searchData->m_openList->m_data).m_size;
             if (1 < iVar5) {
-              pNVar8 = (param_5->m_openList->m_data).m_data;
-              pNVar16 = pNVar8 + iVar5;
+              node = (searchData->m_openList->m_data).m_data;
+              pNVar15 = node + iVar5;
               do {
-                pNVar8 = pNVar8 + 1;
-                if (pNVar16 <= pNVar8) goto LAB_142ac1839;
-              } while (pNVar8->m_elem != pSVar17);
-              pNVar8->m_elem->m_searchCost = fVar20;
-              pNVar8->m_elem->m_pParentNode = param_1;
-              BinaryHeap<bfx::SearchNode3D_*,float>::Update(param_5->m_openList,pNVar8,(float)uVar2)
-              ;
+                node = node + 1;
+                if (pNVar15 <= node) goto LAB_142ac1839;
+              } while (node->m_elem != pSVar16);
+              node->m_elem->m_searchCost = fVar19;
+              node->m_elem->m_pParentNode = pParentNode;
+              BinaryHeap<bfx::SearchNode3D_*,float>::Update
+                        (searchData->m_openList,node,(float)uVar2);
             }
           }
         }
         else {
-          pPVar7 = param_5->m_pSearchNodePool;
-          pSVar17 = (SearchNode3D *)(pPVar7->m_data).m_pUnused;
-          if (pSVar17 == (SearchNode3D *)0x0) {
-            pBVar14 = Pool::AllocBlock((pPVar7->m_data).m_nodeSize,
+          pPVar7 = searchData->m_pSearchNodePool;
+          pSVar16 = (SearchNode3D *)(pPVar7->m_data).m_pUnused;
+          if (pSVar16 == (SearchNode3D *)0x0) {
+            pBVar13 = Pool::AllocBlock((pPVar7->m_data).m_nodeSize,
                                        (pPVar7->m_data).m_numNodesPerBlock,(pPVar7->m_data).m_tag);
-            uVar2._0_4_ = auVar23._0_4_;
+            uVar2._0_4_ = auVar22._0_4_;
             puVar1 = &(pPVar7->m_data).m_numBlocksAllocated;
             *puVar1 = *puVar1 + 1;
-            pBVar14->m_pNext = (pPVar7->m_data).m_pHead;
-            pSVar17 = (SearchNode3D *)(pBVar14 + 1);
-            (pPVar7->m_data).m_pUnused = (Node *)pSVar17;
-            (pPVar7->m_data).m_pHead = pBVar14;
+            pBVar13->m_pNext = (pPVar7->m_data).m_pHead;
+            pSVar16 = (SearchNode3D *)(pBVar13 + 1);
+            (pPVar7->m_data).m_pUnused = (Node *)pSVar16;
+            (pPVar7->m_data).m_pHead = pBVar13;
           }
-          (pPVar7->m_data).m_pUnused = (Node *)pSVar17->m_pPortal;
-          pSVar17->m_pPortal = param_3;
-          pSVar17->m_dir = param_4;
-          pSVar17->m_pointID = uVar18;
-          pSVar17->m_pParentNode = param_1;
-          pSVar17->m_searchCost = fVar20;
-          uVar12 = uVar18;
-          if (uVar18 == 0xffffffff) {
-            uVar12 = param_3->m_pRes->m_numVerts;
+          (pPVar7->m_data).m_pUnused = (Node *)pSVar16->m_pPortal;
+          pSVar16->m_pPortal = pPortal;
+          pSVar16->m_dir = portalDir;
+          pSVar16->m_pointID = uVar17;
+          pSVar16->m_pParentNode = pParentNode;
+          pSVar16->m_searchCost = fVar19;
+          uVar11 = uVar17;
+          if (uVar17 == 0xffffffff) {
+            uVar11 = pPortal->m_pRes->m_numVerts;
           }
-          param_3->m_pSearchNodes[uVar12] = pSVar17;
-          BinaryHeap<bfx::SearchNode3D_*,float>::Insert(param_5->m_openList,pSVar17,(float)uVar2);
+          pPortal->m_pSearchNodes[uVar11] = pSVar16;
+          BinaryHeap<bfx::SearchNode3D_*,float>::Insert(searchData->m_openList,pSVar16,(float)uVar2)
+          ;
         }
 LAB_142ac1839:
-        pPVar15 = param_3->m_pRes;
-        uVar18 = uVar18 + 1;
-      } while (uVar18 < pPVar15->m_numVerts);
+        pPVar14 = pPortal->m_pRes;
+        uVar17 = uVar17 + 1;
+      } while (uVar17 < pPVar14->m_numVerts);
     }
   }
-  AddPortalPoint(param_1,param_2,param_3,param_4,0xffffffff,uVar3 != uVar4,param_5);
+  AddPortalPoint(pParentNode,parentPos,pPortal,portalDir,0xffffffff,uVar3 != uVar4,searchData);
   return;
 }
 
@@ -842,7 +844,7 @@ LAB_142ac1839:
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::expand_cap
-          (Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node> *this,int param_1)
+          (Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -853,8 +855,8 @@ bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::expand_cap
   int iVar5;
   
   pNVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pNVar4 = pNVar3;
   if (0 < this->m_size) {
@@ -883,7 +885,7 @@ bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pNVar3;
   return;
 }
@@ -893,10 +895,10 @@ bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::expand_cap
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::shrink
-          (Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node> *this,int param_1)
+          (Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -918,8 +920,8 @@ bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::shrink
 
 Path3D * __cdecl
 bfx::FindPath3D_WithoutRefinement
-          (Space *param_1,Vec3 *param_2,Volume *param_3,Vec3 *param_4,Volume *param_5,
-          Path3DSpec *param_6)
+          (Space *pSpace,Vec3 *startPos,Volume *pStartVolume,Vec3 *goalPos,Volume *pGoalVolume,
+          Path3DSpec *pathSpec)
 
 {
   ulonglong uVar1;
@@ -976,11 +978,11 @@ bfx::FindPath3D_WithoutRefinement
   
   auVar27._0_12_ = ZEXT812(0);
   auVar27._12_4_ = 0;
-  auVar27 = vcmpss_avx(auVar27,ZEXT416((uint)param_6->m_maxSearchDist),1);
-  auVar27 = vblendvps_avx(SUB6416(ZEXT464(0x7f7fffff),0),ZEXT416((uint)param_6->m_maxSearchDist),
+  auVar27 = vcmpss_avx(auVar27,ZEXT416((uint)pathSpec->m_maxSearchDist),1);
+  auVar27 = vblendvps_avx(SUB6416(ZEXT464(0x7f7fffff),0),ZEXT416((uint)pathSpec->m_maxSearchDist),
                           auVar27);
   fVar26 = auVar27._0_4_;
-  if (param_3 == param_5) {
+  if (pStartVolume == pGoalVolume) {
     pMVar2 = g_pCurInstance->m_pMemoryManager;
     if (pMVar2->m_debugFlags == 0) {
       pPVar8 = (Path3D *)(**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0x40);
@@ -1000,7 +1002,8 @@ bfx::FindPath3D_WithoutRefinement
     }
     else {
       pSVar9 = (SystemInstance *)
-               Path3D::Path3D(pPVar8,param_1,param_6,param_5,param_4,param_6->m_volumeUsageFlags);
+               Path3D::Path3D(pPVar8,pSpace,pathSpec,pGoalVolume,goalPos,
+                              pathSpec->m_volumeUsageFlags);
     }
   }
   else {
@@ -1058,28 +1061,28 @@ bfx::FindPath3D_WithoutRefinement
       iVar18 = local_110._8_4_;
     }
     local_d8._8_8_ = local_110;
-    uStack_c8 = param_6;
+    uStack_c8 = pathSpec;
     local_a8 = (Path3DQualityLevel)g_pCurInstance->m_pComponentManager->m_components[2][5]._padding_
     ;
     pSVar23 = pSVar9;
-    local_d8._0_8_ = param_4;
+    local_d8._0_8_ = goalPos;
     pSStack_c0 = pSVar22;
     local_b8 = fVar34;
     local_b0 = pTVar10;
     local_110._8_4_ = iVar18 + 1;
-    if (0 < (param_3->m_portals).m_size) {
+    if (0 < (pStartVolume->m_portals).m_size) {
       do {
-        pPVar3 = (param_3->m_portals).m_data[(int)pSVar23].m_pPortal;
+        pPVar3 = (pStartVolume->m_portals).m_data[(int)pSVar23].m_pPortal;
         pVVar12 = Portal::GetVolumeFrom(pPVar3,PORTAL_DIR_FORWARD);
-        pVVar13 = Portal::GetVolumeTo(pPVar3,(uint)(param_3 != pVVar12));
-        if ((param_6->m_volumeUsageFlags & pVVar13->m_volumeUsageFlags) != 0) {
-          VisitPortal((SearchNode3D *)0x0,param_2,pPVar3,(uint)(param_3 != pVVar12),
+        pVVar13 = Portal::GetVolumeTo(pPVar3,(uint)(pStartVolume != pVVar12));
+        if ((pathSpec->m_volumeUsageFlags & pVVar13->m_volumeUsageFlags) != 0) {
+          VisitPortal((SearchNode3D *)0x0,startPos,pPVar3,(uint)(pStartVolume != pVVar12),
                       (Search3DData *)local_d8);
         }
         uVar21 = (int)pSVar23 + 1;
         this_00 = local_e0;
         pSVar23 = (SystemInstance *)(ulonglong)uVar21;
-      } while ((int)uVar21 < (param_3->m_portals).m_size);
+      } while ((int)uVar21 < (pStartVolume->m_portals).m_size);
     }
     fVar34 = 0.0625;
     fVar35 = 0.9375;
@@ -1155,7 +1158,7 @@ bfx::FindPath3D_WithoutRefinement
             if (pSVar4 != (Space *)pSVar22->m_pInternalAllocator) {
               pVVar13 = Portal::GetVolumeFrom((Portal *)pSVar4,PORTAL_DIR_FORWARD);
               pVVar15 = Portal::GetVolumeTo((Portal *)pSVar4,(uint)(pVVar12 != pVVar13));
-              if ((param_6->m_volumeUsageFlags & pVVar15->m_volumeUsageFlags) != 0) {
+              if ((pathSpec->m_volumeUsageFlags & pVVar15->m_volumeUsageFlags) != 0) {
                 VisitPortal((SearchNode3D *)pSVar22,&local_f8,(Portal *)pSVar4,
                             (uint)(pVVar12 != pVVar13),(Search3DData *)local_d8);
               }
@@ -1167,10 +1170,10 @@ bfx::FindPath3D_WithoutRefinement
           } while ((int)uVar21 < (pVVar12->m_portals).m_size);
         }
         pSVar23 = local_e8;
-        if (pVVar12 == param_5) {
-          fVar31 = fVar31 - param_4->m_y;
-          fVar33 = fVar33 - param_4->m_x;
-          fVar30 = fVar30 - param_4->m_z;
+        if (pVVar12 == pGoalVolume) {
+          fVar31 = fVar31 - goalPos->m_y;
+          fVar33 = fVar33 - goalPos->m_x;
+          fVar30 = fVar30 - goalPos->m_z;
           pCVar19 = local_e8->m_pComponentManager;
           fVar30 = SQRT(fVar31 * fVar31 + fVar33 * fVar33 + fVar30 * fVar30) +
                    *(float *)&((Array<bfx::Path3DPoint> *)&pSVar22->m_pSystemParams)->m_data;
@@ -1365,8 +1368,8 @@ bfx::FindPath3D_WithoutRefinement
       }
       else {
         pSVar9 = (SystemInstance *)
-                 Path3D::Path3D(pPVar8,param_1,param_6,&local_128,param_5,param_4,
-                                param_6->m_volumeUsageFlags);
+                 Path3D::Path3D(pPVar8,pSpace,pathSpec,&local_128,pGoalVolume,goalPos,
+                                pathSpec->m_volumeUsageFlags);
       }
     }
     local_128._8_8_ = (ulonglong)(uint)local_128.m_cap << 0x20;
@@ -1398,15 +1401,15 @@ bfx::FindPath3D_WithoutRefinement
 // 142AC0530  FindPath3D  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxsearch3d.cpp:447)
 
 Path3D * __cdecl
-bfx::FindPath3D(Space *param_1,Vec3 *param_2,Volume *param_3,Vec3 *param_4,Volume *param_5,
-               Path3DSpec *param_6)
+bfx::FindPath3D(Space *pSpace,Vec3 *startPos,Volume *pStartVolume,Vec3 *goalPos,Volume *pGoalVolume,
+               Path3DSpec *pathSpec)
 
 {
   Path3D *this;
   
-  this = FindPath3D_WithoutRefinement(param_1,param_2,param_3,param_4,param_5,param_6);
+  this = FindPath3D_WithoutRefinement(pSpace,startPos,pStartVolume,goalPos,pGoalVolume,pathSpec);
   if ((this != (Path3D *)0x0) && ((this->m_portalPoints).m_size != 0)) {
-    Path3D::Refine(this,param_2,0);
+    Path3D::Refine(this,startPos,0);
     Path3D::Validate(this);
   }
   return this;
@@ -1454,7 +1457,7 @@ bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::push_back
-          (Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node> *this,Node *param_1)
+          (Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node> *this,Node *val)
 
 {
   int iVar1;
@@ -1462,18 +1465,18 @@ bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::push_back
   float fVar3;
   undefined4 uVar4;
   Node *pNVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pSVar2 = param_1->m_elem;
-    fVar3 = param_1->m_priority;
-    uVar4 = *(undefined4 *)&param_1->field_0xc;
-    iVar6 = iVar1 * 2;
+    pSVar2 = val->m_elem;
+    fVar3 = val->m_priority;
+    uVar4 = *(undefined4 *)&val->field_0xc;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pNVar5 = this->m_data + this->m_size;
     if (pNVar5 != (Node *)0x0) {
       pNVar5->m_elem = pSVar2;
@@ -1486,9 +1489,9 @@ bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::push_back
   else {
     pNVar5 = this->m_data + this->m_size;
     if (pNVar5 != (Node *)0x0) {
-      fVar3 = param_1->m_priority;
-      uVar4 = *(undefined4 *)&param_1->field_0xc;
-      pNVar5->m_elem = param_1->m_elem;
+      fVar3 = val->m_priority;
+      uVar4 = *(undefined4 *)&val->field_0xc;
+      pNVar5->m_elem = val->m_elem;
       pNVar5->m_priority = fVar3;
       *(undefined4 *)&pNVar5->field_0xc = uVar4;
     }
@@ -1505,7 +1508,7 @@ bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::push_back
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::reserve
-          (Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node> *this,int param_1)
+          (Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1515,9 +1518,9 @@ bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::reserve
   Node *pNVar4;
   int iVar5;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pNVar3 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,
                         (uint)(byte)this->m_flags);
     iVar5 = 0;
     pNVar4 = pNVar3;
@@ -1547,7 +1550,7 @@ bfx::Array<bfx::BinaryHeap<bfx::SearchNode3D_*,float>::Node>::reserve
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pNVar3;
     return;
   }

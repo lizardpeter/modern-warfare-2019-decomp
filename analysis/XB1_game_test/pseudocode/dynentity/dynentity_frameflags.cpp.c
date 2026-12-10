@@ -32,7 +32,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DynEnt_UpdateFrameFlags(LocalClientNum_t param_1)
+void __cdecl DynEnt_UpdateFrameFlags(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -44,7 +44,7 @@ void __cdecl DynEnt_UpdateFrameFlags(LocalClientNum_t param_1)
   local_38.m_curBasis = 0;
   local_38.m_curBasisIterLimit = 0;
   local_38.m_curNode = (DynEntityClient *)0x0;
-  DynEntCL_Active_Iterator::Init(&local_38,param_1,DYNENT_BASIS_COUNT);
+  DynEntCL_Active_Iterator::Init(&local_38,localClientNum,DYNENT_BASIS_COUNT);
   bVar1 = DynEntCL_Active_Iterator::Advance(&local_38);
   if (bVar1) {
     do {
@@ -84,12 +84,12 @@ void __cdecl DynEnt_UpdateFrameFlags(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-DynEnt_VisiblyChangedThisFrame(LocalClientNum_t param_1,DynEntityBasis param_2,uint param_3)
+DynEnt_VisiblyChangedThisFrame(LocalClientNum_t localClientNum,DynEntityBasis basis,uint dynEntId)
 
 {
   DynEntityClient *pDVar1;
   
-  pDVar1 = DynEnt_GetClient(param_1,param_3,param_2);
+  pDVar1 = DynEnt_GetClient(localClientNum,dynEntId,basis);
   if (pDVar1 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_frameflags.cpp",
@@ -118,12 +118,12 @@ DynEnt_VisiblyChangedThisFrame(LocalClientNum_t param_1,DynEntityBasis param_2,u
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-DynEnt_VisiblyChangedLastFrame(LocalClientNum_t param_1,DynEntityBasis param_2,uint param_3)
+DynEnt_VisiblyChangedLastFrame(LocalClientNum_t localClientNum,DynEntityBasis basis,uint dynEntId)
 
 {
   DynEntityClient *pDVar1;
   
-  pDVar1 = DynEnt_GetClient(param_1,param_3,param_2);
+  pDVar1 = DynEnt_GetClient(localClientNum,dynEntId,basis);
   if (pDVar1 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_frameflags.cpp",
@@ -152,12 +152,12 @@ DynEnt_VisiblyChangedLastFrame(LocalClientNum_t param_1,DynEntityBasis param_2,u
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-DynEnt_VisiblyChangedRecently(LocalClientNum_t param_1,DynEntityBasis param_2,uint param_3)
+DynEnt_VisiblyChangedRecently(LocalClientNum_t localClientNum,DynEntityBasis basis,uint dynEntId)
 
 {
   DynEntityClient *pDVar1;
   
-  pDVar1 = DynEnt_GetClient(param_1,param_3,param_2);
+  pDVar1 = DynEnt_GetClient(localClientNum,dynEntId,basis);
   if (pDVar1 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_frameflags.cpp",

@@ -47,7 +47,7 @@ bdStructSerializationOutputStream::~bdStructSerializationOutputStream
 
 bool __thiscall
 bdStructSerializationOutputStream::prepare
-          (bdStructSerializationOutputStream *this,bdReference<bdByteBuffer> param_1,uint param_2)
+          (bdStructSerializationOutputStream *this,bdReference<bdByteBuffer> buffer,uint bufferSize)
 
 {
   int *piVar1;
@@ -57,26 +57,26 @@ bdStructSerializationOutputStream::prepare
   longlong local_res10 [3];
   
   this->m_bufferWritten = 0;
-  local_res10[0] = (param_1.m_ptr)->_padding_;
+  local_res10[0] = (buffer.m_ptr)->_padding_;
   if (local_res10[0] != 0) {
     LOCK();
     *(int *)(local_res10[0] + 8) = *(int *)(local_res10[0] + 8) + 1;
     UNLOCK();
   }
   bVar4 = bdStructSerializationStream::prepare
-                    ((bdStructSerializationStream *)this,(bdByteBuffer *)local_res10,param_2);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+                    ((bdStructSerializationStream *)this,(bdByteBuffer *)local_res10,bufferSize);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -97,7 +97,7 @@ bdStructSerializationOutputStream::getWrittenSize(bdStructSerializationOutputStr
 
 bool __thiscall
 bdStructSerializationStream::prepare
-          (bdStructSerializationStream *this,bdReference<bdByteBuffer> param_1,uint param_2)
+          (bdStructSerializationStream *this,bdReference<bdByteBuffer> buffer,uint bufferSize)
 
 {
   longlong *plVar1;
@@ -107,7 +107,7 @@ bdStructSerializationStream::prepare
   undefined8 *puVar5;
   longlong lVar6;
   
-  if (param_1.m_ptr != (bdByteBuffer *)this) {
+  if (buffer.m_ptr != (bdByteBuffer *)this) {
     pbVar4 = (this->m_buffer).m_ptr;
     if (pbVar4 != (bdByteBuffer *)0x0) {
       LOCK();
@@ -119,7 +119,7 @@ bdStructSerializationStream::prepare
         (**(code **)pbVar4->_padding_)(pbVar4,1);
       }
     }
-    pbVar4 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    pbVar4 = (bdByteBuffer *)(buffer.m_ptr)->_padding_;
     (this->m_buffer).m_ptr = pbVar4;
     if (pbVar4 != (bdByteBuffer *)0x0) {
       LOCK();
@@ -127,19 +127,19 @@ bdStructSerializationStream::prepare
       UNLOCK();
     }
   }
-  this->m_bufferSize = param_2;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  this->m_bufferSize = bufferSize;
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return true;
@@ -150,33 +150,33 @@ bdStructSerializationStream::prepare
 
 uint __thiscall
 bdStructSerializationOutputStream::write
-          (bdStructSerializationOutputStream *this,void *param_1,uint param_2)
+          (bdStructSerializationOutputStream *this,void *value,uint byteCount)
 
 {
   bool bVar1;
   
-  if ((uint)this->_padding_ < param_2) {
+  if ((uint)this->_padding_ < byteCount) {
     return 0;
   }
   if (((bdByteBuffer *)this->_padding_ != (bdByteBuffer *)0x0) &&
-     (bVar1 = bdByteBuffer::write((bdByteBuffer *)this->_padding_,param_1,param_2), !bVar1)) {
+     (bVar1 = bdByteBuffer::write((bdByteBuffer *)this->_padding_,value,byteCount), !bVar1)) {
     return 0;
   }
-  *(uint *)&this->_padding_ = (int)this->_padding_ - param_2;
-  this->m_bufferWritten = this->m_bufferWritten + param_2;
-  return param_2;
+  *(uint *)&this->_padding_ = (int)this->_padding_ - byteCount;
+  this->m_bufferWritten = this->m_bufferWritten + byteCount;
+  return byteCount;
 }
 
 
 // 1436A9BF0  write  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbuffercommon.cpp:53)
 
 uint __thiscall
-bdStructSerializationOutputStream::write(bdStructSerializationOutputStream *this,uint param_1)
+bdStructSerializationOutputStream::write(bdStructSerializationOutputStream *this,uint byteCount)
 
 {
-  *(uint *)&this->_padding_ = (int)this->_padding_ - param_1;
-  this->m_bufferWritten = this->m_bufferWritten + param_1;
-  return param_1;
+  *(uint *)&this->_padding_ = (int)this->_padding_ - byteCount;
+  this->m_bufferWritten = this->m_bufferWritten + byteCount;
+  return byteCount;
 }
 
 
@@ -226,41 +226,41 @@ bdStructSerializationInputStream::~bdStructSerializationInputStream
 
 bool __thiscall
 bdStructSerializationInputStream::prepare
-          (bdStructSerializationInputStream *this,bdReference<bdByteBuffer> param_1,uint param_2)
+          (bdStructSerializationInputStream *this,bdReference<bdByteBuffer> buffer,uint bufferSize)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
-  uint uVar4;
-  bool bVar5;
+  uint bufferSize_00;
+  bool bVar4;
   longlong local_res10 [3];
   
-  local_res10[0] = (param_1.m_ptr)->_padding_;
-  uVar4 = 0;
+  local_res10[0] = (buffer.m_ptr)->_padding_;
+  bufferSize_00 = 0;
   if (local_res10[0] != 0) {
     LOCK();
     *(int *)(local_res10[0] + 8) = *(int *)(local_res10[0] + 8) + 1;
     UNLOCK();
-    uVar4 = param_2;
+    bufferSize_00 = bufferSize;
   }
-  bVar5 = bdStructSerializationStream::prepare
-                    ((bdStructSerializationStream *)this,(bdByteBuffer *)local_res10,uVar4);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bVar4 = bdStructSerializationStream::prepare
+                    ((bdStructSerializationStream *)this,(bdByteBuffer *)local_res10,bufferSize_00);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -268,16 +268,16 @@ bdStructSerializationInputStream::prepare
 
 uint __thiscall
 bdStructSerializationInputStream::read
-          (bdStructSerializationInputStream *this,void *param_1,uint param_2)
+          (bdStructSerializationInputStream *this,void *value,uint byteCount)
 
 {
   bool bVar1;
   
-  if (param_2 <= *(uint *)&this->field_0x8) {
-    bVar1 = bdByteBuffer::read(*(bdByteBuffer **)this,param_1,param_2);
+  if (byteCount <= *(uint *)&this->field_0x8) {
+    bVar1 = bdByteBuffer::read(*(bdByteBuffer **)this,value,byteCount);
     if (bVar1) {
-      *(uint *)&this->field_0x8 = *(int *)&this->field_0x8 - param_2;
-      return param_2;
+      *(uint *)&this->field_0x8 = *(int *)&this->field_0x8 - byteCount;
+      return byteCount;
     }
     bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbuffercommon",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbuffercommon.cpp"
@@ -291,10 +291,10 @@ bdStructSerializationInputStream::read
 // 1436A9B30  read  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbuffercommon.cpp:94)
 
 uint __thiscall
-bdStructSerializationInputStream::read(bdStructSerializationInputStream *this,uint param_1)
+bdStructSerializationInputStream::read(bdStructSerializationInputStream *this,uint byteCount)
 
 {
-  *(uint *)&this->field_0x8 = *(int *)&this->field_0x8 - param_1;
-  return param_1;
+  *(uint *)&this->field_0x8 = *(int *)&this->field_0x8 - byteCount;
+  return byteCount;
 }
 

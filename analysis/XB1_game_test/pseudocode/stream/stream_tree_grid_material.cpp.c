@@ -2,52 +2,52 @@
 
 // 1417C70E0  DeserializeBegin  (stream/stream_tree_grid_material.cpp:162)
 
-void __cdecl MaterialStreamTreeGridCell::DeserializeBegin(MaterialStreamTreeGridCell *param_1)
+void __cdecl MaterialStreamTreeGridCell::DeserializeBegin(MaterialStreamTreeGridCell *gridCell)
 
 {
   MaterialStreamTreeGridCell *pMVar1;
   MatImgInstanceGroup *pMVar2;
   
-  if (param_1->nodeCount == 0) {
+  if (gridCell->nodeCount == 0) {
     pMVar1 = (MaterialStreamTreeGridCell *)0x0;
   }
   else {
-    pMVar1 = param_1 + 1;
+    pMVar1 = gridCell + 1;
   }
-  param_1->nodes = (MaterialStreamTreeNode *)pMVar1;
-  if (param_1->instanceGroupCount == 0) {
+  gridCell->nodes = (MaterialStreamTreeNode *)pMVar1;
+  if (gridCell->instanceGroupCount == 0) {
     pMVar2 = (MatImgInstanceGroup *)0x0;
   }
   else {
     pMVar2 = (MatImgInstanceGroup *)
-             ((longlong)&param_1[1].bounds + (ulonglong)param_1->nodeCount * 0x34);
+             ((longlong)&gridCell[1].bounds + (ulonglong)gridCell->nodeCount * 0x34);
   }
-  param_1->instanceGroups = pMVar2;
-  if (param_1->imageInstanceCount + param_1->materialInstanceCount != 0) {
-    param_1->instances =
+  gridCell->instanceGroups = pMVar2;
+  if (gridCell->imageInstanceCount + gridCell->materialInstanceCount != 0) {
+    gridCell->instances =
          (MatImgInstance *)
-         ((longlong)&param_1[1].bounds +
-         (ulonglong)param_1->instanceGroupCount * 8 + (ulonglong)param_1->nodeCount * 0x34);
+         ((longlong)&gridCell[1].bounds +
+         (ulonglong)gridCell->instanceGroupCount * 8 + (ulonglong)gridCell->nodeCount * 0x34);
     return;
   }
-  param_1->instances = (MatImgInstance *)0x0;
+  gridCell->instances = (MatImgInstance *)0x0;
   return;
 }
 
 
 // 1417C7150  DeserializeEnd  (stream/stream_tree_grid_material.cpp:202)
 
-void __cdecl MaterialStreamTreeGridCell::DeserializeEnd(MaterialStreamTreeGridCell *param_1)
+void __cdecl MaterialStreamTreeGridCell::DeserializeEnd(MaterialStreamTreeGridCell *gridCell)
 
 {
-  if (param_1 == (MaterialStreamTreeGridCell *)0x0) {
+  if (gridCell == (MaterialStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree_grid_material.cpp"
                        ,0xcb,ASSERT_TYPE_ASSERT,"(gridCell != nullptr)","%s");
   }
-  param_1->nodes = (MaterialStreamTreeNode *)0x0;
-  param_1->instanceGroups = (MatImgInstanceGroup *)0x0;
-  param_1->instances = (MatImgInstance *)0x0;
+  gridCell->nodes = (MaterialStreamTreeNode *)0x0;
+  gridCell->instanceGroups = (MatImgInstanceGroup *)0x0;
+  gridCell->instances = (MatImgInstance *)0x0;
   return;
 }
 

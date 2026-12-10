@@ -8,7 +8,7 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SNDL_AliasName(char *param_1,uint param_2)
+void __cdecl SNDL_AliasName(char *name,uint id)
 
 {
   uint uVar1;
@@ -18,14 +18,14 @@ void __cdecl SNDL_AliasName(char *param_1,uint param_2)
   uint uVar5;
   uint uVar6;
   
-  SND_DevhostString(param_1);
+  SND_DevhostString(name);
   Sys_EnterCriticalSection(CRITSECT_SOUND_LOOKUP_CACHE);
   puVar2 = &g_snd.logReverseHash[0].timestamp;
   uVar5 = 0;
   uVar3 = 0;
   uVar4 = g_snd.logReverseHash[0].timestamp;
   do {
-    if (puVar2[-1] == param_2) {
+    if (puVar2[-1] == id) {
       uVar3 = g_snd.logTimestamp + 1;
       g_snd.logReverseHash[uVar5].timestamp = g_snd.logTimestamp;
       g_snd.logTimestamp = uVar3;
@@ -45,11 +45,11 @@ void __cdecl SNDL_AliasName(char *param_1,uint param_2)
     puVar2 = puVar2 + 0x22;
     uVar6 = uVar5;
   } while (uVar3 < 0x80);
-  g_snd.logReverseHash[uVar6].hash = param_2;
+  g_snd.logReverseHash[uVar6].hash = id;
   uVar3 = g_snd.logTimestamp + 1;
   g_snd.logReverseHash[uVar6].timestamp = g_snd.logTimestamp;
   g_snd.logTimestamp = uVar3;
-  Core_strcpy(g_snd.logReverseHash[uVar6].name,0x80,param_1);
+  Core_strcpy(g_snd.logReverseHash[uVar6].name,0x80,name);
 LAB_14275d931:
   Sys_LeaveCriticalSection(CRITSECT_SOUND_LOOKUP_CACHE);
   return;
@@ -65,7 +65,7 @@ LAB_14275d931:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SNDL_GetActiveListeners(uint *param_1,vec3_t *param_2)
+void __cdecl SNDL_GetActiveListeners(uint *count,vec3_t *listeners)
 
 {
   int iVar1;
@@ -86,18 +86,18 @@ void __cdecl SNDL_GetActiveListeners(uint *param_1,vec3_t *param_2)
   uVar4 = 0;
   do {
     if (*(char *)(pfVar3 + 0x1c) != '\0') {
-      uVar2 = (ulonglong)*param_1;
-      param_2[uVar2].v[0] = pfVar3[-2];
-      *(float *)((longlong)param_2 + uVar2 * 0xc + 4) = pfVar3[-1];
-      *(float *)((longlong)param_2 + uVar2 * 0xc + 8) = *pfVar3;
-      *param_1 = *param_1 + 1;
+      uVar2 = (ulonglong)*count;
+      listeners[uVar2].v[0] = pfVar3[-2];
+      *(float *)((longlong)listeners + uVar2 * 0xc + 4) = pfVar3[-1];
+      *(float *)((longlong)listeners + uVar2 * 0xc + 8) = *pfVar3;
+      *count = *count + 1;
     }
     if (*(char *)(pfVar3 + 0x3c) != '\0') {
-      uVar2 = (ulonglong)*param_1;
-      param_2[uVar2].v[0] = pfVar3[0x1e];
-      *(float *)((longlong)param_2 + uVar2 * 0xc + 4) = pfVar3[0x1f];
-      *(float *)((longlong)param_2 + uVar2 * 0xc + 8) = pfVar3[0x20];
-      *param_1 = *param_1 + 1;
+      uVar2 = (ulonglong)*count;
+      listeners[uVar2].v[0] = pfVar3[0x1e];
+      *(float *)((longlong)listeners + uVar2 * 0xc + 4) = pfVar3[0x1f];
+      *(float *)((longlong)listeners + uVar2 * 0xc + 8) = pfVar3[0x20];
+      *count = *count + 1;
     }
     uVar4 = uVar4 + 2;
     pfVar3 = pfVar3 + 0x40;

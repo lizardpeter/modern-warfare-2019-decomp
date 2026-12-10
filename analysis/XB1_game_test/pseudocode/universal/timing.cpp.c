@@ -60,63 +60,64 @@ void __cdecl InitTiming_NoThreadLock(void)
 // 1418AEA00  PrintfTimer_Print  (universal/timing.cpp:127)
 
 void __cdecl
-PrintfTimer_Print(char *param_1,uint param_2,bool param_3,bool param_4,ulong64 *param_5)
+PrintfTimer_Print(char *userText,uint iterationsPerPrint,bool computeStats,bool useMicroseconds,
+                 ulong64 *times)
 
 {
   undefined1 auVar1 [16];
   undefined1 (*pauVar2) [16];
-  char *pcVar3;
+  char *msg;
+  ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
-  undefined1 auVar6 [16];
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [64];
   undefined1 auVar7 [64];
-  undefined1 auVar8 [64];
   less<void> local_res18;
   
-  uVar4 = 0;
-  uVar5 = (ulonglong)param_2;
-  if (param_5 + param_2 < param_5) {
-    uVar5 = uVar4;
+  uVar3 = 0;
+  uVar4 = (ulonglong)iterationsPerPrint;
+  if (times + iterationsPerPrint < times) {
+    uVar4 = uVar3;
   }
-  if (uVar5 != 0) {
-    if (3 < uVar5) {
+  if (uVar4 != 0) {
+    if (3 < uVar4) {
+      auVar6 = ZEXT1664((undefined1  [16])0x0);
       auVar7 = ZEXT1664((undefined1  [16])0x0);
-      auVar8 = ZEXT1664((undefined1  [16])0x0);
-      pauVar2 = (undefined1 (*) [16])param_5;
+      pauVar2 = (undefined1 (*) [16])times;
       do {
-        auVar1 = vpaddq_avx(auVar7._0_16_,*pauVar2);
-        auVar7 = ZEXT1664(auVar1);
-        auVar6 = vpaddq_avx(auVar8._0_16_,pauVar2[1]);
-        auVar8 = ZEXT1664(auVar6);
+        auVar1 = vpaddq_avx(auVar6._0_16_,*pauVar2);
+        auVar6 = ZEXT1664(auVar1);
+        auVar5 = vpaddq_avx(auVar7._0_16_,pauVar2[1]);
+        auVar7 = ZEXT1664(auVar5);
         pauVar2 = pauVar2 + 2;
-        uVar4 = uVar4 + 4;
-      } while (uVar4 != (uVar5 & 0xfffffffffffffffc));
-      auVar1 = vpaddq_avx(auVar6,auVar1);
-      auVar6 = vpsrldq_avx(auVar1,8);
-      vpaddq_avx(auVar1,auVar6);
+        uVar3 = uVar3 + 4;
+      } while (uVar3 != (uVar4 & 0xfffffffffffffffc));
+      auVar1 = vpaddq_avx(auVar5,auVar1);
+      auVar5 = vpsrldq_avx(auVar1,8);
+      vpaddq_avx(auVar1,auVar5);
     }
-    for (; uVar4 != uVar5; uVar4 = uVar4 + 1) {
+    for (; uVar3 != uVar4; uVar3 = uVar3 + 1) {
     }
   }
-  if (param_3) {
+  if (computeStats) {
     std::_Sort_unchecked<unsigned___int64_*,std::less<void>_>
-              (param_5,param_5 + param_2,(ulonglong)param_2,local_res18);
-    if (1 < param_2) {
-      uVar4 = (ulonglong)((param_2 - 2 >> 1) + 1);
+              (times,times + iterationsPerPrint,(ulonglong)iterationsPerPrint,local_res18);
+    if (1 < iterationsPerPrint) {
+      uVar3 = (ulonglong)((iterationsPerPrint - 2 >> 1) + 1);
       do {
-        uVar4 = uVar4 - 1;
-      } while (uVar4 != 0);
+        uVar3 = uVar3 - 1;
+      } while (uVar3 != 0);
     }
     Sys_Printf("%s %.2f total %.2f avg %.2f/%.2f/%.2f (min/med/max) ms %.1f%% rsd\n");
   }
   else {
-    if (param_4) {
-      pcVar3 = "%s %.2fus total %.2fus avg\n";
+    if (useMicroseconds) {
+      msg = "%s %.2fus total %.2fus avg\n";
     }
     else {
-      pcVar3 = "%s %.2fms total %.2fms avg\n";
+      msg = "%s %.2fms total %.2fms avg\n";
     }
-    Sys_Printf(pcVar3);
+    Sys_Printf(msg);
   }
   return;
 }
@@ -126,31 +127,31 @@ PrintfTimer_Print(char *param_1,uint param_2,bool param_3,bool param_4,ulong64 *
 
 void __cdecl
 std::_Pop_heap_hole_by_index<unsigned___int64_*,unsigned___int64,std::less<void>_>
-          (ulong64 *param_1,long64 param_2,long64 param_3,ulong64 *param_4,less<void> param_5)
+          (ulong64 *_First,long64 _Hole,long64 _Bottom,ulong64 *_Val,less<void> _Pred)
 
 {
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
   
-  lVar2 = param_3 + -1 >> 1;
-  lVar1 = param_2;
+  lVar2 = _Bottom + -1 >> 1;
+  lVar1 = _Hole;
   while (lVar1 < lVar2) {
-    lVar3 = (2 - (ulonglong)(param_1[lVar1 * 2 + 2] < param_1[lVar1 * 2 + 1])) + lVar1 * 2;
-    param_1[lVar1] = param_1[lVar3];
+    lVar3 = (2 - (ulonglong)(_First[lVar1 * 2 + 2] < _First[lVar1 * 2 + 1])) + lVar1 * 2;
+    _First[lVar1] = _First[lVar3];
     lVar1 = lVar3;
   }
-  if ((lVar1 == lVar2) && ((param_3 & 1U) == 0)) {
-    param_1[lVar1] = param_1[param_3 + -1];
-    lVar1 = param_3 + -1;
+  if ((lVar1 == lVar2) && ((_Bottom & 1U) == 0)) {
+    _First[lVar1] = _First[_Bottom + -1];
+    lVar1 = _Bottom + -1;
   }
-  while (param_2 < lVar1) {
+  while (_Hole < lVar1) {
     lVar2 = lVar1 + -1 >> 1;
-    if (*param_4 <= param_1[lVar2]) break;
-    param_1[lVar1] = param_1[lVar2];
+    if (*_Val <= _First[lVar2]) break;
+    _First[lVar1] = _First[lVar2];
     lVar1 = lVar2;
   }
-  param_1[lVar1] = *param_4;
+  _First[lVar1] = *_Val;
   return;
 }
 
@@ -159,7 +160,7 @@ std::_Pop_heap_hole_by_index<unsigned___int64_*,unsigned___int64,std::less<void>
 
 void __cdecl
 std::_Guess_median_unchecked<unsigned___int64_*,std::less<void>_>
-          (ulong64 *param_1,ulong64 *param_2,ulong64 *param_3,less<void> param_4)
+          (ulong64 *_First,ulong64 *_Mid,ulong64 *_Last,less<void> _Pred)
 
 {
   ulonglong uVar1;
@@ -168,88 +169,88 @@ std::_Guess_median_unchecked<unsigned___int64_*,std::less<void>_>
   ulonglong uVar4;
   ulonglong *puVar5;
   
-  lVar2 = (longlong)param_3 - (longlong)param_1 >> 3;
+  lVar2 = (longlong)_Last - (longlong)_First >> 3;
   if (lVar2 < 0x29) {
-    uVar4 = *param_2;
-    if (uVar4 < *param_1) {
-      *param_2 = *param_1;
-      *param_1 = uVar4;
-      uVar4 = *param_2;
+    uVar4 = *_Mid;
+    if (uVar4 < *_First) {
+      *_Mid = *_First;
+      *_First = uVar4;
+      uVar4 = *_Mid;
     }
-    uVar1 = *param_3;
+    uVar1 = *_Last;
     if (uVar1 < uVar4) {
-      *param_3 = uVar4;
-      *param_2 = uVar1;
-      if (uVar1 < *param_1) {
-        *param_2 = *param_1;
-        *param_1 = uVar1;
+      *_Last = uVar4;
+      *_Mid = uVar1;
+      if (uVar1 < *_First) {
+        *_Mid = *_First;
+        *_First = uVar1;
         return;
       }
     }
   }
   else {
     lVar2 = lVar2 + 1 >> 3;
-    uVar4 = param_1[lVar2];
-    if (uVar4 < *param_1) {
-      param_1[lVar2] = *param_1;
-      *param_1 = uVar4;
-      uVar4 = param_1[lVar2];
+    uVar4 = _First[lVar2];
+    if (uVar4 < *_First) {
+      _First[lVar2] = *_First;
+      *_First = uVar4;
+      uVar4 = _First[lVar2];
     }
-    uVar1 = param_1[lVar2 * 2];
+    uVar1 = _First[lVar2 * 2];
     if (uVar1 < uVar4) {
-      param_1[lVar2 * 2] = uVar4;
-      param_1[lVar2] = uVar1;
-      if (uVar1 < *param_1) {
-        param_1[lVar2] = *param_1;
-        *param_1 = uVar1;
+      _First[lVar2 * 2] = uVar4;
+      _First[lVar2] = uVar1;
+      if (uVar1 < *_First) {
+        _First[lVar2] = *_First;
+        *_First = uVar1;
       }
     }
-    uVar4 = *param_2;
-    puVar3 = param_2 + -lVar2;
+    uVar4 = *_Mid;
+    puVar3 = _Mid + -lVar2;
     if (uVar4 < *puVar3) {
-      *param_2 = *puVar3;
+      *_Mid = *puVar3;
       *puVar3 = uVar4;
-      uVar4 = *param_2;
+      uVar4 = *_Mid;
     }
-    uVar1 = param_2[lVar2];
+    uVar1 = _Mid[lVar2];
     if (uVar1 < uVar4) {
-      param_2[lVar2] = uVar4;
-      *param_2 = uVar1;
+      _Mid[lVar2] = uVar4;
+      *_Mid = uVar1;
       if (uVar1 < *puVar3) {
-        *param_2 = *puVar3;
+        *_Mid = *puVar3;
         *puVar3 = uVar1;
       }
     }
-    puVar5 = param_3 + lVar2 * -2;
-    puVar3 = param_3 + -lVar2;
+    puVar5 = _Last + lVar2 * -2;
+    puVar3 = _Last + -lVar2;
     uVar4 = *puVar3;
     if (uVar4 < *puVar5) {
       *puVar3 = *puVar5;
       *puVar5 = uVar4;
       uVar4 = *puVar3;
     }
-    uVar1 = *param_3;
+    uVar1 = *_Last;
     if (uVar1 < uVar4) {
-      *param_3 = uVar4;
+      *_Last = uVar4;
       *puVar3 = uVar1;
       if (uVar1 < *puVar5) {
         *puVar3 = *puVar5;
         *puVar5 = uVar1;
       }
     }
-    uVar4 = *param_2;
-    if (uVar4 < param_1[lVar2]) {
-      *param_2 = param_1[lVar2];
-      param_1[lVar2] = uVar4;
-      uVar4 = *param_2;
+    uVar4 = *_Mid;
+    if (uVar4 < _First[lVar2]) {
+      *_Mid = _First[lVar2];
+      _First[lVar2] = uVar4;
+      uVar4 = *_Mid;
     }
     uVar1 = *puVar3;
     if (uVar1 < uVar4) {
       *puVar3 = uVar4;
-      *param_2 = uVar1;
-      if (uVar1 < param_1[lVar2]) {
-        *param_2 = param_1[lVar2];
-        param_1[lVar2] = uVar1;
+      *_Mid = uVar1;
+      if (uVar1 < _First[lVar2]) {
+        *_Mid = _First[lVar2];
+        _First[lVar2] = uVar1;
       }
     }
   }
@@ -261,7 +262,7 @@ std::_Guess_median_unchecked<unsigned___int64_*,std::less<void>_>
 
 void __cdecl
 std::_Sort_unchecked<unsigned___int64_*,std::less<void>_>
-          (ulong64 *param_1,ulong64 *param_2,long64 param_3,less<void> param_4)
+          (ulong64 *_First,ulong64 *_Last,long64 _Ideal,less<void> _Pred)
 
 {
   longlong lVar1;
@@ -271,186 +272,183 @@ std::_Sort_unchecked<unsigned___int64_*,std::less<void>_>
   ulonglong *puVar5;
   longlong lVar6;
   ulong64 *puVar7;
+  ulong64 *_Last_00;
   ulong64 *puVar8;
-  ulong64 *puVar9;
-  ulong64 *puVar10;
-  longlong lVar11;
-  ulong64 *puVar12;
-  longlong lVar13;
-  ulonglong uVar14;
+  ulong64 *_First_00;
+  longlong lVar9;
+  ulong64 *_Mid;
+  longlong lVar10;
+  ulonglong uVar11;
   ulong64 local_res8;
   
-  lVar6 = (longlong)param_2 - (longlong)param_1;
+  lVar6 = (longlong)_Last - (longlong)_First;
   do {
-    lVar11 = lVar6 >> 3;
-    if (lVar11 < 0x21) {
+    lVar9 = lVar6 >> 3;
+    if (lVar9 < 0x21) {
 LAB_1418ae535:
-      if ((1 < lVar11) && (puVar5 = param_1, param_1 != param_2)) {
-        while (puVar4 = puVar5 + 1, puVar4 != param_2) {
-          uVar14 = *puVar4;
-          if (uVar14 < *param_1) {
-            memmove((void *)((longlong)puVar4 + (8 - ((longlong)puVar4 - (longlong)param_1))),
-                    param_1,(longlong)puVar4 - (longlong)param_1);
-            *param_1 = uVar14;
+      if ((1 < lVar9) && (puVar5 = _First, _First != _Last)) {
+        while (puVar4 = puVar5 + 1, puVar4 != _Last) {
+          uVar11 = *puVar4;
+          if (uVar11 < *_First) {
+            memmove((void *)((longlong)puVar4 + (8 - ((longlong)puVar4 - (longlong)_First))),_First,
+                    (longlong)puVar4 - (longlong)_First);
+            *_First = uVar11;
             puVar5 = puVar4;
           }
           else {
             uVar3 = *puVar5;
             puVar5 = puVar4;
-            while (uVar14 < uVar3) {
+            while (uVar11 < uVar3) {
               *puVar5 = uVar3;
               uVar3 = puVar5[-2];
               puVar5 = puVar5 + -1;
             }
-            *puVar5 = uVar14;
+            *puVar5 = uVar11;
             puVar5 = puVar4;
           }
         }
       }
       return;
     }
-    if (param_3 < 1) {
-      if (0x20 < lVar11) {
-        uVar14 = (longlong)param_2 - (longlong)param_1 >> 3;
-        lVar6 = (longlong)param_2 - (longlong)param_1 >> 4;
+    if (_Ideal < 1) {
+      if (0x20 < lVar9) {
+        uVar11 = (longlong)_Last - (longlong)_First >> 3;
+        lVar6 = (longlong)_Last - (longlong)_First >> 4;
         if (0 < lVar6) {
-          lVar11 = (longlong)(uVar14 - 1) >> 1;
+          lVar9 = (longlong)(uVar11 - 1) >> 1;
           do {
-            uVar3 = param_1[lVar6 + -1];
+            uVar3 = _First[lVar6 + -1];
             lVar6 = lVar6 + -1;
             lVar1 = lVar6;
-            while (lVar1 < lVar11) {
-              lVar13 = (2 - (ulonglong)(param_1[lVar1 * 2 + 2] < param_1[lVar1 * 2 + 1])) +
-                       lVar1 * 2;
-              param_1[lVar1] = param_1[lVar13];
-              lVar1 = lVar13;
+            while (lVar1 < lVar9) {
+              lVar10 = (2 - (ulonglong)(_First[lVar1 * 2 + 2] < _First[lVar1 * 2 + 1])) + lVar1 * 2;
+              _First[lVar1] = _First[lVar10];
+              lVar1 = lVar10;
             }
-            if ((lVar1 == lVar11) && ((uVar14 & 1) == 0)) {
-              param_1[lVar1] = param_1[uVar14 - 1];
-              lVar1 = uVar14 - 1;
+            if ((lVar1 == lVar9) && ((uVar11 & 1) == 0)) {
+              _First[lVar1] = _First[uVar11 - 1];
+              lVar1 = uVar11 - 1;
             }
             while (lVar6 < lVar1) {
-              lVar13 = lVar1 + -1 >> 1;
-              if (uVar3 <= param_1[lVar13]) break;
-              param_1[lVar1] = param_1[lVar13];
-              lVar1 = lVar13;
+              lVar10 = lVar1 + -1 >> 1;
+              if (uVar3 <= _First[lVar10]) break;
+              _First[lVar1] = _First[lVar10];
+              lVar1 = lVar10;
             }
-            param_1[lVar1] = uVar3;
+            _First[lVar1] = uVar3;
           } while (0 < lVar6);
         }
-        if ((longlong)uVar14 < 2) {
+        if ((longlong)uVar11 < 2) {
           return;
         }
-        puVar9 = param_2 + -1;
+        puVar8 = _Last + -1;
         do {
-          if (1 < (longlong)uVar14) {
-            local_res8 = *puVar9;
-            *puVar9 = *param_1;
+          if (1 < (longlong)uVar11) {
+            local_res8 = *puVar8;
+            *puVar8 = *_First;
             _Pop_heap_hole_by_index<unsigned___int64_*,unsigned___int64,std::less<void>_>
-                      (param_1,0,(longlong)puVar9 - (longlong)param_1 >> 3,&local_res8,param_4);
+                      (_First,0,(longlong)puVar8 - (longlong)_First >> 3,&local_res8,_Pred);
           }
-          puVar9 = puVar9 + -1;
-          uVar14 = (8 - (longlong)param_1) + (longlong)puVar9 >> 3;
-        } while (1 < (longlong)uVar14);
+          puVar8 = puVar8 + -1;
+          uVar11 = (8 - (longlong)_First) + (longlong)puVar8 >> 3;
+        } while (1 < (longlong)uVar11);
         return;
       }
       goto LAB_1418ae535;
     }
-    puVar12 = param_1 + (lVar6 >> 4);
-    _Guess_median_unchecked<unsigned___int64_*,std::less<void>_>
-              (param_1,puVar12,param_2 + -1,param_4);
-    puVar9 = puVar12 + 1;
-    for (; ((param_1 < puVar12 && (*puVar12 <= puVar12[-1])) && (puVar12[-1] == *puVar12));
-        puVar12 = puVar12 + -1) {
+    _Mid = _First + (lVar6 >> 4);
+    _Guess_median_unchecked<unsigned___int64_*,std::less<void>_>(_First,_Mid,_Last + -1,_Pred);
+    puVar8 = _Mid + 1;
+    for (; ((_First < _Mid && (*_Mid <= _Mid[-1])) && (_Mid[-1] == *_Mid)); _Mid = _Mid + -1) {
     }
-    puVar10 = puVar9;
-    puVar8 = puVar12;
-    if (puVar9 < param_2) {
+    _First_00 = puVar8;
+    _Last_00 = _Mid;
+    if (puVar8 < _Last) {
       do {
-        puVar10 = puVar9;
-        if ((*puVar9 < *puVar12) || (*puVar9 != *puVar12)) break;
-        puVar9 = puVar9 + 1;
-        puVar10 = puVar9;
-      } while (puVar9 < param_2);
+        _First_00 = puVar8;
+        if ((*puVar8 < *_Mid) || (*puVar8 != *_Mid)) break;
+        puVar8 = puVar8 + 1;
+        _First_00 = puVar8;
+      } while (puVar8 < _Last);
     }
 joined_r0x0001418ae3f9:
-    puVar7 = puVar12;
-    if (puVar9 < param_2) {
-      uVar14 = *puVar9;
-      if (uVar14 <= *puVar8) {
-        if (*puVar8 != uVar14) goto joined_r0x0001418ae423;
-        if (puVar10 != puVar9) {
-          uVar2 = *puVar10;
-          *puVar10 = uVar14;
-          *puVar9 = uVar2;
+    puVar7 = _Mid;
+    if (puVar8 < _Last) {
+      uVar11 = *puVar8;
+      if (uVar11 <= *_Last_00) {
+        if (*_Last_00 != uVar11) goto joined_r0x0001418ae423;
+        if (_First_00 != puVar8) {
+          uVar2 = *_First_00;
+          *_First_00 = uVar11;
+          *puVar8 = uVar2;
         }
-        puVar10 = puVar10 + 1;
+        _First_00 = _First_00 + 1;
       }
-      puVar9 = puVar9 + 1;
+      puVar8 = puVar8 + 1;
       goto joined_r0x0001418ae3f9;
     }
 joined_r0x0001418ae423:
-    for (; param_1 < puVar12; puVar12 = puVar12 + -1) {
+    for (; _First < _Mid; _Mid = _Mid + -1) {
       puVar7 = puVar7 + -1;
-      uVar14 = *puVar7;
-      if (*puVar8 <= uVar14) {
-        if (uVar14 != *puVar8) break;
-        puVar8 = puVar8 + -1;
-        if (puVar8 != puVar7) {
-          uVar2 = *puVar8;
-          *puVar8 = uVar14;
+      uVar11 = *puVar7;
+      if (*_Last_00 <= uVar11) {
+        if (uVar11 != *_Last_00) break;
+        _Last_00 = _Last_00 + -1;
+        if (_Last_00 != puVar7) {
+          uVar2 = *_Last_00;
+          *_Last_00 = uVar11;
           *puVar7 = uVar2;
         }
       }
     }
-    if (puVar12 != param_1) {
-      puVar12 = puVar12 + -1;
-      if (puVar9 == param_2) {
-        puVar8 = puVar8 + -1;
-        if (puVar12 != puVar8) {
-          uVar2 = *puVar12;
-          *puVar12 = *puVar8;
-          *puVar8 = uVar2;
+    if (_Mid != _First) {
+      _Mid = _Mid + -1;
+      if (puVar8 == _Last) {
+        _Last_00 = _Last_00 + -1;
+        if (_Mid != _Last_00) {
+          uVar2 = *_Mid;
+          *_Mid = *_Last_00;
+          *_Last_00 = uVar2;
         }
-        uVar2 = *puVar8;
-        *puVar8 = puVar10[-1];
-        puVar10[-1] = uVar2;
-        puVar10 = puVar10 + -1;
+        uVar2 = *_Last_00;
+        *_Last_00 = _First_00[-1];
+        _First_00[-1] = uVar2;
+        _First_00 = _First_00 + -1;
       }
       else {
-        uVar2 = *puVar9;
-        *puVar9 = *puVar12;
-        puVar9 = puVar9 + 1;
-        *puVar12 = uVar2;
-      }
-      goto joined_r0x0001418ae3f9;
-    }
-    if (puVar9 != param_2) {
-      if (puVar10 != puVar9) {
         uVar2 = *puVar8;
-        *puVar8 = *puVar10;
-        *puVar10 = uVar2;
+        *puVar8 = *_Mid;
+        puVar8 = puVar8 + 1;
+        *_Mid = uVar2;
       }
-      uVar2 = *puVar8;
-      *puVar8 = *puVar9;
-      *puVar9 = uVar2;
-      puVar9 = puVar9 + 1;
-      puVar10 = puVar10 + 1;
-      puVar8 = puVar8 + 1;
       goto joined_r0x0001418ae3f9;
     }
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)puVar8 - (longlong)param_1 & 0xfffffffffffffff8U) <
-        (longlong)((longlong)param_2 - (longlong)puVar10 & 0xfffffffffffffff8U)) {
-      _Sort_unchecked<unsigned___int64_*,std::less<void>_>(param_1,puVar8,param_3,param_4);
-      puVar8 = param_2;
-      param_1 = puVar10;
+    if (puVar8 != _Last) {
+      if (_First_00 != puVar8) {
+        uVar2 = *_Last_00;
+        *_Last_00 = *_First_00;
+        *_First_00 = uVar2;
+      }
+      uVar2 = *_Last_00;
+      *_Last_00 = *puVar8;
+      *puVar8 = uVar2;
+      puVar8 = puVar8 + 1;
+      _First_00 = _First_00 + 1;
+      _Last_00 = _Last_00 + 1;
+      goto joined_r0x0001418ae3f9;
+    }
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)_Last_00 - (longlong)_First & 0xfffffffffffffff8U) <
+        (longlong)((longlong)_Last - (longlong)_First_00 & 0xfffffffffffffff8U)) {
+      _Sort_unchecked<unsigned___int64_*,std::less<void>_>(_First,_Last_00,_Ideal,_Pred);
+      _Last_00 = _Last;
+      _First = _First_00;
     }
     else {
-      _Sort_unchecked<unsigned___int64_*,std::less<void>_>(puVar10,param_2,param_3,param_4);
+      _Sort_unchecked<unsigned___int64_*,std::less<void>_>(_First_00,_Last,_Ideal,_Pred);
     }
-    lVar6 = (longlong)puVar8 - (longlong)param_1;
-    param_2 = puVar8;
+    lVar6 = (longlong)_Last_00 - (longlong)_First;
+    _Last = _Last_00;
   } while( true );
 }
 

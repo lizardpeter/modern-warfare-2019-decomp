@@ -6,8 +6,8 @@
 
 void __thiscall
 hknpSimpleSimplexSolver::Contact::setContact
-          (Contact *this,hknpShapeCastQueryResult *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          float param_4)
+          (Contact *this,hknpShapeCastQueryResult *result,hkVector4f *startPoint,
+          hkVector4f *castPath,float extraDistance)
 
 {
   float fVar1;
@@ -16,27 +16,27 @@ hknpSimpleSimplexSolver::Contact::setContact
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  (this->m_hitBodyInfo).m_bodyId.m_serialAndIndex = *(uint *)&param_1->field_0x48;
-  (this->m_hitBodyInfo).m_shapeKey.m_value = *(uint *)&param_1->field_0x4c;
-  (this->m_hitBodyInfo).m_levelOfDetail = *(Enum *)&param_1->field_0x50;
-  (this->m_hitBodyInfo).m_filterData.m_materialId = *(hknpMaterialId *)&param_1->field_0x58;
-  (this->m_hitBodyInfo).m_filterData.m_collisionFilterInfo = *(uint *)&param_1->field_0x5c;
-  (this->m_hitBodyInfo).m_filterData.m_userData = *(ulong64 *)&param_1->field_0x60;
-  fVar1 = *(float *)&param_1->field_0x20;
-  auVar5._0_4_ = fVar1 * (param_3->m_quad).m128_f32[0] + (param_2->m_quad).m128_f32[0];
-  auVar5._4_4_ = fVar1 * (param_3->m_quad).m128_f32[1] + (param_2->m_quad).m128_f32[1];
-  auVar5._8_4_ = fVar1 * (param_3->m_quad).m128_f32[2] + (param_2->m_quad).m128_f32[2];
-  auVar5._12_4_ = fVar1 * (param_3->m_quad).m128_f32[3] + (param_2->m_quad).m128_f32[3];
-  auVar5 = vdpps_avx(auVar5,*(undefined1 (*) [16])&param_1->field_0x10,0x7f);
-  uVar3 = *(ulong64 *)&param_1->field_0x8;
-  auVar4._4_4_ = param_4;
-  auVar4._0_4_ = param_4;
-  auVar4._8_4_ = param_4;
-  auVar4._12_4_ = param_4;
+  (this->m_hitBodyInfo).m_bodyId.m_serialAndIndex = *(uint *)&result->field_0x48;
+  (this->m_hitBodyInfo).m_shapeKey.m_value = *(uint *)&result->field_0x4c;
+  (this->m_hitBodyInfo).m_levelOfDetail = *(Enum *)&result->field_0x50;
+  (this->m_hitBodyInfo).m_filterData.m_materialId = *(hknpMaterialId *)&result->field_0x58;
+  (this->m_hitBodyInfo).m_filterData.m_collisionFilterInfo = *(uint *)&result->field_0x5c;
+  (this->m_hitBodyInfo).m_filterData.m_userData = *(ulong64 *)&result->field_0x60;
+  fVar1 = *(float *)&result->field_0x20;
+  auVar5._0_4_ = fVar1 * (castPath->m_quad).m128_f32[0] + (startPoint->m_quad).m128_f32[0];
+  auVar5._4_4_ = fVar1 * (castPath->m_quad).m128_f32[1] + (startPoint->m_quad).m128_f32[1];
+  auVar5._8_4_ = fVar1 * (castPath->m_quad).m128_f32[2] + (startPoint->m_quad).m128_f32[2];
+  auVar5._12_4_ = fVar1 * (castPath->m_quad).m128_f32[3] + (startPoint->m_quad).m128_f32[3];
+  auVar5 = vdpps_avx(auVar5,*(undefined1 (*) [16])&result->field_0x10,0x7f);
+  uVar3 = *(ulong64 *)&result->field_0x8;
+  auVar4._4_4_ = extraDistance;
+  auVar4._0_4_ = extraDistance;
+  auVar4._8_4_ = extraDistance;
+  auVar4._12_4_ = extraDistance;
   auVar5 = vsubps_avx(auVar4,auVar5);
-  (this->m_position).m_quad.m128_u64[0] = *(ulong64 *)param_1;
+  (this->m_position).m_quad.m128_u64[0] = *(ulong64 *)result;
   (this->m_position).m_quad.m128_u64[1] = uVar3;
-  _Var2 = (__m128)vblendps_avx(*(undefined1 (*) [16])&param_1->field_0x10,auVar5,8);
+  _Var2 = (__m128)vblendps_avx(*(undefined1 (*) [16])&result->field_0x10,auVar5,8);
   (this->m_normal).m_quad = _Var2;
   this->m_status = STATUS_OK;
   return;
@@ -51,7 +51,7 @@ hknpSimpleSimplexSolver::Contact::setContact
 
 void __cdecl
 hknpSimpleSimplexSolver::hkSimpleSimplexSolverSolve2d
-          (Data *param_1,Contact *param_2,Contact *param_3,hkVector4f *param_4,hkVector4f *param_5)
+          (Data *info,Contact *sci0,Contact *sci1,hkVector4f *velocityIn,hkVector4f *velocityOut)
 
 {
   undefined1 auVar1 [16];
@@ -67,8 +67,8 @@ hknpSimpleSimplexSolver::hkSimpleSimplexSolverSolve2d
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_3->m_normal).m_quad.m128_f32;
-  auVar7 = *(undefined1 (*) [16])(param_2->m_normal).m_quad.m128_f32;
+  auVar1 = *(undefined1 (*) [16])(sci1->m_normal).m_quad.m128_f32;
+  auVar7 = *(undefined1 (*) [16])(sci0->m_normal).m_quad.m128_f32;
   auVar9 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar11._0_4_ = auVar9._0_4_ * auVar7._0_4_;
   auVar11._4_4_ = auVar9._4_4_ * auVar7._4_4_;
@@ -83,23 +83,23 @@ hknpSimpleSimplexSolver::hkSimpleSimplexSolverSolve2d
   auVar7 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar1 = vdpps_avx(auVar7,auVar7,0x7f);
   if (auVar1._0_4_ <= g_vectorfConstants[0x26].m128_f32[0]) {
-    param_2->m_status = STATUS_2D_FAILURE;
-    param_3->m_status = STATUS_2D_FAILURE;
-    auVar1 = vdpps_avx((undefined1  [16])param_4->m_quad,
-                       (undefined1  [16])(param_3->m_normal).m_quad,0x7f);
-    auVar7._0_4_ = auVar1._0_4_ * (param_3->m_normal).m_quad.m128_f32[0];
-    auVar7._4_4_ = auVar1._4_4_ * (param_3->m_normal).m_quad.m128_f32[1];
-    auVar7._8_4_ = auVar1._8_4_ * (param_3->m_normal).m_quad.m128_f32[2];
-    auVar7._12_4_ = auVar1._12_4_ * (param_3->m_normal).m_quad.m128_f32[3];
-    _Var6.m128_f32 = (float  [4])vsubps_avx(param_4->m_quad,auVar7);
-    param_5->m_quad = _Var6;
-    auVar1 = vdpps_avx((undefined1  [16])_Var6,(undefined1  [16])(param_2->m_normal).m_quad,0x7f);
-    auVar8._0_4_ = auVar1._0_4_ * (param_2->m_normal).m_quad.m128_f32[0];
-    auVar8._4_4_ = auVar1._4_4_ * (param_2->m_normal).m_quad.m128_f32[1];
-    auVar8._8_4_ = auVar1._8_4_ * (param_2->m_normal).m_quad.m128_f32[2];
-    auVar8._12_4_ = auVar1._12_4_ * (param_2->m_normal).m_quad.m128_f32[3];
+    sci0->m_status = STATUS_2D_FAILURE;
+    sci1->m_status = STATUS_2D_FAILURE;
+    auVar1 = vdpps_avx((undefined1  [16])velocityIn->m_quad,
+                       (undefined1  [16])(sci1->m_normal).m_quad,0x7f);
+    auVar7._0_4_ = auVar1._0_4_ * (sci1->m_normal).m_quad.m128_f32[0];
+    auVar7._4_4_ = auVar1._4_4_ * (sci1->m_normal).m_quad.m128_f32[1];
+    auVar7._8_4_ = auVar1._8_4_ * (sci1->m_normal).m_quad.m128_f32[2];
+    auVar7._12_4_ = auVar1._12_4_ * (sci1->m_normal).m_quad.m128_f32[3];
+    _Var6.m128_f32 = (float  [4])vsubps_avx(velocityIn->m_quad,auVar7);
+    velocityOut->m_quad = _Var6;
+    auVar1 = vdpps_avx((undefined1  [16])_Var6,(undefined1  [16])(sci0->m_normal).m_quad,0x7f);
+    auVar8._0_4_ = auVar1._0_4_ * (sci0->m_normal).m_quad.m128_f32[0];
+    auVar8._4_4_ = auVar1._4_4_ * (sci0->m_normal).m_quad.m128_f32[1];
+    auVar8._8_4_ = auVar1._8_4_ * (sci0->m_normal).m_quad.m128_f32[2];
+    auVar8._12_4_ = auVar1._12_4_ * (sci0->m_normal).m_quad.m128_f32[3];
     _Var6 = (__m128)vsubps_avx((undefined1  [16])_Var6,auVar8);
-    param_5->m_quad = _Var6;
+    velocityOut->m_quad = _Var6;
     return;
   }
   auVar9 = vrsqrtps_avx(auVar1);
@@ -112,7 +112,7 @@ hknpSimpleSimplexSolver::hkSimpleSimplexSolverSolve2d
   auVar10._8_4_ = auVar1._8_4_ * fVar4 * fVar4;
   auVar10._12_4_ = auVar1._12_4_ * fVar5 * fVar5;
   auVar1 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar10);
-  auVar9 = vsubps_avx((undefined1  [16])param_4->m_quad,(undefined1  [16])g_vectorfConstants[5]);
+  auVar9 = vsubps_avx((undefined1  [16])velocityIn->m_quad,(undefined1  [16])g_vectorfConstants[5]);
   auVar12._0_4_ = auVar1._0_4_ * fVar2 * (float)0x3f000000 * auVar7._0_4_;
   auVar12._4_4_ = auVar1._4_4_ * fVar3 * (float)0x3f000000 * auVar7._4_4_;
   auVar12._8_4_ = auVar1._8_4_ * fVar4 * (float)0x3f000000 * auVar7._8_4_;
@@ -121,10 +121,11 @@ hknpSimpleSimplexSolver::hkSimpleSimplexSolverSolve2d
   fVar2 = g_vectorfConstants[5].m128_f32[1];
   fVar3 = g_vectorfConstants[5].m128_f32[2];
   fVar4 = g_vectorfConstants[5].m128_f32[3];
-  (param_5->m_quad).m128_f32[0] = auVar1._0_4_ * auVar12._0_4_ + g_vectorfConstants[5].m128_f32[0];
-  (param_5->m_quad).m128_f32[1] = auVar1._4_4_ * auVar12._4_4_ + fVar2;
-  (param_5->m_quad).m128_f32[2] = auVar1._8_4_ * auVar12._8_4_ + fVar3;
-  (param_5->m_quad).m128_f32[3] = auVar1._12_4_ * auVar12._12_4_ + fVar4;
+  (velocityOut->m_quad).m128_f32[0] =
+       auVar1._0_4_ * auVar12._0_4_ + g_vectorfConstants[5].m128_f32[0];
+  (velocityOut->m_quad).m128_f32[1] = auVar1._4_4_ * auVar12._4_4_ + fVar2;
+  (velocityOut->m_quad).m128_f32[2] = auVar1._8_4_ * auVar12._8_4_ + fVar3;
+  (velocityOut->m_quad).m128_f32[3] = auVar1._12_4_ * auVar12._12_4_ + fVar4;
   return;
 }
 
@@ -135,50 +136,50 @@ hknpSimpleSimplexSolver::hkSimpleSimplexSolverSolve2d
 
 void __cdecl
 hknpSimpleSimplexSolver::hkSimpleSimplexSolverSolve3d
-          (Data *param_1,Contact *param_2,Contact *param_3,Contact *param_4,hkVector4f *param_5,
-          hkVector4f *param_6)
+          (Data *info,Contact *sci0,Contact *sci1,Contact *sci2,hkVector4f *velocityIn,
+          hkVector4f *velocityOut)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   int iVar3;
-  Data *pDVar4;
-  bool bVar5;
+  Data *info_00;
+  bool bVar4;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_3->m_normal).m_quad.m128_f32;
-  auVar2 = *(undefined1 (*) [16])(param_4->m_normal).m_quad.m128_f32;
-  auVar6 = vshufps_avx(auVar1,auVar1,0xc9);
-  auVar7._0_4_ = auVar6._0_4_ * auVar2._0_4_;
-  auVar7._4_4_ = auVar6._4_4_ * auVar2._4_4_;
-  auVar7._8_4_ = auVar6._8_4_ * auVar2._8_4_;
-  auVar7._12_4_ = auVar6._12_4_ * auVar2._12_4_;
+  auVar1 = *(undefined1 (*) [16])(sci1->m_normal).m_quad.m128_f32;
+  auVar2 = *(undefined1 (*) [16])(sci2->m_normal).m_quad.m128_f32;
+  auVar5 = vshufps_avx(auVar1,auVar1,0xc9);
+  auVar6._0_4_ = auVar5._0_4_ * auVar2._0_4_;
+  auVar6._4_4_ = auVar5._4_4_ * auVar2._4_4_;
+  auVar6._8_4_ = auVar5._8_4_ * auVar2._8_4_;
+  auVar6._12_4_ = auVar5._12_4_ * auVar2._12_4_;
   auVar2 = vshufps_avx(auVar2,auVar2,0xc9);
-  auVar6._0_4_ = auVar2._0_4_ * auVar1._0_4_;
-  auVar6._4_4_ = auVar2._4_4_ * auVar1._4_4_;
-  auVar6._8_4_ = auVar2._8_4_ * auVar1._8_4_;
-  auVar6._12_4_ = auVar2._12_4_ * auVar1._12_4_;
-  auVar1 = vsubps_avx(auVar6,auVar7);
+  auVar5._0_4_ = auVar2._0_4_ * auVar1._0_4_;
+  auVar5._4_4_ = auVar2._4_4_ * auVar1._4_4_;
+  auVar5._8_4_ = auVar2._8_4_ * auVar1._8_4_;
+  auVar5._12_4_ = auVar2._12_4_ * auVar1._12_4_;
+  auVar1 = vsubps_avx(auVar5,auVar6);
   auVar1 = vshufps_avx(auVar1,auVar1,0xc9);
-  auVar1 = vdpps_avx(auVar1,(undefined1  [16])(param_2->m_normal).m_quad,0x7f);
+  auVar1 = vdpps_avx(auVar1,(undefined1  [16])(sci0->m_normal).m_quad,0x7f);
   if (g_vectorfConstants[0x26].m128_f32[0] <= ABS(auVar1._0_4_)) {
-    param_6->m_quad = (__m128)(ZEXT816(0) << 0x20);
+    velocityOut->m_quad = (__m128)(ZEXT816(0) << 0x20);
   }
   else {
-    param_2->m_status = STATUS_3D_FAILURE;
-    param_3->m_status = STATUS_3D_FAILURE;
-    param_4->m_status = STATUS_3D_FAILURE;
-    iVar3 = param_1->m_numSupportPlanes;
-    pDVar4 = param_1;
-    hkSimpleSimplexSolverSolve2d(param_1,param_2,param_3,param_5,param_6);
-    bVar5 = false;
-    if (iVar3 == param_1->m_numSupportPlanes) {
-      hkSimpleSimplexSolverSolve2d(pDVar4,param_2,param_4,param_6,param_6);
-      bVar5 = iVar3 == pDVar4->m_numSupportPlanes;
+    sci0->m_status = STATUS_3D_FAILURE;
+    sci1->m_status = STATUS_3D_FAILURE;
+    sci2->m_status = STATUS_3D_FAILURE;
+    iVar3 = info->m_numSupportPlanes;
+    info_00 = info;
+    hkSimpleSimplexSolverSolve2d(info,sci0,sci1,velocityIn,velocityOut);
+    bVar4 = false;
+    if (iVar3 == info->m_numSupportPlanes) {
+      hkSimpleSimplexSolverSolve2d(info_00,sci0,sci2,velocityOut,velocityOut);
+      bVar4 = iVar3 == info_00->m_numSupportPlanes;
     }
-    if (bVar5) {
-      hkSimpleSimplexSolverSolve2d(pDVar4,param_3,param_4,param_6,param_6);
+    if (bVar4) {
+      hkSimpleSimplexSolverSolve2d(info_00,sci1,sci2,velocityOut,velocityOut);
       return;
     }
   }

@@ -58,7 +58,7 @@ void __thiscall bdUserAccountID::reset(bdUserAccountID *this)
 // 1435A47E0  bdUserAccountID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:29)
 
 bdUserAccountID * __thiscall
-bdUserAccountID::bdUserAccountID(bdUserAccountID *this,bdUserAccountID *param_1)
+bdUserAccountID::bdUserAccountID(bdUserAccountID *this,bdUserAccountID *other)
 
 {
   int in_R8D;
@@ -76,16 +76,15 @@ bdUserAccountID::bdUserAccountID(bdUserAccountID *this,bdUserAccountID *param_1)
   *(undefined ***)
    (this->m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x18) =
        &_vftable__for__bdReferencable__;
-  this->m_userID = param_1->m_userID;
-  bdStrlcpy(this->m_accountType,param_1->m_accountType,10);
+  this->m_userID = other->m_userID;
+  bdStrlcpy(this->m_accountType,other->m_accountType,10);
   return this;
 }
 
 
 // 1435A48E0  bdUserAccountID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:35)
 
-bdUserAccountID * __thiscall
-bdUserAccountID::bdUserAccountID(bdUserAccountID *this,ulong64 *param_1)
+bdUserAccountID * __thiscall bdUserAccountID::bdUserAccountID(bdUserAccountID *this,ulong64 *userID)
 
 {
   int in_R8D;
@@ -103,7 +102,7 @@ bdUserAccountID::bdUserAccountID(bdUserAccountID *this,ulong64 *param_1)
   *(undefined ***)
    (this->m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x18) =
        &_vftable__for__bdReferencable__;
-  this->m_userID = *param_1;
+  this->m_userID = *userID;
   this->m_accountType[0] = '\0';
   this->m_accountType[1] = '\0';
   this->m_accountType[2] = '\0';
@@ -121,7 +120,7 @@ bdUserAccountID::bdUserAccountID(bdUserAccountID *this,ulong64 *param_1)
 // 1435A49D0  bdUserAccountID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:42)
 
 bdUserAccountID * __thiscall
-bdUserAccountID::bdUserAccountID(bdUserAccountID *this,ulong64 *param_1,char *param_2)
+bdUserAccountID::bdUserAccountID(bdUserAccountID *this,ulong64 *userID,char *accountType)
 
 {
   int in_R9D;
@@ -139,8 +138,8 @@ bdUserAccountID::bdUserAccountID(bdUserAccountID *this,ulong64 *param_1,char *pa
   *(undefined ***)
    (this->m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x18) =
        &_vftable__for__bdReferencable__;
-  this->m_userID = *param_1;
-  bdStrlcpy(this->m_accountType,param_2,10);
+  this->m_userID = *userID;
+  bdStrlcpy(this->m_accountType,accountType,10);
   return this;
 }
 
@@ -164,24 +163,24 @@ void __thiscall bdUserAccountID::~bdUserAccountID(bdUserAccountID *this)
 // 1435A4C10  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:51)
 
 bdUserAccountID * __thiscall
-bdUserAccountID::operator=(bdUserAccountID *this,bdUserAccountID *param_1)
+bdUserAccountID::operator=(bdUserAccountID *this,bdUserAccountID *other)
 
 {
-  bdStrlcpy(this->m_accountType,param_1->m_accountType,10);
-  this->m_userID = param_1->m_userID;
+  bdStrlcpy(this->m_accountType,other->m_accountType,10);
+  this->m_userID = other->m_userID;
   return this;
 }
 
 
 // 1435A4C60  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:58)
 
-bool __thiscall bdUserAccountID::operator==(bdUserAccountID *this,bdUserAccountID *param_1)
+bool __thiscall bdUserAccountID::operator==(bdUserAccountID *this,bdUserAccountID *other)
 
 {
   int iVar1;
   
-  iVar1 = strncmp(this->m_accountType,param_1->m_accountType,10);
-  if ((iVar1 == 0) && (this->m_userID == param_1->m_userID)) {
+  iVar1 = strncmp(this->m_accountType,other->m_accountType,10);
+  if ((iVar1 == 0) && (this->m_userID == other->m_userID)) {
     return true;
   }
   return false;
@@ -190,13 +189,13 @@ bool __thiscall bdUserAccountID::operator==(bdUserAccountID *this,bdUserAccountI
 
 // 1435A4CC0  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:64)
 
-bool __thiscall bdUserAccountID::operator!=(bdUserAccountID *this,bdUserAccountID *param_1)
+bool __thiscall bdUserAccountID::operator!=(bdUserAccountID *this,bdUserAccountID *other)
 
 {
   int iVar1;
   
-  iVar1 = strncmp(this->m_accountType,param_1->m_accountType,10);
-  if ((iVar1 == 0) && (this->m_userID == param_1->m_userID)) {
+  iVar1 = strncmp(this->m_accountType,other->m_accountType,10);
+  if ((iVar1 == 0) && (this->m_userID == other->m_userID)) {
     return false;
   }
   return true;
@@ -214,14 +213,14 @@ uint __thiscall bdUserAccountID::sizeOf(bdUserAccountID *this)
 
 // 1435A54D0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:74)
 
-bool __thiscall bdUserAccountID::serialize(bdUserAccountID *this,bdByteBuffer *param_1)
+bool __thiscall bdUserAccountID::serialize(bdUserAccountID *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUInt64(param_1,*(ulong64 *)this->m_accountType);
+  bVar1 = bdByteBuffer::writeUInt64(buffer,*(ulong64 *)this->m_accountType);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeString(param_1,&this->field_0x10,10);
+    bVar1 = bdByteBuffer::writeString(buffer,&this->field_0x10,10);
     if (bVar1) {
       return true;
     }
@@ -232,8 +231,7 @@ bool __thiscall bdUserAccountID::serialize(bdUserAccountID *this,bdByteBuffer *p
 
 // 1435A4F50  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:81)
 
-bool __thiscall
-bdUserAccountID::deserialize(bdUserAccountID *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdUserAccountID::deserialize(bdUserAccountID *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -244,10 +242,10 @@ bdUserAccountID::deserialize(bdUserAccountID *this,bdReference<bdByteBuffer> par
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_userID);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_userID);
   if (bVar4) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_accountType,10);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_accountType,10);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1435a4f9a;
@@ -255,18 +253,18 @@ bdUserAccountID::deserialize(bdUserAccountID *this,bdReference<bdByteBuffer> par
   }
   bVar4 = false;
 LAB_1435a4f9a:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -293,20 +291,20 @@ ulong64 __thiscall bdUserAccountID::getUserID(bdUserAccountID *this)
 
 // 1435A5540  setAccountType  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:98)
 
-void __thiscall bdUserAccountID::setAccountType(bdUserAccountID *this,char *param_1)
+void __thiscall bdUserAccountID::setAccountType(bdUserAccountID *this,char *accountType)
 
 {
-  bdStrlcpy(this->m_accountType,param_1,10);
+  bdStrlcpy(this->m_accountType,accountType,10);
   return;
 }
 
 
 // 1435A5560  setUserID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:103)
 
-void __thiscall bdUserAccountID::setUserID(bdUserAccountID *this,ulong64 param_1)
+void __thiscall bdUserAccountID::setUserID(bdUserAccountID *this,ulong64 userID)
 
 {
-  this->m_userID = param_1;
+  this->m_userID = userID;
   return;
 }
 
@@ -364,7 +362,7 @@ bdStructUserAccountID::bdStructUserAccountID(bdStructUserAccountID *this)
 // 1435A4250  bdStructUserAccountID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:118)
 
 bdStructUserAccountID * __thiscall
-bdStructUserAccountID::bdStructUserAccountID(bdStructUserAccountID *this,bdUserAccountID *param_1)
+bdStructUserAccountID::bdStructUserAccountID(bdStructUserAccountID *this,bdUserAccountID *other)
 
 {
   int in_R8D;
@@ -392,8 +390,8 @@ bdStructUserAccountID::bdStructUserAccountID(bdStructUserAccountID *this,bdUserA
   *(undefined ***)&this->field_0x38 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  *(ulong64 *)&this->field_0x30 = param_1->m_userID;
-  bdStrlcpy(&this->field_0x20,param_1->m_accountType,10);
+  *(ulong64 *)&this->field_0x30 = other->m_userID;
+  bdStrlcpy(&this->field_0x20,other->m_accountType,10);
   return this;
 }
 
@@ -402,7 +400,7 @@ bdStructUserAccountID::bdStructUserAccountID(bdStructUserAccountID *this,bdUserA
 
 bdStructUserAccountID * __thiscall
 bdStructUserAccountID::bdStructUserAccountID
-          (bdStructUserAccountID *this,bdStructUserAccountID *param_1)
+          (bdStructUserAccountID *this,bdStructUserAccountID *other)
 
 {
   int in_R8D;
@@ -430,8 +428,8 @@ bdStructUserAccountID::bdStructUserAccountID
   *(undefined ***)&this->field_0x38 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  *(undefined8 *)&this->field_0x30 = *(undefined8 *)&param_1->field_0x30;
-  bdStrlcpy(&this->field_0x20,&param_1->field_0x20,10);
+  *(undefined8 *)&this->field_0x30 = *(undefined8 *)&other->field_0x30;
+  bdStrlcpy(&this->field_0x20,&other->field_0x20,10);
   return this;
 }
 
@@ -439,7 +437,7 @@ bdStructUserAccountID::bdStructUserAccountID
 // 1435A43C0  bdStructUserAccountID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:130)
 
 bdStructUserAccountID * __thiscall
-bdStructUserAccountID::bdStructUserAccountID(bdStructUserAccountID *this,ulong64 *param_1)
+bdStructUserAccountID::bdStructUserAccountID(bdStructUserAccountID *this,ulong64 *other)
 
 {
   int in_R8D;
@@ -467,7 +465,7 @@ bdStructUserAccountID::bdStructUserAccountID(bdStructUserAccountID *this,ulong64
   *(undefined ***)&this->field_0x38 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  *(ulong64 *)&this->field_0x30 = *param_1;
+  *(ulong64 *)&this->field_0x30 = *other;
   *(undefined8 *)&this->field_0x20 = 0;
   *(undefined2 *)&this->field_0x28 = 0;
   return this;
@@ -478,7 +476,7 @@ bdStructUserAccountID::bdStructUserAccountID(bdStructUserAccountID *this,ulong64
 
 bdStructUserAccountID * __thiscall
 bdStructUserAccountID::bdStructUserAccountID
-          (bdStructUserAccountID *this,ulong64 *param_1,char *param_2)
+          (bdStructUserAccountID *this,ulong64 *other,char *accountType)
 
 {
   int in_R9D;
@@ -506,8 +504,8 @@ bdStructUserAccountID::bdStructUserAccountID
   *(undefined ***)&this->field_0x38 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  *(ulong64 *)&this->field_0x30 = *param_1;
-  bdStrlcpy(&this->field_0x20,param_2,10);
+  *(ulong64 *)&this->field_0x30 = *other;
+  bdStrlcpy(&this->field_0x20,accountType,10);
   return this;
 }
 
@@ -515,14 +513,14 @@ bdStructUserAccountID::bdStructUserAccountID
 // 1435A5460  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:143)
 
 bool __thiscall
-bdStructUserAccountID::serialize(bdStructUserAccountID *this,bdStructBufferSerializer *param_1)
+bdStructUserAccountID::serialize(bdStructUserAccountID *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeUInt64(param_1,1,*(ulong64 *)&this[-1].field_0x50);
+  bVar1 = bdStructBufferSerializer::writeUInt64(serializer,1,*(ulong64 *)&this[-1].field_0x50);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeString(param_1,2,&this[-1].field_0x40,10);
+    bVar1 = bdStructBufferSerializer::writeString(serializer,2,&this[-1].field_0x40,10);
     if (bVar1) {
       return true;
     }
@@ -534,14 +532,15 @@ bdStructUserAccountID::serialize(bdStructUserAccountID *this,bdStructBufferSeria
 // 1435A4EE0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:150)
 
 bool __thiscall
-bdStructUserAccountID::deserialize(bdStructUserAccountID *this,bdStructBufferDeserializer *param_1)
+bdStructUserAccountID::deserialize
+          (bdStructUserAccountID *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt64(param_1,1,(ulong64 *)&this[-1].field_0x50);
+  bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,1,(ulong64 *)&this[-1].field_0x50);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readString(param_1,2,&this[-1].field_0x40,10);
+    bVar1 = bdStructBufferDeserializer::readString(deserializer,2,&this[-1].field_0x40,10);
     if (bVar1) {
       return true;
     }
@@ -552,14 +551,14 @@ bdStructUserAccountID::deserialize(bdStructUserAccountID *this,bdStructBufferDes
 
 // 1435A5080  getUserIDSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:157)
 
-uint __cdecl ContextSerialization::getUserIDSize(bdUserAccountID *param_1)
+uint __cdecl ContextSerialization::getUserIDSize(bdUserAccountID *userID)
 
 {
   char *_Buf;
   void *pvVar1;
   int iVar2;
   
-  _Buf = param_1->m_accountType;
+  _Buf = userID->m_accountType;
   if (_Buf == (char *)0x0) {
     return 9;
   }
@@ -574,7 +573,7 @@ uint __cdecl ContextSerialization::getUserIDSize(bdUserAccountID *param_1)
 
 // 1435A50E0  getUserIDSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:164)
 
-uint __cdecl ContextSerialization::getUserIDSize(ulong64 *param_1)
+uint __cdecl ContextSerialization::getUserIDSize(ulong64 *__formal)
 
 {
   return 9;
@@ -583,19 +582,19 @@ uint __cdecl ContextSerialization::getUserIDSize(ulong64 *param_1)
 
 // 1435A5010  getContextSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:169)
 
-uint __cdecl ContextSerialization::getContextSize(char *param_1)
+uint __cdecl ContextSerialization::getContextSize(char *context)
 
 {
   void *pvVar1;
   int iVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (context == (char *)0x0) {
     return 0;
   }
-  pvVar1 = memchr(param_1,0,0x10);
+  pvVar1 = memchr(context,0,0x10);
   iVar2 = 0x10;
   if (pvVar1 != (void *)0x0) {
-    iVar2 = (int)pvVar1 - (int)param_1;
+    iVar2 = (int)pvVar1 - (int)context;
   }
   return iVar2 + 2;
 }
@@ -604,7 +603,7 @@ uint __cdecl ContextSerialization::getContextSize(char *param_1)
 // 1435A5650  writeUserID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:175)
 
 bool __cdecl
-ContextSerialization::writeUserID(bdReference<bdByteBuffer> param_1,bdUserAccountID *param_2)
+ContextSerialization::writeUserID(bdReference<bdByteBuffer> buffer,bdUserAccountID *userID)
 
 {
   int *piVar1;
@@ -615,10 +614,10 @@ ContextSerialization::writeUserID(bdReference<bdByteBuffer> param_1,bdUserAccoun
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,param_2->m_userID);
+  bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,userID->m_userID);
   if (bVar4) {
     bVar4 = bdByteBuffer::writeString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,param_2->m_accountType,10);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,userID->m_accountType,10);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1435a569a;
@@ -626,18 +625,18 @@ ContextSerialization::writeUserID(bdReference<bdByteBuffer> param_1,bdUserAccoun
   }
   bVar4 = false;
 LAB_1435a569a:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -646,7 +645,7 @@ LAB_1435a569a:
 
 // 1435A5700  writeUserID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:182)
 
-bool __cdecl ContextSerialization::writeUserID(bdReference<bdByteBuffer> param_1,ulong64 *param_2)
+bool __cdecl ContextSerialization::writeUserID(bdReference<bdByteBuffer> buffer,ulong64 *userID)
 
 {
   int *piVar1;
@@ -658,19 +657,19 @@ bool __cdecl ContextSerialization::writeUserID(bdReference<bdByteBuffer> param_1
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,*param_2);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,*userID);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,in_R8,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -679,7 +678,7 @@ bool __cdecl ContextSerialization::writeUserID(bdReference<bdByteBuffer> param_1
 
 // 1435A55C0  writeContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:188)
 
-bool __cdecl ContextSerialization::writeContext(bdReference<bdByteBuffer> param_1,char *param_2)
+bool __cdecl ContextSerialization::writeContext(bdReference<bdByteBuffer> buffer,char *context)
 
 {
   int *piVar1;
@@ -687,19 +686,19 @@ bool __cdecl ContextSerialization::writeContext(bdReference<bdByteBuffer> param_
   undefined8 *puVar3;
   bool bVar4;
   
-  bVar4 = bdByteBuffer::writeString((bdByteBuffer *)(param_1.m_ptr)->_padding_,param_2,0x10);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bVar4 = bdByteBuffer::writeString((bdByteBuffer *)(buffer.m_ptr)->_padding_,context,0x10);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -709,7 +708,8 @@ bool __cdecl ContextSerialization::writeContext(bdReference<bdByteBuffer> param_
 // 1435A50F0  readContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:195)
 
 bool __cdecl
-ContextSerialization::readContext(bdReference<bdByteBuffer> param_1,char *param_2,uint param_3)
+ContextSerialization::readContext
+          (bdReference<bdByteBuffer> buffer,char *context,uint contextBufferSize)
 
 {
   int *piVar1;
@@ -717,27 +717,28 @@ ContextSerialization::readContext(bdReference<bdByteBuffer> param_1,char *param_
   undefined8 *puVar3;
   bool bVar4;
   
-  bdHandleAssert(param_2 != (char *)0x0,"(context != BD_NULL)",
+  bdHandleAssert(context != (char *)0x0,"(context != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bduseraccountid.cpp"
                  ,"ContextSerialization::readContext",0xc4,"Context buffer must not be NULL");
-  bdHandleAssert(0xf < param_3,"(contextBufferSize >= BD_MAX_CONTEXT_NAME_LENGTH)",
+  bdHandleAssert(0xf < contextBufferSize,"(contextBufferSize >= BD_MAX_CONTEXT_NAME_LENGTH)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bduseraccountid.cpp"
                  ,"ContextSerialization::readContext",0xc6,
                  "Context buffer size must be >= BD_MAX_CONTEXT_NAME_LENGTH");
   bVar4 = bdByteBuffer::readString
-                    ((bdByteBuffer *)(param_1.m_ptr)->_padding_,param_2,(ulonglong)param_3);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+                    ((bdByteBuffer *)(buffer.m_ptr)->_padding_,context,(ulonglong)contextBufferSize)
+  ;
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -747,7 +748,7 @@ ContextSerialization::readContext(bdReference<bdByteBuffer> param_1,char *param_
 // 1435A5310  readUserID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:204)
 
 bool __cdecl
-ContextSerialization::readUserID(bdReference<bdByteBuffer> param_1,bdUserAccountID *param_2)
+ContextSerialization::readUserID(bdReference<bdByteBuffer> buffer,bdUserAccountID *userID)
 
 {
   int *piVar1;
@@ -758,10 +759,10 @@ ContextSerialization::readUserID(bdReference<bdByteBuffer> param_1,bdUserAccount
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&param_2->m_userID);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&userID->m_userID);
   if (bVar4) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,param_2->m_accountType,10);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,userID->m_accountType,10);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1435a535a;
@@ -769,18 +770,18 @@ ContextSerialization::readUserID(bdReference<bdByteBuffer> param_1,bdUserAccount
   }
   bVar4 = false;
 LAB_1435a535a:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -789,7 +790,7 @@ LAB_1435a535a:
 
 // 1435A53C0  readUserID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.cpp:213)
 
-bool __cdecl ContextSerialization::readUserID(bdReference<bdByteBuffer> param_1,ulong64 *param_2)
+bool __cdecl ContextSerialization::readUserID(bdReference<bdByteBuffer> buffer,ulong64 *userID)
 
 {
   int *piVar1;
@@ -800,19 +801,19 @@ bool __cdecl ContextSerialization::readUserID(bdReference<bdByteBuffer> param_1,
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,param_2);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,userID);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -823,25 +824,25 @@ bool __cdecl ContextSerialization::readUserID(bdReference<bdByteBuffer> param_1,
 
 bool __cdecl
 ContextSerialization::readUserID
-          (bdJSONDeserializer *param_1,bdUserAccountID *param_2,char *param_3,char *param_4)
+          (bdJSONDeserializer *jsonObject,bdUserAccountID *userID,char *userkey,char *contextkey)
 
 {
   bool bVar1;
   
-  if (param_3 == (char *)0x0) {
-    param_3 = "player_id";
+  if (userkey == (char *)0x0) {
+    userkey = "player_id";
   }
-  bVar1 = bdJSONDeserializer::getUInt64(param_1,param_3,&param_2->m_userID);
-  if (param_4 == (char *)0x0) {
+  bVar1 = bdJSONDeserializer::getUInt64(jsonObject,userkey,&userID->m_userID);
+  if (contextkey == (char *)0x0) {
     if (!bVar1) {
       return false;
     }
-    param_4 = "account_type";
+    contextkey = "account_type";
   }
   else if (!bVar1) {
     return false;
   }
-  bVar1 = bdJSONDeserializer::getString(param_1,param_4,param_2->m_accountType,10);
+  bVar1 = bdJSONDeserializer::getString(jsonObject,contextkey,userID->m_accountType,10);
   if (!bVar1) {
     return false;
   }
@@ -853,15 +854,15 @@ ContextSerialization::readUserID
 
 bool __cdecl
 ContextSerialization::readUserID
-          (bdJSONDeserializer *param_1,ulong64 *param_2,char *param_3,char *param_4)
+          (bdJSONDeserializer *jsonObject,ulong64 *userID,char *userkey,char *contextkey)
 
 {
   bool bVar1;
   
-  if (param_3 == (char *)0x0) {
-    param_3 = "player_id";
+  if (userkey == (char *)0x0) {
+    userkey = "player_id";
   }
-  bVar1 = bdJSONDeserializer::getUInt64(param_1,param_3,param_2);
+  bVar1 = bdJSONDeserializer::getUInt64(jsonObject,userkey,userID);
   return bVar1;
 }
 

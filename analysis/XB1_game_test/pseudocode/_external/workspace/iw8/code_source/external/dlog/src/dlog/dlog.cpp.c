@@ -2,10 +2,10 @@
 
 // 14377A750  Http_Print  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.cpp:112)
 
-void __cdecl Http_Print(char *param_1,char *param_2)
+void __cdecl Http_Print(char *fmt,char *vargs)
 
 {
-  DLog_Print(DLOG_PRINT_TYPE_INFO,param_1,param_2);
+  DLog_Print(DLOG_PRINT_TYPE_INFO,fmt,vargs);
   return;
 }
 
@@ -45,7 +45,7 @@ void __cdecl DLog_PrintChannelBuffers(void)
 // 143778200  DLog_AllocateChannelBuffer  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.cpp:199)
 // global lastReportMilliseconds 1564ca68c HighGlobal int (4)
 
-DLogChannelBuffer * __cdecl DLog_AllocateChannelBuffer(char *param_1,DLogChannel *param_2)
+DLogChannelBuffer * __cdecl DLog_AllocateChannelBuffer(char *name,DLogChannel *channel)
 
 {
   int iVar1;
@@ -63,7 +63,7 @@ DLogChannelBuffer * __cdecl DLog_AllocateChannelBuffer(char *param_1,DLogChannel
   do {
     if (pDVar2->channelBuffers[0] == (DLogChannelBuffer *)0x0) {
       DLog_Milliseconds();
-      pDVar3 = DLog_Alloc((longlong)param_2->bufferSize + 0x1b8);
+      pDVar3 = DLog_Alloc((longlong)channel->bufferSize + 0x1b8);
       if (pDVar3 == (DLogChannelBuffer *)0x0) {
         DLog_Milliseconds();
         DLog_Error((DLogContext *)0x0,(char *)0x0,"out of memory",
@@ -95,10 +95,10 @@ DLogChannelBuffer * __cdecl DLog_AllocateChannelBuffer(char *param_1,DLogChannel
         DLog_LeaveCriticalSection(DLOG_CRITSECT_MEMORY);
         return (DLogChannelBuffer *)0x0;
       }
-      memset(pDVar3,0,(longlong)param_2->bufferSize + 0x1b8);
-      pDVar3->name = param_1;
-      pDVar3->channel = param_2;
-      DLog_CreateContext(&pDVar3->context,0,pDVar3 + 1,param_2->bufferSize);
+      memset(pDVar3,0,(longlong)channel->bufferSize + 0x1b8);
+      pDVar3->name = name;
+      pDVar3->channel = channel;
+      DLog_CreateContext(&pDVar3->context,0,pDVar3 + 1,channel->bufferSize);
       s_dlog.channelBuffers[(int)uVar4] = pDVar3;
       DLog_LeaveCriticalSection(DLOG_CRITSECT_MEMORY);
       return pDVar3;
@@ -113,7 +113,7 @@ DLogChannelBuffer * __cdecl DLog_AllocateChannelBuffer(char *param_1,DLogChannel
 
 // 143778550  DLog_FreeChannelBuffer  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.cpp:256)
 
-void __cdecl DLog_FreeChannelBuffer(DLogChannelBuffer *param_1)
+void __cdecl DLog_FreeChannelBuffer(DLogChannelBuffer *channelBuffer)
 
 {
   DLogChannelBuffer **ppDVar1;
@@ -123,154 +123,154 @@ void __cdecl DLog_FreeChannelBuffer(DLogChannelBuffer *param_1)
   uVar2 = 0;
   ppDVar1 = s_dlog.channelBuffers + 2;
   do {
-    if (((DLog *)(ppDVar1 + -2))->channelBuffers[0] == param_1) {
+    if (((DLog *)(ppDVar1 + -2))->channelBuffers[0] == channelBuffer) {
       ((DLog *)(ppDVar1 + -2))->channelBuffers[0] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[-1] == param_1) {
+    if (ppDVar1[-1] == channelBuffer) {
       ppDVar1[-1] = (DLogChannelBuffer *)0x0;
     }
-    if (*ppDVar1 == param_1) {
+    if (*ppDVar1 == channelBuffer) {
       *ppDVar1 = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[1] == param_1) {
+    if (ppDVar1[1] == channelBuffer) {
       ppDVar1[1] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[2] == param_1) {
+    if (ppDVar1[2] == channelBuffer) {
       ppDVar1[2] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[3] == param_1) {
+    if (ppDVar1[3] == channelBuffer) {
       ppDVar1[3] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[4] == param_1) {
+    if (ppDVar1[4] == channelBuffer) {
       ppDVar1[4] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[5] == param_1) {
+    if (ppDVar1[5] == channelBuffer) {
       ppDVar1[5] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[6] == param_1) {
+    if (ppDVar1[6] == channelBuffer) {
       ppDVar1[6] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[7] == param_1) {
+    if (ppDVar1[7] == channelBuffer) {
       ppDVar1[7] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[8] == param_1) {
+    if (ppDVar1[8] == channelBuffer) {
       ppDVar1[8] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[9] == param_1) {
+    if (ppDVar1[9] == channelBuffer) {
       ppDVar1[9] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[10] == param_1) {
+    if (ppDVar1[10] == channelBuffer) {
       ppDVar1[10] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0xb] == param_1) {
+    if (ppDVar1[0xb] == channelBuffer) {
       ppDVar1[0xb] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0xc] == param_1) {
+    if (ppDVar1[0xc] == channelBuffer) {
       ppDVar1[0xc] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0xd] == param_1) {
+    if (ppDVar1[0xd] == channelBuffer) {
       ppDVar1[0xd] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0xe] == param_1) {
+    if (ppDVar1[0xe] == channelBuffer) {
       ppDVar1[0xe] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0xf] == param_1) {
+    if (ppDVar1[0xf] == channelBuffer) {
       ppDVar1[0xf] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x10] == param_1) {
+    if (ppDVar1[0x10] == channelBuffer) {
       ppDVar1[0x10] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x11] == param_1) {
+    if (ppDVar1[0x11] == channelBuffer) {
       ppDVar1[0x11] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x12] == param_1) {
+    if (ppDVar1[0x12] == channelBuffer) {
       ppDVar1[0x12] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x13] == param_1) {
+    if (ppDVar1[0x13] == channelBuffer) {
       ppDVar1[0x13] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x14] == param_1) {
+    if (ppDVar1[0x14] == channelBuffer) {
       ppDVar1[0x14] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x15] == param_1) {
+    if (ppDVar1[0x15] == channelBuffer) {
       ppDVar1[0x15] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x16] == param_1) {
+    if (ppDVar1[0x16] == channelBuffer) {
       ppDVar1[0x16] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x17] == param_1) {
+    if (ppDVar1[0x17] == channelBuffer) {
       ppDVar1[0x17] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x18] == param_1) {
+    if (ppDVar1[0x18] == channelBuffer) {
       ppDVar1[0x18] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x19] == param_1) {
+    if (ppDVar1[0x19] == channelBuffer) {
       ppDVar1[0x19] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x1a] == param_1) {
+    if (ppDVar1[0x1a] == channelBuffer) {
       ppDVar1[0x1a] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x1b] == param_1) {
+    if (ppDVar1[0x1b] == channelBuffer) {
       ppDVar1[0x1b] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x1c] == param_1) {
+    if (ppDVar1[0x1c] == channelBuffer) {
       ppDVar1[0x1c] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x1d] == param_1) {
+    if (ppDVar1[0x1d] == channelBuffer) {
       ppDVar1[0x1d] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x1e] == param_1) {
+    if (ppDVar1[0x1e] == channelBuffer) {
       ppDVar1[0x1e] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x1f] == param_1) {
+    if (ppDVar1[0x1f] == channelBuffer) {
       ppDVar1[0x1f] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x20] == param_1) {
+    if (ppDVar1[0x20] == channelBuffer) {
       ppDVar1[0x20] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x21] == param_1) {
+    if (ppDVar1[0x21] == channelBuffer) {
       ppDVar1[0x21] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x22] == param_1) {
+    if (ppDVar1[0x22] == channelBuffer) {
       ppDVar1[0x22] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x23] == param_1) {
+    if (ppDVar1[0x23] == channelBuffer) {
       ppDVar1[0x23] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x24] == param_1) {
+    if (ppDVar1[0x24] == channelBuffer) {
       ppDVar1[0x24] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x25] == param_1) {
+    if (ppDVar1[0x25] == channelBuffer) {
       ppDVar1[0x25] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x26] == param_1) {
+    if (ppDVar1[0x26] == channelBuffer) {
       ppDVar1[0x26] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x27] == param_1) {
+    if (ppDVar1[0x27] == channelBuffer) {
       ppDVar1[0x27] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x28] == param_1) {
+    if (ppDVar1[0x28] == channelBuffer) {
       ppDVar1[0x28] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x29] == param_1) {
+    if (ppDVar1[0x29] == channelBuffer) {
       ppDVar1[0x29] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x2a] == param_1) {
+    if (ppDVar1[0x2a] == channelBuffer) {
       ppDVar1[0x2a] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x2b] == param_1) {
+    if (ppDVar1[0x2b] == channelBuffer) {
       ppDVar1[0x2b] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x2c] == param_1) {
+    if (ppDVar1[0x2c] == channelBuffer) {
       ppDVar1[0x2c] = (DLogChannelBuffer *)0x0;
     }
-    if (ppDVar1[0x2d] == param_1) {
+    if (ppDVar1[0x2d] == channelBuffer) {
       ppDVar1[0x2d] = (DLogChannelBuffer *)0x0;
     }
     uVar2 = uVar2 + 0x30;
     ppDVar1 = ppDVar1 + 0x30;
   } while (uVar2 < 0x60);
-  DLog_Free(param_1);
+  DLog_Free(channelBuffer);
   DLog_LeaveCriticalSection(DLOG_CRITSECT_MEMORY);
   return;
 }
@@ -282,8 +282,8 @@ void __cdecl DLog_FreeChannelBuffer(DLogChannelBuffer *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-DLog_Serialize(DLogSerializer **param_1,int param_2,DLogEventInfo *param_3,DLogContext *param_4,
-              DLogContext *param_5,DLogChannel *param_6)
+DLog_Serialize(DLogSerializer **serializers,int serializerCount,DLogEventInfo *eventInfo,
+              DLogContext *source,DLogContext *dest,DLogChannel *channel)
 
 {
   char cVar1;
@@ -295,30 +295,30 @@ DLog_Serialize(DLogSerializer **param_1,int param_2,DLogEventInfo *param_3,DLogC
   uint uVar7;
   undefined4 uVar8;
   int iVar9;
+  int bufferSize;
   int iVar10;
-  int iVar11;
-  DLogChannelBuffer *pDVar12;
-  char *pcVar13;
-  uint uVar14;
-  DLog *pDVar15;
-  uchar (*pauVar16) [262144];
-  longlong lVar17;
-  uchar (*_Src) [262144];
+  DLogChannelBuffer *pDVar11;
+  char *pcVar12;
+  uint uVar13;
+  DLog *pDVar14;
+  uchar (*pauVar15) [262144];
+  longlong lVar16;
+  uchar (*buffer) [262144];
   undefined1 auStackY_118 [32];
   DLogReadContext local_c8;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar14 = 0;
-  _Src = (uchar (*) [262144])param_4->buffer;
-  iVar10 = param_4->position;
-  if (0 < param_2) {
-    lVar17 = 0;
+  uVar13 = 0;
+  buffer = (uchar (*) [262144])source->buffer;
+  bufferSize = source->position;
+  if (0 < serializerCount) {
+    lVar16 = 0;
     do {
-      pDVar3 = param_1[lVar17];
+      pDVar3 = serializers[lVar16];
       if (pDVar3->serialize ==
           (_func___cdecl_int_DLogReadContext_ptr_DLogEventInfo_ptr_void_ptr_int *)0x0) {
-        DLog_Error(param_4,(char *)0x0,"Tried to serialize using unresolved serializer","%s\n");
+        DLog_Error(source,(char *)0x0,"Tried to serialize using unresolved serializer","%s\n");
         DLog_Assert(pDVar3->serialize !=
                     (_func___cdecl_int_DLogReadContext_ptr_DLogEventInfo_ptr_void_ptr_int *)0x0,
                     "serializer->serialize",
@@ -326,109 +326,110 @@ DLog_Serialize(DLogSerializer **param_1,int param_2,DLogEventInfo *param_3,DLogC
                     "DLog_Serialize",0x11f);
         return -1;
       }
-      DLog_CreateReadContext(&local_c8,param_4->userId,_Src,iVar10);
-      pauVar16 = s_workBuffer + (int)uVar14;
-      iVar9 = (*pDVar3->serialize)(&local_c8,param_3,pauVar16,0x40000);
+      DLog_CreateReadContext(&local_c8,source->userId,buffer,bufferSize);
+      pauVar15 = s_workBuffer + (int)uVar13;
+      iVar9 = (*pDVar3->serialize)(&local_c8,eventInfo,pauVar15,0x40000);
       if (iVar9 == 0) {
         return -1;
       }
       if ((iVar9 != -1) &&
-         (uVar14 = uVar14 + 1 & 0x80000001, _Src = pauVar16, iVar10 = iVar9, (int)uVar14 < 0)) {
-        uVar14 = (uVar14 - 1 | 0xfffffffe) + 1;
+         (uVar13 = uVar13 + 1 & 0x80000001, buffer = pauVar15, bufferSize = iVar9, (int)uVar13 < 0))
+      {
+        uVar13 = (uVar13 - 1 | 0xfffffffe) + 1;
       }
-      lVar17 = lVar17 + 1;
-    } while (lVar17 < param_2);
+      lVar16 = lVar16 + 1;
+    } while (lVar16 < serializerCount);
   }
-  if (param_5 == (DLogContext *)0x0) {
-    pcVar4 = param_3->categoryName;
+  if (dest == (DLogContext *)0x0) {
+    pcVar4 = eventInfo->categoryName;
     DLog_EnterCriticalSection(DLOG_CRITSECT_MEMORY);
-    uVar14 = 0;
-    pDVar15 = &s_dlog;
+    uVar13 = 0;
+    pDVar14 = &s_dlog;
     do {
-      pDVar12 = pDVar15->channelBuffers[0];
-      if ((pDVar12 != (DLogChannelBuffer *)0x0) && (pDVar12->inUse == false)) {
-        pcVar13 = pDVar12->channel->name;
-        lVar17 = (longlong)param_6->name - (longlong)pcVar13;
+      pDVar11 = pDVar14->channelBuffers[0];
+      if ((pDVar11 != (DLogChannelBuffer *)0x0) && (pDVar11->inUse == false)) {
+        pcVar12 = pDVar11->channel->name;
+        lVar16 = (longlong)channel->name - (longlong)pcVar12;
         do {
-          cVar1 = *pcVar13;
-          cVar2 = pcVar13[lVar17];
+          cVar1 = *pcVar12;
+          cVar2 = pcVar12[lVar16];
           if (cVar1 != cVar2) break;
-          pcVar13 = pcVar13 + 1;
+          pcVar12 = pcVar12 + 1;
         } while (cVar2 != '\0');
         if (cVar1 == cVar2) {
-          pcVar13 = pDVar12->name;
-          lVar17 = (longlong)pcVar4 - (longlong)pcVar13;
+          pcVar12 = pDVar11->name;
+          lVar16 = (longlong)pcVar4 - (longlong)pcVar12;
           do {
-            cVar1 = *pcVar13;
-            cVar2 = pcVar13[lVar17];
+            cVar1 = *pcVar12;
+            cVar2 = pcVar12[lVar16];
             if (cVar1 != cVar2) break;
-            pcVar13 = pcVar13 + 1;
+            pcVar12 = pcVar12 + 1;
           } while (cVar2 != '\0');
           if (cVar1 == cVar2) {
-            iVar9 = DLog_GetContextSize(&pDVar12->context);
-            if ((ulonglong)((longlong)iVar9 + (longlong)iVar10) <
-                (ulonglong)(longlong)pDVar12->channel->bufferFlushSize) goto LAB_14377a3cf;
+            iVar9 = DLog_GetContextSize(&pDVar11->context);
+            if ((ulonglong)((longlong)iVar9 + (longlong)bufferSize) <
+                (ulonglong)(longlong)pDVar11->channel->bufferFlushSize) goto LAB_14377a3cf;
             iVar9 = DLog_Milliseconds();
-            pDVar12->sendTimeMilliseconds = iVar9;
-            if (pDVar12->fullWarningDisplayed == false) {
-              pDVar12->fullWarningDisplayed = true;
+            pDVar11->sendTimeMilliseconds = iVar9;
+            if (pDVar11->fullWarningDisplayed == false) {
+              pDVar11->fullWarningDisplayed = true;
             }
           }
         }
       }
-      uVar14 = uVar14 + 1;
-      pDVar15 = (DLog *)(pDVar15->channelBuffers + 1);
-    } while (uVar14 < 0x60);
-    pDVar12 = (DLogChannelBuffer *)0x0;
+      uVar13 = uVar13 + 1;
+      pDVar14 = (DLog *)(pDVar14->channelBuffers + 1);
+    } while (uVar13 < 0x60);
+    pDVar11 = (DLogChannelBuffer *)0x0;
 LAB_14377a3cf:
     DLog_LeaveCriticalSection(DLOG_CRITSECT_MEMORY);
-    if ((pDVar12 == (DLogChannelBuffer *)0x0) &&
-       (pDVar12 = DLog_AllocateChannelBuffer(param_3->categoryName,param_6),
-       pDVar12 == (DLogChannelBuffer *)0x0)) {
-      DLog_ErrorOutOfMemory(param_4);
-      iVar10 = -1;
+    if ((pDVar11 == (DLogChannelBuffer *)0x0) &&
+       (pDVar11 = DLog_AllocateChannelBuffer(eventInfo->categoryName,channel),
+       pDVar11 == (DLogChannelBuffer *)0x0)) {
+      DLog_ErrorOutOfMemory(source);
+      bufferSize = -1;
     }
     else {
-      uVar6 = param_3->guid;
-      uVar14 = param_3->serializationFormat;
-      uVar7 = param_3->compressionType;
-      pcVar4 = param_3->categoryName;
-      (pDVar12->eventInfo).event = param_3->event;
-      (pDVar12->eventInfo).guid = uVar6;
-      (pDVar12->eventInfo).serializationFormat = uVar14;
-      (pDVar12->eventInfo).compressionType = uVar7;
-      (pDVar12->eventInfo).categoryName = pcVar4;
-      pDVar5 = param_3->channelRef;
-      (pDVar12->eventInfo).channelBuffer = param_3->channelBuffer;
-      (pDVar12->eventInfo).channelRef = pDVar5;
-      iVar11 = param_3->eventCount;
-      uVar8 = *(undefined4 *)&param_3->field_0x34;
-      pDVar12->eventCount = pDVar12->eventCount + 1;
-      iVar9 = pDVar12->sendTimeMilliseconds;
-      (pDVar12->eventInfo).eventCount = iVar11;
-      *(undefined4 *)&(pDVar12->eventInfo).field_0x34 = uVar8;
+      uVar6 = eventInfo->guid;
+      uVar13 = eventInfo->serializationFormat;
+      uVar7 = eventInfo->compressionType;
+      pcVar4 = eventInfo->categoryName;
+      (pDVar11->eventInfo).event = eventInfo->event;
+      (pDVar11->eventInfo).guid = uVar6;
+      (pDVar11->eventInfo).serializationFormat = uVar13;
+      (pDVar11->eventInfo).compressionType = uVar7;
+      (pDVar11->eventInfo).categoryName = pcVar4;
+      pDVar5 = eventInfo->channelRef;
+      (pDVar11->eventInfo).channelBuffer = eventInfo->channelBuffer;
+      (pDVar11->eventInfo).channelRef = pDVar5;
+      iVar10 = eventInfo->eventCount;
+      uVar8 = *(undefined4 *)&eventInfo->field_0x34;
+      pDVar11->eventCount = pDVar11->eventCount + 1;
+      iVar9 = pDVar11->sendTimeMilliseconds;
+      (pDVar11->eventInfo).eventCount = iVar10;
+      *(undefined4 *)&(pDVar11->eventInfo).field_0x34 = uVar8;
       if (iVar9 == 0) {
-        iVar9 = DLog_GetChannelBufferTimeMilliseconds(param_6->name,param_6->bufferTimeMilliseconds)
+        iVar9 = DLog_GetChannelBufferTimeMilliseconds(channel->name,channel->bufferTimeMilliseconds)
         ;
-        iVar11 = DLog_Milliseconds();
-        pDVar12->sendTimeMilliseconds = iVar11 + iVar9;
+        iVar10 = DLog_Milliseconds();
+        pDVar11->sendTimeMilliseconds = iVar10 + iVar9;
       }
-      memcpy((pDVar12->context).buffer + (pDVar12->context).position,_Src,(longlong)iVar10);
-      (pDVar12->context).position = (pDVar12->context).position + iVar10;
+      memcpy((pDVar11->context).buffer + (pDVar11->context).position,buffer,(longlong)bufferSize);
+      (pDVar11->context).position = (pDVar11->context).position + bufferSize;
     }
   }
   else {
-    iVar9 = DLog_GetContextRemainingSize(param_5);
-    if (iVar9 < iVar10) {
-      DLog_ErrorContextOutOfMemory(param_5,iVar10);
-      iVar10 = -1;
+    iVar9 = DLog_GetContextRemainingSize(dest);
+    if (iVar9 < bufferSize) {
+      DLog_ErrorContextOutOfMemory(dest,bufferSize);
+      bufferSize = -1;
     }
     else {
-      memcpy(param_5->buffer + param_5->position,_Src,(longlong)iVar10);
-      param_5->position = param_5->position + iVar10;
+      memcpy(dest->buffer + dest->position,buffer,(longlong)bufferSize);
+      dest->position = dest->position + bufferSize;
     }
   }
-  return iVar10;
+  return bufferSize;
 }
 
 
@@ -437,42 +438,42 @@ LAB_14377a3cf:
 // global s_dlog 1564c8ac0 HighGlobal bool (1)
 // global s_dbg_lastSendCall register:00000000 HighGlobal int (4)
 
-void __cdecl DLog_SendThread(void *param_1)
+void __cdecl DLog_SendThread(void *__formal)
 
 {
-  DLogChannelBuffer *pDVar1;
-  DLogEndpoint *pDVar2;
-  _func___cdecl_bool_ulong64_void_ptr_int_DLogEventInfo_ptr *p_Var3;
-  undefined8 uVar4;
-  DLogType *pDVar5;
-  int *piVar6;
-  uchar *puVar7;
-  DLogEvent *pDVar8;
+  DLogChannelBuffer *channelBuffer;
+  DLogEndpoint *pDVar1;
+  _func___cdecl_bool_ulong64_void_ptr_int_DLogEventInfo_ptr *p_Var2;
+  undefined8 uVar3;
+  DLogType *pDVar4;
+  int *piVar5;
+  uchar *puVar6;
+  DLogEvent *pDVar7;
+  DLogColumn *pDVar8;
   DLogColumn *pDVar9;
-  DLogColumn *pDVar10;
+  undefined8 uVar10;
   undefined8 uVar11;
   undefined8 uVar12;
   undefined8 uVar13;
-  undefined8 uVar14;
+  undefined4 uVar14;
   undefined4 uVar15;
-  undefined4 uVar16;
-  undefined3 uVar17;
-  DLogError DVar18;
+  undefined3 uVar16;
+  DLogError DVar17;
+  char cVar18;
   char cVar19;
   char cVar20;
   char cVar21;
-  char cVar22;
+  DLogContext *pDVar22;
   DLogContext *pDVar23;
-  DLogContext *pDVar24;
-  bool bVar25;
-  int iVar26;
+  bool bVar24;
+  int iVar25;
+  ulong64 uVar26;
   ulong64 uVar27;
-  ulong64 uVar28;
+  DLogContext *pDVar28;
   DLogContext *pDVar29;
-  DLogContext *pDVar30;
-  longlong lVar31;
-  uint uVar32;
-  DLog *pDVar33;
+  longlong lVar30;
+  uint uVar31;
+  DLog *pDVar32;
   undefined1 auStackY_2d8 [32];
   DLogContext local_298;
   char local_138 [256];
@@ -483,141 +484,144 @@ void __cdecl DLog_SendThread(void *param_1)
     do {
       do {
         Sleep(100);
-        bVar25 = DLog_IsActive();
-      } while (!bVar25);
+        bVar24 = DLog_IsActive();
+      } while (!bVar24);
     } while (s_dlog.processingSend != false);
     s_dlog.processingSend = true;
     DLog_EnterCriticalSection(DLOG_CRITSECT_RECORD);
     DLog_EnterCriticalSection(DLOG_CRITSECT_MEMORY);
-    uVar32 = 0;
-    pDVar33 = &s_dlog;
+    uVar31 = 0;
+    pDVar32 = &s_dlog;
     do {
-      pDVar1 = pDVar33->channelBuffers[0];
-      if ((pDVar1 != (DLogChannelBuffer *)0x0) && (pDVar1->inUse == false)) {
-        iVar26 = DLog_GetContextSize(&pDVar1->context);
-        if (iVar26 == 0) goto LAB_14377a076;
-        if (((pDVar1->sendTimeMilliseconds < 1) ||
-            (iVar26 = DLog_Milliseconds(), pDVar1->sendTimeMilliseconds <= iVar26)) &&
-           (bVar25 = DLog_IsChannelReady(pDVar1->channel), bVar25)) {
-          pDVar2 = pDVar1->channel->endpoint;
-          if (pDVar2 != (DLogEndpoint *)0x0) {
-            if (0 < pDVar1->channel->postSerializerCount) {
-              DLog_CreateContext(&local_298,(pDVar1->context).userId,(pDVar1->context).buffer,
-                                 (pDVar1->context).bufferSize);
+      channelBuffer = pDVar32->channelBuffers[0];
+      if ((channelBuffer != (DLogChannelBuffer *)0x0) && (channelBuffer->inUse == false)) {
+        iVar25 = DLog_GetContextSize(&channelBuffer->context);
+        if (iVar25 == 0) goto LAB_14377a076;
+        if (((channelBuffer->sendTimeMilliseconds < 1) ||
+            (iVar25 = DLog_Milliseconds(), channelBuffer->sendTimeMilliseconds <= iVar25)) &&
+           (bVar24 = DLog_IsChannelReady(channelBuffer->channel), bVar24)) {
+          pDVar1 = channelBuffer->channel->endpoint;
+          if (pDVar1 != (DLogEndpoint *)0x0) {
+            if (0 < channelBuffer->channel->postSerializerCount) {
+              DLog_CreateContext(&local_298,(channelBuffer->context).userId,
+                                 (channelBuffer->context).buffer,(channelBuffer->context).bufferSize
+                                );
+              uVar26 = DLog_Microseconds();
+              (channelBuffer->eventInfo).eventCount = channelBuffer->eventCount;
+              DLog_Serialize(channelBuffer->channel->postSerializers,
+                             channelBuffer->channel->postSerializerCount,&channelBuffer->eventInfo,
+                             &channelBuffer->context,&local_298,(DLogChannel *)0x0);
               uVar27 = DLog_Microseconds();
-              (pDVar1->eventInfo).eventCount = pDVar1->eventCount;
-              DLog_Serialize(pDVar1->channel->postSerializers,pDVar1->channel->postSerializerCount,
-                             &pDVar1->eventInfo,&pDVar1->context,&local_298,(DLogChannel *)0x0);
-              uVar28 = DLog_Microseconds();
-              lVar31 = 2;
-              pDVar23 = &local_298;
-              pDVar24 = &pDVar1->context;
+              lVar30 = 2;
+              pDVar22 = &local_298;
+              pDVar23 = &channelBuffer->context;
               do {
-                pDVar30 = pDVar24;
                 pDVar29 = pDVar23;
-                pDVar24 = (DLogContext *)(pDVar30->rowArrayName + 0x38);
-                uVar15 = *(undefined4 *)&pDVar29->field_0x4;
-                puVar7 = pDVar29->buffer;
-                iVar26 = pDVar29->bufferSize;
-                uVar16 = *(undefined4 *)&pDVar29->field_0x14;
-                pDVar8 = pDVar29->event;
-                uVar13 = *(undefined8 *)(pDVar29->rowArrayName + 0x28);
-                uVar14 = *(undefined8 *)(pDVar29->rowArrayName + 0x30);
+                pDVar28 = pDVar22;
                 pDVar23 = (DLogContext *)(pDVar29->rowArrayName + 0x38);
-                pDVar30->position = pDVar29->position;
-                *(undefined4 *)&pDVar30->field_0x4 = uVar15;
-                pDVar30->buffer = puVar7;
-                pDVar30->bufferSize = iVar26;
-                *(undefined4 *)&pDVar30->field_0x14 = uVar16;
-                pDVar30->event = pDVar8;
-                pDVar9 = pDVar29->column;
-                pDVar10 = pDVar29->arrayColumn;
-                bVar25 = pDVar29->autoEndEvent;
-                uVar17 = *(undefined3 *)&pDVar29->field_0x39;
-                DVar18 = pDVar29->error;
-                pDVar30->row = pDVar29->row;
-                pDVar30->column = pDVar9;
-                pDVar30->arrayColumn = pDVar10;
-                pDVar30->autoEndEvent = bVar25;
-                *(undefined3 *)&pDVar30->field_0x39 = uVar17;
-                pDVar30->error = DVar18;
-                uVar4 = *(undefined8 *)pDVar29->rowArrayName;
-                uVar11 = *(undefined8 *)(pDVar29->rowArrayName + 8);
-                uVar12 = *(undefined8 *)(pDVar29->rowArrayName + 0x10);
-                pDVar30->userId = pDVar29->userId;
-                *(undefined8 *)pDVar30->rowArrayName = uVar4;
-                *(undefined8 *)(pDVar30->rowArrayName + 8) = uVar11;
-                *(undefined8 *)(pDVar30->rowArrayName + 0x10) = uVar12;
-                uVar4 = *(undefined8 *)(pDVar29->rowArrayName + 0x20);
-                *(undefined8 *)(pDVar30->rowArrayName + 0x18) =
-                     *(undefined8 *)(pDVar29->rowArrayName + 0x18);
-                *(undefined8 *)(pDVar30->rowArrayName + 0x20) = uVar4;
-                *(undefined8 *)(pDVar30->rowArrayName + 0x28) = uVar13;
-                *(undefined8 *)(pDVar30->rowArrayName + 0x30) = uVar14;
-                lVar31 = lVar31 + -1;
-              } while (lVar31 != 0);
-              uVar15 = *(undefined4 *)&pDVar23->field_0x4;
-              iVar26 = pDVar29->rowArrayIndex;
-              cVar19 = pDVar29->arrayName[0];
-              cVar20 = pDVar29->arrayName[1];
-              cVar21 = pDVar29->arrayName[2];
-              cVar22 = pDVar29->arrayName[3];
-              uVar4 = *(undefined8 *)(pDVar29->arrayName + 4);
-              uVar11 = *(undefined8 *)(pDVar29->arrayName + 0xc);
-              pDVar24->position = pDVar23->position;
-              *(undefined4 *)&pDVar24->field_0x4 = uVar15;
-              pDVar30->rowArrayIndex = iVar26;
-              pDVar30->arrayName[0] = cVar19;
-              pDVar30->arrayName[1] = cVar20;
-              pDVar30->arrayName[2] = cVar21;
-              pDVar30->arrayName[3] = cVar22;
-              *(undefined8 *)(pDVar30->arrayName + 4) = uVar4;
-              *(undefined8 *)(pDVar30->arrayName + 0xc) = uVar11;
-              uVar4 = *(undefined8 *)(pDVar29->arrayName + 0x1c);
-              uVar11 = *(undefined8 *)(pDVar29->arrayName + 0x24);
-              uVar12 = *(undefined8 *)(pDVar29->arrayName + 0x2c);
-              *(undefined8 *)(pDVar30->arrayName + 0x14) =
-                   *(undefined8 *)(pDVar29->arrayName + 0x14);
-              *(undefined8 *)(pDVar30->arrayName + 0x1c) = uVar4;
-              *(undefined8 *)(pDVar30->arrayName + 0x24) = uVar11;
-              *(undefined8 *)(pDVar30->arrayName + 0x2c) = uVar12;
-              uVar4 = *(undefined8 *)(pDVar29->arrayName + 0x3c);
-              pDVar5 = pDVar29->arrayType;
-              piVar6 = pDVar29->arraySize;
-              *(undefined8 *)(pDVar30->arrayName + 0x34) =
-                   *(undefined8 *)(pDVar29->arrayName + 0x34);
-              *(undefined8 *)(pDVar30->arrayName + 0x3c) = uVar4;
-              pDVar30->arrayType = pDVar5;
-              pDVar30->arraySize = piVar6;
+                uVar14 = *(undefined4 *)&pDVar28->field_0x4;
+                puVar6 = pDVar28->buffer;
+                iVar25 = pDVar28->bufferSize;
+                uVar15 = *(undefined4 *)&pDVar28->field_0x14;
+                pDVar7 = pDVar28->event;
+                uVar12 = *(undefined8 *)(pDVar28->rowArrayName + 0x28);
+                uVar13 = *(undefined8 *)(pDVar28->rowArrayName + 0x30);
+                pDVar22 = (DLogContext *)(pDVar28->rowArrayName + 0x38);
+                pDVar29->position = pDVar28->position;
+                *(undefined4 *)&pDVar29->field_0x4 = uVar14;
+                pDVar29->buffer = puVar6;
+                pDVar29->bufferSize = iVar25;
+                *(undefined4 *)&pDVar29->field_0x14 = uVar15;
+                pDVar29->event = pDVar7;
+                pDVar8 = pDVar28->column;
+                pDVar9 = pDVar28->arrayColumn;
+                bVar24 = pDVar28->autoEndEvent;
+                uVar16 = *(undefined3 *)&pDVar28->field_0x39;
+                DVar17 = pDVar28->error;
+                pDVar29->row = pDVar28->row;
+                pDVar29->column = pDVar8;
+                pDVar29->arrayColumn = pDVar9;
+                pDVar29->autoEndEvent = bVar24;
+                *(undefined3 *)&pDVar29->field_0x39 = uVar16;
+                pDVar29->error = DVar17;
+                uVar3 = *(undefined8 *)pDVar28->rowArrayName;
+                uVar10 = *(undefined8 *)(pDVar28->rowArrayName + 8);
+                uVar11 = *(undefined8 *)(pDVar28->rowArrayName + 0x10);
+                pDVar29->userId = pDVar28->userId;
+                *(undefined8 *)pDVar29->rowArrayName = uVar3;
+                *(undefined8 *)(pDVar29->rowArrayName + 8) = uVar10;
+                *(undefined8 *)(pDVar29->rowArrayName + 0x10) = uVar11;
+                uVar3 = *(undefined8 *)(pDVar28->rowArrayName + 0x20);
+                *(undefined8 *)(pDVar29->rowArrayName + 0x18) =
+                     *(undefined8 *)(pDVar28->rowArrayName + 0x18);
+                *(undefined8 *)(pDVar29->rowArrayName + 0x20) = uVar3;
+                *(undefined8 *)(pDVar29->rowArrayName + 0x28) = uVar12;
+                *(undefined8 *)(pDVar29->rowArrayName + 0x30) = uVar13;
+                lVar30 = lVar30 + -1;
+              } while (lVar30 != 0);
+              uVar14 = *(undefined4 *)&pDVar22->field_0x4;
+              iVar25 = pDVar28->rowArrayIndex;
+              cVar18 = pDVar28->arrayName[0];
+              cVar19 = pDVar28->arrayName[1];
+              cVar20 = pDVar28->arrayName[2];
+              cVar21 = pDVar28->arrayName[3];
+              uVar3 = *(undefined8 *)(pDVar28->arrayName + 4);
+              uVar10 = *(undefined8 *)(pDVar28->arrayName + 0xc);
+              pDVar23->position = pDVar22->position;
+              *(undefined4 *)&pDVar23->field_0x4 = uVar14;
+              pDVar29->rowArrayIndex = iVar25;
+              pDVar29->arrayName[0] = cVar18;
+              pDVar29->arrayName[1] = cVar19;
+              pDVar29->arrayName[2] = cVar20;
+              pDVar29->arrayName[3] = cVar21;
+              *(undefined8 *)(pDVar29->arrayName + 4) = uVar3;
+              *(undefined8 *)(pDVar29->arrayName + 0xc) = uVar10;
+              uVar3 = *(undefined8 *)(pDVar28->arrayName + 0x1c);
+              uVar10 = *(undefined8 *)(pDVar28->arrayName + 0x24);
+              uVar11 = *(undefined8 *)(pDVar28->arrayName + 0x2c);
+              *(undefined8 *)(pDVar29->arrayName + 0x14) =
+                   *(undefined8 *)(pDVar28->arrayName + 0x14);
+              *(undefined8 *)(pDVar29->arrayName + 0x1c) = uVar3;
+              *(undefined8 *)(pDVar29->arrayName + 0x24) = uVar10;
+              *(undefined8 *)(pDVar29->arrayName + 0x2c) = uVar11;
+              uVar3 = *(undefined8 *)(pDVar28->arrayName + 0x3c);
+              pDVar4 = pDVar28->arrayType;
+              piVar5 = pDVar28->arraySize;
+              *(undefined8 *)(pDVar29->arrayName + 0x34) =
+                   *(undefined8 *)(pDVar28->arrayName + 0x34);
+              *(undefined8 *)(pDVar29->arrayName + 0x3c) = uVar3;
+              pDVar29->arrayType = pDVar4;
+              pDVar29->arraySize = piVar5;
               DLog_sprintf<256>(&local_138,"post-serialize: %s -> %s");
-              iVar26 = DLog_GetContextSize(&pDVar1->context);
-              DLog_AddMetric(local_138,(longlong)pDVar1->eventCount,(longlong)iVar26,uVar28 - uVar27
-                            );
+              iVar25 = DLog_GetContextSize(&channelBuffer->context);
+              DLog_AddMetric(local_138,(longlong)channelBuffer->eventCount,(longlong)iVar25,
+                             uVar27 - uVar26);
             }
-            iVar26 = DLog_GetContextSize(&pDVar1->context);
-            if (iVar26 != 0) {
-              pDVar1->inUse = true;
-              (pDVar1->eventInfo).channelBuffer = pDVar1;
+            iVar25 = DLog_GetContextSize(&channelBuffer->context);
+            if (iVar25 != 0) {
+              channelBuffer->inUse = true;
+              (channelBuffer->eventInfo).channelBuffer = channelBuffer;
+              uVar26 = DLog_Microseconds();
+              p_Var2 = pDVar1->endpoint;
+              iVar25 = DLog_GetContextSize(&channelBuffer->context);
+              bVar24 = (*p_Var2)(0,(channelBuffer->context).buffer,iVar25,&channelBuffer->eventInfo)
+              ;
               uVar27 = DLog_Microseconds();
-              p_Var3 = pDVar2->endpoint;
-              iVar26 = DLog_GetContextSize(&pDVar1->context);
-              bVar25 = (*p_Var3)(0,(pDVar1->context).buffer,iVar26,&pDVar1->eventInfo);
-              uVar28 = DLog_Microseconds();
               DLog_sprintf<256>(&local_138,"endpoint: %s -> %s");
-              iVar26 = DLog_GetContextSize(&pDVar1->context);
-              DLog_AddMetric(local_138,(longlong)pDVar1->eventCount,(longlong)iVar26,uVar28 - uVar27
-                            );
-              if (!bVar25) goto LAB_14377a07e;
+              iVar25 = DLog_GetContextSize(&channelBuffer->context);
+              DLog_AddMetric(local_138,(longlong)channelBuffer->eventCount,(longlong)iVar25,
+                             uVar27 - uVar26);
+              if (!bVar24) goto LAB_14377a07e;
             }
 LAB_14377a076:
-            DLog_FreeChannelBuffer(pDVar1);
+            DLog_FreeChannelBuffer(channelBuffer);
           }
         }
       }
 LAB_14377a07e:
-      uVar32 = uVar32 + 1;
-      pDVar33 = (DLog *)(pDVar33->channelBuffers + 1);
-    } while (uVar32 < 0x60);
+      uVar31 = uVar31 + 1;
+      pDVar32 = (DLog *)(pDVar32->channelBuffers + 1);
+    } while (uVar31 < 0x60);
     s_dbg_lastSendCall = DLog_Milliseconds();
     DLog_LeaveCriticalSection(DLOG_CRITSECT_MEMORY);
     DLog_LeaveCriticalSection(DLOG_CRITSECT_RECORD);
@@ -629,7 +633,7 @@ LAB_14377a07e:
 // 14377A610  DLog_UpdateSession  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.cpp:414)
 // global s_dlog 1564c8bc8 HighGlobal ulong64 (8)
 
-bool __cdecl DLog_UpdateSession(ulong64 param_1,int param_2)
+bool __cdecl DLog_UpdateSession(ulong64 userId,int timeout)
 
 {
   uint uVar1;
@@ -645,7 +649,7 @@ bool __cdecl DLog_UpdateSession(ulong64 param_1,int param_2)
   pDVar5 = pDVar3;
   do {
     iVar4 = (int)pDVar5;
-    if (puVar2[-2] == param_1) {
+    if (puVar2[-2] == userId) {
       pDVar3 = s_dlog.sessions + iVar4;
       break;
     }
@@ -660,9 +664,9 @@ bool __cdecl DLog_UpdateSession(ulong64 param_1,int param_2)
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog.cpp",
               "DLog_UpdateSession",0x1b1);
   if ((pDVar3 != (DLogSession *)0x0) &&
-     ((pDVar3->lastUpdateFrame = s_dlog.frameIndex, pDVar3->userId != param_1 ||
-      ((0 < param_2 && (uVar1 = DLog_GetUTC(), param_2 < (int)(pDVar3->timestamp - uVar1))))))) {
-    pDVar3->userId = param_1;
+     ((pDVar3->lastUpdateFrame = s_dlog.frameIndex, pDVar3->userId != userId ||
+      ((0 < timeout && (uVar1 = DLog_GetUTC(), timeout < (int)(pDVar3->timestamp - uVar1))))))) {
+    pDVar3->userId = userId;
     uVar1 = DLog_GetUTC();
     pDVar3->timestamp = uVar1;
     DLog_GetTrulyRandom(&pDVar3->sessionId,8);
@@ -675,7 +679,7 @@ bool __cdecl DLog_UpdateSession(ulong64 param_1,int param_2)
 
 // 143778A60  DLog_GetSessionId  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.cpp:456)
 
-ulong64 __cdecl DLog_GetSessionId(ulong64 param_1)
+ulong64 __cdecl DLog_GetSessionId(ulong64 userId)
 
 {
   ulong64 *puVar1;
@@ -684,7 +688,7 @@ ulong64 __cdecl DLog_GetSessionId(ulong64 param_1)
   uVar2 = 0;
   puVar1 = &s_dlog.sessions[0].userId;
   do {
-    if (*puVar1 == param_1) {
+    if (*puVar1 == userId) {
       return s_dlog.sessions[(int)uVar2].sessionId;
     }
     uVar2 = uVar2 + 1;
@@ -697,10 +701,10 @@ ulong64 __cdecl DLog_GetSessionId(ulong64 param_1)
 // 14377A5C0  DLog_SetHooks  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.cpp:471)
 // global s_dlogHooks unique:10000011 HighGlobal DLogHooks * (8)
 
-void __cdecl DLog_SetHooks(DLogHooks *param_1)
+void __cdecl DLog_SetHooks(DLogHooks *hooks)
 
 {
-  s_dlogHooks = param_1;
+  s_dlogHooks = hooks;
   Json_SetAssertHandler(DLog_AssertMsg);
   return;
 }
@@ -774,11 +778,11 @@ void __cdecl DLog_OnResume(void)
 // 14377A570  DLog_SetGluttonInfo  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.cpp:561)
 // global s_haveGluttonInfo 1564c8bd9 HighGlobal bool (1)
 
-void __cdecl DLog_SetGluttonInfo(DLogGluttonInfo *param_1)
+void __cdecl DLog_SetGluttonInfo(DLogGluttonInfo *info)
 
 {
-  if (param_1 != (DLogGluttonInfo *)0x0) {
-    memcpy(&s_gluttonInfo,param_1,0x11e8);
+  if (info != (DLogGluttonInfo *)0x0) {
+    memcpy(&s_gluttonInfo,info,0x11e8);
     s_haveGluttonInfo = true;
     return;
   }
@@ -817,7 +821,7 @@ DLogSchema * __cdecl DLog_GetSchema(void)
 
 // 143778980  DLog_GetSchemaVar  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.cpp:592)
 
-char * __cdecl DLog_GetSchemaVar(DLogSchema *param_1,char *param_2)
+char * __cdecl DLog_GetSchemaVar(DLogSchema *schema,char *name)
 
 {
   char cVar1;
@@ -828,14 +832,14 @@ char * __cdecl DLog_GetSchemaVar(DLogSchema *param_1,char *param_2)
   DLogVar *pDVar6;
   ulonglong uVar7;
   
-  if (param_1 != (DLogSchema *)0x0) {
+  if (schema != (DLogSchema *)0x0) {
     uVar5 = 0;
-    if (0 < param_1->varCount) {
-      pDVar6 = param_1->vars;
+    if (0 < schema->varCount) {
+      pDVar6 = schema->vars;
       uVar7 = uVar5;
       do {
         pcVar3 = pDVar6->name;
-        lVar4 = (longlong)param_2 - (longlong)pcVar3;
+        lVar4 = (longlong)name - (longlong)pcVar3;
         do {
           cVar1 = *pcVar3;
           cVar2 = pcVar3[lVar4];
@@ -843,12 +847,12 @@ char * __cdecl DLog_GetSchemaVar(DLogSchema *param_1,char *param_2)
           pcVar3 = pcVar3 + 1;
         } while (cVar2 != '\0');
         if (cVar1 == cVar2) {
-          return param_1->vars[(int)uVar7].value;
+          return schema->vars[(int)uVar7].value;
         }
         uVar7 = (ulonglong)((int)uVar7 + 1);
         uVar5 = uVar5 + 1;
         pDVar6 = pDVar6 + 1;
-      } while ((longlong)uVar5 < (longlong)param_1->varCount);
+      } while ((longlong)uVar5 < (longlong)schema->varCount);
     }
   }
   return (char *)0x0;
@@ -858,10 +862,10 @@ char * __cdecl DLog_GetSchemaVar(DLogSchema *param_1,char *param_2)
 // 143778900  DLog_GetEndpoints  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.cpp:608)
 // global s_dlogRegistry 1564c8f70 HighGlobal int (4)
 
-int __cdecl DLog_GetEndpoints(DLogEndpoint **param_1)
+int __cdecl DLog_GetEndpoints(DLogEndpoint **endpoints)
 
 {
-  *param_1 = s_dlogRegistry.endpoints;
+  *endpoints = s_dlogRegistry.endpoints;
   return s_dlogRegistry.endpointCount;
 }
 
@@ -869,10 +873,10 @@ int __cdecl DLog_GetEndpoints(DLogEndpoint **param_1)
 // 1437788E0  DLog_GetAutoFills  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.cpp:615)
 // global s_dlogRegistry 1564c8c60 HighGlobal int (4)
 
-int __cdecl DLog_GetAutoFills(DLogAutoFill **param_1)
+int __cdecl DLog_GetAutoFills(DLogAutoFill **autoFills)
 
 {
-  *param_1 = s_dlogRegistry.autoFills;
+  *autoFills = s_dlogRegistry.autoFills;
   return s_dlogRegistry.autoFillCount;
 }
 
@@ -880,10 +884,10 @@ int __cdecl DLog_GetAutoFills(DLogAutoFill **param_1)
 // 143778A40  DLog_GetSerializers  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.cpp:622)
 // global s_dlogRegistry 1564c8de8 HighGlobal int (4)
 
-int __cdecl DLog_GetSerializers(DLogSerializer **param_1)
+int __cdecl DLog_GetSerializers(DLogSerializer **serializers)
 
 {
-  *param_1 = s_dlogRegistry.serializers;
+  *serializers = s_dlogRegistry.serializers;
   return s_dlogRegistry.serializerCount;
 }
 
@@ -892,7 +896,7 @@ int __cdecl DLog_GetSerializers(DLogSerializer **param_1)
 // global s_dlogRegistry 1564c8c60 HighGlobal int (4)
 
 void __cdecl
-DLog_RegisterAutoFill(char *param_1,_func___cdecl_void_DLogContext_ptr_DLogEvent_ptr *param_2)
+DLog_RegisterAutoFill(char *name,_func___cdecl_void_DLogContext_ptr_DLogEvent_ptr *autoFill)
 
 {
   char cVar1;
@@ -902,14 +906,14 @@ DLog_RegisterAutoFill(char *param_1,_func___cdecl_void_DLogContext_ptr_DLogEvent
   int iVar5;
   DLogRegistry *pDVar6;
   
-  if ((param_1 != (char *)0x0) &&
-     (param_2 != (_func___cdecl_void_DLogContext_ptr_DLogEvent_ptr *)0x0)) {
+  if ((name != (char *)0x0) && (autoFill != (_func___cdecl_void_DLogContext_ptr_DLogEvent_ptr *)0x0)
+     ) {
     iVar5 = 0;
     if (0 < s_dlogRegistry.autoFillCount) {
       pDVar6 = &s_dlogRegistry;
       do {
         pcVar3 = pDVar6->autoFills[0].name;
-        lVar4 = (longlong)param_1 - (longlong)pcVar3;
+        lVar4 = (longlong)name - (longlong)pcVar3;
         do {
           cVar1 = *pcVar3;
           cVar2 = pcVar3[lVar4];
@@ -917,7 +921,7 @@ DLog_RegisterAutoFill(char *param_1,_func___cdecl_void_DLogContext_ptr_DLogEvent
           pcVar3 = pcVar3 + 1;
         } while (cVar2 != '\0');
         if (cVar1 == cVar2) {
-          s_dlogRegistry.autoFills[iVar5].autoFill = param_2;
+          s_dlogRegistry.autoFills[iVar5].autoFill = autoFill;
           return;
         }
         iVar5 = iVar5 + 1;
@@ -929,8 +933,8 @@ DLog_RegisterAutoFill(char *param_1,_func___cdecl_void_DLogContext_ptr_DLogEvent
                 "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog.cpp",
                 "DLog_RegisterAutoFill",0x284);
     if ((ulonglong)(longlong)s_dlogRegistry.autoFillCount < 8) {
-      s_dlogRegistry.autoFills[s_dlogRegistry.autoFillCount].name = param_1;
-      s_dlogRegistry.autoFills[s_dlogRegistry.autoFillCount].autoFill = param_2;
+      s_dlogRegistry.autoFills[s_dlogRegistry.autoFillCount].name = name;
+      s_dlogRegistry.autoFills[s_dlogRegistry.autoFillCount].autoFill = autoFill;
       s_dlogRegistry.autoFillCount = s_dlogRegistry.autoFillCount + 1;
     }
   }
@@ -943,9 +947,9 @@ DLog_RegisterAutoFill(char *param_1,_func___cdecl_void_DLogContext_ptr_DLogEvent
 
 void __cdecl
 DLog_RegisterSerializer
-          (char *param_1,
-          _func___cdecl_int_DLogReadContext_ptr_DLogEventInfo_ptr_void_ptr_int *param_2,bool param_3
-          )
+          (char *name,
+          _func___cdecl_int_DLogReadContext_ptr_DLogEventInfo_ptr_void_ptr_int *serializer,
+          bool requireSchema)
 
 {
   char cVar1;
@@ -955,14 +959,14 @@ DLog_RegisterSerializer
   int iVar5;
   char **ppcVar6;
   
-  if ((param_1 != (char *)0x0) &&
-     (param_2 != (_func___cdecl_int_DLogReadContext_ptr_DLogEventInfo_ptr_void_ptr_int *)0x0)) {
+  if ((name != (char *)0x0) &&
+     (serializer != (_func___cdecl_int_DLogReadContext_ptr_DLogEventInfo_ptr_void_ptr_int *)0x0)) {
     iVar5 = 0;
     if (0 < s_dlogRegistry.serializerCount) {
       ppcVar6 = &s_dlogRegistry.serializers[0].name;
       do {
         pcVar3 = *ppcVar6;
-        lVar4 = (longlong)param_1 - (longlong)pcVar3;
+        lVar4 = (longlong)name - (longlong)pcVar3;
         do {
           cVar1 = *pcVar3;
           cVar2 = pcVar3[lVar4];
@@ -970,7 +974,7 @@ DLog_RegisterSerializer
           pcVar3 = pcVar3 + 1;
         } while (cVar2 != '\0');
         if (cVar1 == cVar2) {
-          s_dlogRegistry.serializers[iVar5].serialize = param_2;
+          s_dlogRegistry.serializers[iVar5].serialize = serializer;
           return;
         }
         iVar5 = iVar5 + 1;
@@ -982,9 +986,9 @@ DLog_RegisterSerializer
                 "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog.cpp",
                 "DLog_RegisterSerializer",0x29e);
     if ((ulonglong)(longlong)s_dlogRegistry.serializerCount < 0x10) {
-      s_dlogRegistry.serializers[s_dlogRegistry.serializerCount].name = param_1;
-      s_dlogRegistry.serializers[s_dlogRegistry.serializerCount].serialize = param_2;
-      *(bool *)((longlong)s_dlogRegistry.serializerCount * 0x18 + 0x1564c8c68) = param_3;
+      s_dlogRegistry.serializers[s_dlogRegistry.serializerCount].name = name;
+      s_dlogRegistry.serializers[s_dlogRegistry.serializerCount].serialize = serializer;
+      *(bool *)((longlong)s_dlogRegistry.serializerCount * 0x18 + 0x1564c8c68) = requireSchema;
       s_dlogRegistry.serializerCount = s_dlogRegistry.serializerCount + 1;
     }
   }
@@ -997,8 +1001,8 @@ DLog_RegisterSerializer
 
 void __cdecl
 DLog_RegisterEndpoint
-          (char *param_1,_func___cdecl_bool_ulong64_void_ptr_int_DLogEventInfo_ptr *param_2,
-          bool param_3)
+          (char *name,_func___cdecl_bool_ulong64_void_ptr_int_DLogEventInfo_ptr *endpoint,
+          bool requireSchema)
 
 {
   char cVar1;
@@ -1008,14 +1012,14 @@ DLog_RegisterEndpoint
   int iVar5;
   char **ppcVar6;
   
-  if ((param_1 != (char *)0x0) &&
-     (param_2 != (_func___cdecl_bool_ulong64_void_ptr_int_DLogEventInfo_ptr *)0x0)) {
+  if ((name != (char *)0x0) &&
+     (endpoint != (_func___cdecl_bool_ulong64_void_ptr_int_DLogEventInfo_ptr *)0x0)) {
     iVar5 = 0;
     if (0 < s_dlogRegistry.endpointCount) {
       ppcVar6 = &s_dlogRegistry.endpoints[0].name;
       do {
         pcVar3 = *ppcVar6;
-        lVar4 = (longlong)param_1 - (longlong)pcVar3;
+        lVar4 = (longlong)name - (longlong)pcVar3;
         do {
           cVar1 = *pcVar3;
           cVar2 = pcVar3[lVar4];
@@ -1023,7 +1027,7 @@ DLog_RegisterEndpoint
           pcVar3 = pcVar3 + 1;
         } while (cVar2 != '\0');
         if (cVar1 == cVar2) {
-          s_dlogRegistry.endpoints[iVar5].endpoint = param_2;
+          s_dlogRegistry.endpoints[iVar5].endpoint = endpoint;
           return;
         }
         iVar5 = iVar5 + 1;
@@ -1035,9 +1039,9 @@ DLog_RegisterEndpoint
                 "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog.cpp",
                 "DLog_RegisterEndpoint",0x2b9);
     if ((ulonglong)(longlong)s_dlogRegistry.endpointCount < 0x10) {
-      s_dlogRegistry.endpoints[s_dlogRegistry.endpointCount].name = param_1;
-      s_dlogRegistry.endpoints[s_dlogRegistry.endpointCount].endpoint = param_2;
-      *(bool *)((longlong)s_dlogRegistry.endpointCount * 0x18 + 0x1564c8df0) = param_3;
+      s_dlogRegistry.endpoints[s_dlogRegistry.endpointCount].name = name;
+      s_dlogRegistry.endpoints[s_dlogRegistry.endpointCount].endpoint = endpoint;
+      *(bool *)((longlong)s_dlogRegistry.endpointCount * 0x18 + 0x1564c8df0) = requireSchema;
       s_dlogRegistry.endpointCount = s_dlogRegistry.endpointCount + 1;
     }
   }
@@ -1049,25 +1053,25 @@ DLog_RegisterEndpoint
 // global s_dlogHooks 1564c8bd0 HighGlobal DLogHooks * (8)
 
 bool __cdecl
-DLog_RecordBinary(ulong64 param_1,char *param_2,void *param_3,int param_4,
-                 DLogSerializationFormat param_5)
+DLog_RecordBinary(ulong64 userId,char *name,void *bytes,int byteCount,
+                 DLogSerializationFormat serializationFormat)
 
 {
   bool bVar1;
-  DLogSchema *pDVar2;
-  DLogEvent *pDVar3;
+  DLogSchema *schema;
+  DLogEvent *event;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    pDVar2 = (DLogSchema *)(**(code **)((longlong)*s_dlogHooks + 0x30))();
-    if (pDVar2 != (DLogSchema *)0x0) {
-      pDVar3 = DLog_FindEvent(pDVar2,param_2);
-      if (pDVar3 == (DLogEvent *)0x0) {
+    schema = (DLogSchema *)(**(code **)((longlong)*s_dlogHooks + 0x30))();
+    if (schema != (DLogSchema *)0x0) {
+      event = DLog_FindEvent(schema,name);
+      if (event == (DLogEvent *)0x0) {
         DLog_PrintError("Failed to record event \'%s\' not found\n");
         return false;
       }
-      bVar1 = DLog_IsEventSampled(param_1,pDVar3);
-      bVar1 = DLog_Record(param_1,param_2,param_3,param_4,param_5,bVar1);
+      bVar1 = DLog_IsEventSampled(userId,event);
+      bVar1 = DLog_Record(userId,name,bytes,byteCount,serializationFormat,bVar1);
       return bVar1;
     }
     DLog_PrintError("Failed to record event \'%s\' schema is null\n");
@@ -1081,7 +1085,7 @@ DLog_RecordBinary(ulong64 param_1,char *param_2,void *param_3,int param_4,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DLog_RecordContext(DLogContext *param_1)
+bool __cdecl DLog_RecordContext(DLogContext *context)
 
 {
   bool bVar1;
@@ -1095,9 +1099,9 @@ bool __cdecl DLog_RecordContext(DLogContext *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_238;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_FinalizeContext(param_1), bVar1)) &&
-     (param_1->error == DLOG_ERROR_NONE)) {
-    DLog_CreateReadContext(&local_98,param_1->userId,param_1->buffer,param_1->position);
+  if (((bVar1) && (bVar1 = DLog_FinalizeContext(context), bVar1)) &&
+     (context->error == DLOG_ERROR_NONE)) {
+    DLog_CreateReadContext(&local_98,context->userId,context->buffer,context->position);
     bVar2 = false;
     local_208[0] = false;
     bVar1 = DLog_GetNextEvent(&local_98,&local_1f8,local_208);
@@ -1131,8 +1135,8 @@ bool __cdecl DLog_RecordContext(DLogContext *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-DLog_Record(ulong64 param_1,char *param_2,void *param_3,int param_4,DLogSerializationFormat param_5,
-           bool param_6)
+DLog_Record(ulong64 userId,char *eventName,void *bytes,int byteCount,
+           DLogSerializationFormat serializationFormat,bool sampled)
 
 {
   uchar uVar1;
@@ -1141,15 +1145,15 @@ DLog_Record(ulong64 param_1,char *param_2,void *param_3,int param_4,DLogSerializ
   DLogSample DVar4;
   DLogEnv DVar5;
   int iVar6;
-  DLogSchema *pDVar7;
-  DLogEvent *pDVar8;
+  DLogSchema *schema;
+  DLogEvent *pDVar7;
+  ulong64 uVar8;
   ulong64 uVar9;
-  ulong64 uVar10;
+  char *pcVar10;
   char *pcVar11;
-  char *pcVar12;
-  DLogChannelRef *pDVar13;
-  ulonglong uVar14;
-  int iVar15;
+  DLogChannelRef *pDVar12;
+  ulonglong uVar13;
+  int iVar14;
   undefined1 auStackY_898 [32];
   int local_868 [2];
   DLogSerializationFormat local_860;
@@ -1162,119 +1166,120 @@ DLog_Record(ulong64 param_1,char *param_2,void *param_3,int param_4,DLogSerializ
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_898;
-  uVar14 = (ulonglong)(int)param_5;
-  local_860 = param_5;
-  local_868[0] = param_4;
-  pDVar7 = (DLogSchema *)(**(code **)((longlong)*s_dlogHooks + 0x30))();
-  if (pDVar7 == (DLogSchema *)0x0) {
+  uVar13 = (ulonglong)(int)serializationFormat;
+  local_860 = serializationFormat;
+  local_868[0] = byteCount;
+  schema = (DLogSchema *)(**(code **)((longlong)*s_dlogHooks + 0x30))();
+  if (schema == (DLogSchema *)0x0) {
     DLog_PrintError("Failed to record event \'%s\' schema is null\n");
     return false;
   }
-  pDVar8 = DLog_FindEvent(pDVar7,param_2);
-  if (pDVar8 == (DLogEvent *)0x0) {
+  pDVar7 = DLog_FindEvent(schema,eventName);
+  if (pDVar7 == (DLogEvent *)0x0) {
     DLog_PrintError("Failed to record event \'%s\' not found\n");
   }
   else {
-    bVar3 = DLog_IsEventActive(param_2,true);
+    bVar3 = DLog_IsEventActive(eventName,true);
     if (bVar3) {
       DLog_EnterCriticalSection(DLOG_CRITSECT_BLACKBOX);
       DLog_EnterCriticalSection(DLOG_CRITSECT_RECORD);
-      uVar9 = DLog_GetDebugSocket();
-      if (uVar9 != 0) {
-        if (param_5 == DLOG_SERIALIZATION_FORMAT_UNKNOWN) {
-          uVar9 = DLog_GetDebugSocket();
-          Ordinal_19(uVar9,local_868,4,0);
-          iVar15 = local_868[0];
-          uVar9 = DLog_GetDebugSocket();
-          Ordinal_19(uVar9,param_3,iVar15,0);
-          pcVar11 = "( (uint8_t *)bytes )[byteCount - 1] == DLOG_CMD_EVENT_END";
-          iVar15 = 0x326;
-          uVar1 = *(uchar *)((longlong)(local_868[0] + -1) + (longlong)param_3);
+      uVar8 = DLog_GetDebugSocket();
+      if (uVar8 != 0) {
+        if (serializationFormat == DLOG_SERIALIZATION_FORMAT_UNKNOWN) {
+          uVar8 = DLog_GetDebugSocket();
+          Ordinal_19(uVar8,local_868,4,0);
+          iVar14 = local_868[0];
+          uVar8 = DLog_GetDebugSocket();
+          Ordinal_19(uVar8,bytes,iVar14,0);
+          pcVar10 = "( (uint8_t *)bytes )[byteCount - 1] == DLOG_CMD_EVENT_END";
+          iVar14 = 0x326;
+          uVar1 = *(uchar *)((longlong)(local_868[0] + -1) + (longlong)bytes);
         }
         else {
           DLog_CreateContext(&local_818,0,local_458,0x400);
           DLog_sprintf<256>(&local_558,"%s [binary]");
           DLog_BeginEvent(&local_818,local_558);
-          DLog_String(&local_818,"format",s_serializationFormatNames[uVar14],false);
+          DLog_String(&local_818,"format",s_serializationFormatNames[uVar13],false);
           DLog_UInt64(&local_818,"byte_count",(longlong)local_868[0]);
           DLog_EndEvent(&local_818);
           DLog_Assert(local_818.error == DLOG_ERROR_NONE,"context.error == DLOG_ERROR_NONE",
                       "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog.cpp",
                       "DLog_Record",0x336);
           if (local_818.error != DLOG_ERROR_NONE) goto LAB_143778f2e;
-          uVar9 = DLog_GetDebugSocket();
-          Ordinal_19(uVar9,&local_818,4);
-          uVar9 = DLog_GetDebugSocket();
-          Ordinal_19(uVar9,local_818.buffer,local_818.position,0);
-          pcVar11 = "( (uint8_t *)context.buffer )[context.position - 1] == DLOG_CMD_EVENT_END";
-          iVar15 = 0x33b;
+          uVar8 = DLog_GetDebugSocket();
+          Ordinal_19(uVar8,&local_818,4);
+          uVar8 = DLog_GetDebugSocket();
+          Ordinal_19(uVar8,local_818.buffer,local_818.position,0);
+          pcVar10 = "( (uint8_t *)context.buffer )[context.position - 1] == DLOG_CMD_EVENT_END";
+          iVar14 = 0x33b;
           uVar1 = local_818.buffer[local_818.position + -1];
         }
-        DLog_Assert(uVar1 == '\x05',pcVar11,
+        DLog_Assert(uVar1 == '\x05',pcVar10,
                     "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog.cpp",
-                    "DLog_Record",iVar15);
+                    "DLog_Record",iVar14);
       }
 LAB_143778f2e:
-      DLog_CreateContext(&local_6b8,param_1,param_3,local_868[0]);
-      DLog_strcpy(local_6b8.eventName,0x40,param_2);
-      iVar15 = 0;
+      DLog_CreateContext(&local_6b8,userId,bytes,local_868[0]);
+      DLog_strcpy(local_6b8.eventName,0x40,eventName);
+      iVar14 = 0;
       local_6b8.position = local_6b8.bufferSize;
-      if (0 < pDVar8->channelRefCount) {
+      if (0 < pDVar7->channelRefCount) {
         local_858 = 0;
         do {
-          pDVar13 = (DLogChannelRef *)(pDVar8->channelRefs->sample + local_858 + -0x10);
-          DLog_Assert(pDVar13->channel != (DLogChannel *)0x0,"channelRef->channel",
+          pDVar12 = (DLogChannelRef *)(pDVar7->channelRefs->sample + local_858 + -0x10);
+          DLog_Assert(pDVar12->channel != (DLogChannel *)0x0,"channelRef->channel",
                       "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog.cpp",
                       "DLog_Record",0x347);
-          pDVar2 = pDVar13->channel;
+          pDVar2 = pDVar12->channel;
           DLog_Assert(pDVar2 != (DLogChannel *)0x0,"channel",
                       "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog.cpp",
                       "DLog_IsChannelPlatformActive",0x77);
           if ((pDVar2->platforms >> 2 & 1) != 0) {
             DVar5 = DLog_GetEnv();
-            pDVar2 = pDVar13->channel;
+            pDVar2 = pDVar12->channel;
             DLog_Assert(pDVar2 != (DLogChannel *)0x0,"channel",
                         "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog.cpp",
                         "DLog_IsChannelEnvActive",0x7e);
             if ((pDVar2->envs >> (DVar5 & 0x1f) & 1) != 0) {
               DVar5 = DLog_GetEnv();
               DVar4 = DLog_GetEventChannelSample
-                                (param_2,pDVar13->channel->name,DVar5,pDVar13->sample[(int)DVar5]);
-              if ((DVar4 == DLOG_SAMPLE_ALL) || ((DVar4 == DLOG_SAMPLE_GROUP && (param_6)))) {
-                pcVar11 = pDVar13->categoryName;
-                pcVar12 = pDVar8->name;
-                if ((pcVar11 != (char *)0x0) && (*pcVar11 != '\0')) {
-                  pcVar12 = pcVar11;
+                                (eventName,pDVar12->channel->name,DVar5,pDVar12->sample[(int)DVar5])
+              ;
+              if ((DVar4 == DLOG_SAMPLE_ALL) || ((DVar4 == DLOG_SAMPLE_GROUP && (sampled)))) {
+                pcVar10 = pDVar12->categoryName;
+                pcVar11 = pDVar7->name;
+                if ((pcVar10 != (char *)0x0) && (*pcVar10 != '\0')) {
+                  pcVar11 = pcVar10;
                 }
-                bVar3 = DLog_IsChannelActive(pDVar13->channel->name,true);
+                bVar3 = DLog_IsChannelActive(pDVar12->channel->name,true);
                 if ((bVar3) &&
-                   (bVar3 = DLog_IsEndpointActive(pDVar13->channel->endpoint->name,true), bVar3)) {
+                   (bVar3 = DLog_IsEndpointActive(pDVar12->channel->endpoint->name,true), bVar3)) {
                   local_850.guid = 0;
                   local_850.channelBuffer = (DLogChannelBuffer *)0x0;
                   local_850.eventCount = 0;
                   local_850._52_4_ = 0;
                   local_850.compressionType = 1;
-                  local_850.serializationFormat = (uint)uVar14;
-                  local_850.event = pDVar8;
-                  local_850.categoryName = pcVar12;
-                  local_850.channelRef = pDVar13;
-                  uVar9 = DLog_Microseconds();
-                  pDVar2 = pDVar13->channel;
+                  local_850.serializationFormat = (uint)uVar13;
+                  local_850.event = pDVar7;
+                  local_850.categoryName = pcVar11;
+                  local_850.channelRef = pDVar12;
+                  uVar8 = DLog_Microseconds();
+                  pDVar2 = pDVar12->channel;
                   iVar6 = DLog_Serialize(pDVar2->serializers,pDVar2->serializerCount,&local_850,
                                          &local_6b8,(DLogContext *)0x0,pDVar2);
-                  uVar10 = DLog_Microseconds();
+                  uVar9 = DLog_Microseconds();
                   if ((-1 < iVar6) && (bVar3 = DLog_IsMetricsActive(), bVar3)) {
                     DLog_sprintf<256>(&local_558,"serialize: %s -> %s");
-                    DLog_AddMetric(local_558,1,(longlong)iVar6,uVar10 - uVar9);
+                    DLog_AddMetric(local_558,1,(longlong)iVar6,uVar9 - uVar8);
                   }
-                  uVar14 = (ulonglong)local_860;
+                  uVar13 = (ulonglong)local_860;
                 }
               }
             }
           }
-          iVar15 = iVar15 + 1;
+          iVar14 = iVar14 + 1;
           local_858 = local_858 + 0x18;
-        } while (iVar15 < pDVar8->channelRefCount);
+        } while (iVar14 < pDVar7->channelRefCount);
       }
       DLog_LeaveCriticalSection(DLOG_CRITSECT_RECORD);
       DLog_LeaveCriticalSection(DLOG_CRITSECT_BLACKBOX);
@@ -1293,182 +1298,185 @@ LAB_143778f2e:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DLog_Send(bool param_1)
+void __cdecl DLog_Send(bool flush)
 
 {
-  DLogChannelBuffer *pDVar1;
-  DLogEndpoint *pDVar2;
-  _func___cdecl_bool_ulong64_void_ptr_int_DLogEventInfo_ptr *p_Var3;
-  undefined8 uVar4;
-  DLogType *pDVar5;
-  int *piVar6;
-  uchar *puVar7;
-  DLogEvent *pDVar8;
+  DLogChannelBuffer *channelBuffer;
+  DLogEndpoint *pDVar1;
+  _func___cdecl_bool_ulong64_void_ptr_int_DLogEventInfo_ptr *p_Var2;
+  undefined8 uVar3;
+  DLogType *pDVar4;
+  int *piVar5;
+  uchar *puVar6;
+  DLogEvent *pDVar7;
+  DLogColumn *pDVar8;
   DLogColumn *pDVar9;
-  DLogColumn *pDVar10;
+  undefined8 uVar10;
   undefined8 uVar11;
   undefined8 uVar12;
   undefined8 uVar13;
-  undefined8 uVar14;
+  undefined4 uVar14;
   undefined4 uVar15;
-  undefined4 uVar16;
-  undefined3 uVar17;
-  DLogError DVar18;
+  undefined3 uVar16;
+  DLogError DVar17;
+  char cVar18;
   char cVar19;
   char cVar20;
   char cVar21;
-  char cVar22;
+  DLogContext *pDVar22;
   DLogContext *pDVar23;
-  DLogContext *pDVar24;
-  bool bVar25;
-  int iVar26;
+  bool bVar24;
+  int iVar25;
+  ulong64 uVar26;
   ulong64 uVar27;
-  ulong64 uVar28;
+  DLogContext *pDVar28;
   DLogContext *pDVar29;
-  DLogContext *pDVar30;
-  longlong lVar31;
-  uint uVar32;
-  DLog *pDVar33;
+  longlong lVar30;
+  uint uVar31;
+  DLog *pDVar32;
   undefined1 auStackY_2d8 [32];
   DLogContext local_298;
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  bVar25 = DLog_IsActive();
-  if ((bVar25) && (s_dlog.processingSend == false)) {
+  bVar24 = DLog_IsActive();
+  if ((bVar24) && (s_dlog.processingSend == false)) {
     s_dlog.processingSend = true;
     DLog_EnterCriticalSection(DLOG_CRITSECT_RECORD);
     DLog_EnterCriticalSection(DLOG_CRITSECT_MEMORY);
-    pDVar33 = &s_dlog;
-    uVar32 = 0;
+    pDVar32 = &s_dlog;
+    uVar31 = 0;
     do {
-      pDVar1 = pDVar33->channelBuffers[0];
-      if ((pDVar1 != (DLogChannelBuffer *)0x0) && (pDVar1->inUse == false)) {
-        iVar26 = DLog_GetContextSize(&pDVar1->context);
-        if (iVar26 == 0) goto LAB_143779c60;
-        if ((((param_1) || (pDVar1->sendTimeMilliseconds < 1)) ||
-            (iVar26 = DLog_Milliseconds(), pDVar1->sendTimeMilliseconds <= iVar26)) &&
-           (bVar25 = DLog_IsChannelReady(pDVar1->channel), bVar25)) {
-          pDVar2 = pDVar1->channel->endpoint;
-          if (pDVar2 != (DLogEndpoint *)0x0) {
-            if (0 < pDVar1->channel->postSerializerCount) {
-              DLog_CreateContext(&local_298,(pDVar1->context).userId,(pDVar1->context).buffer,
-                                 (pDVar1->context).bufferSize);
+      channelBuffer = pDVar32->channelBuffers[0];
+      if ((channelBuffer != (DLogChannelBuffer *)0x0) && (channelBuffer->inUse == false)) {
+        iVar25 = DLog_GetContextSize(&channelBuffer->context);
+        if (iVar25 == 0) goto LAB_143779c60;
+        if ((((flush) || (channelBuffer->sendTimeMilliseconds < 1)) ||
+            (iVar25 = DLog_Milliseconds(), channelBuffer->sendTimeMilliseconds <= iVar25)) &&
+           (bVar24 = DLog_IsChannelReady(channelBuffer->channel), bVar24)) {
+          pDVar1 = channelBuffer->channel->endpoint;
+          if (pDVar1 != (DLogEndpoint *)0x0) {
+            if (0 < channelBuffer->channel->postSerializerCount) {
+              DLog_CreateContext(&local_298,(channelBuffer->context).userId,
+                                 (channelBuffer->context).buffer,(channelBuffer->context).bufferSize
+                                );
+              uVar26 = DLog_Microseconds();
+              (channelBuffer->eventInfo).eventCount = channelBuffer->eventCount;
+              DLog_Serialize(channelBuffer->channel->postSerializers,
+                             channelBuffer->channel->postSerializerCount,&channelBuffer->eventInfo,
+                             &channelBuffer->context,&local_298,(DLogChannel *)0x0);
               uVar27 = DLog_Microseconds();
-              (pDVar1->eventInfo).eventCount = pDVar1->eventCount;
-              DLog_Serialize(pDVar1->channel->postSerializers,pDVar1->channel->postSerializerCount,
-                             &pDVar1->eventInfo,&pDVar1->context,&local_298,(DLogChannel *)0x0);
-              uVar28 = DLog_Microseconds();
-              lVar31 = 2;
-              pDVar23 = &local_298;
-              pDVar24 = &pDVar1->context;
+              lVar30 = 2;
+              pDVar22 = &local_298;
+              pDVar23 = &channelBuffer->context;
               do {
-                pDVar30 = pDVar24;
                 pDVar29 = pDVar23;
-                pDVar24 = (DLogContext *)(pDVar30->rowArrayName + 0x38);
-                uVar15 = *(undefined4 *)&pDVar29->field_0x4;
-                puVar7 = pDVar29->buffer;
-                iVar26 = pDVar29->bufferSize;
-                uVar16 = *(undefined4 *)&pDVar29->field_0x14;
-                pDVar8 = pDVar29->event;
-                uVar13 = *(undefined8 *)(pDVar29->rowArrayName + 0x28);
-                uVar14 = *(undefined8 *)(pDVar29->rowArrayName + 0x30);
+                pDVar28 = pDVar22;
                 pDVar23 = (DLogContext *)(pDVar29->rowArrayName + 0x38);
-                pDVar30->position = pDVar29->position;
-                *(undefined4 *)&pDVar30->field_0x4 = uVar15;
-                pDVar30->buffer = puVar7;
-                pDVar30->bufferSize = iVar26;
-                *(undefined4 *)&pDVar30->field_0x14 = uVar16;
-                pDVar30->event = pDVar8;
-                pDVar9 = pDVar29->column;
-                pDVar10 = pDVar29->arrayColumn;
-                bVar25 = pDVar29->autoEndEvent;
-                uVar17 = *(undefined3 *)&pDVar29->field_0x39;
-                DVar18 = pDVar29->error;
-                pDVar30->row = pDVar29->row;
-                pDVar30->column = pDVar9;
-                pDVar30->arrayColumn = pDVar10;
-                pDVar30->autoEndEvent = bVar25;
-                *(undefined3 *)&pDVar30->field_0x39 = uVar17;
-                pDVar30->error = DVar18;
-                uVar4 = *(undefined8 *)pDVar29->rowArrayName;
-                uVar11 = *(undefined8 *)(pDVar29->rowArrayName + 8);
-                uVar12 = *(undefined8 *)(pDVar29->rowArrayName + 0x10);
-                pDVar30->userId = pDVar29->userId;
-                *(undefined8 *)pDVar30->rowArrayName = uVar4;
-                *(undefined8 *)(pDVar30->rowArrayName + 8) = uVar11;
-                *(undefined8 *)(pDVar30->rowArrayName + 0x10) = uVar12;
-                uVar4 = *(undefined8 *)(pDVar29->rowArrayName + 0x20);
-                *(undefined8 *)(pDVar30->rowArrayName + 0x18) =
-                     *(undefined8 *)(pDVar29->rowArrayName + 0x18);
-                *(undefined8 *)(pDVar30->rowArrayName + 0x20) = uVar4;
-                *(undefined8 *)(pDVar30->rowArrayName + 0x28) = uVar13;
-                *(undefined8 *)(pDVar30->rowArrayName + 0x30) = uVar14;
-                lVar31 = lVar31 + -1;
-              } while (lVar31 != 0);
-              uVar15 = *(undefined4 *)&pDVar23->field_0x4;
-              iVar26 = pDVar29->rowArrayIndex;
-              cVar19 = pDVar29->arrayName[0];
-              cVar20 = pDVar29->arrayName[1];
-              cVar21 = pDVar29->arrayName[2];
-              cVar22 = pDVar29->arrayName[3];
-              uVar4 = *(undefined8 *)(pDVar29->arrayName + 4);
-              uVar11 = *(undefined8 *)(pDVar29->arrayName + 0xc);
-              pDVar24->position = pDVar23->position;
-              *(undefined4 *)&pDVar24->field_0x4 = uVar15;
-              pDVar30->rowArrayIndex = iVar26;
-              pDVar30->arrayName[0] = cVar19;
-              pDVar30->arrayName[1] = cVar20;
-              pDVar30->arrayName[2] = cVar21;
-              pDVar30->arrayName[3] = cVar22;
-              *(undefined8 *)(pDVar30->arrayName + 4) = uVar4;
-              *(undefined8 *)(pDVar30->arrayName + 0xc) = uVar11;
-              uVar4 = *(undefined8 *)(pDVar29->arrayName + 0x1c);
-              uVar11 = *(undefined8 *)(pDVar29->arrayName + 0x24);
-              uVar12 = *(undefined8 *)(pDVar29->arrayName + 0x2c);
-              *(undefined8 *)(pDVar30->arrayName + 0x14) =
-                   *(undefined8 *)(pDVar29->arrayName + 0x14);
-              *(undefined8 *)(pDVar30->arrayName + 0x1c) = uVar4;
-              *(undefined8 *)(pDVar30->arrayName + 0x24) = uVar11;
-              *(undefined8 *)(pDVar30->arrayName + 0x2c) = uVar12;
-              uVar4 = *(undefined8 *)(pDVar29->arrayName + 0x3c);
-              pDVar5 = pDVar29->arrayType;
-              piVar6 = pDVar29->arraySize;
-              *(undefined8 *)(pDVar30->arrayName + 0x34) =
-                   *(undefined8 *)(pDVar29->arrayName + 0x34);
-              *(undefined8 *)(pDVar30->arrayName + 0x3c) = uVar4;
-              pDVar30->arrayType = pDVar5;
-              pDVar30->arraySize = piVar6;
+                uVar14 = *(undefined4 *)&pDVar28->field_0x4;
+                puVar6 = pDVar28->buffer;
+                iVar25 = pDVar28->bufferSize;
+                uVar15 = *(undefined4 *)&pDVar28->field_0x14;
+                pDVar7 = pDVar28->event;
+                uVar12 = *(undefined8 *)(pDVar28->rowArrayName + 0x28);
+                uVar13 = *(undefined8 *)(pDVar28->rowArrayName + 0x30);
+                pDVar22 = (DLogContext *)(pDVar28->rowArrayName + 0x38);
+                pDVar29->position = pDVar28->position;
+                *(undefined4 *)&pDVar29->field_0x4 = uVar14;
+                pDVar29->buffer = puVar6;
+                pDVar29->bufferSize = iVar25;
+                *(undefined4 *)&pDVar29->field_0x14 = uVar15;
+                pDVar29->event = pDVar7;
+                pDVar8 = pDVar28->column;
+                pDVar9 = pDVar28->arrayColumn;
+                bVar24 = pDVar28->autoEndEvent;
+                uVar16 = *(undefined3 *)&pDVar28->field_0x39;
+                DVar17 = pDVar28->error;
+                pDVar29->row = pDVar28->row;
+                pDVar29->column = pDVar8;
+                pDVar29->arrayColumn = pDVar9;
+                pDVar29->autoEndEvent = bVar24;
+                *(undefined3 *)&pDVar29->field_0x39 = uVar16;
+                pDVar29->error = DVar17;
+                uVar3 = *(undefined8 *)pDVar28->rowArrayName;
+                uVar10 = *(undefined8 *)(pDVar28->rowArrayName + 8);
+                uVar11 = *(undefined8 *)(pDVar28->rowArrayName + 0x10);
+                pDVar29->userId = pDVar28->userId;
+                *(undefined8 *)pDVar29->rowArrayName = uVar3;
+                *(undefined8 *)(pDVar29->rowArrayName + 8) = uVar10;
+                *(undefined8 *)(pDVar29->rowArrayName + 0x10) = uVar11;
+                uVar3 = *(undefined8 *)(pDVar28->rowArrayName + 0x20);
+                *(undefined8 *)(pDVar29->rowArrayName + 0x18) =
+                     *(undefined8 *)(pDVar28->rowArrayName + 0x18);
+                *(undefined8 *)(pDVar29->rowArrayName + 0x20) = uVar3;
+                *(undefined8 *)(pDVar29->rowArrayName + 0x28) = uVar12;
+                *(undefined8 *)(pDVar29->rowArrayName + 0x30) = uVar13;
+                lVar30 = lVar30 + -1;
+              } while (lVar30 != 0);
+              uVar14 = *(undefined4 *)&pDVar22->field_0x4;
+              iVar25 = pDVar28->rowArrayIndex;
+              cVar18 = pDVar28->arrayName[0];
+              cVar19 = pDVar28->arrayName[1];
+              cVar20 = pDVar28->arrayName[2];
+              cVar21 = pDVar28->arrayName[3];
+              uVar3 = *(undefined8 *)(pDVar28->arrayName + 4);
+              uVar10 = *(undefined8 *)(pDVar28->arrayName + 0xc);
+              pDVar23->position = pDVar22->position;
+              *(undefined4 *)&pDVar23->field_0x4 = uVar14;
+              pDVar29->rowArrayIndex = iVar25;
+              pDVar29->arrayName[0] = cVar18;
+              pDVar29->arrayName[1] = cVar19;
+              pDVar29->arrayName[2] = cVar20;
+              pDVar29->arrayName[3] = cVar21;
+              *(undefined8 *)(pDVar29->arrayName + 4) = uVar3;
+              *(undefined8 *)(pDVar29->arrayName + 0xc) = uVar10;
+              uVar3 = *(undefined8 *)(pDVar28->arrayName + 0x1c);
+              uVar10 = *(undefined8 *)(pDVar28->arrayName + 0x24);
+              uVar11 = *(undefined8 *)(pDVar28->arrayName + 0x2c);
+              *(undefined8 *)(pDVar29->arrayName + 0x14) =
+                   *(undefined8 *)(pDVar28->arrayName + 0x14);
+              *(undefined8 *)(pDVar29->arrayName + 0x1c) = uVar3;
+              *(undefined8 *)(pDVar29->arrayName + 0x24) = uVar10;
+              *(undefined8 *)(pDVar29->arrayName + 0x2c) = uVar11;
+              uVar3 = *(undefined8 *)(pDVar28->arrayName + 0x3c);
+              pDVar4 = pDVar28->arrayType;
+              piVar5 = pDVar28->arraySize;
+              *(undefined8 *)(pDVar29->arrayName + 0x34) =
+                   *(undefined8 *)(pDVar28->arrayName + 0x34);
+              *(undefined8 *)(pDVar29->arrayName + 0x3c) = uVar3;
+              pDVar29->arrayType = pDVar4;
+              pDVar29->arraySize = piVar5;
               DLog_sprintf<256>(&local_138,"post-serialize: %s -> %s");
-              iVar26 = DLog_GetContextSize(&pDVar1->context);
-              DLog_AddMetric(local_138,(longlong)pDVar1->eventCount,(longlong)iVar26,uVar28 - uVar27
-                            );
+              iVar25 = DLog_GetContextSize(&channelBuffer->context);
+              DLog_AddMetric(local_138,(longlong)channelBuffer->eventCount,(longlong)iVar25,
+                             uVar27 - uVar26);
             }
-            iVar26 = DLog_GetContextSize(&pDVar1->context);
-            if (iVar26 != 0) {
-              pDVar1->inUse = true;
-              (pDVar1->eventInfo).channelBuffer = pDVar1;
+            iVar25 = DLog_GetContextSize(&channelBuffer->context);
+            if (iVar25 != 0) {
+              channelBuffer->inUse = true;
+              (channelBuffer->eventInfo).channelBuffer = channelBuffer;
+              uVar26 = DLog_Microseconds();
+              p_Var2 = pDVar1->endpoint;
+              iVar25 = DLog_GetContextSize(&channelBuffer->context);
+              bVar24 = (*p_Var2)(0,(channelBuffer->context).buffer,iVar25,&channelBuffer->eventInfo)
+              ;
               uVar27 = DLog_Microseconds();
-              p_Var3 = pDVar2->endpoint;
-              iVar26 = DLog_GetContextSize(&pDVar1->context);
-              bVar25 = (*p_Var3)(0,(pDVar1->context).buffer,iVar26,&pDVar1->eventInfo);
-              uVar28 = DLog_Microseconds();
               DLog_sprintf<256>(&local_138,"endpoint: %s -> %s");
-              iVar26 = DLog_GetContextSize(&pDVar1->context);
-              DLog_AddMetric(local_138,(longlong)pDVar1->eventCount,(longlong)iVar26,uVar28 - uVar27
-                            );
-              if (!bVar25) goto LAB_143779c68;
+              iVar25 = DLog_GetContextSize(&channelBuffer->context);
+              DLog_AddMetric(local_138,(longlong)channelBuffer->eventCount,(longlong)iVar25,
+                             uVar27 - uVar26);
+              if (!bVar24) goto LAB_143779c68;
             }
 LAB_143779c60:
-            DLog_FreeChannelBuffer(pDVar1);
+            DLog_FreeChannelBuffer(channelBuffer);
           }
         }
       }
 LAB_143779c68:
-      uVar32 = uVar32 + 1;
-      pDVar33 = (DLog *)(pDVar33->channelBuffers + 1);
-    } while (uVar32 < 0x60);
+      uVar31 = uVar31 + 1;
+      pDVar32 = (DLog *)(pDVar32->channelBuffers + 1);
+    } while (uVar31 < 0x60);
     s_dbg_lastSendCall = DLog_Milliseconds();
     DLog_LeaveCriticalSection(DLOG_CRITSECT_MEMORY);
     DLog_LeaveCriticalSection(DLOG_CRITSECT_RECORD);

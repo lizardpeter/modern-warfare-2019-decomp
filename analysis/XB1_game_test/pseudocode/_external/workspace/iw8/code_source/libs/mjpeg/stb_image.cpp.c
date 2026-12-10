@@ -5,14 +5,14 @@
 // global stbi_mem 156782670 HighGlobal ulong64 (8)
 // global stbi_mem unique:10000019 HighGlobal uint (4)
 
-void __cdecl stbi_set_memglob(uchar *param_1,uint param_2)
+void __cdecl stbi_set_memglob(uchar *buffer,uint size)
 
 {
   if (stbi_mem.data == (uchar *)0x0) {
     stbi_mem.index = 0;
     stbi_mem.old_index = 0;
-    stbi_mem.data = param_1;
-    stbi_mem.size = param_2;
+    stbi_mem.data = buffer;
+    stbi_mem.size = size;
   }
   return;
 }
@@ -41,7 +41,7 @@ void __cdecl stbi_clear_memglob(void)
 // global stbi_mem 156782668 HighGlobal uchar * (8)
 // ptradd PTRADD 156782668 -1 1
 
-void * __cdecl stb_malloc(ulong64 param_1)
+void * __cdecl stb_malloc(ulong64 size)
 
 {
   void *pvVar1;
@@ -50,15 +50,15 @@ void * __cdecl stb_malloc(ulong64 param_1)
   if (alt_stb_malloc != (_func___cdecl_void_ptr_ulong64 *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014384c7cf. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    pvVar1 = (*alt_stb_malloc)(param_1);
+    pvVar1 = (*alt_stb_malloc)(size);
     return pvVar1;
   }
-  if ((ulonglong)stbi_mem.size <= stbi_mem.index + param_1) {
+  if ((ulonglong)stbi_mem.size <= stbi_mem.index + size) {
     return (void *)0x0;
   }
   puVar2 = stbi_mem.data + stbi_mem.index;
   stbi_mem.old_index = stbi_mem.index;
-  stbi_mem.index = stbi_mem.index + param_1;
+  stbi_mem.index = stbi_mem.index + size;
   return puVar2;
 }
 
@@ -66,13 +66,13 @@ void * __cdecl stb_malloc(ulong64 param_1)
 // 14384C7A0  stb_free  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:676)
 // global alt_stb_free 156782698 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl stb_free(void *param_1)
+void __cdecl stb_free(void *p)
 
 {
   if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014384c7ac. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*alt_stb_free)(param_1);
+    (*alt_stb_free)(p);
     return;
   }
   return;
@@ -88,7 +88,7 @@ void __cdecl stb_free(void *param_1)
 // global alt_stb_free 156782698 HighGlobal _func___cdecl_void_void_ptr * (8)
 // ptradd PTRADD 156782668 -1 1
 
-void * __cdecl stb_realloc_sized(void *param_1,ulong64 param_2,ulong64 param_3)
+void * __cdecl stb_realloc_sized(void *p,ulong64 old_size,ulong64 size)
 
 {
   void *pvVar1;
@@ -97,25 +97,25 @@ void * __cdecl stb_realloc_sized(void *param_1,ulong64 param_2,ulong64 param_3)
   if (alt_stb_realloc != (_func___cdecl_void_ptr_void_ptr_ulong64 *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014384c879. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    pvVar1 = (*alt_stb_realloc)(param_1,param_3);
+    pvVar1 = (*alt_stb_realloc)(p,size);
     return pvVar1;
   }
   if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
-    if (stbi_mem.index + param_3 < (ulonglong)stbi_mem.size) {
+    if (stbi_mem.index + size < (ulonglong)stbi_mem.size) {
       _Dst = stbi_mem.data + stbi_mem.index;
       stbi_mem.old_index = stbi_mem.index;
-      stbi_mem.index = stbi_mem.index + param_3;
+      stbi_mem.index = stbi_mem.index + size;
     }
     else {
       _Dst = (uchar *)0x0;
     }
   }
   else {
-    _Dst = (*alt_stb_malloc)(param_3);
+    _Dst = (*alt_stb_malloc)(size);
   }
-  memcpy(_Dst,param_1,param_2);
+  memcpy(_Dst,p,old_size);
   if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
-    (*alt_stb_free)(param_1);
+    (*alt_stb_free)(p);
   }
   return _Dst;
 }
@@ -125,7 +125,7 @@ void * __cdecl stb_realloc_sized(void *param_1,ulong64 param_2,ulong64 param_3)
 // global alt_stb_realloc 156782690 HighGlobal _func___cdecl_void_ptr_void_ptr_ulong64 * (8)
 // global stbi_mem 156782670 HighGlobal ulong64 (8)
 
-void * __cdecl stb_realloc(void *param_1,ulong64 param_2)
+void * __cdecl stb_realloc(void *p,ulong64 size)
 
 {
   void *pvVar1;
@@ -133,10 +133,10 @@ void * __cdecl stb_realloc(void *param_1,ulong64 param_2)
   if (alt_stb_realloc != (_func___cdecl_void_ptr_void_ptr_ulong64 *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014384c82f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    pvVar1 = (*alt_stb_realloc)(param_1,param_2);
+    pvVar1 = (*alt_stb_realloc)(p,size);
     return pvVar1;
   }
-  pvVar1 = stb_realloc_sized(param_1,stbi_mem.index - stbi_mem.old_index,param_2);
+  pvVar1 = stb_realloc_sized(p,stbi_mem.index - stbi_mem.old_index,size);
   return pvVar1;
 }
 
@@ -147,40 +147,39 @@ void * __cdecl stb_realloc(void *param_1,ulong64 param_2)
 // global alt_stb_free 156782698 HighGlobal _func___cdecl_void_void_ptr * (8)
 
 void __cdecl
-stbi_set_allocator(_func___cdecl_void_ptr_ulong64 *param_1,
-                  _func___cdecl_void_ptr_void_ptr_ulong64 *param_2,
-                  _func___cdecl_void_void_ptr *param_3)
+stbi_set_allocator(_func___cdecl_void_ptr_ulong64 *mal,_func___cdecl_void_ptr_void_ptr_ulong64 *re,
+                  _func___cdecl_void_void_ptr *fr)
 
 {
-  alt_stb_malloc = param_1;
-  alt_stb_realloc = param_2;
-  alt_stb_free = param_3;
+  alt_stb_malloc = mal;
+  alt_stb_realloc = re;
+  alt_stb_free = fr;
   return;
 }
 
 
 // 14384B4C0  stbi__stdio_read  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:887)
 
-int __cdecl stbi__stdio_read(void *param_1,char *param_2,int param_3)
+int __cdecl stbi__stdio_read(void *user,char *data,int size)
 
 {
   size_t sVar1;
   
                     /* WARNING: Could not recover jumptable at 0x00014384b4d1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  sVar1 = fread(param_2,1,(longlong)param_3,param_1);
+  sVar1 = fread(data,1,(longlong)size,user);
   return (int)sVar1;
 }
 
 
 // 14384B4E0  stbi__stdio_skip  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:892)
 
-void __cdecl stbi__stdio_skip(void *param_1,int param_2)
+void __cdecl stbi__stdio_skip(void *user,int n)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014384b4e6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  fseek(param_1,param_2,1);
+  fseek(user,n,1);
   return;
 }
 
@@ -202,7 +201,7 @@ char * __cdecl stbi_failure_reason(void)
 // global stbi_mem 156782668 HighGlobal uchar * (8)
 // ptradd PTRADD 156782668 -1 1
 
-void * __cdecl stbi__malloc(ulong64 param_1)
+void * __cdecl stbi__malloc(ulong64 size)
 
 {
   void *pvVar1;
@@ -211,15 +210,15 @@ void * __cdecl stbi__malloc(ulong64 param_1)
   if (alt_stb_malloc != (_func___cdecl_void_ptr_ulong64 *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014385389f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    pvVar1 = (*alt_stb_malloc)(param_1);
+    pvVar1 = (*alt_stb_malloc)(size);
     return pvVar1;
   }
-  if ((ulonglong)stbi_mem.size <= stbi_mem.index + param_1) {
+  if ((ulonglong)stbi_mem.size <= stbi_mem.index + size) {
     return (void *)0x0;
   }
   puVar2 = stbi_mem.data + stbi_mem.index;
   stbi_mem.old_index = stbi_mem.index;
-  stbi_mem.index = stbi_mem.index + param_1;
+  stbi_mem.index = stbi_mem.index + size;
   return puVar2;
 }
 
@@ -227,13 +226,13 @@ void * __cdecl stbi__malloc(ulong64 param_1)
 // 143858340  stbi_image_free  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1111)
 // global alt_stb_free 156782698 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl stbi_image_free(void *param_1)
+void __cdecl stbi_image_free(void *retval_from_stbi_load)
 
 {
   if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014385834c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*alt_stb_free)(param_1);
+    (*alt_stb_free)(retval_from_stbi_load);
     return;
   }
   return;
@@ -243,10 +242,10 @@ void __cdecl stbi_image_free(void *param_1)
 // 14385A480  stbi_set_flip_vertically_on_load  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1126)
 // global stbi__vertically_flip_on_load 1567826a8 HighGlobal int (4)
 
-void __cdecl stbi_set_flip_vertically_on_load(int param_1)
+void __cdecl stbi_set_flip_vertically_on_load(int flag_true_if_should_flip)
 
 {
-  stbi__vertically_flip_on_load = param_1;
+  stbi__vertically_flip_on_load = flag_true_if_should_flip;
   return;
 }
 
@@ -262,8 +261,7 @@ void __cdecl stbi_set_flip_vertically_on_load(int param_1)
 // ptradd PTRADD 156782668 -1 1
 
 void * __cdecl
-stbi__load_main(stbi__context *param_1,int *param_2,int *param_3,int *param_4,int param_5,
-               stbi__result_info *param_6,int param_7)
+stbi__load_main(stbi__context *s,int *x,int *y,int *comp,int req_comp,stbi__result_info *ri,int bpc)
 
 {
   _func___cdecl_void_ptr_ulong64 *p_Var1;
@@ -271,17 +269,17 @@ stbi__load_main(stbi__context *param_1,int *param_2,int *param_3,int *param_4,in
   uchar uVar3;
   int iVar4;
   stbi__jpeg *psVar5;
-  stbi__jpeg *psVar6;
-  uchar *puVar7;
+  stbi__jpeg *j;
+  uchar *puVar6;
   stbi__png local_58;
   
   p_Var1 = alt_stb_malloc;
-  psVar6 = (stbi__jpeg *)0x0;
-  param_6->bits_per_channel = 8;
-  param_6->num_channels = 0;
-  param_6->channel_order = 0;
+  j = (stbi__jpeg *)0x0;
+  ri->bits_per_channel = 8;
+  ri->num_channels = 0;
+  ri->channel_order = 0;
   if (p_Var1 == (_func___cdecl_void_ptr_ulong64 *)0x0) {
-    psVar5 = psVar6;
+    psVar5 = j;
     if (stbi_mem.index + 0x4888 < (ulonglong)stbi_mem.size) {
       stbi_mem.old_index = stbi_mem.index;
       psVar5 = (stbi__jpeg *)(stbi_mem.data + stbi_mem.index);
@@ -291,7 +289,7 @@ stbi__load_main(stbi__context *param_1,int *param_2,int *param_3,int *param_4,in
   else {
     psVar5 = (*p_Var1)(0x4888);
   }
-  psVar5->s = param_1;
+  psVar5->s = s;
   stbi__setup_jpeg(psVar5);
   psVar5->jfif = 0;
   psVar5->app14_color_transform = -1;
@@ -300,69 +298,69 @@ stbi__load_main(stbi__context *param_1,int *param_2,int *param_3,int *param_4,in
   if (uVar3 != 0xd8) {
     stbi__g_failure_reason = "no SOI";
   }
-  param_1->img_buffer = param_1->img_buffer_original;
-  param_1->img_buffer_end = param_1->img_buffer_original_end;
+  s->img_buffer = s->img_buffer_original;
+  s->img_buffer_end = s->img_buffer_original_end;
   if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
     (*alt_stb_free)(psVar5);
   }
   if (uVar3 == 0xd8) {
     if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
       if (stbi_mem.index + 0x4888 < (ulonglong)stbi_mem.size) {
-        psVar6 = (stbi__jpeg *)(stbi_mem.data + stbi_mem.index);
+        j = (stbi__jpeg *)(stbi_mem.data + stbi_mem.index);
         stbi_mem.old_index = stbi_mem.index;
         stbi_mem.index = stbi_mem.index + 0x4888;
       }
     }
     else {
-      psVar6 = (*alt_stb_malloc)(0x4888);
+      j = (*alt_stb_malloc)(0x4888);
     }
-    psVar6->s = param_1;
-    stbi__setup_jpeg(psVar6);
-    puVar7 = load_jpeg_image(psVar6,param_2,param_3,param_4,param_5);
+    j->s = s;
+    stbi__setup_jpeg(j);
+    puVar6 = load_jpeg_image(j,x,y,comp,req_comp);
     if (alt_stb_free == (_func___cdecl_void_void_ptr *)0x0) {
-      return puVar7;
+      return puVar6;
     }
-    (*alt_stb_free)(psVar6);
-    return puVar7;
+    (*alt_stb_free)(j);
+    return puVar6;
   }
-  iVar4 = stbi__check_png_header(param_1);
-  param_1->img_buffer = param_1->img_buffer_original;
-  param_1->img_buffer_end = param_1->img_buffer_original_end;
+  iVar4 = stbi__check_png_header(s);
+  s->img_buffer = s->img_buffer_original;
+  s->img_buffer_end = s->img_buffer_original_end;
   if (iVar4 == 0) {
     stbi__g_failure_reason = "unknown image type";
     return (void *)0x0;
   }
-  if ((uint)param_5 < 5) {
-    local_58.s = param_1;
-    iVar4 = stbi__parse_png_file(&local_58,0,param_5);
+  if ((uint)req_comp < 5) {
+    local_58.s = s;
+    iVar4 = stbi__parse_png_file(&local_58,0,req_comp);
     psVar2 = local_58.s;
-    psVar5 = psVar6;
+    psVar5 = j;
     if (iVar4 != 0) {
       if (local_58.depth < 8) {
         local_58.depth = 8;
       }
-      param_6->bits_per_channel = local_58.depth;
+      ri->bits_per_channel = local_58.depth;
       psVar5 = (stbi__jpeg *)local_58.out;
-      if ((param_5 != 0) && (iVar4 = (local_58.s)->img_out_n, param_5 != iVar4)) {
+      if ((req_comp != 0) && (iVar4 = (local_58.s)->img_out_n, req_comp != iVar4)) {
         if (local_58.depth == 8) {
           psVar5 = (stbi__jpeg *)
                    stbi__convert_format
-                             (local_58.out,iVar4,param_5,(local_58.s)->img_x,(local_58.s)->img_y);
+                             (local_58.out,iVar4,req_comp,(local_58.s)->img_x,(local_58.s)->img_y);
         }
         else {
           psVar5 = (stbi__jpeg *)
                    stbi__convert_format16
-                             ((ushort *)local_58.out,iVar4,param_5,(local_58.s)->img_x,
+                             ((ushort *)local_58.out,iVar4,req_comp,(local_58.s)->img_x,
                               (local_58.s)->img_y);
         }
-        psVar2->img_out_n = param_5;
+        psVar2->img_out_n = req_comp;
         if (psVar5 == (stbi__jpeg *)0x0) goto LAB_1438537a0;
       }
-      *param_2 = psVar2->img_x;
-      *param_3 = psVar2->img_y;
-      local_58.out = (uchar *)psVar6;
-      if (param_4 != (int *)0x0) {
-        *param_4 = psVar2->img_n;
+      *x = psVar2->img_x;
+      *y = psVar2->img_y;
+      local_58.out = (uchar *)j;
+      if (comp != (int *)0x0) {
+        *comp = psVar2->img_n;
       }
     }
     if (((alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) &&
@@ -385,7 +383,7 @@ LAB_1438537a0:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl stbi__vertical_flip(void *param_1,int param_2,int param_3,int param_4)
+void __cdecl stbi__vertical_flip(void *image,int w,int h,int bytes_per_pixel)
 
 {
   ulonglong uVar1;
@@ -400,12 +398,12 @@ void __cdecl stbi__vertical_flip(void *param_1,int param_2,int param_3,int param
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_878;
-  uVar5 = (longlong)param_4 * (longlong)param_2;
-  if (0 < param_3 >> 1) {
-    _Src = (void *)((longlong)(param_3 + -1) * uVar5 + (longlong)param_1);
-    uVar4 = (ulonglong)(uint)(param_3 >> 1);
+  uVar5 = (longlong)bytes_per_pixel * (longlong)w;
+  if (0 < h >> 1) {
+    _Src = (void *)((longlong)(h + -1) * uVar5 + (longlong)image);
+    uVar4 = (ulonglong)(uint)(h >> 1);
     uVar1 = uVar5;
-    pvVar3 = param_1;
+    pvVar3 = image;
     pvVar2 = _Src;
     do {
       for (; uVar1 != 0; uVar1 = uVar1 - _Size) {
@@ -413,17 +411,17 @@ void __cdecl stbi__vertical_flip(void *param_1,int param_2,int param_3,int param
         if (uVar1 < 0x800) {
           _Size = uVar1;
         }
-        memcpy(local_858,param_1,_Size);
-        memcpy(param_1,_Src,_Size);
+        memcpy(local_858,image,_Size);
+        memcpy(image,_Src,_Size);
         memcpy(_Src,local_858,_Size);
-        param_1 = (void *)((longlong)param_1 + _Size);
+        image = (void *)((longlong)image + _Size);
         _Src = (void *)((longlong)_Src + _Size);
       }
-      param_1 = (void *)((longlong)pvVar3 + uVar5);
+      image = (void *)((longlong)pvVar3 + uVar5);
       _Src = (void *)((longlong)pvVar2 - uVar5);
       uVar4 = uVar4 - 1;
       uVar1 = uVar5;
-      pvVar3 = param_1;
+      pvVar3 = image;
       pvVar2 = _Src;
     } while (uVar4 != 0);
   }
@@ -445,80 +443,79 @@ void __cdecl stbi__vertical_flip(void *param_1,int param_2,int param_3,int param
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 uchar * __cdecl
-stbi__load_and_postprocess_8bit
-          (stbi__context *param_1,int *param_2,int *param_3,int *param_4,int param_5)
+stbi__load_and_postprocess_8bit(stbi__context *s,int *x,int *y,int *comp,int req_comp)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   uint uVar3;
   uchar *puVar4;
-  uchar *puVar5;
-  longlong lVar6;
-  uchar *puVar7;
-  int iVar8;
-  ulong64 uVar9;
-  uint uVar10;
-  undefined1 (*pauVar11) [16];
+  uchar *image;
+  longlong lVar5;
+  uchar *puVar6;
+  int iVar7;
+  ulong64 uVar8;
+  uint uVar9;
+  undefined1 (*pauVar10) [16];
   stbi__result_info local_38;
   
-  puVar4 = stbi__load_main(param_1,param_2,param_3,param_4,param_5,&local_38,8);
+  puVar4 = stbi__load_main(s,x,y,comp,req_comp,&local_38,8);
   if (puVar4 == (uchar *)0x0) {
     return (uchar *)0x0;
   }
-  puVar5 = puVar4;
+  image = puVar4;
   if (local_38.bits_per_channel == 8) goto LAB_143853420;
-  iVar8 = param_5;
-  if (param_5 == 0) {
-    iVar8 = *param_4;
+  iVar7 = req_comp;
+  if (req_comp == 0) {
+    iVar7 = *comp;
   }
-  uVar10 = *param_2 * *param_3 * iVar8;
-  uVar9 = (ulong64)(int)uVar10;
+  uVar9 = *x * *y * iVar7;
+  uVar8 = (ulong64)(int)uVar9;
   if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
-    if (stbi_mem.index + uVar9 < (ulonglong)stbi_mem.size) {
-      puVar5 = stbi_mem.data + stbi_mem.index;
+    if (stbi_mem.index + uVar8 < (ulonglong)stbi_mem.size) {
+      image = stbi_mem.data + stbi_mem.index;
       stbi_mem.old_index = stbi_mem.index;
-      stbi_mem.index = stbi_mem.index + uVar9;
+      stbi_mem.index = stbi_mem.index + uVar8;
       goto LAB_1438532e9;
     }
   }
   else {
-    puVar5 = (*alt_stb_malloc)(uVar9);
+    image = (*alt_stb_malloc)(uVar8);
 LAB_1438532e9:
-    if (puVar5 != (uchar *)0x0) {
-      iVar8 = 0;
-      if (((0 < (int)uVar10) && (0x1f < uVar10)) &&
-         ((puVar4 + (longlong)(int)(uVar10 - 1) * 2 < puVar5 ||
-          (puVar5 + (int)(uVar10 - 1) < puVar4)))) {
-        uVar3 = uVar10 & 0x8000001f;
+    if (image != (uchar *)0x0) {
+      iVar7 = 0;
+      if (((0 < (int)uVar9) && (0x1f < uVar9)) &&
+         ((puVar4 + (longlong)(int)(uVar9 - 1) * 2 < image || (image + (int)(uVar9 - 1) < puVar4))))
+      {
+        uVar3 = uVar9 & 0x8000001f;
         if ((int)uVar3 < 0) {
           uVar3 = (uVar3 - 1 | 0xffffffe0) + 1;
         }
-        puVar7 = puVar5 + 8;
-        pauVar11 = (undefined1 (*) [16])(puVar4 + 0x20);
+        puVar6 = image + 8;
+        pauVar10 = (undefined1 (*) [16])(puVar4 + 0x20);
         do {
-          auVar2 = vpsrlw_avx(pauVar11[-2],ZEXT416(8));
+          auVar2 = vpsrlw_avx(pauVar10[-2],ZEXT416(8));
           auVar1 = vpshufb_avx(auVar2,___xmm_0e0c0a08060402000e0c0a0806040200);
-          auVar2 = pauVar11[-1];
-          *(longlong *)(puVar7 + -8) = auVar1._0_8_;
+          auVar2 = pauVar10[-1];
+          *(longlong *)(puVar6 + -8) = auVar1._0_8_;
           auVar2 = vpsrlw_avx(auVar2,ZEXT416(8));
           auVar1 = vpshufb_avx(auVar2,___xmm_0e0c0a08060402000e0c0a0806040200);
-          auVar2 = *pauVar11;
-          *(longlong *)puVar7 = auVar1._0_8_;
+          auVar2 = *pauVar10;
+          *(longlong *)puVar6 = auVar1._0_8_;
           auVar2 = vpsrlw_avx(auVar2,ZEXT416(8));
           auVar1 = vpshufb_avx(auVar2,___xmm_0e0c0a08060402000e0c0a0806040200);
-          auVar2 = pauVar11[1];
-          *(longlong *)(puVar7 + 8) = auVar1._0_8_;
+          auVar2 = pauVar10[1];
+          *(longlong *)(puVar6 + 8) = auVar1._0_8_;
           auVar2 = vpsrlw_avx(auVar2,ZEXT416(8));
           auVar2 = vpshufb_avx(auVar2,___xmm_0e0c0a08060402000e0c0a0806040200);
-          *(longlong *)(puVar7 + 0x10) = auVar2._0_8_;
-          puVar7 = puVar7 + 0x20;
-          iVar8 = iVar8 + 0x20;
-          pauVar11 = pauVar11 + 4;
-        } while ((longlong)(puVar7 + (-8 - (longlong)puVar5)) < (longlong)(int)(uVar10 - uVar3));
+          *(longlong *)(puVar6 + 0x10) = auVar2._0_8_;
+          puVar6 = puVar6 + 0x20;
+          iVar7 = iVar7 + 0x20;
+          pauVar10 = pauVar10 + 4;
+        } while ((longlong)(puVar6 + (-8 - (longlong)image)) < (longlong)(int)(uVar9 - uVar3));
       }
-      for (lVar6 = (longlong)iVar8; lVar6 < (longlong)uVar9; lVar6 = lVar6 + 1) {
-        puVar5[lVar6] = puVar4[lVar6 * 2 + 1];
+      for (lVar5 = (longlong)iVar7; lVar5 < (longlong)uVar8; lVar5 = lVar5 + 1) {
+        image[lVar5] = puVar4[lVar5 * 2 + 1];
       }
       if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
         (*alt_stb_free)(puVar4);
@@ -527,15 +524,15 @@ LAB_1438532e9:
     }
   }
   stbi__g_failure_reason = "outofmem";
-  puVar5 = (uchar *)0x0;
+  image = (uchar *)0x0;
 LAB_143853420:
   if (stbi__vertically_flip_on_load != 0) {
-    if (param_5 == 0) {
-      param_5 = *param_4;
+    if (req_comp == 0) {
+      req_comp = *comp;
     }
-    stbi__vertical_flip(puVar5,*param_2,*param_3,param_5);
+    stbi__vertical_flip(image,*x,*y,req_comp);
   }
-  return puVar5;
+  return image;
 }
 
 
@@ -550,47 +547,46 @@ LAB_143853420:
 // ptradd PTRADD 156782668 -1 1
 
 ushort * __cdecl
-stbi__load_and_postprocess_16bit
-          (stbi__context *param_1,int *param_2,int *param_3,int *param_4,int param_5)
+stbi__load_and_postprocess_16bit(stbi__context *s,int *x,int *y,int *comp,int req_comp)
 
 {
   ushort *puVar1;
-  ushort *puVar2;
-  ulonglong uVar3;
-  longlong lVar4;
-  int iVar5;
+  ushort *image;
+  ulonglong uVar2;
+  longlong lVar3;
+  int iVar4;
   stbi__result_info local_28;
   
-  puVar1 = stbi__load_main(param_1,param_2,param_3,param_4,param_5,&local_28,0x10);
+  puVar1 = stbi__load_main(s,x,y,comp,req_comp,&local_28,0x10);
   if (puVar1 == (ushort *)0x0) {
     return (ushort *)0x0;
   }
-  puVar2 = puVar1;
+  image = puVar1;
   if (local_28.bits_per_channel == 0x10) goto LAB_14385316d;
-  iVar5 = param_5;
-  if (param_5 == 0) {
-    iVar5 = *param_4;
+  iVar4 = req_comp;
+  if (req_comp == 0) {
+    iVar4 = *comp;
   }
-  iVar5 = *param_2 * *param_3 * iVar5;
+  iVar4 = *x * *y * iVar4;
   if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
-    uVar3 = (longlong)(iVar5 * 2) + stbi_mem.index;
-    if (uVar3 < stbi_mem.size) {
-      puVar2 = (ushort *)(stbi_mem.data + stbi_mem.index);
+    uVar2 = (longlong)(iVar4 * 2) + stbi_mem.index;
+    if (uVar2 < stbi_mem.size) {
+      image = (ushort *)(stbi_mem.data + stbi_mem.index);
       stbi_mem.old_index = stbi_mem.index;
-      stbi_mem.index = uVar3;
+      stbi_mem.index = uVar2;
       goto LAB_143853101;
     }
   }
   else {
-    puVar2 = (*alt_stb_malloc)((longlong)(iVar5 * 2));
+    image = (*alt_stb_malloc)((longlong)(iVar4 * 2));
 LAB_143853101:
-    if (puVar2 != (ushort *)0x0) {
-      if (0 < iVar5) {
-        lVar4 = 0;
+    if (image != (ushort *)0x0) {
+      if (0 < iVar4) {
+        lVar3 = 0;
         do {
-          puVar2[lVar4] = (ushort)*(byte *)(lVar4 + (longlong)puVar1) * 0x101;
-          lVar4 = lVar4 + 1;
-        } while (lVar4 < iVar5);
+          image[lVar3] = (ushort)*(byte *)(lVar3 + (longlong)puVar1) * 0x101;
+          lVar3 = lVar3 + 1;
+        } while (lVar3 < iVar4);
       }
       if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
         (*alt_stb_free)(puVar1);
@@ -598,16 +594,16 @@ LAB_143853101:
       goto LAB_14385316d;
     }
   }
-  puVar2 = (ushort *)0x0;
+  image = (ushort *)0x0;
   stbi__g_failure_reason = "outofmem";
 LAB_14385316d:
   if (stbi__vertically_flip_on_load != 0) {
-    if (param_5 == 0) {
-      param_5 = *param_4;
+    if (req_comp == 0) {
+      req_comp = *comp;
     }
-    stbi__vertical_flip(puVar2,*param_2,*param_3,param_5 * 2);
+    stbi__vertical_flip(image,*x,*y,req_comp * 2);
   }
-  return puVar2;
+  return image;
 }
 
 
@@ -620,7 +616,7 @@ LAB_14385316d:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uchar * __cdecl stbi_load(char *param_1,int *param_2,int *param_3,int *param_4,int param_5)
+uchar * __cdecl stbi_load(char *filename,int *x,int *y,int *comp,int req_comp)
 
 {
   errno_t eVar1;
@@ -633,7 +629,7 @@ uchar * __cdecl stbi_load(char *param_1,int *param_2,int *param_3,int *param_4,i
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  eVar1 = fopen_s(local_138,param_1,"rb");
+  eVar1 = fopen_s(local_138,filename,"rb");
   _File = local_138[0];
   if (eVar1 != 0) {
     _File = (FILE *)0x0;
@@ -662,7 +658,7 @@ uchar * __cdecl stbi_load(char *param_1,int *param_2,int *param_3,int *param_4,i
     }
     local_128.img_buffer = local_128.buffer_start;
     local_128.img_buffer_original_end = local_128.img_buffer_end;
-    puVar3 = stbi__load_and_postprocess_8bit(&local_128,param_2,param_3,param_4,param_5);
+    puVar3 = stbi__load_and_postprocess_8bit(&local_128,x,y,comp,req_comp);
     if (puVar3 != (uchar *)0x0) {
       fseek(_File,(int)local_128.img_buffer - (int)local_128.img_buffer_end,1);
     }
@@ -680,8 +676,7 @@ uchar * __cdecl stbi_load(char *param_1,int *param_2,int *param_3,int *param_4,i
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uchar * __cdecl
-stbi_load_from_file(_iobuf *param_1,int *param_2,int *param_3,int *param_4,int param_5)
+uchar * __cdecl stbi_load_from_file(_iobuf *f,int *x,int *y,int *comp,int req_comp)
 
 {
   int iVar1;
@@ -697,8 +692,8 @@ stbi_load_from_file(_iobuf *param_1,int *param_2,int *param_3,int *param_4,int p
   local_118.io.read = stbi__stdio_callbacks.read;
   local_118.io.skip = stbi__stdio_callbacks.skip;
   local_118.io.eof = stbi__stdio_callbacks.eof;
-  local_118.io_user_data = param_1;
-  iVar1 = (*stbi__stdio_callbacks.read)(param_1,(char *)local_118.buffer_start,0x80);
+  local_118.io_user_data = f;
+  iVar1 = (*stbi__stdio_callbacks.read)(f,(char *)local_118.buffer_start,0x80);
   if (iVar1 == 0) {
     local_118.img_buffer_end = local_118.buffer_start + 1;
     local_118.buffer_start[0] = '\0';
@@ -709,9 +704,9 @@ stbi_load_from_file(_iobuf *param_1,int *param_2,int *param_3,int *param_4,int p
   }
   local_118.img_buffer = local_118.buffer_start;
   local_118.img_buffer_original_end = local_118.img_buffer_end;
-  puVar2 = stbi__load_and_postprocess_8bit(&local_118,param_2,param_3,param_4,param_5);
+  puVar2 = stbi__load_and_postprocess_8bit(&local_118,x,y,comp,req_comp);
   if (puVar2 != (uchar *)0x0) {
-    fseek((FILE *)param_1,(int)local_118.img_buffer - (int)local_118.img_buffer_end,1);
+    fseek((FILE *)f,(int)local_118.img_buffer - (int)local_118.img_buffer_end,1);
   }
   return puVar2;
 }
@@ -725,8 +720,7 @@ stbi_load_from_file(_iobuf *param_1,int *param_2,int *param_3,int *param_4,int p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ushort * __cdecl
-stbi_load_from_file_16(_iobuf *param_1,int *param_2,int *param_3,int *param_4,int param_5)
+ushort * __cdecl stbi_load_from_file_16(_iobuf *f,int *x,int *y,int *comp,int req_comp)
 
 {
   int iVar1;
@@ -742,8 +736,8 @@ stbi_load_from_file_16(_iobuf *param_1,int *param_2,int *param_3,int *param_4,in
   local_118.io.read = stbi__stdio_callbacks.read;
   local_118.io.skip = stbi__stdio_callbacks.skip;
   local_118.io.eof = stbi__stdio_callbacks.eof;
-  local_118.io_user_data = param_1;
-  iVar1 = (*stbi__stdio_callbacks.read)(param_1,(char *)local_118.buffer_start,0x80);
+  local_118.io_user_data = f;
+  iVar1 = (*stbi__stdio_callbacks.read)(f,(char *)local_118.buffer_start,0x80);
   if (iVar1 == 0) {
     local_118.img_buffer_end = local_118.buffer_start + 1;
     local_118.buffer_start[0] = '\0';
@@ -754,9 +748,9 @@ stbi_load_from_file_16(_iobuf *param_1,int *param_2,int *param_3,int *param_4,in
   }
   local_118.img_buffer = local_118.buffer_start;
   local_118.img_buffer_original_end = local_118.img_buffer_end;
-  puVar2 = stbi__load_and_postprocess_16bit(&local_118,param_2,param_3,param_4,param_5);
+  puVar2 = stbi__load_and_postprocess_16bit(&local_118,x,y,comp,req_comp);
   if (puVar2 != (ushort *)0x0) {
-    fseek((FILE *)param_1,(int)local_118.img_buffer - (int)local_118.img_buffer_end,1);
+    fseek((FILE *)f,(int)local_118.img_buffer - (int)local_118.img_buffer_end,1);
   }
   return puVar2;
 }
@@ -771,7 +765,7 @@ stbi_load_from_file_16(_iobuf *param_1,int *param_2,int *param_3,int *param_4,in
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ushort * __cdecl stbi_load_16(char *param_1,int *param_2,int *param_3,int *param_4,int param_5)
+ushort * __cdecl stbi_load_16(char *filename,int *x,int *y,int *comp,int req_comp)
 
 {
   errno_t eVar1;
@@ -784,7 +778,7 @@ ushort * __cdecl stbi_load_16(char *param_1,int *param_2,int *param_3,int *param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  eVar1 = fopen_s(local_138,param_1,"rb");
+  eVar1 = fopen_s(local_138,filename,"rb");
   _File = local_138[0];
   if (eVar1 != 0) {
     _File = (FILE *)0x0;
@@ -813,7 +807,7 @@ ushort * __cdecl stbi_load_16(char *param_1,int *param_2,int *param_3,int *param
     }
     local_128.img_buffer = local_128.buffer_start;
     local_128.img_buffer_original_end = local_128.img_buffer_end;
-    puVar3 = stbi__load_and_postprocess_16bit(&local_128,param_2,param_3,param_4,param_5);
+    puVar3 = stbi__load_and_postprocess_16bit(&local_128,x,y,comp,req_comp);
     if (puVar3 != (ushort *)0x0) {
       fseek(_File,(int)local_128.img_buffer - (int)local_128.img_buffer_end,1);
     }
@@ -830,7 +824,7 @@ ushort * __cdecl stbi_load_16(char *param_1,int *param_2,int *param_3,int *param
 
 ushort * __cdecl
 stbi_load_16_from_memory
-          (uchar *param_1,int param_2,int *param_3,int *param_4,int *param_5,int param_6)
+          (uchar *buffer,int len,int *x,int *y,int *channels_in_file,int desired_channels)
 
 {
   ushort *puVar1;
@@ -841,11 +835,11 @@ stbi_load_16_from_memory
   local_18 = __security_cookie ^ (ulonglong)auStackY_128;
   local_f8.io.read = (_func___cdecl_int_void_ptr_char_ptr_int *)0x0;
   local_f8.read_from_callbacks = 0;
-  local_f8.img_buffer_end = param_1 + param_2;
-  local_f8.img_buffer = param_1;
-  local_f8.img_buffer_original = param_1;
+  local_f8.img_buffer_end = buffer + len;
+  local_f8.img_buffer = buffer;
+  local_f8.img_buffer_original = buffer;
   local_f8.img_buffer_original_end = local_f8.img_buffer_end;
-  puVar1 = stbi__load_and_postprocess_16bit(&local_f8,param_3,param_4,param_5,param_6);
+  puVar1 = stbi__load_and_postprocess_16bit(&local_f8,x,y,channels_in_file,desired_channels);
   return puVar1;
 }
 
@@ -857,8 +851,8 @@ stbi_load_16_from_memory
 
 ushort * __cdecl
 stbi_load_16_from_callbacks
-          (stbi_io_callbacks *param_1,void *param_2,int *param_3,int *param_4,int *param_5,
-          int param_6)
+          (stbi_io_callbacks *clbk,void *user,int *x,int *y,int *channels_in_file,
+          int desired_channels)
 
 {
   int iVar1;
@@ -868,14 +862,14 @@ stbi_load_16_from_callbacks
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_108.io.read = param_1->read;
-  local_108.io.skip = param_1->skip;
-  local_108.io.eof = param_1->eof;
+  local_108.io.read = clbk->read;
+  local_108.io.skip = clbk->skip;
+  local_108.io.eof = clbk->eof;
   local_108.img_buffer_original = local_108.buffer_start;
   local_108.buflen = 0x80;
   local_108.read_from_callbacks = 1;
-  local_108.io_user_data = param_2;
-  iVar1 = (*local_108.io.read)(param_2,(char *)local_108.buffer_start,0x80);
+  local_108.io_user_data = user;
+  iVar1 = (*local_108.io.read)(user,(char *)local_108.buffer_start,0x80);
   if (iVar1 == 0) {
     local_108.img_buffer_end = local_108.buffer_start + 1;
     local_108.buffer_start[0] = '\0';
@@ -886,7 +880,7 @@ stbi_load_16_from_callbacks
   }
   local_108.img_buffer = local_108.buffer_start;
   local_108.img_buffer_original_end = local_108.img_buffer_end;
-  puVar2 = stbi__load_and_postprocess_16bit(&local_108,param_3,param_4,param_5,param_6);
+  puVar2 = stbi__load_and_postprocess_16bit(&local_108,x,y,channels_in_file,desired_channels);
   return puVar2;
 }
 
@@ -896,8 +890,7 @@ stbi_load_16_from_callbacks
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uchar * __cdecl
-stbi_load_from_memory(uchar *param_1,int param_2,int *param_3,int *param_4,int *param_5,int param_6)
+uchar * __cdecl stbi_load_from_memory(uchar *buffer,int len,int *x,int *y,int *comp,int req_comp)
 
 {
   uchar *puVar1;
@@ -908,11 +901,11 @@ stbi_load_from_memory(uchar *param_1,int param_2,int *param_3,int *param_4,int *
   local_18 = __security_cookie ^ (ulonglong)auStackY_128;
   local_f8.io.read = (_func___cdecl_int_void_ptr_char_ptr_int *)0x0;
   local_f8.read_from_callbacks = 0;
-  local_f8.img_buffer_end = param_1 + param_2;
-  local_f8.img_buffer = param_1;
-  local_f8.img_buffer_original = param_1;
+  local_f8.img_buffer_end = buffer + len;
+  local_f8.img_buffer = buffer;
+  local_f8.img_buffer_original = buffer;
   local_f8.img_buffer_original_end = local_f8.img_buffer_end;
-  puVar1 = stbi__load_and_postprocess_8bit(&local_f8,param_3,param_4,param_5,param_6);
+  puVar1 = stbi__load_and_postprocess_8bit(&local_f8,x,y,comp,req_comp);
   return puVar1;
 }
 
@@ -923,9 +916,7 @@ stbi_load_from_memory(uchar *param_1,int param_2,int *param_3,int *param_4,int *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 uchar * __cdecl
-stbi_load_from_callbacks
-          (stbi_io_callbacks *param_1,void *param_2,int *param_3,int *param_4,int *param_5,
-          int param_6)
+stbi_load_from_callbacks(stbi_io_callbacks *clbk,void *user,int *x,int *y,int *comp,int req_comp)
 
 {
   int iVar1;
@@ -935,14 +926,14 @@ stbi_load_from_callbacks
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_108.io.read = param_1->read;
-  local_108.io.skip = param_1->skip;
-  local_108.io.eof = param_1->eof;
+  local_108.io.read = clbk->read;
+  local_108.io.skip = clbk->skip;
+  local_108.io.eof = clbk->eof;
   local_108.img_buffer_original = local_108.buffer_start;
   local_108.buflen = 0x80;
   local_108.read_from_callbacks = 1;
-  local_108.io_user_data = param_2;
-  iVar1 = (*local_108.io.read)(param_2,(char *)local_108.buffer_start,0x80);
+  local_108.io_user_data = user;
+  iVar1 = (*local_108.io.read)(user,(char *)local_108.buffer_start,0x80);
   if (iVar1 == 0) {
     local_108.img_buffer_end = local_108.buffer_start + 1;
     local_108.buffer_start[0] = '\0';
@@ -953,7 +944,7 @@ stbi_load_from_callbacks
   }
   local_108.img_buffer = local_108.buffer_start;
   local_108.img_buffer_original_end = local_108.img_buffer_end;
-  puVar2 = stbi__load_and_postprocess_8bit(&local_108,param_3,param_4,param_5,param_6);
+  puVar2 = stbi__load_and_postprocess_8bit(&local_108,x,y,comp,req_comp);
   return puVar2;
 }
 
@@ -963,8 +954,7 @@ stbi_load_from_callbacks
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl
-stbi_load_jpeg_info_from_memory(uchar *param_1,int param_2,int *param_3,int *param_4,int *param_5)
+int __cdecl stbi_load_jpeg_info_from_memory(uchar *buffer,int len,int *x,int *y,int *comp)
 
 {
   int iVar1;
@@ -975,11 +965,11 @@ stbi_load_jpeg_info_from_memory(uchar *param_1,int param_2,int *param_3,int *par
   local_18 = __security_cookie ^ (ulonglong)auStack_118;
   local_f8.io.read = (_func___cdecl_int_void_ptr_char_ptr_int *)0x0;
   local_f8.read_from_callbacks = 0;
-  local_f8.img_buffer_end = param_1 + param_2;
-  local_f8.img_buffer = param_1;
-  local_f8.img_buffer_original = param_1;
+  local_f8.img_buffer_end = buffer + len;
+  local_f8.img_buffer = buffer;
+  local_f8.img_buffer_original = buffer;
   local_f8.img_buffer_original_end = local_f8.img_buffer_end;
-  iVar1 = stbi__jpeg_info(&local_f8,param_3,param_4,param_5);
+  iVar1 = stbi__jpeg_info(&local_f8,x,y,comp);
   return iVar1;
 }
 
@@ -990,8 +980,7 @@ stbi_load_jpeg_info_from_memory(uchar *param_1,int param_2,int *param_3,int *par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 uchar * __cdecl
-stbi_load_jpeg_from_memory_yuv
-          (uchar *param_1,int param_2,int *param_3,int *param_4,int *param_5,int *param_6)
+stbi_load_jpeg_from_memory_yuv(uchar *buffer,int len,int *y_x,int *y_y,int *uv_x,int *uv_y)
 
 {
   uchar *puVar1;
@@ -1002,11 +991,11 @@ stbi_load_jpeg_from_memory_yuv
   local_18 = __security_cookie ^ (ulonglong)auStackY_128;
   local_f8.io.read = (_func___cdecl_int_void_ptr_char_ptr_int *)0x0;
   local_f8.read_from_callbacks = 0;
-  local_f8.img_buffer_end = param_1 + param_2;
-  local_f8.img_buffer = param_1;
-  local_f8.img_buffer_original = param_1;
+  local_f8.img_buffer_end = buffer + len;
+  local_f8.img_buffer = buffer;
+  local_f8.img_buffer_original = buffer;
   local_f8.img_buffer_original_end = local_f8.img_buffer_end;
-  puVar1 = load_jpeg_image_yuv(&local_f8,param_3,param_4,param_5,param_6);
+  puVar1 = load_jpeg_image_yuv(&local_f8,y_x,y_y,uv_x,uv_y);
   return puVar1;
 }
 
@@ -1018,10 +1007,10 @@ stbi_load_jpeg_from_memory_yuv
 
 uchar * __cdecl
 stbi_load_jpeg_from_memory_swizzle
-          (uchar *param_1,int param_2,uchar *param_3,uint param_4,uint param_5,int param_6,
-          int param_7,int param_8,uint param_9,uint param_10,void *param_11,
-          _func___cdecl_uint_uint_uint_uint_uint_uint_uint_uint_void_ptr *param_12,
-          _func___cdecl_void_uchar_ptr_uchar_uchar_uchar *param_13)
+          (uchar *buffer,int len,uchar *output,uint outputwidth,uint outputheight,int outputXOffset,
+          int outputYOffset,int req_comp,uint pitch,uint linear,void *tp,
+          _func___cdecl_uint_uint_uint_uint_uint_uint_uint_uint_void_ptr *swizzle_offset,
+          _func___cdecl_void_uchar_ptr_uchar_uchar_uchar *outputcopy)
 
 {
   uchar *puVar1;
@@ -1032,13 +1021,13 @@ stbi_load_jpeg_from_memory_swizzle
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
   local_118.io.read = (_func___cdecl_int_void_ptr_char_ptr_int *)0x0;
   local_118.read_from_callbacks = 0;
-  local_118.img_buffer_end = param_1 + param_2;
-  local_118.img_buffer = param_1;
-  local_118.img_buffer_original = param_1;
+  local_118.img_buffer_end = buffer + len;
+  local_118.img_buffer = buffer;
+  local_118.img_buffer_original = buffer;
   local_118.img_buffer_original_end = local_118.img_buffer_end;
   puVar1 = load_jpeg_image_swizzle
-                     (&local_118,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-                      param_11,param_12,param_13);
+                     (&local_118,output,outputwidth,outputheight,outputXOffset,outputYOffset,
+                      req_comp,pitch,linear,tp,swizzle_offset,outputcopy);
   return puVar1;
 }
 
@@ -1049,13 +1038,11 @@ stbi_load_jpeg_from_memory_swizzle
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-float * __cdecl
-stbi_loadf_from_memory
-          (uchar *param_1,int param_2,int *param_3,int *param_4,int *param_5,int param_6)
+float * __cdecl stbi_loadf_from_memory(uchar *buffer,int len,int *x,int *y,int *comp,int req_comp)
 
 {
-  uchar *puVar1;
-  float *pfVar2;
+  uchar *data;
+  float *pfVar1;
   undefined1 auStackY_138 [32];
   stbi__context local_108;
   ulonglong local_28;
@@ -1063,22 +1050,22 @@ stbi_loadf_from_memory
   local_28 = __security_cookie ^ (ulonglong)auStackY_138;
   local_108.io.read = (_func___cdecl_int_void_ptr_char_ptr_int *)0x0;
   local_108.read_from_callbacks = 0;
-  local_108.img_buffer_end = param_1 + param_2;
-  local_108.img_buffer = param_1;
-  local_108.img_buffer_original = param_1;
+  local_108.img_buffer_end = buffer + len;
+  local_108.img_buffer = buffer;
+  local_108.img_buffer_original = buffer;
   local_108.img_buffer_original_end = local_108.img_buffer_end;
-  puVar1 = stbi__load_and_postprocess_8bit(&local_108,param_3,param_4,param_5,param_6);
-  if (puVar1 == (uchar *)0x0) {
-    pfVar2 = (float *)0x0;
+  data = stbi__load_and_postprocess_8bit(&local_108,x,y,comp,req_comp);
+  if (data == (uchar *)0x0) {
+    pfVar1 = (float *)0x0;
     stbi__g_failure_reason = "unknown image type";
   }
   else {
-    if (param_6 == 0) {
-      param_6 = *param_5;
+    if (req_comp == 0) {
+      req_comp = *comp;
     }
-    pfVar2 = stbi__ldr_to_hdr(puVar1,*param_3,*param_4,param_6);
+    pfVar1 = stbi__ldr_to_hdr(data,*x,*y,req_comp);
   }
-  return pfVar2;
+  return pfVar1;
 }
 
 
@@ -1089,27 +1076,25 @@ stbi_loadf_from_memory
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 float * __cdecl
-stbi_loadf_from_callbacks
-          (stbi_io_callbacks *param_1,void *param_2,int *param_3,int *param_4,int *param_5,
-          int param_6)
+stbi_loadf_from_callbacks(stbi_io_callbacks *clbk,void *user,int *x,int *y,int *comp,int req_comp)
 
 {
   int iVar1;
-  uchar *puVar2;
-  float *pfVar3;
+  uchar *data;
+  float *pfVar2;
   undefined1 auStackY_138 [32];
   stbi__context local_108;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_108.io.read = param_1->read;
-  local_108.io.skip = param_1->skip;
-  local_108.io.eof = param_1->eof;
+  local_108.io.read = clbk->read;
+  local_108.io.skip = clbk->skip;
+  local_108.io.eof = clbk->eof;
   local_108.img_buffer_original = local_108.buffer_start;
   local_108.buflen = 0x80;
   local_108.read_from_callbacks = 1;
-  local_108.io_user_data = param_2;
-  iVar1 = (*local_108.io.read)(param_2,(char *)local_108.buffer_start,0x80);
+  local_108.io_user_data = user;
+  iVar1 = (*local_108.io.read)(user,(char *)local_108.buffer_start,0x80);
   if (iVar1 == 0) {
     local_108.img_buffer_end = local_108.buffer_start + 1;
     local_108.buffer_start[0] = '\0';
@@ -1120,18 +1105,18 @@ stbi_loadf_from_callbacks
   }
   local_108.img_buffer = local_108.buffer_start;
   local_108.img_buffer_original_end = local_108.img_buffer_end;
-  puVar2 = stbi__load_and_postprocess_8bit(&local_108,param_3,param_4,param_5,param_6);
-  if (puVar2 == (uchar *)0x0) {
-    pfVar3 = (float *)0x0;
+  data = stbi__load_and_postprocess_8bit(&local_108,x,y,comp,req_comp);
+  if (data == (uchar *)0x0) {
+    pfVar2 = (float *)0x0;
     stbi__g_failure_reason = "unknown image type";
   }
   else {
-    if (param_6 == 0) {
-      param_6 = *param_5;
+    if (req_comp == 0) {
+      req_comp = *comp;
     }
-    pfVar3 = stbi__ldr_to_hdr(puVar2,*param_3,*param_4,param_6);
+    pfVar2 = stbi__ldr_to_hdr(data,*x,*y,req_comp);
   }
-  return pfVar3;
+  return pfVar2;
 }
 
 
@@ -1144,20 +1129,20 @@ stbi_loadf_from_callbacks
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-float * __cdecl stbi_loadf(char *param_1,int *param_2,int *param_3,int *param_4,int param_5)
+float * __cdecl stbi_loadf(char *filename,int *x,int *y,int *comp,int req_comp)
 
 {
   errno_t eVar1;
   int iVar2;
-  uchar *puVar3;
-  float *pfVar4;
+  uchar *data;
+  float *pfVar3;
   undefined1 auStackY_168 [32];
   FILE *local_138 [2];
   stbi__context local_128;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  eVar1 = fopen_s(local_138,param_1,"rb");
+  eVar1 = fopen_s(local_138,filename,"rb");
   if ((eVar1 == 0) && (local_138[0] != (FILE *)0x0)) {
     local_128.img_buffer_original = local_128.buffer_start;
     local_128.io_user_data = local_138[0];
@@ -1167,7 +1152,7 @@ float * __cdecl stbi_loadf(char *param_1,int *param_2,int *param_3,int *param_4,
     local_128.io.eof = stbi__stdio_callbacks.eof;
     local_128.read_from_callbacks = 1;
     iVar2 = (*stbi__stdio_callbacks.read)(local_138[0],(char *)local_128.buffer_start,0x80);
-    pfVar4 = (float *)0x0;
+    pfVar3 = (float *)0x0;
     if (iVar2 == 0) {
       local_128.read_from_callbacks = 0;
       local_128.img_buffer_end = local_128.buffer_start + 1;
@@ -1178,23 +1163,23 @@ float * __cdecl stbi_loadf(char *param_1,int *param_2,int *param_3,int *param_4,
     }
     local_128.img_buffer = local_128.buffer_start;
     local_128.img_buffer_original_end = local_128.img_buffer_end;
-    puVar3 = stbi__load_and_postprocess_8bit(&local_128,param_2,param_3,param_4,param_5);
-    if (puVar3 == (uchar *)0x0) {
+    data = stbi__load_and_postprocess_8bit(&local_128,x,y,comp,req_comp);
+    if (data == (uchar *)0x0) {
       stbi__g_failure_reason = "unknown image type";
     }
     else {
-      if (param_5 == 0) {
-        param_5 = *param_4;
+      if (req_comp == 0) {
+        req_comp = *comp;
       }
-      pfVar4 = stbi__ldr_to_hdr(puVar3,*param_2,*param_3,param_5);
+      pfVar3 = stbi__ldr_to_hdr(data,*x,*y,req_comp);
     }
     fclose(local_138[0]);
   }
   else {
     stbi__g_failure_reason = "can\'t fopen";
-    pfVar4 = (float *)0x0;
+    pfVar3 = (float *)0x0;
   }
-  return pfVar4;
+  return pfVar3;
 }
 
 
@@ -1207,13 +1192,12 @@ float * __cdecl stbi_loadf(char *param_1,int *param_2,int *param_3,int *param_4,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-float * __cdecl
-stbi_loadf_from_file(_iobuf *param_1,int *param_2,int *param_3,int *param_4,int param_5)
+float * __cdecl stbi_loadf_from_file(_iobuf *f,int *x,int *y,int *comp,int req_comp)
 
 {
   int iVar1;
-  uchar *puVar2;
-  float *pfVar3;
+  uchar *data;
+  float *pfVar2;
   undefined1 auStackY_138 [32];
   stbi__context local_108;
   ulonglong local_28;
@@ -1225,8 +1209,8 @@ stbi_loadf_from_file(_iobuf *param_1,int *param_2,int *param_3,int *param_4,int 
   local_108.io.read = stbi__stdio_callbacks.read;
   local_108.io.skip = stbi__stdio_callbacks.skip;
   local_108.io.eof = stbi__stdio_callbacks.eof;
-  local_108.io_user_data = param_1;
-  iVar1 = (*stbi__stdio_callbacks.read)(param_1,(char *)local_108.buffer_start,0x80);
+  local_108.io_user_data = f;
+  iVar1 = (*stbi__stdio_callbacks.read)(f,(char *)local_108.buffer_start,0x80);
   if (iVar1 == 0) {
     local_108.img_buffer_end = local_108.buffer_start + 1;
     local_108.buffer_start[0] = '\0';
@@ -1237,24 +1221,24 @@ stbi_loadf_from_file(_iobuf *param_1,int *param_2,int *param_3,int *param_4,int 
   }
   local_108.img_buffer = local_108.buffer_start;
   local_108.img_buffer_original_end = local_108.img_buffer_end;
-  puVar2 = stbi__load_and_postprocess_8bit(&local_108,param_2,param_3,param_4,param_5);
-  if (puVar2 == (uchar *)0x0) {
-    pfVar3 = (float *)0x0;
+  data = stbi__load_and_postprocess_8bit(&local_108,x,y,comp,req_comp);
+  if (data == (uchar *)0x0) {
+    pfVar2 = (float *)0x0;
     stbi__g_failure_reason = "unknown image type";
   }
   else {
-    if (param_5 == 0) {
-      param_5 = *param_4;
+    if (req_comp == 0) {
+      req_comp = *comp;
     }
-    pfVar3 = stbi__ldr_to_hdr(puVar2,*param_2,*param_3,param_5);
+    pfVar2 = stbi__ldr_to_hdr(data,*x,*y,req_comp);
   }
-  return pfVar3;
+  return pfVar2;
 }
 
 
 // 143859140  stbi_is_hdr_from_memory  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1533)
 
-int __cdecl stbi_is_hdr_from_memory(uchar *param_1,int param_2)
+int __cdecl stbi_is_hdr_from_memory(uchar *buffer,int len)
 
 {
   return 0;
@@ -1263,13 +1247,13 @@ int __cdecl stbi_is_hdr_from_memory(uchar *param_1,int param_2)
 
 // 1438590D0  stbi_is_hdr  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1547)
 
-int __cdecl stbi_is_hdr(char *param_1)
+int __cdecl stbi_is_hdr(char *filename)
 
 {
   errno_t eVar1;
   FILE *local_res10 [3];
   
-  eVar1 = fopen_s(local_res10,param_1,"rb");
+  eVar1 = fopen_s(local_res10,filename,"rb");
   if ((eVar1 == 0) && (local_res10[0] != (FILE *)0x0)) {
     fclose(local_res10[0]);
   }
@@ -1279,7 +1263,7 @@ int __cdecl stbi_is_hdr(char *param_1)
 
 // 143859130  stbi_is_hdr_from_file  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1558)
 
-int __cdecl stbi_is_hdr_from_file(_iobuf *param_1)
+int __cdecl stbi_is_hdr_from_file(_iobuf *f)
 
 {
   return 0;
@@ -1288,7 +1272,7 @@ int __cdecl stbi_is_hdr_from_file(_iobuf *param_1)
 
 // 143859120  stbi_is_hdr_from_callbacks  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1575)
 
-int __cdecl stbi_is_hdr_from_callbacks(stbi_io_callbacks *param_1,void *param_2)
+int __cdecl stbi_is_hdr_from_callbacks(stbi_io_callbacks *clbk,void *user)
 
 {
   return 0;
@@ -1298,10 +1282,10 @@ int __cdecl stbi_is_hdr_from_callbacks(stbi_io_callbacks *param_1,void *param_2)
 // 143859150  stbi_ldr_to_hdr_gamma  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1590)
 // global stbi__l2h_gamma 14888e078 HighGlobal float (4)
 
-void __cdecl stbi_ldr_to_hdr_gamma(float param_1)
+void __cdecl stbi_ldr_to_hdr_gamma(float gamma)
 
 {
-  stbi__l2h_gamma = param_1;
+  stbi__l2h_gamma = gamma;
   return;
 }
 
@@ -1309,10 +1293,10 @@ void __cdecl stbi_ldr_to_hdr_gamma(float param_1)
 // 143859160  stbi_ldr_to_hdr_scale  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1591)
 // global stbi__l2h_scale 14888e07c HighGlobal float (4)
 
-void __cdecl stbi_ldr_to_hdr_scale(float param_1)
+void __cdecl stbi_ldr_to_hdr_scale(float scale)
 
 {
-  stbi__l2h_scale = param_1;
+  stbi__l2h_scale = scale;
   return;
 }
 
@@ -1320,10 +1304,10 @@ void __cdecl stbi_ldr_to_hdr_scale(float param_1)
 // 143858300  stbi_hdr_to_ldr_gamma  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1596)
 // global stbi__h2l_gamma_i 14888e080 HighGlobal float (4)
 
-void __cdecl stbi_hdr_to_ldr_gamma(float param_1)
+void __cdecl stbi_hdr_to_ldr_gamma(float gamma)
 
 {
-  stbi__h2l_gamma_i = 1.0 / param_1;
+  stbi__h2l_gamma_i = 1.0 / gamma;
   return;
 }
 
@@ -1331,63 +1315,63 @@ void __cdecl stbi_hdr_to_ldr_gamma(float param_1)
 // 143858320  stbi_hdr_to_ldr_scale  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1597)
 // global stbi__h2l_scale_i 14888e084 HighGlobal float (4)
 
-void __cdecl stbi_hdr_to_ldr_scale(float param_1)
+void __cdecl stbi_hdr_to_ldr_scale(float scale)
 
 {
-  stbi__h2l_scale_i = 1.0 / param_1;
+  stbi__h2l_scale_i = 1.0 / scale;
   return;
 }
 
 
 // 143857350  stbi__refill_buffer  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1613)
 
-void __cdecl stbi__refill_buffer(stbi__context *param_1)
+void __cdecl stbi__refill_buffer(stbi__context *s)
 
 {
   uchar *puVar1;
   int iVar2;
   
-  puVar1 = param_1->buffer_start;
-  iVar2 = (*(param_1->io).read)(param_1->io_user_data,(char *)puVar1,param_1->buflen);
-  param_1->img_buffer = puVar1;
+  puVar1 = s->buffer_start;
+  iVar2 = (*(s->io).read)(s->io_user_data,(char *)puVar1,s->buflen);
+  s->img_buffer = puVar1;
   if (iVar2 == 0) {
-    param_1->read_from_callbacks = 0;
-    param_1->img_buffer_end = param_1->buffer_start + 1;
+    s->read_from_callbacks = 0;
+    s->img_buffer_end = s->buffer_start + 1;
     *puVar1 = '\0';
     return;
   }
-  param_1->img_buffer_end = param_1->buffer_start + iVar2;
+  s->img_buffer_end = s->buffer_start + iVar2;
   return;
 }
 
 
 // 143857B80  stbi__skip  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1652)
 
-void __cdecl stbi__skip(stbi__context *param_1,int param_2)
+void __cdecl stbi__skip(stbi__context *s,int n)
 
 {
   int iVar1;
   
-  if (param_2 < 0) {
-    param_1->img_buffer = param_1->img_buffer_end;
+  if (n < 0) {
+    s->img_buffer = s->img_buffer_end;
     return;
   }
-  if (((param_1->io).read != (_func___cdecl_int_void_ptr_char_ptr_int *)0x0) &&
-     (iVar1 = *(int *)&param_1->img_buffer_end - *(int *)&param_1->img_buffer, iVar1 < param_2)) {
-    param_1->img_buffer = param_1->img_buffer_end;
+  if (((s->io).read != (_func___cdecl_int_void_ptr_char_ptr_int *)0x0) &&
+     (iVar1 = *(int *)&s->img_buffer_end - *(int *)&s->img_buffer, iVar1 < n)) {
+    s->img_buffer = s->img_buffer_end;
                     /* WARNING: Could not recover jumptable at 0x000143857bc2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*(param_1->io).skip)(param_1->io_user_data,param_2 - iVar1);
+    (*(s->io).skip)(s->io_user_data,n - iVar1);
     return;
   }
-  param_1->img_buffer = param_1->img_buffer + param_2;
+  s->img_buffer = s->img_buffer + n;
   return;
 }
 
 
 // 1438501F0  stbi__get16be  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1693)
 
-int __cdecl stbi__get16be(stbi__context *param_1)
+int __cdecl stbi__get16be(stbi__context *s)
 
 {
   byte bVar1;
@@ -1395,32 +1379,32 @@ int __cdecl stbi__get16be(stbi__context *param_1)
   byte *pbVar3;
   byte bVar4;
   
-  pbVar2 = param_1->img_buffer;
-  pbVar3 = param_1->img_buffer_end;
+  pbVar2 = s->img_buffer;
+  pbVar3 = s->img_buffer_end;
   if (pbVar2 < pbVar3) {
     bVar4 = *pbVar2;
     pbVar2 = pbVar2 + 1;
-    param_1->img_buffer = pbVar2;
+    s->img_buffer = pbVar2;
   }
-  else if (param_1->read_from_callbacks == 0) {
+  else if (s->read_from_callbacks == 0) {
     bVar4 = 0;
   }
   else {
-    stbi__refill_buffer(param_1);
-    pbVar3 = param_1->img_buffer_end;
-    bVar4 = *param_1->img_buffer;
-    pbVar2 = param_1->img_buffer + 1;
-    param_1->img_buffer = pbVar2;
+    stbi__refill_buffer(s);
+    pbVar3 = s->img_buffer_end;
+    bVar4 = *s->img_buffer;
+    pbVar2 = s->img_buffer + 1;
+    s->img_buffer = pbVar2;
   }
   if (pbVar3 <= pbVar2) {
-    if (param_1->read_from_callbacks == 0) {
+    if (s->read_from_callbacks == 0) {
       return (uint)bVar4 * 0x100;
     }
-    stbi__refill_buffer(param_1);
-    pbVar2 = param_1->img_buffer;
+    stbi__refill_buffer(s);
+    pbVar2 = s->img_buffer;
   }
   bVar1 = *pbVar2;
-  param_1->img_buffer = pbVar2 + 1;
+  s->img_buffer = pbVar2 + 1;
   return (uint)bVar1 + (uint)bVar4 * 0x100;
 }
 
@@ -1434,8 +1418,7 @@ int __cdecl stbi__get16be(stbi__context *param_1)
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 // ptradd PTRADD 156782668 -1 1
 
-uchar * __cdecl
-stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint param_5)
+uchar * __cdecl stbi__convert_format(uchar *data,int img_n,int req_comp,uint x,uint y)
 
 {
   ulonglong uVar1;
@@ -1448,32 +1431,32 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
   int iVar8;
   byte *pbVar9;
   
-  if (param_3 == param_2) {
-    return param_1;
+  if (req_comp == img_n) {
+    return data;
   }
-  if (((((-1 < param_3) && (-1 < (int)param_4)) &&
-       ((param_4 == 0 || (param_3 <= (int)(0x7fffffff / (longlong)(int)param_4))))) &&
-      ((iVar8 = param_3 * param_4, -1 < iVar8 && (-1 < (int)param_5)))) &&
-     ((param_5 == 0 || (iVar8 <= (int)(0x7fffffff / (longlong)(int)param_5))))) {
+  if (((((-1 < req_comp) && (-1 < (int)x)) &&
+       ((x == 0 || (req_comp <= (int)(0x7fffffff / (longlong)(int)x))))) &&
+      ((iVar8 = req_comp * x, -1 < iVar8 && (-1 < (int)y)))) &&
+     ((y == 0 || (iVar8 <= (int)(0x7fffffff / (longlong)(int)y))))) {
     if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
-      uVar1 = stbi_mem.index + (longlong)(int)(iVar8 * param_5);
+      uVar1 = stbi_mem.index + (longlong)(int)(iVar8 * y);
       if (stbi_mem.size <= uVar1) goto LAB_14384e069;
       puVar6 = stbi_mem.data + stbi_mem.index;
       stbi_mem.old_index = stbi_mem.index;
       stbi_mem.index = uVar1;
     }
     else {
-      puVar6 = (*alt_stb_malloc)((longlong)(int)(iVar8 * param_5));
+      puVar6 = (*alt_stb_malloc)((longlong)(int)(iVar8 * y));
     }
     if (puVar6 != (uchar *)0x0) {
       iVar8 = 0;
-      if (0 < (int)param_5) {
+      if (0 < (int)y) {
         do {
-          pbVar9 = param_1 + iVar8 * param_2 * param_4;
-          pbVar7 = puVar6 + iVar8 * param_3 * param_4;
-          switch(param_3 + -10 + param_2 * 8) {
+          pbVar9 = data + iVar8 * img_n * x;
+          pbVar7 = puVar6 + iVar8 * req_comp * x;
+          switch(req_comp + -10 + img_n * 8) {
           case 0:
-            uVar5 = param_4;
+            uVar5 = x;
             while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
               *pbVar7 = *pbVar9;
               pbVar9 = pbVar9 + 1;
@@ -1482,7 +1465,7 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
             }
             break;
           case 1:
-            uVar5 = param_4;
+            uVar5 = x;
             while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
               bVar2 = *pbVar9;
               pbVar7[2] = bVar2;
@@ -1493,7 +1476,7 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
             }
             break;
           case 2:
-            uVar5 = param_4;
+            uVar5 = x;
             while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
               bVar2 = *pbVar9;
               pbVar7[2] = bVar2;
@@ -1505,7 +1488,7 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
             }
             break;
           case 7:
-            uVar5 = param_4;
+            uVar5 = x;
             while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
               *pbVar7 = *pbVar9;
               pbVar7 = pbVar7 + 1;
@@ -1513,7 +1496,7 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
             }
             break;
           case 9:
-            uVar5 = param_4;
+            uVar5 = x;
             while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
               bVar2 = *pbVar9;
               pbVar7[2] = bVar2;
@@ -1524,7 +1507,7 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
             }
             break;
           case 10:
-            uVar5 = param_4;
+            uVar5 = x;
             while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
               bVar2 = *pbVar9;
               pbVar7[2] = bVar2;
@@ -1536,7 +1519,7 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
             }
             break;
           case 0xf:
-            uVar5 = param_4;
+            uVar5 = x;
             while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
               *pbVar7 = (byte)((uint)pbVar9[1] * 0x96 + (uint)pbVar9[2] * 0x1d +
                                (uint)*pbVar9 * 0x4d >> 8);
@@ -1545,7 +1528,7 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
             }
             break;
           case 0x10:
-            uVar5 = param_4;
+            uVar5 = x;
             while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
               bVar2 = pbVar9[1];
               bVar3 = pbVar9[2];
@@ -1557,7 +1540,7 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
             }
             break;
           case 0x12:
-            uVar5 = param_4;
+            uVar5 = x;
             while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
               *pbVar7 = *pbVar9;
               pbVar7[1] = pbVar9[1];
@@ -1568,7 +1551,7 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
             }
             break;
           case 0x17:
-            uVar5 = param_4;
+            uVar5 = x;
             while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
               *pbVar7 = (byte)((uint)pbVar9[1] * 0x96 + (uint)pbVar9[2] * 0x1d +
                                (uint)*pbVar9 * 0x4d >> 8);
@@ -1577,7 +1560,7 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
             }
             break;
           case 0x18:
-            uVar5 = param_4;
+            uVar5 = x;
             while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
               *pbVar7 = (byte)((uint)pbVar9[1] * 0x96 + (uint)pbVar9[2] * 0x1d +
                                (uint)*pbVar9 * 0x4d >> 8);
@@ -1587,7 +1570,7 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
             }
             break;
           case 0x19:
-            uVar5 = param_4;
+            uVar5 = x;
             while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
               *pbVar7 = *pbVar9;
               pbVar7[1] = pbVar9[1];
@@ -1597,18 +1580,18 @@ stbi__convert_format(uchar *param_1,int param_2,int param_3,uint param_4,uint pa
             }
           }
           iVar8 = iVar8 + 1;
-        } while (iVar8 < (int)param_5);
+        } while (iVar8 < (int)y);
       }
       if (alt_stb_free == (_func___cdecl_void_void_ptr *)0x0) {
         return puVar6;
       }
-      (*alt_stb_free)(param_1);
+      (*alt_stb_free)(data);
       return puVar6;
     }
   }
 LAB_14384e069:
   if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
-    (*alt_stb_free)(param_1);
+    (*alt_stb_free)(data);
   }
   stbi__g_failure_reason = "outofmem";
   return (uchar *)0x0;
@@ -1624,8 +1607,7 @@ LAB_14384e069:
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 // ptradd PTRADD 156782668 -1 1
 
-ushort * __cdecl
-stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint param_5)
+ushort * __cdecl stbi__convert_format16(ushort *data,int img_n,int req_comp,uint x,uint y)
 
 {
   ushort uVar1;
@@ -1638,10 +1620,10 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
   ulonglong uVar8;
   int iVar9;
   
-  if (param_3 == param_2) {
-    return param_1;
+  if (req_comp == img_n) {
+    return data;
   }
-  uVar8 = (ulonglong)(param_3 * param_4 * param_5 * 2);
+  uVar8 = (ulonglong)(req_comp * x * y * 2);
   if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
     uVar8 = uVar8 + stbi_mem.index;
     if (stbi_mem.size <= uVar8) goto LAB_14384da9d;
@@ -1654,13 +1636,13 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
   }
   if (puVar7 != (ushort *)0x0) {
     iVar9 = 0;
-    if (0 < (int)param_5) {
+    if (0 < (int)y) {
       do {
-        puVar4 = param_1 + iVar9 * param_2 * param_4;
-        puVar5 = puVar7 + iVar9 * param_3 * param_4;
-        switch(param_3 + -10 + param_2 * 8) {
+        puVar4 = data + iVar9 * img_n * x;
+        puVar5 = puVar7 + iVar9 * req_comp * x;
+        switch(req_comp + -10 + img_n * 8) {
         case 0:
-          uVar6 = param_4;
+          uVar6 = x;
           while (uVar6 = uVar6 - 1, -1 < (int)uVar6) {
             *puVar5 = *puVar4;
             puVar4 = puVar4 + 1;
@@ -1669,7 +1651,7 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
           }
           break;
         case 1:
-          uVar6 = param_4;
+          uVar6 = x;
           while (uVar6 = uVar6 - 1, -1 < (int)uVar6) {
             uVar1 = *puVar4;
             puVar5[2] = uVar1;
@@ -1680,7 +1662,7 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
           }
           break;
         case 2:
-          uVar6 = param_4;
+          uVar6 = x;
           while (uVar6 = uVar6 - 1, -1 < (int)uVar6) {
             uVar1 = *puVar4;
             puVar5[2] = uVar1;
@@ -1692,7 +1674,7 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
           }
           break;
         case 7:
-          uVar6 = param_4;
+          uVar6 = x;
           while (uVar6 = uVar6 - 1, -1 < (int)uVar6) {
             *puVar5 = *puVar4;
             puVar5 = puVar5 + 1;
@@ -1700,7 +1682,7 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
           }
           break;
         case 9:
-          uVar6 = param_4;
+          uVar6 = x;
           while (uVar6 = uVar6 - 1, -1 < (int)uVar6) {
             uVar1 = *puVar4;
             puVar5[2] = uVar1;
@@ -1711,7 +1693,7 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
           }
           break;
         case 10:
-          uVar6 = param_4;
+          uVar6 = x;
           while (uVar6 = uVar6 - 1, -1 < (int)uVar6) {
             uVar1 = *puVar4;
             puVar5[2] = uVar1;
@@ -1723,7 +1705,7 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
           }
           break;
         case 0xf:
-          uVar6 = param_4;
+          uVar6 = x;
           while (uVar6 = uVar6 - 1, -1 < (int)uVar6) {
             *puVar5 = (ushort)((uint)puVar4[1] * 0x96 + (uint)puVar4[2] * 0x1d +
                                (uint)*puVar4 * 0x4d >> 8);
@@ -1732,7 +1714,7 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
           }
           break;
         case 0x10:
-          uVar6 = param_4;
+          uVar6 = x;
           while (uVar6 = uVar6 - 1, -1 < (int)uVar6) {
             uVar1 = puVar4[1];
             uVar2 = puVar4[2];
@@ -1744,7 +1726,7 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
           }
           break;
         case 0x12:
-          uVar6 = param_4;
+          uVar6 = x;
           while (uVar6 = uVar6 - 1, -1 < (int)uVar6) {
             *puVar5 = *puVar4;
             puVar5[1] = puVar4[1];
@@ -1755,7 +1737,7 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
           }
           break;
         case 0x17:
-          uVar6 = param_4;
+          uVar6 = x;
           while (uVar6 = uVar6 - 1, -1 < (int)uVar6) {
             *puVar5 = (ushort)((uint)puVar4[1] * 0x96 + (uint)puVar4[2] * 0x1d +
                                (uint)*puVar4 * 0x4d >> 8);
@@ -1764,7 +1746,7 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
           }
           break;
         case 0x18:
-          uVar6 = param_4;
+          uVar6 = x;
           while (uVar6 = uVar6 - 1, -1 < (int)uVar6) {
             *puVar5 = (ushort)((uint)puVar4[1] * 0x96 + (uint)puVar4[2] * 0x1d +
                                (uint)*puVar4 * 0x4d >> 8);
@@ -1774,7 +1756,7 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
           }
           break;
         case 0x19:
-          uVar6 = param_4;
+          uVar6 = x;
           while (uVar6 = uVar6 - 1, -1 < (int)uVar6) {
             *puVar5 = *puVar4;
             puVar5[1] = puVar4[1];
@@ -1784,17 +1766,17 @@ stbi__convert_format16(ushort *param_1,int param_2,int param_3,uint param_4,uint
           }
         }
         iVar9 = iVar9 + 1;
-      } while (iVar9 < (int)param_5);
+      } while (iVar9 < (int)y);
     }
     if (alt_stb_free == (_func___cdecl_void_void_ptr *)0x0) {
       return puVar7;
     }
-    (*alt_stb_free)(param_1);
+    (*alt_stb_free)(data);
     return puVar7;
   }
 LAB_14384da9d:
   if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
-    (*alt_stb_free)(param_1);
+    (*alt_stb_free)(data);
   }
   stbi__g_failure_reason = "outofmem";
   return (ushort *)0x0;
@@ -1812,7 +1794,7 @@ LAB_14384da9d:
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 // ptradd PTRADD 156782668 -1 1
 
-float * __cdecl stbi__ldr_to_hdr(uchar *param_1,int param_2,int param_3,int param_4)
+float * __cdecl stbi__ldr_to_hdr(uchar *data,int x,int y,int comp)
 
 {
   byte *pbVar1;
@@ -1836,15 +1818,14 @@ float * __cdecl stbi__ldr_to_hdr(uchar *param_1,int param_2,int param_3,int para
   float fVar19;
   float fVar20;
   
-  uVar16 = (ulonglong)param_4;
-  if (param_1 == (uchar *)0x0) {
+  uVar16 = (ulonglong)comp;
+  if (data == (uchar *)0x0) {
     return (float *)0x0;
   }
-  if ((((((-1 < param_2) && (-1 < param_3)) &&
-        ((param_3 == 0 || (param_2 <= (int)(0x7fffffff / (longlong)param_3))))) &&
-       ((uVar8 = param_2 * param_3, -1 < (int)uVar8 && (-1 < param_4)))) &&
-      ((param_4 == 0 || ((int)uVar8 <= (int)(0x7fffffff / (longlong)param_4))))) &&
-     ((iVar3 = uVar8 * param_4, -1 < iVar3 && (iVar3 < 0x20000000)))) {
+  if ((((((-1 < x) && (-1 < y)) && ((y == 0 || (x <= (int)(0x7fffffff / (longlong)y))))) &&
+       ((uVar8 = x * y, -1 < (int)uVar8 && (-1 < comp)))) &&
+      ((comp == 0 || ((int)uVar8 <= (int)(0x7fffffff / (longlong)comp))))) &&
+     ((iVar3 = uVar8 * comp, -1 < iVar3 && (iVar3 < 0x20000000)))) {
     if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
       uVar15 = stbi_mem.index + (longlong)(iVar3 * 4);
       if (stbi_mem.size <= uVar15) goto LAB_143852f29;
@@ -1856,14 +1837,14 @@ float * __cdecl stbi__ldr_to_hdr(uchar *param_1,int param_2,int param_3,int para
       pfVar5 = (*alt_stb_malloc)((longlong)(iVar3 * 4));
     }
     if (pfVar5 != (float *)0x0) {
-      iVar3 = param_4;
+      iVar3 = comp;
       if ((uVar16 & 1) == 0) {
-        iVar3 = param_4 + -1;
+        iVar3 = comp + -1;
       }
       fVar18 = 0.003921569;
       if (0 < (int)uVar8) {
         uVar15 = (ulonglong)uVar8;
-        puVar9 = param_1;
+        puVar9 = data;
         pfVar12 = pfVar5;
         fVar18 = 0.003921569;
         fVar19 = stbi__l2h_gamma;
@@ -1885,13 +1866,13 @@ float * __cdecl stbi__ldr_to_hdr(uchar *param_1,int param_2,int param_3,int para
         } while (uVar15 != 0);
       }
       iVar14 = 0;
-      if (iVar3 < param_4) {
+      if (iVar3 < comp) {
         if (3 < (int)uVar8) {
-          lVar6 = (longlong)(iVar3 + param_4 * 2);
-          lVar13 = (iVar3 + param_4) - lVar6;
-          lVar7 = (iVar3 + param_4 * 3) - lVar6;
+          lVar6 = (longlong)(iVar3 + comp * 2);
+          lVar13 = (iVar3 + comp) - lVar6;
+          lVar7 = (iVar3 + comp * 3) - lVar6;
           uVar4 = (uVar8 - 4 >> 2) + 1;
-          pbVar11 = param_1 + lVar6;
+          pbVar11 = data + lVar6;
           pfVar12 = pfVar5 + lVar6;
           uVar15 = (ulonglong)uVar4;
           iVar14 = uVar4 * 4;
@@ -1900,15 +1881,15 @@ float * __cdecl stbi__ldr_to_hdr(uchar *param_1,int param_2,int param_3,int para
             pfVar12[lVar13] = (float)pbVar11[lVar13] * fVar18;
             *pfVar12 = (float)*pbVar11 * fVar18;
             pbVar1 = pbVar11 + lVar7;
-            pbVar11 = pbVar11 + param_4 * 4;
+            pbVar11 = pbVar11 + comp * 4;
             pfVar12[lVar7] = (float)*pbVar1 * fVar18;
-            pfVar12 = pfVar12 + param_4 * 4;
+            pfVar12 = pfVar12 + comp * 4;
             uVar15 = uVar15 - 1;
           } while (uVar15 != 0);
         }
         if (iVar14 < (int)uVar8) {
-          iVar3 = iVar14 * param_4 + iVar3;
-          pbVar11 = param_1 + iVar3;
+          iVar3 = iVar14 * comp + iVar3;
+          pbVar11 = data + iVar3;
           pfVar12 = pfVar5 + iVar3;
           uVar15 = (ulonglong)(uVar8 - iVar14);
           do {
@@ -1923,13 +1904,13 @@ float * __cdecl stbi__ldr_to_hdr(uchar *param_1,int param_2,int param_3,int para
       if (alt_stb_free == (_func___cdecl_void_void_ptr *)0x0) {
         return pfVar5;
       }
-      (*alt_stb_free)(param_1);
+      (*alt_stb_free)(data);
       return pfVar5;
     }
   }
 LAB_143852f29:
   if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
-    (*alt_stb_free)(param_1);
+    (*alt_stb_free)(data);
   }
   stbi__g_failure_reason = "outofmem";
   return (float *)0x0;
@@ -1939,7 +1920,7 @@ LAB_143852f29:
 // 14384CDE0  stbi__build_huffman  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:1981)
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 
-int __cdecl stbi__build_huffman(stbi__huffman *param_1,int *param_2)
+int __cdecl stbi__build_huffman(stbi__huffman *h,int *count)
 
 {
   uint uVar1;
@@ -1963,24 +1944,24 @@ int __cdecl stbi__build_huffman(stbi__huffman *param_1,int *param_2)
   uVar9 = uVar10;
   uVar12 = uVar10;
   do {
-    if (0 < *param_2) {
+    if (0 < *count) {
       uVar2 = uVar10;
       do {
-        param_1->size[uVar11] = (char)uVar12 + '\x01';
+        h->size[uVar11] = (char)uVar12 + '\x01';
         uVar9 = (ulonglong)((int)uVar9 + 1);
         uVar11 = uVar11 + 1;
         uVar1 = (int)uVar2 + 1;
         uVar2 = (ulonglong)uVar1;
-      } while ((int)uVar1 < *param_2);
+      } while ((int)uVar1 < *count);
     }
     uVar1 = (int)uVar12 + 1;
     uVar12 = (ulonglong)uVar1;
-    param_2 = param_2 + 1;
+    count = count + 1;
   } while ((int)uVar1 < 0x10);
-  puVar8 = param_1->size;
+  puVar8 = h->size;
   uVar1 = 1;
-  puVar14 = param_1->maxcode;
-  param_1->size[(int)uVar9] = '\0';
+  puVar14 = h->maxcode;
+  h->size[(int)uVar9] = '\0';
   iVar15 = 0xf;
   uVar11 = uVar10;
   uVar9 = uVar10;
@@ -1991,7 +1972,7 @@ int __cdecl stbi__build_huffman(stbi__huffman *param_1,int *param_2)
     uVar7 = (uint)uVar11;
     puVar14[0x12] = (int)uVar9 - uVar7;
     if (*puVar13 == uVar1) {
-      puVar4 = param_1->code + uVar12;
+      puVar4 = h->code + uVar12;
       do {
         uVar12 = uVar12 + 1;
         *puVar4 = (ushort)uVar11;
@@ -2012,16 +1993,16 @@ int __cdecl stbi__build_huffman(stbi__huffman *param_1,int *param_2)
     uVar1 = uVar1 + 1;
     iVar15 = iVar15 + -1;
     if (iVar15 < 0) {
-      param_1->maxcode[(int)uVar1] = 0xffffffff;
-      memset(param_1,0xff,0x200);
+      h->maxcode[(int)uVar1] = 0xffffffff;
+      memset(h,0xff,0x200);
       if (0 < (int)uVar9) {
-        puVar4 = param_1->code;
+        puVar4 = h->code;
         do {
           if (*puVar8 < 10) {
             bVar3 = 9 - *puVar8;
             iVar15 = 1 << (bVar3 & 0x1f);
             if (0 < iVar15) {
-              puVar13 = param_1->fast + (int)((uint)*puVar4 << (bVar3 & 0x1f));
+              puVar13 = h->fast + (int)((uint)*puVar4 << (bVar3 & 0x1f));
               for (lVar5 = (longlong)iVar15; lVar5 != 0; lVar5 = lVar5 + -1) {
                 *puVar13 = (uchar)uVar10;
                 puVar13 = puVar13 + 1;
@@ -2042,7 +2023,7 @@ int __cdecl stbi__build_huffman(stbi__huffman *param_1,int *param_2)
 
 // 1438503D0  stbi__grow_buffer_unsafe  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:2050)
 
-void __cdecl stbi__grow_buffer_unsafe(stbi__jpeg *param_1)
+void __cdecl stbi__grow_buffer_unsafe(stbi__jpeg *j)
 
 {
   stbi__context *psVar1;
@@ -2054,8 +2035,8 @@ void __cdecl stbi__grow_buffer_unsafe(stbi__jpeg *param_1)
   uint uVar7;
   
   do {
-    if (param_1->nomore == 0) {
-      psVar1 = param_1->s;
+    if (j->nomore == 0) {
+      psVar1 = j->s;
       pbVar2 = psVar1->img_buffer;
       if (pbVar2 < psVar1->img_buffer_end) {
         bVar5 = *pbVar2;
@@ -2081,7 +2062,7 @@ void __cdecl stbi__grow_buffer_unsafe(stbi__jpeg *param_1)
       }
       uVar7 = (uint)bVar5;
       if (uVar7 == 0xff) {
-        psVar1 = param_1->s;
+        psVar1 = j->s;
         puVar3 = psVar1->img_buffer;
         if (puVar3 < psVar1->img_buffer_end) {
           uVar6 = *puVar3;
@@ -2106,7 +2087,7 @@ void __cdecl stbi__grow_buffer_unsafe(stbi__jpeg *param_1)
           psVar1->img_buffer = psVar1->img_buffer + 1;
         }
         while (uVar6 == 0xff) {
-          psVar1 = param_1->s;
+          psVar1 = j->s;
           puVar3 = psVar1->img_buffer;
           if (puVar3 < psVar1->img_buffer_end) {
             uVar6 = *puVar3;
@@ -2132,8 +2113,8 @@ void __cdecl stbi__grow_buffer_unsafe(stbi__jpeg *param_1)
           }
         }
         if (uVar6 != '\0') {
-          param_1->marker = uVar6;
-          param_1->nomore = 1;
+          j->marker = uVar6;
+          j->nomore = 1;
           return;
         }
       }
@@ -2141,10 +2122,9 @@ void __cdecl stbi__grow_buffer_unsafe(stbi__jpeg *param_1)
     else {
       uVar7 = 0;
     }
-    param_1->code_buffer = param_1->code_buffer | uVar7 << (0x18U - (char)param_1->code_bits & 0x1f)
-    ;
-    iVar4 = param_1->code_bits + 8;
-    param_1->code_bits = iVar4;
+    j->code_buffer = j->code_buffer | uVar7 << (0x18U - (char)j->code_bits & 0x1f);
+    iVar4 = j->code_bits + 8;
+    j->code_bits = iVar4;
     if (0x18 < iVar4) {
       return;
     }
@@ -2157,8 +2137,8 @@ void __cdecl stbi__grow_buffer_unsafe(stbi__jpeg *param_1)
 
 int __cdecl
 stbi__jpeg_decode_block
-          (stbi__jpeg *param_1,short *param_2,stbi__huffman *param_3,stbi__huffman *param_4,
-          short *param_5,int param_6,ushort *param_7)
+          (stbi__jpeg *j,short *data,stbi__huffman *hdc,stbi__huffman *hac,short *fac,int b,
+          ushort *dequant)
 
 {
   byte bVar1;
@@ -2175,14 +2155,13 @@ stbi__jpeg_decode_block
   uint uVar12;
   longlong lVar13;
   
-  if ((param_1->code_bits < 0x10) && (stbi__grow_buffer_unsafe(param_1), param_1->code_bits < 0x10))
-  {
-    stbi__grow_buffer_unsafe(param_1);
+  if ((j->code_bits < 0x10) && (stbi__grow_buffer_unsafe(j), j->code_bits < 0x10)) {
+    stbi__grow_buffer_unsafe(j);
   }
-  uVar12 = param_1->code_buffer;
-  bVar4 = param_3->fast[uVar12 >> 0x17];
+  uVar12 = j->code_buffer;
+  bVar4 = hdc->fast[uVar12 >> 0x17];
   if (bVar4 == 0xff) {
-    puVar3 = param_3->maxcode + 10;
+    puVar3 = hdc->maxcode + 10;
     iVar11 = 10;
     uVar6 = *puVar3;
     while (uVar6 <= uVar12 >> 0x10) {
@@ -2190,63 +2169,63 @@ stbi__jpeg_decode_block
       puVar3 = puVar3 + 1;
       uVar6 = *puVar3;
     }
-    iVar7 = param_1->code_bits;
+    iVar7 = j->code_bits;
     if (iVar11 == 0x11) {
 LAB_143851b35:
-      param_1->code_bits = iVar7 + -0x10;
+      j->code_bits = iVar7 + -0x10;
     }
     else if (iVar11 <= iVar7) {
       uVar6 = stbi__bmask[iVar11];
-      iVar8 = param_3->delta[iVar11];
-      param_1->code_bits = iVar7 - iVar11;
-      param_1->code_buffer = uVar12 << ((byte)iVar11 & 0x1f);
-      bVar4 = param_3->values[(int)((uVar12 >> (0x20 - (byte)iVar11 & 0x1f) & uVar6) + iVar8)];
+      iVar8 = hdc->delta[iVar11];
+      j->code_bits = iVar7 - iVar11;
+      j->code_buffer = uVar12 << ((byte)iVar11 & 0x1f);
+      bVar4 = hdc->values[(int)((uVar12 >> (0x20 - (byte)iVar11 & 0x1f) & uVar6) + iVar8)];
       goto LAB_14385186a;
     }
   }
   else {
-    bVar1 = param_3->size[bVar4];
-    if ((int)(uint)bVar1 <= param_1->code_bits) {
-      param_1->code_buffer = uVar12 << (bVar1 & 0x1f);
-      param_1->code_bits = param_1->code_bits - (uint)bVar1;
-      bVar4 = param_3->values[bVar4];
+    bVar1 = hdc->size[bVar4];
+    if ((int)(uint)bVar1 <= j->code_bits) {
+      j->code_buffer = uVar12 << (bVar1 & 0x1f);
+      j->code_bits = j->code_bits - (uint)bVar1;
+      bVar4 = hdc->values[bVar4];
 LAB_14385186a:
-      memset(param_2,0,0x80);
+      memset(data,0,0x80);
       if (bVar4 == 0) {
         iVar11 = 0;
       }
       else {
-        iVar11 = param_1->code_bits;
+        iVar11 = j->code_bits;
         if (iVar11 < (int)(uint)bVar4) {
-          stbi__grow_buffer_unsafe(param_1);
-          iVar11 = param_1->code_bits;
+          stbi__grow_buffer_unsafe(j);
+          iVar11 = j->code_bits;
         }
-        uVar12 = param_1->code_buffer;
+        uVar12 = j->code_buffer;
         uVar6 = stbi__bmask[bVar4];
-        param_1->code_bits = iVar11 - (uint)bVar4;
+        j->code_bits = iVar11 - (uint)bVar4;
         uVar9 = uVar12 << (bVar4 & 0x1f) | uVar12 >> 0x20 - (bVar4 & 0x1f);
         iVar11 = (~((int)uVar12 >> 0x1f) & stbi__jbias[bVar4]) + (uVar6 & uVar9);
-        param_1->code_buffer = ~uVar6 & uVar9;
+        j->code_buffer = ~uVar6 & uVar9;
       }
       iVar8 = 1;
-      iVar11 = param_1->img_comp[param_6].dc_pred + iVar11;
-      param_1->img_comp[param_6].dc_pred = iVar11;
-      *param_2 = (short)iVar11 * *param_7;
+      iVar11 = j->img_comp[b].dc_pred + iVar11;
+      j->img_comp[b].dc_pred = iVar11;
+      *data = (short)iVar11 * *dequant;
       do {
-        iVar11 = param_1->code_bits;
+        iVar11 = j->code_bits;
         if (iVar11 < 0x10) {
-          stbi__grow_buffer_unsafe(param_1);
-          iVar11 = param_1->code_bits;
+          stbi__grow_buffer_unsafe(j);
+          iVar11 = j->code_bits;
         }
-        uVar12 = param_1->code_buffer;
-        sVar2 = param_5[uVar12 >> 0x17];
+        uVar12 = j->code_buffer;
+        sVar2 = fac[uVar12 >> 0x17];
         if (sVar2 == 0) {
           if (iVar11 < 0x10) {
-            stbi__grow_buffer_unsafe(param_1);
-            uVar12 = param_1->code_buffer;
+            stbi__grow_buffer_unsafe(j);
+            uVar12 = j->code_buffer;
           }
-          if (param_4->fast[uVar12 >> 0x17] == 0xff) {
-            puVar3 = param_4->maxcode + 10;
+          if (hac->fast[uVar12 >> 0x17] == 0xff) {
+            puVar3 = hac->maxcode + 10;
             iVar11 = 10;
             lVar13 = 10;
             uVar6 = *puVar3;
@@ -2256,25 +2235,25 @@ LAB_14385186a:
               lVar13 = lVar13 + 1;
               uVar6 = *puVar3;
             }
-            iVar7 = param_1->code_bits;
+            iVar7 = j->code_bits;
             if (iVar11 == 0x11) goto LAB_143851b35;
             if (iVar7 < iVar11) break;
             bVar4 = (byte)iVar11;
             iVar7 = iVar7 - iVar11;
             uVar5 = (ulonglong)
                     (int)((uVar12 >> (0x20 - bVar4 & 0x1f) & stbi__bmask[lVar13]) +
-                         param_4->delta[lVar13]);
+                         hac->delta[lVar13]);
           }
           else {
-            uVar5 = (ulonglong)param_4->fast[uVar12 >> 0x17];
-            bVar4 = param_4->size[uVar5];
-            if (param_1->code_bits < (int)(uint)bVar4) break;
-            iVar7 = param_1->code_bits - (uint)bVar4;
+            uVar5 = (ulonglong)hac->fast[uVar12 >> 0x17];
+            bVar4 = hac->size[uVar5];
+            if (j->code_bits < (int)(uint)bVar4) break;
+            iVar7 = j->code_bits - (uint)bVar4;
           }
           uVar12 = uVar12 << (bVar4 & 0x1f);
-          param_1->code_bits = iVar7;
-          param_1->code_buffer = uVar12;
-          bVar4 = param_4->values[uVar5];
+          j->code_bits = iVar7;
+          j->code_buffer = uVar12;
+          bVar4 = hac->values[uVar5];
           uVar6 = bVar4 & 0xf;
           if ((bVar4 & 0xf) == 0) {
             if (bVar4 != 0xf0) {
@@ -2287,26 +2266,25 @@ LAB_14385186a:
             iVar8 = iVar11 + 1;
             bVar4 = ""[iVar11];
             if (iVar7 < (int)uVar6) {
-              stbi__grow_buffer_unsafe(param_1);
-              iVar7 = param_1->code_bits;
-              uVar12 = param_1->code_buffer;
+              stbi__grow_buffer_unsafe(j);
+              iVar7 = j->code_bits;
+              uVar12 = j->code_buffer;
             }
             uVar10 = uVar12 << (sbyte)uVar6 | uVar12 >> 0x20 - (sbyte)uVar6;
             uVar9 = stbi__bmask[uVar6];
-            param_1->code_bits = iVar7 - uVar6;
-            param_1->code_buffer = ~uVar9 & uVar10;
-            param_2[bVar4] =
-                 ((~(ushort)((int)uVar12 >> 0x1f) & *(ushort *)(stbi__jbias + uVar6)) +
-                 ((ushort)uVar10 & (ushort)uVar9)) * param_7[bVar4];
+            j->code_bits = iVar7 - uVar6;
+            j->code_buffer = ~uVar9 & uVar10;
+            data[bVar4] = ((~(ushort)((int)uVar12 >> 0x1f) & *(ushort *)(stbi__jbias + uVar6)) +
+                          ((ushort)uVar10 & (ushort)uVar9)) * dequant[bVar4];
           }
         }
         else {
           uVar6 = (int)sVar2 & 0xf;
           iVar7 = iVar8 + ((int)sVar2 >> 4 & 0xfU);
-          param_1->code_buffer = uVar12 << (sbyte)uVar6;
+          j->code_buffer = uVar12 << (sbyte)uVar6;
           iVar8 = iVar7 + 1;
-          param_1->code_bits = iVar11 - uVar6;
-          param_2[""[iVar7]] = param_7[""[iVar7]] * (short)(char)((ushort)sVar2 >> 8);
+          j->code_bits = iVar11 - uVar6;
+          data[""[iVar7]] = dequant[""[iVar7]] * (short)(char)((ushort)sVar2 >> 8);
         }
         if (0x3f < iVar8) {
           return 1;
@@ -2322,9 +2300,7 @@ LAB_14385186a:
 // 143852480  stbi__jpeg_decode_block_prog_dc  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:2233)
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 
-int __cdecl
-stbi__jpeg_decode_block_prog_dc
-          (stbi__jpeg *param_1,short *param_2,stbi__huffman *param_3,int param_4)
+int __cdecl stbi__jpeg_decode_block_prog_dc(stbi__jpeg *j,short *data,stbi__huffman *hdc,int b)
 
 {
   byte bVar1;
@@ -2337,35 +2313,35 @@ stbi__jpeg_decode_block_prog_dc
   int iVar8;
   int iVar9;
   
-  if (param_1->spec_end != 0) {
+  if (j->spec_end != 0) {
     stbi__g_failure_reason = "can\'t merge dc and ac";
     return 0;
   }
-  if (param_1->code_bits < 0x10) {
-    stbi__grow_buffer_unsafe(param_1);
+  if (j->code_bits < 0x10) {
+    stbi__grow_buffer_unsafe(j);
   }
-  if (param_1->succ_high != 0) {
-    iVar9 = param_1->code_bits;
+  if (j->succ_high != 0) {
+    iVar9 = j->code_bits;
     if (iVar9 < 1) {
-      stbi__grow_buffer_unsafe(param_1);
-      iVar9 = param_1->code_bits;
+      stbi__grow_buffer_unsafe(j);
+      iVar9 = j->code_bits;
     }
-    uVar6 = param_1->code_buffer;
-    param_1->code_buffer = uVar6 * 2;
-    param_1->code_bits = iVar9 + -1;
+    uVar6 = j->code_buffer;
+    j->code_buffer = uVar6 * 2;
+    j->code_bits = iVar9 + -1;
     if (-1 < (int)uVar6) {
       return 1;
     }
-    *param_2 = *param_2 + (1 << ((byte)param_1->succ_low & 0x1f));
+    *data = *data + (1 << ((byte)j->succ_low & 0x1f));
     return 1;
   }
-  memset(param_2,0,0x80);
-  if (param_1->code_bits < 0x10) {
-    stbi__grow_buffer_unsafe(param_1);
+  memset(data,0,0x80);
+  if (j->code_bits < 0x10) {
+    stbi__grow_buffer_unsafe(j);
   }
-  uVar6 = param_1->code_buffer;
-  if (param_3->fast[uVar6 >> 0x17] == 0xff) {
-    puVar4 = param_3->maxcode + 10;
+  uVar6 = j->code_buffer;
+  if (hdc->fast[uVar6 >> 0x17] == 0xff) {
+    puVar4 = hdc->maxcode + 10;
     iVar9 = 10;
     uVar2 = *puVar4;
     while (uVar2 <= uVar6 >> 0x10) {
@@ -2373,59 +2349,58 @@ stbi__jpeg_decode_block_prog_dc
       puVar4 = puVar4 + 1;
       uVar2 = *puVar4;
     }
-    iVar8 = param_1->code_bits;
+    iVar8 = j->code_bits;
     if (iVar9 == 0x11) {
       iVar8 = iVar8 + -0x10;
       uVar6 = 0xffffffff;
-      param_1->code_bits = iVar8;
+      j->code_bits = iVar8;
     }
     else {
       if (iVar9 <= iVar8) {
         iVar8 = iVar8 - iVar9;
         bVar1 = (byte)iVar9;
         uVar5 = (ulonglong)
-                (int)((uVar6 >> (0x20 - bVar1 & 0x1f) & stbi__bmask[iVar9]) + param_3->delta[iVar9])
-        ;
+                (int)((uVar6 >> (0x20 - bVar1 & 0x1f) & stbi__bmask[iVar9]) + hdc->delta[iVar9]);
         goto LAB_1438525bf;
       }
       uVar6 = 0xffffffff;
     }
   }
   else {
-    iVar8 = param_1->code_bits;
-    uVar5 = (ulonglong)param_3->fast[uVar6 >> 0x17];
-    bVar1 = param_3->size[uVar5];
+    iVar8 = j->code_bits;
+    uVar5 = (ulonglong)hdc->fast[uVar6 >> 0x17];
+    bVar1 = hdc->size[uVar5];
     if (iVar8 < (int)(uint)bVar1) {
       uVar6 = 0xffffffff;
     }
     else {
       iVar8 = iVar8 - (uint)bVar1;
 LAB_1438525bf:
-      param_1->code_bits = iVar8;
-      param_1->code_buffer = uVar6 << (bVar1 & 0x1f);
-      uVar6 = (uint)param_3->values[uVar5];
-      if (param_3->values[uVar5] == 0) {
+      j->code_bits = iVar8;
+      j->code_buffer = uVar6 << (bVar1 & 0x1f);
+      uVar6 = (uint)hdc->values[uVar5];
+      if (hdc->values[uVar5] == 0) {
         iVar9 = 0;
         goto LAB_143852646;
       }
     }
   }
   if (iVar8 < (int)uVar6) {
-    stbi__grow_buffer_unsafe(param_1);
-    iVar8 = param_1->code_bits;
+    stbi__grow_buffer_unsafe(j);
+    iVar8 = j->code_bits;
   }
-  uVar2 = param_1->code_buffer;
-  param_1->code_bits = iVar8 - uVar6;
+  uVar2 = j->code_buffer;
+  j->code_bits = iVar8 - uVar6;
   bVar1 = (byte)uVar6 & 0x1f;
   uVar7 = uVar2 << bVar1 | uVar2 >> 0x20 - bVar1;
   uVar3 = stbi__bmask[(int)uVar6];
   uVar6 = stbi__jbias[(int)uVar6];
-  param_1->code_buffer = ~uVar3 & uVar7;
+  j->code_buffer = ~uVar3 & uVar7;
   iVar9 = (uVar6 & ~((int)uVar2 >> 0x1f)) + (uVar3 & uVar7);
 LAB_143852646:
-  iVar9 = param_1->img_comp[param_4].dc_pred + iVar9;
-  param_1->img_comp[param_4].dc_pred = iVar9;
-  *param_2 = (short)iVar9 << ((byte)param_1->succ_low & 0x1f);
+  iVar9 = j->img_comp[b].dc_pred + iVar9;
+  j->img_comp[b].dc_pred = iVar9;
+  *data = (short)iVar9 << ((byte)j->succ_low & 0x1f);
   return 1;
 }
 
@@ -2433,9 +2408,7 @@ LAB_143852646:
 // 143851C80  stbi__jpeg_decode_block_prog_ac  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:2260)
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 
-int __cdecl
-stbi__jpeg_decode_block_prog_ac
-          (stbi__jpeg *param_1,short *param_2,stbi__huffman *param_3,short *param_4)
+int __cdecl stbi__jpeg_decode_block_prog_ac(stbi__jpeg *j,short *data,stbi__huffman *hac,short *fac)
 
 {
   ushort *puVar1;
@@ -2459,25 +2432,25 @@ stbi__jpeg_decode_block_prog_ac
   ushort uVar19;
   ushort uVar20;
   
-  iVar8 = param_1->spec_start;
+  iVar8 = j->spec_start;
   uVar14 = (ulonglong)iVar8;
   if (iVar8 == 0) {
     stbi__g_failure_reason = "can\'t merge dc and ac";
     return 0;
   }
-  iVar16 = param_1->eob_run;
-  bVar6 = (byte)param_1->succ_low;
-  if (param_1->succ_high != 0) {
+  iVar16 = j->eob_run;
+  bVar6 = (byte)j->succ_low;
+  if (j->succ_high != 0) {
     uVar19 = 1 << (bVar6 & 0x1f);
     uVar18 = uVar14;
     if (iVar16 == 0) {
       do {
-        if (param_1->code_bits < 0x10) {
-          stbi__grow_buffer_unsafe(param_1);
+        if (j->code_bits < 0x10) {
+          stbi__grow_buffer_unsafe(j);
         }
-        uVar13 = param_1->code_buffer;
-        if (param_3->fast[uVar13 >> 0x17] == 0xff) {
-          puVar5 = param_3->maxcode + 10;
+        uVar13 = j->code_buffer;
+        if (hac->fast[uVar13 >> 0x17] == 0xff) {
+          puVar5 = hac->maxcode + 10;
           iVar8 = 10;
           lVar17 = 10;
           uVar7 = *puVar5;
@@ -2487,44 +2460,44 @@ stbi__jpeg_decode_block_prog_ac
             lVar17 = lVar17 + 1;
             uVar7 = *puVar5;
           }
-          iVar16 = param_1->code_bits;
+          iVar16 = j->code_bits;
           if (iVar8 == 0x11) goto LAB_1438522a7;
           if (iVar16 < iVar8) goto LAB_1438522ad;
           bVar6 = (byte)iVar8;
           iVar16 = iVar16 - iVar8;
           uVar10 = (ulonglong)
                    (int)((uVar13 >> (0x20 - bVar6 & 0x1f) & stbi__bmask[lVar17]) +
-                        param_3->delta[lVar17]);
+                        hac->delta[lVar17]);
         }
         else {
-          uVar10 = (ulonglong)param_3->fast[uVar13 >> 0x17];
-          bVar6 = param_3->size[uVar10];
-          if (param_1->code_bits < (int)(uint)bVar6) goto LAB_1438522ad;
-          iVar16 = param_1->code_bits - (uint)bVar6;
+          uVar10 = (ulonglong)hac->fast[uVar13 >> 0x17];
+          bVar6 = hac->size[uVar10];
+          if (j->code_bits < (int)(uint)bVar6) goto LAB_1438522ad;
+          iVar16 = j->code_bits - (uint)bVar6;
         }
         uVar13 = uVar13 << (bVar6 & 0x1f);
-        param_1->code_bits = iVar16;
-        param_1->code_buffer = uVar13;
-        bVar6 = param_3->values[uVar10];
+        j->code_bits = iVar16;
+        j->code_buffer = uVar13;
+        bVar6 = hac->values[uVar10];
         bVar2 = bVar6 >> 4;
         uVar10 = (ulonglong)bVar2;
         uVar20 = bVar6 & 0xf;
         if ((bVar6 & 0xf) == 0) {
           if (bVar2 < 0xf) {
             iVar8 = (1 << bVar2) + -1;
-            param_1->eob_run = iVar8;
+            j->eob_run = iVar8;
             if (bVar2 != 0) {
               if (iVar16 < (int)(uint)bVar2) {
-                stbi__grow_buffer_unsafe(param_1);
-                iVar16 = param_1->code_bits;
-                iVar8 = param_1->eob_run;
-                uVar13 = param_1->code_buffer;
+                stbi__grow_buffer_unsafe(j);
+                iVar16 = j->code_bits;
+                iVar8 = j->eob_run;
+                uVar13 = j->code_buffer;
               }
               uVar7 = uVar13 << bVar2 | uVar13 >> 0x20 - bVar2;
               uVar13 = stbi__bmask[uVar10];
-              param_1->code_bits = iVar16 - (uint)bVar2;
-              param_1->code_buffer = ~uVar13 & uVar7;
-              param_1->eob_run = (uVar13 & uVar7) + iVar8;
+              j->code_bits = iVar16 - (uint)bVar2;
+              j->code_buffer = ~uVar13 & uVar7;
+              j->eob_run = (uVar13 & uVar7) + iVar8;
             }
             uVar10 = 0x40;
           }
@@ -2532,42 +2505,42 @@ stbi__jpeg_decode_block_prog_ac
         else {
           if (uVar20 != 1) goto LAB_1438522ad;
           if (iVar16 < 1) {
-            stbi__grow_buffer_unsafe(param_1);
-            iVar16 = param_1->code_bits;
-            uVar13 = param_1->code_buffer;
+            stbi__grow_buffer_unsafe(j);
+            iVar16 = j->code_bits;
+            uVar13 = j->code_buffer;
           }
-          param_1->code_buffer = uVar13 * 2;
-          param_1->code_bits = iVar16 + -1;
+          j->code_buffer = uVar13 * 2;
+          j->code_bits = iVar16 + -1;
           uVar20 = uVar19;
           if (-1 < (int)uVar13) {
             uVar20 = -uVar19;
           }
         }
-        if (param_1->spec_end < (int)uVar14) {
+        if (j->spec_end < (int)uVar14) {
           return 1;
         }
         do {
           uVar13 = (int)uVar14 + 1;
           uVar14 = (ulonglong)uVar13;
-          puVar1 = (ushort *)(param_2 + ""[uVar18]);
+          puVar1 = (ushort *)(data + ""[uVar18]);
           uVar18 = uVar18 + 1;
           if (*puVar1 == 0) {
             if ((int)uVar10 == 0) {
               *puVar1 = uVar20;
-              iVar8 = param_1->spec_end;
+              iVar8 = j->spec_end;
               break;
             }
             uVar10 = (ulonglong)((int)uVar10 - 1);
           }
           else {
-            iVar8 = param_1->code_bits;
+            iVar8 = j->code_bits;
             if (iVar8 < 1) {
-              stbi__grow_buffer_unsafe(param_1);
-              iVar8 = param_1->code_bits;
+              stbi__grow_buffer_unsafe(j);
+              iVar8 = j->code_bits;
             }
-            uVar7 = param_1->code_buffer;
-            param_1->code_buffer = uVar7 * 2;
-            param_1->code_bits = iVar8 + -1;
+            uVar7 = j->code_buffer;
+            j->code_buffer = uVar7 * 2;
+            j->code_bits = iVar8 + -1;
             if (((int)uVar7 < 0) && (uVar3 = *puVar1, (uVar19 & uVar3) == 0)) {
               if ((short)uVar3 < 1) {
                 *puVar1 = uVar3 - uVar19;
@@ -2577,62 +2550,62 @@ stbi__jpeg_decode_block_prog_ac
               }
             }
           }
-          iVar8 = param_1->spec_end;
+          iVar8 = j->spec_end;
         } while ((int)uVar13 <= iVar8);
       } while ((int)uVar13 <= iVar8);
     }
     else {
-      param_1->eob_run = iVar16 + -1;
-      if (iVar8 <= param_1->spec_end) {
+      j->eob_run = iVar16 + -1;
+      if (iVar8 <= j->spec_end) {
         pbVar9 = "" + uVar14;
         do {
           bVar6 = *pbVar9;
-          if (param_2[bVar6] != 0) {
-            iVar8 = param_1->code_bits;
+          if (data[bVar6] != 0) {
+            iVar8 = j->code_bits;
             if (iVar8 < 1) {
-              stbi__grow_buffer_unsafe(param_1);
-              iVar8 = param_1->code_bits;
+              stbi__grow_buffer_unsafe(j);
+              iVar8 = j->code_bits;
             }
-            uVar13 = param_1->code_buffer;
-            param_1->code_buffer = uVar13 * 2;
-            param_1->code_bits = iVar8 + -1;
-            if (((int)uVar13 < 0) && (uVar20 = param_2[bVar6], (uVar19 & uVar20) == 0)) {
+            uVar13 = j->code_buffer;
+            j->code_buffer = uVar13 * 2;
+            j->code_bits = iVar8 + -1;
+            if (((int)uVar13 < 0) && (uVar20 = data[bVar6], (uVar19 & uVar20) == 0)) {
               uVar3 = uVar19;
               if ((short)uVar20 < 1) {
                 uVar3 = -uVar19;
               }
-              param_2[bVar6] = uVar20 + uVar3;
+              data[bVar6] = uVar20 + uVar3;
             }
           }
           uVar13 = (int)uVar14 + 1;
           uVar14 = (ulonglong)uVar13;
           pbVar9 = pbVar9 + 1;
-        } while ((int)uVar13 <= param_1->spec_end);
+        } while ((int)uVar13 <= j->spec_end);
         return 1;
       }
     }
     return 1;
   }
   if (iVar16 != 0) {
-    param_1->eob_run = iVar16 + -1;
+    j->eob_run = iVar16 + -1;
     return 1;
   }
   do {
-    iVar8 = param_1->code_bits;
+    iVar8 = j->code_bits;
     if (iVar8 < 0x10) {
-      stbi__grow_buffer_unsafe(param_1);
-      iVar8 = param_1->code_bits;
+      stbi__grow_buffer_unsafe(j);
+      iVar8 = j->code_bits;
     }
-    uVar13 = param_1->code_buffer;
-    sVar15 = param_4[uVar13 >> 0x17];
+    uVar13 = j->code_buffer;
+    sVar15 = fac[uVar13 >> 0x17];
     iVar12 = (int)uVar14;
     if (sVar15 == 0) {
       if (iVar8 < 0x10) {
-        stbi__grow_buffer_unsafe(param_1);
-        uVar13 = param_1->code_buffer;
+        stbi__grow_buffer_unsafe(j);
+        uVar13 = j->code_buffer;
       }
-      if (param_3->fast[uVar13 >> 0x17] == 0xff) {
-        puVar5 = param_3->maxcode + 10;
+      if (hac->fast[uVar13 >> 0x17] == 0xff) {
+        puVar5 = hac->maxcode + 10;
         iVar8 = 10;
         lVar17 = 10;
         uVar7 = *puVar5;
@@ -2642,10 +2615,10 @@ stbi__jpeg_decode_block_prog_ac
           lVar17 = lVar17 + 1;
           uVar7 = *puVar5;
         }
-        iVar16 = param_1->code_bits;
+        iVar16 = j->code_bits;
         if (iVar8 == 0x11) {
 LAB_1438522a7:
-          param_1->code_bits = iVar16 + -0x10;
+          j->code_bits = iVar16 + -0x10;
 LAB_1438522ad:
           stbi__g_failure_reason = "bad huffman code";
           return 0;
@@ -2654,19 +2627,19 @@ LAB_1438522ad:
         bVar2 = (byte)iVar8;
         iVar16 = iVar16 - iVar8;
         uVar14 = (ulonglong)
-                 (int)((uVar13 >> (0x20 - bVar2 & 0x1f) & stbi__bmask[lVar17]) +
-                      param_3->delta[lVar17]);
+                 (int)((uVar13 >> (0x20 - bVar2 & 0x1f) & stbi__bmask[lVar17]) + hac->delta[lVar17])
+        ;
       }
       else {
-        uVar14 = (ulonglong)param_3->fast[uVar13 >> 0x17];
-        bVar2 = param_3->size[uVar14];
-        if (param_1->code_bits < (int)(uint)bVar2) goto LAB_1438522ad;
-        iVar16 = param_1->code_bits - (uint)bVar2;
+        uVar14 = (ulonglong)hac->fast[uVar13 >> 0x17];
+        bVar2 = hac->size[uVar14];
+        if (j->code_bits < (int)(uint)bVar2) goto LAB_1438522ad;
+        iVar16 = j->code_bits - (uint)bVar2;
       }
       uVar13 = uVar13 << (bVar2 & 0x1f);
-      param_1->code_bits = iVar16;
-      param_1->code_buffer = uVar13;
-      bVar2 = param_3->values[uVar14];
+      j->code_bits = iVar16;
+      j->code_buffer = uVar13;
+      bVar2 = hac->values[uVar14];
       bVar4 = bVar2 >> 4;
       uVar7 = bVar2 & 0xf;
       uVar11 = (uint)bVar4;
@@ -2674,35 +2647,35 @@ LAB_1438522ad:
         iVar12 = iVar12 + uVar11;
         bVar2 = ""[iVar12];
         if (iVar16 < (int)uVar7) {
-          stbi__grow_buffer_unsafe(param_1);
-          iVar16 = param_1->code_bits;
-          uVar13 = param_1->code_buffer;
+          stbi__grow_buffer_unsafe(j);
+          iVar16 = j->code_bits;
+          uVar13 = j->code_buffer;
         }
         uVar11 = stbi__bmask[uVar7];
-        param_1->code_bits = iVar16 - uVar7;
+        j->code_bits = iVar16 - uVar7;
         uVar19 = *(ushort *)(stbi__jbias + uVar7);
         uVar7 = uVar13 << (sbyte)uVar7 | uVar13 >> 0x20 - (sbyte)uVar7;
-        param_1->code_buffer = ~uVar11 & uVar7;
+        j->code_buffer = ~uVar11 & uVar7;
         sVar15 = (~(ushort)((int)uVar13 >> 0x1f) & uVar19) + ((ushort)uVar11 & (ushort)uVar7);
         goto LAB_143851ee6;
       }
       if (uVar11 < 0xf) {
         iVar8 = 1 << bVar4;
-        param_1->eob_run = iVar8;
+        j->eob_run = iVar8;
         if (bVar4 != 0) {
           if (iVar16 < (int)(uint)bVar4) {
-            stbi__grow_buffer_unsafe(param_1);
-            iVar16 = param_1->code_bits;
-            iVar8 = param_1->eob_run;
-            uVar13 = param_1->code_buffer;
+            stbi__grow_buffer_unsafe(j);
+            iVar16 = j->code_bits;
+            iVar8 = j->eob_run;
+            uVar13 = j->code_buffer;
           }
           uVar7 = stbi__bmask[bVar4];
-          param_1->code_bits = iVar16 - uVar11;
+          j->code_bits = iVar16 - uVar11;
           uVar13 = uVar13 << bVar4 | uVar13 >> 0x20 - bVar4;
-          param_1->code_buffer = ~uVar7 & uVar13;
+          j->code_buffer = ~uVar7 & uVar13;
           iVar8 = (uVar7 & uVar13) + iVar8;
         }
-        param_1->eob_run = iVar8 + -1;
+        j->eob_run = iVar8 + -1;
         return 1;
       }
       uVar13 = iVar12 + 0x10;
@@ -2710,16 +2683,16 @@ LAB_1438522ad:
     else {
       uVar7 = (int)sVar15 & 0xf;
       iVar12 = iVar12 + ((int)sVar15 >> 4 & 0xfU);
-      param_1->code_buffer = uVar13 << (sbyte)uVar7;
-      param_1->code_bits = iVar8 - uVar7;
+      j->code_buffer = uVar13 << (sbyte)uVar7;
+      j->code_bits = iVar8 - uVar7;
       sVar15 = (short)(char)((ushort)sVar15 >> 8);
       bVar2 = ""[iVar12];
 LAB_143851ee6:
       uVar13 = iVar12 + 1;
-      param_2[bVar2] = sVar15 << (bVar6 & 0x1f);
+      data[bVar2] = sVar15 << (bVar6 & 0x1f);
     }
     uVar14 = (ulonglong)uVar13;
-    if (param_1->spec_end < (int)uVar13) {
+    if (j->spec_end < (int)uVar13) {
       return 1;
     }
   } while( true );
@@ -2731,7 +2704,7 @@ LAB_143851ee6:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl stbi__idct_block(uchar *param_1,int param_2,short *param_3)
+void __cdecl stbi__idct_block(uchar *out,int out_stride,short *data)
 
 {
   int iVar1;
@@ -2767,7 +2740,7 @@ void __cdecl stbi__idct_block(uchar *param_1,int param_2,short *param_3)
   
   local_48 = __security_cookie ^ (ulonglong)local_168;
   piVar9 = local_128;
-  psVar4 = param_3 + 0x10;
+  psVar4 = data + 0x10;
   local_160 = 4;
   do {
     if ((((psVar4[-8] == 0) && (*psVar4 == 0)) && (psVar4[8] == 0)) &&
@@ -2869,7 +2842,7 @@ void __cdecl stbi__idct_block(uchar *param_1,int param_2,short *param_3)
     local_160 = local_160 + -1;
   } while (local_160 != 0);
   piVar9 = local_130;
-  puVar13 = param_1 + 1;
+  puVar13 = out + 1;
   local_158 = 8;
   do {
     iVar11 = piVar9[1];
@@ -2975,7 +2948,7 @@ void __cdecl stbi__idct_block(uchar *param_1,int param_2,short *param_3)
     }
     piVar9 = piVar9 + 8;
     puVar13[3] = (uchar)uVar3;
-    puVar13 = puVar13 + param_2;
+    puVar13 = puVar13 + out_stride;
     local_158 = local_158 + -1;
   } while (local_158 != 0);
   return;
@@ -2994,7 +2967,7 @@ void __cdecl stbi__idct_block(uchar *param_1,int param_2,short *param_3)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl stbi__idct_simd(uchar *param_1,int param_2,short *param_3)
+void __cdecl stbi__idct_simd(uchar *out,int out_stride,short *data)
 
 {
   int iVar1;
@@ -3077,28 +3050,26 @@ void __cdecl stbi__idct_simd(uchar *param_1,int param_2,short *param_3)
   undefined1 local_128 [16];
   undefined1 local_118 [16];
   
-  auVar53 = *(undefined1 (*) [16])(param_3 + 0x38);
-  auVar57 = *(undefined1 (*) [16])param_3;
-  auVar56 = vpunpcklwd_avx(*(undefined1 (*) [16])(param_3 + 0x10),
-                           *(undefined1 (*) [16])(param_3 + 0x30));
+  auVar53 = *(undefined1 (*) [16])(data + 0x38);
+  auVar57 = *(undefined1 (*) [16])data;
+  auVar56 = vpunpcklwd_avx(*(undefined1 (*) [16])(data + 0x10),*(undefined1 (*) [16])(data + 0x30));
   auVar34 = vpmaddwd_avx(auVar56,___xmm_eb1a08a9eb1a08a9eb1a08a9eb1a08a9);
-  auVar54 = vpunpckhwd_avx(*(undefined1 (*) [16])(param_3 + 0x10),
-                           *(undefined1 (*) [16])(param_3 + 0x30));
+  auVar54 = vpunpckhwd_avx(*(undefined1 (*) [16])(data + 0x10),*(undefined1 (*) [16])(data + 0x30));
   auVar35 = vpmaddwd_avx(auVar54,___xmm_eb1a08a9eb1a08a9eb1a08a9eb1a08a9);
   auVar36 = vpmaddwd_avx(auVar56,___xmm_08a914e808a914e808a914e808a914e8);
-  auVar58._0_2_ = auVar57._0_2_ + param_3[0x20];
-  auVar58._2_2_ = auVar57._2_2_ + param_3[0x21];
-  auVar58._4_2_ = auVar57._4_2_ + param_3[0x22];
-  auVar58._6_2_ = auVar57._6_2_ + param_3[0x23];
-  auVar58._8_2_ = auVar57._8_2_ + param_3[0x24];
-  auVar58._10_2_ = auVar57._10_2_ + param_3[0x25];
-  auVar58._12_2_ = auVar57._12_2_ + param_3[0x26];
-  auVar58._14_2_ = auVar57._14_2_ + param_3[0x27];
+  auVar58._0_2_ = auVar57._0_2_ + data[0x20];
+  auVar58._2_2_ = auVar57._2_2_ + data[0x21];
+  auVar58._4_2_ = auVar57._4_2_ + data[0x22];
+  auVar58._6_2_ = auVar57._6_2_ + data[0x23];
+  auVar58._8_2_ = auVar57._8_2_ + data[0x24];
+  auVar58._10_2_ = auVar57._10_2_ + data[0x25];
+  auVar58._12_2_ = auVar57._12_2_ + data[0x26];
+  auVar58._14_2_ = auVar57._14_2_ + data[0x27];
   auVar37 = vpmaddwd_avx(auVar54,___xmm_08a914e808a914e808a914e808a914e8);
-  auVar55 = vpsubw_avx(auVar57,*(undefined1 (*) [16])(param_3 + 0x20));
-  auVar57 = *(undefined1 (*) [16])(param_3 + 8);
-  auVar54 = *(undefined1 (*) [16])(param_3 + 0x18);
-  auVar56 = *(undefined1 (*) [16])(param_3 + 0x28);
+  auVar55 = vpsubw_avx(auVar57,*(undefined1 (*) [16])(data + 0x20));
+  auVar57 = *(undefined1 (*) [16])(data + 8);
+  auVar54 = *(undefined1 (*) [16])(data + 0x18);
+  auVar56 = *(undefined1 (*) [16])(data + 0x28);
   auVar60 = vpunpcklwd_avx((undefined1  [16])0x0,auVar58);
   auVar65 = vpsrad_avx(auVar60,4);
   auVar58 = vpunpckhwd_avx((undefined1  [16])0x0,auVar58);
@@ -3547,45 +3518,45 @@ void __cdecl stbi__idct_simd(uchar *param_1,int param_2,short *param_3)
   auVar54 = vpunpckhbw_avx(auVar53,auVar57);
   auVar53 = vpunpcklbw_avx(auVar53,auVar57);
   auVar58 = vpunpcklbw_avx(auVar55,auVar53);
-  *(longlong *)param_1 = auVar58._0_8_;
-  puVar46 = param_1 + param_2;
+  *(longlong *)out = auVar58._0_8_;
+  puVar46 = out + out_stride;
   auVar57 = vpunpckhbw_avx(auVar55,auVar53);
   auVar55 = vpunpcklbw_avx(auVar56,auVar54);
   auVar53 = vpshufd_avx(auVar58,0x4e);
   *(longlong *)puVar46 = auVar53._0_8_;
-  puVar46 = puVar46 + param_2;
+  puVar46 = puVar46 + out_stride;
   auVar53 = vpshufd_avx(auVar57,0x4e);
   auVar54 = vpunpckhbw_avx(auVar56,auVar54);
   *(longlong *)puVar46 = auVar57._0_8_;
-  puVar46 = puVar46 + param_2;
+  puVar46 = puVar46 + out_stride;
   *(longlong *)puVar46 = auVar53._0_8_;
-  puVar46 = puVar46 + param_2;
+  puVar46 = puVar46 + out_stride;
   auVar53 = vpshufd_avx(auVar55,0x4e);
   *(longlong *)puVar46 = auVar55._0_8_;
-  puVar46 = puVar46 + param_2;
+  puVar46 = puVar46 + out_stride;
   *(longlong *)puVar46 = auVar53._0_8_;
   auVar53 = vpshufd_avx(auVar54,0x4e);
-  *(longlong *)(puVar46 + param_2) = auVar54._0_8_;
-  *(longlong *)(puVar46 + param_2 + param_2) = auVar53._0_8_;
+  *(longlong *)(puVar46 + out_stride) = auVar54._0_8_;
+  *(longlong *)(puVar46 + out_stride + out_stride) = auVar53._0_8_;
   return;
 }
 
 
 // 1438502D0  stbi__get_marker  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:2883)
 
-uchar __cdecl stbi__get_marker(stbi__jpeg *param_1)
+uchar __cdecl stbi__get_marker(stbi__jpeg *j)
 
 {
   uchar uVar1;
   stbi__context *psVar2;
   uchar *puVar3;
   
-  uVar1 = param_1->marker;
+  uVar1 = j->marker;
   if (uVar1 != 0xff) {
-    param_1->marker = 0xff;
+    j->marker = 0xff;
     return uVar1;
   }
-  psVar2 = param_1->s;
+  psVar2 = j->s;
   puVar3 = psVar2->img_buffer;
   if (psVar2->img_buffer_end <= puVar3) {
     if (psVar2->read_from_callbacks == 0) {
@@ -3600,7 +3571,7 @@ uchar __cdecl stbi__get_marker(stbi__jpeg *param_1)
     return 0xff;
   }
   do {
-    psVar2 = param_1->s;
+    psVar2 = j->s;
     puVar3 = psVar2->img_buffer;
     if (psVar2->img_buffer_end <= puVar3) {
       if (psVar2->read_from_callbacks == 0) {
@@ -3621,18 +3592,18 @@ uchar __cdecl stbi__get_marker(stbi__jpeg *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl stbi__parse_entropy_coded_data(stbi__jpeg *param_1)
+int __cdecl stbi__parse_entropy_coded_data(stbi__jpeg *z)
 
 {
-  short *psVar1;
-  int iVar2;
-  int *piVar3;
+  short *data;
+  int iVar1;
+  int *piVar2;
+  int iVar3;
   int iVar4;
   int iVar5;
   int iVar6;
   int iVar7;
   int iVar8;
-  int iVar9;
   undefined1 auStackY_108 [32];
   int local_c8;
   int local_c4;
@@ -3640,274 +3611,269 @@ int __cdecl stbi__parse_entropy_coded_data(stbi__jpeg *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  param_1->code_buffer = 0;
-  param_1->code_bits = 0;
-  param_1->nomore = 0;
-  param_1->img_comp[3].dc_pred = 0;
-  param_1->img_comp[2].dc_pred = 0;
-  param_1->img_comp[1].dc_pred = 0;
-  param_1->img_comp[0].dc_pred = 0;
-  param_1->marker = 0xff;
-  iVar7 = 0x7fffffff;
-  if (param_1->restart_interval != 0) {
-    iVar7 = param_1->restart_interval;
+  z->code_buffer = 0;
+  z->code_bits = 0;
+  z->nomore = 0;
+  z->img_comp[3].dc_pred = 0;
+  z->img_comp[2].dc_pred = 0;
+  z->img_comp[1].dc_pred = 0;
+  z->img_comp[0].dc_pred = 0;
+  z->marker = 0xff;
+  iVar6 = 0x7fffffff;
+  if (z->restart_interval != 0) {
+    iVar6 = z->restart_interval;
   }
-  param_1->eob_run = 0;
-  param_1->todo = iVar7;
-  if (param_1->progressive == 0) {
-    if (param_1->scan_n == 1) {
-      iVar7 = param_1->order[0];
-      iVar8 = 0;
-      iVar9 = param_1->img_comp[iVar7].x + 7 >> 3;
-      iVar6 = param_1->img_comp[iVar7].y + 7 >> 3;
-      if (0 < iVar6) {
+  z->eob_run = 0;
+  z->todo = iVar6;
+  if (z->progressive == 0) {
+    if (z->scan_n == 1) {
+      iVar6 = z->order[0];
+      iVar7 = 0;
+      iVar8 = z->img_comp[iVar6].x + 7 >> 3;
+      iVar5 = z->img_comp[iVar6].y + 7 >> 3;
+      if (0 < iVar5) {
         do {
-          iVar5 = 0;
-          if (0 < iVar9) {
-            iVar4 = 0;
+          iVar4 = 0;
+          if (0 < iVar8) {
+            iVar3 = 0;
             do {
-              iVar2 = param_1->img_comp[iVar7].ha;
-              iVar2 = stbi__jpeg_decode_block
-                                (param_1,local_b8,param_1->huff_dc + param_1->img_comp[iVar7].hd,
-                                 param_1->huff_ac + iVar2,param_1->fast_ac[iVar2],iVar7,
-                                 param_1->dequant[param_1->img_comp[iVar7].tq]);
-              if (iVar2 == 0) {
+              iVar1 = z->img_comp[iVar6].ha;
+              iVar1 = stbi__jpeg_decode_block
+                                (z,local_b8,z->huff_dc + z->img_comp[iVar6].hd,z->huff_ac + iVar1,
+                                 z->fast_ac[iVar1],iVar6,z->dequant[z->img_comp[iVar6].tq]);
+              if (iVar1 == 0) {
                 return 0;
               }
-              iVar2 = param_1->img_comp[iVar7].w2;
-              (*param_1->idct_block_kernel)
-                        (param_1->img_comp[iVar7].data +
-                         (longlong)iVar4 + (longlong)(iVar2 * iVar8 * 8),iVar2,local_b8);
-              param_1->todo = param_1->todo + -1;
-              if (param_1->todo < 1) {
-                if (param_1->code_bits < 0x18) {
-                  stbi__grow_buffer_unsafe(param_1);
+              iVar1 = z->img_comp[iVar6].w2;
+              (*z->idct_block_kernel)
+                        (z->img_comp[iVar6].data + (longlong)iVar3 + (longlong)(iVar1 * iVar7 * 8),
+                         iVar1,local_b8);
+              z->todo = z->todo + -1;
+              if (z->todo < 1) {
+                if (z->code_bits < 0x18) {
+                  stbi__grow_buffer_unsafe(z);
                 }
-                if (7 < (byte)(param_1->marker + 0x30)) {
+                if (7 < (byte)(z->marker + 0x30)) {
                   return 1;
                 }
-                param_1->code_buffer = 0;
-                param_1->code_bits = 0;
-                param_1->nomore = 0;
-                param_1->img_comp[3].dc_pred = 0;
-                param_1->img_comp[2].dc_pred = 0;
-                param_1->img_comp[1].dc_pred = 0;
-                param_1->img_comp[0].dc_pred = 0;
-                param_1->marker = 0xff;
-                iVar2 = 0x7fffffff;
-                if (param_1->restart_interval != 0) {
-                  iVar2 = param_1->restart_interval;
+                z->code_buffer = 0;
+                z->code_bits = 0;
+                z->nomore = 0;
+                z->img_comp[3].dc_pred = 0;
+                z->img_comp[2].dc_pred = 0;
+                z->img_comp[1].dc_pred = 0;
+                z->img_comp[0].dc_pred = 0;
+                z->marker = 0xff;
+                iVar1 = 0x7fffffff;
+                if (z->restart_interval != 0) {
+                  iVar1 = z->restart_interval;
                 }
-                param_1->eob_run = 0;
-                param_1->todo = iVar2;
+                z->eob_run = 0;
+                z->todo = iVar1;
               }
-              iVar5 = iVar5 + 1;
-              iVar4 = iVar4 + 8;
-            } while (iVar5 < iVar9);
+              iVar4 = iVar4 + 1;
+              iVar3 = iVar3 + 8;
+            } while (iVar4 < iVar8);
           }
-          iVar8 = iVar8 + 1;
-        } while (iVar8 < iVar6);
+          iVar7 = iVar7 + 1;
+        } while (iVar7 < iVar5);
       }
     }
     else {
       local_c8 = 0;
-      if (0 < param_1->img_mcu_y) {
+      if (0 < z->img_mcu_y) {
         do {
-          iVar7 = 0;
-          if (0 < param_1->img_mcu_x) {
+          iVar6 = 0;
+          if (0 < z->img_mcu_x) {
             do {
               local_c4 = 0;
-              if (0 < param_1->scan_n) {
-                piVar3 = param_1->order;
+              if (0 < z->scan_n) {
+                piVar2 = z->order;
                 do {
-                  iVar6 = *piVar3;
-                  iVar8 = 0;
-                  if (0 < param_1->img_comp[iVar6].v) {
+                  iVar5 = *piVar2;
+                  iVar7 = 0;
+                  if (0 < z->img_comp[iVar5].v) {
                     do {
-                      iVar9 = param_1->img_comp[iVar6].h;
-                      iVar5 = 0;
-                      if (0 < iVar9) {
+                      iVar8 = z->img_comp[iVar5].h;
+                      iVar4 = 0;
+                      if (0 < iVar8) {
                         do {
-                          iVar4 = param_1->img_comp[iVar6].ha;
-                          iVar2 = param_1->img_comp[iVar6].v;
-                          iVar4 = stbi__jpeg_decode_block
-                                            (param_1,local_b8,
-                                             param_1->huff_dc + param_1->img_comp[iVar6].hd,
-                                             param_1->huff_ac + iVar4,param_1->fast_ac[iVar4],iVar6,
-                                             param_1->dequant[param_1->img_comp[iVar6].tq]);
-                          if (iVar4 == 0) {
+                          iVar3 = z->img_comp[iVar5].ha;
+                          iVar1 = z->img_comp[iVar5].v;
+                          iVar3 = stbi__jpeg_decode_block
+                                            (z,local_b8,z->huff_dc + z->img_comp[iVar5].hd,
+                                             z->huff_ac + iVar3,z->fast_ac[iVar3],iVar5,
+                                             z->dequant[z->img_comp[iVar5].tq]);
+                          if (iVar3 == 0) {
                             return 0;
                           }
-                          iVar4 = param_1->img_comp[iVar6].w2;
-                          (*param_1->idct_block_kernel)
-                                    (param_1->img_comp[iVar6].data +
-                                     (longlong)((iVar9 * iVar7 + iVar5) * 8) +
-                                     (longlong)((iVar2 * local_c8 + iVar8) * iVar4 * 8),iVar4,
+                          iVar3 = z->img_comp[iVar5].w2;
+                          (*z->idct_block_kernel)
+                                    (z->img_comp[iVar5].data +
+                                     (longlong)((iVar8 * iVar6 + iVar4) * 8) +
+                                     (longlong)((iVar1 * local_c8 + iVar7) * iVar3 * 8),iVar3,
                                      local_b8);
-                          iVar9 = param_1->img_comp[iVar6].h;
-                          iVar5 = iVar5 + 1;
-                        } while (iVar5 < iVar9);
+                          iVar8 = z->img_comp[iVar5].h;
+                          iVar4 = iVar4 + 1;
+                        } while (iVar4 < iVar8);
                       }
-                      iVar8 = iVar8 + 1;
-                    } while (iVar8 < param_1->img_comp[iVar6].v);
+                      iVar7 = iVar7 + 1;
+                    } while (iVar7 < z->img_comp[iVar5].v);
                   }
                   local_c4 = local_c4 + 1;
-                  piVar3 = piVar3 + 1;
-                } while (local_c4 < param_1->scan_n);
+                  piVar2 = piVar2 + 1;
+                } while (local_c4 < z->scan_n);
               }
-              param_1->todo = param_1->todo + -1;
-              if (param_1->todo < 1) {
-                if (param_1->code_bits < 0x18) {
-                  stbi__grow_buffer_unsafe(param_1);
+              z->todo = z->todo + -1;
+              if (z->todo < 1) {
+                if (z->code_bits < 0x18) {
+                  stbi__grow_buffer_unsafe(z);
                 }
-                if (7 < (byte)(param_1->marker + 0x30)) {
+                if (7 < (byte)(z->marker + 0x30)) {
                   return 1;
                 }
-                param_1->code_buffer = 0;
-                param_1->code_bits = 0;
-                param_1->nomore = 0;
-                param_1->img_comp[3].dc_pred = 0;
-                param_1->img_comp[2].dc_pred = 0;
-                param_1->img_comp[1].dc_pred = 0;
-                param_1->img_comp[0].dc_pred = 0;
-                param_1->marker = 0xff;
-                iVar6 = 0x7fffffff;
-                if (param_1->restart_interval != 0) {
-                  iVar6 = param_1->restart_interval;
+                z->code_buffer = 0;
+                z->code_bits = 0;
+                z->nomore = 0;
+                z->img_comp[3].dc_pred = 0;
+                z->img_comp[2].dc_pred = 0;
+                z->img_comp[1].dc_pred = 0;
+                z->img_comp[0].dc_pred = 0;
+                z->marker = 0xff;
+                iVar5 = 0x7fffffff;
+                if (z->restart_interval != 0) {
+                  iVar5 = z->restart_interval;
                 }
-                param_1->eob_run = 0;
-                param_1->todo = iVar6;
+                z->eob_run = 0;
+                z->todo = iVar5;
               }
-              iVar7 = iVar7 + 1;
-            } while (iVar7 < param_1->img_mcu_x);
+              iVar6 = iVar6 + 1;
+            } while (iVar6 < z->img_mcu_x);
           }
           local_c8 = local_c8 + 1;
-        } while (local_c8 < param_1->img_mcu_y);
+        } while (local_c8 < z->img_mcu_y);
       }
     }
   }
-  else if (param_1->scan_n == 1) {
-    iVar7 = param_1->order[0];
-    iVar8 = 0;
-    iVar6 = param_1->img_comp[iVar7].x + 7 >> 3;
-    iVar9 = param_1->img_comp[iVar7].y + 7 >> 3;
-    if (0 < iVar9) {
+  else if (z->scan_n == 1) {
+    iVar6 = z->order[0];
+    iVar7 = 0;
+    iVar5 = z->img_comp[iVar6].x + 7 >> 3;
+    iVar8 = z->img_comp[iVar6].y + 7 >> 3;
+    if (0 < iVar8) {
       do {
-        iVar5 = 0;
-        if (0 < iVar6) {
+        iVar4 = 0;
+        if (0 < iVar5) {
           do {
-            psVar1 = param_1->img_comp[iVar7].coeff +
-                     (param_1->img_comp[iVar7].coeff_w * iVar8 + iVar5) * 0x40;
-            if (param_1->spec_start == 0) {
-              iVar4 = stbi__jpeg_decode_block_prog_dc
-                                (param_1,psVar1,param_1->huff_dc + param_1->img_comp[iVar7].hd,iVar7
-                                );
+            data = z->img_comp[iVar6].coeff + (z->img_comp[iVar6].coeff_w * iVar7 + iVar4) * 0x40;
+            if (z->spec_start == 0) {
+              iVar3 = stbi__jpeg_decode_block_prog_dc
+                                (z,data,z->huff_dc + z->img_comp[iVar6].hd,iVar6);
             }
             else {
-              iVar4 = param_1->img_comp[iVar7].ha;
-              iVar4 = stbi__jpeg_decode_block_prog_ac
-                                (param_1,psVar1,param_1->huff_ac + iVar4,param_1->fast_ac[iVar4]);
+              iVar3 = z->img_comp[iVar6].ha;
+              iVar3 = stbi__jpeg_decode_block_prog_ac(z,data,z->huff_ac + iVar3,z->fast_ac[iVar3]);
             }
-            if (iVar4 == 0) {
+            if (iVar3 == 0) {
               return 0;
             }
-            param_1->todo = param_1->todo + -1;
-            if (param_1->todo < 1) {
-              if (param_1->code_bits < 0x18) {
-                stbi__grow_buffer_unsafe(param_1);
+            z->todo = z->todo + -1;
+            if (z->todo < 1) {
+              if (z->code_bits < 0x18) {
+                stbi__grow_buffer_unsafe(z);
               }
-              if (7 < (byte)(param_1->marker + 0x30)) {
+              if (7 < (byte)(z->marker + 0x30)) {
                 return 1;
               }
-              param_1->code_buffer = 0;
-              param_1->code_bits = 0;
-              param_1->nomore = 0;
-              param_1->img_comp[3].dc_pred = 0;
-              param_1->img_comp[2].dc_pred = 0;
-              param_1->img_comp[1].dc_pred = 0;
-              param_1->img_comp[0].dc_pred = 0;
-              param_1->marker = 0xff;
-              iVar4 = 0x7fffffff;
-              if (param_1->restart_interval != 0) {
-                iVar4 = param_1->restart_interval;
+              z->code_buffer = 0;
+              z->code_bits = 0;
+              z->nomore = 0;
+              z->img_comp[3].dc_pred = 0;
+              z->img_comp[2].dc_pred = 0;
+              z->img_comp[1].dc_pred = 0;
+              z->img_comp[0].dc_pred = 0;
+              z->marker = 0xff;
+              iVar3 = 0x7fffffff;
+              if (z->restart_interval != 0) {
+                iVar3 = z->restart_interval;
               }
-              param_1->eob_run = 0;
-              param_1->todo = iVar4;
+              z->eob_run = 0;
+              z->todo = iVar3;
             }
-            iVar5 = iVar5 + 1;
-          } while (iVar5 < iVar6);
+            iVar4 = iVar4 + 1;
+          } while (iVar4 < iVar5);
         }
-        iVar8 = iVar8 + 1;
-      } while (iVar8 < iVar9);
+        iVar7 = iVar7 + 1;
+      } while (iVar7 < iVar8);
     }
   }
   else {
-    iVar7 = 0;
-    if (0 < param_1->img_mcu_y) {
+    iVar6 = 0;
+    if (0 < z->img_mcu_y) {
       do {
-        iVar6 = 0;
-        if (0 < param_1->img_mcu_x) {
+        iVar5 = 0;
+        if (0 < z->img_mcu_x) {
           do {
-            iVar8 = 0;
-            if (0 < param_1->scan_n) {
-              piVar3 = param_1->order;
+            iVar7 = 0;
+            if (0 < z->scan_n) {
+              piVar2 = z->order;
               do {
-                iVar9 = *piVar3;
-                iVar5 = 0;
-                if (0 < param_1->img_comp[iVar9].v) {
+                iVar8 = *piVar2;
+                iVar4 = 0;
+                if (0 < z->img_comp[iVar8].v) {
                   do {
-                    iVar4 = param_1->img_comp[iVar9].h;
-                    iVar2 = 0;
-                    if (0 < iVar4) {
+                    iVar3 = z->img_comp[iVar8].h;
+                    iVar1 = 0;
+                    if (0 < iVar3) {
                       do {
-                        iVar4 = stbi__jpeg_decode_block_prog_dc
-                                          (param_1,param_1->img_comp[iVar9].coeff +
-                                                   (iVar4 * iVar6 +
-                                                   (iVar7 * param_1->img_comp[iVar9].v + iVar5) *
-                                                   param_1->img_comp[iVar9].coeff_w + iVar2) * 0x40,
-                                           param_1->huff_dc + param_1->img_comp[iVar9].hd,iVar9);
-                        if (iVar4 == 0) {
+                        iVar3 = stbi__jpeg_decode_block_prog_dc
+                                          (z,z->img_comp[iVar8].coeff +
+                                             (iVar3 * iVar5 +
+                                             (iVar6 * z->img_comp[iVar8].v + iVar4) *
+                                             z->img_comp[iVar8].coeff_w + iVar1) * 0x40,
+                                           z->huff_dc + z->img_comp[iVar8].hd,iVar8);
+                        if (iVar3 == 0) {
                           return 0;
                         }
-                        iVar4 = param_1->img_comp[iVar9].h;
-                        iVar2 = iVar2 + 1;
-                      } while (iVar2 < iVar4);
+                        iVar3 = z->img_comp[iVar8].h;
+                        iVar1 = iVar1 + 1;
+                      } while (iVar1 < iVar3);
                     }
-                    iVar5 = iVar5 + 1;
-                  } while (iVar5 < param_1->img_comp[iVar9].v);
+                    iVar4 = iVar4 + 1;
+                  } while (iVar4 < z->img_comp[iVar8].v);
                 }
-                iVar8 = iVar8 + 1;
-                piVar3 = piVar3 + 1;
-              } while (iVar8 < param_1->scan_n);
+                iVar7 = iVar7 + 1;
+                piVar2 = piVar2 + 1;
+              } while (iVar7 < z->scan_n);
             }
-            param_1->todo = param_1->todo + -1;
-            if (param_1->todo < 1) {
-              if (param_1->code_bits < 0x18) {
-                stbi__grow_buffer_unsafe(param_1);
+            z->todo = z->todo + -1;
+            if (z->todo < 1) {
+              if (z->code_bits < 0x18) {
+                stbi__grow_buffer_unsafe(z);
               }
-              if (7 < (byte)(param_1->marker + 0x30)) {
+              if (7 < (byte)(z->marker + 0x30)) {
                 return 1;
               }
-              param_1->code_buffer = 0;
-              param_1->code_bits = 0;
-              param_1->nomore = 0;
-              param_1->img_comp[3].dc_pred = 0;
-              param_1->img_comp[2].dc_pred = 0;
-              param_1->img_comp[1].dc_pred = 0;
-              param_1->img_comp[0].dc_pred = 0;
-              param_1->marker = 0xff;
-              iVar8 = 0x7fffffff;
-              if (param_1->restart_interval != 0) {
-                iVar8 = param_1->restart_interval;
+              z->code_buffer = 0;
+              z->code_bits = 0;
+              z->nomore = 0;
+              z->img_comp[3].dc_pred = 0;
+              z->img_comp[2].dc_pred = 0;
+              z->img_comp[1].dc_pred = 0;
+              z->img_comp[0].dc_pred = 0;
+              z->marker = 0xff;
+              iVar7 = 0x7fffffff;
+              if (z->restart_interval != 0) {
+                iVar7 = z->restart_interval;
               }
-              param_1->eob_run = 0;
-              param_1->todo = iVar8;
+              z->eob_run = 0;
+              z->todo = iVar7;
             }
-            iVar6 = iVar6 + 1;
-          } while (iVar6 < param_1->img_mcu_x);
+            iVar5 = iVar5 + 1;
+          } while (iVar5 < z->img_mcu_x);
         }
-        iVar7 = iVar7 + 1;
-      } while (iVar7 < param_1->img_mcu_y);
+        iVar6 = iVar6 + 1;
+      } while (iVar6 < z->img_mcu_y);
     }
   }
   return 1;
@@ -3916,7 +3882,7 @@ int __cdecl stbi__parse_entropy_coded_data(stbi__jpeg *param_1)
 
 // 143852770  stbi__jpeg_dequantize  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:3037)
 
-void __cdecl stbi__jpeg_dequantize(short *param_1,ushort *param_2)
+void __cdecl stbi__jpeg_dequantize(short *data,ushort *dequant)
 
 {
   short *psVar1;
@@ -3924,9 +3890,9 @@ void __cdecl stbi__jpeg_dequantize(short *param_1,ushort *param_2)
   short *psVar3;
   longlong lVar4;
   
-  lVar2 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)dequant - (longlong)data;
   lVar4 = 2;
-  psVar3 = param_1 + 1;
+  psVar3 = data + 1;
   do {
     psVar3[-1] = psVar3[-1] * *(short *)(lVar2 + -2 + (longlong)psVar3);
     *psVar3 = *psVar3 * *(short *)((longlong)psVar3 + lVar2);
@@ -3975,7 +3941,7 @@ void __cdecl stbi__jpeg_dequantize(short *param_1,ushort *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl stbi__process_marker(stbi__jpeg *param_1,int param_2)
+int __cdecl stbi__process_marker(stbi__jpeg *z,int m)
 
 {
   stbi__context *psVar1;
@@ -4005,12 +3971,12 @@ int __cdecl stbi__process_marker(stbi__jpeg *param_1,int param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_a8;
-  if (param_2 == 0xc4) {
-    iVar7 = stbi__get16be(param_1->s);
+  if (m == 0xc4) {
+    iVar7 = stbi__get16be(z->s);
     iVar7 = iVar7 + -2;
     while (0 < iVar7) {
       iVar15 = 0;
-      psVar1 = param_1->s;
+      psVar1 = z->s;
       pbVar9 = psVar1->img_buffer;
       if (pbVar9 < psVar1->img_buffer_end) {
         bVar11 = *pbVar9;
@@ -4033,7 +3999,7 @@ int __cdecl stbi__process_marker(stbi__jpeg *param_1,int param_2)
       puVar18 = local_78;
       lVar17 = 0x10;
       do {
-        psVar1 = param_1->s;
+        psVar1 = z->s;
         pbVar9 = psVar1->img_buffer;
         if (pbVar9 < psVar1->img_buffer_end) {
           bVar12 = *pbVar9;
@@ -4055,14 +4021,14 @@ int __cdecl stbi__process_marker(stbi__jpeg *param_1,int param_2)
       local_84 = iVar7 + -0x11;
       local_88 = iVar15;
       if (bVar11 == 0) {
-        iVar7 = stbi__build_huffman(param_1->huff_dc + uVar8,(int *)local_78);
+        iVar7 = stbi__build_huffman(z->huff_dc + uVar8,(int *)local_78);
         if (iVar7 == 0) {
           return 0;
         }
         lVar17 = 0x408;
       }
       else {
-        iVar7 = stbi__build_huffman(param_1->huff_ac + uVar8,(int *)local_78);
+        iVar7 = stbi__build_huffman(z->huff_ac + uVar8,(int *)local_78);
         if (iVar7 == 0) {
           return 0;
         }
@@ -4072,7 +4038,7 @@ int __cdecl stbi__process_marker(stbi__jpeg *param_1,int param_2)
       lVar19 = 0;
       if (0 < lVar16) {
         do {
-          psVar1 = param_1->s;
+          psVar1 = z->s;
           puVar2 = psVar1->img_buffer;
           if (puVar2 < psVar1->img_buffer_end) {
             uVar10 = *puVar2;
@@ -4086,20 +4052,20 @@ int __cdecl stbi__process_marker(stbi__jpeg *param_1,int param_2)
             uVar10 = *psVar1->img_buffer;
             psVar1->img_buffer = psVar1->img_buffer + 1;
           }
-          param_1->huff_dc[uVar8].fast[lVar19 + lVar17 + -8] = uVar10;
+          z->huff_dc[uVar8].fast[lVar19 + lVar17 + -8] = uVar10;
           lVar19 = lVar19 + 1;
         } while (lVar19 < lVar16);
       }
       iVar7 = 0;
       if (bVar11 != 0) {
-        psVar14 = param_1->huff_ac + uVar8;
-        pasVar20 = param_1->fast_ac + uVar8;
+        psVar14 = z->huff_ac + uVar8;
+        pasVar20 = z->fast_ac + uVar8;
         do {
           bVar11 = psVar14->fast[0];
           (*pasVar20)[0] = 0;
           if (bVar11 != 0xff) {
-            bVar12 = param_1->huff_ac[uVar8].values[bVar11];
-            bVar11 = param_1->huff_ac[uVar8].size[bVar11];
+            bVar12 = z->huff_ac[uVar8].values[bVar11];
+            bVar11 = z->huff_ac[uVar8].size[bVar11];
             uVar6 = bVar12 & 0xf;
             if (((bVar12 & 0xf) != 0) && ((ushort)(bVar11 + uVar6) < 10)) {
               sVar3 = (sbyte)uVar6;
@@ -4123,10 +4089,10 @@ int __cdecl stbi__process_marker(stbi__jpeg *param_1,int param_2)
 LAB_143856cbb:
     return (uint)(iVar7 == 0);
   }
-  if (param_2 == 0xdb) {
-    iVar7 = stbi__get16be(param_1->s);
+  if (m == 0xdb) {
+    iVar7 = stbi__get16be(z->s);
     for (iVar7 = iVar7 + -2; 0 < iVar7; iVar7 = iVar7 - iVar15) {
-      psVar1 = param_1->s;
+      psVar1 = z->s;
       pbVar9 = psVar1->img_buffer;
       if (pbVar9 < psVar1->img_buffer_end) {
         uVar13 = (ulonglong)*pbVar9;
@@ -4152,7 +4118,7 @@ LAB_143856cbb:
       }
       lVar17 = 0;
       do {
-        psVar1 = param_1->s;
+        psVar1 = z->s;
         if (uVar13 == 0) {
           pbVar9 = psVar1->img_buffer;
           if (pbVar9 < psVar1->img_buffer_end) {
@@ -4175,7 +4141,7 @@ LAB_143856cbb:
         }
         pbVar9 = "" + lVar17;
         lVar17 = lVar17 + 1;
-        param_1->dequant[uVar8][*pbVar9] = uVar6;
+        z->dequant[uVar8][*pbVar9] = uVar6;
       } while (lVar17 < 0x40);
       iVar15 = 0x41;
       if (uVar13 != 0) {
@@ -4184,27 +4150,27 @@ LAB_143856cbb:
     }
     goto LAB_143856cbb;
   }
-  if (param_2 == 0xdd) {
-    iVar7 = stbi__get16be(param_1->s);
+  if (m == 0xdd) {
+    iVar7 = stbi__get16be(z->s);
     if (iVar7 == 4) {
-      iVar7 = stbi__get16be(param_1->s);
-      param_1->restart_interval = iVar7;
+      iVar7 = stbi__get16be(z->s);
+      z->restart_interval = iVar7;
       return 1;
     }
     stbi__g_failure_reason = "bad DRI len";
     return 0;
   }
-  if (param_2 == 0xff) {
+  if (m == 0xff) {
     stbi__g_failure_reason = "expected marker";
     return 0;
   }
-  if ((0xf < param_2 - 0xe0U) && (param_2 != 0xfe)) {
+  if ((0xf < m - 0xe0U) && (m != 0xfe)) {
     stbi__g_failure_reason = "unknown marker";
     return 0;
   }
-  iVar7 = stbi__get16be(param_1->s);
+  iVar7 = stbi__get16be(z->s);
   if (iVar7 < 2) {
-    if (param_2 != 0xfe) {
+    if (m != 0xfe) {
       stbi__g_failure_reason = "bad APP len";
       return 0;
     }
@@ -4212,12 +4178,12 @@ LAB_143856cbb:
     return 0;
   }
   iVar15 = iVar7 + -2;
-  if (param_2 == 0xe0) {
+  if (m == 0xe0) {
     if (4 < iVar15) {
       lVar17 = 0;
       bVar5 = true;
       do {
-        psVar1 = param_1->s;
+        psVar1 = z->s;
         puVar2 = psVar1->img_buffer;
         if (puVar2 < psVar1->img_buffer_end) {
           uVar10 = *puVar2;
@@ -4240,18 +4206,18 @@ LAB_143856cbb:
       } while (lVar17 < 5);
       iVar15 = iVar7 + -7;
       if (bVar4) {
-        param_1->jfif = 1;
-        stbi__skip(param_1->s,iVar15);
+        z->jfif = 1;
+        stbi__skip(z->s,iVar15);
         return 1;
       }
     }
     goto LAB_14385686b;
   }
-  if ((param_2 != 0xee) || (iVar15 < 0xc)) goto LAB_14385686b;
+  if ((m != 0xee) || (iVar15 < 0xc)) goto LAB_14385686b;
   lVar17 = 0;
   bVar5 = true;
   do {
-    psVar1 = param_1->s;
+    psVar1 = z->s;
     puVar2 = psVar1->img_buffer;
     if (puVar2 < psVar1->img_buffer_end) {
       uVar10 = *puVar2;
@@ -4274,7 +4240,7 @@ LAB_143856cbb:
   } while (lVar17 < 6);
   iVar15 = iVar7 + -8;
   if (!bVar4) goto LAB_14385686b;
-  psVar1 = param_1->s;
+  psVar1 = z->s;
   if (psVar1->img_buffer < psVar1->img_buffer_end) {
     psVar1->img_buffer = psVar1->img_buffer + 1;
   }
@@ -4282,9 +4248,9 @@ LAB_143856cbb:
     stbi__refill_buffer(psVar1);
     psVar1->img_buffer = psVar1->img_buffer + 1;
   }
-  stbi__get16be(param_1->s);
-  stbi__get16be(param_1->s);
-  psVar1 = param_1->s;
+  stbi__get16be(z->s);
+  stbi__get16be(z->s);
+  psVar1 = z->s;
   pbVar9 = psVar1->img_buffer;
   if (pbVar9 < psVar1->img_buffer_end) {
 LAB_14385684e:
@@ -4300,9 +4266,9 @@ LAB_14385684e:
     bVar11 = 0;
   }
   iVar15 = iVar7 + -0xe;
-  param_1->app14_color_transform = (uint)bVar11;
+  z->app14_color_transform = (uint)bVar11;
 LAB_14385686b:
-  stbi__skip(param_1->s,iVar15);
+  stbi__skip(z->s,iVar15);
   return 1;
 }
 
@@ -4310,7 +4276,7 @@ LAB_14385686b:
 // 143856EE0  stbi__process_scan_header  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:3166)
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 
-int __cdecl stbi__process_scan_header(stbi__jpeg *param_1)
+int __cdecl stbi__process_scan_header(stbi__jpeg *z)
 
 {
   int iVar1;
@@ -4325,8 +4291,8 @@ int __cdecl stbi__process_scan_header(stbi__jpeg *param_1)
   longlong lVar10;
   int *piVar11;
   
-  iVar3 = stbi__get16be(param_1->s);
-  psVar9 = param_1->s;
+  iVar3 = stbi__get16be(z->s);
+  psVar9 = z->s;
   pbVar2 = psVar9->img_buffer;
   if (pbVar2 < psVar9->img_buffer_end) {
     bVar5 = *pbVar2;
@@ -4340,9 +4306,9 @@ int __cdecl stbi__process_scan_header(stbi__jpeg *param_1)
     bVar5 = *psVar9->img_buffer;
     psVar9->img_buffer = psVar9->img_buffer + 1;
   }
-  param_1->scan_n = (uint)bVar5;
+  z->scan_n = (uint)bVar5;
   if (((bVar5 == 0) || (uVar7 = (uint)bVar5, 4 < uVar7)) ||
-     (psVar9 = param_1->s, psVar9->img_n < (int)uVar7)) {
+     (psVar9 = z->s, psVar9->img_n < (int)uVar7)) {
     stbi__g_failure_reason = "bad SOS component count";
     return 0;
   }
@@ -4352,9 +4318,9 @@ int __cdecl stbi__process_scan_header(stbi__jpeg *param_1)
   }
   iVar3 = 0;
   if (uVar7 != 0) {
-    piVar11 = param_1->order;
+    piVar11 = z->order;
     do {
-      psVar9 = param_1->s;
+      psVar9 = z->s;
       pbVar2 = psVar9->img_buffer;
       if (pbVar2 < psVar9->img_buffer_end) {
         bVar5 = *pbVar2;
@@ -4368,7 +4334,7 @@ int __cdecl stbi__process_scan_header(stbi__jpeg *param_1)
         bVar5 = *psVar9->img_buffer;
         psVar9->img_buffer = psVar9->img_buffer + 1;
       }
-      psVar9 = param_1->s;
+      psVar9 = z->s;
       pbVar2 = psVar9->img_buffer;
       if (pbVar2 < psVar9->img_buffer_end) {
         bVar6 = *pbVar2;
@@ -4384,9 +4350,9 @@ int __cdecl stbi__process_scan_header(stbi__jpeg *param_1)
       }
       iVar8 = 0;
       lVar10 = 0;
-      iVar1 = param_1->s->img_n;
+      iVar1 = z->s->img_n;
       if (0 < iVar1) {
-        p<Var4 = param_1->img_comp;
+        p<Var4 = z->img_comp;
         do {
           if (p<Var4->id == (uint)bVar5) break;
           iVar8 = iVar8 + 1;
@@ -4397,12 +4363,12 @@ int __cdecl stbi__process_scan_header(stbi__jpeg *param_1)
       if (iVar8 == iVar1) {
         return 0;
       }
-      param_1->img_comp[lVar10].hd = (uint)(bVar6 >> 4);
+      z->img_comp[lVar10].hd = (uint)(bVar6 >> 4);
       if (3 < bVar6 >> 4) {
         stbi__g_failure_reason = "bad DC huff";
         return 0;
       }
-      param_1->img_comp[lVar10].ha = bVar6 & 0xf;
+      z->img_comp[lVar10].ha = bVar6 & 0xf;
       if (3 < (bVar6 & 0xf)) {
         stbi__g_failure_reason = "bad AC huff";
         return 0;
@@ -4410,8 +4376,8 @@ int __cdecl stbi__process_scan_header(stbi__jpeg *param_1)
       *piVar11 = iVar8;
       iVar3 = iVar3 + 1;
       piVar11 = piVar11 + 1;
-    } while (iVar3 < param_1->scan_n);
-    psVar9 = param_1->s;
+    } while (iVar3 < z->scan_n);
+    psVar9 = z->s;
   }
   pbVar2 = psVar9->img_buffer;
   if (pbVar2 < psVar9->img_buffer_end) {
@@ -4426,8 +4392,8 @@ int __cdecl stbi__process_scan_header(stbi__jpeg *param_1)
     bVar5 = *psVar9->img_buffer;
     psVar9->img_buffer = psVar9->img_buffer + 1;
   }
-  psVar9 = param_1->s;
-  param_1->spec_start = (uint)bVar5;
+  psVar9 = z->s;
+  z->spec_start = (uint)bVar5;
   pbVar2 = psVar9->img_buffer;
   if (pbVar2 < psVar9->img_buffer_end) {
     bVar5 = *pbVar2;
@@ -4441,8 +4407,8 @@ int __cdecl stbi__process_scan_header(stbi__jpeg *param_1)
     bVar5 = *psVar9->img_buffer;
     psVar9->img_buffer = psVar9->img_buffer + 1;
   }
-  psVar9 = param_1->s;
-  param_1->spec_end = (uint)bVar5;
+  psVar9 = z->s;
+  z->spec_end = (uint)bVar5;
   pbVar2 = psVar9->img_buffer;
   if (pbVar2 < psVar9->img_buffer_end) {
     bVar5 = *pbVar2;
@@ -4456,18 +4422,18 @@ int __cdecl stbi__process_scan_header(stbi__jpeg *param_1)
     bVar5 = *psVar9->img_buffer;
     psVar9->img_buffer = psVar9->img_buffer + 1;
   }
-  iVar3 = param_1->spec_start;
+  iVar3 = z->spec_start;
   bVar6 = bVar5 >> 4;
-  param_1->succ_high = (uint)bVar6;
-  param_1->succ_low = bVar5 & 0xf;
-  if (param_1->progressive == 0) {
+  z->succ_high = (uint)bVar6;
+  z->succ_low = bVar5 & 0xf;
+  if (z->progressive == 0) {
     if (((iVar3 == 0) && (bVar6 == 0)) && ((bVar5 & 0xf) == 0)) {
-      param_1->spec_end = 0x3f;
+      z->spec_end = 0x3f;
       return 1;
     }
   }
-  else if (((iVar3 < 0x40) && (param_1->spec_end < 0x40)) &&
-          ((iVar3 <= param_1->spec_end && ((bVar6 < 0xe && ((bVar5 & 0xf) < 0xe)))))) {
+  else if (((iVar3 < 0x40) && (z->spec_end < 0x40)) &&
+          ((iVar3 <= z->spec_end && ((bVar6 < 0xe && ((bVar5 & 0xf) < 0xe)))))) {
     return 1;
   }
   stbi__g_failure_reason = "bad SOS";
@@ -4478,16 +4444,16 @@ int __cdecl stbi__process_scan_header(stbi__jpeg *param_1)
 // 143850110  stbi__free_jpeg_components  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:3205)
 // global alt_stb_free 156782698 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-int __cdecl stbi__free_jpeg_components(stbi__jpeg *param_1,int param_2,int param_3)
+int __cdecl stbi__free_jpeg_components(stbi__jpeg *z,int ncomp,int why)
 
 {
   _func___cdecl_void_void_ptr *p_Var1;
   void **ppvVar2;
   ulonglong uVar3;
   
-  if (0 < param_2) {
-    ppvVar2 = &param_1->img_comp[0].raw_data;
-    uVar3 = (ulonglong)(uint)param_2;
+  if (0 < ncomp) {
+    ppvVar2 = &z->img_comp[0].raw_data;
+    uVar3 = (ulonglong)(uint)ncomp;
     p_Var1 = alt_stb_free;
     do {
       if (*ppvVar2 != (void *)0x0) {
@@ -4517,7 +4483,7 @@ int __cdecl stbi__free_jpeg_components(stbi__jpeg *param_1,int param_2,int param
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  return param_3;
+  return why;
 }
 
 
@@ -4530,290 +4496,290 @@ int __cdecl stbi__free_jpeg_components(stbi__jpeg *param_1,int param_2,int param
 // ptradd PTRADD 156782668 -1 1
 // ptradd PTRADD 156782668 -1 1
 
-int __cdecl stbi__process_frame_header(stbi__jpeg *param_1,int param_2)
+int __cdecl stbi__process_frame_header(stbi__jpeg *z,int scan)
 
 {
   uchar uVar1;
-  stbi__context *psVar2;
-  byte *pbVar3;
+  stbi__context *s;
+  byte *pbVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  uint uVar6;
-  uchar **ppuVar7;
-  ulong64 uVar8;
-  uchar *puVar9;
-  byte bVar10;
-  ulonglong uVar11;
-  ulong64 uVar12;
-  int *piVar13;
-  uchar *puVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  ulong64 uVar17;
-  int iVar18;
-  _func___cdecl_void_ptr_ulong64 *p_Var19;
-  ulonglong uVar20;
-  int iVar21;
-  uint uVar22;
+  uint uVar5;
+  uchar **ppuVar6;
+  ulong64 uVar7;
+  uchar *puVar8;
+  byte bVar9;
+  ulonglong uVar10;
+  ulong64 uVar11;
+  int *piVar12;
+  uchar *puVar13;
+  uint uVar14;
+  ulonglong uVar15;
+  ulong64 uVar16;
+  int iVar17;
+  _func___cdecl_void_ptr_ulong64 *p_Var18;
+  ulonglong uVar19;
+  int iVar20;
+  uint uVar21;
   
-  psVar2 = param_1->s;
-  uVar22 = 1;
-  uVar20 = 1;
-  iVar5 = stbi__get16be(psVar2);
-  if (10 < iVar5) {
-    puVar14 = psVar2->img_buffer;
-    if (psVar2->img_buffer_end <= puVar14) {
-      if (psVar2->read_from_callbacks == 0) goto LAB_1438563d3;
-      stbi__refill_buffer(psVar2);
-      puVar14 = psVar2->img_buffer;
+  s = z->s;
+  uVar21 = 1;
+  uVar19 = 1;
+  iVar4 = stbi__get16be(s);
+  if (10 < iVar4) {
+    puVar13 = s->img_buffer;
+    if (s->img_buffer_end <= puVar13) {
+      if (s->read_from_callbacks == 0) goto LAB_1438563d3;
+      stbi__refill_buffer(s);
+      puVar13 = s->img_buffer;
     }
-    uVar1 = *puVar14;
-    psVar2->img_buffer = puVar14 + 1;
+    uVar1 = *puVar13;
+    s->img_buffer = puVar13 + 1;
     if (uVar1 != '\b') {
 LAB_1438563d3:
       stbi__g_failure_reason = "only 8-bit";
       return 0;
     }
-    uVar6 = stbi__get16be(psVar2);
-    psVar2->img_y = uVar6;
-    if (uVar6 == 0) {
+    uVar5 = stbi__get16be(s);
+    s->img_y = uVar5;
+    if (uVar5 == 0) {
       stbi__g_failure_reason = "no header height";
       return 0;
     }
-    uVar6 = stbi__get16be(psVar2);
-    psVar2->img_x = uVar6;
-    if (uVar6 == 0) {
+    uVar5 = stbi__get16be(s);
+    s->img_x = uVar5;
+    if (uVar5 == 0) {
       stbi__g_failure_reason = "0 width";
       return 0;
     }
-    pbVar3 = psVar2->img_buffer;
-    if (pbVar3 < psVar2->img_buffer_end) {
-      bVar10 = *pbVar3;
-      psVar2->img_buffer = pbVar3 + 1;
+    pbVar2 = s->img_buffer;
+    if (pbVar2 < s->img_buffer_end) {
+      bVar9 = *pbVar2;
+      s->img_buffer = pbVar2 + 1;
     }
-    else if (psVar2->read_from_callbacks == 0) {
-      bVar10 = 0;
+    else if (s->read_from_callbacks == 0) {
+      bVar9 = 0;
     }
     else {
-      stbi__refill_buffer(psVar2);
-      bVar10 = *psVar2->img_buffer;
-      psVar2->img_buffer = psVar2->img_buffer + 1;
+      stbi__refill_buffer(s);
+      bVar9 = *s->img_buffer;
+      s->img_buffer = s->img_buffer + 1;
     }
-    uVar11 = (ulonglong)bVar10;
-    uVar6 = (uint)bVar10;
-    if (((bVar10 - 1 & 0xfffffffc) != 0) || (bVar10 == 2)) {
+    uVar10 = (ulonglong)bVar9;
+    uVar5 = (uint)bVar9;
+    if (((bVar9 - 1 & 0xfffffffc) != 0) || (bVar9 == 2)) {
       stbi__g_failure_reason = "bad component count";
       return 0;
     }
-    iVar21 = 0;
-    psVar2->img_n = (uint)bVar10;
-    if (bVar10 != 0) {
-      ppuVar7 = &param_1->img_comp[0].linebuf;
+    iVar20 = 0;
+    s->img_n = (uint)bVar9;
+    if (bVar9 != 0) {
+      ppuVar6 = &z->img_comp[0].linebuf;
       do {
-        ppuVar7[-3] = (uchar *)0x0;
-        *ppuVar7 = (uchar *)0x0;
-        ppuVar7 = ppuVar7 + 0xc;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
-      uVar6 = psVar2->img_n;
+        ppuVar6[-3] = (uchar *)0x0;
+        *ppuVar6 = (uchar *)0x0;
+        ppuVar6 = ppuVar6 + 0xc;
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
+      uVar5 = s->img_n;
     }
-    if (iVar5 == uVar6 * 3 + 8) {
-      param_1->rgb = 0;
-      iVar5 = psVar2->img_n;
-      if (0 < iVar5) {
-        puVar14 = "RGB";
-        piVar13 = &param_1->img_comp[0].h;
+    if (iVar4 == uVar5 * 3 + 8) {
+      z->rgb = 0;
+      iVar4 = s->img_n;
+      if (0 < iVar4) {
+        puVar13 = "RGB";
+        piVar12 = &z->img_comp[0].h;
         do {
-          pbVar3 = psVar2->img_buffer;
-          if (pbVar3 < psVar2->img_buffer_end) {
-            bVar10 = *pbVar3;
-            psVar2->img_buffer = pbVar3 + 1;
+          pbVar2 = s->img_buffer;
+          if (pbVar2 < s->img_buffer_end) {
+            bVar9 = *pbVar2;
+            s->img_buffer = pbVar2 + 1;
           }
-          else if (psVar2->read_from_callbacks == 0) {
-            bVar10 = 0;
-          }
-          else {
-            stbi__refill_buffer(psVar2);
-            bVar10 = *psVar2->img_buffer;
-            psVar2->img_buffer = psVar2->img_buffer + 1;
-          }
-          ((<unnamed_type_img_comp> *)(piVar13 + -1))->id = (uint)bVar10;
-          if ((psVar2->img_n == 3) && ((uint)bVar10 == (uint)*puVar14)) {
-            param_1->rgb = param_1->rgb + 1;
-          }
-          pbVar3 = psVar2->img_buffer;
-          if (pbVar3 < psVar2->img_buffer_end) {
-            bVar10 = *pbVar3;
-            psVar2->img_buffer = pbVar3 + 1;
-          }
-          else if (psVar2->read_from_callbacks == 0) {
-            bVar10 = 0;
+          else if (s->read_from_callbacks == 0) {
+            bVar9 = 0;
           }
           else {
-            stbi__refill_buffer(psVar2);
-            bVar10 = *psVar2->img_buffer;
-            psVar2->img_buffer = psVar2->img_buffer + 1;
+            stbi__refill_buffer(s);
+            bVar9 = *s->img_buffer;
+            s->img_buffer = s->img_buffer + 1;
           }
-          uVar6 = (uint)(bVar10 >> 4);
-          *piVar13 = uVar6;
-          if ((uVar6 == 0) || (4 < uVar6)) {
+          ((<unnamed_type_img_comp> *)(piVar12 + -1))->id = (uint)bVar9;
+          if ((s->img_n == 3) && ((uint)bVar9 == (uint)*puVar13)) {
+            z->rgb = z->rgb + 1;
+          }
+          pbVar2 = s->img_buffer;
+          if (pbVar2 < s->img_buffer_end) {
+            bVar9 = *pbVar2;
+            s->img_buffer = pbVar2 + 1;
+          }
+          else if (s->read_from_callbacks == 0) {
+            bVar9 = 0;
+          }
+          else {
+            stbi__refill_buffer(s);
+            bVar9 = *s->img_buffer;
+            s->img_buffer = s->img_buffer + 1;
+          }
+          uVar5 = (uint)(bVar9 >> 4);
+          *piVar12 = uVar5;
+          if ((uVar5 == 0) || (4 < uVar5)) {
             stbi__g_failure_reason = "bad H";
             return 0;
           }
-          piVar13[1] = bVar10 & 0xf;
-          if (((bVar10 & 0xf) == 0) || (4 < (bVar10 & 0xf))) {
+          piVar12[1] = bVar9 & 0xf;
+          if (((bVar9 & 0xf) == 0) || (4 < (bVar9 & 0xf))) {
             stbi__g_failure_reason = "bad V";
             return 0;
           }
-          pbVar3 = psVar2->img_buffer;
-          if (pbVar3 < psVar2->img_buffer_end) {
-            bVar10 = *pbVar3;
-            psVar2->img_buffer = pbVar3 + 1;
+          pbVar2 = s->img_buffer;
+          if (pbVar2 < s->img_buffer_end) {
+            bVar9 = *pbVar2;
+            s->img_buffer = pbVar2 + 1;
           }
-          else if (psVar2->read_from_callbacks == 0) {
-            bVar10 = 0;
+          else if (s->read_from_callbacks == 0) {
+            bVar9 = 0;
           }
           else {
-            stbi__refill_buffer(psVar2);
-            bVar10 = *psVar2->img_buffer;
-            psVar2->img_buffer = psVar2->img_buffer + 1;
+            stbi__refill_buffer(s);
+            bVar9 = *s->img_buffer;
+            s->img_buffer = s->img_buffer + 1;
           }
-          piVar13[2] = (uint)bVar10;
-          if (3 < bVar10) {
+          piVar12[2] = (uint)bVar9;
+          if (3 < bVar9) {
             stbi__g_failure_reason = "bad TQ";
             return 0;
           }
-          iVar5 = psVar2->img_n;
-          iVar21 = iVar21 + 1;
-          puVar14 = puVar14 + 1;
-          piVar13 = piVar13 + 0x18;
-        } while (iVar21 < iVar5);
+          iVar4 = s->img_n;
+          iVar20 = iVar20 + 1;
+          puVar13 = puVar13 + 1;
+          piVar12 = piVar12 + 0x18;
+        } while (iVar20 < iVar4);
       }
-      if (param_2 == 0) {
-        uVar6 = psVar2->img_x;
-        uVar15 = psVar2->img_y;
-        if (((((int)uVar6 < 0) || ((int)uVar15 < 0)) ||
-            ((uVar15 != 0 && ((int)(0x7fffffff / (longlong)(int)uVar15) < (int)uVar6)))) ||
-           ((((int)(uVar6 * uVar15) < 0 || (iVar5 < 0)) ||
-            ((iVar5 != 0 && ((int)(0x7fffffff / (longlong)iVar5) < (int)(uVar6 * uVar15))))))) {
+      if (scan == 0) {
+        uVar5 = s->img_x;
+        uVar14 = s->img_y;
+        if (((((int)uVar5 < 0) || ((int)uVar14 < 0)) ||
+            ((uVar14 != 0 && ((int)(0x7fffffff / (longlong)(int)uVar14) < (int)uVar5)))) ||
+           ((((int)(uVar5 * uVar14) < 0 || (iVar4 < 0)) ||
+            ((iVar4 != 0 && ((int)(0x7fffffff / (longlong)iVar4) < (int)(uVar5 * uVar14))))))) {
           stbi__g_failure_reason = "too large";
           return 0;
         }
-        if (0 < psVar2->img_n) {
-          uVar16 = (ulonglong)(uint)psVar2->img_n;
-          piVar13 = &param_1->img_comp[0].v;
-          uVar11 = uVar20;
+        if (0 < s->img_n) {
+          uVar15 = (ulonglong)(uint)s->img_n;
+          piVar12 = &z->img_comp[0].v;
+          uVar10 = uVar19;
           do {
-            uVar6 = piVar13[-1];
-            if (piVar13[-1] <= (int)uVar22) {
-              uVar6 = uVar22;
+            uVar5 = piVar12[-1];
+            if (piVar12[-1] <= (int)uVar21) {
+              uVar5 = uVar21;
             }
-            uVar22 = uVar6;
-            uVar20 = (ulonglong)(uint)*piVar13;
-            if (*piVar13 <= (int)uVar11) {
-              uVar20 = uVar11;
+            uVar21 = uVar5;
+            uVar19 = (ulonglong)(uint)*piVar12;
+            if (*piVar12 <= (int)uVar10) {
+              uVar19 = uVar10;
             }
-            uVar16 = uVar16 - 1;
-            piVar13 = piVar13 + 0x18;
-            uVar11 = uVar20;
-          } while (uVar16 != 0);
+            uVar15 = uVar15 - 1;
+            piVar12 = piVar12 + 0x18;
+            uVar10 = uVar19;
+          } while (uVar15 != 0);
         }
-        param_1->img_h_max = uVar22;
-        uVar6 = uVar22 * 8;
-        iVar5 = (int)uVar20;
-        param_1->img_v_max = iVar5;
-        uVar15 = iVar5 * 8;
-        param_1->img_mcu_w = uVar6;
-        param_1->img_mcu_h = uVar15;
-        puVar14 = (uchar *)0x0;
-        param_1->img_mcu_x = ((psVar2->img_x - 1) + uVar6) / uVar6;
-        param_1->img_mcu_y = ((psVar2->img_y - 1) + uVar15) / uVar15;
-        if (0 < psVar2->img_n) {
-          piVar13 = &param_1->img_comp[0].x;
-          puVar9 = puVar14;
-          uVar17 = stbi_mem.index;
-          p_Var19 = alt_stb_malloc;
+        z->img_h_max = uVar21;
+        uVar5 = uVar21 * 8;
+        iVar4 = (int)uVar19;
+        z->img_v_max = iVar4;
+        uVar14 = iVar4 * 8;
+        z->img_mcu_w = uVar5;
+        z->img_mcu_h = uVar14;
+        puVar13 = (uchar *)0x0;
+        z->img_mcu_x = ((s->img_x - 1) + uVar5) / uVar5;
+        z->img_mcu_y = ((s->img_y - 1) + uVar14) / uVar14;
+        if (0 < s->img_n) {
+          piVar12 = &z->img_comp[0].x;
+          puVar8 = puVar13;
+          uVar16 = stbi_mem.index;
+          p_Var18 = alt_stb_malloc;
           do {
-            *piVar13 = (piVar13[-6] * psVar2->img_x + -1 + uVar22) / uVar22;
-            piVar13[1] = (uint)((piVar13[-5] * psVar2->img_y + -1 + iVar5) / uVar20);
-            iVar18 = param_1->img_mcu_x * piVar13[-6];
-            uVar6 = iVar18 * 8;
-            piVar13[2] = uVar6;
-            iVar21 = piVar13[-5] * param_1->img_mcu_y;
-            *(short **)(piVar13 + 0xd) = (short *)0x0;
-            *(void **)(piVar13 + 9) = (void *)0x0;
-            *(uchar **)(piVar13 + 0xb) = (uchar *)0x0;
-            uVar15 = iVar21 * 8;
-            piVar13[3] = uVar15;
-            iVar4 = (int)puVar9;
-            if (((iVar18 * 8 < 0) || (iVar21 = iVar21 * 8, iVar21 < 0)) ||
-               ((iVar21 != 0 && ((int)(0x7fffffff / (longlong)(int)uVar15) < (int)uVar6)))) {
-              *(void **)(piVar13 + 7) = (void *)0x0;
+            *piVar12 = (piVar12[-6] * s->img_x + -1 + uVar21) / uVar21;
+            piVar12[1] = (uint)((piVar12[-5] * s->img_y + -1 + iVar4) / uVar19);
+            iVar17 = z->img_mcu_x * piVar12[-6];
+            uVar5 = iVar17 * 8;
+            piVar12[2] = uVar5;
+            iVar20 = piVar12[-5] * z->img_mcu_y;
+            *(short **)(piVar12 + 0xd) = (short *)0x0;
+            *(void **)(piVar12 + 9) = (void *)0x0;
+            *(uchar **)(piVar12 + 0xb) = (uchar *)0x0;
+            uVar14 = iVar20 * 8;
+            piVar12[3] = uVar14;
+            iVar3 = (int)puVar8;
+            if (((iVar17 * 8 < 0) || (iVar20 = iVar20 * 8, iVar20 < 0)) ||
+               ((iVar20 != 0 && ((int)(0x7fffffff / (longlong)(int)uVar14) < (int)uVar5)))) {
+              *(void **)(piVar12 + 7) = (void *)0x0;
 LAB_143856384:
               stbi__g_failure_reason = "outofmem";
-              iVar5 = stbi__free_jpeg_components(param_1,iVar4 + 1,0);
-              return iVar5;
+              iVar4 = stbi__free_jpeg_components(z,iVar3 + 1,0);
+              return iVar4;
             }
-            uVar8 = (ulong64)(int)(uVar6 * uVar15 + 0xf);
-            if (p_Var19 == (_func___cdecl_void_ptr_ulong64 *)0x0) {
-              uVar11 = uVar17 + uVar8;
-              puVar9 = puVar14;
-              uVar8 = uVar17;
-              if (uVar11 < stbi_mem.size) {
-                puVar9 = stbi_mem.data + uVar17;
-                uVar8 = uVar11;
-                stbi_mem.index = uVar11;
-                stbi_mem.old_index = uVar17;
+            uVar7 = (ulong64)(int)(uVar5 * uVar14 + 0xf);
+            if (p_Var18 == (_func___cdecl_void_ptr_ulong64 *)0x0) {
+              uVar10 = uVar16 + uVar7;
+              puVar8 = puVar13;
+              uVar7 = uVar16;
+              if (uVar10 < stbi_mem.size) {
+                puVar8 = stbi_mem.data + uVar16;
+                uVar7 = uVar10;
+                stbi_mem.index = uVar10;
+                stbi_mem.old_index = uVar16;
               }
             }
             else {
-              puVar9 = (*p_Var19)(uVar8);
-              uVar8 = stbi_mem.index;
-              p_Var19 = alt_stb_malloc;
+              puVar8 = (*p_Var18)(uVar7);
+              uVar7 = stbi_mem.index;
+              p_Var18 = alt_stb_malloc;
             }
-            *(uchar **)(piVar13 + 7) = puVar9;
-            if (puVar9 == (uchar *)0x0) goto LAB_143856384;
-            *(uchar **)(piVar13 + 5) = (uchar *)((ulonglong)(puVar9 + 0xf) & 0xfffffffffffffff0);
-            uVar17 = uVar8;
-            if (param_1->progressive != 0) {
-              uVar6 = piVar13[2];
-              uVar15 = piVar13[3];
-              piVar13[0xf] = (int)(uVar6 + ((int)uVar6 >> 0x1f & 7U)) >> 3;
-              piVar13[0x10] = (int)(uVar15 + ((int)uVar15 >> 0x1f & 7U)) >> 3;
-              if ((((int)uVar6 < 0) || ((int)uVar15 < 0)) ||
-                 (((uVar15 != 0 && ((int)(0x7fffffff / (longlong)(int)uVar15) < (int)uVar6)) ||
-                  (((iVar21 = uVar6 * uVar15, iVar21 < 0 || (0x3fffffff < iVar21)) ||
-                   (0x7ffffff0 < iVar21 * 2)))))) {
-                *(void **)(piVar13 + 9) = (void *)0x0;
+            *(uchar **)(piVar12 + 7) = puVar8;
+            if (puVar8 == (uchar *)0x0) goto LAB_143856384;
+            *(uchar **)(piVar12 + 5) = (uchar *)((ulonglong)(puVar8 + 0xf) & 0xfffffffffffffff0);
+            uVar16 = uVar7;
+            if (z->progressive != 0) {
+              uVar5 = piVar12[2];
+              uVar14 = piVar12[3];
+              piVar12[0xf] = (int)(uVar5 + ((int)uVar5 >> 0x1f & 7U)) >> 3;
+              piVar12[0x10] = (int)(uVar14 + ((int)uVar14 >> 0x1f & 7U)) >> 3;
+              if ((((int)uVar5 < 0) || ((int)uVar14 < 0)) ||
+                 (((uVar14 != 0 && ((int)(0x7fffffff / (longlong)(int)uVar14) < (int)uVar5)) ||
+                  (((iVar20 = uVar5 * uVar14, iVar20 < 0 || (0x3fffffff < iVar20)) ||
+                   (0x7ffffff0 < iVar20 * 2)))))) {
+                *(void **)(piVar12 + 9) = (void *)0x0;
 LAB_14385635f:
                 stbi__g_failure_reason = "outofmem";
-                iVar5 = stbi__free_jpeg_components(param_1,iVar4 + 1,0);
-                return iVar5;
+                iVar4 = stbi__free_jpeg_components(z,iVar3 + 1,0);
+                return iVar4;
               }
-              uVar12 = (ulong64)(iVar21 * 2 + 0xf);
-              if (p_Var19 == (_func___cdecl_void_ptr_ulong64 *)0x0) {
-                uVar11 = uVar12 + uVar8;
-                puVar9 = puVar14;
-                if (uVar11 < stbi_mem.size) {
-                  puVar9 = stbi_mem.data + uVar8;
-                  uVar17 = uVar11;
-                  stbi_mem.index = uVar11;
-                  stbi_mem.old_index = uVar8;
+              uVar11 = (ulong64)(iVar20 * 2 + 0xf);
+              if (p_Var18 == (_func___cdecl_void_ptr_ulong64 *)0x0) {
+                uVar10 = uVar11 + uVar7;
+                puVar8 = puVar13;
+                if (uVar10 < stbi_mem.size) {
+                  puVar8 = stbi_mem.data + uVar7;
+                  uVar16 = uVar10;
+                  stbi_mem.index = uVar10;
+                  stbi_mem.old_index = uVar7;
                 }
               }
               else {
-                puVar9 = (*p_Var19)(uVar12);
-                uVar17 = stbi_mem.index;
-                p_Var19 = alt_stb_malloc;
+                puVar8 = (*p_Var18)(uVar11);
+                uVar16 = stbi_mem.index;
+                p_Var18 = alt_stb_malloc;
               }
-              *(uchar **)(piVar13 + 9) = puVar9;
-              if (puVar9 == (uchar *)0x0) goto LAB_14385635f;
-              *(short **)(piVar13 + 0xd) = (short *)((ulonglong)(puVar9 + 0xf) & 0xfffffffffffffff0)
+              *(uchar **)(piVar12 + 9) = puVar8;
+              if (puVar8 == (uchar *)0x0) goto LAB_14385635f;
+              *(short **)(piVar12 + 0xd) = (short *)((ulonglong)(puVar8 + 0xf) & 0xfffffffffffffff0)
               ;
             }
-            puVar9 = (uchar *)(ulonglong)(iVar4 + 1U);
-            piVar13 = piVar13 + 0x18;
-          } while ((int)(iVar4 + 1U) < psVar2->img_n);
+            puVar8 = (uchar *)(ulonglong)(iVar3 + 1U);
+            piVar12 = piVar12 + 0x18;
+          } while ((int)(iVar3 + 1U) < s->img_n);
         }
       }
       return 1;
@@ -4827,36 +4793,36 @@ LAB_14385635f:
 // 14384FB90  stbi__decode_jpeg_header  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:3319)
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 
-int __cdecl stbi__decode_jpeg_header(stbi__jpeg *param_1,int param_2)
+int __cdecl stbi__decode_jpeg_header(stbi__jpeg *z,int scan)
 
 {
   stbi__context *psVar1;
   uchar uVar2;
   byte bVar3;
   int iVar4;
-  uint uVar5;
+  uint m;
   
-  param_1->app14_color_transform = -1;
-  param_1->jfif = 0;
-  param_1->marker = 0xff;
-  uVar2 = stbi__get_marker(param_1);
+  z->app14_color_transform = -1;
+  z->jfif = 0;
+  z->marker = 0xff;
+  uVar2 = stbi__get_marker(z);
   if (uVar2 != 0xd8) {
     stbi__g_failure_reason = "no SOI";
     return 0;
   }
-  if (param_2 != 1) {
-    bVar3 = stbi__get_marker(param_1);
-    uVar5 = (uint)bVar3;
+  if (scan != 1) {
+    bVar3 = stbi__get_marker(z);
+    m = (uint)bVar3;
     if (bVar3 != 0xc0) {
       do {
-        if (uVar5 - 0xc1 < 2) break;
-        iVar4 = stbi__process_marker(param_1,uVar5);
+        if (m - 0xc1 < 2) break;
+        iVar4 = stbi__process_marker(z,m);
         if (iVar4 == 0) {
           return 0;
         }
-        bVar3 = stbi__get_marker(param_1);
-        while (uVar5 = (uint)bVar3, uVar5 == 0xff) {
-          psVar1 = param_1->s;
+        bVar3 = stbi__get_marker(z);
+        while (m = (uint)bVar3, m == 0xff) {
+          psVar1 = z->s;
           if ((psVar1->io).read == (_func___cdecl_int_void_ptr_char_ptr_int *)0x0) {
 LAB_14384fc53:
             if (psVar1->img_buffer_end <= psVar1->img_buffer) {
@@ -4872,12 +4838,12 @@ LAB_14384fcb6:
               goto LAB_14384fc53;
             }
           }
-          bVar3 = stbi__get_marker(param_1);
+          bVar3 = stbi__get_marker(z);
         }
-      } while (uVar5 != 0xc0);
+      } while (m != 0xc0);
     }
-    param_1->progressive = (uint)(uVar5 == 0xc2);
-    iVar4 = stbi__process_frame_header(param_1,param_2);
+    z->progressive = (uint)(m == 0xc2);
+    iVar4 = stbi__process_frame_header(z,scan);
     if (iVar4 == 0) {
       return 0;
     }
@@ -4889,7 +4855,7 @@ LAB_14384fcb6:
 // 14384FD20  stbi__decode_jpeg_image  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:3344)
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 
-int __cdecl stbi__decode_jpeg_image(stbi__jpeg *param_1)
+int __cdecl stbi__decode_jpeg_image(stbi__jpeg *j)
 
 {
   uchar uVar1;
@@ -4900,43 +4866,43 @@ int __cdecl stbi__decode_jpeg_image(stbi__jpeg *param_1)
   uchar *puVar6;
   ulonglong uVar7;
   short **ppsVar8;
-  short *psVar9;
+  short *data;
+  int iVar9;
   int iVar10;
   int iVar11;
-  int iVar12;
-  ulonglong uVar13;
+  ulonglong uVar12;
   
-  iVar11 = 0;
-  param_1->img_comp[0].raw_data = (void *)0x0;
-  param_1->img_comp[0].raw_coeff = (void *)0x0;
-  param_1->img_comp[1].raw_data = (void *)0x0;
-  param_1->img_comp[1].raw_coeff = (void *)0x0;
-  param_1->img_comp[2].raw_data = (void *)0x0;
-  param_1->img_comp[2].raw_coeff = (void *)0x0;
-  param_1->img_comp[3].raw_data = (void *)0x0;
-  param_1->img_comp[3].raw_coeff = (void *)0x0;
-  param_1->restart_interval = 0;
-  iVar4 = stbi__decode_jpeg_header(param_1,0);
+  iVar10 = 0;
+  j->img_comp[0].raw_data = (void *)0x0;
+  j->img_comp[0].raw_coeff = (void *)0x0;
+  j->img_comp[1].raw_data = (void *)0x0;
+  j->img_comp[1].raw_coeff = (void *)0x0;
+  j->img_comp[2].raw_data = (void *)0x0;
+  j->img_comp[2].raw_coeff = (void *)0x0;
+  j->img_comp[3].raw_data = (void *)0x0;
+  j->img_comp[3].raw_coeff = (void *)0x0;
+  j->restart_interval = 0;
+  iVar4 = stbi__decode_jpeg_header(j,0);
   if (iVar4 == 0) {
     return 0;
   }
-  bVar3 = stbi__get_marker(param_1);
+  bVar3 = stbi__get_marker(j);
   uVar5 = (uint)bVar3;
   if (bVar3 != 0xd9) {
     do {
       if (uVar5 == 0xda) {
-        iVar4 = stbi__process_scan_header(param_1);
+        iVar4 = stbi__process_scan_header(j);
         if (iVar4 == 0) {
           return 0;
         }
-        iVar4 = stbi__parse_entropy_coded_data(param_1);
+        iVar4 = stbi__parse_entropy_coded_data(j);
         if (iVar4 == 0) {
           return 0;
         }
-        if (param_1->marker == 0xff) {
+        if (j->marker == 0xff) {
 LAB_14384fdcc:
           do {
-            psVar2 = param_1->s;
+            psVar2 = j->s;
             if ((psVar2->io).read == (_func___cdecl_int_void_ptr_char_ptr_int *)0x0) {
 LAB_14384fded:
               if (psVar2->img_buffer_end <= psVar2->img_buffer) goto LAB_14384ff2a;
@@ -4948,7 +4914,7 @@ LAB_14384fded:
                 goto LAB_14384ff2a;
               }
             }
-            psVar2 = param_1->s;
+            psVar2 = j->s;
             puVar6 = psVar2->img_buffer;
             if (psVar2->img_buffer_end <= puVar6) {
               if (psVar2->read_from_callbacks == 0) goto LAB_14384fdcc;
@@ -4968,76 +4934,76 @@ LAB_14384fded:
             uVar1 = *puVar6;
             psVar2->img_buffer = puVar6 + 1;
           } while (uVar1 != 0xff);
-          psVar2 = param_1->s;
+          psVar2 = j->s;
           puVar6 = psVar2->img_buffer;
           if (puVar6 < psVar2->img_buffer_end) {
             uVar1 = *puVar6;
             psVar2->img_buffer = puVar6 + 1;
-            param_1->marker = uVar1;
+            j->marker = uVar1;
           }
           else if (psVar2->read_from_callbacks == 0) {
-            param_1->marker = '\0';
+            j->marker = '\0';
           }
           else {
             stbi__refill_buffer(psVar2);
             uVar1 = *psVar2->img_buffer;
             psVar2->img_buffer = psVar2->img_buffer + 1;
-            param_1->marker = uVar1;
+            j->marker = uVar1;
           }
         }
       }
       else if (uVar5 == 0xdc) {
-        iVar4 = stbi__get16be(param_1->s);
-        uVar5 = stbi__get16be(param_1->s);
+        iVar4 = stbi__get16be(j->s);
+        uVar5 = stbi__get16be(j->s);
         if (iVar4 != 4) {
           stbi__g_failure_reason = "bad DNL len";
           return 0;
         }
-        if (uVar5 != param_1->s->img_y) {
+        if (uVar5 != j->s->img_y) {
           stbi__g_failure_reason = "bad DNL height";
           return 0;
         }
       }
       else {
-        iVar4 = stbi__process_marker(param_1,uVar5);
+        iVar4 = stbi__process_marker(j,uVar5);
         if (iVar4 == 0) {
           return 0;
         }
       }
 LAB_14384ff2a:
-      bVar3 = stbi__get_marker(param_1);
+      bVar3 = stbi__get_marker(j);
       uVar5 = (uint)bVar3;
     } while (uVar5 != 0xd9);
   }
-  if ((param_1->progressive != 0) && (0 < param_1->s->img_n)) {
-    ppsVar8 = &param_1->img_comp[0].coeff;
+  if ((j->progressive != 0) && (0 < j->s->img_n)) {
+    ppsVar8 = &j->img_comp[0].coeff;
     do {
       iVar4 = 0;
-      iVar12 = *(int *)((longlong)ppsVar8 + -0x34) + 7 >> 3;
-      iVar10 = *(int *)(ppsVar8 + -6) + 7 >> 3;
-      if (0 < iVar10) {
+      iVar11 = *(int *)((longlong)ppsVar8 + -0x34) + 7 >> 3;
+      iVar9 = *(int *)(ppsVar8 + -6) + 7 >> 3;
+      if (0 < iVar9) {
         do {
           uVar7 = 0;
-          uVar13 = uVar7;
-          if (0 < iVar12) {
+          uVar12 = uVar7;
+          if (0 < iVar11) {
             do {
-              psVar9 = *ppsVar8 + (*(int *)(ppsVar8 + 1) * iVar4 + (int)uVar7) * 0x40;
-              stbi__jpeg_dequantize(psVar9,param_1->dequant[*(int *)((longlong)ppsVar8 + -0x44)]);
-              (*param_1->idct_block_kernel)
+              data = *ppsVar8 + (*(int *)(ppsVar8 + 1) * iVar4 + (int)uVar7) * 0x40;
+              stbi__jpeg_dequantize(data,j->dequant[*(int *)((longlong)ppsVar8 + -0x44)]);
+              (*j->idct_block_kernel)
                         ((uchar *)((longlong)ppsVar8[-4] +
                                   (longlong)(*(int *)((longlong)ppsVar8 + -0x2c) * iVar4 * 8) +
-                                  uVar13),*(int *)((longlong)ppsVar8 + -0x2c),psVar9);
+                                  uVar12),*(int *)((longlong)ppsVar8 + -0x2c),data);
               uVar5 = (int)uVar7 + 1;
               uVar7 = (ulonglong)uVar5;
-              uVar13 = uVar13 + 8;
-            } while ((int)uVar5 < iVar12);
+              uVar12 = uVar12 + 8;
+            } while ((int)uVar5 < iVar11);
           }
           iVar4 = iVar4 + 1;
-        } while (iVar4 < iVar10);
+        } while (iVar4 < iVar9);
       }
-      iVar11 = iVar11 + 1;
+      iVar10 = iVar10 + 1;
       ppsVar8 = ppsVar8 + 0xc;
-    } while (iVar11 < param_1->s->img_n);
+    } while (iVar10 < j->s->img_n);
   }
   return 1;
 }
@@ -5045,10 +5011,10 @@ LAB_14384ff2a:
 
 // 14384C790  resample_row_1  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:3391)
 
-uchar * __cdecl resample_row_1(uchar *param_1,uchar *param_2,uchar *param_3,int param_4,int param_5)
+uchar * __cdecl resample_row_1(uchar *out,uchar *in_near,uchar *in_far,int w,int hs)
 
 {
-  return param_2;
+  return in_near;
 }
 
 
@@ -5058,8 +5024,7 @@ uchar * __cdecl resample_row_1(uchar *param_1,uchar *param_2,uchar *param_3,int 
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-uchar * __cdecl
-stbi__resample_row_v_2(uchar *param_1,uchar *param_2,uchar *param_3,int param_4,int param_5)
+uchar * __cdecl stbi__resample_row_v_2(uchar *out,uchar *in_near,uchar *in_far,int w,int hs)
 
 {
   uint uVar1;
@@ -5081,17 +5046,17 @@ stbi__resample_row_v_2(uchar *param_1,uchar *param_2,uchar *param_3,int param_4,
   iVar12 = 0;
   iVar7 = 0;
   iVar13 = iVar12;
-  if ((0 < param_4) && (iVar13 = iVar7, 0xf < (uint)param_4)) {
-    iVar7 = param_4 + -1;
-    if (((param_3 + iVar7 < param_1) || (param_1 + iVar7 < param_3)) &&
-       ((param_2 + iVar7 < param_1 || (param_1 + iVar7 < param_2)))) {
-      uVar9 = param_4 & 0x8000000f;
+  if ((0 < w) && (iVar13 = iVar7, 0xf < (uint)w)) {
+    iVar7 = w + -1;
+    if (((in_far + iVar7 < out) || (out + iVar7 < in_far)) &&
+       ((in_near + iVar7 < out || (out + iVar7 < in_near)))) {
+      uVar9 = w & 0x8000000f;
       if ((int)uVar9 < 0) {
         uVar9 = (uVar9 - 1 | 0xfffffff0) + 1;
       }
-      lVar10 = (longlong)param_2 - (longlong)param_3;
-      lVar11 = (longlong)param_1 - (longlong)param_3;
-      puVar14 = (uint *)param_3;
+      lVar10 = (longlong)in_near - (longlong)in_far;
+      lVar11 = (longlong)out - (longlong)in_far;
+      puVar14 = (uint *)in_far;
       do {
         auVar3 = vpmovzxbd_avx(ZEXT416(*(uint *)(lVar10 + (longlong)puVar14)));
         auVar5 = vpmulld_avx(auVar3,auVar6);
@@ -5139,29 +5104,28 @@ stbi__resample_row_v_2(uchar *param_1,uchar *param_2,uchar *param_3,int param_4,
         puVar14 = puVar14 + 4;
         iVar12 = iVar12 + 0x10;
         iVar13 = iVar12;
-      } while ((longlong)puVar14 - (longlong)param_3 < (longlong)(int)(param_4 - uVar9));
+      } while ((longlong)puVar14 - (longlong)in_far < (longlong)(int)(w - uVar9));
     }
   }
   lVar10 = (longlong)iVar13;
-  if (lVar10 < param_4) {
-    lVar11 = param_4 - lVar10;
-    pbVar8 = param_3 + lVar10;
+  if (lVar10 < w) {
+    lVar11 = w - lVar10;
+    pbVar8 = in_far + lVar10;
     do {
-      pbVar8[(longlong)param_1 - (longlong)param_3] =
-           (byte)((uint)pbVar8[(longlong)param_2 - (longlong)param_3] +
-                  (uint)pbVar8[(longlong)param_2 - (longlong)param_3] * 2 + 2 + (uint)*pbVar8 >> 2);
+      pbVar8[(longlong)out - (longlong)in_far] =
+           (byte)((uint)pbVar8[(longlong)in_near - (longlong)in_far] +
+                  (uint)pbVar8[(longlong)in_near - (longlong)in_far] * 2 + 2 + (uint)*pbVar8 >> 2);
       lVar11 = lVar11 + -1;
       pbVar8 = pbVar8 + 1;
     } while (lVar11 != 0);
   }
-  return param_1;
+  return out;
 }
 
 
 // 143857420  stbi__resample_row_h_2  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:3410)
 
-uchar * __cdecl
-stbi__resample_row_h_2(uchar *param_1,uchar *param_2,uchar *param_3,int param_4,int param_5)
+uchar * __cdecl stbi__resample_row_h_2(uchar *out,uchar *in_near,uchar *in_far,int w,int hs)
 
 {
   longlong lVar1;
@@ -5173,21 +5137,21 @@ stbi__resample_row_h_2(uchar *param_1,uchar *param_2,uchar *param_3,int param_4,
   byte *pbVar7;
   longlong lVar8;
   
-  uVar2 = *param_2;
-  *param_1 = uVar2;
-  if (param_4 == 1) {
-    param_1[1] = uVar2;
-    return param_1;
+  uVar2 = *in_near;
+  *out = uVar2;
+  if (w == 1) {
+    out[1] = uVar2;
+    return out;
   }
   iVar6 = 1;
-  lVar5 = (longlong)param_4;
+  lVar5 = (longlong)w;
   lVar1 = lVar5 + -1;
-  param_1[1] = (uchar)((uint)*param_2 + (uint)*param_2 * 2 + 2 + (uint)param_2[1] >> 2);
+  out[1] = (uchar)((uint)*in_near + (uint)*in_near * 2 + 2 + (uint)in_near[1] >> 2);
   if (1 < lVar1) {
     lVar8 = lVar5 + -2;
     iVar6 = (int)lVar8 + 1;
-    pbVar7 = param_2;
-    puVar3 = param_1;
+    pbVar7 = in_near;
+    puVar3 = out;
     do {
       iVar4 = (uint)pbVar7[1] * 3 + 2;
       puVar3[2] = (uchar)((uint)*pbVar7 + iVar4 >> 2);
@@ -5197,18 +5161,17 @@ stbi__resample_row_h_2(uchar *param_1,uchar *param_2,uchar *param_3,int param_4,
       puVar3 = puVar3 + 2;
     } while (lVar8 != 0);
   }
-  param_1[iVar6 * 2] =
-       (uchar)((uint)param_2[lVar5 + -2] + (uint)param_2[lVar5 + -2] * 2 + 2 + (uint)param_2[lVar1]
+  out[iVar6 * 2] =
+       (uchar)((uint)in_near[lVar5 + -2] + (uint)in_near[lVar5 + -2] * 2 + 2 + (uint)in_near[lVar1]
               >> 2);
-  param_1[(longlong)(iVar6 * 2) + 1] = param_2[lVar1];
-  return param_1;
+  out[(longlong)(iVar6 * 2) + 1] = in_near[lVar1];
+  return out;
 }
 
 
 // 143857520  stbi__resample_row_hv_2  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:3440)
 
-uchar * __cdecl
-stbi__resample_row_hv_2(uchar *param_1,uchar *param_2,uchar *param_3,int param_4,int param_5)
+uchar * __cdecl stbi__resample_row_hv_2(uchar *out,uchar *in_near,uchar *in_far,int w,int hs)
 
 {
   uchar *puVar1;
@@ -5218,22 +5181,22 @@ stbi__resample_row_hv_2(uchar *param_1,uchar *param_2,uchar *param_3,int param_4
   longlong lVar5;
   longlong lVar6;
   
-  iVar3 = (uint)*param_2 + (uint)*param_2 * 2 + (uint)*param_3;
-  if (param_4 == 1) {
+  iVar3 = (uint)*in_near + (uint)*in_near * 2 + (uint)*in_far;
+  if (w == 1) {
     uVar2 = (uchar)(iVar3 + 2U >> 2);
-    param_1[1] = uVar2;
-    *param_1 = uVar2;
-    return param_1;
+    out[1] = uVar2;
+    *out = uVar2;
+    return out;
   }
-  *param_1 = (uchar)(iVar3 + 2U >> 2);
-  if (1 < (longlong)param_4) {
-    lVar5 = (longlong)param_2 - (longlong)param_3;
-    lVar6 = (longlong)param_4 + -1;
+  *out = (uchar)(iVar3 + 2U >> 2);
+  if (1 < (longlong)w) {
+    lVar5 = (longlong)in_near - (longlong)in_far;
+    lVar6 = (longlong)w + -1;
     iVar4 = iVar3;
-    puVar1 = param_1;
+    puVar1 = out;
     do {
-      param_3 = param_3 + 1;
-      iVar3 = (uint)param_3[lVar5] + (uint)param_3[lVar5] * 2 + (uint)*param_3;
+      in_far = in_far + 1;
+      iVar3 = (uint)in_far[lVar5] + (uint)in_far[lVar5] * 2 + (uint)*in_far;
       puVar1[1] = (uchar)((uint)(iVar4 * 3 + 8 + iVar3) >> 4);
       puVar1[2] = (uchar)((uint)(iVar3 * 3 + 8 + iVar4) >> 4);
       lVar6 = lVar6 + -1;
@@ -5241,15 +5204,14 @@ stbi__resample_row_hv_2(uchar *param_1,uchar *param_2,uchar *param_3,int param_4
       puVar1 = puVar1 + 2;
     } while (lVar6 != 0);
   }
-  param_1[(longlong)(param_4 * 2) + -1] = (uchar)(iVar3 + 2U >> 2);
-  return param_1;
+  out[(longlong)(w * 2) + -1] = (uchar)(iVar3 + 2U >> 2);
+  return out;
 }
 
 
 // 143857610  stbi__resample_row_hv_2_simd  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:3465)
 
-uchar * __cdecl
-stbi__resample_row_hv_2_simd(uchar *param_1,uchar *param_2,uchar *param_3,int param_4,int param_5)
+uchar * __cdecl stbi__resample_row_hv_2_simd(uchar *out,uchar *in_near,uchar *in_far,int w,int hs)
 
 {
   byte bVar1;
@@ -5281,17 +5243,17 @@ stbi__resample_row_hv_2_simd(uchar *param_1,uchar *param_2,uchar *param_3,int pa
   undefined1 auVar27 [16];
   
   iVar16 = 0;
-  iVar13 = (uint)*param_2 + (uint)*param_2 * 2 + (uint)*param_3;
-  if (param_4 != 1) {
-    uVar11 = param_4 - 1U & 0xfffffff8;
+  iVar13 = (uint)*in_near + (uint)*in_near * 2 + (uint)*in_far;
+  if (w != 1) {
+    uVar11 = w - 1U & 0xfffffff8;
     if (0 < (int)uVar11) {
-      lVar15 = (longlong)param_2 - (longlong)param_3;
+      lVar15 = (longlong)in_near - (longlong)in_far;
       uVar11 = (uVar11 - 1 >> 3) + 1;
       uVar20 = (ulonglong)uVar11;
       iVar16 = uVar11 * 8;
-      puVar14 = (ulonglong *)param_3;
-      pauVar22 = (undefined1 (*) [16])param_1;
-      pbVar17 = param_3;
+      puVar14 = (ulonglong *)in_far;
+      pauVar22 = (undefined1 (*) [16])out;
+      pbVar17 = in_far;
       do {
         pbVar18 = pbVar17 + 8;
         auVar23._8_8_ = 0;
@@ -5355,17 +5317,17 @@ stbi__resample_row_hv_2_simd(uchar *param_1,uchar *param_2,uchar *param_3,int pa
         pbVar17 = pbVar18;
       } while (uVar20 != 0);
     }
-    iVar12 = (uint)param_2[iVar16] + (uint)param_2[iVar16] * 2 + (uint)param_3[iVar16];
-    param_1[iVar16 * 2] = (uchar)((uint)(iVar12 * 3 + 8 + iVar13) >> 4);
+    iVar12 = (uint)in_near[iVar16] + (uint)in_near[iVar16] * 2 + (uint)in_far[iVar16];
+    out[iVar16 * 2] = (uchar)((uint)(iVar12 * 3 + 8 + iVar13) >> 4);
     lVar15 = (longlong)(iVar16 + 1);
-    if (lVar15 < param_4) {
-      pbVar17 = param_3 + lVar15;
-      lVar21 = param_4 - lVar15;
-      puVar19 = param_1 + lVar15 * 2;
+    if (lVar15 < w) {
+      pbVar17 = in_far + lVar15;
+      lVar21 = w - lVar15;
+      puVar19 = out + lVar15 * 2;
       iVar16 = iVar12;
       do {
         bVar1 = *pbVar17;
-        pbVar18 = pbVar17 + ((longlong)param_2 - (longlong)param_3);
+        pbVar18 = pbVar17 + ((longlong)in_near - (longlong)in_far);
         pbVar17 = pbVar17 + 1;
         iVar12 = (uint)*pbVar18 + (uint)*pbVar18 * 2 + (uint)bVar1;
         puVar19[-1] = (uchar)((uint)(iVar16 * 3 + 8 + iVar12) >> 4);
@@ -5375,20 +5337,19 @@ stbi__resample_row_hv_2_simd(uchar *param_1,uchar *param_2,uchar *param_3,int pa
         iVar16 = iVar12;
       } while (lVar21 != 0);
     }
-    param_1[(longlong)(param_4 * 2) + -1] = (uchar)(iVar12 + 2U >> 2);
-    return param_1;
+    out[(longlong)(w * 2) + -1] = (uchar)(iVar12 + 2U >> 2);
+    return out;
   }
   uVar10 = (uchar)(iVar13 + 2U >> 2);
-  param_1[1] = uVar10;
-  *param_1 = uVar10;
-  return param_1;
+  out[1] = uVar10;
+  *out = uVar10;
+  return out;
 }
 
 
 // 1438573D0  stbi__resample_row_generic  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:3581)
 
-uchar * __cdecl
-stbi__resample_row_generic(uchar *param_1,uchar *param_2,uchar *param_3,int param_4,int param_5)
+uchar * __cdecl stbi__resample_row_generic(uchar *out,uchar *in_near,uchar *in_far,int w,int hs)
 
 {
   longlong lVar1;
@@ -5396,32 +5357,30 @@ stbi__resample_row_generic(uchar *param_1,uchar *param_2,uchar *param_3,int para
   ulonglong uVar3;
   uchar *puVar4;
   
-  if (0 < param_4) {
-    lVar2 = (longlong)param_5;
-    uVar3 = (ulonglong)(uint)param_4;
-    puVar4 = param_1;
+  if (0 < w) {
+    lVar2 = (longlong)hs;
+    uVar3 = (ulonglong)(uint)w;
+    puVar4 = out;
     do {
       if (0 < lVar2) {
         lVar1 = 0;
         do {
-          puVar4[lVar1] = *param_2;
+          puVar4[lVar1] = *in_near;
           lVar1 = lVar1 + 1;
         } while (lVar1 < lVar2);
       }
       puVar4 = puVar4 + lVar2;
-      param_2 = param_2 + 1;
+      in_near = in_near + 1;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  return param_1;
+  return out;
 }
 
 
 // 14384C930  stbi__YCbCr_to_RGB_row  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:3615)
 
-void __cdecl
-stbi__YCbCr_to_RGB_row
-          (uchar *param_1,uchar *param_2,uchar *param_3,uchar *param_4,int param_5,int param_6)
+void __cdecl stbi__YCbCr_to_RGB_row(uchar *out,uchar *y,uchar *pcb,uchar *pcr,int count,int step)
 
 {
   uchar *puVar1;
@@ -5435,18 +5394,18 @@ stbi__YCbCr_to_RGB_row
   longlong lVar9;
   uint uVar10;
   
-  lVar4 = (longlong)param_5;
+  lVar4 = (longlong)count;
   if (0 < lVar4) {
-    puVar1 = param_1 + 2;
-    lVar9 = (longlong)param_2 - (longlong)param_4;
-    lVar3 = (longlong)param_3 - (longlong)param_4;
+    puVar1 = out + 2;
+    lVar9 = (longlong)y - (longlong)pcr;
+    lVar3 = (longlong)pcb - (longlong)pcr;
     uVar10 = 0;
     do {
-      iVar6 = (uint)param_4[lVar9] * 0x100000 + 0x80000;
-      uVar7 = (int)((*param_4 - 0x80) * 0x166f00 + iVar6) >> 0x14;
-      uVar5 = (int)((0x80 - (uint)*param_4) * 0xb6d00 +
-                   iVar6 + ((0x80 - (uint)param_4[lVar3]) * 0x58200 & 0xffff0000)) >> 0x14;
-      uVar2 = (int)((param_4[lVar3] - 0x80) * 0x1c5a00 + iVar6) >> 0x14;
+      iVar6 = (uint)pcr[lVar9] * 0x100000 + 0x80000;
+      uVar7 = (int)((*pcr - 0x80) * 0x166f00 + iVar6) >> 0x14;
+      uVar5 = (int)((0x80 - (uint)*pcr) * 0xb6d00 +
+                   iVar6 + ((0x80 - (uint)pcr[lVar3]) * 0x58200 & 0xffff0000)) >> 0x14;
+      uVar2 = (int)((pcr[lVar3] - 0x80) * 0x1c5a00 + iVar6) >> 0x14;
       uVar8 = uVar7;
       if ((0xff < uVar7) && (uVar8 = 0xff, (int)uVar7 < 0)) {
         uVar8 = uVar10;
@@ -5460,11 +5419,11 @@ stbi__YCbCr_to_RGB_row
         uVar5 = uVar10;
       }
       puVar1[-2] = (uchar)uVar8;
-      param_4 = param_4 + 1;
+      pcr = pcr + 1;
       puVar1[-1] = (uchar)uVar7;
       *puVar1 = (uchar)uVar5;
       puVar1[1] = 0xff;
-      puVar1 = puVar1 + param_6;
+      puVar1 = puVar1 + step;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
   }
@@ -5482,9 +5441,7 @@ stbi__YCbCr_to_RGB_row
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl
-stbi__YCbCr_to_RGB_simd
-          (uchar *param_1,uchar *param_2,uchar *param_3,uchar *param_4,int param_5,int param_6)
+void __cdecl stbi__YCbCr_to_RGB_simd(uchar *out,uchar *y,uchar *pcb,uchar *pcr,int count,int step)
 
 {
   int iVar1;
@@ -5525,17 +5482,17 @@ stbi__YCbCr_to_RGB_simd
   auVar4 = ___xmm_166f166f166f166f166f166f166f166f;
   auVar3 = ___xmm_00ff00ff00ff00ff00ff00ff00ff00ff;
   iVar12 = 0;
-  if ((param_6 == 4) && (iVar11 = iVar12, 7 < param_5)) {
+  if ((step == 4) && (iVar11 = iVar12, 7 < count)) {
     do {
       iVar12 = iVar11 + 8;
       auVar18._8_8_ = 0;
-      auVar18._0_8_ = *(ulonglong *)(param_4 + iVar11);
+      auVar18._0_8_ = *(ulonglong *)(pcr + iVar11);
       auVar2 = vpunpcklbw_avx((undefined1  [16])0x0,auVar18 ^ auVar6);
       auVar23._8_8_ = 0;
-      auVar23._0_8_ = *(ulonglong *)(param_3 + iVar11);
+      auVar23._0_8_ = *(ulonglong *)(pcb + iVar11);
       auVar18 = vpunpcklbw_avx((undefined1  [16])0x0,auVar23 ^ auVar6);
       auVar19._8_8_ = 0;
-      auVar19._0_8_ = *(ulonglong *)(param_2 + iVar11);
+      auVar19._0_8_ = *(ulonglong *)(y + iVar11);
       auVar21 = vpunpcklbw_avx(auVar6,auVar19);
       auVar23 = vpsrlw_avx(auVar21,4);
       auVar20 = vpmulhw_avx(auVar2,auVar4);
@@ -5582,27 +5539,26 @@ stbi__YCbCr_to_RGB_simd
       auVar2 = vpunpcklbw_avx(auVar21,auVar20);
       auVar21 = vpunpckhbw_avx(auVar21,auVar20);
       auVar20 = vpunpcklwd_avx(auVar2,auVar21);
-      *(undefined1 (*) [16])param_1 = auVar20;
+      *(undefined1 (*) [16])out = auVar20;
       auVar21 = vpunpckhwd_avx(auVar2,auVar21);
-      *(undefined1 (*) [16])((longlong)param_1 + 0x10) = auVar21;
-      param_1 = (uchar *)((longlong)param_1 + 0x20);
+      *(undefined1 (*) [16])((longlong)out + 0x10) = auVar21;
+      out = (uchar *)((longlong)out + 0x20);
       iVar1 = iVar11 + 0xf;
       iVar11 = iVar12;
-    } while (iVar1 < param_5);
+    } while (iVar1 < count);
   }
   lVar10 = (longlong)iVar12;
-  if (lVar10 < param_5) {
-    puVar16 = *(undefined1 (*) [16])param_1 + 2;
-    pbVar14 = param_4 + lVar10;
-    lVar10 = param_5 - lVar10;
+  if (lVar10 < count) {
+    puVar16 = *(undefined1 (*) [16])out + 2;
+    pbVar14 = pcr + lVar10;
+    lVar10 = count - lVar10;
     do {
-      iVar12 = (uint)pbVar14[(longlong)param_2 - (longlong)param_4] * 0x100000 + 0x80000;
+      iVar12 = (uint)pbVar14[(longlong)y - (longlong)pcr] * 0x100000 + 0x80000;
       uVar15 = (int)((*pbVar14 - 0x80) * 0x166f00 + iVar12) >> 0x14;
       uVar13 = (int)((0x80 - (uint)*pbVar14) * 0xb6d00 +
-                    iVar12 + ((0x80 - (uint)pbVar14[(longlong)param_3 - (longlong)param_4]) *
-                              0x58200 & 0xffff0000)) >> 0x14;
-      uVar9 = (int)((pbVar14[(longlong)param_3 - (longlong)param_4] - 0x80) * 0x1c5a00 + iVar12) >>
-              0x14;
+                    iVar12 + ((0x80 - (uint)pbVar14[(longlong)pcb - (longlong)pcr]) * 0x58200 &
+                             0xffff0000)) >> 0x14;
+      uVar9 = (int)((pbVar14[(longlong)pcb - (longlong)pcr] - 0x80) * 0x1c5a00 + iVar12) >> 0x14;
       if ((0xff < uVar15) && (bVar17 = (int)uVar15 < 0, uVar15 = 0xff, bVar17)) {
         uVar15 = 0;
       }
@@ -5617,7 +5573,7 @@ stbi__YCbCr_to_RGB_simd
       puVar16[-1] = (char)uVar13;
       *puVar16 = (char)uVar9;
       puVar16[1] = 0xff;
-      puVar16 = puVar16 + param_6;
+      puVar16 = puVar16 + step;
       lVar10 = lVar10 + -1;
     } while (lVar10 != 0);
   }
@@ -5629,19 +5585,19 @@ stbi__YCbCr_to_RGB_simd
 
 /* WARNING: Removing unreachable block (ram,0x000143857b2a) */
 
-void __cdecl stbi__setup_jpeg(stbi__jpeg *param_1)
+void __cdecl stbi__setup_jpeg(stbi__jpeg *j)
 
 {
   longlong lVar1;
   
-  param_1->idct_block_kernel = stbi__idct_block;
-  param_1->YCbCr_to_RGB_kernel = stbi__YCbCr_to_RGB_row;
-  param_1->resample_row_hv_2_kernel = stbi__resample_row_hv_2;
+  j->idct_block_kernel = stbi__idct_block;
+  j->YCbCr_to_RGB_kernel = stbi__YCbCr_to_RGB_row;
+  j->resample_row_hv_2_kernel = stbi__resample_row_hv_2;
   lVar1 = cpuid_Version_info(1);
   if ((*(uint *)(lVar1 + 8) >> 0x1a & 1) != 0) {
-    param_1->idct_block_kernel = stbi__idct_simd;
-    param_1->YCbCr_to_RGB_kernel = stbi__YCbCr_to_RGB_simd;
-    param_1->resample_row_hv_2_kernel = stbi__resample_row_hv_2_simd;
+    j->idct_block_kernel = stbi__idct_simd;
+    j->YCbCr_to_RGB_kernel = stbi__YCbCr_to_RGB_simd;
+    j->resample_row_hv_2_kernel = stbi__resample_row_hv_2_simd;
   }
   return;
 }
@@ -5659,8 +5615,7 @@ void __cdecl stbi__setup_jpeg(stbi__jpeg *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uchar * __cdecl
-load_jpeg_image(stbi__jpeg *param_1,int *param_2,int *param_3,int *param_4,int param_5)
+uchar * __cdecl load_jpeg_image(stbi__jpeg *z,int *out_x,int *out_y,int *comp,int req_comp)
 
 {
   byte *pbVar1;
@@ -5704,27 +5659,26 @@ load_jpeg_image(stbi__jpeg *param_1,int *param_2,int *param_3,int *param_4,int p
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1a8;
   lVar21 = 0;
-  param_1->s->img_n = 0;
-  if (4 < (uint)param_5) {
+  z->s->img_n = 0;
+  if (4 < (uint)req_comp) {
     stbi__g_failure_reason = "bad req_comp";
     return (uchar *)0x0;
   }
-  iVar10 = stbi__decode_jpeg_image(param_1);
-  psVar17 = param_1->s;
+  iVar10 = stbi__decode_jpeg_image(z);
+  psVar17 = z->s;
   if (iVar10 == 0) {
-    stbi__free_jpeg_components(param_1,psVar17->img_n,0);
+    stbi__free_jpeg_components(z,psVar17->img_n,0);
     return (uchar *)0x0;
   }
   iVar10 = psVar17->img_n;
   bVar8 = true;
-  if ((param_5 == 0) && (param_5 = 1, 2 < iVar10)) {
-    param_5 = 3;
+  if ((req_comp == 0) && (req_comp = 1, 2 < iVar10)) {
+    req_comp = 3;
   }
-  if ((iVar10 == 3) &&
-     ((param_1->rgb == 3 || ((param_1->app14_color_transform == 0 && (param_1->jfif == 0)))))) {
+  if ((iVar10 == 3) && ((z->rgb == 3 || ((z->app14_color_transform == 0 && (z->jfif == 0)))))) {
     bVar9 = true;
 LAB_14384b5d1:
-    if ((param_5 < 3) && (!bVar8)) {
+    if ((req_comp < 3) && (!bVar8)) {
       iVar10 = 1;
     }
   }
@@ -5741,10 +5695,10 @@ LAB_14384b5d1:
   uVar27 = stbi_mem.index;
   p_Var28 = alt_stb_malloc;
   if (0 < iVar10) {
-    piVar22 = &param_1->img_comp[0].h;
+    piVar22 = &z->img_comp[0].h;
     piVar19 = local_100;
     do {
-      uVar16 = (ulonglong)(param_1->s->img_x + 3);
+      uVar16 = (ulonglong)(z->s->img_x + 3);
       if (p_Var28 == (_func___cdecl_void_ptr_ulong64 *)0x0) {
         uVar16 = uVar16 + uVar27;
         if (uVar16 < stbi_mem.size) {
@@ -5755,7 +5709,7 @@ LAB_14384b5d1:
         }
         *(uchar **)(piVar22 + 0x11) = (uchar *)0x0;
 LAB_14384b7b5:
-        iVar10 = param_1->s->img_n;
+        iVar10 = z->s->img_n;
         goto LAB_14384b7f8;
       }
       puVar12 = (*p_Var28)(uVar16);
@@ -5764,15 +5718,15 @@ LAB_14384b67d:
       uVar27 = stbi_mem.index;
       *(uchar **)(piVar22 + 0x11) = puVar12;
       if (puVar12 == (uchar *)0x0) goto LAB_14384b7b5;
-      iVar10 = param_1->img_h_max;
+      iVar10 = z->img_h_max;
       piVar19[4] = 0;
       uVar16 = (longlong)iVar10 / (longlong)*piVar22;
       iVar10 = (int)uVar16;
       *piVar19 = iVar10;
-      iVar11 = param_1->img_v_max / piVar22[1];
+      iVar11 = z->img_v_max / piVar22[1];
       piVar19[1] = iVar11;
       piVar19[3] = iVar11 >> 1;
-      uVar18 = param_1->s->img_x;
+      uVar18 = z->s->img_x;
       puVar12 = *(uchar **)(piVar22 + 0xb);
       *(uchar **)(piVar19 + -2) = puVar12;
       *(uchar **)(piVar19 + -4) = puVar12;
@@ -5789,7 +5743,7 @@ LAB_14384b67d:
           else {
 LAB_14384b70d:
             if ((iVar10 != 2) || (iVar11 != 2)) goto LAB_14384b721;
-            pcVar13 = param_1->resample_row_hv_2_kernel;
+            pcVar13 = z->resample_row_hv_2_kernel;
           }
         }
       }
@@ -5807,15 +5761,15 @@ LAB_14384b721:
       piVar19 = piVar19 + 0xc;
       piVar22 = piVar22 + 0x18;
     } while (lVar21 < lVar29);
-    psVar17 = param_1->s;
+    psVar17 = z->s;
   }
   uVar18 = psVar17->img_y;
   uVar24 = psVar17->img_x;
-  if ((((((-1 < param_5) && (-1 < (int)uVar24)) &&
-        ((uVar24 == 0 || (param_5 <= (int)(0x7fffffff / (longlong)(int)uVar24))))) &&
-       ((-1 < (int)(uVar24 * param_5) && (-1 < (int)uVar18)))) &&
-      ((uVar18 == 0 || ((int)(uVar24 * param_5) <= (int)(0x7fffffff / (longlong)(int)uVar18))))) &&
-     (iVar10 = uVar24 * uVar18 * param_5, iVar10 != 0x7fffffff)) {
+  if ((((((-1 < req_comp) && (-1 < (int)uVar24)) &&
+        ((uVar24 == 0 || (req_comp <= (int)(0x7fffffff / (longlong)(int)uVar24))))) &&
+       ((-1 < (int)(uVar24 * req_comp) && (-1 < (int)uVar18)))) &&
+      ((uVar18 == 0 || ((int)(uVar24 * req_comp) <= (int)(0x7fffffff / (longlong)(int)uVar18))))) &&
+     (iVar10 = uVar24 * uVar18 * req_comp, iVar10 != 0x7fffffff)) {
     uVar15 = (ulong64)(iVar10 + 1);
     if (p_Var28 != (_func___cdecl_void_ptr_ulong64 *)0x0) {
       puVar12 = (*p_Var28)(uVar15);
@@ -5831,11 +5785,11 @@ LAB_14384b721:
   }
   puVar12 = (uchar *)0x0;
 LAB_14384b7e8:
-  psVar17 = param_1->s;
+  psVar17 = z->s;
   if (puVar12 == (uchar *)0x0) {
     iVar10 = psVar17->img_n;
 LAB_14384b7f8:
-    stbi__free_jpeg_components(param_1,iVar10,0);
+    stbi__free_jpeg_components(z,iVar10,0);
     stbi__g_failure_reason = "outofmem";
     puVar12 = (uchar *)0x0;
   }
@@ -5847,10 +5801,10 @@ LAB_14384b7f8:
     puVar31 = local_138[1];
     if (psVar17->img_y != 0) {
       do {
-        pbVar20 = puVar12 + psVar17->img_x * local_178 * param_5;
+        pbVar20 = puVar12 + psVar17->img_x * local_178 * req_comp;
         lVar30 = 0;
         if (0 < lVar29) {
-          piVar22 = &param_1->img_comp[0].y;
+          piVar22 = &z->img_comp[0].y;
           piVar19 = local_f4;
           do {
             iVar10 = piVar19[-2];
@@ -5870,16 +5824,16 @@ LAB_14384b7f8:
             piVar19 = piVar19 + 0xc;
             piVar22 = piVar22 + 0x18;
           } while (lVar30 < lVar29);
-          psVar17 = param_1->s;
+          psVar17 = z->s;
           puVar14 = local_138[2];
           puVar23 = local_138[0];
           lVar21 = lStack_120;
           puVar31 = local_138[1];
         }
-        if (param_5 < 3) {
+        if (req_comp < 3) {
           if (bVar9) {
             uVar16 = 0;
-            if (param_5 == 1) {
+            if (req_comp == 1) {
               if (psVar17->img_x != 0) {
                 do {
                   pbVar1 = puVar31 + uVar16;
@@ -5889,7 +5843,7 @@ LAB_14384b7f8:
                   uVar16 = (ulonglong)uVar18;
                   *pbVar20 = (byte)((uint)*pbVar1 * 0x96 + (uint)*pbVar2 * 0x1d +
                                     (uint)*pbVar3 * 0x4d >> 8);
-                  psVar17 = param_1->s;
+                  psVar17 = z->s;
                   pbVar20 = pbVar20 + 1;
                 } while (uVar18 < psVar17->img_x);
               }
@@ -5904,13 +5858,13 @@ LAB_14384b7f8:
                 pbVar20[1] = 0xff;
                 *pbVar20 = (byte)((uint)bVar4 * 0x96 + (uint)bVar5 * 0x1d + (uint)bVar6 * 0x4d >> 8)
                 ;
-                psVar17 = param_1->s;
+                psVar17 = z->s;
                 pbVar20 = pbVar20 + 2;
               } while (uVar18 < psVar17->img_x);
             }
           }
           else if (psVar17->img_n == 4) {
-            if (param_1->app14_color_transform == 0) {
+            if (z->app14_color_transform == 0) {
               uVar16 = 0;
               if (psVar17->img_x != 0) {
                 do {
@@ -5927,13 +5881,13 @@ LAB_14384b7f8:
                   *pbVar20 = (byte)(((uVar18 >> 8) + uVar18 >> 8 & 0xff) * 0x96 +
                                     ((uVar24 >> 8) + uVar24 >> 8 & 0xff) * 0x1d +
                                     ((uVar25 >> 8) + uVar25 >> 8 & 0xff) * 0x4d >> 8);
-                  pbVar20 = pbVar20 + param_5;
-                  psVar17 = param_1->s;
+                  pbVar20 = pbVar20 + req_comp;
+                  psVar17 = z->s;
                 } while (uVar26 < psVar17->img_x);
               }
             }
             else {
-              if (param_1->app14_color_transform != 2) goto LAB_14384bcd8;
+              if (z->app14_color_transform != 2) goto LAB_14384bcd8;
               uVar16 = 0;
               if (psVar17->img_x != 0) {
                 do {
@@ -5944,8 +5898,8 @@ LAB_14384b7f8:
                   pbVar20[1] = 0xff;
                   uVar18 = (uint)(byte)~bVar4 * (uint)bVar5 + 0x80;
                   *pbVar20 = (byte)((uVar18 >> 8) + uVar18 >> 8);
-                  pbVar20 = pbVar20 + param_5;
-                  psVar17 = param_1->s;
+                  pbVar20 = pbVar20 + req_comp;
+                  psVar17 = z->s;
                 } while (uVar24 < psVar17->img_x);
               }
             }
@@ -5953,13 +5907,13 @@ LAB_14384b7f8:
           else {
 LAB_14384bcd8:
             uVar16 = 0;
-            if (param_5 == 1) {
+            if (req_comp == 1) {
               if (psVar17->img_x != 0) {
                 do {
                   pbVar20[uVar16] = puVar23[uVar16];
                   uVar18 = (int)uVar16 + 1;
                   uVar16 = (ulonglong)uVar18;
-                  psVar17 = param_1->s;
+                  psVar17 = z->s;
                 } while (uVar18 < psVar17->img_x);
               }
             }
@@ -5971,7 +5925,7 @@ LAB_14384bcd8:
                 *pbVar20 = *pbVar1;
                 pbVar20[1] = 0xff;
                 pbVar20 = pbVar20 + 2;
-                psVar17 = param_1->s;
+                psVar17 = z->s;
               } while (uVar18 < psVar17->img_x);
             }
           }
@@ -5988,17 +5942,17 @@ LAB_14384bcd8:
               uVar16 = (ulonglong)uVar18;
               pbVar20[2] = *pbVar1;
               pbVar20[3] = 0xff;
-              pbVar20 = pbVar20 + param_5;
-              psVar17 = param_1->s;
+              pbVar20 = pbVar20 + req_comp;
+              psVar17 = z->s;
             } while (uVar18 < psVar17->img_x);
           }
           else {
-            (*param_1->YCbCr_to_RGB_kernel)(pbVar20,puVar23,puVar31,puVar14,psVar17->img_x,param_5);
-            psVar17 = param_1->s;
+            (*z->YCbCr_to_RGB_kernel)(pbVar20,puVar23,puVar31,puVar14,psVar17->img_x,req_comp);
+            psVar17 = z->s;
           }
         }
         else if (psVar17->img_n == 4) {
-          if (param_1->app14_color_transform == 0) {
+          if (z->app14_color_transform == 0) {
             uVar16 = 0;
             if (psVar17->img_x == 0) goto LAB_14384bb3c;
             do {
@@ -6013,14 +5967,14 @@ LAB_14384bcd8:
               pbVar20[3] = 0xff;
               uVar18 = (uint)bVar5 * (uint)bVar4 + 0x80;
               pbVar20[2] = (byte)((uVar18 >> 8) + uVar18 >> 8);
-              pbVar20 = pbVar20 + param_5;
-              psVar17 = param_1->s;
+              pbVar20 = pbVar20 + req_comp;
+              psVar17 = z->s;
             } while (uVar24 < psVar17->img_x);
           }
-          else if (param_1->app14_color_transform == 2) {
-            (*param_1->YCbCr_to_RGB_kernel)(pbVar20,puVar23,puVar31,puVar14,psVar17->img_x,param_5);
+          else if (z->app14_color_transform == 2) {
+            (*z->YCbCr_to_RGB_kernel)(pbVar20,puVar23,puVar31,puVar14,psVar17->img_x,req_comp);
             uVar16 = 0;
-            if (param_1->s->img_x == 0) goto LAB_14384bb3c;
+            if (z->s->img_x == 0) goto LAB_14384bb3c;
             do {
               bVar4 = *(byte *)(uVar16 + lVar21);
               uVar24 = (int)uVar16 + 1;
@@ -6031,13 +5985,13 @@ LAB_14384bcd8:
               pbVar20[1] = (byte)((uVar18 >> 8) + uVar18 >> 8);
               uVar18 = (uint)(byte)~pbVar20[2] * (uint)bVar4 + 0x80;
               pbVar20[2] = (byte)((uVar18 >> 8) + uVar18 >> 8);
-              pbVar20 = pbVar20 + param_5;
-              psVar17 = param_1->s;
+              pbVar20 = pbVar20 + req_comp;
+              psVar17 = z->s;
             } while (uVar24 < psVar17->img_x);
           }
           else {
-            (*param_1->YCbCr_to_RGB_kernel)(pbVar20,puVar23,puVar31,puVar14,psVar17->img_x,param_5);
-            psVar17 = param_1->s;
+            (*z->YCbCr_to_RGB_kernel)(pbVar20,puVar23,puVar31,puVar14,psVar17->img_x,req_comp);
+            psVar17 = z->s;
           }
         }
         else {
@@ -6051,24 +6005,24 @@ LAB_14384bcd8:
               pbVar20[1] = bVar4;
               *pbVar20 = bVar4;
               pbVar20[3] = 0xff;
-              pbVar20 = pbVar20 + param_5;
-            } while (uVar18 < param_1->s->img_x);
+              pbVar20 = pbVar20 + req_comp;
+            } while (uVar18 < z->s->img_x);
           }
 LAB_14384bb3c:
-          psVar17 = param_1->s;
+          psVar17 = z->s;
         }
         local_178 = local_178 + 1;
       } while (local_178 < psVar17->img_y);
     }
     iVar10 = 1;
-    stbi__free_jpeg_components(param_1,psVar17->img_n,0);
-    *param_2 = param_1->s->img_x;
-    *param_3 = param_1->s->img_y;
-    if (param_4 != (int *)0x0) {
-      if (2 < param_1->s->img_n) {
+    stbi__free_jpeg_components(z,psVar17->img_n,0);
+    *out_x = z->s->img_x;
+    *out_y = z->s->img_y;
+    if (comp != (int *)0x0) {
+      if (2 < z->s->img_n) {
         iVar10 = 3;
       }
-      *param_4 = iVar10;
+      *comp = iVar10;
     }
   }
   return puVar12;
@@ -6083,53 +6037,53 @@ LAB_14384bb3c:
 // global alt_stb_free 156782698 HighGlobal _func___cdecl_void_void_ptr * (8)
 // ptradd PTRADD 156782668 -1 1
 
-int __cdecl stbi__jpeg_info(stbi__context *param_1,int *param_2,int *param_3,int *param_4)
+int __cdecl stbi__jpeg_info(stbi__context *s,int *x,int *y,int *comp)
 
 {
   stbi__context *psVar1;
   int iVar2;
-  stbi__jpeg *psVar3;
-  int iVar4;
+  stbi__jpeg *z;
+  int iVar3;
   
-  psVar3 = (stbi__jpeg *)0x0;
-  iVar4 = 0;
+  z = (stbi__jpeg *)0x0;
+  iVar3 = 0;
   if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
     if (stbi_mem.index + 0x4888 < (ulonglong)stbi_mem.size) {
-      psVar3 = (stbi__jpeg *)(stbi_mem.data + stbi_mem.index);
+      z = (stbi__jpeg *)(stbi_mem.data + stbi_mem.index);
       stbi_mem.old_index = stbi_mem.index;
       stbi_mem.index = stbi_mem.index + 0x4888;
     }
   }
   else {
-    psVar3 = (*alt_stb_malloc)(0x4888);
+    z = (*alt_stb_malloc)(0x4888);
   }
-  psVar3->s = param_1;
-  iVar2 = stbi__decode_jpeg_header(psVar3,2);
+  z->s = s;
+  iVar2 = stbi__decode_jpeg_header(z,2);
   if (iVar2 == 0) {
-    psVar1 = psVar3->s;
+    psVar1 = z->s;
     psVar1->img_buffer = psVar1->img_buffer_original;
     psVar1->img_buffer_end = psVar1->img_buffer_original_end;
   }
   else {
-    if (param_2 != (int *)0x0) {
-      *param_2 = psVar3->s->img_x;
+    if (x != (int *)0x0) {
+      *x = z->s->img_x;
     }
-    if (param_3 != (int *)0x0) {
-      *param_3 = psVar3->s->img_y;
+    if (y != (int *)0x0) {
+      *y = z->s->img_y;
     }
-    if (param_4 != (int *)0x0) {
-      iVar4 = 1;
-      if (2 < psVar3->s->img_n) {
-        iVar4 = 3;
+    if (comp != (int *)0x0) {
+      iVar3 = 1;
+      if (2 < z->s->img_n) {
+        iVar3 = 3;
       }
-      *param_4 = iVar4;
+      *comp = iVar3;
     }
-    iVar4 = 1;
+    iVar3 = 1;
   }
   if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
-    (*alt_stb_free)(psVar3);
+    (*alt_stb_free)(z);
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -6142,76 +6096,76 @@ int __cdecl stbi__jpeg_info(stbi__context *param_1,int *param_2,int *param_3,int
 // ptradd PTRADD 156782668 -1 1
 
 uchar * __cdecl
-load_jpeg_image_yuv(stbi__context *param_1,int *param_2,int *param_3,int *param_4,int *param_5)
+load_jpeg_image_yuv(stbi__context *s,int *out_y_x,int *out_y_y,int *out_uv_x,int *out_uv_y)
 
 {
   uchar *_Dst;
   int iVar1;
-  stbi__jpeg *psVar2;
+  stbi__jpeg *j;
   stbi__jpeg *_Dst_00;
-  stbi__context *psVar3;
-  ulong64 uVar4;
-  ulonglong uVar5;
-  int iVar6;
+  stbi__context *psVar2;
+  ulong64 uVar3;
+  ulonglong uVar4;
+  int iVar5;
   
   _Dst_00 = (stbi__jpeg *)0x0;
   if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
-    psVar2 = _Dst_00;
+    j = _Dst_00;
     if (stbi_mem.index + 0x4888 < (ulonglong)stbi_mem.size) {
       stbi_mem.old_index = stbi_mem.index;
-      psVar2 = (stbi__jpeg *)(stbi_mem.data + stbi_mem.index);
+      j = (stbi__jpeg *)(stbi_mem.data + stbi_mem.index);
       stbi_mem.index = stbi_mem.index + 0x4888;
     }
   }
   else {
-    psVar2 = (*alt_stb_malloc)(0x4888);
+    j = (*alt_stb_malloc)(0x4888);
   }
-  psVar2->s = param_1;
-  psVar2->marker = 0xff;
-  psVar2->code_buffer = 0;
-  psVar2->code_bits = 0;
-  iVar6 = 0;
-  psVar2->nomore = 0;
-  param_1->img_n = 0;
-  iVar1 = stbi__decode_jpeg_image(psVar2);
+  j->s = s;
+  j->marker = 0xff;
+  j->code_buffer = 0;
+  j->code_bits = 0;
+  iVar5 = 0;
+  j->nomore = 0;
+  s->img_n = 0;
+  iVar1 = stbi__decode_jpeg_image(j);
   if (iVar1 == 0) {
-    stbi__free_jpeg_components(psVar2,psVar2->s->img_n,0);
+    stbi__free_jpeg_components(j,j->s->img_n,0);
     _Dst_00 = (stbi__jpeg *)0x0;
   }
   else {
-    *param_2 = psVar2->img_comp[0].x;
-    *param_3 = psVar2->img_comp[0].y;
-    if (psVar2->s->img_n < 2) {
-      *param_4 = 0;
+    *out_y_x = j->img_comp[0].x;
+    *out_y_y = j->img_comp[0].y;
+    if (j->s->img_n < 2) {
+      *out_uv_x = 0;
     }
     else {
-      *param_4 = psVar2->img_comp[1].x;
-      iVar6 = psVar2->img_comp[1].y;
+      *out_uv_x = j->img_comp[1].x;
+      iVar5 = j->img_comp[1].y;
     }
-    *param_5 = iVar6;
-    uVar4 = (ulong64)(*param_2 * *param_3 + *param_4 * iVar6 * 2);
+    *out_uv_y = iVar5;
+    uVar3 = (ulong64)(*out_y_x * *out_y_y + *out_uv_x * iVar5 * 2);
     if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
-      uVar5 = uVar4 + stbi_mem.index;
-      if (uVar5 < stbi_mem.size) {
+      uVar4 = uVar3 + stbi_mem.index;
+      if (uVar4 < stbi_mem.size) {
         _Dst_00 = (stbi__jpeg *)(stbi_mem.data + stbi_mem.index);
         stbi_mem.old_index = stbi_mem.index;
-        stbi_mem.index = uVar5;
+        stbi_mem.index = uVar4;
       }
     }
     else {
-      _Dst_00 = (*alt_stb_malloc)(uVar4);
+      _Dst_00 = (*alt_stb_malloc)(uVar3);
     }
-    iVar6 = *param_4;
-    iVar1 = *param_5;
-    _Dst = _Dst_00->huff_dc[0].fast + ((longlong)(*param_2 * *param_3) - 8);
-    memcpy(_Dst_00,psVar2->img_comp[0].data,(longlong)(*param_2 * *param_3));
-    psVar3 = psVar2->s;
-    if (1 < psVar3->img_n) {
-      memcpy(_Dst,psVar2->img_comp[1].data,(longlong)(*param_4 * *param_5));
-      memcpy(_Dst + iVar6 * iVar1,psVar2->img_comp[2].data,(longlong)(*param_4 * *param_5));
-      psVar3 = psVar2->s;
+    iVar5 = *out_uv_x;
+    iVar1 = *out_uv_y;
+    _Dst = _Dst_00->huff_dc[0].fast + ((longlong)(*out_y_x * *out_y_y) - 8);
+    memcpy(_Dst_00,j->img_comp[0].data,(longlong)(*out_y_x * *out_y_y));
+    psVar2 = j->s;
+    if (1 < psVar2->img_n) {
+      memcpy(_Dst,j->img_comp[1].data,(longlong)(*out_uv_x * *out_uv_y));
+      memcpy(_Dst + iVar5 * iVar1,j->img_comp[2].data,(longlong)(*out_uv_x * *out_uv_y));
+      psVar2 = j->s;
     }
-    stbi__free_jpeg_components(psVar2,psVar3->img_n,0);
+    stbi__free_jpeg_components(j,psVar2->img_n,0);
   }
   return (uchar *)_Dst_00;
 }
@@ -6229,32 +6183,32 @@ load_jpeg_image_yuv(stbi__context *param_1,int *param_2,int *param_3,int *param_
 
 uchar * __cdecl
 load_jpeg_image_swizzle
-          (stbi__context *param_1,uchar *param_2,uint param_3,uint param_4,int param_5,int param_6,
-          int param_7,uint param_8,uint param_9,void *param_10,
-          _func___cdecl_uint_uint_uint_uint_uint_uint_uint_uint_void_ptr *param_11,
-          _func___cdecl_void_uchar_ptr_uchar_uchar_uchar *param_12)
+          (stbi__context *s,uchar *output,uint outputwidth,uint outputheight,int outputXOffset,
+          int outputYOffset,int req_comp,uint pitch,uint linear,void *tp,
+          _func___cdecl_uint_uint_uint_uint_uint_uint_uint_uint_void_ptr *swizzle_offset,
+          _func___cdecl_void_uchar_ptr_uchar_uchar_uchar *outputcopy)
 
 {
   longlong lVar1;
   int iVar2;
   uint uVar3;
-  stbi__jpeg *psVar4;
-  uchar *puVar5;
-  code *pcVar6;
-  undefined8 uVar7;
-  stbi__context *psVar8;
-  uint uVar9;
-  undefined8 uVar10;
-  int *piVar11;
-  ulonglong uVar12;
-  longlong lVar13;
-  uint uVar14;
-  int *piVar15;
-  uint uVar16;
-  int iVar17;
+  stbi__jpeg *j;
+  uchar *puVar4;
+  code *pcVar5;
+  undefined8 uVar6;
+  stbi__context *psVar7;
+  uint uVar8;
+  undefined8 uVar9;
+  int *piVar10;
+  ulonglong uVar11;
+  longlong lVar12;
+  uint uVar13;
+  int *piVar14;
+  uint uVar15;
+  int iVar16;
+  uint uVar17;
   uint uVar18;
-  uint uVar19;
-  bool bVar20;
+  bool bVar19;
   undefined1 auStackY_198 [32];
   undefined1 local_128 [16];
   longlong local_118;
@@ -6265,160 +6219,161 @@ load_jpeg_image_swizzle
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
   if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
     if (stbi_mem.index + 0x4888 < (ulonglong)stbi_mem.size) {
-      psVar4 = (stbi__jpeg *)(stbi_mem.data + stbi_mem.index);
+      j = (stbi__jpeg *)(stbi_mem.data + stbi_mem.index);
       stbi_mem.old_index = stbi_mem.index;
       stbi_mem.index = stbi_mem.index + 0x4888;
     }
     else {
-      psVar4 = (stbi__jpeg *)0x0;
+      j = (stbi__jpeg *)0x0;
     }
   }
   else {
-    psVar4 = (*alt_stb_malloc)(0x4888);
+    j = (*alt_stb_malloc)(0x4888);
   }
-  psVar4->s = param_1;
-  param_1->img_n = 0;
-  if (param_7 == 4) {
-    iVar2 = stbi__decode_jpeg_image(psVar4);
-    psVar8 = psVar4->s;
-    iVar17 = psVar8->img_n;
+  j->s = s;
+  s->img_n = 0;
+  if (req_comp == 4) {
+    iVar2 = stbi__decode_jpeg_image(j);
+    psVar7 = j->s;
+    iVar16 = psVar7->img_n;
     if (iVar2 != 0) {
-      if (iVar17 != 3) {
+      if (iVar16 != 3) {
         return (uchar *)0x0;
       }
-      if (param_3 < psVar8->img_x) {
+      if (outputwidth < psVar7->img_x) {
         return (uchar *)0x0;
       }
-      if (param_4 < psVar8->img_y) {
+      if (outputheight < psVar7->img_y) {
         return (uchar *)0x0;
       }
-      lVar13 = 0;
-      piVar11 = local_f0;
+      lVar12 = 0;
+      piVar10 = local_f0;
       local_128 = (undefined1  [16])0x0;
       local_118 = 0;
-      piVar15 = &psVar4->img_comp[0].h;
+      piVar14 = &j->img_comp[0].h;
       while( true ) {
-        puVar5 = stbi__malloc((ulonglong)(psVar4->s->img_x + 3));
-        *(uchar **)(piVar15 + 0x11) = puVar5;
-        if (puVar5 == (uchar *)0x0) break;
-        iVar17 = psVar4->img_h_max;
-        piVar11[4] = 0;
-        uVar12 = (longlong)iVar17 / (longlong)*piVar15;
-        iVar17 = (int)uVar12;
-        *piVar11 = iVar17;
-        iVar2 = psVar4->img_v_max / piVar15[1];
-        piVar11[1] = iVar2;
-        piVar11[3] = iVar2 >> 1;
-        piVar11[2] = (int)((ulonglong)((psVar4->s->img_x - 1) + iVar17) / (uVar12 & 0xffffffff));
-        puVar5 = *(uchar **)(piVar15 + 0xb);
-        *(uchar **)(piVar11 + -2) = puVar5;
-        *(uchar **)(piVar11 + -4) = puVar5;
-        if (iVar17 == 1) {
+        puVar4 = stbi__malloc((ulonglong)(j->s->img_x + 3));
+        *(uchar **)(piVar14 + 0x11) = puVar4;
+        if (puVar4 == (uchar *)0x0) break;
+        iVar16 = j->img_h_max;
+        piVar10[4] = 0;
+        uVar11 = (longlong)iVar16 / (longlong)*piVar14;
+        iVar16 = (int)uVar11;
+        *piVar10 = iVar16;
+        iVar2 = j->img_v_max / piVar14[1];
+        piVar10[1] = iVar2;
+        piVar10[3] = iVar2 >> 1;
+        piVar10[2] = (int)((ulonglong)((j->s->img_x - 1) + iVar16) / (uVar11 & 0xffffffff));
+        puVar4 = *(uchar **)(piVar14 + 0xb);
+        *(uchar **)(piVar10 + -2) = puVar4;
+        *(uchar **)(piVar10 + -4) = puVar4;
+        if (iVar16 == 1) {
           if (iVar2 == 1) {
-            pcVar6 = resample_row_1;
+            pcVar5 = resample_row_1;
           }
           else {
-            iVar17 = 1;
+            iVar16 = 1;
             if (iVar2 == 2) {
-              pcVar6 = stbi__resample_row_v_2;
+              pcVar5 = stbi__resample_row_v_2;
             }
             else {
 LAB_14384c1a4:
-              if ((iVar17 != 2) || (iVar2 != 2)) goto LAB_14384c1b8;
-              pcVar6 = psVar4->resample_row_hv_2_kernel;
+              if ((iVar16 != 2) || (iVar2 != 2)) goto LAB_14384c1b8;
+              pcVar5 = j->resample_row_hv_2_kernel;
             }
           }
         }
-        else if (iVar17 == 2) {
-          iVar17 = 2;
+        else if (iVar16 == 2) {
+          iVar16 = 2;
           if (iVar2 != 1) goto LAB_14384c1a4;
-          pcVar6 = stbi__resample_row_h_2;
+          pcVar5 = stbi__resample_row_h_2;
         }
         else {
 LAB_14384c1b8:
-          pcVar6 = stbi__resample_row_generic;
+          pcVar5 = stbi__resample_row_generic;
         }
-        *(code **)(piVar11 + -6) = pcVar6;
-        lVar13 = lVar13 + 1;
-        piVar11 = piVar11 + 0xc;
-        piVar15 = piVar15 + 0x18;
-        if (2 < lVar13) {
-          psVar8 = psVar4->s;
-          uVar19 = param_6;
-          if (psVar8->img_y != 0) {
+        *(code **)(piVar10 + -6) = pcVar5;
+        lVar12 = lVar12 + 1;
+        piVar10 = piVar10 + 0xc;
+        piVar14 = piVar14 + 0x18;
+        if (2 < lVar12) {
+          psVar7 = j->s;
+          uVar18 = outputYOffset;
+          if (psVar7->img_y != 0) {
             do {
-              lVar13 = 0;
-              piVar15 = &psVar4->img_comp[0].y;
-              piVar11 = local_e4;
+              lVar12 = 0;
+              piVar14 = &j->img_comp[0].y;
+              piVar10 = local_e4;
               do {
-                iVar2 = piVar11[-2];
-                iVar17 = *piVar11;
-                if (iVar17 < iVar2 >> 1) {
-                  uVar7 = *(undefined8 *)(piVar11 + -5);
-                  uVar10 = *(undefined8 *)(piVar11 + -7);
+                iVar2 = piVar10[-2];
+                iVar16 = *piVar10;
+                if (iVar16 < iVar2 >> 1) {
+                  uVar6 = *(undefined8 *)(piVar10 + -5);
+                  uVar9 = *(undefined8 *)(piVar10 + -7);
                 }
                 else {
-                  uVar7 = *(undefined8 *)(piVar11 + -7);
-                  uVar10 = *(undefined8 *)(piVar11 + -5);
+                  uVar6 = *(undefined8 *)(piVar10 + -7);
+                  uVar9 = *(undefined8 *)(piVar10 + -5);
                 }
-                uVar7 = (**(code **)(piVar11 + -9))
-                                  (*(uchar **)(piVar15 + 10),uVar10,uVar7,piVar11[-1]);
-                *(undefined8 *)(local_128 + lVar13 * 8) = uVar7;
+                uVar6 = (**(code **)(piVar10 + -9))
+                                  (*(uchar **)(piVar14 + 10),uVar9,uVar6,piVar10[-1]);
+                *(undefined8 *)(local_128 + lVar12 * 8) = uVar6;
                 lVar1 = local_118;
-                iVar17 = iVar17 + 1;
-                *piVar11 = iVar17;
-                if (iVar2 <= iVar17) {
-                  piVar11[1] = piVar11[1] + 1;
-                  *piVar11 = 0;
-                  *(longlong *)(piVar11 + -7) = *(longlong *)(piVar11 + -5);
-                  if (piVar11[1] < *piVar15) {
-                    *(longlong *)(piVar11 + -5) = (longlong)piVar15[1] + *(longlong *)(piVar11 + -5)
+                iVar16 = iVar16 + 1;
+                *piVar10 = iVar16;
+                if (iVar2 <= iVar16) {
+                  piVar10[1] = piVar10[1] + 1;
+                  *piVar10 = 0;
+                  *(longlong *)(piVar10 + -7) = *(longlong *)(piVar10 + -5);
+                  if (piVar10[1] < *piVar14) {
+                    *(longlong *)(piVar10 + -5) = (longlong)piVar14[1] + *(longlong *)(piVar10 + -5)
                     ;
                   }
                 }
-                lVar13 = lVar13 + 1;
-                piVar11 = piVar11 + 0xc;
-                piVar15 = piVar15 + 0x18;
-              } while (lVar13 < 3);
-              psVar8 = psVar4->s;
-              if (psVar8->img_x != 0) {
-                uVar12 = 0;
-                uVar10 = local_128._8_8_;
-                uVar7 = local_128._0_8_;
-                uVar14 = param_5;
+                lVar12 = lVar12 + 1;
+                piVar10 = piVar10 + 0xc;
+                piVar14 = piVar14 + 0x18;
+              } while (lVar12 < 3);
+              psVar7 = j->s;
+              if (psVar7->img_x != 0) {
+                uVar11 = 0;
+                uVar9 = local_128._8_8_;
+                uVar6 = local_128._0_8_;
+                uVar13 = outputXOffset;
                 do {
-                  uVar3 = (*param_11)(uVar14,uVar19,param_3,param_4,4,param_8,param_9,param_10);
-                  iVar17 = (uint)*(byte *)(uVar7 + uVar12) * 0x100000 + 0x80000;
-                  uVar18 = (int)((*(byte *)(lVar1 + uVar12) - 0x80) * 0x166f00 + iVar17) >> 0x14;
-                  uVar9 = (int)((0x80 - (uint)*(byte *)(lVar1 + uVar12)) * 0xb6d00 +
-                               iVar17 + ((0x80 - (uint)*(byte *)(uVar12 + uVar10)) * 0x58200 &
+                  uVar3 = (*swizzle_offset)(uVar13,uVar18,outputwidth,outputheight,4,pitch,linear,tp
+                                           );
+                  iVar16 = (uint)*(byte *)(uVar6 + uVar11) * 0x100000 + 0x80000;
+                  uVar17 = (int)((*(byte *)(lVar1 + uVar11) - 0x80) * 0x166f00 + iVar16) >> 0x14;
+                  uVar8 = (int)((0x80 - (uint)*(byte *)(lVar1 + uVar11)) * 0xb6d00 +
+                               iVar16 + ((0x80 - (uint)*(byte *)(uVar11 + uVar9)) * 0x58200 &
                                         0xffff0000)) >> 0x14;
-                  uVar16 = (int)((*(byte *)(uVar12 + uVar10) - 0x80) * 0x1c5a00 + iVar17) >> 0x14;
-                  if ((0xff < uVar18) && (bVar20 = (int)uVar18 < 0, uVar18 = 0xff, bVar20)) {
-                    uVar18 = 0;
+                  uVar15 = (int)((*(byte *)(uVar11 + uVar9) - 0x80) * 0x1c5a00 + iVar16) >> 0x14;
+                  if ((0xff < uVar17) && (bVar19 = (int)uVar17 < 0, uVar17 = 0xff, bVar19)) {
+                    uVar17 = 0;
                   }
-                  if ((0xff < uVar9) && (bVar20 = (int)uVar9 < 0, uVar9 = 0xff, bVar20)) {
-                    uVar9 = 0;
+                  if ((0xff < uVar8) && (bVar19 = (int)uVar8 < 0, uVar8 = 0xff, bVar19)) {
+                    uVar8 = 0;
                   }
-                  if ((0xff < uVar16) && (bVar20 = (int)uVar16 < 0, uVar16 = 0xff, bVar20)) {
-                    uVar16 = 0;
+                  if ((0xff < uVar15) && (bVar19 = (int)uVar15 < 0, uVar15 = 0xff, bVar19)) {
+                    uVar15 = 0;
                   }
-                  (*param_12)(param_2 + uVar3,(uchar)uVar18,(uchar)uVar9,(uchar)uVar16);
-                  psVar8 = psVar4->s;
-                  uVar14 = uVar14 + 1;
-                  uVar12 = (ulonglong)(uVar14 - param_5);
-                } while (uVar14 - param_5 < psVar8->img_x);
+                  (*outputcopy)(output + uVar3,(uchar)uVar17,(uchar)uVar8,(uchar)uVar15);
+                  psVar7 = j->s;
+                  uVar13 = uVar13 + 1;
+                  uVar11 = (ulonglong)(uVar13 - outputXOffset);
+                } while (uVar13 - outputXOffset < psVar7->img_x);
               }
-              uVar19 = uVar19 + 1;
-            } while (uVar19 - param_6 < psVar8->img_y);
+              uVar18 = uVar18 + 1;
+            } while (uVar18 - outputYOffset < psVar7->img_y);
           }
-          stbi__free_jpeg_components(psVar4,psVar8->img_n,0);
-          return param_2;
+          stbi__free_jpeg_components(j,psVar7->img_n,0);
+          return output;
         }
       }
-      iVar17 = psVar4->s->img_n;
+      iVar16 = j->s->img_n;
     }
-    stbi__free_jpeg_components(psVar4,iVar17,0);
+    stbi__free_jpeg_components(j,iVar16,0);
   }
   return (uchar *)0x0;
 }
@@ -6430,7 +6385,7 @@ LAB_14384c1b8:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl stbi__zbuild_huffman(stbi__zhuffman *param_1,uchar *param_2,int param_3)
+int __cdecl stbi__zbuild_huffman(stbi__zhuffman *z,uchar *sizelist,int num)
 
 {
   int *piVar1;
@@ -6471,10 +6426,10 @@ int __cdecl stbi__zbuild_huffman(stbi__zhuffman *param_1,uchar *param_2,int para
   local_98 = 0;
   local_90 = 0;
   local_88 = 0;
-  memset(param_1,0,0x400);
-  if (0 < param_3) {
-    uVar7 = (ulonglong)(uint)param_3;
-    pbVar6 = param_2;
+  memset(z,0,0x400);
+  if (0 < num) {
+    uVar7 = (ulonglong)(uint)num;
+    pbVar6 = sizelist;
     do {
       bVar2 = *pbVar6;
       pbVar6 = pbVar6 + 1;
@@ -6499,25 +6454,25 @@ int __cdecl stbi__zbuild_huffman(stbi__zhuffman *param_1,uchar *param_2,int para
     lVar12 = (longlong)iVar4;
     iVar3 = *(int *)((longlong)&local_c8 + lVar12 * 4);
     auStack_78[lVar12] = uVar10;
-    param_1->firstcode[lVar12] = (ushort)uVar10;
+    z->firstcode[lVar12] = (ushort)uVar10;
     iVar11 = uVar10 + iVar3;
-    param_1->firstsymbol[lVar12] = (ushort)iVar8;
+    z->firstsymbol[lVar12] = (ushort)iVar8;
     if ((iVar3 != 0) && (1 << ((byte)iVar4 & 0x1f) <= iVar11 + -1)) break;
     uVar10 = iVar11 * 2;
     iVar8 = iVar8 + iVar3;
-    param_1->maxcode[lVar12] = iVar11 << ((byte)iVar13 & 0x1f);
+    z->maxcode[lVar12] = iVar11 << ((byte)iVar13 & 0x1f);
     iVar4 = iVar4 + 1;
     iVar13 = iVar13 + -1;
     if (iVar13 < 1) {
-      param_1->maxcode[0x10] = 0x10000;
-      if (0 < param_3) {
+      z->maxcode[0x10] = 0x10000;
+      if (0 < num) {
         do {
-          bVar2 = *param_2;
+          bVar2 = *sizelist;
           if (bVar2 != 0) {
             uVar10 = auStack_78[bVar2];
-            iVar8 = uVar10 + ((uint)param_1->firstsymbol[bVar2] - (uint)param_1->firstcode[bVar2]);
-            param_1->size[iVar8] = bVar2;
-            param_1->value[iVar8] = (ushort)iVar9;
+            iVar8 = uVar10 + ((uint)z->firstsymbol[bVar2] - (uint)z->firstcode[bVar2]);
+            z->size[iVar8] = bVar2;
+            z->value[iVar8] = (ushort)iVar9;
             if ((bVar2 < 10) &&
                (uVar5 = (int)uVar10 >> 1 & 0x5555U | (uVar10 & 0x5555) * 2,
                uVar5 = uVar5 >> 2 & 0x3333 | (uVar5 & 0x3333) << 2,
@@ -6527,14 +6482,14 @@ int __cdecl stbi__zbuild_huffman(stbi__zhuffman *param_1,uchar *param_2,int para
               do {
                 lVar12 = (longlong)iVar8;
                 iVar8 = iVar8 + (1 << (bVar2 & 0x1f));
-                param_1->fast[lVar12] = (ushort)bVar2 << 9 | (ushort)iVar9;
+                z->fast[lVar12] = (ushort)bVar2 << 9 | (ushort)iVar9;
               } while (iVar8 < 0x200);
             }
             auStack_78[bVar2] = uVar10 + 1;
           }
           iVar9 = iVar9 + 1;
-          param_2 = param_2 + 1;
-        } while (iVar9 < param_3);
+          sizelist = sizelist + 1;
+        } while (iVar9 < num);
       }
       return 1;
     }
@@ -6546,7 +6501,7 @@ int __cdecl stbi__zbuild_huffman(stbi__zhuffman *param_1,uchar *param_2,int para
 
 // 143858170  stbi__zhuffman_decode_slowpath  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:4296)
 
-int __cdecl stbi__zhuffman_decode_slowpath(stbi__zbuf *param_1,stbi__zhuffman *param_2)
+int __cdecl stbi__zhuffman_decode_slowpath(stbi__zbuf *a,stbi__zhuffman *z)
 
 {
   ushort uVar1;
@@ -6557,13 +6512,13 @@ int __cdecl stbi__zhuffman_decode_slowpath(stbi__zbuf *param_1,stbi__zhuffman *p
   int iVar6;
   int iVar7;
   
-  uVar3 = param_1->code_buffer;
+  uVar3 = a->code_buffer;
   uVar5 = (int)uVar3 >> 1 & 0x5555U | (uVar3 & 0x5555) * 2;
   uVar5 = uVar5 >> 2 & 0x3333 | (uVar5 & 0x3333) << 2;
   iVar6 = 10;
   uVar5 = uVar5 >> 4 & 0xf0f | (uVar5 & 0xf0f) << 4;
   uVar5 = (uVar5 & 0xff) << 8 | uVar5 >> 8;
-  piVar4 = param_2->maxcode + 10;
+  piVar4 = z->maxcode + 10;
   if (*piVar4 <= (int)uVar5) {
     do {
       iVar7 = iVar6;
@@ -6574,19 +6529,19 @@ int __cdecl stbi__zhuffman_decode_slowpath(stbi__zbuf *param_1,stbi__zhuffman *p
       return iVar7 + -0x10;
     }
   }
-  uVar1 = param_2->firstcode[iVar6];
-  uVar2 = param_2->firstsymbol[iVar6];
-  param_1->num_bits = param_1->num_bits - iVar6;
-  param_1->code_buffer = uVar3 >> ((byte)iVar6 & 0x1f);
-  return (int)param_2->value
-              [(int)((uint)uVar2 + (((int)uVar5 >> (0x10 - (byte)iVar6 & 0x1f)) - (uint)uVar1))];
+  uVar1 = z->firstcode[iVar6];
+  uVar2 = z->firstsymbol[iVar6];
+  a->num_bits = a->num_bits - iVar6;
+  a->code_buffer = uVar3 >> ((byte)iVar6 & 0x1f);
+  return (int)z->value[(int)((uint)uVar2 +
+                            (((int)uVar5 >> (0x10 - (byte)iVar6 & 0x1f)) - (uint)uVar1))];
 }
 
 
 // 143858080  stbi__zexpand  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:4328)
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 
-int __cdecl stbi__zexpand(stbi__zbuf *param_1,char *param_2,int param_3)
+int __cdecl stbi__zexpand(stbi__zbuf *z,char *zout,int n)
 
 {
   int iVar1;
@@ -6594,20 +6549,20 @@ int __cdecl stbi__zexpand(stbi__zbuf *param_1,char *param_2,int param_3)
   int iVar3;
   int iVar4;
   
-  param_1->zout = param_2;
-  if (param_1->z_expandable == 0) {
+  z->zout = zout;
+  if (z->z_expandable == 0) {
     stbi__g_failure_reason = "output buffer limit";
     return 0;
   }
-  iVar4 = (int)param_2 - *(int *)&param_1->zout_start;
-  iVar3 = *(int *)&param_1->zout_end - *(int *)&param_1->zout_start;
-  for (iVar1 = iVar3; iVar1 < iVar4 + param_3; iVar1 = iVar1 * 2) {
+  iVar4 = (int)zout - *(int *)&z->zout_start;
+  iVar3 = *(int *)&z->zout_end - *(int *)&z->zout_start;
+  for (iVar1 = iVar3; iVar1 < iVar4 + n; iVar1 = iVar1 * 2) {
   }
-  pcVar2 = stb_realloc_sized(param_1->zout_start,(longlong)iVar3,(longlong)iVar1);
+  pcVar2 = stb_realloc_sized(z->zout_start,(longlong)iVar3,(longlong)iVar1);
   if (pcVar2 != (char *)0x0) {
-    param_1->zout_start = pcVar2;
-    param_1->zout = pcVar2 + iVar4;
-    param_1->zout_end = pcVar2 + iVar1;
+    z->zout_start = pcVar2;
+    z->zout = pcVar2 + iVar4;
+    z->zout_end = pcVar2 + iVar1;
     return 1;
   }
   stbi__g_failure_reason = "outofmem";
@@ -6618,7 +6573,7 @@ int __cdecl stbi__zexpand(stbi__zbuf *param_1,char *param_2,int param_3)
 // 143854340  stbi__parse_huffman_block  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:4361)
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 
-int __cdecl stbi__parse_huffman_block(stbi__zbuf *param_1)
+int __cdecl stbi__parse_huffman_block(stbi__zbuf *a)
 
 {
   char cVar1;
@@ -6632,21 +6587,21 @@ int __cdecl stbi__parse_huffman_block(stbi__zbuf *param_1)
   ulonglong uVar9;
   int iVar10;
   int iVar11;
-  char *pcVar12;
-  uint uVar13;
-  int iVar14;
+  char *zout;
+  uint uVar12;
+  int iVar13;
   
-  pcVar12 = param_1->zout;
+  zout = a->zout;
   while( true ) {
     while( true ) {
-      iVar10 = param_1->num_bits;
-      uVar4 = param_1->code_buffer;
+      iVar10 = a->num_bits;
+      uVar4 = a->code_buffer;
       if (iVar10 < 0x10) {
         do {
-          pbVar3 = param_1->zbuffer;
-          if (pbVar3 < param_1->zbuffer_end) {
+          pbVar3 = a->zbuffer;
+          if (pbVar3 < a->zbuffer_end) {
             bVar6 = *pbVar3;
-            param_1->zbuffer = pbVar3 + 1;
+            a->zbuffer = pbVar3 + 1;
           }
           else {
             bVar6 = 0;
@@ -6654,49 +6609,49 @@ int __cdecl stbi__parse_huffman_block(stbi__zbuf *param_1)
           bVar7 = (byte)iVar10;
           iVar10 = iVar10 + 8;
           uVar4 = (uint)bVar6 << (bVar7 & 0x1f) | uVar4;
-          param_1->num_bits = iVar10;
-          param_1->code_buffer = uVar4;
+          a->num_bits = iVar10;
+          a->code_buffer = uVar4;
         } while (iVar10 < 0x19);
       }
-      uVar2 = (param_1->z_length).fast[uVar4 & 0x1ff];
+      uVar2 = (a->z_length).fast[uVar4 & 0x1ff];
       if (uVar2 == 0) {
-        uVar4 = stbi__zhuffman_decode_slowpath(param_1,&param_1->z_length);
+        uVar4 = stbi__zhuffman_decode_slowpath(a,&a->z_length);
       }
       else {
-        param_1->code_buffer = uVar4 >> ((byte)(uVar2 >> 9) & 0x1f);
+        a->code_buffer = uVar4 >> ((byte)(uVar2 >> 9) & 0x1f);
         uVar4 = uVar2 & 0x1ff;
-        param_1->num_bits = iVar10 - (uint)(uVar2 >> 9);
+        a->num_bits = iVar10 - (uint)(uVar2 >> 9);
       }
       if (0xff < (int)uVar4) break;
       if ((int)uVar4 < 0) goto LAB_143854616;
-      if (param_1->zout_end <= pcVar12) {
-        iVar10 = stbi__zexpand(param_1,pcVar12,1);
+      if (a->zout_end <= zout) {
+        iVar10 = stbi__zexpand(a,zout,1);
         if (iVar10 == 0) {
           return 0;
         }
-        pcVar12 = param_1->zout;
+        zout = a->zout;
       }
-      *pcVar12 = (char)uVar4;
-      pcVar12 = pcVar12 + 1;
+      *zout = (char)uVar4;
+      zout = zout + 1;
     }
     if (uVar4 == 0x100) {
-      param_1->zout = pcVar12;
+      a->zout = zout;
       return 1;
     }
-    iVar10 = param_1->num_bits;
-    uVar5 = param_1->code_buffer;
-    iVar14 = *(int *)(
+    iVar10 = a->num_bits;
+    uVar5 = a->code_buffer;
+    iVar13 = *(int *)(
                      "c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_xb3.cpp"
                      + (longlong)(int)uVar4 * 4 + 0x3c);
     uVar4 = *(uint *)("Unhandled winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType %d" +
                      (longlong)(int)uVar4 * 4 + 0x1c);
-    if (iVar14 != 0) {
-      if (iVar10 < iVar14) {
+    if (iVar13 != 0) {
+      if (iVar10 < iVar13) {
         do {
-          pbVar3 = param_1->zbuffer;
-          if (pbVar3 < param_1->zbuffer_end) {
+          pbVar3 = a->zbuffer;
+          if (pbVar3 < a->zbuffer_end) {
             bVar6 = *pbVar3;
-            param_1->zbuffer = pbVar3 + 1;
+            a->zbuffer = pbVar3 + 1;
           }
           else {
             bVar6 = 0;
@@ -6704,23 +6659,23 @@ int __cdecl stbi__parse_huffman_block(stbi__zbuf *param_1)
           bVar7 = (byte)iVar10;
           iVar10 = iVar10 + 8;
           uVar5 = (uint)bVar6 << (bVar7 & 0x1f) | uVar5;
-          param_1->num_bits = iVar10;
-          param_1->code_buffer = uVar5;
+          a->num_bits = iVar10;
+          a->code_buffer = uVar5;
         } while (iVar10 < 0x19);
       }
-      iVar10 = iVar10 - iVar14;
-      param_1->num_bits = iVar10;
-      uVar13 = uVar5 >> ((byte)iVar14 & 0x1f);
-      param_1->code_buffer = uVar13;
-      uVar4 = uVar4 + ((1 << ((byte)iVar14 & 0x1f)) - 1U & uVar5);
-      uVar5 = uVar13;
+      iVar10 = iVar10 - iVar13;
+      a->num_bits = iVar10;
+      uVar12 = uVar5 >> ((byte)iVar13 & 0x1f);
+      a->code_buffer = uVar12;
+      uVar4 = uVar4 + ((1 << ((byte)iVar13 & 0x1f)) - 1U & uVar5);
+      uVar5 = uVar12;
     }
     if (iVar10 < 0x10) {
       do {
-        pbVar3 = param_1->zbuffer;
-        if (pbVar3 < param_1->zbuffer_end) {
+        pbVar3 = a->zbuffer;
+        if (pbVar3 < a->zbuffer_end) {
           bVar6 = *pbVar3;
-          param_1->zbuffer = pbVar3 + 1;
+          a->zbuffer = pbVar3 + 1;
         }
         else {
           bVar6 = 0;
@@ -6728,31 +6683,31 @@ int __cdecl stbi__parse_huffman_block(stbi__zbuf *param_1)
         bVar7 = (byte)iVar10;
         iVar10 = iVar10 + 8;
         uVar5 = (uint)bVar6 << (bVar7 & 0x1f) | uVar5;
-        param_1->num_bits = iVar10;
-        param_1->code_buffer = uVar5;
+        a->num_bits = iVar10;
+        a->code_buffer = uVar5;
       } while (iVar10 < 0x19);
     }
-    uVar2 = (param_1->z_distance).fast[uVar5 & 0x1ff];
+    uVar2 = (a->z_distance).fast[uVar5 & 0x1ff];
     if (uVar2 == 0) {
-      uVar5 = stbi__zhuffman_decode_slowpath(param_1,&param_1->z_distance);
+      uVar5 = stbi__zhuffman_decode_slowpath(a,&a->z_distance);
     }
     else {
-      param_1->code_buffer = uVar5 >> ((byte)(uVar2 >> 9) & 0x1f);
+      a->code_buffer = uVar5 >> ((byte)(uVar2 >> 9) & 0x1f);
       uVar5 = uVar2 & 0x1ff;
-      param_1->num_bits = iVar10 - (uint)(uVar2 >> 9);
+      a->num_bits = iVar10 - (uint)(uVar2 >> 9);
     }
     if ((int)uVar5 < 0) break;
     iVar10 = stbi__zdist_extra[(int)uVar5];
-    iVar14 = stbi__zdist_base[(int)uVar5];
+    iVar13 = stbi__zdist_base[(int)uVar5];
     if (iVar10 != 0) {
-      iVar11 = param_1->num_bits;
-      uVar5 = param_1->code_buffer;
+      iVar11 = a->num_bits;
+      uVar5 = a->code_buffer;
       if (iVar11 < iVar10) {
         do {
-          pbVar3 = param_1->zbuffer;
-          if (pbVar3 < param_1->zbuffer_end) {
+          pbVar3 = a->zbuffer;
+          if (pbVar3 < a->zbuffer_end) {
             bVar6 = *pbVar3;
-            param_1->zbuffer = pbVar3 + 1;
+            a->zbuffer = pbVar3 + 1;
           }
           else {
             bVar6 = 0;
@@ -6760,43 +6715,43 @@ int __cdecl stbi__parse_huffman_block(stbi__zbuf *param_1)
           bVar7 = (byte)iVar11;
           iVar11 = iVar11 + 8;
           uVar5 = (uint)bVar6 << (bVar7 & 0x1f) | uVar5;
-          param_1->num_bits = iVar11;
-          param_1->code_buffer = uVar5;
+          a->num_bits = iVar11;
+          a->code_buffer = uVar5;
         } while (iVar11 < 0x19);
       }
-      param_1->num_bits = iVar11 - iVar10;
-      param_1->code_buffer = uVar5 >> ((byte)iVar10 & 0x1f);
-      iVar14 = iVar14 + ((1 << ((byte)iVar10 & 0x1f)) - 1U & uVar5);
+      a->num_bits = iVar11 - iVar10;
+      a->code_buffer = uVar5 >> ((byte)iVar10 & 0x1f);
+      iVar13 = iVar13 + ((1 << ((byte)iVar10 & 0x1f)) - 1U & uVar5);
     }
-    if ((longlong)pcVar12 - (longlong)param_1->zout_start < (longlong)iVar14) {
+    if ((longlong)zout - (longlong)a->zout_start < (longlong)iVar13) {
       stbi__g_failure_reason = "bad dist";
       return 0;
     }
-    if (param_1->zout_end < pcVar12 + (int)uVar4) {
-      iVar10 = stbi__zexpand(param_1,pcVar12,uVar4);
+    if (a->zout_end < zout + (int)uVar4) {
+      iVar10 = stbi__zexpand(a,zout,uVar4);
       if (iVar10 == 0) {
         return 0;
       }
-      pcVar12 = param_1->zout;
+      zout = a->zout;
     }
-    pcVar8 = pcVar12 + -(longlong)iVar14;
-    if (iVar14 == 1) {
+    pcVar8 = zout + -(longlong)iVar13;
+    if (iVar13 == 1) {
       if (uVar4 != 0) {
         cVar1 = *pcVar8;
-        pcVar8 = pcVar12;
+        pcVar8 = zout;
         for (uVar9 = (ulonglong)uVar4; uVar9 != 0; uVar9 = uVar9 - 1) {
           *pcVar8 = cVar1;
           pcVar8 = pcVar8 + 1;
         }
-        pcVar12 = pcVar12 + uVar4;
+        zout = zout + uVar4;
       }
     }
     else {
       for (; uVar4 != 0; uVar4 = uVar4 - 1) {
         cVar1 = *pcVar8;
         pcVar8 = pcVar8 + 1;
-        *pcVar12 = cVar1;
-        pcVar12 = pcVar12 + 1;
+        *zout = cVar1;
+        zout = zout + 1;
       }
     }
   }
@@ -6813,7 +6768,7 @@ LAB_143854616:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
+int __cdecl stbi__compute_huffman_codes(stbi__zbuf *a)
 
 {
   ushort uVar1;
@@ -6837,14 +6792,14 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_a38;
-  iVar7 = param_1->num_bits;
-  uVar3 = param_1->code_buffer;
+  iVar7 = a->num_bits;
+  uVar3 = a->code_buffer;
   if (iVar7 < 5) {
     do {
-      pbVar2 = param_1->zbuffer;
-      if (pbVar2 < param_1->zbuffer_end) {
+      pbVar2 = a->zbuffer;
+      if (pbVar2 < a->zbuffer_end) {
         bVar6 = *pbVar2;
-        param_1->zbuffer = pbVar2 + 1;
+        a->zbuffer = pbVar2 + 1;
       }
       else {
         bVar6 = 0;
@@ -6852,21 +6807,21 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
       bVar5 = (byte)iVar7;
       iVar7 = iVar7 + 8;
       uVar3 = (uint)bVar6 << (bVar5 & 0x1f) | uVar3;
-      param_1->num_bits = iVar7;
-      param_1->code_buffer = uVar3;
+      a->num_bits = iVar7;
+      a->code_buffer = uVar3;
     } while (iVar7 < 0x19);
   }
   iVar7 = iVar7 + -5;
   uVar12 = uVar3 >> 5;
-  param_1->code_buffer = uVar12;
-  param_1->num_bits = iVar7;
+  a->code_buffer = uVar12;
+  a->num_bits = iVar7;
   uVar3 = (uVar3 & 0x1f) + 0x101;
   if (iVar7 < 5) {
     do {
-      pbVar2 = param_1->zbuffer;
-      if (pbVar2 < param_1->zbuffer_end) {
+      pbVar2 = a->zbuffer;
+      if (pbVar2 < a->zbuffer_end) {
         uVar4 = (uint)*pbVar2;
-        param_1->zbuffer = pbVar2 + 1;
+        a->zbuffer = pbVar2 + 1;
       }
       else {
         uVar4 = 0;
@@ -6874,20 +6829,20 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
       bVar6 = (byte)iVar7;
       iVar7 = iVar7 + 8;
       uVar12 = uVar4 << (bVar6 & 0x1f) | uVar12;
-      param_1->num_bits = iVar7;
-      param_1->code_buffer = uVar12;
+      a->num_bits = iVar7;
+      a->code_buffer = uVar12;
     } while (iVar7 < 0x19);
   }
   iVar7 = iVar7 + -5;
   uVar4 = uVar12 >> 5;
-  param_1->code_buffer = uVar4;
-  param_1->num_bits = iVar7;
+  a->code_buffer = uVar4;
+  a->num_bits = iVar7;
   if (iVar7 < 4) {
     do {
-      pbVar2 = param_1->zbuffer;
-      if (pbVar2 < param_1->zbuffer_end) {
+      pbVar2 = a->zbuffer;
+      if (pbVar2 < a->zbuffer_end) {
         bVar6 = *pbVar2;
-        param_1->zbuffer = pbVar2 + 1;
+        a->zbuffer = pbVar2 + 1;
       }
       else {
         bVar6 = 0;
@@ -6895,8 +6850,8 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
       bVar5 = (byte)iVar7;
       iVar7 = iVar7 + 8;
       uVar4 = (uint)bVar6 << (bVar5 & 0x1f) | uVar4;
-      param_1->num_bits = iVar7;
-      param_1->code_buffer = uVar4;
+      a->num_bits = iVar7;
+      a->code_buffer = uVar4;
     } while (iVar7 < 0x19);
   }
   local_228[0] = 0;
@@ -6910,8 +6865,8 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
   uVar8 = uVar4 >> 4;
   iVar13 = (uVar12 & 0x1f) + 1 + uVar3;
   iVar7 = iVar7 + -4;
-  param_1->code_buffer = uVar8;
-  param_1->num_bits = iVar7;
+  a->code_buffer = uVar8;
+  a->num_bits = iVar7;
   iVar9 = 0;
   local_228[8] = 0;
   local_228[9] = 0;
@@ -6931,10 +6886,10 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
       uVar10 = uVar8;
       if (iVar7 < 3) {
         do {
-          pbVar2 = param_1->zbuffer;
-          if (pbVar2 < param_1->zbuffer_end) {
+          pbVar2 = a->zbuffer;
+          if (pbVar2 < a->zbuffer_end) {
             bVar6 = *pbVar2;
-            param_1->zbuffer = pbVar2 + 1;
+            a->zbuffer = pbVar2 + 1;
           }
           else {
             bVar6 = 0;
@@ -6942,31 +6897,31 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
           bVar5 = (byte)iVar7;
           iVar7 = iVar7 + 8;
           uVar8 = (uint)bVar6 << (bVar5 & 0x1f) | uVar8;
-          param_1->num_bits = iVar7;
-          param_1->code_buffer = uVar8;
+          a->num_bits = iVar7;
+          a->code_buffer = uVar8;
           uVar10 = uVar8;
         } while (iVar7 < 0x19);
       }
       bVar6 = "\x10\x11\x12"[lVar11];
       iVar7 = iVar7 + -3;
-      param_1->num_bits = iVar7;
+      a->num_bits = iVar7;
       uVar8 = uVar10 >> 3;
       lVar11 = lVar11 + 1;
-      param_1->code_buffer = uVar8;
+      a->code_buffer = uVar8;
       local_228[bVar6] = (byte)uVar10 & 7;
     } while (lVar11 < (longlong)(ulonglong)uVar4);
   }
   iVar7 = stbi__zbuild_huffman(&local_a18,local_228,0x13);
   if (iVar7 != 0) {
     do {
-      iVar7 = param_1->num_bits;
-      uVar4 = param_1->code_buffer;
+      iVar7 = a->num_bits;
+      uVar4 = a->code_buffer;
       if (iVar7 < 0x10) {
         do {
-          pbVar2 = param_1->zbuffer;
-          if (pbVar2 < param_1->zbuffer_end) {
+          pbVar2 = a->zbuffer;
+          if (pbVar2 < a->zbuffer_end) {
             bVar6 = *pbVar2;
-            param_1->zbuffer = pbVar2 + 1;
+            a->zbuffer = pbVar2 + 1;
           }
           else {
             bVar6 = 0;
@@ -6974,18 +6929,18 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
           bVar5 = (byte)iVar7;
           iVar7 = iVar7 + 8;
           uVar4 = uVar4 | (uint)bVar6 << (bVar5 & 0x1f);
-          param_1->num_bits = iVar7;
-          param_1->code_buffer = uVar4;
+          a->num_bits = iVar7;
+          a->code_buffer = uVar4;
         } while (iVar7 < 0x19);
       }
       uVar1 = local_a18.fast[uVar4 & 0x1ff];
       if (uVar1 == 0) {
-        uVar4 = stbi__zhuffman_decode_slowpath(param_1,&local_a18);
+        uVar4 = stbi__zhuffman_decode_slowpath(a,&local_a18);
       }
       else {
-        param_1->code_buffer = uVar4 >> ((byte)(uVar1 >> 9) & 0x1f);
+        a->code_buffer = uVar4 >> ((byte)(uVar1 >> 9) & 0x1f);
         uVar4 = uVar1 & 0x1ff;
-        param_1->num_bits = iVar7 - (uint)(uVar1 >> 9);
+        a->num_bits = iVar7 - (uint)(uVar1 >> 9);
       }
       if (0x12 < uVar4) goto LAB_14384d543;
       if ((int)uVar4 < 0x10) {
@@ -6993,16 +6948,16 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
         local_208[iVar9] = (char)uVar4;
       }
       else {
-        iVar7 = param_1->num_bits;
+        iVar7 = a->num_bits;
         uVar8 = 0;
         if (uVar4 == 0x10) {
           if (iVar7 < 2) {
-            uVar4 = param_1->code_buffer;
+            uVar4 = a->code_buffer;
             do {
-              pbVar2 = param_1->zbuffer;
-              if (pbVar2 < param_1->zbuffer_end) {
+              pbVar2 = a->zbuffer;
+              if (pbVar2 < a->zbuffer_end) {
                 uVar8 = (uint)*pbVar2;
-                param_1->zbuffer = pbVar2 + 1;
+                a->zbuffer = pbVar2 + 1;
               }
               else {
                 uVar8 = 0;
@@ -7010,28 +6965,28 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
               bVar6 = (byte)iVar7;
               iVar7 = iVar7 + 8;
               uVar4 = uVar8 << (bVar6 & 0x1f) | uVar4;
-              param_1->num_bits = iVar7;
-              param_1->code_buffer = uVar4;
+              a->num_bits = iVar7;
+              a->code_buffer = uVar4;
             } while (iVar7 < 0x19);
           }
           else {
-            uVar4 = param_1->code_buffer;
+            uVar4 = a->code_buffer;
           }
           uVar10 = (uVar4 & 3) + 3;
-          param_1->code_buffer = uVar4 >> 2;
-          param_1->num_bits = iVar7 + -2;
+          a->code_buffer = uVar4 >> 2;
+          a->num_bits = iVar7 + -2;
           if (iVar9 == 0) goto LAB_14384d543;
           uVar8 = (uint)(&bStack_209)[iVar9];
         }
         else {
           if (uVar4 == 0x11) {
             if (iVar7 < 3) {
-              uVar4 = param_1->code_buffer;
+              uVar4 = a->code_buffer;
               do {
-                pbVar2 = param_1->zbuffer;
-                if (pbVar2 < param_1->zbuffer_end) {
+                pbVar2 = a->zbuffer;
+                if (pbVar2 < a->zbuffer_end) {
                   uVar10 = (uint)*pbVar2;
-                  param_1->zbuffer = pbVar2 + 1;
+                  a->zbuffer = pbVar2 + 1;
                 }
                 else {
                   uVar10 = 0;
@@ -7039,25 +6994,25 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
                 bVar6 = (byte)iVar7;
                 iVar7 = iVar7 + 8;
                 uVar4 = uVar10 << (bVar6 & 0x1f) | uVar4;
-                param_1->num_bits = iVar7;
-                param_1->code_buffer = uVar4;
+                a->num_bits = iVar7;
+                a->code_buffer = uVar4;
               } while (iVar7 < 0x19);
             }
             else {
-              uVar4 = param_1->code_buffer;
+              uVar4 = a->code_buffer;
             }
-            param_1->code_buffer = uVar4 >> 3;
+            a->code_buffer = uVar4 >> 3;
             uVar10 = (uVar4 & 7) + 3;
             iVar7 = iVar7 + -3;
           }
           else {
             if (iVar7 < 7) {
-              uVar4 = param_1->code_buffer;
+              uVar4 = a->code_buffer;
               do {
-                pbVar2 = param_1->zbuffer;
-                if (pbVar2 < param_1->zbuffer_end) {
+                pbVar2 = a->zbuffer;
+                if (pbVar2 < a->zbuffer_end) {
                   uVar10 = (uint)*pbVar2;
-                  param_1->zbuffer = pbVar2 + 1;
+                  a->zbuffer = pbVar2 + 1;
                 }
                 else {
                   uVar10 = 0;
@@ -7065,18 +7020,18 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
                 bVar6 = (byte)iVar7;
                 iVar7 = iVar7 + 8;
                 uVar4 = uVar10 << (bVar6 & 0x1f) | uVar4;
-                param_1->num_bits = iVar7;
-                param_1->code_buffer = uVar4;
+                a->num_bits = iVar7;
+                a->code_buffer = uVar4;
               } while (iVar7 < 0x19);
             }
             else {
-              uVar4 = param_1->code_buffer;
+              uVar4 = a->code_buffer;
             }
-            param_1->code_buffer = uVar4 >> 7;
+            a->code_buffer = uVar4 >> 7;
             uVar10 = (uVar4 & 0x7f) + 0xb;
             iVar7 = iVar7 + -7;
           }
-          param_1->num_bits = iVar7;
+          a->num_bits = iVar7;
         }
         if (iVar13 - iVar9 < (int)uVar10) goto LAB_14384d543;
         memset(local_208 + iVar9,uVar8,(ulonglong)uVar10);
@@ -7084,9 +7039,9 @@ int __cdecl stbi__compute_huffman_codes(stbi__zbuf *param_1)
       iVar9 = uVar10 + iVar9;
     } while (iVar9 < iVar13);
     if (iVar9 == iVar13) {
-      iVar7 = stbi__zbuild_huffman(&param_1->z_length,local_208,uVar3);
+      iVar7 = stbi__zbuild_huffman(&a->z_length,local_208,uVar3);
       if ((iVar7 != 0) &&
-         (iVar7 = stbi__zbuild_huffman(&param_1->z_distance,local_208 + uVar3,(uVar12 & 0x1f) + 1),
+         (iVar7 = stbi__zbuild_huffman(&a->z_distance,local_208 + uVar3,(uVar12 & 0x1f) + 1),
          iVar7 != 0)) {
         return 1;
       }
@@ -7103,7 +7058,7 @@ LAB_14384d543:
 // 143855920  stbi__parse_uncompressed_block  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:4452)
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 
-int __cdecl stbi__parse_uncompressed_block(stbi__zbuf *param_1)
+int __cdecl stbi__parse_uncompressed_block(stbi__zbuf *a)
 
 {
   byte *pbVar1;
@@ -7118,16 +7073,16 @@ int __cdecl stbi__parse_uncompressed_block(stbi__zbuf *param_1)
   uint uVar10;
   byte local_res8 [8];
   
-  uVar6 = param_1->num_bits;
+  uVar6 = a->num_bits;
   uVar10 = uVar6 & 7;
   if (uVar10 != 0) {
-    uVar2 = param_1->code_buffer;
+    uVar2 = a->code_buffer;
     if ((int)uVar6 < (int)uVar10) {
       do {
-        pbVar8 = param_1->zbuffer;
-        if (pbVar8 < param_1->zbuffer_end) {
+        pbVar8 = a->zbuffer;
+        if (pbVar8 < a->zbuffer_end) {
           bVar3 = *pbVar8;
-          param_1->zbuffer = pbVar8 + 1;
+          a->zbuffer = pbVar8 + 1;
         }
         else {
           bVar3 = 0;
@@ -7135,36 +7090,36 @@ int __cdecl stbi__parse_uncompressed_block(stbi__zbuf *param_1)
         bVar4 = (byte)uVar6;
         uVar6 = uVar6 + 8;
         uVar2 = (uint)bVar3 << (bVar4 & 0x1f) | uVar2;
-        param_1->num_bits = uVar6;
-        param_1->code_buffer = uVar2;
+        a->num_bits = uVar6;
+        a->code_buffer = uVar2;
       } while ((int)uVar6 < 0x19);
     }
     uVar6 = uVar6 - uVar10;
-    param_1->code_buffer = uVar2 >> (sbyte)uVar10;
-    param_1->num_bits = uVar6;
+    a->code_buffer = uVar2 >> (sbyte)uVar10;
+    a->num_bits = uVar6;
   }
   iVar9 = 0;
   if (0 < (int)uVar6) {
     pbVar8 = local_res8;
-    uVar7 = (ulonglong)param_1->code_buffer;
+    uVar7 = (ulonglong)a->code_buffer;
     do {
       iVar9 = iVar9 + 1;
       uVar6 = uVar6 - 8;
-      *pbVar8 = (byte)param_1->code_buffer;
+      *pbVar8 = (byte)a->code_buffer;
       pbVar8 = pbVar8 + 1;
-      param_1->code_buffer = (uint)(uVar7 >> 8);
+      a->code_buffer = (uint)(uVar7 >> 8);
       uVar7 = uVar7 >> 8;
     } while (0 < (int)uVar6);
-    param_1->num_bits = uVar6;
+    a->num_bits = uVar6;
   }
   lVar5 = (longlong)iVar9;
   if (lVar5 < 4) {
-    pbVar8 = param_1->zbuffer_end;
+    pbVar8 = a->zbuffer_end;
     do {
-      pbVar1 = param_1->zbuffer;
+      pbVar1 = a->zbuffer;
       if (pbVar1 < pbVar8) {
         bVar3 = *pbVar1;
-        param_1->zbuffer = pbVar1 + 1;
+        a->zbuffer = pbVar1 + 1;
       }
       else {
         bVar3 = 0;
@@ -7179,17 +7134,16 @@ int __cdecl stbi__parse_uncompressed_block(stbi__zbuf *param_1)
     return 0;
   }
   uVar7 = (ulonglong)uVar6;
-  if (param_1->zbuffer_end < param_1->zbuffer + uVar7) {
+  if (a->zbuffer_end < a->zbuffer + uVar7) {
     stbi__g_failure_reason = "read past buffer";
     return 0;
   }
-  if ((param_1->zout_end < param_1->zout + uVar6) &&
-     (iVar9 = stbi__zexpand(param_1,param_1->zout,uVar6), iVar9 == 0)) {
+  if ((a->zout_end < a->zout + uVar6) && (iVar9 = stbi__zexpand(a,a->zout,uVar6), iVar9 == 0)) {
     return 0;
   }
-  memcpy(param_1->zout,param_1->zbuffer,uVar7);
-  param_1->zbuffer = param_1->zbuffer + uVar7;
-  param_1->zout = param_1->zout + uVar7;
+  memcpy(a->zout,a->zbuffer,uVar7);
+  a->zbuffer = a->zbuffer + uVar7;
+  a->zout = a->zout + uVar7;
   return 1;
 }
 
@@ -7197,7 +7151,7 @@ int __cdecl stbi__parse_uncompressed_block(stbi__zbuf *param_1)
 // 143855B00  stbi__parse_zlib  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:4523)
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 
-int __cdecl stbi__parse_zlib(stbi__zbuf *param_1,int param_2)
+int __cdecl stbi__parse_zlib(stbi__zbuf *a,int parse_header)
 
 {
   byte *pbVar1;
@@ -7207,19 +7161,19 @@ int __cdecl stbi__parse_zlib(stbi__zbuf *param_1,int param_2)
   int iVar5;
   uint uVar6;
   
-  if (param_2 != 0) {
-    pbVar1 = param_1->zbuffer;
-    if (pbVar1 < param_1->zbuffer_end) {
+  if (parse_header != 0) {
+    pbVar1 = a->zbuffer;
+    if (pbVar1 < a->zbuffer_end) {
       bVar2 = *pbVar1;
       pbVar1 = pbVar1 + 1;
-      param_1->zbuffer = pbVar1;
+      a->zbuffer = pbVar1;
     }
     else {
       bVar2 = 0;
     }
-    if (pbVar1 < param_1->zbuffer_end) {
+    if (pbVar1 < a->zbuffer_end) {
       bVar3 = *pbVar1;
-      param_1->zbuffer = pbVar1 + 1;
+      a->zbuffer = pbVar1 + 1;
     }
     else {
       bVar3 = 0;
@@ -7238,17 +7192,17 @@ int __cdecl stbi__parse_zlib(stbi__zbuf *param_1,int param_2)
       return 0;
     }
   }
-  param_1->num_bits = 0;
-  param_1->code_buffer = 0;
+  a->num_bits = 0;
+  a->code_buffer = 0;
   do {
-    iVar5 = param_1->num_bits;
-    uVar4 = param_1->code_buffer;
+    iVar5 = a->num_bits;
+    uVar4 = a->code_buffer;
     if (iVar5 < 1) {
       do {
-        pbVar1 = param_1->zbuffer;
-        if (pbVar1 < param_1->zbuffer_end) {
+        pbVar1 = a->zbuffer;
+        if (pbVar1 < a->zbuffer_end) {
           uVar6 = (uint)*pbVar1;
-          param_1->zbuffer = pbVar1 + 1;
+          a->zbuffer = pbVar1 + 1;
         }
         else {
           uVar6 = 0;
@@ -7256,20 +7210,20 @@ int __cdecl stbi__parse_zlib(stbi__zbuf *param_1,int param_2)
         bVar2 = (byte)iVar5;
         iVar5 = iVar5 + 8;
         uVar4 = uVar6 << (bVar2 & 0x1f) | uVar4;
-        param_1->num_bits = iVar5;
-        param_1->code_buffer = uVar4;
+        a->num_bits = iVar5;
+        a->code_buffer = uVar4;
       } while (iVar5 < 0x19);
     }
     uVar6 = uVar4 >> 1;
-    param_1->code_buffer = uVar6;
+    a->code_buffer = uVar6;
     iVar5 = iVar5 + -1;
-    param_1->num_bits = iVar5;
+    a->num_bits = iVar5;
     if (iVar5 < 2) {
       do {
-        pbVar1 = param_1->zbuffer;
-        if (pbVar1 < param_1->zbuffer_end) {
+        pbVar1 = a->zbuffer;
+        if (pbVar1 < a->zbuffer_end) {
           bVar2 = *pbVar1;
-          param_1->zbuffer = pbVar1 + 1;
+          a->zbuffer = pbVar1 + 1;
         }
         else {
           bVar2 = 0;
@@ -7277,15 +7231,15 @@ int __cdecl stbi__parse_zlib(stbi__zbuf *param_1,int param_2)
         bVar3 = (byte)iVar5;
         iVar5 = iVar5 + 8;
         uVar6 = (uint)bVar2 << (bVar3 & 0x1f) | uVar6;
-        param_1->num_bits = iVar5;
-        param_1->code_buffer = uVar6;
+        a->num_bits = iVar5;
+        a->code_buffer = uVar6;
       } while (iVar5 < 0x19);
     }
-    param_1->code_buffer = uVar6 >> 2;
-    param_1->num_bits = iVar5 + -2;
+    a->code_buffer = uVar6 >> 2;
+    a->num_bits = iVar5 + -2;
     uVar6 = uVar6 & 3;
     if (uVar6 == 0) {
-      iVar5 = stbi__parse_uncompressed_block(param_1);
+      iVar5 = stbi__parse_uncompressed_block(a);
     }
     else {
       if (uVar6 == 3) {
@@ -7293,24 +7247,24 @@ int __cdecl stbi__parse_zlib(stbi__zbuf *param_1,int param_2)
       }
       if (uVar6 == 1) {
         iVar5 = stbi__zbuild_huffman
-                          (&param_1->z_length,
+                          (&a->z_length,
                            "\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\b\b\b\b\b\b\b\b"
                            ,0x120);
         if (iVar5 == 0) {
           return 0;
         }
         iVar5 = stbi__zbuild_huffman
-                          (&param_1->z_distance,
+                          (&a->z_distance,
                            "\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05"
                            ,0x20);
       }
       else {
-        iVar5 = stbi__compute_huffman_codes(param_1);
+        iVar5 = stbi__compute_huffman_codes(a);
       }
       if (iVar5 == 0) {
         return 0;
       }
-      iVar5 = stbi__parse_huffman_block(param_1);
+      iVar5 = stbi__parse_huffman_block(a);
     }
     if (iVar5 == 0) {
       return 0;
@@ -7332,7 +7286,7 @@ int __cdecl stbi__parse_zlib(stbi__zbuf *param_1,int param_2)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl stbi_zlib_decode_malloc_guesssize(char *param_1,int param_2,int param_3,int *param_4)
+char * __cdecl stbi_zlib_decode_malloc_guesssize(char *buffer,int len,int initial_size,int *outlen)
 
 {
   int iVar1;
@@ -7344,7 +7298,7 @@ char * __cdecl stbi_zlib_decode_malloc_guesssize(char *param_1,int param_2,int p
   
   uStack_28 = 0x14385a70f;
   local_38 = __security_cookie ^ (ulonglong)auStack_1058;
-  uVar2 = (ulong64)param_3;
+  uVar2 = (ulong64)initial_size;
   if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
     if ((ulonglong)stbi_mem.size <= stbi_mem.index + uVar2) {
       return (char *)0x0;
@@ -7357,15 +7311,15 @@ char * __cdecl stbi_zlib_decode_malloc_guesssize(char *param_1,int param_2,int p
     local_1038.zout = (*alt_stb_malloc)(uVar2);
   }
   if ((uchar *)local_1038.zout != (uchar *)0x0) {
-    local_1038.zbuffer_end = (uchar *)(param_1 + param_2);
+    local_1038.zbuffer_end = (uchar *)(buffer + len);
     local_1038.zout_end = local_1038.zout + uVar2;
     local_1038.z_expandable = 1;
-    local_1038.zbuffer = (uchar *)param_1;
+    local_1038.zbuffer = (uchar *)buffer;
     local_1038.zout_start = local_1038.zout;
     iVar1 = stbi__parse_zlib(&local_1038,1);
     if (iVar1 != 0) {
-      if (param_4 != (int *)0x0) {
-        *param_4 = (int)local_1038.zout - (int)local_1038.zout_start;
+      if (outlen != (int *)0x0) {
+        *outlen = (int)local_1038.zout - (int)local_1038.zout_start;
         return (char *)(uchar *)local_1038.zout_start;
       }
       return (char *)(uchar *)local_1038.zout_start;
@@ -7390,7 +7344,7 @@ char * __cdecl stbi_zlib_decode_malloc_guesssize(char *param_1,int param_2,int p
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl stbi_zlib_decode_malloc(char *param_1,int param_2,int *param_3)
+char * __cdecl stbi_zlib_decode_malloc(char *buffer,int len,int *outlen)
 
 {
   int iVar1;
@@ -7413,15 +7367,15 @@ char * __cdecl stbi_zlib_decode_malloc(char *param_1,int param_2,int *param_3)
     local_1028.zout = (*alt_stb_malloc)(0x4000);
   }
   if ((uchar *)local_1028.zout != (uchar *)0x0) {
-    local_1028.zbuffer_end = (uchar *)(param_1 + param_2);
+    local_1028.zbuffer_end = (uchar *)(buffer + len);
     local_1028.zout_end = local_1028.zout + 0x4000;
     local_1028.z_expandable = 1;
-    local_1028.zbuffer = (uchar *)param_1;
+    local_1028.zbuffer = (uchar *)buffer;
     local_1028.zout_start = local_1028.zout;
     iVar1 = stbi__parse_zlib(&local_1028,1);
     if (iVar1 != 0) {
-      if (param_3 != (int *)0x0) {
-        *param_3 = (int)local_1028.zout - (int)local_1028.zout_start;
+      if (outlen != (int *)0x0) {
+        *outlen = (int)local_1028.zout - (int)local_1028.zout_start;
         return (char *)(uchar *)local_1028.zout_start;
       }
       return (char *)(uchar *)local_1028.zout_start;
@@ -7448,7 +7402,7 @@ char * __cdecl stbi_zlib_decode_malloc(char *param_1,int param_2,int *param_3)
 
 char * __cdecl
 stbi_zlib_decode_malloc_guesssize_headerflag
-          (char *param_1,int param_2,int param_3,int *param_4,int param_5)
+          (char *buffer,int len,int initial_size,int *outlen,int parse_header)
 
 {
   int iVar1;
@@ -7460,7 +7414,7 @@ stbi_zlib_decode_malloc_guesssize_headerflag
   
   uStack_28 = 0x14385a84f;
   local_38 = __security_cookie ^ (ulonglong)auStack_1058;
-  uVar2 = (ulong64)param_3;
+  uVar2 = (ulong64)initial_size;
   if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
     if ((ulonglong)stbi_mem.size <= stbi_mem.index + uVar2) {
       return (char *)0x0;
@@ -7473,15 +7427,15 @@ stbi_zlib_decode_malloc_guesssize_headerflag
     local_1038.zout = (*alt_stb_malloc)(uVar2);
   }
   if ((uchar *)local_1038.zout != (uchar *)0x0) {
-    local_1038.zbuffer_end = (uchar *)(param_1 + param_2);
+    local_1038.zbuffer_end = (uchar *)(buffer + len);
     local_1038.zout_end = local_1038.zout + uVar2;
     local_1038.z_expandable = 1;
-    local_1038.zbuffer = (uchar *)param_1;
+    local_1038.zbuffer = (uchar *)buffer;
     local_1038.zout_start = local_1038.zout;
-    iVar1 = stbi__parse_zlib(&local_1038,param_5);
+    iVar1 = stbi__parse_zlib(&local_1038,parse_header);
     if (iVar1 != 0) {
-      if (param_4 != (int *)0x0) {
-        *param_4 = (int)local_1038.zout - (int)local_1038.zout_start;
+      if (outlen != (int *)0x0) {
+        *outlen = (int)local_1038.zout - (int)local_1038.zout_start;
         return (char *)(uchar *)local_1038.zout_start;
       }
       return (char *)(uchar *)local_1038.zout_start;
@@ -7500,7 +7454,7 @@ stbi_zlib_decode_malloc_guesssize_headerflag
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl stbi_zlib_decode_buffer(char *param_1,int param_2,char *param_3,int param_4)
+int __cdecl stbi_zlib_decode_buffer(char *obuffer,int olen,char *ibuffer,int ilen)
 
 {
   int iVar1;
@@ -7511,12 +7465,12 @@ int __cdecl stbi_zlib_decode_buffer(char *param_1,int param_2,char *param_3,int 
   
   uStack_8 = 0x14385a4ea;
   local_18 = __security_cookie ^ (ulonglong)auStack_1038;
-  local_1018.zbuffer_end = (uchar *)(param_3 + param_4);
-  local_1018.zout_end = param_1 + param_2;
+  local_1018.zbuffer_end = (uchar *)(ibuffer + ilen);
+  local_1018.zout_end = obuffer + olen;
   local_1018.z_expandable = 0;
-  local_1018.zbuffer = (uchar *)param_3;
-  local_1018.zout = param_1;
-  local_1018.zout_start = param_1;
+  local_1018.zbuffer = (uchar *)ibuffer;
+  local_1018.zout = obuffer;
+  local_1018.zout_start = obuffer;
   iVar1 = stbi__parse_zlib(&local_1018,1);
   if (iVar1 != 0) {
     return (int)local_1018.zout - (int)local_1018.zout_start;
@@ -7537,7 +7491,7 @@ int __cdecl stbi_zlib_decode_buffer(char *param_1,int param_2,char *param_3,int 
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl stbi_zlib_decode_noheader_malloc(char *param_1,int param_2,int *param_3)
+char * __cdecl stbi_zlib_decode_noheader_malloc(char *buffer,int len,int *outlen)
 
 {
   int iVar1;
@@ -7560,15 +7514,15 @@ char * __cdecl stbi_zlib_decode_noheader_malloc(char *param_1,int param_2,int *p
     local_1028.zout = (*alt_stb_malloc)(0x4000);
   }
   if ((uchar *)local_1028.zout != (uchar *)0x0) {
-    local_1028.zbuffer_end = (uchar *)(param_1 + param_2);
+    local_1028.zbuffer_end = (uchar *)(buffer + len);
     local_1028.zout_end = local_1028.zout + 0x4000;
     local_1028.z_expandable = 1;
-    local_1028.zbuffer = (uchar *)param_1;
+    local_1028.zbuffer = (uchar *)buffer;
     local_1028.zout_start = local_1028.zout;
     iVar1 = stbi__parse_zlib(&local_1028,0);
     if (iVar1 != 0) {
-      if (param_3 != (int *)0x0) {
-        *param_3 = (int)local_1028.zout - (int)local_1028.zout_start;
+      if (outlen != (int *)0x0) {
+        *outlen = (int)local_1028.zout - (int)local_1028.zout_start;
         return (char *)(uchar *)local_1028.zout_start;
       }
       return (char *)(uchar *)local_1028.zout_start;
@@ -7587,7 +7541,7 @@ char * __cdecl stbi_zlib_decode_noheader_malloc(char *param_1,int param_2,int *p
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl stbi_zlib_decode_noheader_buffer(char *param_1,int param_2,char *param_3,int param_4)
+int __cdecl stbi_zlib_decode_noheader_buffer(char *obuffer,int olen,char *ibuffer,int ilen)
 
 {
   int iVar1;
@@ -7598,12 +7552,12 @@ int __cdecl stbi_zlib_decode_noheader_buffer(char *param_1,int param_2,char *par
   
   uStack_8 = 0x14385a98a;
   local_18 = __security_cookie ^ (ulonglong)auStack_1038;
-  local_1018.zbuffer_end = (uchar *)(param_3 + param_4);
-  local_1018.zout_end = param_1 + param_2;
+  local_1018.zbuffer_end = (uchar *)(ibuffer + ilen);
+  local_1018.zout_end = obuffer + olen;
   local_1018.z_expandable = 0;
-  local_1018.zbuffer = (uchar *)param_3;
-  local_1018.zout = param_1;
-  local_1018.zout_start = param_1;
+  local_1018.zbuffer = (uchar *)ibuffer;
+  local_1018.zout = obuffer;
+  local_1018.zout_start = obuffer;
   iVar1 = stbi__parse_zlib(&local_1018,0);
   if (iVar1 != 0) {
     return (int)local_1018.zout - (int)local_1018.zout_start;
@@ -7615,7 +7569,7 @@ int __cdecl stbi_zlib_decode_noheader_buffer(char *param_1,int param_2,char *par
 // 14384CFD0  stbi__check_png_header  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:4662)
 // global stbi__g_failure_reason 1567826a0 HighGlobal char * (8)
 
-int __cdecl stbi__check_png_header(stbi__context *param_1)
+int __cdecl stbi__check_png_header(stbi__context *s)
 
 {
   uchar *puVar1;
@@ -7625,28 +7579,28 @@ int __cdecl stbi__check_png_header(stbi__context *param_1)
   
   lVar4 = 0;
   while( true ) {
-    puVar1 = param_1->img_buffer;
-    if (puVar1 < param_1->img_buffer_end) {
+    puVar1 = s->img_buffer;
+    if (puVar1 < s->img_buffer_end) {
       uVar3 = *puVar1;
-      param_1->img_buffer = puVar1 + 1;
+      s->img_buffer = puVar1 + 1;
     }
-    else if (param_1->read_from_callbacks == 0) {
+    else if (s->read_from_callbacks == 0) {
       uVar3 = '\0';
     }
     else {
-      puVar1 = param_1->buffer_start;
-      iVar2 = (*(param_1->io).read)(param_1->io_user_data,(char *)puVar1,param_1->buflen);
-      param_1->img_buffer = puVar1;
+      puVar1 = s->buffer_start;
+      iVar2 = (*(s->io).read)(s->io_user_data,(char *)puVar1,s->buflen);
+      s->img_buffer = puVar1;
       if (iVar2 == 0) {
-        param_1->read_from_callbacks = 0;
-        param_1->img_buffer_end = param_1->buffer_start + 1;
+        s->read_from_callbacks = 0;
+        s->img_buffer_end = s->buffer_start + 1;
         *puVar1 = '\0';
       }
       else {
-        param_1->img_buffer_end = param_1->buffer_start + iVar2;
+        s->img_buffer_end = s->buffer_start + iVar2;
       }
-      uVar3 = *param_1->img_buffer;
-      param_1->img_buffer = param_1->img_buffer + 1;
+      uVar3 = *s->img_buffer;
+      s->img_buffer = s->img_buffer + 1;
     }
     if (uVar3 != png_sig[lVar4]) break;
     lVar4 = lVar4 + 1;
@@ -7661,7 +7615,7 @@ int __cdecl stbi__check_png_header(stbi__context *param_1)
 
 // 1438538F0  stbi__paeth  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:4699)
 
-int __cdecl stbi__paeth(int param_1,int param_2,int param_3)
+int __cdecl stbi__paeth(int a,int b,int c)
 
 {
   uint uVar1;
@@ -7672,21 +7626,21 @@ int __cdecl stbi__paeth(int param_1,int param_2,int param_3)
   uint uVar6;
   int iVar7;
   
-  uVar5 = param_1 - param_3;
-  uVar6 = (uVar5 + param_2) - param_3;
-  uVar1 = (uVar5 + param_2) - param_1;
+  uVar5 = a - c;
+  uVar6 = (uVar5 + b) - c;
+  uVar1 = (uVar5 + b) - a;
   uVar4 = (int)uVar1 >> 0x1f;
   iVar7 = (uVar1 ^ uVar4) - uVar4;
   iVar3 = (uVar5 ^ (int)uVar5 >> 0x1f) - ((int)uVar5 >> 0x1f);
   uVar1 = (int)uVar6 >> 0x1f;
   iVar2 = (uVar6 ^ uVar1) - uVar1;
   if ((iVar7 <= iVar3) && (iVar7 <= iVar2)) {
-    return param_1;
+    return a;
   }
   if (iVar3 <= iVar2) {
-    param_3 = param_2;
+    c = b;
   }
-  return param_3;
+  return c;
 }
 
 
@@ -7700,8 +7654,7 @@ int __cdecl stbi__paeth(int param_1,int param_2,int param_3)
 
 int __cdecl
 stbi__create_png_image_raw
-          (stbi__png *param_1,uchar *param_2,uint param_3,int param_4,uint param_5,uint param_6,
-          int param_7,int param_8)
+          (stbi__png *a,uchar *raw,uint raw_len,int out_n,uint x,uint y,int depth,int color)
 
 {
   byte *pbVar1;
@@ -7784,17 +7737,17 @@ stbi__create_png_image_raw
   longlong local_80;
   
   uVar68 = 0;
-  local_98 = param_5;
-  iVar67 = (param_7 == 0x10) + 1;
-  iVar58 = iVar67 * param_4;
-  uVar48 = iVar58 * param_5;
-  iVar49 = param_1->s->img_n;
+  local_98 = x;
+  iVar67 = (depth == 0x10) + 1;
+  iVar58 = iVar67 * out_n;
+  uVar48 = iVar58 * x;
+  iVar49 = a->s->img_n;
   local_b8 = iVar49 * iVar67;
-  if ((((-1 < (int)param_5) && (-1 < (int)param_6)) &&
-      ((param_6 == 0 || ((int)param_5 <= (int)(0x7fffffff / (longlong)(int)param_6))))) &&
-     (((-1 < (int)(param_5 * param_6) && (-1 < iVar58)) &&
-      ((iVar58 == 0 || ((int)(param_5 * param_6) <= (int)(0x7fffffff / (longlong)iVar58))))))) {
-    uVar57 = (ulong64)(int)(iVar58 * param_5 * param_6);
+  if ((((-1 < (int)x) && (-1 < (int)y)) &&
+      ((y == 0 || ((int)x <= (int)(0x7fffffff / (longlong)(int)y))))) &&
+     (((-1 < (int)(x * y) && (-1 < iVar58)) &&
+      ((iVar58 == 0 || ((int)(x * y) <= (int)(0x7fffffff / (longlong)iVar58))))))) {
+    uVar57 = (ulong64)(int)(iVar58 * x * y);
     if (alt_stb_malloc != (_func___cdecl_void_ptr_ulong64 *)0x0) {
       puVar50 = (*alt_stb_malloc)(uVar57);
       goto LAB_14384e842;
@@ -7809,44 +7762,44 @@ stbi__create_png_image_raw
   }
   puVar50 = (uchar *)0x0;
 LAB_14384e842:
-  param_1->out = puVar50;
+  a->out = puVar50;
   if (puVar50 == (uchar *)0x0) {
     stbi__g_failure_reason = "outofmem";
     iVar49 = 0;
   }
-  else if ((((((iVar49 < 0) || ((int)param_5 < 0)) ||
-             ((param_5 != 0 && ((int)(0x7fffffff / (longlong)(int)param_5) < iVar49)))) ||
-            ((uVar54 = iVar49 * param_5, (int)uVar54 < 0 || (param_7 < 0)))) ||
-           ((param_7 != 0 && ((int)(0x7fffffff / (longlong)param_7) < (int)uVar54)))) ||
-          (0x7ffffff8 < (int)(uVar54 * param_7))) {
+  else if ((((((iVar49 < 0) || ((int)x < 0)) ||
+             ((x != 0 && ((int)(0x7fffffff / (longlong)(int)x) < iVar49)))) ||
+            ((uVar54 = iVar49 * x, (int)uVar54 < 0 || (depth < 0)))) ||
+           ((depth != 0 && ((int)(0x7fffffff / (longlong)depth) < (int)uVar54)))) ||
+          (0x7ffffff8 < (int)(uVar54 * depth))) {
     stbi__g_failure_reason = "too large";
     iVar49 = 0;
   }
   else {
-    uVar65 = uVar54 * param_7 + 7 >> 3;
-    if (param_3 < (uVar65 + 1) * param_6) {
+    uVar65 = uVar54 * depth + 7 >> 3;
+    if (raw_len < (uVar65 + 1) * y) {
       stbi__g_failure_reason = "not enough pixels";
       iVar49 = 0;
     }
     else {
       local_94 = 0;
-      if (param_6 != 0) {
+      if (y != 0) {
         lVar73 = (longlong)(int)local_b8;
         lVar70 = (longlong)iVar58;
         local_80 = lVar73;
 LAB_14384e934:
-        bVar53 = *param_2;
-        pbVar63 = param_2 + 1;
-        puVar50 = param_1->out + local_94 * uVar48;
+        bVar53 = *raw;
+        pbVar63 = raw + 1;
+        puVar50 = a->out + local_94 * uVar48;
         if (4 < bVar53) {
           stbi__g_failure_reason = "invalid filter";
           return 0;
         }
-        if (param_7 < 8) {
+        if (depth < 8) {
           local_b8 = 1;
           lVar73 = 1;
           local_80 = 1;
-          puVar50 = puVar50 + (param_4 * param_5 - uVar65);
+          puVar50 = puVar50 + (out_n * x - uVar65);
           local_98 = uVar65;
         }
         if (local_94 == 0) {
@@ -7881,19 +7834,19 @@ LAB_14384e934:
         goto LAB_14384eac3;
       }
 LAB_14384f27c:
-      if (param_7 < 8) {
-        if (param_6 != 0) {
+      if (depth < 8) {
+        if (y != 0) {
           do {
             uVar52 = (ulonglong)(uVar68 * uVar48);
-            puVar50 = param_1->out + uVar52;
-            pbVar63 = param_1->out + (ulonglong)(param_4 * param_5) + (uVar52 - uVar65);
-            if (param_8 == 0) {
-              uVar66 = ""[param_7];
+            puVar50 = a->out + uVar52;
+            pbVar63 = a->out + (ulonglong)(out_n * x) + (uVar52 - uVar65);
+            if (color == 0) {
+              uVar66 = ""[depth];
             }
             else {
               uVar66 = '\x01';
             }
-            if (param_7 == 4) {
+            if (depth == 4) {
               uVar59 = uVar54;
               if (1 < (int)uVar54) {
                 uVar69 = (ulonglong)(uVar54 >> 1);
@@ -7911,7 +7864,7 @@ LAB_14384f27c:
                 *puVar50 = (*pbVar63 >> 4) * uVar66;
               }
             }
-            else if (param_7 == 2) {
+            else if (depth == 2) {
               uVar59 = uVar54;
               if (3 < (int)uVar54) {
                 uVar69 = (ulonglong)(uVar54 >> 2);
@@ -7941,7 +7894,7 @@ LAB_14384f604:
                 *puVar50 = bVar53 * uVar66;
               }
             }
-            else if (param_7 == 1) {
+            else if (depth == 1) {
               uVar59 = uVar54;
               if (7 < (int)uVar54) {
                 uVar69 = (ulonglong)(uVar54 >> 3);
@@ -7990,9 +7943,9 @@ LAB_14384f604:
                 goto LAB_14384f604;
               }
             }
-            if (iVar49 != param_4) {
-              lVar73 = (longlong)(int)param_5 + -1;
-              puVar50 = param_1->out;
+            if (iVar49 != out_n) {
+              lVar73 = (longlong)(int)x + -1;
+              puVar50 = a->out;
               if (iVar49 == 1) {
                 for (; -1 < lVar73; lVar73 = lVar73 + -1) {
                   puVar50[lVar73 * 2 + uVar52 + 1] = 0xff;
@@ -8001,7 +7954,7 @@ LAB_14384f604:
               }
               else if (-1 < lVar73) {
                 puVar71 = puVar50 + lVar73 * 4 + uVar52 + 2;
-                puVar50 = puVar50 + (longlong)(int)param_5 + lVar73 * 2 + uVar52;
+                puVar50 = puVar50 + (longlong)(int)x + lVar73 * 2 + uVar52;
                 do {
                   lVar73 = lVar73 + -1;
                   puVar71[1] = 0xff;
@@ -8014,15 +7967,15 @@ LAB_14384f604:
               }
             }
             uVar68 = uVar68 + 1;
-            if (param_6 <= uVar68) {
+            if (y <= uVar68) {
               return 1;
             }
           } while( true );
         }
       }
-      else if (param_7 == 0x10) {
-        puVar50 = param_1->out;
-        uVar68 = param_4 * param_5 * param_6;
+      else if (depth == 0x10) {
+        puVar50 = a->out;
+        uVar68 = out_n * x * y;
         if (uVar68 != 0) {
           uVar52 = (ulonglong)uVar68;
           puVar71 = puVar50;
@@ -8069,15 +8022,15 @@ switchD_14384e9e2_caseD_3:
   } while (lVar61 != 0);
 LAB_14384eac3:
   lVar61 = 0;
-  if (param_7 == 8) {
-    if (iVar49 != param_4) {
+  if (depth == 8) {
+    if (iVar49 != out_n) {
       puVar50[iVar49] = 0xff;
     }
-    lVar72 = (longlong)param_4;
+    lVar72 = (longlong)out_n;
     lVar51 = (longlong)iVar49;
   }
-  else if (param_7 == 0x10) {
-    if (iVar49 != param_4) {
+  else if (depth == 0x10) {
+    if (iVar49 != out_n) {
       (puVar50 + lVar73)[0] = 0xff;
       (puVar50 + lVar73)[1] = 0xff;
     }
@@ -8088,23 +8041,23 @@ LAB_14384eac3:
     lVar72 = 1;
     lVar51 = 1;
   }
-  param_2 = pbVar63 + lVar51;
+  raw = pbVar63 + lVar51;
   pbVar63 = puVar50 + (lVar72 - (ulonglong)uVar48);
   pbVar60 = puVar50 + lVar72;
-  if ((param_7 < 8) || (iVar49 == param_4)) {
+  if ((depth < 8) || (iVar49 == out_n)) {
     uVar59 = (local_98 - 1) * local_b8;
     if (bVar53 < 7) {
       _Size = (size_t)(int)uVar59;
       switch(bVar53) {
       case 0:
-        memcpy(pbVar60,param_2,_Size);
+        memcpy(pbVar60,raw,_Size);
         break;
       case 1:
         if (0 < (int)uVar59) {
-          pbVar63 = param_2;
+          pbVar63 = raw;
           do {
-            pbVar63[(longlong)pbVar60 - (longlong)param_2] =
-                 pbVar63[((longlong)pbVar60 - (longlong)param_2) - lVar73] + *pbVar63;
+            pbVar63[(longlong)pbVar60 - (longlong)raw] =
+                 pbVar63[((longlong)pbVar60 - (longlong)raw) - lVar73] + *pbVar63;
             pbVar63 = pbVar63 + 1;
             _Size = _Size - 1;
           } while (_Size != 0);
@@ -8115,15 +8068,15 @@ LAB_14384eac3:
         if ((0 < (int)uVar59) && (0x3f < uVar59)) {
           iVar58 = uVar59 - 1;
           lVar72 = 0;
-          if (((param_2 + iVar58 < pbVar60) || (pbVar60 + iVar58 < param_2)) &&
+          if (((raw + iVar58 < pbVar60) || (pbVar60 + iVar58 < raw)) &&
              ((pbVar63 + iVar58 < pbVar60 || (pbVar60 + iVar58 < pbVar63)))) {
             uVar55 = uVar59 & 0x8000003f;
             if ((int)uVar55 < 0) {
               uVar55 = (uVar55 - 1 | 0xffffffc0) + 1;
             }
-            lVar51 = (longlong)pbVar63 - (longlong)param_2;
-            lVar64 = (longlong)pbVar60 - (longlong)param_2;
-            pbVar56 = param_2;
+            lVar51 = (longlong)pbVar63 - (longlong)raw;
+            lVar64 = (longlong)pbVar60 - (longlong)raw;
+            pbVar56 = raw;
             lVar72 = lVar61;
             do {
               pbVar62 = pbVar56 + lVar51 + 0x10;
@@ -8327,11 +8280,11 @@ LAB_14384eac3:
           }
         }
         if (lVar72 < (longlong)_Size) {
-          pbVar56 = param_2 + lVar72;
+          pbVar56 = raw + lVar72;
           lVar72 = _Size - lVar72;
           do {
-            pbVar56[(longlong)pbVar60 - (longlong)param_2] =
-                 pbVar56[(longlong)pbVar63 - (longlong)param_2] + *pbVar56;
+            pbVar56[(longlong)pbVar60 - (longlong)raw] =
+                 pbVar56[(longlong)pbVar63 - (longlong)raw] + *pbVar56;
             pbVar56 = pbVar56 + 1;
             lVar72 = lVar72 + -1;
           } while (lVar72 != 0);
@@ -8346,7 +8299,7 @@ LAB_14384eac3:
             pbVar56 = pbVar56 + 1;
             pbVar56[(longlong)(pbVar60 + (-1 - (longlong)pbVar63))] =
                  (char)((uint)*pbVar62 + (uint)bVar53 >> 1) +
-                 pbVar56[(longlong)(param_2 + (-1 - (longlong)pbVar63))];
+                 pbVar56[(longlong)(raw + (-1 - (longlong)pbVar63))];
             _Size = _Size - 1;
           } while (_Size != 0);
         }
@@ -8358,8 +8311,8 @@ LAB_14384eac3:
             iVar58 = stbi__paeth((uint)*pbVar56,
                                  (uint)pbVar56[((longlong)pbVar63 - (longlong)pbVar60) + lVar73],
                                  (uint)pbVar56[(longlong)pbVar63 - (longlong)pbVar60]);
-            pbVar56[lVar73] =
-                 (char)iVar58 + pbVar56[(longlong)(param_2 + (lVar73 - (longlong)pbVar60))];
+            pbVar56[lVar73] = (char)iVar58 + pbVar56[(longlong)(raw + (lVar73 - (longlong)pbVar60))]
+            ;
             pbVar56 = pbVar56 + 1;
             _Size = _Size - 1;
           } while (_Size != 0);
@@ -8367,10 +8320,10 @@ LAB_14384eac3:
         break;
       case 5:
         if (0 < (int)uVar59) {
-          pbVar63 = param_2;
+          pbVar63 = raw;
           do {
-            pbVar63[(longlong)pbVar60 - (longlong)param_2] =
-                 (pbVar63[((longlong)pbVar60 - (longlong)param_2) - lVar73] >> 1) + *pbVar63;
+            pbVar63[(longlong)pbVar60 - (longlong)raw] =
+                 (pbVar63[((longlong)pbVar60 - (longlong)raw) - lVar73] >> 1) + *pbVar63;
             _Size = _Size - 1;
             pbVar63 = pbVar63 + 1;
           } while (_Size != 0);
@@ -8378,76 +8331,76 @@ LAB_14384eac3:
         break;
       case 6:
         if (0 < (int)uVar59) {
-          pbVar63 = param_2;
+          pbVar63 = raw;
           do {
-            pbVar63[(longlong)pbVar60 - (longlong)param_2] =
-                 pbVar63[((longlong)pbVar60 - (longlong)param_2) - lVar73] + *pbVar63;
+            pbVar63[(longlong)pbVar60 - (longlong)raw] =
+                 pbVar63[((longlong)pbVar60 - (longlong)raw) - lVar73] + *pbVar63;
             pbVar63 = pbVar63 + 1;
             _Size = _Size - 1;
           } while (_Size != 0);
         }
       }
     }
-    param_2 = param_2 + (int)uVar59;
+    raw = raw + (int)uVar59;
   }
   else {
     switch(bVar53) {
     case 0:
-      if (param_5 - 1 != 0) {
-        uVar52 = (ulonglong)(param_5 - 1);
+      if (x - 1 != 0) {
+        uVar52 = (ulonglong)(x - 1);
         do {
           if (0 < lVar73) {
             pbVar63 = pbVar60;
             lVar61 = lVar73;
             do {
-              *pbVar63 = pbVar63[(longlong)param_2 - (longlong)pbVar60];
+              *pbVar63 = pbVar63[(longlong)raw - (longlong)pbVar60];
               pbVar63 = pbVar63 + 1;
               lVar61 = lVar61 + -1;
             } while (lVar61 != 0);
           }
           pbVar60[lVar73] = 0xff;
-          param_2 = param_2 + (int)local_b8;
+          raw = raw + (int)local_b8;
           pbVar60 = pbVar60 + lVar70;
           uVar52 = uVar52 - 1;
         } while (uVar52 != 0);
       }
       break;
     case 1:
-      if (param_5 - 1 != 0) {
-        uVar52 = (ulonglong)(param_5 - 1);
+      if (x - 1 != 0) {
+        uVar52 = (ulonglong)(x - 1);
         do {
           if (0 < lVar73) {
-            pbVar63 = param_2;
+            pbVar63 = raw;
             lVar61 = lVar73;
             do {
-              pbVar63[(longlong)pbVar60 - (longlong)param_2] =
-                   pbVar63[(longlong)(pbVar60 + (-(longlong)param_2 - lVar70))] + *pbVar63;
+              pbVar63[(longlong)pbVar60 - (longlong)raw] =
+                   pbVar63[(longlong)(pbVar60 + (-(longlong)raw - lVar70))] + *pbVar63;
               pbVar63 = pbVar63 + 1;
               lVar61 = lVar61 + -1;
             } while (lVar61 != 0);
           }
           pbVar60[lVar73] = 0xff;
-          param_2 = param_2 + (int)local_b8;
+          raw = raw + (int)local_b8;
           pbVar60 = pbVar60 + lVar70;
           uVar52 = uVar52 - 1;
         } while (uVar52 != 0);
       }
       break;
     case 2:
-      if (param_5 - 1 != 0) {
-        uVar52 = (ulonglong)(param_5 - 1);
+      if (x - 1 != 0) {
+        uVar52 = (ulonglong)(x - 1);
         do {
           lVar61 = 0;
           if ((0 < (int)local_b8) && (0x3f < local_b8)) {
             iVar58 = local_b8 - 1;
             lVar61 = 0;
-            if (((param_2 + iVar58 < pbVar60) || (pbVar60 + iVar58 < param_2)) &&
+            if (((raw + iVar58 < pbVar60) || (pbVar60 + iVar58 < raw)) &&
                ((pbVar63 + iVar58 < pbVar60 || (pbVar60 + iVar58 < pbVar63)))) {
               uVar59 = local_b8 & 0x8000003f;
               if ((int)uVar59 < 0) {
                 uVar59 = (uVar59 - 1 | 0xffffffc0) + 1;
               }
-              lVar72 = (longlong)param_2 - (longlong)pbVar60;
+              lVar72 = (longlong)raw - (longlong)pbVar60;
               lVar51 = (longlong)pbVar63 - (longlong)pbVar60;
               pbVar56 = pbVar60 + 0x10;
               do {
@@ -8652,17 +8605,17 @@ LAB_14384eac3:
             }
           }
           if (lVar61 < lVar73) {
-            pbVar56 = param_2 + lVar61;
+            pbVar56 = raw + lVar61;
             lVar61 = lVar73 - lVar61;
             do {
-              pbVar56[(longlong)pbVar60 - (longlong)param_2] =
-                   pbVar56[(longlong)pbVar63 - (longlong)param_2] + *pbVar56;
+              pbVar56[(longlong)pbVar60 - (longlong)raw] =
+                   pbVar56[(longlong)pbVar63 - (longlong)raw] + *pbVar56;
               pbVar56 = pbVar56 + 1;
               lVar61 = lVar61 + -1;
             } while (lVar61 != 0);
           }
           pbVar60[lVar73] = 0xff;
-          param_2 = param_2 + (int)local_b8;
+          raw = raw + (int)local_b8;
           pbVar60 = pbVar60 + lVar70;
           pbVar63 = pbVar63 + lVar70;
           uVar52 = uVar52 - 1;
@@ -8670,8 +8623,8 @@ LAB_14384eac3:
       }
       break;
     case 3:
-      if (param_5 - 1 != 0) {
-        uVar52 = (ulonglong)(param_5 - 1);
+      if (x - 1 != 0) {
+        uVar52 = (ulonglong)(x - 1);
         do {
           if (0 < lVar73) {
             pbVar56 = pbVar63;
@@ -8682,12 +8635,12 @@ LAB_14384eac3:
               pbVar56 = pbVar56 + 1;
               pbVar56[(longlong)(pbVar60 + (-1 - (longlong)pbVar63))] =
                    (char)((uint)*pbVar62 + (uint)bVar53 >> 1) +
-                   pbVar56[(longlong)(param_2 + (-1 - (longlong)pbVar63))];
+                   pbVar56[(longlong)(raw + (-1 - (longlong)pbVar63))];
               lVar61 = lVar61 + -1;
             } while (lVar61 != 0);
           }
           pbVar60[lVar73] = 0xff;
-          param_2 = param_2 + (int)local_b8;
+          raw = raw + (int)local_b8;
           pbVar60 = pbVar60 + lVar70;
           pbVar63 = pbVar63 + lVar70;
           uVar52 = uVar52 - 1;
@@ -8695,10 +8648,10 @@ LAB_14384eac3:
       }
       break;
     case 4:
-      if (param_5 - 1 != 0) {
+      if (x - 1 != 0) {
         pbVar56 = pbVar60 + lVar73;
         lVar61 = lVar70 + lVar73;
-        uVar52 = (ulonglong)(param_5 - 1);
+        uVar52 = (ulonglong)(x - 1);
         lVar51 = lVar70 - (longlong)pbVar60;
         lVar72 = lVar73;
         do {
@@ -8708,7 +8661,7 @@ LAB_14384eac3:
             do {
               iVar58 = stbi__paeth((uint)*pbVar62,(uint)(pbVar63 + lVar51)[(longlong)pbVar62],
                                    (uint)pbVar62[(longlong)pbVar63 - (longlong)pbVar60]);
-              pbVar62[lVar70] = (char)iVar58 + (param_2 + lVar51)[(longlong)pbVar62];
+              pbVar62[lVar70] = (char)iVar58 + (raw + lVar51)[(longlong)pbVar62];
               pbVar62 = pbVar62 + 1;
               lVar72 = lVar72 + -1;
               lVar73 = local_80;
@@ -8718,7 +8671,7 @@ LAB_14384eac3:
           *pbVar56 = 0xff;
           pbVar56 = pbVar56 + lVar70;
           pbVar63 = pbVar63 + lVar70;
-          param_2 = param_2 + (int)local_b8;
+          raw = raw + (int)local_b8;
           pbVar60 = pbVar60 + lVar70;
           uVar52 = uVar52 - 1;
           lVar72 = lVar73;
@@ -8726,49 +8679,49 @@ LAB_14384eac3:
       }
       break;
     case 5:
-      if (param_5 - 1 != 0) {
-        uVar52 = (ulonglong)(param_5 - 1);
+      if (x - 1 != 0) {
+        uVar52 = (ulonglong)(x - 1);
         do {
           if (0 < lVar73) {
-            pbVar63 = param_2;
+            pbVar63 = raw;
             lVar61 = lVar73;
             do {
-              pbVar63[(longlong)pbVar60 - (longlong)param_2] =
-                   (pbVar63[(longlong)(pbVar60 + (-(longlong)param_2 - lVar70))] >> 1) + *pbVar63;
+              pbVar63[(longlong)pbVar60 - (longlong)raw] =
+                   (pbVar63[(longlong)(pbVar60 + (-(longlong)raw - lVar70))] >> 1) + *pbVar63;
               lVar61 = lVar61 + -1;
               pbVar63 = pbVar63 + 1;
             } while (lVar61 != 0);
           }
           pbVar60[lVar73] = 0xff;
-          param_2 = param_2 + (int)local_b8;
+          raw = raw + (int)local_b8;
           pbVar60 = pbVar60 + lVar70;
           uVar52 = uVar52 - 1;
         } while (uVar52 != 0);
       }
       break;
     case 6:
-      if (param_5 - 1 != 0) {
-        uVar52 = (ulonglong)(param_5 - 1);
+      if (x - 1 != 0) {
+        uVar52 = (ulonglong)(x - 1);
         do {
           if (0 < lVar73) {
-            pbVar63 = param_2;
+            pbVar63 = raw;
             lVar61 = lVar73;
             do {
-              pbVar63[(longlong)pbVar60 - (longlong)param_2] =
-                   pbVar63[(longlong)(pbVar60 + (-(longlong)param_2 - lVar70))] + *pbVar63;
+              pbVar63[(longlong)pbVar60 - (longlong)raw] =
+                   pbVar63[(longlong)(pbVar60 + (-(longlong)raw - lVar70))] + *pbVar63;
               pbVar63 = pbVar63 + 1;
               lVar61 = lVar61 + -1;
             } while (lVar61 != 0);
           }
           pbVar60[lVar73] = 0xff;
-          param_2 = param_2 + (int)local_b8;
+          raw = raw + (int)local_b8;
           pbVar60 = pbVar60 + lVar70;
           uVar52 = uVar52 - 1;
         } while (uVar52 != 0);
       }
     }
-    if ((param_7 == 0x10) && (puVar50 = param_1->out + local_94 * uVar48, param_5 != 0)) {
-      uVar52 = (ulonglong)param_5;
+    if ((depth == 0x10) && (puVar50 = a->out + local_94 * uVar48, x != 0)) {
+      uVar52 = (ulonglong)x;
       do {
         puVar50[lVar73 + 1] = 0xff;
         puVar50 = puVar50 + lVar70;
@@ -8777,7 +8730,7 @@ LAB_14384eac3:
     }
   }
   local_94 = local_94 + 1;
-  if (param_6 <= local_94) goto LAB_14384f27c;
+  if (y <= local_94) goto LAB_14384f27c;
   goto LAB_14384e934;
 switchD_14384e9e2_caseD_2:
   do {
@@ -8816,8 +8769,8 @@ switchD_14384e9e2_caseD_0:
 
 int __cdecl
 stbi__create_png_image
-          (stbi__png *param_1,uchar *param_2,uint param_3,int param_4,int param_5,int param_6,
-          int param_7)
+          (stbi__png *a,uchar *image_data,uint image_data_len,int out_n,int depth,int color,
+          int interlaced)
 
 {
   uint uVar1;
@@ -8825,14 +8778,14 @@ stbi__create_png_image
   int iVar3;
   stbi__context *psVar4;
   ulonglong uVar5;
-  uint uVar6;
-  uint uVar7;
-  int iVar8;
+  uint x;
+  uint y;
+  int iVar6;
+  int iVar7;
+  uint uVar8;
   int iVar9;
-  uint uVar10;
-  int iVar11;
-  int iVar12;
-  ulonglong uVar13;
+  int iVar10;
+  ulonglong uVar11;
   undefined1 auStackY_158 [32];
   uint local_118;
   uchar *local_110;
@@ -8848,25 +8801,24 @@ stbi__create_png_image
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_158;
-  psVar4 = param_1->s;
-  iVar12 = ((param_5 == 0x10) + 1) * param_4;
-  if (param_7 == 0) {
-    iVar12 = stbi__create_png_image_raw
-                       (param_1,param_2,param_3,param_4,psVar4->img_x,psVar4->img_y,param_5,param_6)
-    ;
-    return iVar12;
+  psVar4 = a->s;
+  iVar10 = ((depth == 0x10) + 1) * out_n;
+  if (interlaced == 0) {
+    iVar10 = stbi__create_png_image_raw
+                       (a,image_data,image_data_len,out_n,psVar4->img_x,psVar4->img_y,depth,color);
+    return iVar10;
   }
   uVar1 = psVar4->img_y;
   uVar2 = psVar4->img_x;
   if (((((-1 < (int)uVar2) && (-1 < (int)uVar1)) &&
        ((uVar1 == 0 || ((int)uVar2 <= (int)(0x7fffffff / (longlong)(int)uVar1))))) &&
-      ((iVar9 = uVar2 * uVar1, -1 < iVar9 && (-1 < iVar12)))) &&
-     ((iVar12 == 0 || (iVar9 <= (int)(0x7fffffff / (longlong)iVar12))))) {
+      ((iVar7 = uVar2 * uVar1, -1 < iVar7 && (-1 < iVar10)))) &&
+     ((iVar10 == 0 || (iVar7 <= (int)(0x7fffffff / (longlong)iVar10))))) {
     if (alt_stb_malloc != (_func___cdecl_void_ptr_ulong64 *)0x0) {
-      local_110 = (*alt_stb_malloc)((longlong)(iVar9 * iVar12));
+      local_110 = (*alt_stb_malloc)((longlong)(iVar7 * iVar10));
       goto LAB_14384e36f;
     }
-    uVar5 = (longlong)(iVar9 * iVar12) + stbi_mem.index;
+    uVar5 = (longlong)(iVar7 * iVar10) + stbi_mem.index;
     if (uVar5 < stbi_mem.size) {
       local_110 = stbi_mem.data + stbi_mem.index;
       stbi_mem.old_index = stbi_mem.index;
@@ -8878,10 +8830,10 @@ stbi__create_png_image
 LAB_14384e36f:
   local_100 = 0;
   local_c8 = 0;
-  local_118 = param_3;
-  local_d0 = param_2;
+  local_118 = image_data_len;
+  local_d0 = image_data;
   do {
-    psVar4 = param_1->s;
+    psVar4 = a->s;
     local_a0[0] = 0;
     local_a0[1] = 4;
     local_a0[2] = 0;
@@ -8901,7 +8853,7 @@ LAB_14384e36f:
     local_a0[4] = 0;
     local_a0[5] = 1;
     local_a0[6] = 0;
-    iVar9 = *(int *)((longlong)local_a0 + local_c8);
+    iVar7 = *(int *)((longlong)local_a0 + local_c8);
     local_80[0] = 8;
     local_80[1] = 8;
     local_80[2] = 8;
@@ -8909,60 +8861,59 @@ LAB_14384e36f:
     local_80[4] = 4;
     local_80[5] = 2;
     local_80[6] = 2;
-    uVar5 = (ulonglong)((uVar1 - iVar9) + -1 + psVar4->img_x) / (ulonglong)uVar1;
+    uVar5 = (ulonglong)((uVar1 - iVar7) + -1 + psVar4->img_x) / (ulonglong)uVar1;
     uVar2 = *(uint *)((longlong)local_80 + local_c8);
-    uVar6 = (uint)uVar5;
+    x = (uint)uVar5;
     local_60[4] = 2;
     local_60[5] = 0;
     local_60[6] = 1;
-    if (uVar6 != 0) {
+    if (x != 0) {
       iVar3 = *(int *)((longlong)local_60 + local_c8);
-      uVar7 = ((psVar4->img_y - iVar3) + -1 + uVar2) / uVar2;
-      if (uVar7 != 0) {
-        uVar10 = (((int)(psVar4->img_n * uVar6 * param_5 + 7) >> 3) + 1) * uVar7;
-        iVar8 = stbi__create_png_image_raw
-                          (param_1,param_2,param_3,param_4,uVar6,uVar7,param_5,param_6);
-        if (iVar8 == 0) {
+      y = ((psVar4->img_y - iVar3) + -1 + uVar2) / uVar2;
+      if (y != 0) {
+        uVar8 = (((int)(psVar4->img_n * x * depth + 7) >> 3) + 1) * y;
+        iVar6 = stbi__create_png_image_raw(a,image_data,image_data_len,out_n,x,y,depth,color);
+        if (iVar6 == 0) {
           if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
             (*alt_stb_free)(local_110);
           }
           return 0;
         }
         local_108 = 0;
-        if (0 < (int)uVar7) {
+        if (0 < (int)y) {
           local_104 = 0;
           do {
-            if (0 < (int)uVar6) {
-              iVar11 = iVar9 * iVar12;
-              uVar13 = uVar5;
-              iVar8 = local_104;
+            if (0 < (int)x) {
+              iVar9 = iVar7 * iVar10;
+              uVar11 = uVar5;
+              iVar6 = local_104;
               do {
                 memcpy(local_110 +
-                       (longlong)iVar11 +
-                       (ulonglong)(param_1->s->img_x * (uVar2 * local_108 + iVar3) * iVar12),
-                       param_1->out + iVar8,(longlong)iVar12);
-                iVar8 = iVar8 + iVar12;
-                iVar11 = iVar11 + uVar1 * iVar12;
-                uVar13 = uVar13 - 1;
-              } while (uVar13 != 0);
+                       (longlong)iVar9 +
+                       (ulonglong)(a->s->img_x * (uVar2 * local_108 + iVar3) * iVar10),
+                       a->out + iVar6,(longlong)iVar10);
+                iVar6 = iVar6 + iVar10;
+                iVar9 = iVar9 + uVar1 * iVar10;
+                uVar11 = uVar11 - 1;
+              } while (uVar11 != 0);
             }
             local_108 = local_108 + 1;
-            local_104 = local_104 + uVar6 * iVar12;
-          } while (local_108 < (int)uVar7);
+            local_104 = local_104 + x * iVar10;
+          } while (local_108 < (int)y);
         }
         if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
-          (*alt_stb_free)(param_1->out);
+          (*alt_stb_free)(a->out);
         }
-        param_3 = local_118 - uVar10;
-        param_2 = local_d0 + uVar10;
-        local_118 = param_3;
-        local_d0 = param_2;
+        image_data_len = local_118 - uVar8;
+        image_data = local_d0 + uVar8;
+        local_118 = image_data_len;
+        local_d0 = image_data;
       }
     }
     local_100 = local_100 + 1;
     local_c8 = local_c8 + 4;
   } while (local_100 < 7);
-  param_1->out = local_110;
+  a->out = local_110;
   return 1;
 }
 
@@ -8970,10 +8921,10 @@ LAB_14384e36f:
 // 14385A4D0  stbi_set_unpremultiply_on_load  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:5059)
 // global stbi__unpremultiply_on_load 1567826ac HighGlobal int (4)
 
-void __cdecl stbi_set_unpremultiply_on_load(int param_1)
+void __cdecl stbi_set_unpremultiply_on_load(int flag_true_if_should_unpremultiply)
 
 {
-  stbi__unpremultiply_on_load = param_1;
+  stbi__unpremultiply_on_load = flag_true_if_should_unpremultiply;
   return;
 }
 
@@ -8981,10 +8932,10 @@ void __cdecl stbi_set_unpremultiply_on_load(int param_1)
 // 1438582E0  stbi_convert_iphone_png_to_rgb  (<external>/workspace/iw8/code_source/libs/mjpeg/stb_image.cpp:5064)
 // global stbi__de_iphone_flag 1567826b0 HighGlobal int (4)
 
-void __cdecl stbi_convert_iphone_png_to_rgb(int param_1)
+void __cdecl stbi_convert_iphone_png_to_rgb(int flag_true_if_should_convert)
 
 {
-  stbi__de_iphone_flag = param_1;
+  stbi__de_iphone_flag = flag_true_if_should_convert;
   return;
 }
 
@@ -9006,35 +8957,35 @@ void __cdecl stbi_convert_iphone_png_to_rgb(int param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl stbi__parse_png_file(stbi__png *param_1,int param_2,int param_3)
+int __cdecl stbi__parse_png_file(stbi__png *z,int scan,int req_comp)
 
 {
+  stbi__context *s;
   stbi__context *psVar1;
-  stbi__context *psVar2;
-  ulonglong uVar3;
-  bool bVar4;
-  char cVar5;
-  byte bVar6;
-  short sVar7;
+  ulonglong uVar2;
+  bool bVar3;
+  char cVar4;
+  byte bVar5;
+  short sVar6;
+  int iVar7;
   int iVar8;
-  int iVar9;
+  uchar *puVar9;
   uchar *puVar10;
-  uchar *puVar11;
-  _func___cdecl_void_void_ptr *p_Var12;
+  _func___cdecl_void_void_ptr *p_Var11;
+  byte bVar12;
   byte bVar13;
-  byte bVar14;
-  uchar uVar15;
-  short *psVar16;
+  uchar uVar14;
+  short *psVar15;
+  ulonglong uVar16;
   ulonglong uVar17;
-  ulonglong uVar18;
+  uint uVar18;
   uint uVar19;
   uint uVar20;
-  uint uVar21;
   size_t _Size;
-  char *pcVar22;
-  byte *pbVar23;
-  ulong64 uVar24;
-  ulong64 uVar25;
+  char *pcVar21;
+  byte *pbVar22;
+  ulong64 size;
+  ulong64 uVar23;
   undefined1 auStackY_14c8 [32];
   byte local_1488;
   char local_1484 [4];
@@ -9057,185 +9008,185 @@ int __cdecl stbi__parse_png_file(stbi__png *param_1,int param_2,int param_3)
   
   local_30 = 0x14385474a;
   local_38 = __security_cookie ^ (ulonglong)auStackY_14c8;
-  uVar17 = 0;
+  uVar16 = 0;
   local_1474 = 0;
   local_146c = 0;
-  psVar1 = param_1->s;
+  s = z->s;
   local_1478 = 0;
   local_1468 = 0;
   local_1470 = 0;
-  param_1->expanded = (uchar *)0x0;
-  param_1->idata = (uchar *)0x0;
-  param_1->out = (uchar *)0x0;
-  bVar4 = false;
+  z->expanded = (uchar *)0x0;
+  z->idata = (uchar *)0x0;
+  z->out = (uchar *)0x0;
+  bVar3 = false;
   local_1488 = 0;
   local_1484[0] = '\0';
   local_1484[1] = '\0';
   local_1484[2] = '\0';
   local_1480 = 1;
-  local_147c = param_2;
-  local_1464 = param_3;
-  local_1458 = param_1;
-  iVar8 = stbi__check_png_header(psVar1);
-  if (iVar8 == 0) {
+  local_147c = scan;
+  local_1464 = req_comp;
+  local_1458 = z;
+  iVar7 = stbi__check_png_header(s);
+  if (iVar7 == 0) {
     return 0;
   }
-  uVar25 = uVar17;
-  uVar18 = uVar17;
-  if (param_2 == 1) {
+  uVar23 = uVar16;
+  uVar17 = uVar16;
+  if (scan == 1) {
     return 1;
   }
   do {
-    iVar8 = stbi__get16be(psVar1);
-    iVar9 = stbi__get16be(psVar1);
-    uVar19 = iVar8 * 0x10000 + iVar9;
-    local_1460 = uVar19;
-    iVar8 = stbi__get16be(psVar1);
-    iVar9 = stbi__get16be(psVar1);
-    uStack_145c = iVar8 * 0x10000 + iVar9;
-    uVar20 = (uint)uVar18;
+    iVar7 = stbi__get16be(s);
+    iVar8 = stbi__get16be(s);
+    uVar18 = iVar7 * 0x10000 + iVar8;
+    local_1460 = uVar18;
+    iVar7 = stbi__get16be(s);
+    iVar8 = stbi__get16be(s);
+    uStack_145c = iVar7 * 0x10000 + iVar8;
+    uVar19 = (uint)uVar17;
     if (0x49484452 < uStack_145c) {
       if (uStack_145c == 0x504c5445) {
         if (local_1480 != 0) goto LAB_143855547;
-        if (0x300 < uVar19) {
+        if (0x300 < uVar18) {
 LAB_14385553e:
           stbi__g_failure_reason = "invalid PLTE";
           return 0;
         }
-        uVar20 = uVar19 / 3;
-        uVar18 = (ulonglong)uVar20;
-        if (uVar20 * 3 != uVar19) goto LAB_14385553e;
-        uVar19 = 0;
-        local_146c = uVar20;
-        if (uVar20 != 0) {
-          puVar11 = psVar1->img_buffer;
+        uVar19 = uVar18 / 3;
+        uVar17 = (ulonglong)uVar19;
+        if (uVar19 * 3 != uVar18) goto LAB_14385553e;
+        uVar18 = 0;
+        local_146c = uVar19;
+        if (uVar19 != 0) {
+          puVar10 = s->img_buffer;
           do {
-            puVar10 = psVar1->img_buffer_end;
-            if (puVar11 < puVar10) {
-              uVar15 = *puVar11;
-              puVar11 = puVar11 + 1;
-              psVar1->img_buffer = puVar11;
+            puVar9 = s->img_buffer_end;
+            if (puVar10 < puVar9) {
+              uVar14 = *puVar10;
+              puVar10 = puVar10 + 1;
+              s->img_buffer = puVar10;
             }
-            else if (psVar1->read_from_callbacks == 0) {
-              uVar15 = '\0';
-            }
-            else {
-              stbi__refill_buffer(psVar1);
-              puVar10 = psVar1->img_buffer_end;
-              uVar15 = *psVar1->img_buffer;
-              puVar11 = psVar1->img_buffer + 1;
-              psVar1->img_buffer = puVar11;
-            }
-            uVar21 = uVar19 * 4;
-            auStack_438[uVar21] = uVar15;
-            if (puVar11 < puVar10) {
-              uVar15 = *puVar11;
-              puVar11 = puVar11 + 1;
-              psVar1->img_buffer = puVar11;
-            }
-            else if (psVar1->read_from_callbacks == 0) {
-              uVar15 = '\0';
+            else if (s->read_from_callbacks == 0) {
+              uVar14 = '\0';
             }
             else {
-              stbi__refill_buffer(psVar1);
-              puVar10 = psVar1->img_buffer_end;
-              uVar15 = *psVar1->img_buffer;
-              puVar11 = psVar1->img_buffer + 1;
-              psVar1->img_buffer = puVar11;
+              stbi__refill_buffer(s);
+              puVar9 = s->img_buffer_end;
+              uVar14 = *s->img_buffer;
+              puVar10 = s->img_buffer + 1;
+              s->img_buffer = puVar10;
             }
-            auStack_438[uVar21 + 1] = uVar15;
-            if (puVar11 < puVar10) {
-              uVar15 = *puVar11;
-              puVar11 = puVar11 + 1;
-              psVar1->img_buffer = puVar11;
+            uVar20 = uVar18 * 4;
+            auStack_438[uVar20] = uVar14;
+            if (puVar10 < puVar9) {
+              uVar14 = *puVar10;
+              puVar10 = puVar10 + 1;
+              s->img_buffer = puVar10;
             }
-            else if (psVar1->read_from_callbacks == 0) {
-              uVar15 = '\0';
+            else if (s->read_from_callbacks == 0) {
+              uVar14 = '\0';
             }
             else {
-              stbi__refill_buffer(psVar1);
-              uVar15 = *psVar1->img_buffer;
-              puVar11 = psVar1->img_buffer + 1;
-              psVar1->img_buffer = puVar11;
+              stbi__refill_buffer(s);
+              puVar9 = s->img_buffer_end;
+              uVar14 = *s->img_buffer;
+              puVar10 = s->img_buffer + 1;
+              s->img_buffer = puVar10;
             }
-            uVar19 = uVar19 + 1;
-            auStack_438[uVar21 + 2] = uVar15;
-            auStack_438[uVar21 + 3] = 0xff;
-          } while (uVar19 < uVar20);
+            auStack_438[uVar20 + 1] = uVar14;
+            if (puVar10 < puVar9) {
+              uVar14 = *puVar10;
+              puVar10 = puVar10 + 1;
+              s->img_buffer = puVar10;
+            }
+            else if (s->read_from_callbacks == 0) {
+              uVar14 = '\0';
+            }
+            else {
+              stbi__refill_buffer(s);
+              uVar14 = *s->img_buffer;
+              puVar10 = s->img_buffer + 1;
+              s->img_buffer = puVar10;
+            }
+            uVar18 = uVar18 + 1;
+            auStack_438[uVar20 + 2] = uVar14;
+            auStack_438[uVar20 + 3] = 0xff;
+          } while (uVar18 < uVar19);
         }
       }
       else if (uStack_145c == 0x74524e53) {
         if (local_1480 != 0) goto LAB_143855547;
-        if (param_1->idata != (uchar *)0x0) {
+        if (z->idata != (uchar *)0x0) {
           stbi__g_failure_reason = "tRNS after IDAT";
           return 0;
         }
         if (local_1488 == 0) {
-          uVar20 = psVar1->img_n;
-          if ((uVar20 & 1) == 0) {
+          uVar19 = s->img_n;
+          if ((uVar19 & 1) == 0) {
             stbi__g_failure_reason = "tRNS with alpha";
             return 0;
           }
-          if (uVar19 != uVar20 * 2) goto LAB_143855523;
-          iVar8 = 0;
-          bVar4 = true;
-          if (param_1->depth == 0x10) {
-            if (0 < (int)uVar20) {
-              psVar16 = local_448;
+          if (uVar18 != uVar19 * 2) goto LAB_143855523;
+          iVar7 = 0;
+          bVar3 = true;
+          if (z->depth == 0x10) {
+            if (0 < (int)uVar19) {
+              psVar15 = local_448;
               do {
-                iVar9 = stbi__get16be(psVar1);
-                iVar8 = iVar8 + 1;
-                *psVar16 = (short)iVar9;
-                psVar16 = psVar16 + 1;
-              } while (iVar8 < psVar1->img_n);
+                iVar8 = stbi__get16be(s);
+                iVar7 = iVar7 + 1;
+                *psVar15 = (short)iVar8;
+                psVar15 = psVar15 + 1;
+              } while (iVar7 < s->img_n);
             }
           }
-          else if (0 < (int)uVar20) {
-            pcVar22 = local_1484;
+          else if (0 < (int)uVar19) {
+            pcVar21 = local_1484;
             do {
-              iVar9 = stbi__get16be(psVar1);
-              iVar8 = iVar8 + 1;
-              *pcVar22 = (char)iVar9 * ""[param_1->depth];
-              pcVar22 = pcVar22 + 1;
-            } while (iVar8 < psVar1->img_n);
-            uVar17 = (ulonglong)local_1478;
+              iVar8 = stbi__get16be(s);
+              iVar7 = iVar7 + 1;
+              *pcVar21 = (char)iVar8 * ""[z->depth];
+              pcVar21 = pcVar21 + 1;
+            } while (iVar7 < s->img_n);
+            uVar16 = (ulonglong)local_1478;
           }
         }
         else {
           if (local_147c == 2) {
-            psVar1->img_n = 4;
+            s->img_n = 4;
             return 1;
           }
-          if (uVar20 == 0) {
+          if (uVar19 == 0) {
             stbi__g_failure_reason = "tRNS before PLTE";
             return 0;
           }
-          if (uVar20 < uVar19) {
+          if (uVar19 < uVar18) {
 LAB_143855523:
             stbi__g_failure_reason = "bad tRNS len";
             return 0;
           }
-          uVar20 = 0;
+          uVar19 = 0;
           local_1488 = 4;
-          if (uVar19 != 0) {
+          if (uVar18 != 0) {
             do {
-              puVar11 = psVar1->img_buffer;
-              if (puVar11 < psVar1->img_buffer_end) {
-                uVar15 = *puVar11;
-                psVar1->img_buffer = puVar11 + 1;
+              puVar10 = s->img_buffer;
+              if (puVar10 < s->img_buffer_end) {
+                uVar14 = *puVar10;
+                s->img_buffer = puVar10 + 1;
               }
-              else if (psVar1->read_from_callbacks == 0) {
-                uVar15 = '\0';
+              else if (s->read_from_callbacks == 0) {
+                uVar14 = '\0';
               }
               else {
-                stbi__refill_buffer(psVar1);
-                uVar15 = *psVar1->img_buffer;
-                psVar1->img_buffer = psVar1->img_buffer + 1;
+                stbi__refill_buffer(s);
+                uVar14 = *s->img_buffer;
+                s->img_buffer = s->img_buffer + 1;
               }
-              iVar8 = uVar20 * 4;
-              uVar20 = uVar20 + 1;
-              auStack_438[iVar8 + 3] = uVar15;
-            } while (uVar20 < uVar19);
+              iVar7 = uVar19 * 4;
+              uVar19 = uVar19 + 1;
+              auStack_438[iVar7 + 3] = uVar14;
+            } while (uVar19 < uVar18);
           }
         }
       }
@@ -9254,7 +9205,7 @@ LAB_143855547:
           stbi__g_failure_reason = invalid_chunk;
           return 0;
         }
-        stbi__skip(psVar1,uVar19);
+        stbi__skip(s,uVar18);
       }
       goto LAB_143854f48;
     }
@@ -9264,147 +9215,146 @@ LAB_143855547:
         return 0;
       }
       local_1480 = 0;
-      if (uVar19 != 0xd) {
+      if (uVar18 != 0xd) {
         stbi__g_failure_reason = "bad IHDR len";
         return 0;
       }
-      iVar8 = stbi__get16be(psVar1);
-      iVar9 = stbi__get16be(psVar1);
-      uVar19 = iVar9 + iVar8 * 0x10000;
-      psVar1->img_x = uVar19;
-      if (0x1000000 < uVar19) {
+      iVar7 = stbi__get16be(s);
+      iVar8 = stbi__get16be(s);
+      uVar18 = iVar8 + iVar7 * 0x10000;
+      s->img_x = uVar18;
+      if (0x1000000 < uVar18) {
 LAB_143854c7a:
         stbi__g_failure_reason = "too large";
         return 0;
       }
-      iVar8 = stbi__get16be(psVar1);
-      iVar9 = stbi__get16be(psVar1);
-      uVar19 = iVar9 + iVar8 * 0x10000;
-      psVar1->img_y = uVar19;
-      if (0x1000000 < uVar19) goto LAB_143854c7a;
-      pbVar23 = psVar1->img_buffer;
-      if (pbVar23 < psVar1->img_buffer_end) {
-        uVar19 = (uint)*pbVar23;
-        psVar1->img_buffer = pbVar23 + 1;
+      iVar7 = stbi__get16be(s);
+      iVar8 = stbi__get16be(s);
+      uVar18 = iVar8 + iVar7 * 0x10000;
+      s->img_y = uVar18;
+      if (0x1000000 < uVar18) goto LAB_143854c7a;
+      pbVar22 = s->img_buffer;
+      if (pbVar22 < s->img_buffer_end) {
+        uVar18 = (uint)*pbVar22;
+        s->img_buffer = pbVar22 + 1;
       }
-      else if (psVar1->read_from_callbacks == 0) {
-        uVar19 = 0;
+      else if (s->read_from_callbacks == 0) {
+        uVar18 = 0;
       }
       else {
-        stbi__refill_buffer(psVar1);
-        uVar19 = (uint)*psVar1->img_buffer;
-        psVar1->img_buffer = psVar1->img_buffer + 1;
+        stbi__refill_buffer(s);
+        uVar18 = (uint)*s->img_buffer;
+        s->img_buffer = s->img_buffer + 1;
       }
-      param_1->depth = uVar19;
-      if ((uVar19 != 1) && ((0x10 < uVar19 || ((0x10114U >> (uVar19 & 0x1f) & 1) == 0)))) {
+      z->depth = uVar18;
+      if ((uVar18 != 1) && ((0x10 < uVar18 || ((0x10114U >> (uVar18 & 0x1f) & 1) == 0)))) {
         stbi__g_failure_reason = "1/2/4/8/16-bit only";
         return 0;
       }
-      pbVar23 = psVar1->img_buffer;
-      if (pbVar23 < psVar1->img_buffer_end) {
-        bVar13 = *pbVar23;
-        pbVar23 = pbVar23 + 1;
-        psVar1->img_buffer = pbVar23;
+      pbVar22 = s->img_buffer;
+      if (pbVar22 < s->img_buffer_end) {
+        bVar12 = *pbVar22;
+        pbVar22 = pbVar22 + 1;
+        s->img_buffer = pbVar22;
       }
-      else if (psVar1->read_from_callbacks == 0) {
-        bVar13 = 0;
+      else if (s->read_from_callbacks == 0) {
+        bVar12 = 0;
       }
       else {
-        stbi__refill_buffer(psVar1);
-        bVar13 = *psVar1->img_buffer;
-        pbVar23 = psVar1->img_buffer + 1;
-        psVar1->img_buffer = pbVar23;
+        stbi__refill_buffer(s);
+        bVar12 = *s->img_buffer;
+        pbVar22 = s->img_buffer + 1;
+        s->img_buffer = pbVar22;
       }
-      local_1468 = (uint)bVar13;
+      local_1468 = (uint)bVar12;
       if (6 < local_1468) {
 LAB_1438554bb:
         stbi__g_failure_reason = "bad ctype";
         return 0;
       }
-      if (bVar13 == 3) {
-        local_1488 = bVar13;
-        if (param_1->depth == 0x10) goto LAB_1438554bb;
+      if (bVar12 == 3) {
+        local_1488 = bVar12;
+        if (z->depth == 0x10) goto LAB_1438554bb;
       }
-      else if ((bVar13 & 1) != 0) goto LAB_1438554bb;
-      if (pbVar23 < psVar1->img_buffer_end) {
+      else if ((bVar12 & 1) != 0) goto LAB_1438554bb;
+      if (pbVar22 < s->img_buffer_end) {
 LAB_143854b75:
-        bVar14 = *pbVar23;
-        pbVar23 = pbVar23 + 1;
-        psVar1->img_buffer = pbVar23;
-        if (bVar14 != 0) {
+        bVar13 = *pbVar22;
+        pbVar22 = pbVar22 + 1;
+        s->img_buffer = pbVar22;
+        if (bVar13 != 0) {
           stbi__g_failure_reason = "bad comp method";
           return 0;
         }
       }
-      else if (psVar1->read_from_callbacks != 0) {
-        stbi__refill_buffer(psVar1);
-        pbVar23 = psVar1->img_buffer;
+      else if (s->read_from_callbacks != 0) {
+        stbi__refill_buffer(s);
+        pbVar22 = s->img_buffer;
         goto LAB_143854b75;
       }
-      if (pbVar23 < psVar1->img_buffer_end) {
+      if (pbVar22 < s->img_buffer_end) {
 LAB_143854ba8:
-        bVar14 = *pbVar23;
-        pbVar23 = pbVar23 + 1;
-        psVar1->img_buffer = pbVar23;
-        if (bVar14 != 0) {
+        bVar13 = *pbVar22;
+        pbVar22 = pbVar22 + 1;
+        s->img_buffer = pbVar22;
+        if (bVar13 != 0) {
           stbi__g_failure_reason = "bad filter method";
           return 0;
         }
       }
-      else if (psVar1->read_from_callbacks != 0) {
-        stbi__refill_buffer(psVar1);
-        pbVar23 = psVar1->img_buffer;
+      else if (s->read_from_callbacks != 0) {
+        stbi__refill_buffer(s);
+        pbVar22 = s->img_buffer;
         goto LAB_143854ba8;
       }
-      if (pbVar23 < psVar1->img_buffer_end) {
-        bVar14 = *pbVar23;
-        psVar1->img_buffer = pbVar23 + 1;
+      if (pbVar22 < s->img_buffer_end) {
+        bVar13 = *pbVar22;
+        s->img_buffer = pbVar22 + 1;
       }
-      else if (psVar1->read_from_callbacks == 0) {
-        bVar14 = 0;
+      else if (s->read_from_callbacks == 0) {
+        bVar13 = 0;
       }
       else {
-        stbi__refill_buffer(psVar1);
-        bVar14 = *psVar1->img_buffer;
-        psVar1->img_buffer = psVar1->img_buffer + 1;
+        stbi__refill_buffer(s);
+        bVar13 = *s->img_buffer;
+        s->img_buffer = s->img_buffer + 1;
       }
-      uVar17 = (ulonglong)bVar14;
-      local_1478 = (uint)bVar14;
+      uVar16 = (ulonglong)bVar13;
+      local_1478 = (uint)bVar13;
       if (1 < local_1478) {
         stbi__g_failure_reason = "bad interlace method";
         return 0;
       }
-      if ((psVar1->img_x == 0) || (uVar19 = psVar1->img_y, uVar19 == 0)) {
+      if ((s->img_x == 0) || (uVar18 = s->img_y, uVar18 == 0)) {
         stbi__g_failure_reason = "0-pixel image";
         return 0;
       }
-      uVar3 = 0x40000000 / (ulonglong)psVar1->img_x;
+      uVar2 = 0x40000000 / (ulonglong)s->img_x;
       if (local_1488 == 0) {
-        uVar20 = (bVar13 >> 2 & 1) + (bVar13 & 2 | 1);
-        psVar1->img_n = uVar20;
-        if ((uint)(uVar3 / uVar20) < uVar19) goto LAB_143854c7a;
+        uVar19 = (bVar12 >> 2 & 1) + (bVar12 & 2 | 1);
+        s->img_n = uVar19;
+        if ((uint)(uVar2 / uVar19) < uVar18) goto LAB_143854c7a;
         if (local_147c == 2) {
           return 1;
         }
       }
       else {
-        psVar1->img_n = 1;
-        if ((uint)(uVar3 >> 2) < uVar19) goto LAB_143854c7a;
+        s->img_n = 1;
+        if ((uint)(uVar2 >> 2) < uVar18) goto LAB_143854c7a;
       }
     }
     else if (uStack_145c == 0x43674249) {
       local_1470 = 1;
-      if ((int)uVar19 < 0) {
-        psVar1->img_buffer = psVar1->img_buffer_end;
+      if ((int)uVar18 < 0) {
+        s->img_buffer = s->img_buffer_end;
       }
-      else if (((psVar1->io).read == (_func___cdecl_int_void_ptr_char_ptr_int *)0x0) ||
-              (iVar8 = *(int *)&psVar1->img_buffer_end - *(int *)&psVar1->img_buffer,
-              (int)uVar19 <= iVar8)) {
-        psVar1->img_buffer = psVar1->img_buffer + (int)uVar19;
+      else if (((s->io).read == (_func___cdecl_int_void_ptr_char_ptr_int *)0x0) ||
+              (iVar7 = *(int *)&s->img_buffer_end - *(int *)&s->img_buffer, (int)uVar18 <= iVar7)) {
+        s->img_buffer = s->img_buffer + (int)uVar18;
       }
       else {
-        psVar1->img_buffer = psVar1->img_buffer_end;
-        (*(psVar1->io).skip)(psVar1->io_user_data,uVar19 - iVar8);
+        s->img_buffer = s->img_buffer_end;
+        (*(s->io).skip)(s->io_user_data,uVar18 - iVar7);
       }
     }
     else {
@@ -9414,232 +9364,230 @@ LAB_143854ba8:
         if (local_147c != 0) {
           return 1;
         }
-        puVar11 = param_1->idata;
-        if (puVar11 == (uchar *)0x0) {
+        puVar10 = z->idata;
+        if (puVar10 == (uchar *)0x0) {
           stbi__g_failure_reason = "no IDAT";
           return 0;
         }
-        uVar19 = ((psVar1->img_x * param_1->depth + 7 >> 3) * psVar1->img_n + 1) * psVar1->img_y;
-        uVar25 = (ulong64)(int)uVar19;
+        uVar18 = ((s->img_x * z->depth + 7 >> 3) * s->img_n + 1) * s->img_y;
+        uVar23 = (ulong64)(int)uVar18;
         if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
-          iVar8 = local_1470;
-          if (uVar25 + stbi_mem.index < (ulonglong)stbi_mem.size) {
+          iVar7 = local_1470;
+          if (uVar23 + stbi_mem.index < (ulonglong)stbi_mem.size) {
             stbi_mem.old_index = stbi_mem.index;
-            puVar10 = stbi_mem.data + stbi_mem.index;
-            stbi_mem.index = uVar25 + stbi_mem.index;
+            puVar9 = stbi_mem.data + stbi_mem.index;
+            stbi_mem.index = uVar23 + stbi_mem.index;
             goto LAB_143854fb8;
           }
 LAB_14385502e:
-          puVar11 = (uchar *)0x0;
+          puVar10 = (uchar *)0x0;
         }
         else {
-          puVar10 = (*alt_stb_malloc)(uVar25);
+          puVar9 = (*alt_stb_malloc)(uVar23);
 LAB_143854fb8:
-          iVar8 = local_1470;
-          if (puVar10 == (uchar *)0x0) goto LAB_14385502e;
-          local_1448.zbuffer_end = puVar11 + (int)local_1474;
-          local_1448.zout_end = (char *)(puVar10 + uVar25);
+          iVar7 = local_1470;
+          if (puVar9 == (uchar *)0x0) goto LAB_14385502e;
+          local_1448.zbuffer_end = puVar10 + (int)local_1474;
+          local_1448.zout_end = (char *)(puVar9 + uVar23);
           local_1448.z_expandable = 1;
-          local_1448.zbuffer = puVar11;
-          local_1448.zout = (char *)puVar10;
-          local_1448.zout_start = (char *)puVar10;
-          iVar9 = stbi__parse_zlib(&local_1448,(uint)(local_1470 == 0));
-          if (iVar9 == 0) {
+          local_1448.zbuffer = puVar10;
+          local_1448.zout = (char *)puVar9;
+          local_1448.zout_start = (char *)puVar9;
+          iVar8 = stbi__parse_zlib(&local_1448,(uint)(local_1470 == 0));
+          if (iVar8 == 0) {
             if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
               (*alt_stb_free)(local_1448.zout_start);
             }
             goto LAB_14385502e;
           }
-          uVar19 = (int)local_1448.zout - (int)local_1448.zout_start;
-          puVar11 = (uchar *)local_1448.zout_start;
+          uVar18 = (int)local_1448.zout - (int)local_1448.zout_start;
+          puVar10 = (uchar *)local_1448.zout_start;
         }
-        p_Var12 = alt_stb_free;
-        param_1->expanded = puVar11;
-        if (puVar11 == (uchar *)0x0) {
+        p_Var11 = alt_stb_free;
+        z->expanded = puVar10;
+        if (puVar10 == (uchar *)0x0) {
           return 0;
         }
-        if (p_Var12 != (_func___cdecl_void_void_ptr *)0x0) {
-          (*p_Var12)(param_1->idata);
+        if (p_Var11 != (_func___cdecl_void_void_ptr *)0x0) {
+          (*p_Var11)(z->idata);
         }
-        param_1->idata = (uchar *)0x0;
-        uVar20 = psVar1->img_n + 1;
-        if ((((local_1464 != uVar20) || (local_1464 == 3)) || (local_1488 != 0)) && (!bVar4)) {
-          uVar20 = psVar1->img_n;
+        z->idata = (uchar *)0x0;
+        uVar19 = s->img_n + 1;
+        if ((((local_1464 != uVar19) || (local_1464 == 3)) || (local_1488 != 0)) && (!bVar3)) {
+          uVar19 = s->img_n;
         }
-        psVar1->img_out_n = uVar20;
-        iVar9 = stbi__create_png_image
-                          (param_1,param_1->expanded,uVar19,uVar20,param_1->depth,local_1468,
-                           (int)uVar17);
-        if (iVar9 == 0) {
+        s->img_out_n = uVar19;
+        iVar8 = stbi__create_png_image(z,z->expanded,uVar18,uVar19,z->depth,local_1468,(int)uVar16);
+        if (iVar8 == 0) {
           return 0;
         }
-        if (bVar4) {
-          uVar19 = param_1->s->img_y * param_1->s->img_x;
-          uVar17 = (ulonglong)uVar19;
-          psVar16 = (short *)param_1->out;
-          if (param_1->depth == 0x10) {
-            if (uVar19 != 0) {
-              if (psVar1->img_out_n == 2) {
+        if (bVar3) {
+          uVar18 = z->s->img_y * z->s->img_x;
+          uVar16 = (ulonglong)uVar18;
+          psVar15 = (short *)z->out;
+          if (z->depth == 0x10) {
+            if (uVar18 != 0) {
+              if (s->img_out_n == 2) {
                 do {
-                  sVar7 = -1;
-                  if (*psVar16 == local_448[0]) {
-                    sVar7 = 0;
+                  sVar6 = -1;
+                  if (*psVar15 == local_448[0]) {
+                    sVar6 = 0;
                   }
-                  psVar16[1] = sVar7;
-                  uVar17 = uVar17 - 1;
-                  psVar16 = psVar16 + 2;
-                } while (uVar17 != 0);
+                  psVar15[1] = sVar6;
+                  uVar16 = uVar16 - 1;
+                  psVar15 = psVar15 + 2;
+                } while (uVar16 != 0);
               }
               else {
                 do {
-                  if (((*psVar16 == local_448[0]) && (psVar16[1] == local_448[1])) &&
-                     (psVar16[2] == local_448[2])) {
-                    psVar16[3] = 0;
+                  if (((*psVar15 == local_448[0]) && (psVar15[1] == local_448[1])) &&
+                     (psVar15[2] == local_448[2])) {
+                    psVar15[3] = 0;
                   }
-                  psVar16 = psVar16 + 4;
-                  uVar17 = uVar17 - 1;
-                } while (uVar17 != 0);
+                  psVar15 = psVar15 + 4;
+                  uVar16 = uVar16 - 1;
+                } while (uVar16 != 0);
               }
             }
           }
-          else if (uVar19 != 0) {
-            if (psVar1->img_out_n == 2) {
+          else if (uVar18 != 0) {
+            if (s->img_out_n == 2) {
               do {
-                cVar5 = -1;
-                if ((char)*psVar16 == local_1484[0]) {
-                  cVar5 = '\0';
+                cVar4 = -1;
+                if ((char)*psVar15 == local_1484[0]) {
+                  cVar4 = '\0';
                 }
-                *(char *)((longlong)psVar16 + 1) = cVar5;
-                uVar17 = uVar17 - 1;
-                psVar16 = psVar16 + 1;
-              } while (uVar17 != 0);
+                *(char *)((longlong)psVar15 + 1) = cVar4;
+                uVar16 = uVar16 - 1;
+                psVar15 = psVar15 + 1;
+              } while (uVar16 != 0);
             }
             else {
               do {
-                if ((((char)*psVar16 == local_1484[0]) &&
-                    (*(char *)((longlong)psVar16 + 1) == local_1484[1])) &&
-                   ((char)psVar16[1] == local_1484[2])) {
-                  *(char *)((longlong)psVar16 + 3) = '\0';
+                if ((((char)*psVar15 == local_1484[0]) &&
+                    (*(char *)((longlong)psVar15 + 1) == local_1484[1])) &&
+                   ((char)psVar15[1] == local_1484[2])) {
+                  *(char *)((longlong)psVar15 + 3) = '\0';
                 }
-                psVar16 = psVar16 + 2;
-                uVar17 = uVar17 - 1;
-              } while (uVar17 != 0);
+                psVar15 = psVar15 + 2;
+                uVar16 = uVar16 - 1;
+              } while (uVar16 != 0);
             }
           }
         }
-        if (((iVar8 != 0) && (stbi__de_iphone_flag != 0)) && (2 < psVar1->img_out_n)) {
-          psVar2 = param_1->s;
-          pbVar23 = param_1->out;
-          uVar19 = psVar2->img_y * psVar2->img_x;
-          if (uVar19 != 0) {
-            if (psVar2->img_out_n == 3) {
-              uVar17 = (ulonglong)uVar19;
+        if (((iVar7 != 0) && (stbi__de_iphone_flag != 0)) && (2 < s->img_out_n)) {
+          psVar1 = z->s;
+          pbVar22 = z->out;
+          uVar18 = psVar1->img_y * psVar1->img_x;
+          if (uVar18 != 0) {
+            if (psVar1->img_out_n == 3) {
+              uVar16 = (ulonglong)uVar18;
               do {
-                bVar13 = *pbVar23;
-                *pbVar23 = pbVar23[2];
-                pbVar23[2] = bVar13;
-                pbVar23 = pbVar23 + 3;
-                uVar17 = uVar17 - 1;
-              } while (uVar17 != 0);
+                bVar12 = *pbVar22;
+                *pbVar22 = pbVar22[2];
+                pbVar22[2] = bVar12;
+                pbVar22 = pbVar22 + 3;
+                uVar16 = uVar16 - 1;
+              } while (uVar16 != 0);
             }
             else if (stbi__unpremultiply_on_load == 0) {
-              uVar17 = (ulonglong)uVar19;
+              uVar16 = (ulonglong)uVar18;
               do {
-                bVar13 = *pbVar23;
-                *pbVar23 = pbVar23[2];
-                pbVar23[2] = bVar13;
-                pbVar23 = pbVar23 + 4;
-                uVar17 = uVar17 - 1;
-              } while (uVar17 != 0);
+                bVar12 = *pbVar22;
+                *pbVar22 = pbVar22[2];
+                pbVar22[2] = bVar12;
+                pbVar22 = pbVar22 + 4;
+                uVar16 = uVar16 - 1;
+              } while (uVar16 != 0);
             }
             else {
-              uVar17 = (ulonglong)uVar19;
+              uVar16 = (ulonglong)uVar18;
               do {
-                bVar13 = pbVar23[3];
-                bVar14 = *pbVar23;
-                bVar6 = pbVar23[2];
-                if (bVar13 != 0) {
-                  uVar19 = (uint)(bVar13 >> 1);
-                  pbVar23[1] = (byte)(((uint)pbVar23[1] * 0xff + uVar19) / (uint)bVar13);
-                  bVar14 = (byte)(((uint)bVar14 * 0xff + uVar19) / (uint)bVar13);
-                  bVar6 = (byte)(((uint)bVar6 * 0xff + uVar19) / (uint)bVar13);
+                bVar12 = pbVar22[3];
+                bVar13 = *pbVar22;
+                bVar5 = pbVar22[2];
+                if (bVar12 != 0) {
+                  uVar18 = (uint)(bVar12 >> 1);
+                  pbVar22[1] = (byte)(((uint)pbVar22[1] * 0xff + uVar18) / (uint)bVar12);
+                  bVar13 = (byte)(((uint)bVar13 * 0xff + uVar18) / (uint)bVar12);
+                  bVar5 = (byte)(((uint)bVar5 * 0xff + uVar18) / (uint)bVar12);
                 }
-                *pbVar23 = bVar6;
-                pbVar23[2] = bVar14;
-                pbVar23 = pbVar23 + 4;
-                uVar17 = uVar17 - 1;
-              } while (uVar17 != 0);
+                *pbVar22 = bVar5;
+                pbVar22[2] = bVar13;
+                pbVar22 = pbVar22 + 4;
+                uVar16 = uVar16 - 1;
+              } while (uVar16 != 0);
             }
           }
         }
-        p_Var12 = alt_stb_free;
+        p_Var11 = alt_stb_free;
         if (local_1488 == 0) {
-          if (bVar4) {
-            psVar1->img_n = psVar1->img_n + 1;
+          if (bVar3) {
+            s->img_n = s->img_n + 1;
           }
 LAB_14385544a:
-          if (p_Var12 != (_func___cdecl_void_void_ptr *)0x0) {
-            (*p_Var12)(param_1->expanded);
+          if (p_Var11 != (_func___cdecl_void_void_ptr *)0x0) {
+            (*p_Var11)(z->expanded);
           }
-          param_1->expanded = (uchar *)0x0;
+          z->expanded = (uchar *)0x0;
           return 1;
         }
-        psVar1->img_n = (uint)local_1488;
-        psVar1->img_out_n = (uint)local_1488;
-        uVar19 = (uint)local_1488;
+        s->img_n = (uint)local_1488;
+        s->img_out_n = (uint)local_1488;
+        uVar18 = (uint)local_1488;
         if (2 < (int)local_1464) {
-          psVar1->img_out_n = local_1464;
-          uVar19 = local_1464;
+          s->img_out_n = local_1464;
+          uVar18 = local_1464;
         }
-        pbVar23 = param_1->out;
-        uVar20 = param_1->s->img_y * param_1->s->img_x;
-        if (((-1 < (int)uVar20) && (-1 < (int)uVar19)) &&
-           ((uVar19 == 0 || ((int)uVar20 <= (int)(0x7fffffff / (longlong)(int)uVar19))))) {
+        pbVar22 = z->out;
+        uVar19 = z->s->img_y * z->s->img_x;
+        if (((-1 < (int)uVar19) && (-1 < (int)uVar18)) &&
+           ((uVar18 == 0 || ((int)uVar19 <= (int)(0x7fffffff / (longlong)(int)uVar18))))) {
           if (alt_stb_malloc == (_func___cdecl_void_ptr_ulong64 *)0x0) {
-            uVar17 = (longlong)(int)(uVar19 * uVar20) + stbi_mem.index;
-            if (stbi_mem.size <= uVar17) goto LAB_14385542f;
-            puVar11 = stbi_mem.data + stbi_mem.index;
+            uVar16 = (longlong)(int)(uVar18 * uVar19) + stbi_mem.index;
+            if (stbi_mem.size <= uVar16) goto LAB_14385542f;
+            puVar10 = stbi_mem.data + stbi_mem.index;
             stbi_mem.old_index = stbi_mem.index;
-            stbi_mem.index = uVar17;
+            stbi_mem.index = uVar16;
           }
           else {
-            puVar11 = (*alt_stb_malloc)((longlong)(int)(uVar19 * uVar20));
+            puVar10 = (*alt_stb_malloc)((longlong)(int)(uVar18 * uVar19));
           }
-          if (puVar11 != (uchar *)0x0) {
-            if (uVar20 != 0) {
-              uVar17 = (ulonglong)uVar20;
-              puVar10 = puVar11 + 2;
-              if (uVar19 == 3) {
+          if (puVar10 != (uchar *)0x0) {
+            if (uVar19 != 0) {
+              uVar16 = (ulonglong)uVar19;
+              puVar9 = puVar10 + 2;
+              if (uVar18 == 3) {
                 do {
-                  uVar18 = (ulonglong)*pbVar23;
-                  pbVar23 = pbVar23 + 1;
-                  uVar15 = auStack_438[uVar18 * 4 + 2];
-                  puVar10[-2] = auStack_438[uVar18 * 4];
-                  puVar10[-1] = auStack_438[uVar18 * 4 + 1];
-                  *puVar10 = uVar15;
-                  uVar17 = uVar17 - 1;
-                  puVar10 = puVar10 + 3;
-                } while (uVar17 != 0);
+                  uVar17 = (ulonglong)*pbVar22;
+                  pbVar22 = pbVar22 + 1;
+                  uVar14 = auStack_438[uVar17 * 4 + 2];
+                  puVar9[-2] = auStack_438[uVar17 * 4];
+                  puVar9[-1] = auStack_438[uVar17 * 4 + 1];
+                  *puVar9 = uVar14;
+                  uVar16 = uVar16 - 1;
+                  puVar9 = puVar9 + 3;
+                } while (uVar16 != 0);
               }
               else {
                 do {
-                  uVar18 = (ulonglong)*pbVar23;
-                  pbVar23 = pbVar23 + 1;
-                  uVar15 = auStack_438[uVar18 * 4 + 3];
-                  puVar10[-2] = auStack_438[uVar18 * 4];
-                  puVar10[-1] = auStack_438[uVar18 * 4 + 1];
-                  *puVar10 = auStack_438[uVar18 * 4 + 2];
-                  puVar10[1] = uVar15;
-                  uVar17 = uVar17 - 1;
-                  puVar10 = puVar10 + 4;
-                } while (uVar17 != 0);
+                  uVar17 = (ulonglong)*pbVar22;
+                  pbVar22 = pbVar22 + 1;
+                  uVar14 = auStack_438[uVar17 * 4 + 3];
+                  puVar9[-2] = auStack_438[uVar17 * 4];
+                  puVar9[-1] = auStack_438[uVar17 * 4 + 1];
+                  *puVar9 = auStack_438[uVar17 * 4 + 2];
+                  puVar9[1] = uVar14;
+                  uVar16 = uVar16 - 1;
+                  puVar9 = puVar9 + 4;
+                } while (uVar16 != 0);
               }
             }
             if (alt_stb_free != (_func___cdecl_void_void_ptr *)0x0) {
-              (*alt_stb_free)(param_1->out);
+              (*alt_stb_free)(z->out);
             }
-            p_Var12 = alt_stb_free;
-            param_1->out = puVar11;
+            p_Var11 = alt_stb_free;
+            z->out = puVar10;
             goto LAB_14385544a;
           }
         }
@@ -9648,61 +9596,60 @@ LAB_14385542f:
         return 0;
       }
       if (local_1480 != 0) goto LAB_143855547;
-      if ((local_1488 != 0) && (uVar20 == 0)) {
+      if ((local_1488 != 0) && (uVar19 == 0)) {
         stbi__g_failure_reason = "no PLTE";
         return 0;
       }
       if (local_147c == 2) {
-        psVar1->img_n = (uint)local_1488;
+        s->img_n = (uint)local_1488;
         return 1;
       }
-      uVar17 = (ulonglong)local_1474;
-      uVar20 = uVar19 + local_1474;
-      if ((int)uVar20 < (int)local_1474) {
+      uVar16 = (ulonglong)local_1474;
+      uVar19 = uVar18 + local_1474;
+      if ((int)uVar19 < (int)local_1474) {
         return 0;
       }
-      uVar24 = uVar25;
-      if ((uint)uVar25 < uVar20) {
-        if (((uint)uVar25 == 0) && (uVar24 = 0x1000, 0x1000 < uVar19)) {
-          uVar24 = (ulonglong)uVar19;
+      size = uVar23;
+      if ((uint)uVar23 < uVar19) {
+        if (((uint)uVar23 == 0) && (size = 0x1000, 0x1000 < uVar18)) {
+          size = (ulonglong)uVar18;
         }
-        uVar21 = (uint)uVar24;
-        while (uVar21 < uVar20) {
-          uVar21 = (int)uVar24 * 2;
-          uVar24 = (ulong64)uVar21;
+        uVar20 = (uint)size;
+        while (uVar20 < uVar19) {
+          uVar20 = (int)size * 2;
+          size = (ulong64)uVar20;
         }
-        puVar11 = stb_realloc_sized(param_1->idata,uVar25,uVar24);
-        if (puVar11 == (uchar *)0x0) goto LAB_14385542f;
-        param_1->idata = puVar11;
+        puVar10 = stb_realloc_sized(z->idata,uVar23,size);
+        if (puVar10 == (uchar *)0x0) goto LAB_14385542f;
+        z->idata = puVar10;
       }
-      puVar11 = param_1->idata + uVar17;
-      if (((psVar1->io).read == (_func___cdecl_int_void_ptr_char_ptr_int *)0x0) ||
-         (iVar8 = *(int *)&psVar1->img_buffer_end - *(int *)&psVar1->img_buffer,
-         (int)uVar19 <= iVar8)) {
-        _Size = (size_t)(int)uVar19;
-        if (psVar1->img_buffer_end < psVar1->img_buffer + _Size) goto LAB_143854958;
-        memcpy(puVar11,psVar1->img_buffer,_Size);
-        psVar1->img_buffer = psVar1->img_buffer + _Size;
+      puVar10 = z->idata + uVar16;
+      if (((s->io).read == (_func___cdecl_int_void_ptr_char_ptr_int *)0x0) ||
+         (iVar7 = *(int *)&s->img_buffer_end - *(int *)&s->img_buffer, (int)uVar18 <= iVar7)) {
+        _Size = (size_t)(int)uVar18;
+        if (s->img_buffer_end < s->img_buffer + _Size) goto LAB_143854958;
+        memcpy(puVar10,s->img_buffer,_Size);
+        s->img_buffer = s->img_buffer + _Size;
       }
       else {
-        memcpy(puVar11,psVar1->img_buffer,(longlong)iVar8);
-        iVar9 = (*(psVar1->io).read)(psVar1->io_user_data,(char *)(puVar11 + iVar8),uVar19 - iVar8);
-        psVar1->img_buffer = psVar1->img_buffer_end;
-        if (iVar9 != uVar19 - iVar8) {
+        memcpy(puVar10,s->img_buffer,(longlong)iVar7);
+        iVar8 = (*(s->io).read)(s->io_user_data,(char *)(puVar10 + iVar7),uVar18 - iVar7);
+        s->img_buffer = s->img_buffer_end;
+        if (iVar8 != uVar18 - iVar7) {
 LAB_143854958:
           stbi__g_failure_reason = "outofdata";
           return 0;
         }
       }
-      uVar17 = (ulonglong)local_1478;
-      uVar18 = (ulonglong)local_146c;
-      uVar25 = uVar24;
-      param_1 = local_1458;
-      local_1474 = uVar20;
+      uVar16 = (ulonglong)local_1478;
+      uVar17 = (ulonglong)local_146c;
+      uVar23 = size;
+      z = local_1458;
+      local_1474 = uVar19;
     }
 LAB_143854f48:
-    stbi__get16be(psVar1);
-    stbi__get16be(psVar1);
+    stbi__get16be(s);
+    stbi__get16be(s);
   } while( true );
 }
 
@@ -9716,7 +9663,7 @@ LAB_143854f48:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl stbi_info(char *param_1,int *param_2,int *param_3,int *param_4)
+int __cdecl stbi_info(char *filename,int *x,int *y,int *comp)
 
 {
   stbi__context *psVar1;
@@ -9732,7 +9679,7 @@ int __cdecl stbi_info(char *param_1,int *param_2,int *param_3,int *param_4)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_188;
-  eVar2 = fopen_s(&local_168,param_1,"rb");
+  eVar2 = fopen_s(&local_168,filename,"rb");
   _File = local_168;
   if (eVar2 != 0) {
     _File = (FILE *)0x0;
@@ -9763,7 +9710,7 @@ int __cdecl stbi_info(char *param_1,int *param_2,int *param_3,int *param_4)
     }
     local_138.img_buffer = local_138.buffer_start;
     local_138.img_buffer_original_end = local_138.img_buffer_end;
-    iVar4 = stbi__jpeg_info(&local_138,param_2,param_3,param_4);
+    iVar4 = stbi__jpeg_info(&local_138,x,y,comp);
     if (iVar4 == 0) {
       local_160.s = &local_138;
       iVar4 = stbi__parse_png_file(&local_160,2,0);
@@ -9775,14 +9722,14 @@ int __cdecl stbi_info(char *param_1,int *param_2,int *param_3,int *param_4)
         iVar3 = 0;
       }
       else {
-        if (param_2 != (int *)0x0) {
-          *param_2 = (local_160.s)->img_x;
+        if (x != (int *)0x0) {
+          *x = (local_160.s)->img_x;
         }
-        if (param_3 != (int *)0x0) {
-          *param_3 = (local_160.s)->img_y;
+        if (y != (int *)0x0) {
+          *y = (local_160.s)->img_y;
         }
-        if (param_4 != (int *)0x0) {
-          *param_4 = (local_160.s)->img_n;
+        if (comp != (int *)0x0) {
+          *comp = (local_160.s)->img_n;
         }
       }
     }
@@ -9802,7 +9749,7 @@ int __cdecl stbi_info(char *param_1,int *param_2,int *param_3,int *param_4)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl stbi_info_from_file(_iobuf *param_1,int *param_2,int *param_3,int *param_4)
+int __cdecl stbi_info_from_file(_iobuf *f,int *x,int *y,int *comp)
 
 {
   stbi__context *psVar1;
@@ -9815,7 +9762,7 @@ int __cdecl stbi_info_from_file(_iobuf *param_1,int *param_2,int *param_3,int *p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_178;
-  _Offset = ftell((FILE *)param_1);
+  _Offset = ftell((FILE *)f);
   iVar3 = 1;
   local_128.buflen = 0x80;
   local_128.img_buffer_original = local_128.buffer_start;
@@ -9823,8 +9770,8 @@ int __cdecl stbi_info_from_file(_iobuf *param_1,int *param_2,int *param_3,int *p
   local_128.io.read = stbi__stdio_callbacks.read;
   local_128.io.skip = stbi__stdio_callbacks.skip;
   local_128.io.eof = stbi__stdio_callbacks.eof;
-  local_128.io_user_data = param_1;
-  iVar2 = (*stbi__stdio_callbacks.read)(param_1,(char *)local_128.buffer_start,0x80);
+  local_128.io_user_data = f;
+  iVar2 = (*stbi__stdio_callbacks.read)(f,(char *)local_128.buffer_start,0x80);
   if (iVar2 == 0) {
     local_128.img_buffer_end = local_128.buffer_start + 1;
     local_128.buffer_start[0] = '\0';
@@ -9835,7 +9782,7 @@ int __cdecl stbi_info_from_file(_iobuf *param_1,int *param_2,int *param_3,int *p
   }
   local_128.img_buffer = local_128.buffer_start;
   local_128.img_buffer_original_end = local_128.img_buffer_end;
-  iVar2 = stbi__jpeg_info(&local_128,param_2,param_3,param_4);
+  iVar2 = stbi__jpeg_info(&local_128,x,y,comp);
   if (iVar2 == 0) {
     local_158.s = &local_128;
     iVar2 = stbi__parse_png_file(&local_158,2,0);
@@ -9847,18 +9794,18 @@ int __cdecl stbi_info_from_file(_iobuf *param_1,int *param_2,int *param_3,int *p
       stbi__g_failure_reason = "unknown image type";
     }
     else {
-      if (param_2 != (int *)0x0) {
-        *param_2 = (local_158.s)->img_x;
+      if (x != (int *)0x0) {
+        *x = (local_158.s)->img_x;
       }
-      if (param_3 != (int *)0x0) {
-        *param_3 = (local_158.s)->img_y;
+      if (y != (int *)0x0) {
+        *y = (local_158.s)->img_y;
       }
-      if (param_4 != (int *)0x0) {
-        *param_4 = (local_158.s)->img_n;
+      if (comp != (int *)0x0) {
+        *comp = (local_158.s)->img_n;
       }
     }
   }
-  fseek((FILE *)param_1,_Offset,0);
+  fseek((FILE *)f,_Offset,0);
   return iVar3;
 }
 
@@ -9872,7 +9819,7 @@ int __cdecl stbi_info_from_file(_iobuf *param_1,int *param_2,int *param_3,int *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl stbi_is_16_bit(char *param_1)
+int __cdecl stbi_is_16_bit(char *filename)
 
 {
   stbi__context *psVar1;
@@ -9888,7 +9835,7 @@ int __cdecl stbi_is_16_bit(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
-  eVar2 = fopen_s(&local_128,param_1,"rb");
+  eVar2 = fopen_s(&local_128,filename,"rb");
   iVar3 = 0;
   _File = local_128;
   if (eVar2 != 0) {
@@ -9944,7 +9891,7 @@ int __cdecl stbi_is_16_bit(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl stbi_is_16_bit_from_file(_iobuf *param_1)
+int __cdecl stbi_is_16_bit_from_file(_iobuf *f)
 
 {
   stbi__context *psVar1;
@@ -9957,15 +9904,15 @@ int __cdecl stbi_is_16_bit_from_file(_iobuf *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
-  _Offset = ftell((FILE *)param_1);
+  _Offset = ftell((FILE *)f);
   local_f8.img_buffer_original = local_f8.buffer_start;
   local_f8.buflen = 0x80;
   local_f8.read_from_callbacks = 1;
   local_f8.io.read = stbi__stdio_callbacks.read;
   local_f8.io.skip = stbi__stdio_callbacks.skip;
   local_f8.io.eof = stbi__stdio_callbacks.eof;
-  local_f8.io_user_data = param_1;
-  iVar2 = (*stbi__stdio_callbacks.read)(param_1,(char *)local_f8.buffer_start,0x80);
+  local_f8.io_user_data = f;
+  iVar2 = (*stbi__stdio_callbacks.read)(f,(char *)local_f8.buffer_start,0x80);
   iVar3 = 0;
   if (iVar2 == 0) {
     local_f8.read_from_callbacks = 0;
@@ -9987,7 +9934,7 @@ int __cdecl stbi_is_16_bit_from_file(_iobuf *param_1)
   else {
     iVar3 = 1;
   }
-  fseek((FILE *)param_1,_Offset,0);
+  fseek((FILE *)f,_Offset,0);
   return iVar3;
 }
 
@@ -9998,7 +9945,7 @@ int __cdecl stbi_is_16_bit_from_file(_iobuf *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl stbi_info_from_memory(uchar *param_1,int param_2,int *param_3,int *param_4,int *param_5)
+int __cdecl stbi_info_from_memory(uchar *buffer,int len,int *x,int *y,int *comp)
 
 {
   int iVar1;
@@ -10010,11 +9957,11 @@ int __cdecl stbi_info_from_memory(uchar *param_1,int param_2,int *param_3,int *p
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   local_f8.io.read = (_func___cdecl_int_void_ptr_char_ptr_int *)0x0;
   local_f8.read_from_callbacks = 0;
-  local_f8.img_buffer_end = param_1 + param_2;
-  local_f8.img_buffer = param_1;
-  local_f8.img_buffer_original = param_1;
+  local_f8.img_buffer_end = buffer + len;
+  local_f8.img_buffer = buffer;
+  local_f8.img_buffer_original = buffer;
   local_f8.img_buffer_original_end = local_f8.img_buffer_end;
-  iVar1 = stbi__jpeg_info(&local_f8,param_3,param_4,param_5);
+  iVar1 = stbi__jpeg_info(&local_f8,x,y,comp);
   if (iVar1 == 0) {
     local_128.s = &local_f8;
     iVar1 = stbi__parse_png_file(&local_128,2,0);
@@ -10024,14 +9971,14 @@ int __cdecl stbi_info_from_memory(uchar *param_1,int param_2,int *param_3,int *p
       stbi__g_failure_reason = "unknown image type";
       return 0;
     }
-    if (param_3 != (int *)0x0) {
-      *param_3 = (local_128.s)->img_x;
+    if (x != (int *)0x0) {
+      *x = (local_128.s)->img_x;
     }
-    if (param_4 != (int *)0x0) {
-      *param_4 = (local_128.s)->img_y;
+    if (y != (int *)0x0) {
+      *y = (local_128.s)->img_y;
     }
-    if (param_5 != (int *)0x0) {
-      *param_5 = (local_128.s)->img_n;
+    if (comp != (int *)0x0) {
+      *comp = (local_128.s)->img_n;
     }
   }
   return 1;
@@ -10044,9 +9991,7 @@ int __cdecl stbi_info_from_memory(uchar *param_1,int param_2,int *param_3,int *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl
-stbi_info_from_callbacks
-          (stbi_io_callbacks *param_1,void *param_2,int *param_3,int *param_4,int *param_5)
+int __cdecl stbi_info_from_callbacks(stbi_io_callbacks *c,void *user,int *x,int *y,int *comp)
 
 {
   int iVar1;
@@ -10056,14 +10001,14 @@ stbi_info_from_callbacks
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_158;
-  local_108.io.read = param_1->read;
-  local_108.io.skip = param_1->skip;
-  local_108.io.eof = param_1->eof;
+  local_108.io.read = c->read;
+  local_108.io.skip = c->skip;
+  local_108.io.eof = c->eof;
   local_108.img_buffer_original = local_108.buffer_start;
   local_108.buflen = 0x80;
   local_108.read_from_callbacks = 1;
-  local_108.io_user_data = param_2;
-  iVar1 = (*local_108.io.read)(param_2,(char *)local_108.buffer_start,0x80);
+  local_108.io_user_data = user;
+  iVar1 = (*local_108.io.read)(user,(char *)local_108.buffer_start,0x80);
   if (iVar1 == 0) {
     local_108.img_buffer_end = local_108.buffer_start + 1;
     local_108.buffer_start[0] = '\0';
@@ -10074,7 +10019,7 @@ stbi_info_from_callbacks
   }
   local_108.img_buffer = local_108.buffer_start;
   local_108.img_buffer_original_end = local_108.img_buffer_end;
-  iVar1 = stbi__jpeg_info(&local_108,param_3,param_4,param_5);
+  iVar1 = stbi__jpeg_info(&local_108,x,y,comp);
   if (iVar1 == 0) {
     local_138.s = &local_108;
     iVar1 = stbi__parse_png_file(&local_138,2,0);
@@ -10084,14 +10029,14 @@ stbi_info_from_callbacks
       stbi__g_failure_reason = "unknown image type";
       return 0;
     }
-    if (param_3 != (int *)0x0) {
-      *param_3 = (local_138.s)->img_x;
+    if (x != (int *)0x0) {
+      *x = (local_138.s)->img_x;
     }
-    if (param_4 != (int *)0x0) {
-      *param_4 = (local_138.s)->img_y;
+    if (y != (int *)0x0) {
+      *y = (local_138.s)->img_y;
     }
-    if (param_5 != (int *)0x0) {
-      *param_5 = (local_138.s)->img_n;
+    if (comp != (int *)0x0) {
+      *comp = (local_138.s)->img_n;
     }
   }
   return 1;
@@ -10103,7 +10048,7 @@ stbi_info_from_callbacks
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl stbi_is_16_bit_from_memory(uchar *param_1,int param_2)
+int __cdecl stbi_is_16_bit_from_memory(uchar *buffer,int len)
 
 {
   int iVar1;
@@ -10115,10 +10060,10 @@ int __cdecl stbi_is_16_bit_from_memory(uchar *param_1,int param_2)
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   local_f8.io.read = (_func___cdecl_int_void_ptr_char_ptr_int *)0x0;
   local_f8.read_from_callbacks = 0;
-  local_f8.img_buffer_end = param_1 + param_2;
+  local_f8.img_buffer_end = buffer + len;
   local_128.s = &local_f8;
-  local_f8.img_buffer = param_1;
-  local_f8.img_buffer_original = param_1;
+  local_f8.img_buffer = buffer;
+  local_f8.img_buffer_original = buffer;
   local_f8.img_buffer_original_end = local_f8.img_buffer_end;
   iVar1 = stbi__parse_png_file(&local_128,2,0);
   if (iVar1 == 0) {
@@ -10140,7 +10085,7 @@ int __cdecl stbi_is_16_bit_from_memory(uchar *param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl stbi_is_16_bit_from_callbacks(stbi_io_callbacks *param_1,void *param_2)
+int __cdecl stbi_is_16_bit_from_callbacks(stbi_io_callbacks *c,void *user)
 
 {
   int iVar1;
@@ -10150,14 +10095,14 @@ int __cdecl stbi_is_16_bit_from_callbacks(stbi_io_callbacks *param_1,void *param
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
-  local_f8.io.read = param_1->read;
-  local_f8.io.skip = param_1->skip;
-  local_f8.io.eof = param_1->eof;
+  local_f8.io.read = c->read;
+  local_f8.io.skip = c->skip;
+  local_f8.io.eof = c->eof;
   local_f8.img_buffer_original = local_f8.buffer_start;
   local_f8.buflen = 0x80;
   local_f8.read_from_callbacks = 1;
-  local_f8.io_user_data = param_2;
-  iVar1 = (*local_f8.io.read)(param_2,(char *)local_f8.buffer_start,0x80);
+  local_f8.io_user_data = user;
+  iVar1 = (*local_f8.io.read)(user,(char *)local_f8.buffer_start,0x80);
   if (iVar1 == 0) {
     local_f8.img_buffer_end = local_f8.buffer_start + 1;
     local_f8.buffer_start[0] = '\0';

@@ -21,7 +21,7 @@ void __cdecl _dynamic_initializer_for__s_streamKeyBehaviors__(void)
 
 // 141786B00  StreamKey_SetBehavior  (stream/stream_key_behavior.cpp:13)
 
-void __cdecl StreamKey_SetBehavior(StreamKeyBehaviorIndex param_1,StreamKeyBehavior *param_2)
+void __cdecl StreamKey_SetBehavior(StreamKeyBehaviorIndex index,StreamKeyBehavior *behavior)
 
 {
   _func___cdecl_void_StreamKey_ptr *p_Var1;
@@ -36,7 +36,7 @@ void __cdecl StreamKey_SetBehavior(StreamKeyBehaviorIndex param_1,StreamKeyBehav
   undefined3 uVar10;
   uint uVar11;
   
-  if (SKBI_CLUTTER_BITMASK < param_1) {
+  if (SKBI_CLUTTER_BITMASK < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0xe,
                        ASSERT_TYPE_ASSERT,
@@ -45,25 +45,25 @@ void __cdecl StreamKey_SetBehavior(StreamKeyBehaviorIndex param_1,StreamKeyBehav
                        "index doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                       );
   }
-  p_Var1 = param_2->loadedBackend;
-  p_Var2 = param_2->unloadedFrontend;
-  p_Var3 = param_2->unloadedBackend;
-  p_Var4 = param_2->dbPreRelease;
-  p_Var5 = param_2->ptrFixupNewBackend;
-  p_Var6 = param_2->ptrFixupRelocateBackend;
-  p_Var7 = param_2->unmapOldAddressBackend;
-  s_streamKeyBehaviors[param_1].loadedFrontend = param_2->loadedFrontend;
-  s_streamKeyBehaviors[param_1].loadedBackend = p_Var1;
-  s_streamKeyBehaviors[param_1].unloadedFrontend = p_Var2;
-  s_streamKeyBehaviors[param_1].unloadedBackend = p_Var3;
-  bVar9 = param_2->forceFixedRegion;
-  uVar10 = *(undefined3 *)&param_2->field_0x41;
-  uVar11 = param_2->alignment;
-  s_streamKeyBehaviors[param_1].dbPreRelease = p_Var4;
-  s_streamKeyBehaviors[param_1].ptrFixupNewBackend = p_Var5;
-  s_streamKeyBehaviors[param_1].ptrFixupRelocateBackend = p_Var6;
-  s_streamKeyBehaviors[param_1].unmapOldAddressBackend = p_Var7;
-  pSVar8 = s_streamKeyBehaviors + param_1;
+  p_Var1 = behavior->loadedBackend;
+  p_Var2 = behavior->unloadedFrontend;
+  p_Var3 = behavior->unloadedBackend;
+  p_Var4 = behavior->dbPreRelease;
+  p_Var5 = behavior->ptrFixupNewBackend;
+  p_Var6 = behavior->ptrFixupRelocateBackend;
+  p_Var7 = behavior->unmapOldAddressBackend;
+  s_streamKeyBehaviors[index].loadedFrontend = behavior->loadedFrontend;
+  s_streamKeyBehaviors[index].loadedBackend = p_Var1;
+  s_streamKeyBehaviors[index].unloadedFrontend = p_Var2;
+  s_streamKeyBehaviors[index].unloadedBackend = p_Var3;
+  bVar9 = behavior->forceFixedRegion;
+  uVar10 = *(undefined3 *)&behavior->field_0x41;
+  uVar11 = behavior->alignment;
+  s_streamKeyBehaviors[index].dbPreRelease = p_Var4;
+  s_streamKeyBehaviors[index].ptrFixupNewBackend = p_Var5;
+  s_streamKeyBehaviors[index].ptrFixupRelocateBackend = p_Var6;
+  s_streamKeyBehaviors[index].unmapOldAddressBackend = p_Var7;
+  pSVar8 = s_streamKeyBehaviors + index;
   pSVar8->forceFixedRegion = bVar9;
   *(undefined3 *)&pSVar8->field_0x41 = uVar10;
   pSVar8->alignment = uVar11;
@@ -73,16 +73,16 @@ void __cdecl StreamKey_SetBehavior(StreamKeyBehaviorIndex param_1,StreamKeyBehav
 
 // 141786FB0  StreamKey_UserLoadedFrontend  (stream/stream_key_behavior.cpp:20)
 
-void __cdecl StreamKey_UserLoadedFrontend(StreamKey *param_1)
+void __cdecl StreamKey_UserLoadedFrontend(StreamKey *streamKey)
 
 {
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if (param_1->behaviorIndex != SKBI_NONE) {
-    if (SKBI_CLUTTER_BITMASK < param_1->behaviorIndex) {
+  if (streamKey->behaviorIndex != SKBI_NONE) {
+    if (SKBI_CLUTTER_BITMASK < streamKey->behaviorIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",
                          0x19,ASSERT_TYPE_ASSERT,
@@ -91,11 +91,11 @@ void __cdecl StreamKey_UserLoadedFrontend(StreamKey *param_1)
                          "streamKey->behaviorIndex doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_streamKeyBehaviors[param_1->behaviorIndex].loadedFrontend !=
+    if (s_streamKeyBehaviors[streamKey->behaviorIndex].loadedFrontend !=
         (_func___cdecl_void_StreamKey_ptr *)0x0) {
                     /* WARNING: Jumptable at 0x00014178705a did not pass sanity check. */
                     /* WARNING: Treating indirect jump as call */
-      (*s_streamKeyBehaviors[param_1->behaviorIndex].loadedFrontend)(param_1);
+      (*s_streamKeyBehaviors[streamKey->behaviorIndex].loadedFrontend)(streamKey);
       return;
     }
   }
@@ -107,17 +107,17 @@ void __cdecl StreamKey_UserLoadedFrontend(StreamKey *param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl StreamKey_UserLoadedBackend(StreamKey *param_1)
+void __cdecl StreamKey_UserLoadedBackend(StreamKey *streamKey)
 
 {
   bool bVar1;
   
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if ((param_1->flags & 2) == 0) {
+  if ((streamKey->flags & 2) == 0) {
     bVar1 = Sys_InCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -127,8 +127,8 @@ void __cdecl StreamKey_UserLoadedBackend(StreamKey *param_1)
                          ,"%s");
     }
   }
-  if (param_1->behaviorIndex != SKBI_NONE) {
-    if (SKBI_CLUTTER_BITMASK < param_1->behaviorIndex) {
+  if (streamKey->behaviorIndex != SKBI_NONE) {
+    if (SKBI_CLUTTER_BITMASK < streamKey->behaviorIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",
                          0x2a,ASSERT_TYPE_ASSERT,
@@ -137,9 +137,9 @@ void __cdecl StreamKey_UserLoadedBackend(StreamKey *param_1)
                          "streamKey->behaviorIndex doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_streamKeyBehaviors[param_1->behaviorIndex].loadedBackend !=
+    if (s_streamKeyBehaviors[streamKey->behaviorIndex].loadedBackend !=
         (_func___cdecl_void_StreamKey_ptr *)0x0) {
-      (*s_streamKeyBehaviors[param_1->behaviorIndex].loadedBackend)(param_1);
+      (*s_streamKeyBehaviors[streamKey->behaviorIndex].loadedBackend)(streamKey);
     }
   }
   return;
@@ -148,21 +148,21 @@ void __cdecl StreamKey_UserLoadedBackend(StreamKey *param_1)
 
 // 141787470  StreamKey_UserUnloadedFrontend  (stream/stream_key_behavior.cpp:53)
 
-void __cdecl StreamKey_UserUnloadedFrontend(StreamKey *param_1)
+void __cdecl StreamKey_UserUnloadedFrontend(StreamKey *streamKey)
 
 {
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if ((param_1->flags & 2) != 0) {
+  if ((streamKey->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
   }
-  if (param_1->behaviorIndex != SKBI_NONE) {
-    if (SKBI_CLUTTER_BITMASK < param_1->behaviorIndex) {
+  if (streamKey->behaviorIndex != SKBI_NONE) {
+    if (SKBI_CLUTTER_BITMASK < streamKey->behaviorIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",
                          0x3b,ASSERT_TYPE_ASSERT,
@@ -171,9 +171,9 @@ void __cdecl StreamKey_UserUnloadedFrontend(StreamKey *param_1)
                          "streamKey->behaviorIndex doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_streamKeyBehaviors[param_1->behaviorIndex].unloadedFrontend !=
+    if (s_streamKeyBehaviors[streamKey->behaviorIndex].unloadedFrontend !=
         (_func___cdecl_void_StreamKey_ptr *)0x0) {
-      (*s_streamKeyBehaviors[param_1->behaviorIndex].unloadedFrontend)(param_1);
+      (*s_streamKeyBehaviors[streamKey->behaviorIndex].unloadedFrontend)(streamKey);
     }
   }
   return;
@@ -184,17 +184,17 @@ void __cdecl StreamKey_UserUnloadedFrontend(StreamKey *param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl StreamKey_UserUnloadedBackend(StreamKey *param_1)
+void __cdecl StreamKey_UserUnloadedBackend(StreamKey *streamKey)
 
 {
   bool bVar1;
   
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if ((param_1->flags & 2) != 0) {
+  if ((streamKey->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
@@ -210,8 +210,8 @@ void __cdecl StreamKey_UserUnloadedBackend(StreamKey *param_1)
                          ,"%s");
     }
   }
-  if (param_1->behaviorIndex != SKBI_NONE) {
-    if (SKBI_CLUTTER_BITMASK < param_1->behaviorIndex) {
+  if (streamKey->behaviorIndex != SKBI_NONE) {
+    if (SKBI_CLUTTER_BITMASK < streamKey->behaviorIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",
                          0x4d,ASSERT_TYPE_ASSERT,
@@ -220,9 +220,9 @@ void __cdecl StreamKey_UserUnloadedBackend(StreamKey *param_1)
                          "streamKey->behaviorIndex doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_streamKeyBehaviors[param_1->behaviorIndex].unloadedBackend !=
+    if (s_streamKeyBehaviors[streamKey->behaviorIndex].unloadedBackend !=
         (_func___cdecl_void_StreamKey_ptr *)0x0) {
-      (*s_streamKeyBehaviors[param_1->behaviorIndex].unloadedBackend)(param_1);
+      (*s_streamKeyBehaviors[streamKey->behaviorIndex].unloadedBackend)(streamKey);
     }
   }
   return;
@@ -231,16 +231,16 @@ void __cdecl StreamKey_UserUnloadedBackend(StreamKey *param_1)
 
 // 141786CF0  StreamKey_UserDBPreRelease  (stream/stream_key_behavior.cpp:88)
 
-void __cdecl StreamKey_UserDBPreRelease(StreamKey *param_1)
+void __cdecl StreamKey_UserDBPreRelease(StreamKey *streamKey)
 
 {
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if (param_1->behaviorIndex != SKBI_NONE) {
-    if (SKBI_CLUTTER_BITMASK < param_1->behaviorIndex) {
+  if (streamKey->behaviorIndex != SKBI_NONE) {
+    if (SKBI_CLUTTER_BITMASK < streamKey->behaviorIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",
                          0x5d,ASSERT_TYPE_ASSERT,
@@ -249,12 +249,12 @@ void __cdecl StreamKey_UserDBPreRelease(StreamKey *param_1)
                          "streamKey->behaviorIndex doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_streamKeyBehaviors[param_1->behaviorIndex].dbPreRelease !=
+    if (s_streamKeyBehaviors[streamKey->behaviorIndex].dbPreRelease !=
         (_func___cdecl_void_StreamKey_ptr *)0x0) {
-      (*s_streamKeyBehaviors[param_1->behaviorIndex].dbPreRelease)(param_1);
+      (*s_streamKeyBehaviors[streamKey->behaviorIndex].dbPreRelease)(streamKey);
     }
-    param_1->behaviorIndex = SKBI_NONE;
-    (param_1->field3_0x30).behaviorUserPtr = (void *)0x0;
+    streamKey->behaviorIndex = SKBI_NONE;
+    (streamKey->field3_0x30).behaviorUserPtr = (void *)0x0;
   }
   return;
 }
@@ -262,21 +262,21 @@ void __cdecl StreamKey_UserDBPreRelease(StreamKey *param_1)
 
 // 141787090  StreamKey_UserPtrFixupNewBackend  (stream/stream_key_behavior.cpp:108)
 
-void __cdecl StreamKey_UserPtrFixupNewBackend(StreamKey *param_1)
+void __cdecl StreamKey_UserPtrFixupNewBackend(StreamKey *streamKey)
 
 {
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x6d,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if ((param_1->flags & 2) != 0) {
+  if ((streamKey->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x6e,
                        ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
   }
-  if (param_1->behaviorIndex != SKBI_NONE) {
-    if (SKBI_CLUTTER_BITMASK < param_1->behaviorIndex) {
+  if (streamKey->behaviorIndex != SKBI_NONE) {
+    if (SKBI_CLUTTER_BITMASK < streamKey->behaviorIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",
                          0x72,ASSERT_TYPE_ASSERT,
@@ -285,9 +285,9 @@ void __cdecl StreamKey_UserPtrFixupNewBackend(StreamKey *param_1)
                          "streamKey->behaviorIndex doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_streamKeyBehaviors[param_1->behaviorIndex].ptrFixupNewBackend !=
+    if (s_streamKeyBehaviors[streamKey->behaviorIndex].ptrFixupNewBackend !=
         (_func___cdecl_void_StreamKey_ptr *)0x0) {
-      (*s_streamKeyBehaviors[param_1->behaviorIndex].ptrFixupNewBackend)(param_1);
+      (*s_streamKeyBehaviors[streamKey->behaviorIndex].ptrFixupNewBackend)(streamKey);
     }
   }
   return;
@@ -296,21 +296,21 @@ void __cdecl StreamKey_UserPtrFixupNewBackend(StreamKey *param_1)
 
 // 1417871C0  StreamKey_UserPtrFixupRelocateBackend  (stream/stream_key_behavior.cpp:125)
 
-void __cdecl StreamKey_UserPtrFixupRelocateBackend(StreamKey *param_1)
+void __cdecl StreamKey_UserPtrFixupRelocateBackend(StreamKey *streamKey)
 
 {
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if ((param_1->flags & 2) != 0) {
+  if ((streamKey->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
   }
-  if (param_1->behaviorIndex != SKBI_NONE) {
-    if (SKBI_CLUTTER_BITMASK < param_1->behaviorIndex) {
+  if (streamKey->behaviorIndex != SKBI_NONE) {
+    if (SKBI_CLUTTER_BITMASK < streamKey->behaviorIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",
                          0x83,ASSERT_TYPE_ASSERT,
@@ -319,9 +319,9 @@ void __cdecl StreamKey_UserPtrFixupRelocateBackend(StreamKey *param_1)
                          "streamKey->behaviorIndex doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_streamKeyBehaviors[param_1->behaviorIndex].ptrFixupRelocateBackend !=
+    if (s_streamKeyBehaviors[streamKey->behaviorIndex].ptrFixupRelocateBackend !=
         (_func___cdecl_void_StreamKey_ptr *)0x0) {
-      (*s_streamKeyBehaviors[param_1->behaviorIndex].ptrFixupRelocateBackend)(param_1);
+      (*s_streamKeyBehaviors[streamKey->behaviorIndex].ptrFixupRelocateBackend)(streamKey);
     }
   }
   return;
@@ -330,21 +330,21 @@ void __cdecl StreamKey_UserPtrFixupRelocateBackend(StreamKey *param_1)
 
 // 1417875A0  StreamKey_UserUnmapOldAddressBackend  (stream/stream_key_behavior.cpp:142)
 
-void __cdecl StreamKey_UserUnmapOldAddressBackend(StreamKey *param_1)
+void __cdecl StreamKey_UserUnmapOldAddressBackend(StreamKey *streamKey)
 
 {
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if ((param_1->flags & 2) != 0) {
+  if ((streamKey->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0x90,
                        ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
   }
-  if (param_1->behaviorIndex != SKBI_NONE) {
-    if (SKBI_CLUTTER_BITMASK < param_1->behaviorIndex) {
+  if (streamKey->behaviorIndex != SKBI_NONE) {
+    if (SKBI_CLUTTER_BITMASK < streamKey->behaviorIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",
                          0x93,ASSERT_TYPE_ASSERT,
@@ -353,9 +353,9 @@ void __cdecl StreamKey_UserUnmapOldAddressBackend(StreamKey *param_1)
                          "streamKey->behaviorIndex doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_streamKeyBehaviors[param_1->behaviorIndex].unmapOldAddressBackend !=
+    if (s_streamKeyBehaviors[streamKey->behaviorIndex].unmapOldAddressBackend !=
         (_func___cdecl_void_StreamKey_ptr *)0x0) {
-      (*s_streamKeyBehaviors[param_1->behaviorIndex].unmapOldAddressBackend)(param_1);
+      (*s_streamKeyBehaviors[streamKey->behaviorIndex].unmapOldAddressBackend)(streamKey);
     }
   }
   return;
@@ -364,13 +364,13 @@ void __cdecl StreamKey_UserUnmapOldAddressBackend(StreamKey *param_1)
 
 // 141786DE0  StreamKey_UserForceFixedRegion  (stream/stream_key_behavior.cpp:158)
 
-bool __cdecl StreamKey_UserForceFixedRegion(StreamKey *param_1)
+bool __cdecl StreamKey_UserForceFixedRegion(StreamKey *streamKey)
 
 {
-  if (param_1->behaviorIndex == SKBI_NONE) {
+  if (streamKey->behaviorIndex == SKBI_NONE) {
     return false;
   }
-  if (SKBI_CLUTTER_BITMASK < param_1->behaviorIndex) {
+  if (SKBI_CLUTTER_BITMASK < streamKey->behaviorIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,
@@ -379,21 +379,21 @@ bool __cdecl StreamKey_UserForceFixedRegion(StreamKey *param_1)
                        "streamKey->behaviorIndex doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                       );
   }
-  return s_streamKeyBehaviors[param_1->behaviorIndex].forceFixedRegion;
+  return s_streamKeyBehaviors[streamKey->behaviorIndex].forceFixedRegion;
 }
 
 
 // 141786BB0  StreamKey_UserAlignment  (stream/stream_key_behavior.cpp:175)
 
-uint __cdecl StreamKey_UserAlignment(StreamKey *param_1)
+uint __cdecl StreamKey_UserAlignment(StreamKey *streamKey)
 
 {
   uint uVar1;
   
-  if (param_1->behaviorIndex == SKBI_NONE) {
+  if (streamKey->behaviorIndex == SKBI_NONE) {
     return 0x10;
   }
-  if (SKBI_CLUTTER_BITMASK < param_1->behaviorIndex) {
+  if (SKBI_CLUTTER_BITMASK < streamKey->behaviorIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,
@@ -402,19 +402,19 @@ uint __cdecl StreamKey_UserAlignment(StreamKey *param_1)
                        "streamKey->behaviorIndex doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_streamKeyBehaviors[param_1->behaviorIndex].alignment < 0x10) {
+  if (s_streamKeyBehaviors[streamKey->behaviorIndex].alignment < 0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"(behavior.alignment >= DEFAULT_STREAM_KEY_ALIGNMENT)",
                        "%s");
   }
-  uVar1 = s_streamKeyBehaviors[param_1->behaviorIndex].alignment;
+  uVar1 = s_streamKeyBehaviors[streamKey->behaviorIndex].alignment;
   if ((uVar1 & uVar1 - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( behavior.alignment ))","%s");
   }
-  return s_streamKeyBehaviors[param_1->behaviorIndex].alignment;
+  return s_streamKeyBehaviors[streamKey->behaviorIndex].alignment;
 }
 
 
@@ -422,19 +422,19 @@ uint __cdecl StreamKey_UserAlignment(StreamKey *param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Load_StreamKeyResident(StreamKey *param_1)
+void __cdecl Load_StreamKeyResident(StreamKey *streamKey)
 
 {
   bool bVar1;
   
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if ((param_1->flags & 2) != 0) {
-    if (param_1->behaviorIndex != SKBI_NONE) {
-      if (SKBI_CLUTTER_BITMASK < param_1->behaviorIndex) {
+  if ((streamKey->flags & 2) != 0) {
+    if (streamKey->behaviorIndex != SKBI_NONE) {
+      if (SKBI_CLUTTER_BITMASK < streamKey->behaviorIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",
                            0x19,ASSERT_TYPE_ASSERT,
@@ -443,12 +443,12 @@ void __cdecl Load_StreamKeyResident(StreamKey *param_1)
                            "streamKey->behaviorIndex doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                           );
       }
-      if (s_streamKeyBehaviors[param_1->behaviorIndex].loadedFrontend !=
+      if (s_streamKeyBehaviors[streamKey->behaviorIndex].loadedFrontend !=
           (_func___cdecl_void_StreamKey_ptr *)0x0) {
-        (*s_streamKeyBehaviors[param_1->behaviorIndex].loadedFrontend)(param_1);
+        (*s_streamKeyBehaviors[streamKey->behaviorIndex].loadedFrontend)(streamKey);
       }
     }
-    if (((param_1->flags & 2) == 0) &&
+    if (((streamKey->flags & 2) == 0) &&
        (bVar1 = Sys_InCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE), !bVar1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",
@@ -456,8 +456,8 @@ void __cdecl Load_StreamKeyResident(StreamKey *param_1)
                          "(streamKey->Resident() || Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))"
                          ,"%s");
     }
-    if (param_1->behaviorIndex != SKBI_NONE) {
-      if (SKBI_CLUTTER_BITMASK < param_1->behaviorIndex) {
+    if (streamKey->behaviorIndex != SKBI_NONE) {
+      if (SKBI_CLUTTER_BITMASK < streamKey->behaviorIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_key_behavior.cpp",
                            0x2a,ASSERT_TYPE_ASSERT,
@@ -466,9 +466,9 @@ void __cdecl Load_StreamKeyResident(StreamKey *param_1)
                            "streamKey->behaviorIndex doesn\'t index ARRAY_COUNT( s_streamKeyBehaviors )\n\t%i not in [0, %i)"
                           );
       }
-      if (s_streamKeyBehaviors[param_1->behaviorIndex].loadedBackend !=
+      if (s_streamKeyBehaviors[streamKey->behaviorIndex].loadedBackend !=
           (_func___cdecl_void_StreamKey_ptr *)0x0) {
-        (*s_streamKeyBehaviors[param_1->behaviorIndex].loadedBackend)(param_1);
+        (*s_streamKeyBehaviors[streamKey->behaviorIndex].loadedBackend)(streamKey);
       }
     }
   }

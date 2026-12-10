@@ -23,7 +23,7 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_Live_RequestClientDrop(int param_1,LiveClientDropType param_2,char *param_3)
+void __cdecl CL_Live_RequestClientDrop(int clientNum,LiveClientDropType dropType,char *reason)
 
 {
   int iVar1;
@@ -31,7 +31,7 @@ void __cdecl CL_Live_RequestClientDrop(int param_1,LiveClientDropType param_2,ch
   bool bVar3;
   SvClient *pSVar4;
   SvClient *pSVar5;
-  PartyData *pPVar6;
+  PartyData *party;
   
   bVar3 = Lobby_AreWeHost();
   pdVar2 = DVARBOOL_systemlink;
@@ -56,14 +56,14 @@ void __cdecl CL_Live_RequestClientDrop(int param_1,LiveClientDropType param_2,ch
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_live_mp.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(Com_IsGameLocalServerRunning())","%s");
   }
-  if (param_2 < SV_LIVE_DROP_COUNT) {
+  if (dropType < SV_LIVE_DROP_COUNT) {
     if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                          ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
     }
-    pSVar4 = SvClient::GetCommonClient(param_1);
-    pSVar5 = SvClient::GetCommonClient(param_1);
+    pSVar4 = SvClient::GetCommonClient(clientNum);
+    pSVar5 = SvClient::GetCommonClient(clientNum);
     if ((pSVar5->state == CS_FREE) &&
        (iVar1._0_2_ = pSVar4[0x30e].lastUsercmd.scriptedMeleeTarget,
        iVar1._2_2_ = pSVar4[0x30e].lastUsercmd.airburstMarkDistance, iVar1 == 0)) {
@@ -71,8 +71,8 @@ void __cdecl CL_Live_RequestClientDrop(int param_1,LiveClientDropType param_2,ch
                        "Client %i is already CS_FREE and the server doesn\'t know about them. Removing them immediately from the lobby\n"
                       );
       pdVar2 = DVARBOOL_systemlink;
-      bVar3 = param_2 != SV_LIVE_DROP_INACTIVE;
-      param_2 = SV_LIVE_DROP_NONE;
+      bVar3 = dropType != SV_LIVE_DROP_INACTIVE;
+      dropType = SV_LIVE_DROP_NONE;
       if (DVARBOOL_systemlink == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -81,17 +81,17 @@ void __cdecl CL_Live_RequestClientDrop(int param_1,LiveClientDropType param_2,ch
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_systemlink);
       if (((pdVar2->current).enabled == false) || (g_partyData.areWeHost == 0)) {
-        pPVar6 = Lobby_GetPartyData();
+        party = Lobby_GetPartyData();
       }
       else {
-        pPVar6 = &g_partyData;
+        party = &g_partyData;
       }
       PartyHost_RemovePlayerAsync
-                (pPVar6,param_1,(uint)bVar3,param_3,NET_CLOSE_SOFT,(PartyRequestHandle *)0x0);
-      param_3 = (char *)0x0;
+                (party,clientNum,(uint)bVar3,reason,NET_CLOSE_SOFT,(PartyRequestHandle *)0x0);
+      reason = (char *)0x0;
     }
-    pSVar4[0x356].lastUsercmd.rollSensitivity = (float)param_2;
-    *(char **)pSVar4[0x356].lastUsercmd.sightedClientsMask.data = param_3;
+    pSVar4[0x356].lastUsercmd.rollSensitivity = (float)dropType;
+    *(char **)pSVar4[0x356].lastUsercmd.sightedClientsMask.data = reason;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -124,16 +124,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl SV_Live_ClearDropFlagClient(SvClientMP *param_1)
+void __cdecl SV_Live_ClearDropFlagClient(SvClientMP *cl)
 
 {
-  if (param_1 == (SvClientMP *)0x0) {
+  if (cl == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_live_mp.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  param_1->liveDropRequest = SV_LIVE_DROP_NONE;
-  param_1->liveDropRequestReason = (char *)0x0;
+  cl->liveDropRequest = SV_LIVE_DROP_NONE;
+  cl->liveDropRequestReason = (char *)0x0;
   return;
 }
 
@@ -147,15 +147,15 @@ void __cdecl SV_Live_ClearDropFlagClient(SvClientMP *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-LiveClientDropType __cdecl SV_Live_GetClientDropRequest(SvClientMP *param_1)
+LiveClientDropType __cdecl SV_Live_GetClientDropRequest(SvClientMP *cl)
 
 {
-  if (param_1 == (SvClientMP *)0x0) {
+  if (cl == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_live_mp.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  return param_1->liveDropRequest;
+  return cl->liveDropRequest;
 }
 
 
@@ -185,7 +185,8 @@ LiveClientDropType __cdecl SV_Live_GetClientDropRequest(SvClientMP *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-SV_Live_SetPlayerInfo_Internal(int param_1,BG_SynchronizedPlayerInfo *param_2,bool param_3)
+SV_Live_SetPlayerInfo_Internal
+          (int clientNum,BG_SynchronizedPlayerInfo *playerInfo,bool allowBroadcast)
 
 {
   BG_SynchronizedPlayerInfo *this;
@@ -202,14 +203,14 @@ SV_Live_SetPlayerInfo_Internal(int param_1,BG_SynchronizedPlayerInfo *param_2,bo
   undefined3 uVar11;
   SvGameGlobals *pSVar12;
   bool bVar13;
-  bool bVar14;
+  bool b;
   undefined1 auStackY_1b8 [32];
   msg_t local_178;
   uchar local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if ((int)SvClient::ms_clientCount <= param_1) {
+  if ((int)SvClient::ms_clientCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_live_mp.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"(clientNum < SvClient::GetClientCount( ))","%s");
@@ -219,49 +220,49 @@ SV_Live_SetPlayerInfo_Internal(int param_1,BG_SynchronizedPlayerInfo *param_2,bo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3df,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  if (SvClient::ms_clientCount <= (uint)param_1) {
+  if (SvClient::ms_clientCount <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3e1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( ms_clientCount )",
                        "clientNum doesn\'t index ms_clientCount\n\t%i not in [0, %i)");
   }
-  this = SvClientMP::ms_playerInfos[(uint)param_1];
-  bVar13 = BG_SynchronizedPlayerInfo::Equals(this,param_2);
+  this = SvClientMP::ms_playerInfos[(uint)clientNum];
+  bVar13 = BG_SynchronizedPlayerInfo::Equals(this,playerInfo);
   if (!bVar13) {
-    bVar14 = XUID::IsValid(&param_2->xuid);
-    uVar1 = *(undefined8 *)((param_2->xnaddr).addrBuff + 8);
-    uVar2 = *(undefined8 *)((param_2->xnaddr).addrBuff + 0x10);
-    uVar3 = *(undefined8 *)((param_2->xnaddr).addrBuff + 0x18);
-    *(undefined8 *)(this->xnaddr).addrBuff = *(undefined8 *)(param_2->xnaddr).addrBuff;
+    b = XUID::IsValid(&playerInfo->xuid);
+    uVar1 = *(undefined8 *)((playerInfo->xnaddr).addrBuff + 8);
+    uVar2 = *(undefined8 *)((playerInfo->xnaddr).addrBuff + 0x10);
+    uVar3 = *(undefined8 *)((playerInfo->xnaddr).addrBuff + 0x18);
+    *(undefined8 *)(this->xnaddr).addrBuff = *(undefined8 *)(playerInfo->xnaddr).addrBuff;
     *(undefined8 *)((this->xnaddr).addrBuff + 8) = uVar1;
     *(undefined8 *)((this->xnaddr).addrBuff + 0x10) = uVar2;
     *(undefined8 *)((this->xnaddr).addrBuff + 0x18) = uVar3;
-    uVar1 = *(undefined8 *)((param_2->xnaddr).addrBuff + 0x28);
-    uVar2 = *(undefined8 *)((param_2->xnaddr).addrBuff + 0x30);
-    uVar3 = *(undefined8 *)((param_2->xnaddr).addrBuff + 0x38);
+    uVar1 = *(undefined8 *)((playerInfo->xnaddr).addrBuff + 0x28);
+    uVar2 = *(undefined8 *)((playerInfo->xnaddr).addrBuff + 0x30);
+    uVar3 = *(undefined8 *)((playerInfo->xnaddr).addrBuff + 0x38);
     *(undefined8 *)((this->xnaddr).addrBuff + 0x20) =
-         *(undefined8 *)((param_2->xnaddr).addrBuff + 0x20);
+         *(undefined8 *)((playerInfo->xnaddr).addrBuff + 0x20);
     *(undefined8 *)((this->xnaddr).addrBuff + 0x28) = uVar1;
     *(undefined8 *)((this->xnaddr).addrBuff + 0x30) = uVar2;
     *(undefined8 *)((this->xnaddr).addrBuff + 0x38) = uVar3;
-    uVar1 = *(undefined8 *)((param_2->xnaddr).addrBuff + 0x48);
-    uVar2 = *(undefined8 *)((param_2->xnaddr).addrBuff + 0x50);
-    uVar3 = *(undefined8 *)((param_2->partyId).ab + 4);
+    uVar1 = *(undefined8 *)((playerInfo->xnaddr).addrBuff + 0x48);
+    uVar2 = *(undefined8 *)((playerInfo->xnaddr).addrBuff + 0x50);
+    uVar3 = *(undefined8 *)((playerInfo->partyId).ab + 4);
     *(undefined8 *)((this->xnaddr).addrBuff + 0x40) =
-         *(undefined8 *)((param_2->xnaddr).addrBuff + 0x40);
+         *(undefined8 *)((playerInfo->xnaddr).addrBuff + 0x40);
     *(undefined8 *)((this->xnaddr).addrBuff + 0x48) = uVar1;
     *(undefined8 *)((this->xnaddr).addrBuff + 0x50) = uVar2;
     *(undefined8 *)((this->partyId).ab + 4) = uVar3;
-    uVar4 = param_2->platformId;
-    iVar5 = param_2->natType;
-    iVar6 = param_2->localNetId;
-    CVar7 = param_2->clientPlatform;
-    bVar13 = param_2->isGuestAccount;
-    bVar8 = param_2->isHeadless;
-    bVar9 = param_2->shouldPauseGame;
-    bVar10 = param_2->pauseStatusChanged;
-    uVar11 = *(undefined3 *)&param_2->field_0x7d;
-    (this->xuid).m_id = (param_2->xuid).m_id;
+    uVar4 = playerInfo->platformId;
+    iVar5 = playerInfo->natType;
+    iVar6 = playerInfo->localNetId;
+    CVar7 = playerInfo->clientPlatform;
+    bVar13 = playerInfo->isGuestAccount;
+    bVar8 = playerInfo->isHeadless;
+    bVar9 = playerInfo->shouldPauseGame;
+    bVar10 = playerInfo->pauseStatusChanged;
+    uVar11 = *(undefined3 *)&playerInfo->field_0x7d;
+    (this->xuid).m_id = (playerInfo->xuid).m_id;
     this->platformId = uVar4;
     this->natType = iVar5;
     this->localNetId = iVar6;
@@ -284,12 +285,12 @@ SV_Live_SetPlayerInfo_Internal(int param_1,BG_SynchronizedPlayerInfo *param_2,bo
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game_globals.h",99,
                          ASSERT_TYPE_ASSERT,"( ms_svGameGlobals )","%s");
     }
-    if ((param_3) && ((bVar13 = SV_Loaded(), bVar13 || (pSVar12->restarting != 0)))) {
+    if ((allowBroadcast) && ((bVar13 = SV_Loaded(), bVar13 || (pSVar12->restarting != 0)))) {
       MSG_Init(&local_178,local_138,0x100);
       MSG_WriteByte(&local_178,0x56);
-      MSG_WriteByte(&local_178,(longlong)param_1);
-      MSG_WriteBool(&local_178,bVar14);
-      if (bVar14) {
+      MSG_WriteByte(&local_178,(longlong)clientNum);
+      MSG_WriteBool(&local_178,b);
+      if (b) {
         BG_SynchronizedPlayerInfo::Serialize(this,&local_178);
       }
       if (local_178.overflowed != 0) {
@@ -308,10 +309,10 @@ SV_Live_SetPlayerInfo_Internal(int param_1,BG_SynchronizedPlayerInfo *param_2,bo
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_Live_SetPlayerInfo(int param_1,BG_SynchronizedPlayerInfo *param_2)
+void __cdecl SV_Live_SetPlayerInfo(int clientNum,BG_SynchronizedPlayerInfo *playerInfo)
 
 {
-  SV_Live_SetPlayerInfo_Internal(param_1,param_2,true);
+  SV_Live_SetPlayerInfo_Internal(clientNum,playerInfo,true);
   return;
 }
 
@@ -320,10 +321,10 @@ void __cdecl SV_Live_SetPlayerInfo(int param_1,BG_SynchronizedPlayerInfo *param_
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_Live_SetPlayerInfo_NoBroadcast(int param_1,BG_SynchronizedPlayerInfo *param_2)
+void __cdecl SV_Live_SetPlayerInfo_NoBroadcast(int clientNum,BG_SynchronizedPlayerInfo *playerInfo)
 
 {
-  SV_Live_SetPlayerInfo_Internal(param_1,param_2,false);
+  SV_Live_SetPlayerInfo_Internal(clientNum,playerInfo,false);
   return;
 }
 
@@ -334,7 +335,7 @@ void __cdecl SV_Live_SetPlayerInfo_NoBroadcast(int param_1,BG_SynchronizedPlayer
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_Live_ClearPlayerInfo_Interal(int param_1,bool param_2)
+void __cdecl SV_Live_ClearPlayerInfo_Interal(int clientNum,bool allowBroadcast)
 
 {
   undefined1 auStack_c8 [32];
@@ -347,7 +348,7 @@ void __cdecl SV_Live_ClearPlayerInfo_Interal(int param_1,bool param_2)
   bdSecurityID::bdSecurityID(&local_98.partyId);
   XUID::XUID(&local_98.xuid);
   BG_SynchronizedPlayerInfo_Reset(&local_98);
-  SV_Live_SetPlayerInfo_Internal(param_1,&local_98,param_2);
+  SV_Live_SetPlayerInfo_Internal(clientNum,&local_98,allowBroadcast);
   bdSecurityID::~bdSecurityID(&local_98.partyId);
   return;
 }
@@ -355,20 +356,20 @@ void __cdecl SV_Live_ClearPlayerInfo_Interal(int param_1,bool param_2)
 
 // 141690E80  SV_Live_ClearPlayerInfo  (server_mp/sv_live_mp.cpp:130)
 
-void __cdecl SV_Live_ClearPlayerInfo(int param_1)
+void __cdecl SV_Live_ClearPlayerInfo(int clientNum)
 
 {
-  SV_Live_ClearPlayerInfo_Interal(param_1,true);
+  SV_Live_ClearPlayerInfo_Interal(clientNum,true);
   return;
 }
 
 
 // 141690F50  SV_Live_ClearPlayerInfo_NoBroadcast  (server_mp/sv_live_mp.cpp:136)
 
-void __cdecl SV_Live_ClearPlayerInfo_NoBroadcast(int param_1)
+void __cdecl SV_Live_ClearPlayerInfo_NoBroadcast(int clientNum)
 
 {
-  SV_Live_ClearPlayerInfo_Interal(param_1,false);
+  SV_Live_ClearPlayerInfo_Interal(clientNum,false);
   return;
 }
 
@@ -386,7 +387,7 @@ void __cdecl SV_Live_ClearPlayerInfo_NoBroadcast(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SV_Live_AddConnectingClient(int param_1)
+void __cdecl SV_Live_AddConnectingClient(int clientNum)
 
 {
   bool bVar1;
@@ -394,10 +395,10 @@ void __cdecl SV_Live_AddConnectingClient(int param_1)
   int iVar3;
   PartyData *pPVar4;
   PartyData *pPVar5;
-  XUID XVar6;
+  XUID xuid;
   NetConnection *this;
   undefined7 extraout_var;
-  bdSecurityID *pbVar7;
+  bdSecurityID *pbVar6;
   undefined1 auStackY_e8 [32];
   undefined1 local_a0 [8];
   BG_SynchronizedPlayerInfo local_98;
@@ -406,7 +407,7 @@ void __cdecl SV_Live_AddConnectingClient(int param_1)
   local_18 = __security_cookie ^ (ulonglong)auStackY_e8;
   bdSecurityID::bdSecurityID(&local_98.partyId);
   XUID::XUID(&local_98.xuid);
-  if (SvClient::ms_clientCount <= (uint)param_1) {
+  if (SvClient::ms_clientCount <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_live_mp.cpp",0x92,
                        ASSERT_TYPE_ASSERT,
@@ -444,7 +445,7 @@ void __cdecl SV_Live_AddConnectingClient(int param_1)
                          "( Live_GetCurrentParty() == SV_MainMP_GetServerLobby() )","%s");
     }
     pPVar4 = SV_MainMP_GetServerLobby();
-    bVar1 = Party_IsMemberRegistered(pPVar4,param_1);
+    bVar1 = Party_IsMemberRegistered(pPVar4,clientNum);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_live_mp.cpp",0x9c,
@@ -453,7 +454,7 @@ void __cdecl SV_Live_AddConnectingClient(int param_1)
                          "%s");
     }
     pPVar4 = Lobby_GetPartyData();
-    iVar3 = Party_IsMemberIndexDataAvailable(pPVar4,param_1);
+    iVar3 = Party_IsMemberIndexDataAvailable(pPVar4,clientNum);
     if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_live_mp.cpp",0x9e,
@@ -469,11 +470,11 @@ void __cdecl SV_Live_AddConnectingClient(int param_1)
                          ASSERT_TYPE_ASSERT,"( Session_IsValid( serverLobby->session ) )","%s");
     }
     BG_SynchronizedPlayerInfo_Reset((BG_SynchronizedPlayerInfo *)(local_a0 + 8));
-    XVar6 = Party_GetXuid((PartyData *)local_a0,(int)pPVar4);
-    XUID::operator=(&local_98.xuid,(XUID *)XVar6.m_id);
-    local_98.platformId = Party_GetPlatformId(pPVar4,param_1);
-    local_98.clientPlatform = Party_GetMemberPlatform(pPVar4,param_1);
-    iVar3 = Party_GetClientXNAddr(pPVar4,param_1,(XNADDR *)(local_a0 + 8));
+    xuid = Party_GetXuid((PartyData *)local_a0,(int)pPVar4);
+    XUID::operator=(&local_98.xuid,(XUID *)xuid.m_id);
+    local_98.platformId = Party_GetPlatformId(pPVar4,clientNum);
+    local_98.clientPlatform = Party_GetMemberPlatform(pPVar4,clientNum);
+    iVar3 = Party_GetClientXNAddr(pPVar4,clientNum,(XNADDR *)(local_a0 + 8));
     if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_live_mp.cpp",0xb0,
@@ -481,7 +482,7 @@ void __cdecl SV_Live_AddConnectingClient(int param_1)
                          "(Party_GetClientXNAddr( serverLobby, clientNum, &serverPlayerInfo.xnaddr ))"
                          ,"%s");
     }
-    local_98.natType = Party_GetMemberNatType(pPVar4,param_1);
+    local_98.natType = Party_GetMemberNatType(pPVar4,clientNum);
     if (2 < local_98.natType - 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_live_mp.cpp",0xb2,
@@ -489,16 +490,16 @@ void __cdecl SV_Live_AddConnectingClient(int param_1)
                          "( ( serverPlayerInfo.natType > 0 && serverPlayerInfo.natType <= XONLINE_NAT_STRICT ) )"
                          ,"%s\n\t( serverPlayerInfo.natType ) = %i");
     }
-    this = Party_GetMemberConnection(pPVar4,param_1);
+    this = Party_GetMemberConnection(pPVar4,clientNum);
     nVar2 = NetConnection::GetNetId(this);
     local_98.localNetId = (int)CONCAT71(extraout_var,nVar2);
-    pbVar7 = SV_ClientMP_GetPrivatePartyId(param_1);
-    local_98.partyId.ab = *&pbVar7->ab;
-    iVar3 = Party_IsMemberGuestAccount(pPVar4,param_1);
+    pbVar6 = SV_ClientMP_GetPrivatePartyId(clientNum);
+    local_98.partyId.ab = *&pbVar6->ab;
+    iVar3 = Party_IsMemberGuestAccount(pPVar4,clientNum);
     local_98.isGuestAccount = iVar3 != 0;
     pPVar4 = Lobby_GetPartyData();
-    local_98.isHeadless = Party_IsMemberHeadless(pPVar4,param_1);
-    SV_Live_SetPlayerInfo_Internal(param_1,(BG_SynchronizedPlayerInfo *)(local_a0 + 8),true);
+    local_98.isHeadless = Party_IsMemberHeadless(pPVar4,clientNum);
+    SV_Live_SetPlayerInfo_Internal(clientNum,(BG_SynchronizedPlayerInfo *)(local_a0 + 8),true);
   }
   bdSecurityID::~bdSecurityID(&local_98.partyId);
   return;
@@ -531,14 +532,14 @@ void __cdecl SV_Live_AddConnectingClient(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SV_Live_RemoveClient(int param_1,char *param_2,int param_3,NetCloseStyle param_4)
+void __cdecl SV_Live_RemoveClient(int clientNum,char *reason,int tellThem,NetCloseStyle closeStyle)
 
 {
   bool bVar1;
   SvClient *pSVar2;
-  netadr_t *pnVar3;
-  PartyData *pPVar4;
-  SvClient *pSVar5;
+  netadr_t *addr;
+  PartyData *party;
+  SvClient *pSVar3;
   undefined1 auStackY_88 [32];
   netadr_t local_58;
   ulonglong local_40;
@@ -562,33 +563,33 @@ void __cdecl SV_Live_RemoveClient(int param_1,char *param_2,int param_3,NetClose
                        ASSERT_TYPE_ASSERT,"(!SvPersistentGlobalsMP::IsFrontEndServer())","%s");
   }
   if (SvClient::ms_allocatedType == MP) {
-    pSVar2 = SvClient::GetCommonClient(param_1);
+    pSVar2 = SvClient::GetCommonClient(clientNum);
     bVar1 = NetConnection::IsOpened
                       ((NetConnection *)(pSVar2[0x282].lastUsercmd.sightedClientsMask.data + 6));
     if (bVar1) {
-      pnVar3 = NetConnection::GetNetadr
-                         ((NetConnection *)(pSVar2[0x282].lastUsercmd.sightedClientsMask.data + 6),
-                          &local_58);
-      SvClientMP::RemoveClientAtAddress(pnVar3);
+      addr = NetConnection::GetNetadr
+                       ((NetConnection *)(pSVar2[0x282].lastUsercmd.sightedClientsMask.data + 6),
+                        &local_58);
+      SvClientMP::RemoveClientAtAddress(addr);
     }
     bVar1 = NetConnection::IsLoopback
                       ((NetConnection *)(pSVar2[0x282].lastUsercmd.sightedClientsMask.data + 6));
     NetConnection::Close
-              ((NetConnection *)(pSVar2[0x282].lastUsercmd.sightedClientsMask.data + 6),param_4);
+              ((NetConnection *)(pSVar2[0x282].lastUsercmd.sightedClientsMask.data + 6),closeStyle);
     if ((!bVar1) && (bVar1 = SV_IsDemoPlaying(), !bVar1)) {
-      pPVar4 = SV_MainMP_GetServerLobby();
-      bVar1 = Party_IsMemberRegistered(pPVar4,param_1);
+      party = SV_MainMP_GetServerLobby();
+      bVar1 = Party_IsMemberRegistered(party,clientNum);
       if (bVar1) {
         PartyHost_RemovePlayerAsync
-                  (pPVar4,param_1,param_3,param_2,param_4,(PartyRequestHandle *)0x0);
+                  (party,clientNum,tellThem,reason,closeStyle,(PartyRequestHandle *)0x0);
       }
     }
-    pSVar5 = SvClient::GetCommonClient(param_1);
-    if (pSVar5->state == CS_FREE) {
+    pSVar3 = SvClient::GetCommonClient(clientNum);
+    if (pSVar3->state == CS_FREE) {
       pSVar2[0x30e].lastUsercmd.scriptedMeleeTarget = 0;
       pSVar2[0x30e].lastUsercmd.airburstMarkDistance = 0;
     }
-    SV_Live_ClearPlayerInfo_Interal(param_1,true);
+    SV_Live_ClearPlayerInfo_Interal(clientNum,true);
     return;
   }
                     /* WARNING: Subroutine does not return */

@@ -22,14 +22,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 CrosslaunchHSM * __thiscall CrosslaunchHSM::CrosslaunchHSM(CrosslaunchHSM *this)
 
 {
-  XUID XVar1;
+  XUID xuid;
   
   CrosslaunchHSM_base::CrosslaunchHSM_base((CrosslaunchHSM_base *)this);
   this->_padding_ = (longlong)&_vftable_;
   XUID::XUID(&this->m_pendingCrosslaunchXuid);
   this->m_pendingCrosslaunchController = -1;
-  XVar1 = XUID::NullXUID();
-  XUID::operator=(&this->m_pendingCrosslaunchXuid,(XUID *)XVar1.m_id);
+  xuid = XUID::NullXUID();
+  XUID::operator=(&this->m_pendingCrosslaunchXuid,(XUID *)xuid.m_id);
   this->m_hasBeenInitialized = false;
   this->m_targetMenu = FREE;
   *(undefined1 *)&this->_padding_ = 1;
@@ -84,12 +84,12 @@ void __thiscall CrosslaunchHSM::Initialize(CrosslaunchHSM *this)
 void __thiscall CrosslaunchHSM::CleanupCrosslaunch(CrosslaunchHSM *this)
 
 {
-  XUID XVar1;
+  XUID xuid;
   
   Com_Printf(0x19,">>>>> CleanupCrosslaunch()\n");
   this->m_pendingCrosslaunchController = -1;
-  XVar1 = XUID::NullXUID();
-  XUID::operator=(&this->m_pendingCrosslaunchXuid,(XUID *)XVar1.m_id);
+  xuid = XUID::NullXUID();
+  XUID::operator=(&this->m_pendingCrosslaunchXuid,(XUID *)xuid.m_id);
   this->m_targetMenu = FREE;
   return;
 }
@@ -115,7 +115,7 @@ void __thiscall CrosslaunchHSM::CleanupForCrosslaunchFailures(CrosslaunchHSM *th
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall CrosslaunchHSM::TriggerEvent(CrosslaunchHSM *this,eHSMEvents param_1)
+void __thiscall CrosslaunchHSM::TriggerEvent(CrosslaunchHSM *this,eHSMEvents event)
 
 {
   int iVar1;
@@ -124,12 +124,12 @@ void __thiscall CrosslaunchHSM::TriggerEvent(CrosslaunchHSM *this,eHSMEvents par
   char acStack_128 [256];
   ulonglong uStack_28;
   
-  if (param_1 < __HSM_NUM_TOTAL_EVENTS__) {
+  if (event < __HSM_NUM_TOTAL_EVENTS__) {
     uStack_28 = __security_cookie ^ (ulonglong)auStackY_158;
     if ((char)this->_padding_ == '\x01') {
       CrosslaunchHSM_base::ConvertStateToString
                 ((CrosslaunchHSM_base *)this,*(eHSMStates *)((longlong)&this->_padding_ + 4));
-      CrosslaunchHSM_base::ConvertEventToString((CrosslaunchHSM_base *)this,param_1);
+      CrosslaunchHSM_base::ConvertEventToString((CrosslaunchHSM_base *)this,event);
       sprintf(acStack_128,"%s with event %s called while in state %s\n");
       (**(code **)(this->_padding_ + 0x68))(this,acStack_128);
     }
@@ -150,7 +150,7 @@ void __thiscall CrosslaunchHSM::TriggerEvent(CrosslaunchHSM *this,eHSMEvents par
                          0x113,ASSERT_TYPE_ASSERT,
                          "(m_HSMEvents[ nextUnusedEventIndex ] == HSM_NO_EVENT)","%s");
     }
-    *(eHSMEvents *)((longlong)&this->_padding_ + (ulonglong)uVar2 * 4) = param_1;
+    *(eHSMEvents *)((longlong)&this->_padding_ + (ulonglong)uVar2 * 4) = event;
     *(int *)&this->_padding_ = (int)this->_padding_ + 1;
   }
   return;
@@ -162,7 +162,7 @@ void __thiscall CrosslaunchHSM::TriggerEvent(CrosslaunchHSM *this,eHSMEvents par
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall CrosslaunchHSM::CrosslauncHSMUpdate(CrosslaunchHSM *this,int param_1)
+void __thiscall CrosslaunchHSM::CrosslauncHSMUpdate(CrosslaunchHSM *this,int dt)
 
 {
   eHSMStates eVar1;
@@ -175,12 +175,12 @@ void __thiscall CrosslaunchHSM::CrosslauncHSMUpdate(CrosslaunchHSM *this,int par
   this->m_didWeComErrorDuringUpdate = true;
   eVar1 = CrosslaunchHSM_base::HSM_GetCurrentState((CrosslaunchHSM_base *)this);
   if (eVar1 != st_generic_com_error_next_frame_with_msg) {
-    CrosslaunchHSM_base::HSM_Update((CrosslaunchHSM_base *)this,param_1);
+    CrosslaunchHSM_base::HSM_Update((CrosslaunchHSM_base *)this,dt);
     this->m_didWeComErrorDuringUpdate = false;
     return;
   }
   CrosslaunchHSM_base::HSM_TriggerEvent((CrosslaunchHSM_base *)this,COM_ERROR_TRIGGERED);
-  CrosslaunchHSM_base::HSM_Update((CrosslaunchHSM_base *)this,param_1);
+  CrosslaunchHSM_base::HSM_Update((CrosslaunchHSM_base *)this,dt);
   this->m_didWeComErrorDuringUpdate = false;
   Live_ThrowError(ERR_DROP,"XBOXLIVE/CANTJOINSESSION");
   return;
@@ -237,14 +237,14 @@ bool __thiscall CrosslaunchHSM::ShouldShowCrosslaunchingPopup(CrosslaunchHSM *th
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-bool __thiscall CrosslaunchHSM::StartCrosslaunchAsHostToWarzone(CrosslaunchHSM *this,XUID param_1)
+bool __thiscall CrosslaunchHSM::StartCrosslaunchAsHostToWarzone(CrosslaunchHSM *this,XUID xuid)
 
 {
   bool bVar1;
-  XUID XVar2;
+  XUID xuid_00;
   XUID local_res10 [2];
   
-  local_res10[0].m_id = param_1.m_id;
+  local_res10[0].m_id = xuid.m_id;
   bVar1 = CrosslaunchHSM_base::HSM_IsInState((CrosslaunchHSM_base *)this,st_processing_crosslaunch);
   if ((bVar1) ||
      (bVar1 = CrosslaunchHSM_base::HSM_IsInState
@@ -260,8 +260,8 @@ bool __thiscall CrosslaunchHSM::StartCrosslaunchAsHostToWarzone(CrosslaunchHSM *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_crosslaunchhsm_common.cpp"
                        ,0xac,ASSERT_TYPE_ASSERT,"(m_pendingCrosslaunchController == (-1))","%s");
   }
-  XVar2 = XUID::NullXUID();
-  bVar1 = XUID::operator==(&this->m_pendingCrosslaunchXuid,(XUID *)XVar2.m_id);
+  xuid_00 = XUID::NullXUID();
+  bVar1 = XUID::operator==(&this->m_pendingCrosslaunchXuid,(XUID *)xuid_00.m_id);
   if (bVar1) {
     if (this->m_targetMenu == FREE) {
       XUID::operator=(&this->m_pendingCrosslaunchXuid,local_res10);
@@ -326,8 +326,8 @@ CrosslaunchHSM::HandleHSMCallback_WaitForDeterminingCrosslaunchController(Crossl
 
 {
   bool bVar1;
-  XUID XVar2;
-  int iVar3;
+  XUID xuid;
+  int controllerIndex;
   undefined1 local_res8 [8];
   
   bVar1 = XUID::IsValid(&this->m_pendingCrosslaunchXuid);
@@ -341,20 +341,20 @@ CrosslaunchHSM::HandleHSMCallback_WaitForDeterminingCrosslaunchController(Crossl
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_crosslaunchhsm_common.cpp"
                        ,0xd4,ASSERT_TYPE_ASSERT,"(m_pendingCrosslaunchController == (-1))","%s");
   }
-  iVar3 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = Live_IsUserSignedInToLive(iVar3);
+    bVar1 = Live_IsUserSignedInToLive(controllerIndex);
     if (bVar1) {
-      XVar2 = Live_GetXuid((int)local_res8);
-      bVar1 = XUID::operator==(&this->m_pendingCrosslaunchXuid,(XUID *)XVar2.m_id);
+      xuid = Live_GetXuid((int)local_res8);
+      bVar1 = XUID::operator==(&this->m_pendingCrosslaunchXuid,(XUID *)xuid.m_id);
       if (bVar1) {
-        this->m_pendingCrosslaunchController = iVar3;
+        this->m_pendingCrosslaunchController = controllerIndex;
         CrosslaunchHSM_base::HSM_TriggerEvent((CrosslaunchHSM_base *)this,CONTROLLER_DETERMINED);
         return;
       }
     }
-    iVar3 = iVar3 + 1;
-  } while (iVar3 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return;
 }
 
@@ -420,30 +420,30 @@ void __thiscall CrosslaunchHSM::HandleHSMCallback_WaitForTargetMenu(CrosslaunchH
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  TargetMenuInfo *pTVar4;
-  uint uVar5;
-  char *pcVar7;
-  char *pcVar6;
+  LocalClientNum_t clientNum;
+  int iVar2;
+  TargetMenuInfo *pTVar3;
+  uint uVar4;
+  char *menuName;
+  char *pcVar5;
   
-  LVar2 = CL_Mgr_GetClientFromController(this->m_pendingCrosslaunchController);
-  bVar1 = CL_Mgr_IsClientActive(LVar2);
+  clientNum = CL_Mgr_GetClientFromController(this->m_pendingCrosslaunchController);
+  bVar1 = CL_Mgr_IsClientActive(clientNum);
   if (bVar1) {
-    pcVar7 = (char *)0x0;
-    pTVar4 = s_targetMenuInfo;
-    pcVar6 = pcVar7;
+    menuName = (char *)0x0;
+    pTVar3 = s_targetMenuInfo;
+    pcVar5 = menuName;
     do {
-      if (pTVar4->uiRoot == this->m_targetMenu) {
-        pcVar7 = s_targetMenuInfo[(int)pcVar6].menuName;
+      if (pTVar3->uiRoot == this->m_targetMenu) {
+        menuName = s_targetMenuInfo[(int)pcVar5].menuName;
         break;
       }
-      uVar5 = (int)pcVar6 + 1;
-      pcVar6 = (char *)(ulonglong)uVar5;
-      pTVar4 = pTVar4 + 1;
-    } while (uVar5 == 0);
-    iVar3 = LUI_IsMenuOpenAndVisible(LVar2,pcVar7);
-    if (iVar3 != 0) {
+      uVar4 = (int)pcVar5 + 1;
+      pcVar5 = (char *)(ulonglong)uVar4;
+      pTVar3 = pTVar3 + 1;
+    } while (uVar4 == 0);
+    iVar2 = LUI_IsMenuOpenAndVisible(clientNum,menuName);
+    if (iVar2 != 0) {
       CrosslaunchHSM_base::HSM_TriggerEvent((CrosslaunchHSM_base *)this,TARGET_MENU_OPENED);
     }
   }
@@ -505,7 +505,7 @@ void __thiscall CrosslaunchHSM::HandleHSMCallback_MovingToTargetMenuTimeout(Cros
 
 // 140BD92D0  HSM_PrintDebugInfo  (online/online_crosslaunchhsm_common.cpp:294)
 
-void __thiscall CrosslaunchHSM::HSM_PrintDebugInfo(CrosslaunchHSM *this,char *param_1)
+void __thiscall CrosslaunchHSM::HSM_PrintDebugInfo(CrosslaunchHSM *this,char *pDebugString)
 
 {
   Com_Printf(0x10,"CrosslaunchHSM DEBUG: controller id %d : %s");

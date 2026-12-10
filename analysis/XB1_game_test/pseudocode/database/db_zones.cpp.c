@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140C22090  UNUSED_VAR<XZoneTemporaryLoadData>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<XZoneTemporaryLoadData>(XZoneTemporaryLoadData *param_1)
+void __cdecl UNUSED_VAR<XZoneTemporaryLoadData>(XZoneTemporaryLoadData *__formal)
 
 {
   return;
@@ -112,24 +112,24 @@ void __cdecl DB_Zones_Init(void)
 // 140C28DC0  setBit  (qcommon/bitarray.h:262)
 
 void __thiscall
-bitarray_base<bitarray<1984>_>::setBit(bitarray_base<bitarray<1984>_> *this,uint param_1)
+bitarray_base<bitarray<1984>_>::setBit(bitarray_base<bitarray<1984>_> *this,uint pos)
 
 {
-  if (0x7bf < param_1) {
+  if (0x7bf < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
 
 // 140C243C0  DB_Zones_GetHashIndex  (database/db_zones.cpp:280)
 
-ushort __cdecl DB_Zones_GetHashIndex(char *param_1)
+ushort __cdecl DB_Zones_GetHashIndex(char *name)
 
 {
   char *pcVar1;
@@ -141,24 +141,24 @@ ushort __cdecl DB_Zones_GetHashIndex(char *param_1)
   uint uVar7;
   char *pcVar8;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x119,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  bVar6 = I_strempty(param_1);
+  bVar6 = I_strempty(name);
   if (bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x11a,
                        ASSERT_TYPE_ASSERT,"(!I_strempty( name ))","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnamefix.h",100,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  cVar2 = *param_1;
-  if ((cVar2 != '\0') && (pcVar8 = param_1, cVar5 = cVar2, ' ' < cVar2)) {
+  cVar2 = *name;
+  if ((cVar2 != '\0') && (pcVar8 = name, cVar5 = cVar2, ' ' < cVar2)) {
     do {
       cVar3 = cVar5;
       if (((byte)(cVar3 + 0xbfU) < 0x1a) ||
@@ -171,11 +171,11 @@ ushort __cdecl DB_Zones_GetHashIndex(char *param_1)
     } while (*pcVar1 != '\0');
     if ((' ' < cVar3) && (cVar2 != '\0')) {
       uVar7 = 0;
-      bVar4 = *param_1;
+      bVar4 = *name;
       while (bVar4 != 0) {
-        param_1 = param_1 + 1;
+        name = name + 1;
         uVar7 = uVar7 * 0x1000193 ^ (uint)bVar4;
-        bVar4 = *param_1;
+        bVar4 = *name;
       }
       return (short)uVar7 + (short)((ulonglong)uVar7 / 0x5d1) * -0x5d1;
     }
@@ -217,27 +217,27 @@ LAB_140c244d0:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_Zones_RemoveFromHashTable(int param_1)
+void __cdecl DB_Zones_RemoveFromHashTable(int zoneIndex)
 
 {
   ushort uVar1;
   int iVar2;
   ushort *puVar3;
-  DB_Zone *pDVar4;
-  ushort *puVar5;
+  DB_Zone *name;
+  ushort *puVar4;
   
-  pDVar4 = s_zones.zones + param_1;
-  uVar1 = DB_Zones_GetHashIndex(pDVar4->name);
-  iVar2 = DB_Zones_GetZoneIndexFromName(pDVar4->name);
-  if (iVar2 != param_1) {
-    DB_Zones_GetZoneIndexFromName(pDVar4->name);
+  name = s_zones.zones + zoneIndex;
+  uVar1 = DB_Zones_GetHashIndex(name->name);
+  iVar2 = DB_Zones_GetZoneIndexFromName(name->name);
+  if (iVar2 != zoneIndex) {
+    DB_Zones_GetZoneIndexFromName(name->name);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x161,
                        ASSERT_TYPE_ASSERT,
                        "( DB_Zones_GetZoneIndexFromName( r_zone.name ) ) == ( zoneIndex )",
                        "%s == %s\n\t%i, %i");
   }
-  if ((s_zones.zones[param_1].flags & 0x82000) != 0) {
+  if ((s_zones.zones[zoneIndex].flags & 0x82000) != 0) {
     if (s_zones.commonMPTransientCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x166,
@@ -254,17 +254,17 @@ void __cdecl DB_Zones_RemoveFromHashTable(int param_1)
                        "zoneHashIndex doesn\'t index ARRAY_COUNT( s_zones.nameHashTable )\n\t%i not in [0, %i)"
                       );
   }
-  puVar5 = s_zones.nameHashTable + uVar1;
+  puVar4 = s_zones.nameHashTable + uVar1;
   while( true ) {
-    uVar1 = *puVar5;
+    uVar1 = *puVar4;
     if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x172,
                          ASSERT_TYPE_ASSERT,"(nextIndex != DB_ZonesGlob::INVALID_HASH_ENTRY)","%s");
     }
     if (0x7a3 < uVar1) break;
-    if ((uint)uVar1 == param_1) {
-      puVar3 = &s_zones.zones[param_1].nextHashEntry;
+    if ((uint)uVar1 == zoneIndex) {
+      puVar3 = &s_zones.zones[zoneIndex].nextHashEntry;
       if (&s_zones.zones[uVar1].nextHashEntry != puVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x177,
@@ -272,10 +272,10 @@ void __cdecl DB_Zones_RemoveFromHashTable(int param_1)
                            "(&s_zones.zones[nextIndex].nextHashEntry == &r_zone.nextHashEntry)","%s"
                           );
       }
-      *puVar5 = *puVar3;
+      *puVar4 = *puVar3;
       return;
     }
-    puVar5 = &s_zones.zones[uVar1].nextHashEntry;
+    puVar4 = &s_zones.zones[uVar1].nextHashEntry;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x173,
@@ -314,10 +314,10 @@ void __cdecl DB_Zones_RemoveFromHashTable(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-DB_Zone * __cdecl DB_Zones_GetZoneFromIndex(int param_1)
+DB_Zone * __cdecl DB_Zones_GetZoneFromIndex(int zoneIndex)
 
 {
-  if (0x7a3 < (uint)param_1) {
+  if (0x7a3 < (uint)zoneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x183,
                        ASSERT_TYPE_ASSERT,
@@ -325,7 +325,7 @@ DB_Zone * __cdecl DB_Zones_GetZoneFromIndex(int param_1)
                        ,"zoneIndex doesn\'t index ARRAY_COUNT( s_zones.zones )\n\t%i not in [0, %i)"
                       );
   }
-  return s_zones.zones + param_1;
+  return s_zones.zones + zoneIndex;
 }
 
 
@@ -358,15 +358,15 @@ DB_Zone * __cdecl DB_Zones_GetZoneFromIndex(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl DB_Zones_GetZoneNameFromIndex(int param_1)
+char * __cdecl DB_Zones_GetZoneNameFromIndex(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  if (param_1 == 0) {
+  if (zoneIndex == 0) {
     return "<default>";
   }
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   if (pDVar1->name[0] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x192,
@@ -405,19 +405,19 @@ char * __cdecl DB_Zones_GetZoneNameFromIndex(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl DB_Zones_GetZoneIndexFromName(char *param_1)
+int __cdecl DB_Zones_GetZoneIndexFromName(char *name)
 
 {
   ushort uVar1;
   int iVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x19a,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (*param_1 != '\0') {
-    uVar1 = DB_Zones_GetHashIndex(param_1);
+  if (*name != '\0') {
+    uVar1 = DB_Zones_GetHashIndex(name);
     if (0x5d0 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x19f,
@@ -433,7 +433,7 @@ int __cdecl DB_Zones_GetZoneIndexFromName(char *param_1)
         return 0xffff;
       }
       if (0x7a3 < uVar1) break;
-      iVar2 = I_strncmp(s_zones.zones[uVar1].name,param_1,0x7fffffff);
+      iVar2 = I_strncmp(s_zones.zones[uVar1].name,name,0x7fffffff);
       if (iVar2 == 0) {
         return (uint)uVar1;
       }
@@ -481,17 +481,17 @@ int __cdecl DB_Zones_GetZoneIndexFromName(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-uint __cdecl DB_Zones_GetZoneFlagsFromIndex(int param_1)
+uint __cdecl DB_Zones_GetZoneFlagsFromIndex(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  if (param_1 == 0) {
+  if (zoneIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"(zoneIndex != DEFAULT_ZONE_INDEX)","%s");
   }
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   return pDVar1->flags;
 }
 
@@ -525,12 +525,12 @@ uint __cdecl DB_Zones_GetZoneFlagsFromIndex(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_IsValidZoneIndex(int param_1)
+bool __cdecl DB_Zones_IsValidZoneIndex(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   return pDVar1->name[0] != '\0';
 }
 
@@ -564,10 +564,10 @@ bool __cdecl DB_Zones_IsValidZoneIndex(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-uchar __cdecl DB_Zones_GetZoneLoadOrder(int param_1)
+uchar __cdecl DB_Zones_GetZoneLoadOrder(int zoneIndex)
 
 {
-  if (0x7a3 < (uint)param_1) {
+  if (0x7a3 < (uint)zoneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x1c7,
                        ASSERT_TYPE_ASSERT,
@@ -576,7 +576,7 @@ uchar __cdecl DB_Zones_GetZoneLoadOrder(int param_1)
                        "zoneIndex doesn\'t index ARRAY_COUNT( s_zones.zoneLoadOrder )\n\t%i not in [0, %i)"
                       );
   }
-  return s_zones.zoneLoadOrder[param_1];
+  return s_zones.zoneLoadOrder[zoneIndex];
 }
 
 
@@ -609,12 +609,12 @@ uchar __cdecl DB_Zones_GetZoneLoadOrder(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-uint __cdecl DB_Zones_GetAssetCountInZone(int param_1)
+uint __cdecl DB_Zones_GetAssetCountInZone(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   return (pDVar1->assetList).assetCount;
 }
 
@@ -648,12 +648,12 @@ uint __cdecl DB_Zones_GetAssetCountInZone(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-ulong64 __cdecl DB_Zones_GetMemoryUsage(int param_1)
+ulong64 __cdecl DB_Zones_GetMemoryUsage(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   return (pDVar1->mem).alloc[5].size + (pDVar1->mem).alloc[4].size + (pDVar1->mem).alloc[3].size +
          (pDVar1->mem).alloc[2].size + (pDVar1->mem).alloc[1].size + (pDVar1->mem).alloc[0].size;
 }
@@ -661,37 +661,37 @@ ulong64 __cdecl DB_Zones_GetMemoryUsage(int param_1)
 
 // 140C270A0  DB_Zones_NameStartsWith  (database/db_zones.cpp:490)
 
-bool __cdecl DB_Zones_NameStartsWith(char *param_1,char *param_2)
+bool __cdecl DB_Zones_NameStartsWith(char *name,char *find)
 
 {
   int iVar1;
-  ulong64 uVar2;
+  ulong64 n;
   
-  uVar2 = 0xffffffffffffffff;
+  n = 0xffffffffffffffff;
   do {
-    uVar2 = uVar2 + 1;
-  } while (param_2[uVar2] != '\0');
-  iVar1 = I_strnicmp(param_1,param_2,uVar2);
+    n = n + 1;
+  } while (find[n] != '\0');
+  iVar1 = I_strnicmp(name,find,n);
   return iVar1 == 0;
 }
 
 
 // 140C26F60  DB_Zones_NameEndsWith  (database/db_zones.cpp:496)
 
-bool __cdecl DB_Zones_NameEndsWith(char *param_1,char *param_2)
+bool __cdecl DB_Zones_NameEndsWith(char *name,char *find)
 
 {
   char *pcVar1;
   longlong lVar2;
   longlong lVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x1f1,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_2 != (char *)0x0) {
-    pcVar1 = I_stristr(param_1,param_2);
+  if (find != (char *)0x0) {
+    pcVar1 = I_stristr(name,find);
     while( true ) {
       if (pcVar1 == (char *)0x0) {
         return false;
@@ -703,9 +703,9 @@ bool __cdecl DB_Zones_NameEndsWith(char *param_1,char *param_2)
       lVar2 = -1;
       do {
         lVar2 = lVar2 + 1;
-      } while (param_2[lVar2] != '\0');
+      } while (find[lVar2] != '\0');
       if (lVar3 == lVar2) break;
-      pcVar1 = I_stristr(pcVar1 + 1,param_2);
+      pcVar1 = I_stristr(pcVar1 + 1,find);
     }
     return true;
   }
@@ -720,44 +720,44 @@ bool __cdecl DB_Zones_NameEndsWith(char *param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DB_Zones_IsLocalizedZoneName(char *param_1)
+bool __cdecl DB_Zones_IsLocalizedZoneName(char *zoneName)
 
 {
   longlong lVar1;
   int iVar2;
-  ulong64 uVar3;
+  ulong64 n;
   undefined1 auStack_138 [32];
   char local_118 [256];
   ulonglong local_18;
-  ulong64 uVar4;
+  ulong64 uVar3;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
   SEH_GetCurrentLanguageCode();
   Com_sprintf(local_118,0x100,"%s_");
-  uVar4 = 0xffffffffffffffff;
+  uVar3 = 0xffffffffffffffff;
   do {
-    uVar3 = uVar4 + 1;
-    lVar1 = uVar4 + 1;
-    uVar4 = uVar3;
+    n = uVar3 + 1;
+    lVar1 = uVar3 + 1;
+    uVar3 = n;
   } while (local_118[lVar1] != '\0');
-  iVar2 = I_strnicmp(param_1,local_118,uVar3);
+  iVar2 = I_strnicmp(zoneName,local_118,n);
   return iVar2 == 0;
 }
 
 
 // 140C26570  DB_Zones_IsServerZoneName  (database/db_zones.cpp:531)
 
-bool __cdecl DB_Zones_IsServerZoneName(char *param_1)
+bool __cdecl DB_Zones_IsServerZoneName(char *zoneName)
 
 {
   int iVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x214,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
   }
-  iVar1 = I_strnicmp(param_1,"srv_",4);
+  iVar1 = I_strnicmp(zoneName,"srv_",4);
   return iVar1 == 0;
 }
 
@@ -767,7 +767,7 @@ bool __cdecl DB_Zones_IsServerZoneName(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DB_Zones_IsRegionalZoneName(char *param_1)
+bool __cdecl DB_Zones_IsRegionalZoneName(char *zoneName)
 
 {
   int iVar1;
@@ -778,7 +778,7 @@ bool __cdecl DB_Zones_IsRegionalZoneName(char *param_1)
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
   RG_GetCurrentRegionCode();
   iVar1 = Com_sprintf(local_118,0x100,"%s_");
-  iVar1 = I_strnicmp(param_1,local_118,(longlong)iVar1);
+  iVar1 = I_strnicmp(zoneName,local_118,(longlong)iVar1);
   return iVar1 == 0;
 }
 
@@ -812,12 +812,12 @@ bool __cdecl DB_Zones_IsRegionalZoneName(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_IsPermanentZoneIndex(int param_1)
+bool __cdecl DB_Zones_IsPermanentZoneIndex(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   return (bool)((byte)pDVar1->flags & 1);
 }
 
@@ -851,30 +851,30 @@ bool __cdecl DB_Zones_IsPermanentZoneIndex(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_IsDevZoneIndex(int param_1)
+bool __cdecl DB_Zones_IsDevZoneIndex(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   return (bool)((byte)(pDVar1->flags >> 10) & 1);
 }
 
 
 // 140C26650  DB_Zones_IsTransientZoneName  (database/db_zones.cpp:568)
 
-bool __cdecl DB_Zones_IsTransientZoneName(char *param_1)
+bool __cdecl DB_Zones_IsTransientZoneName(char *zoneName)
 
 {
   char *pcVar1;
   longlong lVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x239,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
   }
-  pcVar1 = I_stristr(param_1,"_tr");
+  pcVar1 = I_stristr(zoneName,"_tr");
   while( true ) {
     if (pcVar1 == (char *)0x0) {
       return false;
@@ -919,12 +919,12 @@ bool __cdecl DB_Zones_IsTransientZoneName(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_IsTransientZoneIndex(int param_1)
+bool __cdecl DB_Zones_IsTransientZoneIndex(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   return (pDVar1->flags & 0xff000) != 0;
 }
 
@@ -958,22 +958,22 @@ bool __cdecl DB_Zones_IsTransientZoneIndex(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_IsTransientOrTransientPreloadZoneIndex(int param_1)
+bool __cdecl DB_Zones_IsTransientOrTransientPreloadZoneIndex(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   return (pDVar1->flags & 0x3cff000) != 0;
 }
 
 
 // 140C22480  DB_Zones_AreStreamOnlyFlags  (database/db_zones.cpp:591)
 
-bool __cdecl DB_Zones_AreStreamOnlyFlags(uint param_1)
+bool __cdecl DB_Zones_AreStreamOnlyFlags(uint flags)
 
 {
-  if (((param_1 & 0x38ff000) != 0) && ((param_1 & 0xfc700fff) == 0)) {
+  if (((flags & 0x38ff000) != 0) && ((flags & 0xfc700fff) == 0)) {
     return true;
   }
   return false;
@@ -982,10 +982,10 @@ bool __cdecl DB_Zones_AreStreamOnlyFlags(uint param_1)
 
 // 140C224A0  DB_Zones_AreTransientOnlyFlags  (database/db_zones.cpp:598)
 
-bool __cdecl DB_Zones_AreTransientOnlyFlags(uint param_1)
+bool __cdecl DB_Zones_AreTransientOnlyFlags(uint flags)
 
 {
-  if (((param_1 & 0xff000) != 0) && ((param_1 & 0xfff00fff) == 0)) {
+  if (((flags & 0xff000) != 0) && ((flags & 0xfff00fff) == 0)) {
     return true;
   }
   return false;
@@ -1021,12 +1021,12 @@ bool __cdecl DB_Zones_AreTransientOnlyFlags(uint param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-ushort __cdecl DB_Zones_GetWorldTransientIndexFromZoneIndex(int param_1)
+ushort __cdecl DB_Zones_GetWorldTransientIndexFromZoneIndex(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   if ((pDVar1->flags & 0xc000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x260,
@@ -1075,12 +1075,12 @@ ushort __cdecl DB_Zones_GetWorldTransientIndexFromZoneIndex(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_IsWorldTransientZone(int param_1)
+bool __cdecl DB_Zones_IsWorldTransientZone(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   return (pDVar1->flags & 0xc000) != 0;
 }
 
@@ -1114,10 +1114,10 @@ bool __cdecl DB_Zones_IsWorldTransientZone(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl DB_Zones_GetZoneIndexFromWorldTransientIndex(uint param_1)
+int __cdecl DB_Zones_GetZoneIndexFromWorldTransientIndex(uint worldTransientIndex)
 
 {
-  if (0x5ff < param_1) {
+  if (0x5ff < worldTransientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x270,
                        ASSERT_TYPE_ASSERT,
@@ -1126,7 +1126,7 @@ int __cdecl DB_Zones_GetZoneIndexFromWorldTransientIndex(uint param_1)
                        "worldTransientIndex doesn\'t index ARRAY_COUNT( s_zones.worldTransientZoneIndices )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x7a3 < s_zones.worldTransientZoneIndices[param_1]) {
+  if (0x7a3 < s_zones.worldTransientZoneIndices[worldTransientIndex]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x272,
                        ASSERT_TYPE_ASSERT,
@@ -1135,7 +1135,7 @@ int __cdecl DB_Zones_GetZoneIndexFromWorldTransientIndex(uint param_1)
                        "s_zones.worldTransientZoneIndices[worldTransientIndex] doesn\'t index MAX_ZONES\n\t%i not in [0, %i)"
                       );
   }
-  return (int)s_zones.worldTransientZoneIndices[param_1];
+  return (int)s_zones.worldTransientZoneIndices[worldTransientIndex];
 }
 
 
@@ -1168,12 +1168,13 @@ int __cdecl DB_Zones_GetZoneIndexFromWorldTransientIndex(uint param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-XZoneHandleUnique __cdecl DB_Zones_GetZoneUniqueHandleFromWorldTransientIndex(uint param_1)
+XZoneHandleUnique __cdecl
+DB_Zones_GetZoneUniqueHandleFromWorldTransientIndex(uint worldTransientIndex)
 
 {
   XZoneHandleUnique_u_0 local_res8;
   
-  if (0x5ff < param_1) {
+  if (0x5ff < worldTransientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x278,
                        ASSERT_TYPE_ASSERT,
@@ -1182,7 +1183,7 @@ XZoneHandleUnique __cdecl DB_Zones_GetZoneUniqueHandleFromWorldTransientIndex(ui
                        "worldTransientIndex doesn\'t index ARRAY_COUNT( s_zones.worldTransientZoneIndices )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x7a3 < s_zones.worldTransientZoneIndices[param_1]) {
+  if (0x7a3 < s_zones.worldTransientZoneIndices[worldTransientIndex]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x27a,
                        ASSERT_TYPE_ASSERT,
@@ -1191,9 +1192,9 @@ XZoneHandleUnique __cdecl DB_Zones_GetZoneUniqueHandleFromWorldTransientIndex(ui
                        "s_zones.worldTransientZoneIndices[worldTransientIndex] doesn\'t index MAX_ZONES\n\t%i not in [0, %i)"
                       );
   }
-  local_res8._s_0.m_zoneIndex = s_zones.worldTransientZoneIndices[param_1];
+  local_res8._s_0.m_zoneIndex = s_zones.worldTransientZoneIndices[worldTransientIndex];
   local_res8._s_0.m_generation =
-       s_zones.zoneHandleGeneration[s_zones.worldTransientZoneIndices[param_1]];
+       s_zones.zoneHandleGeneration[s_zones.worldTransientZoneIndices[worldTransientIndex]];
   return (XZoneHandleUnique_u_0)(XZoneHandleUnique_u_0)local_res8._s_0;
 }
 
@@ -1227,23 +1228,23 @@ XZoneHandleUnique __cdecl DB_Zones_GetZoneUniqueHandleFromWorldTransientIndex(ui
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_IsPreloadZoneName(char *param_1)
+bool __cdecl DB_Zones_IsPreloadZoneName(char *zoneName)
 
 {
-  int iVar1;
-  DB_Zone *pDVar2;
+  int zoneIndex;
+  DB_Zone *pDVar1;
   
-  iVar1 = DB_Zones_GetZoneIndexFromName(param_1);
-  if (iVar1 == 0xffff) {
+  zoneIndex = DB_Zones_GetZoneIndexFromName(zoneName);
+  if (zoneIndex == 0xffff) {
     return false;
   }
-  if (iVar1 == 0) {
+  if (zoneIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"(zoneIndex != DEFAULT_ZONE_INDEX)","%s");
   }
-  pDVar2 = DB_Zones_GetZoneFromIndex(iVar1);
-  return (pDVar2->flags & 0x3f00000) != 0;
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
+  return (pDVar1->flags & 0x3f00000) != 0;
 }
 
 
@@ -1276,17 +1277,17 @@ bool __cdecl DB_Zones_IsPreloadZoneName(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_IsPreloadZoneIndex(int param_1)
+bool __cdecl DB_Zones_IsPreloadZoneIndex(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  if (param_1 == 0) {
+  if (zoneIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"(zoneIndex != DEFAULT_ZONE_INDEX)","%s");
   }
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   return (pDVar1->flags & 0x3f00000) != 0;
 }
 
@@ -1320,23 +1321,23 @@ bool __cdecl DB_Zones_IsPreloadZoneIndex(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_IsFrontEndSceneZoneName(char *param_1)
+bool __cdecl DB_Zones_IsFrontEndSceneZoneName(char *zoneName)
 
 {
-  int iVar1;
-  DB_Zone *pDVar2;
+  int zoneIndex;
+  DB_Zone *pDVar1;
   
-  iVar1 = DB_Zones_GetZoneIndexFromName(param_1);
-  if (iVar1 == 0xffff) {
+  zoneIndex = DB_Zones_GetZoneIndexFromName(zoneName);
+  if (zoneIndex == 0xffff) {
     return false;
   }
-  if (iVar1 == 0) {
+  if (zoneIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"(zoneIndex != DEFAULT_ZONE_INDEX)","%s");
   }
-  pDVar2 = DB_Zones_GetZoneFromIndex(iVar1);
-  return (bool)((byte)(pDVar2->flags >> 7) & 1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
+  return (bool)((byte)(pDVar1->flags >> 7) & 1);
 }
 
 
@@ -1369,12 +1370,12 @@ bool __cdecl DB_Zones_IsFrontEndSceneZoneName(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_IsFrontendUIPreloadZoneIndex(int param_1)
+bool __cdecl DB_Zones_IsFrontendUIPreloadZoneIndex(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   return pDVar1->frontendUIPreloadZone;
 }
 
@@ -1445,21 +1446,21 @@ uint __cdecl DB_Zones_GetInUseFlags(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_IsFinishedLoading(char *param_1)
+bool __cdecl DB_Zones_IsFinishedLoading(char *zoneName)
 
 {
-  int iVar1;
-  DB_Zone *pDVar2;
+  int zoneIndex;
+  DB_Zone *pDVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x2be,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
   }
-  iVar1 = DB_Zones_GetZoneIndexFromName(param_1);
-  if (iVar1 != 0xffff) {
-    pDVar2 = DB_Zones_GetZoneFromIndex(iVar1);
-    return pDVar2->loadComplete;
+  zoneIndex = DB_Zones_GetZoneIndexFromName(zoneName);
+  if (zoneIndex != 0xffff) {
+    pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
+    return pDVar1->loadComplete;
   }
   return false;
 }
@@ -1494,12 +1495,12 @@ bool __cdecl DB_Zones_IsFinishedLoading(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_IsFinishedLoadingByIndex(int param_1)
+bool __cdecl DB_Zones_IsFinishedLoadingByIndex(int zoneIndex)
 
 {
   DB_Zone *pDVar1;
   
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
+  pDVar1 = DB_Zones_GetZoneFromIndex(zoneIndex);
   return pDVar1->loadComplete;
 }
 
@@ -1507,7 +1508,7 @@ bool __cdecl DB_Zones_IsFinishedLoadingByIndex(int param_1)
 // 140C23890  DB_Zones_FastfileInfoMatches  (database/db_zones.cpp:741)
 // global DCONST_DVARBOOL_db_comprehensiveSanityChecks 14bcfe168 HighGlobal dvar_t * (8)
 
-bool __cdecl DB_Zones_FastfileInfoMatches(DB_FastfileInfo *param_1,uint param_2,char *param_3)
+bool __cdecl DB_Zones_FastfileInfoMatches(DB_FastfileInfo *zoneInfo,uint flags,char *name)
 
 {
   dvar_t *pdVar1;
@@ -1515,16 +1516,16 @@ bool __cdecl DB_Zones_FastfileInfoMatches(DB_FastfileInfo *param_1,uint param_2,
   int iVar3;
   
   pdVar1 = DCONST_DVARBOOL_db_comprehensiveSanityChecks;
-  if (param_3 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x2e6,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if ((param_1->zoneFlags & param_2) == 0) {
+  if ((zoneInfo->zoneFlags & flags) == 0) {
     return false;
   }
-  if ((param_2 & 0x3fff000) == 0) {
-    if (param_1->name != (char *)0x0) {
+  if ((flags & 0x3fff000) == 0) {
+    if (zoneInfo->name != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x2fd,
                          ASSERT_TYPE_ASSERT,"( ( zoneInfo.name == 0 ) )",
@@ -1532,7 +1533,7 @@ bool __cdecl DB_Zones_FastfileInfoMatches(DB_FastfileInfo *param_1,uint param_2,
                         );
     }
   }
-  else if (param_1->name != (char *)0x0) {
+  else if (zoneInfo->name != (char *)0x0) {
     if (DCONST_DVARBOOL_db_comprehensiveSanityChecks == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1540,14 +1541,14 @@ bool __cdecl DB_Zones_FastfileInfoMatches(DB_FastfileInfo *param_1,uint param_2,
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_db_comprehensiveSanityChecks);
     if ((pdVar1->current).enabled != false) {
-      bVar2 = DB_IsAssetNameValid(param_1->name);
+      bVar2 = DB_IsAssetNameValid(zoneInfo->name);
       if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x2f3,
                            ASSERT_TYPE_ASSERT,"( ( DB_IsAssetNameValid( zoneInfo.name ) ) )",
                            "( zoneInfo.name ) = %s");
       }
-      bVar2 = DB_IsAssetNameValid(param_3);
+      bVar2 = DB_IsAssetNameValid(name);
       if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x2f4,
@@ -1555,7 +1556,7 @@ bool __cdecl DB_Zones_FastfileInfoMatches(DB_FastfileInfo *param_1,uint param_2,
         ;
       }
     }
-    iVar3 = I_strncmp(param_1->name,param_3,0x7fffffff);
+    iVar3 = I_strncmp(zoneInfo->name,name,0x7fffffff);
     return iVar3 == 0;
   }
   return true;
@@ -1593,57 +1594,57 @@ bool __cdecl DB_Zones_FastfileInfoMatches(DB_FastfileInfo *param_1,uint param_2,
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 uint __cdecl
-DB_Zones_GetUnloadBitArray(DB_ZoneBitArray *param_1,DB_FastfileInfo *param_2,uint param_3)
+DB_Zones_GetUnloadBitArray(DB_ZoneBitArray *outArray,DB_FastfileInfo *zoneInfo,uint zoneCount)
 
 {
   uint uVar1;
   uint *puVar2;
-  char *pcVar3;
-  int iVar4;
+  char *fmt;
+  int line;
+  uint uVar3;
+  uint uVar4;
+  char *expr;
   uint uVar5;
-  uint uVar6;
-  char *pcVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  ulonglong uVar6;
   
+  uVar3 = 0;
   uVar5 = 0;
-  uVar8 = 0;
-  uVar6 = 0;
-  uVar9 = (ulonglong)param_3;
-  puVar2 = (uint *)param_1;
+  uVar4 = 0;
+  uVar6 = (ulonglong)zoneCount;
+  puVar2 = (uint *)outArray;
   do {
     if (*puVar2 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x30c,
                          ASSERT_TYPE_ASSERT,"(!outArray.zones.anyBitsOn())","%s");
     }
-    uVar6 = uVar6 + 1;
+    uVar4 = uVar4 + 1;
     puVar2 = puVar2 + 1;
-  } while (uVar6 < 0x3e);
-  if (param_3 != 0) {
+  } while (uVar4 < 0x3e);
+  if (zoneCount != 0) {
     do {
-      if (param_2->name == (char *)0x0) {
-        uVar8 = uVar8 | param_2->zoneFlags;
+      if (zoneInfo->name == (char *)0x0) {
+        uVar5 = uVar5 | zoneInfo->zoneFlags;
       }
       else {
-        if ((param_2->zoneFlags & 0x3fff000) == 0) {
+        if ((zoneInfo->zoneFlags & 0x3fff000) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x312,
                              ASSERT_TYPE_ASSERT,
                              "(DB_Zones_CanSpecifyInfoByName( zoneInfo[i].zoneFlags ))","%s");
         }
-        uVar6 = DB_Zones_GetZoneIndexFromName(param_2->name);
-        if (uVar6 == 0xffff) {
+        uVar4 = DB_Zones_GetZoneIndexFromName(zoneInfo->name);
+        if (uVar4 == 0xffff) {
           Com_PrintWarning(10,"DB_Zones_GetUnloadBitArray: Unable to find %s to unload. Flags %u.\n"
                           );
         }
         else {
-          if (uVar6 == 0) {
+          if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x322,
                                ASSERT_TYPE_ASSERT,"(zoneIndexFind != DEFAULT_ZONE_INDEX)","%s");
           }
-          if (0x7a3 < uVar6) {
+          if (0x7a3 < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x183,
                                ASSERT_TYPE_ASSERT,
@@ -1652,9 +1653,9 @@ DB_Zones_GetUnloadBitArray(DB_ZoneBitArray *param_1,DB_FastfileInfo *param_2,uin
                                "zoneIndex doesn\'t index ARRAY_COUNT( s_zones.zones )\n\t%i not in [0, %i)"
                               );
           }
-          puVar2 = &s_zones.zones[(int)uVar6].flags;
+          puVar2 = &s_zones.zones[(int)uVar4].flags;
           uVar1 = *puVar2;
-          if ((uVar1 & param_2->zoneFlags) == 0) {
+          if ((uVar1 & zoneInfo->zoneFlags) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x32a,
                                ASSERT_TYPE_ASSERT,"","Flags for %s do not match %08x & %08x");
@@ -1665,23 +1666,23 @@ DB_Zones_GetUnloadBitArray(DB_ZoneBitArray *param_1,DB_FastfileInfo *param_2,uin
                                ASSERT_TYPE_ASSERT,"(DB_Zones_CanSpecifyInfoByName( r_zone.flags ))",
                                "%s");
           }
-          bitarray_base<bitarray<1984>_>::setBit((bitarray_base<bitarray<1984>_> *)param_1,uVar6);
-          uVar5 = uVar5 | *puVar2;
+          bitarray_base<bitarray<1984>_>::setBit((bitarray_base<bitarray<1984>_> *)outArray,uVar4);
+          uVar3 = uVar3 | *puVar2;
         }
       }
-      param_2 = param_2 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
-    if (uVar8 != 0) {
-      uVar6 = 1;
+      zoneInfo = zoneInfo + 1;
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
+    if (uVar5 != 0) {
+      uVar4 = 1;
       do {
-        if (s_zones.zones[(int)uVar6].name[0] != '\0') {
-          if (uVar6 == 0) {
+        if (s_zones.zones[(int)uVar4].name[0] != '\0') {
+          if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x1b4,
                                ASSERT_TYPE_ASSERT,"(zoneIndex != DEFAULT_ZONE_INDEX)","%s");
           }
-          if (0x7a3 < uVar6) {
+          if (0x7a3 < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x183,
                                ASSERT_TYPE_ASSERT,
@@ -1690,47 +1691,47 @@ DB_Zones_GetUnloadBitArray(DB_ZoneBitArray *param_1,DB_FastfileInfo *param_2,uin
                                "zoneIndex doesn\'t index ARRAY_COUNT( s_zones.zones )\n\t%i not in [0, %i)"
                               );
           }
-          uVar1 = s_zones.zones[(int)uVar6].flags;
-          if ((uVar8 & uVar1) != 0) {
-            if (0x7bf < uVar6) {
+          uVar1 = s_zones.zones[(int)uVar4].flags;
+          if ((uVar5 & uVar1) != 0) {
+            if (0x7bf < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            puVar2 = (param_1->zones).array + (uVar6 >> 5);
-            *puVar2 = *puVar2 | 0x80000000U >> ((byte)uVar6 & 0x1f);
-            uVar5 = uVar5 | uVar1;
+            puVar2 = (outArray->zones).array + (uVar4 >> 5);
+            *puVar2 = *puVar2 | 0x80000000U >> ((byte)uVar4 & 0x1f);
+            uVar3 = uVar3 | uVar1;
           }
         }
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < 0x7a4);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 0x7a4);
     }
   }
-  uVar6 = 0;
+  uVar4 = 0;
   do {
-    if (*(uint *)param_1 != 0) {
-      if (uVar5 != 0) {
-        return uVar5;
+    if (*(uint *)outArray != 0) {
+      if (uVar3 != 0) {
+        return uVar3;
       }
-      pcVar7 = "( returnFlags ) != ( 0 )";
-      iVar4 = 0x351;
-      pcVar3 = "%s != %s\n\t%u, %u";
+      expr = "( returnFlags ) != ( 0 )";
+      line = 0x351;
+      fmt = "%s != %s\n\t%u, %u";
       goto LAB_140c24d4e;
     }
-    uVar6 = uVar6 + 1;
-    param_1 = (DB_ZoneBitArray *)((longlong)param_1 + 4);
-  } while (uVar6 < 0x3e);
-  if (uVar5 == 0) {
+    uVar4 = uVar4 + 1;
+    outArray = (DB_ZoneBitArray *)((longlong)outArray + 4);
+  } while (uVar4 < 0x3e);
+  if (uVar3 == 0) {
     return 0;
   }
-  pcVar7 = "( returnFlags ) == ( 0 )";
-  iVar4 = 0x355;
-  pcVar3 = "%s == %s\n\t%u, %u";
+  expr = "( returnFlags ) == ( 0 )";
+  line = 0x355;
+  fmt = "%s == %s\n\t%u, %u";
 LAB_140c24d4e:
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",iVar4,
-                     ASSERT_TYPE_ASSERT,pcVar7,pcVar3);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,fmt);
 }
 
 
@@ -1850,12 +1851,12 @@ XZoneHandleUnique __cdecl DB_Zones_GetCurrentZoneLoadHandleUnique(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-XZoneHandleUnique __cdecl DB_Zones_GetCurrentZoneHandleUniqueForIndex(ushort param_1)
+XZoneHandleUnique __cdecl DB_Zones_GetCurrentZoneHandleUniqueForIndex(ushort zoneIndex)
 
 {
   XZoneHandleUnique_u_0 local_res8;
   
-  if (0x7a3 < param_1) {
+  if (0x7a3 < zoneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x370,
                        ASSERT_TYPE_ASSERT,
@@ -1863,8 +1864,8 @@ XZoneHandleUnique __cdecl DB_Zones_GetCurrentZoneHandleUniqueForIndex(ushort par
                        ,"zoneIndex doesn\'t index ARRAY_COUNT( s_zones.zones )\n\t%i not in [0, %i)"
                       );
   }
-  local_res8._s_0.m_zoneIndex = param_1;
-  local_res8._s_0.m_generation = s_zones.zoneHandleGeneration[param_1];
+  local_res8._s_0.m_zoneIndex = zoneIndex;
+  local_res8._s_0.m_generation = s_zones.zoneHandleGeneration[zoneIndex];
   return (XZoneHandleUnique_u_0)(XZoneHandleUnique_u_0)local_res8._s_0;
 }
 
@@ -1919,7 +1920,7 @@ char * __cdecl DB_Zones_GetCurrentZoneLoadName(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-bool __cdecl DB_Zones_IsOptionalSubZone(char *param_1)
+bool __cdecl DB_Zones_IsOptionalSubZone(char *zoneName)
 
 {
   char *pcVar1;
@@ -1928,22 +1929,22 @@ bool __cdecl DB_Zones_IsOptionalSubZone(char *param_1)
   int iVar4;
   longlong lVar5;
   char *pcVar6;
-  ulong64 uVar7;
+  ulong64 n;
   undefined1 auStackY_158 [32];
   char local_128 [256];
   ulonglong local_28;
-  ulong64 uVar8;
+  ulong64 uVar7;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_158;
   pcVar6 = "dev_";
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar5 = 4;
   while( true ) {
-    pcVar1 = param_1 + -0x143e02bd0 + (longlong)pcVar6;
+    pcVar1 = zoneName + -0x143e02bd0 + (longlong)pcVar6;
     cVar2 = *pcVar6;
     pcVar6 = pcVar6 + 1;
     if (lVar5 == 0) {
@@ -1956,14 +1957,14 @@ bool __cdecl DB_Zones_IsOptionalSubZone(char *param_1)
     }
   }
   pcVar6 = "dbgshd_";
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar5 = 7;
   while( true ) {
-    pcVar1 = param_1 + -0x143e02bd8 + (longlong)pcVar6;
+    pcVar1 = zoneName + -0x143e02bd8 + (longlong)pcVar6;
     cVar2 = *pcVar6;
     pcVar6 = pcVar6 + 1;
     if (lVar5 == 0) {
@@ -1975,12 +1976,12 @@ bool __cdecl DB_Zones_IsOptionalSubZone(char *param_1)
       return true;
     }
   }
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x1f1,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  pcVar6 = I_stristr(param_1,"_load");
+  pcVar6 = I_stristr(zoneName,"_load");
   for (; pcVar6 != (char *)0x0; pcVar6 = I_stristr(pcVar6 + 1,"_load")) {
     lVar5 = -1;
     do {
@@ -1989,31 +1990,31 @@ bool __cdecl DB_Zones_IsOptionalSubZone(char *param_1)
     if (lVar5 == 5) goto LAB_140c262e1;
   }
   pcVar6 = "techsets_";
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar5 = 9;
   do {
-    pcVar1 = param_1 + -0x143dff6d0 + (longlong)pcVar6;
+    pcVar1 = zoneName + -0x143dff6d0 + (longlong)pcVar6;
     cVar2 = *pcVar6;
     pcVar6 = pcVar6 + 1;
     if (lVar5 == 0) break;
     if (*pcVar1 != cVar2) {
-      bVar3 = DB_Zones_IsTransientZoneName(param_1);
+      bVar3 = DB_Zones_IsTransientZoneName(zoneName);
       if (!bVar3) {
         return false;
       }
       SEH_GetCurrentLanguageCode();
       Com_sprintf(local_128,0x100,"%s_");
-      uVar8 = 0xffffffffffffffff;
+      uVar7 = 0xffffffffffffffff;
       do {
-        uVar7 = uVar8 + 1;
-        lVar5 = uVar8 + 1;
-        uVar8 = uVar7;
+        n = uVar7 + 1;
+        lVar5 = uVar7 + 1;
+        uVar7 = n;
       } while (local_128[lVar5] != '\0');
-      iVar4 = I_strnicmp(param_1,local_128,uVar7);
+      iVar4 = I_strnicmp(zoneName,local_128,n);
       if (iVar4 != 0) {
         return false;
       }
@@ -2037,7 +2038,7 @@ LAB_140c262e1:
 
 // 140C25890  DB_Zones_IsFrontendPreloadZoneName  (database/db_zones.cpp:967)
 
-bool __cdecl DB_Zones_IsFrontendPreloadZoneName(char *param_1,uint param_2)
+bool __cdecl DB_Zones_IsFrontendPreloadZoneName(char *parentZoneName,uint zoneFlags)
 
 {
   byte bVar1;
@@ -2048,21 +2049,21 @@ bool __cdecl DB_Zones_IsFrontendPreloadZoneName(char *param_1,uint param_2)
   char *pcVar6;
   longlong lVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (parentZoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"(parentZoneName)","%s");
   }
-  if ((param_2 >> 0x14 & 1) != 0) {
+  if ((zoneFlags >> 0x14 & 1) != 0) {
     pbVar5 = &s_ui_boot;
-    if (param_1 == (char *)0x0) {
+    if (parentZoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
     lVar7 = 0x7fffffff;
     do {
-      bVar1 = (param_1 + -0x143e02cb8)[(longlong)pbVar5];
+      bVar1 = (parentZoneName + -0x143e02cb8)[(longlong)pbVar5];
       uVar4 = (uint)bVar1;
       bVar2 = *pbVar5;
       pbVar5 = pbVar5 + 1;
@@ -2080,14 +2081,14 @@ bool __cdecl DB_Zones_IsFrontendPreloadZoneName(char *param_1,uint param_2)
         }
         if (uVar4 != uVar3) {
           pbVar5 = &s_ui;
-          if (param_1 == (char *)0x0) {
+          if (parentZoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                ASSERT_TYPE_SANITY,"( s0 )","%s");
           }
           lVar7 = 0x7fffffff;
           do {
-            bVar1 = (param_1 + -0x143d4cb04)[(longlong)pbVar5];
+            bVar1 = (parentZoneName + -0x143d4cb04)[(longlong)pbVar5];
             uVar4 = (uint)bVar1;
             bVar2 = *pbVar5;
             pbVar5 = pbVar5 + 1;
@@ -2105,14 +2106,14 @@ bool __cdecl DB_Zones_IsFrontendPreloadZoneName(char *param_1,uint param_2)
               }
               if (uVar4 != uVar3) {
                 pcVar6 = "mp_frontend";
-                if (param_1 == (char *)0x0) {
+                if (parentZoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4
                                      ,ASSERT_TYPE_SANITY,"( s0 )","%s");
                 }
                 lVar7 = 0xb;
                 do {
-                  bVar1 = (param_1 + -0x143dff688)[(longlong)pcVar6];
+                  bVar1 = (parentZoneName + -0x143dff688)[(longlong)pcVar6];
                   uVar4 = (uint)bVar1;
                   bVar2 = *pcVar6;
                   pcVar6 = pcVar6 + 1;
@@ -2188,7 +2189,9 @@ bool __cdecl DB_Zones_IsFrontendPreloadZoneName(char *param_1,uint param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 bool __cdecl
-DB_Zones_BeginZoneLoad(char *param_1,char *param_2,uint param_3,bool param_4,bool param_5)
+DB_Zones_BeginZoneLoad
+          (char *zoneName,char *parentZoneName,uint zoneFlags,bool processingPreloadedFiles,
+          bool wasPaused)
 
 {
   ushort uVar1;
@@ -2199,7 +2202,7 @@ DB_Zones_BeginZoneLoad(char *param_1,char *param_2,uint param_3,bool param_4,boo
   int iVar6;
   uint uVar7;
   ulonglong uVar8;
-  char *pcVar9;
+  char *expr;
   
   bVar2 = Sys_IsDatabaseThread();
   if (!bVar2) {
@@ -2207,22 +2210,22 @@ DB_Zones_BeginZoneLoad(char *param_1,char *param_2,uint param_3,bool param_4,boo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x3e1,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x3e2,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*zoneName == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x3e3,
                        ASSERT_TYPE_ASSERT,"(zoneName[0] != \'\\0\')","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (parentZoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x3e4,
                        ASSERT_TYPE_ASSERT,"(parentZoneName)","%s");
   }
-  if (*param_2 == '\0') {
+  if (*parentZoneName == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x3e5,
                        ASSERT_TYPE_ASSERT,"(parentZoneName[0] != \'\\0\')","%s");
@@ -2232,24 +2235,24 @@ DB_Zones_BeginZoneLoad(char *param_1,char *param_2,uint param_3,bool param_4,boo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x3e6,
                        ASSERT_TYPE_ASSERT,"(s_zones.loadingZoneIndex == DEFAULT_ZONE_INDEX)","%s");
   }
-  if (param_5) {
-    if (param_4) {
+  if (wasPaused) {
+    if (processingPreloadedFiles) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x3eb,
                          ASSERT_TYPE_ASSERT,"(!processingPreloadedFiles)","%s");
     }
   }
-  else if (!param_4) {
-    iVar6 = DB_Zones_GetZoneIndexFromName(param_1);
+  else if (!processingPreloadedFiles) {
+    iVar6 = DB_Zones_GetZoneIndexFromName(zoneName);
     if (iVar6 != 0xffff) {
-      DB_Zones_GetZoneIndexFromName(param_1);
+      DB_Zones_GetZoneIndexFromName(zoneName);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x3fb,
                          ASSERT_TYPE_ASSERT,
                          "( DB_Zones_GetZoneIndexFromName( zoneName ) ) == ( INVALID_ZONE_INDEX )",
                          "%s == %s\n\t%u, %u");
     }
-    iVar6 = DB_Zones_GetZoneIndexFromName(param_1);
+    iVar6 = DB_Zones_GetZoneIndexFromName(zoneName);
     if (iVar6 != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x126,
@@ -2265,30 +2268,30 @@ DB_Zones_BeginZoneLoad(char *param_1,char *param_2,uint param_3,bool param_4,boo
     } while (uVar4 < 0x7a4);
     if (uVar4 == 0xffff) {
       iVar6 = 0x133;
-      pcVar9 = "(zoneIndex != INVALID_ZONE_INDEX)";
+      expr = "(zoneIndex != INVALID_ZONE_INDEX)";
 LAB_140c228ab:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",iVar6,
-                         ASSERT_TYPE_ASSERT,pcVar9,"%s");
+                         ASSERT_TYPE_ASSERT,expr,"%s");
     }
     if (uVar4 == 0) {
       iVar6 = 0x134;
-      pcVar9 = "(zoneIndex != DEFAULT_ZONE_INDEX)";
+      expr = "(zoneIndex != DEFAULT_ZONE_INDEX)";
       goto LAB_140c228ab;
     }
     if (uVar4 == 0x7a4) {
       Sys_Error((ObfuscateErrorText)0x143e01c00);
     }
     memset(s_zones.zones + uVar4,0,0x110);
-    Core_strcpy(s_zones.zones[uVar4].name,0x40,param_1);
-    uVar3 = DB_Zones_GetHashIndex(param_1);
+    Core_strcpy(s_zones.zones[uVar4].name,0x40,zoneName);
+    uVar3 = DB_Zones_GetHashIndex(zoneName);
     uVar1 = s_zones.nameHashTable[uVar3];
     s_zones.nameHashTable[uVar3] = uVar4;
     s_zones.zones[uVar4].nextHashEntry = uVar1;
     s_zones.zoneHandleGeneration[uVar4] = s_zones.zoneHandleGeneration[uVar4] + 1;
-    uVar5 = DB_Zones_GetZoneIndexFromName(param_1);
+    uVar5 = DB_Zones_GetZoneIndexFromName(zoneName);
     if (uVar5 != uVar4) {
-      DB_Zones_GetZoneIndexFromName(param_1);
+      DB_Zones_GetZoneIndexFromName(zoneName);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x3fd,
                          ASSERT_TYPE_ASSERT,
@@ -2296,14 +2299,14 @@ LAB_140c228ab:
                          "%s == %s\n\t%u, %u");
     }
     s_zones.loadingZoneIndex = uVar4;
-    if (((param_3 & 0x82000) != 0) &&
+    if (((zoneFlags & 0x82000) != 0) &&
        (s_zones.commonMPTransientCount = s_zones.commonMPTransientCount + 1,
        800 < s_zones.commonMPTransientCount)) {
       Sys_Error((ObfuscateErrorText)0x143e02fb0);
     }
     goto LAB_140c229eb;
   }
-  uVar5 = DB_Zones_GetZoneIndexFromName(param_1);
+  uVar5 = DB_Zones_GetZoneIndexFromName(zoneName);
   if (uVar5 == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x3f6,
@@ -2327,9 +2330,9 @@ LAB_140c229eb:
                       );
   }
   uVar7 = (uint)s_zones.loadingZoneIndex;
-  uVar5 = DB_Zones_GetZoneIndexFromName(param_1);
+  uVar5 = DB_Zones_GetZoneIndexFromName(zoneName);
   if (uVar5 != uVar7) {
-    DB_Zones_GetZoneIndexFromName(param_1);
+    DB_Zones_GetZoneIndexFromName(zoneName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x40f,
                        ASSERT_TYPE_ASSERT,
@@ -2337,7 +2340,7 @@ LAB_140c229eb:
                        ,"%s == %s\n\t%u, %u");
   }
   uVar8 = (ulonglong)s_zones.loadingZoneIndex;
-  if (param_5) {
+  if (wasPaused) {
     if (s_zones.zones[uVar8].loadComplete != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x415,
@@ -2349,37 +2352,37 @@ LAB_140c229eb:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x416,
                          ASSERT_TYPE_ASSERT,"(zone.assetList.assetCount)","%s");
     }
-    if (param_4) {
+    if (processingPreloadedFiles) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x417,
                          ASSERT_TYPE_ASSERT,"(!processingPreloadedFiles)","%s");
     }
   }
   else {
-    if (param_4) {
+    if (processingPreloadedFiles) {
       if ((s_zones.zones[uVar8].flags & 0x3f00000) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x41e,
                            ASSERT_TYPE_ASSERT,"(zone.flags & DB_MASK_PRELOAD_ZONES)","%s");
       }
-      if ((param_3 & 0x3f00000) != 0) {
+      if ((zoneFlags & 0x3f00000) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x41f,
                            ASSERT_TYPE_ASSERT,"(( zoneFlags & DB_MASK_PRELOAD_ZONES ) == 0)","%s");
       }
     }
     s_zones.zones[uVar8].worldTransientIndex = 0;
-    if ((param_3 & 0xc000) != 0) {
-      if ((param_3 >> 0xf & 1) == 0) {
-        if ((param_3 >> 0xe & 1) == 0) {
+    if ((zoneFlags & 0xc000) != 0) {
+      if ((zoneFlags >> 0xf & 1) == 0) {
+        if ((zoneFlags >> 0xe & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x432,
                              ASSERT_TYPE_ASSERT,"(zoneFlags & DB_ZONE_TRANSIENT_WORLD_SP)","%s");
         }
-        uVar5 = DB_Transients_GetWorldTransientIndexFromList(param_1);
+        uVar5 = DB_Transients_GetWorldTransientIndexFromList(zoneName);
       }
       else {
-        uVar5 = DB_Transients_GetWorldTransientIndexFromName(param_1);
+        uVar5 = DB_Transients_GetWorldTransientIndexFromName(zoneName);
       }
       if (uVar5 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
@@ -2417,20 +2420,20 @@ LAB_140c229eb:
       s_zones.worldTransientZoneIndices[s_zones.zones[uVar8].worldTransientIndex] =
            s_zones.loadingZoneIndex;
     }
-    s_zones.zones[uVar8].flags = param_3;
-    bVar2 = DB_Zones_IsFrontendPreloadZoneName(param_2,param_3);
+    s_zones.zones[uVar8].flags = zoneFlags;
+    bVar2 = DB_Zones_IsFrontendPreloadZoneName(parentZoneName,zoneFlags);
     *(bool *)(uVar8 * 0x110 + 0x14a3bee52) = bVar2;
-    if (param_3 == 0) {
+    if (zoneFlags == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x10d,
                          ASSERT_TYPE_ASSERT,"(zoneFlags)","%s");
     }
-    if ((param_3 & param_3 - 1) != 0) {
+    if ((zoneFlags & zoneFlags - 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x10e,
                          ASSERT_TYPE_ASSERT,"(IsPowerOf2( zoneFlags ))","%s");
     }
-    if (0x1f < (uint)LZCOUNT(param_3)) {
+    if (0x1f < (uint)LZCOUNT(zoneFlags)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x110,
                          ASSERT_TYPE_ASSERT,
@@ -2449,7 +2452,7 @@ LAB_140c229eb:
                         );
     }
     s_zones.zoneLoadOrder[(uint)s_zones.loadingZoneIndex] =
-         s_zones.zoneFlagClzOrder[(uint)LZCOUNT(param_3)];
+         s_zones.zoneFlagClzOrder[(uint)LZCOUNT(zoneFlags)];
   }
   uVar7 = (uint)s_zones.loadingZoneIndex;
   uVar5 = DB_Zones_GetZoneIndexFromName(s_zones.zones[uVar8].name);
@@ -2494,12 +2497,12 @@ LAB_140c229eb:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_Zones_RemoveXPak(int param_1)
+void __cdecl DB_Zones_RemoveXPak(int zoneIndex)
 
 {
-  DB_Zone *pDVar1;
+  DB_Zone *zoneName;
   
-  if (0x7a3 < (uint)param_1) {
+  if (0x7a3 < (uint)zoneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x183,
                        ASSERT_TYPE_ASSERT,
@@ -2507,17 +2510,17 @@ void __cdecl DB_Zones_RemoveXPak(int param_1)
                        ,"zoneIndex doesn\'t index ARRAY_COUNT( s_zones.zones )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_zones.zones[param_1].name[0] == '\0') {
+  if (s_zones.zones[zoneIndex].name[0] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x49c,
                        ASSERT_TYPE_ASSERT,"(DB_Zones_IsValidZoneIndex( zoneIndex ))","%s");
   }
-  pDVar1 = DB_Zones_GetZoneFromIndex(param_1);
-  if ((pDVar1->flags & 0x3cff000) == 0) {
-    XPak_RemovePackFilesForZone(pDVar1->name);
+  zoneName = DB_Zones_GetZoneFromIndex(zoneIndex);
+  if ((zoneName->flags & 0x3cff000) == 0) {
+    XPak_RemovePackFilesForZone(zoneName->name);
     return;
   }
-  if (pDVar1->addedXPaks != false) {
+  if (zoneName->addedXPaks != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x4ad,
                        ASSERT_TYPE_ASSERT,"( !r_zone.addedXPaks )",
@@ -2560,7 +2563,9 @@ void __cdecl DB_Zones_RemoveXPak(int param_1)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 DB_LoadXFileReturn __cdecl
-DB_Zones_PerformZoneLoad(bool param_1,bool param_2,bool param_3,DB_FastFileFailureMode param_4)
+DB_Zones_PerformZoneLoad
+          (bool processingPreloadedFiles,bool isBaseMap,bool wasPaused,
+          DB_FastFileFailureMode failureMode)
 
 {
   XAssetType XVar1;
@@ -2568,14 +2573,14 @@ DB_Zones_PerformZoneLoad(bool param_1,bool param_2,bool param_3,DB_FastFileFailu
   bool bVar3;
   DB_LoadXFileReturn DVar4;
   XZoneHandleUnique XVar5;
-  DB_Zone *_Dst;
+  DB_Zone *value;
   char *pcVar6;
-  char *pcVar7;
-  XZoneMemory *pXVar8;
-  XAsset *pXVar9;
-  longlong lVar10;
-  ulonglong uVar11;
-  uint uVar12;
+  char *value_00;
+  XZoneMemory *outZoneMem;
+  XAsset *pXVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  uint uVar10;
   
   bVar3 = DB_BackendCallbacks_AnyCallbacksToSubmit();
   if (bVar3) {
@@ -2596,56 +2601,56 @@ DB_Zones_PerformZoneLoad(bool param_1,bool param_2,bool param_3,DB_FastFileFailu
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x4bd,
                        ASSERT_TYPE_ASSERT,"(s_zones.loadingZoneIndex != DEFAULT_ZONE_INDEX)","%s");
   }
-  uVar12 = (uint)s_zones.loadingZoneIndex;
-  _Dst = DB_Zones_GetZoneFromIndex(uVar12);
-  if (param_1) {
-    pcVar7 = "ProcessingPreloaded";
+  uVar10 = (uint)s_zones.loadingZoneIndex;
+  value = DB_Zones_GetZoneFromIndex(uVar10);
+  if (processingPreloadedFiles) {
+    value_00 = "ProcessingPreloaded";
   }
   else {
     if (g_dbPreloading == false) {
-      pcVar7 = "Regular-Unpaused";
+      value_00 = "Regular-Unpaused";
       pcVar6 = "Regular";
     }
     else {
-      pcVar7 = "Preloading-Unpaused";
+      value_00 = "Preloading-Unpaused";
       pcVar6 = "Preloading";
     }
-    if (!param_3) {
-      pcVar7 = pcVar6;
+    if (!wasPaused) {
+      value_00 = pcVar6;
     }
   }
-  CrashReport_AddKVP("LastFastfile",_Dst->name);
-  CrashReport_AddKVP("LastFastfileLoadType",pcVar7);
-  if (param_1) {
-    if (param_3) {
+  CrashReport_AddKVP("LastFastfile",value->name);
+  CrashReport_AddKVP("LastFastfileLoadType",value_00);
+  if (processingPreloadedFiles) {
+    if (wasPaused) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x4ce,
                          ASSERT_TYPE_ASSERT,"(!wasPaused)","%s");
     }
     ProfLoad_DB_Begin("DB_ProcessPreloadedXFile");
-    DB_ProcessPreloadedXFile(&_Dst->mem,&_Dst->assetList,_Dst->name);
+    DB_ProcessPreloadedXFile(&value->mem,&value->assetList,value->name);
     ProfLoad_DB_End();
     DVar4 = LOADED;
   }
   else {
-    if (_Dst->loadComplete != false) {
+    if (value->loadComplete != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x4d9,
                          ASSERT_TYPE_ASSERT,"(!r_zone.loadComplete)","%s");
     }
-    if ((!param_3) && ((_Dst->assetList).assetCount != 0)) {
+    if ((!wasPaused) && ((value->assetList).assetCount != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x4dd,
                          ASSERT_TYPE_ASSERT,"(r_zone.assetList.assetCount == 0)","%s");
     }
-    DVar4 = DB_LoadXFile(_Dst->name,&_Dst->mem,&_Dst->assetList,_Dst->flags,param_3,param_4,
-                         (DB_AuthSignature *)0x0);
+    DVar4 = DB_LoadXFile(value->name,&value->mem,&value->assetList,value->flags,wasPaused,
+                         failureMode,(DB_AuthSignature *)0x0);
   }
-  uVar11 = 0;
-  pXVar8 = &_Dst->mem;
-  if (((_Dst->addedXPaks == false) && ((_Dst->flags & 0x3cff000) == 0)) &&
-     (bVar3 = XPak_AddPackFilesForZone(_Dst->name), bVar3)) {
-    _Dst->addedXPaks = true;
+  uVar9 = 0;
+  outZoneMem = &value->mem;
+  if (((value->addedXPaks == false) && ((value->flags & 0x3cff000) == 0)) &&
+     (bVar3 = XPak_AddPackFilesForZone(value->name), bVar3)) {
+    value->addedXPaks = true;
   }
   if (DVar4 - CANCELLED < 2) {
     if (uVar2 != s_zones.loadingZoneIndex) {
@@ -2694,15 +2699,15 @@ DB_Zones_PerformZoneLoad(bool param_1,bool param_2,bool param_3,DB_FastFileFailu
     }
     s_zones.loadingZoneIndex = 0;
     if (DVar4 == LOADED) {
-      if (((_Dst->flags & 0x400) != 0) && ((_Dst->assetList).assetCount != 0)) {
+      if (((value->flags & 0x400) != 0) && ((value->assetList).assetCount != 0)) {
         do {
-          pXVar9 = (_Dst->assetList).assets + uVar11;
-          if (pXVar9 == (XAsset *)0x0) {
+          pXVar7 = (value->assetList).assets + uVar9;
+          if (pXVar7 == (XAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",
                                0x50,ASSERT_TYPE_ASSERT,"(asset)","%s");
           }
-          XVar1 = pXVar9->type;
+          XVar1 = pXVar7->type;
           if (ASSET_TYPE_EDGE_LIST < XVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",
@@ -2723,7 +2728,7 @@ DB_Zones_PerformZoneLoad(bool param_1,bool param_2,bool param_3,DB_FastFileFailu
                                "(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                                "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
           }
-          if ((pXVar9->header).physicsLibrary == (PhysicsLibrary *)0x0) {
+          if ((pXVar7->header).physicsLibrary == (PhysicsLibrary *)0x0) {
             if (XVar1 < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",
@@ -2736,40 +2741,40 @@ DB_Zones_PerformZoneLoad(bool param_1,bool param_2,bool param_3,DB_FastFileFailu
                                "(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                                "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
           }
-          DB_MyChanges_LoadAsset(pXVar9->type,((pXVar9->header).physicsLibrary)->name);
-          uVar12 = (int)uVar11 + 1;
-          uVar11 = (ulonglong)uVar12;
-        } while (uVar12 < (_Dst->assetList).assetCount);
+          DB_MyChanges_LoadAsset(pXVar7->type,((pXVar7->header).physicsLibrary)->name);
+          uVar10 = (int)uVar9 + 1;
+          uVar9 = (ulonglong)uVar10;
+        } while (uVar10 < (value->assetList).assetCount);
       }
     }
     else if (DVar4 == FAILED) {
-      DB_CloseAllFileHandles(pXVar8);
-      lVar10 = 6;
+      DB_CloseAllFileHandles(outZoneMem);
+      lVar8 = 6;
       do {
-        if (pXVar8->alloc[0].size != 0) {
+        if (outZoneMem->alloc[0].size != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x53b,
                              ASSERT_TYPE_ASSERT,"(r_zone.mem.alloc[memType].size == 0)","%s");
         }
-        if (pXVar8->alloc[0].pageRange.firstPageID != 0xffffffff) {
+        if (outZoneMem->alloc[0].pageRange.firstPageID != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x53c,
                              ASSERT_TYPE_ASSERT,
                              "(r_zone.mem.alloc[memType].pageRange.firstPageID == MEM_PAGEID_INVALID)"
                              ,"%s");
         }
-        if (pXVar8->alloc[0].pageRange.lastPageID != 0xffffffff) {
+        if (outZoneMem->alloc[0].pageRange.lastPageID != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x53d,
                              ASSERT_TYPE_ASSERT,
                              "(r_zone.mem.alloc[memType].pageRange.lastPageID == MEM_PAGEID_INVALID)"
                              ,"%s");
         }
-        pXVar8 = (XZoneMemory *)(pXVar8->alloc + 1);
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
-      DB_Zones_RemoveFromHashTable(uVar12);
-      memset(_Dst,0,0x110);
+        outZoneMem = (XZoneMemory *)(outZoneMem->alloc + 1);
+        lVar8 = lVar8 + -1;
+      } while (lVar8 != 0);
+      DB_Zones_RemoveFromHashTable(uVar10);
+      memset(value,0,0x110);
     }
   }
   DB_BackendCallbacks_EndExclusiveAccess();
@@ -2779,19 +2784,19 @@ DB_Zones_PerformZoneLoad(bool param_1,bool param_2,bool param_3,DB_FastFileFailu
 
 // 140C223E0  DB_CloseTemporaryFileHandles  (database/db_zones.cpp:1401)
 
-void __cdecl DB_CloseTemporaryFileHandles(DB_FFOpenData *param_1)
+void __cdecl DB_CloseTemporaryFileHandles(DB_FFOpenData *outOpenData)
 
 {
   uint uVar1;
   
   Sys_ProfBeginNamedEvent(0xff808080,"DB_CloseTemporaryFileHandles");
-  DB_File_CloseDBFile(&(param_1->baseFastfile).dbFileHandle);
+  DB_File_CloseDBFile(&(outOpenData->baseFastfile).dbFileHandle);
   uVar1 = 0;
-  if (param_1->diffCount != 0) {
+  if (outOpenData->diffCount != 0) {
     do {
-      DB_File_CloseDBFile(&param_1->diff[uVar1].file.dbFileHandle);
+      DB_File_CloseDBFile(&outOpenData->diff[uVar1].file.dbFileHandle);
       uVar1 = uVar1 + 1;
-    } while (uVar1 < param_1->diffCount);
+    } while (uVar1 < outOpenData->diffCount);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -2800,7 +2805,7 @@ void __cdecl DB_CloseTemporaryFileHandles(DB_FFOpenData *param_1)
 
 // 140C22170  DB_CloseAllFileHandles  (database/db_zones.cpp:1416)
 
-void __cdecl DB_CloseAllFileHandles(XZoneMemory *param_1)
+void __cdecl DB_CloseAllFileHandles(XZoneMemory *outZoneMem)
 
 {
   XZoneTemporaryLoadData *pXVar1;
@@ -2810,7 +2815,7 @@ void __cdecl DB_CloseAllFileHandles(XZoneMemory *param_1)
   ulonglong uVar4;
   
   Sys_ProfBeginNamedEvent(0xff808080,"DB_CloseAllFileHandles");
-  pXVar1 = param_1->tempData;
+  pXVar1 = outZoneMem->tempData;
   if (pXVar1 != (XZoneTemporaryLoadData *)0x0) {
     Sys_ProfBeginNamedEvent(0xff808080,"DB_CloseTemporaryFileHandles");
     DB_File_CloseDBFile(&(pXVar1->openData).baseFastfile.dbFileHandle);
@@ -2824,7 +2829,7 @@ void __cdecl DB_CloseAllFileHandles(XZoneMemory *param_1)
       } while (uVar3 < (pXVar1->openData).diffCount);
     }
     Sys_ProfEndNamedEvent();
-    pXVar1 = param_1->tempData;
+    pXVar1 = outZoneMem->tempData;
     if ((pXVar1->residentLoader != (DB_AsyncIWFileLoad *)0x0) &&
        (bVar2 = DB_AsyncIWFileLoad::IsShutdown(pXVar1->residentLoader), !bVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -2973,10 +2978,10 @@ void __cdecl DB_Zones_UpdateInUseFlags(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_Zones_AddInUseFlags(uint param_1)
+void __cdecl DB_Zones_AddInUseFlags(uint flags)
 
 {
-  s_zones.inUseFlags = s_zones.inUseFlags | param_1;
+  s_zones.inUseFlags = s_zones.inUseFlags | flags;
   return;
 }
 
@@ -3014,87 +3019,87 @@ void __cdecl DB_Zones_AddInUseFlags(uint param_1)
 void __cdecl DB_Zones_MarkAllLoadsCompleted(void)
 
 {
-  DB_Zone *pDVar1;
+  DB_Zone *zoneName;
+  bool bVar1;
   bool bVar2;
   bool bVar3;
-  bool bVar4;
-  char *pcVar5;
-  uint uVar6;
-  uint *puVar7;
+  char *pcVar4;
+  uint uVar5;
+  uint *puVar6;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
   Mem_LargeLocal local_50;
   
-  bVar2 = Sys_IsMainThread();
-  if (!bVar2) {
+  bVar1 = Sys_IsMainThread();
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x5fb,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  bVar4 = false;
-  bVar2 = false;
-  uVar6 = 0;
-  puVar7 = &s_zones.zones[0].flags;
+  bVar3 = false;
+  bVar1 = false;
+  uVar5 = 0;
+  puVar6 = &s_zones.zones[0].flags;
   do {
-    if (*(bool *)(puVar7 + 2) == false) {
-      bVar3 = Sys_IsMainThread();
-      if (!bVar3) {
+    if (*(bool *)(puVar6 + 2) == false) {
+      bVar2 = Sys_IsMainThread();
+      if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x5ba,
                            ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
       }
-      if (s_zones.zones[(int)uVar6].name[0] != '\0') {
-        if (s_zones.zones[(int)uVar6].flags == 0) {
+      if (s_zones.zones[(int)uVar5].name[0] != '\0') {
+        if (s_zones.zones[(int)uVar5].flags == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x5c3,
                              ASSERT_TYPE_ASSERT,"(s_zones.zones[zoneIndex].flags)","%s");
         }
-        bVar3 = DB_IsFastfileFullyLoaded(s_zones.zones[(int)uVar6].name,uVar6);
-        if ((bVar3) && (s_zones.zones[uVar6].loadComplete = true, bVar2 = bVar4, *puVar7 == 0x100))
+        bVar2 = DB_IsFastfileFullyLoaded(s_zones.zones[(int)uVar5].name,uVar5);
+        if ((bVar2) && (s_zones.zones[uVar5].loadComplete = true, bVar1 = bVar3, *puVar6 == 0x100))
         {
-          bVar4 = true;
-          bVar2 = true;
+          bVar3 = true;
+          bVar1 = true;
         }
       }
     }
-    uVar6 = uVar6 + 1;
-    puVar7 = puVar7 + 0x44;
-  } while (uVar6 < 0x7a4);
+    uVar5 = uVar5 + 1;
+    puVar6 = puVar6 + 0x44;
+  } while (uVar5 < 0x7a4);
   Sys_ProfBeginNamedEvent(0xffffffff,"DB_Zones_UpdateInUseFlags");
-  bVar4 = Sys_IsMainThread();
-  uVar6 = 0;
-  if (!bVar4) {
+  bVar3 = Sys_IsMainThread();
+  uVar5 = 0;
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x5ad,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  bVar4 = Sys_IsMainThread();
-  if (!bVar4) {
+  bVar3 = Sys_IsMainThread();
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x599,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  uVar8 = 0;
+  uVar7 = 0;
   if (s_zones.zones[0].flags == 0) {
-    uVar9 = 1;
-    puVar7 = &s_zones.zones[1].flags;
+    uVar8 = 1;
+    puVar6 = &s_zones.zones[1].flags;
     do {
-      if ((*puVar7 & *puVar7 - 1) != 0) {
+      if ((*puVar6 & *puVar6 - 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x5a1,
                            ASSERT_TYPE_ASSERT,"(IsPowerOf2( s_zones.zones[zoneIndex].flags ))","%s")
         ;
       }
-      uVar8 = uVar8 | *puVar7;
-      uVar9 = uVar9 + 1;
-      puVar7 = puVar7 + 0x44;
-    } while (uVar9 < 0x7a4);
-    s_zones.inUseFlags = uVar8;
+      uVar7 = uVar7 | *puVar6;
+      uVar8 = uVar8 + 1;
+      puVar6 = puVar6 + 0x44;
+    } while (uVar8 < 0x7a4);
+    s_zones.inUseFlags = uVar7;
     Sys_ProfEndNamedEvent();
-    if (bVar2) {
+    if (bVar1) {
       do {
-        if (uVar6 != 0) {
-          if (0x7a3 < uVar6) {
+        if (uVar5 != 0) {
+          if (0x7a3 < uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x183,
                                ASSERT_TYPE_ASSERT,
@@ -3103,9 +3108,9 @@ void __cdecl DB_Zones_MarkAllLoadsCompleted(void)
                                "zoneIndex doesn\'t index ARRAY_COUNT( s_zones.zones )\n\t%i not in [0, %i)"
                               );
           }
-          pDVar1 = s_zones.zones + (int)uVar6;
-          if (pDVar1->name[0] != '\0') {
-            if (0x7a3 < uVar6) {
+          zoneName = s_zones.zones + (int)uVar5;
+          if (zoneName->name[0] != '\0') {
+            if (0x7a3 < uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",
                                  0x183,ASSERT_TYPE_ASSERT,
@@ -3114,16 +3119,16 @@ void __cdecl DB_Zones_MarkAllLoadsCompleted(void)
                                  "zoneIndex doesn\'t index ARRAY_COUNT( s_zones.zones )\n\t%i not in [0, %i)"
                                 );
             }
-            if (pDVar1->name[0] == '\0') {
+            if (zoneName->name[0] == '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",
                                  0x192,ASSERT_TYPE_ASSERT,"(r_zone.name[0] != \'\\0\')","%s");
             }
-            bVar2 = DB_Zones_IsTransientZoneName(pDVar1->name);
-            if (!bVar2) {
+            bVar1 = DB_Zones_IsTransientZoneName(zoneName->name);
+            if (!bVar1) {
               Mem_LargeLocal::Mem_LargeLocal(&local_50,0x18000,"max_raw_buf buf");
-              pcVar5 = DB_ReadRawFile(pDVar1->name,local_50.m_ptr,0x18000);
-              if ((pcVar5 != (char *)0x0) && (*pcVar5 != '\0')) {
+              pcVar4 = DB_ReadRawFile(zoneName->name,local_50.m_ptr,0x18000);
+              if ((pcVar4 != (char *)0x0) && (*pcVar4 != '\0')) {
                 Com_PrintError(1,"There were errors when building fast file \'%s\'\n");
                 Com_PrintError(1,"%s");
                 Com_PrintError(1,"\n");
@@ -3132,8 +3137,8 @@ void __cdecl DB_Zones_MarkAllLoadsCompleted(void)
             }
           }
         }
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < 0x7a4);
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < 0x7a4);
     }
     return;
   }
@@ -3173,7 +3178,7 @@ void __cdecl DB_Zones_MarkAllLoadsCompleted(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_Zones_AreZonesWithFlagsLoaded(uint param_1)
+bool __cdecl DB_Zones_AreZonesWithFlagsLoaded(uint dbZoneFlags)
 
 {
   bool bVar1;
@@ -3187,11 +3192,11 @@ bool __cdecl DB_Zones_AreZonesWithFlagsLoaded(uint param_1)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   bVar1 = false;
-  if ((s_zones.inUseFlags & param_1) != 0) {
+  if ((s_zones.inUseFlags & dbZoneFlags) != 0) {
     uVar3 = 0;
     pbVar2 = &s_zones.zones[0].loadComplete;
     do {
-      if ((*(uint *)(pbVar2 + -8) & param_1) != 0) {
+      if ((*(uint *)(pbVar2 + -8) & dbZoneFlags) != 0) {
         if (*pbVar2 == false) {
           return false;
         }
@@ -3242,7 +3247,7 @@ bool __cdecl DB_Zones_AreZonesWithFlagsLoaded(uint param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_Zones_UnloadAndFreeZone(int param_1,bool param_2)
+void __cdecl DB_Zones_UnloadAndFreeZone(int zoneIndex,bool freeGpuWait)
 
 {
   uint *puVar1;
@@ -3270,13 +3275,13 @@ void __cdecl DB_Zones_UnloadAndFreeZone(int param_1,bool param_2)
   dvar_t *pdVar23;
   long lVar24;
   bool bVar25;
-  int iVar26;
-  DB_Zone *pDVar27;
-  longlong lVar28;
-  uint uVar29;
-  GfxWorldTransientZoneDeferredReleaseWaitList *pGVar30;
+  int channel;
+  DB_Zone *pDVar26;
+  longlong lVar27;
+  uint uVar28;
+  GfxWorldTransientZoneDeferredReleaseWaitList *pGVar29;
+  uint uVar30;
   uint uVar31;
-  uint uVar32;
   undefined1 auStackY_238 [32];
   uint uStack_144;
   GfxWorldTransientZoneDeferredReleasePointers local_138;
@@ -3290,63 +3295,63 @@ void __cdecl DB_Zones_UnloadAndFreeZone(int param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x649,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  pDVar27 = DB_Zones_GetZoneFromIndex(param_1);
-  uVar32 = 0;
-  pXVar2 = (pDVar27->mem).tempData;
+  pDVar26 = DB_Zones_GetZoneFromIndex(zoneIndex);
+  uVar31 = 0;
+  pXVar2 = (pDVar26->mem).tempData;
   if (pXVar2 != (XZoneTemporaryLoadData *)0x0) {
     if (pXVar2->residentLoader != (DB_AsyncIWFileLoad *)0x0) {
       DB_AsyncIWFileLoad::Shutdown(pXVar2->residentLoader);
     }
-    uVar31 = 0;
+    uVar30 = 0;
     if ((pXVar2->openData).diffCount != 0) {
       do {
-        if (pXVar2->patchStreams[uVar31] != (DBBinaryPatchStream *)0x0) {
-          DB_AsyncIWFileLoad::Shutdown(&pXVar2->patchStreams[uVar31]->asyncFileLoad);
+        if (pXVar2->patchStreams[uVar30] != (DBBinaryPatchStream *)0x0) {
+          DB_AsyncIWFileLoad::Shutdown(&pXVar2->patchStreams[uVar30]->asyncFileLoad);
         }
-        uVar31 = uVar31 + 1;
-      } while (uVar31 < (pXVar2->openData).diffCount);
+        uVar30 = uVar30 + 1;
+      } while (uVar30 < (pXVar2->openData).diffCount);
     }
   }
-  DB_CloseAllFileHandles(&pDVar27->mem);
-  DB_Zones_RemoveFromHashTable(param_1);
+  DB_CloseAllFileHandles(&pDVar26->mem);
+  DB_Zones_RemoveFromHashTable(zoneIndex);
   lVar24 = g_gpuSwapFrame;
-  if (param_2) {
-    MVar3 = (pDVar27->mem).alloc[0].pageRange;
-    puVar4 = (pDVar27->mem).alloc[0].alloc;
-    uVar5 = (pDVar27->mem).alloc[0].size;
-    MVar6 = (pDVar27->mem).alloc[1].pageRange;
-    puVar7 = (pDVar27->mem).alloc[5].alloc;
-    uVar8 = (pDVar27->mem).alloc[5].size;
-    pXVar2 = (pDVar27->mem).tempData;
-    uVar9 = *(undefined8 *)&(pDVar27->mem).devPatchMemSavings;
-    puVar10 = (pDVar27->mem).alloc[1].alloc;
-    uVar11 = (pDVar27->mem).alloc[1].size;
-    MVar12 = (pDVar27->mem).alloc[2].pageRange;
-    puVar13 = (pDVar27->mem).alloc[2].alloc;
-    uVar14 = (pDVar27->mem).alloc[2].size;
-    MVar15 = (pDVar27->mem).alloc[3].pageRange;
-    puVar16 = (pDVar27->mem).alloc[3].alloc;
-    uVar17 = (pDVar27->mem).alloc[3].size;
-    MVar18 = (pDVar27->mem).alloc[4].pageRange;
-    puVar19 = (pDVar27->mem).alloc[4].alloc;
-    uVar20 = (pDVar27->mem).alloc[4].size;
-    MVar21 = (pDVar27->mem).alloc[5].pageRange;
+  if (freeGpuWait) {
+    MVar3 = (pDVar26->mem).alloc[0].pageRange;
+    puVar4 = (pDVar26->mem).alloc[0].alloc;
+    uVar5 = (pDVar26->mem).alloc[0].size;
+    MVar6 = (pDVar26->mem).alloc[1].pageRange;
+    puVar7 = (pDVar26->mem).alloc[5].alloc;
+    uVar8 = (pDVar26->mem).alloc[5].size;
+    pXVar2 = (pDVar26->mem).tempData;
+    uVar9 = *(undefined8 *)&(pDVar26->mem).devPatchMemSavings;
+    puVar10 = (pDVar26->mem).alloc[1].alloc;
+    uVar11 = (pDVar26->mem).alloc[1].size;
+    MVar12 = (pDVar26->mem).alloc[2].pageRange;
+    puVar13 = (pDVar26->mem).alloc[2].alloc;
+    uVar14 = (pDVar26->mem).alloc[2].size;
+    MVar15 = (pDVar26->mem).alloc[3].pageRange;
+    puVar16 = (pDVar26->mem).alloc[3].alloc;
+    uVar17 = (pDVar26->mem).alloc[3].size;
+    MVar18 = (pDVar26->mem).alloc[4].pageRange;
+    puVar19 = (pDVar26->mem).alloc[4].alloc;
+    uVar20 = (pDVar26->mem).alloc[4].size;
+    MVar21 = (pDVar26->mem).alloc[5].pageRange;
     uStack_144 = 0x300;
-    bVar25 = GfxWorldTransientZoneDeferredRelease_TakeOwnership(&local_138,param_1);
+    bVar25 = GfxWorldTransientZoneDeferredRelease_TakeOwnership(&local_138,zoneIndex);
     if (bVar25) {
       do {
         if (s_GfxWorldTransientZoneDeferredReleaseWaitList.numPointers < 0x300) {
-          uVar31 = 0;
-          pGVar30 = &s_GfxWorldTransientZoneDeferredReleaseWaitList;
+          uVar30 = 0;
+          pGVar29 = &s_GfxWorldTransientZoneDeferredReleaseWaitList;
           uStack_144 = 0;
           do {
-            uVar29 = LZCOUNT(~(pGVar30->freeList).array[0]);
-            uStack_144 = uStack_144 + uVar29;
-            if (uVar29 < 0x20) break;
-            uVar31 = uVar31 + 1;
-            pGVar30 = (GfxWorldTransientZoneDeferredReleaseWaitList *)
-                      ((pGVar30->freeList).array + 1);
-          } while (uVar31 < 0x18);
+            uVar28 = LZCOUNT(~(pGVar29->freeList).array[0]);
+            uStack_144 = uStack_144 + uVar28;
+            if (uVar28 < 0x20) break;
+            uVar30 = uVar30 + 1;
+            pGVar29 = (GfxWorldTransientZoneDeferredReleaseWaitList *)
+                      ((pGVar29->freeList).array + 1);
+          } while (uVar30 < 0x18);
           if (0x2ff < uStack_144) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
@@ -3395,7 +3400,7 @@ void __cdecl DB_Zones_UnloadAndFreeZone(int param_1,bool param_2)
              local_138.decalVolumes;
         s_GfxWorldTransientZoneDeferredReleaseWaitList.pointers[uStack_144].reflectionProbes =
              local_138.reflectionProbes;
-        bVar25 = GfxWorldTransientZoneDeferredRelease_TakeOwnership(&local_138,param_1);
+        bVar25 = GfxWorldTransientZoneDeferredRelease_TakeOwnership(&local_138,zoneIndex);
       } while (bVar25);
     }
     uVar22 = s_zones.gpuUnloadWaitList._328608_8_;
@@ -3404,7 +3409,7 @@ void __cdecl DB_Zones_UnloadAndFreeZone(int param_1,bool param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xbe,
                          ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
     }
-    lVar28 = s_zones.gpuUnloadWaitList._328608_8_ * 0xa8;
+    lVar27 = s_zones.gpuUnloadWaitList._328608_8_ * 0xa8;
     *(Mem_PageRange *)
      (s_zones.zoneHandleGeneration + s_zones.gpuUnloadWaitList._328608_8_ * 0x54 + 0x7a8) = MVar3;
     *(uchar **)(s_zones.zoneHandleGeneration + uVar22 * 0x54 + 0x7ac) = puVar4;
@@ -3422,27 +3427,27 @@ void __cdecl DB_Zones_UnloadAndFreeZone(int param_1,bool param_2)
     *(uchar **)(s_zones.zoneHandleGeneration + uVar22 * 0x54 + 0x7dc) = puVar19;
     *(ulong64 *)(s_zones.zoneHandleGeneration + uVar22 * 0x54 + 0x7e0) = uVar20;
     *(Mem_PageRange *)(s_zones.zoneHandleGeneration + uVar22 * 0x54 + 0x7e4) = MVar21;
-    *(uchar **)(&s_zones.gpuUnloadWaitList.field_0x80 + lVar28) = puVar7;
-    *(ulong64 *)(&s_zones.gpuUnloadWaitList.field_0x88 + lVar28) = uVar8;
-    *(XZoneTemporaryLoadData **)(&s_zones.gpuUnloadWaitList.field_0x90 + lVar28) = pXVar2;
-    *(undefined8 *)(&s_zones.gpuUnloadWaitList.field_0x98 + lVar28) = uVar9;
-    *(ulonglong *)(&s_zones.gpuUnloadWaitList.field_0xa0 + lVar28) = CONCAT44(uStack_144,lVar24);
+    *(uchar **)(&s_zones.gpuUnloadWaitList.field_0x80 + lVar27) = puVar7;
+    *(ulong64 *)(&s_zones.gpuUnloadWaitList.field_0x88 + lVar27) = uVar8;
+    *(XZoneTemporaryLoadData **)(&s_zones.gpuUnloadWaitList.field_0x90 + lVar27) = pXVar2;
+    *(undefined8 *)(&s_zones.gpuUnloadWaitList.field_0x98 + lVar27) = uVar9;
+    *(ulonglong *)(&s_zones.gpuUnloadWaitList.field_0xa0 + lVar27) = CONCAT44(uStack_144,lVar24);
     s_zones.gpuUnloadWaitList._328608_8_ = s_zones.gpuUnloadWaitList._328608_8_ + 1;
   }
   else {
-    bVar25 = GfxWorldTransientZoneDeferredRelease_TakeOwnership(&local_b8,param_1);
+    bVar25 = GfxWorldTransientZoneDeferredRelease_TakeOwnership(&local_b8,zoneIndex);
     if (bVar25) {
       do {
         GfxWorldTransientZoneDeferredRelease_Release(&local_b8);
-        bVar25 = GfxWorldTransientZoneDeferredRelease_TakeOwnership(&local_b8,param_1);
+        bVar25 = GfxWorldTransientZoneDeferredRelease_TakeOwnership(&local_b8,zoneIndex);
       } while (bVar25);
     }
-    DB_FreeXZoneMemory(&pDVar27->mem);
+    DB_FreeXZoneMemory(&pDVar26->mem);
   }
-  iVar26 = DB_GetLogChannel();
-  Com_Printf(iVar26,"Unloaded fastfile %s\n");
-  if (pDVar27->worldTransientIndex != 0) {
-    if (0x5ff < pDVar27->worldTransientIndex) {
+  channel = DB_GetLogChannel();
+  Com_Printf(channel,"Unloaded fastfile %s\n");
+  if (pDVar26->worldTransientIndex != 0) {
+    if (0x5ff < pDVar26->worldTransientIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x68e,
                          ASSERT_TYPE_ASSERT,
@@ -3451,10 +3456,10 @@ void __cdecl DB_Zones_UnloadAndFreeZone(int param_1,bool param_2)
                          "r_zone.worldTransientIndex doesn\'t index ARRAY_COUNT( s_zones.worldTransientZoneIndices )\n\t%i not in [0, %i)"
                         );
     }
-    s_zones.worldTransientZoneIndices[pDVar27->worldTransientIndex] = 0;
+    s_zones.worldTransientZoneIndices[pDVar26->worldTransientIndex] = 0;
   }
-  DB_UnloadHashLookupData(pDVar27->name);
-  memset(pDVar27,0,0x110);
+  DB_UnloadHashLookupData(pDVar26->name);
+  memset(pDVar26,0,0x110);
   pdVar23 = DCONST_DVARBOOL_db_comprehensiveSanityChecks;
   if (DCONST_DVARBOOL_db_comprehensiveSanityChecks == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3463,12 +3468,12 @@ void __cdecl DB_Zones_UnloadAndFreeZone(int param_1,bool param_2)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_db_comprehensiveSanityChecks);
   if ((pdVar23->current).enabled != false) {
-    pDVar27 = s_zones.zones;
+    pDVar26 = s_zones.zones;
     do {
-      if (pDVar27->name[0] != '\0') {
-        uVar31 = DB_Zones_GetZoneIndexFromName(s_zones.zones[(int)uVar32].name);
-        if (uVar31 != uVar32) {
-          DB_Zones_GetZoneIndexFromName(s_zones.zones[(int)uVar32].name);
+      if (pDVar26->name[0] != '\0') {
+        uVar30 = DB_Zones_GetZoneIndexFromName(s_zones.zones[(int)uVar31].name);
+        if (uVar30 != uVar31) {
+          DB_Zones_GetZoneIndexFromName(s_zones.zones[(int)uVar31].name);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x154,
                              ASSERT_TYPE_ASSERT,
@@ -3476,9 +3481,9 @@ void __cdecl DB_Zones_UnloadAndFreeZone(int param_1,bool param_2)
                              "%s == %s\n\t%u, %u");
         }
       }
-      uVar32 = uVar32 + 1;
-      pDVar27 = pDVar27 + 1;
-    } while (uVar32 < 0x7a4);
+      uVar31 = uVar31 + 1;
+      pDVar26 = pDVar26 + 1;
+    } while (uVar31 < 0x7a4);
   }
   return;
 }
@@ -3516,7 +3521,7 @@ void __cdecl DB_Zones_UnloadAndFreeZone(int param_1,bool param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_Zones_ProcessPendingUnloadFrees(bool param_1)
+void __cdecl DB_Zones_ProcessPendingUnloadFrees(bool forceFree)
 
 {
   uint *puVar1;
@@ -3532,8 +3537,8 @@ void __cdecl DB_Zones_ProcessPendingUnloadFrees(bool param_1)
   uint uVar11;
   ulong64 *puVar12;
   XZoneMemory *pXVar13;
+  XZoneMemory *zoneMem;
   XZoneMemory *pXVar14;
-  XZoneMemory *pXVar15;
   
   Sys_ProfBeginNamedEvent(0xffffffff,"DB_Zones_ProcessPendingUnloadFrees");
   bVar9 = Sys_IsMainThread();
@@ -3542,15 +3547,15 @@ void __cdecl DB_Zones_ProcessPendingUnloadFrees(bool param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x6a9,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  pXVar14 = (XZoneMemory *)&s_zones.gpuUnloadWaitList;
+  zoneMem = (XZoneMemory *)&s_zones.gpuUnloadWaitList;
   if (s_zones.gpuUnloadWaitList._328608_8_ * 0xa8 != 0) {
     do {
-      if ((2 < g_gpuSwapFrame - pXVar14[1].alloc[0].pageRange.firstPageID) || (param_1)) {
-        MVar2 = pXVar14[1].alloc[0].pageRange.lastPageID;
+      if ((2 < g_gpuSwapFrame - zoneMem[1].alloc[0].pageRange.firstPageID) || (forceFree)) {
+        MVar2 = zoneMem[1].alloc[0].pageRange.lastPageID;
         if (MVar2 != 0x300) {
           GfxWorldTransientZoneDeferredRelease_Release
                     (s_GfxWorldTransientZoneDeferredReleaseWaitList.pointers + MVar2);
-          MVar2 = pXVar14[1].alloc[0].pageRange.lastPageID;
+          MVar2 = zoneMem[1].alloc[0].pageRange.lastPageID;
           if (s_GfxWorldTransientZoneDeferredReleaseWaitList.numPointers == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0xba,
@@ -3580,22 +3585,22 @@ void __cdecl DB_Zones_ProcessPendingUnloadFrees(bool param_1)
           }
           *puVar1 = *puVar1 & ~uVar11;
         }
-        DB_FreeXZoneMemory(pXVar14);
+        DB_FreeXZoneMemory(zoneMem);
         if (s_zones.gpuUnloadWaitList._328608_8_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x155,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
         }
-        if ((pXVar14 < &s_zones.gpuUnloadWaitList) ||
+        if ((zoneMem < &s_zones.gpuUnloadWaitList) ||
            ((XZoneMemory *)
             (s_zones.zoneHandleGeneration + s_zones.gpuUnloadWaitList._328608_8_ * 0x54 + 0x7a8) <
-            pXVar14)) {
+            zoneMem)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1ee,ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )",
                              "%s");
         }
-        puVar12 = &pXVar14[-0x2106cf8].alloc[1].size;
+        puVar12 = &zoneMem[-0x2106cf8].alloc[1].size;
         auVar3._8_8_ = 0;
         auVar3._0_8_ = puVar12;
         lVar10 = SUB168(ZEXT816(0x8618618618618619) * auVar3,8);
@@ -3607,41 +3612,41 @@ void __cdecl DB_Zones_ProcessPendingUnloadFrees(bool param_1)
                              "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                              ,"%s");
         }
-        if (pXVar14 ==
+        if (zoneMem ==
             (XZoneMemory *)
             (s_zones.zoneHandleGeneration + s_zones.gpuUnloadWaitList._328608_8_ * 0x54 + 0x7a8)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x157,ASSERT_TYPE_ASSERT,"( citer != end() )","%s");
         }
-        pXVar14 = (XZoneMemory *)&s_zones.gpuUnloadWaitList;
+        zoneMem = (XZoneMemory *)&s_zones.gpuUnloadWaitList;
         if (s_zones.gpuUnloadWaitList._328608_8_ != 0) {
           lVar10 = SUB168(SEXT816(-0x3cf3cf3cf3cf3cf3) * SEXT816((longlong)puVar12),8) +
                    (longlong)puVar12;
-          pXVar14 = (XZoneMemory *)
+          zoneMem = (XZoneMemory *)
                     ((longlong)&s_zones + ((lVar10 >> 7) - (lVar10 >> 0x3f)) * 0xa8 + 0x82d98);
         }
-        pXVar15 = (XZoneMemory *)
+        pXVar14 = (XZoneMemory *)
                   (s_zones.zoneHandleGeneration +
                   s_zones.gpuUnloadWaitList._328608_8_ * 0x54 + 0x7a8);
-        pXVar13 = (XZoneMemory *)&pXVar14[1].alloc[0].alloc;
-        if (pXVar13 == pXVar14) {
+        pXVar13 = (XZoneMemory *)&zoneMem[1].alloc[0].alloc;
+        if (pXVar13 == zoneMem) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
         }
-        if (pXVar15 == pXVar14) {
+        if (pXVar14 == zoneMem) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
         }
-        pXVar7 = pXVar14;
-        if (pXVar15 < pXVar13) {
+        pXVar7 = zoneMem;
+        if (pXVar14 < pXVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cf,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
         }
-        for (; pXVar13 < pXVar15; pXVar13 = (XZoneMemory *)&pXVar13[1].alloc[0].alloc) {
+        for (; pXVar13 < pXVar14; pXVar13 = (XZoneMemory *)&pXVar13[1].alloc[0].alloc) {
           puVar4 = pXVar13->alloc[0].alloc;
           pXVar7->alloc[0].pageRange = pXVar13->alloc[0].pageRange;
           pXVar7->alloc[0].alloc = puVar4;
@@ -3680,13 +3685,13 @@ void __cdecl DB_Zones_ProcessPendingUnloadFrees(bool param_1)
         s_zones.gpuUnloadWaitList._328608_8_ = s_zones.gpuUnloadWaitList._328608_8_ + -1;
       }
       else {
-        pXVar14 = (XZoneMemory *)&pXVar14[1].alloc[0].alloc;
+        zoneMem = (XZoneMemory *)&zoneMem[1].alloc[0].alloc;
       }
-    } while (pXVar14 !=
+    } while (zoneMem !=
              (XZoneMemory *)
              (s_zones.zoneHandleGeneration + s_zones.gpuUnloadWaitList._328608_8_ * 0x54 + 0x7a8));
   }
-  if ((param_1) && (s_zones.gpuUnloadWaitList._328608_8_ != 0)) {
+  if ((forceFree) && (s_zones.gpuUnloadWaitList._328608_8_ != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x6c9,
                        ASSERT_TYPE_ASSERT,"(s_zones.gpuUnloadWaitList.empty())","%s");
@@ -3726,7 +3731,7 @@ void __cdecl DB_Zones_ProcessPendingUnloadFrees(bool param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_Zones_MarkInProgressZoneStrings(DB_ZoneBitArray *param_1)
+void __cdecl DB_Zones_MarkInProgressZoneStrings(DB_ZoneBitArray *unloadZones)
 
 {
   ulonglong uVar1;
@@ -3752,7 +3757,7 @@ void __cdecl DB_Zones_MarkInProgressZoneStrings(DB_ZoneBitArray *param_1)
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if (((param_1->zones).array[uVar6 >> 5] & 0x80000000U >> ((byte)uVar6 & 0x1f)) == 0) {
+      if (((unloadZones->zones).array[uVar6 >> 5] & 0x80000000U >> ((byte)uVar6 & 0x1f)) == 0) {
         if (0x7a3 < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x6d1,
@@ -3934,14 +3939,14 @@ void __cdecl DB_Zones_DumpMemoryUsage(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_Zones_ForEachZone(_func___cdecl_void_char_ptr_uint_ulong64 *param_1)
+void __cdecl DB_Zones_ForEachZone(_func___cdecl_void_char_ptr_uint_ulong64 *callback)
 
 {
   ulong64 *puVar1;
   uint uVar2;
   ulong64 uVar3;
   
-  if (param_1 == (_func___cdecl_void_char_ptr_uint_ulong64 *)0x0) {
+  if (callback == (_func___cdecl_void_char_ptr_uint_ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x782,
                        ASSERT_TYPE_ASSERT,"(callback)","%s");
@@ -3961,7 +3966,7 @@ void __cdecl DB_Zones_ForEachZone(_func___cdecl_void_char_ptr_uint_ulong64 *para
       }
       uVar3 = puVar1[-0xc] + puVar1[-9] + puVar1[-6] + puVar1[-3] + puVar1[3] + *puVar1;
       if (uVar3 != 0) {
-        (*param_1)((char *)(puVar1 + -0x1a),*(uint *)(puVar1 + 6),uVar3);
+        (*callback)((char *)(puVar1 + -0x1a),*(uint *)(puVar1 + 6),uVar3);
       }
     }
     uVar2 = uVar2 + 1;
@@ -4001,7 +4006,7 @@ void __cdecl DB_Zones_ForEachZone(_func___cdecl_void_char_ptr_uint_ulong64 *para
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_Zones_GetFootprintSizesForBudgeting(MemBudget_PollZoneSizes *param_1)
+void __cdecl DB_Zones_GetFootprintSizesForBudgeting(MemBudget_PollZoneSizes *outSizes)
 
 {
   byte bVar1;
@@ -4016,15 +4021,15 @@ void __cdecl DB_Zones_GetFootprintSizesForBudgeting(MemBudget_PollZoneSizes *par
   int iVar10;
   longlong lVar11;
   ulong64 *puVar12;
-  DB_Zone *pDVar13;
+  DB_Zone *s0;
   uint local_res10;
   
-  memset(param_1,0,0x108);
+  memset(outSizes,0,0x108);
   local_res10 = 1;
   pDVar3 = s_zones.zones;
 LAB_140c23e84:
-  pDVar13 = pDVar3 + 1;
-  if (pDVar13->name[0] != '\0') {
+  s0 = pDVar3 + 1;
+  if (s0->name[0] != '\0') {
     if (0x7a3 < local_res10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x183,
@@ -4049,18 +4054,18 @@ LAB_140c23e84:
       puVar12 = puVar12 + 3;
       lVar11 = lVar11 + -1;
     } while (lVar11 != 0);
-    if (pDVar13 == (DB_Zone *)0x0) {
+    if (s0 == (DB_Zone *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",0x214,
                          ASSERT_TYPE_ASSERT,"(zoneName)","%s");
     }
-    iVar4 = I_strnicmp(pDVar13->name,"srv_",4);
+    iVar4 = I_strnicmp(s0->name,"srv_",4);
     if (iVar4 == 0) {
-      param_1->serverSize = param_1->serverSize + iVar10;
+      outSizes->serverSize = outSizes->serverSize + iVar10;
       goto LAB_140c2407f;
     }
     pbVar9 = &s_dev_;
-    if (pDVar13 == (DB_Zone *)0x0) {
+    if (s0 == (DB_Zone *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4084,12 +4089,12 @@ LAB_140c23e84:
         if (uVar7 != uVar6) {
           if ((uVar8 >> 10 & 1) == 0) {
             if ((uVar8 & 1) == 0) goto LAB_140c24148;
-            if (pDVar13 == (DB_Zone *)0x0) {
+            if (s0 == (DB_Zone *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_zones.cpp",
                                  0x1f1,ASSERT_TYPE_ASSERT,"(name)","%s");
             }
-            pcVar5 = I_stristr(pDVar13->name,"development");
+            pcVar5 = I_stristr(s0->name,"development");
             goto joined_r0x000140c24112;
           }
           break;
@@ -4111,7 +4116,7 @@ joined_r0x000140c24112:
   goto joined_r0x000140c24112;
 LAB_140c24148:
   pbVar9 = &s_dbgshd_;
-  if (pDVar13 == (DB_Zone *)0x0) {
+  if (s0 == (DB_Zone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4143,7 +4148,7 @@ LAB_140c24148:
                              "flagIndex doesn\'t index ARRAY_COUNT( outSizes.zoneFlagSizes )\n\t%i not in [0, %i)"
                             );
         }
-        param_1->zoneFlagSizes[uVar8] = param_1->zoneFlagSizes[uVar8] + iVar10;
+        outSizes->zoneFlagSizes[uVar8] = outSizes->zoneFlagSizes[uVar8] + iVar10;
         if (pDVar3[1].mem.devPatchMemSavings != 0) {
           if (0x1f < uVar8) {
                     /* WARNING: Subroutine does not return */
@@ -4154,8 +4159,8 @@ LAB_140c24148:
                                "flagIndex doesn\'t index ARRAY_COUNT( outSizes.devPatchSavings )\n\t%i not in [0, %i)"
                               );
           }
-          param_1->devPatchSavings[uVar8] =
-               param_1->devPatchSavings[uVar8] + pDVar3[1].mem.devPatchMemSavings;
+          outSizes->devPatchSavings[uVar8] =
+               outSizes->devPatchSavings[uVar8] + pDVar3[1].mem.devPatchMemSavings;
         }
         goto LAB_140c2407f;
       }
@@ -4163,10 +4168,10 @@ LAB_140c24148:
     lVar11 = lVar11 + -1;
   } while (uVar7 != 0);
 LAB_140c24077:
-  param_1->devSize = param_1->devSize + iVar10;
+  outSizes->devSize = outSizes->devSize + iVar10;
 LAB_140c2407f:
   local_res10 = local_res10 + 1;
-  pDVar3 = pDVar13;
+  pDVar3 = s0;
   if (0x7a3 < local_res10) {
     return;
   }
@@ -4325,7 +4330,7 @@ LAB_140c24756:
 
 // 140C25B60  DB_Zones_IsLevelZoneName  (database/db_zones.cpp:2144)
 
-bool __cdecl DB_Zones_IsLevelZoneName(char *param_1)
+bool __cdecl DB_Zones_IsLevelZoneName(char *zoneName)
 
 {
   char *pcVar1;
@@ -4334,8 +4339,8 @@ bool __cdecl DB_Zones_IsLevelZoneName(char *param_1)
   char *pcVar4;
   longlong lVar5;
   
-  pcVar3 = Com_GetExtensionSubString(param_1);
-  if (param_1 == pcVar3) {
+  pcVar3 = Com_GetExtensionSubString(zoneName);
+  if (zoneName == pcVar3) {
     return false;
   }
   pcVar4 = ".ff";
@@ -4376,14 +4381,14 @@ bool __cdecl DB_Zones_IsLevelZoneName(char *param_1)
     }
   }
   pcVar3 = "code_";
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar5 = 5;
   while( true ) {
-    pcVar4 = param_1 + -0x143e046c8 + (longlong)pcVar3;
+    pcVar4 = zoneName + -0x143e046c8 + (longlong)pcVar3;
     cVar2 = *pcVar3;
     pcVar3 = pcVar3 + 1;
     if (lVar5 == 0) {
@@ -4396,14 +4401,14 @@ bool __cdecl DB_Zones_IsLevelZoneName(char *param_1)
     }
   }
   pcVar3 = "common";
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar5 = 6;
   while( true ) {
-    pcVar4 = param_1 + -0x143d4e8ec + (longlong)pcVar3;
+    pcVar4 = zoneName + -0x143d4e8ec + (longlong)pcVar3;
     cVar2 = *pcVar3;
     pcVar3 = pcVar3 + 1;
     if (lVar5 == 0) {
@@ -4416,14 +4421,14 @@ bool __cdecl DB_Zones_IsLevelZoneName(char *param_1)
     }
   }
   pcVar3 = "global";
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar5 = 6;
   while( true ) {
-    pcVar4 = param_1 + -0x143ce66b8 + (longlong)pcVar3;
+    pcVar4 = zoneName + -0x143ce66b8 + (longlong)pcVar3;
     cVar2 = *pcVar3;
     pcVar3 = pcVar3 + 1;
     if (lVar5 == 0) {
@@ -4436,14 +4441,14 @@ bool __cdecl DB_Zones_IsLevelZoneName(char *param_1)
     }
   }
   pcVar3 = "ui";
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar5 = 2;
   while( true ) {
-    pcVar4 = param_1 + -0x143d4cb04 + (longlong)pcVar3;
+    pcVar4 = zoneName + -0x143d4cb04 + (longlong)pcVar3;
     cVar2 = *pcVar3;
     pcVar3 = pcVar3 + 1;
     if (lVar5 == 0) {
@@ -4456,14 +4461,14 @@ bool __cdecl DB_Zones_IsLevelZoneName(char *param_1)
     }
   }
   pcVar3 = "development";
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar5 = 0xb;
   while( true ) {
-    pcVar4 = pcVar3 + (longlong)(param_1 + -0x143e04498);
+    pcVar4 = pcVar3 + (longlong)(zoneName + -0x143e04498);
     cVar2 = *pcVar3;
     pcVar3 = pcVar3 + 1;
     if (lVar5 == 0) {
@@ -4481,10 +4486,10 @@ bool __cdecl DB_Zones_IsLevelZoneName(char *param_1)
 
 // 140C23C70  DB_Zones_FreeGpuTempMemory  (database/db_zones.cpp:2192)
 
-void __cdecl DB_Zones_FreeGpuTempMemory(XZoneMemoryAllocation *param_1)
+void __cdecl DB_Zones_FreeGpuTempMemory(XZoneMemoryAllocation *alloc)
 
 {
-  DB_FreeZoneMemAllocation(param_1,DM_MEMORY_GPUTEMP);
+  DB_FreeZoneMemAllocation(alloc,DM_MEMORY_GPUTEMP);
   return;
 }
 

@@ -11,9 +11,9 @@
 
 void __thiscall
 hkpRackAndPinionDrawer::drawConstraint
-          (hkpRackAndPinionDrawer *this,hkpRackAndPinionConstraintData *param_1,
-          hkTransformf *param_2,hkTransformf *param_3,hkDebugDisplayHandler *param_4,ulong64 param_5
-          ,int param_6)
+          (hkpRackAndPinionDrawer *this,hkpRackAndPinionConstraintData *constraintData,
+          hkTransformf *localToWorldA,hkTransformf *localToWorldB,
+          hkDebugDisplayHandler *displayHandler,ulong64 id,int tag)
 
 {
   longlong *this_00;
@@ -44,35 +44,39 @@ hkpRackAndPinionDrawer::drawConstraint
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
-  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->_padding_,param_4);
-  hkpConstraintDrawer::updateCommonParameters((hkpConstraintDrawer *)this,param_2,param_3);
+  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->_padding_,displayHandler);
+  hkpConstraintDrawer::updateCommonParameters
+            ((hkpConstraintDrawer *)this,localToWorldA,localToWorldB);
   this_00 = &this->_padding_;
   hkVector4f::setTransformedPos
-            ((hkVector4f *)this_00,param_3,
-             &(param_1->m_atoms).m_transforms.m_transformB.m_translation);
+            ((hkVector4f *)this_00,localToWorldB,
+             &(constraintData->m_atoms).m_transforms.m_transformB.m_translation);
   this_01 = &this->_padding_;
   hkVector4f::setTransformedPos
-            ((hkVector4f *)this_01,param_2,
-             &(param_1->m_atoms).m_transforms.m_transformA.m_translation);
-  local_a8.m128_u64[0] = *(undefined8 *)&(param_1->m_atoms).m_transforms.m_transformA.m_rotation;
+            ((hkVector4f *)this_01,localToWorldA,
+             &(constraintData->m_atoms).m_transforms.m_transformA.m_translation);
+  local_a8.m128_u64[0] =
+       *(undefined8 *)&(constraintData->m_atoms).m_transforms.m_transformA.m_rotation;
   local_a8.m128_u64[1] =
-       *(undefined8 *)&(param_1->m_atoms).m_transforms.m_transformA.m_rotation.field_0x8;
+       *(undefined8 *)&(constraintData->m_atoms).m_transforms.m_transformA.m_rotation.field_0x8;
   local_b8.m128_u64[0] =
-       *(undefined8 *)&(param_1->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10;
+       *(undefined8 *)&(constraintData->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10;
   local_b8.m128_u64[1] =
-       *(undefined8 *)&(param_1->m_atoms).m_transforms.m_transformA.m_rotation.field_0x18;
-  local_98.m128_u64[0] = *(undefined8 *)&(param_1->m_atoms).m_transforms.m_transformB.m_rotation;
+       *(undefined8 *)&(constraintData->m_atoms).m_transforms.m_transformA.m_rotation.field_0x18;
+  local_98.m128_u64[0] =
+       *(undefined8 *)&(constraintData->m_atoms).m_transforms.m_transformB.m_rotation;
   local_98.m128_u64[1] =
-       *(undefined8 *)&(param_1->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8;
+       *(undefined8 *)&(constraintData->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8;
   hkVector4f::setRotatedDir
-            ((hkVector4f *)&local_a8,(hkMatrix3Impl<float> *)param_2,(hkVector4f *)&local_a8);
+            ((hkVector4f *)&local_a8,(hkMatrix3Impl<float> *)localToWorldA,(hkVector4f *)&local_a8);
   hkVector4f::setRotatedDir
-            ((hkVector4f *)&local_b8,(hkMatrix3Impl<float> *)param_2,(hkVector4f *)&local_b8);
+            ((hkVector4f *)&local_b8,(hkMatrix3Impl<float> *)localToWorldA,(hkVector4f *)&local_b8);
   hkVector4f::setRotatedDir
-            ((hkVector4f *)&local_98,(hkMatrix3Impl<float> *)param_3,(hkVector4f *)&local_98);
+            ((hkVector4f *)&local_98,(hkMatrix3Impl<float> *)localToWorldB,(hkVector4f *)&local_98);
   hkDisplaySemiCircle::setParameters
-            (&this->m_cogWheel,(param_1->m_atoms).m_rackAndPinion.m_pinionRadiusOrScrewPitch,0.0,
-             6.2831855,0x12,(hkVector4f *)this_01,(hkVector4f *)&local_a8,(hkVector4f *)&local_b8);
+            (&this->m_cogWheel,(constraintData->m_atoms).m_rackAndPinion.m_pinionRadiusOrScrewPitch,
+             0.0,6.2831855,0x12,(hkVector4f *)this_01,(hkVector4f *)&local_a8,
+             (hkVector4f *)&local_b8);
   local_c4 = 0x80000000;
   local_d0 = (longlong *)0x0;
   local_c8 = 0;
@@ -82,14 +86,14 @@ hkpRackAndPinionDrawer::drawConstraint
   }
   local_c8 = 1;
   *local_d0 = (longlong)&this->m_cogWheel;
-  (**(code **)(*(longlong *)param_4 + 0x100))(param_4,local_d8,param_5,&local_d0);
-  fVar10 = (param_1->m_atoms).m_rackAndPinion.m_pinionRadiusOrScrewPitch;
+  (**(code **)(*(longlong *)displayHandler + 0x100))(displayHandler,local_d8,id,&local_d0);
+  fVar10 = (constraintData->m_atoms).m_rackAndPinion.m_pinionRadiusOrScrewPitch;
   local_88._0_4_ = fVar10 * local_b8.m128_f32[0] + *(float *)this_01;
   local_88._4_4_ = fVar10 * local_b8.m128_f32[1] + *(float *)((longlong)&this->_padding_ + 4);
   local_88._8_4_ = fVar10 * local_b8.m128_f32[2] + *(float *)&this->_padding_;
   local_88._12_4_ = fVar10 * local_b8.m128_f32[3] + *(float *)((longlong)&this->_padding_ + 4);
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_d8,param_5,this_01);
-  if ((param_1->m_atoms).m_rackAndPinion.m_isScrew.m_bool == '\0') {
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_d8,id,this_01);
+  if ((constraintData->m_atoms).m_rackAndPinion.m_isScrew.m_bool == '\0') {
     auVar1._8_8_ = local_98.m128_u64[1];
     auVar1._0_8_ = local_98.m128_u64[0];
     auVar2._8_8_ = local_a8.m128_u64[1];
@@ -119,7 +123,7 @@ hkpRackAndPinionDrawer::drawConstraint
       auVar7._8_4_ = fVar13 * auVar1._8_4_ * fVar13;
       auVar7._12_4_ = fVar14 * auVar1._12_4_ * fVar14;
       auVar1 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar7);
-      fVar10 = (param_1->m_atoms).m_rackAndPinion.m_pinionRadiusOrScrewPitch;
+      fVar10 = (constraintData->m_atoms).m_rackAndPinion.m_pinionRadiusOrScrewPitch;
       fVar5 = (float)(~auVar4._0_4_ & (uint)(auVar1._0_4_ * fVar11 * (float)0x3f000000)) *
               auVar2._0_4_ * fVar10;
       fVar8 = (float)(~auVar4._4_4_ & (uint)(auVar1._4_4_ * fVar12 * (float)0x3f000000)) *
@@ -144,8 +148,8 @@ hkpRackAndPinionDrawer::drawConstraint
       *(float *)((longlong)&this->_padding_ + 4) = fVar10 + fVar13;
     }
   }
-  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,param_5,param_6);
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_d8,param_5,this_01);
+  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,id,tag);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_d8,id,this_01);
   phVar3 = hkMemHeapAllocator();
   local_c8 = 0;
   if (-1 < (int)local_c4) {

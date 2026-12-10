@@ -7,8 +7,8 @@
 
 presence_title_request * __thiscall
 xbox::services::presence::presence_title_request::presence_title_request
-          (presence_title_request *this,bool param_1,presence_data *param_2,
-          media_presence_data *param_3)
+          (presence_title_request *this,bool isUserActive,presence_data *presenceData,
+          media_presence_data *mediaPresenceData)
 
 {
   presence_activity_data *this_00;
@@ -40,45 +40,46 @@ xbox::services::presence::presence_title_request::presence_title_request
   
   local_180 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_1a8;
-  this->m_isUserActive = param_1;
+  this->m_isUserActive = isUserActive;
   this_00 = &this->m_presenceActivityData;
   local_178 = this;
-  local_e8 = param_2;
-  local_e0 = param_3;
+  local_e8 = presenceData;
+  local_e0 = mediaPresenceData;
   presence_activity_data::presence_activity_data(this_00);
-  local_170.m_mediaId._0_8_ = *(undefined8 *)&param_3->m_mediaId;
-  local_170.m_mediaId._8_8_ = *(undefined8 *)&(param_3->m_mediaId).field_0x8;
-  local_170.m_mediaId._16_8_ = *(undefined8 *)&(param_3->m_mediaId).field_0x10;
-  local_170.m_mediaId._24_8_ = *(undefined8 *)&(param_3->m_mediaId).field_0x18;
-  *(undefined8 *)&(param_3->m_mediaId).field_0x10 = 0;
-  *(undefined8 *)&(param_3->m_mediaId).field_0x18 = 7;
-  *(undefined2 *)&param_3->m_mediaId = 0;
-  local_170.m_presenceMediaIdType = param_3->m_presenceMediaIdType;
-  local_170.m_shouldSerialize = param_3->m_shouldSerialize;
-  local_148.m_serviceConfigurationId._0_8_ = *(undefined8 *)&param_2->m_serviceConfigurationId;
+  local_170.m_mediaId._0_8_ = *(undefined8 *)&mediaPresenceData->m_mediaId;
+  local_170.m_mediaId._8_8_ = *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x8;
+  local_170.m_mediaId._16_8_ = *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x10;
+  local_170.m_mediaId._24_8_ = *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x18;
+  *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x10 = 0;
+  *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x18 = 7;
+  *(undefined2 *)&mediaPresenceData->m_mediaId = 0;
+  local_170.m_presenceMediaIdType = mediaPresenceData->m_presenceMediaIdType;
+  local_170.m_shouldSerialize = mediaPresenceData->m_shouldSerialize;
+  local_148.m_serviceConfigurationId._0_8_ = *(undefined8 *)&presenceData->m_serviceConfigurationId;
   local_148.m_serviceConfigurationId._8_8_ =
-       *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x8;
+       *(undefined8 *)&(presenceData->m_serviceConfigurationId).field_0x8;
   local_148.m_serviceConfigurationId._16_8_ =
-       *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x10;
+       *(undefined8 *)&(presenceData->m_serviceConfigurationId).field_0x10;
   local_148.m_serviceConfigurationId._24_8_ =
-       *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x18;
-  *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_serviceConfigurationId = 0;
-  local_148.m_presenceId._0_8_ = *(undefined8 *)&param_2->m_presenceId;
-  local_148.m_presenceId._8_8_ = *(undefined8 *)&(param_2->m_presenceId).field_0x8;
-  local_148.m_presenceId._16_8_ = *(undefined8 *)&(param_2->m_presenceId).field_0x10;
-  local_148.m_presenceId._24_8_ = *(undefined8 *)&(param_2->m_presenceId).field_0x18;
-  *(undefined8 *)&(param_2->m_presenceId).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_presenceId).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_presenceId = 0;
-  local_148.m_shouldSerialize = param_2->m_shouldSerialize;
-  local_148.m_presenceTokenIds._0_8_ = *(undefined8 *)&param_2->m_presenceTokenIds;
-  local_148.m_presenceTokenIds._8_8_ = *(undefined8 *)&(param_2->m_presenceTokenIds).field_0x8;
-  local_148.m_presenceTokenIds._16_8_ = *(undefined8 *)&(param_2->m_presenceTokenIds).field_0x10;
-  *(undefined8 *)&param_2->m_presenceTokenIds = 0;
-  *(undefined8 *)&(param_2->m_presenceTokenIds).field_0x8 = 0;
-  *(undefined8 *)&(param_2->m_presenceTokenIds).field_0x10 = 0;
+       *(undefined8 *)&(presenceData->m_serviceConfigurationId).field_0x18;
+  *(undefined8 *)&(presenceData->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(presenceData->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&presenceData->m_serviceConfigurationId = 0;
+  local_148.m_presenceId._0_8_ = *(undefined8 *)&presenceData->m_presenceId;
+  local_148.m_presenceId._8_8_ = *(undefined8 *)&(presenceData->m_presenceId).field_0x8;
+  local_148.m_presenceId._16_8_ = *(undefined8 *)&(presenceData->m_presenceId).field_0x10;
+  local_148.m_presenceId._24_8_ = *(undefined8 *)&(presenceData->m_presenceId).field_0x18;
+  *(undefined8 *)&(presenceData->m_presenceId).field_0x10 = 0;
+  *(undefined8 *)&(presenceData->m_presenceId).field_0x18 = 7;
+  *(undefined2 *)&presenceData->m_presenceId = 0;
+  local_148.m_shouldSerialize = presenceData->m_shouldSerialize;
+  local_148.m_presenceTokenIds._0_8_ = *(undefined8 *)&presenceData->m_presenceTokenIds;
+  local_148.m_presenceTokenIds._8_8_ = *(undefined8 *)&(presenceData->m_presenceTokenIds).field_0x8;
+  local_148.m_presenceTokenIds._16_8_ =
+       *(undefined8 *)&(presenceData->m_presenceTokenIds).field_0x10;
+  *(undefined8 *)&presenceData->m_presenceTokenIds = 0;
+  *(undefined8 *)&(presenceData->m_presenceTokenIds).field_0x8 = 0;
+  *(undefined8 *)&(presenceData->m_presenceTokenIds).field_0x10 = 0;
   ppVar8 = presence_activity_data::presence_activity_data(&local_d8,&local_148,&local_170);
   if (this_00 != ppVar8) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
@@ -171,12 +172,12 @@ xbox::services::presence::presence_title_request::presence_title_request
   local_d8.m_mediaPresenceData.m_mediaId._24_8_ = 7;
   local_d8.m_mediaPresenceData.m_mediaId._0_2_ = 0;
   presence_data::~presence_data(&local_d8.m_presenceData);
-  presence_data::~presence_data(param_2);
-  uVar11 = *(ulonglong *)&(param_3->m_mediaId).field_0x18;
+  presence_data::~presence_data(presenceData);
+  uVar11 = *(ulonglong *)&(mediaPresenceData->m_mediaId).field_0x18;
   if (7 < uVar11) {
     lVar4 = uVar11 * 2;
     uVar11 = lVar4 + 2;
-    pvVar9 = *(void **)&param_3->m_mediaId;
+    pvVar9 = *(void **)&mediaPresenceData->m_mediaId;
     pvVar10 = pvVar9;
     if (0xfff < uVar11) {
       uVar11 = lVar4 + 0x29;
@@ -188,9 +189,9 @@ xbox::services::presence::presence_title_request::presence_title_request
     }
     ::operator_delete(pvVar10,uVar11);
   }
-  *(undefined8 *)&(param_3->m_mediaId).field_0x10 = 0;
-  *(undefined8 *)&(param_3->m_mediaId).field_0x18 = 7;
-  *(undefined2 *)&param_3->m_mediaId = 0;
+  *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x10 = 0;
+  *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x18 = 7;
+  *(undefined2 *)&mediaPresenceData->m_mediaId = 0;
   return this;
 }
 
@@ -214,10 +215,10 @@ xbox::services::presence::presence_title_request::serialize(presence_title_reque
   value *pvVar8;
   void *pvVar9;
   unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_> in_RDX;
-  wchar_t *pwVar10;
-  ulonglong uVar11;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar12;
-  ulong64 uVar13;
+  wchar_t *_Ptr;
+  ulonglong uVar10;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar11;
+  ulong64 _Count;
   undefined1 auStack_e8 [32];
   longlong *local_c8;
   undefined4 local_c0;
@@ -234,19 +235,19 @@ xbox::services::presence::presence_title_request::serialize(presence_title_reque
   local_c0 = 0;
   web::json::value::value((value *)in_RDX);
   local_c0 = 1;
-  pwVar10 = L"inactive";
+  _Ptr = L"inactive";
   if (this->m_isUserActive != false) {
-    pwVar10 = L"active";
+    _Ptr = L"active";
   }
   local_68._16_8_ = 0;
   local_68._24_8_ = 7;
   local_68._0_2_ = 0;
-  uVar13 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar13 = uVar13 + 1;
-  } while (pwVar10[uVar13] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_68,pwVar10,uVar13);
+            (&local_68,_Ptr,_Count);
   local_88._16_8_ = 0;
   local_88._24_8_ = 7;
   local_88._0_2_ = 0;
@@ -258,23 +259,23 @@ xbox::services::presence::presence_title_request::serialize(presence_title_reque
   local_a0 = 0;
   pbVar3 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
            CONCAT62(local_68._2_6_,local_68._0_2_);
-  pbVar12 = &local_68;
+  pbVar11 = &local_68;
   if (7 < (ulonglong)local_68._24_8_) {
-    pbVar12 = pbVar3;
+    pbVar11 = pbVar3;
   }
   if ((ulonglong)local_68._16_8_ < 8) {
-    local_b8[0] = *(wchar_t **)pbVar12;
-    local_b8[1] = *(wchar_t **)&pbVar12->field_0x8;
+    local_b8[0] = *(wchar_t **)pbVar11;
+    local_b8[1] = *(wchar_t **)&pbVar11->field_0x8;
     local_a0 = 7;
   }
   else {
-    uVar11 = local_68._16_8_ | 7;
-    if (0x7ffffffffffffffe < uVar11) {
-      uVar11 = 0x7ffffffffffffffe;
+    uVar10 = local_68._16_8_ | 7;
+    if (0x7ffffffffffffffe < uVar10) {
+      uVar10 = 0x7ffffffffffffffe;
     }
-    local_b8[0] = std::allocator<wchar_t>::allocate((allocator<wchar_t> *)local_b8,uVar11 + 1);
-    memcpy(local_b8[0],pbVar12,uVar4 * 2 + 2);
-    local_a0 = uVar11;
+    local_b8[0] = std::allocator<wchar_t>::allocate((allocator<wchar_t> *)local_b8,uVar10 + 1);
+    memcpy(local_b8[0],pbVar11,uVar4 * 2 + 2);
+    local_a0 = uVar10;
   }
   local_a8 = uVar4;
   vVar7 = web::json::value::string
@@ -286,18 +287,18 @@ xbox::services::presence::presence_title_request::serialize(presence_title_reque
     (**(code **)(*local_c8 + 0xc0))(local_c8,1);
   }
   if (7 < (ulonglong)local_88._24_8_) {
-    uVar11 = local_88._24_8_ * 2 + 2;
+    uVar10 = local_88._24_8_ * 2 + 2;
     pvVar2 = (void *)CONCAT62(local_88._2_6_,local_88._0_2_);
     pvVar9 = pvVar2;
-    if (0xfff < uVar11) {
-      uVar11 = local_88._24_8_ * 2 + 0x29;
+    if (0xfff < uVar10) {
+      uVar10 = local_88._24_8_ * 2 + 0x29;
       pvVar9 = *(void **)((longlong)pvVar2 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar9,uVar10);
   }
   bVar6 = presence_activity_data::should_serialize(&this->m_presenceActivityData);
   if (bVar6) {
@@ -313,34 +314,34 @@ xbox::services::presence::presence_title_request::serialize(presence_title_reque
       (**(code **)(*local_c8 + 0xc0))(local_c8,1);
     }
     if (7 < (ulonglong)local_88._24_8_) {
-      uVar11 = local_88._24_8_ * 2 + 2;
+      uVar10 = local_88._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_88._2_6_,local_88._0_2_);
       pvVar9 = pvVar2;
-      if (0xfff < uVar11) {
-        uVar11 = local_88._24_8_ * 2 + 0x29;
+      if (0xfff < uVar10) {
+        uVar10 = local_88._24_8_ * 2 + 0x29;
         pvVar9 = *(void **)((longlong)pvVar2 + -8);
         if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar9,uVar11);
+      ::operator_delete(pvVar9,uVar10);
     }
   }
   if (7 < (ulonglong)uVar5) {
     lVar1 = uVar5 * 2;
-    uVar11 = lVar1 + 2;
-    pbVar12 = pbVar3;
-    if (0xfff < uVar11) {
-      uVar11 = lVar1 + 0x29;
-      pbVar12 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+    uVar10 = lVar1 + 2;
+    pbVar11 = pbVar3;
+    if (0xfff < uVar10) {
+      uVar10 = lVar1 + 0x29;
+      pbVar11 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                  &pbVar3[-1].field_0x18;
-      if (0x1f < (ulonglong)((longlong)pbVar3 + (-8 - (longlong)pbVar12))) {
+      if (0x1f < (ulonglong)((longlong)pbVar3 + (-8 - (longlong)pbVar11))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pbVar12,uVar11);
+    ::operator_delete(pbVar11,uVar10);
   }
   return (value)in_RDX;
 }
@@ -354,24 +355,24 @@ xbox::services::presence::media_presence_data::~media_presence_data(media_presen
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong uVar3;
   
-  uVar4 = *(ulonglong *)&(this->m_mediaId).field_0x18;
-  if (7 < uVar4) {
+  uVar3 = *(ulonglong *)&(this->m_mediaId).field_0x18;
+  if (7 < uVar3) {
     pvVar1 = *(void **)&this->m_mediaId;
-    lVar2 = uVar4 * 2;
-    uVar4 = lVar2 + 2;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      uVar4 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    lVar2 = uVar3 * 2;
+    uVar3 = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < uVar3) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      uVar3 = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,uVar3);
   }
   *(undefined8 *)&(this->m_mediaId).field_0x18 = 7;
   *(undefined8 *)&(this->m_mediaId).field_0x10 = 0;
@@ -389,24 +390,24 @@ xbox::services::presence::presence_activity_data::~presence_activity_data
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong uVar3;
   
-  uVar4 = *(ulonglong *)&(this->m_mediaPresenceData).m_mediaId.field_0x18;
-  if (7 < uVar4) {
+  uVar3 = *(ulonglong *)&(this->m_mediaPresenceData).m_mediaId.field_0x18;
+  if (7 < uVar3) {
     pvVar1 = *(void **)&(this->m_mediaPresenceData).m_mediaId;
-    lVar2 = uVar4 * 2;
-    uVar4 = lVar2 + 2;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      uVar4 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    lVar2 = uVar3 * 2;
+    uVar3 = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < uVar3) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      uVar3 = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,uVar3);
   }
   *(undefined8 *)&(this->m_mediaPresenceData).m_mediaId.field_0x18 = 7;
   *(undefined8 *)&(this->m_mediaPresenceData).m_mediaId.field_0x10 = 0;

@@ -2,42 +2,42 @@
 
 // 1438268A0  lj_cf_os_execute  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_os.c:41)
 
-int __cdecl lj_cf_os_execute(lua_State *param_1)
+int __cdecl lj_cf_os_execute(lua_State *L)
 
 {
-  lua_pushinteger(param_1,-1);
+  lua_pushinteger(L,-1);
   return 1;
 }
 
 
 // 1438268C0  lj_cf_os_remove  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_os.c:65)
 
-int __cdecl lj_cf_os_remove(lua_State *param_1)
+int __cdecl lj_cf_os_remove(lua_State *L)
 
 {
   int iVar1;
   char *_Filename;
   
-  _Filename = luaL_checklstring(param_1,1,(ulong64 *)0x0);
+  _Filename = luaL_checklstring(L,1,(ulong64 *)0x0);
   iVar1 = remove(_Filename);
-  iVar1 = luaL_fileresult(param_1,(uint)(iVar1 == 0),_Filename);
+  iVar1 = luaL_fileresult(L,(uint)(iVar1 == 0),_Filename);
   return iVar1;
 }
 
 
 // 143826920  lj_cf_os_rename  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_os.c:71)
 
-int __cdecl lj_cf_os_rename(lua_State *param_1)
+int __cdecl lj_cf_os_rename(lua_State *L)
 
 {
   int iVar1;
   char *_OldFilename;
   char *_NewFilename;
   
-  _OldFilename = luaL_checklstring(param_1,1,(ulong64 *)0x0);
-  _NewFilename = luaL_checklstring(param_1,2,(ulong64 *)0x0);
+  _OldFilename = luaL_checklstring(L,1,(ulong64 *)0x0);
+  _NewFilename = luaL_checklstring(L,2,(ulong64 *)0x0);
   iVar1 = rename(_OldFilename,_NewFilename);
-  iVar1 = luaL_fileresult(param_1,(uint)(iVar1 == 0),_OldFilename);
+  iVar1 = luaL_fileresult(L,(uint)(iVar1 == 0),_OldFilename);
   return iVar1;
 }
 
@@ -47,7 +47,7 @@ int __cdecl lj_cf_os_rename(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl lj_cf_os_tmpname(lua_State *param_1)
+int __cdecl lj_cf_os_tmpname(lua_State *L)
 
 {
   char *pcVar1;
@@ -58,27 +58,27 @@ int __cdecl lj_cf_os_tmpname(lua_State *param_1)
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   pcVar1 = tmpnam(local_128);
   if (pcVar1 != (char *)0x0) {
-    lua_pushstring(param_1,local_128);
+    lua_pushstring(L,local_128);
     return 1;
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_caller(param_1,LJ_ERR_OSUNIQF);
+  lj_err_caller(L,LJ_ERR_OSUNIQF);
 }
 
 
 // 143826A00  lj_cf_os_getenv  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_os.c:103)
 
-int __cdecl lj_cf_os_getenv(lua_State *param_1)
+int __cdecl lj_cf_os_getenv(lua_State *L)
 
 {
-  lua_pushnil(param_1);
+  lua_pushnil(L);
   return 1;
 }
 
 
 // 143826A20  lj_cf_os_exit  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_os.c:114)
 
-int __cdecl lj_cf_os_exit(lua_State *param_1)
+int __cdecl lj_cf_os_exit(lua_State *L)
 
 {
   int iVar1;
@@ -86,18 +86,18 @@ int __cdecl lj_cf_os_exit(lua_State *param_1)
   TValue *pTVar2;
   TValue *pTVar3;
   
-  pTVar2 = param_1->base;
-  pTVar3 = param_1->top;
+  pTVar2 = L->base;
+  pTVar3 = L->top;
   if ((pTVar2 < pTVar3) && (iVar1 = (int)(pTVar2->_s_4).it >> 0xf, iVar1 + 3U < 2)) {
     _Code = (uint)(iVar1 == -2);
   }
   else {
-    _Code = lj_lib_optint(param_1,1,0);
-    pTVar2 = param_1->base;
-    pTVar3 = param_1->top;
+    _Code = lj_lib_optint(L,1,0);
+    pTVar2 = L->base;
+    pTVar3 = L->top;
   }
   if ((pTVar2 + 1 < pTVar3) && ((uint)((int)pTVar2[1]._s_4.it >> 0xf) < 0xfffffffe)) {
-    lua_close(param_1);
+    lua_close(L);
   }
                     /* WARNING: Subroutine does not return */
   exit(_Code);
@@ -106,21 +106,21 @@ int __cdecl lj_cf_os_exit(lua_State *param_1)
 
 // 143826AA0  lj_cf_os_clock  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_os.c:127)
 
-int __cdecl lj_cf_os_clock(lua_State *param_1)
+int __cdecl lj_cf_os_clock(lua_State *L)
 
 {
   clock_t cVar1;
   
   cVar1 = clock();
-  param_1->top->n = (double)cVar1 * 0.001;
-  param_1->top = param_1->top + 1;
+  L->top->n = (double)cVar1 * 0.001;
+  L->top = L->top + 1;
   return 1;
 }
 
 
 // 143826AE0  lj_cf_os_date  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_os.c:173)
 
-int __cdecl lj_cf_os_date(lua_State *param_1)
+int __cdecl lj_cf_os_date(lua_State *L)
 
 {
   ulong64 uVar1;
@@ -130,25 +130,25 @@ int __cdecl lj_cf_os_date(lua_State *param_1)
   char *_Format;
   tm *_Tm;
   char *pcVar5;
-  size_t sVar6;
-  GCstr *pGVar7;
-  char cVar8;
-  ulonglong uVar9;
-  TValue_s_4 TVar10;
-  uint uVar11;
-  int iVar12;
-  bool bVar13;
-  double dVar14;
+  size_t lenx;
+  GCstr *pGVar6;
+  char cVar7;
+  ulonglong uVar8;
+  TValue_s_4 TVar9;
+  uint uVar10;
+  int iVar11;
+  bool bVar12;
+  double dVar13;
   __time64_t local_res10;
   
-  _Format = luaL_optlstring(param_1,1,"%c",(ulong64 *)0x0);
-  iVar4 = lua_type(param_1,2);
+  _Format = luaL_optlstring(L,1,"%c",(ulong64 *)0x0);
+  iVar4 = lua_type(L,2);
   if (iVar4 < 1) {
     local_res10 = _time64((__time64_t *)0x0);
   }
   else {
-    dVar14 = luaL_checknumber(param_1,2);
-    local_res10 = (__time64_t)dVar14;
+    dVar13 = luaL_checknumber(L,2);
+    local_res10 = (__time64_t)dVar13;
   }
   if (*_Format == '!') {
     _Format = _Format + 1;
@@ -158,46 +158,46 @@ int __cdecl lj_cf_os_date(lua_State *param_1)
     _Tm = _localtime64(&local_res10);
   }
   if (_Tm == (tm *)0x0) {
-    param_1->top->u64 = 0xffffffffffffffff;
-    param_1->top = param_1->top + 1;
+    L->top->u64 = 0xffffffffffffffff;
+    L->top = L->top + 1;
     return 1;
   }
   if (((*_Format == '*') && (_Format[1] == 't')) && (_Format[2] == '\0')) {
-    lua_createtable(param_1,0,9);
-    lua_pushinteger(param_1,(longlong)_Tm->tm_sec);
-    lua_setfield(param_1,-2,"sec");
-    lua_pushinteger(param_1,(longlong)_Tm->tm_min);
-    lua_setfield(param_1,-2,"min");
-    lua_pushinteger(param_1,(longlong)_Tm->tm_hour);
-    lua_setfield(param_1,-2,"hour");
-    lua_pushinteger(param_1,(longlong)_Tm->tm_mday);
-    lua_setfield(param_1,-2,"day");
-    lua_pushinteger(param_1,(longlong)(_Tm->tm_mon + 1));
-    lua_setfield(param_1,-2,"month");
-    lua_pushinteger(param_1,(longlong)(_Tm->tm_year + 0x76c));
-    lua_setfield(param_1,-2,"year");
-    lua_pushinteger(param_1,(longlong)(_Tm->tm_wday + 1));
-    lua_setfield(param_1,-2,"wday");
-    lua_pushinteger(param_1,(longlong)(_Tm->tm_yday + 1));
-    lua_setfield(param_1,-2,"yday");
+    lua_createtable(L,0,9);
+    lua_pushinteger(L,(longlong)_Tm->tm_sec);
+    lua_setfield(L,-2,"sec");
+    lua_pushinteger(L,(longlong)_Tm->tm_min);
+    lua_setfield(L,-2,"min");
+    lua_pushinteger(L,(longlong)_Tm->tm_hour);
+    lua_setfield(L,-2,"hour");
+    lua_pushinteger(L,(longlong)_Tm->tm_mday);
+    lua_setfield(L,-2,"day");
+    lua_pushinteger(L,(longlong)(_Tm->tm_mon + 1));
+    lua_setfield(L,-2,"month");
+    lua_pushinteger(L,(longlong)(_Tm->tm_year + 0x76c));
+    lua_setfield(L,-2,"year");
+    lua_pushinteger(L,(longlong)(_Tm->tm_wday + 1));
+    lua_setfield(L,-2,"wday");
+    lua_pushinteger(L,(longlong)(_Tm->tm_yday + 1));
+    lua_setfield(L,-2,"yday");
     if (-1 < _Tm->tm_isdst) {
-      lua_pushboolean(param_1,_Tm->tm_isdst);
-      lua_setfield(param_1,-2,"isdst");
+      lua_pushboolean(L,_Tm->tm_isdst);
+      lua_setfield(L,-2,"isdst");
       return 1;
     }
   }
   else {
-    cVar8 = *_Format;
-    if (cVar8 == '\0') {
-      pTVar2 = param_1->top;
-      uVar9 = (param_1->glref).ptr64 + 0xb8;
-      param_1->top = pTVar2 + 1;
-      TVar10 = (TValue_s_4)(uVar9 | 0xfffd800000000000);
-      pTVar2->_s_4 = TVar10;
-      uVar11 = (int)TVar10.it >> 0xf;
-      if ((0xfffffff6 < uVar11 + 4) &&
-         ((uVar9 = uVar9 & 0x7fffffffffff, ~uVar11 != (uint)*(byte *)(uVar9 + 9) ||
-          ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)(uVar9 + 8) & 3) != 0)))) {
+    cVar7 = *_Format;
+    if (cVar7 == '\0') {
+      pTVar2 = L->top;
+      uVar8 = (L->glref).ptr64 + 0xb8;
+      L->top = pTVar2 + 1;
+      TVar9 = (TValue_s_4)(uVar8 | 0xfffd800000000000);
+      pTVar2->_s_4 = TVar9;
+      uVar10 = (int)TVar9.it >> 0xf;
+      if ((0xfffffff6 < uVar10 + 4) &&
+         ((uVar8 = uVar8 & 0x7fffffffffff, ~uVar10 != (uint)*(byte *)(uVar8 + 9) ||
+          ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(uVar8 + 8) & 3) != 0)))) {
         iVar4 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                            ,0x36e,
@@ -211,44 +211,44 @@ int __cdecl lj_cf_os_date(lua_State *param_1)
       }
     }
     else {
-      uVar11 = 0;
-      uVar1 = (param_1->glref).ptr64;
+      uVar10 = 0;
+      uVar1 = (L->glref).ptr64;
       pcVar5 = _Format;
       do {
-        bVar13 = cVar8 == '%';
+        bVar12 = cVar7 == '%';
         pcVar5 = pcVar5 + 1;
-        cVar8 = *pcVar5;
+        cVar7 = *pcVar5;
         iVar4 = 1;
-        if (bVar13) {
+        if (bVar12) {
           iVar4 = 0x1e;
         }
-        uVar11 = uVar11 + iVar4;
-      } while (cVar8 != '\0');
-      *(lua_State **)(uVar1 + 0xb0) = param_1;
+        uVar10 = uVar10 + iVar4;
+      } while (cVar7 != '\0');
+      *(lua_State **)(uVar1 + 0xb0) = L;
       while( true ) {
         iVar4 = *(int *)(uVar1 + 0xa0);
-        if ((uint)(iVar4 - *(int *)(uVar1 + 0xa8)) < uVar11) {
-          pcVar5 = lj_buf_need2((SBuf *)(uVar1 + 0x98),uVar11);
+        if ((uint)(iVar4 - *(int *)(uVar1 + 0xa8)) < uVar10) {
+          pcVar5 = lj_buf_need2((SBuf *)(uVar1 + 0x98),uVar10);
           iVar4 = *(int *)(uVar1 + 0xa0);
-          iVar12 = *(int *)(uVar1 + 0xa8);
+          iVar11 = *(int *)(uVar1 + 0xa8);
         }
         else {
           pcVar5 = *(char **)(uVar1 + 0xa8);
-          iVar12 = (int)pcVar5;
+          iVar11 = (int)pcVar5;
         }
-        sVar6 = strftime(pcVar5,(ulonglong)(uint)(iVar4 - iVar12),_Format,_Tm);
-        if (sVar6 != 0) break;
-        uVar11 = uVar11 + (uVar11 | 1);
+        lenx = strftime(pcVar5,(ulonglong)(uint)(iVar4 - iVar11),_Format,_Tm);
+        if (lenx != 0) break;
+        uVar10 = uVar10 + (uVar10 | 1);
       }
-      pTVar2 = param_1->top;
-      param_1->top = pTVar2 + 1;
-      pGVar7 = lj_str_new(param_1,pcVar5,sVar6);
-      pTVar2->_s_4 = (TValue_s_4)((ulonglong)pGVar7 | 0xfffd800000000000);
-      uVar11 = (int)SUB84((ulonglong)pGVar7 | 0xfffd800000000000,4) >> 0xf;
-      if ((0xfffffff6 < uVar11 + 4) &&
-         ((~uVar11 != (uint)*(byte *)(((ulonglong)pGVar7 & 0x7fffffffffff) + 9) ||
-          ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-            *(byte *)(((ulonglong)pGVar7 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      pTVar2 = L->top;
+      L->top = pTVar2 + 1;
+      pGVar6 = lj_str_new(L,pcVar5,lenx);
+      pTVar2->_s_4 = (TValue_s_4)((ulonglong)pGVar6 | 0xfffd800000000000);
+      uVar10 = (int)SUB84((ulonglong)pGVar6 | 0xfffd800000000000,4) >> 0xf;
+      if ((0xfffffff6 < uVar10 + 4) &&
+         ((~uVar10 != (uint)*(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 9) ||
+          ((~*(byte *)((L->glref).ptr64 + 0x40) &
+            *(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 8) & 3) != 0)))) {
         iVar4 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                            ,0x36e,
@@ -260,9 +260,9 @@ int __cdecl lj_cf_os_date(lua_State *param_1)
           return iVar4;
         }
       }
-      uVar1 = (param_1->glref).ptr64;
+      uVar1 = (L->glref).ptr64;
       if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
-        lj_gc_step(param_1);
+        lj_gc_step(L);
         return 1;
       }
     }
@@ -276,7 +276,7 @@ int __cdecl lj_cf_os_date(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl lj_cf_os_time(lua_State *param_1)
+int __cdecl lj_cf_os_time(lua_State *L)
 
 {
   int iVar1;
@@ -288,85 +288,85 @@ int __cdecl lj_cf_os_time(lua_State *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
-  iVar1 = lua_type(param_1,1);
+  iVar1 = lua_type(L,1);
   if (iVar1 < 1) {
     lVar3 = _time64((__time64_t *)0x0);
   }
   else {
-    luaL_checktype(param_1,1,5);
-    lua_settop(param_1,1);
+    luaL_checktype(L,1,5);
+    lua_settop(L,1);
     iVar2 = -1;
-    lua_getfield(param_1,-1,"sec");
-    iVar1 = lua_isnumber(param_1,-1);
+    lua_getfield(L,-1,"sec");
+    iVar1 = lua_isnumber(L,-1);
     if (iVar1 == 0) {
       local_38.tm_sec = 0;
     }
     else {
-      lVar4 = lua_tointeger(param_1,-1);
+      lVar4 = lua_tointeger(L,-1);
       local_38.tm_sec = (int)lVar4;
     }
-    lua_settop(param_1,-2);
-    lua_getfield(param_1,-1,"min");
-    iVar1 = lua_isnumber(param_1,-1);
+    lua_settop(L,-2);
+    lua_getfield(L,-1,"min");
+    iVar1 = lua_isnumber(L,-1);
     if (iVar1 == 0) {
       local_38.tm_min = 0;
     }
     else {
-      lVar4 = lua_tointeger(param_1,-1);
+      lVar4 = lua_tointeger(L,-1);
       local_38.tm_min = (int)lVar4;
     }
-    lua_settop(param_1,-2);
-    lua_getfield(param_1,-1,"hour");
-    iVar1 = lua_isnumber(param_1,-1);
+    lua_settop(L,-2);
+    lua_getfield(L,-1,"hour");
+    iVar1 = lua_isnumber(L,-1);
     if (iVar1 == 0) {
       local_38.tm_hour = 0xc;
     }
     else {
-      lVar4 = lua_tointeger(param_1,-1);
+      lVar4 = lua_tointeger(L,-1);
       local_38.tm_hour = (int)lVar4;
     }
-    lua_settop(param_1,-2);
-    lua_getfield(param_1,-1,"day");
-    iVar1 = lua_isnumber(param_1,-1);
+    lua_settop(L,-2);
+    lua_getfield(L,-1,"day");
+    iVar1 = lua_isnumber(L,-1);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-      lj_err_callerv(param_1,LJ_ERR_OSDATEF);
+      lj_err_callerv(L,LJ_ERR_OSDATEF);
     }
-    lVar4 = lua_tointeger(param_1,-1);
-    lua_settop(param_1,-2);
+    lVar4 = lua_tointeger(L,-1);
+    lua_settop(L,-2);
     local_38.tm_mday = (int)lVar4;
-    lua_getfield(param_1,-1,"month");
-    iVar1 = lua_isnumber(param_1,-1);
+    lua_getfield(L,-1,"month");
+    iVar1 = lua_isnumber(L,-1);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-      lj_err_callerv(param_1,LJ_ERR_OSDATEF);
+      lj_err_callerv(L,LJ_ERR_OSDATEF);
     }
-    lVar4 = lua_tointeger(param_1,-1);
-    lua_settop(param_1,-2);
+    lVar4 = lua_tointeger(L,-1);
+    lua_settop(L,-2);
     local_38.tm_mon = (int)lVar4 + -1;
-    lua_getfield(param_1,-1,"year");
-    iVar1 = lua_isnumber(param_1,-1);
+    lua_getfield(L,-1,"year");
+    iVar1 = lua_isnumber(L,-1);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-      lj_err_callerv(param_1,LJ_ERR_OSDATEF);
+      lj_err_callerv(L,LJ_ERR_OSDATEF);
     }
-    lVar4 = lua_tointeger(param_1,-1);
-    lua_settop(param_1,-2);
+    lVar4 = lua_tointeger(L,-1);
+    lua_settop(L,-2);
     local_38.tm_year = (int)lVar4 + -0x76c;
-    lua_getfield(param_1,-1,"isdst");
-    iVar1 = lua_type(param_1,-1);
+    lua_getfield(L,-1,"isdst");
+    iVar1 = lua_type(L,-1);
     if (iVar1 != 0) {
-      iVar2 = lua_toboolean(param_1,-1);
+      iVar2 = lua_toboolean(L,-1);
     }
-    lua_settop(param_1,-2);
+    lua_settop(L,-2);
     local_38.tm_isdst = iVar2;
     lVar3 = _mktime64(&local_38);
   }
   if (lVar3 == -1) {
-    lua_pushnil(param_1);
+    lua_pushnil(L);
   }
   else {
-    lua_pushnumber(param_1,(double)lVar3);
+    lua_pushnumber(L,(double)lVar3);
   }
   return 1;
 }
@@ -374,37 +374,37 @@ int __cdecl lj_cf_os_time(lua_State *param_1)
 
 // 1438271E0  lj_cf_os_difftime  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_os.c:256)
 
-int __cdecl lj_cf_os_difftime(lua_State *param_1)
+int __cdecl lj_cf_os_difftime(lua_State *L)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = luaL_optnumber(param_1,2,0.0);
-  dVar2 = luaL_checknumber(param_1,1);
+  dVar1 = luaL_optnumber(L,2,0.0);
+  dVar2 = luaL_checknumber(L,1);
   dVar1 = _difftime64((longlong)dVar2,(longlong)dVar1);
-  lua_pushnumber(param_1,dVar1);
+  lua_pushnumber(L,dVar1);
   return 1;
 }
 
 
 // 143827240  lj_cf_os_setlocale  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_os.c:265)
 
-int __cdecl lj_cf_os_setlocale(lua_State *param_1)
+int __cdecl lj_cf_os_setlocale(lua_State *L)
 
 {
   int iVar1;
   GCstr *pGVar2;
-  char *pcVar3;
+  char *str;
   int _Category;
   GCstr *_Locale;
   
-  pGVar2 = lj_lib_optstr(param_1,1);
+  pGVar2 = lj_lib_optstr(L,1);
   _Locale = pGVar2 + 1;
   if (pGVar2 == (GCstr *)0x0) {
     _Locale = (GCstr *)0x0;
   }
-  iVar1 = lj_lib_checkopt(param_1,2,6,s__ctype_numeric_time_collate_mon);
+  iVar1 = lj_lib_checkopt(L,2,6,s__ctype_numeric_time_collate_mon);
   _Category = 2;
   if (iVar1 != 0) {
     if (iVar1 == 1) {
@@ -426,18 +426,18 @@ int __cdecl lj_cf_os_setlocale(lua_State *param_1)
       }
     }
   }
-  pcVar3 = setlocale(_Category,(char *)_Locale);
-  lua_pushstring(param_1,pcVar3);
+  str = setlocale(_Category,(char *)_Locale);
+  lua_pushstring(L,str);
   return 1;
 }
 
 
 // 143826860  luaopen_os  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_os.c:289)
 
-int __cdecl luaopen_os(lua_State *param_1)
+int __cdecl luaopen_os(lua_State *L)
 
 {
-  lj_lib_register(param_1,"os",lj_lib_init_os,lj_lib_cf_os);
+  lj_lib_register(L,"os",lj_lib_init_os,lj_lib_cf_os);
   return 1;
 }
 

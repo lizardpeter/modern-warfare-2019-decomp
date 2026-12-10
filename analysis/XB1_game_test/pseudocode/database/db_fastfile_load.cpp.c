@@ -18,7 +18,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 
-void __cdecl DB_SetFastfileErrorString(ComErrorCode param_1,char *param_2,char *param_3)
+void __cdecl DB_SetFastfileErrorString(ComErrorCode uniqueErrorCode,char *filename,char *fmt)
 
 {
   ulonglong uVar1;
@@ -37,10 +37,10 @@ void __cdecl DB_SetFastfileErrorString(ComErrorCode param_1,char *param_2,char *
   }
   Core_strcpy_truncate
             (*(char **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar1 * 8) + 0x2c0),
-             0x100,param_2);
+             0x100,filename);
   Com_vsprintf_truncate
             (*(char **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar1 * 8) + 0x2b8),
-             0x100,0x100,param_3,local_res20);
+             0x100,0x100,fmt,local_res20);
   Com_Printf(10,"DB ERROR: File: \'%s\', Text: \'%s\'\n");
   return;
 }
@@ -50,7 +50,7 @@ void __cdecl DB_SetFastfileErrorString(ComErrorCode param_1,char *param_2,char *
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl DB_PushFastfileErrorString(char (*param_1) [256],char (*param_2) [256])
+void __cdecl DB_PushFastfileErrorString(char (*outErrFilename) [256],char (*outErrMessage) [256])
 
 {
   longlong lVar1;
@@ -72,11 +72,11 @@ void __cdecl DB_PushFastfileErrorString(char (*param_1) [256],char (*param_2) [2
                        ASSERT_TYPE_ASSERT,"(s_fastfileErrorMessage == nullptr)","%s");
   }
   uVar3 = (ulonglong)_tls_index;
-  (*param_1)[0] = '\0';
+  (*outErrFilename)[0] = '\0';
   pvVar2 = ThreadLocalStoragePointer;
   lVar1 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8);
-  *(char (**) [256])(lVar1 + 0x2b8) = param_2;
-  *(char (**) [256])(lVar1 + 0x2c0) = param_1;
+  *(char (**) [256])(lVar1 + 0x2b8) = outErrMessage;
+  *(char (**) [256])(lVar1 + 0x2c0) = outErrFilename;
   **(undefined1 **)(*(longlong *)((longlong)pvVar2 + uVar3 * 8) + 0x2b8) = 0;
   return;
 }
@@ -115,7 +115,7 @@ void __cdecl DB_PopFastfileErrorString(void)
 // 1411832A0  DB_FormatFastfilePathFromZoneName  (database/db_fastfile_load.cpp:124)
 
 void __cdecl
-DB_FormatFastfilePathFromZoneName(char *param_1,int param_2,char *param_3,char *param_4)
+DB_FormatFastfilePathFromZoneName(char *buffer,int bufSize,char *zoneName,char *extension)
 
 {
   char cVar1;
@@ -124,31 +124,31 @@ DB_FormatFastfilePathFromZoneName(char *param_1,int param_2,char *param_3,char *
   int iVar4;
   longlong lVar5;
   
-  if (param_1 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (extension == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(extension)","%s");
   }
   pcVar3 = "dev_";
   iVar4 = 1;
-  if (param_3 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar5 = 4;
   while( true ) {
-    cVar1 = (param_3 + -0x143e02bd0)[(longlong)pcVar3];
+    cVar1 = (zoneName + -0x143e02bd0)[(longlong)pcVar3];
     cVar2 = *pcVar3;
     pcVar3 = pcVar3 + 1;
     if (lVar5 == 0) break;
@@ -162,7 +162,7 @@ DB_FormatFastfilePathFromZoneName(char *param_1,int param_2,char *param_3,char *
     if (cVar1 == '\0') goto code_r0x0001411833df;
   }
 LAB_141183425:
-  iVar4 = Com_sprintf(param_1,(longlong)param_2,"%s%sd");
+  iVar4 = Com_sprintf(buffer,(longlong)bufSize,"%s%sd");
   if (0 < iVar4) {
     return;
   }
@@ -176,7 +176,7 @@ code_r0x0001411833df:
   iVar4 = 0;
 LAB_1411833eb:
   if (iVar4 != 0) {
-    iVar4 = Com_sprintf(param_1,(longlong)param_2,"%s%s");
+    iVar4 = Com_sprintf(buffer,(longlong)bufSize,"%s%s");
     if (0 < iVar4) {
       return;
     }
@@ -220,54 +220,54 @@ LAB_1411833eb:
 
 DB_LoadXFileReturn __cdecl
 DB_LoadXFileResident
-          (XZoneMemory *param_1,XAssetList *param_2,bool param_3,DB_AuthSignature *param_4)
+          (XZoneMemory *zoneMem,XAssetList *assetList,bool wasPaused,DB_AuthSignature *outSignature)
 
 {
-  XZoneTemporaryLoadData *pXVar1;
-  ushort uVar2;
-  DB_LoadXFileReturn DVar3;
+  XZoneTemporaryLoadData *zoneName;
+  ushort uVar1;
+  DB_LoadXFileReturn DVar2;
   
   Sys_ProfBeginNamedEvent(0xff808080,"DB_LoadXFileResident");
-  if (param_1 == (XZoneMemory *)0x0) {
+  if (zoneMem == (XZoneMemory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
   }
-  if (param_2 == (XAssetList *)0x0) {
+  if (assetList == (XAssetList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(assetList)","%s");
   }
-  if (param_1->tempData == (XZoneTemporaryLoadData *)0x0) {
+  if (zoneMem->tempData == (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"(zoneMem->tempData)","%s");
   }
-  if (param_1->tempData->residentLoader == (DB_AsyncIWFileLoad *)0x0) {
+  if (zoneMem->tempData->residentLoader == (DB_AsyncIWFileLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(zoneMem->tempData->residentLoader)","%s");
   }
-  pXVar1 = param_1->tempData;
-  if (param_3) {
-    if (param_2->assetCount <= param_2->assetReadPos) {
+  zoneName = zoneMem->tempData;
+  if (wasPaused) {
+    if (assetList->assetCount <= assetList->assetReadPos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x9d
                          ,ASSERT_TYPE_ASSERT,"(assetList->assetReadPos < assetList->assetCount)",
                          "%s");
     }
-    uVar2 = DB_Zones_GetCurrentZoneLoadIndex();
+    uVar1 = DB_Zones_GetCurrentZoneLoadIndex();
     Com_Printf(10,"Resuming resident fastfile load \'%s\' at asset %d / %d\n");
-    DB_UnpauseFastfileLoad((uint)uVar2);
+    DB_UnpauseFastfileLoad((uint)uVar1);
   }
   if (g_dbPreloading == false) {
-    DVar3 = Load_ArchiveData(param_1,param_2,(char *)pXVar1,param_3);
+    DVar2 = Load_ArchiveData(zoneMem,assetList,(char *)zoneName,wasPaused);
   }
   else {
-    DVar3 = Preload_ArchiveData(param_1,param_2,(char *)pXVar1,param_3);
+    DVar2 = Preload_ArchiveData(zoneMem,assetList,(char *)zoneName,wasPaused);
   }
-  if (DVar3 == CANCELLED) {
-    if (param_2->assetCount <= param_2->assetReadPos) {
+  if (DVar2 == CANCELLED) {
+    if (assetList->assetCount <= assetList->assetReadPos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0xb2
                          ,ASSERT_TYPE_ASSERT,"(assetList->assetReadPos < assetList->assetCount)",
@@ -275,25 +275,25 @@ DB_LoadXFileResident
     }
     Com_Printf(10,"Cancelled resident fastfile load \'%s\' at asset %d / %d\n");
   }
-  else if (DVar3 == PAUSED) {
-    if (param_2->assetCount <= param_2->assetReadPos) {
+  else if (DVar2 == PAUSED) {
+    if (assetList->assetCount <= assetList->assetReadPos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0xb9
                          ,ASSERT_TYPE_ASSERT,"(assetList->assetReadPos < assetList->assetCount)",
                          "%s");
     }
-    uVar2 = DB_Zones_GetCurrentZoneLoadIndex();
+    uVar1 = DB_Zones_GetCurrentZoneLoadIndex();
     Com_Printf(10,"Pausing resident fastfile load \'%s\' at asset %d / %d\n");
-    DB_PauseFastfileLoad((uint)uVar2);
+    DB_PauseFastfileLoad((uint)uVar1);
     goto LAB_141183d77;
   }
-  DB_BinaryPatch_FinishLoad(param_1->tempData);
-  DB_AsyncIWFileLoad::InflateShutdown(param_1->tempData->residentLoader);
-  DB_AsyncIWFileLoad::Shutdown(param_1->tempData->residentLoader);
-  DB_File_CloseDBFile(&(param_1->tempData->openData).baseFastfile.dbFileHandle);
+  DB_BinaryPatch_FinishLoad(zoneMem->tempData);
+  DB_AsyncIWFileLoad::InflateShutdown(zoneMem->tempData->residentLoader);
+  DB_AsyncIWFileLoad::Shutdown(zoneMem->tempData->residentLoader);
+  DB_File_CloseDBFile(&(zoneMem->tempData->openData).baseFastfile.dbFileHandle);
 LAB_141183d77:
   Sys_ProfEndNamedEvent();
-  return DVar3;
+  return DVar2;
 }
 
 
@@ -302,119 +302,119 @@ LAB_141183d77:
 // global DCONST_DVARBOOL_db_patchmem_preload 14bcfe0b8 HighGlobal dvar_t * (8)
 
 XZoneTemporaryLoadData * __cdecl
-DB_SetupTempLoadData(DB_FFOpenData *param_1,XArchiveBlocks *param_2)
+DB_SetupTempLoadData(DB_FFOpenData *outOpenData,XArchiveBlocks *archiveBlocks)
 
 {
-  BDiffWindowSizes *pBVar1;
+  BDiffWindowSizes *windowSizes;
   XZoneTemporaryLoadData *_Dst;
-  dvar_t *pdVar2;
-  ulong64 uVar3;
-  DB_AsyncIWFileLoad *pDVar4;
-  DB_PatchMem_RewindData *pDVar5;
-  uchar *puVar6;
-  DBBinaryPatchStream *pDVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  dvar_t *pdVar1;
+  ulong64 uVar2;
+  DB_AsyncIWFileLoad *pDVar3;
+  DB_PatchMem_RewindData *pDVar4;
+  uchar *mem;
+  DBBinaryPatchStream *outStream;
+  uint uVar5;
+  ulonglong uVar6;
   
-  if (param_2->blocks[0].data == (uchar *)0x0) {
+  if (archiveBlocks->blocks[0].data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x12e,
                        ASSERT_TYPE_ASSERT,"(archiveBlocks.blocks[XFILE_BLOCK_TEMP_ADDITIONAL].data)"
                        ,"%s");
   }
-  if (param_2->blocks[0].size < 0x6c0) {
+  if (archiveBlocks->blocks[0].size < 0x6c0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x12f,
                        ASSERT_TYPE_ASSERT,
                        "(archiveBlocks.blocks[XFILE_BLOCK_TEMP_ADDITIONAL].size >= sizeof( XZoneTemporaryLoadData ))"
                        ,"%s");
   }
-  _Dst = (XZoneTemporaryLoadData *)param_2->blocks[0].data;
+  _Dst = (XZoneTemporaryLoadData *)archiveBlocks->blocks[0].data;
   if ((short)_Dst != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x133,
                        ASSERT_TYPE_ASSERT,"(IsAligned( tempDataPtr, MEM_PHYSICAL_PAGE_SIZE ))","%s")
     ;
   }
-  pDVar5 = (DB_PatchMem_RewindData *)(_Dst + 1);
+  pDVar4 = (DB_PatchMem_RewindData *)(_Dst + 1);
   memset(_Dst,0,0x6c0);
   if (g_dbPreloading != false) {
-    (_Dst->preloadWalkData).data = (uchar *)pDVar5;
-    (_Dst->preloadWalkData).size = (param_1->topHeader).xfileHeader.preloadWalkSize;
-    pdVar2 = DCONST_DVARBOOL_db_patchmem_preload;
-    pDVar5 = (DB_PatchMem_RewindData *)
-             ((((DB_FFOpenData *)pDVar5->data)->baseFastfile).name +
-             (param_1->topHeader).xfileHeader.preloadWalkSize);
+    (_Dst->preloadWalkData).data = (uchar *)pDVar4;
+    (_Dst->preloadWalkData).size = (outOpenData->topHeader).xfileHeader.preloadWalkSize;
+    pdVar1 = DCONST_DVARBOOL_db_patchmem_preload;
+    pDVar4 = (DB_PatchMem_RewindData *)
+             ((((DB_FFOpenData *)pDVar4->data)->baseFastfile).name +
+             (outOpenData->topHeader).xfileHeader.preloadWalkSize);
     if (DCONST_DVARBOOL_db_patchmem_preload == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_db_patchmem_preload);
-    if ((pdVar2->current).enabled != false) {
-      pDVar5 = (DB_PatchMem_RewindData *)
-               ((ulonglong)((((DB_FFOpenData *)pDVar5->data)->baseFastfile).name + 7) &
+    if ((pdVar1->current).enabled != false) {
+      pDVar4 = (DB_PatchMem_RewindData *)
+               ((ulonglong)((((DB_FFOpenData *)pDVar4->data)->baseFastfile).name + 7) &
                0xfffffffffffffff8);
-      _Dst->preloadRewind = pDVar5;
-      pDVar5 = pDVar5 + 1;
+      _Dst->preloadRewind = pDVar4;
+      pDVar4 = pDVar4 + 1;
     }
   }
-  if ((param_1->diffCount != 0) && (uVar9 = 0, param_1->diffCount != 0)) {
+  if ((outOpenData->diffCount != 0) && (uVar6 = 0, outOpenData->diffCount != 0)) {
     do {
-      pDVar7 = (DBBinaryPatchStream *)
-               ((ulonglong)((((DB_FFOpenData *)pDVar5->data)->baseFastfile).name + 7) &
-               0xfffffffffffffff8);
-      _Dst->patchStreams[uVar9] = pDVar7;
-      DB_BinaryPatch_MemSetClear(pDVar7);
-      puVar6 = (uchar *)((ulonglong)((longlong)pDVar7[10].asyncFileLoad.m_readBuffers + 0x7fU) &
-                        0xfffffffffffff000);
-      pBVar1 = &param_1->diff[uVar9].header.residentWindowSizes;
-      uVar3 = DB_BinaryPatch_GetBDiffWindowSizeAlloc(pBVar1);
-      DB_BinaryPatch_SetWindowAllocs(pDVar7,pBVar1,puVar6,uVar3);
-      pDVar5 = (DB_PatchMem_RewindData *)(puVar6 + uVar3);
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-    } while (uVar8 < param_1->diffCount);
+      outStream = (DBBinaryPatchStream *)
+                  ((ulonglong)((((DB_FFOpenData *)pDVar4->data)->baseFastfile).name + 7) &
+                  0xfffffffffffffff8);
+      _Dst->patchStreams[uVar6] = outStream;
+      DB_BinaryPatch_MemSetClear(outStream);
+      mem = (uchar *)((ulonglong)((longlong)outStream[10].asyncFileLoad.m_readBuffers + 0x7fU) &
+                     0xfffffffffffff000);
+      windowSizes = &outOpenData->diff[uVar6].header.residentWindowSizes;
+      uVar2 = DB_BinaryPatch_GetBDiffWindowSizeAlloc(windowSizes);
+      DB_BinaryPatch_SetWindowAllocs(outStream,windowSizes,mem,uVar2);
+      pDVar4 = (DB_PatchMem_RewindData *)(mem + uVar2);
+      uVar5 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar5;
+    } while (uVar5 < outOpenData->diffCount);
   }
-  pDVar4 = (DB_AsyncIWFileLoad *)
-           ((ulonglong)((((DB_FFOpenData *)pDVar5->data)->baseFastfile).name + 7) &
+  pDVar3 = (DB_AsyncIWFileLoad *)
+           ((ulonglong)((((DB_FFOpenData *)pDVar4->data)->baseFastfile).name + 7) &
            0xfffffffffffffff8);
-  _Dst->residentLoader = pDVar4;
-  if (((ulonglong)((longlong)pDVar4[1].m_readBuffers + 7U) & 0xfffffffffffffff0) -
-      (longlong)param_2->blocks[0].data == param_2->blocks[0].size) {
-    uVar3 = param_2->blocks[0].size;
-    (_Dst->archiveBlocks).blocks[0].data = param_2->blocks[0].data;
-    (_Dst->archiveBlocks).blocks[0].size = uVar3;
-    uVar3 = param_2->blocks[1].size;
-    (_Dst->archiveBlocks).blocks[1].data = param_2->blocks[1].data;
-    (_Dst->archiveBlocks).blocks[1].size = uVar3;
-    uVar3 = param_2->blocks[2].size;
-    (_Dst->archiveBlocks).blocks[2].data = param_2->blocks[2].data;
-    (_Dst->archiveBlocks).blocks[2].size = uVar3;
-    uVar3 = param_2->blocks[3].size;
-    (_Dst->archiveBlocks).blocks[3].data = param_2->blocks[3].data;
-    (_Dst->archiveBlocks).blocks[3].size = uVar3;
-    uVar3 = param_2->blocks[4].size;
-    (_Dst->archiveBlocks).blocks[4].data = param_2->blocks[4].data;
-    (_Dst->archiveBlocks).blocks[4].size = uVar3;
-    uVar3 = param_2->blocks[5].size;
-    (_Dst->archiveBlocks).blocks[5].data = param_2->blocks[5].data;
-    (_Dst->archiveBlocks).blocks[5].size = uVar3;
-    uVar3 = param_2->blocks[6].size;
-    (_Dst->archiveBlocks).blocks[6].data = param_2->blocks[6].data;
-    (_Dst->archiveBlocks).blocks[6].size = uVar3;
-    uVar3 = param_2->blocks[7].size;
-    (_Dst->archiveBlocks).blocks[7].data = param_2->blocks[7].data;
-    (_Dst->archiveBlocks).blocks[7].size = uVar3;
-    uVar3 = param_2->blocks[8].size;
-    (_Dst->archiveBlocks).blocks[8].data = param_2->blocks[8].data;
-    (_Dst->archiveBlocks).blocks[8].size = uVar3;
-    uVar3 = param_2->blocks[9].size;
-    (_Dst->archiveBlocks).blocks[9].data = param_2->blocks[9].data;
-    (_Dst->archiveBlocks).blocks[9].size = uVar3;
-    uVar3 = param_2->blocks[10].size;
-    (_Dst->archiveBlocks).blocks[10].data = param_2->blocks[10].data;
-    (_Dst->archiveBlocks).blocks[10].size = uVar3;
+  _Dst->residentLoader = pDVar3;
+  if (((ulonglong)((longlong)pDVar3[1].m_readBuffers + 7U) & 0xfffffffffffffff0) -
+      (longlong)archiveBlocks->blocks[0].data == archiveBlocks->blocks[0].size) {
+    uVar2 = archiveBlocks->blocks[0].size;
+    (_Dst->archiveBlocks).blocks[0].data = archiveBlocks->blocks[0].data;
+    (_Dst->archiveBlocks).blocks[0].size = uVar2;
+    uVar2 = archiveBlocks->blocks[1].size;
+    (_Dst->archiveBlocks).blocks[1].data = archiveBlocks->blocks[1].data;
+    (_Dst->archiveBlocks).blocks[1].size = uVar2;
+    uVar2 = archiveBlocks->blocks[2].size;
+    (_Dst->archiveBlocks).blocks[2].data = archiveBlocks->blocks[2].data;
+    (_Dst->archiveBlocks).blocks[2].size = uVar2;
+    uVar2 = archiveBlocks->blocks[3].size;
+    (_Dst->archiveBlocks).blocks[3].data = archiveBlocks->blocks[3].data;
+    (_Dst->archiveBlocks).blocks[3].size = uVar2;
+    uVar2 = archiveBlocks->blocks[4].size;
+    (_Dst->archiveBlocks).blocks[4].data = archiveBlocks->blocks[4].data;
+    (_Dst->archiveBlocks).blocks[4].size = uVar2;
+    uVar2 = archiveBlocks->blocks[5].size;
+    (_Dst->archiveBlocks).blocks[5].data = archiveBlocks->blocks[5].data;
+    (_Dst->archiveBlocks).blocks[5].size = uVar2;
+    uVar2 = archiveBlocks->blocks[6].size;
+    (_Dst->archiveBlocks).blocks[6].data = archiveBlocks->blocks[6].data;
+    (_Dst->archiveBlocks).blocks[6].size = uVar2;
+    uVar2 = archiveBlocks->blocks[7].size;
+    (_Dst->archiveBlocks).blocks[7].data = archiveBlocks->blocks[7].data;
+    (_Dst->archiveBlocks).blocks[7].size = uVar2;
+    uVar2 = archiveBlocks->blocks[8].size;
+    (_Dst->archiveBlocks).blocks[8].data = archiveBlocks->blocks[8].data;
+    (_Dst->archiveBlocks).blocks[8].size = uVar2;
+    uVar2 = archiveBlocks->blocks[9].size;
+    (_Dst->archiveBlocks).blocks[9].data = archiveBlocks->blocks[9].data;
+    (_Dst->archiveBlocks).blocks[9].size = uVar2;
+    uVar2 = archiveBlocks->blocks[10].size;
+    (_Dst->archiveBlocks).blocks[10].data = archiveBlocks->blocks[10].data;
+    (_Dst->archiveBlocks).blocks[10].size = uVar2;
     return _Dst;
   }
                     /* WARNING: Subroutine does not return */
@@ -436,29 +436,30 @@ ulong64 __cdecl DB_GetPerTransientAdditionalTempCostForPreload(void)
 
 // 141183520  DB_InvalidateCacheFile  (database/db_fastfile_load.cpp:398)
 
-void __cdecl DB_InvalidateCacheFile(DBFileHandle *param_1,char *param_2,uint param_3,uint param_4)
+void __cdecl
+DB_InvalidateCacheFile(DBFileHandle *handle,char *path,uint versionWanted,uint versionHad)
 
 {
   bool bVar1;
-  ComErrorCode CVar2;
-  char *pcVar3;
+  ComErrorCode uniqueErrorCode;
+  char *fmt;
   
-  bVar1 = DB_File_IsFileCacheFileHandle(param_1);
+  bVar1 = DB_File_IsFileCacheFileHandle(handle);
   if (bVar1) {
-    DCache_InvalidatePersistentCache(FF_DATA_VERSION_MISMATCH,param_2);
-    if (param_4 < param_3) {
-      pcVar3 = 
+    DCache_InvalidatePersistentCache(FF_DATA_VERSION_MISMATCH,path);
+    if (versionHad < versionWanted) {
+      fmt = 
       "DCache fastfile is out of date (version %d, expecting %d), use \'+set purgeDCache 1\' to clear cache."
       ;
-      CVar2 = COM_ERR_6029;
+      uniqueErrorCode = COM_ERR_6029;
     }
     else {
-      pcVar3 = 
+      fmt = 
       "DCache fastfile is newer than client executable (version %d, expecting %d), use \'+set purgeDCache 1\' to clear cache."
       ;
-      CVar2 = COM_ERR_6030;
+      uniqueErrorCode = COM_ERR_6030;
     }
-    DB_SetFastfileErrorString(CVar2,param_2,pcVar3);
+    DB_SetFastfileErrorString(uniqueErrorCode,path,fmt);
   }
   return;
 }
@@ -466,45 +467,45 @@ void __cdecl DB_InvalidateCacheFile(DBFileHandle *param_1,char *param_2,uint par
 
 // 141182EF0  DB_CheckFastfileHeaderVersionAndMagic  (database/db_fastfile_load.cpp:422)
 
-bool __cdecl DB_CheckFastfileHeaderVersionAndMagic(DB_FFHeader *param_1,DBFile *param_2)
+bool __cdecl DB_CheckFastfileHeaderVersionAndMagic(DB_FFHeader *header,DBFile *outFile)
 
 {
   uint uVar1;
   bool bVar2;
-  ComErrorCode CVar3;
-  char *pcVar4;
+  ComErrorCode uniqueErrorCode;
+  char *pcVar3;
   
-  uVar1 = param_1->headerVersion;
+  uVar1 = header->headerVersion;
   if (uVar1 != 0xb) {
-    bVar2 = DB_File_IsFileCacheFileHandle(&param_2->dbFileHandle);
+    bVar2 = DB_File_IsFileCacheFileHandle(&outFile->dbFileHandle);
     if (bVar2) {
-      DCache_InvalidatePersistentCache(FF_DATA_VERSION_MISMATCH,param_2->name);
+      DCache_InvalidatePersistentCache(FF_DATA_VERSION_MISMATCH,outFile->name);
       if (uVar1 < 0xb) {
-        pcVar4 = 
+        pcVar3 = 
         "DCache fastfile is out of date (version %d, expecting %d), use \'+set purgeDCache 1\' to clear cache."
         ;
-        CVar3 = COM_ERR_6029;
+        uniqueErrorCode = COM_ERR_6029;
       }
       else {
-        pcVar4 = 
+        pcVar3 = 
         "DCache fastfile is newer than client executable (version %d, expecting %d), use \'+set purgeDCache 1\' to clear cache."
         ;
-        CVar3 = COM_ERR_6030;
+        uniqueErrorCode = COM_ERR_6030;
       }
-      DB_SetFastfileErrorString(CVar3,param_2->name,pcVar4);
+      DB_SetFastfileErrorString(uniqueErrorCode,outFile->name,pcVar3);
     }
-    bVar2 = param_1->headerVersion < 0xb;
-    pcVar4 = "Fastfile is out of date (XFILE_FF_HEADER_VERSION %d, expecting %d)";
+    bVar2 = header->headerVersion < 0xb;
+    pcVar3 = "Fastfile is out of date (XFILE_FF_HEADER_VERSION %d, expecting %d)";
     if (!bVar2) {
-      pcVar4 = "Fastfile is newer than client executable (XFILE_FF_HEADER_VERSION %d, expecting %d)"
+      pcVar3 = "Fastfile is newer than client executable (XFILE_FF_HEADER_VERSION %d, expecting %d)"
       ;
     }
-    DB_SetFastfileErrorString(COM_ERR_6032 - bVar2,param_2->name,pcVar4);
+    DB_SetFastfileErrorString(COM_ERR_6032 - bVar2,outFile->name,pcVar3);
     return false;
   }
-  param_2->isSecured = false;
-  if (*(longlong *)param_1->magic != 0x3030317866665749) {
-    DB_SetFastfileErrorString(COM_ERR_6033,param_2->name,"FF magic was invalid");
+  outFile->isSecured = false;
+  if (*(longlong *)header->magic != 0x3030317866665749) {
+    DB_SetFastfileErrorString(COM_ERR_6033,outFile->name,"FF magic was invalid");
     return false;
   }
   return true;
@@ -517,44 +518,44 @@ bool __cdecl DB_CheckFastfileHeaderVersionAndMagic(DB_FFHeader *param_1,DBFile *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-DB_CheckXFileVersion(DB_FFHeader *param_1,DBFileHandle *param_2,char *param_3,char *param_4)
+DB_CheckXFileVersion(DB_FFHeader *header,DBFileHandle *handle,char *path,char *baseFileForPatch)
 
 {
   bool bVar1;
-  uint uVar2;
-  ComErrorCode CVar3;
-  char *pcVar4;
+  uint versionWanted;
+  ComErrorCode uniqueErrorCode;
+  char *fmt;
   undefined1 auStackY_168 [32];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_3 == (char *)0x0) {
+  if (path == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x1bf,
                        ASSERT_TYPE_ASSERT,"(path)","%s");
   }
-  uVar2 = DB_FFHeader_GetExpectedXFileVersion(param_1);
-  if (param_1->xfileVersion == uVar2) {
+  versionWanted = DB_FFHeader_GetExpectedXFileVersion(header);
+  if (header->xfileVersion == versionWanted) {
     bVar1 = true;
   }
   else {
-    DB_InvalidateCacheFile(param_2,param_3,uVar2,param_1->xfileVersion);
-    if (param_4 == (char *)0x0) {
+    DB_InvalidateCacheFile(handle,path,versionWanted,header->xfileVersion);
+    if (baseFileForPatch == (char *)0x0) {
       Com_sprintf<256>(&local_138,"Fastfile (no patch found)");
     }
     else {
       Com_sprintf<256>(&local_138,"Toplevel patch (base fastfile \'%s\')");
     }
-    if (param_1->xfileVersion < uVar2) {
-      CVar3 = COM_ERR_6034;
-      pcVar4 = "%s is out of date (XFILE_VERSION %d, expecting %d)";
+    if (header->xfileVersion < versionWanted) {
+      uniqueErrorCode = COM_ERR_6034;
+      fmt = "%s is out of date (XFILE_VERSION %d, expecting %d)";
     }
     else {
-      CVar3 = COM_ERR_6035;
-      pcVar4 = "%s is newer than client executable (XFILE_VERSION %d, expecting %d)";
+      uniqueErrorCode = COM_ERR_6035;
+      fmt = "%s is newer than client executable (XFILE_VERSION %d, expecting %d)";
     }
-    DB_SetFastfileErrorString(CVar3,param_3,pcVar4);
+    DB_SetFastfileErrorString(uniqueErrorCode,path,fmt);
     bVar1 = false;
   }
   return bVar1;
@@ -570,30 +571,30 @@ DB_CheckXFileVersion(DB_FFHeader *param_1,DBFileHandle *param_2,char *param_3,ch
 
 void __cdecl
 DB_AllocateFastfileMemory
-          (DB_FFHeader *param_1,DB_FFOpenData *param_2,XZoneMemory *param_3,char *param_4)
+          (DB_FFHeader *outHeader,DB_FFOpenData *outOpenData,XZoneMemory *outZoneMem,char *zoneName)
 
 {
   ulong64 *puVar1;
   dvar_t *pdVar2;
-  int iVar3;
-  ulong64 uVar4;
-  XZoneTemporaryLoadData *pXVar5;
-  longlong lVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  int channel;
+  ulong64 uVar3;
+  XZoneTemporaryLoadData *pXVar4;
+  longlong lVar5;
+  uint uVar6;
+  ulonglong uVar7;
   undefined1 auStackY_148 [32];
   XArchiveBlocks local_108;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_148;
   memset(&local_108,0,0xb0);
-  uVar8 = 0;
+  uVar7 = 0;
   if (g_dbPreloading == false) {
-    (param_2->topHeader).xfileHeader.blockSize[2] = 0;
-    (param_2->topHeader).xfileHeader.preloadWalkSize = 0;
+    (outOpenData->topHeader).xfileHeader.blockSize[2] = 0;
+    (outOpenData->topHeader).xfileHeader.preloadWalkSize = 0;
   }
   else {
-    puVar1 = &(param_2->topHeader).xfileHeader.preloadWalkSize;
+    puVar1 = &(outOpenData->topHeader).xfileHeader.preloadWalkSize;
     *puVar1 = *puVar1 + 0x10;
     pdVar2 = DCONST_DVARBOOL_db_patchmem_preload;
     if (DCONST_DVARBOOL_db_patchmem_preload == (dvar_t *)0x0) {
@@ -603,15 +604,15 @@ DB_AllocateFastfileMemory
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_db_patchmem_preload);
     if ((pdVar2->current).enabled != false) {
-      puVar1 = &(param_2->topHeader).xfileHeader.preloadWalkSize;
+      puVar1 = &(outOpenData->topHeader).xfileHeader.preloadWalkSize;
       *puVar1 = *puVar1 + 0x241d0;
     }
   }
   pdVar2 = DCONST_DVARBOOL_db_patchmem_preload;
-  lVar6 = 0x6c0;
+  lVar5 = 0x6c0;
   if (g_dbPreloading != false) {
-    uVar4 = (param_2->topHeader).xfileHeader.preloadWalkSize;
-    lVar6 = uVar4 + 0x6c0;
+    uVar3 = (outOpenData->topHeader).xfileHeader.preloadWalkSize;
+    lVar5 = uVar3 + 0x6c0;
     if (DCONST_DVARBOOL_db_patchmem_preload == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -619,36 +620,36 @@ DB_AllocateFastfileMemory
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_db_patchmem_preload);
     if ((pdVar2->current).enabled != false) {
-      lVar6 = (uVar4 + 0x6c7 & 0xfffffffffffffff8) + 0x241d0;
+      lVar5 = (uVar3 + 0x6c7 & 0xfffffffffffffff8) + 0x241d0;
     }
   }
-  if (param_2->diffCount != 0) {
+  if (outOpenData->diffCount != 0) {
     do {
-      uVar4 = DB_BinaryPatch_GetBDiffWindowSizeAlloc
-                        (&param_2->diff[uVar8].header.residentWindowSizes);
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-      lVar6 = ((lVar6 + 7U & 0xfffffffffffffff8) + 0x11b0 & 0xfffffffffffff000) + uVar4;
-    } while (uVar7 < param_2->diffCount);
+      uVar3 = DB_BinaryPatch_GetBDiffWindowSizeAlloc
+                        (&outOpenData->diff[uVar7].header.residentWindowSizes);
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+      lVar5 = ((lVar5 + 7U & 0xfffffffffffffff8) + 0x11b0 & 0xfffffffffffff000) + uVar3;
+    } while (uVar6 < outOpenData->diffCount);
   }
-  (param_2->topHeader).xfileHeader.blockSize[0] =
-       (lVar6 + 7U & 0xfffffffffffffff8) + 0xf0 & 0xfffffffffffffff0;
-  iVar3 = DB_GetLogChannel();
-  Com_Printf(iVar3,"XFILE_BLOCK_TEMP_ADDITIONAL for %s is %zukb\n");
-  DB_AllocXZoneMemory((param_1->xfileHeader).blockSize,param_4,param_3,&local_108);
-  if (param_3->tempData != (XZoneTemporaryLoadData *)0x0) {
+  (outOpenData->topHeader).xfileHeader.blockSize[0] =
+       (lVar5 + 7U & 0xfffffffffffffff8) + 0xf0 & 0xfffffffffffffff0;
+  channel = DB_GetLogChannel();
+  Com_Printf(channel,"XFILE_BLOCK_TEMP_ADDITIONAL for %s is %zukb\n");
+  DB_AllocXZoneMemory((outHeader->xfileHeader).blockSize,zoneName,outZoneMem,&local_108);
+  if (outZoneMem->tempData != (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(outZoneMem.tempData == nullptr)","%s");
   }
-  pXVar5 = DB_SetupTempLoadData(param_2,&local_108);
-  param_3->tempData = pXVar5;
-  if (pXVar5 == (XZoneTemporaryLoadData *)0x0) {
+  pXVar4 = DB_SetupTempLoadData(outOpenData,&local_108);
+  outZoneMem->tempData = pXVar4;
+  if (pXVar4 == (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x1f7,
                        ASSERT_TYPE_ASSERT,"(outZoneMem.tempData)","%s");
   }
-  memcpy(param_3->tempData,param_2,0x5d0);
+  memcpy(outZoneMem->tempData,outOpenData,0x5d0);
   return;
 }
 
@@ -659,7 +660,8 @@ DB_AllocateFastfileMemory
 
 bool __cdecl
 DB_ReadFastfileHeaderData
-          (char *param_1,uint param_2,XZoneMemory *param_3,DB_FFOpenData *param_4,bool param_5)
+          (char *zoneName,uint zoneFlags,XZoneMemory *outZoneMem,DB_FFOpenData *outOpenData,
+          bool initForLoading)
 
 {
   DB_FFHeader *_Buf1;
@@ -679,119 +681,125 @@ DB_ReadFastfileHeaderData
   bool bVar14;
   int iVar15;
   ulong64 uVar16;
-  ComErrorCode CVar17;
-  DB_FFOpenData *pDVar18;
-  DB_AsyncIWFileLoad *pDVar19;
-  longlong lVar20;
-  DBFileHandle *pDVar21;
-  DB_FFHeader *pDVar22;
+  ComErrorCode uniqueErrorCode;
+  DB_FFOpenData *pDVar17;
+  DB_AsyncIWFileLoad *pDVar18;
+  longlong lVar19;
+  DBFileHandle *pDVar20;
+  DB_FFHeader *pDVar21;
+  uint uVar22;
+  char *fmt;
+  DB_FFOpenData *baseFileForPatch;
   uint uVar23;
-  char *pcVar24;
-  DB_FFOpenData *pDVar25;
-  uint uVar26;
   uint local_328;
   DB_AsyncIWFileLoad local_308;
   DB_AsyncIWFileLoad local_218 [2];
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x200,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"DB_ReadFastfileHeaderData");
-  memset(param_4,0,0x5d0);
-  uVar26 = 0;
+  memset(outOpenData,0,0x5d0);
+  uVar23 = 0;
   local_308.m_bufferCount = 0;
   _eh_vector_constructor_iterator_
             (local_218,0xe8,2,DB_AsyncIWFileLoad::DB_AsyncIWFileLoad,
              DB_AsyncIWFileLoad::~DB_AsyncIWFileLoad);
-  (param_4->baseFastfile).dbFileHandle.fileID = INVALID;
+  (outOpenData->baseFastfile).dbFileHandle.fileID = INVALID;
   DB_AsyncIWFileLoad::Init(&local_308);
-  pDVar19 = local_218;
-  pDVar21 = &param_4->diff[0].file.dbFileHandle;
-  lVar20 = 2;
+  pDVar18 = local_218;
+  pDVar20 = &outOpenData->diff[0].file.dbFileHandle;
+  lVar19 = 2;
   do {
-    pDVar21->fileID = INVALID;
-    DB_AsyncIWFileLoad::Init(pDVar19);
-    pDVar19 = pDVar19 + 1;
-    pDVar21 = pDVar21 + 0x20;
-    lVar20 = lVar20 + -1;
-  } while (lVar20 != 0);
-  DB_FormatFastfilePathFromZoneName((char *)param_4,0x40,param_1,".ff");
-  bVar13 = DB_File_OpenDBFile(&(param_4->baseFastfile).dbFileHandle,(char *)param_4);
-  pDVar18 = param_4;
+    pDVar20->fileID = INVALID;
+    DB_AsyncIWFileLoad::Init(pDVar18);
+    pDVar18 = pDVar18 + 1;
+    pDVar20 = pDVar20 + 0x20;
+    lVar19 = lVar19 + -1;
+  } while (lVar19 != 0);
+  DB_FormatFastfilePathFromZoneName((char *)outOpenData,0x40,zoneName,".ff");
+  bVar13 = DB_File_OpenDBFile(&(outOpenData->baseFastfile).dbFileHandle,(char *)outOpenData);
+  pDVar17 = outOpenData;
   if (bVar13) {
     iVar15 = -1;
-    if (!param_5) {
+    if (!initForLoading) {
       iVar15 = 0xa0;
     }
-    DB_AsyncIWFileLoad::PrepareToRead(&local_308,&param_4->baseFastfile,iVar15);
-    bVar13 = DB_AsyncIWFileLoad::ReadHeader(&local_308,&param_4->baseHeader,0xa0);
+    DB_AsyncIWFileLoad::PrepareToRead(&local_308,&outOpenData->baseFastfile,iVar15);
+    bVar13 = DB_AsyncIWFileLoad::ReadHeader(&local_308,&outOpenData->baseHeader,0xa0);
     if (!bVar13) {
-      pcVar24 = "Unable to read header";
-      CVar17 = COM_ERR_6037;
+      fmt = "Unable to read header";
+      uniqueErrorCode = COM_ERR_6037;
       goto LAB_1411842a2;
     }
-    uVar23 = (param_4->baseHeader).headerVersion;
-    uVar4 = (param_4->baseHeader).xfileVersion;
-    *(undefined8 *)(param_4->topHeader).magic = *(undefined8 *)(param_4->baseHeader).magic;
-    (param_4->topHeader).headerVersion = uVar23;
-    (param_4->topHeader).xfileVersion = uVar4;
-    bVar13 = (param_4->baseHeader).dashEncryptBuild;
-    TVar5 = (param_4->baseHeader).transientFileType;
-    uVar6 = (param_4->baseHeader).field_0x13;
-    uVar23 = (param_4->baseHeader).residentPartSize;
-    uVar4 = (param_4->baseHeader).residentHash;
-    uVar7 = (param_4->baseHeader).alwaysLoadedPartSize;
-    (param_4->topHeader).dashCompressBuild = (param_4->baseHeader).dashCompressBuild;
-    (param_4->topHeader).dashEncryptBuild = bVar13;
-    (param_4->topHeader).transientFileType = TVar5;
-    (param_4->topHeader).field_0x13 = uVar6;
-    (param_4->topHeader).residentPartSize = uVar23;
-    (param_4->topHeader).residentHash = uVar4;
-    (param_4->topHeader).alwaysLoadedPartSize = uVar7;
-    uVar16 = (param_4->baseHeader).xfileHeader.preloadWalkSize;
-    (param_4->topHeader).xfileHeader.size = (param_4->baseHeader).xfileHeader.size;
-    (param_4->topHeader).xfileHeader.preloadWalkSize = uVar16;
-    uVar16 = (param_4->baseHeader).xfileHeader.blockSize[1];
-    (param_4->topHeader).xfileHeader.blockSize[0] = (param_4->baseHeader).xfileHeader.blockSize[0];
-    (param_4->topHeader).xfileHeader.blockSize[1] = uVar16;
-    uVar16 = (param_4->baseHeader).xfileHeader.blockSize[3];
-    (param_4->topHeader).xfileHeader.blockSize[2] = (param_4->baseHeader).xfileHeader.blockSize[2];
-    (param_4->topHeader).xfileHeader.blockSize[3] = uVar16;
-    uVar16 = (param_4->baseHeader).xfileHeader.blockSize[5];
-    (param_4->topHeader).xfileHeader.blockSize[4] = (param_4->baseHeader).xfileHeader.blockSize[4];
-    (param_4->topHeader).xfileHeader.blockSize[5] = uVar16;
-    uVar16 = (param_4->baseHeader).xfileHeader.blockSize[7];
-    (param_4->topHeader).xfileHeader.blockSize[6] = (param_4->baseHeader).xfileHeader.blockSize[6];
-    (param_4->topHeader).xfileHeader.blockSize[7] = uVar16;
-    uVar16 = (param_4->baseHeader).xfileHeader.blockSize[9];
-    (param_4->topHeader).xfileHeader.blockSize[8] = (param_4->baseHeader).xfileHeader.blockSize[8];
-    (param_4->topHeader).xfileHeader.blockSize[9] = uVar16;
-    uVar23 = (param_4->baseHeader).xfileHeader.encryption.isEncrypted;
-    uVar8 = (param_4->baseHeader).xfileHeader.encryption.IV[0];
-    uVar9 = (param_4->baseHeader).xfileHeader.encryption.IV[1];
-    uVar10 = (param_4->baseHeader).xfileHeader.encryption.IV[2];
-    uVar11 = (param_4->baseHeader).xfileHeader.encryption.IV[3];
-    (param_4->topHeader).xfileHeader.blockSize[10] = (param_4->baseHeader).xfileHeader.blockSize[10]
-    ;
-    (param_4->topHeader).xfileHeader.encryption.isEncrypted = uVar23;
-    (param_4->topHeader).xfileHeader.encryption.IV[0] = uVar8;
-    (param_4->topHeader).xfileHeader.encryption.IV[1] = uVar9;
-    (param_4->topHeader).xfileHeader.encryption.IV[2] = uVar10;
-    (param_4->topHeader).xfileHeader.encryption.IV[3] = uVar11;
-    uVar1 = *(undefined8 *)((param_4->baseHeader).xfileHeader.encryption.IV + 0xc);
-    *(undefined8 *)((param_4->topHeader).xfileHeader.encryption.IV + 4) =
-         *(undefined8 *)((param_4->baseHeader).xfileHeader.encryption.IV + 4);
-    *(undefined8 *)((param_4->topHeader).xfileHeader.encryption.IV + 0xc) = uVar1;
-    bVar13 = DB_CheckFastfileHeaderVersionAndMagic(&param_4->baseHeader,&param_4->baseFastfile);
+    uVar22 = (outOpenData->baseHeader).headerVersion;
+    uVar4 = (outOpenData->baseHeader).xfileVersion;
+    *(undefined8 *)(outOpenData->topHeader).magic = *(undefined8 *)(outOpenData->baseHeader).magic;
+    (outOpenData->topHeader).headerVersion = uVar22;
+    (outOpenData->topHeader).xfileVersion = uVar4;
+    bVar13 = (outOpenData->baseHeader).dashEncryptBuild;
+    TVar5 = (outOpenData->baseHeader).transientFileType;
+    uVar6 = (outOpenData->baseHeader).field_0x13;
+    uVar22 = (outOpenData->baseHeader).residentPartSize;
+    uVar4 = (outOpenData->baseHeader).residentHash;
+    uVar7 = (outOpenData->baseHeader).alwaysLoadedPartSize;
+    (outOpenData->topHeader).dashCompressBuild = (outOpenData->baseHeader).dashCompressBuild;
+    (outOpenData->topHeader).dashEncryptBuild = bVar13;
+    (outOpenData->topHeader).transientFileType = TVar5;
+    (outOpenData->topHeader).field_0x13 = uVar6;
+    (outOpenData->topHeader).residentPartSize = uVar22;
+    (outOpenData->topHeader).residentHash = uVar4;
+    (outOpenData->topHeader).alwaysLoadedPartSize = uVar7;
+    uVar16 = (outOpenData->baseHeader).xfileHeader.preloadWalkSize;
+    (outOpenData->topHeader).xfileHeader.size = (outOpenData->baseHeader).xfileHeader.size;
+    (outOpenData->topHeader).xfileHeader.preloadWalkSize = uVar16;
+    uVar16 = (outOpenData->baseHeader).xfileHeader.blockSize[1];
+    (outOpenData->topHeader).xfileHeader.blockSize[0] =
+         (outOpenData->baseHeader).xfileHeader.blockSize[0];
+    (outOpenData->topHeader).xfileHeader.blockSize[1] = uVar16;
+    uVar16 = (outOpenData->baseHeader).xfileHeader.blockSize[3];
+    (outOpenData->topHeader).xfileHeader.blockSize[2] =
+         (outOpenData->baseHeader).xfileHeader.blockSize[2];
+    (outOpenData->topHeader).xfileHeader.blockSize[3] = uVar16;
+    uVar16 = (outOpenData->baseHeader).xfileHeader.blockSize[5];
+    (outOpenData->topHeader).xfileHeader.blockSize[4] =
+         (outOpenData->baseHeader).xfileHeader.blockSize[4];
+    (outOpenData->topHeader).xfileHeader.blockSize[5] = uVar16;
+    uVar16 = (outOpenData->baseHeader).xfileHeader.blockSize[7];
+    (outOpenData->topHeader).xfileHeader.blockSize[6] =
+         (outOpenData->baseHeader).xfileHeader.blockSize[6];
+    (outOpenData->topHeader).xfileHeader.blockSize[7] = uVar16;
+    uVar16 = (outOpenData->baseHeader).xfileHeader.blockSize[9];
+    (outOpenData->topHeader).xfileHeader.blockSize[8] =
+         (outOpenData->baseHeader).xfileHeader.blockSize[8];
+    (outOpenData->topHeader).xfileHeader.blockSize[9] = uVar16;
+    uVar22 = (outOpenData->baseHeader).xfileHeader.encryption.isEncrypted;
+    uVar8 = (outOpenData->baseHeader).xfileHeader.encryption.IV[0];
+    uVar9 = (outOpenData->baseHeader).xfileHeader.encryption.IV[1];
+    uVar10 = (outOpenData->baseHeader).xfileHeader.encryption.IV[2];
+    uVar11 = (outOpenData->baseHeader).xfileHeader.encryption.IV[3];
+    (outOpenData->topHeader).xfileHeader.blockSize[10] =
+         (outOpenData->baseHeader).xfileHeader.blockSize[10];
+    (outOpenData->topHeader).xfileHeader.encryption.isEncrypted = uVar22;
+    (outOpenData->topHeader).xfileHeader.encryption.IV[0] = uVar8;
+    (outOpenData->topHeader).xfileHeader.encryption.IV[1] = uVar9;
+    (outOpenData->topHeader).xfileHeader.encryption.IV[2] = uVar10;
+    (outOpenData->topHeader).xfileHeader.encryption.IV[3] = uVar11;
+    uVar1 = *(undefined8 *)((outOpenData->baseHeader).xfileHeader.encryption.IV + 0xc);
+    *(undefined8 *)((outOpenData->topHeader).xfileHeader.encryption.IV + 4) =
+         *(undefined8 *)((outOpenData->baseHeader).xfileHeader.encryption.IV + 4);
+    *(undefined8 *)((outOpenData->topHeader).xfileHeader.encryption.IV + 0xc) = uVar1;
+    bVar13 = DB_CheckFastfileHeaderVersionAndMagic
+                       (&outOpenData->baseHeader,&outOpenData->baseFastfile);
     if (bVar13) {
-      if (((param_2 & 0x3cff000) == 0) || ((param_2 & 0x404000) == param_2)) {
+      if (((zoneFlags & 0x3cff000) == 0) || ((zoneFlags & 0x404000) == zoneFlags)) {
         bVar13 = false;
         local_328 = 0;
         do {
-          uVar23 = param_4->diffCount;
-          if (1 < uVar23) {
+          uVar22 = outOpenData->diffCount;
+          if (1 < uVar22) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp"
                                ,0x244,ASSERT_TYPE_ASSERT,
@@ -800,166 +808,168 @@ DB_ReadFastfileHeaderData
                                "diffIndex doesn\'t index ARRAY_COUNT( outOpenData.diff )\n\t%i not in [0, %i)"
                               );
           }
-          pDVar18 = (DB_FFOpenData *)(param_4->diff + uVar23);
-          (pDVar18->baseFastfile).dbFileHandle.fileID = INVALID;
-          Com_sprintf((char *)pDVar18,0x40,"%s%s");
-          bVar14 = DB_File_OpenDBFile(&(pDVar18->baseFastfile).dbFileHandle,(char *)pDVar18);
+          pDVar17 = (DB_FFOpenData *)(outOpenData->diff + uVar22);
+          (pDVar17->baseFastfile).dbFileHandle.fileID = INVALID;
+          Com_sprintf((char *)pDVar17,0x40,"%s%s");
+          bVar14 = DB_File_OpenDBFile(&(pDVar17->baseFastfile).dbFileHandle,(char *)pDVar17);
           if (bVar14) {
-            pDVar19 = local_218 + uVar23;
+            pDVar18 = local_218 + uVar22;
             iVar15 = -1;
-            if (!param_5) {
+            if (!initForLoading) {
               iVar15 = 0x178;
             }
-            DB_AsyncIWFileLoad::PrepareToRead(pDVar19,(DBFile *)pDVar18,iVar15);
-            bVar14 = DB_AsyncIWFileLoad::ReadHeader(pDVar19,&param_4->diff[uVar23].header,0x178);
+            DB_AsyncIWFileLoad::PrepareToRead(pDVar18,(DBFile *)pDVar17,iVar15);
+            bVar14 = DB_AsyncIWFileLoad::ReadHeader(pDVar18,&outOpenData->diff[uVar22].header,0x178)
+            ;
             if (bVar14) {
-              param_4->diffCount = param_4->diffCount + 1;
-              if (param_4->diff[uVar23].header.version != 6) {
+              outOpenData->diffCount = outOpenData->diffCount + 1;
+              if (outOpenData->diff[uVar22].header.version != 6) {
                 DB_SetFastfileErrorString
-                          (COM_ERR_6039,(char *)pDVar18,
+                          (COM_ERR_6039,(char *)pDVar17,
                            "XFILE_FD_HEADER_VERSION mismatch. Has \'%d\', wanted \'%d\'");
                 goto LAB_1411842a7;
               }
-              if (param_4->diff[uVar23].header.diffVersion != 4) {
+              if (outOpenData->diff[uVar22].header.diffVersion != 4) {
                 DB_SetFastfileErrorString
-                          (COM_ERR_6040,(char *)pDVar18,
+                          (COM_ERR_6040,(char *)pDVar17,
                            "XFILE_DIFF_VERSION version mismatch. Has \'%d\', wanted \'%d\'");
                 goto LAB_1411842a7;
               }
-              pDVar22 = &param_4->diff[uVar23].header.newHeader;
-              bVar14 = DB_CheckFastfileHeaderVersionAndMagic(pDVar22,(DBFile *)pDVar18);
+              pDVar21 = &outOpenData->diff[uVar22].header.newHeader;
+              bVar14 = DB_CheckFastfileHeaderVersionAndMagic(pDVar21,(DBFile *)pDVar17);
               if ((!bVar14) ||
                  (bVar14 = DB_CheckFastfileHeaderVersionAndMagic
-                                     (&param_4->diff[uVar23].header.baseHeader,(DBFile *)pDVar18),
-                 !bVar14)) goto LAB_1411842a7;
-              _Buf1 = &param_4->diff[uVar23].header.baseHeader;
+                                     (&outOpenData->diff[uVar22].header.baseHeader,(DBFile *)pDVar17
+                                     ), !bVar14)) goto LAB_1411842a7;
+              _Buf1 = &outOpenData->diff[uVar22].header.baseHeader;
               if (bVar13) {
-                iVar15 = memcmp(_Buf1,&param_4->topHeader,0xa0);
+                iVar15 = memcmp(_Buf1,&outOpenData->topHeader,0xa0);
                 if (iVar15 != 0) {
-                  pcVar24 = "Patch header data mismatch between current and prior patch";
-                  CVar17 = COM_ERR_6041;
+                  fmt = "Patch header data mismatch between current and prior patch";
+                  uniqueErrorCode = COM_ERR_6041;
                   goto LAB_1411842a2;
                 }
               }
               else {
-                iVar15 = memcmp(_Buf1,&param_4->baseHeader,0xa0);
+                iVar15 = memcmp(_Buf1,&outOpenData->baseHeader,0xa0);
                 if (iVar15 != 0) {
                   DB_SetFastfileErrorString
-                            (COM_ERR_6042,(char *)pDVar18,
+                            (COM_ERR_6042,(char *)pDVar17,
                              "Patch header data mismatch between base FF \'%s\' and current patch");
                   goto LAB_1411842a7;
                 }
               }
               bVar13 = true;
-              uVar4 = param_4->diff[uVar23].header.newHeader.headerVersion;
-              uVar7 = param_4->diff[uVar23].header.newHeader.xfileVersion;
-              *(undefined8 *)(param_4->topHeader).magic = *(undefined8 *)pDVar22->magic;
-              (param_4->topHeader).headerVersion = uVar4;
-              (param_4->topHeader).xfileVersion = uVar7;
-              pDVar2 = param_4->diff + uVar23;
+              uVar4 = outOpenData->diff[uVar22].header.newHeader.headerVersion;
+              uVar7 = outOpenData->diff[uVar22].header.newHeader.xfileVersion;
+              *(undefined8 *)(outOpenData->topHeader).magic = *(undefined8 *)pDVar21->magic;
+              (outOpenData->topHeader).headerVersion = uVar4;
+              (outOpenData->topHeader).xfileVersion = uVar7;
+              pDVar2 = outOpenData->diff + uVar22;
               bVar14 = (pDVar2->header).newHeader.dashEncryptBuild;
               TVar5 = (pDVar2->header).newHeader.transientFileType;
               uVar6 = (pDVar2->header).newHeader.field_0x13;
               uVar4 = (pDVar2->header).newHeader.residentPartSize;
-              uVar7 = param_4->diff[uVar23].header.newHeader.residentHash;
-              uVar12 = param_4->diff[uVar23].header.newHeader.alwaysLoadedPartSize;
-              (param_4->topHeader).dashCompressBuild = (pDVar2->header).newHeader.dashCompressBuild;
-              (param_4->topHeader).dashEncryptBuild = bVar14;
-              (param_4->topHeader).transientFileType = TVar5;
-              (param_4->topHeader).field_0x13 = uVar6;
-              (param_4->topHeader).residentPartSize = uVar4;
-              (param_4->topHeader).residentHash = uVar7;
-              (param_4->topHeader).alwaysLoadedPartSize = uVar12;
-              uVar16 = param_4->diff[uVar23].header.newHeader.xfileHeader.preloadWalkSize;
-              (param_4->topHeader).xfileHeader.size =
-                   param_4->diff[uVar23].header.newHeader.xfileHeader.size;
-              (param_4->topHeader).xfileHeader.preloadWalkSize = uVar16;
-              uVar16 = param_4->diff[uVar23].header.newHeader.xfileHeader.blockSize[1];
-              (param_4->topHeader).xfileHeader.blockSize[0] =
-                   param_4->diff[uVar23].header.newHeader.xfileHeader.blockSize[0];
-              (param_4->topHeader).xfileHeader.blockSize[1] = uVar16;
-              uVar16 = param_4->diff[uVar23].header.newHeader.xfileHeader.blockSize[3];
-              (param_4->topHeader).xfileHeader.blockSize[2] =
-                   param_4->diff[uVar23].header.newHeader.xfileHeader.blockSize[2];
-              (param_4->topHeader).xfileHeader.blockSize[3] = uVar16;
-              uVar16 = param_4->diff[uVar23].header.newHeader.xfileHeader.blockSize[5];
-              (param_4->topHeader).xfileHeader.blockSize[4] =
-                   param_4->diff[uVar23].header.newHeader.xfileHeader.blockSize[4];
-              (param_4->topHeader).xfileHeader.blockSize[5] = uVar16;
-              uVar16 = param_4->diff[uVar23].header.newHeader.xfileHeader.blockSize[7];
-              (param_4->topHeader).xfileHeader.blockSize[6] =
-                   param_4->diff[uVar23].header.newHeader.xfileHeader.blockSize[6];
-              (param_4->topHeader).xfileHeader.blockSize[7] = uVar16;
-              uVar16 = param_4->diff[uVar23].header.newHeader.xfileHeader.blockSize[9];
-              (param_4->topHeader).xfileHeader.blockSize[8] =
-                   param_4->diff[uVar23].header.newHeader.xfileHeader.blockSize[8];
-              (param_4->topHeader).xfileHeader.blockSize[9] = uVar16;
-              pDVar3 = &param_4->diff[uVar23].header;
+              uVar7 = outOpenData->diff[uVar22].header.newHeader.residentHash;
+              uVar12 = outOpenData->diff[uVar22].header.newHeader.alwaysLoadedPartSize;
+              (outOpenData->topHeader).dashCompressBuild =
+                   (pDVar2->header).newHeader.dashCompressBuild;
+              (outOpenData->topHeader).dashEncryptBuild = bVar14;
+              (outOpenData->topHeader).transientFileType = TVar5;
+              (outOpenData->topHeader).field_0x13 = uVar6;
+              (outOpenData->topHeader).residentPartSize = uVar4;
+              (outOpenData->topHeader).residentHash = uVar7;
+              (outOpenData->topHeader).alwaysLoadedPartSize = uVar12;
+              uVar16 = outOpenData->diff[uVar22].header.newHeader.xfileHeader.preloadWalkSize;
+              (outOpenData->topHeader).xfileHeader.size =
+                   outOpenData->diff[uVar22].header.newHeader.xfileHeader.size;
+              (outOpenData->topHeader).xfileHeader.preloadWalkSize = uVar16;
+              uVar16 = outOpenData->diff[uVar22].header.newHeader.xfileHeader.blockSize[1];
+              (outOpenData->topHeader).xfileHeader.blockSize[0] =
+                   outOpenData->diff[uVar22].header.newHeader.xfileHeader.blockSize[0];
+              (outOpenData->topHeader).xfileHeader.blockSize[1] = uVar16;
+              uVar16 = outOpenData->diff[uVar22].header.newHeader.xfileHeader.blockSize[3];
+              (outOpenData->topHeader).xfileHeader.blockSize[2] =
+                   outOpenData->diff[uVar22].header.newHeader.xfileHeader.blockSize[2];
+              (outOpenData->topHeader).xfileHeader.blockSize[3] = uVar16;
+              uVar16 = outOpenData->diff[uVar22].header.newHeader.xfileHeader.blockSize[5];
+              (outOpenData->topHeader).xfileHeader.blockSize[4] =
+                   outOpenData->diff[uVar22].header.newHeader.xfileHeader.blockSize[4];
+              (outOpenData->topHeader).xfileHeader.blockSize[5] = uVar16;
+              uVar16 = outOpenData->diff[uVar22].header.newHeader.xfileHeader.blockSize[7];
+              (outOpenData->topHeader).xfileHeader.blockSize[6] =
+                   outOpenData->diff[uVar22].header.newHeader.xfileHeader.blockSize[6];
+              (outOpenData->topHeader).xfileHeader.blockSize[7] = uVar16;
+              uVar16 = outOpenData->diff[uVar22].header.newHeader.xfileHeader.blockSize[9];
+              (outOpenData->topHeader).xfileHeader.blockSize[8] =
+                   outOpenData->diff[uVar22].header.newHeader.xfileHeader.blockSize[8];
+              (outOpenData->topHeader).xfileHeader.blockSize[9] = uVar16;
+              pDVar3 = &outOpenData->diff[uVar22].header;
               uVar4 = (pDVar3->newHeader).xfileHeader.encryption.isEncrypted;
               uVar8 = (pDVar3->newHeader).xfileHeader.encryption.IV[0];
               uVar9 = (pDVar3->newHeader).xfileHeader.encryption.IV[1];
               uVar10 = (pDVar3->newHeader).xfileHeader.encryption.IV[2];
               uVar11 = (pDVar3->newHeader).xfileHeader.encryption.IV[3];
-              (param_4->topHeader).xfileHeader.blockSize[10] =
-                   param_4->diff[uVar23].header.newHeader.xfileHeader.blockSize[10];
-              (param_4->topHeader).xfileHeader.encryption.isEncrypted = uVar4;
-              (param_4->topHeader).xfileHeader.encryption.IV[0] = uVar8;
-              (param_4->topHeader).xfileHeader.encryption.IV[1] = uVar9;
-              (param_4->topHeader).xfileHeader.encryption.IV[2] = uVar10;
-              (param_4->topHeader).xfileHeader.encryption.IV[3] = uVar11;
+              (outOpenData->topHeader).xfileHeader.blockSize[10] =
+                   outOpenData->diff[uVar22].header.newHeader.xfileHeader.blockSize[10];
+              (outOpenData->topHeader).xfileHeader.encryption.isEncrypted = uVar4;
+              (outOpenData->topHeader).xfileHeader.encryption.IV[0] = uVar8;
+              (outOpenData->topHeader).xfileHeader.encryption.IV[1] = uVar9;
+              (outOpenData->topHeader).xfileHeader.encryption.IV[2] = uVar10;
+              (outOpenData->topHeader).xfileHeader.encryption.IV[3] = uVar11;
               uVar1 = *(undefined8 *)
-                       (param_4->diff[uVar23].header.newHeader.xfileHeader.encryption.IV + 0xc);
-              *(undefined8 *)((param_4->topHeader).xfileHeader.encryption.IV + 4) =
+                       (outOpenData->diff[uVar22].header.newHeader.xfileHeader.encryption.IV + 0xc);
+              *(undefined8 *)((outOpenData->topHeader).xfileHeader.encryption.IV + 4) =
                    *(undefined8 *)
-                    (param_4->diff[uVar23].header.newHeader.xfileHeader.encryption.IV + 4);
-              *(undefined8 *)((param_4->topHeader).xfileHeader.encryption.IV + 0xc) = uVar1;
-              if (param_4->diff[uVar23].header.residentDiffUncompSize == 0) {
-                if (param_4->diff[uVar23].header.residentDiffCompSize != 0) {
+                    (outOpenData->diff[uVar22].header.newHeader.xfileHeader.encryption.IV + 4);
+              *(undefined8 *)((outOpenData->topHeader).xfileHeader.encryption.IV + 0xc) = uVar1;
+              if (outOpenData->diff[uVar22].header.residentDiffUncompSize == 0) {
+                if (outOpenData->diff[uVar22].header.residentDiffCompSize != 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp"
                                      ,0x2aa,ASSERT_TYPE_ASSERT,
                                      "(fdHeader.residentDiffCompSize == 0)","%s");
                 }
-                DB_AsyncIWFileLoad::Shutdown(pDVar19);
-                DB_File_CloseDBFile(&(pDVar18->baseFastfile).dbFileHandle);
-                memset(pDVar18,0,0x200);
-                param_4->diff[uVar23].file.dbFileHandle.fileID = INVALID;
-                if (param_4->diffCount == 0) {
+                DB_AsyncIWFileLoad::Shutdown(pDVar18);
+                DB_File_CloseDBFile(&(pDVar17->baseFastfile).dbFileHandle);
+                memset(pDVar17,0,0x200);
+                outOpenData->diff[uVar22].file.dbFileHandle.fileID = INVALID;
+                if (outOpenData->diffCount == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp"
                                      ,0x2b3,ASSERT_TYPE_ASSERT,"(outOpenData.diffCount > 0)","%s");
                 }
-                param_4->diffCount = param_4->diffCount - 1;
+                outOpenData->diffCount = outOpenData->diffCount - 1;
               }
             }
             else {
-              uVar16 = DB_File_GetDBFileSize(&(pDVar18->baseFastfile).dbFileHandle);
+              uVar16 = DB_File_GetDBFileSize(&(pDVar17->baseFastfile).dbFileHandle);
               if (uVar16 != 0) {
-                DB_SetFastfileErrorString(COM_ERR_6038,(char *)pDVar18,"Unable to read header");
-                DB_AsyncIWFileLoad::Shutdown(pDVar19);
-                DB_File_CloseDBFile(&(pDVar18->baseFastfile).dbFileHandle);
+                DB_SetFastfileErrorString(COM_ERR_6038,(char *)pDVar17,"Unable to read header");
+                DB_AsyncIWFileLoad::Shutdown(pDVar18);
+                DB_File_CloseDBFile(&(pDVar17->baseFastfile).dbFileHandle);
                 goto LAB_1411842a7;
               }
               Com_PrintWarning(10,"WARNING: \'%s\' is a zero byte file.\n");
               Com_PrintWarning(10,"WARNING: Unable to read header for \'%s\'.\n");
-              DB_AsyncIWFileLoad::Shutdown(pDVar19);
-              DB_File_CloseDBFile(&(pDVar18->baseFastfile).dbFileHandle);
+              DB_AsyncIWFileLoad::Shutdown(pDVar18);
+              DB_File_CloseDBFile(&(pDVar17->baseFastfile).dbFileHandle);
             }
           }
           else {
-            (pDVar18->baseFastfile).name[0] = '\0';
+            (pDVar17->baseFastfile).name[0] = '\0';
           }
           local_328 = local_328 + 1;
         } while (local_328 < 2);
       }
-      pDVar22 = &param_4->topHeader;
-      if (param_4->diffCount == 0) {
-        pDVar25 = (DB_FFOpenData *)0x0;
-        pDVar18 = param_4;
+      pDVar21 = &outOpenData->topHeader;
+      if (outOpenData->diffCount == 0) {
+        baseFileForPatch = (DB_FFOpenData *)0x0;
+        pDVar17 = outOpenData;
       }
       else {
-        uVar23 = param_4->diffCount - 1;
-        if (1 < uVar23) {
+        uVar22 = outOpenData->diffCount - 1;
+        if (1 < uVar22) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",
                              0x2c3,ASSERT_TYPE_ASSERT,
@@ -968,7 +978,7 @@ DB_ReadFastfileHeaderData
                              "index doesn\'t index ARRAY_COUNT( outOpenData.diff )\n\t%i not in [0, %i)"
                             );
         }
-        iVar15 = memcmp(&param_4->diff[uVar23].header.newHeader,pDVar22,0xa0);
+        iVar15 = memcmp(&outOpenData->diff[uVar22].header.newHeader,pDVar21,0xa0);
         if (iVar15 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",
@@ -976,39 +986,40 @@ DB_ReadFastfileHeaderData
                              "(I_memcmp( &fdHeader.newHeader, &topFFHeader, sizeof( topFFHeader ) ) == 0)"
                              ,"%s");
         }
-        pDVar18 = (DB_FFOpenData *)(param_4->diff + uVar23);
-        pDVar25 = param_4;
+        pDVar17 = (DB_FFOpenData *)(outOpenData->diff + uVar22);
+        baseFileForPatch = outOpenData;
       }
       bVar13 = DB_CheckXFileVersion
-                         (pDVar22,&(pDVar18->baseFastfile).dbFileHandle,(char *)pDVar18,
-                          (char *)pDVar25);
+                         (pDVar21,&(pDVar17->baseFastfile).dbFileHandle,(char *)pDVar17,
+                          (char *)baseFileForPatch);
       if (bVar13) {
-        if (param_5) {
-          DB_AllocateFastfileMemory(pDVar22,param_4,param_3,param_1);
+        if (initForLoading) {
+          DB_AllocateFastfileMemory(pDVar21,outOpenData,outZoneMem,zoneName);
           DB_AsyncIWFileLoad::CopyFrom
-                    (param_3->tempData->residentLoader,&local_308,(DBFile *)param_3->tempData);
-          lVar20 = 0x6b0;
+                    (outZoneMem->tempData->residentLoader,&local_308,(DBFile *)outZoneMem->tempData)
+          ;
+          lVar19 = 0x6b0;
           do {
-            pDVar19 = *(DB_AsyncIWFileLoad **)
-                       ((param_3->tempData->openData).baseFastfile.name + lVar20);
-            if (pDVar19 != (DB_AsyncIWFileLoad *)0x0) {
+            pDVar18 = *(DB_AsyncIWFileLoad **)
+                       ((outZoneMem->tempData->openData).baseFastfile.name + lVar19);
+            if (pDVar18 != (DB_AsyncIWFileLoad *)0x0) {
               DB_AsyncIWFileLoad::CopyFrom
-                        (pDVar19,local_218 + uVar26,&(param_3->tempData->openData).diff[uVar26].file
-                        );
+                        (pDVar18,local_218 + uVar23,
+                         &(outZoneMem->tempData->openData).diff[uVar23].file);
             }
-            uVar26 = uVar26 + 1;
-            lVar20 = lVar20 + 8;
-          } while (uVar26 < 2);
+            uVar23 = uVar23 + 1;
+            lVar19 = lVar19 + 8;
+          } while (uVar23 < 2);
           bVar13 = true;
         }
         else {
-          pDVar19 = local_218;
-          lVar20 = 2;
+          pDVar18 = local_218;
+          lVar19 = 2;
           do {
-            DB_AsyncIWFileLoad::Shutdown(pDVar19);
-            pDVar19 = pDVar19 + 1;
-            lVar20 = lVar20 + -1;
-          } while (lVar20 != 0);
+            DB_AsyncIWFileLoad::Shutdown(pDVar18);
+            pDVar18 = pDVar18 + 1;
+            lVar19 = lVar19 + -1;
+          } while (lVar19 != 0);
           DB_AsyncIWFileLoad::Shutdown(&local_308);
           bVar13 = true;
         }
@@ -1017,19 +1028,19 @@ DB_ReadFastfileHeaderData
     }
   }
   else {
-    pcVar24 = "Unable to open";
-    CVar17 = COM_ERR_6036;
+    fmt = "Unable to open";
+    uniqueErrorCode = COM_ERR_6036;
 LAB_1411842a2:
-    DB_SetFastfileErrorString(CVar17,(char *)pDVar18,pcVar24);
+    DB_SetFastfileErrorString(uniqueErrorCode,(char *)pDVar17,fmt);
   }
 LAB_1411842a7:
-  pDVar19 = local_218;
-  lVar20 = 2;
+  pDVar18 = local_218;
+  lVar19 = 2;
   do {
-    DB_AsyncIWFileLoad::Shutdown(pDVar19);
-    pDVar19 = pDVar19 + 1;
-    lVar20 = lVar20 + -1;
-  } while (lVar20 != 0);
+    DB_AsyncIWFileLoad::Shutdown(pDVar18);
+    pDVar18 = pDVar18 + 1;
+    lVar19 = lVar19 + -1;
+  } while (lVar19 != 0);
   DB_AsyncIWFileLoad::Shutdown(&local_308);
   bVar13 = false;
 LAB_1411842d5:
@@ -1047,67 +1058,67 @@ LAB_1411842d5:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DB_TryOpenFastfile(char *param_1,uint param_2,XZoneMemory *param_3)
+bool __cdecl DB_TryOpenFastfile(char *zoneName,uint zoneFlags,XZoneMemory *outZoneMem)
 
 {
-  XZoneTemporaryLoadData *pXVar1;
-  bool bVar2;
-  ulonglong uVar3;
+  XZoneTemporaryLoadData *tempData;
+  bool bVar1;
+  ulonglong uVar2;
   undefined1 auStackY_648 [32];
   DB_FFOpenData local_608;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_648;
   Sys_ProfBeginNamedEvent(0xff808080,"DB_TryOpenFastfile");
-  bVar2 = Sys_IsDatabaseThread();
-  if (!bVar2) {
+  bVar1 = Sys_IsDatabaseThread();
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x30e,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x30f,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
   }
-  if (param_3->tempData != (XZoneTemporaryLoadData *)0x0) {
+  if (outZoneMem->tempData != (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x310,
                        ASSERT_TYPE_ASSERT,"(outZoneMem.tempData == nullptr)","%s");
   }
-  uVar3 = (ulonglong)_tls_index;
-  if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x2c0) == 0) {
+  uVar2 = (ulonglong)_tls_index;
+  if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x2c0) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x311,
                        ASSERT_TYPE_ASSERT,"(s_fastfileErrorFilename)","%s");
   }
-  if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x2b8) == 0) {
+  if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x2b8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x312,
                        ASSERT_TYPE_ASSERT,"(s_fastfileErrorMessage)","%s");
   }
-  bVar2 = DB_ReadFastfileHeaderData(param_1,param_2,param_3,&local_608,true);
-  if (bVar2) {
-    if (param_3->tempData == (XZoneTemporaryLoadData *)0x0) {
+  bVar1 = DB_ReadFastfileHeaderData(zoneName,zoneFlags,outZoneMem,&local_608,true);
+  if (bVar1) {
+    if (outZoneMem->tempData == (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",799,
                          ASSERT_TYPE_ASSERT,"(outZoneMem.tempData)","%s");
     }
-    pXVar1 = param_3->tempData;
-    if ((pXVar1->openData).diffCount != 0) {
-      DB_BinaryPatch_BeginLoad(pXVar1);
+    tempData = outZoneMem->tempData;
+    if ((tempData->openData).diffCount != 0) {
+      DB_BinaryPatch_BeginLoad(tempData);
     }
-    DB_DecryptFileInit((DBFile *)pXVar1,&(pXVar1->openData).baseHeader.xfileHeader.encryption);
-    if (pXVar1->residentLoader == (DB_AsyncIWFileLoad *)0x0) {
+    DB_DecryptFileInit((DBFile *)tempData,&(tempData->openData).baseHeader.xfileHeader.encryption);
+    if (tempData->residentLoader == (DB_AsyncIWFileLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",
                          0x32e,ASSERT_TYPE_ASSERT,"(tempData.residentLoader)","%s");
     }
-    DB_AsyncIWFileLoad::InflateInit(pXVar1->residentLoader);
-    bVar2 = true;
+    DB_AsyncIWFileLoad::InflateInit(tempData->residentLoader);
+    bVar1 = true;
   }
   else {
-    if (**(char **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x2c0) == '\0')
+    if (**(char **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x2c0) == '\0')
     {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",
@@ -1115,7 +1126,7 @@ bool __cdecl DB_TryOpenFastfile(char *param_1,uint param_2,XZoneMemory *param_3)
                          "For failures, ensure you call DB_SetFastfileErrorString() with a fast file name"
                         );
     }
-    if (**(char **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x2b8) == '\0')
+    if (**(char **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x2b8) == '\0')
     {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",
@@ -1124,11 +1135,11 @@ bool __cdecl DB_TryOpenFastfile(char *param_1,uint param_2,XZoneMemory *param_3)
                         );
     }
     DB_CloseTemporaryFileHandles(&local_608);
-    DB_CloseAllFileHandles(param_3);
-    bVar2 = false;
+    DB_CloseAllFileHandles(outZoneMem);
+    bVar1 = false;
   }
   Sys_ProfEndNamedEvent();
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -1166,8 +1177,8 @@ bool __cdecl DB_TryOpenFastfile(char *param_1,uint param_2,XZoneMemory *param_3)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 DB_LoadXFileReturn __cdecl
-DB_LoadXFile(char *param_1,XZoneMemory *param_2,XAssetList *param_3,uint param_4,bool param_5,
-            DB_FastFileFailureMode param_6,DB_AuthSignature *param_7)
+DB_LoadXFile(char *zoneName,XZoneMemory *zoneMem,XAssetList *assetList,uint zoneFlags,bool wasPaused
+            ,DB_FastFileFailureMode failureMode,DB_AuthSignature *outSignature)
 
 {
   XZoneTemporaryLoadData *pXVar1;
@@ -1175,8 +1186,8 @@ DB_LoadXFile(char *param_1,XZoneMemory *param_2,XAssetList *param_3,uint param_4
   bool bVar3;
   int iVar4;
   DB_LoadXFileReturn DVar5;
-  char *pcVar6;
-  ulong64 uVar7;
+  char *str;
+  ulong64 uVar6;
   undefined1 auStackY_298 [32];
   char local_248 [256];
   char local_148 [264];
@@ -1189,41 +1200,41 @@ DB_LoadXFile(char *param_1,XZoneMemory *param_2,XAssetList *param_3,uint param_4
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x35b,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_2 == (XZoneMemory *)0x0) {
+  if (zoneMem == (XZoneMemory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x35c,
                        ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x35d,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
   }
   ProfLoad_DB_Begin("DB_LoadXFile");
-  pcVar6 = va("DB_LoadXFile: %s");
-  Sys_ProfBeginNamedEvent(0xff808080,pcVar6);
-  DB_LoadHashLookupData(param_1);
+  str = va("DB_LoadXFile: %s");
+  Sys_ProfBeginNamedEvent(0xff808080,str);
+  DB_LoadHashLookupData(zoneName);
   Com_Printf(0x10,"Begin alloc: paused %u\n");
-  if (!param_5) {
-    DB_InitXZoneMemory(param_2);
+  if (!wasPaused) {
+    DB_InitXZoneMemory(zoneMem);
     DB_PushFastfileErrorString(&local_248,(char (*) [256])local_148);
-    bVar3 = DB_TryOpenFastfile(param_1,param_4,param_2);
+    bVar3 = DB_TryOpenFastfile(zoneName,zoneFlags,zoneMem);
     DB_PopFastfileErrorString();
     if (!bVar3) {
-      bVar3 = DB_Zones_IsOptionalSubZone(param_1);
-      if ((bVar3) || (param_6 == ALLOW_MISSING)) {
-        DB_AppendFastfileFailureText(param_4,local_148,local_248);
+      bVar3 = DB_Zones_IsOptionalSubZone(zoneName);
+      if ((bVar3) || (failureMode == ALLOW_MISSING)) {
+        DB_AppendFastfileFailureText(zoneFlags,local_148,local_248);
         DVar5 = FAILED;
         goto LAB_1411839aa;
       }
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143f85548);
     }
-    if (param_2->tempData == (XZoneTemporaryLoadData *)0x0) {
+    if (zoneMem->tempData == (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",
                          0x393,ASSERT_TYPE_ASSERT,"(zoneMem->tempData)","%s");
     }
-    pXVar1 = param_2->tempData;
+    pXVar1 = zoneMem->tempData;
     if (pXVar1 == (XZoneTemporaryLoadData *)0xfffffffffffffed8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",
@@ -1247,18 +1258,18 @@ DB_LoadXFile(char *param_1,XZoneMemory *param_2,XAssetList *param_3,uint param_4
                  (ulonglong)(pXVar1->openData).topHeader.alwaysLoadedPartSize);
     }
   }
-  if (param_2->tempData == (XZoneTemporaryLoadData *)0x0) {
+  if (zoneMem->tempData == (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_load.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"(zoneMem->tempData)","%s");
   }
-  pXVar1 = param_2->tempData;
-  DB_InitLoadStreams(param_2);
+  pXVar1 = zoneMem->tempData;
+  DB_InitLoadStreams(zoneMem);
   DB_PatchMem_BeginLoad();
   if (g_dbPreloading != false) {
     DB_PreloadPackedWalk_Start();
   }
-  DVar5 = DB_LoadXFileResident(param_2,param_3,param_5,param_7);
+  DVar5 = DB_LoadXFileResident(zoneMem,assetList,wasPaused,outSignature);
   if (DVar5 != PAUSED) {
     DB_CloseTemporaryFileHandles(&pXVar1->openData);
   }
@@ -1277,15 +1288,15 @@ DB_LoadXFile(char *param_1,XZoneMemory *param_2,XAssetList *param_3,uint param_4
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_db_validateloadhash);
     if ((pdVar2->current).enabled != false) {
-      uVar7 = CoD_XXH64_digest((XXH64_state_s *)&g_streamPosGlob.runningHash);
-      if (((uint)(uVar7 >> 0x20) ^ (uint)uVar7) != (pXVar1->openData).topHeader.residentHash) {
+      uVar6 = CoD_XXH64_digest((XXH64_state_s *)&g_streamPosGlob.runningHash);
+      if (((uint)(uVar6 >> 0x20) ^ (uint)uVar6) != (pXVar1->openData).topHeader.residentHash) {
         Sys_Error((ObfuscateErrorText)0x143f85570);
       }
     }
   }
   DB_CloseStreams();
   if ((DVar5 != PAUSED) && (g_dbPreloading == false)) {
-    DB_FreeXZoneTempMemory(param_2);
+    DB_FreeXZoneTempMemory(zoneMem);
   }
 LAB_1411839aa:
   Sys_ProfEndNamedEvent();
@@ -1299,7 +1310,7 @@ LAB_1411839aa:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DB_FastfileLoad_IsFastfileValid(char *param_1)
+bool __cdecl DB_FastfileLoad_IsFastfileValid(char *zoneName)
 
 {
   bool bVar1;
@@ -1313,7 +1324,7 @@ bool __cdecl DB_FastfileLoad_IsFastfileValid(char *param_1)
   local_18 = __security_cookie ^ (ulonglong)auStackY_8b8;
   memset(&local_888,0,0xa0);
   DB_PushFastfileErrorString(&local_118,&local_218);
-  bVar1 = DB_ReadFastfileHeaderData(param_1,0,&local_888,&local_7e8,false);
+  bVar1 = DB_ReadFastfileHeaderData(zoneName,0,&local_888,&local_7e8,false);
   DB_PopFastfileErrorString();
   if (local_888.tempData != (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */

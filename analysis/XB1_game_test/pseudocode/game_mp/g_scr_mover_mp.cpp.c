@@ -36,21 +36,21 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl G_ScrMoverMP_ValidateScriptMoverCanAnimate(scrContext_t *param_1,gentity_s *param_2)
+bool __cdecl G_ScrMoverMP_ValidateScriptMoverCanAnimate(scrContext_t *scrContext,gentity_s *ent)
 
 {
   ushort uVar1;
   char *pcVar2;
   
-  if ((param_2->s).eType != ET_SCRIPTMOVER) {
+  if ((ent->s).eType != ET_SCRIPTMOVER) {
     pcVar2 = va(
                "Attempted to use script mover animations with non-script mover entity %u with eType %u.\n"
                );
-    Scr_Error(COM_ERR_6173,param_1,pcVar2);
+    Scr_Error(COM_ERR_6173,scrContext,pcVar2);
     return false;
   }
-  if ((param_2->classname != scr_const.script_model) &&
-     (uVar1 = (param_2->s).un.scriptMoverType, uVar1 != 4)) {
+  if ((ent->classname != scr_const.script_model) &&
+     (uVar1 = (ent->s).un.scriptMoverType, uVar1 != 4)) {
     if (0xb < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0x1e,
@@ -63,7 +63,7 @@ bool __cdecl G_ScrMoverMP_ValidateScriptMoverCanAnimate(scrContext_t *param_1,ge
     pcVar2 = va(
                "Script mover animations not supported for entity %u with script mover type \'%s\'.\n"
                );
-    Scr_Error(COM_ERR_6174,param_1,pcVar2);
+    Scr_Error(COM_ERR_6174,scrContext,pcVar2);
     return false;
   }
   return true;
@@ -80,18 +80,18 @@ bool __cdecl G_ScrMoverMP_ValidateScriptMoverCanAnimate(scrContext_t *param_1,ge
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ScriptMoverAnimBlendType __cdecl Scr_GetMoverAnimBlendType(scrContext_t *param_1,uint param_2)
+ScriptMoverAnimBlendType __cdecl Scr_GetMoverAnimBlendType(scrContext_t *scrContext,uint index)
 
 {
   VariableType VVar1;
   uint uVar2;
   scr_string_t sVar3;
   
-  uVar2 = Scr_GetNumParam(param_1);
-  if (param_2 < uVar2) {
-    VVar1 = Scr_GetType(param_1,param_2);
+  uVar2 = Scr_GetNumParam(scrContext);
+  if (index < uVar2) {
+    VVar1 = Scr_GetType(scrContext,index);
     if (VVar1 != VAR_UNDEFINED) {
-      sVar3 = Scr_GetConstString(param_1,param_2);
+      sVar3 = Scr_GetConstString(scrContext,index);
       if (sVar3 == scr_const.none) {
         return NONE;
       }
@@ -99,7 +99,7 @@ ScriptMoverAnimBlendType __cdecl Scr_GetMoverAnimBlendType(scrContext_t *param_1
         return SLOW;
       }
       if (sVar3 != scr_const.normal) {
-        Scr_Error(COM_ERR_2601,param_1,
+        Scr_Error(COM_ERR_2601,scrContext,
                   "Invalid blend type. Valid options include \'normal\', \'slow\' and \'none\'.");
       }
     }
@@ -148,8 +148,8 @@ ScriptMoverAnimBlendType __cdecl Scr_GetMoverAnimBlendType(scrContext_t *param_1
 
 bool __cdecl
 G_ScrMoverMP_SetupClientAnim
-          (scrContext_t *param_1,gentity_s *param_2,int param_3,float param_4,
-          ScriptMoverAnimBlendType param_5)
+          (scrContext_t *scrContext,gentity_s *ent,int animStartTimeMS,float animRateRaw,
+          ScriptMoverAnimBlendType blendType)
 
 {
   bool bVar1;
@@ -164,11 +164,11 @@ G_ScrMoverMP_SetupClientAnim
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_498;
-  if (param_3 < 0) {
-    Scr_Error(COM_ERR_2602,param_1,"start time must be non-negative");
+  if (animStartTimeMS < 0) {
+    Scr_Error(COM_ERR_2602,scrContext,"start time must be non-negative");
   }
   else {
-    bVar1 = G_ScrMoverMP_ValidateScriptMoverCanAnimate(param_1,param_2);
+    bVar1 = G_ScrMoverMP_ValidateScriptMoverCanAnimate(scrContext,ent);
     if (bVar1) {
       if (level.initializing == 0) {
         if (GameModeFlagValues::ms_mpValue != ACTIVE) {
@@ -178,48 +178,48 @@ G_ScrMoverMP_SetupClientAnim
                              "%s\n\tThis function must be used in a MP-only context");
         }
         bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&(param_2->s).lerp,ACTIVE,0x1e);
+                ::TestFlagInternal(&(ent->s).lerp,ACTIVE,0x1e);
         if (bVar1) {
-          Scr_Error(COM_ERR_2604,param_1,"Cannot change a \'willNeverChange\' entity\n");
+          Scr_Error(COM_ERR_2604,scrContext,"Cannot change a \'willNeverChange\' entity\n");
           return false;
         }
       }
-      VVar2 = Scr_GetType(param_1,0);
-      if ((VVar2 != VAR_STRING) && (VVar2 = Scr_GetType(param_1,0), VVar2 != VAR_ANIMATION)) {
-        Scr_Error(COM_ERR_2605,param_1,"<anim name> needs to be a string or an animation");
+      VVar2 = Scr_GetType(scrContext,0);
+      if ((VVar2 != VAR_STRING) && (VVar2 = Scr_GetType(scrContext,0), VVar2 != VAR_ANIMATION)) {
+        Scr_Error(COM_ERR_2605,scrContext,"<anim name> needs to be a string or an animation");
         return false;
       }
-      pcVar4 = Scr_GetString(param_1,0);
+      pcVar4 = Scr_GetString(scrContext,0);
       Core_strcpy(local_448,0x400,pcVar4);
       I_strlwr(local_448);
       bVar1 = NetConstStrings_GetIndexPlusOneFromName(NETCONSTSTRINGTYPE_ANIM,local_448,local_458);
       if (!bVar1) {
         pcVar4 = va("MP Anim [%s] was not precached.\n");
-        Scr_Error(COM_ERR_2606,param_1,pcVar4);
+        Scr_Error(COM_ERR_2606,scrContext,pcVar4);
         return false;
       }
       fVar6 = 0.0;
-      if (0.0 <= param_4) {
-        uVar3 = BG_AnimTreeMP_ConvertScriptModelAnimRateFloatToInt(param_4);
+      if (0.0 <= animRateRaw) {
+        uVar3 = BG_AnimTreeMP_ConvertScriptModelAnimRateFloatToInt(animRateRaw);
         if (local_458[0] != 0) {
-          if (fVar6 < param_4) {
-            param_3 = (int)((float)param_3 / param_4);
+          if (fVar6 < animRateRaw) {
+            animStartTimeMS = (int)((float)animStartTimeMS / animRateRaw);
           }
-          (param_2->s).lerp.u.anonymous.data[4] = level.time - param_3;
-          uVar5 = (param_2->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
-          (param_2->s).lerp.u.anonymous.data[3] = local_458[0];
-          (param_2->s).lerp.u.anonymous.data[5] = 0;
-          (param_2->s).lerp.u.scriptMover.animRateQuantized = uVar3;
-          if (param_5 == SLOW) {
+          (ent->s).lerp.u.anonymous.data[4] = level.time - animStartTimeMS;
+          uVar5 = (ent->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
+          (ent->s).lerp.u.anonymous.data[3] = local_458[0];
+          (ent->s).lerp.u.anonymous.data[5] = 0;
+          (ent->s).lerp.u.scriptMover.animRateQuantized = uVar3;
+          if (blendType == SLOW) {
             uVar5 = uVar5 & 0xfffffffe | 2;
           }
-          else if (param_5 == NONE) {
+          else if (blendType == NONE) {
             uVar5 = uVar5 & 0xfffffffd | 1;
           }
           else {
             uVar5 = uVar5 & 0xfffffffc;
           }
-          (param_2->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX = uVar5;
+          (ent->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX = uVar5;
           return true;
         }
                     /* WARNING: Subroutine does not return */
@@ -238,12 +238,13 @@ G_ScrMoverMP_SetupClientAnim
 
 // 140D8BCA0  BG_AnimTreeMP_ConvertScriptModelAnimRateFloatToInt  (bgame/bg_public.h:142)
 
-uint __cdecl BG_AnimTreeMP_ConvertScriptModelAnimRateFloatToInt(float param_1)
+uint __cdecl BG_AnimTreeMP_ConvertScriptModelAnimRateFloatToInt(float animRateRaw)
 
 {
-  if (((0.0 <= param_1) && (param_1 <= 8.0)) &&
-     (ABS((float)((longlong)(param_1 * 1000.0) & 0xffffffff) - param_1 * 1000.0) <= 0.001)) {
-    return (int)(param_1 * 1000.0);
+  if (((0.0 <= animRateRaw) && (animRateRaw <= 8.0)) &&
+     (ABS((float)((longlong)(animRateRaw * 1000.0) & 0xffffffff) - animRateRaw * 1000.0) <= 0.001))
+  {
+    return (int)(animRateRaw * 1000.0);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x8f,
@@ -254,12 +255,12 @@ uint __cdecl BG_AnimTreeMP_ConvertScriptModelAnimRateFloatToInt(float param_1)
 
 // 140D8BD70  BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat  (bgame/bg_public.h:153)
 
-float __cdecl BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat(uint param_1)
+float __cdecl BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat(uint animRateQuantized)
 
 {
   float fVar1;
   
-  fVar1 = (float)param_1 * 0.001;
+  fVar1 = (float)animRateQuantized * 0.001;
   if (((0.0 <= fVar1) && (fVar1 <= 8.0)) &&
      (ABS((float)((longlong)(fVar1 * 1000.0) & 0xffffffff) - fVar1 * 1000.0) <= 0.001)) {
     return fVar1;
@@ -288,27 +289,27 @@ float __cdecl BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat(uint param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-char * __cdecl G_ScrMoverMP_GetLastAnimName(DObj *param_1)
+char * __cdecl G_ScrMoverMP_GetLastAnimName(DObj *obj)
 
 {
   int iVar1;
-  XAnimTree *pXVar2;
-  char *pcVar3;
+  XAnimTree *tree;
+  char *pcVar2;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  pXVar2 = DObjGetTree(param_1);
-  if (pXVar2 != (XAnimTree *)0x0) {
-    iVar1 = XAnimIsSimpleBlendTree(pXVar2);
+  tree = DObjGetTree(obj);
+  if (tree != (XAnimTree *)0x0) {
+    iVar1 = XAnimIsSimpleBlendTree(tree);
     if (iVar1 != 0) {
-      pcVar3 = XAnimGetSimpleBlendTreeToAnimName(pXVar2);
-      return pcVar3;
+      pcVar2 = XAnimGetSimpleBlendTreeToAnimName(tree);
+      return pcVar2;
     }
-    pcVar3 = XAnimGetSimpleTreeAnimName(pXVar2);
-    return pcVar3;
+    pcVar2 = XAnimGetSimpleTreeAnimName(tree);
+    return pcVar2;
   }
   return "";
 }
@@ -345,8 +346,9 @@ char * __cdecl G_ScrMoverMP_GetLastAnimName(DObj *param_1)
 
 int __cdecl
 G_ScrMoverMP_PlayServerAnim
-          (gentity_s *param_1,DObj *param_2,char *param_3,int param_4,float param_5,char *param_6,
-          float param_7,float param_8,scr_string_t param_9)
+          (gentity_s *ent,DObj *obj,char *prevAnimName,int prevAnimStartTimeLevelMS,
+          float prevAnimRateRaw,char *animName,float animStartTimeSec,float animRateRaw,
+          scr_string_t notifyName)
 
 {
   byte bVar1;
@@ -361,56 +363,56 @@ G_ScrMoverMP_PlayServerAnim
   uint uVar10;
   byte *pbVar11;
   longlong lVar12;
-  uint uVar13;
-  float fVar14;
-  undefined1 auVar15 [64];
+  uint notifyType;
+  float oldAnimTime;
+  undefined1 auVar13 [64];
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0xcd,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_6 == (char *)0x0) {
+  if (animName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"(animName)","%s");
   }
-  auVar15 = ZEXT1264(ZEXT812(0));
-  if (param_7 < 0.0) {
+  auVar13 = ZEXT1264(ZEXT812(0));
+  if (animStartTimeSec < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"( animStartTimeSec ) >= ( 0 )","%s >= %s\n\t%g, %g");
   }
-  if (param_8 <= 0.0) {
+  if (animRateRaw <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"( animRateRaw ) > ( 0 )","%s > %s\n\t%g, %g");
   }
-  fVar4 = param_7 * 1000.0;
-  G_ScrMover_ClearServerAnim(param_1);
-  pXVar7 = DObjGetTree(param_2);
+  fVar4 = animStartTimeSec * 1000.0;
+  G_ScrMover_ClearServerAnim(ent);
+  pXVar7 = DObjGetTree(obj);
   if (pXVar7 != (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"( !tree )","%s");
   }
-  uVar13 = -(uint)(param_9 != 0) & 4;
-  if ((((*(byte *)((longlong)&(param_1->s).lerp.u + 8) & 1) == 0) && (param_3 != (char *)0x0)) &&
-     (*param_3 != '\0')) {
-    if (param_6 == (char *)0x0) {
+  notifyType = -(uint)(notifyName != 0) & 4;
+  if ((((*(byte *)((longlong)&(ent->s).lerp.u + 8) & 1) == 0) && (prevAnimName != (char *)0x0)) &&
+     (*prevAnimName != '\0')) {
+    if (animName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pbVar11 = (byte *)param_6;
+    pbVar11 = (byte *)animName;
     lVar12 = 0x7fffffff;
     do {
-      bVar1 = pbVar11[(longlong)param_3 - (longlong)param_6];
+      bVar1 = pbVar11[(longlong)prevAnimName - (longlong)animName];
       uVar10 = (uint)bVar1;
       bVar2 = *pbVar11;
       pbVar11 = pbVar11 + 1;
@@ -425,23 +427,24 @@ G_ScrMoverMP_PlayServerAnim
           uVar9 = (uint)bVar2;
         }
         if (uVar10 != uVar9) {
-          auVar3 = vmaxss_avx(ZEXT416((uint)((float)(level.time - param_4) * 0.001)),auVar15._0_16_)
-          ;
-          auVar5 = vpcmpeqd_avx(ZEXT416((param_1->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX &
-                                        2),ZEXT416(0));
-          fVar14 = auVar3._0_4_ * param_5;
+          auVar3 = vmaxss_avx(ZEXT416((uint)((float)(level.time - prevAnimStartTimeLevelMS) * 0.001)
+                                     ),auVar13._0_16_);
+          auVar5 = vpcmpeqd_avx(ZEXT416((ent->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX & 2),
+                                ZEXT416(0));
+          oldAnimTime = auVar3._0_4_ * prevAnimRateRaw;
           auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x3f000000),0),SUB6416(ZEXT464(0x3e4ccccd),0),
                                  auVar5);
-          if (param_5 <= auVar15._0_4_) {
+          if (prevAnimRateRaw <= auVar13._0_4_) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",
                                0xe1,ASSERT_TYPE_ASSERT,"( prevAnimRateRaw ) > ( 0 )",
                                "%s > %s\n\t%g, %g");
           }
-          pXVar7 = XAnimCreateSimpleBlendTree(param_3,param_6,SERVER);
-          DObjSetTree(param_2,pXVar7);
+          pXVar7 = XAnimCreateSimpleBlendTree(prevAnimName,animName,SERVER);
+          DObjSetTree(obj,pXVar7);
           XAnimPlaySimpleBlendTreeAnim
-                    (param_2,fVar14,param_5,param_7,param_8,auVar3._0_4_,param_9,uVar13);
+                    (obj,oldAnimTime,prevAnimRateRaw,animStartTimeSec,animRateRaw,auVar3._0_4_,
+                     notifyName,notifyType);
           pXVar8 = XAnimGetAnims(pXVar7);
           iVar6 = XAnimGetLengthMsec(pXVar8,2);
           goto LAB_140d8c21f;
@@ -450,13 +453,13 @@ G_ScrMoverMP_PlayServerAnim
       lVar12 = lVar12 + -1;
     } while (uVar10 != 0);
   }
-  pXVar7 = XAnimCreateSimpleTree(param_6,SERVER);
-  DObjSetTree(param_2,pXVar7);
-  XAnimPlaySimpleTreeAnim(param_2,param_7,param_8,param_9,uVar13);
+  pXVar7 = XAnimCreateSimpleTree(animName,SERVER);
+  DObjSetTree(obj,pXVar7);
+  XAnimPlaySimpleTreeAnim(obj,animStartTimeSec,animRateRaw,notifyName,notifyType);
   pXVar8 = XAnimGetAnims(pXVar7);
   iVar6 = XAnimGetLengthMsec(pXVar8,1);
 LAB_140d8c21f:
-  return (int)((float)(iVar6 - (int)fVar4) / param_8);
+  return (int)((float)(iVar6 - (int)fVar4) / animRateRaw);
 }
 
 
@@ -496,120 +499,122 @@ LAB_140d8c21f:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_ScrMoverMPCmd_ScriptModelPlayAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverMPCmd_ScriptModelPlayAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  int iVar1;
-  float fVar2;
-  bool bVar3;
-  VariableType VVar4;
-  ScriptMoverAnimBlendType SVar5;
-  uint uVar6;
-  scr_string_t sVar7;
-  char *pcVar8;
-  DObj *pDVar9;
-  char *pcVar10;
-  gentity_s *pgVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
+  int prevAnimStartTimeLevelMS;
+  float fVar1;
+  bool bVar2;
+  VariableType VVar3;
+  ScriptMoverAnimBlendType blendType;
+  uint uVar4;
+  scr_string_t sVar5;
+  char *pcVar6;
+  DObj *obj;
+  char *prevAnimName;
+  gentity_s *ent;
+  float animStartTimeSec;
+  float animRateRaw;
+  float fVar7;
+  float fVar8;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0x109,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar11 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar7 = pgVar11->classname;
-    if (((((sVar7 != scr_const.script_brushmodel) && (sVar7 != scr_const.script_model)) &&
-         (sVar7 != scr_const.script_origin)) &&
-        ((sVar7 != scr_const.script_arms && (sVar7 != scr_const.script_weapon)))) &&
-       ((sVar7 != scr_const.light && (sVar7 != scr_const.script_vehicle)))) {
-      pcVar8 = va(
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar5 = ent->classname;
+    if (((((sVar5 != scr_const.script_brushmodel) && (sVar5 != scr_const.script_model)) &&
+         (sVar5 != scr_const.script_origin)) &&
+        ((sVar5 != scr_const.script_arms && (sVar5 != scr_const.script_weapon)))) &&
+       ((sVar5 != scr_const.light && (sVar5 != scr_const.script_vehicle)))) {
+      pcVar6 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar8);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar6);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar11 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    ent = (gentity_s *)0x0;
   }
-  if (*(int *)&(pgVar11->s).lerp.apos == 0x16) {
-    bVar3 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
-    if (!bVar3) {
+  if (*(int *)&(ent->s).lerp.apos == 0x16) {
+    bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
+    if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.h",0x5a,
                          ASSERT_TYPE_ASSERT,
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_2608,param_1,
+    Scr_Error(COM_ERR_2608,scrContext,
               "Cannot play an animation on an entity that already has an animated trajectory. Call scriptmodelclearanim first.\n"
              );
   }
-  uVar6 = Scr_GetNumParam(param_1);
-  fVar15 = 0.0;
-  fVar12 = 0.0;
-  if ((2 < uVar6) && (VVar4 = Scr_GetType(param_1,2), VVar4 != VAR_UNDEFINED)) {
-    fVar12 = Scr_GetFloat(param_1,2);
+  uVar4 = Scr_GetNumParam(scrContext);
+  fVar8 = 0.0;
+  animStartTimeSec = 0.0;
+  if ((2 < uVar4) && (VVar3 = Scr_GetType(scrContext,2), VVar3 != VAR_UNDEFINED)) {
+    animStartTimeSec = Scr_GetFloat(scrContext,2);
   }
-  fVar14 = 1000.0;
-  fVar13 = 1.0;
-  fVar2 = fVar12 * 1000.0;
-  if (((uVar6 < 4) || (VVar4 = Scr_GetType(param_1,3), VVar4 == VAR_UNDEFINED)) ||
-     ((fVar13 = Scr_GetFloat(param_1,3), fVar15 <= fVar13 &&
-      ((fVar13 <= 8.0 &&
-       (ABS((float)((longlong)(fVar13 * fVar14) & 0xffffffff) - fVar13 * fVar14) <= 0.001)))))) {
-    SVar5 = Scr_GetMoverAnimBlendType(param_1,4);
-    iVar1 = (pgVar11->s).lerp.u.anonymous.data[4];
-    fVar14 = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat
-                       ((pgVar11->s).lerp.u.scriptMover.animRateQuantized);
-    bVar3 = G_ScrMoverMP_SetupClientAnim(param_1,pgVar11,(int)fVar2,fVar13,SVar5);
-    if (bVar3) {
-      if (fVar13 < fVar15) {
+  fVar7 = 1000.0;
+  animRateRaw = 1.0;
+  fVar1 = animStartTimeSec * 1000.0;
+  if (((uVar4 < 4) || (VVar3 = Scr_GetType(scrContext,3), VVar3 == VAR_UNDEFINED)) ||
+     ((animRateRaw = Scr_GetFloat(scrContext,3), fVar8 <= animRateRaw &&
+      ((animRateRaw <= 8.0 &&
+       (ABS((float)((longlong)(animRateRaw * fVar7) & 0xffffffff) - animRateRaw * fVar7) <= 0.001)))
+      ))) {
+    blendType = Scr_GetMoverAnimBlendType(scrContext,4);
+    prevAnimStartTimeLevelMS = (ent->s).lerp.u.anonymous.data[4];
+    fVar7 = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat
+                      ((ent->s).lerp.u.scriptMover.animRateQuantized);
+    bVar2 = G_ScrMoverMP_SetupClientAnim(scrContext,ent,(int)fVar1,animRateRaw,blendType);
+    if (bVar2) {
+      if (animRateRaw < fVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0x12d
                            ,ASSERT_TYPE_ASSERT,"( animRateRaw ) >= ( 0 )",
                            "animRateRaw >= 0\n\t%g, %g");
       }
-      if ((1 < uVar6) && (VVar4 = Scr_GetType(param_1,1), VVar4 != VAR_UNDEFINED)) {
-        VVar4 = Scr_GetType(param_1,0);
-        if ((VVar4 == VAR_STRING) || (VVar4 = Scr_GetType(param_1,0), VVar4 == VAR_ANIMATION)) {
-          VVar4 = Scr_GetType(param_1,1);
-          if (VVar4 == VAR_STRING) {
-            pcVar8 = Scr_GetString(param_1,0);
-            sVar7 = Scr_GetConstString(param_1,1);
-            pDVar9 = Com_GetServerDObjForEnt(pgVar11);
-            if (pDVar9 == (DObj *)0x0) {
-              Scr_Error(COM_ERR_2612,param_1,
+      if ((1 < uVar4) && (VVar3 = Scr_GetType(scrContext,1), VVar3 != VAR_UNDEFINED)) {
+        VVar3 = Scr_GetType(scrContext,0);
+        if ((VVar3 == VAR_STRING) || (VVar3 = Scr_GetType(scrContext,0), VVar3 == VAR_ANIMATION)) {
+          VVar3 = Scr_GetType(scrContext,1);
+          if (VVar3 == VAR_STRING) {
+            pcVar6 = Scr_GetString(scrContext,0);
+            sVar5 = Scr_GetConstString(scrContext,1);
+            obj = Com_GetServerDObjForEnt(ent);
+            if (obj == (DObj *)0x0) {
+              Scr_Error(COM_ERR_2612,scrContext,
                         "ScriptModelPlayAnim: Entity needs model to play animation.\n");
             }
             else {
-              pcVar10 = G_ScrMoverMP_GetLastAnimName(pDVar9);
+              prevAnimName = G_ScrMoverMP_GetLastAnimName(obj);
               G_ScrMoverMP_PlayServerAnim
-                        (pgVar11,pDVar9,pcVar10,iVar1,fVar14,pcVar8,fVar12,fVar13,sVar7);
+                        (ent,obj,prevAnimName,prevAnimStartTimeLevelMS,fVar7,pcVar6,animStartTimeSec
+                         ,animRateRaw,sVar5);
             }
           }
           else {
-            Scr_Error(COM_ERR_2611,param_1,"ScriptModelPlayAnim: <notify name> needs to be a string"
-                     );
+            Scr_Error(COM_ERR_2611,scrContext,
+                      "ScriptModelPlayAnim: <notify name> needs to be a string");
           }
         }
         else {
-          Scr_Error(COM_ERR_2610,param_1,
+          Scr_Error(COM_ERR_2610,scrContext,
                     "ScriptModelPlayAnim: <anim name> needs to be a string or an animation");
         }
       }
     }
   }
   else {
-    pcVar8 = va(
+    pcVar6 = va(
                "ScriptModelPlayAnim: animRate %f not valid. Needs to be between %f and %f and rounded to %i decimal places\n"
                );
-    Scr_Error(COM_ERR_2609,param_1,pcVar8);
+    Scr_Error(COM_ERR_2609,scrContext,pcVar6);
   }
   return;
 }
@@ -657,8 +662,9 @@ void __cdecl G_ScrMoverMPCmd_ScriptModelPlayAnim(scrContext_t *param_1,scr_entre
 
 void __cdecl
 G_ScrMoverMP_ScriptModelPlayAnimDeltaMotion_Internal
-          (scrContext_t *param_1,scr_entref_t param_2,char *param_3,vec3_t *param_4,vec3_t *param_5,
-          scr_string_t param_6,float param_7,ScriptMoverAnimBlendType param_8)
+          (scrContext_t *scrContext,scr_entref_t entref,char *animName,vec3_t *animOrigin,
+          vec3_t *animAngles,scr_string_t notifyName,float animStartTimeSec,
+          ScriptMoverAnimBlendType blendType)
 
 {
   trajectory_t_secure *ptVar1;
@@ -668,29 +674,29 @@ G_ScrMoverMP_ScriptModelPlayAnimDeltaMotion_Internal
   bool bVar5;
   int iVar6;
   char *pcVar7;
-  DObj *pDVar8;
-  uint uVar9;
-  longlong lVar10;
-  gentity_s *pgVar11;
-  undefined1 *puVar12;
-  float *pfVar13;
-  float fVar14;
-  undefined1 auVar15 [16];
-  float fVar16;
+  DObj *obj;
+  uint uVar8;
+  longlong lVar9;
+  gentity_s *ent;
+  undefined1 *puVar10;
+  float *pfVar11;
+  float fVar12;
+  undefined1 auVar13 [16];
+  float animRateRaw;
   undefined1 local_res10 [8];
   float local_70;
   float local_6c;
   float local_68;
   
-  fVar3 = param_7 * 1000.0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  fVar3 = animStartTimeSec * 1000.0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0x156,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar11 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar2 = pgVar11->classname;
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar2 = ent->classname;
     if (((((sVar2 != scr_const.script_brushmodel) && (sVar2 != scr_const.script_model)) &&
          (sVar2 != scr_const.script_origin)) &&
         ((sVar2 != scr_const.script_arms && (sVar2 != scr_const.script_weapon)))) &&
@@ -698,12 +704,12 @@ G_ScrMoverMP_ScriptModelPlayAnimDeltaMotion_Internal
       pcVar7 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar7);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar7);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar11 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    ent = (gentity_s *)0x0;
   }
   bVar5 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
   if (!bVar5) {
@@ -713,36 +719,37 @@ G_ScrMoverMP_ScriptModelPlayAnimDeltaMotion_Internal
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ) )"
                        ,"%s");
   }
-  iVar6 = (pgVar11->s).lerp.u.anonymous.data[4];
-  fVar14 = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat
-                     ((pgVar11->s).lerp.u.scriptMover.animRateQuantized);
-  fVar16 = 1.0;
-  bVar5 = G_ScrMoverMP_SetupClientAnim(param_1,pgVar11,(int)fVar3,1.0,param_8);
+  iVar6 = (ent->s).lerp.u.anonymous.data[4];
+  fVar12 = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat
+                     ((ent->s).lerp.u.scriptMover.animRateQuantized);
+  animRateRaw = 1.0;
+  bVar5 = G_ScrMoverMP_SetupClientAnim(scrContext,ent,(int)fVar3,1.0,blendType);
   if (bVar5) {
-    pDVar8 = Com_GetServerDObjForEnt(pgVar11);
-    if (pDVar8 == (DObj *)0x0) {
-      Scr_Error(COM_ERR_2613,param_1,"Entity needs model to play delta motion animation.\n");
+    obj = Com_GetServerDObjForEnt(ent);
+    if (obj == (DObj *)0x0) {
+      Scr_Error(COM_ERR_2613,scrContext,"Entity needs model to play delta motion animation.\n");
     }
     else {
-      pcVar7 = G_ScrMoverMP_GetLastAnimName(pDVar8);
-      G_ScrMover_ClearAnimatedTrajectory(pgVar11);
-      if (param_3 == (char *)0x0) {
+      pcVar7 = G_ScrMoverMP_GetLastAnimName(obj);
+      G_ScrMover_ClearAnimatedTrajectory(ent);
+      if (animName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0x16c
                            ,ASSERT_TYPE_ASSERT,"( animName )","%s");
       }
       iVar6 = G_ScrMoverMP_PlayServerAnim
-                        (pgVar11,pDVar8,pcVar7,iVar6,fVar14,param_3,param_7,fVar16,param_6);
-      ptVar1 = &(pgVar11->s).lerp.pos;
+                        (ent,obj,pcVar7,iVar6,fVar12,animName,animStartTimeSec,animRateRaw,
+                         notifyName);
+      ptVar1 = &(ent->s).lerp.pos;
       *(undefined4 *)ptVar1 = 0x16;
-      *(undefined4 *)&(pgVar11->s).lerp.apos = 0x16;
-      auVar15._0_12_ = ZEXT812(0);
-      auVar15._12_4_ = 0;
-      auVar4 = vroundss_avx(auVar15,ZEXT416((uint)(param_4->v[0] + 0.5)),1);
+      *(undefined4 *)&(ent->s).lerp.apos = 0x16;
+      auVar13._0_12_ = ZEXT812(0);
+      auVar13._12_4_ = 0;
+      auVar4 = vroundss_avx(auVar13,ZEXT416((uint)(animOrigin->v[0] + 0.5)),1);
       local_70 = (float)(int)auVar4._0_4_;
-      auVar4 = vroundss_avx(auVar15,ZEXT416((uint)(param_4->v[1] + 0.5)),1);
+      auVar4 = vroundss_avx(auVar13,ZEXT416((uint)(animOrigin->v[1] + 0.5)),1);
       local_6c = (float)(int)auVar4._0_4_;
-      auVar4 = vroundss_avx(auVar15,ZEXT416((uint)(param_4->v[2] + 0.5)),1);
+      auVar4 = vroundss_avx(auVar13,ZEXT416((uint)(animOrigin->v[2] + 0.5)),1);
       local_68 = (float)(int)auVar4._0_4_;
       if (ptVar1 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -759,34 +766,34 @@ G_ScrMoverMP_ScriptModelPlayAnimDeltaMotion_Internal
                              "( !IS_NAN( ( from )[0] ) && !IS_NAN( ( from )[1] ) && !IS_NAN( ( from )[2] ) )"
                              ,"%s");
         }
-        uVar9 = (uint)local_6c ^ ~s_trbase_aab_X ^ (uint)local_70 ^ s_trbase_aab_Y;
-        fVar14 = (float)((uint)local_68 ^ uVar9 ^ s_trbase_aab_Z);
-        *(uint *)&(pgVar11->s).lerp.pos.trBase = ~s_trbase_aab_X ^ (uint)local_70;
-        *(uint *)((longlong)&(pgVar11->s).lerp.pos.trBase + 4) = uVar9;
-        (pgVar11->s).lerp.pos.trBase.v[2] = fVar14;
-        puVar12 = local_res10;
-        for (lVar10 = 8; lVar10 != 0; lVar10 = lVar10 + -1) {
-          *puVar12 = 0;
-          puVar12 = puVar12 + 1;
+        uVar8 = (uint)local_6c ^ ~s_trbase_aab_X ^ (uint)local_70 ^ s_trbase_aab_Y;
+        fVar12 = (float)((uint)local_68 ^ uVar8 ^ s_trbase_aab_Z);
+        *(uint *)&(ent->s).lerp.pos.trBase = ~s_trbase_aab_X ^ (uint)local_70;
+        *(uint *)((longlong)&(ent->s).lerp.pos.trBase + 4) = uVar8;
+        (ent->s).lerp.pos.trBase.v[2] = fVar12;
+        puVar10 = local_res10;
+        for (lVar9 = 8; lVar9 != 0; lVar9 = lVar9 + -1) {
+          *puVar10 = 0;
+          puVar10 = puVar10 + 1;
         }
       }
       else {
-        (pgVar11->s).lerp.pos.trBase.v[0] = local_70;
-        (pgVar11->s).lerp.pos.trBase.v[1] = local_6c;
-        (pgVar11->s).lerp.pos.trBase.v[2] = local_68;
+        (ent->s).lerp.pos.trBase.v[0] = local_70;
+        (ent->s).lerp.pos.trBase.v[1] = local_6c;
+        (ent->s).lerp.pos.trBase.v[2] = local_68;
       }
-      *(float *)&(pgVar11->s).lerp.apos.field_0xc = param_5->v[0];
-      *(float *)&(pgVar11->s).lerp.apos.field_0x10 = param_5->v[1];
-      *(float *)&(pgVar11->s).lerp.apos.field_0x14 = param_5->v[2];
-      (pgVar11->s).lerp.pos.trDuration = iVar6;
-      *(int *)&(pgVar11->s).lerp.apos.field_0x8 = iVar6;
+      *(float *)&(ent->s).lerp.apos.field_0xc = animAngles->v[0];
+      *(float *)&(ent->s).lerp.apos.field_0x10 = animAngles->v[1];
+      *(float *)&(ent->s).lerp.apos.field_0x14 = animAngles->v[2];
+      (ent->s).lerp.pos.trDuration = iVar6;
+      *(int *)&(ent->s).lerp.apos.field_0x8 = iVar6;
       iVar6 = level.time - (int)(float)(int)fVar3;
-      (pgVar11->s).lerp.pos.trTime = iVar6;
-      *(int *)&(pgVar11->s).lerp.apos.field_0x4 = iVar6;
-      pfVar13 = &local_70;
-      for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-        *(undefined1 *)pfVar13 = 0;
-        pfVar13 = (float *)((longlong)pfVar13 + 1);
+      (ent->s).lerp.pos.trTime = iVar6;
+      *(int *)&(ent->s).lerp.apos.field_0x4 = iVar6;
+      pfVar11 = &local_70;
+      for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+        *(undefined1 *)pfVar11 = 0;
+        pfVar11 = (float *)((longlong)pfVar11 + 1);
       }
     }
   }
@@ -820,65 +827,65 @@ G_ScrMoverMP_ScriptModelPlayAnimDeltaMotion_Internal
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_ScrMoverMPCmd_ScriptModelPlayAnimDeltaMotion(scrContext_t *param_1,scr_entref_t param_2)
+G_ScrMoverMPCmd_ScriptModelPlayAnimDeltaMotion(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   VariableType VVar2;
-  ScriptMoverAnimBlendType SVar3;
-  uint uVar4;
-  scr_string_t sVar5;
-  char *pcVar6;
-  gentity_s *pgVar7;
-  float fVar8;
-  float fVar9;
+  ScriptMoverAnimBlendType blendType;
+  uint uVar3;
+  scr_string_t notifyName;
+  char *pcVar4;
+  gentity_s *pgVar5;
+  float animStartTimeSec;
+  float fVar6;
   
-  pgVar7 = (gentity_s *)0x0;
-  sVar5 = 0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  pgVar5 = (gentity_s *)0x0;
+  notifyName = 0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0x198,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar7->classname;
+    pgVar5 = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = pgVar5->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar6 = va(
+      pcVar4 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar6);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  VVar2 = Scr_GetType(param_1,0);
-  if ((VVar2 == VAR_STRING) || (VVar2 = Scr_GetType(param_1,0), VVar2 == VAR_ANIMATION)) {
-    pcVar6 = Scr_GetString(param_1,0);
-    if ((1 < uVar4) && (VVar2 = Scr_GetType(param_1,1), VVar2 != VAR_UNDEFINED)) {
-      sVar5 = Scr_GetConstString(param_1,1);
+  uVar3 = Scr_GetNumParam(scrContext);
+  VVar2 = Scr_GetType(scrContext,0);
+  if ((VVar2 == VAR_STRING) || (VVar2 = Scr_GetType(scrContext,0), VVar2 == VAR_ANIMATION)) {
+    pcVar4 = Scr_GetString(scrContext,0);
+    if ((1 < uVar3) && (VVar2 = Scr_GetType(scrContext,1), VVar2 != VAR_UNDEFINED)) {
+      notifyName = Scr_GetConstString(scrContext,1);
     }
-    fVar9 = 0.0;
-    fVar8 = 0.0;
-    if (((uVar4 < 3) || (VVar2 = Scr_GetType(param_1,2), VVar2 == VAR_UNDEFINED)) ||
-       (fVar8 = Scr_GetFloat(param_1,2), fVar9 <= fVar8)) {
-      SVar3 = Scr_GetMoverAnimBlendType(param_1,3);
+    fVar6 = 0.0;
+    animStartTimeSec = 0.0;
+    if (((uVar3 < 3) || (VVar2 = Scr_GetType(scrContext,2), VVar2 == VAR_UNDEFINED)) ||
+       (animStartTimeSec = Scr_GetFloat(scrContext,2), fVar6 <= animStartTimeSec)) {
+      blendType = Scr_GetMoverAnimBlendType(scrContext,3);
       G_ScrMoverMP_ScriptModelPlayAnimDeltaMotion_Internal
-                (param_1,param_2,pcVar6,&(pgVar7->r).currentOrigin,&(pgVar7->r).currentAngles,sVar5,
-                 fVar8,SVar3);
+                (scrContext,entref,pcVar4,&(pgVar5->r).currentOrigin,&(pgVar5->r).currentAngles,
+                 notifyName,animStartTimeSec,blendType);
     }
     else {
-      Scr_Error(COM_ERR_2615,param_1,
+      Scr_Error(COM_ERR_2615,scrContext,
                 "ScriptModelPlayAnimDeltaMotion: start time must be non-negative");
     }
   }
   else {
-    Scr_Error(COM_ERR_2614,param_1,
+    Scr_Error(COM_ERR_2614,scrContext,
               "ScriptModelPlayAnimDeltaMotion: <anim name> needs to be a string or an animation");
   }
   return;
@@ -913,72 +920,72 @@ G_ScrMoverMPCmd_ScriptModelPlayAnimDeltaMotion(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_ScrMoverMPCmd_ScriptModelPlayAnimDeltaMotionFromPos(scrContext_t *param_1,scr_entref_t param_2)
+G_ScrMoverMPCmd_ScriptModelPlayAnimDeltaMotionFromPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
-  ScriptMoverAnimBlendType SVar2;
-  uint uVar3;
-  scr_string_t sVar4;
-  char *pcVar5;
-  ComErrorCode CVar6;
-  float fVar7;
-  float fVar8;
+  ScriptMoverAnimBlendType blendType;
+  uint uVar2;
+  scr_string_t sVar3;
+  char *pcVar4;
+  ComErrorCode uniqueErrorCode;
+  float animStartTimeSec;
+  float fVar5;
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0x1d6,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    sVar4 = g_entities[(ulonglong)param_2 & 0xffffffff].classname;
-    if ((((sVar4 == scr_const.script_brushmodel) || (sVar4 == scr_const.script_model)) ||
-        (sVar4 == scr_const.script_origin)) ||
-       (((sVar4 == scr_const.script_arms || (sVar4 == scr_const.script_weapon)) ||
-        ((sVar4 == scr_const.light || (sVar4 == scr_const.script_vehicle)))))) goto LAB_140d8b5ea;
-    pcVar5 = va(
+    sVar3 = g_entities[(ulonglong)entref & 0xffffffff].classname;
+    if ((((sVar3 == scr_const.script_brushmodel) || (sVar3 == scr_const.script_model)) ||
+        (sVar3 == scr_const.script_origin)) ||
+       (((sVar3 == scr_const.script_arms || (sVar3 == scr_const.script_weapon)) ||
+        ((sVar3 == scr_const.light || (sVar3 == scr_const.script_vehicle)))))) goto LAB_140d8b5ea;
+    pcVar4 = va(
                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                );
-    CVar6 = COM_ERR_2786;
+    uniqueErrorCode = COM_ERR_2786;
   }
   else {
-    pcVar5 = "not an entity";
-    CVar6 = COM_ERR_2787;
+    pcVar4 = "not an entity";
+    uniqueErrorCode = COM_ERR_2787;
   }
-  Scr_ObjectError(CVar6,param_1,pcVar5);
+  Scr_ObjectError(uniqueErrorCode,scrContext,pcVar4);
 LAB_140d8b5ea:
-  uVar3 = Scr_GetNumParam(param_1);
-  VVar1 = Scr_GetType(param_1,0);
+  uVar2 = Scr_GetNumParam(scrContext);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_STRING) {
-    pcVar5 = Scr_GetString(param_1,0);
-    Scr_GetVector(param_1,1,&local_58);
-    Scr_GetVector(param_1,2,&local_68);
-    if ((uVar3 < 4) || (VVar1 = Scr_GetType(param_1,3), VVar1 == VAR_UNDEFINED)) {
-      sVar4 = 0;
+    pcVar4 = Scr_GetString(scrContext,0);
+    Scr_GetVector(scrContext,1,&local_58);
+    Scr_GetVector(scrContext,2,&local_68);
+    if ((uVar2 < 4) || (VVar1 = Scr_GetType(scrContext,3), VVar1 == VAR_UNDEFINED)) {
+      sVar3 = 0;
     }
     else {
-      sVar4 = Scr_GetConstString(param_1,3);
+      sVar3 = Scr_GetConstString(scrContext,3);
     }
-    fVar8 = 0.0;
-    fVar7 = 0.0;
-    if (((uVar3 < 5) || (VVar1 = Scr_GetType(param_1,4), VVar1 == VAR_UNDEFINED)) ||
-       (fVar7 = Scr_GetFloat(param_1,4), fVar8 <= fVar7)) {
-      SVar2 = Scr_GetMoverAnimBlendType(param_1,5);
+    fVar5 = 0.0;
+    animStartTimeSec = 0.0;
+    if (((uVar2 < 5) || (VVar1 = Scr_GetType(scrContext,4), VVar1 == VAR_UNDEFINED)) ||
+       (animStartTimeSec = Scr_GetFloat(scrContext,4), fVar5 <= animStartTimeSec)) {
+      blendType = Scr_GetMoverAnimBlendType(scrContext,5);
       G_ScrMoverMP_ScriptModelPlayAnimDeltaMotion_Internal
-                (param_1,param_2,pcVar5,&local_58,&local_68,sVar4,fVar7,SVar2);
+                (scrContext,entref,pcVar4,&local_58,&local_68,sVar3,animStartTimeSec,blendType);
     }
     else {
-      Scr_Error(COM_ERR_2617,param_1,
+      Scr_Error(COM_ERR_2617,scrContext,
                 "ScriptModelPlayAnimDeltaMotionFromPos: start time must be non-negative");
     }
   }
   else {
-    Scr_Error(COM_ERR_2616,param_1,
+    Scr_Error(COM_ERR_2616,scrContext,
               "ScriptModelPlayAnimDeltaMotionFromPos: <anim name> needs to be a string");
   }
   return;
@@ -1021,54 +1028,54 @@ LAB_140d8b5ea:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_ScrMoverMPCmd_ScriptModelClearAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverMPCmd_ScriptModelClearAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
   scr_string_t sVar2;
   bool bVar3;
   uint uVar4;
-  char *pcVar5;
-  DObj *pDVar6;
-  gentity_s *pgVar7;
+  char *error;
+  DObj *pDVar5;
+  gentity_s *ent;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0x20c,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar2 = pgVar7->classname;
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar2 = ent->classname;
     if ((((sVar2 != scr_const.script_brushmodel) && (sVar2 != scr_const.script_model)) &&
         (sVar2 != scr_const.script_origin)) &&
        (((sVar2 != scr_const.script_arms && (sVar2 != scr_const.script_weapon)) &&
         ((sVar2 != scr_const.light && (sVar2 != scr_const.script_vehicle)))))) {
-      pcVar5 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar5);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar7 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    ent = (gentity_s *)0x0;
   }
-  bVar3 = G_ScrMoverMP_ValidateScriptMoverCanAnimate(param_1,pgVar7);
+  bVar3 = G_ScrMoverMP_ValidateScriptMoverCanAnimate(scrContext,ent);
   if (bVar3) {
-    pDVar6 = Com_GetServerDObjForEnt(pgVar7);
-    if (pDVar6 == (DObj *)0x0) {
-      Scr_Error(COM_ERR_2619,param_1,"Entity needs model to clear animation.\n");
+    pDVar5 = Com_GetServerDObjForEnt(ent);
+    if (pDVar5 == (DObj *)0x0) {
+      Scr_Error(COM_ERR_2619,scrContext,"Entity needs model to clear animation.\n");
       return;
     }
-    *(undefined8 *)((longlong)&(pgVar7->s).lerp.u + 0xc) = 0;
-    (pgVar7->s).lerp.u.anonymous.data[5] = 0;
+    *(undefined8 *)((longlong)&(ent->s).lerp.u + 0xc) = 0;
+    (ent->s).lerp.u.anonymous.data[5] = 0;
     uVar4 = BG_AnimTreeMP_ConvertScriptModelAnimRateFloatToInt(1.0);
-    puVar1 = &(pgVar7->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
+    puVar1 = &(ent->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
     *puVar1 = *puVar1 & 0xfffffffc;
-    (pgVar7->s).lerp.u.scriptMover.animRateQuantized = uVar4;
-    G_ScrMover_ClearServerAnim(pgVar7);
-    G_ScrMover_ClearAnimatedTrajectory(pgVar7);
+    (ent->s).lerp.u.scriptMover.animRateQuantized = uVar4;
+    G_ScrMover_ClearServerAnim(ent);
+    G_ScrMover_ClearAnimatedTrajectory(ent);
   }
   return;
 }
@@ -1111,7 +1118,7 @@ void __cdecl G_ScrMoverMPCmd_ScriptModelClearAnim(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_ScrMoverMPCmd_ScriptModelPauseAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverMPCmd_ScriptModelPauseAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   int *piVar1;
@@ -1121,21 +1128,21 @@ void __cdecl G_ScrMoverMPCmd_ScriptModelPauseAnim(scrContext_t *param_1,scr_entr
   int iVar5;
   int iVar6;
   char *pcVar7;
-  DObj *pDVar8;
-  XAnimTree *pXVar9;
-  ComErrorCode CVar10;
-  gentity_s *pgVar11;
-  float fVar12;
+  DObj *obj;
+  XAnimTree *tree;
+  ComErrorCode uniqueErrorCode;
+  gentity_s *ent;
+  float rate;
   
-  pgVar11 = (gentity_s *)0x0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  ent = (gentity_s *)0x0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_mover_mp.cpp",0x237,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar11 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar3 = pgVar11->classname;
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar3 = ent->classname;
     if ((((sVar3 != scr_const.script_brushmodel) && (sVar3 != scr_const.script_model)) &&
         (sVar3 != scr_const.script_origin)) &&
        (((sVar3 != scr_const.script_arms && (sVar3 != scr_const.script_weapon)) &&
@@ -1143,27 +1150,27 @@ void __cdecl G_ScrMoverMPCmd_ScriptModelPauseAnim(scrContext_t *param_1,scr_entr
       pcVar7 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar7);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar7);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
   }
-  bVar4 = G_ScrMoverMP_ValidateScriptMoverCanAnimate(param_1,pgVar11);
+  bVar4 = G_ScrMoverMP_ValidateScriptMoverCanAnimate(scrContext,ent);
   if (bVar4) {
-    pDVar8 = Com_GetServerDObjForEnt(pgVar11);
-    if (pDVar8 == (DObj *)0x0) {
+    obj = Com_GetServerDObjForEnt(ent);
+    if (obj == (DObj *)0x0) {
       pcVar7 = "Entity needs model to pause animation.\n";
-      CVar10 = COM_ERR_2621;
+      uniqueErrorCode = COM_ERR_2621;
     }
-    else if ((pgVar11->s).lerp.u.anonymous.data[3] == 0) {
+    else if ((ent->s).lerp.u.anonymous.data[3] == 0) {
       pcVar7 = "Entity needs to be playing an anim to pause.\n";
-      CVar10 = COM_ERR_2622;
+      uniqueErrorCode = COM_ERR_2622;
     }
     else {
-      pXVar9 = DObjGetTree(pDVar8);
-      iVar5 = Scr_GetInt(param_1,0);
-      iVar6 = (pgVar11->s).lerp.u.anonymous.data[5];
+      tree = DObjGetTree(obj);
+      iVar5 = Scr_GetInt(scrContext,0);
+      iVar6 = (ent->s).lerp.u.anonymous.data[5];
       if (iVar5 == 0) {
         if (0 < iVar6) {
           iVar5 = 1;
@@ -1172,25 +1179,25 @@ void __cdecl G_ScrMoverMPCmd_ScriptModelPauseAnim(scrContext_t *param_1,scr_entr
           }
           if (iVar6 <= iVar5) {
             iVar6 = level.time - iVar6;
-            (pgVar11->s).lerp.u.anonymous.data[5] = 0;
-            piVar1 = (pgVar11->s).lerp.u.anonymous.data + 4;
+            (ent->s).lerp.u.anonymous.data[5] = 0;
+            piVar1 = (ent->s).lerp.u.anonymous.data + 4;
             *piVar1 = *piVar1 + iVar6;
-            piVar1 = &(pgVar11->s).lerp.pos.trTime;
+            piVar1 = &(ent->s).lerp.pos.trTime;
             *piVar1 = *piVar1 + iVar6;
-            puVar2 = &(pgVar11->s).lerp.apos.field_0x4;
+            puVar2 = &(ent->s).lerp.apos.field_0x4;
             *(int *)puVar2 = *(int *)puVar2 + iVar6;
-            if (pXVar9 == (XAnimTree *)0x0) {
+            if (tree == (XAnimTree *)0x0) {
               return;
             }
-            fVar12 = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat
-                               ((pgVar11->s).lerp.u.scriptMover.animRateQuantized);
-            iVar6 = XAnimIsSimpleBlendTree(pXVar9);
-            XAnimSetAnimRate(pXVar9,0,XANIM_SUBTREE_DEFAULT,(iVar6 != 0) + 1,fVar12);
+            rate = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat
+                             ((ent->s).lerp.u.scriptMover.animRateQuantized);
+            iVar6 = XAnimIsSimpleBlendTree(tree);
+            XAnimSetAnimRate(tree,0,XANIM_SUBTREE_DEFAULT,(iVar6 != 0) + 1,rate);
             return;
           }
         }
         pcVar7 = "Animation is not currently paused.\n";
-        CVar10 = COM_ERR_2624;
+        uniqueErrorCode = COM_ERR_2624;
       }
       else {
         if (iVar6 == 0) {
@@ -1198,19 +1205,19 @@ void __cdecl G_ScrMoverMPCmd_ScriptModelPauseAnim(scrContext_t *param_1,scr_entr
           if (1 < level.time) {
             iVar6 = level.time;
           }
-          (pgVar11->s).lerp.u.anonymous.data[5] = iVar6;
-          if (pXVar9 == (XAnimTree *)0x0) {
+          (ent->s).lerp.u.anonymous.data[5] = iVar6;
+          if (tree == (XAnimTree *)0x0) {
             return;
           }
-          iVar6 = XAnimIsSimpleBlendTree(pXVar9);
-          XAnimSetAnimRate(pXVar9,0,XANIM_SUBTREE_DEFAULT,(iVar6 != 0) + 1,0.0);
+          iVar6 = XAnimIsSimpleBlendTree(tree);
+          XAnimSetAnimRate(tree,0,XANIM_SUBTREE_DEFAULT,(iVar6 != 0) + 1,0.0);
           return;
         }
         pcVar7 = "Animation is already paused.\n";
-        CVar10 = COM_ERR_2623;
+        uniqueErrorCode = COM_ERR_2623;
       }
     }
-    Scr_Error(CVar10,param_1,pcVar7);
+    Scr_Error(uniqueErrorCode,scrContext,pcVar7);
     return;
   }
   return;

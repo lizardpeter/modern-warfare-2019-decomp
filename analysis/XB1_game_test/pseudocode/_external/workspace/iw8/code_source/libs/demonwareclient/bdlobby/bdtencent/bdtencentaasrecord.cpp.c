@@ -41,7 +41,7 @@ void __thiscall bdTencentAASRecord::~bdTencentAASRecord(bdTencentAASRecord *this
 // 1436CB830  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtencent/bdtencentaasrecord.cpp:24)
 
 bool __thiscall
-bdTencentAASRecord::deserialize(bdTencentAASRecord *this,bdReference<bdByteBuffer> param_1)
+bdTencentAASRecord::deserialize(bdTencentAASRecord *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -55,35 +55,35 @@ bdTencentAASRecord::deserialize(bdTencentAASRecord *this,bdReference<bdByteBuffe
   
   uVar5 = 0xfffffffffffffffe;
   local_res20[0] = '\0';
-  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res20);
+  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res20);
   if ((!bVar4) || (local_res20[0] != '\x01')) {
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((buffer.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
         if (puVar3 != (undefined8 *)0x0) {
           (**(code **)*puVar3)(puVar3,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (buffer.m_ptr)->_padding_ = 0;
       }
     }
     return false;
   }
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_userID);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_userID);
   local_res18[0] = 0;
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18);
+    bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res18);
     if (bVar4) {
       this->m_ageStatus = (uint)local_res18[0];
       bVar4 = bdByteBuffer::readUInt32
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_gameplaySeconds);
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_gameplaySeconds);
       if (bVar4) {
         bVar4 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_recordAge);
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_recordAge);
         if (bVar4) {
           bVar4 = true;
           goto LAB_1436cb8c9;
@@ -93,18 +93,18 @@ bdTencentAASRecord::deserialize(bdTencentAASRecord *this,bdReference<bdByteBuffe
   }
   bVar4 = false;
 LAB_1436cb8c9:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

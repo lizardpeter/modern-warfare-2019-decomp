@@ -2,7 +2,7 @@
 
 // 1437B7FE0  mp_add_d  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_add_d.c:21)
 
-int __cdecl mp_add_d(mp_int *param_1,uint param_2,mp_int *param_3)
+int __cdecl mp_add_d(mp_int *a,uint b,mp_int *c)
 
 {
   uint uVar1;
@@ -14,25 +14,25 @@ int __cdecl mp_add_d(mp_int *param_1,uint param_2,mp_int *param_3)
   uint uVar7;
   uint *puVar8;
   
-  iVar4 = param_1->used + 1;
-  if ((iVar4 <= param_3->alloc) || (iVar4 = mp_grow(param_3,iVar4), iVar4 == 0)) {
-    if ((param_1->sign == 1) && ((1 < param_1->used || (param_2 <= *param_1->dp)))) {
-      param_1->sign = 0;
-      iVar4 = mp_sub_d(param_1,param_2,param_3);
-      param_3->sign = 1;
-      param_1->sign = 1;
-      mp_clamp(param_3);
+  iVar4 = a->used + 1;
+  if ((iVar4 <= c->alloc) || (iVar4 = mp_grow(c,iVar4), iVar4 == 0)) {
+    if ((a->sign == 1) && ((1 < a->used || (b <= *a->dp)))) {
+      a->sign = 0;
+      iVar4 = mp_sub_d(a,b,c);
+      c->sign = 1;
+      a->sign = 1;
+      mp_clamp(c);
     }
     else {
-      puVar2 = param_3->dp;
+      puVar2 = c->dp;
       iVar5 = 1;
-      iVar4 = param_3->used;
+      iVar4 = c->used;
       puVar6 = puVar2 + 1;
-      if (param_1->sign == 0) {
-        puVar8 = param_1->dp;
-        uVar7 = *puVar8 + param_2 >> 0x1c;
-        *puVar2 = *puVar8 + param_2 & 0xfffffff;
-        if (1 < param_1->used) {
+      if (a->sign == 0) {
+        puVar8 = a->dp;
+        uVar7 = *puVar8 + b >> 0x1c;
+        *puVar2 = *puVar8 + b & 0xfffffff;
+        if (1 < a->used) {
           do {
             puVar8 = puVar8 + 1;
             uVar1 = *puVar8;
@@ -40,28 +40,28 @@ int __cdecl mp_add_d(mp_int *param_1,uint param_2,mp_int *param_3)
             *puVar6 = uVar1 + uVar7 & 0xfffffff;
             puVar6 = puVar6 + 1;
             uVar7 = uVar1 + uVar7 >> 0x1c;
-          } while (iVar5 < param_1->used);
+          } while (iVar5 < a->used);
         }
         *puVar6 = uVar7;
         iVar5 = iVar5 + 1;
         puVar6 = puVar6 + 1;
-        param_3->used = param_1->used + 1;
+        c->used = a->used + 1;
       }
       else {
-        param_3->used = 1;
-        if (param_1->used == 1) {
-          param_2 = param_2 - *param_1->dp;
+        c->used = 1;
+        if (a->used == 1) {
+          b = b - *a->dp;
         }
-        *puVar2 = param_2;
+        *puVar2 = b;
       }
-      param_3->sign = 0;
+      c->sign = 0;
       if (iVar5 < iVar4) {
         for (lVar3 = (longlong)(iVar4 - iVar5); lVar3 != 0; lVar3 = lVar3 + -1) {
           *puVar6 = 0;
           puVar6 = puVar6 + 1;
         }
       }
-      mp_clamp(param_3);
+      mp_clamp(c);
       iVar4 = 0;
     }
   }

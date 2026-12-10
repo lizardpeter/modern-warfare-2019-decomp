@@ -42,20 +42,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl CG_VisionSet_AssetFound(VisionSetAssetKey *param_1)
+bool __cdecl CG_VisionSet_AssetFound(VisionSetAssetKey *key)
 
 {
   uchar uVar1;
-  uint uVar2;
+  uint hash;
   VisionSetAssetKey *local_res8 [4];
   
-  local_res8[0] = param_1;
-  uVar2 = CG_VisionSetGetAssetHash(param_1);
+  local_res8[0] = key;
+  hash = CG_VisionSetGetAssetHash(key);
   uVar1 = IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>::
           BaseFind<VisionSetAssetKey_const_*>
                     ((IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>
-                      *)&s_CG_VisionSet.m_assetMap,local_res8,uVar2,
-                     s_CG_VisionSet.m_assetMap.buckets,0x3ff,s_CG_VisionSet.m_assetNodes);
+                      *)&s_CG_VisionSet.m_assetMap,local_res8,hash,s_CG_VisionSet.m_assetMap.buckets
+                     ,0x3ff,s_CG_VisionSet.m_assetNodes);
   return uVar1 != 0xff;
 }
 
@@ -88,23 +88,23 @@ bool __cdecl CG_VisionSet_AssetFound(VisionSetAssetKey *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CG_VisionSet_ValidateImageFree(GfxImage *param_1)
+void __cdecl CG_VisionSet_ValidateImageFree(GfxImage *image)
 
 {
   uchar uVar1;
-  uint uVar2;
+  uint hash;
   VisionSetAssetKey *local_res8 [4];
   VisionSetAssetKey local_18;
   
-  local_18.m_name = param_1->name;
+  local_18.m_name = image->name;
   local_res8[0] = &local_18;
   local_18.m_type = VISION_SET_ASSET_TYPE_IMAGE;
-  uVar2 = CG_VisionSetGetAssetHash(&local_18);
+  hash = CG_VisionSetGetAssetHash(&local_18);
   uVar1 = IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>::
           BaseFind<VisionSetAssetKey_const_*>
                     ((IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>
-                      *)&s_CG_VisionSet.m_assetMap,local_res8,uVar2,
-                     s_CG_VisionSet.m_assetMap.buckets,0x3ff,s_CG_VisionSet.m_assetNodes);
+                      *)&s_CG_VisionSet.m_assetMap,local_res8,hash,s_CG_VisionSet.m_assetMap.buckets
+                     ,0x3ff,s_CG_VisionSet.m_assetNodes);
   if (uVar1 != 0xff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x5a,
@@ -142,23 +142,23 @@ void __cdecl CG_VisionSet_ValidateImageFree(GfxImage *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CG_VisionSet_ValidateGradingClutFree(GfxGradingClut *param_1)
+void __cdecl CG_VisionSet_ValidateGradingClutFree(GfxGradingClut *gradingClut)
 
 {
   uchar uVar1;
-  uint uVar2;
+  uint hash;
   VisionSetAssetKey *local_res8 [4];
   VisionSetAssetKey local_18;
   
-  local_18.m_name = param_1->name;
+  local_18.m_name = gradingClut->name;
   local_res8[0] = &local_18;
   local_18.m_type = VISION_SET_ASSET_TYPE_GRADING_CLUT;
-  uVar2 = CG_VisionSetGetAssetHash(&local_18);
+  hash = CG_VisionSetGetAssetHash(&local_18);
   uVar1 = IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>::
           BaseFind<VisionSetAssetKey_const_*>
                     ((IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>
-                      *)&s_CG_VisionSet.m_assetMap,local_res8,uVar2,
-                     s_CG_VisionSet.m_assetMap.buckets,0x3ff,s_CG_VisionSet.m_assetNodes);
+                      *)&s_CG_VisionSet.m_assetMap,local_res8,hash,s_CG_VisionSet.m_assetMap.buckets
+                     ,0x3ff,s_CG_VisionSet.m_assetNodes);
   if (uVar1 != 0xff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x65,
@@ -196,23 +196,23 @@ void __cdecl CG_VisionSet_ValidateGradingClutFree(GfxGradingClut *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CG_VisionSet_ValidateFogSplineFree(GfxFogSpline *param_1)
+void __cdecl CG_VisionSet_ValidateFogSplineFree(GfxFogSpline *fogSpline)
 
 {
   uchar uVar1;
-  uint uVar2;
+  uint hash;
   VisionSetAssetKey *local_res8 [4];
   VisionSetAssetKey local_18;
   
-  local_18.m_name = param_1->name;
+  local_18.m_name = fogSpline->name;
   local_res8[0] = &local_18;
   local_18.m_type = VISION_SET_ASSET_TYPE_FOG_SPLINE;
-  uVar2 = CG_VisionSetGetAssetHash(&local_18);
+  hash = CG_VisionSetGetAssetHash(&local_18);
   uVar1 = IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>::
           BaseFind<VisionSetAssetKey_const_*>
                     ((IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>
-                      *)&s_CG_VisionSet.m_assetMap,local_res8,uVar2,
-                     s_CG_VisionSet.m_assetMap.buckets,0x3ff,s_CG_VisionSet.m_assetNodes);
+                      *)&s_CG_VisionSet.m_assetMap,local_res8,hash,s_CG_VisionSet.m_assetMap.buckets
+                     ,0x3ff,s_CG_VisionSet.m_assetNodes);
   if (uVar1 != 0xff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x71,
@@ -255,8 +255,8 @@ uchar __thiscall
 IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>::
 BaseFind<VisionSetAssetKey_const_*>
           (IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher> *this,
-          VisionSetAssetKey **param_1,uint param_2,IWHashTable_Bucket<unsigned_char> *param_3,
-          uint param_4,CG_VisionSet_AssetHashNode *param_5)
+          VisionSetAssetKey **key,uint hash,IWHashTable_Bucket<unsigned_char> *buckets,
+          uint bucketMask,CG_VisionSet_AssetHashNode *nodes)
 
 {
   char *pcVar1;
@@ -269,13 +269,13 @@ BaseFind<VisionSetAssetKey_const_*>
   char *pcVar8;
   CG_VisionSet_AssetHashNode *pCVar9;
   
-  bVar2 = param_3[param_2 & param_4].headNodeIndex;
+  bVar2 = buckets[hash & bucketMask].headNodeIndex;
   while( true ) {
     if (bVar2 == 0xff) {
       return 0xff;
     }
-    pVVar3 = *param_1;
-    pCVar9 = param_5 + bVar2;
+    pVVar3 = *key;
+    pCVar9 = nodes + bVar2;
     if (pCVar9 == (CG_VisionSet_AssetHashNode *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_local.h",0x85,
@@ -338,7 +338,7 @@ BaseFind<VisionSetAssetKey_const_*>
 
 void __cdecl
 CG_VisionSetRegisterLeafByFileSimple
-          (ClientVisionSetData *param_1,visionSetCodeLeafType_t param_2,char *param_3)
+          (ClientVisionSetData *cvsData,visionSetCodeLeafType_t leaf,char *name)
 
 {
   undefined1 auStack_78 [32];
@@ -347,68 +347,68 @@ CG_VisionSetRegisterLeafByFileSimple
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   Com_sprintf(local_58,0x40,"vision/%s.vision");
-  CG_VisionSetRegisterLeafByFile(param_1,param_2,local_58);
+  CG_VisionSetRegisterLeafByFile(cvsData,leaf,local_58);
   return;
 }
 
 
 // 141DBB270  CG_VisionSet_GetChild  (cgame/cg_visionsets.cpp:241)
 
-visionSetVarsBase_t * __cdecl CG_VisionSet_GetChild(ClientVisionSetData *param_1,ChildRef *param_2)
+visionSetVarsBase_t * __cdecl CG_VisionSet_GetChild(ClientVisionSetData *cvsData,ChildRef *childRef)
 
 {
   Type TVar1;
   
-  TVar1 = param_2->m_type;
+  TVar1 = childRef->m_type;
   if (TVar1 == Type_Null) {
     return (visionSetVarsBase_t *)0x0;
   }
   if (TVar1 == Type_Leaf) {
-    if (0x18 < param_2->m_index) {
+    if (0x18 < childRef->m_index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0xf9,
                          ASSERT_TYPE_ASSERT,
                          "(leafIndex < ( sizeof( *array_counter( cvsData->archived.visionLeaves ) ) + 0 ))"
                          ,"%s");
     }
-    return (visionSetVarsBase_t *)((param_1->archived).visionLeaves + param_2->m_index);
+    return (visionSetVarsBase_t *)((cvsData->archived).visionLeaves + childRef->m_index);
   }
   if (TVar1 != Type_Blend) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x103,
                        ASSERT_TYPE_ASSERT,"(( 0, ( 0 ) ))","%s");
   }
-  if (0x17 < param_2->m_index) {
+  if (0x17 < childRef->m_index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0xff,
                        ASSERT_TYPE_ASSERT,
                        "(blendIndex < ( sizeof( *array_counter( cvsData->archived.visionBlends ) ) + 0 ))"
                        ,"%s");
   }
-  return (visionSetVarsBase_t *)((param_1->archived).visionBlends + param_2->m_index);
+  return (visionSetVarsBase_t *)((cvsData->archived).visionBlends + childRef->m_index);
 }
 
 
 // 141DB89B0  CG_VisionSetLoadVisionArtTweaks  (cgame/cg_visionsets.cpp:265)
 
-bool __cdecl CG_VisionSetLoadVisionArtTweaks(ClientVisionSetData *param_1,char *param_2)
+bool __cdecl CG_VisionSetLoadVisionArtTweaks(ClientVisionSetData *cvsData,char *buffer)
 
 {
   Type TVar1;
   byte bVar2;
   bool bVar3;
   visionSetVars_t *pvVar4;
-  visionSetVars_t *pvVar5;
+  visionSetVars_t *settings;
   
-  if ((param_1->archived).visionInitialized == false) {
+  if ((cvsData->archived).visionInitialized == false) {
     return false;
   }
-  TVar1 = (param_1->archived).visionBlends[0].childRefs[0].m_type;
+  TVar1 = (cvsData->archived).visionBlends[0].childRefs[0].m_type;
   if (TVar1 == Type_Null) {
     pvVar4 = (visionSetVars_t *)0x0;
   }
   else if (TVar1 == Type_Leaf) {
-    bVar2 = (param_1->archived).visionBlends[0].childRefs[0].m_index;
+    bVar2 = (cvsData->archived).visionBlends[0].childRefs[0].m_index;
     if (0x18 < bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0xf9,
@@ -416,7 +416,7 @@ bool __cdecl CG_VisionSetLoadVisionArtTweaks(ClientVisionSetData *param_1,char *
                          "(leafIndex < ( sizeof( *array_counter( cvsData->archived.visionLeaves ) ) + 0 ))"
                          ,"%s");
     }
-    pvVar4 = (param_1->archived).visionLeaves + bVar2;
+    pvVar4 = (cvsData->archived).visionLeaves + bVar2;
   }
   else {
     if (TVar1 != Type_Blend) {
@@ -424,7 +424,7 @@ bool __cdecl CG_VisionSetLoadVisionArtTweaks(ClientVisionSetData *param_1,char *
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x103,
                          ASSERT_TYPE_ASSERT,"(( 0, ( 0 ) ))","%s");
     }
-    bVar2 = (param_1->archived).visionBlends[0].childRefs[0].m_index;
+    bVar2 = (cvsData->archived).visionBlends[0].childRefs[0].m_index;
     if (0x17 < bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0xff,
@@ -432,17 +432,17 @@ bool __cdecl CG_VisionSetLoadVisionArtTweaks(ClientVisionSetData *param_1,char *
                          "(blendIndex < ( sizeof( *array_counter( cvsData->archived.visionBlends ) ) + 0 ))"
                          ,"%s");
     }
-    pvVar4 = (visionSetVars_t *)((param_1->archived).visionBlends + bVar2);
+    pvVar4 = (visionSetVars_t *)((cvsData->archived).visionBlends + bVar2);
   }
-  pvVar5 = (param_1->archived).visionLeaves + 1;
-  if (pvVar4 != pvVar5) {
+  settings = (cvsData->archived).visionLeaves + 1;
+  if (pvVar4 != settings) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x10e,
                        ASSERT_TYPE_ASSERT,
                        "(CG_VisionSet_GetChild( cvsData, &cvsData->archived.visionBlends[VISIONSET_BLENDTYPE_ROOT].childRefs[0] ) == &cvsData->archived.visionLeaves[VISIONSET_LEAFTYPE_ART_TWEAKS])"
                        ,"%s");
   }
-  bVar3 = CG_VisionSetLoadVisionSettingsFromBuffer(param_2,"Rembrandt",pvVar5);
+  bVar3 = CG_VisionSetLoadVisionSettingsFromBuffer(buffer,"Rembrandt",settings);
   return bVar3;
 }
 
@@ -476,7 +476,7 @@ bool __cdecl CG_VisionSetLoadVisionArtTweaks(ClientVisionSetData *param_1,char *
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CG_VisionSetBuildBlendTree(ClientVisionSetData *param_1)
+void __cdecl CG_VisionSetBuildBlendTree(ClientVisionSetData *cvsData)
 
 {
   visionSetBlend_t *pvVar1;
@@ -486,205 +486,205 @@ void __cdecl CG_VisionSetBuildBlendTree(ClientVisionSetData *param_1)
   longlong lVar5;
   ChildRef *pCVar6;
   
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x121,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  memset(param_1,0,0xe72c);
-  pCVar6 = (param_1->archived).visionBlends[0].childRefs;
+  memset(cvsData,0,0xe72c);
+  pCVar6 = (cvsData->archived).visionBlends[0].childRefs;
   pCVar6->m_type = Type_Leaf;
   pCVar6->m_index = '\x01';
-  (param_1->archived).visionBlends[0].childRefs[1].m_type = Type_Blend;
-  (param_1->archived).visionBlends[0].childRefs[1].m_index = '\x01';
-  Core_strcpy(&(param_1->archived).visionBlends[0].field_0x438,0x40,"Root");
-  (param_1->archived).visionBlends[0].lerpInfo.type = VISIONSETBLENDTYPE_ON;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  (cvsData->archived).visionBlends[0].childRefs[1].m_type = Type_Blend;
+  (cvsData->archived).visionBlends[0].childRefs[1].m_index = '\x01';
+  Core_strcpy(&(cvsData->archived).visionBlends[0].field_0x438,0x40,"Root");
+  (cvsData->archived).visionBlends[0].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[1].childRefs[0].m_type = Type_Blend;
   pvVar1[1].childRefs[0].m_index = '\x02';
   pvVar2[1].childRefs[1].m_type = Type_Leaf;
   pvVar2[1].childRefs[1].m_index = '\0';
-  Core_strcpy(&(param_1->archived).visionBlends[1].field_0x438,0x40,"Game");
-  (param_1->archived).visionBlends[1].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[1].field_0x438,0x40,"Game");
+  (cvsData->archived).visionBlends[1].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[2].childRefs[0].m_type = Type_Blend;
   pvVar1[2].childRefs[0].m_index = '\x03';
   pvVar2[2].childRefs[1].m_type = Type_Leaf;
   pvVar2[2].childRefs[1].m_index = '\x03';
-  Core_strcpy(&(param_1->archived).visionBlends[2].field_0x438,0x40,"Client Code");
-  (param_1->archived).visionBlends[2].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[2].field_0x438,0x40,"Client Code");
+  (cvsData->archived).visionBlends[2].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[3].childRefs[0].m_type = Type_Blend;
   pvVar1[3].childRefs[0].m_index = '\x04';
   pvVar2[3].childRefs[1].m_type = Type_Leaf;
   pvVar2[3].childRefs[1].m_index = '\x02';
-  Core_strcpy(&(param_1->archived).visionBlends[3].field_0x438,0x40,"Cinematic Camera");
-  (param_1->archived).visionBlends[3].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[3].field_0x438,0x40,"Cinematic Camera");
+  (cvsData->archived).visionBlends[3].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[4].childRefs[0].m_type = Type_Blend;
   pvVar1[4].childRefs[0].m_index = '\x05';
   pvVar2[4].childRefs[1].m_type = Type_Leaf;
   pvVar2[4].childRefs[1].m_index = '\x04';
-  Core_strcpy(&(param_1->archived).visionBlends[4].field_0x438,0x40,"Fade Black");
-  (param_1->archived).visionBlends[4].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[4].field_0x438,0x40,"Fade Black");
+  (cvsData->archived).visionBlends[4].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[5].childRefs[0].m_type = Type_Blend;
   pvVar1[5].childRefs[0].m_index = '\x06';
   pvVar2[5].childRefs[1].m_type = Type_Leaf;
   pvVar2[5].childRefs[1].m_index = '\x05';
-  Core_strcpy(&(param_1->archived).visionBlends[5].field_0x438,0x40,"NVG Fade Black");
-  (param_1->archived).visionBlends[5].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[5].field_0x438,0x40,"NVG Fade Black");
+  (cvsData->archived).visionBlends[5].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[6].childRefs[0].m_type = Type_Blend;
   pvVar1[6].childRefs[0].m_index = '\a';
   pvVar2[6].childRefs[1].m_type = Type_Leaf;
   pvVar2[6].childRefs[1].m_index = '\x06';
-  Core_strcpy(&(param_1->archived).visionBlends[6].field_0x438,0x40,"Vehicle");
-  (param_1->archived).visionBlends[6].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[6].field_0x438,0x40,"Vehicle");
+  (cvsData->archived).visionBlends[6].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[7].childRefs[0].m_type = Type_Blend;
   pvVar1[7].childRefs[0].m_index = '\b';
   pvVar2[7].childRefs[1].m_type = Type_Leaf;
   pvVar2[7].childRefs[1].m_index = '\v';
-  Core_strcpy(&(param_1->archived).visionBlends[7].field_0x438,0x40,"Thermal");
-  (param_1->archived).visionBlends[7].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[7].field_0x438,0x40,"Thermal");
+  (cvsData->archived).visionBlends[7].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[8].childRefs[0].m_type = Type_Blend;
   pvVar1[8].childRefs[0].m_index = '\t';
   pvVar2[8].childRefs[1].m_type = Type_Leaf;
   pvVar2[8].childRefs[1].m_index = '\f';
-  Core_strcpy(&(param_1->archived).visionBlends[8].field_0x438,0x40,"Missile Cam");
-  (param_1->archived).visionBlends[8].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[8].field_0x438,0x40,"Missile Cam");
+  (cvsData->archived).visionBlends[8].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[9].childRefs[0].m_type = Type_Blend;
   pvVar1[9].childRefs[0].m_index = '\n';
   pvVar2[9].childRefs[1].m_type = Type_Leaf;
   pvVar2[9].childRefs[1].m_index = '\a';
-  Core_strcpy(&(param_1->archived).visionBlends[9].field_0x438,0x40,"NVG Blind");
-  (param_1->archived).visionBlends[9].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[9].field_0x438,0x40,"NVG Blind");
+  (cvsData->archived).visionBlends[9].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[10].childRefs[0].m_type = Type_Blend;
   pvVar1[10].childRefs[0].m_index = '\v';
   pvVar2[10].childRefs[1].m_type = Type_Leaf;
   pvVar2[10].childRefs[1].m_index = '\b';
-  Core_strcpy(&(param_1->archived).visionBlends[10].field_0x438,0x40,"NVG Blind Weighted");
-  (param_1->archived).visionBlends[10].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[10].field_0x438,0x40,"NVG Blind Weighted");
+  (cvsData->archived).visionBlends[10].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0xb].childRefs[0].m_type = Type_Blend;
   pvVar1[0xb].childRefs[0].m_index = '\f';
   pvVar2[0xb].childRefs[1].m_type = Type_Leaf;
   pvVar2[0xb].childRefs[1].m_index = '\t';
-  Core_strcpy(&(param_1->archived).visionBlends[0xb].field_0x438,0x40,"Night Vision");
-  (param_1->archived).visionBlends[0xb].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[0xb].field_0x438,0x40,"Night Vision");
+  (cvsData->archived).visionBlends[0xb].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0xc].childRefs[0].m_type = Type_Blend;
   pvVar1[0xc].childRefs[0].m_index = '\r';
   pvVar2[0xc].childRefs[1].m_type = Type_Leaf;
   pvVar2[0xc].childRefs[1].m_index = '\n';
-  Core_strcpy(&(param_1->archived).visionBlends[0xc].field_0x438,0x40,"NVG Exposure");
-  (param_1->archived).visionBlends[0xc].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[0xc].field_0x438,0x40,"NVG Exposure");
+  (cvsData->archived).visionBlends[0xc].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0xd].childRefs[0].m_type = Type_Blend;
   pvVar1[0xd].childRefs[0].m_index = '\x0e';
   pvVar2[0xd].childRefs[1].m_type = Type_Leaf;
   pvVar2[0xd].childRefs[1].m_index = '\r';
-  Core_strcpy(&(param_1->archived).visionBlends[0xd].field_0x438,0x40,"Killstreak");
-  (param_1->archived).visionBlends[0xd].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[0xd].field_0x438,0x40,"Killstreak");
+  (cvsData->archived).visionBlends[0xd].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0xe].childRefs[0].m_type = Type_Blend;
   pvVar1[0xe].childRefs[0].m_index = '\x0f';
   pvVar2[0xe].childRefs[1].m_type = Type_Leaf;
   pvVar2[0xe].childRefs[1].m_index = '\x0e';
-  Core_strcpy(&(param_1->archived).visionBlends[0xe].field_0x438,0x40,"Weapon ADS");
-  (param_1->archived).visionBlends[0xe].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[0xe].field_0x438,0x40,"Weapon ADS");
+  (cvsData->archived).visionBlends[0xe].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0xf].childRefs[0].m_type = Type_Blend;
   pvVar1[0xf].childRefs[0].m_index = '\x10';
   pvVar2[0xf].childRefs[1].m_type = Type_Leaf;
   pvVar2[0xf].childRefs[1].m_index = '\x0f';
-  Core_strcpy(&(param_1->archived).visionBlends[0xf].field_0x438,0x40,"Killcam Thirdperson");
-  (param_1->archived).visionBlends[0xf].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[0xf].field_0x438,0x40,"Killcam Thirdperson");
+  (cvsData->archived).visionBlends[0xf].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0x10].childRefs[0].m_type = Type_Blend;
   pvVar1[0x10].childRefs[0].m_index = '\x11';
   pvVar2[0x10].childRefs[1].m_type = Type_Blend;
   pvVar2[0x10].childRefs[1].m_index = '\x15';
-  Core_strcpy(&(param_1->archived).visionBlends[0x10].field_0x438,0x40,"Script Override");
-  (param_1->archived).visionBlends[0x10].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[0x10].field_0x438,0x40,"Script Override");
+  (cvsData->archived).visionBlends[0x10].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0x11].childRefs[0].m_type = Type_Blend;
   pvVar1[0x11].childRefs[0].m_index = '\x16';
   pvVar2[0x11].childRefs[1].m_type = Type_Blend;
   pvVar2[0x11].childRefs[1].m_index = '\x12';
-  Core_strcpy(&(param_1->archived).visionBlends[0x11].field_0x438,0x40,"Client Trigger");
-  (param_1->archived).visionBlends[0x11].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[0x11].field_0x438,0x40,"Client Trigger");
+  (cvsData->archived).visionBlends[0x11].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0x12].childRefs[0].m_type = Type_Blend;
   pvVar1[0x12].childRefs[0].m_index = '\x13';
   pvVar2[0x12].childRefs[1].m_type = Type_Blend;
   pvVar2[0x12].childRefs[1].m_index = '\x14';
-  Core_strcpy(&(param_1->archived).visionBlends[0x12].field_0x438,0x40,"Client Trigger Blend");
-  (param_1->archived).visionBlends[0x12].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[0x12].field_0x438,0x40,"Client Trigger Blend");
+  (cvsData->archived).visionBlends[0x12].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0x13].childRefs[0].m_type = Type_Leaf;
   pvVar1[0x13].childRefs[0].m_index = '\x10';
   pvVar2[0x13].childRefs[1].m_type = Type_Leaf;
   pvVar2[0x13].childRefs[1].m_index = '\x11';
-  Core_strcpy(&(param_1->archived).visionBlends[0x13].field_0x438,0x40,"Client Trigger Alternate A")
+  Core_strcpy(&(cvsData->archived).visionBlends[0x13].field_0x438,0x40,"Client Trigger Alternate A")
   ;
-  (param_1->archived).visionBlends[0x13].lerpInfo.type = VISIONSETBLENDTYPE_ON;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  (cvsData->archived).visionBlends[0x13].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0x14].childRefs[0].m_type = Type_Leaf;
   pvVar1[0x14].childRefs[0].m_index = '\x12';
   pvVar2[0x14].childRefs[1].m_type = Type_Leaf;
   pvVar2[0x14].childRefs[1].m_index = '\x13';
-  Core_strcpy(&(param_1->archived).visionBlends[0x14].field_0x438,0x40,"Client Trigger Alternate B")
+  Core_strcpy(&(cvsData->archived).visionBlends[0x14].field_0x438,0x40,"Client Trigger Alternate B")
   ;
-  (param_1->archived).visionBlends[0x14].lerpInfo.type = VISIONSETBLENDTYPE_ON;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  (cvsData->archived).visionBlends[0x14].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0x15].childRefs[0].m_type = Type_Leaf;
   pvVar1[0x15].childRefs[0].m_index = '\x17';
   pvVar2[0x15].childRefs[1].m_type = Type_Leaf;
   pvVar2[0x15].childRefs[1].m_index = '\x18';
-  Core_strcpy(&(param_1->archived).visionBlends[0x15].field_0x438,0x40,"Script Blend");
-  (param_1->archived).visionBlends[0x15].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[0x15].field_0x438,0x40,"Script Blend");
+  (cvsData->archived).visionBlends[0x15].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0x16].childRefs[0].m_type = Type_Leaf;
   pvVar1[0x16].childRefs[0].m_index = '\x14';
   pvVar2[0x16].childRefs[1].m_type = Type_Blend;
   pvVar2[0x16].childRefs[1].m_index = '\x17';
-  Core_strcpy(&(param_1->archived).visionBlends[0x16].field_0x438,0x40,"Default");
-  (param_1->archived).visionBlends[0x16].lerpInfo.type = VISIONSETBLENDTYPE_ON;
-  pvVar1 = (param_1->archived).visionBlends;
-  pvVar2 = (param_1->archived).visionBlends;
+  Core_strcpy(&(cvsData->archived).visionBlends[0x16].field_0x438,0x40,"Default");
+  (cvsData->archived).visionBlends[0x16].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+  pvVar1 = (cvsData->archived).visionBlends;
+  pvVar2 = (cvsData->archived).visionBlends;
   pvVar1[0x17].childRefs[0].m_type = Type_Leaf;
   pvVar1[0x17].childRefs[0].m_index = '\x15';
   pvVar2[0x17].childRefs[1].m_type = Type_Leaf;
   pvVar2[0x17].childRefs[1].m_index = '\x16';
-  Core_strcpy(&(param_1->archived).visionBlends[0x17].field_0x438,0x40,"Worldspawn Alternate");
-  (param_1->archived).visionBlends[0x17].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  Core_strcpy(&(cvsData->archived).visionBlends[0x17].field_0x438,0x40,"Worldspawn Alternate");
+  (cvsData->archived).visionBlends[0x17].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
   lVar4 = 0x18;
   do {
     lVar5 = 2;
@@ -703,62 +703,62 @@ void __cdecl CG_VisionSetBuildBlendTree(ClientVisionSetData *param_1)
     pCVar6 = pCVar6 + 0x262;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  *(uint *)&(param_1->archived).visionLeaves[0].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[1].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[2].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[3].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[4].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[5].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[6].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[7].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[8].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[9].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[10].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0xb].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0xc].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0xd].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0xe].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0xf].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0x10].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0x11].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0x12].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0x13].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0x14].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0x15].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0x16].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0x17].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionLeaves[0x18].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[1].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[2].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[3].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[4].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[5].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[6].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[7].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[8].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[9].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[10].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0xb].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0xc].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0xd].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0xe].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0xf].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0x10].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0x11].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0x12].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0x13].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0x14].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0x15].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0x16].field_0x124 = s_CG_VisionSet.m_resetCounter;
-  *(uint *)&(param_1->archived).visionBlends[0x17].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[1].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[2].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[3].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[4].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[5].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[6].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[7].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[8].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[9].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[10].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0xb].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0xc].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0xd].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0xe].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0xf].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0x10].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0x11].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0x12].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0x13].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0x14].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0x15].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0x16].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0x17].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionLeaves[0x18].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[1].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[2].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[3].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[4].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[5].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[6].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[7].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[8].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[9].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[10].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0xb].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0xc].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0xd].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0xe].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0xf].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0x10].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0x11].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0x12].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0x13].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0x14].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0x15].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0x16].field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&(cvsData->archived).visionBlends[0x17].field_0x124 = s_CG_VisionSet.m_resetCounter;
   return;
 }
 
 
 // 141DB7360  CG_VisionSetGetLerp  (cgame/cg_visionsets.cpp:340)
 
-float __cdecl CG_VisionSetGetLerp(visionSetBlend_t *param_1,int param_2)
+float __cdecl CG_VisionSetGetLerp(visionSetBlend_t *blend,int time)
 
 {
   visionBlendType_t vVar1;
@@ -766,22 +766,22 @@ float __cdecl CG_VisionSetGetLerp(visionSetBlend_t *param_1,int param_2)
   float fVar3;
   float fVar4;
   
-  vVar1 = (param_1->lerpInfo).type;
+  vVar1 = (blend->lerpInfo).type;
   if (vVar1 == VISIONSETBLENDTYPE_TIME) {
-    iVar2 = (param_1->lerpInfo).field2_0x8.timeData.duration;
+    iVar2 = (blend->lerpInfo).field2_0x8.timeData.duration;
     fVar3 = 0.0;
     if (0 < iVar2) {
       fVar4 = 1.0;
-      fVar3 = I_fclamp((float)(param_2 - (param_1->lerpInfo).field2_0x8.timeData.startTime) /
+      fVar3 = I_fclamp((float)(time - (blend->lerpInfo).field2_0x8.timeData.startTime) /
                        (float)iVar2,0.0,1.0);
-      if ((param_1->lerpInfo).field2_0x8.timeData.forward == 0) {
+      if ((blend->lerpInfo).field2_0x8.timeData.forward == 0) {
         fVar3 = fVar4 - fVar3;
       }
     }
     return fVar3;
   }
   if (vVar1 == VISIONSETBLENDTYPE_PUSH) {
-    return (float)(param_1->lerpInfo).field2_0x8.timeData.startTime;
+    return (float)(blend->lerpInfo).field2_0x8.timeData.startTime;
   }
   if (vVar1 == VISIONSETBLENDTYPE_OFF) {
     return 0.0;
@@ -815,34 +815,33 @@ float __cdecl CG_VisionSetGetLerp(visionSetBlend_t *param_1,int param_2)
 
 void __cdecl
 CG_VisionSetDebugDrawNode
-          (float param_1,visionSetBlend_t *param_2,int param_3,ScreenPlacement *param_4,
-          float *param_5,float *param_6,int param_7,visionSetPrintMode_t param_8)
+          (float weight,visionSetBlend_t *node,int time,ScreenPlacement *scrPlace,float *x,float *y,
+          int level,visionSetPrintMode_t printMode)
 
 {
-  GfxFont *pGVar1;
-  int iVar2;
-  char *pcVar3;
-  vec4_t *pvVar4;
-  undefined1 auVar5 [16];
+  GfxFont *font;
+  int iVar1;
+  char *s;
+  vec4_t *color;
+  undefined1 auVar2 [16];
   
-  pGVar1 = cls.smallDevFont;
-  if (1 < param_8 - VISIONSET_PRINT_MINIMAL) {
+  font = cls.smallDevFont;
+  if (1 < printMode - VISIONSET_PRINT_MINIMAL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,"","Unsupported printMode, %d");
   }
-  pvVar4 = &colorDkGrey;
-  if (param_1 != 0.0) {
-    pvVar4 = &colorLtGrey;
+  color = &colorDkGrey;
+  if (weight != 0.0) {
+    color = &colorLtGrey;
   }
-  auVar5._4_8_ = SUB128(ZEXT812(0),4);
-  auVar5._0_4_ = param_1 * 100.0 + 0.5;
-  auVar5._12_4_ = 0;
-  vroundss_avx(ZEXT816(0),auVar5,1);
-  pcVar3 = va("%s Blender (%d%%)");
-  iVar2 = CG_DrawDevString(param_4,(float)(param_7 * 6) + *param_5,*param_6,0.6,0.6,pcVar3,pvVar4,5,
-                           pGVar1);
-  *param_6 = (float)iVar2 + *param_6;
+  auVar2._4_8_ = SUB128(ZEXT812(0),4);
+  auVar2._0_4_ = weight * 100.0 + 0.5;
+  auVar2._12_4_ = 0;
+  vroundss_avx(ZEXT816(0),auVar2,1);
+  s = va("%s Blender (%d%%)");
+  iVar1 = CG_DrawDevString(scrPlace,(float)(level * 6) + *x,*y,0.6,0.6,s,color,5,font);
+  *y = (float)iVar1 + *y;
   return;
 }
 
@@ -866,39 +865,38 @@ CG_VisionSetDebugDrawNode
 
 void __cdecl
 CG_VisionSetDebugDrawLeaf
-          (float param_1,visionSetVars_t *param_2,ScreenPlacement *param_3,float *param_4,
-          float *param_5,int param_6,visionSetPrintMode_t param_7)
+          (float weight,visionSetVars_t *node,ScreenPlacement *scrPlace,float *x,float *y,int level,
+          visionSetPrintMode_t printMode)
 
 {
-  GfxFont *pGVar1;
-  int iVar2;
-  char *pcVar3;
-  vec4_t *pvVar4;
-  undefined1 auVar5 [16];
+  GfxFont *font;
+  int iVar1;
+  char *s;
+  vec4_t *color;
+  undefined1 auVar2 [16];
   
-  pGVar1 = cls.smallDevFont;
-  if (1 < param_7 - VISIONSET_PRINT_MINIMAL) {
+  font = cls.smallDevFont;
+  if (1 < printMode - VISIONSET_PRINT_MINIMAL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x18c,
                        ASSERT_TYPE_ASSERT,"","Unsupported printMode, %d");
   }
-  if (param_1 == 0.0) {
-    pvVar4 = &colorDkCyan;
+  if (weight == 0.0) {
+    color = &colorDkCyan;
   }
   else {
-    pvVar4 = &colorCyan;
-    if (param_1 != 1.0) {
-      pvVar4 = &colorYellow;
+    color = &colorCyan;
+    if (weight != 1.0) {
+      color = &colorYellow;
     }
   }
-  auVar5._4_8_ = SUB128(ZEXT812(0),4);
-  auVar5._0_4_ = param_1 * 100.0 + 0.5;
-  auVar5._12_4_ = 0;
-  vroundss_avx(ZEXT816(0),auVar5,1);
-  pcVar3 = va("%s (%d%%)");
-  iVar2 = CG_DrawDevString(param_3,(float)(param_6 * 6) + *param_4,*param_5,0.6,0.6,pcVar3,pvVar4,5,
-                           pGVar1);
-  *param_5 = (float)iVar2 + *param_5;
+  auVar2._4_8_ = SUB128(ZEXT812(0),4);
+  auVar2._0_4_ = weight * 100.0 + 0.5;
+  auVar2._12_4_ = 0;
+  vroundss_avx(ZEXT816(0),auVar2,1);
+  s = va("%s (%d%%)");
+  iVar1 = CG_DrawDevString(scrPlace,(float)(level * 6) + *x,*y,0.6,0.6,s,color,5,font);
+  *y = (float)iVar1 + *y;
   return;
 }
 
@@ -907,9 +905,8 @@ CG_VisionSetDebugDrawLeaf
 
 void __cdecl
 CG_VisionSetDebugDrawMinimalDepthFirstPrint
-          (float param_1,ClientVisionSetData *param_2,int param_3,ScreenPlacement *param_4,
-          float *param_5,float *param_6,visionSetVarsBase_t *param_7,int param_8,
-          visionSetPrintMode_t param_9)
+          (float weight,ClientVisionSetData *cvsData,int time,ScreenPlacement *scrPlace,float *x,
+          float *y,visionSetVarsBase_t *node,int level,visionSetPrintMode_t printMode)
 
 {
   visionSetBlend_t *pvVar1;
@@ -919,25 +916,23 @@ CG_VisionSetDebugDrawMinimalDepthFirstPrint
   bool bVar5;
   int iVar6;
   visionSetBlend_t *pvVar7;
-  visionSetVarsBase_t *pvVar8;
+  visionSetVarsBase_t *node_00;
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
   
-  fVar10 = 0.0;
-  if (param_1 != 0.0) {
-    pvVar1 = (param_2->archived).visionBlends;
-    fVar11 = 1.0;
+  fVar9 = 0.0;
+  if (weight != 0.0) {
+    pvVar1 = (cvsData->archived).visionBlends;
+    fVar10 = 1.0;
     do {
-      if ((param_7 < pvVar1) || (pvVar2 = (param_2->archived).visionBlends + 0x17, pvVar2 < param_7)
-         ) {
-        CG_VisionSetDebugDrawLeaf
-                  (param_1,(visionSetVars_t *)param_7,param_4,param_5,param_6,param_8,param_9);
+      if ((node < pvVar1) || (pvVar2 = (cvsData->archived).visionBlends + 0x17, pvVar2 < node)) {
+        CG_VisionSetDebugDrawLeaf(weight,(visionSetVars_t *)node,scrPlace,x,y,level,printMode);
         return;
       }
-      fVar9 = CG_VisionSetGetLerp((visionSetBlend_t *)param_7,param_3);
+      fVar8 = CG_VisionSetGetLerp((visionSetBlend_t *)node,time);
       pvVar7 = (visionSetBlend_t *)
-               CG_VisionSet_GetChild(param_2,((visionSetBlend_t *)param_7)->childRefs);
+               CG_VisionSet_GetChild(cvsData,((visionSetBlend_t *)node)->childRefs);
       if ((pvVar7 < pvVar1) || (pvVar2 < pvVar7)) {
         bVar4 = true;
       }
@@ -945,7 +940,7 @@ CG_VisionSetDebugDrawMinimalDepthFirstPrint
         bVar4 = false;
       }
       pvVar7 = (visionSetBlend_t *)
-               CG_VisionSet_GetChild(param_2,((visionSetBlend_t *)param_7)->childRefs + 1);
+               CG_VisionSet_GetChild(cvsData,((visionSetBlend_t *)node)->childRefs + 1);
       if ((pvVar7 < pvVar1) || (pvVar2 < pvVar7)) {
         bVar5 = true;
       }
@@ -953,28 +948,27 @@ CG_VisionSetDebugDrawMinimalDepthFirstPrint
         bVar5 = false;
       }
       bVar3 = bVar4;
-      if ((fVar9 == fVar10) || (bVar3 = bVar5, fVar9 == fVar11)) {
+      if ((fVar8 == fVar9) || (bVar3 = bVar5, fVar8 == fVar10)) {
         bVar4 = bVar3;
         if (bVar3) goto LAB_141db57a0;
       }
       else if ((bVar4) || (bVar5)) {
         bVar4 = true;
 LAB_141db57a0:
-        CG_VisionSetDebugDrawNode
-                  (param_1,(visionSetBlend_t *)param_7,param_3,param_4,param_5,param_6,param_8,
-                   param_9);
+        CG_VisionSetDebugDrawNode(weight,(visionSetBlend_t *)node,time,scrPlace,x,y,level,printMode)
+        ;
       }
-      iVar6 = param_8 + 1;
+      iVar6 = level + 1;
       if (!bVar4) {
-        iVar6 = param_8;
+        iVar6 = level;
       }
-      param_8 = iVar6;
-      pvVar8 = CG_VisionSet_GetChild(param_2,((visionSetBlend_t *)param_7)->childRefs + 1);
+      level = iVar6;
+      node_00 = CG_VisionSet_GetChild(cvsData,((visionSetBlend_t *)node)->childRefs + 1);
       CG_VisionSetDebugDrawMinimalDepthFirstPrint
-                (fVar9 * param_1,param_2,param_3,param_4,param_5,param_6,pvVar8,param_8,param_9);
-      param_7 = CG_VisionSet_GetChild(param_2,((visionSetBlend_t *)param_7)->childRefs);
-      param_1 = param_1 * (fVar11 - fVar9);
-    } while (param_1 != fVar10);
+                (fVar8 * weight,cvsData,time,scrPlace,x,y,node_00,level,printMode);
+      node = CG_VisionSet_GetChild(cvsData,((visionSetBlend_t *)node)->childRefs);
+      weight = weight * (fVar10 - fVar8);
+    } while (weight != fVar9);
   }
   return;
 }
@@ -984,30 +978,27 @@ LAB_141db57a0:
 
 void __cdecl
 CG_VisionSetDebugDrawArtistFriendlyDepthFirstPrint
-          (float param_1,ClientVisionSetData *param_2,int param_3,ScreenPlacement *param_4,
-          float *param_5,float *param_6,visionSetVarsBase_t *param_7,int param_8,
-          visionSetPrintMode_t param_9)
+          (float weight,ClientVisionSetData *cvsData,int time,ScreenPlacement *scrPlace,float *x,
+          float *y,visionSetVarsBase_t *node,int level,visionSetPrintMode_t printMode)
 
 {
-  visionSetVarsBase_t *pvVar1;
+  visionSetVarsBase_t *node_00;
+  float fVar1;
   float fVar2;
-  float fVar3;
   
-  fVar3 = 1.0;
-  while (((param_2->archived).visionBlends <= param_7 &&
-         (param_7 <= (param_2->archived).visionBlends + 0x17))) {
-    CG_VisionSetDebugDrawNode
-              (param_1,(visionSetBlend_t *)param_7,param_3,param_4,param_5,param_6,param_8,param_9);
-    fVar2 = CG_VisionSetGetLerp((visionSetBlend_t *)param_7,param_3);
-    param_8 = param_8 + 1;
-    pvVar1 = CG_VisionSet_GetChild(param_2,((visionSetBlend_t *)param_7)->childRefs + 1);
+  fVar2 = 1.0;
+  while (((cvsData->archived).visionBlends <= node &&
+         (node <= (cvsData->archived).visionBlends + 0x17))) {
+    CG_VisionSetDebugDrawNode(weight,(visionSetBlend_t *)node,time,scrPlace,x,y,level,printMode);
+    fVar1 = CG_VisionSetGetLerp((visionSetBlend_t *)node,time);
+    level = level + 1;
+    node_00 = CG_VisionSet_GetChild(cvsData,((visionSetBlend_t *)node)->childRefs + 1);
     CG_VisionSetDebugDrawArtistFriendlyDepthFirstPrint
-              (fVar2 * param_1,param_2,param_3,param_4,param_5,param_6,pvVar1,param_8,param_9);
-    param_7 = CG_VisionSet_GetChild(param_2,((visionSetBlend_t *)param_7)->childRefs);
-    param_1 = param_1 * (fVar3 - fVar2);
+              (fVar1 * weight,cvsData,time,scrPlace,x,y,node_00,level,printMode);
+    node = CG_VisionSet_GetChild(cvsData,((visionSetBlend_t *)node)->childRefs);
+    weight = weight * (fVar2 - fVar1);
   }
-  CG_VisionSetDebugDrawLeaf
-            (param_1,(visionSetVars_t *)param_7,param_4,param_5,param_6,param_8,param_9);
+  CG_VisionSetDebugDrawLeaf(weight,(visionSetVars_t *)node,scrPlace,x,y,level,printMode);
   return;
 }
 
@@ -1031,67 +1022,67 @@ CG_VisionSetDebugDrawArtistFriendlyDepthFirstPrint
 
 void __cdecl
 CG_VisionSetDebugDrawBlendTreeDepthFirstPrint
-          (ClientVisionSetData *param_1,int param_2,ScreenPlacement *param_3,float *param_4,
-          float *param_5,visionSetVarsBase_t *param_6,int param_7,visionSetPrintMode_t param_8)
+          (ClientVisionSetData *cvsData,int time,ScreenPlacement *scrPlace,float *x,float *y,
+          visionSetVarsBase_t *node,int level,visionSetPrintMode_t printMode)
 
 {
   GfxFont *pGVar1;
   int iVar2;
-  vec4_t *pvVar3;
-  char *pcVar4;
-  visionSetVarsBase_t *pvVar5;
-  visionSetVarsBase_t *pvVar6;
-  longlong lVar7;
-  float fVar8;
-  undefined1 auVar9 [16];
+  vec4_t *color;
+  char *pcVar3;
+  visionSetVarsBase_t *node_00;
+  visionSetVarsBase_t *childRef;
+  longlong lVar4;
+  float fVar5;
+  undefined1 auVar6 [16];
   
   pGVar1 = cls.smallDevFont;
-  if ((param_6 < (param_1->archived).visionBlends) ||
-     ((visionSetVarsBase_t *)((param_1->archived).visionBlends + 0x17) < param_6)) {
-    if (param_8 != VISIONSET_PRINT_BLEND) {
+  if ((node < (cvsData->archived).visionBlends) ||
+     ((visionSetVarsBase_t *)((cvsData->archived).visionBlends + 0x17) < node)) {
+    if (printMode != VISIONSET_PRINT_BLEND) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x1c0,
                          ASSERT_TYPE_ASSERT,"","Unsupported printMode, %d");
     }
-    pcVar4 = va("%s");
-    iVar2 = CG_DrawDevString(param_3,(float)(param_7 * 6) + *param_4,*param_5,0.6,0.6,pcVar4,
-                             &colorCyan,5,pGVar1);
-    *param_5 = (float)iVar2 + *param_5;
+    pcVar3 = va("%s");
+    iVar2 = CG_DrawDevString(scrPlace,(float)(level * 6) + *x,*y,0.6,0.6,pcVar3,&colorCyan,5,pGVar1)
+    ;
+    *y = (float)iVar2 + *y;
   }
   else {
-    fVar8 = CG_VisionSetGetLerp((visionSetBlend_t *)param_6,param_2);
+    fVar5 = CG_VisionSetGetLerp((visionSetBlend_t *)node,time);
     pGVar1 = cls.smallDevFont;
-    if (fVar8 == 0.0) {
-      pvVar3 = &colorLtBlue;
+    if (fVar5 == 0.0) {
+      color = &colorLtBlue;
     }
     else {
-      pvVar3 = &colorGreen;
-      if (fVar8 != 1.0) {
-        pvVar3 = &colorOrange;
+      color = &colorGreen;
+      if (fVar5 != 1.0) {
+        color = &colorOrange;
       }
     }
-    if (param_8 != VISIONSET_PRINT_BLEND) {
+    if (printMode != VISIONSET_PRINT_BLEND) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x1b3,
                          ASSERT_TYPE_ASSERT,"","Unsupported printMode, %d");
     }
-    auVar9._4_8_ = SUB128(ZEXT812(0),4);
-    auVar9._0_4_ = fVar8 * 100.0 + 0.5;
-    auVar9._12_4_ = 0;
-    vroundss_avx(ZEXT816(0),auVar9,1);
-    pcVar4 = va("%s (%d%%)");
-    iVar2 = CG_DrawDevString(param_3,(float)(param_7 * 6) + *param_4,*param_5,0.6,0.6,pcVar4,pvVar3,
-                             5,pGVar1);
-    *param_5 = (float)iVar2 + *param_5;
-    pvVar6 = param_6 + 1;
-    lVar7 = 2;
+    auVar6._4_8_ = SUB128(ZEXT812(0),4);
+    auVar6._0_4_ = fVar5 * 100.0 + 0.5;
+    auVar6._12_4_ = 0;
+    vroundss_avx(ZEXT816(0),auVar6,1);
+    pcVar3 = va("%s (%d%%)");
+    iVar2 = CG_DrawDevString(scrPlace,(float)(level * 6) + *x,*y,0.6,0.6,pcVar3,color,5,pGVar1);
+    *y = (float)iVar2 + *y;
+    childRef = node + 1;
+    lVar4 = 2;
     do {
-      pvVar5 = CG_VisionSet_GetChild(param_1,(ChildRef *)pvVar6);
+      node_00 = CG_VisionSet_GetChild(cvsData,(ChildRef *)childRef);
       CG_VisionSetDebugDrawBlendTreeDepthFirstPrint
-                (param_1,param_2,param_3,param_4,param_5,pvVar5,param_7 + 1,VISIONSET_PRINT_BLEND);
-      pvVar6 = (visionSetVarsBase_t *)((longlong)&pvVar6->r_primaryLightTweakDiffuseStrength + 2);
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+                (cvsData,time,scrPlace,x,y,node_00,level + 1,VISIONSET_PRINT_BLEND);
+      childRef = (visionSetVarsBase_t *)
+                 ((longlong)&childRef->r_primaryLightTweakDiffuseStrength + 2);
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
   return;
 }
@@ -1139,20 +1130,20 @@ CG_VisionSetDebugDrawBlendTreeDepthFirstPrint
 
 void __cdecl
 CG_VisionSetDebugDrawRootContents
-          (ClientVisionSetData *param_1,ScreenPlacement *param_2,float *param_3,float *param_4)
+          (ClientVisionSetData *cvsData,ScreenPlacement *scrPlace,float *x,float *y)
 
 {
   char cVar1;
   ushort uVar2;
   VisionFieldType VVar3;
-  GfxFont *pGVar4;
-  int iVar5;
-  char *pcVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  undefined1 auVar9 [64];
-  float fVar10;
-  float fVar11;
+  GfxFont *font;
+  int iVar4;
+  char *s;
+  uint uVar5;
+  ulonglong uVar6;
+  undefined1 auVar7 [64];
+  float fVar8;
+  float fVar9;
   undefined1 auStackY_548 [32];
   uint local_4f8;
   ushort *local_4f0;
@@ -1166,39 +1157,38 @@ CG_VisionSetDebugDrawRootContents
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(s_CG_VisionSet.m_wasReset)","%s");
   }
-  if (*(uint *)&(param_1->archived).visionBlends[0].field_0x124 != s_CG_VisionSet.m_resetCounter) {
+  if (*(uint *)&(cvsData->archived).visionBlends[0].field_0x124 != s_CG_VisionSet.m_resetCounter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x22c,
                        ASSERT_TYPE_ASSERT,
                        "(root->assetTableResetCounter == s_CG_VisionSet.m_resetCounter)","%s");
   }
-  fVar10 = *param_4;
-  fVar11 = 200.0;
-  auVar9 = ZEXT464(0x3ef5c290);
+  fVar8 = *y;
+  fVar9 = 200.0;
+  auVar7 = ZEXT464(0x3ef5c290);
   local_4f8 = 0;
   local_4f0 = &visionDefFields[0].offset;
   do {
     if ((0 < (int)local_4f8) && (local_4f8 == (local_4f8 / 0x3e) * 0x3e)) {
-      *param_3 = fVar11 + *param_3;
-      *param_4 = fVar10;
+      *x = fVar9 + *x;
+      *y = fVar8;
     }
     Dvar_DevGetUnobfuscatedName(((visField_t *)(local_4f0 + -4))->name);
-    pGVar4 = cls.smallDevFont;
+    font = cls.smallDevFont;
     VVar3 = *(VisionFieldType *)(local_4f0 + 2);
     if (VVar3 == FTYPE_BOOL) {
-      pcVar6 = va("%s = %s\n");
+      s = va("%s = %s\n");
 LAB_141db5cb5:
-      iVar5 = CG_DrawDevString(param_2,*param_3,*param_4,auVar9._0_4_,auVar9._0_4_,pcVar6,&colorCyan
-                               ,5,pGVar4);
-      *param_4 = (float)iVar5 + *param_4;
+      iVar4 = CG_DrawDevString(scrPlace,*x,*y,auVar7._0_4_,auVar7._0_4_,s,&colorCyan,5,font);
+      *y = (float)iVar4 + *y;
     }
     else {
       if (VVar3 == FTYPE_FLOAT) {
-        pcVar6 = va("%s = %.5f\n");
+        s = va("%s = %.5f\n");
         goto LAB_141db5cb5;
       }
       if (VVar3 == FTYPE_VEC3) {
-        pcVar6 = va("%s = %.2f %.2f %.2f\n");
+        s = va("%s = %.2f %.2f %.2f\n");
         goto LAB_141db5cb5;
       }
       if (2 < VVar3 - FTYPE_IMAGESET) {
@@ -1208,26 +1198,26 @@ LAB_141db5cb5:
       }
       Com_sprintf(local_4d8,0x40,"%s = ");
       uVar2 = *local_4f0;
-      uVar8 = 0;
+      uVar6 = 0;
       do {
-        cVar1 = (&(param_1->archived).visionBlends[0].field_0x1)[uVar8 * 2 + (ulonglong)uVar2];
+        cVar1 = (&(cvsData->archived).visionBlends[0].field_0x1)[uVar6 * 2 + (ulonglong)uVar2];
         if (cVar1 == '\0') break;
         CG_VisionSetGetAssetName
                   (s_CG_VisionSet.m_assetArray +
-                   (byte)(&(param_1->archived).visionBlends[0].field_0x0)
-                         [uVar8 * 2 + (ulonglong)uVar2]);
+                   (byte)(&(cvsData->archived).visionBlends[0].field_0x0)
+                         [uVar6 * 2 + (ulonglong)uVar2]);
         if (cVar1 == -1) {
           Com_sprintf(local_498,0x400,"%s%s\n");
         }
         else {
           Com_sprintf(local_498,0x400,"%s%4.1f%% %s\n");
         }
-        iVar5 = CG_DrawDevString(param_2,*param_3,*param_4,auVar9._0_4_,auVar9._0_4_,local_498,
-                                 &colorCyan,5,cls.smallDevFont);
-        uVar7 = (int)uVar8 + 1;
-        uVar8 = (ulonglong)uVar7;
-        *param_4 = (float)iVar5 + *param_4;
-      } while (uVar7 != 9);
+        iVar4 = CG_DrawDevString(scrPlace,*x,*y,auVar7._0_4_,auVar7._0_4_,local_498,&colorCyan,5,
+                                 cls.smallDevFont);
+        uVar5 = (int)uVar6 + 1;
+        uVar6 = (ulonglong)uVar5;
+        *y = (float)iVar4 + *y;
+      } while (uVar5 != 9);
     }
     local_4f8 = local_4f8 + 1;
     local_4f0 = local_4f0 + 0x14;
@@ -1266,52 +1256,52 @@ LAB_141db5cb5:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_VisionSetDebugBlendTree(LocalClientNum_t param_1,char *param_2,uint param_3)
+bool __cdecl CG_VisionSetDebugBlendTree(LocalClientNum_t localClientNum,char *buffer,uint length)
 
 {
   int iVar1;
   int iVar2;
   cg_t *pcVar3;
-  char *pcVar4;
-  uint uVar5;
+  char *dest;
+  uint uVar4;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (((int)param_1 < cg_t::ms_allocatedCount) &&
-     (pcVar3 = CG_GetLocalClientGlobals(param_1),
+  if (((int)localClientNum < cg_t::ms_allocatedCount) &&
+     (pcVar3 = CG_GetLocalClientGlobals(localClientNum),
      (pcVar3->cvsData).archived.visionInitialized != false)) {
-    iVar1 = Com_sprintf(param_2,(ulonglong)param_3,"%d,");
-    iVar2 = Com_sprintf(param_2 + iVar1,(ulonglong)(param_3 - iVar1),"%d,");
-    uVar5 = (param_3 - iVar1) - iVar2;
-    pcVar4 = param_2 + iVar1 + iVar2;
+    iVar1 = Com_sprintf(buffer,(ulonglong)length,"%d,");
+    iVar2 = Com_sprintf(buffer + iVar1,(ulonglong)(length - iVar1),"%d,");
+    uVar4 = (length - iVar1) - iVar2;
+    dest = buffer + iVar1 + iVar2;
     iVar1 = 0;
     do {
-      iVar2 = Com_sprintf(pcVar4,(ulonglong)uVar5,"%s,");
+      iVar2 = Com_sprintf(dest,(ulonglong)uVar4,"%s,");
       if (iVar2 < 0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442d56d8);
         return false;
       }
-      uVar5 = uVar5 - iVar2;
-      pcVar4 = pcVar4 + iVar2;
+      uVar4 = uVar4 - iVar2;
+      dest = dest + iVar2;
       iVar1 = iVar1 + 1;
     } while (iVar1 < 0x19);
     iVar1 = 0;
     do {
       CG_VisionSetGetLerp((pcVar3->cvsData).archived.visionBlends + iVar1,
                           pcVar3->time - (pcVar3->cvsData).transitory.playbackDelta);
-      iVar2 = Com_sprintf(pcVar4,(ulonglong)uVar5,"%s,%f,%d,%d,%d,%d,");
+      iVar2 = Com_sprintf(dest,(ulonglong)uVar4,"%s,%f,%d,%d,%d,%d,");
       if (iVar2 < 0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442d56d8);
         return false;
       }
-      uVar5 = uVar5 - iVar2;
+      uVar4 = uVar4 - iVar2;
       iVar1 = iVar1 + 1;
-      pcVar4 = pcVar4 + iVar2;
+      dest = dest + iVar2;
     } while (iVar1 < 0x18);
     return true;
   }
@@ -1358,7 +1348,7 @@ bool __cdecl CG_VisionSetDebugBlendTree(LocalClientNum_t param_1,char *param_2,u
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl CG_VisionSetDebugResult(LocalClientNum_t param_1,char *param_2,uint param_3)
+bool __cdecl CG_VisionSetDebugResult(LocalClientNum_t localClientNum,char *buffer,uint length)
 
 {
   byte bVar1;
@@ -1369,49 +1359,49 @@ bool __cdecl CG_VisionSetDebugResult(LocalClientNum_t param_1,char *param_2,uint
   cg_t *pcVar6;
   uint uVar7;
   ulonglong uVar8;
-  ulong64 uVar9;
-  char *pcVar10;
-  visField_t *pvVar11;
+  ulong64 size;
+  char *fmt;
+  visField_t *pvVar9;
   
-  uVar8 = (ulonglong)param_3;
-  if (LOCAL_CLIENT_1 < param_1) {
+  uVar8 = (ulonglong)length;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((cg_t::ms_allocatedCount <= (int)param_1) ||
-     (pcVar6 = CG_GetLocalClientGlobals(param_1),
+  if ((cg_t::ms_allocatedCount <= (int)localClientNum) ||
+     (pcVar6 = CG_GetLocalClientGlobals(localClientNum),
      (pcVar6->cvsData).archived.visionInitialized == false)) {
     return false;
   }
-  pvVar11 = visionDefFields;
+  pvVar9 = visionDefFields;
   do {
-    uVar2 = pvVar11->offset;
-    VVar3 = pvVar11->fieldType;
+    uVar2 = pvVar9->offset;
+    VVar3 = pvVar9->fieldType;
     iVar5 = (int)uVar8;
     if (VVar3 == FTYPE_BOOL) {
-      pcVar10 = "%s \"%d\"\n";
+      fmt = "%s \"%d\"\n";
 LAB_141db6c7f:
-      iVar4 = Com_sprintf(param_2,uVar8,pcVar10);
+      iVar4 = Com_sprintf(buffer,uVar8,fmt);
 LAB_141db6c8c:
-      param_2 = param_2 + iVar4;
+      buffer = buffer + iVar4;
       uVar8 = (ulonglong)(uint)(iVar5 - iVar4);
     }
     else {
       if (VVar3 == FTYPE_FLOAT) {
-        pcVar10 = "%s \"%g\"\n";
+        fmt = "%s \"%g\"\n";
         goto LAB_141db6c7f;
       }
       if (VVar3 == FTYPE_VEC3) {
-        iVar4 = Com_sprintf(param_2,uVar8,"%s \"%g %g %g\"\n");
+        iVar4 = Com_sprintf(buffer,uVar8,"%s \"%g %g %g\"\n");
         goto LAB_141db6c8c;
       }
       if (VVar3 - FTYPE_IMAGESET < 3) {
-        iVar4 = Com_sprintf(param_2,uVar8,"%s");
-        uVar9 = (ulong64)(uint)(iVar5 - iVar4);
-        param_2 = param_2 + iVar4;
+        iVar4 = Com_sprintf(buffer,uVar8,"%s");
+        size = (ulong64)(uint)(iVar5 - iVar4);
+        buffer = buffer + iVar4;
         uVar8 = 0;
         do {
           if ((&(pcVar6->cvsData).archived.visionBlends[0].field_0x1)[uVar8 * 2 + (ulonglong)uVar2]
@@ -1421,19 +1411,19 @@ LAB_141db6c8c:
           if (bVar1 != 0) {
             CG_VisionSetGetAssetName(s_CG_VisionSet.m_assetArray + bVar1);
           }
-          iVar5 = Com_sprintf(param_2,uVar9," \"%s\"");
-          uVar9 = (ulong64)(uint)((int)uVar9 - iVar5);
-          param_2 = param_2 + iVar5;
+          iVar5 = Com_sprintf(buffer,size," \"%s\"");
+          size = (ulong64)(uint)((int)size - iVar5);
+          buffer = buffer + iVar5;
           uVar7 = (int)uVar8 + 1;
           uVar8 = (ulonglong)uVar7;
         } while (uVar7 != 9);
-        iVar5 = (int)uVar9;
-        iVar4 = Com_sprintf(param_2,uVar9,"\n");
+        iVar5 = (int)size;
+        iVar4 = Com_sprintf(buffer,size,"\n");
         goto LAB_141db6c8c;
       }
     }
-    pvVar11 = pvVar11 + 1;
-    if (0x147fa7aaf < (longlong)pvVar11) {
+    pvVar9 = pvVar9 + 1;
+    if (0x147fa7aaf < (longlong)pvVar9) {
       return true;
     }
   } while( true );
@@ -1492,8 +1482,8 @@ LAB_141db6c8c:
 
 void __cdecl
 CG_VisionSetDebugHdrValues
-          (ClientVisionSetData *param_1,ScreenPlacement *param_2,float *param_3,float *param_4,
-          GfxWorld *param_5)
+          (ClientVisionSetData *cvsData,ScreenPlacement *scrPlace,float *x,float *y,
+          GfxWorld *gfxWorld)
 
 {
   byte bVar1;
@@ -1509,24 +1499,24 @@ CG_VisionSetDebugHdrValues
   float fVar11;
   undefined4 _X;
   undefined4 _X_00;
+  float xScale;
   float fVar12;
-  float fVar13;
   undefined1 auStackY_538 [32];
-  vec4_t *pvVar14;
+  vec4_t *color;
   vec3_t local_4e8;
   char local_4d8 [64];
   char local_498 [1024];
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_538;
-  if (param_5 == (GfxWorld *)0x0) {
+  if (gfxWorld == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x31e,
                        ASSERT_TYPE_ASSERT,"(gfxWorld)","%s");
   }
   bVar1 = frontEndDataOut->viewInfo[frontEndDataOut->viewInfoIndex].stageInfo.activeStage.
           sunPrimaryLightIndex;
-  pGVar3 = param_5->primaryLights;
+  pGVar3 = gfxWorld->primaryLights;
   bVar5 = R_LightTweak_Enabled();
   if (bVar5) {
     R_LightTweak_GetSunColorGammaSrgb(&local_4e8);
@@ -1566,97 +1556,93 @@ CG_VisionSetDebugHdrValues
       local_4e8.v[2] = (float)_X * fVar11;
     }
   }
-  fVar12 = 0.6;
-  iVar6 = CG_DrawDevString(param_2,*param_3,*param_4,0.6,0.6,"Sunlight:",&colorWhite,5,
-                           cls.smallDevFont);
-  *param_4 = (float)iVar6 + *param_4;
+  xScale = 0.6;
+  iVar6 = CG_DrawDevString(scrPlace,*x,*y,0.6,0.6,"Sunlight:",&colorWhite,5,cls.smallDevFont);
+  *y = (float)iVar6 + *y;
   Com_sprintf(local_498,0x400,"color%s: %g %g %g");
-  fVar13 = 6.0;
-  iVar6 = CG_DrawDevString(param_2,*param_3 + 6.0,*param_4,fVar12,fVar12,local_498,&colorWhite,5,
+  fVar12 = 6.0;
+  iVar6 = CG_DrawDevString(scrPlace,*x + 6.0,*y,xScale,xScale,local_498,&colorWhite,5,
                            cls.smallDevFont);
-  *param_4 = (float)iVar6 + *param_4;
+  *y = (float)iVar6 + *y;
   Com_sprintf(local_498,0x400,"intensity%s: %g ");
-  iVar6 = CG_DrawDevString(param_2,fVar13 + *param_3,*param_4,fVar12,fVar12,local_498,&colorWhite,5,
+  iVar6 = CG_DrawDevString(scrPlace,fVar12 + *x,*y,xScale,xScale,local_498,&colorWhite,5,
                            cls.smallDevFont);
-  fVar11 = *param_4;
-  *param_4 = (float)iVar6 + fVar11;
-  bVar5 = *(float *)&(param_1->archived).visionBlends[0].field_0x1d8 <= 0.5;
-  fVar10 = *(float *)&(param_1->archived).visionBlends[0].field_0x1dc;
-  iVar6 = CG_DrawDevString(param_2,*param_3,(float)iVar6 + fVar11,fVar12,fVar12,"Exposure:",
-                           &colorWhite,5,cls.smallDevFont);
-  fVar11 = (float)iVar6 + *param_4;
-  *param_4 = fVar11;
+  fVar11 = *y;
+  *y = (float)iVar6 + fVar11;
+  bVar5 = *(float *)&(cvsData->archived).visionBlends[0].field_0x1d8 <= 0.5;
+  fVar10 = *(float *)&(cvsData->archived).visionBlends[0].field_0x1dc;
+  iVar6 = CG_DrawDevString(scrPlace,*x,(float)iVar6 + fVar11,xScale,xScale,"Exposure:",&colorWhite,5
+                           ,cls.smallDevFont);
+  fVar11 = (float)iVar6 + *y;
+  *y = fVar11;
   if (bVar5) {
-    iVar6 = CG_DrawDevString(param_2,fVar13 + *param_3,fVar11,fVar12,fVar12,"Disabled",&colorRed,5,
+    iVar6 = CG_DrawDevString(scrPlace,fVar12 + *x,fVar11,xScale,xScale,"Disabled",&colorRed,5,
                              cls.smallDevFont);
   }
   else {
-    iVar6 = CG_DrawDevString(param_2,fVar13 + *param_3,fVar11,fVar12,fVar12,"Enabled",&colorGreen,5,
+    iVar6 = CG_DrawDevString(scrPlace,fVar12 + *x,fVar11,xScale,xScale,"Enabled",&colorGreen,5,
                              cls.smallDevFont);
-    *param_4 = (float)iVar6 + *param_4;
+    *y = (float)iVar6 + *y;
     pGVar4 = cls.smallDevFont;
     pcVar7 = va("Min exposure: %f");
     fVar11 = 12.0;
-    iVar6 = CG_DrawDevString(param_2,*param_3 + 12.0,*param_4,fVar12,fVar12,pcVar7,&colorWhite,5,
-                             pGVar4);
-    *param_4 = (float)iVar6 + *param_4;
+    iVar6 = CG_DrawDevString(scrPlace,*x + 12.0,*y,xScale,xScale,pcVar7,&colorWhite,5,pGVar4);
+    *y = (float)iVar6 + *y;
     pGVar4 = cls.smallDevFont;
     pcVar7 = va("Exposure Adjust: %f");
-    iVar6 = CG_DrawDevString(param_2,fVar11 + *param_3,*param_4,fVar12,fVar12,pcVar7,&colorWhite,5,
-                             pGVar4);
-    *param_4 = (float)iVar6 + *param_4;
+    iVar6 = CG_DrawDevString(scrPlace,fVar11 + *x,*y,xScale,xScale,pcVar7,&colorWhite,5,pGVar4);
+    *y = (float)iVar6 + *y;
     pGVar4 = cls.smallDevFont;
     pcVar7 = va("Exposure Adapt Speed: %f");
-    iVar6 = CG_DrawDevString(param_2,fVar11 + *param_3,*param_4,fVar12,fVar12,pcVar7,&colorWhite,5,
-                             pGVar4);
+    iVar6 = CG_DrawDevString(scrPlace,fVar11 + *x,*y,xScale,xScale,pcVar7,&colorWhite,5,pGVar4);
   }
-  fVar11 = *param_4;
-  *param_4 = (float)iVar6 + fVar11;
-  iVar6 = CG_DrawDevString(param_2,*param_3,(float)iVar6 + fVar11,fVar12,fVar12,"Exposure Adjust:",
+  fVar11 = *y;
+  *y = (float)iVar6 + fVar11;
+  iVar6 = CG_DrawDevString(scrPlace,*x,(float)iVar6 + fVar11,xScale,xScale,"Exposure Adjust:",
                            &colorWhite,5,cls.smallDevFont);
-  fVar11 = *param_4;
-  *param_4 = (float)iVar6 + fVar11;
+  fVar11 = *y;
+  *y = (float)iVar6 + fVar11;
   if (fVar10 <= 0.5) {
     pcVar7 = "Disabled";
   }
   else {
     if (!bVar5) {
-      pvVar14 = &colorGreen;
+      color = &colorGreen;
       pcVar7 = "Enabled";
       goto LAB_141db66c6;
     }
     pcVar7 = "Enabled, but autoExposure is disabled rendering this non-functional";
   }
-  pvVar14 = &colorRed;
+  color = &colorRed;
 LAB_141db66c6:
-  iVar6 = CG_DrawDevString(param_2,fVar13 + *param_3,(float)iVar6 + fVar11,fVar12,fVar12,pcVar7,
-                           pvVar14,5,cls.smallDevFont);
-  fVar11 = *param_4;
-  *param_4 = (float)iVar6 + fVar11;
-  iVar6 = CG_DrawDevString(param_2,*param_3,(float)iVar6 + fVar11,fVar12,fVar12,"CLUTs:",&colorWhite
-                           ,5,cls.smallDevFont);
-  *param_4 = (float)iVar6 + *param_4;
+  iVar6 = CG_DrawDevString(scrPlace,fVar12 + *x,(float)iVar6 + fVar11,xScale,xScale,pcVar7,color,5,
+                           cls.smallDevFont);
+  fVar11 = *y;
+  *y = (float)iVar6 + fVar11;
+  iVar6 = CG_DrawDevString(scrPlace,*x,(float)iVar6 + fVar11,xScale,xScale,"CLUTs:",&colorWhite,5,
+                           cls.smallDevFont);
+  *y = (float)iVar6 + *y;
   Com_sprintf(local_4d8,0x40,"clut0: ");
   uVar9 = 0;
   do {
-    cVar2 = (&(param_1->archived).visionBlends[0].field_0xf5)[uVar9 * 2];
+    cVar2 = (&(cvsData->archived).visionBlends[0].field_0xf5)[uVar9 * 2];
     if (cVar2 == '\0') {
       return;
     }
     CG_VisionSetGetAssetName
               (s_CG_VisionSet.m_assetArray +
-               (byte)(&(param_1->archived).visionBlends[0].field_0xf4)[uVar9 * 2]);
+               (byte)(&(cvsData->archived).visionBlends[0].field_0xf4)[uVar9 * 2]);
     if (cVar2 == -1) {
       Com_sprintf(local_498,0x400,"%*s%s\n");
     }
     else {
       Com_sprintf(local_498,0x400,"%*s%3d%% %s\n");
     }
-    iVar6 = CG_DrawDevString(param_2,fVar13 + *param_3,*param_4,fVar12,fVar12,local_498,&colorWhite,
-                             5,cls.smallDevFont);
+    iVar6 = CG_DrawDevString(scrPlace,fVar12 + *x,*y,xScale,xScale,local_498,&colorWhite,5,
+                             cls.smallDevFont);
     uVar8 = (int)uVar9 + 1;
     uVar9 = (ulonglong)uVar8;
-    *param_4 = (float)iVar6 + *param_4;
+    *y = (float)iVar6 + *y;
   } while (uVar8 != 9);
   return;
 }
@@ -1692,68 +1678,68 @@ LAB_141db66c6:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-void __cdecl CG_VisionSetDebugDraw(LocalClientNum_t param_1,visionSetPrintMode_t param_2)
+void __cdecl CG_VisionSetDebugDraw(LocalClientNum_t localClientNum,visionSetPrintMode_t printMode)
 
 {
-  ClientVisionSetData *pCVar1;
-  cg_t *pcVar2;
-  ScreenPlacement *pSVar3;
-  int iVar4;
+  ClientVisionSetData *cvsData;
+  cg_t *pcVar1;
+  ScreenPlacement *scrPlace;
+  int iVar2;
   float local_res10 [2];
   float local_res18 [4];
-  char *pcVar5;
+  char *fmt;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pCVar1 = &pcVar2->cvsData;
-  iVar4 = pcVar2->time - (pcVar2->predictedPlayerState).deltaTime;
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  cvsData = &pcVar1->cvsData;
+  iVar2 = pcVar1->time - (pcVar1->predictedPlayerState).deltaTime;
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar3 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        pcVar5 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
-        iVar4 = 0x7f;
+        fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        iVar2 = 0x7f;
       }
       else {
-        pcVar5 = "Unsupported activeScreenPlacementMode";
-        iVar4 = 0x82;
+        fmt = "Unsupported activeScreenPlacementMode";
+        iVar2 = 0x82;
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar4,
-                         ASSERT_TYPE_ASSERT,"",pcVar5);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar2,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
-    pSVar3 = scrPlaceViewDisplay + (int)param_1;
+    scrPlace = scrPlaceViewDisplay + (int)localClientNum;
   }
   local_res18[0] = 0.0;
   local_res10[0] = 0.0;
-  if (param_2 == VISIONSET_PRINT_MINIMAL) {
+  if (printMode == VISIONSET_PRINT_MINIMAL) {
     CG_VisionSetDebugDrawMinimalDepthFirstPrint
-              (1.0,pCVar1,iVar4,pSVar3,local_res18,local_res10,
-               (visionSetVarsBase_t *)(pcVar2->cvsData).archived.visionBlends,0,
+              (1.0,cvsData,iVar2,scrPlace,local_res18,local_res10,
+               (visionSetVarsBase_t *)(pcVar1->cvsData).archived.visionBlends,0,
                VISIONSET_PRINT_MINIMAL);
     return;
   }
-  if (param_2 == VISIONSET_PRINT_ARTIST_FRIENDLY) {
+  if (printMode == VISIONSET_PRINT_ARTIST_FRIENDLY) {
     CG_VisionSetDebugDrawArtistFriendlyDepthFirstPrint
-              (1.0,pCVar1,iVar4,pSVar3,local_res18,local_res10,
-               (visionSetVarsBase_t *)(pcVar2->cvsData).archived.visionBlends,0,
+              (1.0,cvsData,iVar2,scrPlace,local_res18,local_res10,
+               (visionSetVarsBase_t *)(pcVar1->cvsData).archived.visionBlends,0,
                VISIONSET_PRINT_ARTIST_FRIENDLY);
     return;
   }
-  if (param_2 == VISIONSET_PRINT_BLEND) {
+  if (printMode == VISIONSET_PRINT_BLEND) {
     CG_VisionSetDebugDrawBlendTreeDepthFirstPrint
-              (pCVar1,iVar4,pSVar3,local_res18,local_res10,
-               (visionSetVarsBase_t *)(pcVar2->cvsData).archived.visionBlends,0,
+              (cvsData,iVar2,scrPlace,local_res18,local_res10,
+               (visionSetVarsBase_t *)(pcVar1->cvsData).archived.visionBlends,0,
                VISIONSET_PRINT_BLEND);
     return;
   }
-  if (param_2 == VISIONSET_PRINT_ROOT_CONTENTS) {
-    CG_VisionSetDebugDrawRootContents(pCVar1,pSVar3,local_res18,local_res10);
+  if (printMode == VISIONSET_PRINT_ROOT_CONTENTS) {
+    CG_VisionSetDebugDrawRootContents(cvsData,scrPlace,local_res18,local_res10);
     return;
   }
-  if (param_2 == VISIONSET_CURRENT_HDR_VALUES) {
-    CG_VisionSetDebugHdrValues(pCVar1,pSVar3,local_res18,local_res10,rgp.world);
+  if (printMode == VISIONSET_CURRENT_HDR_VALUES) {
+    CG_VisionSetDebugHdrValues(cvsData,scrPlace,local_res18,local_res10,rgp.world);
   }
   return;
 }
@@ -1765,48 +1751,47 @@ void __cdecl CG_VisionSetDebugDraw(LocalClientNum_t param_1,visionSetPrintMode_t
 
 void __cdecl
 CG_VisionSetRegisterBlendStart
-          (ClientVisionSetData *param_1,visionSetCodeBlendType_t param_2,int param_3,int param_4,
-          int param_5,visionSetLerpStyle_t param_6)
+          (ClientVisionSetData *cvsData,visionSetCodeBlendType_t blend,int time,int duration,
+          int forward,visionSetLerpStyle_t style)
 
 {
   int iVar1;
   
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x3d6,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  if (VISIONSET_BLENDTYPE_LAST < param_2) {
+  if (VISIONSET_BLENDTYPE_LAST < blend) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x3d7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( blend ) < (unsigned)( VISIONSET_BLENDTYPE_COUNT )",
                        "blend doesn\'t index VISIONSET_BLENDTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  iVar1 = CG_VisionSetIsBlending(param_1,param_2,param_3);
-  if (((iVar1 != 0) && (param_2 != VISIONSET_BLENDTYPE_SCRIPT_BLEND)) &&
-     (param_2 != VISIONSET_BLENDTYPE_NVG_BLIND)) {
+  iVar1 = CG_VisionSetIsBlending(cvsData,blend,time);
+  if (((iVar1 != 0) && (blend != VISIONSET_BLENDTYPE_SCRIPT_BLEND)) &&
+     (blend != VISIONSET_BLENDTYPE_NVG_BLIND)) {
     Com_PrintWarning(1,
                      "Blend node %d is in the middle of a blend. This will stop the current blend and start a new blend."
                     );
   }
-  if (param_4 == 0) {
-    (param_1->archived).visionBlends[param_2].lerpInfo.type =
-         (param_5 != 0) + VISIONSETBLENDTYPE_OFF;
+  if (duration == 0) {
+    (cvsData->archived).visionBlends[blend].lerpInfo.type = (forward != 0) + VISIONSETBLENDTYPE_OFF;
   }
   else {
-    if ((param_1->transitory).playbackDelta < 0) {
+    if ((cvsData->transitory).playbackDelta < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x3e2,
                          ASSERT_TYPE_ASSERT,"(cvsData->transitory.playbackDelta >= 0)","%s");
     }
-    (param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8.timeData.startTime =
-         param_3 - (param_1->transitory).playbackDelta;
-    (param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8.timeData.duration = param_4;
-    (param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8.timeData.forward = param_5;
-    (param_1->archived).visionBlends[param_2].lerpInfo.type = VISIONSETBLENDTYPE_TIME;
+    (cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8.timeData.startTime =
+         time - (cvsData->transitory).playbackDelta;
+    (cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8.timeData.duration = duration;
+    (cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8.timeData.forward = forward;
+    (cvsData->archived).visionBlends[blend].lerpInfo.type = VISIONSETBLENDTYPE_TIME;
   }
-  (param_1->archived).visionBlends[param_2].lerpInfo.style = param_6;
+  (cvsData->archived).visionBlends[blend].lerpInfo.style = style;
   return;
 }
 
@@ -1817,46 +1802,46 @@ CG_VisionSetRegisterBlendStart
 
 void __cdecl
 CG_VisionSetReverseBlend
-          (ClientVisionSetData *param_1,visionSetCodeBlendType_t param_2,int param_3,int param_4)
+          (ClientVisionSetData *cvsData,visionSetCodeBlendType_t blend,int time,int duration)
 
 {
   int iVar1;
   undefined1 auVar2 [16];
   
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x3fa,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  if (VISIONSET_BLENDTYPE_LAST < param_2) {
+  if (VISIONSET_BLENDTYPE_LAST < blend) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x3fb,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( blend ) < (unsigned)( VISIONSET_BLENDTYPE_COUNT )",
                        "blend doesn\'t index VISIONSET_BLENDTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if ((param_1->archived).visionBlends[param_2].lerpInfo.type != VISIONSETBLENDTYPE_TIME) {
+  if ((cvsData->archived).visionBlends[blend].lerpInfo.type != VISIONSETBLENDTYPE_TIME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x3fe,
                        ASSERT_TYPE_ASSERT,"(blendNode->lerpInfo.type == VISIONSETBLENDTYPE_TIME)",
                        "%s");
   }
-  if ((param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8.timeData.duration == 0) {
+  if ((cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8.timeData.duration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x400,
                        ASSERT_TYPE_ASSERT,"(blendNode->lerpInfo.timeData.duration)","%s");
   }
-  iVar1 = (param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8.timeData.duration;
-  *(uint *)((longlong)&(param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8 + 8) =
-       (uint)((param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8.timeData.forward == 0);
+  iVar1 = (cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8.timeData.duration;
+  *(uint *)((longlong)&(cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8 + 8) =
+       (uint)((cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8.timeData.forward == 0);
   auVar2 = vroundss_avx(ZEXT816(0),
-                        ZEXT416((uint)(((float)param_3 -
-                                       (1.0 - (float)(param_3 -
-                                                     (param_1->archived).visionBlends[param_2].
-                                                     lerpInfo.field2_0x8.timeData.startTime) /
-                                              (float)iVar1) * (float)param_4) + 0.5)),1);
-  (param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8.timeData.startTime =
-       (int)auVar2._0_4_;
+                        ZEXT416((uint)(((float)time -
+                                       (1.0 - (float)(time - (cvsData->archived).visionBlends[blend]
+                                                             .lerpInfo.field2_0x8.timeData.startTime
+                                                     ) / (float)iVar1) * (float)duration) + 0.5)),1)
+  ;
+  (cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8.timeData.startTime = (int)auVar2._0_4_
+  ;
   return;
 }
 
@@ -1865,22 +1850,22 @@ CG_VisionSetReverseBlend
 
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetSetBlendOn(ClientVisionSetData *param_1,visionSetCodeBlendType_t param_2)
+void __cdecl CG_VisionSetSetBlendOn(ClientVisionSetData *cvsData,visionSetCodeBlendType_t blend)
 
 {
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x40b,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  if (VISIONSET_BLENDTYPE_LAST < param_2) {
+  if (VISIONSET_BLENDTYPE_LAST < blend) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x40c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( blend ) < (unsigned)( VISIONSET_BLENDTYPE_COUNT )",
                        "blend doesn\'t index VISIONSET_BLENDTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  (param_1->archived).visionBlends[param_2].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+  (cvsData->archived).visionBlends[blend].lerpInfo.type = VISIONSETBLENDTYPE_ON;
   return;
 }
 
@@ -1889,22 +1874,22 @@ void __cdecl CG_VisionSetSetBlendOn(ClientVisionSetData *param_1,visionSetCodeBl
 
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetSetBlendOff(ClientVisionSetData *param_1,visionSetCodeBlendType_t param_2)
+void __cdecl CG_VisionSetSetBlendOff(ClientVisionSetData *cvsData,visionSetCodeBlendType_t blend)
 
 {
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x413,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  if (VISIONSET_BLENDTYPE_LAST < param_2) {
+  if (VISIONSET_BLENDTYPE_LAST < blend) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x414,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( blend ) < (unsigned)( VISIONSET_BLENDTYPE_COUNT )",
                        "blend doesn\'t index VISIONSET_BLENDTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  (param_1->archived).visionBlends[param_2].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  (cvsData->archived).visionBlends[blend].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
   return;
 }
 
@@ -1914,27 +1899,26 @@ void __cdecl CG_VisionSetSetBlendOff(ClientVisionSetData *param_1,visionSetCodeB
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
 void __cdecl
-CG_VisionSetSetBlendPush
-          (ClientVisionSetData *param_1,visionSetCodeBlendType_t param_2,float param_3)
+CG_VisionSetSetBlendPush(ClientVisionSetData *cvsData,visionSetCodeBlendType_t blend,float lerp)
 
 {
   float fVar1;
   
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x41b,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  if (VISIONSET_BLENDTYPE_LAST < param_2) {
+  if (VISIONSET_BLENDTYPE_LAST < blend) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( blend ) < (unsigned)( VISIONSET_BLENDTYPE_COUNT )",
                        "blend doesn\'t index VISIONSET_BLENDTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  (param_1->archived).visionBlends[param_2].lerpInfo.type = VISIONSETBLENDTYPE_PUSH;
-  fVar1 = I_fclamp(param_3,0.0,1.0);
-  (param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8.timeData.startTime = (int)fVar1;
+  (cvsData->archived).visionBlends[blend].lerpInfo.type = VISIONSETBLENDTYPE_PUSH;
+  fVar1 = I_fclamp(lerp,0.0,1.0);
+  (cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8.timeData.startTime = (int)fVar1;
   return;
 }
 
@@ -1944,26 +1928,26 @@ CG_VisionSetSetBlendPush
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
 void __cdecl
-CG_VisionSetSetBlendStop(ClientVisionSetData *param_1,visionSetCodeBlendType_t param_2,int param_3)
+CG_VisionSetSetBlendStop(ClientVisionSetData *cvsData,visionSetCodeBlendType_t blend,int time)
 
 {
   float fVar1;
   
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x423,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  if (VISIONSET_BLENDTYPE_LAST < param_2) {
+  if (VISIONSET_BLENDTYPE_LAST < blend) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x424,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( blend ) < (unsigned)( VISIONSET_BLENDTYPE_COUNT )",
                        "blend doesn\'t index VISIONSET_BLENDTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  fVar1 = CG_VisionSetGetLerp((param_1->archived).visionBlends + param_2,param_3);
-  (param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8.timeData.startTime = (int)fVar1;
-  (param_1->archived).visionBlends[param_2].lerpInfo.type = VISIONSETBLENDTYPE_PUSH;
+  fVar1 = CG_VisionSetGetLerp((cvsData->archived).visionBlends + blend,time);
+  (cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8.timeData.startTime = (int)fVar1;
+  (cvsData->archived).visionBlends[blend].lerpInfo.type = VISIONSETBLENDTYPE_PUSH;
   return;
 }
 
@@ -1973,34 +1957,34 @@ CG_VisionSetSetBlendStop(ClientVisionSetData *param_1,visionSetCodeBlendType_t p
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
 bool __cdecl
-CG_VisionSetRegisterLeafByFile
-          (ClientVisionSetData *param_1,visionSetCodeLeafType_t param_2,char *param_3)
+CG_VisionSetRegisterLeafByFile(ClientVisionSetData *cvsData,visionSetCodeLeafType_t leaf,char *name)
 
 {
   bool bVar1;
   int iVar2;
-  visionSetVars_t *pvVar3;
+  visionSetVars_t *resultSettings;
   
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x42d,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  if (VISIONSET_LEAFTYPE_LAST < param_2) {
+  if (VISIONSET_LEAFTYPE_LAST < leaf) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x42e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( leaf ) < (unsigned)( VISIONSET_LEAFTYPE_COUNT )",
                        "leaf doesn\'t index VISIONSET_LEAFTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  pvVar3 = (param_1->archived).visionLeaves + param_2;
-  iVar2 = I_strncmp(param_3,&pvVar3->field_0x438,0x7fffffff);
+  resultSettings = (cvsData->archived).visionLeaves + leaf;
+  iVar2 = I_strncmp(name,&resultSettings->field_0x438,0x7fffffff);
   if (iVar2 != 0) {
-    bVar1 = CG_VisionSetGetVisionSet(param_3,pvVar3);
+    bVar1 = CG_VisionSetGetVisionSet(name,resultSettings);
     if (!bVar1) {
       Com_PrintError(0xe,"Failed to load visionset of name \'%s\'\n");
     }
-    if ((param_2 == VISIONSET_LEAFTYPE_NIGHTVISION) && (*(float *)&pvVar3->field_0x2fc == 0.0)) {
+    if ((leaf == VISIONSET_LEAFTYPE_NIGHTVISION) && (*(float *)&resultSettings->field_0x2fc == 0.0))
+    {
       Com_PrintWarning(0xe,
                        "Vision Set Night called on a vision set that does not have night vision enabled.\n"
                       );
@@ -2044,41 +2028,41 @@ CG_VisionSetRegisterLeafByFile
 
 void __cdecl
 CG_VisionSetChangeLeafParameter
-          (ClientVisionSetData *param_1,visionSetCodeLeafType_t param_2,char *param_3,char *param_4)
+          (ClientVisionSetData *cvsData,visionSetCodeLeafType_t leaf,char *key,char *val)
 
 {
   int iVar1;
-  uint uVar2;
-  visionSetVars_t *pvVar3;
-  visField_t *pvVar4;
+  uint fieldNum;
+  visionSetVars_t *settings;
+  visField_t *pvVar2;
   
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x449,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  pvVar3 = (param_1->archived).visionLeaves + param_2;
+  settings = (cvsData->archived).visionLeaves + leaf;
   if (!s_CG_VisionSet.m_wasReset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x44d,
                        ASSERT_TYPE_ASSERT,"(s_CG_VisionSet.m_wasReset)","%s");
   }
-  if (*(uint *)&pvVar3->field_0x124 != s_CG_VisionSet.m_resetCounter) {
+  if (*(uint *)&settings->field_0x124 != s_CG_VisionSet.m_resetCounter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x44e,
                        ASSERT_TYPE_ASSERT,
                        "(vision->assetTableResetCounter == s_CG_VisionSet.m_resetCounter)","%s");
   }
-  uVar2 = 0;
-  pvVar4 = visionDefFields;
+  fieldNum = 0;
+  pvVar2 = visionDefFields;
   do {
-    iVar1 = I_strncmp(param_3,pvVar4->name,0x7fffffff);
+    iVar1 = I_strncmp(key,pvVar2->name,0x7fffffff);
     if (iVar1 == 0) {
-      CG_VisionSetApplyTokenToField(uVar2,param_4,pvVar3);
+      CG_VisionSetApplyTokenToField(fieldNum,val,settings);
     }
-    uVar2 = uVar2 + 1;
-    pvVar4 = pvVar4 + 1;
-  } while ((int)uVar2 < 0xda);
+    fieldNum = fieldNum + 1;
+    pvVar2 = pvVar2 + 1;
+  } while ((int)fieldNum < 0xda);
   return;
 }
 
@@ -2087,25 +2071,25 @@ CG_VisionSetChangeLeafParameter
 
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetClearLeaf(ClientVisionSetData *param_1,visionSetCodeLeafType_t param_2)
+void __cdecl CG_VisionSetClearLeaf(ClientVisionSetData *cvsData,visionSetCodeLeafType_t leaf)
 
 {
-  if (VISIONSET_LEAFTYPE_LAST < param_2) {
+  if (VISIONSET_LEAFTYPE_LAST < leaf) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x45f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( leaf ) < (unsigned)( VISIONSET_LEAFTYPE_COUNT )",
                        "leaf doesn\'t index VISIONSET_LEAFTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x460,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  *(undefined8 *)&(param_1->archived).visionLeaves[param_2].field_0x478 = 0;
-  *(undefined8 *)&(param_1->archived).visionLeaves[param_2].field_0x480 = 0;
-  *(undefined8 *)&(param_1->archived).visionLeaves[param_2].field_0x488 = 0;
-  *(undefined4 *)&(param_1->archived).visionLeaves[param_2].field_0x490 = 0;
+  *(undefined8 *)&(cvsData->archived).visionLeaves[leaf].field_0x478 = 0;
+  *(undefined8 *)&(cvsData->archived).visionLeaves[leaf].field_0x480 = 0;
+  *(undefined8 *)&(cvsData->archived).visionLeaves[leaf].field_0x488 = 0;
+  *(undefined4 *)&(cvsData->archived).visionLeaves[leaf].field_0x490 = 0;
   return;
 }
 
@@ -2115,54 +2099,54 @@ void __cdecl CG_VisionSetClearLeaf(ClientVisionSetData *param_1,visionSetCodeLea
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
 void __cdecl
-CG_VisionSetValidateIsComplete(ClientVisionSetData *param_1,visionSetCodeLeafType_t param_2)
+CG_VisionSetValidateIsComplete(ClientVisionSetData *cvsData,visionSetCodeLeafType_t leaf)
 
 {
   uint *puVar1;
+  uint fieldNum;
+  visionSetVars_t *settings;
   uint uVar2;
-  visionSetVars_t *pvVar3;
-  uint uVar4;
-  visField_t *pvVar5;
+  visField_t *pvVar3;
   
-  if (VISIONSET_LEAFTYPE_LAST < param_2) {
+  if (VISIONSET_LEAFTYPE_LAST < leaf) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x468,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( leaf ) < (unsigned)( VISIONSET_LEAFTYPE_COUNT )",
                        "leaf doesn\'t index VISIONSET_LEAFTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x469,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  pvVar5 = visionDefFields;
-  uVar2 = 0;
-  pvVar3 = (param_1->archived).visionLeaves + param_2;
+  pvVar3 = visionDefFields;
+  fieldNum = 0;
+  settings = (cvsData->archived).visionLeaves + leaf;
   do {
-    if (0xdf < uVar2) {
+    if (0xdf < fieldNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    uVar4 = 0x80000000 >> ((byte)uVar2 & 0x1f);
-    puVar1 = (uint *)(&pvVar3->field_0x478 + (ulonglong)(uVar2 >> 5) * 4);
-    if ((*puVar1 & uVar4) == 0) {
-      CG_VisionSetApplyDefaultToField(uVar2,pvVar3);
-      if (0xdf < uVar2) {
+    uVar2 = 0x80000000 >> ((byte)fieldNum & 0x1f);
+    puVar1 = (uint *)(&settings->field_0x478 + (ulonglong)(fieldNum >> 5) * 4);
+    if ((*puVar1 & uVar2) == 0) {
+      CG_VisionSetApplyDefaultToField(fieldNum,settings);
+      if (0xdf < fieldNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      *puVar1 = *puVar1 | uVar4;
-      Dvar_DevGetUnobfuscatedName(pvVar5->name);
+      *puVar1 = *puVar1 | uVar2;
+      Dvar_DevGetUnobfuscatedName(pvVar3->name);
       Com_PrintWarning(1,"WARNING: VisionSet \'%s\' is missing field %s.\n");
     }
-    uVar2 = uVar2 + 1;
-    pvVar5 = pvVar5 + 1;
-  } while ((int)uVar2 < 0xda);
+    fieldNum = fieldNum + 1;
+    pvVar3 = pvVar3 + 1;
+  } while ((int)fieldNum < 0xda);
   return;
 }
 
@@ -2202,18 +2186,18 @@ CG_VisionSetValidateIsComplete(ClientVisionSetData *param_1,visionSetCodeLeafTyp
 
 void __cdecl
 CG_VisionSetRegisterLeafByParameters
-          (ClientVisionSetData *param_1,visionSetCodeLeafType_t param_2,char *param_3)
+          (ClientVisionSetData *cvsData,visionSetCodeLeafType_t leaf,char *kvps)
 
 {
   char *pcVar1;
   char cVar2;
   longlong lVar3;
   char *pcVar4;
-  visionSetVars_t *pvVar5;
-  uint uVar6;
-  longlong lVar7;
-  ulonglong uVar8;
-  visField_t *pvVar9;
+  visionSetVars_t *settings;
+  uint fieldNum;
+  longlong lVar5;
+  ulonglong uVar6;
+  visField_t *pvVar7;
   undefined1 auStackY_118 [32];
   char *local_d8;
   ulonglong local_d0;
@@ -2222,81 +2206,81 @@ CG_VisionSetRegisterLeafByParameters
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_d8 = param_3;
-  if (param_3 == (char *)0x0) {
+  local_d8 = kvps;
+  if (kvps == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x47a,
                        ASSERT_TYPE_ASSERT,"(kvps)","%s");
   }
-  if (VISIONSET_LEAFTYPE_LAST < param_2) {
+  if (VISIONSET_LEAFTYPE_LAST < leaf) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x45f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( leaf ) < (unsigned)( VISIONSET_LEAFTYPE_COUNT )",
                        "leaf doesn\'t index VISIONSET_LEAFTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x460,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  uVar8 = (ulonglong)param_2;
-  *(undefined8 *)&(param_1->archived).visionLeaves[uVar8].field_0x478 = 0;
-  *(undefined8 *)&(param_1->archived).visionLeaves[uVar8].field_0x480 = 0;
-  *(undefined8 *)&(param_1->archived).visionLeaves[uVar8].field_0x488 = 0;
-  *(undefined4 *)&(param_1->archived).visionLeaves[uVar8].field_0x490 = 0;
-  local_d0 = uVar8;
-  Com_BeginParseSession(param_3);
+  uVar6 = (ulonglong)leaf;
+  *(undefined8 *)&(cvsData->archived).visionLeaves[uVar6].field_0x478 = 0;
+  *(undefined8 *)&(cvsData->archived).visionLeaves[uVar6].field_0x480 = 0;
+  *(undefined8 *)&(cvsData->archived).visionLeaves[uVar6].field_0x488 = 0;
+  *(undefined4 *)&(cvsData->archived).visionLeaves[uVar6].field_0x490 = 0;
+  local_d0 = uVar6;
+  Com_BeginParseSession(kvps);
   pcVar4 = Com_Parse(&local_d8);
   Core_strcpy(local_c8,0x40,pcVar4);
   while (local_c8[0] != '\0') {
-    uVar6 = 0;
+    fieldNum = 0;
     pcVar4 = Com_Parse(&local_d8);
     Core_strcpy(local_88,0x40,pcVar4);
     if (local_88[0] == '\0') break;
-    if (param_1 == (ClientVisionSetData *)0x0) {
+    if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x449,
                          ASSERT_TYPE_ASSERT,"(cvsData)","%s");
     }
-    pvVar5 = (param_1->archived).visionLeaves + uVar8;
+    settings = (cvsData->archived).visionLeaves + uVar6;
     if (s_CG_VisionSet.m_wasReset == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x44d,
                          ASSERT_TYPE_ASSERT,"(s_CG_VisionSet.m_wasReset)","%s");
     }
-    if (*(uint *)&pvVar5->field_0x124 != s_CG_VisionSet.m_resetCounter) {
+    if (*(uint *)&settings->field_0x124 != s_CG_VisionSet.m_resetCounter) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x44e,
                          ASSERT_TYPE_ASSERT,
                          "(vision->assetTableResetCounter == s_CG_VisionSet.m_resetCounter)","%s");
     }
-    pvVar9 = visionDefFields;
+    pvVar7 = visionDefFields;
     do {
-      pcVar4 = pvVar9->name;
+      pcVar4 = pvVar7->name;
       if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
       lVar3 = -(longlong)pcVar4;
-      lVar7 = 0x7fffffff;
+      lVar5 = 0x7fffffff;
       do {
         pcVar1 = pcVar4 + (longlong)(local_c8 + lVar3);
         cVar2 = *pcVar4;
         pcVar4 = pcVar4 + 1;
-        if (lVar7 == 0) break;
+        if (lVar5 == 0) break;
         if (*pcVar1 != cVar2) goto LAB_141db9f51;
-        lVar7 = lVar7 + -1;
+        lVar5 = lVar5 + -1;
       } while (*pcVar1 != '\0');
-      CG_VisionSetApplyTokenToField(uVar6,local_88,pvVar5);
+      CG_VisionSetApplyTokenToField(fieldNum,local_88,settings);
 LAB_141db9f51:
-      uVar6 = uVar6 + 1;
-      pvVar9 = pvVar9 + 1;
-    } while ((int)uVar6 < 0xda);
+      fieldNum = fieldNum + 1;
+      pvVar7 = pvVar7 + 1;
+    } while ((int)fieldNum < 0xda);
     pcVar4 = Com_Parse(&local_d8);
     Core_strcpy(local_c8,0x40,pcVar4);
-    uVar8 = local_d0;
+    uVar6 = local_d0;
   }
   Com_EndParseSession();
   return;
@@ -2310,8 +2294,7 @@ LAB_141db9f51:
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
 int __cdecl
-CG_VisionSetIsLeafDifferent
-          (ClientVisionSetData *param_1,visionSetCodeLeafType_t param_2,char *param_3)
+CG_VisionSetIsLeafDifferent(ClientVisionSetData *cvsData,visionSetCodeLeafType_t leaf,char *name)
 
 {
   char cVar1;
@@ -2324,7 +2307,7 @@ CG_VisionSetIsLeafDifferent
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
   Com_sprintf(local_68,0x40,"vision/%s.vision");
-  if (VISIONSET_LEAFTYPE_LAST < param_2) {
+  if (VISIONSET_LEAFTYPE_LAST < leaf) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x497,
                        ASSERT_TYPE_ASSERT,
@@ -2332,10 +2315,10 @@ CG_VisionSetIsLeafDifferent
                        "leaf doesn\'t index VISIONSET_LEAFTYPE_COUNT\n\t%i not in [0, %i)");
   }
   pcVar3 = local_68;
-  if (&(param_1->archived).visionLeaves[param_2].field_0x438 != (undefined1 *)0x0) {
+  if (&(cvsData->archived).visionLeaves[leaf].field_0x438 != (undefined1 *)0x0) {
     lVar4 = 0x40;
     while( true ) {
-      cVar1 = pcVar3[((ulonglong)param_2 * 0x4ac - (longlong)local_68) + 0x438 + (longlong)param_1];
+      cVar1 = pcVar3[((ulonglong)leaf * 0x4ac - (longlong)local_68) + 0x438 + (longlong)cvsData];
       cVar2 = *pcVar3;
       pcVar3 = pcVar3 + 1;
       if (lVar4 == 0) {
@@ -2363,24 +2346,24 @@ CG_VisionSetIsLeafDifferent
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
 int __cdecl
-CG_VisionSetIsBlending(ClientVisionSetData *param_1,visionSetCodeBlendType_t param_2,int param_3)
+CG_VisionSetIsBlending(ClientVisionSetData *cvsData,visionSetCodeBlendType_t blend,int time)
 
 {
   int iVar1;
   
-  if (VISIONSET_BLENDTYPE_LAST < param_2) {
+  if (VISIONSET_BLENDTYPE_LAST < blend) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x4a0,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( blend ) < (unsigned)( VISIONSET_BLENDTYPE_COUNT )",
                        "blend doesn\'t index VISIONSET_BLENDTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (((((param_1->archived).visionBlends[param_2].lerpInfo.type == VISIONSETBLENDTYPE_TIME) &&
-       (0 < param_3)) &&
-      (iVar1 = (param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8.timeData.startTime,
-      iVar1 < param_3)) &&
-     (param_3 < (param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8.timeData.duration +
-                iVar1)) {
+  if (((((cvsData->archived).visionBlends[blend].lerpInfo.type == VISIONSETBLENDTYPE_TIME) &&
+       (0 < time)) &&
+      (iVar1 = (cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8.timeData.startTime,
+      iVar1 < time)) &&
+     (time < (cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8.timeData.duration + iVar1))
+  {
     return 1;
   }
   return 0;
@@ -2392,36 +2375,36 @@ CG_VisionSetIsBlending(ClientVisionSetData *param_1,visionSetCodeBlendType_t par
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
 int __cdecl
-CG_VisionSetIsComplete(ClientVisionSetData *param_1,visionSetCodeBlendType_t param_2,int param_3)
+CG_VisionSetIsComplete(ClientVisionSetData *cvsData,visionSetCodeBlendType_t blend,int time)
 
 {
   int iVar1;
   float fVar2;
   
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x4b4,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  if (VISIONSET_BLENDTYPE_LAST < param_2) {
+  if (VISIONSET_BLENDTYPE_LAST < blend) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x4b5,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( blend ) < (unsigned)( VISIONSET_BLENDTYPE_COUNT )",
                        "blend doesn\'t index VISIONSET_BLENDTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  iVar1 = CG_VisionSetForward(param_1,param_2);
+  iVar1 = CG_VisionSetForward(cvsData,blend);
   if (iVar1 == 0) {
 LAB_141db7620:
-    iVar1 = CG_VisionSetForward(param_1,param_2);
+    iVar1 = CG_VisionSetForward(cvsData,blend);
     if (iVar1 == 0) {
-      fVar2 = CG_VisionSetGetLerp((param_1->archived).visionBlends + param_2,param_3);
+      fVar2 = CG_VisionSetGetLerp((cvsData->archived).visionBlends + blend,time);
       if (fVar2 == 0.0) goto LAB_141db7649;
     }
     iVar1 = 0;
   }
   else {
-    fVar2 = CG_VisionSetGetLerp((param_1->archived).visionBlends + param_2,param_3);
+    fVar2 = CG_VisionSetGetLerp((cvsData->archived).visionBlends + blend,time);
     if (fVar2 != 1.0) goto LAB_141db7620;
 LAB_141db7649:
     iVar1 = 1;
@@ -2434,18 +2417,18 @@ LAB_141db7649:
 
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
-int __cdecl CG_VisionSetForward(ClientVisionSetData *param_1,visionSetCodeBlendType_t param_2)
+int __cdecl CG_VisionSetForward(ClientVisionSetData *cvsData,visionSetCodeBlendType_t blend)
 
 {
-  if (VISIONSET_BLENDTYPE_LAST < param_2) {
+  if (VISIONSET_BLENDTYPE_LAST < blend) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x4c0,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( blend ) < (unsigned)( VISIONSET_BLENDTYPE_COUNT )",
                        "blend doesn\'t index VISIONSET_BLENDTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if ((param_1->archived).visionBlends[param_2].lerpInfo.type == VISIONSETBLENDTYPE_TIME) {
-    return (param_1->archived).visionBlends[param_2].lerpInfo.field2_0x8.timeData.forward;
+  if ((cvsData->archived).visionBlends[blend].lerpInfo.type == VISIONSETBLENDTYPE_TIME) {
+    return (cvsData->archived).visionBlends[blend].lerpInfo.field2_0x8.timeData.forward;
   }
   return 1;
 }
@@ -2456,7 +2439,7 @@ int __cdecl CG_VisionSetForward(ClientVisionSetData *param_1,visionSetCodeBlendT
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
 void __cdecl
-CG_VisionSetScriptOverride(ClientVisionSetData *param_1,char *param_2,int param_3,int param_4)
+CG_VisionSetScriptOverride(ClientVisionSetData *cvsData,char *name,int time,int duration)
 
 {
   visionBlendType_t vVar1;
@@ -2465,37 +2448,36 @@ CG_VisionSetScriptOverride(ClientVisionSetData *param_1,char *param_2,int param_
   int iVar4;
   float fVar5;
   
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x4b4,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
   bVar2 = false;
-  if (((((param_1->archived).visionBlends[0x10].lerpInfo.type != VISIONSETBLENDTYPE_TIME) ||
-       ((param_1->archived).visionBlends[0x10].lerpInfo.field2_0x8.timeData.forward != 0)) &&
-      (fVar5 = CG_VisionSetGetLerp((param_1->archived).visionBlends + 0x10,param_3), fVar5 == 1.0))
-     || ((((param_1->archived).visionBlends[0x10].lerpInfo.type == VISIONSETBLENDTYPE_TIME &&
-          ((param_1->archived).visionBlends[0x10].lerpInfo.field2_0x8.timeData.forward == 0)) &&
-         (fVar5 = CG_VisionSetGetLerp((param_1->archived).visionBlends + 0x10,param_3), fVar5 == 0.0
-         )))) {
+  if (((((cvsData->archived).visionBlends[0x10].lerpInfo.type != VISIONSETBLENDTYPE_TIME) ||
+       ((cvsData->archived).visionBlends[0x10].lerpInfo.field2_0x8.timeData.forward != 0)) &&
+      (fVar5 = CG_VisionSetGetLerp((cvsData->archived).visionBlends + 0x10,time), fVar5 == 1.0)) ||
+     ((((cvsData->archived).visionBlends[0x10].lerpInfo.type == VISIONSETBLENDTYPE_TIME &&
+       ((cvsData->archived).visionBlends[0x10].lerpInfo.field2_0x8.timeData.forward == 0)) &&
+      (fVar5 = CG_VisionSetGetLerp((cvsData->archived).visionBlends + 0x10,time), fVar5 == 0.0)))) {
     bVar2 = true;
   }
-  vVar1 = (param_1->archived).visionBlends[0x10].lerpInfo.type;
-  if (((vVar1 != VISIONSETBLENDTYPE_TIME) || (param_3 < 1)) ||
-     ((iVar4 = (param_1->archived).visionBlends[0x10].lerpInfo.field2_0x8.timeData.startTime,
-      param_3 <= iVar4 ||
+  vVar1 = (cvsData->archived).visionBlends[0x10].lerpInfo.type;
+  if (((vVar1 != VISIONSETBLENDTYPE_TIME) || (time < 1)) ||
+     ((iVar4 = (cvsData->archived).visionBlends[0x10].lerpInfo.field2_0x8.timeData.startTime,
+      time <= iVar4 ||
       (bVar3 = true,
-      iVar4 + (param_1->archived).visionBlends[0x10].lerpInfo.field2_0x8.timeData.duration <=
-      param_3)))) {
+      iVar4 + (cvsData->archived).visionBlends[0x10].lerpInfo.field2_0x8.timeData.duration <= time))
+     )) {
     bVar3 = false;
   }
   if (vVar1 == VISIONSETBLENDTYPE_TIME) {
-    iVar4 = (param_1->archived).visionBlends[0x10].lerpInfo.field2_0x8.timeData.forward;
+    iVar4 = (cvsData->archived).visionBlends[0x10].lerpInfo.field2_0x8.timeData.forward;
   }
   else {
     iVar4 = 1;
   }
-  if (*param_2 == '\0') {
+  if (*name == '\0') {
     if (bVar2) {
       if (iVar4 == 0) {
         return;
@@ -2520,14 +2502,13 @@ CG_VisionSetScriptOverride(ClientVisionSetData *param_1,char *param_2,int param_
         return;
       }
 LAB_141dba459:
-      CG_VisionSetReverseBlend(param_1,VISIONSET_BLENDTYPE_SCRIPT_OVERRIDE,param_3,param_4);
+      CG_VisionSetReverseBlend(cvsData,VISIONSET_BLENDTYPE_SCRIPT_OVERRIDE,time,duration);
       return;
     }
     iVar4 = 1;
   }
   CG_VisionSetRegisterBlendStart
-            (param_1,VISIONSET_BLENDTYPE_SCRIPT_OVERRIDE,param_3,param_4,iVar4,VISIONSETLERP_SMOOTH)
-  ;
+            (cvsData,VISIONSET_BLENDTYPE_SCRIPT_OVERRIDE,time,duration,iVar4,VISIONSETLERP_SMOOTH);
   return;
 }
 
@@ -2562,111 +2543,110 @@ LAB_141dba459:
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetParamCmd(LocalClientNum_t param_1,int param_2,char *param_3)
+void __cdecl CG_VisionSetParamCmd(LocalClientNum_t localClientNum,int duration,char *kvps)
 
 {
-  ClientVisionSetData *pCVar1;
-  undefined8 uVar2;
-  visionSetVars_t *pvVar3;
-  visionSetBlend_t *pvVar4;
-  visionBlendType_t vVar5;
-  cg_t *pcVar6;
-  longlong lVar7;
-  visionSetVars_t *pvVar8;
-  visionSetBlend_t *pvVar9;
-  float fVar10;
+  ClientVisionSetData *cvsData;
+  undefined8 uVar1;
+  visionSetVars_t *pvVar2;
+  visionSetBlend_t *pvVar3;
+  visionBlendType_t vVar4;
+  cg_t *pcVar5;
+  longlong lVar6;
+  visionSetVars_t *pvVar7;
+  visionSetBlend_t *pvVar8;
+  float fVar9;
   
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  pCVar1 = &pcVar6->cvsData;
-  CG_VisionSetUpdateToNode(pCVar1,pcVar6->time,VISIONSET_BLENDTYPE_CT_B);
-  fVar10 = CG_VisionSetGetLerp((pcVar6->cvsData).archived.visionBlends + 0x10,pcVar6->time);
-  if (fVar10 == 0.0) {
-    *(undefined8 *)&(pcVar6->cvsData).archived.visionBlends[0x15].field_0x478 = 0;
-    *(undefined8 *)&(pcVar6->cvsData).archived.visionBlends[0x15].field_0x480 = 0;
-    *(undefined8 *)&(pcVar6->cvsData).archived.visionBlends[0x15].field_0x488 = 0;
-    *(undefined4 *)&(pcVar6->cvsData).archived.visionBlends[0x15].field_0x490 = 0;
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  cvsData = &pcVar5->cvsData;
+  CG_VisionSetUpdateToNode(cvsData,pcVar5->time,VISIONSET_BLENDTYPE_CT_B);
+  fVar9 = CG_VisionSetGetLerp((pcVar5->cvsData).archived.visionBlends + 0x10,pcVar5->time);
+  if (fVar9 == 0.0) {
+    *(undefined8 *)&(pcVar5->cvsData).archived.visionBlends[0x15].field_0x478 = 0;
+    *(undefined8 *)&(pcVar5->cvsData).archived.visionBlends[0x15].field_0x480 = 0;
+    *(undefined8 *)&(pcVar5->cvsData).archived.visionBlends[0x15].field_0x488 = 0;
+    *(undefined4 *)&(pcVar5->cvsData).archived.visionBlends[0x15].field_0x490 = 0;
   }
-  lVar7 = 9;
-  pvVar3 = (pcVar6->cvsData).archived.visionLeaves + 0x17;
-  pvVar4 = (pcVar6->cvsData).archived.visionBlends + 0x15;
+  lVar6 = 9;
+  pvVar2 = (pcVar5->cvsData).archived.visionLeaves + 0x17;
+  pvVar3 = (pcVar5->cvsData).archived.visionBlends + 0x15;
   do {
-    pvVar9 = pvVar4;
     pvVar8 = pvVar3;
-    uVar2 = *(undefined8 *)&pvVar9->field_0x8;
-    *(undefined8 *)pvVar8 = *(undefined8 *)pvVar9;
-    *(undefined8 *)&pvVar8->field_0x8 = uVar2;
-    uVar2 = *(undefined8 *)&pvVar9->field_0x18;
-    *(undefined8 *)&pvVar8->field_0x10 = *(undefined8 *)&pvVar9->field_0x10;
-    *(undefined8 *)&pvVar8->field_0x18 = uVar2;
-    uVar2 = *(undefined8 *)&pvVar9->field_0x28;
-    *(undefined8 *)&pvVar8->field_0x20 = *(undefined8 *)&pvVar9->field_0x20;
-    *(undefined8 *)&pvVar8->field_0x28 = uVar2;
-    uVar2 = *(undefined8 *)&pvVar9->field_0x38;
-    *(undefined8 *)&pvVar8->field_0x30 = *(undefined8 *)&pvVar9->field_0x30;
-    *(undefined8 *)&pvVar8->field_0x38 = uVar2;
-    uVar2 = *(undefined8 *)&pvVar9->field_0x48;
-    *(undefined8 *)&pvVar8->field_0x40 = *(undefined8 *)&pvVar9->field_0x40;
-    *(undefined8 *)&pvVar8->field_0x48 = uVar2;
-    uVar2 = *(undefined8 *)&pvVar9->field_0x58;
-    *(undefined8 *)&pvVar8->field_0x50 = *(undefined8 *)&pvVar9->field_0x50;
-    *(undefined8 *)&pvVar8->field_0x58 = uVar2;
-    uVar2 = *(undefined8 *)&pvVar9->field_0x68;
-    *(undefined8 *)&pvVar8->field_0x60 = *(undefined8 *)&pvVar9->field_0x60;
-    *(undefined8 *)&pvVar8->field_0x68 = uVar2;
-    uVar2 = *(undefined8 *)&pvVar9->field_0x78;
-    *(undefined8 *)&pvVar8->field_0x70 = *(undefined8 *)&pvVar9->field_0x70;
-    *(undefined8 *)&pvVar8->field_0x78 = uVar2;
-    lVar7 = lVar7 + -1;
-    pvVar3 = (visionSetVars_t *)&pvVar8->field_0x80;
-    pvVar4 = (visionSetBlend_t *)&pvVar9->field_0x80;
-  } while (lVar7 != 0);
-  uVar2 = *(undefined8 *)&pvVar9->field_0x88;
-  *(undefined8 *)&pvVar8->field_0x80 = *(undefined8 *)&pvVar9->field_0x80;
-  *(undefined8 *)&pvVar8->field_0x88 = uVar2;
-  uVar2 = *(undefined8 *)&pvVar9->field_0x98;
-  *(undefined8 *)&pvVar8->field_0x90 = *(undefined8 *)&pvVar9->field_0x90;
-  *(undefined8 *)&pvVar8->field_0x98 = uVar2;
-  *(undefined8 *)&pvVar8->field_0xa0 = *(undefined8 *)&pvVar9->field_0xa0;
-  *(undefined4 *)&pvVar8->field_0xa8 = *(undefined4 *)&pvVar9->field_0xa8;
-  if (pCVar1 == (ClientVisionSetData *)0x0) {
+    pvVar7 = pvVar2;
+    uVar1 = *(undefined8 *)&pvVar8->field_0x8;
+    *(undefined8 *)pvVar7 = *(undefined8 *)pvVar8;
+    *(undefined8 *)&pvVar7->field_0x8 = uVar1;
+    uVar1 = *(undefined8 *)&pvVar8->field_0x18;
+    *(undefined8 *)&pvVar7->field_0x10 = *(undefined8 *)&pvVar8->field_0x10;
+    *(undefined8 *)&pvVar7->field_0x18 = uVar1;
+    uVar1 = *(undefined8 *)&pvVar8->field_0x28;
+    *(undefined8 *)&pvVar7->field_0x20 = *(undefined8 *)&pvVar8->field_0x20;
+    *(undefined8 *)&pvVar7->field_0x28 = uVar1;
+    uVar1 = *(undefined8 *)&pvVar8->field_0x38;
+    *(undefined8 *)&pvVar7->field_0x30 = *(undefined8 *)&pvVar8->field_0x30;
+    *(undefined8 *)&pvVar7->field_0x38 = uVar1;
+    uVar1 = *(undefined8 *)&pvVar8->field_0x48;
+    *(undefined8 *)&pvVar7->field_0x40 = *(undefined8 *)&pvVar8->field_0x40;
+    *(undefined8 *)&pvVar7->field_0x48 = uVar1;
+    uVar1 = *(undefined8 *)&pvVar8->field_0x58;
+    *(undefined8 *)&pvVar7->field_0x50 = *(undefined8 *)&pvVar8->field_0x50;
+    *(undefined8 *)&pvVar7->field_0x58 = uVar1;
+    uVar1 = *(undefined8 *)&pvVar8->field_0x68;
+    *(undefined8 *)&pvVar7->field_0x60 = *(undefined8 *)&pvVar8->field_0x60;
+    *(undefined8 *)&pvVar7->field_0x68 = uVar1;
+    uVar1 = *(undefined8 *)&pvVar8->field_0x78;
+    *(undefined8 *)&pvVar7->field_0x70 = *(undefined8 *)&pvVar8->field_0x70;
+    *(undefined8 *)&pvVar7->field_0x78 = uVar1;
+    lVar6 = lVar6 + -1;
+    pvVar2 = (visionSetVars_t *)&pvVar7->field_0x80;
+    pvVar3 = (visionSetBlend_t *)&pvVar8->field_0x80;
+  } while (lVar6 != 0);
+  uVar1 = *(undefined8 *)&pvVar8->field_0x88;
+  *(undefined8 *)&pvVar7->field_0x80 = *(undefined8 *)&pvVar8->field_0x80;
+  *(undefined8 *)&pvVar7->field_0x88 = uVar1;
+  uVar1 = *(undefined8 *)&pvVar8->field_0x98;
+  *(undefined8 *)&pvVar7->field_0x90 = *(undefined8 *)&pvVar8->field_0x90;
+  *(undefined8 *)&pvVar7->field_0x98 = uVar1;
+  *(undefined8 *)&pvVar7->field_0xa0 = *(undefined8 *)&pvVar8->field_0xa0;
+  *(undefined4 *)&pvVar7->field_0xa8 = *(undefined4 *)&pvVar8->field_0xa8;
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x3d6,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  if (param_2 == 0) {
-    vVar5 = VISIONSETBLENDTYPE_ON;
+  if (duration == 0) {
+    vVar4 = VISIONSETBLENDTYPE_ON;
   }
   else {
-    if ((pcVar6->cvsData).transitory.playbackDelta < 0) {
+    if ((pcVar5->cvsData).transitory.playbackDelta < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x3e2,
                          ASSERT_TYPE_ASSERT,"(cvsData->transitory.playbackDelta >= 0)","%s");
     }
-    vVar5 = VISIONSETBLENDTYPE_TIME;
-    (pcVar6->cvsData).archived.visionBlends[0x15].lerpInfo.field2_0x8.timeData.startTime =
-         pcVar6->time - (pcVar6->cvsData).transitory.playbackDelta;
-    (pcVar6->cvsData).archived.visionBlends[0x15].lerpInfo.field2_0x8.timeData.forward = 1;
-    (pcVar6->cvsData).archived.visionBlends[0x15].lerpInfo.field2_0x8.timeData.duration = param_2;
+    vVar4 = VISIONSETBLENDTYPE_TIME;
+    (pcVar5->cvsData).archived.visionBlends[0x15].lerpInfo.field2_0x8.timeData.startTime =
+         pcVar5->time - (pcVar5->cvsData).transitory.playbackDelta;
+    (pcVar5->cvsData).archived.visionBlends[0x15].lerpInfo.field2_0x8.timeData.forward = 1;
+    (pcVar5->cvsData).archived.visionBlends[0x15].lerpInfo.field2_0x8.timeData.duration = duration;
   }
-  (pcVar6->cvsData).archived.visionBlends[0x15].lerpInfo.type = vVar5;
-  (pcVar6->cvsData).archived.visionBlends[0x15].lerpInfo.style = VISIONSETLERP_SMOOTH;
-  CG_VisionSetRegisterLeafByParameters(pCVar1,VISIONSET_LEAFTYPE_LAST,param_3);
-  CG_VisionSetScriptOverride(pCVar1,param_3,pcVar6->time,param_2);
+  (pcVar5->cvsData).archived.visionBlends[0x15].lerpInfo.type = vVar4;
+  (pcVar5->cvsData).archived.visionBlends[0x15].lerpInfo.style = VISIONSETLERP_SMOOTH;
+  CG_VisionSetRegisterLeafByParameters(cvsData,VISIONSET_LEAFTYPE_LAST,kvps);
+  CG_VisionSetScriptOverride(cvsData,kvps,pcVar5->time,duration);
   return;
 }
 
 
 // 141DB8610  CG_VisionSetLerpFloat  (cgame/cg_visionsets.cpp:1324)
 
-float __cdecl
-CG_VisionSetLerpFloat(float param_1,float param_2,float param_3,visionSetLerpStyle_t param_4)
+float __cdecl CG_VisionSetLerpFloat(float from,float to,float lerp,visionSetLerpStyle_t style)
 
 {
-  if (param_4 == VISIONSETLERP_LINEAR) {
-    return (param_2 - param_1) * param_3 + param_1;
+  if (style == VISIONSETLERP_LINEAR) {
+    return (to - from) * lerp + from;
   }
-  if (param_4 == VISIONSETLERP_SMOOTH) {
-    return (3.0 - param_3 * 2.0) * param_3 * param_3 * (param_2 - param_1) + param_1;
+  if (style == VISIONSETLERP_SMOOTH) {
+    return (3.0 - lerp * 2.0) * lerp * lerp * (to - from) + from;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x53c,
@@ -2682,8 +2662,8 @@ CG_VisionSetLerpFloat(float param_1,float param_2,float param_3,visionSetLerpSty
 
 void __cdecl
 CG_VisionSetLerpAssetBlendSet
-          (CG_VisionSet_AssetBlendSet *param_1,CG_VisionSet_AssetBlendSet *param_2,float param_3,
-          CG_VisionSet_AssetBlendSet *param_4)
+          (CG_VisionSet_AssetBlendSet *fromAssetBlendSet,CG_VisionSet_AssetBlendSet *toAssetBlendSet
+          ,float t,CG_VisionSet_AssetBlendSet *outAssetBlendSet)
 
 {
   uchar *puVar1;
@@ -2724,7 +2704,8 @@ CG_VisionSetLerpAssetBlendSet
   undefined1 auVar30 [64];
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_108;
-  if ((param_1->m_assets[0].m_weight == '\0') || (param_2->m_assets[0].m_weight == '\0')) {
+  if ((fromAssetBlendSet->m_assets[0].m_weight == '\0') ||
+     (toAssetBlendSet->m_assets[0].m_weight == '\0')) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x552,
                        ASSERT_TYPE_ASSERT,
@@ -2733,12 +2714,12 @@ CG_VisionSetLerpAssetBlendSet
   }
   local_d8[0].m_assetIndex = 0xff;
   local_d8[0].m_weight = '\0';
-  if (param_1->m_assets[0].m_weight != '\0') {
+  if (fromAssetBlendSet->m_assets[0].m_weight != '\0') {
     uVar17 = 1;
     do {
-      if (param_1->m_assets[uVar17].m_weight == '\0') break;
-      if (param_1->m_assets[uVar17].m_assetIndex <= param_1->m_assets[(int)uVar17 - 1].m_assetIndex)
-      {
+      if (fromAssetBlendSet->m_assets[uVar17].m_weight == '\0') break;
+      if (fromAssetBlendSet->m_assets[uVar17].m_assetIndex <=
+          fromAssetBlendSet->m_assets[(int)uVar17 - 1].m_assetIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x55f,
                            ASSERT_TYPE_ASSERT,
@@ -2749,12 +2730,12 @@ CG_VisionSetLerpAssetBlendSet
       uVar17 = (ulonglong)uVar15;
     } while (uVar15 != 9);
   }
-  if (param_2->m_assets[0].m_weight != '\0') {
+  if (toAssetBlendSet->m_assets[0].m_weight != '\0') {
     uVar17 = 1;
     do {
-      if (param_2->m_assets[uVar17].m_weight == '\0') break;
-      if (param_2->m_assets[uVar17].m_assetIndex <= param_2->m_assets[(int)uVar17 - 1].m_assetIndex)
-      {
+      if (toAssetBlendSet->m_assets[uVar17].m_weight == '\0') break;
+      if (toAssetBlendSet->m_assets[uVar17].m_assetIndex <=
+          toAssetBlendSet->m_assets[(int)uVar17 - 1].m_assetIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x560,
                            ASSERT_TYPE_ASSERT,
@@ -2780,13 +2761,13 @@ CG_VisionSetLerpAssetBlendSet
       pCVar13 = local_d8;
     }
     else {
-      pCVar13 = param_1->m_assets + uVar18;
+      pCVar13 = fromAssetBlendSet->m_assets + uVar18;
     }
     if ((int)uVar21 == 9) {
       pCVar9 = local_d8;
     }
     else {
-      pCVar9 = param_2->m_assets + uVar21;
+      pCVar9 = toAssetBlendSet->m_assets + uVar21;
     }
     bVar2 = pCVar9->m_weight;
     uVar23 = (uint)uVar26;
@@ -2801,8 +2782,8 @@ CG_VisionSetLerpAssetBlendSet
     if (bVar2 != 0) {
       bVar14 = pCVar9->m_assetIndex;
     }
-    fVar29 = (float)pCVar13->m_weight * (1.0 - param_3) * 0.003921569;
-    fVar28 = (float)bVar2 * param_3 * 0.003921569;
+    fVar29 = (float)pCVar13->m_weight * (1.0 - t) * 0.003921569;
+    fVar28 = (float)bVar2 * t * 0.003921569;
     if (bVar11 == bVar14) {
       fVar28 = fVar28 + fVar29;
       uVar18 = (ulonglong)(iVar22 + 1);
@@ -2913,8 +2894,8 @@ LAB_141db812c:
       if (uVar16 != 0) {
         uVar23 = uVar23 - uVar16;
         uVar21 = (ulonglong)((int)uVar20 + 1);
-        param_4->m_assets[uVar20].m_assetIndex = local_78[uVar18];
-        param_4->m_assets[uVar20].m_weight = (uchar)uVar16;
+        outAssetBlendSet->m_assets[uVar20].m_assetIndex = local_78[uVar18];
+        outAssetBlendSet->m_assets[uVar20].m_weight = (uchar)uVar16;
       }
       uVar16 = (uint)uVar21;
       uVar24 = (int)uVar18 + 1;
@@ -2924,7 +2905,7 @@ LAB_141db812c:
   }
   while ((uVar23 != 0 && (uVar15 = (uint)uVar17, uVar15 != uVar16))) {
     uVar20 = (ulonglong)(((uVar16 - uVar15) - 1) + uVar23) / (ulonglong)(uVar16 - uVar15);
-    puVar1 = &param_4->m_assets[uVar17].m_weight;
+    puVar1 = &outAssetBlendSet->m_assets[uVar17].m_weight;
     *puVar1 = *puVar1 + (char)uVar20;
     uVar23 = uVar23 - (int)uVar20;
     uVar17 = (ulonglong)(uVar15 + 1);
@@ -2936,19 +2917,19 @@ LAB_141db812c:
   }
   if (uVar16 != 1) {
     if (uVar16 == 2) {
-      bVar11 = param_4->m_assets[0].m_assetIndex;
-      bVar2 = param_4->m_assets[1].m_assetIndex;
-      uVar3 = param_4->m_assets[0].m_weight;
+      bVar11 = outAssetBlendSet->m_assets[0].m_assetIndex;
+      bVar2 = outAssetBlendSet->m_assets[1].m_assetIndex;
+      uVar3 = outAssetBlendSet->m_assets[0].m_weight;
       if (bVar2 < bVar11) {
-        param_4->m_assets[0].m_assetIndex = bVar2;
-        param_4->m_assets[0].m_weight = param_4->m_assets[1].m_weight;
-        param_4->m_assets[1].m_assetIndex = bVar11;
-        param_4->m_assets[1].m_weight = uVar3;
+        outAssetBlendSet->m_assets[0].m_assetIndex = bVar2;
+        outAssetBlendSet->m_assets[0].m_weight = outAssetBlendSet->m_assets[1].m_weight;
+        outAssetBlendSet->m_assets[1].m_assetIndex = bVar11;
+        outAssetBlendSet->m_assets[1].m_weight = uVar3;
       }
       goto LAB_141db8451;
     }
-    pCVar9 = param_4->m_assets + uVar16;
-    pCVar13 = param_4->m_assets;
+    pCVar9 = outAssetBlendSet->m_assets + uVar16;
+    pCVar13 = outAssetBlendSet->m_assets;
     while (pCVar7 = pCVar13, pCVar7 != pCVar9) {
       bVar11 = pCVar7->m_assetIndex;
       pCVar13 = pCVar7 + 1;
@@ -2978,7 +2959,7 @@ LAB_141db812c:
     return;
   }
 LAB_141db8451:
-  param_4->m_assets[uVar16].m_weight = '\0';
+  outAssetBlendSet->m_assets[uVar16].m_weight = '\0';
   return;
 }
 
@@ -3014,42 +2995,42 @@ LAB_141db8451:
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-CG_VisionSetLerp(visionSetVarsBase_t *param_1,visionSetVarsBase_t *param_2,float param_3,
-                visionSetLerpStyle_t param_4,visionSetVarsBase_t *param_5)
+CG_VisionSetLerp(visionSetVarsBase_t *a,visionSetVarsBase_t *b,float lerp,visionSetLerpStyle_t style
+                ,visionSetVarsBase_t *result)
 
 {
-  CG_VisionSet_AssetBlendSet *pCVar1;
-  CG_VisionSet_AssetBlendSet *pCVar2;
-  uint *puVar3;
-  float fVar4;
-  uchar uVar5;
-  VisionFieldType VVar6;
-  uint uVar7;
-  uchar uVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  CG_VisionSet_AssetBlendSet *outAssetBlendSet;
+  CG_VisionSet_AssetBlendSet *toAssetBlendSet;
+  uint *puVar1;
+  float fVar2;
+  uchar uVar3;
+  VisionFieldType VVar4;
+  uint uVar5;
+  uchar uVar6;
+  ulonglong uVar7;
+  uint uVar8;
+  uint uVar9;
+  uint pos;
+  VisionFieldType *pVVar10;
+  CG_VisionSet_AssetBlendSet *fromAssetBlendSet;
   uint uVar11;
-  uint uVar12;
-  VisionFieldType *pVVar13;
-  CG_VisionSet_AssetBlendSet *pCVar14;
-  uint uVar15;
-  float fVar16;
+  float fVar12;
   undefined1 extraout_var [60];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
-  float fVar19;
+  undefined1 auVar13 [64];
+  undefined1 auVar14 [64];
+  float from;
   
-  if (param_1 == (visionSetVarsBase_t *)0x0) {
+  if (a == (visionSetVarsBase_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x5d4,
                        ASSERT_TYPE_ASSERT,"(a)","%s");
   }
-  if (param_2 == (visionSetVarsBase_t *)0x0) {
+  if (b == (visionSetVarsBase_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x5d5,
                        ASSERT_TYPE_ASSERT,"(b)","%s");
   }
-  if (param_5 == (visionSetVarsBase_t *)0x0) {
+  if (result == (visionSetVarsBase_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x5d6,
                        ASSERT_TYPE_ASSERT,"(result)","%s");
@@ -3059,145 +3040,151 @@ CG_VisionSetLerp(visionSetVarsBase_t *param_1,visionSetVarsBase_t *param_2,float
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x5d8,
                        ASSERT_TYPE_ASSERT,"(s_CG_VisionSet.m_wasReset)","%s");
   }
-  if (param_1->assetTableResetCounter != s_CG_VisionSet.m_resetCounter) {
+  if (a->assetTableResetCounter != s_CG_VisionSet.m_resetCounter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x5d9,
                        ASSERT_TYPE_ASSERT,
                        "(a->assetTableResetCounter == s_CG_VisionSet.m_resetCounter)",
                        "%s\n\ta->assetTableResetCounter=%d, s_CG_VisionSet.m_resetCounter=%d");
   }
-  if (param_2->assetTableResetCounter != s_CG_VisionSet.m_resetCounter) {
+  if (b->assetTableResetCounter != s_CG_VisionSet.m_resetCounter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x5da,
                        ASSERT_TYPE_ASSERT,
                        "(b->assetTableResetCounter == s_CG_VisionSet.m_resetCounter)",
                        "%s\n\tb->assetTableResetCounter=%d, s_CG_VisionSet.m_resetCounter=%d");
   }
-  auVar18 = ZEXT464(0x3f800000);
-  param_5->assetTableResetCounter = s_CG_VisionSet.m_resetCounter;
-  fVar19 = 0.0;
-  auVar17._0_4_ = I_fclamp(param_3,0.0,1.0);
-  auVar17._4_60_ = extraout_var;
-  auVar17 = ZEXT1664(auVar17._0_16_);
-  uVar12 = 0;
-  pVVar13 = &visionDefFields[0].fieldType;
+  auVar14 = ZEXT464(0x3f800000);
+  result->assetTableResetCounter = s_CG_VisionSet.m_resetCounter;
+  from = 0.0;
+  auVar13._0_4_ = I_fclamp(lerp,0.0,1.0);
+  auVar13._4_60_ = extraout_var;
+  auVar13 = ZEXT1664(auVar13._0_16_);
+  pos = 0;
+  pVVar10 = &visionDefFields[0].fieldType;
   do {
-    if (0xdf < uVar12) {
+    if (0xdf < pos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    uVar7 = uVar12 >> 5;
-    uVar10 = 0x80000000 >> ((byte)uVar12 & 0x1f);
-    uVar15 = (param_1->inUse).array[uVar7] & uVar10;
-    if (0xdf < uVar12) {
+    uVar5 = pos >> 5;
+    uVar8 = 0x80000000 >> ((byte)pos & 0x1f);
+    uVar11 = (a->inUse).array[uVar5] & uVar8;
+    if (0xdf < pos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    uVar11 = (param_2->inUse).array[uVar7] & uVar10;
-    if ((uVar15 == 0) && (uVar11 == 0)) {
-      if (0xdf < uVar12) {
+    uVar9 = (b->inUse).array[uVar5] & uVar8;
+    if ((uVar11 == 0) && (uVar9 == 0)) {
+      if (0xdf < pos) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      puVar3 = (param_5->inUse).array + uVar7;
-      *puVar3 = *puVar3 & ~uVar10;
+      puVar1 = (result->inUse).array + uVar5;
+      *puVar1 = *puVar1 & ~uVar8;
     }
     else {
-      bitarray_base<bitarray<224>_>::setBit((bitarray_base<bitarray<224>_> *)&param_5->inUse,uVar12)
-      ;
-      uVar9 = (ulonglong)*(ushort *)(pVVar13 + -1);
-      pCVar14 = (CG_VisionSet_AssetBlendSet *)
-                ((longlong)&param_1->r_primaryLightTweakDiffuseStrength + uVar9);
-      pCVar1 = (CG_VisionSet_AssetBlendSet *)
-               ((longlong)&param_5->r_primaryLightTweakDiffuseStrength + uVar9);
-      pCVar2 = (CG_VisionSet_AssetBlendSet *)
-               ((longlong)&param_2->r_primaryLightTweakDiffuseStrength + uVar9);
-      VVar6 = *pVVar13;
-      if (VVar6 == FTYPE_BOOL) {
-        uVar5 = pCVar14->m_assets[0].m_assetIndex;
-        uVar8 = pCVar2->m_assets[0].m_assetIndex;
-        if (uVar15 != 0) {
-          if (uVar11 == 0) {
-            pCVar1->m_assets[0].m_assetIndex = uVar5;
+      bitarray_base<bitarray<224>_>::setBit((bitarray_base<bitarray<224>_> *)&result->inUse,pos);
+      uVar7 = (ulonglong)*(ushort *)(pVVar10 + -1);
+      fromAssetBlendSet =
+           (CG_VisionSet_AssetBlendSet *)((longlong)&a->r_primaryLightTweakDiffuseStrength + uVar7);
+      outAssetBlendSet =
+           (CG_VisionSet_AssetBlendSet *)
+           ((longlong)&result->r_primaryLightTweakDiffuseStrength + uVar7);
+      toAssetBlendSet =
+           (CG_VisionSet_AssetBlendSet *)((longlong)&b->r_primaryLightTweakDiffuseStrength + uVar7);
+      VVar4 = *pVVar10;
+      if (VVar4 == FTYPE_BOOL) {
+        uVar3 = fromAssetBlendSet->m_assets[0].m_assetIndex;
+        uVar6 = toAssetBlendSet->m_assets[0].m_assetIndex;
+        if (uVar11 != 0) {
+          if (uVar9 == 0) {
+            outAssetBlendSet->m_assets[0].m_assetIndex = uVar3;
             goto LAB_141db7d23;
           }
-          if ((uVar8 != '\0') || (uVar5 != '\0')) {
-            uVar8 = '\x01';
+          if ((uVar6 != '\0') || (uVar3 != '\0')) {
+            uVar6 = '\x01';
           }
         }
-        pCVar1->m_assets[0].m_assetIndex = uVar8;
+        outAssetBlendSet->m_assets[0].m_assetIndex = uVar6;
       }
       else {
-        fVar16 = auVar17._0_4_;
-        if (VVar6 == FTYPE_FLOAT) {
-          fVar4 = *(float *)pCVar2->m_assets;
-          if ((uVar15 == 0) || (fVar4 = *(float *)pCVar14->m_assets, uVar11 == 0)) {
-            *(float *)pCVar1->m_assets = fVar4;
+        fVar12 = auVar13._0_4_;
+        if (VVar4 == FTYPE_FLOAT) {
+          fVar2 = *(float *)toAssetBlendSet->m_assets;
+          if ((uVar11 == 0) || (fVar2 = *(float *)fromAssetBlendSet->m_assets, uVar9 == 0)) {
+            *(float *)outAssetBlendSet->m_assets = fVar2;
           }
           else {
-            fVar16 = CG_VisionSetLerpFloat
-                               (*(float *)pCVar14->m_assets,*(float *)pCVar2->m_assets,fVar16,
-                                param_4);
-            *(float *)pCVar1->m_assets = fVar16;
+            fVar12 = CG_VisionSetLerpFloat
+                               (*(float *)fromAssetBlendSet->m_assets,
+                                *(float *)toAssetBlendSet->m_assets,fVar12,style);
+            *(float *)outAssetBlendSet->m_assets = fVar12;
           }
         }
-        else if (VVar6 == FTYPE_VEC3) {
-          if (uVar15 == 0) {
-            *(undefined4 *)pCVar1->m_assets = *(undefined4 *)pCVar2->m_assets;
-            *(undefined4 *)(pCVar1->m_assets + 2) = *(undefined4 *)(pCVar2->m_assets + 2);
-            *(undefined4 *)(pCVar1->m_assets + 4) = *(undefined4 *)(pCVar2->m_assets + 4);
+        else if (VVar4 == FTYPE_VEC3) {
+          if (uVar11 == 0) {
+            *(undefined4 *)outAssetBlendSet->m_assets = *(undefined4 *)toAssetBlendSet->m_assets;
+            *(undefined4 *)(outAssetBlendSet->m_assets + 2) =
+                 *(undefined4 *)(toAssetBlendSet->m_assets + 2);
+            *(undefined4 *)(outAssetBlendSet->m_assets + 4) =
+                 *(undefined4 *)(toAssetBlendSet->m_assets + 4);
           }
-          else if (uVar11 == 0) {
-            *(undefined4 *)pCVar1->m_assets = *(undefined4 *)pCVar14->m_assets;
-            *(undefined4 *)(pCVar1->m_assets + 2) = *(undefined4 *)(pCVar14->m_assets + 2);
-            *(undefined4 *)(pCVar1->m_assets + 4) = *(undefined4 *)(pCVar14->m_assets + 4);
+          else if (uVar9 == 0) {
+            *(undefined4 *)outAssetBlendSet->m_assets = *(undefined4 *)fromAssetBlendSet->m_assets;
+            *(undefined4 *)(outAssetBlendSet->m_assets + 2) =
+                 *(undefined4 *)(fromAssetBlendSet->m_assets + 2);
+            *(undefined4 *)(outAssetBlendSet->m_assets + 4) =
+                 *(undefined4 *)(fromAssetBlendSet->m_assets + 4);
           }
           else {
-            fVar16 = CG_VisionSetLerpFloat
-                               (*(float *)pCVar14->m_assets,*(float *)pCVar2->m_assets,fVar16,
-                                param_4);
-            *(float *)pCVar1->m_assets = fVar16;
-            fVar16 = CG_VisionSetLerpFloat
-                               (*(float *)(pCVar14->m_assets + 2),*(float *)(pCVar2->m_assets + 2),
-                                auVar17._0_4_,param_4);
-            *(float *)(pCVar1->m_assets + 2) = fVar16;
-            fVar16 = CG_VisionSetLerpFloat
-                               (*(float *)(pCVar14->m_assets + 4),*(float *)(pCVar2->m_assets + 4),
-                                auVar17._0_4_,param_4);
-            *(float *)(pCVar1->m_assets + 4) = fVar16;
+            fVar12 = CG_VisionSetLerpFloat
+                               (*(float *)fromAssetBlendSet->m_assets,
+                                *(float *)toAssetBlendSet->m_assets,fVar12,style);
+            *(float *)outAssetBlendSet->m_assets = fVar12;
+            fVar12 = CG_VisionSetLerpFloat
+                               (*(float *)(fromAssetBlendSet->m_assets + 2),
+                                *(float *)(toAssetBlendSet->m_assets + 2),auVar13._0_4_,style);
+            *(float *)(outAssetBlendSet->m_assets + 2) = fVar12;
+            fVar12 = CG_VisionSetLerpFloat
+                               (*(float *)(fromAssetBlendSet->m_assets + 4),
+                                *(float *)(toAssetBlendSet->m_assets + 4),auVar13._0_4_,style);
+            *(float *)(outAssetBlendSet->m_assets + 4) = fVar12;
           }
         }
         else {
-          if (2 < VVar6 - FTYPE_IMAGESET) {
+          if (2 < VVar4 - FTYPE_IMAGESET) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",
                                0x629,ASSERT_TYPE_ASSERT,"(( 0, ( 0 ) ))","%s");
           }
-          if (uVar15 == 0) {
-            pCVar1->m_assets[0].m_assetIndex = pCVar2->m_assets[0].m_assetIndex;
-            pCVar1->m_assets[8] = pCVar2->m_assets[8];
+          if (uVar11 == 0) {
+            outAssetBlendSet->m_assets[0].m_assetIndex = toAssetBlendSet->m_assets[0].m_assetIndex;
+            outAssetBlendSet->m_assets[8] = toAssetBlendSet->m_assets[8];
           }
-          else if (uVar11 == 0) {
-            pCVar1->m_assets[0].m_assetIndex = pCVar14->m_assets[0].m_assetIndex;
-            pCVar1->m_assets[8] = pCVar14->m_assets[8];
+          else if (uVar9 == 0) {
+            outAssetBlendSet->m_assets[0].m_assetIndex = fromAssetBlendSet->m_assets[0].m_assetIndex
+            ;
+            outAssetBlendSet->m_assets[8] = fromAssetBlendSet->m_assets[8];
           }
           else {
-            fVar16 = CG_VisionSetLerpFloat(fVar19,auVar18._0_4_,fVar16,param_4);
-            CG_VisionSetLerpAssetBlendSet(pCVar14,pCVar2,fVar16,pCVar1);
+            fVar12 = CG_VisionSetLerpFloat(from,auVar14._0_4_,fVar12,style);
+            CG_VisionSetLerpAssetBlendSet(fromAssetBlendSet,toAssetBlendSet,fVar12,outAssetBlendSet)
+            ;
           }
         }
       }
     }
 LAB_141db7d23:
-    uVar12 = uVar12 + 1;
-    pVVar13 = pVVar13 + 10;
-    if (0xd9 < (int)uVar12) {
+    pos = pos + 1;
+    pVVar10 = pVVar10 + 10;
+    if (0xd9 < (int)pos) {
       return;
     }
   } while( true );
@@ -3209,42 +3196,42 @@ LAB_141db7d23:
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
 void __cdecl
-CG_VisionSetUpdateToNode(ClientVisionSetData *param_1,int param_2,visionSetCodeBlendType_t param_3)
+CG_VisionSetUpdateToNode(ClientVisionSetData *cvsData,int time,visionSetCodeBlendType_t node)
 
 {
-  visionSetLerpStyle_t vVar1;
-  visionSetVarsBase_t *pvVar2;
-  visionSetVarsBase_t *pvVar3;
-  ChildRef *pCVar4;
-  ulonglong uVar5;
-  float fVar6;
+  visionSetLerpStyle_t style;
+  visionSetVarsBase_t *b;
+  visionSetVarsBase_t *a;
+  ChildRef *childRef;
+  ulonglong uVar1;
+  float lerp;
   
-  if (param_3 < 0x18) {
-    pCVar4 = (param_1->archived).visionBlends[0x17].childRefs;
-    uVar5 = (ulonglong)(0x18 - param_3);
+  if (node < 0x18) {
+    childRef = (cvsData->archived).visionBlends[0x17].childRefs;
+    uVar1 = (ulonglong)(0x18 - node);
     do {
-      if (*(int *)(pCVar4 + 2) == 0) {
+      if (*(int *)(childRef + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x638,
                            ASSERT_TYPE_ASSERT,
                            "( ( blend->lerpInfo.type != VISIONSETBLENDTYPE_UNSET ) )",
                            "( blend->lerpInfo.type ) = %i");
       }
-      if ((pCVar4->m_type == Type_Null) || (pCVar4[1].m_type == Type_Null)) {
+      if ((childRef->m_type == Type_Null) || (childRef[1].m_type == Type_Null)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x639,
                            ASSERT_TYPE_ASSERT,
                            "(blend->childRefs[0].m_type != visionSetBlend_t::ChildRef::Type_Null && blend->childRefs[1].m_type != visionSetBlend_t::ChildRef::Type_Null)"
                            ,"%s");
       }
-      vVar1 = *(visionSetLerpStyle_t *)(pCVar4 + 4);
-      fVar6 = CG_VisionSetGetLerp((visionSetBlend_t *)(pCVar4 + -0x256),param_2);
-      pvVar2 = CG_VisionSet_GetChild(param_1,pCVar4 + 1);
-      pvVar3 = CG_VisionSet_GetChild(param_1,pCVar4);
-      CG_VisionSetLerp(pvVar3,pvVar2,fVar6,vVar1,(visionSetVarsBase_t *)(pCVar4 + -0x256));
-      pCVar4 = pCVar4 + -0x262;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      style = *(visionSetLerpStyle_t *)(childRef + 4);
+      lerp = CG_VisionSetGetLerp((visionSetBlend_t *)(childRef + -0x256),time);
+      b = CG_VisionSet_GetChild(cvsData,childRef + 1);
+      a = CG_VisionSet_GetChild(cvsData,childRef);
+      CG_VisionSetLerp(a,b,lerp,style,(visionSetVarsBase_t *)(childRef + -0x256));
+      childRef = childRef + -0x262;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
   }
   return;
 }
@@ -3254,16 +3241,16 @@ CG_VisionSetUpdateToNode(ClientVisionSetData *param_1,int param_2,visionSetCodeB
 
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetUpdateCmd(void *param_1)
+void __cdecl CG_VisionSetUpdateCmd(void *cmdData)
 
 {
-  ClientVisionSetData *pCVar1;
+  ClientVisionSetData *cvsData;
   
-  pCVar1 = *(ClientVisionSetData **)param_1;
+  cvsData = *(ClientVisionSetData **)cmdData;
   CG_VisionSetUpdateToNode
-            (pCVar1,*(int *)((longlong)param_1 + 8) - (pCVar1->transitory).playbackDelta,
+            (cvsData,*(int *)((longlong)cmdData + 8) - (cvsData->transitory).playbackDelta,
              VISIONSET_BLENDTYPE_ROOT);
-  (pCVar1->transitory).visionSetUpdateSentinel = true;
+  (cvsData->transitory).visionSetUpdateSentinel = true;
   return;
 }
 
@@ -3272,12 +3259,12 @@ void __cdecl CG_VisionSetUpdateCmd(void *param_1)
 
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetUpdate(ClientVisionSetData *param_1,int param_2)
+void __cdecl CG_VisionSetUpdate(ClientVisionSetData *cvsData,int time)
 
 {
   CG_VisionSetUpdateToNode
-            (param_1,param_2 - (param_1->transitory).playbackDelta,VISIONSET_BLENDTYPE_ROOT);
-  (param_1->transitory).visionSetUpdateSentinel = true;
+            (cvsData,time - (cvsData->transitory).playbackDelta,VISIONSET_BLENDTYPE_ROOT);
+  (cvsData->transitory).visionSetUpdateSentinel = true;
   return;
 }
 
@@ -3289,8 +3276,8 @@ void __cdecl CG_VisionSetUpdate(ClientVisionSetData *param_1,int param_2)
 
 void __cdecl
 CG_VisionSetMergeBlendToLeaf
-          (ClientVisionSetData *param_1,int param_2,visionSetCodeBlendType_t param_3,
-          visionSetCodeLeafType_t param_4)
+          (ClientVisionSetData *cvsData,int time,visionSetCodeBlendType_t blend,
+          visionSetCodeLeafType_t leaf)
 
 {
   undefined8 uVar1;
@@ -3300,14 +3287,14 @@ CG_VisionSetMergeBlendToLeaf
   longlong lVar5;
   visionSetVars_t *pvVar6;
   
-  if (VISIONSET_LEAFTYPE_LAST < param_4) {
+  if (VISIONSET_LEAFTYPE_LAST < leaf) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x653,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( leaf ) < (unsigned)( VISIONSET_LEAFTYPE_COUNT )",
                        "leaf doesn\'t index VISIONSET_LEAFTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (VISIONSET_BLENDTYPE_LAST < param_3) {
+  if (VISIONSET_BLENDTYPE_LAST < blend) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x654,
                        ASSERT_TYPE_ASSERT,
@@ -3315,8 +3302,8 @@ CG_VisionSetMergeBlendToLeaf
                        "blend doesn\'t index VISIONSET_BLENDTYPE_COUNT\n\t%i not in [0, %i)");
   }
   lVar5 = 9;
-  pvVar2 = (param_1->archived).visionBlends + param_3;
-  pvVar3 = (param_1->archived).visionLeaves + param_4;
+  pvVar2 = (cvsData->archived).visionBlends + blend;
+  pvVar3 = (cvsData->archived).visionLeaves + leaf;
   do {
     pvVar6 = pvVar3;
     pvVar4 = pvVar2;
@@ -3362,17 +3349,17 @@ CG_VisionSetMergeBlendToLeaf
 
 // 141DB4970  CG_VisionSetClearScriptBlendInUseIfNeeded  (cgame/cg_visionsets.cpp:1630)
 
-void __cdecl CG_VisionSetClearScriptBlendInUseIfNeeded(ClientVisionSetData *param_1,int param_2)
+void __cdecl CG_VisionSetClearScriptBlendInUseIfNeeded(ClientVisionSetData *cvsData,int time)
 
 {
   float fVar1;
   
-  fVar1 = CG_VisionSetGetLerp((param_1->archived).visionBlends + 0x10,param_2);
+  fVar1 = CG_VisionSetGetLerp((cvsData->archived).visionBlends + 0x10,time);
   if (fVar1 == 0.0) {
-    *(undefined8 *)&(param_1->archived).visionBlends[0x15].field_0x478 = 0;
-    *(undefined8 *)&(param_1->archived).visionBlends[0x15].field_0x480 = 0;
-    *(undefined8 *)&(param_1->archived).visionBlends[0x15].field_0x488 = 0;
-    *(undefined4 *)&(param_1->archived).visionBlends[0x15].field_0x490 = 0;
+    *(undefined8 *)&(cvsData->archived).visionBlends[0x15].field_0x478 = 0;
+    *(undefined8 *)&(cvsData->archived).visionBlends[0x15].field_0x480 = 0;
+    *(undefined8 *)&(cvsData->archived).visionBlends[0x15].field_0x488 = 0;
+    *(undefined4 *)&(cvsData->archived).visionBlends[0x15].field_0x490 = 0;
   }
   return;
 }
@@ -3383,41 +3370,41 @@ void __cdecl CG_VisionSetClearScriptBlendInUseIfNeeded(ClientVisionSetData *para
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
 void __cdecl
-CG_VisionSetSpecialVisionBlend(ClientVisionSetData *param_1,visionSetCodeLeafType_t param_2)
+CG_VisionSetSpecialVisionBlend(ClientVisionSetData *cvsData,visionSetCodeLeafType_t leaf)
 
 {
-  if (param_2 == VISIONSET_LEAFTYPE_PREDATOR) {
-    if (param_1 == (ClientVisionSetData *)0x0) {
+  if (leaf == VISIONSET_LEAFTYPE_PREDATOR) {
+    if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x413,
                          ASSERT_TYPE_ASSERT,"(cvsData)","%s");
     }
-    (param_1->archived).visionBlends[8].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+    (cvsData->archived).visionBlends[8].lerpInfo.type = VISIONSETBLENDTYPE_ON;
   }
   else {
-    if (param_2 == VISIONSET_LEAFTYPE_THERMAL) {
-      if (param_1 != (ClientVisionSetData *)0x0) {
-        (param_1->archived).visionBlends[7].lerpInfo.type = VISIONSETBLENDTYPE_ON;
-        (param_1->archived).visionBlends[6].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+    if (leaf == VISIONSET_LEAFTYPE_THERMAL) {
+      if (cvsData != (ClientVisionSetData *)0x0) {
+        (cvsData->archived).visionBlends[7].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+        (cvsData->archived).visionBlends[6].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x413,
                          ASSERT_TYPE_ASSERT,"(cvsData)","%s");
     }
-    if (param_2 != VISIONSET_LEAFTYPE_NIGHTVISION) {
+    if (leaf != VISIONSET_LEAFTYPE_NIGHTVISION) {
       return;
     }
-    if (param_1 == (ClientVisionSetData *)0x0) {
+    if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x413,
                          ASSERT_TYPE_ASSERT,"(cvsData)","%s");
     }
-    (param_1->archived).visionBlends[8].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-    (param_1->archived).visionBlends[0xb].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+    (cvsData->archived).visionBlends[8].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+    (cvsData->archived).visionBlends[0xb].lerpInfo.type = VISIONSETBLENDTYPE_ON;
   }
-  (param_1->archived).visionBlends[7].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  (param_1->archived).visionBlends[6].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  (cvsData->archived).visionBlends[7].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  (cvsData->archived).visionBlends[6].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
   return;
 }
 
@@ -3429,8 +3416,7 @@ CG_VisionSetSpecialVisionBlend(ClientVisionSetData *param_1,visionSetCodeLeafTyp
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
 void __cdecl
-CG_VisionSetSpecialVision
-          (ClientVisionSetData *param_1,visionSetCodeLeafType_t param_2,char *param_3)
+CG_VisionSetSpecialVision(ClientVisionSetData *cvsData,visionSetCodeLeafType_t leaf,char *name)
 
 {
   undefined1 auStack_88 [32];
@@ -3438,9 +3424,9 @@ CG_VisionSetSpecialVision
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_88;
-  CG_VisionSetSpecialVisionBlend(param_1,param_2);
+  CG_VisionSetSpecialVisionBlend(cvsData,leaf);
   Com_sprintf(local_68,0x40,"vision/%s.vision");
-  CG_VisionSetRegisterLeafByFile(param_1,param_2,local_68);
+  CG_VisionSetRegisterLeafByFile(cvsData,leaf,local_68);
   return;
 }
 
@@ -3473,7 +3459,7 @@ CG_VisionSetSpecialVision
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_LookingThroughNightVision(LocalClientNum_t param_1)
+bool __cdecl CG_LookingThroughNightVision(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -3488,9 +3474,9 @@ bool __cdecl CG_LookingThroughNightVision(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_nightVisionDisableEffects);
   if ((pdVar1->current).enabled == false) {
-    bVar2 = CG_View_IsKillCamEntityView(param_1);
+    bVar2 = CG_View_IsKillCamEntityView(localClientNum);
     if (!bVar2) {
-      pcVar3 = CG_GetLocalClientGlobals(param_1);
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
       if (((pcVar3->cvsData).transitory.thermalVisionActive == false) &&
          ((pcVar3->cvsData).transitory.remoteMissileCam == false)) {
         if (pcVar3 == (cg_t *)0xfffffffffffffff8) {
@@ -3516,17 +3502,17 @@ bool __cdecl CG_LookingThroughNightVision(LocalClientNum_t param_1)
 
 // 141DBD0E0  CG_VisionSets_GetVisionName  (cgame/cg_visionsets.cpp:1777)
 
-char * __cdecl CG_VisionSets_GetVisionName(int param_1)
+char * __cdecl CG_VisionSets_GetVisionName(int visionSetIndex)
 
 {
   bool bVar1;
   uint uVar2;
   char *local_res10 [3];
   
-  if (0 < param_1) {
+  if (0 < visionSetIndex) {
     uVar2 = NetConstStrings_GetVisionSetStringCount();
     if (uVar2 != 0) {
-      bVar1 = NetConstStrings_GetVisionSetName(param_1,local_res10);
+      bVar1 = NetConstStrings_GetVisionSetName(visionSetIndex,local_res10);
       if (!bVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
       }
@@ -3567,68 +3553,68 @@ char * __cdecl CG_VisionSets_GetVisionName(int param_1)
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSets_UpdateWeaponADS(LocalClientNum_t param_1)
+void __cdecl CG_VisionSets_UpdateWeaponADS(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  PlayerEquippedWeaponState *pPVar2;
-  BgWeaponMap *pBVar3;
+  playerState_s *ps;
+  PlayerEquippedWeaponState *pPVar1;
+  BgWeaponMap *weaponMap;
+  bool bVar2;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  bool bVar6;
+  int iVar5;
+  cg_t *pcVar6;
+  Weapon *r_weapon;
+  CgHandler *handler;
   int iVar7;
-  cg_t *pcVar8;
-  Weapon *pWVar9;
-  CgHandler *pCVar10;
-  int iVar11;
-  float fVar12;
+  float fVar8;
   bool local_res8 [8];
-  int iVar13;
+  int forward;
   BgAdsVisionSetInfo local_58 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x702,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar8->predictedPlayerState;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar6->predictedPlayerState;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar3 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  pWVar9 = BG_GetViewmodelOrOffhandADSSupportWeapon(pBVar3,ppVar1,local_res8);
-  if ((pcVar8->renderingThirdPerson != 0) || (bVar5 = BG_IsThirdPersonMode(pBVar3,ppVar1), bVar5)) {
-    bVar5 = true;
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  r_weapon = BG_GetViewmodelOrOffhandADSSupportWeapon(weaponMap,ps,local_res8);
+  if ((pcVar6->renderingThirdPerson != 0) || (bVar3 = BG_IsThirdPersonMode(weaponMap,ps), bVar3)) {
+    bVar3 = true;
   }
   else {
-    bVar5 = false;
+    bVar3 = false;
   }
-  bVar4 = false;
-  bVar6 = BG_IsUsingOffhandGestureWeaponADSSupport(pBVar3,ppVar1);
-  if ((bVar6) && (bVar6 = BG_HasThermalScope(ppVar1,pWVar9,false), bVar6)) {
-    if (pBVar3 == (BgWeaponMap *)0x0) {
+  bVar2 = false;
+  bVar4 = BG_IsUsingOffhandGestureWeaponADSSupport(weaponMap,ps);
+  if ((bVar4) && (bVar4 = BG_HasThermalScope(ps,r_weapon,false), bVar4)) {
+    if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x441,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (ppVar1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x442,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if ((((pWVar9->weaponIdx == 0) ||
-         (iVar7 = BG_GetEquippedWeaponIndex(pBVar3,ppVar1,pWVar9), iVar7 < 0)) ||
-        (pPVar2 = (pcVar8->predictedPlayerState).weapEquippedData + iVar7,
-        pPVar2 == (PlayerEquippedWeaponState *)0x0)) || (pPVar2->thermalEnabled != false)) {
-      bVar4 = false;
+    if ((((r_weapon->weaponIdx == 0) ||
+         (iVar5 = BG_GetEquippedWeaponIndex(weaponMap,ps,r_weapon), iVar5 < 0)) ||
+        (pPVar1 = (pcVar6->predictedPlayerState).weapEquippedData + iVar5,
+        pPVar1 == (PlayerEquippedWeaponState *)0x0)) || (pPVar1->thermalEnabled != false)) {
+      bVar2 = false;
     }
     else {
-      bVar4 = true;
+      bVar2 = true;
     }
   }
   local_58[0].visionSetName = (char *)0x0;
@@ -3637,67 +3623,67 @@ void __cdecl CG_VisionSets_UpdateWeaponADS(LocalClientNum_t param_1)
   local_58[0].visionSetBlendOutTimeMs = 0;
   local_58[0].applyVisionSet = false;
   local_58[0]._21_3_ = 0;
-  if (!bVar5) {
-    pCVar10 = CgHandler::getHandler(param_1);
-    bVar5 = BG_IsAdsVisionSetActive((BgHandler *)pCVar10,ppVar1,pWVar9,local_res8[0],local_58);
-    if (((bVar5) && (bVar5 = CG_View_IsEMPJammed(param_1), !bVar5)) && (!bVar4)) {
-      bVar5 = true;
+  if (!bVar3) {
+    handler = CgHandler::getHandler(localClientNum);
+    bVar3 = BG_IsAdsVisionSetActive((BgHandler *)handler,ps,r_weapon,local_res8[0],local_58);
+    if (((bVar3) && (bVar3 = CG_View_IsEMPJammed(localClientNum), !bVar3)) && (!bVar2)) {
+      bVar3 = true;
       goto LAB_141dbd4bd;
     }
   }
-  bVar5 = false;
+  bVar3 = false;
 LAB_141dbd4bd:
-  fVar12 = CG_VisionSetGetLerp((pcVar8->cvsData).archived.visionBlends + 0xe,pcVar8->time);
-  iVar7 = pcVar8->time;
-  if ((((pcVar8->cvsData).archived.visionBlends[0xe].lerpInfo.type == VISIONSETBLENDTYPE_TIME) &&
-      (0 < iVar7)) &&
-     ((iVar11 = (pcVar8->cvsData).archived.visionBlends[0xe].lerpInfo.field2_0x8.timeData.startTime,
-      iVar11 < iVar7 &&
-      (iVar7 < iVar11 + (pcVar8->cvsData).archived.visionBlends[0xe].lerpInfo.field2_0x8.timeData.
-                        duration)))) {
-    bVar4 = true;
+  fVar8 = CG_VisionSetGetLerp((pcVar6->cvsData).archived.visionBlends + 0xe,pcVar6->time);
+  iVar5 = pcVar6->time;
+  if ((((pcVar6->cvsData).archived.visionBlends[0xe].lerpInfo.type == VISIONSETBLENDTYPE_TIME) &&
+      (0 < iVar5)) &&
+     ((iVar7 = (pcVar6->cvsData).archived.visionBlends[0xe].lerpInfo.field2_0x8.timeData.startTime,
+      iVar7 < iVar5 &&
+      (iVar5 < iVar7 + (pcVar6->cvsData).archived.visionBlends[0xe].lerpInfo.field2_0x8.timeData.
+                       duration)))) {
+    bVar2 = true;
   }
   else {
-    bVar4 = false;
+    bVar2 = false;
   }
-  if (bVar5) {
+  if (bVar3) {
     if (local_58[0].visionSetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x723,
                          ASSERT_TYPE_ASSERT,"(adsVisionSetInfo.visionSetName)","%s");
     }
-    iVar7 = I_strncmp(local_58[0].visionSetName,
-                      &(pcVar8->cvsData).archived.visionLeaves[0xe].field_0x438,0x7fffffff);
-    if (iVar7 == 0) {
-      if ((bVar4) &&
-         ((pcVar8->cvsData).archived.visionBlends[0xe].lerpInfo.field2_0x8.timeData.forward != 0)) {
+    iVar5 = I_strncmp(local_58[0].visionSetName,
+                      &(pcVar6->cvsData).archived.visionLeaves[0xe].field_0x438,0x7fffffff);
+    if (iVar5 == 0) {
+      if ((bVar2) &&
+         ((pcVar6->cvsData).archived.visionBlends[0xe].lerpInfo.field2_0x8.timeData.forward != 0)) {
         return;
       }
-      if (ABS(fVar12 - 1.0) <= 1e-06) {
+      if (ABS(fVar8 - 1.0) <= 1e-06) {
         return;
       }
     }
     else {
       CG_VisionSetRegisterLeafByFile
-                (&pcVar8->cvsData,VISIONSET_LEAFTYPE_WEAPON_ADS,local_58[0].visionSetName);
+                (&pcVar6->cvsData,VISIONSET_LEAFTYPE_WEAPON_ADS,local_58[0].visionSetName);
     }
-    iVar7 = pcVar8->time;
-    iVar13 = 1;
-    iVar11 = local_58[0].visionSetBlendInTimeMs;
+    iVar5 = pcVar6->time;
+    forward = 1;
+    iVar7 = local_58[0].visionSetBlendInTimeMs;
   }
   else {
-    if ((bVar4) &&
-       ((pcVar8->cvsData).archived.visionBlends[0xe].lerpInfo.field2_0x8.timeData.forward == 0)) {
+    if ((bVar2) &&
+       ((pcVar6->cvsData).archived.visionBlends[0xe].lerpInfo.field2_0x8.timeData.forward == 0)) {
       return;
     }
-    if (fVar12 <= 1e-06) {
+    if (fVar8 <= 1e-06) {
       return;
     }
-    iVar13 = 0;
-    iVar11 = local_58[0].visionSetBlendOutTimeMs;
+    forward = 0;
+    iVar7 = local_58[0].visionSetBlendOutTimeMs;
   }
   CG_VisionSetRegisterBlendStart
-            (&pcVar8->cvsData,VISIONSET_BLENDTYPE_WEAPON_ADS,iVar7,iVar11,iVar13,
+            (&pcVar6->cvsData,VISIONSET_BLENDTYPE_WEAPON_ADS,iVar5,iVar7,forward,
              VISIONSETLERP_SMOOTH);
   return;
 }
@@ -3730,19 +3716,19 @@ LAB_141dbd4bd:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSets_UpdateKillcam(LocalClientNum_t param_1)
+void __cdecl CG_VisionSets_UpdateKillcam(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x745,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar1->inKillCam != 0) && (pcVar1->killCamEntityType != KC_NO_ENTITY)) {
     if (pcVar1 == (cg_t *)0xfffffffffffb5a24) {
                     /* WARNING: Subroutine does not return */
@@ -3792,159 +3778,158 @@ void __cdecl CG_VisionSets_UpdateKillcam(LocalClientNum_t param_1)
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetsUpdate_PrePlayerStatePrediction(LocalClientNum_t param_1)
+void __cdecl CG_VisionSetsUpdate_PrePlayerStatePrediction(LocalClientNum_t localClientNum)
 
 {
-  visionSetCodeBlendType_t vVar1;
-  int iVar2;
-  undefined8 uVar3;
-  dvar_t *pdVar4;
-  visionSetVars_t *pvVar5;
-  visionSetBlend_t *pvVar6;
-  char cVar7;
-  bool bVar8;
-  CoDCasterCameraType CVar9;
-  int iVar10;
+  visionSetCodeBlendType_t blend;
+  int duration;
+  undefined8 uVar1;
+  dvar_t *pdVar2;
+  visionSetVars_t *pvVar3;
+  visionSetBlend_t *pvVar4;
+  char cVar5;
+  bool bVar6;
+  CoDCasterCameraType CVar7;
+  int iVar8;
+  uint uVar9;
+  VisionSetMode VVar10;
   uint uVar11;
-  VisionSetMode VVar12;
-  uint uVar13;
-  cg_t *pcVar14;
-  cg_t *pcVar15;
+  cg_t *pcVar12;
+  cg_t *pcVar13;
   CgMLGSpectator *this;
   CgMLGCameraManager *this_00;
-  char *pcVar16;
-  longlong lVar17;
-  visionSetVars_t *pvVar18;
-  visionSetBlend_t *pvVar19;
-  int iVar20;
-  VisionSetOverride *pVVar21;
-  ulonglong uVar22;
-  ClientVisionSetData *pCVar23;
-  float fVar24;
-  float fVar25;
+  char *pcVar14;
+  longlong lVar15;
+  visionSetVars_t *pvVar16;
+  visionSetBlend_t *pvVar17;
+  int time;
+  VisionSetOverride *pVVar18;
+  ulonglong uVar19;
+  ClientVisionSetData *pCVar20;
+  float fVar21;
+  float fVar22;
   char *local_res10;
   
-  pcVar14 = CG_GetLocalClientGlobals(param_1);
-  (pcVar14->cvsData).transitory.nightVisionCanBlendInPostPlayerState = false;
-  cVar7 = CG_View_IsKillCamEntityView(param_1);
-  local_res10 = (char *)CONCAT71(local_res10._1_7_,cVar7);
-  if ((bool)cVar7) {
-    pcVar15 = CG_GetLocalClientGlobals(param_1);
-    pdVar4 = DCONST_DVARINT_visionSetKillcamEntBlendDuration;
-    pCVar23 = &pcVar15->cvsData;
-    iVar20 = pcVar15->time - (pcVar15->predictedPlayerState).deltaTime;
+  pcVar12 = CG_GetLocalClientGlobals(localClientNum);
+  (pcVar12->cvsData).transitory.nightVisionCanBlendInPostPlayerState = false;
+  cVar5 = CG_View_IsKillCamEntityView(localClientNum);
+  local_res10 = (char *)CONCAT71(local_res10._1_7_,cVar5);
+  if ((bool)cVar5) {
+    pcVar13 = CG_GetLocalClientGlobals(localClientNum);
+    pdVar2 = DCONST_DVARINT_visionSetKillcamEntBlendDuration;
+    pCVar20 = &pcVar13->cvsData;
+    time = pcVar13->time - (pcVar13->predictedPlayerState).deltaTime;
     if (DCONST_DVARINT_visionSetKillcamEntBlendDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_visionSetKillcamEntBlendDuration);
-    iVar2 = (pdVar4->current).integer;
-    uVar22 = 0;
-    fVar25 = 0.0;
+    duration = (pdVar2->current).integer;
+    uVar19 = 0;
+    fVar22 = 0.0;
     do {
-      vVar1 = (&DAT_1442d636c)[uVar22];
-      fVar24 = CG_VisionSetGetLerp((pCVar23->archived).visionBlends + vVar1,iVar20);
-      if (((fVar24 != fVar25) ||
-          (iVar10 = CG_VisionSetIsBlending(pCVar23,vVar1,iVar20), iVar10 != 0)) &&
-         ((iVar10 = CG_VisionSetIsBlending(pCVar23,vVar1,iVar20), iVar10 == 0 ||
-          (iVar10 = CG_VisionSetForward(pCVar23,vVar1), iVar10 != 0)))) {
-        CG_VisionSetRegisterBlendStart(pCVar23,vVar1,iVar20,iVar2,0,VISIONSETLERP_SMOOTH);
+      blend = (&DAT_1442d636c)[uVar19];
+      fVar21 = CG_VisionSetGetLerp((pCVar20->archived).visionBlends + blend,time);
+      if (((fVar21 != fVar22) || (iVar8 = CG_VisionSetIsBlending(pCVar20,blend,time), iVar8 != 0))
+         && ((iVar8 = CG_VisionSetIsBlending(pCVar20,blend,time), iVar8 == 0 ||
+             (iVar8 = CG_VisionSetForward(pCVar20,blend), iVar8 != 0)))) {
+        CG_VisionSetRegisterBlendStart(pCVar20,blend,time,duration,0,VISIONSETLERP_SMOOTH);
       }
-      uVar22 = uVar22 + 1;
-    } while (uVar22 < 6);
-    (pcVar14->cvsData).transitory.prevThermalOverrideVisionSetIndex = 0;
-    (pcVar14->cvsData).transitory.prevMissileOverrideVisionSetIndex = 0;
-    cVar7 = (char)local_res10;
+      uVar19 = uVar19 + 1;
+    } while (uVar19 < 6);
+    (pcVar12->cvsData).transitory.prevThermalOverrideVisionSetIndex = 0;
+    (pcVar12->cvsData).transitory.prevMissileOverrideVisionSetIndex = 0;
+    cVar5 = (char)local_res10;
   }
-  else if ((pcVar14->cvsData).transitory.thermalVisionActive == false) {
-    if ((pcVar14->cvsData).transitory.remoteMissileCam == false) {
-      (pcVar14->cvsData).transitory.nightVisionCanBlendInPostPlayerState = true;
+  else if ((pcVar12->cvsData).transitory.thermalVisionActive == false) {
+    if ((pcVar12->cvsData).transitory.remoteMissileCam == false) {
+      (pcVar12->cvsData).transitory.nightVisionCanBlendInPostPlayerState = true;
     }
     else {
-      uVar13 = (pcVar14->predictedPlayerState).missileOverrideVisionSetIndex;
-      if ((pcVar14->cvsData).transitory.prevMissileOverrideVisionSetIndex != uVar13) {
-        (pcVar14->cvsData).transitory.prevMissileOverrideVisionSetIndex = uVar13;
-        pcVar16 = CG_VisionSets_GetVisionName(uVar13);
-        if ((pcVar16 != (char *)0x0) && (*pcVar16 != '\0')) {
-          CG_VisionSetRegisterLeafByFile(&pcVar14->cvsData,VISIONSET_LEAFTYPE_PREDATOR,pcVar16);
+      uVar11 = (pcVar12->predictedPlayerState).missileOverrideVisionSetIndex;
+      if ((pcVar12->cvsData).transitory.prevMissileOverrideVisionSetIndex != uVar11) {
+        (pcVar12->cvsData).transitory.prevMissileOverrideVisionSetIndex = uVar11;
+        pcVar14 = CG_VisionSets_GetVisionName(uVar11);
+        if ((pcVar14 != (char *)0x0) && (*pcVar14 != '\0')) {
+          CG_VisionSetRegisterLeafByFile(&pcVar12->cvsData,VISIONSET_LEAFTYPE_PREDATOR,pcVar14);
         }
       }
-      if ((pcVar14->cvsData).archived.visionLeaves[0xc].field_0x438 == '\0') {
+      if ((pcVar12->cvsData).archived.visionLeaves[0xc].field_0x438 == '\0') {
         Com_Error_impl(ERR_SCRIPT,(ObfuscateErrorText)0x1442d6420);
       }
-      (pcVar14->cvsData).archived.visionBlends[6].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-      (pcVar14->cvsData).archived.visionBlends[7].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-      (pcVar14->cvsData).archived.visionBlends[8].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+      (pcVar12->cvsData).archived.visionBlends[6].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+      (pcVar12->cvsData).archived.visionBlends[7].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+      (pcVar12->cvsData).archived.visionBlends[8].lerpInfo.type = VISIONSETBLENDTYPE_ON;
     }
   }
   else {
-    uVar13 = (pcVar14->predictedPlayerState).thermalOverrideVisionSetIndex;
-    if ((pcVar14->cvsData).transitory.prevThermalOverrideVisionSetIndex != uVar13) {
-      (pcVar14->cvsData).transitory.prevThermalOverrideVisionSetIndex = uVar13;
-      pcVar16 = CG_VisionSets_GetVisionName(uVar13);
-      if ((pcVar16 != (char *)0x0) && (*pcVar16 != '\0')) {
-        CG_VisionSetRegisterLeafByFile(&pcVar14->cvsData,VISIONSET_LEAFTYPE_THERMAL,pcVar16);
+    uVar11 = (pcVar12->predictedPlayerState).thermalOverrideVisionSetIndex;
+    if ((pcVar12->cvsData).transitory.prevThermalOverrideVisionSetIndex != uVar11) {
+      (pcVar12->cvsData).transitory.prevThermalOverrideVisionSetIndex = uVar11;
+      pcVar14 = CG_VisionSets_GetVisionName(uVar11);
+      if ((pcVar14 != (char *)0x0) && (*pcVar14 != '\0')) {
+        CG_VisionSetRegisterLeafByFile(&pcVar12->cvsData,VISIONSET_LEAFTYPE_THERMAL,pcVar14);
       }
     }
-    if ((pcVar14->cvsData).archived.visionLeaves[0xb].field_0x438 == '\0') {
+    if ((pcVar12->cvsData).archived.visionLeaves[0xb].field_0x438 == '\0') {
       Com_Error_impl(ERR_SCRIPT,(ObfuscateErrorText)0x1442d63d0);
     }
-    (pcVar14->cvsData).archived.visionBlends[6].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-    (pcVar14->cvsData).archived.visionBlends[7].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+    (pcVar12->cvsData).archived.visionBlends[6].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+    (pcVar12->cvsData).archived.visionBlends[7].lerpInfo.type = VISIONSETBLENDTYPE_ON;
   }
-  pCVar23 = &pcVar14->cvsData;
-  if ((pcVar14->cvsData).archived.visionLeaves[0xf].field_0x438 != '\0') {
-    if (LOCAL_CLIENT_1 < param_1) {
+  pCVar20 = &pcVar12->cvsData;
+  if ((pcVar12->cvsData).archived.visionLeaves[0xf].field_0x438 != '\0') {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x745,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    pcVar15 = CG_GetLocalClientGlobals(param_1);
-    if ((pcVar15->inKillCam == 0) || (pcVar15->killCamEntityType == KC_NO_ENTITY)) {
-      if (pcVar15 == (cg_t *)0xfffffffffffb5a24) {
+    pcVar13 = CG_GetLocalClientGlobals(localClientNum);
+    if ((pcVar13->inKillCam == 0) || (pcVar13->killCamEntityType == KC_NO_ENTITY)) {
+      if (pcVar13 == (cg_t *)0xfffffffffffb5a24) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x413,
                            ASSERT_TYPE_ASSERT,"(cvsData)","%s");
       }
-      (pcVar15->cvsData).archived.visionBlends[0xf].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+      (pcVar13->cvsData).archived.visionBlends[0xf].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
     }
     else {
-      if (pcVar15 == (cg_t *)0xfffffffffffb5a24) {
+      if (pcVar13 == (cg_t *)0xfffffffffffb5a24) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x40b,
                            ASSERT_TYPE_ASSERT,"(cvsData)","%s");
       }
-      (pcVar15->cvsData).archived.visionBlends[0xf].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+      (pcVar13->cvsData).archived.visionBlends[0xf].lerpInfo.type = VISIONSETBLENDTYPE_ON;
     }
   }
-  uVar13 = (pcVar14->predictedPlayerState).painOverrideVisionSetIndex;
-  if ((pcVar14->cvsData).transitory.prevPainOverrideVisionSetIndex != uVar13) {
-    (pcVar14->cvsData).transitory.prevPainOverrideVisionSetIndex = uVar13;
-    if (((int)uVar13 < 1) || (uVar11 = NetConstStrings_GetVisionSetStringCount(), uVar11 == 0)) {
+  uVar11 = (pcVar12->predictedPlayerState).painOverrideVisionSetIndex;
+  if ((pcVar12->cvsData).transitory.prevPainOverrideVisionSetIndex != uVar11) {
+    (pcVar12->cvsData).transitory.prevPainOverrideVisionSetIndex = uVar11;
+    if (((int)uVar11 < 1) || (uVar9 = NetConstStrings_GetVisionSetStringCount(), uVar9 == 0)) {
       local_res10 = "";
     }
     else {
-      bVar8 = NetConstStrings_GetVisionSetName(uVar13,&local_res10);
-      if (!bVar8) {
+      bVar6 = NetConstStrings_GetVisionSetName(uVar11,&local_res10);
+      if (!bVar6) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
       }
       if ((local_res10 != (char *)0x0) && (*local_res10 != '\0')) {
-        CG_VisionSetRegisterLeafByFile(pCVar23,VISIONSET_LEAFTYPE_PAIN,local_res10);
+        CG_VisionSetRegisterLeafByFile(pCVar20,VISIONSET_LEAFTYPE_PAIN,local_res10);
       }
     }
   }
-  if ((pcVar14->m_isMLGSpectator != false) &&
-     ((pcVar14->cvsData).transitory.prevKillstreakOverrideVisionSetIndex != 0)) {
-    this = CgMLGSpectator::GetMLGSpectator(param_1);
+  if ((pcVar12->m_isMLGSpectator != false) &&
+     ((pcVar12->cvsData).transitory.prevKillstreakOverrideVisionSetIndex != 0)) {
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
     this_00 = CgMLGSpectator::GetCameraManager(this);
-    CVar9 = CgMLGCameraManager::GetMLGCameraType(this_00,param_1);
-    if ((CVar9 != SPECTATOR) &&
-       (VVar12 = CgMLGSpectator::GetVisionSetMode(this), VVar12 == IN_KILLSTREAK_VISION_SET)) {
-      if (pCVar23 != (ClientVisionSetData *)0x0) {
-        (pcVar14->cvsData).archived.visionBlends[0xd].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+    CVar7 = CgMLGCameraManager::GetMLGCameraType(this_00,localClientNum);
+    if ((CVar7 != SPECTATOR) &&
+       (VVar10 = CgMLGSpectator::GetVisionSetMode(this), VVar10 == IN_KILLSTREAK_VISION_SET)) {
+      if (pCVar20 != (ClientVisionSetData *)0x0) {
+        (pcVar12->cvsData).archived.visionBlends[0xd].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
         CgMLGSpectator::SetVisionSetMode(this,NO_VISION_SET);
         return;
       }
@@ -3952,132 +3937,132 @@ void __cdecl CG_VisionSetsUpdate_PrePlayerStatePrediction(LocalClientNum_t param
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x413,
                          ASSERT_TYPE_ASSERT,"(cvsData)","%s");
     }
-    if ((CVar9 == SPECTATOR) &&
-       (VVar12 = CgMLGSpectator::GetVisionSetMode(this), VVar12 == NO_VISION_SET)) {
-      if (pCVar23 == (ClientVisionSetData *)0x0) {
+    if ((CVar7 == SPECTATOR) &&
+       (VVar10 = CgMLGSpectator::GetVisionSetMode(this), VVar10 == NO_VISION_SET)) {
+      if (pCVar20 == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x40b,
                            ASSERT_TYPE_ASSERT,"(cvsData)","%s");
       }
-      (pcVar14->cvsData).archived.visionBlends[0xd].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+      (pcVar12->cvsData).archived.visionBlends[0xd].lerpInfo.type = VISIONSETBLENDTYPE_ON;
       CgMLGSpectator::SetVisionSetMode(this,IN_KILLSTREAK_VISION_SET);
     }
   }
-  uVar13 = (pcVar14->predictedPlayerState).killstreakOverrideVisionSetIndex;
-  if ((pcVar14->cvsData).transitory.prevKillstreakOverrideVisionSetIndex != uVar13) {
-    (pcVar14->cvsData).transitory.prevKillstreakOverrideVisionSetIndex = uVar13;
-    pcVar16 = CG_VisionSets_GetVisionName(uVar13);
-    if ((pcVar16 == (char *)0x0) || (*pcVar16 == '\0')) {
-      if (pCVar23 == (ClientVisionSetData *)0x0) {
+  uVar11 = (pcVar12->predictedPlayerState).killstreakOverrideVisionSetIndex;
+  if ((pcVar12->cvsData).transitory.prevKillstreakOverrideVisionSetIndex != uVar11) {
+    (pcVar12->cvsData).transitory.prevKillstreakOverrideVisionSetIndex = uVar11;
+    pcVar14 = CG_VisionSets_GetVisionName(uVar11);
+    if ((pcVar14 == (char *)0x0) || (*pcVar14 == '\0')) {
+      if (pCVar20 == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x413,
                            ASSERT_TYPE_ASSERT,"(cvsData)","%s");
       }
-      (pcVar14->cvsData).archived.visionBlends[0xd].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+      (pcVar12->cvsData).archived.visionBlends[0xd].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
     }
     else {
-      CG_VisionSetRegisterLeafByFile(pCVar23,VISIONSET_LEAFTYPE_KILLSTREAK,pcVar16);
-      if (pCVar23 == (ClientVisionSetData *)0x0) {
+      CG_VisionSetRegisterLeafByFile(pCVar20,VISIONSET_LEAFTYPE_KILLSTREAK,pcVar14);
+      if (pCVar20 == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x40b,
                            ASSERT_TYPE_ASSERT,"(cvsData)","%s");
       }
-      (pcVar14->cvsData).archived.visionBlends[0xd].lerpInfo.type = VISIONSETBLENDTYPE_ON;
+      (pcVar12->cvsData).archived.visionBlends[0xd].lerpInfo.type = VISIONSETBLENDTYPE_ON;
     }
   }
-  pcVar15 = CG_GetLocalClientGlobals(param_1);
-  pVVar21 = &(pcVar15->predictedPlayerState).visionSetOverride;
-  if ((((pcVar15->cvsData).transitory.prevOverride.duration ==
-        (pcVar15->predictedPlayerState).visionSetOverride.duration) &&
-      ((pcVar15->cvsData).transitory.prevOverride.startTime ==
-       (pcVar15->predictedPlayerState).visionSetOverride.startTime)) &&
-     ((pcVar15->cvsData).transitory.prevOverride.visionSetIndex == pVVar21->visionSetIndex)) {
-    bVar8 = true;
+  pcVar13 = CG_GetLocalClientGlobals(localClientNum);
+  pVVar18 = &(pcVar13->predictedPlayerState).visionSetOverride;
+  if ((((pcVar13->cvsData).transitory.prevOverride.duration ==
+        (pcVar13->predictedPlayerState).visionSetOverride.duration) &&
+      ((pcVar13->cvsData).transitory.prevOverride.startTime ==
+       (pcVar13->predictedPlayerState).visionSetOverride.startTime)) &&
+     ((pcVar13->cvsData).transitory.prevOverride.visionSetIndex == pVVar18->visionSetIndex)) {
+    bVar6 = true;
   }
   else {
-    bVar8 = false;
+    bVar6 = false;
   }
-  if (bVar8) {
-    pVVar21 = (VisionSetOverride *)0x0;
+  if (bVar6) {
+    pVVar18 = (VisionSetOverride *)0x0;
   }
-  if (cVar7 == '\0') {
-    if ((pVVar21 != (VisionSetOverride *)0x0) &&
-       (uVar13 = NetConstStrings_GetVisionSetStringCount(), uVar13 != 0)) {
-      uVar13 = pVVar21->startTime;
-      (pcVar14->cvsData).transitory.prevOverride.visionSetIndex = pVVar21->visionSetIndex;
-      (pcVar14->cvsData).transitory.prevOverride.startTime = uVar13;
-      (pcVar14->cvsData).transitory.prevOverride.duration = pVVar21->duration;
-      if (pVVar21->visionSetIndex == 0) {
+  if (cVar5 == '\0') {
+    if ((pVVar18 != (VisionSetOverride *)0x0) &&
+       (uVar11 = NetConstStrings_GetVisionSetStringCount(), uVar11 != 0)) {
+      uVar11 = pVVar18->startTime;
+      (pcVar12->cvsData).transitory.prevOverride.visionSetIndex = pVVar18->visionSetIndex;
+      (pcVar12->cvsData).transitory.prevOverride.startTime = uVar11;
+      (pcVar12->cvsData).transitory.prevOverride.duration = pVVar18->duration;
+      if (pVVar18->visionSetIndex == 0) {
         local_res10 = "";
       }
       else {
-        bVar8 = NetConstStrings_GetVisionSetName(pVVar21->visionSetIndex,&local_res10);
-        if (!bVar8) {
+        bVar6 = NetConstStrings_GetVisionSetName(pVVar18->visionSetIndex,&local_res10);
+        if (!bVar6) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
           return;
         }
         if (*local_res10 != '\0') {
-          CG_VisionSetUpdateToNode(pCVar23,pcVar14->time,VISIONSET_BLENDTYPE_CT_B);
-          CG_VisionSetClearScriptBlendInUseIfNeeded(pCVar23,pcVar14->time);
-          lVar17 = 9;
-          pvVar5 = (pcVar14->cvsData).archived.visionLeaves + 0x17;
-          pvVar6 = (pcVar14->cvsData).archived.visionBlends + 0x15;
+          CG_VisionSetUpdateToNode(pCVar20,pcVar12->time,VISIONSET_BLENDTYPE_CT_B);
+          CG_VisionSetClearScriptBlendInUseIfNeeded(pCVar20,pcVar12->time);
+          lVar15 = 9;
+          pvVar3 = (pcVar12->cvsData).archived.visionLeaves + 0x17;
+          pvVar4 = (pcVar12->cvsData).archived.visionBlends + 0x15;
           do {
-            pvVar19 = pvVar6;
-            pvVar18 = pvVar5;
-            uVar3 = *(undefined8 *)&pvVar19->field_0x8;
-            *(undefined8 *)pvVar18 = *(undefined8 *)pvVar19;
-            *(undefined8 *)&pvVar18->field_0x8 = uVar3;
-            uVar3 = *(undefined8 *)&pvVar19->field_0x18;
-            *(undefined8 *)&pvVar18->field_0x10 = *(undefined8 *)&pvVar19->field_0x10;
-            *(undefined8 *)&pvVar18->field_0x18 = uVar3;
-            uVar3 = *(undefined8 *)&pvVar19->field_0x28;
-            *(undefined8 *)&pvVar18->field_0x20 = *(undefined8 *)&pvVar19->field_0x20;
-            *(undefined8 *)&pvVar18->field_0x28 = uVar3;
-            uVar3 = *(undefined8 *)&pvVar19->field_0x38;
-            *(undefined8 *)&pvVar18->field_0x30 = *(undefined8 *)&pvVar19->field_0x30;
-            *(undefined8 *)&pvVar18->field_0x38 = uVar3;
-            uVar3 = *(undefined8 *)&pvVar19->field_0x48;
-            *(undefined8 *)&pvVar18->field_0x40 = *(undefined8 *)&pvVar19->field_0x40;
-            *(undefined8 *)&pvVar18->field_0x48 = uVar3;
-            uVar3 = *(undefined8 *)&pvVar19->field_0x58;
-            *(undefined8 *)&pvVar18->field_0x50 = *(undefined8 *)&pvVar19->field_0x50;
-            *(undefined8 *)&pvVar18->field_0x58 = uVar3;
-            uVar3 = *(undefined8 *)&pvVar19->field_0x68;
-            *(undefined8 *)&pvVar18->field_0x60 = *(undefined8 *)&pvVar19->field_0x60;
-            *(undefined8 *)&pvVar18->field_0x68 = uVar3;
-            uVar3 = *(undefined8 *)&pvVar19->field_0x78;
-            *(undefined8 *)&pvVar18->field_0x70 = *(undefined8 *)&pvVar19->field_0x70;
-            *(undefined8 *)&pvVar18->field_0x78 = uVar3;
-            lVar17 = lVar17 + -1;
-            pvVar5 = (visionSetVars_t *)&pvVar18->field_0x80;
-            pvVar6 = (visionSetBlend_t *)&pvVar19->field_0x80;
-          } while (lVar17 != 0);
-          uVar3 = *(undefined8 *)&pvVar19->field_0x88;
-          *(undefined8 *)&pvVar18->field_0x80 = *(undefined8 *)&pvVar19->field_0x80;
-          *(undefined8 *)&pvVar18->field_0x88 = uVar3;
-          uVar3 = *(undefined8 *)&pvVar19->field_0x98;
-          *(undefined8 *)&pvVar18->field_0x90 = *(undefined8 *)&pvVar19->field_0x90;
-          *(undefined8 *)&pvVar18->field_0x98 = uVar3;
-          *(undefined8 *)&pvVar18->field_0xa0 = *(undefined8 *)&pvVar19->field_0xa0;
-          *(undefined4 *)&pvVar18->field_0xa8 = *(undefined4 *)&pvVar19->field_0xa8;
-          CG_VisionSetRegisterLeafByFile(pCVar23,VISIONSET_LEAFTYPE_LAST,local_res10);
+            pvVar17 = pvVar4;
+            pvVar16 = pvVar3;
+            uVar1 = *(undefined8 *)&pvVar17->field_0x8;
+            *(undefined8 *)pvVar16 = *(undefined8 *)pvVar17;
+            *(undefined8 *)&pvVar16->field_0x8 = uVar1;
+            uVar1 = *(undefined8 *)&pvVar17->field_0x18;
+            *(undefined8 *)&pvVar16->field_0x10 = *(undefined8 *)&pvVar17->field_0x10;
+            *(undefined8 *)&pvVar16->field_0x18 = uVar1;
+            uVar1 = *(undefined8 *)&pvVar17->field_0x28;
+            *(undefined8 *)&pvVar16->field_0x20 = *(undefined8 *)&pvVar17->field_0x20;
+            *(undefined8 *)&pvVar16->field_0x28 = uVar1;
+            uVar1 = *(undefined8 *)&pvVar17->field_0x38;
+            *(undefined8 *)&pvVar16->field_0x30 = *(undefined8 *)&pvVar17->field_0x30;
+            *(undefined8 *)&pvVar16->field_0x38 = uVar1;
+            uVar1 = *(undefined8 *)&pvVar17->field_0x48;
+            *(undefined8 *)&pvVar16->field_0x40 = *(undefined8 *)&pvVar17->field_0x40;
+            *(undefined8 *)&pvVar16->field_0x48 = uVar1;
+            uVar1 = *(undefined8 *)&pvVar17->field_0x58;
+            *(undefined8 *)&pvVar16->field_0x50 = *(undefined8 *)&pvVar17->field_0x50;
+            *(undefined8 *)&pvVar16->field_0x58 = uVar1;
+            uVar1 = *(undefined8 *)&pvVar17->field_0x68;
+            *(undefined8 *)&pvVar16->field_0x60 = *(undefined8 *)&pvVar17->field_0x60;
+            *(undefined8 *)&pvVar16->field_0x68 = uVar1;
+            uVar1 = *(undefined8 *)&pvVar17->field_0x78;
+            *(undefined8 *)&pvVar16->field_0x70 = *(undefined8 *)&pvVar17->field_0x70;
+            *(undefined8 *)&pvVar16->field_0x78 = uVar1;
+            lVar15 = lVar15 + -1;
+            pvVar3 = (visionSetVars_t *)&pvVar16->field_0x80;
+            pvVar4 = (visionSetBlend_t *)&pvVar17->field_0x80;
+          } while (lVar15 != 0);
+          uVar1 = *(undefined8 *)&pvVar17->field_0x88;
+          *(undefined8 *)&pvVar16->field_0x80 = *(undefined8 *)&pvVar17->field_0x80;
+          *(undefined8 *)&pvVar16->field_0x88 = uVar1;
+          uVar1 = *(undefined8 *)&pvVar17->field_0x98;
+          *(undefined8 *)&pvVar16->field_0x90 = *(undefined8 *)&pvVar17->field_0x90;
+          *(undefined8 *)&pvVar16->field_0x98 = uVar1;
+          *(undefined8 *)&pvVar16->field_0xa0 = *(undefined8 *)&pvVar17->field_0xa0;
+          *(undefined4 *)&pvVar16->field_0xa8 = *(undefined4 *)&pvVar17->field_0xa8;
+          CG_VisionSetRegisterLeafByFile(pCVar20,VISIONSET_LEAFTYPE_LAST,local_res10);
           CG_VisionSetRegisterBlendStart
-                    (pCVar23,VISIONSET_BLENDTYPE_SCRIPT_BLEND,pVVar21->startTime,pVVar21->duration,1
+                    (pCVar20,VISIONSET_BLENDTYPE_SCRIPT_BLEND,pVVar18->startTime,pVVar18->duration,1
                      ,VISIONSETLERP_SMOOTH);
         }
       }
-      CG_VisionSetScriptOverride(pCVar23,local_res10,pVVar21->startTime,pVVar21->duration);
+      CG_VisionSetScriptOverride(pCVar20,local_res10,pVVar18->startTime,pVVar18->duration);
     }
   }
   else {
-    (pcVar14->cvsData).transitory.prevOverride.visionSetIndex = 0;
-    (pcVar14->cvsData).transitory.prevOverride.startTime = 0;
-    (pcVar14->cvsData).transitory.prevOverride.duration = 0;
+    (pcVar12->cvsData).transitory.prevOverride.visionSetIndex = 0;
+    (pcVar12->cvsData).transitory.prevOverride.startTime = 0;
+    (pcVar12->cvsData).transitory.prevOverride.duration = 0;
   }
-  if (6 < (pcVar14->predictedPlayerState).pm_type) {
-    (pcVar14->cvsData).archived.visionBlends[5].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-    (pcVar14->cvsData).archived.visionBlends[0xc].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  if (6 < (pcVar12->predictedPlayerState).pm_type) {
+    (pcVar12->cvsData).archived.visionBlends[5].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+    (pcVar12->cvsData).archived.visionBlends[0xc].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
   }
   return;
 }
@@ -4111,7 +4096,7 @@ void __cdecl CG_VisionSetsUpdate_PrePlayerStatePrediction(LocalClientNum_t param
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetsUpdate_PostPlayerStatePrediction(LocalClientNum_t param_1)
+void __cdecl CG_VisionSetsUpdate_PostPlayerStatePrediction(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -4120,14 +4105,14 @@ void __cdecl CG_VisionSetsUpdate_PostPlayerStatePrediction(LocalClientNum_t para
   cg_t *pcVar4;
   cg_t *pcVar5;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x7f1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   pdVar2 = DVARBOOL_nightVisionDisableEffects;
   if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4141,9 +4126,9 @@ void __cdecl CG_VisionSetsUpdate_PostPlayerStatePrediction(LocalClientNum_t para
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_nightVisionDisableEffects);
   if ((pdVar2->current).enabled == false) {
-    bVar3 = CG_View_IsKillCamEntityView(param_1);
+    bVar3 = CG_View_IsKillCamEntityView(localClientNum);
     if (!bVar3) {
-      pcVar5 = CG_GetLocalClientGlobals(param_1);
+      pcVar5 = CG_GetLocalClientGlobals(localClientNum);
       if (((pcVar5->cvsData).transitory.thermalVisionActive == false) &&
          ((pcVar5->cvsData).transitory.remoteMissileCam == false)) {
         if (pcVar5 == (cg_t *)0xfffffffffffffff8) {
@@ -4235,21 +4220,21 @@ void __cdecl CG_VisionSetMyChanges(void)
   cg_t *pcVar1;
   bool bVar2;
   int *piVar3;
-  char *pcVar4;
+  char *buffer;
+  uint uVar4;
+  char *name;
   uint uVar5;
-  char *pcVar6;
-  uint uVar7;
-  longlong lVar8;
-  cg_t **ppcVar9;
+  longlong lVar6;
+  cg_t **ppcVar7;
   connstate_t *local_res8;
   Mem_LargeLocal local_50;
   
-  uVar7 = 0;
+  uVar5 = 0;
   if (0 < cl_maxLocalClients) {
-    ppcVar9 = cg_t::ms_cgArray;
+    ppcVar7 = cg_t::ms_cgArray;
     local_res8 = &clientUIActives[0].connectionState;
     do {
-      if (1 < uVar7) {
+      if (1 < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0xae,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -4257,7 +4242,7 @@ void __cdecl CG_VisionSetMyChanges(void)
                           );
       }
       if (*local_res8 == CA_ACTIVE) {
-        if ((uint)cg_t::ms_allocatedCount <= uVar7) {
+        if ((uint)cg_t::ms_allocatedCount <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                              ASSERT_TYPE_ASSERT,
@@ -4265,7 +4250,7 @@ void __cdecl CG_VisionSetMyChanges(void)
                              "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                             );
         }
-        if (*ppcVar9 == (cg_t *)0x0) {
+        if (*ppcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                              ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -4280,15 +4265,15 @@ void __cdecl CG_VisionSetMyChanges(void)
                              "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                             );
         }
-        pcVar1 = *ppcVar9;
+        pcVar1 = *ppcVar7;
         if (pcVar1->nextSnap != (snapshot_t *)0x0) {
-          pcVar6 = &(pcVar1->cvsData).archived.visionLeaves[0].field_0x438;
-          lVar8 = 0x19;
+          name = &(pcVar1->cvsData).archived.visionLeaves[0].field_0x438;
+          lVar6 = 0x19;
           do {
             Mem_LargeLocal::Mem_LargeLocal(&local_50,0x18000,"max_raw_buf buf");
-            if (*pcVar6 == '\0') {
-              uVar5 = 0;
-              piVar3 = (int *)(pcVar6 + 0x40);
+            if (*name == '\0') {
+              uVar4 = 0;
+              piVar3 = (int *)(name + 0x40);
               do {
                 if (*piVar3 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -4297,16 +4282,16 @@ void __cdecl CG_VisionSetMyChanges(void)
                                      "(cgameGlob->cvsData.archived.visionLeaves[i].inUse.noBitsOn())"
                                      ,"%s");
                 }
-                uVar5 = uVar5 + 1;
+                uVar4 = uVar4 + 1;
                 piVar3 = piVar3 + 1;
-              } while (uVar5 < 7);
-              *(uint *)(pcVar6 + -0x314) = s_CG_VisionSet.m_resetCounter;
+              } while (uVar4 < 7);
+              *(uint *)(name + -0x314) = s_CG_VisionSet.m_resetCounter;
             }
             else {
-              pcVar4 = RawBufferOpen(pcVar6,"%s",local_50.m_ptr,0x18000);
-              if ((pcVar4 != (char *)0x0) &&
+              buffer = RawBufferOpen(name,"%s",local_50.m_ptr,0x18000);
+              if ((buffer != (char *)0x0) &&
                  (bVar2 = CG_VisionSetLoadVisionSettingsFromBuffer
-                                    (pcVar4,pcVar6,(visionSetVars_t *)(pcVar6 + -0x438)), !bVar2)) {
+                                    (buffer,name,(visionSetVars_t *)(name + -0x438)), !bVar2)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",
                                    0x82e,ASSERT_TYPE_ASSERT,"(success)",
@@ -4314,16 +4299,16 @@ void __cdecl CG_VisionSetMyChanges(void)
               }
             }
             Mem_LargeLocal::~Mem_LargeLocal(&local_50);
-            pcVar6 = pcVar6 + 0x4ac;
-            lVar8 = lVar8 + -1;
-          } while (lVar8 != 0);
+            name = name + 0x4ac;
+            lVar6 = lVar6 + -1;
+          } while (lVar6 != 0);
           CG_VisionSetValidateIsComplete(&pcVar1->cvsData,VISIONSET_LEAFTYPE_DEFAULT);
         }
       }
-      uVar7 = uVar7 + 1;
+      uVar5 = uVar5 + 1;
       local_res8 = local_res8 + 0x6e;
-      ppcVar9 = ppcVar9 + 1;
-    } while ((int)uVar7 < cl_maxLocalClients);
+      ppcVar7 = ppcVar7 + 1;
+    } while ((int)uVar5 < cl_maxLocalClients);
   }
   return;
 }
@@ -4336,7 +4321,7 @@ void __cdecl CG_VisionSetMyChanges(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl CG_VisionSetApplyToRefdef(refdef_t *param_1,ClientVisionSetData *param_2)
+void __cdecl CG_VisionSetApplyToRefdef(refdef_t *refDef,ClientVisionSetData *cvsData)
 
 {
   bool bVar1;
@@ -4348,22 +4333,22 @@ void __cdecl CG_VisionSetApplyToRefdef(refdef_t *param_1,ClientVisionSetData *pa
                        ASSERT_TYPE_ASSERT,
                        "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_CG_VISIONSETUPDATE ))","%s");
   }
-  if ((param_2->transitory).visionSetUpdateSentinel == false) {
+  if ((cvsData->transitory).visionSetUpdateSentinel == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x840,
                        ASSERT_TYPE_ASSERT,"(cvsData->transitory.visionSetUpdateSentinel)","%s");
   }
-  bVar1 = (param_2->archived).visionInitialized;
-  (param_2->transitory).visionSetUpdateSentinel = false;
+  bVar1 = (cvsData->archived).visionInitialized;
+  (cvsData->transitory).visionSetUpdateSentinel = false;
   if (bVar1 != false) {
     Sys_ProfBeginNamedEvent(0xff000000,"CG_VisionSetApplyToRefdef");
-    if ((param_2->transitory).playbackDelta < 0) {
+    if ((cvsData->transitory).playbackDelta < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x851,
                          ASSERT_TYPE_ASSERT,"(cvsData->transitory.playbackDelta >= 0)","%s");
     }
     CG_VisionSetApplyToRefdef_Internal
-              (param_1,(visionSetVarsBase_t *)(param_2->archived).visionBlends,1);
+              (refDef,(visionSetVarsBase_t *)(cvsData->archived).visionBlends,1);
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -4394,14 +4379,14 @@ void __cdecl CG_VisionSetApplyToRefdef(refdef_t *param_1,ClientVisionSetData *pa
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_VisionSetDefaultAlternates(ClientVisionSetData *param_1)
+void __cdecl CG_VisionSetDefaultAlternates(ClientVisionSetData *cvsData)
 
 {
   int *piVar1;
   int iVar2;
   char *pcVar3;
-  char *pcVar4;
-  char cVar5;
+  char *src;
+  char cVar4;
   undefined1 auStackY_258 [32];
   char *local_228;
   char *local_220;
@@ -4410,23 +4395,23 @@ void __cdecl CG_VisionSetDefaultAlternates(ClientVisionSetData *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_258;
   local_228 = (cm.mapEnts)->entityString;
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x85f,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
   Com_BeginParseSession("CG_VisionSetDefaultAlternates");
   pcVar3 = Com_Parse(&local_228);
-  cVar5 = *pcVar3;
-  while ((cVar5 != '\0' && (cVar5 != '{'))) {
+  cVar4 = *pcVar3;
+  while ((cVar4 != '\0' && (cVar4 != '{'))) {
     pcVar3 = Com_Parse(&local_228);
-    cVar5 = *pcVar3;
+    cVar4 = *pcVar3;
   }
   pcVar3 = Com_Parse(&local_228);
-  cVar5 = *pcVar3;
-  if (cVar5 != '\0') {
-    while (cVar5 != '}') {
-      if (cVar5 == '0') {
+  cVar4 = *pcVar3;
+  if (cVar4 != '\0') {
+    while (cVar4 != '}') {
+      if (cVar4 == '0') {
         pcVar3 = Com_Parse(&local_228);
         if ((*pcVar3 == '\0') || (*pcVar3 == '}')) break;
       }
@@ -4435,9 +4420,9 @@ void __cdecl CG_VisionSetDefaultAlternates(ClientVisionSetData *param_1)
         pcVar3 = Com_Parse(&local_228);
         if ((*pcVar3 != '\0') && (*pcVar3 != '}')) {
           local_220 = local_218;
-          (param_1->transitory).numDefaultAlternates = 0;
+          (cvsData->transitory).numDefaultAlternates = 0;
           Core_strcpy(local_218,0x200,pcVar3);
-          pcVar4 = Com_Parse(&local_220);
+          src = Com_Parse(&local_220);
           if (*pcVar3 != '\0') goto LAB_141db6edb;
         }
         break;
@@ -4445,19 +4430,19 @@ void __cdecl CG_VisionSetDefaultAlternates(ClientVisionSetData *param_1)
       pcVar3 = Com_Parse(&local_228);
       if ((*pcVar3 == '\0') || (*pcVar3 == '}')) break;
       pcVar3 = Com_Parse(&local_228);
-      cVar5 = *pcVar3;
-      if (cVar5 == '\0') break;
+      cVar4 = *pcVar3;
+      if (cVar4 == '\0') break;
     }
   }
   goto LAB_141db6f33;
   while( true ) {
-    Core_strcpy((param_1->transitory).defaultAlternates[iVar2],0x40,pcVar4);
-    piVar1 = &(param_1->transitory).numDefaultAlternates;
+    Core_strcpy((cvsData->transitory).defaultAlternates[iVar2],0x40,src);
+    piVar1 = &(cvsData->transitory).numDefaultAlternates;
     *piVar1 = *piVar1 + 1;
-    pcVar4 = Com_Parse(&local_220);
+    src = Com_Parse(&local_220);
     if (*pcVar3 == '\0') break;
 LAB_141db6edb:
-    iVar2 = (param_1->transitory).numDefaultAlternates;
+    iVar2 = (cvsData->transitory).numDefaultAlternates;
     if (7 < iVar2) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442d6700);
       break;
@@ -4475,7 +4460,7 @@ LAB_141db6f33:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetLoadDefault(ClientVisionSetData *param_1,char *param_2)
+void __cdecl CG_VisionSetLoadDefault(ClientVisionSetData *cvsData,char *mapname)
 
 {
   char *pcVar1;
@@ -4498,23 +4483,23 @@ void __cdecl CG_VisionSetLoadDefault(ClientVisionSetData *param_1,char *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_2 == (char *)0x0) {
+  if (mapname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x8b2,
                        ASSERT_TYPE_ASSERT,"(mapname)","%s");
   }
-  if (*param_2 == '\0') {
+  if (*mapname == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x8b3,
                        ASSERT_TYPE_ASSERT,"(mapname[0])","%s");
   }
   Com_sprintf(local_68,0x40,"vision/%s.vision");
-  if (param_1 == (ClientVisionSetData *)0x0) {
+  if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x42d,
                        ASSERT_TYPE_ASSERT,"(cvsData)","%s");
   }
-  pcVar13 = &(param_1->archived).visionLeaves[0x14].field_0x438;
+  pcVar13 = &(cvsData->archived).visionLeaves[0x14].field_0x438;
   if (pcVar13 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
@@ -4528,7 +4513,7 @@ void __cdecl CG_VisionSetLoadDefault(ClientVisionSetData *param_1,char *param_2)
     pcVar13 = pcVar13 + 1;
     if (lVar14 == 0) break;
     if (*pcVar1 != cVar2) {
-      bVar10 = CG_VisionSetGetVisionSet(local_68,(param_1->archived).visionLeaves + 0x14);
+      bVar10 = CG_VisionSetGetVisionSet(local_68,(cvsData->archived).visionLeaves + 0x14);
       if (!bVar10) {
         Com_PrintError(0xe,"Failed to load visionset of name \'%s\'\n");
       }
@@ -4538,8 +4523,8 @@ void __cdecl CG_VisionSetLoadDefault(ClientVisionSetData *param_1,char *param_2)
     if (*pcVar1 == '\0') break;
   }
   lVar11 = 9;
-  pvVar8 = (param_1->archived).visionLeaves + 0x15;
-  pvVar9 = (param_1->archived).visionLeaves + 0x14;
+  pvVar8 = (cvsData->archived).visionLeaves + 0x15;
+  pvVar9 = (cvsData->archived).visionLeaves + 0x14;
   do {
     pvVar15 = pvVar9;
     pvVar12 = pvVar8;
@@ -4585,9 +4570,9 @@ void __cdecl CG_VisionSetLoadDefault(ClientVisionSetData *param_1,char *param_2)
   *(undefined8 *)&pvVar12->field_0x98 = uVar6;
   *(undefined8 *)&pvVar12->field_0xa0 = uVar3;
   *(undefined4 *)&pvVar12->field_0xa8 = *(undefined4 *)&pvVar15->field_0xa8;
-  (param_1->archived).visionBlends[0x11].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
-  CG_VisionSetValidateIsComplete(param_1,VISIONSET_LEAFTYPE_DEFAULT);
-  CG_VisionSetDefaultAlternates(param_1);
+  (cvsData->archived).visionBlends[0x11].lerpInfo.type = VISIONSETBLENDTYPE_OFF;
+  CG_VisionSetValidateIsComplete(cvsData,VISIONSET_LEAFTYPE_DEFAULT);
+  CG_VisionSetDefaultAlternates(cvsData);
   return;
 }
 
@@ -4619,14 +4604,15 @@ void __cdecl CG_VisionSetLoadDefault(ClientVisionSetData *param_1,char *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SetDigitalDistortParams(LocalClientNum_t param_1,float param_2,float param_3)
+void __cdecl
+CG_SetDigitalDistortParams(LocalClientNum_t localClientNum,float intensity,float timeScale)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  (pcVar1->refdef).digitalDistort.intensity = param_2;
-  (pcVar1->refdef).digitalDistort.timeScale = param_3;
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  (pcVar1->refdef).digitalDistort.intensity = intensity;
+  (pcVar1->refdef).digitalDistort.timeScale = timeScale;
   return;
 }
 
@@ -4678,7 +4664,7 @@ void __cdecl CG_SetDigitalDistortParams(LocalClientNum_t param_1,float param_2,f
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetMapInit(LocalClientNum_t param_1)
+void __cdecl CG_VisionSetMapInit(LocalClientNum_t localClientNum)
 
 {
   longlong lVar1;
@@ -4687,11 +4673,11 @@ void __cdecl CG_VisionSetMapInit(LocalClientNum_t param_1)
   int iVar4;
   int iVar5;
   cg_t *pcVar6;
-  ClientVisionSetData *pCVar7;
-  char *pcVar8;
-  int iVar9;
+  ClientVisionSetData *cvsData;
+  char *mapname;
+  int iVar7;
   
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar6 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x8d5,
@@ -4702,7 +4688,7 @@ void __cdecl CG_VisionSetMapInit(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x8d6,
                        ASSERT_TYPE_ASSERT,"(s_CG_VisionSet.m_wasReset)","%s");
   }
-  pcVar8 = cm.visionSetName;
+  mapname = cm.visionSetName;
   if (cm.visionSetName == (char *)0x0) {
     if (cls.m_activeGameMapName[0] == '\0') {
                     /* WARNING: Subroutine does not return */
@@ -4710,10 +4696,10 @@ void __cdecl CG_VisionSetMapInit(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,"(m_activeGameMapName[0])",
                          "%s\n\tRequested mapname before it was set");
     }
-    pcVar8 = cls.m_activeGameMapName;
+    mapname = cls.m_activeGameMapName;
   }
   CG_VisionSetBuildBlendTree(&pcVar6->cvsData);
-  CG_VisionSetLoadDefault(&pcVar6->cvsData,pcVar8);
+  CG_VisionSetLoadDefault(&pcVar6->cvsData,mapname);
   CG_VisionSetRegisterLeafByFile
             (&pcVar6->cvsData,VISIONSET_LEAFTYPE_NVG_FADE,
              HARDCODED_NVG_BLOOM_TRANSITION_VISIONSETNAME);
@@ -4728,63 +4714,63 @@ void __cdecl CG_VisionSetMapInit(LocalClientNum_t param_1)
   lVar1 = *(longlong *)pcVar6;
   (pcVar6->cvsData).archived.visionInitialized = true;
   iVar4 = (**(code **)(lVar1 + 0x30))(pcVar6);
-  iVar9 = 0;
+  iVar7 = 0;
   if (0 < iVar4) {
     do {
-      pCVar7 = (ClientVisionSetData *)(**(code **)(*(longlong *)pcVar6 + 0x38))(pcVar6,iVar9);
-      CG_VisionSetBuildBlendTree(pCVar7);
-      CG_VisionSetLoadDefault(pCVar7,pcVar8);
+      cvsData = (ClientVisionSetData *)(**(code **)(*(longlong *)pcVar6 + 0x38))(pcVar6,iVar7);
+      CG_VisionSetBuildBlendTree(cvsData);
+      CG_VisionSetLoadDefault(cvsData,mapname);
       pcVar2 = HARDCODED_NVG_BLOOM_TRANSITION_VISIONSETNAME;
-      if (pCVar7 == (ClientVisionSetData *)0x0) {
+      if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x42d,
                            ASSERT_TYPE_ASSERT,"(cvsData)","%s");
       }
       iVar5 = I_strncmp(HARDCODED_NVG_BLOOM_TRANSITION_VISIONSETNAME,
-                        &(pCVar7->archived).visionLeaves[5].field_0x438,0x7fffffff);
+                        &(cvsData->archived).visionLeaves[5].field_0x438,0x7fffffff);
       if ((iVar5 != 0) &&
-         (bVar3 = CG_VisionSetGetVisionSet(pcVar2,(pCVar7->archived).visionLeaves + 5), !bVar3)) {
+         (bVar3 = CG_VisionSetGetVisionSet(pcVar2,(cvsData->archived).visionLeaves + 5), !bVar3)) {
         Com_PrintError(0xe,"Failed to load visionset of name \'%s\'\n");
       }
       pcVar2 = HARDCODED_NVG_EXPOSURE_TRANSITION_VISIONSETNAME;
-      if (pCVar7 == (ClientVisionSetData *)0x0) {
+      if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x42d,
                            ASSERT_TYPE_ASSERT,"(cvsData)","%s");
       }
       iVar5 = I_strncmp(HARDCODED_NVG_EXPOSURE_TRANSITION_VISIONSETNAME,
-                        &(pCVar7->archived).visionLeaves[10].field_0x438,0x7fffffff);
+                        &(cvsData->archived).visionLeaves[10].field_0x438,0x7fffffff);
       if ((iVar5 != 0) &&
-         (bVar3 = CG_VisionSetGetVisionSet(pcVar2,(pCVar7->archived).visionLeaves + 10), !bVar3)) {
+         (bVar3 = CG_VisionSetGetVisionSet(pcVar2,(cvsData->archived).visionLeaves + 10), !bVar3)) {
         Com_PrintError(0xe,"Failed to load visionset of name \'%s\'\n");
       }
       pcVar2 = HARDCODED_NVG_BLIND_VISIONSETNAME;
-      if (pCVar7 == (ClientVisionSetData *)0x0) {
+      if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x42d,
                            ASSERT_TYPE_ASSERT,"(cvsData)","%s");
       }
       iVar5 = I_strncmp(HARDCODED_NVG_BLIND_VISIONSETNAME,
-                        &(pCVar7->archived).visionLeaves[7].field_0x438,0x7fffffff);
+                        &(cvsData->archived).visionLeaves[7].field_0x438,0x7fffffff);
       if ((iVar5 != 0) &&
-         (bVar3 = CG_VisionSetGetVisionSet(pcVar2,(pCVar7->archived).visionLeaves + 7), !bVar3)) {
+         (bVar3 = CG_VisionSetGetVisionSet(pcVar2,(cvsData->archived).visionLeaves + 7), !bVar3)) {
         Com_PrintError(0xe,"Failed to load visionset of name \'%s\'\n");
       }
       pcVar2 = HARDCODED_NVG_BLIND_WEIGHTED_VISIONSETNAME;
-      if (pCVar7 == (ClientVisionSetData *)0x0) {
+      if (cvsData == (ClientVisionSetData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets.cpp",0x42d,
                            ASSERT_TYPE_ASSERT,"(cvsData)","%s");
       }
       iVar5 = I_strncmp(HARDCODED_NVG_BLIND_WEIGHTED_VISIONSETNAME,
-                        &(pCVar7->archived).visionLeaves[8].field_0x438,0x7fffffff);
+                        &(cvsData->archived).visionLeaves[8].field_0x438,0x7fffffff);
       if ((iVar5 != 0) &&
-         (bVar3 = CG_VisionSetGetVisionSet(pcVar2,(pCVar7->archived).visionLeaves + 8), !bVar3)) {
+         (bVar3 = CG_VisionSetGetVisionSet(pcVar2,(cvsData->archived).visionLeaves + 8), !bVar3)) {
         Com_PrintError(0xe,"Failed to load visionset of name \'%s\'\n");
       }
-      iVar9 = iVar9 + 1;
-      (pCVar7->archived).visionInitialized = true;
-    } while (iVar9 < iVar4);
+      iVar7 = iVar7 + 1;
+      (cvsData->archived).visionInitialized = true;
+    } while (iVar7 < iVar4);
   }
   return;
 }
@@ -4904,7 +4890,7 @@ void __cdecl CG_VisionSetShutdown(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CG_VisionSet_SaveAssetList(MemoryFile *param_1,ClientVisionSetData *param_2)
+void __cdecl CG_VisionSet_SaveAssetList(MemoryFile *memFile,ClientVisionSetData *cvsData)
 
 {
   VisionSetAssetType VVar1;
@@ -4916,17 +4902,17 @@ void __cdecl CG_VisionSet_SaveAssetList(MemoryFile *param_1,ClientVisionSetData 
   uVar2 = s_CG_VisionSet.m_assetCount;
   uVar3 = (uint)s_CG_VisionSet.m_assetCount;
   local_res18[0] = s_CG_VisionSet.m_assetCount;
-  MemFile_WriteData(param_1,1,local_res18);
+  MemFile_WriteData(memFile,1,local_res18);
   if (uVar2 != '\0') {
     uVar4 = 1;
     if (uVar3 != 1) {
       do {
         VVar1 = s_CG_VisionSet.m_assetArray[uVar4].m_type;
         local_res18[0] = VVar1;
-        MemFile_WriteData(param_1,1,local_res18);
+        MemFile_WriteData(memFile,1,local_res18);
         if ((byte)(VVar1 - VISION_SET_ASSET_TYPE_IMAGE) < 3) {
           MemFile_WriteCString
-                    (param_1,(s_CG_VisionSet.m_assetArray[uVar4].m_header.physicsLibrary)->name);
+                    (memFile,(s_CG_VisionSet.m_assetArray[uVar4].m_header.physicsLibrary)->name);
         }
         uVar4 = uVar4 + 1;
       } while (uVar4 != uVar3);
@@ -4944,19 +4930,19 @@ void __cdecl CG_VisionSet_SaveAssetList(MemoryFile *param_1,ClientVisionSetData 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_VisionSet_LoadAssetList(MemoryFile *param_1,ClientVisionSetData *param_2)
+void __cdecl CG_VisionSet_LoadAssetList(MemoryFile *memFile,ClientVisionSetData *cvsData)
 
 {
   VisionSetAssetType VVar1;
-  VisionSetAssetType VVar2;
-  uchar uVar3;
-  char *pcVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  ClientVisionSetData *pCVar7;
-  visionSetVarsBase_t *pvVar8;
-  longlong lVar9;
-  uint uVar10;
+  VisionSetAssetType assetType;
+  uchar uVar2;
+  char *assetName;
+  uint uVar3;
+  ulonglong uVar4;
+  ClientVisionSetData *vision;
+  visionSetVarsBase_t *vision_00;
+  longlong lVar5;
+  uint uVar6;
   undefined1 auStackY_178 [32];
   VisionSetAssetType local_148 [16];
   uchar local_138 [256];
@@ -4964,43 +4950,43 @@ void __cdecl CG_VisionSet_LoadAssetList(MemoryFile *param_1,ClientVisionSetData 
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
   local_138[0] = '\0';
-  MemFile_ReadData(param_1,1,local_148);
+  MemFile_ReadData(memFile,1,local_148);
   VVar1 = local_148[0];
   if (local_148[0] != VISION_SET_ASSET_TYPE_IDENTITY) {
-    uVar6 = 1;
-    uVar10 = (uint)local_148[0];
-    if (uVar10 != 1) {
+    uVar4 = 1;
+    uVar6 = (uint)local_148[0];
+    if (uVar6 != 1) {
       do {
-        uVar3 = '\0';
-        MemFile_ReadData(param_1,1,local_148);
-        VVar2 = local_148[0];
+        uVar2 = '\0';
+        MemFile_ReadData(memFile,1,local_148);
+        assetType = local_148[0];
         if ((byte)(local_148[0] - VISION_SET_ASSET_TYPE_IMAGE) < 3) {
-          pcVar4 = MemFile_ReadCString(param_1);
-          uVar3 = CG_VisionSet_LoadAssetIndex(VVar2,pcVar4);
-          if (uVar3 == 0xff) {
+          assetName = MemFile_ReadCString(memFile);
+          uVar2 = CG_VisionSet_LoadAssetIndex(assetType,assetName);
+          if (uVar2 == 0xff) {
             Com_PrintError(1,"Archived vision file missing asset: %s\n");
-            uVar3 = '\0';
+            uVar2 = '\0';
           }
         }
-        uVar5 = (int)uVar6 + 1;
-        local_138[uVar6] = uVar3;
-        uVar6 = (ulonglong)uVar5;
-      } while (uVar5 != uVar10);
+        uVar3 = (int)uVar4 + 1;
+        local_138[uVar4] = uVar2;
+        uVar4 = (ulonglong)uVar3;
+      } while (uVar3 != uVar6);
     }
-    lVar9 = 0x19;
-    pCVar7 = param_2;
+    lVar5 = 0x19;
+    vision = cvsData;
     do {
-      CG_VisionSet_FixupAssetIndices((visionSetVarsBase_t *)pCVar7,local_138,(uint)VVar1);
-      pCVar7 = (ClientVisionSetData *)((pCVar7->archived).visionLeaves + 1);
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
-    pvVar8 = (visionSetVarsBase_t *)(param_2->archived).visionBlends;
-    lVar9 = 0x18;
+      CG_VisionSet_FixupAssetIndices((visionSetVarsBase_t *)vision,local_138,(uint)VVar1);
+      vision = (ClientVisionSetData *)((vision->archived).visionLeaves + 1);
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
+    vision_00 = (visionSetVarsBase_t *)(cvsData->archived).visionBlends;
+    lVar5 = 0x18;
     do {
-      CG_VisionSet_FixupAssetIndices(pvVar8,local_138,(uint)VVar1);
-      pvVar8 = (visionSetVarsBase_t *)&pvVar8[1].r_viewModelPrimaryLightTweakSpecularStrength;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
+      CG_VisionSet_FixupAssetIndices(vision_00,local_138,(uint)VVar1);
+      vision_00 = (visionSetVarsBase_t *)&vision_00[1].r_viewModelPrimaryLightTweakSpecularStrength;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -5011,182 +4997,182 @@ void __cdecl CG_VisionSet_LoadAssetList(MemoryFile *param_1,ClientVisionSetData 
 
 // 141DBBCA0  CG_VisionSet_SaveSP  (cgame/cg_visionsets.cpp:2410)
 
-void __cdecl CG_VisionSet_SaveSP(MemoryFile *param_1,ClientVisionSetData *param_2)
+void __cdecl CG_VisionSet_SaveSP(MemoryFile *memFile,ClientVisionSetData *cvsData)
 
 {
   uint local_res10 [6];
   
-  MemFile_WriteData(param_1,0x4ac,param_2);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 3);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 1);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 2);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 4);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 5);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 6);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 9);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0xb);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0xc);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x10);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x11);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x12);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x13);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x14);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x15);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x16);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x17);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x18);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0xe);
-  MemFile_WriteData(param_1,0x4ac,(param_2->archived).visionLeaves + 0xf);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 1);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 2);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 3);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 4);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 5);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 6);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 7);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 8);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0xb);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0xc);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 9);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 10);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0xd);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0x10);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0x11);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0x12);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0x13);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0x14);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0x15);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0x16);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0x17);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0xe);
-  MemFile_WriteData(param_1,0x4c4,(param_2->archived).visionBlends + 0xf);
-  local_res10[0] = CONCAT31(local_res10[0]._1_3_,(param_2->archived).visionInitialized);
-  MemFile_WriteData(param_1,1,local_res10);
-  local_res10[0] = (param_2->archived).prevTrigA;
-  MemFile_WriteData(param_1,4,local_res10);
-  local_res10[0] = (param_2->archived).prevTrigB;
-  MemFile_WriteData(param_1,4,local_res10);
-  local_res10[0] = (param_2->archived).stagedVisionStateTo;
-  MemFile_WriteData(param_1,4,local_res10);
-  local_res10[0] = (param_2->archived).stagedVisionDuration;
-  MemFile_WriteData(param_1,4,local_res10);
-  local_res10[0] = (param_2->archived).stagedVisionStart;
-  MemFile_WriteData(param_1,4,local_res10);
-  local_res10[0] = CONCAT31(local_res10[0]._1_3_,(param_2->archived).painVisionActive);
-  MemFile_WriteData(param_1,1,local_res10);
-  MemFile_WriteFloat(param_1,(param_2->archived).painVisionLerp);
-  CG_VisionSet_SaveAssetList(param_1,param_2);
+  MemFile_WriteData(memFile,0x4ac,cvsData);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 3);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 1);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 2);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 4);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 5);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 6);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 9);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0xb);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0xc);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x10);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x11);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x12);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x13);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x14);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x15);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x16);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x17);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x18);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0xe);
+  MemFile_WriteData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0xf);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 1);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 2);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 3);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 4);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 5);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 6);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 7);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 8);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0xb);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0xc);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 9);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 10);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0xd);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x10);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x11);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x12);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x13);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x14);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x15);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x16);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x17);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0xe);
+  MemFile_WriteData(memFile,0x4c4,(cvsData->archived).visionBlends + 0xf);
+  local_res10[0] = CONCAT31(local_res10[0]._1_3_,(cvsData->archived).visionInitialized);
+  MemFile_WriteData(memFile,1,local_res10);
+  local_res10[0] = (cvsData->archived).prevTrigA;
+  MemFile_WriteData(memFile,4,local_res10);
+  local_res10[0] = (cvsData->archived).prevTrigB;
+  MemFile_WriteData(memFile,4,local_res10);
+  local_res10[0] = (cvsData->archived).stagedVisionStateTo;
+  MemFile_WriteData(memFile,4,local_res10);
+  local_res10[0] = (cvsData->archived).stagedVisionDuration;
+  MemFile_WriteData(memFile,4,local_res10);
+  local_res10[0] = (cvsData->archived).stagedVisionStart;
+  MemFile_WriteData(memFile,4,local_res10);
+  local_res10[0] = CONCAT31(local_res10[0]._1_3_,(cvsData->archived).painVisionActive);
+  MemFile_WriteData(memFile,1,local_res10);
+  MemFile_WriteFloat(memFile,(cvsData->archived).painVisionLerp);
+  CG_VisionSet_SaveAssetList(memFile,cvsData);
   return;
 }
 
 
 // 141DBB5E0  CG_VisionSet_LoadSP  (cgame/cg_visionsets.cpp:2476)
 
-void __cdecl CG_VisionSet_LoadSP(MemoryFile *param_1,ClientVisionSetData *param_2)
+void __cdecl CG_VisionSet_LoadSP(MemoryFile *memFile,ClientVisionSetData *cvsData)
 
 {
   float fVar1;
   uint local_res10 [6];
   
-  MemFile_ReadData(param_1,0x4ac,param_2);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 3);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 1);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 2);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 4);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 5);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 6);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 9);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0xb);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0xc);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x10);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x11);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x12);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x13);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x14);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x15);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x16);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x17);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0x18);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0xe);
-  MemFile_ReadData(param_1,0x4ac,(param_2->archived).visionLeaves + 0xf);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 1);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 2);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 3);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 4);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 5);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 6);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 7);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 8);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0xb);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0xc);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 9);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 10);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0xd);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0x10);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0x11);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0x12);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0x13);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0x14);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0x15);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0x16);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0x17);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0xe);
-  MemFile_ReadData(param_1,0x4c4,(param_2->archived).visionBlends + 0xf);
-  MemFile_ReadData(param_1,1,local_res10);
-  (param_2->archived).visionInitialized = local_res10[0]._0_1_;
-  MemFile_ReadData(param_1,4,local_res10);
-  (param_2->archived).prevTrigA = local_res10[0];
-  MemFile_ReadData(param_1,4,local_res10);
-  (param_2->archived).prevTrigB = local_res10[0];
-  MemFile_ReadData(param_1,4,local_res10);
-  (param_2->archived).stagedVisionStateTo = local_res10[0];
-  MemFile_ReadData(param_1,4,local_res10);
-  (param_2->archived).stagedVisionDuration = local_res10[0];
-  MemFile_ReadData(param_1,4,local_res10);
-  (param_2->archived).stagedVisionStart = local_res10[0];
-  MemFile_ReadData(param_1,1,local_res10);
-  (param_2->archived).painVisionActive = local_res10[0]._0_1_;
-  fVar1 = MemFile_ReadFloat(param_1);
-  (param_2->archived).painVisionLerp = fVar1;
-  CG_VisionSet_LoadAssetList(param_1,param_2);
+  MemFile_ReadData(memFile,0x4ac,cvsData);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 3);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 1);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 2);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 4);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 5);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 6);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 9);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0xb);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0xc);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x10);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x11);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x12);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x13);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x14);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x15);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x16);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x17);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0x18);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0xe);
+  MemFile_ReadData(memFile,0x4ac,(cvsData->archived).visionLeaves + 0xf);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 1);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 2);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 3);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 4);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 5);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 6);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 7);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 8);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0xb);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0xc);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 9);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 10);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0xd);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x10);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x11);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x12);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x13);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x14);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x15);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x16);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0x17);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0xe);
+  MemFile_ReadData(memFile,0x4c4,(cvsData->archived).visionBlends + 0xf);
+  MemFile_ReadData(memFile,1,local_res10);
+  (cvsData->archived).visionInitialized = local_res10[0]._0_1_;
+  MemFile_ReadData(memFile,4,local_res10);
+  (cvsData->archived).prevTrigA = local_res10[0];
+  MemFile_ReadData(memFile,4,local_res10);
+  (cvsData->archived).prevTrigB = local_res10[0];
+  MemFile_ReadData(memFile,4,local_res10);
+  (cvsData->archived).stagedVisionStateTo = local_res10[0];
+  MemFile_ReadData(memFile,4,local_res10);
+  (cvsData->archived).stagedVisionDuration = local_res10[0];
+  MemFile_ReadData(memFile,4,local_res10);
+  (cvsData->archived).stagedVisionStart = local_res10[0];
+  MemFile_ReadData(memFile,1,local_res10);
+  (cvsData->archived).painVisionActive = local_res10[0]._0_1_;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (cvsData->archived).painVisionLerp = fVar1;
+  CG_VisionSet_LoadAssetList(memFile,cvsData);
   return;
 }
 
 
 // 141DBB150  CG_VisionSet_ArchiveMP  (cgame/cg_visionsets.cpp:2543)
 
-void __cdecl CG_VisionSet_ArchiveMP(MemoryFile *param_1,ClientVisionSetData *param_2)
+void __cdecl CG_VisionSet_ArchiveMP(MemoryFile *memFile,ClientVisionSetData *cvsData)
 
 {
   bool bVar1;
   
-  bVar1 = MemFile_IsWriting(param_1);
+  bVar1 = MemFile_IsWriting(memFile);
   if (bVar1) {
-    MemFile_WriteData(param_1,0xe74c,param_2);
-    CG_VisionSet_SaveAssetList(param_1,param_2);
+    MemFile_WriteData(memFile,0xe74c,cvsData);
+    CG_VisionSet_SaveAssetList(memFile,cvsData);
     return;
   }
-  MemFile_ReadData(param_1,0xe74c,param_2);
-  CG_VisionSet_LoadAssetList(param_1,param_2);
+  MemFile_ReadData(memFile,0xe74c,cvsData);
+  CG_VisionSet_LoadAssetList(memFile,cvsData);
   return;
 }
 
 
 // 141DBB1C0  CG_VisionSet_ArchiveSP  (cgame/cg_visionsets.cpp:2552)
 
-void __cdecl CG_VisionSet_ArchiveSP(MemoryFile *param_1,ClientVisionSetData *param_2)
+void __cdecl CG_VisionSet_ArchiveSP(MemoryFile *memFile,ClientVisionSetData *cvsData)
 
 {
   bool bVar1;
   
-  bVar1 = MemFile_IsWriting(param_1);
+  bVar1 = MemFile_IsWriting(memFile);
   if (bVar1) {
-    CG_VisionSet_SaveSP(param_1,param_2);
+    CG_VisionSet_SaveSP(memFile,cvsData);
     return;
   }
-  CG_VisionSet_LoadSP(param_1,param_2);
+  CG_VisionSet_LoadSP(memFile,cvsData);
   return;
 }
 
@@ -5222,8 +5208,8 @@ void __cdecl CG_VisionSet_ArchiveSP(MemoryFile *param_1,ClientVisionSetData *par
 
 void __cdecl
 CG_VisionSetFromScript
-          (LocalClientNum_t param_1,visionSetMode_t param_2,visionSetCodeLeafType_t param_3,
-          char *param_4,int param_5)
+          (LocalClientNum_t localClientNum,visionSetMode_t visMode,visionSetCodeLeafType_t leaf,
+          char *name,int duration)
 
 {
   char cVar1;
@@ -5237,10 +5223,10 @@ CG_VisionSetFromScript
   visionSetBlend_t *pvVar9;
   float fVar10;
   
-  if (param_4 != (char *)0x0) {
-    pcVar6 = CG_GetLocalClientGlobals(param_1);
-    if (param_2 == VISIONSET_SCRIPT) {
-      if (*param_4 != '\0') {
+  if (name != (char *)0x0) {
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+    if (visMode == VISIONSET_SCRIPT) {
+      if (*name != '\0') {
         CG_VisionSetUpdateToNode(&pcVar6->cvsData,pcVar6->time,VISIONSET_BLENDTYPE_CT_B);
         fVar10 = CG_VisionSetGetLerp((pcVar6->cvsData).archived.visionBlends + 0x10,pcVar6->time);
         if (fVar10 == 0.0) {
@@ -5291,25 +5277,25 @@ CG_VisionSetFromScript
         *(undefined8 *)&pvVar8->field_0x98 = uVar2;
         *(undefined8 *)&pvVar8->field_0xa0 = *(undefined8 *)&pvVar9->field_0xa0;
         *(undefined4 *)&pvVar8->field_0xa8 = *(undefined4 *)&pvVar9->field_0xa8;
-        CG_VisionSetRegisterLeafByFile(&pcVar6->cvsData,VISIONSET_LEAFTYPE_LAST,param_4);
+        CG_VisionSetRegisterLeafByFile(&pcVar6->cvsData,VISIONSET_LEAFTYPE_LAST,name);
         CG_VisionSetRegisterBlendStart
-                  (&pcVar6->cvsData,VISIONSET_BLENDTYPE_SCRIPT_BLEND,pcVar6->time,param_5,1,
+                  (&pcVar6->cvsData,VISIONSET_BLENDTYPE_SCRIPT_BLEND,pcVar6->time,duration,1,
                    VISIONSETLERP_SMOOTH);
       }
-      CG_VisionSetScriptOverride(&pcVar6->cvsData,param_4,pcVar6->time,param_5);
+      CG_VisionSetScriptOverride(&pcVar6->cvsData,name,pcVar6->time,duration);
     }
-    else if (param_2 == VISIONSET_FADE_TO_BLACK) {
-      cVar1 = *param_4;
+    else if (visMode == VISIONSET_FADE_TO_BLACK) {
+      cVar1 = *name;
       if (cVar1 != '\0') {
-        CG_VisionSetRegisterLeafByFile(&pcVar6->cvsData,VISIONSET_LEAFTYPE_FADE_BLACK,param_4);
+        CG_VisionSetRegisterLeafByFile(&pcVar6->cvsData,VISIONSET_LEAFTYPE_FADE_BLACK,name);
       }
       CG_VisionSetRegisterBlendStart
-                (&pcVar6->cvsData,VISIONSET_BLENDTYPE_FADE_BLACK,pcVar6->time,param_5,
+                (&pcVar6->cvsData,VISIONSET_BLENDTYPE_FADE_BLACK,pcVar6->time,duration,
                  (uint)(cVar1 != '\0'),VISIONSETLERP_SMOOTH);
     }
     else {
-      bVar5 = CG_VisionSetRegisterLeafByFile(&pcVar6->cvsData,param_3,param_4);
-      if ((bVar5) && (param_2 == VISIONSET_KILLCAM)) {
+      bVar5 = CG_VisionSetRegisterLeafByFile(&pcVar6->cvsData,leaf,name);
+      if ((bVar5) && (visMode == VISIONSET_KILLCAM)) {
         pcVar6->hasKillcamThirdpersonVisionSet = true;
       }
     }

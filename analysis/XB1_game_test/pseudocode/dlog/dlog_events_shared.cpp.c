@@ -9,7 +9,7 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Dlog_ShouldRecordPerformance(LocalClientNum_t param_1)
+bool __cdecl Dlog_ShouldRecordPerformance(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -24,15 +24,17 @@ bool __cdecl Dlog_ShouldRecordPerformance(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_dlog_perf_output);
-  if (((pdVar1->current).enabled != false) && (bVar2 = CL_Mgr_IsClientActive(param_1), bVar2)) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (((pdVar1->current).enabled != false) && (bVar2 = CL_Mgr_IsClientActive(localClientNum), bVar2)
+     ) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (((int)param_1 < cg_t::ms_allocatedCount) && (bVar2 = Com_FrontEnd_IsInFrontEnd(), !bVar2)) {
+    if (((int)localClientNum < cg_t::ms_allocatedCount) &&
+       (bVar2 = Com_FrontEnd_IsInFrontEnd(), !bVar2)) {
       bVar2 = R_Cinematic_IsStartedOrPendingStart();
       if ((bVar2) &&
          ((DVARBOOL_bg_cinematicFullscreen != (dvar_t *)0x0 &&
@@ -40,19 +42,19 @@ bool __cdecl Dlog_ShouldRecordPerformance(LocalClientNum_t param_1)
                              (DVARBOOL_bg_cinematicFullscreen,"bg_cinematicFullscreen"), bVar2)))) {
         return false;
       }
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0xae,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (clientUIActives[(int)param_1].connectionState == CA_ACTIVE) {
+      if (clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) {
         GVar3 = Com_GameMode_GetActiveGameMode();
         if (GVar3 != MP) {
           return true;
         }
-        if ((uint)cl_maxLocalClients <= param_1) {
+        if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h"
                              ,0xa6,ASSERT_TYPE_ASSERT,
@@ -67,14 +69,14 @@ bool __cdecl Dlog_ShouldRecordPerformance(LocalClientNum_t param_1)
                              ,0xa7,ASSERT_TYPE_ASSERT,
                              "(BG_GameInterface_GameModeIsMP( ms_activeClientType ))","%s");
         }
-        if (ClActiveClient::ms_activeClients[(int)param_1] == (ClActiveClient *)0x0) {
+        if (ClActiveClient::ms_activeClients[(int)localClientNum] == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h"
                              ,0xa8,ASSERT_TYPE_ASSERT,"(ms_activeClients[localClientNum])","%s");
         }
-        if (((ClActiveClient::ms_activeClients[(int)param_1][1].mouseDx[1] != 6) &&
-            (bVar2 = CG_MainMP_IsPrematchCountdown(param_1), !bVar2)) &&
-           (PVar4 = CG_MainMP_GetPostGameState(param_1), PVar4 == UI_POST_GAME_INACTIVE)) {
+        if (((ClActiveClient::ms_activeClients[(int)localClientNum][1].mouseDx[1] != 6) &&
+            (bVar2 = CG_MainMP_IsPrematchCountdown(localClientNum), !bVar2)) &&
+           (PVar4 = CG_MainMP_GetPostGameState(localClientNum), PVar4 == UI_POST_GAME_INACTIVE)) {
           return true;
         }
       }

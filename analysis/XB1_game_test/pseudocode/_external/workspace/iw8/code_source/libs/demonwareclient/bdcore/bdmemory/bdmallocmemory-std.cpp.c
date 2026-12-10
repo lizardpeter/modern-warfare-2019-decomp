@@ -13,31 +13,31 @@ void __cdecl `dynamic_initializer_for_'bdMallocMemory::m_mutex__(void)
 
 // 143599A90  allocate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmallocmemory-std.cpp:33)
 
-void * __cdecl bdMallocMemory::allocate(ulong64 param_1)
+void * __cdecl bdMallocMemory::allocate(ulong64 size)
 
 {
-  bdMemoryChainElement *pbVar1;
-  void *pvVar2;
+  bdMemoryChainElement *link;
+  void *pvVar1;
   
-  pbVar1 = bdAlignedOffsetMalloc(param_1 + 0x28,8,0x28);
-  pvVar2 = recordMemory(pbVar1,param_1,false);
-  return pvVar2;
+  link = bdAlignedOffsetMalloc(size + 0x28,8,0x28);
+  pvVar1 = recordMemory(link,size,false);
+  return pvVar1;
 }
 
 
 // 143599AD0  deallocate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmallocmemory-std.cpp:43)
 
-void __cdecl bdMallocMemory::deallocate(void *param_1)
+void __cdecl bdMallocMemory::deallocate(void *p)
 
 {
-  if (param_1 != (void *)0x0) {
-    bdHandleAssert(*(char *)((longlong)param_1 + -0x18) == '\0',"link->m_aligned == false",
+  if (p != (void *)0x0) {
+    bdHandleAssert(*(char *)((longlong)p + -0x18) == '\0',"link->m_aligned == false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdmemory\\bdmallocmemory-std.cpp"
                    ,"bdMallocMemory::deallocate",0x32,
                    "Memory block allocated as aligned but is being deallocated with bdMallocMemory::deallocate. Use bdMallocMemory::alignedDeallocate instead."
                   );
-    eraseMemory((bdMemoryChainElement *)((longlong)param_1 + -0x28));
-    bdAlignedOffsetFree((bdMemoryChainElement *)((longlong)param_1 + -0x28));
+    eraseMemory((bdMemoryChainElement *)((longlong)p + -0x28));
+    bdAlignedOffsetFree((bdMemoryChainElement *)((longlong)p + -0x28));
     return;
   }
   return;
@@ -46,55 +46,55 @@ void __cdecl bdMallocMemory::deallocate(void *param_1)
 
 // 143599DD0  reallocate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmallocmemory-std.cpp:59)
 
-void * __cdecl bdMallocMemory::reallocate(void *param_1,ulong64 param_2)
+void * __cdecl bdMallocMemory::reallocate(void *p,ulong64 size)
 
 {
   longlong lVar1;
   bdMemoryChainElement *pbVar2;
   void *pvVar3;
   
-  if (param_1 != (void *)0x0) {
-    lVar1 = *(longlong *)((longlong)param_1 + -0x20);
-    eraseMemory((bdMemoryChainElement *)((longlong)param_1 + -0x28));
+  if (p != (void *)0x0) {
+    lVar1 = *(longlong *)((longlong)p + -0x20);
+    eraseMemory((bdMemoryChainElement *)((longlong)p + -0x28));
     pbVar2 = bdAlignedOffsetRealloc
-                       ((bdMemoryChainElement *)((longlong)param_1 + -0x28),lVar1 + 0x28,
-                        param_2 + 0x28,8,0x28);
-    pvVar3 = recordMemory(pbVar2,param_2,false);
+                       ((bdMemoryChainElement *)((longlong)p + -0x28),lVar1 + 0x28,size + 0x28,8,
+                        0x28);
+    pvVar3 = recordMemory(pbVar2,size,false);
     return pvVar3;
   }
-  pbVar2 = bdAlignedOffsetMalloc(param_2 + 0x28,8,0x28);
-  pvVar3 = recordMemory(pbVar2,param_2,false);
+  pbVar2 = bdAlignedOffsetMalloc(size + 0x28,8,0x28);
+  pvVar3 = recordMemory(pbVar2,size,false);
   return pvVar3;
 }
 
 
 // 1435998E0  alignedAllocate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmallocmemory-std.cpp:81)
 
-void * __cdecl bdMallocMemory::alignedAllocate(ulong64 param_1,ulong64 param_2)
+void * __cdecl bdMallocMemory::alignedAllocate(ulong64 size,ulong64 align)
 
 {
-  bdMemoryChainElement *pbVar1;
-  void *pvVar2;
+  bdMemoryChainElement *link;
+  void *pvVar1;
   
-  pbVar1 = bdAlignedOffsetMalloc(param_1 + 0x28,param_2,0x28);
-  pvVar2 = recordMemory(pbVar1,param_1,true);
-  return pvVar2;
+  link = bdAlignedOffsetMalloc(size + 0x28,align,0x28);
+  pvVar1 = recordMemory(link,size,true);
+  return pvVar1;
 }
 
 
 // 143599920  alignedDeallocate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmallocmemory-std.cpp:92)
 
-void __cdecl bdMallocMemory::alignedDeallocate(void *param_1)
+void __cdecl bdMallocMemory::alignedDeallocate(void *p)
 
 {
-  if (param_1 != (void *)0x0) {
-    bdHandleAssert(*(char *)((longlong)param_1 + -0x18) == '\x01',"link->m_aligned == true",
+  if (p != (void *)0x0) {
+    bdHandleAssert(*(char *)((longlong)p + -0x18) == '\x01',"link->m_aligned == true",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdmemory\\bdmallocmemory-std.cpp"
                    ,"bdMallocMemory::alignedDeallocate",99,
                    "Memory block allocated unaligned but is being deallocated with bdMallocMemory::alignedDeallocate. Use bdMallocMemory::deallocate instead."
                   );
-    eraseMemory((bdMemoryChainElement *)((longlong)param_1 + -0x28));
-    bdAlignedOffsetFree((bdMemoryChainElement *)((longlong)param_1 + -0x28));
+    eraseMemory((bdMemoryChainElement *)((longlong)p + -0x28));
+    bdAlignedOffsetFree((bdMemoryChainElement *)((longlong)p + -0x28));
     return;
   }
   return;
@@ -103,24 +103,24 @@ void __cdecl bdMallocMemory::alignedDeallocate(void *param_1)
 
 // 1435999B0  alignedReallocate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmallocmemory-std.cpp:110)
 
-void * __cdecl bdMallocMemory::alignedReallocate(void *param_1,ulong64 param_2,ulong64 param_3)
+void * __cdecl bdMallocMemory::alignedReallocate(void *p,ulong64 size,ulong64 align)
 
 {
   longlong lVar1;
   bdMemoryChainElement *pbVar2;
   void *pvVar3;
   
-  if (param_1 != (void *)0x0) {
-    lVar1 = *(longlong *)((longlong)param_1 + -0x20);
-    eraseMemory((bdMemoryChainElement *)((longlong)param_1 + -0x28));
+  if (p != (void *)0x0) {
+    lVar1 = *(longlong *)((longlong)p + -0x20);
+    eraseMemory((bdMemoryChainElement *)((longlong)p + -0x28));
     pbVar2 = bdAlignedOffsetRealloc
-                       ((bdMemoryChainElement *)((longlong)param_1 + -0x28),lVar1 + 0x28,
-                        param_2 + 0x28,param_3,0x28);
-    pvVar3 = recordMemory(pbVar2,param_2,true);
+                       ((bdMemoryChainElement *)((longlong)p + -0x28),lVar1 + 0x28,size + 0x28,align
+                        ,0x28);
+    pvVar3 = recordMemory(pbVar2,size,true);
     return pvVar3;
   }
-  pbVar2 = bdAlignedOffsetMalloc(param_2 + 0x28,param_3,0x28);
-  pvVar3 = recordMemory(pbVar2,param_2,true);
+  pbVar2 = bdAlignedOffsetMalloc(size + 0x28,align,0x28);
+  pvVar3 = recordMemory(pbVar2,size,true);
   return pvVar3;
 }
 
@@ -171,34 +171,34 @@ bool __cdecl bdMallocMemory::leakCheck(void)
 void __cdecl bdMallocMemory::releaseAllMemory(void)
 
 {
+  bdMemoryChainElement *p;
   bdMemoryChainElement *pbVar1;
-  bdMemoryChainElement *pbVar2;
   
   bdMutex::lock(&m_mutex);
-  pbVar1 = m_memoryChain;
-  while (m_memoryChain = pbVar1, pbVar1 != (bdMemoryChainElement *)0x0) {
+  p = m_memoryChain;
+  while (m_memoryChain = p, p != (bdMemoryChainElement *)0x0) {
     bdMutex::lock(&m_mutex);
-    if (pbVar1->m_magic != 0xbdbd) {
+    if (p->m_magic != 0xbdbd) {
       bdMutex::unlock(&m_mutex);
       bdLogMessage(BD_LOG_ERROR,"err/","mallocmemory",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdmemory\\bdmallocmemory-std.cpp"
                    ,"bdMallocMemory::eraseMemory",0xd0," BD_MEMORY_MAGIC is incorrect.");
       bdMutex::lock(&m_mutex);
     }
-    pbVar2 = pbVar1->m_next;
-    if (pbVar1->m_prev != (bdMemoryChainElement *)0x0) {
-      pbVar1->m_prev->m_next = pbVar1->m_next;
-      pbVar2 = m_memoryChain;
+    pbVar1 = p->m_next;
+    if (p->m_prev != (bdMemoryChainElement *)0x0) {
+      p->m_prev->m_next = p->m_next;
+      pbVar1 = m_memoryChain;
     }
-    m_memoryChain = pbVar2;
-    if (pbVar1->m_next != (bdMemoryChainElement *)0x0) {
-      pbVar1->m_next->m_prev = pbVar1->m_prev;
+    m_memoryChain = pbVar1;
+    if (p->m_next != (bdMemoryChainElement *)0x0) {
+      p->m_next->m_prev = p->m_prev;
     }
-    m_allocatedBytes = m_allocatedBytes - pbVar1->m_size;
+    m_allocatedBytes = m_allocatedBytes - p->m_size;
     m_numAllocations = m_numAllocations - 1;
     bdMutex::unlock(&m_mutex);
-    bdAlignedOffsetFree(pbVar1);
-    pbVar1 = m_memoryChain;
+    bdAlignedOffsetFree(p);
+    p = m_memoryChain;
   }
   bdMutex::unlock(&m_mutex);
   return;
@@ -211,25 +211,24 @@ void __cdecl bdMallocMemory::releaseAllMemory(void)
 // global m_numAllocations 1564c4e70 HighGlobal uint (4)
 // ptradd PTRSUB 1564c4e60 24 1
 
-void * __cdecl
-bdMallocMemory::recordMemory(bdMemoryChainElement *param_1,ulong64 param_2,bool param_3)
+void * __cdecl bdMallocMemory::recordMemory(bdMemoryChainElement *link,ulong64 size,bool aligned)
 
 {
-  if (param_1 != (bdMemoryChainElement *)0x0) {
+  if (link != (bdMemoryChainElement *)0x0) {
     bdMutex::lock(&m_mutex);
-    param_1->m_size = param_2;
-    param_1->m_magic = 0xbdbd;
-    param_1->m_aligned = param_3;
-    param_1->m_next = m_memoryChain;
-    param_1->m_prev = (bdMemoryChainElement *)0x0;
+    link->m_size = size;
+    link->m_magic = 0xbdbd;
+    link->m_aligned = aligned;
+    link->m_next = m_memoryChain;
+    link->m_prev = (bdMemoryChainElement *)0x0;
     if (m_memoryChain != (bdMemoryChainElement *)0x0) {
-      m_memoryChain->m_prev = param_1;
+      m_memoryChain->m_prev = link;
     }
-    m_allocatedBytes = m_allocatedBytes + param_2;
+    m_allocatedBytes = m_allocatedBytes + size;
     m_numAllocations = m_numAllocations + 1;
-    m_memoryChain = param_1;
+    m_memoryChain = link;
     bdMutex::unlock(&m_mutex);
-    return param_1 + 1;
+    return link + 1;
   }
   return (void *)0x0;
 }
@@ -240,29 +239,29 @@ bdMallocMemory::recordMemory(bdMemoryChainElement *param_1,ulong64 param_2,bool 
 // global m_allocatedBytes 1564c4e68 HighGlobal ulong64 (8)
 // global m_numAllocations 1564c4e70 HighGlobal uint (4)
 
-void __cdecl bdMallocMemory::eraseMemory(bdMemoryChainElement *param_1)
+void __cdecl bdMallocMemory::eraseMemory(bdMemoryChainElement *link)
 
 {
   bdMemoryChainElement *pbVar1;
   
   bdMutex::lock(&m_mutex);
-  if (param_1->m_magic != 0xbdbd) {
+  if (link->m_magic != 0xbdbd) {
     bdMutex::unlock(&m_mutex);
     bdLogMessage(BD_LOG_ERROR,"err/","mallocmemory",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdmemory\\bdmallocmemory-std.cpp"
                  ,"bdMallocMemory::eraseMemory",0xd0," BD_MEMORY_MAGIC is incorrect.");
     bdMutex::lock(&m_mutex);
   }
-  pbVar1 = param_1->m_next;
-  if (param_1->m_prev != (bdMemoryChainElement *)0x0) {
-    param_1->m_prev->m_next = param_1->m_next;
+  pbVar1 = link->m_next;
+  if (link->m_prev != (bdMemoryChainElement *)0x0) {
+    link->m_prev->m_next = link->m_next;
     pbVar1 = m_memoryChain;
   }
   m_memoryChain = pbVar1;
-  if (param_1->m_next != (bdMemoryChainElement *)0x0) {
-    param_1->m_next->m_prev = param_1->m_prev;
+  if (link->m_next != (bdMemoryChainElement *)0x0) {
+    link->m_next->m_prev = link->m_prev;
   }
-  m_allocatedBytes = m_allocatedBytes - param_1->m_size;
+  m_allocatedBytes = m_allocatedBytes - link->m_size;
   m_numAllocations = m_numAllocations - 1;
   bdMutex::unlock(&m_mutex);
   return;

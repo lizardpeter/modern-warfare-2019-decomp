@@ -5,10 +5,10 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdPooledStorage * __thiscall
-bdPooledStorage::bdPooledStorage(bdPooledStorage *this,bdRemoteTaskManager *param_1)
+bdPooledStorage::bdPooledStorage(bdPooledStorage *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  bdContentStreamingBase::bdContentStreamingBase((bdContentStreamingBase *)this,param_1);
+  bdContentStreamingBase::bdContentStreamingBase((bdContentStreamingBase *)this,remoteTaskManager);
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -33,8 +33,8 @@ void __thiscall bdPooledStorage::~bdPooledStorage(bdPooledStorage *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdPooledStorage::upload
-          (bdPooledStorage *this,bdUploadInterceptor *param_1,ushort param_2,char *param_3,
-          uint param_4,bdTag *param_5,bdFileID *param_6,char *param_7)
+          (bdPooledStorage *this,bdUploadInterceptor *uploadHandler,ushort category,char *fileName,
+          uint numTags,bdTag *tags,bdFileID *fileID,char *DEPRECATED_clientLocale)
 
 {
   int *piVar1;
@@ -51,12 +51,12 @@ bdPooledStorage::upload
   undefined8 *local_28;
   
   cVar4 = (**(code **)(this->_padding_ + 8))
-                    (this,0,0,CONCAT62(in_register_00000082,param_2),0,
-                     CONCAT44(in_stack_0000002c,param_4),(short)param_3,0,0,param_5._0_4_,param_6,
-                     param_7,0,0,0,0,0);
+                    (this,0,0,CONCAT62(in_register_00000082,category),0,
+                     CONCAT44(in_stack_0000002c,numTags),(short)fileName,0,0,tags._0_4_,fileID,
+                     DEPRECATED_clientLocale,0,0,0,0,0);
   if (cVar4 == '\0') {
-    *param_1 = (bdUploadInterceptor)0x0;
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    *uploadHandler = (bdUploadInterceptor)0x0;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)uploadHandler;
   }
   bVar6 = _preUpload(this);
   bdReference<bdRemoteTask>::operator=
@@ -92,7 +92,7 @@ bdPooledStorage::upload
     bVar2 = true;
     local_30 = bVar7;
   }
-  *param_1 = bVar7;
+  *uploadHandler = bVar7;
   if (bVar7 != (bdUploadInterceptor)0x0) {
     LOCK();
     *(int *)((longlong)bVar7 + 8) = *(int *)((longlong)bVar7 + 8) + 1;
@@ -120,7 +120,7 @@ bdPooledStorage::upload
       (**(code **)*local_28)(local_28,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)uploadHandler;
 }
 
 
@@ -130,8 +130,8 @@ bdPooledStorage::upload
 
 bdReference<bdRemoteTask> __thiscall
 bdPooledStorage::upload
-          (bdPooledStorage *this,void *param_1,uint param_2,ushort param_3,char *param_4,
-          uint param_5,bdTag *param_6,bdFileID *param_7)
+          (bdPooledStorage *this,void *fileData,uint fileSize,ushort category,char *fileName,
+          uint numTags,bdTag *tags,bdFileID *fileID)
 
 {
   int *piVar1;
@@ -147,8 +147,8 @@ bdPooledStorage::upload
   
   cVar4 = (**(code **)(this->_padding_ + 8))();
   if (cVar4 == '\0') {
-    *(undefined8 *)param_1 = 0;
-    return (bdReference<bdRemoteTask>)param_1;
+    *(undefined8 *)fileData = 0;
+    return (bdReference<bdRemoteTask>)fileData;
   }
   bVar6 = _preUpload(this);
   bdReference<bdRemoteTask>::operator=
@@ -184,7 +184,7 @@ bdPooledStorage::upload
     bVar2 = true;
     local_30 = puVar7;
   }
-  *(undefined8 **)param_1 = puVar7;
+  *(undefined8 **)fileData = puVar7;
   if (puVar7 != (undefined8 *)0x0) {
     LOCK();
     *(int *)(puVar7 + 1) = *(int *)(puVar7 + 1) + 1;
@@ -212,7 +212,7 @@ bdPooledStorage::upload
       (**(code **)*local_28)(local_28,1);
     }
   }
-  return (bdReference<bdRemoteTask>)param_1;
+  return (bdReference<bdRemoteTask>)fileData;
 }
 
 
@@ -222,8 +222,8 @@ bdPooledStorage::upload
 
 bdReference<bdRemoteTask> __thiscall
 bdPooledStorage::download
-          (bdPooledStorage *this,ulong64 param_1,bdDownloadInterceptor *param_2,
-          bdFileMetaData *param_3,uint param_4,uint param_5)
+          (bdPooledStorage *this,ulong64 fileID,bdDownloadInterceptor *downloadHandler,
+          bdFileMetaData *pooledMetaData,uint startByte,uint endByte)
 
 {
   longlong *plVar1;
@@ -246,11 +246,12 @@ bdPooledStorage::download
   local_20 = 0xfffffffffffffffe;
   pbVar7 = (bdTaskByteBuffer *)0x0;
   bVar5 = bdContentStreamingBase::initDownload
-                    ((bdContentStreamingBase *)this,(void *)0x0,0,(bdDownloadInterceptor *)param_3,
-                     (bdFileMetaData *)CONCAT44(in_stack_0000002c,param_4),param_5,in_stack_00000038
-                     ,(bdLiveStreamingFileMetaData *)0x0,-1);
+                    ((bdContentStreamingBase *)this,(void *)0x0,0,
+                     (bdDownloadInterceptor *)pooledMetaData,
+                     (bdFileMetaData *)CONCAT44(in_stack_0000002c,startByte),endByte,
+                     in_stack_00000038,(bdLiveStreamingFileMetaData *)0x0,-1);
   if (bVar5) {
-    this->_padding_ = (longlong)param_2;
+    this->_padding_ = (longlong)downloadHandler;
     local_38.m_ptr = (bdRemoteTask *)0x0;
     local_28 = bdMemory::allocate(0x58);
     if (local_28 != (bdTaskByteBuffer *)0x0) {
@@ -305,7 +306,7 @@ bdPooledStorage::download
       bVar5 = true;
       local_30 = puVar9;
     }
-    *(undefined8 **)param_1 = puVar9;
+    *(undefined8 **)fileID = puVar9;
     if (puVar9 != (undefined8 *)0x0) {
       LOCK();
       *(int *)(puVar9 + 1) = *(int *)(puVar9 + 1) + 1;
@@ -333,9 +334,9 @@ bdPooledStorage::download
     }
   }
   else {
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)fileID = 0;
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -343,7 +344,7 @@ bdPooledStorage::download
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdPooledStorage::remove(bdPooledStorage *this,ulong64 param_1)
+bdReference<bdRemoteTask> __thiscall bdPooledStorage::remove(bdPooledStorage *this,ulong64 fileID)
 
 {
   int *piVar1;
@@ -410,7 +411,7 @@ bdReference<bdRemoteTask> __thiscall bdPooledStorage::remove(bdPooledStorage *th
       bVar5 = true;
       local_38 = puVar9;
     }
-    *(undefined8 **)param_1 = puVar9;
+    *(undefined8 **)fileID = puVar9;
     if (puVar9 != (undefined8 *)0x0) {
       LOCK();
       *(int *)(puVar9 + 1) = *(int *)(puVar9 + 1) + 1;
@@ -448,9 +449,9 @@ bdReference<bdRemoteTask> __thiscall bdPooledStorage::remove(bdPooledStorage *th
     }
   }
   else {
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)fileID = 0;
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -460,8 +461,8 @@ bdReference<bdRemoteTask> __thiscall bdPooledStorage::remove(bdPooledStorage *th
 
 bdReference<bdRemoteTask> __thiscall
 bdPooledStorage::uploadSummaryMetaData
-          (bdPooledStorage *this,ulong64 param_1,void *param_2,uint param_3,void *param_4,
-          uint param_5,uint param_6,bdTag *param_7)
+          (bdPooledStorage *this,ulong64 fileID,void *summaryData,uint summaryDataSize,
+          void *metaData,uint metaDataSize,uint numTags,bdTag *tags)
 
 {
   int *piVar1;
@@ -478,13 +479,13 @@ bdPooledStorage::uploadSummaryMetaData
   undefined8 *local_28;
   
   cVar4 = (**(code **)(this->_padding_ + 8))
-                    (this,0,CONCAT44(in_register_0000008c,param_3),0,param_4._0_4_,0,0,
-                     CONCAT44(in_stack_00000034,param_5),param_6,param_7._0_4_);
+                    (this,0,CONCAT44(in_register_0000008c,summaryDataSize),0,metaData._0_4_,0,0,
+                     CONCAT44(in_stack_00000034,metaDataSize),numTags,tags._0_4_);
   if (cVar4 == '\0') {
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)fileID = 0;
   }
   else {
-    this->_padding_ = (longlong)param_2;
+    this->_padding_ = (longlong)summaryData;
     bVar6 = _preUploadSummary(this);
     bdReference<bdRemoteTask>::operator=
               ((bdReference<bdRemoteTask> *)&this->_padding_,
@@ -517,7 +518,7 @@ bdPooledStorage::uploadSummaryMetaData
       bVar2 = true;
       local_30 = puVar7;
     }
-    *(undefined8 **)param_1 = puVar7;
+    *(undefined8 **)fileID = puVar7;
     if (puVar7 != (undefined8 *)0x0) {
       LOCK();
       *(int *)(puVar7 + 1) = *(int *)(puVar7 + 1) + 1;
@@ -546,7 +547,7 @@ bdPooledStorage::uploadSummaryMetaData
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -556,8 +557,8 @@ bdPooledStorage::uploadSummaryMetaData
 
 bdReference<bdRemoteTask> __thiscall
 bdPooledStorage::downloadSummary
-          (bdPooledStorage *this,ulong64 param_1,void *param_2,uint param_3,uint param_4,
-          uint param_5)
+          (bdPooledStorage *this,ulong64 fileID,void *summaryData,uint summaryDataSize,
+          uint startByte,uint endByte)
 
 {
   int *piVar1;
@@ -582,11 +583,12 @@ bdPooledStorage::downloadSummary
   plVar2 = &this->_padding_;
   bdFileMetaData::reset((bdFileMetaData *)plVar2);
   bVar5 = bdContentStreamingBase::initDownload
-                    ((bdContentStreamingBase *)this,(void *)CONCAT44(in_register_0000008c,param_3),
-                     param_4,(bdDownloadInterceptor *)0x0,(bdFileMetaData *)plVar2,param_5,
-                     in_stack_00000038,(bdLiveStreamingFileMetaData *)0x0,-1);
+                    ((bdContentStreamingBase *)this,
+                     (void *)CONCAT44(in_register_0000008c,summaryDataSize),startByte,
+                     (bdDownloadInterceptor *)0x0,(bdFileMetaData *)plVar2,endByte,in_stack_00000038
+                     ,(bdLiveStreamingFileMetaData *)0x0,-1);
   if (bVar5) {
-    this->_padding_ = (longlong)param_2;
+    this->_padding_ = (longlong)summaryData;
     local_50.m_ptr = (bdRemoteTask *)0x0;
     local_40 = bdMemory::allocate(0x58);
     if (local_40 != (bdTaskByteBuffer *)0x0) {
@@ -641,7 +643,7 @@ bdPooledStorage::downloadSummary
       bVar5 = true;
       local_48 = puVar9;
     }
-    *(undefined8 **)param_1 = puVar9;
+    *(undefined8 **)fileID = puVar9;
     if (puVar9 != (undefined8 *)0x0) {
       LOCK();
       *(int *)(puVar9 + 1) = *(int *)(puVar9 + 1) + 1;
@@ -669,9 +671,9 @@ bdPooledStorage::downloadSummary
     }
   }
   else {
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)fileID = 0;
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -681,62 +683,62 @@ bdPooledStorage::downloadSummary
 
 bdReference<bdRemoteTask> __thiscall
 bdPooledStorage::getPooledMetaDataByID
-          (bdPooledStorage *this,uint param_1,ulong64 *param_2,bdFileMetaData *param_3)
+          (bdPooledStorage *this,uint numFiles,ulong64 *fileIDs,bdFileMetaData *fileMetas)
 
 {
   longlong *plVar1;
-  uint uVar2;
-  longlong lVar3;
+  uint numElements;
+  longlong lVar2;
   bdTaskByteBuffer *this_00;
-  bdTaskByteBuffer *pbVar4;
+  bdTaskByteBuffer *pbVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar5;
-  ulonglong uVar6;
+  bdRemoteTask *newTask;
+  ulonglong uVar4;
   bdReference<bdTaskByteBuffer> local_res8;
   bdRemoteTask *local_res10;
   bdTaskResult *in_stack_00000028;
   
-  pbVar5 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  uVar6 = (ulonglong)param_2 & 0xffffffff;
-  pbVar4 = (bdTaskByteBuffer *)0x0;
-  pbVar5->_padding_ = 0;
-  uVar2 = (uint)param_2;
-  local_res10 = pbVar5;
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,numFiles);
+  uVar4 = (ulonglong)fileIDs & 0xffffffff;
+  pbVar3 = (bdTaskByteBuffer *)0x0;
+  newTask->_padding_ = 0;
+  numElements = (uint)fileIDs;
+  local_res10 = newTask;
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
-    pbVar4 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,uVar2 * 8 + 0x53,true);
+    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,numElements * 8 + 0x53,true);
   }
-  if (pbVar4 != (bdTaskByteBuffer *)0x0) {
+  if (pbVar3 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
+    *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  local_res8.m_ptr = pbVar4;
+  local_res8.m_ptr = pbVar3;
   bdRemoteTaskManager::initTaskBuffer(&local_res8,':','\x01');
-  bdByteBuffer::writeArrayStart((bdByteBuffer *)local_res8.m_ptr,'\n',uVar2,8);
-  if (uVar2 != 0) {
+  bdByteBuffer::writeArrayStart((bdByteBuffer *)local_res8.m_ptr,'\n',numElements,8);
+  if (numElements != 0) {
     do {
-      bdByteBuffer::writeUInt64((bdByteBuffer *)local_res8.m_ptr,*(ulong64 *)param_3);
-      param_3 = (bdFileMetaData *)&param_3->field_0x8;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdByteBuffer::writeUInt64((bdByteBuffer *)local_res8.m_ptr,*(ulong64 *)fileMetas);
+      fileMetas = (bdFileMetaData *)&fileMetas->field_0x8;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   bdByteBuffer::writeArrayEnd((bdByteBuffer *)local_res8.m_ptr);
   bdRemoteTaskManager::startTask
-            ((bdRemoteTaskManager *)this->_padding_,(bdReference<bdRemoteTask> *)pbVar5,&local_res8)
-  ;
-  bdRemoteTask::setTaskResult((bdRemoteTask *)pbVar5->_padding_,in_stack_00000028,uVar2);
+            ((bdRemoteTaskManager *)this->_padding_,(bdReference<bdRemoteTask> *)newTask,&local_res8
+            );
+  bdRemoteTask::setTaskResult((bdRemoteTask *)newTask->_padding_,in_stack_00000028,numElements);
   if (local_res8.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(local_res8.m_ptr)->_padding_;
-    lVar3 = *plVar1;
+    lVar2 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) && (local_res8.m_ptr != (bdTaskByteBuffer *)0x0)) {
+    if (((int)lVar2 == 1) && (local_res8.m_ptr != (bdTaskByteBuffer *)0x0)) {
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)pbVar5;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -783,7 +785,7 @@ bdReference<bdRemoteTask> __thiscall bdPooledStorage::_preUpload(bdPooledStorage
 
 {
   longlong *plVar1;
-  char *_Buf;
+  char *s;
   int iVar2;
   longlong lVar3;
   void *pvVar4;
@@ -798,12 +800,12 @@ bdReference<bdRemoteTask> __thiscall bdPooledStorage::_preUpload(bdPooledStorage
   pbVar8 = (bdTaskByteBuffer *)0x0;
   iVar6 = 0;
   in_RDX->_padding_ = 0;
-  _Buf = (char *)((longlong)&this->_padding_ + 2);
-  if (_Buf != (char *)0x0) {
-    pvVar4 = memchr(_Buf,0,0x80);
+  s = (char *)((longlong)&this->_padding_ + 2);
+  if (s != (char *)0x0) {
+    pvVar4 = memchr(s,0,0x80);
     iVar6 = 0x80;
     if (pvVar4 != (void *)0x0) {
-      iVar6 = (int)pvVar4 - (int)_Buf;
+      iVar6 = (int)pvVar4 - (int)s;
     }
     iVar6 = iVar6 + 2;
   }
@@ -825,7 +827,7 @@ bdReference<bdRemoteTask> __thiscall bdPooledStorage::_preUpload(bdPooledStorage
     UNLOCK();
   }
   bdRemoteTaskManager::initTaskBuffer(local_res8,':','\x05');
-  bdByteBuffer::writeString((bdByteBuffer *)local_res8[0].m_ptr,_Buf,0x81);
+  bdByteBuffer::writeString((bdByteBuffer *)local_res8[0].m_ptr,s,0x81);
   bdByteBuffer::writeUInt16
             ((bdByteBuffer *)local_res8[0].m_ptr,*(ushort *)((longlong)&this->_padding_ + 2));
   bdByteBuffer::writeArrayStart
@@ -1149,8 +1151,8 @@ uint __thiscall bdPooledStorage::getMaxMetaDataSize(bdPooledStorage *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdPooledStorage::uploadLiveStream
-          (bdPooledStorage *this,bdUploadInterceptor *param_1,ushort param_2,char *param_3,
-          uint param_4,bdTag *param_5,bdFileID *param_6)
+          (bdPooledStorage *this,bdUploadInterceptor *uploadHandler,ushort category,char *fileName,
+          uint numTags,bdTag *tags,bdFileID *fileID)
 
 {
   int *piVar1;
@@ -1166,7 +1168,7 @@ bdPooledStorage::uploadLiveStream
   
   cVar4 = (**(code **)(this->_padding_ + 8))();
   if (cVar4 == '\0') {
-    *param_1 = (bdUploadInterceptor)0x0;
+    *uploadHandler = (bdUploadInterceptor)0x0;
   }
   else {
     this->m_pooledStoragefileID = 0;
@@ -1204,7 +1206,7 @@ bdPooledStorage::uploadLiveStream
       bVar2 = true;
       local_20 = bVar7;
     }
-    *param_1 = bVar7;
+    *uploadHandler = bVar7;
     if (bVar7 != (bdUploadInterceptor)0x0) {
       LOCK();
       *(int *)((longlong)bVar7 + 8) = *(int *)((longlong)bVar7 + 8) + 1;
@@ -1233,7 +1235,7 @@ bdPooledStorage::uploadLiveStream
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)uploadHandler;
 }
 
 
@@ -1243,8 +1245,8 @@ bdPooledStorage::uploadLiveStream
 
 bdReference<bdRemoteTask> __thiscall
 bdPooledStorage::downloadLiveStream
-          (bdPooledStorage *this,ulong64 param_1,bdDownloadInterceptor *param_2,
-          bdLiveStreamingFileMetaData *param_3,short param_4,short param_5)
+          (bdPooledStorage *this,ulong64 fileID,bdDownloadInterceptor *downloadHandler,
+          bdLiveStreamingFileMetaData *pooledMetaData,short partDuration,short partOffset)
 
 {
   int *piVar1;
@@ -1259,16 +1261,17 @@ bdPooledStorage::downloadLiveStream
   undefined8 *local_30;
   undefined8 *local_28;
   
-  *(short *)((longlong)&this->_padding_ + 2) = param_5;
+  *(short *)((longlong)&this->_padding_ + 2) = partOffset;
   bVar3 = bdContentStreamingBase::initDownload
-                    ((bdContentStreamingBase *)this,(void *)0x0,0,(bdDownloadInterceptor *)param_3,
-                     (bdFileMetaData *)0x0,0,0,
-                     (bdLiveStreamingFileMetaData *)CONCAT62(in_stack_0000002a,param_4),param_5);
+                    ((bdContentStreamingBase *)this,(void *)0x0,0,
+                     (bdDownloadInterceptor *)pooledMetaData,(bdFileMetaData *)0x0,0,0,
+                     (bdLiveStreamingFileMetaData *)CONCAT62(in_stack_0000002a,partDuration),
+                     partOffset);
   if (bVar3) {
-    this->_padding_ = (longlong)param_2;
+    this->_padding_ = (longlong)downloadHandler;
     bVar5 = _preDownloadMultiPart
-                      (this,(ulong64)&local_res8,(bdLiveStreamingFileMetaData *)param_2,param_4,
-                       in_stack_00000038);
+                      (this,(ulong64)&local_res8,(bdLiveStreamingFileMetaData *)downloadHandler,
+                       partDuration,in_stack_00000038);
     bdReference<bdRemoteTask>::operator=
               ((bdReference<bdRemoteTask> *)&this->_padding_,
                (bdReference<bdRemoteTask> *)bVar5.m_ptr);
@@ -1300,7 +1303,7 @@ bdPooledStorage::downloadLiveStream
       bVar3 = true;
       local_30 = puVar6;
     }
-    *(undefined8 **)param_1 = puVar6;
+    *(undefined8 **)fileID = puVar6;
     if (puVar6 != (undefined8 *)0x0) {
       LOCK();
       *(int *)(puVar6 + 1) = *(int *)(puVar6 + 1) + 1;
@@ -1330,9 +1333,9 @@ bdPooledStorage::downloadLiveStream
     }
   }
   else {
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)fileID = 0;
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -1352,7 +1355,7 @@ void __thiscall bdPooledStorage::completeLiveStream(bdPooledStorage *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdPooledStorage::preUploadStream
-          (bdPooledStorage *this,ushort param_1,char *param_2,uint param_3,bdTag *param_4)
+          (bdPooledStorage *this,ushort category,char *fileName,uint numTags,bdTag *tags)
 
 {
   char cVar1;
@@ -1360,15 +1363,15 @@ bdPooledStorage::preUploadStream
   undefined4 in_register_0000008c;
   
   cVar1 = (**(code **)(this->_padding_ + 8))
-                    (this,0,0,0,0,CONCAT44(in_register_0000008c,param_3),(short)param_2,0,0,
-                     param_4._0_4_);
+                    (this,0,0,0,0,CONCAT44(in_register_0000008c,numTags),(short)fileName,0,0,
+                     tags._0_4_);
   if (cVar1 == '\0') {
-    ((bdRemoteTask *)CONCAT62(in_register_00000012,param_1))->_padding_ = 0;
+    ((bdRemoteTask *)CONCAT62(in_register_00000012,category))->_padding_ = 0;
   }
   else {
-    _preUploadMultiPart(this,param_1,-1);
+    _preUploadMultiPart(this,category,-1);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT62(in_register_00000012,param_1);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT62(in_register_00000012,category);
 }
 
 
@@ -1380,50 +1383,50 @@ bdReference<bdRemoteTask> __thiscall bdPooledStorage::_postUploadStream(bdPooled
 
 {
   longlong *plVar1;
-  ushort uVar2;
-  uint uVar3;
-  ulong64 uVar4;
-  longlong lVar5;
-  int iVar6;
-  bdTaskByteBuffer *pbVar7;
+  ushort u;
+  uint u_00;
+  ulong64 u_01;
+  longlong lVar2;
+  int i;
+  bdTaskByteBuffer *pbVar3;
   bdRemoteTask *in_RDX;
   bdReference<bdTaskByteBuffer> local_res8 [2];
   bdTaskByteBuffer *local_res18;
   
-  pbVar7 = (bdTaskByteBuffer *)0x0;
-  iVar6 = bdContentStreamingBase::getLastError((bdContentStreamingBase *)this);
-  if (iVar6 - 200U < 100) {
-    iVar6 = 0;
+  pbVar3 = (bdTaskByteBuffer *)0x0;
+  i = bdContentStreamingBase::getLastError((bdContentStreamingBase *)this);
+  if (i - 200U < 100) {
+    i = 0;
   }
-  uVar3 = *(uint *)(this->_padding_ + 0x24);
-  uVar2 = *(ushort *)(this->_padding_ + 0x20);
-  uVar4 = this->_padding_;
+  u_00 = *(uint *)(this->_padding_ + 0x24);
+  u = *(ushort *)(this->_padding_ + 0x20);
+  u_01 = this->_padding_;
   in_RDX->_padding_ = 0;
   local_res18 = bdMemory::allocate(0x58);
   if (local_res18 != (bdTaskByteBuffer *)0x0) {
-    pbVar7 = bdTaskByteBuffer::bdTaskByteBuffer(local_res18,0x5e,true);
+    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(local_res18,0x5e,true);
   }
-  if (pbVar7 != (bdTaskByteBuffer *)0x0) {
+  if (pbVar3 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
+    *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  local_res8[0].m_ptr = pbVar7;
+  local_res8[0].m_ptr = pbVar3;
   bdRemoteTaskManager::initTaskBuffer(local_res8,':','\x15');
-  bdByteBuffer::writeUInt64((bdByteBuffer *)local_res8[0].m_ptr,uVar4);
-  bdByteBuffer::writeUInt16((bdByteBuffer *)local_res8[0].m_ptr,uVar2);
-  bdByteBuffer::writeUInt32((bdByteBuffer *)local_res8[0].m_ptr,uVar3);
-  bdByteBuffer::writeInt32((bdByteBuffer *)local_res8[0].m_ptr,iVar6);
+  bdByteBuffer::writeUInt64((bdByteBuffer *)local_res8[0].m_ptr,u_01);
+  bdByteBuffer::writeUInt16((bdByteBuffer *)local_res8[0].m_ptr,u);
+  bdByteBuffer::writeUInt32((bdByteBuffer *)local_res8[0].m_ptr,u_00);
+  bdByteBuffer::writeInt32((bdByteBuffer *)local_res8[0].m_ptr,i);
   bdRemoteTaskManager::startTask
             ((bdRemoteTaskManager *)this->_padding_,(bdReference<bdRemoteTask> *)in_RDX,local_res8);
   bdRemoteTask::setTaskResult((bdRemoteTask *)in_RDX->_padding_,(bdTaskResult *)this->_padding_,1);
   if (local_res8[0].m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(local_res8[0].m_ptr)->_padding_;
-    lVar5 = *plVar1;
+    lVar2 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar5 == 1) && (local_res8[0].m_ptr != (bdTaskByteBuffer *)0x0)) {
+    if (((int)lVar2 == 1) && (local_res8[0].m_ptr != (bdTaskByteBuffer *)0x0)) {
       (**(code **)(local_res8[0].m_ptr)->_padding_)(local_res8[0].m_ptr,1);
     }
   }
@@ -1436,43 +1439,43 @@ bdReference<bdRemoteTask> __thiscall bdPooledStorage::_postUploadStream(bdPooled
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdPooledStorage::_preUploadMultiPart(bdPooledStorage *this,short param_1,short param_2)
+bdPooledStorage::_preUploadMultiPart(bdPooledStorage *this,short offset,short maxResults)
 
 {
   longlong *plVar1;
-  char *_Buf;
+  char *s;
   int iVar2;
   longlong lVar3;
   void *pvVar4;
   bdTaskByteBuffer *pbVar5;
   undefined6 in_register_00000012;
-  bdRemoteTask *pbVar6;
-  int iVar7;
-  bdTaskByteBuffer *pbVar8;
-  uint uVar9;
+  bdRemoteTask *newTask;
+  int iVar6;
+  bdTaskByteBuffer *u;
+  uint uVar7;
   short in_R9W;
   bdReference<bdTaskByteBuffer> local_res8;
   bdRemoteTask *local_res10;
   
-  pbVar6 = (bdRemoteTask *)CONCAT62(in_register_00000012,param_1);
-  pbVar8 = (bdTaskByteBuffer *)0x0;
-  iVar7 = 0;
-  pbVar6->_padding_ = 0;
-  _Buf = (char *)((longlong)&this->_padding_ + 2);
-  local_res10 = pbVar6;
-  if (_Buf != (char *)0x0) {
-    pvVar4 = memchr(_Buf,0,0x80);
-    iVar7 = 0x80;
+  newTask = (bdRemoteTask *)CONCAT62(in_register_00000012,offset);
+  u = (bdTaskByteBuffer *)0x0;
+  iVar6 = 0;
+  newTask->_padding_ = 0;
+  s = (char *)((longlong)&this->_padding_ + 2);
+  local_res10 = newTask;
+  if (s != (char *)0x0) {
+    pvVar4 = memchr(s,0,0x80);
+    iVar6 = 0x80;
     if (pvVar4 != (void *)0x0) {
-      iVar7 = (int)pvVar4 - (int)_Buf;
+      iVar6 = (int)pvVar4 - (int)s;
     }
-    iVar7 = iVar7 + 2;
+    iVar6 = iVar6 + 2;
   }
   iVar2 = *(int *)((longlong)&this->_padding_ + 4);
   pbVar5 = bdMemory::allocate(0x58);
-  local_res8.m_ptr = pbVar8;
+  local_res8.m_ptr = u;
   if (pbVar5 != (bdTaskByteBuffer *)0x0) {
-    local_res8.m_ptr = bdTaskByteBuffer::bdTaskByteBuffer(pbVar5,iVar7 + 0x5c + iVar2 * 0x10,true);
+    local_res8.m_ptr = bdTaskByteBuffer::bdTaskByteBuffer(pbVar5,iVar6 + 0x5c + iVar2 * 0x10,true);
   }
   if (local_res8.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
@@ -1480,33 +1483,34 @@ bdPooledStorage::_preUploadMultiPart(bdPooledStorage *this,short param_1,short p
     UNLOCK();
   }
   bdRemoteTaskManager::initTaskBuffer(&local_res8,':','\x14');
-  bdByteBuffer::writeString((bdByteBuffer *)local_res8.m_ptr,_Buf,0x81);
+  bdByteBuffer::writeString((bdByteBuffer *)local_res8.m_ptr,s,0x81);
   bdByteBuffer::writeUInt16
             ((bdByteBuffer *)local_res8.m_ptr,*(ushort *)((longlong)&this->_padding_ + 2));
   bdByteBuffer::writeArrayStart
             ((bdByteBuffer *)local_res8.m_ptr,'\n',*(int *)((longlong)&this->_padding_ + 4) * 2,8);
-  pbVar5 = pbVar8;
+  pbVar5 = u;
   if (*(int *)((longlong)&this->_padding_ + 4) != 0) {
     do {
       bdByteBuffer::writeUInt64
                 ((bdByteBuffer *)local_res8.m_ptr,(&this->_padding_)[(longlong)pbVar5 * 8]);
       bdByteBuffer::writeUInt64
                 ((bdByteBuffer *)local_res8.m_ptr,(&this->_padding_)[(longlong)pbVar5 * 8]);
-      uVar9 = (int)pbVar5 + 1;
-      pbVar5 = (bdTaskByteBuffer *)(ulonglong)uVar9;
-    } while (uVar9 < *(uint *)((longlong)&this->_padding_ + 4));
+      uVar7 = (int)pbVar5 + 1;
+      pbVar5 = (bdTaskByteBuffer *)(ulonglong)uVar7;
+    } while (uVar7 < *(uint *)((longlong)&this->_padding_ + 4));
   }
   bdByteBuffer::writeArrayEnd((bdByteBuffer *)local_res8.m_ptr);
-  bdByteBuffer::writeInt16((bdByteBuffer *)local_res8.m_ptr,param_2);
+  bdByteBuffer::writeInt16((bdByteBuffer *)local_res8.m_ptr,maxResults);
   bdByteBuffer::writeInt16((bdByteBuffer *)local_res8.m_ptr,in_R9W);
   if (this->m_fileIDReady != false) {
-    pbVar8 = (bdTaskByteBuffer *)this->m_pooledStoragefileID;
+    u = (bdTaskByteBuffer *)this->m_pooledStoragefileID;
   }
-  bdByteBuffer::writeUInt64((bdByteBuffer *)local_res8.m_ptr,(ulong64)pbVar8);
+  bdByteBuffer::writeUInt64((bdByteBuffer *)local_res8.m_ptr,(ulong64)u);
   bdRemoteTaskManager::startTask
-            ((bdRemoteTaskManager *)this->_padding_,(bdReference<bdRemoteTask> *)pbVar6,&local_res8)
+            ((bdRemoteTaskManager *)this->_padding_,(bdReference<bdRemoteTask> *)newTask,&local_res8
+            );
+  bdRemoteTask::setTaskResult((bdRemoteTask *)newTask->_padding_,(bdTaskResult *)&this->_padding_,1)
   ;
-  bdRemoteTask::setTaskResult((bdRemoteTask *)pbVar6->_padding_,(bdTaskResult *)&this->_padding_,1);
   if (local_res8.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(local_res8.m_ptr)->_padding_;
@@ -1517,7 +1521,7 @@ bdPooledStorage::_preUploadMultiPart(bdPooledStorage *this,short param_1,short p
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)pbVar6;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1527,7 +1531,7 @@ bdPooledStorage::_preUploadMultiPart(bdPooledStorage *this,short param_1,short p
 
 bdReference<bdRemoteTask> __thiscall
 bdPooledStorage::_postUploadMultiPart
-          (bdPooledStorage *this,ulong64 param_1,ushort param_2,uint param_3,int param_4)
+          (bdPooledStorage *this,ulong64 fileID,ushort numParts,uint fileSize,int errorCode)
 
 {
   longlong *plVar1;
@@ -1540,8 +1544,8 @@ bdPooledStorage::_postUploadMultiPart
   int in_stack_00000030;
   
   pbVar3 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)fileID = 0;
+  local_res10 = fileID;
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
     pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,0x5e,true);
@@ -1553,15 +1557,15 @@ bdPooledStorage::_postUploadMultiPart
   }
   local_res8.m_ptr = pbVar3;
   bdRemoteTaskManager::initTaskBuffer(&local_res8,':','\x15');
-  bdByteBuffer::writeUInt64((bdByteBuffer *)local_res8.m_ptr,CONCAT62(in_register_00000082,param_2))
-  ;
-  bdByteBuffer::writeUInt16((bdByteBuffer *)local_res8.m_ptr,(ushort)param_3);
-  bdByteBuffer::writeUInt32((bdByteBuffer *)local_res8.m_ptr,param_4);
+  bdByteBuffer::writeUInt64
+            ((bdByteBuffer *)local_res8.m_ptr,CONCAT62(in_register_00000082,numParts));
+  bdByteBuffer::writeUInt16((bdByteBuffer *)local_res8.m_ptr,(ushort)fileSize);
+  bdByteBuffer::writeUInt32((bdByteBuffer *)local_res8.m_ptr,errorCode);
   bdByteBuffer::writeInt32((bdByteBuffer *)local_res8.m_ptr,in_stack_00000030);
   bdRemoteTaskManager::startTask
-            ((bdRemoteTaskManager *)this->_padding_,(bdReference<bdRemoteTask> *)param_1,&local_res8
-            );
-  bdRemoteTask::setTaskResult(*(bdRemoteTask **)param_1,(bdTaskResult *)this->_padding_,1);
+            ((bdRemoteTaskManager *)this->_padding_,(bdReference<bdRemoteTask> *)fileID,&local_res8)
+  ;
+  bdRemoteTask::setTaskResult(*(bdRemoteTask **)fileID,(bdTaskResult *)this->_padding_,1);
   if (local_res8.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(local_res8.m_ptr)->_padding_;
@@ -1572,7 +1576,7 @@ bdPooledStorage::_postUploadMultiPart
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -1582,8 +1586,8 @@ bdPooledStorage::_postUploadMultiPart
 
 bdReference<bdRemoteTask> __thiscall
 bdPooledStorage::_preDownloadMultiPart
-          (bdPooledStorage *this,ulong64 param_1,bdLiveStreamingFileMetaData *param_2,short param_3,
-          short param_4)
+          (bdPooledStorage *this,ulong64 fileID,bdLiveStreamingFileMetaData *metaData,short offset,
+          short maxResults)
 
 {
   longlong *plVar1;
@@ -1596,8 +1600,8 @@ bdPooledStorage::_preDownloadMultiPart
   short in_stack_00000030;
   
   pbVar3 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)fileID = 0;
+  local_res10 = fileID;
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
     pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,0x57,true);
@@ -1609,14 +1613,14 @@ bdPooledStorage::_preDownloadMultiPart
   }
   local_res8.m_ptr = pbVar3;
   bdRemoteTaskManager::initTaskBuffer(&local_res8,':','\x16');
-  bdByteBuffer::writeUInt64((bdByteBuffer *)local_res8.m_ptr,(ulong64)param_2);
-  bdByteBuffer::writeInt16((bdByteBuffer *)local_res8.m_ptr,param_4);
+  bdByteBuffer::writeUInt64((bdByteBuffer *)local_res8.m_ptr,(ulong64)metaData);
+  bdByteBuffer::writeInt16((bdByteBuffer *)local_res8.m_ptr,maxResults);
   bdByteBuffer::writeInt16((bdByteBuffer *)local_res8.m_ptr,in_stack_00000030);
   bdRemoteTaskManager::startTask
-            ((bdRemoteTaskManager *)this->_padding_,(bdReference<bdRemoteTask> *)param_1,&local_res8
-            );
+            ((bdRemoteTaskManager *)this->_padding_,(bdReference<bdRemoteTask> *)fileID,&local_res8)
+  ;
   bdRemoteTask::setTaskResult
-            (*(bdRemoteTask **)param_1,(bdTaskResult *)CONCAT62(in_register_0000008a,param_3),1);
+            (*(bdRemoteTask **)fileID,(bdTaskResult *)CONCAT62(in_register_0000008a,offset),1);
   if (local_res8.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(local_res8.m_ptr)->_padding_;
@@ -1627,7 +1631,7 @@ bdPooledStorage::_preDownloadMultiPart
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -1636,14 +1640,14 @@ bdPooledStorage::_preDownloadMultiPart
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdPooledStorage::_preUploadPage(bdPooledStorage *this,short param_1)
+bdPooledStorage::_preUploadPage(bdPooledStorage *this,short offset)
 
 {
   undefined6 in_register_00000012;
   short in_R8W;
   
-  _preUploadMultiPart(this,param_1,in_R8W);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT62(in_register_00000012,param_1);
+  _preUploadMultiPart(this,offset,in_R8W);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT62(in_register_00000012,offset);
 }
 
 
@@ -1652,17 +1656,17 @@ bdPooledStorage::_preUploadPage(bdPooledStorage *this,short param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdPooledStorage::_preDownloadPage(bdPooledStorage *this,short param_1)
+bdPooledStorage::_preDownloadPage(bdPooledStorage *this,short offset)
 
 {
   undefined6 in_register_00000012;
   short in_R8W;
   
   _preDownloadMultiPart
-            (this,(ulong64)CONCAT62(in_register_00000012,param_1),
+            (this,(ulong64)CONCAT62(in_register_00000012,offset),
              *(bdLiveStreamingFileMetaData **)(this->_padding_ + 0x10),(short)this->_padding_,in_R8W
             );
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT62(in_register_00000012,param_1);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT62(in_register_00000012,offset);
 }
 
 

@@ -3,37 +3,37 @@
 // 14358A220  hexlify  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbinascii.cpp:57)
 // global hexLookup 1487393d0 HighGlobal char * (8)
 
-void __cdecl bdBinASCII::hexlify(uchar *param_1,uint param_2,char *param_3,uint param_4)
+void __cdecl bdBinASCII::hexlify(uchar *src,uint srcLen,char *dest,uint destLen)
 
 {
   uint uVar1;
   char *pcVar2;
   uint uVar3;
   
-  bdHandleAssert(param_1 != (uchar *)0x0,"src != BD_NULL",
+  bdHandleAssert(src != (uchar *)0x0,"src != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbinascii.cpp"
                  ,"bdBinASCII::hexlify",0x3c,"bdBinASCII::hexlify() src may not be NULL");
-  bdHandleAssert(param_3 != (char *)0x0,"dest != BD_NULL",
+  bdHandleAssert(dest != (char *)0x0,"dest != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbinascii.cpp"
                  ,"bdBinASCII::hexlify",0x3d,"bdBinASCII::hexlify() dest may not be NULL");
-  bdHandleAssert(param_2 * 2 + 1 <= param_4,"destLen >= BD_BIN_TO_HEXIFIED_SIZE(srcLen)",
+  bdHandleAssert(srcLen * 2 + 1 <= destLen,"destLen >= BD_BIN_TO_HEXIFIED_SIZE(srcLen)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbinascii.cpp"
                  ,"bdBinASCII::hexlify",0x40,
                  "bdBinASCII::hexlify() Dest buffer too small: [%d]bytes vs [%d] minimum");
   pcVar2 = hexLookup;
   uVar3 = 0;
-  if (param_2 == 0) {
-    *param_3 = '\0';
+  if (srcLen == 0) {
+    *dest = '\0';
   }
   else {
     do {
       uVar1 = uVar3 * 2;
       uVar3 = uVar3 + 1;
-      param_3[uVar1] = pcVar2[*param_1 >> 4];
-      param_3[uVar1 + 1] = pcVar2[*param_1 & 0xf];
-      param_1 = param_1 + 1;
-    } while (uVar3 < param_2);
-    param_3[param_2 * 2] = '\0';
+      dest[uVar1] = pcVar2[*src >> 4];
+      dest[uVar1 + 1] = pcVar2[*src & 0xf];
+      src = src + 1;
+    } while (uVar3 < srcLen);
+    dest[srcLen * 2] = '\0';
   }
   return;
 }
@@ -41,7 +41,7 @@ void __cdecl bdBinASCII::hexlify(uchar *param_1,uint param_2,char *param_3,uint 
 
 // 14358A3C0  unhexlify  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbinascii.cpp:80)
 
-uint __cdecl bdBinASCII::unhexlify(char *param_1,uint param_2,uchar *param_3,uint param_4)
+uint __cdecl bdBinASCII::unhexlify(char *src,uint srcLen,uchar *dest,uint destLen)
 
 {
   char cVar1;
@@ -52,32 +52,32 @@ uint __cdecl bdBinASCII::unhexlify(char *param_1,uint param_2,uchar *param_3,uin
   ulonglong uVar6;
   byte bVar7;
   
-  bdHandleAssert(param_1 != (char *)0x0,"src != BD_NULL",
+  bdHandleAssert(src != (char *)0x0,"src != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbinascii.cpp"
                  ,"bdBinASCII::unhexlify",0x53,"bdBinASCII::unhexlify() src may not be NULL");
-  bdHandleAssert(param_3 != (uchar *)0x0,"dest != BD_NULL",
+  bdHandleAssert(dest != (uchar *)0x0,"dest != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbinascii.cpp"
                  ,"bdBinASCII::unhexlify",0x54,"bdBinASCII::unhexlify() dest may not be NULL");
-  bdHandleAssert((bool)(~(byte)param_2 & 1),"(srcLen % 2 == 0)",
+  bdHandleAssert((bool)(~(byte)srcLen & 1),"(srcLen % 2 == 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbinascii.cpp"
                  ,"bdBinASCII::unhexlify",0x55,
                  "bdBinASCII::unhexlify() srcLen must be an even number");
-  bdHandleAssert(param_2 >> 1 <= param_4,"destLen >= BD_HEXIFIED_TO_BIN_SIZE(srcLen)",
+  bdHandleAssert(srcLen >> 1 <= destLen,"destLen >= BD_HEXIFIED_TO_BIN_SIZE(srcLen)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbinascii.cpp"
                  ,"bdBinASCII::unhexlify",0x58,
                  "bdBinASCII::hexlify() Dest buffer too small: [%d]bytes vs [%d] minimum");
   uVar4 = 0;
   uVar6 = 0;
-  if (param_2 == 0) {
+  if (srcLen == 0) {
     uVar3 = 0;
   }
   else {
     do {
-      cVar2 = param_1[uVar6];
+      cVar2 = src[uVar6];
       if ((((9 < (byte)(cVar2 - 0x30U)) && (5 < (byte)(cVar2 + 0xbfU))) &&
           (5 < (byte)(cVar2 + 0x9fU))) ||
-         (((cVar1 = param_1[(int)uVar6 + 1], 9 < (byte)(cVar1 - 0x30U) &&
-           (5 < (byte)(cVar1 + 0xbfU))) && (5 < (byte)(cVar1 + 0x9fU))))) {
+         (((cVar1 = src[(int)uVar6 + 1], 9 < (byte)(cVar1 - 0x30U) && (5 < (byte)(cVar1 + 0xbfU)))
+          && (5 < (byte)(cVar1 + 0x9fU))))) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdCore/bdUtilities/bdBinASCII",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbinascii.cpp"
                      ,"bdBinASCII::unhexlify",0x66,"Non-hexadecimal digit found");
@@ -94,7 +94,7 @@ uint __cdecl bdBinASCII::unhexlify(char *param_1,uint param_2,uchar *param_3,uin
           bdHandleAssert(false,"false",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbinascii.cpp"
                          ,"bdHexValueFromDigit",0x30,"Non-hexadecimal digit found [%c]");
-          cVar1 = param_1[(int)uVar6 + 1];
+          cVar1 = src[(int)uVar6 + 1];
           cVar2 = '\0';
         }
       }
@@ -115,10 +115,10 @@ uint __cdecl bdBinASCII::unhexlify(char *param_1,uint param_2,uchar *param_3,uin
       }
       uVar5 = (int)uVar6 + 2;
       uVar6 = (ulonglong)uVar5;
-      param_3[uVar4] = cVar2 << 4 | bVar7;
+      dest[uVar4] = cVar2 << 4 | bVar7;
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
-    } while (uVar5 < param_2);
+    } while (uVar5 < srcLen);
   }
   return uVar3;
 }

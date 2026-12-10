@@ -4,7 +4,7 @@
 
 hknpCircularSurfaceVelocity * __thiscall
 hknpCircularSurfaceVelocity::hknpCircularSurfaceVelocity
-          (hknpCircularSurfaceVelocity *this,hkVector4f *param_1,hkVector4f *param_2)
+          (hknpCircularSurfaceVelocity *this,hkVector4f *pivot,hkVector4f *angVel)
 
 {
   ulong64 uVar1;
@@ -12,11 +12,11 @@ hknpCircularSurfaceVelocity::hknpCircularSurfaceVelocity
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_pivot).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (pivot->m_quad).m128_u64[1];
+  (this->m_pivot).m_quad.m128_u64[0] = (pivot->m_quad).m128_u64[0];
   (this->m_pivot).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_angularVelocity).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (angVel->m_quad).m128_u64[1];
+  (this->m_angularVelocity).m_quad.m128_u64[0] = (angVel->m_quad).m128_u64[0];
   (this->m_angularVelocity).m_quad.m128_u64[1] = uVar1;
   (this->m_velocityIsLocalSpace).m_bool = '\0';
   return this;
@@ -27,8 +27,9 @@ hknpCircularSurfaceVelocity::hknpCircularSurfaceVelocity
 
 void __thiscall
 hknpCircularSurfaceVelocity::calcSurfaceVelocity
-          (hknpCircularSurfaceVelocity *this,hkVector4f *param_1,hkVector4f *param_2,
-          hkTransformf *param_3,hkVector4f *param_4,hkVector4f *param_5)
+          (hknpCircularSurfaceVelocity *this,hkVector4f *positionWs,hkVector4f *normalWs,
+          hkTransformf *shapeTransform,hkVector4f *linearSurfaceVelocityWsOut,
+          hkVector4f *angularSurfaceVelocityWsOut)
 
 {
   undefined1 auVar1 [16];
@@ -39,7 +40,8 @@ hknpCircularSurfaceVelocity::calcSurfaceVelocity
   undefined1 auVar6 [16];
   
   auVar1 = *(undefined1 (*) [16])(this->m_angularVelocity).m_quad.m128_f32;
-  auVar4 = vsubps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])(this->m_pivot).m_quad);
+  auVar4 = vsubps_avx((undefined1  [16])positionWs->m_quad,(undefined1  [16])(this->m_pivot).m_quad)
+  ;
   auVar5 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar2 = vshufps_avx(auVar4,auVar4,0xc9);
   auVar6._0_4_ = auVar5._0_4_ * auVar4._0_4_;
@@ -50,10 +52,10 @@ hknpCircularSurfaceVelocity::calcSurfaceVelocity
   auVar5._4_4_ = auVar2._4_4_ * auVar1._4_4_;
   auVar5._8_4_ = auVar2._8_4_ * auVar1._8_4_;
   auVar5._12_4_ = auVar2._12_4_ * auVar1._12_4_;
-  *(undefined1 (*) [16])(param_5->m_quad).m128_f32 = auVar1;
+  *(undefined1 (*) [16])(angularSurfaceVelocityWsOut->m_quad).m128_f32 = auVar1;
   auVar1 = vsubps_avx(auVar5,auVar6);
   _Var3 = (__m128)vshufps_avx(auVar1,auVar1,0xc9);
-  param_4->m_quad = _Var3;
+  linearSurfaceVelocityWsOut->m_quad = _Var3;
   return;
 }
 

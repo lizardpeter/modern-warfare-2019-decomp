@@ -2,7 +2,7 @@
 
 // 1437BBB70  mp_exch  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_exch.c:23)
 
-void __cdecl mp_exch(mp_int *param_1,mp_int *param_2)
+void __cdecl mp_exch(mp_int *a,mp_int *b)
 
 {
   uint *puVar1;
@@ -14,24 +14,24 @@ void __cdecl mp_exch(mp_int *param_1,mp_int *param_2)
   int iVar7;
   undefined4 uVar8;
   
-  iVar2 = param_2->alloc;
-  iVar3 = param_2->sign;
-  uVar4 = *(undefined4 *)&param_2->field_0xc;
-  iVar5 = param_1->used;
-  iVar6 = param_1->alloc;
-  iVar7 = param_1->sign;
-  uVar8 = *(undefined4 *)&param_1->field_0xc;
-  puVar1 = param_1->dp;
-  param_1->used = param_2->used;
-  param_1->alloc = iVar2;
-  param_1->sign = iVar3;
-  *(undefined4 *)&param_1->field_0xc = uVar4;
-  param_1->dp = param_2->dp;
-  param_2->used = iVar5;
-  param_2->alloc = iVar6;
-  param_2->sign = iVar7;
-  *(undefined4 *)&param_2->field_0xc = uVar8;
-  param_2->dp = puVar1;
+  iVar2 = b->alloc;
+  iVar3 = b->sign;
+  uVar4 = *(undefined4 *)&b->field_0xc;
+  iVar5 = a->used;
+  iVar6 = a->alloc;
+  iVar7 = a->sign;
+  uVar8 = *(undefined4 *)&a->field_0xc;
+  puVar1 = a->dp;
+  a->used = b->used;
+  a->alloc = iVar2;
+  a->sign = iVar3;
+  *(undefined4 *)&a->field_0xc = uVar4;
+  a->dp = b->dp;
+  b->used = iVar5;
+  b->alloc = iVar6;
+  b->sign = iVar7;
+  *(undefined4 *)&b->field_0xc = uVar8;
+  b->dp = puVar1;
   return;
 }
 

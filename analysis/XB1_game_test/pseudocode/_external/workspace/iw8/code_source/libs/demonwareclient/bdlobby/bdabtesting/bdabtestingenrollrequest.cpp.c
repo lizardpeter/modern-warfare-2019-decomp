@@ -35,7 +35,7 @@ void __cdecl reset(void)
 
 bool __thiscall
 bdRESTURI::formatPath<char_[10],unsigned___int64>
-          (bdRESTURI *this,char *param_1,char (*param_2) [10],ulong64 *param_3)
+          (bdRESTURI *this,char *formatString,char (*arg0) [10],ulong64 *arg1)
 
 {
   bool bVar1;
@@ -46,11 +46,11 @@ bdRESTURI::formatPath<char_[10],unsigned___int64>
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_10 = param_1;
+  local_10 = formatString;
   appendNextBlock(this,&local_10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_10);
-  operator<<(this,*param_3);
+  operator<<(this,*arg1);
   appendNextBlock(this,&local_10);
   operator<<(this,local_res8);
   appendNextBlock(this,&local_10);
@@ -75,7 +75,7 @@ bdRESTURI::formatPath<char_[10],unsigned___int64>
 
 bool __thiscall
 bdABTestingEnrollRequest::deserialize
-          (bdABTestingEnrollRequest *this,bdStructBufferDeserializer *param_1)
+          (bdABTestingEnrollRequest *this,bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -94,7 +94,8 @@ bdABTestingEnrollRequest::deserialize
 
 bool __thiscall
 bdABTestingEnrollRequest::serializeWithLobbyService
-          (bdABTestingEnrollRequest *this,bdStructBufferSerializer *param_1,bdLobbyService *param_2)
+          (bdABTestingEnrollRequest *this,bdStructBufferSerializer *serializer,
+          bdLobbyService *lobbyService)
 
 {
   char *_Src;
@@ -113,9 +114,9 @@ bdABTestingEnrollRequest::serializeWithLobbyService
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_d08;
-  if (param_2 != (bdLobbyService *)0x0) {
-    pbVar3 = bdLobbyService::getAuthInfo(param_2);
-    bVar1 = bdHTTPProxyRequest::serializeMethod((bdHTTPProxyRequest *)this,param_1,"POST");
+  if (lobbyService != (bdLobbyService *)0x0) {
+    pbVar3 = bdLobbyService::getAuthInfo(lobbyService);
+    bVar1 = bdHTTPProxyRequest::serializeMethod((bdHTTPProxyRequest *)this,serializer,"POST");
     _Src = pbVar3->m_accountType;
     bdHandleAssert(_Src != (char *)0x0,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
@@ -135,7 +136,7 @@ bdABTestingEnrollRequest::serializeWithLobbyService
     if (bVar1) {
       iVar2 = bdSnprintf(local_438,0x400,"%s/v2/users/%s-%llu/enrollments/?client=%s&context=%s");
       if ((iVar2 - 1U < 0x3ff) &&
-         (bVar1 = bdHTTPProxyRequest::serializeURL((bdHTTPProxyRequest *)this,param_1,local_438),
+         (bVar1 = bdHTTPProxyRequest::serializeURL((bdHTTPProxyRequest *)this,serializer,local_438),
          bVar1)) {
         bVar5 = true;
       }
@@ -148,8 +149,8 @@ bdABTestingEnrollRequest::serializeWithLobbyService
         (bVar1 = bdHTTPProxyHeader::set
                            ((bdHTTPProxyHeader *)local_cb8,"Content-Type","application/json"), bVar1
         )) && (bVar1 = bdHTTPProxyRequest::serializeHeader
-                                 ((bdHTTPProxyRequest *)this,param_1,(bdHTTPProxyHeader *)local_cb8)
-              , bVar1)) {
+                                 ((bdHTTPProxyRequest *)this,serializer,
+                                  (bdHTTPProxyHeader *)local_cb8), bVar1)) {
       bVar1 = true;
     }
     else {
@@ -173,8 +174,8 @@ bdABTestingEnrollRequest::serializeWithLobbyService
 bool __thiscall
 bdRESTURI::
 formatPath<char_[10],unsigned___int64,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg>
-          (bdRESTURI *this,char *param_1,char (*param_2) [10],ulong64 *param_3,bdDummyArg *param_4,
-          bdDummyArg *param_5,bdDummyArg *param_6)
+          (bdRESTURI *this,char *formatString,char (*arg0) [10],ulong64 *arg1,bdDummyArg *arg2,
+          bdDummyArg *arg3,bdDummyArg *arg4)
 
 {
   bool bVar1;
@@ -182,17 +183,17 @@ formatPath<char_[10],unsigned___int64,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyAr
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_res10 = param_1;
+  local_res10 = formatString;
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_3);
+  operator<<(this,*arg1);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_4);
+  operator<<(this,arg2);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_5);
+  operator<<(this,arg3);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_6);
+  operator<<(this,arg4);
   appendNextBlock(this,&local_res10);
   bVar1 = isOK(this);
   if (!bVar1) {
@@ -214,7 +215,7 @@ formatPath<char_[10],unsigned___int64,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyAr
 
 bool __thiscall
 bdABTestingEnrollRequest::restSerializeRequest
-          (bdABTestingEnrollRequest *this,bdRESTRequestBuilder *param_1)
+          (bdABTestingEnrollRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -227,9 +228,9 @@ bdABTestingEnrollRequest::restSerializeRequest
   bdDummyArg local_18 [8];
   char *local_10;
   
-  this_00 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_00 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar2 = bdLobbyService::getAuthInfo(this_00);
-  this_01 = bdRESTRequestBuilder::uri(param_1);
+  this_01 = bdRESTRequestBuilder::uri(builder);
   local_10 = "abtesting/v2/users/{account_type}-{user_id}/enrollments/";
   this_01->m_path[0] = '\0';
   this_01->m_pathLength = 0;
@@ -254,12 +255,12 @@ bdABTestingEnrollRequest::restSerializeRequest
   }
   bVar1 = bdRESTURI::isOK(this_01);
   if (bVar1) {
-    bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_POST);
+    bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_POST);
     if (bVar1) {
-      this_02 = bdRESTRequestBuilder::headers(param_1);
+      this_02 = bdRESTRequestBuilder::headers(builder);
       bVar1 = bdRESTHeaders::setFieldAccept(this_02,BD_MIME_JSON);
       if (bVar1) {
-        bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"abtesting","enroll");
+        bVar1 = bdRESTRequestBuilder::setResourceName(builder,"abtesting","enroll");
         if (bVar1) {
           return true;
         }

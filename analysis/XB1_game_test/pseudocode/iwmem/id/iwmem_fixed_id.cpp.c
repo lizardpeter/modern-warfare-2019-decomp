@@ -111,30 +111,30 @@ uint __cdecl IWMem_FixedID_Add(void)
 
 // 140B3A870  IWMem_FixedID_Remove  (iwmem/id/iwmem_fixed_id.cpp:129)
 
-void __cdecl IWMem_FixedID_Remove(uint param_1)
+void __cdecl IWMem_FixedID_Remove(uint index)
 
 {
   ulong64 *puVar1;
   ulonglong uVar2;
   
   AcquireSRWLockExclusive((PSRWLOCK)&s_iwMemFixedIDGlob.lock);
-  if (0x17f < param_1) {
+  if (0x17f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
-  uVar2 = 0x8000000000000000 >> ((byte)param_1 & 0x3f);
-  if ((s_iwMemFixedIDGlob.usedIDs.m_data[param_1 >> 6] & uVar2) == 0) {
+  uVar2 = 0x8000000000000000 >> ((byte)index & 0x3f);
+  if ((s_iwMemFixedIDGlob.usedIDs.m_data[index >> 6] & uVar2) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\id\\iwmem_fixed_id.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(s_iwMemFixedIDGlob.usedIDs.test( index ))","%s");
   }
-  if (0x17f < param_1) {
+  if (0x17f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xd1,
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
-  puVar1 = s_iwMemFixedIDGlob.usedIDs.m_data + (param_1 >> 6);
+  puVar1 = s_iwMemFixedIDGlob.usedIDs.m_data + (index >> 6);
   *puVar1 = *puVar1 & ~uVar2;
                     /* WARNING: Could not recover jumptable at 0x000140b3a988. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -145,15 +145,15 @@ void __cdecl IWMem_FixedID_Remove(uint param_1)
 
 // 140B3A7D0  IWMem_FixedID_IsValid  (iwmem/id/iwmem_fixed_id.cpp:145)
 
-bool __cdecl IWMem_FixedID_IsValid(uint param_1)
+bool __cdecl IWMem_FixedID_IsValid(uint index)
 
 {
-  if (0x17f < param_1) {
+  if (0x17f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
-  return (s_iwMemFixedIDGlob.usedIDs.m_data[param_1 >> 6] &
-         0x8000000000000000U >> ((byte)param_1 & 0x3f)) != 0;
+  return (s_iwMemFixedIDGlob.usedIDs.m_data[index >> 6] &
+         0x8000000000000000U >> ((byte)index & 0x3f)) != 0;
 }
 

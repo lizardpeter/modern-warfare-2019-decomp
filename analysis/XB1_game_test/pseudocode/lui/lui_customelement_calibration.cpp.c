@@ -8,14 +8,14 @@
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl LUIElement_Calibration_RenderImmediate(LUICalibrationRenderData *param_1)
+void __cdecl LUIElement_Calibration_RenderImmediate(LUICalibrationRenderData *data)
 
 {
-  R_AddCmdSetCodeTexture(4,param_1->image);
-  R_AddCmdSetUICalibrationSwatchColor(&param_1->color);
+  R_AddCmdSetCodeTexture(4,data->image);
+  R_AddCmdSetUICalibrationSwatchColor(&data->color);
   R_AddCmdDrawQuadPicST
-            (param_1->drawVerts,param_1->uMin,param_1->vMin,param_1->uMax,param_1->vMax,
-             &param_1->color,param_1->material);
+            (data->drawVerts,data->uMin,data->vMin,data->uMax,data->vMax,&data->color,data->material
+            );
   return;
 }
 
@@ -49,8 +49,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 LUIElement_Calibration_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   bool bVar1;
@@ -83,14 +83,14 @@ LUIElement_Calibration_Render
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_d8;
-  local_78 = param_5;
-  local_70 = param_7;
-  local_74 = param_6;
-  local_6c = param_4;
+  local_78 = red;
+  local_70 = blue;
+  local_74 = green;
+  local_6c = alpha;
   LUI_CoD_GenerateQuadVerts
-            (param_2->left,param_2->top,param_2->right,param_2->bottom,(vec4_t (*) [4])&local_58);
+            (element->left,element->top,element->right,element->bottom,(vec4_t (*) [4])&local_58);
   local_68 = s_luiCalibrationPassthruMaterial;
-  if ((param_2->currentAnimationState).field7_0x48.userDataBytes[0] != '\0') {
+  if ((element->currentAnimationState).field7_0x48.userDataBytes[0] != '\0') {
     local_68 = s_luiCalibrationDisplayMappingMaterial;
   }
   local_a8 = local_58.v[0];
@@ -101,19 +101,19 @@ LUIElement_Calibration_Render
   local_94 = local_34;
   local_90 = local_28;
   local_8c = local_24;
-  bVar1 = LUIElement_IsImageLike(param_2);
+  bVar1 = LUIElement_IsImageLike(element);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_calibration.cpp"
                        ,0x31,ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
   }
-  local_88 = (param_2->field36_0x110).imageData.uMin;
-  local_84 = (param_2->field36_0x110).imageData.vMin;
-  local_60 = (param_2->field36_0x110).imageData.image;
-  local_80 = (param_2->field36_0x110).imageData.uMax;
-  local_7c = (param_2->field36_0x110).imageData.vMax;
+  local_88 = (element->field36_0x110).imageData.uMin;
+  local_84 = (element->field36_0x110).imageData.vMin;
+  local_60 = (element->field36_0x110).imageData.image;
+  local_80 = (element->field36_0x110).imageData.uMax;
+  local_7c = (element->field36_0x110).imageData.vMax;
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,LUIElement_Calibration_RenderImmediate,&local_a8,0x50,8);
+            (localClientNum,LUIElement_Calibration_RenderImmediate,&local_a8,0x50,8);
   return;
 }
 
@@ -140,47 +140,47 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupCalibration__(voi
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupCalibration(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupCalibration(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
+  LUIElement *element;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
-    iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 < 3) {
-      iVar1 = lua_isuserdata(param_1,1);
+      iVar1 = lua_isuserdata(luaVM,1);
       if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"%s");
+        luaL_error(luaVM,"%s");
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (1 < iVar1) {
-        iVar1 = lua_type(param_1,2);
+        iVar1 = lua_type(luaVM,2);
         if (iVar1 != 5) {
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,"%s");
+          luaL_error(luaVM,"%s");
         }
       }
-      pLVar2 = LUI_ToElement(param_1,1);
-      pLVar2->usageFlags = pLVar2->usageFlags | DISABLE_QUADCACHE;
-      LUI_LUIElement_SetupUIBaseImage(pLVar2,LUIElement_Calibration_Render);
-      iVar1 = lua_gettop(param_1);
+      element = LUI_ToElement(luaVM,1);
+      element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+      LUI_LUIElement_SetupUIBaseImage(element,LUIElement_Calibration_Render);
+      iVar1 = lua_gettop(luaVM);
       if (1 < iVar1) {
-        lua_getfield(param_1,2,"displayMapping");
-        iVar1 = lua_type(param_1,-1);
+        lua_getfield(luaVM,2,"displayMapping");
+        iVar1 = lua_type(luaVM,-1);
         if (iVar1 == 1) {
-          iVar1 = lua_toboolean(param_1,-1);
-          (pLVar2->currentAnimationState).field7_0x48.userDataBytes[0] = 0 < iVar1;
+          iVar1 = lua_toboolean(luaVM,-1);
+          (element->currentAnimationState).field7_0x48.userDataBytes[0] = 0 < iVar1;
         }
-        lua_settop(param_1,-2);
+        lua_settop(luaVM,-2);
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -188,7 +188,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupCalibration(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"%s");
+  luaL_error(luaVM,"%s");
 }
 
 
@@ -203,12 +203,12 @@ int __cdecl LUI_LuaCall_LUIElement_SetupCalibration(lua_State *param_1)
 
 void __cdecl
 LUI_QuadCache_AddDrawListCommand<LUICalibrationRenderData>
-          (LocalClientNum_t param_1,_func___cdecl_void_LUICalibrationRenderData_ptr *param_2,
-          LUICalibrationRenderData *param_3)
+          (LocalClientNum_t localClientNum,_func___cdecl_void_LUICalibrationRenderData_ptr *function
+          ,LUICalibrationRenderData *data)
 
 {
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,(_func___cdecl_void_void_ptr *)param_2,param_3,0x50,8);
+            (localClientNum,(_func___cdecl_void_void_ptr *)function,data,0x50,8);
   return;
 }
 

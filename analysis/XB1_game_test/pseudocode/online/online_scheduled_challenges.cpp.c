@@ -55,11 +55,11 @@ void __cdecl CL_ActivateDaily(void)
 {
   int *piVar1;
   int iVar2;
+  uint controllerIndex;
   uint uVar3;
-  uint uVar4;
-  int iVar5;
-  DWServicesAccess *pDVar6;
-  char *pcVar7;
+  int iVar4;
+  DWServicesAccess *pDVar5;
+  char *context;
   DWAchievementEngine *this;
   undefined1 auStackY_14a8 [32];
   undefined8 *local_1468;
@@ -81,8 +81,8 @@ void __cdecl CL_ActivateDaily(void)
     Com_Printf(0,"usage: activatedaily [offset]\n");
   }
   else {
-    uVar3 = Cmd_LocalControllerIndex();
-    if (8 < uVar3) {
+    controllerIndex = Cmd_LocalControllerIndex();
+    if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_scheduled_challenges.cpp"
                          ,0x33,ASSERT_TYPE_ASSERT,
@@ -90,27 +90,27 @@ void __cdecl CL_ActivateDaily(void)
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
     iVar2 = Cmd_ArgInt(1);
-    uVar4 = LiveStorage_GetUTC();
+    uVar3 = LiveStorage_GetUTC();
     bdAchievementEvent::bdAchievementEvent
-              ((bdAchievementEvent *)local_1448,"login_event",(ulonglong)uVar4);
+              ((bdAchievementEvent *)local_1448,"login_event",(ulonglong)uVar3);
     bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_1448,"version",1);
-    iVar5 = Dvar_GetInt_Internal_DebugName
+    iVar4 = Dvar_GetInt_Internal_DebugName
                       (DVARINT_online_challenge_special_event_day,
                        "online_challenge_special_event_day");
-    if (0 < iVar5) {
+    if (0 < iVar4) {
       bdAchievementEvent::addKeyValue
-                ((bdAchievementEvent *)local_1448,"special_event_day",(longlong)iVar5);
+                ((bdAchievementEvent *)local_1448,"special_event_day",(longlong)iVar4);
     }
     bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_1448,"day_override",(longlong)iVar2)
     ;
     local_1460 = (bdAchievementEvent *)local_1448;
-    pDVar6 = DWServicesAccess::GetInstance();
-    DWServicesAccess::GetTitleID(pDVar6);
-    pcVar7 = va("%u");
+    pDVar5 = DWServicesAccess::GetInstance();
+    DWServicesAccess::GetTitleID(pDVar5);
+    context = va("%u");
     bdReportEventsRequest::bdReportEventsRequest
-              ((bdReportEventsRequest *)local_1128,pcVar7,1,&local_1460,(char *)0x0);
-    pDVar6 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetAchievementEngine(pDVar6,uVar3);
+              ((bdReportEventsRequest *)local_1128,context,1,&local_1460,(char *)0x0);
+    pDVar5 = DWServicesAccess::GetInstance();
+    this = DWServicesAccess::GetAchievementEngine(pDVar5,controllerIndex);
     DWAchievementEngine::reportEvents(this,(bdReportEventsRequest *)&local_1468);
     if (local_1468 != (undefined8 *)0x0) {
       LOCK();
@@ -169,7 +169,7 @@ void __thiscall OnlineScheduledChallenges::OnUnregistered(OnlineScheduledChallen
 // 140E3D590  OutputCurrentState  (online/online_scheduled_challenges.cpp:95)
 
 void __thiscall
-OnlineScheduledChallenges::OutputCurrentState(OnlineScheduledChallenges *this,int param_1)
+OnlineScheduledChallenges::OutputCurrentState(OnlineScheduledChallenges *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"SCHEDULED CHALLENGES DUMP START controllerIndex %d\n");
@@ -335,7 +335,7 @@ void __thiscall OnlineScheduledChallenges::Frame(OnlineScheduledChallenges *this
 // 140E3D510  ControllerFrame  (online/online_scheduled_challenges.cpp:126)
 
 void __thiscall
-OnlineScheduledChallenges::ControllerFrame(OnlineScheduledChallenges *this,int param_1)
+OnlineScheduledChallenges::ControllerFrame(OnlineScheduledChallenges *this,int controllerIndex)
 
 {
   return;
@@ -346,7 +346,7 @@ OnlineScheduledChallenges::ControllerFrame(OnlineScheduledChallenges *this,int p
 
 void __thiscall
 OnlineScheduledChallenges::OnSignedIn
-          (OnlineScheduledChallenges *this,int param_1,GenericSignInState param_2)
+          (OnlineScheduledChallenges *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -357,37 +357,37 @@ OnlineScheduledChallenges::OnSignedIn
 
 void __thiscall
 OnlineScheduledChallenges::OnSignedOut
-          (OnlineScheduledChallenges *this,int param_1,GenericSignOutState param_2)
+          (OnlineScheduledChallenges *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
-  this->m_dailyProgression[param_1].progression[0].id = 0;
-  this->m_dailyProgression[param_1].progression[0].progress = 0;
-  this->m_dailyProgression[param_1].progression[1].id = 0;
-  this->m_dailyProgression[param_1].progression[1].progress = 0;
-  this->m_dailyProgression[param_1].progression[2].id = 0;
-  this->m_dailyProgression[param_1].progression[2].progress = 0;
-  *(undefined8 *)&this->m_dailyProgression[param_1].amount = 0;
-  memset(this->m_weeklyProgression + param_1,0,0x1908);
-  this->m_brDailyProgression[param_1].progression[0].id = 0;
-  this->m_brDailyProgression[param_1].progression[0].progress = 0;
-  this->m_brDailyProgression[param_1].progression[1].id = 0;
-  this->m_brDailyProgression[param_1].progression[1].progress = 0;
-  this->m_brDailyProgression[param_1].progression[2].id = 0;
-  this->m_brDailyProgression[param_1].progression[2].progress = 0;
-  *(undefined8 *)&this->m_brDailyProgression[param_1].amount = 0;
-  memset(this->m_brWeeklyProgression + param_1,0,0x1908);
-  this->m_cpDailyProgression[param_1].progression[0].id = 0;
-  this->m_cpDailyProgression[param_1].progression[0].progress = 0;
-  this->m_cpDailyProgression[param_1].progression[1].id = 0;
-  this->m_cpDailyProgression[param_1].progression[1].progress = 0;
-  this->m_cpDailyProgression[param_1].progression[2].id = 0;
-  this->m_cpDailyProgression[param_1].progression[2].progress = 0;
-  *(undefined8 *)&this->m_cpDailyProgression[param_1].amount = 0;
-  this->m_dailyCurrentIndex[param_1] = 0;
-  this->m_brDailyCurrentIndex[param_1] = 0;
-  this->m_cpDailyCurrentIndex[param_1] = 0;
-  this->m_specialEventDay[param_1] = 0;
-  this->m_brSpecialEventDay[param_1] = 0;
+  this->m_dailyProgression[controllerIndex].progression[0].id = 0;
+  this->m_dailyProgression[controllerIndex].progression[0].progress = 0;
+  this->m_dailyProgression[controllerIndex].progression[1].id = 0;
+  this->m_dailyProgression[controllerIndex].progression[1].progress = 0;
+  this->m_dailyProgression[controllerIndex].progression[2].id = 0;
+  this->m_dailyProgression[controllerIndex].progression[2].progress = 0;
+  *(undefined8 *)&this->m_dailyProgression[controllerIndex].amount = 0;
+  memset(this->m_weeklyProgression + controllerIndex,0,0x1908);
+  this->m_brDailyProgression[controllerIndex].progression[0].id = 0;
+  this->m_brDailyProgression[controllerIndex].progression[0].progress = 0;
+  this->m_brDailyProgression[controllerIndex].progression[1].id = 0;
+  this->m_brDailyProgression[controllerIndex].progression[1].progress = 0;
+  this->m_brDailyProgression[controllerIndex].progression[2].id = 0;
+  this->m_brDailyProgression[controllerIndex].progression[2].progress = 0;
+  *(undefined8 *)&this->m_brDailyProgression[controllerIndex].amount = 0;
+  memset(this->m_brWeeklyProgression + controllerIndex,0,0x1908);
+  this->m_cpDailyProgression[controllerIndex].progression[0].id = 0;
+  this->m_cpDailyProgression[controllerIndex].progression[0].progress = 0;
+  this->m_cpDailyProgression[controllerIndex].progression[1].id = 0;
+  this->m_cpDailyProgression[controllerIndex].progression[1].progress = 0;
+  this->m_cpDailyProgression[controllerIndex].progression[2].id = 0;
+  this->m_cpDailyProgression[controllerIndex].progression[2].progress = 0;
+  *(undefined8 *)&this->m_cpDailyProgression[controllerIndex].amount = 0;
+  this->m_dailyCurrentIndex[controllerIndex] = 0;
+  this->m_brDailyCurrentIndex[controllerIndex] = 0;
+  this->m_cpDailyCurrentIndex[controllerIndex] = 0;
+  this->m_specialEventDay[controllerIndex] = 0;
+  this->m_brSpecialEventDay[controllerIndex] = 0;
   return;
 }
 
@@ -395,7 +395,7 @@ OnlineScheduledChallenges::OnSignedOut
 // 140E3D540  OnDisconnect  (online/online_scheduled_challenges.cpp:144)
 
 void __thiscall
-OnlineScheduledChallenges::OnDisconnect(OnlineScheduledChallenges *this,ONLINE_DISCONNECT param_1)
+OnlineScheduledChallenges::OnDisconnect(OnlineScheduledChallenges *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -405,37 +405,37 @@ OnlineScheduledChallenges::OnDisconnect(OnlineScheduledChallenges *this,ONLINE_D
 // 140E3E750  ResetProgression  (online/online_scheduled_challenges.cpp:150)
 
 void __thiscall
-OnlineScheduledChallenges::ResetProgression(OnlineScheduledChallenges *this,int param_1)
+OnlineScheduledChallenges::ResetProgression(OnlineScheduledChallenges *this,int controllerIndex)
 
 {
-  this->m_dailyProgression[param_1].progression[0].id = 0;
-  this->m_dailyProgression[param_1].progression[0].progress = 0;
-  this->m_dailyProgression[param_1].progression[1].id = 0;
-  this->m_dailyProgression[param_1].progression[1].progress = 0;
-  this->m_dailyProgression[param_1].progression[2].id = 0;
-  this->m_dailyProgression[param_1].progression[2].progress = 0;
-  *(undefined8 *)&this->m_dailyProgression[param_1].amount = 0;
-  memset(this->m_weeklyProgression + param_1,0,0x1908);
-  this->m_brDailyProgression[param_1].progression[0].id = 0;
-  this->m_brDailyProgression[param_1].progression[0].progress = 0;
-  this->m_brDailyProgression[param_1].progression[1].id = 0;
-  this->m_brDailyProgression[param_1].progression[1].progress = 0;
-  this->m_brDailyProgression[param_1].progression[2].id = 0;
-  this->m_brDailyProgression[param_1].progression[2].progress = 0;
-  *(undefined8 *)&this->m_brDailyProgression[param_1].amount = 0;
-  memset(this->m_brWeeklyProgression + param_1,0,0x1908);
-  this->m_cpDailyProgression[param_1].progression[0].id = 0;
-  this->m_cpDailyProgression[param_1].progression[0].progress = 0;
-  this->m_cpDailyProgression[param_1].progression[1].id = 0;
-  this->m_cpDailyProgression[param_1].progression[1].progress = 0;
-  this->m_cpDailyProgression[param_1].progression[2].id = 0;
-  this->m_cpDailyProgression[param_1].progression[2].progress = 0;
-  *(undefined8 *)&this->m_cpDailyProgression[param_1].amount = 0;
-  this->m_dailyCurrentIndex[param_1] = 0;
-  this->m_brDailyCurrentIndex[param_1] = 0;
-  this->m_cpDailyCurrentIndex[param_1] = 0;
-  this->m_specialEventDay[param_1] = 0;
-  this->m_brSpecialEventDay[param_1] = 0;
+  this->m_dailyProgression[controllerIndex].progression[0].id = 0;
+  this->m_dailyProgression[controllerIndex].progression[0].progress = 0;
+  this->m_dailyProgression[controllerIndex].progression[1].id = 0;
+  this->m_dailyProgression[controllerIndex].progression[1].progress = 0;
+  this->m_dailyProgression[controllerIndex].progression[2].id = 0;
+  this->m_dailyProgression[controllerIndex].progression[2].progress = 0;
+  *(undefined8 *)&this->m_dailyProgression[controllerIndex].amount = 0;
+  memset(this->m_weeklyProgression + controllerIndex,0,0x1908);
+  this->m_brDailyProgression[controllerIndex].progression[0].id = 0;
+  this->m_brDailyProgression[controllerIndex].progression[0].progress = 0;
+  this->m_brDailyProgression[controllerIndex].progression[1].id = 0;
+  this->m_brDailyProgression[controllerIndex].progression[1].progress = 0;
+  this->m_brDailyProgression[controllerIndex].progression[2].id = 0;
+  this->m_brDailyProgression[controllerIndex].progression[2].progress = 0;
+  *(undefined8 *)&this->m_brDailyProgression[controllerIndex].amount = 0;
+  memset(this->m_brWeeklyProgression + controllerIndex,0,0x1908);
+  this->m_cpDailyProgression[controllerIndex].progression[0].id = 0;
+  this->m_cpDailyProgression[controllerIndex].progression[0].progress = 0;
+  this->m_cpDailyProgression[controllerIndex].progression[1].id = 0;
+  this->m_cpDailyProgression[controllerIndex].progression[1].progress = 0;
+  this->m_cpDailyProgression[controllerIndex].progression[2].id = 0;
+  this->m_cpDailyProgression[controllerIndex].progression[2].progress = 0;
+  *(undefined8 *)&this->m_cpDailyProgression[controllerIndex].amount = 0;
+  this->m_dailyCurrentIndex[controllerIndex] = 0;
+  this->m_brDailyCurrentIndex[controllerIndex] = 0;
+  this->m_cpDailyCurrentIndex[controllerIndex] = 0;
+  this->m_specialEventDay[controllerIndex] = 0;
+  this->m_brSpecialEventDay[controllerIndex] = 0;
   return;
 }
 
@@ -444,7 +444,7 @@ OnlineScheduledChallenges::ResetProgression(OnlineScheduledChallenges *this,int 
 
 void __thiscall
 OnlineScheduledChallenges::AddProgression
-          (OnlineScheduledChallenges *this,int param_1,bdAchievementState *param_2)
+          (OnlineScheduledChallenges *this,int controllerIndex,bdAchievementState *ae_state)
 
 {
   int *piVar1;
@@ -453,114 +453,114 @@ OnlineScheduledChallenges::AddProgression
   uint uVar4;
   ulong64 uVar5;
   longlong lVar6;
-  char *pcVar7;
-  uint uVar8;
-  longlong lVar9;
-  DailyProgression *pDVar10;
+  char *fmt;
+  uint uVar7;
+  longlong lVar8;
+  DailyProgression *pDVar9;
   
-  lVar9 = (longlong)param_1;
-  uVar3 = bdAchievementState::getKind(param_2);
-  if (((uVar3 == 0xc) || (uVar3 = bdAchievementState::getKind(param_2), uVar3 == 0x1b)) ||
-     (uVar3 = bdAchievementState::getKind(param_2), uVar3 == 0x1e)) {
-    uVar3 = bdAchievementState::getKind(param_2);
+  lVar8 = (longlong)controllerIndex;
+  uVar3 = bdAchievementState::getKind(ae_state);
+  if (((uVar3 == 0xc) || (uVar3 = bdAchievementState::getKind(ae_state), uVar3 == 0x1b)) ||
+     (uVar3 = bdAchievementState::getKind(ae_state), uVar3 == 0x1e)) {
+    uVar3 = bdAchievementState::getKind(ae_state);
     if (uVar3 == 0x1b) {
-      pDVar10 = this->m_brDailyProgression + lVar9;
+      pDVar9 = this->m_brDailyProgression + lVar8;
     }
     else {
-      uVar3 = bdAchievementState::getKind(param_2);
+      uVar3 = bdAchievementState::getKind(ae_state);
       if (uVar3 == 0x1e) {
-        pDVar10 = this->m_cpDailyProgression + lVar9;
+        pDVar9 = this->m_cpDailyProgression + lVar8;
       }
       else {
-        pDVar10 = this->m_dailyProgression + lVar9;
+        pDVar9 = this->m_dailyProgression + lVar8;
       }
     }
-    uVar8 = 0;
+    uVar7 = 0;
     uVar4 = 0;
-    if (pDVar10->amount != 0) {
+    if (pDVar9->amount != 0) {
       do {
-        uVar5 = bdAchievementState::getId(param_2);
-        if (uVar5 == pDVar10->progression[uVar8].id) {
-          uVar4 = bdAchievementState::getProgress(param_2);
-          pDVar10->progression[uVar8].progress = (ulonglong)uVar4;
-          bdAchievementState::getProgress(param_2);
-          bdAchievementState::getId(param_2);
+        uVar5 = bdAchievementState::getId(ae_state);
+        if (uVar5 == pDVar9->progression[uVar7].id) {
+          uVar4 = bdAchievementState::getProgress(ae_state);
+          pDVar9->progression[uVar7].progress = (ulonglong)uVar4;
+          bdAchievementState::getProgress(ae_state);
+          bdAchievementState::getId(ae_state);
           Com_Printf(0x19,"Updated Daily Challenge %lu with progress %d\n");
           return;
         }
-        uVar4 = pDVar10->amount;
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < uVar4);
+        uVar4 = pDVar9->amount;
+        uVar7 = uVar7 + 1;
+      } while (uVar7 < uVar4);
     }
     if (uVar4 < 3) {
-      bdAchievementState::getProgress(param_2);
-      bdAchievementState::getId(param_2);
+      bdAchievementState::getProgress(ae_state);
+      bdAchievementState::getId(ae_state);
       Com_Printf(0x19,"Found Daily Challenge %lu with progress %d\n");
-      uVar5 = bdAchievementState::getId(param_2);
-      pDVar10->progression[pDVar10->amount].id = uVar5;
-      uVar4 = bdAchievementState::getProgress(param_2);
-      pDVar10->progression[pDVar10->amount].progress = (ulonglong)uVar4;
-      pDVar10->amount = pDVar10->amount + 1;
+      uVar5 = bdAchievementState::getId(ae_state);
+      pDVar9->progression[pDVar9->amount].id = uVar5;
+      uVar4 = bdAchievementState::getProgress(ae_state);
+      pDVar9->progression[pDVar9->amount].progress = (ulonglong)uVar4;
+      pDVar9->amount = pDVar9->amount + 1;
       return;
     }
-    pcVar7 = "Too many Daily Challenges sent from AE. Increase MAX_DAILY_CHALLENGES.\n";
+    fmt = "Too many Daily Challenges sent from AE. Increase MAX_DAILY_CHALLENGES.\n";
   }
   else {
-    uVar3 = bdAchievementState::getKind(param_2);
-    if ((uVar3 != 0xb) && (uVar3 = bdAchievementState::getKind(param_2), uVar3 != 0x1a)) {
+    uVar3 = bdAchievementState::getKind(ae_state);
+    if ((uVar3 != 0xb) && (uVar3 = bdAchievementState::getKind(ae_state), uVar3 != 0x1a)) {
       return;
     }
-    uVar3 = bdAchievementState::getKind(param_2);
+    uVar3 = bdAchievementState::getKind(ae_state);
     lVar6 = 0x200;
     if (uVar3 == 0x1a) {
       lVar6 = 0xcc00;
     }
-    uVar8 = 0;
-    lVar2 = lVar6 + lVar9 * 0x1908;
+    uVar7 = 0;
+    lVar2 = lVar6 + lVar8 * 0x1908;
     uVar4 = 0;
-    if (*(int *)((longlong)&this->m_weeklyProgression[lVar9].progression[0x170].id + lVar6) != 0) {
+    if (*(int *)((longlong)&this->m_weeklyProgression[lVar8].progression[0x170].id + lVar6) != 0) {
       do {
-        uVar5 = bdAchievementState::getId(param_2);
+        uVar5 = bdAchievementState::getId(ae_state);
         if (uVar5 == *(ulong64 *)
-                      ((longlong)this->m_dailyProgression + (ulonglong)uVar8 * 0x10 + lVar2 + -0x40)
+                      ((longlong)this->m_dailyProgression + (ulonglong)uVar7 * 0x10 + lVar2 + -0x40)
            ) {
-          uVar4 = bdAchievementState::getProgress(param_2);
+          uVar4 = bdAchievementState::getProgress(ae_state);
           *(ulonglong *)
-           ((longlong)this->m_dailyProgression + (ulonglong)uVar8 * 0x10 + lVar2 + -0x38) =
+           ((longlong)this->m_dailyProgression + (ulonglong)uVar7 * 0x10 + lVar2 + -0x38) =
                (ulonglong)uVar4;
-          bdAchievementState::getProgress(param_2);
-          bdAchievementState::getId(param_2);
+          bdAchievementState::getProgress(ae_state);
+          bdAchievementState::getId(ae_state);
           Com_Printf(0x19,"Updated Weekly Challenge %lu with progress %d\n");
           return;
         }
-        uVar4 = *(uint *)((longlong)&this->m_weeklyProgression[lVar9].progression[0x170].id + lVar6)
+        uVar4 = *(uint *)((longlong)&this->m_weeklyProgression[lVar8].progression[0x170].id + lVar6)
         ;
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < uVar4);
+        uVar7 = uVar7 + 1;
+      } while (uVar7 < uVar4);
     }
     if (uVar4 < 400) {
-      bdAchievementState::getProgress(param_2);
-      bdAchievementState::getId(param_2);
+      bdAchievementState::getProgress(ae_state);
+      bdAchievementState::getId(ae_state);
       Com_Printf(0x19,"Found Weekly Challenge %lu with progress %d\n");
-      uVar5 = bdAchievementState::getId(param_2);
+      uVar5 = bdAchievementState::getId(ae_state);
       *(ulong64 *)
        ((longlong)this->m_dailyProgression +
        (ulonglong)
-       *(uint *)((longlong)&this->m_weeklyProgression[lVar9].progression[0x170].id + lVar6) * 0x10 +
+       *(uint *)((longlong)&this->m_weeklyProgression[lVar8].progression[0x170].id + lVar6) * 0x10 +
        lVar2 + -0x40) = uVar5;
-      uVar4 = bdAchievementState::getProgress(param_2);
+      uVar4 = bdAchievementState::getProgress(ae_state);
       *(ulonglong *)
        ((longlong)this->m_dailyProgression +
        (ulonglong)
-       *(uint *)((longlong)&this->m_weeklyProgression[lVar9].progression[0x170].id + lVar6) * 0x10 +
+       *(uint *)((longlong)&this->m_weeklyProgression[lVar8].progression[0x170].id + lVar6) * 0x10 +
        lVar2 + -0x38) = (ulonglong)uVar4;
-      piVar1 = (int *)((longlong)&this->m_weeklyProgression[lVar9].progression[0x170].id + lVar6);
+      piVar1 = (int *)((longlong)&this->m_weeklyProgression[lVar8].progression[0x170].id + lVar6);
       *piVar1 = *piVar1 + 1;
       return;
     }
-    pcVar7 = "Too many Weekly Challenges sent from AE. Increase MAX_WEEKLY_CHALLENGES.\n";
+    fmt = "Too many Weekly Challenges sent from AE. Increase MAX_WEEKLY_CHALLENGES.\n";
   }
-  Com_PrintError(0x19,pcVar7);
+  Com_PrintError(0x19,fmt);
   return;
 }
 
@@ -574,8 +574,8 @@ OnlineScheduledChallenges::AddProgression
 
 bool __thiscall
 OnlineScheduledChallenges::UpdateChallenges
-          (OnlineScheduledChallenges *this,int param_1,int param_2,bdJSONDeserializer *param_3,
-          bool param_4)
+          (OnlineScheduledChallenges *this,int controllerIndex,int kind,bdJSONDeserializer *json,
+          bool complete)
 
 {
   int *piVar1;
@@ -601,17 +601,17 @@ OnlineScheduledChallenges::UpdateChallenges
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  lVar14 = (longlong)param_1;
-  bVar4 = bdJSONDeserializer::getUInt64(param_3,"id_",&local_a8);
-  if ((bVar4) && (bVar4 = bdJSONDeserializer::getUInt64(param_3,"progress",&local_98), bVar4)) {
-    if (((uint)param_2 < 0x1f) && ((0x48001000U >> (param_2 & 0x1fU) & 1) != 0)) {
-      if (param_4) {
-        if (param_2 == 0x1b) {
+  lVar14 = (longlong)controllerIndex;
+  bVar4 = bdJSONDeserializer::getUInt64(json,"id_",&local_a8);
+  if ((bVar4) && (bVar4 = bdJSONDeserializer::getUInt64(json,"progress",&local_98), bVar4)) {
+    if (((uint)kind < 0x1f) && ((0x48001000U >> (kind & 0x1fU) & 1) != 0)) {
+      if (complete) {
+        if (kind == 0x1b) {
           pcVar11 = "completed_br_daily_challenge";
         }
         else {
           pcVar11 = "completed_cp_daily_challenge";
-          if (param_2 != 0x1e) {
+          if (kind != 0x1e) {
             pcVar11 = "completed_daily_challenge";
           }
         }
@@ -621,13 +621,13 @@ OnlineScheduledChallenges::UpdateChallenges
           LUI_SetTableInt("id",local_a8,LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
         }
-        bdJSONDeserializer::getString(param_3,"name",local_88,0x40);
-        if (param_2 == 0x1b) {
+        bdJSONDeserializer::getString(json,"name",local_88,0x40);
+        if (kind == 0x1b) {
           pcVar11 = "br_daily_challenges.csv";
         }
         else {
           pcVar11 = "cp_daily_challenges.csv";
-          if (param_2 != 0x1e) {
+          if (kind != 0x1e) {
             pcVar11 = "daily_challenges.csv";
           }
         }
@@ -638,20 +638,20 @@ OnlineScheduledChallenges::UpdateChallenges
                              ,0x12a,ASSERT_TYPE_ASSERT,"(daily_challenges)","%s");
         }
         pcVar11 = StringTable_Lookup(local_a0,1,local_88,5);
-        bdJSONDeserializer::getUInt64(param_3,"completionTimestamp",&local_90);
+        bdJSONDeserializer::getUInt64(json,"completionTimestamp",&local_90);
         iVar5 = atoi(pcVar11);
         uVar3 = local_a8;
-        uVar8 = DLog_GetUserId(param_1);
+        uVar8 = DLog_GetUserId(controllerIndex);
         DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,int,char_const_*,unsigned___int64>
                   (uVar8,"dlog_event_challenge_complete","challenge_id",uVar3,"xp_gained",iVar5,
                    "timestamp",local_90);
       }
-      if (param_2 == 0x1b) {
+      if (kind == 0x1b) {
         pDVar12 = this->m_brDailyProgression + lVar14;
       }
       else {
         pDVar12 = this->m_cpDailyProgression + lVar14;
-        if (param_2 != 0x1e) {
+        if (kind != 0x1e) {
           pDVar12 = this->m_dailyProgression + lVar14;
         }
       }
@@ -670,10 +670,10 @@ OnlineScheduledChallenges::UpdateChallenges
         } while (uVar6 < pDVar12->amount);
       }
     }
-    else if ((param_2 == 0xb) || (param_2 == 0x1a)) {
-      if (param_4) {
+    else if ((kind == 0xb) || (kind == 0x1a)) {
+      if (complete) {
         pcVar11 = "completed_weekly_challenge";
-        if (param_2 == 0x1a) {
+        if (kind == 0x1a) {
           pcVar11 = "completed_br_weekly_challenge";
         }
         bVar4 = LUI_BeginEvent(LOCAL_CLIENT_0,pcVar11,LUI_luaVM);
@@ -681,9 +681,9 @@ OnlineScheduledChallenges::UpdateChallenges
           LUI_SetTableBool("immediate",true,LUI_luaVM);
           LUI_SetTableInt("id",local_a8,LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
-          bdJSONDeserializer::getString(param_3,"name",local_88,0x40);
+          bdJSONDeserializer::getString(json,"name",local_88,0x40);
           pcVar11 = "weekly_challenges.csv";
-          if (param_2 == 0x1a) {
+          if (kind == 0x1a) {
             pcVar11 = "br_weekly_challenges.csv";
           }
           StringTable_GetAsset(pcVar11,&local_a0);
@@ -693,17 +693,17 @@ OnlineScheduledChallenges::UpdateChallenges
                                ,0x165,ASSERT_TYPE_ASSERT,"(weekly_challenges)","%s");
           }
           pcVar11 = StringTable_Lookup(local_a0,1,local_88,5);
-          bdJSONDeserializer::getUInt64(param_3,"completionTimestamp",&local_90);
+          bdJSONDeserializer::getUInt64(json,"completionTimestamp",&local_90);
           iVar5 = atoi(pcVar11);
           uVar3 = local_a8;
-          uVar8 = DLog_GetUserId(param_1);
+          uVar8 = DLog_GetUserId(controllerIndex);
           DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,int,char_const_*,unsigned___int64>
                     (uVar8,"dlog_event_challenge_complete","challenge_id",uVar3,"xp_gained",iVar5,
                      "timestamp",local_90);
         }
       }
       lVar13 = 0xcc00;
-      if (param_2 != 0x1a) {
+      if (kind != 0x1a) {
         lVar13 = 0x200;
       }
       lVar2 = lVar14 * 0x1908 + lVar13;
@@ -760,7 +760,7 @@ OnlineScheduledChallenges::UpdateChallenges
 
 void __thiscall
 OnlineScheduledChallenges::TriggerNextDay
-          (OnlineScheduledChallenges *this,int param_1,int param_2,bdJSONDeserializer *param_3)
+          (OnlineScheduledChallenges *this,int controllerIndex,int kind,bdJSONDeserializer *json)
 
 {
   byte bVar1;
@@ -786,27 +786,27 @@ OnlineScheduledChallenges::TriggerNextDay
   local_b0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
   bdJSONDeserializer::bdJSONDeserializer(&local_f0);
-  if (param_2 == 0xf424a) {
+  if (kind == 0xf424a) {
 LAB_140e3e969:
-    if (param_2 == 0xf426f) goto LAB_140e3e971;
-    if (param_2 == 0xf4272) {
-      pDVar9 = this->m_cpDailyProgression + param_1;
+    if (kind == 0xf426f) goto LAB_140e3e971;
+    if (kind == 0xf4272) {
+      pDVar9 = this->m_cpDailyProgression + controllerIndex;
     }
     else {
-      pDVar9 = this->m_dailyProgression + param_1;
+      pDVar9 = this->m_dailyProgression + controllerIndex;
     }
   }
   else {
-    if (param_2 != 0xf426f) {
-      if (param_2 != 0xf4272) goto LAB_140e3ec15;
+    if (kind != 0xf426f) {
+      if (kind != 0xf4272) goto LAB_140e3ec15;
       goto LAB_140e3e969;
     }
 LAB_140e3e971:
-    pDVar9 = this->m_brDailyProgression + param_1;
+    pDVar9 = this->m_brDailyProgression + controllerIndex;
   }
   pDVar9->amount = 0;
-  bVar3 = bdJSONDeserializer::hasKey(param_3,"triggers");
-  if (((bVar3) && (bVar3 = bdJSONDeserializer::getArray(param_3,"triggers",&local_f0), bVar3)) &&
+  bVar3 = bdJSONDeserializer::hasKey(json,"triggers");
+  if (((bVar3) && (bVar3 = bdJSONDeserializer::getArray(json,"triggers",&local_f0), bVar3)) &&
      (local_f0.m_count != 0)) {
     uVar8 = 0;
     do {
@@ -846,12 +846,12 @@ LAB_140e3ea8f:
       if (((iVar4 == 0) &&
           (bVar3 = bdJSONDeserializer::getString(&local_d0,"name",local_88,0x40), bVar3)) &&
          (pDVar9->amount < 3)) {
-        if (param_2 == 0xf426f) {
+        if (kind == 0xf426f) {
           pcVar5 = "br_daily_challenges.csv";
         }
         else {
           pcVar5 = "cp_daily_challenges.csv";
-          if (param_2 != 0xf4272) {
+          if (kind != 0xf4272) {
             pcVar5 = "daily_challenges.csv";
           }
         }
@@ -874,12 +874,12 @@ LAB_140e3ea8f:
       uVar8 = (ulonglong)uVar7;
     } while (uVar7 < local_f0.m_count);
   }
-  if (param_2 == 0xf426f) {
+  if (kind == 0xf426f) {
     pcVar5 = "new_br_daily_challenges";
   }
   else {
     pcVar5 = "new_cp_daily_challenges";
-    if (param_2 != 0xf4272) {
+    if (kind != 0xf4272) {
       pcVar5 = "new_daily_challenges";
     }
   }
@@ -896,16 +896,17 @@ LAB_140e3ec15:
 
 // 140E3E4B0  Finalise  (online/online_scheduled_challenges.cpp:502)
 
-void __thiscall OnlineScheduledChallenges::Finalise(OnlineScheduledChallenges *this,int param_1)
+void __thiscall
+OnlineScheduledChallenges::Finalise(OnlineScheduledChallenges *this,int controllerIndex)
 
 {
-  int iVar1;
+  int type;
   
-  iVar1 = 0;
+  type = 0;
   do {
-    FillMissingCompletedChallengeProgress(this,param_1,iVar1);
-    iVar1 = iVar1 + 1;
-  } while (iVar1 < 3);
+    FillMissingCompletedChallengeProgress(this,controllerIndex,type);
+    type = type + 1;
+  } while (type < 3);
   return;
 }
 
@@ -917,7 +918,7 @@ void __thiscall OnlineScheduledChallenges::Finalise(OnlineScheduledChallenges *t
 
 void __thiscall
 OnlineScheduledChallenges::FillMissingCompletedChallengeProgress
-          (OnlineScheduledChallenges *this,int param_1,int param_2)
+          (OnlineScheduledChallenges *this,int controllerIndex,int type)
 
 {
   uint uVar1;
@@ -929,55 +930,55 @@ OnlineScheduledChallenges::FillMissingCompletedChallengeProgress
   ulong64 *puVar7;
   DailyProgression *pDVar8;
   uint uVar9;
-  int iVar10;
-  char *pcVar11;
-  ulong64 uVar12;
-  ulong64 uVar13;
-  DailyProgression *pDVar14;
-  ulonglong uVar15;
-  uint uVar16;
-  int iVar17;
-  int iVar18;
-  bool bVar19;
+  int row;
+  char *pcVar10;
+  ulong64 id;
+  ulong64 uVar11;
+  DailyProgression *pDVar12;
+  ulonglong uVar13;
+  uint kind;
+  int iVar14;
+  int iVar15;
+  bool bVar16;
   undefined1 auStackY_98 [32];
   StringTable *local_60;
   ulong64 local_58 [3];
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_98;
-  iVar18 = 0;
-  if (param_2 == 0) {
-    pcVar11 = "daily_challenges.csv";
-    iVar17 = this->m_dailyCurrentIndex[param_1];
-    uVar16 = 0xc;
-    iVar18 = this->m_specialEventDay[param_1];
-    pDVar8 = this->m_dailyProgression + param_1;
+  iVar15 = 0;
+  if (type == 0) {
+    pcVar10 = "daily_challenges.csv";
+    iVar14 = this->m_dailyCurrentIndex[controllerIndex];
+    kind = 0xc;
+    iVar15 = this->m_specialEventDay[controllerIndex];
+    pDVar8 = this->m_dailyProgression + controllerIndex;
   }
-  else if (param_2 == 1) {
-    pcVar11 = "br_daily_challenges.csv";
-    iVar17 = this->m_brDailyCurrentIndex[param_1];
-    uVar16 = 0x1b;
-    iVar18 = this->m_brSpecialEventDay[param_1];
-    pDVar8 = this->m_brDailyProgression + param_1;
+  else if (type == 1) {
+    pcVar10 = "br_daily_challenges.csv";
+    iVar14 = this->m_brDailyCurrentIndex[controllerIndex];
+    kind = 0x1b;
+    iVar15 = this->m_brSpecialEventDay[controllerIndex];
+    pDVar8 = this->m_brDailyProgression + controllerIndex;
   }
   else {
-    if (param_2 != 2) {
+    if (type != 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_scheduled_challenges.cpp"
                          ,0x21f,ASSERT_TYPE_ASSERT,"","Unhandled ONLINE_SCHEDULED_CHALLENGE_TYPE %d"
                         );
     }
-    pcVar11 = "cp_daily_challenges.csv";
-    uVar16 = 0x1e;
-    iVar17 = this->m_cpDailyCurrentIndex[param_1];
-    pDVar8 = this->m_cpDailyProgression + param_1;
+    pcVar10 = "cp_daily_challenges.csv";
+    kind = 0x1e;
+    iVar14 = this->m_cpDailyCurrentIndex[controllerIndex];
+    pDVar8 = this->m_cpDailyProgression + controllerIndex;
   }
   if (pDVar8 == (DailyProgression *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_scheduled_challenges.cpp"
                        ,0x223,ASSERT_TYPE_ASSERT,"(prog)","%s");
   }
-  if ((0x1e < uVar16) || ((0x48001000U >> uVar16 & 1) == 0)) {
+  if ((0x1e < kind) || ((0x48001000U >> kind & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_scheduled_challenges.cpp"
                        ,0x224,ASSERT_TYPE_ASSERT,
@@ -985,9 +986,9 @@ OnlineScheduledChallenges::FillMissingCompletedChallengeProgress
                        ,"kind = %d");
   }
   if ((pDVar8 != (DailyProgression *)0x0) &&
-     (((pDVar8->amount < 3 && (uVar16 < 0x1f)) && ((0x48001000U >> uVar16 & 1) != 0)))) {
+     (((pDVar8->amount < 3 && (kind < 0x1f)) && ((0x48001000U >> kind & 1) != 0)))) {
     local_60 = (StringTable *)0x0;
-    StringTable_GetAsset(pcVar11,&local_60);
+    StringTable_GetAsset(pcVar10,&local_60);
     if (local_60 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_scheduled_challenges.cpp"
@@ -997,67 +998,67 @@ OnlineScheduledChallenges::FillMissingCompletedChallengeProgress
     uVar9 = 0;
     if (uVar1 != 0) {
       puVar7 = local_58;
-      uVar15 = (ulonglong)uVar1;
-      pDVar14 = pDVar8;
+      uVar13 = (ulonglong)uVar1;
+      pDVar12 = pDVar8;
       do {
-        pCVar2 = pDVar14->progression;
-        pDVar14 = (DailyProgression *)(pDVar14->progression + 1);
+        pCVar2 = pDVar12->progression;
+        pDVar12 = (DailyProgression *)(pDVar12->progression + 1);
         *puVar7 = pCVar2->id;
         puVar7 = puVar7 + 1;
-        uVar15 = uVar15 - 1;
+        uVar13 = uVar13 - 1;
         uVar9 = uVar1;
-      } while (uVar15 != 0);
+      } while (uVar13 != 0);
     }
     iVar3 = StringTable_GetRowCount(local_60);
-    iVar10 = 0;
+    row = 0;
     if (0 < iVar3) {
       do {
-        pcVar11 = StringTable_GetColumnValueForRow(local_60,iVar10,7);
-        iVar4 = atoi(pcVar11);
-        if ((iVar18 < 1) || (iVar4 != 2)) {
-          pcVar11 = StringTable_GetColumnValueForRow(local_60,iVar10,0xc);
-          iVar5 = atoi(pcVar11);
-          if ((iVar18 < 1) || (iVar4 != 5)) {
-            bVar19 = iVar5 + -1 == iVar17;
+        pcVar10 = StringTable_GetColumnValueForRow(local_60,row,7);
+        iVar4 = atoi(pcVar10);
+        if ((iVar15 < 1) || (iVar4 != 2)) {
+          pcVar10 = StringTable_GetColumnValueForRow(local_60,row,0xc);
+          iVar5 = atoi(pcVar10);
+          if ((iVar15 < 1) || (iVar4 != 5)) {
+            bVar16 = iVar5 + -1 == iVar14;
           }
           else {
-            bVar19 = iVar5 == iVar18;
+            bVar16 = iVar5 == iVar15;
           }
-          if (bVar19) {
-            pcVar11 = StringTable_GetColumnValueForRow(local_60,iVar10,0);
-            iVar4 = atoi(pcVar11);
+          if (bVar16) {
+            pcVar10 = StringTable_GetColumnValueForRow(local_60,row,0);
+            iVar4 = atoi(pcVar10);
             lVar6 = 0;
-            uVar12 = (ulong64)iVar4;
+            id = (ulong64)iVar4;
             if (0 < (longlong)(int)uVar9) {
               do {
-                if (local_58[lVar6] == uVar12) goto LAB_140e3e383;
+                if (local_58[lVar6] == id) goto LAB_140e3e383;
                 lVar6 = lVar6 + 1;
               } while (lVar6 < (int)uVar9);
             }
             if (pDVar8->amount < 3) {
-              pcVar11 = StringTable_GetColumnValueForRow(local_60,iVar10,4);
-              iVar4 = atoi(pcVar11);
-              uVar13 = (ulong64)iVar4;
-              pDVar8->progression[pDVar8->amount].id = uVar12;
-              pcVar11 = GetConversionType(uVar16,uVar12);
-              iVar4 = I_stricmp(pcVar11,"sec");
+              pcVar10 = StringTable_GetColumnValueForRow(local_60,row,4);
+              iVar4 = atoi(pcVar10);
+              uVar11 = (ulong64)iVar4;
+              pDVar8->progression[pDVar8->amount].id = id;
+              pcVar10 = GetConversionType(kind,id);
+              iVar4 = I_stricmp(pcVar10,"sec");
               if (iVar4 == 0) {
-                uVar13 = uVar13 * 1000;
+                uVar11 = uVar11 * 1000;
               }
               else {
-                iVar4 = I_stricmp(pcVar11,"min");
+                iVar4 = I_stricmp(pcVar10,"min");
                 if (iVar4 == 0) {
-                  uVar13 = uVar13 * 60000;
+                  uVar11 = uVar11 * 60000;
                 }
               }
-              pDVar8->progression[pDVar8->amount].progress = uVar13;
+              pDVar8->progression[pDVar8->amount].progress = uVar11;
               pDVar8->amount = pDVar8->amount + 1;
             }
           }
         }
 LAB_140e3e383:
-        iVar10 = iVar10 + 1;
-      } while (iVar10 < iVar3);
+        row = row + 1;
+      } while (row < iVar3);
     }
   }
   return;
@@ -1067,69 +1068,72 @@ LAB_140e3e383:
 // 140E3E700  GetDailyProgression  (online/online_scheduled_challenges.cpp:628)
 
 DailyProgression * __thiscall
-OnlineScheduledChallenges::GetDailyProgression(OnlineScheduledChallenges *this,int param_1)
+OnlineScheduledChallenges::GetDailyProgression(OnlineScheduledChallenges *this,int controllerIndex)
 
 {
-  return this->m_dailyProgression + param_1;
+  return this->m_dailyProgression + controllerIndex;
 }
 
 
 // 140E3E730  GetWeeklyProgression  (online/online_scheduled_challenges.cpp:634)
 
 WeeklyProgression * __thiscall
-OnlineScheduledChallenges::GetWeeklyProgression(OnlineScheduledChallenges *this,int param_1)
+OnlineScheduledChallenges::GetWeeklyProgression(OnlineScheduledChallenges *this,int controllerIndex)
 
 {
-  return this->m_weeklyProgression + param_1;
+  return this->m_weeklyProgression + controllerIndex;
 }
 
 
 // 140E3E500  GetBRDailyProgression  (online/online_scheduled_challenges.cpp:640)
 
 DailyProgression * __thiscall
-OnlineScheduledChallenges::GetBRDailyProgression(OnlineScheduledChallenges *this,int param_1)
+OnlineScheduledChallenges::GetBRDailyProgression
+          (OnlineScheduledChallenges *this,int controllerIndex)
 
 {
-  return this->m_brDailyProgression + param_1;
+  return this->m_brDailyProgression + controllerIndex;
 }
 
 
 // 140E3E520  GetBRWeeklyProgression  (online/online_scheduled_challenges.cpp:646)
 
 WeeklyProgression * __thiscall
-OnlineScheduledChallenges::GetBRWeeklyProgression(OnlineScheduledChallenges *this,int param_1)
+OnlineScheduledChallenges::GetBRWeeklyProgression
+          (OnlineScheduledChallenges *this,int controllerIndex)
 
 {
-  return this->m_brWeeklyProgression + param_1;
+  return this->m_brWeeklyProgression + controllerIndex;
 }
 
 
 // 140E3E540  GetCPDailyProgression  (online/online_scheduled_challenges.cpp:652)
 
 DailyProgression * __thiscall
-OnlineScheduledChallenges::GetCPDailyProgression(OnlineScheduledChallenges *this,int param_1)
+OnlineScheduledChallenges::GetCPDailyProgression
+          (OnlineScheduledChallenges *this,int controllerIndex)
 
 {
-  return this->m_cpDailyProgression + param_1;
+  return this->m_cpDailyProgression + controllerIndex;
 }
 
 
 // 140E3E560  GetConversionType  (online/online_scheduled_challenges.cpp:658)
 
-char * __cdecl OnlineScheduledChallenges::GetConversionType(int param_1,ulong64 param_2)
+char * __cdecl OnlineScheduledChallenges::GetConversionType(int kind,ulong64 id)
 
 {
   char *pcVar1;
-  int iVar2;
+  int valueColumn;
   StringTable *local_res18 [2];
   
-  if (((uint)param_1 < 0x1f) && ((0x48001000U >> (param_1 & 0x1fU) & 1) != 0)) {
-    if (param_1 == 0x1b) {
+  if (((uint)kind < 0x1f) && ((0x48001000U >> (kind & 0x1fU) & 1) != 0)) {
+    if (kind == 0x1b) {
       pcVar1 = "br_daily_challenges.csv";
     }
     else {
       pcVar1 = "cp_daily_challenges.csv";
-      if (param_1 != 0x1e) {
+      if (kind != 0x1e) {
         pcVar1 = "daily_challenges.csv";
       }
     }
@@ -1139,15 +1143,15 @@ char * __cdecl OnlineScheduledChallenges::GetConversionType(int param_1,ulong64 
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_scheduled_challenges.cpp"
                          ,0x2a3,ASSERT_TYPE_ASSERT,"(table)","%s");
     }
-    pcVar1 = va("%lu");
-    iVar2 = 0xb;
+    pcVar1 = ::va("%lu");
+    valueColumn = 0xb;
   }
   else {
-    if ((param_1 != 0xb) && (param_1 != 0x1a)) {
+    if ((kind != 0xb) && (kind != 0x1a)) {
       return "";
     }
     pcVar1 = "weekly_challenges.csv";
-    if (param_1 == 0x1a) {
+    if (kind == 0x1a) {
       pcVar1 = "br_weekly_challenges.csv";
     }
     StringTable_GetAsset(pcVar1,local_res18);
@@ -1156,10 +1160,10 @@ char * __cdecl OnlineScheduledChallenges::GetConversionType(int param_1,ulong64 
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_scheduled_challenges.cpp"
                          ,0x2ab,ASSERT_TYPE_ASSERT,"(table)","%s");
     }
-    pcVar1 = va("%lu");
-    iVar2 = 10;
+    pcVar1 = ::va("%lu");
+    valueColumn = 10;
   }
-  pcVar1 = StringTable_Lookup(local_res18[0],0,pcVar1,iVar2);
+  pcVar1 = StringTable_Lookup(local_res18[0],0,pcVar1,valueColumn);
   return pcVar1;
 }
 
@@ -1167,61 +1171,61 @@ char * __cdecl OnlineScheduledChallenges::GetConversionType(int param_1,ulong64 
 // 140E3DE90  ConvertProgressToTarget  (online/online_scheduled_challenges.cpp:692)
 
 ulong64 __cdecl
-OnlineScheduledChallenges::ConvertProgressToTarget(int param_1,ulong64 param_2,ulong64 param_3)
+OnlineScheduledChallenges::ConvertProgressToTarget(int kind,ulong64 id,ulong64 progress)
 
 {
   int iVar1;
-  char *pcVar2;
-  longlong lVar3;
-  float fVar4;
+  char *s0;
+  longlong lVar2;
+  float fVar3;
   
-  pcVar2 = GetConversionType(param_1,param_2);
-  iVar1 = I_stricmp(pcVar2,"sec");
+  s0 = GetConversionType(kind,id);
+  iVar1 = I_stricmp(s0,"sec");
   if (iVar1 == 0) {
-    fVar4 = (float)(longlong)param_3;
-    if ((longlong)param_3 < 0) {
-      fVar4 = fVar4 + 1.8446744e+19;
+    fVar3 = (float)(longlong)progress;
+    if ((longlong)progress < 0) {
+      fVar3 = fVar3 + 1.8446744e+19;
     }
-    fVar4 = fVar4 * 0.001;
+    fVar3 = fVar3 * 0.001;
   }
   else {
-    iVar1 = I_stricmp(pcVar2,"min");
+    iVar1 = I_stricmp(s0,"min");
     if (iVar1 != 0) {
-      return param_3;
+      return progress;
     }
-    fVar4 = (float)(longlong)param_3;
-    if ((longlong)param_3 < 0) {
-      fVar4 = fVar4 + 1.8446744e+19;
+    fVar3 = (float)(longlong)progress;
+    if ((longlong)progress < 0) {
+      fVar3 = fVar3 + 1.8446744e+19;
     }
-    fVar4 = fVar4 * 1.6666667e-05;
+    fVar3 = fVar3 * 1.6666667e-05;
   }
-  lVar3 = 0;
-  if ((9.223372e+18 <= fVar4) && (fVar4 = fVar4 - 9.223372e+18, fVar4 < 9.223372e+18)) {
-    lVar3 = -0x8000000000000000;
+  lVar2 = 0;
+  if ((9.223372e+18 <= fVar3) && (fVar3 = fVar3 - 9.223372e+18, fVar3 < 9.223372e+18)) {
+    lVar2 = -0x8000000000000000;
   }
-  return (longlong)fVar4 + lVar3;
+  return (longlong)fVar3 + lVar2;
 }
 
 
 // 140E3DF90  ConvertTargetToProgress  (online/online_scheduled_challenges.cpp:709)
 
 ulong64 __cdecl
-OnlineScheduledChallenges::ConvertTargetToProgress(int param_1,ulong64 param_2,ulong64 param_3)
+OnlineScheduledChallenges::ConvertTargetToProgress(int kind,ulong64 id,ulong64 target)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *s0;
   
-  pcVar2 = GetConversionType(param_1,param_2);
-  iVar1 = I_stricmp(pcVar2,"sec");
+  s0 = GetConversionType(kind,id);
+  iVar1 = I_stricmp(s0,"sec");
   if (iVar1 == 0) {
-    return param_3 * 1000;
+    return target * 1000;
   }
-  iVar1 = I_stricmp(pcVar2,"min");
+  iVar1 = I_stricmp(s0,"min");
   if (iVar1 == 0) {
-    return param_3 * 60000;
+    return target * 60000;
   }
-  return param_3;
+  return target;
 }
 
 
@@ -1229,10 +1233,10 @@ OnlineScheduledChallenges::ConvertTargetToProgress(int param_1,ulong64 param_2,u
 
 void __thiscall
 OnlineScheduledChallenges::SetDailyCurrentIndex
-          (OnlineScheduledChallenges *this,int param_1,int param_2)
+          (OnlineScheduledChallenges *this,int controllerIndex,int index)
 
 {
-  this->m_dailyCurrentIndex[param_1] = param_2;
+  this->m_dailyCurrentIndex[controllerIndex] = index;
   return;
 }
 
@@ -1241,10 +1245,10 @@ OnlineScheduledChallenges::SetDailyCurrentIndex
 
 void __thiscall
 OnlineScheduledChallenges::SetBRDailyCurrentIndex
-          (OnlineScheduledChallenges *this,int param_1,int param_2)
+          (OnlineScheduledChallenges *this,int controllerIndex,int index)
 
 {
-  this->m_brDailyCurrentIndex[param_1] = param_2;
+  this->m_brDailyCurrentIndex[controllerIndex] = index;
   return;
 }
 
@@ -1253,10 +1257,10 @@ OnlineScheduledChallenges::SetBRDailyCurrentIndex
 
 void __thiscall
 OnlineScheduledChallenges::SetCPDailyCurrentIndex
-          (OnlineScheduledChallenges *this,int param_1,int param_2)
+          (OnlineScheduledChallenges *this,int controllerIndex,int index)
 
 {
-  this->m_cpDailyCurrentIndex[param_1] = param_2;
+  this->m_cpDailyCurrentIndex[controllerIndex] = index;
   return;
 }
 
@@ -1265,10 +1269,10 @@ OnlineScheduledChallenges::SetCPDailyCurrentIndex
 
 void __thiscall
 OnlineScheduledChallenges::SetSpecialEventDay
-          (OnlineScheduledChallenges *this,int param_1,int param_2)
+          (OnlineScheduledChallenges *this,int controllerIndex,int day)
 
 {
-  this->m_specialEventDay[param_1] = param_2;
+  this->m_specialEventDay[controllerIndex] = day;
   return;
 }
 
@@ -1277,10 +1281,10 @@ OnlineScheduledChallenges::SetSpecialEventDay
 
 void __thiscall
 OnlineScheduledChallenges::SetBRSpecialEventDay
-          (OnlineScheduledChallenges *this,int param_1,int param_2)
+          (OnlineScheduledChallenges *this,int controllerIndex,int day)
 
 {
-  this->m_brSpecialEventDay[param_1] = param_2;
+  this->m_brSpecialEventDay[controllerIndex] = day;
   return;
 }
 
@@ -1290,34 +1294,34 @@ OnlineScheduledChallenges::SetBRSpecialEventDay
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_GetDailyChallenges(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetDailyChallenges(lua_State *luaVM)
 
 {
   int iVar1;
-  ulong64 uVar2;
-  longlong lVar3;
-  DailyProgression *pDVar4;
-  int iVar5;
+  ulong64 value;
+  longlong lVar2;
+  DailyProgression *pDVar3;
+  int iVar4;
   undefined1 auStack_48 [32];
   char local_28 [24];
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
-  if ((iVar1 != 1) || (iVar1 = lua_isnumber(param_1,1), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
+  if ((iVar1 != 1) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: ScheduledChallenges.GetDailyChallenges( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: ScheduledChallenges.GetDailyChallenges( <controllerIndex> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  pDVar4 = OnlineScheduledChallenges::s_instance.m_dailyProgression + iVar1;
-  if ((pDVar4 == (DailyProgression *)0x0) ||
+  iVar1 = lui_tointeger32(luaVM,1);
+  pDVar3 = OnlineScheduledChallenges::s_instance.m_dailyProgression + iVar1;
+  if ((pDVar3 == (DailyProgression *)0x0) ||
      (OnlineScheduledChallenges::s_instance.m_dailyProgression[iVar1].amount == 0)) {
-    iVar5 = 0;
+    iVar4 = 0;
   }
   else {
-    lua_createtable(param_1,0,0);
-    lVar3 = 3;
+    lua_createtable(luaVM,0,0);
+    lVar2 = 3;
     do {
       local_28[0] = '\0';
       local_28[1] = '\0';
@@ -1340,20 +1344,20 @@ int __cdecl LUI_CoD_LuaCall_GetDailyChallenges(lua_State *param_1)
       local_28[0x12] = '\0';
       local_28[0x13] = '\0';
       sprintf(local_28,"%d");
-      uVar2 = OnlineScheduledChallenges::ConvertProgressToTarget
-                        (0xc,pDVar4->progression[0].id,pDVar4->progression[0].progress);
-      LUI_SetTableInt(local_28,uVar2,param_1);
-      pDVar4 = (DailyProgression *)(pDVar4->progression + 1);
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
+      value = OnlineScheduledChallenges::ConvertProgressToTarget
+                        (0xc,pDVar3->progression[0].id,pDVar3->progression[0].progress);
+      LUI_SetTableInt(local_28,value,luaVM);
+      pDVar3 = (DailyProgression *)(pDVar3->progression + 1);
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
-  iVar1 = lua_gettop(param_1);
-  if (iVar5 <= iVar1) {
-    return iVar5;
+  iVar1 = lua_gettop(luaVM);
+  if (iVar4 <= iVar1) {
+    return iVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1364,37 +1368,37 @@ int __cdecl LUI_CoD_LuaCall_GetDailyChallenges(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_GetWeeklyChallenges(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetWeeklyChallenges(lua_State *luaVM)
 
 {
   int iVar1;
-  ulong64 uVar2;
-  longlong lVar3;
-  uint uVar4;
-  int iVar5;
-  longlong lVar6;
+  ulong64 value;
+  longlong lVar2;
+  uint uVar3;
+  int iVar4;
+  longlong lVar5;
   undefined1 auStack_58 [32];
   char local_38 [24];
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_58;
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
-  if ((iVar1 != 1) || (iVar1 = lua_isnumber(param_1,1), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
+  if ((iVar1 != 1) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: ScheduledChallenges.GetWeeklyChallenges( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: ScheduledChallenges.GetWeeklyChallenges( <controllerIndex> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  lVar3 = (longlong)iVar1;
-  lVar6 = lVar3 * 0x1908 + 0x147cb30a0;
-  if ((lVar6 == 0) || (OnlineScheduledChallenges::s_instance.m_weeklyProgression[lVar3].amount == 0)
+  iVar1 = lui_tointeger32(luaVM,1);
+  lVar2 = (longlong)iVar1;
+  lVar5 = lVar2 * 0x1908 + 0x147cb30a0;
+  if ((lVar5 == 0) || (OnlineScheduledChallenges::s_instance.m_weeklyProgression[lVar2].amount == 0)
      ) {
-    iVar5 = 0;
+    iVar4 = 0;
   }
   else {
-    lua_createtable(param_1,0,0);
-    uVar4 = 0;
-    if (OnlineScheduledChallenges::s_instance.m_weeklyProgression[lVar3].amount != 0) {
+    lua_createtable(luaVM,0,0);
+    uVar3 = 0;
+    if (OnlineScheduledChallenges::s_instance.m_weeklyProgression[lVar2].amount != 0) {
       do {
         local_38[0] = '\0';
         local_38[1] = '\0';
@@ -1417,21 +1421,21 @@ int __cdecl LUI_CoD_LuaCall_GetWeeklyChallenges(lua_State *param_1)
         local_38[0x12] = '\0';
         local_38[0x13] = '\0';
         sprintf(local_38,"%d");
-        uVar2 = OnlineScheduledChallenges::ConvertProgressToTarget
-                          (0xb,*(ulong64 *)(lVar6 + (ulonglong)uVar4 * 0x10),
-                           *(ulong64 *)(lVar3 * 0x1908 + 0x147cb30a8 + (ulonglong)uVar4 * 0x10));
-        LUI_SetTableInt(local_38,uVar2,param_1);
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < OnlineScheduledChallenges::s_instance.m_weeklyProgression[lVar3].amount);
+        value = OnlineScheduledChallenges::ConvertProgressToTarget
+                          (0xb,*(ulong64 *)(lVar5 + (ulonglong)uVar3 * 0x10),
+                           *(ulong64 *)(lVar2 * 0x1908 + 0x147cb30a8 + (ulonglong)uVar3 * 0x10));
+        LUI_SetTableInt(local_38,value,luaVM);
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < OnlineScheduledChallenges::s_instance.m_weeklyProgression[lVar2].amount);
     }
   }
-  iVar1 = lua_gettop(param_1);
-  if (iVar5 <= iVar1) {
-    return iVar5;
+  iVar1 = lua_gettop(luaVM);
+  if (iVar4 <= iVar1) {
+    return iVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1442,34 +1446,34 @@ int __cdecl LUI_CoD_LuaCall_GetWeeklyChallenges(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_GetBRDailyChallenges(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetBRDailyChallenges(lua_State *luaVM)
 
 {
   int iVar1;
-  ulong64 uVar2;
-  longlong lVar3;
-  DailyProgression *pDVar4;
-  int iVar5;
+  ulong64 value;
+  longlong lVar2;
+  DailyProgression *pDVar3;
+  int iVar4;
   undefined1 auStack_48 [32];
   char local_28 [24];
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
-  if ((iVar1 != 1) || (iVar1 = lua_isnumber(param_1,1), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
+  if ((iVar1 != 1) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: ScheduledChallenges.GetBRDailyChallenges( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: ScheduledChallenges.GetBRDailyChallenges( <controllerIndex> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  pDVar4 = OnlineScheduledChallenges::s_instance.m_brDailyProgression + iVar1;
-  if ((pDVar4 == (DailyProgression *)0x0) ||
+  iVar1 = lui_tointeger32(luaVM,1);
+  pDVar3 = OnlineScheduledChallenges::s_instance.m_brDailyProgression + iVar1;
+  if ((pDVar3 == (DailyProgression *)0x0) ||
      (OnlineScheduledChallenges::s_instance.m_brDailyProgression[iVar1].amount == 0)) {
-    iVar5 = 0;
+    iVar4 = 0;
   }
   else {
-    lua_createtable(param_1,0,0);
-    lVar3 = 3;
+    lua_createtable(luaVM,0,0);
+    lVar2 = 3;
     do {
       local_28[0] = '\0';
       local_28[1] = '\0';
@@ -1492,20 +1496,20 @@ int __cdecl LUI_CoD_LuaCall_GetBRDailyChallenges(lua_State *param_1)
       local_28[0x12] = '\0';
       local_28[0x13] = '\0';
       sprintf(local_28,"%d");
-      uVar2 = OnlineScheduledChallenges::ConvertProgressToTarget
-                        (0x1b,pDVar4->progression[0].id,pDVar4->progression[0].progress);
-      LUI_SetTableInt(local_28,uVar2,param_1);
-      pDVar4 = (DailyProgression *)(pDVar4->progression + 1);
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
+      value = OnlineScheduledChallenges::ConvertProgressToTarget
+                        (0x1b,pDVar3->progression[0].id,pDVar3->progression[0].progress);
+      LUI_SetTableInt(local_28,value,luaVM);
+      pDVar3 = (DailyProgression *)(pDVar3->progression + 1);
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
-  iVar1 = lua_gettop(param_1);
-  if (iVar5 <= iVar1) {
-    return iVar5;
+  iVar1 = lua_gettop(luaVM);
+  if (iVar4 <= iVar1) {
+    return iVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1516,37 +1520,37 @@ int __cdecl LUI_CoD_LuaCall_GetBRDailyChallenges(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_GetBRWeeklyChallenges(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetBRWeeklyChallenges(lua_State *luaVM)
 
 {
   int iVar1;
-  ulong64 uVar2;
-  longlong lVar3;
-  uint uVar4;
-  int iVar5;
-  longlong lVar6;
+  ulong64 value;
+  longlong lVar2;
+  uint uVar3;
+  int iVar4;
+  longlong lVar5;
   undefined1 auStack_58 [32];
   char local_38 [24];
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_58;
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
-  if ((iVar1 != 1) || (iVar1 = lua_isnumber(param_1,1), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
+  if ((iVar1 != 1) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: ScheduledChallenges.GetBRWeeklyChallenges( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: ScheduledChallenges.GetBRWeeklyChallenges( <controllerIndex> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  lVar3 = (longlong)iVar1;
-  lVar6 = lVar3 * 0x1908 + 0x147cbfaa0;
-  if ((lVar6 == 0) ||
-     (OnlineScheduledChallenges::s_instance.m_brWeeklyProgression[lVar3].amount == 0)) {
-    iVar5 = 0;
+  iVar1 = lui_tointeger32(luaVM,1);
+  lVar2 = (longlong)iVar1;
+  lVar5 = lVar2 * 0x1908 + 0x147cbfaa0;
+  if ((lVar5 == 0) ||
+     (OnlineScheduledChallenges::s_instance.m_brWeeklyProgression[lVar2].amount == 0)) {
+    iVar4 = 0;
   }
   else {
-    lua_createtable(param_1,0,0);
-    uVar4 = 0;
-    if (OnlineScheduledChallenges::s_instance.m_brWeeklyProgression[lVar3].amount != 0) {
+    lua_createtable(luaVM,0,0);
+    uVar3 = 0;
+    if (OnlineScheduledChallenges::s_instance.m_brWeeklyProgression[lVar2].amount != 0) {
       do {
         local_38[0] = '\0';
         local_38[1] = '\0';
@@ -1569,21 +1573,21 @@ int __cdecl LUI_CoD_LuaCall_GetBRWeeklyChallenges(lua_State *param_1)
         local_38[0x12] = '\0';
         local_38[0x13] = '\0';
         sprintf(local_38,"%d");
-        uVar2 = OnlineScheduledChallenges::ConvertProgressToTarget
-                          (0x1a,*(ulong64 *)(lVar6 + (ulonglong)uVar4 * 0x10),
-                           *(ulong64 *)(lVar3 * 0x1908 + 0x147cbfaa8 + (ulonglong)uVar4 * 0x10));
-        LUI_SetTableInt(local_38,uVar2,param_1);
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < OnlineScheduledChallenges::s_instance.m_brWeeklyProgression[lVar3].amount);
+        value = OnlineScheduledChallenges::ConvertProgressToTarget
+                          (0x1a,*(ulong64 *)(lVar5 + (ulonglong)uVar3 * 0x10),
+                           *(ulong64 *)(lVar2 * 0x1908 + 0x147cbfaa8 + (ulonglong)uVar3 * 0x10));
+        LUI_SetTableInt(local_38,value,luaVM);
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < OnlineScheduledChallenges::s_instance.m_brWeeklyProgression[lVar2].amount);
     }
   }
-  iVar1 = lua_gettop(param_1);
-  if (iVar5 <= iVar1) {
-    return iVar5;
+  iVar1 = lua_gettop(luaVM);
+  if (iVar4 <= iVar1) {
+    return iVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1594,34 +1598,34 @@ int __cdecl LUI_CoD_LuaCall_GetBRWeeklyChallenges(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_GetCPDailyChallenges(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCPDailyChallenges(lua_State *luaVM)
 
 {
   int iVar1;
-  ulong64 uVar2;
-  longlong lVar3;
-  DailyProgression *pDVar4;
-  int iVar5;
+  ulong64 value;
+  longlong lVar2;
+  DailyProgression *pDVar3;
+  int iVar4;
   undefined1 auStack_48 [32];
   char local_28 [24];
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
-  if ((iVar1 != 1) || (iVar1 = lua_isnumber(param_1,1), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
+  if ((iVar1 != 1) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: ScheduledChallenges.GetCPDailyChallenges( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: ScheduledChallenges.GetCPDailyChallenges( <controllerIndex> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  pDVar4 = OnlineScheduledChallenges::s_instance.m_cpDailyProgression + iVar1;
-  if ((pDVar4 == (DailyProgression *)0x0) ||
+  iVar1 = lui_tointeger32(luaVM,1);
+  pDVar3 = OnlineScheduledChallenges::s_instance.m_cpDailyProgression + iVar1;
+  if ((pDVar3 == (DailyProgression *)0x0) ||
      (OnlineScheduledChallenges::s_instance.m_cpDailyProgression[iVar1].amount == 0)) {
-    iVar5 = 0;
+    iVar4 = 0;
   }
   else {
-    lua_createtable(param_1,0,0);
-    lVar3 = 3;
+    lua_createtable(luaVM,0,0);
+    lVar2 = 3;
     do {
       local_28[0] = '\0';
       local_28[1] = '\0';
@@ -1644,20 +1648,20 @@ int __cdecl LUI_CoD_LuaCall_GetCPDailyChallenges(lua_State *param_1)
       local_28[0x12] = '\0';
       local_28[0x13] = '\0';
       sprintf(local_28,"%d");
-      uVar2 = OnlineScheduledChallenges::ConvertProgressToTarget
-                        (0x1e,pDVar4->progression[0].id,pDVar4->progression[0].progress);
-      LUI_SetTableInt(local_28,uVar2,param_1);
-      pDVar4 = (DailyProgression *)(pDVar4->progression + 1);
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
+      value = OnlineScheduledChallenges::ConvertProgressToTarget
+                        (0x1e,pDVar3->progression[0].id,pDVar3->progression[0].progress);
+      LUI_SetTableInt(local_28,value,luaVM);
+      pDVar3 = (DailyProgression *)(pDVar3->progression + 1);
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
-  iVar1 = lua_gettop(param_1);
-  if (iVar5 <= iVar1) {
-    return iVar5;
+  iVar1 = lua_gettop(luaVM);
+  if (iVar4 <= iVar1) {
+    return iVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1666,11 +1670,11 @@ int __cdecl LUI_CoD_LuaCall_GetCPDailyChallenges(lua_State *param_1)
 // 140E3D550  RegisterLuaFunctions  (online/online_scheduled_challenges.cpp:905)
 
 void __thiscall
-OnlineScheduledChallenges::RegisterLuaFunctions(OnlineScheduledChallenges *this,lua_State *param_1)
+OnlineScheduledChallenges::RegisterLuaFunctions(OnlineScheduledChallenges *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"ScheduledChallenges",scheduled_challenges_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"ScheduledChallenges",scheduled_challenges_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

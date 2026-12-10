@@ -16,15 +16,15 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_DroneCamera_Enabled(GfxViewInfo *param_1)
+bool __cdecl R_DroneCamera_Enabled(GfxViewInfo *viewInfo)
 
 {
-  if (param_1 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drone_camera.cpp",10,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  return (param_1->droneCameraEffects).enabled;
+  return (viewInfo->droneCameraEffects).enabled;
 }
 
 
@@ -44,14 +44,14 @@ bool __cdecl R_DroneCamera_Enabled(GfxViewInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uchar __cdecl R_DroneCamera_GetDownsampleScale(GfxViewInfo *param_1)
+uchar __cdecl R_DroneCamera_GetDownsampleScale(GfxViewInfo *viewInfo)
 
 {
-  if (param_1 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drone_camera.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  return (param_1->droneCameraEffects).downsampleScale;
+  return (viewInfo->droneCameraEffects).downsampleScale;
 }
 

@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -130,7 +130,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global s_sceneData 150e239e0 HighGlobal CameraSceneData * (8)
 // global s_cameraScenes 150e239e8 HighGlobal CinematicCameraScene * (8)
 
-void __cdecl CG_CinematicCamera_AllocateClientMemory(HunkUser *param_1,uint param_2)
+void __cdecl CG_CinematicCamera_AllocateClientMemory(HunkUser *hunkUser,uint maxLocalClients)
 
 {
   bool bVar1;
@@ -154,10 +154,10 @@ void __cdecl CG_CinematicCamera_AllocateClientMemory(HunkUser *param_1,uint para
                        ASSERT_TYPE_ASSERT,"(s_cameraScenes == 0)","%s");
   }
   s_sceneData = Mem_HunkUser_AllocInternal
-                          (param_1,(ulonglong)param_2 * 0xa0,8,
+                          (hunkUser,(ulonglong)maxLocalClients * 0xa0,8,
                            "CG_CinematicCamera_AllocateClientMemory");
   s_cameraScenes =
-       Mem_HunkUser_AllocInternal(param_1,0xb78,4,"CG_CinematicCamera_AllocateClientMemory");
+       Mem_HunkUser_AllocInternal(hunkUser,0xb78,4,"CG_CinematicCamera_AllocateClientMemory");
   memset(s_cameraScenes,0,0xb78);
   return;
 }
@@ -165,12 +165,12 @@ void __cdecl CG_CinematicCamera_AllocateClientMemory(HunkUser *param_1,uint para
 
 // 141BE2D60  Com_vsprintf<512>  (<external>/workspace/iw8/shared/codware/core/core_string.h:81)
 
-int __cdecl Com_vsprintf<512>(char (*param_1) [512],char *param_2,char *param_3)
+int __cdecl Com_vsprintf<512>(char (*dest) [512],char *fmt,char *args)
 
 {
   int iVar1;
   
-  iVar1 = Com_vsprintf(*param_1,0x200,param_2,param_3);
+  iVar1 = Com_vsprintf(*dest,0x200,fmt,args);
   return iVar1;
 }
 
@@ -205,7 +205,7 @@ void __cdecl CG_CinematicCamera_FreeClientMemory(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CameraSceneData * __cdecl CG_CinematicCamera_GetSceneData(LocalClientNum_t param_1)
+CameraSceneData * __cdecl CG_CinematicCamera_GetSceneData(LocalClientNum_t localClientNum)
 
 {
   if (s_sceneData == (CameraSceneData *)0x0) {
@@ -213,14 +213,14 @@ CameraSceneData * __cdecl CG_CinematicCamera_GetSceneData(LocalClientNum_t param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x6e,
                        ASSERT_TYPE_ASSERT,"(s_sceneData)","%s");
   }
-  if ((uint)cg_maxLocalClients <= param_1) {
+  if ((uint)cg_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x6f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( cg_maxLocalClients )",
                        "localClientNum doesn\'t index cg_maxLocalClients\n\t%i not in [0, %i)");
   }
-  return s_sceneData + (int)param_1;
+  return s_sceneData + (int)localClientNum;
 }
 
 
@@ -228,7 +228,7 @@ CameraSceneData * __cdecl CG_CinematicCamera_GetSceneData(LocalClientNum_t param
 // global s_cameraScenes 150e239e8 HighGlobal CinematicCameraScene * (8)
 // ptradd PTRADD 150e239e8 -1 1468
 
-CinematicCameraScene * __cdecl CG_CinematicCamera_GetScene(int param_1)
+CinematicCameraScene * __cdecl CG_CinematicCamera_GetScene(int sceneIndex)
 
 {
   if (s_cameraScenes == (CinematicCameraScene *)0x0) {
@@ -236,13 +236,13 @@ CinematicCameraScene * __cdecl CG_CinematicCamera_GetScene(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(s_cameraScenes)","%s");
   }
-  if (1 < (uint)param_1) {
+  if (1 < (uint)sceneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x77,
                        ASSERT_TYPE_ASSERT,"(unsigned)( sceneIndex ) < (unsigned)( 2 )",
                        "sceneIndex doesn\'t index MAX_CINEMATIC_SCENES\n\t%i not in [0, %i)");
   }
-  return s_cameraScenes + param_1;
+  return s_cameraScenes + sceneIndex;
 }
 
 
@@ -250,7 +250,7 @@ CinematicCameraScene * __cdecl CG_CinematicCamera_GetScene(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CinematicCamera_Init(LocalClientNum_t param_1)
+void __cdecl CG_CinematicCamera_Init(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -264,7 +264,7 @@ void __cdecl CG_CinematicCamera_Init(LocalClientNum_t param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VIEW_CINEMATIC_CAMERA ))"
                        ,"%s");
   }
-  _Dst = CG_CinematicCamera_GetSceneData(param_1);
+  _Dst = CG_CinematicCamera_GetSceneData(localClientNum);
   memset(_Dst,0,0xa0);
   return;
 }
@@ -298,7 +298,9 @@ void __cdecl CG_CinematicCamera_Init(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PlayCinematicCamera(LocalClientNum_t param_1,char *param_2,int param_3,int param_4)
+void __cdecl
+CG_PlayCinematicCamera
+          (LocalClientNum_t localClientNum,char *sceneName,int leadingActorId,int supportingActorId)
 
 {
   byte bVar1;
@@ -325,11 +327,11 @@ void __cdecl CG_PlayCinematicCamera(LocalClientNum_t param_1,char *param_2,int p
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VIEW_CINEMATIC_CAMERA ))"
                        ,"%s");
   }
-  if ((param_2 != (char *)0x0) && (*param_2 != '\0')) {
+  if ((sceneName != (char *)0x0) && (*sceneName != '\0')) {
     pcVar13 = "unknown";
     lVar15 = 0x7fffffff;
     do {
-      bVar1 = (param_2 + -0x143e06820)[(longlong)pcVar13];
+      bVar1 = (sceneName + -0x143e06820)[(longlong)pcVar13];
       uVar12 = (uint)bVar1;
       bVar2 = *pcVar13;
       pcVar13 = pcVar13 + 1;
@@ -351,16 +353,16 @@ void __cdecl CG_PlayCinematicCamera(LocalClientNum_t param_1,char *param_2,int p
       lVar15 = lVar15 + -1;
     } while (uVar12 != 0);
   }
-  CG_StopCinematicCameras(param_1);
+  CG_StopCinematicCameras(localClientNum);
   return;
   while (uVar12 = uVar12 + 1, (int)uVar12 < 2) {
 LAB_141be9f1c:
     pCVar8 = CG_CinematicCamera_GetScene(uVar12);
-    iVar7 = I_strnicmp(pCVar8->sceneName,param_2,0x7fffffff);
+    iVar7 = I_strnicmp(pCVar8->sceneName,sceneName,0x7fffffff);
     if (iVar7 == 0) break;
   }
   if (uVar12 == 2) {
-    pCVar9 = CG_CinematicCamera_GetSceneData(param_1);
+    pCVar9 = CG_CinematicCamera_GetSceneData(localClientNum);
     uVar12 = 0;
     uVar11 = 1;
     iVar7 = pCVar9->lastUsedTime[0];
@@ -377,24 +379,24 @@ LAB_141be9f1c:
       iVar7 = iVar3;
       uVar11 = uVar11 + 1;
     } while ((int)uVar11 < 2);
-    CG_LoadCinematicCameraFile(param_2,uVar12);
+    CG_LoadCinematicCameraFile(sceneName,uVar12);
   }
   pdVar4 = DCONST_DVARBOOL_cg_cinematicCameraEnabled;
   if (DCONST_DVARBOOL_cg_cinematicCameraEnabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_cinematicCameraEnabled);
     if ((pdVar4->current).enabled != false) {
-      CG_StopCinematicCameras(param_1);
-      pcVar10 = CG_GetLocalClientGlobals(param_1);
-      pCVar9 = CG_CinematicCamera_GetSceneData(param_1);
+      CG_StopCinematicCameras(localClientNum);
+      pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+      pCVar9 = CG_CinematicCamera_GetSceneData(localClientNum);
       pCVar8 = CG_CinematicCamera_GetScene(uVar12);
       pCVar9->currentCameraScene = pCVar8;
       pCVar9->currentCutIndex = 0;
       pCVar9->sceneStartTime = pcVar10->time;
-      pCVar9->leadingActorId = param_3;
-      if ((param_4 < 0) || (0x7fe < (uint)param_4)) {
-        param_4 = param_3;
+      pCVar9->leadingActorId = leadingActorId;
+      if ((supportingActorId < 0) || (0x7fe < (uint)supportingActorId)) {
+        supportingActorId = leadingActorId;
       }
-      pCVar9->supportingActorId = param_4;
+      pCVar9->supportingActorId = supportingActorId;
       (pCVar9->currentCutData).useCurrentAsStartPosition = false;
       if (1 < uVar12) {
                     /* WARNING: Subroutine does not return */
@@ -414,24 +416,24 @@ LAB_141be9f1c:
 
 // 141BE4330  CG_ClearCutData  (cgame/cg_cinematic_camera.cpp:223)
 
-void __cdecl CG_ClearCutData(CameraCutData *param_1)
+void __cdecl CG_ClearCutData(CameraCutData *cutData)
 
 {
-  if (param_1 == (CameraCutData *)0x0) {
+  if (cutData == (CameraCutData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(cutData)","%s");
   }
-  *(undefined8 *)&param_1->startPosition = 0;
-  *(undefined8 *)((longlong)&param_1->startPosition + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->endPosition + 4) = 0;
-  *(undefined8 *)&param_1->angles = 0;
-  *(undefined8 *)((longlong)&param_1->angles + 8) = 0;
-  param_1->startTime = 0;
-  param_1->heightOffset = 0.0;
-  param_1->idealPitch = 360.0;
-  param_1->useCurrentAsStartPosition = false;
-  param_1->detached = false;
+  *(undefined8 *)&cutData->startPosition = 0;
+  *(undefined8 *)((longlong)&cutData->startPosition + 8) = 0;
+  *(undefined8 *)((longlong)&cutData->endPosition + 4) = 0;
+  *(undefined8 *)&cutData->angles = 0;
+  *(undefined8 *)((longlong)&cutData->angles + 8) = 0;
+  cutData->startTime = 0;
+  cutData->heightOffset = 0.0;
+  cutData->idealPitch = 360.0;
+  cutData->useCurrentAsStartPosition = false;
+  cutData->detached = false;
   return;
 }
 
@@ -440,7 +442,7 @@ void __cdecl CG_ClearCutData(CameraCutData *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_StopCinematicCameras(LocalClientNum_t param_1)
+void __cdecl CG_StopCinematicCameras(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -448,7 +450,7 @@ void __cdecl CG_StopCinematicCameras(LocalClientNum_t param_1)
   
   bVar1 = Com_GameMode_SupportsFeature(VIEW_CINEMATIC_CAMERA);
   if (bVar1) {
-    pCVar2 = CG_CinematicCamera_GetSceneData(param_1);
+    pCVar2 = CG_CinematicCamera_GetSceneData(localClientNum);
     pCVar2->currentCameraScene = (CinematicCameraScene *)0x0;
     pCVar2->sceneStartTime = -1;
     pCVar2->currentCutIndex = -1;
@@ -494,7 +496,7 @@ void __cdecl CG_StopCinematicCameras(LocalClientNum_t param_1)
     (pCVar2->nextCutData).idealPitch = 360.0;
     (pCVar2->nextCutData).useCurrentAsStartPosition = false;
     (pCVar2->nextCutData).detached = false;
-    CG_ClearAudioOverride(param_1,CTAUD_OVERRIDE_CINEMA,0.0);
+    CG_ClearAudioOverride(localClientNum,CTAUD_OVERRIDE_CINEMA,0.0);
   }
   return;
 }
@@ -505,7 +507,7 @@ void __cdecl CG_StopCinematicCameras(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CG_IsCinematicCameraActive(LocalClientNum_t param_1)
+int __cdecl CG_IsCinematicCameraActive(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -522,7 +524,7 @@ int __cdecl CG_IsCinematicCameraActive(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_cinematicCameraEnabled);
     if ((pdVar1->current).enabled != false) {
-      pCVar3 = CG_CinematicCamera_GetSceneData(param_1);
+      pCVar3 = CG_CinematicCamera_GetSceneData(localClientNum);
       return (int)(pCVar3->currentCameraScene != (CinematicCameraScene *)0x0);
     }
   }
@@ -535,7 +537,7 @@ int __cdecl CG_IsCinematicCameraActive(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_TransitionCinematicCamera(LocalClientNum_t param_1)
+void __cdecl CG_TransitionCinematicCamera(LocalClientNum_t localClientNum)
 
 {
   byte bVar1;
@@ -571,19 +573,20 @@ void __cdecl CG_TransitionCinematicCamera(LocalClientNum_t param_1)
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_cinematicCameraEnabled);
   if ((pdVar3->current).enabled != false) {
     local_res20 = (OmnvarData *)0x0;
-    iVar5 = CG_GetOmnvar_StringByName(param_1,"cam_scene_name",&local_30,&local_38,&local_res20);
+    iVar5 = CG_GetOmnvar_StringByName
+                      (localClientNum,"cam_scene_name",&local_30,&local_38,&local_res20);
     if (iVar5 == 0) {
       Com_PrintError(1,
                      "CG_PlayCinematicCameraFromOmnvar: failed retrieving value omnvar for \'cam_scene_name\'\n"
                     );
-      iVar5 = CG_IsCinematicCameraActive(param_1);
+      iVar5 = CG_IsCinematicCameraActive(localClientNum);
       if (iVar5 != 0) {
-        CG_StopCinematicCameras(param_1);
+        CG_StopCinematicCameras(localClientNum);
         return;
       }
     }
     else {
-      pCVar6 = CG_CinematicCamera_GetSceneData(param_1);
+      pCVar6 = CG_CinematicCamera_GetSceneData(localClientNum);
       if (local_res20 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",
@@ -628,7 +631,7 @@ void __cdecl CG_TransitionCinematicCamera(LocalClientNum_t param_1)
             }
             if (uVar8 != uVar7) {
               iVar5 = CG_GetOmnvar_IntegerByName
-                                (param_1,"cam_scene_lead",local_res18,(OmnvarDef **)0x0,
+                                (localClientNum,"cam_scene_lead",local_res18,(OmnvarDef **)0x0,
                                  (OmnvarData **)0x0);
               if (iVar5 == 0) {
                 Com_PrintError(1,
@@ -637,7 +640,7 @@ void __cdecl CG_TransitionCinematicCamera(LocalClientNum_t param_1)
                 return;
               }
               iVar5 = CG_GetOmnvar_IntegerByName
-                                (param_1,"cam_scene_support",local_res10,(OmnvarDef **)0x0,
+                                (localClientNum,"cam_scene_support",local_res10,(OmnvarDef **)0x0,
                                  (OmnvarData **)0x0);
               if (iVar5 == 0) {
                 Com_PrintError(1,
@@ -645,15 +648,15 @@ void __cdecl CG_TransitionCinematicCamera(LocalClientNum_t param_1)
                               );
                 return;
               }
-              CG_PlayCinematicCamera(param_1,local_30,local_res18[0],local_res10[0]);
+              CG_PlayCinematicCamera(localClientNum,local_30,local_res18[0],local_res10[0]);
               return;
             }
           }
           lVar10 = lVar10 + -1;
         } while (uVar8 != 0);
-        iVar5 = CG_IsCinematicCameraActive(param_1);
+        iVar5 = CG_IsCinematicCameraActive(localClientNum);
         if (iVar5 != 0) {
-          CG_StopCinematicCameras(param_1);
+          CG_StopCinematicCameras(localClientNum);
         }
       }
     }
@@ -688,24 +691,25 @@ void __cdecl CG_TransitionCinematicCamera(LocalClientNum_t param_1)
 
 centity_t * __cdecl
 CG_CinematicCameraGetEntityOffsetPosition
-          (LocalClientNum_t param_1,int param_2,EntityPositionOffset *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,int entityId,EntityPositionOffset *entityPositionData,
+          vec3_t *outPosition)
 
 {
-  centity_t *pcVar1;
-  DObj *pDVar2;
-  float fVar3;
+  centity_t *pose;
+  DObj *obj;
+  float fVar1;
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_3 == (EntityPositionOffset *)0x0) {
+  if (entityPositionData == (EntityPositionOffset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x171,
                        ASSERT_TYPE_ASSERT,"(entityPositionData)","%s");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x172,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityId ) < (unsigned)( ( 2048 ) )",
@@ -718,38 +722,38 @@ CG_CinematicCameraGetEntityOffsetPosition
                        "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                       );
   }
-  if (param_1 < (uint)CgEntitySystem::ms_allocatedCount) {
-    if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+  if (localClientNum < (uint)CgEntitySystem::ms_allocatedCount) {
+    if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                          ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated entity system for localClientNum %d\n")
       ;
     }
-    if ((uint)param_2 < 0x800) {
-      pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + param_2;
-      if ((pcVar1->flags & 1) == 0) {
-        pcVar1 = (centity_t *)0x0;
+    if ((uint)entityId < 0x800) {
+      pose = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities + entityId;
+      if ((pose->flags & 1) == 0) {
+        pose = (centity_t *)0x0;
       }
       else {
-        CG_GetPoseOrigin(&pcVar1->pose,param_4);
-        if ((param_3->optionalTagName != 0) &&
-           (pDVar2 = Com_GetClientDObj((int)(pcVar1->nextState).number,param_1),
-           pDVar2 != (DObj *)0x0)) {
-          CG_DObjGetWorldTagPos(&pcVar1->pose,pDVar2,param_3->optionalTagName,param_4);
+        CG_GetPoseOrigin(&pose->pose,outPosition);
+        if ((entityPositionData->optionalTagName != 0) &&
+           (obj = Com_GetClientDObj((int)(pose->nextState).number,localClientNum),
+           obj != (DObj *)0x0)) {
+          CG_DObjGetWorldTagPos(&pose->pose,obj,entityPositionData->optionalTagName,outPosition);
         }
-        if (param_3->deltaAnglesRange != 0.0) {
-          local_68.v[0] = (pcVar1->pose).angles.v[0] + (param_3->deltaAngles).v[0];
-          local_68.v[1] = (pcVar1->pose).angles.v[1] + (param_3->deltaAngles).v[1];
-          local_68.v[2] = (pcVar1->pose).angles.v[2] + (param_3->deltaAngles).v[2];
+        if (entityPositionData->deltaAnglesRange != 0.0) {
+          local_68.v[0] = (pose->pose).angles.v[0] + (entityPositionData->deltaAngles).v[0];
+          local_68.v[1] = (pose->pose).angles.v[1] + (entityPositionData->deltaAngles).v[1];
+          local_68.v[2] = (pose->pose).angles.v[2] + (entityPositionData->deltaAngles).v[2];
           AngleVectors(&local_68,&local_58,(vec3_t *)0x0,(vec3_t *)0x0);
-          fVar3 = -param_3->deltaAnglesRange;
-          param_4->v[0] = fVar3 * local_58.v[0] + param_4->v[0];
-          param_4->v[1] = fVar3 * local_58.v[1] + param_4->v[1];
-          param_4->v[2] = fVar3 * local_58.v[2] + param_4->v[2];
+          fVar1 = -entityPositionData->deltaAnglesRange;
+          outPosition->v[0] = fVar1 * local_58.v[0] + outPosition->v[0];
+          outPosition->v[1] = fVar1 * local_58.v[1] + outPosition->v[1];
+          outPosition->v[2] = fVar1 * local_58.v[2] + outPosition->v[2];
         }
       }
-      return pcVar1;
+      return pose;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
@@ -790,13 +794,13 @@ CG_CinematicCameraGetEntityOffsetPosition
 
 void __cdecl
 CameraFixedAttachedTrace
-          (LocalClientNum_t param_1,centity_t *param_2,scr_string_t param_3,float param_4,
-          vec3_t *param_5)
+          (LocalClientNum_t localClientNum,centity_t *cent,scr_string_t tagName,
+          float collisionRadius,vec3_t *result)
 
 {
-  Physics_WorldId PVar1;
-  DObj *pDVar2;
-  int iVar3;
+  Physics_WorldId worldId;
+  DObj *obj;
+  int skipEntity;
   undefined1 auStackY_148 [32];
   vec3_t local_e8;
   vec3_t local_d8;
@@ -808,48 +812,48 @@ CameraFixedAttachedTrace
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x19a,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  CG_GetPoseOrigin(&param_2->pose,&local_e8);
-  if (param_3 != 0) {
-    pDVar2 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-    if (pDVar2 != (DObj *)0x0) {
-      CG_DObjGetWorldTagPos(&param_2->pose,pDVar2,param_3,&local_e8);
+  CG_GetPoseOrigin(&cent->pose,&local_e8);
+  if (tagName != 0) {
+    obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+    if (obj != (DObj *)0x0) {
+      CG_DObjGetWorldTagPos(&cent->pose,obj,tagName,&local_e8);
     }
   }
-  iVar3 = (int)(param_2->nextState).number;
-  PVar1 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  skipEntity = (int)(cent->nextState).number;
+  worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
   local_c8.v[0] = 0.0;
   local_c8.v[1] = 0.0;
   local_c8.v[2] = 0.0;
-  local_bc = param_4;
-  local_b8 = param_4;
-  local_b4 = param_4;
+  local_bc = collisionRadius;
+  local_b8 = collisionRadius;
+  local_b4 = collisionRadius;
   PhysicsQuery_LegacyTrace
-            (PVar1,&local_a8,&local_e8,param_5,(Bounds *)&local_c8._s_1,iVar3,0,0x2014011,0,
+            (worldId,&local_a8,&local_e8,result,(Bounds *)&local_c8._s_1,skipEntity,0,0x2014011,0,
              (uchar *)0x0,All);
   if (local_a8.startsolid == false) {
     if (local_a8.fraction != 1.0) {
-      local_d8.v[0] = (param_5->v[0] - local_e8.v[0]) * local_a8.fraction + local_e8.v[0];
-      local_d8.v[1] = (param_5->v[1] - local_e8.v[1]) * local_a8.fraction + local_e8.v[1];
+      local_d8.v[0] = (result->v[0] - local_e8.v[0]) * local_a8.fraction + local_e8.v[0];
+      local_d8.v[1] = (result->v[1] - local_e8.v[1]) * local_a8.fraction + local_e8.v[1];
       local_d8.v[2] =
-           (param_5->v[2] - local_e8.v[2]) * local_a8.fraction + local_e8.v[2] +
+           (result->v[2] - local_e8.v[2]) * local_a8.fraction + local_e8.v[2] +
            (1.0 - local_a8.fraction) * 15.0;
       PhysicsQuery_LegacyTrace
-                (PVar1,&local_a8,&local_e8,&local_d8,(Bounds *)&local_c8._s_1,iVar3,0,0x2014011,0,
-                 (uchar *)0x0,All);
-      param_5->v[0] = (local_d8.v[0] - local_e8.v[0]) * local_a8.fraction + local_e8.v[0];
-      param_5->v[1] = (local_d8.v[1] - local_e8.v[1]) * local_a8.fraction + local_e8.v[1];
-      param_5->v[2] = (local_d8.v[2] - local_e8.v[2]) * local_a8.fraction + local_e8.v[2];
+                (worldId,&local_a8,&local_e8,&local_d8,(Bounds *)&local_c8._s_1,skipEntity,0,
+                 0x2014011,0,(uchar *)0x0,All);
+      result->v[0] = (local_d8.v[0] - local_e8.v[0]) * local_a8.fraction + local_e8.v[0];
+      result->v[1] = (local_d8.v[1] - local_e8.v[1]) * local_a8.fraction + local_e8.v[1];
+      result->v[2] = (local_d8.v[2] - local_e8.v[2]) * local_a8.fraction + local_e8.v[2];
     }
   }
   else {
-    param_5->v[0] = local_e8.v[0];
-    param_5->v[2] = local_e8.v[2] + 15.0;
-    param_5->v[1] = local_e8.v[1];
+    result->v[0] = local_e8.v[0];
+    result->v[2] = local_e8.v[2] + 15.0;
+    result->v[1] = local_e8.v[1];
   }
   return;
 }
@@ -864,62 +868,63 @@ CameraFixedAttachedTrace
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-CameraLerpTrace(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,float param_4,int param_5,
-               CinematicCameraSettings *param_6,CameraCutData *param_7,vec3_t *param_8)
+CameraLerpTrace(LocalClientNum_t localClientNum,vec3_t *start,vec3_t *end,float interpolation,
+               int passEntityNum,CinematicCameraSettings *camSettings,CameraCutData *cutData,
+               vec3_t *result)
 
 {
-  Physics_WorldId PVar1;
+  Physics_WorldId worldId;
+  float fVar1;
   float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  bool bVar6;
+  bool bVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
   undefined1 auStackY_178 [32];
   undefined1 local_118 [32];
   trace_t local_f8;
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_6 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x1cd,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
-  if (param_7 != (CameraCutData *)0x0) {
-    param_8->v[0] = (param_3->v[0] - param_2->v[0]) * param_4 + param_2->v[0];
-    param_8->v[1] = (param_3->v[1] - param_2->v[1]) * param_4 + param_2->v[1];
-    param_8->v[2] = (param_3->v[2] - param_2->v[2]) * param_4 + param_2->v[2];
-    if ((param_6->collision != false) &&
-       (bVar6 = VecNCompareCustomEpsilon(param_2->v,param_3->v,0.001,3), !bVar6)) {
-      if (param_6->time <= 0.0) {
+  if (cutData != (CameraCutData *)0x0) {
+    result->v[0] = (end->v[0] - start->v[0]) * interpolation + start->v[0];
+    result->v[1] = (end->v[1] - start->v[1]) * interpolation + start->v[1];
+    result->v[2] = (end->v[2] - start->v[2]) * interpolation + start->v[2];
+    if ((camSettings->collision != false) &&
+       (bVar5 = VecNCompareCustomEpsilon(start->v,end->v,0.001,3), !bVar5)) {
+      if (camSettings->time <= 0.0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442754c0);
       }
-      PVar1 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+      worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
       local_118._16_4_ = 3.0;
       local_118._20_4_ = 3.0;
       local_118._0_8_ = 0;
       local_118._8_8_ = 0x4040000000000000;
       PhysicsQuery_LegacyTrace
-                (PVar1,&local_f8,param_2,param_3,(Bounds *)local_118,param_5,0,0x2014011,0,
+                (worldId,&local_f8,start,end,(Bounds *)local_118,passEntityNum,0,0x2014011,0,
                  (uchar *)0x0,All);
-      fVar9 = 1.0;
-      if ((local_f8.fraction < 1.0) && (local_f8.fraction < param_4)) {
-        fVar8 = local_f8.fraction;
+      fVar8 = 1.0;
+      if ((local_f8.fraction < 1.0) && (local_f8.fraction < interpolation)) {
+        fVar7 = local_f8.fraction;
         PhysicsQuery_LegacyTrace
-                  (PVar1,&local_f8,param_2,param_3,(Bounds *)local_118,param_5,0,0x2014011,0,
+                  (worldId,&local_f8,start,end,(Bounds *)local_118,passEntityNum,0,0x2014011,0,
                    (uchar *)0x0,All);
-        fVar2 = param_3->v[0];
-        fVar3 = (param_2->v[0] - fVar2) * local_f8.fraction + fVar2;
-        fVar4 = (param_2->v[1] - param_3->v[1]) * local_f8.fraction + param_3->v[1];
-        fVar5 = (param_2->v[2] - param_3->v[2]) * local_f8.fraction + param_3->v[2];
-        fVar7 = (param_4 - fVar8) / (fVar9 - fVar8);
-        fVar7 = fVar7 + (fVar9 - fVar7) * fVar8;
-        param_8->v[0] = (fVar2 - fVar3) * fVar7 + fVar3;
-        param_8->v[1] = (param_3->v[1] - fVar4) * fVar7 + fVar4;
-        param_8->v[2] = (param_3->v[2] - fVar5) * fVar7 + fVar5;
+        fVar1 = end->v[0];
+        fVar2 = (start->v[0] - fVar1) * local_f8.fraction + fVar1;
+        fVar3 = (start->v[1] - end->v[1]) * local_f8.fraction + end->v[1];
+        fVar4 = (start->v[2] - end->v[2]) * local_f8.fraction + end->v[2];
+        fVar6 = (interpolation - fVar7) / (fVar8 - fVar7);
+        fVar6 = fVar6 + (fVar8 - fVar6) * fVar7;
+        result->v[0] = (fVar1 - fVar2) * fVar6 + fVar2;
+        result->v[1] = (end->v[1] - fVar3) * fVar6 + fVar3;
+        result->v[2] = (end->v[2] - fVar4) * fVar6 + fVar4;
       }
     }
     return;
@@ -933,7 +938,7 @@ CameraLerpTrace(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,float p
 // 141BEE480  CameraRotateTrace_PushOutMaxDistance  (cgame/cg_cinematic_camera.cpp:534)
 // global DCONST_DVARFLT_cg_cinematicCameraRotateReturnDistanceRate 15114df98 HighGlobal dvar_t * (8)
 
-void __cdecl CameraRotateTrace_PushOutMaxDistance(float param_1,float param_2,float *param_3)
+void __cdecl CameraRotateTrace_PushOutMaxDistance(float deltaSeconds,float max,float *outValue)
 
 {
   float fVar1;
@@ -945,7 +950,7 @@ void __cdecl CameraRotateTrace_PushOutMaxDistance(float param_1,float param_2,fl
   
   pdVar3 = DCONST_DVARFLT_cg_cinematicCameraRotateReturnDistanceRate;
   auVar5._4_60_ = in_register_00001244;
-  auVar5._0_4_ = param_2;
+  auVar5._0_4_ = max;
   auVar5 = ZEXT1664(auVar5._0_16_);
   if (DCONST_DVARFLT_cg_cinematicCameraRotateReturnDistanceRate == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -953,17 +958,17 @@ void __cdecl CameraRotateTrace_PushOutMaxDistance(float param_1,float param_2,fl
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_cinematicCameraRotateReturnDistanceRate);
-  if (param_3 == (float *)0x0) {
+  if (outValue == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,"(outValue)","%s");
   }
-  fVar1 = *param_3;
+  fVar1 = *outValue;
   if ((0.0 < fVar1) && (fVar1 < auVar5._0_4_)) {
-    auVar4 = ZEXT416((uint)((pdVar3->current).value * param_1 + fVar1));
+    auVar4 = ZEXT416((uint)((pdVar3->current).value * deltaSeconds + fVar1));
     auVar2 = vcmpss_avx(auVar5._0_16_,auVar4,1);
     auVar2 = vblendvps_avx(auVar4,auVar5._0_16_,auVar2);
-    *param_3 = auVar2._0_4_;
+    *outValue = auVar2._0_4_;
   }
   return;
 }
@@ -975,8 +980,8 @@ void __cdecl CameraRotateTrace_PushOutMaxDistance(float param_1,float param_2,fl
 
 void __cdecl
 CameraRotateTrace_ReturnToIdealOrientation
-          (RotatingCamera *param_1,float param_2,vec3_t *param_3,vec3_t *param_4,
-          CameraCutData *param_5,vec3_t *param_6)
+          (RotatingCamera *rotatingCamera,float deltaSeconds,vec3_t *start,vec3_t *end,
+          CameraCutData *cutData,vec3_t *result)
 
 {
   float *pfVar1;
@@ -998,47 +1003,47 @@ CameraRotateTrace_ReturnToIdealOrientation
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_cinematicCameraRotateReturnPitchRate);
   fVar10 = (pdVar3->current).value;
-  if (param_1 == (RotatingCamera *)0x0) {
+  if (rotatingCamera == (RotatingCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x248,
                        ASSERT_TYPE_ASSERT,"(rotatingCamera)","%s");
   }
-  if (param_5 == (CameraCutData *)0x0) {
+  if (cutData == (CameraCutData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(cutData)","%s");
   }
   fVar9 = 0.0;
-  fVar8 = SQRT((param_4->v[1] - param_3->v[1]) * (param_4->v[1] - param_3->v[1]) +
-               (param_4->v[0] - param_3->v[0]) * (param_4->v[0] - param_3->v[0]) +
-               (param_4->v[2] - param_3->v[2]) * (param_4->v[2] - param_3->v[2]));
-  if ((param_5->maxCollisionDistance <= 0.0) || (fVar8 <= param_5->maxCollisionDistance)) {
-    param_5->maxCollisionDistance = 0.0;
+  fVar8 = SQRT((end->v[1] - start->v[1]) * (end->v[1] - start->v[1]) +
+               (end->v[0] - start->v[0]) * (end->v[0] - start->v[0]) +
+               (end->v[2] - start->v[2]) * (end->v[2] - start->v[2]));
+  if ((cutData->maxCollisionDistance <= 0.0) || (fVar8 <= cutData->maxCollisionDistance)) {
+    cutData->maxCollisionDistance = 0.0;
     fVar8 = 0.0;
   }
   else {
-    CameraRotateTrace_PushOutMaxDistance(param_2,fVar8,&param_5->maxCollisionDistance);
-    fVar8 = param_5->maxCollisionDistance;
+    CameraRotateTrace_PushOutMaxDistance(deltaSeconds,fVar8,&cutData->maxCollisionDistance);
+    fVar8 = cutData->maxCollisionDistance;
   }
-  param_6->v[0] = param_4->v[0];
-  param_6->v[1] = param_4->v[1];
-  param_6->v[2] = param_4->v[2];
+  result->v[0] = end->v[0];
+  result->v[1] = end->v[1];
+  result->v[2] = end->v[2];
   if (fVar9 < fVar8) {
-    fVar6 = param_4->v[1] - param_3->v[1];
-    fVar4 = param_4->v[0] - param_3->v[0];
-    fVar2 = param_4->v[2] - param_3->v[2];
+    fVar6 = end->v[1] - start->v[1];
+    fVar4 = end->v[0] - start->v[0];
+    fVar2 = end->v[2] - start->v[2];
     fVar7 = fVar6 * fVar6 + fVar4 * fVar4 + fVar2 * fVar2;
     if (fVar8 * fVar8 < fVar7) {
       fVar8 = fVar8 / SQRT(fVar7);
-      param_6->v[0] = fVar8 * fVar4 + param_3->v[0];
-      param_6->v[1] = fVar8 * fVar6 + param_3->v[1];
-      param_6->v[2] = fVar8 * fVar2 + param_3->v[2];
+      result->v[0] = fVar8 * fVar4 + start->v[0];
+      result->v[1] = fVar8 * fVar6 + start->v[1];
+      result->v[2] = fVar8 * fVar2 + start->v[2];
     }
   }
   pdVar3 = DCONST_DVARFLT_cg_cinematicCameraRotateReturnHeightRate;
-  pfVar1 = &param_5->heightOffset;
+  pfVar1 = &cutData->heightOffset;
   if (fVar9 == *pfVar1) goto LAB_141beeb04;
-  fVar8 = param_4->v[2] - param_3->v[2];
+  fVar8 = end->v[2] - start->v[2];
   if (DCONST_DVARFLT_cg_cinematicCameraRotateReturnHeightRate == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1066,7 +1071,7 @@ LAB_141beeaea:
     fVar7 = 0.0;
   }
   else {
-    fVar6 = (pdVar3->current).value * param_2;
+    fVar6 = (pdVar3->current).value * deltaSeconds;
     if (fVar8 - fVar7 <= fVar9) {
       fVar7 = fVar7 - fVar6;
       *pfVar1 = fVar7;
@@ -1079,11 +1084,11 @@ LAB_141beeaea:
     }
   }
   if (fVar7 != fVar9) {
-    param_6->v[2] = fVar7 + param_3->v[2];
+    result->v[2] = fVar7 + start->v[2];
   }
 LAB_141beeb04:
-  fVar8 = param_5->idealPitch;
-  fVar7 = (param_5->angles).v[0];
+  fVar8 = cutData->idealPitch;
+  fVar7 = (cutData->angles).v[0];
   if ((fVar9 < fVar10) && (fVar8 < 360.0)) {
     fVar9 = (float)(-0x80000000 - (int)fVar7);
     if (-1 < (int)fVar7) {
@@ -1096,21 +1101,21 @@ LAB_141beeb04:
     uVar5 = (int)fVar6 - (int)fVar9 >> 0x1f;
     if (8 < (int)(((int)fVar6 - (int)fVar9 ^ uVar5) - uVar5)) {
       if (fVar8 <= fVar7) {
-        fVar7 = fVar7 - fVar10 * param_2;
-        (param_5->angles).v[0] = fVar7;
+        fVar7 = fVar7 - fVar10 * deltaSeconds;
+        (cutData->angles).v[0] = fVar7;
         if (fVar8 <= fVar7) {
           return;
         }
       }
       else {
-        fVar7 = fVar7 + fVar10 * param_2;
-        (param_5->angles).v[0] = fVar7;
+        fVar7 = fVar7 + fVar10 * deltaSeconds;
+        (cutData->angles).v[0] = fVar7;
         if (fVar7 <= fVar8) {
           return;
         }
       }
-      (param_5->angles).v[0] = fVar8;
-      param_5->idealPitch = 360.0;
+      (cutData->angles).v[0] = fVar8;
+      cutData->idealPitch = 360.0;
     }
   }
   return;
@@ -1121,44 +1126,46 @@ LAB_141beeb04:
 
 void __cdecl
 CameraRotateTrace_StoreReturnDistanceOffsets
-          (RotatingCamera *param_1,float param_2,float param_3,vec3_t *param_4,vec3_t *param_5,
-          CameraCutData *param_6)
+          (RotatingCamera *rotatingCamera,float percentTime,float deltaSeconds,vec3_t *start,
+          vec3_t *end,CameraCutData *cutData)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if (param_1 == (RotatingCamera *)0x0) {
+  if (rotatingCamera == (RotatingCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x282,
                        ASSERT_TYPE_ASSERT,"(rotatingCamera)","%s");
   }
-  if (param_6 == (CameraCutData *)0x0) {
+  if (cutData == (CameraCutData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x283,
                        ASSERT_TYPE_ASSERT,"(cutData)","%s");
   }
   fVar3 = 0.0;
-  fVar2 = SQRT((param_5->v[1] - param_4->v[1]) * (param_5->v[1] - param_4->v[1]) +
-               (param_5->v[0] - param_4->v[0]) * (param_5->v[0] - param_4->v[0]) +
-               (param_5->v[2] - param_4->v[2]) * (param_5->v[2] - param_4->v[2]));
-  if ((param_6->maxCollisionDistance == 0.0) || (fVar2 < param_6->maxCollisionDistance)) {
-    param_6->maxCollisionDistance = fVar2;
+  fVar2 = SQRT((end->v[1] - start->v[1]) * (end->v[1] - start->v[1]) +
+               (end->v[0] - start->v[0]) * (end->v[0] - start->v[0]) +
+               (end->v[2] - start->v[2]) * (end->v[2] - start->v[2]));
+  if ((cutData->maxCollisionDistance == 0.0) || (fVar2 < cutData->maxCollisionDistance)) {
+    cutData->maxCollisionDistance = fVar2;
   }
   else {
     fVar3 = 0.0;
-    CameraRotateTrace_PushOutMaxDistance(param_3,fVar2,&param_6->maxCollisionDistance);
+    CameraRotateTrace_PushOutMaxDistance(deltaSeconds,fVar2,&cutData->maxCollisionDistance);
   }
-  fVar1 = param_5->v[2] - param_4->v[2];
-  fVar2 = param_6->heightOffset;
+  fVar1 = end->v[2] - start->v[2];
+  fVar2 = cutData->heightOffset;
   if (fVar1 <= fVar3) {
     if ((fVar3 < fVar2) || (fVar2 <= fVar1)) goto LAB_141beee49;
   }
   else if ((fVar2 < fVar3) || (fVar1 <= fVar2)) goto LAB_141beee49;
-  param_6->heightOffset = fVar1;
+  cutData->heightOffset = fVar1;
 LAB_141beee49:
-  param_6->idealPitch = param_2 * (param_1->amountToRotate).v[0] + (param_1->startDeltaAngles).v[0];
+  cutData->idealPitch =
+       percentTime * (rotatingCamera->amountToRotate).v[0] + (rotatingCamera->startDeltaAngles).v[0]
+  ;
   return;
 }
 
@@ -1173,8 +1180,8 @@ LAB_141beee49:
 
 void __cdecl
 CameraRotateTrace_RetraceEndPos
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,int param_4,trace_t *param_5,
-          vec3_t *param_6)
+          (LocalClientNum_t localClientNum,vec3_t *start,vec3_t *end,int passEntityNum,
+          trace_t *trace,vec3_t *result)
 
 {
   float fVar1;
@@ -1183,7 +1190,7 @@ CameraRotateTrace_RetraceEndPos
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_5 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x2ac,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
@@ -1193,12 +1200,12 @@ CameraRotateTrace_RetraceEndPos
   local_68._0_8_ = 0;
   local_68._8_8_ = 0x4040000000000000;
   PhysicsQuery_LegacyTrace
-            (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,param_5,param_2,param_3,(Bounds *)local_68
-             ,param_4,0,0x2014011,0,(uchar *)0x0,All);
-  fVar1 = param_5->fraction;
-  param_6->v[0] = (param_3->v[0] - param_2->v[0]) * fVar1 + param_2->v[0];
-  param_6->v[1] = (param_3->v[1] - param_2->v[1]) * fVar1 + param_2->v[1];
-  param_6->v[2] = (param_3->v[2] - param_2->v[2]) * fVar1 + param_2->v[2];
+            (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,trace,start,end,(Bounds *)local_68,
+             passEntityNum,0,0x2014011,0,(uchar *)0x0,All);
+  fVar1 = trace->fraction;
+  result->v[0] = (end->v[0] - start->v[0]) * fVar1 + start->v[0];
+  result->v[1] = (end->v[1] - start->v[1]) * fVar1 + start->v[1];
+  result->v[2] = (end->v[2] - start->v[2]) * fVar1 + start->v[2];
   return;
 }
 
@@ -1238,9 +1245,9 @@ CameraRotateTrace_RetraceEndPos
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-CameraRotateTrace(LocalClientNum_t param_1,RotatingCamera *param_2,float param_3,vec3_t *param_4,
-                 vec3_t *param_5,float param_6,centity_t *param_7,CameraCutData *param_8,
-                 vec3_t *param_9)
+CameraRotateTrace(LocalClientNum_t localClientNum,RotatingCamera *rotatingCamera,float percentTime,
+                 vec3_t *start,vec3_t *end,float reattachDistance,centity_t *cent,
+                 CameraCutData *cutData,vec3_t *result)
 
 {
   float fVar1;
@@ -1255,16 +1262,16 @@ CameraRotateTrace(LocalClientNum_t param_1,RotatingCamera *param_2,float param_3
   dvar_t *pdVar10;
   cg_t *pcVar11;
   int iVar12;
-  int iVar13;
-  float fVar14;
-  undefined1 auVar15 [16];
+  int skipEntity;
+  float fVar13;
+  undefined1 auVar14 [16];
+  float fVar15;
   float fVar16;
-  float fVar17;
-  undefined1 auVar18 [64];
+  undefined1 auVar17 [64];
+  float fVar18;
+  float deltaSeconds;
   float fVar19;
   float fVar20;
-  float fVar21;
-  float fVar22;
   undefined1 auStackY_228 [32];
   vec3_t local_1a0;
   vec3_t local_190;
@@ -1283,80 +1290,81 @@ CameraRotateTrace(LocalClientNum_t param_1,RotatingCamera *param_2,float param_3
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_cinematicCameraRotateMinDistance);
   pdVar10 = DCONST_DVARFLT_cg_cinematicCameraRotateDetachDistance;
-  fVar16 = (pdVar9->current).value;
+  fVar15 = (pdVar9->current).value;
   if (DCONST_DVARFLT_cg_cinematicCameraRotateDetachDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  fVar17 = fVar16;
+  fVar16 = fVar15;
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_cinematicCameraRotateDetachDistance);
-  fVar17 = fVar17 * fVar17;
-  fVar14 = (pdVar10->current).value * (pdVar10->current).value;
-  fVar19 = fVar17;
-  pcVar11 = CG_GetLocalClientGlobals(param_1);
-  fVar20 = (float)pcVar11->frametime * 0.001;
-  if (param_7 == (centity_t *)0x0) {
-    iVar13 = 0x7ff;
+  fVar16 = fVar16 * fVar16;
+  fVar13 = (pdVar10->current).value * (pdVar10->current).value;
+  fVar18 = fVar16;
+  pcVar11 = CG_GetLocalClientGlobals(localClientNum);
+  deltaSeconds = (float)pcVar11->frametime * 0.001;
+  if (cent == (centity_t *)0x0) {
+    skipEntity = 0x7ff;
   }
   else {
-    iVar13 = (int)(param_7->nextState).number;
+    skipEntity = (int)(cent->nextState).number;
   }
-  fVar22 = 1.0;
+  fVar20 = 1.0;
   local_160._16_4_ = 3.0;
   local_160._20_4_ = 3.0;
   local_160._0_8_ = 0;
   local_160._8_8_ = 0x4040000000000000;
-  if (param_8->detached == false) {
+  if (cutData->detached == false) {
     PhysicsQuery_LegacyTrace
-              (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_148,param_4,param_5,
-               (Bounds *)local_160,iVar13,0,0x2014011,0,(uchar *)0x0,All);
-    if (local_148.fraction == fVar22) {
-      CameraRotateTrace_ReturnToIdealOrientation(param_2,fVar20,param_4,param_5,param_8,param_9);
+              (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_148,start,end,
+               (Bounds *)local_160,skipEntity,0,0x2014011,0,(uchar *)0x0,All);
+    if (local_148.fraction == fVar20) {
+      CameraRotateTrace_ReturnToIdealOrientation
+                (rotatingCamera,deltaSeconds,start,end,cutData,result);
       return;
     }
-    fVar21 = param_4->v[0];
-    fVar1 = param_4->v[1];
-    fVar2 = param_4->v[2];
-    local_1a0.v[0] = (param_5->v[0] - fVar21) * local_148.fraction + fVar21;
-    local_1a0.v[1] = (param_5->v[1] - fVar1) * local_148.fraction + fVar1;
+    fVar19 = start->v[0];
+    fVar1 = start->v[1];
+    fVar2 = start->v[2];
+    local_1a0.v[0] = (end->v[0] - fVar19) * local_148.fraction + fVar19;
+    local_1a0.v[1] = (end->v[1] - fVar1) * local_148.fraction + fVar1;
     local_1a0.v[2] =
-         (param_5->v[2] - fVar2) * local_148.fraction + fVar2 + (fVar22 - local_148.fraction) * 15.0
-    ;
+         (end->v[2] - fVar2) * local_148.fraction + fVar2 + (fVar20 - local_148.fraction) * 15.0;
     fVar6 = local_1a0.v[2] - fVar2;
-    fVar7 = local_1a0.v[0] - fVar21;
+    fVar7 = local_1a0.v[0] - fVar19;
     fVar8 = local_1a0.v[1] - fVar1;
     fVar4 = fVar8 * fVar8 + fVar7 * fVar7 + fVar6 * fVar6;
-    fVar19 = fVar17;
-    if (fVar14 <= fVar4) {
-      fVar16 = param_8->maxCollisionDistance;
-      if ((0.0 < fVar16) && (fVar16 * fVar16 < fVar4)) {
-        fVar16 = fVar16 / SQRT(fVar4);
-        local_1a0.v[0] = fVar16 * fVar7 + fVar21;
-        local_1a0.v[1] = fVar16 * fVar8 + fVar1;
-        local_1a0.v[2] = fVar16 * fVar6 + fVar2;
+    fVar18 = fVar16;
+    if (fVar13 <= fVar4) {
+      fVar15 = cutData->maxCollisionDistance;
+      if ((0.0 < fVar15) && (fVar15 * fVar15 < fVar4)) {
+        fVar15 = fVar15 / SQRT(fVar4);
+        local_1a0.v[0] = fVar15 * fVar7 + fVar19;
+        local_1a0.v[1] = fVar15 * fVar8 + fVar1;
+        local_1a0.v[2] = fVar15 * fVar6 + fVar2;
       }
-      CameraRotateTrace_RetraceEndPos(param_1,param_4,&local_1a0,iVar13,&local_148,param_9);
-      CameraRotateTrace_StoreReturnDistanceOffsets(param_2,param_3,fVar20,param_4,param_9,param_8);
+      CameraRotateTrace_RetraceEndPos(localClientNum,start,&local_1a0,skipEntity,&local_148,result);
+      CameraRotateTrace_StoreReturnDistanceOffsets
+                (rotatingCamera,percentTime,deltaSeconds,start,result,cutData);
       return;
     }
   }
-  if ((param_8->detached == false) && (param_7 != (centity_t *)0x0)) {
-    (param_8->angles).v[0] = (param_7->pose).angles.v[0] + (param_8->angles).v[0];
-    (param_8->angles).v[1] = (param_8->angles).v[1] + (param_7->pose).angles.v[1];
-    (param_8->angles).v[2] = (param_8->angles).v[2] + (param_7->pose).angles.v[2];
+  if ((cutData->detached == false) && (cent != (centity_t *)0x0)) {
+    (cutData->angles).v[0] = (cent->pose).angles.v[0] + (cutData->angles).v[0];
+    (cutData->angles).v[1] = (cutData->angles).v[1] + (cent->pose).angles.v[1];
+    (cutData->angles).v[2] = (cutData->angles).v[2] + (cent->pose).angles.v[2];
   }
-  param_8->maxCollisionDistance = 0.0;
-  param_8->detached = true;
-  local_1a0.v[0] = (param_8->endPosition).v[0];
-  local_1a0.v[1] = (param_8->endPosition).v[1];
-  local_1a0.v[2] = (param_8->endPosition).v[2];
-  CameraRotateTrace_RetraceEndPos(param_1,param_4,&local_1a0,iVar13,&local_148,param_9);
+  cutData->maxCollisionDistance = 0.0;
+  cutData->detached = true;
+  local_1a0.v[0] = (cutData->endPosition).v[0];
+  local_1a0.v[1] = (cutData->endPosition).v[1];
+  local_1a0.v[2] = (cutData->endPosition).v[2];
+  CameraRotateTrace_RetraceEndPos(localClientNum,start,&local_1a0,skipEntity,&local_148,result);
   pdVar9 = DCONST_DVARFLT_cg_cinematicCameraRotateCollisionDegreesSkip;
-  fVar14 = param_9->v[0] - param_4->v[0];
-  fVar14 = fVar14 * fVar14 + (param_9->v[1] - param_4->v[1]) * (param_9->v[1] - param_4->v[1]) +
-           (param_9->v[2] - param_4->v[2]) * (param_9->v[2] - param_4->v[2]);
-  if (fVar14 < fVar19) {
+  fVar13 = result->v[0] - start->v[0];
+  fVar13 = fVar13 * fVar13 + (result->v[1] - start->v[1]) * (result->v[1] - start->v[1]) +
+           (result->v[2] - start->v[2]) * (result->v[2] - start->v[2]);
+  if (fVar13 < fVar18) {
     if (DCONST_DVARFLT_cg_cinematicCameraRotateCollisionDegreesSkip == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1364,7 +1372,7 @@ CameraRotateTrace(LocalClientNum_t param_1,RotatingCamera *param_2,float param_3
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_cinematicCameraRotateCollisionDegreesSkip);
     pdVar10 = DCONST_DVARINT_cg_cinematicCameraRotateMaxTracesPerFrame;
-    auVar18 = ZEXT464((pdVar9->current).unsignedInt);
+    auVar17 = ZEXT464((pdVar9->current).unsignedInt);
     if (DCONST_DVARINT_cg_cinematicCameraRotateMaxTracesPerFrame == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1373,86 +1381,88 @@ CameraRotateTrace(LocalClientNum_t param_1,RotatingCamera *param_2,float param_3
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_cinematicCameraRotateMaxTracesPerFrame);
     iVar3 = (pdVar10->current).integer;
     iVar12 = 0;
-    local_180.v[0] = (param_8->angles).v[0];
-    local_180.v[1] = (param_8->angles).v[1];
-    local_180.v[2] = (param_8->angles).v[2];
-    auVar5 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)(param_2->amountToRotate).v[1]),2);
-    auVar15._0_8_ = auVar18._0_8_ ^ 0x80000000;
-    auVar15._8_4_ = auVar18._8_4_;
-    auVar15._12_4_ = auVar18._12_4_;
-    auVar5 = vblendvps_avx(auVar15,auVar18._0_16_,auVar5);
-    fVar14 = auVar5._0_4_;
+    local_180.v[0] = (cutData->angles).v[0];
+    local_180.v[1] = (cutData->angles).v[1];
+    local_180.v[2] = (cutData->angles).v[2];
+    auVar5 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)(rotatingCamera->amountToRotate).v[1]),2);
+    auVar14._0_8_ = auVar17._0_8_ ^ 0x80000000;
+    auVar14._8_4_ = auVar17._8_4_;
+    auVar14._12_4_ = auVar17._12_4_;
+    auVar5 = vblendvps_avx(auVar14,auVar17._0_16_,auVar5);
+    fVar13 = auVar5._0_4_;
     if (0 < iVar3) {
-      fVar21 = 2.0;
-      fVar19 = -param_6;
+      fVar19 = 2.0;
+      fVar18 = -reattachDistance;
       do {
-        local_180.v[1] = AngleNormalize360(local_180.v[1] + fVar14);
+        local_180.v[1] = AngleNormalize360(local_180.v[1] + fVar13);
         AngleVectors(&local_180,&local_170,(vec3_t *)0x0,(vec3_t *)0x0);
-        local_1a0.v[0] = fVar19 * local_170.v[0] + param_4->v[0];
+        local_1a0.v[0] = fVar18 * local_170.v[0] + start->v[0];
         iVar12 = iVar12 + 1;
-        local_1a0.v[1] = fVar19 * local_170.v[1] + param_4->v[1];
-        local_1a0.v[2] = fVar19 * local_170.v[2] + param_4->v[2];
+        local_1a0.v[1] = fVar18 * local_170.v[1] + start->v[1];
+        local_1a0.v[2] = fVar18 * local_170.v[2] + start->v[2];
         PhysicsQuery_LegacyTrace
-                  (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_148,param_4,&local_1a0,
-                   (Bounds *)local_160,iVar13,0,0x2014011,0,(uchar *)0x0,All);
-        if (local_148.fraction == fVar22) {
-          param_8->detached = false;
-          param_9->v[0] = local_1a0.v[0];
-          param_9->v[1] = local_1a0.v[1];
-          param_9->v[2] = local_1a0.v[2];
-          local_190.v[0] = param_4->v[0] - local_1a0.v[0];
-          local_190.v[1] = param_4->v[1] - local_1a0.v[1];
-          local_190.v[2] = param_4->v[2] - local_1a0.v[2];
-          vectoangles(&local_190,&param_8->angles);
+                  (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_148,start,&local_1a0,
+                   (Bounds *)local_160,skipEntity,0,0x2014011,0,(uchar *)0x0,All);
+        if (local_148.fraction == fVar20) {
+          cutData->detached = false;
+          result->v[0] = local_1a0.v[0];
+          result->v[1] = local_1a0.v[1];
+          result->v[2] = local_1a0.v[2];
+          local_190.v[0] = start->v[0] - local_1a0.v[0];
+          local_190.v[1] = start->v[1] - local_1a0.v[1];
+          local_190.v[2] = start->v[2] - local_1a0.v[2];
+          vectoangles(&local_190,&cutData->angles);
           CameraRotateTrace_StoreReturnDistanceOffsets
-                    (param_2,param_3,fVar20,param_4,param_9,param_8);
-          if (param_7 == (centity_t *)0x0) {
+                    (rotatingCamera,percentTime,deltaSeconds,start,result,cutData);
+          if (cent == (centity_t *)0x0) {
             return;
           }
-          AnglesSubtract(&param_8->angles,&(param_7->pose).angles,&param_8->angles);
+          AnglesSubtract(&cutData->angles,&(cent->pose).angles,&cutData->angles);
           return;
         }
-        fVar1 = param_4->v[0];
-        fVar2 = param_4->v[1];
-        fVar4 = param_4->v[2];
+        fVar1 = start->v[0];
+        fVar2 = start->v[1];
+        fVar4 = start->v[2];
         local_1a0.v[0] = (local_1a0.v[0] - fVar1) * local_148.fraction + fVar1;
         local_1a0.v[1] = (local_1a0.v[1] - fVar2) * local_148.fraction + fVar2;
         local_1a0.v[2] =
              (local_1a0.v[2] - fVar4) * local_148.fraction + fVar4 +
-             (fVar22 - local_148.fraction) * 15.0;
-        if (fVar17 <= (local_1a0.v[1] - fVar2) * (local_1a0.v[1] - fVar2) +
+             (fVar20 - local_148.fraction) * 15.0;
+        if (fVar16 <= (local_1a0.v[1] - fVar2) * (local_1a0.v[1] - fVar2) +
                       (local_1a0.v[0] - fVar1) * (local_1a0.v[0] - fVar1) +
                       (local_1a0.v[2] - fVar4) * (local_1a0.v[2] - fVar4)) {
-          CameraRotateTrace_RetraceEndPos(param_1,param_4,&local_1a0,iVar13,&local_148,param_9);
+          CameraRotateTrace_RetraceEndPos
+                    (localClientNum,start,&local_1a0,skipEntity,&local_148,result);
           CameraRotateTrace_StoreReturnDistanceOffsets
-                    (param_2,param_3,fVar20,param_4,param_9,param_8);
-          local_190.v[0] = param_4->v[0] - param_9->v[0];
-          local_190.v[1] = param_4->v[1] - param_9->v[1];
-          local_190.v[2] = param_4->v[2] - param_9->v[2];
-          vectoangles(&local_190,&param_8->angles);
+                    (rotatingCamera,percentTime,deltaSeconds,start,result,cutData);
+          local_190.v[0] = start->v[0] - result->v[0];
+          local_190.v[1] = start->v[1] - result->v[1];
+          local_190.v[2] = start->v[2] - result->v[2];
+          vectoangles(&local_190,&cutData->angles);
           return;
         }
-        local_180.v[1] = local_180.v[1] - fVar14;
-        fVar14 = fVar14 * fVar21;
+        local_180.v[1] = local_180.v[1] - fVar13;
+        fVar13 = fVar13 * fVar19;
       } while (iVar12 < iVar3);
     }
-    param_9->v[0] = param_4->v[0];
-    param_9->v[1] = param_4->v[1];
-    param_9->v[2] = fVar16 + param_4->v[2];
+    result->v[0] = start->v[0];
+    result->v[1] = start->v[1];
+    result->v[2] = fVar15 + start->v[2];
   }
   else {
-    (param_8->endPosition).v[0] = param_9->v[0];
-    (param_8->endPosition).v[1] = param_9->v[1];
-    (param_8->endPosition).v[2] = param_9->v[2];
-    local_190.v[0] = param_4->v[0] - param_9->v[0];
-    local_190.v[1] = param_4->v[1] - param_9->v[1];
-    local_190.v[2] = param_4->v[2] - param_9->v[2];
-    vectoangles(&local_190,&param_8->angles);
-    if (param_6 * param_6 <= fVar14) {
-      param_8->detached = false;
-      CameraRotateTrace_StoreReturnDistanceOffsets(param_2,param_3,fVar20,param_4,param_9,param_8);
-      if (param_7 != (centity_t *)0x0) {
-        AnglesSubtract(&param_8->angles,&(param_7->pose).angles,&param_8->angles);
+    (cutData->endPosition).v[0] = result->v[0];
+    (cutData->endPosition).v[1] = result->v[1];
+    (cutData->endPosition).v[2] = result->v[2];
+    local_190.v[0] = start->v[0] - result->v[0];
+    local_190.v[1] = start->v[1] - result->v[1];
+    local_190.v[2] = start->v[2] - result->v[2];
+    vectoangles(&local_190,&cutData->angles);
+    if (reattachDistance * reattachDistance <= fVar13) {
+      cutData->detached = false;
+      CameraRotateTrace_StoreReturnDistanceOffsets
+                (rotatingCamera,percentTime,deltaSeconds,start,result,cutData);
+      if (cent != (centity_t *)0x0) {
+        AnglesSubtract(&cutData->angles,&(cent->pose).angles,&cutData->angles);
       }
     }
   }
@@ -1472,8 +1482,8 @@ CameraRotateTrace(LocalClientNum_t param_1,RotatingCamera *param_2,float param_3
 
 int __cdecl
 CG_UpdateCinematicCameraFixed
-          (LocalClientNum_t param_1,CinematicCameraSettings *param_2,CameraCutData *param_3,
-          float param_4,vec3_t *param_5,vec3_t *param_6)
+          (LocalClientNum_t localClientNum,CinematicCameraSettings *camSettings,
+          CameraCutData *cutData,float percentTime,vec3_t *outPosition,vec3_t *outAngles)
 
 {
   bool bVar1;
@@ -1487,32 +1497,32 @@ CG_UpdateCinematicCameraFixed
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_3 == (CameraCutData *)0x0) {
+  if (cutData == (CameraCutData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x37e,
                        ASSERT_TYPE_ASSERT,"(cutData)","%s");
   }
-  if (param_2 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x37f,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
-  if (param_2->cameraMovementType != '\x01') {
+  if (camSettings->cameraMovementType != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x380,
                        ASSERT_TYPE_ASSERT,
                        "( ( camSettings->cameraMovementType == CAMERAMOVEMENTTYPE_FIXED ) )",
                        "( camSettings->cameraMovementType ) = %i");
   }
-  if ((param_4 < 0.0) || (1.0 < param_4)) {
+  if ((percentTime < 0.0) || (1.0 < percentTime)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x381,
                        ASSERT_TYPE_ASSERT,
                        "( 0.0f ) <= ( percentTime ) && ( percentTime ) <= ( 1.0f )",
                        "percentTime not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  bVar1 = (param_2->field0_0x0).fixedCamera.actorIsSupporting;
-  iVar3 = CG_IsCinematicCameraActive(param_1);
+  bVar1 = (camSettings->field0_0x0).fixedCamera.actorIsSupporting;
+  iVar3 = CG_IsCinematicCameraActive(localClientNum);
   if (bVar1 == false) {
     if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1520,7 +1530,7 @@ CG_UpdateCinematicCameraFixed
                          0x368,ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))",
                          "%s");
     }
-    pCVar4 = CG_CinematicCamera_GetSceneData(param_1);
+    pCVar4 = CG_CinematicCamera_GetSceneData(localClientNum);
     iVar3 = pCVar4->leadingActorId;
   }
   else {
@@ -1530,27 +1540,27 @@ CG_UpdateCinematicCameraFixed
                          0x368,ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))",
                          "%s");
     }
-    pCVar4 = CG_CinematicCamera_GetSceneData(param_1);
+    pCVar4 = CG_CinematicCamera_GetSceneData(localClientNum);
     iVar3 = pCVar4->supportingActorId;
   }
-  uVar2 = param_2->cameraAnglesType;
+  uVar2 = camSettings->cameraAnglesType;
   if (uVar2 == '\x01') {
-    param_5->v[0] = *(float *)((longlong)&param_2->field0_0x0 + 0x14);
-    param_5->v[1] = *(float *)((longlong)&param_2->field0_0x0 + 0x18);
-    param_5->v[2] = *(float *)((longlong)&param_2->field0_0x0 + 0x1c);
-    param_6->v[0] = *(float *)&param_2->field0_0x0;
-    param_6->v[1] = *(float *)((longlong)&param_2->field0_0x0 + 4);
-    param_6->v[2] = *(float *)((longlong)&param_2->field0_0x0 + 8);
+    outPosition->v[0] = *(float *)((longlong)&camSettings->field0_0x0 + 0x14);
+    outPosition->v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 0x18);
+    outPosition->v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 0x1c);
+    outAngles->v[0] = *(float *)&camSettings->field0_0x0;
+    outAngles->v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 4);
+    outAngles->v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 8);
     goto LAB_141beb4ab;
   }
   if (uVar2 == '\x02') {
-    param_5->v[0] = *(float *)((longlong)&param_2->field0_0x0 + 0x14);
-    param_5->v[1] = *(float *)((longlong)&param_2->field0_0x0 + 0x18);
-    param_5->v[2] = *(float *)((longlong)&param_2->field0_0x0 + 0x1c);
+    outPosition->v[0] = *(float *)((longlong)&camSettings->field0_0x0 + 0x14);
+    outPosition->v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 0x18);
+    outPosition->v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 0x1c);
     local_60.v[0] =
-         *(float *)&param_2->field0_0x0 - *(float *)((longlong)&param_2->field0_0x0 + 0x14);
-    local_50.v[1] = *(float *)((longlong)&param_2->field0_0x0 + 4);
-    local_50.v[2] = *(float *)((longlong)&param_2->field0_0x0 + 8);
+         *(float *)&camSettings->field0_0x0 - *(float *)((longlong)&camSettings->field0_0x0 + 0x14);
+    local_50.v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 4);
+    local_50.v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 8);
   }
   else {
     if (uVar2 != '\x03') {
@@ -1561,31 +1571,32 @@ CG_UpdateCinematicCameraFixed
                            "CG_UpdateCinematicCameraFixed: unknown camera orientation index %d");
       }
       pcVar5 = CG_CinematicCameraGetEntityOffsetPosition
-                         (param_1,iVar3,(EntityPositionOffset *)param_2,param_5);
+                         (localClientNum,iVar3,(EntityPositionOffset *)camSettings,outPosition);
       if (pcVar5 != (centity_t *)0x0) {
-        param_6->v[0] = (pcVar5->pose).angles.v[0];
-        param_6->v[1] = (pcVar5->pose).angles.v[1];
-        param_6->v[2] = (pcVar5->pose).angles.v[2];
-        if (param_2->collision != false) {
-          CameraFixedAttachedTrace(param_1,pcVar5,*(scr_string_t *)&param_2->field0_0x0,3.0,param_5)
-          ;
+        outAngles->v[0] = (pcVar5->pose).angles.v[0];
+        outAngles->v[1] = (pcVar5->pose).angles.v[1];
+        outAngles->v[2] = (pcVar5->pose).angles.v[2];
+        if (camSettings->collision != false) {
+          CameraFixedAttachedTrace
+                    (localClientNum,pcVar5,*(scr_string_t *)&camSettings->field0_0x0,3.0,outPosition
+                    );
         }
       }
       goto LAB_141beb4ab;
     }
-    param_5->v[0] = *(float *)((longlong)&param_2->field0_0x0 + 0x14);
-    param_5->v[1] = *(float *)((longlong)&param_2->field0_0x0 + 0x18);
-    param_5->v[2] = *(float *)((longlong)&param_2->field0_0x0 + 0x1c);
+    outPosition->v[0] = *(float *)((longlong)&camSettings->field0_0x0 + 0x14);
+    outPosition->v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 0x18);
+    outPosition->v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 0x1c);
     pcVar5 = CG_CinematicCameraGetEntityOffsetPosition
-                       (param_1,iVar3,(EntityPositionOffset *)param_2,&local_50);
+                       (localClientNum,iVar3,(EntityPositionOffset *)camSettings,&local_50);
     if (pcVar5 == (centity_t *)0x0) goto LAB_141beb4ab;
-    local_60.v[0] = local_50.v[0] - *(float *)((longlong)&param_2->field0_0x0 + 0x14);
+    local_60.v[0] = local_50.v[0] - *(float *)((longlong)&camSettings->field0_0x0 + 0x14);
   }
-  local_60.v[1] = local_50.v[1] - *(float *)((longlong)&param_2->field0_0x0 + 0x18);
-  local_60.v[2] = local_50.v[2] - *(float *)((longlong)&param_2->field0_0x0 + 0x1c);
-  vectoangles(&local_60,param_6);
+  local_60.v[1] = local_50.v[1] - *(float *)((longlong)&camSettings->field0_0x0 + 0x18);
+  local_60.v[2] = local_50.v[2] - *(float *)((longlong)&camSettings->field0_0x0 + 0x1c);
+  vectoangles(&local_60,outAngles);
 LAB_141beb4ab:
-  return (int)(1.0 <= param_4);
+  return (int)(1.0 <= percentTime);
 }
 
 
@@ -1620,8 +1631,8 @@ LAB_141beb4ab:
 
 int __cdecl
 CG_UpdateCinematicCameraPan
-          (LocalClientNum_t param_1,CinematicCameraSettings *param_2,CameraCutData *param_3,
-          float param_4,vec3_t *param_5,vec3_t *param_6)
+          (LocalClientNum_t localClientNum,CinematicCameraSettings *camSettings,
+          CameraCutData *cutData,float percentTime,vec3_t *outPosition,vec3_t *outAngles)
 
 {
   uchar uVar1;
@@ -1631,14 +1642,14 @@ CG_UpdateCinematicCameraPan
   CameraSceneData *pCVar5;
   cg_t *pcVar6;
   centity_t *pcVar7;
-  int iVar8;
-  int iVar9;
-  int iVar10;
+  int entityId;
+  int entityId_00;
+  int entityId_01;
+  float fVar8;
+  float fVar9;
+  float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
+  float collisionRadius;
   undefined1 auStackY_188 [32];
   vec3_t local_140;
   vec3_t local_130;
@@ -1651,75 +1662,75 @@ CG_UpdateCinematicCameraPan
   ulonglong local_c0;
   
   local_c0 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_3 == (CameraCutData *)0x0) {
+  if (cutData == (CameraCutData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x3ce,
                        ASSERT_TYPE_ASSERT,"(cutData)","%s");
   }
-  if (param_2 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x3cf,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
-  if (param_2->cameraMovementType != '\x02') {
+  if (camSettings->cameraMovementType != '\x02') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x3d0,
                        ASSERT_TYPE_ASSERT,
                        "( ( camSettings->cameraMovementType == CAMERAMOVEMENTTYPE_PAN ) )",
                        "( camSettings->cameraMovementType ) = %i");
   }
-  fVar15 = 1.0;
-  fVar11 = 0.0;
-  if ((param_4 < 0.0) || (1.0 < param_4)) {
+  collisionRadius = 1.0;
+  fVar8 = 0.0;
+  if ((percentTime < 0.0) || (1.0 < percentTime)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x3d1,
                        ASSERT_TYPE_ASSERT,
                        "( 0.0f ) <= ( percentTime ) && ( percentTime ) <= ( 1.0f )",
                        "percentTime not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  iVar4 = CG_IsCinematicCameraActive(param_1);
+  iVar4 = CG_IsCinematicCameraActive(localClientNum);
   if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x368,
                        ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))","%s");
   }
-  pCVar5 = CG_CinematicCamera_GetSceneData(param_1);
+  pCVar5 = CG_CinematicCamera_GetSceneData(localClientNum);
   iVar4 = pCVar5->leadingActorId;
-  iVar8 = pCVar5->supportingActorId;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  uVar1 = param_2->cameraAnglesType;
+  entityId = pCVar5->supportingActorId;
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  uVar1 = camSettings->cameraAnglesType;
   iVar2 = pcVar6->time;
   if (uVar1 == '\x01') {
-    param_5->v[0] =
-         ((param_2->field0_0x0).rotatingCamera.distanceToFocalPointStart -
-         *(float *)((longlong)&param_2->field0_0x0 + 0x14)) * param_4 +
-         *(float *)((longlong)&param_2->field0_0x0 + 0x14);
-    param_5->v[1] =
-         ((param_2->field0_0x0).rotatingCamera.distanceToFocalPointEnd -
-         *(float *)((longlong)&param_2->field0_0x0 + 0x18)) * param_4 +
-         *(float *)((longlong)&param_2->field0_0x0 + 0x18);
-    param_5->v[2] =
-         ((param_2->field0_0x0).zoomingCamera.endRadius -
-         *(float *)((longlong)&param_2->field0_0x0 + 0x1c)) * param_4 +
-         *(float *)((longlong)&param_2->field0_0x0 + 0x1c);
-    param_6->v[0] = *(float *)&param_2->field0_0x0;
-    param_6->v[1] = *(float *)((longlong)&param_2->field0_0x0 + 4);
-    fVar11 = *(float *)((longlong)&param_2->field0_0x0 + 8);
+    outPosition->v[0] =
+         ((camSettings->field0_0x0).rotatingCamera.distanceToFocalPointStart -
+         *(float *)((longlong)&camSettings->field0_0x0 + 0x14)) * percentTime +
+         *(float *)((longlong)&camSettings->field0_0x0 + 0x14);
+    outPosition->v[1] =
+         ((camSettings->field0_0x0).rotatingCamera.distanceToFocalPointEnd -
+         *(float *)((longlong)&camSettings->field0_0x0 + 0x18)) * percentTime +
+         *(float *)((longlong)&camSettings->field0_0x0 + 0x18);
+    outPosition->v[2] =
+         ((camSettings->field0_0x0).zoomingCamera.endRadius -
+         *(float *)((longlong)&camSettings->field0_0x0 + 0x1c)) * percentTime +
+         *(float *)((longlong)&camSettings->field0_0x0 + 0x1c);
+    outAngles->v[0] = *(float *)&camSettings->field0_0x0;
+    outAngles->v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 4);
+    fVar8 = *(float *)((longlong)&camSettings->field0_0x0 + 8);
 LAB_141bec1d0:
-    param_6->v[2] = fVar11;
+    outAngles->v[2] = fVar8;
   }
   else {
     if (uVar1 == '\x02') {
-      local_130.v[0] = *(float *)((longlong)&param_2->field0_0x0 + 0x14);
-      local_130.v[1] = *(float *)((longlong)&param_2->field0_0x0 + 0x18);
-      local_130.v[2] = *(float *)((longlong)&param_2->field0_0x0 + 0x1c);
-      local_110.v[1] = (param_2->field0_0x0).rotatingCamera.distanceToFocalPointEnd;
-      local_110.v[0] = (param_2->field0_0x0).rotatingCamera.distanceToFocalPointStart;
-      local_140.v[0] = (float)*(undefined4 *)&param_2->field0_0x0;
-      local_110.v[2] = (param_2->field0_0x0).zoomingCamera.endRadius;
-      local_140.v[2] = *(float *)((longlong)&param_2->field0_0x0 + 8);
-      local_140.v[1] = *(float *)((longlong)&param_2->field0_0x0 + 4);
-      iVar10 = 0x7ff;
+      local_130.v[0] = *(float *)((longlong)&camSettings->field0_0x0 + 0x14);
+      local_130.v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 0x18);
+      local_130.v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 0x1c);
+      local_110.v[1] = (camSettings->field0_0x0).rotatingCamera.distanceToFocalPointEnd;
+      local_110.v[0] = (camSettings->field0_0x0).rotatingCamera.distanceToFocalPointStart;
+      local_140.v[0] = (float)*(undefined4 *)&camSettings->field0_0x0;
+      local_110.v[2] = (camSettings->field0_0x0).zoomingCamera.endRadius;
+      local_140.v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 8);
+      local_140.v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 4);
+      entityId_01 = 0x7ff;
     }
     else {
       if (uVar1 != '\x03') {
@@ -1729,134 +1740,137 @@ LAB_141bec1d0:
                              0x441,ASSERT_TYPE_ASSERT,"",
                              "CG_UpdateCinematicCameraPan: unknown camera orientation index %d");
         }
-        if (*(char *)((longlong)&param_2->field0_0x0 + 0x3d) == '\0') {
-          iVar4 = iVar8;
+        if (*(char *)((longlong)&camSettings->field0_0x0 + 0x3d) == '\0') {
+          iVar4 = entityId;
         }
         pcVar7 = CG_CinematicCameraGetEntityOffsetPosition
-                           (param_1,iVar4,(EntityPositionOffset *)param_2,&local_140);
+                           (localClientNum,iVar4,(EntityPositionOffset *)camSettings,&local_140);
         if (pcVar7 == (centity_t *)0x0) {
           Com_Printf(0,"<pan> camera does not have valid entity id %d\n");
           return 1;
         }
-        if ((*(char *)((longlong)&param_2->field0_0x0 + 0x28) != '\0') ||
-           (param_3->startTime == iVar2)) {
+        if ((*(char *)((longlong)&camSettings->field0_0x0 + 0x28) != '\0') ||
+           (cutData->startTime == iVar2)) {
           local_100.v[0] =
-               *(float *)((longlong)&param_2->field0_0x0 + 0x1c) + (pcVar7->pose).angles.v[0];
+               *(float *)((longlong)&camSettings->field0_0x0 + 0x1c) + (pcVar7->pose).angles.v[0];
           local_100.v[1] =
                (pcVar7->pose).angles.v[1] +
-               (param_2->field0_0x0).rotatingCamera.distanceToFocalPointStart;
-          fVar11 = *(float *)((longlong)&param_2->field0_0x0 + 0x14);
+               (camSettings->field0_0x0).rotatingCamera.distanceToFocalPointStart;
+          fVar8 = *(float *)((longlong)&camSettings->field0_0x0 + 0x14);
           local_100.v[2] =
                (pcVar7->pose).angles.v[2] +
-               (param_2->field0_0x0).rotatingCamera.distanceToFocalPointEnd;
-          fVar14 = *(float *)((longlong)&param_2->field0_0x0 + 0x18);
+               (camSettings->field0_0x0).rotatingCamera.distanceToFocalPointEnd;
+          fVar11 = *(float *)((longlong)&camSettings->field0_0x0 + 0x18);
           AngleVectors(&local_100,&local_f0,&local_e0,(vec3_t *)0x0);
-          fVar13 = fVar11 * local_f0.v[0] + local_140.v[0];
-          fVar12 = fVar11 * local_f0.v[1] + local_140.v[1];
-          local_120.v[0] = local_140.v[0] - fVar13;
-          fVar11 = fVar11 * local_f0.v[2] + local_140.v[2];
-          local_120.v[2] = local_140.v[2] - fVar11;
-          local_120.v[1] = local_140.v[1] - fVar12;
-          vectoangles(&local_120,&param_3->angles);
-          fVar3 = fVar14 * 0.5;
-          fVar14 = fVar14 * -0.5;
-          (param_3->startPosition).v[0] = fVar3 * local_e0.v[0] + fVar13;
-          (param_3->startPosition).v[1] = fVar3 * local_e0.v[1] + fVar12;
-          (param_3->startPosition).v[2] = fVar3 * local_e0.v[2] + fVar11;
-          (param_3->endPosition).v[0] = fVar14 * local_e0.v[0] + fVar13;
-          (param_3->endPosition).v[2] = fVar14 * local_e0.v[2] + fVar11;
-          (param_3->endPosition).v[1] = fVar14 * local_e0.v[1] + fVar12;
+          fVar10 = fVar8 * local_f0.v[0] + local_140.v[0];
+          fVar9 = fVar8 * local_f0.v[1] + local_140.v[1];
+          local_120.v[0] = local_140.v[0] - fVar10;
+          fVar8 = fVar8 * local_f0.v[2] + local_140.v[2];
+          local_120.v[2] = local_140.v[2] - fVar8;
+          local_120.v[1] = local_140.v[1] - fVar9;
+          vectoangles(&local_120,&cutData->angles);
+          fVar3 = fVar11 * 0.5;
+          fVar11 = fVar11 * -0.5;
+          (cutData->startPosition).v[0] = fVar3 * local_e0.v[0] + fVar10;
+          (cutData->startPosition).v[1] = fVar3 * local_e0.v[1] + fVar9;
+          (cutData->startPosition).v[2] = fVar3 * local_e0.v[2] + fVar8;
+          (cutData->endPosition).v[0] = fVar11 * local_e0.v[0] + fVar10;
+          (cutData->endPosition).v[2] = fVar11 * local_e0.v[2] + fVar8;
+          (cutData->endPosition).v[1] = fVar11 * local_e0.v[1] + fVar9;
         }
-        if (*(char *)((longlong)&param_2->field0_0x0 + 0x2b) == '\0') {
-          param_5->v[0] =
-               ((param_3->endPosition).v[0] - (param_3->startPosition).v[0]) * param_4 +
-               (param_3->startPosition).v[0];
-          param_5->v[1] =
-               ((param_3->endPosition).v[1] - (param_3->startPosition).v[1]) * param_4 +
-               (param_3->startPosition).v[1];
-          fVar11 = ((param_3->endPosition).v[2] - (param_3->startPosition).v[2]) * param_4 +
-                   (param_3->startPosition).v[2];
+        if (*(char *)((longlong)&camSettings->field0_0x0 + 0x2b) == '\0') {
+          outPosition->v[0] =
+               ((cutData->endPosition).v[0] - (cutData->startPosition).v[0]) * percentTime +
+               (cutData->startPosition).v[0];
+          outPosition->v[1] =
+               ((cutData->endPosition).v[1] - (cutData->startPosition).v[1]) * percentTime +
+               (cutData->startPosition).v[1];
+          fVar8 = ((cutData->endPosition).v[2] - (cutData->startPosition).v[2]) * percentTime +
+                  (cutData->startPosition).v[2];
         }
         else {
-          param_5->v[0] =
-               ((param_3->startPosition).v[0] - (param_3->endPosition).v[0]) * param_4 +
-               (param_3->endPosition).v[0];
-          param_5->v[1] =
-               ((param_3->startPosition).v[1] - (param_3->endPosition).v[1]) * param_4 +
-               (param_3->endPosition).v[1];
-          fVar11 = ((param_3->startPosition).v[2] - (param_3->endPosition).v[2]) * param_4 +
-                   (param_3->endPosition).v[2];
+          outPosition->v[0] =
+               ((cutData->startPosition).v[0] - (cutData->endPosition).v[0]) * percentTime +
+               (cutData->endPosition).v[0];
+          outPosition->v[1] =
+               ((cutData->startPosition).v[1] - (cutData->endPosition).v[1]) * percentTime +
+               (cutData->endPosition).v[1];
+          fVar8 = ((cutData->startPosition).v[2] - (cutData->endPosition).v[2]) * percentTime +
+                  (cutData->endPosition).v[2];
         }
-        param_5->v[2] = fVar11;
-        if (param_2->collision != false) {
+        outPosition->v[2] = fVar8;
+        if (camSettings->collision != false) {
           CameraFixedAttachedTrace
-                    (param_1,pcVar7,*(scr_string_t *)&param_2->field0_0x0,fVar15,param_5);
+                    (localClientNum,pcVar7,*(scr_string_t *)&camSettings->field0_0x0,collisionRadius
+                     ,outPosition);
         }
-        param_6->v[0] = (param_3->angles).v[0];
-        param_6->v[1] = (param_3->angles).v[1];
-        fVar11 = (param_3->angles).v[2];
+        outAngles->v[0] = (cutData->angles).v[0];
+        outAngles->v[1] = (cutData->angles).v[1];
+        fVar8 = (cutData->angles).v[2];
         goto LAB_141bec1d0;
       }
-      iVar10 = iVar8;
-      if (*(char *)((longlong)&param_2->field0_0x0 + 0x3d) == '\0') {
-        iVar10 = iVar4;
+      entityId_01 = entityId;
+      if (*(char *)((longlong)&camSettings->field0_0x0 + 0x3d) == '\0') {
+        entityId_01 = iVar4;
       }
-      iVar9 = iVar4;
-      if (*(char *)((longlong)&param_2->field0_0x0 + 0x3c) != '\0') {
-        iVar9 = iVar8;
-        iVar8 = iVar4;
+      entityId_00 = iVar4;
+      if (*(char *)((longlong)&camSettings->field0_0x0 + 0x3c) != '\0') {
+        entityId_00 = entityId;
+        entityId = iVar4;
       }
       pcVar7 = CG_CinematicCameraGetEntityOffsetPosition
-                         (param_1,iVar8,
-                          &(param_2->field0_0x0).zoomingCamera.field1_0x14.endEntityPosition,
+                         (localClientNum,entityId,
+                          &(camSettings->field0_0x0).zoomingCamera.field1_0x14.endEntityPosition,
                           &local_130);
       if (pcVar7 == (centity_t *)0x0) {
         Com_Printf(0,"<movement> pan <orientation> target does not have valid end entity id %d\n");
         return 1;
       }
       pcVar7 = CG_CinematicCameraGetEntityOffsetPosition
-                         (param_1,iVar9,
-                          (EntityPositionOffset *)((longlong)&param_2->field0_0x0 + 0x28),&local_110
-                         );
+                         (localClientNum,entityId_00,
+                          (EntityPositionOffset *)((longlong)&camSettings->field0_0x0 + 0x28),
+                          &local_110);
       if (pcVar7 == (centity_t *)0x0) {
         Com_Printf(0,"<movement> pan <orientation> target does not have valid end entity id %d\n");
         return 1;
       }
       pcVar7 = CG_CinematicCameraGetEntityOffsetPosition
-                         (param_1,iVar10,(EntityPositionOffset *)param_2,&local_140);
+                         (localClientNum,entityId_01,(EntityPositionOffset *)camSettings,&local_140)
+      ;
       if (pcVar7 == (centity_t *)0x0) {
         Com_Printf(0,"<movement> pan <orientation> target does not have valid focus entity id %d\n")
         ;
         return 1;
       }
-      if ((param_3->useCurrentAsStartPosition != false) ||
-         (param_2->useCurrentAsStartPosition != false)) {
-        if (param_3->startTime == iVar2) {
-          (param_3->startPosition).v[0] = param_5->v[0];
-          (param_3->startPosition).v[1] = param_5->v[1];
-          (param_3->startPosition).v[2] = param_5->v[2];
+      if ((cutData->useCurrentAsStartPosition != false) ||
+         (camSettings->useCurrentAsStartPosition != false)) {
+        if (cutData->startTime == iVar2) {
+          (cutData->startPosition).v[0] = outPosition->v[0];
+          (cutData->startPosition).v[1] = outPosition->v[1];
+          (cutData->startPosition).v[2] = outPosition->v[2];
         }
-        local_130.v[0] = (param_3->startPosition).v[0];
-        local_130.v[1] = (param_3->startPosition).v[1];
-        local_130.v[2] = (param_3->startPosition).v[2];
+        local_130.v[0] = (cutData->startPosition).v[0];
+        local_130.v[1] = (cutData->startPosition).v[1];
+        local_130.v[2] = (cutData->startPosition).v[2];
       }
     }
-    if (param_2->time <= fVar11) {
+    if (camSettings->time <= fVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",
                          0x446,ASSERT_TYPE_ASSERT,"( ( camSettings->time > 0.0f ) )",
                          "( camSettings->time ) = %g");
     }
-    CameraLerpTrace(param_1,&local_130,&local_110,param_4,iVar10,param_2,param_3,param_5);
-    local_120.v[0] = local_140.v[0] - param_5->v[0];
-    local_120.v[1] = local_140.v[1] - param_5->v[1];
-    local_120.v[2] = local_140.v[2] - param_5->v[2];
+    CameraLerpTrace(localClientNum,&local_130,&local_110,percentTime,entityId_01,camSettings,cutData
+                    ,outPosition);
+    local_120.v[0] = local_140.v[0] - outPosition->v[0];
+    local_120.v[1] = local_140.v[1] - outPosition->v[1];
+    local_120.v[2] = local_140.v[2] - outPosition->v[2];
     vectoangles(&local_120,&local_d0);
-    param_6->v[0] = local_d0.v[0];
-    param_6->v[2] = local_d0.v[2];
-    param_6->v[1] = local_d0.v[1];
+    outAngles->v[0] = local_d0.v[0];
+    outAngles->v[2] = local_d0.v[2];
+    outAngles->v[1] = local_d0.v[1];
   }
-  return (uint)(fVar15 <= param_4);
+  return (uint)(collisionRadius <= percentTime);
 }
 
 
@@ -1864,33 +1878,33 @@ LAB_141bec1d0:
 
 void __cdecl
 CG_CameraRotateUpdateAngles
-          (RotatingCamera *param_1,float param_2,float param_3,float param_4,CameraCutData *param_5,
-          vec3_t *param_6)
+          (RotatingCamera *rotatingCamera,float percentTime,float totalCamTime,float deltaSeconds,
+          CameraCutData *cutData,vec3_t *outAngles)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if (param_1 == (RotatingCamera *)0x0) {
+  if (rotatingCamera == (RotatingCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x464,
                        ASSERT_TYPE_ASSERT,"(rotatingCamera)","%s");
   }
-  if (((0.0 < param_4) && (0.0 < param_3)) && (param_5->detached == false)) {
-    fVar2 = (param_1->amountToRotate).v[1];
-    fVar1 = (param_1->amountToRotate).v[2];
-    fVar3 = param_4 / param_3;
-    (param_5->angles).v[0] = fVar3 * (param_1->amountToRotate).v[0] + (param_5->angles).v[0];
-    (param_5->angles).v[1] = fVar3 * fVar2 + (param_5->angles).v[1];
-    (param_5->angles).v[2] = fVar3 * fVar1 + (param_5->angles).v[2];
+  if (((0.0 < deltaSeconds) && (0.0 < totalCamTime)) && (cutData->detached == false)) {
+    fVar2 = (rotatingCamera->amountToRotate).v[1];
+    fVar1 = (rotatingCamera->amountToRotate).v[2];
+    fVar3 = deltaSeconds / totalCamTime;
+    (cutData->angles).v[0] = fVar3 * (rotatingCamera->amountToRotate).v[0] + (cutData->angles).v[0];
+    (cutData->angles).v[1] = fVar3 * fVar2 + (cutData->angles).v[1];
+    (cutData->angles).v[2] = fVar3 * fVar1 + (cutData->angles).v[2];
   }
-  fVar2 = AngleNormalize360((param_5->angles).v[0] + param_6->v[0]);
-  param_6->v[0] = fVar2;
-  fVar2 = AngleNormalize360((param_5->angles).v[1] + param_6->v[1]);
-  param_6->v[1] = fVar2;
-  fVar2 = AngleNormalize360((param_5->angles).v[2] + param_6->v[2]);
-  param_6->v[2] = fVar2;
+  fVar2 = AngleNormalize360((cutData->angles).v[0] + outAngles->v[0]);
+  outAngles->v[0] = fVar2;
+  fVar2 = AngleNormalize360((cutData->angles).v[1] + outAngles->v[1]);
+  outAngles->v[1] = fVar2;
+  fVar2 = AngleNormalize360((cutData->angles).v[2] + outAngles->v[2]);
+  outAngles->v[2] = fVar2;
   return;
 }
 
@@ -1907,8 +1921,8 @@ CG_CameraRotateUpdateAngles
 
 void __cdecl
 CG_CameraRotateYawToViewActor
-          (LocalClientNum_t param_1,RotatingCamera *param_2,float param_3,float param_4,
-          vec3_t *param_5,vec3_t *param_6)
+          (LocalClientNum_t localClientNum,RotatingCamera *rotatingCamera,float percentTime,
+          float distanceToFocalPoint,vec3_t *focusPosition,vec3_t *outAngles)
 
 {
   bool bVar1;
@@ -1931,13 +1945,13 @@ CG_CameraRotateYawToViewActor
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_2 == (RotatingCamera *)0x0) {
+  if (rotatingCamera == (RotatingCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x48f,
                        ASSERT_TYPE_ASSERT,"(rotatingCamera)","%s");
   }
-  bVar1 = param_2->focusOnSupportingActor;
-  iVar2 = CG_IsCinematicCameraActive(param_1);
+  bVar1 = rotatingCamera->focusOnSupportingActor;
+  iVar2 = CG_IsCinematicCameraActive(localClientNum);
   if (bVar1 == false) {
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1945,7 +1959,7 @@ CG_CameraRotateYawToViewActor
                          0x368,ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))",
                          "%s");
     }
-    pCVar3 = CG_CinematicCamera_GetSceneData(param_1);
+    pCVar3 = CG_CinematicCamera_GetSceneData(localClientNum);
     iVar2 = pCVar3->supportingActorId;
   }
   else {
@@ -1955,33 +1969,33 @@ CG_CameraRotateYawToViewActor
                          0x368,ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))",
                          "%s");
     }
-    pCVar3 = CG_CinematicCamera_GetSceneData(param_1);
+    pCVar3 = CG_CinematicCamera_GetSceneData(localClientNum);
     iVar2 = pCVar3->leadingActorId;
   }
   pcVar4 = CG_CinematicCameraGetEntityOffsetPosition
-                     (param_1,iVar2,(EntityPositionOffset *)param_2,&local_b8);
+                     (localClientNum,iVar2,(EntityPositionOffset *)rotatingCamera,&local_b8);
   if (pcVar4 == (centity_t *)0x0) {
     Com_Printf(0,"<rotate> camera can\'t focus on other actor id %d\n");
   }
   else {
-    fVar8 = param_5->v[1] - local_b8.v[1];
-    fVar5 = param_5->v[0] - local_b8.v[0];
-    fVar6 = param_5->v[2] - local_b8.v[2];
+    fVar8 = focusPosition->v[1] - local_b8.v[1];
+    fVar5 = focusPosition->v[0] - local_b8.v[0];
+    fVar6 = focusPosition->v[2] - local_b8.v[2];
     if (0.001 < fVar8 * fVar8 + fVar5 * fVar5 + fVar6 * fVar6) {
-      local_c8.v[0] = local_b8.v[0] - param_5->v[0];
-      local_c8.v[1] = local_b8.v[1] - param_5->v[1];
-      local_c0 = local_b8.v[2] - param_5->v[2];
+      local_c8.v[0] = local_b8.v[0] - focusPosition->v[0];
+      local_c8.v[1] = local_b8.v[1] - focusPosition->v[1];
+      local_c0 = local_b8.v[2] - focusPosition->v[2];
       auVar10 = ZEXT464(0x3f800000);
       auVar7 = ZEXT416((uint)SQRT(local_c8.v[1] * local_c8.v[1] + local_c8.v[0] * local_c8.v[0] +
                                   local_c0 * local_c0));
       auVar9 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
       auVar9 = vblendvps_avx(auVar7,auVar10._0_16_,auVar9);
       fVar8 = 1.0 / auVar9._0_4_;
-      local_98.v[0] = fVar8 * local_c8.v[0] * param_4;
-      local_98.v[1] = fVar8 * local_c8.v[1] * param_4;
-      local_90 = fVar8 * local_c0 * param_4;
-      AngleVectors(param_6,&local_a8,(vec3_t *)0x0,(vec3_t *)0x0);
-      fVar8 = -param_4;
+      local_98.v[0] = fVar8 * local_c8.v[0] * distanceToFocalPoint;
+      local_98.v[1] = fVar8 * local_c8.v[1] * distanceToFocalPoint;
+      local_90 = fVar8 * local_c0 * distanceToFocalPoint;
+      AngleVectors(outAngles,&local_a8,(vec3_t *)0x0,(vec3_t *)0x0);
+      fVar8 = -distanceToFocalPoint;
       local_c8.v[0] = -(fVar8 * local_a8.v[0]);
       local_c8.v[1] = -(fVar8 * local_a8.v[1]);
       local_c0 = -(fVar8 * local_a8.v[2]);
@@ -1993,8 +2007,8 @@ CG_CameraRotateYawToViewActor
       auVar9._12_4_ = 0;
       auVar9 = vroundss_avx(ZEXT816(0),auVar9,1);
       fVar8 = (fVar8 - auVar9._0_4_) * 360.0;
-      fVar6 = I_fclamp(param_3 * 1.5,0.0,auVar10._0_4_);
-      param_6->v[1] = fVar8 * fVar6 + fVar5;
+      fVar6 = I_fclamp(percentTime * 1.5,0.0,auVar10._0_4_);
+      outAngles->v[1] = fVar8 * fVar6 + fVar5;
     }
   }
   return;
@@ -2032,20 +2046,20 @@ CG_CameraRotateYawToViewActor
 
 int __cdecl
 CG_UpdateCinematicCameraRotate
-          (LocalClientNum_t param_1,CinematicCameraSettings *param_2,CameraCutData *param_3,
-          float param_4,vec3_t *param_5,vec3_t *param_6)
+          (LocalClientNum_t localClientNum,CinematicCameraSettings *camSettings,
+          CameraCutData *cutData,float percentTime,vec3_t *outPosition,vec3_t *outAngles)
 
 {
   uchar uVar1;
   int iVar2;
   cg_t *pcVar3;
   CameraSceneData *pCVar4;
-  centity_t *pcVar5;
-  char *pcVar6;
+  centity_t *cent;
+  char *fmt;
+  float fVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
   undefined1 auStackY_138 [32];
   vec3_t local_e0;
   vec3_t local_d0;
@@ -2055,54 +2069,55 @@ CG_UpdateCinematicCameraRotate
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_3 == (CameraCutData *)0x0) {
+  if (cutData == (CameraCutData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x4c5,
                        ASSERT_TYPE_ASSERT,"(cutData)","%s");
   }
-  if (param_2 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x4c6,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
-  if (param_2->cameraMovementType != '\x03') {
+  if (camSettings->cameraMovementType != '\x03') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x4c7,
                        ASSERT_TYPE_ASSERT,
                        "( ( camSettings->cameraMovementType == CAMERAMOVEMENTTYPE_ROTATE ) )",
                        "( camSettings->cameraMovementType ) = %i");
   }
-  fVar10 = 1.0;
-  fVar9 = 0.0;
-  if ((param_4 < 0.0) || (1.0 < param_4)) {
+  fVar8 = 1.0;
+  fVar7 = 0.0;
+  if ((percentTime < 0.0) || (1.0 < percentTime)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x4c8,
                        ASSERT_TYPE_ASSERT,
                        "( 0.0f ) <= ( percentTime ) && ( percentTime ) <= ( 1.0f )",
                        "percentTime not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  pcVar5 = (centity_t *)0x0;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  local_e0.v[0] = fVar9;
-  local_e0.v[1] = fVar9;
-  local_e0.v[2] = fVar9;
+  cent = (centity_t *)0x0;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  local_e0.v[0] = fVar7;
+  local_e0.v[1] = fVar7;
+  local_e0.v[2] = fVar7;
   CG_CameraRotateUpdateAngles
-            ((RotatingCamera *)param_2,param_4,param_2->time,(float)pcVar3->frametime * 0.001,
-             param_3,&local_e0);
-  if ((param_2->time <= fVar9) ||
-     (fVar8 = (param_2->field0_0x0).rotatingCamera.distanceToFocalPointEnd, fVar8 <= fVar9)) {
-    fVar9 = (param_2->field0_0x0).rotatingCamera.distanceToFocalPointStart;
+            ((RotatingCamera *)camSettings,percentTime,camSettings->time,
+             (float)pcVar3->frametime * 0.001,cutData,&local_e0);
+  if ((camSettings->time <= fVar7) ||
+     (fVar6 = (camSettings->field0_0x0).rotatingCamera.distanceToFocalPointEnd, fVar6 <= fVar7)) {
+    fVar7 = (camSettings->field0_0x0).rotatingCamera.distanceToFocalPointStart;
   }
   else {
-    fVar9 = (fVar10 - param_4) * (param_2->field0_0x0).rotatingCamera.distanceToFocalPointStart +
-            fVar8 * param_4;
+    fVar7 = (fVar8 - percentTime) *
+            (camSettings->field0_0x0).rotatingCamera.distanceToFocalPointStart + fVar6 * percentTime
+    ;
   }
-  uVar1 = param_2->cameraAnglesType;
+  uVar1 = camSettings->cameraAnglesType;
   if (uVar1 != '\x01') {
     if (uVar1 == '\x02') {
-      local_d0.v[0] = (float)*(undefined4 *)&param_2->field0_0x0;
-      local_d0.v[1] = *(float *)((longlong)&param_2->field0_0x0 + 4);
-      local_d0.v[2] = *(float *)((longlong)&param_2->field0_0x0 + 8);
+      local_d0.v[0] = (float)*(undefined4 *)&camSettings->field0_0x0;
+      local_d0.v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 4);
+      local_d0.v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 8);
     }
     else {
       if (uVar1 != '\x03') {
@@ -2112,74 +2127,75 @@ CG_UpdateCinematicCameraRotate
                              0x4f9,ASSERT_TYPE_ASSERT,"",
                              "CG_UpdateCinematicCameraRotate: unknown camera orientation index %d");
         }
-        pcVar6 = 
+        fmt = 
         "\x1f(DEV ERROR %u) Rotate camera cannot be <attached> to an entity camera angles. Perhaps you want to use <target> angles instead\n"
         ;
         goto LAB_141bec8b5;
       }
-      iVar2 = CG_IsCinematicCameraActive(param_1);
+      iVar2 = CG_IsCinematicCameraActive(localClientNum);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",
                            0x368,ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))"
                            ,"%s");
       }
-      pCVar4 = CG_CinematicCamera_GetSceneData(param_1);
+      pCVar4 = CG_CinematicCamera_GetSceneData(localClientNum);
       iVar2 = pCVar4->supportingActorId;
-      if ((param_2->field0_0x0).rotatingCamera.focusOnSupportingActor == false) {
+      if ((camSettings->field0_0x0).rotatingCamera.focusOnSupportingActor == false) {
         iVar2 = pCVar4->leadingActorId;
       }
-      pcVar5 = CG_CinematicCameraGetEntityOffsetPosition
-                         (param_1,iVar2,(EntityPositionOffset *)param_2,&local_d0);
-      if (pcVar5 == (centity_t *)0x0) {
+      cent = CG_CinematicCameraGetEntityOffsetPosition
+                       (localClientNum,iVar2,(EntityPositionOffset *)camSettings,&local_d0);
+      if (cent == (centity_t *)0x0) {
         Com_Printf(0,"<rotate> camera does not have valid entity id %d\n");
         return 1;
       }
-      if ((param_2->field0_0x0).rotatingCamera.worldDeltaAngles == false) {
-        local_e0.v[0] = local_e0.v[0] + (pcVar5->pose).angles.v[0];
-        local_e0.v[1] = local_e0.v[1] + (pcVar5->pose).angles.v[1];
-        local_e0.v[2] = local_e0.v[2] + (pcVar5->pose).angles.v[2];
+      if ((camSettings->field0_0x0).rotatingCamera.worldDeltaAngles == false) {
+        local_e0.v[0] = local_e0.v[0] + (cent->pose).angles.v[0];
+        local_e0.v[1] = local_e0.v[1] + (cent->pose).angles.v[1];
+        local_e0.v[2] = local_e0.v[2] + (cent->pose).angles.v[2];
       }
-      if ((param_2->field0_0x0).rotatingCamera.rotateYawBothActors != false) {
+      if ((camSettings->field0_0x0).rotatingCamera.rotateYawBothActors != false) {
         CG_CameraRotateYawToViewActor
-                  (param_1,(RotatingCamera *)param_2,param_4,fVar9,&local_d0,&local_e0);
+                  (localClientNum,(RotatingCamera *)camSettings,percentTime,fVar7,&local_d0,
+                   &local_e0);
       }
     }
     AngleVectors(&local_e0,&local_b0,(vec3_t *)0x0,(vec3_t *)0x0);
-    fVar7 = -fVar9;
-    fVar8 = fVar7 * local_b0.v[0] + local_d0.v[0];
-    local_c0.v[1] = fVar7 * local_b0.v[1] + local_d0.v[1];
-    local_c0.v[2] = fVar7 * local_b0.v[2] + local_d0.v[2];
-    local_c0.v[0] = fVar8;
-    if (param_2->collision == false) {
-      param_5->v[0] = fVar8;
-      param_5->v[1] = local_c0.v[1];
-      param_5->v[2] = local_c0.v[2];
+    fVar5 = -fVar7;
+    fVar6 = fVar5 * local_b0.v[0] + local_d0.v[0];
+    local_c0.v[1] = fVar5 * local_b0.v[1] + local_d0.v[1];
+    local_c0.v[2] = fVar5 * local_b0.v[2] + local_d0.v[2];
+    local_c0.v[0] = fVar6;
+    if (camSettings->collision == false) {
+      outPosition->v[0] = fVar6;
+      outPosition->v[1] = local_c0.v[1];
+      outPosition->v[2] = local_c0.v[2];
     }
     else {
-      if (param_3->detached != false) {
-        local_c0.v[0] = (param_3->endPosition).v[0];
-        local_c0.v[1] = (param_3->endPosition).v[1];
-        local_c0.v[2] = (param_3->endPosition).v[2];
+      if (cutData->detached != false) {
+        local_c0.v[0] = (cutData->endPosition).v[0];
+        local_c0.v[1] = (cutData->endPosition).v[1];
+        local_c0.v[2] = (cutData->endPosition).v[2];
       }
-      CameraRotateTrace(param_1,(RotatingCamera *)param_2,param_4,&local_d0,&local_c0,fVar9,pcVar5,
-                        param_3,param_5);
-      fVar8 = param_5->v[0];
+      CameraRotateTrace(localClientNum,(RotatingCamera *)camSettings,percentTime,&local_d0,&local_c0
+                        ,fVar7,cent,cutData,outPosition);
+      fVar6 = outPosition->v[0];
     }
-    (param_3->endPosition).v[0] = fVar8;
-    (param_3->endPosition).v[1] = param_5->v[1];
-    (param_3->endPosition).v[2] = param_5->v[2];
-    local_a0.v[0] = local_d0.v[0] - param_5->v[0];
-    local_a0.v[1] = local_d0.v[1] - param_5->v[1];
-    local_a0.v[2] = local_d0.v[2] - param_5->v[2];
-    vectoangles(&local_a0,param_6);
-    return (uint)(fVar10 <= param_4);
+    (cutData->endPosition).v[0] = fVar6;
+    (cutData->endPosition).v[1] = outPosition->v[1];
+    (cutData->endPosition).v[2] = outPosition->v[2];
+    local_a0.v[0] = local_d0.v[0] - outPosition->v[0];
+    local_a0.v[1] = local_d0.v[1] - outPosition->v[1];
+    local_a0.v[2] = local_d0.v[2] - outPosition->v[2];
+    vectoangles(&local_a0,outAngles);
+    return (uint)(fVar8 <= percentTime);
   }
-  pcVar6 = 
+  fmt = 
   "\x1f(DEV ERROR %u) Rotate camera cannot have <fixed> camera angles since angles will be rotating.\n"
   ;
 LAB_141bec8b5:
-  Com_Error_impl(ERR_DROP,(ObfuscateErrorText)pcVar6);
+  Com_Error_impl(ERR_DROP,(ObfuscateErrorText)fmt);
   return 1;
 }
 
@@ -2215,8 +2231,8 @@ LAB_141bec8b5:
 
 int __cdecl
 CG_UpdateCinematicCameraZoom
-          (LocalClientNum_t param_1,CinematicCameraSettings *param_2,CameraCutData *param_3,
-          float param_4,vec3_t *param_5,vec3_t *param_6)
+          (LocalClientNum_t localClientNum,CinematicCameraSettings *camSettings,
+          CameraCutData *cutData,float percentTime,vec3_t *outPosition,vec3_t *outAngles)
 
 {
   uchar uVar1;
@@ -2225,9 +2241,9 @@ CG_UpdateCinematicCameraZoom
   cg_t *pcVar4;
   CameraSceneData *pCVar5;
   centity_t *pcVar6;
-  int iVar7;
+  int entityId;
+  float fVar7;
   float fVar8;
-  float fVar9;
   undefined1 auStackY_148 [32];
   vec3_t local_f8;
   vec3_t local_e8;
@@ -2235,71 +2251,71 @@ CG_UpdateCinematicCameraZoom
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_3 == (CameraCutData *)0x0) {
+  if (cutData == (CameraCutData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x524,
                        ASSERT_TYPE_ASSERT,"(cutData)","%s");
   }
-  if (param_2 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x525,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
-  if (param_2->cameraMovementType != '\x04') {
+  if (camSettings->cameraMovementType != '\x04') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x526,
                        ASSERT_TYPE_ASSERT,
                        "( ( camSettings->cameraMovementType == CAMERAMOVEMENTTYPE_ZOOM ) )",
                        "( camSettings->cameraMovementType ) = %i");
   }
-  fVar9 = 0.0;
-  if ((param_4 < 0.0) || (1.0 < param_4)) {
+  fVar8 = 0.0;
+  if ((percentTime < 0.0) || (1.0 < percentTime)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x527,
                        ASSERT_TYPE_ASSERT,
                        "( 0.0f ) <= ( percentTime ) && ( percentTime ) <= ( 1.0f )",
                        "percentTime not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  iVar3 = CG_IsCinematicCameraActive(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  iVar3 = CG_IsCinematicCameraActive(localClientNum);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x368,
                        ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))","%s");
   }
-  pCVar5 = CG_CinematicCamera_GetSceneData(param_1);
+  pCVar5 = CG_CinematicCamera_GetSceneData(localClientNum);
   iVar3 = pCVar5->leadingActorId;
-  iVar7 = pCVar5->supportingActorId;
-  if ((param_2->field0_0x0).zoomingCamera.reverseActorRoles != false) {
+  entityId = pCVar5->supportingActorId;
+  if ((camSettings->field0_0x0).zoomingCamera.reverseActorRoles != false) {
     iVar3 = pCVar5->supportingActorId;
-    iVar7 = pCVar5->leadingActorId;
+    entityId = pCVar5->leadingActorId;
   }
-  uVar1 = param_2->cameraAnglesType;
+  uVar1 = camSettings->cameraAnglesType;
   if (uVar1 == '\x01') {
-    local_e8.v[0] = (float)*(undefined4 *)&param_2->field0_0x0;
-    local_e8.v[1] = *(float *)((longlong)&param_2->field0_0x0 + 4);
-    local_e8.v[2] = *(float *)((longlong)&param_2->field0_0x0 + 8);
-    local_f8.v[0] = *(float *)((longlong)&param_2->field0_0x0 + 0x14);
-    local_f8.v[1] = *(float *)((longlong)&param_2->field0_0x0 + 0x18);
-    local_f8.v[2] = *(float *)((longlong)&param_2->field0_0x0 + 0x1c);
+    local_e8.v[0] = (float)*(undefined4 *)&camSettings->field0_0x0;
+    local_e8.v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 4);
+    local_e8.v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 8);
+    local_f8.v[0] = *(float *)((longlong)&camSettings->field0_0x0 + 0x14);
+    local_f8.v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 0x18);
+    local_f8.v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 0x1c);
     iVar3 = -1;
   }
   else if (uVar1 == '\x02') {
     pcVar6 = CG_CinematicCameraGetEntityOffsetPosition
-                       (param_1,iVar3,(EntityPositionOffset *)param_2,&local_e8);
+                       (localClientNum,iVar3,(EntityPositionOffset *)camSettings,&local_e8);
     if (pcVar6 == (centity_t *)0x0) {
 LAB_141beccf2:
       Com_Printf(0,"<zoom> camera does not have valid start entity id %d\n");
       return 1;
     }
-    local_f8.v[0] = *(float *)((longlong)&param_2->field0_0x0 + 0x14);
-    local_f8.v[1] = *(float *)((longlong)&param_2->field0_0x0 + 0x18);
-    local_f8.v[2] = *(float *)((longlong)&param_2->field0_0x0 + 0x1c);
+    local_f8.v[0] = *(float *)((longlong)&camSettings->field0_0x0 + 0x14);
+    local_f8.v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 0x18);
+    local_f8.v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 0x1c);
   }
   else {
     if (uVar1 == '\x03') {
       pcVar6 = CG_CinematicCameraGetEntityOffsetPosition
-                         (param_1,iVar3,(EntityPositionOffset *)param_2,&local_e8);
+                         (localClientNum,iVar3,(EntityPositionOffset *)camSettings,&local_e8);
       if (pcVar6 == (centity_t *)0x0) goto LAB_141beccf2;
     }
     else {
@@ -2310,70 +2326,71 @@ LAB_141beccf2:
                            "CG_UpdateCinematicCameraZoom: unknown camera orientation index %d");
       }
       pcVar6 = CG_CinematicCameraGetEntityOffsetPosition
-                         (param_1,iVar7,(EntityPositionOffset *)param_2,&local_e8);
+                         (localClientNum,entityId,(EntityPositionOffset *)camSettings,&local_e8);
       if (pcVar6 == (centity_t *)0x0) {
         Com_Printf(0,"<zoom> camera does not have valid start entity id %d\n");
         return 1;
       }
     }
     pcVar6 = CG_CinematicCameraGetEntityOffsetPosition
-                       (param_1,iVar3,
-                        &(param_2->field0_0x0).zoomingCamera.field1_0x14.endEntityPosition,&local_f8
-                       );
+                       (localClientNum,iVar3,
+                        &(camSettings->field0_0x0).zoomingCamera.field1_0x14.endEntityPosition,
+                        &local_f8);
     if (pcVar6 == (centity_t *)0x0) {
       Com_Printf(0,"<zoom> camera does not have valid end entity id %d\n");
       return 1;
     }
   }
-  if (param_2->time <= fVar9) {
+  if (camSettings->time <= fVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x56f,
                        ASSERT_TYPE_ASSERT,"( ( camSettings->time > 0.0f ) )",
                        "( camSettings->time ) = %g");
   }
-  if ((param_3->useCurrentAsStartPosition != false) || (param_2->useCurrentAsStartPosition != false)
-     ) {
-    if (pcVar4->time == param_3->startTime) {
-      (param_3->startPosition).v[0] = param_5->v[0];
-      (param_3->startPosition).v[1] = param_5->v[1];
-      (param_3->startPosition).v[2] = param_5->v[2];
+  if ((cutData->useCurrentAsStartPosition != false) ||
+     (camSettings->useCurrentAsStartPosition != false)) {
+    if (pcVar4->time == cutData->startTime) {
+      (cutData->startPosition).v[0] = outPosition->v[0];
+      (cutData->startPosition).v[1] = outPosition->v[1];
+      (cutData->startPosition).v[2] = outPosition->v[2];
     }
-    local_e8.v[0] = (param_3->startPosition).v[0];
-    local_e8.v[1] = (param_3->startPosition).v[1];
-    local_e8.v[2] = (param_3->startPosition).v[2];
+    local_e8.v[0] = (cutData->startPosition).v[0];
+    local_e8.v[1] = (cutData->startPosition).v[1];
+    local_e8.v[2] = (cutData->startPosition).v[2];
   }
-  fVar8 = (param_2->field0_0x0).zoomingCamera.endRadius;
-  if ((fVar9 < fVar8) &&
-     (fVar8 * fVar8 <
+  fVar7 = (camSettings->field0_0x0).zoomingCamera.endRadius;
+  if ((fVar8 < fVar7) &&
+     (fVar7 * fVar7 <
       (local_f8.v[1] - local_e8.v[1]) * (local_f8.v[1] - local_e8.v[1]) +
       (local_f8.v[0] - local_e8.v[0]) * (local_f8.v[0] - local_e8.v[0]) +
       (local_f8.v[2] - local_e8.v[2]) * (local_f8.v[2] - local_e8.v[2]))) {
     local_d8.v[0] = local_e8.v[0] - local_f8.v[0];
     local_d8.v[1] = local_e8.v[1] - local_f8.v[1];
     local_d8.v[2] = local_e8.v[2] - local_f8.v[2];
-    fVar8 = local_d8.v[1] * local_d8.v[1] + local_d8.v[0] * local_d8.v[0] +
+    fVar7 = local_d8.v[1] * local_d8.v[1] + local_d8.v[0] * local_d8.v[0] +
             local_d8.v[2] * local_d8.v[2];
-    if (fVar8 <= fVar9) {
+    if (fVar7 <= fVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
                          ASSERT_TYPE_SANITY,"( val > 0 )","%s");
     }
-    fVar9 = (param_2->field0_0x0).zoomingCamera.endRadius;
-    auVar2 = vrsqrtss_avx(ZEXT416((uint)fVar8),ZEXT416((uint)fVar8));
-    fVar8 = auVar2._0_4_;
-    local_f8.v[0] = fVar8 * local_d8.v[0] * fVar9 + local_f8.v[0];
-    local_f8.v[1] = fVar8 * local_d8.v[1] * fVar9 + local_f8.v[1];
-    local_f8.v[2] = fVar8 * local_d8.v[2] * fVar9 + local_f8.v[2];
+    fVar8 = (camSettings->field0_0x0).zoomingCamera.endRadius;
+    auVar2 = vrsqrtss_avx(ZEXT416((uint)fVar7),ZEXT416((uint)fVar7));
+    fVar7 = auVar2._0_4_;
+    local_f8.v[0] = fVar7 * local_d8.v[0] * fVar8 + local_f8.v[0];
+    local_f8.v[1] = fVar7 * local_d8.v[1] * fVar8 + local_f8.v[1];
+    local_f8.v[2] = fVar7 * local_d8.v[2] * fVar8 + local_f8.v[2];
   }
-  CameraLerpTrace(param_1,&local_e8,&local_f8,param_4,iVar3,param_2,param_3,param_5);
-  local_d8.v[0] = local_f8.v[0] - param_5->v[0];
-  local_d8.v[1] = local_f8.v[1] - param_5->v[1];
-  local_d8.v[2] = local_f8.v[2] - param_5->v[2];
+  CameraLerpTrace(localClientNum,&local_e8,&local_f8,percentTime,iVar3,camSettings,cutData,
+                  outPosition);
+  local_d8.v[0] = local_f8.v[0] - outPosition->v[0];
+  local_d8.v[1] = local_f8.v[1] - outPosition->v[1];
+  local_d8.v[2] = local_f8.v[2] - outPosition->v[2];
   if (0.001 < local_d8.v[1] * local_d8.v[1] + local_d8.v[0] * local_d8.v[0] +
               local_d8.v[2] * local_d8.v[2]) {
-    vectoangles(&local_d8,param_6);
+    vectoangles(&local_d8,outAngles);
   }
-  return (uint)(1.0 <= param_4);
+  return (uint)(1.0 <= percentTime);
 }
 
 
@@ -2383,32 +2400,35 @@ LAB_141beccf2:
 
 int __cdecl
 CG_GetCameraPositionAngles
-          (LocalClientNum_t param_1,CinematicCameraSettings *param_2,CameraCutData *param_3,
-          float param_4,vec3_t *param_5,vec3_t *param_6)
+          (LocalClientNum_t localClientNum,CinematicCameraSettings *camSettings,
+          CameraCutData *cutData,float percentTime,vec3_t *outPosition,vec3_t *outAngles)
 
 {
   uchar uVar1;
   int iVar2;
   
-  if (param_2 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x590,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
-  if (param_3 == (CameraCutData *)0x0) {
+  if (cutData == (CameraCutData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x591,
                        ASSERT_TYPE_ASSERT,"(cutData)","%s");
   }
-  uVar1 = param_2->cameraMovementType;
+  uVar1 = camSettings->cameraMovementType;
   if (uVar1 == '\x01') {
-    iVar2 = CG_UpdateCinematicCameraFixed(param_1,param_2,param_3,param_4,param_5,param_6);
+    iVar2 = CG_UpdateCinematicCameraFixed
+                      (localClientNum,camSettings,cutData,percentTime,outPosition,outAngles);
   }
   else if (uVar1 == '\x02') {
-    iVar2 = CG_UpdateCinematicCameraPan(param_1,param_2,param_3,param_4,param_5,param_6);
+    iVar2 = CG_UpdateCinematicCameraPan
+                      (localClientNum,camSettings,cutData,percentTime,outPosition,outAngles);
   }
   else if (uVar1 == '\x03') {
-    iVar2 = CG_UpdateCinematicCameraRotate(param_1,param_2,param_3,param_4,param_5,param_6);
+    iVar2 = CG_UpdateCinematicCameraRotate
+                      (localClientNum,camSettings,cutData,percentTime,outPosition,outAngles);
   }
   else {
     if (uVar1 != '\x04') {
@@ -2417,7 +2437,8 @@ CG_GetCameraPositionAngles
                          0x5a2,ASSERT_TYPE_ASSERT,"",
                          "CG_UpdateCinematicCamera: unknown camera type index %d");
     }
-    iVar2 = CG_UpdateCinematicCameraZoom(param_1,param_2,param_3,param_4,param_5,param_6);
+    iVar2 = CG_UpdateCinematicCameraZoom
+                      (localClientNum,camSettings,cutData,percentTime,outPosition,outAngles);
   }
   return iVar2;
 }
@@ -2435,7 +2456,8 @@ CG_GetCameraPositionAngles
 
 void __cdecl
 CG_InitCameraCutDataRotate
-          (LocalClientNum_t param_1,CinematicCameraSettings *param_2,CameraCutData *param_3)
+          (LocalClientNum_t localClientNum,CinematicCameraSettings *camSettings,
+          CameraCutData *cutData)
 
 {
   uchar uVar1;
@@ -2454,20 +2476,20 @@ CG_InitCameraCutDataRotate
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x5bb,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
-  if (param_3 == (CameraCutData *)0x0) {
+  if (cutData == (CameraCutData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x5bc,
                        ASSERT_TYPE_ASSERT,"(cutData)","%s");
   }
-  (param_3->angles).v[0] = *(float *)((longlong)&param_2->field0_0x0 + 0x14);
-  (param_3->angles).v[1] = *(float *)((longlong)&param_2->field0_0x0 + 0x18);
-  (param_3->angles).v[2] = *(float *)((longlong)&param_2->field0_0x0 + 0x1c);
-  uVar1 = param_2->cameraAnglesType;
+  (cutData->angles).v[0] = *(float *)((longlong)&camSettings->field0_0x0 + 0x14);
+  (cutData->angles).v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 0x18);
+  (cutData->angles).v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 0x1c);
+  uVar1 = camSettings->cameraAnglesType;
   local_98.v[0] = 0.0;
   local_98.v[1] = 0.0;
   local_98.v[2] = 0.0;
@@ -2476,13 +2498,13 @@ CG_InitCameraCutDataRotate
     return;
   }
   if (uVar1 == '\x02') {
-    local_88.v[0] = (float)*(undefined4 *)&param_2->field0_0x0;
-    local_88.v[1] = *(float *)((longlong)&param_2->field0_0x0 + 4);
-    local_88.v[2] = *(float *)((longlong)&param_2->field0_0x0 + 8);
+    local_88.v[0] = (float)*(undefined4 *)&camSettings->field0_0x0;
+    local_88.v[1] = *(float *)((longlong)&camSettings->field0_0x0 + 4);
+    local_88.v[2] = *(float *)((longlong)&camSettings->field0_0x0 + 8);
   }
   else if (uVar1 == '\x03') {
-    bVar2 = (param_2->field0_0x0).rotatingCamera.focusOnSupportingActor;
-    iVar5 = CG_IsCinematicCameraActive(param_1);
+    bVar2 = (camSettings->field0_0x0).rotatingCamera.focusOnSupportingActor;
+    iVar5 = CG_IsCinematicCameraActive(localClientNum);
     if (bVar2 == false) {
       if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -2490,7 +2512,7 @@ CG_InitCameraCutDataRotate
                            0x368,ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))"
                            ,"%s");
       }
-      pCVar6 = CG_CinematicCamera_GetSceneData(param_1);
+      pCVar6 = CG_CinematicCamera_GetSceneData(localClientNum);
       iVar5 = pCVar6->leadingActorId;
     }
     else {
@@ -2500,16 +2522,16 @@ CG_InitCameraCutDataRotate
                            0x368,ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))"
                            ,"%s");
       }
-      pCVar6 = CG_CinematicCamera_GetSceneData(param_1);
+      pCVar6 = CG_CinematicCamera_GetSceneData(localClientNum);
       iVar5 = pCVar6->supportingActorId;
     }
     pcVar7 = CG_CinematicCameraGetEntityOffsetPosition
-                       (param_1,iVar5,(EntityPositionOffset *)param_2,&local_88);
+                       (localClientNum,iVar5,(EntityPositionOffset *)camSettings,&local_88);
     if (pcVar7 == (centity_t *)0x0) {
       Com_Printf(0,"<rotate> camera (transition) does not have valid entity id %d\n");
       return;
     }
-    if ((param_2->field0_0x0).rotatingCamera.worldDeltaAngles == false) {
+    if ((camSettings->field0_0x0).rotatingCamera.worldDeltaAngles == false) {
       local_98.v[0] = (pcVar7->pose).angles.v[0];
       local_98.v[1] = (pcVar7->pose).angles.v[1];
       local_98.v[2] = (pcVar7->pose).angles.v[2];
@@ -2519,8 +2541,9 @@ CG_InitCameraCutDataRotate
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144275ef0);
     return;
   }
-  CG_CameraRotateUpdateAngles((RotatingCamera *)param_2,0.0,param_2->time,0.0,param_3,&local_98);
-  fVar8 = (param_2->field0_0x0).rotatingCamera.distanceToFocalPointStart;
+  CG_CameraRotateUpdateAngles
+            ((RotatingCamera *)camSettings,0.0,camSettings->time,0.0,cutData,&local_98);
+  fVar8 = (camSettings->field0_0x0).rotatingCamera.distanceToFocalPointStart;
   AngleVectors(&local_98,&local_78,(vec3_t *)0x0,(vec3_t *)0x0);
   fVar8 = -fVar8;
   fVar3 = fVar8 * local_78.v[0] + local_88.v[0];
@@ -2529,9 +2552,9 @@ CG_InitCameraCutDataRotate
   local_68.v[0] = local_88.v[0] - fVar3;
   local_68.v[2] = local_88.v[2] - fVar8;
   local_68.v[1] = local_88.v[1] - fVar4;
-  (param_3->endPosition).v[0] = fVar3;
-  (param_3->endPosition).v[1] = fVar4;
-  (param_3->endPosition).v[2] = fVar8;
+  (cutData->endPosition).v[0] = fVar3;
+  (cutData->endPosition).v[1] = fVar4;
+  (cutData->endPosition).v[2] = fVar8;
   vectoangles(&local_68,&local_98);
   return;
 }
@@ -2566,28 +2589,29 @@ CG_InitCameraCutDataRotate
 
 void __cdecl
 CG_InitCameraCutData
-          (LocalClientNum_t param_1,CinematicCameraSettings *param_2,CameraCutData *param_3)
+          (LocalClientNum_t localClientNum,CinematicCameraSettings *camSettings,
+          CameraCutData *cutData)
 
 {
   uchar uVar1;
   cg_t *pcVar2;
   
-  if (param_2 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x5f2,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
-  if (param_3 == (CameraCutData *)0x0) {
+  if (cutData == (CameraCutData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x5f3,
                        ASSERT_TYPE_ASSERT,"(cutData)","%s");
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  param_3->startTime = pcVar2->time;
-  uVar1 = param_2->cameraMovementType;
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  cutData->startTime = pcVar2->time;
+  uVar1 = camSettings->cameraMovementType;
   if ((uVar1 != '\x01') && (uVar1 != '\x02')) {
     if (uVar1 == '\x03') {
-      CG_InitCameraCutDataRotate(param_1,param_2,param_3);
+      CG_InitCameraCutDataRotate(localClientNum,camSettings,cutData);
     }
     else if (uVar1 != '\x04') {
                     /* WARNING: Subroutine does not return */
@@ -2602,18 +2626,18 @@ CG_InitCameraCutData
 
 // 141BE5310  CG_IsRunningLastSceneCut  (cgame/cg_cinematic_camera.cpp:1553)
 
-int __cdecl CG_IsRunningLastSceneCut(CameraSceneData *param_1)
+int __cdecl CG_IsRunningLastSceneCut(CameraSceneData *sceneData)
 
 {
-  if (param_1 == (CameraSceneData *)0x0) {
+  if (sceneData == (CameraSceneData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x614,
                        ASSERT_TYPE_ASSERT,"(sceneData)","%s");
   }
-  if (param_1->currentCameraScene == (CinematicCameraScene *)0x0) {
+  if (sceneData->currentCameraScene == (CinematicCameraScene *)0x0) {
     return 1;
   }
-  return (int)(param_1->currentCameraScene->numCameraCuts <= param_1->currentCutIndex + 1);
+  return (int)(sceneData->currentCameraScene->numCameraCuts <= sceneData->currentCutIndex + 1);
 }
 
 
@@ -2648,91 +2672,95 @@ int __cdecl CG_IsRunningLastSceneCut(CameraSceneData *param_1)
 
 void __cdecl
 CG_UpdateCinematicCameraLerp
-          (LocalClientNum_t param_1,CameraSceneData *param_2,float param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (LocalClientNum_t localClientNum,CameraSceneData *sceneData,float percentTime,
+          vec3_t *cameraPosition,vec3_t *cameraAngles)
 
 {
-  CinematicCameraSettings *pCVar1;
-  CinematicCameraScene *pCVar2;
-  undefined1 auVar3 [16];
-  int iVar4;
-  cg_t *pcVar5;
+  CinematicCameraSettings *camSettings;
+  CinematicCameraScene *pCVar1;
+  undefined1 auVar2 [16];
+  int iVar3;
+  cg_t *pcVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
-  undefined1 auVar10 [16];
-  float fVar11;
+  undefined1 auVar8 [64];
+  undefined1 auVar9 [16];
+  float fVar10;
   undefined1 auStackY_e8 [32];
   vec3_t local_b8;
   vec3_t local_a8;
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_e8;
-  iVar4 = CG_IsCinematicCameraActive(param_1);
-  if (iVar4 == 0) {
+  iVar3 = CG_IsCinematicCameraActive(localClientNum);
+  if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x62f,
                        ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))","%s");
   }
-  if (param_2 != (CameraSceneData *)0x0) {
-    pCVar2 = param_2->currentCameraScene;
-    iVar4 = CG_IsRunningLastSceneCut(param_2);
-    if (iVar4 == 0) {
-      fVar6 = 0.0;
-      pCVar1 = pCVar2->cameraCuts + (longlong)param_2->currentCutIndex + 1;
-      if ((0.0 < pCVar1->lerp) && (0.0 < pCVar2->cameraCuts[param_2->currentCutIndex].time)) {
-        fVar7 = 1.0;
-        fVar8 = 1.0 - param_3;
-        if (fVar8 <= pCVar1->lerp) {
-          pcVar5 = CG_GetLocalClientGlobals(param_1);
-          fVar11 = fVar7 - fVar8 / pCVar1->lerp;
-          fVar8 = pCVar1->lerp * fVar11;
-          auVar9 = ZEXT464((uint)fVar8);
-          if (fVar8 < fVar6) {
+  if (sceneData != (CameraSceneData *)0x0) {
+    pCVar1 = sceneData->currentCameraScene;
+    iVar3 = CG_IsRunningLastSceneCut(sceneData);
+    if (iVar3 == 0) {
+      fVar5 = 0.0;
+      camSettings = pCVar1->cameraCuts + (longlong)sceneData->currentCutIndex + 1;
+      if ((0.0 < camSettings->lerp) && (0.0 < pCVar1->cameraCuts[sceneData->currentCutIndex].time))
+      {
+        fVar6 = 1.0;
+        fVar7 = 1.0 - percentTime;
+        if (fVar7 <= camSettings->lerp) {
+          pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+          fVar10 = fVar6 - fVar7 / camSettings->lerp;
+          fVar7 = camSettings->lerp * fVar10;
+          auVar8 = ZEXT464((uint)fVar7);
+          if (fVar7 < fVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp"
                                ,0x64d,ASSERT_TYPE_ASSERT,"( ( percentTimeIntoNextCut >= 0.0f ) )",
                                "( percentTimeIntoNextCut ) = %g");
           }
-          if ((param_2->nextCutData).startTime < 1) {
-            (param_2->nextCutData).useCurrentAsStartPosition = true;
-            CG_InitCameraCutData(param_1,pCVar1,&param_2->nextCutData);
-            fVar8 = auVar9._0_4_;
+          if ((sceneData->nextCutData).startTime < 1) {
+            (sceneData->nextCutData).useCurrentAsStartPosition = true;
+            CG_InitCameraCutData(localClientNum,camSettings,&sceneData->nextCutData);
+            fVar7 = auVar8._0_4_;
           }
-          local_b8.v[0] = param_4->v[0];
-          local_b8.v[1] = param_4->v[1];
-          local_b8.v[2] = param_4->v[2];
-          local_a8.v[0] = param_5->v[0];
-          local_a8.v[1] = param_5->v[1];
-          local_a8.v[2] = param_5->v[2];
-          CG_GetCameraPositionAngles(param_1,pCVar1,&param_2->nextCutData,fVar8,&local_b8,&local_a8)
-          ;
-          if (fVar7 <= param_3) {
-            param_4->v[1] = local_b8.v[1];
-            param_4->v[0] = local_b8.v[0];
-            param_4->v[2] = local_b8.v[2];
-            param_5->v[0] = local_a8.v[0];
-            param_5->v[2] = local_a8.v[2];
-            param_5->v[1] = local_a8.v[1];
-            (param_2->nextCutData).startTime =
-                 pcVar5->time - (int)(pCVar1->time * pCVar1->lerp * 1000.0);
+          local_b8.v[0] = cameraPosition->v[0];
+          local_b8.v[1] = cameraPosition->v[1];
+          local_b8.v[2] = cameraPosition->v[2];
+          local_a8.v[0] = cameraAngles->v[0];
+          local_a8.v[1] = cameraAngles->v[1];
+          local_a8.v[2] = cameraAngles->v[2];
+          CG_GetCameraPositionAngles
+                    (localClientNum,camSettings,&sceneData->nextCutData,fVar7,&local_b8,&local_a8);
+          if (fVar6 <= percentTime) {
+            cameraPosition->v[1] = local_b8.v[1];
+            cameraPosition->v[0] = local_b8.v[0];
+            cameraPosition->v[2] = local_b8.v[2];
+            cameraAngles->v[0] = local_a8.v[0];
+            cameraAngles->v[2] = local_a8.v[2];
+            cameraAngles->v[1] = local_a8.v[1];
+            (sceneData->nextCutData).startTime =
+                 pcVar4->time - (int)(camSettings->time * camSettings->lerp * 1000.0);
           }
           else {
-            param_4->v[0] = (local_b8.v[0] - param_4->v[0]) * fVar11 + param_4->v[0];
-            param_4->v[1] = (local_b8.v[1] - param_4->v[1]) * fVar11 + param_4->v[1];
-            param_4->v[2] = (local_b8.v[2] - param_4->v[2]) * fVar11 + param_4->v[2];
-            fVar6 = (local_a8.v[0] - param_5->v[0]) * 0.0027777778;
-            auVar10._0_12_ = ZEXT812(0);
-            auVar10._12_4_ = 0;
-            auVar3 = vroundss_avx(auVar10,ZEXT416((uint)(fVar6 + 0.5)),1);
-            fVar8 = (local_a8.v[1] - param_5->v[1]) * 0.0027777778;
-            param_5->v[0] = (fVar6 - auVar3._0_4_) * 360.0 * fVar11 + param_5->v[0];
-            auVar3 = vroundss_avx(auVar10,ZEXT416((uint)(fVar8 + 0.5)),1);
-            fVar6 = (local_a8.v[2] - param_5->v[2]) * 0.0027777778;
-            param_5->v[1] = (fVar8 - auVar3._0_4_) * 360.0 * fVar11 + param_5->v[1];
-            auVar3 = vroundss_avx(auVar10,ZEXT416((uint)(fVar6 + 0.5)),1);
-            param_5->v[2] = (fVar6 - auVar3._0_4_) * 360.0 * fVar11 + param_5->v[2];
+            cameraPosition->v[0] =
+                 (local_b8.v[0] - cameraPosition->v[0]) * fVar10 + cameraPosition->v[0];
+            cameraPosition->v[1] =
+                 (local_b8.v[1] - cameraPosition->v[1]) * fVar10 + cameraPosition->v[1];
+            cameraPosition->v[2] =
+                 (local_b8.v[2] - cameraPosition->v[2]) * fVar10 + cameraPosition->v[2];
+            fVar5 = (local_a8.v[0] - cameraAngles->v[0]) * 0.0027777778;
+            auVar9._0_12_ = ZEXT812(0);
+            auVar9._12_4_ = 0;
+            auVar2 = vroundss_avx(auVar9,ZEXT416((uint)(fVar5 + 0.5)),1);
+            fVar7 = (local_a8.v[1] - cameraAngles->v[1]) * 0.0027777778;
+            cameraAngles->v[0] = (fVar5 - auVar2._0_4_) * 360.0 * fVar10 + cameraAngles->v[0];
+            auVar2 = vroundss_avx(auVar9,ZEXT416((uint)(fVar7 + 0.5)),1);
+            fVar5 = (local_a8.v[2] - cameraAngles->v[2]) * 0.0027777778;
+            cameraAngles->v[1] = (fVar7 - auVar2._0_4_) * 360.0 * fVar10 + cameraAngles->v[1];
+            auVar2 = vroundss_avx(auVar9,ZEXT416((uint)(fVar5 + 0.5)),1);
+            cameraAngles->v[2] = (fVar5 - auVar2._0_4_) * 360.0 * fVar10 + cameraAngles->v[2];
           }
         }
       }
@@ -2772,14 +2800,14 @@ CG_UpdateCinematicCameraLerp
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_GetSceneElapsedTime(LocalClientNum_t param_1)
+float __cdecl CG_GetSceneElapsedTime(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   CameraSceneData *pCVar2;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pCVar2 = CG_CinematicCamera_GetSceneData(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  pCVar2 = CG_CinematicCamera_GetSceneData(localClientNum);
   return (float)(pcVar1->time - pCVar2->sceneStartTime) * 0.001;
 }
 
@@ -2789,7 +2817,7 @@ float __cdecl CG_GetSceneElapsedTime(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CinematicCameraSetDof(LocalClientNum_t param_1)
+void __cdecl CG_CinematicCameraSetDof(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -2848,7 +2876,7 @@ void __cdecl CG_CinematicCameraSetDof(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_CinematicCameraGetFov(LocalClientNum_t param_1,float param_2)
+float __cdecl CG_CinematicCameraGetFov(LocalClientNum_t localClientNum,float currentFov)
 
 {
   float fVar1;
@@ -2875,20 +2903,20 @@ float __cdecl CG_CinematicCameraGetFov(LocalClientNum_t param_1,float param_2)
   if (DCONST_DVARBOOL_cg_cinematicCameraFovEnabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_cinematicCameraFovEnabled);
     if ((pdVar4->current).enabled != false) {
-      iVar6 = CG_IsCinematicCameraActive(param_1);
+      iVar6 = CG_IsCinematicCameraActive(localClientNum);
       if (iVar6 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",
                            0x708,ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))"
                            ,"%s");
       }
-      pCVar7 = CG_CinematicCamera_GetSceneData(param_1);
+      pCVar7 = CG_CinematicCamera_GetSceneData(localClientNum);
       pCVar2 = pCVar7->currentCameraScene;
-      pcVar8 = CG_GetLocalClientGlobals(param_1);
-      pCVar7 = CG_CinematicCamera_GetSceneData(param_1);
+      pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+      pCVar7 = CG_CinematicCamera_GetSceneData(localClientNum);
       fVar1 = pCVar2->fovSettings[0].startTime;
       fVar3 = (float)(pcVar8->time - pCVar7->sceneStartTime) * 0.001;
-      fVar11 = param_2;
+      fVar11 = currentFov;
       if ((0.0 <= fVar1) && (fVar1 <= fVar3)) {
         iVar6 = pCVar2->fovSettings[0].durationBlend;
         fVar11 = pCVar2->fovSettings[0].fov;
@@ -2896,7 +2924,7 @@ float __cdecl CG_CinematicCameraGetFov(LocalClientNum_t param_1,float param_2)
           fVar9 = (float)iVar6 * 0.001;
           if (fVar3 - fVar1 < fVar9) {
             fVar9 = (fVar3 - fVar1) / fVar9;
-            fVar11 = (1.0 - fVar9) * param_2 + fVar11 * fVar9;
+            fVar11 = (1.0 - fVar9) * currentFov + fVar11 * fVar9;
           }
         }
       }
@@ -2927,20 +2955,20 @@ float __cdecl CG_CinematicCameraGetFov(LocalClientNum_t param_1,float param_2)
         }
       }
       fVar1 = pCVar2->fovSettings[3].startTime;
-      param_2 = fVar11;
+      currentFov = fVar11;
       if ((0.0 <= fVar1) && (fVar1 <= fVar3)) {
         iVar6 = pCVar2->fovSettings[3].durationBlend;
-        param_2 = pCVar2->fovSettings[3].fov;
+        currentFov = pCVar2->fovSettings[3].fov;
         if (0 < iVar6) {
           fVar9 = (float)iVar6 * 0.001;
           if (fVar3 - fVar1 < fVar9) {
             fVar9 = (fVar3 - fVar1) / fVar9;
-            param_2 = (1.0 - fVar9) * fVar11 + param_2 * fVar9;
+            currentFov = (1.0 - fVar9) * fVar11 + currentFov * fVar9;
           }
         }
       }
     }
-    return param_2;
+    return currentFov;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2952,7 +2980,7 @@ float __cdecl CG_CinematicCameraGetFov(LocalClientNum_t param_1,float param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CG_CinematicCameraShouldRenderCharacter(LocalClientNum_t param_1,int param_2)
+int __cdecl CG_CinematicCameraShouldRenderCharacter(LocalClientNum_t localClientNum,int entityId)
 
 {
   CinematicCameraScene *pCVar1;
@@ -2960,7 +2988,7 @@ int __cdecl CG_CinematicCameraShouldRenderCharacter(LocalClientNum_t param_1,int
   int iVar3;
   CameraSceneData *pCVar4;
   
-  iVar3 = CG_IsCinematicCameraActive(param_1);
+  iVar3 = CG_IsCinematicCameraActive(localClientNum);
   if (iVar3 != 0) {
     bVar2 = Com_GameMode_SupportsFeature(VIEW_CINEMATIC_CAMERA);
     if (!bVar2) {
@@ -2970,7 +2998,7 @@ int __cdecl CG_CinematicCameraShouldRenderCharacter(LocalClientNum_t param_1,int
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VIEW_CINEMATIC_CAMERA ))"
                          ,"%s");
     }
-    pCVar4 = CG_CinematicCamera_GetSceneData(param_1);
+    pCVar4 = CG_CinematicCamera_GetSceneData(localClientNum);
     pCVar1 = pCVar4->currentCameraScene;
     if (pCVar1 == (CinematicCameraScene *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2994,9 +3022,9 @@ int __cdecl CG_CinematicCameraShouldRenderCharacter(LocalClientNum_t param_1,int
                         );
     }
     if (((pCVar1->cameraCuts[pCVar4->currentCutIndex].hideLeadActor != false) &&
-        (pCVar4->leadingActorId == param_2)) ||
+        (pCVar4->leadingActorId == entityId)) ||
        ((pCVar1->cameraCuts[pCVar4->currentCutIndex].hideSupportActor != false &&
-        (pCVar4->supportingActorId == param_2)))) {
+        (pCVar4->supportingActorId == entityId)))) {
       return 0;
     }
   }
@@ -3037,43 +3065,43 @@ int __cdecl CG_CinematicCameraShouldRenderCharacter(LocalClientNum_t param_1,int
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
-void __cdecl CG_UpdateCinematicCamera(LocalClientNum_t param_1)
+void __cdecl CG_UpdateCinematicCamera(LocalClientNum_t localClientNum)
 
 {
   CameraCutData *pCVar1;
   RefdefViewOrg *pRVar2;
   uint *puVar3;
   float *pfVar4;
-  CinematicCameraSettings *pCVar5;
-  CinematicCameraScene *pCVar6;
+  CinematicCameraSettings *camSettings;
+  CinematicCameraScene *pCVar5;
+  undefined8 uVar6;
   undefined8 uVar7;
   undefined8 uVar8;
-  undefined8 uVar9;
-  bool bVar10;
-  undefined2 uVar11;
-  dvar_t *pdVar12;
-  bool bVar13;
-  int iVar14;
-  uint uVar15;
-  int iVar16;
-  cg_t *pcVar17;
-  CameraSceneData *pCVar18;
+  bool bVar9;
+  undefined2 uVar10;
+  dvar_t *pdVar11;
+  bool bVar12;
+  int iVar13;
+  uint uVar14;
+  int iVar15;
+  cg_t *pcVar16;
+  CameraSceneData *sceneData;
+  CameraSceneData *pCVar17;
+  cg_t *pcVar18;
   CameraSceneData *pCVar19;
-  cg_t *pcVar20;
-  CameraSceneData *pCVar21;
-  uint uVar22;
-  uint uVar23;
-  int *piVar24;
-  char *pcVar25;
-  longlong lVar26;
-  vec3_t *pvVar27;
-  longlong lVar28;
-  undefined1 auVar29 [16];
+  uint uVar20;
+  uint uVar21;
+  int *piVar22;
+  char *aliasname;
+  longlong lVar23;
+  vec3_t *pvVar24;
+  longlong lVar25;
+  undefined1 auVar26 [16];
   undefined1 extraout_var [60];
+  float fVar27;
+  float fVar28;
+  undefined1 auVar29 [64];
   float fVar30;
-  float fVar31;
-  undefined1 auVar32 [64];
-  float fVar33;
   undefined1 auStackY_e8 [32];
   vec3_t local_a0 [2];
   CinematicCameraScene *local_88;
@@ -3083,24 +3111,24 @@ void __cdecl CG_UpdateCinematicCamera(LocalClientNum_t param_1)
   
   local_80 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_e8;
-  iVar14 = CG_IsCinematicCameraActive(param_1);
-  if (iVar14 == 0) {
+  iVar13 = CG_IsCinematicCameraActive(localClientNum);
+  if (iVar13 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x760,
                        ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))","%s");
   }
-  bVar13 = Com_GameMode_SupportsFeature(VIEW_CINEMATIC_CAMERA);
-  if (!bVar13) {
+  bVar12 = Com_GameMode_SupportsFeature(VIEW_CINEMATIC_CAMERA);
+  if (!bVar12) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x761,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VIEW_CINEMATIC_CAMERA ))"
                        ,"%s");
   }
-  pcVar17 = CG_GetLocalClientGlobals(param_1);
-  pCVar18 = CG_CinematicCamera_GetSceneData(param_1);
-  local_88 = pCVar18->currentCameraScene;
-  pCVar1 = &pCVar18->currentCutData;
+  pcVar16 = CG_GetLocalClientGlobals(localClientNum);
+  sceneData = CG_CinematicCamera_GetSceneData(localClientNum);
+  local_88 = sceneData->currentCameraScene;
+  pCVar1 = &sceneData->currentCutData;
   if (local_88 == (CinematicCameraScene *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x768,
@@ -3112,7 +3140,7 @@ void __cdecl CG_UpdateCinematicCamera(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(unsigned)( scene->numCameraCuts ) < (unsigned)( 8 )",
                        "scene->numCameraCuts doesn\'t index MAX_SCENE_CUTS\n\t%i not in [0, %i)");
   }
-  if ((uint)local_88->numCameraCuts <= (uint)pCVar18->currentCutIndex) {
+  if ((uint)local_88->numCameraCuts <= (uint)sceneData->currentCutIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x76a,
                        ASSERT_TYPE_ASSERT,
@@ -3121,152 +3149,154 @@ void __cdecl CG_UpdateCinematicCamera(LocalClientNum_t param_1)
                        "sceneData->currentCutIndex doesn\'t index scene->numCameraCuts\n\t%i not in [0, %i)"
                       );
   }
-  pCVar5 = local_88->cameraCuts + pCVar18->currentCutIndex;
+  camSettings = local_88->cameraCuts + sceneData->currentCutIndex;
   if (pCVar1->startTime == 0) {
-    CG_InitCameraCutData(param_1,pCVar5,pCVar1);
+    CG_InitCameraCutData(localClientNum,camSettings,pCVar1);
   }
-  if (pcVar17 == (cg_t *)0xffffffffffff96d0) {
+  if (pcVar16 == (cg_t *)0xffffffffffff96d0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                        ASSERT_TYPE_ASSERT,"(refdefView)","%s");
   }
-  uVar22 = (pcVar17->refdef).view.refdefViewOrg_aab;
-  pRVar2 = &(pcVar17->refdef).view.org;
+  uVar20 = (pcVar16->refdef).view.refdefViewOrg_aab;
+  pRVar2 = &(pcVar16->refdef).view.org;
   if (pRVar2 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                        ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
   }
-  uVar23 = (uint)pRVar2;
-  local_a0[0]._0_4_ = ((uVar23 ^ uVar22) + 2) * (uVar23 ^ uVar22) ^ (uint)(pRVar2->org).v[0];
-  uVar15 = uVar23 + 4 ^ uVar22;
-  local_a0[0]._4_4_ = (uVar15 + 2) * uVar15 ^ (uint)(pcVar17->refdef).view.org.org.v[1];
-  uVar22 = uVar23 + 8 ^ uVar22;
-  local_a0[0]._8_4_ = (uVar22 + 2) * uVar22 ^ (uint)(pcVar17->refdef).view.org.org.v[2];
-  fVar30 = 0.0;
+  uVar21 = (uint)pRVar2;
+  local_a0[0]._0_4_ = ((uVar21 ^ uVar20) + 2) * (uVar21 ^ uVar20) ^ (uint)(pRVar2->org).v[0];
+  uVar14 = uVar21 + 4 ^ uVar20;
+  local_a0[0]._4_4_ = (uVar14 + 2) * uVar14 ^ (uint)(pcVar16->refdef).view.org.org.v[1];
+  uVar20 = uVar21 + 8 ^ uVar20;
+  local_a0[0]._8_4_ = (uVar20 + 2) * uVar20 ^ (uint)(pcVar16->refdef).view.org.org.v[2];
+  fVar27 = 0.0;
   local_78.v[0] = 0.0;
   local_78.v[1] = 0.0;
   local_78.v[2] = 0.0;
-  auVar29._0_12_ = ZEXT812(0);
-  auVar29._12_4_ = 0;
-  fVar33 = 0.001;
-  if (0.0 < pCVar5->time) {
-    auVar32._0_4_ =
-         I_fclamp(((float)(pcVar17->time - pCVar1->startTime) * 0.001) / pCVar5->time,0.0,1.0);
-    auVar32._4_60_ = extraout_var;
-    auVar29 = auVar32._0_16_;
+  auVar26._0_12_ = ZEXT812(0);
+  auVar26._12_4_ = 0;
+  fVar30 = 0.001;
+  if (0.0 < camSettings->time) {
+    auVar29._0_4_ =
+         I_fclamp(((float)(pcVar16->time - pCVar1->startTime) * 0.001) / camSettings->time,0.0,1.0);
+    auVar29._4_60_ = extraout_var;
+    auVar26 = auVar29._0_16_;
   }
-  auVar32 = ZEXT1664(auVar29);
-  iVar14 = CG_GetCameraPositionAngles(param_1,pCVar5,pCVar1,auVar29._0_4_,local_a0,&local_78);
-  CG_UpdateCinematicCameraLerp(param_1,pCVar18,auVar32._0_4_,local_a0,&local_78);
-  if (pcVar17 != (cg_t *)0xffffffffffff96d0) {
+  auVar29 = ZEXT1664(auVar26);
+  iVar13 = CG_GetCameraPositionAngles
+                     (localClientNum,camSettings,pCVar1,auVar26._0_4_,local_a0,&local_78);
+  CG_UpdateCinematicCameraLerp(localClientNum,sceneData,auVar29._0_4_,local_a0,&local_78);
+  if (pcVar16 != (cg_t *)0xffffffffffff96d0) {
     if (pRVar2 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x4ee,
                          ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
     }
-    puVar3 = &(pcVar17->refdef).view.refdefViewOrg_aab;
-    *puVar3 = *puVar3 + (pcVar17->refdef).view.refdefViewOrg_set_aab;
-    uVar23 = (pcVar17->refdef).view.refdefViewOrg_aab ^ uVar23;
-    (pRVar2->org).v[0] = (float)((uVar23 + 2) * uVar23 ^ local_a0[0].v[0]);
-    pfVar4 = (pcVar17->refdef).view.org.org.v + 1;
-    uVar22 = (pcVar17->refdef).view.refdefViewOrg_aab ^ (uint)pfVar4;
-    *pfVar4 = (float)((uVar22 + 2) * uVar22 ^ local_a0[0].v[1]);
-    pfVar4 = (pcVar17->refdef).view.org.org.v + 2;
-    uVar22 = (pcVar17->refdef).view.refdefViewOrg_aab ^ (uint)pfVar4;
-    *pfVar4 = (float)(local_a0[0].v[2] ^ (uVar22 + 2) * uVar22);
-    AnglesToAxis(&local_78,&(pcVar17->refdef).view.axis);
-    pdVar12 = DCONST_DVARBOOL_cg_cinematicCameraVisionEnabled;
+    puVar3 = &(pcVar16->refdef).view.refdefViewOrg_aab;
+    *puVar3 = *puVar3 + (pcVar16->refdef).view.refdefViewOrg_set_aab;
+    uVar21 = (pcVar16->refdef).view.refdefViewOrg_aab ^ uVar21;
+    (pRVar2->org).v[0] = (float)((uVar21 + 2) * uVar21 ^ local_a0[0].v[0]);
+    pfVar4 = (pcVar16->refdef).view.org.org.v + 1;
+    uVar20 = (pcVar16->refdef).view.refdefViewOrg_aab ^ (uint)pfVar4;
+    *pfVar4 = (float)((uVar20 + 2) * uVar20 ^ local_a0[0].v[1]);
+    pfVar4 = (pcVar16->refdef).view.org.org.v + 2;
+    uVar20 = (pcVar16->refdef).view.refdefViewOrg_aab ^ (uint)pfVar4;
+    *pfVar4 = (float)(local_a0[0].v[2] ^ (uVar20 + 2) * uVar20);
+    AnglesToAxis(&local_78,&(pcVar16->refdef).view.axis);
+    pdVar11 = DCONST_DVARBOOL_cg_cinematicCameraVisionEnabled;
     if (DCONST_DVARBOOL_cg_cinematicCameraVisionEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_cinematicCameraVisionEnabled);
-    lVar26 = 0;
-    if ((pdVar12->current).enabled != false) {
-      iVar16 = CG_IsCinematicCameraActive(param_1);
-      if (iVar16 == 0) {
+    lVar23 = 0;
+    if ((pdVar11->current).enabled != false) {
+      iVar15 = CG_IsCinematicCameraActive(localClientNum);
+      if (iVar15 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",
                            0x68a,ASSERT_TYPE_ASSERT,"(CG_IsCinematicCameraActive( localClientNum ))"
                            ,"%s");
       }
-      pcVar17 = CG_GetLocalClientGlobals(param_1);
-      pCVar19 = CG_CinematicCamera_GetSceneData(param_1);
-      pCVar6 = pCVar19->currentCameraScene;
-      pcVar20 = CG_GetLocalClientGlobals(param_1);
-      pCVar21 = CG_CinematicCamera_GetSceneData(param_1);
-      fVar31 = (float)(pcVar20->time - pCVar21->sceneStartTime) * fVar33;
-      piVar24 = &pCVar6->visionSetSettings[0].duration;
-      lVar28 = lVar26;
+      pcVar16 = CG_GetLocalClientGlobals(localClientNum);
+      pCVar17 = CG_CinematicCamera_GetSceneData(localClientNum);
+      pCVar5 = pCVar17->currentCameraScene;
+      pcVar18 = CG_GetLocalClientGlobals(localClientNum);
+      pCVar19 = CG_CinematicCamera_GetSceneData(localClientNum);
+      fVar28 = (float)(pcVar18->time - pCVar19->sceneStartTime) * fVar30;
+      piVar22 = &pCVar5->visionSetSettings[0].duration;
+      lVar25 = lVar23;
       do {
-        if ((((fVar30 <= (float)piVar24[-1]) && (fVar30 <= (float)*piVar24)) &&
-            ((float)piVar24[-1] <= fVar31)) && (pCVar19->visionSlotActivated[lVar28] == false)) {
-          pCVar19->visionSlotActivated[lVar28] = true;
-          bVar13 = ((CinematicCameraVisionSetSettings *)(piVar24 + -0x11))->visionName[0] != '\0';
-          if (bVar13) {
+        if ((((fVar27 <= (float)piVar22[-1]) && (fVar27 <= (float)*piVar22)) &&
+            ((float)piVar22[-1] <= fVar28)) && (pCVar17->visionSlotActivated[lVar25] == false)) {
+          pCVar17->visionSlotActivated[lVar25] = true;
+          bVar12 = ((CinematicCameraVisionSetSettings *)(piVar22 + -0x11))->visionName[0] != '\0';
+          if (bVar12) {
             CG_VisionSetRegisterLeafByFileSimple
-                      (&pcVar17->cvsData,VISIONSET_LEAFTYPE_CINEMATIC_CAMERA,
-                       (char *)(piVar24 + -0x11));
+                      (&pcVar16->cvsData,VISIONSET_LEAFTYPE_CINEMATIC_CAMERA,
+                       (char *)(piVar22 + -0x11));
           }
           CG_VisionSetRegisterBlendStart
-                    (&pcVar17->cvsData,VISIONSET_BLENDTYPE_CINEMATIC_CAMERA,pcVar17->time,*piVar24,
-                     (uint)bVar13,VISIONSETLERP_SMOOTH);
+                    (&pcVar16->cvsData,VISIONSET_BLENDTYPE_CINEMATIC_CAMERA,pcVar16->time,*piVar22,
+                     (uint)bVar12,VISIONSETLERP_SMOOTH);
         }
-        lVar28 = lVar28 + 1;
-        piVar24 = piVar24 + 0x12;
-      } while (lVar28 < 4);
+        lVar25 = lVar25 + 1;
+        piVar22 = piVar22 + 0x12;
+      } while (lVar25 < 4);
     }
-    pdVar12 = DCONST_DVARBOOL_cg_cinematicCameraSoundEnabled;
+    pdVar11 = DCONST_DVARBOOL_cg_cinematicCameraSoundEnabled;
     if (DCONST_DVARBOOL_cg_cinematicCameraSoundEnabled != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_cinematicCameraSoundEnabled);
-      if ((pdVar12->current).enabled != false) {
-        iVar16 = CG_IsCinematicCameraActive(param_1);
-        if (iVar16 == 0) {
+      if ((pdVar11->current).enabled != false) {
+        iVar15 = CG_IsCinematicCameraActive(localClientNum);
+        if (iVar15 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",
                              0x6cb,ASSERT_TYPE_ASSERT,
                              "(CG_IsCinematicCameraActive( localClientNum ))","%s");
         }
-        CG_GetLocalClientGlobals(param_1);
-        pCVar19 = CG_CinematicCamera_GetSceneData(param_1);
-        pCVar6 = pCVar19->currentCameraScene;
-        pcVar17 = CG_GetLocalClientGlobals(param_1);
-        pCVar21 = CG_CinematicCamera_GetSceneData(param_1);
-        fVar31 = (float)(pcVar17->time - pCVar21->sceneStartTime) * fVar33;
-        pcVar25 = pCVar6->soundSettings[0].name;
+        CG_GetLocalClientGlobals(localClientNum);
+        pCVar17 = CG_CinematicCamera_GetSceneData(localClientNum);
+        pCVar5 = pCVar17->currentCameraScene;
+        pcVar16 = CG_GetLocalClientGlobals(localClientNum);
+        pCVar19 = CG_CinematicCamera_GetSceneData(localClientNum);
+        fVar28 = (float)(pcVar16->time - pCVar19->sceneStartTime) * fVar30;
+        aliasname = pCVar5->soundSettings[0].name;
         do {
-          if (((fVar30 <= ((CinematicCameraSoundSettings *)(pcVar25 + -4))->startTime) &&
-              (((CinematicCameraSoundSettings *)(pcVar25 + -4))->startTime <= fVar31)) &&
-             (pCVar19->soundSlotActivated[lVar26] == false)) {
-            pCVar19->soundSlotActivated[lVar26] = true;
-            if ((bool)pcVar25[0x44] == false) {
-              if (*pcVar25 != '\0') {
-                SND_PlayLocalSoundAliasAsync(param_1,pcVar25,SASYS_UI);
+          if (((fVar27 <= ((CinematicCameraSoundSettings *)(aliasname + -4))->startTime) &&
+              (((CinematicCameraSoundSettings *)(aliasname + -4))->startTime <= fVar28)) &&
+             (pCVar17->soundSlotActivated[lVar23] == false)) {
+            pCVar17->soundSlotActivated[lVar23] = true;
+            if ((bool)aliasname[0x44] == false) {
+              if (*aliasname != '\0') {
+                SND_PlayLocalSoundAliasAsync(localClientNum,aliasname,SASYS_UI);
               }
             }
-            else if (*pcVar25 == '\0') {
+            else if (*aliasname == '\0') {
               CG_ClearAudioOverride
-                        (param_1,CTAUD_OVERRIDE_CINEMA,(float)*(int *)(pcVar25 + 0x40) * fVar33);
+                        (localClientNum,CTAUD_OVERRIDE_CINEMA,
+                         (float)*(int *)(aliasname + 0x40) * fVar30);
             }
             else {
-              CG_SetAudioOverride(param_1,pcVar25,CTAUD_OVERRIDE_CINEMA,
-                                  (float)*(int *)(pcVar25 + 0x40) * fVar33,0x7ff);
+              CG_SetAudioOverride(localClientNum,aliasname,CTAUD_OVERRIDE_CINEMA,
+                                  (float)*(int *)(aliasname + 0x40) * fVar30,0x7ff);
             }
           }
-          lVar26 = lVar26 + 1;
-          pcVar25 = pcVar25 + 0x4c;
-        } while (lVar26 < 6);
+          lVar23 = lVar23 + 1;
+          aliasname = aliasname + 0x4c;
+        } while (lVar23 < 6);
       }
-      if (iVar14 != 0) {
-        iVar14 = CG_IsRunningLastSceneCut(pCVar18);
-        if (iVar14 == 0) {
-          uVar22 = pCVar18->currentCutIndex + 1;
-          pCVar18->currentCutIndex = uVar22;
-          pCVar1 = &pCVar18->nextCutData;
+      if (iVar13 != 0) {
+        iVar13 = CG_IsRunningLastSceneCut(sceneData);
+        if (iVar13 == 0) {
+          uVar20 = sceneData->currentCutIndex + 1;
+          sceneData->currentCutIndex = uVar20;
+          pCVar1 = &sceneData->nextCutData;
           if (pCVar1->startTime < 1) {
-            if ((uint)local_88->numCameraCuts <= uVar22) {
+            if ((uint)local_88->numCameraCuts <= uVar20) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp"
                                  ,0x79b,ASSERT_TYPE_ASSERT,
@@ -3276,42 +3306,42 @@ void __cdecl CG_UpdateCinematicCamera(LocalClientNum_t param_1)
                                 );
             }
             CG_InitCameraCutData
-                      (param_1,local_88->cameraCuts + pCVar18->currentCutIndex,
-                       &pCVar18->currentCutData);
+                      (localClientNum,local_88->cameraCuts + sceneData->currentCutIndex,
+                       &sceneData->currentCutData);
           }
           else {
-            uVar7 = *(undefined8 *)((longlong)&(pCVar18->nextCutData).startPosition + 4);
-            uVar8 = *(undefined8 *)&(pCVar18->nextCutData).endPosition;
-            uVar9 = *(undefined8 *)((longlong)&(pCVar18->nextCutData).endPosition + 8);
-            *(undefined8 *)&pCVar18->currentCutData = *(undefined8 *)pCVar1;
-            *(undefined8 *)((longlong)&(pCVar18->currentCutData).startPosition + 4) = uVar7;
-            *(undefined8 *)&(pCVar18->currentCutData).endPosition = uVar8;
-            *(undefined8 *)((longlong)&(pCVar18->currentCutData).endPosition + 8) = uVar9;
-            fVar30 = (pCVar18->nextCutData).maxCollisionDistance;
-            fVar33 = (pCVar18->nextCutData).heightOffset;
-            *(undefined8 *)((longlong)&(pCVar18->currentCutData).angles + 4) =
-                 *(undefined8 *)((longlong)&(pCVar18->nextCutData).angles + 4);
-            (pCVar18->currentCutData).maxCollisionDistance = fVar30;
-            (pCVar18->currentCutData).heightOffset = fVar33;
-            bVar13 = (pCVar18->nextCutData).useCurrentAsStartPosition;
-            bVar10 = (pCVar18->nextCutData).detached;
-            uVar11 = *(undefined2 *)&(pCVar18->nextCutData).field_0x36;
-            (pCVar18->currentCutData).idealPitch = (pCVar18->nextCutData).idealPitch;
-            (pCVar18->currentCutData).useCurrentAsStartPosition = bVar13;
-            (pCVar18->currentCutData).detached = bVar10;
-            *(undefined2 *)&(pCVar18->currentCutData).field_0x36 = uVar11;
+            uVar6 = *(undefined8 *)((longlong)&(sceneData->nextCutData).startPosition + 4);
+            uVar7 = *(undefined8 *)&(sceneData->nextCutData).endPosition;
+            uVar8 = *(undefined8 *)((longlong)&(sceneData->nextCutData).endPosition + 8);
+            *(undefined8 *)&sceneData->currentCutData = *(undefined8 *)pCVar1;
+            *(undefined8 *)((longlong)&(sceneData->currentCutData).startPosition + 4) = uVar6;
+            *(undefined8 *)&(sceneData->currentCutData).endPosition = uVar7;
+            *(undefined8 *)((longlong)&(sceneData->currentCutData).endPosition + 8) = uVar8;
+            fVar27 = (sceneData->nextCutData).maxCollisionDistance;
+            fVar30 = (sceneData->nextCutData).heightOffset;
+            *(undefined8 *)((longlong)&(sceneData->currentCutData).angles + 4) =
+                 *(undefined8 *)((longlong)&(sceneData->nextCutData).angles + 4);
+            (sceneData->currentCutData).maxCollisionDistance = fVar27;
+            (sceneData->currentCutData).heightOffset = fVar30;
+            bVar12 = (sceneData->nextCutData).useCurrentAsStartPosition;
+            bVar9 = (sceneData->nextCutData).detached;
+            uVar10 = *(undefined2 *)&(sceneData->nextCutData).field_0x36;
+            (sceneData->currentCutData).idealPitch = (sceneData->nextCutData).idealPitch;
+            (sceneData->currentCutData).useCurrentAsStartPosition = bVar12;
+            (sceneData->currentCutData).detached = bVar9;
+            *(undefined2 *)&(sceneData->currentCutData).field_0x36 = uVar10;
             CG_ClearCutData(pCVar1);
           }
-          CG_UpdateCinematicCamera(param_1);
+          CG_UpdateCinematicCamera(localClientNum);
         }
         else {
-          CG_StopCinematicCameras(param_1);
+          CG_StopCinematicCameras(localClientNum);
         }
       }
-      pvVar27 = local_a0;
-      for (lVar26 = 0xc; lVar26 != 0; lVar26 = lVar26 + -1) {
-        *(undefined1 *)pvVar27 = 0;
-        pvVar27 = (vec3_t *)((longlong)&(pvVar27->_s_1).x + 1);
+      pvVar24 = local_a0;
+      for (lVar23 = 0xc; lVar23 != 0; lVar23 = lVar23 + -1) {
+        *(undefined1 *)pvVar24 = 0;
+        pvVar24 = (vec3_t *)((longlong)&(pvVar24->_s_1).x + 1);
       }
       return;
     }
@@ -3327,7 +3357,7 @@ void __cdecl CG_UpdateCinematicCamera(LocalClientNum_t param_1)
 
 // 141BE6180  CG_ParseAnglesToken  (cgame/cg_cinematic_camera.cpp:2010)
 
-int __cdecl CG_ParseAnglesToken(char *param_1,char *param_2,char *param_3,vec3_t *param_4)
+int __cdecl CG_ParseAnglesToken(char *matchPrefix,char *token,char *tokenValue,vec3_t *outAngles)
 
 {
   byte bVar1;
@@ -3335,49 +3365,49 @@ int __cdecl CG_ParseAnglesToken(char *param_1,char *param_2,char *param_3,vec3_t
   int iVar3;
   uint uVar4;
   uint uVar5;
-  ulong64 uVar6;
-  byte *pbVar7;
-  longlong lVar8;
-  char *pcVar9;
-  double dVar10;
+  ulong64 n;
+  byte *pbVar6;
+  longlong lVar7;
+  char *pcVar8;
+  double dVar9;
   
-  if (param_1 == (char *)0x0) {
+  if (matchPrefix == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x7db,
                        ASSERT_TYPE_ASSERT,"(matchPrefix)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x7dc,
                        ASSERT_TYPE_ASSERT,"(token)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (tokenValue == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x7dd,
                        ASSERT_TYPE_ASSERT,"(tokenValue)","%s");
   }
-  uVar6 = 0xffffffffffffffff;
+  n = 0xffffffffffffffff;
   do {
-    uVar6 = uVar6 + 1;
-  } while (param_1[uVar6] != '\0');
-  iVar3 = I_strnicmp(param_2,param_1,uVar6);
+    n = n + 1;
+  } while (matchPrefix[n] != '\0');
+  iVar3 = I_strnicmp(token,matchPrefix,n);
   if (iVar3 != 0) {
     return 0;
   }
-  pcVar9 = param_2 + uVar6;
-  pbVar7 = &s__pitch>;
-  if (pcVar9 == (char *)0x0) {
+  pcVar8 = token + n;
+  pbVar6 = &s__pitch>;
+  if (pcVar8 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar8 = 0x7fffffff;
+  lVar7 = 0x7fffffff;
   do {
-    bVar1 = (pcVar9 + -0x144276418)[(longlong)pbVar7];
+    bVar1 = (pcVar8 + -0x144276418)[(longlong)pbVar6];
     uVar5 = (uint)bVar1;
-    bVar2 = *pbVar7;
-    pbVar7 = pbVar7 + 1;
-    if (lVar8 == 0) break;
+    bVar2 = *pbVar6;
+    pbVar6 = pbVar6 + 1;
+    if (lVar7 == 0) break;
     if ((uint)bVar1 != (uint)bVar2) {
       uVar5 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
@@ -3388,20 +3418,20 @@ int __cdecl CG_ParseAnglesToken(char *param_1,char *param_2,char *param_3,vec3_t
         uVar4 = (uint)bVar2;
       }
       if (uVar5 != uVar4) {
-        pbVar7 = &s__yaw>;
-        if (pcVar9 == (char *)0x0) {
+        pbVar6 = &s__yaw>;
+        if (pcVar8 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar8 = 0x7fffffff;
+        lVar7 = 0x7fffffff;
         goto LAB_141be635f;
       }
     }
-    lVar8 = lVar8 + -1;
+    lVar7 = lVar7 + -1;
   } while (uVar5 != 0);
-  dVar10 = atof(param_3);
-  param_4->v[0] = (float)dVar10;
+  dVar9 = atof(tokenValue);
+  outAngles->v[0] = (float)dVar9;
   return 1;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -3414,27 +3444,27 @@ int __cdecl CG_ParseAnglesToken(char *param_1,char *param_2,char *param_3,vec3_t
         uVar4 = (uint)bVar2;
       }
       if (uVar5 != uVar4) {
-        pbVar7 = &s__roll>;
-        if (pcVar9 == (char *)0x0) {
+        pbVar6 = &s__roll>;
+        if (pcVar8 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar8 = 0x7fffffff;
+        lVar7 = 0x7fffffff;
         goto LAB_141be63f8;
       }
     }
-    lVar8 = lVar8 + -1;
+    lVar7 = lVar7 + -1;
     if (uVar5 == 0) break;
 LAB_141be635f:
-    bVar1 = (pcVar9 + -0x144276424)[(longlong)pbVar7];
+    bVar1 = (pcVar8 + -0x144276424)[(longlong)pbVar6];
     uVar5 = (uint)bVar1;
-    bVar2 = *pbVar7;
-    pbVar7 = pbVar7 + 1;
-    if (lVar8 == 0) break;
+    bVar2 = *pbVar6;
+    pbVar6 = pbVar6 + 1;
+    if (lVar7 == 0) break;
   }
-  dVar10 = atof(param_3);
-  param_4->v[1] = (float)dVar10;
+  dVar9 = atof(tokenValue);
+  outAngles->v[1] = (float)dVar9;
   return 1;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -3450,24 +3480,25 @@ LAB_141be635f:
         return 0;
       }
     }
-    lVar8 = lVar8 + -1;
+    lVar7 = lVar7 + -1;
     if (uVar5 == 0) break;
 LAB_141be63f8:
-    bVar1 = (pcVar9 + -0x14427642c)[(longlong)pbVar7];
+    bVar1 = (pcVar8 + -0x14427642c)[(longlong)pbVar6];
     uVar5 = (uint)bVar1;
-    bVar2 = *pbVar7;
-    pbVar7 = pbVar7 + 1;
-    if (lVar8 == 0) break;
+    bVar2 = *pbVar6;
+    pbVar6 = pbVar6 + 1;
+    if (lVar7 == 0) break;
   }
-  dVar10 = atof(param_3);
-  param_4->v[2] = (float)dVar10;
+  dVar9 = atof(tokenValue);
+  outAngles->v[2] = (float)dVar9;
   return 1;
 }
 
 
 // 141BE84C0  CG_ParsePositionToken  (cgame/cg_cinematic_camera.cpp:2043)
 
-int __cdecl CG_ParsePositionToken(char *param_1,char *param_2,char *param_3,vec3_t *param_4)
+int __cdecl
+CG_ParsePositionToken(char *matchPrefix,char *token,char *tokenValue,vec3_t *outPosition)
 
 {
   byte bVar1;
@@ -3475,49 +3506,49 @@ int __cdecl CG_ParsePositionToken(char *param_1,char *param_2,char *param_3,vec3
   int iVar3;
   uint uVar4;
   uint uVar5;
-  ulong64 uVar6;
-  byte *pbVar7;
-  longlong lVar8;
-  char *pcVar9;
-  double dVar10;
+  ulong64 n;
+  byte *pbVar6;
+  longlong lVar7;
+  char *pcVar8;
+  double dVar9;
   
-  if (param_1 == (char *)0x0) {
+  if (matchPrefix == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x7fc,
                        ASSERT_TYPE_ASSERT,"(matchPrefix)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x7fd,
                        ASSERT_TYPE_ASSERT,"(token)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (tokenValue == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x7fe,
                        ASSERT_TYPE_ASSERT,"(tokenValue)","%s");
   }
-  uVar6 = 0xffffffffffffffff;
+  n = 0xffffffffffffffff;
   do {
-    uVar6 = uVar6 + 1;
-  } while (param_1[uVar6] != '\0');
-  iVar3 = I_strnicmp(param_2,param_1,uVar6);
+    n = n + 1;
+  } while (matchPrefix[n] != '\0');
+  iVar3 = I_strnicmp(token,matchPrefix,n);
   if (iVar3 != 0) {
     return 0;
   }
-  pcVar9 = param_2 + uVar6;
-  pbVar7 = &s__x>;
-  if (pcVar9 == (char *)0x0) {
+  pcVar8 = token + n;
+  pbVar6 = &s__x>;
+  if (pcVar8 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar8 = 0x7fffffff;
+  lVar7 = 0x7fffffff;
   do {
-    bVar1 = (pcVar9 + -0x144276434)[(longlong)pbVar7];
+    bVar1 = (pcVar8 + -0x144276434)[(longlong)pbVar6];
     uVar5 = (uint)bVar1;
-    bVar2 = *pbVar7;
-    pbVar7 = pbVar7 + 1;
-    if (lVar8 == 0) break;
+    bVar2 = *pbVar6;
+    pbVar6 = pbVar6 + 1;
+    if (lVar7 == 0) break;
     if ((uint)bVar1 != (uint)bVar2) {
       uVar5 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
@@ -3528,20 +3559,20 @@ int __cdecl CG_ParsePositionToken(char *param_1,char *param_2,char *param_3,vec3
         uVar4 = (uint)bVar2;
       }
       if (uVar5 != uVar4) {
-        pbVar7 = &s__y>;
-        if (pcVar9 == (char *)0x0) {
+        pbVar6 = &s__y>;
+        if (pcVar8 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar8 = 0x7fffffff;
+        lVar7 = 0x7fffffff;
         goto LAB_141be869f;
       }
     }
-    lVar8 = lVar8 + -1;
+    lVar7 = lVar7 + -1;
   } while (uVar5 != 0);
-  dVar10 = atof(param_3);
-  param_4->v[0] = (float)dVar10;
+  dVar9 = atof(tokenValue);
+  outPosition->v[0] = (float)dVar9;
   return 1;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -3554,27 +3585,27 @@ int __cdecl CG_ParsePositionToken(char *param_1,char *param_2,char *param_3,vec3
         uVar4 = (uint)bVar2;
       }
       if (uVar5 != uVar4) {
-        pbVar7 = &s__z>;
-        if (pcVar9 == (char *)0x0) {
+        pbVar6 = &s__z>;
+        if (pcVar8 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar8 = 0x7fffffff;
+        lVar7 = 0x7fffffff;
         goto LAB_141be8738;
       }
     }
-    lVar8 = lVar8 + -1;
+    lVar7 = lVar7 + -1;
     if (uVar5 == 0) break;
 LAB_141be869f:
-    bVar1 = (pcVar9 + -0x144276438)[(longlong)pbVar7];
+    bVar1 = (pcVar8 + -0x144276438)[(longlong)pbVar6];
     uVar5 = (uint)bVar1;
-    bVar2 = *pbVar7;
-    pbVar7 = pbVar7 + 1;
-    if (lVar8 == 0) break;
+    bVar2 = *pbVar6;
+    pbVar6 = pbVar6 + 1;
+    if (lVar7 == 0) break;
   }
-  dVar10 = atof(param_3);
-  param_4->v[1] = (float)dVar10;
+  dVar9 = atof(tokenValue);
+  outPosition->v[1] = (float)dVar9;
   return 1;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -3590,17 +3621,17 @@ LAB_141be869f:
         return 0;
       }
     }
-    lVar8 = lVar8 + -1;
+    lVar7 = lVar7 + -1;
     if (uVar5 == 0) break;
 LAB_141be8738:
-    bVar1 = (pcVar9 + -0x14427643c)[(longlong)pbVar7];
+    bVar1 = (pcVar8 + -0x14427643c)[(longlong)pbVar6];
     uVar5 = (uint)bVar1;
-    bVar2 = *pbVar7;
-    pbVar7 = pbVar7 + 1;
-    if (lVar8 == 0) break;
+    bVar2 = *pbVar6;
+    pbVar6 = pbVar6 + 1;
+    if (lVar7 == 0) break;
   }
-  dVar10 = atof(param_3);
-  param_4->v[2] = (float)dVar10;
+  dVar9 = atof(tokenValue);
+  outPosition->v[2] = (float)dVar9;
   return 1;
 }
 
@@ -3608,7 +3639,8 @@ LAB_141be8738:
 // 141BE7840  CG_ParseLinkedEntityToken  (cgame/cg_cinematic_camera.cpp:2076)
 
 int __cdecl
-CG_ParseLinkedEntityToken(char *param_1,char *param_2,char *param_3,EntityPositionOffset *param_4)
+CG_ParseLinkedEntityToken
+          (char *matchPrefix,char *token,char *tokenValue,EntityPositionOffset *offsetData)
 
 {
   char *pcVar1;
@@ -3618,49 +3650,49 @@ CG_ParseLinkedEntityToken(char *param_1,char *param_2,char *param_3,EntityPositi
   scr_string_t sVar5;
   uint uVar6;
   uint uVar7;
-  ulong64 uVar8;
-  byte *pbVar9;
-  char *pcVar10;
-  longlong lVar11;
-  double dVar12;
+  ulong64 n;
+  byte *pbVar8;
+  char *pcVar9;
+  longlong lVar10;
+  double dVar11;
   
-  if (param_2 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x81f,
                        ASSERT_TYPE_ASSERT,"(token)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (tokenValue == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x820,
                        ASSERT_TYPE_ASSERT,"(tokenValue)","%s");
   }
-  if (param_4 == (EntityPositionOffset *)0x0) {
+  if (offsetData == (EntityPositionOffset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x821,
                        ASSERT_TYPE_ASSERT,"(offsetData)","%s");
   }
-  uVar8 = 0xffffffffffffffff;
+  n = 0xffffffffffffffff;
   do {
-    uVar8 = uVar8 + 1;
-  } while (param_1[uVar8] != '\0');
-  iVar4 = I_strnicmp(param_2,param_1,uVar8);
+    n = n + 1;
+  } while (matchPrefix[n] != '\0');
+  iVar4 = I_strnicmp(token,matchPrefix,n);
   if (iVar4 != 0) {
     return 0;
   }
-  pcVar1 = param_2 + uVar8;
-  pbVar9 = &s_>;
+  pcVar1 = token + n;
+  pbVar8 = &s_>;
   if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar11 = 0x7fffffff;
+  lVar10 = 0x7fffffff;
   do {
-    bVar2 = (pcVar1 + -0x1440c2fbc)[(longlong)pbVar9];
+    bVar2 = (pcVar1 + -0x1440c2fbc)[(longlong)pbVar8];
     uVar7 = (uint)bVar2;
-    bVar3 = *pbVar9;
-    pbVar9 = pbVar9 + 1;
-    if (lVar11 == 0) break;
+    bVar3 = *pbVar8;
+    pbVar8 = pbVar8 + 1;
+    if (lVar10 == 0) break;
     if ((uint)bVar2 != (uint)bVar3) {
       uVar7 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
@@ -3671,20 +3703,20 @@ CG_ParseLinkedEntityToken(char *param_1,char *param_2,char *param_3,EntityPositi
         uVar6 = (uint)bVar3;
       }
       if (uVar7 != uVar6) {
-        pcVar10 = "_range>";
+        pcVar9 = "_range>";
         if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar11 = 0x7fffffff;
+        lVar10 = 0x7fffffff;
         goto LAB_141be7a2e;
       }
     }
-    lVar11 = lVar11 + -1;
+    lVar10 = lVar10 + -1;
   } while (uVar7 != 0);
-  sVar5 = SL_FindString(param_3);
-  param_4->optionalTagName = sVar5;
+  sVar5 = SL_FindString(tokenValue);
+  offsetData->optionalTagName = sVar5;
   return 1;
   while( true ) {
     if ((uint)bVar2 != (uint)bVar3) {
@@ -3697,24 +3729,24 @@ CG_ParseLinkedEntityToken(char *param_1,char *param_2,char *param_3,EntityPositi
         uVar6 = (uint)bVar3;
       }
       if (uVar7 != uVar6) {
-        iVar4 = CG_ParseAnglesToken(param_1,param_2,param_3,&param_4->deltaAngles);
+        iVar4 = CG_ParseAnglesToken(matchPrefix,token,tokenValue,&offsetData->deltaAngles);
         if (iVar4 == 0) {
           return 0;
         }
         return 1;
       }
     }
-    lVar11 = lVar11 + -1;
+    lVar10 = lVar10 + -1;
     if (uVar7 == 0) break;
 LAB_141be7a2e:
-    bVar2 = (pcVar1 + -0x144276460)[(longlong)pcVar10];
+    bVar2 = (pcVar1 + -0x144276460)[(longlong)pcVar9];
     uVar7 = (uint)bVar2;
-    bVar3 = *pcVar10;
-    pcVar10 = pcVar10 + 1;
-    if (lVar11 == 0) break;
+    bVar3 = *pcVar9;
+    pcVar9 = pcVar9 + 1;
+    if (lVar10 == 0) break;
   }
-  dVar12 = atof(param_3);
-  param_4->deltaAnglesRange = (float)dVar12;
+  dVar11 = atof(tokenValue);
+  offsetData->deltaAnglesRange = (float)dVar11;
   return 1;
 }
 
@@ -3724,7 +3756,7 @@ LAB_141be7a2e:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_CinematicCameraParseComError(ComErrorCode param_1,char *param_2)
+void __cdecl CG_CinematicCameraParseComError(ComErrorCode uniqueErrorCode,char *msg)
 
 {
   char local_res18 [16];
@@ -3734,7 +3766,7 @@ void __cdecl CG_CinematicCameraParseComError(ComErrorCode param_1,char *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_248;
-  Com_vsprintf(local_218,0x200,param_2,local_res18);
+  Com_vsprintf(local_218,0x200,msg,local_res18);
   local_228 = Com_GetCurrentParseLine();
   Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144276470);
   return;
@@ -3744,7 +3776,8 @@ void __cdecl CG_CinematicCameraParseComError(ComErrorCode param_1,char *param_2)
 // 141BE7040  CG_ParseFixedCameraToken  (cgame/cg_cinematic_camera.cpp:2128)
 
 int __cdecl
-CG_ParseFixedCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraSettings *param_4)
+CG_ParseFixedCameraToken
+          (char *token,char *tokenValue,int fileVersion,CinematicCameraSettings *camSettings)
 
 {
   uchar uVar1;
@@ -3756,27 +3789,27 @@ CG_ParseFixedCameraToken(char *param_1,char *param_2,int param_3,CinematicCamera
   char *pcVar7;
   longlong lVar8;
   
-  if (param_1 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x851,
                        ASSERT_TYPE_ASSERT,"(token)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (tokenValue == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x852,
                        ASSERT_TYPE_ASSERT,"(tokenValue)","%s");
   }
-  if (param_4 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x853,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
-  uVar1 = param_4->cameraAnglesType;
+  uVar1 = camSettings->cameraAnglesType;
   if (uVar1 == '\x01') {
-    iVar4 = CG_ParseAnglesToken("<angles",param_1,param_2,(vec3_t *)param_4);
+    iVar4 = CG_ParseAnglesToken("<angles",token,tokenValue,(vec3_t *)camSettings);
   }
   else if (uVar1 == '\x02') {
-    iVar4 = CG_ParsePositionToken("<aim",param_1,param_2,(vec3_t *)param_4);
+    iVar4 = CG_ParsePositionToken("<aim",token,tokenValue,(vec3_t *)camSettings);
   }
   else {
     if ((uVar1 != '\x03') && (uVar1 != '\x04')) {
@@ -3784,23 +3817,23 @@ CG_ParseFixedCameraToken(char *param_1,char *param_2,int param_3,CinematicCamera
                 (COM_ERR_5364,"CG_ParseFixedCameraToken: unknown camera orientation index %d\n");
       return 0;
     }
-    iVar4 = CG_ParseLinkedEntityToken("<tag",param_1,param_2,(EntityPositionOffset *)param_4);
+    iVar4 = CG_ParseLinkedEntityToken("<tag",token,tokenValue,(EntityPositionOffset *)camSettings);
   }
   if ((iVar4 != 0) ||
      (iVar4 = CG_ParsePositionToken
-                        ("<position",param_1,param_2,
-                         &(param_4->field0_0x0).fixedCamera.worldPosition), iVar4 != 0)) {
+                        ("<position",token,tokenValue,
+                         &(camSettings->field0_0x0).fixedCamera.worldPosition), iVar4 != 0)) {
     return 1;
   }
   pcVar7 = "<fixed_use_supporting_actor>";
-  if (param_1 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar8 = 0x7fffffff;
   do {
-    bVar2 = (param_1 + -0x144276518)[(longlong)pcVar7];
+    bVar2 = (token + -0x144276518)[(longlong)pcVar7];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
@@ -3820,8 +3853,8 @@ CG_ParseFixedCameraToken(char *param_1,char *param_2,int param_3,CinematicCamera
     }
     lVar8 = lVar8 + -1;
   } while (uVar6 != 0);
-  iVar4 = atoi(param_2);
-  (param_4->field0_0x0).fixedCamera.actorIsSupporting = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  (camSettings->field0_0x0).fixedCamera.actorIsSupporting = 0 < iVar4;
   return 1;
 }
 
@@ -3832,7 +3865,8 @@ CG_ParseFixedCameraToken(char *param_1,char *param_2,int param_3,CinematicCamera
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-CG_ParsePanCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraSettings *param_4)
+CG_ParsePanCameraToken
+          (char *token,char *tokenValue,int fileVersion,CinematicCameraSettings *camSettings)
 
 {
   uchar uVar1;
@@ -3849,30 +3883,30 @@ CG_ParsePanCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraSe
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x87c,
                        ASSERT_TYPE_ASSERT,"(token)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (tokenValue == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x87d,
                        ASSERT_TYPE_ASSERT,"(tokenValue)","%s");
   }
-  if (param_4 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x87e,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
-  uVar1 = param_4->cameraAnglesType;
+  uVar1 = camSettings->cameraAnglesType;
   if (uVar1 == '\x01') {
-    iVar4 = CG_ParseAnglesToken("<angles",param_1,param_2,(vec3_t *)param_4);
+    iVar4 = CG_ParseAnglesToken("<angles",token,tokenValue,(vec3_t *)camSettings);
   }
   else {
     if (uVar1 != '\x02') {
       if (uVar1 == '\x03') {
-        if (param_3 < 4) {
-          iVar4 = CG_ParsePositionToken("<position_start",param_1,param_2,&local_58);
+        if (fileVersion < 4) {
+          iVar4 = CG_ParsePositionToken("<position_start",token,tokenValue,&local_58);
           if (iVar4 != 0) {
             Com_GetCurrentParseLine();
             Com_Printf(0,
@@ -3883,32 +3917,33 @@ CG_ParsePanCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraSe
         }
         else {
           iVar4 = CG_ParseLinkedEntityToken
-                            ("<tag_start",param_1,param_2,
-                             &(param_4->field0_0x0).zoomingCamera.field1_0x14.endEntityPosition);
+                            ("<tag_start",token,tokenValue,
+                             &(camSettings->field0_0x0).zoomingCamera.field1_0x14.endEntityPosition)
+          ;
           if (iVar4 != 0) {
             return 1;
           }
         }
         iVar4 = CG_ParseLinkedEntityToken
-                          ("<tag_end",param_1,param_2,
-                           (EntityPositionOffset *)((longlong)&param_4->field0_0x0 + 0x28));
+                          ("<tag_end",token,tokenValue,
+                           (EntityPositionOffset *)((longlong)&camSettings->field0_0x0 + 0x28));
         if (iVar4 != 0) {
           return 1;
         }
         iVar4 = CG_ParseLinkedEntityToken
-                          ("<tag_focus",param_1,param_2,(EntityPositionOffset *)param_4);
+                          ("<tag_focus",token,tokenValue,(EntityPositionOffset *)camSettings);
         if (iVar4 != 0) {
           return 1;
         }
         pcVar7 = "<pan_to_supporting_actor>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
         lVar8 = 0x7fffffff;
         do {
-          bVar2 = (param_1 + -0x144276600)[(longlong)pcVar7];
+          bVar2 = (token + -0x144276600)[(longlong)pcVar7];
           uVar6 = (uint)bVar2;
           bVar3 = *pcVar7;
           pcVar7 = pcVar7 + 1;
@@ -3924,7 +3959,7 @@ CG_ParsePanCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraSe
             }
             if (uVar6 != uVar5) {
               pcVar7 = "<pan_focus_supporting_actor>";
-              if (param_1 == (char *)0x0) {
+              if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                    ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -3935,8 +3970,8 @@ CG_ParsePanCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraSe
           }
           lVar8 = lVar8 + -1;
         } while (uVar6 != 0);
-        iVar4 = atoi(param_2);
-        *(bool *)((longlong)&param_4->field0_0x0 + 0x3c) = 0 < iVar4;
+        iVar4 = atoi(tokenValue);
+        *(bool *)((longlong)&camSettings->field0_0x0 + 0x3c) = 0 < iVar4;
         return 1;
       }
       if (uVar1 != '\x04') {
@@ -3944,19 +3979,20 @@ CG_ParsePanCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraSe
                   (COM_ERR_5365,"CG_ParsePanCameraToken: unknown camera orientation index %d\n");
         return 0;
       }
-      iVar4 = CG_ParseLinkedEntityToken("<tag",param_1,param_2,(EntityPositionOffset *)param_4);
+      iVar4 = CG_ParseLinkedEntityToken("<tag",token,tokenValue,(EntityPositionOffset *)camSettings)
+      ;
       if (iVar4 != 0) {
         return 1;
       }
       pcVar7 = "<pan_focus_range>";
-      if (param_1 == (char *)0x0) {
+      if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
       lVar8 = 0x7fffffff;
       do {
-        bVar2 = (param_1 + -0x144276648)[(longlong)pcVar7];
+        bVar2 = (token + -0x144276648)[(longlong)pcVar7];
         uVar6 = (uint)bVar2;
         bVar3 = *pcVar7;
         pcVar7 = pcVar7 + 1;
@@ -3972,7 +4008,7 @@ CG_ParsePanCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraSe
           }
           if (uVar6 != uVar5) {
             pcVar7 = "<pan_distance>";
-            if (param_1 == (char *)0x0) {
+            if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                  ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -3983,24 +4019,24 @@ CG_ParsePanCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraSe
         }
         lVar8 = lVar8 + -1;
       } while (uVar6 != 0);
-      dVar9 = atof(param_2);
-      *(float *)((longlong)&param_4->field0_0x0 + 0x14) = (float)dVar9;
+      dVar9 = atof(tokenValue);
+      *(float *)((longlong)&camSettings->field0_0x0 + 0x14) = (float)dVar9;
       return 1;
     }
-    iVar4 = CG_ParsePositionToken("<aim",param_1,param_2,(vec3_t *)param_4);
+    iVar4 = CG_ParsePositionToken("<aim",token,tokenValue,(vec3_t *)camSettings);
   }
   if (iVar4 != 0) {
     return 1;
   }
   iVar4 = CG_ParsePositionToken
-                    ("<position_start",param_1,param_2,
-                     &(param_4->field0_0x0).fixedCamera.worldPosition);
+                    ("<position_start",token,tokenValue,
+                     &(camSettings->field0_0x0).fixedCamera.worldPosition);
   if (iVar4 != 0) {
     return 1;
   }
   iVar4 = CG_ParsePositionToken
-                    ("<position_end",param_1,param_2,
-                     (vec3_t *)((longlong)&param_4->field0_0x0 + 0x20));
+                    ("<position_end",token,tokenValue,
+                     (vec3_t *)((longlong)&camSettings->field0_0x0 + 0x20));
   if (iVar4 != 0) {
     return 1;
   }
@@ -4022,14 +4058,14 @@ CG_ParsePanCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraSe
     lVar8 = lVar8 + -1;
     if (uVar6 == 0) break;
 LAB_141be81ee:
-    bVar2 = (param_1 + -0x144276620)[(longlong)pcVar7];
+    bVar2 = (token + -0x144276620)[(longlong)pcVar7];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar8 == 0) break;
   }
-  iVar4 = atoi(param_2);
-  *(bool *)((longlong)&param_4->field0_0x0 + 0x3d) = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  *(bool *)((longlong)&camSettings->field0_0x0 + 0x3d) = 0 < iVar4;
   return 1;
   while( true ) {
     if ((uint)bVar2 != (uint)bVar3) {
@@ -4043,7 +4079,7 @@ LAB_141be81ee:
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<pan_mounted_to_actor>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4055,14 +4091,14 @@ LAB_141be81ee:
     lVar8 = lVar8 + -1;
     if (uVar6 == 0) break;
 LAB_141be7d95:
-    bVar2 = pcVar7[(longlong)(param_1 + -0x144276660)];
+    bVar2 = pcVar7[(longlong)(token + -0x144276660)];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar8 == 0) break;
   }
-  dVar9 = atof(param_2);
-  *(float *)((longlong)&param_4->field0_0x0 + 0x18) = (float)dVar9;
+  dVar9 = atof(tokenValue);
+  *(float *)((longlong)&camSettings->field0_0x0 + 0x18) = (float)dVar9;
   return 1;
   while( true ) {
     if ((uint)bVar2 != (uint)bVar3) {
@@ -4075,15 +4111,15 @@ LAB_141be7d95:
         uVar5 = (uint)bVar3;
       }
       if (uVar6 != uVar5) {
-        iVar4 = CG_ParseAnglesToken("<pan_mounted_angles",param_1,param_2,
+        iVar4 = CG_ParseAnglesToken("<pan_mounted_angles",token,tokenValue,
                                     (vec3_t *)
-                                    ((longlong)&(param_4->field0_0x0).fixedCamera.worldPosition + 8)
-                                   );
+                                    ((longlong)&(camSettings->field0_0x0).fixedCamera.worldPosition
+                                    + 8));
         if (iVar4 != 0) {
           return 1;
         }
         pcVar7 = "<pan_to_supporting_actor>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4095,14 +4131,14 @@ LAB_141be7d95:
     lVar8 = lVar8 + -1;
     if (uVar6 == 0) break;
 LAB_141be7e2f:
-    bVar2 = pcVar7[(longlong)(param_1 + -0x144276678)];
+    bVar2 = pcVar7[(longlong)(token + -0x144276678)];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar8 == 0) break;
   }
-  iVar4 = atoi(param_2);
-  *(bool *)((longlong)&param_4->field0_0x0 + 0x28) = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  *(bool *)((longlong)&camSettings->field0_0x0 + 0x28) = 0 < iVar4;
   return 1;
   while( true ) {
     if ((uint)bVar2 != (uint)bVar3) {
@@ -4116,7 +4152,7 @@ LAB_141be7e2f:
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<pan_focus_supporting_actor>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4128,14 +4164,14 @@ LAB_141be7e2f:
     lVar8 = lVar8 + -1;
     if (uVar6 == 0) break;
 LAB_141be7ee6:
-    bVar2 = pcVar7[(longlong)(param_1 + -0x144276600)];
+    bVar2 = pcVar7[(longlong)(token + -0x144276600)];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar8 == 0) break;
   }
-  iVar4 = atoi(param_2);
-  *(bool *)((longlong)&param_4->field0_0x0 + 0x29) = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  *(bool *)((longlong)&camSettings->field0_0x0 + 0x29) = 0 < iVar4;
   return 1;
   while( true ) {
     if ((uint)bVar2 != (uint)bVar3) {
@@ -4149,7 +4185,7 @@ LAB_141be7ee6:
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<pan_right_to_left>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4161,14 +4197,14 @@ LAB_141be7ee6:
     lVar8 = lVar8 + -1;
     if (uVar6 == 0) break;
 LAB_141be7f7f:
-    bVar2 = pcVar7[(longlong)(param_1 + -0x144276620)];
+    bVar2 = pcVar7[(longlong)(token + -0x144276620)];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar8 == 0) break;
   }
-  iVar4 = atoi(param_2);
-  *(bool *)((longlong)&param_4->field0_0x0 + 0x2a) = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  *(bool *)((longlong)&camSettings->field0_0x0 + 0x2a) = 0 < iVar4;
   return 1;
   while( true ) {
     if ((uint)bVar2 != (uint)bVar3) {
@@ -4187,14 +4223,14 @@ LAB_141be7f7f:
     lVar8 = lVar8 + -1;
     if (uVar6 == 0) break;
 LAB_141be8012:
-    bVar2 = pcVar7[(longlong)(param_1 + -0x1442766b0)];
+    bVar2 = pcVar7[(longlong)(token + -0x1442766b0)];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar8 == 0) break;
   }
-  iVar4 = atoi(param_2);
-  *(bool *)((longlong)&param_4->field0_0x0 + 0x2b) = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  *(bool *)((longlong)&camSettings->field0_0x0 + 0x2b) = 0 < iVar4;
   return 1;
 }
 
@@ -4202,7 +4238,8 @@ LAB_141be8012:
 // 141BE8870  CG_ParseRotateCameraToken  (cgame/cg_cinematic_camera.cpp:2283)
 
 int __cdecl
-CG_ParseRotateCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraSettings *param_4)
+CG_ParseRotateCameraToken
+          (char *token,char *tokenValue,int fileVersion,CinematicCameraSettings *camSettings)
 
 {
   uchar uVar1;
@@ -4215,22 +4252,22 @@ CG_ParseRotateCameraToken(char *param_1,char *param_2,int param_3,CinematicCamer
   longlong lVar8;
   double dVar9;
   
-  if (param_1 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x8ec,
                        ASSERT_TYPE_ASSERT,"(token)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (tokenValue == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x8ed,
                        ASSERT_TYPE_ASSERT,"(tokenValue)","%s");
   }
-  if (param_4 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x8ee,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
-  uVar1 = param_4->cameraAnglesType;
+  uVar1 = camSettings->cameraAnglesType;
   if (uVar1 == '\x01') {
     Com_Printf(0,
                "Cinematic Camera: Combination not suppported: <movement> rotate <orientation> fixed\n"
@@ -4249,19 +4286,19 @@ CG_ParseRotateCameraToken(char *param_1,char *param_2,int param_3,CinematicCamer
                 (COM_ERR_5366,"CG_ParseRotateCameraToken: unknown camera orientation index %d\n");
       return 0;
     }
-    iVar4 = CG_ParseLinkedEntityToken("<tag",param_1,param_2,(EntityPositionOffset *)param_4);
+    iVar4 = CG_ParseLinkedEntityToken("<tag",token,tokenValue,(EntityPositionOffset *)camSettings);
     if (iVar4 != 0) {
       return 1;
     }
     pcVar7 = "<rotate_angles_world>";
-    if (param_1 == (char *)0x0) {
+    if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
     lVar8 = 0x7fffffff;
     do {
-      bVar2 = (param_1 + -0x144276800)[(longlong)pcVar7];
+      bVar2 = (token + -0x144276800)[(longlong)pcVar7];
       uVar6 = (uint)bVar2;
       bVar3 = *pcVar7;
       pcVar7 = pcVar7 + 1;
@@ -4279,34 +4316,34 @@ CG_ParseRotateCameraToken(char *param_1,char *param_2,int param_3,CinematicCamer
       }
       lVar8 = lVar8 + -1;
     } while (uVar6 != 0);
-    iVar4 = atoi(param_2);
-    (param_4->field0_0x0).rotatingCamera.worldDeltaAngles = 0 < iVar4;
+    iVar4 = atoi(tokenValue);
+    (camSettings->field0_0x0).rotatingCamera.worldDeltaAngles = 0 < iVar4;
     return 1;
   }
-  iVar4 = CG_ParsePositionToken("<position",param_1,param_2,(vec3_t *)param_4);
+  iVar4 = CG_ParsePositionToken("<position",token,tokenValue,(vec3_t *)camSettings);
   if (iVar4 != 0) {
     return 1;
   }
 LAB_141be8a8e:
-  iVar4 = CG_ParseAnglesToken("<angles",param_1,param_2,
-                              &(param_4->field0_0x0).fixedCamera.worldPosition);
+  iVar4 = CG_ParseAnglesToken("<angles",token,tokenValue,
+                              &(camSettings->field0_0x0).fixedCamera.worldPosition);
   if (iVar4 != 0) {
     return 1;
   }
-  iVar4 = CG_ParseAnglesToken("<rotate_degrees",param_1,param_2,
-                              &(param_4->field0_0x0).rotatingCamera.amountToRotate);
+  iVar4 = CG_ParseAnglesToken("<rotate_degrees",token,tokenValue,
+                              &(camSettings->field0_0x0).rotatingCamera.amountToRotate);
   if (iVar4 != 0) {
     return 1;
   }
   pcVar7 = "<angles_range_start>";
-  if (param_1 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar8 = 0x7fffffff;
   do {
-    bVar2 = (param_1 + -0x144276888)[(longlong)pcVar7];
+    bVar2 = (token + -0x144276888)[(longlong)pcVar7];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
@@ -4322,7 +4359,7 @@ LAB_141be8a8e:
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<angles_range_end>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4333,8 +4370,8 @@ LAB_141be8a8e:
     }
     lVar8 = lVar8 + -1;
   } while (uVar6 != 0);
-  dVar9 = atof(param_2);
-  (param_4->field0_0x0).rotatingCamera.distanceToFocalPointStart = (float)dVar9;
+  dVar9 = atof(tokenValue);
+  (camSettings->field0_0x0).rotatingCamera.distanceToFocalPointStart = (float)dVar9;
   return 1;
   while( true ) {
     if ((uint)bVar2 != (uint)bVar3) {
@@ -4348,7 +4385,7 @@ LAB_141be8a8e:
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<rotate_focus_supporting_actor>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4360,14 +4397,14 @@ LAB_141be8a8e:
     lVar8 = lVar8 + -1;
     if (uVar6 == 0) break;
 LAB_141be8b9c:
-    bVar2 = (param_1 + -0x1442768a8)[(longlong)pcVar7];
+    bVar2 = (token + -0x1442768a8)[(longlong)pcVar7];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar8 == 0) break;
   }
-  dVar9 = atof(param_2);
-  (param_4->field0_0x0).rotatingCamera.distanceToFocalPointEnd = (float)dVar9;
+  dVar9 = atof(tokenValue);
+  (camSettings->field0_0x0).rotatingCamera.distanceToFocalPointEnd = (float)dVar9;
   return 1;
   while( true ) {
     if ((uint)bVar2 != (uint)bVar3) {
@@ -4381,7 +4418,7 @@ LAB_141be8b9c:
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<rotate_yaw_both_actors>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4393,14 +4430,14 @@ LAB_141be8b9c:
     lVar8 = lVar8 + -1;
     if (uVar6 == 0) break;
 LAB_141be8c36:
-    bVar2 = (param_1 + -0x1442768c0)[(longlong)pcVar7];
+    bVar2 = (token + -0x1442768c0)[(longlong)pcVar7];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar8 == 0) break;
   }
-  iVar4 = atoi(param_2);
-  (param_4->field0_0x0).rotatingCamera.focusOnSupportingActor = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  (camSettings->field0_0x0).rotatingCamera.focusOnSupportingActor = 0 < iVar4;
   return 1;
   while( true ) {
     if ((uint)bVar2 != (uint)bVar3) {
@@ -4419,14 +4456,14 @@ LAB_141be8c36:
     lVar8 = lVar8 + -1;
     if (uVar6 == 0) break;
 LAB_141be8cc9:
-    bVar2 = (param_1 + -0x1442768e8)[(longlong)pcVar7];
+    bVar2 = (token + -0x1442768e8)[(longlong)pcVar7];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar8 == 0) break;
   }
-  iVar4 = atoi(param_2);
-  (param_4->field0_0x0).rotatingCamera.rotateYawBothActors = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  (camSettings->field0_0x0).rotatingCamera.rotateYawBothActors = 0 < iVar4;
   return 1;
 }
 
@@ -4434,7 +4471,8 @@ LAB_141be8cc9:
 // 141BE9990  CG_ParseZoomCameraToken  (cgame/cg_cinematic_camera.cpp:2350)
 
 int __cdecl
-CG_ParseZoomCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraSettings *param_4)
+CG_ParseZoomCameraToken
+          (char *token,char *tokenValue,int fileVersion,CinematicCameraSettings *camSettings)
 
 {
   uchar uVar1;
@@ -4447,39 +4485,40 @@ CG_ParseZoomCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraS
   longlong lVar8;
   double dVar9;
   
-  if (param_1 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x92f,
                        ASSERT_TYPE_ASSERT,"(token)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (tokenValue == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x930,
                        ASSERT_TYPE_ASSERT,"(tokenValue)","%s");
   }
-  if (param_4 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x931,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
-  uVar1 = param_4->cameraAnglesType;
+  uVar1 = camSettings->cameraAnglesType;
   if (uVar1 == '\x01') {
-    iVar4 = CG_ParsePositionToken("<position_start",param_1,param_2,(vec3_t *)param_4);
+    iVar4 = CG_ParsePositionToken("<position_start",token,tokenValue,(vec3_t *)camSettings);
     if (iVar4 != 0) {
       return 1;
     }
     iVar4 = CG_ParsePositionToken
-                      ("<position_end",param_1,param_2,
-                       &(param_4->field0_0x0).fixedCamera.worldPosition);
+                      ("<position_end",token,tokenValue,
+                       &(camSettings->field0_0x0).fixedCamera.worldPosition);
   }
   else if (uVar1 == '\x02') {
-    iVar4 = CG_ParseLinkedEntityToken("<tag_start",param_1,param_2,(EntityPositionOffset *)param_4);
+    iVar4 = CG_ParseLinkedEntityToken
+                      ("<tag_start",token,tokenValue,(EntityPositionOffset *)camSettings);
     if (iVar4 != 0) {
       return 1;
     }
     iVar4 = CG_ParsePositionToken
-                      ("<position_end",param_1,param_2,
-                       &(param_4->field0_0x0).fixedCamera.worldPosition);
+                      ("<position_end",token,tokenValue,
+                       &(camSettings->field0_0x0).fixedCamera.worldPosition);
   }
   else {
     if ((uVar1 != '\x03') && (uVar1 != '\x04')) {
@@ -4487,26 +4526,27 @@ CG_ParseZoomCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraS
                 (COM_ERR_5367,"CG_ParseZoomCameraToken: unknown camera orientation index %d\n");
       return 0;
     }
-    iVar4 = CG_ParseLinkedEntityToken("<tag_start",param_1,param_2,(EntityPositionOffset *)param_4);
+    iVar4 = CG_ParseLinkedEntityToken
+                      ("<tag_start",token,tokenValue,(EntityPositionOffset *)camSettings);
     if (iVar4 != 0) {
       return 1;
     }
     iVar4 = CG_ParseLinkedEntityToken
-                      ("<tag_end",param_1,param_2,
-                       &(param_4->field0_0x0).zoomingCamera.field1_0x14.endEntityPosition);
+                      ("<tag_end",token,tokenValue,
+                       &(camSettings->field0_0x0).zoomingCamera.field1_0x14.endEntityPosition);
   }
   if (iVar4 != 0) {
     return 1;
   }
   pcVar7 = "<zoom_end_radius>";
-  if (param_1 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar8 = 0x7fffffff;
   do {
-    bVar2 = (param_1 + -0x144276958)[(longlong)pcVar7];
+    bVar2 = (token + -0x144276958)[(longlong)pcVar7];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
@@ -4522,7 +4562,7 @@ CG_ParseZoomCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraS
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<zoom_end_radius_angles>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4533,8 +4573,8 @@ CG_ParseZoomCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraS
     }
     lVar8 = lVar8 + -1;
   } while (uVar6 != 0);
-  dVar9 = atof(param_2);
-  (param_4->field0_0x0).zoomingCamera.endRadius = (float)dVar9;
+  dVar9 = atof(tokenValue);
+  (camSettings->field0_0x0).zoomingCamera.endRadius = (float)dVar9;
   return 1;
   while( true ) {
     if ((uint)bVar2 != (uint)bVar3) {
@@ -4548,7 +4588,7 @@ CG_ParseZoomCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraS
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<zoom_reverse_actor_roles>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4560,14 +4600,14 @@ CG_ParseZoomCameraToken(char *param_1,char *param_2,int param_3,CinematicCameraS
     lVar8 = lVar8 + -1;
     if (uVar6 == 0) break;
 LAB_141be9c47:
-    bVar2 = (param_1 + -0x144276970)[(longlong)pcVar7];
+    bVar2 = (token + -0x144276970)[(longlong)pcVar7];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar8 == 0) break;
   }
-  dVar9 = atof(param_2);
-  (param_4->field0_0x0).zoomingCamera.endRadiusCharacterAngles = (float)dVar9;
+  dVar9 = atof(tokenValue);
+  (camSettings->field0_0x0).zoomingCamera.endRadiusCharacterAngles = (float)dVar9;
   return 1;
   while( true ) {
     if ((uint)bVar2 != (uint)bVar3) {
@@ -4586,14 +4626,14 @@ LAB_141be9c47:
     lVar8 = lVar8 + -1;
     if (uVar6 == 0) break;
 LAB_141be9cda:
-    bVar2 = (param_1 + -0x144276990)[(longlong)pcVar7];
+    bVar2 = (token + -0x144276990)[(longlong)pcVar7];
     uVar6 = (uint)bVar2;
     bVar3 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar8 == 0) break;
   }
-  iVar4 = atoi(param_2);
-  (param_4->field0_0x0).zoomingCamera.reverseActorRoles = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  (camSettings->field0_0x0).zoomingCamera.reverseActorRoles = 0 < iVar4;
   return 1;
 }
 
@@ -4605,7 +4645,8 @@ LAB_141be9cda:
 
 int __cdecl
 CG_ParseCinematicCameraCutToken
-          (char *param_1,char *param_2,char *param_3,int param_4,CinematicCameraSettings *param_5)
+          (char *token,char *tokenValue,char *sceneName,int fileVersion,
+          CinematicCameraSettings *camSettings)
 
 {
   byte bVar1;
@@ -4624,35 +4665,35 @@ CG_ParseCinematicCameraCutToken
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x974,
                        ASSERT_TYPE_ASSERT,"(token)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (tokenValue == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x975,
                        ASSERT_TYPE_ASSERT,"(tokenValue)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (sceneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x976,
                        ASSERT_TYPE_ASSERT,"(sceneName)","%s");
   }
-  if (param_5 == (CinematicCameraSettings *)0x0) {
+  if (camSettings == (CinematicCameraSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x977,
                        ASSERT_TYPE_ASSERT,"(camSettings)","%s");
   }
   pcVar7 = "<movement>";
-  if (param_1 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar9 = 0x7fffffff;
   do {
-    bVar1 = (param_1 + -0x1442769d0)[(longlong)pcVar7];
+    bVar1 = (token + -0x1442769d0)[(longlong)pcVar7];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar7;
     pcVar7 = pcVar7 + 1;
@@ -4668,7 +4709,7 @@ CG_ParseCinematicCameraCutToken
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<orientation>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4679,7 +4720,7 @@ CG_ParseCinematicCameraCutToken
     }
     lVar9 = lVar9 + -1;
   } while (uVar6 != 0);
-  if (param_5->cameraMovementType != '\0') {
+  if (camSettings->cameraMovementType != '\0') {
     return 0;
   }
   local_78[0] = "none";
@@ -4687,7 +4728,7 @@ CG_ParseCinematicCameraCutToken
   local_78[2] = "pan";
   local_78[3] = "rotate";
   local_78[4] = "zoom";
-  if (param_2 == (char *)0x0) {
+  if (tokenValue == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x7ae,
                        ASSERT_TYPE_ASSERT,"(stringMatch)","%s");
@@ -4695,10 +4736,10 @@ CG_ParseCinematicCameraCutToken
   uVar6 = 0;
   lVar9 = 0;
   do {
-    iVar4 = I_strnicmp(local_78[lVar9],param_2,0x7fffffff);
+    iVar4 = I_strnicmp(local_78[lVar9],tokenValue,0x7fffffff);
     if (iVar4 == 0) {
       if (uVar6 < 5) {
-        param_5->cameraMovementType = (uchar)uVar6;
+        camSettings->cameraMovementType = (uchar)uVar6;
         return 1;
       }
       break;
@@ -4721,16 +4762,16 @@ LAB_141be678c:
         uVar5 = (uint)bVar2;
       }
       if (uVar6 != uVar5) {
-        if (param_5->cameraMovementType == '\0') {
+        if (camSettings->cameraMovementType == '\0') {
           pcVar7 = "Cinematic Camera: <movement> must be set before setting token %s.\n";
           goto LAB_141be678c;
         }
-        if (param_5->cameraAnglesType == '\0') {
+        if (camSettings->cameraAnglesType == '\0') {
           pcVar7 = "Cinematic Camera: <orientation> must be set before setting token %s.\n";
           goto LAB_141be678c;
         }
         pbVar8 = &s_<time>;
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4742,13 +4783,13 @@ LAB_141be678c:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_141be67fa:
-    bVar1 = (param_1 + -0x144276a20)[(longlong)pcVar7];
+    bVar1 = (token + -0x144276a20)[(longlong)pcVar7];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar9 == 0) break;
   }
-  if (param_5->cameraAnglesType != '\0') {
+  if (camSettings->cameraAnglesType != '\0') {
     return 0;
   }
   local_78[0] = "none";
@@ -4756,7 +4797,7 @@ LAB_141be67fa:
   local_78[2] = "position";
   local_78[3] = "target";
   local_78[4] = "attached";
-  if (param_2 == (char *)0x0) {
+  if (tokenValue == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x7ae,
                        ASSERT_TYPE_ASSERT,"(stringMatch)","%s");
@@ -4764,10 +4805,10 @@ LAB_141be67fa:
   uVar6 = 0;
   lVar9 = 0;
   do {
-    iVar4 = I_strnicmp(local_78[lVar9],param_2,0x7fffffff);
+    iVar4 = I_strnicmp(local_78[lVar9],tokenValue,0x7fffffff);
     if (iVar4 == 0) {
       if (uVar6 < 5) {
-        param_5->cameraAnglesType = (uchar)uVar6;
+        camSettings->cameraAnglesType = (uchar)uVar6;
         return 1;
       }
       break;
@@ -4789,7 +4830,7 @@ LAB_141be67fa:
       }
       if (uVar6 != uVar5) {
         pbVar8 = &s_<lerp>;
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4801,14 +4842,14 @@ LAB_141be67fa:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_141be6963:
-    bVar1 = (param_1 + -0x144276b14)[(longlong)pbVar8];
+    bVar1 = (token + -0x144276b14)[(longlong)pbVar8];
     uVar6 = (uint)bVar1;
     bVar2 = *pbVar8;
     pbVar8 = pbVar8 + 1;
     if (lVar9 == 0) break;
   }
-  dVar11 = atof(param_2);
-  param_5->time = (float)dVar11;
+  dVar11 = atof(tokenValue);
+  camSettings->time = (float)dVar11;
   return 1;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -4822,7 +4863,7 @@ LAB_141be6963:
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<collision>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4834,21 +4875,21 @@ LAB_141be6963:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_141be6a09:
-    bVar1 = (param_1 + -0x144276b1c)[(longlong)pbVar8];
+    bVar1 = (token + -0x144276b1c)[(longlong)pbVar8];
     uVar6 = (uint)bVar1;
     bVar2 = *pbVar8;
     pbVar8 = pbVar8 + 1;
     if (lVar9 == 0) break;
   }
-  dVar11 = atof(param_2);
+  dVar11 = atof(tokenValue);
   fVar10 = (float)dVar11;
-  param_5->lerp = fVar10;
+  camSettings->lerp = fVar10;
   if ((fVar10 < 0.0) || (1.0 < fVar10)) {
     Com_Printf(0,"Cinematic Camera: <lerp> %s, must be between 0 and 1\n");
-    fVar10 = param_5->lerp;
+    fVar10 = camSettings->lerp;
   }
   fVar10 = I_fclamp(fVar10,0.0,1.0);
-  param_5->lerp = fVar10;
+  camSettings->lerp = fVar10;
   return 1;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -4862,7 +4903,7 @@ LAB_141be6a09:
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<start_pos_from_current>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4874,14 +4915,14 @@ LAB_141be6a09:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_141be6afd:
-    bVar1 = (param_1 + -0x144276b68)[(longlong)pcVar7];
+    bVar1 = (token + -0x144276b68)[(longlong)pcVar7];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar9 == 0) break;
   }
-  iVar4 = atoi(param_2);
-  param_5->collision = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  camSettings->collision = 0 < iVar4;
   return 1;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -4895,7 +4936,7 @@ LAB_141be6afd:
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<hide_lead_actor>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4907,14 +4948,14 @@ LAB_141be6afd:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_141be6ba2:
-    bVar1 = (param_1 + -0x144276b78)[(longlong)pcVar7];
+    bVar1 = (token + -0x144276b78)[(longlong)pcVar7];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar9 == 0) break;
   }
-  iVar4 = atoi(param_2);
-  param_5->useCurrentAsStartPosition = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  camSettings->useCurrentAsStartPosition = 0 < iVar4;
   return 1;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -4928,7 +4969,7 @@ LAB_141be6ba2:
       }
       if (uVar6 != uVar5) {
         pcVar7 = "<hide_support_actor>";
-        if (param_1 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4940,14 +4981,14 @@ LAB_141be6ba2:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_141be6c47:
-    bVar1 = (param_1 + -0x144276b98)[(longlong)pcVar7];
+    bVar1 = (token + -0x144276b98)[(longlong)pcVar7];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar9 == 0) break;
   }
-  iVar4 = atoi(param_2);
-  param_5->hideLeadActor = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  camSettings->hideLeadActor = 0 < iVar4;
   return 1;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -4960,15 +5001,15 @@ LAB_141be6c47:
         uVar5 = (uint)bVar2;
       }
       if (uVar6 != uVar5) {
-        uVar3 = param_5->cameraMovementType;
+        uVar3 = camSettings->cameraMovementType;
         if (uVar3 == '\x01') {
-          iVar4 = CG_ParseFixedCameraToken(param_1,param_2,param_4,param_5);
+          iVar4 = CG_ParseFixedCameraToken(token,tokenValue,fileVersion,camSettings);
         }
         else if (uVar3 == '\x02') {
-          iVar4 = CG_ParsePanCameraToken(param_1,param_2,param_4,param_5);
+          iVar4 = CG_ParsePanCameraToken(token,tokenValue,fileVersion,camSettings);
         }
         else if (uVar3 == '\x03') {
-          iVar4 = CG_ParseRotateCameraToken(param_1,param_2,param_4,param_5);
+          iVar4 = CG_ParseRotateCameraToken(token,tokenValue,fileVersion,camSettings);
         }
         else {
           if (uVar3 != '\x04') {
@@ -4977,7 +5018,7 @@ LAB_141be6c47:
                        "CG_ParseCinematicCameraCutToken: unknown camera movement index %d\n");
             return 0;
           }
-          iVar4 = CG_ParseZoomCameraToken(param_1,param_2,param_4,param_5);
+          iVar4 = CG_ParseZoomCameraToken(token,tokenValue,fileVersion,camSettings);
         }
         if (iVar4 == 0) {
           return 0;
@@ -4988,14 +5029,14 @@ LAB_141be6c47:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_141be6ce9:
-    bVar1 = (param_1 + -0x144276bb0)[(longlong)pcVar7];
+    bVar1 = (token + -0x144276bb0)[(longlong)pcVar7];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar9 == 0) break;
   }
-  iVar4 = atoi(param_2);
-  param_5->hideSupportActor = 0 < iVar4;
+  iVar4 = atoi(tokenValue);
+  camSettings->hideSupportActor = 0 < iVar4;
   return 1;
 }
 
@@ -5003,185 +5044,186 @@ LAB_141be6ce9:
 // 141BE9470  CG_ParseVisionSetSettings  (cgame/cg_cinematic_camera.cpp:2572)
 
 void __cdecl
-CG_ParseVisionSetSettings(CinematicCameraScene *param_1,char *param_2,char **param_3,int *param_4)
+CG_ParseVisionSetSettings
+          (CinematicCameraScene *scene,char *token,char **text_pp,int *currentVisionIndex)
 
 {
-  CinematicCameraVisionSetSettings *pCVar1;
+  CinematicCameraVisionSetSettings *dest;
+  byte bVar1;
   byte bVar2;
-  byte bVar3;
-  int iVar4;
-  uint uVar5;
-  int iVar6;
-  uint uVar7;
-  byte *pbVar8;
-  char *pcVar9;
-  longlong lVar10;
-  double dVar11;
+  int iVar3;
+  uint uVar4;
+  int iVar5;
+  uint uVar6;
+  byte *pbVar7;
+  char *pcVar8;
+  longlong lVar9;
+  double dVar10;
   
-  if (param_1 == (CinematicCameraScene *)0x0) {
+  if (scene == (CinematicCameraScene *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xa0f,
                        ASSERT_TYPE_ASSERT,"(scene)","%s");
   }
-  if (param_3 == (char **)0x0) {
+  if (text_pp == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xa10,
                        ASSERT_TYPE_ASSERT,"(text_pp)","%s");
   }
-  if (*param_3 == (char *)0x0) {
+  if (*text_pp == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xa11,
                        ASSERT_TYPE_ASSERT,"(*text_pp)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (currentVisionIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xa12,
                        ASSERT_TYPE_ASSERT,"(currentVisionIndex)","%s");
   }
-  pbVar8 = &s_>;
-  if (param_2 == (char *)0x0) {
+  pbVar7 = &s_>;
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar10 = 0x7fffffff;
+  lVar9 = 0x7fffffff;
   while( true ) {
-    bVar2 = (param_2 + -0x1440c2fbc)[(longlong)pbVar8];
-    uVar7 = (uint)bVar2;
-    bVar3 = *pbVar8;
-    pbVar8 = pbVar8 + 1;
-    if (lVar10 == 0) break;
-    if ((uint)bVar2 != (uint)bVar3) {
-      uVar7 = bVar2 + 0x20;
+    bVar1 = (token + -0x1440c2fbc)[(longlong)pbVar7];
+    uVar6 = (uint)bVar1;
+    bVar2 = *pbVar7;
+    pbVar7 = pbVar7 + 1;
+    if (lVar9 == 0) break;
+    if ((uint)bVar1 != (uint)bVar2) {
+      uVar6 = bVar1 + 0x20;
+      if (0x19 < bVar1 - 0x41) {
+        uVar6 = (uint)bVar1;
+      }
+      uVar4 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar7 = (uint)bVar2;
+        uVar4 = (uint)bVar2;
       }
-      uVar5 = bVar3 + 0x20;
-      if (0x19 < bVar3 - 0x41) {
-        uVar5 = (uint)bVar3;
-      }
-      if (uVar7 != uVar5) {
-        iVar4 = 1;
-        if (uVar7 < uVar5) {
-          iVar4 = -1;
+      if (uVar6 != uVar4) {
+        iVar3 = 1;
+        if (uVar6 < uVar4) {
+          iVar3 = -1;
         }
         goto LAB_141be9607;
       }
     }
-    lVar10 = lVar10 + -1;
-    if (uVar7 == 0) break;
+    lVar9 = lVar9 + -1;
+    if (uVar6 == 0) break;
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_141be9607:
-  iVar6 = *param_4;
-  if (iVar4 == 0) {
-    *param_4 = iVar6 + 1;
+  iVar5 = *currentVisionIndex;
+  if (iVar3 == 0) {
+    *currentVisionIndex = iVar5 + 1;
     return;
   }
-  if (3 < iVar6) {
+  if (3 < iVar5) {
     CG_CinematicCameraParseComError(COM_ERR_5370,"Scene %s: Exceeded max <vision> settings (%d)\n");
-    iVar6 = *param_4;
+    iVar5 = *currentVisionIndex;
   }
-  pcVar9 = "_start_time>";
-  pCVar1 = param_1->visionSetSettings + iVar6;
-  if (param_2 == (char *)0x0) {
+  pcVar8 = "_start_time>";
+  dest = scene->visionSetSettings + iVar5;
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar10 = 0x7fffffff;
+  lVar9 = 0x7fffffff;
   do {
-    bVar2 = (param_2 + -0x144276cd0)[(longlong)pcVar9];
-    uVar7 = (uint)bVar2;
-    bVar3 = *pcVar9;
-    pcVar9 = pcVar9 + 1;
-    if (lVar10 == 0) break;
-    if ((uint)bVar2 != (uint)bVar3) {
-      uVar7 = bVar2 + 0x20;
+    bVar1 = (token + -0x144276cd0)[(longlong)pcVar8];
+    uVar6 = (uint)bVar1;
+    bVar2 = *pcVar8;
+    pcVar8 = pcVar8 + 1;
+    if (lVar9 == 0) break;
+    if ((uint)bVar1 != (uint)bVar2) {
+      uVar6 = bVar1 + 0x20;
+      if (0x19 < bVar1 - 0x41) {
+        uVar6 = (uint)bVar1;
+      }
+      uVar4 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar7 = (uint)bVar2;
+        uVar4 = (uint)bVar2;
       }
-      uVar5 = bVar3 + 0x20;
-      if (0x19 < bVar3 - 0x41) {
-        uVar5 = (uint)bVar3;
-      }
-      if (uVar7 != uVar5) {
-        pbVar8 = &s__name>;
-        if (param_2 == (char *)0x0) {
+      if (uVar6 != uVar4) {
+        pbVar7 = &s__name>;
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar10 = 0x7fffffff;
+        lVar9 = 0x7fffffff;
         goto LAB_141be9763;
       }
     }
-    lVar10 = lVar10 + -1;
-  } while (uVar7 != 0);
-  pcVar9 = Com_Parse(param_3);
-  dVar11 = atof(pcVar9);
-  pCVar1->startTime = (float)dVar11;
+    lVar9 = lVar9 + -1;
+  } while (uVar6 != 0);
+  pcVar8 = Com_Parse(text_pp);
+  dVar10 = atof(pcVar8);
+  dest->startTime = (float)dVar10;
   return;
   while( true ) {
-    if ((uint)bVar2 != (uint)bVar3) {
-      uVar7 = bVar2 + 0x20;
+    if ((uint)bVar1 != (uint)bVar2) {
+      uVar6 = bVar1 + 0x20;
+      if (0x19 < bVar1 - 0x41) {
+        uVar6 = (uint)bVar1;
+      }
+      uVar4 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar7 = (uint)bVar2;
+        uVar4 = (uint)bVar2;
       }
-      uVar5 = bVar3 + 0x20;
-      if (0x19 < bVar3 - 0x41) {
-        uVar5 = (uint)bVar3;
-      }
-      if (uVar7 != uVar5) {
-        pcVar9 = "_blend_duration>";
-        if (param_2 == (char *)0x0) {
+      if (uVar6 != uVar4) {
+        pcVar8 = "_blend_duration>";
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar10 = 0x7fffffff;
+        lVar9 = 0x7fffffff;
         goto LAB_141be9806;
       }
     }
-    lVar10 = lVar10 + -1;
-    if (uVar7 == 0) break;
+    lVar9 = lVar9 + -1;
+    if (uVar6 == 0) break;
 LAB_141be9763:
-    bVar2 = (param_2 + -0x144276ce0)[(longlong)pbVar8];
-    uVar7 = (uint)bVar2;
-    bVar3 = *pbVar8;
-    pbVar8 = pbVar8 + 1;
-    if (lVar10 == 0) break;
+    bVar1 = (token + -0x144276ce0)[(longlong)pbVar7];
+    uVar6 = (uint)bVar1;
+    bVar2 = *pbVar7;
+    pbVar7 = pbVar7 + 1;
+    if (lVar9 == 0) break;
   }
-  pcVar9 = Com_Parse(param_3);
-  Core_strcpy(pCVar1->visionName,0x40,pcVar9);
+  pcVar8 = Com_Parse(text_pp);
+  Core_strcpy(dest->visionName,0x40,pcVar8);
   return;
   while( true ) {
-    if ((uint)bVar2 != (uint)bVar3) {
-      uVar7 = bVar2 + 0x20;
+    if ((uint)bVar1 != (uint)bVar2) {
+      uVar6 = bVar1 + 0x20;
+      if (0x19 < bVar1 - 0x41) {
+        uVar6 = (uint)bVar1;
+      }
+      uVar4 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar7 = (uint)bVar2;
+        uVar4 = (uint)bVar2;
       }
-      uVar5 = bVar3 + 0x20;
-      if (0x19 < bVar3 - 0x41) {
-        uVar5 = (uint)bVar3;
-      }
-      if (uVar7 != uVar5) {
+      if (uVar6 != uVar4) {
         CG_CinematicCameraParseComError(COM_ERR_5371,"Scene %s: invalid <vision> token \'%s\'");
         return;
       }
     }
-    lVar10 = lVar10 + -1;
-    if (uVar7 == 0) break;
+    lVar9 = lVar9 + -1;
+    if (uVar6 == 0) break;
 LAB_141be9806:
-    bVar2 = (param_2 + -0x144276ce8)[(longlong)pcVar9];
-    uVar7 = (uint)bVar2;
-    bVar3 = *pcVar9;
-    pcVar9 = pcVar9 + 1;
-    if (lVar10 == 0) break;
+    bVar1 = (token + -0x144276ce8)[(longlong)pcVar8];
+    uVar6 = (uint)bVar1;
+    bVar2 = *pcVar8;
+    pcVar8 = pcVar8 + 1;
+    if (lVar9 == 0) break;
   }
-  pcVar9 = Com_Parse(param_3);
-  iVar4 = atoi(pcVar9);
-  pCVar1->duration = iVar4;
+  pcVar8 = Com_Parse(text_pp);
+  iVar3 = atoi(pcVar8);
+  dest->duration = iVar3;
   return;
 }
 
@@ -5189,7 +5231,7 @@ LAB_141be9806:
 // 141BE8E80  CG_ParseSoundSettings  (cgame/cg_cinematic_camera.cpp:2621)
 
 void __cdecl
-CG_ParseSoundSettings(CinematicCameraScene *param_1,char *param_2,char **param_3,int *param_4)
+CG_ParseSoundSettings(CinematicCameraScene *scene,char *token,char **text_pp,int *currentSoundIndex)
 
 {
   byte bVar1;
@@ -5203,35 +5245,35 @@ CG_ParseSoundSettings(CinematicCameraScene *param_1,char *param_2,char **param_3
   longlong lVar9;
   double dVar10;
   
-  if (param_1 == (CinematicCameraScene *)0x0) {
+  if (scene == (CinematicCameraScene *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xa40,
                        ASSERT_TYPE_ASSERT,"(scene)","%s");
   }
-  if (param_3 == (char **)0x0) {
+  if (text_pp == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xa41,
                        ASSERT_TYPE_ASSERT,"(text_pp)","%s");
   }
-  if (*param_3 == (char *)0x0) {
+  if (*text_pp == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xa42,
                        ASSERT_TYPE_ASSERT,"(*text_pp)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (currentSoundIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xa43,
                        ASSERT_TYPE_ASSERT,"(currentSoundIndex)","%s");
   }
   pbVar7 = &s_>;
-  if (param_2 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar9 = 0x7fffffff;
   while( true ) {
-    bVar1 = (param_2 + -0x1440c2fbc)[(longlong)pbVar7];
+    bVar1 = (token + -0x1440c2fbc)[(longlong)pbVar7];
     uVar6 = (uint)bVar1;
     bVar2 = *pbVar7;
     pbVar7 = pbVar7 + 1;
@@ -5258,24 +5300,24 @@ CG_ParseSoundSettings(CinematicCameraScene *param_1,char *param_2,char **param_3
   }
   iVar3 = 0;
 LAB_141be9018:
-  iVar5 = *param_4;
+  iVar5 = *currentSoundIndex;
   if (iVar3 == 0) {
-    *param_4 = iVar5 + 1;
+    *currentSoundIndex = iVar5 + 1;
     return;
   }
   if (5 < iVar5) {
     CG_CinematicCameraParseComError(COM_ERR_5374,"Scene %s: Exceeded max <sound> settings (%d)\n");
-    iVar5 = *param_4;
+    iVar5 = *currentSoundIndex;
   }
   pcVar8 = "_start_time>";
-  if (param_2 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar9 = 0x7fffffff;
   do {
-    bVar1 = (param_2 + -0x144276cd0)[(longlong)pcVar8];
+    bVar1 = (token + -0x144276cd0)[(longlong)pcVar8];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar8;
     pcVar8 = pcVar8 + 1;
@@ -5291,7 +5333,7 @@ LAB_141be9018:
       }
       if (uVar6 != uVar4) {
         pbVar7 = &s__name>;
-        if (param_2 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -5302,9 +5344,9 @@ LAB_141be9018:
     }
     lVar9 = lVar9 + -1;
   } while (uVar6 != 0);
-  pcVar8 = Com_Parse(param_3);
+  pcVar8 = Com_Parse(text_pp);
   dVar10 = atof(pcVar8);
-  param_1->soundSettings[iVar5].startTime = (float)dVar10;
+  scene->soundSettings[iVar5].startTime = (float)dVar10;
   return;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -5318,7 +5360,7 @@ LAB_141be9018:
       }
       if (uVar6 != uVar4) {
         pcVar8 = "_is_zone_override>";
-        if (param_2 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -5330,14 +5372,14 @@ LAB_141be9018:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_141be916d:
-    bVar1 = (param_2 + -0x144276ce0)[(longlong)pbVar7];
+    bVar1 = (token + -0x144276ce0)[(longlong)pbVar7];
     uVar6 = (uint)bVar1;
     bVar2 = *pbVar7;
     pbVar7 = pbVar7 + 1;
     if (lVar9 == 0) break;
   }
-  pcVar8 = Com_Parse(param_3);
-  Core_strcpy(param_1->soundSettings[iVar5].name,0x40,pcVar8);
+  pcVar8 = Com_Parse(text_pp);
+  Core_strcpy(scene->soundSettings[iVar5].name,0x40,pcVar8);
   return;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -5351,7 +5393,7 @@ LAB_141be916d:
       }
       if (uVar6 != uVar4) {
         pcVar8 = "_fade_duration>";
-        if (param_2 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -5363,15 +5405,15 @@ LAB_141be916d:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_141be9218:
-    bVar1 = (param_2 + -0x144276e00)[(longlong)pcVar8];
+    bVar1 = (token + -0x144276e00)[(longlong)pcVar8];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar8;
     pcVar8 = pcVar8 + 1;
     if (lVar9 == 0) break;
   }
-  pcVar8 = Com_Parse(param_3);
+  pcVar8 = Com_Parse(text_pp);
   iVar3 = atoi(pcVar8);
-  param_1->soundSettings[iVar5].nameIsAudioZone = 0 < iVar3;
+  scene->soundSettings[iVar5].nameIsAudioZone = 0 < iVar3;
   return;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -5391,15 +5433,15 @@ LAB_141be9218:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_141be92c1:
-    bVar1 = (param_2 + -0x144276e18)[(longlong)pcVar8];
+    bVar1 = (token + -0x144276e18)[(longlong)pcVar8];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar8;
     pcVar8 = pcVar8 + 1;
     if (lVar9 == 0) break;
   }
-  pcVar8 = Com_Parse(param_3);
+  pcVar8 = Com_Parse(text_pp);
   iVar3 = atoi(pcVar8);
-  param_1->soundSettings[iVar5].zoneFadeDuration = iVar3;
+  scene->soundSettings[iVar5].zoneFadeDuration = iVar3;
   return;
 }
 
@@ -5407,7 +5449,7 @@ LAB_141be92c1:
 // 141BE7310  CG_ParseFovSettings  (cgame/cg_cinematic_camera.cpp:2665)
 
 void __cdecl
-CG_ParseFovSettings(CinematicCameraScene *param_1,char *param_2,char **param_3,int *param_4)
+CG_ParseFovSettings(CinematicCameraScene *scene,char *token,char **text_pp,int *currentFovIndex)
 
 {
   byte bVar1;
@@ -5421,35 +5463,35 @@ CG_ParseFovSettings(CinematicCameraScene *param_1,char *param_2,char **param_3,i
   longlong lVar9;
   double dVar10;
   
-  if (param_1 == (CinematicCameraScene *)0x0) {
+  if (scene == (CinematicCameraScene *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xa6c,
                        ASSERT_TYPE_ASSERT,"(scene)","%s");
   }
-  if (param_3 == (char **)0x0) {
+  if (text_pp == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xa6d,
                        ASSERT_TYPE_ASSERT,"(text_pp)","%s");
   }
-  if (*param_3 == (char *)0x0) {
+  if (*text_pp == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xa6e,
                        ASSERT_TYPE_ASSERT,"(*text_pp)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (currentFovIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0xa6f,
                        ASSERT_TYPE_ASSERT,"(currentFovIndex)","%s");
   }
   pbVar7 = &s_>;
-  if (param_2 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar9 = 0x7fffffff;
   while( true ) {
-    bVar1 = (param_2 + -0x1440c2fbc)[(longlong)pbVar7];
+    bVar1 = (token + -0x1440c2fbc)[(longlong)pbVar7];
     uVar6 = (uint)bVar1;
     bVar2 = *pbVar7;
     pbVar7 = pbVar7 + 1;
@@ -5476,24 +5518,24 @@ CG_ParseFovSettings(CinematicCameraScene *param_1,char *param_2,char **param_3,i
   }
   iVar3 = 0;
 LAB_141be74a8:
-  iVar5 = *param_4;
+  iVar5 = *currentFovIndex;
   if (iVar3 == 0) {
-    *param_4 = iVar5 + 1;
+    *currentFovIndex = iVar5 + 1;
     return;
   }
   if (3 < iVar5) {
     CG_CinematicCameraParseComError(COM_ERR_5376,"Scene %s: Exceeded max <fov> settings (%d)\n");
-    iVar5 = *param_4;
+    iVar5 = *currentFovIndex;
   }
   pcVar8 = "_start_time>";
-  if (param_2 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar9 = 0x7fffffff;
   do {
-    bVar1 = (param_2 + -0x144276cd0)[(longlong)pcVar8];
+    bVar1 = (token + -0x144276cd0)[(longlong)pcVar8];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar8;
     pcVar8 = pcVar8 + 1;
@@ -5509,7 +5551,7 @@ LAB_141be74a8:
       }
       if (uVar6 != uVar4) {
         pcVar8 = "_value>";
-        if (param_2 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -5520,9 +5562,9 @@ LAB_141be74a8:
     }
     lVar9 = lVar9 + -1;
   } while (uVar6 != 0);
-  pcVar8 = Com_Parse(param_3);
+  pcVar8 = Com_Parse(text_pp);
   dVar10 = atof(pcVar8);
-  param_1->fovSettings[iVar5].startTime = (float)dVar10;
+  scene->fovSettings[iVar5].startTime = (float)dVar10;
   return;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -5536,7 +5578,7 @@ LAB_141be74a8:
       }
       if (uVar6 != uVar4) {
         pcVar8 = "_blend_duration>";
-        if (param_2 == (char *)0x0) {
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -5548,15 +5590,15 @@ LAB_141be74a8:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_141be7600:
-    bVar1 = (param_2 + -0x144276ec8)[(longlong)pcVar8];
+    bVar1 = (token + -0x144276ec8)[(longlong)pcVar8];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar8;
     pcVar8 = pcVar8 + 1;
     if (lVar9 == 0) break;
   }
-  pcVar8 = Com_Parse(param_3);
+  pcVar8 = Com_Parse(text_pp);
   dVar10 = atof(pcVar8);
-  param_1->fovSettings[iVar5].fov = (float)dVar10;
+  scene->fovSettings[iVar5].fov = (float)dVar10;
   return;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
@@ -5576,29 +5618,29 @@ LAB_141be7600:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_141be76aa:
-    bVar1 = (param_2 + -0x144276ce8)[(longlong)pcVar8];
+    bVar1 = (token + -0x144276ce8)[(longlong)pcVar8];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar8;
     pcVar8 = pcVar8 + 1;
     if (lVar9 == 0) break;
   }
-  pcVar8 = Com_Parse(param_3);
+  pcVar8 = Com_Parse(text_pp);
   iVar3 = atoi(pcVar8);
-  param_1->fovSettings[iVar5].durationBlend = iVar3;
+  scene->fovSettings[iVar5].durationBlend = iVar3;
   return;
 }
 
 
 // 141BE2D80  compare_setting_start_time<CinematicCameraFovSettings>  (cgame/cg_cinematic_camera.cpp:2739)
 
-int __cdecl compare_setting_start_time<CinematicCameraFovSettings>(void *param_1,void *param_2)
+int __cdecl compare_setting_start_time<CinematicCameraFovSettings>(void *pe0,void *pe1)
 
 {
   float fVar1;
   
-  fVar1 = *(float *)param_2;
-  if (0.0 <= *(float *)param_1) {
-    if ((fVar1 < 0.0) || (fVar1 = *(float *)param_1 - fVar1, fVar1 < 0.0)) {
+  fVar1 = *(float *)pe1;
+  if (0.0 <= *(float *)pe0) {
+    if ((fVar1 < 0.0) || (fVar1 = *(float *)pe0 - fVar1, fVar1 < 0.0)) {
       return -1;
     }
     if (0.0 < fVar1) {
@@ -5614,14 +5656,14 @@ int __cdecl compare_setting_start_time<CinematicCameraFovSettings>(void *param_1
 
 // 141BE2DD0  compare_setting_start_time<CinematicCameraSoundSettings>  (cgame/cg_cinematic_camera.cpp:2739)
 
-int __cdecl compare_setting_start_time<CinematicCameraSoundSettings>(void *param_1,void *param_2)
+int __cdecl compare_setting_start_time<CinematicCameraSoundSettings>(void *pe0,void *pe1)
 
 {
   float fVar1;
   
-  fVar1 = *(float *)param_2;
-  if (0.0 <= *(float *)param_1) {
-    if ((fVar1 < 0.0) || (fVar1 = *(float *)param_1 - fVar1, fVar1 < 0.0)) {
+  fVar1 = *(float *)pe1;
+  if (0.0 <= *(float *)pe0) {
+    if ((fVar1 < 0.0) || (fVar1 = *(float *)pe0 - fVar1, fVar1 < 0.0)) {
       return -1;
     }
     if (0.0 < fVar1) {
@@ -5637,15 +5679,14 @@ int __cdecl compare_setting_start_time<CinematicCameraSoundSettings>(void *param
 
 // 141BE2E20  compare_setting_start_time<CinematicCameraVisionSetSettings>  (cgame/cg_cinematic_camera.cpp:2739)
 
-int __cdecl
-compare_setting_start_time<CinematicCameraVisionSetSettings>(void *param_1,void *param_2)
+int __cdecl compare_setting_start_time<CinematicCameraVisionSetSettings>(void *pe0,void *pe1)
 
 {
   float fVar1;
   
-  fVar1 = *(float *)((longlong)param_2 + 0x40);
-  if (0.0 <= *(float *)((longlong)param_1 + 0x40)) {
-    if ((fVar1 < 0.0) || (fVar1 = *(float *)((longlong)param_1 + 0x40) - fVar1, fVar1 < 0.0)) {
+  fVar1 = *(float *)((longlong)pe1 + 0x40);
+  if (0.0 <= *(float *)((longlong)pe0 + 0x40)) {
+    if ((fVar1 < 0.0) || (fVar1 = *(float *)((longlong)pe0 + 0x40) - fVar1, fVar1 < 0.0)) {
       return -1;
     }
     if (0.0 < fVar1) {
@@ -5677,27 +5718,27 @@ compare_setting_start_time<CinematicCameraVisionSetSettings>(void *param_1,void 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_LoadCinematicCameraFile(char *param_1,int param_2)
+void __cdecl CG_LoadCinematicCameraFile(char *fileName,int sceneSlotIndex)
 
 {
   CinematicCameraSettings *_Dst;
-  CinematicCameraVisionSetSettings *pCVar1;
+  CinematicCameraVisionSetSettings *dest;
+  byte bVar1;
   byte bVar2;
-  byte bVar3;
-  dvar_t *pdVar4;
-  int iVar5;
-  int iVar6;
-  CinematicCameraScene *pCVar7;
-  char *pcVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  uint uVar11;
-  longlong lVar12;
-  char *pcVar13;
-  byte *pbVar14;
-  ulong64 uVar15;
-  int iVar16;
-  double dVar17;
+  dvar_t *pdVar3;
+  int fileVersion;
+  int iVar4;
+  CinematicCameraScene *pCVar5;
+  char *pcVar6;
+  ulonglong uVar7;
+  uint uVar8;
+  uint uVar9;
+  longlong lVar10;
+  char *pcVar11;
+  byte *pbVar12;
+  ulong64 uVar13;
+  int iVar14;
+  double dVar15;
   undefined1 auStackY_148 [32];
   char *local_108;
   int local_100 [4];
@@ -5710,147 +5751,147 @@ void __cdecl CG_LoadCinematicCameraFile(char *param_1,int param_2)
   
   local_e8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  local_100[3] = param_2;
+  local_100[3] = sceneSlotIndex;
   Mem_LargeLocal::Mem_LargeLocal(&local_e0,0x1000,"max_camera_scenes_file_buf buf");
-  pdVar4 = DCONST_DVARBOOL_cg_cinematicCameraEnabled;
+  pdVar3 = DCONST_DVARBOOL_cg_cinematicCameraEnabled;
   if (DCONST_DVARBOOL_cg_cinematicCameraEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_cinematicCameraEnabled);
-  if ((pdVar4->current).enabled != false) {
-    pCVar7 = CG_CinematicCamera_GetScene(param_2);
-    if (pCVar7 == (CinematicCameraScene *)param_1) {
+  if ((pdVar3->current).enabled != false) {
+    pCVar5 = CG_CinematicCamera_GetScene(sceneSlotIndex);
+    if (pCVar5 == (CinematicCameraScene *)fileName) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",
                          0xafb,ASSERT_TYPE_ASSERT,"(scene->sceneName != fileName)","%s");
     }
-    memset(pCVar7,0,0x5bc);
-    if (param_1 == (char *)0x0) {
+    memset(pCVar5,0,0x5bc);
+    if (fileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",
                          0xaff,ASSERT_TYPE_ASSERT,"(fileName)","%s");
     }
-    if (*param_1 == '\0') {
+    if (*fileName == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",
                          0xb00,ASSERT_TYPE_ASSERT,"(fileName[0])","%s");
     }
     Com_sprintf(local_88,0x40,"%s%s%s");
-    pcVar8 = Com_LoadRawTextFile(local_88,local_e0.m_ptr,0x1000);
-    if (pcVar8 == (char *)0x0) {
+    pcVar6 = Com_LoadRawTextFile(local_88,local_e0.m_ptr,0x1000);
+    if (pcVar6 == (char *)0x0) {
       CG_CinematicCameraParseComError(COM_ERR_5378,"Couldn\'t load cinematic camera scene: %s");
     }
-    iVar5 = -1;
-    iVar16 = -1;
+    fileVersion = -1;
+    iVar14 = -1;
     local_100[0] = -1;
     local_100[1] = 0xffffffff;
     local_100[2] = 0xffffffff;
-    local_f0 = pCVar7->cameraCuts;
-    if (pCVar7 == (CinematicCameraScene *)0x0) {
+    local_f0 = pCVar5->cameraCuts;
+    if (pCVar5 == (CinematicCameraScene *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",
                          0xa93,ASSERT_TYPE_ASSERT,"(scene)","%s");
     }
-    pCVar7->visionSetSettings[0].visionName[0] = '\0';
-    pCVar7->visionSetSettings[0].startTime = -1.0;
-    pCVar7->visionSetSettings[0].duration = 0;
-    pCVar7->visionSetSettings[1].visionName[0] = '\0';
-    pCVar7->visionSetSettings[1].startTime = -1.0;
-    pCVar7->visionSetSettings[1].duration = 0;
-    pCVar7->visionSetSettings[2].visionName[0] = '\0';
-    pCVar7->visionSetSettings[2].startTime = -1.0;
-    pCVar7->visionSetSettings[2].duration = 0;
-    pCVar7->visionSetSettings[3].visionName[0] = '\0';
-    pCVar7->visionSetSettings[3].startTime = -1.0;
-    pCVar7->visionSetSettings[3].duration = 0;
-    pCVar7->soundSettings[0].name[0] = '\0';
-    pCVar7->soundSettings[0].startTime = -1.0;
-    pCVar7->soundSettings[0].zoneFadeDuration = 0;
-    pCVar7->soundSettings[0].nameIsAudioZone = false;
-    pCVar7->soundSettings[1].name[0] = '\0';
-    pCVar7->soundSettings[1].startTime = -1.0;
-    pCVar7->soundSettings[1].zoneFadeDuration = 0;
-    pCVar7->soundSettings[1].nameIsAudioZone = false;
-    pCVar7->soundSettings[2].name[0] = '\0';
-    pCVar7->soundSettings[2].startTime = -1.0;
-    pCVar7->soundSettings[2].zoneFadeDuration = 0;
-    pCVar7->soundSettings[2].nameIsAudioZone = false;
-    pCVar7->soundSettings[3].name[0] = '\0';
-    pCVar7->soundSettings[3].startTime = -1.0;
-    pCVar7->soundSettings[3].zoneFadeDuration = 0;
-    pCVar7->soundSettings[3].nameIsAudioZone = false;
-    pCVar7->soundSettings[4].name[0] = '\0';
-    pCVar7->soundSettings[4].startTime = -1.0;
-    pCVar7->soundSettings[4].zoneFadeDuration = 0;
-    pCVar7->soundSettings[4].nameIsAudioZone = false;
-    pCVar7->soundSettings[5].name[0] = '\0';
-    pCVar7->soundSettings[5].startTime = -1.0;
-    pCVar7->soundSettings[5].zoneFadeDuration = 0;
-    pCVar7->soundSettings[5].nameIsAudioZone = false;
-    pCVar7->fovSettings[0].startTime = -1.0;
-    pCVar7->fovSettings[0].durationBlend = 0;
-    pCVar7->fovSettings[0].fov = -1.0;
-    pCVar7->fovSettings[1].startTime = -1.0;
-    pCVar7->fovSettings[1].durationBlend = 0;
-    pCVar7->fovSettings[1].fov = -1.0;
-    pCVar7->fovSettings[2].startTime = -1.0;
-    pCVar7->fovSettings[2].durationBlend = 0;
-    pCVar7->fovSettings[2].fov = -1.0;
-    pCVar7->fovSettings[3].startTime = -1.0;
-    pCVar7->fovSettings[3].durationBlend = 0;
-    pCVar7->fovSettings[3].fov = -1.0;
-    pCVar7->numCameraCuts = 0;
-    Core_strcpy(pCVar7->sceneName,0x20,param_1);
-    local_108 = pcVar8;
+    pCVar5->visionSetSettings[0].visionName[0] = '\0';
+    pCVar5->visionSetSettings[0].startTime = -1.0;
+    pCVar5->visionSetSettings[0].duration = 0;
+    pCVar5->visionSetSettings[1].visionName[0] = '\0';
+    pCVar5->visionSetSettings[1].startTime = -1.0;
+    pCVar5->visionSetSettings[1].duration = 0;
+    pCVar5->visionSetSettings[2].visionName[0] = '\0';
+    pCVar5->visionSetSettings[2].startTime = -1.0;
+    pCVar5->visionSetSettings[2].duration = 0;
+    pCVar5->visionSetSettings[3].visionName[0] = '\0';
+    pCVar5->visionSetSettings[3].startTime = -1.0;
+    pCVar5->visionSetSettings[3].duration = 0;
+    pCVar5->soundSettings[0].name[0] = '\0';
+    pCVar5->soundSettings[0].startTime = -1.0;
+    pCVar5->soundSettings[0].zoneFadeDuration = 0;
+    pCVar5->soundSettings[0].nameIsAudioZone = false;
+    pCVar5->soundSettings[1].name[0] = '\0';
+    pCVar5->soundSettings[1].startTime = -1.0;
+    pCVar5->soundSettings[1].zoneFadeDuration = 0;
+    pCVar5->soundSettings[1].nameIsAudioZone = false;
+    pCVar5->soundSettings[2].name[0] = '\0';
+    pCVar5->soundSettings[2].startTime = -1.0;
+    pCVar5->soundSettings[2].zoneFadeDuration = 0;
+    pCVar5->soundSettings[2].nameIsAudioZone = false;
+    pCVar5->soundSettings[3].name[0] = '\0';
+    pCVar5->soundSettings[3].startTime = -1.0;
+    pCVar5->soundSettings[3].zoneFadeDuration = 0;
+    pCVar5->soundSettings[3].nameIsAudioZone = false;
+    pCVar5->soundSettings[4].name[0] = '\0';
+    pCVar5->soundSettings[4].startTime = -1.0;
+    pCVar5->soundSettings[4].zoneFadeDuration = 0;
+    pCVar5->soundSettings[4].nameIsAudioZone = false;
+    pCVar5->soundSettings[5].name[0] = '\0';
+    pCVar5->soundSettings[5].startTime = -1.0;
+    pCVar5->soundSettings[5].zoneFadeDuration = 0;
+    pCVar5->soundSettings[5].nameIsAudioZone = false;
+    pCVar5->fovSettings[0].startTime = -1.0;
+    pCVar5->fovSettings[0].durationBlend = 0;
+    pCVar5->fovSettings[0].fov = -1.0;
+    pCVar5->fovSettings[1].startTime = -1.0;
+    pCVar5->fovSettings[1].durationBlend = 0;
+    pCVar5->fovSettings[1].fov = -1.0;
+    pCVar5->fovSettings[2].startTime = -1.0;
+    pCVar5->fovSettings[2].durationBlend = 0;
+    pCVar5->fovSettings[2].fov = -1.0;
+    pCVar5->fovSettings[3].startTime = -1.0;
+    pCVar5->fovSettings[3].durationBlend = 0;
+    pCVar5->fovSettings[3].fov = -1.0;
+    pCVar5->numCameraCuts = 0;
+    Core_strcpy(pCVar5->sceneName,0x20,fileName);
+    local_108 = pcVar6;
     Com_BeginParseSession("CG_LoadCinematicCameraFile");
-    pcVar8 = Com_Parse(&local_108);
-    if (pcVar8 != (char *)0x0) {
+    pcVar6 = Com_Parse(&local_108);
+    if (pcVar6 != (char *)0x0) {
 LAB_141be57bc:
-      if (*pcVar8 != '\0') {
-        pcVar13 = "<version>";
-        lVar12 = 0x7fffffff;
+      if (*pcVar6 != '\0') {
+        pcVar11 = "<version>";
+        lVar10 = 0x7fffffff;
         do {
-          bVar2 = (pcVar8 + -0x1442770f0)[(longlong)pcVar13];
-          uVar10 = (uint)bVar2;
-          bVar3 = *pcVar13;
-          pcVar13 = pcVar13 + 1;
-          if (lVar12 == 0) break;
-          if ((uint)bVar2 != (uint)bVar3) {
-            uVar10 = bVar2 + 0x20;
+          bVar1 = (pcVar6 + -0x1442770f0)[(longlong)pcVar11];
+          uVar8 = (uint)bVar1;
+          bVar2 = *pcVar11;
+          pcVar11 = pcVar11 + 1;
+          if (lVar10 == 0) break;
+          if ((uint)bVar1 != (uint)bVar2) {
+            uVar8 = bVar1 + 0x20;
+            if (0x19 < bVar1 - 0x41) {
+              uVar8 = (uint)bVar1;
+            }
+            uVar9 = bVar2 + 0x20;
             if (0x19 < bVar2 - 0x41) {
-              uVar10 = (uint)bVar2;
+              uVar9 = (uint)bVar2;
             }
-            uVar11 = bVar3 + 0x20;
-            if (0x19 < bVar3 - 0x41) {
-              uVar11 = (uint)bVar3;
-            }
-            if (uVar10 != uVar11) {
-              if (iVar5 == -1) {
+            if (uVar8 != uVar9) {
+              if (fileVersion == -1) {
                 CG_CinematicCameraParseComError
                           (COM_ERR_5380,"Scene %s: <version> must be first parameter.");
               }
-              uVar9 = (ulonglong)_tls_index;
-              if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x6ec)
+              uVar7 = (ulonglong)_tls_index;
+              if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec)
                    < DAT_150e23a04) && (_Init_thread_header(&DAT_150e23a04), DAT_150e23a04 == -1)) {
                 slowmo_prefix = 7;
                 _Init_thread_footer(&DAT_150e23a04);
               }
-              pbVar14 = &s_<slowmo;
-              uVar15 = slowmo_prefix;
+              pbVar12 = &s_<slowmo;
+              uVar13 = slowmo_prefix;
               goto LAB_141be58f2;
             }
           }
-          lVar12 = lVar12 + -1;
-        } while (uVar10 != 0);
-        if (iVar5 != -1) {
+          lVar10 = lVar10 + -1;
+        } while (uVar8 != 0);
+        if (fileVersion != -1) {
           CG_CinematicCameraParseComError(COM_ERR_5379,"Scene %s: already parsed <version> as (%d)")
           ;
         }
-        pcVar8 = Com_Parse(&local_108);
-        iVar5 = atoi(pcVar8);
-        if (1 < iVar5) goto LAB_141be5951;
+        pcVar6 = Com_Parse(&local_108);
+        fileVersion = atoi(pcVar6);
+        if (1 < fileVersion) goto LAB_141be5951;
         Com_PrintWarning(10,
                          "%s: disregarding file version %d. must update file syntax to code version %d\n"
                         );
@@ -5865,181 +5906,182 @@ LAB_141be596e:
                          0xace,ASSERT_TYPE_ASSERT,"(unsigned)( sceneSlotIndex ) < (unsigned)( 2 )",
                          "sceneSlotIndex doesn\'t index MAX_CINEMATIC_SCENES\n\t%i not in [0, %i)");
     }
-    pCVar7 = CG_CinematicCamera_GetScene(local_100[3]);
-    qsort(pCVar7->visionSetSettings,4,0x48,
+    pCVar5 = CG_CinematicCamera_GetScene(local_100[3]);
+    qsort(pCVar5->visionSetSettings,4,0x48,
           compare_setting_start_time<CinematicCameraVisionSetSettings>);
-    qsort(pCVar7->fovSettings,4,0xc,compare_setting_start_time<CinematicCameraFovSettings>);
-    qsort(pCVar7->soundSettings,6,0x4c,compare_setting_start_time<CinematicCameraSoundSettings>);
+    qsort(pCVar5->fovSettings,4,0xc,compare_setting_start_time<CinematicCameraFovSettings>);
+    qsort(pCVar5->soundSettings,6,0x4c,compare_setting_start_time<CinematicCameraSoundSettings>);
   }
 LAB_141be5a16:
   Mem_LargeLocal::~Mem_LargeLocal(&local_e0);
   return;
   while( true ) {
-    if ((uint)bVar2 != (uint)bVar3) {
-      uVar10 = bVar2 + 0x20;
+    if ((uint)bVar1 != (uint)bVar2) {
+      uVar8 = bVar1 + 0x20;
+      if (0x19 < bVar1 - 0x41) {
+        uVar8 = (uint)bVar1;
+      }
+      uVar9 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar10 = (uint)bVar2;
+        uVar9 = (uint)bVar2;
       }
-      uVar11 = bVar3 + 0x20;
-      if (0x19 < bVar3 - 0x41) {
-        uVar11 = (uint)bVar3;
-      }
-      if (uVar10 != uVar11) {
-        if (iVar5 < 3) {
-          pcVar13 = "<vision>";
-          lVar12 = 0x7fffffff;
+      if (uVar8 != uVar9) {
+        if (fileVersion < 3) {
+          pcVar11 = "<vision>";
+          lVar10 = 0x7fffffff;
           goto LAB_141be5aef;
         }
-        if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x6ec) <
+        if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
              DAT_150e23a14) && (_Init_thread_header(&DAT_150e23a14), DAT_150e23a14 == -1)) {
           vision_prefix = 7;
           _Init_thread_footer(&DAT_150e23a14);
         }
-        iVar6 = I_strnicmp(pcVar8,"<vision",vision_prefix);
-        if (iVar6 != 0) goto LAB_141be5bfd;
-        CG_ParseVisionSetSettings(pCVar7,pcVar8 + vision_prefix,&local_108,local_100);
-        iVar16 = local_100[0];
+        iVar4 = I_strnicmp(pcVar6,"<vision",vision_prefix);
+        if (iVar4 != 0) goto LAB_141be5bfd;
+        CG_ParseVisionSetSettings(pCVar5,pcVar6 + vision_prefix,&local_108,local_100);
+        iVar14 = local_100[0];
         goto LAB_141be5951;
       }
     }
-    uVar15 = uVar15 - 1;
-    if (uVar10 == 0) break;
+    uVar13 = uVar13 - 1;
+    if (uVar8 == 0) break;
 LAB_141be58f2:
-    bVar2 = (pcVar8 + -0x1442771d8)[(longlong)pbVar14];
-    uVar10 = (uint)bVar2;
-    bVar3 = *pbVar14;
-    pbVar14 = pbVar14 + 1;
-    if (uVar15 == 0) break;
+    bVar1 = (pcVar6 + -0x1442771d8)[(longlong)pbVar12];
+    uVar8 = (uint)bVar1;
+    bVar2 = *pbVar12;
+    pbVar12 = pbVar12 + 1;
+    if (uVar13 == 0) break;
   }
   CG_CinematicCameraParseComError(COM_ERR_5381,"Scene %s: <slowmo> has been deprecated");
   goto LAB_141be5951;
   while( true ) {
-    if ((uint)bVar2 != (uint)bVar3) {
-      uVar10 = bVar2 + 0x20;
+    if ((uint)bVar1 != (uint)bVar2) {
+      uVar8 = bVar1 + 0x20;
+      if (0x19 < bVar1 - 0x41) {
+        uVar8 = (uint)bVar1;
+      }
+      uVar9 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar10 = (uint)bVar2;
+        uVar9 = (uint)bVar2;
       }
-      uVar11 = bVar3 + 0x20;
-      if (0x19 < bVar3 - 0x41) {
-        uVar11 = (uint)bVar3;
-      }
-      if (uVar10 != uVar11) goto LAB_141be5bfd;
+      if (uVar8 != uVar9) goto LAB_141be5bfd;
     }
-    lVar12 = lVar12 + -1;
-    if (uVar10 == 0) break;
+    lVar10 = lVar10 + -1;
+    if (uVar8 == 0) break;
 LAB_141be5aef:
-    bVar2 = (pcVar8 + -0x144277228)[(longlong)pcVar13];
-    uVar10 = (uint)bVar2;
-    bVar3 = *pcVar13;
-    pcVar13 = pcVar13 + 1;
-    if (lVar12 == 0) break;
+    bVar1 = (pcVar6 + -0x144277228)[(longlong)pcVar11];
+    uVar8 = (uint)bVar1;
+    bVar2 = *pcVar11;
+    pcVar11 = pcVar11 + 1;
+    if (lVar10 == 0) break;
   }
   if (local_108 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",0x9fb,
                        ASSERT_TYPE_ASSERT,"(*text_pp)","%s");
   }
-  iVar16 = iVar16 + 1;
-  local_100[0] = iVar16;
-  if (3 < iVar16) {
+  iVar14 = iVar14 + 1;
+  local_100[0] = iVar14;
+  if (3 < iVar14) {
     CG_CinematicCameraParseComError(COM_ERR_5369,"Scene %s: Exceeded max <vision> settings (%d)\n");
   }
-  pCVar1 = pCVar7->visionSetSettings + iVar16;
-  pcVar8 = Com_Parse(&local_108);
-  dVar17 = atof(pcVar8);
-  pCVar1->startTime = (float)dVar17;
-  pcVar8 = Com_Parse(&local_108);
-  Core_strcpy(pCVar1->visionName,0x40,pcVar8);
-  pcVar8 = Com_Parse(&local_108);
-  iVar6 = atoi(pcVar8);
-  pCVar1->duration = iVar6;
+  dest = pCVar5->visionSetSettings + iVar14;
+  pcVar6 = Com_Parse(&local_108);
+  dVar15 = atof(pcVar6);
+  dest->startTime = (float)dVar15;
+  pcVar6 = Com_Parse(&local_108);
+  Core_strcpy(dest->visionName,0x40,pcVar6);
+  pcVar6 = Com_Parse(&local_108);
+  iVar4 = atoi(pcVar6);
+  dest->duration = iVar4;
   goto LAB_141be5951;
 LAB_141be5bfd:
-  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x6ec) <
+  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
        DAT_150e23a24) && (_Init_thread_header(&DAT_150e23a24), DAT_150e23a24 == -1)) {
     dof_prefix = 4;
     _Init_thread_footer(&DAT_150e23a24);
   }
-  iVar6 = I_strnicmp(pcVar8,"<dof",dof_prefix);
-  if (iVar6 == 0) {
+  iVar4 = I_strnicmp(pcVar6,"<dof",dof_prefix);
+  if (iVar4 == 0) {
     Com_PrintError(1,
                    "CG_ParseDofSettings: Physical depth of field not implemented for cinematic cameras.\n"
                   );
   }
   else {
-    if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x6ec) <
+    if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
          DAT_150e23a34) && (_Init_thread_header(&DAT_150e23a34), DAT_150e23a34 == -1)) {
       sound_prefix = 6;
       _Init_thread_footer(&DAT_150e23a34);
     }
-    iVar6 = I_strnicmp(pcVar8,"<sound",sound_prefix);
-    if (iVar6 == 0) {
-      CG_ParseSoundSettings(pCVar7,pcVar8 + sound_prefix,&local_108,local_100 + 1);
+    iVar4 = I_strnicmp(pcVar6,"<sound",sound_prefix);
+    if (iVar4 == 0) {
+      CG_ParseSoundSettings(pCVar5,pcVar6 + sound_prefix,&local_108,local_100 + 1);
     }
     else {
-      if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x6ec) <
+      if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
            DAT_150e23a44) && (_Init_thread_header(&DAT_150e23a44), DAT_150e23a44 == -1)) {
         fov_prefix = 4;
         _Init_thread_footer(&DAT_150e23a44);
       }
-      iVar6 = I_strnicmp(pcVar8,"<fov",fov_prefix);
-      if (iVar6 != 0) {
-        pbVar14 = &s_<cut>;
-        lVar12 = 0x7fffffff;
+      iVar4 = I_strnicmp(pcVar6,"<fov",fov_prefix);
+      if (iVar4 != 0) {
+        pbVar12 = &s_<cut>;
+        lVar10 = 0x7fffffff;
 LAB_141be5d83:
-        bVar2 = (pcVar8 + -0x14427724c)[(longlong)pbVar14];
-        uVar10 = (uint)bVar2;
-        bVar3 = *pbVar14;
-        pbVar14 = pbVar14 + 1;
-        if (lVar12 != 0) {
-          if ((uint)bVar2 == (uint)bVar3) goto LAB_141be5dc1;
-          uVar10 = bVar2 + 0x20;
+        bVar1 = (pcVar6 + -0x14427724c)[(longlong)pbVar12];
+        uVar8 = (uint)bVar1;
+        bVar2 = *pbVar12;
+        pbVar12 = pbVar12 + 1;
+        if (lVar10 != 0) {
+          if ((uint)bVar1 == (uint)bVar2) goto LAB_141be5dc1;
+          uVar8 = bVar1 + 0x20;
+          if (0x19 < bVar1 - 0x41) {
+            uVar8 = (uint)bVar1;
+          }
+          uVar9 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar10 = (uint)bVar2;
+            uVar9 = (uint)bVar2;
           }
-          uVar11 = bVar3 + 0x20;
-          if (0x19 < bVar3 - 0x41) {
-            uVar11 = (uint)bVar3;
-          }
-          if (uVar10 == uVar11) goto LAB_141be5dc1;
-          uVar9 = 0xffffffffffffffff;
+          if (uVar8 == uVar9) goto LAB_141be5dc1;
+          uVar7 = 0xffffffffffffffff;
           do {
-            uVar9 = uVar9 + 1;
-          } while (pcVar8[uVar9] != '\0');
-          if (0x3f < uVar9) {
+            uVar7 = uVar7 + 1;
+          } while (pcVar6[uVar7] != '\0');
+          if (0x3f < uVar7) {
             CG_CinematicCameraParseComError
                       (COM_ERR_5383,"Scene \'%s\': token \'%s\', exceeded max characters (%d)\n");
           }
-          Core_strcpy(local_c8,0x40,pcVar8);
-          pcVar8 = Com_Parse(&local_108);
-          iVar6 = CG_ParseCinematicCameraCutToken(local_c8,pcVar8,pCVar7->sceneName,iVar5,local_f0);
-          if (iVar6 == 0) {
+          Core_strcpy(local_c8,0x40,pcVar6);
+          pcVar6 = Com_Parse(&local_108);
+          iVar4 = CG_ParseCinematicCameraCutToken
+                            (local_c8,pcVar6,pCVar5->sceneName,fileVersion,local_f0);
+          if (iVar4 == 0) {
             CG_CinematicCameraParseComError(COM_ERR_5384,"Scene \'%s\': invalid token \'%s\'");
           }
           goto LAB_141be5951;
         }
         goto LAB_141be5dc5;
       }
-      CG_ParseFovSettings(pCVar7,pcVar8 + fov_prefix,&local_108,local_100 + 2);
+      CG_ParseFovSettings(pCVar5,pcVar6 + fov_prefix,&local_108,local_100 + 2);
     }
   }
 LAB_141be5951:
-  pcVar8 = Com_Parse(&local_108);
-  if (pcVar8 == (char *)0x0) goto LAB_141be596e;
+  pcVar6 = Com_Parse(&local_108);
+  if (pcVar6 == (char *)0x0) goto LAB_141be596e;
   goto LAB_141be57bc;
 LAB_141be5dc1:
-  lVar12 = lVar12 + -1;
-  if (uVar10 == 0) goto LAB_141be5dc5;
+  lVar10 = lVar10 + -1;
+  if (uVar8 == 0) goto LAB_141be5dc5;
   goto LAB_141be5d83;
 LAB_141be5dc5:
-  iVar6 = pCVar7->numCameraCuts;
-  lVar12 = (longlong)iVar6;
-  if (7 < iVar6) {
+  iVar4 = pCVar5->numCameraCuts;
+  lVar10 = (longlong)iVar4;
+  if (7 < iVar4) {
     CG_CinematicCameraParseComError(COM_ERR_5382,"Scene \'%s\': Exceeded max camera cuts: %d");
-    iVar6 = pCVar7->numCameraCuts;
+    iVar4 = pCVar5->numCameraCuts;
   }
-  _Dst = pCVar7->cameraCuts + lVar12;
-  pCVar7->numCameraCuts = iVar6 + 1;
+  _Dst = pCVar5->cameraCuts + lVar10;
+  pCVar5->numCameraCuts = iVar4 + 1;
   local_f0 = _Dst;
   memset(_Dst,0,0x50);
   _Dst->collision = true;
@@ -6057,8 +6099,8 @@ void __cdecl CG_CinematicCameraMyChanges(void)
 
 {
   bool bVar1;
-  CinematicCameraScene *pCVar2;
-  int iVar3;
+  CinematicCameraScene *src;
+  int sceneIndex;
   undefined1 auStack_58 [32];
   char local_38 [32];
   ulonglong local_18;
@@ -6066,15 +6108,15 @@ void __cdecl CG_CinematicCameraMyChanges(void)
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
   bVar1 = Com_GameMode_SupportsFeature(VIEW_CINEMATIC_CAMERA);
   if ((bVar1) && (s_cameraScenes != (CinematicCameraScene *)0x0)) {
-    iVar3 = 0;
+    sceneIndex = 0;
     do {
-      pCVar2 = CG_CinematicCamera_GetScene(iVar3);
-      if ((pCVar2 != (CinematicCameraScene *)0x0) && (pCVar2->sceneName[0] != '\0')) {
-        Core_strcpy(local_38,0x20,pCVar2->sceneName);
-        CG_LoadCinematicCameraFile(local_38,iVar3);
+      src = CG_CinematicCamera_GetScene(sceneIndex);
+      if ((src != (CinematicCameraScene *)0x0) && (src->sceneName[0] != '\0')) {
+        Core_strcpy(local_38,0x20,src->sceneName);
+        CG_LoadCinematicCameraFile(local_38,sceneIndex);
       }
-      iVar3 = iVar3 + 1;
-    } while (iVar3 < 2);
+      sceneIndex = sceneIndex + 1;
+    } while (sceneIndex < 2);
   }
   return;
 }
@@ -6092,9 +6134,9 @@ void __cdecl CG_DevCinematicCameraRunScene_f(void)
   bool bVar2;
   int iVar3;
   int iVar4;
-  int iVar5;
-  LocalClientNum_t LVar6;
-  char *pcVar7;
+  int leadingActorId;
+  LocalClientNum_t localClientNum;
+  char *sceneName;
   
   bVar2 = Com_GameMode_SupportsFeature(VIEW_CINEMATIC_CAMERA);
   pdVar1 = DCONST_DVARBOOL_cg_cinematicCameraEnabled;
@@ -6118,20 +6160,20 @@ void __cdecl CG_DevCinematicCameraRunScene_f(void)
                 );
       return;
     }
-    pcVar7 = Cmd_Argv(1);
-    iVar5 = 0x7ff;
+    sceneName = Cmd_Argv(1);
+    leadingActorId = 0x7ff;
     iVar4 = Cmd_Argc();
     iVar3 = 0x7ff;
     if (2 < iVar4) {
-      iVar5 = Cmd_ArgInt(2);
+      leadingActorId = Cmd_ArgInt(2);
       iVar4 = Cmd_Argc();
       iVar3 = 0x7ff;
       if (3 < iVar4) {
         iVar3 = Cmd_ArgInt(3);
       }
     }
-    LVar6 = Cmd_LocalClientNum();
-    CG_PlayCinematicCamera(LVar6,pcVar7,iVar5,iVar3);
+    localClientNum = Cmd_LocalClientNum();
+    CG_PlayCinematicCamera(localClientNum,sceneName,leadingActorId,iVar3);
   }
   return;
 }
@@ -6168,7 +6210,7 @@ void __cdecl CG_DevCinematicCameraRunScene_f(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawDebugCinematicCamera(LocalClientNum_t param_1)
+void __cdecl CG_DrawDebugCinematicCamera(LocalClientNum_t localClientNum)
 
 {
   CinematicCameraScene *pCVar1;
@@ -6176,14 +6218,14 @@ void __cdecl CG_DrawDebugCinematicCamera(LocalClientNum_t param_1)
   bool bVar3;
   int iVar4;
   cg_t *pcVar5;
-  CameraSceneData *pCVar6;
-  GfxFont *pGVar7;
-  ScreenPlacement *pSVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
+  CameraSceneData *sceneData;
+  GfxFont *font;
+  ScreenPlacement *scrPlace;
+  float fVar6;
+  float fVar7;
+  float x;
   undefined1 auStackY_8e8 [32];
-  char *pcVar12;
+  char *fmt;
   char local_878 [2048];
   ulonglong local_78;
   
@@ -6198,15 +6240,15 @@ void __cdecl CG_DrawDebugCinematicCamera(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_cinematicCameraDebug);
     if ((pdVar2->current).enabled != false) {
-      iVar4 = CG_IsCinematicCameraActive(param_1);
-      fVar11 = 0.0;
+      iVar4 = CG_IsCinematicCameraActive(localClientNum);
+      x = 0.0;
       if (iVar4 == 0) {
         Com_sprintf(local_878,0x800,"^7Scene name: ^5<not active>");
       }
       else {
-        pcVar5 = CG_GetLocalClientGlobals(param_1);
-        pCVar6 = CG_CinematicCamera_GetSceneData(param_1);
-        pCVar1 = pCVar6->currentCameraScene;
+        pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+        sceneData = CG_CinematicCamera_GetSceneData(localClientNum);
+        pCVar1 = sceneData->currentCameraScene;
         if (pCVar1 == (CinematicCameraScene *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_cinematic_camera.cpp",
@@ -6220,45 +6262,44 @@ void __cdecl CG_DrawDebugCinematicCamera(LocalClientNum_t param_1)
                              "scene->numCameraCuts doesn\'t index MAX_SCENE_CUTS\n\t%i not in [0, %i)"
                             );
         }
-        fVar9 = 0.001;
-        fVar10 = pCVar1->cameraCuts[pCVar6->currentCutIndex].time;
-        if (fVar11 < fVar10) {
-          I_fclamp(((float)(pcVar5->time - (pCVar6->currentCutData).startTime) * 0.001) / fVar10,0.0
-                   ,1.0);
+        fVar6 = 0.001;
+        fVar7 = pCVar1->cameraCuts[sceneData->currentCutIndex].time;
+        if (x < fVar7) {
+          I_fclamp(((float)(pcVar5->time - (sceneData->currentCutData).startTime) * 0.001) / fVar7,
+                   0.0,1.0);
         }
-        iVar4 = CG_IsRunningLastSceneCut(pCVar6);
-        if (((iVar4 == 0) && (iVar4 = (pCVar6->nextCutData).startTime, fVar11 <= (float)iVar4)) &&
-           (fVar10 = pCVar1->cameraCuts[(longlong)pCVar6->currentCutIndex + 1].time, fVar11 < fVar10
-           )) {
-          I_fclamp(((float)(pcVar5->time - iVar4) * fVar9) / fVar10,0.0,1.0);
+        iVar4 = CG_IsRunningLastSceneCut(sceneData);
+        if (((iVar4 == 0) && (iVar4 = (sceneData->nextCutData).startTime, x <= (float)iVar4)) &&
+           (fVar7 = pCVar1->cameraCuts[(longlong)sceneData->currentCutIndex + 1].time, x < fVar7)) {
+          I_fclamp(((float)(pcVar5->time - iVar4) * fVar6) / fVar7,0.0,1.0);
         }
-        CG_GetSceneElapsedTime(param_1);
+        CG_GetSceneElapsedTime(localClientNum);
         Com_sprintf(local_878,0x800,
                     "^7Scene name: ^5%s\n^7Scene time: ^5%g\n^7Num Cuts: ^5%d\n^7Cut Index: ^5%d\n^7Cut Time: ^5%g, %.3g\n^7Next cut time: ^5%g, %.3g\n^7Actors: ^5%d, %d\n"
                    );
       }
       if (activeScreenPlacementMode == SCRMODE_FULL) {
-        pSVar8 = &scrPlaceFull;
+        scrPlace = &scrPlaceFull;
       }
       else {
         if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
           if (activeScreenPlacementMode == SCRMODE_INVALID) {
             iVar4 = 0x7f;
-            pcVar12 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+            fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
           }
           else {
             iVar4 = 0x82;
-            pcVar12 = "Unsupported activeScreenPlacementMode";
+            fmt = "Unsupported activeScreenPlacementMode";
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                             iVar4,ASSERT_TYPE_ASSERT,"",pcVar12);
+                             iVar4,ASSERT_TYPE_ASSERT,"",fmt);
         }
-        pSVar8 = scrPlaceViewDisplay + (int)param_1;
+        scrPlace = scrPlaceViewDisplay + (int)localClientNum;
       }
-      fVar10 = 0.25;
-      pGVar7 = UI_GetFontHandle(pSVar8,6,0.25);
-      UI_DrawText(pSVar8,local_878,0x800,pGVar7,fVar11,20.0,1,1,fVar10,&colorWhite,3);
+      fVar7 = 0.25;
+      font = UI_GetFontHandle(scrPlace,6,0.25);
+      UI_DrawText(scrPlace,local_878,0x800,font,x,20.0,1,1,fVar7,&colorWhite,3);
     }
   }
   return;

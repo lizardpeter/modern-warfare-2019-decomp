@@ -10,37 +10,37 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_HudElemMP_ScrNewTeamHudElem(scrContext_t *param_1)
+void __cdecl G_HudElemMP_ScrNewTeamHudElem(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
-  scr_string_t **ppsVar4;
+  scr_string_t stringValue;
+  char *error;
+  scr_string_t **ppsVar2;
+  uint uVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  uint uVar7;
   
-  sVar2 = Scr_GetConstString(param_1,0);
+  stringValue = Scr_GetConstString(scrContext,0);
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar1) {
-    uVar5 = 1;
-    ppsVar4 = S_TEAMS_SP_SCR_STRINGS;
+    uVar3 = 1;
+    ppsVar2 = S_TEAMS_SP_SCR_STRINGS;
     do {
-      ppsVar4 = ppsVar4 + 1;
-      if (sVar2 == **ppsVar4) goto LAB_140d87430;
-      uVar5 = uVar5 + 1;
-    } while (uVar5 < 5);
-    if (sVar2 != scr_const.only_sky) {
+      ppsVar2 = ppsVar2 + 1;
+      if (stringValue == **ppsVar2) goto LAB_140d87430;
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < 5);
+    if (stringValue != scr_const.only_sky) {
 LAB_140d873f9:
-      SL_ConvertToString(sVar2);
-      pcVar3 = va("unknown team \'%s\'");
-      Scr_Error(COM_ERR_3587,param_1,pcVar3);
+      SL_ConvertToString(stringValue);
+      error = va("unknown team \'%s\'");
+      Scr_Error(COM_ERR_3587,scrContext,error);
       return;
     }
-    uVar6 = 0;
+    uVar4 = 0;
   }
-  else if (sVar2 == scr_const.freelook) {
+  else if (stringValue == scr_const.freelook) {
     bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -49,31 +49,31 @@ LAB_140d873f9:
                          "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ))"
                          ,"%s\n\tFreeLook is MP only");
     }
-    uVar6 = 0xcb;
+    uVar4 = 0xcb;
   }
   else {
-    uVar7 = 0;
-    uVar6 = 0;
-    ppsVar4 = S_TEAMS_MP_SCR_STRINGS;
-    uVar5 = uVar7;
+    uVar5 = 0;
+    uVar4 = 0;
+    ppsVar2 = S_TEAMS_MP_SCR_STRINGS;
+    uVar3 = uVar5;
     do {
-      if (sVar2 == **ppsVar4) goto LAB_140d87430;
-      uVar5 = uVar5 + 1;
-      ppsVar4 = ppsVar4 + 1;
-    } while (uVar5 < 0xcb);
-    uVar5 = uVar7;
-    if ((sVar2 == scr_const.none) || (sVar2 == scr_const.neutral)) {
+      if (stringValue == **ppsVar2) goto LAB_140d87430;
+      uVar3 = uVar3 + 1;
+      ppsVar2 = ppsVar2 + 1;
+    } while (uVar3 < 0xcb);
+    uVar3 = uVar5;
+    if ((stringValue == scr_const.none) || (stringValue == scr_const.neutral)) {
 LAB_140d87430:
-      uVar6 = uVar5;
-      if (((int)uVar6 < 0) || (0xff < uVar6)) {
+      uVar4 = uVar3;
+      if (((int)uVar4 < 0) || (0xff < uVar4)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
     }
-    else if (sVar2 != scr_const.only_sky) goto LAB_140d873f9;
+    else if (stringValue != scr_const.only_sky) goto LAB_140d873f9;
   }
-  G_HudElem_ScrCreate(param_1,0x7ff,uVar6 & 0xff);
+  G_HudElem_ScrCreate(scrContext,0x7ff,uVar4 & 0xff);
   return;
 }
 
@@ -126,7 +126,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_HudElemMP_UpdateClient(gclient_s *param_1,int param_2,hudelem_update_t param_3)
+void __cdecl G_HudElemMP_UpdateClient(gclient_s *client,int clientNum,hudelem_update_t which)
 
 {
   byte bVar1;
@@ -144,13 +144,13 @@ void __cdecl G_HudElemMP_UpdateClient(gclient_s *param_1,int param_2,hudelem_upd
   longlong lVar13;
   int *piVar14;
   
-  if ((param_2 < 0) || (level.maxclients <= param_2)) {
+  if ((clientNum < 0) || (level.maxclients <= clientNum)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_hudelem_mp.cpp",0x31,
                        ASSERT_TYPE_ASSERT,"( ( clientNum >= 0 && clientNum < level.maxclients ) )",
                        "( clientNum ) = %i");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -161,19 +161,19 @@ void __cdecl G_HudElemMP_UpdateClient(gclient_s *param_1,int param_2,hudelem_upd
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_2].r.isInUse != g_entityIsInUse[param_2]) {
+  if (g_entities[clientNum].r.isInUse != g_entityIsInUse[clientNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_2] == '\0') {
+  if (g_entityIsInUse[clientNum] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_hudelem_mp.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( clientNum ))","%s");
   }
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_hudelem_mp.cpp",0x33,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
@@ -196,16 +196,16 @@ void __cdecl G_HudElemMP_UpdateClient(gclient_s *param_1,int param_2,hudelem_upd
       }
       bVar1 = *(byte *)(piVar14 + 1);
       if (bVar1 != 0) {
-        uVar2 = *(uint *)&(param_1->sess).cs.team;
+        uVar2 = *(uint *)&(client->sess).cs.team;
         if ((bVar1 != uVar2) &&
-           ((((param_1->sess).cs.isMLGSpectator == false || (1 < uVar2 - 0xc9)) ||
-            ((uint)bVar1 != *(uint *)&(param_1->sess).mlgSpectatingTeam)))) goto LAB_140d878ba;
+           ((((client->sess).cs.isMLGSpectator == false || (1 < uVar2 - 0xc9)) ||
+            ((uint)bVar1 != *(uint *)&(client->sess).mlgSpectatingTeam)))) goto LAB_140d878ba;
       }
-      if ((*piVar14 == 0x7ff) || (*piVar14 == param_2)) {
+      if ((*piVar14 == 0x7ff) || (*piVar14 == clientNum)) {
         if (*(uchar *)((longlong)piVar14 + 5) == '\0') {
-          if ((param_3 & HUDELEM_UPDATE_CURRENT) != 0) {
+          if ((which & HUDELEM_UPDATE_CURRENT) != 0) {
             if (iVar11 < 0x1e) {
-              if (((param_1->sess).isInKillcam == 0) || (*(uchar *)((longlong)piVar14 + 6) != '\0'))
+              if (((client->sess).isInKillcam == 0) || (*(uchar *)((longlong)piVar14 + 6) != '\0'))
               {
                 lVar7 = (longlong)iVar11;
                 iVar11 = iVar11 + 1;
@@ -218,13 +218,13 @@ void __cdecl G_HudElemMP_UpdateClient(gclient_s *param_1,int param_2,hudelem_upd
             }
           }
         }
-        else if ((param_3 & HUDELEM_UPDATE_ARCHIVAL) != 0) {
+        else if ((which & HUDELEM_UPDATE_ARCHIVAL) != 0) {
           if (iVar9 < 0xf) {
             lVar7 = (longlong)iVar9;
             iVar9 = iVar9 + 1;
             lVar7 = lVar7 * 0xb8 + 0x4508;
 LAB_140d8781b:
-            puVar8 = (undefined8 *)((longlong)(param_1->ps).pm_flags.m_flags + lVar7 + -0x14);
+            puVar8 = (undefined8 *)((longlong)(client->ps).pm_flags.m_flags + lVar7 + -0x14);
             uVar3 = *(undefined8 *)(piVar14 + -0x2c);
             *puVar8 = *(undefined8 *)&((game_hudelem_t *)(piVar14 + -0x2e))->elem;
             puVar8[1] = uVar3;
@@ -292,13 +292,13 @@ LAB_140d878ba:
       Com_PrintWarning(0,"MAX_HUDELEMS_CURRENT exceeded, skipping hudelem update.\n");
     }
   }
-  if (((param_3 & HUDELEM_UPDATE_ARCHIVAL) != 0) && (iVar9 < 0xf)) {
-    phVar10 = (param_1->ps).hud.archival + iVar9;
+  if (((which & HUDELEM_UPDATE_ARCHIVAL) != 0) && (iVar9 < 0xf)) {
+    phVar10 = (client->ps).hud.archival + iVar9;
     do {
       if (phVar10->type == HE_TYPE_FREE) {
         if (iVar9 < 0xf) {
           uVar12 = (ulonglong)(0xf - iVar9);
-          phVar10 = (param_1->ps).hud.archival + iVar9;
+          phVar10 = (client->ps).hud.archival + iVar9;
           do {
             iVar9 = memcmp(phVar10,&g_dummyHudZero,0xb8);
             if (iVar9 != 0) {
@@ -314,7 +314,7 @@ LAB_140d878ba:
         }
         break;
       }
-      memset((param_1->ps).hud.archival + iVar9,0,0xb8);
+      memset((client->ps).hud.archival + iVar9,0,0xb8);
       if (phVar10->type != HE_TYPE_FREE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_hudelem_mp.cpp",0x78,
@@ -325,15 +325,15 @@ LAB_140d878ba:
       phVar10 = phVar10 + 1;
     } while (iVar9 < 0xf);
   }
-  if (((param_3 & HUDELEM_UPDATE_CURRENT) != 0) && (iVar11 < 0x1e)) {
-    phVar10 = (param_1->ps).hud.current + iVar11;
+  if (((which & HUDELEM_UPDATE_CURRENT) != 0) && (iVar11 < 0x1e)) {
+    phVar10 = (client->ps).hud.current + iVar11;
     do {
       if (phVar10->type == HE_TYPE_FREE) {
         if (0x1d < iVar11) {
           return;
         }
         uVar12 = (ulonglong)(0x1e - iVar11);
-        phVar10 = (param_1->ps).hud.current + iVar11;
+        phVar10 = (client->ps).hud.current + iVar11;
         do {
           iVar9 = memcmp(phVar10,&g_dummyHudZero,0xb8);
           if (iVar9 != 0) {
@@ -348,7 +348,7 @@ LAB_140d878ba:
         } while (uVar12 != 0);
         return;
       }
-      memset((param_1->ps).hud.current + iVar11,0,0xb8);
+      memset((client->ps).hud.current + iVar11,0,0xb8);
       if (phVar10->type != HE_TYPE_FREE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_hudelem_mp.cpp",0x8a,
@@ -365,23 +365,23 @@ LAB_140d878ba:
 
 // 140D87D90  HudElem_ClearClientSingle  (game_mp/g_hudelem_mp.cpp:174)
 
-void __cdecl HudElem_ClearClientSingle(hudelem_t *param_1,int param_2)
+void __cdecl HudElem_ClearClientSingle(hudelem_t *elems,int max)
 
 {
   int iVar1;
   ulonglong uVar2;
   hudelem_t *phVar3;
   
-  if (0 < param_2) {
+  if (0 < max) {
     iVar1 = 0;
-    phVar3 = param_1;
+    phVar3 = elems;
     do {
       if (phVar3->type == HE_TYPE_FREE) {
-        if (param_2 <= iVar1) {
+        if (max <= iVar1) {
           return;
         }
-        phVar3 = param_1 + iVar1;
-        uVar2 = (ulonglong)(uint)(param_2 - iVar1);
+        phVar3 = elems + iVar1;
+        uVar2 = (ulonglong)(uint)(max - iVar1);
         do {
           iVar1 = memcmp(phVar3,&g_dummyHudZero,0xb8);
           if (iVar1 != 0) {
@@ -396,7 +396,7 @@ void __cdecl HudElem_ClearClientSingle(hudelem_t *param_1,int param_2)
         } while (uVar2 != 0);
         return;
       }
-      memset(param_1 + iVar1,0,0xb8);
+      memset(elems + iVar1,0,0xb8);
       if (phVar3->type != HE_TYPE_FREE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_hudelem_mp.cpp",0xb4,
@@ -404,7 +404,7 @@ void __cdecl HudElem_ClearClientSingle(hudelem_t *param_1,int param_2)
       }
       iVar1 = iVar1 + 1;
       phVar3 = phVar3 + 1;
-    } while (iVar1 < param_2);
+    } while (iVar1 < max);
   }
   return;
 }
@@ -422,19 +422,19 @@ void __cdecl HudElem_ClearClientSingle(hudelem_t *param_1,int param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl G_HudElemMP_ClearClient(gclient_s *param_1,hudelem_update_t param_2)
+void __cdecl G_HudElemMP_ClearClient(gclient_s *client,hudelem_update_t which)
 
 {
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_hudelem_mp.cpp",0xc3,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  if ((param_2 & HUDELEM_UPDATE_CURRENT) != 0) {
-    HudElem_ClearClientSingle((param_1->ps).hud.current,0x1e);
+  if ((which & HUDELEM_UPDATE_CURRENT) != 0) {
+    HudElem_ClearClientSingle((client->ps).hud.current,0x1e);
   }
-  if ((param_2 & HUDELEM_UPDATE_ARCHIVAL) != 0) {
-    HudElem_ClearClientSingle((param_1->ps).hud.archival,0xf);
+  if ((which & HUDELEM_UPDATE_ARCHIVAL) != 0) {
+    HudElem_ClearClientSingle((client->ps).hud.archival,0xf);
   }
   return;
 }

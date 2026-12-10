@@ -12,13 +12,14 @@ void __cdecl BG_LookAt_Init(void)
   int iVar1;
   scr_string_t sVar2;
   char *pcVar3;
-  int iVar4;
-  longlong lVar5;
-  float *pfVar6;
-  longlong lVar7;
-  float *pfVar8;
-  float fVar9;
-  double dVar10;
+  int row;
+  longlong lVar4;
+  float *pfVar5;
+  longlong lVar6;
+  float *pfVar7;
+  float fVar8;
+  double dVar9;
+  undefined1 auVar10 [64];
   undefined1 auVar11 [64];
   undefined1 auVar12 [64];
   undefined1 auVar13 [64];
@@ -26,7 +27,7 @@ void __cdecl BG_LookAt_Init(void)
   undefined1 auVar15 [64];
   undefined1 auVar16 [64];
   undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
+  undefined1 auVar18 [16];
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
@@ -34,11 +35,10 @@ void __cdecl BG_LookAt_Init(void)
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
+  undefined1 auVar26 [64];
   undefined1 auVar27 [64];
   undefined1 auVar28 [64];
   undefined1 auVar29 [64];
-  undefined1 auVar30 [64];
   StringTable *local_res8;
   undefined1 extraout_var [56];
   undefined1 extraout_var_00 [56];
@@ -50,14 +50,14 @@ void __cdecl BG_LookAt_Init(void)
   undefined1 extraout_var_06 [56];
   
   if (!s_lookAtInitialized) {
-    iVar4 = 0;
+    row = 0;
     s_lookAtInitialized = true;
     s_lookAtNumStates = 0;
     StringTable_GetAsset("lookatstates.csv",&local_res8);
     iVar1 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,"lookatstates.csv");
     if (iVar1 == 0) {
       iVar1 = StringTable_GetRowCount(local_res8);
-      lVar7 = (longlong)iVar1;
+      lVar6 = (longlong)iVar1;
       if (8 < iVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_lookat.cpp",0x30,
@@ -65,119 +65,119 @@ void __cdecl BG_LookAt_Init(void)
                            "%s\n\tToo many lookat states defined.");
       }
       if (0 < iVar1) {
-        pfVar8 = &s_lookAtLimits[0].m_maxDownPitch;
-        auVar27 = ZEXT464(0x43340000);
-        auVar28 = ZEXT464(0xc3340000);
-        auVar30 = ZEXT464(0x3f800000);
-        auVar29 = ZEXT1264(ZEXT812(0));
+        pfVar7 = &s_lookAtLimits[0].m_maxDownPitch;
+        auVar26 = ZEXT464(0x43340000);
+        auVar27 = ZEXT464(0xc3340000);
+        auVar29 = ZEXT464(0x3f800000);
+        auVar28 = ZEXT1264(ZEXT812(0));
         do {
-          pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,0);
+          pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,0);
           sVar2 = SL_GetString_(pcVar3,0,0x16);
-          ((XAnimLookAtLimits *)(pfVar8 + -2))->m_statename = sVar2;
-          pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,1);
-          dVar10 = atof(pcVar3);
-          fVar9 = I_fclamp((float)dVar10,auVar28._0_4_,auVar27._0_4_);
-          pfVar8[-1] = fVar9;
-          pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,2);
-          dVar10 = atof(pcVar3);
-          fVar9 = I_fclamp((float)dVar10,auVar28._0_4_,auVar27._0_4_);
-          *pfVar8 = fVar9;
-          pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,3);
-          dVar10 = atof(pcVar3);
-          fVar9 = I_fclamp((float)dVar10,auVar28._0_4_,auVar27._0_4_);
-          pfVar8[1] = fVar9;
-          pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,4);
-          dVar10 = atof(pcVar3);
-          fVar9 = I_fclamp((float)dVar10,auVar28._0_4_,auVar27._0_4_);
-          pfVar8[2] = fVar9;
-          pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,5);
-          auVar11._0_8_ = atof(pcVar3);
-          auVar11._8_56_ = extraout_var;
-          auVar19._0_4_ = (float)auVar11._0_8_;
-          auVar19._4_12_ = auVar11._4_12_;
-          auVar19 = vmaxss_avx(auVar19,auVar29._0_16_);
-          pfVar8[3] = auVar19._0_4_;
-          pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,6);
-          dVar10 = atof(pcVar3);
-          fVar9 = I_fclamp((float)dVar10,auVar28._0_4_,auVar27._0_4_);
-          pfVar8[4] = fVar9;
-          pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,7);
-          dVar10 = atof(pcVar3);
-          fVar9 = I_fclamp((float)dVar10,auVar28._0_4_,auVar27._0_4_);
-          pfVar8[5] = fVar9;
-          pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,8);
-          dVar10 = atof(pcVar3);
-          fVar9 = I_fclamp((float)dVar10,auVar28._0_4_,auVar27._0_4_);
+          ((XAnimLookAtLimits *)(pfVar7 + -2))->m_statename = sVar2;
+          pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,1);
+          dVar9 = atof(pcVar3);
+          fVar8 = I_fclamp((float)dVar9,auVar27._0_4_,auVar26._0_4_);
+          pfVar7[-1] = fVar8;
+          pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,2);
+          dVar9 = atof(pcVar3);
+          fVar8 = I_fclamp((float)dVar9,auVar27._0_4_,auVar26._0_4_);
+          *pfVar7 = fVar8;
+          pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,3);
+          dVar9 = atof(pcVar3);
+          fVar8 = I_fclamp((float)dVar9,auVar27._0_4_,auVar26._0_4_);
+          pfVar7[1] = fVar8;
+          pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,4);
+          dVar9 = atof(pcVar3);
+          fVar8 = I_fclamp((float)dVar9,auVar27._0_4_,auVar26._0_4_);
+          pfVar7[2] = fVar8;
+          pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,5);
+          auVar10._0_8_ = atof(pcVar3);
+          auVar10._8_56_ = extraout_var;
+          auVar18._0_4_ = (float)auVar10._0_8_;
+          auVar18._4_12_ = auVar10._4_12_;
+          auVar18 = vmaxss_avx(auVar18,auVar28._0_16_);
+          pfVar7[3] = auVar18._0_4_;
+          pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,6);
+          dVar9 = atof(pcVar3);
+          fVar8 = I_fclamp((float)dVar9,auVar27._0_4_,auVar26._0_4_);
+          pfVar7[4] = fVar8;
+          pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,7);
+          dVar9 = atof(pcVar3);
+          fVar8 = I_fclamp((float)dVar9,auVar27._0_4_,auVar26._0_4_);
+          pfVar7[5] = fVar8;
+          pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,8);
+          dVar9 = atof(pcVar3);
+          fVar8 = I_fclamp((float)dVar9,auVar27._0_4_,auVar26._0_4_);
           iVar1 = 0xd;
-          pfVar8[6] = fVar9;
-          lVar5 = 4;
-          pfVar6 = pfVar8 + 0xb;
+          pfVar7[6] = fVar8;
+          lVar4 = 4;
+          pfVar5 = pfVar7 + 0xb;
           do {
-            pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,iVar1 + -4);
+            pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,iVar1 + -4);
+            auVar11._0_8_ = atof(pcVar3);
+            auVar11._8_56_ = extraout_var_00;
+            auVar19._0_4_ = (float)auVar11._0_8_;
+            auVar19._4_12_ = auVar11._4_12_;
+            auVar18 = vmaxss_avx(auVar19,auVar28._0_16_);
+            auVar18 = vminss_avx(auVar18,auVar29._0_16_);
+            pfVar5[-4] = auVar18._0_4_;
+            pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,iVar1);
             auVar12._0_8_ = atof(pcVar3);
-            auVar12._8_56_ = extraout_var_00;
+            auVar12._8_56_ = extraout_var_01;
             auVar20._0_4_ = (float)auVar12._0_8_;
             auVar20._4_12_ = auVar12._4_12_;
-            auVar19 = vmaxss_avx(auVar20,auVar29._0_16_);
-            auVar19 = vminss_avx(auVar19,auVar30._0_16_);
-            pfVar6[-4] = auVar19._0_4_;
-            pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,iVar1);
+            auVar18 = vmaxss_avx(auVar20,auVar28._0_16_);
+            auVar18 = vminss_avx(auVar18,auVar29._0_16_);
+            *pfVar5 = auVar18._0_4_;
+            pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,iVar1 + 4);
             auVar13._0_8_ = atof(pcVar3);
-            auVar13._8_56_ = extraout_var_01;
+            auVar13._8_56_ = extraout_var_02;
             auVar21._0_4_ = (float)auVar13._0_8_;
             auVar21._4_12_ = auVar13._4_12_;
-            auVar19 = vmaxss_avx(auVar21,auVar29._0_16_);
-            auVar19 = vminss_avx(auVar19,auVar30._0_16_);
-            *pfVar6 = auVar19._0_4_;
-            pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,iVar1 + 4);
+            auVar18 = vmaxss_avx(auVar21,auVar27._0_16_);
+            auVar18 = vminss_avx(auVar18,auVar26._0_16_);
+            pfVar5[4] = auVar18._0_4_;
+            pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,iVar1 + 8);
             auVar14._0_8_ = atof(pcVar3);
-            auVar14._8_56_ = extraout_var_02;
+            auVar14._8_56_ = extraout_var_03;
             auVar22._0_4_ = (float)auVar14._0_8_;
             auVar22._4_12_ = auVar14._4_12_;
-            auVar19 = vmaxss_avx(auVar22,auVar28._0_16_);
-            auVar19 = vminss_avx(auVar19,auVar27._0_16_);
-            pfVar6[4] = auVar19._0_4_;
-            pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,iVar1 + 8);
+            auVar18 = vmaxss_avx(auVar22,auVar27._0_16_);
+            auVar18 = vminss_avx(auVar18,auVar26._0_16_);
+            pfVar5[8] = auVar18._0_4_;
+            pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,iVar1 + 0xc);
             auVar15._0_8_ = atof(pcVar3);
-            auVar15._8_56_ = extraout_var_03;
+            auVar15._8_56_ = extraout_var_04;
             auVar23._0_4_ = (float)auVar15._0_8_;
             auVar23._4_12_ = auVar15._4_12_;
-            auVar19 = vmaxss_avx(auVar23,auVar28._0_16_);
-            auVar19 = vminss_avx(auVar19,auVar27._0_16_);
-            pfVar6[8] = auVar19._0_4_;
-            pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,iVar1 + 0xc);
+            auVar18 = vmaxss_avx(auVar23,auVar27._0_16_);
+            auVar18 = vminss_avx(auVar18,auVar26._0_16_);
+            pfVar5[0xc] = auVar18._0_4_;
+            pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,iVar1 + 0x10);
             auVar16._0_8_ = atof(pcVar3);
-            auVar16._8_56_ = extraout_var_04;
+            auVar16._8_56_ = extraout_var_05;
             auVar24._0_4_ = (float)auVar16._0_8_;
             auVar24._4_12_ = auVar16._4_12_;
-            auVar19 = vmaxss_avx(auVar24,auVar28._0_16_);
-            auVar19 = vminss_avx(auVar19,auVar27._0_16_);
-            pfVar6[0xc] = auVar19._0_4_;
-            pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,iVar1 + 0x10);
+            auVar18 = vmaxss_avx(auVar24,auVar27._0_16_);
+            auVar18 = vminss_avx(auVar18,auVar26._0_16_);
+            pfVar5[0x10] = auVar18._0_4_;
+            pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,iVar1 + 0x14);
             auVar17._0_8_ = atof(pcVar3);
-            auVar17._8_56_ = extraout_var_05;
+            auVar17._8_56_ = extraout_var_06;
+            iVar1 = iVar1 + 1;
             auVar25._0_4_ = (float)auVar17._0_8_;
             auVar25._4_12_ = auVar17._4_12_;
-            auVar19 = vmaxss_avx(auVar25,auVar28._0_16_);
-            auVar19 = vminss_avx(auVar19,auVar27._0_16_);
-            pfVar6[0x10] = auVar19._0_4_;
-            pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,iVar1 + 0x14);
-            auVar18._0_8_ = atof(pcVar3);
-            auVar18._8_56_ = extraout_var_06;
-            iVar1 = iVar1 + 1;
-            auVar26._0_4_ = (float)auVar18._0_8_;
-            auVar26._4_12_ = auVar18._4_12_;
-            auVar19 = vmaxss_avx(auVar26,auVar28._0_16_);
-            auVar19 = vminss_avx(auVar19,auVar27._0_16_);
-            pfVar6[0x14] = auVar19._0_4_;
-            lVar5 = lVar5 + -1;
-            pfVar6 = pfVar6 + 1;
-          } while (lVar5 != 0);
+            auVar18 = vmaxss_avx(auVar25,auVar27._0_16_);
+            auVar18 = vminss_avx(auVar18,auVar26._0_16_);
+            pfVar5[0x14] = auVar18._0_4_;
+            lVar4 = lVar4 + -1;
+            pfVar5 = pfVar5 + 1;
+          } while (lVar4 != 0);
           s_lookAtNumStates = s_lookAtNumStates + 1;
-          iVar4 = iVar4 + 1;
-          pfVar8 = pfVar8 + 0x25;
-          lVar7 = lVar7 + -1;
-        } while (lVar7 != 0);
+          row = row + 1;
+          pfVar7 = pfVar7 + 0x25;
+          lVar6 = lVar6 + -1;
+        } while (lVar6 != 0);
       }
     }
   }
@@ -189,7 +189,7 @@ void __cdecl BG_LookAt_Init(void)
 // global s_lookAtInitialized 148a8f550 HighGlobal bool (1)
 // global s_lookAtNumStates 148a8f554 HighGlobal int (4)
 
-uchar __cdecl BG_LookAt_GetStateId(scr_string_t param_1)
+uchar __cdecl BG_LookAt_GetStateId(scr_string_t statename)
 
 {
   scr_string_t *psVar1;
@@ -212,7 +212,7 @@ uchar __cdecl BG_LookAt_GetStateId(scr_string_t param_1)
       psVar1 = &pXVar5->m_statename;
       pXVar5 = pXVar5 + 1;
       uVar2 = (uchar)iVar3;
-      if (*psVar1 != param_1) {
+      if (*psVar1 != statename) {
         uVar2 = uVar4;
       }
       iVar3 = iVar3 + 1;
@@ -258,15 +258,15 @@ void __cdecl BG_LookAt_Shutdown(void)
 // 1402C7490  BG_GetLookAtLimits  (bgame/bg_lookat.cpp:114)
 // global s_lookAtNumStates 148a8f554 HighGlobal int (4)
 
-XAnimLookAtLimits * __cdecl BG_GetLookAtLimits(int param_1)
+XAnimLookAtLimits * __cdecl BG_GetLookAtLimits(int iState)
 
 {
-  if ((uint)s_lookAtNumStates <= (uint)param_1) {
+  if ((uint)s_lookAtNumStates <= (uint)iState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_lookat.cpp",0x73,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iState ) < (unsigned)( s_lookAtNumStates )",
                        "iState doesn\'t index s_lookAtNumStates\n\t%i not in [0, %i)");
   }
-  return s_lookAtLimits + param_1;
+  return s_lookAtLimits + iState;
 }
 

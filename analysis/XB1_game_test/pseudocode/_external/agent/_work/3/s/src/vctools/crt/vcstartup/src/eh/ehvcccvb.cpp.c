@@ -4,12 +4,11 @@
 
 void __cdecl
 _eh_vector_vbase_copy_constructor_iterator_
-          (void *param_1,void *param_2,ulong64 param_3,int param_4,
-          _func___cdecl_void_void_ptr_void_ptr *param_5,_func___cdecl_void_void_ptr *param_6)
+          (void *dst,void *src,ulong64 size,int count,
+          _func___cdecl_void_void_ptr_void_ptr *constructor,_func___cdecl_void_void_ptr *destructor)
 
 {
-  _eh_vector_vbase_copy_constructor_iterator_
-            (param_1,param_2,param_3,(longlong)param_4,param_5,param_6);
+  _eh_vector_vbase_copy_constructor_iterator_(dst,src,size,(longlong)count,constructor,destructor);
   return;
 }
 
@@ -18,13 +17,13 @@ _eh_vector_vbase_copy_constructor_iterator_
 
 void __cdecl
 _eh_vector_vbase_copy_constructor_iterator_
-          (void *param_1,void *param_2,ulong64 param_3,ulong64 param_4,
-          _func___cdecl_void_void_ptr_void_ptr *param_5,_func___cdecl_void_void_ptr *param_6)
+          (void *dst,void *src,ulong64 size,ulong64 count,
+          _func___cdecl_void_void_ptr_void_ptr *constructor,_func___cdecl_void_void_ptr *destructor)
 
 {
   ulong64 uVar1;
   
-  for (uVar1 = 0; uVar1 != param_4; uVar1 = uVar1 + 1) {
+  for (uVar1 = 0; uVar1 != count; uVar1 = uVar1 + 1) {
     _guard_dispatch_icall_nop();
   }
   return;

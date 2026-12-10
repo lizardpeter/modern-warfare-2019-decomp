@@ -126,15 +126,15 @@ char * __cdecl DS_GetConfigName(void)
 GameModeType __cdecl DS_GetGameMode(void)
 
 {
-  GameModeType GVar1;
-  bool bVar2;
+  GameModeType gameMode;
+  bool bVar1;
   
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  bVar2 = BG_GameInterface_GameModeIsOnline(GVar1);
-  if (!bVar2) {
-    GVar1 = MP;
+  gameMode = Com_GameMode_GetActiveGameMode();
+  bVar1 = BG_GameInterface_GameModeIsOnline(gameMode);
+  if (!bVar1) {
+    gameMode = MP;
   }
-  return GVar1;
+  return gameMode;
 }
 
 
@@ -178,10 +178,10 @@ void __cdecl DS_PopulateBuildVars(void)
   bool bVar3;
   char cVar4;
   int iVar5;
-  XAssetHeader XVar6;
+  XAssetHeader rawfile;
+  char *pcVar6;
   char *pcVar7;
-  char *pcVar8;
-  char *pcVar9;
+  char *str;
   undefined1 auStack_e8 [32];
   bdJSONDeserializer local_c8;
   undefined8 local_a8;
@@ -192,10 +192,10 @@ void __cdecl DS_PopulateBuildVars(void)
   
   local_a8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
-  XVar6 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,"version.txt",1);
+  rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,"version.txt",1);
   iVar5 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,"version.txt");
   if (iVar5 == 0) {
-    DB_GetRawBuffer(XVar6.rawfile,&local_98,0x80);
+    DB_GetRawBuffer(rawfile.rawfile,&local_98,0x80);
     bdJSONDeserializer::bdJSONDeserializer(&local_c8);
     bdJSONDeserializer::parse(&local_c8,&local_98);
     bVar1 = bdJSONDeserializer::getInt32(&local_c8,"data_build_number",&s_dataBuildNumber);
@@ -219,26 +219,26 @@ void __cdecl DS_PopulateBuildVars(void)
     else {
       Com_PrintWarning(0x19,"DS_PopulateBuildVars :: compass_build_id read failed\n");
       local_19 = 0;
-      pcVar9 = &local_98;
-      pcVar7 = strchr(" \t\r\n",(int)local_98);
-      while (pcVar7 != (char *)0x0) {
-        pcVar9 = pcVar9 + 1;
-        pcVar7 = strchr(" \t\r\n",(int)*pcVar9);
+      str = &local_98;
+      pcVar6 = strchr(" \t\r\n",(int)local_98);
+      while (pcVar6 != (char *)0x0) {
+        str = str + 1;
+        pcVar6 = strchr(" \t\r\n",(int)*str);
       }
-      cVar4 = *pcVar9;
-      pcVar7 = pcVar9;
+      cVar4 = *str;
+      pcVar6 = str;
       if (cVar4 != '\0') {
         do {
-          pcVar8 = strchr(" \t\r\n",(int)cVar4);
-          if (pcVar8 != (char *)0x0) break;
-          pcVar7 = pcVar7 + 1;
-          cVar4 = *pcVar7;
+          pcVar7 = strchr(" \t\r\n",(int)cVar4);
+          if (pcVar7 != (char *)0x0) break;
+          pcVar6 = pcVar6 + 1;
+          cVar4 = *pcVar6;
         } while (cVar4 != '\0');
-        if (*pcVar7 != '\0') {
-          *pcVar7 = '\0';
+        if (*pcVar6 != '\0') {
+          *pcVar6 = '\0';
         }
-        if ((pcVar9 != (char *)0x0) && (*pcVar9 != '\0')) {
-          s_dataBuildNumber = I_atoui(pcVar9);
+        if ((str != (char *)0x0) && (*str != '\0')) {
+          s_dataBuildNumber = I_atoui(str);
           Com_PrintWarning(0x19,"DS_PopulateBuildVars :: data_build_number reset to %d\n");
         }
       }
@@ -253,10 +253,10 @@ void __cdecl DS_PopulateBuildVars(void)
 
 // 1409AE170  Core_strcpy<17>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<17>(char (*param_1) [17],char *param_2)
+void __cdecl Core_strcpy<17>(char (*dest) [17],char *src)
 
 {
-  Core_strcpy(*param_1,0x11,param_2);
+  Core_strcpy(*dest,0x11,src);
   return;
 }
 

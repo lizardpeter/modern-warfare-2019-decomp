@@ -42,7 +42,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Objectives_Save(MemoryFile *param_1)
+void __cdecl G_Objectives_Save(MemoryFile *memFile)
 
 {
   bool bVar1;
@@ -50,7 +50,7 @@ void __cdecl G_Objectives_Save(MemoryFile *param_1)
   char local_res8 [8];
   int local_res10 [2];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
@@ -65,7 +65,7 @@ void __cdecl G_Objectives_Save(MemoryFile *param_1)
 LAB_140a4ccfb:
     local_res8[0] = '\0';
   }
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   bVar1 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
   if (bVar1) {
     bVar1 = G_GameInterface_PlayingBR();
@@ -77,16 +77,16 @@ LAB_140a4cd34:
   local_res10[0] = 0;
   do {
     if (level.objectives[local_res10[0]].state != OBJST_EMPTY) {
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       if (local_res8[0] != '\0') {
-        MemFile_WriteData(param_1,200,expandedObjectiveMapping + local_res10[0]);
+        MemFile_WriteData(memFile,200,expandedObjectiveMapping + local_res10[0]);
       }
-      MemFile_WriteData(param_1,0x148,level.objectives + local_res10[0]);
+      MemFile_WriteData(memFile,0x148,level.objectives + local_res10[0]);
     }
     local_res10[0] = local_res10[0] + 1;
   } while (local_res10[0] < iVar2);
   local_res10[0] = -1;
-  MemFile_WriteData(param_1,4,local_res10);
+  MemFile_WriteData(memFile,4,local_res10);
   return;
 }
 
@@ -119,7 +119,7 @@ LAB_140a4cd34:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Objectives_Load(MemoryFile *param_1)
+void __cdecl G_Objectives_Load(MemoryFile *memFile)
 
 {
   bool bVar1;
@@ -128,12 +128,12 @@ void __cdecl G_Objectives_Load(MemoryFile *param_1)
   char local_res8 [8];
   int local_res10 [2];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   bVar1 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
   if ((bVar1) && (bVar1 = G_GameInterface_PlayingBR(), bVar1)) {
     bVar1 = true;
@@ -145,20 +145,20 @@ void __cdecl G_Objectives_Load(MemoryFile *param_1)
   if (!bVar1) {
     iVar3 = 0x20;
   }
-  MemFile_ReadData(param_1,4,local_res10);
+  MemFile_ReadData(memFile,4,local_res10);
   while (-1 < local_res10[0]) {
     if (iVar3 <= local_res10[0]) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d87390);
     }
     if (local_res8[0] != '\0') {
-      MemFile_ReadData(param_1,200,expandedObjectiveMapping + local_res10[0]);
+      MemFile_ReadData(memFile,200,expandedObjectiveMapping + local_res10[0]);
     }
-    MemFile_ReadData(param_1,0x148,level.objectives + local_res10[0]);
+    MemFile_ReadData(memFile,0x148,level.objectives + local_res10[0]);
     lVar2 = (longlong)local_res10[0];
     level.objectives[lVar2].mlgObjectiveData.mlgIcon = 0;
     level.objectives[lVar2].mlgObjectiveData.mlgBackground = NONE;
     level.objectives[lVar2].size = OBJ_ICON_SIZE_REGULAR;
-    MemFile_ReadData(param_1,4,local_res10);
+    MemFile_ReadData(memFile,4,local_res10);
   }
   return;
 }
@@ -170,66 +170,66 @@ void __cdecl G_Objectives_Load(MemoryFile *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl G_Objectives_Clear(objective_t *param_1)
+void __cdecl G_Objectives_Clear(objective_t *objective)
 
 {
   ulonglong uVar1;
-  GConfigStrings *pGVar2;
-  bool bVar3;
-  uint uVar4;
+  GConfigStrings *cs;
+  bool bVar2;
+  uint uVar3;
   
-  pGVar2 = GConfigStrings::ms_gConfigStrings;
+  cs = GConfigStrings::ms_gConfigStrings;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
   (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x20))
-            (GConfigStrings::ms_gConfigStrings,&param_1->description);
-  (**(code **)((longlong)*pGVar2 + 0x20))(pGVar2,&param_1->friendlyLabel);
-  (**(code **)((longlong)*pGVar2 + 0x20))(pGVar2,&param_1->neutralLabel);
-  (**(code **)((longlong)*pGVar2 + 0x20))(pGVar2);
-  memset(param_1,0,0x60);
-  memset(&param_1->validLocations,0,0xb8);
-  param_1->pingTime = 0;
-  param_1->flags = NONE;
-  param_1->background = DEFAULT;
-  param_1->state = OBJST_EMPTY;
-  (param_1->mlgObjectiveData).mlgIcon = 0;
-  (param_1->mlgObjectiveData).mlgBackground = DEFAULT;
-  *(undefined3 *)&(param_1->mlgObjectiveData).field_0x5 = 0;
-  *(undefined4 *)&param_1->size = 0;
-  param_1->entNum[0] = 0x7ff;
-  param_1->entNum[1] = 0x7ff;
-  param_1->entNum[2] = 0x7ff;
-  param_1->entNum[3] = 0x7ff;
-  param_1->entNum[4] = 0x7ff;
-  param_1->entNum[5] = 0x7ff;
-  param_1->entNum[6] = 0x7ff;
-  param_1->entNum[7] = 0x7ff;
-  param_1->ownerClient = -1;
-  param_1->progressClient = -1;
-  param_1->flags = param_1->flags | (PLAY_OUTRO|COUNT|SHOW_DISTANCE);
-  G_PlayerMask_RemoveAll(&param_1->pinned);
-  G_PlayerMask_RemoveAll(&param_1->pings);
-  G_PlayerMask_RemoveAll(&param_1->progressVisibility);
-  bVar3 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
-  if ((bVar3) && (bVar3 = G_GameInterface_PlayingBR(), bVar3)) {
-    uVar1 = (longlong)&param_1[-0xf8c3a2].progressVisibility.mask.field_0x10 / 0x154;
-    bVar3 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
-    if ((bVar3) && (bVar3 = G_GameInterface_PlayingBR(), bVar3)) {
-      bVar3 = true;
+            (GConfigStrings::ms_gConfigStrings,&objective->description);
+  (**(code **)((longlong)*cs + 0x20))(cs,&objective->friendlyLabel);
+  (**(code **)((longlong)*cs + 0x20))(cs,&objective->neutralLabel);
+  (**(code **)((longlong)*cs + 0x20))(cs);
+  memset(objective,0,0x60);
+  memset(&objective->validLocations,0,0xb8);
+  objective->pingTime = 0;
+  objective->flags = NONE;
+  objective->background = DEFAULT;
+  objective->state = OBJST_EMPTY;
+  (objective->mlgObjectiveData).mlgIcon = 0;
+  (objective->mlgObjectiveData).mlgBackground = DEFAULT;
+  *(undefined3 *)&(objective->mlgObjectiveData).field_0x5 = 0;
+  *(undefined4 *)&objective->size = 0;
+  objective->entNum[0] = 0x7ff;
+  objective->entNum[1] = 0x7ff;
+  objective->entNum[2] = 0x7ff;
+  objective->entNum[3] = 0x7ff;
+  objective->entNum[4] = 0x7ff;
+  objective->entNum[5] = 0x7ff;
+  objective->entNum[6] = 0x7ff;
+  objective->entNum[7] = 0x7ff;
+  objective->ownerClient = -1;
+  objective->progressClient = -1;
+  objective->flags = objective->flags | (PLAY_OUTRO|COUNT|SHOW_DISTANCE);
+  G_PlayerMask_RemoveAll(&objective->pinned);
+  G_PlayerMask_RemoveAll(&objective->pings);
+  G_PlayerMask_RemoveAll(&objective->progressVisibility);
+  bVar2 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
+  if ((bVar2) && (bVar2 = G_GameInterface_PlayingBR(), bVar2)) {
+    uVar1 = (longlong)&objective[-0xf8c3a2].progressVisibility.mask.field_0x10 / 0x154;
+    bVar2 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
+    if ((bVar2) && (bVar2 = G_GameInterface_PlayingBR(), bVar2)) {
+      bVar2 = true;
     }
     else {
-      bVar3 = false;
+      bVar2 = false;
     }
-    uVar4 = 0x80;
-    if (!bVar3) {
-      uVar4 = 0x20;
+    uVar3 = 0x80;
+    if (!bVar2) {
+      uVar3 = 0x20;
     }
-    if (uVar4 <= (uint)uVar1) {
-      bVar3 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
-      if (bVar3) {
+    if (uVar3 <= (uint)uVar1) {
+      bVar2 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
+      if (bVar2) {
         G_GameInterface_PlayingBR();
       }
                     /* WARNING: Subroutine does not return */
@@ -242,7 +242,7 @@ void __cdecl G_Objectives_Clear(objective_t *param_1)
     }
     memset(expandedObjectiveMapping + (uVar1 & 0xffffffff),0,200);
   }
-  G_GameInterface_ClearObjective(pGVar2,param_1);
+  G_GameInterface_ClearObjective(cs,objective);
   return;
 }
 
@@ -274,7 +274,7 @@ void __cdecl G_Objectives_Clear(objective_t *param_1)
 
 void __cdecl
 G_Objectives_CopyObjectiveToObjectiveView
-          (gentity_s *param_1,objective_t *param_2,ObjectiveView *param_3)
+          (gentity_s *player,objective_t *objective,ObjectiveView *objectiveView)
 
 {
   undefined8 uVar1;
@@ -286,47 +286,47 @@ G_Objectives_CopyObjectiveToObjectiveView
   int iVar7;
   int iVar8;
   uint uVar9;
-  playerState_s *ppVar10;
+  playerState_s *ps;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x15f,
                        ASSERT_TYPE_ASSERT,"(player)","%s");
   }
-  if (param_2 == (objective_t *)0x0) {
+  if (objective == (objective_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x160,
                        ASSERT_TYPE_ASSERT,"(objective)","%s");
   }
-  if (param_3 == (ObjectiveView *)0x0) {
+  if (objectiveView == (ObjectiveView *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x161,
                        ASSERT_TYPE_ASSERT,"(objectiveView)","%s");
   }
-  ppVar10 = G_GetEntityPlayerState(param_1);
-  if (ppVar10 == (playerState_s *)0x0) {
+  ps = G_GetEntityPlayerState(player);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  param_3->state = param_2->state;
-  param_3->icon = param_2->icon;
-  param_3->mlgIcon = (param_2->mlgObjectiveData).mlgIcon;
-  param_3->mlgBackground = (param_2->mlgObjectiveData).mlgBackground;
-  param_3->flags = param_2->flags;
-  bVar5 = G_PlayerMask_IsPlayerInMask(&param_2->pinned,ppVar10,(team_t *)0x0);
+  objectiveView->state = objective->state;
+  objectiveView->icon = objective->icon;
+  objectiveView->mlgIcon = (objective->mlgObjectiveData).mlgIcon;
+  objectiveView->mlgBackground = (objective->mlgObjectiveData).mlgBackground;
+  objectiveView->flags = objective->flags;
+  bVar5 = G_PlayerMask_IsPlayerInMask(&objective->pinned,ps,(team_t *)0x0);
   if (bVar5) {
-    param_3->flags = param_3->flags | PINNED;
+    objectiveView->flags = objectiveView->flags | PINNED;
   }
-  bVar5 = G_PlayerMask_IsPlayerInMask(&param_2->progressVisibility,ppVar10,(team_t *)0x0);
+  bVar5 = G_PlayerMask_IsPlayerInMask(&objective->progressVisibility,ps,(team_t *)0x0);
   if (bVar5) {
-    param_3->flags = param_3->flags | SHOW_PROGRESS;
+    objectiveView->flags = objectiveView->flags | SHOW_PROGRESS;
   }
-  bVar5 = G_PlayerMask_IsPlayerInMask(&param_2->pings,ppVar10,(team_t *)0x0);
+  bVar5 = G_PlayerMask_IsPlayerInMask(&objective->pings,ps,(team_t *)0x0);
   if (bVar5) {
-    param_3->pingTime = param_2->pingTime;
+    objectiveView->pingTime = objective->pingTime;
   }
-  param_3->background = param_2->background;
+  objectiveView->background = objective->background;
   pGVar4 = GUtils::ms_gUtils;
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -334,80 +334,80 @@ G_Objectives_CopyObjectiveToObjectiveView
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
   iVar7 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0xe0))(GUtils::ms_gUtils);
-  if ((iVar7 - 0xc9U < 2) && ((param_1->client->sess).cs.isMLGSpectator != false)) {
+  if ((iVar7 - 0xc9U < 2) && ((player->client->sess).cs.isMLGSpectator != false)) {
     bVar5 = true;
   }
   else {
     bVar5 = false;
   }
-  iVar8 = param_2->ownerClient;
+  iVar8 = objective->ownerClient;
   if (iVar8 == -1) {
-    if (*(int *)&param_2->ownerTeam - 1U < 2) {
-      if ((bVar5) && (iVar8 = param_1->client->spectatorClient, iVar8 != -1)) {
+    if (*(int *)&objective->ownerTeam - 1U < 2) {
+      if ((bVar5) && (iVar8 = player->client->spectatorClient, iVar8 != -1)) {
         iVar8 = (**(code **)(pGVar4->_padding_ + 0xe0))(pGVar4,g_entities + iVar8);
-        iVar7._0_1_ = param_2->ownerTeam;
-        iVar7._1_1_ = param_2->field_0x131;
-        iVar7._2_2_ = param_2->_padding_;
+        iVar7._0_1_ = objective->ownerTeam;
+        iVar7._1_1_ = objective->field_0x131;
+        iVar7._2_2_ = objective->_padding_;
         bVar5 = iVar7 == iVar8;
       }
       else {
-        bVar5 = iVar7 == *(int *)&param_2->ownerTeam;
+        bVar5 = iVar7 == *(int *)&objective->ownerTeam;
       }
       goto LAB_140a4c273;
     }
-    uVar9 = param_2->neutralLabel;
+    uVar9 = objective->neutralLabel;
   }
   else {
-    if ((bVar5) && (iVar7 = param_1->client->spectatorClient, iVar7 != -1)) {
+    if ((bVar5) && (iVar7 = player->client->spectatorClient, iVar7 != -1)) {
       bVar5 = iVar8 == iVar7;
     }
     else {
-      bVar5 = iVar8 == (param_1->s).clientNum;
+      bVar5 = iVar8 == (player->s).clientNum;
     }
 LAB_140a4c273:
     if (bVar5) {
-      uVar9 = param_2->friendlyLabel;
+      uVar9 = objective->friendlyLabel;
     }
     else {
-      uVar9 = param_2->enemyLabel;
+      uVar9 = objective->enemyLabel;
     }
   }
-  param_3->label = uVar9;
-  param_3->description = param_2->description;
-  uVar1 = *(undefined8 *)(param_2->entNum + 2);
-  uVar2 = *(undefined8 *)(param_2->entNum + 4);
-  uVar3 = *(undefined8 *)(param_2->entNum + 6);
-  *(undefined8 *)param_3->entNum = *(undefined8 *)param_2->entNum;
-  *(undefined8 *)(param_3->entNum + 2) = uVar1;
-  *(undefined8 *)(param_3->entNum + 4) = uVar2;
-  *(undefined8 *)(param_3->entNum + 6) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)param_2->origin + 8);
-  uVar2 = *(undefined8 *)((longlong)param_2->origin + 0x10);
-  uVar3 = *(undefined8 *)(param_2->origin + 2);
-  *(undefined8 *)param_3->origin = *(undefined8 *)param_2->origin;
-  *(undefined8 *)((longlong)param_3->origin + 8) = uVar1;
-  *(undefined8 *)((longlong)param_3->origin + 0x10) = uVar2;
-  *(undefined8 *)(param_3->origin + 2) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)param_2->origin + 0x28);
-  uVar2 = *(undefined8 *)(param_2->origin + 4);
-  uVar3 = *(undefined8 *)((longlong)param_2->origin + 0x38);
-  *(undefined8 *)((longlong)param_3->origin + 0x20) =
-       *(undefined8 *)((longlong)param_2->origin + 0x20);
-  *(undefined8 *)((longlong)param_3->origin + 0x28) = uVar1;
-  *(undefined8 *)(param_3->origin + 4) = uVar2;
-  *(undefined8 *)((longlong)param_3->origin + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_2->origin + 6);
-  uVar2 = *(undefined8 *)((longlong)param_2->origin + 0x50);
-  uVar3 = *(undefined8 *)((longlong)param_2->origin + 0x58);
-  *(undefined8 *)((longlong)param_3->origin + 0x40) =
-       *(undefined8 *)((longlong)param_2->origin + 0x40);
-  *(undefined8 *)(param_3->origin + 6) = uVar1;
-  *(undefined8 *)((longlong)param_3->origin + 0x50) = uVar2;
-  *(undefined8 *)((longlong)param_3->origin + 0x58) = uVar3;
-  param_3->validLocations = param_2->validLocations;
-  param_3->zOffset = (int)param_2->zOffset;
-  param_3->progress = param_2->progress;
-  param_3->size = param_2->size;
+  objectiveView->label = uVar9;
+  objectiveView->description = objective->description;
+  uVar1 = *(undefined8 *)(objective->entNum + 2);
+  uVar2 = *(undefined8 *)(objective->entNum + 4);
+  uVar3 = *(undefined8 *)(objective->entNum + 6);
+  *(undefined8 *)objectiveView->entNum = *(undefined8 *)objective->entNum;
+  *(undefined8 *)(objectiveView->entNum + 2) = uVar1;
+  *(undefined8 *)(objectiveView->entNum + 4) = uVar2;
+  *(undefined8 *)(objectiveView->entNum + 6) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)objective->origin + 8);
+  uVar2 = *(undefined8 *)((longlong)objective->origin + 0x10);
+  uVar3 = *(undefined8 *)(objective->origin + 2);
+  *(undefined8 *)objectiveView->origin = *(undefined8 *)objective->origin;
+  *(undefined8 *)((longlong)objectiveView->origin + 8) = uVar1;
+  *(undefined8 *)((longlong)objectiveView->origin + 0x10) = uVar2;
+  *(undefined8 *)(objectiveView->origin + 2) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)objective->origin + 0x28);
+  uVar2 = *(undefined8 *)(objective->origin + 4);
+  uVar3 = *(undefined8 *)((longlong)objective->origin + 0x38);
+  *(undefined8 *)((longlong)objectiveView->origin + 0x20) =
+       *(undefined8 *)((longlong)objective->origin + 0x20);
+  *(undefined8 *)((longlong)objectiveView->origin + 0x28) = uVar1;
+  *(undefined8 *)(objectiveView->origin + 4) = uVar2;
+  *(undefined8 *)((longlong)objectiveView->origin + 0x38) = uVar3;
+  uVar1 = *(undefined8 *)(objective->origin + 6);
+  uVar2 = *(undefined8 *)((longlong)objective->origin + 0x50);
+  uVar3 = *(undefined8 *)((longlong)objective->origin + 0x58);
+  *(undefined8 *)((longlong)objectiveView->origin + 0x40) =
+       *(undefined8 *)((longlong)objective->origin + 0x40);
+  *(undefined8 *)(objectiveView->origin + 6) = uVar1;
+  *(undefined8 *)((longlong)objectiveView->origin + 0x50) = uVar2;
+  *(undefined8 *)((longlong)objectiveView->origin + 0x58) = uVar3;
+  objectiveView->validLocations = objective->validLocations;
+  objectiveView->zOffset = (int)objective->zOffset;
+  objectiveView->progress = objective->progress;
+  objectiveView->size = objective->size;
   pGVar4 = GUtils::ms_gUtils;
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -415,16 +415,16 @@ LAB_140a4c273:
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
   iVar7 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0xe0))(GUtils::ms_gUtils);
-  if ((iVar7 - 0xc9U < 2) && ((param_1->client->sess).cs.isMLGSpectator != false)) {
+  if ((iVar7 - 0xc9U < 2) && ((player->client->sess).cs.isMLGSpectator != false)) {
     bVar5 = true;
   }
   else {
     bVar5 = false;
   }
-  if ((param_2->flags & HOT) == NONE) {
-    iVar8 = param_2->ownerClient;
+  if ((objective->flags & HOT) == NONE) {
+    iVar8 = objective->ownerClient;
     if (iVar8 == -1) {
-      iVar8 = *(int *)&param_2->ownerTeam;
+      iVar8 = *(int *)&objective->ownerTeam;
       if (iVar8 - 1U < 200) {
         if (bVar5) {
           OVar6 = (iVar8 != 2) + FRIENDLY;
@@ -442,13 +442,13 @@ LAB_140a4c273:
       OVar6 = (iVar7 != 2) + FRIENDLY;
     }
     else {
-      OVar6 = (iVar8 != (param_1->s).clientNum) + FRIENDLY;
+      OVar6 = (iVar8 != (player->s).clientNum) + FRIENDLY;
     }
   }
   else {
     OVar6 = IN_FLUX;
   }
-  param_3->side = OVar6;
+  objectiveView->side = OVar6;
   pGVar4 = GUtils::ms_gUtils;
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -456,15 +456,15 @@ LAB_140a4c273:
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
   iVar7 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0xe0))(GUtils::ms_gUtils);
-  if ((iVar7 - 0xc9U < 2) && ((param_1->client->sess).cs.isMLGSpectator != false)) {
+  if ((iVar7 - 0xc9U < 2) && ((player->client->sess).cs.isMLGSpectator != false)) {
     bVar5 = true;
   }
   else {
     bVar5 = false;
   }
-  iVar8 = param_2->progressClient;
+  iVar8 = objective->progressClient;
   if (iVar8 == -1) {
-    iVar8 = *(int *)&param_2->progressTeam;
+    iVar8 = *(int *)&objective->progressTeam;
     if (1 < iVar8 - 1U) {
       OVar6 = NEUTRAL;
       goto LAB_140a4c4a0;
@@ -481,12 +481,12 @@ LAB_140a4c273:
     bVar5 = iVar7 == 2;
   }
   else {
-    bVar5 = iVar8 == (param_1->s).clientNum;
+    bVar5 = iVar8 == (player->s).clientNum;
   }
   OVar6 = !bVar5 + FRIENDLY;
 LAB_140a4c4a0:
-  param_3->progressSide = OVar6;
-  G_GameInterface_ObjectivesUpdate(ppVar10,param_3,param_2);
+  objectiveView->progressSide = OVar6;
+  G_GameInterface_ObjectivesUpdate(ps,objectiveView,objective);
   return;
 }
 
@@ -519,14 +519,14 @@ LAB_140a4c4a0:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Objectives_CopyObjectiveToPlayerState(gentity_s *param_1,int param_2,int param_3)
+void __cdecl G_Objectives_CopyObjectiveToPlayerState(gentity_s *player,int levelIndex,int psIndex)
 
 {
   bool bVar1;
   uint uVar2;
   playerState_s *ppVar3;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x18b,
                        ASSERT_TYPE_ASSERT,"(player)","%s");
@@ -542,7 +542,7 @@ void __cdecl G_Objectives_CopyObjectiveToPlayerState(gentity_s *param_1,int para
   if (!bVar1) {
     uVar2 = 0x20;
   }
-  if (uVar2 <= (uint)param_2) {
+  if (uVar2 <= (uint)levelIndex) {
     bVar1 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
     if (bVar1) {
       G_GameInterface_PlayingBR();
@@ -554,16 +554,16 @@ void __cdecl G_Objectives_CopyObjectiveToPlayerState(gentity_s *param_1,int para
                        "levelIndex doesn\'t index G_Objectives_GetMaxObjectives()\n\t%i not in [0, %i)"
                       );
   }
-  if (0x1f < (uint)param_3) {
+  if (0x1f < (uint)psIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( psIndex ) < (unsigned)( 32 )",
                        "psIndex doesn\'t index MAX_OBJECTIVES_PER_PLAYER\n\t%i not in [0, %i)");
   }
-  ppVar3 = G_GetEntityPlayerState(param_1);
+  ppVar3 = G_GetEntityPlayerState(player);
   if (ppVar3 != (playerState_s *)0x0) {
     G_Objectives_CopyObjectiveToObjectiveView
-              (param_1,level.objectives + param_2,ppVar3->objectives + param_3);
+              (player,level.objectives + levelIndex,ppVar3->objectives + psIndex);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -619,23 +619,23 @@ void __cdecl G_Objectives_Init(void)
 
 {
   bool bVar1;
-  objective_t *poVar2;
-  longlong lVar3;
+  objective_t *objective;
+  longlong lVar2;
   
   bVar1 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
   if (bVar1) {
     bVar1 = G_GameInterface_PlayingBR();
-    lVar3 = 0x80;
+    lVar2 = 0x80;
     if (bVar1) goto LAB_140a4ca5b;
   }
-  lVar3 = 0x20;
+  lVar2 = 0x20;
 LAB_140a4ca5b:
-  poVar2 = level.objectives;
+  objective = level.objectives;
   do {
-    G_Objectives_Clear(poVar2);
-    poVar2 = poVar2 + 1;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
+    G_Objectives_Clear(objective);
+    objective = objective + 1;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   return;
 }
 
@@ -673,7 +673,7 @@ LAB_140a4ca5b:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Objectives_Update(gentity_s *param_1)
+void __cdecl G_Objectives_Update(gentity_s *player)
 
 {
   uint *puVar1;
@@ -684,16 +684,16 @@ void __cdecl G_Objectives_Update(gentity_s *param_1)
   undefined8 uVar6;
   bool bVar7;
   bool bVar8;
-  ThreadContext TVar9;
-  undefined4 uVar10;
-  void *pvVar11;
-  playerState_s *ppVar12;
-  byte bVar13;
-  PlayerMask *pPVar14;
-  OmnvarData *pOVar15;
-  int iVar16;
-  OmnvarData *pOVar17;
-  int iVar18;
+  ThreadContext threadContext;
+  undefined4 uVar9;
+  void *pvVar10;
+  playerState_s *ppVar11;
+  byte bVar12;
+  PlayerMask *mask;
+  OmnvarData *pOVar13;
+  int psIndex;
+  OmnvarData *pOVar14;
+  int iVar15;
   undefined1 auStackY_2c8 [32];
   int local_284;
   playerState_s *local_280;
@@ -706,16 +706,16 @@ void __cdecl G_Objectives_Update(gentity_s *param_1)
   undefined4 local_240;
   int local_238 [130];
   ulonglong local_30;
-  OmnvarData *pOVar19;
+  OmnvarData *pOVar16;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  pvVar11 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar11 + 0x3d78);
+  pvVar10 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar10 + 0x3d78);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -736,8 +736,8 @@ void __cdecl G_Objectives_Update(gentity_s *param_1)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar11 + 0x828);
-  if (*puVar2 < (longlong)pvVar11 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar10 + 0x828);
+  if (*puVar2 < (longlong)pvVar10 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -751,25 +751,25 @@ void __cdecl G_Objectives_Update(gentity_s *param_1)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar11 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar10 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar6 = rdtsc();
-  *(int *)((longlong)pvVar11 + (longlong)(int)*puVar1 * 4 + 0x3d80) = (int)uVar6;
+  *(int *)((longlong)pvVar10 + (longlong)(int)*puVar1 * 4 + 0x3d80) = (int)uVar6;
   bVar7 = Sys_HasValidCurrentThreadContext();
   if (bVar7) {
-    TVar9 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar9 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  pOVar15 = (OmnvarData *)0x0;
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar9,0x155,(char *)0x0,0);
-  ppVar12 = G_GetEntityPlayerState(param_1);
-  memset(ppVar12->objectives,0,0x1580);
+  pOVar13 = (OmnvarData *)0x0;
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x155,(char *)0x0,0);
+  ppVar11 = G_GetEntityPlayerState(player);
+  memset(ppVar11->objectives,0,0x1580);
   bVar7 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
   if (bVar7) {
     bVar8 = G_GameInterface_PlayingBR();
@@ -787,23 +787,23 @@ LAB_140a4d0a6:
     bVar8 = false;
   }
   local_278 = local_238;
-  pPVar14 = &level.objectives[0].visibility;
+  mask = &level.objectives[0].visibility;
   local_270 = 0x80;
-  pOVar17 = pOVar15;
-  pOVar19 = pOVar15;
+  pOVar14 = pOVar13;
+  pOVar16 = pOVar13;
   if (!bVar8) {
     local_270 = 0x20;
   }
   do {
-    iVar18 = (int)pOVar19;
-    cVar3 = pPVar14[3].mask.field_0x17;
-    pgVar5 = param_1->client;
-    pOVar19 = pOVar15;
-    local_280 = ppVar12;
+    iVar15 = (int)pOVar16;
+    cVar3 = mask[3].mask.field_0x17;
+    pgVar5 = player->client;
+    pOVar16 = pOVar13;
+    local_280 = ppVar11;
     if ((pgVar5->sess).cs.isMLGSpectator != false) {
-      if (pPVar14->mode != CLIENT) {
-        if (pPVar14->mode != TEAM) goto LAB_140a4d155;
-        pOVar19 = (OmnvarData *)&(pgVar5->sess).mlgSpectatingTeam;
+      if (mask->mode != CLIENT) {
+        if (mask->mode != TEAM) goto LAB_140a4d155;
+        pOVar16 = (OmnvarData *)&(pgVar5->sess).mlgSpectatingTeam;
       }
       if (pgVar5->spectatorClient != -1) {
         local_280 = G_GetEntityPlayerState(g_entities + pgVar5->spectatorClient);
@@ -811,9 +811,9 @@ LAB_140a4d0a6:
     }
 LAB_140a4d155:
     if ((cVar3 == '\0') ||
-       (bVar8 = G_PlayerMask_IsPlayerInMask(pPVar14,local_280,(team_t *)pOVar19), !bVar8)) {
-      if (((param_1->client->sess).cs.isMLGSpectator != false) && (pOVar19 != (OmnvarData *)0x0)) {
-        uVar4 = pOVar19->timeModified;
+       (bVar8 = G_PlayerMask_IsPlayerInMask(mask,local_280,(team_t *)pOVar16), !bVar8)) {
+      if (((player->client->sess).cs.isMLGSpectator != false) && (pOVar16 != (OmnvarData *)0x0)) {
+        uVar4 = pOVar16->timeModified;
         if (uVar4 - 1 < 2) {
           bVar8 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
           if (bVar8) {
@@ -828,7 +828,7 @@ LAB_140a4d155:
           uStack_250 = 0x100000001;
           uStack_248 = 1;
           local_240 = 0;
-          uVar10 = 0;
+          uVar9 = 0;
           if (uVar4 < 9) {
             if (0xca < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -836,55 +836,55 @@ LAB_140a4d155:
                                  ASSERT_TYPE_ASSERT,"(eTeam >= 0 && eTeam < TEAM_MP_NUM_TEAMS)","%s"
                                 );
             }
-            uVar10 = *(undefined4 *)((longlong)&local_260 + (longlong)(int)uVar4 * 4);
+            uVar9 = *(undefined4 *)((longlong)&local_260 + (longlong)(int)uVar4 * 4);
           }
-          pOVar19->timeModified = uVar10;
-          bVar8 = G_PlayerMask_IsPlayerInMask(pPVar14,local_280,(team_t *)pOVar19);
-          if (((bVar8) || (*(short *)&pPVar14[3].mask.field_0x14 < 0)) &&
-             ((*(ushort *)&pPVar14[3].mask.field_0x14 & 0x4000) == 0)) goto LAB_140a4d271;
+          pOVar16->timeModified = uVar9;
+          bVar8 = G_PlayerMask_IsPlayerInMask(mask,local_280,(team_t *)pOVar16);
+          if (((bVar8) || (*(short *)&mask[3].mask.field_0x14 < 0)) &&
+             ((*(ushort *)&mask[3].mask.field_0x14 & 0x4000) == 0)) goto LAB_140a4d271;
         }
       }
-      *(undefined1 *)((longlong)(pOVar17 + 0x29237360) + (longlong)(param_1->s).number) = 0;
+      *(undefined1 *)((longlong)(pOVar14 + 0x29237360) + (longlong)(player->s).number) = 0;
     }
     else {
 LAB_140a4d271:
-      iVar16 = iVar18;
+      psIndex = iVar15;
       if (bVar7) {
-        bVar13 = *(byte *)((longlong)(pOVar17 + 0x29237360) + (longlong)(param_1->s).number);
-        if (bVar13 == 0) {
-          *local_278 = iVar18;
+        bVar12 = *(byte *)((longlong)(pOVar14 + 0x29237360) + (longlong)(player->s).number);
+        if (bVar12 == 0) {
+          *local_278 = iVar15;
           local_284 = local_284 + 1;
           local_278 = local_278 + 1;
           goto LAB_140a4d2e9;
         }
-        iVar16 = bVar13 - 1;
+        psIndex = bVar12 - 1;
       }
-      G_Objectives_CopyObjectiveToPlayerState(param_1,iVar18,iVar16);
+      G_Objectives_CopyObjectiveToPlayerState(player,iVar15,psIndex);
     }
 LAB_140a4d2e9:
-    pPVar14 = (PlayerMask *)&pPVar14[9].mask.field_0x10;
+    mask = (PlayerMask *)&mask[9].mask.field_0x10;
     local_270 = local_270 + -1;
-    pOVar17 = pOVar17 + 0x19;
-    pOVar19 = (OmnvarData *)(ulonglong)(iVar18 + 1);
+    pOVar14 = pOVar14 + 0x19;
+    pOVar16 = (OmnvarData *)(ulonglong)(iVar15 + 1);
   } while (local_270 != 0);
   if (bVar7) {
-    bVar13 = 0;
+    bVar12 = 0;
     if (0 < local_284) {
       do {
-        iVar18 = local_238[(longlong)pOVar15];
-        for (; bVar13 < 0x20; bVar13 = bVar13 + 1) {
-          if (ppVar12->objectives[bVar13].state == OBJST_EMPTY) {
-            expandedObjectiveMapping[iVar18][(param_1->s).number] = bVar13 + 1;
-            G_Objectives_CopyObjectiveToPlayerState(param_1,iVar18,(uint)bVar13);
+        iVar15 = local_238[(longlong)pOVar13];
+        for (; bVar12 < 0x20; bVar12 = bVar12 + 1) {
+          if (ppVar11->objectives[bVar12].state == OBJST_EMPTY) {
+            expandedObjectiveMapping[iVar15][(player->s).number] = bVar12 + 1;
+            G_Objectives_CopyObjectiveToPlayerState(player,iVar15,(uint)bVar12);
             break;
           }
         }
-        if (bVar13 == 0x20) {
+        if (bVar12 == 0x20) {
           Com_PrintWarning(0x22,"Player(%d) can see more than max(%d) objectives.\n");
           break;
         }
-        pOVar15 = (OmnvarData *)((longlong)&pOVar15->timeModified + 1);
-      } while ((longlong)pOVar15 < (longlong)local_284);
+        pOVar13 = (OmnvarData *)((longlong)&pOVar13->timeModified + 1);
+      } while ((longlong)pOVar13 < (longlong)local_284);
     }
   }
   Profile_EndInternal((double *)0x0);
@@ -934,13 +934,13 @@ void __thiscall ProfileScoped::~ProfileScoped(ProfileScoped *this)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-objective_t * __cdecl G_Objectives_Get(int param_1)
+objective_t * __cdecl G_Objectives_Get(int objectiveIndex)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
-  char *pcVar3;
-  int iVar4;
+  scrContext_t *scrContext;
+  char *error;
+  int iVar2;
   
   bVar1 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
   if (bVar1) {
@@ -952,22 +952,22 @@ objective_t * __cdecl G_Objectives_Get(int param_1)
   }
   bVar1 = false;
 LAB_140a4c85a:
-  iVar4 = 0x80;
+  iVar2 = 0x80;
   if (!bVar1) {
-    iVar4 = 0x20;
+    iVar2 = 0x20;
   }
-  if ((param_1 < 0) || (iVar4 <= param_1)) {
-    psVar2 = ScriptContext_Server();
-    pcVar3 = va("index %i is an illegal objective index. Valid indexes are 0 to %i\n");
-    Scr_Error(COM_ERR_2856,psVar2,pcVar3);
+  if ((objectiveIndex < 0) || (iVar2 <= objectiveIndex)) {
+    scrContext = ScriptContext_Server();
+    error = va("index %i is an illegal objective index. Valid indexes are 0 to %i\n");
+    Scr_Error(COM_ERR_2856,scrContext,error);
   }
-  return level.objectives + param_1;
+  return level.objectives + objectiveIndex;
 }
 
 
 // 140A4C930  G_Objectives_GetObjectiveIndexFromPSIndex  (game/g_objectives.cpp:613)
 
-int __cdecl G_Objectives_GetObjectiveIndexFromPSIndex(int param_1,uchar param_2)
+int __cdecl G_Objectives_GetObjectiveIndexFromPSIndex(int playerClientNum,uchar localPlayerIndex)
 
 {
   bool bVar1;
@@ -975,7 +975,7 @@ int __cdecl G_Objectives_GetObjectiveIndexFromPSIndex(int param_1,uchar param_2)
   ulonglong uVar3;
   ulonglong uVar4;
   
-  if (0x1f < param_2) {
+  if (0x1f < localPlayerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x266,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localPlayerIndex ) < (unsigned)( 32 )",
@@ -987,10 +987,10 @@ int __cdecl G_Objectives_GetObjectiveIndexFromPSIndex(int param_1,uchar param_2)
     bVar1 = G_GameInterface_PlayingBR();
     if (bVar1) {
       uVar3 = 0;
-      puVar2 = expandedObjectiveMapping[0] + param_1;
+      puVar2 = expandedObjectiveMapping[0] + playerClientNum;
       uVar4 = uVar3;
       while( true ) {
-        if ((*puVar2 != 0) && (*puVar2 - 1 == (uint)param_2)) break;
+        if ((*puVar2 != 0) && (*puVar2 - 1 == (uint)localPlayerIndex)) break;
         uVar4 = (ulonglong)((int)uVar4 + 1);
         uVar3 = uVar3 + 1;
         puVar2 = puVar2 + 200;
@@ -1001,7 +1001,7 @@ int __cdecl G_Objectives_GetObjectiveIndexFromPSIndex(int param_1,uchar param_2)
       return (int)uVar4;
     }
   }
-  return (int)param_2;
+  return (int)localPlayerIndex;
 }
 
 
@@ -1016,15 +1016,15 @@ int __cdecl G_Objectives_GetObjectiveIndexFromPSIndex(int param_1,uchar param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_Delete(scrContext_t *param_1)
+void __cdecl Scr_Objective_Delete(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
+  int objectiveIndex;
+  objective_t *objective;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  G_Objectives_Clear(poVar2);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  objective = G_Objectives_Get(objectiveIndex);
+  G_Objectives_Clear(objective);
   return;
 }
 
@@ -1041,45 +1041,45 @@ void __cdecl Scr_Objective_Delete(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_State(scrContext_t *param_1)
+void __cdecl Scr_Objective_State(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  scr_string_t sVar2;
-  objective_t *poVar3;
-  char *pcVar4;
+  int objectiveIndex;
+  scr_string_t sVar1;
+  objective_t *poVar2;
+  char *error;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar3 = G_Objectives_Get(iVar1);
-  sVar2 = Scr_GetConstString(param_1,1);
-  if (sVar2 != scr_const.empty) {
-    if (sVar2 == scr_const.active) {
-      poVar3->state = OBJST_ACTIVE;
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  sVar1 = Scr_GetConstString(scrContext,1);
+  if (sVar1 != scr_const.empty) {
+    if (sVar1 == scr_const.active) {
+      poVar2->state = OBJST_ACTIVE;
       return;
     }
-    if (sVar2 == scr_const.invisible) {
-      poVar3->state = OBJST_INVISIBLE;
+    if (sVar1 == scr_const.invisible) {
+      poVar2->state = OBJST_INVISIBLE;
       return;
     }
-    if (sVar2 == scr_const.done) {
-      poVar3->state = OBJST_DONE;
+    if (sVar1 == scr_const.done) {
+      poVar2->state = OBJST_DONE;
       return;
     }
-    if (sVar2 == scr_const.current) {
-      poVar3->state = OBJST_CURRENT;
+    if (sVar1 == scr_const.current) {
+      poVar2->state = OBJST_CURRENT;
       return;
     }
-    if (sVar2 == scr_const.failed) {
-      poVar3->state = OBJST_FAILED;
+    if (sVar1 == scr_const.failed) {
+      poVar2->state = OBJST_FAILED;
       return;
     }
-    Scr_GetString(param_1,1);
-    pcVar4 = va(
-               "Illegal objective state \"%s\". Valid states are \"empty\", \"active\", \"invisible\", \"done\", \"current\", \"failed\"\n"
-               );
-    Scr_Error(COM_ERR_2857,param_1,pcVar4);
+    Scr_GetString(scrContext,1);
+    error = va(
+              "Illegal objective state \"%s\". Valid states are \"empty\", \"active\", \"invisible\", \"done\", \"current\", \"failed\"\n"
+              );
+    Scr_Error(COM_ERR_2857,scrContext,error);
   }
-  poVar3->state = OBJST_EMPTY;
+  poVar2->state = OBJST_EMPTY;
   return;
 }
 
@@ -1096,27 +1096,27 @@ void __cdecl Scr_Objective_State(scrContext_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl Scr_Objective_Icon(scrContext_t *param_1)
+void __cdecl Scr_Objective_Icon(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  objective_t *poVar3;
-  char *pcVar4;
+  int objectiveIndex;
+  objective_t *poVar2;
+  char *pcVar3;
   uint local_res10 [2];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  poVar3 = G_Objectives_Get(iVar2);
-  pcVar4 = Scr_GetString(param_1,1);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  pcVar3 = Scr_GetString(scrContext,1);
   bVar1 = NetConstStrings_GetIndexPlusOneFromName
-                    (NETCONSTSTRINGTYPE_OBJECTIVEICON,pcVar4,local_res10);
+                    (NETCONSTSTRINGTYPE_OBJECTIVEICON,pcVar3,local_res10);
   if (!bVar1) {
-    pcVar4 = va(
+    pcVar3 = va(
                "\'%s\' is not a valid objective image. Please make sure it is included as precache_objectiveicon in zone_source."
                );
-    Scr_Error(COM_ERR_6250,param_1,pcVar4);
+    Scr_Error(COM_ERR_6250,scrContext,pcVar3);
   }
-  poVar3->icon = local_res10[0];
+  poVar2->icon = local_res10[0];
   return;
 }
 
@@ -1133,27 +1133,27 @@ void __cdecl Scr_Objective_Icon(scrContext_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl Scr_Objective_MLGIcon(scrContext_t *param_1)
+void __cdecl Scr_Objective_MLGIcon(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  objective_t *poVar3;
-  char *pcVar4;
+  int objectiveIndex;
+  objective_t *poVar2;
+  char *pcVar3;
   uint local_res10 [2];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  poVar3 = G_Objectives_Get(iVar2);
-  pcVar4 = Scr_GetString(param_1,1);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  pcVar3 = Scr_GetString(scrContext,1);
   bVar1 = NetConstStrings_GetIndexPlusOneFromName
-                    (NETCONSTSTRINGTYPE_OBJECTIVEICON,pcVar4,local_res10);
+                    (NETCONSTSTRINGTYPE_OBJECTIVEICON,pcVar3,local_res10);
   if (!bVar1) {
-    pcVar4 = va(
+    pcVar3 = va(
                "\'%s\' is not a valid objective image. Please make sure it is included as precache_objectiveicon in zone_source."
                );
-    Scr_Error(COM_ERR_6368,param_1,pcVar4);
+    Scr_Error(COM_ERR_6368,scrContext,pcVar3);
   }
-  (poVar3->mlgObjectiveData).mlgIcon = local_res10[0];
+  (poVar2->mlgObjectiveData).mlgIcon = local_res10[0];
   return;
 }
 
@@ -1169,15 +1169,15 @@ void __cdecl Scr_Objective_MLGIcon(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_Reset_MLGIcon(scrContext_t *param_1)
+void __cdecl Scr_Objective_Reset_MLGIcon(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
+  int objectiveIndex;
+  objective_t *poVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  (poVar2->mlgObjectiveData).mlgIcon = 0;
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  (poVar1->mlgObjectiveData).mlgIcon = 0;
   return;
 }
 
@@ -1216,24 +1216,24 @@ void __cdecl Scr_Objective_Reset_MLGIcon(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_Objective_Current(scrContext_t *param_1)
+void __cdecl Scr_Objective_Current(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
-  char *pcVar4;
-  objectiveState_t *poVar5;
-  ulonglong uVar6;
+  char *error;
+  objectiveState_t *poVar4;
+  ulonglong uVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  ulonglong uVar8;
   undefined1 auStack_c8 [32];
   char local_a8 [128];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_c8;
-  uVar7 = 0x80;
+  uVar6 = 0x80;
   memset(local_a8,0,0x80);
   bVar1 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
   if ((bVar1) && (bVar1 = G_GameInterface_PlayingBR(), bVar1)) {
@@ -1243,37 +1243,37 @@ void __cdecl Scr_Objective_Current(scrContext_t *param_1)
     bVar1 = false;
   }
   if (!bVar1) {
-    uVar7 = 0x20;
+    uVar6 = 0x20;
   }
-  uVar6 = 0;
-  uVar2 = Scr_GetNumParam(param_1);
-  uVar9 = uVar6;
+  uVar5 = 0;
+  uVar2 = Scr_GetNumParam(scrContext);
+  uVar8 = uVar5;
   if (uVar2 != 0) {
     do {
-      iVar3 = Scr_GetInt(param_1,(uint)uVar9);
-      if ((iVar3 < 0) || ((int)uVar7 <= iVar3)) {
-        pcVar4 = va("index %i is an illegal objective index. Valid indexes are 0 to %i\n");
-        Scr_Error(COM_ERR_2860,param_1,pcVar4);
+      iVar3 = Scr_GetInt(scrContext,(uint)uVar8);
+      if ((iVar3 < 0) || ((int)uVar6 <= iVar3)) {
+        error = va("index %i is an illegal objective index. Valid indexes are 0 to %i\n");
+        Scr_Error(COM_ERR_2860,scrContext,error);
       }
       local_a8[iVar3] = '\x01';
-      uVar8 = (uint)uVar9 + 1;
-      uVar2 = Scr_GetNumParam(param_1);
-      uVar9 = (ulonglong)uVar8;
-    } while (uVar8 < uVar2);
+      uVar7 = (uint)uVar8 + 1;
+      uVar2 = Scr_GetNumParam(scrContext);
+      uVar8 = (ulonglong)uVar7;
+    } while (uVar7 < uVar2);
   }
-  poVar5 = &level.objectives[0].state;
+  poVar4 = &level.objectives[0].state;
   do {
-    if (local_a8[uVar6] == '\0') {
-      if (*poVar5 == OBJST_CURRENT) {
-        *poVar5 = OBJST_ACTIVE;
+    if (local_a8[uVar5] == '\0') {
+      if (*poVar4 == OBJST_CURRENT) {
+        *poVar4 = OBJST_ACTIVE;
       }
     }
     else {
-      *poVar5 = OBJST_CURRENT;
+      *poVar4 = OBJST_CURRENT;
     }
-    uVar6 = uVar6 + 1;
-    poVar5 = poVar5 + 0x154;
-  } while ((longlong)uVar6 < (longlong)(ulonglong)uVar7);
+    uVar5 = uVar5 + 1;
+    poVar4 = poVar4 + 0x154;
+  } while ((longlong)uVar5 < (longlong)(ulonglong)uVar6);
   return;
 }
 
@@ -1290,35 +1290,35 @@ void __cdecl Scr_Objective_Current(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetLabel(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetLabel(scrContext_t *scrContext)
 
 {
   GConfigStrings *pGVar1;
   VariableType VVar2;
-  int iVar3;
-  objective_t *poVar4;
-  char *pcVar5;
+  int objectiveIndex;
+  objective_t *poVar3;
+  char *pcVar4;
   
-  iVar3 = Scr_GetInt(param_1,0);
-  poVar4 = G_Objectives_Get(iVar3);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar3 = G_Objectives_Get(objectiveIndex);
   pGVar1 = GConfigStrings::ms_gConfigStrings;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
-  VVar2 = Scr_GetType(param_1,1);
+  VVar2 = Scr_GetType(scrContext,1);
   if (VVar2 == VAR_ISTRING) {
-    pcVar5 = Scr_GetIString(param_1,1);
+    pcVar4 = Scr_GetIString(scrContext,1);
   }
   else {
-    pcVar5 = Scr_GetString(param_1,1);
+    pcVar4 = Scr_GetString(scrContext,1);
   }
-  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar5,&poVar4->friendlyLabel);
-  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar5,&poVar4->enemyLabel);
+  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar4,&poVar3->friendlyLabel);
+  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar4,&poVar3->enemyLabel);
                     /* WARNING: Could not recover jumptable at 0x000140a49cf8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar5,&poVar4->neutralLabel);
+  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar4,&poVar3->neutralLabel);
   return;
 }
 
@@ -1335,33 +1335,33 @@ void __cdecl Scr_Objective_SetLabel(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetFriendlyLabel(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetFriendlyLabel(scrContext_t *scrContext)
 
 {
   GConfigStrings *pGVar1;
   VariableType VVar2;
-  int iVar3;
-  objective_t *poVar4;
-  char *pcVar5;
+  int objectiveIndex;
+  objective_t *poVar3;
+  char *pcVar4;
   
-  iVar3 = Scr_GetInt(param_1,0);
-  poVar4 = G_Objectives_Get(iVar3);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar3 = G_Objectives_Get(objectiveIndex);
   pGVar1 = GConfigStrings::ms_gConfigStrings;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
-  VVar2 = Scr_GetType(param_1,1);
+  VVar2 = Scr_GetType(scrContext,1);
   if (VVar2 == VAR_ISTRING) {
-    pcVar5 = Scr_GetIString(param_1,1);
+    pcVar4 = Scr_GetIString(scrContext,1);
   }
   else {
-    pcVar5 = Scr_GetString(param_1,1);
+    pcVar4 = Scr_GetString(scrContext,1);
   }
                     /* WARNING: Could not recover jumptable at 0x000140a49def. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar5,&poVar4->friendlyLabel);
+  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar4,&poVar3->friendlyLabel);
   return;
 }
 
@@ -1378,33 +1378,33 @@ void __cdecl Scr_Objective_SetFriendlyLabel(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetEnemyLabel(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetEnemyLabel(scrContext_t *scrContext)
 
 {
   GConfigStrings *pGVar1;
   VariableType VVar2;
-  int iVar3;
-  objective_t *poVar4;
-  char *pcVar5;
+  int objectiveIndex;
+  objective_t *poVar3;
+  char *pcVar4;
   
-  iVar3 = Scr_GetInt(param_1,0);
-  poVar4 = G_Objectives_Get(iVar3);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar3 = G_Objectives_Get(objectiveIndex);
   pGVar1 = GConfigStrings::ms_gConfigStrings;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
-  VVar2 = Scr_GetType(param_1,1);
+  VVar2 = Scr_GetType(scrContext,1);
   if (VVar2 == VAR_ISTRING) {
-    pcVar5 = Scr_GetIString(param_1,1);
+    pcVar4 = Scr_GetIString(scrContext,1);
   }
   else {
-    pcVar5 = Scr_GetString(param_1,1);
+    pcVar4 = Scr_GetString(scrContext,1);
   }
                     /* WARNING: Could not recover jumptable at 0x000140a49ecf. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar5,&poVar4->enemyLabel);
+  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar4,&poVar3->enemyLabel);
   return;
 }
 
@@ -1421,33 +1421,33 @@ void __cdecl Scr_Objective_SetEnemyLabel(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetNeutralLabel(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetNeutralLabel(scrContext_t *scrContext)
 
 {
   GConfigStrings *pGVar1;
   VariableType VVar2;
-  int iVar3;
-  objective_t *poVar4;
-  char *pcVar5;
+  int objectiveIndex;
+  objective_t *poVar3;
+  char *pcVar4;
   
-  iVar3 = Scr_GetInt(param_1,0);
-  poVar4 = G_Objectives_Get(iVar3);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar3 = G_Objectives_Get(objectiveIndex);
   pGVar1 = GConfigStrings::ms_gConfigStrings;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
-  VVar2 = Scr_GetType(param_1,1);
+  VVar2 = Scr_GetType(scrContext,1);
   if (VVar2 == VAR_ISTRING) {
-    pcVar5 = Scr_GetIString(param_1,1);
+    pcVar4 = Scr_GetIString(scrContext,1);
   }
   else {
-    pcVar5 = Scr_GetString(param_1,1);
+    pcVar4 = Scr_GetString(scrContext,1);
   }
                     /* WARNING: Could not recover jumptable at 0x000140a49faf. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar5,&poVar4->neutralLabel);
+  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar4,&poVar3->neutralLabel);
   return;
 }
 
@@ -1469,22 +1469,22 @@ void __cdecl Scr_Objective_SetNeutralLabel(scrContext_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Objective_SetEntity(objective_t *param_1,int param_2,gentity_s *param_3)
+void __cdecl Objective_SetEntity(objective_t *objective,int index,gentity_s *entity)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)param_2;
-  if (7 < (uint)param_2) {
+  lVar1 = (longlong)index;
+  if (7 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x394,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 8 )",
                        "index doesn\'t index MAX_OBJECTIVE_LOCATIONS\n\t%i not in [0, %i)");
   }
-  param_1->entNum[lVar1] = (int)(param_3->s).number;
-  *(undefined8 *)(param_1->origin + lVar1) = 0;
-  *(undefined4 *)((longlong)param_1->origin + lVar1 * 0xc + 8) = 0;
-  param_1->validLocations = param_1->validLocations | 1 << ((byte)param_2 & 0x1f);
+  objective->entNum[lVar1] = (int)(entity->s).number;
+  *(undefined8 *)(objective->origin + lVar1) = 0;
+  *(undefined4 *)((longlong)objective->origin + lVar1 * 0xc + 8) = 0;
+  objective->validLocations = objective->validLocations | 1 << ((byte)index & 0x1f);
   return;
 }
 
@@ -1498,11 +1498,11 @@ void __cdecl Objective_SetEntity(objective_t *param_1,int param_2,gentity_s *par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetMaxObjectiveCount(scrContext_t *param_1)
+void __cdecl Scr_GetMaxObjectiveCount(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
+  int value;
   
   bVar1 = Com_GameMode_SupportsFeature(EXPANDED_OBJECTIVE_COUNT);
   if (bVar1) {
@@ -1514,11 +1514,11 @@ void __cdecl Scr_GetMaxObjectiveCount(scrContext_t *param_1)
   }
   bVar1 = false;
 LAB_140a4a006:
-  iVar2 = 0x80;
+  value = 0x80;
   if (!bVar1) {
-    iVar2 = 0x20;
+    value = 0x20;
   }
-  Scr_AddInt(param_1,iVar2);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -1536,24 +1536,24 @@ LAB_140a4a006:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_Position(scrContext_t *param_1)
+void __cdecl Scr_Objective_Position(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
+  int objectiveIndex;
+  objective_t *poVar1;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  Scr_GetVector(param_1,1,&local_28);
-  poVar2->entNum[0] = 0x7ff;
-  poVar2->origin[0].v[0] = local_28.v[0];
-  poVar2->origin[0].v[1] = local_28.v[1];
-  poVar2->origin[0].v[2] = local_28.v[2];
-  poVar2->validLocations = poVar2->validLocations | 1;
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  Scr_GetVector(scrContext,1,&local_28);
+  poVar1->entNum[0] = 0x7ff;
+  poVar1->origin[0].v[0] = local_28.v[0];
+  poVar1->origin[0].v[1] = local_28.v[1];
+  poVar1->origin[0].v[2] = local_28.v[2];
+  poVar1->validLocations = poVar1->validLocations | 1;
   return;
 }
 
@@ -1579,20 +1579,20 @@ void __cdecl Scr_Objective_Position(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Objective_OnEntity(scrContext_t *param_1)
+void __cdecl Scr_Objective_OnEntity(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
-  gentity_s *pgVar3;
+  int objectiveIndex;
+  objective_t *poVar1;
+  gentity_s *pgVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  pgVar3 = GScr_GetEntity(1);
-  poVar2->entNum[0] = (int)(pgVar3->s).number;
-  *(undefined8 *)poVar2->origin = 0;
-  poVar2->origin[0].v[2] = 0.0;
-  poVar2->validLocations = poVar2->validLocations | 1;
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  pgVar2 = GScr_GetEntity(1);
+  poVar1->entNum[0] = (int)(pgVar2->s).number;
+  *(undefined8 *)poVar1->origin = 0;
+  poVar1->origin[0].v[2] = 0.0;
+  poVar1->validLocations = poVar1->validLocations | 1;
   return;
 }
 
@@ -1620,57 +1620,57 @@ void __cdecl Scr_Objective_OnEntity(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetLocation(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetLocation(scrContext_t *scrContext)
 
 {
   bool bVar1;
   VariableType VVar2;
-  int iVar3;
-  uint uVar4;
-  objective_t *poVar5;
-  char *pcVar6;
-  gentity_s *pgVar7;
-  longlong lVar8;
+  int objectiveIndex;
+  uint index;
+  objective_t *objective;
+  char *pcVar3;
+  gentity_s *entity;
+  longlong lVar4;
   undefined1 auStackY_68 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  iVar3 = Scr_GetInt(param_1,0);
-  poVar5 = G_Objectives_Get(iVar3);
-  uVar4 = Scr_GetInt(param_1,1);
-  lVar8 = (longlong)(int)uVar4;
-  if (7 < uVar4) {
-    pcVar6 = va("Invalid objective location index: %d");
-    Scr_Error(COM_ERR_2861,param_1,pcVar6);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  objective = G_Objectives_Get(objectiveIndex);
+  index = Scr_GetInt(scrContext,1);
+  lVar4 = (longlong)(int)index;
+  if (7 < index) {
+    pcVar3 = va("Invalid objective location index: %d");
+    Scr_Error(COM_ERR_2861,scrContext,pcVar3);
   }
-  if (0 < (int)uVar4) {
+  if (0 < (int)index) {
     bVar1 = Com_GameMode_SupportsFeature(MULTIPLE_OBJECTIVE_LOCATIONS);
     if (!bVar1) {
-      pcVar6 = va(
+      pcVar3 = va(
                  "This game mode does not support more than one objective location. Invalid objective location index: %d"
                  );
-      Scr_Error(COM_ERR_2862,param_1,pcVar6);
+      Scr_Error(COM_ERR_2862,scrContext,pcVar3);
     }
   }
-  VVar2 = Scr_GetType(param_1,2);
+  VVar2 = Scr_GetType(scrContext,2);
   if (VVar2 == VAR_VECTOR) {
-    Scr_GetVector(param_1,2,&local_28);
-    if (7 < uVar4) {
+    Scr_GetVector(scrContext,2,&local_28);
+    if (7 < index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x38b,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 8 )",
                          "index doesn\'t index MAX_OBJECTIVE_LOCATIONS\n\t%i not in [0, %i)");
     }
-    poVar5->entNum[lVar8] = 0x7ff;
-    poVar5->origin[lVar8].v[0] = local_28.v[0];
-    *(float *)((longlong)poVar5->origin + lVar8 * 0xc + 8) = local_28.v[2];
-    *(float *)((longlong)poVar5->origin + lVar8 * 0xc + 4) = local_28.v[1];
-    poVar5->validLocations = poVar5->validLocations | 1 << ((byte)uVar4 & 0x1f);
+    objective->entNum[lVar4] = 0x7ff;
+    objective->origin[lVar4].v[0] = local_28.v[0];
+    *(float *)((longlong)objective->origin + lVar4 * 0xc + 8) = local_28.v[2];
+    *(float *)((longlong)objective->origin + lVar4 * 0xc + 4) = local_28.v[1];
+    objective->validLocations = objective->validLocations | 1 << ((byte)index & 0x1f);
   }
   else {
-    pgVar7 = GScr_GetEntity(2);
-    Objective_SetEntity(poVar5,uVar4,pgVar7);
+    entity = GScr_GetEntity(2);
+    Objective_SetEntity(objective,index,entity);
   }
   return;
 }
@@ -1687,28 +1687,28 @@ void __cdecl Scr_Objective_SetLocation(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_UnsetLocation(scrContext_t *param_1)
+void __cdecl Scr_Objective_UnsetLocation(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  uint uVar2;
-  objective_t *poVar3;
-  char *pcVar4;
-  longlong lVar5;
+  int objectiveIndex;
+  uint uVar1;
+  objective_t *poVar2;
+  char *error;
+  longlong lVar3;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar3 = G_Objectives_Get(iVar1);
-  uVar2 = Scr_GetInt(param_1,1);
-  lVar5 = (longlong)(int)uVar2;
-  if (uVar2 < 8) {
-    poVar3->entNum[lVar5] = 0x7ff;
-    *(undefined8 *)(poVar3->origin + lVar5) = 0;
-    *(undefined4 *)((longlong)poVar3->origin + lVar5 * 0xc + 8) = 0;
-    poVar3->validLocations = poVar3->validLocations & ~(1 << ((byte)uVar2 & 0x1f));
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  uVar1 = Scr_GetInt(scrContext,1);
+  lVar3 = (longlong)(int)uVar1;
+  if (uVar1 < 8) {
+    poVar2->entNum[lVar3] = 0x7ff;
+    *(undefined8 *)(poVar2->origin + lVar3) = 0;
+    *(undefined4 *)((longlong)poVar2->origin + lVar3 * 0xc + 8) = 0;
+    poVar2->validLocations = poVar2->validLocations & ~(1 << ((byte)uVar1 & 0x1f));
     return;
   }
-  pcVar4 = va("Invalid objective location index: %d");
-  Scr_Error(COM_ERR_2863,param_1,pcVar4);
+  error = va("Invalid objective location index: %d");
+  Scr_Error(COM_ERR_2863,scrContext,error);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x39d,
                      ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 8 )",
@@ -1727,17 +1727,17 @@ void __cdecl Scr_Objective_UnsetLocation(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetZOffset(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetZOffset(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
-  float fVar3;
+  int objectiveIndex;
+  objective_t *poVar1;
+  float fVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  fVar3 = Scr_GetFloat(param_1,1);
-  poVar2->zOffset = fVar3;
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  fVar2 = Scr_GetFloat(scrContext,1);
+  poVar1->zOffset = fVar2;
   return;
 }
 
@@ -1754,33 +1754,33 @@ void __cdecl Scr_Objective_SetZOffset(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetDescription(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetDescription(scrContext_t *scrContext)
 
 {
   GConfigStrings *pGVar1;
   VariableType VVar2;
-  int iVar3;
-  objective_t *poVar4;
-  char *pcVar5;
+  int objectiveIndex;
+  objective_t *poVar3;
+  char *pcVar4;
   
-  iVar3 = Scr_GetInt(param_1,0);
-  poVar4 = G_Objectives_Get(iVar3);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar3 = G_Objectives_Get(objectiveIndex);
   pGVar1 = GConfigStrings::ms_gConfigStrings;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
-  VVar2 = Scr_GetType(param_1,1);
+  VVar2 = Scr_GetType(scrContext,1);
   if (VVar2 == VAR_ISTRING) {
-    pcVar5 = Scr_GetIString(param_1,1);
+    pcVar4 = Scr_GetIString(scrContext,1);
   }
   else {
-    pcVar5 = Scr_GetString(param_1,1);
+    pcVar4 = Scr_GetString(scrContext,1);
   }
                     /* WARNING: Could not recover jumptable at 0x000140a4a52f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar5,&poVar4->description);
+  (**(code **)((longlong)*pGVar1 + 0x18))(pGVar1,pcVar4,&poVar3->description);
   return;
 }
 
@@ -1796,15 +1796,15 @@ void __cdecl Scr_Objective_SetDescription(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetPinned(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetPinned(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     G_PlayerMask_AddAll(&poVar2->pinned);
     return;
@@ -1835,20 +1835,20 @@ void __cdecl Scr_Objective_SetPinned(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_Objective_PinForClient(scrContext_t *param_1)
+void __cdecl ScrCmd_Objective_PinForClient(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
-  gentity_s *pgVar3;
+  int objectiveIndex;
+  objective_t *poVar1;
+  gentity_s *pgVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  pgVar3 = GScr_GetEntity(1);
-  if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0)) {
-    Scr_Error(COM_ERR_2864,param_1,"Entity must be a player or a bot.");
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  pgVar2 = GScr_GetEntity(1);
+  if ((pgVar2->client == (gclient_s *)0x0) && (pgVar2->agent == (gagent_s *)0x0)) {
+    Scr_Error(COM_ERR_2864,scrContext,"Entity must be a player or a bot.");
   }
-  G_PlayerMask_AddClient(&poVar2->pinned,(pgVar3->s).clientNum);
+  G_PlayerMask_AddClient(&poVar1->pinned,(pgVar2->s).clientNum);
   return;
 }
 
@@ -1864,27 +1864,27 @@ void __cdecl ScrCmd_Objective_PinForClient(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl ScrCmd_Objective_PinForTeam(scrContext_t *param_1)
+void __cdecl ScrCmd_Objective_PinForTeam(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  objective_t *poVar4;
-  char *pcVar5;
+  int objectiveIndex;
+  scr_string_t team;
+  objective_t *poVar2;
+  char *error;
   team_t local_res10 [8];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  poVar4 = G_Objectives_Get(iVar2);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = Com_Teams_TeamFromString(sVar3,local_res10);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  team = Scr_GetConstString(scrContext,1);
+  bVar1 = Com_Teams_TeamFromString(team,local_res10);
   if (!bVar1) {
-    SL_ConvertToString(sVar3);
-    pcVar5 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_2865,param_1,pcVar5);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_2865,scrContext,error);
     return;
   }
-  G_PlayerMask_AddTeam(&poVar4->pinned,local_res10[0]);
+  G_PlayerMask_AddTeam(&poVar2->pinned,local_res10[0]);
   return;
 }
 
@@ -1910,20 +1910,20 @@ void __cdecl ScrCmd_Objective_PinForTeam(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_Objective_UnpinForClient(scrContext_t *param_1)
+void __cdecl ScrCmd_Objective_UnpinForClient(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
-  gentity_s *pgVar3;
+  int objectiveIndex;
+  objective_t *poVar1;
+  gentity_s *pgVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  pgVar3 = GScr_GetEntity(1);
-  if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0)) {
-    Scr_Error(COM_ERR_2866,param_1,"Entity must be a player or a bot.");
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  pgVar2 = GScr_GetEntity(1);
+  if ((pgVar2->client == (gclient_s *)0x0) && (pgVar2->agent == (gagent_s *)0x0)) {
+    Scr_Error(COM_ERR_2866,scrContext,"Entity must be a player or a bot.");
   }
-  G_PlayerMask_RemoveClient(&poVar2->pinned,(pgVar3->s).clientNum);
+  G_PlayerMask_RemoveClient(&poVar1->pinned,(pgVar2->s).clientNum);
   return;
 }
 
@@ -1939,27 +1939,27 @@ void __cdecl ScrCmd_Objective_UnpinForClient(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl ScrCmd_Objective_UnpinForTeam(scrContext_t *param_1)
+void __cdecl ScrCmd_Objective_UnpinForTeam(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  objective_t *poVar4;
-  char *pcVar5;
+  int objectiveIndex;
+  scr_string_t team;
+  objective_t *poVar2;
+  char *error;
   team_t local_res10 [8];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  poVar4 = G_Objectives_Get(iVar2);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = Com_Teams_TeamFromString(sVar3,local_res10);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  team = Scr_GetConstString(scrContext,1);
+  bVar1 = Com_Teams_TeamFromString(team,local_res10);
   if (!bVar1) {
-    SL_ConvertToString(sVar3);
-    pcVar5 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_2867,param_1,pcVar5);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_2867,scrContext,error);
     return;
   }
-  G_PlayerMask_RemoveTeam(&poVar4->pinned,local_res10[0]);
+  G_PlayerMask_RemoveTeam(&poVar2->pinned,local_res10[0]);
   return;
 }
 
@@ -1975,15 +1975,15 @@ void __cdecl ScrCmd_Objective_UnpinForTeam(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetHot(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetHot(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     poVar2->flags = poVar2->flags | HOT;
     return;
@@ -2008,15 +2008,15 @@ void __cdecl Scr_Objective_SetHot(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetPulsate(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetPulsate(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     poVar2->flags = poVar2->flags | PULSATE;
     return;
@@ -2041,15 +2041,15 @@ void __cdecl Scr_Objective_SetPulsate(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetShowDistance(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetShowDistance(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     poVar2->flags = poVar2->flags | SHOW_DISTANCE;
     return;
@@ -2074,15 +2074,15 @@ void __cdecl Scr_Objective_SetShowDistance(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetPlayIntro(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetPlayIntro(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     poVar2->flags = poVar2->flags | COUNT;
     return;
@@ -2107,15 +2107,15 @@ void __cdecl Scr_Objective_SetPlayIntro(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetPlayOutro(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetPlayOutro(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     poVar2->flags = poVar2->flags | PLAY_OUTRO;
     return;
@@ -2140,15 +2140,15 @@ void __cdecl Scr_Objective_SetPlayOutro(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetRotateOnMinimap(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetRotateOnMinimap(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     poVar2->flags = poVar2->flags | MINIMAP_ROTATE;
     return;
@@ -2174,52 +2174,52 @@ void __cdecl Scr_Objective_SetRotateOnMinimap(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetMinimapIconSize(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetMinimapIconSize(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  scr_string_t sVar2;
-  objective_t *poVar3;
-  char *pcVar4;
+  int objectiveIndex;
+  scr_string_t stringValue;
+  objective_t *poVar1;
+  char *error;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar3 = G_Objectives_Get(iVar1);
-  sVar2 = Scr_GetConstString(param_1,1);
-  if (sVar2 == scr_const.icon_large) {
-    poVar3->flags = poVar3->flags | MINIMAP_LARGE_ICON;
-    poVar3->size = OBJ_ICON_SIZE_LARGE;
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  stringValue = Scr_GetConstString(scrContext,1);
+  if (stringValue == scr_const.icon_large) {
+    poVar1->flags = poVar1->flags | MINIMAP_LARGE_ICON;
+    poVar1->size = OBJ_ICON_SIZE_LARGE;
     return;
   }
-  if (sVar2 == scr_const.icon_medium) {
-    poVar3->flags =
-         poVar3->flags &
+  if (stringValue == scr_const.icon_medium) {
+    poVar1->flags =
+         poVar1->flags &
          (SHOW_FOR_MLG_SPECTATOR|HIDE_FOR_MLG_SPECTATOR|MINIMAP_SPECIAL_OBJECTIVE_DISPLAY|
           MINIMAP_HIDE_ELEVATION|MINIMAP_HIDE_WHEN_CLIPPED|FADE_DISABLED|SHOW_ON_COMPASS|PULSATE|
           SHOW_PROGRESS|HOT|PLAY_OUTRO|COUNT|PINNED|SHOW_DISTANCE|MINIMAP_ROTATE);
-    poVar3->size = OBJ_ICON_SIZE_MEDIUM;
+    poVar1->size = OBJ_ICON_SIZE_MEDIUM;
     return;
   }
-  if (sVar2 == scr_const.icon_regular) {
-    poVar3->flags =
-         poVar3->flags &
+  if (stringValue == scr_const.icon_regular) {
+    poVar1->flags =
+         poVar1->flags &
          (SHOW_FOR_MLG_SPECTATOR|HIDE_FOR_MLG_SPECTATOR|MINIMAP_SPECIAL_OBJECTIVE_DISPLAY|
           MINIMAP_HIDE_ELEVATION|MINIMAP_HIDE_WHEN_CLIPPED|FADE_DISABLED|SHOW_ON_COMPASS|PULSATE|
           SHOW_PROGRESS|HOT|PLAY_OUTRO|COUNT|PINNED|SHOW_DISTANCE|MINIMAP_ROTATE);
-    poVar3->size = OBJ_ICON_SIZE_REGULAR;
+    poVar1->size = OBJ_ICON_SIZE_REGULAR;
     return;
   }
-  if (sVar2 == scr_const.icon_small) {
-    poVar3->flags =
-         poVar3->flags &
+  if (stringValue == scr_const.icon_small) {
+    poVar1->flags =
+         poVar1->flags &
          (SHOW_FOR_MLG_SPECTATOR|HIDE_FOR_MLG_SPECTATOR|MINIMAP_SPECIAL_OBJECTIVE_DISPLAY|
           MINIMAP_HIDE_ELEVATION|MINIMAP_HIDE_WHEN_CLIPPED|FADE_DISABLED|SHOW_ON_COMPASS|PULSATE|
           SHOW_PROGRESS|HOT|PLAY_OUTRO|COUNT|PINNED|SHOW_DISTANCE|MINIMAP_ROTATE);
-    poVar3->size = OBJ_ICON_SIZE_SMALL;
+    poVar1->size = OBJ_ICON_SIZE_SMALL;
     return;
   }
-  SL_ConvertToString(sVar2);
-  pcVar4 = va("Illegal objective icon size \"%s\" \n");
-  Scr_ParamError(COM_ERR_2868,param_1,1,pcVar4);
+  SL_ConvertToString(stringValue);
+  error = va("Illegal objective icon size \"%s\" \n");
+  Scr_ParamError(COM_ERR_2868,scrContext,1,error);
   return;
 }
 
@@ -2235,15 +2235,15 @@ void __cdecl Scr_Objective_SetMinimapIconSize(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetShowOnCompass(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetShowOnCompass(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     poVar2->flags = poVar2->flags | SHOW_ON_COMPASS;
     return;
@@ -2268,15 +2268,15 @@ void __cdecl Scr_Objective_SetShowOnCompass(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetSpecialObjectiveDisplay(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetSpecialObjectiveDisplay(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     poVar2->flags = poVar2->flags | MINIMAP_SPECIAL_OBJECTIVE_DISPLAY;
     return;
@@ -2301,15 +2301,15 @@ void __cdecl Scr_Objective_SetSpecialObjectiveDisplay(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetHideForMLGSpectator(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetHideForMLGSpectator(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     poVar2->flags = poVar2->flags | HIDE_FOR_MLG_SPECTATOR;
     return;
@@ -2334,15 +2334,15 @@ void __cdecl Scr_Objective_SetHideForMLGSpectator(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetShowForMLGSpectator(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetShowForMLGSpectator(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     poVar2->flags = poVar2->flags | SHOW_FOR_MLG_SPECTATOR;
     return;
@@ -2367,15 +2367,15 @@ void __cdecl Scr_Objective_SetShowForMLGSpectator(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetBackground(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetBackground(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (DIAMOND < (ObjectiveBackground)iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x60a,
@@ -2399,15 +2399,15 @@ void __cdecl Scr_Objective_SetBackground(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetMlgBackground(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetMlgBackground(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (DIAMOND < (ObjectiveBackground)iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_objectives.cpp",0x61f,
@@ -2431,15 +2431,15 @@ void __cdecl Scr_Objective_SetMlgBackground(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetFadeDisabled(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetFadeDisabled(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     poVar2->flags = poVar2->flags | FADE_DISABLED;
     return;
@@ -2464,15 +2464,15 @@ void __cdecl Scr_Objective_SetFadeDisabled(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetHideElevation(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetHideElevation(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     poVar2->flags = poVar2->flags | MINIMAP_HIDE_ELEVATION;
     return;
@@ -2497,15 +2497,15 @@ void __cdecl Scr_Objective_SetHideElevation(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetShowProgress(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetShowProgress(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     G_PlayerMask_AddAll(&poVar2->progressVisibility);
     return;
@@ -2536,20 +2536,20 @@ void __cdecl Scr_Objective_SetShowProgress(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Objective_ShowProgressForClient(scrContext_t *param_1)
+void __cdecl Scr_Objective_ShowProgressForClient(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
-  gentity_s *pgVar3;
+  int objectiveIndex;
+  objective_t *poVar1;
+  gentity_s *pgVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  pgVar3 = GScr_GetEntity(1);
-  if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0)) {
-    Scr_Error(COM_ERR_2869,param_1,"Entity must be a player or a bot.");
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  pgVar2 = GScr_GetEntity(1);
+  if ((pgVar2->client == (gclient_s *)0x0) && (pgVar2->agent == (gagent_s *)0x0)) {
+    Scr_Error(COM_ERR_2869,scrContext,"Entity must be a player or a bot.");
   }
-  G_PlayerMask_AddClient(&poVar2->progressVisibility,(pgVar3->s).clientNum);
+  G_PlayerMask_AddClient(&poVar1->progressVisibility,(pgVar2->s).clientNum);
   return;
 }
 
@@ -2575,20 +2575,20 @@ void __cdecl Scr_Objective_ShowProgressForClient(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Objective_HideProgressForClient(scrContext_t *param_1)
+void __cdecl Scr_Objective_HideProgressForClient(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
-  gentity_s *pgVar3;
+  int objectiveIndex;
+  objective_t *poVar1;
+  gentity_s *pgVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  pgVar3 = GScr_GetEntity(1);
-  if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0)) {
-    Scr_Error(COM_ERR_2870,param_1,"Entity must be a player or a bot.");
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  pgVar2 = GScr_GetEntity(1);
+  if ((pgVar2->client == (gclient_s *)0x0) && (pgVar2->agent == (gagent_s *)0x0)) {
+    Scr_Error(COM_ERR_2870,scrContext,"Entity must be a player or a bot.");
   }
-  G_PlayerMask_RemoveClient(&poVar2->progressVisibility,(pgVar3->s).clientNum);
+  G_PlayerMask_RemoveClient(&poVar1->progressVisibility,(pgVar2->s).clientNum);
   return;
 }
 
@@ -2604,27 +2604,27 @@ void __cdecl Scr_Objective_HideProgressForClient(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_ShowProgressForTeam(scrContext_t *param_1)
+void __cdecl Scr_Objective_ShowProgressForTeam(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  objective_t *poVar4;
-  char *pcVar5;
+  int objectiveIndex;
+  scr_string_t team;
+  objective_t *poVar2;
+  char *error;
   team_t local_res10 [8];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  poVar4 = G_Objectives_Get(iVar2);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = Com_Teams_TeamFromString(sVar3,local_res10);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  team = Scr_GetConstString(scrContext,1);
+  bVar1 = Com_Teams_TeamFromString(team,local_res10);
   if (!bVar1) {
-    SL_ConvertToString(sVar3);
-    pcVar5 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_2871,param_1,pcVar5);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_2871,scrContext,error);
     return;
   }
-  G_PlayerMask_AddTeam(&poVar4->progressVisibility,local_res10[0]);
+  G_PlayerMask_AddTeam(&poVar2->progressVisibility,local_res10[0]);
   return;
 }
 
@@ -2640,27 +2640,27 @@ void __cdecl Scr_Objective_ShowProgressForTeam(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_HideProgressForTeam(scrContext_t *param_1)
+void __cdecl Scr_Objective_HideProgressForTeam(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  objective_t *poVar4;
-  char *pcVar5;
+  int objectiveIndex;
+  scr_string_t team;
+  objective_t *poVar2;
+  char *error;
   team_t local_res10 [8];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  poVar4 = G_Objectives_Get(iVar2);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = Com_Teams_TeamFromString(sVar3,local_res10);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  team = Scr_GetConstString(scrContext,1);
+  bVar1 = Com_Teams_TeamFromString(team,local_res10);
   if (!bVar1) {
-    SL_ConvertToString(sVar3);
-    pcVar5 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_2872,param_1,pcVar5);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_2872,scrContext,error);
     return;
   }
-  G_PlayerMask_RemoveTeam(&poVar4->progressVisibility,local_res10[0]);
+  G_PlayerMask_RemoveTeam(&poVar2->progressVisibility,local_res10[0]);
   return;
 }
 
@@ -2676,21 +2676,21 @@ void __cdecl Scr_Objective_HideProgressForTeam(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetProgress(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetProgress(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
-  float fVar3;
+  int objectiveIndex;
+  objective_t *poVar1;
+  float fVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  fVar3 = Scr_GetFloat(param_1,1);
-  if ((0.0 <= fVar3) && (fVar3 <= 1.0)) {
-    poVar2->progress = fVar3;
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  fVar2 = Scr_GetFloat(scrContext,1);
+  if ((0.0 <= fVar2) && (fVar2 <= 1.0)) {
+    poVar1->progress = fVar2;
     return;
   }
-  Scr_Error(COM_ERR_2873,param_1,
+  Scr_Error(COM_ERR_2873,scrContext,
             "Objective_SetProgress must be called with a progress value within [0.f, 1.f]");
   return;
 }
@@ -2717,26 +2717,26 @@ void __cdecl Scr_Objective_SetProgress(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetOwnerClient(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetOwnerClient(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
-  int iVar2;
-  objective_t *poVar3;
-  gentity_s *pgVar4;
+  int objectiveIndex;
+  objective_t *poVar2;
+  gentity_s *pgVar3;
   
-  iVar2 = Scr_GetInt(param_1,0);
-  poVar3 = G_Objectives_Get(iVar2);
-  VVar1 = Scr_GetType(param_1,1);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  VVar1 = Scr_GetType(scrContext,1);
   if (VVar1 == VAR_UNDEFINED) {
-    poVar3->ownerClient = -1;
+    poVar2->ownerClient = -1;
     return;
   }
-  pgVar4 = GScr_GetEntity(1);
-  if ((pgVar4->client == (gclient_s *)0x0) && (pgVar4->agent == (gagent_s *)0x0)) {
-    Scr_Error(COM_ERR_2874,param_1,"Entity must be a player or a bot.");
+  pgVar3 = GScr_GetEntity(1);
+  if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0)) {
+    Scr_Error(COM_ERR_2874,scrContext,"Entity must be a player or a bot.");
   }
-  poVar3->ownerClient = (pgVar4->s).clientNum;
+  poVar2->ownerClient = (pgVar3->s).clientNum;
   return;
 }
 
@@ -2752,34 +2752,34 @@ void __cdecl Scr_Objective_SetOwnerClient(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetOwnerTeam(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetOwnerTeam(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   bool bVar2;
-  int iVar3;
-  scr_string_t sVar4;
-  objective_t *poVar5;
-  char *pcVar6;
-  uint uVar7;
+  int objectiveIndex;
+  scr_string_t team;
+  objective_t *poVar3;
+  char *error;
+  uint uVar4;
   
-  iVar3 = Scr_GetInt(param_1,0);
-  poVar5 = G_Objectives_Get(iVar3);
-  VVar1 = Scr_GetType(param_1,1);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar3 = G_Objectives_Get(objectiveIndex);
+  VVar1 = Scr_GetType(scrContext,1);
   if (VVar1 == VAR_UNDEFINED) {
     bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-    uVar7 = -(uint)bVar2 & 4;
-    poVar5->ownerTeam = (char)uVar7;
-    poVar5->field_0x131 = (char)(uVar7 >> 8);
-    poVar5->_padding_ = (short)(uVar7 >> 0x10);
+    uVar4 = -(uint)bVar2 & 4;
+    poVar3->ownerTeam = (char)uVar4;
+    poVar3->field_0x131 = (char)(uVar4 >> 8);
+    poVar3->_padding_ = (short)(uVar4 >> 0x10);
     return;
   }
-  sVar4 = Scr_GetConstString(param_1,1);
-  bVar2 = Com_Teams_TeamFromString(sVar4,&poVar5->ownerTeam);
+  team = Scr_GetConstString(scrContext,1);
+  bVar2 = Com_Teams_TeamFromString(team,&poVar3->ownerTeam);
   if (!bVar2) {
-    SL_ConvertToString(sVar4);
-    pcVar6 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_2875,param_1,pcVar6);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_2875,scrContext,error);
   }
   return;
 }
@@ -2806,26 +2806,26 @@ void __cdecl Scr_Objective_SetOwnerTeam(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetProgressClient(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetProgressClient(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
-  int iVar2;
-  objective_t *poVar3;
-  gentity_s *pgVar4;
+  int objectiveIndex;
+  objective_t *poVar2;
+  gentity_s *pgVar3;
   
-  iVar2 = Scr_GetInt(param_1,0);
-  poVar3 = G_Objectives_Get(iVar2);
-  VVar1 = Scr_GetType(param_1,1);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  VVar1 = Scr_GetType(scrContext,1);
   if (VVar1 == VAR_UNDEFINED) {
-    poVar3->progressClient = -1;
+    poVar2->progressClient = -1;
     return;
   }
-  pgVar4 = GScr_GetEntity(1);
-  if ((pgVar4->client == (gclient_s *)0x0) && (pgVar4->agent == (gagent_s *)0x0)) {
-    Scr_Error(COM_ERR_2876,param_1,"Entity must be a player or a bot.");
+  pgVar3 = GScr_GetEntity(1);
+  if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0)) {
+    Scr_Error(COM_ERR_2876,scrContext,"Entity must be a player or a bot.");
   }
-  poVar3->progressClient = (pgVar4->s).clientNum;
+  poVar2->progressClient = (pgVar3->s).clientNum;
   return;
 }
 
@@ -2841,30 +2841,30 @@ void __cdecl Scr_Objective_SetProgressClient(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetProgressTeam(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetProgressTeam(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   bool bVar2;
-  int iVar3;
-  scr_string_t sVar4;
-  objective_t *poVar5;
-  char *pcVar6;
+  int objectiveIndex;
+  scr_string_t team;
+  objective_t *poVar3;
+  char *error;
   
-  iVar3 = Scr_GetInt(param_1,0);
-  poVar5 = G_Objectives_Get(iVar3);
-  VVar1 = Scr_GetType(param_1,1);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar3 = G_Objectives_Get(objectiveIndex);
+  VVar1 = Scr_GetType(scrContext,1);
   if (VVar1 == VAR_UNDEFINED) {
     bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-    *(uint *)&poVar5->progressTeam = -(uint)bVar2 & 4;
+    *(uint *)&poVar3->progressTeam = -(uint)bVar2 & 4;
     return;
   }
-  sVar4 = Scr_GetConstString(param_1,1);
-  bVar2 = Com_Teams_TeamFromString(sVar4,&poVar5->progressTeam);
+  team = Scr_GetConstString(scrContext,1);
+  bVar2 = Com_Teams_TeamFromString(team,&poVar3->progressTeam);
   if (!bVar2) {
-    SL_ConvertToString(sVar4);
-    pcVar6 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_2877,param_1,pcVar6);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_2877,scrContext,error);
   }
   return;
 }
@@ -2891,20 +2891,20 @@ void __cdecl Scr_Objective_SetProgressTeam(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Objective_AddClientToMask(scrContext_t *param_1)
+void __cdecl Scr_Objective_AddClientToMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
-  gentity_s *pgVar3;
+  int objectiveIndex;
+  objective_t *poVar1;
+  gentity_s *pgVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  pgVar3 = GScr_GetEntity(1);
-  if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0)) {
-    Scr_Error(COM_ERR_2878,param_1,"Entity must be a player or a bot.");
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  pgVar2 = GScr_GetEntity(1);
+  if ((pgVar2->client == (gclient_s *)0x0) && (pgVar2->agent == (gagent_s *)0x0)) {
+    Scr_Error(COM_ERR_2878,scrContext,"Entity must be a player or a bot.");
   }
-  G_PlayerMask_AddClient(&poVar2->visibility,(pgVar3->s).clientNum);
+  G_PlayerMask_AddClient(&poVar1->visibility,(pgVar2->s).clientNum);
   return;
 }
 
@@ -2920,27 +2920,27 @@ void __cdecl Scr_Objective_AddClientToMask(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_AddTeamToMask(scrContext_t *param_1)
+void __cdecl Scr_Objective_AddTeamToMask(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  objective_t *poVar4;
-  char *pcVar5;
+  int objectiveIndex;
+  scr_string_t team;
+  objective_t *poVar2;
+  char *error;
   team_t local_res10 [8];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  poVar4 = G_Objectives_Get(iVar2);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = Com_Teams_TeamFromString(sVar3,local_res10);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  team = Scr_GetConstString(scrContext,1);
+  bVar1 = Com_Teams_TeamFromString(team,local_res10);
   if (!bVar1) {
-    SL_ConvertToString(sVar3);
-    pcVar5 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_2879,param_1,pcVar5);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_2879,scrContext,error);
     return;
   }
-  G_PlayerMask_AddTeam(&poVar4->visibility,local_res10[0]);
+  G_PlayerMask_AddTeam(&poVar2->visibility,local_res10[0]);
   return;
 }
 
@@ -2956,15 +2956,15 @@ void __cdecl Scr_Objective_AddTeamToMask(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_AddAllToMask(scrContext_t *param_1)
+void __cdecl Scr_Objective_AddAllToMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
+  int objectiveIndex;
+  objective_t *poVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  G_PlayerMask_AddAll(&poVar2->visibility);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  G_PlayerMask_AddAll(&poVar1->visibility);
   return;
 }
 
@@ -2990,20 +2990,20 @@ void __cdecl Scr_Objective_AddAllToMask(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Objective_RemoveClientFromMask(scrContext_t *param_1)
+void __cdecl Scr_Objective_RemoveClientFromMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
-  gentity_s *pgVar3;
+  int objectiveIndex;
+  objective_t *poVar1;
+  gentity_s *pgVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  pgVar3 = GScr_GetEntity(1);
-  if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0)) {
-    Scr_Error(COM_ERR_2880,param_1,"Entity must be a player or a bot.");
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  pgVar2 = GScr_GetEntity(1);
+  if ((pgVar2->client == (gclient_s *)0x0) && (pgVar2->agent == (gagent_s *)0x0)) {
+    Scr_Error(COM_ERR_2880,scrContext,"Entity must be a player or a bot.");
   }
-  G_PlayerMask_RemoveClient(&poVar2->visibility,(pgVar3->s).clientNum);
+  G_PlayerMask_RemoveClient(&poVar1->visibility,(pgVar2->s).clientNum);
   return;
 }
 
@@ -3019,27 +3019,27 @@ void __cdecl Scr_Objective_RemoveClientFromMask(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_RemoveTeamFromMask(scrContext_t *param_1)
+void __cdecl Scr_Objective_RemoveTeamFromMask(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  objective_t *poVar4;
-  char *pcVar5;
+  int objectiveIndex;
+  scr_string_t team;
+  objective_t *poVar2;
+  char *error;
   team_t local_res10 [8];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  poVar4 = G_Objectives_Get(iVar2);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = Com_Teams_TeamFromString(sVar3,local_res10);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  team = Scr_GetConstString(scrContext,1);
+  bVar1 = Com_Teams_TeamFromString(team,local_res10);
   if (!bVar1) {
-    SL_ConvertToString(sVar3);
-    pcVar5 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_2881,param_1,pcVar5);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_2881,scrContext,error);
     return;
   }
-  G_PlayerMask_RemoveTeam(&poVar4->visibility,local_res10[0]);
+  G_PlayerMask_RemoveTeam(&poVar2->visibility,local_res10[0]);
   return;
 }
 
@@ -3055,15 +3055,15 @@ void __cdecl Scr_Objective_RemoveTeamFromMask(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_RemoveAllFromMask(scrContext_t *param_1)
+void __cdecl Scr_Objective_RemoveAllFromMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
+  int objectiveIndex;
+  objective_t *poVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  G_PlayerMask_RemoveAll(&poVar2->visibility);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  G_PlayerMask_RemoveAll(&poVar1->visibility);
   return;
 }
 
@@ -3079,15 +3079,15 @@ void __cdecl Scr_Objective_RemoveAllFromMask(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_ShowToPlayersInMask(scrContext_t *param_1)
+void __cdecl Scr_Objective_ShowToPlayersInMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
+  int objectiveIndex;
+  objective_t *poVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  G_PlayerMask_SetInverted(&poVar2->visibility,false);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  G_PlayerMask_SetInverted(&poVar1->visibility,false);
   return;
 }
 
@@ -3103,15 +3103,15 @@ void __cdecl Scr_Objective_ShowToPlayersInMask(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_HideFromPlayersInMask(scrContext_t *param_1)
+void __cdecl Scr_Objective_HideFromPlayersInMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
+  int objectiveIndex;
+  objective_t *poVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  G_PlayerMask_SetInverted(&poVar2->visibility,true);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  G_PlayerMask_SetInverted(&poVar1->visibility,true);
   return;
 }
 
@@ -3149,15 +3149,15 @@ void __cdecl Scr_Objective_HideFromPlayersInMask(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_Objective_Ping(scrContext_t *param_1)
+void __cdecl Scr_Objective_Ping(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  objective_t *poVar2;
+  int objectiveIndex;
+  objective_t *poVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  poVar2 = G_Objectives_Get(iVar1);
-  poVar2->pingTime = level.time;
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar1 = G_Objectives_Get(objectiveIndex);
+  poVar1->pingTime = level.time;
   return;
 }
 
@@ -3173,15 +3173,15 @@ void __cdecl Scr_Objective_Ping(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetPings(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetPings(scrContext_t *scrContext)
 
 {
   int iVar1;
   objective_t *poVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   poVar2 = G_Objectives_Get(iVar1);
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   if (iVar1 != 0) {
     G_PlayerMask_AddAll(&poVar2->pings);
     return;
@@ -3202,27 +3202,27 @@ void __cdecl Scr_Objective_SetPings(scrContext_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Scr_Objective_SetPingsForTeam(scrContext_t *param_1)
+void __cdecl Scr_Objective_SetPingsForTeam(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  objective_t *poVar4;
-  char *pcVar5;
+  int objectiveIndex;
+  scr_string_t team;
+  objective_t *poVar2;
+  char *error;
   team_t local_res10 [8];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  poVar4 = G_Objectives_Get(iVar2);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = Com_Teams_TeamFromString(sVar3,local_res10);
+  objectiveIndex = Scr_GetInt(scrContext,0);
+  poVar2 = G_Objectives_Get(objectiveIndex);
+  team = Scr_GetConstString(scrContext,1);
+  bVar1 = Com_Teams_TeamFromString(team,local_res10);
   if (!bVar1) {
-    SL_ConvertToString(sVar3);
-    pcVar5 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_2882,param_1,pcVar5);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_2882,scrContext,error);
     return;
   }
-  G_PlayerMask_AddTeam(&poVar4->pings,local_res10[0]);
+  G_PlayerMask_AddTeam(&poVar2->pings,local_res10[0]);
   return;
 }
 

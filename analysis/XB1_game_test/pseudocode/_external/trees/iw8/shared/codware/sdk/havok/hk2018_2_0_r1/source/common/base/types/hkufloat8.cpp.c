@@ -2,7 +2,7 @@
 
 // 142B29E90  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkufloat8.cpp:96)
 
-hkUFloat8 * __thiscall hkUFloat8::operator=(hkUFloat8 *this,float *param_1)
+hkUFloat8 * __thiscall hkUFloat8::operator=(hkUFloat8 *this,float *fv)
 
 {
   float fVar1;
@@ -13,7 +13,7 @@ hkUFloat8 * __thiscall hkUFloat8::operator=(hkUFloat8 *this,float *param_1)
   uint uVar6;
   undefined1 auVar7 [16];
   
-  fVar1 = *param_1;
+  fVar1 = *fv;
   if (0.0099983215 <= fVar1) {
     auVar7._0_12_ = ZEXT812(0);
     auVar7._12_4_ = 0;
@@ -86,7 +86,7 @@ hkUFloat8 * __thiscall hkUFloat8::operator=(hkUFloat8 *this,float *param_1)
 
 // 142B2A180  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkufloat8.cpp:128)
 
-hkUFloat8 * __thiscall hkUFloat8::operator=(hkUFloat8 *this,double *param_1)
+hkUFloat8 * __thiscall hkUFloat8::operator=(hkUFloat8 *this,double *fv)
 
 {
   hkUFloat8 *phVar1;
@@ -94,7 +94,7 @@ hkUFloat8 * __thiscall hkUFloat8::operator=(hkUFloat8 *this,double *param_1)
   float local_res10 [6];
   
   auVar2._8_8_ = 0;
-  auVar2._0_8_ = *param_1;
+  auVar2._0_8_ = *fv;
   auVar2 = vcvtpd2ps_avx(auVar2);
   local_res10[0] = auVar2._0_4_;
   phVar1 = operator=(this,local_res10);

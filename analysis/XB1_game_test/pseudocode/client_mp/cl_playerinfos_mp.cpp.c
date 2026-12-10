@@ -4,30 +4,30 @@
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl CL_PlayerInfosMP_AllocatePlayerInfos(HunkUser *param_1,int param_2)
+void __cdecl CL_PlayerInfosMP_AllocatePlayerInfos(HunkUser *hunkUser,int maxClients)
 
 {
   BG_SynchronizedPlayerInfo *pBVar1;
   BG_SynchronizedPlayerInfo **ppBVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)(uint)param_2;
-  if (param_2 < 0) {
+  uVar3 = (ulonglong)(uint)maxClients;
+  if (maxClients < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_playerinfos_mp.cpp",0x14
                        ,ASSERT_TYPE_ASSERT,"(0 <= maxClients)","%s");
   }
-  if (param_2 < 0xc9) {
-    if (200 < (uint)param_2) {
+  if (maxClients < 0xc9) {
+    if (200 < (uint)maxClients) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_playerinfos_mp.cpp",
                          0x16,ASSERT_TYPE_ASSERT,
                          "(maxClients <= ( sizeof( *array_counter( s_playerInfos ) ) + 0 ))","%s");
     }
-    if (0 < param_2) {
+    if (0 < maxClients) {
       ppBVar2 = s_playerInfos;
       do {
-        pBVar1 = Mem_HunkUser_AllocInternal(param_1,0x80,8,"CL_PlayerInfosMP_AllocatePlayerInfos");
+        pBVar1 = Mem_HunkUser_AllocInternal(hunkUser,0x80,8,"CL_PlayerInfosMP_AllocatePlayerInfos");
         *ppBVar2 = pBVar1;
         if (pBVar1 == (BG_SynchronizedPlayerInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -93,15 +93,15 @@ void __cdecl CL_PlayerInfosMP_FreePlayerInfoMemory(void)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl CL_PlayerInfosMP_ResetPlayerInfo(int param_1)
+void __cdecl CL_PlayerInfosMP_ResetPlayerInfo(int clientNum)
 
 {
-  if (s_playerInfos[param_1] == (BG_SynchronizedPlayerInfo *)0x0) {
+  if (s_playerInfos[clientNum] == (BG_SynchronizedPlayerInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_playerinfos_mp.cpp",0x2b
                        ,ASSERT_TYPE_ASSERT,"(s_playerInfos[clientNum] != nullptr)","%s");
   }
-  BG_SynchronizedPlayerInfo_Reset(s_playerInfos[param_1]);
+  BG_SynchronizedPlayerInfo_Reset(s_playerInfos[clientNum]);
   return;
 }
 
@@ -124,36 +124,37 @@ void __cdecl CL_PlayerInfosMP_ResetPlayerInfo(int param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_PlayerInfosMP_SetPlayerInfo(int param_1,BG_SynchronizedPlayerInfo *param_2)
+void __cdecl
+CL_PlayerInfosMP_SetPlayerInfo(int clientNum,BG_SynchronizedPlayerInfo *incomingPlayerInfo)
 
 {
   BG_SynchronizedPlayerInfo *this;
   
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_playerinfos_mp.cpp",0x32
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( cls.maxClients )",
                        "clientNum doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  if (s_playerInfos[param_1] == (BG_SynchronizedPlayerInfo *)0x0) {
+  if (s_playerInfos[clientNum] == (BG_SynchronizedPlayerInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_playerinfos_mp.cpp",0x33
                        ,ASSERT_TYPE_ASSERT,"(s_playerInfos[clientNum] != nullptr)","%s");
   }
   Com_Printf(0xe,"%s - Setting player info for client %d\n");
-  BG_SynchronizedPlayerInfo_Print(0xe,param_2);
-  this = s_playerInfos[param_1];
-  XNADDR::operator=(&this->xnaddr,&param_2->xnaddr);
-  *(undefined8 *)(this->partyId).ab = *(undefined8 *)(param_2->partyId).ab;
-  XUID::operator=((XUID *)((this->partyId).ab + 0xc),&param_2->xuid);
-  *(ulong64 *)((this->partyId).ab + 0x14) = param_2->platformId;
-  *(int *)((this->partyId).ab + 0x1c) = param_2->natType;
-  *(int *)((this->partyId).ab + 0x20) = param_2->localNetId;
-  (this->partyId).ab[0x24] = param_2->clientPlatform;
-  (this->partyId).ab[0x25] = param_2->isGuestAccount;
-  (this->partyId).ab[0x26] = param_2->isHeadless;
-  (this->partyId).ab[0x27] = param_2->shouldPauseGame;
-  (this->partyId).ab[0x28] = param_2->pauseStatusChanged;
+  BG_SynchronizedPlayerInfo_Print(0xe,incomingPlayerInfo);
+  this = s_playerInfos[clientNum];
+  XNADDR::operator=(&this->xnaddr,&incomingPlayerInfo->xnaddr);
+  *(undefined8 *)(this->partyId).ab = *(undefined8 *)(incomingPlayerInfo->partyId).ab;
+  XUID::operator=((XUID *)((this->partyId).ab + 0xc),&incomingPlayerInfo->xuid);
+  *(ulong64 *)((this->partyId).ab + 0x14) = incomingPlayerInfo->platformId;
+  *(int *)((this->partyId).ab + 0x1c) = incomingPlayerInfo->natType;
+  *(int *)((this->partyId).ab + 0x20) = incomingPlayerInfo->localNetId;
+  (this->partyId).ab[0x24] = incomingPlayerInfo->clientPlatform;
+  (this->partyId).ab[0x25] = incomingPlayerInfo->isGuestAccount;
+  (this->partyId).ab[0x26] = incomingPlayerInfo->isHeadless;
+  (this->partyId).ab[0x27] = incomingPlayerInfo->shouldPauseGame;
+  (this->partyId).ab[0x28] = incomingPlayerInfo->pauseStatusChanged;
   return;
 }
 
@@ -176,20 +177,20 @@ void __cdecl CL_PlayerInfosMP_SetPlayerInfo(int param_1,BG_SynchronizedPlayerInf
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-BG_SynchronizedPlayerInfo * __cdecl CL_PlayerInfosMP_GetPlayerInfo(int param_1)
+BG_SynchronizedPlayerInfo * __cdecl CL_PlayerInfosMP_GetPlayerInfo(int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_playerinfos_mp.cpp",0x3e
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( cls.maxClients )",
                        "clientNum doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  if (s_playerInfos[param_1] == (BG_SynchronizedPlayerInfo *)0x0) {
+  if (s_playerInfos[clientNum] == (BG_SynchronizedPlayerInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_playerinfos_mp.cpp",0x3f
                        ,ASSERT_TYPE_ASSERT,"(s_playerInfos[clientNum] != nullptr)","%s");
   }
-  return s_playerInfos[param_1];
+  return s_playerInfos[clientNum];
 }
 

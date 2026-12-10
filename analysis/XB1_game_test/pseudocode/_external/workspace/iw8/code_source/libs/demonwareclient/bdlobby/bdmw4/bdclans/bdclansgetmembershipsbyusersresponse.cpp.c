@@ -34,17 +34,17 @@ bdClansGetMembershipsByUsersResponse::getMemberships
 
 {
   uint uVar1;
-  bdClansGroupMemberInfo *pbVar2;
+  bdClansGroupMemberInfo *dest;
   
   __return_storage_ptr__->m_capacity = (this->m_memberships).m_capacity;
   __return_storage_ptr__->m_size = (this->m_memberships).m_size;
   uVar1 = (this->m_memberships).m_capacity;
   if (uVar1 != 0) {
-    pbVar2 = bdMemory::allocate((ulonglong)uVar1 * 0xd8);
+    dest = bdMemory::allocate((ulonglong)uVar1 * 0xd8);
     bdArray<bdClansGroupMemberInfo>::copyConstructArrayArray
-              (__return_storage_ptr__,pbVar2,(this->m_memberships).m_data,
-               (this->m_memberships).m_size);
-    __return_storage_ptr__->m_data = pbVar2;
+              (__return_storage_ptr__,dest,(this->m_memberships).m_data,(this->m_memberships).m_size
+              );
+    __return_storage_ptr__->m_data = dest;
     return __return_storage_ptr__;
   }
   __return_storage_ptr__->m_data = (bdClansGroupMemberInfo *)0x0;
@@ -56,7 +56,7 @@ bdClansGetMembershipsByUsersResponse::getMemberships
 
 bool __thiscall
 bdClansGetMembershipsByUsersResponse::serialize
-          (bdClansGetMembershipsByUsersResponse *this,bdStructBufferSerializer *param_1)
+          (bdClansGetMembershipsByUsersResponse *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -70,13 +70,13 @@ bdClansGetMembershipsByUsersResponse::serialize
 
 bool __thiscall
 bdClansGetMembershipsByUsersResponse::deserialize
-          (bdClansGetMembershipsByUsersResponse *this,bdStructBufferDeserializer *param_1)
+          (bdClansGetMembershipsByUsersResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObjectArray<bdClansGroupMemberInfo>
-                    (param_1,1,&this->m_memberships);
+                    (deserializer,1,&this->m_memberships);
   return bVar1;
 }
 

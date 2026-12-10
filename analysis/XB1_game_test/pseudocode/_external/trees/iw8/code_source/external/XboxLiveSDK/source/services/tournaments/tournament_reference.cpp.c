@@ -27,10 +27,11 @@ xbox::services::tournaments::tournament_reference::tournament_reference(tourname
 tournament_reference * __thiscall
 xbox::services::tournaments::tournament_reference::tournament_reference
           (tournament_reference *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_4)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *definitionName,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *tournamentId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *organizer,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *serviceConfigurationId)
 
 {
   void *pvVar1;
@@ -43,55 +44,55 @@ xbox::services::tournaments::tournament_reference::tournament_reference
   
   *(undefined8 *)&(this->m_definitionName).field_0x10 = 0;
   *(undefined8 *)&(this->m_definitionName).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_definitionName = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&definitionName->field_0x8;
+  uVar4 = *(undefined8 *)&definitionName->field_0x10;
+  uVar5 = *(undefined8 *)&definitionName->field_0x18;
+  *(undefined8 *)&this->m_definitionName = *(undefined8 *)definitionName;
   *(undefined8 *)&(this->m_definitionName).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_definitionName).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_definitionName).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&definitionName->field_0x10 = 0;
+  *(undefined8 *)&definitionName->field_0x18 = 7;
+  *(undefined2 *)definitionName = 0;
   *(undefined8 *)&(this->m_tournamentId).field_0x10 = 0;
   *(undefined8 *)&(this->m_tournamentId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_tournamentId = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&tournamentId->field_0x8;
+  uVar4 = *(undefined8 *)&tournamentId->field_0x10;
+  uVar5 = *(undefined8 *)&tournamentId->field_0x18;
+  *(undefined8 *)&this->m_tournamentId = *(undefined8 *)tournamentId;
   *(undefined8 *)&(this->m_tournamentId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_tournamentId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_tournamentId).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&tournamentId->field_0x10 = 0;
+  *(undefined8 *)&tournamentId->field_0x18 = 7;
+  *(undefined2 *)tournamentId = 0;
   *(undefined8 *)&(this->m_organizer).field_0x10 = 0;
   *(undefined8 *)&(this->m_organizer).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_3->field_0x8;
-  uVar4 = *(undefined8 *)&param_3->field_0x10;
-  uVar5 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_organizer = *(undefined8 *)param_3;
+  uVar3 = *(undefined8 *)&organizer->field_0x8;
+  uVar4 = *(undefined8 *)&organizer->field_0x10;
+  uVar5 = *(undefined8 *)&organizer->field_0x18;
+  *(undefined8 *)&this->m_organizer = *(undefined8 *)organizer;
   *(undefined8 *)&(this->m_organizer).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_organizer).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_organizer).field_0x18 = uVar5;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
+  *(undefined8 *)&organizer->field_0x10 = 0;
+  *(undefined8 *)&organizer->field_0x18 = 7;
+  *(undefined2 *)organizer = 0;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = 0;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_4->field_0x8;
-  uVar4 = *(undefined8 *)&param_4->field_0x10;
-  uVar5 = *(undefined8 *)&param_4->field_0x18;
-  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)param_4;
+  uVar3 = *(undefined8 *)&serviceConfigurationId->field_0x8;
+  uVar4 = *(undefined8 *)&serviceConfigurationId->field_0x10;
+  uVar5 = *(undefined8 *)&serviceConfigurationId->field_0x18;
+  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)serviceConfigurationId;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = uVar5;
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
+  if (7 < *(ulonglong *)&definitionName->field_0x18) {
+    pvVar1 = *(void **)definitionName;
+    lVar2 = *(ulonglong *)&definitionName->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -101,12 +102,12 @@ xbox::services::tournaments::tournament_reference::tournament_reference
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&definitionName->field_0x10 = 0;
+  *(undefined8 *)&definitionName->field_0x18 = 7;
+  *(undefined2 *)definitionName = 0;
+  if (7 < *(ulonglong *)&tournamentId->field_0x18) {
+    pvVar1 = *(void **)tournamentId;
+    lVar2 = *(ulonglong *)&tournamentId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -116,12 +117,12 @@ xbox::services::tournaments::tournament_reference::tournament_reference
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  if (7 < *(ulonglong *)&param_3->field_0x18) {
-    pvVar1 = *(void **)param_3;
-    lVar2 = *(ulonglong *)&param_3->field_0x18 * 2;
+  *(undefined8 *)&tournamentId->field_0x10 = 0;
+  *(undefined8 *)&tournamentId->field_0x18 = 7;
+  *(undefined2 *)tournamentId = 0;
+  if (7 < *(ulonglong *)&organizer->field_0x18) {
+    pvVar1 = *(void **)organizer;
+    lVar2 = *(ulonglong *)&organizer->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -131,12 +132,12 @@ xbox::services::tournaments::tournament_reference::tournament_reference
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
-  if (7 < *(ulonglong *)&param_4->field_0x18) {
-    pvVar1 = *(void **)param_4;
-    lVar2 = *(ulonglong *)&param_4->field_0x18 * 2;
+  *(undefined8 *)&organizer->field_0x10 = 0;
+  *(undefined8 *)&organizer->field_0x18 = 7;
+  *(undefined2 *)organizer = 0;
+  if (7 < *(ulonglong *)&serviceConfigurationId->field_0x18) {
+    pvVar1 = *(void **)serviceConfigurationId;
+    lVar2 = *(ulonglong *)&serviceConfigurationId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -150,9 +151,9 @@ LAB_143216bba:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
   return this;
 }
 
@@ -228,14 +229,14 @@ xbox::services::tournaments::tournament_reference::_Deserialize
   void *pvVar1;
   value_type vVar2;
   longlong lVar3;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
-  error_category *peVar8;
-  void *pvVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *serviceConfigurationId;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *organizer;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *tournamentId;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *definitionName;
+  error_category *peVar4;
+  void *pvVar5;
+  ulonglong uVar6;
+  ulong64 size;
   undefined1 auStackY_338 [32];
   error_code local_308;
   xbox_live_result<xbox::services::tournaments::tournament_reference> *local_2f8;
@@ -314,152 +315,156 @@ xbox::services::tournaments::tournament_reference::_Deserialize
       local_1d0._1_1_ = 0;
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                 (&local_1d0,L"definitionName",0xe);
-      pbVar4 = utils::extract_json_string(&local_250,param_1,&local_110,&local_308,true,&local_f0);
-      pbVar5 = utils::extract_json_string(&local_230,param_1,&local_150,&local_308,true,&local_130);
-      pbVar6 = utils::extract_json_string(&local_210,param_1,&local_190,&local_308,true,&local_170);
-      pbVar7 = utils::extract_json_string(&local_1f0,param_1,&local_1d0,&local_308,true,&local_1b0);
-      tournament_reference(&local_c8,pbVar7,pbVar6,pbVar5,pbVar4);
+      serviceConfigurationId =
+           utils::extract_json_string(&local_250,param_1,&local_110,&local_308,true,&local_f0);
+      organizer = utils::extract_json_string
+                            (&local_230,param_1,&local_150,&local_308,true,&local_130);
+      tournamentId = utils::extract_json_string
+                               (&local_210,param_1,&local_190,&local_308,true,&local_170);
+      definitionName =
+           utils::extract_json_string(&local_1f0,param_1,&local_1d0,&local_308,true,&local_1b0);
+      tournament_reference(&local_c8,definitionName,tournamentId,organizer,serviceConfigurationId);
       if (7 < (ulonglong)local_1d0._24_8_) {
-        uVar10 = local_1d0._24_8_ * 2 + 2;
+        uVar6 = local_1d0._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_1d0._2_6_,CONCAT11(local_1d0._1_1_,local_1d0._0_1_));
-        pvVar9 = pvVar1;
-        if (0xfff < uVar10) {
-          uVar10 = local_1d0._24_8_ * 2 + 0x29;
-          pvVar9 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
+        pvVar5 = pvVar1;
+        if (0xfff < uVar6) {
+          uVar6 = local_1d0._24_8_ * 2 + 0x29;
+          pvVar5 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar9,uVar10);
+        ::operator_delete(pvVar5,uVar6);
       }
       local_1d0._16_8_ = 0;
       local_1d0._24_8_ = 7;
       local_1d0._0_1_ = 0;
       local_1d0._1_1_ = 0;
       if (7 < (ulonglong)local_1b0._24_8_) {
-        uVar10 = local_1b0._24_8_ * 2 + 2;
+        uVar6 = local_1b0._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_1b0._2_6_,local_1b0._0_2_);
-        pvVar9 = pvVar1;
-        if (0xfff < uVar10) {
-          uVar10 = local_1b0._24_8_ * 2 + 0x29;
-          pvVar9 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
+        pvVar5 = pvVar1;
+        if (0xfff < uVar6) {
+          uVar6 = local_1b0._24_8_ * 2 + 0x29;
+          pvVar5 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar9,uVar10);
+        ::operator_delete(pvVar5,uVar6);
       }
       local_1b0._16_8_ = 0;
       local_1b0._24_8_ = 7;
       local_1b0._0_2_ = 0;
       if (7 < (ulonglong)local_190._24_8_) {
-        uVar10 = local_190._24_8_ * 2 + 2;
+        uVar6 = local_190._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_190._2_6_,local_190._0_2_);
-        pvVar9 = pvVar1;
-        if (0xfff < uVar10) {
-          uVar10 = local_190._24_8_ * 2 + 0x29;
-          pvVar9 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
+        pvVar5 = pvVar1;
+        if (0xfff < uVar6) {
+          uVar6 = local_190._24_8_ * 2 + 0x29;
+          pvVar5 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar9,uVar10);
+        ::operator_delete(pvVar5,uVar6);
       }
       local_190._16_8_ = 0;
       local_190._24_8_ = 7;
       local_190._0_2_ = 0;
       if (7 < (ulonglong)local_170._24_8_) {
-        uVar10 = local_170._24_8_ * 2 + 2;
+        uVar6 = local_170._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_170._2_6_,local_170._0_2_);
-        pvVar9 = pvVar1;
-        if (0xfff < uVar10) {
-          uVar10 = local_170._24_8_ * 2 + 0x29;
-          pvVar9 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
+        pvVar5 = pvVar1;
+        if (0xfff < uVar6) {
+          uVar6 = local_170._24_8_ * 2 + 0x29;
+          pvVar5 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar9,uVar10);
+        ::operator_delete(pvVar5,uVar6);
       }
       local_170._16_8_ = 0;
       local_170._24_8_ = 7;
       local_170._0_2_ = 0;
       if (7 < (ulonglong)local_150._24_8_) {
-        uVar10 = local_150._24_8_ * 2 + 2;
+        uVar6 = local_150._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_150._2_6_,local_150._0_2_);
-        pvVar9 = pvVar1;
-        if (0xfff < uVar10) {
-          uVar10 = local_150._24_8_ * 2 + 0x29;
-          pvVar9 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
+        pvVar5 = pvVar1;
+        if (0xfff < uVar6) {
+          uVar6 = local_150._24_8_ * 2 + 0x29;
+          pvVar5 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar9,uVar10);
+        ::operator_delete(pvVar5,uVar6);
       }
       local_150._16_8_ = 0;
       local_150._24_8_ = 7;
       local_150._0_2_ = 0;
       if (7 < (ulonglong)local_130._24_8_) {
-        uVar10 = local_130._24_8_ * 2 + 2;
+        uVar6 = local_130._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_130._2_6_,local_130._0_2_);
-        pvVar9 = pvVar1;
-        if (0xfff < uVar10) {
-          uVar10 = local_130._24_8_ * 2 + 0x29;
-          pvVar9 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
+        pvVar5 = pvVar1;
+        if (0xfff < uVar6) {
+          uVar6 = local_130._24_8_ * 2 + 0x29;
+          pvVar5 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar9,uVar10);
+        ::operator_delete(pvVar5,uVar6);
       }
       local_130._16_8_ = 0;
       local_130._24_8_ = 7;
       local_130._0_2_ = 0;
       if (7 < (ulonglong)local_110._24_8_) {
-        uVar10 = local_110._24_8_ * 2 + 2;
+        uVar6 = local_110._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_110._2_6_,local_110._0_2_);
-        pvVar9 = pvVar1;
-        if (0xfff < uVar10) {
-          uVar10 = local_110._24_8_ * 2 + 0x29;
-          pvVar9 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
+        pvVar5 = pvVar1;
+        if (0xfff < uVar6) {
+          uVar6 = local_110._24_8_ * 2 + 0x29;
+          pvVar5 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar9,uVar10);
+        ::operator_delete(pvVar5,uVar6);
       }
       local_110._16_8_ = 0;
       local_110._24_8_ = 7;
       local_110._0_2_ = 0;
       if (7 < (ulonglong)local_f0._24_8_) {
-        uVar10 = local_f0._24_8_ * 2 + 2;
+        uVar6 = local_f0._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_f0._2_6_,local_f0._0_2_);
-        pvVar9 = pvVar1;
-        if (0xfff < uVar10) {
-          uVar10 = local_f0._24_8_ * 2 + 0x29;
-          pvVar9 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
+        pvVar5 = pvVar1;
+        if (0xfff < uVar6) {
+          uVar6 = local_f0._24_8_ * 2 + 0x29;
+          pvVar5 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar9,uVar10);
+        ::operator_delete(pvVar5,uVar6);
       }
       local_2e8 = &local_1d0;
       local_2f0 = &local_2e0;
       local_1d0._16_8_ = 0;
       local_1d0._24_8_ = 0xf;
       local_1d0._0_1_ = 0;
-      uVar10 = local_308._0_8_;
-      peVar8 = local_308._Mycat;
+      uVar6 = local_308._0_8_;
+      peVar4 = local_308._Mycat;
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                 (&local_2e0.m_definitionName,&local_c8.m_definitionName);
@@ -517,8 +522,8 @@ xbox::services::tournaments::tournament_reference::_Deserialize
       local_2e0.m_serviceConfigurationId._16_8_ = 0;
       local_2e0.m_serviceConfigurationId._24_8_ = 7;
       local_2e0.m_serviceConfigurationId._0_2_ = 0;
-      *(ulonglong *)&__return_storage_ptr__->m_errorCode = uVar10;
-      (__return_storage_ptr__->m_errorCode)._Mycat = peVar8;
+      *(ulonglong *)&__return_storage_ptr__->m_errorCode = uVar6;
+      (__return_storage_ptr__->m_errorCode)._Mycat = peVar4;
       *(ulonglong *)&__return_storage_ptr__->m_errorMessage =
            CONCAT62(local_1d0._2_6_,CONCAT11(local_1d0._1_1_,local_1d0._0_1_));
       *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x8 = local_1d0._8_8_;
@@ -529,18 +534,18 @@ xbox::services::tournaments::tournament_reference::_Deserialize
       local_1d0._0_1_ = 0;
       ~tournament_reference(&local_2e0);
       if (0xf < (ulonglong)local_1d0._24_8_) {
-        uVar11 = local_1d0._24_8_ + 1;
+        size = local_1d0._24_8_ + 1;
         pvVar1 = (void *)CONCAT62(local_1d0._2_6_,CONCAT11(local_1d0._1_1_,local_1d0._0_1_));
-        pvVar9 = pvVar1;
-        if (0xfff < uVar11) {
-          uVar11 = local_1d0._24_8_ + 0x28;
-          pvVar9 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
+        pvVar5 = pvVar1;
+        if (0xfff < size) {
+          size = local_1d0._24_8_ + 0x28;
+          pvVar5 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar9,uVar11);
+        ::operator_delete(pvVar5,size);
       }
       local_1d0._16_8_ = 0;
       local_1d0._24_8_ = 0xf;
@@ -563,11 +568,11 @@ xbox::services::tournaments::tournament_reference::_Deserialize
   *(undefined2 *)&(__return_storage_ptr__->m_payload).m_serviceConfigurationId = 0;
   (__return_storage_ptr__->m_errorCode)._Myval = 0;
   (__return_storage_ptr__->m_errorCode)._Mycat = (error_category *)0x0;
-  peVar8 = (error_category *)xbox_services_error_code_category();
+  peVar4 = (error_category *)xbox_services_error_code_category();
   local_308._0_8_ = (ulonglong)(uint)local_308._4_4_ << 0x20;
   (__return_storage_ptr__->m_errorCode)._Myval = local_308._Myval;
   *(undefined4 *)&(__return_storage_ptr__->m_errorCode).field_0x4 = local_308._4_4_;
-  (__return_storage_ptr__->m_errorCode)._Mycat = peVar8;
+  (__return_storage_ptr__->m_errorCode)._Mycat = peVar4;
   *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&__return_storage_ptr__->m_errorMessage = 0;
@@ -616,8 +621,8 @@ xbox_live_result<xbox::services::tournaments::tournament_reference> * __thiscall
 xbox::services::xbox_live_result<xbox::services::tournaments::tournament_reference>::
 xbox_live_result<xbox::services::tournaments::tournament_reference>
           (xbox_live_result<xbox::services::tournaments::tournament_reference> *this,
-          tournament_reference *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          tournament_reference *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -628,95 +633,95 @@ xbox_live_result<xbox::services::tournaments::tournament_reference>
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
   *(undefined8 *)&(this->m_payload).m_definitionName.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_definitionName.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_definitionName).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_definitionName).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_definitionName).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_definitionName = *(undefined8 *)&param_1->m_definitionName;
+  uVar4 = *(undefined8 *)&(payload->m_definitionName).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_definitionName).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_definitionName).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_definitionName = *(undefined8 *)&payload->m_definitionName;
   *(undefined8 *)&(this->m_payload).m_definitionName.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_definitionName.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_definitionName.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_definitionName).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_definitionName).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_definitionName = 0;
+  *(undefined8 *)&(payload->m_definitionName).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_definitionName).field_0x18 = 7;
+  *(undefined2 *)&payload->m_definitionName = 0;
   *(undefined8 *)&(this->m_payload).m_tournamentId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_tournamentId.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_tournamentId).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_tournamentId).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_tournamentId).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_tournamentId = *(undefined8 *)&param_1->m_tournamentId;
+  uVar4 = *(undefined8 *)&(payload->m_tournamentId).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_tournamentId).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_tournamentId).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_tournamentId = *(undefined8 *)&payload->m_tournamentId;
   *(undefined8 *)&(this->m_payload).m_tournamentId.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_tournamentId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_tournamentId.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_tournamentId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_tournamentId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_tournamentId = 0;
+  *(undefined8 *)&(payload->m_tournamentId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_tournamentId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_tournamentId = 0;
   *(undefined8 *)&(this->m_payload).m_organizer.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_organizer.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_organizer).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_organizer).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_organizer).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_organizer = *(undefined8 *)&param_1->m_organizer;
+  uVar4 = *(undefined8 *)&(payload->m_organizer).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_organizer).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_organizer).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_organizer = *(undefined8 *)&payload->m_organizer;
   *(undefined8 *)&(this->m_payload).m_organizer.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_organizer.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_organizer.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_organizer).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_organizer).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_organizer = 0;
+  *(undefined8 *)&(payload->m_organizer).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_organizer).field_0x18 = 7;
+  *(undefined2 *)&payload->m_organizer = 0;
   *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_serviceConfigurationId).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_serviceConfigurationId).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_serviceConfigurationId).field_0x18;
   *(undefined8 *)&(this->m_payload).m_serviceConfigurationId =
-       *(undefined8 *)&param_1->m_serviceConfigurationId;
+       *(undefined8 *)&payload->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_serviceConfigurationId.field_0x18 = uVar6;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_serviceConfigurationId = 0;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined8 *)&(payload->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_serviceConfigurationId = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  tournaments::tournament_reference::~tournament_reference(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  tournaments::tournament_reference::~tournament_reference(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

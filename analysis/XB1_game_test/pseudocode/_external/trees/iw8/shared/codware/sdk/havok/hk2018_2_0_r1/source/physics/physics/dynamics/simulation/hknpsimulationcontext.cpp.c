@@ -123,7 +123,7 @@ void __thiscall hknpSimulationContext::~hknpSimulationContext(hknpSimulationCont
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-hknpSimulationContext::init(hknpSimulationContext *this,hknpWorldEx *param_1,int param_2)
+hknpSimulationContext::init(hknpSimulationContext *this,hknpWorldEx *world,int maxNumThreads)
 
 {
   longlong *plVar1;
@@ -144,7 +144,7 @@ hknpSimulationContext::init(hknpSimulationContext *this,hknpWorldEx *param_1,int
   hknpSimulationThreadContext *phVar15;
   hknpSimulationThreadContext *phVar16;
   
-  uVar13 = *(uint *)(*(longlong *)&param_1->field_0x4d0 + 0x20);
+  uVar13 = *(uint *)(*(longlong *)&world->field_0x4d0 + 0x20);
   phVar6 = hkMemHeapAllocator();
   uVar10 = *(uint *)&(this->m_commandGrid).field_0xc & 0x3fffffff;
   if ((int)uVar10 < (int)uVar13) {
@@ -229,20 +229,20 @@ hknpSimulationContext::init(hknpSimulationContext *this,hknpWorldEx *param_1,int
   }
   phVar6 = hkMemHeapAllocator();
   uVar13 = *(uint *)((longlong)&(this->m_threadContexts)._padding_ + 4) & 0x3fffffff;
-  if ((int)uVar13 < param_2) {
+  if ((int)uVar13 < maxNumThreads) {
     uVar13 = uVar13 * 2;
     if (0x3ffffffe < uVar13) {
       uVar13 = 0x3ffffffe;
     }
-    uVar10 = param_2;
-    if (param_2 < (int)uVar13) {
+    uVar10 = maxNumThreads;
+    if (maxNumThreads < (int)uVar13) {
       uVar10 = uVar13;
     }
     hkArrayUtil::_reserve(phVar6,this,uVar10,8);
   }
   phVar15 = phVar9;
   phVar16 = phVar9;
-  if (0 < param_2) {
+  if (0 < maxNumThreads) {
     do {
       phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
       if (phVar7 == (hkMemoryRouter *)0x0) {
@@ -267,11 +267,11 @@ hknpSimulationContext::init(hknpSimulationContext *this,hknpWorldEx *param_1,int
       hknpSimulationThreadContext::init
                 (*(hknpSimulationThreadContext **)
                   (phVar16->m_triangleShapePrototypeBuffer[0].m_buffer +
-                  (this->m_threadContexts)._padding_ + -0x50),param_1,&this->m_commandGrid);
+                  (this->m_threadContexts)._padding_ + -0x50),world,&this->m_commandGrid);
       uVar13 = (int)phVar15 + 1;
       phVar15 = (hknpSimulationThreadContext *)(ulonglong)uVar13;
       phVar16 = (hknpSimulationThreadContext *)&phVar16->m_world;
-    } while ((int)uVar13 < param_2);
+    } while ((int)uVar13 < maxNumThreads);
   }
   puVar12 = (this->m_threadContextIndexPool).m_nextFree;
   do {
@@ -298,7 +298,7 @@ hknpSimulationContext::init(hknpSimulationContext *this,hknpWorldEx *param_1,int
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-hknpSimulationContext::beginStep(hknpSimulationContext *this,hknpWorldEx *param_1,int param_2)
+hknpSimulationContext::beginStep(hknpSimulationContext *this,hknpWorldEx *world,int maxNumThreads)
 
 {
   longlong *plVar1;
@@ -318,9 +318,9 @@ hknpSimulationContext::beginStep(hknpSimulationContext *this,hknpWorldEx *param_
   
   iVar9 = (int)(this->m_threadContexts)._padding_;
   iVar13 = 0;
-  if (param_2 < iVar9) {
-    lVar14 = (longlong)param_2 * 8;
-    iVar9 = param_2;
+  if (maxNumThreads < iVar9) {
+    lVar14 = (longlong)maxNumThreads * 8;
+    iVar9 = maxNumThreads;
     do {
       plVar1 = (longlong *)(this->m_threadContexts)._padding_;
       hknpSimulationThreadContext::shutdownThreadContext
@@ -372,27 +372,27 @@ hknpSimulationContext::beginStep(hknpSimulationContext *this,hknpWorldEx *param_
     } while (iVar9 < (int)(this->m_threadContexts)._padding_);
     phVar4 = hkMemHeapAllocator();
     uVar7 = *(uint *)((longlong)&(this->m_threadContexts)._padding_ + 4) & 0x3fffffff;
-    if ((int)uVar7 < param_2) {
+    if ((int)uVar7 < maxNumThreads) {
       uVar7 = uVar7 * 2;
       if (0x3ffffffe < uVar7) {
         uVar7 = 0x3ffffffe;
       }
-      uVar10 = param_2;
-      if (param_2 < (int)uVar7) {
+      uVar10 = maxNumThreads;
+      if (maxNumThreads < (int)uVar7) {
         uVar10 = uVar7;
       }
       hkArrayUtil::_reserve(phVar4,this,uVar10,8);
     }
-    *(int *)&(this->m_threadContexts)._padding_ = param_2;
-    iVar9 = param_2;
+    *(int *)&(this->m_threadContexts)._padding_ = maxNumThreads;
+    iVar9 = maxNumThreads;
   }
   if (0 < iVar9) {
     lVar14 = 0;
     do {
       phVar6 = *(hknpSimulationThreadContext **)(lVar14 + (this->m_threadContexts)._padding_);
       hknpSimulationThreadContext::resetCommandStreamAndWriter(phVar6,phVar6->m_blockAllocator);
-      iVar9 = *(int *)&param_1->field_0xa60;
-      piVar3 = *(int **)&param_1->field_0xa58;
+      iVar9 = *(int *)&world->field_0xa60;
+      piVar3 = *(int **)&world->field_0xa58;
       lVar2 = *(longlong *)(lVar14 + (this->m_threadContexts)._padding_);
       phVar4 = hkMemHeapAllocator();
       if ((int)(*(uint *)(lVar2 + 0x734) & 0x3fffffff) < iVar9) {
@@ -400,40 +400,40 @@ hknpSimulationContext::beginStep(hknpSimulationContext *this,hknpWorldEx *param_
       }
       hkArrayBase<int>::copy<int>(*(int **)(lVar2 + 0x728),piVar3,iVar9);
       *(int *)(lVar2 + 0x730) = iVar9;
-      iVar9 = *(int *)&param_1->field_0xa70;
-      piVar3 = *(int **)&param_1->field_0xa68;
+      iVar9 = *(int *)&world->field_0xa70;
+      piVar3 = *(int **)&world->field_0xa68;
       phVar4 = hkMemHeapAllocator();
       if ((int)(*(uint *)(lVar2 + 0x744) & 0x3fffffff) < iVar9) {
         hkArrayUtil::_reserve(phVar4,(void *)(lVar2 + 0x738),iVar9,4);
       }
       hkArrayBase<int>::copy<int>(*(int **)(lVar2 + 0x738),piVar3,iVar9);
       *(int *)(lVar2 + 0x740) = iVar9;
-      iVar9 = *(int *)&param_1->field_0xa80;
-      piVar3 = *(int **)&param_1->field_0xa78;
+      iVar9 = *(int *)&world->field_0xa80;
+      piVar3 = *(int **)&world->field_0xa78;
       phVar4 = hkMemHeapAllocator();
       if ((int)(*(uint *)(lVar2 + 0x754) & 0x3fffffff) < iVar9) {
         hkArrayUtil::_reserve(phVar4,(void *)(lVar2 + 0x748),iVar9,4);
       }
       hkArrayBase<int>::copy<int>(*(int **)(lVar2 + 0x748),piVar3,iVar9);
       *(int *)(lVar2 + 0x750) = iVar9;
-      iVar9 = *(int *)&param_1->field_0xa90;
-      piVar3 = *(int **)&param_1->field_0xa88;
+      iVar9 = *(int *)&world->field_0xa90;
+      piVar3 = *(int **)&world->field_0xa88;
       phVar4 = hkMemHeapAllocator();
       if ((int)(*(uint *)(lVar2 + 0x764) & 0x3fffffff) < iVar9) {
         hkArrayUtil::_reserve(phVar4,(void *)(lVar2 + 0x758),iVar9,4);
       }
       hkArrayBase<int>::copy<int>(*(int **)(lVar2 + 0x758),piVar3,iVar9);
       *(int *)(lVar2 + 0x760) = iVar9;
-      iVar9 = *(int *)&param_1->field_0xaa0;
-      piVar3 = *(int **)&param_1->field_0xa98;
+      iVar9 = *(int *)&world->field_0xaa0;
+      piVar3 = *(int **)&world->field_0xa98;
       phVar4 = hkMemHeapAllocator();
       if ((int)(*(uint *)(lVar2 + 0x774) & 0x3fffffff) < iVar9) {
         hkArrayUtil::_reserve(phVar4,(void *)(lVar2 + 0x768),iVar9,4);
       }
       hkArrayBase<int>::copy<int>(*(int **)(lVar2 + 0x768),piVar3,iVar9);
       *(int *)(lVar2 + 0x770) = iVar9;
-      iVar9 = *(int *)&param_1->field_0xab0;
-      piVar3 = *(int **)&param_1->field_0xaa8;
+      iVar9 = *(int *)&world->field_0xab0;
+      piVar3 = *(int **)&world->field_0xaa8;
       phVar4 = hkMemHeapAllocator();
       if ((int)(*(uint *)(lVar2 + 0x784) & 0x3fffffff) < iVar9) {
         hkArrayUtil::_reserve(phVar4,(void *)(lVar2 + 0x778),iVar9,4);
@@ -445,16 +445,16 @@ hknpSimulationContext::beginStep(hknpSimulationContext *this,hknpWorldEx *param_
       lVar14 = lVar14 + 8;
     } while (iVar13 < iVar9);
   }
-  if (iVar9 < param_2) {
+  if (iVar9 < maxNumThreads) {
     phVar4 = hkMemHeapAllocator();
     uVar7 = *(uint *)((longlong)&(this->m_threadContexts)._padding_ + 4) & 0x3fffffff;
-    if ((int)uVar7 < param_2) {
+    if ((int)uVar7 < maxNumThreads) {
       uVar7 = uVar7 * 2;
       if (0x3ffffffe < uVar7) {
         uVar7 = 0x3ffffffe;
       }
-      uVar10 = param_2;
-      if (param_2 < (int)uVar7) {
+      uVar10 = maxNumThreads;
+      if (maxNumThreads < (int)uVar7) {
         uVar10 = uVar7;
       }
       hkArrayUtil::_reserve(phVar4,this,uVar10,8);
@@ -485,10 +485,10 @@ hknpSimulationContext::beginStep(hknpSimulationContext *this,hknpWorldEx *param_
       *(int *)plVar1 = (int)*plVar1 + 1;
       hknpSimulationThreadContext::init
                 (*(hknpSimulationThreadContext **)(lVar14 + (this->m_threadContexts)._padding_),
-                 param_1,&this->m_commandGrid);
+                 world,&this->m_commandGrid);
       iVar9 = iVar9 + 1;
       lVar14 = lVar14 + 8;
-    } while (iVar9 < param_2);
+    } while (iVar9 < maxNumThreads);
   }
   uVar8 = 0;
   uVar11 = uVar8;
@@ -609,7 +609,7 @@ hknpSimulationContext::allocateThreadContext(hknpSimulationContext *this)
 
 void __thiscall
 hknpSimulationContext::freeThreadContext
-          (hknpSimulationContext *this,hknpSimulationThreadContext *param_1)
+          (hknpSimulationContext *this,hknpSimulationThreadContext *context)
 
 {
   hkThreadSafeIntegerPool<256> *phVar1;
@@ -620,7 +620,7 @@ hknpSimulationContext::freeThreadContext
   uint uVar6;
   bool bVar7;
   
-  uVar2 = param_1->m_index;
+  uVar2 = context->m_index;
   phVar1 = &this->m_threadContextIndexPool;
   uVar3 = phVar1->m_serialAndHead;
   (this->m_threadContextIndexPool).m_nextFree[(int)uVar2] = uVar3 & 0x1ff;
@@ -661,7 +661,7 @@ hknpSimulationContext::freeThreadContext
 
 void __thiscall
 _anon_326B3C38::HighPriorityDispatcher::dispatchCommandsAndFinish
-          (HighPriorityDispatcher *this,hknpSimulationThreadContext *param_1)
+          (HighPriorityDispatcher *this,hknpSimulationThreadContext *tl)
 
 {
   int iVar1;
@@ -684,7 +684,7 @@ _anon_326B3C38::HighPriorityDispatcher::dispatchCommandsAndFinish
     hkAlgorithm::explicitStackQuickSort<hknpBodyId,hkAlgorithm::less<hknpBodyId>_>
               (*(hknpBodyId **)&this->m_bodyBreachedAabb,
                *(int *)&(this->m_bodyBreachedAabb).field_0x8,local_res8);
-    plVar6 = *(longlong **)&param_1->m_world->field_0x4e0;
+    plVar6 = *(longlong **)&tl->m_world->field_0x4e0;
     (**(code **)(*plVar6 + 0x48))
               (plVar6,*(undefined8 *)&this->m_bodyBreachedAabb,
                *(undefined4 *)&(this->m_bodyBreachedAabb).field_0x8);
@@ -723,8 +723,8 @@ _anon_326B3C38::HighPriorityDispatcher::dispatchCommandsAndFinish
       do {
         iVar1 = *(int *)(*(longlong *)(lVar10 + (longlong)plVar5) + 8);
         if (iVar1 != iVar4) {
-          plVar6 = *(longlong **)&param_1->m_world->field_0x8d0;
-          (**(code **)(*plVar6 + 0x28))(plVar6,param_1,plVar5 + iVar9,iVar7 - iVar9);
+          plVar6 = *(longlong **)&tl->m_world->field_0x8d0;
+          (**(code **)(*plVar6 + 0x28))(plVar6,tl,plVar5 + iVar9,iVar7 - iVar9);
           plVar5 = *(longlong **)&this->m_motionWeldCommands;
           plVar6 = plVar5;
           iVar4 = iVar1;
@@ -734,8 +734,8 @@ _anon_326B3C38::HighPriorityDispatcher::dispatchCommandsAndFinish
         lVar10 = lVar10 + 8;
       } while (iVar7 < *(int *)&(this->m_motionWeldCommands).field_0x8);
     }
-    plVar5 = *(longlong **)&param_1->m_world->field_0x8d0;
-    (**(code **)(*plVar5 + 0x28))(plVar5,param_1,plVar6 + iVar9);
+    plVar5 = *(longlong **)&tl->m_world->field_0x8d0;
+    (**(code **)(*plVar5 + 0x28))(plVar5,tl,plVar6 + iVar9);
     *(undefined4 *)&(this->m_motionWeldCommands).field_0x8 = 0;
     phVar3 = hkMemHeapAllocator();
     uVar8 = *(int *)&(this->m_motionWeldCommands).field_0x8 + 0xff;
@@ -763,7 +763,7 @@ _anon_326B3C38::HighPriorityDispatcher::dispatchCommandsAndFinish
 void __cdecl
 hkAlgorithm::
 explicitStackQuickSort<hknpMotionWeldTOICommand_const_*,__anonymous_namespace_::HighPriorityDispatcher::dispatchCommandsAndFinish_::__l12::<unnamed_type_ToiCommandSorter>_>
-          (hknpMotionWeldTOICommand **param_1,int param_2,<anonymous_tag_000EA22E> param_3)
+          (hknpMotionWeldTOICommand **base,int numMem,<anonymous_tag_000EA22E> cmpLess)
 
 {
   hknpMotionWeldTOICommand *phVar1;
@@ -780,11 +780,11 @@ explicitStackQuickSort<hknpMotionWeldTOICommand_const_*,__anonymous_namespace_::
   hknpMotionWeldTOICommand **local_238 [64];
   ulonglong local_38;
   
-  if (1 < param_2) {
+  if (1 < numMem) {
     local_38 = __security_cookie ^ (ulonglong)local_438;
     lVar7 = 0;
-    local_438[0] = param_1;
-    local_238[0] = param_1 + (param_2 + -1);
+    local_438[0] = base;
+    local_238[0] = base + (numMem + -1);
     do {
       pphVar10 = local_238[lVar7];
       pphVar9 = local_438[lVar7];
@@ -847,8 +847,8 @@ LAB_142f4d188:
 
 void __thiscall
 hknpSimulationContext::dispatchHighPriorityCommands
-          (hknpSimulationContext *this,hknpSimulationThreadContext *param_1,
-          hkPrimaryCommandDispatcher *param_2)
+          (hknpSimulationContext *this,hknpSimulationThreadContext *tl,
+          hkPrimaryCommandDispatcher *dispatcherIn)
 
 {
   longlong lVar1;
@@ -935,7 +935,7 @@ hknpSimulationContext::dispatchHighPriorityCommands
     } while ((int)uVar6 < (int)(this->m_threadContexts)._padding_);
   }
   _anon_326B3C38::HighPriorityDispatcher::dispatchCommandsAndFinish
-            ((HighPriorityDispatcher *)local_40,param_1);
+            ((HighPriorityDispatcher *)local_40,tl);
   phVar3 = hkMemHeapAllocator();
   local_28 = 0;
   if (-1 < (int)local_24) {
@@ -959,18 +959,18 @@ hknpSimulationContext::dispatchHighPriorityCommands
 
 void __thiscall
 hknpSimulationContext::dispatchCommands
-          (hknpSimulationContext *this,hknpSimulationThreadContext *param_1,
-          hkPrimaryCommandDispatcher *param_2)
+          (hknpSimulationContext *this,hknpSimulationThreadContext *tl,
+          hkPrimaryCommandDispatcher *dispatcherIn)
 
 {
   hkReferencedObject *phVar1;
   hkPrimaryCommandDispatcher *this_00;
   hkRefPtr<hkSecondaryCommandDispatcher> hVar2;
-  hkCommand *phVar3;
+  hkCommand *command;
+  ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  uint uVar5;
+  ulonglong uVar6;
   undefined1 auStack_128 [32];
   Reader local_108;
   hkPrimaryCommandDispatcher *local_f0 [3];
@@ -979,25 +979,25 @@ hknpSimulationContext::dispatchCommands
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_128;
-  uVar5 = 0;
-  uVar4 = uVar5;
-  uVar7 = uVar5;
+  uVar4 = 0;
+  uVar3 = uVar4;
+  uVar6 = uVar4;
   if (0 < (int)(this->m_threadContexts)._padding_) {
     do {
       hkBlockStream::Writer::finalize
                 ((Writer *)
-                 (*(longlong *)(*(longlong *)((this->m_threadContexts)._padding_ + uVar4) + 0x5e0) +
+                 (*(longlong *)(*(longlong *)((this->m_threadContexts)._padding_ + uVar3) + 0x5e0) +
                  0x18));
-      uVar6 = (int)uVar7 + 1;
-      uVar4 = uVar4 + 8;
-      uVar7 = (ulonglong)uVar6;
-    } while ((int)uVar6 < (int)(this->m_threadContexts)._padding_);
+      uVar5 = (int)uVar6 + 1;
+      uVar3 = uVar3 + 8;
+      uVar6 = (ulonglong)uVar5;
+    } while ((int)uVar5 < (int)(this->m_threadContexts)._padding_);
   }
   hkPrimaryCommandDispatcher::hkPrimaryCommandDispatcher(&local_88);
-  uVar4 = uVar5;
+  uVar3 = uVar4;
   do {
-    if (uVar4 == 3) {
-      phVar1 = (hkReferencedObject *)param_2->m_commandDispatcher[3].m_ptr;
+    if (uVar3 == 3) {
+      phVar1 = (hkReferencedObject *)dispatcherIn->m_commandDispatcher[3].m_ptr;
       if (phVar1 != (hkReferencedObject *)0x0) {
         hkReferencedObject::addReference(phVar1);
       }
@@ -1007,7 +1007,7 @@ hknpSimulationContext::dispatchCommands
                   ((hkReferencedObject *)local_88.m_commandDispatcher[3].m_ptr);
       }
       local_88.m_commandDispatcher[3].m_ptr =
-           (hkSecondaryCommandDispatcher *)param_2->m_commandDispatcher[3].m_ptr;
+           (hkSecondaryCommandDispatcher *)dispatcherIn->m_commandDispatcher[3].m_ptr;
     }
     else {
       if ((hkReferencedObject *)local_88.m_commandDispatcher[0].m_ptr != (hkReferencedObject *)0x0)
@@ -1015,18 +1015,18 @@ hknpSimulationContext::dispatchCommands
         hkReferencedObject::addReference
                   ((hkReferencedObject *)local_88.m_commandDispatcher[0].m_ptr);
       }
-      phVar1 = (hkReferencedObject *)local_88.m_commandDispatcher[uVar4].m_ptr;
+      phVar1 = (hkReferencedObject *)local_88.m_commandDispatcher[uVar3].m_ptr;
       if (phVar1 != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference(phVar1);
       }
-      local_88.m_commandDispatcher[uVar4].m_ptr = local_88.m_commandDispatcher[0].m_ptr;
+      local_88.m_commandDispatcher[uVar3].m_ptr = local_88.m_commandDispatcher[0].m_ptr;
     }
-    uVar4 = uVar4 + 1;
-  } while ((longlong)uVar4 < 9);
+    uVar3 = uVar3 + 1;
+  } while ((longlong)uVar3 < 9);
   hkPrimaryCommandDispatcher::hkPrimaryCommandDispatcher(&local_d8);
-  uVar4 = uVar5;
+  uVar3 = uVar4;
   do {
-    if (uVar4 == 3) {
+    if (uVar3 == 3) {
       if ((hkReferencedObject *)local_d8.m_commandDispatcher[0].m_ptr != (hkReferencedObject *)0x0)
       {
         hkReferencedObject::addReference
@@ -1041,42 +1041,42 @@ hknpSimulationContext::dispatchCommands
       }
     }
     else {
-      phVar1 = (hkReferencedObject *)param_2->m_commandDispatcher[uVar4].m_ptr;
+      phVar1 = (hkReferencedObject *)dispatcherIn->m_commandDispatcher[uVar3].m_ptr;
       if (phVar1 != (hkReferencedObject *)0x0) {
         hkReferencedObject::addReference(phVar1);
       }
-      phVar1 = (hkReferencedObject *)local_d8.m_commandDispatcher[uVar4].m_ptr;
+      phVar1 = (hkReferencedObject *)local_d8.m_commandDispatcher[uVar3].m_ptr;
       if (phVar1 != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference(phVar1);
       }
-      hVar2.m_ptr = param_2->m_commandDispatcher[uVar4].m_ptr;
+      hVar2.m_ptr = dispatcherIn->m_commandDispatcher[uVar3].m_ptr;
     }
-    local_d8.m_commandDispatcher[uVar4].m_ptr = hVar2.m_ptr;
-    uVar4 = uVar4 + 1;
-  } while ((longlong)uVar4 < 9);
+    local_d8.m_commandDispatcher[uVar3].m_ptr = hVar2.m_ptr;
+    uVar3 = uVar3 + 1;
+  } while ((longlong)uVar3 < 9);
   local_f0[0] = &local_88;
   local_f0[1] = &local_d8;
   do {
-    this_00 = local_f0[uVar5];
+    this_00 = local_f0[uVar4];
     hkBlockStream::Reader::setToStartOfStream
               (&local_108,(hkBlockStream *)&this->m_deferredCommandStream);
-    phVar3 = (hkCommand *)local_108.m_currentByteLocation;
-    while (phVar3 != (hkCommand *)0x0) {
-      hkPrimaryCommandDispatcher::exec(this_00,phVar3);
+    command = (hkCommand *)local_108.m_currentByteLocation;
+    while (command != (hkCommand *)0x0) {
+      hkPrimaryCommandDispatcher::exec(this_00,command);
       local_108.m_numElementsToReadInThisBlock = local_108.m_numElementsToReadInThisBlock + -1;
       if (local_108.m_numElementsToReadInThisBlock < 1) {
-        phVar3 = hkBlockStream::Reader::advanceToNewBlock(&local_108);
+        command = hkBlockStream::Reader::advanceToNewBlock(&local_108);
       }
       else {
-        phVar3 = (hkCommand *)
-                 ((longlong)(ushort *)local_108.m_currentByteLocation +
-                 (ulonglong)phVar3->m_sizePaddedTo16);
-        local_108.m_currentByteLocation = (char *)phVar3;
+        command = (hkCommand *)
+                  ((longlong)(ushort *)local_108.m_currentByteLocation +
+                  (ulonglong)command->m_sizePaddedTo16);
+        local_108.m_currentByteLocation = (char *)command;
       }
     }
     hknpCommandGrid::dispatchCommands(&this->m_commandGrid,this_00);
-    uVar5 = uVar5 + 1;
-  } while ((longlong)uVar5 < 2);
+    uVar4 = uVar4 + 1;
+  } while ((longlong)uVar4 < 2);
   hkPrimaryCommandDispatcher::~hkPrimaryCommandDispatcher(&local_d8);
   hkPrimaryCommandDispatcher::~hkPrimaryCommandDispatcher(&local_88);
   return;
@@ -1089,8 +1089,8 @@ hknpSimulationContext::dispatchCommands
 
 void __thiscall
 hknpSimulationContext::dispatchPostCollideCommands
-          (hknpSimulationContext *this,hknpSimulationThreadContext *param_1,
-          hknpEventDispatcher *param_2)
+          (hknpSimulationContext *this,hknpSimulationThreadContext *threadContext,
+          hknpEventDispatcher *eventDispatcher)
 
 {
   undefined8 *puVar1;
@@ -1100,129 +1100,131 @@ hknpSimulationContext::dispatchPostCollideCommands
   undefined8 uVar4;
   uchar *puVar5;
   hkCommand *phVar6;
+  hkCommand *command;
   hkCommand *phVar7;
   hkCommand *phVar8;
-  hkCommand *phVar9;
-  uint uVar10;
-  longlong *plVar11;
-  hkCommand *phVar12;
+  uint uVar9;
+  longlong *plVar10;
+  hkCommand *phVar11;
   longlong local_res8;
   Reader local_78;
   Writer local_60;
   
-  phVar8 = (hkCommand *)0x0;
-  this_00 = *(hkPrimaryCommandDispatcher **)&param_1->m_world->field_0xa30;
-  phVar9 = phVar8;
-  phVar12 = phVar8;
+  phVar7 = (hkCommand *)0x0;
+  this_00 = *(hkPrimaryCommandDispatcher **)&threadContext->m_world->field_0xa30;
+  phVar8 = phVar7;
+  phVar11 = phVar7;
   if (0 < (int)(this->m_threadContexts)._padding_) {
     do {
       lVar3 = *(longlong *)
-               ((longlong)&phVar12->m_sizePaddedTo16 + (this->m_threadContexts)._padding_);
+               ((longlong)&phVar11->m_sizePaddedTo16 + (this->m_threadContexts)._padding_);
       hkBlockStream::Writer::finalize((Writer *)(*(longlong *)(lVar3 + 0x5e0) + 0x18));
       hkBlockStream::Writer::finalize((Writer *)(*(longlong *)(lVar3 + 0x6f0) + 0x18));
-      uVar10 = (int)phVar9 + 1;
-      phVar9 = (hkCommand *)(ulonglong)uVar10;
-      phVar12 = (hkCommand *)&phVar12[1].m_filterBits;
-    } while ((int)uVar10 < (int)(this->m_threadContexts)._padding_);
+      uVar9 = (int)phVar8 + 1;
+      phVar8 = (hkCommand *)(ulonglong)uVar9;
+      phVar11 = (hkCommand *)&phVar11[1].m_filterBits;
+    } while ((int)uVar9 < (int)(this->m_threadContexts)._padding_);
   }
   local_60.m_accessSize.member = 0;
   local_60.m_blockStream = (hkBlockStream *)0x0;
   hkBlockStream::Writer::setToEndOfStream
-            (&local_60,param_1->m_blockAllocator,(hkBlockStream *)&this->m_deferredCommandStream);
-  if (param_2 != (hknpEventDispatcher *)0x0) {
-    param_2->m_commandWriter = (Writer *)&local_60;
+            (&local_60,threadContext->m_blockAllocator,
+             (hkBlockStream *)&this->m_deferredCommandStream);
+  if (eventDispatcher != (hknpEventDispatcher *)0x0) {
+    eventDispatcher->m_commandWriter = (Writer *)&local_60;
   }
   if (0 < *(int *)&(this->m_commandGrid).field_0x8) {
     local_res8 = 0;
-    phVar9 = phVar8;
-    phVar12 = phVar8;
+    phVar8 = phVar7;
+    phVar11 = phVar7;
     do {
-      plVar11 = (longlong *)
-                ((longlong)&phVar12->m_sizePaddedTo16 + *(longlong *)&this->m_commandGrid);
-      if (*(int *)((longlong)plVar11 + 0xc) != 0) {
+      plVar10 = (longlong *)
+                ((longlong)&phVar11->m_sizePaddedTo16 + *(longlong *)&this->m_commandGrid);
+      if (*(int *)((longlong)plVar10 + 0xc) != 0) {
         do {
-          if (*(int *)((longlong)plVar11 + 0xc) == 0) {
+          if (*(int *)((longlong)plVar10 + 0xc) == 0) {
             local_78.m_currentByteLocation = (char *)0x0;
           }
           else {
-            local_78.m_currentBlock = (Block *)*plVar11;
-            local_78.m_numElementsToReadInThisBlock = (int)*(ushort *)((longlong)plVar11 + 10);
+            local_78.m_currentBlock = (Block *)*plVar10;
+            local_78.m_numElementsToReadInThisBlock = (int)*(ushort *)((longlong)plVar10 + 10);
             local_78.m_numElementsToReadInOtherBlocks =
-                 *(int *)((longlong)plVar11 + 0xc) - local_78.m_numElementsToReadInThisBlock;
-            phVar7 = (hkCommand *)((local_78.m_currentBlock)->m_data + *(ushort *)(plVar11 + 1));
+                 *(int *)((longlong)plVar10 + 0xc) - local_78.m_numElementsToReadInThisBlock;
+            command = (hkCommand *)((local_78.m_currentBlock)->m_data + *(ushort *)(plVar10 + 1));
             local_78.m_currentByteLocation =
-                 (char *)((local_78.m_currentBlock)->m_data + *(ushort *)(plVar11 + 1));
-            if (*(ushort *)((longlong)plVar11 + 10) == 0) {
-              phVar7 = phVar8;
-              local_78.m_currentByteLocation = (char *)phVar8;
+                 (char *)((local_78.m_currentBlock)->m_data + *(ushort *)(plVar10 + 1));
+            if (*(ushort *)((longlong)plVar10 + 10) == 0) {
+              command = phVar7;
+              local_78.m_currentByteLocation = (char *)phVar7;
             }
-            while (phVar7 != (hkCommand *)0x0) {
-              if ((phVar7->m_filterBits & 1) == 0) {
-                uVar2 = phVar7->m_sizePaddedTo16;
+            while (command != (hkCommand *)0x0) {
+              if ((command->m_filterBits & 1) == 0) {
+                uVar2 = command->m_sizePaddedTo16;
                 if ((int)(local_60.m_currentByteOffset + (uint)uVar2) < 0xee1) {
                   puVar5 = (local_60.m_currentBlock)->m_data + local_60.m_currentByteOffset;
                 }
                 else {
                   puVar5 = hkBlockStream::Writer::allocateAndAccessNewBlock(&local_60);
                 }
-                uVar10 = (uint)(uVar2 >> 4);
-                phVar6 = phVar7;
+                uVar9 = (uint)(uVar2 >> 4);
+                phVar6 = command;
                 do {
                   uVar4 = *(undefined8 *)&phVar6[1].m_filterBits;
-                  uVar10 = uVar10 - 1;
-                  puVar1 = (undefined8 *)(((longlong)puVar5 - (longlong)phVar7) + (longlong)phVar6);
+                  uVar9 = uVar9 - 1;
+                  puVar1 = (undefined8 *)(((longlong)puVar5 - (longlong)command) + (longlong)phVar6)
+                  ;
                   *puVar1 = *(undefined8 *)phVar6;
                   puVar1[1] = uVar4;
                   phVar6 = (hkCommand *)&phVar6[2].m_secondaryType;
-                } while (0 < (int)uVar10);
+                } while (0 < (int)uVar9);
                 local_60.m_currentByteOffset = local_60.m_currentByteOffset + (uint)uVar2;
                 local_60.m_currentBlockNumElems = local_60.m_currentBlockNumElems + 1;
               }
               else {
-                hkPrimaryCommandDispatcher::exec(this_00,phVar7);
+                hkPrimaryCommandDispatcher::exec(this_00,command);
               }
               local_78.m_numElementsToReadInThisBlock = local_78.m_numElementsToReadInThisBlock - 1;
               if (local_78.m_numElementsToReadInThisBlock < 1) {
-                phVar7 = hkBlockStream::Reader::advanceToNewBlock(&local_78);
+                command = hkBlockStream::Reader::advanceToNewBlock(&local_78);
               }
               else {
-                phVar7 = (hkCommand *)
-                         ((longlong)(ushort *)local_78.m_currentByteLocation +
-                         (ulonglong)phVar7->m_sizePaddedTo16);
-                local_78.m_currentByteLocation = (char *)phVar7;
+                command = (hkCommand *)
+                          ((longlong)(ushort *)local_78.m_currentByteLocation +
+                          (ulonglong)command->m_sizePaddedTo16);
+                local_78.m_currentByteLocation = (char *)command;
               }
             }
           }
-          plVar11 = (longlong *)plVar11[2];
-        } while (plVar11 != (longlong *)0x0);
+          plVar10 = (longlong *)plVar10[2];
+        } while (plVar10 != (longlong *)0x0);
         lVar3 = *(longlong *)&this->m_commandGrid;
-        *(undefined8 *)((longlong)&phVar12->m_sizePaddedTo16 + lVar3) = 0;
-        *(undefined4 *)((longlong)&phVar12[2].m_sizePaddedTo16 + lVar3) = 0;
-        *(undefined8 *)((longlong)&phVar12[2].m_secondaryType + lVar3) = 0;
+        *(undefined8 *)((longlong)&phVar11->m_sizePaddedTo16 + lVar3) = 0;
+        *(undefined4 *)((longlong)&phVar11[2].m_sizePaddedTo16 + lVar3) = 0;
+        *(undefined8 *)((longlong)&phVar11[2].m_secondaryType + lVar3) = 0;
         *(longlong *)(local_res8 + *(longlong *)&(this->m_commandGrid).field_0x10) =
-             (longlong)(int)phVar9 * 0x20 + *(longlong *)&this->m_commandGrid;
+             (longlong)(int)phVar8 * 0x20 + *(longlong *)&this->m_commandGrid;
       }
       local_res8 = local_res8 + 8;
-      uVar10 = (int)phVar9 + 1;
-      phVar9 = (hkCommand *)(ulonglong)uVar10;
-      phVar12 = (hkCommand *)&phVar12[5].m_filterBits;
-    } while ((int)uVar10 < *(int *)&(this->m_commandGrid).field_0x8);
+      uVar9 = (int)phVar8 + 1;
+      phVar8 = (hkCommand *)(ulonglong)uVar9;
+      phVar11 = (hkCommand *)&phVar11[5].m_filterBits;
+    } while ((int)uVar9 < *(int *)&(this->m_commandGrid).field_0x8);
   }
   hkBlockStream::Writer::finalize(&local_60);
-  if (param_2 != (hknpEventDispatcher *)0x0) {
-    param_2->m_commandWriter = (Writer *)0x0;
+  if (eventDispatcher != (hknpEventDispatcher *)0x0) {
+    eventDispatcher->m_commandWriter = (Writer *)0x0;
   }
-  phVar9 = phVar8;
+  phVar8 = phVar7;
   if (0 < (int)(this->m_threadContexts)._padding_) {
     do {
       hknpSimulationThreadContext::resetCommandStreamAndWriter
                 (*(hknpSimulationThreadContext **)
-                  ((longlong)&phVar8->m_sizePaddedTo16 + (this->m_threadContexts)._padding_),
-                 param_1->m_blockAllocator);
-      uVar10 = (int)phVar9 + 1;
-      phVar8 = (hkCommand *)&phVar8[1].m_filterBits;
-      phVar9 = (hkCommand *)(ulonglong)uVar10;
-    } while ((int)uVar10 < (int)(this->m_threadContexts)._padding_);
+                  ((longlong)&phVar7->m_sizePaddedTo16 + (this->m_threadContexts)._padding_),
+                 threadContext->m_blockAllocator);
+      uVar9 = (int)phVar8 + 1;
+      phVar7 = (hkCommand *)&phVar7[1].m_filterBits;
+      phVar8 = (hkCommand *)(ulonglong)uVar9;
+    } while ((int)uVar9 < (int)(this->m_threadContexts)._padding_);
   }
   return;
 }

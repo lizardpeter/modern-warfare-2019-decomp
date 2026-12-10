@@ -2,18 +2,19 @@
 
 // 1437819F0  DLog_Endpoint_Print  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_endpoints.cpp:31)
 
-bool __cdecl DLog_Endpoint_Print(ulong64 param_1,void *param_2,int param_3,DLogEventInfo *param_4)
+bool __cdecl
+DLog_Endpoint_Print(ulong64 userId,void *buffer,int bufferSize,DLogEventInfo *eventInfo)
 
 {
   char *pcVar1;
   
-  pcVar1 = strchr(param_2,10);
+  pcVar1 = strchr(buffer,10);
   while (pcVar1 != (char *)0x0) {
     DLog_PrintInfo("%.*s\n");
-    param_2 = pcVar1 + 1;
-    pcVar1 = strchr(param_2,10);
+    buffer = pcVar1 + 1;
+    pcVar1 = strchr(buffer,10);
   }
-  if (*(char *)param_2 != '\0') {
+  if (*(char *)buffer != '\0') {
     DLog_PrintInfo("%.*s\n");
   }
   return true;
@@ -26,7 +27,7 @@ bool __cdecl DLog_Endpoint_Print(ulong64 param_1,void *param_2,int param_3,DLogE
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-DLog_EndpointPrintBase64(ulong64 param_1,void *param_2,int param_3,DLogEventInfo *param_4)
+DLog_EndpointPrintBase64(ulong64 userId,void *buffer,int bufferSize,DLogEventInfo *eventInfo)
 
 {
   char *_Str;
@@ -36,7 +37,7 @@ DLog_EndpointPrintBase64(ulong64 param_1,void *param_2,int param_3,DLogEventInfo
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_838;
-  Base64_Encode(param_2,(longlong)param_3,local_818,0x800);
+  Base64_Encode(buffer,(longlong)bufferSize,local_818,0x800);
   _Str = local_818;
   pcVar1 = strchr(local_818,10);
   while (pcVar1 != (char *)0x0) {
@@ -53,10 +54,10 @@ DLog_EndpointPrintBase64(ulong64 param_1,void *param_2,int param_3,DLogEventInfo
 
 // 143781DB0  Http_Callback  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_endpoints.cpp:66)
 
-void __cdecl Http_Callback(int param_1,void *param_2)
+void __cdecl Http_Callback(int statusCode,void *userdata)
 
 {
-  DLog_FreeChannelBuffer(param_2);
+  DLog_FreeChannelBuffer(userdata);
   return;
 }
 
@@ -68,7 +69,8 @@ void __cdecl Http_Callback(int param_1,void *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-DLog_Endpoint_DataChannelStandard(ulong64 param_1,void *param_2,int param_3,DLogEventInfo *param_4)
+DLog_Endpoint_DataChannelStandard
+          (ulong64 userId,void *buffer,int bufferSize,DLogEventInfo *eventInfo)
 
 {
   bool bVar1;
@@ -81,10 +83,10 @@ DLog_Endpoint_DataChannelStandard(ulong64 param_1,void *param_2,int param_3,DLog
   
   uStack_30 = 0x143781b81;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1558;
-  DLog_Assert(param_4->categoryName != (char *)0x0,"eventInfo->categoryName",
+  DLog_Assert(eventInfo->categoryName != (char *)0x0,"eventInfo->categoryName",
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_endpoints.cpp",
               "DLog_Endpoint_DataChannelStandard",0x4f);
-  if (((param_4->categoryName == (char *)0x0) || (bVar1 = Http_IsInitialized(), !bVar1)) ||
+  if (((eventInfo->categoryName == (char *)0x0) || (bVar1 = Http_IsInitialized(), !bVar1)) ||
      (pDVar2 = DLog_GetGluttonInfo(), pDVar2 == (DLogGluttonInfo *)0x0)) {
     bVar1 = true;
   }
@@ -94,8 +96,8 @@ DLog_Endpoint_DataChannelStandard(ulong64 param_1,void *param_2,int param_3,DLog
     DLog_sprintf(local_1508,0x400,
                  "%s/messages/published_messages/v5/?client=%s&user=%zu&accountType=%s&messageName=%s&title=%d"
                 );
-    Http_RequestAsync("POST",local_1508,local_1108,param_2,(longlong)param_3,(void *)0x0,0,
-                      Http_Callback,param_4->channelBuffer);
+    Http_RequestAsync("POST",local_1508,local_1108,buffer,(longlong)bufferSize,(void *)0x0,0,
+                      Http_Callback,eventInfo->channelBuffer);
     bVar1 = false;
   }
   return bVar1;
@@ -124,13 +126,13 @@ void __cdecl DLog_RegisterBuiltinEndpoints(void)
 
 // 143781D20  DLog_sprintf<4300>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:396)
 
-ulong64 __cdecl DLog_sprintf<4300>(char (*param_1) [4300],char *param_2)
+ulong64 __cdecl DLog_sprintf<4300>(char (*dest) [4300],char *fmt)
 
 {
   ulong64 uVar1;
   char local_res18 [16];
   
-  uVar1 = DLog_vsprintf(*param_1,0x10cc,param_2,local_res18);
+  uVar1 = DLog_vsprintf(*dest,0x10cc,fmt,local_res18);
   return uVar1;
 }
 

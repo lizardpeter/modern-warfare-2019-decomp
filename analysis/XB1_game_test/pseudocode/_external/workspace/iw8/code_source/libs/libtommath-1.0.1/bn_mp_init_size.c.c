@@ -3,7 +3,7 @@
 // 1437BBBA0  mp_init_size  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_init_size.c:20)
 // global ltc_malloc 148741540 HighGlobal _func___cdecl_void_ptr_ulong64 * (8)
 
-int __cdecl mp_init_size(mp_int *param_1,int param_2)
+int __cdecl mp_init_size(mp_int *a,int size)
 
 {
   uint **ppuVar1;
@@ -14,19 +14,19 @@ int __cdecl mp_init_size(mp_int *param_1,int param_2)
   int iVar6;
   int iVar7;
   
-  uVar5 = param_2 & 0x8000001f;
+  uVar5 = size & 0x8000001f;
   if ((int)uVar5 < 0) {
     uVar5 = (uVar5 - 1 | 0xffffffe0) + 1;
   }
-  uVar5 = param_2 + (0x40 - uVar5);
+  uVar5 = size + (0x40 - uVar5);
   puVar3 = (*ltc_malloc)((longlong)(int)uVar5 * 4);
-  param_1->dp = puVar3;
-  ppuVar1 = &param_1->dp;
+  a->dp = puVar3;
+  ppuVar1 = &a->dp;
   if (puVar3 != (uint *)0x0) {
-    param_1->alloc = uVar5;
-    param_1->used = 0;
+    a->alloc = uVar5;
+    a->used = 0;
     iVar6 = 0;
-    param_1->sign = 0;
+    a->sign = 0;
     iVar7 = iVar6;
     if (((0 < (int)uVar5) && (iVar7 = 0, 3 < uVar5)) &&
        ((ppuVar1 < puVar3 || (puVar3 + (int)(uVar5 - 1) < ppuVar1)))) {

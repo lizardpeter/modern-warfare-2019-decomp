@@ -40,7 +40,7 @@ void __thiscall bdMailInfo::~bdMailInfo(bdMailInfo *this)
 
 // 1436A03F0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmail/bdmailinfo.cpp:22)
 
-bool __thiscall bdMailInfo::deserialize(bdMailInfo *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdMailInfo::deserialize(bdMailInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -53,46 +53,45 @@ bool __thiscall bdMailInfo::deserialize(bdMailInfo *this,bdReference<bdByteBuffe
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (buffer.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bVar4 = ContextSerialization::readUserID((bdByteBuffer *)&local_res8,&this->m_senderID);
   if (bVar4) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_senderName,0x40);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_senderName,0x40);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_mailID);
+      bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_mailID);
       if (bVar4) {
         bVar4 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_timeStamp);
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_timeStamp);
         if (bVar4) {
-          bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_size)
-          ;
+          bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_size);
           if (bVar4) {
             bVar4 = bdByteBuffer::readUInt16
-                              ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_mailCategory);
+                              ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_mailCategory);
             if (bVar4) {
               bVar4 = bdByteBuffer::readBool
-                                ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_isRead);
+                                ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_isRead);
               if (bVar4) {
                 bVar4 = bdByteBuffer::readBool
-                                  ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_isUndelivered
-                                  );
+                                  ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_isUndelivered)
+                ;
                 if (bVar4) {
                   bVar4 = bdByteBuffer::readUInt32
-                                    ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_lastUpdated
-                                    );
+                                    ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_lastUpdated)
+                  ;
                   if (bVar4) {
                     bVar4 = bdByteBuffer::readUInt32
-                                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
+                                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,
                                        &this->m_messageDuration);
                     if (bVar4) {
                       bVar4 = bdByteBuffer::readUInt32
-                                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
+                                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,
                                          &this->m_secondsToExpiration);
                       if (bVar4) {
                         bVar4 = true;
@@ -110,18 +109,18 @@ bool __thiscall bdMailInfo::deserialize(bdMailInfo *this,bdReference<bdByteBuffe
   }
   bVar4 = false;
 LAB_1436a0510:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

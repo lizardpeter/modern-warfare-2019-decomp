@@ -21,21 +21,21 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 CL_SetVerboseMigrationState
-          (LocalClientNum_t param_1,MigrationVerboseState param_2,int param_3,int param_4)
+          (LocalClientNum_t localClientNum,MigrationVerboseState state,int hostNum,int data)
 
 {
   int iVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  clientUIActives[(int)param_1].verboseMigrationState = param_2;
-  clientUIActives[(int)param_1].verboseMigrationNewHost = param_3;
-  clientUIActives[(int)param_1].verboseMigrationData = param_4;
+  clientUIActives[(int)localClientNum].verboseMigrationState = state;
+  clientUIActives[(int)localClientNum].verboseMigrationNewHost = hostNum;
+  clientUIActives[(int)localClientNum].verboseMigrationData = data;
   iVar1 = Sys_Milliseconds();
   if (500 < iVar1 - s_lastMigrationStatePrintTime) {
     s_lastMigrationStatePrintTime = Sys_Milliseconds();
@@ -49,19 +49,19 @@ CL_SetVerboseMigrationState
 // global lastProfTime register:00000000 HighGlobal int (4)
 // global startTime register:00000000 HighGlobal int (4)
 
-void __cdecl CL_UpdateMigrationProfile(clientMigState_t param_1,clientMigState_t param_2)
+void __cdecl CL_UpdateMigrationProfile(clientMigState_t oldState,clientMigState_t newState)
 
 {
-  if (param_1 != param_2) {
-    if (param_1 == CMSTATE_INACTIVE) {
+  if (oldState != newState) {
+    if (oldState == CMSTATE_INACTIVE) {
       lastProfTime = Sys_Milliseconds();
       startTime = Sys_Milliseconds();
       return;
     }
-    UI_SafeTranslateString(s_stateStrings[(int)param_1]);
+    UI_SafeTranslateString(s_stateStrings[(int)oldState]);
     Sys_Milliseconds();
     Com_Printf(0x19,"^6[MIGRATION PROFILE] - %.2f seconds [%s]\n");
-    if (param_2 == CMSTATE_INACTIVE) {
+    if (newState == CMSTATE_INACTIVE) {
       Sys_Milliseconds();
       Com_Printf(0x19,"^6[MIGRATION PROFILE] - %.2f seconds [TOTAL]\n");
     }
@@ -79,7 +79,7 @@ void __cdecl CL_UpdateMigrationProfile(clientMigState_t param_1,clientMigState_t
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl CL_GetLocalClientMigrationString(LocalClientNum_t param_1)
+char * __cdecl CL_GetLocalClientMigrationString(LocalClientNum_t localClientNum)
 
 {
   MigrationVerboseState MVar1;
@@ -98,9 +98,9 @@ char * __cdecl CL_GetLocalClientMigrationString(LocalClientNum_t param_1)
   
   local_28 = __security_cookie ^ (ulonglong)auStack_8a8;
   s_verboseMigrationState[0] = '\0';
-  cVar3 = CL_GetLocalClientMigrationState(param_1);
+  cVar3 = CL_GetLocalClientMigrationState(localClientNum);
   if (cVar3 == CMSTATE_NEWHOSTCONNECT) {
-    CL_GetClientState(param_1,&local_868);
+    CL_GetClientState(localClientNum,&local_868);
     pcVar5 = UI_GetConnectInfoString(&local_868);
     UI_SafeTranslateString(s_stateStrings[3]);
     if (pcVar5 == (char *)0x0) {
@@ -113,7 +113,7 @@ char * __cdecl CL_GetLocalClientMigrationString(LocalClientNum_t param_1)
     goto LAB_141aa33bf;
   }
   if (cVar3 == CMSTATE_INACTIVE) goto LAB_141aa33bf;
-  pcVar6 = CL_GetLocalClientUIGlobals(param_1);
+  pcVar6 = CL_GetLocalClientUIGlobals(localClientNum);
   MVar1 = pcVar6->verboseMigrationState;
   if (MVar1 == MVSTATE_WAITING) {
 LAB_141aa3378:
@@ -123,7 +123,7 @@ LAB_141aa3378:
   }
   else {
     if (MVar1 == MVSTATE_RATING) {
-      iVar4 = CL_GetClientName(param_1,pcVar6->verboseMigrationNewHost,local_58,0x2f);
+      iVar4 = CL_GetClientName(localClientNum,pcVar6->verboseMigrationNewHost,local_58,0x2f);
       if (iVar4 != 0) {
         uVar2 = pcVar6->verboseMigrationData;
         UI_SafeTranslateString(s_stateStrings[(int)cVar3]);
@@ -141,7 +141,7 @@ LAB_141aa3378:
         Com_sprintf(s_verboseMigrationState,0x200,"%s");
         goto LAB_141aa33bf;
       }
-      iVar4 = CL_GetClientName(param_1,pcVar6->verboseMigrationNewHost,local_58,0x2f);
+      iVar4 = CL_GetClientName(localClientNum,pcVar6->verboseMigrationNewHost,local_58,0x2f);
       pcVar5 = UI_SafeTranslateString("MPUI/MIGRATING_SESSION");
       UI_SafeTranslateString(s_stateStrings[(int)cVar3]);
       local_888 = pcVar5;
@@ -154,7 +154,7 @@ LAB_141aa32d8:
     iVar4 = pcVar6->verboseMigrationData;
     pcVar5 = UI_SafeTranslateString("MPUI/MIGRATION_SENDING");
     pcVar5 = UI_ReplaceConversionInt(pcVar5,iVar4);
-    iVar4 = CL_GetClientName(param_1,pcVar6->verboseMigrationNewHost,local_58,0x2f);
+    iVar4 = CL_GetClientName(localClientNum,pcVar6->verboseMigrationNewHost,local_58,0x2f);
     UI_SafeTranslateString(s_stateStrings[(int)cVar3]);
     local_888 = pcVar5;
     if (iVar4 != 0) goto LAB_141aa32d8;
@@ -190,18 +190,18 @@ LAB_141aa33bf:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CL_Migrate(LocalClientNum_t param_1,XSESSION_INFO *param_2)
+void __cdecl CL_Migrate(LocalClientNum_t localClientNum,XSESSION_INFO *hostInfo)
 
 {
   bool bVar1;
   bool bVar2;
-  netsrc_t nVar3;
-  ClConnectionDataMP *pCVar4;
-  XNADDR *pXVar5;
-  ClActiveClientMP *pCVar6;
-  char *pcVar7;
+  netsrc_t localNetId;
+  ClConnectionDataMP *pCVar3;
+  XNADDR *addr;
+  ClActiveClientMP *pCVar4;
+  char *src;
   
-  bVar1 = XSESSION_INFO::IsValidSessionId(param_2);
+  bVar1 = XSESSION_INFO::IsValidSessionId(hostInfo);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",0xef,
@@ -222,14 +222,14 @@ void __cdecl CL_Migrate(LocalClientNum_t param_1,XSESSION_INFO *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(!Com_IsAnyLocalServerStarting())","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState != INACTIVE) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",0xf8,
                        ASSERT_TYPE_ASSERT,
@@ -244,7 +244,7 @@ void __cdecl CL_Migrate(LocalClientNum_t param_1,XSESSION_INFO *param_2)
     ;
   }
   SND_StopSounds(SND_STOP_ALL);
-  bVar1 = XSESSION_INFO::IsLocalhost(param_2);
+  bVar1 = XSESSION_INFO::IsLocalhost(hostInfo);
   bVar2 = BG_Omnvar_IsInitialized();
   if (!bVar2) {
     if (cls.m_activeGameTypeName[0] == '\0') {
@@ -264,33 +264,33 @@ void __cdecl CL_Migrate(LocalClientNum_t param_1,XSESSION_INFO *param_2)
   bVar2 = cl_maxLocalClients == 0;
   CL_MainMP_GameAllocate(1);
   CL_MainMP_ClearGameState();
-  ScriptableCl_ResetChangeQueue(param_1);
+  ScriptableCl_ResetChangeQueue(localClientNum);
   if (bVar2) {
     Com_InitDObj();
   }
   cl_serverLoadingMap = false;
-  pcVar7 = "localhost";
+  src = "localhost";
   if (!bVar1) {
-    pcVar7 = "Remote XboxOne";
+    src = "Remote XboxOne";
   }
-  Core_strcpy(cls.servername,0x100,pcVar7);
-  ClConnectionMP::ClearClientConnection(param_1);
-  pCVar4 = ClConnectionMP::GetClientConnectionData(param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  Core_strcpy(cls.servername,0x100,src);
+  ClConnectionMP::ClearClientConnection(localClientNum);
+  pCVar3 = ClConnectionMP::GetClientConnectionData(localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState != INACTIVE) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",0x141,
                        ASSERT_TYPE_ASSERT,
                        "(clientUIActive->frontEndSceneState == ClFrontEndSceneState::INACTIVE)","%s"
                       );
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xc3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -298,18 +298,19 @@ void __cdecl CL_Migrate(LocalClientNum_t param_1,XSESSION_INFO *param_2)
                       );
   }
   Com_Printf(0xe,"CL_SetLocalConnectionState %i -> %i.\n");
-  clientUIActives[(int)param_1].connectionState = CA_CONNECTING;
-  CL_SetLocalClientMigrationState(param_1,CMSTATE_NEWHOSTCONNECT);
-  pXVar5 = XSESSION_INFO::GetAddress(param_2);
-  nVar3 = NET_GetLocalNetIDFromLocalClientNum(param_1);
-  NetConnection::Open(&pCVar4->serverConnection,nVar3,param_2,pXVar5,NS_MAXCLIENTS,TYPE_GAME);
-  clientUIActives[(int)param_1].keyCatchers = clientUIActives[(int)param_1].keyCatchers & 1;
-  pCVar4->connectPacketCount = 0;
-  pCVar4->connectLastSendTime = -99999;
+  clientUIActives[(int)localClientNum].connectionState = CA_CONNECTING;
+  CL_SetLocalClientMigrationState(localClientNum,CMSTATE_NEWHOSTCONNECT);
+  addr = XSESSION_INFO::GetAddress(hostInfo);
+  localNetId = NET_GetLocalNetIDFromLocalClientNum(localClientNum);
+  NetConnection::Open(&pCVar3->serverConnection,localNetId,hostInfo,addr,NS_MAXCLIENTS,TYPE_GAME);
+  clientUIActives[(int)localClientNum].keyCatchers =
+       clientUIActives[(int)localClientNum].keyCatchers & 1;
+  pCVar3->connectPacketCount = 0;
+  pCVar3->connectLastSendTime = -99999;
   cls.serverId = 0;
-  pCVar6 = ClActiveClientMP::GetClientMP(param_1);
-  pCVar6->serverId = 0;
-  pCVar6->timeoutcount = 0;
+  pCVar4 = ClActiveClientMP::GetClientMP(localClientNum);
+  pCVar4->serverId = 0;
+  pCVar4->timeoutcount = 0;
   SND_FadeAllSounds(1.0,1000);
   return;
 }
@@ -319,27 +320,27 @@ void __cdecl CL_Migrate(LocalClientNum_t param_1,XSESSION_INFO *param_2)
 // global lastProfTime register:00000000 HighGlobal int (4)
 // global startTime register:00000000 HighGlobal int (4)
 
-void __cdecl CL_SetLocalClientMigrationState(int param_1,clientMigState_t param_2)
+void __cdecl CL_SetLocalClientMigrationState(int client,clientMigState_t state)
 
 {
   clientMigState_t cVar1;
   
-  if (1 < (uint)param_1) {
+  if (1 < (uint)client) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\client_mp.h",0x109,
                        ASSERT_TYPE_ASSERT,"(unsigned)( client ) < (unsigned)( 2 )",
                        "client doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  if ((CMSTATE_OLDHOSTLEAVING < param_2) &&
-     (clientUIActives[param_1].migrationState == CMSTATE_INACTIVE)) {
+  if ((CMSTATE_OLDHOSTLEAVING < state) &&
+     (clientUIActives[client].migrationState == CMSTATE_INACTIVE)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\client_mp.h",0x10c,
                        ASSERT_TYPE_ASSERT,
                        "( ( (state == CMSTATE_INACTIVE) || (state == CMSTATE_OLDHOSTLEAVING) || (clientUIActives[client].migrationState != CMSTATE_INACTIVE) ) )"
                        ,"( clientUIActives[client].migrationState ) = %i");
   }
-  cVar1 = clientUIActives[param_1].migrationState;
-  if (cVar1 != param_2) {
+  cVar1 = clientUIActives[client].migrationState;
+  if (cVar1 != state) {
     if (cVar1 == CMSTATE_INACTIVE) {
       lastProfTime = Sys_Milliseconds();
       startTime = Sys_Milliseconds();
@@ -348,14 +349,14 @@ void __cdecl CL_SetLocalClientMigrationState(int param_1,clientMigState_t param_
       UI_SafeTranslateString(s_stateStrings[(int)cVar1]);
       Sys_Milliseconds();
       Com_Printf(0x19,"^6[MIGRATION PROFILE] - %.2f seconds [%s]\n");
-      if (param_2 == CMSTATE_INACTIVE) {
+      if (state == CMSTATE_INACTIVE) {
         Sys_Milliseconds();
         Com_Printf(0x19,"^6[MIGRATION PROFILE] - %.2f seconds [TOTAL]\n");
       }
       lastProfTime = Sys_Milliseconds();
     }
   }
-  clientUIActives[param_1].migrationState = param_2;
+  clientUIActives[client].migrationState = state;
   return;
 }
 
@@ -383,24 +384,24 @@ void __cdecl CL_SetLocalClientMigrationState(int param_1,clientMigState_t param_
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl CL_MigrationFrame(LocalClientNum_t param_1)
+void __cdecl CL_MigrationFrame(LocalClientNum_t localClientNum)
 
 {
   undefined3 uVar1;
   bool bVar2;
   ClFrontEndSceneState CVar3;
-  netsrc_t nVar4;
-  int iVar5;
-  clientMigState_t cVar6;
-  connstate_t cVar7;
-  int iVar8;
-  ClConnectionDataMP *pCVar9;
-  PartyData *pPVar10;
+  netsrc_t localId;
+  int iVar4;
+  clientMigState_t cVar5;
+  connstate_t cVar6;
+  int iVar7;
+  ClConnectionDataMP *pCVar8;
+  PartyData *party;
   NetConnection *this;
-  uint uVar11;
-  ClientPing *pCVar12;
-  float fVar13;
-  float fVar14;
+  uint memberIndex;
+  ClientPing *pCVar9;
+  float fVar10;
+  float fVar11;
   undefined1 auStackY_c8 [32];
   msg_t local_98;
   uchar local_60 [32];
@@ -408,36 +409,36 @@ void __cdecl CL_MigrationFrame(LocalClientNum_t param_1)
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
   bVar2 = Live_IsInLiveGame();
-  if ((bVar2) && (bVar2 = CL_Mgr_IsClientActive(param_1), bVar2)) {
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar2 = Live_IsSignedIn(iVar5);
+  if ((bVar2) && (bVar2 = CL_Mgr_IsClientActive(localClientNum), bVar2)) {
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar2 = Live_IsSignedIn(iVar4);
     if (bVar2) {
-      cVar6 = CL_GetLocalClientMigrationState(param_1);
-      CVar3 = CL_GetLocalClientFrontEntState(param_1);
+      cVar5 = CL_GetLocalClientMigrationState(localClientNum);
+      CVar3 = CL_GetLocalClientFrontEntState(localClientNum);
       if (CVar3 == INACTIVE) {
-        cVar7 = CL_GetLocalClientGameConnectionState(param_1);
-        if (cVar7 != CA_DISCONNECTED) {
-          if (cVar6 == CMSTATE_LIMBO) {
+        cVar6 = CL_GetLocalClientGameConnectionState(localClientNum);
+        if (cVar6 != CA_DISCONNECTED) {
+          if (cVar5 == CMSTATE_LIMBO) {
             if (0 < s_lastPacketTime) {
-              fVar14 = (float)(cls.realtime - s_lastPacketTime);
-              fVar13 = Dvar_GetFloat_Internal_DebugName
+              fVar11 = (float)(cls.realtime - s_lastPacketTime);
+              fVar10 = Dvar_GetFloat_Internal_DebugName
                                  (DVARFLT_cl_connectTimeout,"cl_connectTimeout");
-              if (fVar13 * 2000.0 < fVar14) {
-                CL_MainMP_ServerTimedOut(param_1);
+              if (fVar10 * 2000.0 < fVar11) {
+                CL_MainMP_ServerTimedOut(localClientNum);
               }
             }
           }
           else {
-            pCVar9 = ClConnectionMP::GetClientConnectionData(param_1);
-            s_lastPacketTime = pCVar9->lastPacketTime;
+            pCVar8 = ClConnectionMP::GetClientConnectionData(localClientNum);
+            s_lastPacketTime = pCVar8->lastPacketTime;
           }
         }
-        pPVar10 = Lobby_GetPartyData();
-        bVar2 = PeerMesh_IsEnabled(pPVar10);
-        if (((bVar2) && (bVar2 = PartyMigrate_CanWeHostLobby(pPVar10,iVar5,false), bVar2)) &&
-           (iVar8 = Party_AreWeServer(pPVar10), iVar8 == 0)) {
-          iVar5 = Live_GetOurClientNum(iVar5,pPVar10);
-          bVar2 = Party_IsServer(pPVar10,iVar5);
+        party = Lobby_GetPartyData();
+        bVar2 = PeerMesh_IsEnabled(party);
+        if (((bVar2) && (bVar2 = PartyMigrate_CanWeHostLobby(party,iVar4,false), bVar2)) &&
+           (iVar7 = Party_AreWeServer(party), iVar7 == 0)) {
+          iVar4 = Live_GetOurClientNum(iVar4,party);
+          bVar2 = Party_IsServer(party,iVar4);
           if (bVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp"
@@ -445,48 +446,48 @@ void __cdecl CL_MigrationFrame(LocalClientNum_t param_1)
                                "(!Party_IsServer( party, Live_GetOurClientNum( localControllerIndex, party ) ))"
                                ,"%s");
           }
-          iVar5 = Party_GetNumGameSlots(pPVar10);
-          if (0x18 < iVar5) {
+          iVar4 = Party_GetNumGameSlots(party);
+          if (0x18 < iVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp"
                                ,0x1a0,ASSERT_TYPE_ASSERT,"(Party_GetNumGameSlots( party ) <= 24)",
                                "%s");
           }
-          uVar11 = 0;
-          pCVar12 = s_clientPings;
+          memberIndex = 0;
+          pCVar9 = s_clientPings;
           do {
-            bVar2 = Party_IsMemberRegistered(pPVar10,uVar11);
-            if (pCVar12->active != bVar2) {
-              pCVar12->active = false;
-              *(undefined3 *)&pCVar12->field_0x1 = 0;
-              pCVar12->ping = 0;
-              pCVar12->nextPingTime = 0;
+            bVar2 = Party_IsMemberRegistered(party,memberIndex);
+            if (pCVar9->active != bVar2) {
+              pCVar9->active = false;
+              *(undefined3 *)&pCVar9->field_0x1 = 0;
+              pCVar9->ping = 0;
+              pCVar9->nextPingTime = 0;
             }
-            pCVar12->active = bVar2;
-            if ((bVar2) && (bVar2 = Party_MemberHasLoopbackAddr(pPVar10,uVar11), !bVar2)) {
-              iVar5 = Party_IsMemberLocalPlayer(pPVar10,uVar11);
-              if (iVar5 != 0) {
+            pCVar9->active = bVar2;
+            if ((bVar2) && (bVar2 = Party_MemberHasLoopbackAddr(party,memberIndex), !bVar2)) {
+              iVar4 = Party_IsMemberLocalPlayer(party,memberIndex);
+              if (iVar4 != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp"
                                    ,0x1b1,ASSERT_TYPE_ASSERT,
                                    "(!Party_IsMemberLocalPlayer( party, clientNum ))","%s");
               }
-              bVar2 = Party_IsServer(pPVar10,uVar11);
-              if ((!bVar2) && (iVar5 = Sys_Milliseconds(), -1 < iVar5 - pCVar12->nextPingTime)) {
-                iVar5 = Dvar_GetInt_Internal_DebugName
+              bVar2 = Party_IsServer(party,memberIndex);
+              if ((!bVar2) && (iVar4 = Sys_Milliseconds(), -1 < iVar4 - pCVar9->nextPingTime)) {
+                iVar4 = Dvar_GetInt_Internal_DebugName
                                   (DCONST_DVARINT_cl_migrationPingTime,"cl_migrationPingTime");
-                iVar8 = Sys_Milliseconds();
-                pCVar12->nextPingTime = iVar8 + iVar5 * 1000;
-                iVar5 = Party_GetSplitscreenClientNumAtSameAddress(pPVar10,uVar11);
-                if (iVar5 != -1) {
-                  uVar1 = *(undefined3 *)&pCVar12->field_0x1;
-                  iVar8 = pCVar12->ping;
-                  s_clientPings[iVar5].active = pCVar12->active;
-                  *(undefined3 *)&s_clientPings[iVar5].field_0x1 = uVar1;
-                  s_clientPings[iVar5].ping = iVar8;
-                  s_clientPings[iVar5].nextPingTime = pCVar12->nextPingTime;
+                iVar7 = Sys_Milliseconds();
+                pCVar9->nextPingTime = iVar7 + iVar4 * 1000;
+                iVar4 = Party_GetSplitscreenClientNumAtSameAddress(party,memberIndex);
+                if (iVar4 != -1) {
+                  uVar1 = *(undefined3 *)&pCVar9->field_0x1;
+                  iVar7 = pCVar9->ping;
+                  s_clientPings[iVar4].active = pCVar9->active;
+                  *(undefined3 *)&s_clientPings[iVar4].field_0x1 = uVar1;
+                  s_clientPings[iVar4].ping = iVar7;
+                  s_clientPings[iVar4].nextPingTime = pCVar9->nextPingTime;
                 }
-                this = Party_GetMemberConnection(pPVar10,uVar11);
+                this = Party_GetMemberConnection(party,memberIndex);
                 bVar2 = NetConnection::IsLocal(this);
                 if (bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -495,23 +496,23 @@ void __cdecl CL_MigrationFrame(LocalClientNum_t param_1)
                 }
                 MSG_Init(&local_98,local_60,0x20);
                 MSG_WriteString(&local_98,"ping");
-                iVar5 = Sys_Milliseconds();
-                MSG_WriteLong(&local_98,iVar5);
+                iVar4 = Sys_Milliseconds();
+                MSG_WriteLong(&local_98,iVar4);
                 if (local_98.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp"
                                      ,0x161,ASSERT_TYPE_ASSERT,"(!msg.overflowed)","%s");
                 }
-                nVar4 = NET_GetLocalNetIDFromLocalClientNum(param_1);
-                NetConnection::SendP2P(this,nVar4,local_98.data,local_98.cursize);
+                localId = NET_GetLocalNetIDFromLocalClientNum(localClientNum);
+                NetConnection::SendP2P(this,localId,local_98.data,local_98.cursize);
               }
             }
-            uVar11 = uVar11 + 1;
-            pCVar12 = pCVar12 + 1;
-          } while ((int)uVar11 < 0x18);
+            memberIndex = memberIndex + 1;
+            pCVar9 = pCVar9 + 1;
+          } while ((int)memberIndex < 0x18);
         }
       }
-      else if (cVar6 != CMSTATE_INACTIVE) {
+      else if (cVar5 != CMSTATE_INACTIVE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",
                            0x17d,ASSERT_TYPE_ASSERT,"(migrationState == CMSTATE_INACTIVE)","%s");
@@ -539,7 +540,7 @@ void __cdecl CL_MigrationInit(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SendToHost(LocalClientNum_t param_1,char *param_2,uchar *param_3,int param_4)
+void __cdecl SendToHost(LocalClientNum_t localClientNum,char *cmd,uchar *data,int len)
 
 {
   ClConnectionDataMP *pCVar1;
@@ -558,15 +559,15 @@ void __cdecl SendToHost(LocalClientNum_t param_1,char *param_2,uchar *param_3,in
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",0x1f8,
                        ASSERT_TYPE_ASSERT,"(msg.bit == 0)","%s");
   }
-  pCVar1 = ClConnectionMP::GetClientConnectionData(param_1);
-  MSG_WriteString(&local_48,param_2);
-  if (param_3 != (uchar *)0x0) {
-    if (param_4 < 1) {
+  pCVar1 = ClConnectionMP::GetClientConnectionData(localClientNum);
+  MSG_WriteString(&local_48,cmd);
+  if (data != (uchar *)0x0) {
+    if (len < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",
                          0x200,ASSERT_TYPE_ASSERT,"(len > 0)","%s");
     }
-    MSG_WriteData(&local_48,param_3,param_4);
+    MSG_WriteData(&local_48,data,len);
   }
   if (local_48.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
@@ -583,14 +584,14 @@ void __cdecl SendToHost(LocalClientNum_t param_1,char *param_2,uchar *param_3,in
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Migration_SendMigrateToAck(LocalClientNum_t param_1)
+void __cdecl Migration_SendMigrateToAck(LocalClientNum_t localClientNum)
 
 {
   connstate_t cVar1;
   
-  cVar1 = CL_GetLocalClientGameConnectionState(param_1);
+  cVar1 = CL_GetLocalClientGameConnectionState(localClientNum);
   if (cVar1 == CA_ACTIVE) {
-    SendToHost(param_1,"mtoack",(uchar *)0x0,0);
+    SendToHost(localClientNum,"mtoack",(uchar *)0x0,0);
     return;
   }
   return;
@@ -604,25 +605,25 @@ void __cdecl Migration_SendMigrateToAck(LocalClientNum_t param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-int __cdecl GetHostRating(LocalClientNum_t param_1)
+int __cdecl GetHostRating(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  PartyData *pPVar5;
-  uint uVar6;
-  int iVar7;
-  int *piVar8;
-  int iVar9;
+  PartyData *party;
+  uint uVar5;
+  int iVar6;
+  int *piVar7;
+  int iVar8;
   
-  pPVar5 = Lobby_GetPartyData();
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar2 = PartyMigrate_CanWeHostLobby(pPVar5,iVar3,false);
+  party = Lobby_GetPartyData();
+  iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar2 = PartyMigrate_CanWeHostLobby(party,iVar3,false);
   if (!bVar2) {
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-    PartyMigrate_PrintCantHost(pPVar5,iVar3,false);
+    iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
+    PartyMigrate_PrintCantHost(party,iVar3,false);
     Com_Printf(0x19,"Migration - Unable to host\n");
     return 0;
   }
@@ -638,24 +639,24 @@ int __cdecl GetHostRating(LocalClientNum_t param_1)
     ;
     return 0;
   }
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-  iVar3 = Live_GetOurClientNum(iVar3,pPVar5);
-  iVar7 = 0;
-  iVar9 = 0;
-  iVar4 = Party_GetNumGameSlots(pPVar5);
+  iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
+  iVar3 = Live_GetOurClientNum(iVar3,party);
+  iVar6 = 0;
+  iVar8 = 0;
+  iVar4 = Party_GetNumGameSlots(party);
   if (0x18 < iVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",0x2c2,
                        ASSERT_TYPE_ASSERT,"(Party_GetNumGameSlots( party ) <= 24)","%s");
   }
   iVar4 = 0;
-  piVar8 = &s_clientPings[0].ping;
+  piVar7 = &s_clientPings[0].ping;
   do {
-    bVar2 = Party_IsMemberRegistered(pPVar5,iVar4);
+    bVar2 = Party_IsMemberRegistered(party,iVar4);
     if (bVar2) {
-      bVar2 = Party_IsServer(pPVar5,iVar4);
+      bVar2 = Party_IsServer(party,iVar4);
       if (!bVar2) {
-        bVar2 = Party_MemberHasLoopbackAddr(pPVar5,iVar4);
+        bVar2 = Party_MemberHasLoopbackAddr(party,iVar4);
         if (!bVar2) {
           if (iVar4 == iVar3) {
                     /* WARNING: Subroutine does not return */
@@ -663,15 +664,15 @@ int __cdecl GetHostRating(LocalClientNum_t param_1)
                                ,0x2d0,ASSERT_TYPE_ASSERT,"( clientNum ) != ( ourClientNum )",
                                "%s != %s\n\t%i, %i");
           }
-          if (((ClientPing *)(piVar8 + -1))->active != false) {
-            iVar7 = iVar7 + *piVar8;
-            iVar9 = iVar9 + 1;
+          if (((ClientPing *)(piVar7 + -1))->active != false) {
+            iVar6 = iVar6 + *piVar7;
+            iVar8 = iVar8 + 1;
           }
         }
       }
     }
     iVar4 = iVar4 + 1;
-    piVar8 = piVar8 + 3;
+    piVar7 = piVar7 + 3;
   } while (iVar4 < 0x18);
   iVar3 = Online_GetUploadSpeed();
   pdVar1 = DVARINT_party_maxplayers;
@@ -692,17 +693,17 @@ int __cdecl GetHostRating(LocalClientNum_t param_1)
     Dvar_CheckFrontendServerThread(DVARINT_party_maxplayers);
     Live_GetNecessaryBandwidth((pdVar1->current).integer);
     Com_Printf(0x19,"Migration - insufficient bandwidth to host (%d < %d)\n");
-    uVar6 = 0;
+    uVar5 = 0;
   }
   else {
     iVar4 = CL_GetLocalClientActiveCount();
     pdVar1 = DVARINT_party_maxplayers;
     if (iVar4 < 2) {
-      if (iVar9 == 0) {
-        iVar7 = 999;
+      if (iVar8 == 0) {
+        iVar6 = 999;
       }
       else {
-        iVar7 = iVar7 / iVar9;
+        iVar6 = iVar6 / iVar8;
       }
       if (DVARINT_party_maxplayers == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -712,16 +713,16 @@ int __cdecl GetHostRating(LocalClientNum_t param_1)
       }
       Dvar_CheckFrontendServerThread(DVARINT_party_maxplayers);
       iVar3 = PartyMigrate_GetBandwidthPingBonus((pdVar1->current).integer,iVar3);
-      iVar3 = I_clamp(iVar7 - iVar3,0,0xffff);
-      uVar6 = -iVar3 - 1U & 0xffff;
+      iVar3 = I_clamp(iVar6 - iVar3,0,0xffff);
+      uVar5 = -iVar3 - 1U & 0xffff;
       Com_Printf(0x19,"Migration - Our host rating: %i ping, %i bonus = rating: %i\n");
     }
     else {
       Com_Printf(0x19,"Migration - disallowing splitscreen to host\n");
-      uVar6 = 0;
+      uVar5 = 0;
     }
   }
-  return uVar6;
+  return uVar5;
 }
 
 
@@ -737,7 +738,7 @@ int __cdecl GetHostRating(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CL_LoadMigrationPers(LocalClientNum_t param_1)
+void __cdecl CL_LoadMigrationPers(LocalClientNum_t localClientNum)
 
 {
   int *piVar1;
@@ -751,16 +752,16 @@ void __cdecl CL_LoadMigrationPers(LocalClientNum_t param_1)
   ClActiveClientMP *pCVar9;
   uint uVar10;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\client_mp.h",0xfe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].migrationState != CMSTATE_INACTIVE) {
-    pcVar8 = CL_GetLocalClientUIGlobals(param_1);
-    pCVar9 = ClActiveClientMP::GetClientMP(param_1);
+  if (clientUIActives[(int)localClientNum].migrationState != CMSTATE_INACTIVE) {
+    pcVar8 = CL_GetLocalClientUIGlobals(localClientNum);
+    pCVar9 = ClActiveClientMP::GetClientMP(localClientNum);
     *(int *)&pCVar9->_padding_ = (pcVar8->migrationPers).cmdInputAccumTimeMs;
     piVar1 = (int *)((longlong)&pCVar9->_padding_ + 4);
     *(bool *)((longlong)&pCVar9->_padding_ + 4) = (pcVar8->migrationPers).stanceHeld;
@@ -809,7 +810,7 @@ void __cdecl CL_LoadMigrationPers(LocalClientNum_t param_1)
          *(undefined4 *)&(pcVar8->migrationPers).cgameUserCmdOffHand.weaponCamo;
     *(int *)&pCVar9->_padding_ = (pcVar8->migrationPers).cgameUserCmdAlternate;
     *piVar1 = (uVar10 + 2) * uVar10;
-    CG_MainMP_LoadMigrationPers(param_1);
+    CG_MainMP_LoadMigrationPers(localClientNum);
   }
   return;
 }
@@ -832,7 +833,7 @@ void __cdecl CL_LoadMigrationPers(LocalClientNum_t param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl HandleStartMsg_Internal(LocalClientNum_t param_1,int param_2)
+void __cdecl HandleStartMsg_Internal(LocalClientNum_t localClientNum,int followPartyBackout)
 
 {
   undefined4 uVar1;
@@ -851,104 +852,106 @@ void __cdecl HandleStartMsg_Internal(LocalClientNum_t param_1,int param_2)
   clientMigState_t cVar14;
   int iVar15;
   int iVar16;
-  uint uVar17;
-  ClActiveClientMP *pCVar18;
-  PartyData *pPVar19;
+  uint value;
+  ClActiveClientMP *pCVar17;
+  PartyData *party;
   undefined1 auStackY_a8 [32];
   msg_t local_68;
   uchar local_30 [16];
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState != INACTIVE) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",0x35f,
                        ASSERT_TYPE_ASSERT,
                        "(CL_GetLocalClientFrontEntState( localClientNum ) == ClFrontEndSceneState::INACTIVE)"
                        ,"%s");
   }
-  cVar13 = CL_GetLocalClientGameConnectionState(param_1);
+  cVar13 = CL_GetLocalClientGameConnectionState(localClientNum);
   if (cVar13 != CA_ACTIVE) {
     Com_Printf(0xe,"Migration - HandleStartMsg - Got stray \'mstart\' message\n");
     return;
   }
-  cVar14 = CL_GetLocalClientMigrationState(param_1);
+  cVar14 = CL_GetLocalClientMigrationState(localClientNum);
   if (cVar14 < CMSTATE_LIMBO) {
     Com_Printf(0xe,"Migration - HandleStartMsg - Got \'mstart\' message\n");
     SND_FadeAllSounds(0.0,1000);
-    cVar14 = CL_GetLocalClientMigrationState(param_1);
+    cVar14 = CL_GetLocalClientMigrationState(localClientNum);
     iVar16 = 1;
     if (cVar14 != CMSTATE_OLDHOSTLEAVING) {
-      CL_SetLocalClientMigrationState(param_1,CMSTATE_OLDHOSTLEAVING);
-      if (LOCAL_CLIENT_1 < param_1) {
+      CL_SetLocalClientMigrationState(localClientNum,CMSTATE_OLDHOSTLEAVING);
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0x9e,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      pCVar18 = ClActiveClientMP::GetClientMP(param_1);
-      clientUIActives[(int)param_1].migrationPers.cmdInputAccumTimeMs = (int)pCVar18->_padding_;
-      clientUIActives[(int)param_1].migrationPers.stanceHeld =
-           *(bool *)((longlong)&pCVar18->_padding_ + 4);
-      clientUIActives[(int)param_1].migrationPers.stance =
-           *(StanceState *)((longlong)&pCVar18->_padding_ + 4);
-      clientUIActives[(int)param_1].migrationPers.crouchToggle =
-           *(bool *)((longlong)&pCVar18->_padding_ + 5);
-      clientUIActives[(int)param_1].migrationPers.crouchHoldReleased =
-           *(bool *)((longlong)&pCVar18->_padding_ + 7);
-      clientUIActives[(int)param_1].migrationPers.stanceOnButtonDown =
-           (StanceState)pCVar18->_padding_;
-      clientUIActives[(int)param_1].migrationPers.stanceTime =
-           *(int *)((longlong)&pCVar18->_padding_ + 4);
-      uVar10 = *(undefined2 *)((longlong)&pCVar18->_padding_ + 2);
-      uVar11 = *(undefined2 *)((longlong)&pCVar18->_padding_ + 4);
-      uVar12 = *(undefined2 *)((longlong)&pCVar18->_padding_ + 6);
-      lVar2 = pCVar18->_padding_;
-      lVar4 = pCVar18->_padding_;
-      lVar5 = pCVar18->_padding_;
-      pcVar9 = clientUIActives + (int)param_1;
-      (pcVar9->migrationPers).cgameUserCmdWeapon.weaponIdx = *(undefined2 *)&pCVar18->_padding_;
+      pCVar17 = ClActiveClientMP::GetClientMP(localClientNum);
+      clientUIActives[(int)localClientNum].migrationPers.cmdInputAccumTimeMs =
+           (int)pCVar17->_padding_;
+      clientUIActives[(int)localClientNum].migrationPers.stanceHeld =
+           *(bool *)((longlong)&pCVar17->_padding_ + 4);
+      clientUIActives[(int)localClientNum].migrationPers.stance =
+           *(StanceState *)((longlong)&pCVar17->_padding_ + 4);
+      clientUIActives[(int)localClientNum].migrationPers.crouchToggle =
+           *(bool *)((longlong)&pCVar17->_padding_ + 5);
+      clientUIActives[(int)localClientNum].migrationPers.crouchHoldReleased =
+           *(bool *)((longlong)&pCVar17->_padding_ + 7);
+      clientUIActives[(int)localClientNum].migrationPers.stanceOnButtonDown =
+           (StanceState)pCVar17->_padding_;
+      clientUIActives[(int)localClientNum].migrationPers.stanceTime =
+           *(int *)((longlong)&pCVar17->_padding_ + 4);
+      uVar10 = *(undefined2 *)((longlong)&pCVar17->_padding_ + 2);
+      uVar11 = *(undefined2 *)((longlong)&pCVar17->_padding_ + 4);
+      uVar12 = *(undefined2 *)((longlong)&pCVar17->_padding_ + 6);
+      lVar2 = pCVar17->_padding_;
+      lVar4 = pCVar17->_padding_;
+      lVar5 = pCVar17->_padding_;
+      pcVar9 = clientUIActives + (int)localClientNum;
+      (pcVar9->migrationPers).cgameUserCmdWeapon.weaponIdx = *(undefined2 *)&pCVar17->_padding_;
       (pcVar9->migrationPers).cgameUserCmdWeapon.stickerIndices[0] = uVar10;
       (pcVar9->migrationPers).cgameUserCmdWeapon.stickerIndices[1] = uVar11;
       (pcVar9->migrationPers).cgameUserCmdWeapon.stickerIndices[2] = uVar12;
       *(longlong *)
-       (clientUIActives[(int)param_1].migrationPers.cgameUserCmdWeapon.stickerIndices + 3) = lVar2;
+       (clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdWeapon.stickerIndices + 3) =
+           lVar2;
       *(longlong *)
-       (clientUIActives[(int)param_1].migrationPers.cgameUserCmdWeapon.weaponAttachments + 2) =
-           lVar4;
+       (clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdWeapon.weaponAttachments + 2)
+           = lVar4;
       *(longlong *)
-       (clientUIActives[(int)param_1].migrationPers.cgameUserCmdWeapon.weaponAttachments + 10) =
-           lVar5;
-      lVar2 = pCVar18->_padding_;
+       (clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdWeapon.weaponAttachments + 10
+       ) = lVar5;
+      lVar2 = pCVar17->_padding_;
       *(longlong *)
-       (clientUIActives[(int)param_1].migrationPers.cgameUserCmdWeapon.attachmentVariationIndices +
-       5) = pCVar18->_padding_;
+       (clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdWeapon.
+        attachmentVariationIndices + 5) = pCVar17->_padding_;
       *(longlong *)
-       (clientUIActives[(int)param_1].migrationPers.cgameUserCmdWeapon.attachmentVariationIndices +
-       0xd) = lVar2;
+       (clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdWeapon.
+        attachmentVariationIndices + 0xd) = lVar2;
       *(longlong *)
-       (clientUIActives[(int)param_1].migrationPers.cgameUserCmdWeapon.attachmentVariationIndices +
-       0x15) = pCVar18->_padding_;
-      uVar1 = (undefined4)pCVar18->_padding_;
-      pcVar9 = clientUIActives + (int)param_1;
+       (clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdWeapon.
+        attachmentVariationIndices + 0x15) = pCVar17->_padding_;
+      uVar1 = (undefined4)pCVar17->_padding_;
+      pcVar9 = clientUIActives + (int)localClientNum;
       (pcVar9->migrationPers).cgameUserCmdWeapon.weaponCamo = (char)uVar1;
       (pcVar9->migrationPers).cgameUserCmdWeapon.weaponLootId = (char)((uint)uVar1 >> 8);
       (pcVar9->migrationPers).cgameUserCmdWeapon.scopeVariation = (char)((uint)uVar1 >> 0x10);
       (pcVar9->migrationPers).cgameUserCmdWeapon.visualAttachmentHighAddr =
            (char)((uint)uVar1 >> 0x18);
-      uVar3 = *(undefined8 *)((longlong)&pCVar18->_padding_ + 4);
-      uVar6 = *(undefined8 *)((longlong)&pCVar18->_padding_ + 4);
-      uVar7 = *(undefined8 *)((longlong)&pCVar18->_padding_ + 4);
-      uVar8 = *(undefined8 *)((longlong)&pCVar18->_padding_ + 4);
-      pcVar9 = clientUIActives + (int)param_1;
+      uVar3 = *(undefined8 *)((longlong)&pCVar17->_padding_ + 4);
+      uVar6 = *(undefined8 *)((longlong)&pCVar17->_padding_ + 4);
+      uVar7 = *(undefined8 *)((longlong)&pCVar17->_padding_ + 4);
+      uVar8 = *(undefined8 *)((longlong)&pCVar17->_padding_ + 4);
+      pcVar9 = clientUIActives + (int)localClientNum;
       (pcVar9->migrationPers).cgameUserCmdOffHand.weaponIdx = (short)uVar3;
       (pcVar9->migrationPers).cgameUserCmdOffHand.stickerIndices[0] =
            (short)((ulonglong)uVar3 >> 0x10);
@@ -957,35 +960,37 @@ void __cdecl HandleStartMsg_Internal(LocalClientNum_t param_1,int param_2)
       (pcVar9->migrationPers).cgameUserCmdOffHand.stickerIndices[2] =
            (short)((ulonglong)uVar3 >> 0x30);
       *(undefined8 *)
-       (clientUIActives[(int)param_1].migrationPers.cgameUserCmdOffHand.stickerIndices + 3) = uVar6;
+       (clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdOffHand.stickerIndices + 3) =
+           uVar6;
       *(undefined8 *)
-       (clientUIActives[(int)param_1].migrationPers.cgameUserCmdOffHand.weaponAttachments + 2) =
-           uVar7;
+       (clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdOffHand.weaponAttachments + 2
+       ) = uVar7;
       *(undefined8 *)
-       (clientUIActives[(int)param_1].migrationPers.cgameUserCmdOffHand.weaponAttachments + 10) =
-           uVar8;
-      uVar3 = *(undefined8 *)((longlong)&pCVar18->_padding_ + 4);
+       (clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdOffHand.weaponAttachments +
+       10) = uVar8;
+      uVar3 = *(undefined8 *)((longlong)&pCVar17->_padding_ + 4);
       *(undefined8 *)
-       (clientUIActives[(int)param_1].migrationPers.cgameUserCmdOffHand.attachmentVariationIndices +
-       5) = *(undefined8 *)((longlong)&pCVar18->_padding_ + 4);
+       (clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdOffHand.
+        attachmentVariationIndices + 5) = *(undefined8 *)((longlong)&pCVar17->_padding_ + 4);
       *(undefined8 *)
-       (clientUIActives[(int)param_1].migrationPers.cgameUserCmdOffHand.attachmentVariationIndices +
-       0xd) = uVar3;
+       (clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdOffHand.
+        attachmentVariationIndices + 0xd) = uVar3;
       *(undefined8 *)
-       (clientUIActives[(int)param_1].migrationPers.cgameUserCmdOffHand.attachmentVariationIndices +
-       0x15) = *(undefined8 *)((longlong)&pCVar18->_padding_ + 4);
-      uVar1 = *(undefined4 *)((longlong)&pCVar18->_padding_ + 4);
-      pcVar9 = clientUIActives + (int)param_1;
+       (clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdOffHand.
+        attachmentVariationIndices + 0x15) = *(undefined8 *)((longlong)&pCVar17->_padding_ + 4);
+      uVar1 = *(undefined4 *)((longlong)&pCVar17->_padding_ + 4);
+      pcVar9 = clientUIActives + (int)localClientNum;
       (pcVar9->migrationPers).cgameUserCmdOffHand.weaponCamo = (char)uVar1;
       (pcVar9->migrationPers).cgameUserCmdOffHand.weaponLootId = (char)((uint)uVar1 >> 8);
       (pcVar9->migrationPers).cgameUserCmdOffHand.scopeVariation = (char)((uint)uVar1 >> 0x10);
       (pcVar9->migrationPers).cgameUserCmdOffHand.visualAttachmentHighAddr =
            (char)((uint)uVar1 >> 0x18);
-      clientUIActives[(int)param_1].migrationPers.cgameUserCmdAlternate = (int)pCVar18->_padding_;
-      CG_MainMP_SaveMigrationPers(param_1);
+      clientUIActives[(int)localClientNum].migrationPers.cgameUserCmdAlternate =
+           (int)pCVar17->_padding_;
+      CG_MainMP_SaveMigrationPers(localClientNum);
     }
-    if ((param_2 == 0) || (iVar15 = Party_IsGameHostInPrivateParty(), iVar15 == 0)) {
-      iVar15 = GetHostRating(param_1);
+    if ((followPartyBackout == 0) || (iVar15 = Party_IsGameHostInPrivateParty(), iVar15 == 0)) {
+      iVar15 = GetHostRating(localClientNum);
       iVar16 = 0;
     }
     else {
@@ -994,16 +999,16 @@ void __cdecl HandleStartMsg_Internal(LocalClientNum_t param_1,int param_2)
                 );
       iVar15 = 0;
     }
-    uVar17 = 0;
+    value = 0;
     s_followPartyBackout = iVar16;
-    iVar16 = CL_Mgr_GetControllerFromClient(param_1);
-    pPVar19 = Lobby_GetPartyData();
-    iVar16 = Live_GetOurClientNum(iVar16,pPVar19);
+    iVar16 = CL_Mgr_GetControllerFromClient(localClientNum);
+    party = Lobby_GetPartyData();
+    iVar16 = Live_GetOurClientNum(iVar16,party);
     if (iVar16 < 0) {
       Com_PrintWarning(0x19,"Migration - Unknown client num, no connectivity bits.\n");
     }
     else {
-      uVar17 = PartyMigrate_GetClientConnectivity(pPVar19,iVar16);
+      value = PartyMigrate_GetClientConnectivity(party,iVar16);
       Com_Printf(0x19,"Migration - Our client (%i) connectivity bits: 0x%x\n");
     }
     Com_Printf(0xe,
@@ -1011,8 +1016,8 @@ void __cdecl HandleStartMsg_Internal(LocalClientNum_t param_1,int param_2)
               );
     MSG_Init(&local_68,local_30,0x10);
     MSG_WriteLong(&local_68,iVar15);
-    MSG_WriteLong(&local_68,uVar17);
-    SendToHost(param_1,"mrate",local_68.data,local_68.cursize);
+    MSG_WriteLong(&local_68,value);
+    SendToHost(localClientNum,"mrate",local_68.data,local_68.cursize);
     return;
   }
   Com_Printf(0xe,
@@ -1028,33 +1033,33 @@ void __cdecl HandleStartMsg_Internal(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl HandleStartMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_3)
+void __cdecl HandleStartMsg(LocalClientNum_t localClientNum,netadr_t *from,msg_t *msg)
 
 {
   int iVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    iVar1 = MSG_ReadBit(param_3);
-    pPVar2 = Lobby_GetPartyData();
-    PartyMigrate_ClearExpectedNewHost(pPVar2);
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    iVar1 = MSG_ReadBit(msg);
+    party = Lobby_GetPartyData();
+    PartyMigrate_ClearExpectedNewHost(party);
     Com_Printf(0xe,"Migration - HandleStartMsg - Called on localClient %i\n");
-    if (pPVar2->inParty != 0) {
-      HandleStartMsg_Internal
-                ((pPVar2->splitscreenData).mainClient.localClientNum,(uint)(iVar1 != 0));
-      if ((pPVar2->splitscreenData).otherClientActive == 0) {
+    if (party->inParty != 0) {
+      HandleStartMsg_Internal((party->splitscreenData).mainClient.localClientNum,(uint)(iVar1 != 0))
+      ;
+      if ((party->splitscreenData).otherClientActive == 0) {
         return;
       }
-      param_1 = (pPVar2->splitscreenData).otherClient.localClientNum;
+      localClientNum = (party->splitscreenData).otherClient.localClientNum;
     }
-    HandleStartMsg_Internal(param_1,(uint)(iVar1 != 0));
+    HandleStartMsg_Internal(localClientNum,(uint)(iVar1 != 0));
     return;
   }
   Com_Printf(0xe,
@@ -1071,60 +1076,61 @@ void __cdecl HandleStartMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl HandleSaveDataMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_3)
+void __cdecl HandleSaveDataMsg(LocalClientNum_t localClientNum,netadr_t *from,msg_t *msg)
 
 {
   int iVar1;
-  int iVar2;
-  int iVar3;
-  uint uVar4;
-  uint uVar5;
-  uchar *puVar6;
-  char *pcVar7;
+  int value;
+  int readLen;
+  uint uVar2;
+  uint uVar3;
+  uchar *puVar4;
+  char *fmt;
   undefined1 auStackY_b8 [32];
   msg_t local_78;
   uchar local_40 [16];
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  puVar6 = Migration_GetBuffer();
+  puVar4 = Migration_GetBuffer();
   iVar1 = Migration_GetBufferSize();
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\client_mp.h",0xfe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((clientUIActives[(int)param_1].migrationState == CMSTATE_OLDHOSTLEAVING) && (iVar1 != 0)) {
-    iVar2 = MSG_ReadShort(param_3);
-    iVar3 = MSG_ReadShort(param_3);
-    if (iVar2 < 0) {
+  if ((clientUIActives[(int)localClientNum].migrationState == CMSTATE_OLDHOSTLEAVING) &&
+     (iVar1 != 0)) {
+    value = MSG_ReadShort(msg);
+    readLen = MSG_ReadShort(msg);
+    if (value < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",
                          0x3d1,ASSERT_TYPE_ASSERT,"(block >= 0)","%s");
     }
-    if (iVar3 < 0) {
+    if (readLen < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",
                          0x3d2,ASSERT_TYPE_ASSERT,"(blockSize >= 0)","%s");
     }
-    if (((-1 < iVar2) && (iVar3 - 1U < 0x4a6)) && (iVar2 * 0x4a6 + iVar3 <= iVar1)) {
-      MSG_ReadData(param_3,iVar3,puVar6 + iVar2 * 0x4a6,iVar1 + iVar2 * -0x4a6);
-      uVar4 = MSG_ReadLong(param_3);
-      uVar5 = SaveMemory_ComputeChecksum(puVar6 + iVar2 * 0x4a6,(longlong)iVar3);
-      if (uVar4 == uVar5) {
+    if (((-1 < value) && (readLen - 1U < 0x4a6)) && (value * 0x4a6 + readLen <= iVar1)) {
+      MSG_ReadData(msg,readLen,puVar4 + value * 0x4a6,iVar1 + value * -0x4a6);
+      uVar2 = MSG_ReadLong(msg);
+      uVar3 = SaveMemory_ComputeChecksum(puVar4 + value * 0x4a6,(longlong)readLen);
+      if (uVar2 == uVar3) {
         MSG_Init(&local_78,local_40,0x10);
-        MSG_WriteShort(&local_78,iVar2);
-        SendToHost(param_1,"mack",local_78.data,local_78.cursize);
-        pcVar7 = "Migration - HandleSaveDataMsg - sending ack for block %i\n";
+        MSG_WriteShort(&local_78,value);
+        SendToHost(localClientNum,"mack",local_78.data,local_78.cursize);
+        fmt = "Migration - HandleSaveDataMsg - sending ack for block %i\n";
         iVar1 = 0x19;
       }
       else {
-        pcVar7 = "Checksum mismatch in \'mdata\' message, block %i, ignoring.\n";
+        fmt = "Checksum mismatch in \'mdata\' message, block %i, ignoring.\n";
         iVar1 = 0xe;
       }
-      Com_Printf(iVar1,pcVar7);
+      Com_Printf(iVar1,fmt);
     }
   }
   else {
@@ -1142,14 +1148,14 @@ void __cdecl HandleSaveDataMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl HandlePingMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_3)
+void __cdecl HandlePingMsg(LocalClientNum_t localClientNum,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
-  netsrc_t nVar2;
-  int iVar3;
-  int iVar4;
-  PartyData *pPVar5;
+  netsrc_t sock;
+  int value;
+  int iVar2;
+  PartyData *party;
   undefined1 auStackY_e8 [32];
   netadr_t local_b8;
   netadr_t local_98;
@@ -1158,44 +1164,44 @@ void __cdecl HandlePingMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *par
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_e8;
-  iVar3 = MSG_ReadLong(param_3);
-  if (-1 < iVar3) {
-    local_b8.addrHandleIndex = param_2->addrHandleIndex;
-    local_b8.type = param_2->type;
-    local_b8.ip[0] = param_2->ip[0];
-    local_b8.ip[1] = param_2->ip[1];
-    local_b8.ip[2] = param_2->ip[2];
-    local_b8.ip[3] = param_2->ip[3];
-    local_b8.port = param_2->port;
-    local_b8.flags = param_2->flags;
-    local_b8.localNetID = param_2->localNetID;
-    local_b8._13_3_ = *(undefined3 *)&param_2->field_0xd;
+  value = MSG_ReadLong(msg);
+  if (-1 < value) {
+    local_b8.addrHandleIndex = from->addrHandleIndex;
+    local_b8.type = from->type;
+    local_b8.ip[0] = from->ip[0];
+    local_b8.ip[1] = from->ip[1];
+    local_b8.ip[2] = from->ip[2];
+    local_b8.ip[3] = from->ip[3];
+    local_b8.port = from->port;
+    local_b8.flags = from->flags;
+    local_b8.localNetID = from->localNetID;
+    local_b8._13_3_ = *(undefined3 *)&from->field_0xd;
     local_98._0_8_ = local_b8._0_8_;
     local_98._8_8_ = local_b8._8_8_;
     local_98.addrHandleIndex = local_b8.addrHandleIndex;
-    iVar4 = NET_IsLocalAddress(&local_b8);
-    if (iVar4 != 0) {
+    iVar2 = NET_IsLocalAddress(&local_b8);
+    if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",
                          0x1dd,ASSERT_TYPE_ASSERT,"(!NET_IsLocalAddress( to ))","%s");
     }
-    pPVar5 = Live_GetCurrentParty();
-    bVar1 = Session_IsValid(pPVar5->session);
+    party = Live_GetCurrentParty();
+    bVar1 = Session_IsValid(party->session);
     if (bVar1) {
-      iVar4 = CL_Mgr_GetControllerFromClient(param_1);
-      iVar4 = Live_GetOurClientNum(iVar4,pPVar5);
-      if (-1 < iVar4) {
+      iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+      iVar2 = Live_GetOurClientNum(iVar2,party);
+      if (-1 < iVar2) {
         MSG_Init(&local_78,local_40,0x20);
         MSG_WriteString(&local_78,"pinga");
-        MSG_WriteLong(&local_78,iVar4);
-        MSG_WriteLong(&local_78,iVar3);
+        MSG_WriteLong(&local_78,iVar2);
+        MSG_WriteLong(&local_78,value);
         if (local_78.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_migration_mp.cpp",
                              0x1ea,ASSERT_TYPE_ASSERT,"(!msg.overflowed)","%s");
         }
-        nVar2 = NET_GetLocalNetIDFromLocalClientNum(param_1);
-        NET_OutOfBandData(nVar2,&local_98,local_78.data,local_78.cursize);
+        sock = NET_GetLocalNetIDFromLocalClientNum(localClientNum);
+        NET_OutOfBandData(sock,&local_98,local_78.data,local_78.cursize);
       }
     }
   }
@@ -1209,42 +1215,42 @@ void __cdecl HandlePingMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *par
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl HandlePingAckMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_3)
+void __cdecl HandlePingAckMsg(LocalClientNum_t localClientNum,netadr_t *from,msg_t *msg)
 
 {
   ClientPing *pCVar1;
   ClientPing *pCVar2;
   undefined3 uVar3;
   bool bVar4;
-  uint uVar5;
+  uint memberIndex;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  PartyData *pPVar8;
+  PartyData *party;
   
-  uVar5 = MSG_ReadLong(param_3);
-  iVar6 = MSG_ReadLong(param_3);
-  if (uVar5 < 0x18) {
-    pPVar8 = Lobby_GetPartyData();
-    bVar4 = Party_IsMemberRegistered(pPVar8,uVar5);
-    if ((bVar4) && (bVar4 = Party_IsServer(pPVar8,uVar5), !bVar4)) {
-      pCVar1 = s_clientPings + (int)uVar5;
-      iVar7 = Sys_Milliseconds();
-      iVar7 = iVar7 - iVar6;
-      if (s_clientPings[(int)uVar5].ping != 0) {
-        iVar7 = (s_clientPings[(int)uVar5].ping + iVar7) / 2;
+  memberIndex = MSG_ReadLong(msg);
+  iVar5 = MSG_ReadLong(msg);
+  if (memberIndex < 0x18) {
+    party = Lobby_GetPartyData();
+    bVar4 = Party_IsMemberRegistered(party,memberIndex);
+    if ((bVar4) && (bVar4 = Party_IsServer(party,memberIndex), !bVar4)) {
+      pCVar1 = s_clientPings + (int)memberIndex;
+      iVar6 = Sys_Milliseconds();
+      iVar6 = iVar6 - iVar5;
+      if (s_clientPings[(int)memberIndex].ping != 0) {
+        iVar6 = (s_clientPings[(int)memberIndex].ping + iVar6) / 2;
       }
-      s_clientPings[(int)uVar5].ping = iVar7;
+      s_clientPings[(int)memberIndex].ping = iVar6;
       Com_Printf(0x19,"Migration - HandlePingAckMsg - client %i ping %i, latest %i\n");
-      iVar6 = Party_GetSplitscreenClientNumAtSameAddress(pPVar8,uVar5);
-      if (iVar6 != -1) {
+      iVar5 = Party_GetSplitscreenClientNumAtSameAddress(party,memberIndex);
+      if (iVar5 != -1) {
         Com_Printf(0x19,"Migration - HandlePingAckMsg - Other client at address (%i), copying.\n");
         uVar3 = *(undefined3 *)&pCVar1->field_0x1;
-        iVar7 = pCVar1->ping;
-        pCVar2 = s_clientPings + iVar6;
+        iVar6 = pCVar1->ping;
+        pCVar2 = s_clientPings + iVar5;
         pCVar2->active = pCVar1->active;
         *(undefined3 *)&pCVar2->field_0x1 = uVar3;
-        pCVar2->ping = iVar7;
-        s_clientPings[iVar6].nextPingTime = s_clientPings[(int)uVar5].nextPingTime;
+        pCVar2->ping = iVar6;
+        s_clientPings[iVar5].nextPingTime = s_clientPings[(int)memberIndex].nextPingTime;
       }
     }
   }
@@ -1258,23 +1264,23 @@ void __cdecl HandlePingAckMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl HandleHeaderMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_3)
+void __cdecl HandleHeaderMsg(LocalClientNum_t localClientNum,netadr_t *from,msg_t *msg)
 
 {
   int iVar1;
   SaveGame *_Dst;
   CgAntiLagMP *this;
-  uchar *puVar2;
+  uchar *migrationBuffer;
   uint local_res8 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\client_mp.h",0xfe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].migrationState != CMSTATE_OLDHOSTLEAVING) {
+  if (clientUIActives[(int)localClientNum].migrationState != CMSTATE_OLDHOSTLEAVING) {
     Com_Printf(0xe,"Got stray \'header\' message.\n");
     return;
   }
@@ -1290,11 +1296,11 @@ void __cdecl HandleHeaderMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_antilag_mp.h",0x28,
                        ASSERT_TYPE_ASSERT,"(ms_allocatedType == ALLOCATION_TYPE)","%s");
   }
-  this = (CgAntiLagMP *)CgAntiLag::GetInstance(param_1);
-  puVar2 = CgAntiLagMP::GetHistoryBufferForMigration(this,local_res8);
-  Migration_Init(puVar2,local_res8[0]);
-  MSG_ReadData(param_3,0x380,_Dst,0x380);
-  SendToHost(param_1,"mhack",(uchar *)0x0,0);
+  this = (CgAntiLagMP *)CgAntiLag::GetInstance(localClientNum);
+  migrationBuffer = CgAntiLagMP::GetHistoryBufferForMigration(this,local_res8);
+  Migration_Init(migrationBuffer,local_res8[0]);
+  MSG_ReadData(msg,0x380,_Dst,0x380);
+  SendToHost(localClientNum,"mhack",(uchar *)0x0,0);
   return;
 }
 
@@ -1307,14 +1313,14 @@ void __cdecl HandleHeaderMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *p
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl HandleStateMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_3)
+void __cdecl HandleStateMsg(LocalClientNum_t localClientNum,netadr_t *from,msg_t *msg)
 
 {
   MigrationVerboseState MVar1;
   int iVar2;
   long64 lVar3;
   
-  MVar1 = MSG_ReadByte(param_3);
+  MVar1 = MSG_ReadByte(msg);
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x55,
@@ -1325,23 +1331,23 @@ void __cdecl HandleStateMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x56,
                        ASSERT_TYPE_ASSERT,"(ms_gameData.m_clientBits > 0)","%s");
   }
-  lVar3 = MSG_ReadBits(param_3,ComCharacterLimits::ms_gameData.m_clientBits);
+  lVar3 = MSG_ReadBits(msg,ComCharacterLimits::ms_gameData.m_clientBits);
   if (0xffffffff < lVar3 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  iVar2 = MSG_ReadLong(param_3);
-  if (LOCAL_CLIENT_1 < param_1) {
+  iVar2 = MSG_ReadLong(msg);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  clientUIActives[(int)param_1].verboseMigrationState = MVar1;
-  clientUIActives[(int)param_1].verboseMigrationNewHost = (int)lVar3;
-  clientUIActives[(int)param_1].verboseMigrationData = iVar2;
+  clientUIActives[(int)localClientNum].verboseMigrationState = MVar1;
+  clientUIActives[(int)localClientNum].verboseMigrationNewHost = (int)lVar3;
+  clientUIActives[(int)localClientNum].verboseMigrationData = iVar2;
   iVar2 = Sys_Milliseconds();
   if (500 < iVar2 - s_lastMigrationStatePrintTime) {
     s_lastMigrationStatePrintTime = Sys_Milliseconds();
@@ -1357,8 +1363,7 @@ void __cdecl HandleStateMsg(LocalClientNum_t param_1,netadr_t *param_2,msg_t *pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-CL_MigrationPacket(LocalClientNum_t param_1,char *param_2,netadr_t *param_3,msg_t *param_4)
+bool __cdecl CL_MigrationPacket(LocalClientNum_t localClientNum,char *cmd,netadr_t *from,msg_t *msg)
 
 {
   byte bVar1;
@@ -1384,7 +1389,7 @@ CL_MigrationPacket(LocalClientNum_t param_1,char *param_2,netadr_t *param_3,msg_
   uVar8 = 0;
   uVar12 = uVar8;
 LAB_141aa427e:
-  if (param_2 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -1394,7 +1399,7 @@ LAB_141aa427e:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar10 = (longlong)param_2 - (longlong)pcVar7;
+  lVar10 = (longlong)cmd - (longlong)pcVar7;
   lVar9 = 0x7fffffff;
   do {
     bVar1 = pcVar7[lVar10];
@@ -1426,17 +1431,17 @@ LAB_141aa4352:
         Dvar_CheckFrontendServerThread(DVARFLT_cl_migrationPacketLoss);
         fVar14 = (pdVar3->current).value;
         fVar13 = I_random();
-        if (((fVar13 < fVar14) && (iVar4 = I_strncmp(param_2,"ping",4), iVar4 != 0)) &&
-           (iVar4 = I_strncmp(param_2,"mbndpck",7), iVar4 != 0)) {
+        if (((fVar13 < fVar14) && (iVar4 = I_strncmp(cmd,"ping",4), iVar4 != 0)) &&
+           (iVar4 = I_strncmp(cmd,"mbndpck",7), iVar4 != 0)) {
           Com_Printf(0x19,
                      "Migration - Dropping \'%s\' msg to test packet loss handling (cl_migrationPacketLoss)\n"
                     );
           return true;
         }
-        local_58 = *(undefined8 *)param_3;
-        puStack_50 = *(uchar **)&param_3->port;
-        local_48 = param_3->addrHandleIndex;
-        (*messageHandlers[iVar11].func)(param_1,(msg_t *)&stack0xffffffffffffffa8);
+        local_58 = *(undefined8 *)from;
+        puStack_50 = *(uchar **)&from->port;
+        local_48 = from->addrHandleIndex;
+        (*messageHandlers[iVar11].func)(localClientNum,(msg_t *)&stack0xffffffffffffffa8);
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -1459,15 +1464,15 @@ LAB_141aa4352:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_MigrationHostChosen(LocalClientNum_t param_1)
+void __cdecl CL_MigrationHostChosen(LocalClientNum_t localClientNum)
 
 {
-  CL_SetLocalClientMigrationState(param_1,CMSTATE_LIMBO);
+  CL_SetLocalClientMigrationState(localClientNum,CMSTATE_LIMBO);
   if (s_followPartyBackout != 0) {
     Com_Printf(0xe,"CL - MigrationHostChosen - Waiting for backout request from host.\n");
     return;
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xc3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -1475,7 +1480,7 @@ void __cdecl CL_MigrationHostChosen(LocalClientNum_t param_1)
                       );
   }
   Com_Printf(0xe,"CL_SetLocalConnectionState %i -> %i.\n");
-  clientUIActives[(int)param_1].connectionState = CA_CONNECTING;
+  clientUIActives[(int)localClientNum].connectionState = CA_CONNECTING;
   return;
 }
 

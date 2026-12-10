@@ -4,7 +4,7 @@
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall ClNetperfTelemetry::Reset(ClNetperfTelemetry *this,ClConnectionMP *param_1)
+void __thiscall ClNetperfTelemetry::Reset(ClNetperfTelemetry *this,ClConnectionMP *conn)
 
 {
   ulonglong uVar1;
@@ -13,7 +13,7 @@ void __thiscall ClNetperfTelemetry::Reset(ClNetperfTelemetry *this,ClConnectionM
   uint uVar4;
   
   uVar4 = 0;
-  this->m_conn = param_1;
+  this->m_conn = conn;
   pdVar3 = &this->m_digests[1].m_processedWeightTotal;
   do {
     pdVar3[-0x171] = 1.79769313486232e+308;
@@ -198,7 +198,7 @@ bool __thiscall ClNetperfTelemetry::IsEnabled(ClNetperfTelemetry *this)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __thiscall
-ClNetperfTelemetry::TrackUsercmd(ClNetperfTelemetry *this,int param_1,int param_2,bool param_3)
+ClNetperfTelemetry::TrackUsercmd(ClNetperfTelemetry *this,int count,int size,bool valid)
 
 {
   bool bVar1;
@@ -207,11 +207,11 @@ ClNetperfTelemetry::TrackUsercmd(ClNetperfTelemetry *this,int param_1,int param_
   ClConnectionDataMP *pCVar3;
   longlong lVar4;
   double dVar5;
-  double dVar6;
+  double weight;
   
   bVar1 = IsEnabled(this);
   if (bVar1) {
-    dVar6 = 1.0;
+    weight = 1.0;
     uVar2 = rdtsc();
     uVar2 = CONCAT44(extraout_var,(int)uVar2) | uVar2 & 0xffffffff00000000;
     if ((this->m_usercmdTimer).m_started == false) {
@@ -228,13 +228,13 @@ ClNetperfTelemetry::TrackUsercmd(ClNetperfTelemetry *this,int param_1,int param_
       DLogTDigest<20,8>::Add(this->m_digests + 1,dVar5 * msecPerRawTimerTick,1.0);
     }
     pCVar3 = ClConnectionMP::GetConnectionDataMP(this->m_conn);
-    this->m_usercmdsInvalid = this->m_usercmdsInvalid + (param_3 ^ 1);
-    DLogTDigest<20,8>::Add(this->m_digests + 3,(double)((float)param_2 * 0.0009765625),dVar6);
-    DLogTDigest<20,8>::Add(this->m_digests + 2,(double)param_1,dVar6);
+    this->m_usercmdsInvalid = this->m_usercmdsInvalid + (valid ^ 1);
+    DLogTDigest<20,8>::Add(this->m_digests + 3,(double)((float)size * 0.0009765625),weight);
+    DLogTDigest<20,8>::Add(this->m_digests + 2,(double)count,weight);
     DLogTDigest<20,8>::Add
               (this->m_digests,
                (double)((pCVar3->netchan).outgoingSequence -
-                       *(int *)((longlong)&pCVar3->_padding_ + 4)),dVar6);
+                       *(int *)((longlong)&pCVar3->_padding_ + 4)),weight);
   }
   return;
 }
@@ -244,10 +244,10 @@ ClNetperfTelemetry::TrackUsercmd(ClNetperfTelemetry *this,int param_1,int param_
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall ClNetperfTelemetry::TrackPing(ClNetperfTelemetry *this,int param_1)
+void __thiscall ClNetperfTelemetry::TrackPing(ClNetperfTelemetry *this,int value)
 
 {
-  DLogTDigest<20,8>::Add(this->m_digests + 5,(double)param_1,1.0);
+  DLogTDigest<20,8>::Add(this->m_digests + 5,(double)value,1.0);
   return;
 }
 
@@ -256,14 +256,14 @@ void __thiscall ClNetperfTelemetry::TrackPing(ClNetperfTelemetry *this,int param
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall ClNetperfTelemetry::TrackSnapshot(ClNetperfTelemetry *this,int param_1,bool param_2)
+void __thiscall ClNetperfTelemetry::TrackSnapshot(ClNetperfTelemetry *this,int size,bool valid)
 
 {
   bool bVar1;
   
   bVar1 = IsEnabled(this);
   if (bVar1) {
-    this->m_snapshotsInvalid = this->m_snapshotsInvalid + (param_2 ^ 1);
+    this->m_snapshotsInvalid = this->m_snapshotsInvalid + (valid ^ 1);
   }
   return;
 }
@@ -276,15 +276,15 @@ void __thiscall ClNetperfTelemetry::TrackSnapshot(ClNetperfTelemetry *this,int p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall ClNetperfTelemetry::Dlog(ClNetperfTelemetry *this,DLogContext *param_1)
+bool __thiscall ClNetperfTelemetry::Dlog(ClNetperfTelemetry *this,DLogContext *context)
 
 {
   ClConnectionMP *pCVar1;
   bool bVar2;
   bool bVar3;
+  uint valueCount;
   uint uVar4;
-  uint uVar5;
-  char **ppcVar6;
+  char **ppcVar5;
   undefined1 auStackY_498 [32];
   uchar local_448 [1024];
   ulonglong local_48;
@@ -293,34 +293,35 @@ bool __thiscall ClNetperfTelemetry::Dlog(ClNetperfTelemetry *this,DLogContext *p
   bVar2 = IsEnabled(this);
   bVar3 = false;
   if (bVar2) {
-    bVar3 = DLog_UInt32(param_1,"snapshots_invalid",this->m_snapshotsInvalid);
-    if ((bVar3) && (bVar3 = DLog_UInt32(param_1,"usercmds_invalid",this->m_usercmdsInvalid), bVar3))
+    bVar3 = DLog_UInt32(context,"snapshots_invalid",this->m_snapshotsInvalid);
+    if ((bVar3) && (bVar3 = DLog_UInt32(context,"usercmds_invalid",this->m_usercmdsInvalid), bVar3))
     {
       bVar3 = true;
     }
     else {
       bVar3 = false;
     }
-    uVar5 = 0;
-    ppcVar6 = s_statNames;
+    uVar4 = 0;
+    ppcVar5 = s_statNames;
     do {
-      DLogTDigest<20,8>::ProcessBufferedCentroids(this->m_digests + (int)uVar5);
-      uVar4 = DLogTDigest<20,8>::SerializeToProtobuf(this->m_digests + (int)uVar5,local_448,0x400);
-      if (0x400 < uVar4) {
+      DLogTDigest<20,8>::ProcessBufferedCentroids(this->m_digests + (int)uVar4);
+      valueCount = DLogTDigest<20,8>::SerializeToProtobuf
+                             (this->m_digests + (int)uVar4,local_448,0x400);
+      if (0x400 < valueCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_netperf_telemetry.cpp"
                            ,0x97,ASSERT_TYPE_ASSERT,"( digestSize ) <= ( sizeof( digestBuffer ) )",
                            "%s <= %s\n\t%i, %i");
       }
-      if ((bVar3) && (bVar3 = DLog_UInt8Array(param_1,*ppcVar6,local_448,uVar4), bVar3)) {
+      if ((bVar3) && (bVar3 = DLog_UInt8Array(context,*ppcVar5,local_448,valueCount), bVar3)) {
         bVar3 = true;
       }
       else {
         bVar3 = false;
       }
-      uVar5 = uVar5 + 1;
-      ppcVar6 = ppcVar6 + 1;
-    } while (uVar5 < 6);
+      uVar4 = uVar4 + 1;
+      ppcVar5 = ppcVar5 + 1;
+    } while (uVar4 < 6);
     pCVar1 = this->m_conn;
     bVar2 = BG_GameInterface_GameModeIsMP(ClConnection::ms_activeConnectionType);
     if (!bVar2) {
@@ -331,7 +332,7 @@ bool __thiscall ClNetperfTelemetry::Dlog(ClNetperfTelemetry *this,DLogContext *p
     }
     if ((bVar3) &&
        (bVar3 = NetchanTelemetry::Dlog
-                          (&(pCVar1->m_connectionData).netchan.clientTelemetry,param_1,"chan"),
+                          (&(pCVar1->m_connectionData).netchan.clientTelemetry,context,"chan"),
        bVar3)) {
       bVar3 = true;
     }
@@ -382,7 +383,7 @@ void __thiscall DLogTDigest<20,8>::Reset(DLogTDigest<20,8> *this)
 
 // 1404439A0  Add  (dlog/dlog_tdigest.h:179)
 
-void __thiscall DLogTDigest<20,8>::Add(DLogTDigest<20,8> *this,double param_1,double param_2)
+void __thiscall DLogTDigest<20,8>::Add(DLogTDigest<20,8> *this,double value,double weight)
 
 {
   undefined1 auVar1 [16];
@@ -394,7 +395,7 @@ void __thiscall DLogTDigest<20,8>::Add(DLogTDigest<20,8> *this,double param_1,do
   undefined1 auVar6 [64];
   
   auVar6._8_56_ = in_register_00001248;
-  auVar6._0_8_ = param_1;
+  auVar6._0_8_ = value;
   uVar2 = this->m_unprocessedCentroidBufferIndex;
   auVar3 = auVar6._0_16_;
   auVar6 = ZEXT1664(auVar3);
@@ -418,9 +419,9 @@ void __thiscall DLogTDigest<20,8>::Add(DLogTDigest<20,8> *this,double param_1,do
   auVar1 = vblendvpd_avx(auVar5,auVar3,auVar1);
   this->m_max = auVar1._0_8_;
   this->m_unprocessedCentroidBuffer[(int)uVar2].m_mean = auVar3._0_8_;
-  this->m_unprocessedCentroidBuffer[(int)uVar2].m_weight = param_2;
+  this->m_unprocessedCentroidBuffer[(int)uVar2].m_weight = weight;
   this->m_unprocessedCentroidBufferIndex = this->m_unprocessedCentroidBufferIndex + 1;
-  this->m_unprocessedWeightTotal = param_2 + this->m_unprocessedWeightTotal;
+  this->m_unprocessedWeightTotal = weight + this->m_unprocessedWeightTotal;
   return;
 }
 
@@ -557,7 +558,7 @@ void __thiscall DLogTDigest<20,8>::ProcessBufferedCentroids(DLogTDigest<20,8> *t
 // 140444750  SerializeToProtobuf  (dlog/dlog_tdigest.h:397)
 
 int __thiscall
-DLogTDigest<20,8>::SerializeToProtobuf(DLogTDigest<20,8> *this,uchar *param_1,ulong64 param_2)
+DLogTDigest<20,8>::SerializeToProtobuf(DLogTDigest<20,8> *this,uchar *outBuffer,ulong64 bufferSize)
 
 {
   bool bVar1;
@@ -570,11 +571,11 @@ DLogTDigest<20,8>::SerializeToProtobuf(DLogTDigest<20,8> *this,uchar *param_1,ul
   undefined1 auVar8 [16];
   ProtobufSerializer local_138;
   
-  DLog_Assert(0xbd < param_2,"GetSerializedByteSize() <= bufferSize",
+  DLog_Assert(0xbd < bufferSize,"GetSerializedByteSize() <= bufferSize",
               "c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_tdigest.h",
               "DLogTDigest<20,8>::SerializeToProtobuf",0x18e);
   ProcessBufferedCentroids(this);
-  ProtobufSerializer::ProtobufSerializer(&local_138,param_1,param_2);
+  ProtobufSerializer::ProtobufSerializer(&local_138,outBuffer,bufferSize);
   bVar1 = ProtobufSerializer::UInt64(&local_138,1,1);
   if ((((bVar1) && (bVar1 = ProtobufSerializer::Float64(&local_138,2,this->m_min), bVar1)) &&
       (bVar1 = ProtobufSerializer::Float64(&local_138,3,this->m_max), bVar1)) &&
@@ -637,11 +638,11 @@ LAB_1404448bc:
 
 _Trivially_copyable_ptr_iterator_tag __cdecl
 std::_Ptr_copy_cat<DLogTDigestCentroid,DLogTDigestCentroid>
-          (DLogTDigestCentroid **param_1,DLogTDigestCentroid **param_2)
+          (DLogTDigestCentroid **__formal,DLogTDigestCentroid **__formal_2)
 
 {
-  *(undefined1 *)param_1 = 0;
-  return SUB81(param_1,0);
+  *(undefined1 *)__formal = 0;
+  return SUB81(__formal,0);
 }
 
 
@@ -649,11 +650,11 @@ std::_Ptr_copy_cat<DLogTDigestCentroid,DLogTDigestCentroid>
 
 _Trivially_copyable_ptr_iterator_tag __cdecl
 std::_Ptr_move_cat<DLogTDigestCentroid,DLogTDigestCentroid>
-          (DLogTDigestCentroid **param_1,DLogTDigestCentroid **param_2)
+          (DLogTDigestCentroid **__formal,DLogTDigestCentroid **__formal_2)
 
 {
-  *(undefined1 *)param_1 = 0;
-  return SUB81(param_1,0);
+  *(undefined1 *)__formal = 0;
+  return SUB81(__formal,0);
 }
 
 
@@ -661,8 +662,8 @@ std::_Ptr_move_cat<DLogTDigestCentroid,DLogTDigestCentroid>
 
 void __cdecl
 std::_Pop_heap_hole_by_index<DLogTDigestCentroid_*,DLogTDigestCentroid,std::less<void>_>
-          (DLogTDigestCentroid *param_1,long64 param_2,long64 param_3,DLogTDigestCentroid *param_4,
-          less<void> param_5)
+          (DLogTDigestCentroid *_First,long64 _Hole,long64 _Bottom,DLogTDigestCentroid *_Val,
+          less<void> _Pred)
 
 {
   double dVar1;
@@ -670,33 +671,33 @@ std::_Pop_heap_hole_by_index<DLogTDigestCentroid_*,DLogTDigestCentroid,std::less
   longlong lVar3;
   longlong lVar4;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar4) {
     lVar3 = lVar2 * 2 + 1;
-    if (param_1[lVar2 * 2 + 1].m_mean <= param_1[lVar2 * 2 + 2].m_mean) {
+    if (_First[lVar2 * 2 + 1].m_mean <= _First[lVar2 * 2 + 2].m_mean) {
       lVar3 = lVar2 * 2 + 2;
     }
-    dVar1 = param_1[lVar3].m_weight;
-    param_1[lVar2].m_mean = param_1[lVar3].m_mean;
-    param_1[lVar2].m_weight = dVar1;
+    dVar1 = _First[lVar3].m_weight;
+    _First[lVar2].m_mean = _First[lVar3].m_mean;
+    _First[lVar2].m_weight = dVar1;
     lVar2 = lVar3;
   }
-  if ((lVar2 == lVar4) && ((param_3 & 1U) == 0)) {
-    dVar1 = param_1[param_3 + -1].m_weight;
-    param_1[lVar2].m_mean = param_1[param_3 + -1].m_mean;
-    param_1[lVar2].m_weight = dVar1;
-    lVar2 = param_3 + -1;
+  if ((lVar2 == lVar4) && ((_Bottom & 1U) == 0)) {
+    dVar1 = _First[_Bottom + -1].m_weight;
+    _First[lVar2].m_mean = _First[_Bottom + -1].m_mean;
+    _First[lVar2].m_weight = dVar1;
+    lVar2 = _Bottom + -1;
   }
-  while ((param_2 < lVar2 && (lVar4 = lVar2 + -1 >> 1, param_1[lVar4].m_mean < param_4->m_mean))) {
-    dVar1 = param_1[lVar4].m_weight;
-    param_1[lVar2].m_mean = param_1[lVar4].m_mean;
-    param_1[lVar2].m_weight = dVar1;
+  while ((_Hole < lVar2 && (lVar4 = lVar2 + -1 >> 1, _First[lVar4].m_mean < _Val->m_mean))) {
+    dVar1 = _First[lVar4].m_weight;
+    _First[lVar2].m_mean = _First[lVar4].m_mean;
+    _First[lVar2].m_weight = dVar1;
     lVar2 = lVar4;
   }
-  dVar1 = param_4->m_weight;
-  param_1[lVar2].m_mean = param_4->m_mean;
-  param_1[lVar2].m_weight = dVar1;
+  dVar1 = _Val->m_weight;
+  _First[lVar2].m_mean = _Val->m_mean;
+  _First[lVar2].m_weight = dVar1;
   return;
 }
 
@@ -705,8 +706,8 @@ std::_Pop_heap_hole_by_index<DLogTDigestCentroid_*,DLogTDigestCentroid,std::less
 
 void __cdecl
 std::_Guess_median_unchecked<DLogTDigestCentroid_*,std::less<void>_>
-          (DLogTDigestCentroid *param_1,DLogTDigestCentroid *param_2,DLogTDigestCentroid *param_3,
-          less<void> param_4)
+          (DLogTDigestCentroid *_First,DLogTDigestCentroid *_Mid,DLogTDigestCentroid *_Last,
+          less<void> _Pred)
 
 {
   double dVar1;
@@ -725,105 +726,105 @@ std::_Guess_median_unchecked<DLogTDigestCentroid_*,std::less<void>_>
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   
-  lVar4 = (longlong)param_3 - (longlong)param_1 >> 4;
+  lVar4 = (longlong)_Last - (longlong)_First >> 4;
   if (lVar4 < 0x29) {
-    dVar7 = param_2->m_mean;
-    if (dVar7 < param_1->m_mean) {
-      dVar7 = param_1->m_weight;
-      dVar1 = param_2->m_mean;
-      dVar3 = param_2->m_weight;
-      param_2->m_mean = param_1->m_mean;
-      param_2->m_weight = dVar7;
-      param_1->m_mean = dVar1;
-      param_1->m_weight = dVar3;
-      dVar7 = param_2->m_mean;
+    dVar7 = _Mid->m_mean;
+    if (dVar7 < _First->m_mean) {
+      dVar7 = _First->m_weight;
+      dVar1 = _Mid->m_mean;
+      dVar3 = _Mid->m_weight;
+      _Mid->m_mean = _First->m_mean;
+      _Mid->m_weight = dVar7;
+      _First->m_mean = dVar1;
+      _First->m_weight = dVar3;
+      dVar7 = _Mid->m_mean;
     }
-    if (param_3->m_mean < dVar7) {
-      dVar7 = param_2->m_weight;
-      dVar1 = param_3->m_mean;
-      dVar3 = param_3->m_weight;
-      param_3->m_mean = param_2->m_mean;
-      param_3->m_weight = dVar7;
-      param_2->m_mean = dVar1;
-      param_2->m_weight = dVar3;
-      if (param_2->m_mean < param_1->m_mean) {
-        dVar7 = param_1->m_weight;
-        param_2->m_mean = param_1->m_mean;
-        param_2->m_weight = dVar7;
-        param_1->m_mean = dVar1;
-        param_1->m_weight = dVar3;
+    if (_Last->m_mean < dVar7) {
+      dVar7 = _Mid->m_weight;
+      dVar1 = _Last->m_mean;
+      dVar3 = _Last->m_weight;
+      _Last->m_mean = _Mid->m_mean;
+      _Last->m_weight = dVar7;
+      _Mid->m_mean = dVar1;
+      _Mid->m_weight = dVar3;
+      if (_Mid->m_mean < _First->m_mean) {
+        dVar7 = _First->m_weight;
+        _Mid->m_mean = _First->m_mean;
+        _Mid->m_weight = dVar7;
+        _First->m_mean = dVar1;
+        _First->m_weight = dVar3;
       }
     }
   }
   else {
     lVar4 = lVar4 + 1 >> 3;
-    dVar7 = param_1[lVar4].m_mean;
+    dVar7 = _First[lVar4].m_mean;
     auVar10._8_8_ = 0;
     auVar10._0_8_ = dVar7;
-    if (dVar7 < param_1->m_mean) {
+    if (dVar7 < _First->m_mean) {
       auVar8._8_8_ = 0;
-      auVar8._0_8_ = param_1[lVar4].m_weight;
-      dVar7 = param_1->m_weight;
+      auVar8._0_8_ = _First[lVar4].m_weight;
+      dVar7 = _First->m_weight;
       DVar2 = (DLogTDigestCentroid)vunpcklpd_avx(auVar10,auVar8);
-      param_1[lVar4].m_mean = param_1->m_mean;
-      param_1[lVar4].m_weight = dVar7;
-      *param_1 = DVar2;
-      dVar7 = param_1[lVar4].m_mean;
+      _First[lVar4].m_mean = _First->m_mean;
+      _First[lVar4].m_weight = dVar7;
+      *_First = DVar2;
+      dVar7 = _First[lVar4].m_mean;
     }
-    dVar1 = param_1[lVar4 * 2].m_mean;
+    dVar1 = _First[lVar4 * 2].m_mean;
     auVar9._8_8_ = 0;
     auVar9._0_8_ = dVar1;
     if (dVar1 < dVar7) {
-      dVar3 = param_1[lVar4].m_weight;
-      dVar7 = param_1[lVar4 * 2].m_weight;
+      dVar3 = _First[lVar4].m_weight;
+      dVar7 = _First[lVar4 * 2].m_weight;
       auVar11._8_8_ = 0;
       auVar11._0_8_ = dVar7;
-      param_1[lVar4 * 2].m_mean = param_1[lVar4].m_mean;
-      param_1[lVar4 * 2].m_weight = dVar3;
-      param_1[lVar4].m_mean = dVar1;
-      param_1[lVar4].m_weight = dVar7;
-      if (dVar1 < param_1->m_mean) {
-        dVar7 = param_1->m_weight;
+      _First[lVar4 * 2].m_mean = _First[lVar4].m_mean;
+      _First[lVar4 * 2].m_weight = dVar3;
+      _First[lVar4].m_mean = dVar1;
+      _First[lVar4].m_weight = dVar7;
+      if (dVar1 < _First->m_mean) {
+        dVar7 = _First->m_weight;
         DVar2 = (DLogTDigestCentroid)vunpcklpd_avx(auVar9,auVar11);
-        param_1[lVar4].m_mean = param_1->m_mean;
-        param_1[lVar4].m_weight = dVar7;
-        *param_1 = DVar2;
+        _First[lVar4].m_mean = _First->m_mean;
+        _First[lVar4].m_weight = dVar7;
+        *_First = DVar2;
       }
     }
-    dVar7 = param_2->m_mean;
-    pDVar5 = param_2 + -lVar4;
+    dVar7 = _Mid->m_mean;
+    pDVar5 = _Mid + -lVar4;
     if (dVar7 < pDVar5->m_mean) {
       dVar7 = pDVar5->m_weight;
-      DVar2 = *param_2;
-      param_2->m_mean = pDVar5->m_mean;
-      param_2->m_weight = dVar7;
+      DVar2 = *_Mid;
+      _Mid->m_mean = pDVar5->m_mean;
+      _Mid->m_weight = dVar7;
       pDVar5->m_mean = DVar2.m_mean;
       dVar7 = (double)vmovhpd_avx((undefined1  [16])DVar2);
       pDVar5->m_weight = dVar7;
-      dVar7 = param_2->m_mean;
+      dVar7 = _Mid->m_mean;
     }
-    dVar1 = param_2[lVar4].m_mean;
+    dVar1 = _Mid[lVar4].m_mean;
     auVar12._8_8_ = 0;
     auVar12._0_8_ = dVar1;
     if (dVar1 < dVar7) {
-      dVar7 = param_2[lVar4].m_weight;
+      dVar7 = _Mid[lVar4].m_weight;
       auVar14._8_8_ = 0;
       auVar14._0_8_ = dVar7;
-      dVar3 = param_2->m_weight;
-      param_2[lVar4].m_mean = param_2->m_mean;
-      param_2[lVar4].m_weight = dVar3;
+      dVar3 = _Mid->m_weight;
+      _Mid[lVar4].m_mean = _Mid->m_mean;
+      _Mid[lVar4].m_weight = dVar3;
       DVar2 = (DLogTDigestCentroid)vunpcklpd_avx(auVar12,auVar14);
-      *param_2 = DVar2;
-      if (param_2->m_mean < pDVar5->m_mean) {
+      *_Mid = DVar2;
+      if (_Mid->m_mean < pDVar5->m_mean) {
         dVar3 = pDVar5->m_weight;
-        param_2->m_mean = pDVar5->m_mean;
-        param_2->m_weight = dVar3;
+        _Mid->m_mean = pDVar5->m_mean;
+        _Mid->m_weight = dVar3;
         pDVar5->m_mean = dVar1;
         pDVar5->m_weight = dVar7;
       }
     }
-    pDVar5 = param_3 + -lVar4;
-    pDVar6 = param_3 + lVar4 * -2;
+    pDVar5 = _Last + -lVar4;
+    pDVar6 = _Last + lVar4 * -2;
     dVar7 = pDVar5->m_mean;
     if (dVar7 < pDVar6->m_mean) {
       dVar3 = pDVar6->m_weight;
@@ -834,11 +835,11 @@ std::_Guess_median_unchecked<DLogTDigestCentroid_*,std::less<void>_>
       pDVar6->m_weight = dVar1;
       dVar7 = pDVar5->m_mean;
     }
-    if (param_3->m_mean < dVar7) {
-      DVar2 = *param_3;
+    if (_Last->m_mean < dVar7) {
+      DVar2 = *_Last;
       dVar7 = pDVar5->m_weight;
-      param_3->m_mean = pDVar5->m_mean;
-      param_3->m_weight = dVar7;
+      _Last->m_mean = pDVar5->m_mean;
+      _Last->m_weight = dVar7;
       auVar10 = vunpckhpd_avx((undefined1  [16])DVar2,(undefined1  [16])DVar2);
       pDVar5->m_weight = auVar10._0_8_;
       dVar7 = DVar2.m_mean;
@@ -851,16 +852,16 @@ std::_Guess_median_unchecked<DLogTDigestCentroid_*,std::less<void>_>
         pDVar6->m_weight = auVar10._0_8_;
       }
     }
-    dVar7 = param_2->m_mean;
-    if (dVar7 < param_1[lVar4].m_mean) {
-      dVar7 = param_1[lVar4].m_weight;
-      DVar2 = *param_2;
-      param_2->m_mean = param_1[lVar4].m_mean;
-      param_2->m_weight = dVar7;
-      param_1[lVar4].m_mean = DVar2.m_mean;
+    dVar7 = _Mid->m_mean;
+    if (dVar7 < _First[lVar4].m_mean) {
+      dVar7 = _First[lVar4].m_weight;
+      DVar2 = *_Mid;
+      _Mid->m_mean = _First[lVar4].m_mean;
+      _Mid->m_weight = dVar7;
+      _First[lVar4].m_mean = DVar2.m_mean;
       dVar7 = (double)vmovhpd_avx((undefined1  [16])DVar2);
-      param_1[lVar4].m_weight = dVar7;
-      dVar7 = param_2->m_mean;
+      _First[lVar4].m_weight = dVar7;
+      dVar7 = _Mid->m_mean;
     }
     dVar1 = pDVar5->m_mean;
     auVar13._8_8_ = 0;
@@ -869,17 +870,17 @@ std::_Guess_median_unchecked<DLogTDigestCentroid_*,std::less<void>_>
       dVar7 = pDVar5->m_weight;
       auVar15._8_8_ = 0;
       auVar15._0_8_ = dVar7;
-      dVar3 = param_2->m_weight;
-      pDVar5->m_mean = param_2->m_mean;
+      dVar3 = _Mid->m_weight;
+      pDVar5->m_mean = _Mid->m_mean;
       pDVar5->m_weight = dVar3;
       DVar2 = (DLogTDigestCentroid)vunpcklpd_avx(auVar13,auVar15);
-      *param_2 = DVar2;
-      if (param_2->m_mean < param_1[lVar4].m_mean) {
-        dVar3 = param_1[lVar4].m_weight;
-        param_2->m_mean = param_1[lVar4].m_mean;
-        param_2->m_weight = dVar3;
-        param_1[lVar4].m_mean = dVar1;
-        param_1[lVar4].m_weight = dVar7;
+      *_Mid = DVar2;
+      if (_Mid->m_mean < _First[lVar4].m_mean) {
+        dVar3 = _First[lVar4].m_weight;
+        _Mid->m_mean = _First[lVar4].m_mean;
+        _Mid->m_weight = dVar3;
+        _First[lVar4].m_mean = dVar1;
+        _First[lVar4].m_weight = dVar7;
         return;
       }
     }
@@ -902,98 +903,98 @@ std::_Partition_by_median_guess_unchecked<DLogTDigestCentroid_*,std::less<void>_
   DLogTDigestCentroid *pDVar4;
   DLogTDigestCentroid *pDVar5;
   DLogTDigestCentroid *pDVar6;
+  DLogTDigestCentroid *_Mid;
   DLogTDigestCentroid *pDVar7;
   DLogTDigestCentroid *pDVar8;
   DLogTDigestCentroid *pDVar9;
-  DLogTDigestCentroid *pDVar10;
   
-  pDVar7 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
-  _Guess_median_unchecked<DLogTDigestCentroid_*,std::less<void>_>
-            (param_1,pDVar7,param_2 + -1,param_3);
-  pDVar4 = pDVar7 + 1;
-  for (; param_1 < pDVar7; pDVar7 = pDVar7 + -1) {
-    if ((pDVar7[-1].m_mean < pDVar7->m_mean) || (pDVar7->m_mean < pDVar7[-1].m_mean)) break;
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
+  _Guess_median_unchecked<DLogTDigestCentroid_*,std::less<void>_>(param_1,_Mid,param_2 + -1,param_3)
+  ;
+  pDVar4 = _Mid + 1;
+  for (; param_1 < _Mid; _Mid = _Mid + -1) {
+    if ((_Mid[-1].m_mean < _Mid->m_mean) || (_Mid->m_mean < _Mid[-1].m_mean)) break;
   }
   pDVar5 = pDVar4;
-  pDVar9 = pDVar7;
+  pDVar8 = _Mid;
   if (pDVar4 < param_2) {
     do {
       pDVar5 = pDVar4;
-      if ((pDVar4->m_mean < pDVar7->m_mean) || (pDVar7->m_mean < pDVar4->m_mean)) break;
+      if ((pDVar4->m_mean < _Mid->m_mean) || (_Mid->m_mean < pDVar4->m_mean)) break;
       pDVar4 = pDVar4 + 1;
       pDVar5 = pDVar4;
     } while (pDVar4 < param_2);
   }
 LAB_14044315f:
-  pDVar10 = pDVar9;
+  pDVar9 = pDVar8;
   pDVar6 = pDVar5;
   if (pDVar5 < param_2) {
     if (0x3f < ((longlong)param_2 + (0xf - (longlong)pDVar5) & 0xfffffffffffffff0U)) {
-      pDVar8 = pDVar5 + 1;
+      pDVar7 = pDVar5 + 1;
       do {
-        if (pDVar5->m_mean <= pDVar7->m_mean) {
+        if (pDVar5->m_mean <= _Mid->m_mean) {
           pDVar6 = pDVar5;
-          if (pDVar5->m_mean < pDVar7->m_mean) goto joined_r0x0001404432be;
+          if (pDVar5->m_mean < _Mid->m_mean) goto joined_r0x0001404432be;
           if (pDVar4 != pDVar5) {
             dVar1 = pDVar5->m_weight;
             dVar2 = pDVar4->m_mean;
             dVar3 = pDVar4->m_weight;
             pDVar4->m_mean = pDVar5->m_mean;
             pDVar4->m_weight = dVar1;
-            pDVar8[-1].m_mean = dVar2;
-            pDVar8[-1].m_weight = dVar3;
+            pDVar7[-1].m_mean = dVar2;
+            pDVar7[-1].m_weight = dVar3;
           }
           pDVar4 = pDVar4 + 1;
         }
-        if (pDVar8->m_mean <= pDVar7->m_mean) {
-          pDVar6 = pDVar8;
-          if (pDVar8->m_mean < pDVar7->m_mean) goto joined_r0x0001404432be;
-          if (pDVar4 != pDVar8) {
-            dVar1 = pDVar8->m_weight;
+        if (pDVar7->m_mean <= _Mid->m_mean) {
+          pDVar6 = pDVar7;
+          if (pDVar7->m_mean < _Mid->m_mean) goto joined_r0x0001404432be;
+          if (pDVar4 != pDVar7) {
+            dVar1 = pDVar7->m_weight;
             dVar2 = pDVar4->m_mean;
             dVar3 = pDVar4->m_weight;
-            pDVar4->m_mean = pDVar8->m_mean;
+            pDVar4->m_mean = pDVar7->m_mean;
             pDVar4->m_weight = dVar1;
-            pDVar8->m_mean = dVar2;
-            pDVar8->m_weight = dVar3;
+            pDVar7->m_mean = dVar2;
+            pDVar7->m_weight = dVar3;
           }
           pDVar4 = pDVar4 + 1;
         }
-        pDVar6 = pDVar8 + 1;
-        if (pDVar6->m_mean <= pDVar7->m_mean) {
-          if (pDVar6->m_mean < pDVar7->m_mean) goto joined_r0x0001404432be;
+        pDVar6 = pDVar7 + 1;
+        if (pDVar6->m_mean <= _Mid->m_mean) {
+          if (pDVar6->m_mean < _Mid->m_mean) goto joined_r0x0001404432be;
           if (pDVar4 != pDVar6) {
-            dVar3 = pDVar8[1].m_weight;
+            dVar3 = pDVar7[1].m_weight;
             dVar1 = pDVar4->m_mean;
             dVar2 = pDVar4->m_weight;
             pDVar4->m_mean = pDVar6->m_mean;
             pDVar4->m_weight = dVar3;
             pDVar6->m_mean = dVar1;
-            pDVar8[1].m_weight = dVar2;
+            pDVar7[1].m_weight = dVar2;
           }
           pDVar4 = pDVar4 + 1;
         }
-        pDVar6 = pDVar8 + 2;
-        if (pDVar6->m_mean <= pDVar7->m_mean) {
-          if (pDVar6->m_mean < pDVar7->m_mean) goto joined_r0x0001404432be;
+        pDVar6 = pDVar7 + 2;
+        if (pDVar6->m_mean <= _Mid->m_mean) {
+          if (pDVar6->m_mean < _Mid->m_mean) goto joined_r0x0001404432be;
           if (pDVar4 != pDVar6) {
-            dVar3 = pDVar8[2].m_weight;
+            dVar3 = pDVar7[2].m_weight;
             dVar1 = pDVar4->m_mean;
             dVar2 = pDVar4->m_weight;
             pDVar4->m_mean = pDVar6->m_mean;
             pDVar4->m_weight = dVar3;
             pDVar6->m_mean = dVar1;
-            pDVar8[2].m_weight = dVar2;
+            pDVar7[2].m_weight = dVar2;
           }
           pDVar4 = pDVar4 + 1;
         }
         pDVar5 = pDVar5 + 4;
-        pDVar8 = pDVar8 + 4;
+        pDVar7 = pDVar7 + 4;
       } while (pDVar5 < param_2 + -3);
     }
     for (; pDVar6 = pDVar5, pDVar5 < param_2; pDVar5 = pDVar5 + 1) {
-      if (pDVar5->m_mean <= pDVar7->m_mean) {
-        if (pDVar5->m_mean < pDVar7->m_mean) break;
+      if (pDVar5->m_mean <= _Mid->m_mean) {
+        if (pDVar5->m_mean < _Mid->m_mean) break;
         if (pDVar4 != pDVar5) {
           dVar1 = pDVar5->m_weight;
           dVar2 = pDVar4->m_mean;
@@ -1009,89 +1010,89 @@ LAB_14044315f:
   }
 joined_r0x0001404432be:
   do {
-    if (pDVar9 <= param_1) break;
-    pDVar8 = pDVar10 + -1;
-    pDVar5 = pDVar7;
-    if (pDVar7->m_mean <= pDVar8->m_mean) {
-      if (pDVar7->m_mean < pDVar8->m_mean) break;
-      pDVar5 = pDVar7 + -1;
-      if (pDVar5 != pDVar8) {
-        dVar1 = pDVar10[-1].m_weight;
+    if (pDVar8 <= param_1) break;
+    pDVar7 = pDVar9 + -1;
+    pDVar5 = _Mid;
+    if (_Mid->m_mean <= pDVar7->m_mean) {
+      if (_Mid->m_mean < pDVar7->m_mean) break;
+      pDVar5 = _Mid + -1;
+      if (pDVar5 != pDVar7) {
+        dVar1 = pDVar9[-1].m_weight;
         dVar2 = pDVar5->m_mean;
-        dVar3 = pDVar7[-1].m_weight;
-        pDVar5->m_mean = pDVar8->m_mean;
-        pDVar7[-1].m_weight = dVar1;
-        pDVar8->m_mean = dVar2;
-        pDVar10[-1].m_weight = dVar3;
+        dVar3 = _Mid[-1].m_weight;
+        pDVar5->m_mean = pDVar7->m_mean;
+        _Mid[-1].m_weight = dVar1;
+        pDVar7->m_mean = dVar2;
+        pDVar9[-1].m_weight = dVar3;
       }
     }
-    pDVar9 = pDVar9 + -1;
-    pDVar7 = pDVar5;
-    pDVar10 = pDVar8;
+    pDVar8 = pDVar8 + -1;
+    _Mid = pDVar5;
+    pDVar9 = pDVar7;
   } while( true );
-  if (pDVar9 == param_1) {
+  if (pDVar8 == param_1) {
     if (pDVar6 == param_2) {
-      __return_storage_ptr__->first = pDVar7;
+      __return_storage_ptr__->first = _Mid;
       __return_storage_ptr__->second = pDVar4;
       return __return_storage_ptr__;
     }
     if (pDVar4 != pDVar6) {
       dVar1 = pDVar4->m_weight;
-      dVar2 = pDVar7->m_mean;
-      dVar3 = pDVar7->m_weight;
-      pDVar7->m_mean = pDVar4->m_mean;
-      pDVar7->m_weight = dVar1;
+      dVar2 = _Mid->m_mean;
+      dVar3 = _Mid->m_weight;
+      _Mid->m_mean = pDVar4->m_mean;
+      _Mid->m_weight = dVar1;
       pDVar4->m_mean = dVar2;
       pDVar4->m_weight = dVar3;
     }
     dVar1 = pDVar6->m_weight;
-    dVar2 = pDVar7->m_mean;
-    dVar3 = pDVar7->m_weight;
-    pDVar7->m_mean = pDVar6->m_mean;
-    pDVar7->m_weight = dVar1;
+    dVar2 = _Mid->m_mean;
+    dVar3 = _Mid->m_weight;
+    _Mid->m_mean = pDVar6->m_mean;
+    _Mid->m_weight = dVar1;
     pDVar6->m_mean = dVar2;
     pDVar6->m_weight = dVar3;
     pDVar4 = pDVar4 + 1;
     pDVar5 = pDVar6 + 1;
-    pDVar7 = pDVar7 + 1;
+    _Mid = _Mid + 1;
   }
   else {
-    pDVar10 = pDVar9 + -1;
+    pDVar9 = pDVar8 + -1;
     if (pDVar6 == param_2) {
-      pDVar8 = pDVar7 + -1;
-      if (pDVar10 == pDVar8) {
-        dVar1 = pDVar8->m_mean;
+      pDVar7 = _Mid + -1;
+      if (pDVar9 == pDVar7) {
+        dVar1 = pDVar7->m_mean;
       }
       else {
-        dVar3 = pDVar7[-1].m_weight;
-        dVar1 = pDVar10->m_mean;
-        dVar2 = pDVar9[-1].m_weight;
-        pDVar10->m_mean = pDVar8->m_mean;
-        pDVar9[-1].m_weight = dVar3;
-        pDVar8->m_mean = dVar1;
-        pDVar7[-1].m_weight = dVar2;
+        dVar3 = _Mid[-1].m_weight;
+        dVar1 = pDVar9->m_mean;
+        dVar2 = pDVar8[-1].m_weight;
+        pDVar9->m_mean = pDVar7->m_mean;
+        pDVar8[-1].m_weight = dVar3;
+        pDVar7->m_mean = dVar1;
+        _Mid[-1].m_weight = dVar2;
       }
       dVar3 = pDVar4[-1].m_weight;
-      dVar2 = pDVar7[-1].m_weight;
-      pDVar8->m_mean = pDVar4[-1].m_mean;
-      pDVar7[-1].m_weight = dVar3;
+      dVar2 = _Mid[-1].m_weight;
+      pDVar7->m_mean = pDVar4[-1].m_mean;
+      _Mid[-1].m_weight = dVar3;
       pDVar4[-1].m_mean = dVar1;
       pDVar4[-1].m_weight = dVar2;
       pDVar4 = pDVar4 + -1;
       pDVar5 = pDVar6;
-      pDVar7 = pDVar8;
-      pDVar9 = pDVar10;
+      _Mid = pDVar7;
+      pDVar8 = pDVar9;
     }
     else {
       dVar1 = pDVar6->m_mean;
       dVar2 = pDVar6->m_weight;
-      dVar3 = pDVar9[-1].m_weight;
-      pDVar6->m_mean = pDVar10->m_mean;
+      dVar3 = pDVar8[-1].m_weight;
+      pDVar6->m_mean = pDVar9->m_mean;
       pDVar6->m_weight = dVar3;
-      pDVar10->m_mean = dVar1;
-      pDVar9[-1].m_weight = dVar2;
+      pDVar9->m_mean = dVar1;
+      pDVar8[-1].m_weight = dVar2;
       pDVar5 = pDVar6 + 1;
-      pDVar9 = pDVar10;
+      pDVar8 = pDVar9;
     }
   }
   goto LAB_14044315f;
@@ -1102,8 +1103,7 @@ joined_r0x0001404432be:
 
 void __cdecl
 std::_Sort_unchecked<DLogTDigestCentroid_*,std::less<void>_>
-          (DLogTDigestCentroid *param_1,DLogTDigestCentroid *param_2,long64 param_3,
-          less<void> param_4)
+          (DLogTDigestCentroid *_First,DLogTDigestCentroid *_Last,long64 _Ideal,less<void> _Pred)
 
 {
   longlong lVar1;
@@ -1121,16 +1121,16 @@ std::_Sort_unchecked<DLogTDigestCentroid_*,std::less<void>_>
   DLogTDigestCentroid *local_res10;
   pair<DLogTDigestCentroid_*,DLogTDigestCentroid_*> local_38;
   
-  lVar7 = (longlong)param_2 - (longlong)param_1;
+  lVar7 = (longlong)_Last - (longlong)_First;
   do {
     lVar7 = lVar7 >> 4;
     if (lVar7 < 0x21) {
 LAB_1404436b7:
-      if ((1 < lVar7) && (pDVar9 = param_1, param_1 != param_2)) {
-        while (pDVar5 = pDVar9 + 1, pDVar5 != param_2) {
+      if ((1 < lVar7) && (pDVar9 = _First, _First != _Last)) {
+        while (pDVar5 = pDVar9 + 1, pDVar5 != _Last) {
           local_38.first = (DLogTDigestCentroid *)pDVar5->m_mean;
           local_38.second = (DLogTDigestCentroid *)pDVar9[1].m_weight;
-          if (param_1->m_mean <= (double)local_38.first) {
+          if (_First->m_mean <= (double)local_38.first) {
             dVar2 = pDVar9->m_mean;
             pDVar6 = pDVar5;
             while ((double)local_38.first < dVar2) {
@@ -1147,23 +1147,23 @@ LAB_1404436b7:
           }
           else {
             _Ptr_move_cat<DLogTDigestCentroid,DLogTDigestCentroid>(&local_res8,&local_res10);
-            memmove((void *)((longlong)pDVar5 + (0x10 - ((longlong)pDVar5 - (longlong)param_1))),
-                    param_1,(longlong)pDVar5 - (longlong)param_1);
-            param_1->m_mean = (double)local_38.first;
-            param_1->m_weight = (double)local_38.second;
+            memmove((void *)((longlong)pDVar5 + (0x10 - ((longlong)pDVar5 - (longlong)_First))),
+                    _First,(longlong)pDVar5 - (longlong)_First);
+            _First->m_mean = (double)local_38.first;
+            _First->m_weight = (double)local_38.second;
             pDVar9 = pDVar5;
           }
         }
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar7) {
-        uVar10 = (longlong)param_2 - (longlong)param_1 >> 4;
-        lVar7 = (longlong)param_2 - (longlong)param_1 >> 5;
+        uVar10 = (longlong)_Last - (longlong)_First >> 4;
+        lVar7 = (longlong)_Last - (longlong)_First >> 5;
         if (0 < lVar7) {
           lVar11 = (longlong)(uVar10 - 1) >> 1;
-          pDVar9 = param_1 + lVar7;
+          pDVar9 = _First + lVar7;
           do {
             lVar7 = lVar7 + -1;
             dVar2 = pDVar9[-1].m_mean;
@@ -1171,71 +1171,69 @@ LAB_1404436b7:
             lVar1 = lVar7;
             while (lVar1 < lVar11) {
               lVar8 = lVar1 * 2 + 1;
-              if (param_1[lVar1 * 2 + 1].m_mean <= param_1[lVar1 * 2 + 2].m_mean) {
+              if (_First[lVar1 * 2 + 1].m_mean <= _First[lVar1 * 2 + 2].m_mean) {
                 lVar8 = lVar1 * 2 + 2;
               }
-              dVar4 = param_1[lVar8].m_weight;
-              param_1[lVar1].m_mean = param_1[lVar8].m_mean;
-              param_1[lVar1].m_weight = dVar4;
+              dVar4 = _First[lVar8].m_weight;
+              _First[lVar1].m_mean = _First[lVar8].m_mean;
+              _First[lVar1].m_weight = dVar4;
               lVar1 = lVar8;
             }
             if ((lVar1 == lVar11) && ((uVar10 & 1) == 0)) {
-              dVar4 = param_1[uVar10 - 1].m_weight;
-              param_1[lVar1].m_mean = param_1[uVar10 - 1].m_mean;
-              param_1[lVar1].m_weight = dVar4;
+              dVar4 = _First[uVar10 - 1].m_weight;
+              _First[lVar1].m_mean = _First[uVar10 - 1].m_mean;
+              _First[lVar1].m_weight = dVar4;
               lVar1 = uVar10 - 1;
             }
-            while ((lVar7 < lVar1 && (lVar8 = lVar1 + -1 >> 1, param_1[lVar8].m_mean < dVar2))) {
-              dVar4 = param_1[lVar8].m_weight;
-              param_1[lVar1].m_mean = param_1[lVar8].m_mean;
-              param_1[lVar1].m_weight = dVar4;
+            while ((lVar7 < lVar1 && (lVar8 = lVar1 + -1 >> 1, _First[lVar8].m_mean < dVar2))) {
+              dVar4 = _First[lVar8].m_weight;
+              _First[lVar1].m_mean = _First[lVar8].m_mean;
+              _First[lVar1].m_weight = dVar4;
               lVar1 = lVar8;
             }
-            param_1[lVar1].m_mean = dVar2;
-            param_1[lVar1].m_weight = dVar3;
+            _First[lVar1].m_mean = dVar2;
+            _First[lVar1].m_weight = dVar3;
             pDVar9 = pDVar9 + -1;
           } while (0 < lVar7);
         }
         if ((longlong)uVar10 < 2) {
           return;
         }
-        pDVar9 = param_2 + -1;
+        pDVar9 = _Last + -1;
         do {
           if (1 < (longlong)uVar10) {
             local_38.first = (DLogTDigestCentroid *)pDVar9->m_mean;
             local_38.second = (DLogTDigestCentroid *)pDVar9->m_weight;
-            dVar2 = param_1->m_weight;
-            pDVar9->m_mean = param_1->m_mean;
+            dVar2 = _First->m_weight;
+            pDVar9->m_mean = _First->m_mean;
             pDVar9->m_weight = dVar2;
             _Pop_heap_hole_by_index<DLogTDigestCentroid_*,DLogTDigestCentroid,std::less<void>_>
-                      (param_1,0,(longlong)pDVar9 - (longlong)param_1 >> 4,
-                       (DLogTDigestCentroid *)&local_38,param_4);
+                      (_First,0,(longlong)pDVar9 - (longlong)_First >> 4,
+                       (DLogTDigestCentroid *)&local_38,_Pred);
           }
           pDVar9 = pDVar9 + -1;
-          uVar10 = (longlong)pDVar9 + (0x10 - (longlong)param_1) >> 4;
+          uVar10 = (longlong)pDVar9 + (0x10 - (longlong)_First) >> 4;
         } while (1 < (longlong)uVar10);
         return;
       }
       goto LAB_1404436b7;
     }
     _Partition_by_median_guess_unchecked<DLogTDigestCentroid_*,std::less<void>_>
-              (&local_38,param_1,param_2,param_4);
+              (&local_38,_First,_Last,_Pred);
     pDVar5 = local_38.second;
     pDVar9 = local_38.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_38.first - (longlong)param_1 & 0xfffffffffffffff0U) <
-        (longlong)((longlong)param_2 - (longlong)local_38.second & 0xfffffffffffffff0U)) {
-      _Sort_unchecked<DLogTDigestCentroid_*,std::less<void>_>
-                (param_1,local_38.first,param_3,param_4);
-      pDVar9 = param_2;
-      param_1 = pDVar5;
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_38.first - (longlong)_First & 0xfffffffffffffff0U) <
+        (longlong)((longlong)_Last - (longlong)local_38.second & 0xfffffffffffffff0U)) {
+      _Sort_unchecked<DLogTDigestCentroid_*,std::less<void>_>(_First,local_38.first,_Ideal,_Pred);
+      pDVar9 = _Last;
+      _First = pDVar5;
     }
     else {
-      _Sort_unchecked<DLogTDigestCentroid_*,std::less<void>_>
-                (local_38.second,param_2,param_3,param_4);
+      _Sort_unchecked<DLogTDigestCentroid_*,std::less<void>_>(local_38.second,_Last,_Ideal,_Pred);
     }
-    lVar7 = (longlong)pDVar9 - (longlong)param_1;
-    param_2 = pDVar9;
+    lVar7 = (longlong)pDVar9 - (longlong)_First;
+    _Last = pDVar9;
   } while( true );
 }
 

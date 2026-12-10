@@ -16,31 +16,31 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14196E970  XAnimCurve_LoadCache_Callback  (xanim/xanim_curve.cpp:68)
 
-void __cdecl XAnimCurve_LoadCache_Callback(uint param_1,char *param_2)
+void __cdecl XAnimCurve_LoadCache_Callback(uint curveAssetIndex,char *curveName)
 
 {
   XAnimCurve *pXVar1;
   
   pXVar1 = (XAnimCurve *)0x0;
-  if (param_2 == (char *)0x0) {
+  if (curveName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"(curveName)","%s");
   }
-  if (0x1f < param_1) {
+  if (0x1f < curveAssetIndex) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441b2758);
   }
-  if (*param_2 != '\0') {
-    pXVar1 = XAnimCurve_Register(param_2);
+  if (*curveName != '\0') {
+    pXVar1 = XAnimCurve_Register(curveName);
   }
-  s_xAnimCurveDefs[param_1] = pXVar1;
+  s_xAnimCurveDefs[curveAssetIndex] = pXVar1;
   return;
 }
 
 
 // 14196EA40  XAnimCurve_Validate_Callback  (xanim/xanim_curve.cpp:88)
 
-void __cdecl XAnimCurve_Validate_Callback(uint param_1,char *param_2)
+void __cdecl XAnimCurve_Validate_Callback(uint curveAssetIndex,char *curveName)
 
 {
   byte bVar1;
@@ -50,36 +50,36 @@ void __cdecl XAnimCurve_Validate_Callback(uint param_1,char *param_2)
   longlong lVar5;
   longlong lVar6;
   
-  if (param_2 == (char *)0x0) {
+  if (curveName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"(curveName)","%s");
   }
-  if (0x1f < param_1) {
+  if (0x1f < curveAssetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( curveAssetIndex ) < (unsigned)( 32 )",
                        "curveAssetIndex doesn\'t index MAX_XANIMCURVE_ASSET_DEFS\n\t%i not in [0, %i)"
                       );
   }
-  if (s_xAnimCurveDefs[param_1] == (XAnimCurve *)0x0) {
+  if (s_xAnimCurveDefs[curveAssetIndex] == (XAnimCurve *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,"(s_xAnimCurveDefs[curveAssetIndex])","%s");
   }
-  if (s_xAnimCurveDefs[param_1]->name != (char *)0x0) {
-    if (param_2 == (char *)0x0) {
+  if (s_xAnimCurveDefs[curveAssetIndex]->name != (char *)0x0) {
+    if (curveName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar5 = (longlong)s_xAnimCurveDefs[param_1]->name - (longlong)param_2;
+    lVar5 = (longlong)s_xAnimCurveDefs[curveAssetIndex]->name - (longlong)curveName;
     lVar6 = 0x7fffffff;
     do {
-      bVar1 = param_2[lVar5];
+      bVar1 = curveName[lVar5];
       uVar4 = (uint)bVar1;
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
+      bVar2 = *curveName;
+      curveName = curveName + 1;
       if (lVar6 == 0) {
         return;
       }
@@ -115,10 +115,10 @@ void __cdecl XAnimCurve_Validate_Callback(uint param_1,char *param_2)
 // 14196E890  XAnimCurve_InitCurves  (xanim/xanim_curve.cpp:99)
 // global s_xAnimCurvesInitialized 15007c710 HighGlobal bool (1)
 
-void __cdecl XAnimCurve_InitCurves(bool param_1)
+void __cdecl XAnimCurve_InitCurves(bool isFullInit)
 
 {
-  if (!param_1) {
+  if (!isFullInit) {
     if (!s_xAnimCurvesInitialized) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x71,
@@ -155,7 +155,7 @@ void __cdecl XAnimCurve_ClearCurves(void)
 
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-XAnimCurveID __cdecl XAnimCurve_GetIDFromAsset(XAnimCurve *param_1)
+XAnimCurveID __cdecl XAnimCurve_GetIDFromAsset(XAnimCurve *curve)
 
 {
   XAnimCurve **ppXVar1;
@@ -166,11 +166,11 @@ XAnimCurveID __cdecl XAnimCurve_GetIDFromAsset(XAnimCurve *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"(s_xAnimCurvesInitialized)","%s");
   }
-  if (param_1 != (XAnimCurve *)0x0) {
+  if (curve != (XAnimCurve *)0x0) {
     iVar2 = 0;
     ppXVar1 = s_xAnimCurveDefs;
     do {
-      if (*ppXVar1 == param_1) {
+      if (*ppXVar1 == curve) {
         if (iVar2 == 0x20) {
           return CURVE_ASSET_END;
         }
@@ -192,7 +192,7 @@ XAnimCurveID __cdecl XAnimCurve_GetIDFromAsset(XAnimCurve *param_1)
 
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-XAnimCurve * __cdecl XAnimCurve_GetAssetFromID(XAnimCurveID param_1)
+XAnimCurve * __cdecl XAnimCurve_GetAssetFromID(XAnimCurveID curveID)
 
 {
   uint uVar1;
@@ -202,12 +202,12 @@ XAnimCurve * __cdecl XAnimCurve_GetAssetFromID(XAnimCurveID param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"(s_xAnimCurvesInitialized)","%s");
   }
-  if (0x29 < param_1) {
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"(curveID < XAnimCurveID::MAX)","%s");
   }
-  uVar1 = param_1 - 10;
+  uVar1 = curveID - 10;
   if (0x1f < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0xa8,
@@ -226,22 +226,22 @@ XAnimCurve * __cdecl XAnimCurve_GetAssetFromID(XAnimCurveID param_1)
 
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-char * __cdecl XAnimCurve_GetNameFromID(XAnimCurveID param_1)
+char * __cdecl XAnimCurve_GetNameFromID(XAnimCurveID curveID)
 
 {
   char *pcVar1;
   XAnimCurve *pXVar2;
   
-  if (0x29 < param_1) {
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,"(curveID < XAnimCurveID::MAX)","%s");
   }
-  if (param_1 < CURVE_ASSET_START) {
-    pcVar1 = SL_ConvertToString(*s_xAnimPrimitiveCurveNames[param_1]);
+  if (curveID < CURVE_ASSET_START) {
+    pcVar1 = SL_ConvertToString(*s_xAnimPrimitiveCurveNames[curveID]);
     return pcVar1;
   }
-  pXVar2 = XAnimCurve_GetAssetFromID(param_1);
+  pXVar2 = XAnimCurve_GetAssetFromID(curveID);
   if (pXVar2 == (XAnimCurve *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0xb9,
@@ -256,19 +256,19 @@ char * __cdecl XAnimCurve_GetNameFromID(XAnimCurveID param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-XAnimCurveID __cdecl XAnimCurve_GetIDFromAssetName(char *param_1)
+XAnimCurveID __cdecl XAnimCurve_GetIDFromAssetName(char *curveAssetName)
 
 {
   bool bVar1;
   char local_res8 [32];
   
-  if (param_1 == (char *)0x0) {
+  if (curveAssetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(curveAssetName)","%s");
   }
-  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_XANIMCURVE,param_1,(uint *)local_res8)
-  ;
+  bVar1 = NetConstStrings_GetIndexFromName
+                    (NETCONSTSTRINGTYPE_XANIMCURVE,curveAssetName,(uint *)local_res8);
   if (bVar1) {
     return local_res8[0] + CURVE_ASSET_START;
   }
@@ -280,13 +280,13 @@ XAnimCurveID __cdecl XAnimCurve_GetIDFromAssetName(char *param_1)
 
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-XAnimCurveID __cdecl XAnimCurve_GetIDFromPrimitiveCurveName(scr_string_t param_1)
+XAnimCurveID __cdecl XAnimCurve_GetIDFromPrimitiveCurveName(scr_string_t primitiveCurve)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_1 == 0) {
+  if (primitiveCurve == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0xd3,
                        ASSERT_TYPE_ASSERT,"(primitiveCurve != ( static_cast< scr_string_t >( 0 ) ))"
@@ -294,7 +294,7 @@ XAnimCurveID __cdecl XAnimCurve_GetIDFromPrimitiveCurveName(scr_string_t param_1
   }
   uVar2 = 0;
   do {
-    if (*s_xAnimPrimitiveCurveNames[uVar2] == param_1) goto LAB_14196e0de;
+    if (*s_xAnimPrimitiveCurveNames[uVar2] == primitiveCurve) goto LAB_14196e0de;
     uVar1 = (int)uVar2 + 1;
     uVar2 = (ulonglong)uVar1;
   } while (uVar1 < 10);
@@ -309,39 +309,39 @@ LAB_14196e0de:
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-XAnimCurveID __cdecl XAnimCurve_GetID(scr_string_t param_1)
+XAnimCurveID __cdecl XAnimCurve_GetID(scr_string_t curveName)
 
 {
   bool bVar1;
-  char *pcVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  char *name;
+  uint uVar2;
+  ulonglong uVar3;
   char local_res8 [8];
   
-  if (param_1 == 0) {
+  if (curveName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0xd3,
                        ASSERT_TYPE_ASSERT,"(primitiveCurve != ( static_cast< scr_string_t >( 0 ) ))"
                        ,"%s");
   }
-  uVar4 = 0;
+  uVar3 = 0;
   do {
-    if (*s_xAnimPrimitiveCurveNames[uVar4] == param_1) {
-      if ((XAnimCurveID)uVar4 != CURVE_ASSET_END) {
-        return (XAnimCurveID)uVar4;
+    if (*s_xAnimPrimitiveCurveNames[uVar3] == curveName) {
+      if ((XAnimCurveID)uVar3 != CURVE_ASSET_END) {
+        return (XAnimCurveID)uVar3;
       }
       break;
     }
-    uVar3 = (int)uVar4 + 1;
-    uVar4 = (ulonglong)uVar3;
-  } while (uVar3 < 10);
-  pcVar2 = SL_ConvertToString(param_1);
-  if (pcVar2 == (char *)0x0) {
+    uVar2 = (int)uVar3 + 1;
+    uVar3 = (ulonglong)uVar2;
+  } while (uVar2 < 10);
+  name = SL_ConvertToString(curveName);
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(curveAssetName)","%s");
   }
-  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_XANIMCURVE,pcVar2,(uint *)local_res8);
+  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_XANIMCURVE,name,(uint *)local_res8);
   if (bVar1) {
     return local_res8[0] + CURVE_ASSET_START;
   }
@@ -352,85 +352,83 @@ XAnimCurveID __cdecl XAnimCurve_GetID(scr_string_t param_1)
 // 14196E1F0  XAnimCurve_GetPrimitiveCurveNames  (xanim/xanim_curve.cpp:244)
 // global s_xAnimPrimitiveCurveNames 147f8f120 HighGlobal scr_string_t * (8)
 
-scr_string_t * __cdecl XAnimCurve_GetPrimitiveCurveNames(uint *param_1)
+scr_string_t * __cdecl XAnimCurve_GetPrimitiveCurveNames(uint *outNumCurves)
 
 {
   scr_string_t *psVar1;
   
-  if (param_1 == (uint *)0x0) {
+  if (outNumCurves == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,"(outNumCurves)","%s");
   }
   psVar1 = s_xAnimPrimitiveCurveNames[0];
-  *param_1 = 10;
+  *outNumCurves = 10;
   return psVar1;
 }
 
 
 // 14196D270  XAnimCurve_GetValueLinear  (xanim/xanim_curve.cpp:253)
 
-float __cdecl XAnimCurve_GetValueLinear(float param_1,float param_2,float param_3,float param_4)
+float __cdecl XAnimCurve_GetValueLinear(float time,float goalTime,float start,float goal)
 
 {
-  if (param_2 == 0.0) {
+  if (goalTime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(goalTime != 0.f)","%s");
   }
-  return (1.0 - param_1 / param_2) * param_3 + (param_1 / param_2) * param_4;
+  return (1.0 - time / goalTime) * start + (time / goalTime) * goal;
 }
 
 
 // 14196D350  XAnimCurve_GetValueEaseInQuad  (xanim/xanim_curve.cpp:261)
 
-float __cdecl XAnimCurve_GetValueEaseInQuad(float param_1,float param_2,float param_3,float param_4)
+float __cdecl XAnimCurve_GetValueEaseInQuad(float time,float goalTime,float start,float goal)
 
 {
   float fVar1;
   
-  if (param_2 == 0.0) {
+  if (goalTime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(goalTime != 0.f)","%s");
   }
-  fVar1 = (param_1 / param_2) * (param_1 / param_2);
-  return (1.0 - fVar1) * param_3 + fVar1 * param_4;
+  fVar1 = (time / goalTime) * (time / goalTime);
+  return (1.0 - fVar1) * start + fVar1 * goal;
 }
 
 
 // 14196D430  XAnimCurve_GetValueEaseOutQuad  (xanim/xanim_curve.cpp:272)
 
-float __cdecl
-XAnimCurve_GetValueEaseOutQuad(float param_1,float param_2,float param_3,float param_4)
+float __cdecl XAnimCurve_GetValueEaseOutQuad(float time,float goalTime,float start,float goal)
 
 {
   float fVar1;
   
-  if (param_2 == 0.0) {
+  if (goalTime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x111,
                        ASSERT_TYPE_ASSERT,"(goalTime != 0.f)","%s");
   }
-  fVar1 = (2.0 - param_1 / param_2) * (param_1 / param_2);
-  return (1.0 - fVar1) * param_3 + fVar1 * param_4;
+  fVar1 = (2.0 - time / goalTime) * (time / goalTime);
+  return (1.0 - fVar1) * start + fVar1 * goal;
 }
 
 
 // 14196D520  XAnimCurve_GetValueEaseInOutQuad  (xanim/xanim_curve.cpp:283)
 
-float __cdecl
-XAnimCurve_GetValueEaseInOutQuad(float param_1,float param_2,float param_3,float param_4)
+float __cdecl XAnimCurve_GetValueEaseInOutQuad(float time,float goalTime,float start,float goal)
 
 {
   float fVar1;
   
-  if (param_2 == 0.0) {
+  if (goalTime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x11e,
                        ASSERT_TYPE_ASSERT,"(goalTime != 0.f)","%s");
   }
-  fVar1 = param_1 / param_2;
+  fVar1 = time / goalTime;
   if (0.5 <= fVar1) {
     fVar1 = (fVar1 - 0.5) * 2.0;
     fVar1 = ((fVar1 - 2.0) * fVar1 - 1.0) * -0.5;
@@ -438,62 +436,59 @@ XAnimCurve_GetValueEaseInOutQuad(float param_1,float param_2,float param_3,float
   else {
     fVar1 = fVar1 * 2.0 * fVar1;
   }
-  return (1.0 - fVar1) * param_3 + fVar1 * param_4;
+  return (1.0 - fVar1) * start + fVar1 * goal;
 }
 
 
 // 14196D650  XAnimCurve_GetValueEaseInCubic  (xanim/xanim_curve.cpp:305)
 
-float __cdecl
-XAnimCurve_GetValueEaseInCubic(float param_1,float param_2,float param_3,float param_4)
+float __cdecl XAnimCurve_GetValueEaseInCubic(float time,float goalTime,float start,float goal)
 
 {
   float fVar1;
   
-  if (param_2 == 0.0) {
+  if (goalTime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x132,
                        ASSERT_TYPE_ASSERT,"(goalTime != 0.f)","%s");
   }
-  fVar1 = param_1 / param_2;
+  fVar1 = time / goalTime;
   fVar1 = fVar1 * fVar1 * fVar1;
-  return (1.0 - fVar1) * param_3 + fVar1 * param_4;
+  return (1.0 - fVar1) * start + fVar1 * goal;
 }
 
 
 // 14196D730  XAnimCurve_GetValueEaseOutCubic  (xanim/xanim_curve.cpp:316)
 
-float __cdecl
-XAnimCurve_GetValueEaseOutCubic(float param_1,float param_2,float param_3,float param_4)
+float __cdecl XAnimCurve_GetValueEaseOutCubic(float time,float goalTime,float start,float goal)
 
 {
   float fVar1;
   
-  if (param_2 == 0.0) {
+  if (goalTime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x13d,
                        ASSERT_TYPE_ASSERT,"(goalTime != 0.f)","%s");
   }
-  fVar1 = param_1 / param_2 - 1.0;
+  fVar1 = time / goalTime - 1.0;
   fVar1 = fVar1 * fVar1 * fVar1 + 1.0;
-  return (1.0 - fVar1) * param_3 + fVar1 * param_4;
+  return (1.0 - fVar1) * start + fVar1 * goal;
 }
 
 
 // 14196D820  XAnimCurve_GetValueEaseInOutCubic  (xanim/xanim_curve.cpp:327)
 
-float __cdecl
-XAnimCurve_GetValueEaseInOutCubic(float param_1,float param_2,float param_3,float param_4)
+float __cdecl XAnimCurve_GetValueEaseInOutCubic(float time,float goalTime,float start,float goal)
 
 {
   float fVar1;
   
-  if (param_2 == 0.0) {
+  if (goalTime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x14a,
                        ASSERT_TYPE_ASSERT,"(goalTime != 0.f)","%s");
   }
-  fVar1 = (param_1 / param_2) * 2.0;
+  fVar1 = (time / goalTime) * 2.0;
   if (1.0 <= fVar1) {
     fVar1 = fVar1 - 2.0;
     fVar1 = fVar1 * fVar1 * fVar1 * 0.5 + 1.0;
@@ -501,67 +496,65 @@ XAnimCurve_GetValueEaseInOutCubic(float param_1,float param_2,float param_3,floa
   else {
     fVar1 = fVar1 * 0.5 * fVar1 * fVar1;
   }
-  return (1.0 - fVar1) * param_3 + fVar1 * param_4;
+  return (1.0 - fVar1) * start + fVar1 * goal;
 }
 
 
 // 14196D940  XAnimCurve_GetValueEaseInSine  (xanim/xanim_curve.cpp:349)
 
-float __cdecl XAnimCurve_GetValueEaseInSine(float param_1,float param_2,float param_3,float param_4)
+float __cdecl XAnimCurve_GetValueEaseInSine(float time,float goalTime,float start,float goal)
 
 {
   float fVar1;
   
-  if (param_2 == 0.0) {
+  if (goalTime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x15e,
                        ASSERT_TYPE_ASSERT,"(goalTime != 0.f)","%s");
   }
-  fVar1 = cosf((param_1 / param_2) * 1.5707964);
-  return (1.0 - (1.0 - fVar1)) * param_3 + (1.0 - fVar1) * param_4;
+  fVar1 = cosf((time / goalTime) * 1.5707964);
+  return (1.0 - (1.0 - fVar1)) * start + (1.0 - fVar1) * goal;
 }
 
 
 // 14196DA30  XAnimCurve_GetValueEaseOutSine  (xanim/xanim_curve.cpp:358)
 
-float __cdecl
-XAnimCurve_GetValueEaseOutSine(float param_1,float param_2,float param_3,float param_4)
+float __cdecl XAnimCurve_GetValueEaseOutSine(float time,float goalTime,float start,float goal)
 
 {
   float fVar1;
   
-  if (param_2 == 0.0) {
+  if (goalTime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x167,
                        ASSERT_TYPE_ASSERT,"(goalTime != 0.f)","%s");
   }
-  fVar1 = sinf((param_1 / param_2) * 1.5707964);
-  return (1.0 - fVar1) * param_3 + fVar1 * param_4;
+  fVar1 = sinf((time / goalTime) * 1.5707964);
+  return (1.0 - fVar1) * start + fVar1 * goal;
 }
 
 
 // 14196DB20  XAnimCurve_GetValueEaseInOutSine  (xanim/xanim_curve.cpp:367)
 
-float __cdecl
-XAnimCurve_GetValueEaseInOutSine(float param_1,float param_2,float param_3,float param_4)
+float __cdecl XAnimCurve_GetValueEaseInOutSine(float time,float goalTime,float start,float goal)
 
 {
   float fVar1;
   
-  if (param_2 == 0.0) {
+  if (goalTime == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"(goalTime != 0.f)","%s");
   }
-  fVar1 = sinf((param_1 / param_2 - 0.5) * 3.1415927);
+  fVar1 = sinf((time / goalTime - 0.5) * 3.1415927);
   fVar1 = (fVar1 + 1.0) * 0.5;
-  return (1.0 - fVar1) * param_3 + fVar1 * param_4;
+  return (1.0 - fVar1) * start + fVar1 * goal;
 }
 
 
 // 14196E280  XAnimCurve_GetValue  (xanim/xanim_curve.cpp:400)
 
-float __cdecl XAnimCurve_GetValue(XAnimCurve *param_1,float param_2)
+float __cdecl XAnimCurve_GetValue(XAnimCurve *curve,float time)
 
 {
   uint uVar1;
@@ -575,20 +568,20 @@ float __cdecl XAnimCurve_GetValue(XAnimCurve *param_1,float param_2)
   int iVar9;
   float fVar10;
   
-  if (param_1 == (XAnimCurve *)0x0) {
+  if (curve == (XAnimCurve *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x191,
                        ASSERT_TYPE_ASSERT,"(curve)","%s");
   }
-  if (param_1->numControlPoints < 2) {
+  if (curve->numControlPoints < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x196,
                        ASSERT_TYPE_ASSERT,"(curve->numControlPoints >= 2)","%s");
   }
-  uVar1 = param_1->numControlPoints;
+  uVar1 = curve->numControlPoints;
   lVar8 = (longlong)(int)uVar1;
   uVar3 = 0;
-  pXVar2 = param_1->controlPoints;
+  pXVar2 = curve->controlPoints;
   uVar6 = 0;
   if ((int)uVar1 < 9) {
     uVar7 = uVar3;
@@ -596,16 +589,16 @@ float __cdecl XAnimCurve_GetValue(XAnimCurve *param_1,float param_2)
       pXVar5 = pXVar2 + 2;
       do {
         uVar6 = (uint)uVar7;
-        if (param_2 <= pXVar5[-2].time) goto LAB_14196e4b4;
-        if (param_2 <= pXVar5[-1].time) {
+        if (time <= pXVar5[-2].time) goto LAB_14196e4b4;
+        if (time <= pXVar5[-1].time) {
           uVar6 = uVar6 + 1;
           goto LAB_14196e4b4;
         }
-        if (param_2 <= pXVar5->time) {
+        if (time <= pXVar5->time) {
           uVar6 = uVar6 + 2;
           goto LAB_14196e4b4;
         }
-        if (param_2 <= pXVar5[1].time) {
+        if (time <= pXVar5[1].time) {
           uVar6 = uVar6 + 3;
           goto LAB_14196e4b4;
         }
@@ -619,7 +612,7 @@ float __cdecl XAnimCurve_GetValue(XAnimCurve *param_1,float param_2)
       pXVar5 = pXVar2 + uVar3;
       do {
         uVar6 = (uint)uVar7;
-        if (param_2 <= pXVar5->time) break;
+        if (time <= pXVar5->time) break;
         uVar6 = uVar6 + 1;
         uVar7 = (ulonglong)uVar6;
         uVar3 = uVar3 + 1;
@@ -636,8 +629,8 @@ LAB_14196e4b4:
     if (-1 < iVar9) {
       do {
         iVar4 = iVar9 + (int)uVar3 >> 1;
-        if (param_2 <= pXVar2[iVar4].time) {
-          if (pXVar2[iVar4].time <= param_2) {
+        if (time <= pXVar2[iVar4].time) {
+          if (pXVar2[iVar4].time <= time) {
             return pXVar2[(int)uVar3].value;
           }
           iVar9 = iVar4 + -1;
@@ -667,8 +660,8 @@ LAB_14196e4b4:
     fVar10 = pXVar2->value;
   }
   else {
-    fVar10 = (param_2 - pXVar2[(longlong)(int)uVar6 + -1].time) * pXVar2[(int)uVar6].invTimeDelta;
-    if (param_1->curveType == XANIM_CURVE_TYPE_SMOOTHSTEP) {
+    fVar10 = (time - pXVar2[(longlong)(int)uVar6 + -1].time) * pXVar2[(int)uVar6].invTimeDelta;
+    if (curve->curveType == XANIM_CURVE_TYPE_SMOOTHSTEP) {
       fVar10 = ((fVar10 * 6.0 - 15.0) * fVar10 + 10.0) * fVar10 * fVar10 * fVar10;
     }
     fVar10 = (1.0 - fVar10) * pXVar2[(longlong)(int)uVar6 + -1].value +
@@ -683,76 +676,76 @@ LAB_14196e4b4:
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 float __cdecl
-XAnimCurve_GetValue(XAnimCurveID param_1,float param_2,float param_3,float param_4,float param_5)
+XAnimCurve_GetValue(XAnimCurveID curveID,float time,float goalTime,float start,float goal)
 
 {
   undefined1 auVar1 [16];
-  XAnimCurve *pXVar2;
-  float fVar3;
+  XAnimCurve *curve;
+  float fVar2;
   undefined1 extraout_var [60];
   undefined1 in_register_00001244 [60];
   undefined1 in_register_00001284 [60];
   undefined1 in_register_000012c4 [60];
+  undefined1 auVar3 [64];
   undefined1 auVar4 [64];
   undefined1 auVar5 [64];
   undefined1 auVar6 [64];
-  undefined1 auVar7 [64];
   
-  auVar6._4_60_ = in_register_000012c4;
-  auVar6._0_4_ = param_4;
-  auVar5._4_60_ = in_register_00001284;
-  auVar5._0_4_ = param_3;
-  auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_2;
-  auVar7 = ZEXT1664(auVar4._0_16_);
-  auVar6 = ZEXT1664(auVar6._0_16_);
-  auVar4 = ZEXT1664(auVar5._0_16_);
-  if (0x29 < param_1) {
+  auVar5._4_60_ = in_register_000012c4;
+  auVar5._0_4_ = start;
+  auVar4._4_60_ = in_register_00001284;
+  auVar4._0_4_ = goalTime;
+  auVar3._4_60_ = in_register_00001244;
+  auVar3._0_4_ = time;
+  auVar6 = ZEXT1664(auVar3._0_16_);
+  auVar5 = ZEXT1664(auVar5._0_16_);
+  auVar3 = ZEXT1664(auVar4._0_16_);
+  if (0x29 < curveID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,"(curveID < XAnimCurveID::MAX)","%s");
   }
-  if (param_1 < CURVE_ASSET_START) {
-    if (s_xAnimPrimitiveCurveFunctions[param_1] ==
+  if (curveID < CURVE_ASSET_START) {
+    if (s_xAnimPrimitiveCurveFunctions[curveID] ==
         (_func___cdecl_float_float_float_float_float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x1e5,
                          ASSERT_TYPE_ASSERT,"(calcFunction)","%s");
     }
-    fVar3 = (*s_xAnimPrimitiveCurveFunctions[param_1])(param_2,param_3,param_4,param_5);
+    fVar2 = (*s_xAnimPrimitiveCurveFunctions[curveID])(time,goalTime,start,goal);
   }
   else {
-    pXVar2 = XAnimCurve_GetAssetFromID(param_1);
-    if (pXVar2 == (XAnimCurve *)0x0) {
+    curve = XAnimCurve_GetAssetFromID(curveID);
+    if (curve == (XAnimCurve *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x1ed,
                          ASSERT_TYPE_ASSERT,"(curveAsset)","%s");
     }
-    auVar5 = ZEXT1264(ZEXT812(0));
-    if (auVar4._0_4_ == 0.0) {
+    auVar4 = ZEXT1264(ZEXT812(0));
+    if (auVar3._0_4_ == 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x1ee,
                          ASSERT_TYPE_ASSERT,"(goalTime != 0.f)","%s");
     }
-    if (pXVar2 == (XAnimCurve *)0x0) {
+    if (curve == (XAnimCurve *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x17b,
                          ASSERT_TYPE_ASSERT,"(curve)","%s");
     }
-    fVar3 = 1.0;
-    if ((pXVar2->numControlPoints < 1) ||
-       (pXVar2->controlPoints[(longlong)pXVar2->numControlPoints + -1].value < 1.0)) {
+    fVar2 = 1.0;
+    if ((curve->numControlPoints < 1) ||
+       (curve->controlPoints[(longlong)curve->numControlPoints + -1].value < 1.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_curve.cpp",0x1f1,
                          ASSERT_TYPE_ASSERT,"(XAnimCurve_IsValidForBlending( curveAsset ))",
                          "%s\n\tCurve \'%s\' is not valid for blending. Last control point value must be >= 1.0."
                         );
     }
-    auVar7._0_4_ = XAnimCurve_GetValue(pXVar2,(auVar7._0_4_ / auVar4._0_4_) * pXVar2->duration);
-    auVar7._4_60_ = extraout_var;
-    auVar1 = vmaxss_avx(auVar7._0_16_,auVar5._0_16_);
-    fVar3 = (fVar3 - auVar1._0_4_) * auVar6._0_4_ + auVar1._0_4_ * param_5;
+    auVar6._0_4_ = XAnimCurve_GetValue(curve,(auVar6._0_4_ / auVar3._0_4_) * curve->duration);
+    auVar6._4_60_ = extraout_var;
+    auVar1 = vmaxss_avx(auVar6._0_16_,auVar4._0_16_);
+    fVar2 = (fVar2 - auVar1._0_4_) * auVar5._0_4_ + auVar1._0_4_ * goal;
   }
-  return fVar3;
+  return fVar2;
 }
 

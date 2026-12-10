@@ -137,18 +137,18 @@ void __cdecl G_PhysicsCharacterProxy_Shutdown(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsCharacterProxy_IsEntityRightType(gentity_s *param_1)
+bool __cdecl G_PhysicsCharacterProxy_IsEntityRightType(gentity_s *entity)
 
 {
   entityType_s eVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x6c,ASSERT_TYPE_ASSERT,"( entity ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  eVar1 = (param_1->s).eType;
-  if (((eVar1 != ET_SCRIPTMOVER) || ((param_1->s).un.scriptMoverType != 1)) &&
+  eVar1 = (entity->s).eType;
+  if (((eVar1 != ET_SCRIPTMOVER) || ((entity->s).un.scriptMoverType != 1)) &&
      (((eVar1 - ET_PLAYER & 0xffed) != 0 || (eVar1 == ET_ITEM)))) {
     return false;
   }
@@ -173,18 +173,18 @@ bool __cdecl G_PhysicsCharacterProxy_IsEntityRightType(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsCharacterProxy_IsEntityValid(gentity_s *param_1)
+bool __cdecl G_PhysicsCharacterProxy_IsEntityValid(gentity_s *entity)
 
 {
   bool bVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x7c,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  bVar1 = G_PhysicsCharacterProxy_IsEntityRightType(param_1);
-  if ((bVar1) && (0 < param_1->health)) {
+  bVar1 = G_PhysicsCharacterProxy_IsEntityRightType(entity);
+  if ((bVar1) && (0 < entity->health)) {
     return true;
   }
   return false;
@@ -208,19 +208,19 @@ bool __cdecl G_PhysicsCharacterProxy_IsEntityValid(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsCharacterProxy_ShouldEntityHavePhysics(gentity_s *param_1)
+bool __cdecl G_PhysicsCharacterProxy_ShouldEntityHavePhysics(gentity_s *entity)
 
 {
   LerpEntityState *this;
   bool bVar1;
   bool bVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x85,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  this = &(param_1->s).lerp;
+  this = &(entity->s).lerp;
   bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
           ::TestFlagInternal(this,ACTIVE,0xc);
   if (!bVar1) {
@@ -275,16 +275,17 @@ LAB_140e882bc:
 
 void __cdecl
 G_PhysicsCharacterProxy_CalcEncapsulatingShape
-          (uint param_1,PhysicsCharacterProxy_Capsule *param_2,Physics_CharacterProxy_Type param_3)
+          (uint characterIdx,PhysicsCharacterProxy_Capsule *capsule,Physics_CharacterProxy_Type type
+          )
 
 {
-  gentity_s *pgVar1;
-  bool bVar2;
-  EffectiveStance EVar3;
-  DObj *pDVar4;
-  longlong lVar5;
-  XModelCharCollBoundsType XVar6;
-  EffectiveStance EVar7;
+  gentity_s *es;
+  bool bVar1;
+  EffectiveStance stance;
+  DObj *obj;
+  longlong lVar2;
+  XModelCharCollBoundsType boundsType;
+  EffectiveStance suitIndex;
   undefined1 auStackY_98 [32];
   vec3_t local_48;
   float local_3c;
@@ -293,7 +294,7 @@ G_PhysicsCharacterProxy_CalcEncapsulatingShape
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (0xf7 < param_1) {
+  if (0xf7 < characterIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x91,ASSERT_TYPE_ASSERT,
@@ -302,33 +303,33 @@ G_PhysicsCharacterProxy_CalcEncapsulatingShape
                        "characterIdx doesn\'t index PHYSICS_CHARACTERPROXY_MAXNUMCHARACTERS\n\t%i not in [0, %i)"
                       );
   }
-  EVar3 = PM_EFF_STANCE_DEFAULT;
-  if (param_2 == (PhysicsCharacterProxy_Capsule *)0x0) {
+  stance = PM_EFF_STANCE_DEFAULT;
+  if (capsule == (PhysicsCharacterProxy_Capsule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x92,ASSERT_TYPE_ASSERT,"( capsule ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (PHYSICS_CHARACTERPROXY_TYPE_COLLISION < param_3) {
+  if (PHYSICS_CHARACTERPROXY_TYPE_COLLISION < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x93,ASSERT_TYPE_ASSERT,
                        "(unsigned)( type ) < (unsigned)( NUM_PHYSICS_CHARACTERPROXY_TYPES )",
                        "type doesn\'t index NUM_PHYSICS_CHARACTERPROXY_TYPES\n\t%i not in [0, %i)");
   }
-  pgVar1 = s_g_physicsCharacterProxyEntities[param_1];
-  if (pgVar1 == (gentity_s *)0x0) {
+  es = s_g_physicsCharacterProxyEntities[characterIdx];
+  if (es == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x97,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  pDVar4 = Com_GetServerDObjForEntnum((int)(pgVar1->s).number);
-  if (param_3 == PHYSICS_CHARACTERPROXY_TYPE_DETAIL) {
-    if ((pDVar4 == (DObj *)0x0) || (pDVar4->numModels == '\0')) {
+  obj = Com_GetServerDObjForEntnum((int)(es->s).number);
+  if (type == PHYSICS_CHARACTERPROXY_TYPE_DETAIL) {
+    if ((obj == (DObj *)0x0) || (obj->numModels == '\0')) {
       PhysicsCharacterProxy_GetEncapsulatingBounds((Bounds *)&local_48._s_1);
     }
-    else if (((pgVar1->r).svFlags & 8) == 0) {
-      XVar6 = (XModelCharCollBoundsType)(*pDVar4->models)->characterCollBoundsType;
-      if (CharCollBoundsType_ExtraLargeZombie < XVar6) {
+    else if (((es->r).svFlags & 8) == 0) {
+      boundsType = (XModelCharCollBoundsType)(*obj->models)->characterCollBoundsType;
+      if (CharCollBoundsType_ExtraLargeZombie < boundsType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                            ,0xb2,ASSERT_TYPE_ASSERT,
@@ -337,10 +338,10 @@ G_PhysicsCharacterProxy_CalcEncapsulatingShape
                            "collBoundsType doesn\'t index XModelCharCollBoundsType::CharCollBoundsType_Num\n\t%i not in [0, %i)"
                           );
       }
-      PhysicsCharacterProxy_GetEncapsulatingBounds((Bounds *)&local_48._s_1,XVar6);
+      PhysicsCharacterProxy_GetEncapsulatingBounds((Bounds *)&local_48._s_1,boundsType);
     }
     else {
-      local_3c = DObjGetRadius(pDVar4);
+      local_3c = DObjGetRadius(obj);
       local_48.v[0] = 0.0;
       local_48.v[1] = 0.0;
       local_48.v[2] = 0.0;
@@ -349,28 +350,28 @@ G_PhysicsCharacterProxy_CalcEncapsulatingShape
     }
   }
   else {
-    if (param_3 != PHYSICS_CHARACTERPROXY_TYPE_COLLISION) {
+    if (type != PHYSICS_CHARACTERPROXY_TYPE_COLLISION) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                          ,0xd2,ASSERT_TYPE_ASSERT,"","Invalid Character Proxy Type");
     }
-    bVar2 = BG_IsPlayerOrAgentEntity(&pgVar1->s);
-    EVar7 = EVar3;
-    if (bVar2) {
+    bVar1 = BG_IsPlayerOrAgentEntity(&es->s);
+    suitIndex = stance;
+    if (bVar1) {
       if (GStatic::ms_gameStatics == (GStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x40,
                            ASSERT_TYPE_ASSERT,"( ms_gameStatics )","%s");
       }
-      lVar5 = (**(code **)((longlong)*GStatic::ms_gameStatics + 0xe0))
-                        (GStatic::ms_gameStatics,(int)(pgVar1->s).number);
-      EVar7 = *(EffectiveStance *)(lVar5 + 0x1468);
-      EVar3 = BG_EstimateEffectiveStance(&pgVar1->s);
+      lVar2 = (**(code **)((longlong)*GStatic::ms_gameStatics + 0xe0))
+                        (GStatic::ms_gameStatics,(int)(es->s).number);
+      suitIndex = *(EffectiveStance *)(lVar2 + 0x1468);
+      stance = BG_EstimateEffectiveStance(&es->s);
     }
-    G_PhysicsCharacterProxy_GetCollisionBounds
-              (pDVar4,&pgVar1->s,EVar7,EVar3,(Bounds *)&local_48._s_1);
+    G_PhysicsCharacterProxy_GetCollisionBounds(obj,&es->s,suitIndex,stance,(Bounds *)&local_48._s_1)
+    ;
   }
-  PhysicsCharacterProxy_CalcCapsule((Bounds *)&local_48._s_1,param_2);
+  PhysicsCharacterProxy_CalcCapsule((Bounds *)&local_48._s_1,capsule);
   return;
 }
 
@@ -395,7 +396,7 @@ G_PhysicsCharacterProxy_CalcEncapsulatingShape
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-G_PhysicsCharacterProxy_EntityChangedShape(uint param_1,Physics_CharacterProxy_Type param_2)
+G_PhysicsCharacterProxy_EntityChangedShape(uint entityId,Physics_CharacterProxy_Type type)
 
 {
   bool bVar1;
@@ -405,23 +406,23 @@ G_PhysicsCharacterProxy_EntityChangedShape(uint param_1,Physics_CharacterProxy_T
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (0xf7 < param_1) {
+  if (0xf7 < entityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0xdf,ASSERT_TYPE_ASSERT,
                        "(entityId < PHYSICS_CHARACTERPROXY_MAXNUMCHARACTERS)","%s");
   }
-  if (s_g_physicsCharacterProxyEntities[param_1] == (gentity_s *)0x0) {
+  if (s_g_physicsCharacterProxyEntities[entityId] == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0xe3,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  bVar1 = G_PhysicsCharacterProxy_IsEntityValid(s_g_physicsCharacterProxyEntities[param_1]);
+  bVar1 = G_PhysicsCharacterProxy_IsEntityValid(s_g_physicsCharacterProxyEntities[entityId]);
   bVar2 = false;
   if (bVar1) {
-    G_PhysicsCharacterProxy_CalcEncapsulatingShape(param_1,&local_48,param_2);
+    G_PhysicsCharacterProxy_CalcEncapsulatingShape(entityId,&local_48,type);
     bVar2 = PhysicsCharacterProxy_DoCapsulesVary
-                      (s_g_physicsCharacterProxyCapsules[param_1] + (int)param_2,&local_48);
+                      (s_g_physicsCharacterProxyCapsules[entityId] + (int)type,&local_48);
   }
   return bVar2;
 }
@@ -448,18 +449,19 @@ G_PhysicsCharacterProxy_EntityChangedShape(uint param_1,Physics_CharacterProxy_T
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsCharacterProxy_CreatePhysics(uint param_1,Physics_CharacterProxy_Type param_2)
+void __cdecl
+G_PhysicsCharacterProxy_CreatePhysics(uint characterIdx,Physics_CharacterProxy_Type type)
 
 {
-  vec3_t *pvVar1;
-  ushort uVar2;
-  gentity_s *pgVar3;
-  bool bVar4;
-  int iVar5;
-  uint uVar6;
+  vec3_t *center;
+  ushort id;
+  gentity_s *es;
+  bool bVar1;
+  int ref;
+  uint uVar2;
   hkMonitorStream *this;
-  hknpShape *phVar7;
-  int iVar8;
+  hknpShape *phVar3;
+  int contents;
   undefined1 auStackY_e8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -467,7 +469,7 @@ void __cdecl G_PhysicsCharacterProxy_CreatePhysics(uint param_1,Physics_Characte
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (0xf7 < param_1) {
+  if (0xf7 < characterIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0xf8,ASSERT_TYPE_ASSERT,
@@ -476,7 +478,7 @@ void __cdecl G_PhysicsCharacterProxy_CreatePhysics(uint param_1,Physics_Characte
                        "characterIdx doesn\'t index PHYSICS_CHARACTERPROXY_MAXNUMCHARACTERS\n\t%i not in [0, %i)"
                       );
   }
-  if (PHYSICS_CHARACTERPROXY_TYPE_COLLISION < param_2) {
+  if (PHYSICS_CHARACTERPROXY_TYPE_COLLISION < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0xf9,ASSERT_TYPE_ASSERT,
@@ -487,148 +489,148 @@ void __cdecl G_PhysicsCharacterProxy_CreatePhysics(uint param_1,Physics_Characte
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCharacterProxy_CreatePhysics");
   }
-  pgVar3 = s_g_physicsCharacterProxyEntities[param_1];
-  if (pgVar3 == (gentity_s *)0x0) {
+  es = s_g_physicsCharacterProxyEntities[characterIdx];
+  if (es == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0xff,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  pvVar1 = &s_g_physicsCharacterProxyCapsules[param_1][(int)param_2].center;
+  center = &s_g_physicsCharacterProxyCapsules[characterIdx][(int)type].center;
   G_PhysicsCharacterProxy_CalcEncapsulatingShape
-            (param_1,(PhysicsCharacterProxy_Capsule *)&pvVar1->_s_1,param_2);
+            (characterIdx,(PhysicsCharacterProxy_Capsule *)&center->_s_1,type);
   local_78.v[0] = 0.0;
   local_78.v[1] = 0.0;
   local_78.v[2] = 0.0;
-  uVar6 = s_g_physicsCharacterProxyCapsules[param_1][(int)param_2].majorAxis;
-  if (2 < uVar6) {
+  uVar2 = s_g_physicsCharacterProxyCapsules[characterIdx][(int)type].majorAxis;
+  if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  *(undefined4 *)((longlong)&local_78 + (longlong)(int)uVar6 * 4) = 0x3f800000;
-  if (s_g_physicsCharacterProxyShapes[0][param_1][(int)param_2] != (hknpShape *)0x0) {
+  *(undefined4 *)((longlong)&local_78 + (longlong)(int)uVar2 * 4) = 0x3f800000;
+  if (s_g_physicsCharacterProxyShapes[0][characterIdx][(int)type] != (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x109,ASSERT_TYPE_ASSERT,
                        "(!s_g_physicsCharacterProxyShapes[PHYSICS_WORLD_ID_SERVER_MAIN][characterIdx][type])"
                        ,"%s");
   }
-  phVar7 = Physics_CreateShapeCapsule
-                     (PHYSICS_WORLD_ID_FIRST,pvVar1,
-                      s_g_physicsCharacterProxyCapsules[param_1][(int)param_2].halfHeight,
-                      s_g_physicsCharacterProxyCapsules[param_1][(int)param_2].radius,&local_78,
+  phVar3 = Physics_CreateShapeCapsule
+                     (PHYSICS_WORLD_ID_FIRST,center,
+                      s_g_physicsCharacterProxyCapsules[characterIdx][(int)type].halfHeight,
+                      s_g_physicsCharacterProxyCapsules[characterIdx][(int)type].radius,&local_78,
                       (char *)0x0,0,Permanent);
-  s_g_physicsCharacterProxyShapes[0][param_1][(int)param_2] = phVar7;
-  if (phVar7 == (hknpShape *)0x0) {
+  s_g_physicsCharacterProxyShapes[0][characterIdx][(int)type] = phVar3;
+  if (phVar3 == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x10b,ASSERT_TYPE_ASSERT,
                        "(s_g_physicsCharacterProxyShapes[PHYSICS_WORLD_ID_SERVER_MAIN][characterIdx][type])"
                        ,"%s");
   }
-  if (s_g_physicsCharacterProxyShapes[1][param_1][(int)param_2] != (hknpShape *)0x0) {
+  if (s_g_physicsCharacterProxyShapes[1][characterIdx][(int)type] != (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x10c,ASSERT_TYPE_ASSERT,
                        "(!s_g_physicsCharacterProxyShapes[PHYSICS_WORLD_ID_SERVER_DETAIL][characterIdx][type])"
                        ,"%s");
   }
-  phVar7 = Physics_CreateShapeCapsule
-                     (PHYSICS_WORLD_ID_SERVER_DETAIL,pvVar1,
-                      s_g_physicsCharacterProxyCapsules[param_1][(int)param_2].halfHeight,
-                      s_g_physicsCharacterProxyCapsules[param_1][(int)param_2].radius,&local_78,
+  phVar3 = Physics_CreateShapeCapsule
+                     (PHYSICS_WORLD_ID_SERVER_DETAIL,center,
+                      s_g_physicsCharacterProxyCapsules[characterIdx][(int)type].halfHeight,
+                      s_g_physicsCharacterProxyCapsules[characterIdx][(int)type].radius,&local_78,
                       (char *)0x0,0,Permanent);
-  s_g_physicsCharacterProxyShapes[1][param_1][(int)param_2] = phVar7;
-  if (phVar7 == (hknpShape *)0x0) {
+  s_g_physicsCharacterProxyShapes[1][characterIdx][(int)type] = phVar3;
+  if (phVar3 == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x10e,ASSERT_TYPE_ASSERT,
                        "(s_g_physicsCharacterProxyShapes[PHYSICS_WORLD_ID_SERVER_DETAIL][characterIdx][type])"
                        ,"%s");
   }
-  uVar2 = (pgVar3->s).number;
-  if ((short)uVar2 < 0) {
+  id = (es->s).number;
+  if ((short)id < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  if (((int)param_2 < 0) || (0xff < param_2)) {
+  if (((int)type < 0) || (0xff < type)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  iVar5 = Physics_MakeRef(Physics_RefSystem_GCharacterProxies,Physics_RelationshipSystem_None,
-                          (uchar)param_2,uVar2);
-  local_68.v[0] = (pgVar3->r).currentOrigin.v[0];
-  local_68.v[1] = (pgVar3->r).currentOrigin.v[1];
-  local_68.v[2] = (pgVar3->r).currentOrigin.v[2];
-  AnglesToQuat(&(pgVar3->r).currentAngles,&local_58);
-  iVar8 = 0x2000000;
-  if ((pgVar3->s).eType != ET_AGENT) {
-    bVar4 = BG_IsActorEntity(&pgVar3->s);
-    if ((!bVar4) && (((pgVar3->s).eType != ET_SCRIPTMOVER || ((pgVar3->s).un.scriptMoverType != 1)))
-       ) goto LAB_140e850f0;
+  ref = Physics_MakeRef(Physics_RefSystem_GCharacterProxies,Physics_RelationshipSystem_None,
+                        (uchar)type,id);
+  local_68.v[0] = (es->r).currentOrigin.v[0];
+  local_68.v[1] = (es->r).currentOrigin.v[1];
+  local_68.v[2] = (es->r).currentOrigin.v[2];
+  AnglesToQuat(&(es->r).currentAngles,&local_58);
+  contents = 0x2000000;
+  if ((es->s).eType != ET_AGENT) {
+    bVar1 = BG_IsActorEntity(&es->s);
+    if ((!bVar1) && (((es->s).eType != ET_SCRIPTMOVER || ((es->s).un.scriptMoverType != 1))))
+    goto LAB_140e850f0;
   }
-  iVar8 = 0x4000;
+  contents = 0x4000;
 LAB_140e850f0:
-  if (s_g_physicsCharacterProxyInstances[param_1][(int)param_2] != 0xffffffff) {
+  if (s_g_physicsCharacterProxyInstances[characterIdx][(int)type] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x11f,ASSERT_TYPE_ASSERT,
                        "(s_g_physicsCharacterProxyInstances[characterIdx][type] == 0xFFFFFFFF)","%s"
                       );
   }
-  uVar6 = Physics_InstantiateKeyframedBody
+  uVar2 = Physics_InstantiateKeyframedBody
                     (PHYSICS_WORLD_ID_FIRST,
-                     s_g_physicsCharacterProxyShapes[0][param_1][(int)param_2],iVar5,
-                     "character proxy","PM_Flesh",iVar8,&local_68,&local_58,true,true,true);
-  s_g_physicsCharacterProxyInstances[param_1][(int)param_2] = uVar6;
-  if (uVar6 == 0xffffffff) {
+                     s_g_physicsCharacterProxyShapes[0][characterIdx][(int)type],ref,
+                     "character proxy","PM_Flesh",contents,&local_68,&local_58,true,true,true);
+  s_g_physicsCharacterProxyInstances[characterIdx][(int)type] = uVar2;
+  if (uVar2 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x121,ASSERT_TYPE_ASSERT,
                        "(s_g_physicsCharacterProxyInstances[characterIdx][type] != 0xFFFFFFFF)","%s"
                       );
   }
-  uVar6 = Physics_GetRigidBodyID
+  uVar2 = Physics_GetRigidBodyID
                     (PHYSICS_WORLD_ID_FIRST,
-                     s_g_physicsCharacterProxyInstances[param_1][(int)param_2],0);
-  s_g_physicsCharacterProxyBodies[param_1][(int)param_2] = uVar6;
-  bVar4 = Physics_IsRigidBodyValid(PHYSICS_WORLD_ID_FIRST,uVar6);
-  if (!bVar4) {
+                     s_g_physicsCharacterProxyInstances[characterIdx][(int)type],0);
+  s_g_physicsCharacterProxyBodies[characterIdx][(int)type] = uVar2;
+  bVar1 = Physics_IsRigidBodyValid(PHYSICS_WORLD_ID_FIRST,uVar2);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x123,ASSERT_TYPE_ASSERT,
                        "(Physics_IsRigidBodyValid( PHYSICS_WORLD_ID_SERVER_MAIN, s_g_physicsCharacterProxyBodies[characterIdx][type] ))"
                        ,"%s");
   }
-  if (s_g_physicsCharacterProxyDetailInstances[param_1][(int)param_2] != 0xffffffff) {
+  if (s_g_physicsCharacterProxyDetailInstances[characterIdx][(int)type] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x125,ASSERT_TYPE_ASSERT,
                        "(s_g_physicsCharacterProxyDetailInstances[characterIdx][type] == 0xFFFFFFFF)"
                        ,"%s");
   }
-  uVar6 = Physics_InstantiateStaticBody
+  uVar2 = Physics_InstantiateStaticBody
                     (PHYSICS_WORLD_ID_SERVER_DETAIL,
-                     s_g_physicsCharacterProxyShapes[1][param_1][(int)param_2],iVar5,
-                     "character proxy","PM_Flesh",iVar8,&local_68,&local_58,true,true,true);
-  s_g_physicsCharacterProxyDetailInstances[param_1][(int)param_2] = uVar6;
-  if (uVar6 == 0xffffffff) {
+                     s_g_physicsCharacterProxyShapes[1][characterIdx][(int)type],ref,
+                     "character proxy","PM_Flesh",contents,&local_68,&local_58,true,true,true);
+  s_g_physicsCharacterProxyDetailInstances[characterIdx][(int)type] = uVar2;
+  if (uVar2 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x127,ASSERT_TYPE_ASSERT,
                        "(s_g_physicsCharacterProxyDetailInstances[characterIdx][type] != 0xFFFFFFFF)"
                        ,"%s");
   }
-  uVar6 = Physics_GetRigidBodyID
+  uVar2 = Physics_GetRigidBodyID
                     (PHYSICS_WORLD_ID_SERVER_DETAIL,
-                     s_g_physicsCharacterProxyDetailInstances[param_1][(int)param_2],0);
-  s_g_physicsCharacterProxyDetailBodies[param_1][(int)param_2] = uVar6;
-  bVar4 = Physics_IsRigidBodyValid(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar6);
-  if (!bVar4) {
+                     s_g_physicsCharacterProxyDetailInstances[characterIdx][(int)type],0);
+  s_g_physicsCharacterProxyDetailBodies[characterIdx][(int)type] = uVar2;
+  bVar1 = Physics_IsRigidBodyValid(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar2);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x129,ASSERT_TYPE_ASSERT,
@@ -645,7 +647,7 @@ LAB_140e850f0:
 // 140E84BE0  G_PhysicsCharacterProxy_CreatePhysics  (physics/private/core/g_physicscharacterproxy.cpp:304)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
-void __cdecl G_PhysicsCharacterProxy_CreatePhysics(uint param_1)
+void __cdecl G_PhysicsCharacterProxy_CreatePhysics(uint characterIdx)
 
 {
   hkMonitorStream *this;
@@ -654,8 +656,8 @@ void __cdecl G_PhysicsCharacterProxy_CreatePhysics(uint param_1)
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCharacterProxy_CreatePhysics");
   }
-  G_PhysicsCharacterProxy_CreatePhysics(param_1,PHYSICS_CHARACTERPROXY_TYPE_DETAIL);
-  G_PhysicsCharacterProxy_CreatePhysics(param_1,PHYSICS_CHARACTERPROXY_TYPE_COLLISION);
+  G_PhysicsCharacterProxy_CreatePhysics(characterIdx,PHYSICS_CHARACTERPROXY_TYPE_DETAIL);
+  G_PhysicsCharacterProxy_CreatePhysics(characterIdx,PHYSICS_CHARACTERPROXY_TYPE_COLLISION);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
   }
@@ -668,13 +670,14 @@ void __cdecl G_PhysicsCharacterProxy_CreatePhysics(uint param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint param_1,Physics_CharacterProxy_Type param_2)
+void __cdecl
+G_PhysicsCharacterProxy_RemovePhysics(uint characterIdx,Physics_CharacterProxy_Type type)
 
 {
   bool bVar1;
   hkMonitorStream *this;
   
-  if (0xf7 < param_1) {
+  if (0xf7 < characterIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x13b,ASSERT_TYPE_ASSERT,
@@ -683,7 +686,7 @@ void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint param_1,Physics_Characte
                        "characterIdx doesn\'t index PHYSICS_CHARACTERPROXY_MAXNUMCHARACTERS\n\t%i not in [0, %i)"
                       );
   }
-  if (PHYSICS_CHARACTERPROXY_TYPE_COLLISION < param_2) {
+  if (PHYSICS_CHARACTERPROXY_TYPE_COLLISION < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x13c,ASSERT_TYPE_ASSERT,
@@ -694,10 +697,10 @@ void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint param_1,Physics_Characte
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCharacterProxy_RemovePhysics");
   }
-  if (s_g_physicsCharacterProxyInstances[param_1][(int)param_2] != 0xffffffff) {
+  if (s_g_physicsCharacterProxyInstances[characterIdx][(int)type] != 0xffffffff) {
     bVar1 = Physics_IsRigidBodyValid
                       (PHYSICS_WORLD_ID_SERVER_DETAIL,
-                       s_g_physicsCharacterProxyDetailBodies[param_1][(int)param_2]);
+                       s_g_physicsCharacterProxyDetailBodies[characterIdx][(int)type]);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
@@ -706,8 +709,8 @@ void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint param_1,Physics_Characte
                          ,"%s");
     }
     bVar1 = Physics_IsRigidBodyValid
-                      (PHYSICS_WORLD_ID_FIRST,s_g_physicsCharacterProxyBodies[param_1][(int)param_2]
-                      );
+                      (PHYSICS_WORLD_ID_FIRST,
+                       s_g_physicsCharacterProxyBodies[characterIdx][(int)type]);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
@@ -715,16 +718,16 @@ void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint param_1,Physics_Characte
                          "(Physics_IsRigidBodyValid( PHYSICS_WORLD_ID_SERVER_MAIN, s_g_physicsCharacterProxyBodies[characterIdx][type] ))"
                          ,"%s");
     }
-    s_g_physicsCharacterProxyDetailBodies[param_1][(int)param_2] = 0xffffff;
-    s_g_physicsCharacterProxyBodies[param_1][(int)param_2] = 0xffffff;
-    if (s_g_physicsCharacterProxyDetailInstances[param_1][(int)param_2] == 0xffffffff) {
+    s_g_physicsCharacterProxyDetailBodies[characterIdx][(int)type] = 0xffffff;
+    s_g_physicsCharacterProxyBodies[characterIdx][(int)type] = 0xffffff;
+    if (s_g_physicsCharacterProxyDetailInstances[characterIdx][(int)type] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                          ,0x14d,ASSERT_TYPE_ASSERT,
                          "(s_g_physicsCharacterProxyDetailInstances[characterIdx][type] != 0xFFFFFFFF)"
                          ,"%s");
     }
-    if (s_g_physicsCharacterProxyInstances[param_1][(int)param_2] == 0xffffffff) {
+    if (s_g_physicsCharacterProxyInstances[characterIdx][(int)type] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                          ,0x14e,ASSERT_TYPE_ASSERT,
@@ -733,13 +736,13 @@ void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint param_1,Physics_Characte
     }
     Physics_DestroyInstance
               (PHYSICS_WORLD_ID_SERVER_DETAIL,
-               s_g_physicsCharacterProxyDetailInstances[param_1][(int)param_2],false);
+               s_g_physicsCharacterProxyDetailInstances[characterIdx][(int)type],false);
     Physics_DestroyInstance
-              (PHYSICS_WORLD_ID_FIRST,s_g_physicsCharacterProxyInstances[param_1][(int)param_2],
+              (PHYSICS_WORLD_ID_FIRST,s_g_physicsCharacterProxyInstances[characterIdx][(int)type],
                false);
-    s_g_physicsCharacterProxyDetailInstances[param_1][(int)param_2] = 0xffffffff;
-    s_g_physicsCharacterProxyInstances[param_1][(int)param_2] = 0xffffffff;
-    if (s_g_physicsCharacterProxyShapes[0][param_1][(int)param_2] == (hknpShape *)0x0) {
+    s_g_physicsCharacterProxyDetailInstances[characterIdx][(int)type] = 0xffffffff;
+    s_g_physicsCharacterProxyInstances[characterIdx][(int)type] = 0xffffffff;
+    if (s_g_physicsCharacterProxyShapes[0][characterIdx][(int)type] == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                          ,0x155,ASSERT_TYPE_ASSERT,
@@ -747,10 +750,10 @@ void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint param_1,Physics_Characte
                          ,"%s");
     }
     Physics_ReleaseShape
-              (PHYSICS_WORLD_ID_FIRST,s_g_physicsCharacterProxyShapes[0][param_1][(int)param_2],true
-              );
-    s_g_physicsCharacterProxyShapes[0][param_1][(int)param_2] = (hknpShape *)0x0;
-    if (s_g_physicsCharacterProxyShapes[1][param_1][(int)param_2] == (hknpShape *)0x0) {
+              (PHYSICS_WORLD_ID_FIRST,s_g_physicsCharacterProxyShapes[0][characterIdx][(int)type],
+               true);
+    s_g_physicsCharacterProxyShapes[0][characterIdx][(int)type] = (hknpShape *)0x0;
+    if (s_g_physicsCharacterProxyShapes[1][characterIdx][(int)type] == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                          ,0x158,ASSERT_TYPE_ASSERT,
@@ -759,8 +762,8 @@ void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint param_1,Physics_Characte
     }
     Physics_ReleaseShape
               (PHYSICS_WORLD_ID_SERVER_DETAIL,
-               s_g_physicsCharacterProxyShapes[1][param_1][(int)param_2],true);
-    s_g_physicsCharacterProxyShapes[1][param_1][(int)param_2] = (hknpShape *)0x0;
+               s_g_physicsCharacterProxyShapes[1][characterIdx][(int)type],true);
+    s_g_physicsCharacterProxyShapes[1][characterIdx][(int)type] = (hknpShape *)0x0;
   }
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
@@ -772,7 +775,7 @@ void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint param_1,Physics_Characte
 // 140E87DC0  G_PhysicsCharacterProxy_RemovePhysics  (physics/private/core/g_physicscharacterproxy.cpp:352)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
-void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint param_1)
+void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint characterIdx)
 
 {
   hkMonitorStream *this;
@@ -781,8 +784,8 @@ void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint param_1)
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCharacterProxy_RemovePhysics");
   }
-  G_PhysicsCharacterProxy_RemovePhysics(param_1,PHYSICS_CHARACTERPROXY_TYPE_COLLISION);
-  G_PhysicsCharacterProxy_RemovePhysics(param_1,PHYSICS_CHARACTERPROXY_TYPE_DETAIL);
+  G_PhysicsCharacterProxy_RemovePhysics(characterIdx,PHYSICS_CHARACTERPROXY_TYPE_COLLISION);
+  G_PhysicsCharacterProxy_RemovePhysics(characterIdx,PHYSICS_CHARACTERPROXY_TYPE_DETAIL);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
   }
@@ -809,22 +812,22 @@ void __cdecl G_PhysicsCharacterProxy_RemovePhysics(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsCharacterProxy_AddCharacter(gentity_s *param_1)
+void __cdecl G_PhysicsCharacterProxy_AddCharacter(gentity_s *entity)
 
 {
   bool bVar1;
   short sVar2;
   hkMonitorStream *this;
   gentity_s **ppgVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  uint characterIdx;
+  ulonglong uVar4;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x16b,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  bVar1 = G_PhysicsCharacterProxy_IsEntityRightType(param_1);
+  bVar1 = G_PhysicsCharacterProxy_IsEntityRightType(entity);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
@@ -835,28 +838,28 @@ void __cdecl G_PhysicsCharacterProxy_AddCharacter(gentity_s *param_1)
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCharacterProxy_AddCharacter");
   }
-  uVar5 = 0;
+  uVar4 = 0;
   ppgVar3 = s_g_physicsCharacterProxyEntities;
   do {
-    if (*ppgVar3 == param_1) {
+    if (*ppgVar3 == entity) {
 LAB_140e8399f:
       if (this != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerEnd(this,"Et");
       }
       return;
     }
-    uVar4 = (uint)uVar5;
+    characterIdx = (uint)uVar4;
     if (*ppgVar3 == (gentity_s *)0x0) {
-      s_g_physicsCharacterProxyEntities[uVar5] = param_1;
+      s_g_physicsCharacterProxyEntities[uVar4] = entity;
       s_g_physicsCharacterProxyEntityCount = s_g_physicsCharacterProxyEntityCount + 1;
-      sVar2 = truncate_cast<short,unsigned_int>(uVar4 + 1);
-      s_g_physicsCharacterProxyIndices[(param_1->s).number] = sVar2;
-      G_PhysicsCharacterProxy_CreatePhysics(uVar4);
+      sVar2 = truncate_cast<short,unsigned_int>(characterIdx + 1);
+      s_g_physicsCharacterProxyIndices[(entity->s).number] = sVar2;
+      G_PhysicsCharacterProxy_CreatePhysics(characterIdx);
       goto LAB_140e8399f;
     }
-    uVar5 = (ulonglong)(uVar4 + 1);
+    uVar4 = (ulonglong)(characterIdx + 1);
     ppgVar3 = ppgVar3 + 1;
-    if (0xf7 < uVar4 + 1) {
+    if (0xf7 < characterIdx + 1) {
       G_PhysicsCharacterProxy_DumpCharacterData();
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
@@ -886,7 +889,7 @@ LAB_140e8399f:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsChracterProxy_RemoveCharacter(uint param_1)
+void __cdecl G_PhysicsChracterProxy_RemoveCharacter(uint characterIdx)
 
 {
   uint uVar1;
@@ -898,66 +901,75 @@ void __cdecl G_PhysicsChracterProxy_RemoveCharacter(uint param_1)
   longlong lVar7;
   ulonglong uVar8;
   
-  G_PhysicsCharacterProxy_RemovePhysics(param_1);
+  G_PhysicsCharacterProxy_RemovePhysics(characterIdx);
   s_g_physicsCharacterProxyEntityCount = s_g_physicsCharacterProxyEntityCount - 1;
   uVar8 = (ulonglong)s_g_physicsCharacterProxyEntityCount;
-  lVar7 = (longlong)(s_g_physicsCharacterProxyEntities[param_1]->s).number;
+  lVar7 = (longlong)(s_g_physicsCharacterProxyEntities[characterIdx]->s).number;
   if ((ulonglong)(lVar7 * 2) < 0x1000) {
-    s_g_physicsCharacterProxyEntities[param_1] = s_g_physicsCharacterProxyEntities[uVar8];
+    s_g_physicsCharacterProxyEntities[characterIdx] = s_g_physicsCharacterProxyEntities[uVar8];
     s_g_physicsCharacterProxyEntities[uVar8] = (gentity_s *)0x0;
     s_g_physicsCharacterProxyIndices[lVar7] = 0;
-    if (s_g_physicsCharacterProxyEntities[param_1] != (gentity_s *)0x0) {
-      sVar6 = truncate_cast<short,unsigned_int>(param_1 + 1);
+    if (s_g_physicsCharacterProxyEntities[characterIdx] != (gentity_s *)0x0) {
+      sVar6 = truncate_cast<short,unsigned_int>(characterIdx + 1);
       uVar8 = (ulonglong)s_g_physicsCharacterProxyEntityCount;
-      s_g_physicsCharacterProxyIndices[(s_g_physicsCharacterProxyEntities[param_1]->s).number] =
-           sVar6;
+      s_g_physicsCharacterProxyIndices[(s_g_physicsCharacterProxyEntities[characterIdx]->s).number]
+           = sVar6;
     }
     uVar2 = *(undefined8 *)((longlong)&s_g_physicsCharacterProxyCapsules[uVar8][0].center + 8);
-    *(undefined8 *)&s_g_physicsCharacterProxyCapsules[param_1][0].center =
+    *(undefined8 *)&s_g_physicsCharacterProxyCapsules[characterIdx][0].center =
          *(undefined8 *)&s_g_physicsCharacterProxyCapsules[uVar8][0].center;
-    *(undefined8 *)((longlong)&s_g_physicsCharacterProxyCapsules[param_1][0].center + 8) = uVar2;
+    *(undefined8 *)((longlong)&s_g_physicsCharacterProxyCapsules[characterIdx][0].center + 8) =
+         uVar2;
     iVar4 = ((PhysicsCharacterProxy_Capsule *)
             ((longlong)(s_g_physicsCharacterProxyCapsules + uVar8) + 0))->majorAxis;
-    ((PhysicsCharacterProxy_Capsule *)((longlong)(s_g_physicsCharacterProxyCapsules + param_1) + 0))
-    ->radius = ((PhysicsCharacterProxy_Capsule *)
-               ((longlong)(s_g_physicsCharacterProxyCapsules + uVar8) + 0))->radius;
-    ((PhysicsCharacterProxy_Capsule *)((longlong)(s_g_physicsCharacterProxyCapsules + param_1) + 0))
-    ->majorAxis = iVar4;
+    ((PhysicsCharacterProxy_Capsule *)
+    ((longlong)(s_g_physicsCharacterProxyCapsules + characterIdx) + 0))->radius =
+         ((PhysicsCharacterProxy_Capsule *)
+         ((longlong)(s_g_physicsCharacterProxyCapsules + uVar8) + 0))->radius;
+    ((PhysicsCharacterProxy_Capsule *)
+    ((longlong)(s_g_physicsCharacterProxyCapsules + characterIdx) + 0))->majorAxis = iVar4;
     uVar2 = *(undefined8 *)&s_g_physicsCharacterProxyCapsules[uVar8][1].center;
     uVar3 = *(undefined8 *)((longlong)&s_g_physicsCharacterProxyCapsules[uVar8][1].center + 8);
-    s_g_physicsCharacterProxyShapes[0][param_1][0] = s_g_physicsCharacterProxyShapes[0][uVar8][0];
+    s_g_physicsCharacterProxyShapes[0][characterIdx][0] =
+         s_g_physicsCharacterProxyShapes[0][uVar8][0];
     s_g_physicsCharacterProxyShapes[0][uVar8][0] = (hknpShape *)0x0;
-    s_g_physicsCharacterProxyShapes[1][param_1][0] = s_g_physicsCharacterProxyShapes[1][uVar8][0];
-    s_g_physicsCharacterProxyInstances[param_1][0] = s_g_physicsCharacterProxyInstances[uVar8][0];
-    s_g_physicsCharacterProxyDetailInstances[param_1][0] =
+    s_g_physicsCharacterProxyShapes[1][characterIdx][0] =
+         s_g_physicsCharacterProxyShapes[1][uVar8][0];
+    s_g_physicsCharacterProxyInstances[characterIdx][0] =
+         s_g_physicsCharacterProxyInstances[uVar8][0];
+    s_g_physicsCharacterProxyDetailInstances[characterIdx][0] =
          s_g_physicsCharacterProxyDetailInstances[uVar8][0];
-    s_g_physicsCharacterProxyBodies[param_1][0] = s_g_physicsCharacterProxyBodies[uVar8][0];
-    s_g_physicsCharacterProxyDetailBodies[param_1][0] =
+    s_g_physicsCharacterProxyBodies[characterIdx][0] = s_g_physicsCharacterProxyBodies[uVar8][0];
+    s_g_physicsCharacterProxyDetailBodies[characterIdx][0] =
          s_g_physicsCharacterProxyDetailBodies[uVar8][0];
-    *(undefined8 *)&s_g_physicsCharacterProxyCapsules[param_1][1].center = uVar2;
-    *(undefined8 *)((longlong)&s_g_physicsCharacterProxyCapsules[param_1][1].center + 8) = uVar3;
+    *(undefined8 *)&s_g_physicsCharacterProxyCapsules[characterIdx][1].center = uVar2;
+    *(undefined8 *)((longlong)&s_g_physicsCharacterProxyCapsules[characterIdx][1].center + 8) =
+         uVar3;
     fVar5 = ((PhysicsCharacterProxy_Capsule *)
             ((longlong)(s_g_physicsCharacterProxyCapsules + uVar8) + 0x18))->radius;
     iVar4 = ((PhysicsCharacterProxy_Capsule *)
             ((longlong)(s_g_physicsCharacterProxyCapsules + uVar8) + 0x18))->majorAxis;
     s_g_physicsCharacterProxyShapes[1][uVar8][0] = (hknpShape *)0x0;
     ((PhysicsCharacterProxy_Capsule *)
-    ((longlong)(s_g_physicsCharacterProxyCapsules + param_1) + 0x18))->radius = fVar5;
+    ((longlong)(s_g_physicsCharacterProxyCapsules + characterIdx) + 0x18))->radius = fVar5;
     ((PhysicsCharacterProxy_Capsule *)
-    ((longlong)(s_g_physicsCharacterProxyCapsules + param_1) + 0x18))->majorAxis = iVar4;
-    s_g_physicsCharacterProxyShapes[0][param_1][1] = s_g_physicsCharacterProxyShapes[0][uVar8][1];
+    ((longlong)(s_g_physicsCharacterProxyCapsules + characterIdx) + 0x18))->majorAxis = iVar4;
+    s_g_physicsCharacterProxyShapes[0][characterIdx][1] =
+         s_g_physicsCharacterProxyShapes[0][uVar8][1];
     s_g_physicsCharacterProxyShapes[0][uVar8][1] = (hknpShape *)0x0;
-    s_g_physicsCharacterProxyShapes[1][param_1][1] = s_g_physicsCharacterProxyShapes[1][uVar8][1];
+    s_g_physicsCharacterProxyShapes[1][characterIdx][1] =
+         s_g_physicsCharacterProxyShapes[1][uVar8][1];
     s_g_physicsCharacterProxyInstances[uVar8][0] = 0xffffffff;
-    s_g_physicsCharacterProxyInstances[param_1][1] = s_g_physicsCharacterProxyInstances[uVar8][1];
+    s_g_physicsCharacterProxyInstances[characterIdx][1] =
+         s_g_physicsCharacterProxyInstances[uVar8][1];
     s_g_physicsCharacterProxyDetailInstances[uVar8][0] = 0xffffffff;
-    s_g_physicsCharacterProxyDetailInstances[param_1][1] =
+    s_g_physicsCharacterProxyDetailInstances[characterIdx][1] =
          s_g_physicsCharacterProxyDetailInstances[uVar8][1];
     s_g_physicsCharacterProxyBodies[uVar8][0] = 0xffffff;
     uVar1 = s_g_physicsCharacterProxyBodies[uVar8][1];
     s_g_physicsCharacterProxyDetailBodies[uVar8][0] = 0xffffff;
-    s_g_physicsCharacterProxyBodies[param_1][1] = uVar1;
-    s_g_physicsCharacterProxyDetailBodies[param_1][1] =
+    s_g_physicsCharacterProxyBodies[characterIdx][1] = uVar1;
+    s_g_physicsCharacterProxyDetailBodies[characterIdx][1] =
          s_g_physicsCharacterProxyDetailBodies[uVar8][1];
     s_g_physicsCharacterProxyShapes[1][uVar8][1] = (hknpShape *)0x0;
     s_g_physicsCharacterProxyDetailBodies[uVar8][1] = 0xffffff;
@@ -981,8 +993,8 @@ void __cdecl G_PhysicsChracterProxy_RemoveCharacter(uint param_1)
 
 Physics_MovementType __cdecl
 Physics_AntilagWarpRigidBodyTo
-          (Physics_WorldId param_1,uint param_2,vec3_t *param_3,vec4_t *param_4,vec3_t *param_5,
-          vec4_t *param_6)
+          (Physics_WorldId worldId,uint bodyId,vec3_t *position,vec4_t *orientationAsQuat,
+          vec3_t *restorePosition,vec4_t *restoreOrientationAsQuat)
 
 {
   undefined1 auVar1 [16];
@@ -1007,32 +1019,33 @@ Physics_AntilagWarpRigidBodyTo
                        ,0x1bf,ASSERT_TYPE_ASSERT,"(g_physicsInitialized)",
                        "%s\n\tPhysics: Trying to Warp Rigid Body when system is not initialized");
   }
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                        ,0x1c0,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s\n\tPhysics: Trying to Warp Rigid Body with invalid world index %i");
   }
-  if ((param_2 & 0xffffff) == 0xffffff) {
+  if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                        ,0x1c1,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
                        "%s\n\tPhysics: Trying to Warp Rigid Body with invalid Body in world %i");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_3->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_3->v[2] & 0x7f800000) != 0x7f800000)) {
-    if (((((uint)param_4->v[0] & 0x7f800000) != 0x7f800000) &&
-        (((uint)param_4->v[1] & 0x7f800000) != 0x7f800000)) &&
-       ((((uint)param_4->v[2] & 0x7f800000) != 0x7f800000 &&
-        (((uint)param_4->v[3] & 0x7f800000) != 0x7f800000)))) {
-      local_68.m128_f32[0] = param_3->v[0] * 0.03125;
-      local_68.m128_f32[1] = param_3->v[1] * 0.03125;
-      local_68.m128_f32[2] = param_3->v[2] * 0.03125;
-      auVar1 = vinsertps_avx(ZEXT416((uint)param_4->v[0]),ZEXT416((uint)param_4->v[1]),0x10);
-      auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)param_4->v[2]),0x20);
-      auVar2 = vinsertps_avx(auVar1,ZEXT416((uint)param_4->v[3]),0x30);
+  if (((((uint)position->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)position->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)position->v[2] & 0x7f800000) != 0x7f800000)) {
+    if (((((uint)orientationAsQuat->v[0] & 0x7f800000) != 0x7f800000) &&
+        (((uint)orientationAsQuat->v[1] & 0x7f800000) != 0x7f800000)) &&
+       ((((uint)orientationAsQuat->v[2] & 0x7f800000) != 0x7f800000 &&
+        (((uint)orientationAsQuat->v[3] & 0x7f800000) != 0x7f800000)))) {
+      local_68.m128_f32[0] = position->v[0] * 0.03125;
+      local_68.m128_f32[1] = position->v[1] * 0.03125;
+      local_68.m128_f32[2] = position->v[2] * 0.03125;
+      auVar1 = vinsertps_avx(ZEXT416((uint)orientationAsQuat->v[0]),
+                             ZEXT416((uint)orientationAsQuat->v[1]),0x10);
+      auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)orientationAsQuat->v[2]),0x20);
+      auVar2 = vinsertps_avx(auVar1,ZEXT416((uint)orientationAsQuat->v[3]),0x30);
       auVar1 = vdpps_avx(auVar2,auVar2,0xff);
       auVar8 = vrsqrtps_avx(auVar1);
       fVar3 = auVar8._0_4_;
@@ -1050,15 +1063,15 @@ Physics_AntilagWarpRigidBodyTo
       local_38.m128_f32[2] = auVar1._8_4_ * fVar5 * (float)0x3f000000 * auVar2._8_4_;
       local_38.m128_f32[3] = auVar1._12_4_ * fVar6 * (float)0x3f000000 * auVar2._12_4_;
       PVar7 = HavokPhysics_AntilagWarpRigidBodyTo
-                        (param_1,(hknpBodyId)param_2,(hkVector4f *)&local_68,
+                        (worldId,(hknpBodyId)bodyId,(hkVector4f *)&local_68,
                          (hkQuaternionf *)&local_38,(hkVector4f *)&local_48,
                          (hkQuaternionf *)&local_58);
       if (PVar7 != Physics_MovementType_NoMove) {
-        param_5->v[1] = local_48.m128_f32[1] * 32.0;
-        param_5->v[0] = local_48.m128_f32[0] * 32.0;
-        param_5->v[2] = local_48.m128_f32[2] * 32.0;
-        *(ulong64 *)param_6 = local_58.m128_u64[0];
-        *(ulong64 *)(param_6->v + 2) = local_58.m128_u64[1];
+        restorePosition->v[1] = local_48.m128_f32[1] * 32.0;
+        restorePosition->v[0] = local_48.m128_f32[0] * 32.0;
+        restorePosition->v[2] = local_48.m128_f32[2] * 32.0;
+        *(ulong64 *)restoreOrientationAsQuat = local_58.m128_u64[0];
+        *(ulong64 *)(restoreOrientationAsQuat->v + 2) = local_58.m128_u64[1];
       }
       return PVar7;
     }
@@ -1094,15 +1107,15 @@ Physics_AntilagWarpRigidBodyTo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsCharacterProxy_RemoveCharacter(gentity_s *param_1)
+void __cdecl G_PhysicsCharacterProxy_RemoveCharacter(gentity_s *entity)
 
 {
   bool bVar1;
   hkMonitorStream *this;
   gentity_s **ppgVar2;
-  uint uVar3;
+  uint characterIdx;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x1cf,ASSERT_TYPE_ASSERT,"( entity )","%s");
@@ -1111,18 +1124,18 @@ void __cdecl G_PhysicsCharacterProxy_RemoveCharacter(gentity_s *param_1)
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCharacterProxy_RemoveCharacter");
   }
-  bVar1 = G_PhysicsCharacterProxy_IsEntityRightType(param_1);
+  bVar1 = G_PhysicsCharacterProxy_IsEntityRightType(entity);
   if (bVar1) {
-    uVar3 = 0;
+    characterIdx = 0;
     ppgVar2 = s_g_physicsCharacterProxyEntities;
     do {
-      if (*ppgVar2 == param_1) {
-        G_PhysicsChracterProxy_RemoveCharacter(uVar3);
+      if (*ppgVar2 == entity) {
+        G_PhysicsChracterProxy_RemoveCharacter(characterIdx);
         break;
       }
-      uVar3 = uVar3 + 1;
+      characterIdx = characterIdx + 1;
       ppgVar2 = ppgVar2 + 1;
-    } while (uVar3 < 0xf8);
+    } while (characterIdx < 0xf8);
   }
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
@@ -1157,7 +1170,7 @@ void __cdecl G_PhysicsCharacterProxy_RemoveCharacter(gentity_s *param_1)
 
 void __cdecl
 Physics_AntilagRestoreRigidBodyTo
-          (Physics_WorldId param_1,uint param_2,vec3_t *param_3,vec4_t *param_4)
+          (Physics_WorldId worldId,uint bodyId,vec3_t *position,vec4_t *orientationAsQuat)
 
 {
   float fVar1;
@@ -1188,38 +1201,39 @@ Physics_AntilagRestoreRigidBodyTo
                        ,0x1e4,ASSERT_TYPE_ASSERT,"(g_physicsInitialized)",
                        "%s\n\tPhysics: Trying to Warp Rigid Body when system is not initialized");
   }
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                        ,0x1e5,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s\n\tPhysics: Trying to Warp Rigid Body with invalid world index %i");
   }
-  if ((param_2 & 0xffffff) == 0xffffff) {
+  if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                        ,0x1e6,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
                        "%s\n\tPhysics: Trying to Warp Rigid Body with invalid Body in world %i");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_3->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_3->v[2] & 0x7f800000) != 0x7f800000)) {
-    if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-       ((((uint)param_4->v[2] & 0x7f800000) == 0x7f800000 ||
-        (((uint)param_4->v[3] & 0x7f800000) == 0x7f800000)))) {
+  if (((((uint)position->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)position->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)position->v[2] & 0x7f800000) != 0x7f800000)) {
+    if (((((uint)orientationAsQuat->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)orientationAsQuat->v[1] & 0x7f800000) == 0x7f800000)) ||
+       ((((uint)orientationAsQuat->v[2] & 0x7f800000) == 0x7f800000 ||
+        (((uint)orientationAsQuat->v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x1e8,ASSERT_TYPE_ASSERT,
                          "(!IS_NAN( orientationAsQuat[0] ) && !IS_NAN( orientationAsQuat[1] ) && !IS_NAN( orientationAsQuat[2] ) && !IS_NAN( orientationAsQuat[3] ))"
                          ,"%s\n\tPhysics: Trying to Warp Rigid Body with invalid orientation");
     }
-    fVar1 = param_3->v[0];
-    fVar2 = param_3->v[1];
-    fVar3 = param_3->v[2];
-    auVar5 = vinsertps_avx(ZEXT416((uint)param_4->v[0]),ZEXT416((uint)param_4->v[1]),0x10);
-    auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)param_4->v[2]),0x20);
-    auVar6 = vinsertps_avx(auVar5,ZEXT416((uint)param_4->v[3]),0x30);
+    fVar1 = position->v[0];
+    fVar2 = position->v[1];
+    fVar3 = position->v[2];
+    auVar5 = vinsertps_avx(ZEXT416((uint)orientationAsQuat->v[0]),
+                           ZEXT416((uint)orientationAsQuat->v[1]),0x10);
+    auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)orientationAsQuat->v[2]),0x20);
+    auVar6 = vinsertps_avx(auVar5,ZEXT416((uint)orientationAsQuat->v[3]),0x30);
     auVar5 = vdpps_avx(auVar6,auVar6,0xff);
     auVar13 = vrsqrtps_avx(auVar5);
     fVar7 = auVar13._0_4_;
@@ -1235,7 +1249,7 @@ Physics_AntilagRestoreRigidBodyTo
     local_78 = auVar5._0_4_ * fVar7 * (float)0x3f000000 * auVar6._0_4_;
     fStack_70 = auVar5._8_4_ * fVar9 * (float)0x3f000000 * auVar6._8_4_;
     fStack_6c = auVar5._12_4_ * fVar10 * (float)0x3f000000 * auVar6._12_4_;
-    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                          ,0x27f,ASSERT_TYPE_ASSERT,
@@ -1243,14 +1257,14 @@ Physics_AntilagRestoreRigidBodyTo
                          "%s\n\tHavok Physics: Trying to Warp Rigid Body with invalid world index %i"
                         );
     }
-    if ((param_2 & 0xffffff) == 0xffffff) {
+    if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                          ,0x280,ASSERT_TYPE_ASSERT,"(bodyId.isValid())",
                          "%s\n\tHavok Physics: Trying to Warp Rigid Body with invalid body id for world %i"
                         );
     }
-    pHVar12 = HavokPhysics_GetMutableWorld(param_1);
+    pHVar12 = HavokPhysics_GetMutableWorld(worldId);
     phVar4 = pHVar12->world;
     if (phVar4 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1269,7 +1283,7 @@ Physics_AntilagRestoreRigidBodyTo
     local_68.m_translation.m_quad.m128_u64[1] = (ulong64)(uint)(fVar3 * 0.03125);
     hknpBody::setTransform
               ((hknpBody *)
-               ((ulonglong)(param_2 & 0xffffff) * 0xb0 +
+               ((ulonglong)(bodyId & 0xffffff) * 0xb0 +
                *(longlong *)&(phVar4->m_bodyManager).m_bodies.m_objects),&local_68);
     return;
   }
@@ -1303,26 +1317,26 @@ void __cdecl G_PhysicsCharacterProxy_RemoveAllCharacters(void)
 
 {
   hkMonitorStream *this;
-  uint uVar1;
-  gentity_s **ppgVar2;
+  uint characterIdx;
+  gentity_s **ppgVar1;
   
-  uVar1 = 0;
-  ppgVar2 = s_g_physicsCharacterProxyEntities;
+  characterIdx = 0;
+  ppgVar1 = s_g_physicsCharacterProxyEntities;
   do {
-    if (*ppgVar2 != (gentity_s *)0x0) {
+    if (*ppgVar1 != (gentity_s *)0x0) {
       this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
       if (this != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerBegin(this,"TtG_PhysicsCharacterProxy_RemovePhysics");
       }
-      G_PhysicsCharacterProxy_RemovePhysics(uVar1,PHYSICS_CHARACTERPROXY_TYPE_COLLISION);
-      G_PhysicsCharacterProxy_RemovePhysics(uVar1,PHYSICS_CHARACTERPROXY_TYPE_DETAIL);
+      G_PhysicsCharacterProxy_RemovePhysics(characterIdx,PHYSICS_CHARACTERPROXY_TYPE_COLLISION);
+      G_PhysicsCharacterProxy_RemovePhysics(characterIdx,PHYSICS_CHARACTERPROXY_TYPE_DETAIL);
       if (this != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerEnd(this,"Et");
       }
     }
-    uVar1 = uVar1 + 1;
-    ppgVar2 = ppgVar2 + 1;
-  } while (uVar1 < 0xf8);
+    characterIdx = characterIdx + 1;
+    ppgVar1 = ppgVar1 + 1;
+  } while (characterIdx < 0xf8);
   G_PhysicsCharacterProxy_Clear();
   return;
 }
@@ -1345,13 +1359,13 @@ void __cdecl G_PhysicsCharacterProxy_RemoveAllCharacters(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl G_PhysicsCharacterProxy_GetCollisionPhysicsInstanceId(gentity_s *param_1)
+uint __cdecl G_PhysicsCharacterProxy_GetCollisionPhysicsInstanceId(gentity_s *entity)
 
 {
   gentity_s **ppgVar1;
   uint uVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x1fd,ASSERT_TYPE_ASSERT,"(entity)","%s");
@@ -1359,22 +1373,22 @@ uint __cdecl G_PhysicsCharacterProxy_GetCollisionPhysicsInstanceId(gentity_s *pa
   uVar2 = 0;
   ppgVar1 = s_g_physicsCharacterProxyEntities;
   do {
-    if (param_1 == *ppgVar1) {
+    if (entity == *ppgVar1) {
 LAB_140e86d07:
       if (uVar2 < 0xf8) {
         return s_g_physicsCharacterProxyInstances[(int)uVar2][1];
       }
       break;
     }
-    if (param_1 == ppgVar1[1]) {
+    if (entity == ppgVar1[1]) {
       uVar2 = uVar2 + 1;
       goto LAB_140e86d07;
     }
-    if (param_1 == ppgVar1[2]) {
+    if (entity == ppgVar1[2]) {
       uVar2 = uVar2 + 2;
       goto LAB_140e86d07;
     }
-    if (param_1 == ppgVar1[3]) {
+    if (entity == ppgVar1[3]) {
       uVar2 = uVar2 + 3;
       goto LAB_140e86d07;
     }
@@ -1408,13 +1422,13 @@ LAB_140e86d07:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl G_PhysicsCharacterProxy_GetDetailPhysicsInstanceId(gentity_s *param_1)
+uint __cdecl G_PhysicsCharacterProxy_GetDetailPhysicsInstanceId(gentity_s *entity)
 
 {
   gentity_s **ppgVar1;
   uint uVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x215,ASSERT_TYPE_ASSERT,"(entity)","%s");
@@ -1422,22 +1436,22 @@ uint __cdecl G_PhysicsCharacterProxy_GetDetailPhysicsInstanceId(gentity_s *param
   uVar2 = 0;
   ppgVar1 = s_g_physicsCharacterProxyEntities;
   do {
-    if (param_1 == *ppgVar1) {
+    if (entity == *ppgVar1) {
 LAB_140e86e27:
       if (uVar2 < 0xf8) {
         return s_g_physicsCharacterProxyDetailInstances[(int)uVar2][1];
       }
       break;
     }
-    if (param_1 == ppgVar1[1]) {
+    if (entity == ppgVar1[1]) {
       uVar2 = uVar2 + 1;
       goto LAB_140e86e27;
     }
-    if (param_1 == ppgVar1[2]) {
+    if (entity == ppgVar1[2]) {
       uVar2 = uVar2 + 2;
       goto LAB_140e86e27;
     }
-    if (param_1 == ppgVar1[3]) {
+    if (entity == ppgVar1[3]) {
       uVar2 = uVar2 + 3;
       goto LAB_140e86e27;
     }
@@ -1475,7 +1489,8 @@ LAB_140e86e27:
 
 void __cdecl
 G_PhysicsCharacterProxy_GetCollisionBounds
-          (DObj *param_1,entityState_t *param_2,int param_3,EffectiveStance param_4,Bounds *param_5)
+          (DObj *dobj,entityState_t *es,int suitIndex,EffectiveStance stance,
+          Bounds *outCollisionBounds)
 
 {
   byte bVar1;
@@ -1484,26 +1499,26 @@ G_PhysicsCharacterProxy_GetCollisionBounds
   bool bVar4;
   Bounds *pBVar5;
   
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x22d,ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_5 == (Bounds *)0x0) {
+  if (outCollisionBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x22e,ASSERT_TYPE_ASSERT,"(outCollisionBounds)","%s");
   }
-  *(undefined8 *)&param_5->midPoint = 0;
-  *(undefined8 *)((longlong)&param_5->midPoint + 8) = 0x41700000420c0000;
-  *(undefined8 *)((longlong)&param_5->halfSize + 4) = 0x420c000041700000;
-  if (param_2 == (entityState_t *)0x0) {
+  *(undefined8 *)&outCollisionBounds->midPoint = 0;
+  *(undefined8 *)((longlong)&outCollisionBounds->midPoint + 8) = 0x41700000420c0000;
+  *(undefined8 *)((longlong)&outCollisionBounds->halfSize + 4) = 0x420c000041700000;
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7b1,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if ((param_2->eType - ET_PLAYER & 0xffef) == 0) {
-    if (PM_EFF_STANCE_LASTSTANDCRAWL < param_4) {
+  if ((es->eType - ET_PLAYER & 0xffef) == 0) {
+    if (PM_EFF_STANCE_LASTSTANDCRAWL < stance) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                          ,0x236,ASSERT_TYPE_ASSERT,
@@ -1513,18 +1528,18 @@ G_PhysicsCharacterProxy_GetCollisionBounds
                         );
     }
     bVar4 = Com_GameMode_SupportsFeature(USE_PLAYER_POSE);
-    if ((!bVar4) || (param_2->eType != ET_PLAYER)) {
-      param_4 = PM_EFF_STANCE_DEFAULT;
+    if ((!bVar4) || (es->eType != ET_PLAYER)) {
+      stance = PM_EFF_STANCE_DEFAULT;
     }
-    pBVar5 = BG_Suit_GetBounds(param_3,param_4);
+    pBVar5 = BG_Suit_GetBounds(suitIndex,stance);
     uVar3 = *(undefined8 *)((longlong)&pBVar5->midPoint + 8);
-    *(undefined8 *)&param_5->midPoint = *(undefined8 *)&pBVar5->midPoint;
-    *(undefined8 *)((longlong)&param_5->midPoint + 8) = uVar3;
-    *(undefined8 *)((longlong)&param_5->halfSize + 4) =
+    *(undefined8 *)&outCollisionBounds->midPoint = *(undefined8 *)&pBVar5->midPoint;
+    *(undefined8 *)((longlong)&outCollisionBounds->midPoint + 8) = uVar3;
+    *(undefined8 *)((longlong)&outCollisionBounds->halfSize + 4) =
          *(undefined8 *)((longlong)&pBVar5->halfSize + 4);
   }
-  if ((param_1 != (DObj *)0x0) && (param_1->numModels != '\0')) {
-    bVar1 = (*param_1->models)->characterCollBoundsType;
+  if ((dobj != (DObj *)0x0) && (dobj->numModels != '\0')) {
+    bVar1 = (*dobj->models)->characterCollBoundsType;
     if (9 < bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
@@ -1535,19 +1550,18 @@ G_PhysicsCharacterProxy_GetCollisionBounds
                         );
     }
     if (bVar1 == 1) {
-      if (((param_2->eType - ET_ACTOR & 0xfffd) == 0) && (((param_2->lerp).u.actor.flags & 1) != 0))
-      {
-        *(undefined8 *)&param_5->midPoint = 0;
-        *(undefined8 *)((longlong)&param_5->midPoint + 8) = 0x4170000042100000;
+      if (((es->eType - ET_ACTOR & 0xfffd) == 0) && (((es->lerp).u.actor.flags & 1) != 0)) {
+        *(undefined8 *)&outCollisionBounds->midPoint = 0;
+        *(undefined8 *)((longlong)&outCollisionBounds->midPoint + 8) = 0x4170000042100000;
         auVar2 = vshufps_avx(ZEXT816((ulonglong)0x4210000041700000),
                              ZEXT816((ulonglong)0x4210000041700000),0x55);
-        *(undefined8 *)((longlong)&param_5->halfSize + 4) = 0x4210000041700000;
-        (param_5->midPoint).v[2] = auVar2._0_4_ - 41.0;
-        (param_5->halfSize).v[2] = auVar2._0_4_;
+        *(undefined8 *)((longlong)&outCollisionBounds->halfSize + 4) = 0x4210000041700000;
+        (outCollisionBounds->midPoint).v[2] = auVar2._0_4_ - 41.0;
+        (outCollisionBounds->halfSize).v[2] = auVar2._0_4_;
       }
     }
     else {
-      PhysicsCharacterProxy_GetCollisionBounds(param_5,bVar1 != 0);
+      PhysicsCharacterProxy_GetCollisionBounds(outCollisionBounds,bVar1 != 0);
     }
   }
   return;
@@ -1593,7 +1607,7 @@ G_PhysicsCharacterProxy_GetCollisionBounds
 
 bool __cdecl
 G_PhysicsCharacterProxy_UpdateSimulatingBodiesVelocity
-          (uint param_1,gentity_s *param_2,float param_3)
+          (uint characterIdx,gentity_s *entity,float velocityScale)
 
 {
   bool bVar1;
@@ -1602,13 +1616,13 @@ G_PhysicsCharacterProxy_UpdateSimulatingBodiesVelocity
   hknpBodyId hVar4;
   Physics_MovementType PVar5;
   undefined4 extraout_var;
-  playerState_s *ppVar6;
-  GHandler *pGVar7;
-  Physics_CharacterProxy_Type PVar8;
-  ulonglong uVar9;
-  bool bVar10;
-  ulonglong uVar11;
-  float fVar12;
+  playerState_s *ps;
+  GHandler *handler;
+  Physics_CharacterProxy_Type type;
+  ulonglong uVar6;
+  bool bVar7;
+  ulonglong uVar8;
+  float stepTimeOverride;
   undefined1 auStackY_f8 [32];
   undefined1 local_b8 [8];
   vec3_t local_b0;
@@ -1617,20 +1631,20 @@ G_PhysicsCharacterProxy_UpdateSimulatingBodiesVelocity
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_f8;
-  bVar10 = false;
-  uVar9 = 0;
-  fVar12 = 0.0;
-  uVar11 = uVar9;
+  bVar7 = false;
+  uVar6 = 0;
+  stepTimeOverride = 0.0;
+  uVar8 = uVar6;
   do {
-    bVar1 = G_PhysicsCharacterProxy_ShouldEntityHavePhysics(param_2);
-    PVar8 = (Physics_CharacterProxy_Type)uVar9;
+    bVar1 = G_PhysicsCharacterProxy_ShouldEntityHavePhysics(entity);
+    type = (Physics_CharacterProxy_Type)uVar6;
     if (bVar1) {
-      bVar1 = G_PhysicsCharacterProxy_EntityChangedShape(param_1,PVar8);
+      bVar1 = G_PhysicsCharacterProxy_EntityChangedShape(characterIdx,type);
       if (bVar1) {
-        G_PhysicsCharacterProxy_RemovePhysics(param_1,PVar8);
-        G_PhysicsCharacterProxy_CreatePhysics(param_1,PVar8);
+        G_PhysicsCharacterProxy_RemovePhysics(characterIdx,type);
+        G_PhysicsCharacterProxy_CreatePhysics(characterIdx,type);
       }
-      uVar3 = s_g_physicsCharacterProxyInstances[param_1][uVar11];
+      uVar3 = s_g_physicsCharacterProxyInstances[characterIdx][uVar8];
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -1683,7 +1697,7 @@ G_PhysicsCharacterProxy_UpdateSimulatingBodiesVelocity
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (s_g_physicsCharacterProxyInstances[param_1][uVar11] == 0xffffffff) {
+      if (s_g_physicsCharacterProxyInstances[characterIdx][uVar8] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -1701,36 +1715,36 @@ G_PhysicsCharacterProxy_UpdateSimulatingBodiesVelocity
       }
       hVar4 = HavokPhysics_GetRigidBodyID
                         ((Physics_WorldId)local_b8,0,
-                         s_g_physicsCharacterProxyInstances[param_1][uVar11]);
-      local_b0.v[0] = (param_2->r).currentOrigin.v[0];
-      local_b0.v[1] = (param_2->r).currentOrigin.v[1];
+                         s_g_physicsCharacterProxyInstances[characterIdx][uVar8]);
+      local_b0.v[0] = (entity->r).currentOrigin.v[0];
+      local_b0.v[1] = (entity->r).currentOrigin.v[1];
       uVar3 = *(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex);
-      local_b0.v[2] = (param_2->r).currentOrigin.v[2];
-      AnglesToQuat(&(param_2->r).currentAngles,&local_a0);
-      ppVar6 = G_GetEntityPlayerStateConst(param_2);
-      if (ppVar6 != (playerState_s *)0x0) {
+      local_b0.v[2] = (entity->r).currentOrigin.v[2];
+      AnglesToQuat(&(entity->r).currentAngles,&local_a0);
+      ps = G_GetEntityPlayerStateConst(entity);
+      if (ps != (playerState_s *)0x0) {
         if (GAntiLag::ms_gAntiLagData == (GAntiLag *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.h",0xd1,
                              ASSERT_TYPE_ASSERT,"( ms_gAntiLagData )","%s");
         }
         cVar2 = (**(code **)(GAntiLag::ms_gAntiLagData->_padding_ + 0x18))
-                          (GAntiLag::ms_gAntiLagData,ppVar6->clientNum);
+                          (GAntiLag::ms_gAntiLagData,ps->clientNum);
         if (cVar2 == '\0') {
-          pGVar7 = GHandler::getHandler();
-          WorldUpReferenceFrame::WorldUpReferenceFrame(&local_90,ppVar6,(BgHandler *)pGVar7);
+          handler = GHandler::getHandler();
+          WorldUpReferenceFrame::WorldUpReferenceFrame(&local_90,ps,(BgHandler *)handler);
           WorldUpReferenceFrame::ApplyReferenceFrameToQuat(&local_90,&local_a0);
         }
       }
       PVar5 = Physics_KeyframeRigidBodyTo
-                        (PHYSICS_WORLD_ID_FIRST,uVar3,&local_b0,&local_a0,param_3,true,false,fVar12)
-      ;
-      bVar10 = (bool)(bVar10 | PVar5 == Physics_MovementType_Warped);
+                        (PHYSICS_WORLD_ID_FIRST,uVar3,&local_b0,&local_a0,velocityScale,true,false,
+                         stepTimeOverride);
+      bVar7 = (bool)(bVar7 | PVar5 == Physics_MovementType_Warped);
     }
-    uVar9 = (ulonglong)(PVar8 + PHYSICS_CHARACTERPROXY_TYPE_COLLISION);
-    uVar11 = uVar11 + 1;
-    if (1 < (int)(PVar8 + PHYSICS_CHARACTERPROXY_TYPE_COLLISION)) {
-      return bVar10;
+    uVar6 = (ulonglong)(type + PHYSICS_CHARACTERPROXY_TYPE_COLLISION);
+    uVar8 = uVar8 + 1;
+    if (1 < (int)(type + PHYSICS_CHARACTERPROXY_TYPE_COLLISION)) {
+      return bVar7;
     }
   } while( true );
 }
@@ -1760,17 +1774,18 @@ G_PhysicsCharacterProxy_UpdateSimulatingBodiesVelocity
 
 Physics_MovementType __cdecl
 HavokPhysics_AntilagWarpRigidBodyTo
-          (Physics_WorldId param_1,hknpBodyId param_2,hkVector4f *param_3,hkQuaternionf *param_4,
-          hkVector4f *param_5,hkQuaternionf *param_6)
+          (Physics_WorldId worldId,hknpBodyId bodyId,hkVector4f *hkPosition,
+          hkQuaternionf *hkOrientation,hkVector4f *hkRestorePosition,
+          hkQuaternionf *hkRestoreOrientation)
 
 {
-  hknpWorld *phVar1;
-  ulong64 uVar2;
-  bool bVar3;
-  uint uVar4;
-  Physics_MovementType PVar5;
-  HavokPhysicsWorld *pHVar6;
-  hkTransformf *phVar7;
+  hknpWorld *world;
+  ulong64 uVar1;
+  bool bVar2;
+  uint uVar3;
+  Physics_MovementType PVar4;
+  HavokPhysicsWorld *pHVar5;
+  hkTransformf *t;
   hknpBroadPhase *this;
   hknpBodyId local_res10 [2];
   undefined1 auStackY_c8 [32];
@@ -1779,8 +1794,8 @@ HavokPhysics_AntilagWarpRigidBodyTo
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_res10[0].m_serialAndIndex = param_2.m_serialAndIndex;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  local_res10[0].m_serialAndIndex = bodyId.m_serialAndIndex;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,0x259,ASSERT_TYPE_ASSERT,
@@ -1788,52 +1803,52 @@ HavokPhysics_AntilagWarpRigidBodyTo
                        "%s\n\tHavok Physics: Trying to Warp Rigid Body with invalid world index %i")
     ;
   }
-  if ((param_2.m_serialAndIndex & 0xffffff) == 0xffffff) {
+  if ((bodyId.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,0x25a,ASSERT_TYPE_ASSERT,"(bodyId.isValid())",
                        "%s\n\tHavok Physics: Trying to Warp Rigid Body with invalid body id for world %i"
                       );
   }
-  pHVar6 = HavokPhysics_GetMutableWorld(param_1);
-  phVar1 = pHVar6->world;
-  if (phVar1 == (hknpWorld *)0x0) {
+  pHVar5 = HavokPhysics_GetMutableWorld(worldId);
+  world = pHVar5->world;
+  if (world == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,0x25e,ASSERT_TYPE_ASSERT,"(world)",
                        "%s\n\tHavokPhysics WarpRigidBodyTo %i: world is NULL");
   }
-  uVar4 = hkQuaternionf::isOk(param_4,0.001);
-  if (uVar4 == 0) {
+  uVar3 = hkQuaternionf::isOk(hkOrientation,0.001);
+  if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,0x261,ASSERT_TYPE_ASSERT,"(hkOrientation.isOk())","%s");
   }
-  hkRotationImpl<float>::set(&local_78.m_rotation,param_4);
-  local_78.m_translation.m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
-  local_78.m_translation.m_quad.m128_u64[1] = (param_3->m_quad).m128_u64[1];
-  phVar7 = (hkTransformf *)
-           (**(code **)(*(longlong *)&phVar1->field_0x20 + 0x80))
-                     (&phVar1->field_0x20,local_res10[0].m_serialAndIndex);
+  hkRotationImpl<float>::set(&local_78.m_rotation,hkOrientation);
+  local_78.m_translation.m_quad.m128_u64[0] = (hkPosition->m_quad).m128_u64[0];
+  local_78.m_translation.m_quad.m128_u64[1] = (hkPosition->m_quad).m128_u64[1];
+  t = (hkTransformf *)
+      (**(code **)(*(longlong *)&world->field_0x20 + 0x80))
+                (&world->field_0x20,local_res10[0].m_serialAndIndex);
   local_88[0] = 1e-05;
-  bVar3 = hkTransformf::isApproximatelyEqual(&local_78,phVar7,local_88);
-  if (bVar3) {
-    PVar5 = Physics_MovementType_NoMove;
+  bVar2 = hkTransformf::isApproximatelyEqual(&local_78,t,local_88);
+  if (bVar2) {
+    PVar4 = Physics_MovementType_NoMove;
   }
   else {
-    uVar2 = (phVar7->m_translation).m_quad.m128_u64[1];
-    (param_5->m_quad).m128_u64[0] = (phVar7->m_translation).m_quad.m128_u64[0];
-    (param_5->m_quad).m128_u64[1] = uVar2;
-    hkQuaternionf::set(param_6,(hkRotationImpl<float> *)phVar7);
+    uVar1 = (t->m_translation).m_quad.m128_u64[1];
+    (hkRestorePosition->m_quad).m128_u64[0] = (t->m_translation).m_quad.m128_u64[0];
+    (hkRestorePosition->m_quad).m128_u64[1] = uVar1;
+    hkQuaternionf::set(hkRestoreOrientation,(hkRotationImpl<float> *)t);
     hknpBody::setTransform
               ((hknpBody *)
                ((ulonglong)(local_res10[0].m_serialAndIndex & 0xffffff) * 0xb0 +
-               *(longlong *)&(phVar1->m_bodyManager).m_bodies.m_objects),&local_78);
-    this = hknpWorldUtil::getUndecoratedBroadPhase(phVar1);
+               *(longlong *)&(world->m_bodyManager).m_bodies.m_objects),&local_78);
+    this = hknpWorldUtil::getUndecoratedBroadPhase(world);
     hknpBroadPhase::markBodiesAntilag(this,local_res10,1,4);
-    PVar5 = Physics_MovementType_Warped;
+    PVar4 = Physics_MovementType_Warped;
   }
-  return PVar5;
+  return PVar4;
 }
 
 
@@ -1874,7 +1889,7 @@ HavokPhysics_AntilagWarpRigidBodyTo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_PhysicsCharacterProxy_TeleportDetailBodies(uint param_1,gentity_s *param_2)
+void __cdecl G_PhysicsCharacterProxy_TeleportDetailBodies(uint characterIdx,gentity_s *entity)
 
 {
   bool bVar1;
@@ -1882,10 +1897,10 @@ void __cdecl G_PhysicsCharacterProxy_TeleportDetailBodies(uint param_1,gentity_s
   uint uVar3;
   hknpBodyId hVar4;
   undefined4 extraout_var;
-  playerState_s *ppVar5;
-  GHandler *pGVar6;
-  Physics_CharacterProxy_Type PVar7;
-  uint *puVar8;
+  playerState_s *ps;
+  GHandler *handler;
+  Physics_CharacterProxy_Type type;
+  uint *puVar5;
   undefined1 auStackY_d8 [32];
   undefined1 local_98 [8];
   vec3_t local_90;
@@ -1894,15 +1909,15 @@ void __cdecl G_PhysicsCharacterProxy_TeleportDetailBodies(uint param_1,gentity_s
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
-  PVar7 = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
-  puVar8 = s_g_physicsCharacterProxyDetailInstances[param_1];
+  type = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
+  puVar5 = s_g_physicsCharacterProxyDetailInstances[characterIdx];
   while( true ) {
-    bVar1 = G_PhysicsCharacterProxy_EntityChangedShape(param_1,PVar7);
+    bVar1 = G_PhysicsCharacterProxy_EntityChangedShape(characterIdx,type);
     if (bVar1) {
-      G_PhysicsCharacterProxy_RemovePhysics(param_1,PVar7);
-      G_PhysicsCharacterProxy_CreatePhysics(param_1,PVar7);
+      G_PhysicsCharacterProxy_RemovePhysics(characterIdx,type);
+      G_PhysicsCharacterProxy_CreatePhysics(characterIdx,type);
     }
-    uVar3 = *puVar8;
+    uVar3 = *puVar5;
     if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -1949,7 +1964,7 @@ void __cdecl G_PhysicsCharacterProxy_TeleportDetailBodies(uint param_1,gentity_s
                          ,"%s");
     }
     if (g_physicsInitialized == false) break;
-    if (*puVar8 == 0xffffffff) {
+    if (*puVar5 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -1965,31 +1980,31 @@ void __cdecl G_PhysicsCharacterProxy_TeleportDetailBodies(uint param_1,gentity_s
                          "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                         );
     }
-    hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_98,1,*puVar8);
-    local_90.v[0] = (param_2->r).currentOrigin.v[0];
-    local_90.v[1] = (param_2->r).currentOrigin.v[1];
-    local_90.v[2] = (param_2->r).currentOrigin.v[2];
+    hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_98,1,*puVar5);
+    local_90.v[0] = (entity->r).currentOrigin.v[0];
+    local_90.v[1] = (entity->r).currentOrigin.v[1];
+    local_90.v[2] = (entity->r).currentOrigin.v[2];
     uVar3 = *(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex);
-    AnglesToQuat(&(param_2->r).currentAngles,&local_80);
-    ppVar5 = G_GetEntityPlayerStateConst(param_2);
-    if (ppVar5 != (playerState_s *)0x0) {
+    AnglesToQuat(&(entity->r).currentAngles,&local_80);
+    ps = G_GetEntityPlayerStateConst(entity);
+    if (ps != (playerState_s *)0x0) {
       if (GAntiLag::ms_gAntiLagData == (GAntiLag *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.h",0xd1,
                            ASSERT_TYPE_ASSERT,"( ms_gAntiLagData )","%s");
       }
       cVar2 = (**(code **)(GAntiLag::ms_gAntiLagData->_padding_ + 0x18))
-                        (GAntiLag::ms_gAntiLagData,ppVar5->clientNum);
+                        (GAntiLag::ms_gAntiLagData,ps->clientNum);
       if (cVar2 == '\0') {
-        pGVar6 = GHandler::getHandler();
-        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_70,ppVar5,(BgHandler *)pGVar6);
+        handler = GHandler::getHandler();
+        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_70,ps,(BgHandler *)handler);
         WorldUpReferenceFrame::ApplyReferenceFrameToQuat(&local_70,&local_80);
       }
     }
     Physics_WarpRigidBodyTo(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar3,&local_90,&local_80,false,true);
-    PVar7 = PVar7 + PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
-    puVar8 = puVar8 + 1;
-    if (1 < (int)PVar7) {
+    type = type + PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
+    puVar5 = puVar5 + 1;
+    if (1 < (int)type) {
       return;
     }
   }
@@ -2037,20 +2052,20 @@ void __cdecl G_PhysicsCharacterProxy_TeleportDetailBodies(uint param_1,gentity_s
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
+void __cdecl G_PhysicsCharacterProxy_Teleport(uint characterIdx,gentity_s *entity)
 
 {
-  uint uVar1;
-  bool bVar2;
-  char cVar3;
-  uint uVar4;
-  hknpBodyId hVar5;
+  uint bodyId;
+  bool bVar1;
+  char cVar2;
+  uint uVar3;
+  hknpBodyId hVar4;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
-  playerState_s *ppVar6;
-  GHandler *pGVar7;
-  Physics_CharacterProxy_Type PVar8;
-  longlong lVar9;
+  playerState_s *ps;
+  GHandler *handler;
+  Physics_CharacterProxy_Type type;
+  longlong lVar5;
   undefined1 auStackY_d8 [32];
   undefined1 local_98 [4];
   undefined1 local_94 [4];
@@ -2060,15 +2075,15 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
-  PVar8 = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
-  lVar9 = (ulonglong)param_1 << 3;
+  type = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
+  lVar5 = (ulonglong)characterIdx << 3;
   while( true ) {
-    bVar2 = G_PhysicsCharacterProxy_EntityChangedShape(param_1,PVar8);
-    if (bVar2) {
-      G_PhysicsCharacterProxy_RemovePhysics(param_1,PVar8);
-      G_PhysicsCharacterProxy_CreatePhysics(param_1,PVar8);
+    bVar1 = G_PhysicsCharacterProxy_EntityChangedShape(characterIdx,type);
+    if (bVar1) {
+      G_PhysicsCharacterProxy_RemovePhysics(characterIdx,type);
+      G_PhysicsCharacterProxy_CreatePhysics(characterIdx,type);
     }
-    uVar4 = *(uint *)((longlong)s_g_physicsCharacterProxyInstances[0] + lVar9);
+    uVar3 = *(uint *)((longlong)s_g_physicsCharacterProxyInstances[0] + lVar5);
     if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2076,7 +2091,7 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
                          "%s\n\tPhysics: Trying to Get Number of Rigid Bodies when system is not initialized"
                         );
     }
-    if (uVar4 == 0xffffffff) {
+    if (uVar3 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x49,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -2092,7 +2107,7 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
                          "%s\n\tPhysics: Trying to Get Number of Rigid Bodies in server world %i when server worlds have not been set up"
                         );
     }
-    if (uVar4 == 0xffffffff) {
+    if (uVar3 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                          ,0x7c,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -2105,16 +2120,16 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
                          ,0x80,ASSERT_TYPE_ASSERT,"(havokPhysicsWorld->world)",
                          "%s\n\tHavokPhysics Get rigid Body count %i: world is NULL");
     }
-    uVar4 = HavokPhysicsInstanceManager_GetBodyCount(&g_havokPhysicsWorlds[0].instanceManager,uVar4)
+    uVar3 = HavokPhysicsInstanceManager_GetBodyCount(&g_havokPhysicsWorlds[0].instanceManager,uVar3)
     ;
-    if (uVar4 != 1) {
+    if (uVar3 != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                          ,0x2c0,ASSERT_TYPE_ASSERT,
                          "(Physics_GetNumRigidBodys( PHYSICS_WORLD_ID_SERVER_MAIN, s_g_physicsCharacterProxyInstances[characterIdx][type] ) == 1)"
                          ,"%s");
     }
-    uVar4 = *(uint *)((longlong)s_g_physicsCharacterProxyInstances[0] + lVar9);
+    uVar3 = *(uint *)((longlong)s_g_physicsCharacterProxyInstances[0] + lVar5);
     if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2122,7 +2137,7 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
                          "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                         );
     }
-    if (uVar4 == 0xffffffff) {
+    if (uVar3 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -2138,9 +2153,9 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
                          "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                         );
     }
-    hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_98,0,uVar4);
-    uVar4 = *(uint *)((longlong)s_g_physicsCharacterProxyDetailInstances[0] + lVar9);
-    uVar1 = *(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex);
+    hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_98,0,uVar3);
+    uVar3 = *(uint *)((longlong)s_g_physicsCharacterProxyDetailInstances[0] + lVar5);
+    bodyId = *(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex);
     if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2148,7 +2163,7 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
                          "%s\n\tPhysics: Trying to Get Number of Rigid Bodies when system is not initialized"
                         );
     }
-    if (uVar4 == 0xffffffff) {
+    if (uVar3 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x49,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -2164,7 +2179,7 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
                          "%s\n\tPhysics: Trying to Get Number of Rigid Bodies in server world %i when server worlds have not been set up"
                         );
     }
-    if (uVar4 == 0xffffffff) {
+    if (uVar3 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                          ,0x7c,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -2177,10 +2192,10 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
                          ,0x80,ASSERT_TYPE_ASSERT,"(havokPhysicsWorld->world)",
                          "%s\n\tHavokPhysics Get rigid Body count %i: world is NULL");
     }
-    uVar4 = HavokPhysicsInstanceManager_GetBodyCount(&g_havokPhysicsWorlds[1].instanceManager,uVar4)
+    uVar3 = HavokPhysicsInstanceManager_GetBodyCount(&g_havokPhysicsWorlds[1].instanceManager,uVar3)
     ;
-    if (uVar4 != 1) break;
-    uVar4 = *(uint *)((longlong)s_g_physicsCharacterProxyDetailInstances[0] + lVar9);
+    if (uVar3 != 1) break;
+    uVar3 = *(uint *)((longlong)s_g_physicsCharacterProxyDetailInstances[0] + lVar5);
     if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2188,7 +2203,7 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
                          "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                         );
     }
-    if (uVar4 == 0xffffffff) {
+    if (uVar3 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -2204,32 +2219,32 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
                          "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                         );
     }
-    hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_94,1,uVar4);
-    local_90.v[0] = (param_2->r).currentOrigin.v[0];
-    local_90.v[1] = (param_2->r).currentOrigin.v[1];
-    local_90.v[2] = (param_2->r).currentOrigin.v[2];
-    uVar4 = *(uint *)CONCAT44(extraout_var_00,hVar5.m_serialAndIndex);
-    AnglesToQuat(&(param_2->r).currentAngles,&local_80);
-    ppVar6 = G_GetEntityPlayerStateConst(param_2);
-    if (ppVar6 != (playerState_s *)0x0) {
+    hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_94,1,uVar3);
+    local_90.v[0] = (entity->r).currentOrigin.v[0];
+    local_90.v[1] = (entity->r).currentOrigin.v[1];
+    local_90.v[2] = (entity->r).currentOrigin.v[2];
+    uVar3 = *(uint *)CONCAT44(extraout_var_00,hVar4.m_serialAndIndex);
+    AnglesToQuat(&(entity->r).currentAngles,&local_80);
+    ps = G_GetEntityPlayerStateConst(entity);
+    if (ps != (playerState_s *)0x0) {
       if (GAntiLag::ms_gAntiLagData == (GAntiLag *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.h",0xd1,
                            ASSERT_TYPE_ASSERT,"( ms_gAntiLagData )","%s");
       }
-      cVar3 = (**(code **)(GAntiLag::ms_gAntiLagData->_padding_ + 0x18))
-                        (GAntiLag::ms_gAntiLagData,ppVar6->clientNum);
-      if (cVar3 == '\0') {
-        pGVar7 = GHandler::getHandler();
-        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_70,ppVar6,(BgHandler *)pGVar7);
+      cVar2 = (**(code **)(GAntiLag::ms_gAntiLagData->_padding_ + 0x18))
+                        (GAntiLag::ms_gAntiLagData,ps->clientNum);
+      if (cVar2 == '\0') {
+        handler = GHandler::getHandler();
+        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_70,ps,(BgHandler *)handler);
         WorldUpReferenceFrame::ApplyReferenceFrameToQuat(&local_70,&local_80);
       }
     }
-    Physics_WarpRigidBodyTo(PHYSICS_WORLD_ID_FIRST,uVar1,&local_90,&local_80,false,true);
-    Physics_WarpRigidBodyTo(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar4,&local_90,&local_80,false,true);
-    PVar8 = PVar8 + PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
-    lVar9 = lVar9 + 4;
-    if (1 < (int)PVar8) {
+    Physics_WarpRigidBodyTo(PHYSICS_WORLD_ID_FIRST,bodyId,&local_90,&local_80,false,true);
+    Physics_WarpRigidBodyTo(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar3,&local_90,&local_80,false,true);
+    type = type + PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
+    lVar5 = lVar5 + 4;
+    if (1 < (int)type) {
       return;
     }
   }
@@ -2260,14 +2275,14 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(uint param_1,gentity_s *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_PhysicsCharacterProxy_Teleport(gentity_s *param_1,bool param_2)
+void __cdecl G_PhysicsCharacterProxy_Teleport(gentity_s *entity,bool bUpdateBroadphase)
 
 {
   bool bVar1;
   hkMonitorStream *this;
-  uint uVar2;
+  uint characterIdx;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x2e1,ASSERT_TYPE_ASSERT,"( entity )","%s");
@@ -2276,27 +2291,27 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(gentity_s *param_1,bool param_2)
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCharacterProxy_Teleport");
   }
-  if (s_g_physicsCharacterProxyIndices[(param_1->s).number] != 0) {
-    uVar2 = (int)s_g_physicsCharacterProxyIndices[(param_1->s).number] - 1;
+  if (s_g_physicsCharacterProxyIndices[(entity->s).number] != 0) {
+    characterIdx = (int)s_g_physicsCharacterProxyIndices[(entity->s).number] - 1;
     Sys_ProfBeginNamedEvent(0xffff00ff,"G_PhysicsCharacterProxy_Teleport");
-    bVar1 = G_PhysicsCharacterProxy_IsEntityValid(param_1);
+    bVar1 = G_PhysicsCharacterProxy_IsEntityValid(entity);
     if (bVar1) {
-      bVar1 = G_PhysicsCharacterProxy_ShouldEntityHavePhysics(param_1);
+      bVar1 = G_PhysicsCharacterProxy_ShouldEntityHavePhysics(entity);
       if (bVar1) {
-        if (s_g_physicsCharacterProxyInstances[uVar2][1] == 0xffffffff) {
-          G_PhysicsCharacterProxy_CreatePhysics(uVar2);
+        if (s_g_physicsCharacterProxyInstances[characterIdx][1] == 0xffffffff) {
+          G_PhysicsCharacterProxy_CreatePhysics(characterIdx);
         }
-        G_PhysicsCharacterProxy_Teleport(uVar2,param_1);
-        if (param_2) {
+        G_PhysicsCharacterProxy_Teleport(characterIdx,entity);
+        if (bUpdateBroadphase) {
           Physics_UpdateBroadphase(PHYSICS_WORLD_ID_FIRST,true);
         }
       }
-      else if (s_g_physicsCharacterProxyInstances[uVar2][1] != 0xffffffff) {
-        G_PhysicsCharacterProxy_RemovePhysics(uVar2);
+      else if (s_g_physicsCharacterProxyInstances[characterIdx][1] != 0xffffffff) {
+        G_PhysicsCharacterProxy_RemovePhysics(characterIdx);
       }
     }
     else {
-      G_PhysicsChracterProxy_RemoveCharacter(uVar2);
+      G_PhysicsChracterProxy_RemoveCharacter(characterIdx);
     }
     Sys_ProfEndNamedEvent();
   }
@@ -2327,14 +2342,14 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(gentity_s *param_1,bool param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsCharacterProxy_Teleport(bool param_1)
+void __cdecl G_PhysicsCharacterProxy_Teleport(bool bUpdateBroadphase)
 
 {
-  gentity_s *pgVar1;
-  bool bVar2;
+  gentity_s *entity;
+  bool bVar1;
   hkMonitorStream *this;
-  uint uVar3;
-  ulonglong uVar4;
+  uint characterIdx;
+  ulonglong uVar2;
   
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this != (hkMonitorStream *)0x0) {
@@ -2342,40 +2357,40 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(bool param_1)
   }
   Sys_ProfBeginNamedEvent(0xffff00ff,"proxy teleport");
   Sys_ProfBeginNamedEvent(0xffff00ff,"proxy teleport warp");
-  uVar4 = 0;
+  uVar2 = 0;
   if (s_g_physicsCharacterProxyEntityCount != 0) {
     do {
-      pgVar1 = s_g_physicsCharacterProxyEntities[uVar4];
-      uVar3 = (uint)uVar4;
-      if (pgVar1 == (gentity_s *)0x0) {
-        uVar4 = (ulonglong)(uVar3 + 1);
+      entity = s_g_physicsCharacterProxyEntities[uVar2];
+      characterIdx = (uint)uVar2;
+      if (entity == (gentity_s *)0x0) {
+        uVar2 = (ulonglong)(characterIdx + 1);
       }
       else {
-        bVar2 = G_PhysicsCharacterProxy_IsEntityRightType(pgVar1);
-        if ((bVar2) && (0 < pgVar1->health)) {
-          bVar2 = G_PhysicsCharacterProxy_ShouldEntityHavePhysics(pgVar1);
-          if (bVar2) {
-            if (s_g_physicsCharacterProxyInstances[uVar4][1] == 0xffffffff) {
-              G_PhysicsCharacterProxy_CreatePhysics(uVar3);
+        bVar1 = G_PhysicsCharacterProxy_IsEntityRightType(entity);
+        if ((bVar1) && (0 < entity->health)) {
+          bVar1 = G_PhysicsCharacterProxy_ShouldEntityHavePhysics(entity);
+          if (bVar1) {
+            if (s_g_physicsCharacterProxyInstances[uVar2][1] == 0xffffffff) {
+              G_PhysicsCharacterProxy_CreatePhysics(characterIdx);
             }
-            G_PhysicsCharacterProxy_Teleport(uVar3,pgVar1);
-            uVar4 = (ulonglong)(uVar3 + 1);
+            G_PhysicsCharacterProxy_Teleport(characterIdx,entity);
+            uVar2 = (ulonglong)(characterIdx + 1);
           }
           else {
-            if (s_g_physicsCharacterProxyInstances[uVar4][1] != 0xffffffff) {
-              G_PhysicsCharacterProxy_RemovePhysics(uVar3);
+            if (s_g_physicsCharacterProxyInstances[uVar2][1] != 0xffffffff) {
+              G_PhysicsCharacterProxy_RemovePhysics(characterIdx);
             }
-            uVar4 = (ulonglong)(uVar3 + 1);
+            uVar2 = (ulonglong)(characterIdx + 1);
           }
         }
         else {
-          G_PhysicsChracterProxy_RemoveCharacter(uVar3);
+          G_PhysicsChracterProxy_RemoveCharacter(characterIdx);
         }
       }
-    } while ((uint)uVar4 < s_g_physicsCharacterProxyEntityCount);
+    } while ((uint)uVar2 < s_g_physicsCharacterProxyEntityCount);
   }
   Sys_ProfEndNamedEvent();
-  if (param_1) {
+  if (bUpdateBroadphase) {
     Sys_ProfBeginNamedEvent(0xffff00ff,"proxy teleport update");
     Physics_UpdateBroadphase(PHYSICS_WORLD_ID_FIRST,true);
     Physics_UpdateBroadphase(PHYSICS_WORLD_ID_SERVER_DETAIL,true);
@@ -2426,8 +2441,8 @@ void __cdecl G_PhysicsCharacterProxy_Teleport(bool param_1)
 
 uint __cdecl
 G_PhysicsCharacterProxy_AntilagTeleport
-          (gentity_s *param_1,bool param_2,bool param_3,
-          G_PhysicsCharacterProxy_AntilagRestoreState *param_4)
+          (gentity_s *entity,bool mainWorld,bool detailWorld,
+          G_PhysicsCharacterProxy_AntilagRestoreState *restoreStates)
 
 {
   G_PhysicsCharacterProxy_AntilagRestoreState *pGVar1;
@@ -2437,13 +2452,13 @@ G_PhysicsCharacterProxy_AntilagTeleport
   hknpBodyId hVar5;
   Physics_MovementType PVar6;
   uint uVar7;
-  playerState_s *ppVar8;
-  GAntiLag *pGVar9;
-  GHandler *pGVar10;
+  playerState_s *ps;
+  GAntiLag *pGVar8;
+  GHandler *handler;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
-  uint uVar11;
-  longlong lVar12;
+  uint entityId;
+  longlong lVar9;
   undefined1 auStackY_c8 [32];
   undefined1 local_88 [8];
   vec4_t local_80;
@@ -2451,46 +2466,47 @@ G_PhysicsCharacterProxy_AntilagTeleport
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x385,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if (!param_2 && !param_3) {
+  if (!mainWorld && !detailWorld) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x386,ASSERT_TYPE_ASSERT,"( mainWorld | detailWorld )","%s");
   }
-  if (param_4 == (G_PhysicsCharacterProxy_AntilagRestoreState *)0x0) {
+  if (restoreStates == (G_PhysicsCharacterProxy_AntilagRestoreState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x387,ASSERT_TYPE_ASSERT,"( restoreStates )","%s");
   }
-  if (s_g_physicsCharacterProxyIndices[(param_1->s).number] == 0) {
+  if (s_g_physicsCharacterProxyIndices[(entity->s).number] == 0) {
     uVar4 = 0;
   }
   else {
-    uVar11 = (int)s_g_physicsCharacterProxyIndices[(param_1->s).number] - 1;
-    bVar2 = G_PhysicsCharacterProxy_IsEntityRightType(param_1);
+    entityId = (int)s_g_physicsCharacterProxyIndices[(entity->s).number] - 1;
+    bVar2 = G_PhysicsCharacterProxy_IsEntityRightType(entity);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                          ,0x395,ASSERT_TYPE_ASSERT,
                          "(G_PhysicsCharacterProxy_IsEntityRightType( entity ))","%s");
     }
-    AnglesToQuat(&(param_1->r).currentAngles,&local_80);
-    ppVar8 = G_GetEntityPlayerStateConst(param_1);
-    if (ppVar8 != (playerState_s *)0x0) {
-      pGVar9 = GAntiLag::GetAntiLag();
-      cVar3 = (**(code **)(pGVar9->_padding_ + 0x18))(pGVar9,ppVar8->clientNum);
+    AnglesToQuat(&(entity->r).currentAngles,&local_80);
+    ps = G_GetEntityPlayerStateConst(entity);
+    if (ps != (playerState_s *)0x0) {
+      pGVar8 = GAntiLag::GetAntiLag();
+      cVar3 = (**(code **)(pGVar8->_padding_ + 0x18))(pGVar8,ps->clientNum);
       if (cVar3 == '\0') {
-        pGVar10 = GHandler::getHandler();
-        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_70,ppVar8,(BgHandler *)pGVar10);
+        handler = GHandler::getHandler();
+        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_70,ps,(BgHandler *)handler);
         WorldUpReferenceFrame::ApplyReferenceFrameToQuat(&local_70,&local_80);
       }
     }
-    lVar12 = 0;
-    if ((param_2) && (uVar4 = s_g_physicsCharacterProxyInstances[uVar11][1], uVar4 != 0xffffffff)) {
+    lVar9 = 0;
+    if ((mainWorld) &&
+       (uVar4 = s_g_physicsCharacterProxyInstances[entityId][1], uVar4 != 0xffffffff)) {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2536,7 +2552,7 @@ G_PhysicsCharacterProxy_AntilagTeleport
                            "(Physics_GetNumRigidBodys( PHYSICS_WORLD_ID_SERVER_MAIN, s_g_physicsCharacterProxyInstances[characterIdx][type] ) == 1)"
                            ,"%s");
       }
-      uVar4 = s_g_physicsCharacterProxyBodies[uVar11][1];
+      uVar4 = s_g_physicsCharacterProxyBodies[entityId][1];
       bVar2 = Physics_IsRigidBodyValid(PHYSICS_WORLD_ID_FIRST,uVar4);
       if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -2552,7 +2568,7 @@ G_PhysicsCharacterProxy_AntilagTeleport
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (s_g_physicsCharacterProxyInstances[uVar11][1] == 0xffffffff) {
+      if (s_g_physicsCharacterProxyInstances[entityId][1] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -2569,7 +2585,8 @@ G_PhysicsCharacterProxy_AntilagTeleport
                           );
       }
       hVar5 = HavokPhysics_GetRigidBodyID
-                        ((Physics_WorldId)local_88,0,s_g_physicsCharacterProxyInstances[uVar11][1]);
+                        ((Physics_WorldId)local_88,0,s_g_physicsCharacterProxyInstances[entityId][1]
+                        );
       if (uVar4 != *(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
@@ -2578,17 +2595,18 @@ G_PhysicsCharacterProxy_AntilagTeleport
                            ,"%s");
       }
       PVar6 = Physics_AntilagWarpRigidBodyTo
-                        (PHYSICS_WORLD_ID_FIRST,uVar4,&(param_1->r).currentOrigin,&local_80,
-                         &param_4->origin,&param_4->orientation);
+                        (PHYSICS_WORLD_ID_FIRST,uVar4,&(entity->r).currentOrigin,&local_80,
+                         &restoreStates->origin,&restoreStates->orientation);
       if (PVar6 != Physics_MovementType_NoMove) {
-        param_4->worldId = PHYSICS_WORLD_ID_FIRST;
-        lVar12 = 1;
-        param_4->bodyId = uVar4;
+        restoreStates->worldId = PHYSICS_WORLD_ID_FIRST;
+        lVar9 = 1;
+        restoreStates->bodyId = uVar4;
       }
     }
-    uVar4 = (uint)lVar12;
-    if ((param_3) && (s_g_physicsCharacterProxyDetailInstances[uVar11][0] != 0xffffffff)) {
-      bVar2 = G_PhysicsCharacterProxy_EntityChangedShape(uVar11,PHYSICS_CHARACTERPROXY_TYPE_DETAIL);
+    uVar4 = (uint)lVar9;
+    if ((detailWorld) && (s_g_physicsCharacterProxyDetailInstances[entityId][0] != 0xffffffff)) {
+      bVar2 = G_PhysicsCharacterProxy_EntityChangedShape
+                        (entityId,PHYSICS_CHARACTERPROXY_TYPE_DETAIL);
       if (bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
@@ -2596,7 +2614,7 @@ G_PhysicsCharacterProxy_AntilagTeleport
                            "(!G_PhysicsCharacterProxy_EntityChangedShape( characterIdx, type ))",
                            "%s");
       }
-      uVar7 = s_g_physicsCharacterProxyDetailInstances[uVar11][0];
+      uVar7 = s_g_physicsCharacterProxyDetailInstances[entityId][0];
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2642,7 +2660,7 @@ G_PhysicsCharacterProxy_AntilagTeleport
                            "(Physics_GetNumRigidBodys( PHYSICS_WORLD_ID_SERVER_DETAIL, s_g_physicsCharacterProxyDetailInstances[characterIdx][type] ) == 1)"
                            ,"%s");
       }
-      uVar7 = s_g_physicsCharacterProxyDetailBodies[uVar11][0];
+      uVar7 = s_g_physicsCharacterProxyDetailBodies[entityId][0];
       bVar2 = Physics_IsRigidBodyValid(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar7);
       if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -2658,7 +2676,7 @@ G_PhysicsCharacterProxy_AntilagTeleport
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (s_g_physicsCharacterProxyDetailInstances[uVar11][0] == 0xffffffff) {
+      if (s_g_physicsCharacterProxyDetailInstances[entityId][0] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -2676,7 +2694,7 @@ G_PhysicsCharacterProxy_AntilagTeleport
       }
       hVar5 = HavokPhysics_GetRigidBodyID
                         ((Physics_WorldId)local_88,1,
-                         s_g_physicsCharacterProxyDetailInstances[uVar11][0]);
+                         s_g_physicsCharacterProxyDetailInstances[entityId][0]);
       if (uVar7 != *(uint *)CONCAT44(extraout_var_00,hVar5.m_serialAndIndex)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
@@ -2684,9 +2702,9 @@ G_PhysicsCharacterProxy_AntilagTeleport
                            "(bodyDetailId == Physics_GetRigidBodyID( PHYSICS_WORLD_ID_SERVER_DETAIL, s_g_physicsCharacterProxyDetailInstances[characterIdx][type], 0 ))"
                            ,"%s");
       }
-      pGVar1 = param_4 + lVar12;
+      pGVar1 = restoreStates + lVar9;
       PVar6 = Physics_AntilagWarpRigidBodyTo
-                        (PHYSICS_WORLD_ID_SERVER_DETAIL,uVar7,&(param_1->r).currentOrigin,&local_80,
+                        (PHYSICS_WORLD_ID_SERVER_DETAIL,uVar7,&(entity->r).currentOrigin,&local_80,
                          &pGVar1->origin,&pGVar1->orientation);
       if (PVar6 != Physics_MovementType_NoMove) {
         pGVar1->worldId = PHYSICS_WORLD_ID_SERVER_DETAIL;
@@ -2705,20 +2723,21 @@ G_PhysicsCharacterProxy_AntilagTeleport
 
 void __cdecl
 G_PhysicsCharacterProxy_AntilagRestore
-          (G_PhysicsCharacterProxy_AntilagRestoreState *param_1,uint param_2,bool param_3)
+          (G_PhysicsCharacterProxy_AntilagRestoreState *restoreStates,uint numRestoreStates,
+          bool permitInvalidRB)
 
 {
   bool bVar1;
   uint *puVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)param_2;
-  if (param_1 == (G_PhysicsCharacterProxy_AntilagRestoreState *)0x0) {
+  uVar3 = (ulonglong)numRestoreStates;
+  if (restoreStates == (G_PhysicsCharacterProxy_AntilagRestoreState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x3fb,ASSERT_TYPE_ASSERT,"(restoreStates)","%s");
   }
-  if (0x1ef < param_2) {
+  if (0x1ef < numRestoreStates) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                        ,0x3fc,ASSERT_TYPE_ASSERT,
@@ -2726,8 +2745,8 @@ G_PhysicsCharacterProxy_AntilagRestore
                        ,"%s");
   }
   Sys_ProfBeginNamedEvent(0xffff00ff,"G_PhysicsCharacterProxy_AntilagRestore");
-  if (param_2 != 0) {
-    puVar2 = &param_1->bodyId;
+  if (numRestoreStates != 0) {
+    puVar2 = &restoreStates->bodyId;
     do {
       if (PHYSICS_WORLD_ID_SERVER_DETAIL <
           ((G_PhysicsCharacterProxy_AntilagRestoreState *)(puVar2 + -1))->worldId) {
@@ -2739,7 +2758,7 @@ G_PhysicsCharacterProxy_AntilagRestore
       bVar1 = Physics_IsRigidBodyValid
                         (((G_PhysicsCharacterProxy_AntilagRestoreState *)(puVar2 + -1))->worldId,
                          *puVar2);
-      if (param_3) {
+      if (permitInvalidRB) {
         if (bVar1) goto LAB_140e83b63;
       }
       else {
@@ -2784,66 +2803,66 @@ LAB_140e83b63:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsCharacterProxy_Update(float param_1)
+void __cdecl G_PhysicsCharacterProxy_Update(float velocityScale)
 
 {
-  gentity_s *pgVar1;
-  bool bVar2;
+  gentity_s *entity;
+  bool bVar1;
   hkMonitorStream *this;
-  char *pcVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  byte bVar6;
+  char *str;
+  uint characterIdx;
+  ulonglong uVar2;
+  byte bVar3;
   undefined1 in_register_00001204 [12];
-  undefined1 auVar7 [64];
+  undefined1 auVar4 [64];
   
-  auVar7 = ZEXT1664(CONCAT124(in_register_00001204,param_1));
+  auVar4 = ZEXT1664(CONCAT124(in_register_00001204,velocityScale));
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCharacterProxy_Update");
   }
-  pcVar3 = va("Server Physics Character Proxy Update %i");
-  Sys_ProfBeginNamedEvent(0xffff00ff,pcVar3);
+  str = va("Server Physics Character Proxy Update %i");
+  Sys_ProfBeginNamedEvent(0xffff00ff,str);
   if ((physics_dumpCharacterProxyServer != (dvar_t *)0x0) &&
      ((physics_dumpCharacterProxyServer->current).enabled != false)) {
     Dvar_SetBool_Internal(physics_dumpCharacterProxyServer,false);
     G_PhysicsCharacterProxy_DumpCharacterData();
   }
-  bVar6 = 0;
-  uVar5 = 0;
+  bVar3 = 0;
+  uVar2 = 0;
   if (s_g_physicsCharacterProxyEntityCount != 0) {
     do {
-      pgVar1 = s_g_physicsCharacterProxyEntities[uVar5];
-      uVar4 = (uint)uVar5;
-      if (pgVar1 == (gentity_s *)0x0) {
-        uVar5 = (ulonglong)(uVar4 + 1);
+      entity = s_g_physicsCharacterProxyEntities[uVar2];
+      characterIdx = (uint)uVar2;
+      if (entity == (gentity_s *)0x0) {
+        uVar2 = (ulonglong)(characterIdx + 1);
       }
       else {
-        bVar2 = G_PhysicsCharacterProxy_IsEntityRightType(pgVar1);
-        if ((bVar2) && (0 < pgVar1->health)) {
-          bVar2 = G_PhysicsCharacterProxy_ShouldEntityHavePhysics(pgVar1);
-          if (bVar2) {
-            if (s_g_physicsCharacterProxyInstances[uVar5][1] == 0xffffffff) {
-              G_PhysicsCharacterProxy_CreatePhysics(uVar4);
+        bVar1 = G_PhysicsCharacterProxy_IsEntityRightType(entity);
+        if ((bVar1) && (0 < entity->health)) {
+          bVar1 = G_PhysicsCharacterProxy_ShouldEntityHavePhysics(entity);
+          if (bVar1) {
+            if (s_g_physicsCharacterProxyInstances[uVar2][1] == 0xffffffff) {
+              G_PhysicsCharacterProxy_CreatePhysics(characterIdx);
             }
-            bVar2 = G_PhysicsCharacterProxy_UpdateSimulatingBodiesVelocity
-                              (uVar4,pgVar1,auVar7._0_4_);
-            bVar6 = bVar6 | bVar2;
-            uVar5 = (ulonglong)(uVar4 + 1);
+            bVar1 = G_PhysicsCharacterProxy_UpdateSimulatingBodiesVelocity
+                              (characterIdx,entity,auVar4._0_4_);
+            bVar3 = bVar3 | bVar1;
+            uVar2 = (ulonglong)(characterIdx + 1);
           }
           else {
-            if (s_g_physicsCharacterProxyInstances[uVar5][1] != 0xffffffff) {
-              G_PhysicsCharacterProxy_RemovePhysics(uVar4);
+            if (s_g_physicsCharacterProxyInstances[uVar2][1] != 0xffffffff) {
+              G_PhysicsCharacterProxy_RemovePhysics(characterIdx);
             }
-            uVar5 = (ulonglong)(uVar4 + 1);
+            uVar2 = (ulonglong)(characterIdx + 1);
           }
         }
         else {
-          G_PhysicsChracterProxy_RemoveCharacter(uVar4);
+          G_PhysicsChracterProxy_RemoveCharacter(characterIdx);
         }
       }
-    } while ((uint)uVar5 < s_g_physicsCharacterProxyEntityCount);
-    if (bVar6 != 0) {
+    } while ((uint)uVar2 < s_g_physicsCharacterProxyEntityCount);
+    if (bVar3 != 0) {
       Physics_UpdateBroadphase(PHYSICS_WORLD_ID_FIRST,true);
     }
   }
@@ -2877,47 +2896,47 @@ void __cdecl G_PhysicsCharacterProxy_Update(float param_1)
 void __cdecl G_PhysicsCharacterProxy_PropagateToDetailWorld(void)
 
 {
-  gentity_s *pgVar1;
-  bool bVar2;
+  gentity_s *entity;
+  bool bVar1;
   hkMonitorStream *this;
-  uint uVar3;
-  ulonglong uVar4;
+  uint characterIdx;
+  ulonglong uVar2;
   
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCharacterProxy_PropagateToDetailWorld");
   }
-  uVar4 = 0;
+  uVar2 = 0;
   if (s_g_physicsCharacterProxyEntityCount != 0) {
     do {
-      pgVar1 = s_g_physicsCharacterProxyEntities[uVar4];
-      uVar3 = (uint)uVar4;
-      if (pgVar1 == (gentity_s *)0x0) {
-        uVar4 = (ulonglong)(uVar3 + 1);
+      entity = s_g_physicsCharacterProxyEntities[uVar2];
+      characterIdx = (uint)uVar2;
+      if (entity == (gentity_s *)0x0) {
+        uVar2 = (ulonglong)(characterIdx + 1);
       }
       else {
-        bVar2 = G_PhysicsCharacterProxy_IsEntityRightType(pgVar1);
-        if ((bVar2) && (0 < pgVar1->health)) {
-          bVar2 = G_PhysicsCharacterProxy_ShouldEntityHavePhysics(pgVar1);
-          if (bVar2) {
-            if (s_g_physicsCharacterProxyInstances[uVar4][1] == 0xffffffff) {
-              G_PhysicsCharacterProxy_CreatePhysics(uVar3);
+        bVar1 = G_PhysicsCharacterProxy_IsEntityRightType(entity);
+        if ((bVar1) && (0 < entity->health)) {
+          bVar1 = G_PhysicsCharacterProxy_ShouldEntityHavePhysics(entity);
+          if (bVar1) {
+            if (s_g_physicsCharacterProxyInstances[uVar2][1] == 0xffffffff) {
+              G_PhysicsCharacterProxy_CreatePhysics(characterIdx);
             }
-            G_PhysicsCharacterProxy_TeleportDetailBodies(uVar3,pgVar1);
-            uVar4 = (ulonglong)(uVar3 + 1);
+            G_PhysicsCharacterProxy_TeleportDetailBodies(characterIdx,entity);
+            uVar2 = (ulonglong)(characterIdx + 1);
           }
           else {
-            if (s_g_physicsCharacterProxyInstances[uVar4][1] != 0xffffffff) {
-              G_PhysicsCharacterProxy_RemovePhysics(uVar3);
+            if (s_g_physicsCharacterProxyInstances[uVar2][1] != 0xffffffff) {
+              G_PhysicsCharacterProxy_RemovePhysics(characterIdx);
             }
-            uVar4 = (ulonglong)(uVar3 + 1);
+            uVar2 = (ulonglong)(characterIdx + 1);
           }
         }
         else {
-          G_PhysicsChracterProxy_RemoveCharacter(uVar3);
+          G_PhysicsChracterProxy_RemoveCharacter(characterIdx);
         }
       }
-    } while ((uint)uVar4 < s_g_physicsCharacterProxyEntityCount);
+    } while ((uint)uVar2 < s_g_physicsCharacterProxyEntityCount);
   }
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
@@ -2930,7 +2949,7 @@ void __cdecl G_PhysicsCharacterProxy_PropagateToDetailWorld(void)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 // global s_g_physicsCharacterProxyEntityCount 14b6d0240 HighGlobal uint (4)
 
-void __cdecl G_PhysicsCharacterProxy_Write(MemoryFile *param_1)
+void __cdecl G_PhysicsCharacterProxy_Write(MemoryFile *memFile)
 
 {
   hkMonitorStream *this;
@@ -2943,13 +2962,13 @@ void __cdecl G_PhysicsCharacterProxy_Write(MemoryFile *param_1)
   }
   local_res10[0] = s_g_physicsCharacterProxyEntityCount;
   local_res18 = this;
-  MemFile_WriteData(param_1,4,local_res10);
-  MemFile_WriteData(param_1,0x1000,s_g_physicsCharacterProxyIndices);
-  MemFile_WriteData(param_1,0x2e80,s_g_physicsCharacterProxyCapsules);
-  MemFile_WriteData(param_1,0x7c0,s_g_physicsCharacterProxyInstances);
-  MemFile_WriteData(param_1,0x7c0,s_g_physicsCharacterProxyDetailInstances);
-  MemFile_WriteData(param_1,0x7c0,s_g_physicsCharacterProxyBodies);
-  MemFile_WriteData(param_1,0x7c0,s_g_physicsCharacterProxyDetailBodies);
+  MemFile_WriteData(memFile,4,local_res10);
+  MemFile_WriteData(memFile,0x1000,s_g_physicsCharacterProxyIndices);
+  MemFile_WriteData(memFile,0x2e80,s_g_physicsCharacterProxyCapsules);
+  MemFile_WriteData(memFile,0x7c0,s_g_physicsCharacterProxyInstances);
+  MemFile_WriteData(memFile,0x7c0,s_g_physicsCharacterProxyDetailInstances);
+  MemFile_WriteData(memFile,0x7c0,s_g_physicsCharacterProxyBodies);
+  MemFile_WriteData(memFile,0x7c0,s_g_physicsCharacterProxyDetailBodies);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
   }
@@ -2993,7 +3012,7 @@ void __cdecl G_PhysicsCharacterProxy_Write(MemoryFile *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_PhysicsCharacterProxy_Load(SaveGame *param_1)
+void __cdecl G_PhysicsCharacterProxy_Load(SaveGame *save)
 
 {
   gentity_s *pgVar1;
@@ -3002,14 +3021,14 @@ void __cdecl G_PhysicsCharacterProxy_Load(SaveGame *param_1)
   hkMonitorStream *this;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
-  hknpShape *phVar4;
-  hknpShape *phVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  short *psVar8;
-  uint uVar9;
-  longlong lVar10;
-  hknpShape *(*paphVar11) [2];
+  hknpShape *shape;
+  hknpShape *shape_00;
+  longlong lVar4;
+  ulonglong uVar5;
+  short *psVar6;
+  uint uVar7;
+  longlong lVar8;
+  hknpShape *(*paphVar9) [2];
   uint local_res8 [2];
   undefined1 local_res10 [8];
   hknpShape *(*local_res18) [2];
@@ -3020,37 +3039,37 @@ void __cdecl G_PhysicsCharacterProxy_Load(SaveGame *param_1)
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtPhysicsCharacterProxy_Load");
   }
-  MemFile_ReadData(&param_1->memFile,4,local_res8);
+  MemFile_ReadData(&save->memFile,4,local_res8);
   s_g_physicsCharacterProxyEntityCount = local_res8[0];
-  psVar8 = s_g_physicsCharacterProxyIndices;
-  SaveMemory_LoadRead(s_g_physicsCharacterProxyIndices,0x1000,param_1);
-  SaveMemory_LoadRead(s_g_physicsCharacterProxyCapsules,0x2e80,param_1);
-  SaveMemory_LoadRead(s_g_physicsCharacterProxyInstances,0x7c0,param_1);
-  SaveMemory_LoadRead(s_g_physicsCharacterProxyDetailInstances,0x7c0,param_1);
-  SaveMemory_LoadRead(s_g_physicsCharacterProxyBodies,0x7c0,param_1);
-  SaveMemory_LoadRead(s_g_physicsCharacterProxyDetailBodies,0x7c0,param_1);
+  psVar6 = s_g_physicsCharacterProxyIndices;
+  SaveMemory_LoadRead(s_g_physicsCharacterProxyIndices,0x1000,save);
+  SaveMemory_LoadRead(s_g_physicsCharacterProxyCapsules,0x2e80,save);
+  SaveMemory_LoadRead(s_g_physicsCharacterProxyInstances,0x7c0,save);
+  SaveMemory_LoadRead(s_g_physicsCharacterProxyDetailInstances,0x7c0,save);
+  SaveMemory_LoadRead(s_g_physicsCharacterProxyBodies,0x7c0,save);
+  SaveMemory_LoadRead(s_g_physicsCharacterProxyDetailBodies,0x7c0,save);
   memset(s_g_physicsCharacterProxyEntities,0,0x7c0);
   pgVar1 = g_entities;
-  uVar7 = 0;
+  uVar5 = 0;
   do {
-    if (*psVar8 != 0) {
-      s_g_physicsCharacterProxyEntities[(int)*psVar8 - 1] = pgVar1 + uVar7;
+    if (*psVar6 != 0) {
+      s_g_physicsCharacterProxyEntities[(int)*psVar6 - 1] = pgVar1 + uVar5;
     }
-    uVar9 = (int)uVar7 + 1;
-    uVar7 = (ulonglong)uVar9;
-    psVar8 = psVar8 + 1;
-  } while (uVar9 < 0x800);
+    uVar7 = (int)uVar5 + 1;
+    uVar5 = (ulonglong)uVar7;
+    psVar6 = psVar6 + 1;
+  } while (uVar7 < 0x800);
   local_res20 = 0;
   local_res18 = s_g_physicsCharacterProxyShapes[1];
   local_68 = 0xf8;
   do {
     if ((*(longlong *)((longlong)s_g_physicsCharacterProxyEntities + local_res20) != 0) &&
        (*(int *)((longlong)s_g_physicsCharacterProxyInstances[0] + local_res20 + 4) != -1)) {
-      lVar6 = 2;
-      lVar10 = local_res20;
-      paphVar11 = local_res18;
+      lVar4 = 2;
+      lVar8 = local_res20;
+      paphVar9 = local_res18;
       do {
-        uVar9 = *(uint *)((longlong)s_g_physicsCharacterProxyInstances[0] + lVar10);
+        uVar7 = *(uint *)((longlong)s_g_physicsCharacterProxyInstances[0] + lVar8);
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3058,7 +3077,7 @@ void __cdecl G_PhysicsCharacterProxy_Load(SaveGame *param_1)
                              "%s\n\tPhysics: Trying to Get Number of Rigid Bodies when system is not initialized"
                             );
         }
-        if (uVar9 == 0xffffffff) {
+        if (uVar7 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x49,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -3074,7 +3093,7 @@ void __cdecl G_PhysicsCharacterProxy_Load(SaveGame *param_1)
                              "%s\n\tPhysics: Trying to Get Number of Rigid Bodies in server world %i when server worlds have not been set up"
                             );
         }
-        if (uVar9 == 0xffffffff) {
+        if (uVar7 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                              ,0x7c,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -3087,16 +3106,16 @@ void __cdecl G_PhysicsCharacterProxy_Load(SaveGame *param_1)
                              ,0x80,ASSERT_TYPE_ASSERT,"(havokPhysicsWorld->world)",
                              "%s\n\tHavokPhysics Get rigid Body count %i: world is NULL");
         }
-        uVar9 = HavokPhysicsInstanceManager_GetBodyCount
-                          (&g_havokPhysicsWorlds[0].instanceManager,uVar9);
-        if (uVar9 != 1) {
+        uVar7 = HavokPhysicsInstanceManager_GetBodyCount
+                          (&g_havokPhysicsWorlds[0].instanceManager,uVar7);
+        if (uVar7 != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                              ,0x4fd,ASSERT_TYPE_ASSERT,
                              "(Physics_GetNumRigidBodys( PHYSICS_WORLD_ID_SERVER_MAIN, s_g_physicsCharacterProxyInstances[characterIdx][type] ) == 1)"
                              ,"%s");
         }
-        uVar9 = *(uint *)((longlong)s_g_physicsCharacterProxyInstances[0] + lVar10);
+        uVar7 = *(uint *)((longlong)s_g_physicsCharacterProxyInstances[0] + lVar8);
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3104,7 +3123,7 @@ void __cdecl G_PhysicsCharacterProxy_Load(SaveGame *param_1)
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (uVar9 == 0xffffffff) {
+        if (uVar7 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -3120,15 +3139,15 @@ void __cdecl G_PhysicsCharacterProxy_Load(SaveGame *param_1)
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,0,uVar9);
-        uVar9 = *(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex);
-        if ((uVar9 & 0xffffff) == 0xffffff) {
+        hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,0,uVar7);
+        uVar7 = *(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex);
+        if ((uVar7 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                              ,0x4ff,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyIdMain ))",
                              "%s");
         }
-        uVar3 = *(uint *)((longlong)s_g_physicsCharacterProxyDetailInstances[0] + lVar10);
+        uVar3 = *(uint *)((longlong)s_g_physicsCharacterProxyDetailInstances[0] + lVar8);
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3174,7 +3193,7 @@ void __cdecl G_PhysicsCharacterProxy_Load(SaveGame *param_1)
                              "(Physics_GetNumRigidBodys( PHYSICS_WORLD_ID_SERVER_DETAIL, s_g_physicsCharacterProxyDetailInstances[characterIdx][type] ) == 1)"
                              ,"%s");
         }
-        uVar3 = *(uint *)((longlong)s_g_physicsCharacterProxyDetailInstances[0] + lVar10);
+        uVar3 = *(uint *)((longlong)s_g_physicsCharacterProxyDetailInstances[0] + lVar8);
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3206,26 +3225,26 @@ void __cdecl G_PhysicsCharacterProxy_Load(SaveGame *param_1)
                              ,0x502,ASSERT_TYPE_ASSERT,
                              "(Physics_IsRigidBodyIdValid( bodyIdDetail ))","%s");
         }
-        phVar4 = Physics_GetShape(PHYSICS_WORLD_ID_FIRST,uVar9);
-        phVar5 = Physics_GetShape(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar3);
-        if (phVar4 == (hknpShape *)0x0) {
+        shape = Physics_GetShape(PHYSICS_WORLD_ID_FIRST,uVar7);
+        shape_00 = Physics_GetShape(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar3);
+        if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                              ,0x507,ASSERT_TYPE_ASSERT,"( mainShape )","%s");
         }
-        if (phVar5 == (hknpShape *)0x0) {
+        if (shape_00 == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                              ,0x508,ASSERT_TYPE_ASSERT,"( detailShape )","%s");
         }
-        paphVar11[-0xf8][0] = phVar4;
-        Physics_AddShapeReference(phVar4);
-        (*paphVar11)[0] = phVar5;
-        Physics_AddShapeReference(phVar5);
-        lVar10 = lVar10 + 4;
-        paphVar11 = (hknpShape *(*) [2])(*paphVar11 + 1);
-        lVar6 = lVar6 + -1;
-      } while (lVar6 != 0);
+        paphVar9[-0xf8][0] = shape;
+        Physics_AddShapeReference(shape);
+        (*paphVar9)[0] = shape_00;
+        Physics_AddShapeReference(shape_00);
+        lVar8 = lVar8 + 4;
+        paphVar9 = (hknpShape *(*) [2])(*paphVar9 + 1);
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
     }
     local_res18 = local_res18 + 1;
     local_res20 = local_res20 + 8;
@@ -3279,23 +3298,23 @@ void __cdecl G_PhysicsCharacterProxy_DumpCharacterData(void)
   short sVar1;
   gentity_s *pgVar2;
   int iVar3;
-  scr_string_t sVar4;
-  ai_agent_t *paVar5;
-  uint uVar6;
-  gentity_s **ppgVar7;
+  scr_string_t stringValue;
+  ai_agent_t *pAI;
+  uint uVar4;
+  gentity_s **ppgVar5;
   AIActorInterface local_a8;
   AIActorInterface local_88;
   AIActorInterface *local_68;
   
   Com_Printf(0xf,"Physics Character Proxies on the Server:\n");
-  ppgVar7 = s_g_physicsCharacterProxyEntities;
-  uVar6 = 0;
+  ppgVar5 = s_g_physicsCharacterProxyEntities;
+  uVar4 = 0;
   do {
-    pgVar2 = *ppgVar7;
+    pgVar2 = *ppgVar5;
     if (pgVar2 != (gentity_s *)0x0) {
       sVar1 = (pgVar2->s).number;
       G_GetEntityTypeName(pgVar2);
-      pgVar2 = *ppgVar7;
+      pgVar2 = *ppgVar5;
       AIActorInterface::AIActorInterface(&local_a8);
       AIAgentInterface::AIAgentInterface((AIAgentInterface *)&local_88);
       local_68 = (AIActorInterface *)0x0;
@@ -3320,31 +3339,31 @@ void __cdecl G_PhysicsCharacterProxy_DumpCharacterData(void)
         if (local_68 != (AIActorInterface *)0x0) goto LAB_140e866ae;
       }
       else {
-        paVar5 = AIAgentInterface::GetScriptedAgentInfo(pgVar2);
-        if (paVar5 == (ai_agent_t *)0x0) {
+        pAI = AIAgentInterface::GetScriptedAgentInfo(pgVar2);
+        if (pAI == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x61,
                              ASSERT_TYPE_ASSERT,"( pInfo )","%s");
         }
-        if (paVar5->_padding_ == 0) {
+        if (pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x62,
                              ASSERT_TYPE_ASSERT,"( pInfo->sentientInfo )","%s");
         }
-        AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_88,paVar5);
+        AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_88,pAI);
         local_68 = &local_88;
 LAB_140e866ae:
-        sVar4 = AIScriptedInterface::GetUnitType((AIScriptedInterface *)local_68);
-        SL_ConvertToString(sVar4);
+        stringValue = AIScriptedInterface::GetUnitType((AIScriptedInterface *)local_68);
+        SL_ConvertToString(stringValue);
       }
       Com_GetServerDObjForEntnum((int)sVar1);
       Com_Printf(0xf,
                  " Entry:%i Entity:%i Type:%s Position:(%.2f, %.2f, %.2f) UnitType:%s ModelName:%s\n"
                 );
     }
-    uVar6 = uVar6 + 1;
-    ppgVar7 = ppgVar7 + 1;
-    if (0xf7 < uVar6) {
+    uVar4 = uVar4 + 1;
+    ppgVar5 = ppgVar5 + 1;
+    if (0xf7 < uVar4) {
       Com_Printf(0xf,"End Physics Character Proxies on the Server\n");
       return;
     }
@@ -3374,7 +3393,7 @@ LAB_140e866ae:
 
 void __cdecl
 G_PhysicsCharacterProxy_DebugDrawEntityData
-          (ScreenPlacement *param_1,float *param_2,float *param_3,float param_4,float param_5)
+          (ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
   hkMonitorStream *this;
@@ -3390,21 +3409,21 @@ G_PhysicsCharacterProxy_DebugDrawEntityData
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCharacterProxy_DebugDrawEntityData");
   }
   Com_sprintf(local_168,0x100,"Server Entities");
-  Physics_DrawDebugString(param_1,*param_2,*param_3,local_168,&colorWhite,0,1,param_5,0);
-  *param_3 = param_5 + *param_3;
-  *param_2 = param_4 + *param_2;
+  Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+  *y = charHeight + *y;
+  *x = tabWidth + *x;
   ppgVar1 = s_g_physicsCharacterProxyEntities;
   lVar2 = 0xf8;
   do {
     if (*ppgVar1 != (gentity_s *)0x0) {
       Com_sprintf(local_168,0x100,"%i entity %i %s");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,local_168,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
     }
     ppgVar1 = ppgVar1 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  *param_2 = *param_2 - param_4;
+  *x = *x - tabWidth;
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
   }
@@ -3448,7 +3467,7 @@ G_PhysicsCharacterProxy_DebugDrawEntityData
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_PhysicsCharacterProxy_DebugDrawEntityShapes(Physics_WorldId param_1)
+void __cdecl G_PhysicsCharacterProxy_DebugDrawEntityShapes(Physics_WorldId worldId)
 
 {
   float *pfVar1;
@@ -3458,17 +3477,17 @@ void __cdecl G_PhysicsCharacterProxy_DebugDrawEntityShapes(Physics_WorldId param
   hknpBodyId hVar5;
   HavokPhysicsWorld *pHVar6;
   undefined4 extraout_var;
-  tmat34_t<vec4_t> *ptVar7;
-  uint *puVar8;
-  uint uVar9;
-  float *pfVar10;
+  tmat34_t<vec4_t> *mat;
+  uint *puVar7;
+  uint uVar8;
+  float *pfVar9;
+  float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
-  uint uVar17;
+  uint uVar16;
   undefined1 auStackY_1b8 [32];
   longlong local_178;
   longlong local_170;
@@ -3496,34 +3515,34 @@ void __cdecl G_PhysicsCharacterProxy_DebugDrawEntityShapes(Physics_WorldId param
   local_168 = s_g_physicsCharacterProxyCapsules[0][0].center.v + 1;
   local_170 = 0;
   local_160 = 0xf8;
-  uVar17 = 0x80000000;
-  fVar15 = 0.0;
-  fVar16 = 32.0;
+  uVar16 = 0x80000000;
+  fVar14 = 0.0;
+  fVar15 = 32.0;
   do {
     if (*(longlong *)((longlong)s_g_physicsCharacterProxyEntities + local_170) != 0) {
-      puVar8 = (uint *)((longlong)s_g_physicsCharacterProxyInstances[0] + local_170);
+      puVar7 = (uint *)((longlong)s_g_physicsCharacterProxyInstances[0] + local_170);
       local_178 = 2;
-      pfVar10 = local_168;
+      pfVar9 = local_168;
       do {
-        if (*puVar8 != 0xffffffff) {
-          pfVar1 = pfVar10 + -1;
+        if (*puVar7 != 0xffffffff) {
+          pfVar1 = pfVar9 + -1;
           if (pfVar1 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\g_physicscharacterproxy.cpp"
                                ,0x588,ASSERT_TYPE_ASSERT,"(capsule)","%s");
           }
-          local_118[0] = fVar15;
-          local_118[1] = fVar15;
-          local_118[2] = fVar15;
-          if (2 < (uint)pfVar10[4]) {
+          local_118[0] = fVar14;
+          local_118[1] = fVar14;
+          local_118[2] = fVar14;
+          if (2 < (uint)pfVar9[4]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          local_118[(int)pfVar10[4]] = 1.0;
-          uVar4 = *puVar8;
+          local_118[(int)pfVar9[4]] = 1.0;
+          uVar4 = *puVar7;
           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3531,7 +3550,7 @@ void __cdecl G_PhysicsCharacterProxy_DebugDrawEntityShapes(Physics_WorldId param
                                "%s\n\tPhysics: Trying to Get Number of Rigid Bodies when system is not initialized"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x48,ASSERT_TYPE_ASSERT,
@@ -3547,7 +3566,7 @@ void __cdecl G_PhysicsCharacterProxy_DebugDrawEntityShapes(Physics_WorldId param
                                "%s\n\tPhysics: Trying to Get Number of Rigid Bodies with invalid Instance in world %i"
                               );
           }
-          if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
+          if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3558,8 +3577,8 @@ void __cdecl G_PhysicsCharacterProxy_DebugDrawEntityShapes(Physics_WorldId param
                               );
           }
           if (g_physicsServerWorldsCreated == false) {
-            if ((int)param_1 < 0) goto LAB_140e85b39;
-            if ((int)param_1 < 2) {
+            if ((int)worldId < 0) goto LAB_140e85b39;
+            if ((int)worldId < 2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                  ,0x4b,ASSERT_TYPE_ASSERT,
@@ -3569,7 +3588,7 @@ void __cdecl G_PhysicsCharacterProxy_DebugDrawEntityShapes(Physics_WorldId param
                                 );
             }
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
 LAB_140e85b39:
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
@@ -3586,7 +3605,7 @@ LAB_140e85b39:
                                "%s\n\tHavok Physics: Trying to Get Number of Rigid Bodies with invalid index in world %i"
                               );
           }
-          pHVar6 = HavokPhysics_GetConstWorld(param_1);
+          pHVar6 = HavokPhysics_GetConstWorld(worldId);
           if (pHVar6->world == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
@@ -3608,7 +3627,7 @@ LAB_140e85b39:
                                "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x6a,ASSERT_TYPE_ASSERT,
@@ -3617,14 +3636,14 @@ LAB_140e85b39:
                                "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                               );
           }
-          if (*puVar8 == 0xffffffff) {
+          if (*puVar7 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                                "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                               );
           }
-          if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
+          if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3634,7 +3653,7 @@ LAB_140e85b39:
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                               );
           }
-          if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST))
+          if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3644,7 +3663,7 @@ LAB_140e85b39:
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                               );
           }
-          hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_158,param_1,*puVar8);
+          hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_158,worldId,*puVar7);
           uVar4 = *(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex);
           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -3653,7 +3672,7 @@ LAB_140e85b39:
                                "%s\n\tPhysics: Trying to Get Rigid Body Transform when system is not initialized"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x105,ASSERT_TYPE_ASSERT,
@@ -3662,15 +3681,15 @@ LAB_140e85b39:
                                "%s\n\tPhysics: Trying to Get Rigid Body Transform with invalid world index %i"
                               );
           }
-          uVar9 = uVar4 & 0xffffff;
-          if (uVar9 == 0xffffff) {
+          uVar8 = uVar4 & 0xffffff;
+          if (uVar8 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x106,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
                                "%s\n\tPhysics: Trying to Get Rigid Body Transform with invalid Body in world %i"
                               );
           }
-          if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
+          if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3680,7 +3699,7 @@ LAB_140e85b39:
                                "%s\n\tPhysics: Trying to Get Rigid Body Transform in client world %i when client worlds have not been set up"
                               );
           }
-          if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST))
+          if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3690,7 +3709,7 @@ LAB_140e85b39:
                                "%s\n\tPhysics: Trying to Get Rigid Body Transform in server world %i when server worlds have not been set up"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                ,0x159,ASSERT_TYPE_ASSERT,
@@ -3699,14 +3718,14 @@ LAB_140e85b39:
                                "%s\n\tHavok Physics: Trying to Get Rigid Body Transform with invalid world index %i"
                               );
           }
-          if (uVar9 == 0xffffff) {
+          if (uVar8 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                ,0x15a,ASSERT_TYPE_ASSERT,"(bodyId.isValid())",
                                "%s\n\tHavok Physics: Trying to Get Rigid Body Transform with invalid body id for world %i"
                               );
           }
-          pHVar6 = HavokPhysics_GetConstWorld(param_1);
+          pHVar6 = HavokPhysics_GetConstWorld(worldId);
           if (pHVar6->world == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
@@ -3714,36 +3733,36 @@ LAB_140e85b39:
                                "%s\n\tHavokPhysics Get rigid Body Transform %i: world is NULL");
           }
           puVar2 = &pHVar6->world->field_0x20;
-          ptVar7 = (tmat34_t<vec4_t> *)(**(code **)(*(longlong *)puVar2 + 0x80))(puVar2,uVar4);
-          fVar12 = fVar16 * *(float *)(ptVar7 + 1);
-          fVar13 = fVar16 * *(float *)((longlong)ptVar7 + 0x34);
-          fVar14 = fVar16 * *(float *)((longlong)ptVar7 + 0x38);
-          Axis34ToQuat(ptVar7,&local_e8);
-          fVar3 = pfVar10[2];
-          fVar11 = (float)((uint)fVar3 ^ uVar17);
-          local_108.v[0] = fVar11 * local_118[0] + *pfVar1;
-          local_108.v[1] = fVar11 * local_118[1] + *pfVar10;
-          local_108.v[2] = fVar11 * local_118[2] + pfVar10[1];
+          mat = (tmat34_t<vec4_t> *)(**(code **)(*(longlong *)puVar2 + 0x80))(puVar2,uVar4);
+          fVar11 = fVar15 * *(float *)(mat + 1);
+          fVar12 = fVar15 * *(float *)((longlong)mat + 0x34);
+          fVar13 = fVar15 * *(float *)((longlong)mat + 0x38);
+          Axis34ToQuat(mat,&local_e8);
+          fVar3 = pfVar9[2];
+          fVar10 = (float)((uint)fVar3 ^ uVar16);
+          local_108.v[0] = fVar10 * local_118[0] + *pfVar1;
+          local_108.v[1] = fVar10 * local_118[1] + *pfVar9;
+          local_108.v[2] = fVar10 * local_118[2] + pfVar9[1];
           local_f8.v[0] = fVar3 * local_118[0] + *pfVar1;
-          local_f8.v[1] = fVar3 * local_118[1] + *pfVar10;
-          local_f8.v[2] = fVar3 * local_118[2] + pfVar10[1];
+          local_f8.v[1] = fVar3 * local_118[1] + *pfVar9;
+          local_f8.v[2] = fVar3 * local_118[2] + pfVar9[1];
           QuatTransform(&local_e8,&local_108,&local_138);
           QuatTransform(&local_e8,&local_f8,&local_128);
-          local_138.v[0] = fVar12 + local_138.v[0];
-          local_138.v[1] = fVar13 + local_138.v[1];
-          local_138.v[2] = fVar14 + local_138.v[2];
-          local_128.v[0] = fVar12 + local_128.v[0];
-          local_128.v[1] = fVar13 + local_128.v[1];
-          local_128.v[2] = fVar14 + local_128.v[2];
-          if (fVar15 == pfVar10[2]) {
-            G_DebugSphere(&local_138,pfVar10[3],&colorWhite,1,3);
+          local_138.v[0] = fVar11 + local_138.v[0];
+          local_138.v[1] = fVar12 + local_138.v[1];
+          local_138.v[2] = fVar13 + local_138.v[2];
+          local_128.v[0] = fVar11 + local_128.v[0];
+          local_128.v[1] = fVar12 + local_128.v[1];
+          local_128.v[2] = fVar13 + local_128.v[2];
+          if (fVar14 == pfVar9[2]) {
+            G_DebugSphere(&local_138,pfVar9[3],&colorWhite,1,3);
           }
           else {
-            G_DebugCapsule(&local_138,&local_128,pfVar10[3],&colorWhite,1,3);
+            G_DebugCapsule(&local_138,&local_128,pfVar9[3],&colorWhite,1,3);
           }
         }
-        pfVar10 = pfVar10 + 6;
-        puVar8 = puVar8 + 1;
+        pfVar9 = pfVar9 + 6;
+        puVar7 = puVar7 + 1;
         local_178 = local_178 + -1;
       } while (local_178 != 0);
     }

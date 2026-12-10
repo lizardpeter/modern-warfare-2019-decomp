@@ -42,12 +42,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-AIBlackboard * __cdecl GetBlackboard(int param_1)
+AIBlackboard * __cdecl GetBlackboard(int entNum)
 
 {
   ai_scripted_t *paVar1;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
@@ -58,19 +58,19 @@ AIBlackboard * __cdecl GetBlackboard(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_1].r.isInUse != g_entityIsInUse[param_1]) {
+  if (g_entities[entNum].r.isInUse != g_entityIsInUse[entNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_1] == '\0') {
+  if (g_entityIsInUse[entNum] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( entNum ) )","%s");
   }
-  paVar1 = AI_GetAIScripted(g_entities + param_1);
+  paVar1 = AI_GetAIScripted(g_entities + entNum);
   return &paVar1->blackboard;
 }
 
@@ -79,8 +79,8 @@ AIBlackboard * __cdecl GetBlackboard(int param_1)
 
 bool __cdecl
 ASM_Transition_ReturnTrue
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   return true;
@@ -91,8 +91,8 @@ ASM_Transition_ReturnTrue
 
 bool __cdecl
 ASM_Transition_ReturnFalse
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   return false;
@@ -109,38 +109,38 @@ ASM_Transition_ReturnFalse
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __cdecl
-ASM_EventFired(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-              ASM_Function_Param *param_5,void *param_6)
+ASM_EventFired(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+              ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
+  scr_string_t eventName;
   Ai_Asm *this;
-  ASM_Instance *pAVar3;
+  ASM_Instance *pInst;
   
   this = Ai_Asm::Singleton();
-  pAVar3 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,param_1);
-  if (pAVar3 == (ASM_Instance *)0x0) {
+  pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,entNum);
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (pAVar3->m_pASM->m_Name != param_2) {
-    pAVar3 = Common_Asm::Utils::GetSubtree(pAVar3,param_2);
-    if (pAVar3 == (ASM_Instance *)0x0) {
+  if (pInst->m_pASM->m_Name != asmName) {
+    pInst = Common_Asm::Utils::GetSubtree(pInst,asmName);
+    if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x44,
                          ASSERT_TYPE_ASSERT,"(pInst)","%s");
     }
   }
-  sVar2 = ASM_Builtin_GetStringParam(0,param_5,param_4);
-  if (sVar2 == 0) {
+  eventName = ASM_Builtin_GetStringParam(0,pParams,numParams);
+  if (eventName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"(eventName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  bVar1 = Common_Asm::Utils::EventFired(pAVar3,sVar2);
+  bVar1 = Common_Asm::Utils::EventFired(pInst,eventName);
   return bVar1;
 }
 
@@ -149,20 +149,20 @@ ASM_EventFired(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4
 
 bool __cdecl
 ASM_IsBlackboardTrue
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
+  scr_string_t fieldName;
   
-  sVar2 = ASM_Builtin_GetStringParam(0,param_5,param_4);
-  if (sVar2 == 0) {
+  fieldName = ASM_Builtin_GetStringParam(0,pParams,numParams);
+  if (fieldName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"(varname != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  bVar1 = Scr_IsBlackboardFieldTrue(param_1,sVar2);
+  bVar1 = Scr_IsBlackboardFieldTrue(entNum,fieldName);
   return bVar1;
 }
 
@@ -193,23 +193,23 @@ ASM_IsBlackboardTrue
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_IsOnStairs(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-              ASM_Function_Param *param_5,void *param_6)
+ASM_IsOnStairs(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+              ASM_Function_Param *pParams,void *pOutValue)
 
 {
   scr_string_t sVar1;
   int iVar2;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI != (AIScriptedInterface *)0x0) {
-    sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
+    sVar1 = ASM_Builtin_GetStringParam(0,pParams,numParams);
     iVar2 = (**(code **)((local_58.m_pAI)->_padding_ + 0x60))(local_58.m_pAI);
     if ((((sVar1 == scr_const.up) && (iVar2 == 1)) || ((sVar1 == scr_const.down && (iVar2 == 2))))
        || ((sVar1 == scr_const.none && (iVar2 == 0)))) {
@@ -240,8 +240,8 @@ ASM_IsOnStairs(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-ASM_IsOnAnyStairs(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                 ASM_Function_Param *param_5,void *param_6)
+ASM_IsOnAnyStairs(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                 ASM_Function_Param *pParams,void *pOutValue)
 
 {
   char cVar1;
@@ -249,13 +249,13 @@ ASM_IsOnAnyStairs(int param_1,scr_string_t param_2,scr_string_t param_3,int para
   AINavigator *pAVar3;
   AINavigator2D *this;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pAVar3 = Nav_GetNavigator(g_entities + param_1);
+  pAVar3 = Nav_GetNavigator(g_entities + entNum);
   if (pAVar3 != (AINavigator *)0x0) {
     cVar1 = (**(code **)(pAVar3->_padding_ + 0x98))(pAVar3);
     if (cVar1 != '\0') {
@@ -299,8 +299,8 @@ ASM_IsOnAnyStairs(int param_1,scr_string_t param_2,scr_string_t param_3,int para
 
 bool __cdecl
 ASM_ShouldEnterStairsState
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   undefined1 auVar1 [16];
@@ -318,20 +318,20 @@ ASM_ShouldEnterStairsState
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x8a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_98,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_98,g_entities + entNum);
   if (local_98.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
   lVar5 = (**(code **)(local_98.m_pAI)->_padding_)();
-  sVar3 = ASM_Builtin_GetStringParam(0,param_5,param_4);
+  sVar3 = ASM_Builtin_GetStringParam(0,pParams,numParams);
   iVar4 = (**(code **)((local_98.m_pAI)->_padding_ + 0x60))(local_98.m_pAI);
   if (iVar4 == 0) {
     auVar8 = ZEXT464(0x42100000);
@@ -388,49 +388,49 @@ ASM_ShouldEnterStairsState
 
 bool __cdecl
 ASM_StairsWithinDistance
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   undefined1 uVar1;
   float fVar2;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  if (param_5 == (ASM_Function_Param *)0x0) {
+  if (pParams == (ASM_Function_Param *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.h",0x170,
                        ASSERT_TYPE_ASSERT,"(pParams)","%s");
   }
-  if (param_4 == 0) {
+  if (numParams == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.h",0x171,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iParam ) < (unsigned)( numParams )",
                        "iParam doesn\'t index numParams\n\t%i not in [0, %i)");
   }
-  if (1 < param_5->m_Type - ParamType_Int) {
+  if (1 < pParams->m_Type - ParamType_Int) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.h",0x172,
                        ASSERT_TYPE_ASSERT,
                        "(pParams[ iParam ].m_Type == ParamType_Int || pParams[ iParam ].m_Type == ParamType_Float)"
                        ,"%s");
   }
-  if (param_5->m_Type == ParamType_Int) {
-    fVar2 = (float)(param_5->u).m_Int;
+  if (pParams->m_Type == ParamType_Int) {
+    fVar2 = (float)(pParams->u).m_Int;
   }
   else {
-    fVar2 = (float)(param_5->u).m_Int;
+    fVar2 = (float)(pParams->u).m_Int;
   }
   uVar1 = (**(code **)((local_58.m_pAI)->_padding_ + 0x430))(local_58.m_pAI,fVar2);
   return (bool)uVar1;
@@ -448,37 +448,37 @@ ASM_StairsWithinDistance
 
 bool __cdecl
 ASM_IsRequestedStance
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
-  scr_string_t sVar1;
-  ai_stance_e aVar2;
-  AIBlackboard *pAVar3;
-  scrContext_t *psVar4;
-  char *pcVar5;
+  scr_string_t stance;
+  ai_stance_e aVar1;
+  AIBlackboard *pAVar2;
+  scrContext_t *scrContext;
+  char *error;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pAVar3 = GetBlackboard(param_1);
-  if (pAVar3 == (AIBlackboard *)0x0) {
+  pAVar2 = GetBlackboard(entNum);
+  if (pAVar2 == (AIBlackboard *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(pBB)","%s");
   }
-  sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
-  aVar2 = AI_StringToStance(sVar1);
-  if (aVar2 == STANCE_BAD) {
-    psVar4 = ScriptContext_Server();
-    SL_ConvertToString(sVar1);
-    pcVar5 = va("IsRequestedStance: Invalid stance %s");
-    Scr_Error(COM_ERR_2445,psVar4,pcVar5);
+  stance = ASM_Builtin_GetStringParam(0,pParams,numParams);
+  aVar1 = AI_StringToStance(stance);
+  if (aVar1 == STANCE_BAD) {
+    scrContext = ScriptContext_Server();
+    SL_ConvertToString(stance);
+    error = va("IsRequestedStance: Invalid stance %s");
+    Scr_Error(COM_ERR_2445,scrContext,error);
   }
-  return pAVar3->m_DesiredStance == aVar2;
+  return pAVar2->m_DesiredStance == aVar1;
 }
 
 
@@ -486,15 +486,15 @@ ASM_IsRequestedStance
 
 bool __cdecl
 ASM_IsRequestedCoverState
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   scr_string_t sVar1;
   AIBlackboard *pAVar2;
   
-  pAVar2 = GetBlackboard(param_1);
-  sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
+  pAVar2 = GetBlackboard(entNum);
+  sVar1 = ASM_Builtin_GetStringParam(0,pParams,numParams);
   return pAVar2->m_CoverState == sVar1;
 }
 
@@ -503,15 +503,15 @@ ASM_IsRequestedCoverState
 
 bool __cdecl
 ASM_IsNotRequestedCoverState
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   scr_string_t sVar1;
   AIBlackboard *pAVar2;
   
-  pAVar2 = GetBlackboard(param_1);
-  sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
+  pAVar2 = GetBlackboard(entNum);
+  sVar1 = ASM_Builtin_GetStringParam(0,pParams,numParams);
   return pAVar2->m_CoverState != sVar1;
 }
 
@@ -520,15 +520,15 @@ ASM_IsNotRequestedCoverState
 
 bool __cdecl
 ASM_IsRequestedCoverExposeType
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   scr_string_t sVar1;
   AIBlackboard *pAVar2;
   
-  pAVar2 = GetBlackboard(param_1);
-  sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
+  pAVar2 = GetBlackboard(entNum);
+  sVar1 = ASM_Builtin_GetStringParam(0,pParams,numParams);
   return pAVar2->m_CoverExposeType == sVar1;
 }
 
@@ -538,18 +538,18 @@ ASM_IsRequestedCoverExposeType
 
 bool __cdecl
 ASM_IsRequestedCoverExposedAndType
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   scr_string_t sVar1;
   AIBlackboard *pAVar2;
   
-  pAVar2 = GetBlackboard(param_1);
+  pAVar2 = GetBlackboard(entNum);
   if (pAVar2->m_CoverState != scr_const.exposed) {
     return false;
   }
-  sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
+  sVar1 = ASM_Builtin_GetStringParam(0,pParams,numParams);
   return pAVar2->m_CoverExposeType == sVar1;
 }
 
@@ -559,18 +559,18 @@ ASM_IsRequestedCoverExposedAndType
 
 bool __cdecl
 ASM_IsNotRequestedCoverExposedAndType
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   scr_string_t sVar1;
   AIBlackboard *pAVar2;
   
-  pAVar2 = GetBlackboard(param_1);
+  pAVar2 = GetBlackboard(entNum);
   if (pAVar2->m_CoverState != scr_const.exposed) {
     return true;
   }
-  sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
+  sVar1 = ASM_Builtin_GetStringParam(0,pParams,numParams);
   return pAVar2->m_CoverExposeType != sVar1;
 }
 
@@ -601,20 +601,20 @@ ASM_IsNotRequestedCoverExposedAndType
 
 bool __cdecl
 ASM_IsNotAtCoverNode
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   pathnode_t *ppVar1;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0xec,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0xed,
@@ -650,36 +650,36 @@ ASM_IsNotAtCoverNode
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_IsCurrentPose(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                 ASM_Function_Param *param_5,void *param_6)
+ASM_IsCurrentPose(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                 ASM_Function_Param *pParams,void *pOutValue)
 
 {
-  scr_string_t sVar1;
-  ai_stance_e aVar2;
-  ai_scripted_t *paVar3;
+  scr_string_t stance;
+  ai_stance_e aVar1;
+  ai_scripted_t *paVar2;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  paVar3 = AI_GetAIScripted(g_entities + param_1);
-  if (paVar3 == (ai_scripted_t *)0x0) {
+  paVar2 = AI_GetAIScripted(g_entities + entNum);
+  if (paVar2 == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
-  aVar2 = AI_StringToStance(sVar1);
-  if (aVar2 == STANCE_BAD) {
-    SL_ConvertToString(sVar1);
+  stance = ASM_Builtin_GetStringParam(0,pParams,numParams);
+  aVar1 = AI_StringToStance(stance);
+  if (aVar1 == STANCE_BAD) {
+    SL_ConvertToString(stance);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0xfb,
                        ASSERT_TYPE_ASSERT,"( stance != STANCE_BAD )",
                        "Invalid stance %s passed to ASM_IsCurrentPose");
   }
-  return paVar3->eCurrentStance == aVar2;
+  return paVar2->eCurrentStance == aVar1;
 }
 
 
@@ -693,31 +693,31 @@ ASM_IsCurrentPose(int param_1,scr_string_t param_2,scr_string_t param_3,int para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl IsWeaponClass(scr_weapon_t param_1,scr_string_t param_2)
+bool __cdecl IsWeaponClass(scr_weapon_t weap,scr_string_t checkWeapClass)
 
 {
-  weapClass_t wVar1;
-  int iVar2;
-  scrContext_t *psVar3;
-  Weapon *pWVar4;
-  char *pcVar5;
-  char *pcVar6;
-  bool bVar7;
+  weapClass_t type;
+  int iVar1;
+  scrContext_t *scrContext;
+  Weapon *r_weapon;
+  char *s1;
+  char *s0;
+  bool bVar2;
   
-  psVar3 = ScriptContext_Server();
-  pWVar4 = GScr_Weapon_GetWeapon(psVar3,param_1);
-  if (pWVar4->weaponIdx == 0) {
-    bVar7 = param_2 == scr_const.none;
+  scrContext = ScriptContext_Server();
+  r_weapon = GScr_Weapon_GetWeapon(scrContext,weap);
+  if (r_weapon->weaponIdx == 0) {
+    bVar2 = checkWeapClass == scr_const.none;
   }
   else {
-    bVar7 = GScr_Weapon_IsAlternate(psVar3,param_1);
-    wVar1 = BG_GetWeaponClass(pWVar4,bVar7);
-    pcVar5 = SL_ConvertToString(param_2);
-    pcVar6 = BG_GetWeaponClassName(wVar1);
-    iVar2 = I_stricmp(pcVar6,pcVar5);
-    bVar7 = iVar2 == 0;
+    bVar2 = GScr_Weapon_IsAlternate(scrContext,weap);
+    type = BG_GetWeaponClass(r_weapon,bVar2);
+    s1 = SL_ConvertToString(checkWeapClass);
+    s0 = BG_GetWeaponClassName(type);
+    iVar1 = I_stricmp(s0,s1);
+    bVar2 = iVar1 == 0;
   }
-  return bVar7;
+  return bVar2;
 }
 
 
@@ -746,28 +746,28 @@ bool __cdecl IsWeaponClass(scr_weapon_t param_1,scr_string_t param_2)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_IsWeaponClass(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                 ASM_Function_Param *param_5,void *param_6)
+ASM_IsWeaponClass(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                 ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  ai_scripted_t *paVar3;
+  scr_string_t checkWeapClass;
+  ai_scripted_t *paVar2;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x11a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  paVar3 = AI_GetAIScripted(g_entities + param_1);
-  if (paVar3 == (ai_scripted_t *)0x0) {
+  paVar2 = AI_GetAIScripted(g_entities + entNum);
+  if (paVar2 == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  sVar2 = ASM_Builtin_GetStringParam(0,param_5,param_4);
-  bVar1 = IsWeaponClass(paVar3->currentWeapon,sVar2);
+  checkWeapClass = ASM_Builtin_GetStringParam(0,pParams,numParams);
+  bVar1 = IsWeaponClass(paVar2->currentWeapon,checkWeapClass);
   return bVar1;
 }
 
@@ -799,8 +799,8 @@ ASM_IsWeaponClass(int param_1,scr_string_t param_2,scr_string_t param_3,int para
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_MoveRequested(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                 ASM_Function_Param *param_5,void *param_6)
+ASM_MoveRequested(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                 ASM_Function_Param *pParams,void *pOutValue)
 
 {
   char cVar1;
@@ -813,17 +813,17 @@ ASM_MoveRequested(int param_1,scr_string_t param_2,scr_string_t param_3,int para
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x125,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_88,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_88,g_entities + entNum);
   if (local_88.m_pAI != (AIScriptedInterface *)0x0) {
     plVar4 = (longlong *)(**(code **)(local_88.m_pAI)->_padding_)();
-    if (((param_4 < 1) ||
-        (sVar3 = ASM_Builtin_GetStringParam(0,param_5,param_4),
+    if (((numParams < 1) ||
+        (sVar3 = ASM_Builtin_GetStringParam(0,pParams,numParams),
         *(scr_string_t *)(plVar4 + 0x3c) == sVar3)) &&
        (cVar1 = (**(code **)((local_88.m_pAI)->_padding_ + 0x490))(local_88.m_pAI), cVar1 != '\0'))
     {
@@ -857,27 +857,27 @@ ASM_MoveRequested(int param_1,scr_string_t param_2,scr_string_t param_3,int para
 
 bool __cdecl
 ASM_ShootShouldWaitForNotetrackAim
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
   Ai_Asm *this;
-  ASM_Instance *pAVar2;
-  ASM_State *pAVar3;
+  ASM_Instance *pInst;
+  ASM_State *pAVar2;
   
   this = Ai_Asm::Singleton();
-  pAVar2 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,param_1);
-  pAVar3 = Common_Asm::Utils::GetState(pAVar2->m_pASM,pAVar2->m_CurState);
-  if (pAVar3 == (ASM_State *)0x0) {
+  pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,entNum);
+  pAVar2 = Common_Asm::Utils::GetState(pInst->m_pASM,pInst->m_CurState);
+  if (pAVar2 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x13f,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  if ((pAVar3->m_Flags & 2) == 0) {
+  if ((pAVar2->m_Flags & 2) == 0) {
     return false;
   }
-  bVar1 = Common_Asm::Utils::EventFired(pAVar2,scr_const.start_aim);
+  bVar1 = Common_Asm::Utils::EventFired(pInst,scr_const.start_aim);
   return !bVar1;
 }
 
@@ -894,22 +894,22 @@ ASM_ShootShouldWaitForNotetrackAim
 
 bool __cdecl
 ASM_HasNotetrackAimFired
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
   Ai_Asm *this;
-  ASM_Instance *pAVar2;
-  ASM_State *pAVar3;
+  ASM_Instance *pInst;
+  ASM_State *pAVar2;
   
   this = Ai_Asm::Singleton();
-  pAVar2 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,param_1);
-  pAVar3 = Common_Asm::Utils::GetState(pAVar2->m_pASM,pAVar2->m_CurState);
-  if ((pAVar3->m_Flags & 2) == 0) {
+  pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,entNum);
+  pAVar2 = Common_Asm::Utils::GetState(pInst->m_pASM,pInst->m_CurState);
+  if ((pAVar2->m_Flags & 2) == 0) {
     return true;
   }
-  bVar1 = Common_Asm::Utils::EventFired(pAVar2,scr_const.start_aim);
+  bVar1 = Common_Asm::Utils::EventFired(pInst,scr_const.start_aim);
   return bVar1;
 }
 
@@ -940,15 +940,15 @@ ASM_HasNotetrackAimFired
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_ShouldShootMG(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                 ASM_Function_Param *param_5,void *param_6)
+ASM_ShouldShootMG(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                 ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
   longlong lVar2;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   lVar2 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
   bVar1 = IsWeaponClass(*(scr_weapon_t *)(lVar2 + 0x480),scr_const.mg);
   if (!bVar1) {
@@ -963,26 +963,27 @@ ASM_ShouldShootMG(int param_1,scr_string_t param_2,scr_string_t param_3,int para
 
 // 1409D5180  ASM_Builtin_GetStringParam  (game/ai/ai_asm.h:348)
 
-scr_string_t __cdecl ASM_Builtin_GetStringParam(int param_1,ASM_Function_Param *param_2,int param_3)
+scr_string_t __cdecl
+ASM_Builtin_GetStringParam(int iParam,ASM_Function_Param *pParams,int numParams)
 
 {
-  if (param_2 == (ASM_Function_Param *)0x0) {
+  if (pParams == (ASM_Function_Param *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(pParams)","%s");
   }
-  if ((uint)param_3 <= (uint)param_1) {
+  if ((uint)numParams <= (uint)iParam) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.h",0x15e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iParam ) < (unsigned)( numParams )",
                        "iParam doesn\'t index numParams\n\t%i not in [0, %i)");
   }
-  if (param_2[param_1].m_Type != ParamType_String) {
+  if (pParams[iParam].m_Type != ParamType_String) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.h",0x15f,
                        ASSERT_TYPE_ASSERT,"(pParams[ iParam ].m_Type == ParamType_String)","%s");
   }
-  return param_2[param_1].u.m_String;
+  return pParams[iParam].u.m_String;
 }
 
 
@@ -1013,15 +1014,15 @@ scr_string_t __cdecl ASM_Builtin_GetStringParam(int param_1,ASM_Function_Param *
 
 bool __cdecl
 ASM_NotShouldShootMG
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
   longlong lVar2;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   lVar2 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
   bVar1 = IsWeaponClass(*(scr_weapon_t *)(lVar2 + 0x480),scr_const.mg);
   if (bVar1) {
@@ -1058,14 +1059,14 @@ ASM_NotShouldShootMG
 
 bool __cdecl
 ASM_ShootStyleSingle
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   longlong lVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   lVar1 = (**(code **)(local_58.m_pAI)->_padding_)();
   return *(char *)(lVar1 + 0x20a) == '\x01';
 }
@@ -1096,14 +1097,14 @@ ASM_ShootStyleSingle
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_ShootStyleFull(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                  ASM_Function_Param *param_5,void *param_6)
+ASM_ShootStyleFull(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                  ASM_Function_Param *pParams,void *pOutValue)
 
 {
   longlong lVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   lVar1 = (**(code **)(local_58.m_pAI)->_padding_)();
   if ((*(char *)(lVar1 + 0x209) != '\x04') && (*(char *)(lVar1 + 0x209) != '\x01')) {
     return false;
@@ -1137,14 +1138,14 @@ ASM_ShootStyleFull(int param_1,scr_string_t param_2,scr_string_t param_3,int par
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_ShootStyleMG(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                ASM_Function_Param *param_5,void *param_6)
+ASM_ShootStyleMG(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                ASM_Function_Param *pParams,void *pOutValue)
 
 {
   longlong lVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   lVar1 = (**(code **)(local_58.m_pAI)->_padding_)();
   return *(char *)(lVar1 + 0x209) == '\x05';
 }
@@ -1152,16 +1153,16 @@ ASM_ShootStyleMG(int param_1,scr_string_t param_2,scr_string_t param_3,int param
 
 // 1409D6BF0  ShouldDoSemiForVariety  (game/ai/ai_asm_builtin.cpp:391)
 
-bool __cdecl ShouldDoSemiForVariety(float param_1)
+bool __cdecl ShouldDoSemiForVariety(float distSq)
 
 {
   float fVar1;
   float fVar2;
   
-  if (param_1 < 2.56e+06) {
+  if (distSq < 2.56e+06) {
     return false;
   }
-  fVar2 = (param_1 - 2.56e+06) * 1.5527951e-07;
+  fVar2 = (distSq - 2.56e+06) * 1.5527951e-07;
   fVar1 = G_random();
   return fVar1 < (1.0 - fVar2) * 0.5 + fVar2 * 0.2;
 }
@@ -1192,7 +1193,7 @@ bool __cdecl ShouldDoSemiForVariety(float param_1)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl ChooseShootStyle(AIScriptedInterface *param_1)
+void __cdecl ChooseShootStyle(AIScriptedInterface *pAI)
 
 {
   EntHandle *this;
@@ -1204,35 +1205,35 @@ void __cdecl ChooseShootStyle(AIScriptedInterface *param_1)
   int iVar6;
   weapType_t wVar7;
   longlong lVar8;
-  Weapon *pWVar9;
-  gentity_s *pgVar10;
-  longlong lVar11;
+  Weapon *r_weapon;
+  gentity_s *pgVar9;
+  longlong lVar10;
+  undefined1 uVar11;
   undefined1 uVar12;
-  undefined1 uVar13;
   undefined1 extraout_var [60];
-  float fVar14;
-  undefined1 auVar15 [64];
-  float fVar16;
+  float fVar13;
+  undefined1 auVar14 [64];
+  float fVar15;
   undefined1 auStackY_f8 [32];
   AIWrapper local_c8;
   vec3_t local_78;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_f8;
-  lVar8 = (**(code **)param_1->_padding_)();
+  lVar8 = (**(code **)pAI->_padding_)();
   cVar1 = *(char *)(lVar8 + 0x66c);
   if (cVar1 != '\a') {
-    lVar8 = (**(code **)param_1->_padding_)();
+    lVar8 = (**(code **)pAI->_padding_)();
     *(char *)(lVar8 + 0x209) = cVar1;
     *(undefined1 *)(lVar8 + 0x20e) = 0;
     return;
   }
-  pWVar9 = (Weapon *)(*(code *)((undefined8 *)param_1->_padding_)[0x72])(param_1);
-  wVar4 = BG_GetWeaponClass(pWVar9,false);
-  wVar5 = BG_GetWeaponFireType(pWVar9,false);
-  bVar3 = AICommonInterface::IsUsingTurret((AICommonInterface *)param_1);
+  r_weapon = (Weapon *)(*(code *)((undefined8 *)pAI->_padding_)[0x72])(pAI);
+  wVar4 = BG_GetWeaponClass(r_weapon,false);
+  wVar5 = BG_GetWeaponFireType(r_weapon,false);
+  bVar3 = AICommonInterface::IsUsingTurret((AICommonInterface *)pAI);
   if ((wVar4 == WEAPCLASS_MG) || (bVar3)) {
-    lVar8 = (**(code **)param_1->_padding_)(param_1);
+    lVar8 = (**(code **)pAI->_padding_)(pAI);
     *(undefined1 *)(lVar8 + 0x209) = 5;
     *(undefined1 *)(lVar8 + 0x20e) = 0;
     return;
@@ -1240,55 +1241,55 @@ void __cdecl ChooseShootStyle(AIScriptedInterface *param_1)
   this = (EntHandle *)(lVar8 + 0x1fc);
   iVar6 = EntHandle::isDefined(this);
   if (iVar6 != 0) {
-    pgVar10 = EntHandle::ent(this);
-    if (pgVar10 == (gentity_s *)0x0) {
+    pgVar9 = EntHandle::ent(this);
+    if (pgVar9 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x1c8,
                          ASSERT_TYPE_ASSERT,"(pTargetEnt)","%s");
     }
-    AIWrapper::AIWrapper(&local_c8,pgVar10);
+    AIWrapper::AIWrapper(&local_c8,pgVar9);
     if ((local_c8.m_pAI != (AIScriptedInterface *)0x0) &&
-       (lVar11 = (**(code **)(local_c8.m_pAI)->_padding_)(), *(char *)(lVar11 + 0x237) != '\0'))
+       (lVar10 = (**(code **)(local_c8.m_pAI)->_padding_)(), *(char *)(lVar10 + 0x237) != '\0'))
     goto LAB_1409d5bfd;
   }
   if ((wVar4 == WEAPCLASS_SNIPER) || (wVar4 == WEAPCLASS_ROCKETLAUNCHER)) {
 LAB_1409d5bfd:
-    lVar8 = (**(code **)param_1->_padding_)(param_1);
+    lVar8 = (**(code **)pAI->_padding_)(pAI);
     *(undefined1 *)(lVar8 + 0x209) = 0;
     *(undefined1 *)(lVar8 + 0x20e) = 0;
     return;
   }
-  AIScriptedInterface::GetApproxEyePos(param_1,&local_78,true);
+  AIScriptedInterface::GetApproxEyePos(pAI,&local_78,true);
   if (*(char *)(lVar8 + 0x20d) == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x1e7,
                        ASSERT_TYPE_ASSERT,"(pScripted->blackboard.m_ShootParams.m_bPosValid)","%s");
   }
-  fVar16 = *(float *)(lVar8 + 0x1f0) - local_78.v[0];
-  fVar14 = *(float *)(lVar8 + 500) - local_78.v[1];
+  fVar15 = *(float *)(lVar8 + 0x1f0) - local_78.v[0];
+  fVar13 = *(float *)(lVar8 + 500) - local_78.v[1];
   fVar2 = *(float *)(lVar8 + 0x1f8) - local_78.v[2];
-  fVar16 = fVar14 * fVar14 + fVar16 * fVar16 + fVar2 * fVar2;
+  fVar15 = fVar13 * fVar13 + fVar15 * fVar15 + fVar2 * fVar2;
   if (wVar4 == WEAPCLASS_PISTOL) {
-    if (62500.0 <= fVar16) {
-      fVar14 = (fVar16 - 62500.0) * 1.3377927e-06;
-      auVar15._0_4_ = G_random();
-      auVar15._4_60_ = extraout_var;
-      auVar15 = ZEXT1664(auVar15._0_16_);
-      lVar8 = (**(code **)param_1->_padding_)();
-      uVar12 = 0;
-      if (auVar15._0_4_ < (1.0 - fVar14) * 0.5 + fVar14 * 0.2) {
-        uVar12 = 2;
+    if (62500.0 <= fVar15) {
+      fVar13 = (fVar15 - 62500.0) * 1.3377927e-06;
+      auVar14._0_4_ = G_random();
+      auVar14._4_60_ = extraout_var;
+      auVar14 = ZEXT1664(auVar14._0_16_);
+      lVar8 = (**(code **)pAI->_padding_)();
+      uVar11 = 0;
+      if (auVar14._0_4_ < (1.0 - fVar13) * 0.5 + fVar13 * 0.2) {
+        uVar11 = 2;
       }
-      *(undefined1 *)(lVar8 + 0x209) = uVar12;
-      *(bool *)(lVar8 + 0x20e) = 810000.0 <= fVar16;
+      *(undefined1 *)(lVar8 + 0x209) = uVar11;
+      *(bool *)(lVar8 + 0x20e) = 810000.0 <= fVar15;
       return;
     }
-    uVar13 = 2;
     uVar12 = 2;
+    uVar11 = 2;
     iVar6 = EntHandle::isDefined(this);
     if (iVar6 == 0) goto LAB_1409d5fa2;
-    pgVar10 = EntHandle::ent(this);
-    if (pgVar10 == (gentity_s *)0x0) {
+    pgVar9 = EntHandle::ent(this);
+    if (pgVar9 == (gentity_s *)0x0) {
       iVar6 = 0x1f6;
 LAB_1409d5ebd:
                     /* WARNING: Subroutine does not return */
@@ -1298,7 +1299,7 @@ LAB_1409d5ebd:
   }
   else {
     if (wVar4 == WEAPCLASS_SPREAD) {
-      bVar3 = BG_IsBoltAction(pWVar9,false);
+      bVar3 = BG_IsBoltAction(r_weapon,false);
       if (bVar3) {
         if (((*(scr_string_t *)(lVar8 + 0x1e8) == scr_const.exposed) ||
             (*(scr_string_t *)(lVar8 + 0x1e8) == scr_const.none)) &&
@@ -1308,74 +1309,74 @@ LAB_1409d5ebd:
         else {
           cVar1 = '\0';
         }
-        lVar8 = (**(code **)param_1->_padding_)();
+        lVar8 = (**(code **)pAI->_padding_)();
         *(byte *)(lVar8 + 0x209) = -cVar1 & 6;
         *(undefined1 *)(lVar8 + 0x20e) = 0;
         return;
       }
-      lVar8 = (**(code **)param_1->_padding_)(param_1);
+      lVar8 = (**(code **)pAI->_padding_)(pAI);
       *(undefined1 *)(lVar8 + 0x209) = 2;
       *(undefined1 *)(lVar8 + 0x20e) = 0;
       return;
     }
     if (wVar4 == WEAPCLASS_GRENADE) {
-      lVar8 = (**(code **)param_1->_padding_)(param_1);
+      lVar8 = (**(code **)pAI->_padding_)(pAI);
       *(undefined1 *)(lVar8 + 0x209) = 0;
       *(undefined1 *)(lVar8 + 0x20e) = 0;
       return;
     }
     if ((wVar5 == WEAPON_FIRETYPE_BURST) &&
-       (iVar6 = BG_GetWeaponBurstCount(pWVar9,false), 0 < iVar6)) {
-      lVar8 = (**(code **)param_1->_padding_)(param_1);
+       (iVar6 = BG_GetWeaponBurstCount(r_weapon,false), 0 < iVar6)) {
+      lVar8 = (**(code **)pAI->_padding_)(pAI);
       *(undefined1 *)(lVar8 + 0x209) = 1;
       *(undefined1 *)(lVar8 + 0x20e) = 0;
       return;
     }
-    if (62500.0 <= fVar16) {
-      if (fVar16 < 810000.0) {
-        uVar12 = 1;
-        wVar7 = BG_GetWeaponType(pWVar9,false);
+    if (62500.0 <= fVar15) {
+      if (fVar15 < 810000.0) {
+        uVar11 = 1;
+        wVar7 = BG_GetWeaponType(r_weapon,false);
         if (((wVar7 == WEAPTYPE_BULLET) && ((wVar5 - WEAPON_FIRETYPE_SINGLESHOT & 0xfffffffc) == 0))
-           && (uVar12 = 1, wVar5 != WEAPON_FIRETYPE_BURST)) {
-          uVar12 = 2;
+           && (uVar11 = 1, wVar5 != WEAPON_FIRETYPE_BURST)) {
+          uVar11 = 2;
         }
-        bVar3 = ShouldDoSemiForVariety(fVar16);
+        bVar3 = ShouldDoSemiForVariety(fVar15);
         if (bVar3) {
-          uVar12 = 2;
+          uVar11 = 2;
         }
-        lVar8 = (**(code **)param_1->_padding_)(param_1);
-        *(undefined1 *)(lVar8 + 0x209) = uVar12;
+        lVar8 = (**(code **)pAI->_padding_)(pAI);
+        *(undefined1 *)(lVar8 + 0x209) = uVar11;
         *(undefined1 *)(lVar8 + 0x20e) = 1;
         return;
       }
-      bVar3 = ShouldDoSemiForVariety(fVar16);
-      uVar12 = fVar16 < 2.56e+06;
+      bVar3 = ShouldDoSemiForVariety(fVar15);
+      uVar11 = fVar15 < 2.56e+06;
       if (bVar3) {
-        uVar12 = 2;
+        uVar11 = 2;
       }
       goto LAB_1409d5fa2;
     }
-    uVar13 = 4;
     uVar12 = 4;
+    uVar11 = 4;
     iVar6 = EntHandle::isDefined(this);
     if (iVar6 == 0) goto LAB_1409d5fa2;
-    pgVar10 = EntHandle::ent(this);
-    if (pgVar10 == (gentity_s *)0x0) {
+    pgVar9 = EntHandle::ent(this);
+    if (pgVar9 == (gentity_s *)0x0) {
       iVar6 = 0x22e;
       goto LAB_1409d5ebd;
     }
   }
-  AIWrapper::AIWrapper(&local_c8,pgVar10);
+  AIWrapper::AIWrapper(&local_c8,pgVar9);
   if (local_c8.m_pAI != (AIScriptedInterface *)0x0) {
     lVar8 = (**(code **)(local_c8.m_pAI)->_padding_)();
-    uVar12 = uVar13;
+    uVar11 = uVar12;
     if (*(char *)(lVar8 + 0x66d) != '\0') {
-      uVar12 = 0;
+      uVar11 = 0;
     }
   }
 LAB_1409d5fa2:
-  lVar8 = (**(code **)param_1->_padding_)(param_1);
-  *(undefined1 *)(lVar8 + 0x209) = uVar12;
+  lVar8 = (**(code **)pAI->_padding_)(pAI);
+  *(undefined1 *)(lVar8 + 0x209) = uVar11;
   *(undefined1 *)(lVar8 + 0x20e) = 0;
   return;
 }
@@ -1407,7 +1408,7 @@ LAB_1409d5fa2:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uchar __cdecl ChooseNumShotsPerBurst(AIScriptedInterface *param_1)
+uchar __cdecl ChooseNumShotsPerBurst(AIScriptedInterface *pAI)
 
 {
   byte bVar1;
@@ -1423,80 +1424,80 @@ uchar __cdecl ChooseNumShotsPerBurst(AIScriptedInterface *param_1)
   weapClass_t wVar11;
   int iVar12;
   uint uVar13;
-  Weapon *pWVar14;
-  longlong *plVar15;
-  scrContext_t *psVar16;
-  uint uVar17;
-  float fVar18;
+  Weapon *r_weapon;
+  longlong *plVar14;
+  scrContext_t *scrContext;
+  uint uVar15;
+  float fVar16;
   
-  pWVar14 = (Weapon *)(**(code **)(param_1->_padding_ + 0x390))();
-  plVar15 = (longlong *)(**(code **)param_1->_padding_)(param_1);
-  if (*(char *)((longlong)plVar15 + 0x20d) == '\0') {
+  r_weapon = (Weapon *)(**(code **)(pAI->_padding_ + 0x390))();
+  plVar14 = (longlong *)(**(code **)pAI->_padding_)(pAI);
+  if (*(char *)((longlong)plVar14 + 0x20d) == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x25c,
                        ASSERT_TYPE_ASSERT,"(pScripted->blackboard.m_ShootParams.m_bPosValid)","%s");
   }
-  lVar3 = *plVar15;
-  fVar18 = *(float *)(plVar15 + 0x3e) - *(float *)(lVar3 + 0x130);
-  fVar4 = *(float *)((longlong)plVar15 + 500) - *(float *)(lVar3 + 0x134);
-  fVar5 = *(float *)(plVar15 + 0x3f) - *(float *)(lVar3 + 0x138);
-  fVar18 = fVar4 * fVar4 + fVar18 * fVar18 + fVar5 * fVar5;
-  switch(*(undefined1 *)((longlong)plVar15 + 0x209)) {
+  lVar3 = *plVar14;
+  fVar16 = *(float *)(plVar14 + 0x3e) - *(float *)(lVar3 + 0x130);
+  fVar4 = *(float *)((longlong)plVar14 + 500) - *(float *)(lVar3 + 0x134);
+  fVar5 = *(float *)(plVar14 + 0x3f) - *(float *)(lVar3 + 0x138);
+  fVar16 = fVar4 * fVar4 + fVar16 * fVar16 + fVar5 * fVar5;
+  switch(*(undefined1 *)((longlong)plVar14 + 0x209)) {
   case 1:
   case 2:
-    wVar8 = BG_GetWeaponFireType(pWVar14,false);
+    wVar8 = BG_GetWeaponFireType(r_weapon,false);
     if (wVar8 == WEAPON_FIRETYPE_BURST) {
-      uVar13 = BG_GetWeaponBurstCount(pWVar14,false);
+      uVar13 = BG_GetWeaponBurstCount(r_weapon,false);
     }
     else {
       iVar12 = 5;
-      if (2.56e+06 < fVar18) {
+      if (2.56e+06 < fVar16) {
         iVar12 = 4;
       }
       iVar9 = iVar12 + -1;
-      if (fVar18 <= 1.5625e+06) {
+      if (fVar16 <= 1.5625e+06) {
         iVar9 = iVar12;
       }
       iVar12 = iVar9 + -1;
-      if (fVar18 <= 810000.0) {
+      if (fVar16 <= 810000.0) {
         iVar12 = iVar9;
       }
       iVar10 = G_irand(-2,3);
       iVar9 = iVar12 + -1;
-      if (fVar18 <= 62500.0) {
+      if (fVar16 <= 62500.0) {
         iVar9 = iVar12;
       }
       uVar13 = iVar10 + iVar9;
     }
-    wVar11 = BG_GetWeaponClass(pWVar14,false);
-    uVar17 = uVar13;
-    if ((wVar11 == WEAPCLASS_PISTOL) && (uVar17 = 5, (int)uVar13 < 5)) {
-      uVar17 = uVar13;
+    wVar11 = BG_GetWeaponClass(r_weapon,false);
+    uVar15 = uVar13;
+    if ((wVar11 == WEAPCLASS_PISTOL) && (uVar15 = 5, (int)uVar13 < 5)) {
+      uVar15 = uVar13;
     }
-    if ((int)uVar17 < 1) {
+    if ((int)uVar15 < 1) {
       uVar7 = '\x01';
     }
     else {
-      uVar2 = *(ushort *)(plVar15 + 0x92);
-      if ((uVar2 != 0) && ((int)(uint)uVar2 < (int)uVar17)) {
-        uVar17 = (uint)uVar2;
+      uVar2 = *(ushort *)(plVar14 + 0x92);
+      if ((uVar2 != 0) && ((int)(uint)uVar2 < (int)uVar15)) {
+        uVar15 = (uint)uVar2;
       }
-      uVar7 = (uchar)uVar17;
+      uVar7 = (uchar)uVar15;
     }
     break;
   default:
-    psVar16 = ScriptContext_Server();
-    Scr_Error(COM_ERR_2446,psVar16,"Unknown shoot style");
+    scrContext = ScriptContext_Server();
+    Scr_Error(COM_ERR_2446,scrContext,"Unknown shoot style");
   case 0:
     uVar7 = '\x01';
     break;
   case 4:
-    sVar6 = (short)plVar15[0x92];
-    if ((short)plVar15[0x92] == 0) {
+    sVar6 = (short)plVar14[0x92];
+    if ((short)plVar14[0x92] == 0) {
       sVar6 = 1;
     }
     uVar7 = (uchar)sVar6;
-    wVar11 = BG_GetWeaponClass(pWVar14,false);
+    wVar11 = BG_GetWeaponClass(r_weapon,false);
     if (wVar11 == WEAPCLASS_MG) {
       iVar12 = G_irand(0,10);
       if (iVar12 < 3) {
@@ -1514,11 +1515,11 @@ uchar __cdecl ChooseNumShotsPerBurst(AIScriptedInterface *param_1)
     }
     break;
   case 5:
-    fVar18 = G_random();
-    uVar7 = (uchar)(int)((fVar18 * 1.5 + 0.5) * 10.0);
+    fVar16 = G_random();
+    uVar7 = (uchar)(int)((fVar16 * 1.5 + 0.5) * 10.0);
     break;
   case 6:
-    bVar1 = *(byte *)((longlong)plVar15 + 0x20a);
+    bVar1 = *(byte *)((longlong)plVar14 + 0x20a);
     uVar13 = G_irand(1,3);
     uVar7 = (uchar)uVar13;
     if ((uVar13 & 0xff) == (uint)bVar1) {
@@ -1559,23 +1560,23 @@ uchar __cdecl ChooseNumShotsPerBurst(AIScriptedInterface *param_1)
 
 bool __cdecl
 ASM_ShootUpdateParams
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   uchar uVar1;
   longlong lVar2;
-  char *pcVar3;
-  scrContext_t *psVar4;
+  char *error;
+  scrContext_t *scrContext;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x2c7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x2c8,
@@ -1583,9 +1584,9 @@ ASM_ShootUpdateParams
   }
   lVar2 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
   if (*(char *)(lVar2 + 0x211) == '\0') {
-    pcVar3 = va("ShootUpdateParams: ent %d shootparams invalid");
-    psVar4 = ScriptContext_Server();
-    Scr_Error(COM_ERR_2447,psVar4,pcVar3);
+    error = va("ShootUpdateParams: ent %d shootparams invalid");
+    scrContext = ScriptContext_Server();
+    Scr_Error(COM_ERR_2447,scrContext,error);
   }
   *(undefined1 *)(lVar2 + 0x207) = *(undefined1 *)(lVar2 + 0x206);
   if (*(char *)(lVar2 + 0x20c) == '\0') {
@@ -1624,21 +1625,21 @@ ASM_ShootUpdateParams
 
 bool __cdecl
 ASM_ShootParamsChanged
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
   longlong lVar2;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x2de,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x2df,
@@ -1688,23 +1689,23 @@ ASM_ShootParamsChanged
 
 bool __cdecl
 ASM_ShouldBeginFiring
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
   longlong lVar2;
   Ai_Asm *this;
-  ASM_Instance *pAVar3;
+  ASM_Instance *pInst;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x2f6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x2f7,
@@ -1716,21 +1717,21 @@ ASM_ShouldBeginFiring
   }
   else if (*(char *)(lVar2 + 0x23d) == '\0') {
     this = Ai_Asm::Singleton();
-    pAVar3 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,param_1);
-    if (pAVar3 == (ASM_Instance *)0x0) {
+    pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,entNum);
+    if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x301,
                          ASSERT_TYPE_ASSERT,"(pInst)","%s");
     }
-    if (pAVar3->m_pASM->m_Name != param_2) {
-      pAVar3 = Common_Asm::Utils::GetSubtree(pAVar3,param_2);
-      if (pAVar3 == (ASM_Instance *)0x0) {
+    if (pInst->m_pASM->m_Name != asmName) {
+      pInst = Common_Asm::Utils::GetSubtree(pInst,asmName);
+      if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",
                            0x306,ASSERT_TYPE_ASSERT,"(pInst)","%s");
       }
     }
-    bVar1 = Common_Asm::Utils::EventFired(pAVar3,scr_const.burst_delay_finished);
+    bVar1 = Common_Asm::Utils::EventFired(pInst,scr_const.burst_delay_finished);
   }
   else {
     bVar1 = true;
@@ -1764,14 +1765,14 @@ ASM_ShouldBeginFiring
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_IsSniper(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-            ASM_Function_Param *param_5,void *param_6)
+ASM_IsSniper(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+            ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x30e,
@@ -1785,13 +1786,13 @@ ASM_IsSniper(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
 // 1409CE880  ASM_ReloadRequested  (game/ai/ai_asm_builtin.cpp:787)
 
 bool __cdecl
-ASM_ReloadRequested(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                   ASM_Function_Param *param_5,void *param_6)
+ASM_ReloadRequested(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                   ASM_Function_Param *pParams,void *pOutValue)
 
 {
   AIBlackboard *pAVar1;
   
-  pAVar1 = GetBlackboard(param_1);
+  pAVar1 = GetBlackboard(entNum);
   return pAVar1->m_bReload;
 }
 
@@ -1800,13 +1801,13 @@ ASM_ReloadRequested(int param_1,scr_string_t param_2,scr_string_t param_3,int pa
 
 bool __cdecl
 ASM_GrenadeReturnThrowRequested
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   AIBlackboard *pAVar1;
   
-  pAVar1 = GetBlackboard(param_1);
+  pAVar1 = GetBlackboard(entNum);
   return pAVar1->m_bGrenadeReturnThrow;
 }
 
@@ -1815,13 +1816,13 @@ ASM_GrenadeReturnThrowRequested
 
 bool __cdecl
 ASM_GrenadeAvoidRequested
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   AIBlackboard *pAVar1;
   
-  pAVar1 = GetBlackboard(param_1);
+  pAVar1 = GetBlackboard(entNum);
   return pAVar1->m_bGrenadeAvoid;
 }
 
@@ -1829,13 +1830,13 @@ ASM_GrenadeAvoidRequested
 // 1409CE8E0  ASM_MeleeRequested  (game/ai/ai_asm_builtin.cpp:805)
 
 bool __cdecl
-ASM_MeleeRequested(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                  ASM_Function_Param *param_5,void *param_6)
+ASM_MeleeRequested(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                  ASM_Function_Param *pParams,void *pOutValue)
 
 {
   AIBlackboard *pAVar1;
   
-  pAVar1 = GetBlackboard(param_1);
+  pAVar1 = GetBlackboard(entNum);
   return pAVar1->m_bMeleeRequested;
 }
 
@@ -1866,25 +1867,25 @@ ASM_MeleeRequested(int param_1,scr_string_t param_2,scr_string_t param_3,int par
 
 bool __cdecl
 ASM_MeleeChargeRequested
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
   AIBlackboard *pAVar2;
   AIWrapper local_58;
   
-  pAVar2 = GetBlackboard(param_1);
+  pAVar2 = GetBlackboard(entNum);
   if (pAVar2->m_bMeleeChargeRequested == false) {
     return false;
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x330,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x331,
@@ -1899,13 +1900,13 @@ ASM_MeleeChargeRequested
 
 bool __cdecl
 ASM_BlindfireRequested
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   AIBlackboard *pAVar1;
   
-  pAVar1 = GetBlackboard(param_1);
+  pAVar1 = GetBlackboard(entNum);
   return pAVar1->m_bBlindfire;
 }
 
@@ -1913,15 +1914,15 @@ ASM_BlindfireRequested
 // 1409CF530  ASM_MoveTypeIs  (game/ai/ai_asm_builtin.cpp:829)
 
 bool __cdecl
-ASM_MoveTypeIs(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-              ASM_Function_Param *param_5,void *param_6)
+ASM_MoveTypeIs(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+              ASM_Function_Param *pParams,void *pOutValue)
 
 {
   scr_string_t sVar1;
   AIBlackboard *pAVar2;
   
-  pAVar2 = GetBlackboard(param_1);
-  sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
+  pAVar2 = GetBlackboard(entNum);
+  sVar1 = ASM_Builtin_GetStringParam(0,pParams,numParams);
   return pAVar2->m_MoveType == sVar1;
 }
 
@@ -1929,15 +1930,15 @@ ASM_MoveTypeIs(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4
 // 1409CF580  ASM_MoveTypeIsNot  (game/ai/ai_asm_builtin.cpp:836)
 
 bool __cdecl
-ASM_MoveTypeIsNot(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                 ASM_Function_Param *param_5,void *param_6)
+ASM_MoveTypeIsNot(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                 ASM_Function_Param *pParams,void *pOutValue)
 
 {
   scr_string_t sVar1;
   AIBlackboard *pAVar2;
   
-  pAVar2 = GetBlackboard(param_1);
-  sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
+  pAVar2 = GetBlackboard(entNum);
+  sVar1 = ASM_Builtin_GetStringParam(0,pParams,numParams);
   return pAVar2->m_MoveType != sVar1;
 }
 
@@ -1971,8 +1972,8 @@ ASM_MoveTypeIsNot(int param_1,scr_string_t param_2,scr_string_t param_3,int para
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __cdecl
-ASM_ShouldAimDown(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                 ASM_Function_Param *param_5,void *param_6)
+ASM_ShouldAimDown(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                 ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
@@ -1981,9 +1982,9 @@ ASM_ShouldAimDown(int param_1,scr_string_t param_2,scr_string_t param_3,int para
   float fVar3;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   this = Ai_Asm::Singleton();
-  pAVar2 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,param_1);
+  pAVar2 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,entNum);
   bVar1 = AIScriptedInterface::IsCurrentEnemyValid(local_58.m_pAI);
   if (!bVar1) {
     return false;
@@ -2023,8 +2024,8 @@ ASM_ShouldAimDown(int param_1,scr_string_t param_2,scr_string_t param_3,int para
 
 bool __cdecl
 ASM_ShouldStopAimDown
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
@@ -2033,9 +2034,9 @@ ASM_ShouldStopAimDown
   float fVar3;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   this = Ai_Asm::Singleton();
-  pAVar2 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,param_1);
+  pAVar2 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,entNum);
   bVar1 = AIScriptedInterface::IsCurrentEnemyValid(local_58.m_pAI);
   if (!bVar1) {
     return true;
@@ -2073,8 +2074,8 @@ ASM_ShouldStopAimDown
 
 bool __cdecl
 ASM_FaceMotionAndOriented
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
@@ -2087,13 +2088,13 @@ ASM_FaceMotionAndOriented
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x366,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_78,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_78,g_entities + entNum);
   if (local_78.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x367,
@@ -2143,31 +2144,31 @@ ASM_FaceMotionAndOriented
 
 bool __cdecl
 ASM_IsHighestAllowedStance
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   scr_string_t sVar1;
-  ai_stance_e aVar2;
-  scr_string_t sVar3;
+  ai_stance_e eStance;
+  scr_string_t sVar2;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x376,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x377,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
-  aVar2 = AIScriptedInterface::GetBestStance(local_58.m_pAI,STANCE_CROUCH);
-  sVar3 = AI_StanceToString(aVar2);
-  return sVar1 == sVar3;
+  sVar1 = ASM_Builtin_GetStringParam(0,pParams,numParams);
+  eStance = AIScriptedInterface::GetBestStance(local_58.m_pAI,STANCE_CROUCH);
+  sVar2 = AI_StanceToString(eStance);
+  return sVar1 == sVar2;
 }
 
 
@@ -2196,21 +2197,21 @@ ASM_IsHighestAllowedStance
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_ShouldStrafe(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                ASM_Function_Param *param_5,void *param_6)
+ASM_ShouldStrafe(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                ASM_Function_Param *pParams,void *pOutValue)
 
 {
   char cVar1;
   longlong lVar2;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x385,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x386,
@@ -2253,8 +2254,8 @@ ASM_ShouldStrafe(int param_1,scr_string_t param_2,scr_string_t param_3,int param
 
 bool __cdecl
 ASM_ShouldStrafeStart
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
@@ -2262,13 +2263,13 @@ ASM_ShouldStrafeStart
   float fVar3;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x38e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x38f,
@@ -2329,58 +2330,58 @@ ASM_ShouldStrafeStart
 
 bool __cdecl
 ASM_ShouldStopForNewStrafePath
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   short sVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  bool bVar4;
-  uint uVar5;
-  longlong lVar6;
-  Ai_Asm *pAVar7;
-  ASM_Instance *pAVar8;
-  ASM *pAVar9;
-  scrContext_t *psVar10;
-  gentity_s *pgVar11;
+  int time;
+  scr_string_t eventName;
+  bool bVar2;
+  uint uVar3;
+  longlong lVar4;
+  Ai_Asm *pAVar5;
+  ASM_Instance *pInst;
+  ASM *pAVar6;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   int local_res8 [2];
   uint local_88 [2];
   VariableUnion local_80;
   byte local_78;
   AIWrapper local_68;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x39d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar11 = g_entities + param_1;
-  AIWrapper::AIWrapper(&local_68,pgVar11);
+  ent = g_entities + entNum;
+  AIWrapper::AIWrapper(&local_68,ent);
   if (local_68.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x39f,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar6 = (**(code **)(local_68.m_pAI)->_padding_)(local_68.m_pAI);
-  if (*(char *)(lVar6 + 0x14a) == '\0') {
-    sVar1 = (pgVar11->s).number;
-    pAVar7 = Ai_Asm::Singleton();
-    pAVar8 = Ai_Asm::GetInstance(pAVar7,(ASM_Context *)0x0,(int)sVar1);
-    if (pAVar8->m_pASM == (ASM *)0x0) {
+  lVar4 = (**(code **)(local_68.m_pAI)->_padding_)(local_68.m_pAI);
+  if (*(char *)(lVar4 + 0x14a) == '\0') {
+    sVar1 = (ent->s).number;
+    pAVar5 = Ai_Asm::Singleton();
+    pInst = Ai_Asm::GetInstance(pAVar5,(ASM_Context *)0x0,(int)sVar1);
+    if (pInst->m_pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x3a7,
                          ASSERT_TYPE_ASSERT,"( pInst->m_pASM )","%s");
     }
-    pAVar9 = pAVar8->m_pASM;
-    if (pAVar9->m_Name != param_2) {
-      pAVar8 = Common_Asm::Utils::GetSubtree(pAVar8,param_2);
-      pAVar9 = pAVar8->m_pASM;
+    pAVar6 = pInst->m_pASM;
+    if (pAVar6->m_Name != asmName) {
+      pInst = Common_Asm::Utils::GetSubtree(pInst,asmName);
+      pAVar6 = pInst->m_pASM;
     }
-    sVar3 = scr_const.sharp_turn;
-    iVar2 = level.frameDuration;
-    if ((uint)pAVar9->m_NumStates <= (uint)pAVar8->m_CurState) {
+    eventName = scr_const.sharp_turn;
+    time = level.frameDuration;
+    if ((uint)pAVar6->m_NumStates <= (uint)pInst->m_CurState) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x3ab,
                          ASSERT_TYPE_ASSERT,
@@ -2395,26 +2396,26 @@ ASM_ShouldStopForNewStrafePath
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    pAVar7 = Ai_Asm::Singleton();
-    bVar4 = Common_Asm::EventFiredWithin((Common_Asm *)pAVar7,pAVar8,sVar3,iVar2);
-    if (bVar4) {
-      pAVar7 = Ai_Asm::Singleton();
-      bVar4 = Ai_Asm::GetEventData
-                        (pAVar7,(int)(pgVar11->s).number,pAVar8,scr_const.sharp_turn,local_88,
-                         local_res8);
-      if (bVar4) {
-        psVar10 = ScriptContext_Server();
-        uVar5 = FindArrayVariable(psVar10,local_88[0],local_res8[0]);
-        if (uVar5 != 0) {
-          uVar5 = FindObject(psVar10,uVar5);
-          uVar5 = FindArrayVariable(psVar10,uVar5,2);
-          if (uVar5 != 0) {
-            Scr_EvalVariable_Out(psVar10,uVar5,(VariableValue *)&local_80);
+    pAVar5 = Ai_Asm::Singleton();
+    bVar2 = Common_Asm::EventFiredWithin((Common_Asm *)pAVar5,pInst,eventName,time);
+    if (bVar2) {
+      pAVar5 = Ai_Asm::Singleton();
+      bVar2 = Ai_Asm::GetEventData
+                        (pAVar5,(int)(ent->s).number,pInst,scr_const.sharp_turn,local_88,local_res8)
+      ;
+      if (bVar2) {
+        scrContext = ScriptContext_Server();
+        uVar3 = FindArrayVariable(scrContext,local_88[0],local_res8[0]);
+        if (uVar3 != 0) {
+          uVar3 = FindObject(scrContext,uVar3);
+          uVar3 = FindArrayVariable(scrContext,uVar3,2);
+          if (uVar3 != 0) {
+            Scr_EvalVariable_Out(scrContext,uVar3,(VariableValue *)&local_80);
             if (local_78 == 6) {
-              RemoveRefToValue(psVar10,6,local_80);
+              RemoveRefToValue(scrContext,6,local_80);
               return local_80.intValue != 0;
             }
-            RemoveRefToValue(psVar10,(uint)local_78,local_80);
+            RemoveRefToValue(scrContext,(uint)local_78,local_80);
           }
         }
       }
@@ -2469,30 +2470,30 @@ ASM_ShouldStopForNewStrafePath
 
 bool __cdecl
 ASM_ShouldStrafeReverse
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   short sVar1;
   longlong lVar2;
   undefined1 auVar3 [16];
-  int iVar4;
-  scr_string_t sVar5;
-  bool bVar6;
-  uint uVar7;
-  longlong *plVar8;
-  Ai_Asm *pAVar9;
-  ASM_Instance *pAVar10;
-  ASM *pAVar11;
-  scrContext_t *psVar12;
-  gentity_s *pgVar13;
-  undefined1 auVar14 [16];
+  int time;
+  scr_string_t eventName;
+  bool bVar4;
+  uint uVar5;
+  longlong *plVar6;
+  Ai_Asm *pAVar7;
+  ASM_Instance *pInst;
+  ASM *pAVar8;
+  scrContext_t *scrContext;
+  gentity_s *ent;
+  undefined1 auVar9 [16];
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
+  undefined1 auVar14 [64];
   float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
-  float fVar20;
   undefined1 auStackY_178 [32];
   int local_138;
   uint local_134;
@@ -2505,37 +2506,37 @@ ASM_ShouldStrafeReverse
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x3ce,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar13 = g_entities + param_1;
-  AIWrapper::AIWrapper(&local_118,pgVar13);
+  ent = g_entities + entNum;
+  AIWrapper::AIWrapper(&local_118,ent);
   if (local_118.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x3d0,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  plVar8 = (longlong *)(**(code **)(local_118.m_pAI)->_padding_)(local_118.m_pAI);
-  if (*(char *)((longlong)plVar8 + 0x14a) == '\0') {
-    sVar1 = (pgVar13->s).number;
-    pAVar9 = Ai_Asm::Singleton();
-    pAVar10 = Ai_Asm::GetInstance(pAVar9,(ASM_Context *)0x0,(int)sVar1);
-    if (pAVar10->m_pASM == (ASM *)0x0) {
+  plVar6 = (longlong *)(**(code **)(local_118.m_pAI)->_padding_)(local_118.m_pAI);
+  if (*(char *)((longlong)plVar6 + 0x14a) == '\0') {
+    sVar1 = (ent->s).number;
+    pAVar7 = Ai_Asm::Singleton();
+    pInst = Ai_Asm::GetInstance(pAVar7,(ASM_Context *)0x0,(int)sVar1);
+    if (pInst->m_pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x3d8,
                          ASSERT_TYPE_ASSERT,"( pInst->m_pASM )","%s");
     }
-    pAVar11 = pAVar10->m_pASM;
-    if (pAVar11->m_Name != param_2) {
-      pAVar10 = Common_Asm::Utils::GetSubtree(pAVar10,param_2);
-      pAVar11 = pAVar10->m_pASM;
+    pAVar8 = pInst->m_pASM;
+    if (pAVar8->m_Name != asmName) {
+      pInst = Common_Asm::Utils::GetSubtree(pInst,asmName);
+      pAVar8 = pInst->m_pASM;
     }
-    sVar5 = scr_const.sharp_turn;
-    iVar4 = level.frameDuration;
-    if ((uint)pAVar11->m_NumStates <= (uint)pAVar10->m_CurState) {
+    eventName = scr_const.sharp_turn;
+    time = level.frameDuration;
+    if ((uint)pAVar8->m_NumStates <= (uint)pInst->m_CurState) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x3dc,
                          ASSERT_TYPE_ASSERT,
@@ -2550,49 +2551,49 @@ ASM_ShouldStrafeReverse
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    pAVar9 = Ai_Asm::Singleton();
-    bVar6 = Common_Asm::EventFiredWithin((Common_Asm *)pAVar9,pAVar10,sVar5,iVar4);
-    if (bVar6) {
-      pAVar9 = Ai_Asm::Singleton();
-      bVar6 = Ai_Asm::GetEventData
-                        (pAVar9,(int)(pgVar13->s).number,pAVar10,scr_const.sharp_turn,&local_134,
+    pAVar7 = Ai_Asm::Singleton();
+    bVar4 = Common_Asm::EventFiredWithin((Common_Asm *)pAVar7,pInst,eventName,time);
+    if (bVar4) {
+      pAVar7 = Ai_Asm::Singleton();
+      bVar4 = Ai_Asm::GetEventData
+                        (pAVar7,(int)(ent->s).number,pInst,scr_const.sharp_turn,&local_134,
                          &local_138);
-      if (bVar6) {
-        psVar12 = ScriptContext_Server();
-        uVar7 = FindArrayVariable(psVar12,local_134,local_138);
-        if (uVar7 != 0) {
-          uVar7 = FindObject(psVar12,uVar7);
-          uVar7 = FindArrayVariable(psVar12,uVar7,1);
-          if (uVar7 != 0) {
-            Scr_EvalVariable_Out(psVar12,uVar7,(VariableValue *)&local_130);
+      if (bVar4) {
+        scrContext = ScriptContext_Server();
+        uVar5 = FindArrayVariable(scrContext,local_134,local_138);
+        if (uVar5 != 0) {
+          uVar5 = FindObject(scrContext,uVar5);
+          uVar5 = FindArrayVariable(scrContext,uVar5,1);
+          if (uVar5 != 0) {
+            Scr_EvalVariable_Out(scrContext,uVar5,(VariableValue *)&local_130);
             if (local_128 == 4) {
-              fVar18 = *local_130.vectorValue;
-              fVar17 = *(float *)((longlong)&((local_130.stackValue)->codePos).field0_0x0 + 4);
-              fVar16 = *(float *)&(local_130.stackValue)->size;
-              RemoveRefToValue(psVar12,4,local_130);
-              lVar2 = *plVar8;
-              fVar18 = fVar18 - *(float *)(lVar2 + 0x130);
-              fVar17 = fVar17 - *(float *)(lVar2 + 0x134);
-              fVar16 = fVar16 - *(float *)(lVar2 + 0x138);
-              fVar15 = fVar17 * fVar17 + fVar18 * fVar18 + fVar16 * fVar16;
-              if (2304.0 <= fVar15) {
-                auVar14 = ZEXT416((uint)SQRT(fVar15));
-                auVar3 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
-                auVar19 = ZEXT464(0x3f800000);
-                auVar3 = vblendvps_avx(auVar14,auVar19._0_16_,auVar3);
-                fVar20 = 1.0 / auVar3._0_4_;
+              fVar13 = *local_130.vectorValue;
+              fVar12 = *(float *)((longlong)&((local_130.stackValue)->codePos).field0_0x0 + 4);
+              fVar11 = *(float *)&(local_130.stackValue)->size;
+              RemoveRefToValue(scrContext,4,local_130);
+              lVar2 = *plVar6;
+              fVar13 = fVar13 - *(float *)(lVar2 + 0x130);
+              fVar12 = fVar12 - *(float *)(lVar2 + 0x134);
+              fVar11 = fVar11 - *(float *)(lVar2 + 0x138);
+              fVar10 = fVar12 * fVar12 + fVar13 * fVar13 + fVar11 * fVar11;
+              if (2304.0 <= fVar10) {
+                auVar9 = ZEXT416((uint)SQRT(fVar10));
+                auVar3 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+                auVar14 = ZEXT464(0x3f800000);
+                auVar3 = vblendvps_avx(auVar9,auVar14._0_16_,auVar3);
+                fVar15 = 1.0 / auVar3._0_4_;
                 (**(code **)((local_118.m_pAI)->_padding_ + 0x10))(local_118.m_pAI,&local_c8);
-                auVar14 = ZEXT416((uint)SQRT(local_c8 * local_c8 + local_c4 * local_c4 +
-                                             local_c0 * local_c0));
-                auVar3 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
-                auVar3 = vblendvps_avx(auVar14,auVar19._0_16_,auVar3);
-                fVar15 = auVar19._0_4_ / auVar3._0_4_;
-                return fVar17 * fVar20 * local_c4 * fVar15 + fVar18 * fVar20 * local_c8 * fVar15 +
-                       local_c0 * fVar15 * fVar20 * fVar16 < -0.5;
+                auVar9 = ZEXT416((uint)SQRT(local_c8 * local_c8 + local_c4 * local_c4 +
+                                            local_c0 * local_c0));
+                auVar3 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+                auVar3 = vblendvps_avx(auVar9,auVar14._0_16_,auVar3);
+                fVar10 = auVar14._0_4_ / auVar3._0_4_;
+                return fVar12 * fVar15 * local_c4 * fVar10 + fVar13 * fVar15 * local_c8 * fVar10 +
+                       local_c0 * fVar10 * fVar15 * fVar11 < -0.5;
               }
             }
             else {
-              RemoveRefToValue(psVar12,(uint)local_128,local_130);
+              RemoveRefToValue(scrContext,(uint)local_128,local_130);
             }
           }
         }
@@ -2629,22 +2630,22 @@ ASM_ShouldStrafeReverse
 
 bool __cdecl
 ASM_ShouldSwitchWeapons
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   weapClass_t wVar1;
   longlong lVar2;
-  Weapon *pWVar3;
+  Weapon *r_weapon;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x40e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x40f,
@@ -2654,8 +2655,8 @@ ASM_ShouldSwitchWeapons
   if (*(int *)(lVar2 + 0x214) == 0xe) {
     return false;
   }
-  pWVar3 = (Weapon *)(**(code **)((local_58.m_pAI)->_padding_ + 0x390))(local_58.m_pAI);
-  wVar1 = BG_GetWeaponClass(pWVar3,false);
+  r_weapon = (Weapon *)(**(code **)((local_58.m_pAI)->_padding_ + 0x390))(local_58.m_pAI);
+  wVar1 = BG_GetWeaponClass(r_weapon,false);
   return wVar1 != *(weapClass_t *)(lVar2 + 0x214);
 }
 
@@ -2686,29 +2687,29 @@ ASM_ShouldSwitchWeapons
 
 bool __cdecl
 ASM_ShouldSwitchWeaponsInCover
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   int iVar1;
   weapClass_t wVar2;
   longlong lVar3;
-  Weapon *pWVar4;
+  Weapon *r_weapon;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x41b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI != (AIScriptedInterface *)0x0) {
     lVar3 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
     iVar1 = *(int *)(lVar3 + 0x214);
     if (iVar1 != 0xe) {
-      pWVar4 = (Weapon *)(**(code **)((local_58.m_pAI)->_padding_ + 0x390))(local_58.m_pAI);
-      wVar2 = BG_GetWeaponClass(pWVar4,false);
+      r_weapon = (Weapon *)(**(code **)((local_58.m_pAI)->_padding_ + 0x390))(local_58.m_pAI);
+      wVar2 = BG_GetWeaponClass(r_weapon,false);
       if (((wVar2 != *(weapClass_t *)(lVar3 + 0x214)) &&
           ((wVar2 == WEAPCLASS_RIFLE || (wVar2 == WEAPCLASS_PISTOL)))) &&
          ((iVar1 == 0 || (iVar1 == 5)))) {
@@ -2749,30 +2750,30 @@ ASM_ShouldSwitchWeaponsInCover
 
 bool __cdecl
 ASM_ShouldDropRocketLauncher
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   weapClass_t wVar1;
   longlong lVar2;
-  Weapon *pWVar3;
+  Weapon *r_weapon;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x433,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x434,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
   lVar2 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  pWVar3 = (Weapon *)(**(code **)((local_58.m_pAI)->_padding_ + 0x390))(local_58.m_pAI);
-  wVar1 = BG_GetWeaponClass(pWVar3,false);
+  r_weapon = (Weapon *)(**(code **)((local_58.m_pAI)->_padding_ + 0x390))(local_58.m_pAI);
+  wVar1 = BG_GetWeaponClass(r_weapon,false);
   if ((wVar1 == WEAPCLASS_ROCKETLAUNCHER) && (*(int *)(lVar2 + 0x214) != 0xe)) {
     return *(int *)(lVar2 + 0x214) != 7;
   }
@@ -2789,7 +2790,7 @@ ASM_ShouldDropRocketLauncher
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl ASM_GetAnimID(int param_1,scr_string_t param_2,scr_string_t param_3)
+int __cdecl ASM_GetAnimID(int entNum,scr_string_t asmName,scr_string_t toStateName)
 
 {
   ChooseAnimReturnMode CVar1;
@@ -2803,10 +2804,11 @@ int __cdecl ASM_GetAnimID(int param_1,scr_string_t param_2,scr_string_t param_3)
   this->m_ChooseAnimReturnMode = CODE;
   psVar3 = ScriptContext_Server();
   pVVar2 = (psVar3->m_vmPub).top;
-  Common_Asm::ChooseAnim((Common_Asm *)this,(ASM_Context *)0x0,param_1,param_2,param_3,local_res20);
+  Common_Asm::ChooseAnim
+            ((Common_Asm *)this,(ASM_Context *)0x0,entNum,asmName,toStateName,local_res20);
   if (pVVar2 != (psVar3->m_vmPub).top) {
-    SL_ConvertToString(param_2);
-    SL_ConvertToString(param_3);
+    SL_ConvertToString(asmName);
+    SL_ConvertToString(toStateName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x450,
                        ASSERT_TYPE_ASSERT,"( pPrevTop == scrContext.m_vmPub.top )",
@@ -2827,11 +2829,11 @@ int __cdecl ASM_GetAnimID(int param_1,scr_string_t param_2,scr_string_t param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ASM_ReturnAnimID(int param_1,void *param_2)
+void __cdecl ASM_ReturnAnimID(int entryIndex,void *pOutValue)
 
 {
   Ai_Asm *pAVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
   pAVar1 = Ai_Asm::Singleton();
   if (pAVar1->m_ChooseAnimReturnMode != CODE) {
@@ -2841,35 +2843,35 @@ void __cdecl ASM_ReturnAnimID(int param_1,void *param_2)
                          ASSERT_TYPE_ASSERT,"(returnMode == Ai_Asm::ChooseAnimReturnMode::SCRIPT)",
                          "%s");
     }
-    psVar2 = ScriptContext_Server();
-    Scr_AddInt(psVar2,param_1);
+    scrContext = ScriptContext_Server();
+    Scr_AddInt(scrContext,entryIndex);
     return;
   }
-  if (param_2 == (void *)0x0) {
+  if (pOutValue == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x45d,
                        ASSERT_TYPE_ASSERT,"(pOutValue)","%s");
   }
-  *(int *)param_2 = param_1;
+  *(int *)pOutValue = entryIndex;
   return;
 }
 
 
 // 1409D55B0  ASM_ReturnAnimIDUndefined  (game/ai/ai_asm_builtin.cpp:1128)
 
-void __cdecl ASM_ReturnAnimIDUndefined(void *param_1)
+void __cdecl ASM_ReturnAnimIDUndefined(void *pOutValue)
 
 {
   Ai_Asm *pAVar1;
   
   pAVar1 = Ai_Asm::Singleton();
   if (pAVar1->m_ChooseAnimReturnMode == CODE) {
-    if (param_1 == (void *)0x0) {
+    if (pOutValue == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x46c,
                          ASSERT_TYPE_ASSERT,"(pOutValue)","%s");
     }
-    *(undefined4 *)param_1 = 0xffffcfc7;
+    *(undefined4 *)pOutValue = 0xffffcfc7;
   }
   return;
 }
@@ -2881,8 +2883,8 @@ void __cdecl ASM_ReturnAnimIDUndefined(void *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-SetupMotionWarp(int param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4,vec3_t *param_5,
-               int param_6)
+SetupMotionWarp(int entNum,vec3_t *animDelta,vec4_t *qAnimRot,vec3_t *targetPos,vec3_t *targetAngles
+               ,int animDuration)
 
 {
   float fVar1;
@@ -2897,11 +2899,11 @@ SetupMotionWarp(int param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4,vec3
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_118;
-  AnglesToQuat(param_5,&local_c8);
-  fVar1 = param_3->v[3];
-  fVar2 = -param_3->v[0];
-  fVar4 = -param_3->v[2];
-  fVar3 = -param_3->v[1];
+  AnglesToQuat(targetAngles,&local_c8);
+  fVar1 = qAnimRot->v[3];
+  fVar2 = -qAnimRot->v[0];
+  fVar4 = -qAnimRot->v[2];
+  fVar3 = -qAnimRot->v[1];
   local_d8.v[0] =
        (local_c8.v[3] * fVar2 + local_c8.v[0] * fVar1 + local_c8.v[1] * fVar4) -
        local_c8.v[2] * fVar3;
@@ -2914,12 +2916,12 @@ SetupMotionWarp(int param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4,vec3
   local_d8.v[3] =
        ((local_c8.v[3] * fVar1 - local_c8.v[0] * fVar2) - local_c8.v[1] * fVar3) -
        local_c8.v[2] * fVar4;
-  QuatTransform(&local_d8,param_2,&local_e8);
-  local_e8.v[0] = param_4->v[0] - local_e8.v[0];
-  local_e8.v[1] = param_4->v[1] - local_e8.v[1];
-  local_e8.v[2] = param_4->v[2] - local_e8.v[2];
+  QuatTransform(&local_d8,animDelta,&local_e8);
+  local_e8.v[0] = targetPos->v[0] - local_e8.v[0];
+  local_e8.v[1] = targetPos->v[1] - local_e8.v[1];
+  local_e8.v[2] = targetPos->v[2] - local_e8.v[2];
   QuatToAngles(&local_d8,&local_b8);
-  G_MotionWarp_StartWithAnim(param_1,&local_e8,&local_b8,param_4,param_5,param_6);
+  G_MotionWarp_StartWithAnim(entNum,&local_e8,&local_b8,targetPos,targetAngles,animDuration);
   return;
 }
 
@@ -2930,8 +2932,8 @@ SetupMotionWarp(int param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4,vec3
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-SetupMotionWarp(int param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4,vec3_t *param_5,
-               float param_6)
+SetupMotionWarp(int entNum,vec3_t *animDelta,vec4_t *qAnimRot,vec3_t *targetPos,vec3_t *targetAngles
+               ,float animDuration)
 
 {
   undefined1 auVar1 [16];
@@ -2952,11 +2954,11 @@ SetupMotionWarp(int param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4,vec3
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_138;
-  auVar8 = ZEXT864(*(ulonglong *)param_4);
-  local_108._0_8_ = *(undefined8 *)param_5;
-  local_108.v[2] = param_5->v[2];
-  auVar7 = ZEXT1664((undefined1  [16])*param_3);
-  local_f8.v[2] = param_4->v[2];
+  auVar8 = ZEXT864(*(ulonglong *)targetPos);
+  local_108._0_8_ = *(undefined8 *)targetAngles;
+  local_108.v[2] = targetAngles->v[2];
+  auVar7 = ZEXT1664((undefined1  [16])*qAnimRot);
+  local_f8.v[2] = targetPos->v[2];
   AnglesToQuat(&local_108,&local_c8);
   fVar4 = -auVar7._0_4_;
   auVar6 = auVar7._0_16_;
@@ -2978,7 +2980,7 @@ SetupMotionWarp(int param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4,vec3
   local_d8.v[3] =
        ((local_c8.v[3] * fVar5 - local_c8.v[0] * fVar4) - local_c8.v[1] * fVar3) -
        local_c8.v[2] * fVar2;
-  QuatTransform(&local_d8,param_2,&local_e8);
+  QuatTransform(&local_d8,animDelta,&local_e8);
   local_e8.v[0] = auVar8._0_4_ - local_e8.v[0];
   auVar1 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,0x55);
   local_e8.v[1] = auVar1._0_4_ - local_e8.v[1];
@@ -2986,7 +2988,7 @@ SetupMotionWarp(int param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4,vec3
   local_f8._0_8_ = auVar8._0_8_;
   QuatToAngles(&local_d8,&local_b8);
   G_MotionWarp_StartWithAnim
-            (param_1,&local_e8,&local_b8,&local_f8,&local_108,(int)(param_6 * 1000.0));
+            (entNum,&local_e8,&local_b8,&local_f8,&local_108,(int)(animDuration * 1000.0));
   return;
 }
 
@@ -3022,23 +3024,23 @@ SetupMotionWarp(int param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4,vec3
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-ASM_PlayFacialAnim(int param_1,scr_string_t param_2,Animset *param_3,int param_4,int param_5)
+ASM_PlayFacialAnim(int entNum,scr_string_t asmName,Animset *pAnimset,int stateIndex,int entryIndex)
 
 {
   Ai_Asm *this;
-  ASM_Instance *pAVar1;
+  ASM_Instance *pInst;
   AIWrapper local_58;
   
   this = Ai_Asm::Singleton();
-  pAVar1 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,param_1);
-  if (pAVar1->m_pASM->m_Name == param_2) {
-    AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,entNum);
+  if (pInst->m_pASM->m_Name == asmName) {
+    AIWrapper::AIWrapper(&local_58,g_entities + entNum);
     if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x492,
                          ASSERT_TYPE_ASSERT,"(pAI)","%s");
     }
-    AIScriptedInterface::SetFacialIndexFromASM(local_58.m_pAI,pAVar1,param_3,param_4,param_5);
+    AIScriptedInterface::SetFacialIndexFromASM(local_58.m_pAI,pInst,pAnimset,stateIndex,entryIndex);
   }
   return;
 }
@@ -3077,77 +3079,78 @@ ASM_PlayFacialAnim(int param_1,scr_string_t param_2,Animset *param_3,int param_4
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
 bool __cdecl
-ASM_PlayAnim(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-            ASM_Function_Param *param_5,void *param_6)
+ASM_PlayAnim(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+            ASM_Function_Param *pParams,void *pOutValue)
 
 {
   ChooseAnimReturnMode CVar1;
   VariableValue *pVVar2;
-  scr_string_t sVar3;
-  Ai_Asm *pAVar4;
-  scrContext_t *psVar5;
-  Animset *pAVar6;
-  ASM_Instance *pAVar7;
+  scr_string_t name;
+  Ai_Asm *pAVar3;
+  scrContext_t *psVar4;
+  Animset *animset;
+  ASM_Instance *pInst;
   int local_res10 [2];
   undefined8 in_stack_fffffffffffffef8;
-  undefined4 uVar8;
+  undefined4 uVar5;
   int local_e8 [2];
   AnimsetState *local_e0;
   AIWrapper local_d8;
   AIWrapper local_88;
   
-  uVar8 = (undefined4)((ulonglong)in_stack_fffffffffffffef8 >> 0x20);
-  if (0x7ff < (uint)param_1) {
+  uVar5 = (undefined4)((ulonglong)in_stack_fffffffffffffef8 >> 0x20);
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x498,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_d8,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_d8,g_entities + entNum);
   if (local_d8.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x499,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  pAVar4 = Ai_Asm::Singleton();
-  CVar1 = pAVar4->m_ChooseAnimReturnMode;
-  pAVar4->m_ChooseAnimReturnMode = CODE;
-  psVar5 = ScriptContext_Server();
-  pVVar2 = (psVar5->m_vmPub).top;
-  Common_Asm::ChooseAnim((Common_Asm *)pAVar4,(ASM_Context *)0x0,param_1,param_2,param_3,local_e8);
-  if (pVVar2 != (psVar5->m_vmPub).top) {
-    SL_ConvertToString(param_2);
-    SL_ConvertToString(param_3);
+  pAVar3 = Ai_Asm::Singleton();
+  CVar1 = pAVar3->m_ChooseAnimReturnMode;
+  pAVar3->m_ChooseAnimReturnMode = CODE;
+  psVar4 = ScriptContext_Server();
+  pVVar2 = (psVar4->m_vmPub).top;
+  Common_Asm::ChooseAnim
+            ((Common_Asm *)pAVar3,(ASM_Context *)0x0,entNum,asmName,toStateName,local_e8);
+  if (pVVar2 != (psVar4->m_vmPub).top) {
+    SL_ConvertToString(asmName);
+    SL_ConvertToString(toStateName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x450,
                        ASSERT_TYPE_ASSERT,"( pPrevTop == scrContext.m_vmPub.top )",
                        "the chooseanim function for %s in ASM %s did not properly return its value with ASM_ReturnAnimID"
                       );
   }
-  pAVar4->m_ChooseAnimReturnMode = CVar1;
-  sVar3 = BG_AnimationState_GetAnimsetName(&g_entities[param_1].s);
-  pAVar6 = Animset_Find(sVar3);
+  pAVar3->m_ChooseAnimReturnMode = CVar1;
+  name = BG_AnimationState_GetAnimsetName(&g_entities[entNum].s);
+  animset = Animset_Find(name);
   local_e0 = (AnimsetState *)0x0;
-  BG_Animset_GetStateInfoByName(pAVar6,param_3,&local_e0,local_res10);
+  BG_Animset_GetStateInfoByName(animset,toStateName,&local_e0,local_res10);
   if (local_e0 == (AnimsetState *)0x0) {
-    SL_ConvertToString(param_3);
+    SL_ConvertToString(toStateName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x4a3,
                        ASSERT_TYPE_ASSERT,"( pState )","unable to find state %s in animset %s");
   }
   (**(code **)((local_d8.m_pAI)->_padding_ + 0x448))
-            (local_d8.m_pAI,pAVar6,local_res10[0],local_e8[0],CONCAT44(uVar8,0x3f800000));
-  pAVar4 = Ai_Asm::Singleton();
-  pAVar7 = Ai_Asm::GetInstance(pAVar4,(ASM_Context *)0x0,param_1);
-  if (pAVar7->m_pASM->m_Name == param_2) {
-    AIWrapper::AIWrapper(&local_88,g_entities + param_1);
+            (local_d8.m_pAI,animset,local_res10[0],local_e8[0],CONCAT44(uVar5,0x3f800000));
+  pAVar3 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar3,(ASM_Context *)0x0,entNum);
+  if (pInst->m_pASM->m_Name == asmName) {
+    AIWrapper::AIWrapper(&local_88,g_entities + entNum);
     if (local_88.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x492,
                          ASSERT_TYPE_ASSERT,"(pAI)","%s");
     }
     AIScriptedInterface::SetFacialIndexFromASM
-              (local_88.m_pAI,pAVar7,pAVar6,local_res10[0],local_e8[0]);
+              (local_88.m_pAI,pInst,animset,local_res10[0],local_e8[0]);
   }
   return true;
 }
@@ -3173,40 +3176,40 @@ ASM_PlayAnim(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-ASM_ChooseAnim(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-              ASM_Function_Param *param_5,void *param_6)
+ASM_ChooseAnim(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+              ASM_Function_Param *pParams,void *pOutValue)
 
 {
-  scr_string_t sVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  int iVar4;
+  scr_string_t animsetName;
+  scr_string_t aliasName;
+  int entryIndex;
+  int iVar1;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x4b2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  sVar1 = BG_AnimationState_GetAnimsetName(&g_entities[param_1].s);
-  if (0 < param_4) {
-    sVar2 = ASM_Builtin_GetStringParam(0,param_5,param_4);
-    if (sVar2 != 0) {
-      iVar3 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar1,param_3,sVar2);
+  animsetName = BG_AnimationState_GetAnimsetName(&g_entities[entNum].s);
+  if (0 < numParams) {
+    aliasName = ASM_Builtin_GetStringParam(0,pParams,numParams);
+    if (aliasName != 0) {
+      entryIndex = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,toStateName,aliasName);
       goto LAB_1409d0dc0;
     }
   }
-  iVar3 = G_Animset_GetIndexOfRandomAnimFromRandomAlias(sVar1,param_3);
+  entryIndex = G_Animset_GetIndexOfRandomAnimFromRandomAlias(animsetName,toStateName);
 LAB_1409d0dc0:
-  if (-1 < iVar3) {
-    iVar4 = BG_Animset_GetNumEntriesForState(sVar1,param_3);
-    if (iVar3 < iVar4) {
-      ASM_ReturnAnimID(iVar3,param_6);
+  if (-1 < entryIndex) {
+    iVar1 = BG_Animset_GetNumEntriesForState(animsetName,toStateName);
+    if (entryIndex < iVar1) {
+      ASM_ReturnAnimID(entryIndex,pOutValue);
       return true;
     }
   }
-  SL_ConvertToString(param_3);
-  SL_ConvertToString(sVar1);
+  SL_ConvertToString(toStateName);
+  SL_ConvertToString(animsetName);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x4c2,
                      ASSERT_TYPE_ASSERT,
@@ -3236,31 +3239,31 @@ LAB_1409d0dc0:
 
 bool __cdecl
 ASM_ChooseAnim_Random
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
-  scr_string_t sVar1;
-  int iVar2;
-  int iVar3;
+  scr_string_t animsetName;
+  int entryIndex;
+  int iVar1;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x4cb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  sVar1 = BG_AnimationState_GetAnimsetName(&g_entities[param_1].s);
-  iVar2 = G_Animset_GetIndexOfRandomAnimFromRandomAlias(sVar1,param_3);
-  if (-1 < iVar2) {
-    iVar3 = BG_Animset_GetNumEntriesForState(sVar1,param_3);
-    if (iVar2 < iVar3) {
-      ASM_ReturnAnimID(iVar2,param_6);
+  animsetName = BG_AnimationState_GetAnimsetName(&g_entities[entNum].s);
+  entryIndex = G_Animset_GetIndexOfRandomAnimFromRandomAlias(animsetName,toStateName);
+  if (-1 < entryIndex) {
+    iVar1 = BG_Animset_GetNumEntriesForState(animsetName,toStateName);
+    if (entryIndex < iVar1) {
+      ASM_ReturnAnimID(entryIndex,pOutValue);
       return true;
     }
   }
-  SL_ConvertToString(param_3);
-  SL_ConvertToString(sVar1);
+  SL_ConvertToString(toStateName);
+  SL_ConvertToString(animsetName);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x4d1,
                      ASSERT_TYPE_ASSERT,
@@ -3297,39 +3300,39 @@ ASM_ChooseAnim_Random
 
 bool __cdecl
 ASM_ChooseAnim_IsSuppressed
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
-  scr_string_t sVar1;
-  int iVar2;
-  uint uVar3;
-  uint uVar4;
-  scr_string_t sVar5;
+  scr_string_t animsetName;
+  int iVar1;
+  uint entryIndex;
+  uint uVar2;
+  scr_string_t aliasName;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x4da,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x4db,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  sVar1 = BG_AnimationState_GetAnimsetName(&g_entities[param_1].s);
-  iVar2 = AIScriptedInterface::IsSuppressed(local_58.m_pAI);
-  sVar5 = scr_const.suppressed;
-  if (iVar2 == 0) {
-    sVar5 = scr_const._default;
+  animsetName = BG_AnimationState_GetAnimsetName(&g_entities[entNum].s);
+  iVar1 = AIScriptedInterface::IsSuppressed(local_58.m_pAI);
+  aliasName = scr_const.suppressed;
+  if (iVar1 == 0) {
+    aliasName = scr_const._default;
   }
-  uVar3 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar1,param_3,sVar5);
-  uVar4 = BG_Animset_GetNumEntriesForState(sVar1,param_3);
-  if (uVar4 <= uVar3) {
-    BG_Animset_GetNumEntriesForState(sVar1,param_3);
+  entryIndex = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,toStateName,aliasName);
+  uVar2 = BG_Animset_GetNumEntriesForState(animsetName,toStateName);
+  if (uVar2 <= entryIndex) {
+    BG_Animset_GetNumEntriesForState(animsetName,toStateName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x4e5,
                        ASSERT_TYPE_ASSERT,
@@ -3338,7 +3341,7 @@ ASM_ChooseAnim_IsSuppressed
                        "animIndex doesn\'t index BG_Animset_GetNumEntriesForState( animsetName, toStateName )\n\t%i not in [0, %i)"
                       );
   }
-  ASM_ReturnAnimID(uVar3,param_6);
+  ASM_ReturnAnimID(entryIndex,pOutValue);
   return true;
 }
 
@@ -3376,21 +3379,21 @@ ASM_ChooseAnim_IsSuppressed
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-char * __cdecl ChooseAnim_GetReloadWeapClass(AIScriptedInterface *param_1)
+char * __cdecl ChooseAnim_GetReloadWeapClass(AIScriptedInterface *pAI)
 
 {
-  weapClass_t wVar1;
-  Weapon *pWVar2;
-  WeaponAttachment *pWVar3;
-  char *pcVar4;
-  char *pcVar5;
+  weapClass_t type;
+  Weapon *r_weapon;
+  WeaponAttachment *pWVar1;
+  char *pcVar2;
+  char *pcVar3;
   
-  pWVar2 = (Weapon *)(**(code **)(param_1->_padding_ + 0x390))();
-  wVar1 = BG_GetWeaponClass(pWVar2,false);
-  if (((pWVar2->weaponIdx != 0) && (wVar1 == WEAPCLASS_SPREAD)) &&
-     (pWVar3 = BG_GetWeaponPrimaryAttachment(pWVar2,ATT_SLOT_MAGAZINE),
-     pWVar3 != (WeaponAttachment *)0x0)) {
-    if (pWVar3->numModelVariations <= (uint)pWVar2->attachmentVariationIndices[3]) {
+  r_weapon = (Weapon *)(**(code **)(pAI->_padding_ + 0x390))();
+  type = BG_GetWeaponClass(r_weapon,false);
+  if (((r_weapon->weaponIdx != 0) && (type == WEAPCLASS_SPREAD)) &&
+     (pWVar1 = BG_GetWeaponPrimaryAttachment(r_weapon,ATT_SLOT_MAGAZINE),
+     pWVar1 != (WeaponAttachment *)0x0)) {
+    if (pWVar1->numModelVariations <= (uint)r_weapon->attachmentVariationIndices[3]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x4f7,
                          ASSERT_TYPE_ASSERT,
@@ -3399,15 +3402,15 @@ char * __cdecl ChooseAnim_GetReloadWeapClass(AIScriptedInterface *param_1)
                          "varIndex doesn\'t index magazineAttachment->numModelVariations\n\t%i not in [0, %i)"
                         );
     }
-    pcVar5 = pWVar3->worldModelVariations[pWVar2->attachmentVariationIndices[3]]->name;
-    if ((pcVar5 != (char *)0x0) &&
-       ((pcVar4 = I_stristr(pcVar5,"drum"), pcVar4 != (char *)0x0 ||
-        (pcVar5 = I_stristr(pcVar5,"mag"), pcVar5 != (char *)0x0)))) {
-      wVar1 = WEAPCLASS_RIFLE;
+    pcVar3 = pWVar1->worldModelVariations[r_weapon->attachmentVariationIndices[3]]->name;
+    if ((pcVar3 != (char *)0x0) &&
+       ((pcVar2 = I_stristr(pcVar3,"drum"), pcVar2 != (char *)0x0 ||
+        (pcVar3 = I_stristr(pcVar3,"mag"), pcVar3 != (char *)0x0)))) {
+      type = WEAPCLASS_RIFLE;
     }
   }
-  pcVar5 = BG_GetWeaponClassName(wVar1);
-  return pcVar5;
+  pcVar3 = BG_GetWeaponClassName(type);
+  return pcVar3;
 }
 
 
@@ -3447,19 +3450,19 @@ char * __cdecl ChooseAnim_GetReloadWeapClass(AIScriptedInterface *param_1)
 
 bool __cdecl
 ASM_ChooseAnim_ExposedReload
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   uint *puVar1;
   bool bVar2;
   short sVar3;
-  scr_string_t sVar4;
-  int iVar5;
-  scrContext_t *psVar6;
-  char *pcVar7;
-  longlong lVar8;
-  char *pcVar9;
+  scr_string_t animsetName;
+  int entryIndex;
+  scrContext_t *scrContext;
+  char *pcVar4;
+  longlong lVar5;
+  char *pcVar6;
   undefined1 auStackY_168 [32];
   scr_string_t local_128 [2];
   AnimsetAlias *local_120;
@@ -3468,60 +3471,60 @@ ASM_ChooseAnim_ExposedReload
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x504,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_118,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_118,g_entities + entNum);
   if (local_118.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x505,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  psVar6 = ScriptContext_Server();
-  pcVar7 = ChooseAnim_GetReloadWeapClass(local_118.m_pAI);
-  pcVar9 = "";
-  lVar8 = (**(code **)(local_118.m_pAI)->_padding_)(local_118.m_pAI);
-  if (lVar8 == 0) {
+  scrContext = ScriptContext_Server();
+  pcVar4 = ChooseAnim_GetReloadWeapClass(local_118.m_pAI);
+  pcVar6 = "";
+  lVar5 = (**(code **)(local_118.m_pAI)->_padding_)(local_118.m_pAI);
+  if (lVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x50d,
                        ASSERT_TYPE_ASSERT,"( pScripted )","%s");
   }
-  puVar1 = *(uint **)(*(longlong *)(lVar8 + 8) + 0x70);
+  puVar1 = *(uint **)(*(longlong *)(lVar5 + 8) + 0x70);
   if (puVar1 != (uint *)0x0) {
     sVar3 = *(short *)((longlong)puVar1 + 0x52);
     if (sVar3 == 0x1f) {
       sVar3 = *(short *)((longlong)puVar1 + 0x76);
     }
     if ((sVar3 == 2) && (((*puVar1 >> 9 & 1) == 0 || ((*puVar1 & 4) != 0)))) {
-      pcVar9 = "_high";
+      pcVar6 = "_high";
     }
   }
   Com_sprintf(local_c8,0x80,"%s%s");
   local_128[0] = SL_GetString(local_c8,0);
-  sVar4 = BG_AnimationState_GetAnimsetName(&g_entities[param_1].s);
+  animsetName = BG_AnimationState_GetAnimsetName(&g_entities[entNum].s);
   local_120 = (AnimsetAlias *)0x0;
-  bVar2 = BG_Animset_GetCompleteAliasInfo(sVar4,param_3,local_128[0],&local_120);
+  bVar2 = BG_Animset_GetCompleteAliasInfo(animsetName,toStateName,local_128[0],&local_120);
   if (!bVar2) {
-    if (*pcVar9 != '\0') {
-      Scr_SetStringFromCharString(local_128,pcVar7);
-      bVar2 = BG_Animset_GetCompleteAliasInfo(sVar4,param_3,local_128[0],&local_120);
+    if (*pcVar6 != '\0') {
+      Scr_SetStringFromCharString(local_128,pcVar4);
+      bVar2 = BG_Animset_GetCompleteAliasInfo(animsetName,toStateName,local_128[0],&local_120);
       if (bVar2) goto LAB_1409d21b7;
     }
     Scr_SetString(local_128,scr_const.rifle);
   }
 LAB_1409d21b7:
-  iVar5 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar4,param_3,local_128[0]);
+  entryIndex = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,toStateName,local_128[0]);
   Scr_SetString(local_128,0);
-  if (iVar5 < 0) {
-    SL_ConvertToString(param_3);
-    SL_ConvertToString(sVar4);
-    pcVar7 = va("Animset %s state %s - unable to find alias %s");
-    Scr_Error(COM_ERR_6054,psVar6,pcVar7);
+  if (entryIndex < 0) {
+    SL_ConvertToString(toStateName);
+    SL_ConvertToString(animsetName);
+    pcVar4 = va("Animset %s state %s - unable to find alias %s");
+    Scr_Error(COM_ERR_6054,scrContext,pcVar4);
   }
-  ASM_ReturnAnimID(iVar5,param_6);
+  ASM_ReturnAnimID(entryIndex,pOutValue);
   return true;
 }
 
@@ -3560,49 +3563,49 @@ LAB_1409d21b7:
 
 bool __cdecl
 ASM_ChooseAnim_WeaponClass_Reload
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  scrContext_t *psVar4;
-  char *pcVar5;
+  scr_string_t animsetName;
+  int entryIndex;
+  scrContext_t *scrContext;
+  char *pcVar2;
   scr_string_t local_res8 [2];
   AnimsetAlias *local_78 [2];
   AIWrapper local_68;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x53f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_68,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_68,g_entities + entNum);
   if (local_68.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x540,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  psVar4 = ScriptContext_Server();
-  pcVar5 = ChooseAnim_GetReloadWeapClass(local_68.m_pAI);
-  local_res8[0] = SL_GetString(pcVar5,0);
-  sVar2 = BG_AnimationState_GetAnimsetName(&g_entities[param_1].s);
+  scrContext = ScriptContext_Server();
+  pcVar2 = ChooseAnim_GetReloadWeapClass(local_68.m_pAI);
+  local_res8[0] = SL_GetString(pcVar2,0);
+  animsetName = BG_AnimationState_GetAnimsetName(&g_entities[entNum].s);
   local_78[0] = (AnimsetAlias *)0x0;
-  bVar1 = BG_Animset_GetCompleteAliasInfo(sVar2,param_3,local_res8[0],local_78);
+  bVar1 = BG_Animset_GetCompleteAliasInfo(animsetName,toStateName,local_res8[0],local_78);
   if (!bVar1) {
     Scr_SetString(local_res8,scr_const.rifle);
   }
-  iVar3 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar2,param_3,local_res8[0]);
+  entryIndex = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,toStateName,local_res8[0]);
   Scr_SetString(local_res8,0);
-  if (iVar3 < 0) {
-    SL_ConvertToString(param_3);
-    SL_ConvertToString(sVar2);
-    pcVar5 = va("Animset %s state %s - unable to find alias %s");
-    Scr_Error(COM_ERR_6055,psVar4,pcVar5);
+  if (entryIndex < 0) {
+    SL_ConvertToString(toStateName);
+    SL_ConvertToString(animsetName);
+    pcVar2 = va("Animset %s state %s - unable to find alias %s");
+    Scr_Error(COM_ERR_6055,scrContext,pcVar2);
   }
-  ASM_ReturnAnimID(iVar3,param_6);
+  ASM_ReturnAnimID(entryIndex,pOutValue);
   return true;
 }
 
@@ -3641,53 +3644,53 @@ ASM_ChooseAnim_WeaponClass_Reload
 
 bool __cdecl
 ASM_ChooseAnim_WeaponClass
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
-  weapClass_t wVar2;
-  scr_string_t sVar3;
-  int iVar4;
-  scrContext_t *psVar5;
-  Weapon *pWVar6;
-  char *pcVar7;
+  weapClass_t type;
+  scr_string_t animsetName;
+  int entryIndex;
+  scrContext_t *scrContext;
+  Weapon *r_weapon;
+  char *pcVar2;
   scr_string_t local_res8 [2];
   AnimsetAlias *local_78 [2];
   AIWrapper local_68;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x55b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_68,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_68,g_entities + entNum);
   if (local_68.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x55c,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  psVar5 = ScriptContext_Server();
-  pWVar6 = (Weapon *)(**(code **)((local_68.m_pAI)->_padding_ + 0x390))(local_68.m_pAI);
-  wVar2 = BG_GetWeaponClass(pWVar6,false);
-  pcVar7 = BG_GetWeaponClassName(wVar2);
-  local_res8[0] = SL_GetString(pcVar7,0);
-  sVar3 = BG_AnimationState_GetAnimsetName(&g_entities[param_1].s);
+  scrContext = ScriptContext_Server();
+  r_weapon = (Weapon *)(**(code **)((local_68.m_pAI)->_padding_ + 0x390))(local_68.m_pAI);
+  type = BG_GetWeaponClass(r_weapon,false);
+  pcVar2 = BG_GetWeaponClassName(type);
+  local_res8[0] = SL_GetString(pcVar2,0);
+  animsetName = BG_AnimationState_GetAnimsetName(&g_entities[entNum].s);
   local_78[0] = (AnimsetAlias *)0x0;
-  bVar1 = BG_Animset_GetCompleteAliasInfo(sVar3,param_3,local_res8[0],local_78);
+  bVar1 = BG_Animset_GetCompleteAliasInfo(animsetName,toStateName,local_res8[0],local_78);
   if (!bVar1) {
     Scr_SetString(local_res8,scr_const.rifle);
   }
-  iVar4 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar3,param_3,local_res8[0]);
+  entryIndex = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,toStateName,local_res8[0]);
   Scr_SetString(local_res8,0);
-  if (iVar4 < 0) {
-    SL_ConvertToString(param_3);
-    SL_ConvertToString(sVar3);
-    pcVar7 = va("Animset %s state %s - unable to find alias %s");
-    Scr_Error(COM_ERR_2448,psVar5,pcVar7);
+  if (entryIndex < 0) {
+    SL_ConvertToString(toStateName);
+    SL_ConvertToString(animsetName);
+    pcVar2 = va("Animset %s state %s - unable to find alias %s");
+    Scr_Error(COM_ERR_2448,scrContext,pcVar2);
   }
-  ASM_ReturnAnimID(iVar4,param_6);
+  ASM_ReturnAnimID(entryIndex,pOutValue);
   return true;
 }
 
@@ -3730,22 +3733,22 @@ ASM_ChooseAnim_WeaponClass
 
 bool __cdecl
 ASM_ChooseAnim_WeaponClassPrepended
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   longlong lVar1;
   bool bVar2;
   weapClass_t wVar3;
   scr_string_t sVar4;
-  int iVar5;
-  Weapon *pWVar6;
+  int entryIndex;
+  Weapon *pWVar5;
+  char *pcVar6;
   char *pcVar7;
-  char *pcVar8;
-  ComErrorCode CVar9;
-  longlong lVar10;
-  longlong lVar11;
-  scrContext_t *psVar12;
+  ComErrorCode uniqueErrorCode;
+  longlong lVar8;
+  longlong lVar9;
+  scrContext_t *scrContext;
   undefined1 auStackY_1d8 [32];
   scr_string_t local_198 [2];
   scrContext_t *local_190;
@@ -3758,99 +3761,99 @@ ASM_ChooseAnim_WeaponClassPrepended
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  local_188 = (scrContext_t *)param_5;
-  if (0x7ff < (uint)param_1) {
+  local_188 = (scrContext_t *)pParams;
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x579,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_168,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_168,g_entities + entNum);
   if (local_168.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x57a,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  if (param_4 == 0) {
-    if (0x7ff < (uint)param_1) {
+  if (numParams == 0) {
+    if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x55b,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                          "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    AIWrapper::AIWrapper(&local_118,g_entities + param_1);
+    AIWrapper::AIWrapper(&local_118,g_entities + entNum);
     if (local_118.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x55c,
                          ASSERT_TYPE_ASSERT,"(pAI)","%s");
     }
     local_188 = ScriptContext_Server();
-    pWVar6 = (Weapon *)(**(code **)((local_118.m_pAI)->_padding_ + 0x390))(local_118.m_pAI);
-    wVar3 = BG_GetWeaponClass(pWVar6,false);
-    pcVar7 = BG_GetWeaponClassName(wVar3);
-    sVar4 = SL_GetString(pcVar7,0);
+    pWVar5 = (Weapon *)(**(code **)((local_118.m_pAI)->_padding_ + 0x390))(local_118.m_pAI);
+    wVar3 = BG_GetWeaponClass(pWVar5,false);
+    pcVar6 = BG_GetWeaponClassName(wVar3);
+    sVar4 = SL_GetString(pcVar6,0);
     local_190 = (scrContext_t *)CONCAT44(local_190._4_4_,sVar4);
-    sVar4 = BG_AnimationState_GetAnimsetName(&g_entities[param_1].s);
+    sVar4 = BG_AnimationState_GetAnimsetName(&g_entities[entNum].s);
     local_180 = (AnimsetAlias *)0x0;
-    bVar2 = BG_Animset_GetCompleteAliasInfo(sVar4,param_3,(scr_string_t)local_190,&local_180);
+    bVar2 = BG_Animset_GetCompleteAliasInfo(sVar4,toStateName,(scr_string_t)local_190,&local_180);
     if (!bVar2) {
       Scr_SetString((scr_string_t *)&local_190,scr_const.rifle);
     }
-    iVar5 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar4,param_3,(scr_string_t)local_190);
+    entryIndex = G_Animset_GetIndexOfRandomAnimFromAlias(sVar4,toStateName,(scr_string_t)local_190);
     Scr_SetString((scr_string_t *)&local_190,0);
-    if (-1 < iVar5) goto LAB_1409d17d4;
-    SL_ConvertToString(param_3);
+    if (-1 < entryIndex) goto LAB_1409d17d4;
+    SL_ConvertToString(toStateName);
     SL_ConvertToString(sVar4);
-    pcVar7 = va("Animset %s state %s - unable to find alias %s");
-    CVar9 = COM_ERR_2448;
-    psVar12 = local_188;
+    pcVar6 = va("Animset %s state %s - unable to find alias %s");
+    uniqueErrorCode = COM_ERR_2448;
+    scrContext = local_188;
   }
   else {
     local_190 = ScriptContext_Server();
-    pWVar6 = (Weapon *)(**(code **)((local_168.m_pAI)->_padding_ + 0x390))(local_168.m_pAI);
-    wVar3 = BG_GetWeaponClass(pWVar6,false);
-    pcVar7 = BG_GetWeaponClassName(wVar3);
-    sVar4 = ASM_Builtin_GetStringParam(0,(ASM_Function_Param *)local_188,param_4);
-    pcVar8 = SL_ConvertToString(sVar4);
-    sVar4 = BG_AnimationState_GetAnimsetName(&g_entities[param_1].s);
-    lVar10 = -1;
+    pWVar5 = (Weapon *)(**(code **)((local_168.m_pAI)->_padding_ + 0x390))(local_168.m_pAI);
+    wVar3 = BG_GetWeaponClass(pWVar5,false);
+    pcVar6 = BG_GetWeaponClassName(wVar3);
+    sVar4 = ASM_Builtin_GetStringParam(0,(ASM_Function_Param *)local_188,numParams);
+    pcVar7 = SL_ConvertToString(sVar4);
+    sVar4 = BG_AnimationState_GetAnimsetName(&g_entities[entNum].s);
+    lVar8 = -1;
     lVar1 = -1;
     do {
-      lVar11 = lVar1;
-      lVar1 = lVar11 + 1;
-    } while (pcVar8[lVar11 + 1] != '\0');
+      lVar9 = lVar1;
+      lVar1 = lVar9 + 1;
+    } while (pcVar7[lVar9 + 1] != '\0');
     do {
-      lVar1 = lVar10 + 1;
-      lVar10 = lVar10 + 1;
-    } while (pcVar7[lVar1] != '\0');
-    psVar12 = local_190;
-    if (0x7f < (ulonglong)(lVar11 + 2 + lVar10)) {
-      SL_ConvertToString(param_3);
+      lVar1 = lVar8 + 1;
+      lVar8 = lVar8 + 1;
+    } while (pcVar6[lVar1] != '\0');
+    scrContext = local_190;
+    if (0x7f < (ulonglong)(lVar9 + 2 + lVar8)) {
+      SL_ConvertToString(toStateName);
       SL_ConvertToString(sVar4);
-      pcVar7 = va("Animset %s state %s - alias name %s_%s exceeds max allowed length %d");
-      psVar12 = local_190;
-      Scr_Error(COM_ERR_2449,local_190,pcVar7);
+      pcVar6 = va("Animset %s state %s - alias name %s_%s exceeds max allowed length %d");
+      scrContext = local_190;
+      Scr_Error(COM_ERR_2449,local_190,pcVar6);
     }
     Com_sprintf_truncate(local_c8,0x80,"%s%s");
     local_198[0] = SL_GetString(local_c8,0);
     local_178[0] = (AnimsetAlias *)0x0;
-    bVar2 = BG_Animset_GetCompleteAliasInfo(sVar4,param_3,local_198[0],local_178);
+    bVar2 = BG_Animset_GetCompleteAliasInfo(sVar4,toStateName,local_198[0],local_178);
     if (!bVar2) {
       Com_sprintf_truncate(local_c8,0x80,"rifle%s");
       SL_RemoveRefToString(local_198[0]);
       local_198[0] = SL_GetString(local_c8,0);
     }
-    iVar5 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar4,param_3,local_198[0]);
+    entryIndex = G_Animset_GetIndexOfRandomAnimFromAlias(sVar4,toStateName,local_198[0]);
     Scr_SetString(local_198,0);
-    if (-1 < iVar5) goto LAB_1409d17d4;
-    SL_ConvertToString(param_3);
+    if (-1 < entryIndex) goto LAB_1409d17d4;
+    SL_ConvertToString(toStateName);
     SL_ConvertToString(sVar4);
-    pcVar7 = va("Animset %s state %s - unable to find alias %s");
-    CVar9 = COM_ERR_2450;
+    pcVar6 = va("Animset %s state %s - unable to find alias %s");
+    uniqueErrorCode = COM_ERR_2450;
   }
-  Scr_Error(CVar9,psVar12,pcVar7);
+  Scr_Error(uniqueErrorCode,scrContext,pcVar6);
 LAB_1409d17d4:
-  ASM_ReturnAnimID(iVar5,param_6);
+  ASM_ReturnAnimID(entryIndex,pOutValue);
   return true;
 }
 
@@ -3889,15 +3892,15 @@ LAB_1409d17d4:
 
 bool __cdecl
 ASM_ChooseAnim_BurstCount
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
-  scr_string_t sVar1;
-  int iVar2;
-  longlong lVar3;
-  scrContext_t *psVar4;
-  char *pcVar5;
+  scr_string_t animsetName;
+  int entryIndex;
+  longlong lVar1;
+  scrContext_t *scrContext;
+  char *error;
   undefined1 auStackY_d8 [32];
   scr_string_t local_98 [4];
   AIWrapper local_88;
@@ -3905,42 +3908,42 @@ ASM_ChooseAnim_BurstCount
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x5ac,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_88,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_88,g_entities + entNum);
   if (local_88.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x5ad,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar3 = (**(code **)(local_88.m_pAI)->_padding_)(local_88.m_pAI);
-  psVar4 = ScriptContext_Server();
+  lVar1 = (**(code **)(local_88.m_pAI)->_padding_)(local_88.m_pAI);
+  scrContext = ScriptContext_Server();
   local_98[0] = 0;
-  if (*(char *)(lVar3 + 0x20a) == '\x01') {
+  if (*(char *)(lVar1 + 0x20a) == '\x01') {
     Scr_SetString(local_98,scr_const.single);
   }
   else {
     Com_sprintf(local_38,8,"%d");
     local_98[0] = SL_GetString(local_38,0);
   }
-  sVar1 = BG_AnimationState_GetAnimsetName(&g_entities[param_1].s);
-  iVar2 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar1,param_3,local_98[0]);
-  if (iVar2 < 0) {
+  animsetName = BG_AnimationState_GetAnimsetName(&g_entities[entNum].s);
+  entryIndex = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,toStateName,local_98[0]);
+  if (entryIndex < 0) {
     Scr_SetString(local_98,scr_const.fire);
-    iVar2 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar1,param_3,local_98[0]);
+    entryIndex = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,toStateName,local_98[0]);
   }
   Scr_SetString(local_98,0);
-  if (iVar2 < 0) {
-    SL_ConvertToString(param_3);
-    SL_ConvertToString(sVar1);
-    pcVar5 = va("Animset %s state %s - unable to find appropriate shoot anim for %d shots");
-    Scr_Error(COM_ERR_2451,psVar4,pcVar5);
+  if (entryIndex < 0) {
+    SL_ConvertToString(toStateName);
+    SL_ConvertToString(animsetName);
+    error = va("Animset %s state %s - unable to find appropriate shoot anim for %d shots");
+    Scr_Error(COM_ERR_2451,scrContext,error);
   }
-  ASM_ReturnAnimID(iVar2,param_6);
+  ASM_ReturnAnimID(entryIndex,pOutValue);
   return true;
 }
 
@@ -3979,8 +3982,8 @@ ASM_ChooseAnim_BurstCount
 
 bool __cdecl
 ASM_ChooseAnim_WeaponSwitch
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
@@ -3989,33 +3992,33 @@ ASM_ChooseAnim_WeaponSwitch
   int iVar4;
   weapType_t wVar5;
   longlong lVar6;
-  scrContext_t *psVar7;
-  Animset *pAVar8;
-  Weapon *pWVar9;
-  char *pcVar10;
-  Ai_Asm *pAVar11;
+  scrContext_t *scrContext;
+  Animset *animset;
+  Weapon *pWVar7;
+  char *pcVar8;
+  Ai_Asm *pAVar9;
   AnimsetState *local_78;
   AnimsetAlias *local_70;
   AIWrapper local_68;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x5d4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_68,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_68,g_entities + entNum);
   if (local_68.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x5d5,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
   lVar6 = (**(code **)(local_68.m_pAI)->_padding_)(local_68.m_pAI);
-  psVar7 = ScriptContext_Server();
-  sVar2 = BG_AnimationState_GetAnimsetName(&g_entities[param_1].s);
-  pAVar8 = Animset_Find(sVar2);
+  scrContext = ScriptContext_Server();
+  sVar2 = BG_AnimationState_GetAnimsetName(&g_entities[entNum].s);
+  animset = Animset_Find(sVar2);
   local_78 = (AnimsetState *)0x0;
-  bVar1 = BG_Animset_GetStateInfoByName(pAVar8,param_3,&local_78,(int *)0x0);
+  bVar1 = BG_Animset_GetStateInfoByName(animset,toStateName,&local_78,(int *)0x0);
   if (bVar1) {
     if (local_78 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4023,58 +4026,58 @@ ASM_ChooseAnim_WeaponSwitch
                          ASSERT_TYPE_ASSERT,"(pState)","%s");
     }
     local_70 = (AnimsetAlias *)0x0;
-    pWVar9 = (Weapon *)(**(code **)((local_68.m_pAI)->_padding_ + 0x390))(local_68.m_pAI);
-    wVar3 = BG_GetWeaponClass(pWVar9,false);
+    pWVar7 = (Weapon *)(**(code **)((local_68.m_pAI)->_padding_ + 0x390))(local_68.m_pAI);
+    wVar3 = BG_GetWeaponClass(pWVar7,false);
     if (((wVar3 == WEAPCLASS_ROCKETLAUNCHER) &&
         (((*(int *)(lVar6 + 0x214) == 5 &&
           (bVar1 = BG_Animset_GetCompleteAliasInfo
-                             (pAVar8,local_78,scr_const.drop_rpg_pistol,&local_70), bVar1)) ||
-         (bVar1 = BG_Animset_GetCompleteAliasInfo(pAVar8,local_78,scr_const.drop_rpg,&local_70),
+                             (animset,local_78,scr_const.drop_rpg_pistol,&local_70), bVar1)) ||
+         (bVar1 = BG_Animset_GetCompleteAliasInfo(animset,local_78,scr_const.drop_rpg,&local_70),
          bVar1)))) ||
-       (((pWVar9 = GScr_Weapon_GetWeapon(psVar7,*(scr_weapon_t *)(lVar6 + 0x488)),
-         pWVar9->weaponIdx != 0 &&
-         (wVar5 = BG_GetWeaponType(pWVar9,false), wVar5 == WEAPTYPE_RIOTSHIELD)) &&
-        (bVar1 = BG_Animset_GetCompleteAliasInfo(pAVar8,local_78,scr_const.drop_shield,&local_70),
+       (((pWVar7 = GScr_Weapon_GetWeapon(scrContext,*(scr_weapon_t *)(lVar6 + 0x488)),
+         pWVar7->weaponIdx != 0 &&
+         (wVar5 = BG_GetWeaponType(pWVar7,false), wVar5 == WEAPTYPE_RIOTSHIELD)) &&
+        (bVar1 = BG_Animset_GetCompleteAliasInfo(animset,local_78,scr_const.drop_shield,&local_70),
         bVar1)))) {
       sVar2 = local_70->name;
     }
     else {
-      pcVar10 = BG_GetWeaponClassName(*(weapClass_t *)(lVar6 + 0x214));
-      sVar2 = SL_GetString(pcVar10,0);
-      bVar1 = BG_Animset_GetCompleteAliasInfo(pAVar8,local_78,sVar2,&local_70);
+      pcVar8 = BG_GetWeaponClassName(*(weapClass_t *)(lVar6 + 0x214));
+      sVar2 = SL_GetString(pcVar8,0);
+      bVar1 = BG_Animset_GetCompleteAliasInfo(animset,local_78,sVar2,&local_70);
       if (bVar1) {
-        iVar4 = G_Animset_GetIndexOfRandomAnimFromAlias(pAVar8,local_78,sVar2);
+        iVar4 = G_Animset_GetIndexOfRandomAnimFromAlias(animset,local_78,sVar2);
         SL_RemoveRefToString(sVar2);
-        ASM_ReturnAnimID(iVar4,param_6);
+        ASM_ReturnAnimID(iVar4,pOutValue);
         return true;
       }
-      bVar1 = BG_Animset_GetCompleteAliasInfo(pAVar8,local_78,scr_const.rifle,&local_70);
+      bVar1 = BG_Animset_GetCompleteAliasInfo(animset,local_78,scr_const.rifle,&local_70);
       sVar2 = scr_const.rifle;
       if (!bVar1) {
-        pAVar11 = Ai_Asm::Singleton();
-        if (pAVar11->m_ChooseAnimReturnMode == SCRIPT) {
-          SL_ConvertToString(param_3);
-          pcVar10 = va("State %s does not have default (rifle) anim");
-          Scr_Error(COM_ERR_5957,psVar7,pcVar10);
+        pAVar9 = Ai_Asm::Singleton();
+        if (pAVar9->m_ChooseAnimReturnMode == SCRIPT) {
+          SL_ConvertToString(toStateName);
+          pcVar8 = va("State %s does not have default (rifle) anim");
+          Scr_Error(COM_ERR_5957,scrContext,pcVar8);
         }
-        pAVar11 = Ai_Asm::Singleton();
-        if (pAVar11->m_ChooseAnimReturnMode == CODE) {
-          if (param_6 == (void *)0x0) {
+        pAVar9 = Ai_Asm::Singleton();
+        if (pAVar9->m_ChooseAnimReturnMode == CODE) {
+          if (pOutValue == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",
                                0x46c,ASSERT_TYPE_ASSERT,"(pOutValue)","%s");
           }
-          *(undefined4 *)param_6 = 0xffffcfc7;
+          *(undefined4 *)pOutValue = 0xffffcfc7;
         }
         goto LAB_1409d1ec0;
       }
     }
-    iVar4 = G_Animset_GetIndexOfRandomAnimFromAlias(pAVar8,local_78,sVar2);
-    ASM_ReturnAnimID(iVar4,param_6);
+    iVar4 = G_Animset_GetIndexOfRandomAnimFromAlias(animset,local_78,sVar2);
+    ASM_ReturnAnimID(iVar4,pOutValue);
     bVar1 = true;
   }
   else {
-    ASM_ReturnAnimIDUndefined(param_6);
+    ASM_ReturnAnimIDUndefined(pOutValue);
 LAB_1409d1ec0:
     bVar1 = false;
   }
@@ -4116,19 +4119,19 @@ LAB_1409d1ec0:
 
 bool __cdecl
 ASM_PlayAnim_ShootFire_Cleanup
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   short sVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  scr_string_t sVar4;
-  ai_agent_t *paVar5;
+  scr_string_t stateName;
+  int iVar2;
+  scr_string_t animsetName;
+  ai_agent_t *pAI;
   Ai_Asm *this;
-  ASM_Instance *pAVar6;
-  XAnimTree *pXVar7;
-  gentity_s *pgVar8;
+  ASM_Instance *pInst;
+  XAnimTree *tree;
+  gentity_s *ent;
   XAnimCurveID local_res8 [8];
   XAnimSubTreeID local_a8 [2];
   int local_a4;
@@ -4139,14 +4142,14 @@ ASM_PlayAnim_ShootFire_Cleanup
   AIAgentInterface *local_70;
   AIWrapper local_68;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x61d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar8 = g_entities + param_1;
-  AIWrapper::AIWrapper(&local_68,pgVar8);
+  ent = g_entities + entNum;
+  AIWrapper::AIWrapper(&local_68,ent);
   if (local_68.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x621,
@@ -4157,29 +4160,29 @@ ASM_PlayAnim_ShootFire_Cleanup
   AIAgentInterface::AIAgentInterface(&local_90);
   local_90._padding_ = (longlong)&AINewAgentInterface::_vftable_;
   local_70 = (AIAgentInterface *)0x0;
-  iVar3 = SV_IsAgentScripted(pgVar8);
-  if (iVar3 != 0) {
-    paVar5 = AIAgentInterface::GetScriptedAgentInfo(pgVar8);
-    if (paVar5 != (ai_agent_t *)0x0) {
+  iVar2 = SV_IsAgentScripted(ent);
+  if (iVar2 != 0) {
+    pAI = AIAgentInterface::GetScriptedAgentInfo(ent);
+    if (pAI != (ai_agent_t *)0x0) {
       local_70 = &local_90;
-      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_90,paVar5);
+      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_90,pAI);
     }
   }
   if (local_70 == (AIAgentInterface *)0x0) {
-    sVar1 = (pgVar8->s).number;
+    sVar1 = (ent->s).number;
     this = Ai_Asm::Singleton();
-    pAVar6 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
-    if (pAVar6->m_pASM->m_Name != param_2) {
-      pAVar6 = Common_Asm::Utils::GetSubtree(pAVar6,param_2);
+    pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
+    if (pInst->m_pASM->m_Name != asmName) {
+      pInst = Common_Asm::Utils::GetSubtree(pInst,asmName);
     }
-    if (pAVar6 == (ASM_Instance *)0x0) {
-      SL_ConvertToString(param_2);
+    if (pInst == (ASM_Instance *)0x0) {
+      SL_ConvertToString(asmName);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x62d,
                          ASSERT_TYPE_ASSERT,"( pInst )","Unable to find asm %s for ent %d");
     }
-    sVar4 = BG_AnimationState_GetAnimsetName(&pgVar8->s);
-    if ((uint)pAVar6->m_pASM->m_NumStates <= (uint)pAVar6->m_CurState) {
+    animsetName = BG_AnimationState_GetAnimsetName(&ent->s);
+    if ((uint)pInst->m_pASM->m_NumStates <= (uint)pInst->m_CurState) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x630,
                          ASSERT_TYPE_ASSERT,
@@ -4188,21 +4191,21 @@ ASM_PlayAnim_ShootFire_Cleanup
                          "pInst->m_CurState doesn\'t index pInst->m_pASM->m_NumStates\n\t%i not in [0, %i)"
                         );
     }
-    sVar2 = pAVar6->m_pASM->m_States[pAVar6->m_CurState].m_Name;
-    iVar3 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar4,sVar2,scr_const.add_fire);
+    stateName = pInst->m_pASM->m_States[pInst->m_CurState].m_Name;
+    iVar2 = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,stateName,scr_const.add_fire);
     local_98 = (AnimsetState *)0x0;
-    BG_Animset_GetStateInfoByName(sVar4,sVar2,&local_98,&local_a4);
+    BG_Animset_GetStateInfoByName(animsetName,stateName,&local_98,&local_a4);
     if (local_98 == (AnimsetState *)0x0) {
-      SL_ConvertToString(sVar4);
-      SL_ConvertToString(sVar2);
+      SL_ConvertToString(animsetName);
+      SL_ConvertToString(stateName);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x637,
                          ASSERT_TYPE_ASSERT,"( pState )","Unable to find state %s in animset %s");
     }
     BG_Animset_GetAnimIndexFromStateIndexAndEntry
-              (sVar4,local_a4,iVar3,&local_a0,&local_9c,local_a8,local_res8);
-    pXVar7 = GScr_GetEntAnimTree(pgVar8);
-    XAnimClearTreeGoalWeights(pXVar7,local_9c,local_a8[0],local_a0,0.2,0,(void *)0x0,DEFAULT);
+              (animsetName,local_a4,iVar2,&local_a0,&local_9c,local_a8,local_res8);
+    tree = GScr_GetEntAnimTree(ent);
+    XAnimClearTreeGoalWeights(tree,local_9c,local_a8[0],local_a0,0.2,0,(void *)0x0,DEFAULT);
   }
   return true;
 }
@@ -4242,19 +4245,19 @@ ASM_PlayAnim_ShootFire_Cleanup
 
 bool __cdecl
 ASM_PlayAnim_ShootIdle_Cleanup
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   short sVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  scr_string_t sVar4;
-  ai_agent_t *paVar5;
+  scr_string_t stateName;
+  int iVar2;
+  scr_string_t animsetName;
+  ai_agent_t *pAI;
   Ai_Asm *this;
-  ASM_Instance *pAVar6;
-  XAnimTree *pXVar7;
-  gentity_s *pgVar8;
+  ASM_Instance *pInst;
+  XAnimTree *tree;
+  gentity_s *ent;
   XAnimCurveID local_res8 [8];
   XAnimSubTreeID local_a8 [2];
   int local_a4;
@@ -4265,14 +4268,14 @@ ASM_PlayAnim_ShootIdle_Cleanup
   AIAgentInterface *local_70;
   AIWrapper local_68;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x647,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar8 = g_entities + param_1;
-  AIWrapper::AIWrapper(&local_68,pgVar8);
+  ent = g_entities + entNum;
+  AIWrapper::AIWrapper(&local_68,ent);
   if (local_68.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x64b,
@@ -4283,29 +4286,29 @@ ASM_PlayAnim_ShootIdle_Cleanup
   AIAgentInterface::AIAgentInterface(&local_90);
   local_90._padding_ = (longlong)&AINewAgentInterface::_vftable_;
   local_70 = (AIAgentInterface *)0x0;
-  iVar3 = SV_IsAgentScripted(pgVar8);
-  if (iVar3 != 0) {
-    paVar5 = AIAgentInterface::GetScriptedAgentInfo(pgVar8);
-    if (paVar5 != (ai_agent_t *)0x0) {
+  iVar2 = SV_IsAgentScripted(ent);
+  if (iVar2 != 0) {
+    pAI = AIAgentInterface::GetScriptedAgentInfo(ent);
+    if (pAI != (ai_agent_t *)0x0) {
       local_70 = &local_90;
-      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_90,paVar5);
+      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_90,pAI);
     }
   }
   if (local_70 == (AIAgentInterface *)0x0) {
-    sVar1 = (pgVar8->s).number;
+    sVar1 = (ent->s).number;
     this = Ai_Asm::Singleton();
-    pAVar6 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
-    if (pAVar6->m_pASM->m_Name != param_2) {
-      pAVar6 = Common_Asm::Utils::GetSubtree(pAVar6,param_2);
+    pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
+    if (pInst->m_pASM->m_Name != asmName) {
+      pInst = Common_Asm::Utils::GetSubtree(pInst,asmName);
     }
-    if (pAVar6 == (ASM_Instance *)0x0) {
-      SL_ConvertToString(param_2);
+    if (pInst == (ASM_Instance *)0x0) {
+      SL_ConvertToString(asmName);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x657,
                          ASSERT_TYPE_ASSERT,"( pInst )","Unable to find asm %s for ent %d");
     }
-    sVar4 = BG_AnimationState_GetAnimsetName(&pgVar8->s);
-    if ((uint)pAVar6->m_pASM->m_NumStates <= (uint)pAVar6->m_CurState) {
+    animsetName = BG_AnimationState_GetAnimsetName(&ent->s);
+    if ((uint)pInst->m_pASM->m_NumStates <= (uint)pInst->m_CurState) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x65a,
                          ASSERT_TYPE_ASSERT,
@@ -4314,21 +4317,21 @@ ASM_PlayAnim_ShootIdle_Cleanup
                          "pInst->m_CurState doesn\'t index pInst->m_pASM->m_NumStates\n\t%i not in [0, %i)"
                         );
     }
-    sVar2 = pAVar6->m_pASM->m_States[pAVar6->m_CurState].m_Name;
-    iVar3 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar4,sVar2,scr_const.add_idle);
+    stateName = pInst->m_pASM->m_States[pInst->m_CurState].m_Name;
+    iVar2 = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,stateName,scr_const.add_idle);
     local_98 = (AnimsetState *)0x0;
-    BG_Animset_GetStateInfoByName(sVar4,sVar2,&local_98,&local_a4);
+    BG_Animset_GetStateInfoByName(animsetName,stateName,&local_98,&local_a4);
     if (local_98 == (AnimsetState *)0x0) {
-      SL_ConvertToString(sVar4);
-      SL_ConvertToString(sVar2);
+      SL_ConvertToString(animsetName);
+      SL_ConvertToString(stateName);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x661,
                          ASSERT_TYPE_ASSERT,"( pState )","Unable to find state %s in animset %s");
     }
     BG_Animset_GetAnimIndexFromStateIndexAndEntry
-              (sVar4,local_a4,iVar3,&local_a0,&local_9c,local_a8,local_res8);
-    pXVar7 = GScr_GetEntAnimTree(pgVar8);
-    XAnimClearTreeGoalWeights(pXVar7,local_9c,local_a8[0],local_a0,0.2,0,(void *)0x0,DEFAULT);
+              (animsetName,local_a4,iVar2,&local_a0,&local_9c,local_a8,local_res8);
+    tree = GScr_GetEntAnimTree(ent);
+    XAnimClearTreeGoalWeights(tree,local_9c,local_a8[0],local_a0,0.2,0,(void *)0x0,DEFAULT);
   }
   return true;
 }
@@ -4360,14 +4363,14 @@ ASM_PlayAnim_ShootIdle_Cleanup
 
 bool __cdecl
 ASM_PlayMoveLoop_CodeBlend_Cleanup
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   longlong lVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x673,
@@ -4405,22 +4408,22 @@ ASM_PlayMoveLoop_CodeBlend_Cleanup
 
 bool __cdecl
 ASM_CheckArrivalType
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   scr_string_t sVar1;
   longlong lVar2;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x67e,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
   lVar2 = (**(code **)(local_58.m_pAI)->_padding_)();
-  sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
+  sVar1 = ASM_Builtin_GetStringParam(0,pParams,numParams);
   return sVar1 == *(scr_string_t *)(lVar2 + 0x218);
 }
 
@@ -4451,14 +4454,14 @@ ASM_CheckArrivalType
 
 bool __cdecl
 ASM_CleanupCalcArrivalType
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   longlong lVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x68a,
@@ -4491,8 +4494,8 @@ ASM_CleanupCalcArrivalType
 
 bool __cdecl
 ASM_HasTraversalWithin
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   undefined1 auVar1 [12];
@@ -4500,31 +4503,31 @@ ASM_HasTraversalWithin
   AINavigator *pAVar3;
   int iVar4;
   
-  if (param_5 == (ASM_Function_Param *)0x0) {
+  if (pParams == (ASM_Function_Param *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.h",0x165,
                        ASSERT_TYPE_ASSERT,"(pParams)","%s");
   }
-  if (param_4 == 0) {
+  if (numParams == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.h",0x166,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iParam ) < (unsigned)( numParams )",
                        "iParam doesn\'t index numParams\n\t%i not in [0, %i)");
   }
-  if (1 < param_5->m_Type - ParamType_Int) {
+  if (1 < pParams->m_Type - ParamType_Int) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.h",0x167,
                        ASSERT_TYPE_ASSERT,
                        "(pParams[ iParam ].m_Type == ParamType_Int || pParams[ iParam ].m_Type == ParamType_Float)"
                        ,"%s");
   }
-  if (param_5->m_Type == ParamType_Int) {
-    iVar4 = (param_5->u).m_Int;
+  if (pParams->m_Type == ParamType_Int) {
+    iVar4 = (pParams->u).m_Int;
   }
   else {
-    iVar4 = (int)(param_5->u).m_Float;
+    iVar4 = (int)(pParams->u).m_Float;
   }
-  pAVar3 = Nav_GetNavigator(g_entities + param_1);
+  pAVar3 = Nav_GetNavigator(g_entities + entNum);
   auVar1._4_8_ = SUB128(ZEXT812(0),4);
   auVar1._0_4_ = (float)iVar4;
                     /* WARNING: Could not recover jumptable at 0x0001409d35dd. Too many branches */
@@ -4559,15 +4562,15 @@ ASM_HasTraversalWithin
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_IsCoverCrouch(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                 ASM_Function_Param *param_5,void *param_6)
+ASM_IsCoverCrouch(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                 ASM_Function_Param *pParams,void *pOutValue)
 
 {
   ushort uVar1;
   pathnode_t *ppVar2;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x6a0,
@@ -4612,15 +4615,15 @@ ASM_IsCoverCrouch(int param_1,scr_string_t param_2,scr_string_t param_3,int para
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_IsCoverStand(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                ASM_Function_Param *param_5,void *param_6)
+ASM_IsCoverStand(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                ASM_Function_Param *pParams,void *pOutValue)
 
 {
   ushort uVar1;
   pathnode_t *ppVar2;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x6ae,
@@ -4664,8 +4667,8 @@ ASM_IsCoverStand(int param_1,scr_string_t param_2,scr_string_t param_3,int param
 
 bool __cdecl
 ASM_IsCoverRight_Crouch
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   pathnode_t *ppVar1;
@@ -4673,7 +4676,7 @@ ASM_IsCoverRight_Crouch
   ushort uVar3;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x6bc,
@@ -4720,8 +4723,8 @@ ASM_IsCoverRight_Crouch
 
 bool __cdecl
 ASM_IsCoverRight_Stand
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   pathnode_t *ppVar1;
@@ -4729,7 +4732,7 @@ ASM_IsCoverRight_Stand
   ushort uVar3;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x6cc,
@@ -4776,8 +4779,8 @@ ASM_IsCoverRight_Stand
 
 bool __cdecl
 ASM_IsCoverLeft_Crouch
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   pathnode_t *ppVar1;
@@ -4785,7 +4788,7 @@ ASM_IsCoverLeft_Crouch
   ushort uVar3;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x6dc,
@@ -4832,8 +4835,8 @@ ASM_IsCoverLeft_Crouch
 
 bool __cdecl
 ASM_IsCoverLeft_Stand
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   pathnode_t *ppVar1;
@@ -4841,7 +4844,7 @@ ASM_IsCoverLeft_Stand
   ushort uVar3;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x6ec,
@@ -4888,8 +4891,8 @@ ASM_IsCoverLeft_Stand
 
 bool __cdecl
 ASM_IsExposed_Crouch
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   pathnode_t *ppVar1;
@@ -4897,7 +4900,7 @@ ASM_IsExposed_Crouch
   ushort uVar3;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x6fc,
@@ -4956,36 +4959,36 @@ ASM_IsExposed_Crouch
 
 bool __cdecl
 ASM_ShouldSnapToCover
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   char cVar1;
   bool bVar2;
   longlong lVar3;
-  pathnode_t *ppVar4;
-  int iVar5;
+  pathnode_t *node;
+  int iVar4;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x70d,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
   lVar3 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  iVar5 = level.time + -3000;
+  iVar4 = level.time + -3000;
   if (level.time + -3000 < 0) {
-    iVar5 = 0;
+    iVar4 = 0;
   }
-  if (*(int *)(lVar3 + 0x610) <= iVar5) {
+  if (*(int *)(lVar3 + 0x610) <= iVar4) {
     cVar1 = (**(code **)((local_58.m_pAI)->_padding_ + 0x490))(local_58.m_pAI);
     if (cVar1 == '\0') {
-      ppVar4 = AIScriptedInterface::GetCoverNode(local_58.m_pAI);
-      if (ppVar4 != (pathnode_t *)0x0) {
+      node = AIScriptedInterface::GetCoverNode(local_58.m_pAI);
+      if (node != (pathnode_t *)0x0) {
         lVar3 = (**(code **)((local_58.m_pAI)->_padding_ + 0x78))(local_58.m_pAI);
         if ((lVar3 != 0) && (*(longlong *)(lVar3 + 0x70) != 0)) {
-          bVar2 = AIScriptedInterface::Cover_IsValidAgainstEnemy(local_58.m_pAI,ppVar4,true);
+          bVar2 = AIScriptedInterface::Cover_IsValidAgainstEnemy(local_58.m_pAI,node,true);
           if (bVar2) {
             return true;
           }
@@ -5023,15 +5026,15 @@ ASM_ShouldSnapToCover
 
 bool __cdecl
 ASM_ShouldSnapToCoverWhileMoving
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   longlong lVar1;
   pathnode_t *ppVar2;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x729,
@@ -5077,39 +5080,39 @@ ASM_ShouldSnapToCoverWhileMoving
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl HasShuffleNode(int param_1)
+bool __cdecl HasShuffleNode(int entNum)
 
 {
   longlong lVar1;
   bool bVar2;
-  ushort uVar3;
-  longlong lVar4;
+  ushort iNode;
+  longlong lVar3;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x73f,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar4 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  if (*(pathnode_t **)(lVar4 + 0x220) != (pathnode_t *)0x0) {
-    uVar3 = Path_ConvertNodeToIndex(*(pathnode_t **)(lVar4 + 0x220));
-    bVar2 = Path_NodeValid(uVar3);
+  lVar3 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  if (*(pathnode_t **)(lVar3 + 0x220) != (pathnode_t *)0x0) {
+    iNode = Path_ConvertNodeToIndex(*(pathnode_t **)(lVar3 + 0x220));
+    bVar2 = Path_NodeValid(iNode);
     if (bVar2) {
-      if (*(longlong *)(lVar4 + 8) == 0) {
+      if (*(longlong *)(lVar3 + 8) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",
                            0x747,ASSERT_TYPE_ASSERT,"(pScripted->sentient)","%s");
       }
-      lVar1 = *(longlong *)(*(longlong *)(lVar4 + 8) + 0x70);
-      if (((lVar1 != 0) && (lVar1 == *(longlong *)(lVar4 + 0x220))) &&
+      lVar1 = *(longlong *)(*(longlong *)(lVar3 + 8) + 0x70);
+      if (((lVar1 != 0) && (lVar1 == *(longlong *)(lVar3 + 0x220))) &&
          (bVar2 = AICommonInterface::NearClaimNode((AICommonInterface *)local_58.m_pAI,16.0), !bVar2
          )) {
         return true;
       }
     }
-    *(undefined8 *)(lVar4 + 0x220) = 0;
+    *(undefined8 *)(lVar3 + 0x220) = 0;
   }
   return false;
 }
@@ -5140,40 +5143,40 @@ bool __cdecl HasShuffleNode(int param_1)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_HasShuffleNode(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                  ASM_Function_Param *param_5,void *param_6)
+ASM_HasShuffleNode(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                  ASM_Function_Param *pParams,void *pOutValue)
 
 {
   longlong lVar1;
   bool bVar2;
-  ushort uVar3;
-  longlong lVar4;
+  ushort iNode;
+  longlong lVar3;
   AIWrapper AStack_58;
   
-  AIWrapper::AIWrapper(&AStack_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&AStack_58,g_entities + entNum);
   if (AStack_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x73f,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar4 = (**(code **)(AStack_58.m_pAI)->_padding_)(AStack_58.m_pAI);
-  if (*(pathnode_t **)(lVar4 + 0x220) != (pathnode_t *)0x0) {
-    uVar3 = Path_ConvertNodeToIndex(*(pathnode_t **)(lVar4 + 0x220));
-    bVar2 = Path_NodeValid(uVar3);
+  lVar3 = (**(code **)(AStack_58.m_pAI)->_padding_)(AStack_58.m_pAI);
+  if (*(pathnode_t **)(lVar3 + 0x220) != (pathnode_t *)0x0) {
+    iNode = Path_ConvertNodeToIndex(*(pathnode_t **)(lVar3 + 0x220));
+    bVar2 = Path_NodeValid(iNode);
     if (bVar2) {
-      if (*(longlong *)(lVar4 + 8) == 0) {
+      if (*(longlong *)(lVar3 + 8) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",
                            0x747,ASSERT_TYPE_ASSERT,"(pScripted->sentient)","%s");
       }
-      lVar1 = *(longlong *)(*(longlong *)(lVar4 + 8) + 0x70);
-      if (((lVar1 != 0) && (lVar1 == *(longlong *)(lVar4 + 0x220))) &&
+      lVar1 = *(longlong *)(*(longlong *)(lVar3 + 8) + 0x70);
+      if (((lVar1 != 0) && (lVar1 == *(longlong *)(lVar3 + 0x220))) &&
          (bVar2 = AICommonInterface::NearClaimNode((AICommonInterface *)AStack_58.m_pAI,16.0),
          !bVar2)) {
         return true;
       }
     }
-    *(undefined8 *)(lVar4 + 0x220) = 0;
+    *(undefined8 *)(lVar3 + 0x220) = 0;
   }
   return false;
 }
@@ -5185,7 +5188,7 @@ ASM_HasShuffleNode(int param_1,scr_string_t param_2,scr_string_t param_3,int par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl IsShuffleNodeInDir(vec3_t *param_1,pathnode_t *param_2,scr_string_t param_3)
+bool __cdecl IsShuffleNodeInDir(vec3_t *origin,pathnode_t *pShuffleNode,scr_string_t dir)
 
 {
   undefined1 auVar1 [16];
@@ -5201,21 +5204,20 @@ bool __cdecl IsShuffleNodeInDir(vec3_t *param_1,pathnode_t *param_2,scr_string_t
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_88;
-  pathnode_t::GetPos(param_2,&local_68);
-  fVar6 = local_68.v[0] - param_1->v[0];
-  fVar5 = local_68.v[1] - param_1->v[1];
+  pathnode_t::GetPos(pShuffleNode,&local_68);
+  fVar6 = local_68.v[0] - origin->v[0];
+  fVar5 = local_68.v[1] - origin->v[1];
   auVar4 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar6 * fVar6 +
-                              (local_68.v[2] - param_1->v[2]) * (local_68.v[2] - param_1->v[2])));
+                              (local_68.v[2] - origin->v[2]) * (local_68.v[2] - origin->v[2])));
   auVar1 = vcmpss_avx(auVar4,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar4,SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar3 = 1.0 / auVar1._0_4_;
   fVar6 = fVar6 * fVar3;
   fVar5 = fVar5 * fVar3;
-  pathnode_t::GetAngles(param_2,&local_48);
+  pathnode_t::GetAngles(pShuffleNode,&local_48);
   AngleVectors(&local_48,&local_58,(vec3_t *)0x0,(vec3_t *)0x0);
   fVar6 = fVar5 * local_58.v[0] - fVar6 * local_58.v[1];
-  if (((0.0 < fVar6) && (param_3 == scr_const.left)) ||
-     ((fVar6 < 0.0 && (param_3 == scr_const.right)))) {
+  if (((0.0 < fVar6) && (dir == scr_const.left)) || ((fVar6 < 0.0 && (dir == scr_const.right)))) {
     bVar2 = true;
   }
   else {
@@ -5251,33 +5253,33 @@ bool __cdecl IsShuffleNodeInDir(vec3_t *param_1,pathnode_t *param_2,scr_string_t
 
 bool __cdecl
 ASM_HasShuffleNodeInDir
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
-  pathnode_t *ppVar1;
-  bool bVar2;
-  ushort uVar3;
-  scr_string_t sVar4;
-  longlong *plVar5;
+  pathnode_t *node;
+  bool bVar1;
+  ushort iNode;
+  scr_string_t dir;
+  longlong *plVar2;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x779,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  plVar5 = (longlong *)(**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  if (0 < param_4) {
-    ppVar1 = (pathnode_t *)plVar5[0x44];
-    if (ppVar1 != (pathnode_t *)0x0) {
-      uVar3 = Path_ConvertNodeToIndex(ppVar1);
-      bVar2 = Path_NodeValid(uVar3);
-      if (bVar2) {
-        sVar4 = ASM_Builtin_GetStringParam(0,param_5,param_4);
-        bVar2 = IsShuffleNodeInDir((vec3_t *)(*plVar5 + 0x130),ppVar1,sVar4);
-        return bVar2;
+  plVar2 = (longlong *)(**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  if (0 < numParams) {
+    node = (pathnode_t *)plVar2[0x44];
+    if (node != (pathnode_t *)0x0) {
+      iNode = Path_ConvertNodeToIndex(node);
+      bVar1 = Path_NodeValid(iNode);
+      if (bVar1) {
+        dir = ASM_Builtin_GetStringParam(0,pParams,numParams);
+        bVar1 = IsShuffleNodeInDir((vec3_t *)(*plVar2 + 0x130),node,dir);
+        return bVar1;
       }
     }
     return false;
@@ -5316,51 +5318,51 @@ ASM_HasShuffleNodeInDir
 
 bool __cdecl
 ASM_HasDoorShuffleNodeInDir
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
-  pathnode_t *ppVar1;
-  bool bVar2;
+  pathnode_t *node;
+  bool bVar1;
+  ushort uVar2;
   ushort uVar3;
-  ushort uVar4;
-  scr_string_t sVar5;
-  longlong *plVar6;
-  pathnode_t *ppVar7;
+  scr_string_t dir;
+  longlong *plVar4;
+  pathnode_t *ppVar5;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x78f,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  plVar6 = (longlong *)(**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  if (0 < param_4) {
-    ppVar7 = AIScriptedInterface::GetCoverNode(local_58.m_pAI);
-    if (((ppVar7 != (pathnode_t *)0x0) ||
-        (ppVar7 = AIScriptedInterface::GetPrevCoverNode(local_58.m_pAI), ppVar7 != (pathnode_t *)0x0
-        )) && (ppVar1 = (pathnode_t *)plVar6[0x44], ppVar1 != (pathnode_t *)0x0)) {
-      uVar3 = Path_ConvertNodeToIndex(ppVar1);
-      bVar2 = Path_NodeValid(uVar3);
-      if (bVar2) {
-        sVar5 = ASM_Builtin_GetStringParam(0,param_5,param_4);
-        bVar2 = IsShuffleNodeInDir((vec3_t *)(*plVar6 + 0x130),ppVar1,sVar5);
-        if (bVar2) {
-          uVar3 = (ppVar7->constant).type;
+  plVar4 = (longlong *)(**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  if (0 < numParams) {
+    ppVar5 = AIScriptedInterface::GetCoverNode(local_58.m_pAI);
+    if (((ppVar5 != (pathnode_t *)0x0) ||
+        (ppVar5 = AIScriptedInterface::GetPrevCoverNode(local_58.m_pAI), ppVar5 != (pathnode_t *)0x0
+        )) && (node = (pathnode_t *)plVar4[0x44], node != (pathnode_t *)0x0)) {
+      uVar2 = Path_ConvertNodeToIndex(node);
+      bVar1 = Path_NodeValid(uVar2);
+      if (bVar1) {
+        dir = ASM_Builtin_GetStringParam(0,pParams,numParams);
+        bVar1 = IsShuffleNodeInDir((vec3_t *)(*plVar4 + 0x130),node,dir);
+        if (bVar1) {
+          uVar2 = (ppVar5->constant).type;
+          if (uVar2 == 0x1f) {
+            uVar2 = (ppVar5->dynamic).field4_0x1e.turretEntNumber;
+          }
+          uVar3 = (node->constant).type;
           if (uVar3 == 0x1f) {
-            uVar3 = (ppVar7->dynamic).field4_0x1e.turretEntNumber;
+            uVar3 = (node->dynamic).field4_0x1e.turretEntNumber;
           }
-          uVar4 = (ppVar1->constant).type;
-          if (uVar4 == 0x1f) {
-            uVar4 = (ppVar1->dynamic).field4_0x1e.turretEntNumber;
-          }
-          if (sVar5 == scr_const.right) {
-            if ((uVar3 == 6) && (uVar4 == 7)) {
+          if (dir == scr_const.right) {
+            if ((uVar2 == 6) && (uVar3 == 7)) {
               return true;
             }
           }
-          else if ((uVar3 == 7) && (uVar4 == 6)) {
+          else if ((uVar2 == 7) && (uVar3 == 6)) {
             return true;
           }
         }
@@ -5403,17 +5405,17 @@ ASM_HasDoorShuffleNodeInDir
 
 bool __cdecl
 ASM_HasShuffleNodeOfType
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   pathnode_t *this;
   pathnode_t *this_00;
-  scr_string_t sVar1;
-  int iVar2;
-  longlong lVar3;
-  char *pcVar4;
-  ushort uVar5;
+  scr_string_t stringValue;
+  int iVar1;
+  longlong lVar2;
+  char *s0;
+  ushort uVar3;
   undefined1 auStackY_c8 [32];
   AIWrapper local_98;
   vec3_t local_48;
@@ -5421,31 +5423,31 @@ ASM_HasShuffleNodeOfType
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
-  AIWrapper::AIWrapper(&local_98,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_98,g_entities + entNum);
   if (local_98.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x7b4,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar3 = (**(code **)(local_98.m_pAI)->_padding_)(local_98.m_pAI);
-  if (0 < param_4) {
-    this = *(pathnode_t **)(lVar3 + 0x220);
+  lVar2 = (**(code **)(local_98.m_pAI)->_padding_)(local_98.m_pAI);
+  if (0 < numParams) {
+    this = *(pathnode_t **)(lVar2 + 0x220);
     if (((this != (pathnode_t *)0x0) &&
-        (this_00 = *(pathnode_t **)(*(longlong *)(lVar3 + 8) + 0x70), this_00 != (pathnode_t *)0x0))
+        (this_00 = *(pathnode_t **)(*(longlong *)(lVar2 + 8) + 0x70), this_00 != (pathnode_t *)0x0))
        && (this == this_00)) {
       pathnode_t::GetPos(this,&local_38);
       pathnode_t::GetPos(this_00,&local_48);
       if ((local_48.v[1] - local_38.v[1]) * (local_48.v[1] - local_38.v[1]) +
           (local_48.v[0] - local_38.v[0]) * (local_48.v[0] - local_38.v[0]) +
           (local_48.v[2] - local_38.v[2]) * (local_48.v[2] - local_38.v[2]) <= 4.0) {
-        sVar1 = ASM_Builtin_GetStringParam(0,param_5,param_4);
-        pcVar4 = SL_ConvertToString(sVar1);
-        uVar5 = (this->constant).type;
-        if (uVar5 == 0x1f) {
-          uVar5 = (this->dynamic).field4_0x1e.coverMultiType;
+        stringValue = ASM_Builtin_GetStringParam(0,pParams,numParams);
+        s0 = SL_ConvertToString(stringValue);
+        uVar3 = (this->constant).type;
+        if (uVar3 == 0x1f) {
+          uVar3 = (this->dynamic).field4_0x1e.coverMultiType;
         }
-        iVar2 = I_stricmp(pcVar4,*(char **)(&nodeStringTable + (ulonglong)uVar5 * 8));
-        return iVar2 == 0;
+        iVar1 = I_stricmp(s0,*(char **)(&nodeStringTable + (ulonglong)uVar3 * 8));
+        return iVar1 == 0;
       }
     }
     return false;
@@ -5483,15 +5485,15 @@ ASM_HasShuffleNodeOfType
 
 bool __cdecl
 ASM_ShouldAbortShuffle
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   longlong lVar1;
   longlong lVar2;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x7d5,
@@ -5533,15 +5535,15 @@ ASM_ShouldAbortShuffle
 
 bool __cdecl
 ASM_ShouldAbortExposedCoverState
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
   pathnode_t *ppVar2;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x7e9,
@@ -5549,7 +5551,7 @@ ASM_ShouldAbortExposedCoverState
   }
   ppVar2 = AIScriptedInterface::GetCoverNode(local_58.m_pAI);
   if (ppVar2 == (pathnode_t *)0x0) {
-    bVar1 = HasShuffleNode(param_1);
+    bVar1 = HasShuffleNode(entNum);
     if (!bVar1) {
       return true;
     }
@@ -5593,7 +5595,7 @@ ASM_ShouldAbortExposedCoverState
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl ShouldRunNGun(AIScriptedInterface *param_1)
+bool __cdecl ShouldRunNGun(AIScriptedInterface *pAI)
 
 {
   byte bVar1;
@@ -5601,22 +5603,22 @@ bool __cdecl ShouldRunNGun(AIScriptedInterface *param_1)
   bool bVar3;
   weapClass_t wVar4;
   longlong lVar5;
-  Weapon *pWVar6;
-  sentient_s *psVar7;
-  sentient_s *psVar8;
-  sentient_info_t *psVar9;
-  tacpoint_t *ptVar10;
-  tacpoint_t *ptVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
+  Weapon *r_weapon;
+  sentient_s *enemy;
+  sentient_s *self;
+  sentient_info_t *psVar6;
+  tacpoint_t *pPoint2;
+  tacpoint_t *pPoint1;
+  float fVar7;
+  float fVar8;
+  undefined1 auVar9 [64];
   
-  lVar5 = (**(code **)param_1->_padding_)();
+  lVar5 = (**(code **)pAI->_padding_)();
   if ((((*(char *)(lVar5 + 0x6d4) == '\0') &&
-       (bVar3 = AICommonInterface::HasPath((AICommonInterface *)param_1), bVar3)) &&
+       (bVar3 = AICommonInterface::HasPath((AICommonInterface *)pAI), bVar3)) &&
       ((*(int *)(*(longlong *)(lVar5 + 8) + 0x10) != 2 ||
-       (bVar3 = AIScriptedInterface::IsOnStairs(param_1), !bVar3)))) &&
-     ((((bVar3 = AIScriptedInterface::IsDoingReacquire(param_1), !bVar3 &&
+       (bVar3 = AIScriptedInterface::IsOnStairs(pAI), !bVar3)))) &&
+     ((((bVar3 = AIScriptedInterface::IsDoingReacquire(pAI), !bVar3 &&
         (*(char *)(lVar5 + 0x14a) != '\0')) && (*(char *)(lVar5 + 0x6d6) == '\0')) &&
       (*(scr_string_t *)(lVar5 + 0x1e0) == scr_const.combat)))) {
     if (*(char *)(lVar5 + 0x6d3) == '\0') {
@@ -5630,15 +5632,15 @@ bool __cdecl ShouldRunNGun(AIScriptedInterface *param_1)
     else if (*(int *)(lVar5 + 0x6c8) < level.time) {
       return false;
     }
-    pWVar6 = (Weapon *)(**(code **)(param_1->_padding_ + 0x390))(param_1);
-    if (pWVar6->weaponIdx == 0) {
+    r_weapon = (Weapon *)(**(code **)(pAI->_padding_ + 0x390))(pAI);
+    if (r_weapon->weaponIdx == 0) {
       return false;
     }
-    wVar4 = BG_GetWeaponClass(pWVar6,false);
+    wVar4 = BG_GetWeaponClass(r_weapon,false);
     if ((wVar4 != WEAPCLASS_RIFLE) && (2 < wVar4 - WEAPCLASS_MG)) {
       return false;
     }
-    fVar13 = *(float *)(lVar5 + 0xd4c);
+    fVar8 = *(float *)(lVar5 + 0xd4c);
     bVar1 = *(byte *)(lVar5 + 0x6d3);
     bVar3 = HasAnimSpeedThresholdEntryForArchetype(*(scr_string_t *)(lVar5 + 0xd88),scr_const.fast);
     if ((bVar3) &&
@@ -5646,36 +5648,35 @@ bool __cdecl ShouldRunNGun(AIScriptedInterface *param_1)
                           (*(scr_string_t *)(lVar5 + 0xd88),scr_const.jog), bVar3)) {
       auVar2 = vpcmpeqd_avx(ZEXT116(bVar1),ZEXT416(0));
       auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x3f4ccccd),0),SUB6416(ZEXT464(0x3f666666),0),auVar2);
-      fVar12 = GetAnimSpeedBetweenThresholdEntries
-                         (*(scr_string_t *)(lVar5 + 0xd88),scr_const.fast,scr_const.jog,auVar2._0_4_
-                         );
-      if (fVar13 < fVar12) {
+      fVar7 = GetAnimSpeedBetweenThresholdEntries
+                        (*(scr_string_t *)(lVar5 + 0xd88),scr_const.fast,scr_const.jog,auVar2._0_4_)
+      ;
+      if (fVar8 < fVar7) {
         return false;
       }
     }
     auVar2 = vpcmpeqd_avx(ZEXT116(*(byte *)(lVar5 + 0x6d3)),ZEXT416(0));
     auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x42c80000),0),SUB6416(ZEXT464(0x43480000),0),auVar2);
-    auVar14 = ZEXT1664(auVar2);
-    fVar13 = Nav_GetPathDistToGoal(*(AINavigator **)(lVar5 + 0x188));
-    if (fVar13 < auVar14._0_4_) {
+    auVar9 = ZEXT1664(auVar2);
+    fVar8 = Nav_GetPathDistToGoal(*(AINavigator **)(lVar5 + 0x188));
+    if (fVar8 < auVar9._0_4_) {
       return false;
     }
-    psVar7 = AICommonInterface::GetTargetSentient((AICommonInterface *)param_1);
-    if (psVar7 == (sentient_s *)0x0) {
+    enemy = AICommonInterface::GetTargetSentient((AICommonInterface *)pAI);
+    if (enemy == (sentient_s *)0x0) {
       return false;
     }
     if (*(char *)(lVar5 + 0x6d3) != '\0') {
-      psVar8 = (sentient_s *)(**(code **)(param_1->_padding_ + 0x78))(param_1);
-      psVar9 = Sentient_GetSentientInfo(psVar8,psVar7);
-      if (level.time - psVar9->lastKnownPosTime < 2000) {
+      self = (sentient_s *)(**(code **)(pAI->_padding_ + 0x78))(pAI);
+      psVar6 = Sentient_GetSentientInfo(self,enemy);
+      if (level.time - psVar6->lastKnownPosTime < 2000) {
         return true;
       }
     }
-    ptVar10 = AICommonInterface::GetLastKnownEnemyTacPoint((AICommonInterface *)param_1,psVar7->ent)
-    ;
-    if (((ptVar10 != (tacpoint_t *)0x0) &&
-        (ptVar11 = Sentient_NearestTacPoint(*(sentient_s **)(lVar5 + 8)),
-        ptVar11 != (tacpoint_t *)0x0)) && (bVar3 = TacVisGraph_HasVis(ptVar11,ptVar10), bVar3)) {
+    pPoint2 = AICommonInterface::GetLastKnownEnemyTacPoint((AICommonInterface *)pAI,enemy->ent);
+    if (((pPoint2 != (tacpoint_t *)0x0) &&
+        (pPoint1 = Sentient_NearestTacPoint(*(sentient_s **)(lVar5 + 8)),
+        pPoint1 != (tacpoint_t *)0x0)) && (bVar3 = TacVisGraph_HasVis(pPoint1,pPoint2), bVar3)) {
       return true;
     }
   }
@@ -5707,7 +5708,7 @@ bool __cdecl ShouldRunNGun(AIScriptedInterface *param_1)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl ShouldRunNGunForward(AIScriptedInterface *param_1)
+bool __cdecl ShouldRunNGunForward(AIScriptedInterface *pAI)
 
 {
   float fVar1;
@@ -5731,11 +5732,11 @@ bool __cdecl ShouldRunNGunForward(AIScriptedInterface *param_1)
   
   local_78 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStack_a8;
-  bVar2 = AICommonInterface::HasPath((AICommonInterface *)param_1);
+  bVar2 = AICommonInterface::HasPath((AICommonInterface *)pAI);
   if ((bVar2) &&
-     (pgVar3 = AICommonInterface::GetTargetEntity((AICommonInterface *)param_1),
+     (pgVar3 = AICommonInterface::GetTargetEntity((AICommonInterface *)pAI),
      pgVar3 != (gentity_s *)0x0)) {
-    plVar4 = (longlong *)(**(code **)param_1->_padding_)(param_1);
+    plVar4 = (longlong *)(**(code **)pAI->_padding_)(pAI);
     auVar7 = ZEXT464((uint)(SQRT(*(float *)(plVar4 + 0x107) * *(float *)(plVar4 + 0x107) +
                                  *(float *)((longlong)plVar4 + 0x83c) *
                                  *(float *)((longlong)plVar4 + 0x83c) +
@@ -5789,14 +5790,14 @@ bool __cdecl ShouldRunNGunForward(AIScriptedInterface *param_1)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_ShouldRunNGun(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                 ASM_Function_Param *param_5,void *param_6)
+ASM_ShouldRunNGun(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                 ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x873,
@@ -5833,14 +5834,14 @@ ASM_ShouldRunNGun(int param_1,scr_string_t param_2,scr_string_t param_3,int para
 
 bool __cdecl
 ASM_ShouldRunNGunForward
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x87b,
@@ -5877,14 +5878,14 @@ ASM_ShouldRunNGunForward
 
 bool __cdecl
 ASM_ShouldStopRunNGunForward
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x883,
@@ -5928,8 +5929,8 @@ ASM_ShouldStopRunNGunForward
 
 bool __cdecl
 ASM_ShouldReloadWhileMoving
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   undefined1 auVar1 [16];
@@ -5943,7 +5944,7 @@ ASM_ShouldReloadWhileMoving
   undefined1 auVar7 [64];
   AIWrapper local_78;
   
-  AIWrapper::AIWrapper(&local_78,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_78,g_entities + entNum);
   if (local_78.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x891,
@@ -6003,8 +6004,8 @@ ASM_ShouldReloadWhileMoving
 
 bool __cdecl
 ASM_ShouldPainExposedFromCover
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   float fVar1;
@@ -6022,7 +6023,7 @@ ASM_ShouldPainExposedFromCover
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pgVar7 = g_entities + param_1;
+  pgVar7 = g_entities + entNum;
   AIWrapper::AIWrapper(&local_88,pgVar7);
   if (local_88.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6071,47 +6072,48 @@ ASM_ShouldPainExposedFromCover
 
 bool __cdecl
 ASM_ChooseAnim_Execution_Victim
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
-  scr_string_t sVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  int iVar4;
-  ExecutionDef *pEVar5;
-  char *pcVar6;
-  gentity_s *pgVar7;
+  scr_string_t aliasName;
+  scr_string_t animsetName;
+  int entryIndex;
+  int iVar1;
+  ExecutionDef *pEVar2;
+  char *str;
+  gentity_s *es;
   
-  pgVar7 = g_entities + param_1;
-  if (pgVar7->agent == (gagent_s *)0x0) {
+  es = g_entities + entNum;
+  if (es->agent == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x8cf,
                        ASSERT_TYPE_ASSERT,"( pEnt->agent )",
                        "ChooseAnim_Execution_Victim only works for agents.");
   }
-  pEVar5 = BG_Execution_GetDef((pgVar7->agent->agentState).execution);
-  if (pEVar5 == (ExecutionDef *)0x0) {
+  pEVar2 = BG_Execution_GetDef((es->agent->agentState).execution);
+  if (pEVar2 == (ExecutionDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x8d2,
                        ASSERT_TYPE_ASSERT,"(execDef)","%s");
   }
-  pcVar6 = BG_GetExecutionAnimTypeName(pEVar5->animType);
-  sVar1 = SL_GetString(pcVar6,0);
-  sVar2 = BG_AnimationState_GetAnimsetName(&pgVar7->s);
-  iVar3 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar2,param_3,sVar1);
-  SL_RemoveRefToString(sVar1);
-  if (-1 < iVar3) {
-    iVar4 = BG_Animset_GetNumEntriesForState(sVar2,param_3);
-    if (iVar3 < iVar4) {
-      if (iVar3 < 0) {
-        iVar3 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar2,param_3,scr_const._default);
-        if (-1 < iVar3) {
-          iVar4 = BG_Animset_GetNumEntriesForState(sVar2,param_3);
-          if (iVar3 < iVar4) goto LAB_1409d4fad;
+  str = BG_GetExecutionAnimTypeName(pEVar2->animType);
+  aliasName = SL_GetString(str,0);
+  animsetName = BG_AnimationState_GetAnimsetName(&es->s);
+  entryIndex = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,toStateName,aliasName);
+  SL_RemoveRefToString(aliasName);
+  if (-1 < entryIndex) {
+    iVar1 = BG_Animset_GetNumEntriesForState(animsetName,toStateName);
+    if (entryIndex < iVar1) {
+      if (entryIndex < 0) {
+        entryIndex = G_Animset_GetIndexOfRandomAnimFromAlias
+                               (animsetName,toStateName,scr_const._default);
+        if (-1 < entryIndex) {
+          iVar1 = BG_Animset_GetNumEntriesForState(animsetName,toStateName);
+          if (entryIndex < iVar1) goto LAB_1409d4fad;
         }
-        SL_ConvertToString(param_3);
-        SL_ConvertToString(sVar2);
+        SL_ConvertToString(toStateName);
+        SL_ConvertToString(animsetName);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",
                            0x8df,ASSERT_TYPE_ASSERT,
@@ -6119,12 +6121,12 @@ ASM_ChooseAnim_Execution_Victim
                            ,"Unable to find default alias in animset %s state %s");
       }
 LAB_1409d4fad:
-      ASM_ReturnAnimID(iVar3,param_6);
+      ASM_ReturnAnimID(entryIndex,pOutValue);
       return true;
     }
   }
-  SL_ConvertToString(param_3);
-  SL_ConvertToString(sVar2);
+  SL_ConvertToString(toStateName);
+  SL_ConvertToString(animsetName);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x8db,
                      ASSERT_TYPE_ASSERT,
@@ -6155,33 +6157,33 @@ LAB_1409d4fad:
 
 bool __cdecl
 ASM_ShouldAbortExecution
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
-  if (g_entities[param_1].agent == (gagent_s *)0x0) {
+  if (g_entities[entNum].agent == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x8ea,
                        ASSERT_TYPE_ASSERT,"( pEnt->agent )",
                        "ShouldAbortExecution only works for agents.");
   }
-  return ((g_entities[param_1].agent)->agentState).execution == 0xff;
+  return ((g_entities[entNum].agent)->agentState).execution == 0xff;
 }
 
 
 // 1409D5100  AI_ASM_GetBuiltinFunc  (game/ai/ai_asm_builtin.cpp:2288)
 
 _func___cdecl_bool_int_scr_string_t_scr_string_t_int_ASM_Function_Param_ptr_void_ptr * __cdecl
-AI_ASM_GetBuiltinFunc(int param_1)
+AI_ASM_GetBuiltinFunc(int i)
 
 {
-  if (0x61 < (uint)param_1) {
+  if (0x61 < (uint)i) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin.cpp",0x8f3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( i ) < (unsigned)( numFuncs )",
                        "i doesn\'t index numFuncs\n\t%i not in [0, %i)");
   }
-  return s_ASMBuiltinFuncs[param_1].m_Func;
+  return s_ASMBuiltinFuncs[i].m_Func;
 }
 
 

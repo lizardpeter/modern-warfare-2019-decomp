@@ -30,8 +30,8 @@ void __thiscall BgVehicleEventSystem::Init(BgVehicleEventSystem *this)
 
 void __thiscall
 BgVehicleEventSystem::RCPlaneBoost
-          (BgVehicleEventSystem *this,BgVehiclePhysics *param_1,float param_2,int param_3,
-          float param_4,SndAliasList *param_5)
+          (BgVehicleEventSystem *this,BgVehiclePhysics *vehObj,float shakeScale,int shakeDur,
+          float shakeRad,SndAliasList *snd)
 
 {
   return;
@@ -40,7 +40,7 @@ BgVehicleEventSystem::RCPlaneBoost
 
 // 140328FA0  CarGamepadRumble  (bgame/bg_vehicle_event_system.h:24)
 
-void __thiscall BgVehicleEventSystem::CarGamepadRumble(BgVehicleEventSystem *this,float param_1)
+void __thiscall BgVehicleEventSystem::CarGamepadRumble(BgVehicleEventSystem *this,float intensity)
 
 {
   return;
@@ -51,8 +51,8 @@ void __thiscall BgVehicleEventSystem::CarGamepadRumble(BgVehicleEventSystem *thi
 
 void __thiscall
 BgVehicleEventSystem::CarImpact
-          (BgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,vec3_t *param_2,uint param_3,
-          vec3_t *param_4,bool param_5)
+          (BgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,vec3_t *impactPosWs,
+          uint surfaceData,vec3_t *normal,bool playvfx)
 
 {
   return;
@@ -122,7 +122,8 @@ void __thiscall BgVehicleEventSystem::ProcessDeferredEvents(BgVehicleEventSystem
 
 void __thiscall
 BgVehicleEventSystem::CarImpactKeyframed
-          (BgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,vec3_t *param_2,uint param_3)
+          (BgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,vec3_t *impactPosWs,
+          uint surfaceData)
 
 {
   return;
@@ -133,7 +134,7 @@ BgVehicleEventSystem::CarImpactKeyframed
 
 void __thiscall
 BgVehicleEventSystem::CarImpactPlayer
-          (BgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,vec3_t *param_2)
+          (BgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,vec3_t *playerPos)
 
 {
   return;
@@ -143,7 +144,7 @@ BgVehicleEventSystem::CarImpactPlayer
 // 140328F80  CarDriving  (bgame/bg_vehicle_event_system.h:28)
 
 void __thiscall
-BgVehicleEventSystem::CarDriving(BgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1)
+BgVehicleEventSystem::CarDriving(BgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj)
 
 {
   return;
@@ -153,8 +154,7 @@ BgVehicleEventSystem::CarDriving(BgVehicleEventSystem *this,BgVehiclePhysicsGrou
 // 140328F90  CarDrivingKeyframed  (bgame/bg_vehicle_event_system.h:29)
 
 void __thiscall
-BgVehicleEventSystem::CarDrivingKeyframed
-          (BgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1)
+BgVehicleEventSystem::CarDrivingKeyframed(BgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj)
 
 {
   return;
@@ -164,7 +164,7 @@ BgVehicleEventSystem::CarDrivingKeyframed
 // 140329000  CarStopPlayer  (bgame/bg_vehicle_event_system.h:30)
 
 void __thiscall
-BgVehicleEventSystem::CarStopPlayer(BgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1)
+BgVehicleEventSystem::CarStopPlayer(BgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj)
 
 {
   return;
@@ -175,7 +175,7 @@ BgVehicleEventSystem::CarStopPlayer(BgVehicleEventSystem *this,BgVehiclePhysicsG
 
 void __thiscall
 BgVehicleEventSystem::CarLanded
-          (BgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,float param_2)
+          (BgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,float timeWasInAir)
 
 {
   return;
@@ -185,7 +185,7 @@ BgVehicleEventSystem::CarLanded
 // 140329210  TankFire  (bgame/bg_vehicle_event_system.h:32)
 
 void __thiscall
-BgVehicleEventSystem::TankFire(BgVehicleEventSystem *this,BgVehiclePhysicsGround *param_1)
+BgVehicleEventSystem::TankFire(BgVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj)
 
 {
   return;
@@ -212,7 +212,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __thiscall
 BgVehicleEventSystem::Horn
-          (BgVehicleEventSystem *this,BgVehiclePhysics *param_1,uint param_2,bool param_3)
+          (BgVehicleEventSystem *this,BgVehiclePhysics *vehObj,uint sndHash,bool checkForTime)
 
 {
   return;
@@ -225,8 +225,8 @@ BgVehicleEventSystem::Horn
 
 void __thiscall
 BgVehicleEventSystem::AircraftImpact
-          (BgVehicleEventSystem *this,BgVehiclePhysics *param_1,vec3_t *param_2,uint param_3,
-          bool param_4,vec3_t *param_5)
+          (BgVehicleEventSystem *this,BgVehiclePhysics *vehObj,vec3_t *impactPosWs,uint surfaceData,
+          bool isRotorImpact,vec3_t *normal)
 
 {
   return;
@@ -235,7 +235,8 @@ BgVehicleEventSystem::AircraftImpact
 
 // 140328FF0  CarPlayDoorSmokeVFX  (bgame/bg_vehicle_event_system.h:35)
 
-void __thiscall BgVehicleEventSystem::CarPlayDoorSmokeVFX(BgVehicleEventSystem *this,int param_1)
+void __thiscall
+BgVehicleEventSystem::CarPlayDoorSmokeVFX(BgVehicleEventSystem *this,int playerEntNum)
 
 {
   return;
@@ -247,7 +248,7 @@ void __thiscall BgVehicleEventSystem::CarPlayDoorSmokeVFX(BgVehicleEventSystem *
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehicleEventSystem::VehicleReset(BgVehicleEventSystem *this,BgVehiclePhysics *param_1)
+BgVehicleEventSystem::VehicleReset(BgVehicleEventSystem *this,BgVehiclePhysics *vehObj)
 
 {
   return;

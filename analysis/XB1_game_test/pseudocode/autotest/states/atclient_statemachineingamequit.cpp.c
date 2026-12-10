@@ -6,7 +6,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineInGameQuitEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineInGameQuitEnter(LocalClientNum_t localClientNum)
 
 {
   undefined1 auStack_178 [32];
@@ -105,7 +105,7 @@ void __cdecl ATClient_StateMachineInGameQuitEnter(LocalClientNum_t param_1)
   local_4c = 0x40000000;
   local_30 = 0;
   local_28 = 0;
-  CL_Input_AddAutomatedSequence(param_1,&local_158,6);
+  CL_Input_AddAutomatedSequence(localClientNum,&local_158,6);
   return;
 }
 
@@ -128,15 +128,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineInGameQuitTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineInGameQuitTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   bool bVar1;
   
-  *param_2 = 0xfffffffe;
-  bVar1 = CL_Input_AutomatedSequenceRunning(param_1);
+  *outNewState = 0xfffffffe;
+  bVar1 = CL_Input_AutomatedSequenceRunning(localClientNum);
   if (!bVar1) {
-    *param_2 = 0;
+    *outNewState = 0;
     return true;
   }
   return false;

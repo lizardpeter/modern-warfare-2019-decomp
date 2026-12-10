@@ -67,10 +67,10 @@ void __cdecl `dynamic_initializer_for_'bdTask::bdFailed__(void)
 
 // 143591A90  toString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdtask.cpp:51)
 
-char * __cdecl toString(bdStatus param_1)
+char * __cdecl toString(bdStatus taskStatus)
 
 {
-  switch(param_1) {
+  switch(taskStatus) {
   case BD_EMPTY:
     return "BD_EMPTY";
   case BD_PENDING:

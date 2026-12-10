@@ -23,10 +23,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SetAnimCheck(scrContext_t *param_1,int param_2)
+void __cdecl SetAnimCheck(scrContext_t *scrContext,int bAnimCheck)
 
 {
-  (param_1->m_animGlob).bAnimCheck = param_2;
+  (scrContext->m_animGlob).bAnimCheck = bAnimCheck;
   return;
 }
 
@@ -42,7 +42,7 @@ void __cdecl SetAnimCheck(scrContext_t *param_1,int param_2)
 
 void __cdecl
 Scr_EmitAnimationInternal
-          (scrContext_t *param_1,char *param_2,uint param_3,uint param_4,uint param_5)
+          (scrContext_t *scrContext,char *pos,uint animName,uint names,uint sourcePos)
 
 {
   uint uVar1;
@@ -50,36 +50,36 @@ Scr_EmitAnimationInternal
   VariableUnion local_28;
   char local_20;
   
-  if (param_4 == 0) {
+  if (names == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"( names )","%s");
   }
-  uVar1 = FindVariable(param_1,param_4,param_3);
+  uVar1 = FindVariable(scrContext,names,animName);
   if (uVar1 == 0) {
-    uVar1 = GetNewVariable(param_1,param_4,param_3);
-    param_2[0] = '\0';
-    param_2[1] = '\0';
-    param_2[2] = '\0';
-    param_2[3] = '\0';
-    param_2[4] = '\0';
-    param_2[5] = '\0';
-    param_2[6] = '\0';
-    param_2[7] = '\0';
+    uVar1 = GetNewVariable(scrContext,names,animName);
+    pos[0] = '\0';
+    pos[1] = '\0';
+    pos[2] = '\0';
+    pos[3] = '\0';
+    pos[4] = '\0';
+    pos[5] = '\0';
+    pos[6] = '\0';
+    pos[7] = '\0';
     local_20 = 0x10;
-    local_28.codePosValue = param_2;
-    SetVariableValue(param_1,uVar1,(VariableValue *)&local_28);
+    local_28.codePosValue = pos;
+    SetVariableValue(scrContext,uVar1,(VariableValue *)&local_28);
   }
   else {
-    Scr_EvalVariable_Out(param_1,uVar1,(VariableValue *)&local_28);
+    Scr_EvalVariable_Out(scrContext,uVar1,(VariableValue *)&local_28);
     if (local_20 != '\x10') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0xaf,
                          ASSERT_TYPE_ASSERT,"(tempValue.type == VAR_ANIM_TREE)","%s");
     }
-    pVVar2 = GetVariableValueAddress(param_1,uVar1);
-    *(VariableUnion *)param_2 = *pVVar2;
-    pVVar2->codePosValue = param_2;
+    pVVar2 = GetVariableValueAddress(scrContext,uVar1);
+    *(VariableUnion *)pos = *pVVar2;
+    pVVar2->codePosValue = pos;
   }
   return;
 }
@@ -94,17 +94,17 @@ Scr_EmitAnimationInternal
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_EmitAnimation(scrContext_t *param_1,char *param_2,uint param_3,uint param_4)
+void __cdecl Scr_EmitAnimation(scrContext_t *scrContext,char *pos,uint animName,uint sourcePos)
 
 {
-  uint uVar1;
+  uint names;
   
-  uVar1 = (param_1->m_animPub).animTreeNames;
-  if (uVar1 == 0) {
-    CompileError(param_1,param_4,"#using_animtree was not specified");
+  names = (scrContext->m_animPub).animTreeNames;
+  if (names == 0) {
+    CompileError(scrContext,sourcePos,"#using_animtree was not specified");
     return;
   }
-  Scr_EmitAnimationInternal(param_1,param_2,param_3,uVar1,param_4);
+  Scr_EmitAnimationInternal(scrContext,pos,animName,names,sourcePos);
   return;
 }
 
@@ -120,37 +120,37 @@ void __cdecl Scr_EmitAnimation(scrContext_t *param_1,char *param_2,uint param_3,
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-ConnectScriptToAnim(scrContext_t *param_1,uint param_2,int param_3,scr_string_t param_4,
-                   scr_string_t param_5,int param_6)
+ConnectScriptToAnim(scrContext_t *scrContext,uint names,int index,scr_string_t filename,
+                   scr_string_t name,int treeIndex)
 
 {
   VariableStackBuffer *pVVar1;
   ushort uVar2;
   ushort uVar3;
-  uint uVar4;
-  VariableUnion *pVVar5;
-  VariableStackBuffer *pVVar6;
+  uint id;
+  VariableUnion *pVVar4;
+  VariableStackBuffer *pVVar5;
   undefined4 uStack_14;
   
-  uVar4 = FindVariable(param_1,param_2,param_5);
-  if (uVar4 != 0) {
-    pVVar5 = GetVariableValueAddress(param_1,uVar4);
-    if (pVVar5->vectorValue == (float *)0x0) {
-      SL_ConvertToString(param_4);
-      SL_ConvertToString(param_5);
+  id = FindVariable(scrContext,names,name);
+  if (id != 0) {
+    pVVar4 = GetVariableValueAddress(scrContext,id);
+    if (pVVar4->vectorValue == (float *)0x0) {
+      SL_ConvertToString(filename);
+      SL_ConvertToString(name);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144092180);
     }
-    uVar2 = truncate_cast<unsigned_short,int>(param_3);
-    uVar3 = truncate_cast<unsigned_short,int>(param_6);
-    if (pVVar5->stackValue != (VariableStackBuffer *)0x0) {
-      pVVar6 = pVVar5->stackValue;
+    uVar2 = truncate_cast<unsigned_short,int>(index);
+    uVar3 = truncate_cast<unsigned_short,int>(treeIndex);
+    if (pVVar4->stackValue != (VariableStackBuffer *)0x0) {
+      pVVar5 = pVVar4->stackValue;
       do {
-        pVVar1 = *(VariableStackBuffer **)&pVVar6->codePos;
-        pVVar6->codePos = (ScriptCodePos)CONCAT44(uStack_14,CONCAT22(uVar3,uVar2));
-        pVVar6 = pVVar1;
+        pVVar1 = *(VariableStackBuffer **)&pVVar5->codePos;
+        pVVar5->codePos = (ScriptCodePos)CONCAT44(uStack_14,CONCAT22(uVar3,uVar2));
+        pVVar5 = pVVar1;
       } while (pVVar1 != (VariableStackBuffer *)0x0);
     }
-    pVVar5->vectorValue = (float *)0x0;
+    pVVar4->vectorValue = (float *)0x0;
   }
   return;
 }
@@ -165,7 +165,7 @@ ConnectScriptToAnim(scrContext_t *param_1,uint param_2,int param_3,scr_string_t 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Scr_GetAnimsIndex(XAnim_s *param_1,uint param_2)
+int __cdecl Scr_GetAnimsIndex(XAnim_s *anims,uint user)
 
 {
   uint uVar1;
@@ -174,14 +174,14 @@ int __cdecl Scr_GetAnimsIndex(XAnim_s *param_1,uint param_2)
   ulonglong uVar4;
   ulonglong uVar5;
   
-  psVar3 = ScriptContext_GetFromAnimUser(param_2);
-  uVar1 = (psVar3->m_animPub).xanim_num[param_2];
+  psVar3 = ScriptContext_GetFromAnimUser(user);
+  uVar1 = (psVar3->m_animPub).xanim_num[user];
   uVar4 = (ulonglong)(int)uVar1;
   uVar2 = 0;
   uVar5 = uVar4;
   if (uVar1 != 0) {
     do {
-      if ((psVar3->m_animPub).xanim_lookup[param_2][uVar5].anims == param_1) {
+      if ((psVar3->m_animPub).xanim_lookup[user][uVar5].anims == anims) {
         return (int)uVar4;
       }
       uVar2 = (int)uVar4 - 1;
@@ -202,11 +202,11 @@ int __cdecl Scr_GetAnimsIndex(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-XAnim_s * __cdecl Scr_GetAnims(scrContext_t *param_1,uint param_2)
+XAnim_s * __cdecl Scr_GetAnims(scrContext_t *scrContext,uint index)
 
 {
-  if ((param_2 != 0) && (param_2 <= (param_1->m_animPub).xanim_num[1])) {
-    return (param_1->m_animPub).xanim_lookup[1][param_2].anims;
+  if ((index != 0) && (index <= (scrContext->m_animPub).xanim_num[1])) {
+    return (scrContext->m_animPub).xanim_lookup[1][index].anims;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x1b9,
@@ -231,29 +231,29 @@ XAnim_s * __cdecl Scr_GetAnims(scrContext_t *param_1,uint param_2)
 
 int __cdecl
 Scr_CreateAnimationTree
-          (uint param_1,uint param_2,XAnim_s *param_3,uint param_4,char *param_5,uint param_6,
-          scr_string_t param_7,int param_8,uint param_9,XAnimSyncGroupID param_10,uint param_11,
-          int param_12)
+          (uint parentNode,uint names,XAnim_s *anims,uint childIndex,char *parentName,
+          uint parentIndex,scr_string_t filename,int treeIndex,uint flags,XAnimSyncGroupID syncGroup
+          ,uint lod,int user)
 
 {
   longlong lVar1;
   uint uVar2;
-  XAnimNodeTypeID XVar3;
-  bool bVar4;
-  VariableType VVar5;
-  ushort uVar6;
-  uint uVar7;
-  uint uVar8;
-  scr_string_t sVar9;
-  scrContext_t *psVar10;
-  VariableUnion *pVVar11;
-  char *pcVar12;
-  ulonglong uVar13;
-  longlong lVar14;
-  char cVar15;
-  ulong64 uVar16;
-  XAnim_s *pXVar17;
-  XAnimSyncGroupID XVar18;
+  XAnimNodeTypeID nodeType;
+  bool bVar3;
+  VariableType VVar4;
+  ushort animIndex;
+  uint uVar5;
+  uint uVar6;
+  scr_string_t sVar7;
+  scrContext_t *scrContext;
+  VariableUnion *pVVar8;
+  char *pcVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  char cVar12;
+  ulong64 count;
+  XAnim_s *pXVar13;
+  XAnimSyncGroupID syncGroup_00;
   undefined1 auStackY_1f8 [32];
   byte local_198;
   uint local_194;
@@ -270,24 +270,24 @@ Scr_CreateAnimationTree
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_188 = param_1;
-  local_178 = param_3;
-  local_170 = param_2;
-  psVar10 = ScriptContext_GetFromAnimUser(param_12);
+  local_188 = parentNode;
+  local_178 = anims;
+  local_170 = names;
+  scrContext = ScriptContext_GetFromAnimUser(user);
   local_194 = 0;
-  for (uVar7 = FindFirstSibling(psVar10,param_1); uVar7 != 0; uVar7 = FindNextSibling(psVar10,uVar7)
-      ) {
-    uVar8 = GetSiblingName(psVar10,uVar7);
-    if (uVar8 < 0x80000) {
+  for (uVar5 = FindFirstSibling(scrContext,parentNode); uVar5 != 0;
+      uVar5 = FindNextSibling(scrContext,uVar5)) {
+    uVar6 = GetSiblingName(scrContext,uVar5);
+    if (uVar6 < 0x80000) {
       local_194 = local_194 + 1;
     }
   }
-  if (param_6 != (param_6 & 0xffff)) {
+  if (parentIndex != (parentIndex & 0xffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,"( parentIndex == (unsigned short)parentIndex )","%s");
   }
-  if (param_4 != (param_4 & 0xffff)) {
+  if (childIndex != (childIndex & 0xffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x1d7,
                        ASSERT_TYPE_ASSERT,"( childIndex == (unsigned short)childIndex )","%s");
@@ -297,204 +297,205 @@ Scr_CreateAnimationTree
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x1d8,
                        ASSERT_TYPE_ASSERT,"( size == (unsigned short)size )","%s");
   }
-  if (param_12 == 1) {
-    (psVar10->m_varPub).checksum =
-         (uint)param_10 +
-         (((((psVar10->m_varPub).checksum * 0x1f + param_6) * 0x1f + param_4) * 0x1f + local_194) *
-          0x1f + param_9) * 0x1f;
+  if (user == 1) {
+    (scrContext->m_varPub).checksum =
+         (uint)syncGroup +
+         (((((scrContext->m_varPub).checksum * 0x1f + parentIndex) * 0x1f + childIndex) * 0x1f +
+          local_194) * 0x1f + flags) * 0x1f;
   }
   local_168 = 0xffffffff;
-  XVar3 = AnimTreeParser_GetNodeTypeWithDefault(psVar10,local_188,XANIM_NODE_TYPE_BLEND);
-  bVar4 = XAnimIsCustomNodeType(XVar3);
-  pXVar17 = local_178;
-  if (bVar4) {
-    sVar9 = XAnimGetCustomNodeName(XVar3);
-    pXVar17 = local_178;
-    XAnimCustomNode(sVar9,local_178,param_6,param_5,param_4,local_194,param_9,param_10,true);
-    uVar7 = AnimTreeParser_ApplyNodeParameterBindings(psVar10,pXVar17,param_6,local_188);
-    if (param_12 == 1) {
-      (psVar10->m_varPub).checksum =
-           uVar7 + ((psVar10->m_varPub).checksum * 0x1f + (uint)XVar3) * 0x1f;
+  nodeType = AnimTreeParser_GetNodeTypeWithDefault(scrContext,local_188,XANIM_NODE_TYPE_BLEND);
+  bVar3 = XAnimIsCustomNodeType(nodeType);
+  pXVar13 = local_178;
+  if (bVar3) {
+    sVar7 = XAnimGetCustomNodeName(nodeType);
+    pXVar13 = local_178;
+    XAnimCustomNode(sVar7,local_178,parentIndex,parentName,childIndex,local_194,flags,syncGroup,true
+                   );
+    uVar5 = AnimTreeParser_ApplyNodeParameterBindings(scrContext,pXVar13,parentIndex,local_188);
+    if (user == 1) {
+      (scrContext->m_varPub).checksum =
+           uVar5 + ((scrContext->m_varPub).checksum * 0x1f + (uint)nodeType) * 0x1f;
     }
-    local_168 = param_6;
+    local_168 = parentIndex;
   }
   else {
-    if (XVar3 != XANIM_NODE_TYPE_BLEND) {
+    if (nodeType != XANIM_NODE_TYPE_BLEND) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x1f6,
                          ASSERT_TYPE_ASSERT,"(nodeType == XANIM_NODE_TYPE_BLEND)","%s");
     }
-    XAnimBlend(local_178,param_6,param_5,param_4,local_194,param_9,param_10,true);
+    XAnimBlend(local_178,parentIndex,parentName,childIndex,local_194,flags,syncGroup,true);
   }
-  if ((param_9 >> 0xd & 1) != 0) {
-    sVar9 = SL_GetString_(param_5,0,4);
-    uVar6 = truncate_cast<unsigned_short,unsigned_int>(param_6);
-    XAnimAddPublicNode(pXVar17,sVar9,uVar6);
-    SL_RemoveRefToString(sVar9);
+  if ((flags >> 0xd & 1) != 0) {
+    sVar7 = SL_GetString_(parentName,0,4);
+    animIndex = truncate_cast<unsigned_short,unsigned_int>(parentIndex);
+    XAnimAddPublicNode(pXVar13,sVar7,animIndex);
+    SL_RemoveRefToString(sVar7);
   }
-  uVar7 = local_188;
-  uVar8 = FindArrayVariable(psVar10,local_188,5);
-  if (uVar8 == 0) {
-    local_184 = param_11;
-    uVar8 = param_11;
+  uVar5 = local_188;
+  uVar6 = FindArrayVariable(scrContext,local_188,5);
+  if (uVar6 == 0) {
+    local_184 = lod;
+    uVar6 = lod;
     uVar2 = local_184;
   }
   else {
-    pVVar11 = GetVariableValueAddress(psVar10,uVar8);
-    if (pVVar11 == (VariableUnion *)0x0) {
+    pVVar8 = GetVariableValueAddress(scrContext,uVar6);
+    if (pVVar8 == (VariableUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x208,
                          ASSERT_TYPE_ASSERT,"(varAddress != nullptr)","%s");
     }
-    uVar8 = pVVar11->uintValue;
-    local_184 = param_11;
-    uVar2 = uVar8;
-    if (param_11 < uVar8) {
+    uVar6 = pVVar8->uintValue;
+    local_184 = lod;
+    uVar2 = uVar6;
+    if (lod < uVar6) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144092460);
-      uVar8 = param_11;
+      uVar6 = lod;
       uVar2 = local_184;
     }
   }
   local_184 = uVar2;
-  pXVar17 = local_178;
-  XAnimSetupNodeLod(local_178,param_6,uVar8);
-  local_194 = param_4 + local_194;
-  uVar13 = 0;
+  pXVar13 = local_178;
+  XAnimSetupNodeLod(local_178,parentIndex,uVar6);
+  local_194 = childIndex + local_194;
+  uVar10 = 0;
   local_198 = 0;
   do {
-    cVar15 = (char)uVar13;
-    uVar8 = FindLastSibling(psVar10,uVar7);
-    uVar7 = local_188;
-    while (local_188 = uVar7, uVar8 != 0) {
-      local_16c = uVar8;
-      sVar9 = GetSiblingName(psVar10,uVar8);
-      local_180 = sVar9;
-      if (sVar9 < 0x80000) {
-        VVar5 = GetValueType(psVar10,uVar8);
-        if (VVar5 == VAR_BEGIN_REF) {
-          uVar7 = FindObject(psVar10,uVar8);
-          uVar8 = FindArrayVariable(psVar10,uVar7,4);
-          if (uVar8 == 0) {
-            XVar18 = COUNT;
+    cVar12 = (char)uVar10;
+    uVar6 = FindLastSibling(scrContext,uVar5);
+    uVar5 = local_188;
+    while (local_188 = uVar5, uVar6 != 0) {
+      local_16c = uVar6;
+      sVar7 = GetSiblingName(scrContext,uVar6);
+      local_180 = sVar7;
+      if (sVar7 < 0x80000) {
+        VVar4 = GetValueType(scrContext,uVar6);
+        if (VVar4 == VAR_BEGIN_REF) {
+          uVar5 = FindObject(scrContext,uVar6);
+          uVar6 = FindArrayVariable(scrContext,uVar5,4);
+          if (uVar6 == 0) {
+            syncGroup_00 = COUNT;
           }
           else {
-            pVVar11 = GetVariableValueAddress(psVar10,uVar8);
-            XVar18 = *(XAnimSyncGroupID *)pVVar11;
+            pVVar8 = GetVariableValueAddress(scrContext,uVar6);
+            syncGroup_00 = *(XAnimSyncGroupID *)pVVar8;
           }
-          uVar8 = FindArrayVariable(psVar10,uVar7,0);
-          if (uVar8 == 0) {
-            uVar8 = 0;
+          uVar6 = FindArrayVariable(scrContext,uVar5,0);
+          if (uVar6 == 0) {
+            uVar6 = 0;
           }
           else {
-            pVVar11 = GetVariableValueAddress(psVar10,uVar8);
-            uVar8 = pVVar11->uintValue;
-            if ((int)uVar8 < 0) {
+            pVVar8 = GetVariableValueAddress(scrContext,uVar6);
+            uVar6 = pVVar8->uintValue;
+            if ((int)uVar6 < 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
           }
-          if (((uVar8 & 0x210) != 0) && ((uVar8 & 0x100) != 0)) {
+          if (((uVar6 & 0x210) != 0) && ((uVar6 & 0x100) != 0)) {
             SL_ConvertToString(local_180);
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440924e0);
           }
-          local_18c[1] = (byte)(uVar8 >> 8) & 1;
-          local_18a = (uVar8 & 0x210) != 0;
-          if (((uVar8 & 0x100) == 0) && ((uVar8 & 0x210) == 0)) {
+          local_18c[1] = (byte)(uVar6 >> 8) & 1;
+          local_18a = (uVar6 & 0x210) != 0;
+          if (((uVar6 & 0x100) == 0) && ((uVar6 & 0x210) == 0)) {
             local_18c[0] = '\x01';
           }
           else {
             local_18c[0] = '\0';
           }
-          uVar13 = (ulonglong)local_198;
-          if (local_18c[uVar13] != '\0') {
-            pcVar12 = SL_ConvertToString(local_180);
+          uVar10 = (ulonglong)local_198;
+          if (local_18c[uVar10] != '\0') {
+            pcVar9 = SL_ConvertToString(local_180);
             local_194 = Scr_CreateAnimationTree
-                                  (uVar7,local_170,local_178,local_194,pcVar12,param_4,param_7,
-                                   param_8,uVar8,XVar18,local_184,param_12);
+                                  (uVar5,local_170,local_178,local_194,pcVar9,childIndex,filename,
+                                   treeIndex,uVar6,syncGroup_00,local_184,user);
 LAB_14150de14:
-            uVar13 = (ulonglong)local_198;
-            ConnectScriptToAnim(psVar10,local_170,param_4,param_7,local_180,param_8);
-            param_4 = param_4 + 1;
+            uVar10 = (ulonglong)local_198;
+            ConnectScriptToAnim(scrContext,local_170,childIndex,filename,local_180,treeIndex);
+            childIndex = childIndex + 1;
           }
         }
-        else if ((char)uVar13 == '\0') {
-          if (param_4 != (param_4 & 0xffff)) {
+        else if ((char)uVar10 == '\0') {
+          if (childIndex != (childIndex & 0xffff)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",
                                0x247,ASSERT_TYPE_ASSERT,
                                "( parentIndex == (unsigned short)parentIndex )","%s");
           }
-          if (param_12 == 1) {
-            (psVar10->m_varPub).checksum = (psVar10->m_varPub).checksum * 0x1f + param_4;
+          if (user == 1) {
+            (scrContext->m_varPub).checksum = (scrContext->m_varPub).checksum * 0x1f + childIndex;
           }
-          pcVar12 = SL_ConvertToString(sVar9);
-          if (pcVar12 == (char *)0x0) {
+          pcVar9 = SL_ConvertToString(sVar7);
+          if (pcVar9 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.h"
                                ,0x4a,ASSERT_TYPE_ASSERT,"(animName)","%s");
           }
-          if (*pcVar12 == '\0') {
+          if (*pcVar9 == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.h"
                                ,0x37,ASSERT_TYPE_ASSERT,"(animName && animName[0])","%s");
           }
-          uVar7 = 0;
-          lVar14 = 0;
-          cVar15 = *pcVar12;
-          while (cVar15 != '\0') {
-            if (cVar15 == '@') goto LAB_14150dd1e;
-            lVar1 = lVar14 + 1;
-            lVar14 = lVar14 + 1;
-            uVar7 = uVar7 + 1;
-            cVar15 = pcVar12[lVar1];
+          uVar5 = 0;
+          lVar11 = 0;
+          cVar12 = *pcVar9;
+          while (cVar12 != '\0') {
+            if (cVar12 == '@') goto LAB_14150dd1e;
+            lVar1 = lVar11 + 1;
+            lVar11 = lVar11 + 1;
+            uVar5 = uVar5 + 1;
+            cVar12 = pcVar9[lVar1];
           }
-          uVar7 = 0xffffffff;
-          lVar14 = -1;
+          uVar5 = 0xffffffff;
+          lVar11 = -1;
 LAB_14150dd1e:
-          uVar13 = 0xffffffffffffffff;
+          uVar10 = 0xffffffffffffffff;
           do {
-            uVar13 = uVar13 + 1;
-          } while (pcVar12[uVar13] != '\0');
-          if ((int)uVar7 < 1) {
-            uVar16 = uVar13 & 0xffffffff;
+            uVar10 = uVar10 + 1;
+          } while (pcVar9[uVar10] != '\0');
+          if ((int)uVar5 < 1) {
+            count = uVar10 & 0xffffffff;
           }
           else {
-            if ((uint)uVar13 <= uVar7) {
+            if ((uint)uVar10 <= uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.h"
                                  ,0x4e,ASSERT_TYPE_ASSERT,
                                  "(I_strlen( animName ) > static_cast<uint>(duplicateAt))","%s");
             }
-            if (0xff < uVar7) {
+            if (0xff < uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.h"
                                  ,0x4f,ASSERT_TYPE_ASSERT,
                                  "(static_cast<uint>(duplicateAt) < bufferSize)","%s");
             }
-            if (pcVar12[lVar14] != '@') {
+            if (pcVar9[lVar11] != '@') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.h"
                                  ,0x50,ASSERT_TYPE_ASSERT,"(animName[duplicateAt] == \'@\')","%s");
             }
-            uVar16 = (ulong64)(int)uVar7;
+            count = (ulong64)(int)uVar5;
           }
-          Core_strncpy_and_fill_zero(local_158,0x100,pcVar12,uVar16);
-          XAnimCreate(pXVar17,param_4,local_158,true);
+          Core_strncpy_and_fill_zero(local_158,0x100,pcVar9,count);
+          XAnimCreate(pXVar13,childIndex,local_158,true);
           goto LAB_14150de14;
         }
       }
-      cVar15 = (char)uVar13;
-      uVar8 = FindPrevSibling(psVar10,local_16c);
-      pXVar17 = local_178;
-      uVar7 = local_188;
+      cVar12 = (char)uVar10;
+      uVar6 = FindPrevSibling(scrContext,local_16c);
+      pXVar13 = local_178;
+      uVar5 = local_188;
     }
     local_16c = 0;
-    local_198 = cVar15 + 1;
-    uVar13 = (ulonglong)local_198;
+    local_198 = cVar12 + 1;
+    uVar10 = (ulonglong)local_198;
     if (2 < local_198) {
-      if ((-1 < (int)local_168) && (bVar4 = XAnimTreeParser_RunPostParse(pXVar17,local_168), !bVar4)
+      if ((-1 < (int)local_168) && (bVar3 = XAnimTreeParser_RunPostParse(pXVar13,local_168), !bVar3)
          ) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x25c,
@@ -515,63 +516,63 @@ LAB_14150dd1e:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_UsingTreeInternal(char *param_1,uint *param_2,int param_3,uint param_4)
+uint __cdecl Scr_UsingTreeInternal(char *filename,uint *index,int user,uint subArrayType)
 
 {
   uint *puVar1;
-  scr_string_t sVar2;
+  scr_string_t stringValue;
+  uint uVar2;
+  uint parentId;
+  scrContext_t *scrContext;
   uint uVar3;
-  uint uVar4;
-  scrContext_t *psVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  ulonglong uVar4;
   
-  psVar5 = ScriptContext_GetFromAnimUser(param_3);
-  if ((psVar5->m_animPub).animtree_loading == false) {
+  scrContext = ScriptContext_GetFromAnimUser(user);
+  if ((scrContext->m_animPub).animtree_loading == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x2b2,
                        ASSERT_TYPE_ASSERT,"( pScrAnimPub->animtree_loading )","%s");
   }
-  sVar2 = Scr_CreateCanonicalFilenameNoExtension(param_1);
-  uVar3 = FindVariable(psVar5,(psVar5->m_animPub).animtrees,sVar2);
-  puVar1 = (psVar5->m_animPub).xanim_num + param_3;
-  if (uVar3 == 0) {
-    uVar3 = GetNewVariable(psVar5,(psVar5->m_animPub).animtrees,sVar2);
-    uVar4 = GetObjectInternal(psVar5,uVar3);
+  stringValue = Scr_CreateCanonicalFilenameNoExtension(filename);
+  uVar2 = FindVariable(scrContext,(scrContext->m_animPub).animtrees,stringValue);
+  puVar1 = (scrContext->m_animPub).xanim_num + user;
+  if (uVar2 == 0) {
+    uVar2 = GetNewVariable(scrContext,(scrContext->m_animPub).animtrees,stringValue);
+    parentId = GetObjectInternal(scrContext,uVar2);
     *puVar1 = *puVar1 + 1;
     if (0x7f < *puVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x2bd,
                          ASSERT_TYPE_ASSERT,"( pScrAnimPub->xanim_num[user] < 128 )","%s");
     }
-    *param_2 = *puVar1;
-    (psVar5->m_animGlob).using_xanim_lookup[param_3][*puVar1] = uVar3;
+    *index = *puVar1;
+    (scrContext->m_animGlob).using_xanim_lookup[user][*puVar1] = uVar2;
 LAB_14150f5df:
-    uVar3 = FindVariable(psVar5,uVar4,1);
-    if (uVar3 == 0) {
-      uVar3 = GetVariable(psVar5,uVar4,param_4);
-      uVar3 = GetArray(psVar5,uVar3);
-      SL_RemoveRefToString(sVar2);
-      return uVar3;
+    uVar2 = FindVariable(scrContext,parentId,1);
+    if (uVar2 == 0) {
+      uVar2 = GetVariable(scrContext,parentId,subArrayType);
+      uVar2 = GetArray(scrContext,uVar2);
+      SL_RemoveRefToString(stringValue);
+      return uVar2;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x2d5,
                        ASSERT_TYPE_ASSERT,"( !FindVariable( scrContext, fileId, ANIMTREE_XANIM ) )",
                        "%s");
   }
-  uVar4 = FindObject(psVar5,uVar3);
-  uVar7 = 1;
-  *param_2 = 0;
+  parentId = FindObject(scrContext,uVar2);
+  uVar4 = 1;
+  *index = 0;
   if (*puVar1 != 0) {
     do {
-      uVar6 = (uint)uVar7;
-      if ((psVar5->m_animGlob).using_xanim_lookup[param_3][uVar7] == uVar3) {
-        *param_2 = uVar6;
-        if (uVar6 != 0) goto LAB_14150f5df;
+      uVar3 = (uint)uVar4;
+      if ((scrContext->m_animGlob).using_xanim_lookup[user][uVar4] == uVar2) {
+        *index = uVar3;
+        if (uVar3 != 0) goto LAB_14150f5df;
         break;
       }
-      uVar7 = (ulonglong)(uVar6 + 1);
-    } while (uVar6 + 1 <= *puVar1);
+      uVar4 = (ulonglong)(uVar3 + 1);
+    } while (uVar3 + 1 <= *puVar1);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x2d2,
@@ -588,14 +589,14 @@ LAB_14150f5df:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_UsingTree(char *param_1,uint param_2,int param_3)
+void __cdecl Scr_UsingTree(char *filename,uint sourcePos,int user)
 
 {
   uint uVar1;
   scrContext_t *psVar2;
   
-  psVar2 = ScriptContext_GetFromAnimUser(param_3);
-  uVar1 = Scr_UsingTreeInternal(param_1,&(psVar2->m_animPub).animTreeIndex,param_3,0);
+  psVar2 = ScriptContext_GetFromAnimUser(user);
+  uVar1 = Scr_UsingTreeInternal(filename,&(psVar2->m_animPub).animTreeIndex,user,0);
   (psVar2->m_animPub).animTreeNames = uVar1;
   return;
 }
@@ -614,24 +615,24 @@ void __cdecl Scr_UsingTree(char *param_1,uint param_2,int param_3)
 
 void __cdecl
 Scr_LoadAnimTreeAtIndex
-          (uint param_1,_func___cdecl_void_ptr_ulong64 *param_2,int param_3,ScrThreadMode param_4)
+          (uint index,_func___cdecl_void_ptr_ulong64 *Alloc,int user,ScrThreadMode threadMode)
 
 {
   char *pcVar1;
   bool bVar2;
   uint uVar3;
-  scr_string_t sVar4;
+  scr_string_t stringValue;
+  uint uVar4;
+  uint id;
   uint uVar5;
   uint uVar6;
-  uint uVar7;
-  uint uVar8;
-  scr_string_t sVar9;
-  int iVar10;
-  scrContext_t *psVar11;
-  char *pcVar12;
-  VariableUnion VVar13;
-  char *pcVar14;
-  VariableUnion *pVVar15;
+  scr_string_t sVar7;
+  int iVar8;
+  scrContext_t *scrContext;
+  char *text;
+  VariableUnion anims;
+  char *pcVar9;
+  VariableUnion *pVVar10;
   undefined1 auStackY_168 [32];
   VariableUnion local_e8;
   undefined1 local_e0;
@@ -639,134 +640,136 @@ Scr_LoadAnimTreeAtIndex
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  psVar11 = ScriptContext_GetFromAnimUser(param_3);
-  if ((psVar11->m_animPub).animtree_loading == false) {
+  scrContext = ScriptContext_GetFromAnimUser(user);
+  if ((scrContext->m_animPub).animtree_loading == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x32d,
                        ASSERT_TYPE_ASSERT,"( pScrAnimPub->animtree_loading )","%s");
   }
-  uVar5 = (psVar11->m_animGlob).using_xanim_lookup[param_3][param_1];
-  Scr_Mem_TempCheckClear(psVar11);
-  uVar3 = GetVariableName(psVar11,uVar5);
+  uVar4 = (scrContext->m_animGlob).using_xanim_lookup[user][index];
+  Scr_Mem_TempCheckClear(scrContext);
+  uVar3 = GetVariableName(scrContext,uVar4);
   if (0x7ffff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x333,
                        ASSERT_TYPE_ASSERT,
                        "( GetVariableName( scrContext, id ) < MEMORY_NODE_COUNT )","%s");
   }
-  sVar4 = GetVariableName(psVar11,uVar5);
-  uVar5 = FindObject(psVar11,uVar5);
-  if (uVar5 == 0) {
+  stringValue = GetVariableName(scrContext,uVar4);
+  uVar4 = FindObject(scrContext,uVar4);
+  if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x338,
                        ASSERT_TYPE_ASSERT,"( fileId )","%s");
   }
-  uVar3 = FindVariable(psVar11,uVar5,1);
+  uVar3 = FindVariable(scrContext,uVar4,1);
   if (uVar3 != 0) {
     return;
   }
-  uVar3 = FindVariable(psVar11,uVar5,0);
+  uVar3 = FindVariable(scrContext,uVar4,0);
   if (uVar3 == 0) {
-    (psVar11->m_animPub).xanim_lookup[param_3][param_1].anims = (XAnim_s *)0x0;
+    (scrContext->m_animPub).xanim_lookup[user][index].anims = (XAnim_s *)0x0;
     return;
   }
-  uVar3 = FindObject(psVar11,uVar3);
+  uVar3 = FindObject(scrContext,uVar3);
   if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x347,
                        ASSERT_TYPE_ASSERT,"( names )","%s");
   }
-  uVar6 = FindVariable(psVar11,uVar5,2);
-  if (uVar6 == 0) {
-    uVar7 = 0;
+  id = FindVariable(scrContext,uVar4,2);
+  if (id == 0) {
+    uVar5 = 0;
   }
   else {
-    uVar7 = FindObject(psVar11,uVar6);
+    uVar5 = FindObject(scrContext,id);
   }
-  if ((psVar11->m_animPub).animtree_node != 0) {
+  if ((scrContext->m_animPub).animtree_node != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x34c,
                        ASSERT_TYPE_ASSERT,"( !pScrAnimPub->animtree_node )","%s");
   }
-  uVar8 = Scr_AllocArray(psVar11);
-  (psVar11->m_animPub).animtree_node = uVar8;
-  (psVar11->m_animPub).animtree_parsing = true;
-  SL_ConvertToString(sVar4);
+  uVar6 = Scr_AllocArray(scrContext);
+  (scrContext->m_animPub).animtree_node = uVar6;
+  (scrContext->m_animPub).animtree_parsing = true;
+  SL_ConvertToString(stringValue);
   Com_sprintf<128>(&local_d8,"animtrees/%s.atr");
-  pcVar14 = (psVar11->m_parserPub).sourceBuf;
-  pcVar12 = Scr_AddSourceBuffer(psVar11,local_d8,(char *)0x0,true,param_4,-1);
-  if (pcVar12 != (char *)0x0) {
-    pcVar1 = (psVar11->m_parserPub).scriptExtFilename;
-    (psVar11->m_parserPub).scriptExtFilename = local_d8;
-    AnimTreeParser_Parse(psVar11,pcVar12,uVar8,uVar3,uVar7,(psVar11->m_animGlob).bAnimCheck != 0);
-    (psVar11->m_parserPub).scriptExtFilename = pcVar1;
-    (psVar11->m_parserPub).sourceBuf = pcVar14;
-    Scr_Mem_TempClear(psVar11);
-    uVar7 = GetArraySize(psVar11,uVar8);
-    if (uVar7 != 0) goto LAB_14150ebb2;
+  pcVar9 = (scrContext->m_parserPub).sourceBuf;
+  text = Scr_AddSourceBuffer(scrContext,local_d8,(char *)0x0,true,threadMode,-1);
+  if (text != (char *)0x0) {
+    pcVar1 = (scrContext->m_parserPub).scriptExtFilename;
+    (scrContext->m_parserPub).scriptExtFilename = local_d8;
+    AnimTreeParser_Parse(scrContext,text,uVar6,uVar3,uVar5,(scrContext->m_animGlob).bAnimCheck != 0)
+    ;
+    (scrContext->m_parserPub).scriptExtFilename = pcVar1;
+    (scrContext->m_parserPub).sourceBuf = pcVar9;
+    Scr_Mem_TempClear(scrContext);
+    uVar5 = GetArraySize(scrContext,uVar6);
+    if (uVar5 != 0) goto LAB_14150ebb2;
   }
-  SL_ConvertToString(sVar4);
+  SL_ConvertToString(stringValue);
   Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144092880);
 LAB_14150ebb2:
-  Scr_Mem_TempCheckClear(psVar11);
-  VVar13.stackValue =
+  Scr_Mem_TempCheckClear(scrContext);
+  anims.stackValue =
        (VariableStackBuffer *)
-       AnimTreeParser_CreateAnims(psVar11,sVar4,(psVar11->m_animPub).animtree_node,param_2);
-  uVar7 = XAnimGetAnimTreeSize((XAnim_s *)VVar13.stackValue);
+       AnimTreeParser_CreateAnims
+                 (scrContext,stringValue,(scrContext->m_animPub).animtree_node,Alloc);
+  uVar5 = XAnimGetAnimTreeSize((XAnim_s *)anims.stackValue);
   bVar2 = AnimTreeParser_ShouldRegisterAtr();
   if (bVar2) {
-    XAnimSubTreeRegistry_Register((XAnim_s *)VVar13.stackValue,param_3 == 0);
-    pcVar14 = SL_ConvertToString(sVar4);
-    Cloth_XAnimNode_RegisterAnimTree(pcVar14,(XAnim_s *)VVar13.stackValue,param_3);
+    XAnimSubTreeRegistry_Register((XAnim_s *)anims.stackValue,user == 0);
+    pcVar9 = SL_ConvertToString(stringValue);
+    Cloth_XAnimNode_RegisterAnimTree(pcVar9,(XAnim_s *)anims.stackValue,user);
   }
-  sVar9 = SL_GetString_("root",0,4);
-  ConnectScriptToAnim(psVar11,uVar3,0,sVar4,sVar9,param_1);
-  SL_RemoveRefToString(sVar9);
-  uVar8 = Scr_CreateAnimationTree
-                    ((psVar11->m_animPub).animtree_node,uVar3,(XAnim_s *)VVar13.stackValue,1,"root",
-                     0,sVar4,param_1,0,COUNT,5,param_3);
-  if (uVar8 == uVar7) {
-    XAnimSetupBindingIndexes((XAnim_s *)VVar13.stackValue);
-    XAnimSetupSyncNodes((XAnim_s *)VVar13.stackValue);
-    ((VariableUnion *)((psVar11->m_animPub).xanim_lookup[param_3] + param_1))->stackValue =
-         (VariableStackBuffer *)VVar13;
-    uVar3 = FindFirstSibling(psVar11,uVar3);
+  sVar7 = SL_GetString_("root",0,4);
+  ConnectScriptToAnim(scrContext,uVar3,0,stringValue,sVar7,index);
+  SL_RemoveRefToString(sVar7);
+  uVar6 = Scr_CreateAnimationTree
+                    ((scrContext->m_animPub).animtree_node,uVar3,(XAnim_s *)anims.stackValue,1,
+                     "root",0,stringValue,index,0,COUNT,5,user);
+  if (uVar6 == uVar5) {
+    XAnimSetupBindingIndexes((XAnim_s *)anims.stackValue);
+    XAnimSetupSyncNodes((XAnim_s *)anims.stackValue);
+    ((VariableUnion *)((scrContext->m_animPub).xanim_lookup[user] + index))->stackValue =
+         (VariableStackBuffer *)anims;
+    uVar3 = FindFirstSibling(scrContext,uVar3);
     while( true ) {
       if (uVar3 == 0) {
-        RemoveVariable(psVar11,uVar5,0);
-        if (uVar6 != 0) {
-          RemoveVariable(psVar11,uVar5,2);
+        RemoveVariable(scrContext,uVar4,0);
+        if (id != 0) {
+          RemoveVariable(scrContext,uVar4,2);
         }
-        RemoveRefToObject(psVar11,(psVar11->m_animPub).animtree_node);
-        (psVar11->m_animPub).animtree_node = 0;
+        RemoveRefToObject(scrContext,(scrContext->m_animPub).animtree_node);
+        (scrContext->m_animPub).animtree_node = 0;
         local_e0 = 0x10;
-        local_e8.stackValue = VVar13.stackValue;
-        uVar5 = GetVariable(psVar11,uVar5,1);
-        SetVariableValue(psVar11,uVar5,(VariableValue *)&local_e8);
+        local_e8.stackValue = anims.stackValue;
+        uVar4 = GetVariable(scrContext,uVar4,1);
+        SetVariableValue(scrContext,uVar4,(VariableValue *)&local_e8);
         return;
       }
-      sVar9 = GetSiblingName(psVar11,uVar3);
-      if (0x7ffff < sVar9) break;
-      pVVar15 = GetVariableValueAddress(psVar11,uVar3);
-      if (pVVar15->vectorValue != (float *)0x0) {
-        bVar2 = Cloth_XAnimNode_IsClothNodeName(sVar9);
+      sVar7 = GetSiblingName(scrContext,uVar3);
+      if (0x7ffff < sVar7) break;
+      pVVar10 = GetVariableValueAddress(scrContext,uVar3);
+      if (pVVar10->vectorValue != (float *)0x0) {
+        bVar2 = Cloth_XAnimNode_IsClothNodeName(sVar7);
         if (bVar2) {
-          Cloth_XAnimNode_NoClothNodeFound((XAnim_s *)VVar13.stackValue,param_3);
+          Cloth_XAnimNode_NoClothNodeFound((XAnim_s *)anims.stackValue,user);
         }
         else {
-          SL_ConvertToString(sVar4);
-          SL_ConvertToString(sVar9);
+          SL_ConvertToString(stringValue);
+          SL_ConvertToString(sVar7);
           va("animation \'%s\' not defined in anim tree \'%s\'");
-          iVar10 = Scr_IsInOpcodeMemory(psVar11,pVVar15->codePosValue);
-          if (iVar10 == 0) {
+          iVar8 = Scr_IsInOpcodeMemory(scrContext,pVVar10->codePosValue);
+          if (iVar8 == 0) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fb69fc);
           }
           else {
-            CompileError2(psVar11,pVVar15->codePosValue,"%s");
+            CompileError2(scrContext,pVVar10->codePosValue,"%s");
           }
         }
       }
-      uVar3 = FindNextSibling(psVar11,uVar3);
+      uVar3 = FindNextSibling(scrContext,uVar3);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x26e,
@@ -789,43 +792,43 @@ LAB_14150ebb2:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-scr_animtree_t __cdecl Scr_FindAnimTree(scrContext_t *param_1,char *param_2)
+scr_animtree_t __cdecl Scr_FindAnimTree(scrContext_t *scrContext,char *filename)
 
 {
-  scr_string_t sVar1;
+  scr_string_t stringValue;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
   VariableUnion local_18;
   char local_10;
   
-  if ((param_1->m_animPub).animtree_loading == false) {
+  if ((scrContext->m_animPub).animtree_loading == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x3c4,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_animPub.animtree_loading )","%s");
   }
-  uVar2 = (param_1->m_animPub).animtrees;
-  sVar1 = Scr_CreateCanonicalFilenameNoExtension(param_2);
-  uVar2 = FindVariable(param_1,uVar2,sVar1);
-  SL_RemoveRefToString(sVar1);
-  if (uVar2 != 0) {
-    uVar3 = GetVariableName(param_1,uVar2);
-    if (0x7ffff < uVar3) {
+  uVar1 = (scrContext->m_animPub).animtrees;
+  stringValue = Scr_CreateCanonicalFilenameNoExtension(filename);
+  uVar1 = FindVariable(scrContext,uVar1,stringValue);
+  SL_RemoveRefToString(stringValue);
+  if (uVar1 != 0) {
+    uVar2 = GetVariableName(scrContext,uVar1);
+    if (0x7ffff < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x3d1,
                          ASSERT_TYPE_ASSERT,
                          "( GetVariableName( scrContext, fileVariableID ) < MEMORY_NODE_COUNT )",
                          "%s");
     }
-    GetVariableName(param_1,uVar2);
-    uVar2 = FindObject(param_1,uVar2);
-    if (uVar2 == 0) {
+    GetVariableName(scrContext,uVar1);
+    uVar1 = FindObject(scrContext,uVar1);
+    if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x3d6,
                          ASSERT_TYPE_ASSERT,"( fileId )","%s");
     }
-    uVar2 = FindVariable(param_1,uVar2,1);
-    if (uVar2 != 0) {
-      Scr_EvalVariable_Out(param_1,uVar2,(VariableValue *)&local_18);
+    uVar1 = FindVariable(scrContext,uVar1,1);
+    if (uVar1 != 0) {
+      Scr_EvalVariable_Out(scrContext,uVar1,(VariableValue *)&local_18);
       if (local_10 == '\x10') {
         return (scr_animtree_t)local_18.vectorValue;
       }
@@ -840,12 +843,12 @@ scr_animtree_t __cdecl Scr_FindAnimTree(scrContext_t *param_1,char *param_2)
 
 // 14150E580  Scr_FindAnimTreeID  (script/scr_animtree.cpp:997)
 
-uint __cdecl Scr_FindAnimTreeID(char *param_1,int param_2)
+uint __cdecl Scr_FindAnimTreeID(char *filename,int user)
 
 {
   uint local_res18 [4];
   
-  Scr_UsingTreeInternal(param_1,local_res18,param_2,0);
+  Scr_UsingTreeInternal(filename,local_res18,user,0);
   return local_res18[0];
 }
 
@@ -859,19 +862,19 @@ uint __cdecl Scr_FindAnimTreeID(char *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_FindAnim(char *param_1,char *param_2,scr_anim_t *param_3,int param_4)
+void __cdecl Scr_FindAnim(char *filename,char *animName,scr_anim_t *anim,int user)
 
 {
-  scr_string_t sVar1;
-  uint uVar2;
-  scrContext_t *psVar3;
+  scr_string_t stringValue;
+  uint names;
+  scrContext_t *scrContext;
   uint local_18 [4];
   
-  psVar3 = ScriptContext_GetFromAnimUser(param_4);
-  sVar1 = SL_GetLowercaseString_(param_2,0,4);
-  uVar2 = Scr_UsingTreeInternal(param_1,local_18,param_4,0);
-  Scr_EmitAnimationInternal(psVar3,(char *)param_3,sVar1,uVar2,0);
-  SL_RemoveRefToString(sVar1);
+  scrContext = ScriptContext_GetFromAnimUser(user);
+  stringValue = SL_GetLowercaseString_(animName,0,4);
+  names = Scr_UsingTreeInternal(filename,local_18,user,0);
+  Scr_EmitAnimationInternal(scrContext,(char *)anim,stringValue,names,0);
+  SL_RemoveRefToString(stringValue);
   return;
 }
 
@@ -885,47 +888,47 @@ void __cdecl Scr_FindAnim(char *param_1,char *param_2,scr_anim_t *param_3,int pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RegisterAlias(char *param_1,scr_string_t param_2,scr_string_t param_3,int param_4)
+void __cdecl Scr_RegisterAlias(char *filename,scr_string_t aliasName,scr_string_t animName,int user)
 
 {
   uint uVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   uint local_res10 [2];
   
-  psVar2 = ScriptContext_GetFromAnimUser(param_4);
-  if (param_2 == 0) {
+  scrContext = ScriptContext_GetFromAnimUser(user);
+  if (aliasName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x411,
                        ASSERT_TYPE_ASSERT,"(aliasName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_3 == 0) {
+  if (animName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x412,
                        ASSERT_TYPE_ASSERT,"(animName != ( static_cast< scr_string_t >( 0 ) ))","%s")
     ;
   }
-  if ((psVar2->m_animPub).animtree_loading == false) {
+  if ((scrContext->m_animPub).animtree_loading == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x413,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_animPub.animtree_loading )","%s");
   }
-  if ((psVar2->m_animPub).animtree_parsing != false) {
+  if ((scrContext->m_animPub).animtree_parsing != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x414,
                        ASSERT_TYPE_ASSERT,"(!scrContext.m_animPub.animtree_parsing)",
                        "%s\n\tScr_RegisterAlias() must be invoked before Scr_LoadAnimTreeAtIndex()."
                       );
   }
-  uVar1 = Scr_UsingTreeInternal(param_1,local_res10,param_4,2);
+  uVar1 = Scr_UsingTreeInternal(filename,local_res10,user,2);
   if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x400,
                        ASSERT_TYPE_ASSERT,"(names)","%s");
   }
-  uVar1 = GetVariable(psVar2,uVar1,param_2);
-  uVar1 = GetArray(psVar2,uVar1);
-  GetVariable(psVar2,uVar1,param_3);
+  uVar1 = GetVariable(scrContext,uVar1,aliasName);
+  uVar1 = GetArray(scrContext,uVar1);
+  GetVariable(scrContext,uVar1,animName);
   return;
 }
 
@@ -939,29 +942,29 @@ void __cdecl Scr_RegisterAlias(char *param_1,scr_string_t param_2,scr_string_t p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_GetASMBlendTreeNames(scrContext_t *param_1,scr_string_t param_2,uint param_3)
+uint __cdecl Scr_GetASMBlendTreeNames(scrContext_t *scrContext,scr_string_t listName,uint listType)
 
 {
+  uint id;
   uint uVar1;
-  uint uVar2;
   
-  if ((param_1->m_animPub).animtree_loading == false) {
+  if ((scrContext->m_animPub).animtree_loading == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x41f,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_animPub.animtree_loading )","%s");
   }
-  uVar2 = (param_1->m_animPub).animtrees;
-  uVar1 = FindVariable(param_1,uVar2,param_2);
-  if (uVar1 == 0) {
-    uVar2 = GetNewVariable(param_1,uVar2,param_2);
-    uVar2 = GetObjectInternal(param_1,uVar2);
+  uVar1 = (scrContext->m_animPub).animtrees;
+  id = FindVariable(scrContext,uVar1,listName);
+  if (id == 0) {
+    uVar1 = GetNewVariable(scrContext,uVar1,listName);
+    uVar1 = GetObjectInternal(scrContext,uVar1);
   }
   else {
-    uVar2 = FindObject(param_1,uVar1);
+    uVar1 = FindObject(scrContext,id);
   }
-  uVar2 = GetVariable(param_1,uVar2,param_3);
-  uVar2 = GetArray(param_1,uVar2);
-  return uVar2;
+  uVar1 = GetVariable(scrContext,uVar1,listType);
+  uVar1 = GetArray(scrContext,uVar1);
+  return uVar1;
 }
 
 
@@ -976,39 +979,39 @@ uint __cdecl Scr_GetASMBlendTreeNames(scrContext_t *param_1,scr_string_t param_2
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_RegisterSharedParameterTreeName(scrContext_t *param_1,scr_string_t param_2,uint param_3)
+Scr_RegisterSharedParameterTreeName(scrContext_t *scrContext,scr_string_t treeName,uint listType)
 
 {
+  uint parentId;
   uint uVar1;
-  uint uVar2;
   
-  if (param_2 == 0) {
+  if (treeName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x436,
                        ASSERT_TYPE_ASSERT,"(treeName != ( static_cast< scr_string_t >( 0 ) ))","%s")
     ;
   }
-  if ((param_1->m_animPub).animtree_loading == false) {
+  if ((scrContext->m_animPub).animtree_loading == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x437,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_animPub.animtree_loading )","%s");
   }
-  if ((param_1->m_animPub).animtree_parsing != false) {
+  if ((scrContext->m_animPub).animtree_parsing != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x438,
                        ASSERT_TYPE_ASSERT,"(!scrContext.m_animPub.animtree_parsing)",
                        "%s\n\tScr_RegisterSharedParameterTreeName() must be invoked before Scr_LoadAnimTreeAtIndex()."
                       );
   }
-  uVar1 = Scr_GetASMBlendTreeNames(param_1,scr_const.parserSharedParameterTreeNames,param_3);
-  if (uVar1 == 0) {
+  parentId = Scr_GetASMBlendTreeNames(scrContext,scr_const.parserSharedParameterTreeNames,listType);
+  if (parentId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x43b,
                        ASSERT_TYPE_ASSERT,"(names)","%s");
   }
-  uVar2 = FindVariable(param_1,uVar1,param_2);
-  if (uVar2 == 0) {
-    GetNewVariable(param_1,uVar1,param_2);
+  uVar1 = FindVariable(scrContext,parentId,treeName);
+  if (uVar1 == 0) {
+    GetNewVariable(scrContext,parentId,treeName);
   }
   return;
 }
@@ -1023,10 +1026,11 @@ Scr_RegisterSharedParameterTreeName(scrContext_t *param_1,scr_string_t param_2,u
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RegisterSharedParameterAIASMTreeName(scrContext_t *param_1,scr_string_t param_2)
+void __cdecl
+Scr_RegisterSharedParameterAIASMTreeName(scrContext_t *scrContext,scr_string_t treeName)
 
 {
-  Scr_RegisterSharedParameterTreeName(param_1,param_2,0);
+  Scr_RegisterSharedParameterTreeName(scrContext,treeName,0);
   return;
 }
 
@@ -1040,10 +1044,11 @@ void __cdecl Scr_RegisterSharedParameterAIASMTreeName(scrContext_t *param_1,scr_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RegisterSharedParameterPlayerTreeName(scrContext_t *param_1,scr_string_t param_2)
+void __cdecl
+Scr_RegisterSharedParameterPlayerTreeName(scrContext_t *scrContext,scr_string_t treeName)
 
 {
-  Scr_RegisterSharedParameterTreeName(param_1,param_2,1);
+  Scr_RegisterSharedParameterTreeName(scrContext,treeName,1);
   return;
 }
 
@@ -1058,34 +1063,34 @@ void __cdecl Scr_RegisterSharedParameterPlayerTreeName(scrContext_t *param_1,scr
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ClearSharedParameterTreeNames(scrContext_t *param_1)
+void __cdecl Scr_ClearSharedParameterTreeNames(scrContext_t *scrContext)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if ((param_1->m_animPub).animtrees == 0) {
+  if ((scrContext->m_animPub).animtrees == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x453,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_animPub.animtrees )","%s");
   }
-  if ((param_1->m_animPub).animtree_loading != false) {
-    uVar1 = FindVariable(param_1,(param_1->m_animPub).animtrees,
+  if ((scrContext->m_animPub).animtree_loading != false) {
+    uVar1 = FindVariable(scrContext,(scrContext->m_animPub).animtrees,
                          scr_const.parserSharedParameterTreeNames);
     if (uVar1 != 0) {
-      uVar1 = FindObject(param_1,uVar1);
+      uVar1 = FindObject(scrContext,uVar1);
       if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x45e,
                            ASSERT_TYPE_ASSERT,"(fileId)","%s");
       }
-      uVar2 = FindVariable(param_1,uVar1,0);
+      uVar2 = FindVariable(scrContext,uVar1,0);
       if (uVar2 != 0) {
-        RemoveVariable(param_1,uVar1,0);
+        RemoveVariable(scrContext,uVar1,0);
       }
-      uVar2 = FindVariable(param_1,uVar1,1);
+      uVar2 = FindVariable(scrContext,uVar1,1);
       if (uVar2 != 0) {
-        RemoveVariable(param_1,uVar1,1);
+        RemoveVariable(scrContext,uVar1,1);
       }
     }
     return;
@@ -1106,22 +1111,22 @@ void __cdecl Scr_ClearSharedParameterTreeNames(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_IsSharedParameterTree(scrContext_t *param_1,scr_string_t param_2,uint param_3)
+bool __cdecl Scr_IsSharedParameterTree(scrContext_t *scrContext,scr_string_t treeName,uint listType)
 
 {
   uint uVar1;
   
-  if (param_2 == 0) {
+  if (treeName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree.cpp",0x473,
                        ASSERT_TYPE_ASSERT,"(treeName != ( static_cast< scr_string_t >( 0 ) ))","%s")
     ;
   }
-  uVar1 = Scr_GetASMBlendTreeNames(param_1,scr_const.parserSharedParameterTreeNames,param_3);
+  uVar1 = Scr_GetASMBlendTreeNames(scrContext,scr_const.parserSharedParameterTreeNames,listType);
   if (uVar1 == 0) {
     return false;
   }
-  uVar1 = FindVariable(param_1,uVar1,param_2);
+  uVar1 = FindVariable(scrContext,uVar1,treeName);
   return uVar1 != 0;
 }
 
@@ -1135,12 +1140,12 @@ bool __cdecl Scr_IsSharedParameterTree(scrContext_t *param_1,scr_string_t param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_IsSharedParameterAIASMTree(scrContext_t *param_1,scr_string_t param_2)
+bool __cdecl Scr_IsSharedParameterAIASMTree(scrContext_t *scrContext,scr_string_t treeName)
 
 {
   bool bVar1;
   
-  bVar1 = Scr_IsSharedParameterTree(param_1,param_2,0);
+  bVar1 = Scr_IsSharedParameterTree(scrContext,treeName,0);
   return bVar1;
 }
 
@@ -1154,12 +1159,12 @@ bool __cdecl Scr_IsSharedParameterAIASMTree(scrContext_t *param_1,scr_string_t p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_IsSharedParameterPlayerTree(scrContext_t *param_1,scr_string_t param_2)
+bool __cdecl Scr_IsSharedParameterPlayerTree(scrContext_t *scrContext,scr_string_t treeName)
 
 {
   bool bVar1;
   
-  bVar1 = Scr_IsSharedParameterTree(param_1,param_2,1);
+  bVar1 = Scr_IsSharedParameterTree(scrContext,treeName,1);
   return bVar1;
 }
 

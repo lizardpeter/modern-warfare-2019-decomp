@@ -21,7 +21,7 @@ bdSetUserPresenceResponse::bdSetUserPresenceResponse(bdSetUserPresenceResponse *
 
 bdHandleStatus __thiscall
 bdSetUserPresenceResponse::handleReplySuccess
-          (bdSetUserPresenceResponse *this,bdRESTResponseMessage *param_1)
+          (bdSetUserPresenceResponse *this,bdRESTResponseMessage *__formal)
 
 {
   return BD_HANDLED_OK;

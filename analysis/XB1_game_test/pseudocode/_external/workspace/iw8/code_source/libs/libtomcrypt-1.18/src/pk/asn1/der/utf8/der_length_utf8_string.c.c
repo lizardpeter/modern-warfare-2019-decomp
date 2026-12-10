@@ -2,19 +2,19 @@
 
 // 1437B3F40  der_utf8_charsize  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/utf8/der_length_utf8_string.c:23)
 
-ulong __cdecl der_utf8_charsize(wchar_t param_1)
+ulong __cdecl der_utf8_charsize(wchar_t c)
 
 {
-  if ((ushort)param_1 < 0x80) {
+  if ((ushort)c < 0x80) {
     return 1;
   }
-  return (0x7ff < (ushort)param_1) + 2;
+  return (0x7ff < (ushort)c) + 2;
 }
 
 
 // 1437B3F70  der_utf8_valid_char  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/utf8/der_length_utf8_string.c:47)
 
-int __cdecl der_utf8_valid_char(wchar_t param_1)
+int __cdecl der_utf8_valid_char(wchar_t c)
 
 {
   return 1;
@@ -23,7 +23,7 @@ int __cdecl der_utf8_valid_char(wchar_t param_1)
 
 // 1437B3E70  der_length_utf8_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/utf8/der_length_utf8_string.c:66)
 
-int __cdecl der_length_utf8_string(wchar_t *param_1,ulong param_2,ulong *param_3)
+int __cdecl der_length_utf8_string(wchar_t *in,ulong noctets,ulong *outlen)
 
 {
   int iVar1;
@@ -31,36 +31,36 @@ int __cdecl der_length_utf8_string(wchar_t *param_1,ulong param_2,ulong *param_3
   ulonglong uVar3;
   
   uVar2 = 0;
-  if (param_2 != 0) {
-    uVar3 = (ulonglong)param_2;
+  if (noctets != 0) {
+    uVar3 = (ulonglong)noctets;
     do {
-      if ((ushort)*param_1 < 0x80) {
+      if ((ushort)*in < 0x80) {
         iVar1 = 1;
       }
       else {
-        iVar1 = (0x7ff < (ushort)*param_1) + 2;
+        iVar1 = (0x7ff < (ushort)*in) + 2;
       }
       uVar2 = uVar2 + iVar1;
-      param_1 = param_1 + 1;
+      in = in + 1;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
     if (0x7f < uVar2) {
       if (uVar2 < 0x100) {
-        *param_3 = uVar2 + 3;
+        *outlen = uVar2 + 3;
         return 0;
       }
       if (uVar2 < 0x10000) {
-        *param_3 = uVar2 + 4;
+        *outlen = uVar2 + 4;
         return 0;
       }
       if (uVar2 < 0x1000000) {
-        *param_3 = uVar2 + 5;
+        *outlen = uVar2 + 5;
         return 0;
       }
       return 0x10;
     }
   }
-  *param_3 = uVar2 + 2;
+  *outlen = uVar2 + 2;
   return 0;
 }
 

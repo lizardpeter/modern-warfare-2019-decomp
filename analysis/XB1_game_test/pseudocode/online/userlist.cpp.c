@@ -37,11 +37,11 @@ IWStaticCircularQueue<UserList::User,200,unsigned_short>::Space
 User * __thiscall UserList::User::User(User *this)
 
 {
-  XUID XVar1;
+  XUID xuid;
   
   XUID::XUID(&this->xuid);
-  XVar1 = XUID::NullXUID();
-  XUID::operator=(&this->xuid,(XUID *)XVar1.m_id);
+  xuid = XUID::NullXUID();
+  XUID::operator=(&this->xuid,(XUID *)xuid.m_id);
   this->timeAdded = 0;
   this->name[0] = '\0';
   this->nameWithHash[0] = '\0';
@@ -56,25 +56,25 @@ User * __thiscall UserList::User::User(User *this)
 // global DVARINT_dw_userlist_blocked_throttle 150a51a48 HighGlobal dvar_t * (8)
 // global DVARINT_dw_userlist_muted_throttle 150a51a40 HighGlobal dvar_t * (8)
 
-int __cdecl GetThrottleRateForType(UserListType param_1)
+int __cdecl GetThrottleRateForType(UserListType listType)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
   
-  if (param_1 == COUNT) {
+  if (listType == COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\userlist.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"(listType != UserListType::COUNT)","%s");
   }
-  pdVar1 = DVARINT_dw_userlist_recent_throttle;
-  if (((param_1 != RECENT_PLAYERS) &&
-      (pdVar1 = DVARINT_dw_userlist_blocked_throttle, param_1 != BLOCKED_PLAYERS)) &&
-     (pdVar1 = DVARINT_dw_userlist_muted_throttle, param_1 != MUTED_PLAYERS)) {
+  dvar = DVARINT_dw_userlist_recent_throttle;
+  if (((listType != RECENT_PLAYERS) &&
+      (dvar = DVARINT_dw_userlist_blocked_throttle, listType != BLOCKED_PLAYERS)) &&
+     (dvar = DVARINT_dw_userlist_muted_throttle, listType != MUTED_PLAYERS)) {
     return 0;
   }
-  if (pdVar1 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar1);
-    return (pdVar1->current).integer;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    return (dvar->current).integer;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -86,7 +86,7 @@ int __cdecl GetThrottleRateForType(UserListType param_1)
 
 User * __thiscall
 IWStaticCircularQueue<UserList::User,200,unsigned_short>::operator[]
-          (IWStaticCircularQueue<UserList::User,200,unsigned_short> *this,uint param_1)
+          (IWStaticCircularQueue<UserList::User,200,unsigned_short> *this,uint index)
 
 {
   if (this->cleared == false) {
@@ -94,12 +94,12 @@ IWStaticCircularQueue<UserList::User,200,unsigned_short>::operator[]
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\circular_queue.h",0x2e,
                        ASSERT_TYPE_ASSERT,"(this->cleared)","%s");
   }
-  if (this->size <= param_1) {
+  if (this->size <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\circular_queue.h",0x2f,
                        ASSERT_TYPE_ASSERT,"(index < this->size)","%s");
   }
-  return this->entries + (this->start + param_1) % 200;
+  return this->entries + (this->start + index) % 200;
 }
 
 
@@ -145,7 +145,7 @@ UserList * __thiscall UserList::UserList(UserList *this)
 
 // 140E773C0  GetUserByXUID  (online/userlist.cpp:84)
 
-bool __thiscall UserList::GetUserByXUID(UserList *this,XUID param_1,User **param_2)
+bool __thiscall UserList::GetUserByXUID(UserList *this,XUID xuid,User **userOut)
 
 {
   bool bVar1;
@@ -154,12 +154,12 @@ bool __thiscall UserList::GetUserByXUID(UserList *this,XUID param_1,User **param
   XUID local_res10;
   
   uVar3 = 0;
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   if (this->m_numUsers != 0) {
     do {
       bVar1 = XUID::operator==(&this->m_users[uVar3].xuid,&local_res10);
       if (bVar1) {
-        *param_2 = this->m_users + uVar3;
+        *userOut = this->m_users + uVar3;
         return true;
       }
       uVar2 = (int)uVar3 + 1;
@@ -172,17 +172,17 @@ bool __thiscall UserList::GetUserByXUID(UserList *this,XUID param_1,User **param
 
 // 140E77300  GetUserByIndex  (online/userlist.cpp:99)
 
-bool __thiscall UserList::GetUserByIndex(UserList *this,uint param_1,User **param_2)
+bool __thiscall UserList::GetUserByIndex(UserList *this,uint index,User **userOut)
 
 {
-  if (this->m_numUsers <= param_1) {
+  if (this->m_numUsers <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\userlist.cpp",100,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_numUsers )",
                        "index doesn\'t index m_numUsers\n\t%i not in [0, %i)");
   }
-  if (param_1 < this->m_numUsers) {
-    *param_2 = this->m_users + param_1;
+  if (index < this->m_numUsers) {
+    *userOut = this->m_users + index;
     return true;
   }
   return false;
@@ -193,7 +193,7 @@ bool __thiscall UserList::GetUserByIndex(UserList *this,uint param_1,User **para
 // global DVARBOOL_online_userlist_dont_check_space_availability_for_removal 150a51f90 HighGlobal dvar_t * (8)
 
 bool __thiscall
-UserList::AddUsersToQueueType(UserList *this,UserListQueueType param_1,User *param_2,uint param_3)
+UserList::AddUsersToQueueType(UserList *this,UserListQueueType queueType,User *users,uint numUsers)
 
 {
   dvar_t *pdVar1;
@@ -205,8 +205,8 @@ UserList::AddUsersToQueueType(UserList *this,UserListQueueType param_1,User *par
   ulonglong uVar6;
   
   pdVar1 = DVARBOOL_online_userlist_dont_check_space_availability_for_removal;
-  uVar5 = (ulonglong)param_3;
-  if (USERLIST_ADD_QUEUE < param_1) {
+  uVar5 = (ulonglong)numUsers;
+  if (USERLIST_ADD_QUEUE < queueType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\userlist.cpp",0x71,
                        ASSERT_TYPE_ASSERT,
@@ -215,8 +215,8 @@ UserList::AddUsersToQueueType(UserList *this,UserListQueueType param_1,User *par
                        "static_cast< int >( queueType ) doesn\'t index static_cast< int >( UserListQueueType::USERLIST_QUEUE_COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  this_00 = this->m_pendingUserQueue + (int)param_1;
-  if (200 < param_3) {
+  this_00 = this->m_pendingUserQueue + (int)queueType;
+  if (200 < numUsers) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\userlist.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"(numUsers <= pendingQueue->Capacity())","%s");
@@ -228,7 +228,7 @@ UserList::AddUsersToQueueType(UserList *this,UserListQueueType param_1,User *par
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_userlist_dont_check_space_availability_for_removal)
   ;
-  if (((pdVar1->current).enabled == false) || (param_1 != USERLIST_REMOVE_QUEUE)) {
+  if (((pdVar1->current).enabled == false) || (queueType != USERLIST_REMOVE_QUEUE)) {
     if (200 < this->m_numUsers) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\userlist.cpp",0x88,
@@ -240,16 +240,16 @@ UserList::AddUsersToQueueType(UserList *this,UserListQueueType param_1,User *par
     if (0 < (int)uVar4) {
       uVar3 = uVar4;
     }
-    if ((uVar3 < param_3) &&
+    if ((uVar3 < numUsers) &&
        (s_userListTypeMapping[(int)this->m_listType].m_shouldRemoveOldest == false)) {
       return false;
     }
   }
   uVar3 = IWStaticCircularQueue<UserList::User,200,unsigned_short>::Space(this_00);
-  if (uVar3 < param_3) {
+  if (uVar3 < numUsers) {
     uVar3 = IWStaticCircularQueue<UserList::User,200,unsigned_short>::Space(this_00);
-    if (param_3 - uVar3 != 0) {
-      uVar6 = (ulonglong)(param_3 - uVar3);
+    if (numUsers - uVar3 != 0) {
+      uVar6 = (ulonglong)(numUsers - uVar3);
       do {
         if (this_00->cleared == false) {
                     /* WARNING: Subroutine does not return */
@@ -268,9 +268,9 @@ UserList::AddUsersToQueueType(UserList *this,UserListQueueType param_1,User *par
       } while (uVar6 != 0);
     }
   }
-  if (param_3 != 0) {
+  if (numUsers != 0) {
     do {
-      bVar2 = XUID::IsValid(&param_2->xuid);
+      bVar2 = XUID::IsValid(&users->xuid);
       if (bVar2) {
         uVar3 = 0;
         while( true ) {
@@ -291,7 +291,7 @@ UserList::AddUsersToQueueType(UserList *this,UserListQueueType param_1,User *par
                                0x2f,ASSERT_TYPE_ASSERT,"(index < this->size)","%s");
           }
           bVar2 = XUID::operator==(&this_00->entries[(this_00->start + uVar3) % 200].xuid,
-                                   &param_2->xuid);
+                                   &users->xuid);
           if (bVar2) goto LAB_140e76476;
           uVar3 = uVar3 + 1;
         }
@@ -330,7 +330,7 @@ UserList::AddUsersToQueueType(UserList *this,UserListQueueType param_1,User *par
                              0x5c,ASSERT_TYPE_ASSERT,"(this->size > 0)","%s");
         }
         XUID::operator=(&this_00->entries[((this_00->size - 1) + (uint)this_00->start) % 200].xuid,
-                        &param_2->xuid);
+                        &users->xuid);
         if (this_00->cleared == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\circular_queue.h",
@@ -342,10 +342,10 @@ UserList::AddUsersToQueueType(UserList *this,UserListQueueType param_1,User *par
                              0x5c,ASSERT_TYPE_ASSERT,"(this->size > 0)","%s");
         }
         Core_strcpy(this_00->entries[((this_00->size - 1) + (uint)this_00->start) % 200].name,0x40,
-                    param_2->name);
+                    users->name);
       }
 LAB_140e76476:
-      param_2 = param_2 + 1;
+      users = users + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
@@ -364,13 +364,13 @@ bool __thiscall UserList::IsDWTaskActive(UserList *this)
 
 // 140E78380  SortUserlistTime  (online/userlist.cpp:196)
 
-int __cdecl SortUserlistTime(void *param_1,void *param_2)
+int __cdecl SortUserlistTime(void *a,void *b)
 
 {
   int iVar1;
   
   iVar1 = 1;
-  if (*(ulonglong *)((longlong)param_2 + 8) <= *(ulonglong *)((longlong)param_1 + 8)) {
+  if (*(ulonglong *)((longlong)b + 8) <= *(ulonglong *)((longlong)a + 8)) {
     iVar1 = -1;
   }
   return iVar1;
@@ -383,7 +383,7 @@ int __cdecl SortUserlistTime(void *param_1,void *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl UserList::FetchMemberListComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl UserList::FetchMemberListComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   char *pcVar1;
@@ -398,8 +398,8 @@ void __cdecl UserList::FetchMemberListComplete(GenericTask *param_1,eTaskManager
   bdUserDetails *pbVar7;
   char *pcVar8;
   char *pcVar9;
-  uint uVar10;
-  longlong lVar11;
+  uint index;
+  longlong lVar10;
   undefined1 auStackY_178 [32];
   XUID local_148;
   undefined8 local_140;
@@ -409,15 +409,15 @@ void __cdecl UserList::FetchMemberListComplete(GenericTask *param_1,eTaskManager
   
   local_140 = 0xfffffffffffffffe;
   local_b8._128_8_ = __security_cookie ^ (ulonglong)auStackY_178;
-  this_00 = param_1->m_appData;
+  this_00 = task->m_appData;
   this_00->m_dwTaskActive = false;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (state == TASKSTATE_SUCCESS) {
     uVar4 = bdGetUserListResponse::getNumUsers(&this_00->m_response);
-    uVar10 = 0;
+    index = 0;
     if (0 < (int)uVar4) {
       do {
         if (199 < this_00->m_numUsers) goto LAB_140e76c0a;
-        this_01 = bdGetUserListResponse::getUser(&this_00->m_response,uVar10);
+        this_01 = bdGetUserListResponse::getUser(&this_00->m_response,index);
         bdUserListEntity::getUser(this_01,(bdUserAccountID *)local_138);
         bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_138 + 0x38));
         bdReferencable::~bdReferencable((bdReferencable *)(local_138 + 0x38));
@@ -442,8 +442,8 @@ void __cdecl UserList::FetchMemberListComplete(GenericTask *param_1,eTaskManager
           }
           this_00->m_numUsers = this_00->m_numUsers + 1;
         }
-        uVar10 = uVar10 + 1;
-      } while ((int)uVar10 < (int)uVar4);
+        index = index + 1;
+      } while ((int)index < (int)uVar4);
     }
     pcVar8 = "";
     pcVar9 = bdGetUserListResponse::getPageToken(&this_00->m_response);
@@ -452,21 +452,21 @@ void __cdecl UserList::FetchMemberListComplete(GenericTask *param_1,eTaskManager
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    lVar11 = 0x7fffffff;
+    lVar10 = 0x7fffffff;
     do {
       pcVar1 = pcVar9 + -0x143c190d7 + (longlong)pcVar8;
       cVar2 = *pcVar8;
       pcVar8 = pcVar8 + 1;
-      if (lVar11 == 0) break;
+      if (lVar10 == 0) break;
       if (*pcVar1 != cVar2) {
         Com_Printf(0x19,
                    "[Userlist][%s] %s: has %i remaining slots and there are more to be fetched, will fetch with next page token\n"
                   );
         pcVar8 = bdGetUserListResponse::getPageToken(&this_00->m_response);
-        FetchUserList_Internal(this_00,param_1->m_controllerIndex,pcVar8);
+        FetchUserList_Internal(this_00,task->m_controllerIndex,pcVar8);
         return;
       }
-      lVar11 = lVar11 + -1;
+      lVar10 = lVar10 + -1;
     } while (*pcVar1 != '\0');
 LAB_140e76c0a:
     Com_Printf(0x19,"[Userlist][%s] %s: all fetches complete totaling %i users,\n");
@@ -475,20 +475,20 @@ LAB_140e76c0a:
     }
     this_00->m_fetched = true;
     if (this_00->m_userListUpdatedCallback != (_func___cdecl_void_int *)0x0) {
-      (*this_00->m_userListUpdatedCallback)(param_1->m_controllerIndex);
+      (*this_00->m_userListUpdatedCallback)(task->m_controllerIndex);
     }
   }
   else {
-    if ((param_2 == TASKSTATE_ERROR) &&
-       (bVar5 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr),
+    if ((state == TASKSTATE_ERROR) &&
+       (bVar5 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr),
        bVar5 == BD_CROSS_PLATFORM_USERLISTS_LIST_DOES_NOT_EXIST)) {
       Com_Printf(0x19,
                  "[Userlist][%s] %s: BD_CROSS_PLATFORM_USERLISTS_LIST_DOES_NOT_EXIST received, need to create this list."
                 );
-      CreateList(this_00,param_1->m_controllerIndex);
+      CreateList(this_00,task->m_controllerIndex);
       return;
     }
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"[Userlist][%s] %s: Unable to fetch the userlist %s (error code: %i)\n");
     this_00->m_fetched = false;
     this_00->m_numUsers = 0;
@@ -504,7 +504,7 @@ LAB_140e76c0a:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall UserList::FetchUserList_Internal(UserList *this,int param_1,char *param_2)
+bool __thiscall UserList::FetchUserList_Internal(UserList *this,int controllerIndex,char *pageToken)
 
 {
   longlong *plVar1;
@@ -542,11 +542,11 @@ bool __thiscall UserList::FetchUserList_Internal(UserList *this,int param_1,char
   local_80.m_localTaskId = 0;
   local_80.m_task = (GenericTask *)0x0;
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetUserLists(this_00,param_1);
+  this_01 = DWServicesAccess::GetUserLists(this_00,controllerIndex);
   bVar6 = DWUserLists::GetUserList
                     (this_01,(char *)&local_res20,
                      s_userListTypeMapping[(int)this->m_listType].m_listName,
-                     (bdGetUserListResponse *)param_2);
+                     (bdGetUserListResponse *)pageToken);
   if (bVar6.m_ptr != (bdRemoteTask *)(local_68 + 0x20)) {
     if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
@@ -577,7 +577,7 @@ bool __thiscall UserList::FetchUserList_Internal(UserList *this,int param_1,char
     }
   }
   local_40 = FetchMemberListComplete;
-  local_68._0_4_ = param_1;
+  local_68._0_4_ = controllerIndex;
   local_68._8_8_ = this;
   if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
     this_02 = TaskManager::GetInstance();
@@ -622,7 +622,7 @@ LAB_140e770bc:
 
 // 140E76EC0  FetchUserList  (online/userlist.cpp:320)
 
-bool __thiscall UserList::FetchUserList(UserList *this,int param_1)
+bool __thiscall UserList::FetchUserList(UserList *this,int controllerIndex)
 
 {
   bool bVar1;
@@ -630,7 +630,7 @@ bool __thiscall UserList::FetchUserList(UserList *this,int param_1)
   if (this->m_fetched != false) {
     return false;
   }
-  bVar1 = FetchUserList_Internal(this,param_1,"");
+  bVar1 = FetchUserList_Internal(this,controllerIndex,"");
   return bVar1;
 }
 
@@ -639,17 +639,17 @@ bool __thiscall UserList::FetchUserList(UserList *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl UserList::CreateListComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl UserList::CreateListComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   UserList *this;
   uint uVar1;
   
-  this = param_1->m_appData;
+  this = task->m_appData;
   this->m_dwTaskActive = false;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (state == TASKSTATE_SUCCESS) {
     if (this->m_fetched == false) {
-      FetchUserList_Internal(this,param_1->m_controllerIndex,"");
+      FetchUserList_Internal(this,task->m_controllerIndex,"");
       return;
     }
   }
@@ -666,7 +666,7 @@ void __cdecl UserList::CreateListComplete(GenericTask *param_1,eTaskManagerTaskS
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall UserList::CreateList(UserList *this,int param_1)
+void __thiscall UserList::CreateList(UserList *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -700,7 +700,7 @@ void __thiscall UserList::CreateList(UserList *this,int param_1)
   local_80.m_localTaskId = 0;
   local_80.m_task = (GenericTask *)0x0;
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetUserLists(this_00,param_1);
+  this_01 = DWServicesAccess::GetUserLists(this_00,controllerIndex);
   bVar7 = DWUserLists::CreateUserList
                     (this_01,(char *)&local_res8,
                      (bdCreateUserListResponse *)
@@ -735,7 +735,7 @@ void __thiscall UserList::CreateList(UserList *this,int param_1)
     }
   }
   local_40 = CreateListComplete;
-  local_68._0_4_ = param_1;
+  local_68._0_4_ = controllerIndex;
   local_68._8_8_ = this;
   if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
     this_02 = TaskManager::GetInstance();
@@ -782,10 +782,10 @@ LAB_140e76871:
 
 // 140E74A70  Core_strncpy<10>  (<external>/workspace/iw8/shared/codware/core/core_string.h:357)
 
-void __cdecl Core_strncpy<10>(char (*param_1) [10],char *param_2,ulong64 param_3)
+void __cdecl Core_strncpy<10>(char (*dest) [10],char *src,ulong64 count)
 
 {
-  Core_strncpy(*param_1,10,param_2,param_3);
+  Core_strncpy(*dest,10,src,count);
   return;
 }
 
@@ -807,7 +807,7 @@ void __thiscall UserList::ClearUsers(UserList *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl UserList::AddUsersToListComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl UserList::AddUsersToListComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   ushort *puVar1;
@@ -817,14 +817,14 @@ void __cdecl UserList::AddUsersToListComplete(GenericTask *param_1,eTaskManagerT
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  XUID XVar6;
-  ulonglong uVar7;
-  int iVar8;
-  uint uVar9;
+  XUID xuid;
+  ulonglong uVar6;
+  int iVar7;
+  uint uVar8;
   
-  this_00 = param_1->m_appData;
+  this_00 = task->m_appData;
   this_00->m_dwTaskActive = false;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (state == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"[Userlist][%s] %s: Successfully added users\n");
     uVar3 = IWStaticCircularQueue<UserList::User,200,unsigned_short>::Size
                       (this_00->m_pendingUserQueue + 1);
@@ -839,19 +839,19 @@ void __cdecl UserList::AddUsersToListComplete(GenericTask *param_1,eTaskManagerT
                          "(numXuids <= ( sizeof( *array_counter( userList->m_users ) ) + 0 ))","%s")
       ;
     }
-    iVar8 = 0;
+    iVar7 = 0;
     if (0 < (int)uVar5) {
       uVar3 = this_00->m_numUsers;
       do {
         uVar4 = uVar3;
         if (199 < uVar3) {
-          uVar4 = (uVar3 - iVar8) - 1;
+          uVar4 = (uVar3 - iVar7) - 1;
         }
-        uVar9 = 0;
+        uVar8 = 0;
         if (0 < (int)uVar4) {
-          uVar9 = uVar4;
+          uVar8 = uVar4;
         }
-        uVar7 = 0;
+        uVar6 = 0;
         uVar4 = 0;
         if (uVar3 != 0) {
           do {
@@ -865,7 +865,7 @@ void __cdecl UserList::AddUsersToListComplete(GenericTask *param_1,eTaskManagerT
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\circular_queue.h"
                                  ,0x52,ASSERT_TYPE_ASSERT,"(this->size > 0)","%s");
             }
-            bVar2 = XUID::operator==(&this_00->m_users[uVar7].xuid,
+            bVar2 = XUID::operator==(&this_00->m_users[uVar6].xuid,
                                      &this_00->m_pendingUserQueue[1].entries
                                       [this_00->m_pendingUserQueue[1].start].xuid);
             if (bVar2) {
@@ -882,16 +882,16 @@ void __cdecl UserList::AddUsersToListComplete(GenericTask *param_1,eTaskManagerT
               XUID::ToString(&this_00->m_pendingUserQueue[1].entries
                               [this_00->m_pendingUserQueue[1].start].xuid);
               Com_Printf(0x19,"[Userlist][%s] %s: Updating existing player %s in our list\n");
-              XUID::operator=(&this_00->m_users[uVar7].xuid,&this_00->m_users[(int)uVar9].xuid);
-              this_00->m_users[uVar7].timeAdded = this_00->m_users[(int)uVar9].timeAdded;
-              Core_strcpy(this_00->m_users[uVar7].name,0x40,this_00->m_users[(int)uVar9].name);
-              Core_strcpy(this_00->m_users[uVar7].nameWithHash,0x40,
-                          this_00->m_users[(int)uVar9].nameWithHash);
+              XUID::operator=(&this_00->m_users[uVar6].xuid,&this_00->m_users[(int)uVar8].xuid);
+              this_00->m_users[uVar6].timeAdded = this_00->m_users[(int)uVar8].timeAdded;
+              Core_strcpy(this_00->m_users[uVar6].name,0x40,this_00->m_users[(int)uVar8].name);
+              Core_strcpy(this_00->m_users[uVar6].nameWithHash,0x40,
+                          this_00->m_users[(int)uVar8].nameWithHash);
               goto LAB_140e7582a;
             }
             uVar4 = this_00->m_numUsers;
-            uVar3 = (int)uVar7 + 1;
-            uVar7 = (ulonglong)uVar3;
+            uVar3 = (int)uVar6 + 1;
+            uVar6 = (ulonglong)uVar3;
           } while (uVar3 < uVar4);
         }
         if ((s_userListTypeMapping[(int)this_00->m_listType].m_shouldRemoveOldest == false) &&
@@ -922,9 +922,9 @@ void __cdecl UserList::AddUsersToListComplete(GenericTask *param_1,eTaskManagerT
                         .xuid);
         Com_Printf(0x19,"[Userlist][%s] %s: Adding new player %s in our list\n");
 LAB_140e7582a:
-        this = this_00->m_users + (int)uVar9;
-        XVar6 = XUID::NullXUID();
-        XUID::operator=(&this->xuid,(XUID *)XVar6.m_id);
+        this = this_00->m_users + (int)uVar8;
+        xuid = XUID::NullXUID();
+        XUID::operator=(&this->xuid,(XUID *)xuid.m_id);
         this->timeAdded = 0;
         this->name[0] = '\0';
         this->nameWithHash[0] = '\0';
@@ -987,8 +987,8 @@ LAB_140e7582a:
           uVar3 = uVar3 + 1;
           this_00->m_numUsers = uVar3;
         }
-        iVar8 = iVar8 + 1;
-      } while (iVar8 < (int)uVar5);
+        iVar7 = iVar7 + 1;
+      } while (iVar7 < (int)uVar5);
     }
     if (this_00->m_numUsers != 0) {
       qsort(this_00->m_users,(ulonglong)this_00->m_numUsers,0xa0,SortUserlistTime);
@@ -999,13 +999,13 @@ LAB_140e7582a:
                          ASSERT_TYPE_ASSERT,"(this->cleared)","%s");
     }
     if (this_00->m_pendingUserQueue[1].size != 0) {
-      AddUsersToList(this_00,param_1->m_controllerIndex);
+      AddUsersToList(this_00,task->m_controllerIndex);
       return;
     }
     if (this_00->m_userListUpdatedCallback != (_func___cdecl_void_int *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000140e75cc5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (*this_00->m_userListUpdatedCallback)(param_1->m_controllerIndex);
+      (*this_00->m_userListUpdatedCallback)(task->m_controllerIndex);
       return;
     }
   }
@@ -1026,7 +1026,7 @@ LAB_140e7582a:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall UserList::AddUsersToList(UserList *this,int param_1)
+void __thiscall UserList::AddUsersToList(UserList *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -1067,9 +1067,9 @@ void __thiscall UserList::AddUsersToList(UserList *this,int param_1)
   uStack_40 = 0x140e74e6e;
   local_c280 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_c318;
-  local_c2d8 = param_1;
+  local_c2d8 = controllerIndex;
   local_c288 = this;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\userlist.cpp",0x1da,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1141,7 +1141,7 @@ void __thiscall UserList::AddUsersToList(UserList *this,int param_1)
       uVar9 = uVar9 + 1;
       this_04 = this_04 + 1;
       this = local_c288;
-      param_1 = local_c2d8;
+      controllerIndex = local_c2d8;
     } while (uVar9 < uVar8);
   }
   local_c2c8._24_8_ = (IAsyncInfo *)0x0;
@@ -1157,7 +1157,7 @@ void __thiscall UserList::AddUsersToList(UserList *this,int param_1)
   local_c278.m_localTaskId = 0;
   local_c278.m_task = (GenericTask *)0x0;
   this_01 = DWServicesAccess::GetInstance();
-  this_02 = DWServicesAccess::GetUserLists(this_01,param_1);
+  this_02 = DWServicesAccess::GetUserLists(this_01,controllerIndex);
   bVar11 = DWUserLists::AddUsersToList
                      (this_02,(char *)&local_c2d8,
                       (bdUserListEntity *)s_userListTypeMapping[(int)this->m_listType].m_listName,
@@ -1197,7 +1197,7 @@ void __thiscall UserList::AddUsersToList(UserList *this,int param_1)
     }
   }
   local_c2a0 = AddUsersToListComplete;
-  local_c2c8._0_4_ = param_1;
+  local_c2c8._0_4_ = controllerIndex;
   local_c2c8._8_8_ = this;
   if ((bdRemoteTask *)local_c2c8._32_8_ != (bdRemoteTask *)0x0) {
     this_03 = TaskManager::GetInstance();
@@ -1245,45 +1245,44 @@ LAB_140e75317:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl
-UserList::RemoveUsersFromListComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl UserList::RemoveUsersFromListComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   ushort *puVar1;
-  User *pUVar2;
+  User *xuid;
   User *this;
   UserList *this_00;
-  bool bVar3;
+  bool bVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  int iVar7;
+  ulonglong uVar5;
+  int iVar6;
   
-  this_00 = param_1->m_appData;
+  this_00 = task->m_appData;
   this_00->m_dwTaskActive = false;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (state == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"[Userlist][%s] %s: Successfully removed users\n");
-    uVar4 = IWStaticCircularQueue<UserList::User,200,unsigned_short>::Size
+    uVar3 = IWStaticCircularQueue<UserList::User,200,unsigned_short>::Size
                       (this_00->m_pendingUserQueue);
-    uVar5 = 200;
-    if ((int)uVar4 < 200) {
-      uVar5 = uVar4;
+    uVar4 = 200;
+    if ((int)uVar3 < 200) {
+      uVar4 = uVar3;
     }
-    if (200 < uVar5) {
+    if (200 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\userlist.cpp",0x239,
                          ASSERT_TYPE_ASSERT,
                          "(numXuids <= ( sizeof( *array_counter( userList->m_users ) ) + 0 ))","%s")
       ;
     }
-    iVar7 = 0;
-    if (0 < (int)uVar5) {
+    iVar6 = 0;
+    if (0 < (int)uVar4) {
       do {
         if (this_00->m_numUsers == 0) {
           Com_PrintError(0x19,"[Userlist][%s] %s: there are no players in this list to remove\n");
           break;
         }
-        uVar6 = 0;
+        uVar5 = 0;
         if (this_00->m_numUsers != 0) {
           do {
             if (this_00->m_pendingUserQueue[0].cleared == false) {
@@ -1296,25 +1295,25 @@ UserList::RemoveUsersFromListComplete(GenericTask *param_1,eTaskManagerTaskState
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\circular_queue.h"
                                  ,0x52,ASSERT_TYPE_ASSERT,"(this->size > 0)","%s");
             }
-            bVar3 = XUID::operator==(&this_00->m_users[uVar6].xuid,
+            bVar2 = XUID::operator==(&this_00->m_users[uVar5].xuid,
                                      &this_00->m_pendingUserQueue[0].entries
                                       [this_00->m_pendingUserQueue[0].start].xuid);
-            if (bVar3) {
-              uVar4 = this_00->m_numUsers - 1;
-              this_00->m_numUsers = uVar4;
-              pUVar2 = this_00->m_users + uVar4;
-              this = this_00->m_users + uVar6;
-              XUID::operator=(&this->xuid,&pUVar2->xuid);
-              this->timeAdded = pUVar2->timeAdded;
-              Core_strcpy(this->name,0x40,pUVar2->name);
-              Core_strcpy(this->nameWithHash,0x40,pUVar2->nameWithHash);
-              this->xb3PlatformId = pUVar2->xb3PlatformId;
-              this->xb3DataSet = pUVar2->xb3DataSet;
+            if (bVar2) {
+              uVar3 = this_00->m_numUsers - 1;
+              this_00->m_numUsers = uVar3;
+              xuid = this_00->m_users + uVar3;
+              this = this_00->m_users + uVar5;
+              XUID::operator=(&this->xuid,&xuid->xuid);
+              this->timeAdded = xuid->timeAdded;
+              Core_strcpy(this->name,0x40,xuid->name);
+              Core_strcpy(this->nameWithHash,0x40,xuid->nameWithHash);
+              this->xb3PlatformId = xuid->xb3PlatformId;
+              this->xb3DataSet = xuid->xb3DataSet;
               break;
             }
-            uVar4 = (int)uVar6 + 1;
-            uVar6 = (ulonglong)uVar4;
-          } while (uVar4 < this_00->m_numUsers);
+            uVar3 = (int)uVar5 + 1;
+            uVar5 = (ulonglong)uVar3;
+          } while (uVar3 < this_00->m_numUsers);
         }
         if (this_00->m_pendingUserQueue[0].cleared == false) {
                     /* WARNING: Subroutine does not return */
@@ -1328,10 +1327,10 @@ UserList::RemoveUsersFromListComplete(GenericTask *param_1,eTaskManagerTaskState
         }
         puVar1 = &this_00->m_pendingUserQueue[0].size;
         *puVar1 = *puVar1 - 1;
-        uVar4 = this_00->m_pendingUserQueue[0].start + 1;
-        iVar7 = iVar7 + 1;
-        this_00->m_pendingUserQueue[0].start = (short)uVar4 + (short)(uVar4 / 200) * -200;
-      } while (iVar7 < (int)uVar5);
+        uVar3 = this_00->m_pendingUserQueue[0].start + 1;
+        iVar6 = iVar6 + 1;
+        this_00->m_pendingUserQueue[0].start = (short)uVar3 + (short)(uVar3 / 200) * -200;
+      } while (iVar6 < (int)uVar4);
     }
     if (this_00->m_numUsers != 0) {
       qsort(this_00->m_users,(ulonglong)this_00->m_numUsers,0xa0,SortUserlistTime);
@@ -1342,21 +1341,21 @@ UserList::RemoveUsersFromListComplete(GenericTask *param_1,eTaskManagerTaskState
                          ASSERT_TYPE_ASSERT,"(this->cleared)","%s");
     }
     if (this_00->m_pendingUserQueue[0].size != 0) {
-      RemoveUsersFromList(this_00,param_1->m_controllerIndex);
+      RemoveUsersFromList(this_00,task->m_controllerIndex);
       return;
     }
     if (this_00->m_userListUpdatedCallback != (_func___cdecl_void_int *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000140e77e2e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (*this_00->m_userListUpdatedCallback)(param_1->m_controllerIndex);
+      (*this_00->m_userListUpdatedCallback)(task->m_controllerIndex);
       return;
     }
   }
   else {
     Com_Printf(0x19,"[Userlist][%s] %s: Failed to remove users\n");
     this_00->m_failCount = this_00->m_failCount + 1;
-    uVar5 = Sys_Milliseconds();
-    this_00->m_lastFailTimestamp = uVar5;
+    uVar4 = Sys_Milliseconds();
+    this_00->m_lastFailTimestamp = uVar4;
   }
   return;
 }
@@ -1369,26 +1368,26 @@ UserList::RemoveUsersFromListComplete(GenericTask *param_1,eTaskManagerTaskState
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall UserList::RemoveUsersFromList(UserList *this,int param_1)
+void __thiscall UserList::RemoveUsersFromList(UserList *this,int controllerIndex)
 
 {
   longlong *plVar1;
   undefined1 *puVar2;
-  bdUserListEntity *pbVar3;
-  longlong lVar4;
-  bool bVar5;
-  int iVar6;
+  bdUserListEntity *ptr;
+  longlong lVar3;
+  bool bVar4;
+  int iVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  User *pUVar9;
+  User *pUVar8;
   DWServicesAccess *this_00;
   DWUserLists *this_01;
-  bdReference<bdRemoteTask> bVar10;
+  bdReference<bdRemoteTask> bVar9;
   TaskManager *this_02;
   bdUserListEntity *this_03;
   undefined1 auStackY_c308 [32];
-  code *pcVar11;
-  undefined4 uVar12;
+  code *pcVar10;
+  undefined4 uVar11;
   undefined1 local_c2c8 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_c2a0;
   _func___cdecl_void_GenericTask_ptr *local_c298;
@@ -1403,11 +1402,11 @@ void __thiscall UserList::RemoveUsersFromList(UserList *this,int param_1)
   ulonglong local_48;
   undefined8 uStack_40;
   
-  pbVar3 = (bdUserListEntity *)(local_c220 + 0x18);
+  ptr = (bdUserListEntity *)(local_c220 + 0x18);
   uStack_40 = 0x140e7754e;
   local_c278 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_c308;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\userlist.cpp",0x268,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1419,35 +1418,34 @@ void __thiscall UserList::RemoveUsersFromList(UserList *this,int param_1)
   if (this->m_dwTaskActive != false) {
     return;
   }
-  iVar6 = GetThrottleRateForType(this->m_listType);
-  uVar8 = this->m_lastRemoveUserTaskTimestamp;
-  uVar7 = Sys_Milliseconds();
-  if (uVar7 <= iVar6 + uVar8) {
+  iVar5 = GetThrottleRateForType(this->m_listType);
+  uVar7 = this->m_lastRemoveUserTaskTimestamp;
+  uVar6 = Sys_Milliseconds();
+  if (uVar6 <= iVar5 + uVar7) {
     return;
   }
-  uVar8 = IWStaticCircularQueue<UserList::User,200,unsigned_short>::Size(this->m_pendingUserQueue);
-  if (uVar8 == 0) {
-    return;
-  }
-  pcVar11 = bdUserListEntity::~bdUserListEntity;
-  _eh_vector_constructor_iterator_
-            (pbVar3,0xf8,200,bdUserListEntity::bdUserListEntity,bdUserListEntity::~bdUserListEntity)
-  ;
   uVar7 = IWStaticCircularQueue<UserList::User,200,unsigned_short>::Size(this->m_pendingUserQueue);
-  uVar12 = (undefined4)((ulonglong)pcVar11 >> 0x20);
-  uVar8 = 200;
-  if ((int)uVar7 < 200) {
-    uVar8 = uVar7;
+  if (uVar7 == 0) {
+    return;
   }
-  uVar7 = 0;
-  this_03 = pbVar3;
-  if (uVar8 != 0) {
+  pcVar10 = bdUserListEntity::~bdUserListEntity;
+  _eh_vector_constructor_iterator_
+            (ptr,0xf8,200,bdUserListEntity::bdUserListEntity,bdUserListEntity::~bdUserListEntity);
+  uVar6 = IWStaticCircularQueue<UserList::User,200,unsigned_short>::Size(this->m_pendingUserQueue);
+  uVar11 = (undefined4)((ulonglong)pcVar10 >> 0x20);
+  uVar7 = 200;
+  if ((int)uVar6 < 200) {
+    uVar7 = uVar6;
+  }
+  uVar6 = 0;
+  this_03 = ptr;
+  if (uVar7 != 0) {
     do {
-      pUVar9 = IWStaticCircularQueue<UserList::User,200,unsigned_short>::operator[]
-                         (this->m_pendingUserQueue,uVar7);
-      local_c288.m_id = (pUVar9->xuid).m_id;
-      bVar5 = XUID::IsValid(&local_c288);
-      if (!bVar5) {
+      pUVar8 = IWStaticCircularQueue<UserList::User,200,unsigned_short>::operator[]
+                         (this->m_pendingUserQueue,uVar6);
+      local_c288.m_id = (pUVar8->xuid).m_id;
+      bVar4 = XUID::IsValid(&local_c288);
+      if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\userlist.cpp",0x286,
                            ASSERT_TYPE_ASSERT,"(xuid.IsValid())","%s");
@@ -1458,10 +1456,10 @@ void __thiscall UserList::RemoveUsersFromList(UserList *this,int param_1)
       bdUserListEntity::setUser(this_03,(bdUserAccountID *)local_c258);
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_c220);
       bdReferencable::~bdReferencable((bdReferencable *)local_c220);
-      uVar12 = (undefined4)((ulonglong)pcVar11 >> 0x20);
-      uVar7 = uVar7 + 1;
+      uVar11 = (undefined4)((ulonglong)pcVar10 >> 0x20);
+      uVar6 = uVar6 + 1;
       this_03 = this_03 + 1;
-    } while (uVar7 < uVar8);
+    } while (uVar6 < uVar7);
   }
   local_c2c8._24_8_ = (IAsyncInfo *)0x0;
   local_c2c8._0_4_ = -1;
@@ -1476,23 +1474,23 @@ void __thiscall UserList::RemoveUsersFromList(UserList *this,int param_1)
   local_c270.m_localTaskId = 0;
   local_c270.m_task = (GenericTask *)0x0;
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetUserLists(this_00,param_1);
-  bVar10 = DWUserLists::RemoveUsersFromList
-                     (this_01,(char *)&local_c280,
-                      (bdUserListEntity *)s_userListTypeMapping[(int)this->m_listType].m_listName,
-                      (int)pbVar3,(bdRemoveUsersFromUserListResponse *)CONCAT44(uVar12,uVar8));
-  if (bVar10.m_ptr != (bdRemoteTask *)(local_c2c8 + 0x20)) {
+  this_01 = DWServicesAccess::GetUserLists(this_00,controllerIndex);
+  bVar9 = DWUserLists::RemoveUsersFromList
+                    (this_01,(char *)&local_c280,
+                     (bdUserListEntity *)s_userListTypeMapping[(int)this->m_listType].m_listName,
+                     (int)ptr,(bdRemoveUsersFromUserListResponse *)CONCAT44(uVar11,uVar7));
+  if (bVar9.m_ptr != (bdRemoteTask *)(local_c2c8 + 0x20)) {
     if ((bdRemoteTask *)local_c2c8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_c2c8._32_8_ + 8);
-      lVar4 = *plVar1;
+      lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if (((int)lVar4 == 1) && ((bdRemoteTask *)local_c2c8._32_8_ != (bdRemoteTask *)0x0)) {
+      if (((int)lVar3 == 1) && ((bdRemoteTask *)local_c2c8._32_8_ != (bdRemoteTask *)0x0)) {
         (**(code **)*(longlong *)local_c2c8._32_8_)(local_c2c8._32_8_,1);
       }
     }
-    local_c2c8._32_8_ = (bVar10.m_ptr)->_padding_;
+    local_c2c8._32_8_ = (bVar9.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_c2c8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_c2c8._32_8_)->_padding_ =
@@ -1503,24 +1501,24 @@ void __thiscall UserList::RemoveUsersFromList(UserList *this,int param_1)
   if (local_c280 != (bdTaskResult *)0x0) {
     LOCK();
     puVar2 = &local_c280->field_0x8;
-    iVar6 = *(int *)puVar2;
+    iVar5 = *(int *)puVar2;
     *(int *)puVar2 = *(int *)puVar2 + -1;
     UNLOCK();
-    if ((iVar6 == 1) && (local_c280 != (bdTaskResult *)0x0)) {
+    if ((iVar5 == 1) && (local_c280 != (bdTaskResult *)0x0)) {
       (*(code *)**(undefined8 **)local_c280)(local_c280,1);
     }
   }
   local_c2a0 = RemoveUsersFromListComplete;
-  local_c2c8._0_4_ = param_1;
+  local_c2c8._0_4_ = controllerIndex;
   local_c2c8._8_8_ = this;
   if ((bdRemoteTask *)local_c2c8._32_8_ != (bdRemoteTask *)0x0) {
     this_02 = TaskManager::GetInstance();
-    bVar5 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_c2c8,&local_c270);
-    if (bVar5) {
+    bVar4 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_c2c8,&local_c270);
+    if (bVar4) {
       Com_Printf(0x19,"[Userlist][%s] %s: Successfully started to remove users (controller %i)\n");
       this->m_dwTaskActive = true;
-      uVar8 = Sys_Milliseconds();
-      this->m_lastRemoveUserTaskTimestamp = uVar8;
+      uVar7 = Sys_Milliseconds();
+      this->m_lastRemoveUserTaskTimestamp = uVar7;
       goto LAB_140e778b2;
     }
   }
@@ -1537,10 +1535,10 @@ LAB_140e778b2:
   if ((bdRemoteTask *)local_c2c8._32_8_ != (bdRemoteTask *)0x0) {
     LOCK();
     plVar1 = (longlong *)(local_c2c8._32_8_ + 8);
-    lVar4 = *plVar1;
+    lVar3 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if ((int)lVar4 == 1) {
+    if ((int)lVar3 == 1) {
       if ((bdRemoteTask *)local_c2c8._32_8_ != (bdRemoteTask *)0x0) {
         (**(code **)*(longlong *)local_c2c8._32_8_)(local_c2c8._32_8_,1);
       }
@@ -1550,7 +1548,7 @@ LAB_140e778b2:
   if ((IAsyncInfo *)local_c2c8._24_8_ != (IAsyncInfo *)0x0) {
     (**(code **)((longlong)*(IAsyncInfo *)local_c2c8._24_8_ + 0x10))();
   }
-  _eh_vector_destructor_iterator_(pbVar3,0xf8,200,bdUserListEntity::~bdUserListEntity);
+  _eh_vector_destructor_iterator_(ptr,0xf8,200,bdUserListEntity::~bdUserListEntity);
   return;
 }
 
@@ -1642,15 +1640,15 @@ void __thiscall UserList::Reset(UserList *this)
 
 // 140E76670  ControllerFrame  (online/userlist.cpp:719)
 
-void __thiscall UserList::ControllerFrame(UserList *this,int param_1)
+void __thiscall UserList::ControllerFrame(UserList *this,int controllerIndex)
 
 {
   bool bVar1;
   
   bVar1 = ShouldCreateDWTask(this);
   if (bVar1) {
-    AddUsersToList(this,param_1);
-    RemoveUsersFromList(this,param_1);
+    AddUsersToList(this,controllerIndex);
+    RemoveUsersFromList(this,controllerIndex);
   }
   return;
 }
@@ -1659,10 +1657,10 @@ void __thiscall UserList::ControllerFrame(UserList *this,int param_1)
 // 140E77520  RegisterUserListUpdatedCallback  (online/userlist.cpp:731)
 
 void __thiscall
-UserList::RegisterUserListUpdatedCallback(UserList *this,_func___cdecl_void_int *param_1)
+UserList::RegisterUserListUpdatedCallback(UserList *this,_func___cdecl_void_int *callback)
 
 {
-  this->m_userListUpdatedCallback = param_1;
+  this->m_userListUpdatedCallback = callback;
   return;
 }
 
@@ -1670,7 +1668,7 @@ UserList::RegisterUserListUpdatedCallback(UserList *this,_func___cdecl_void_int 
 // 140E78020  SetUserXB3Data  (online/userlist.cpp:738)
 
 bool __thiscall
-UserList::SetUserXB3Data(UserList *this,XUID param_1,String *param_2,ulong64 param_3)
+UserList::SetUserXB3Data(UserList *this,XUID xuid,String *xb3GamerTag,ulong64 platformId)
 
 {
   bool bVar1;
@@ -1679,7 +1677,7 @@ UserList::SetUserXB3Data(UserList *this,XUID param_1,String *param_2,ulong64 par
   XUID local_res10;
   User *pUVar3;
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   bVar1 = XUID::IsValid(&local_res10);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1697,8 +1695,8 @@ UserList::SetUserXB3Data(UserList *this,XUID param_1,String *param_2,ulong64 par
       pUVar3 = (User *)(ulonglong)uVar2;
     } while (uVar2 < this->m_numUsers);
     if (pUVar4 != (User *)0x0) {
-      ConvertStringGamertagToDisplayableBuffer(param_2,pUVar4->name,0x40);
-      pUVar4->xb3PlatformId = param_3;
+      ConvertStringGamertagToDisplayableBuffer(xb3GamerTag,pUVar4->name,0x40);
+      pUVar4->xb3PlatformId = platformId;
       pUVar4->xb3DataSet = true;
       return true;
     }
@@ -1709,7 +1707,7 @@ UserList::SetUserXB3Data(UserList *this,XUID param_1,String *param_2,ulong64 par
 
 // 140E77460  GetUserXB3PlatformId  (online/userlist.cpp:767)
 
-ulong64 __thiscall UserList::GetUserXB3PlatformId(UserList *this,XUID param_1)
+ulong64 __thiscall UserList::GetUserXB3PlatformId(UserList *this,XUID xuid)
 
 {
   bool bVar1;
@@ -1718,7 +1716,7 @@ ulong64 __thiscall UserList::GetUserXB3PlatformId(UserList *this,XUID param_1)
   XUID local_res8;
   
   uVar3 = 0;
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = xuid.m_id;
   if (this->m_numUsers == 0) {
     return 0;
   }

@@ -53,13 +53,13 @@ void __thiscall Online_AAR::OnRegistered(Online_AAR *this)
 
 // 140B997C0  Com_sprintf<16>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<16>(char (*param_1) [16],char *param_2)
+int __cdecl Com_sprintf<16>(char (*dest) [16],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,0x10,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,0x10,fmt,local_res18);
   return iVar1;
 }
 
@@ -75,7 +75,7 @@ void __thiscall Online_AAR::OnUnregistered(Online_AAR *this)
 
 // 140B99260  OutputCurrentState  (online/online_aar.cpp:52)
 
-void __thiscall Online_AAR::OutputCurrentState(Online_AAR *this,int param_1)
+void __thiscall Online_AAR::OutputCurrentState(Online_AAR *this,int controllerIndex)
 
 {
   uint uVar1;
@@ -95,24 +95,24 @@ void __thiscall Online_AAR::OutputCurrentState(Online_AAR *this,int param_1)
   Com_Printf(0x19,"Challenge XP %d\n");
   uVar1 = 0;
   uVar2 = 0;
-  if (this->m_onlineAARData[param_1].challenges_complete_amount != 0) {
+  if (this->m_onlineAARData[controllerIndex].challenges_complete_amount != 0) {
     do {
       Com_Printf(0x19,"Challenge Kind %d ID %d completed\n");
       uVar2 = uVar2 + 1;
-    } while (uVar2 < this->m_onlineAARData[param_1].challenges_complete_amount);
+    } while (uVar2 < this->m_onlineAARData[controllerIndex].challenges_complete_amount);
   }
   uVar2 = 0;
-  if (this->m_onlineAARData[param_1].unlocks_amount != 0) {
+  if (this->m_onlineAARData[controllerIndex].unlocks_amount != 0) {
     do {
       Com_Printf(0x19,"Loot ID %d unlocked\n");
       uVar2 = uVar2 + 1;
-    } while (uVar2 < this->m_onlineAARData[param_1].unlocks_amount);
+    } while (uVar2 < this->m_onlineAARData[controllerIndex].unlocks_amount);
   }
-  if (this->m_onlineAARData[param_1].faction_unlocks_amount != 0) {
+  if (this->m_onlineAARData[controllerIndex].faction_unlocks_amount != 0) {
     do {
       Com_Printf(0x19,"Loot ID %d unlocked via factions\n");
       uVar1 = uVar1 + 1;
-    } while (uVar1 < this->m_onlineAARData[param_1].faction_unlocks_amount);
+    } while (uVar1 < this->m_onlineAARData[controllerIndex].faction_unlocks_amount);
   }
   Com_Printf(0x19,"Online_AAR DUMP END\n");
   return;
@@ -139,7 +139,8 @@ void __thiscall OnlineSystem::OnFrontEnd_FreeSystemsMemory(OnlineSystem *this)
 
 // 140B99530  OnUserStatsFetched  (online/online_system.h:66)
 
-void __thiscall OnlineSystem::OnUserStatsFetched(OnlineSystem *this,int param_1,StatsSource param_2)
+void __thiscall
+OnlineSystem::OnUserStatsFetched(OnlineSystem *this,int __formal,StatsSource __formal_2)
 
 {
   return;
@@ -160,7 +161,8 @@ void __thiscall Online_AAR::~Online_AAR(Online_AAR *this)
 
 void __thiscall
 OnlineSystem::OnDWInstantMessage
-          (OnlineSystem *this,int param_1,ulong64 param_2,char *param_3,char *param_4,uint param_5)
+          (OnlineSystem *this,int __formal,ulong64 __formal_2,char *__formal_3,char *__formal_4,
+          uint __formal_5)
 
 {
   return;
@@ -170,7 +172,8 @@ OnlineSystem::OnDWInstantMessage
 // 140B99550  OnDWMail  (online/online_system.h:71)
 
 void __thiscall
-OnlineSystem::OnDWMail(OnlineSystem *this,int param_1,char *param_2,int param_3,bdMailInfo *param_4)
+OnlineSystem::OnDWMail
+          (OnlineSystem *this,int __formal,char *__formal_2,int __formal_3,bdMailInfo *__formal_4)
 
 {
   return;
@@ -219,7 +222,7 @@ void __thiscall Online_AAR::Frame(Online_AAR *this)
 
 // 140B991E0  ControllerFrame  (online/online_aar.cpp:114)
 
-void __thiscall Online_AAR::ControllerFrame(Online_AAR *this,int param_1)
+void __thiscall Online_AAR::ControllerFrame(Online_AAR *this,int controllerIndex)
 
 {
   return;
@@ -228,7 +231,8 @@ void __thiscall Online_AAR::ControllerFrame(Online_AAR *this,int param_1)
 
 // 140B991F0  OnSignedIn  (online/online_aar.cpp:120)
 
-void __thiscall Online_AAR::OnSignedIn(Online_AAR *this,int param_1,GenericSignInState param_2)
+void __thiscall
+Online_AAR::OnSignedIn(Online_AAR *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -237,7 +241,8 @@ void __thiscall Online_AAR::OnSignedIn(Online_AAR *this,int param_1,GenericSignI
 
 // 140B99200  OnSignedOut  (online/online_aar.cpp:126)
 
-void __thiscall Online_AAR::OnSignedOut(Online_AAR *this,int param_1,GenericSignOutState param_2)
+void __thiscall
+Online_AAR::OnSignedOut(Online_AAR *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -246,7 +251,7 @@ void __thiscall Online_AAR::OnSignedOut(Online_AAR *this,int param_1,GenericSign
 
 // 140B99210  OnDisconnect  (online/online_aar.cpp:132)
 
-void __thiscall Online_AAR::OnDisconnect(Online_AAR *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_AAR::OnDisconnect(Online_AAR *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -256,7 +261,7 @@ void __thiscall Online_AAR::OnDisconnect(Online_AAR *this,ONLINE_DISCONNECT para
 // 140B9ACF0  Reset  (online/online_aar.cpp:138)
 // global DVARINT_current_season 150a51e40 HighGlobal dvar_t * (8)
 
-void __thiscall Online_AAR::Reset(Online_AAR *this,int param_1)
+void __thiscall Online_AAR::Reset(Online_AAR *this,int controllerIndex)
 
 {
   OnlineAARData *pOVar1;
@@ -273,18 +278,18 @@ void __thiscall Online_AAR::Reset(Online_AAR *this,int param_1)
   long64 lVar11;
   
   iVar6 = Dvar_GetInt_Internal_DebugName(DVARINT_current_season,"current_season");
-  pOVar1 = this->m_onlineAARData + param_1;
+  pOVar1 = this->m_onlineAARData + controllerIndex;
   pOVar7 = OnlineProgression::GetInstance();
-  uVar2 = pOVar7->m_playerProgression[param_1].xp;
+  uVar2 = pOVar7->m_playerProgression[controllerIndex].xp;
   pOVar7 = OnlineProgression::GetInstance();
-  pSVar8 = OnlineProgression::GetSeasonProgression(pOVar7,param_1,iVar6);
+  pSVar8 = OnlineProgression::GetSeasonProgression(pOVar7,controllerIndex,iVar6);
   uVar3 = pSVar8->xp;
   this_00 = OnlineBattlepass::GetInstance();
-  uVar9 = OnlineBattlepass::GetXP(this_00,param_1,iVar6);
+  uVar9 = OnlineBattlepass::GetXP(this_00,controllerIndex,iVar6);
   pOVar7 = OnlineProgression::GetInstance();
-  uVar4 = pOVar7->m_levelProgression[param_1].xp;
+  uVar4 = pOVar7->m_levelProgression[controllerIndex].xp;
   pOVar7 = OnlineProgression::GetInstance();
-  uVar5 = pOVar7->m_levelProgression[param_1].rank;
+  uVar5 = pOVar7->m_levelProgression[controllerIndex].rank;
   pOVar1->battlepass_time_xp = 0;
   pOVar1->battlepass_challenge_xp = 0;
   pOVar1->mission_xp = 0;
@@ -304,14 +309,14 @@ void __thiscall Online_AAR::Reset(Online_AAR *this,int param_1)
   pOVar1->start_level = uVar5;
   pOVar1->current_level = uVar5;
   pOVar10 = Online_Commerce::GetInstance();
-  lVar11 = Online_Commerce::GetCurrencyAmount(pOVar10,param_1,0xb);
+  lVar11 = Online_Commerce::GetCurrencyAmount(pOVar10,controllerIndex,0xb);
   iVar6 = truncate_cast<int,__int64>(lVar11);
   pOVar1->start_keys = iVar6;
   pOVar10 = Online_Commerce::GetInstance();
-  lVar11 = Online_Commerce::GetCurrencyAmount(pOVar10,param_1,10);
+  lVar11 = Online_Commerce::GetCurrencyAmount(pOVar10,controllerIndex,10);
   iVar6 = truncate_cast<int,__int64>(lVar11);
   pOVar1->start_common_crate = iVar6;
-  iVar6 = CL_PlayerData_GetCurrency(param_1);
+  iVar6 = CL_PlayerData_GetCurrency(controllerIndex);
   pOVar1->start_CPPoints = iVar6;
   return;
 }
@@ -320,7 +325,7 @@ void __thiscall Online_AAR::Reset(Online_AAR *this,int param_1)
 // 140B9AA20  ParseUpdate  (online/online_aar.cpp:187)
 
 void __thiscall
-Online_AAR::ParseUpdate(Online_AAR *this,int param_1,int param_2,bdJSONDeserializer *param_3)
+Online_AAR::ParseUpdate(Online_AAR *this,int controllerIndex,int kind,bdJSONDeserializer *json)
 
 {
   bool bVar1;
@@ -328,54 +333,55 @@ Online_AAR::ParseUpdate(Online_AAR *this,int param_1,int param_2,bdJSONDeseriali
   bdJSONDeserializer local_30;
   
   bdJSONDeserializer::bdJSONDeserializer(&local_50);
-  if (param_2 == 0) {
-    bVar1 = bdJSONDeserializer::getObject(param_3,"multiProgress",&local_50);
-    if (!bVar1) goto LAB_140b9ac39;
-    bdJSONDeserializer::bdJSONDeserializer(&local_30);
-    bVar1 = bdJSONDeserializer::getObject(&local_50,"xp",&local_30);
-    if (bVar1) {
-      bdJSONDeserializer::getUInt64(&local_30,"value",&this->m_onlineAARData[param_1].current_xp);
-    }
-  }
-  else if (param_2 == 6) {
-    bVar1 = bdJSONDeserializer::getObject(param_3,"multiProgress",&local_50);
+  if (kind == 0) {
+    bVar1 = bdJSONDeserializer::getObject(json,"multiProgress",&local_50);
     if (!bVar1) goto LAB_140b9ac39;
     bdJSONDeserializer::bdJSONDeserializer(&local_30);
     bVar1 = bdJSONDeserializer::getObject(&local_50,"xp",&local_30);
     if (bVar1) {
       bdJSONDeserializer::getUInt64
-                (&local_30,"value",&this->m_onlineAARData[param_1].current_season_xp);
+                (&local_30,"value",&this->m_onlineAARData[controllerIndex].current_xp);
+    }
+  }
+  else if (kind == 6) {
+    bVar1 = bdJSONDeserializer::getObject(json,"multiProgress",&local_50);
+    if (!bVar1) goto LAB_140b9ac39;
+    bdJSONDeserializer::bdJSONDeserializer(&local_30);
+    bVar1 = bdJSONDeserializer::getObject(&local_50,"xp",&local_30);
+    if (bVar1) {
+      bdJSONDeserializer::getUInt64
+                (&local_30,"value",&this->m_onlineAARData[controllerIndex].current_season_xp);
     }
     bVar1 = bdJSONDeserializer::getObject(&local_50,"level_xp",&local_30);
     if (bVar1) {
       bdJSONDeserializer::getUInt64
-                (&local_30,"value",&this->m_onlineAARData[param_1].current_level_xp);
+                (&local_30,"value",&this->m_onlineAARData[controllerIndex].current_level_xp);
     }
     bVar1 = bdJSONDeserializer::getObject(&local_50,"level",&local_30);
     if (bVar1) {
-      bdJSONDeserializer::getUInt64(&local_30,"value",&this->m_onlineAARData[param_1].current_level)
-      ;
+      bdJSONDeserializer::getUInt64
+                (&local_30,"value",&this->m_onlineAARData[controllerIndex].current_level);
     }
   }
   else {
-    if ((param_2 != 0x14) ||
-       (bVar1 = bdJSONDeserializer::getObject(param_3,"multiProgress",&local_50), !bVar1))
+    if ((kind != 0x14) ||
+       (bVar1 = bdJSONDeserializer::getObject(json,"multiProgress",&local_50), !bVar1))
     goto LAB_140b9ac39;
     bdJSONDeserializer::bdJSONDeserializer(&local_30);
     bVar1 = bdJSONDeserializer::getObject(&local_50,"xp",&local_30);
     if (bVar1) {
       bdJSONDeserializer::getUInt64
-                (&local_30,"value",&this->m_onlineAARData[param_1].current_battlepass_xp);
+                (&local_30,"value",&this->m_onlineAARData[controllerIndex].current_battlepass_xp);
     }
     bVar1 = bdJSONDeserializer::getObject(&local_50,"challenge_xp",&local_30);
     if (bVar1) {
       bdJSONDeserializer::getUInt64
-                (&local_30,"value",&this->m_onlineAARData[param_1].battlepass_challenge_xp);
+                (&local_30,"value",&this->m_onlineAARData[controllerIndex].battlepass_challenge_xp);
     }
     bVar1 = bdJSONDeserializer::getObject(&local_50,"time_xp",&local_30);
     if (bVar1) {
       bdJSONDeserializer::getUInt64
-                (&local_30,"value",&this->m_onlineAARData[param_1].battlepass_time_xp);
+                (&local_30,"value",&this->m_onlineAARData[controllerIndex].battlepass_time_xp);
     }
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_30);
@@ -387,10 +393,10 @@ LAB_140b9ac39:
 
 // 140B99E00  IsSupportedChallengeType  (online/online_aar.cpp:230)
 
-bool __thiscall Online_AAR::IsSupportedChallengeType(Online_AAR *this,int param_1)
+bool __thiscall Online_AAR::IsSupportedChallengeType(Online_AAR *this,int kind)
 
 {
-  if (((uint)param_1 < 0x23) && ((0x54e009960U >> ((longlong)param_1 & 0x3fU) & 1) != 0)) {
+  if (((uint)kind < 0x23) && ((0x54e009960U >> ((longlong)kind & 0x3fU) & 1) != 0)) {
     return true;
   }
   return false;
@@ -404,7 +410,7 @@ bool __thiscall Online_AAR::IsSupportedChallengeType(Online_AAR *this,int param_
 
 void __thiscall
 Online_AAR::ParseCompletion
-          (Online_AAR *this,int param_1,int param_2,bdJSONDeserializer *param_3,bool param_4)
+          (Online_AAR *this,int controllerIndex,int kind,bdJSONDeserializer *json,bool complete)
 
 {
   uint *puVar1;
@@ -415,9 +421,9 @@ Online_AAR::ParseCompletion
   int iVar6;
   char *pcVar7;
   longlong lVar8;
-  uint uVar9;
-  longlong lVar10;
-  uint uVar11;
+  uint index;
+  longlong lVar9;
+  uint uVar10;
   undefined1 auStackY_118 [32];
   int local_e8;
   int local_e4;
@@ -431,67 +437,69 @@ Online_AAR::ParseCompletion
   
   local_b8 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_e8 = param_1;
+  local_e8 = controllerIndex;
   bdJSONDeserializer::bdJSONDeserializer(&local_e0);
-  if (param_2 == 0) {
-    bVar4 = bdJSONDeserializer::getObject(param_3,"multiProgress",&local_e0);
+  if (kind == 0) {
+    bVar4 = bdJSONDeserializer::getObject(json,"multiProgress",&local_e0);
     if (bVar4) {
       bdJSONDeserializer::bdJSONDeserializer(&local_90);
       bVar4 = bdJSONDeserializer::getObject(&local_e0,"xp",&local_90);
       if (bVar4) {
-        bdJSONDeserializer::getUInt64(&local_90,"value",&this->m_onlineAARData[param_1].current_xp);
+        bdJSONDeserializer::getUInt64
+                  (&local_90,"value",&this->m_onlineAARData[controllerIndex].current_xp);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_90);
     }
 LAB_140b9a365:
     bVar4 = false;
   }
-  else if (param_2 == 6) {
-    bVar4 = bdJSONDeserializer::getObject(param_3,"multiProgress",&local_e0);
+  else if (kind == 6) {
+    bVar4 = bdJSONDeserializer::getObject(json,"multiProgress",&local_e0);
     if (!bVar4) goto LAB_140b9a365;
     bdJSONDeserializer::bdJSONDeserializer(&local_90);
     bVar4 = bdJSONDeserializer::getObject(&local_e0,"xp",&local_90);
     if (bVar4) {
       bdJSONDeserializer::getUInt64
-                (&local_90,"value",&this->m_onlineAARData[param_1].current_season_xp);
+                (&local_90,"value",&this->m_onlineAARData[controllerIndex].current_season_xp);
     }
     bVar4 = bdJSONDeserializer::getObject(&local_e0,"level_xp",&local_90);
     if (bVar4) {
       bdJSONDeserializer::getUInt64
-                (&local_90,"value",&this->m_onlineAARData[param_1].current_level_xp);
+                (&local_90,"value",&this->m_onlineAARData[controllerIndex].current_level_xp);
     }
     bVar4 = bdJSONDeserializer::getObject(&local_e0,"level",&local_90);
     if (bVar4) {
-      bdJSONDeserializer::getUInt64(&local_90,"value",&this->m_onlineAARData[param_1].current_level)
-      ;
+      bdJSONDeserializer::getUInt64
+                (&local_90,"value",&this->m_onlineAARData[controllerIndex].current_level);
     }
     bdJSONDeserializer::~bdJSONDeserializer(&local_90);
     bVar4 = false;
   }
   else {
-    if ((param_2 == 0x14) &&
-       (bVar4 = bdJSONDeserializer::getObject(param_3,"multiProgress",&local_e0), bVar4)) {
+    if ((kind == 0x14) &&
+       (bVar4 = bdJSONDeserializer::getObject(json,"multiProgress",&local_e0), bVar4)) {
       bdJSONDeserializer::bdJSONDeserializer(&local_90);
       bVar4 = bdJSONDeserializer::getObject(&local_e0,"xp",&local_90);
       if (bVar4) {
         bdJSONDeserializer::getUInt64
-                  (&local_90,"value",&this->m_onlineAARData[param_1].current_battlepass_xp);
+                  (&local_90,"value",&this->m_onlineAARData[controllerIndex].current_battlepass_xp);
       }
       bVar4 = bdJSONDeserializer::getObject(&local_e0,"challenge_xp",&local_90);
       if (bVar4) {
         bdJSONDeserializer::getUInt64
-                  (&local_90,"value",&this->m_onlineAARData[param_1].battlepass_challenge_xp);
+                  (&local_90,"value",&this->m_onlineAARData[controllerIndex].battlepass_challenge_xp
+                  );
       }
       bVar4 = bdJSONDeserializer::getObject(&local_e0,"time_xp",&local_90);
       if (bVar4) {
         bdJSONDeserializer::getUInt64
-                  (&local_90,"value",&this->m_onlineAARData[param_1].battlepass_time_xp);
+                  (&local_90,"value",&this->m_onlineAARData[controllerIndex].battlepass_time_xp);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_90);
     }
     bVar4 = false;
-    if (((param_2 == 0x22) && (bVar5 = bdJSONDeserializer::hasKey(param_3,"id_"), bVar5)) &&
-       (bVar5 = bdJSONDeserializer::getInt32(param_3,"id_",&local_e4), bVar5)) {
+    if (((kind == 0x22) && (bVar5 = bdJSONDeserializer::hasKey(json,"id_"), bVar5)) &&
+       (bVar5 = bdJSONDeserializer::getInt32(json,"id_",&local_e4), bVar5)) {
       Com_sprintf<16>((char (*) [16])&local_90,"%d");
       StringTable_GetAsset("misc_challenges.csv",&local_c0);
       if (local_c0 == (StringTable *)0x0) {
@@ -504,77 +512,77 @@ LAB_140b9a365:
       bVar4 = iVar6 != 0;
     }
   }
-  bVar5 = bdJSONDeserializer::hasKey(param_3,"triggers");
-  iVar6 = param_1;
-  if (((bVar5) && (bVar5 = bdJSONDeserializer::getArray(param_3,"triggers",&local_e0), bVar5)) &&
-     (uVar11 = 0, iVar6 = local_e8, local_e0.m_count != 0)) {
+  bVar5 = bdJSONDeserializer::hasKey(json,"triggers");
+  iVar6 = controllerIndex;
+  if (((bVar5) && (bVar5 = bdJSONDeserializer::getArray(json,"triggers",&local_e0), bVar5)) &&
+     (uVar10 = 0, iVar6 = local_e8, local_e0.m_count != 0)) {
     do {
       bdJSONDeserializer::bdJSONDeserializer(&local_90);
-      bdJSONDeserializer::getElementByIndex(&local_e0,uVar11,&local_90);
+      bdJSONDeserializer::getElementByIndex(&local_e0,uVar10,&local_90);
       bdJSONDeserializer::getString(&local_90,"type",local_70,0x20);
       lVar8 = 0;
-      lVar10 = 0x7fffffff;
+      lVar9 = 0x7fffffff;
       do {
         pcVar2 = local_70 + lVar8;
         pcVar7 = "GRANT_PRODUCT" + lVar8;
         lVar8 = lVar8 + 1;
-        if (lVar10 == 0) break;
+        if (lVar9 == 0) break;
         if (*pcVar2 != *pcVar7) goto LAB_140b9a6fc;
-        lVar10 = lVar10 + -1;
+        lVar9 = lVar9 + -1;
       } while (*pcVar2 != '\0');
       bdJSONDeserializer::getObject(&local_90,"inventory",&local_90);
       bdJSONDeserializer::getArray(&local_90,"granted_items",&local_90);
-      uVar9 = 0;
+      index = 0;
       if (local_90.m_count != 0) {
         do {
           bdJSONDeserializer::bdJSONDeserializer(&local_b0);
-          bdJSONDeserializer::getElementByIndex(&local_90,uVar9,&local_b0);
+          bdJSONDeserializer::getElementByIndex(&local_90,index,&local_b0);
           bdJSONDeserializer::getInt32(&local_b0,"id",&local_e4);
-          uVar3 = this->m_onlineAARData[param_1].unlocks_amount;
+          uVar3 = this->m_onlineAARData[controllerIndex].unlocks_amount;
           if ((uVar3 < 0x10) && (!bVar4)) {
-            this->m_onlineAARData[param_1].unlocks[uVar3] = local_e4;
-            puVar1 = &this->m_onlineAARData[param_1].unlocks_amount;
+            this->m_onlineAARData[controllerIndex].unlocks[uVar3] = local_e4;
+            puVar1 = &this->m_onlineAARData[controllerIndex].unlocks_amount;
             *puVar1 = *puVar1 + 1;
           }
           bdJSONDeserializer::~bdJSONDeserializer(&local_b0);
-          uVar9 = uVar9 + 1;
-        } while (uVar9 < local_90.m_count);
+          index = index + 1;
+        } while (index < local_90.m_count);
       }
 LAB_140b9a6fc:
       bdJSONDeserializer::~bdJSONDeserializer(&local_90);
-      uVar11 = uVar11 + 1;
+      uVar10 = uVar10 + 1;
       iVar6 = local_e8;
-    } while (uVar11 < local_e0.m_count);
+    } while (uVar10 < local_e0.m_count);
   }
-  if (param_4) {
-    if (((uint)param_2 < 0x23) && ((0x54e009960U >> ((longlong)param_2 & 0x3fU) & 1) != 0)) {
-      bVar5 = bdJSONDeserializer::hasKey(param_3,"id_");
-      if ((bVar5) && (bVar5 = bdJSONDeserializer::getInt32(param_3,"id_",&local_e8), bVar5)) {
+  if (complete) {
+    if (((uint)kind < 0x23) && ((0x54e009960U >> ((longlong)kind & 0x3fU) & 1) != 0)) {
+      bVar5 = bdJSONDeserializer::hasKey(json,"id_");
+      if ((bVar5) && (bVar5 = bdJSONDeserializer::getInt32(json,"id_",&local_e8), bVar5)) {
         Com_sprintf<16>((char (*) [16])&local_90,"%d");
-        AddChallengeXP(this,iVar6,param_2,(char *)&local_90,true);
-        uVar11 = this->m_onlineAARData[param_1].challenges_complete_amount;
-        if ((uVar11 < 0x10) && (!bVar4)) {
-          this->m_onlineAARData[param_1].challenges_complete[uVar11].id = local_e8;
-          this->m_onlineAARData[param_1].challenges_complete
-          [this->m_onlineAARData[param_1].challenges_complete_amount].kind = param_2;
-          puVar1 = &this->m_onlineAARData[param_1].challenges_complete_amount;
+        AddChallengeXP(this,iVar6,kind,(char *)&local_90,true);
+        uVar10 = this->m_onlineAARData[controllerIndex].challenges_complete_amount;
+        if ((uVar10 < 0x10) && (!bVar4)) {
+          this->m_onlineAARData[controllerIndex].challenges_complete[uVar10].id = local_e8;
+          this->m_onlineAARData[controllerIndex].challenges_complete
+          [this->m_onlineAARData[controllerIndex].challenges_complete_amount].kind = kind;
+          puVar1 = &this->m_onlineAARData[controllerIndex].challenges_complete_amount;
           *puVar1 = *puVar1 + 1;
         }
       }
       goto LAB_140b9a7c9;
     }
   }
-  else if (((param_2 == 0x20) && (bVar5 = bdJSONDeserializer::hasKey(param_3,"id_"), bVar5)) &&
-          (bVar5 = bdJSONDeserializer::getInt32(param_3,"id_",&local_e8), bVar5)) {
+  else if (((kind == 0x20) && (bVar5 = bdJSONDeserializer::hasKey(json,"id_"), bVar5)) &&
+          (bVar5 = bdJSONDeserializer::getInt32(json,"id_",&local_e8), bVar5)) {
     Com_sprintf<16>((char (*) [16])&local_90,"%d");
     iVar6 = AddChallengeXP(this,iVar6,0x20,(char *)&local_90,false);
     if (((0 < iVar6) &&
-        (uVar11 = this->m_onlineAARData[param_1].challenges_complete_amount, uVar11 < 0x10)) &&
-       (!bVar4)) {
-      this->m_onlineAARData[param_1].challenges_complete[uVar11].id = local_e8;
-      this->m_onlineAARData[param_1].challenges_complete
-      [this->m_onlineAARData[param_1].challenges_complete_amount].kind = 0x20;
-      puVar1 = &this->m_onlineAARData[param_1].challenges_complete_amount;
+        (uVar10 = this->m_onlineAARData[controllerIndex].challenges_complete_amount, uVar10 < 0x10))
+       && (!bVar4)) {
+      this->m_onlineAARData[controllerIndex].challenges_complete[uVar10].id = local_e8;
+      this->m_onlineAARData[controllerIndex].challenges_complete
+      [this->m_onlineAARData[controllerIndex].challenges_complete_amount].kind = 0x20;
+      puVar1 = &this->m_onlineAARData[controllerIndex].challenges_complete_amount;
       *puVar1 = *puVar1 + 1;
     }
   }
@@ -593,7 +601,7 @@ LAB_140b9a7c9:
 
 int __thiscall
 Online_AAR::AddStickerBookChallengeXP
-          (Online_AAR *this,int param_1,char *param_2,StringTable *param_3,bool param_4)
+          (Online_AAR *this,int controllerIndex,char *id,StringTable *challenges,bool complete)
 
 {
   ulong64 uVar1;
@@ -602,7 +610,7 @@ Online_AAR::AddStickerBookChallengeXP
   OnlineStickerBookChallenges *this_00;
   StickerBookChallengeProgression *pSVar4;
   char *pcVar5;
-  char *pcVar6;
+  char *src;
   undefined1 auStack_158 [32];
   char local_138 [128];
   char local_b8 [128];
@@ -610,17 +618,18 @@ Online_AAR::AddStickerBookChallengeXP
   
   local_38 = __security_cookie ^ (ulonglong)auStack_158;
   this_00 = OnlineStickerBookChallenges::GetInstance();
-  iVar2 = atoi(param_2);
-  pSVar4 = OnlineStickerBookChallenges::GetStickerBookChallengeProgression(this_00,param_1,iVar2);
+  iVar2 = atoi(id);
+  pSVar4 = OnlineStickerBookChallenges::GetStickerBookChallengeProgression
+                     (this_00,controllerIndex,iVar2);
   uVar1 = pSVar4->unlock_progress;
-  pcVar5 = StringTable_Lookup(param_3,0,param_2,4);
-  pcVar6 = StringTable_Lookup(param_3,0,param_2,6);
+  pcVar5 = StringTable_Lookup(challenges,0,id,4);
+  src = StringTable_Lookup(challenges,0,id,6);
   Core_strcpy(local_b8,0x80,pcVar5);
-  Core_strcpy(local_138,0x80,pcVar6);
+  Core_strcpy(local_138,0x80,src);
   pcVar5 = strstr(local_138,"|");
   if (pcVar5 == (char *)0x0) {
-    if (param_4) {
-      pcVar5 = StringTable_Lookup(param_3,0,param_2,6);
+    if (complete) {
+      pcVar5 = StringTable_Lookup(challenges,0,id,6);
 LAB_140b99cb9:
       iVar2 = atoi(pcVar5);
       return iVar2;
@@ -655,7 +664,7 @@ LAB_140b99cb9:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-Online_AAR::AddChallengeXP(Online_AAR *this,int param_1,int param_2,char *param_3,bool param_4)
+Online_AAR::AddChallengeXP(Online_AAR *this,int controllerIndex,int kind,char *id,bool complete)
 
 {
   int *piVar1;
@@ -664,9 +673,9 @@ Online_AAR::AddChallengeXP(Online_AAR *this,int param_1,int param_2,char *param_
   int iVar4;
   OnlineStickerBookChallenges *this_00;
   StickerBookChallengeProgression *pSVar5;
+  char *src;
   char *pcVar6;
-  char *pcVar7;
-  int iVar8;
+  int iVar7;
   undefined1 auStack_198 [32];
   int iStack_178;
   int iStack_170;
@@ -677,86 +686,87 @@ Online_AAR::AddChallengeXP(Online_AAR *this,int param_1,int param_2,char *param_
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_198;
-  iVar8 = 5;
-  switch(param_2) {
+  iVar7 = 5;
+  switch(kind) {
   default:
     return 0;
   case 6:
-    pcVar7 = "elder_challenges.csv";
-    iVar8 = 6;
+    pcVar6 = "elder_challenges.csv";
+    iVar7 = 6;
     break;
   case 0xb:
-    pcVar7 = "weekly_challenges.csv";
+    pcVar6 = "weekly_challenges.csv";
     break;
   case 0xc:
-    pcVar7 = "daily_challenges.csv";
+    pcVar6 = "daily_challenges.csv";
     break;
   case 0xf:
-    pcVar7 = "quest_challenges.csv";
-    iVar8 = 8;
+    pcVar6 = "quest_challenges.csv";
+    iVar7 = 8;
     break;
   case 0x1a:
-    pcVar7 = "br_weekly_challenges.csv";
+    pcVar6 = "br_weekly_challenges.csv";
     break;
   case 0x1b:
-    pcVar7 = "br_daily_challenges.csv";
+    pcVar6 = "br_daily_challenges.csv";
     break;
   case 0x1e:
-    pcVar7 = "cp_daily_challenges.csv";
+    pcVar6 = "cp_daily_challenges.csv";
     break;
   case 0x20:
-    pcVar7 = "sticker_book_challenges.csv";
+    pcVar6 = "sticker_book_challenges.csv";
     break;
   case 0x22:
-    pcVar7 = "misc_challenges.csv";
+    pcVar6 = "misc_challenges.csv";
   }
-  StringTable_GetAsset(pcVar7,&pSStack_160);
-  if (param_2 == 0x20) {
-    iVar8 = 0;
+  StringTable_GetAsset(pcVar6,&pSStack_160);
+  if (kind == 0x20) {
+    iVar7 = 0;
     iVar4 = 0;
     pSStack_168 = pSStack_160;
     this_00 = OnlineStickerBookChallenges::GetInstance();
-    iVar3 = atoi(param_3);
-    pSVar5 = OnlineStickerBookChallenges::GetStickerBookChallengeProgression(this_00,param_1,iVar3);
+    iVar3 = atoi(id);
+    pSVar5 = OnlineStickerBookChallenges::GetStickerBookChallengeProgression
+                       (this_00,controllerIndex,iVar3);
     uVar2 = pSVar5->unlock_progress;
-    pcVar7 = StringTable_Lookup(pSStack_168,0,param_3,4);
-    pcVar6 = StringTable_Lookup(pSStack_168,0,param_3,6);
-    Core_strcpy(acStack_d8,0x80,pcVar7);
-    Core_strcpy(acStack_158,0x80,pcVar6);
-    pcVar7 = strstr(acStack_158,"|");
-    if (pcVar7 == (char *)0x0) {
+    pcVar6 = StringTable_Lookup(pSStack_168,0,id,4);
+    src = StringTable_Lookup(pSStack_168,0,id,6);
+    Core_strcpy(acStack_d8,0x80,pcVar6);
+    Core_strcpy(acStack_158,0x80,src);
+    pcVar6 = strstr(acStack_158,"|");
+    if (pcVar6 == (char *)0x0) {
       iVar4 = 0;
-      if (param_4) {
-        pcVar7 = StringTable_Lookup(pSStack_168,0,param_3,6);
+      if (complete) {
+        pcVar6 = StringTable_Lookup(pSStack_168,0,id,6);
 LAB_140b999ae:
-        iVar4 = atoi(pcVar7);
+        iVar4 = atoi(pcVar6);
       }
     }
     else if (pSVar5->update_aar_multitarget_challenge_xp != false) {
-      pcVar7 = strtok(acStack_d8,"|");
+      pcVar6 = strtok(acStack_d8,"|");
       pSVar5->update_aar_multitarget_challenge_xp = false;
       do {
-        if (pcVar7 == (char *)0x0) goto LAB_140b99a75;
-        iVar3 = atoi(pcVar7);
-        pcVar7 = strtok((char *)0x0,"|");
-        iVar8 = iVar8 + 1;
+        if (pcVar6 == (char *)0x0) goto LAB_140b99a75;
+        iVar3 = atoi(pcVar6);
+        pcVar6 = strtok((char *)0x0,"|");
+        iVar7 = iVar7 + 1;
       } while (uVar2 != (longlong)iVar3);
-      pcVar7 = strtok(acStack_158,"|");
-      while (pcVar7 != (char *)0x0) {
-        iVar8 = iVar8 + -1;
-        if (iVar8 == 0) goto LAB_140b999ae;
-        pcVar7 = strtok((char *)0x0,"|");
+      pcVar6 = strtok(acStack_158,"|");
+      while (pcVar6 != (char *)0x0) {
+        iVar7 = iVar7 + -1;
+        if (iVar7 == 0) goto LAB_140b999ae;
+        pcVar6 = strtok((char *)0x0,"|");
       }
     }
   }
   else {
-    pcVar7 = StringTable_Lookup(pSStack_160,0,param_3,iVar8);
-    iVar4 = atoi(pcVar7);
+    pcVar6 = StringTable_Lookup(pSStack_160,0,id,iVar7);
+    iVar4 = atoi(pcVar6);
   }
 LAB_140b99a75:
-  piVar1 = &this->m_onlineAARData[param_1].challenge_xp;
+  piVar1 = &this->m_onlineAARData[controllerIndex].challenge_xp;
   *piVar1 = *piVar1 + iVar4;
-  iStack_170 = this->m_onlineAARData[param_1].challenge_xp;
+  iStack_170 = this->m_onlineAARData[controllerIndex].challenge_xp;
   iStack_178 = iVar4;
   Com_Printf(0x19,"-------------------Challenge Kind %d ID %s add_xp %d total_xp %d\n");
   return iVar4;
@@ -783,91 +793,91 @@ void __thiscall Online_AAR::StartMatch(Online_AAR *this)
   ulong64 uVar9;
   Online_Commerce *pOVar10;
   long64 lVar11;
-  int iVar12;
-  longlong lVar13;
-  ulong64 *puVar14;
+  int controllerIndex;
+  longlong lVar12;
+  ulong64 *puVar13;
   
-  puVar14 = &this->m_onlineAARData[0].start_season_xp;
-  iVar12 = 0;
-  lVar13 = 0x1e620;
+  puVar13 = &this->m_onlineAARData[0].start_season_xp;
+  controllerIndex = 0;
+  lVar12 = 0x1e620;
   do {
-    bVar5 = CL_Mgr_IsControllerMappedToClient(iVar12,(LocalClientNum_t *)0x0);
+    bVar5 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0);
     if (bVar5) {
       iVar6 = Dvar_GetInt_Internal_DebugName(DVARINT_current_season,"current_season");
       pOVar7 = OnlineProgression::GetInstance();
-      uVar1 = *(ulong64 *)(lVar13 + -0x1e5e0 + (longlong)pOVar7);
+      uVar1 = *(ulong64 *)(lVar12 + -0x1e5e0 + (longlong)pOVar7);
       pOVar7 = OnlineProgression::GetInstance();
-      pSVar8 = OnlineProgression::GetSeasonProgression(pOVar7,iVar12,iVar6);
+      pSVar8 = OnlineProgression::GetSeasonProgression(pOVar7,controllerIndex,iVar6);
       uVar2 = pSVar8->xp;
       this_00 = OnlineBattlepass::GetInstance();
-      uVar9 = OnlineBattlepass::GetXP(this_00,iVar12,iVar6);
+      uVar9 = OnlineBattlepass::GetXP(this_00,controllerIndex,iVar6);
       pOVar7 = OnlineProgression::GetInstance();
       uVar3 = *(ulong64 *)
                ((longlong)&((OnlineProgression *)(pOVar7->m_playerProgression + -4))->_padding_ +
-               lVar13);
+               lVar12);
       pOVar7 = OnlineProgression::GetInstance();
-      uVar4 = *(ulong64 *)((longlong)pOVar7->m_playerProgression + lVar13 + -0x38);
-      puVar14[8] = uVar4;
-      puVar14[9] = uVar4;
-      ((OnlineAARData *)(puVar14 + -2))->start_xp = uVar1;
-      puVar14[-1] = uVar1;
-      *puVar14 = uVar2;
-      puVar14[1] = uVar2;
-      puVar14[2] = uVar9;
-      puVar14[3] = uVar9;
-      puVar14[4] = 0;
-      puVar14[5] = 0;
-      puVar14[6] = uVar3;
-      puVar14[7] = uVar3;
-      puVar14[0xc] = 0;
-      *(int *)((longlong)puVar14 + 0x5c) = 0;
-      *(uint *)(puVar14 + 0x1d) = 0;
-      *(uint *)((longlong)puVar14 + 300) = 0;
-      *(uint *)(puVar14 + 0x2e) = 0;
+      uVar4 = *(ulong64 *)((longlong)pOVar7->m_playerProgression + lVar12 + -0x38);
+      puVar13[8] = uVar4;
+      puVar13[9] = uVar4;
+      ((OnlineAARData *)(puVar13 + -2))->start_xp = uVar1;
+      puVar13[-1] = uVar1;
+      *puVar13 = uVar2;
+      puVar13[1] = uVar2;
+      puVar13[2] = uVar9;
+      puVar13[3] = uVar9;
+      puVar13[4] = 0;
+      puVar13[5] = 0;
+      puVar13[6] = uVar3;
+      puVar13[7] = uVar3;
+      puVar13[0xc] = 0;
+      *(int *)((longlong)puVar13 + 0x5c) = 0;
+      *(uint *)(puVar13 + 0x1d) = 0;
+      *(uint *)((longlong)puVar13 + 300) = 0;
+      *(uint *)(puVar13 + 0x2e) = 0;
       pOVar10 = Online_Commerce::GetInstance();
-      lVar11 = Online_Commerce::GetCurrencyAmount(pOVar10,iVar12,0xb);
+      lVar11 = Online_Commerce::GetCurrencyAmount(pOVar10,controllerIndex,0xb);
       iVar6 = truncate_cast<int,__int64>(lVar11);
-      *(int *)(puVar14 + 10) = iVar6;
+      *(int *)(puVar13 + 10) = iVar6;
       pOVar10 = Online_Commerce::GetInstance();
-      lVar11 = Online_Commerce::GetCurrencyAmount(pOVar10,iVar12,10);
+      lVar11 = Online_Commerce::GetCurrencyAmount(pOVar10,controllerIndex,10);
       iVar6 = truncate_cast<int,__int64>(lVar11);
-      *(int *)((longlong)puVar14 + 0x54) = iVar6;
-      iVar6 = CL_PlayerData_GetCurrency(iVar12);
-      *(int *)(puVar14 + 0xb) = iVar6;
+      *(int *)((longlong)puVar13 + 0x54) = iVar6;
+      iVar6 = CL_PlayerData_GetCurrency(controllerIndex);
+      *(int *)(puVar13 + 0xb) = iVar6;
     }
-    iVar12 = iVar12 + 1;
-    puVar14 = puVar14 + 0x31;
-    lVar13 = lVar13 + 0x10;
-  } while (iVar12 < 8);
+    controllerIndex = controllerIndex + 1;
+    puVar13 = puVar13 + 0x31;
+    lVar12 = lVar12 + 0x10;
+  } while (controllerIndex < 8);
   return;
 }
 
 
 // 140B99590  LUI_CoD_LuaCall_Reset  (online/online_aar.cpp:545)
 
-int __cdecl LUI_CoD_LuaCall_Reset(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_Reset(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineAAR.Reset( <controller> )\n");
+    luaL_error(luaVM,"USAGE: OnlineAAR.Reset( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineAAR.Reset( <controller> )\n");
+    luaL_error(luaVM,"USAGE: OnlineAAR.Reset( <controller> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
+  dVar2 = lua_tonumber(luaVM,1);
   Online_AAR::Reset(&Online_AAR::s_instance,(int)dVar2);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -877,18 +887,18 @@ int __cdecl LUI_CoD_LuaCall_Reset(lua_State *param_1)
 
 // 140B99650  LUI_CoD_LuaCall_GetData  (online/online_aar.cpp:560)
 
-int __cdecl LUI_CoD_LuaCall_GetData(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetData(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_GetData_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_GetData_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -899,118 +909,114 @@ int __cdecl LUI_CoD_LuaCall_GetData(lua_State *param_1)
 // 140B99E30  LUI_CoD_LuaCall_GetData_impl  (online/online_aar.cpp:561)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_GetData_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetData_impl(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   ulong64 uVar3;
-  ulong64 uVar4;
+  ulong64 value;
+  int iVar4;
   int iVar5;
   int iVar6;
-  int iVar7;
-  longlong lVar8;
-  Online_Commerce *pOVar9;
-  long64 lVar10;
-  ulonglong uVar11;
-  int iVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  longlong lVar15;
-  double dVar16;
+  longlong lVar7;
+  Online_Commerce *pOVar8;
+  long64 lVar9;
+  ulonglong uVar10;
+  int iVar11;
+  ulonglong uVar12;
+  uint uVar13;
+  longlong lVar14;
+  double dVar15;
   
-  iVar5 = lua_gettop(param_1);
-  if (iVar5 != 1) {
+  iVar4 = lua_gettop(luaVM);
+  if (iVar4 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineAAR.GetData( <controller> )\n");
+    luaL_error(luaVM,"USAGE: OnlineAAR.GetData( <controller> )\n");
   }
-  iVar5 = lua_isnumber(param_1,1);
-  if (iVar5 == 0) {
+  iVar4 = lua_isnumber(luaVM,1);
+  if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineAAR.GetData( <controller> )\n");
+    luaL_error(luaVM,"USAGE: OnlineAAR.GetData( <controller> )\n");
   }
-  dVar16 = lua_tonumber(param_1,1);
-  iVar12 = (int)dVar16;
-  lVar8 = (longlong)iVar12;
-  lVar15 = lVar8 * 0x188;
-  lua_createtable(param_1,0,0);
-  iVar5 = Online_AAR::s_instance.m_onlineAARData[lVar8].challenge_xp;
-  uVar3 = Online_AAR::s_instance.m_onlineAARData[lVar8].current_xp;
-  uVar4 = Online_AAR::s_instance.m_onlineAARData[lVar8].start_xp;
-  iVar1 = Online_AAR::s_instance.m_onlineAARData[lVar8].plunder_xp;
-  iVar2 = Online_AAR::s_instance.m_onlineAARData[lVar8].mission_xp;
-  LUI_SetTableInt("StartXP",uVar4,param_1);
-  LUI_SetTableInt("CurrentXP",Online_AAR::s_instance.m_onlineAARData[lVar8].current_xp,param_1);
-  LUI_SetTableInt("StartSeasonXP",Online_AAR::s_instance.m_onlineAARData[lVar8].start_season_xp,
-                  param_1);
-  LUI_SetTableInt("CurrentSeasonXP",Online_AAR::s_instance.m_onlineAARData[lVar8].current_season_xp,
-                  param_1);
+  dVar15 = lua_tonumber(luaVM,1);
+  iVar11 = (int)dVar15;
+  lVar7 = (longlong)iVar11;
+  lVar14 = lVar7 * 0x188;
+  lua_createtable(luaVM,0,0);
+  iVar4 = Online_AAR::s_instance.m_onlineAARData[lVar7].challenge_xp;
+  uVar3 = Online_AAR::s_instance.m_onlineAARData[lVar7].current_xp;
+  value = Online_AAR::s_instance.m_onlineAARData[lVar7].start_xp;
+  iVar1 = Online_AAR::s_instance.m_onlineAARData[lVar7].plunder_xp;
+  iVar2 = Online_AAR::s_instance.m_onlineAARData[lVar7].mission_xp;
+  LUI_SetTableInt("StartXP",value,luaVM);
+  LUI_SetTableInt("CurrentXP",Online_AAR::s_instance.m_onlineAARData[lVar7].current_xp,luaVM);
+  LUI_SetTableInt("StartSeasonXP",Online_AAR::s_instance.m_onlineAARData[lVar7].start_season_xp,
+                  luaVM);
+  LUI_SetTableInt("CurrentSeasonXP",Online_AAR::s_instance.m_onlineAARData[lVar7].current_season_xp,
+                  luaVM);
   LUI_SetTableInt("StartBattlepassXP",
-                  Online_AAR::s_instance.m_onlineAARData[lVar8].start_battlepass_xp,param_1);
+                  Online_AAR::s_instance.m_onlineAARData[lVar7].start_battlepass_xp,luaVM);
   LUI_SetTableInt("CurrentBattlepassXP",
-                  Online_AAR::s_instance.m_onlineAARData[lVar8].current_battlepass_xp,param_1);
+                  Online_AAR::s_instance.m_onlineAARData[lVar7].current_battlepass_xp,luaVM);
   LUI_SetTableInt("BattlepassTimeXP",
-                  Online_AAR::s_instance.m_onlineAARData[lVar8].battlepass_time_xp,param_1);
+                  Online_AAR::s_instance.m_onlineAARData[lVar7].battlepass_time_xp,luaVM);
   LUI_SetTableInt("BattlepassChallengeXP",
-                  Online_AAR::s_instance.m_onlineAARData[lVar8].battlepass_challenge_xp,param_1);
-  LUI_SetTableInt("StartLevelXP",Online_AAR::s_instance.m_onlineAARData[lVar8].start_level_xp,
-                  param_1);
-  LUI_SetTableInt("CurrentLevelXP",Online_AAR::s_instance.m_onlineAARData[lVar8].current_level_xp,
-                  param_1);
-  LUI_SetTableInt("StartLevel",Online_AAR::s_instance.m_onlineAARData[lVar8].start_level,param_1);
-  LUI_SetTableInt("CurrentLevel",Online_AAR::s_instance.m_onlineAARData[lVar8].current_level,param_1
-                 );
-  pOVar9 = Online_Commerce::GetInstance();
-  lVar10 = Online_Commerce::GetCurrencyAmount(pOVar9,iVar12,0xb);
-  iVar6 = truncate_cast<int,__int64>(lVar10);
-  pOVar9 = Online_Commerce::GetInstance();
-  lVar10 = Online_Commerce::GetCurrencyAmount(pOVar9,iVar12,10);
-  iVar7 = truncate_cast<int,__int64>(lVar10);
-  iVar12 = CL_PlayerData_GetCurrency(iVar12);
-  LUI_SetTableInt("StartKeys",(longlong)Online_AAR::s_instance.m_onlineAARData[lVar8].start_keys,
-                  param_1);
-  LUI_SetTableInt("CurrentKeys",(longlong)iVar6,param_1);
+                  Online_AAR::s_instance.m_onlineAARData[lVar7].battlepass_challenge_xp,luaVM);
+  LUI_SetTableInt("StartLevelXP",Online_AAR::s_instance.m_onlineAARData[lVar7].start_level_xp,luaVM)
+  ;
+  LUI_SetTableInt("CurrentLevelXP",Online_AAR::s_instance.m_onlineAARData[lVar7].current_level_xp,
+                  luaVM);
+  LUI_SetTableInt("StartLevel",Online_AAR::s_instance.m_onlineAARData[lVar7].start_level,luaVM);
+  LUI_SetTableInt("CurrentLevel",Online_AAR::s_instance.m_onlineAARData[lVar7].current_level,luaVM);
+  pOVar8 = Online_Commerce::GetInstance();
+  lVar9 = Online_Commerce::GetCurrencyAmount(pOVar8,iVar11,0xb);
+  iVar5 = truncate_cast<int,__int64>(lVar9);
+  pOVar8 = Online_Commerce::GetInstance();
+  lVar9 = Online_Commerce::GetCurrencyAmount(pOVar8,iVar11,10);
+  iVar6 = truncate_cast<int,__int64>(lVar9);
+  iVar11 = CL_PlayerData_GetCurrency(iVar11);
+  LUI_SetTableInt("StartKeys",(longlong)Online_AAR::s_instance.m_onlineAARData[lVar7].start_keys,
+                  luaVM);
+  LUI_SetTableInt("CurrentKeys",(longlong)iVar5,luaVM);
   LUI_SetTableInt("StartCommonCrate",
-                  (longlong)Online_AAR::s_instance.m_onlineAARData[lVar8].start_common_crate,param_1
-                 );
-  LUI_SetTableInt("CurrentCommonCrate",(longlong)iVar7,param_1);
+                  (longlong)Online_AAR::s_instance.m_onlineAARData[lVar7].start_common_crate,luaVM);
+  LUI_SetTableInt("CurrentCommonCrate",(longlong)iVar6,luaVM);
   LUI_SetTableInt("StartCPpoints",
-                  (longlong)Online_AAR::s_instance.m_onlineAARData[lVar8].start_CPPoints,param_1);
-  LUI_SetTableInt("CurrentCPpoints",(longlong)iVar12,param_1);
-  LUI_SetTableInt("ChallengeXP",(longlong)Online_AAR::s_instance.m_onlineAARData[lVar8].challenge_xp
-                  ,param_1);
-  LUI_SetTableInt("MissionXP",(longlong)Online_AAR::s_instance.m_onlineAARData[lVar8].mission_xp,
-                  param_1);
-  LUI_SetTableInt("PlunderXP",(longlong)Online_AAR::s_instance.m_onlineAARData[lVar8].plunder_xp,
-                  param_1);
+                  (longlong)Online_AAR::s_instance.m_onlineAARData[lVar7].start_CPPoints,luaVM);
+  LUI_SetTableInt("CurrentCPpoints",(longlong)iVar11,luaVM);
+  LUI_SetTableInt("ChallengeXP",(longlong)Online_AAR::s_instance.m_onlineAARData[lVar7].challenge_xp
+                  ,luaVM);
+  LUI_SetTableInt("MissionXP",(longlong)Online_AAR::s_instance.m_onlineAARData[lVar7].mission_xp,
+                  luaVM);
+  LUI_SetTableInt("PlunderXP",(longlong)Online_AAR::s_instance.m_onlineAARData[lVar7].plunder_xp,
+                  luaVM);
   LUI_SetTableInt("MatchXP",
-                  (((uVar3 - (longlong)iVar5) - (longlong)iVar1) - (longlong)iVar2) - uVar4,param_1)
-  ;
+                  (((uVar3 - (longlong)iVar4) - (longlong)iVar1) - (longlong)iVar2) - value,luaVM);
   LUI_BeginTable("Challenges",
-                 Online_AAR::s_instance.m_onlineAARData[lVar8].challenges_complete_amount,0,param_1)
-  ;
-  uVar13 = 0;
-  uVar11 = uVar13;
-  if (Online_AAR::s_instance.m_onlineAARData[lVar8].challenges_complete_amount != 0) {
+                 Online_AAR::s_instance.m_onlineAARData[lVar7].challenges_complete_amount,0,luaVM);
+  uVar12 = 0;
+  uVar10 = uVar12;
+  if (Online_AAR::s_instance.m_onlineAARData[lVar7].challenges_complete_amount != 0) {
     do {
-      uVar14 = (int)uVar11 + 1;
-      LUI_BeginTable((ulonglong)uVar14,param_1);
-      LUI_SetTableInt("type",(longlong)*(int *)(lVar15 + 0x14780727c + uVar11 * 8),param_1);
-      LUI_SetTableInt("ID",(longlong)*(int *)(lVar15 + 0x147807278 + uVar11 * 8),param_1);
+      uVar13 = (int)uVar10 + 1;
+      LUI_BeginTable((ulonglong)uVar13,luaVM);
+      LUI_SetTableInt("type",(longlong)*(int *)(lVar14 + 0x14780727c + uVar10 * 8),luaVM);
+      LUI_SetTableInt("ID",(longlong)*(int *)(lVar14 + 0x147807278 + uVar10 * 8),luaVM);
       LUI_EndTable(LUI_luaVM);
-      uVar11 = (ulonglong)uVar14;
-    } while (uVar14 < Online_AAR::s_instance.m_onlineAARData[lVar8].challenges_complete_amount);
+      uVar10 = (ulonglong)uVar13;
+    } while (uVar13 < Online_AAR::s_instance.m_onlineAARData[lVar7].challenges_complete_amount);
   }
   LUI_EndTable(LUI_luaVM);
-  LUI_BeginTable("Unlocks",Online_AAR::s_instance.m_onlineAARData[lVar8].unlocks_amount,0,param_1);
-  if (Online_AAR::s_instance.m_onlineAARData[lVar8].unlocks_amount != 0) {
+  LUI_BeginTable("Unlocks",Online_AAR::s_instance.m_onlineAARData[lVar7].unlocks_amount,0,luaVM);
+  if (Online_AAR::s_instance.m_onlineAARData[lVar7].unlocks_amount != 0) {
     do {
-      uVar14 = (int)uVar13 + 1;
-      LUI_BeginTable((ulonglong)uVar14,param_1);
-      LUI_SetTableInt("ID",(longlong)*(int *)(lVar15 + 0x1478072fc + uVar13 * 4),param_1);
+      uVar13 = (int)uVar12 + 1;
+      LUI_BeginTable((ulonglong)uVar13,luaVM);
+      LUI_SetTableInt("ID",(longlong)*(int *)(lVar14 + 0x1478072fc + uVar12 * 4),luaVM);
       LUI_EndTable(LUI_luaVM);
-      uVar13 = (ulonglong)uVar14;
-    } while (uVar14 < Online_AAR::s_instance.m_onlineAARData[lVar8].unlocks_amount);
+      uVar12 = (ulonglong)uVar13;
+    } while (uVar13 < Online_AAR::s_instance.m_onlineAARData[lVar7].unlocks_amount);
   }
   LUI_EndTable(LUI_luaVM);
   return 1;
@@ -1019,7 +1025,7 @@ int __cdecl LUI_CoD_LuaCall_GetData_impl(lua_State *param_1)
 
 // 140B996B0  LUI_CoD_LuaCall_AddCPPoints  (online/online_aar.cpp:629)
 
-int __cdecl LUI_CoD_LuaCall_AddCPPoints(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_AddCPPoints(lua_State *luaVM)
 
 {
   int *piVar1;
@@ -1027,30 +1033,30 @@ int __cdecl LUI_CoD_LuaCall_AddCPPoints(lua_State *param_1)
   double dVar3;
   double dVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineAAR.AddCPpoints( <controller>, <amount> )\n");
+    luaL_error(luaVM,"USAGE: OnlineAAR.AddCPpoints( <controller>, <amount> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineAAR.AddCPpoints( <controller>, <amount> )\n");
+    luaL_error(luaVM,"USAGE: OnlineAAR.AddCPpoints( <controller>, <amount> )\n");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineAAR.AddCPpoints( <controller>, <amount> )\n");
+    luaL_error(luaVM,"USAGE: OnlineAAR.AddCPpoints( <controller>, <amount> )\n");
   }
-  dVar3 = lua_tonumber(param_1,1);
-  dVar4 = lua_tonumber(param_1,2);
+  dVar3 = lua_tonumber(luaVM,1);
+  dVar4 = lua_tonumber(luaVM,2);
   piVar1 = &Online_AAR::s_instance.m_onlineAARData[(int)dVar3].start_CPPoints;
   *piVar1 = *piVar1 - (int)dVar4;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1060,11 +1066,11 @@ int __cdecl LUI_CoD_LuaCall_AddCPPoints(lua_State *param_1)
 
 // 140B99220  RegisterLuaFunctions  (online/online_aar.cpp:655)
 
-void __thiscall Online_AAR::RegisterLuaFunctions(Online_AAR *this,lua_State *param_1)
+void __thiscall Online_AAR::RegisterLuaFunctions(Online_AAR *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"OnlineAAR",AAR_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"OnlineAAR",AAR_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

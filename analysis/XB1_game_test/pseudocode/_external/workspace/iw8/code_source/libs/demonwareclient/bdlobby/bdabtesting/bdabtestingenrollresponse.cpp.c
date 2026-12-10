@@ -6,7 +6,7 @@
 
 bdABTestingEnrollResponse * __thiscall
 bdABTestingEnrollResponse::bdABTestingEnrollResponse
-          (bdABTestingEnrollResponse *this,bdABTestingEnrollment *param_1,uint param_2)
+          (bdABTestingEnrollResponse *this,bdABTestingEnrollment *enrollments,uint maxEnrollments)
 
 {
   int in_R9D;
@@ -22,9 +22,9 @@ bdABTestingEnrollResponse::bdABTestingEnrollResponse
   *(undefined ***)&this->field_0x10 = &_vftable_;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_enrollments = param_1;
+  this->m_enrollments = enrollments;
   this->m_numEnrollments = 0;
-  this->m_maxEnrollments = param_2;
+  this->m_maxEnrollments = maxEnrollments;
   return this;
 }
 
@@ -33,12 +33,12 @@ bdABTestingEnrollResponse::bdABTestingEnrollResponse
 
 void __thiscall
 bdABTestingEnrollResponse::init
-          (bdABTestingEnrollResponse *this,bdABTestingEnrollment *param_1,uint param_2)
+          (bdABTestingEnrollResponse *this,bdABTestingEnrollment *enrollments,uint maxEnrollments)
 
 {
-  this->m_enrollments = param_1;
+  this->m_enrollments = enrollments;
   this->m_numEnrollments = 0;
-  this->m_maxEnrollments = param_2;
+  this->m_maxEnrollments = maxEnrollments;
   return;
 }
 
@@ -71,8 +71,8 @@ void __thiscall bdABTestingEnrollResponse::reset(bdABTestingEnrollResponse *this
 
 bool __thiscall
 bdABTestingEnrollResponse::deserializeWithLobbyService
-          (bdABTestingEnrollResponse *this,bdStructBufferDeserializer *param_1,
-          bdLobbyService *param_2)
+          (bdABTestingEnrollResponse *this,bdStructBufferDeserializer *deserializer,
+          bdLobbyService *lobbyService)
 
 {
   bool bVar1;
@@ -96,11 +96,11 @@ bdABTestingEnrollResponse::deserializeWithLobbyService
   local_38 = __security_cookie ^ (ulonglong)auStackY_30a8;
   uVar3 = 0;
   local_3058[0] = 0;
-  bVar1 = bdHTTPProxyResponse::deserializeStatusCode((bdHTTPProxyResponse *)this,param_1,local_3058)
-  ;
+  bVar1 = bdHTTPProxyResponse::deserializeStatusCode
+                    ((bdHTTPProxyResponse *)this,deserializer,local_3058);
   if (bVar1) {
     bVar1 = bdHTTPProxyResponse::deserializeBody
-                      ((bdHTTPProxyResponse *)this,param_1,local_1fd8,0x1fa0);
+                      ((bdHTTPProxyResponse *)this,deserializer,local_1fd8,0x1fa0);
     if (!bVar1) goto LAB_1435ae6f3;
     bVar1 = true;
   }
@@ -128,8 +128,8 @@ LAB_1435ae752:
   memset(local_2fd8,0,0x1000);
   if (bVar1) {
     bVar1 = bdJSONDeserializer::getString(&local_3048,"ABToken",local_2fd8,0x1000);
-    if ((!bVar1) || (param_2 == (bdLobbyService *)0x0)) goto LAB_1435ae7a9;
-    bVar1 = bdLobbyService::setABTestingTokenAndExpiry(param_2,local_2fd8,local_3050);
+    if ((!bVar1) || (lobbyService == (bdLobbyService *)0x0)) goto LAB_1435ae7a9;
+    bVar1 = bdLobbyService::setABTestingTokenAndExpiry(lobbyService,local_2fd8,local_3050);
     if (!bVar1) goto LAB_1435ae7a9;
     bVar1 = true;
   }
@@ -137,7 +137,7 @@ LAB_1435ae752:
 LAB_1435ae7a9:
     bVar1 = false;
   }
-  this_00 = bdLobbyService::getAchievementsEngineService(param_2);
+  this_00 = bdLobbyService::getAchievementsEngineService(lobbyService);
   bdAchievementsEngineService::setABTestingToken(this_00,local_2fd8);
   bdJSONDeserializer::bdJSONDeserializer(&local_3028);
   if (bVar1) {
@@ -192,7 +192,7 @@ LAB_1435ae890:
 
 bdHandleStatus __thiscall
 bdABTestingEnrollResponse::handleReplySuccess
-          (bdABTestingEnrollResponse *this,bdRESTResponseMessage *param_1)
+          (bdABTestingEnrollResponse *this,bdRESTResponseMessage *reply)
 
 {
   bool bVar1;
@@ -214,7 +214,7 @@ bdABTestingEnrollResponse::handleReplySuccess
   local_1050 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_10e8;
   bdJSONDeserializer::bdJSONDeserializer(&local_1090);
-  bVar1 = bdRESTResponseMessage::getBodyAsJSON(param_1,&local_1090);
+  bVar1 = bdRESTResponseMessage::getBodyAsJSON(reply,&local_1090);
   if (bVar1) {
     bVar1 = bdJSONDeserializer::isObject(&local_1090);
     if (!bVar1) goto LAB_1435aea09;
@@ -233,9 +233,9 @@ LAB_1435aea11:
   if (bVar1) {
     bVar1 = bdJSONDeserializer::getString(&local_1090,"ABToken",local_1028,0x1000);
     if (!bVar1) goto LAB_1435aea75;
-    pbVar2 = bdRESTResponseMessage::getLobbyService(param_1);
+    pbVar2 = bdRESTResponseMessage::getLobbyService(reply);
     if (pbVar2 == (bdLobbyService *)0x0) goto LAB_1435aea75;
-    pbVar2 = bdRESTResponseMessage::getLobbyService(param_1);
+    pbVar2 = bdRESTResponseMessage::getLobbyService(reply);
     bVar1 = bdLobbyService::setABTestingTokenAndExpiry(pbVar2,local_1028,local_1098);
     if (!bVar1) goto LAB_1435aea75;
     bVar1 = true;
@@ -300,7 +300,7 @@ LAB_1435aeb5a:
 
 bool __thiscall
 bdABTestingEnrollResponse::serialize
-          (bdABTestingEnrollResponse *this,bdStructBufferSerializer *param_1)
+          (bdABTestingEnrollResponse *this,bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",

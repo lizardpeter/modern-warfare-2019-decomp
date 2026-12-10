@@ -39,73 +39,73 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 DynEnt_ScriptablePhysicsLaunch
-          (LocalClientNum_t param_1,uint param_2,XModel *param_3,vec3_t *param_4,vec3_t *param_5,
-          vec3_t *param_6,vec3_t *param_7)
+          (LocalClientNum_t localClientNum,uint dynEntId,XModel *model,vec3_t *launchPos,
+          vec3_t *launchAngles,vec3_t *linVel,vec3_t *angVel)
 
 {
-  Physics_WorldId PVar1;
-  bool bVar2;
-  uint uVar3;
-  hknpBodyId hVar4;
+  Physics_WorldId worldId;
+  bool bVar1;
+  uint uVar2;
+  hknpBodyId hVar3;
+  DynEntityClient *pDVar4;
   DynEntityClient *pDVar5;
-  DynEntityClient *pDVar6;
-  DynEntityPose *pDVar7;
-  DynEntityDef *pDVar8;
+  DynEntityPose *pDVar6;
+  DynEntityDef *pDVar7;
   undefined4 extraout_var;
-  uint uVar9;
+  uint uVar8;
   short local_res8 [4];
   undefined1 local_res20 [8];
   
-  pDVar5 = DynEnt_GetClient(param_1,param_2,DYNENT_BASIS_MODEL);
-  if (pDVar5 == (DynEntityClient *)0x0) {
+  pDVar4 = DynEnt_GetClient(localClientNum,dynEntId,DYNENT_BASIS_MODEL);
+  if (pDVar4 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp",
                        0x32,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
   }
-  PVar1 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  bVar2 = WorldCollision_IsCollisionReadyAt(PVar1,(vec2_t *)param_4,local_res8);
-  if (bVar2) {
-    pDVar6 = DynEnt_GetClient(param_1,param_2,DYNENT_BASIS_MODEL);
-    if (pDVar6 == (DynEntityClient *)0x0) {
+  worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  bVar1 = WorldCollision_IsCollisionReadyAt(worldId,(vec2_t *)launchPos,local_res8);
+  if (bVar1) {
+    pDVar5 = DynEnt_GetClient(localClientNum,dynEntId,DYNENT_BASIS_MODEL);
+    if (pDVar5 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp"
                          ,100,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
     }
-    pDVar6->flags = pDVar6->flags | 1;
-    pDVar7 = DynEnt_GetPose(param_1,param_2,DYNENT_BASIS_MODEL);
-    pDVar8 = DynEnt_GetDef(param_2,DYNENT_BASIS_MODEL);
-    if (pDVar7 == (DynEntityPose *)0x0) {
+    pDVar5->flags = pDVar5->flags | 1;
+    pDVar6 = DynEnt_GetPose(localClientNum,dynEntId,DYNENT_BASIS_MODEL);
+    pDVar7 = DynEnt_GetDef(dynEntId,DYNENT_BASIS_MODEL);
+    if (pDVar6 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp"
                          ,0x9c,ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
     }
-    if (pDVar8 == (DynEntityDef *)0x0) {
+    if (pDVar7 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp"
                          ,0x9d,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
     }
-    (pDVar7->pose).origin.v[0] = param_4->v[0];
-    (pDVar7->pose).origin.v[1] = param_4->v[1];
-    (pDVar7->pose).origin.v[2] = param_4->v[2];
-    AnglesToQuat(param_5,&(pDVar7->pose).quat);
-    (pDVar7->posePart0).origin.v[0] = (pDVar7->pose).origin.v[0];
-    (pDVar7->posePart0).origin.v[1] = (pDVar7->pose).origin.v[1];
-    (pDVar7->posePart0).origin.v[2] = (pDVar7->pose).origin.v[2];
-    (pDVar7->posePart0).quat.v[0] = (pDVar7->pose).quat.v[0];
-    (pDVar7->posePart0).quat.v[1] = (pDVar7->pose).quat.v[1];
-    (pDVar7->posePart0).quat.v[2] = (pDVar7->pose).quat.v[2];
-    (pDVar7->posePart0).quat.v[3] = (pDVar7->pose).quat.v[3];
-    (pDVar8->initialPose).origin.v[0] = (pDVar7->pose).origin.v[0];
-    (pDVar8->initialPose).origin.v[1] = (pDVar7->pose).origin.v[1];
-    (pDVar8->initialPose).origin.v[2] = (pDVar7->pose).origin.v[2];
-    (pDVar8->initialPose).quat.v[0] = (pDVar7->pose).quat.v[0];
-    (pDVar8->initialPose).quat.v[1] = (pDVar7->pose).quat.v[1];
-    (pDVar8->initialPose).quat.v[2] = (pDVar7->pose).quat.v[2];
-    (pDVar8->initialPose).quat.v[3] = (pDVar7->pose).quat.v[3];
-    DynEnt_ChangeActiveModelForScriptable(param_1,param_2,param_3);
-    uVar3 = Physics_GetNumRigidBodys(PVar1,pDVar5->physicsSystemId);
-    uVar9 = 0;
-    if (uVar3 != 0) {
+    (pDVar6->pose).origin.v[0] = launchPos->v[0];
+    (pDVar6->pose).origin.v[1] = launchPos->v[1];
+    (pDVar6->pose).origin.v[2] = launchPos->v[2];
+    AnglesToQuat(launchAngles,&(pDVar6->pose).quat);
+    (pDVar6->posePart0).origin.v[0] = (pDVar6->pose).origin.v[0];
+    (pDVar6->posePart0).origin.v[1] = (pDVar6->pose).origin.v[1];
+    (pDVar6->posePart0).origin.v[2] = (pDVar6->pose).origin.v[2];
+    (pDVar6->posePart0).quat.v[0] = (pDVar6->pose).quat.v[0];
+    (pDVar6->posePart0).quat.v[1] = (pDVar6->pose).quat.v[1];
+    (pDVar6->posePart0).quat.v[2] = (pDVar6->pose).quat.v[2];
+    (pDVar6->posePart0).quat.v[3] = (pDVar6->pose).quat.v[3];
+    (pDVar7->initialPose).origin.v[0] = (pDVar6->pose).origin.v[0];
+    (pDVar7->initialPose).origin.v[1] = (pDVar6->pose).origin.v[1];
+    (pDVar7->initialPose).origin.v[2] = (pDVar6->pose).origin.v[2];
+    (pDVar7->initialPose).quat.v[0] = (pDVar6->pose).quat.v[0];
+    (pDVar7->initialPose).quat.v[1] = (pDVar6->pose).quat.v[1];
+    (pDVar7->initialPose).quat.v[2] = (pDVar6->pose).quat.v[2];
+    (pDVar7->initialPose).quat.v[3] = (pDVar6->pose).quat.v[3];
+    DynEnt_ChangeActiveModelForScriptable(localClientNum,dynEntId,model);
+    uVar2 = Physics_GetNumRigidBodys(worldId,pDVar4->physicsSystemId);
+    uVar8 = 0;
+    if (uVar2 != 0) {
       do {
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -114,7 +114,7 @@ DynEnt_ScriptablePhysicsLaunch
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -123,14 +123,14 @@ DynEnt_ScriptablePhysicsLaunch
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if (pDVar5->physicsSystemId == 0xffffffff) {
+        if (pDVar4->physicsSystemId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 * 3 + 1 < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (localClientNum * 3 + 1 < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -139,7 +139,7 @@ DynEnt_ScriptablePhysicsLaunch
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (PVar1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -148,18 +148,18 @@ DynEnt_ScriptablePhysicsLaunch
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar4 = HavokPhysics_GetRigidBodyID
-                          ((Physics_WorldId)local_res20,PVar1,pDVar5->physicsSystemId);
-        if ((*(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex) & 0xffffff) == 0xffffff) {
+        hVar3 = HavokPhysics_GetRigidBodyID
+                          ((Physics_WorldId)local_res20,worldId,pDVar4->physicsSystemId);
+        if ((*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex) & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp"
                              ,0x46,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s")
           ;
         }
         Physics_SetRigidBodyLinAngVel
-                  (PVar1,*(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex),param_6,param_7);
-        uVar9 = uVar9 + 1;
-      } while (uVar9 < uVar3);
+                  (worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),linVel,angVel);
+        uVar8 = uVar8 + 1;
+      } while (uVar8 < uVar2);
     }
   }
   return;
@@ -184,20 +184,20 @@ DynEnt_ScriptablePhysicsLaunch
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DynEnt_ActivateForScriptable(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl DynEnt_ActivateForScriptable(LocalClientNum_t localClientNum,uint dynEntId,bool active)
 
 {
   DynEntityClient *pDVar1;
   ushort uVar2;
   
-  pDVar1 = DynEnt_GetClient(param_1,param_2,DYNENT_BASIS_MODEL);
+  pDVar1 = DynEnt_GetClient(localClientNum,dynEntId,DYNENT_BASIS_MODEL);
   if (pDVar1 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp",
                        100,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
   }
   uVar2 = pDVar1->flags | 1;
-  if (!param_3) {
+  if (!active) {
     uVar2 = pDVar1->flags & 0xfffe;
   }
   pDVar1->flags = uVar2;
@@ -225,14 +225,15 @@ void __cdecl DynEnt_ActivateForScriptable(LocalClientNum_t param_1,uint param_2,
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
 void __cdecl
-DynEnt_ScriptableSetPosition(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,vec3_t *param_4)
+DynEnt_ScriptableSetPosition
+          (LocalClientNum_t localClientNum,uint dynEntId,vec3_t *origin,vec3_t *angles)
 
 {
   DynEntityPose *pDVar1;
   DynEntityDef *pDVar2;
   
-  pDVar1 = DynEnt_GetPose(param_1,param_2,DYNENT_BASIS_MODEL);
-  pDVar2 = DynEnt_GetDef(param_2,DYNENT_BASIS_MODEL);
+  pDVar1 = DynEnt_GetPose(localClientNum,dynEntId,DYNENT_BASIS_MODEL);
+  pDVar2 = DynEnt_GetDef(dynEntId,DYNENT_BASIS_MODEL);
   if (pDVar1 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp",
@@ -243,10 +244,10 @@ DynEnt_ScriptableSetPosition(LocalClientNum_t param_1,uint param_2,vec3_t *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp",
                        0x9d,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  (pDVar1->pose).origin.v[0] = param_3->v[0];
-  (pDVar1->pose).origin.v[1] = param_3->v[1];
-  (pDVar1->pose).origin.v[2] = param_3->v[2];
-  AnglesToQuat(param_4,&(pDVar1->pose).quat);
+  (pDVar1->pose).origin.v[0] = origin->v[0];
+  (pDVar1->pose).origin.v[1] = origin->v[1];
+  (pDVar1->pose).origin.v[2] = origin->v[2];
+  AnglesToQuat(angles,&(pDVar1->pose).quat);
   (pDVar1->posePart0).origin.v[0] = (pDVar1->pose).origin.v[0];
   (pDVar1->posePart0).origin.v[1] = (pDVar1->pose).origin.v[1];
   (pDVar1->posePart0).origin.v[2] = (pDVar1->pose).origin.v[2];
@@ -287,57 +288,57 @@ DynEnt_ScriptableSetPosition(LocalClientNum_t param_1,uint param_2,vec3_t *param
 
 bool __cdecl
 DynEnt_ScriptableUpdatePosition
-          (LocalClientNum_t param_1,uint param_2,vec3_t *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,uint dynEntId,vec3_t *outOrigin,vec3_t *outAngles)
 
 {
   bool bVar1;
   DynEntityClient *pDVar2;
-  vec4_t *pvVar3;
-  DynEntityPose *pDVar4;
-  byte bVar5;
+  vec4_t *quat;
+  DynEntityPose *pDVar3;
+  byte bVar4;
   undefined1 auStackY_a8 [32];
   vec4_t local_78;
   tmat33_t<vec3_t> local_68;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pDVar2 = DynEnt_GetClient(param_1,param_2,DYNENT_BASIS_MODEL);
+  pDVar2 = DynEnt_GetClient(localClientNum,dynEntId,DYNENT_BASIS_MODEL);
   if (pDVar2 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp",
                        0x88,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
   }
-  bVar5 = (byte)pDVar2->flags;
-  if ((bVar5 & 0x41) == 0x41 || (bVar5 & 0x81) == 0x81) {
-    pvVar3 = (vec4_t *)DynEnt_GetPose(param_1,param_2,DYNENT_BASIS_MODEL);
-    if (pvVar3 == (vec4_t *)0x0) {
+  bVar4 = (byte)pDVar2->flags;
+  if ((bVar4 & 0x41) == 0x41 || (bVar4 & 0x81) == 0x81) {
+    quat = (vec4_t *)DynEnt_GetPose(localClientNum,dynEntId,DYNENT_BASIS_MODEL);
+    if (quat == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp"
                          ,0xb6,ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
     }
-    param_3->v[0] = pvVar3[1].v[0];
-    param_3->v[1] = *(float *)((longlong)pvVar3 + 0x14);
-    param_3->v[2] = *(float *)((longlong)pvVar3 + 0x18);
-    QuatToAxis(pvVar3,&local_68);
-    AxisToAngles(&local_68,param_4);
+    outOrigin->v[0] = quat[1].v[0];
+    outOrigin->v[1] = *(float *)((longlong)quat + 0x14);
+    outOrigin->v[2] = *(float *)((longlong)quat + 0x18);
+    QuatToAxis(quat,&local_68);
+    AxisToAngles(&local_68,outAngles);
     bVar1 = true;
   }
   else {
-    pDVar2 = DynEnt_GetClient(param_1,param_2,DYNENT_BASIS_MODEL);
+    pDVar2 = DynEnt_GetClient(localClientNum,dynEntId,DYNENT_BASIS_MODEL);
     if (pDVar2 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp"
                          ,0x7b,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
     }
     if ((pDVar2->flags & 1) != 0) {
-      pDVar4 = DynEnt_GetPose(param_1,param_2,DYNENT_BASIS_MODEL);
-      if (pDVar4 == (DynEntityPose *)0x0) {
+      pDVar3 = DynEnt_GetPose(localClientNum,dynEntId,DYNENT_BASIS_MODEL);
+      if (pDVar3 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp"
                            ,200,ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
       }
-      AnglesToQuat(param_4,&local_78);
-      bVar1 = VecNCompareCustomEpsilon((pDVar4->posePart0).origin.v,param_3->v,1.0,3);
+      AnglesToQuat(outAngles,&local_78);
+      bVar1 = VecNCompareCustomEpsilon((pDVar3->posePart0).origin.v,outOrigin->v,1.0,3);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp"
@@ -345,10 +346,10 @@ DynEnt_ScriptableUpdatePosition
                            "(Vec3CompareCustomEpsilon( dynEntPose->posePart0.origin, outOrigin, 1.0f ))"
                            ,"%s");
       }
-      if (ABS(local_78.v[1] * (pDVar4->posePart0).quat.v[1] +
-              local_78.v[0] * (pDVar4->posePart0).quat.v[0] +
-              local_78.v[2] * (pDVar4->posePart0).quat.v[2] +
-              local_78.v[3] * (pDVar4->posePart0).quat.v[3]) < 0.9) {
+      if (ABS(local_78.v[1] * (pDVar3->posePart0).quat.v[1] +
+              local_78.v[0] * (pDVar3->posePart0).quat.v[0] +
+              local_78.v[2] * (pDVar3->posePart0).quat.v[2] +
+              local_78.v[3] * (pDVar3->posePart0).quat.v[3]) < 0.9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp"
                            ,0xcd,ASSERT_TYPE_ASSERT,
@@ -383,67 +384,66 @@ DynEnt_ScriptableUpdatePosition
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
 void __cdecl
-DynEnt_ChangeActiveModelForScriptable(LocalClientNum_t param_1,uint param_2,XModel *param_3)
+DynEnt_ChangeActiveModelForScriptable(LocalClientNum_t localClientNum,uint dynEntId,XModel *model)
 
 {
   bool bVar1;
   DynEntityDef *pDVar2;
-  DynEntityClient *pDVar3;
-  XModel *pXVar4;
-  PhysicsAsset *pPVar5;
+  DynEntityClient *dynEntClient;
+  XModel *detailModel;
+  PhysicsAsset *physicsAsset;
   int local_res18 [2];
   
-  pDVar2 = DynEnt_GetDef(param_2,DYNENT_BASIS_MODEL);
-  pDVar3 = DynEnt_GetClient(param_1,param_2,DYNENT_BASIS_MODEL);
+  pDVar2 = DynEnt_GetDef(dynEntId,DYNENT_BASIS_MODEL);
+  dynEntClient = DynEnt_GetClient(localClientNum,dynEntId,DYNENT_BASIS_MODEL);
   if (pDVar2 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp",
                        0xfc,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  if (pDVar3 != (DynEntityClient *)0x0) {
-    DynEnt_UnlinkEntity(param_1,param_2,DYNENT_BASIS_MODEL,false,true);
-    pXVar4 = (XModel *)0x0;
-    pDVar3->activeModel = param_3;
-    pDVar3->spawnCollisionCacheCount = 0;
-    pDVar3->flags = pDVar3->flags & 0xffef | 0x40;
-    if ((param_3 == (XModel *)0x0) || (param_3->detailCollision == (XModelDetailCollision *)0x0)) {
+  if (dynEntClient != (DynEntityClient *)0x0) {
+    DynEnt_UnlinkEntity(localClientNum,dynEntId,DYNENT_BASIS_MODEL,false,true);
+    detailModel = (XModel *)0x0;
+    dynEntClient->activeModel = model;
+    dynEntClient->spawnCollisionCacheCount = 0;
+    dynEntClient->flags = dynEntClient->flags & 0xffef | 0x40;
+    if ((model == (XModel *)0x0) || (model->detailCollision == (XModelDetailCollision *)0x0)) {
       bVar1 = false;
     }
     else {
-      bVar1 = DB_IsXAssetTransient
-                        (ASSET_TYPE_XMODEL_DETAIL_COLLISION,param_3->detailCollision->name);
+      bVar1 = DB_IsXAssetTransient(ASSET_TYPE_XMODEL_DETAIL_COLLISION,model->detailCollision->name);
     }
     pDVar2->isTransient = bVar1;
     if (bVar1 != false) {
-      pDVar3->flags = pDVar3->flags | 0x10;
+      dynEntClient->flags = dynEntClient->flags | 0x10;
     }
-    if (param_3 == (XModel *)0x0) {
-      pPVar5 = (PhysicsAsset *)0x0;
+    if (model == (XModel *)0x0) {
+      physicsAsset = (PhysicsAsset *)0x0;
     }
     else {
-      pPVar5 = param_3->physicsAsset;
-      if ((param_3->detailCollision != (XModelDetailCollision *)0x0) &&
-         (param_3->detailCollision->physicsLODDataSize != 0)) {
-        pXVar4 = param_3;
+      physicsAsset = model->physicsAsset;
+      if ((model->detailCollision != (XModelDetailCollision *)0x0) &&
+         (model->detailCollision->physicsLODDataSize != 0)) {
+        detailModel = model;
       }
     }
-    if ((pDVar3->flags & 2) == 0) {
-      DynEnt_SetupPhysics(param_1,param_2,DYNENT_BASIS_MODEL,param_3,pPVar5,-1,pXVar4,false,false,
-                          false);
+    if ((dynEntClient->flags & 2) == 0) {
+      DynEnt_SetupPhysics(localClientNum,dynEntId,DYNENT_BASIS_MODEL,model,physicsAsset,-1,
+                          detailModel,false,false,false);
     }
     else {
-      DynEnt_ReplacePhysicsForModelSwap(param_1,param_2,param_3,pPVar5,pXVar4);
+      DynEnt_ReplacePhysicsForModelSwap(localClientNum,dynEntId,model,physicsAsset,detailModel);
     }
-    if (pDVar3->activeModel != (XModel *)0x0) {
+    if (dynEntClient->activeModel != (XModel *)0x0) {
       local_res18[0] = 0;
       bVar1 = DynEnt_UpdatePoseModel
-                        (param_1,param_2,local_res18,local_res18,local_res18,local_res18,local_res18
-                         ,local_res18);
+                        (localClientNum,dynEntId,local_res18,local_res18,local_res18,local_res18,
+                         local_res18,local_res18);
       if (bVar1) {
-        DynEnt_LinkModel(param_1,param_2);
+        DynEnt_LinkModel(localClientNum,dynEntId);
       }
     }
-    FX_ReleaseDynEntMarks(param_1,pDVar3);
+    FX_ReleaseDynEntMarks(localClientNum,dynEntClient);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -469,7 +469,7 @@ DynEnt_ChangeActiveModelForScriptable(LocalClientNum_t param_1,uint param_2,XMod
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl DynEnt_IsValidScriptableModel(XModel *param_1,uint param_2)
+bool __cdecl DynEnt_IsValidScriptableModel(XModel *model,uint rigidSurfLimit)
 
 {
   int iVar1;
@@ -477,23 +477,23 @@ bool __cdecl DynEnt_IsValidScriptableModel(XModel *param_1,uint param_2)
   longlong lVar3;
   XSurface *local_res8;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp",
                        0x137,ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (param_2 == 0) {
+  if (rigidSurfLimit == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_scriptable.cpp",
                        0x138,ASSERT_TYPE_ASSERT,"(rigidSurfLimit)","%s");
   }
-  if (param_1->numLods == '\0') {
+  if (model->numLods == '\0') {
     Com_PrintWarning(0xe,
                      "DynEnt_IsValidScriptableModel: No LODs specified for \'%s\'. Must use visible models for dynents.\n"
                     );
     return false;
   }
-  iVar1 = XModelGetSurfaces(param_1,&local_res8,0);
+  iVar1 = XModelGetSurfaces(model,&local_res8,0);
   if (iVar1 == 0) {
     Com_PrintWarning(0xe,
                      "DynEnt_IsValidScriptableModel: No surfaces specified for \'%s\'. Must use visible models for dynents.\n"

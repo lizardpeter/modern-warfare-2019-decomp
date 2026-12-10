@@ -151,7 +151,8 @@ bdReference<bdAntiCheatChallenges>::~bdReference<bdAntiCheatChallenges>
 
 void __thiscall
 dwLobbyEventHandler<0>::onChallengesReceived
-          (dwLobbyEventHandler<0> *this,ulong64 param_1,bdReference<bdAntiCheatChallenges> param_2)
+          (dwLobbyEventHandler<0> *this,ulong64 __formal,
+          bdReference<bdAntiCheatChallenges> challenges)
 
 {
   int *piVar1;
@@ -159,25 +160,25 @@ dwLobbyEventHandler<0>::onChallengesReceived
   undefined8 *puVar3;
   longlong local_res20;
   
-  local_res20 = (param_2.m_ptr)->_padding_;
+  local_res20 = (challenges.m_ptr)->_padding_;
   if (local_res20 != 0) {
     LOCK();
     *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
     UNLOCK();
   }
   LiveAntiCheat_OnChallengesReceived(0,(bdAntiCheatChallenges *)&local_res20);
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((challenges.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((challenges.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(challenges.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (challenges.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -188,7 +189,8 @@ dwLobbyEventHandler<0>::onChallengesReceived
 
 void __thiscall
 dwLobbyEventHandler<1>::onChallengesReceived
-          (dwLobbyEventHandler<1> *this,ulong64 param_1,bdReference<bdAntiCheatChallenges> param_2)
+          (dwLobbyEventHandler<1> *this,ulong64 __formal,
+          bdReference<bdAntiCheatChallenges> challenges)
 
 {
   int *piVar1;
@@ -196,25 +198,25 @@ dwLobbyEventHandler<1>::onChallengesReceived
   undefined8 *puVar3;
   longlong local_res20;
   
-  local_res20 = (param_2.m_ptr)->_padding_;
+  local_res20 = (challenges.m_ptr)->_padding_;
   if (local_res20 != 0) {
     LOCK();
     *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
     UNLOCK();
   }
   LiveAntiCheat_OnChallengesReceived(1,(bdAntiCheatChallenges *)&local_res20);
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((challenges.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((challenges.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(challenges.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (challenges.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -225,7 +227,8 @@ dwLobbyEventHandler<1>::onChallengesReceived
 
 void __thiscall
 dwLobbyEventHandler<2>::onChallengesReceived
-          (dwLobbyEventHandler<2> *this,ulong64 param_1,bdReference<bdAntiCheatChallenges> param_2)
+          (dwLobbyEventHandler<2> *this,ulong64 __formal,
+          bdReference<bdAntiCheatChallenges> challenges)
 
 {
   int *piVar1;
@@ -233,25 +236,25 @@ dwLobbyEventHandler<2>::onChallengesReceived
   undefined8 *puVar3;
   longlong local_res20;
   
-  local_res20 = (param_2.m_ptr)->_padding_;
+  local_res20 = (challenges.m_ptr)->_padding_;
   if (local_res20 != 0) {
     LOCK();
     *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
     UNLOCK();
   }
   LiveAntiCheat_OnChallengesReceived(2,(bdAntiCheatChallenges *)&local_res20);
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((challenges.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((challenges.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(challenges.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (challenges.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -262,7 +265,8 @@ dwLobbyEventHandler<2>::onChallengesReceived
 
 void __thiscall
 dwLobbyEventHandler<3>::onChallengesReceived
-          (dwLobbyEventHandler<3> *this,ulong64 param_1,bdReference<bdAntiCheatChallenges> param_2)
+          (dwLobbyEventHandler<3> *this,ulong64 __formal,
+          bdReference<bdAntiCheatChallenges> challenges)
 
 {
   int *piVar1;
@@ -270,25 +274,25 @@ dwLobbyEventHandler<3>::onChallengesReceived
   undefined8 *puVar3;
   longlong local_res20;
   
-  local_res20 = (param_2.m_ptr)->_padding_;
+  local_res20 = (challenges.m_ptr)->_padding_;
   if (local_res20 != 0) {
     LOCK();
     *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
     UNLOCK();
   }
   LiveAntiCheat_OnChallengesReceived(3,(bdAntiCheatChallenges *)&local_res20);
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((challenges.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((challenges.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(challenges.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (challenges.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -299,7 +303,8 @@ dwLobbyEventHandler<3>::onChallengesReceived
 
 void __thiscall
 dwLobbyEventHandler<4>::onChallengesReceived
-          (dwLobbyEventHandler<4> *this,ulong64 param_1,bdReference<bdAntiCheatChallenges> param_2)
+          (dwLobbyEventHandler<4> *this,ulong64 __formal,
+          bdReference<bdAntiCheatChallenges> challenges)
 
 {
   int *piVar1;
@@ -307,25 +312,25 @@ dwLobbyEventHandler<4>::onChallengesReceived
   undefined8 *puVar3;
   longlong local_res20;
   
-  local_res20 = (param_2.m_ptr)->_padding_;
+  local_res20 = (challenges.m_ptr)->_padding_;
   if (local_res20 != 0) {
     LOCK();
     *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
     UNLOCK();
   }
   LiveAntiCheat_OnChallengesReceived(4,(bdAntiCheatChallenges *)&local_res20);
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((challenges.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((challenges.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(challenges.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (challenges.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -336,7 +341,8 @@ dwLobbyEventHandler<4>::onChallengesReceived
 
 void __thiscall
 dwLobbyEventHandler<5>::onChallengesReceived
-          (dwLobbyEventHandler<5> *this,ulong64 param_1,bdReference<bdAntiCheatChallenges> param_2)
+          (dwLobbyEventHandler<5> *this,ulong64 __formal,
+          bdReference<bdAntiCheatChallenges> challenges)
 
 {
   int *piVar1;
@@ -344,25 +350,25 @@ dwLobbyEventHandler<5>::onChallengesReceived
   undefined8 *puVar3;
   longlong local_res20;
   
-  local_res20 = (param_2.m_ptr)->_padding_;
+  local_res20 = (challenges.m_ptr)->_padding_;
   if (local_res20 != 0) {
     LOCK();
     *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
     UNLOCK();
   }
   LiveAntiCheat_OnChallengesReceived(5,(bdAntiCheatChallenges *)&local_res20);
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((challenges.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((challenges.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(challenges.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (challenges.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -373,7 +379,8 @@ dwLobbyEventHandler<5>::onChallengesReceived
 
 void __thiscall
 dwLobbyEventHandler<6>::onChallengesReceived
-          (dwLobbyEventHandler<6> *this,ulong64 param_1,bdReference<bdAntiCheatChallenges> param_2)
+          (dwLobbyEventHandler<6> *this,ulong64 __formal,
+          bdReference<bdAntiCheatChallenges> challenges)
 
 {
   int *piVar1;
@@ -381,25 +388,25 @@ dwLobbyEventHandler<6>::onChallengesReceived
   undefined8 *puVar3;
   longlong local_res20;
   
-  local_res20 = (param_2.m_ptr)->_padding_;
+  local_res20 = (challenges.m_ptr)->_padding_;
   if (local_res20 != 0) {
     LOCK();
     *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
     UNLOCK();
   }
   LiveAntiCheat_OnChallengesReceived(6,(bdAntiCheatChallenges *)&local_res20);
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((challenges.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((challenges.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(challenges.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (challenges.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -410,7 +417,8 @@ dwLobbyEventHandler<6>::onChallengesReceived
 
 void __thiscall
 dwLobbyEventHandler<7>::onChallengesReceived
-          (dwLobbyEventHandler<7> *this,ulong64 param_1,bdReference<bdAntiCheatChallenges> param_2)
+          (dwLobbyEventHandler<7> *this,ulong64 __formal,
+          bdReference<bdAntiCheatChallenges> challenges)
 
 {
   int *piVar1;
@@ -418,25 +426,25 @@ dwLobbyEventHandler<7>::onChallengesReceived
   undefined8 *puVar3;
   longlong local_res20;
   
-  local_res20 = (param_2.m_ptr)->_padding_;
+  local_res20 = (challenges.m_ptr)->_padding_;
   if (local_res20 != 0) {
     LOCK();
     *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
     UNLOCK();
   }
   LiveAntiCheat_OnChallengesReceived(7,(bdAntiCheatChallenges *)&local_res20);
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((challenges.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((challenges.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(challenges.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (challenges.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -527,10 +535,11 @@ void __thiscall dwLobbyEventHandler<7>::onNewMail(dwLobbyEventHandler<7> *this)
 
 void __thiscall
 dwLobbyEventHandler<0>::onPlayerBanned
-          (dwLobbyEventHandler<0> *this,ulong64 param_1,uint param_2,long64 param_3,uint param_4)
+          (dwLobbyEventHandler<0> *this,ulong64 userID,uint reputationLevel,long64 expiry,
+          uint reason)
 
 {
-  LiveAntiCheat_DWPlayerBanned(0,param_1,param_2);
+  LiveAntiCheat_DWPlayerBanned(0,userID,reputationLevel);
   return;
 }
 
@@ -539,10 +548,11 @@ dwLobbyEventHandler<0>::onPlayerBanned
 
 void __thiscall
 dwLobbyEventHandler<1>::onPlayerBanned
-          (dwLobbyEventHandler<1> *this,ulong64 param_1,uint param_2,long64 param_3,uint param_4)
+          (dwLobbyEventHandler<1> *this,ulong64 userID,uint reputationLevel,long64 expiry,
+          uint reason)
 
 {
-  LiveAntiCheat_DWPlayerBanned(1,param_1,param_2);
+  LiveAntiCheat_DWPlayerBanned(1,userID,reputationLevel);
   return;
 }
 
@@ -551,10 +561,11 @@ dwLobbyEventHandler<1>::onPlayerBanned
 
 void __thiscall
 dwLobbyEventHandler<2>::onPlayerBanned
-          (dwLobbyEventHandler<2> *this,ulong64 param_1,uint param_2,long64 param_3,uint param_4)
+          (dwLobbyEventHandler<2> *this,ulong64 userID,uint reputationLevel,long64 expiry,
+          uint reason)
 
 {
-  LiveAntiCheat_DWPlayerBanned(2,param_1,param_2);
+  LiveAntiCheat_DWPlayerBanned(2,userID,reputationLevel);
   return;
 }
 
@@ -563,10 +574,11 @@ dwLobbyEventHandler<2>::onPlayerBanned
 
 void __thiscall
 dwLobbyEventHandler<3>::onPlayerBanned
-          (dwLobbyEventHandler<3> *this,ulong64 param_1,uint param_2,long64 param_3,uint param_4)
+          (dwLobbyEventHandler<3> *this,ulong64 userID,uint reputationLevel,long64 expiry,
+          uint reason)
 
 {
-  LiveAntiCheat_DWPlayerBanned(3,param_1,param_2);
+  LiveAntiCheat_DWPlayerBanned(3,userID,reputationLevel);
   return;
 }
 
@@ -575,10 +587,11 @@ dwLobbyEventHandler<3>::onPlayerBanned
 
 void __thiscall
 dwLobbyEventHandler<4>::onPlayerBanned
-          (dwLobbyEventHandler<4> *this,ulong64 param_1,uint param_2,long64 param_3,uint param_4)
+          (dwLobbyEventHandler<4> *this,ulong64 userID,uint reputationLevel,long64 expiry,
+          uint reason)
 
 {
-  LiveAntiCheat_DWPlayerBanned(4,param_1,param_2);
+  LiveAntiCheat_DWPlayerBanned(4,userID,reputationLevel);
   return;
 }
 
@@ -587,10 +600,11 @@ dwLobbyEventHandler<4>::onPlayerBanned
 
 void __thiscall
 dwLobbyEventHandler<5>::onPlayerBanned
-          (dwLobbyEventHandler<5> *this,ulong64 param_1,uint param_2,long64 param_3,uint param_4)
+          (dwLobbyEventHandler<5> *this,ulong64 userID,uint reputationLevel,long64 expiry,
+          uint reason)
 
 {
-  LiveAntiCheat_DWPlayerBanned(5,param_1,param_2);
+  LiveAntiCheat_DWPlayerBanned(5,userID,reputationLevel);
   return;
 }
 
@@ -599,10 +613,11 @@ dwLobbyEventHandler<5>::onPlayerBanned
 
 void __thiscall
 dwLobbyEventHandler<6>::onPlayerBanned
-          (dwLobbyEventHandler<6> *this,ulong64 param_1,uint param_2,long64 param_3,uint param_4)
+          (dwLobbyEventHandler<6> *this,ulong64 userID,uint reputationLevel,long64 expiry,
+          uint reason)
 
 {
-  LiveAntiCheat_DWPlayerBanned(6,param_1,param_2);
+  LiveAntiCheat_DWPlayerBanned(6,userID,reputationLevel);
   return;
 }
 
@@ -611,18 +626,18 @@ dwLobbyEventHandler<6>::onPlayerBanned
 
 void __thiscall
 dwLobbyEventHandler<7>::onPlayerBanned
-          (dwLobbyEventHandler<7> *this,ulong64 param_1,uint param_2,long64 param_3,uint param_4)
+          (dwLobbyEventHandler<7> *this,ulong64 userID,uint reputationLevel,long64 expiry,
+          uint reason)
 
 {
-  LiveAntiCheat_DWPlayerBanned(7,param_1,param_2);
+  LiveAntiCheat_DWPlayerBanned(7,userID,reputationLevel);
   return;
 }
 
 
 // 14199DA40  onConsoleBanned  (dw/dwlobbyeventhandler.h:107)
 
-void __thiscall
-dwLobbyEventHandler<0>::onConsoleBanned(dwLobbyEventHandler<0> *this,ulong64 param_1)
+void __thiscall dwLobbyEventHandler<0>::onConsoleBanned(dwLobbyEventHandler<0> *this,ulong64 userID)
 
 {
   LiveAntiCheat_DWPlayerBanned(0,0,0);
@@ -632,8 +647,7 @@ dwLobbyEventHandler<0>::onConsoleBanned(dwLobbyEventHandler<0> *this,ulong64 par
 
 // 14199E0F0  onConsoleBanned  (dw/dwlobbyeventhandler.h:107)
 
-void __thiscall
-dwLobbyEventHandler<1>::onConsoleBanned(dwLobbyEventHandler<1> *this,ulong64 param_1)
+void __thiscall dwLobbyEventHandler<1>::onConsoleBanned(dwLobbyEventHandler<1> *this,ulong64 userID)
 
 {
   LiveAntiCheat_DWPlayerBanned(0,0,0);
@@ -643,8 +657,7 @@ dwLobbyEventHandler<1>::onConsoleBanned(dwLobbyEventHandler<1> *this,ulong64 par
 
 // 14199E7B0  onConsoleBanned  (dw/dwlobbyeventhandler.h:107)
 
-void __thiscall
-dwLobbyEventHandler<2>::onConsoleBanned(dwLobbyEventHandler<2> *this,ulong64 param_1)
+void __thiscall dwLobbyEventHandler<2>::onConsoleBanned(dwLobbyEventHandler<2> *this,ulong64 userID)
 
 {
   LiveAntiCheat_DWPlayerBanned(0,0,0);
@@ -654,8 +667,7 @@ dwLobbyEventHandler<2>::onConsoleBanned(dwLobbyEventHandler<2> *this,ulong64 par
 
 // 14199EE70  onConsoleBanned  (dw/dwlobbyeventhandler.h:107)
 
-void __thiscall
-dwLobbyEventHandler<3>::onConsoleBanned(dwLobbyEventHandler<3> *this,ulong64 param_1)
+void __thiscall dwLobbyEventHandler<3>::onConsoleBanned(dwLobbyEventHandler<3> *this,ulong64 userID)
 
 {
   LiveAntiCheat_DWPlayerBanned(0,0,0);
@@ -665,8 +677,7 @@ dwLobbyEventHandler<3>::onConsoleBanned(dwLobbyEventHandler<3> *this,ulong64 par
 
 // 14199F530  onConsoleBanned  (dw/dwlobbyeventhandler.h:107)
 
-void __thiscall
-dwLobbyEventHandler<4>::onConsoleBanned(dwLobbyEventHandler<4> *this,ulong64 param_1)
+void __thiscall dwLobbyEventHandler<4>::onConsoleBanned(dwLobbyEventHandler<4> *this,ulong64 userID)
 
 {
   LiveAntiCheat_DWPlayerBanned(0,0,0);
@@ -676,8 +687,7 @@ dwLobbyEventHandler<4>::onConsoleBanned(dwLobbyEventHandler<4> *this,ulong64 par
 
 // 14199FBF0  onConsoleBanned  (dw/dwlobbyeventhandler.h:107)
 
-void __thiscall
-dwLobbyEventHandler<5>::onConsoleBanned(dwLobbyEventHandler<5> *this,ulong64 param_1)
+void __thiscall dwLobbyEventHandler<5>::onConsoleBanned(dwLobbyEventHandler<5> *this,ulong64 userID)
 
 {
   LiveAntiCheat_DWPlayerBanned(0,0,0);
@@ -687,8 +697,7 @@ dwLobbyEventHandler<5>::onConsoleBanned(dwLobbyEventHandler<5> *this,ulong64 par
 
 // 1419A02B0  onConsoleBanned  (dw/dwlobbyeventhandler.h:107)
 
-void __thiscall
-dwLobbyEventHandler<6>::onConsoleBanned(dwLobbyEventHandler<6> *this,ulong64 param_1)
+void __thiscall dwLobbyEventHandler<6>::onConsoleBanned(dwLobbyEventHandler<6> *this,ulong64 userID)
 
 {
   LiveAntiCheat_DWPlayerBanned(0,0,0);
@@ -698,8 +707,7 @@ dwLobbyEventHandler<6>::onConsoleBanned(dwLobbyEventHandler<6> *this,ulong64 par
 
 // 1419A0970  onConsoleBanned  (dw/dwlobbyeventhandler.h:107)
 
-void __thiscall
-dwLobbyEventHandler<7>::onConsoleBanned(dwLobbyEventHandler<7> *this,ulong64 param_1)
+void __thiscall dwLobbyEventHandler<7>::onConsoleBanned(dwLobbyEventHandler<7> *this,ulong64 userID)
 
 {
   LiveAntiCheat_DWPlayerBanned(0,0,0);
@@ -714,15 +722,16 @@ dwLobbyEventHandler<7>::onConsoleBanned(dwLobbyEventHandler<7> *this,ulong64 par
 
 void __thiscall
 dwLobbyEventHandler<0>::onGlobalInstantMessage
-          (dwLobbyEventHandler<0> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<0> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   XUID local_18 [2];
   
-  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,0,param_1,param_2,param_3,param_4);
+  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,0,senderID,senderName,message,messageSize);
   XUID::FromUniversalId((ulong64)local_18);
   InviteJoinHSM::OnDWInstantMessageFromUser
-            ((InviteJoinHSM *)&g_invitationHSM,0,local_18[0],param_3,param_4);
+            ((InviteJoinHSM *)&g_invitationHSM,0,local_18[0],message,messageSize);
   return;
 }
 
@@ -734,15 +743,16 @@ dwLobbyEventHandler<0>::onGlobalInstantMessage
 
 void __thiscall
 dwLobbyEventHandler<1>::onGlobalInstantMessage
-          (dwLobbyEventHandler<1> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<1> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   XUID local_18 [2];
   
-  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,1,param_1,param_2,param_3,param_4);
+  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,1,senderID,senderName,message,messageSize);
   XUID::FromUniversalId((ulong64)local_18);
   InviteJoinHSM::OnDWInstantMessageFromUser
-            ((InviteJoinHSM *)&g_invitationHSM,1,local_18[0],param_3,param_4);
+            ((InviteJoinHSM *)&g_invitationHSM,1,local_18[0],message,messageSize);
   return;
 }
 
@@ -754,15 +764,16 @@ dwLobbyEventHandler<1>::onGlobalInstantMessage
 
 void __thiscall
 dwLobbyEventHandler<2>::onGlobalInstantMessage
-          (dwLobbyEventHandler<2> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<2> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   XUID local_18 [2];
   
-  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,2,param_1,param_2,param_3,param_4);
+  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,2,senderID,senderName,message,messageSize);
   XUID::FromUniversalId((ulong64)local_18);
   InviteJoinHSM::OnDWInstantMessageFromUser
-            ((InviteJoinHSM *)&g_invitationHSM,2,local_18[0],param_3,param_4);
+            ((InviteJoinHSM *)&g_invitationHSM,2,local_18[0],message,messageSize);
   return;
 }
 
@@ -774,15 +785,16 @@ dwLobbyEventHandler<2>::onGlobalInstantMessage
 
 void __thiscall
 dwLobbyEventHandler<3>::onGlobalInstantMessage
-          (dwLobbyEventHandler<3> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<3> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   XUID local_18 [2];
   
-  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,3,param_1,param_2,param_3,param_4);
+  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,3,senderID,senderName,message,messageSize);
   XUID::FromUniversalId((ulong64)local_18);
   InviteJoinHSM::OnDWInstantMessageFromUser
-            ((InviteJoinHSM *)&g_invitationHSM,3,local_18[0],param_3,param_4);
+            ((InviteJoinHSM *)&g_invitationHSM,3,local_18[0],message,messageSize);
   return;
 }
 
@@ -794,15 +806,16 @@ dwLobbyEventHandler<3>::onGlobalInstantMessage
 
 void __thiscall
 dwLobbyEventHandler<4>::onGlobalInstantMessage
-          (dwLobbyEventHandler<4> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<4> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   XUID local_18 [2];
   
-  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,4,param_1,param_2,param_3,param_4);
+  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,4,senderID,senderName,message,messageSize);
   XUID::FromUniversalId((ulong64)local_18);
   InviteJoinHSM::OnDWInstantMessageFromUser
-            ((InviteJoinHSM *)&g_invitationHSM,4,local_18[0],param_3,param_4);
+            ((InviteJoinHSM *)&g_invitationHSM,4,local_18[0],message,messageSize);
   return;
 }
 
@@ -814,15 +827,16 @@ dwLobbyEventHandler<4>::onGlobalInstantMessage
 
 void __thiscall
 dwLobbyEventHandler<5>::onGlobalInstantMessage
-          (dwLobbyEventHandler<5> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<5> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   XUID local_18 [2];
   
-  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,5,param_1,param_2,param_3,param_4);
+  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,5,senderID,senderName,message,messageSize);
   XUID::FromUniversalId((ulong64)local_18);
   InviteJoinHSM::OnDWInstantMessageFromUser
-            ((InviteJoinHSM *)&g_invitationHSM,5,local_18[0],param_3,param_4);
+            ((InviteJoinHSM *)&g_invitationHSM,5,local_18[0],message,messageSize);
   return;
 }
 
@@ -834,15 +848,16 @@ dwLobbyEventHandler<5>::onGlobalInstantMessage
 
 void __thiscall
 dwLobbyEventHandler<6>::onGlobalInstantMessage
-          (dwLobbyEventHandler<6> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<6> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   XUID local_18 [2];
   
-  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,6,param_1,param_2,param_3,param_4);
+  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,6,senderID,senderName,message,messageSize);
   XUID::FromUniversalId((ulong64)local_18);
   InviteJoinHSM::OnDWInstantMessageFromUser
-            ((InviteJoinHSM *)&g_invitationHSM,6,local_18[0],param_3,param_4);
+            ((InviteJoinHSM *)&g_invitationHSM,6,local_18[0],message,messageSize);
   return;
 }
 
@@ -854,15 +869,16 @@ dwLobbyEventHandler<6>::onGlobalInstantMessage
 
 void __thiscall
 dwLobbyEventHandler<7>::onGlobalInstantMessage
-          (dwLobbyEventHandler<7> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<7> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   XUID local_18 [2];
   
-  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,7,param_1,param_2,param_3,param_4);
+  OnlineMgr::HandleDWInstantMessage(&g_onlineMgr,7,senderID,senderName,message,messageSize);
   XUID::FromUniversalId((ulong64)local_18);
   InviteJoinHSM::OnDWInstantMessageFromUser
-            ((InviteJoinHSM *)&g_invitationHSM,7,local_18[0],param_3,param_4);
+            ((InviteJoinHSM *)&g_invitationHSM,7,local_18[0],message,messageSize);
   return;
 }
 
@@ -871,7 +887,7 @@ dwLobbyEventHandler<7>::onGlobalInstantMessage
 
 void __thiscall
 dwLobbyEventHandler<0>::onPlayerStabilised
-          (dwLobbyEventHandler<0> *this,ulong64 param_1,ulong64 param_2)
+          (dwLobbyEventHandler<0> *this,ulong64 userID,ulong64 stabilisationTime)
 
 {
   Com_PrintError(0x19,"onPlayerStabilised userID %llu, stabilisationTime %llu\n");
@@ -883,7 +899,7 @@ dwLobbyEventHandler<0>::onPlayerStabilised
 
 void __thiscall
 dwLobbyEventHandler<1>::onPlayerStabilised
-          (dwLobbyEventHandler<1> *this,ulong64 param_1,ulong64 param_2)
+          (dwLobbyEventHandler<1> *this,ulong64 userID,ulong64 stabilisationTime)
 
 {
   Com_PrintError(0x19,"onPlayerStabilised userID %llu, stabilisationTime %llu\n");
@@ -895,7 +911,7 @@ dwLobbyEventHandler<1>::onPlayerStabilised
 
 void __thiscall
 dwLobbyEventHandler<2>::onPlayerStabilised
-          (dwLobbyEventHandler<2> *this,ulong64 param_1,ulong64 param_2)
+          (dwLobbyEventHandler<2> *this,ulong64 userID,ulong64 stabilisationTime)
 
 {
   Com_PrintError(0x19,"onPlayerStabilised userID %llu, stabilisationTime %llu\n");
@@ -907,7 +923,7 @@ dwLobbyEventHandler<2>::onPlayerStabilised
 
 void __thiscall
 dwLobbyEventHandler<3>::onPlayerStabilised
-          (dwLobbyEventHandler<3> *this,ulong64 param_1,ulong64 param_2)
+          (dwLobbyEventHandler<3> *this,ulong64 userID,ulong64 stabilisationTime)
 
 {
   Com_PrintError(0x19,"onPlayerStabilised userID %llu, stabilisationTime %llu\n");
@@ -919,7 +935,7 @@ dwLobbyEventHandler<3>::onPlayerStabilised
 
 void __thiscall
 dwLobbyEventHandler<4>::onPlayerStabilised
-          (dwLobbyEventHandler<4> *this,ulong64 param_1,ulong64 param_2)
+          (dwLobbyEventHandler<4> *this,ulong64 userID,ulong64 stabilisationTime)
 
 {
   Com_PrintError(0x19,"onPlayerStabilised userID %llu, stabilisationTime %llu\n");
@@ -931,7 +947,7 @@ dwLobbyEventHandler<4>::onPlayerStabilised
 
 void __thiscall
 dwLobbyEventHandler<5>::onPlayerStabilised
-          (dwLobbyEventHandler<5> *this,ulong64 param_1,ulong64 param_2)
+          (dwLobbyEventHandler<5> *this,ulong64 userID,ulong64 stabilisationTime)
 
 {
   Com_PrintError(0x19,"onPlayerStabilised userID %llu, stabilisationTime %llu\n");
@@ -943,7 +959,7 @@ dwLobbyEventHandler<5>::onPlayerStabilised
 
 void __thiscall
 dwLobbyEventHandler<6>::onPlayerStabilised
-          (dwLobbyEventHandler<6> *this,ulong64 param_1,ulong64 param_2)
+          (dwLobbyEventHandler<6> *this,ulong64 userID,ulong64 stabilisationTime)
 
 {
   Com_PrintError(0x19,"onPlayerStabilised userID %llu, stabilisationTime %llu\n");
@@ -955,7 +971,7 @@ dwLobbyEventHandler<6>::onPlayerStabilised
 
 void __thiscall
 dwLobbyEventHandler<7>::onPlayerStabilised
-          (dwLobbyEventHandler<7> *this,ulong64 param_1,ulong64 param_2)
+          (dwLobbyEventHandler<7> *this,ulong64 userID,ulong64 stabilisationTime)
 
 {
   Com_PrintError(0x19,"onPlayerStabilised userID %llu, stabilisationTime %llu\n");
@@ -966,10 +982,10 @@ dwLobbyEventHandler<7>::onPlayerStabilised
 // 14199DB00  onFeatureBan  (dw/dwlobbyeventhandler.h:145)
 
 void __thiscall
-dwLobbyEventHandler<0>::onFeatureBan(dwLobbyEventHandler<0> *this,bdFeatureBanInfo *param_1)
+dwLobbyEventHandler<0>::onFeatureBan(dwLobbyEventHandler<0> *this,bdFeatureBanInfo *ban)
 
 {
-  LiveAntiCheat_FeatureBanEvent(0,param_1);
+  LiveAntiCheat_FeatureBanEvent(0,ban);
   return;
 }
 
@@ -977,10 +993,10 @@ dwLobbyEventHandler<0>::onFeatureBan(dwLobbyEventHandler<0> *this,bdFeatureBanIn
 // 14199E1B0  onFeatureBan  (dw/dwlobbyeventhandler.h:145)
 
 void __thiscall
-dwLobbyEventHandler<1>::onFeatureBan(dwLobbyEventHandler<1> *this,bdFeatureBanInfo *param_1)
+dwLobbyEventHandler<1>::onFeatureBan(dwLobbyEventHandler<1> *this,bdFeatureBanInfo *ban)
 
 {
-  LiveAntiCheat_FeatureBanEvent(1,param_1);
+  LiveAntiCheat_FeatureBanEvent(1,ban);
   return;
 }
 
@@ -988,10 +1004,10 @@ dwLobbyEventHandler<1>::onFeatureBan(dwLobbyEventHandler<1> *this,bdFeatureBanIn
 // 14199E870  onFeatureBan  (dw/dwlobbyeventhandler.h:145)
 
 void __thiscall
-dwLobbyEventHandler<2>::onFeatureBan(dwLobbyEventHandler<2> *this,bdFeatureBanInfo *param_1)
+dwLobbyEventHandler<2>::onFeatureBan(dwLobbyEventHandler<2> *this,bdFeatureBanInfo *ban)
 
 {
-  LiveAntiCheat_FeatureBanEvent(2,param_1);
+  LiveAntiCheat_FeatureBanEvent(2,ban);
   return;
 }
 
@@ -999,10 +1015,10 @@ dwLobbyEventHandler<2>::onFeatureBan(dwLobbyEventHandler<2> *this,bdFeatureBanIn
 // 14199EF30  onFeatureBan  (dw/dwlobbyeventhandler.h:145)
 
 void __thiscall
-dwLobbyEventHandler<3>::onFeatureBan(dwLobbyEventHandler<3> *this,bdFeatureBanInfo *param_1)
+dwLobbyEventHandler<3>::onFeatureBan(dwLobbyEventHandler<3> *this,bdFeatureBanInfo *ban)
 
 {
-  LiveAntiCheat_FeatureBanEvent(3,param_1);
+  LiveAntiCheat_FeatureBanEvent(3,ban);
   return;
 }
 
@@ -1010,10 +1026,10 @@ dwLobbyEventHandler<3>::onFeatureBan(dwLobbyEventHandler<3> *this,bdFeatureBanIn
 // 14199F5F0  onFeatureBan  (dw/dwlobbyeventhandler.h:145)
 
 void __thiscall
-dwLobbyEventHandler<4>::onFeatureBan(dwLobbyEventHandler<4> *this,bdFeatureBanInfo *param_1)
+dwLobbyEventHandler<4>::onFeatureBan(dwLobbyEventHandler<4> *this,bdFeatureBanInfo *ban)
 
 {
-  LiveAntiCheat_FeatureBanEvent(4,param_1);
+  LiveAntiCheat_FeatureBanEvent(4,ban);
   return;
 }
 
@@ -1021,10 +1037,10 @@ dwLobbyEventHandler<4>::onFeatureBan(dwLobbyEventHandler<4> *this,bdFeatureBanIn
 // 14199FCB0  onFeatureBan  (dw/dwlobbyeventhandler.h:145)
 
 void __thiscall
-dwLobbyEventHandler<5>::onFeatureBan(dwLobbyEventHandler<5> *this,bdFeatureBanInfo *param_1)
+dwLobbyEventHandler<5>::onFeatureBan(dwLobbyEventHandler<5> *this,bdFeatureBanInfo *ban)
 
 {
-  LiveAntiCheat_FeatureBanEvent(5,param_1);
+  LiveAntiCheat_FeatureBanEvent(5,ban);
   return;
 }
 
@@ -1032,10 +1048,10 @@ dwLobbyEventHandler<5>::onFeatureBan(dwLobbyEventHandler<5> *this,bdFeatureBanIn
 // 1419A0370  onFeatureBan  (dw/dwlobbyeventhandler.h:145)
 
 void __thiscall
-dwLobbyEventHandler<6>::onFeatureBan(dwLobbyEventHandler<6> *this,bdFeatureBanInfo *param_1)
+dwLobbyEventHandler<6>::onFeatureBan(dwLobbyEventHandler<6> *this,bdFeatureBanInfo *ban)
 
 {
-  LiveAntiCheat_FeatureBanEvent(6,param_1);
+  LiveAntiCheat_FeatureBanEvent(6,ban);
   return;
 }
 
@@ -1043,10 +1059,10 @@ dwLobbyEventHandler<6>::onFeatureBan(dwLobbyEventHandler<6> *this,bdFeatureBanIn
 // 1419A0A30  onFeatureBan  (dw/dwlobbyeventhandler.h:145)
 
 void __thiscall
-dwLobbyEventHandler<7>::onFeatureBan(dwLobbyEventHandler<7> *this,bdFeatureBanInfo *param_1)
+dwLobbyEventHandler<7>::onFeatureBan(dwLobbyEventHandler<7> *this,bdFeatureBanInfo *ban)
 
 {
-  LiveAntiCheat_FeatureBanEvent(7,param_1);
+  LiveAntiCheat_FeatureBanEvent(7,ban);
   return;
 }
 
@@ -1055,7 +1071,8 @@ dwLobbyEventHandler<7>::onFeatureBan(dwLobbyEventHandler<7> *this,bdFeatureBanIn
 
 void __thiscall
 dwLobbyEventHandler<0>::onGroupMessagingMessage
-          (dwLobbyEventHandler<0> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<0> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1066,7 +1083,8 @@ dwLobbyEventHandler<0>::onGroupMessagingMessage
 
 void __thiscall
 dwLobbyEventHandler<1>::onGroupMessagingMessage
-          (dwLobbyEventHandler<1> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<1> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1077,7 +1095,8 @@ dwLobbyEventHandler<1>::onGroupMessagingMessage
 
 void __thiscall
 dwLobbyEventHandler<2>::onGroupMessagingMessage
-          (dwLobbyEventHandler<2> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<2> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1088,7 +1107,8 @@ dwLobbyEventHandler<2>::onGroupMessagingMessage
 
 void __thiscall
 dwLobbyEventHandler<3>::onGroupMessagingMessage
-          (dwLobbyEventHandler<3> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<3> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1099,7 +1119,8 @@ dwLobbyEventHandler<3>::onGroupMessagingMessage
 
 void __thiscall
 dwLobbyEventHandler<4>::onGroupMessagingMessage
-          (dwLobbyEventHandler<4> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<4> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1110,7 +1131,8 @@ dwLobbyEventHandler<4>::onGroupMessagingMessage
 
 void __thiscall
 dwLobbyEventHandler<5>::onGroupMessagingMessage
-          (dwLobbyEventHandler<5> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<5> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1121,7 +1143,8 @@ dwLobbyEventHandler<5>::onGroupMessagingMessage
 
 void __thiscall
 dwLobbyEventHandler<6>::onGroupMessagingMessage
-          (dwLobbyEventHandler<6> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<6> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1132,7 +1155,8 @@ dwLobbyEventHandler<6>::onGroupMessagingMessage
 
 void __thiscall
 dwLobbyEventHandler<7>::onGroupMessagingMessage
-          (dwLobbyEventHandler<7> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<7> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1143,7 +1167,8 @@ dwLobbyEventHandler<7>::onGroupMessagingMessage
 
 void __thiscall
 dwLobbyEventHandler<0>::onBroadcastMessage
-          (dwLobbyEventHandler<0> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<0> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1154,7 +1179,8 @@ dwLobbyEventHandler<0>::onBroadcastMessage
 
 void __thiscall
 dwLobbyEventHandler<1>::onBroadcastMessage
-          (dwLobbyEventHandler<1> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<1> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1165,7 +1191,8 @@ dwLobbyEventHandler<1>::onBroadcastMessage
 
 void __thiscall
 dwLobbyEventHandler<2>::onBroadcastMessage
-          (dwLobbyEventHandler<2> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<2> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1176,7 +1203,8 @@ dwLobbyEventHandler<2>::onBroadcastMessage
 
 void __thiscall
 dwLobbyEventHandler<3>::onBroadcastMessage
-          (dwLobbyEventHandler<3> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<3> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1187,7 +1215,8 @@ dwLobbyEventHandler<3>::onBroadcastMessage
 
 void __thiscall
 dwLobbyEventHandler<4>::onBroadcastMessage
-          (dwLobbyEventHandler<4> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<4> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1198,7 +1227,8 @@ dwLobbyEventHandler<4>::onBroadcastMessage
 
 void __thiscall
 dwLobbyEventHandler<5>::onBroadcastMessage
-          (dwLobbyEventHandler<5> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<5> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1209,7 +1239,8 @@ dwLobbyEventHandler<5>::onBroadcastMessage
 
 void __thiscall
 dwLobbyEventHandler<6>::onBroadcastMessage
-          (dwLobbyEventHandler<6> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<6> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1220,7 +1251,8 @@ dwLobbyEventHandler<6>::onBroadcastMessage
 
 void __thiscall
 dwLobbyEventHandler<7>::onBroadcastMessage
-          (dwLobbyEventHandler<7> *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (dwLobbyEventHandler<7> *this,ulong64 senderID,char *senderName,void *message,
+          uint messageSize)
 
 {
   return;
@@ -1230,7 +1262,7 @@ dwLobbyEventHandler<7>::onBroadcastMessage
 // 14199DB30  onMultipleLogon  (dw/dwlobbyeventhandler.h:177)
 
 void __thiscall
-dwLobbyEventHandler<0>::onMultipleLogon(dwLobbyEventHandler<0> *this,ulong64 param_1)
+dwLobbyEventHandler<0>::onMultipleLogon(dwLobbyEventHandler<0> *this,ulong64 userAccountID)
 
 {
   dwStopAllReconnectsMultipleLogons(MULTIPLE_LOGIN_NORMAL);
@@ -1241,7 +1273,7 @@ dwLobbyEventHandler<0>::onMultipleLogon(dwLobbyEventHandler<0> *this,ulong64 par
 // 14199E1E0  onMultipleLogon  (dw/dwlobbyeventhandler.h:177)
 
 void __thiscall
-dwLobbyEventHandler<1>::onMultipleLogon(dwLobbyEventHandler<1> *this,ulong64 param_1)
+dwLobbyEventHandler<1>::onMultipleLogon(dwLobbyEventHandler<1> *this,ulong64 userAccountID)
 
 {
   dwStopAllReconnectsMultipleLogons(MULTIPLE_LOGIN_NORMAL);
@@ -1252,7 +1284,7 @@ dwLobbyEventHandler<1>::onMultipleLogon(dwLobbyEventHandler<1> *this,ulong64 par
 // 14199E8A0  onMultipleLogon  (dw/dwlobbyeventhandler.h:177)
 
 void __thiscall
-dwLobbyEventHandler<2>::onMultipleLogon(dwLobbyEventHandler<2> *this,ulong64 param_1)
+dwLobbyEventHandler<2>::onMultipleLogon(dwLobbyEventHandler<2> *this,ulong64 userAccountID)
 
 {
   dwStopAllReconnectsMultipleLogons(MULTIPLE_LOGIN_NORMAL);
@@ -1263,7 +1295,7 @@ dwLobbyEventHandler<2>::onMultipleLogon(dwLobbyEventHandler<2> *this,ulong64 par
 // 14199EF60  onMultipleLogon  (dw/dwlobbyeventhandler.h:177)
 
 void __thiscall
-dwLobbyEventHandler<3>::onMultipleLogon(dwLobbyEventHandler<3> *this,ulong64 param_1)
+dwLobbyEventHandler<3>::onMultipleLogon(dwLobbyEventHandler<3> *this,ulong64 userAccountID)
 
 {
   dwStopAllReconnectsMultipleLogons(MULTIPLE_LOGIN_NORMAL);
@@ -1274,7 +1306,7 @@ dwLobbyEventHandler<3>::onMultipleLogon(dwLobbyEventHandler<3> *this,ulong64 par
 // 14199F620  onMultipleLogon  (dw/dwlobbyeventhandler.h:177)
 
 void __thiscall
-dwLobbyEventHandler<4>::onMultipleLogon(dwLobbyEventHandler<4> *this,ulong64 param_1)
+dwLobbyEventHandler<4>::onMultipleLogon(dwLobbyEventHandler<4> *this,ulong64 userAccountID)
 
 {
   dwStopAllReconnectsMultipleLogons(MULTIPLE_LOGIN_NORMAL);
@@ -1285,7 +1317,7 @@ dwLobbyEventHandler<4>::onMultipleLogon(dwLobbyEventHandler<4> *this,ulong64 par
 // 14199FCE0  onMultipleLogon  (dw/dwlobbyeventhandler.h:177)
 
 void __thiscall
-dwLobbyEventHandler<5>::onMultipleLogon(dwLobbyEventHandler<5> *this,ulong64 param_1)
+dwLobbyEventHandler<5>::onMultipleLogon(dwLobbyEventHandler<5> *this,ulong64 userAccountID)
 
 {
   dwStopAllReconnectsMultipleLogons(MULTIPLE_LOGIN_NORMAL);
@@ -1296,7 +1328,7 @@ dwLobbyEventHandler<5>::onMultipleLogon(dwLobbyEventHandler<5> *this,ulong64 par
 // 1419A03A0  onMultipleLogon  (dw/dwlobbyeventhandler.h:177)
 
 void __thiscall
-dwLobbyEventHandler<6>::onMultipleLogon(dwLobbyEventHandler<6> *this,ulong64 param_1)
+dwLobbyEventHandler<6>::onMultipleLogon(dwLobbyEventHandler<6> *this,ulong64 userAccountID)
 
 {
   dwStopAllReconnectsMultipleLogons(MULTIPLE_LOGIN_NORMAL);
@@ -1307,7 +1339,7 @@ dwLobbyEventHandler<6>::onMultipleLogon(dwLobbyEventHandler<6> *this,ulong64 par
 // 1419A0A60  onMultipleLogon  (dw/dwlobbyeventhandler.h:177)
 
 void __thiscall
-dwLobbyEventHandler<7>::onMultipleLogon(dwLobbyEventHandler<7> *this,ulong64 param_1)
+dwLobbyEventHandler<7>::onMultipleLogon(dwLobbyEventHandler<7> *this,ulong64 userAccountID)
 
 {
   dwStopAllReconnectsMultipleLogons(MULTIPLE_LOGIN_NORMAL);
@@ -1395,8 +1427,8 @@ void __thiscall dwLobbyEventHandler<7>::onTeamProposal(dwLobbyEventHandler<7> *t
 
 void __thiscall
 dwLobbyEventHandler<0>::onClaimAchievement
-          (dwLobbyEventHandler<0> *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint param_4,bdMarketplaceInventory *param_5)
+          (dwLobbyEventHandler<0> *this,bdUserAccountID *userID,char *context,uint reason,
+          uint numItems,bdMarketplaceInventory *updates)
 
 {
   Online_Loot *this_00;
@@ -1407,11 +1439,11 @@ dwLobbyEventHandler<0>::onClaimAchievement
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = userID;
   this_00 = Online_Loot::GetInstance();
-  Online_Loot::AchievementClaimed(this_00,0,param_4,param_5);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  Online_Loot::AchievementClaimed(this_00,0,numItems,updates);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1424,8 +1456,8 @@ dwLobbyEventHandler<0>::onClaimAchievement
 
 void __thiscall
 dwLobbyEventHandler<1>::onClaimAchievement
-          (dwLobbyEventHandler<1> *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint param_4,bdMarketplaceInventory *param_5)
+          (dwLobbyEventHandler<1> *this,bdUserAccountID *userID,char *context,uint reason,
+          uint numItems,bdMarketplaceInventory *updates)
 
 {
   Online_Loot *this_00;
@@ -1436,11 +1468,11 @@ dwLobbyEventHandler<1>::onClaimAchievement
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = userID;
   this_00 = Online_Loot::GetInstance();
-  Online_Loot::AchievementClaimed(this_00,1,param_4,param_5);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  Online_Loot::AchievementClaimed(this_00,1,numItems,updates);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1453,8 +1485,8 @@ dwLobbyEventHandler<1>::onClaimAchievement
 
 void __thiscall
 dwLobbyEventHandler<2>::onClaimAchievement
-          (dwLobbyEventHandler<2> *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint param_4,bdMarketplaceInventory *param_5)
+          (dwLobbyEventHandler<2> *this,bdUserAccountID *userID,char *context,uint reason,
+          uint numItems,bdMarketplaceInventory *updates)
 
 {
   Online_Loot *this_00;
@@ -1465,11 +1497,11 @@ dwLobbyEventHandler<2>::onClaimAchievement
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = userID;
   this_00 = Online_Loot::GetInstance();
-  Online_Loot::AchievementClaimed(this_00,2,param_4,param_5);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  Online_Loot::AchievementClaimed(this_00,2,numItems,updates);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1482,8 +1514,8 @@ dwLobbyEventHandler<2>::onClaimAchievement
 
 void __thiscall
 dwLobbyEventHandler<3>::onClaimAchievement
-          (dwLobbyEventHandler<3> *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint param_4,bdMarketplaceInventory *param_5)
+          (dwLobbyEventHandler<3> *this,bdUserAccountID *userID,char *context,uint reason,
+          uint numItems,bdMarketplaceInventory *updates)
 
 {
   Online_Loot *this_00;
@@ -1494,11 +1526,11 @@ dwLobbyEventHandler<3>::onClaimAchievement
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = userID;
   this_00 = Online_Loot::GetInstance();
-  Online_Loot::AchievementClaimed(this_00,3,param_4,param_5);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  Online_Loot::AchievementClaimed(this_00,3,numItems,updates);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1511,8 +1543,8 @@ dwLobbyEventHandler<3>::onClaimAchievement
 
 void __thiscall
 dwLobbyEventHandler<4>::onClaimAchievement
-          (dwLobbyEventHandler<4> *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint param_4,bdMarketplaceInventory *param_5)
+          (dwLobbyEventHandler<4> *this,bdUserAccountID *userID,char *context,uint reason,
+          uint numItems,bdMarketplaceInventory *updates)
 
 {
   Online_Loot *this_00;
@@ -1523,11 +1555,11 @@ dwLobbyEventHandler<4>::onClaimAchievement
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = userID;
   this_00 = Online_Loot::GetInstance();
-  Online_Loot::AchievementClaimed(this_00,4,param_4,param_5);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  Online_Loot::AchievementClaimed(this_00,4,numItems,updates);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1540,8 +1572,8 @@ dwLobbyEventHandler<4>::onClaimAchievement
 
 void __thiscall
 dwLobbyEventHandler<5>::onClaimAchievement
-          (dwLobbyEventHandler<5> *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint param_4,bdMarketplaceInventory *param_5)
+          (dwLobbyEventHandler<5> *this,bdUserAccountID *userID,char *context,uint reason,
+          uint numItems,bdMarketplaceInventory *updates)
 
 {
   Online_Loot *this_00;
@@ -1552,11 +1584,11 @@ dwLobbyEventHandler<5>::onClaimAchievement
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = userID;
   this_00 = Online_Loot::GetInstance();
-  Online_Loot::AchievementClaimed(this_00,5,param_4,param_5);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  Online_Loot::AchievementClaimed(this_00,5,numItems,updates);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1569,8 +1601,8 @@ dwLobbyEventHandler<5>::onClaimAchievement
 
 void __thiscall
 dwLobbyEventHandler<6>::onClaimAchievement
-          (dwLobbyEventHandler<6> *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint param_4,bdMarketplaceInventory *param_5)
+          (dwLobbyEventHandler<6> *this,bdUserAccountID *userID,char *context,uint reason,
+          uint numItems,bdMarketplaceInventory *updates)
 
 {
   Online_Loot *this_00;
@@ -1581,11 +1613,11 @@ dwLobbyEventHandler<6>::onClaimAchievement
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = userID;
   this_00 = Online_Loot::GetInstance();
-  Online_Loot::AchievementClaimed(this_00,6,param_4,param_5);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  Online_Loot::AchievementClaimed(this_00,6,numItems,updates);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1598,8 +1630,8 @@ dwLobbyEventHandler<6>::onClaimAchievement
 
 void __thiscall
 dwLobbyEventHandler<7>::onClaimAchievement
-          (dwLobbyEventHandler<7> *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint param_4,bdMarketplaceInventory *param_5)
+          (dwLobbyEventHandler<7> *this,bdUserAccountID *userID,char *context,uint reason,
+          uint numItems,bdMarketplaceInventory *updates)
 
 {
   Online_Loot *this_00;
@@ -1610,11 +1642,11 @@ dwLobbyEventHandler<7>::onClaimAchievement
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = userID;
   this_00 = Online_Loot::GetInstance();
-  Online_Loot::AchievementClaimed(this_00,7,param_4,param_5);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  Online_Loot::AchievementClaimed(this_00,7,numItems,updates);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1626,12 +1658,12 @@ dwLobbyEventHandler<7>::onClaimAchievement
 
 void __thiscall
 dwLobbyEventHandler<0>::onRewardAchievementJSONMessage
-          (dwLobbyEventHandler<0> *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSONV2 *param_3)
+          (dwLobbyEventHandler<0> *this,bdUserAccountID *userID,char *context,
+          bdRewardEventJSONV2 *rewardEvent)
 
 {
   OnlineChallengesManager *this_00;
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *userID_00;
   undefined1 auStack_a8 [32];
   undefined8 local_88;
   bdUserAccountID local_78;
@@ -1640,12 +1672,12 @@ dwLobbyEventHandler<0>::onRewardAchievementJSONMessage
   
   local_88 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_30 = param_1;
+  local_30 = userID;
   this_00 = OnlineChallengesManager::GetInstance();
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_78,param_1);
-  OnlineChallengesManager::AchievementEvent(this_00,pbVar1,param_2,param_3);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  userID_00 = bdUserAccountID::bdUserAccountID(&local_78,userID);
+  OnlineChallengesManager::AchievementEvent(this_00,userID_00,context,rewardEvent);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1657,12 +1689,12 @@ dwLobbyEventHandler<0>::onRewardAchievementJSONMessage
 
 void __thiscall
 dwLobbyEventHandler<1>::onRewardAchievementJSONMessage
-          (dwLobbyEventHandler<1> *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSONV2 *param_3)
+          (dwLobbyEventHandler<1> *this,bdUserAccountID *userID,char *context,
+          bdRewardEventJSONV2 *rewardEvent)
 
 {
   OnlineChallengesManager *this_00;
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *userID_00;
   undefined1 auStack_a8 [32];
   undefined8 local_88;
   bdUserAccountID local_78;
@@ -1671,12 +1703,12 @@ dwLobbyEventHandler<1>::onRewardAchievementJSONMessage
   
   local_88 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_30 = param_1;
+  local_30 = userID;
   this_00 = OnlineChallengesManager::GetInstance();
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_78,param_1);
-  OnlineChallengesManager::AchievementEvent(this_00,pbVar1,param_2,param_3);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  userID_00 = bdUserAccountID::bdUserAccountID(&local_78,userID);
+  OnlineChallengesManager::AchievementEvent(this_00,userID_00,context,rewardEvent);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1688,12 +1720,12 @@ dwLobbyEventHandler<1>::onRewardAchievementJSONMessage
 
 void __thiscall
 dwLobbyEventHandler<2>::onRewardAchievementJSONMessage
-          (dwLobbyEventHandler<2> *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSONV2 *param_3)
+          (dwLobbyEventHandler<2> *this,bdUserAccountID *userID,char *context,
+          bdRewardEventJSONV2 *rewardEvent)
 
 {
   OnlineChallengesManager *this_00;
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *userID_00;
   undefined1 auStack_a8 [32];
   undefined8 local_88;
   bdUserAccountID local_78;
@@ -1702,12 +1734,12 @@ dwLobbyEventHandler<2>::onRewardAchievementJSONMessage
   
   local_88 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_30 = param_1;
+  local_30 = userID;
   this_00 = OnlineChallengesManager::GetInstance();
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_78,param_1);
-  OnlineChallengesManager::AchievementEvent(this_00,pbVar1,param_2,param_3);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  userID_00 = bdUserAccountID::bdUserAccountID(&local_78,userID);
+  OnlineChallengesManager::AchievementEvent(this_00,userID_00,context,rewardEvent);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1719,12 +1751,12 @@ dwLobbyEventHandler<2>::onRewardAchievementJSONMessage
 
 void __thiscall
 dwLobbyEventHandler<3>::onRewardAchievementJSONMessage
-          (dwLobbyEventHandler<3> *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSONV2 *param_3)
+          (dwLobbyEventHandler<3> *this,bdUserAccountID *userID,char *context,
+          bdRewardEventJSONV2 *rewardEvent)
 
 {
   OnlineChallengesManager *this_00;
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *userID_00;
   undefined1 auStack_a8 [32];
   undefined8 local_88;
   bdUserAccountID local_78;
@@ -1733,12 +1765,12 @@ dwLobbyEventHandler<3>::onRewardAchievementJSONMessage
   
   local_88 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_30 = param_1;
+  local_30 = userID;
   this_00 = OnlineChallengesManager::GetInstance();
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_78,param_1);
-  OnlineChallengesManager::AchievementEvent(this_00,pbVar1,param_2,param_3);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  userID_00 = bdUserAccountID::bdUserAccountID(&local_78,userID);
+  OnlineChallengesManager::AchievementEvent(this_00,userID_00,context,rewardEvent);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1750,12 +1782,12 @@ dwLobbyEventHandler<3>::onRewardAchievementJSONMessage
 
 void __thiscall
 dwLobbyEventHandler<4>::onRewardAchievementJSONMessage
-          (dwLobbyEventHandler<4> *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSONV2 *param_3)
+          (dwLobbyEventHandler<4> *this,bdUserAccountID *userID,char *context,
+          bdRewardEventJSONV2 *rewardEvent)
 
 {
   OnlineChallengesManager *this_00;
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *userID_00;
   undefined1 auStack_a8 [32];
   undefined8 local_88;
   bdUserAccountID local_78;
@@ -1764,12 +1796,12 @@ dwLobbyEventHandler<4>::onRewardAchievementJSONMessage
   
   local_88 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_30 = param_1;
+  local_30 = userID;
   this_00 = OnlineChallengesManager::GetInstance();
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_78,param_1);
-  OnlineChallengesManager::AchievementEvent(this_00,pbVar1,param_2,param_3);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  userID_00 = bdUserAccountID::bdUserAccountID(&local_78,userID);
+  OnlineChallengesManager::AchievementEvent(this_00,userID_00,context,rewardEvent);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1781,12 +1813,12 @@ dwLobbyEventHandler<4>::onRewardAchievementJSONMessage
 
 void __thiscall
 dwLobbyEventHandler<5>::onRewardAchievementJSONMessage
-          (dwLobbyEventHandler<5> *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSONV2 *param_3)
+          (dwLobbyEventHandler<5> *this,bdUserAccountID *userID,char *context,
+          bdRewardEventJSONV2 *rewardEvent)
 
 {
   OnlineChallengesManager *this_00;
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *userID_00;
   undefined1 auStack_a8 [32];
   undefined8 local_88;
   bdUserAccountID local_78;
@@ -1795,12 +1827,12 @@ dwLobbyEventHandler<5>::onRewardAchievementJSONMessage
   
   local_88 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_30 = param_1;
+  local_30 = userID;
   this_00 = OnlineChallengesManager::GetInstance();
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_78,param_1);
-  OnlineChallengesManager::AchievementEvent(this_00,pbVar1,param_2,param_3);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  userID_00 = bdUserAccountID::bdUserAccountID(&local_78,userID);
+  OnlineChallengesManager::AchievementEvent(this_00,userID_00,context,rewardEvent);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1812,12 +1844,12 @@ dwLobbyEventHandler<5>::onRewardAchievementJSONMessage
 
 void __thiscall
 dwLobbyEventHandler<6>::onRewardAchievementJSONMessage
-          (dwLobbyEventHandler<6> *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSONV2 *param_3)
+          (dwLobbyEventHandler<6> *this,bdUserAccountID *userID,char *context,
+          bdRewardEventJSONV2 *rewardEvent)
 
 {
   OnlineChallengesManager *this_00;
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *userID_00;
   undefined1 auStack_a8 [32];
   undefined8 local_88;
   bdUserAccountID local_78;
@@ -1826,12 +1858,12 @@ dwLobbyEventHandler<6>::onRewardAchievementJSONMessage
   
   local_88 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_30 = param_1;
+  local_30 = userID;
   this_00 = OnlineChallengesManager::GetInstance();
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_78,param_1);
-  OnlineChallengesManager::AchievementEvent(this_00,pbVar1,param_2,param_3);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  userID_00 = bdUserAccountID::bdUserAccountID(&local_78,userID);
+  OnlineChallengesManager::AchievementEvent(this_00,userID_00,context,rewardEvent);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1843,12 +1875,12 @@ dwLobbyEventHandler<6>::onRewardAchievementJSONMessage
 
 void __thiscall
 dwLobbyEventHandler<7>::onRewardAchievementJSONMessage
-          (dwLobbyEventHandler<7> *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSONV2 *param_3)
+          (dwLobbyEventHandler<7> *this,bdUserAccountID *userID,char *context,
+          bdRewardEventJSONV2 *rewardEvent)
 
 {
   OnlineChallengesManager *this_00;
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *userID_00;
   undefined1 auStack_a8 [32];
   undefined8 local_88;
   bdUserAccountID local_78;
@@ -1857,12 +1889,12 @@ dwLobbyEventHandler<7>::onRewardAchievementJSONMessage
   
   local_88 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_30 = param_1;
+  local_30 = userID;
   this_00 = OnlineChallengesManager::GetInstance();
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_78,param_1);
-  OnlineChallengesManager::AchievementEvent(this_00,pbVar1,param_2,param_3);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  userID_00 = bdUserAccountID::bdUserAccountID(&local_78,userID);
+  OnlineChallengesManager::AchievementEvent(this_00,userID_00,context,rewardEvent);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
@@ -1871,14 +1903,14 @@ dwLobbyEventHandler<7>::onRewardAchievementJSONMessage
 
 void __thiscall
 dwLobbyEventHandler<0>::onPublisherVariablesUpdate
-          (dwLobbyEventHandler<0> *this,char *param_1,char *param_2,ushort param_3,ushort param_4,
-          bool param_5)
+          (dwLobbyEventHandler<0> *this,char *__formal,char *nameSpace,ushort majorVersion,
+          ushort minorVersion,bool __formal_2)
 
 {
   PublisherVariableManager *this_00;
   
   this_00 = PublisherVariableManager::GetInstance();
-  PublisherVariableManager::EnqueueRetrieveVariables(this_00,0,param_2,param_3,param_4);
+  PublisherVariableManager::EnqueueRetrieveVariables(this_00,0,nameSpace,majorVersion,minorVersion);
   return;
 }
 
@@ -1887,14 +1919,14 @@ dwLobbyEventHandler<0>::onPublisherVariablesUpdate
 
 void __thiscall
 dwLobbyEventHandler<1>::onPublisherVariablesUpdate
-          (dwLobbyEventHandler<1> *this,char *param_1,char *param_2,ushort param_3,ushort param_4,
-          bool param_5)
+          (dwLobbyEventHandler<1> *this,char *__formal,char *nameSpace,ushort majorVersion,
+          ushort minorVersion,bool __formal_2)
 
 {
   PublisherVariableManager *this_00;
   
   this_00 = PublisherVariableManager::GetInstance();
-  PublisherVariableManager::EnqueueRetrieveVariables(this_00,1,param_2,param_3,param_4);
+  PublisherVariableManager::EnqueueRetrieveVariables(this_00,1,nameSpace,majorVersion,minorVersion);
   return;
 }
 
@@ -1903,14 +1935,14 @@ dwLobbyEventHandler<1>::onPublisherVariablesUpdate
 
 void __thiscall
 dwLobbyEventHandler<2>::onPublisherVariablesUpdate
-          (dwLobbyEventHandler<2> *this,char *param_1,char *param_2,ushort param_3,ushort param_4,
-          bool param_5)
+          (dwLobbyEventHandler<2> *this,char *__formal,char *nameSpace,ushort majorVersion,
+          ushort minorVersion,bool __formal_2)
 
 {
   PublisherVariableManager *this_00;
   
   this_00 = PublisherVariableManager::GetInstance();
-  PublisherVariableManager::EnqueueRetrieveVariables(this_00,2,param_2,param_3,param_4);
+  PublisherVariableManager::EnqueueRetrieveVariables(this_00,2,nameSpace,majorVersion,minorVersion);
   return;
 }
 
@@ -1919,14 +1951,14 @@ dwLobbyEventHandler<2>::onPublisherVariablesUpdate
 
 void __thiscall
 dwLobbyEventHandler<3>::onPublisherVariablesUpdate
-          (dwLobbyEventHandler<3> *this,char *param_1,char *param_2,ushort param_3,ushort param_4,
-          bool param_5)
+          (dwLobbyEventHandler<3> *this,char *__formal,char *nameSpace,ushort majorVersion,
+          ushort minorVersion,bool __formal_2)
 
 {
   PublisherVariableManager *this_00;
   
   this_00 = PublisherVariableManager::GetInstance();
-  PublisherVariableManager::EnqueueRetrieveVariables(this_00,3,param_2,param_3,param_4);
+  PublisherVariableManager::EnqueueRetrieveVariables(this_00,3,nameSpace,majorVersion,minorVersion);
   return;
 }
 
@@ -1935,14 +1967,14 @@ dwLobbyEventHandler<3>::onPublisherVariablesUpdate
 
 void __thiscall
 dwLobbyEventHandler<4>::onPublisherVariablesUpdate
-          (dwLobbyEventHandler<4> *this,char *param_1,char *param_2,ushort param_3,ushort param_4,
-          bool param_5)
+          (dwLobbyEventHandler<4> *this,char *__formal,char *nameSpace,ushort majorVersion,
+          ushort minorVersion,bool __formal_2)
 
 {
   PublisherVariableManager *this_00;
   
   this_00 = PublisherVariableManager::GetInstance();
-  PublisherVariableManager::EnqueueRetrieveVariables(this_00,4,param_2,param_3,param_4);
+  PublisherVariableManager::EnqueueRetrieveVariables(this_00,4,nameSpace,majorVersion,minorVersion);
   return;
 }
 
@@ -1951,14 +1983,14 @@ dwLobbyEventHandler<4>::onPublisherVariablesUpdate
 
 void __thiscall
 dwLobbyEventHandler<5>::onPublisherVariablesUpdate
-          (dwLobbyEventHandler<5> *this,char *param_1,char *param_2,ushort param_3,ushort param_4,
-          bool param_5)
+          (dwLobbyEventHandler<5> *this,char *__formal,char *nameSpace,ushort majorVersion,
+          ushort minorVersion,bool __formal_2)
 
 {
   PublisherVariableManager *this_00;
   
   this_00 = PublisherVariableManager::GetInstance();
-  PublisherVariableManager::EnqueueRetrieveVariables(this_00,5,param_2,param_3,param_4);
+  PublisherVariableManager::EnqueueRetrieveVariables(this_00,5,nameSpace,majorVersion,minorVersion);
   return;
 }
 
@@ -1967,14 +1999,14 @@ dwLobbyEventHandler<5>::onPublisherVariablesUpdate
 
 void __thiscall
 dwLobbyEventHandler<6>::onPublisherVariablesUpdate
-          (dwLobbyEventHandler<6> *this,char *param_1,char *param_2,ushort param_3,ushort param_4,
-          bool param_5)
+          (dwLobbyEventHandler<6> *this,char *__formal,char *nameSpace,ushort majorVersion,
+          ushort minorVersion,bool __formal_2)
 
 {
   PublisherVariableManager *this_00;
   
   this_00 = PublisherVariableManager::GetInstance();
-  PublisherVariableManager::EnqueueRetrieveVariables(this_00,6,param_2,param_3,param_4);
+  PublisherVariableManager::EnqueueRetrieveVariables(this_00,6,nameSpace,majorVersion,minorVersion);
   return;
 }
 
@@ -1983,14 +2015,14 @@ dwLobbyEventHandler<6>::onPublisherVariablesUpdate
 
 void __thiscall
 dwLobbyEventHandler<7>::onPublisherVariablesUpdate
-          (dwLobbyEventHandler<7> *this,char *param_1,char *param_2,ushort param_3,ushort param_4,
-          bool param_5)
+          (dwLobbyEventHandler<7> *this,char *__formal,char *nameSpace,ushort majorVersion,
+          ushort minorVersion,bool __formal_2)
 
 {
   PublisherVariableManager *this_00;
   
   this_00 = PublisherVariableManager::GetInstance();
-  PublisherVariableManager::EnqueueRetrieveVariables(this_00,7,param_2,param_3,param_4);
+  PublisherVariableManager::EnqueueRetrieveVariables(this_00,7,nameSpace,majorVersion,minorVersion);
   return;
 }
 
@@ -1999,16 +2031,15 @@ dwLobbyEventHandler<7>::onPublisherVariablesUpdate
 
 void __thiscall
 dwLobbyEventHandler<0>::onChatChannelUpdate
-          (dwLobbyEventHandler<0> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          uchar param_3)
+          (dwLobbyEventHandler<0> *this,bdChannelInfo *channel,bdChannelMember *member,uchar status)
 
 {
   OnlineChatManager *this_00;
   
-  OnlineTournament_OnChatChannelUpdate(param_1,param_2,param_3);
-  GameBattles_ChatChannelUpdate(0,param_1,param_2,param_3 == '\x01');
+  OnlineTournament_OnChatChannelUpdate(channel,member,status);
+  GameBattles_ChatChannelUpdate(0,channel,member,status == '\x01');
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::OnChatChannelUpdate(this_00,param_1,param_2,param_3);
+  OnlineChatManager::OnChatChannelUpdate(this_00,channel,member,status);
   return;
 }
 
@@ -2017,16 +2048,15 @@ dwLobbyEventHandler<0>::onChatChannelUpdate
 
 void __thiscall
 dwLobbyEventHandler<1>::onChatChannelUpdate
-          (dwLobbyEventHandler<1> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          uchar param_3)
+          (dwLobbyEventHandler<1> *this,bdChannelInfo *channel,bdChannelMember *member,uchar status)
 
 {
   OnlineChatManager *this_00;
   
-  OnlineTournament_OnChatChannelUpdate(param_1,param_2,param_3);
-  GameBattles_ChatChannelUpdate(1,param_1,param_2,param_3 == '\x01');
+  OnlineTournament_OnChatChannelUpdate(channel,member,status);
+  GameBattles_ChatChannelUpdate(1,channel,member,status == '\x01');
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::OnChatChannelUpdate(this_00,param_1,param_2,param_3);
+  OnlineChatManager::OnChatChannelUpdate(this_00,channel,member,status);
   return;
 }
 
@@ -2035,16 +2065,15 @@ dwLobbyEventHandler<1>::onChatChannelUpdate
 
 void __thiscall
 dwLobbyEventHandler<2>::onChatChannelUpdate
-          (dwLobbyEventHandler<2> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          uchar param_3)
+          (dwLobbyEventHandler<2> *this,bdChannelInfo *channel,bdChannelMember *member,uchar status)
 
 {
   OnlineChatManager *this_00;
   
-  OnlineTournament_OnChatChannelUpdate(param_1,param_2,param_3);
-  GameBattles_ChatChannelUpdate(2,param_1,param_2,param_3 == '\x01');
+  OnlineTournament_OnChatChannelUpdate(channel,member,status);
+  GameBattles_ChatChannelUpdate(2,channel,member,status == '\x01');
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::OnChatChannelUpdate(this_00,param_1,param_2,param_3);
+  OnlineChatManager::OnChatChannelUpdate(this_00,channel,member,status);
   return;
 }
 
@@ -2053,16 +2082,15 @@ dwLobbyEventHandler<2>::onChatChannelUpdate
 
 void __thiscall
 dwLobbyEventHandler<3>::onChatChannelUpdate
-          (dwLobbyEventHandler<3> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          uchar param_3)
+          (dwLobbyEventHandler<3> *this,bdChannelInfo *channel,bdChannelMember *member,uchar status)
 
 {
   OnlineChatManager *this_00;
   
-  OnlineTournament_OnChatChannelUpdate(param_1,param_2,param_3);
-  GameBattles_ChatChannelUpdate(3,param_1,param_2,param_3 == '\x01');
+  OnlineTournament_OnChatChannelUpdate(channel,member,status);
+  GameBattles_ChatChannelUpdate(3,channel,member,status == '\x01');
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::OnChatChannelUpdate(this_00,param_1,param_2,param_3);
+  OnlineChatManager::OnChatChannelUpdate(this_00,channel,member,status);
   return;
 }
 
@@ -2071,16 +2099,15 @@ dwLobbyEventHandler<3>::onChatChannelUpdate
 
 void __thiscall
 dwLobbyEventHandler<4>::onChatChannelUpdate
-          (dwLobbyEventHandler<4> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          uchar param_3)
+          (dwLobbyEventHandler<4> *this,bdChannelInfo *channel,bdChannelMember *member,uchar status)
 
 {
   OnlineChatManager *this_00;
   
-  OnlineTournament_OnChatChannelUpdate(param_1,param_2,param_3);
-  GameBattles_ChatChannelUpdate(4,param_1,param_2,param_3 == '\x01');
+  OnlineTournament_OnChatChannelUpdate(channel,member,status);
+  GameBattles_ChatChannelUpdate(4,channel,member,status == '\x01');
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::OnChatChannelUpdate(this_00,param_1,param_2,param_3);
+  OnlineChatManager::OnChatChannelUpdate(this_00,channel,member,status);
   return;
 }
 
@@ -2089,16 +2116,15 @@ dwLobbyEventHandler<4>::onChatChannelUpdate
 
 void __thiscall
 dwLobbyEventHandler<5>::onChatChannelUpdate
-          (dwLobbyEventHandler<5> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          uchar param_3)
+          (dwLobbyEventHandler<5> *this,bdChannelInfo *channel,bdChannelMember *member,uchar status)
 
 {
   OnlineChatManager *this_00;
   
-  OnlineTournament_OnChatChannelUpdate(param_1,param_2,param_3);
-  GameBattles_ChatChannelUpdate(5,param_1,param_2,param_3 == '\x01');
+  OnlineTournament_OnChatChannelUpdate(channel,member,status);
+  GameBattles_ChatChannelUpdate(5,channel,member,status == '\x01');
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::OnChatChannelUpdate(this_00,param_1,param_2,param_3);
+  OnlineChatManager::OnChatChannelUpdate(this_00,channel,member,status);
   return;
 }
 
@@ -2107,16 +2133,15 @@ dwLobbyEventHandler<5>::onChatChannelUpdate
 
 void __thiscall
 dwLobbyEventHandler<6>::onChatChannelUpdate
-          (dwLobbyEventHandler<6> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          uchar param_3)
+          (dwLobbyEventHandler<6> *this,bdChannelInfo *channel,bdChannelMember *member,uchar status)
 
 {
   OnlineChatManager *this_00;
   
-  OnlineTournament_OnChatChannelUpdate(param_1,param_2,param_3);
-  GameBattles_ChatChannelUpdate(6,param_1,param_2,param_3 == '\x01');
+  OnlineTournament_OnChatChannelUpdate(channel,member,status);
+  GameBattles_ChatChannelUpdate(6,channel,member,status == '\x01');
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::OnChatChannelUpdate(this_00,param_1,param_2,param_3);
+  OnlineChatManager::OnChatChannelUpdate(this_00,channel,member,status);
   return;
 }
 
@@ -2125,16 +2150,15 @@ dwLobbyEventHandler<6>::onChatChannelUpdate
 
 void __thiscall
 dwLobbyEventHandler<7>::onChatChannelUpdate
-          (dwLobbyEventHandler<7> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          uchar param_3)
+          (dwLobbyEventHandler<7> *this,bdChannelInfo *channel,bdChannelMember *member,uchar status)
 
 {
   OnlineChatManager *this_00;
   
-  OnlineTournament_OnChatChannelUpdate(param_1,param_2,param_3);
-  GameBattles_ChatChannelUpdate(7,param_1,param_2,param_3 == '\x01');
+  OnlineTournament_OnChatChannelUpdate(channel,member,status);
+  GameBattles_ChatChannelUpdate(7,channel,member,status == '\x01');
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::OnChatChannelUpdate(this_00,param_1,param_2,param_3);
+  OnlineChatManager::OnChatChannelUpdate(this_00,channel,member,status);
   return;
 }
 
@@ -2143,38 +2167,39 @@ dwLobbyEventHandler<7>::onChatChannelUpdate
 
 void __thiscall
 dwLobbyEventHandler<0>::onChatChannelMessage
-          (dwLobbyEventHandler<0> *this,char *param_1,ulong64 param_2,ulong64 param_3,char *param_4,
-          uint param_5,void *param_6,uint param_7)
+          (dwLobbyEventHandler<0> *this,char *category,ulong64 channelID,ulong64 senderID,
+          char *senderName,uint chatMessageType,void *message,uint messageSize)
 
 {
   bool bVar1;
   OnlineClansManager *this_00;
   OnlineChatManager *this_01;
   
-  bVar1 = I_streq(param_1,"tournament");
+  bVar1 = I_streq(category,"tournament");
   if (bVar1) {
-    OnlineTournament_OnChatChannelMessage(param_2,param_3,param_4,param_5,param_6,param_7);
+    OnlineTournament_OnChatChannelMessage
+              (channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  bVar1 = I_streq(param_1,"gamebattles");
+  bVar1 = I_streq(category,"gamebattles");
   if (!bVar1) {
-    bVar1 = I_streq(param_1,"chat");
-    if ((!bVar1) && (bVar1 = I_streq(param_1,"clanChat"), !bVar1)) {
-      bVar1 = I_streq(param_1,"clanData");
+    bVar1 = I_streq(category,"chat");
+    if ((!bVar1) && (bVar1 = I_streq(category,"clanChat"), !bVar1)) {
+      bVar1 = I_streq(category,"clanData");
       if (!bVar1) {
         return;
       }
       this_00 = OnlineClansManager::GetInstance();
       OnlineClansManager::OnClanDataChannelMessage
-                (this_00,param_2,param_3,param_4,param_5,param_6,param_7);
+                (this_00,channelID,senderID,senderName,chatMessageType,message,messageSize);
       return;
     }
     this_01 = OnlineChatManager::GetInstance();
     OnlineChatManager::OnChatChannelMessage
-              (this_01,param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+              (this_01,category,channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  GameBattles_HandleChatChannelMessage(0,param_2,param_3,param_5,param_6,param_7);
+  GameBattles_HandleChatChannelMessage(0,channelID,senderID,chatMessageType,message,messageSize);
   return;
 }
 
@@ -2183,38 +2208,39 @@ dwLobbyEventHandler<0>::onChatChannelMessage
 
 void __thiscall
 dwLobbyEventHandler<1>::onChatChannelMessage
-          (dwLobbyEventHandler<1> *this,char *param_1,ulong64 param_2,ulong64 param_3,char *param_4,
-          uint param_5,void *param_6,uint param_7)
+          (dwLobbyEventHandler<1> *this,char *category,ulong64 channelID,ulong64 senderID,
+          char *senderName,uint chatMessageType,void *message,uint messageSize)
 
 {
   bool bVar1;
   OnlineClansManager *this_00;
   OnlineChatManager *this_01;
   
-  bVar1 = I_streq(param_1,"tournament");
+  bVar1 = I_streq(category,"tournament");
   if (bVar1) {
-    OnlineTournament_OnChatChannelMessage(param_2,param_3,param_4,param_5,param_6,param_7);
+    OnlineTournament_OnChatChannelMessage
+              (channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  bVar1 = I_streq(param_1,"gamebattles");
+  bVar1 = I_streq(category,"gamebattles");
   if (!bVar1) {
-    bVar1 = I_streq(param_1,"chat");
-    if ((!bVar1) && (bVar1 = I_streq(param_1,"clanChat"), !bVar1)) {
-      bVar1 = I_streq(param_1,"clanData");
+    bVar1 = I_streq(category,"chat");
+    if ((!bVar1) && (bVar1 = I_streq(category,"clanChat"), !bVar1)) {
+      bVar1 = I_streq(category,"clanData");
       if (!bVar1) {
         return;
       }
       this_00 = OnlineClansManager::GetInstance();
       OnlineClansManager::OnClanDataChannelMessage
-                (this_00,param_2,param_3,param_4,param_5,param_6,param_7);
+                (this_00,channelID,senderID,senderName,chatMessageType,message,messageSize);
       return;
     }
     this_01 = OnlineChatManager::GetInstance();
     OnlineChatManager::OnChatChannelMessage
-              (this_01,param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+              (this_01,category,channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  GameBattles_HandleChatChannelMessage(1,param_2,param_3,param_5,param_6,param_7);
+  GameBattles_HandleChatChannelMessage(1,channelID,senderID,chatMessageType,message,messageSize);
   return;
 }
 
@@ -2223,38 +2249,39 @@ dwLobbyEventHandler<1>::onChatChannelMessage
 
 void __thiscall
 dwLobbyEventHandler<2>::onChatChannelMessage
-          (dwLobbyEventHandler<2> *this,char *param_1,ulong64 param_2,ulong64 param_3,char *param_4,
-          uint param_5,void *param_6,uint param_7)
+          (dwLobbyEventHandler<2> *this,char *category,ulong64 channelID,ulong64 senderID,
+          char *senderName,uint chatMessageType,void *message,uint messageSize)
 
 {
   bool bVar1;
   OnlineClansManager *this_00;
   OnlineChatManager *this_01;
   
-  bVar1 = I_streq(param_1,"tournament");
+  bVar1 = I_streq(category,"tournament");
   if (bVar1) {
-    OnlineTournament_OnChatChannelMessage(param_2,param_3,param_4,param_5,param_6,param_7);
+    OnlineTournament_OnChatChannelMessage
+              (channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  bVar1 = I_streq(param_1,"gamebattles");
+  bVar1 = I_streq(category,"gamebattles");
   if (!bVar1) {
-    bVar1 = I_streq(param_1,"chat");
-    if ((!bVar1) && (bVar1 = I_streq(param_1,"clanChat"), !bVar1)) {
-      bVar1 = I_streq(param_1,"clanData");
+    bVar1 = I_streq(category,"chat");
+    if ((!bVar1) && (bVar1 = I_streq(category,"clanChat"), !bVar1)) {
+      bVar1 = I_streq(category,"clanData");
       if (!bVar1) {
         return;
       }
       this_00 = OnlineClansManager::GetInstance();
       OnlineClansManager::OnClanDataChannelMessage
-                (this_00,param_2,param_3,param_4,param_5,param_6,param_7);
+                (this_00,channelID,senderID,senderName,chatMessageType,message,messageSize);
       return;
     }
     this_01 = OnlineChatManager::GetInstance();
     OnlineChatManager::OnChatChannelMessage
-              (this_01,param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+              (this_01,category,channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  GameBattles_HandleChatChannelMessage(2,param_2,param_3,param_5,param_6,param_7);
+  GameBattles_HandleChatChannelMessage(2,channelID,senderID,chatMessageType,message,messageSize);
   return;
 }
 
@@ -2263,38 +2290,39 @@ dwLobbyEventHandler<2>::onChatChannelMessage
 
 void __thiscall
 dwLobbyEventHandler<3>::onChatChannelMessage
-          (dwLobbyEventHandler<3> *this,char *param_1,ulong64 param_2,ulong64 param_3,char *param_4,
-          uint param_5,void *param_6,uint param_7)
+          (dwLobbyEventHandler<3> *this,char *category,ulong64 channelID,ulong64 senderID,
+          char *senderName,uint chatMessageType,void *message,uint messageSize)
 
 {
   bool bVar1;
   OnlineClansManager *this_00;
   OnlineChatManager *this_01;
   
-  bVar1 = I_streq(param_1,"tournament");
+  bVar1 = I_streq(category,"tournament");
   if (bVar1) {
-    OnlineTournament_OnChatChannelMessage(param_2,param_3,param_4,param_5,param_6,param_7);
+    OnlineTournament_OnChatChannelMessage
+              (channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  bVar1 = I_streq(param_1,"gamebattles");
+  bVar1 = I_streq(category,"gamebattles");
   if (!bVar1) {
-    bVar1 = I_streq(param_1,"chat");
-    if ((!bVar1) && (bVar1 = I_streq(param_1,"clanChat"), !bVar1)) {
-      bVar1 = I_streq(param_1,"clanData");
+    bVar1 = I_streq(category,"chat");
+    if ((!bVar1) && (bVar1 = I_streq(category,"clanChat"), !bVar1)) {
+      bVar1 = I_streq(category,"clanData");
       if (!bVar1) {
         return;
       }
       this_00 = OnlineClansManager::GetInstance();
       OnlineClansManager::OnClanDataChannelMessage
-                (this_00,param_2,param_3,param_4,param_5,param_6,param_7);
+                (this_00,channelID,senderID,senderName,chatMessageType,message,messageSize);
       return;
     }
     this_01 = OnlineChatManager::GetInstance();
     OnlineChatManager::OnChatChannelMessage
-              (this_01,param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+              (this_01,category,channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  GameBattles_HandleChatChannelMessage(3,param_2,param_3,param_5,param_6,param_7);
+  GameBattles_HandleChatChannelMessage(3,channelID,senderID,chatMessageType,message,messageSize);
   return;
 }
 
@@ -2303,38 +2331,39 @@ dwLobbyEventHandler<3>::onChatChannelMessage
 
 void __thiscall
 dwLobbyEventHandler<4>::onChatChannelMessage
-          (dwLobbyEventHandler<4> *this,char *param_1,ulong64 param_2,ulong64 param_3,char *param_4,
-          uint param_5,void *param_6,uint param_7)
+          (dwLobbyEventHandler<4> *this,char *category,ulong64 channelID,ulong64 senderID,
+          char *senderName,uint chatMessageType,void *message,uint messageSize)
 
 {
   bool bVar1;
   OnlineClansManager *this_00;
   OnlineChatManager *this_01;
   
-  bVar1 = I_streq(param_1,"tournament");
+  bVar1 = I_streq(category,"tournament");
   if (bVar1) {
-    OnlineTournament_OnChatChannelMessage(param_2,param_3,param_4,param_5,param_6,param_7);
+    OnlineTournament_OnChatChannelMessage
+              (channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  bVar1 = I_streq(param_1,"gamebattles");
+  bVar1 = I_streq(category,"gamebattles");
   if (!bVar1) {
-    bVar1 = I_streq(param_1,"chat");
-    if ((!bVar1) && (bVar1 = I_streq(param_1,"clanChat"), !bVar1)) {
-      bVar1 = I_streq(param_1,"clanData");
+    bVar1 = I_streq(category,"chat");
+    if ((!bVar1) && (bVar1 = I_streq(category,"clanChat"), !bVar1)) {
+      bVar1 = I_streq(category,"clanData");
       if (!bVar1) {
         return;
       }
       this_00 = OnlineClansManager::GetInstance();
       OnlineClansManager::OnClanDataChannelMessage
-                (this_00,param_2,param_3,param_4,param_5,param_6,param_7);
+                (this_00,channelID,senderID,senderName,chatMessageType,message,messageSize);
       return;
     }
     this_01 = OnlineChatManager::GetInstance();
     OnlineChatManager::OnChatChannelMessage
-              (this_01,param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+              (this_01,category,channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  GameBattles_HandleChatChannelMessage(4,param_2,param_3,param_5,param_6,param_7);
+  GameBattles_HandleChatChannelMessage(4,channelID,senderID,chatMessageType,message,messageSize);
   return;
 }
 
@@ -2343,38 +2372,39 @@ dwLobbyEventHandler<4>::onChatChannelMessage
 
 void __thiscall
 dwLobbyEventHandler<5>::onChatChannelMessage
-          (dwLobbyEventHandler<5> *this,char *param_1,ulong64 param_2,ulong64 param_3,char *param_4,
-          uint param_5,void *param_6,uint param_7)
+          (dwLobbyEventHandler<5> *this,char *category,ulong64 channelID,ulong64 senderID,
+          char *senderName,uint chatMessageType,void *message,uint messageSize)
 
 {
   bool bVar1;
   OnlineClansManager *this_00;
   OnlineChatManager *this_01;
   
-  bVar1 = I_streq(param_1,"tournament");
+  bVar1 = I_streq(category,"tournament");
   if (bVar1) {
-    OnlineTournament_OnChatChannelMessage(param_2,param_3,param_4,param_5,param_6,param_7);
+    OnlineTournament_OnChatChannelMessage
+              (channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  bVar1 = I_streq(param_1,"gamebattles");
+  bVar1 = I_streq(category,"gamebattles");
   if (!bVar1) {
-    bVar1 = I_streq(param_1,"chat");
-    if ((!bVar1) && (bVar1 = I_streq(param_1,"clanChat"), !bVar1)) {
-      bVar1 = I_streq(param_1,"clanData");
+    bVar1 = I_streq(category,"chat");
+    if ((!bVar1) && (bVar1 = I_streq(category,"clanChat"), !bVar1)) {
+      bVar1 = I_streq(category,"clanData");
       if (!bVar1) {
         return;
       }
       this_00 = OnlineClansManager::GetInstance();
       OnlineClansManager::OnClanDataChannelMessage
-                (this_00,param_2,param_3,param_4,param_5,param_6,param_7);
+                (this_00,channelID,senderID,senderName,chatMessageType,message,messageSize);
       return;
     }
     this_01 = OnlineChatManager::GetInstance();
     OnlineChatManager::OnChatChannelMessage
-              (this_01,param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+              (this_01,category,channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  GameBattles_HandleChatChannelMessage(5,param_2,param_3,param_5,param_6,param_7);
+  GameBattles_HandleChatChannelMessage(5,channelID,senderID,chatMessageType,message,messageSize);
   return;
 }
 
@@ -2383,38 +2413,39 @@ dwLobbyEventHandler<5>::onChatChannelMessage
 
 void __thiscall
 dwLobbyEventHandler<6>::onChatChannelMessage
-          (dwLobbyEventHandler<6> *this,char *param_1,ulong64 param_2,ulong64 param_3,char *param_4,
-          uint param_5,void *param_6,uint param_7)
+          (dwLobbyEventHandler<6> *this,char *category,ulong64 channelID,ulong64 senderID,
+          char *senderName,uint chatMessageType,void *message,uint messageSize)
 
 {
   bool bVar1;
   OnlineClansManager *this_00;
   OnlineChatManager *this_01;
   
-  bVar1 = I_streq(param_1,"tournament");
+  bVar1 = I_streq(category,"tournament");
   if (bVar1) {
-    OnlineTournament_OnChatChannelMessage(param_2,param_3,param_4,param_5,param_6,param_7);
+    OnlineTournament_OnChatChannelMessage
+              (channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  bVar1 = I_streq(param_1,"gamebattles");
+  bVar1 = I_streq(category,"gamebattles");
   if (!bVar1) {
-    bVar1 = I_streq(param_1,"chat");
-    if ((!bVar1) && (bVar1 = I_streq(param_1,"clanChat"), !bVar1)) {
-      bVar1 = I_streq(param_1,"clanData");
+    bVar1 = I_streq(category,"chat");
+    if ((!bVar1) && (bVar1 = I_streq(category,"clanChat"), !bVar1)) {
+      bVar1 = I_streq(category,"clanData");
       if (!bVar1) {
         return;
       }
       this_00 = OnlineClansManager::GetInstance();
       OnlineClansManager::OnClanDataChannelMessage
-                (this_00,param_2,param_3,param_4,param_5,param_6,param_7);
+                (this_00,channelID,senderID,senderName,chatMessageType,message,messageSize);
       return;
     }
     this_01 = OnlineChatManager::GetInstance();
     OnlineChatManager::OnChatChannelMessage
-              (this_01,param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+              (this_01,category,channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  GameBattles_HandleChatChannelMessage(6,param_2,param_3,param_5,param_6,param_7);
+  GameBattles_HandleChatChannelMessage(6,channelID,senderID,chatMessageType,message,messageSize);
   return;
 }
 
@@ -2423,38 +2454,39 @@ dwLobbyEventHandler<6>::onChatChannelMessage
 
 void __thiscall
 dwLobbyEventHandler<7>::onChatChannelMessage
-          (dwLobbyEventHandler<7> *this,char *param_1,ulong64 param_2,ulong64 param_3,char *param_4,
-          uint param_5,void *param_6,uint param_7)
+          (dwLobbyEventHandler<7> *this,char *category,ulong64 channelID,ulong64 senderID,
+          char *senderName,uint chatMessageType,void *message,uint messageSize)
 
 {
   bool bVar1;
   OnlineClansManager *this_00;
   OnlineChatManager *this_01;
   
-  bVar1 = I_streq(param_1,"tournament");
+  bVar1 = I_streq(category,"tournament");
   if (bVar1) {
-    OnlineTournament_OnChatChannelMessage(param_2,param_3,param_4,param_5,param_6,param_7);
+    OnlineTournament_OnChatChannelMessage
+              (channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  bVar1 = I_streq(param_1,"gamebattles");
+  bVar1 = I_streq(category,"gamebattles");
   if (!bVar1) {
-    bVar1 = I_streq(param_1,"chat");
-    if ((!bVar1) && (bVar1 = I_streq(param_1,"clanChat"), !bVar1)) {
-      bVar1 = I_streq(param_1,"clanData");
+    bVar1 = I_streq(category,"chat");
+    if ((!bVar1) && (bVar1 = I_streq(category,"clanChat"), !bVar1)) {
+      bVar1 = I_streq(category,"clanData");
       if (!bVar1) {
         return;
       }
       this_00 = OnlineClansManager::GetInstance();
       OnlineClansManager::OnClanDataChannelMessage
-                (this_00,param_2,param_3,param_4,param_5,param_6,param_7);
+                (this_00,channelID,senderID,senderName,chatMessageType,message,messageSize);
       return;
     }
     this_01 = OnlineChatManager::GetInstance();
     OnlineChatManager::OnChatChannelMessage
-              (this_01,param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+              (this_01,category,channelID,senderID,senderName,chatMessageType,message,messageSize);
     return;
   }
-  GameBattles_HandleChatChannelMessage(7,param_2,param_3,param_5,param_6,param_7);
+  GameBattles_HandleChatChannelMessage(7,channelID,senderID,chatMessageType,message,messageSize);
   return;
 }
 
@@ -2463,14 +2495,14 @@ dwLobbyEventHandler<7>::onChatChannelMessage
 
 void __thiscall
 dwLobbyEventHandler<0>::onChatChannelUserPromoted
-          (dwLobbyEventHandler<0> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          bdChannelMember *param_3)
+          (dwLobbyEventHandler<0> *this,bdChannelInfo *channel,bdChannelMember *previousAdmin,
+          bdChannelMember *newAdmin)
 
 {
   OnlineChatManager *this_00;
   
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::onChatChannelUserPromoted(this_00,param_1,param_2,param_3);
+  OnlineChatManager::onChatChannelUserPromoted(this_00,channel,previousAdmin,newAdmin);
   return;
 }
 
@@ -2479,14 +2511,14 @@ dwLobbyEventHandler<0>::onChatChannelUserPromoted
 
 void __thiscall
 dwLobbyEventHandler<1>::onChatChannelUserPromoted
-          (dwLobbyEventHandler<1> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          bdChannelMember *param_3)
+          (dwLobbyEventHandler<1> *this,bdChannelInfo *channel,bdChannelMember *previousAdmin,
+          bdChannelMember *newAdmin)
 
 {
   OnlineChatManager *this_00;
   
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::onChatChannelUserPromoted(this_00,param_1,param_2,param_3);
+  OnlineChatManager::onChatChannelUserPromoted(this_00,channel,previousAdmin,newAdmin);
   return;
 }
 
@@ -2495,14 +2527,14 @@ dwLobbyEventHandler<1>::onChatChannelUserPromoted
 
 void __thiscall
 dwLobbyEventHandler<2>::onChatChannelUserPromoted
-          (dwLobbyEventHandler<2> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          bdChannelMember *param_3)
+          (dwLobbyEventHandler<2> *this,bdChannelInfo *channel,bdChannelMember *previousAdmin,
+          bdChannelMember *newAdmin)
 
 {
   OnlineChatManager *this_00;
   
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::onChatChannelUserPromoted(this_00,param_1,param_2,param_3);
+  OnlineChatManager::onChatChannelUserPromoted(this_00,channel,previousAdmin,newAdmin);
   return;
 }
 
@@ -2511,14 +2543,14 @@ dwLobbyEventHandler<2>::onChatChannelUserPromoted
 
 void __thiscall
 dwLobbyEventHandler<3>::onChatChannelUserPromoted
-          (dwLobbyEventHandler<3> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          bdChannelMember *param_3)
+          (dwLobbyEventHandler<3> *this,bdChannelInfo *channel,bdChannelMember *previousAdmin,
+          bdChannelMember *newAdmin)
 
 {
   OnlineChatManager *this_00;
   
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::onChatChannelUserPromoted(this_00,param_1,param_2,param_3);
+  OnlineChatManager::onChatChannelUserPromoted(this_00,channel,previousAdmin,newAdmin);
   return;
 }
 
@@ -2527,14 +2559,14 @@ dwLobbyEventHandler<3>::onChatChannelUserPromoted
 
 void __thiscall
 dwLobbyEventHandler<4>::onChatChannelUserPromoted
-          (dwLobbyEventHandler<4> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          bdChannelMember *param_3)
+          (dwLobbyEventHandler<4> *this,bdChannelInfo *channel,bdChannelMember *previousAdmin,
+          bdChannelMember *newAdmin)
 
 {
   OnlineChatManager *this_00;
   
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::onChatChannelUserPromoted(this_00,param_1,param_2,param_3);
+  OnlineChatManager::onChatChannelUserPromoted(this_00,channel,previousAdmin,newAdmin);
   return;
 }
 
@@ -2543,14 +2575,14 @@ dwLobbyEventHandler<4>::onChatChannelUserPromoted
 
 void __thiscall
 dwLobbyEventHandler<5>::onChatChannelUserPromoted
-          (dwLobbyEventHandler<5> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          bdChannelMember *param_3)
+          (dwLobbyEventHandler<5> *this,bdChannelInfo *channel,bdChannelMember *previousAdmin,
+          bdChannelMember *newAdmin)
 
 {
   OnlineChatManager *this_00;
   
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::onChatChannelUserPromoted(this_00,param_1,param_2,param_3);
+  OnlineChatManager::onChatChannelUserPromoted(this_00,channel,previousAdmin,newAdmin);
   return;
 }
 
@@ -2559,14 +2591,14 @@ dwLobbyEventHandler<5>::onChatChannelUserPromoted
 
 void __thiscall
 dwLobbyEventHandler<6>::onChatChannelUserPromoted
-          (dwLobbyEventHandler<6> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          bdChannelMember *param_3)
+          (dwLobbyEventHandler<6> *this,bdChannelInfo *channel,bdChannelMember *previousAdmin,
+          bdChannelMember *newAdmin)
 
 {
   OnlineChatManager *this_00;
   
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::onChatChannelUserPromoted(this_00,param_1,param_2,param_3);
+  OnlineChatManager::onChatChannelUserPromoted(this_00,channel,previousAdmin,newAdmin);
   return;
 }
 
@@ -2575,21 +2607,21 @@ dwLobbyEventHandler<6>::onChatChannelUserPromoted
 
 void __thiscall
 dwLobbyEventHandler<7>::onChatChannelUserPromoted
-          (dwLobbyEventHandler<7> *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          bdChannelMember *param_3)
+          (dwLobbyEventHandler<7> *this,bdChannelInfo *channel,bdChannelMember *previousAdmin,
+          bdChannelMember *newAdmin)
 
 {
   OnlineChatManager *this_00;
   
   this_00 = OnlineChatManager::GetInstance();
-  OnlineChatManager::onChatChannelUserPromoted(this_00,param_1,param_2,param_3);
+  OnlineChatManager::onChatChannelUserPromoted(this_00,channel,previousAdmin,newAdmin);
   return;
 }
 
 
 // 1419A0FD0  I_streq  (<external>/workspace/iw8/shared/codware/core/core_string.h:277)
 
-bool __cdecl I_streq(char *param_1,char *param_2)
+bool __cdecl I_streq(char *s0,char *s1)
 
 {
   char cVar1;
@@ -2598,22 +2630,22 @@ bool __cdecl I_streq(char *param_1,char *param_2)
   longlong lVar4;
   longlong lVar5;
   
-  if (param_1 == (char *)0x0) {
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (s1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar5 = (longlong)param_1 - (longlong)param_2;
+  lVar5 = (longlong)s0 - (longlong)s1;
   lVar4 = 0x7fffffff;
   while( true ) {
-    cVar1 = param_2[lVar5];
-    cVar2 = *param_2;
-    param_2 = param_2 + 1;
+    cVar1 = s1[lVar5];
+    cVar2 = *s1;
+    s1 = s1 + 1;
     if (lVar4 == 0) break;
     if (cVar1 != cVar2) {
       iVar3 = 1;
